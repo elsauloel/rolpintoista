@@ -692,6 +692,7 @@ async function modificarCreep(creepId, cambiar){
     // 💀 Si con este cambio cayó (la vida pasó a 0), se le van los estados (P257, 2026-11-21: «al momento de morir se le eliminan todos los estados
     // alterados»; queda lo del equipo y la Llama de Fénix sin usar, el criterio de Combatiente.quedaAlVolver).
     { const sac = Combatiente.caerSiCayo(sc, 'estados', hpAntes);   // (el mismo corte que GM Tools, P270)
+      Combatiente.caidaTomar(sc);   // (la copia de la transacción: lo cuenta creepCaidaContar)
       if(sac.length) setTimeout(() => creepCaidaContar(creepId, sc.nombre, sac), 0); }
     if(typeof armaElementalRevisarCreep === 'function') armaElementalRevisarCreep(sc);   // 🔥 el arma encantada ya no está en la mano: el estado se va (P374)
     CreepCalculo.vidaAlDia(sc);   // ❤ si el cambio tocó el equipo o un estado con Vida +N (2026-11-06)
@@ -730,13 +731,10 @@ async function modificarCreep(creepId, cambiar){
 }
 
 // 💀 El creep que cayó y perdió sus estados: lo cuenta en la Mesa (si los jugadores lo ven) o solo en esta pantalla (P257).
+// ☠ (2026-11-28) Lo cuenta caidaAnunciar (js/123), el mismo punto que un personaje y una invocación: toast al GM y, si lo conocen, la línea de la Mesa.
 function creepCaidaContar(creepId, nombre, sacados){
-  const txt = Combatiente.caidaTxt(nombre, sacados);
-  if(!txt) return;
   let t = null; for(const x of tokens.values()) if(x.tipo === 'creep' && x.fichaId === creepId){ t = x; break; }
-  const publico = !!t && !t.oculto && (typeof creepConocido !== 'function' || creepConocido(t)) && !(typeof enSigilo === 'function' && enSigilo(t));
-  if(publico){ try{ mesaLinea(txt, 'recordatorio'); }catch(e){} }
-  else toast(txt);
+  if(typeof caidaAnunciar === 'function') caidaAnunciar({t, fichaId: creepId, creep: true, nombre, sacados, demora: 1200});   // (después de la línea del golpe)
 }
 async function cambiarVidaCreep(creepId, texto, clave){
   await modificarCreep(creepId, sc => {
@@ -753,12 +751,20 @@ async function cambiarVidaCreep(creepId, texto, clave){
   });
 }
 
+// ☠ Los estados públicos de una invocación sin los que se le fueron al caer (por nombre; lo derivado y lo del equipo quedan).
+function caidaInvPub(i, idos){
+  if(!idos || !idos.length || !Array.isArray(i.estados)) return {};
+  const n = new Set(idos.map(x => x.nombre));
+  return {estados: i.estados.filter(x => !(x && !x.derivado && !x.anillo && !x.origenItem && n.has(String(x.nombre || '').trim().slice(0, 60))))};
+}
 async function cambiarVidaPj(t, clave, texto, levantar){   // levantar: a mano, deja de estar inconsciente (sin Titilando)
   const [fichaId, invId] = t.fichaId.split(SEP_INVOCACION);
+  let caidaInv = null;
   const base = fbDb.doc(fbRutaCampana(`fichas/${fichaId}`));
   const parteRef = base.collection('partes').doc(invId ? 'invocaciones' : 'general');
   const ts = firebase.firestore.FieldValue.serverTimestamp();
   await fbDb.runTransaction(async tx => {
+    caidaInv = null;
     const [parte, ficha] = await Promise.all([tx.get(parteRef), tx.get(base)]);
     if(!parte.exists || !ficha.exists) throw new Error('La ficha todavía no se guardó en la mesa');
     const datos = JSON.parse(parte.data().json || '{}');
@@ -770,7 +776,10 @@ async function cambiarVidaPj(t, clave, texto, levantar){   // levantar: a mano, 
       const nuevo = leerValorVital(texto, num(inv.hp));
       if(nuevo === null) throw new Error(ERROR_TIPEO);
       inv.hp = Math.max(0, num(inv.hpMax) > 0 ? Math.min(num(inv.hpMax), nuevo) : nuevo);
-      cambios['resumen.invocaciones'] = (r.invocaciones || []).map(i => i.id === invId ? {...i, hp: inv.hp} : i);
+      const idos = Combatiente.caerInvLimpio(inv);   // ☠ si cayó, se le van los estados (también del resumen público)
+      Combatiente.caidaTomar(inv);
+      if(idos.length) caidaInv = {sacados: idos, nombre: String(inv.nombre || '').trim()};
+      cambios['resumen.invocaciones'] = (r.invocaciones || []).map(i => i.id === invId ? {...i, hp: inv.hp, ...caidaInvPub(i, idos)} : i);
     }else if(clave === 'hp'){
       const hpMax = num(r.hpMax);
       const nuevo = leerValorVital(texto, num(datos.hp));
@@ -790,6 +799,7 @@ async function cambiarVidaPj(t, clave, texto, levantar){   // levantar: a mano, 
     tx.set(parteRef, {json: JSON.stringify(datos), actualizado: ts});
     tx.update(base, cambios);
   });
+  if(caidaInv && typeof caidaAnunciar === 'function') caidaAnunciar({fichaId: t.fichaId, nombre: caidaInv.nombre, sacados: caidaInv.sacados});   // ☠ (js/123)
 }
 
 // 📜 Historial (comun/historial.js): cada segundo se le pasan los creeps con token para que anote cambios de HP y de estados.

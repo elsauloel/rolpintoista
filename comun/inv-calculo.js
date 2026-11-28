@@ -179,6 +179,7 @@ const InvCalculo = (() => {
     inv.activa = true;
     inv.cooldownActual = num(inv.cooldown);
     delete inv.turnosAgotados;   // ⏳ (2026-10-30)
+    delete inv.caida;   // ☠ vuelve de pie: la próxima caída la limpia de nuevo (Combatiente.caerInvLimpio)
     if(num(inv.hpMax) > 0) inv.hp = num(inv.hpMax);
     inv.nitros = nitrosMax(inv);
     (inv.habilidades || []).forEach(x => { if(x) x.cdActual = 0; });

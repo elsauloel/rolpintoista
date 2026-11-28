@@ -55,3 +55,55 @@ function resurreccionRevisarPj(fichaId, S){
   if(!v) return;
   resurreccionAnunciar({fichaId, nombre: ((S.meta && S.meta.nombre) || '').trim(), forma: v.forma, sacados: v.sacados});
 }
+
+/* ---------- ☠ Alguien cayó (la vida a 0): se le fueron los estados, y el mapa lo cuenta (2026-11-28, dueño: «que cuando mueran se le borren los estados
+   alterados») ----------
+   Los estados los saca UN solo lugar: Combatiente.caerLimpio (comun/combatiente.js), con el mismo criterio que al volver (`quedaAlVolver`: queda lo del
+   equipo, lo de las pasivas, la Llama de Fénix sin usar, Vuela, Armadura rota, Desarmado, la Bronca, los Toques de carga…; el Pacto y el Ankh del cinturón
+   no son estados). Lo llaman FichaAcciones.revisarMuerte (un personaje que queda inconsciente, y sus invocaciones en 0: caerInvLimpio), modificarCreep
+   (js/09, caerSiCayo) y los golpes y la vida a mano de una invocación (danioInv js/10, cambiarVidaPj js/09). Lo que se VE pasa por acá:
+
+   ▶ caidaAnunciar({t | fichaId, nombre?, sacados, demora?})
+       un toast en esta pantalla, la línea de la Mesa («💀 X cayó: se le fueron N estados (…)») y el Aviso al centro para el jugador dueño (un personaje o
+       una invocación). Un creep que los jugadores no conocen (oculto, sin ver todavía o en Sigilo al caer) no deja línea en la Mesa: solo el toast del GM.
+   ▶ caidaRevisarPj(fichaId, S): después de cambiar a un personaje (editarPersonajeMapa, bnRevisarVida, js/11), cuenta lo que se le fue a él y a cada
+       invocación suya (Combatiente.caidaTomar: una sola vez). */
+function caidaAnunciar(o){
+  try{
+    o = o || {};
+    const sacados = Array.isArray(o.sacados) ? o.sacados : [];
+    if(!sacados.length) return;
+    const t = o.t || (o.fichaId ? resurreccionTokenDe(o.fichaId) : null);
+    const fichaId = o.fichaId || (t && t.fichaId) || '';
+    const esCreep = !!(t ? t.tipo === 'creep' : o.creep);
+    const esInv = !esCreep && String(fichaId).includes(SEP_INVOCACION);
+    const base = String(fichaId).split(SEP_INVOCACION)[0];
+    const f = !esCreep && typeof fichasPub !== 'undefined' && base ? fichasPub.get(base) : null;
+    const nombre = o.nombre || (t ? nombreDe(t) : '') || (f && (f.nombre || (f.resumen && f.resumen.nombre))) || (esCreep ? 'Un creep' : 'Tu personaje');
+    const txt = Combatiente.caidaTxt(nombre, sacados);
+    if(!txt) return;
+    setTimeout(() => { try{
+      toast(txt);
+      if(esCreep){
+        const publico = !!t && !t.oculto && (typeof creepConocido !== 'function' || creepConocido(t)) && !(typeof enSigilo === 'function' && enSigilo(t));
+        if(publico){ try{ mesaLinea(txt, 'recordatorio'); }catch(e){} }
+        return;
+      }
+      try{ mesaLinea(txt, 'recordatorio'); }catch(e){}
+      const duenoUid = (f && f.duenoUid) || (t && t.duenoUid) || '';
+      try{ momentoAbrir({tipo: 'buff', icono: '💀', titulo: `${nombre} cayó: se le fueron los estados`, resultado: txt, estado: 'listo',
+        datos: {...(duenoUid ? {paraUid: duenoUid} : {}), aviso: true, boton: 'Entendido', tituloAviso: esInv ? `${nombre} cayó: se le fueron los estados` : 'Caíste: se te fueron los estados',
+          textoAviso: Combatiente.caidaAviso(sacados, esInv)}}); }catch(e){}
+    }catch(err){ console.error('Al caer:', err); } }, num(o.demora) || 0);   // `demora`: después de la línea del golpe (danioPj / danioInv)
+  }catch(err){ console.error('Al caer:', err); }
+}
+function caidaRevisarPj(fichaId, S){
+  if(!S) return;
+  const nombre = ((S.meta && S.meta.nombre) || '').trim();
+  const pj = Combatiente.caidaTomar(S);
+  if(pj) caidaAnunciar({fichaId, nombre, sacados: pj});
+  (S.invocaciones || []).forEach(inv => {
+    const s = inv && Combatiente.caidaTomar(inv);
+    if(s) caidaAnunciar({fichaId: `${fichaId}${SEP_INVOCACION}${inv.id}`, nombre: String(inv.nombre || '').trim(), sacados: s});
+  });
+}

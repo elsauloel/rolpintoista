@@ -24,7 +24,7 @@ async function vidaCeroRevisar(fichaId){
       salvado = FichaAcciones.revisarAnkh(S) || '';   // con una sola forma de volver, sola; con más de una, no revive: elige (más abajo)
       elige = !salvado && FichaAcciones.volverPendiente(S).length > 1;
       const r = FichaAcciones.revisarMuerte(S);
-      cayo = !!(r && r.cayo); sacados = (r && r.sacados) || [];   // 💀 al caer se le van los estados (P257)
+      cayo = !!(r && r.cayo); sacados = Combatiente.caidaTomar(S) || [];   // ☠ al caer se le van los estados (P257): lo cuenta caidaAnunciar, después del 💔
       return true;
     });
   }catch(err){ console.error('La vida en 0: no se pudo revisar', err); }
@@ -36,7 +36,7 @@ async function vidaCeroRevisar(fichaId){
     try{ momentoAbrir({tipo: 'buff', icono: Combatiente.volverIcono(salvado), titulo: `${nombre} no cae`, resultado: txt, estado: 'listo'}); }catch(e){}
   }else if(cayo){
     try{ mesaLinea(elige ? Combatiente.volverPendienteTxt(nombre) : `💔 ${nombre} quedó en 0 de vida: inconsciente (5 turnos para morir)`, 'recordatorio'); }catch(e){}
-    if(sacados.length){ try{ mesaLinea(Combatiente.caidaTxt(nombre, sacados), 'recordatorio'); }catch(e){} }
+    if(sacados.length && typeof caidaAnunciar === 'function') caidaAnunciar({fichaId, nombre, sacados});   // ☠ toast, Mesa y el Aviso al dueño (js/123)
   }
 }
 

@@ -50,7 +50,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zona-detalle.js?v=20261128sincero"></script>
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
-<script src="combatiente.js?v=20261128vidamax"></script>
+<script src="combatiente.js?v=20261128caida"></script>
 <script src="creep-calculo.js?v=20261127unico2"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261126ve"></script>
@@ -77,13 +77,13 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-botonera.js"></script>
 <script src="ficha-resumen.js?v=20261128vidamax"></script>
 <script src="ficha-sesion.js"></script>
-<script src="inv-calculo.js?v=20261122prisa5"></script>
+<script src="inv-calculo.js?v=20261128caida"></script>
 <script src="inv-botonera.js?v=20261127unico2"></script>
 <script src="inv-acciones.js"></script>
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261127unico2"></script>
-<script src="ficha-acciones.js?v=20261128armael"></script>
+<script src="ficha-acciones.js?v=20261128caida"></script>
 <script src="orden-turnos.js?v=20261126fin"></script>
 <script src="ficha-mantenimiento.js?v=20261126tope"></script>
 <script src="estado-preguntas.js"></script>
@@ -3158,7 +3158,48 @@ prueba('💀 GM Tools, el mapa, la ficha suelta y la Botonera nueva usan el mism
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', antes\)/.test(g11) && /gmCaidasRevisar\(\);   \/\/ 💀 por si/.test(g11) && /mesaLinea\(txt, 'recordatorio'\)/.test(g11), 'GM Tools: el corte común, en el guardado y con la línea de la Mesa');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', hpAntes\)/.test(m09), 'modificarCreep del mapa');
   cierto(/r\.cayo && \(r\.sacados \|\| \[\]\)\.length/.test(f02) && /Combatiente\.caidaTxt\(/.test(f02), 'la ficha suelta cuenta la caída');
-  cierto((m11.match(/caidaContarPj\(/g) || []).length >= 3, 'la Botonera nueva y el pase de turno cuentan la caída');
+  cierto((m11.match(/caidaRevisarPj\(/g) || []).length >= 2, 'la Botonera nueva y editarPersonajeMapa (el pase de turno) cuentan la caída');
+});
+prueba('☠ Al caer se van los estados, también a una invocación (2026-11-28): caerInvLimpio con la marca, caidaTomar una sola vez y el aviso', () => {
+  const inv = {id: 'i1', nombre: 'Abeja', hp: 0, hpMax: 8, estados: [{nombre: 'Veneno', polaridad: 'debuff', turnos: 2}, {nombre: 'Prisa', polaridad: 'buff', turnos: 1},
+    {nombre: 'Vuela', volador: true, permanente: true}, {nombre: 'Aguijón', derivado: true}]};
+  const s1 = Combatiente.caerInvLimpio(inv), marca = inv.caida, s2 = Combatiente.caerInvLimpio(inv);   // la segunda vez (misma caída): nada
+  const t1 = Combatiente.caidaTomar(inv), t2 = Combatiente.caidaTomar(inv);
+  inv.hp = 5; Combatiente.caerInvLimpio(inv); const sinMarca = inv.caida;                         // de pie: se borra la marca
+  inv.estados.push({nombre: 'Sangrado', turnos: 2}); inv.hp = 0; const s3 = Combatiente.caerInvLimpio(inv);   // otra caída: limpia otra vez
+  const viva = {hp: 4, hpMax: 8, estados: [{nombre: 'Veneno'}]}, sv = Combatiente.caerInvLimpio(viva);
+  const lista = Combatiente.caidasInvocaciones([{id: 'a', nombre: 'A', hp: 0, hpMax: 5, estados: [{nombre: 'Miedo'}]}, {id: 'b', hp: 3, hpMax: 5, estados: [{nombre: 'Miedo'}]}]);
+  igual([s1.map(x => x.nombre), marca, s2, (t1 || []).map(x => x.nombre), t2, sinMarca, s3.map(x => x.nombre), inv.estados.map(e => e.nombre), sv, viva.estados.length,
+    lista.map(x => [x.inv.id, x.sacados.map(y => y.nombre)]), Combatiente.caerInvLimpio(null)],
+    [['Veneno', 'Prisa'], true, [], ['Veneno', 'Prisa'], null, undefined, ['Sangrado'], ['Vuela', 'Aguijón'], [], 1, [['a', ['Miedo']]], []]);
+  cierto(/^Se te fueron 2 estados al caer, buenos y malos: Veneno, Prisa\. .*Llama de Fénix, el Pacto, un Ankh/.test(Combatiente.caidaAviso(s1)), 'el aviso al dueño');
+  cierto(/^A tu invocación se le fue 1 estado al caer/.test(Combatiente.caidaAviso(s3, true)) && Combatiente.caidaAviso([]) === '', 'el aviso de una invocación y sin nada');
+  const v = {hp: 0, hpMax: 8, caida: true, estados: [{nombre: 'Miedo'}]}; Combatiente.volverLimpio(v, 'estados', 'revive');
+  igual([v.caida, InvCalculo.invocar({hp: 0, hpMax: 6, caida: true, cooldown: 0, habilidades: []}).caida], [undefined, undefined]);
+});
+prueba('☠ revisarMuerte limpia al personaje y a sus invocaciones caídas, y no toca lo que sirve para volver (2026-11-28)', () => {
+  const S = {...structuredClone(FichaGuardado.DEFAULT), catalogo: [], cinturon: [{nombre: 'Ankh de Reencarnación', unidades: 1}], hp: 0,
+    meta: {...structuredClone(FichaGuardado.DEFAULT).meta, pacto: true},
+    efectos: [{id: 'v', nombre: 'Veneno', polaridad: 'debuff', turnos: 3, activo: true}, {id: 's', nombre: 'Sigilo', permanente: true, activo: true},
+      {id: 'f', nombre: 'Llama de Fénix', fenix: true, turnos: 3, activo: true}, {id: 'r', nombre: 'Armadura rota', armaduraRota: true, activo: true},
+      {id: 'd', nombre: 'Desarmado', desarmado: true, activo: true}, {id: 'o', nombre: 'Apagado', activo: false}],
+    invocaciones: [{id: 'i1', nombre: 'Abeja', hp: 0, hpMax: 8, estados: [{nombre: 'Miedo', turnos: 2}]}, {id: 'i2', nombre: 'Lobo', hp: 6, hpMax: 8, estados: [{nombre: 'Miedo', turnos: 2}]}]};
+  const r = FichaAcciones.revisarMuerte(S);
+  igual([r.cayo, S.muerto.activo, S.muerto.turnos, S.efectos.map(e => e.nombre), S.meta.pacto, S.cinturon[0].unidades, (Combatiente.caidaTomar(S) || []).map(x => x.nombre),
+    S.invocaciones[0].estados.length, S.invocaciones[1].estados.length, (Combatiente.caidaTomar(S.invocaciones[0]) || []).map(x => x.nombre), FichaAcciones.formasDeVolver(S).map(f => f.id).sort()],
+    [true, true, 5, ['Llama de Fénix', 'Armadura rota', 'Desarmado', 'Apagado'], true, 1, ['Veneno', 'Sigilo'], 0, 1, ['Miedo'], ['ankh', 'llama', 'pacto']]);
+});
+prueba('☠ Todos los caminos del mapa que dejan a alguien en 0 cuentan la caída en un solo lugar (caidaAnunciar, js/123)', async () => {
+  const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
+  const [m09, m10, m11, m98, m123, f02] = await Promise.all(['vtt-hexgrid/js/09-colocar-y-panel.js', 'vtt-hexgrid/js/10-hud-y-vida.js', 'vtt-hexgrid/js/11-botonera-nueva.js',
+    'vtt-hexgrid/js/98-vida-en-cero.js', 'vtt-hexgrid/js/123-al-volver.js', 'ficha-personaje/js/02-recompensas-estados-y-atributos.js'].map(leer));
+  cierto(/function caidaAnunciar\(o\)/.test(m123) && /function caidaRevisarPj\(fichaId, S\)/.test(m123) && /Combatiente\.caidaAviso\(sacados, esInv\)/.test(m123), 'js/123: el punto común');
+  cierto(/caidaAnunciar\(\{t, sacados: res\.caidos, demora: 1200\}\)/.test(m10) && /const lv = Combatiente\.alVolver\(efectos\); caidos = lv\.sacados/.test(m10), 'el golpe a un personaje (danioPj) los saca en el golpe');
+  cierto(/Combatiente\.caerInvLimpio\(inv\)/.test(m10) && /caidaAnunciar\(\{t, nombre: res\.invNombre/.test(m10), 'el golpe a una invocación (danioInv)');
+  cierto(/Combatiente\.caerInvLimpio\(inv\)/.test(m09) && /caidaAnunciar\(\{fichaId: t\.fichaId/.test(m09) && /caidaAnunciar\(\{t, fichaId: creepId, creep: true/.test(m09), 'la vida a mano de una invocación y el creep (modificarCreep)');
+  cierto(/caidasInvocaciones\(S\.invocaciones\); caidaRevisarPj\(fichaId, S\)/.test(m11) && !/function caidaContarPj/.test(m11), 'editarPersonajeMapa (zonas, Pedos, Mantenimiento…)');
+  cierto(/sacados = Combatiente\.caidaTomar\(S\)/.test(m98) && /caidaAnunciar\(\{fichaId, nombre, sacados\}\)/.test(m98), 'la vida en 0 (vidaCeroRevisar)');
+  cierto(/caidaInvocacionesContar\(\)/.test(f02), 'la ficha suelta cuenta también las invocaciones');
 });
 prueba('🩸 GM Tools: la vida de un creep no baja de 0 (P292, 2026-11-24): «Daño» 999, el recuadro con −50 y un creep guardado en negativo', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
@@ -12847,7 +12888,7 @@ grupo('❤ Sacar un estado desde el token deja el máximo de la ficha y del toke
     cierto(/InvCalculo\.modsAfectanHp\(tocado\.mods\)\) InvCalculo\.actualizarHpMaxPorCon\(inv\)/.test(f));
     cierto(!/cambios\['resumen\.estados'\]/.test(f) && !/cambios\['resumen\.invocaciones'\]/.test(f) && !/runTransaction/.test(f));
     const mapa = await traer('../vtt-hexgrid/mapa.html');
-    cierto(/js\/10-hud-y-vida\.js\?v=20261128vidamax"/.test(mapa));
+    cierto(/js\/10-hud-y-vida\.js\?v=20261128(vidamax|caida)"/.test(mapa));
   });
 })();
 

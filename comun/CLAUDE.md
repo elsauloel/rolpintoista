@@ -1019,7 +1019,7 @@ versión parecida en más de una, es candidato a juntar.
   Llama en su Mantenimiento (`CreepAcciones.fenixCreep`); GM Tools al revivir un creep; y el mapa (ver vtt-hexgrid/CLAUDE.md). **Una forma nueva de
   volver tiene que llamar a `volverLimpio`.** Qué queda (`quedaAlVolver(e)`; `alVolver(estados)` es la versión pura → `{quedan, sacados}`): lo apagado,
   lo `derivado` (pasivas, sobrepeso, Armadura rota de las piezas), lo del equipo (`origenItem`, `anillo`, «Inmune a X»), Titilando, la Llama de Fénix
-  sin usar, Vuela, Armadura rota, Desarmado, Bronca y Toques de carga. Todo lo demás se va (con o sin turnos). Caer no saca nada: se van al volver.
+  sin usar, Vuela, Armadura rota, Desarmado, Bronca y Toques de carga. Todo lo demás se va (con o sin turnos). Al caer también se van, con el mismo criterio (ver «☠ Al caer se van los estados», más abajo).
   Lo dudoso: P256. La ficha lo cuenta en `renderVitals` (js/02): toast y línea en la Mesa.
 - **💨 La Prisa: +5 FIJO al resultado de la Iniciativa** (2026-11-22, dueño: «la Prisa quiero que sea +5 al resultado de la tirada. Fijo»; reemplaza lo del
   2026-11-20, que sumaba 5 al número de Iniciativa = el tamaño del dado). Stat nuevo **`inifijo`** («Iniciativa fija», en `FichaCalculo.EXTRA`): se suma
@@ -2374,6 +2374,12 @@ versión parecida en más de una, es candidato a juntar.
   `host.prepararAdyacentes?(id)` (promesa) los relee al abrir «Pasar» y antes de ofrecer en combate. Para la ficha: `adyacentesPublicado(fichaId)` (los
   personajes pegados a su token en el mapa **publicado**, `mapa/activo` + `TokensAuto.rutaTokens`), con `adyacentesDe(tokens, id)` y `distHex(a, b)`
   (la misma cuenta que `distanciaHex` del mapa; sin las invocaciones ni los creeps).
+- **☠ Al caer se van los estados, y lo cuenta un solo lugar** (2026-11-28, dueño: «que cuando mueran se le borren los estados alterados»; P387):
+  `caerLimpio` anota lo que sacó y `Combatiente.caidaTomar(quien)` lo devuelve una sola vez (como `vueltaTomar`); la pantalla lo cuenta (en el mapa,
+  `caidaAnunciar`, vtt-hexgrid/js/123). **Invocaciones**: `caerInvLimpio(inv)` (con la marca `inv.caida`, idempotente: la borran estar de pie,
+  `volverLimpio` e `InvCalculo.invocar`) y `caidasInvocaciones(lista)`; `FichaAcciones.revisarMuerte` las revisa todas. `caidaAviso(sacados, esInv)`: el
+  texto del aviso al dueño. La ficha suelta cuenta las invocaciones con `caidaInvocacionesContar` (js/02). **Un camino nuevo que deje a alguien en 0**:
+  personaje → `revisarMuerte`; invocación → `caerInvLimpio`; creep → `caerSiCayo` (o `modificarCreep`); y que la pantalla lo cuente.
 - **💀 Caídos** (P257, 2026-11-21): `Combatiente.caerLimpio(quien, campo)` (al caer se van los estados, con el criterio de `quedaAlVolver`, sin anotar
   una vuelta), `caidaTxt(nombre, sacados)` y `estaCaido(hp, hpMax)`. `FichaAcciones.revisarMuerte` devuelve `sacados` al caer. Un caído no recarga ni
   regenera nada: `FichaMantenimiento.inicioTurno` / `finTurno` / `aplicar` (solo `contarMuerte`; sus invocaciones de pie siguen) e `invInicio` (una

@@ -268,6 +268,7 @@ const FichaAcciones = (() => {
   }
   function revisarMuerte(S){
     if(!S.muerto) S.muerto = {activo:false, turnos:5, definitivo:false};
+    Combatiente.caidasInvocaciones(S.invocaciones);   // ☠ una invocación en 0 también pierde los estados (2026-11-28; la cuenta la pantalla: caidaTomar)
     if(num(S.hp) > 0){
       if(S.muerto.activo){
         S.muerto = {activo:false, turnos:5, definitivo:false};

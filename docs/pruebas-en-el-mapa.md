@@ -3710,3 +3710,15 @@ ficha (vida, cura, chip de la Vida extra, Con). **Falta ver:**
   un momento antes de escribir).
 - GM Tools: el número de vida de un creep con un escudo solo físico ya no suma ese escudo (`hpConExtraCreep`).
 - «Pasar un personaje a otro jugador» con el personaje en tres o más mapas guardados (probado con uno).
+
+## ☠ Al caer se van los estados (2026-11-28, P387)
+
+Probado con clics en «Claude · pruebas 2», «Prueba · General» (GM y Jugador 1): un personaje que cae por un golpe en el duelo (con Llama de Fénix y Ankh:
+«¿Con qué volvés?», vuelve con el Ankh y la Llama queda), el mismo con la vida a 0 a mano desde su token (y el ✚ del GM después), un creep que muere en
+un duelo y una invocación con la vida a 0 a mano. **Falta ver:**
+- Una invocación que cae por un **golpe** en el duelo (`danioInv`) y en la **ficha suelta** (la vida escrita en su tarjeta).
+- Caer por una **zona** (el Muro de fuego, la Fogata), una **trampa**, el **veneno o el sangrado del Mantenimiento** y el **20 de los Pedos**: todos pasan
+  por los mismos puntos, pero no se los vio caer.
+- Un personaje que cae **sin su jugador conectado** (el GM le pega): que los estados se vayan igual y el aviso le espere al jugador.
+- Un creep que cae **desde GM Tools** (no se tocó: `gmCaidasRevisar`, ya lo hacía).
+- Con el **Tótem de silencio**: un caído adentro del aura (P387, 5).

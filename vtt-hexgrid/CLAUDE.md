@@ -1026,6 +1026,13 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   con `Combatiente.alVolver`, y también limpia `resumen.estados`); un creep desde `danioCreep` (la Llama), `revivirToken` (js/98, también una
   invocación) y `revivirElegido` (js/22, el Revive). Probado con clics en «Claude · pruebas 2» (Pacto, Ankh, Fénix, Revive de J2, ✚ del GM a un
   personaje y a un creep).
+- **☠ Al caer se van los estados, y el mapa lo cuenta** (2026-11-28, dueño: «que cuando mueran se le borren los estados alterados»; P387; js/123):
+  lo que se VE pasa por **`caidaAnunciar({t | fichaId, nombre?, sacados, demora?})`** (toast, la línea «💀 X cayó: se le fueron N estados (…)» en la
+  Mesa —de un creep, solo si los jugadores lo conocen— y el Aviso al centro para el jugador dueño de un personaje o una invocación). Llegan:
+  `danioPj` (js/10: **el personaje los pierde en el golpe**, en la transacción, aunque su jugador no esté; `vidaCeroRevisar` después lo deja
+  inconsciente), `danioInv` (js/10) y `cambiarVidaPj` (js/09) para una invocación (`Combatiente.caerInvLimpio`, y sus estados públicos con
+  `caidaInvPub`), `modificarCreep` (`creepCaidaContar`, js/09), `vidaCeroRevisar` (js/98, después del 💔) y `caidaRevisarPj(fichaId, S)` desde
+  `editarPersonajeMapa` y `bnRevisarVida` (js/11: zonas, Pedos, Mantenimiento, la Botonera; también las invocaciones). `caidaContarPj` se retiró.
 - **✨ Las animaciones de resurrección** (2026-11-20, dueño: «me encantan tus propuestas de animación»; `js/125-resurreccion-fx.js`): ~3 s cada una,
   dibujadas en el lienzo. ☥ `ankh` (un ankh dorado gira, se raja y se parte; el polvo baja en espiral; el token se enciende de dorado) · 🔥 `llama`
   (llamarada, cenizas, un ave de fuego que sube y se deshace en chispas, borde de brasa) · 💉 `revive` (el frasquito viaja desde quien lo usó —sin

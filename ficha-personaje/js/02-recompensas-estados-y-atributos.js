@@ -244,6 +244,8 @@ function revisarAnkh(){
 
 function revisarMuerte(){
   const r = FichaAcciones.revisarMuerte(S);
+  caidaInvocacionesContar();   // ☠ una invocación que cayó perdió sus estados (2026-11-28)
+  Combatiente.caidaTomar(S);   // (lo del personaje se cuenta abajo, con r.sacados)
   if(r.vivo){
     if(r.revivio) $('#overlay-muerte').classList.remove('open');
     return;
@@ -259,6 +261,17 @@ function revisarMuerte(){
   // ☥ (2026-11-20) Con más de una forma de volver no revive solo: en vez del cartel de «caíste», la pregunta de con qué vuelve.
   if(r.cayo){ if(FichaAcciones.volverPendiente(S).length > 1) preguntarVolver(); else $('#scrim-muerte').classList.add('open'); }
   renderOverlayMuerte();
+}
+// ☠ Las invocaciones que cayeron y perdieron estados (FichaAcciones.revisarMuerte → Combatiente.caerInvLimpio): toast y línea en la Mesa, como el personaje.
+function caidaInvocacionesContar(){
+  const puede = !(typeof fichaVivo !== 'undefined' && fichaVivo && fichaVivo.soloLectura && !fichaVivo.editaGM);
+  (S.invocaciones || []).forEach(inv => {
+    const s = inv && Combatiente.caidaTomar(inv);
+    if(!s || !puede) return;
+    const txt = Combatiente.caidaTxt(String(inv.nombre || '').trim() || 'Tu invocación', s);
+    if(txt){ toast(txt); try{ mesaLinea(txt, 'recordatorio'); }catch(e){} }
+    try{ renderInvocaciones(); }catch(e){}
+  });
 }
 /* ☥ ¿Con qué volvés? (dueño, 2026-11-20): caído y con más de una forma de volver (el Pacto, un Ankh en el cinturón, la Llama de Fénix), elige cuál usa;
    las otras no se gastan (FichaAcciones.volverCon). Si lo cierra, sigue caído: el botón ☥ de la pantalla roja lo vuelve a abrir. */

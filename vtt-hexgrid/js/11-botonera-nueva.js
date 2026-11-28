@@ -520,8 +520,8 @@ function bnRevisarVida(){
   if(typeof armaElementalRevisarPj === 'function') armaElementalRevisarPj(bn.S);   // 🔥 el arma encantada ya no está en la mano: el estado se va (P374)
   const ankh = FichaAcciones.revisarAnkh(bn.S);
   if(ankh) toast(ankh === 'El Pacto' ? `😇 Zafaste de morir: te salvó el pacto (volvés con ${fmt(bn.S.hp)} HP, Titilando).` : `¡${ankh} se activó solo! Revivís con ${fmt(bn.S.hp)} HP.`);
-  const caida = FichaAcciones.revisarMuerte(bn.S);
-  caidaContarPj(bn.S, caida);   // 💀 se le fueron los estados: la línea de la Mesa, como js/98 (P270)
+  FichaAcciones.revisarMuerte(bn.S);
+  if(typeof caidaRevisarPj === 'function') caidaRevisarPj(bn.fichaId, bn.S);   // ☠ si cayó (él o una invocación suya), se le fueron los estados: lo cuenta (js/123)
   if(typeof resurreccionRevisarPj === 'function') resurreccionRevisarPj(bn.fichaId, bn.S);   // ☥ si volvió, lo cuenta (js/123)
 }
 // Una tirada del personaje armada acá, a la Mesa a su nombre y con su `ficha` (P138). Como registrarTirada de la ficha, avisa
@@ -1511,13 +1511,7 @@ function mantFijarHp(S, v){
   FichaAcciones.fijarHp(S, v);
   const ankh = FichaAcciones.revisarAnkh(S);
   if(ankh) toast(ankh === 'El Pacto' ? `😇 ${(S.meta && S.meta.nombre) || 'Tu personaje'} zafó de morir: lo salvó el pacto (vuelve con ${fmt(S.hp)} HP, Titilando).` : `¡${ankh} se activó solo! ${(S.meta && S.meta.nombre) || 'Tu personaje'} revive con ${fmt(S.hp)} HP.`);
-  caidaContarPj(S, FichaAcciones.revisarMuerte(S));   // 💀 (P270)
-}
-// 💀 Un personaje que cayó por un camino de esta pantalla (la Botonera nueva, el pase de turno) y perdió estados: la misma línea que js/98.
-function caidaContarPj(S, r){
-  if(!r || !r.cayo || !(r.sacados || []).length) return;
-  const txt = Combatiente.caidaTxt(((S.meta && S.meta.nombre) || '').trim() || 'Tu personaje', r.sacados);
-  if(txt) setTimeout(() => { try{ mesaLinea(txt, 'recordatorio'); }catch(e){} }, 0);
+  FichaAcciones.revisarMuerte(S);   // ☠ si cayó, se le van los estados; lo cuenta editarPersonajeMapa (caidaRevisarPj, js/123)
 }
 async function mantenimientoPersonaje(fichaId, numero){
   await editarPersonajeMapa(fichaId, async (S, o) => {
@@ -1748,6 +1742,7 @@ async function editarPersonajeMapa(fichaId, cambiar, o){
     if(!hubo) return hubo;
     if(!usarBn && typeof armaElementalRevisarPj === 'function') armaElementalRevisarPj(S);   // 🔥 (P374; con la Botonera lo hace bnRevisarVida)
     if(typeof resurreccionRevisarPj === 'function') resurreccionRevisarPj(fichaId, S);   // ☥ si en este cambio volvió de la muerte, lo cuenta (js/123)
+    if(typeof caidaRevisarPj === 'function'){ Combatiente.caidasInvocaciones(S.invocaciones); caidaRevisarPj(fichaId, S); }   // ☠ si cayó (él o una invocación suya), lo cuenta (js/123)
     if(usarBn){
       const f = bn.sesion;
       bnUi(antes).cambio();

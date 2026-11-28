@@ -350,7 +350,20 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   Sin diferencias en el resto de los casos: Drenar vida, «1 · Recibe daño», «2 · HP directo» (bajar, subir, +N con Vida extra, por encima del máximo),
   y al revés desde la ficha (escribir la vida, curar, la Vida extra del chip, la Con 5 → 6 → 5). Larry y la rata quedaron como estaban. Pruebas
   automáticas 1240/1240. Duda nueva: P386 (la vida por encima del máximo cuando el máximo baja).
-- **⬜ en cola (primero) — ☠ Que al morir se borren los estados alterados** (dueño, 2026-11-27, notas de la sesión): «que cuando mueran se le borren los estados alterados» (hoy se van al volver de la muerte, 2026-11-20; el dueño lo quiere al morir: revisar con él qué queda, como en `quedaAlVolver`).
+- **✅ hecho (2026-11-28) — ☠ Que al morir se borren los estados alterados** (dueño, 2026-11-27, notas de la sesión): «que cuando mueran se le borren los estados alterados».
+  *Resultado:* al quedar en 0 de vida se le van los estados en ese momento, buenos y malos, a un personaje, a una invocación y a un creep, con el mismo
+  criterio que al volver de la muerte (`Combatiente.quedaAlVolver`): quedan lo del equipo, lo de las pasivas, la Llama de Fénix sin usar, Vuela, Armadura
+  rota, Desarmado, la Bronca y los Toques de carga; el Pacto y el Ankh del cinturón no son estados y no se tocan, y lo que marca que está caído (el
+  inconsciente y sus 5 turnos) es aparte. Ya pasaba en parte (P270, 2026-11-21/23: el personaje cuando su pantalla lo dejaba inconsciente y el creep);
+  lo nuevo: el personaje los pierde **en el golpe mismo** (aunque su jugador no esté conectado), **las invocaciones** también, y todo se cuenta en un solo
+  lugar con **aviso al jugador** («💀 Caíste: se te fueron los estados») y la línea en la Mesa («💀 X cayó: se le fueron N estados (…)»). Al volver,
+  `volverLimpio` sigue (ya casi no encuentra nada). Probado con clics en «Claude · pruebas 2», «Prueba · General» (GM y Jugador 1): Blanco J1 con
+  Veneno, Sangrado, Bendecido, Hypeado, Llama de Fénix, Toques de carga, Vuela y un Ankh en el cinturón cae por un golpe del Warrior · Hachero → se
+  le van los cuatro de paso, le queda lo demás y le sale «¿Con qué volvés?» (Llama o Ankh); elige el Ankh y vuelve con 12 de vida, Titilando, con la
+  Llama guardada. Después, con Veneno, Afortunado y Miedo, su jugador le pone la vida en 0 a mano desde el token → se van los tres, aviso y Mesa; el GM
+  lo revive con ✚. El Warrior · Hachero con Veneno, Hypeado, Miedo, Vuela y Bronca muere en un duelo contra Blanco J1 → quedan Vuela y Bronca. La
+  Abeja de prueba con Veneno, Bendecido y Sangrado, a 0 a mano → se le van los tres, con su aviso. Pruebas automáticas 1243/1243; restaurar.js «quedó
+  igual». Dudas: P387. Sin probar con clics: `docs/pruebas-en-el-mapa.md`.
 
 
 - **✅ hecho (2026-11-20) — 💰 «Pasar a un aliado» en el menú de DDE y despojos** (dueño, 2026-11-20, con captura: «este menú de DDE y despojos debería tener un

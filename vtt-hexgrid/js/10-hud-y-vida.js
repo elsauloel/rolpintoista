@@ -541,6 +541,13 @@ async function danioPj(t, texto, ignoraDef, restaIgnorando, restaExtra, o){
       datos.hp = Combatiente.pactoVida(rs.hpMax);
       pacto = true;
     }
+    // ☠ Cae (quedó en 0 y nada lo levantó): se le van los estados YA, en el golpe (2026-11-28, dueño: «que cuando mueran se le borren los estados
+    // alterados»), con el mismo criterio que Combatiente.caerLimpio (queda la Llama de Fénix sin usar, lo del equipo…). El inconsciente y sus turnos los
+    // pone después vidaCeroRevisar (js/98) en la pantalla de quien lo maneja, que ya no encuentra nada para sacar.
+    let caidos = [];
+    if(!fenix && !pacto && previo > 0 && datos.hp <= 0 && datosEf){
+      const lv = Combatiente.alVolver(efectos); caidos = lv.sacados; efectos.splice(0, efectos.length, ...lv.quedan);
+    }
     // Orbe de absorción (js/26): el daño mágico o elemental que llegó a la vida devuelve SP, una vez por turno.
     let absorbe = 0;
     if(o && o.magico && r.recibido > 0 && num(rs.orbeAbsorcion) > 0 && !num(datos.ataquesArma._absorbe)){
@@ -557,7 +564,7 @@ async function danioPj(t, texto, ignoraDef, restaIgnorando, restaExtra, o){
     // ficha, y la lista del GM cambiaba de forma; ver js/81): el mismo nombre, turnos y detalle del estado que se le puso.
     const titE = (fenix || pacto) ? efectos.find(x => x && x.titilando && x.activo !== false) : null;
     // ☥ lo que se fue al volver también sale del resumen público (por nombre; lo derivado y lo de los anillos queda)
-    const idos = new Set(sacados.map(x => x.nombre));
+    const idos = new Set([...sacados, ...caidos].map(x => x.nombre));
     const sinIdos = l => idos.size ? l.filter(x => !(x && !x.derivado && !x.anillo && idos.has(String(x.nombre || '').trim()))) : l;
     const titPub = titE ? {nombre: String(titE.nombre).slice(0, 60), turnos: num(titE.turnos), permanente: false, invulnerable: true, polaridad: 'buff', detalle: String(titE.detalle || '').slice(0, 300)}
       : {nombre: 'Titilando', polaridad: 'buff', invulnerable: true};
@@ -565,9 +572,10 @@ async function danioPj(t, texto, ignoraDef, restaIgnorando, restaExtra, o){
       ...(desperto ? {'resumen.estados': (estPub || rs.estados || []).filter(x => !(x && SUENO_RE.test(String(x.nombre || '').trim())))} : {}), ...(aliento ? {'resumen.ultimoAlientoUsado': true} : {}),
       ...(fenix ? {'resumen.estados': sinIdos(estPub || rs.estados || []).filter(x => !(x && /^llama de f[eé]nix/i.test(String(x.nombre || '')))).concat([titPub])} : {}),
       ...(pacto ? {'resumen.pacto': false, ...(fenix ? {} : {'resumen.estados': sinIdos(estPub || rs.estados || []).concat([titPub])})} : {}),
+      ...(caidos.length ? {'resumen.estados': sinIdos(estPub || rs.estados || [])} : {}),
       // ☥ lo que usó sale de la lista de formas de volver del resumen (2026-11-20)
       ...((fenix || pacto) && Array.isArray(rs.volver) ? {'resumen.volver': rs.volver.filter(f => f && f.id !== (fenix ? 'llama' : 'pacto'))} : {})});
-    return {r, previo, nuevo: fenix || pacto ? 0 : datos.hp, absorbe, aliento, fenix, pacto, elige, sacados, hpFenix: datos.hp, desperto};
+    return {r, previo, nuevo: fenix || pacto ? 0 : datos.hp, absorbe, aliento, fenix, pacto, elige, sacados, caidos, hpFenix: datos.hp, desperto};
   });
   if(res && res.simulado) return res;
   if(golpe > 0 && typeof inmuneCartelDano === 'function') inmuneCartelDano(t, res.r);   // 🛡 «INVULNERABLE» flotando sobre el token (js/121, 2026-11-20)
@@ -594,6 +602,7 @@ async function danioPj(t, texto, ignoraDef, restaIgnorando, restaExtra, o){
   }
   if((res.fenix || res.pacto) && typeof resurreccionAnunciar === 'function') resurreccionAnunciar({t, forma: res.fenix ? 'llama' : 'pacto', sacados: res.sacados || []});   // ☥ js/123
   if(res.absorbe) mesaLinea(`🔮 Orbe de absorción: ${nombreDe(t)} recupera ${res.absorbe} SP del daño mágico`);
+  if((res.caidos || []).length && typeof caidaAnunciar === 'function') caidaAnunciar({t, sacados: res.caidos, demora: 1200});   // ☠ se le fueron los estados al caer (js/123)
   await mitiMitiCobrar(t, prot, res);
   await cosechaSiMuere(t, res);
   return res;
@@ -641,6 +650,8 @@ async function danioInv(t, texto, ignoraDef, restaIgnorando, restaExtra, o){
     const previo = num(inv.hp);
     if(o && o.simular){ inv.hp = Math.max(0, previo - r.recibido); return {r, previo, nuevo: inv.hp, simulado: true, sim: inv}; }   // 🧮 la vista previa: sin escribir (2026-11-04)
     inv.hp = Math.max(0, previo - r.recibido);
+    const idos = Combatiente.caerInvLimpio(inv);   // ☠ si cayó, se le van los estados (también del resumen público, abajo)
+    Combatiente.caidaTomar(inv);
     const rs = ficha.data().resumen || {};
     const desperto = num(r.recibido) > 0 && typeof suenoQuitarDe === 'function' && suenoQuitarDe(inv.estados);   // 💤 el daño lo despierta (js/87)
     const sinSueno = i => desperto && Array.isArray(i.estados) ? {estados: i.estados.filter(x => !(x && SUENO_RE.test(String(x.nombre || '').trim())))} : {};
@@ -648,10 +659,12 @@ async function danioInv(t, texto, ignoraDef, restaIgnorando, restaExtra, o){
     // 🛡 Los escudos que se gastaron (2026-11-09) salen también de los estados públicos de la invocación.
     const sinEscudos = i => { const f = r.escudosFuera || []; if(!f.length || !Array.isArray(i.estados)) return {}; const base0 = sinSueno(i).estados || i.estados;
       return {estados: base0.filter(x => !(x && x.escudo !== undefined && f.includes(x.nombre)))}; };
-    tx.update(base, {actualizado: ts, 'resumen.invocaciones': (rs.invocaciones || []).map(i => i.id === invId ? {...i, hp: inv.hp, ...sinSueno(i), ...sinEscudos(i)} : i)});
-    return {r, previo, nuevo: inv.hp, desperto};
+    const sinIdos = i => { const c = caidaInvPub({...i, ...sinSueno(i), ...sinEscudos(i)}, idos); return c.estados ? c : {}; };
+    tx.update(base, {actualizado: ts, 'resumen.invocaciones': (rs.invocaciones || []).map(i => i.id === invId ? {...i, hp: inv.hp, ...sinSueno(i), ...sinEscudos(i), ...sinIdos(i)} : i)});
+    return {r, previo, nuevo: inv.hp, desperto, idos, invNombre: String(inv.nombre || '').trim()};
   });
   if(res && res.simulado) return res;
+  if(res.idos && res.idos.length && typeof caidaAnunciar === 'function') caidaAnunciar({t, nombre: res.invNombre, sacados: res.idos, demora: 1200});   // ☠ (js/123)
   if(golpe > 0 && typeof inmuneCartelDano === 'function') inmuneCartelDano(t, res.r);   // 🛡 «INVULNERABLE» flotando sobre el token (js/121, 2026-11-20)
   toast(golpeTexto(nombreDe(t), golpe, res.r, res.previo, res.nuevo));
   if(res.desperto && typeof mesaLinea === 'function') mesaLinea(`💤 ${nombreDe(t)} se despertó: recibió daño`, 'recordatorio');

@@ -3565,3 +3565,21 @@ Opciones: (a) dejarlo así (la vida de más queda hasta que baja, como la Vida e
 estado o una pieza que lo subía (como la Con); (c) que lo que pasa del máximo se convierta en Vida extra.
 **Lo que eligió Claude (lo recomendado, no se cambió nada): (a)**, por coherencia con P355 y porque ahora se ve igual en todos lados. El dueño puede
 elegir (b) o (c).
+
+### P387 — ☠ Al caer se van los estados: lo que quedó elegido (2026-11-28, Claude, al hacer «☠ Que al morir se borren los estados alterados»)
+Desde hoy, cuando alguien queda en 0 de vida (un personaje, una invocación o un creep) se le van los estados en ese momento, buenos y malos, con el
+mismo criterio que al volver de la muerte (queda lo del equipo, lo de las pasivas, la Llama de Fénix sin usar, Vuela, Armadura rota, Desarmado, la
+Bronca y los Toques de carga; el Pacto y el Ankh del cinturón no son estados, así que no se tocan). Sale un aviso al jugador y una línea en la Mesa
+(«💀 X cayó: se le fueron N estados (…)»). Quedaron elegidas estas cosas, todas cambiables:
+1. **Caer = morir**: se aplica al caer (vida 0, inconsciente), no recién cuando se le acaban los turnos para morir (lo mismo que se decidió en P270).
+   Cuando muere del todo ya no le queda nada para sacar.
+2. **Un personaje los pierde en el golpe mismo**, en la pantalla de quien aplica el daño. Antes había que esperar a que su jugador (o el GM con 🎮 el
+   control) estuviera conectado: si no lo estaba, el caído seguía con los estados.
+3. **Una invocación en 0 también los pierde** (antes no). Si después la reinvocan o la reviven, vuelve limpia y la próxima caída los vuelve a sacar.
+4. **El Sigilo se va al caer**: el caído queda a la vista.
+5. **El Silencio del Tótem de silencio**: si el caído sigue adentro del aura, el tótem se lo vuelve a poner (es «mientras esté en el aura»). ¿Está bien
+   o un caído no debería recibirlo?
+6. **El aviso al centro** («Caíste: se te fueron los estados») le sale al jugador dueño de un personaje o de una invocación. De un creep, el GM ve un
+   cartelito abajo y la línea va a la Mesa solo si los jugadores lo conocen (como antes). Con «¿Con qué volvés?» abierto, el aviso queda detrás y se ve
+   al elegir.
+7. **El ícono de la Mesa** sigue siendo 💀 (el mismo que ya se usaba para esta línea).

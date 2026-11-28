@@ -1198,6 +1198,15 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   secuencia soltada (se relee el momento cada 4 s, por si quedó fuera de los últimos 20) y ningún duelo abierto a la vista (`Duelo.abiertoId()`).
   Las zonas del suelo, sin `espera`: solo lo del duelo a la vista. Tope: 5 minutos y medio desde que se publicó. Probado con clics en «Prueba · General».
 
+- **⟳ Si el jugador no está, el GM le pasa la ronda** (2026-11-28, P389 ✅ la A; `js/140-mant-ausentes.js`): `escucharMantenimiento` (js/04), en la
+  pantalla del GM, llama a `mantAusentesProgramar(numero)`: a los 6 s (`FichaMantenimiento.AUSENTE_ESPERA_MS`) `mantAusentesRevisar` lee
+  `partes/mantenimiento` de cada personaje que no maneja (`bnManejo`) y decide con `FichaMantenimiento.cubrir`: al día = su jugador está; atrasado =
+  `mantenimientoPersonaje(id, numero, {porGM})` (js/11: la misma transacción `reclamar`, nunca dos veces; el reporte sale «Turno N · ⟳ lo pasó el GM»),
+  todos a la vez; 💤 inactivo = solo `reclamar` (queda al día sin aplicar). Los que cubrió quedan en `mantAusentes`; con el orden de turnos,
+  `inicioTurnoPendiente` (js/04) les programa `mantAusenteInicioTurno(momId)`: si a los 6 s el «▶ Empieza tu turno» sigue esperando, lo aplica el GM
+  (`inicioTurnoAplicar(…, true)`). Sin reglas nuevas (el GM ya escribe fichas y sus partes). Dudas: P390. Probado con clics en «Prueba · General»
+  (sin el orden de turnos ni el inactivo: `docs/pruebas-en-el-mapa.md`).
+
 ## Pendiente (más adelante)
 
 Alcance y movimiento; niebla; tiradas desde el token.

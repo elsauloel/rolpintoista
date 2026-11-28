@@ -12,6 +12,8 @@
    - reclamar(db, rutaFicha, objetivo, marca): la transacción sobre fichas/<id>/partes/mantenimiento — cuántos turnos le toca
      aplicar a ESTA pantalla (0 si ya los aplicó otra; una ficha que nunca registró número arranca desde el actual), máximo 10.
    - publicarReporte(titulo, lineas, quien) y publicarRecordatorios(avisos, quien): a la Mesa (necesitan las globals de sesion.js).
+   - hechoDe(datos), cubrir({maneja, inactivo, hecho, numero}), AUSENTE_ESPERA_MS y tituloReporte(turno, porGM): si el jugador no está, el GM le
+     pasa la ronda (P389 A, 2026-11-28; lo usa vtt-hexgrid/js/140).
    Necesita comun/combatiente.js, ficha-calculo.js, ficha-botonera.js e inv-calculo.js.
    ========================================================= */
 const FichaMantenimiento = (() => {
@@ -319,18 +321,40 @@ const FichaMantenimiento = (() => {
     return {rep, nombre: ((S.meta && S.meta.nombre) || '').trim()};
   }
 
+  // Hasta qué número de Mantenimiento se le aplicó (la parte `partes/mantenimiento`: {json: "N"}); null si nunca se registró o no se lee.
+  function hechoDe(datos){
+    if(!datos || datos.json === undefined) return null;
+    try{ return Math.round(num(JSON.parse(datos.json))); }catch(e){ return null; }   // (como antes: lo que no es número cuenta 0)
+  }
   // Cuántos turnos le toca aplicar a esta pantalla (la toma en una transacción: si hay varias, solo una los aplica).
   async function reclamar(db, rutaFicha, objetivo, marca){
     const ref = db.doc(`${rutaFicha}/partes/mantenimiento`);
     return db.runTransaction(async tx => {
       const doc = await tx.get(ref);
-      let hecho = null;
-      if(doc.exists){ try{ hecho = Math.round(num(JSON.parse(doc.data().json))); }catch(e){} }
+      const hecho = doc.exists ? hechoDe(doc.data()) : null;
       if(hecho !== null && hecho >= objetivo) return 0;
       tx.set(ref, {json: JSON.stringify(objetivo), actualizado: marca()});
       return hecho === null ? 0 : Math.min(MAX_SEGUIDOS, objetivo - hecho);
     });
   }
+
+  /* ⟳ Si el jugador no está, el GM le pasa la ronda (P389 A, dueño, 2026-11-28; vtt-hexgrid/js/140). No hay presencia: «no está» = ninguna pantalla
+     suya reclamó el Mantenimiento de ese personaje un rato después de pasar de ronda (AUSENTE_ESPERA_MS). La pantalla del GM lo reclama entonces con la
+     misma transacción (reclamar), así nunca se aplica dos veces aunque el jugador aparezca justo. `cubrir({maneja, inactivo, hecho, numero})` →
+       'nada'    : lo maneja esta pantalla (lo hizo mantenimientoPersonajes), o ya está al día (alguna pantalla suya lo tomó: está);
+       'aplicar' : atrasado: el GM le aplica la ronda (FichaMantenimiento.aplicar, como su pantalla);
+       'saltar'  : atrasado pero 💤 inactivo («no vino»): el GM solo le pone el número al día, sin aplicar nada (P390: su tiempo no corre y, al volver,
+                   tampoco le corre todo junto). */
+  const AUSENTE_ESPERA_MS = 6000;
+  function cubrir(o){
+    o = o || {};
+    if(o.maneja) return 'nada';
+    const numero = Math.round(num(o.numero));
+    if(o.hecho !== null && o.hecho !== undefined && Math.round(num(o.hecho)) >= numero) return 'nada';
+    return o.inactivo ? 'saltar' : 'aplicar';
+  }
+  // El título del reporte en la Mesa: el de siempre; si lo aplicó el GM por el jugador que no está, con una marca chica.
+  const tituloReporte = (turno, porGM) => `Turno ${turno}${porGM ? ' · ⟳ lo pasó el GM' : ''}`;
 
   const hayMesa = () => typeof fbDb !== 'undefined' && fbDb && typeof fbUsuario !== 'undefined' && fbUsuario && typeof fbMiembro !== 'undefined' && fbMiembro;
   /* 🙈 `oculta` (2026-11-23, el mapa: el inicio o el fin del turno de alguien escondido) = {desde: 'oculta-pj', ficha}: la línea va marcada
@@ -448,5 +472,5 @@ const FichaMantenimiento = (() => {
     if(caido) lineas.push('sigue caído (descansar no lo levanta)');
     return lineas;
   }
-  return {sahumerio, terminaAlPasarDia, descansar, MAX_SEGUIDOS, aplicar, inicioTurno, finTurno, reclamar, publicarReporte, publicarRecordatorios, marcaOculta, robosTexto, invInicio};
+  return {sahumerio, terminaAlPasarDia, descansar, MAX_SEGUIDOS, aplicar, inicioTurno, finTurno, reclamar, hechoDe, cubrir, AUSENTE_ESPERA_MS, tituloReporte, publicarReporte, publicarRecordatorios, marcaOculta, robosTexto, invInicio};
 })();

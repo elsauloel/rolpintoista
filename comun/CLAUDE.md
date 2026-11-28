@@ -1141,6 +1141,9 @@ versión parecida en más de una, es candidato a juntar.
   turnos de muerte, No2, invocaciones; deja `S.turno` y `S.log`; devuelve `{rep, avisos}`), `reclamar(db, rutaFicha, objetivo, marca)`
   (la transacción de `partes/mantenimiento`: cuántos turnos aplicar), `publicarReporte` y `publicarRecordatorios`. Lo usan la ficha
   (`js/11`, `js/14`) y el mapa (`mantenimientoPersonajes`). Necesita combatiente, ficha-calculo, ficha-botonera e inv-calculo.
+  **⟳ Si el jugador no está** (2026-11-28, P389 A): `hechoDe(datos)` (la marca de `partes/mantenimiento`), `cubrir({maneja, inactivo, hecho, numero})`
+  → 'nada' | 'aplicar' | 'saltar', `AUSENTE_ESPERA_MS` (6 s) y `tituloReporte(turno, porGM)` («Turno N · ⟳ lo pasó el GM»); los usa
+  `vtt-hexgrid/js/140-mant-ausentes.js`. Probadas en `pruebas.html` (también `reclamar` con dos a la vez: aplica uno solo).
 - **`ficha-equipo.js`** (`FichaEquipo`, 2026-10-02, hoja de ruta A4) — **Equipo y mochila de un personaje**: `SLOT_DEFS`, `slots(S)`,
   `slotOcupado(S, item)`, `defValor`, `statsComparables`, `TIER_COLOR`; `equipar(S, id, ui)` (el botón Equipar/Sacar: mesa común,
   trofeo, consumible al cinturón, slot lleno → `ui.slotLleno(it)`, costo en combate), `reemplazar(S, eqId, nuevoId, ui)`, `conCosto(…)`

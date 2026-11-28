@@ -31,6 +31,8 @@ function escucharMantenimiento(){
     // Los personajes que maneja este usuario (los suyos, o los que el GM controla con 🎮): desde el 2026-10-02 (hoja de ruta A2) el
     // pase de turno lo hace el mapa él mismo (js/11, mantenimientoPersonajes), sin cargar la ficha en un marco invisible.
     mantenimientoPersonajes(numero);
+    // ⟳ Los que no maneja el GM y cuyo jugador no está (nadie reclamó su Mantenimiento al rato): se los pasa el GM (P389 A, js/140).
+    if(soyGM && typeof mantAusentesProgramar === 'function') mantAusentesProgramar(numero);
   }, err => console.error('Error escuchando el mantenimiento:', err));
 }
 
@@ -1032,9 +1034,11 @@ async function inicioTurnoPendiente(tokenId, clave){
   // 🔮 La Bola de cristal (2026-10-18): si hay algo oculto en su campo de visión, se anuncia acá (js/53).
   try{ if(!invId && typeof bolaCristalAviso === 'function'){ const b = bolaCristalAviso(t); if(b) pasos.push(b); } }catch(err){ console.error('La Bola de cristal:', err); }
   const escI = escondidoDe(tokenId);   // 🙈 (2026-11-23) escondido: su dueño lo ve siempre; los demás, solo si lo ven (el GM sin 👁, no: js/29)
-  await momentoAbrir({tipo: 'inicio-turno', icono: '▶', titulo: `Empieza el turno de ${nombreDe(t)}`, estado: 'esperando',
+  const momId = await momentoAbrir({tipo: 'inicio-turno', icono: '▶', titulo: `Empieza el turno de ${nombreDe(t)}`, estado: 'esperando',
     resultado: 'Esperando que aplique el inicio de su turno…', datos: {tokenId, clave, paraUid, pasos, ...(escI ? {escondido: escI} : {}), ...(prev.malviaje ? {malviaje: prev.malviaje} : {}),
       ...(prev.prov ? {provocado: true, ...(prev.prov.de ? {provocaDe: prev.prov.de, provocaDeNombre: prev.prov.quien} : {})} : {})}});
+  // ⟳ Su jugador no estaba en el último Mantenimiento (P389 A, js/140): si al rato nadie lo aplicó, lo aplica el GM, a su hora.
+  if(typeof mantAusenteEs === 'function' && mantAusenteEs(fichaId)) mantAusenteInicioTurno(momId);
   return true;
 }
 // «✔ Aplicar» (su dueño) o «▶ Aplicar por él» (el GM): lo aplica de verdad y deja el momento con lo que pasó.

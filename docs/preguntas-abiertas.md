@@ -3623,4 +3623,18 @@ un caído muere de golpe sin que nadie alcance a revivirlo. (Lo que pasó hoy en
 - **C — no recuperar las rondas perdidas:** al volver arranca desde la ronda actual, como una ficha nueva (el tiempo que no estuvo no le cuenta: un
   caído no muere mientras su jugador no está, ni se cura el veneno).
 
-**✅ Decidido (dueño, 2026-11-28): la A** (si el jugador no está, el mapa del GM le aplica la ronda en el momento).
+**✅ Decidido (dueño, 2026-11-28): la A** (si el jugador no está, el mapa del GM le aplica la ronda en el momento). **Aplicada el mismo día** (`vtt-hexgrid/js/140-mant-ausentes.js`; los detalles, en P390).
+
+### P390 — ⟳ El GM le pasa la ronda al que no está: los detalles (2026-11-28, Claude, al hacer la A de P389)
+Se hizo la A de P389: si nadie del jugador reclama el Mantenimiento de su personaje unos segundos después de pasar de ronda, lo reclama la pantalla
+del GM (con la misma transacción, así nunca se aplica dos veces) y le aplica la ronda. Quedaron estas decisiones chicas, tomadas con lo recomendado:
+1. **Cuánto espera el GM antes de cubrirlo: 6 segundos** (`FichaMantenimiento.AUSENTE_ESPERA_MS`). Más corto, le «roba» la ronda a un jugador que
+   está pero tiene la pantalla lenta (no pasa nada grave: se aplica igual, una vez, solo que el reporte sale marcado «lo pasó el GM»); más largo,
+   la ronda tarda más en verse. Con la lectura de la ficha, se ve a los ~10–20 s de tocar ⟳.
+2. **La marca en la Mesa:** el reporte sale igual que siempre, con el título «Turno N · ⟳ lo pasó el GM». Si se prefiere que no se note nada, se saca.
+3. **💤 Un personaje inactivo («no vino», el ✓/💤 del GM):** el GM no le aplica la ronda; solo le pone el número al día, así su tiempo no corre
+   mientras no juega y, cuando vuelve, tampoco le corren las rondas juntas. Alternativa: tratarlo como a cualquiera (le corre el veneno, etc.).
+4. **Con el orden de turnos:** el inicio del turno de un personaje cuyo jugador no estaba en la última ronda se aplica solo a los 6 s si nadie tocó
+   «✔ Aplicar» (antes esperaba al «▶ Aplicar por él» del GM o al final de su turno). Si el jugador aparece a mitad del combate, el GM lo sabe recién
+   en la ronda siguiente: hasta entonces, su inicio de turno se aplica solo a los 6 s (igual le sale el cartel para aplicarlo antes).
+5. **Si el GM no tiene el mapa abierto**, nadie cubre a nadie (como antes: al volver, le corren juntas).

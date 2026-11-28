@@ -3796,6 +3796,17 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   (`LEEME.md`). Probado: después de restaurar, una pasada = un turno (5 → 4). **En el juego pasa algo parecido, pero es una regla de diseño:** si el
   jugador no está conectado, sus rondas quedan en pausa y al volver le corren todas juntas (reproducido: 3 rondas sin él + 1 → 4 turnos juntos). Queda
   como **P389** para que el dueño elija (recomendación: que el GM le aplique la ronda a su hora).
+- **✅ hecho (2026-11-28) — ⟳ Si el jugador no está, el GM le pasa la ronda** (P389 ✅ la A, dueño: «si el jugador no está, el mapa del GM le aplica
+  la ronda en el momento»). Cómo se sabe que no está, sin reglas nuevas: al pasar de ronda, la pantalla del GM espera 6 s y mira la marca de
+  Mantenimiento (`partes/mantenimiento`) de cada personaje que no maneja él; si nadie la tomó, la toma él con la misma transacción de siempre
+  (`FichaMantenimiento.reclamar`, nunca dos veces) y le aplica la ronda (`FichaMantenimiento.aplicar`, con sus invocaciones). El reporte va a la Mesa
+  como siempre, titulado «Turno N · ⟳ lo pasó el GM». Un 💤 inactivo solo queda al día (P390). Con orden de turnos, el inicio del turno de un ausente
+  se aplica solo a los 6 s si nadie tocó «✔ Aplicar». Código: `vtt-hexgrid/js/140-mant-ausentes.js`; puro en `comun/ficha-mantenimiento.js`
+  (`hechoDe`, `cubrir`, `tituloReporte`; 4 pruebas nuevas, 1249 en verde). **Probado con clics** en «Claude · pruebas 2», «Prueba · General»:
+  Blanco J1 caído sin su jugador, 3 rondas → 5 → 4 → 3 → 2 turnos para morir, un reporte por ronda; Blanco J2 con Veneno ×3 sin su jugador →
+  50 → 47 → 45 → 44 y se terminó; J1 abre el mapa → no le corre nada; con J1 conectado, una ronda = un turno, reporte sin marca; J1 abre la ficha
+  3 s y 6 s después de pasar de ronda → una sola vez cada una (la primera la tomó su ficha, la segunda el GM). Sin probar con clics: el orden de
+  turnos y el inactivo (`docs/pruebas-en-el-mapa.md`). Dudas: P390.
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

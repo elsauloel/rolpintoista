@@ -12,6 +12,13 @@
 > invocaciones —la del Jugador 1 vuela—, siete creeps de rol distinto, sólidos y lugar libre) y al terminar se vuelve a su foto con
 > `herramientas/mapa-general/restaurar.js` (ver `docs/memoria-claude.md`, «Dónde se prueba»).
 
+## ⟳ El GM le pasa la ronda al que no está (2026-11-28, P389 A) — falta con clics
+
+- [ ] **Con orden de turnos:** un personaje cuyo jugador no está (el GM lo cubrió en la ronda anterior): al empezar su turno, el «▶ Empieza el turno»
+  se aplica solo a los ~6 s, con «lo aplicó el GM»; si el jugador está y toca «✔ Aplicar» antes, no se aplica dos veces.
+- [ ] **💤 Inactivo:** un personaje marcado inactivo sin su jugador: al pasar de ronda no le pasa nada (ni reporte) y su marca de Mantenimiento queda
+  al día; al volver el jugador, no le corre nada de golpe.
+
 ## 🧪 Pasada de pruebas del 2026-11-21: lo que había quedado sin ver de las tareas del 20 y el 21
 
 (Claude, con clics de verdad en «Claude · pruebas 2», mapa «Prueba · R4 M4», GM + Jugador 1 + Jugador 2 en tres pantallas. Lo que se armó por datos

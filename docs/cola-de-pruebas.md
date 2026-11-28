@@ -330,6 +330,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   ronda, bajó en los turnos del Piromante, en la ronda 4 todavía le pegó a J1 (que juega antes) y se fue al empezar el turno del Piromante; J2 recibió sus
   3 golpes. El GM: una forma «por ronda» (2 → 1 al pasar de ronda) y una «por el turno de» Warrior · Hachero (sin reglas: avisa y cuenta por ronda).
   Pruebas: 1236. Dudas: P385 (la P380 quedó revisada). La vuelta, «quedó igual». Lo que falta (con las reglas pegadas): `pruebas-en-el-mapa.md`.
+- **⬜ en cola (primero) — ☠ A un caído no lo afecta nada** (dueño, 2026-11-28, P387 5: «a un caído no lo afectan las áreas, las zonas, nada»):
+  quien está en 0 de vida (personaje, invocación o creep) no entra en áreas, ondas, conos, zonas, nubes, trampas, auras ni el Tótem de silencio.
 - **⬜ en cola (primero) — 🕊️ Mensajes privados entre el GM y los jugadores, en los dos sentidos** (dueño, 2026-11-27, notas de la sesión): «que el gm pueda mandar mensajes privados a los jugadores» y «y vice versa» (que un jugador también le pueda mandar uno privado al GM). Revisar si hoy se puede en cada sentido (🕊️, `/m`, `/r`) y por qué no anduvo en la sesión.
   **En pausa (dueño, 2026-11-28):** ya existe (🕊️ y `/m Nombre texto`); «es bastante probable que yo haya visto mal, así que lo volveré a probar y te aviso».
 - **✅ hecho (2026-11-28) — ❤ La barra de vida del token no coincidía con la de la ficha (vida máxima)** (dueño, 2026-11-27, notas de la sesión): «revisar que la barra de hp del token no estaba sincronizada con el hp de la ficha… pasó algo raro con el hp máximo»; y el 2026-11-28: «le aparecía como en 52 después de usar Drenar vida, siendo que… su máximo de vida es 25».
@@ -3319,10 +3321,6 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   en vez de cerrar? (sí: cerrar no tiene sentido si después llega algo); (4) ¿un jugador puede borrar lo suyo? (recomendación: no por ahora; alcanza
   con archivar y el 🗑 del GM); (5) ¿alguien se puede salir de un chat de grupo? (no por ahora).
 
-- **⬜ en cola — 🔒 Revisar el email escrito en `docs/workflow-firebase.md`** (dueño, 2026-11-24: «esto no lo entiendo bien. Anotá en la cola
-  revisarlo cuando le toque»): en un documento del repo (que es público) figura escrito un email de una cuenta de Gmail del proyecto. Explicarle
-  al dueño qué es, para qué está ahí y si conviene sacarlo (el repo es público: no van emails).
-
 - **⬜ en cola — 📖 El globo de «Probabilidad de Golpe» repite el nombre** (dueño, 2026-11-24, de la prueba del glosario): hoy el globo arranca
   con «Probabilidad de golpe.» (el texto está pensado para cuando la tarjeta dice «PdG»). Que quede algo como «Probabilidad de Golpe (PdG): …».
   Revisar si otras entradas del glosario (`comun/glosario.js`) tienen el mismo problema.
@@ -3768,6 +3766,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **⬜ en cola — 🧪 Probar con clics: el número de vida de un creep con un escudo solo físico en GM Tools** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola — 🧪 Probar con clics: pasar un personaje que está en tres o más mapas (que cambien los tokens de todos)** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola — ❓ Explicarle bien al dueño la P386 y ver si vale la pena revisarla** (dueño, 2026-11-28: «no la entiendo bien, así que anotala al final de la cola, explicame bien en qué consiste y ver si vale la pena revisarla»): la vida que queda por encima del máximo cuando se va un estado que lo subía.
+- **⬜ en cola — 🔒 Revisar el email escrito en `docs/workflow-firebase.md`** (dueño, 2026-11-24: «esto no lo entiendo bien. Anotá en la cola
+  revisarlo cuando le toque»): en un documento del repo (que es público) figura escrito un email de una cuenta de Gmail del proyecto. Explicarle
+  al dueño qué es, para qué está ahí y si conviene sacarlo (el repo es público: no van emails).
+  **(2026-11-28)** Claude encontró dos: el del dueño del proyecto (en las reglas, en `comun/biblioteca.js`, `comun/aviso-propuestas.js` y tres documentos) y otro distinto en `docs/plan-paso4-etapa3.md` (¿de una cuenta de pruebas?). Propuesta: sacarlos ya de los documentos y dejar el del código por ahora. Dueño: «volver a ponerla al final porque ahora no tengo tiempo de ocuparme».
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

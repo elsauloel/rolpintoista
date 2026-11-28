@@ -3566,7 +3566,7 @@ estado o una pieza que lo subía (como la Con); (c) que lo que pasa del máximo 
 **Lo que eligió Claude (lo recomendado, no se cambió nada): (a)**, por coherencia con P355 y porque ahora se ve igual en todos lados. El dueño puede
 elegir (b) o (c).
 
-### P387 — ☠ Al caer se van los estados: lo que quedó elegido (2026-11-28, Claude, al hacer «☠ Que al morir se borren los estados alterados»)
+### P387 ✅ — ☠ Al caer se van los estados: lo que quedó elegido (2026-11-28, Claude, al hacer «☠ Que al morir se borren los estados alterados»)
 Desde hoy, cuando alguien queda en 0 de vida (un personaje, una invocación o un creep) se le van los estados en ese momento, buenos y malos, con el
 mismo criterio que al volver de la muerte (queda lo del equipo, lo de las pasivas, la Llama de Fénix sin usar, Vuela, Armadura rota, Desarmado, la
 Bronca y los Toques de carga; el Pacto y el Ankh del cinturón no son estados, así que no se tocan). Sale un aviso al jugador y una línea en la Mesa
@@ -3583,3 +3583,5 @@ Bronca y los Toques de carga; el Pacto y el Ankh del cinturón no son estados, a
    cartelito abajo y la línea va a la Mesa solo si los jugadores lo conocen (como antes). Con «¿Con qué volvés?» abierto, el aviso queda detrás y se ve
    al elegir.
 7. **El ícono de la Mesa** sigue siendo 💀 (el mismo que ya se usaba para esta línea).
+
+**✅ Decidido (dueño, 2026-11-28), punto 5:** «a un caído no lo afectan las áreas, las zonas, nada» (tampoco el Tótem de silencio). Lo demás queda como se eligió. Va a la cola.

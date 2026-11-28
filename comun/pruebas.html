@@ -85,7 +85,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-lupa.js?v=20261127unico2"></script>
 <script src="ficha-acciones.js?v=20261128caida"></script>
 <script src="orden-turnos.js?v=20261126fin"></script>
-<script src="ficha-mantenimiento.js?v=20261128ausente"></script>
+<script src="ficha-mantenimiento.js?v=20261128sinmarca"></script>
 <script src="estado-preguntas.js"></script>
 <script src="asistente-estado.js"></script>
 <script src="asistente-trampa.js"></script>
@@ -3848,8 +3848,8 @@ prueba('cubrir: lo que maneja el GM no; al día no (su jugador está); atrasado 
     ['nada', 'nada', 'nada', 'aplicar', 'aplicar', 'saltar', 'nada']);
   igual(FichaMantenimiento.AUSENTE_ESPERA_MS >= 5000 && FichaMantenimiento.AUSENTE_ESPERA_MS <= 8000, true, 'espera corta, 5–8 s');
 });
-prueba('tituloReporte: igual que siempre, con una marca chica si lo pasó el GM', () => {
-  igual([FichaMantenimiento.tituloReporte(4, false), FichaMantenimiento.tituloReporte(4, true)], ['Turno 4', 'Turno 4 · ⟳ lo pasó el GM']);
+prueba('tituloReporte: igual aunque lo pase el GM (sin marca)', () => {
+  igual([FichaMantenimiento.tituloReporte(4, false), FichaMantenimiento.tituloReporte(4, true)], ['Turno 4', 'Turno 4']);
 });
 prueba('reclamar: el GM y el jugador a la vez → solo uno aplica (la transacción), y una ronda nada más', async () => {
   const datos = {json: '4'};

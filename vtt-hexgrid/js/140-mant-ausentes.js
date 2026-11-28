@@ -8,7 +8,7 @@
    parte de cada personaje que no maneja él: si sigue atrasada, nadie la tomó → la reclama él con la MISMA transacción (FichaMantenimiento.reclamar,
    adentro de mantenimientoPersonaje, js/11) y le aplica la ronda (FichaMantenimiento.aplicar, con la ficha leída como siempre por editarPersonajeMapa).
    La transacción hace que nunca se aplique dos veces, aunque el jugador aparezca justo en ese momento. El reporte va a la Mesa como siempre, con el
-   título «Turno N · ⟳ lo pasó el GM». Las invocaciones van con el personaje (aplicar las incluye).
+   título «Turno N», sin marca (dueño, 2026-11-28). Las invocaciones van con el personaje (aplicar las incluye).
    💤 Un personaje inactivo («no vino», CombateFin.fuera): solo se le pone el número al día, sin aplicar nada (P390).
    ▶ Con el orden de turnos: el inicio del turno de un personaje cuyo jugador no está (lo cubrió el GM en el último Mantenimiento: `mantAusentes`)
    se aplica solo después del mismo rato si nadie tocó «✔ Aplicar» (inicioTurnoPendiente, js/04 → mantAusenteInicioTurno). */

@@ -354,7 +354,7 @@ const FichaMantenimiento = (() => {
     return o.inactivo ? 'saltar' : 'aplicar';
   }
   // El título del reporte en la Mesa: el de siempre; si lo aplicó el GM por el jugador que no está, con una marca chica.
-  const tituloReporte = (turno, porGM) => `Turno ${turno}${porGM ? ' · ⟳ lo pasó el GM' : ''}`;
+  const tituloReporte = (turno, porGM) => `Turno ${turno}`;   // (dueño, 2026-11-28) sin la marca «lo pasó el GM»: no le dice nada a los jugadores
 
   const hayMesa = () => typeof fbDb !== 'undefined' && fbDb && typeof fbUsuario !== 'undefined' && fbUsuario && typeof fbMiembro !== 'undefined' && fbMiembro;
   /* 🙈 `oculta` (2026-11-23, el mapa: el inicio o el fin del turno de alguien escondido) = {desde: 'oculta-pj', ficha}: la línea va marcada

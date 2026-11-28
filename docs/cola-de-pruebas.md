@@ -3789,6 +3789,13 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   nunca a ningún aliado desde el 2026-10-21 (una pieza de la Táctica de enjambre los pisaba); arreglado al hacer «a un caído no lo afecta nada», falta verlos.
 - **⬜ en cola — ☥ Revivir dentro de una zona cuenta como entrar** (dueño, 2026-11-28, P388): «si alguien revive en una zona, es como si entrara a
   esa zona. Así que cualquier zona que se triggerea al entrar, también se triggerea cuando alguien revive en esa zona».
+- **✅ hecho (2026-11-28) — ⟳ Blanco J1 contó 5 turnos para morir de golpe** (al probar «☠ A un caído no lo afecta nada»: pasó UNA ronda y fue de
+  «Turno 16» a «Turno 20 · Murió»). **Era del entorno de pruebas, no del juego:** `herramientas/mapa-general/restaurar.js` volvía la marca de
+  Mantenimiento de cada ficha a la de la foto (ronda 59) mientras el número de la partida seguía en 90, así que en la próxima pasada a cada personaje
+  le corrían juntas las rondas de diferencia (hasta 10): 5 turnos para morir → muerto. Arreglado: la vuelta deja esa marca al día con la partida
+  (`LEEME.md`). Probado: después de restaurar, una pasada = un turno (5 → 4). **En el juego pasa algo parecido, pero es una regla de diseño:** si el
+  jugador no está conectado, sus rondas quedan en pausa y al volver le corren todas juntas (reproducido: 3 rondas sin él + 1 → 4 turnos juntos). Queda
+  como **P389** para que el dueño elija (recomendación: que el GM le aplique la ronda a su hora).
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

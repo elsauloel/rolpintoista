@@ -15,6 +15,9 @@ invocaciones) y cada creep con su ficha privada (vida, No2, estados, cooldowns, 
 - Saca lo que se agregó en el mapa (tokens, elementos, dibujos, el orden de turnos…) y los creeps nuevos que quedaron en ese mapa.
 - Vuelve a poner lo que se sacó (con el mismo id) y deja como estaba lo que cambió.
 - Descarta los estados que quedaron en cola para esos personajes sin aplicar.
+- La marca del Mantenimiento de cada ficha (hasta qué ronda se le aplicó) no vuelve a la de la foto: queda al día con el número de la partida,
+  que la vuelta no toca (2026-11-28: con la marca vieja, en la próxima pasada de ronda le corrían juntas todas las rondas de diferencia —hasta
+  10— y un caído moría de golpe).
 - Al final vuelve a leer todo y lo compara con la foto: «✔ quedó igual» o la lista de lo que quedó distinto.
 - `node restaurar.js --ver` solo dice qué cambiaría, sin escribir nada.
 

@@ -3602,3 +3602,23 @@ el Muro de escudos). Es un solo criterio para todo el mapa. Quedaron elegidas es
 4. **Un portal sí lo lleva** si lo arrastran a uno (es un cuerpo que se traslada; las trampas no).
 
 **✅ Decidido (dueño, 2026-11-28), distinto de lo elegido:** «si alguien revive en una zona, es como si entrara a esa zona. Así que cualquier zona que se triggerea al entrar, también se triggerea cuando alguien revive en esa zona». Va a la cola.
+
+### P389 — ⟳ Las rondas que se perdió un personaje: ¿se le aplican todas juntas cuando vuelve? (2026-11-28, Claude, al investigar «Blanco J1 contó 5 turnos para morir de golpe»)
+**Cómo anda hoy.** Cada ⟳ Pasar de ronda sube el número de la partida (`mapa/mantenimiento`). Cada personaje guarda hasta qué número se le aplicó
+(`fichas/<id>/partes/mantenimiento`), y el pase lo hace **solo una pantalla de quien lo maneja** (su jugador, o el GM con 🎮 el control): el mapa
+(`mantenimientoPersonajes`) o la ficha abierta. Si el jugador no está conectado, a su personaje no le pasa nada esas rondas: el veneno no baja, la
+regeneración no cura, el SP no vuelve y los turnos para morir de un caído no corren. Cuando vuelve, se le aplican **todas las rondas que faltaban,
+juntas** (hasta 10; `FichaMantenimiento.reclamar`): con la ficha, apenas la abre; con el mapa, recién en la próxima pasada de ronda (al abrir el mapa
+no se pone al día). Probado con clics en «Claude · pruebas 2»: Blanco J1 caído, su jugador desconectado, el GM pasa 3 rondas → nada; el jugador abre
+el mapa → nada; el GM pasa una más → le corren 4 juntas (5 → 1 turno para morir, cuatro reportes en la Mesa al mismo tiempo). Con 5 rondas de atraso
+un caído muere de golpe sin que nadie alcance a revivirlo. (Lo que pasó hoy en la prueba fue otra cosa, del entorno: ver la cola, «⟳ Blanco J1 contó
+5 turnos para morir de golpe».)
+**La pregunta.** ¿Está bien que un personaje cuyo jugador no está «congele» su tiempo y lo recupere de golpe al volver?
+- **A (recomendada) — que el tiempo corra igual, a su hora:** si el dueño no tiene ninguna pantalla abierta, el mapa del GM le aplica la ronda a ese
+  personaje en el momento (como ya hace con 🎮 el control). Los turnos para morir, el veneno y la regeneración pasan cuando pasan, todos los ven a
+  tiempo y se puede revivir al caído antes de que sea tarde. Hace falta saber si el jugador está conectado (o que lo haga siempre el GM y la pantalla
+  del jugador no repita: la transacción ya lo impide).
+- **B — como hoy, pero avisando:** al ponerse al día, un solo aviso «⏳ X se puso al día: pasaron N rondas» (en la Mesa y al jugador) en vez de N
+  reportes sueltos, y que el mapa se ponga al día también al abrirse (como la ficha).
+- **C — no recuperar las rondas perdidas:** al volver arranca desde la ronda actual, como una ficha nueva (el tiempo que no estuvo no le cuenta: un
+  caído no muere mientras su jugador no está, ni se cura el veneno).

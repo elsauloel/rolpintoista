@@ -13,7 +13,13 @@ const ahora = {__f: 'ahora'};
   try{
     if(foto.mid !== ids.mid) throw new Error('La foto es de otro mapa (¿se borró y se volvió a crear?): sacá una foto nueva');
     const antes = await B.leer(page, ids.mid, {fichas: foto.fichas, creeps: foto.creeps});
-    const F = foto.docs, A = antes.docs, m = `mapas/${ids.mid}`;
+    const F = {...foto.docs}, A = antes.docs, m = `mapas/${ids.mid}`;
+    // ⟳ La marca del Mantenimiento de cada ficha (partes/mantenimiento: hasta qué ronda se le aplicó) NO vuelve a la de la foto: el número de la
+    // partida (mapa/mantenimiento) sigue adelante, y una marca vieja hacía que en la próxima pasada le corrieran juntas todas las rondas de
+    // diferencia (hasta 10: un caído moría de golpe; 2026-11-28). Queda al día con la partida, como una ficha que estuvo siempre conectada.
+    const mant = (await page.evaluate(() => MG.docs(['mapa/mantenimiento'])))['mapa/mantenimiento'];
+    const numeroPartida = mant ? Math.round(Number(mant.numero) || 0) : null;
+    if(numeroPartida !== null) Object.keys(F).filter(r => /^fichas\/[^/]+\/partes\/mantenimiento$/.test(r)).forEach(r => { F[r] = {...F[r], json: JSON.stringify(numeroPartida)}; });
     const ops = [];   // {ruta, datos?, borrar?, que}
     // 1) Lo que sobra: en el mapa, en las partes de las fichas y en la ficha privada de los creeps de la foto; y los creeps nuevos del mapa.
     const borrable = r => r.startsWith(`${m}/`) || /^fichas\/[^/]+\/partes\//.test(r) || /^creeps\/[^/]+\/(privado|publico)\//.test(r);

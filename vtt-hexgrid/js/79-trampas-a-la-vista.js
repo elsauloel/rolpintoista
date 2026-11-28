@@ -9,7 +9,7 @@ let trampaConosRivales = null;   // los ids de los tokens cuyos conos se ven mie
 function trampaRivalesALaVista(mio){
   if(!mio || typeof rivalesDe !== 'function') return [];
   return rivalesDe(mio).filter(r => {
-    if(!tokenVisiblePorNiebla(r) || !estelaVisibleDe(r)) return false;
+    if(sinOjo(() => !tokenVisiblePorNiebla(r) || !estelaVisibleDe(r))) return false;   // 👁 sin el ojo del GM (P322): un escondido no «ve» la trampa
     const e = estadoDe(r);
     return !(e && (e.muerto || e.dormida));
   });

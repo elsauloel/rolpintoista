@@ -429,7 +429,7 @@ function celdasQueTapan(id){
   if(!yo || modoMapa !== 'combate' || vuelaToken(yo)) return s;   // 🕊 el que vuela pasa por encima (js/04; antes, la oportunidad: js/17)
   tokens.forEach((t, tid) => {
     if(tid === id || !t || !dueloEsRival(yo, t)) return;
-    if((t.oculto && !soyGM) || !tokenVisiblePorNiebla(t) || ocultoPorSigiloParaMi(t)) return;
+    if((t.oculto && !soyGM) || sinOjo(() => !tokenVisiblePorNiebla(t) || ocultoPorSigiloParaMi(t))) return;   // 👁 sin el ojo del GM (P322)
     s.add(nbPack(t.col, t.fila));
   });
   return s;
@@ -681,7 +681,7 @@ function rutaSoltada(a, t){
   }
   // No se termina encima de nadie (dueño, 2026-10-12): en combate, si la última casilla tiene otro token a la vista, el movimiento queda antes.
   if(!a.libre && a.movio && t && modoMapa === 'combate' && a.ruta.length > 1 && !etereoDe(t)){   // (👁 un etéreo puede quedar encima de otro)
-    const ocupada = c => [...tokens.entries()].find(([tid, x]) => tid !== a.id && x && x.col === c.col && x.fila === c.fila && !(x.oculto && !soyGM) && tokenVisiblePorNiebla(x) && !ocultoPorSigiloParaMi(x));
+    const ocupada = c => [...tokens.entries()].find(([tid, x]) => tid !== a.id && x && x.col === c.col && x.fila === c.fila && !(x.oculto && !soyGM) && sinOjo(() => tokenVisiblePorNiebla(x) && !ocultoPorSigiloParaMi(x)));   // 👁 sin el ojo del GM (P322)
     const quien = ocupada(a.ruta[a.ruta.length - 1]);
     if(quien){
       while(a.ruta.length > 1 && ocupada(a.ruta[a.ruta.length - 1])) a.ruta.pop();

@@ -199,7 +199,7 @@ function escondidoDe(id, fila){
   const tipo = t.tipo === 'creep' ? 'creep' : 'pj';
   const delatado = typeof delatadoToken === 'function' && delatadoToken(t);
   const esc = NoVisto.escondido({tipo, oculto: !!t.oculto, filaOculta: !!(f && f.oculto), sigilo: enSigilo(t) && !delatado,
-    tapado: typeof tapadoPorNiebla === 'function' && tapadoPorNiebla(t), invisible: invisibleParaRivales(t) && !delatado,
+    tapado: typeof tapadoPorNiebla === 'function' && sinOjo(() => tapadoPorNiebla(t)), invisible: invisibleParaRivales(t) && !delatado,
     aLaVista: tipo === 'creep' && soyGM ? visibleParaJugadores(t) : undefined});
   return esc ? {tipo, tokenId: id} : null;
 }

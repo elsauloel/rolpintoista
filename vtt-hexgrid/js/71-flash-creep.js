@@ -55,7 +55,7 @@ function flashCreepRivales(c){
   const du = c.h.duelo || {}, alc = du.alcance === 'fijo' ? num(du.alcanceN) : num((rangoDeToken(c.t) || {}).rng), out = [];
   for(const [id, t] of tokens.entries()){
     if(t.tipo === 'creep' || t.oculto || t.bajoTierra || etereoDe(t) || tokenFueraDeCombate(id)) continue;
-    if(typeof ocultoPorSigiloParaMi === 'function' && ocultoPorSigiloParaMi(t)) continue;
+    if(typeof ocultoPorSigiloParaMi === 'function' && sinOjo(() => ocultoPorSigiloParaMi(t))) continue;   // 👁 sin el ojo del GM (P322)
     if(alc > 0 && distanciaHex(c.t, t) > alc) continue;
     out.push({id, t, mismo: false});
   }

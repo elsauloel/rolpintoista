@@ -103,6 +103,23 @@ const NoVisto = (() => {
       otras: [...otras].map(([tokenId, lineas]) => ({tokenId, lineas})),
     };
   }
-  return {ALGUIEN, INCIERTA, hallar, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno};
+  /* 👁 El ojo del GM es solo para mirar (P322, 2026-11-28, dueño: «tenés razón»): lo que decide algo del juego (a quién alcanza un área y si va
+     aparte, a quién se puede elegir de objetivo, quién tapa la línea de tiro o el paso, quién mira la casilla de una trampa…) se decide como con el
+     ojo apagado, con el estado real (escondido o no). `conValor(leer, poner, valor, f)` corre `f` (sincrónica) con la bandera en `valor` y la
+     vuelve a dejar como estaba, aunque `f` falle; `sinOjo(leer, poner, f)` = con el ojo apagado. El mapa la usa con su `ojoRevelando` (js/03). */
+  function conValor(leer, poner, valor, f){
+    const antes = leer();
+    if(antes === valor) return f();
+    poner(valor);
+    try{ return f(); } finally { poner(antes); }
+  }
+  const sinOjo = (leer, poner, f) => conValor(leer, poner, false, f);
+  /* ¿Se lo puede elegir de objetivo directo (con un clic)? Lo propio y lo que maneja esta pantalla, siempre; lo demás, si no está escondido para
+     ella (en sigilo, invisible o adentro de una nube, sin estar delatado), mirado sin el ojo. o = {propio, maneja, escondido} → true / false. */
+  function elegible(o){
+    if(!o) return false;
+    return !!(o.propio || o.maneja || !o.escondido);
+  }
+  return {ALGUIEN, INCIERTA, hallar, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible};
 })();
 if(typeof window !== 'undefined') window.NoVisto = NoVisto;

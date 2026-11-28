@@ -2633,7 +2633,7 @@ salió bien (empató y ganó), pero el jugador no eligió su tirada.
 
 ### ✅ P322 — 👁 Con «Revelar lo oculto» prendido, ¿los creeps «ven» al escondido? (2026-11-24, Claude)
 
-**Decidido (dueño, 2026-11-24): «tenés razón»** — el ojo es solo para mirar (como con las trampas). En la cola de programación.
+**Decidido (dueño, 2026-11-24): «tenés razón»** — el ojo es solo para mirar (como con las trampas). **Aplicado el 2026-11-28** (`sinOjo`, vtt-hexgrid/js/03; ver vtt-hexgrid/CLAUDE.md, «Qué revela»). El clic a ciegas: P391.
 Revisando qué hace «👁 Revelar lo oculto» (cola de pruebas, 2026-11-24): es la **visión del GM**, pero el mapa del GM usa esa misma visión para
 algunas cosas del juego. Por código (no probado con clics): con el ojo prendido, (a) un área que tira un creep alcanza al escondido como un **duelo
 normal** y no como el duelo aparte de P263 (lo de «No hay nadie adentro del área» y que lo resuelva quien lo maneja); (b) el GM puede **elegir de
@@ -3638,3 +3638,17 @@ del GM (con la misma transacción, así nunca se aplica dos veces) y le aplica l
    «✔ Aplicar» (antes esperaba al «▶ Aplicar por él» del GM o al final de su turno). Si el jugador aparece a mitad del combate, el GM lo sabe recién
    en la ronda siguiente: hasta entonces, su inicio de turno se aplica solo a los 6 s (igual le sale el cartel para aplicarlo antes).
 5. **Si el GM no tiene el mapa abierto**, nadie cubre a nadie (como antes: al volver, le corren juntas).
+
+### P391 — 👁 Con el ojo solo para mirar: ¿se puede atacar a un escondido con un clic a ciegas en su casilla? (2026-11-28, Claude, al hacer P322)
+
+Haciendo que «👁 Revelar lo oculto» no cambie nada del juego (P322) se vio, probando con clics **antes** del cambio, que **sin el ojo** el GM podía
+atacar a un personaje en Sigilo con un clic en su casilla, aunque no lo viera (por ejemplo, en el «?» de su última posición vista): el ataque salía como
+uno común. Con el ojo prendido era lo mismo, pero ahí lo veía. Lo mismo para un jugador con un creep en sigilo. A uno **adentro de una nube** no se lo
+podía elegir sin el ojo, pero con el ojo sí.
+1. ¿Un escondido (en Sigilo, invisible o adentro de una nube, sin estar delatado) se puede elegir de objetivo con un clic en su casilla?
+   **Aplicado lo recomendado:** no, con el ojo prendido o apagado: el clic dice «Ahí no hay otro token» (lo mismo que una casilla vacía, así no se
+   delata) y no brilla como objetivo. Se lo alcanza con un área (su duelo aparte), al descubrirlo (Percepción, una luz, cuando se delata) o a mano.
+   Lo propio y lo que maneja cada pantalla (el GM sus creeps, el jugador su personaje y sus invocaciones) se sigue eligiendo siempre.
+   **Alternativa:** volver a dejar el clic a ciegas (con el ojo y sin el ojo, igual).
+2. Los misiles repartidos siguen la misma regla. El **Barrido / Remolino** sigue pegándole al escondido que está al lado (con o sin el ojo, como
+   antes: no pasa por el duelo aparte). ¿Tendría que ir aparte como un área? **Recomendación:** sí, más adelante (queda en la cola si se decide).

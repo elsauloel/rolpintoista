@@ -3741,3 +3741,15 @@ ronda, Tótem de silencio, un Cepo con el caído arrastrado encima, una Mina exp
   mismo nombre) y que no le lleguen a un caído.
 - La **Calavera con vela** (aura de Miedo) con un caído cerca.
 
+
+## 👁 El ojo es solo para mirar (2026-11-28, P322, P391)
+
+Probado con clics en «Claude · pruebas 2», «Prueba · General» (GM y Jugador 1): la Nova arcana (onda) de un creep con el ojo prendido le arma al
+escondido su duelo aparte, y con el ojo prendido o apagado no se lo puede elegir de objetivo con un clic. **Falta ver:**
+- Un **cono**, una **línea** y un **área con centro** con el ojo prendido (pasan por el mismo `areaOcultosDe`, pero no se los vio).
+- Un personaje **adentro de una nube** con el ojo prendido: que no se lo pueda elegir y que el área vaya aparte.
+- Un **jugador** que hace clic en la casilla de un **creep en Sigilo**: ahora dice «Ahí no hay otro token» (antes lo atacaba).
+- Con el ojo prendido: que un escondido **no tape** el tiro de un creep (línea de tiro), que **no corte el paso** de un creep, el **Salto** al lado de un
+  escondido, el **Flash** de un creep contra un rival, **Enyetar** de un creep, y la **trampa de un creep** puesta en el cono de un personaje escondido
+  (no tiene que avisar «a la vista de…»).
+- Que la marca «?» de la última posición se deje igual si el personaje entra en Sigilo mientras el GM tiene el ojo prendido.

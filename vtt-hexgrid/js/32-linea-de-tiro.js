@@ -28,9 +28,13 @@ function tiroCeldas(a, b, sgn){
   }
   return res;
 }
-// ¿Este token se ve desde esta pantalla? (lo que no se ve no tapa: no delata nada)
+// ¿Este token se ve desde esta pantalla? (lo que no se ve no tapa: no delata nada). 👁 Sin el ojo del GM (P322, 2026-11-28): un escondido no tapa
+// el tiro de un creep aunque el GM lo esté viendo.
 function tiroTokenVisible(t){
   if(t.oculto && !soyGM) return false;
+  return typeof sinOjo === 'function' ? sinOjo(() => tiroTokenSeVe(t)) : tiroTokenSeVe(t);
+}
+function tiroTokenSeVe(t){
   if(typeof tapadoPorNiebla === 'function' && tapadoPorNiebla(t)) return false;
   if(typeof ocultoPorSigiloParaMi === 'function' && ocultoPorSigiloParaMi(t)) return false;
   return true;

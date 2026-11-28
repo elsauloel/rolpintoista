@@ -136,7 +136,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="editar-item.js"></script>
 <script src="asistente-personaje.js"></script>
 <script src="buscar-estados.js"></script>
-<script src="no-visto.js?v=20261123esc"></script>
+<script src="no-visto.js?v=20261128ojo"></script>
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261124msj4"></script>
@@ -10993,6 +10993,64 @@ grupo('Quién ve a quién: lo de un escondido, a sus aliados sí y a sus rivales
   });
 })();
 
+/* ---------- 👁 El ojo del GM es solo para mirar (comun/no-visto.js + el mapa, 2026-11-28, P322) ---------- */
+grupo('El 👁 «Revelar lo oculto» no cambia nada del juego');
+(() => {
+  const bandera = v0 => { let v = v0; return {leer: () => v, poner: x => { v = x; }, ver: () => v}; };
+  prueba('sinOjo corre la función con el ojo apagado y lo vuelve a dejar prendido', () => {
+    const b = bandera(true);
+    const adentro = NoVisto.sinOjo(b.leer, b.poner, () => b.ver());
+    igual([adentro, b.ver()], [false, true]);
+  });
+  prueba('con el ojo ya apagado no toca nada y devuelve lo que devuelve la función', () => {
+    const b = bandera(false); let puso = 0;
+    igual([NoVisto.sinOjo(b.leer, x => { puso++; b.poner(x); }, () => 42), b.ver(), puso], [42, false, 0]);
+  });
+  prueba('si la función falla, el ojo vuelve a quedar como estaba', () => {
+    const b = bandera(true); let err = '';
+    try{ NoVisto.sinOjo(b.leer, b.poner, () => { throw new Error('x'); }); }catch(e){ err = e.message; }
+    igual([err, b.ver()], ['x', true]);
+  });
+  prueba('anidado: adentro sigue apagado y al salir vuelve a prendido', () => {
+    const b = bandera(true);
+    const r = NoVisto.sinOjo(b.leer, b.poner, () => [b.ver(), NoVisto.sinOjo(b.leer, b.poner, () => b.ver()), b.ver()]);
+    igual([r, b.ver()], [[false, false, false], true]);
+  });
+  prueba('conValor sirve para cualquier valor (y lo devuelve al de antes)', () => {
+    const b = bandera('a');
+    igual([NoVisto.conValor(b.leer, b.poner, 'b', () => b.ver()), b.ver()], ['b', 'a']);
+  });
+  prueba('elegible: un escondido no se elige de objetivo; lo propio y lo que se maneja, sí; lo que no está escondido, sí', () => {
+    const e = o => NoVisto.elegible(o);
+    igual([e({escondido: true}), e({escondido: true, propio: true}), e({escondido: true, maneja: true}), e({escondido: false}), e({}), e(null)],
+      [false, true, true, true, true, false]);
+  });
+  prueba('el ojo prendido: un escondido sigue sin poder elegirse (el mapa decide «escondido» sin el ojo)', () => {
+    // Simula lo que hace el mapa: escondido = sinOjo(() => en sigilo y el GM no lo ve); con el ojo prendido, el GM lo «ve».
+    const b = bandera(true);
+    const ocultoParaElGM = () => !b.ver();   // en sigilo: el GM no lo ve salvo con el ojo
+    const escondido = NoVisto.sinOjo(b.leer, b.poner, ocultoParaElGM);
+    igual([ocultoParaElGM(), escondido, NoVisto.elegible({escondido})], [false, true, false]);
+  });
+  prueba('el mapa decide lo del juego sin el ojo (js/03, js/13, js/130, js/32, js/06, js/29, js/79)', async () => {
+    const t = {};
+    await Promise.all(['03-asistente-trampa', '13-tokens-portal-duelo', '130-area-oculta', '32-linea-de-tiro', '06-mouse', '29-accion-incierta', '79-trampas-a-la-vista', '105-salto-casilla', '108-barrido', '71-flash-creep', '38-enyetar', '137-fila-duelo']
+      .map(async n => { t[n] = await (await fetch(`../vtt-hexgrid/js/${n}.js`, {cache: 'no-store'})).text(); }));
+    cierto(/function sinOjo\(f\)\{ return NoVisto\.sinOjo\(/.test(t['03-asistente-trampa']) && /const escondidoParaMi = t => !!t && sinOjo\(/.test(t['03-asistente-trampa']));
+    cierto(/function sigiloFantasmasActualizar\(\)\{ sinOjo\(/.test(t['03-asistente-trampa']));
+    cierto(/function areaOcultosDe[\s\S]{0,300}sinOjo\(\(\) => loVeoAhora\(t\)\)/.test(t['130-area-oculta']));
+    cierto(/const cand = [\s\S]{0,300}NoVisto\.elegible\(\{propio: propio\(t\), maneja: areaManejoToken\(t\), escondido: escondidoParaMi\(t\)\}\)/.test(t['13-tokens-portal-duelo']));
+    cierto(/function dueloResaltarObjetivos[\s\S]{0,500}escondidoParaMi\(t\)/.test(t['13-tokens-portal-duelo']));
+    cierto(/function tiroTokenVisible[\s\S]{0,200}sinOjo\(/.test(t['32-linea-de-tiro']));
+    cierto((t['06-mouse'].match(/sinOjo\(\(\) =>/g) || []).length >= 2);
+    cierto(/tapado: typeof tapadoPorNiebla === 'function' && sinOjo\(/.test(t['29-accion-incierta']));
+    cierto(/function trampaRivalesALaVista[\s\S]{0,200}sinOjo\(/.test(t['79-trampas-a-la-vista']));
+    ['105-salto-casilla', '108-barrido', '71-flash-creep', '38-enyetar', '137-fila-duelo'].forEach(n => cierto(/sinOjo\(\(\) =>/.test(t[n])));
+    // Ninguna decisión del juego mira `ojoRevelando` directo, salvo las de la vista (js/02, 03, 07, 29 y 130 con su propio comentario).
+    cierto(!/ojoRevelando/.test(t['13-tokens-portal-duelo'] + t['32-linea-de-tiro'] + t['06-mouse'] + t['79-trampas-a-la-vista']));
+  });
+})();
+
 /* ---------- 🕵 Zonas de riesgo de quien está en sigilo (comun/zonas-riesgo.js + vtt-hexgrid/js/124, 2026-11-20) ---------- */
 grupo('Zonas de riesgo: en sigilo se ve solo lo que miran los rivales');
 (() => {
@@ -12273,9 +12331,12 @@ grupo('🙈 Un área contra alguien que no se ve (P263, vtt-hexgrid/js/130, comu
   async function mundo130(o){
     const src = await traer('../vtt-hexgrid/js/130-area-oculta.js');
     const tokens = new Map(o.tokens);
-    return new Function('tokens', 'fbUsuario', 'soyGM', 'ojoRevelando', 'loVeoAhora', 'areaDanoCompartible', 'creepPrivadoDe', 'CreepCalculo', 'fichasPub', 'SEP_INVOCACION', 'num',
-      src + '\nreturn {areaOcultable, areaOcultosDe, dueloVeOculto, areaOcultaLaVeo, dueloValorOculto, areaManejoToken};')(
-      tokens, {uid: o.uid}, !!o.gm, !!o.ojo, t => !t.escondido, h => !!(h && h.dano && !h.dano.porCadaUno), id => o.creeps[id] || null,
+    // loVeoAhora como en el mapa: el GM con el 👁 ve al personaje escondido; sinOjo, el de js/03 (P322).
+    return new Function('tokens', 'fbUsuario', 'soyGM', 'ojoRevelando', 'areaDanoCompartible', 'creepPrivadoDe', 'CreepCalculo', 'fichasPub', 'SEP_INVOCACION', 'num',
+      'const loVeoAhora = t => !t.escondido || (soyGM && ojoRevelando && t.tipo === "pj");\n'
+      + 'function sinOjo(f){ return NoVisto.sinOjo(() => ojoRevelando, v => { ojoRevelando = v; }, f); }\n'
+      + src + '\nreturn {areaOcultable, areaOcultosDe, dueloVeOculto, areaOcultaLaVeo, dueloValorOculto, areaManejoToken, ojo: () => ojoRevelando};')(
+      tokens, {uid: o.uid}, !!o.gm, !!o.ojo, h => !!(h && h.dano && !h.dano.porCadaUno), id => o.creeps[id] || null,
       {statValor: (sc, st) => sc[st] || 0}, new Map(Object.entries(o.fichas || {})), '~', Number);
   }
   const TK = [['j1', {tipo: 'pj', fichaId: 'f1', duenoUid: 'u1'}], ['j2', {tipo: 'pj', fichaId: 'f2', duenoUid: 'u2', escondido: true}],
@@ -12287,6 +12348,10 @@ grupo('🙈 Un área contra alguien que no se ve (P263, vtt-hexgrid/js/130, comu
       w.areaOcultable({...SHOCK, tira: null}), w.areaOcultable({...SHOCK, dano: {formula: '2d6'}}), w.areaOcultable({...SHOCK, dano: {formula: '2d6', porCadaUno: true}}),
       w.areaOcultable({...SHOCK, dano: {diferencia: true, porCadaUno: true}})],
       [true, false, false, false, false, true, false, true]);
+  });
+  prueba('👁 el GM con el ojo prendido lanza un área con un creep: Blanco J2 en sigilo sigue yendo aparte (P322), y el ojo queda prendido', async () => {
+    const w = await mundo130({tokens: TK, uid: 'gm', gm: true, ojo: true, creeps: {}});
+    igual([w.areaOcultosDe(SHOCK, ['j1', 'j2']), w.ojo(), w.dueloVeOculto({defensor: {tokenId: 'j2', tipo: 'pj'}})], [['j2'], true, true]);
   });
   prueba('el jugador que la lanza: la rata en sigilo va aparte; el orco a la vista y Blanco J2 (lo ve) no', async () => {
     const w = await mundo130({tokens: TK.map(([k, t]) => [k, k === 'j2' ? {...t, escondido: false} : t]), uid: 'u1', creeps: {}});

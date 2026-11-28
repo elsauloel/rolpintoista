@@ -3379,9 +3379,19 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   ya prendido** (2026-11-24): por código, la invocación y la nube se marcan igual que el personaje en Sigilo (contorno rojo y 👁); el área con el
   ojo prendido va como duelo normal (P322). No se probaron con clics.
 
-- **⬜ en cola — 👁 «Revelar lo oculto» es solo para mirar (P322 decidida)** (dueño, 2026-11-24: «tenés razón»): con el ojo prendido, un área de
+- **✅ hecho (2026-11-28) — 👁 «Revelar lo oculto» es solo para mirar (P322 decidida)** (dueño, 2026-11-24: «tenés razón»): con el ojo prendido, un área de
   un creep le pega al escondido como un duelo común (no como su duelo aparte) y el GM lo puede elegir de objetivo. Que el ojo no cambie nada del
   juego: el escondido sigue con su duelo aparte y no se lo puede elegir de objetivo por estar revelado (como ya se decidió con las trampas).
+  **Hecho:** todo lo que decide algo del juego se mira con el ojo apagado (`sinOjo`, vtt-hexgrid/js/03; `NoVisto.sinOjo`/`elegible`, comun/no-visto.js):
+  a quién alcanza un área y si va aparte (js/130), a quién se elige de objetivo y quién brilla (js/13, también los misiles), quién tapa la línea de
+  tiro (js/32) o el paso (js/06), el Salto, el Barrido, el Flash de un creep, Enyetar, la trampa a la vista de un rival (js/79), quién está escondido
+  para las tarjetas del turno y las zonas (js/29) y la marca «?» de la última posición. El ojo sigue mostrando todo (el token con su contorno rojo, el
+  duelo aparte con su cartel 👁 y la salida «✋ Terminar a mano»). **Probado con clics** en «Claude · pruebas 2», «Prueba · General» (GM y Jugador 1;
+  Blanco J1 en Sigilo al lado del Mago · Piromante, con Nova arcana prestada): **antes**, con el ojo apagado la Nova iba aparte y con el ojo prendido
+  salía como un duelo común que esperaba la tirada del GM; con el ojo apagado, un clic en la casilla de J1 con Lengua de fuego lo atacaba. **Después**,
+  con el ojo prendido la Nova va aparte (el GM la ve con el cartel 👁), y con el ojo prendido o apagado el clic en J1 dice «Ahí no hay otro token» y no
+  brilla; el GM lo sigue viendo con el ojo; sin Sigilo, Lengua de fuego lo elige como siempre. La duda del clic a ciegas: P391. Lo que falta ver:
+  `docs/pruebas-en-el-mapa.md`, «👁 El ojo es solo para mirar».
 
 - **⬜ en cola — 🕊️ En los mensajes, «Personaje (usuario)» en vez del usuario solo** (dueño, 2026-11-24, con captura del chat «Todo el grupo»):
   donde hoy dice el nombre del usuario (p. ej. arriba de cada mensaje del grupo, y en la lista de conversaciones), que aparezca primero el nombre

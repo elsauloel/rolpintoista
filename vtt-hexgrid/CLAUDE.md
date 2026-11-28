@@ -133,8 +133,15 @@ línea que se ejecuta **al cargar** (no adentro de una función) solo puede usar
   miran lo mismo con el ojo apagado con `conOjoApagado`) va con un contorno rojo punteado y un 👁: el token (js/05), la trampa (`ojoMarcaCeldas`),
   la fila del orden de turnos (js/04), el cartel de la casilla («👁 la ves porque estás revelando lo oculto», js/104), el área (en rojo,
   `areaOcultaPorOjo`) y el duelo (un cartel arriba y un 👁 en su botón; `cfg.veOcultoPorOjo`, comun/duelo.js). Lo de la Mesa se decide al llegar:
-  lo que llegó con el ojo apagado no aparece al prenderlo. Abierto: P322 (con el ojo prendido, un área de un creep alcanza al escondido como duelo
-  normal y se lo puede elegir de objetivo). Probado con clics en «Claude · pruebas 2» (GM, Jugador 1 y Jugador 2).
+  lo que llegó con el ojo apagado no aparece al prenderlo. Probado con clics en «Claude · pruebas 2» (GM, Jugador 1 y Jugador 2).
+  **El ojo es solo para mirar** (2026-11-28, P322 ✅): nada del juego mira `ojoRevelando`; lo que decide algo se mira con **`sinOjo(f)`** (js/03, sobre
+  `NoVisto.sinOjo`; `f` sincrónica) = como con el ojo apagado: `areaOcultosDe` (js/130: el escondido sigue con su duelo aparte), el objetivo de un ataque
+  o una habilidad y quién brilla (js/13: `escondidoParaMi(t)` = en Sigilo, invisible o en una nube, sin el ojo; `NoVisto.elegible` — a un escondido no
+  se lo elige con un clic, ni con el ojo ni sin él, P391; lo propio y lo que se maneja, sí; también los misiles), `tiroTokenVisible` (js/32), lo que
+  corta el paso y la casilla ocupada (js/06), el Salto (js/105), el Barrido (js/108), el Flash de un creep (js/71), Enyetar (js/38, js/137), la trampa a
+  la vista de un rival (js/79), `escondidoDe` (js/29: las tarjetas del turno y las zonas) y la marca «?» (`sigiloFantasmasActualizar`). Lo que sigue con
+  el ojo, a propósito: el dibujo, el duelo y el área que el GM ve (`dueloVeOculto`, con «✋ Terminar a mano»), la Mesa y los momentos (P322 2).
+  **Una decisión nueva del juego que mire si se ve a alguien va con `sinOjo`.**
 - **🌫 Niebla de guerra** (2026-09-19, primer paso; diseño en `../docs/preguntas-abiertas.md`
   P47–P54). Doc `campanas/{id}/mapa/niebla` (o `mapas/{id}/estado/niebla`) =
   `{activa, descubiertas:[celdas empaquetadas con nbPack], actualizado}`.

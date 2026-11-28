@@ -23,7 +23,7 @@ function filaManejo(t){
 }
 const filaResumen = t => ((fichasPub.get(t && t.fichaId) || {}).resumen) || {};
 const filaRango = t => num((rangoDeToken(t) || {}).rng);
-const filaVe = t => !(typeof tokenVisiblePorNiebla === 'function' && !tokenVisiblePorNiebla(t));
+const filaVe = t => !(typeof tokenVisiblePorNiebla === 'function' && !sinOjo(() => tokenVisiblePorNiebla(t)));   // 👁 sin el ojo del GM (P322)
 // El costo de una cosa Flash para el que la usa: en turno ajeno, el de turno ajeno; sin orden de turnos no se sabe (lo pregunta al usarla).
 function filaCostoTxt(tokenId, sp, spAjeno){
   const su = typeof esSuTurno === 'function' ? esSuTurno(tokenId) : null;

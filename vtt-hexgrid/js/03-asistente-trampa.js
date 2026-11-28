@@ -358,7 +358,8 @@ function ocultoPorSigiloParaMi(t){
   // «Ve lo oculto» de un aliado, o una luz que revela (el Destello revelador de un creep, antes Luz para los suyos, 2026-10-26: también del lado del GM), lo deja ver.
   return soyGM ? (t.tipo === 'pj' && !ojoRevelando && !reveladaCasilla(t)) : (t.tipo === 'creep' && !reveladaCasilla(t));
 }
-function sigiloFantasmasActualizar(){
+function sigiloFantasmasActualizar(){ sinOjo(sigiloFantasmasRevisar); }   // 👁 (P322) la marca «?» se deja igual con el ojo prendido
+function sigiloFantasmasRevisar(){
   tokens.forEach((t, id) => {
     if(t.oculto || !(soyGM ? t.tipo === 'pj' : t.tipo === 'creep')) return;
     if(enSigilo(t)){
@@ -407,6 +408,13 @@ function conOjoApagado(f){
   ojoRevelando = false;
   try{ return !!f(); }catch(err){ return false; } finally { ojoRevelando = true; }
 }
+/* 👁 El ojo es solo para mirar (P322, 2026-11-28): todo lo que decide algo del juego se mira con `sinOjo` (el estado real, como con el ojo
+   apagado): a quién alcanza un área y si va aparte (js/130), a quién se elige de objetivo y quién brilla (js/13), quién tapa la línea de tiro (js/32)
+   o el paso (js/06), el Salto, el Barrido, el Flash de un creep, Enyetar, la trampa a la vista de un rival (js/79), quién está escondido para los
+   turnos y las zonas (js/29). `f` tiene que ser sincrónica. */
+function sinOjo(f){ return NoVisto.sinOjo(() => ojoRevelando, v => { ojoRevelando = v; }, f); }
+// ¿Está escondido para esta pantalla? (en sigilo, invisible o adentro de una nube; mirado sin el ojo). La niebla de guerra no cuenta.
+const escondidoParaMi = t => !!t && sinOjo(() => ocultoPorSigiloParaMi(t) || tapadoPorNiebla(t));
 const reveladoPorOjo = t => !!t && conOjoApagado(() => !tokenVisiblePorNiebla(t) || ocultoPorSigiloParaMi(t));
 const elementoReveladoPorOjo = el => !!el && conOjoApagado(() => !puedeVerElemento(el));
 $('#btn-ojo').onclick = async () => {

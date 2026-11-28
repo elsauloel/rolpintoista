@@ -971,6 +971,7 @@ function dueloResaltarObjetivos(propio, alcance, esValido, minimo = 0){
   const set = new Set();
   tokens.forEach((t, id) => {
     if(propio(t) || (t.oculto && !soyGM) || t.bajoTierra || etereoDe(t)) return;   // 🕳 bajo tierra / 👁 etéreo: no se lo puede elegir
+    if(!areaManejoToken(t) && escondidoParaMi(t)) return;   // 🙈 escondido (en sigilo, invisible, en una nube): no brilla, ni con el 👁 del GM (P322, P391)
     if(esValido && !esValido(t)) return;
     const d = distanciaHex({col: mio.col, fila: mio.fila}, {col: t.col, fila: t.fila});
     if(d <= n && d >= minimo) set.add(id);
@@ -1076,7 +1077,10 @@ function dueloElegirObjetivoMapa(msg){
     const alElegir = async h => {
       const todos = [...tokens.entries()].map(([id, t]) => ({...t, id}));   // los tokens del mapa no traen su id adentro: es la clave del Map
       const conmigo = !!(ataque && ataque.hab && (ataque.hab.objetivo === 'aliado' || ataque.hab.objetivo === 'cualquiera') && ataque.hab.conmigo);   // «un aliado o vos mismo» (Heal, 2026-10-11; el Escudo elemental, «cualquiera», 2026-11-09: también a sí mismo)
-      const cand = todos.filter(t => t.col === h.col && t.fila === h.fila && (conmigo || !propio(t)) && (!t.oculto || soyGM) && !t.bajoTierra && !etereoDe(t) && !tapadoPorNiebla(t));   // la niebla: no se apunta adentro
+      // la niebla: no se apunta adentro · 🙈 a un escondido (en sigilo, invisible, en una nube) tampoco: se decide sin el 👁 del GM, que es solo para
+      // mirar (P322, 2026-11-28; P391: antes, un clic a ciegas en su casilla lo atacaba). Lo propio y lo que maneja esta pantalla, sí.
+      const cand = todos.filter(t => t.col === h.col && t.fila === h.fila && (conmigo || !propio(t)) && (!t.oculto || soyGM) && !t.bajoTierra && !etereoDe(t)
+        && NoVisto.elegible({propio: propio(t), maneja: areaManejoToken(t), escondido: escondidoParaMi(t)}));
       if(!cand.length){ toast([...tokens.values()].some(t => t.col === h.col && t.fila === h.fila && etereoDe(t)) ? '👁 Es etéreo: no se le puede hacer nada' : 'Ahí no hay otro token: hacé clic sobre el que querés atacar'); pedir(); return; }
       let t = cand[0];
       if(caido(t)){ toast(`💚 ${nombreDe(t)} está caído: una curación no lo levanta. Elegí otro.`); pedir(); return; }
@@ -1303,7 +1307,7 @@ function misilSiguiente(id, a){
 function misilElegir(id, a){
   const n = (a.objetivos || []).length + 1, total = num(a.hab && a.hab.reparte && a.hab.reparte.total) || 2;
   elegirDestino(async h => {
-    const t = [...tokens.entries()].map(([k, x]) => ({...x, id: k})).find(x => x.col === h.col && x.fila === h.fila && x.id !== a.casteador.tokenId && (!x.oculto || soyGM) && !x.bajoTierra && !tapadoPorNiebla(x));
+    const t = [...tokens.entries()].map(([k, x]) => ({...x, id: k})).find(x => x.col === h.col && x.fila === h.fila && x.id !== a.casteador.tokenId && (!x.oculto || soyGM) && !x.bajoTierra && (areaManejoToken(x) || !escondidoParaMi(x)));   // 🙈 (P322, P391)
     if(!t){ toast('Ahí no hay nadie: hacé clic sobre un rival'); misilElegir(id, a); return; }
     try{
       await coleccionAreas().doc(id).update({objetivos: [...(a.objetivos || []), t.id], estado: AREA_EN_CURSO,

@@ -22,7 +22,7 @@ function barridoNombre(ataque){ return String((ataque && ataque.habNombre) || 'B
 function barridoRivales(yo, centros){
   const propio = t => t.fichaId === yo.ref && t.tipo === yo.tipo;
   return [...tokens.entries()].map(([id, t]) => ({...t, id}))
-    .filter(t => !propio(t) && (!t.oculto || soyGM) && !t.bajoTierra && !etereoDe(t) && !(typeof tapadoPorNiebla === 'function' && tapadoPorNiebla(t)))
+    .filter(t => !propio(t) && (!t.oculto || soyGM) && !t.bajoTierra && !etereoDe(t) && !(typeof tapadoPorNiebla === 'function' && sinOjo(() => tapadoPorNiebla(t))))   // 👁 sin el ojo del GM (P322)
     .filter(t => !(tokenFueraDeCombate(t.id)))   // 💀 un caído no recibe el giro
     .filter(t => dueloEsRival(yo, t) && !sueltoNoAtacable(t))   // 📦 un objeto sin vida, no (2026-11-25)
     .filter(t => typeof objetoFueraDelArea !== 'function' || !objetoFueraDelArea(t))   // 🚩 ni uno con vida (tótem, estandarte, suelto): «¿Lo afecta?» a quien lo decide (js/139, P372)

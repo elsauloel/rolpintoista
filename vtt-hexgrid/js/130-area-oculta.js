@@ -26,10 +26,11 @@ function areaManejoToken(t){
   if(t.tipo === 'creep') return !!soyGM;
   return t.duenoUid === fbUsuario.uid;
 }
-// Los objetivos que esta pantalla (la de quien lanza el área) no ve.
+// Los objetivos que esta pantalla (la de quien lanza el área) no ve. 👁 Sin el ojo del GM (P322, 2026-11-28): con el ojo prendido el escondido
+// sigue con su duelo aparte, como con el ojo apagado.
 function areaOcultosDe(hab, objetivos){
   if(!areaOcultable(hab) || typeof loVeoAhora !== 'function') return [];
-  return (objetivos || []).filter(id => { const t = tokens.get(id); return t && !areaManejoToken(t) && !loVeoAhora(t); });
+  return (objetivos || []).filter(id => { const t = tokens.get(id); return t && !areaManejoToken(t) && !sinOjo(() => loVeoAhora(t)); });
 }
 
 // La tirada de quien lanza el área, hecha ya (sin mostrarla: la cuenta la Mesa de su bando cuando el escondido tira la suya).

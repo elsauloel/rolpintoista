@@ -44,7 +44,7 @@ async function enyetarCandidatos(yo, o){
   return Duelo.tiradasEnyetables(duelos, {
     reciente: enyetarReciente,
     esRival: id => { const t = tokens.get(id); return !!(t && dueloEsRival(yo, t)); },
-    alcanza: id => { const t = tokens.get(id); return !!t && distanciaHex(yo, t) <= rng && !(typeof tokenVisiblePorNiebla === 'function' && !tokenVisiblePorNiebla(t)); },
+    alcanza: id => { const t = tokens.get(id); return !!t && distanciaHex(yo, t) <= rng && !(typeof tokenVisiblePorNiebla === 'function' && !sinOjo(() => tokenVisiblePorNiebla(t))); },   // 👁 sin el ojo del GM (P322)
     nombreDe: id => { const t = tokens.get(id); return t ? nombreDe(t) : ''; },
     incluirCerrados: !!(o && o.incluirCerrados), todas: !!(o && o.todas),   // 😈 Enyetar C (2026-11-27): todas las tiradas de ese enemigo (el daño, los d20 del crítico…)
   });

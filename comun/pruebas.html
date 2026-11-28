@@ -11862,6 +11862,20 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
     igual(enMec.filter(t => !Glosario.MECANICAS.some(m => m.titulo === t)), []);
     igual(cuenta(Glosario.marcar('Sí le resta la resistencia al fuego y la de a lo tóxico'), 'Resistencia elemental'), 1);
   });
+  prueba('📖 el globo nombra el término una sola vez: «Nombre completo (Sigla): …» en los que tienen sigla, el nombre sin repetir en el resto', () => {
+    const glob = (t, marcado) => Glosario.htmlGlobo(Glosario.def(t), marcado || t).replace(/<[^>]+>/g, '');
+    const g = glob('PdG', 'Probabilidad de Golpe');
+    igual([/^Probabilidad de Golpe \(PdG\): es lo que tira/.test(g), (g.match(/Probabilidad de golpe/gi) || []).length,
+      /^Probabilidad de Golpe especial \(PdG\.Esp\): sale del Especial/.test(glob('PdG.Esp', 'Probabilidad de golpe especial')),
+      /^Resistencia especial \(Res\.Esp\): sale de la Constitución/.test(glob('Res.Esp')), /^Efecto especial \(Ef\.Esp\): /.test(glob('Ef.Esp')),
+      /^Resistencia a lo tóxico \(Res\. tóxico\): se resta/.test(glob('Res. tóxico')), /^Health points máximos \(Hp\.Max\)$/.test(glob('Hp.Max')),
+      /^Perfora N: N puntos/.test(glob('Perfora', 'Perfora 2')), /^Daño amplificado: dados/.test(glob('Amplificado', 'amplificados')),
+      /^Lisiado: 3 turnos/.test(glob('Lisiado')), /^QuemaduraArde: pierde/.test(glob('Quemadura')),
+      /<b class="glo-en">Probabilidad de Golpe \(PdG\):<\/b> es/.test(Glosario.htmlGlobo(Glosario.def('PdG'), 'PdG'))],
+      [true, 1, true, true, true, true, true, true, true, true, true, true]);
+    // «PdG contra Evasión o Parry» (texto de una habilidad) no es el stat «PdG Contra».
+    igual([cuenta(Glosario.marcar('va al duelo (PdG contra Evasión o Parry)'), 'PdG Contra'), cuenta(Glosario.marcar('PdG Contra 2'), 'PdG Contra')], [0, 1]);
+  });
 })();
 
 

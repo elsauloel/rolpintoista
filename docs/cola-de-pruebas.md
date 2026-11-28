@@ -3334,9 +3334,15 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   en vez de cerrar? (sí: cerrar no tiene sentido si después llega algo); (4) ¿un jugador puede borrar lo suyo? (recomendación: no por ahora; alcanza
   con archivar y el 🗑 del GM); (5) ¿alguien se puede salir de un chat de grupo? (no por ahora).
 
-- **⬜ en cola — 📖 El globo de «Probabilidad de Golpe» repite el nombre** (dueño, 2026-11-24, de la prueba del glosario): hoy el globo arranca
+- **✅ hecho (2026-11-28) — 📖 El globo de «Probabilidad de Golpe» repite el nombre** (dueño, 2026-11-24, de la prueba del glosario): hoy el globo arranca
   con «Probabilidad de golpe.» (el texto está pensado para cuando la tarjeta dice «PdG»). Que quede algo como «Probabilidad de Golpe (PdG): …».
   Revisar si otras entradas del glosario (`comun/glosario.js`) tienen el mismo problema.
+  **Hecho**: todos los globos con sigla arrancan «**Nombre completo (Sigla):** …», en negrita y una sola vez: PdG, PdG.Esp, Res.Esp, Res.CC,
+  Res.Mt, Ef.Esp, Def. especial, Res. crítico, Crít.Frec., Crít.Pot. y los stats de la ficha con sigla (Res. fuego/hielo/eléctrica/tóxico/ácido/
+  luz/siniestro, Regen. vida, Hp.Max, Crg.Max, Rng, Percep., SP Regen, PdG Oport., PdG Contra). Los que no tienen sigla arrancan con su nombre una
+  vez («**Perfora N:** N puntos…», «**Daño amplificado:** …»); si el texto no lo nombra («Arde: …» de Quemadura), el nombre va arriba, como antes.
+  De paso: «PdG contra Evasión o Parry» (texto de una habilidad) ya no se subraya como el stat «PdG Contra». SP, No2, HP y Dmg no tienen globo
+  (se dan por sabidos). Visto con clics en el Ver de una habilidad de un creep (antes/después). Prueba nueva en `comun/pruebas.html`.
 
 - **⬜ en cola — Probar: 🤐 el Silencio del Tótem en una invocación y con 🎮 el control** (2026-11-24): con clics se probó solo con el personaje del
   Jugador 1. Falta: una invocación que entra al aura (lo pone la pantalla de su dueño), un personaje que el GM maneja con 🎮 el control (lo pone la

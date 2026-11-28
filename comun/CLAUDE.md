@@ -1778,7 +1778,10 @@ versión parecida en más de una, es candidato a juntar.
   los estados (`ESTADOS_PRESET`, su `detalle` sin las notas ⚙/✋), los bonos de las piezas (`FichaCalculo`: el `full` de cada stat) y las mecánicas
   de armas y flechas (`MECANICAS`: Tipo, Perfora, tiro alto, distancia ideal, Crítico frecuente/potente, daño elemental, salto, carcaj…).
   `marcar(texto)` → HTML con cada término (la primera vez que aparece; no los básicos: PdG, Evasión, Defensa…) en `<span class="glo">`; el globo
-  lo arma este archivo solo, en cualquier pantalla (también en los recuadros aislados del mapa: `composedPath`). `def(termino)`, `CSS` (va dentro de
+  lo arma este archivo solo, en cualquier pantalla (también en los recuadros aislados del mapa: `composedPath`). **El globo nombra el término una sola
+  vez** (2026-11-28, `htmlGlobo(def, marcado)`): «**Probabilidad de Golpe (PdG):** es lo que tira…» — los textos con sigla se escriben «Nombre completo
+  (Sigla): …» (los stats de `FichaCalculo` con sigla, como «Res. fuego» o «Hp.Max», se arman así en `conSigla`, sin tocar su `full`); si el texto no
+  arranca con el nombre («Arde: …», de Quemadura), va el nombre arriba y el texto debajo. `def(termino)`, `CSS` (va dentro de
   `ItemCorto.CSS`). Lo usa `item-corto.js` en la grilla, el «Ver» y las filas de una trampa; se carga **antes** de `item-corto.js` (ficha, GM Tools,
   generador de tiendas, editor del catálogo, mapa). **«Detalles técnicos» de un arma ya no repite lo que explica un globo**: queda el Peso, el
   Alcance/Rango, la línea de tiro, cómo se tiran los efectos y la durabilidad, en una lista corta. **Un término nuevo**: sumarlo en `MECANICAS`, o

@@ -68,11 +68,11 @@ const Glosario = (() => {
     {titulo: 'Línea de tiro', re: 'Línea de tiro', texto: 'Línea de tiro: la tapan los Sólidos y cualquier token en el medio, aliado o rival. Si está tapada o roza, el mapa avisa y lo decide la mesa.'},
     {titulo: 'Daño directo', re: '[Dd]año [a-záéíóú ]{0,20}directo|directo a la vida', texto: 'Daño directo: va derecho a la vida. No lo frenan la Defensa ni la Defensa especial; solo la resistencia a su elemento (fuego, hielo, rayo, tóxico, ácido), si tiene uno. No hace crítico. Es el daño de las varitas y los proyectiles mágicos chicos.'},
     {titulo: 'Perfora', re: 'Perfora \\d+|perfora \\d+|Perfora', texto: 'Perfora N: N puntos del golpe pasan siempre, aunque la Defensa de quien lo recibe frene el resto. El daño nunca es menos de N (ni más que el golpe). Con un crítico no hace falta: el crítico ya ignora la Defensa entera.'},
-    {titulo: 'Crítico frecuente', texto: 'Crítico frecuente: achica el rango del crítico (críticos más seguidos). El rango no baja de 2: en un Tipo 4 sirve hasta +2.'},
-    {titulo: 'Crítico potente', texto: 'Crítico potente: hace más fuerte el crítico (baja lo que hay que sacar en el d20 para ×2, ×3 y ×4), no lo hace más seguido.'},
+    {titulo: 'Crítico frecuente', texto: 'Crítico frecuente (Crít.Frec.): achica el rango del crítico (críticos más seguidos). El rango no baja de 2: en un Tipo 4 sirve hasta +2.'},
+    {titulo: 'Crítico potente', texto: 'Crítico potente (Crít.Pot.): hace más fuerte el crítico (baja lo que hay que sacar en el d20 para ×2, ×3 y ×4), no lo hace más seguido.'},
     {titulo: 'PdG en oportunidad', texto: 'PdG en oportunidad: solo se suma en un ataque de oportunidad (cuando un rival se aleja de tu lado).'},
     {titulo: 'PdG en contraataque', texto: 'PdG en contraataque: solo se suma en un contraataque (después de ganar un Parry y un Bloqueo).'},
-    {titulo: 'Res. crítico', re: 'Res\\. crítico|Resistencia a crítico', texto: 'Resistencia a crítico: sube en ese número la diferencia que hace falta para el crítico de un arma de ese Tipo, en cada nivel (Tipo 4 con Res. ×1: 5, 10, 15…). El Crítico frecuente la compensa punto por punto.'},
+    {titulo: 'Res. crítico', re: 'Res\\. crítico|Resistencia a crítico', texto: 'Resistencia a crítico (Res. crítico): sube en ese número la diferencia que hace falta para el crítico de un arma de ese Tipo, en cada nivel (Tipo 4 con Res. ×1: 5, 10, 15…). El Crítico frecuente la compensa punto por punto.'},
     {titulo: 'Por la espalda', texto: 'Por la espalda: cuenta solo si quien ataca está en sigilo y en el casillero justo de atrás del defensor (si lo ve, se da vuelta). ⚙ El mapa lo suma solo.'},
     {titulo: 'No se puede parrear', texto: 'No se puede parrear: contra esta arma el defensor solo puede esquivar.'},
     {titulo: 'Oportunidad sin No2', texto: 'Oportunidad sin No2: el ataque de oportunidad con esta arma no cuesta Nitros.'},
@@ -95,14 +95,14 @@ const Glosario = (() => {
     {titulo: 'Flecha especial', texto: 'Flecha especial: va en el carcaj y se elige al disparar con un arco. Se gasta al dispararla, pegue o no (si erra, queda en el piso y se puede levantar); su efecto entra siempre que pegue.'},
     // 🔍 Para «Ver detalle» de zonas y trampas (2026-11-22, dueño: «le agregaría el glosario con hover… sumale glosario a otros términos que te
     // parezcan pertinentes»). Las tres resistencias, del manual (nota «Resistencias»; siguen en pausa: P286); antes el globo decía solo el nombre largo.
-    {titulo: 'Res.Esp', re: 'Res\\.Esp|Resistencia especial', texto: 'Res.Esp: Resistencia especial (sale de la Constitución). Es la que se tira contra el daño y los efectos especiales (mágicos), por ejemplo contra el PdG.Esp o el Ef.Esp de quien lanza una maldición, una zona o una trampa mágica.'},
-    {titulo: 'Res.CC', re: 'Res\\.CC|Resistencia al crowd control', texto: 'Res.CC: Resistencia al control (sale de la Constitución). Es la que se tira contra los estados que te quitan el control de lo que hacés (Stun, Inmovilizado, Rengo, Lisiado, Pajaritos, Exhausto).'},
-    {titulo: 'Res.Mt', re: 'Res\\.Mt|Resistencia mental', texto: 'Res.Mt: Resistencia mental (sale del Especial). Es la que se tira contra el control mental y las maldiciones de la mente (por ejemplo, contra la Mala sombra).'},
+    {titulo: 'Res.Esp', re: 'Res\\.Esp|Resistencia especial', texto: 'Resistencia especial (Res.Esp): sale de la Constitución. Es la que se tira contra el daño y los efectos especiales (mágicos), por ejemplo contra el PdG.Esp o el Ef.Esp de quien lanza una maldición, una zona o una trampa mágica.'},
+    {titulo: 'Res.CC', re: 'Res\\.CC|Resistencia al crowd control', texto: 'Resistencia al control (Res.CC): sale de la Constitución. Es la que se tira contra los estados que te quitan el control de lo que hacés (Stun, Inmovilizado, Rengo, Lisiado, Pajaritos, Exhausto).'},
+    {titulo: 'Res.Mt', re: 'Res\\.Mt|Resistencia mental', texto: 'Resistencia mental (Res.Mt): sale del Especial. Es la que se tira contra el control mental y las maldiciones de la mente (por ejemplo, contra la Mala sombra).'},
     // Los stats que la tarjeta nombra y que salen de comun/ficha-calculo.js (el mapa no lo carga de entrada: sin esto, el globo aparecía recién después
     // de abrir una Botonera). Mismo texto que su `full` (o más claro donde era solo el nombre largo).
-    {titulo: 'Ef.Esp', re: 'Ef\\.Esp|Efecto especial', texto: 'Efecto especial: la potencia de los efectos del Especial (daño u otros), para habilidades y trampas mágicas.'},
-    {titulo: 'PdG.Esp', re: 'PdG\\.Esp|Probabilidad de golpe especial', texto: 'PdG.Esp: Probabilidad de golpe especial (sale del Especial). Es lo que tira quien usa una habilidad especial para que le entre, contra la Evasión o la resistencia del objetivo.'},
-    {titulo: 'Defensa especial', re: 'Defensa especial|Def\\. especial', texto: 'Defensa especial: se resta al daño especial (arcano, eléctrico, fuego, hielo, tóxico, ácido), como la Defensa al físico. No la frena: el daño directo (proyectiles chicos) ni el True Damage. No sale de ningún atributo: la da el equipo.'},
+    {titulo: 'Ef.Esp', re: 'Ef\\.Esp|Efecto especial', texto: 'Efecto especial (Ef.Esp): la potencia de los efectos del Especial (daño u otros), para habilidades y trampas mágicas.'},
+    {titulo: 'PdG.Esp', re: 'PdG\\.Esp|Probabilidad de golpe especial', texto: 'Probabilidad de Golpe especial (PdG.Esp): sale del Especial. Es lo que tira quien usa una habilidad especial para que le entre, contra la Evasión o la resistencia del objetivo.'},
+    {titulo: 'Defensa especial', re: 'Defensa especial|Def\\. especial', texto: 'Defensa especial (Def. especial): se resta al daño especial (arcano, eléctrico, fuego, hielo, tóxico, ácido), como la Defensa al físico. No la frena: el daño directo (proyectiles chicos) ni el True Damage. No sale de ningún atributo: la da el equipo.'},
     {titulo: 'Resistencia elemental', re: '[Rr]esistencia (?:al fuego|al hielo|al rayo|eléctrica|a lo tóxico|al ácido|a la luz|a lo siniestro)', texto: 'Resistencia a un elemento (fuego, hielo, rayo, tóxico, ácido, luz, siniestro): se resta a todo daño de ese elemento, además de la Defensa especial. Es lo único que frena el daño directo de ese elemento.'},
     {titulo: 'Suela gruesa', texto: 'Suela gruesa: lo que pisás (zonas y trampas) te hace esta cantidad menos de daño.'},
     {titulo: 'Fuego amigo', texto: 'Fuego amigo: si un área le pega también a los aliados de quien la puso. Una trampa la disparan solo los rivales de quien la puso (los aliados le pasan por encima); con fuego amigo, al dispararse su efecto alcanza a todos los que estén adentro. Una zona con fuego amigo le pega a cualquiera que entre, menos a quien la puso.'},
@@ -115,7 +115,7 @@ const Glosario = (() => {
   // 🔍 Los básicos que SÍ se marcan en «Ver detalle» de zonas y trampas (2026-11-22, dueño: los términos de las tiradas y stats): en el resto del juego
   // siguen sin marcarse (llenarían todo de vínculos); ahí se piden con marcar(texto, {basicos: true}). `re` evita pisar «PdG.Esp» y «Defensa especial».
   const BASICOS_TXT = [
-    {titulo: 'PdG', re: 'PdG(?!\\.)|Probabilidad de [Gg]olpe(?! especial)', texto: 'PdG: Probabilidad de golpe. Es lo que tira quien ataca para pegar. Se compara con la Evasión (o el Parry) de quien se defiende: si la supera, pega. Lo que le sobra también decide si es crítico.'},
+    {titulo: 'PdG', re: 'PdG(?!\\.)|Probabilidad de [Gg]olpe(?! especial)', texto: 'Probabilidad de Golpe (PdG): es lo que tira quien ataca para pegar. Se compara con la Evasión (o el Parry) de quien se defiende: si la supera, pega. Lo que le sobra también decide si es crítico.'},
     {titulo: 'Defensa', re: 'Defensa(?! especial)', texto: 'Defensa: se le resta al daño físico de cada golpe que te pega (la da sobre todo la armadura). Un crítico la ignora entera; el daño especial lo frena la Defensa especial, y el daño directo no lo frena ninguna.'},
     {titulo: 'Evasión', texto: 'Evasión: lo que tirás para esquivar, contra el PdG (o el PdG.Esp) de quien te ataca: si no te supera, no te pega. La tirada nunca baja de 1.'},
   ];
@@ -127,6 +127,22 @@ const Glosario = (() => {
     Veneno: 'Veneno: pierde 1 HP por stack en cada turno y un stack por turno. Los stacks nuevos se suman a los que ya tenía. Necesita que el golpe haga daño.',
   };
 
+  // 📖 Los globos de un término con sigla arrancan «Nombre completo (Sigla): …», una sola vez (2026-11-28, dueño: el de «Probabilidad de Golpe»
+  // repetía el nombre). Las de MECANICAS y BASICOS_TXT ya vienen escritas así; los stats de comun/ficha-calculo.js con sigla («Res. fuego»,
+  // «Hp.Max», «Regen. vida»…) se arman acá, sin tocar su `full` (la ficha lo usa tal cual): «Resistencia al fuego (Res. fuego): se resta…».
+  const esSigla = l => /\.|^[A-Z]{2}|^[A-Z][a-z]{1,2}$|^PdG [A-Z]/.test(l);
+  function conSigla(label, full, m, defs){
+    if(!esSigla(label)) return full;
+    let largo = full, resto = '';
+    const par = /^([^(:]+?)\s*\((.+)\)$/.exec(full);
+    if(m){ largo = m[1]; resto = full.slice(m[0].length); }
+    else if(par){ largo = par[1]; resto = par[2]; }
+    if(largo.toLowerCase() === label.toLowerCase()) return full;
+    const ya = defs.get(largo.toLowerCase());   // «Crít.Frec.» → el de «Crítico frecuente», si ya nombra la sigla
+    const c = ya && /^([^:]{1,90}):\s+/.exec(ya.texto);
+    if(c && c[1].includes(`(${label})`)) return ya.texto;
+    return `${largo} (${label})` + (resto ? `: ${resto}` : '');
+  }
   const reEsc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   let cache = null, firma = '';
   function lista(){
@@ -146,8 +162,9 @@ const Glosario = (() => {
       stats.forEach(s => {
         if(!s || !s.label || !s.full || s.full === s.label || /^Tipo \d/.test(s.label)) return;
         const m = /^([^:]{3,40}):\s/.exec(s.full);   // «Defensa especial: se resta…» → también se reconoce «Defensa especial»
-        poner(s.label, s.full);
-        if(m && m[1].toLowerCase() !== s.label.toLowerCase()) poner(m[1], s.full);
+        // «PdG Contra» (el stat) no es «PdG contra la Evasión» (la búsqueda no distingue mayúsculas): solo si no sigue una palabra (2026-11-28).
+        poner(s.label, conSigla(s.label, s.full, m, defs), s.label === 'PdG Contra' ? 'PdG Contra(?!\\s+\\p{L})' : null);
+        if(m && m[1].toLowerCase() !== s.label.toLowerCase()) poner(m[1], conSigla(s.label, s.full, m, defs));
       });
     }
     const arr = [...defs.values()].sort((a, b) => b.re.length - a.re.length);
@@ -189,7 +206,22 @@ const Glosario = (() => {
 .glo:hover,.glo:focus{background:rgba(143,211,240,.14);outline:none}`;
   const CSS_GLOBO = `#glo-pop{position:fixed;z-index:100200;max-width:320px;background:#1d1712;color:#EDE3D6;border:1px solid #8FD3F0;border-radius:8px;
 padding:9px 12px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.55);pointer-events:none;display:none;white-space:pre-line}
-#glo-pop b{display:block;color:#8FD3F0;font-size:12px;letter-spacing:.03em;margin-bottom:3px}`;
+#glo-pop b{display:block;color:#8FD3F0;font-size:12px;letter-spacing:.03em;margin-bottom:3px}
+#glo-pop b.glo-en{display:inline;font-size:inherit;letter-spacing:0;margin:0}`;
+  // 📖 Lo que dice el globo (2026-11-28): el nombre una sola vez, en negrita, y la explicación a continuación —
+  // «**Probabilidad de Golpe (PdG):** es lo que tira…». Si el texto arranca con el nombre del término (o con lo subrayado: «Perfora N»,
+  // «Salto (rayo)», «Daño amplificado»), esa es la negrita; si no lo nombra («Arde: pierde…», de Quemadura), va el nombre arriba y el texto debajo.
+  function htmlGlobo(d, marcado){
+    const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+    const nombre = String(d.titulo).replace(/\s*\([^)]*\)\s*$/, '').toLowerCase();
+    const visto = String(marcado || '').trim().toLowerCase();
+    const nombra = h => { h = h.toLowerCase(); return h.includes(nombre) || (!!visto && h.includes(visto)); };
+    const cab = /^([^:]{1,90}):\s+/.exec(d.texto);
+    if(cab && nombra(cab[1])) return `<b class="glo-en">${esc(cap(cab[1]))}:</b> ${esc(d.texto.slice(cab[0].length))}`;
+    if(!/:\s/.test(d.texto) && d.texto.length <= 90 && nombra(d.texto)) return `<b class="glo-en">${esc(cap(d.texto))}</b>`;
+    const titulo = String(marcado || d.titulo).trim();
+    return `<b>${esc(cap(titulo))}</b>${esc(cap(d.texto))}`;
+  }
   let globo = null, actual = null;
   function iniciar(){
     if(globo || typeof document === 'undefined' || !document.body) return;
@@ -217,11 +249,7 @@ padding:9px 12px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 8px 28px rgba(
       const d = def(el.dataset.glo);
       if(!d){ esconder(); return; }
       actual = el;
-      // Título: lo que dice el texto marcado («Tipo 4», «Perfora 1»); el cuerpo, sin el «Nombre:» del principio si lo trae.
-      const cab = /^([^:]{1,48}):\s+/.exec(d.texto);
-      const cuerpo = cab && cab[1].toLowerCase().includes(d.titulo.toLowerCase().split(' ')[0]) ? d.texto.slice(cab[0].length) : d.texto;
-      const titulo = (el.textContent || d.titulo).trim();
-      globo.innerHTML = `<b>${esc(titulo.charAt(0).toUpperCase() + titulo.slice(1))}</b>${esc(cuerpo.charAt(0).toUpperCase() + cuerpo.slice(1))}`;
+      globo.innerHTML = htmlGlobo(d, el.textContent);
       globo.style.display = 'block';
       const r = el.getBoundingClientRect(), g = globo.getBoundingClientRect();
       let x = Math.min(Math.max(8, r.left), innerWidth - g.width - 8), y = r.bottom + 6;
@@ -251,5 +279,5 @@ padding:9px 12px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 8px 28px rgba(
   if(typeof document !== 'undefined'){
     if(document.body) iniciar(); else document.addEventListener('DOMContentLoaded', iniciar);
   }
-  return {MECANICAS, marcar, def, lista, CSS, iniciar};
+  return {MECANICAS, marcar, def, lista, CSS, iniciar, htmlGlobo};
 })();

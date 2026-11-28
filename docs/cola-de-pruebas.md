@@ -330,8 +330,21 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   ronda, bajó en los turnos del Piromante, en la ronda 4 todavía le pegó a J1 (que juega antes) y se fue al empezar el turno del Piromante; J2 recibió sus
   3 golpes. El GM: una forma «por ronda» (2 → 1 al pasar de ronda) y una «por el turno de» Warrior · Hachero (sin reglas: avisa y cuenta por ronda).
   Pruebas: 1236. Dudas: P385 (la P380 quedó revisada). La vuelta, «quedó igual». Lo que falta (con las reglas pegadas): `pruebas-en-el-mapa.md`.
-- **⬜ en cola (primero) — ☠ A un caído no lo afecta nada** (dueño, 2026-11-28, P387 5: «a un caído no lo afectan las áreas, las zonas, nada»):
+- **✅ hecho (2026-11-28) — ☠ A un caído no lo afecta nada** (dueño, 2026-11-28, P387 5: «a un caído no lo afectan las áreas, las zonas, nada»):
   quien está en 0 de vida (personaje, invocación o creep) no entra en áreas, ondas, conos, zonas, nubes, trampas, auras ni el Tótem de silencio.
+  *Resultado:* un solo criterio en todo el mapa (`tokenFueraDeCombate`, con la cuenta en `Combatiente.fueraDeCombate`): ya lo usaban en parte las áreas
+  y las zonas (P225); ahora también el Salto aplastante, las trampas (no las dispara aunque lo arrastren; si otro la dispara, no lo alcanza), el
+  Silencio del Tótem de silencio (antes se lo volvía a poner), los estandartes, la Calavera, el rayo, el perforante, las zonas con duelo y el sub-duelo
+  de un área si cayó en el medio. **Arreglo de paso:** la Patota tenía una función con el mismo nombre que la de «aliados al lado» y la pisaba: desde el
+  2026-10-21 el Muro de escudos, el Orbe del custodio, la Campana, el Mate y los **Estandartes** (el «🚩» a los aliados) no encontraban a nadie. Ahora
+  vuelven a andar (sin caídos). **Probado con clics** en «Claude · pruebas 2», «Prueba · General» (GM, Jugador 1 y Jugador 2), con Blanco J1 y el
+  Tanque · Escudero caídos al lado de Blanco J2, su Abeja y el Warrior · Hachero: el Shockwave de J2 → solo el Hachero (no el Escudero caído); el
+  Hálito polar del Piromante → J2 y la Abeja (no J1, que estaba en el cono); el Muro de fuego encima de J1 y J2 y ⟳ pasar de ronda → solo J2; el Tótem
+  de silencio → Silencio a J2 y la Abeja, a J1 no; J1 arrastrado sobre un Cepo → no se dispara; la Abeja pisa una Mina explosiva con J1 adentro → solo
+  la Abeja. Revivido con ✚ (Titilando: el tótem avisa «no le entra»), al pasar de ronda el Muro le toca y el tótem lo silencia. Pruebas: 1245.
+  Dudas: P388. La vuelta, «quedó igual». **Visto de paso (no se tocó):** al pasar de ronda, Blanco J1 caído contó 5 turnos de golpe (Turno 16 a 20,
+  «Murió»): su ficha tenía Mantenimientos atrasados y al ponerse al día le corrieron todos juntos los turnos para morir. Lo que falta:
+  `pruebas-en-el-mapa.md`.
 - **⬜ en cola (primero) — 🕊️ Mensajes privados entre el GM y los jugadores, en los dos sentidos** (dueño, 2026-11-27, notas de la sesión): «que el gm pueda mandar mensajes privados a los jugadores» y «y vice versa» (que un jugador también le pueda mandar uno privado al GM). Revisar si hoy se puede en cada sentido (🕊️, `/m`, `/r`) y por qué no anduvo en la sesión.
   **En pausa (dueño, 2026-11-28):** ya existe (🕊️ y `/m Nombre texto`); «es bastante probable que yo haya visto mal, así que lo volveré a probar y te aviso».
 - **✅ hecho (2026-11-28) — ❤ La barra de vida del token no coincidía con la de la ficha (vida máxima)** (dueño, 2026-11-27, notas de la sesión): «revisar que la barra de hp del token no estaba sincronizada con el hp de la ficha… pasó algo raro con el hp máximo»; y el 2026-11-28: «le aparecía como en 52 después de usar Drenar vida, siendo que… su máximo de vida es 25».

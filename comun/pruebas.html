@@ -50,7 +50,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zona-detalle.js?v=20261128sincero"></script>
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
-<script src="combatiente.js?v=20261128caida"></script>
+<script src="combatiente.js?v=20261128caido"></script>
 <script src="creep-calculo.js?v=20261127unico2"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261126ve"></script>
@@ -3201,6 +3201,55 @@ prueba('☠ Todos los caminos del mapa que dejan a alguien en 0 cuentan la caíd
   cierto(/sacados = Combatiente\.caidaTomar\(S\)/.test(m98) && /caidaAnunciar\(\{fichaId, nombre, sacados\}\)/.test(m98), 'la vida en 0 (vidaCeroRevisar)');
   cierto(/caidaInvocacionesContar\(\)/.test(f02), 'la ficha suelta cuenta también las invocaciones');
 });
+prueba('☠ A un caído no lo afecta nada (P387 5): Combatiente.fueraDeCombate, el criterio único', () => {
+  const f = Combatiente.fueraDeCombate;
+  igual([f({hp: 0, hpMax: 50}), f({hp: -3, hpMax: 50}), f({hp: 5, hpMax: 50}), f({hp: 0, hpMax: 0}), f({muerto: true}), f({muerto: false}),
+    f({hp: 0, hpMax: 10, dormida: true}), f({hp: undefined, hpMax: 50}), f({}), f(null), f({hp: 0, hpMax: 50, muerto: false}), f({hp: '0', hpMax: '20'})],
+    [true, true, false, false, true, false, false, false, false, false, true, true]);
+});
+prueba('☠ A un caído no lo afecta nada (P387 5): el mapa usa un solo criterio en áreas, zonas, trampas y auras (y js/65 ya no pisa a aliadosAlLado)', async () => {
+  const leer = async r => (await fetch('../vtt-hexgrid/js/' + r, {cache: 'no-store'})).text();
+  const nombres = ['98-vida-en-cero.js', '08-mover-trampas-y-zonas.js', '13-tokens-portal-duelo.js', '26-escudos.js', '65-patota.js', '134-totem-silencio.js', '73-estandarte.js',
+    '55-carrera.js', '108-barrido.js', '118-secuencia-area.js', '53-talismanes.js', '112-zona-duelo.js', '52-miedo.js', '42-perforante.js', '10-hud-y-vida.js'];
+  const txt = Object.fromEntries(await Promise.all(nombres.map(async n => [n, await leer(n)])));
+  const trozo = (t, ini) => { const i = t.indexOf(ini); if(i < 0) throw new Error('falta ' + ini); return t.slice(i, t.indexOf('\n}\n', i) + 2); };
+  // Las funciones de verdad, con un mapa de mentira: J1 caído (vida 0), J2 de pie, un creep caído (el GM ve su ficha), un creep de pie, una invocación caída.
+  const tokens = new Map([['j1', {tipo: 'pj', fichaId: 'f1', col: 1, fila: 1}], ['j2', {tipo: 'pj', fichaId: 'f2', col: 2, fila: 1}],
+    ['c1', {tipo: 'creep', fichaId: 'k1', col: 3, fila: 1}], ['c2', {tipo: 'creep', fichaId: 'k2', col: 4, fila: 1}], ['i1', {tipo: 'pj', fichaId: 'f2~a', col: 1, fila: 2}],
+    ['tt', {tipo: 'creep', fichaId: 'tot', col: 2, fila: 2}]]);
+  const res = {f1: {hp: 0, hpMax: 50}, f2: {hp: 30, hpMax: 50}, 'f2~a': {hp: 0, hpMax: 8}, tot: {}};
+  const priv = {k1: {hp: 0, hpMax: 20}, k2: {hp: 12, hpMax: 20}};
+  const vinculo = t => t.fichaId === 'tot' ? {estandarteRadio: 3, estandarteSilencio: 1, nombre: 'Tótem', resumen: {}} : {resumen: res[t.fichaId] || {}};
+  const distanciaHex = (a, b) => Math.abs(a.col - b.col) + Math.abs(a.fila - b.fila);
+  const num = x => Number(x) || 0;
+  const codigo = [trozo(txt['98-vida-en-cero.js'], 'function tokenFueraDeCombate('), trozo(txt['98-vida-en-cero.js'], 'function tokenVidaParaCaido('),
+    trozo(txt['08-mover-trampas-y-zonas.js'], 'function zonaEsRival('), trozo(txt['08-mover-trampas-y-zonas.js'], 'function zonaAplicaA('),
+    trozo(txt['26-escudos.js'], 'function aliadosAlLado('), trozo(txt['134-totem-silencio.js'], 'function totemSilQueCubre('),
+    trozo(txt['73-estandarte.js'], 'function estandarteInfo('), trozo(txt['73-estandarte.js'], 'function estandarteEnPie(')].join('\n');
+  const M = new Function('tokens', 'vinculo', 'creepPrivadoDe', 'estadoDe', 'SEP_INVOCACION', 'Combatiente', 'distanciaHex', 'num', 'bandoDe', 'iniciativaFueraDeJuego',
+    codigo + '\nconst esInerte = t => !!estandarteInfo(t);\nreturn {tokenFueraDeCombate, zonaAplicaA, aliadosAlLado, totemSilQueCubre};')(
+    tokens, vinculo, id => priv[id] || null, () => null, '~', Combatiente, distanciaHex, num, t => t.tipo, () => false);
+  const ids = [...tokens.keys()];
+  igual(ids.map(id => M.tokenFueraDeCombate(id)), [true, false, true, false, true, false], 'quién está caído');
+  igual(M.tokenFueraDeCombate(tokens.get('j1')), true, 'también con el token');
+  const zona = {zonaAmiga: true, zonaCasteadorRef: 'otro', zonaCasteadorTipo: 'creep'};
+  igual(ids.map(id => M.zonaAplicaA(zona, tokens.get(id))), [false, true, false, true, false, false], 'la zona (fuego amigo): ni a los caídos ni al tótem');
+  igual(M.aliadosAlLado(tokens.get('j2'), 5).map(a => a.id), [], 'al lado del J2: el J1 y la invocación están caídos');
+  igual(M.aliadosAlLado(tokens.get('c2'), 5).map(a => a.id), ['tt'], 'el creep caído no es aliado «al lado» (el tótem, sí: lo saca quien llama)');
+  igual([M.totemSilQueCubre(tokens.get('j1')), M.totemSilQueCubre(tokens.get('j2')), M.totemSilQueCubre(tokens.get('i1'))], ['', 'Tótem', ''], 'el Silencio del tótem');
+  // Los demás caminos, por el texto: todos con el mismo criterio.
+  cierto(/\.filter\(t => !tokenFueraDeCombate\(t\.id\)\)/.test(txt['13-tokens-portal-duelo.js']), 'áreas, ondas, conos, líneas (js/13)');
+  cierto(/if\(!t \|\| tokenFueraDeCombate\(tokenId\)\)\{/.test(txt['13-tokens-portal-duelo.js']), 'el sub-duelo de un área se saltea al que cayó mientras tanto');
+  cierto(/function dodgeCaido\(id\)\{[\s\S]{0,80}return tokenFueraDeCombate\(id\)/.test(txt['13-tokens-portal-duelo.js']), 'el dodge roll');
+  cierto(/!tokenFueraDeCombate\(x\.id\)/.test(txt['55-carrera.js']), 'el Salto aplastante');
+  cierto(/tokenFueraDeCombate\(t\.id\)/.test(txt['108-barrido.js']) && /!tokenFueraDeCombate\(id\)/.test(txt['118-secuencia-area.js']), 'el Barrido / Remolino, la Tormenta y el Meteoro');
+  cierto(/const caido = tokenFueraDeCombate\(tokId\)/.test(txt['08-mover-trampas-y-zonas.js']) && /dentro\(x\) && !tokenFueraDeCombate\(id\)/.test(txt['08-mover-trampas-y-zonas.js']), 'las trampas: no las dispara ni lo alcanzan');
+  cierto(/if\(!lista\.length \|\| tokenFueraDeCombate\(id\)\) return;/.test(txt['53-talismanes.js']), 'los estandartes');
+  cierto(/tokenFueraDeCombate\(id\)/.test(txt['112-zona-duelo.js']) && /tokenFueraDeCombate\(id\)/.test(txt['52-miedo.js']) && /tokenFueraDeCombate\(id\)/.test(txt['42-perforante.js']) && /tokenFueraDeCombate\(id\)/.test(txt['10-hud-y-vida.js']), 'las zonas con duelo, la Calavera, el perforante y el rayo');
+  const declaran = nombres.filter(n => /\nfunction aliadosAlLado\(/.test('\n' + txt[n]));
+  igual(declaran, ['26-escudos.js'], 'una sola aliadosAlLado (la de la Patota se llama patotaAliadosAlLado)');
+  cierto(/function patotaAliadosAlLado\(mio, centro, sin\)/.test(txt['65-patota.js']) && !/[^a]aliadosAlLado\(/.test(txt['65-patota.js'].replace(/patotaAliadosAlLado/g, '')), 'la Patota usa la suya');
+});
 prueba('🩸 GM Tools: la vida de un creep no baja de 0 (P292, 2026-11-24): «Daño» 999, el recuadro con −50 y un creep guardado en negativo', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js');
@@ -3250,7 +3299,7 @@ prueba('🚩 Ni el tótem ni el estandarte entran a un área, onda, cono, línea
   const t13 = await leer('13-tokens-portal-duelo.js'), t08 = await leer('08-mover-trampas-y-zonas.js'), t73 = await leer('73-estandarte.js');
   cierto(/\.filter\(t => typeof objetoFueraDelArea !== 'function' \|\| !objetoFueraDelArea\(t\)\)/.test(t13) && !/\.filter\(t => !hab\.aliados \|\| typeof esInerte/.test(t13), 'la cascada de las áreas los saca siempre (y a los sueltos con vida: js/139), no solo en las de apoyo');
   const fZona = t08.slice(t08.indexOf('function zonaEsRival('), t08.indexOf('// ¿Todavía le falta algo a este par'));
-  const aplica = new Function('esInerte', fZona + '\nreturn zonaAplicaA;')(t => t.fichaId === 'tot');
+  const aplica = new Function('esInerte', 'tokenFueraDeCombate', fZona + '\nreturn zonaAplicaA;')(t => t.fichaId === 'tot', () => false);
   const el = {zonaCasteadorRef: 'f1', zonaCasteadorTipo: 'pj'};
   igual([aplica(el, {tipo: 'creep', fichaId: 'tot'}), aplica(el, {tipo: 'creep', fichaId: 'rata'}), aplica(el, {tipo: 'pj', fichaId: 'f1'}), aplica({...el, zonaAmiga: true}, {tipo: 'pj', fichaId: 'f2'})],
     [false, true, false, true]);
@@ -10235,10 +10284,10 @@ prueba('🤐 El Silencio del Tótem en el mapa (vtt-hexgrid/js/134): cuál es el
   ]);
   const pubEst = {f1: [{nombre: 'Inmunidad mental'}], f2: []};
   const dist = (a, b) => Math.max(Math.abs(a.col - b.col), Math.abs(a.fila - b.fila));
-  const M = new Function('tokens', 'estandarteInfo', 'estandarteEnPie', 'distanciaHex', 'vinculo', 'esInerte', 'confusionEstadosDe', 'fbUsuario', 'soyGM', 'bnManejo', 'SEP_INVOCACION', 'num', 'setInterval',
+  const M = new Function('tokens', 'estandarteInfo', 'estandarteEnPie', 'distanciaHex', 'vinculo', 'esInerte', 'confusionEstadosDe', 'fbUsuario', 'soyGM', 'bnManejo', 'SEP_INVOCACION', 'num', 'setInterval', 'tokenFueraDeCombate',
     src + '\nreturn {totemSilEsDelTotem, totemSilEsSilencio, totemSilQueCubre, totemSilPuedeEntrar, totemSilManejo, TOTEM_HASTA};')(
     toks, t => t.info || null, () => true, dist, t => ({nombre: t.fichaId === 'ctot' ? 'Tótem de silencio' : t.fichaId}), t => !!t.info,
-    t => pubEst[t.fichaId] || [], {uid: 'u1'}, false, f => f === 'f1', '~', Number, () => 0);
+    t => pubEst[t.fichaId] || [], {uid: 'u1'}, false, f => f === 'f1', '~', Number, () => 0, () => false);
   const T = M.TOTEM_HASTA;
   igual([M.totemSilEsDelTotem({nombre: 'Silencio', permanente: true, hasta: T}), M.totemSilEsDelTotem({nombre: 'Silencio', silencio: true, totemSilencio: true}),
     M.totemSilEsDelTotem({nombre: 'Silencio', turnos: 1}), M.totemSilEsSilencio({nombre: 'Silencio', turnos: 1}), M.totemSilEsDelTotem({nombre: 'Silencio', hasta: T, activo: false}),
@@ -11080,7 +11129,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const FV = {arrayUnion: r => ({mas: r}), arrayRemove: r => ({menos: r})};
     const fbDb = {doc: () => ({update: async x => { escritos.push(x); if(o.sinPermiso) throw {code: 'permission-denied'}; Object.keys(x).forEach(k => { const id = k.slice(8), l = (o.ini.movidos[id] = o.ini.movidos[id] || []); if(x[k].mas !== undefined){ if(!l.includes(x[k].mas)) l.push(x[k].mas); } else o.ini.movidos[id] = l.filter(r => r !== x[k].menos); }); }})};
     const f = new Function('iniciativa', 'tokens', 'modoMapa', 'soyGM', 'fbUsuario', 'fbDb', 'firebase', 'fbRutaCampana', 'rutaMapaEstado', 'num', 'statPiesDe', 'seMovioEsteTurno', 'seMovioTurnoAnterior',
-      'manejoEsteToken', 'iniciativaFueraDeJuego', 'ganchoEvaEmpezar', 'AvisoCombate', 'nombreDe', 'SEP_INVOCACION', 'mapaMostrado', 'setInterval', 'window', 'Quieto', 'enDodge',
+      'manejoEsteToken', 'tokenFueraDeCombate', 'ganchoEvaEmpezar', 'AvisoCombate', 'nombreDe', 'SEP_INVOCACION', 'mapaMostrado', 'setInterval', 'window', 'Quieto', 'enDodge',
       src + '\nreturn {quietoMovio, quietoActivo, quietoMarcar, quietoRevisar, quietoAvisoAntes, quietoAvisoHab, quietoTokenDeFicha, quietoMovidos, modo: m => { modoMapa = m; }};');
     const api = f(o.ini, o.tokens, o.modo || 'combate', !!o.gm, {uid: o.uid || 'yo'}, fbDb, {firestore: {FieldValue: FV}}, r => r, r => r, v => Number(v) || 0,
       (t, st) => Number(t[st]) || 0, id => !!(o.movLocal || {})[id + '@0'], id => !!(o.movLocal || {})[id + '@1'],
@@ -12888,7 +12937,7 @@ grupo('❤ Sacar un estado desde el token deja el máximo de la ficha y del toke
     cierto(/InvCalculo\.modsAfectanHp\(tocado\.mods\)\) InvCalculo\.actualizarHpMaxPorCon\(inv\)/.test(f));
     cierto(!/cambios\['resumen\.estados'\]/.test(f) && !/cambios\['resumen\.invocaciones'\]/.test(f) && !/runTransaction/.test(f));
     const mapa = await traer('../vtt-hexgrid/mapa.html');
-    cierto(/js\/10-hud-y-vida\.js\?v=20261128(vidamax|caida)"/.test(mapa));
+    cierto(/js\/10-hud-y-vida\.js\?v=20261128(vidamax|caida|caido)"/.test(mapa));
   });
 })();
 

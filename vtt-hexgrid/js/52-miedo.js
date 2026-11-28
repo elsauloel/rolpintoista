@@ -104,11 +104,11 @@ const auraCola = [];
 let auraOcupado = false;
 function auraRevisar(){
   if(modoMapa !== 'combate'){ auraDentro.clear(); return; }
-  const portadores = [...tokens.entries()].filter(([id, t]) => auraMiedoDe(t) > 0 && !t.bajoTierra && !(typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(id)));
+  const portadores = [...tokens.entries()].filter(([id, t]) => auraMiedoDe(t) > 0 && !t.bajoTierra && !tokenFueraDeCombate(id));
   tokens.forEach((t, id) => {
     if(!auraManejo(t)) return;
     const antes = auraDentro.get(id), ahora = new Set();
-    if(!(typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(id)) && !t.bajoTierra)
+    if(!tokenFueraDeCombate(id) && !t.bajoTierra)
       portadores.forEach(([pid, p]) => { if(pid !== id && dueloEsRival(p, t) && distanciaHex(p, t) <= auraMiedoDe(p)) ahora.add(pid); });
     if(antes) ahora.forEach(pid => { if(!antes.has(pid) && !auraCola.some(x => x.id === id && x.pid === pid)) auraCola.push({id, pid}); });
     auraDentro.set(id, ahora);

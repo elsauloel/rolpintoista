@@ -103,7 +103,7 @@ function golpeQueSigueRivales(sc, fuera){
   if(!e) return null;
   const ta = e[1], yo = {ref: sc.id, tipo: 'creep', nombre: sc.nombre};
   return [...tokens.entries()].map(([id, x]) => ({...x, id})).filter(x => x.id !== fuera && distanciaHex(x, ta) === 1 && !x.oculto && !x.bajoTierra
-    && !etereoDe(x) && dueloEsRival(yo, x) && !sueltoNoAtacable(x) && !(typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(x.id)));
+    && !etereoDe(x) && dueloEsRival(yo, x) && !sueltoNoAtacable(x) && !tokenFueraDeCombate(x.id));
 }
 function golpeQueSigueRivalesPegados(sc){ const l = golpeQueSigueRivales(sc, null); return l ? l.length : null; }
 // ⚔ Dos al hilo, el segundo (dueño, 2026-11-10: «al terminar se minimiza y te tiene que dar a elegir el segundo objetivo, que tiene que ser el
@@ -120,7 +120,7 @@ function dosAlHiloCandidatos(sc, ta, primeroId){
   const anillo = vecinosDeCelda(ta).map(c => ({...c, ang: barridoAngulo(ta, c)})).sort((x, y) => x.ang - y.ang);
   const i = anillo.findIndex(c => c.col === p.col && c.fila === p.fila);
   if(i < 0) return null;   // (el primero ya no está pegado: se elige a mano)
-  const cuenta = x => !x.oculto && !x.bajoTierra && !etereoDe(x) && !(typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(x.id));
+  const cuenta = x => !x.oculto && !x.bajoTierra && !etereoDe(x) && !tokenFueraDeCombate(x.id);
   const pared = (a, b) => typeof paredCorta === 'function' && paredCorta(a, b);
   const ocup = anillo.map((c, k) => {
     if(k === i) return {id: primeroId, rival: false};

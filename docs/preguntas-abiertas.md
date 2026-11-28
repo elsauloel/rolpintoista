@@ -3585,3 +3585,19 @@ Bronca y los Toques de carga; el Pacto y el Ankh del cinturón no son estados, a
 7. **El ícono de la Mesa** sigue siendo 💀 (el mismo que ya se usaba para esta línea).
 
 **✅ Decidido (dueño, 2026-11-28), punto 5:** «a un caído no lo afectan las áreas, las zonas, nada» (tampoco el Tótem de silencio). Lo demás queda como se eligió. Va a la cola.
+
+### P388 ✅ (elegido por Claude, cambiable) — ☠ A un caído no lo afecta nada: lo que quedó elegido (2026-11-28, Claude, al hacer «☠ A un caído no lo afecta nada»)
+Desde hoy, quien está en 0 de vida (un personaje, una invocación o un creep: caído, inconsciente o muerto) queda afuera de las ondas, conos, líneas, áreas,
+el Meteoro, la Tormenta, el Barrido / Remolino, el Salto aplastante y los golpes que pasan de uno a otro (el rayo, el perforante); de las zonas y nubes (al
+entrar, al empezar el turno y al pasar de ronda); de las trampas (no las dispara aunque lo arrastren encima, y si otro la dispara no lo alcanza) y de las
+auras (el Silencio del Tótem de silencio, los estandartes, la Calavera y lo que se da «a los aliados al lado»: el Mate, la Campana, el Orbe del custodio,
+el Muro de escudos). Es un solo criterio para todo el mapa. Quedaron elegidas estas cosas:
+1. **Al volver a la vida cuenta como uno más desde el próximo chequeo normal**, sin que nada se le dispare al instante por haber vuelto: una zona le pega
+   al pasar de ronda (o al empezar su turno); lo que se mira todo el tiempo (el aura del tótem, el estandarte) le llega en uno o dos segundos. Si vuelve
+   Titilando (invulnerable), el tótem le avisa que el Silencio no le entra y se lo pone cuando se le va el Titilando.
+2. **Lo que lo cura o lo revive no cambia** (Revive, ✚ Revivir, Ankh, Llama, Pacto, curas dirigidas). Hoy ninguna habilidad de área revive; las áreas y
+   zonas que curan ya no le llegaban a un caído (una cura no levanta a un caído, 2026-10-06), así que tampoco cambian.
+3. **Si cae en medio de un área** (por ejemplo, por un ataque de oportunidad mientras la cascada va por otro), cuando le llega su turno en la cascada se lo
+   saltea: no se le abre el duelo.
+4. **Un portal sí lo lleva** si lo arrastran a uno (es un cuerpo que se traslada; las trampas no).
+

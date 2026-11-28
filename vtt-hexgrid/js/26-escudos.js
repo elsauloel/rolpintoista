@@ -16,6 +16,7 @@ function aliadosAlLado(t, hasta = 1){
   tokens.forEach((x, id) => {
     if(!x || x === t || !x.fichaId || x.fichaId === t.fichaId || bandoDe(x) !== bandoDe(t) || x.col === undefined) return;
     if(distanciaHex({col: t.col, fila: t.fila}, {col: x.col, fila: x.fila}) > hasta) return;
+    if(tokenFueraDeCombate(id)) return;   // ☠ a un caído no lo afecta nada (P387 5): ni el estandarte, ni el mate, ni cubre con su escudo
     out.push({id, t: x});
   });
   return out;

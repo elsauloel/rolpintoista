@@ -15,12 +15,12 @@ let vueltaAbierta = false;
 // Los tokens que esta pantalla maneja y que pueden darse vuelta.
 function vueltaMios(){
   if(typeof bnManejo !== 'function') return [];
-  return [...tokens.entries()].filter(([id, t]) => t.fichaId && !t.oculto && !t.bajoTierra && !iniciativaFueraDeJuego(id)
+  return [...tokens.entries()].filter(([id, t]) => t.fichaId && !t.oculto && !t.bajoTierra && !tokenFueraDeCombate(id)
     && (t.tipo === 'pj' ? bnManejo(String(t.fichaId).split(SEP_INVOCACION)[0]) : t.tipo === 'creep' && soyGM));
 }
 // Un rival que se ve o se oye (no oculto, no en sigilo, no bajo tierra, en juego).
 function vueltaRivalPresente(id, r){
-  return !!r && !r.oculto && !r.bajoTierra && !enSigilo(r) && !iniciativaFueraDeJuego(id);
+  return !!r && !r.oculto && !r.bajoTierra && !enSigilo(r) && !tokenFueraDeCombate(id);
 }
 // Los rivales que oye por la espalda: en su cuña ciega, a OIDO_RADIO o menos, sin pared en el medio y sin pasos silenciosos.
 function vueltaOidos(t){

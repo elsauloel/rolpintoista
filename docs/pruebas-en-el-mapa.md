@@ -3722,3 +3722,15 @@ un duelo y una invocación con la vida a 0 a mano. **Falta ver:**
 - Un personaje que cae **sin su jugador conectado** (el GM le pega): que los estados se vayan igual y el aviso le espere al jugador.
 - Un creep que cae **desde GM Tools** (no se tocó: `gmCaidasRevisar`, ya lo hacía).
 - Con el **Tótem de silencio**: un caído adentro del aura (P387, 5).
+
+## ☠ A un caído no lo afecta nada (2026-11-28, P387 5, P388)
+
+Probado con clics en «Claude · pruebas 2», «Prueba · General» (GM, Jugador 1 y Jugador 2): Shockwave, Hálito polar (cono), Muro de fuego al pasar de
+ronda, Tótem de silencio, un Cepo con el caído arrastrado encima, una Mina explosiva con el caído adentro y la vuelta con ✚. **Falta ver:**
+- El **Meteoro**, la **Tormenta**, el **Barrido / Remolino**, el **Salto aplastante**, una **línea** con fuego amigo y el **rayo** que salta, con un caído al lado.
+- Un **creep caído** dentro de una zona o en el área de una trampa (se probó en el Shockwave y en el cono).
+- Una **nube con duelo** (Pedos, Nube tóxica) y una zona **al empezar el turno** con orden de turnos, con un caído adentro.
+- **Los estandartes, el Mate, la Campana, el Orbe del custodio y el Muro de escudos** de vuelta (estaban rotos desde el 2026-10-21 por dos funciones con el
+  mismo nombre) y que no le lleguen a un caído.
+- La **Calavera con vela** (aura de Miedo) con un caído cerca.
+

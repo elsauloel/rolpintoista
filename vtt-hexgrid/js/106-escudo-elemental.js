@@ -78,7 +78,7 @@ const escudoAnilloDe = t => typeof vecinosDeCelda === 'function' ? vecinosDeCeld
 function escudoPortadores(){
   const out = [];
   tokens.forEach((t, id) => {
-    if(typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(id)) return;   // 💀 un caído no sostiene el escudo
+    if(tokenFueraDeCombate(id)) return;   // 💀 un caído no sostiene el escudo
     const e = escudoDe(t);
     if(e) out.push({id, t, def: e.def, estado: e.estado});
   });
@@ -517,7 +517,7 @@ async function escudoQuemarYa(pid, vid, motivo, respaldo){
   if(!respaldo && !escudoResuelvoYo(v)) return;
   if(!respaldo && Date.now() - (escudoRespaldoPar.get(pid + '|' + vid) || 0) < 20000) return;   // 🧯 ya lo resolvió el GM por respaldo   // lo resuelve UNA pantalla: la de quien maneja a la víctima (el GM sus creeps)
   if(typeof etereoDe === 'function' && etereoDe(v)) return;
-  if(typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(vid)) return;
+  if(tokenFueraDeCombate(vid)) return;
   const e = escudoDe(p);
   if(!e) return;
   if(escudoBando(v) === escudoBandoLanzador({t: p, estado: e.estado})) return;   // 🤝 sin fuego amigo (ver escudoParesAhora)

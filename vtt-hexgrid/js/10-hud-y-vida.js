@@ -810,7 +810,7 @@ function rayoCadena(idInicial, dano, mas, o){
     let mejor = null, mejorDist = Infinity, mejorAgua = false;
     const ch = charco(actual);
     tokens.forEach((x, id) => {
-      if(usados.has(id) || !x.fichaId || (x.oculto && !soyGM) || x.bajoTierra || etereoDe(x) || iniciativaFueraDeJuego(id) || rayoInvulnerable(x)) return;   // 🛡 Invulnerable (2026-11-18, dueño): no lo elige, salta al siguiente · 🕳 bajo tierra / 👁 etéreo / 💀 caído (P225): no le llega
+      if(usados.has(id) || !x.fichaId || (x.oculto && !soyGM) || x.bajoTierra || etereoDe(x) || tokenFueraDeCombate(id) || rayoInvulnerable(x)) return;   // 🛡 Invulnerable (2026-11-18, dueño): no lo elige, salta al siguiente · 🕳 bajo tierra / 👁 etéreo / 💀 caído (P225): no le llega
       const dist = distanciaHex({col: actual.col, fila: actual.fila}, {col: x.col, fila: x.fila});
       const delCharco = !!(ch && ch.has(x.col + ',' + x.fila) && mojado(x));
       if(!delCharco && !Combatiente.rayoSaltaA({tipoCandidato: x.tipo, tipoGolpeado: t0.tipo, tipoLanzador: tL ? tL.tipo : '', esLanzador: !!(tL && String(id) === String(o.lanzador))})) return;   // solo rivales de quien lo lanzó; el agua conduce a todos

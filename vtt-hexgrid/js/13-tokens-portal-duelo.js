@@ -1045,7 +1045,7 @@ function dueloElegirObjetivoMapa(msg){
   const esValido = objetivoTipo === 'aliado' ? t => !dueloEsRival(yo, t) : objetivoTipo === 'enemigo' ? t => dueloEsRival(yo, t) : null;   // «cualquiera» (2026-10-15): no sugiere bando
   const califica = t => { const r = objetivoCalifica(ataque, t); return !r || r.ok; };   // 🎯 una habilidad con condición: brillan solo los que califican
   const esCura = habEsCura(ataque && ataque.hab), idDe = t => { for(const [id, x] of tokens) if(x === t || (x.fichaId === t.fichaId && x.tipo === t.tipo && x.col === t.col && x.fila === t.fila)) return id; return t.id; };
-  const caido = t => esCura && iniciativaFueraDeJuego(t.id || idDe(t));   // 💚 una curación: el caído ni brilla ni se puede elegir (dueño, 2026-10-23)
+  const caido = t => esCura && tokenFueraDeCombate(t.id || idDe(t));   // 💚 una curación: el caído ni brilla ni se puede elegir (dueño, 2026-10-23)
   // 💀 A alguien en 0 de vida no se lo ataca (dueño, 2026-11-14): ni brilla ni se puede elegir, salvo lo que es para un aliado (curas, revivir…).
   const atacaCaido = t => !esCura && objetivoTipo !== 'aliado' && typeof tokenFueraDeCombate === 'function' && tokenFueraDeCombate(t.id || idDe(t));
   const esValidoBrillo = t => (!esValido || esValido(t)) && califica(t) && !caido(t) && !atacaCaido(t) && !sueltoNoAtacable(t);   // 📦 sin vida, no (2026-11-25)
@@ -1400,7 +1400,7 @@ async function areaCrearSiguienteSubDuelo(areaId, a){
   if(areaSubDueloCreando.has(clave)) return;
   areaSubDueloCreando.add(clave);
   const tokenId = objetivos[idx], t = tokens.get(tokenId);
-  if(!t){   // el objetivo ya no está en el mapa: se lo saltea
+  if(!t || tokenFueraDeCombate(tokenId)){   // el objetivo ya no está en el mapa, o cayó mientras tanto (☠ P387 5: a un caído no le llega el duelo): se lo saltea
     const siguiente = idx + 1;
     coleccionAreas().doc(areaId).update(siguiente >= objetivos.length ? {estado: 'terminado'} : {indice: siguiente}).catch(err => console.error(err));
     return;
@@ -1552,7 +1552,7 @@ function tokenExpuesto(t){
 function dodgeCaido(id){
   const t = tokens.get(id);
   if(!t) return false;
-  return !!((typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(id)) || (typeof tokenCaido === 'function' && tokenCaido(t)));
+  return tokenFueraDeCombate(id);   // ☠ el criterio único (js/98)
 }
 // Lo resuelve la pantalla del GM o la de quien lo maneja (una transacción: lo toma una sola), sin cartel: la línea en la Mesa la pone el duelo.
 function dodgeCaidoResolver(d){
@@ -1860,12 +1860,11 @@ function dueloElegirAreaMapa(msg){
     if(hab.despeja) despejarEn(enCono || new Set(celdasFlor(Math.max(1, radio)).map(o => { const c0 = hexACubo(h); return nbPack(cuboACol(c0.q + o.dq, c0.r + o.dr), cuboAFila(c0.q + o.dq, c0.r + o.dr)); })), hab.nombre);   // el vendaval
     const objetivos = todos
       .filter(t => !sueltoNoAtacable(t))   // 📦 un token suelto sin vida: no lo alcanza (2026-11-25)
-      .filter(t => !iniciativaFueraDeJuego(t.id))   // 💀 un caído es un cuerpo esperando que lo revivan: ningún área lo alcanza (P225, dueño, 2026-10-27)
+      .filter(t => !tokenFueraDeCombate(t.id))   // 💀 un caído es un cuerpo esperando que lo revivan: ningún área lo alcanza (P225, dueño, 2026-10-27; ☠ P387 5: el criterio único, js/98)
       // Un área de aliados (2026-10-23, la Oleada sanadora): entran los suyos ocultos (el GM con sus creeps) y él mismo (en un área; la onda, no: los gritos
       // son «no él»); una curación no les llega a los caídos.
       .filter(t => (!t.oculto || (hab.aliados && soyGM)) && !t.bajoTierra && !etereoDe(t) && (!propio(t) || (hab.aliados && hab.objetivo === 'area')) && (enCono ? enCono.has(nbPack(t.col, t.fila)) : distanciaHex(h, t) <= radio || (h.otro && distanciaHex(h.otro, t) <= radio)))   // (h.otro: la casilla de salida del Remolino)
-      .filter(t => !habEsCura(hab) || !iniciativaFueraDeJuego(t.id))
-      .filter(t => !hab.anula || !(t.tipo === 'pj' && String(t.fichaId || '').includes(SEP_INVOCACION)))   // 🚫 las invocaciones las resuelve anularEn (contra su invocador)
+            .filter(t => !hab.anula || !(t.tipo === 'pj' && String(t.fichaId || '').includes(SEP_INVOCACION)))   // 🚫 las invocaciones las resuelve anularEn (contra su invocador)
       .filter(t => typeof objetoFueraDelArea !== 'function' || !objetoFueraDelArea(t))   // 🚩 un objeto (tótem, estandarte, token suelto con vida) no entra al duelo: a quien lo decide le llega «¿Lo afecta?» (js/139, 2026-11-27, dueño, P372)
       .filter(t => hab.aliados ? !dueloEsRival(yo, t) : (hab.fuegoAmigo || h.linea || dueloEsRival(yo, t)))   // (la línea tiene fuego amigo: dueño, 2026-10-05; `aliados`: solo los suyos, 2026-10-13)
       .filter(t => !hab.conVista || lineaLibre(h, t, solidosSet()))   // la luz (Varita de la luz): todos los rivales que alcanza a ver, en sigilo o no (dueño, 2026-10-05)

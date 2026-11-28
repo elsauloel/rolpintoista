@@ -73,7 +73,7 @@ async function saltoHab(mio, t, ataque, yo){
 // rival, se despliega el cuadro, se resuelve, se repliega y sigue el próximo. La Fuerza la tira quien saltó en el primero y vale para todos
 // (`pdgCompartido`, como un hechizo de área); cada rival tira su Res.CC con su botón.
 async function saltoAplastar(mio, yo){
-  const rivales = [...tokens.entries()].map(([id, x]) => ({...x, id})).filter(x => x.id !== mio.id && distanciaHex(x, mio) === 1 && !x.oculto && !x.bajoTierra && !etereoDe(x) && dueloEsRival(yo, x) && !sueltoNoAtacable(x) && !(typeof objetoFueraDelArea === 'function' && objetoFueraDelArea(x)));   // 📦 (2026-11-25) · 🚩 un objeto con vida, tampoco (js/139, P372)
+  const rivales = [...tokens.entries()].map(([id, x]) => ({...x, id})).filter(x => x.id !== mio.id && distanciaHex(x, mio) === 1 && !x.oculto && !x.bajoTierra && !etereoDe(x) && dueloEsRival(yo, x) && !sueltoNoAtacable(x) && !tokenFueraDeCombate(x.id) && !(typeof objetoFueraDelArea === 'function' && objetoFueraDelArea(x)));   // 📦 (2026-11-25) · ☠ un caído, no (P387 5) · 🚩 un objeto con vida, tampoco (js/139, P372)
   // 🚩 (js/139) Con rivales, el cartel espera a que termine el aplastar (o se corte): 2026-11-28, dueño, opción A (P375). Sin rivales, enseguida.
   const conDuelos = !!(rivales.length && typeof contiendaDuelo === 'function');
   const avisados = typeof objetosEnAreaAvisar === 'function' ? objetosEnAreaAvisar(objetosAlLado([mio], mio.id).filter(x => dueloEsRival(yo, x) && !x.oculto), {efecto: 'Salto aplastante', quienTokenId: mio.id, quienNombre: yo.nombre, ...(conDuelos ? {espera: {seq: true}} : {})}) : Promise.resolve([]);

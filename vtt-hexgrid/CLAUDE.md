@@ -2786,6 +2786,14 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
 - **Turno libre, revisado** (2026-11-21, dueño: «¿retoma la ronda de turnos como venía antes de otorgarle el turno libre? Debería ser la segunda»):
   ya era así. Con «✅ Terminar turno» del jugador (o «↩ Volver a…» del GM) el turno vuelve a quien lo tenía (`iniciativaVolverDeLibre`), sin cambiar
   de ronda ni recargar. Probado con clics.
+- **☠ A un caído no lo afecta nada** (P387 5, dueño, 2026-11-28; P388): `tokenFueraDeCombate(id | token)` (js/98, la cuenta en
+  `Combatiente.fueraDeCombate`) es EL criterio para dejar afuera a quien está en 0 de vida (personaje, invocación o creep) de todo lo que alcanza a varios:
+  áreas, ondas, conos y líneas (js/13, y el sub-duelo de la cascada si cayó en el medio), Meteoro y Tormenta (js/118), Barrido / Remolino (js/108), Salto
+  aplastante (js/55), rayo (js/10), perforante (js/42), zonas (`zonaAplicaA`, `zonaEsMia`; js/08 y js/112), trampas (`trampasEvaluarRuta` no las dispara
+  —un portal sí lo lleva—, `trampaAfectados` no lo alcanza), el Silencio del tótem (`totemSilQueCubre`, js/134; `silencioDeLugar`, js/73), los
+  estandartes (js/53), la Calavera (js/52) y `aliadosAlLado` (js/26). Un camino nuevo que alcance a varios, que use este. Al volver a la vida cuenta desde
+  el próximo chequeo normal. **`aliadosAlLado` es la de js/26** (`{id, t}`); la de la Patota se llama `patotaAliadosAlLado` (js/65: antes tenía el mismo
+  nombre y la pisaba, y desde el 2026-10-21 el Muro de escudos, el Orbe, la Campana, el Mate y los Estandartes no encontraban aliados).
 - **💀 Un caído queda como cayó** (P257, dueño, 2026-11-21; la cuenta en comun/: `FichaMantenimiento`, `CreepAcciones`, `Combatiente.estaCaido`):
   «▶ Iniciar combate» no le llena los No2 (`combateNo2Llenos` saltea a `iniciativaFueraDeJuego`); al empezar su turno, al saltearlo y al pasar de ronda
   no recarga ni regenera nada (solo la cuenta para morir; un creep con la Llama de Fénix sí revive). **Al caer se le van los estados**: un personaje en

@@ -68,7 +68,7 @@ function aliadosParaZafar(t){
   const out = [];
   tokens.forEach((x, id) => {
     if(x === t || (x.tipo === 'creep') !== (t.tipo === 'creep') || x.bajoTierra || distanciaHex(t, x) > 1) return;
-    if(typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(id)) return;   // un caído no ayuda
+    if(tokenFueraDeCombate(id)) return;   // un caído no ayuda
     out.push({tokenId: id, nombre: nombreDe(x)});
   });
   return out;

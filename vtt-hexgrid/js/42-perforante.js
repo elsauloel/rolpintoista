@@ -16,7 +16,7 @@ function perforanteSiguiente(tA, tD, alcance, ignorar){
     if(i + 1 <= dist) continue;   // hasta el blanco: el camino del primer disparo
     for(const [id, t] of tokens.entries()){
       if(ignorar.has(id) || t.tipo === 'elemento' || t.col !== c.col || t.fila !== c.fila || !tiroTokenVisible(t)) continue;
-      if(typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(id)) continue;   // pasa por encima de un caído
+      if(tokenFueraDeCombate(id)) continue;   // pasa por encima de un caído
       return {id, t};
     }
   }

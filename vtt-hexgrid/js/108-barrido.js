@@ -23,7 +23,7 @@ function barridoRivales(yo, centros){
   const propio = t => t.fichaId === yo.ref && t.tipo === yo.tipo;
   return [...tokens.entries()].map(([id, t]) => ({...t, id}))
     .filter(t => !propio(t) && (!t.oculto || soyGM) && !t.bajoTierra && !etereoDe(t) && !(typeof tapadoPorNiebla === 'function' && tapadoPorNiebla(t)))
-    .filter(t => !(typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(t.id)))   // 💀 un caído no recibe el giro
+    .filter(t => !(tokenFueraDeCombate(t.id)))   // 💀 un caído no recibe el giro
     .filter(t => dueloEsRival(yo, t) && !sueltoNoAtacable(t))   // 📦 un objeto sin vida, no (2026-11-25)
     .filter(t => typeof objetoFueraDelArea !== 'function' || !objetoFueraDelArea(t))   // 🚩 ni uno con vida (tótem, estandarte, suelto): «¿Lo afecta?» a quien lo decide (js/139, P372)
     .filter(t => centros.some(c => distanciaHex(c, t) === 1));
@@ -97,7 +97,7 @@ async function barridoCorrer(msg, mio, orden){
   }catch(err){ console.error('No se pudo mostrar el giro:', err); }
   for(let i = 0; i < orden.length; i++){
     const id = orden[i].id;
-    if(!tokens.get(id) || (typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(id))){
+    if(!tokens.get(id) || (tokenFueraDeCombate(id))){
       mesaLinea(`🌀 ${nombre}: ${nombreDe(orden[i])} ya no está para recibir el golpe — sigue con el próximo`, 'recordatorio');
       continue;
     }

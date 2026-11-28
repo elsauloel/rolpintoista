@@ -185,7 +185,7 @@ function zonaDueloAfectados(el){
   const ids = [];
   tokens.forEach((t, id) => {
     if(!cs.has(t.col + ',' + t.fila) || t.oculto || t.bajoTierra || !zonaAplicaA(el, t)) return;
-    if(typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(id)) return;
+    if(tokenFueraDeCombate(id)) return;
     if(alturaDe(el) === 'piso' && typeof vuelaToken === 'function' && vuelaToken(t)) return;
     ids.push(id);
   });

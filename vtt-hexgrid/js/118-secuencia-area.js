@@ -49,7 +49,7 @@ function secuenciaOrden(ids, centro){
 // ¿Sigue adentro del área? (por donde está ahora el token)
 function secuenciaAdentro(a, id){
   const t = tokens.get(id);
-  return !!t && !t.bajoTierra && distanciaHex(a.centro, t) <= num(a.radio) && !iniciativaFueraDeJuego(id);
+  return !!t && !t.bajoTierra && distanciaHex(a.centro, t) <= num(a.radio) && !tokenFueraDeCombate(id);
 }
 // Esperar a que un duelo termine → {res: 'resuelto', d} | {res: 'cancelado'} | {res: 'tiempo'}
 function secuenciaEsperar(id, topeMs){
@@ -152,7 +152,7 @@ async function secuenciaArea(o){
         const k = x.col + ',' + x.fila;
         if(!quieto || quieto.k !== k){ quieto = {k, t: Date.now()}; return; }
         if(secuenciaOporEsperando(id)){ vigila = false; return; }   // 🏃 lo frenó un ataque de oportunidad (2026-11-14): el respaldo se apaga; lo revisa la pantalla de quien esquiva al terminar de moverse
-        if(Date.now() - quieto.t > 2500){ vigila = false; Duelo.resolverDodge(dId, !iniciativaFueraDeJuego(id) && !secuenciaAdentro(area, id), iniciativaFueraDeJuego(id)).catch(err => console.error(`${nombre}: revisar el dodge roll`, err)); }   // (😵 un caído no «salió»: se queda)
+        if(Date.now() - quieto.t > 2500){ vigila = false; Duelo.resolverDodge(dId, !tokenFueraDeCombate(id) && !secuenciaAdentro(area, id), tokenFueraDeCombate(id)).catch(err => console.error(`${nombre}: revisar el dodge roll`, err)); }   // (😵 un caído no «salió»: se queda)
       }, 700);
       await secuenciaEsperar(dId);
       clearInterval(reloj);
@@ -160,7 +160,7 @@ async function secuenciaArea(o){
     // 3) Quiénes quedaron adentro (por donde están ahora).
     const adentro = secuenciaOrden(o.objetivos.filter(id => secuenciaAdentro(area, id)), centro);
     if(!adentro.length){
-      const hayCaidos = o.objetivos.some(id => tokens.get(id) && iniciativaFueraDeJuego(id));   // 😵 un caído no cuenta: el área no lo alcanza
+      const hayCaidos = o.objetivos.some(id => tokens.get(id) && tokenFueraDeCombate(id));   // 😵 un caído no cuenta: el área no lo alcanza
       mesaLinea(`${meteoro ? '☄' : '🌩'} ${nombre}: ${hayCaidos ? 'nadie quedó adentro (salieron, o están caídos y el área no los alcanza)' : 'todos salieron del área'} — no le cae nada a nadie`, 'recordatorio');
       momentoAbrir({tipo: 'tormenta', icono: meteoro ? '☄' : '🌩', titulo: `${nombre}: ${hayCaidos ? 'no le cae a nadie' : 'todos esquivaron'}`, resultado: 'Nadie quedó adentro del área.', estado: 'listo'}).catch(() => {});
       return;
@@ -182,7 +182,7 @@ async function secuenciaArea(o){
     // pasó a cada afectado de acuerdo a sus resistencias»): quien lo lanzó tira «4d6 físico + 2d6 de fuego» con su botón (un cuadro de una sola tirada,
     // como los proyectiles de la Tormenta) y a cada uno le llega ese mismo resultado, ya tirado, para aplicarlo con su Defensa y su Res. fuego.
     let yaTirado = null;
-    const vivos = adentro.filter(id => tokens.get(id) && !iniciativaFueraDeJuego(id));
+    const vivos = adentro.filter(id => tokens.get(id) && !tokenFueraDeCombate(id));
     if(meteoro && vivos.length){
       const fis = String(hab.meteoroFisico || (hab.dano && hab.dano.formula) || '4d6'), ext = hab.dano && hab.dano.extra && hab.dano.extra.formula ? hab.dano.extra : null;
       // ☄🔥 Dos tiradas bien claras (dueño, 2026-11-18: «tirar todo junto el daño físico y el de fuego no me gusta»): primero el físico y después el
@@ -209,7 +209,7 @@ async function secuenciaArea(o){
     let n = 0;
     for(const id of adentro){
       const t = tokens.get(id);
-      if(!t || iniciativaFueraDeJuego(id)) continue;
+      if(!t || tokenFueraDeCombate(id)) continue;
       const k = meteoro ? 1 : (cuenta[id] || 0);
       if(!k) continue;
       await secuenciaPausa(n++ ? 900 : 300);

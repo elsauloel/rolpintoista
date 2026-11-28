@@ -100,7 +100,7 @@ setInterval(() => {
     const sc = creepPrivadoDe(t.fichaId), m = sc && sc.meteoro;
     if(!m) return;
     const listo = (p) => { meteorosEnCurso.add(id); p.catch(err => console.error('El meteoro:', err)).finally(() => setTimeout(() => meteorosEnCurso.delete(id), 4000)); };
-    if(typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(id)){   // el que lo llamó cayó: la sombra se disipa
+    if(tokenFueraDeCombate(id)){   // el que lo llamó cayó: la sombra se disipa
       listo(modificarCreep(sc.id, x => { delete x.meteoro; }).then(() => { try{ mesaLinea(`☄ ${sc.nombre} cayó: la sombra se disipa y el meteoro no llega`, 'recordatorio'); }catch(e){} }));
       return;
     }

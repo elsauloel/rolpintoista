@@ -54,7 +54,7 @@ const flashCreepAlrededor = h => !!(h && h.duelo && (h.duelo.objetivo === 'onda'
 function flashCreepRivales(c){
   const du = c.h.duelo || {}, alc = du.alcance === 'fijo' ? num(du.alcanceN) : num((rangoDeToken(c.t) || {}).rng), out = [];
   for(const [id, t] of tokens.entries()){
-    if(t.tipo === 'creep' || t.oculto || t.bajoTierra || etereoDe(t) || (typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(id))) continue;
+    if(t.tipo === 'creep' || t.oculto || t.bajoTierra || etereoDe(t) || tokenFueraDeCombate(id)) continue;
     if(typeof ocultoPorSigiloParaMi === 'function' && ocultoPorSigiloParaMi(t)) continue;
     if(alc > 0 && distanciaHex(c.t, t) > alc) continue;
     out.push({id, t, mismo: false});

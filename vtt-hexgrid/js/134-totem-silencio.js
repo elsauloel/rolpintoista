@@ -31,6 +31,7 @@ const totemSilEsDelTotem = e => totemSilEsSilencio(e) && (!!e.totemSilencio || S
 // ¿Lo cubre el aura de un tótem rival en pie? → el nombre del tótem, o ''.
 function totemSilQueCubre(t){
   if(!t || !t.fichaId || t.bajoTierra || (typeof esInerte === 'function' && esInerte(t))) return '';
+  if(tokenFueraDeCombate(t)) return '';   // ☠ a un caído no lo afecta nada (P387 5, dueño, 2026-11-28): no recibe el Silencio; al revivir, en el próximo chequeo (P388)
   let nom = '';
   tokens.forEach((x, id) => {
     if(nom || x === t) return;
@@ -123,6 +124,7 @@ async function totemSilSacar(id, t, motivo){
       return hubo;
     });
   }
+  if(hubo && motivo === 'caido') return hubo;   // (☠ un caído: se le va sin línea aparte; la caída ya contó sus estados)
   if(hubo) totemSilContar(t, motivo === 'sinTotem' ? `🤐 ${nombreDe(t)}: el tótem de silencio ya no está, se le va el Silencio`
     : `🤐 ${nombreDe(t)} salió del aura del tótem: se le va el Silencio`);
   return hubo;
@@ -155,7 +157,7 @@ async function totemSilUno(id, t){
     }
   }else if(delTotem){
     totemSilPend.set(id, ahora);
-    await totemSilSacar(id, t, totemSilHayTotem(t) ? 'salio' : 'sinTotem');
+    await totemSilSacar(id, t, tokenFueraDeCombate(t) ? 'caido' : totemSilHayTotem(t) ? 'salio' : 'sinTotem');   // (☠ al caer ya se le fue con los demás: por las dudas)
   }
 }
 let totemSilCorriendo = false;

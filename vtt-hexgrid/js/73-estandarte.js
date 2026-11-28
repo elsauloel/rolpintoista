@@ -62,7 +62,7 @@ function estandarteBonus(mio){
 function silencioDeLugar(ref){
   if(!ref) return '';
   const quien = [...tokens.values()].find(t => t.fichaId === ref);
-  if(!quien || quien.bajoTierra) return '';
+  if(!quien || quien.bajoTierra || tokenFueraDeCombate(quien)) return '';   // (☠ un caído, nada: P387 5)
   if(typeof totemSilPuedeEntrar === 'function' && !totemSilPuedeEntrar(quien)) return '';   // 🤐 inmune al Silencio: el tótem no le hace nada (js/134)
   let nom = '';
   tokens.forEach((t, id) => {

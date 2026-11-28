@@ -2380,6 +2380,9 @@ versión parecida en más de una, es candidato a juntar.
   `volverLimpio` e `InvCalculo.invocar`) y `caidasInvocaciones(lista)`; `FichaAcciones.revisarMuerte` las revisa todas. `caidaAviso(sacados, esInv)`: el
   texto del aviso al dueño. La ficha suelta cuenta las invocaciones con `caidaInvocacionesContar` (js/02). **Un camino nuevo que deje a alguien en 0**:
   personaje → `revisarMuerte`; invocación → `caerInvLimpio`; creep → `caerSiCayo` (o `modificarCreep`); y que la pantalla lo cuente.
+- **☠ `Combatiente.fueraDeCombate({hp, hpMax, muerto, dormida})`** (2026-11-28, P387 5, P388; dueño: «a un caído no lo afectan las áreas, las zonas,
+  nada»): el criterio único de «está caído» (muerto, o la vida en 0 con vida máxima; sin vida conocida, no; una invocación dormida, no). Lo usa el mapa
+  (`tokenFueraDeCombate`, vtt-hexgrid/js/98) para dejarlo afuera de áreas, zonas, trampas y auras. Prueba en `pruebas.html`.
 - **💀 Caídos** (P257, 2026-11-21): `Combatiente.caerLimpio(quien, campo)` (al caer se van los estados, con el criterio de `quedaAlVolver`, sin anotar
   una vuelta), `caidaTxt(nombre, sacados)` y `estaCaido(hp, hpMax)`. `FichaAcciones.revisarMuerte` devuelve `sacados` al caer. Un caído no recarga ni
   regenera nada: `FichaMantenimiento.inicioTurno` / `finTurno` / `aplicar` (solo `contarMuerte`; sus invocaciones de pie siguen) e `invInicio` (una

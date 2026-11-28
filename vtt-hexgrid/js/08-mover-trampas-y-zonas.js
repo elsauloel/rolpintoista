@@ -251,9 +251,10 @@ function trampaCeldasDisparo(el){
 }
 function trampasEvaluarRuta(tokId, t, ruta, levita){   // `levita`: los primeros casilleros no tocan el piso (Levitar)
   if(etereoDe(t)) return null;   // 👁 etéreo: no pisa nada
+  const caido = tokenFueraDeCombate(tokId);   // ☠ un caído que arrastran no dispara trampas (P387 5, dueño, 2026-11-28); un portal sí lo lleva
   const trampas = [];
   elementos.forEach((el, id) => {
-    if(el.trampa && !el.disparada && trampaDispara(t, el)) trampas.push({id, el, set: new Set(trampaCeldasDisparo(el).map(c => nbPack(c.col, c.fila)))});   // 🎯 el centro o todas
+    if(el.trampa && !el.disparada && !caido && trampaDispara(t, el)) trampas.push({id, el, set: new Set(trampaCeldasDisparo(el).map(c => nbPack(c.col, c.fila)))});   // 🎯 el centro o todas
     // Portal (Invocar portal): lo usan solo los ALIADOS de quien lo invocó (los rivales pasan de largo); no se "dispara", queda hasta que venza.
     else if(el.portal && destinoParsear(el.portalDestino) && !trampaEsRival(t, el)) trampas.push({id, el, portal: true, set: new Set(celdasDeElemento(el).map(c => nbPack(c.col, c.fila)))});
   });
@@ -306,7 +307,7 @@ const ZONA_STAT_LABEL = {resmg: 'Res.Esp', rescc: 'Res.CC', ini: 'Iniciativa', p
 function zonaStatCreep(sc, statId){ return CreepCalculo.statValor(sc, statId); }
 function zonaEsMia(t){
   // (un caído o derrotado no tira nada: 2026-10-26, visto en el mapa — la escarcha le pedía Agilidad a un goblin muerto)
-  if(typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(zonaIdDe(t))) return false;
+  if(tokenFueraDeCombate(zonaIdDe(t))) return false;   // (☠ el criterio único, js/98)
   if(t.tipo === 'creep') return soyGM;
   // Una invocación también (2026-10-28: la zona de un creep nunca le llegaba a una invocación — ninguna pantalla la tomaba): la resuelve la pantalla de su
   // dueño (o de quien tiene 🎮 el control), como un personaje; su stat y sus estados se leen de la invocación (zonaResolverBanner).
@@ -327,6 +328,7 @@ function zonaEsRival(el, t){ return el.zonaCasteadorTipo === 'creep' ? t.tipo ==
 function zonaAplicaA(el, t){
   if(!t.fichaId || (t.fichaId === el.zonaCasteadorRef && t.tipo === el.zonaCasteadorTipo)) return false;   // no afecta a quien la creó
   if(typeof esInerte === 'function' && esInerte(t)) return false;   // 🪵 ni a un tótem o un estandarte: no son rivales que se resistan (2026-11-27, dueño, P372)
+  if(tokenFueraDeCombate(t)) return false;   // 💀 ni a un caído: es un cuerpo, ninguna zona ni nube le hace nada (P225; ☠ P387 5, dueño, 2026-11-28: el criterio único, js/98)
   return el.zonaAmiga || zonaEsRival(el, t);
 }
 // ¿Todavía le falta algo a este par (zona, token)? El daño se vuelve a chequear siempre (como el fuego); el
@@ -439,7 +441,6 @@ function zonasAlEmpezarTurno(){
 // `soloAlEmpezar`: solo las zonas de «al empezar su turno» (lo llama zonasAlEmpezarTurno).
 function zonaRevisarToken(t, desdeMantenimiento, flotando, soloPiso, desde, soloAlEmpezar){
   if(!t || !zonaEsMia(t) || etereoDe(t)) return;
-  if(iniciativaFueraDeJuego(zonaIdDe(t))) return;   // 💀 un caído es un cuerpo: las zonas no le hacen nada (P225, 2026-10-27)
   const porTurno = zonaPorTurno(t);
   elementos.forEach(el => {
     if(!el.zona || !zonaAplicaA(el, t)) return;
@@ -996,7 +997,7 @@ async function zonaResolverBannerBase(){
   // 🌋 Una vez por paso (2026-11-25, el Chorro de lava): un golpe por cada paso que dio adentro (cada uno con su tirada y lo que lo frena).
   const golpes = specZ && specZ.porPaso && !specZ.tiraPaso ? Math.max(1, Math.round(num(zonaBanner.pasos)) || 1) : 1;
   if(!resistio && (el.zonaDano || el.zonaDanoDif)) for(let golpe = 1; golpe <= golpes; golpe++){
-    if(golpe > 1 && iniciativaFueraDeJuego(tokenId)) break;   // 💀 cayó en el paso anterior: no le sigue pegando
+    if(golpe > 1 && tokenFueraDeCombate(tokenId)) break;   // 💀 cayó en el paso anterior: no le sigue pegando
     const n0 = partes.length;
     let monto = null;
     // 🎲 Con dados para tirar (y quien entra a la vista: a uno oculto el cuadro lo delataría), el daño va al cuadro del duelo (zonaDanoQuien).
@@ -1165,7 +1166,7 @@ function trampaAfectados(t, el, celdaPisada, esquive, idT){
   const afectados = !esquive || dentro(esquive.pos) ? [t] : [];
   if(area === 'pisador') return afectados;
   // (por id también: si el token se actualizó en el medio, `t` ya no es el mismo objeto del mapa y salía dos veces, «pisó» y «quedó en el área» — 2026-11-10)
-  tokens.forEach((x, id) => { if(x !== t && !(idT && id === idT) && !(esquive && id === esquive.id) && dentro(x) && !iniciativaFueraDeJuego(id)) afectados.push(x); });   // 💀 a un caído no lo alcanza (P225)
+  tokens.forEach((x, id) => { if(x !== t && !(idT && id === idT) && !(esquive && id === esquive.id) && dentro(x) && !tokenFueraDeCombate(id)) afectados.push(x); });   // 💀 a un caído no lo alcanza (P225; ☠ P387 5: el criterio único, js/98)
   return afectados;
 }
 /* Lo que le hace la trampa a cada afectado (2026-10-02, regla del dueño: automático donde se puede, siempre anunciado; 2026-10-04, pedido del

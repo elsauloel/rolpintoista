@@ -114,12 +114,27 @@ function tokenCaido(t){
   if(String(t.fichaId).includes(SEP_INVOCACION)) return num(r.hp) <= 0 && !r.dormida;
   return num(r.hp) <= 0 || r.muerto === true;
 }
-// 💀 ¿Está fuera de combate (0 de vida)? Por id: lo de la iniciativa (creep derrotado, personaje en 0) o tokenCaido (también una invocación).
-// (2026-11-14, dueño: a alguien en 0 de vida no se lo ataca, y no da ni recibe ataques de oportunidad.)
-function tokenFueraDeCombate(id){
-  const t = tokens.get(id);
-  if(!t) return false;
-  return !!((typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(id)) || tokenCaido(t));
+// 💀 ¿Está fuera de combate (0 de vida: caído, inconsciente o muerto)? (2026-11-14, dueño: a alguien en 0 de vida no se lo ataca, y no da ni recibe
+// ataques de oportunidad.) ☠ Desde el 2026-11-28 (P387 5, dueño: «a un caído no lo afectan las áreas, las zonas, nada») es EL criterio único del mapa
+// para dejarlo afuera de todo lo que alcanza a varios: áreas, ondas, conos, líneas, Meteoro, Tormenta, Barrido / Remolino, Salto aplastante, zonas y
+// nubes, trampas y auras (estandartes, tótems, lo de «a los aliados al lado»). La cuenta, pura: Combatiente.fueraDeCombate. `x`: el id del token o
+// el token (con o sin su `id`). Lo que lo cura o lo revive no pasa por acá.
+function tokenFueraDeCombate(x){
+  const t = x && typeof x === 'object' ? x : tokens.get(x);
+  if(!t || !t.fichaId) return false;
+  return Combatiente.fueraDeCombate(tokenVidaParaCaido(t));
+}
+// Lo que se sabe de la vida de ese token, para Combatiente.fueraDeCombate: un creep, su ficha (el GM) o lo publicado (`muerto`); un personaje o una
+// invocación, su resumen (la invocación sin `muerto`: lo dice su vida, y una dormida no cuenta).
+function tokenVidaParaCaido(t){
+  const v = vinculo(t), r = (v && v.resumen) || {};
+  if(t.tipo === 'creep'){
+    const sc = typeof creepPrivadoDe === 'function' ? creepPrivadoDe(t.fichaId) : null;
+    if(sc) return {hp: sc.hp, hpMax: sc.hpMax};
+    return {muerto: !!(r.muerto || (estadoDe(t) || {}).muerto)};
+  }
+  if(String(t.fichaId).includes(SEP_INVOCACION)) return {hp: r.hp, hpMax: r.hpMax, dormida: !!r.dormida};
+  return {hp: r.hp, hpMax: r.hpMax, muerto: r.muerto === true};
 }
 function maxVidaDe(t){
   if(t.tipo === 'creep'){ const sc = creepPrivadoDe(t.fichaId); return sc ? num(sc.hpMax) : 0; }

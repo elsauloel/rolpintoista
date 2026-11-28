@@ -325,8 +325,8 @@ async function estandartesRevisar(){
   const quiere = new Map();   // tokenId del aliado → Map(nombre del estado → {stat, val})
   tokens.forEach((t, id) => {
     const lista = estandartesDe(t);
-    if(!lista.length || (typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(id))) return;
-    lista.forEach(e => aliadosAlLado(t, Math.max(1, Math.round(num(e.rango)) || 1)).filter(a => typeof esInerte !== 'function' || !esInerte(a.t)).forEach(a => {   // (al estandarte clavado o al tótem, no: 2026-11-10)   // `rango`: hasta dónde llega (sin él, al lado)
+    if(!lista.length || tokenFueraDeCombate(id)) return;
+    lista.forEach(e => aliadosAlLado(t, Math.max(1, Math.round(num(e.rango)) || 1)).filter(a => typeof esInerte !== 'function' || !esInerte(a.t)).forEach(a => {   // (☠ a un caído no le llega: aliadosAlLado, js/26)   // (al estandarte clavado o al tótem, no: 2026-11-10)   // `rango`: hasta dónde llega (sin él, al lado)
       if(!quiere.has(a.id)) quiere.set(a.id, new Map());
       quiere.get(a.id).set(ESTANDARTE_PREFIJO + e.nombre, e);
     }));

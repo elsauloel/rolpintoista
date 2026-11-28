@@ -6,13 +6,15 @@
    aliados al lado, avisa y deja atacar igual, como un ataque común. */
 // Los aliados de quien ataca pegados al objetivo → [token].
 function patotaAliados(mio, t){
-  return aliadosAlLado(mio, t, [t]);
+  return patotaAliadosAlLado(mio, t, [t]);
 }
+// (☠ 2026-11-28: se llamaba `aliadosAlLado`, igual que la de js/26, y la pisaba —se carga después—: desde el 2026-10-21 el Muro de escudos, el Orbe
+// del custodio, la Campana, el Mate y los Estandartes de js/53 no encontraban a ningún aliado.)
 // Los aliados de `mio` pegados a `centro` (el criterio de siempre, la cuenta en Combatiente.aliadosPegados): del mismo bando, con ficha, en el
 // mapa, ni caídos ni bajo tierra; `mio` y los de `sin` no se cuentan (llegan como copias con su `id`: se comparan por id, o por casilla).
-function aliadosAlLado(mio, centro, sin){
+function patotaAliadosAlLado(mio, centro, sin){
   return Combatiente.aliadosPegados(mio, centro, [...tokens.entries()].filter(([, x]) => x).map(([id, x]) => ({...x, id})), distanciaHex,
-    id => typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(id), sin || []);
+    id => tokenFueraDeCombate(id), sin || []);
 }
 /* ---------- 🐝 Táctica de enjambre (2026-11-20, dueño: «tenés +1 a la pdg por cada aliado adyacente. cuesta 2 puntos de job») ----------
    Pasiva (comun/pasivas.js, stat `enjambre`): +1 PdG por cada aliado pegado a QUIEN ATACA, sin tope, contado al crear el duelo. Lo llama
@@ -35,7 +37,7 @@ function enjambreDeToken(tokenId){
   const val = enjambreValor(t);
   if(!(val > 0)) return null;
   const mio = {...t, id: tokenId};
-  return Combatiente.enjambreBono(val, aliadosAlLado(mio, mio).length);
+  return Combatiente.enjambreBono(val, patotaAliadosAlLado(mio, mio).length);
 }
 /* ---------- 🛡 Aguante de trinchera (2026-11-20, dueño: «+1 la defensa y +1 la defensa especial por cada enemigo adyacente», 2 de Job) ----------
    Pasiva (comun/pasivas.js, stat `trinchera`): el espejo de la Táctica de enjambre, del lado de quien DEFIENDE. +1 a la Defensa y a la Defensa

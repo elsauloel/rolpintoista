@@ -158,7 +158,7 @@ function quietoRevisar(){
     if(!(soyGM || (typeof manejoEsteToken === 'function' && manejoEsteToken(t)))) return;
     const bonos = quietoBonos(t);
     if(!bonos.length) return;
-    const fuera = typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(id);
+    const fuera = tokenFueraDeCombate(id);
     bonos.forEach((b, i) => {
       const act = !fuera && quietoBonoActivo(id, b);   // cada uno con su regla (el anillo y la Apuntada firme: dos rondas; la Apuntada: esta)
       const k = `${id}:${b.stat}`, antes = quietoVisto.get(k);

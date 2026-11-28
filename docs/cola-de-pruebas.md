@@ -3785,8 +3785,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   **(2026-11-28)** Claude encontró dos: el del dueño del proyecto (en las reglas, en `comun/biblioteca.js`, `comun/aviso-propuestas.js` y tres documentos) y otro distinto en `docs/plan-paso4-etapa3.md` (¿de una cuenta de pruebas?). Propuesta: sacarlos ya de los documentos y dejar el del código por ahora. Dueño: «volver a ponerla al final porque ahora no tengo tiempo de ocuparme».
 - **⬜ en cola — 🧪 Probar con clics: lo del caído que faltó** (2026-11-28): Meteoro, Tormenta, Barrido / Remolino, Salto aplastante, una línea y el
   rayo con un caído al lado; un creep caído en una zona o trampa; Pedos / Nube tóxica y zonas al empezar el turno con orden de turnos; la Calavera con vela.
-- **⬜ en cola — 🧪 Probar con clics: los Estandartes, el Mate, la Campana, el Orbe del custodio y el Muro de escudos** (2026-11-28): no encontraban
+- **⬜ en cola — 🔍 Revisar y probar con clics el error viejo arreglado: los Estandartes, el Mate, la Campana, el Orbe del custodio y el Muro de escudos** (dueño, 2026-11-28: «revisar el error viejo que arreglaste sobre los que no encontraban a ningún aliado») (2026-11-28): no encontraban
   nunca a ningún aliado desde el 2026-10-21 (una pieza de la Táctica de enjambre los pisaba); arreglado al hacer «a un caído no lo afecta nada», falta verlos.
+- **⬜ en cola — ☥ Revivir dentro de una zona cuenta como entrar** (dueño, 2026-11-28, P388): «si alguien revive en una zona, es como si entrara a
+  esa zona. Así que cualquier zona que se triggerea al entrar, también se triggerea cuando alguien revive en esa zona».
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

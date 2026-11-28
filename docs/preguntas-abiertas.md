@@ -3586,7 +3586,7 @@ Bronca y los Toques de carga; el Pacto y el Ankh del cinturón no son estados, a
 
 **✅ Decidido (dueño, 2026-11-28), punto 5:** «a un caído no lo afectan las áreas, las zonas, nada» (tampoco el Tótem de silencio). Lo demás queda como se eligió. Va a la cola.
 
-### P388 ✅ (elegido por Claude, cambiable) — ☠ A un caído no lo afecta nada: lo que quedó elegido (2026-11-28, Claude, al hacer «☠ A un caído no lo afecta nada»)
+### P388 ✅ ✅ (elegido por Claude, cambiable) — ☠ A un caído no lo afecta nada: lo que quedó elegido (2026-11-28, Claude, al hacer «☠ A un caído no lo afecta nada»)
 Desde hoy, quien está en 0 de vida (un personaje, una invocación o un creep: caído, inconsciente o muerto) queda afuera de las ondas, conos, líneas, áreas,
 el Meteoro, la Tormenta, el Barrido / Remolino, el Salto aplastante y los golpes que pasan de uno a otro (el rayo, el perforante); de las zonas y nubes (al
 entrar, al empezar el turno y al pasar de ronda); de las trampas (no las dispara aunque lo arrastren encima, y si otro la dispara no lo alcanza) y de las
@@ -3601,3 +3601,4 @@ el Muro de escudos). Es un solo criterio para todo el mapa. Quedaron elegidas es
    saltea: no se le abre el duelo.
 4. **Un portal sí lo lleva** si lo arrastran a uno (es un cuerpo que se traslada; las trampas no).
 
+**✅ Decidido (dueño, 2026-11-28), distinto de lo elegido:** «si alguien revive en una zona, es como si entrara a esa zona. Así que cualquier zona que se triggerea al entrar, también se triggerea cuando alguien revive en esa zona». Va a la cola.

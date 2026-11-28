@@ -50,7 +50,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zona-detalle.js?v=20261128sincero"></script>
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
-<script src="combatiente.js?v=20261128silelem"></script>
+<script src="combatiente.js?v=20261128vidamax"></script>
 <script src="creep-calculo.js?v=20261127unico2"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261126ve"></script>
@@ -75,7 +75,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-habilidades.js?v=20261126tope"></script>
 <script src="ficha-guardado.js"></script>
 <script src="ficha-botonera.js"></script>
-<script src="ficha-resumen.js?v=20261127suerte"></script>
+<script src="ficha-resumen.js?v=20261128vidamax"></script>
 <script src="ficha-sesion.js"></script>
 <script src="inv-calculo.js?v=20261122prisa5"></script>
 <script src="inv-botonera.js?v=20261127unico2"></script>
@@ -12808,6 +12808,46 @@ grupo('🎲 Al cargar (o con F5) solo se animan las tiradas que llegan después 
     cierto(/const nuevasIds = new Set\(docs\.filter\(mesaEsNueva\)/.test(mesa) && /d => !d\._mensaje && mesaEsNueva\(d\) && !mesaAnimadas\.has\(d\.id\)/.test(mesa));
     cierto(/onSnapshot\(\{includeMetadataChanges: true\}/.test(mesa));
     [mapa, ficha, gm].forEach(h => cierto(/mesa-nuevas\.js\?v=[^"]+"><\/script>\n<script src="\.\.\/comun\/mesa\.js/.test(h)));
+  });
+})();
+
+grupo('❤ Sacar un estado desde el token deja el máximo de la ficha y del token iguales (2026-11-28, cola: la vida máxima de Larry)');
+(() => {
+  const traer = async u => (await fetch(u, {cache: 'no-store'})).text();
+  prueba('el resumen que lee el token sale del cálculo entero: un estado con +10 de vida máxima sube hpMax, y al sacarlo vuelve', () => {
+    const conEstado = fichaDePrueba({efectos: [{id: 'v', nombre: 'Prueba vida máx', activo: true, permanente: true, mods: [{stat: 'hpmax', val: 10}]}]});
+    const sin = fichaDePrueba();
+    const a = FichaResumen.resumen(conEstado).hpMax, b = FichaResumen.resumen(sin).hpMax;
+    igual([a - b, FichaCalculo.calcular(conEstado).final.hpmax === a, FichaCalculo.calcular(sin).final.hpmax === b], [10, true, true]);
+  });
+  prueba('«52/25»: un escudo que solo frena lo físico (el Cuero duro) no cuenta como Vida extra en el número de la ficha ni del token, ni para el tope', () => {
+    const efectos = [{nombre: 'Vida extra', excedenteVida: true, escudoMagico: 12, escudoMagicoActual: 12, activo: true},
+      {nombre: 'Cuero duro (poción)', excedenteVida: true, soloFisico: true, escudoMagico: 15, escudoMagicoActual: 15, activo: true},
+      {nombre: 'Escudo del sereno', excedenteVida: true, soloEspecial: true, escudoMagico: 4, escudoMagicoActual: 4, activo: true}];
+    const S = fichaDePrueba({efectos});
+    const pub = FichaResumen.resumen(S).estados.filter(e => e.escudo !== undefined);
+    const cuero = pub.find(e => /Cuero/.test(e.nombre)), sereno = pub.find(e => /sereno/.test(e.nombre));
+    igual([Combatiente.vidaExtraDe(efectos), Combatiente.vidaExtraDe(pub), !!(cuero && cuero.soloFisico), !!(sereno && sereno.soloEspecial),
+      Combatiente.vidaExtraEntra(pub, 5, 25).antes, Combatiente.vidaExtraEntra(pub, 5, 25).suma, Combatiente.vidaExtraEntra(pub.filter(e => !/Vida extra/.test(e.nombre)), 20, 25).suma],
+      [12, 12, true, true, 12, 0, 12]);   // tope = 50 % de 25 = 12, sin contar el Cuero duro (antes el resumen no decía que era solo físico: 12 + 15 = 27 → 52/25)
+  });
+  prueba('«Pasar un personaje a otro jugador» cambia el dueño de sus tokens en todos los mapas guardados, salteando _principal (index.html)', async () => {
+    const ix = await traer('../index.html');
+    const f = ix.slice(ix.indexOf('async function pasarPersonaje('), ix.indexOf('async function borrarPersonajeGM('));
+    cierto(/collection\(fbRutaCampana\('mapas'\)\)\.get\(\)/.test(f) && /m\.id !== '_principal'/.test(f) && /m\.ref\.collection\('tokens'\)/.test(f));
+    cierto(/lote\.update\(t\.ref, \{duenoUid: nuevo\.uid\}\)/.test(f));
+  });
+  prueba('el ◎ del token (sacar, turnos, Vida extra, Armadura rota) de un personaje o invocación pasa por editarPersonajeMapa (resumen entero), no por una transacción que solo escribe resumen.estados', async () => {
+    const js = await traer('../vtt-hexgrid/js/10-hud-y-vida.js');
+    const ini = js.indexOf('async function hudEstadoCambiar('), fin = js.indexOf('\nasync function verImagenCompletaCreep', ini);
+    const f = js.slice(ini, fin);
+    cierto(ini > 0 && fin > ini);
+    cierto(/await editarPersonajeMapa\(fichaId, S => \{/.test(f));
+    cierto(/S\.efectos = tocar\(/.test(f) && /inv\.estados = tocar\(/.test(f));
+    cierto(/InvCalculo\.modsAfectanHp\(tocado\.mods\)\) InvCalculo\.actualizarHpMaxPorCon\(inv\)/.test(f));
+    cierto(!/cambios\['resumen\.estados'\]/.test(f) && !/cambios\['resumen\.invocaciones'\]/.test(f) && !/runTransaction/.test(f));
+    const mapa = await traer('../vtt-hexgrid/mapa.html');
+    cierto(/js\/10-hud-y-vida\.js\?v=20261128vidamax"/.test(mapa));
   });
 })();
 

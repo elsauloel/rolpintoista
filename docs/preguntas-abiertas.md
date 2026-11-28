@@ -3555,3 +3555,13 @@ Lo que eligió Claude (lo recomendado; el dueño puede cambiar cualquiera):
    guarda y avisa «Se guardó, pero el relojito va a contar por ronda hasta que se publiquen las reglas nuevas».
 
 **✅ Decidido (dueño, 2026-11-28): «sobre los detalles, sí»** (quedan como están).
+
+### P386 — ❤ La vida por encima del máximo cuando el máximo baja (2026-11-28, Claude, al hacer «La barra de vida del token no coincidía con la de la ficha»)
+Si Larry tiene 35 de vida con un estado que le da +10 de vida máxima (35/35) y ese estado se va, queda en **35/25**: la vida no se recorta (ahora se ve
+igual en la ficha y en el token). Después, «−3» escrito a mano (en la ficha o en «2 · HP directo» del token) lo deja en **25**, no en 32: el valor
+nuevo se topa con el máximo. «1 · Recibe daño» sí resta desde 35. Con la Con pasa distinto: la ficha recorta la vida al bajar la Con, y las
+invocaciones y los creeps también recortan.
+Opciones: (a) dejarlo así (la vida de más queda hasta que baja, como la Vida extra de P355); (b) recortar la vida al nuevo máximo cuando se va un
+estado o una pieza que lo subía (como la Con); (c) que lo que pasa del máximo se convierta en Vida extra.
+**Lo que eligió Claude (lo recomendado, no se cambió nada): (a)**, por coherencia con P355 y porque ahora se ve igual en todos lados. El dueño puede
+elegir (b) o (c).

@@ -3697,3 +3697,16 @@ mostrar 0. J2 recibió sus 3 golpes. El GM puso formas «al empezar cada ronda»
 - Quien la puso **cae** con la zona puesta: pasa a contar por ronda.
 - Dudoso: en la ronda 3 el Muro no le pegó a Blanco J1 (el script tocó «✔ Aplicar» enseguida; en las rondas 2 y 4 sí le pegó). Mirarlo a mano: que al
   empezar el turno adentro del Muro siempre aparezca su renglón «🔥 Tirar el daño».
+
+## ❤ La vida máxima igual en la ficha y en el token (2026-11-28)
+
+Probado con clics en «El origen · CLON de pruebas» con Larry (GM con el control, Jugador 3 y Jugador 1): sacar desde el ◎ del token un estado de +10 de
+vida máxima (antes ficha 47/25 y token 47/35; ahora 46/25 en los dos), bajar la Vida extra a mano desde el ◎, Drenar vida con la Vida extra hasta el tope
+(37/25 en la ficha, el token del GM y el del jugador; antes se veía 52/25 por el Cuero duro), «1 · Recibe daño», «2 · HP directo» y los cambios desde la
+ficha (vida, cura, chip de la Vida extra, Con). **Falta ver:**
+- Una **invocación** que pierde desde el ◎ de su token un estado de Con o de Vida máx.: que su máximo baje en la ficha y en el token.
+- Los otros caminos que ahora guardan el personaje entero al sacar un estado: el sigilo que se va al atacar, Revelar lo oculto, la Polilla, las
+  trampas que se desarman, la Anulación, un anillo que se gasta y el «Estado del grupo»: que sigan andando y no tarden de más (ahora abren el personaje
+  un momento antes de escribir).
+- GM Tools: el número de vida de un creep con un escudo solo físico ya no suma ese escudo (`hpConExtraCreep`).
+- «Pasar un personaje a otro jugador» con el personaje en tres o más mapas guardados (probado con uno).

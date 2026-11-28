@@ -805,7 +805,9 @@ const Combatiente = (() => {
   // ❤ La Vida extra que tiene encima, sumada de sus estados (2026-11-18: la ficha, GM Tools y los Tableros muestran vida + Vida extra / máximo):
   // los de la ficha y los creeps (`excedenteVida`, con `escudoMagicoActual`/`escudoMagico`) y los del resumen público (`excedente`, con `escudo`).
   function vidaExtraDe(estados){
-    return (estados || []).filter(e => e && e.activo !== false && (e.excedenteVida || e.excedente || /^(vida extra|excedente de vida)$/i.test(String(e.nombre || '').trim())))
+    // (2026-11-28, cola: Larry mostraba 52/25 con +12 de Vida extra: sumaba también el Cuero duro, un escudo solo contra lo físico) Los escudos que
+    // solo frenan lo físico o lo especial (`soloFisico` / `soloEspecial`: el Cuero duro, los de los anillos) no son vida: van en su chip, como el tope (P357).
+    return (estados || []).filter(e => e && e.activo !== false && !e.soloFisico && !e.soloEspecial && (e.excedenteVida || e.excedente || /^(vida extra|excedente de vida)$/i.test(String(e.nombre || '').trim())))
       .reduce((t, e) => t + Math.max(0, Number(e.escudoMagicoActual ?? e.escudoMagico ?? e.escudo) || 0), 0);
   }
   // «104/35 → 100/35», con lo que devuelve resolverGolpe (`r.extraAntes`, `r.extraDespues`, `r.max`) y la vida de antes y después.

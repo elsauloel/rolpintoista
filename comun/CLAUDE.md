@@ -1060,6 +1060,14 @@ versión parecida en más de una, es candidato a juntar.
   elemental, arma). `o = {sobre, sobreCuenta, nombreDe(id), oculto(id)}`. `pub(e, campoHp)` (2026-11-23): los números de un estado para el resumen público (`vidaTurno` ya
   por los stacks, `stacks`, `curaDado`, `mods`, `sobrepeso`); lo usan `ficha-resumen.js`, GM Tools (`creepPublico`) y el mapa (`modificarCreep`), así que
   se carga también en la ficha, GM Tools y el simulador de encuentros. Lo usa el mapa (js/30 y js/10); lo que no se guarda (quién puso cada estado): P314.
+  ❤ **Los escudos solo físicos o especiales no son Vida extra** (2026-11-28, el «52/25» de Larry: 25 + 12 de Vida extra + 15 del Cuero duro):
+  `Combatiente.vidaExtraDe` (el número «vida + Vida extra» de la ficha, el token, los Tableros, GM Tools) ya no suma los estados con `soloFisico` /
+  `soloEspecial` (el Cuero duro, los escudos de los anillos), como el tope (P357); siguen en su chip. `FichaResumen.resumen` publica esas dos marcas en
+  `resumen.estados` (personaje e invocaciones): antes no iban, y Drenar vida (`dueloDrenarBase`, que mira el resumen) contaba el Cuero duro para el tope
+  y no daba Vida extra. Un resumen viejo (sin las marcas) se arregla la próxima vez que se guarda la ficha.
+  **«Pasar un personaje a otro jugador»** (index.html, `pasarPersonaje`, 2026-11-28): cambia el dueño de sus tokens en el primer mapa y en todos los
+  mapas guardados (`mapas/<id>/tokens`, salteando `_principal`); antes solo el primero, y lo que una habilidad le dejaba (la Vida extra de Drenar vida,
+  `encolarPj` con el `duenoUid` del token) le llegaba al dueño de antes y quedaba sin aplicar.
   ❤ **La Vida extra** (2026-11-26, dueño: «está innecesariamente larga… que diga el origen»): en corto «+N de vida por encima de tu máximo» y en `detalle`
   solo su origen (`Combatiente.vidaExtraOrigenTxt`): el estado guarda `fuentes` (nombres del ítem o la habilidad) y `aMano`; sin `fuentes` = «Cargado a
   mano». Cada fuente la pone al crearla (`sumarVidaExtra(…, {fuente})`, la spec `{fuente}` de `EstadosAplicar`/`encolarPj`, `vidaExtraConFuente`);

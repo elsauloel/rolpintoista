@@ -41,8 +41,7 @@ function hudDatos(t){
     // 🚩 + los estados de las áreas donde está parado (js/103: derivados, no se guardan; al final, para no correr los índices de los reales).
     estados: hudEstadosConPrivado((v && v.resumen && v.resumen.estados) || [], t.tipo === 'creep' && soyGM ? sc : null).concat(typeof estadosDeArea === 'function' ? estadosDeArea(t) : []),
     notas: (v && v.notas) || '',
-    vidaExtra: hp === null ? 0 : ((v && v.resumen && v.resumen.estados) || [])
-      .filter(e => e && e.activo !== false && e.excedente).reduce((s, e) => s + Math.max(0, num(e.escudo)), 0),   // ❤+ la Vida extra (excedente), para el círculo de vida
+    vidaExtra: hp === null ? 0 : Combatiente.vidaExtraDe((v && v.resumen && v.resumen.estados) || []),   // ❤+ la Vida extra, para el círculo de vida (sin los escudos solo físicos o especiales: 2026-11-28)
     // El GM ve los nombres de verdad (de la ficha privada); los jugadores, lo publicado: de un creep vivo, solo qué es (2026-10-13).
     armaNombre: (t.tipo === 'creep' && soyGM && sc ? Combatiente.armaEnMano(sc).nombre : (v && v.armaNombre)) || '',
     armaNatural: !!(v && v.armaNatural),
@@ -730,7 +729,7 @@ function estadosPrevia(t, d){
   const sc = t.tipo === 'creep' ? creepPrivadoDe(t.fichaId) : null;
   if(sc) return structuredClone(sc.estados || []);
   return (d.estados || []).map(e => ({nombre: e.nombre, ...(e.invulnerable ? {invulnerable: true} : {}),
-    ...(e.escudo !== undefined ? {escudoMagicoActual: num(e.escudo), escudoMagico: num(e.escudoMax ?? e.escudo), ...(e.excedente ? {excedenteVida: true} : {})} : {}),
+    ...(e.escudo !== undefined ? {escudoMagicoActual: num(e.escudo), escudoMagico: num(e.escudoMax ?? e.escudo), ...(e.excedente ? {excedenteVida: true} : {}), ...(e.soloFisico ? {soloFisico: true} : {}), ...(e.soloEspecial ? {soloEspecial: true} : {})} : {}),
     ...(num(e.absorbePct) > 0 ? {absorbePct: num(e.absorbePct), absorbeMax: num(e.absorbeMax), absorbido: num(e.absorbido)} : {})}));
 }
 // «(Armadura arcana −4) (escudo −3)»: lo que se queda cada cosa en la vista previa.
@@ -1935,43 +1934,30 @@ async function hudEstadoCambiar(t, indice, accion, delta){
     if(t.tipo === 'creep'){
       await modificarCreep(t.fichaId, sc => { sc.estados = tocar(Array.isArray(sc.estados) ? sc.estados : [], num(sc.hpMax)); });
     }else{
+      /* ❤ (2026-11-28, cola: «la barra de vida del token no coincidía con la de la ficha», probado con Larry en el clon): antes esto escribía
+         la parte `efectos` (o `invocaciones`) y SOLO `resumen.estados`, en su propia transacción. Sacar un estado que suma a la vida máxima (o a la
+         Con, o la Defensa de la Armadura rota) dejaba el resumen con el máximo viejo: la ficha mostraba 47/25 y el token 47/35, y la vida escrita a
+         mano desde el token topaba en el máximo viejo. Ahora pasa por `editarPersonajeMapa` (js/11), como «+ Estado»: la ficha entera, su
+         resumen recalculado (máximo, Defensa…) y la mezcla por diferencia de FichaSesion si otra pantalla la tiene abierta. */
       const [fichaId, invId] = t.fichaId.split(SEP_INVOCACION);
-      const base = fbDb.doc(fbRutaCampana(`fichas/${fichaId}`));
-      const parteRef = base.collection('partes').doc(invId ? 'invocaciones' : 'efectos');
-      const ts = firebase.firestore.FieldValue.serverTimestamp();
-      await fbDb.runTransaction(async tx => {
-        const [parte, ficha] = await Promise.all([tx.get(parteRef), tx.get(base)]);
-        if(!parte.exists || !ficha.exists) throw new Error('La ficha todavía no se guardó en la mesa');
-        const datos = JSON.parse(parte.data().json || '{}');
-        const cambios = {actualizado: ts};
-        if(invId){
-          const r = ficha.data().resumen || {};
-          const inv = (datos.invocaciones || []).find(i => i && i.id === invId);
-          if(!inv) throw new Error('La invocación ya no existe');
-          inv.estados = tocar(Array.isArray(inv.estados) ? inv.estados : [], num(inv.hpMax));
-          const resumenEstados = inv.estados.filter(e => e && e.activo !== false && e.nombre).slice(0, 30).map(e => ({
-            nombre: String(e.nombre).slice(0, 60), turnos: num(e.turnos), permanente: !!e.permanente, ...Combatiente.hastaPub(e), ...(e.invulnerable ? {invulnerable: true} : {}), ...((e.escudoMagicoActual !== undefined || num(e.escudoMagico) > 0) ? {escudo: num(e.escudoMagicoActual ?? e.escudoMagico), ...(e.excedenteVida ? {excedente: true, ...(e.excedenteTope ? {tope: num(e.excedenteTope)} : {})} : {escudoMax: num(e.escudoMagico)})} : {}), ...(e.armaduraRota ? {armaduraRota: true, stacks: Math.max(1, num(e.stacks) || 1)} : {}),
-            ...(typeof EstadoCorto !== 'undefined' ? EstadoCorto.pub(e, e.hpturno !== undefined ? 'hpturno' : 'hpTurno') : {}),   // 🔘 los números y ❤ el origen de la Vida extra (2026-11-26)
-            polaridad: e.polaridad === 'buff' || e.polaridad === 'debuff' ? e.polaridad : '', ...Combatiente.atrapaPub(e),   // 🕸 js/68
-            ...(e.escudoElemental ? {escudoElemental: String(e.escudoElemental).slice(0, 20), escudoEsp: Math.round(Number(e.escudoEsp) || 0), escudoDe: String(e.escudoDe || '').slice(0, 80)} : {}),   // 🛡 Escudo elemental (js/106): el Ef.Esp de quien lo tiró
-            ...(e.protege ? {protege: String(e.protege).slice(0, 80), protegeNombre: String(e.protegeNombre || '').slice(0, 40)} : {}),   // 🛡 Miti-Miti: a quién protege (el lazo, js/95)
-            detalle: String(e.detalle || '').slice(0, 200),
-          }));
-          cambios['resumen.invocaciones'] = (r.invocaciones || []).map(i => i.id === invId ? {...i, estados: resumenEstados} : i);
-        }else{
-          datos.efectos = tocar(Array.isArray(datos.efectos) ? datos.efectos : [], num((ficha.data().resumen || {}).hpMax));
-          cambios['resumen.estados'] = datos.efectos.filter(e => e && e.activo !== false && e.nombre).slice(0, 30).map(e => ({
-            nombre: String(e.nombre).slice(0, 60), turnos: num(e.turnos), permanente: !!e.permanente, ...Combatiente.hastaPub(e), ...(e.invulnerable ? {invulnerable: true} : {}), ...((e.escudoMagicoActual !== undefined || num(e.escudoMagico) > 0) ? {escudo: num(e.escudoMagicoActual ?? e.escudoMagico), ...(e.excedenteVida ? {excedente: true, ...(e.excedenteTope ? {tope: num(e.excedenteTope)} : {})} : {escudoMax: num(e.escudoMagico)})} : {}), ...(e.armaduraRota ? {armaduraRota: true, stacks: Math.max(1, num(e.stacks) || 1)} : {}),
-            ...(typeof EstadoCorto !== 'undefined' ? EstadoCorto.pub(e, e.hpturno !== undefined ? 'hpturno' : 'hpTurno') : {}),   // 🔘 los números y ❤ el origen de la Vida extra (2026-11-26)
-            polaridad: e.polaridad === 'buff' || e.polaridad === 'debuff' ? e.polaridad : '', ...Combatiente.atrapaPub(e),   // 🕸 js/68
-            ...(e.escudoElemental ? {escudoElemental: String(e.escudoElemental).slice(0, 20), escudoEsp: Math.round(Number(e.escudoEsp) || 0), escudoDe: String(e.escudoDe || '').slice(0, 80)} : {}),   // 🛡 Escudo elemental (js/106): el Ef.Esp de quien lo tiró
-            ...(e.protege ? {protege: String(e.protege).slice(0, 80), protegeNombre: String(e.protegeNombre || '').slice(0, 40)} : {}),   // 🛡 Miti-Miti: a quién protege (el lazo, js/95)
-            detalle: String(e.detalle || '').slice(0, 200),
-          }));
-        }
-        tx.set(parteRef, {json: JSON.stringify(datos), actualizado: ts});
-        tx.update(base, cambios);
-      });
+      let r = null;
+      try{
+        r = await editarPersonajeMapa(fichaId, S => {
+          if(invId){
+            const inv = (S.invocaciones || []).find(i => i && i.id === invId);
+            if(!inv) throw new Error('La invocación ya no existe');
+            const antes = Array.isArray(inv.estados) ? inv.estados.slice() : [];
+            inv.estados = tocar(Array.isArray(inv.estados) ? inv.estados : [], num(inv.hpMax));
+            // un estado que sumaba Con o Vida máx. se fue (o cambió): su vida máxima, al día (como al ponérselo, js/10 abrirEstadoNuevo)
+            const tocado = antes.find(e => e && e.nombre === objetivo.nombre && e.activo !== false);
+            if(tocado && InvCalculo.modsAfectanHp(tocado.mods)) InvCalculo.actualizarHpMaxPorCon(inv);
+            return true;
+          }
+          S.efectos = tocar(Array.isArray(S.efectos) ? S.efectos : [], num(FichaCalculo.calcular(S).final.hpmax));
+          return true;
+        }, {exigirGuardado: true});
+      }catch(err){ if(err && err.message === 'NO_GUARDADO') throw new Error('no se pudo guardar el personaje'); throw err; }
+      if(!r) throw new Error('no se pudo leer el personaje');
     }
     if(topeAviso) toast(`❤ ${nombreDe(t)}: ${topeAviso}`);
   }catch(err){

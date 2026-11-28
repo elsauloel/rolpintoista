@@ -1222,6 +1222,13 @@ las rodea como a un Sólido. Por un aliado se pasa, pero `rutaSoltada` no deja t
   dados, compartidas con la ficha y gm-tools (el mapa define
   `MESA_DESDE = 'mapa'` y `mesaQuien()`, y tiene su propio HTML de Mesa).
 
+- **❤ El ◎ del token guarda el personaje entero** (2026-11-28, cola: «la barra de vida del token no coincidía con la de la ficha», con Larry en el
+  clon): `hudEstadoCambiar` (js/10: sacar un estado, ± turnos, la Vida extra o un escudo a mano, la Armadura rota; lo usan también la Polilla, las
+  trampas, el sigilo que se va al atacar, Revelar, la Anulación, los anillos y el Estado del grupo) ya no escribe la parte `efectos`/`invocaciones` y
+  `resumen.estados` en su propia transacción: para un personaje o una invocación pasa por `editarPersonajeMapa` (js/11, como «+ Estado»), así el
+  resumen se recalcula entero (antes, sacar un estado de +10 de vida máxima dejaba la ficha en 47/25 y el token en 47/35). Una invocación que pierde un
+  estado de Con o Vida máx. recalcula su máximo (`InvCalculo.actualizarHpMaxPorCon`). Los creeps, igual que antes (`modificarCreep`). El número del
+  círculo rojo es vida + `Combatiente.vidaExtraDe` del resumen (sin los escudos solo físicos o especiales; ver comun/CLAUDE.md). Duda: P386.
 - **Vida desde el círculo rojo del HUD** (2026-09-19): el clic abre un mini
   menú (`hudHpHtml`) con dos modos que se cambian ahí mismo: **1 · Recibe
   daño** (por defecto: se escribe el daño del golpe, se le resta la Defensa,

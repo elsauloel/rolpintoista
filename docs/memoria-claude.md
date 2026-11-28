@@ -155,8 +155,9 @@
   pruebas pertinentes al origen… cada tanto te voy a pedir que la actualices… exclusivamente para pruebas»). Es una copia de la partida real
   para probar ahí lo que es de El origen (el anillo y las abejas de Bizzante, la rata, Prisa de Rocardo) con sus mapas, creeps, tienda y
   fichas de verdad. Tiene solo a **Bizzante, Larry y Rockardo** (sin Aurelius ni la Estrella culona, ni sus tokens). El GM es la cuenta GM
-  de pruebas; **Bizzante lo maneja el Jugador 1, Rockardo el Jugador 2 y Larry quedó sin jugador** (a nombre del GM; el dueño le va a sumar
-  una cuenta: se le pasa desde el inicio de la partida, «⚙ Partida» → «Pasar un personaje a otro jugador»). Ahí se puede crear, cambiar y
+  de pruebas; **Bizzante lo maneja el Jugador 1, Rockardo el Jugador 2 y Larry el Jugador 3** (se le pasó desde el inicio de la partida, «⚙ Partida» →
+  «Pasar un personaje a otro jugador»; visto el 2026-11-28. La herramienta del clon solo asigna J1 y J2: al actualizarlo, Larry vuelve a quedar a nombre del GM y hay que pasárselo de
+  nuevo al Jugador 3 desde el inicio, que desde el 2026-11-28 cambia también sus tokens en todos los mapas). Ahí se puede crear, cambiar y
   borrar libre: en la próxima actualización se pisa todo.
   **Reglas**: la original **solo se lee, nunca al revés**, y nunca abriendo ahí el mapa, la ficha ni GM Tools (escriben solas). El clon se
   **actualiza cuando el dueño lo pide** («actualizá el clon») con `herramientas/clon-de-partida/` (leer su `LEEME.md`): lee la original con

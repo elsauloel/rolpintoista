@@ -882,10 +882,15 @@ async function pasarPersonaje(select){
   $('#gestion-error').textContent = '';
   select.disabled = true;
   try{
-    const tokens = await fbDb.collection(fbRutaCampana('tokens')).where('tipo', '==', 'pj').get();
+    // Los tokens del primer mapa (tokens/) y los de cada mapa guardado (mapas/<id>/tokens/; 2026-11-28: solo se cambiaban los del primero, y en otro
+    // mapa el token quedaba a nombre del dueño de antes: lo que le dejaba una habilidad, como la Vida extra de Drenar vida, le llegaba al de antes y
+    // quedaba sin aplicar). El primer mapa puede tener un documento en mapas/_principal (solo el nombre): se saltea, sus tokens son los de tokens/.
+    const mapas = await fbDb.collection(fbRutaCampana('mapas')).get();
+    const colecciones = [fbDb.collection(fbRutaCampana('tokens')), ...mapas.docs.filter(m => m.id !== '_principal').map(m => m.ref.collection('tokens'))];
+    const tokens = (await Promise.all(colecciones.map(c => c.where('tipo', '==', 'pj').get()))).flatMap(s => s.docs);
     const lote = fbDb.batch();
     lote.update(fbDb.doc(fbRutaCampana(`fichas/${f.id}`)), {duenoUid: nuevo.uid});
-    tokens.docs
+    tokens
       .filter(t => { const v = t.data().fichaId || ''; return v === f.id || v.startsWith(f.id + '~'); })
       .forEach(t => lote.update(t.ref, {duenoUid: nuevo.uid}));
     await lote.commit();

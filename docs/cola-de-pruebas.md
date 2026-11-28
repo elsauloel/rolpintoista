@@ -332,7 +332,24 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   Pruebas: 1236. Dudas: P385 (la P380 quedó revisada). La vuelta, «quedó igual». Lo que falta (con las reglas pegadas): `pruebas-en-el-mapa.md`.
 - **⬜ en cola (primero) — 🕊️ Mensajes privados entre el GM y los jugadores, en los dos sentidos** (dueño, 2026-11-27, notas de la sesión): «que el gm pueda mandar mensajes privados a los jugadores» y «y vice versa» (que un jugador también le pueda mandar uno privado al GM). Revisar si hoy se puede en cada sentido (🕊️, `/m`, `/r`) y por qué no anduvo en la sesión.
   **En pausa (dueño, 2026-11-28):** ya existe (🕊️ y `/m Nombre texto`); «es bastante probable que yo haya visto mal, así que lo volveré a probar y te aviso».
-- **⬜ en cola (primero) — ❤ La barra de vida del token no coincidía con la de la ficha (vida máxima)** (dueño, 2026-11-27, notas de la sesión): «revisar que la barra de hp del token no estaba sincronizada con el hp de la ficha… pasó algo raro con el hp máximo».
+- **✅ hecho (2026-11-28) — ❤ La barra de vida del token no coincidía con la de la ficha (vida máxima)** (dueño, 2026-11-27, notas de la sesión): «revisar que la barra de hp del token no estaba sincronizada con el hp de la ficha… pasó algo raro con el hp máximo»; y el 2026-11-28: «le aparecía como en 52 después de usar Drenar vida, siendo que… su máximo de vida es 25».
+  *Resultado:* probado con clics con Larry en «El origen · CLON de pruebas» (GM, Jugador 3 —el de Larry— y Jugador 1; ficha, token del GM y token del
+  jugador, comparados en cada paso). Se encontraron y arreglaron tres cosas:
+  1. **El «52/25» era el Cuero duro contado como Vida extra.** Larry tiene una «Vida extra» común y el «Cuero duro (poción)», un escudo que solo frena
+     el daño físico. La ficha y el token mostraban vida + los dos (25 + 12 + 15 = 52). El tope del 50 % sí se respetaba (la Vida extra común llegaba a
+     12 = la mitad de 25). Ahora el número grande cuenta solo la Vida extra de verdad (25 + 12 = 37/25); el Cuero duro sigue en su chip. Además el
+     resumen que lee el token no decía que el Cuero duro era «solo físico»: Drenar vida lo contaba para el tope y no daba Vida extra aunque la común
+     estuviera en 0. Ahora lo dice (`soloFisico` / `soloEspecial` en el resumen) y Drenar vida da hasta el tope (probado: +7, de 5 a 12, «quedó +12»).
+  2. **El máximo distinto en la ficha y en el token** (reproducido): sacar desde el ◎ del token un estado que sumaba vida máxima (o Con, o la
+     Armadura rota) dejaba en el token el máximo viejo: ficha 47/25, token 47/35, y la vida escrita a mano desde el token topaba en 35. El ◎ del token
+     escribía solo la lista de estados; ahora guarda el personaje entero (como «+ Estado»), con el resumen recalculado. Probado antes/después, por el GM
+     con el control y por el Jugador 3.
+  3. **La Vida extra de Drenar vida no llegaba** (quedaba en la cola sin aplicar): el token de Larry en el mapa de esa partida seguía a nombre del GM
+     aunque el personaje ya era del Jugador 3, porque «Pasar un personaje a otro jugador» (el inicio) solo cambiaba los tokens del primer mapa. Ahora
+     cambia también los de los otros mapas guardados; el token de Larry quedó a nombre del Jugador 3 (se lo volvió a pasar desde el inicio).
+  Sin diferencias en el resto de los casos: Drenar vida, «1 · Recibe daño», «2 · HP directo» (bajar, subir, +N con Vida extra, por encima del máximo),
+  y al revés desde la ficha (escribir la vida, curar, la Vida extra del chip, la Con 5 → 6 → 5). Larry y la rata quedaron como estaban. Pruebas
+  automáticas 1239/1239. Duda nueva: P386 (la vida por encima del máximo cuando el máximo baja).
 - **⬜ en cola (primero) — ☠ Que al morir se borren los estados alterados** (dueño, 2026-11-27, notas de la sesión): «que cuando mueran se le borren los estados alterados» (hoy se van al volver de la muerte, 2026-11-20; el dueño lo quiere al morir: revisar con él qué queda, como en `quedaAlVolver`).
 
 

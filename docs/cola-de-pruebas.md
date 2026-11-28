@@ -349,7 +349,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
      cambia también los de los otros mapas guardados; el token de Larry quedó a nombre del Jugador 3 (se lo volvió a pasar desde el inicio).
   Sin diferencias en el resto de los casos: Drenar vida, «1 · Recibe daño», «2 · HP directo» (bajar, subir, +N con Vida extra, por encima del máximo),
   y al revés desde la ficha (escribir la vida, curar, la Vida extra del chip, la Con 5 → 6 → 5). Larry y la rata quedaron como estaban. Pruebas
-  automáticas 1239/1239. Duda nueva: P386 (la vida por encima del máximo cuando el máximo baja).
+  automáticas 1240/1240. Duda nueva: P386 (la vida por encima del máximo cuando el máximo baja).
 - **⬜ en cola (primero) — ☠ Que al morir se borren los estados alterados** (dueño, 2026-11-27, notas de la sesión): «que cuando mueran se le borren los estados alterados» (hoy se van al volver de la muerte, 2026-11-20; el dueño lo quiere al morir: revisar con él qué queda, como en `quedaAlVolver`).
 
 

@@ -3603,7 +3603,7 @@ el Muro de escudos). Es un solo criterio para todo el mapa. Quedaron elegidas es
 
 **✅ Decidido (dueño, 2026-11-28), distinto de lo elegido:** «si alguien revive en una zona, es como si entrara a esa zona. Así que cualquier zona que se triggerea al entrar, también se triggerea cuando alguien revive en esa zona». Va a la cola.
 
-### P389 — ⟳ Las rondas que se perdió un personaje: ¿se le aplican todas juntas cuando vuelve? (2026-11-28, Claude, al investigar «Blanco J1 contó 5 turnos para morir de golpe»)
+### P389 ✅ — ⟳ Las rondas que se perdió un personaje: ¿se le aplican todas juntas cuando vuelve? (2026-11-28, Claude, al investigar «Blanco J1 contó 5 turnos para morir de golpe»)
 **Cómo anda hoy.** Cada ⟳ Pasar de ronda sube el número de la partida (`mapa/mantenimiento`). Cada personaje guarda hasta qué número se le aplicó
 (`fichas/<id>/partes/mantenimiento`), y el pase lo hace **solo una pantalla de quien lo maneja** (su jugador, o el GM con 🎮 el control): el mapa
 (`mantenimientoPersonajes`) o la ficha abierta. Si el jugador no está conectado, a su personaje no le pasa nada esas rondas: el veneno no baja, la
@@ -3622,3 +3622,5 @@ un caído muere de golpe sin que nadie alcance a revivirlo. (Lo que pasó hoy en
   reportes sueltos, y que el mapa se ponga al día también al abrirse (como la ficha).
 - **C — no recuperar las rondas perdidas:** al volver arranca desde la ronda actual, como una ficha nueva (el tiempo que no estuvo no le cuenta: un
   caído no muere mientras su jugador no está, ni se cura el veneno).
+
+**✅ Decidido (dueño, 2026-11-28): la A** (si el jugador no está, el mapa del GM le aplica la ronda en el momento).

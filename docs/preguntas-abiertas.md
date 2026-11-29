@@ -3718,7 +3718,7 @@ tercera persona). No lo ve nadie más. Y ese duelo se le abre aunque esté miran
 
 **Agregado (dueño, 2026-11-29):** «sí, quiero que se pueda hacer contra el aire. De última, que aparezca una notificación: "No tenés ningún rival visible adyacente. ¿Querés ejecutarlo igual?" Sí / No». A la cola.
 
-### P395 — 🥷 El ataque de oportunidad contra un escondido: ¿y si ese rival sí lo ve? (2026-11-29, Claude, al hacer la cola «Un escondido que se aleja de un rival no le ofrece ataque de oportunidad»)
+### P395 ✅ — 🥷 El ataque de oportunidad contra un escondido: ¿y si ese rival sí lo ve? (2026-11-29, Claude, al hacer la cola «Un escondido que se aleja de un rival no le ofrece ataque de oportunidad»)
 
 El dueño: «un personaje escondido que se aleja de un rival no debe ofrecer ataque de oportunidad». **Cómo estaba:** con Sigilo ya no se ofrecía
 (probado con clics con el código de antes: igual que ahora), pero la regla era «en Sigilo, a nadie», sin mirar si ese rival lo veía, y no contaba la
@@ -3733,3 +3733,5 @@ objetivo, pero desde el bando de ESE rival (`escondidoParaBando`, js/03; la cuen
 4. A quien no lo ve no se le ofrece ni se le avisa nada: ni el cartel, ni el aviso «no hay ataque de oportunidad (sin No2)», ni la oportunidad negada
    (💨), ni la Vigilancia. A otro rival que sí lo ve, todo como siempre.
 5. Vale igual para personajes, invocaciones y creeps. **El ojo del GM no cuenta** (solo mira).
+
+**✅ Decidido (dueño, 2026-11-29): «está bien como está».**

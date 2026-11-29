@@ -3736,7 +3736,7 @@ objetivo, pero desde el bando de ESE rival (`escondidoParaBando`, js/03; la cuen
 
 **✅ Decidido (dueño, 2026-11-29): «está bien como está».**
 
-### P396 — ☁ Una acción hostil desde adentro de una nube: ¿delata y se ve la animación? (2026-11-29, Claude, al investigar la cola «¿El GM no vio la animación de Drenar vida de alguien escondido detrás de una nube?»)
+### P396 ✅ — ☁ Una acción hostil desde adentro de una nube: ¿delata y se ve la animación? (2026-11-29, Claude, al investigar la cola «¿El GM no vio la animación de Drenar vida de alguien escondido detrás de una nube?»)
 
 El dueño (sesión real): Larry, tapado para el GM por una nube, usó Drenar vida contra un creep; el jugador vio la animación de sangre y el GM no.
 «Si alguien hace una acción hostil directa detrás de la niebla de guerra, por ejemplo tirar una flecha o un hechizo de daño, su ubicación se revela.
@@ -3764,3 +3764,5 @@ Con la nube debería pasar lo mismo, y más allá de si no se revelara su ubicac
 - **B — la nube sigue escondiendo dónde está, pero la animación se ve:** el chorro sale de la nube (de su centro o de su borde más cercano al blanco)
   sin marcar la casilla exacta. Se ve que alguien atacó desde la nube, no dónde está adentro.
 - **C — dejarlo como está:** la nube tapa todo; el GM se entera por el cuadro del duelo, la Crónica y la Mesa.
+
+**✅ Decidido (dueño, 2026-11-29): la A** (como en la niebla de guerra: atacar desde una nube te delata).

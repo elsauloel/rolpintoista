@@ -3877,6 +3877,12 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   (A recomendada: atacar desde una nube delata, como en la niebla de guerra).
 - **⬜ en cola — 🌀 Barrido / Remolino «contra el aire»** (dueño, 2026-11-29, P394): sin ningún rival visible al lado, que pregunte «No tenés ningún
   rival visible adyacente. ¿Querés ejecutarlo igual?» Sí / No; con Sí, gira igual (y le pega a un escondido que esté al lado, con su duelo aparte).
+- **⬜ en cola (primero) — ☁ Atacar desde una nube te delata, como en la niebla de guerra** (dueño, 2026-11-29, P396 la A).
+- **⬜ en cola (primero, después de la anterior) — ☁ Estado «En la nube» mientras estás parado adentro de una nube que oculta** (dueño, 2026-11-29):
+  «cuando aparece esta nube que te hace invisible, como la niebla (no la niebla de guerra), quiero que aparezca entre los estados alterados que estás
+  invisible. Puede ser el mismo emoji que para sigilo o el emoji de una nubecita, pero que cuando pongas [el mouse] entre los estados te explique:
+  estás invisible para la gente afuera de la niebla… una explicación breve. Al igual que en las auras y en los estandartes, mientras estés parado en
+  la nube te aparece el estado alterado, pero cuando caminás afuera se borra solo».
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

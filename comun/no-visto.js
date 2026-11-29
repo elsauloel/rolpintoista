@@ -141,6 +141,20 @@ const NoVisto = (() => {
     if(o.tapado) return true;
     return !!(o.invisible || (o.sigilo && !o.revelado));
   }
+  /* ☁ El estado «En la nube» (2026-11-29, dueño: «mientras estés parado en la nube te aparece el estado alterado, pero cuando caminás afuera se borra
+     solo»; P398). Se arma según dónde está parado (no se guarda, como las auras): solo en las nubes que ocultan (la niebla de una varita, la Bomba de
+     humo), no en las de daño. Lo ven su bando y el GM, nunca el rival. o = {enNube, suBando (esta pantalla es de su bando o del GM), marcado,
+     delatado (atacó desde ahí), rivalPegado} → {nombre, polaridad, detalle} | null */
+  const NUBE_NOMBRE = 'En la nube';
+  function estadoNube(o){
+    if(!o || !o.enNube || !o.suBando) return null;
+    const pie = ' Se va al salir de la nube.';
+    if(o.marcado) return {nombre: NUBE_NOMBRE, polaridad: '', detalle: 'Estás Marcado: la nube no te oculta.' + pie};
+    if(o.delatado) return {nombre: NUBE_NOMBRE, polaridad: '', detalle: 'Atacaste desde la nube: los rivales te ven hasta que te muevas o pase la ronda.' + pie};
+    // (la primera frase es la que sale en el globo del iconito: corta, ≤ 110 letras; el resto, en ◎ Estados alterados)
+    return {nombre: NUBE_NOMBRE, polaridad: 'buff', detalle: 'Los rivales no te ven (solo los pegados a vos); si atacás, te ven hasta que te muevas o pase la ronda.'
+      + ' Mientras no te vean, no te pueden elegir de objetivo.' + (o.rivalPegado ? ' Ahora tenés un rival pegado: ese te ve.' : '') + pie};
+  }
   const golpeRevela = resultado => resultado === 'pego' || resultado === 'mitad';
   /* 🥷 El cartel del duelo aparte de un escondido, solo en la pantalla de quien lo maneja (dueño, 2026-11-29: «que se le comunique al usuario:
      tirá para esquivar, este duelo lo ves solo vos, <rival> no sabe…»). o = {rival, escondido, creep (el escondido es un creep: lo maneja el GM),
@@ -155,6 +169,6 @@ const NoVisto = (() => {
     const sigue = o.revela ? (o.creep ? ' Si el golpe le entra, se revela; si lo esquiva o lo para, sigue escondido.' : ' Si el golpe te entra, te revelás; si lo esquivás o lo parás, seguís escondido.') : '';
     return base + pedir + sigue;
   }
-  return {ALGUIEN, INCIERTA, hallar, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, golpeRevela, cartelDueloOculto, escondidoParaRival};
+  return {ALGUIEN, INCIERTA, hallar, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, golpeRevela, cartelDueloOculto, escondidoParaRival, estadoNube, NUBE_NOMBRE};
 })();
 if(typeof window !== 'undefined') window.NoVisto = NoVisto;

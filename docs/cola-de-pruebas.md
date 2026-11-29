@@ -3884,11 +3884,16 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   Warrior · Hachero → el GM lo ve en su casilla apenas arranca el duelo y ve el chorro de sangre; al moverse una casilla adentro del humo, vuelve a
   quedar tapado. Al revés: el Rango · Tirador adentro de un humo le dispara a Blanco J2 → J1 y J2 lo ven; al ⟳ Pasar de ronda, tapado de nuevo.
   Pruebas automáticas: 1273 en verde. Lo que falta ver con clics: `docs/pruebas-en-el-mapa.md` («☁ Atacar desde una nube»). Duda chica: P397.
-- **⬜ en cola (primero, después de la anterior) — ☁ Estado «En la nube» mientras estás parado adentro de una nube que oculta** (dueño, 2026-11-29):
+- **✅ hecho (2026-11-29) — ☁ Estado «En la nube» mientras estás parado adentro de una nube que oculta** (dueño, 2026-11-29):
   «cuando aparece esta nube que te hace invisible, como la niebla (no la niebla de guerra), quiero que aparezca entre los estados alterados que estás
   invisible. Puede ser el mismo emoji que para sigilo o el emoji de una nubecita, pero que cuando pongas [el mouse] entre los estados te explique:
   estás invisible para la gente afuera de la niebla… una explicación breve. Al igual que en las auras y en los estandartes, mientras estés parado en
   la nube te aparece el estado alterado, pero cuando caminás afuera se borra solo».
+  **Hecho:** parado en una nube que oculta (niebla de varita, Bomba de humo; no las nubes de daño) aparece «☁️ En la nube» entre sus estados (iconito
+  alrededor del token con su globo, ◎ Estados alterados y ficha lite) y se va solo al salir; no se guarda (no cuenta para el tope, no se saca a mano ni
+  «al caer»). Globo: «Los rivales no te ven (solo los pegados a vos); si atacás, te ven hasta que te muevas o pase la ronda.» Lo ven su bando y el
+  GM, nunca el rival. Delatado o Marcado: en gris, con su texto. Detalles: P398. Probado con clics en «Prueba · General» (GM, J1, J2): Blanco J1 entra
+  y sale; un creep adentro lo ve el GM y no los jugadores, ni pegado. Código: `NoVisto.estadoNube` (comun/no-visto.js), `nubeComoEstado` (vtt-hexgrid/js/103), ícono en js/88.
 - **⬜ en cola — 🥷 Animación al perder el Sigilo y cartel «Revelado»** (dueño, 2026-11-29): «cuando un personaje está en sigilo y lo pierde, en vez
   de que el token simplemente haga un blink in, quiero que haya algún tipo de animación, como una especie de fade in, o buscá ideas, sugerímelas antes
   de avanzar con ninguna decisión, y que aparezca un cartel que diga revelado, con el estilo similar al cartel de invulnerable o resistente al fuego».

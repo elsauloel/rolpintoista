@@ -2280,6 +2280,8 @@ versión parecida en más de una, es candidato a juntar.
   El mapa las usa con su `ojoRevelando` (vtt-hexgrid/js/03, `sinOjo`/`escondidoParaMi`).
   **`escondidoParaRival(o)`** (2026-11-29, P395; P396 la A): ¿escondido para el bando de un rival? `{sigilo, invisible, tapado, delatado, revelado}`;
   **delatado gana sobre todo** (también sobre la nube: atacar desde una nube te delata, como en la niebla de guerra). Lo usa el mapa (`escondidoParaBando`, js/03).
+  **`estadoNube(o)`** (2026-11-29, P398): el estado derivado «☁ En la nube» `{nombre, polaridad, detalle}` o null; `o = {enNube, suBando, marcado,
+  delatado, rivalPegado}`. La primera frase del detalle es la del globo del iconito (≤ 110 letras). Lo arma el mapa (`nubeComoEstado`, js/103).
 - **`zonas-riesgo.js`** (`ZonasRiesgo`, 2026-11-20) — **🕵 las cuentas de las «Zonas de riesgo» de quien está en sigilo** (sin mapa ni Firebase, con
   pruebas): `unir([{cono, alerta}])` → `{cono, alerta}` (el cono de un rival le gana a la alerta de otro), `estado(union, clave)` → 'riesgo' | 'alerta'
   | 'libre', `referencia(seleccion, candidatos)` (de quién se muestran), `camino(union, claves)` → `{corte, alerta}` (como al soltar el token) y

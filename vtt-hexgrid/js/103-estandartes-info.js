@@ -71,7 +71,21 @@ function estadosDeArea(t){
   // momento se te va a aplicar tal efecto»): mientras está adentro, un estado que explica qué le va a pasar y cuándo. Lo que la zona le deja (el
   // Veneno…) sigue entrando como siempre (js/08); esto no tira ni aplica nada.
   out.push(...zonasComoEstados(t));
+  // ☁ En la nube (2026-11-29, dueño; P398): parado adentro de una nube que oculta (la niebla de una varita, la Bomba de humo; `nieblaSet`, js/02),
+  // mientras esté ahí. Solo su bando y el GM lo ven (al rival no le delata nada); las nubes de daño no cuentan. El texto: NoVisto.estadoNube.
+  const nube = nubeComoEstado(t);
+  if(nube) out.push(nube);
   return out;
+}
+function nubeComoEstado(t){
+  if(typeof NoVisto === 'undefined' || !NoVisto.estadoNube || typeof nieblaSet !== 'function' || typeof nbPack !== 'function') return null;
+  if(!nieblaSet().has(nbPack(t.col, t.fila))) return null;
+  const rival = x => t.tipo === 'creep' ? x.tipo !== 'creep' : x.tipo === 'creep';
+  let pegado = false;
+  tokens.forEach(x => { if(!pegado && x !== t && !x.oculto && rival(x) && distanciaHex(x, t) <= 1) pegado = true; });
+  const e = NoVisto.estadoNube({enNube: true, suBando: soyGM || t.tipo !== 'creep',
+    marcado: typeof marcado === 'function' && marcado(t), delatado: typeof delatadoToken === 'function' && delatadoToken(t), rivalPegado: pegado});
+  return e ? {...e, derivado: true, area: true, nube: true} : null;
 }
 // Las celdas de cada zona, guardadas mientras el elemento no cambie (esto corre en cada cuadro del dibujo).
 const zonaCeldasCache = new WeakMap();

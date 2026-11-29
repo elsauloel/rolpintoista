@@ -2451,6 +2451,10 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   la zona oculta solo la ve el GM. Lo que la zona deja (el Veneno…) sigue entrando como siempre. Íconos en js/88 (`'muro de escudos'`,
   `'en la zona'`). No se agrega el miedo (es un estado propio; el dueño todavía no decidió). Prueba pura en
   comun/pruebas.html (carga el archivo con `fetch` y le arma un tablero a mano).
+  **☁ «En la nube»** (2026-11-29, dueño: «mientras estés parado en la nube te aparece el estado alterado, pero cuando caminás afuera se borra solo»;
+  P398): `nubeComoEstado(t)` suma a `estadosDeArea` el derivado «En la nube» (ícono ☁️ en `ICONOS_ESTADO`, familia «marcas») si la casilla está en
+  `nieblaSet()` (js/02: solo las nubes que ocultan, no las de daño); el texto, `NoVisto.estadoNube` (gris si está delatado o Marcado; «un rival
+  pegado» en el detalle). Lo ven su bando y el GM (`soyGM || t.tipo !== 'creep'`), nunca el rival. Probado con clics en «Prueba · General».
 - **☄ El Meteoro** (2026-10-24, Mago; antes «Lluvia de meteoros»; `js/74-meteoro.js`): `marcarMeteoro(sc, h)` (desde `ui.meteoro` de js/12) pide el centro dentro del Rango y guarda
   `sc.meteoro = {col, fila, radio, fisico, fuego, paso, mant}`; lo público lleva `meteoroCol/Fila/Radio` (la sombra, `meteoroDibujar` desde js/05). La pantalla del GM
   la hace caer (`meteoroCaer`) al empezar el próximo turno del creep (o el próximo cambio de ronda sin orden): el momento «estallido» y

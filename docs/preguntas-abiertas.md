@@ -3778,3 +3778,17 @@ nube**, como cuando un rival está pegado (P395: adentro se ve a 1): se lo ve, a
 
 Elegida la A para avanzar; se cambia si el dueño prefiere otra.
 
+### P398 — ☁ El estado «En la nube»: detalles (2026-11-29, Claude, al hacer la cola «Estado En la nube»)
+
+El estado aparece mientras el token está parado en una nube que oculta (la niebla de una varita, la Bomba de humo) y se va solo al salir, como
+las auras. Detalles que se decidieron para avanzar (todos con la opción recomendada; se cambian si el dueño prefiere otra):
+1. **Quién lo ve:** su bando y el GM (un personaje o invocación: todos los jugadores y el GM; un creep: solo el GM). El rival nunca, aunque esté
+   pegado y vea el token. **Elegida.**
+2. **Atacó desde la nube (delatado):** sigue el estado, en gris, con «Atacaste desde la nube: los rivales te ven hasta que te muevas o pase la
+   ronda». **Marcado:** en gris, «Estás Marcado: la nube no te oculta». (Alternativa: que desaparezca mientras no oculta.) **Elegida la primera.**
+3. **Un rival pegado:** el detalle (◎) suma «Ahora tenés un rival pegado: ese te ve»; el globo del iconito no cambia. **Elegida.**
+4. **Caído:** se sigue mostrando (no se guarda, así que «al caer» no hay nada que sacar). **Elegida.**
+5. **Dónde se ve:** el iconito ☁️ alrededor del token (con su globo), ◎ Estados alterados y la ficha lite, como las auras; la ficha completa no
+   muestra los estados de un área. **Elegida.**
+6. **El ícono:** ☁️ (no el 🕶 del Sigilo), en la familia «Marcas» junto al Sigilo cuando se agrupan. **Elegida.**
+

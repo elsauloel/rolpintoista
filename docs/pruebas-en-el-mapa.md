@@ -12,6 +12,12 @@
 > invocaciones —la del Jugador 1 vuela—, siete creeps de rol distinto, sólidos y lugar libre) y al terminar se vuelve a su foto con
 > `herramientas/mapa-general/restaurar.js` (ver `docs/memoria-claude.md`, «Dónde se prueba»).
 
+## ☁ El estado «En la nube» (2026-11-29, P398) — lo que falta con clics
+
+- [ ] **Delatado:** atacar desde la nube → el ☁ pasa a gris con «Atacaste desde la nube…»; al moverse o pasar la ronda vuelve al de siempre.
+- [ ] **Marcado adentro de la nube:** el ☁ en gris con «Estás Marcado: la nube no te oculta».
+- [ ] **Una invocación y la Bomba de humo:** probado con una niebla puesta por el Jugador 1 y Blanco J1; falta una invocación adentro y la nube de la Bomba de humo.
+
 ## ⟳ El GM le pasa la ronda al que no está (2026-11-28, P389 A) — falta con clics
 
 - [ ] **Con orden de turnos:** un personaje cuyo jugador no está (el GM lo cubrió en la ronda anterior): al empezar su turno, el «▶ Empieza el turno»

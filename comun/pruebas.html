@@ -137,7 +137,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="editar-item.js"></script>
 <script src="asistente-personaje.js"></script>
 <script src="buscar-estados.js"></script>
-<script src="no-visto.js?v=20261129nube"></script>
+<script src="no-visto.js?v=20261129nube3"></script>
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261129rot"></script>
@@ -10639,6 +10639,41 @@ prueba('🚩 Estandartes (2026-11-05): las áreas se ven como estados según dó
   // Al salir del aura, el estado se va solo (sale de la posición, no se guardó en ningún lado).
   tk.get('c1').col = 4;
   igual(nom('c1'), '');
+});
+prueba('☁ El estado «En la nube» (2026-11-29, P398): aparece parado adentro de una nube que oculta y se va al salir; solo para su bando y el GM', async () => {
+  // La cuenta pura (comun/no-visto.js).
+  const N = NoVisto.estadoNube;
+  const base = N({enNube: true, suBando: true}), peg = N({enNube: true, suBando: true, rivalPegado: true});
+  igual([N({enNube: false, suBando: true}), N({enNube: true, suBando: false}), base.nombre, base.polaridad, /no te ven/.test(base.detalle), /pegados a vos/.test(base.detalle),
+    /te ven hasta que te muevas o pase la ronda/.test(base.detalle), /Se va al salir de la nube/.test(base.detalle), /rival pegado/.test(base.detalle), /rival pegado: ese te ve/.test(peg.detalle),
+    N({enNube: true, suBando: true, delatado: true}).polaridad, /Atacaste desde la nube/.test(N({enNube: true, suBando: true, delatado: true}).detalle),
+    /Marcado/.test(N({enNube: true, suBando: true, marcado: true, delatado: true}).detalle), N(null)],
+    [null, null, 'En la nube', 'buff', true, true, true, true, false, true, '', true, true, null]);
+  // En el mapa (vtt-hexgrid/js/103): según la casilla, sin guardar nada.
+  const src = await (await fetch('../vtt-hexgrid/js/103-estandartes-info.js', {cache: 'no-store'})).text();
+  const nube = new Set(['3,3', '4,3']);
+  const mundo = (tokens, gm, del) => new Function('tokens', 'soyGM', 'estandarteInfo', 'estandarteEnPie', 'distanciaHex', 'vinculo', 'estadoDe', 'num', 'esc', 'creepPrivadoDe',
+    'nieblaSet', 'nbPack', 'marcado', 'delatadoToken', 'NoVisto',
+    src + '\nreturn {estadosDeArea, estadosDeAreaRef};')(
+    tokens, gm, () => null, () => true, (a, b) => Math.max(Math.abs(a.col - b.col), Math.abs(a.fila - b.fila)),
+    t => ({nombre: t.nombre}), () => null, Number, x => String(x), () => null,
+    () => nube, (c, f) => c + ',' + f, t => !!t.marca, t => !!del && t === del, NoVisto);
+  const tk = new Map([
+    ['pj', {tipo: 'pj', fichaId: 'pj1', nombre: 'Ana', col: 3, fila: 3}],
+    ['cr', {tipo: 'creep', fichaId: 'c1', nombre: 'Goblin', col: 4, fila: 3}],
+    ['lejos', {tipo: 'creep', fichaId: 'c2', nombre: 'Orco', col: 9, fila: 9}],
+  ]);
+  const ver = (w, id) => w.estadosDeArea(tk.get(id)).filter(e => e.nube).map(e => `${e.nombre}/${e.polaridad}/${e.derivado && e.area}`).join();
+  const jug = mundo(tk, false), gm = mundo(tk, true);
+  const r1 = [ver(jug, 'pj'), ver(jug, 'cr'), ver(gm, 'cr'), ver(gm, 'pj'), ver(gm, 'lejos'), jug.estadosDeAreaRef('pj1').length,
+    /rival pegado/.test(gm.estadosDeArea(tk.get('pj'))[0].detalle)];
+  tk.get('cr').col = 6;   // el creep sale de la nube (y deja de estar pegado)
+  const r2 = [ver(gm, 'cr'), /rival pegado/.test(gm.estadosDeArea(tk.get('pj'))[0].detalle), ver(mundo(tk, false, tk.get('pj')), 'pj')];
+  tk.get('pj').marca = true;
+  const r3 = /Marcado/.test(jug.estadosDeArea(tk.get('pj'))[0].detalle);
+  tk.get('pj').col = 1;   // sale: se va solo
+  igual([...r1, ...r2, r3, ver(jug, 'pj')],
+    ['En la nube/buff/true', '', 'En la nube/buff/true', 'En la nube/buff/true', '', 1, true, '', false, 'En la nube//true', true, '']);
 });
 prueba('📺 El televisor también en los teletransportes, y el Town portal solo se apaga (2026-11-23, vtt-hexgrid/js/111)', async () => {
   const src = await (await fetch('../vtt-hexgrid/js/111-parpadeo-tv.js', {cache: 'no-store'})).text();

@@ -90,6 +90,7 @@ const ICONOS_ESTADO = {
   'acelerado': {ic: '⏩'}, 'sprint': {ic: '⏩'},
   'vuela': {ic: '🪶'}, 'levitando': {ic: '🪶'},
   'sigilo': {ic: '🕶'},
+  'en la nube': {ic: '☁️'},   // (2026-11-29, P398) derivado: parado adentro de una nube que oculta (js/103 `nubeComoEstado`)
   // 💥 Puntería y críticos (distintos del 🎯 del Marcado)
   'critico frecuente': {ic: '💥'}, 'critico potente': {ic: '💥'},
   'ojo certero': {ic: '👁️'}, 'enfocado': {ic: '👁️'}, 'apuntando a la cabeza': {ic: '👁️'}, 'golpe anunciado': {ic: '👁️'},
@@ -174,7 +175,7 @@ const ICONOS_GRUPOS = [
     'malviaje de floripondio', 'miedo', 'confusion', 'provocado', 'silencio', 'silenciado', 'ceguera', 'cegado', 'cegada', 'inmovilizado', 'agarrado', 'mordido',
     'tropezado', 'sentado', 'exhausto', 'desarmado', 'lisiado', 'rengo', 'lento', 'agarrando', 'mordiendo']},
   {k: 'dano', ic: '🩸', nombre: 'Daño por turno', claves: ['veneno severo', 'veneno', 'quemadura', 'sangrado', 'sanguijuela', 'atormentado', 'maldito', 'en la zona']},
-  {k: 'marcas', ic: '🎯', nombre: 'Marcas y debilidades', claves: ['marcado', 'presa senalada', 'presa', 'punto debil', 'expuesto', 'herida sombria', '__mano', 'sigilo',
+  {k: 'marcas', ic: '🎯', nombre: 'Marcas y debilidades', claves: ['marcado', 'presa senalada', 'presa', 'punto debil', 'expuesto', 'herida sombria', '__mano', 'sigilo', 'en la nube',
     'armadura rota', 'sobrepeso', 'escarcha', 'debilitado', 'cansado', 'extenuado', 'tendon cortado', 'desequilibrado', 'deslumbrado', 'escalofrio', 'mente abierta',
     'coraza maldita', 'sequia', 'mufa', 'mala sombra']},
   {k: 'defensa', ic: '🪨', nombre: 'Defensas', claves: ['invulnerable', 'titilando', 'etereo', 'inmunidad a cc', 'inmunidad mental', 'inmune a lo toxico', 'shield',

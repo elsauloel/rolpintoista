@@ -3969,6 +3969,12 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   mano desde el ◎ → 50/50; con 55/60 → 45/50; con 1 turno, «⟳ Pasar de ronda» → 50/50. El Escudero (creep) con «+2 Con»: 60/60 → 70/70; 65/70 a mano
   → 55/60; por turnos → 60/60. La Abeja de prueba (invocación del Jugador 1) con «+2 Con»: 30/30 → 40/40; 35/40 a mano → 25/30. Pruebas automáticas
   1291/1291. `restaurar.js`: quedó igual. Lo que falta con clics, en `docs/pruebas-en-el-mapa.md`.
+- **⬜ en cola — ❤ Revisar «sube la vida máxima» vs «da Vida extra»** (dueño, 2026-11-29, después de la P386/P404): «un anillo que te sube la
+  vida máxima, al quitártelo sucede eso que me mostrás. Pero la vida extra es distinto. Algo que te da vida extra no te sube la vida máxima, entonces
+  se procesa distinto. Vos tenés 25 de vida máxima y algo te da vida extra, podés tener… 35/25. Tu vida máxima sigue siendo 25. Volver a revisar este
+  tema con la distinción y evaluar los casos que ya existen que te suben la vida máxima, y los casos que te dan vida extra». Armar la lista de todo
+  lo que sube Hp.Max (estados, equipo/anillos, pasivas, Con) y todo lo que da Vida extra; ver si alguno está en el lado equivocado; y revisar si
+  el equipo (anillo que sube la vida máxima) debería seguir la regla de la P386 (hoy la P404 lo dejó afuera). Traerle la lista al dueño.
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

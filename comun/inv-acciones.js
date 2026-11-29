@@ -93,6 +93,25 @@ const InvAcciones = (() => {
     const m = {...(inv.ataquesArma || {})}; m[a.id] = Math.max(0, num(m[a.id]) + d); if(!m[a.id]) delete m[a.id];
     inv.ataquesArma = m;
   }
+  // ⚔ Una habilidad «como un ataque» cancelada que no cuenta (2026-11-29, cola; la misma regla que CreepAcciones.devolverAtaqueDeHab): `p.ataque`
+  // (lo anotó Duelo.pagoHab) → se descuenta el ataque del turno. → si lo descontó.
+  function devolverAtaqueDeHab(inv, p){
+    if(!inv || !p || !(num(p.ataque) > 0) || !(num(inv.ataquesTurno) > 0)) return false;
+    inv.ataquesTurno = Math.max(0, num(inv.ataquesTurno) - 1);
+    return true;
+  }
+  // ↩ Lo que cobró una habilidad de la invocación, de vuelta (P233; `p` = lo de Duelo.pagoHab): los No2, la vida, el cooldown y el ataque del turno.
+  // → qué se devolvió. Lo usan InvDuelo.devolverHab (un duelo cancelado que no cuenta) y el mapa al cancelar la elección del objetivo (js/11).
+  function devolverHab(inv, p){
+    if(!inv || !p) return '';
+    const hechos = [];
+    if(num(p.no2) > 0){ inv.nitros = num(inv.nitros) + num(p.no2); hechos.push(`${fmt(num(p.no2))} No2`); }
+    if(num(p.hp) > 0){ inv.hp = num(inv.hp) + num(p.hp); hechos.push(`${fmt(num(p.hp))} de vida`); }
+    const h = (inv.habilidades || []).find(x => x && x.id === p.habId);
+    if(h && num(p.cd) >= 0 && num(h.cdActual) !== num(p.cd)){ h.cdActual = num(p.cd); hechos.push('el cooldown'); }
+    if(devolverAtaqueDeHab(inv, p)) hechos.push('el ataque del turno');
+    return hechos.join(', ');
+  }
   function devolverAtaque(inv, tipo, pagado, armaId){
     ponerArma(inv, armaId);   // lo de esa arma (dos armas)
     if(!especial(tipo)){ inv.ataquesTurno = Math.max(0, num(inv.ataquesTurno) - 1); contarConArma(inv, -1); }
@@ -169,5 +188,5 @@ const InvAcciones = (() => {
     const hundio = Combatiente.hundirSiFalla((inv.estados || []).find(e => e === t.est || (t.est.id && e.id === t.est.id)), t);
     return {aviso: `${inv.nombre} ${t.ok ? 'se soltó' : 'no se soltó'} (${t.r ? t.r.total : '—'} contra ${t.s.dif}) · −${fmt(t.s.no2)} No2${hundio ? ` · se hundió más: +${t.s.hunde} turno${t.s.hunde === 1 ? '' : 's'}` : ''}`};
   }
-  return {ponerArma, devolverAtaque, levantarse, tiradaSoltarse, aplicarSoltarse, tirada, tirarStat, dano, ataqueDuelo, pagarAtaque, tiradaAtaque, faltanNitros, preguntaSinNitros, alertaSinNitros, bonoEspecial, costoAtaqueDe, menuTipoAtaque};
+  return {ponerArma, devolverAtaque, devolverHab, devolverAtaqueDeHab, levantarse, tiradaSoltarse, aplicarSoltarse, tirada, tirarStat, dano, ataqueDuelo, pagarAtaque, tiradaAtaque, faltanNitros, preguntaSinNitros, alertaSinNitros, bonoEspecial, costoAtaqueDe, menuTipoAtaque};
 })();

@@ -2584,3 +2584,11 @@ versión parecida en más de una, es candidato a juntar.
   `relojModo` 'ronda'|'turno' y `relojDe` "fichaId|pj|creep" del elemento), `turnoBaja(el, {mant, esperaEfecto})`, `rondaAlDia(el, mant)`, `RELOJ_SIN`
   («⏳ –»), `relojSinPuede(el)` y `relojComoTxt(el, {quien, tuyo})`. Puras, en `pruebas.html`. `hex-info.js`: con 0, «⏳ Se está yendo.». Lo usa el mapa
   (vtt-hexgrid/CLAUDE.md, «El relojito cuenta por los turnos…»).
+
+- **⚔ Cancelar una habilidad «como un ataque» devuelve también el ataque del turno** (2026-11-29, cola; P406): lo cobrado que anota quien ejecuta
+  (`Duelo.pagoHab(ref, {…})`) lleva `ataque: 1` (y en un personaje `armaId`, '' = sin arma) si la habilidad cuesta «ATAQUE»: `FichaAcciones.ejecutarHabilidad`,
+  `InvHabilidades.terminar` y el mapa para los creeps (js/12). `Duelo.crear` lo guarda en `ataque.pagoHab`, `pagoHabTxt` dice «su ataque del turno» y,
+  si se cancela con «No cuenta», el gancho `devolverHab` lo descuenta junto con lo demás. Las piezas, puras y probadas en `pruebas.html`:
+  `CreepAcciones.devolverAtaqueDeHab(c, p)` (dentro de `devolverHab`), `InvAcciones.devolverAtaqueDeHab` / `InvAcciones.devolverHab(inv, p)` (lo que
+  antes estaba suelto en `InvDuelo.devolverHab`) y `FichaCombate.devolverAtaqueDeHab(S, p)` (sobre `desregistrarAtaque`). Una forma nueva de devolver lo
+  cobrado por una habilidad tiene que pasar por estas.

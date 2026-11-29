@@ -3868,3 +3868,14 @@ Probado con clics con personajes e invocaciones (ver la cola). Falta ver con cli
   al lado que no tiene que contar.
 - El **Orbe del custodio en un creep** (desde las Acciones del GM).
 - La **🃏 wildcard** del rincón al tocarla (se vio aparecer; se tocó solo la 🪙).
+
+
+## ⚔ Cancelar una habilidad «como un ataque» devuelve el ataque del turno (2026-11-29, P406)
+
+Probado con clics en «Prueba · General» (antes y después): el Hachero (creep) con Pegar fuerte, cancelando al elegir el objetivo y cancelando el duelo
+(«No cuenta» y «Sí, cuenta como usada»), y Blanco J1 (personaje) con el Remolino, cancelando al elegir el paso. Falta ver con clics:
+- Un **personaje** que cancela el **duelo ya armado** de una habilidad de ataque y elige «No cuenta» (la Botonera tiene que volver a mostrar el costo
+  del primer ataque con esa arma).
+- Una **invocación** con una habilidad «como un ataque»: cancelar al elegir el objetivo (ahora le devuelve los No2, el cooldown y el ataque; antes
+  nada) y cancelar el duelo con «No cuenta».
+- Un personaje con **dos armas** que usa la habilidad con la segunda (se tiene que descontar el ataque de esa arma).

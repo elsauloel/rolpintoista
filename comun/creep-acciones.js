@@ -820,9 +820,18 @@ const CreepAcciones = (() => {
     if(num(p.hp) > 0){ c.hp = num(c.hp) + num(p.hp); hechos.push(`${fmt(num(p.hp))} de vida`); }
     const h = (c.habilidades || []).find(x => x && x.id === p.habId);
     if(h && num(p.cd) >= 0 && num(h.cdActual) !== num(p.cd)){ h.cdActual = num(p.cd); hechos.push('el cooldown'); }
+    if(devolverAtaqueDeHab(c, p)) hechos.push('el ataque del turno');
     return hechos.join(', ');
   }
-  return {elegirVariante, conVariante, varianteTxt, devolverHab, confirmarSP,fenixCreep, bloqueoFirmeCreep, ESPERA_POR_SP, especialesCreep, costoEspecialCreep, habDeEspecialCreep, usarEspecialCreep, habEspecialParaTerminar, mantenimiento, inicioTurno, finTurno, reclamarMantenimiento, elegirParryCon, alCinturon, quitarDelCinturon, consumir, spDeConsumible, preguntarPocionSp, faltanNitrosConsumir, costoConsumir, colocarTrampaDeItem, consumiblesDe,
+  /* ⚔ Una habilidad «como un ataque» (`nitrosCosto: 'ATAQUE'`) cuenta como el ataque del turno al cobrarse (ejecutarHab). Si se cancela y no cuenta
+     (2026-11-29, cola: «queda con el ataque del turno contado»), también se descuenta: `p.ataque` lo anota quien la ejecuta (Duelo.pagoHab, o la
+     devolución de js/12). Va junto con lo demás que se devuelve: si la mesa dice que cuenta, no se toca. → si lo descontó. Sirve para creeps e invocaciones. */
+  function devolverAtaqueDeHab(c, p){
+    if(!c || !p || !(num(p.ataque) > 0) || !(num(c.ataquesTurno) > 0)) return false;
+    c.ataquesTurno = Math.max(0, num(c.ataquesTurno) - 1);
+    return true;
+  }
+  return {elegirVariante, conVariante, varianteTxt, devolverHab, devolverAtaqueDeHab, confirmarSP,fenixCreep, bloqueoFirmeCreep, ESPERA_POR_SP, especialesCreep, costoEspecialCreep, habDeEspecialCreep, usarEspecialCreep, habEspecialParaTerminar, mantenimiento, inicioTurno, finTurno, reclamarMantenimiento, elegirParryCon, alCinturon, quitarDelCinturon, consumir, spDeConsumible, preguntarPocionSp, faltanNitrosConsumir, costoConsumir, colocarTrampaDeItem, consumiblesDe,
     tirada, usaUnaTirada, gastarUnaTirada, tiradaStat, esquivar, parry, fuerzaGolpe, bloqueo, dano, levantarse, tiradaSoltarse, aplicarSoltarse, pagarParry, pagarAtaque, tiradaAtaque, NOMBRE_ESPECIAL,
     costoAtaqueDe, devolverAtaque, faltanNitros, preguntaSinNitros, alertaSinNitros,
     FLAGS_ESTADO, habEtq, habEjecucion, ataqueDeHab, habTira, efectoDeHab, sobreSi, confirmarSilencio, preguntaVida, ejecutarHab, terminarHab, tiradaPrimeraHab, tiradaSegundaHab,

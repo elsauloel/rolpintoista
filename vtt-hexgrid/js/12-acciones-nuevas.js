@@ -5,7 +5,7 @@
    salen de la parte privada del creep que el mapa ya escucha (creepsPriv). Por ahora solo dibuja: cada botón se lo pide a GM
    Tools en el marco (mensaje 'acciones-delegar'), que lo toca como siempre; lo que abra (el menú de ataque, Ver, un cartel) sale
    encima, en la capa de siempre. Sin 🔍 todavía (la de los creeps vive en GM Tools: 4c). */
-const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=20261127unico2', '../comun/creep-botonera.js?v=20261127unico2', '../comun/creep-acciones.js?v=20261126ve', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=20261127contra'];
+const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=20261127unico2', '../comun/creep-botonera.js?v=20261127unico2', '../comun/creep-acciones.js?v=20261129ataqhab', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=20261127contra'];
 var ac = null;          // {creepId, host, raiz}
 var acCss = '';
 var acCargando = null;
@@ -426,10 +426,10 @@ function acDevolver(dev){
     if(dev.nitros > 0) c.nitros = num(c.nitros) + dev.nitros;
     const h = (c.habilidades || []).find(x => x.id === dev.habId);
     if(h) h.cdActual = dev.cd;
-    return {ok: true};
+    return {ok: true, ataque: CreepAcciones.devolverAtaqueDeHab(c, dev)};   // ⚔ la que cuesta «como un ataque»: deja de contar como el ataque del turno (2026-11-29)
   }).then(r => {
     if(!r) return;
-    const que = [dev.cdTxt, dev.sp > 0 ? `${fmt(dev.sp)} SP` : '', dev.nitros > 0 ? `${fmt(dev.nitros)} No2` : ''].filter(Boolean).join(' y ');
+    const que = [dev.cdTxt, dev.sp > 0 ? `${fmt(dev.sp)} SP` : '', dev.nitros > 0 ? `${fmt(dev.nitros)} No2` : '', r.ataque ? 'el ataque del turno' : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' y $1');
     const txt = `↩ ${dev.creep}: canceló ${dev.habNombre}${que ? ` — se le devolvió ${que}` : ''}`;
     toast(txt);
     try{ mesaLinea(txt, 'recordatorio'); }catch(err){}
@@ -776,9 +776,10 @@ async function acEjecutarHab(sc, habId){
       ac.devolucion = {creepId: id, habId, habNombre: h.nombre || 'la habilidad', creep: sc.nombre || 'El creep', cd: antes.cd,
         cdTxt: cdNuevo !== antes.cd ? 'el cooldown' : '',
         // (2026-11-03, tanda f: un creep con turnos de espera decía «se le devuelve 6 SP»: spActual sin SP guardado da el máximo y cambiaba al recalcular) — SP solo en modo SP.
-        sp: CreepCalculo.modoSP(c) ? Math.max(0, antes.sp - CreepCalculo.spActual(c)) : 0, nitros: Math.max(0, antes.nitros - num(c.nitros))};
+        sp: CreepCalculo.modoSP(c) ? Math.max(0, antes.sp - CreepCalculo.spActual(c)) : 0, nitros: Math.max(0, antes.nitros - num(c.nitros)),
+        ...(CreepCalculo.habAtaque(hh) ? {ataque: 1} : {})};   // ⚔ contó como el ataque del turno (CreepAcciones.ejecutarHab): al cancelar, se descuenta
       // ↩ Lo que cobró, para el duelo que arme (P233): si se cancela y no cuenta, se devuelve.
-      if(typeof Duelo !== 'undefined' && Duelo.pagoHab) Duelo.pagoHab(id, {habId, nombre: h.nombre || '', no2: ac.devolucion.nitros, sp: ac.devolucion.sp, hp: num(p.costoHp), cd: cdNuevo !== antes.cd ? antes.cd : -1}); }
+      if(typeof Duelo !== 'undefined' && Duelo.pagoHab) Duelo.pagoHab(id, {habId, nombre: h.nombre || '', no2: ac.devolucion.nitros, sp: ac.devolucion.sp, hp: num(p.costoHp), cd: cdNuevo !== antes.cd ? antes.cd : -1, ...(ac.devolucion.ataque ? {ataque: 1} : {})}); }
     if(p.aviso) toast(p.aviso);
     if(doble) try{ mesaLinea(`⚡ ${p.creep.nombre || 'El creep'}: ${h.nombre || 'la habilidad'} en turno ajeno (Flash) — cuesta más (${CreepCalculo.modoSP(p.creep) ? `${fmt(p.costoSp)} SP, el doble` : `cooldown ${fmt(Combatiente.cdFlash(num(h.cd), false))} en vez de ${fmt(num(h.cd))}`})`, 'recordatorio'); }catch(err){}
     if(p.curaCon !== undefined) try{   // 💨 el Segundo aliento: nunca en silencio

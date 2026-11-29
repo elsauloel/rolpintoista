@@ -3910,3 +3910,18 @@ acercarlo a uno). **Lo elegido (lo recomendado, aplicado):**
 o cobrar recién después de elegir la casilla (habría que mover el cobro de las tres Botoneras al final del paso).
 
 **✅ Decidido (dueño, 2026-11-29): «queda como está».**
+
+### P406 — ⚔ Cancelar una habilidad «como un ataque»: ¿se devuelve también el ataque del turno? (2026-11-29, Claude, al hacer la cola «Un creep que cancela una habilidad de ataque queda con el ataque del turno contado»)
+
+Una habilidad que cuesta «lo mismo que un ataque» (Pegar fuerte, Romper armadura, el Barrido, el Remolino…) cuenta como el ataque del turno apenas
+se paga. Al cancelarla se devolvían los No2, el SP y el cooldown, pero el ataque quedaba contado: el siguiente ataque costaba como un segundo.
+**Lo aplicado (con el mismo criterio que lo demás que se devuelve):**
+1. **Cancelar al elegir el objetivo** (Esc, clic derecho, el «No» del Barrido / Remolino, cerrar el «¿Qué flecha?»): todavía no pasó nada, así que se
+   devuelve todo, también el ataque del turno. La Mesa: «↩ X: canceló Pegar fuerte — se le devolvió el cooldown, 4 No2 y el ataque del turno».
+2. **Cancelar el duelo ya armado**: la pregunta de siempre, «¿Cuenta como usada?», ahora dice también «su ataque del turno». «No cuenta» devuelve
+   todo junto (No2, SP, vida, cooldown y el ataque); «Sí, cuenta como usada» no devuelve nada (el ataque queda contado). La pregunta sale aunque el
+   duelo ya haya tirado algo, como hoy con los No2: lo decide la mesa.
+3. Igual para **creeps, personajes e invocaciones**. Las invocaciones, al cancelar la elección del objetivo de una habilidad, antes no recuperaban
+   nada (ni No2 ni cooldown): ahora recuperan lo mismo que los demás.
+**Para confirmar:** ¿está bien que en el punto 2, con el PdG ya tirado, se siga ofreciendo «No cuenta»? (La alternativa: si ya se tiró algo, que el
+ataque quede contado sin preguntar, y que la pregunta sea solo por los No2 / SP / cooldown.)

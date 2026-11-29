@@ -889,7 +889,7 @@ const FichaAcciones = (() => {
     tormentaPj(S, costoNitros, `usar ${it.nombre}`, ui);
     gastarSp(S, costoSp, ui, it.nombre);   // 🩸 Maldito: la vida, al pagar
     // ↩ Lo que cobró, para el duelo que arme (P233, 2026-10-29): si se cancela y no cuenta, se devuelve (FichaDuelo.devolverHab).
-    try{ const yoRef = ui.yo && ui.yo() && ui.yo().ref; if(yoRef && typeof Duelo !== 'undefined' && Duelo.pagoHab) Duelo.pagoHab(yoRef, {habId: it.id, nombre: it.nombre || '', no2: Math.max(0, no2Antes - num(S.nitros)), sp: costoSp, hp: num(it.hpCosto), cd: -1}); }catch(e){}
+    try{ const yoRef = ui.yo && ui.yo() && ui.yo().ref; if(yoRef && typeof Duelo !== 'undefined' && Duelo.pagoHab) Duelo.pagoHab(yoRef, {habId: it.id, nombre: it.nombre || '', no2: Math.max(0, no2Antes - num(S.nitros)), sp: costoSp, hp: num(it.hpCosto), cd: -1, ...(FichaHabilidades.nitrosAtaque(it) ? {ataque: 1, armaId: arma ? arma.id : ''} : {})}); }catch(e){}
     if(it.unaVezPorTurno) S.ataquesArma = {...(S.ataquesArma || {}), ['hab:' + it.id]: num((S.ataquesArma || {})['hab:' + it.id]) + 1};
     if(it.unaVez) it.unaVezUsada = true;
     const costoHp = num(it.hpCosto);

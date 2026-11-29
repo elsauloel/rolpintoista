@@ -138,8 +138,18 @@ const FichaCombate = (() => {
     S.ataquesArma = {...(S.ataquesArma || {})};
     if(n) S.ataquesArma[k] = n; else delete S.ataquesArma[k];
   }
+  /* ⚔ Una habilidad «como un ataque» cancelada que no cuenta (2026-11-29, cola): lo que cobró lo anotó `Duelo.pagoHab` con `ataque: 1` y el arma
+     (`armaId`, '' = sin arma); se descuenta ese ataque, como un duelo cancelado (desregistrarAtaque). → si lo descontó. */
+  function devolverAtaqueDeHab(S, p){
+    if(!S || !p || !(num(p.ataque) > 0)) return false;
+    const arma = p.armaId ? (S.inventario || []).find(x => x && x.id === p.armaId) || null : null;
+    if(p.armaId && !arma) return false;
+    if(!(ataquesConArma(S, arma) > 0) && !(num(S.ataquesTurno) > 0)) return false;
+    desregistrarAtaque(S, arma);
+    return true;
+  }
 
-  return {desregistrarAtaque, TIPO_SIN_ARMA, danoSinArmaTxt, esArma, esMano, asignarManos, armaDanoTxt, armasEquipadasConDano, armasYEscudosParaParry,
+  return {desregistrarAtaque, devolverAtaqueDeHab, TIPO_SIN_ARMA, danoSinArmaTxt, esArma, esMano, asignarManos, armaDanoTxt, armasEquipadasConDano, armasYEscudosParaParry,
     esArmaEnMano, esEnMano, pdgParaArma, STATS_DEFENSA_POR_ITEM, statParaArma, parryExtra, dmgParaArma, bloqueoValor, alcanceDeArma, formulasCombate,
     claveAtaque, tipoAtaque, ataquesConArma, costoAtaque, costoAtaqueEspecial, registrarAtaque};
 })();

@@ -186,6 +186,7 @@ const FichaDuelo = (() => {
         if(num(p.hp) > 0){ if(ui.fijarHp) ui.fijarHp(num(S.hp) + num(p.hp)); else S.hp = num(S.hp) + num(p.hp); hechos.push(`${fmt(num(p.hp))} de vida`); }
         const k = 'hab:' + p.habId;
         if(p.habId && S.ataquesArma && num(S.ataquesArma[k]) > 0) S.ataquesArma = {...S.ataquesArma, [k]: num(S.ataquesArma[k]) - 1};   // (una vez por turno)
+        if(FichaCombate.devolverAtaqueDeHab(S, p)) hechos.push('el ataque del turno');   // ⚔ la que cuesta «como un ataque» (2026-11-29)
         ui.cambio(['nitros', 'vitals', 'refresh']);
         return hechos.join(', ');
       },

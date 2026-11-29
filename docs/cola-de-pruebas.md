@@ -3948,8 +3948,16 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   escriben, avisa «escribí el mensaje directo, sin /m» y deja escrito solo el mensaje. La ayuda arranca con «✍ Escribí y apretá Enter: mensaje a todo el
   grupo». Se sacó el botón cuadrado 🕊️ al lado de «Tirar». Detalles: P400. Probado con clics en «Claude · pruebas 2», mapa «Prueba · General» (Jugador 1
   → GM: mensaje, globito, aviso, «Todo el grupo»; 1d20; /m secreto; /m Todos; la ayuda y sin botón cuadrado en las tres pantallas). Pruebas en verde.
-- **⬜ en cola — ⚔ Un creep que cancela una habilidad de ataque queda con el ataque del turno contado** (visto por Claude, 2026-11-29, al probar el
+- **✅ hecho (2026-11-29) — ⚔ Un creep que cancela una habilidad de ataque queda con el ataque del turno contado** (visto por Claude, 2026-11-29, al probar el
   Barrido contra el aire): al cancelar (también con «No»), las Acciones lo muestran sin poder volver a atacar. Revisar (ya pasaba antes).
+  *Resultado:* era el mismo agujero en creeps, personajes e invocaciones: una habilidad «como un ataque» cuenta como el ataque del turno al pagarse,
+  y al cancelarla se devolvían los No2 / SP / cooldown pero no el ataque. Ahora lo cobrado lleva la marca del ataque (`Duelo.pagoHab` con
+  `ataque` y el arma) y se descuenta junto con lo demás: al cancelar la elección del objetivo, siempre; al cancelar el duelo, solo con «No cuenta»
+  (con «Sí, cuenta como usada» queda contado, como los No2). Las invocaciones, al cancelar la elección del objetivo, antes no recuperaban nada: ahora
+  lo mismo que los demás. Dudas: P406. Probado con clics en «Prueba · General», antes (código viejo) y después: el Hachero con Pegar fuerte → Esc:
+  antes quedaba «Atacar · 8 No2», ahora «4 No2»; duelo armado → Cancelar → «No cuenta»: vuelve a 0 ataques y 4 No2; con el PdG tirado → «Sí, cuenta»:
+  queda contado (8 No2). Blanco J1 con el Remolino → Esc al elegir el paso: antes el Atacar quedaba en 4 No2 (segundo), ahora «2 No2 · 1.º ataque».
+  1295 pruebas en verde. Lo que falta (invocaciones, duelo de un personaje, dos armas): `docs/pruebas-en-el-mapa.md`.
 - **✅ hecho (2026-11-29) — 🌀 Remolino: preguntar «¿Querés ejecutarlo igual?» antes del paso** (dueño, 2026-11-29, P402 4): «antes de que se ejecute cualquier
   acción vinculada al remolino, se tiene que responder si sí o no». Con «No» no se mueve ni cobra.
   *Resultado:* la pregunta sale **al tocar Ejecutar, antes de cobrar**, si no hay ningún rival a la vista al alcance (al lado, o al lado de alguna

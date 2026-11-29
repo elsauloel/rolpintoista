@@ -3146,3 +3146,7 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   comun/zona-detalle.js, pura; sin `desde`, cuenta). Antes, cada paso que terminaba adentro abría otro duelo (la zona con daño «se vuelve a chequear
   siempre»). Un solo arrastre que sale y vuelve a entrar no cuenta; salir en un movimiento y entrar en otro, sí. Probado con clics en «Prueba · General».
 
+
+- **⚔ Cancelar al elegir el objetivo devuelve el ataque del turno** (2026-11-29, P406): `acDevolver` (js/12, creeps: `ac.devolucion.ataque`),
+  `bnDevolverSiCancelo` (js/11, personajes: `FichaCombate.devolverAtaqueDeHab`) y, nuevo, `bnInvDevolverSiCancelo` (js/11, invocaciones: antes su
+  `alCancelar` no devolvía nada; ahora `InvAcciones.devolverHab`, con la línea «↩ X: canceló … — se le devolvió …» en la Mesa). Ver comun/CLAUDE.md.

@@ -54,10 +54,10 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="combatiente.js?v=20261129vidaest"></script>
 <script src="creep-calculo.js?v=20261129vidaest"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
-<script src="creep-acciones.js?v=20261126ve"></script>
+<script src="creep-acciones.js?v=20261129ataqhab"></script>
 <script src="creep-duelo.js"></script>
 <script src="ficha-calculo.js?v=20261129vidaest"></script>
-<script src="ficha-combate.js?v=20261122cola47"></script>
+<script src="ficha-combate.js?v=20261129ataqhab"></script>
 <script src="estados-presets.js?v=20261126tope"></script>
 <script src="estados-aplicar.js?v=20261126tope"></script>
 <script src="estado-corto.js?v=20261126entera"></script>
@@ -84,7 +84,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261127unico2"></script>
-<script src="ficha-acciones.js?v=20261129vidaest"></script>
+<script src="ficha-acciones.js?v=20261129ataqhab"></script>
 <script src="orden-turnos.js?v=20261126fin"></script>
 <script src="ficha-mantenimiento.js?v=20261128sinmarca"></script>
 <script src="estado-preguntas.js"></script>
@@ -115,7 +115,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js"></script>
-<script src="duelo.js?v=20261129barrido"></script>
+<script src="duelo.js?v=20261129ataqhab"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=20261127unico2"></script>
@@ -1484,6 +1484,31 @@ prueba('Duelo cancelado que no cuenta (2026-10-15): el conteo de ataques y los N
   const tras = [sc.ataquesTurno, sc.nitros];
   const dev = CreepAcciones.devolverAtaque(sc, 'normal');
   igual([primero < segundo, deNuevo === primero, num(S.ataquesTurno), !p.error, tras[0], dev, sc.ataquesTurno, sc.nitros], [true, true, 0, true, 1, 10 - tras[1], 0, 10]);
+});
+prueba('⚔ Una habilidad «como un ataque» cancelada que no cuenta (2026-11-29, cola): también se descuenta el ataque del turno (creep, invocación y personaje); si cuenta, no', () => {
+  const sc = CreepCalculo.normalizar({id: 'c1', nombre: 'Goblin', con: 6, fue: 5, agl: 6, des: 6, esp: 3, armaTipo: 8, nitros: 10, ataquesTurno: 0, estados: [], equipo: [],
+    habilidades: [{id: 'h1', nombre: 'Barrido', nitrosCosto: 'ATAQUE', cd: 3, cdActual: 0}]});
+  const h = sc.habilidades[0], costo0 = CreepCalculo.costoAtaque(sc);
+  const p = CreepAcciones.ejecutarHab(sc, h, estadosPresetCreep(), true);
+  const tras = [sc.ataquesTurno, CreepCalculo.costoAtaque(sc) > costo0];
+  const txt = CreepAcciones.devolverHab(sc, {habId: 'h1', no2: p.costo, sp: 0, hp: 0, cd: 0, ataque: 1});
+  const creep = [tras[0], tras[1], sc.ataquesTurno, CreepCalculo.costoAtaque(sc) === costo0, sc.nitros, h.cdActual, /el ataque del turno/.test(txt)];
+  // Sin la marca (una habilidad que no es un ataque, o un pago viejo) no se toca; y nunca baja de 0.
+  const sc2 = {ataquesTurno: 1}, sc3 = {ataquesTurno: 0};
+  const otros = [CreepAcciones.devolverAtaqueDeHab(sc2, {no2: 2}), sc2.ataquesTurno, CreepAcciones.devolverAtaqueDeHab(sc3, {ataque: 1}), sc3.ataquesTurno];
+  const inv = {nombre: 'Abeja', nitros: 3, ataquesTurno: 1, habilidades: [{id: 'i1', cdActual: 2}]};
+  const tInv = InvAcciones.devolverHab(inv, {habId: 'i1', no2: 2, hp: 0, cd: 0, ataque: 1});
+  const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
+  const arma = {id: 'a1', nombre: 'Espada', tipoItem: 'arma_1m', tipoDado: 8, equipado: true};
+  S.inventario = [arma];
+  const c1 = FichaCombate.costoAtaque(S, arma);
+  FichaCombate.registrarAtaque(S, arma);
+  const okPj = FichaCombate.devolverAtaqueDeHab(S, {ataque: 1, armaId: 'a1'});
+  const pj = [okPj, num(S.ataquesTurno), FichaCombate.costoAtaque(S, arma) === c1, FichaCombate.devolverAtaqueDeHab(S, {ataque: 1, armaId: 'a1'}), FichaCombate.devolverAtaqueDeHab(S, {no2: 2})];
+  FichaCombate.registrarAtaque(S, null);   // sin arma: armaId ''
+  const sinArma = [FichaCombate.devolverAtaqueDeHab(S, {ataque: 1, armaId: ''}), num(S.ataquesTurno), FichaCombate.ataquesConArma(S, null)];
+  igual([creep, otros, [inv.ataquesTurno, inv.nitros, inv.habilidades[0].cdActual, tInv], pj, sinArma],
+    [[1, true, 0, true, 10, 0, true], [false, 1, false, 0], [0, 5, 0, '2 No2, el cooldown, el ataque del turno'], [true, 0, true, false, false], [true, 0, 0]]);
 });
 prueba('Transfusión sanguínea (Debuffer, 2026-10-13): el aviso «Transfusión» da (nunca baja de 1) y recibe (sin pasar el máximo; a un caído no lo levanta)', () => {
   const hab = CLASES_SKILLS.find(k => k.id === 'debuffer').habilidades.find(h => h.id === 'debuffer-transfusion-sanguinea');
@@ -3227,7 +3252,7 @@ prueba('💀 Un creep que cae por cualquier camino (P270, 2026-11-23): Combatien
 prueba('💀 GM Tools, el mapa, la ficha suelta y la Botonera nueva usan el mismo corte al caer (P270, 2026-11-23)', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js'), m09 = await leer('vtt-hexgrid/js/09-colocar-y-panel.js');
-  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=20261129vidaest');
+  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=20261129ataqhab');
   cierto(/function renderAll\(\)\{\s*if\(typeof gmCaidasRevisar === 'function'\) gmCaidasRevisar\(\);/.test(g01), 'renderAll de GM Tools mira las caídas');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', antes\)/.test(g11) && /gmCaidasRevisar\(\);   \/\/ 💀 por si/.test(g11) && /mesaLinea\(txt, 'recordatorio'\)/.test(g11), 'GM Tools: el corte común, en el guardado y con la línea de la Mesa');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', hpAntes\)/.test(m09), 'modificarCreep del mapa');
@@ -11540,7 +11565,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const narr = await mundo({ini: {...ini, movidos: {}}, tokens, modo: 'narrativo'});
     igual([await narr.quietoAvisoHab('biz', {nombre: 'Dash', dashMapa: {}}), narr.preguntas.length], [true, 0]);
     // Los tres lugares que lo llaman, antes de cobrar: la Botonera (habilidad y Varita del blink), la invocación y las Acciones del creep.
-    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261129vidaest', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=20261126p311', {cache: 'no-store'})).text();
+    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261129ataqhab', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=20261129ataqhab', {cache: 'no-store'})).text();
     cierto((t11.match(/quietoAvisoHab\(/g) || []).length === 3 && /quietoAvisoHab\(e\[0\], h\)/.test(t12));
   });
   prueba('en el mapa (js/126): deshacer el primer movimiento de la ronda lo desanota; si ya se había movido antes, no', async () => {
@@ -11664,7 +11689,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     ini.movidos.j1 = [2];
     igual(m.quietoNoSumaTxt('j1', tokens.get('j1'), m.quietoFiltroAtaque(ballesta)), '🎯 Puntería certera +2: no suma — se movió en esta ronda · 🎯 Apuntada +2: no suma — se movió en esta ronda');
     // Lo usan js/13 (el cuadro) y js/11 (la 🔍); el cuadro del duelo lo muestra (comun/duelo.js).
-    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261129vidaest', {cache: 'no-store'})).text();
+    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261129ataqhab', {cache: 'no-store'})).text();
     cierto(/quietoNoSumaTxt\(mio\.id, mio, quietoFiltroAtaque\(ataque\)\)/.test(t13) && /quietoLupaHtml\(id/.test(t11));
   });
 })();

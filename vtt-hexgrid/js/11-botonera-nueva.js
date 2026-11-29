@@ -117,9 +117,9 @@ function abrirBotoneraPrincipal(){
    FichaDuelo, FichaLupa); solo el Editar del Ver le pide el editor a la ficha, que se carga escondida recién ahí (bnAlMarco).
    Las piezas se cargan recién al usarla: con el interruptor apagado no cambia nada. */
 const BN_CLAVE = 'botonera-nueva-prueba';
-const BN_PIEZAS = ['../comun/tiradas-propias.js?v=20261009a', '../comun/ficha-stats.js?v=20261020b', '../comun/ficha-equipo.js?v=20261128silelem', '../comun/ficha-botin.js?v=20261120min1', '../comun/generador-tiendas.js?v=20261120maestria', '../comun/filtro-catalogo.js?v=20261111r33', '../comun/ficha-tienda.js?v=20261120carcaj2', '../comun/ficha-mantenimiento.js?v=20261128sinmarca', '../comun/ficha-calculo.js?v=20261129vidaest', '../comun/ficha-combate.js?v=20261122cola47', '../comun/skills-clase.js?v=20261128pedos', '../comun/ficha-habilidades.js?v=20261126tope',
-  '../comun/catalogo.js?v=20261126tope', '../comun/items-subidos.js?v=20261010a', '../comun/ficha-guardado.js?v=20261129vidaest', '../comun/ficha-sesion.js?v=20261129vidaest', '../comun/ficha-botonera.js?v=20261127unico2', '../comun/ficha-resumen.js?v=20261128vidamax', '../comun/inv-calculo.js?v=20261129vidaest', '../comun/inv-botonera.js?v=20261127unico2', '../comun/inv-acciones.js?v=20261122prisa5', '../comun/inv-duelo.js?v=20261120mae7', '../comun/ficha-acciones.js?v=20261129vidaest', '../comun/inv-habilidades.js?v=20261126tope', '../comun/inv-lupa.js?v=20261127unico2',
-  '../comun/confirmar-turno.js?v=20261011a', '../comun/ficha-duelo.js?v=20261127contra', '../comun/lupa.js?v=20261122prisa5', '../comun/ficha-lupa.js?v=20261127unico2'];
+const BN_PIEZAS = ['../comun/tiradas-propias.js?v=20261009a', '../comun/ficha-stats.js?v=20261020b', '../comun/ficha-equipo.js?v=20261128silelem', '../comun/ficha-botin.js?v=20261120min1', '../comun/generador-tiendas.js?v=20261120maestria', '../comun/filtro-catalogo.js?v=20261111r33', '../comun/ficha-tienda.js?v=20261120carcaj2', '../comun/ficha-mantenimiento.js?v=20261128sinmarca', '../comun/ficha-calculo.js?v=20261129vidaest', '../comun/ficha-combate.js?v=20261129ataqhab', '../comun/skills-clase.js?v=20261128pedos', '../comun/ficha-habilidades.js?v=20261126tope',
+  '../comun/catalogo.js?v=20261126tope', '../comun/items-subidos.js?v=20261010a', '../comun/ficha-guardado.js?v=20261129vidaest', '../comun/ficha-sesion.js?v=20261129vidaest', '../comun/ficha-botonera.js?v=20261127unico2', '../comun/ficha-resumen.js?v=20261128vidamax', '../comun/inv-calculo.js?v=20261129vidaest', '../comun/inv-botonera.js?v=20261127unico2', '../comun/inv-acciones.js?v=20261129ataqhab', '../comun/inv-duelo.js?v=20261129ataqhab', '../comun/ficha-acciones.js?v=20261129ataqhab', '../comun/inv-habilidades.js?v=20261129ataqhab', '../comun/inv-lupa.js?v=20261127unico2',
+  '../comun/confirmar-turno.js?v=20261011a', '../comun/ficha-duelo.js?v=20261129ataqhab', '../comun/lupa.js?v=20261122prisa5', '../comun/ficha-lupa.js?v=20261127unico2'];
 const BN_FUENTES = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&display=swap';
 /* El panel del costado es angosto (2026-10-02, pedido del dueño: "la botonera nueva se ve muy mal… cada bloque debe estar ubicado debajo del
    anterior"): en la ficha las columnas se juntan recién con la PANTALLA angosta (@media), pero en el mapa la pantalla es ancha y el panel
@@ -397,7 +397,7 @@ function bnInvHabUi(){
       const reabrir = () => { if(bn){ bn.host.hidden = false; bnUbicar(); bnDibujar(); } };
       bn.host.hidden = true;
       dueloElegirObjetivoMapa({yo: {ref: bn.fichaId + SEP_INVOCACION + inv.id, tipo: 'pj', nombre: inv.nombre}, ataque: cfg.ataque,
-        conSuelto: true, alSuelto: () => { reabrir(); cfg.suelto(); }, alCancelar: () => {}});
+        conSuelto: true, alSuelto: () => { reabrir(); cfg.suelto(); }, alCancelar: () => { reabrir(); bnInvDevolverSiCancelo(inv.id, cfg); }});
     },
     // 4f (P134): zona persistente y trampa, directo (como el personaje de la Botonera nueva, bnAlMapa).
     enMapa: () => true,
@@ -841,11 +841,28 @@ function bnDevolverSiCancelo(cfg){
     if(num(p.hp) > 0){ S.hp = num(S.hp) + num(p.hp); hechos.push(`${fmt(num(p.hp))} de vida`); }
     const k = 'hab:' + p.habId;
     if(p.habId && S.ataquesArma && num(S.ataquesArma[k]) > 0) S.ataquesArma = {...S.ataquesArma, [k]: num(S.ataquesArma[k]) - 1};
-    const txt = `↩ ${quien}: canceló ${p.nombre || 'la habilidad'}${hechos.length ? ` — se le devolvió ${hechos.join(' y ')}` : ''}`;
+    if(FichaCombate.devolverAtaqueDeHab(S, p)) hechos.push('el ataque del turno');   // ⚔ la que cuesta «como un ataque» (2026-11-29)
+    const txt = `↩ ${quien}: canceló ${p.nombre || 'la habilidad'}${hechos.length ? ` — se le devolvió ${hechos.join(', ').replace(/, ([^,]*)$/, ' y $1')}` : ''}`;
     toast(txt);
     try{ mesaLinea(txt, 'recordatorio'); }catch(err){}
     return true;
   }).catch(err => console.error('No se pudo devolver lo cobrado:', err));
+}
+/* ↩ Lo mismo para una habilidad de una invocación (2026-11-29, cola «⚔ Un creep que cancela una habilidad de ataque…»): cancelar la elección del
+   objetivo le devuelve lo que cobró (InvAcciones.devolverHab: los No2, la vida, el cooldown y el ataque del turno). Antes no le devolvía nada. */
+function bnInvDevolverSiCancelo(invId, cfg){
+  if(!bn || !bn.fichaId || typeof Duelo === 'undefined' || !Duelo.pagoHabTomar) return;
+  const atq = cfg && cfg.ataque, nomHab = atq && (atq.habNombre || (atq.hab && atq.hab.nombre));
+  const ref = bn.fichaId + SEP_INVOCACION + invId, p = Duelo.pagoHabTomar(ref);
+  if(!p || !nomHab || bnNombreBase(p.nombre) !== bnNombreBase(nomHab)) return;
+  const inv = (bn.S.invocaciones || []).find(x => x && x.id === invId);
+  if(!inv) return;
+  const u = bnUi(FichaGuardado.partes(bn.S));
+  const que = InvAcciones.devolverHab(inv, p);
+  u.cambio();
+  const txt = `↩ ${inv.nombre || 'La invocación'}: canceló ${p.nombre || 'la habilidad'}${que ? ` — se le devolvió ${que}` : ''}`;
+  toast(txt);
+  try{ mesaLinea(txt, 'recordatorio'); }catch(err){}
 }
 // La línea de una habilidad en la Mesa, a nombre del personaje (como mesaPublicarHabilidad de la ficha).
 function bnMesaHabilidad(nombre, detalle){

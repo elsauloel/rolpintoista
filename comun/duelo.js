@@ -785,7 +785,7 @@ const Duelo = (() => {
   // ↩ Lo cobrado que todavía no llevó ningún duelo (se canceló la elección del objetivo, 2026-11-04): lo devuelve y lo borra; null si no hay o es viejo.
   function pagoHabTomar(ref, maxMs){ if(!ref) return null; const p = pagosHab.get(String(ref)); pagosHab.delete(String(ref)); return p && Date.now() - _num(p.cuando) <= (maxMs || 10 * 60000) ? p : null; }
   const pagoHabTxt = p => [_num(p.no2) > 0 ? `${_fmt(_num(p.no2))} No2` : '', _num(p.sp) > 0 ? `${_fmt(_num(p.sp))} SP` : '', _num(p.hp) > 0 ? `${_fmt(_num(p.hp))} de vida` : '',
-    _num(p.cd) >= 0 ? 'su cooldown' : ''].filter(Boolean).join(', ');
+    _num(p.cd) >= 0 ? 'su cooldown' : '', _num(p.ataque) > 0 ? 'su ataque del turno' : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' y $1');   // ⚔ (2026-11-29) la que cuesta «como un ataque»
   // tokDef = un token del mapa ({id, nombre, tipo, fichaId, duenoUid}); miTokenId = el token del atacante (o ''); contraDe = id del duelo que se contraataca.
   async function crear(cfg, tokDef, miTokenId, contraDe){
     // 📦 Un token suelto (un objeto, 2026-11-25): sin vida no se lo puede atacar (la última puerta: los caminos que eligen objetivo ya no lo ofrecen);
@@ -842,7 +842,7 @@ const Duelo = (() => {
       if(ph && inicial.ataque && (hab || cfg.ataque.tipo === 'habilidad-arma') && Date.now() - ph.cuando < 600000 && (!ph.nombre || nomDuelo.startsWith(String(ph.nombre)))){
         pagosHab.delete(String(cfg.yo.ref));
         const n = v => Math.max(0, Math.min(99, Math.round(_num(v))));
-        inicial.ataque.pagoHab = {habId: txtCorto(ph.habId, 40), nombre: txtCorto(ph.nombre, 60), no2: n(ph.no2), sp: n(ph.sp), hp: n(ph.hp), cd: _num(ph.cd) >= 0 ? n(ph.cd) : -1};
+        inicial.ataque.pagoHab = {habId: txtCorto(ph.habId, 40), nombre: txtCorto(ph.nombre, 60), no2: n(ph.no2), sp: n(ph.sp), hp: n(ph.hp), cd: _num(ph.cd) >= 0 ? n(ph.cd) : -1, ...(_num(ph.ataque) > 0 ? {ataque: 1, armaId: txtCorto(ph.armaId || '', 60)} : {})};
       } }
     // 🤺 Con un arma natural (garras, colmillos): no se le puede desarmar (dueño, 2026-10-22); lo dice la pantalla que crea el duelo (js/62).
     try{ if(!hab && inicial.ataque && typeof window.dueloArmaNatural === 'function' && await window.dueloArmaNatural(cfg.yo, cfg.ataque)) inicial.ataque.natural = true; }catch(e){}   // (una invocación: se lee su ficha)
@@ -5157,7 +5157,7 @@ const Duelo = (() => {
       const nomFlecha = flechaVolvio ? (d.ataque.flecha.nombre || 'la flecha') : '';
       const txt = soloFlecha
         ? `↩ ${d.atacante.nombre}: el duelo se canceló antes de tirar — ${nomFlecha} vuelve${no2Flecha ? ` y se le devolvieron ${no2Flecha} No2` : ''}`
-        : conPagoHab ? `↩ ${d.atacante.nombre}: ${d.ataque.pagoHab.nombre || 'la habilidad'} no cuenta como usada${queHab ? ` — se le devolvió ${queHab}` : ''}${no2Flecha ? ` y ${no2Flecha} No2 de la flecha` : ''}${flechaVolvio ? ` · ${nomFlecha} vuelve` : ''}`
+        : conPagoHab ? `↩ ${d.atacante.nombre}: ${d.ataque.pagoHab.nombre || 'la habilidad'} no cuenta como usada${queHab ? ` — se le devolvió ${queHab.replace(/, ([^,]*)$/, ' y $1')}` : ''}${no2Flecha ? ` y ${no2Flecha} No2 de la flecha` : ''}${flechaVolvio ? ` · ${nomFlecha} vuelve` : ''}`
         : `↩ ${d.atacante.nombre}: el duelo cancelado no cuenta como ataque${deNo2}${flechaVolvio ? ` · ${nomFlecha} vuelve` : ''}`;
       if(typeof toast === 'function') toast(txt);
       if(typeof mesaLinea === 'function') mesaLinea(txt, 'recordatorio');

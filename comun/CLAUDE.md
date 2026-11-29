@@ -118,6 +118,11 @@ versión parecida en más de una, es candidato a juntar.
   `armarDoc`, `armarPublico`, `ultimoQueMeEscribio`, `publicosNoLeidos`, `conversaciones`, `mezclarEnMesa`…) probado en `pruebas.html`. El mapa
   no esconde nombres en una línea `publico` (js/29). Colecciones y reglas: `docs/workflow-firebase.md`. Sin sonido (queda para la música). Dudas:
   P285 (aplicada), P318; varias conversaciones a la vez: en la cola.
+  **Cómo se nombra a cada uno** (P392, 2026-11-29): `rotulo(persona)` → «Personaje (usuario)» (el primer personaje), «GM (usuario)» para el GM, el
+  usuario solo sin personaje; `nombreDe(uid, pers, guardado)` lo arma para un uid (si ya no está en la partida, el nombre guardado en el mensaje);
+  `otrosPersonajes` los que no entran en el rótulo. Lo usan todos los lugares (conversación, lista, ventana de mandar, aviso, Mesa, Crónica,
+  sugerencias de `/m`). `mesaHtml`/`publicoHtml`/`cronicaHtml` aceptan `pers` al final (sin él, las personas de la partida); al cambiar un nombre
+  (miembros o fichas) se redibuja la Mesa.
 - **`mesa-nuevas.js`** (`MesaNuevas`, 2026-11-26) — **qué líneas de la Mesa llegaron después de abrir la pantalla**: solo esas se animan en 3D, se
   resaltan y avisan (giro libre, el ojo). Se decide con lo que trae Firebase ANTES del filtro de cada pantalla (el mapa de un jugador muestra la Mesa
   vacía hasta tener los tokens y, sin esto, al llegar animaba las 30 viejas juntas): la primera carga y la copia local (`fromCache`) son viejas; una

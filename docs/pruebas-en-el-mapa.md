@@ -3753,3 +3753,11 @@ escondido su duelo aparte, y con el ojo prendido o apagado no se lo puede elegir
   escondido, el **Flash** de un creep contra un rival, **Enyetar** de un creep, y la **trampa de un creep** puesta en el cono de un personaje escondido
   (no tiene que avisar «a la vista de…»).
 - Que la marca «?» de la última posición se deje igual si el personaje entra en Sigilo mientras el GM tiene el ojo prendido.
+
+## 🕊️ «Personaje (usuario)» en los mensajes (2026-11-29, P392)
+
+Probado con clics en el mapa (GM y Jugador 1: secreto, `/r`, mensaje al grupo). Falta ver:
+- Lo mismo **en la ficha y en GM Tools** (es el mismo código, pero no se abrió ahí).
+- Un jugador con **dos personajes** (sale el primero y el otro debajo) y un **GM con una ficha a su nombre** (sale «GM (usuario)» y, buscándolo en
+  `/m` por el personaje, la sugerencia lo muestra al costado). En «Claude · pruebas 2» no hay ninguno de los dos casos a propósito (un personaje por
+  jugador): probarlo en el clon de El origen cuando el dueño lo pida, o con una ficha de prueba que se borre después.

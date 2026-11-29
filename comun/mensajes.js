@@ -4,7 +4,7 @@
    mapa como en la ficha». Decisiones (a)–(g) en docs/cola-de-pruebas.md).
 
    Lo usan el mapa, la ficha y GM Tools (lo arranca mesaEscuchar, comun/mesa.js; dentro de los iframes del mapa no hace nada).
-   - Mandar: el 🕊️ al pie de la Mesa (ventanita con una casilla por persona: el GM y cada jugador, con sus personajes) o el comando
+   - Mandar: el 🕊️ al pie de la Mesa (ventanita con una casilla por persona, nombrada «Personaje (usuario)» o «GM (usuario)», P392) o el comando
      `/m Nombre texto` (también `/r`) en la caja de la Mesa, con autocompletado (nombres de personajes y de usuarios; elegir cualquiera
      lleva siempre a la persona). Se manda a la persona (uid), no al personaje.
    - Recibir: en la Mesa de quien lo recibe, con un color propio que brilla (mezclarEnMesa / mesaHtml, los dibuja comun/mesa.js); en la
@@ -36,6 +36,23 @@ const Mensajes = (() => {
       uid: m.uid, nombre: String(m.nombre || '?').trim() || '?', gm: m.gm === true,
       personajes: [...new Set(fs.filter(f => f.duenoUid === m.uid).map(f => String(f.nombre || '').trim()).filter(Boolean))],
     })).sort((a, b) => (b.gm - a.gm) || a.nombre.localeCompare(b.nombre, 'es'));
+  }
+  // Cómo se nombra a alguien en los mensajes (P392, 2026-11-29, dueño: «primero el nombre de su personaje y entre paréntesis el del usuario»):
+  // «Larry (ElSaulo)»; el GM, «GM (usuario)»; sin personaje, el usuario solo. Con más de un personaje, el principal: el primero de la lista (P392).
+  // Una sola regla para todo: la conversación, la lista, el aviso flotante, la Mesa, la Crónica y las sugerencias de /m.
+  function rotulo(p){
+    if(!p) return '?';
+    if(p.grupo) return p.nombre;
+    const n = String(p.nombre || '?');
+    if(p.gm) return `GM (${n})`;
+    return p.personajes && p.personajes.length ? `${p.personajes[0]} (${n})` : n;
+  }
+  // Los personajes que no entran en el rótulo (los demás de quien tiene más de uno; los del GM, todos).
+  const otrosPersonajes = p => !p || !p.personajes ? [] : p.gm ? p.personajes : p.personajes.slice(1);
+  // El nombre para mostrar de un uid: su rótulo si está en la partida; si no (se fue), lo que quedó guardado en el mensaje.
+  function nombreDe(uid, pers, alt){
+    const p = (pers || []).find(x => x && x.uid === uid);
+    return p ? rotulo(p) : (String(alt || '').trim() || '?');
   }
   // 📣 Todo el grupo (2026-11-24, P285.1): el mensaje público. No es una persona: va a la Mesa de todos (colección `tiradas`, desde 'publico').
   const GRUPO = '*grupo*';
@@ -141,8 +158,7 @@ const Mensajes = (() => {
   // → [{uid, nombre, msgs (de más viejo a más nuevo), noLeidos, ultima}] (la de lo más reciente primero).
   function conversaciones(lista, yo, pers){
     const conv = new Map();
-    const nombreDe = (uid, alt) => { const p = (pers || []).find(x => x.uid === uid); return p ? p.nombre : (alt || '?'); };
-    const de = (uid, alt) => { if(!conv.has(uid)) conv.set(uid, {uid, nombre: nombreDe(uid, alt), msgs: [], noLeidos: 0, ultima: 0}); return conv.get(uid); };
+    const de = (uid, alt) => { if(!conv.has(uid)) conv.set(uid, {uid, nombre: nombreDe(uid, pers, alt), msgs: [], noLeidos: 0, ultima: 0}); return conv.get(uid); };
     (lista || []).forEach(m => {
       if(!m) return;
       if(m.de === yo) (m.para || []).forEach((u, i) => de(u, (m.paraNombres || [])[i]).msgs.push(m));
@@ -165,32 +181,33 @@ const Mensajes = (() => {
     const pseudo = mios.filter(m => ms(m.cuando) >= desde).map(m => ({id: 'msj-' + m.id, _mensaje: true, data: () => ({...m, desde: 'mensaje', mensajeId: m.id})}));
     return [...docs, ...pseudo].sort((a, b) => hora(b) - hora(a));
   }
-  const tambienPara = (m, yo) => (m.para || []).map((u, i) => u === yo ? null : (m.paraNombres || [])[i] || '?').filter(Boolean);
-  // La fila de la Mesa de un mensaje secreto: uno que me llegó o uno que mandé yo.
-  function mesaHtml(t, yo){
+  const tambienPara = (m, yo, pers) => (m.para || []).map((u, i) => u === yo ? null : nombreDe(u, pers, (m.paraNombres || [])[i])).filter(Boolean);
+  const paraTxt = (m, pers) => (m.para || []).map((u, i) => nombreDe(u, pers, (m.paraNombres || [])[i])).join(', ');
+  // La fila de la Mesa de un mensaje secreto: uno que me llegó o uno que mandé yo. `pers` (Mensajes.personas): para nombrar con el rótulo.
+  function mesaHtml(t, yo, pers){
     if(t.de === yo){
-      return `<div class="msj-mesa-tit">🕊️ Tu mensaje secreto para <b>${e((t.paraNombres || []).join(', ') || '?')}</b></div>` +
+      return `<div class="msj-mesa-tit">🕊️ Tu mensaje secreto para <b>${e(paraTxt(t, pers) || '?')}</b></div>` +
         `<div class="msj-mesa-txt">${e(t.texto)}</div>` +
         `<div class="msj-mesa-pie">🔒 Solo lo ven ustedes · tocá para abrir la conversación</div>`;
     }
-    const otros = tambienPara(t, yo);
-    return `<div class="msj-mesa-tit">🕊️ Mensaje secreto de <b>${e(t.deNombre || '?')}</b></div>` +
+    const otros = tambienPara(t, yo, pers);
+    return `<div class="msj-mesa-tit">🕊️ Mensaje secreto de <b>${e(nombreDe(t.de, pers, t.deNombre))}</b></div>` +
       `<div class="msj-mesa-txt">${e(t.texto)}</div>` +
       `<div class="msj-mesa-pie">🔒 Solo lo ves vos${otros.length ? ` (y ${e(otros.join(', '))})` : ''} · tocá para responder</div>`;
   }
   // La fila de la Mesa de un 📣 mensaje a todo el grupo (la ven todos).
-  function publicoHtml(t, yo){
-    return `<div class="msj-mesa-tit">📣 ${t.uid === yo ? 'Tu mensaje' : `<b>${e(t.jugador || '?')}</b>`} a todo el grupo</div>` +
+  function publicoHtml(t, yo, pers){
+    return `<div class="msj-mesa-tit">📣 ${t.uid === yo ? 'Tu mensaje' : `<b>${e(nombreDe(t.uid, pers, t.jugador))}</b>`} a todo el grupo</div>` +
       `<div class="msj-mesa-txt">${e(t.texto)}</div>` +
       `<div class="msj-mesa-pie">👥 Lo ven todos los de la partida · tocá para abrir la conversación del grupo</div>`;
   }
   // La tarjeta de la Crónica (el mapa la redibuja cada medio segundo: las animaciones arrancan en negativo según la edad, así no vuelven a empezar).
-  function cronicaHtml(k, m, edad, queda){
+  function cronicaHtml(k, m, edad, queda, pers){
     const d = -Math.max(0, Number(edad) || 0) + 'ms';
     return `<div class="msj-cronica" data-mensaje-abrir="${e(m.de)}" data-mensaje-clave="${e(k)}" style="animation-delay:${d},${d};opacity:${queda < 1500 ? Math.max(0.15, queda / 1500) : 1}">
       <button type="button" class="momento-x" data-momento-cerrar="${e(k)}" title="Cerrar (el mensaje queda en el 🕊️)">✕</button>
       <div class="msj-cronica-tit">🕊️ ¡Mensaje secreto!</div>
-      <div class="msj-cronica-de">de <b>${e(m.deNombre || '?')}</b></div>
+      <div class="msj-cronica-de">de <b>${e(nombreDe(m.de, pers, m.deNombre))}</b></div>
       <div class="msj-cronica-txt">${e(m.texto)}</div>
       <div class="msj-cronica-pie">🔒 Solo para vos · tocá para responder</div>
     </div>`;
@@ -221,8 +238,10 @@ const Mensajes = (() => {
   const noLeidosPub = () => publicosNoLeidos(listaPub(), yo(), vistoPub());
   const misPersonas = () => personas(miembros, fichas, yo());
   const persona = uid => misPersonas().find(p => p.uid === uid) || null;
-  const etiqueta = p => p ? p.nombre + (p.gm ? ' (GM)' : '') : '?';
-  const personajesTxt = p => p && p.personajes.length ? p.personajes.join(', ') : (p && p.gm ? 'GM' : 'sin personaje');
+  const etiqueta = rotulo;
+  // Debajo del rótulo: los otros personajes, si tiene más de uno (o los del GM).
+  const personajesTxt = p => { const o = otrosPersonajes(p); return o.length ? '🎭 ' + o.join(', ') : ''; };
+  const nombreUid = (uid, alt) => nombreDe(uid, misPersonas(), alt);
 
   function avisoReglas(){
     faltanReglas = true;
@@ -371,14 +390,21 @@ const Mensajes = (() => {
       else console.error('Mensajes: no se pudieron leer', err);
     });
   }
+  // Los rótulos («Larry (ElSaulo)») salen de miembros y fichas: si cambian, se redibuja la Mesa (solo si cambió algún nombre, no a cada guardado de ficha).
+  let claveNombres = '';
+  function nombresCambiaron(){
+    const k = JSON.stringify(misPersonas().map(p => [p.uid, rotulo(p)]));
+    redibujar();
+    if(k !== claveNombres){ claveNombres = k; if(typeof mesaRefiltrar === 'function') mesaRefiltrar(); }
+  }
   function escucharNombres(){
     fbDb.collection(fbRutaCampana('miembros')).onSnapshot(s => {
       miembros = s.docs.map(d => ({uid: d.id, nombre: d.data().nombre, gm: d.data().gm === true}));
-      redibujar();
+      nombresCambiaron();
     }, err => console.error('Mensajes: miembros', err));
     fbDb.collection(fbRutaCampana('fichas')).onSnapshot(s => {
       fichas = s.docs.map(d => ({duenoUid: d.data().duenoUid, nombre: d.data().nombre}));
-      redibujar();
+      nombresCambiaron();
     }, err => console.error('Mensajes: fichas', err));
   }
 
@@ -420,7 +446,7 @@ const Mensajes = (() => {
       primeraPub = false;
       if(nuevos.length){
         if(convAbierta && convSel === GRUPO && document.visibilityState === 'visible') marcarVistoPub();
-        else nuevos.forEach(m => avisarLlegada({uid: GRUPO, publico: true, nombre: m.jugador, texto: m.texto}));
+        else nuevos.forEach(m => avisarLlegada({uid: GRUPO, publico: true, nombre: nombreUid(m.uid, m.jugador), texto: m.texto}));
       }
       redibujar();
     }, err => console.error('Mensajes: no se pudieron leer los mensajes al grupo', err));
@@ -462,7 +488,7 @@ const Mensajes = (() => {
       if(convAbierta && convSel === m.de && document.visibilityState === 'visible') marcarLeidos(m.de);
       else{
         if(typeof window.mensajesCronica === 'function'){ try{ window.mensajesCronica(m); }catch(err){ console.error(err); } }
-        avisarLlegada({uid: m.de, nombre: m.deNombre, texto: m.texto});
+        avisarLlegada({uid: m.de, nombre: nombreUid(m.de, m.deNombre), texto: m.texto});
       }
     });
     if(nuevos.length) latirHasta = Date.now() + 2800;
@@ -581,7 +607,7 @@ const Mensajes = (() => {
       v.querySelector('.msj-para').innerHTML = `<label class="grupo ${grupo ? 'marcado' : ''}"><input type="checkbox" data-grupo="1" ${grupo ? 'checked' : ''}>` +
         `<span><span class="msj-quien">📣 Todo el grupo</span><br><span class="msj-pjs">Mensaje público: sale en la Mesa de todos (también del GM)</span></span></label>` +
         (ps.length ? ps.map(p => `<label class="${marcados.has(p.uid) && !grupo ? 'marcado' : ''}${grupo ? ' apagado' : ''}"><input type="checkbox" data-uid="${e(p.uid)}" ${marcados.has(p.uid) && !grupo ? 'checked' : ''}>` +
-        `<span><span class="msj-quien">🔒 ${e(etiqueta(p))}</span><br><span class="msj-pjs">${p.personajes.length ? '🎭 ' + e(p.personajes.join(', ')) : (p.gm ? 'el GM' : 'sin personaje')}</span></span></label>`).join('')
+        `<span><span class="msj-quien">🔒 ${e(etiqueta(p))}</span><br><span class="msj-pjs">${e(personajesTxt(p) || (p.gm || p.personajes.length ? '' : 'sin personaje'))}</span></span></label>`).join('')
         : '<div class="msj-nota">No hay nadie más en la partida.</div>');
       v.querySelector('.msj-todos').textContent = ps.length && ps.every(p => marcados.has(p.uid)) ? 'Desmarcar a todos' : 'Marcar a todos (secreto)';
       v.querySelector('.msj-todos').hidden = grupo;
@@ -674,7 +700,7 @@ const Mensajes = (() => {
     if(!v) return;
     const ps = misPersonas();
     const convs = conversaciones(lista(), yo(), ps);
-    if(convSel && convSel !== GRUPO && !convs.some(c => c.uid === convSel)) convs.push({uid: convSel, nombre: (persona(convSel) || {}).nombre || '?', msgs: [], noLeidos: 0, ultima: 0});
+    if(convSel && convSel !== GRUPO && !convs.some(c => c.uid === convSel)) convs.push({uid: convSel, nombre: nombreUid(convSel), msgs: [], noLeidos: 0, ultima: 0});
     const ta = v.querySelector('.msj-responder textarea');
     if(ta) borradorHilo[ta.dataset.conv || convSel] = ta.value;
     const nPub = noLeidosPub();
@@ -693,10 +719,10 @@ const Mensajes = (() => {
       if(enfocar) nta.focus();
     };
     if(convSel === GRUPO){
-      const ps = listaPub();
+      const ps = listaPub(), ps2 = misPersonas();
       hilo.innerHTML = `<div class="msj-hilo-cab"><b>📣 Todo el grupo</b> <span class="msj-l-pjs" style="display:inline;color:#d9b9cb">· público: sale en la Mesa de todos, también del GM</span></div>` +
         `<div class="msj-hilo-msgs">${ps.length ? ps.map(m => { const mia = m.uid === yo();
-          return `<div class="msj-burbuja pub ${mia ? 'mia' : 'suya'}">${mia ? '' : `<span class="msj-de">${e(m.jugador || '?')}</span>`}${e(m.texto)}<span class="msj-hora">${e(hora(m))}</span></div>`; }).join('')
+          return `<div class="msj-burbuja pub ${mia ? 'mia' : 'suya'}">${mia ? '' : `<span class="msj-de">${e(nombreDe(m.uid, ps2, m.jugador))}</span>`}${e(m.texto)}<span class="msj-hora">${e(hora(m))}</span></div>`; }).join('')
           : '<div class="msj-hilo-vacio">Todavía nadie le escribió al grupo. Escribí abajo.</div>'}</div>` +
         `<div class="msj-responder"><textarea maxlength="${TEXTO_MAX}" placeholder="Escribile a todo el grupo… (Enter manda, Shift+Enter baja de renglón)"></textarea><button type="button" class="msj-btn si msj-mandar-hilo">📣 Enviar</button></div>`;
       enganchar(hilo.querySelector('textarea'));
@@ -707,11 +733,11 @@ const Mensajes = (() => {
     if(!c){ hilo.innerHTML = `<div class="msj-inicio"><div>¿Qué querés mandar?</div><button type="button" class="msj-btn si msj-nuevo">🕊️ Mensaje secreto</button>` +
       `<button type="button" class="msj-btn grupo msj-nuevo-grupo">📣 Mensaje a todo el grupo</button><div>O elegí una conversación de la izquierda. En la Mesa también podés escribir <b>/m</b> y el nombre, o <b>/r</b> para responderle al último que te escribió.</div></div>`; return; }
     const p = persona(c.uid);
-    hilo.innerHTML = `<div class="msj-hilo-cab">Con <b>${e(p ? etiqueta(p) : c.nombre)}</b> <span class="msj-l-pjs" style="display:inline;color:#d9b9cb">· ${e(p ? personajesTxt(p) : '')}</span></div>` +
-      `<div class="msj-hilo-msgs">${c.msgs.length ? c.msgs.map(m => { const mia = m.de === yo(); const otros = mia ? (m.paraNombres || []).filter((n, i) => m.para[i] !== c.uid) : tambienPara(m, yo());
+    hilo.innerHTML = `<div class="msj-hilo-cab">Con <b>${e(p ? etiqueta(p) : c.nombre)}</b> ${p && personajesTxt(p) ? `<span class="msj-l-pjs" style="display:inline;color:#d9b9cb">· ${e(personajesTxt(p))}</span>` : ''}</div>` +
+      `<div class="msj-hilo-msgs">${c.msgs.length ? c.msgs.map(m => { const mia = m.de === yo(); const otros = mia ? (m.para || []).filter(u => u !== c.uid).map(u => nombreUid(u, (m.paraNombres || [])[m.para.indexOf(u)])) : tambienPara(m, yo(), ps);
         return `<div class="msj-burbuja ${mia ? 'mia' : 'suya'}">${otros.length ? `<span class="msj-tambien">${mia ? 'También a' : 'También para'}: ${e(otros.join(', '))}</span>` : ''}${e(m.texto)}<span class="msj-hora">${e(hora(m))}</span></div>`; }).join('')
         : '<div class="msj-hilo-vacio">Todavía no se mandaron nada. Escribí abajo.</div>'}</div>` +
-      `<div class="msj-responder"><textarea maxlength="${TEXTO_MAX}" placeholder="Responder a ${e(p ? p.nombre : c.nombre)}… (Enter manda, Shift+Enter baja de renglón)"></textarea><button type="button" class="msj-btn si msj-mandar-hilo">Enviar</button></div>`;
+      `<div class="msj-responder"><textarea maxlength="${TEXTO_MAX}" placeholder="Responder a ${e(p ? rotulo(p) : c.nombre)}… (Enter manda, Shift+Enter baja de renglón)"></textarea><button type="button" class="msj-btn si msj-mandar-hilo">Enviar</button></div>`;
     enganchar(hilo.querySelector('textarea'));
     if(c.noLeidos && document.visibilityState === 'visible') marcarLeidos(c.uid);
   }
@@ -739,15 +765,17 @@ const Mensajes = (() => {
     if(!sug){ sug = document.createElement('div'); sug.className = 'msj-sug'; document.body.appendChild(sug);
       sug.addEventListener('mousedown', ev => { const b = ev.target.closest('[data-sug]'); if(b){ ev.preventDefault(); elegirSug(Number(b.dataset.sug)); } }); }
     sug.innerHTML = '<div class="msj-sug-tit">🕊️ Mensaje secreto para… (↑↓ y Enter o Tab)</div>' + sugLista.map((c, i) => `<button type="button" data-sug="${i}" class="${i === sugI ? 'activa' : ''}">` +
-      `<span>${c.tipo === 'grupo' ? '📣 ' + e(c.nombre) : (c.persona.gm ? '👑 ' : '🎭 ') + e(rotuloSug(c.persona))}</span><span class="msj-sug-a">${c.tipo === 'grupo' ? 'público, lo ven todos' : ''}</span></button>`).join('');
+      `<span>${c.tipo === 'grupo' ? '📣 ' + e(c.nombre) : (c.persona.gm ? '👑 ' : '🎭 ') + e(rotulo(c.persona))}</span><span class="msj-sug-a">${e(sugAparte(c))}</span></button>`).join('');
     const r = input.getBoundingClientRect();
     sug.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 370)) + 'px';
     sug.style.bottom = (window.innerHeight - r.top + 6) + 'px';
     sug.style.top = 'auto';
   }
-  // «Larry (ElSaulo)»: sus personajes y, entre paréntesis, la persona; sin personajes, la persona sola (y «(GM)» si lo es).
-  function rotuloSug(p){
-    return p.personajes.length ? p.personajes.join(', ') + ' (' + p.nombre + ')' : p.nombre + (p.gm ? ' (GM)' : '');
+  // Al costado de la sugerencia: «público…» para el grupo; si se la encontró por un personaje que no está en el rótulo (otro de los suyos, o uno
+  // del GM), ese personaje, para que se entienda por qué salió.
+  function sugAparte(c){
+    if(c.tipo === 'grupo') return 'público, lo ven todos';
+    return c.tipo === 'personaje' && otrosPersonajes(c.persona).includes(c.nombre) ? '🎭 ' + c.nombre : '';
   }
   function elegirSug(i){
     const c = sugLista[i], input = sugInput;
@@ -791,7 +819,7 @@ const Mensajes = (() => {
         if(!p.persona){ avisar('Todavía nadie te mandó un mensaje secreto para responder: usá /m y el nombre.'); return; }
         if(!p.texto){ input.value = ''; abrirConversacion(p.persona.uid); return; }
         if(faltanReglas){ avisar(AVISO_REGLAS); return; }
-        enviar([p.persona.uid], p.texto).then(ok => { if(ok){ input.value = ''; avisar(`🕊️ Respuesta secreta para ${p.persona.nombre}`); } });
+        enviar([p.persona.uid], p.texto).then(ok => { if(ok){ input.value = ''; avisar(`🕊️ Respuesta secreta para ${rotulo(p.persona)}`); } });
         return;
       }
       if(p.persona && p.persona.grupo){
@@ -803,7 +831,7 @@ const Mensajes = (() => {
       if(!p.persona){ avisar('¿A quién? Escribí /m y las primeras letras del nombre (de la persona o de su personaje) y elegilo de la lista.'); mostrarSug(input); return; }
       if(!p.texto){ abrirMandar({para: [p.persona.uid]}); input.value = ''; return; }
       if(faltanReglas){ avisar(AVISO_REGLAS); return; }
-      enviar([p.persona.uid], p.texto).then(ok => { if(ok){ input.value = ''; avisar(`🕊️ Mensaje secreto para ${p.persona.nombre}`); } });
+      enviar([p.persona.uid], p.texto).then(ok => { if(ok){ input.value = ''; avisar(`🕊️ Mensaje secreto para ${rotulo(p.persona)}`); } });
     }, true);
   }
 
@@ -825,14 +853,18 @@ const Mensajes = (() => {
 
   // Para las pruebas y las capturas armadas con datos en memoria (no escribe nada): carga mensajes como si hubieran llegado.
   function _cargar(lst, o){
-    if(o && o.publicos){ o.publicos.forEach(m => { const ya = pubs.has(m.id); pubs.set(m.id, m); if(!ya && o.nuevos && m.uid !== yo()) avisarLlegada({uid: GRUPO, publico: true, nombre: m.jugador, texto: m.texto}); }); redibujar(); }
+    if(o && o.publicos){ o.publicos.forEach(m => { const ya = pubs.has(m.id); pubs.set(m.id, m); if(!ya && o.nuevos && m.uid !== yo()) avisarLlegada({uid: GRUPO, publico: true, nombre: nombreUid(m.uid, m.jugador), texto: m.texto}); }); redibujar(); }
     const nuevos = [];
     (lst || []).forEach(m => { const ya = msgs.has(m.id); msgs.set(m.id, m); if(!ya && o && o.nuevos && m.de !== yo()) nuevos.push(m); });
     alCambiar(nuevos);
   }
 
-  return {TEXTO_MAX, PARA_MAX, CRONICA_MS, AVISO_REGLAS, GRUPO, personas, candidatos, sugerencias, comando, parsear, fragmento, armarDoc, armarPublico,
-    ultimoQueMeEscribio, publicosNoLeidos, sinLeer, conversaciones, noLeidos, mezclarEnMesa, mesaHtml, publicoHtml, cronicaHtml,
+  return {TEXTO_MAX, PARA_MAX, CRONICA_MS, AVISO_REGLAS, GRUPO, personas, rotulo, otrosPersonajes, nombreDe, candidatos, sugerencias, comando, parsear, fragmento, armarDoc, armarPublico,
+    ultimoQueMeEscribio, publicosNoLeidos, sinLeer, conversaciones, noLeidos, mezclarEnMesa,
+    // Sin `pers`, con las personas de la partida (la Mesa y la Crónica las llaman así).
+    mesaHtml: (t, y, pers) => mesaHtml(t, y, pers === undefined ? misPersonas() : pers),
+    publicoHtml: (t, y, pers) => publicoHtml(t, y, pers === undefined ? misPersonas() : pers),
+    cronicaHtml: (k, m, edad, queda, pers) => cronicaHtml(k, m, edad, queda, pers === undefined ? misPersonas() : pers),
     iniciar, abrirMandar, abrirConversacion, abrirDesdePaloma, borrar, faltanReglas: () => faltanReglas, _cargar, yo,
     mesa: (docs, tope) => mezclarEnMesa(docs, iniciado ? lista() : [], yo(), tope)};
 })();

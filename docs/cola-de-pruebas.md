@@ -3393,11 +3393,18 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   brilla; el GM lo sigue viendo con el ojo; sin Sigilo, Lengua de fuego lo elige como siempre. La duda del clic a ciegas: P391. Lo que falta ver:
   `docs/pruebas-en-el-mapa.md`, «👁 El ojo es solo para mirar».
 
-- **⬜ en cola — 🕊️ En los mensajes, «Personaje (usuario)» en vez del usuario solo** (dueño, 2026-11-24, con captura del chat «Todo el grupo»):
+- **✅ hecho (2026-11-29) — 🕊️ En los mensajes, «Personaje (usuario)» en vez del usuario solo** (dueño, 2026-11-24, con captura del chat «Todo el grupo»):
   donde hoy dice el nombre del usuario (p. ej. arriba de cada mensaje del grupo, y en la lista de conversaciones), que aparezca primero el nombre
   de su personaje y entre paréntesis el del usuario: «Bizzante (copia) (Saulo.eche)». Si tiene más de un personaje, el principal (caso muy
   excepcional; «es una tarea pendiente revisar ciertas gestiones para usuarios con más de un personaje… cuando llegue el turno lo revisamos todo
   junto»). Si es el GM: «GM (nombre de usuario)». Igual que el «Larry (ElSaulo)» de las sugerencias de /m.
+  **Hecho:** una sola regla (`Mensajes.rotulo`, comun/mensajes.js) para la conversación (arriba de cada mensaje del grupo y en la cabecera de la
+  secreta), la lista de conversaciones, la ventana de mandar, el aviso flotante, la Mesa (de quién / para quién), la Crónica del mapa, los carteles
+  al mandar y las sugerencias de `/m`: «Blanco J1 (usuario)», «GM (usuario)», o el usuario solo si no tiene personaje. Con más de un personaje, el
+  primero (los demás se ven debajo); el GM con fichas propias sigue siendo «GM (usuario)» (dudas: P392). No esconde nada nuevo: el mapa no tapa
+  nombres en las líneas de mensajes (js/29). Probado con clics en «Claude · pruebas 2»: el GM le mandó un secreto a Jugador 1 con `/m`, Jugador 1
+  contestó con `/r`, y Jugador 1 le escribió a todo el grupo; se vio en el aviso flotante, la Crónica, la Mesa, la conversación y la lista de las dos
+  pantallas (los mensajes de prueba se borraron después). Pruebas automáticas: 1262 en verde.
 
 - **⬜ en cola — Probar: 🥷 el aviso «Seguís escondido» con una zona, una trampa y un creep escondido** (2026-11-24): con clics se probó solo un
   área (la Nova arcana) contra un personaje. Falta: una zona que pega poco (al entrar y en el Mantenimiento), una trampa, un creep escondido (el

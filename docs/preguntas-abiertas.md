@@ -3654,3 +3654,18 @@ podía elegir sin el ojo, pero con el ojo sí.
    antes: no pasa por el duelo aparte). ¿Tendría que ir aparte como un área? **Recomendación:** sí, más adelante (queda en la cola si se decide).
 
 **✅ Decidido (dueño, 2026-11-29):** «está bien que a un personaje escondido no se lo pueda atacar» (queda como se aplicó). **Barrido / Remolino:** «está bien que le peguen, e inclusive si le pegan se revela. Si esquiva no se revela». Además: «un personaje escondido que se aleja de un rival no debe ofrecer ataque de oportunidad». Lo segundo y lo tercero, a la cola.
+
+### P392 — 🕊️ «Personaje (usuario)» en los mensajes: el principal, el GM con personajes y lo que queda guardado (2026-11-29, Claude, al hacer la cola «Personaje (usuario)»)
+
+Los mensajes ahora nombran a cada uno como «Larry (ElSaulo)» (el personaje y, entre paréntesis, el usuario), el GM como «GM (usuario)» y a quien no
+tiene personaje con el usuario solo; la misma regla en la conversación, la lista de conversaciones, el aviso flotante, la Mesa, la Crónica y las
+sugerencias de `/m` (`Mensajes.rotulo`). Quedaron tres cosas decididas con lo recomendado:
+1. **Con más de un personaje, ¿cuál es el principal?** **Aplicado lo recomendado:** el primero de la lista de fichas de esa persona (el criterio más
+   simple que ya había: el orden en que las sugerencias de `/m` mostraban los personajes). Los demás se ven debajo del nombre, en la lista de
+   conversaciones y en la ventana de mandar («🎭 …»). **Alternativa:** el del token que tiene en el mapa abierto (lo que usa la cabecera del mapa),
+   que cambia según el mapa. Queda para cuando se revisen juntas las gestiones de quien tiene más de un personaje.
+2. **El GM que tiene fichas a su nombre** (personajes sin pasar a un jugador, como Larry en el clon antes de pasárselo al Jugador 3): **aplicado lo
+   recomendado:** «GM (usuario)» igual, como pidió el dueño. Si se lo busca en `/m` por el nombre de una de sus fichas, la sugerencia muestra al
+   costado ese personaje («🎭 Larry»), para que se entienda por qué salió. **Alternativa:** «Larry (usuario)» cuando el GM tiene personaje.
+3. **El nombre se arma al mostrarlo**, con los personajes de ahora (no se guarda en el mensaje): si alguien cambia el nombre de su personaje, los
+   mensajes viejos lo muestran con el nombre nuevo. Si la persona ya no está en la partida, se ve el nombre de usuario que quedó guardado.

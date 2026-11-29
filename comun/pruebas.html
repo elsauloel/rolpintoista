@@ -139,7 +139,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="no-visto.js?v=20261128ojo"></script>
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
-<script src="mensajes.js?v=20261124msj4"></script>
+<script src="mensajes.js?v=20261129rot"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -12301,6 +12301,27 @@ grupo('✉ Mensajes secretos');
     cierto(/data-mensaje-abrir="j1"/.test(c) && /animation-delay:-1200ms/.test(c) && /data-momento-cerrar="msj:9"/.test(c));
     const largo = 'x'.repeat(600) + 'FIN';   // P318.2: en la Crónica se lee entero
     cierto(/x{600}FIN/.test(M.cronicaHtml('msj:10', {...x, texto: largo}, 0, 9000)) && !/…/.test(M.cronicaHtml('msj:10', {...x, texto: largo}, 0, 9000)));
+  });
+  prueba('«Personaje (usuario)» (P392): el principal y el usuario; el GM, «GM (usuario)»; sin personaje, el usuario solo', () => {
+    const R = id => M.rotulo(P.find(p => p.uid === id));
+    igual([R('j1'), R('j2'), R('gm'), M.rotulo(M.personas([{uid: 'x', nombre: 'Solo'}], [], 'yo')[0]), M.rotulo(null)],
+      ['Blanco J1 (Ana)', 'Blanco J2 (Jugador Dos)', 'GM (Máster)', 'Solo', '?']);
+    const gmCon = M.personas([{uid: 'g', nombre: 'Máster', gm: true}], [{duenoUid: 'g', nombre: 'Larry'}], 'yo')[0];
+    igual([M.rotulo(gmCon), M.otrosPersonajes(gmCon), M.otrosPersonajes(P.find(p => p.uid === 'j2')), M.otrosPersonajes(P.find(p => p.uid === 'j1'))],
+      ['GM (Máster)', ['Larry'], ['Rata Ñandú'], []]);
+    igual([M.nombreDe('j1', P, 'ana-vieja'), M.nombreDe('ido', P, 'Se fue'), M.nombreDe('ido', P, '')], ['Blanco J1 (Ana)', 'Se fue', '?']);
+  });
+  prueba('«Personaje (usuario)» en la Mesa, la Crónica y las conversaciones (P392)', () => {
+    const x = {...m('9', 'j1', ['yo', 'j2'], 1), deNombre: 'Ana'};
+    cierto(/Mensaje secreto de <b>Blanco J1 \(Ana\)/.test(M.mesaHtml(x, 'yo', P)) && /y Blanco J2 \(Jugador Dos\)/.test(M.mesaHtml(x, 'yo', P)));
+    cierto(/Tu mensaje secreto para <b>Blanco J1 \(Ana\), GM \(Máster\)/.test(M.mesaHtml({...m('8', 'yo', ['j1', 'gm'], 1)}, 'yo', P)));
+    cierto(/<b>GM \(Máster\)<\/b> a todo el grupo/.test(M.publicoHtml({uid: 'gm', jugador: 'Máster', texto: 'hola'}, 'yo', P)));
+    cierto(/de <b>Blanco J1 \(Ana\)/.test(M.cronicaHtml('msj:9', x, 0, 9000, P)));
+    igual(M.conversaciones(lst, 'yo', P).map(c => c.nombre), ['Blanco J1 (Ana)', 'GM (Máster)']);
+  });
+  prueba('la sugerencia de /m usa el mismo rótulo (una sola regla)', async () => {
+    const src = await (await fetch('mensajes.js', {cache: 'no-store'})).text();
+    cierto(/e\(rotulo\(c\.persona\)\)/.test(src) && !/rotuloSug/.test(src) && /const etiqueta = rotulo;/.test(src));
   });
   prueba('las reglas: solo leen los lectores, el GM borra sin leer por el índice, y quien recibe solo se suma a leidoPor', async () => {
     const r = await (await fetch('../firebase/firestore.rules', {cache: 'no-store'})).text();

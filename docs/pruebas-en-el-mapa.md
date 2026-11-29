@@ -3819,3 +3819,16 @@ Probado con clics (Jugador 1 → GM en el mapa; la ficha y GM Tools mandando y t
 - Mandar con el botón **«Tirar»** en vez de Enter (es el mismo formulario; no se hizo el clic).
 - Que lo reciba un **jugador** (Jugador 2 o 3) con el globito y el aviso, y verlo en su «Todo el grupo» (se vio solo del lado del GM).
 - Un mensaje largo (más de 1000 letras): tiene que avisar y no mandar.
+
+## ☥ Revivir dentro de una zona cuenta como entrar; Titilando (2026-11-29, P401)
+
+Probado con clics («Prueba · General», GM y Jugador 1): Blanco J1 caído adentro de un Muro de fuego → el GM lo revive con ✚ → al cerrar el aviso
+«vuelve a pie» le sale «INVULNERABLE» y la línea de la Mesa, sin daño ni Quemadura; ya Titilando se cura +10 y se pone Bendecido y Vida extra (entran);
+caído adentro del Muro y de una zona amiga que da Bendecido → se revive solo con ✚ Revivir → el Muro no le hace nada y la Bendición le entra; la Abeja
+(sin Titilando) que entra al Muro sigue recibiendo el daño y la Quemadura como siempre. Falta ver con clics:
+- Volver con el **Ankh, la Llama de Fénix, el Pacto o el Revive** de otro jugador (pasan por el mismo lugar, pero no se hizo el clic).
+- Un **creep** revivido adentro de una zona de los jugadores (lo resuelve el GM) y una **invocación** (vuelve sin Titilando: la zona le pega).
+- Los **Pedos Tóxicos** con un invulnerable adentro: no tiene que haber duelo, solo el cartel (también en la tanda del Mantenimiento).
+- Una cura de **habilidad** o un **consumible** sobre alguien Titilando (las cuentas dicen que entran; se probó la cura a mano del token).
+- Que al irse el Titilando la zona le vuelva a pegar en su chequeo normal.
+

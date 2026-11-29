@@ -187,6 +187,7 @@ function zonaDueloAfectados(el){
     if(!cs.has(t.col + ',' + t.fila) || t.oculto || t.bajoTierra || !zonaAplicaA(el, t)) return;
     if(tokenFueraDeCombate(id)) return;
     if(alturaDe(el) === 'piso' && typeof vuelaToken === 'function' && vuelaToken(t)) return;
+    if(zonaInvulnerableFrena(el, t)) return;   // 🛡 Titilando / Invulnerable: no hay duelo (ni el 20 que mata), el cartel y nada más (P401)
     ids.push(id);
   });
   return ids;

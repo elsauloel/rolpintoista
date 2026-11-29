@@ -362,6 +362,36 @@ function zonaLeFalta(el, t){
   if(el.zonaEstado && !(el.zonaResueltos || []).includes(zonaClave(el, t))) return true;
   return false;
 }
+/* 🛡 Un invulnerable en una zona mala (cola 2026-11-29, dueño, P401: «cuando alguien revive queda titilando, así que los efectos negativos no lo afectan.
+   Entonces, por ejemplo, si alguien resucita y está parado en un muro de fuego, le aparece la notificación invulnerable»). Vale para TODA entrada o tanda
+   de una zona (entrar, volver a la vida adentro, el Mantenimiento, una zona que aparece encima, los Pedos): si quien está adentro es Invulnerable /
+   Titilando y la zona solo hace cosas malas (ZonaDetalle.soloNegativa: daño, un duelo para resistir, un estado malo), no se tira ni se pregunta nada:
+   el cartel «INVULNERABLE» sobre el token (js/121, para todas las pantallas) y una línea en la Mesa, una vez cada 8 s por zona y token. No se anota
+   en `zonaResueltos`: cuando se le va lo invulnerable, la zona le vuelve a tocar en su chequeo de siempre. Lo bueno (curas, luces, un estado bueno)
+   sigue como siempre: a un invulnerable sí le entra. → true si la frenó. */
+const zonaInvAvisados = new Map();   // `elId|tokenId` → ms del último aviso
+function zonaPolaridadEstado(el){
+  const e = zonaSpecDe(el);
+  if(!e || !e.nombre) return '';
+  const pre = EstadosAplicar.presetPorNombre ? EstadosAplicar.presetPorNombre(e.nombre) : null;
+  return String(e.polaridad || (pre && pre.polaridad) || '?');
+}
+function zonaInvulnerableFrena(el, t){
+  if(!el || !t) return false;
+  const est = (typeof confusionEstadosDe === 'function' ? confusionEstadosDe(t) : []) || [];
+  if(!Combatiente.titila(est)) return false;
+  const sup = typeof superficieSpec === 'function' ? superficieSpec(el) : null;
+  if(!ZonaDetalle.soloNegativa({dano: !!(el.zonaDano || el.zonaDanoDif || el.terrenoFuego), duelo: typeof zonaEsDuelo === 'function' && zonaEsDuelo(el), estado: zonaPolaridadEstado(el),
+    cura: typeof zonaCuraDe === 'function' && !!zonaCuraDe(el), luz: !!el.zonaLuz, superficie: !!(sup && sup.superficie)})) return false;
+  const id = zonaIdDe(t), k = el.id + '|' + id, ahora = Date.now();
+  if(num(zonaInvAvisados.get(k)) > ahora - 8000) return true;
+  zonaInvAvisados.set(k, ahora);
+  try{ if(typeof inmuneCartel === 'function') inmuneCartel(id, Combatiente.cartelInmune('Invulnerable')); }catch(err){ console.error('El cartel de invulnerable:', err); }
+  const titila = est.some(e => e && e.activo !== false && (e.titilando || /titil/i.test(String(e.nombre || '') + ' ' + String(e.detalle || ''))));
+  const linea = () => { try{ return mesaLinea(ZonaDetalle.invulnerableTxt(el.zonaNombre, zonaQuienPublico(t, true), titila), 'recordatorio'); }catch(err){} };
+  try{ if(typeof zonaOcultaCon === 'function') zonaOcultaCon(t, linea); else linea(); }catch(err){ console.error('La línea de invulnerable:', err); }
+  return true;
+}
 // El id de un token (la clave en `tokens`): los objetos del token no lo llevan adentro (antes se leía t.id, que no existe, y el cartelito
 // de las zonas nunca aparecía — encontrado probando Pedos Tóxicos, 2026-10-02).
 function zonaIdDe(t){ for(const [id, x] of tokens) if(x === t) return id; return ""; }
@@ -371,6 +401,7 @@ let zonaBanner = null;  // {elId, tokenId, el, t, resultado} el que se está mos
 // `pisa` (el hielo): las casillas de esos pasos, en orden, con cuántos pasos dio después (`resto`): si se resbala, queda ahí.
 function zonaEncolar(el, t, pasos, pisa){
   if(zonaJuntar){ zonaJuntar.push(el.id); return; }   // ▶ al empezar el turno: va a la ventana «Empieza tu turno» (zonaInicioOfrecer)
+  if(zonaInvulnerableFrena(el, t)) return;   // 🛡 un invulnerable (Titilando) en una zona que solo hace daño o pone algo malo: el cartel y nada más (P401)
   if(typeof zonaEsDuelo === 'function' && zonaEsDuelo(el)){ zonaDueloPedir(el, t); return; }   // 💨 con duelo por token (los Pedos Tóxicos, js/112): sin cartel
   const id = zonaIdDe(t), n = Math.max(0, Math.round(num(pasos)));
   const ya = zonaCola.find(x => x.elId === el.id && x.tokenId === id);

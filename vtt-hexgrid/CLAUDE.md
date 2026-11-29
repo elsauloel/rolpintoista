@@ -1238,6 +1238,15 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   (`inicioTurnoAplicar(…, true)`). Sin reglas nuevas (el GM ya escribe fichas y sus partes). Dudas: P390. Probado con clics en «Prueba · General»
   (sin el orden de turnos ni el inactivo: `docs/pruebas-en-el-mapa.md`).
 
+- **☥ Volver a la vida adentro de una zona = entrar; 🛡 un invulnerable en una zona mala no tira nada** (2026-11-29, dueño, P401; cambia P388 1):
+  `js/142-volver-en-zona.js` mira cada 500 ms quién está fuera de combate (`tokenFueraDeCombate`) y, al que pasa de caído a vivo
+  (`ZonaDetalle.volvieron`; al cargar no cuenta), la pantalla que lo resuelve (`zonaResuelvoYo`) le corre `zonaRevisarToken(t, false, false, false,
+  null)` (sin casilla de salida = entrar desde afuera), cuando no hay animación de resurrección (`resuFxOcupado`) ni aviso al centro hace 1,5 s
+  (tope 30 s). En js/08, `zonaInvulnerableFrena(el, t)` (desde `zonaEncolar` y `zonaDueloAfectados` de js/112): si es Invulnerable / Titilando
+  (`Combatiente.titila`) y la zona solo hace cosas malas (`ZonaDetalle.soloNegativa`, con `zonaPolaridadEstado`), no encola nada: `inmuneCartel`
+  «INVULNERABLE» y la línea `ZonaDetalle.invulnerableTxt` en la Mesa (una vez cada 8 s por zona y token; no anota `zonaResueltos`). Lo bueno sigue
+  como siempre. Probado con clics en «Prueba · General».
+
 ## Pendiente (más adelante)
 
 Alcance y movimiento; niebla; tiradas desde el token.

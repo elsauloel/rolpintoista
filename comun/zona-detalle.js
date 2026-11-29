@@ -12,6 +12,8 @@
      relojMuestra(q) (sin cero), relojQuien(el, porDefecto) / relojDeParse / relojDeTxt (quién cuenta: `relojModo`, `relojDe`), turnoBaja(el, o) (empieza
      su turno), rondaAlDia(el, mant), RELOJ_SIN «⏳ –» y relojSinPuede(el) (sin contador), relojComoTxt(el, o) (2026-11-28, «sin cero»)
    ZonaDetalle.entraDesdeAfuera(celdas, desde) → ¿un movimiento que termina adentro de la zona cuenta como ENTRAR? (💨 las zonas con duelo por token)
+   ZonaDetalle.volvieron(antes, ahora) → los ids que estaban fuera de combate y ya no (☥ volver a la vida adentro de una zona = entrar, P401)
+   ZonaDetalle.soloNegativa(z) → ¿la zona solo hace cosas malas? (🛡 a un invulnerable no le hace nada: ni se tira, P401); invulnerableTxt(zona, quien, titila)
    ZonaDetalle.html(m, {glosario, cargando}) → la tarjeta en HTML, con los términos del glosario marcados una sola vez (2026-11-22)
      ctx = {statLabel(id), estadoTexto(spec), elemento (del daño: 'fuego'…), elementoNombre ('fuego'), elementoRes ('al fuego'), quedan, quedanDe ('turnos de X' | ''), sinVencer,
             autor: {nombre, escondido, sinDato}, habilidad, descripcion, descripcionNo (por qué no se muestra), altura, cura: {cura, pulsos},
@@ -466,6 +468,27 @@ const ZonaDetalle = (() => {
     return !(celdas || []).some(c => c && c.col === desde.col && c.fila === desde.fila);
   }
 
+  /* ☥ Volver a la vida adentro de una zona cuenta como entrar (cola 2026-11-29, dueño, P388 → P401: «si alguien revive en una zona, es como si entrara a
+     esa zona»). Cada pantalla mira, de los tokens que maneja, si están fuera de combate (caídos, inconscientes, muertos); el que pasa de fuera a dentro
+     volvió (de cualquier forma: Ankh, Llama de Fénix, Pacto, ✚ Revivir, Revive, la vida a mano). `antes`/`ahora`: {id: true si está fuera de combate}.
+     Lo que no estaba en `antes` (recién visto: al cargar la página) no cuenta. → [ids]. */
+  function volvieron(antes, ahora){
+    if(!antes || !ahora) return [];
+    return Object.keys(ahora).filter(id => antes[id] === true && ahora[id] === false);
+  }
+  /* 🛡 ¿La zona solo hace cosas malas? (P401, dueño, 2026-11-29: «cuando alguien revive queda titilando, así que los efectos negativos no lo afectan…
+     le aparece la notificación invulnerable»). Un invulnerable (Invulnerable / Titilando) que entra o sigue en una zona así no tira nada: sale el cartel
+     «INVULNERABLE» y listo. Una zona que cura, ilumina, es una superficie o deja un estado bueno (o uno que no se sabe si es bueno) sigue como siempre.
+     z = {dano, duelo, estado: '' (no deja estado) | 'debuff' | 'buff' | otro, cura, luz, superficie}. */
+  function soloNegativa(z){
+    z = z || {};
+    if(z.cura || z.luz || z.superficie) return false;
+    if(z.estado && z.estado !== 'debuff') return false;
+    return !!(z.dano || z.duelo || z.estado === 'debuff');
+  }
+  const invulnerableTxt = (zona, quien, titila) =>
+    `🛡 ${zona || 'La zona'}: ${quien || 'alguien'} está ${titila ? 'Titilando (invulnerable)' : 'invulnerable'}, la zona no le hace nada`;
+
   /* ⏳ Dónde va el relojito, sobre un VÉRTICE (2026-11-28, dueño: «si está en el centro va a haber muchos casos en los que el contador lo tape un
      token… quizás en algún vértice en el perímetro de la zona puede ser mejor, porque un token inclusive lo permitiría dejar a la vista, o cualquier
      vértice dentro de la zona también»; P384). Un vértice es donde se juntan tres casillas; es del perímetro si alguna de esas tres queda fuera de la
@@ -506,7 +529,7 @@ const ZonaDetalle = (() => {
     return {turnos: t, venceMant: (Math.round(Number(mant)) || 0) + t};
   }
 
-  return {tiene, armar, entraDesdeAfuera, armarInerte, nombreInerte, notasInerte, cuandoEtiqueta, sinTiradaTexto, frenoDe, frenoCorto, html, turnosQuedan, relojTexto, relojLugar, relojVertice, turnosCambio,
+  return {tiene, armar, entraDesdeAfuera, volvieron, soloNegativa, invulnerableTxt, armarInerte, nombreInerte, notasInerte, cuandoEtiqueta, sinTiradaTexto, frenoDe, frenoCorto, html, turnosQuedan, relojTexto, relojLugar, relojVertice, turnosCambio,
     relojMuestra, relojQuien, relojDeParse, relojDeTxt, turnoBaja, rondaAlDia, RELOJ_SIN, relojSinPuede, relojComoTxt, A_MANO};
 
 })();

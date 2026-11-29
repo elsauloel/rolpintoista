@@ -48,7 +48,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="tele-foco.js?v=20261129"></script>
 <script src="fx-escudo-humano.js?v=20261103eh"></script>
 <script src="hex-info.js?v=20261128sincero"></script>
-<script src="zona-detalle.js?v=20261128sincero"></script>
+<script src="zona-detalle.js?v=20261129volver"></script>
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="combatiente.js?v=20261128caido"></script>
@@ -13213,6 +13213,63 @@ grupo('❤ Sacar un estado desde el token deja el máximo de la ficha y del toke
     cierto(!/cambios\['resumen\.estados'\]/.test(f) && !/cambios\['resumen\.invocaciones'\]/.test(f) && !/runTransaction/.test(f));
     const mapa = await traer('../vtt-hexgrid/mapa.html');
     cierto(/js\/10-hud-y-vida\.js\?v=20261128(vidamax|caida|caido)"/.test(mapa));
+  });
+})();
+
+/* ---------- ☥ Volver a la vida adentro de una zona = entrar; 🛡 lo malo no le hace nada a un invulnerable; lo bueno sí (cola 2026-11-29, P401) ---------- */
+grupo('☥ Revivir dentro de una zona cuenta como entrar; Titilando: lo malo no le hace nada, lo bueno sí (2026-11-29, P401)');
+(() => {
+  prueba('ZonaDetalle.volvieron: solo los que estaban fuera de combate y ya no; lo recién visto (al cargar) no cuenta', () => {
+    igual(ZonaDetalle.volvieron({a: true, b: true, c: false, d: false}, {a: false, b: true, c: false, d: true, e: false}), ['a']);
+    igual(ZonaDetalle.volvieron(null, {a: false}), []);
+    igual(ZonaDetalle.volvieron({a: true}, null), []);
+  });
+  prueba('ZonaDetalle.soloNegativa: daño, duelo o un estado malo sí; una cura, una luz, una superficie o un estado bueno (o dudoso) no', () => {
+    igual([ZonaDetalle.soloNegativa({dano: true}), ZonaDetalle.soloNegativa({duelo: true}), ZonaDetalle.soloNegativa({estado: 'debuff'}), ZonaDetalle.soloNegativa({dano: true, estado: 'debuff'})], [true, true, true, true]);
+    igual([ZonaDetalle.soloNegativa({dano: true, estado: 'buff'}), ZonaDetalle.soloNegativa({estado: 'buff'}), ZonaDetalle.soloNegativa({dano: true, estado: '?'}), ZonaDetalle.soloNegativa({cura: true}),
+      ZonaDetalle.soloNegativa({dano: true, luz: true}), ZonaDetalle.soloNegativa({superficie: true, estado: 'debuff'}), ZonaDetalle.soloNegativa({}), ZonaDetalle.soloNegativa(null)], [false, false, false, false, false, false, false, false]);
+    igual(ZonaDetalle.invulnerableTxt('Muro de fuego', 'Blanco', true), '🛡 Muro de fuego: Blanco está Titilando (invulnerable), la zona no le hace nada');
+    igual(ZonaDetalle.invulnerableTxt('', '', false), '🛡 La zona: alguien está invulnerable, la zona no le hace nada');
+  });
+  const tit = Combatiente.estadoTitilando(estadosPresetFicha());
+  prueba('Titilando = invulnerable: frena los estados malos (con el cartel «INVULNERABLE»), deja entrar los buenos y la Vida extra', () => {
+    cierto(tit && tit.invulnerable && tit.titilando && Combatiente.titila([tit]));
+    igual(Combatiente.inmunidad([tit], {nombre: 'Quemadura', polaridad: 'debuff'}), 'Invulnerable');
+    igual(Combatiente.cartelInmune('Invulnerable'), 'INVULNERABLE');
+    const bend = (ESTADOS_PRESET.find(p => /^bendec/i.test(p.nombre)) || {nombre: 'Bendecido', polaridad: 'buff'});
+    igual(Combatiente.inmunidad([tit], {...bend, polaridad: 'buff'}), false);
+    const lista = [{...tit}];
+    const r = Combatiente.agregarEstado(lista, {...bend, polaridad: 'buff', turnos: 3});
+    cierto(r && r.ok && lista.some(e => e.nombre === bend.nombre), 'el buff entra');
+    const lm = [{...tit}], malo = Combatiente.agregarEstado(lm, {nombre: 'Quemadura', polaridad: 'debuff', turnos: 3});
+    cierto(malo && !malo.ok && malo.motivo === 'Invulnerable' && !lm.some(e => e.nombre === 'Quemadura'), 'el malo no entra');
+    const ve = Combatiente.vidaExtraEntra([tit], 10, 50);
+    igual(ve.suma, 10);
+    const conVe = Combatiente.sumarVidaExtra([tit], 10, {hpMax: 50});
+    cierto(conVe.some(e => /vida extra/i.test(String(e.nombre || '')) || e.excedente || e.excedenteVida), 'la Vida extra entra');
+  });
+  prueba('Titilando: la vida por turno que cura entra; la que daña, no', () => {
+    const regen = {nombre: 'Regeneración', polaridad: 'buff', turnos: 2, hpTurno: 3};
+    const veneno = {nombre: 'Veneno', polaridad: 'debuff', turnos: 2, hpTurno: -2, esVeneno: true};
+    const r = Combatiente.pasarTurnoEstados([{...tit}, regen, veneno]);
+    const ev = (r && r.eventos) || [];
+    igual(r.hp, 3);
+    cierto(ev.some(e => e.tipo === 'inmune' && e.nombre === 'Veneno'), 'el Veneno no le hace nada');
+    cierto(!ev.some(e => e.tipo === 'inmune' && e.nombre === 'Regeneración'), 'la Regeneración sí');
+  });
+  prueba('las curas no miran la invulnerabilidad (Combatiente.curaQueEntra, dueloCurar, la zona de curación)', async () => {
+    igual(Combatiente.curaQueEntra(20, 5, [tit]), 5);
+    const [t13, t70] = await Promise.all(['../vtt-hexgrid/js/13-tokens-portal-duelo.js', '../vtt-hexgrid/js/70-curacion.js'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
+    const ini = t13.indexOf('async function dueloCurar('), fin = t13.indexOf('\nasync function dueloCurarInv', ini);
+    cierto(ini > 0 && fin > ini && !/invulnerab|titila/i.test(t13.slice(ini, fin)));
+    cierto(!/invulnerab/i.test(t70));
+  });
+  prueba('el mapa: volver a la vida revisa las zonas como entrar (js/142) y un invulnerable en una zona mala no tira nada (js/08 y los Pedos, js/112)', async () => {
+    const [t142, t08, t112, mapa] = await Promise.all(['../vtt-hexgrid/js/142-volver-en-zona.js', '../vtt-hexgrid/js/08-mover-trampas-y-zonas.js', '../vtt-hexgrid/js/112-zona-duelo.js', '../vtt-hexgrid/mapa.html'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
+    cierto(/ZonaDetalle\.volvieron\(volverZonaAntes, ahora\)/.test(t142) && /zonaRevisarToken\(t, false, false, false, null\)/.test(t142) && /zonaResuelvoYo\(t\)/.test(t142) && /resuFxOcupado\(\)/.test(t142));
+    cierto(/if\(zonaInvulnerableFrena\(el, t\)\) return;/.test(t08) && /function zonaInvulnerableFrena\(el, t\)/.test(t08) && /ZonaDetalle\.soloNegativa\(/.test(t08) && /inmuneCartel\(id, Combatiente\.cartelInmune\('Invulnerable'\)\)/.test(t08));
+    cierto(/if\(zonaInvulnerableFrena\(el, t\)\) return;/.test(t112));
+    cierto(/js\/142-volver-en-zona\.js\?v=/.test(mapa) && mapa.indexOf('js/142-volver-en-zona.js') > mapa.indexOf('js/125-resurreccion-fx.js'));
   });
 })();
 

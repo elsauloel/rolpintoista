@@ -146,6 +146,10 @@ versión parecida en más de una, es candidato a juntar.
 - **`tele-foco.js`** (`TeleFoco`, 2026-11-29) — las cuentas de la cámara durante la tele de un teletransporte, puras: `vistaPara({puntos, ancho, alto,
   vista, margen?, zoomMin?})` (centrada entre la salida y la llegada, con el mismo zoom si entran; si no, se aleja lo justo), `casiIgual`, `interpolar`
   (el viaje de una vista a otra) y `suave`. Lo usa el mapa (vtt-hexgrid/js/141); probado en `pruebas.html`.
+- **`zona-detalle.js`, volver y el invulnerable** (2026-11-29, P401): `ZonaDetalle.volvieron(antes, ahora)` (los ids que estaban fuera de combate y ya
+  no; lo recién visto no cuenta), `soloNegativa({dano, duelo, estado: ''|'debuff'|'buff'|otro, cura, luz, superficie})` (¿la zona solo hace cosas
+  malas?) e `invulnerableTxt(zona, quien, titila)`. Los usa el mapa (vtt-hexgrid/js/142 y js/08). Lo positivo (curas, buffs, Vida extra, Regeneración)
+  no mira la invulnerabilidad: `Combatiente.inmunidad` frena solo los `debuff` y la vida por turno negativa (probado en `pruebas.html`).
 - **`grilla-dados.js`** — la grilla de dados estilo Roll20 (D4…D100 × 1–6)
   que se abre al costado del botón "🎲 Dados"; cada clic es una tirada
   libre que se publica en la Mesa.

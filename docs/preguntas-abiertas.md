@@ -3592,7 +3592,7 @@ el Meteoro, la Tormenta, el Barrido / Remolino, el Salto aplastante y los golpes
 entrar, al empezar el turno y al pasar de ronda); de las trampas (no las dispara aunque lo arrastren encima, y si otro la dispara no lo alcanza) y de las
 auras (el Silencio del Tótem de silencio, los estandartes, la Calavera y lo que se da «a los aliados al lado»: el Mate, la Campana, el Orbe del custodio,
 el Muro de escudos). Es un solo criterio para todo el mapa. Quedaron elegidas estas cosas:
-1. **Al volver a la vida cuenta como uno más desde el próximo chequeo normal**, sin que nada se le dispare al instante por haber vuelto: una zona le pega
+1. **Al volver a la vida cuenta como uno más desde el próximo chequeo normal**, sin que nada se le dispare al instante por haber vuelto (**cambiado el 2026-11-29, P401: las zonas sí se le disparan al volver, como si entrara**): una zona le pega
    al pasar de ronda (o al empezar su turno); lo que se mira todo el tiempo (el aura del tótem, el estandarte) le llega en uno o dos segundos. Si vuelve
    Titilando (invulnerable), el tótem le avisa que el Silencio no le entra y se lo pone cuando se le va el Titilando.
 2. **Lo que lo cura o lo revive no cambia** (Revive, ✚ Revivir, Ankh, Llama, Pacto, curas dirigidas). Hoy ninguna habilidad de área revive; las áreas y
@@ -3819,3 +3819,27 @@ prioridad. Detalles que se decidieron para avanzar (todos con la opción recomen
 4. **Enter con la caja vacía:** no hace nada (antes decía «Fórmula no válida»). **Elegida.**
 5. **El texto gris de la caja vacía:** «Mensaje a todos o 2d6+3» (corto, para que entre entero en la caja del mapa); lo demás está en la ayuda que se
    abre al tocarla. **Elegida.**
+
+### P401 — ☥ Revivir dentro de una zona cuenta como entrar; Titilando: detalles (2026-11-29, Claude, al hacer la cola «☥ Revivir dentro de una zona cuenta como entrar»)
+
+Cuando alguien vuelve a la vida (cualquier forma: Ankh, Llama de Fénix, Pacto, ✚ Revivir, el Revive, la vida subida a mano) parado adentro de una zona,
+la zona se le dispara como si hubiera entrado desde afuera, una vez. Como vuelve Titilando (invulnerable), lo malo no le hace nada y le sale el cartel
+«INVULNERABLE»; lo bueno sí le entra. Esto cambia el punto 1 de la P388 («sin que nada se le dispare al instante»). Detalles que se eligieron para avanzar
+(todos con la opción recomendada; se cambian si el dueño prefiere otra):
+1. **Cuándo se dispara:** cuando terminó la animación de la resurrección y el jugador cerró el aviso «… vuelve a pie» (si no lo cierra, a los 30 s
+   igual), así el cartel «INVULNERABLE» no queda tapado. **Elegida.**
+2. **Un invulnerable en una zona que solo hace cosas malas** (daño, un duelo para resistir como los Pedos, un estado malo) **no tira nada**: ni
+   resistencia, ni el daño, ni el 20 que mata de los Pedos. Sale el cartel «INVULNERABLE» sobre el token y una línea en la Mesa («🛡 Muro de fuego:
+   X está Titilando (invulnerable), la zona no le hace nada»). Vale para toda entrada o tanda de una zona, no solo al revivir (entrar caminando, el
+   Mantenimiento, una zona que aparece encima). (Alternativa: hacerle tirar igual y que la invulnerabilidad frene después; se descartó porque es tirar
+   para nada.) **Elegida.**
+3. **No queda anotado como «ya resuelto»:** cuando se le va el Titilando, la zona le vuelve a tocar en su chequeo de siempre (al empezar su turno, en el
+   Mantenimiento, o al volver a entrar). **Elegida.**
+4. **Una zona que hace algo bueno y algo malo a la vez, o deja un estado que no se sabe si es bueno:** sigue como siempre (se tira y la
+   invulnerabilidad frena lo malo, con su cartel). **Elegida.**
+5. **La zona de curación:** cura por pulsos (al empezar el turno de quien la puso), no al entrar; al revivir adentro no cura en ese momento, le llega en
+   el próximo pulso. **Elegida** (es la misma lógica de entrar).
+6. **Quién la resuelve:** la pantalla que maneja al que volvió (un creep, el GM; un personaje o invocación, quien tiene el control o su dueño). Si el
+   jugador no está conectado cuando lo reviven, no se le dispara (igual que una zona al entrar). **Elegida.**
+7. **Una trampa armada** donde vuelve a la vida (no una zona): no se dispara (una trampa se dispara al pisarla). **Elegida.**
+

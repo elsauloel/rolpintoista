@@ -3911,7 +3911,7 @@ o cobrar recién después de elegir la casilla (habría que mover el cobro de la
 
 **✅ Decidido (dueño, 2026-11-29): «queda como está».**
 
-### P406 — ⚔ Cancelar una habilidad «como un ataque»: ¿se devuelve también el ataque del turno? (2026-11-29, Claude, al hacer la cola «Un creep que cancela una habilidad de ataque queda con el ataque del turno contado»)
+### P406 ✅ — ⚔ Cancelar una habilidad «como un ataque»: ¿se devuelve también el ataque del turno? (2026-11-29, Claude, al hacer la cola «Un creep que cancela una habilidad de ataque queda con el ataque del turno contado»)
 
 Una habilidad que cuesta «lo mismo que un ataque» (Pegar fuerte, Romper armadura, el Barrido, el Remolino…) cuenta como el ataque del turno apenas
 se paga. Al cancelarla se devolvían los No2, el SP y el cooldown, pero el ataque quedaba contado: el siguiente ataque costaba como un segundo.
@@ -3925,3 +3925,5 @@ se paga. Al cancelarla se devolvían los No2, el SP y el cooldown, pero el ataqu
    nada (ni No2 ni cooldown): ahora recuperan lo mismo que los demás.
 **Para confirmar:** ¿está bien que en el punto 2, con el PdG ya tirado, se siga ofreciendo «No cuenta»? (La alternativa: si ya se tiró algo, que el
 ataque quede contado sin preguntar, y que la pregunta sea solo por los No2 / SP / cooldown.)
+
+**✅ Decidido (dueño, 2026-11-29): «te tomo tu sugerencia»** — queda como está: «No cuenta» se sigue ofreciendo aunque el duelo ya haya tirado algo; lo decide la mesa.

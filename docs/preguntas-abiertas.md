@@ -4051,3 +4051,5 @@ Al programar «¿cuenta como escapado?» (cola, «🏃 Un creep que se va por un
 4. **No se pudo confirmar qué pasó en la partida del 23/11** (sus datos ya no se pueden leer desde acá). Los casos que fallaban: el de arriba (un creep
    que ya había cobrado en un combate anterior —por ejemplo el que escapó por un portal el 20/11— no aparecía), y el mapa en narrativo (no se anotaba).
    Si vuelve a pasar, anotar qué creep y si el mapa estaba en Combate.
+
+**Dueño (2026-11-29), punto 3:** «quiero que el GM tilde o destilde» (en el reporte de fin de combate, si cuenta como escapado). A la cola. Lo demás queda como se eligió.

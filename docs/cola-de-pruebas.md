@@ -3291,9 +3291,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   Probado con clics en «Prueba · General» (J1, J2 y GM): un estado propio de 470 letras («ver entera» → completo) y el Malviaje de floripondio (entero
   de entrada). Capturas `cola130/20-*` y `21-*`.
 
-- **⬜ en cola (más adelante) — 🧑 Que el personaje de un jugador diga qué clase / rol es** (dueño, 2026-11-24, de la pregunta 4 de las etiquetas):
-  hoy no lo dice en ningún lado; hace falta para abrir «+ Pasiva» con su rol ya marcado (y quizás para otras cosas).
-
+- **➡ pasada a la lista de diseño (2026-11-29) — 🧑 Que el personaje de un jugador diga qué clase / rol es** (dueño: «pasala a la lista de diseño»).
 - **✅ hecho (2026-11-26) — Probar: 🏷 «+ Pasiva» de una invocación y subir una pasiva con etiquetas de verdad** (2026-11-24, de las etiquetas de las pasivas):
   con clics se probó «+ Pasiva» en la ficha, en un creep de GM Tools (con su rol marcado) y en el asistente de personaje nuevo, y la ventana de
   «Subir a la biblioteca» con los botoncitos (sin subir). Falta ver «+ Pasiva» de una invocación y subir una pasiva de verdad (y borrarla después)
@@ -4039,6 +4037,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   lo que sube Hp.Max (estados, equipo/anillos, pasivas, Con) y todo lo que da Vida extra; ver si alguno está en el lado equivocado; y revisar si
   el equipo (anillo que sube la vida máxima) debería seguir la regla de la P386 (hoy la P404 lo dejó afuera). Traerle la lista al dueño.
 - **⬜ en cola — ☁ Nube de escena del GM desde Terreno y Formas (P416)** (dueño, 2026-11-29: «por ahora no. Ponelo al final de la cola y te digo»).
+- **⬜ en cola — 🌀 El GM tilda o destilda «Escapó» en el reporte de fin de combate** (dueño, 2026-11-29, P418 3: «quiero que el GM tilde o
+  destilde»): un creep vivo que quedó en el mapa entre combates no tiene que contar como escapado en cada combate si el GM no quiere.
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

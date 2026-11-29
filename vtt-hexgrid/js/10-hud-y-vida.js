@@ -522,6 +522,10 @@ async function danioPj(t, texto, ignoraDef, restaIgnorando, restaExtra, o){
     // ☥ Con más de una forma de volver (la Llama, el Pacto, un Ankh en el cinturón), no revive solo: queda en 0 y quien lo maneja elige con cuál
     // (dueño, 2026-11-20; js/98, volverPreguntar). Con una sola, como siempre.
     let fenix = false, elige = false, sacados = [];
+    // ❤ (P386 la B, 2026-11-29) La vida máxima sin lo que le sumaban los estados que se van (la ficha lo anota en `vidaEstados`): para volver
+    // con la Llama o el Pacto con la vida del máximo que le queda. Al irse los estados acá, la anotación se olvida (la próxima vez se vuelve a contar).
+    const maxSinEstados = () => Math.max(1, num(rs.hpMax) - num(datosEf && datosEf.vidaEstados));
+    const olvidarVidaEstados = () => { if(datosEf && datosEf.vidaEstados !== undefined) datosEf.vidaEstados = null; };
     if(previo > 0 && datos.hp <= 0){
       let cin = []; try{ cin = (partCin.exists && JSON.parse(partCin.data().json || '{}').cinturon) || []; }catch(e){}
       const formas = (Combatiente.revivirFenix(efectos, []) ? 1 : 0) + (datos.meta && datos.meta.pacto ? 1 : 0) + (cin.some(i => i && i.nombre === 'Ankh de Reencarnación' && num(i.unidades) > 0) ? 1 : 0);
@@ -529,7 +533,7 @@ async function danioPj(t, texto, ignoraDef, restaIgnorando, restaExtra, o){
     }
     if(!elige && previo > 0 && datos.hp <= 0){
       const q = Combatiente.revivirFenix(efectos, typeof estadosPresetFicha === 'function' ? estadosPresetFicha() : []);
-      if(q){ const lv = Combatiente.alVolver(q); sacados = lv.sacados; efectos.splice(0, efectos.length, ...lv.quedan); datos.hp = Math.max(1, num(rs.hpMax) || 1); datos.spGastado = 0; fenix = true; }   // ☥ al volver se van los estados (el mismo criterio que Combatiente.volverLimpio; acá la lista es la de la transacción)
+      if(q){ const lv = Combatiente.alVolver(q); sacados = lv.sacados; efectos.splice(0, efectos.length, ...lv.quedan); datos.hp = maxSinEstados(); olvidarVidaEstados(); datos.spGastado = 0; fenix = true; }   // ☥ al volver se van los estados (el mismo criterio que Combatiente.volverLimpio; acá la lista es la de la transacción)
     }
     // 😇 El Pacto (2026-10-28): si no lo levantó la llama, lo levanta el pacto: revive con un cuarto de la vida, Titilando, y el pacto se gasta.
     let pacto = false;
@@ -538,7 +542,8 @@ async function danioPj(t, texto, ignoraDef, restaIgnorando, restaExtra, o){
       const tit = Combatiente.estadoTitilando(typeof estadosPresetFicha === 'function' ? estadosPresetFicha() : []);
       if(tit) Combatiente.agregarEstado(efectos, tit);
       datos.meta.pacto = false;
-      datos.hp = Combatiente.pactoVida(rs.hpMax);
+      datos.hp = Combatiente.pactoVida(maxSinEstados());
+      olvidarVidaEstados();
       pacto = true;
     }
     // ☠ Cae (quedó en 0 y nada lo levantó): se le van los estados YA, en el golpe (2026-11-28, dueño: «que cuando mueran se le borren los estados
@@ -547,6 +552,7 @@ async function danioPj(t, texto, ignoraDef, restaIgnorando, restaExtra, o){
     let caidos = [];
     if(!fenix && !pacto && previo > 0 && datos.hp <= 0 && datosEf){
       const lv = Combatiente.alVolver(efectos); caidos = lv.sacados; efectos.splice(0, efectos.length, ...lv.quedan);
+      if(caidos.length) olvidarVidaEstados();
     }
     // Orbe de absorción (js/26): el daño mágico o elemental que llegó a la vida devuelve SP, una vez por turno.
     let absorbe = 0;

@@ -190,6 +190,7 @@ const FichaGuardado = (() => {
     sociales: [],
     efectos: [],
     efectosPersonalizados: [],
+    vidaEstados: null,   // ❤ P386 la B: lo que la vida trae sumado por los estados (FichaCalculo.vidaEstadosAlDia)
     invocaciones: [],
     // El catálogo de fábrica vive en comun/catalogo.js; lo subido por el grupo se suma desde la biblioteca.
     catalogo: typeof CATALOGO_BASE !== 'undefined' ? structuredClone(CATALOGO_BASE) : []   // el mapa no carga el catálogo
@@ -255,7 +256,22 @@ const FichaGuardado = (() => {
     }
     migrarDurabilidad(next.inventario);
     if(!next.bitacora.some(p => p.id === next.bitacoraActiva)) next.bitacoraActiva = next.bitacora[0].id;
+    vidaEstadosIniciar(next);
     return {S: next, tiposMigrados};
+  }
+  /* ❤ (P386 la B, 2026-11-29) Al cargar un personaje que todavía no anotó cuánto de su vida le dan los estados (o se le olvidó al caer), se anota
+     con lo que tiene ahora: la vida de este momento ya lo trae. Lo mismo con sus invocaciones. Así el primer estado que llegue o se vaya después
+     sube o baja la vida (FichaCalculo.vidaEstadosAlDia). */
+  function vidaEstadosIniciar(S){
+    try{
+      if(typeof FichaCalculo !== 'undefined' && FichaCalculo.vidaDeEstados && (S.vidaEstados === null || S.vidaEstados === undefined || !Number.isFinite(Number(S.vidaEstados))))
+        S.vidaEstados = FichaCalculo.vidaDeEstados(S);
+    }catch(err){ console.error('La vida de los estados (al cargar):', err); }
+    if(typeof InvCalculo === 'undefined' || !InvCalculo.vidaEstDe) return;
+    (S.invocaciones || []).forEach(inv => {
+      try{ const v = inv && inv.vidaEst; if(inv && !(v && Number.isFinite(Number(v.con)) && Number.isFinite(Number(v.hp)))) inv.vidaEst = InvCalculo.vidaEstDe({...inv, estados: Array.isArray(inv.estados) ? inv.estados : [], equipo: Array.isArray(inv.equipo) ? inv.equipo : []}); }
+      catch(err){ console.error('La vida de los estados (invocación, al cargar):', err); }
+    });
   }
   // Lo que la ficha completa cada vez que dibuja (renderAll): migraciones que se pueden correr de nuevo sin cambiar
   // nada, y los No2 llenos si todavía no se fijaron.
@@ -390,7 +406,7 @@ const FichaGuardado = (() => {
     inventario: ['inventario'],
     cinturon: ['cinturon'],
     habilidades: ['habilidades', 'pasivas', 'sociales'],
-    efectos: ['efectos', 'efectosPersonalizados'],
+    efectos: ['efectos', 'efectosPersonalizados', 'vidaEstados'],   // ❤ vidaEstados: lo que la vida trae sumado por los estados (P386 la B; viaja con ellos)
     invocaciones: ['invocaciones'],
   };
   const CLAVES_CON_PARTE = new Set([...Object.values(PARTES).flat(), 'catalogo']);
@@ -496,7 +512,7 @@ const FichaGuardado = (() => {
     return {...l, S};
   }
 
-  return {ESCALA_TIPOS, DEFAULT, CATALOGO_IDS, PARTES, CLAVES_CON_PARTE,
+  return {vidaEstadosIniciar, ESCALA_TIPOS, DEFAULT, CATALOGO_IDS, PARTES, CLAVES_CON_PARTE,
     migrarModsIt2, migrarObjIt2, migrarEstadoIt2, migrarObjEspecial, migrarEstadoEspecial,
     correrTiposTexto, migrarObjTipos, migrarEstadoTipos, mergeDeep,
     normalizar, completar, migrarDurabilidad, migrarHabsDeClase, huellaHab, baseDeClase,

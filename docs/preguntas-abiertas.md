@@ -3566,7 +3566,7 @@ estado o una pieza que lo subía (como la Con); (c) que lo que pasa del máximo 
 **Lo que eligió Claude (lo recomendado, no se cambió nada): (a)**, por coherencia con P355 y porque ahora se ve igual en todos lados. El dueño puede
 elegir (b) o (c).
 
-**✅ Decidido (dueño, 2026-11-29): la B** — cuando se va un estado que subía la vida máxima, la vida baja en la misma cantidad que subió el máximo (35/35 → 25/25), sin bajar de 1 por eso.
+**✅ Decidido (dueño, 2026-11-29): la B** — cuando se va un estado que subía la vida máxima, la vida baja en la misma cantidad que subió el máximo (35/35 → 25/25), sin bajar de 1 por eso. **Aplicado el 2026-11-29** (también sube al llegar; lo elegido, en P404).
 
 
 ### P387 ✅ — ☠ Al caer se van los estados: lo que quedó elegido (2026-11-28, Claude, al hacer «☠ Que al morir se borren los estados alterados»)
@@ -3872,3 +3872,19 @@ hecho (el 2026-10-10 se sacó el cuadradito de la barra «porque la moneda se us
 durante un duelo). Se arregló cambiándole el nombre a la del Golpe de suerte: **vuelven a aparecer** (probado con clics: el 🪙 abre «Repetir una
 tirada»). **Elegida:** dejarlos, como se había decidido. (Alternativa: si en estas siete semanas sin ellos el dueño prefiere el mapa sin esos dos
 botones, sacarlos a propósito.)
+
+### P404 — ❤ La vida que sigue a los estados de vida máxima: lo que quedó elegido (2026-11-29, Claude, al hacer «P386 la B»)
+Al irse un estado que subía la vida máxima, la vida baja lo mismo (la B de P386). Quedaron elegidas estas cosas, todas cambiables:
+1. **También sube al llegar.** Un estado de +10 de vida máxima le da +10 a la vida (50/50 → 60/60; herido 40/50 → 50/60). Si no, la cuenta no
+   daba pareja: 50/50 → 50/60 → se va → 40/50, el estado bueno le sacaba vida. (Antes: un personaje quedaba 50/60; un creep o una invocación llenos
+   quedaban llenos y heridos no subían.)
+2. **El piso es 1**, como se propuso: irse un estado no lo deja en 0. A uno que ya está en 0 (caído) no se le toca nada.
+3. **El equipo no entra**: ponerse o sacarse una pieza que da vida (y el estado que pone un ítem al equiparlo, o un anillo) sigue como siempre (el
+   personaje: la vida no cambia, el máximo sí; el creep y la invocación: lleno sigue lleno, si no se recorta). Tampoco las pasivas ni lo derivado.
+   Subir de nivel o la Con a mano, igual que antes. Si se quiere, el equipo podría seguir la misma regla.
+4. **Al volver de la muerte** la vida es la que da la forma de volver (la Llama, el Pacto, el Ankh, el Revive), medida ya sin los estados que se van;
+   no se le resta nada más. Al caer, los estados se van y no se le toca la vida (ya está en 0).
+5. **Lo que ya estaba puesto antes de este cambio**: la primera vez que se abre un personaje (o un creep, o una invocación) se anota que su vida ya
+   trae lo de los estados que tiene puestos. Si alguno tenía un estado de vida máxima puesto de antes (con la vida sin subir), al irse le va a bajar
+   la vida igual. Pasa una sola vez.
+6. **Un estado apagado** (sin sacarlo) cuenta como que se fue, y al prenderlo de nuevo, como que llegó.

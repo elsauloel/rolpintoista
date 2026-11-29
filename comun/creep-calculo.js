@@ -443,16 +443,30 @@ const CreepCalculo = (() => {
   function actualizarHpMaxPorCon(sc){
     const conEfectivo = num(sc.con) + modTotal(sc, 'con');
     const nuevoHpMax = Math.max(0, conEfectivo * 5 + modTotal(sc, 'hpmax'));
-    const estabaFull = num(sc.hp) >= num(sc.hpMax);
+    const viejo = num(sc.hpMax), ahora = vidaEstDe(sc), antes = vidaEstValida(sc.vidaEst);
+    // ❤ (P386 la B, 2026-11-29) lo que cambió por los estados sube o baja la vida lo mismo (Combatiente.vidaTrasMax); lo demás, como siempre
+    const dEst = antes ? vidaEstValor(ahora) - vidaEstValor(antes) : null;
+    sc.hp = Combatiente.vidaTrasMax(sc.hp, viejo, dEst, nuevoHpMax - viejo - (dEst || 0));
     sc.hpMax = nuevoHpMax;
-    sc.hp = estabaFull ? nuevoHpMax : Math.min(num(sc.hp), nuevoHpMax);
+    sc.vidaEst = ahora;
     sc.hpEquipo = modTotal(sc, 'hpmax');   // lo que ya quedó sumado (vidaAlDia)
   }
+  /* ❤ Lo que los estados le suman al máximo (P386 la B, 2026-11-29): {con, hp} de los estados que cuentan (Combatiente.cuentaParaVida: no lo del
+     equipo, los anillos ni lo derivado). `vidaEst` del creep es lo que su vida ya trae sumado por ellos (null = no se sabe todavía). */
+  function modDeEstados(x, stat){
+    const sin = {...x, estados: (x.estados || []).filter(e => !Combatiente.cuentaParaVida(e))};
+    return modTotal(x, stat) - modTotal(sin, stat);
+  }
+  function vidaEstDe(x){ return {con: modDeEstados(x, 'con'), hp: modDeEstados(x, 'hpmax')}; }
+  const vidaEstValor = v => num(v && v.con) * 5 + num(v && v.hp);
+  const vidaEstValida = v => v && typeof v === 'object' && Number.isFinite(Number(v.con)) && Number.isFinite(Number(v.hp)) ? v : null;
   /* ❤ La vida que dan el equipo, los estados y las pasivas, en vivo (2026-11-06, dueño: «la vida que dan los ítems tiene que aplicar a los creeps del
      mismo modo que a los jugadores y a las invocaciones»). `hpMax` sigue siendo la vida máxima guardada (la que ven y usan todos, y la que el GM puede
      escribir a mano); `hpEquipo` anota cuánto de Vida +N del equipo/estados/pasivas ya trae sumado. Si eso cambia (se pone o se saca una pieza, vence
      un estado, una plantilla que nunca lo sumó), se corrige la diferencia: a vida llena sigue llena; si no, solo se recorta lo que se pase.
-     La primera vez (sin `hpEquipo`): si su máximo ya es exactamente Con × 5 + lo del equipo, lo traía sumado; si no, no (le suma lo del equipo). */
+     La primera vez (sin `hpEquipo`): si su máximo ya es exactamente Con × 5 + lo del equipo, lo traía sumado; si no, no (le suma lo del equipo).
+     ❤ (2026-11-29, P386 la B) Lo que cambió por un ESTADO (Hp.Max o Con) sube o baja también la vida, lo mismo (`vidaEst`, Combatiente.vidaTrasMax):
+     un estado de Con que llega o se va recalcula el máximo entero (actualizarHpMaxPorCon). */
   function vidaAlDia(sc){
     if(!sc) return sc;
     const m = modTotal(sc, 'hpmax');
@@ -460,13 +474,16 @@ const CreepCalculo = (() => {
       const conEf = num(sc.con) + modTotal(sc, 'con');
       sc.hpEquipo = m !== 0 && num(sc.hpMax) === conEf * 5 + m ? m : 0;
     }
-    const dif = m - num(sc.hpEquipo);
-    if(dif){
-      const antes = num(sc.hpMax), lleno = num(sc.hp) >= antes && antes > 0;
-      sc.hpMax = Math.max(0, antes + dif);
-      sc.hp = lleno ? sc.hpMax : Math.min(num(sc.hp), sc.hpMax);
+    const ahora = vidaEstDe(sc), antes = vidaEstValida(sc.vidaEst);
+    if(antes && num(antes.con) !== ahora.con){ actualizarHpMaxPorCon(sc); return sc; }
+    const dif = m - num(sc.hpEquipo), dEst = antes ? ahora.hp - num(antes.hp) : null;
+    if(dif || dEst){
+      const viejo = num(sc.hpMax);
+      if(dEst === null){ const lleno = num(sc.hp) >= viejo && viejo > 0; sc.hpMax = Math.max(0, viejo + dif); sc.hp = lleno ? sc.hpMax : Math.min(num(sc.hp), sc.hpMax); }
+      else{ sc.hp = Combatiente.vidaTrasMax(sc.hp, viejo, dEst, dif - dEst); sc.hpMax = Math.max(0, viejo + dif); }
     }
     sc.hpEquipo = m;
+    sc.vidaEst = ahora;
     return sc;
   }
   function nitrosMax(sc){
@@ -952,7 +969,7 @@ const CreepCalculo = (() => {
     correrTiposTexto, migrarObjTipos, migrarCreepTipos, migrarObjEspecial, migrarHabPdg, migrarCreepEspecial, slotDe,
     danoTxt, fuentesEquipo, modTotal, estadosArmadura, aporteArmadura, defensaEfectiva, armadmgEfectiva, resElemental, critEfectivo, critDeEstados,
     statValor, estadoActivo, aportesMod, origenesMod, conSigno, statOrigenTxt, armadmgOrigenTxt, ataqueTxt, ataqueOrigenTxt,
-    defensaOrigenTxt, critOrigenTxt, armaduraOrigenTxt, modsAfectanHp, actualizarHpMaxPorCon, vidaAlDia, nitrosMax, actualizarNo2PorAgl,
+    defensaOrigenTxt, critOrigenTxt, armaduraOrigenTxt, modsAfectanHp, actualizarHpMaxPorCon, vidaAlDia, vidaEstDe, nitrosMax, actualizarNo2PorAgl,
     costoAtaque, costoAtaqueCon, habAtaque, costoNitrosHab, habPartes, habTextoMesa, costoHabTxt, pesoArma, costoParry, defensa, bloqueoValor, parryValor, parryExtra, pdgExtra, famExtra,
     fuerzaGolpeValor, costoContraataque, costoOportunidad, oportunidadPosible, sinOportunidad, tarjetaPublica, nombreGenerico, presupuesto, presupuestoTxt, presupuestoHtml, alcance, modoHab, bloqueoHab, ESTADOS_NITROS_MIGRAR, normalizar};
 })();

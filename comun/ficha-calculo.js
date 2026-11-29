@@ -366,7 +366,37 @@ const FichaCalculo = (() => {
     c = c || calcular(S);
     return Combatiente.iniFijoDe(((c.mods || {}).inifijo || []).map(m => ({nombre: m.origen, val: m.val})));
   }
-  return {iniFijo, IT2, GRUPOS, EXTRA, STAT_LIST, ATTR_LIST, MOD_TARGETS, STAT_LABEL, STAT_FULL, ES_ATTR,
+  /* ❤ La vida sigue a los estados que suben o bajan la vida máxima (2026-11-29, P386 la B, P404): lo que le suman al máximo los estados que
+     cuentan (Combatiente.cuentaParaVida: no lo del equipo, los anillos, las pasivas ni lo derivado), medido con el cálculo entero (con y sin ellos). */
+  function vidaDeEstados(S){
+    if(!S) return 0;
+    const con = calcular(S).final.hpmax;
+    const sin = calcular({...S, efectos: (S.efectos || []).filter(e => !Combatiente.cuentaParaVida(e))}).final.hpmax;
+    const d = Math.round(num(con) - num(sin));
+    return Number.isFinite(d) ? d : 0;
+  }
+  /* EL lugar común de un personaje y sus invocaciones: lo llama el guardado (comun/ficha-sesion.js, `o.vidaAlDia`) cada vez que esta pantalla cambió
+     sus estados. `S.vidaEstados` (en la parte de los estados, viaja con ellos) = lo que la vida ya trae sumado por los estados; si ahora suman otra
+     cosa, la vida sube o baja esa diferencia (Combatiente.vidaPorEstados: no baja de 1 por esto; a un caído no se le toca). null = no se sabe
+     (la primera vez, o se le fueron los estados al caer): solo se anota. Las invocaciones, con InvCalculo.vidaEstadosAlDia. → true si cambió
+     la vida o el máximo de alguien. */
+  function vidaEstadosAlDia(S){
+    if(!S) return false;
+    let cambio = false;
+    try{
+      const ahora = vidaDeEstados(S), antes = S.vidaEstados;
+      if(antes === null || antes === undefined || !Number.isFinite(Number(antes))) S.vidaEstados = ahora;
+      else if(ahora !== Number(antes)){
+        S.vidaEstados = ahora;
+        const h = Combatiente.vidaPorEstados(S.hp, ahora - Number(antes));
+        if(h !== num(S.hp)){ S.hp = h; cambio = true; }
+      }
+    }catch(err){ console.error('La vida de los estados (personaje):', err); }
+    if(typeof InvCalculo !== 'undefined' && InvCalculo.vidaEstadosAlDia)
+      (S.invocaciones || []).forEach(inv => { try{ if(InvCalculo.vidaEstadosAlDia(inv)) cambio = true; }catch(err){ console.error('La vida de los estados (invocación):', err); } });
+    return cambio;
+  }
+  return {vidaDeEstados, vidaEstadosAlDia, iniFijo, IT2, GRUPOS, EXTRA, STAT_LIST, ATTR_LIST, MOD_TARGETS, STAT_LABEL, STAT_FULL, ES_ATTR,
     SLOT_MAP, SLOT_LABEL, slotDe, SLOTS_DURABLES, SLOTS_ARMADURA, durableItem, esArmaduraItem, esEscudoItem, pierdeDefPorRotura, durMax, durActual, itemRoto, armRotaDe,
     pasivaCompras, jobTotal, modsDe, evalFormula, calcular, ranurasItem, mochilaUsadaDe, capMochilaDe, ranurasDeMasDe};
 })();

@@ -161,12 +161,35 @@ const InvCalculo = (() => {
   // Recalcula hpMax = con*5 + mods de Hp.Max (con efectivo, equipo y estados
   // incluidos, igual que la ficha y los creeps). Si estaba lleno, sigue
   // lleno con el nuevo máximo; si no, solo se recorta si se pasa.
+  // ❤ (2026-11-29, P386 la B) Lo que cambió por un ESTADO (Hp.Max o Con) sube o baja también la vida, lo mismo (Combatiente.vidaTrasMax, con
+  // `vidaEst` = lo que su vida ya trae sumado por los estados; null = no se sabe todavía: como antes).
   function actualizarHpMaxPorCon(inv){
     const conEfectivo = num(inv.con) + modTotal(inv, 'con');
     const nuevoHpMax = Math.max(0, conEfectivo * 5 + modTotal(inv, 'hpmax'));
-    const estabaFull = num(inv.hp) >= num(inv.hpMax);
+    const viejo = num(inv.hpMax), ahora = vidaEstDe(inv), antes = vidaEstValida(inv.vidaEst);
+    const dEst = antes ? vidaEstValor(ahora) - vidaEstValor(antes) : null;
+    inv.hp = Combatiente.vidaTrasMax(inv.hp, viejo, dEst, nuevoHpMax - viejo - (dEst || 0));
     inv.hpMax = nuevoHpMax;
-    inv.hp = estabaFull ? nuevoHpMax : Math.min(num(inv.hp), nuevoHpMax);
+    inv.vidaEst = ahora;
+  }
+  function modDeEstados(x, stat){
+    const sin = {...x, estados: (x.estados || []).filter(e => !Combatiente.cuentaParaVida(e))};
+    return modTotal(x, stat) - modTotal(sin, stat);
+  }
+  function vidaEstDe(x){ return {con: modDeEstados(x, 'con'), hp: modDeEstados(x, 'hpmax')}; }
+  const vidaEstValor = v => num(v && v.con) * 5 + num(v && v.hp);
+  const vidaEstValida = v => v && typeof v === 'object' && Number.isFinite(Number(v.con)) && Number.isFinite(Number(v.hp)) ? v : null;
+  /* ❤ El lugar común de las invocaciones (P386 la B): si lo que los estados le suman al máximo cambió desde la última vez (vino un estado de Hp.Max
+     o de Con, o se fue —por turnos, a mano, al volver—), recalcula el máximo y la vida con `actualizarHpMaxPorCon`. Sin anotación previa, solo
+     anota. Lo llama el guardado del personaje dueño (FichaCalculo.vidaEstadosAlDia). → true si cambió algo. */
+  function vidaEstadosAlDia(inv){
+    if(!inv || typeof inv !== 'object') return false;
+    const ahora = vidaEstDe(inv), antes = vidaEstValida(inv.vidaEst);
+    if(!antes){ inv.vidaEst = ahora; return false; }
+    if(num(antes.con) === ahora.con && num(antes.hp) === ahora.hp) return false;
+    const hp0 = num(inv.hp), max0 = num(inv.hpMax);
+    actualizarHpMaxPorCon(inv);
+    return num(inv.hp) !== hp0 || num(inv.hpMax) !== max0;
   }
 
   /* 🐝 Invocar (2026-11-20, dueño, con las abejas de Bizzante: «aparecían con menos HP que el máximo, algo así como el 75 %»): una invocación que
@@ -181,6 +204,7 @@ const InvCalculo = (() => {
     delete inv.turnosAgotados;   // ⏳ (2026-10-30)
     delete inv.caida;   // ☠ vuelve de pie: la próxima caída la limpia de nuevo (Combatiente.caerInvLimpio)
     if(num(inv.hpMax) > 0) inv.hp = num(inv.hpMax);
+    inv.vidaEst = vidaEstDe(inv);   // ❤ la vida llena ya trae lo de sus estados (P386 la B)
     inv.nitros = nitrosMax(inv);
     (inv.habilidades || []).forEach(x => { if(x) x.cdActual = 0; });
     return inv;
@@ -227,5 +251,5 @@ const InvCalculo = (() => {
   return {iniFijo, defensas, IT2_INV, ATTR_IDS_INV, INV_STAT_EXCLUIR, INV_DERIVADOS_POR_ATTR, INV_STAT_ATTR, INV_STATS_TIRADA_IDS, INV_STATS_HAB,
     fuentesEquipo, modTotal, aportesMod, estadosArmadura, aporteArmadura, defensaEfectiva, critEfectivo, estadoActivo, statValor,
     nitrosMax, habAtaque, pesoArma, defensa, bloqueoValor, parryValor, parryExtra, pdgExtra, famExtra, costoAtaque, costoAtaqueCon, costoNitrosHab, costoHabTxt, bloqueoHab, danoTxt, ataqueTxt, alcance,
-    modsAfectanHp, actualizarHpMaxPorCon, invocar, migrar, regenPasivas};
+    modsAfectanHp, actualizarHpMaxPorCon, vidaEstDe, vidaEstadosAlDia, invocar, migrar, regenPasivas};
 })();

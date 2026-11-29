@@ -1090,6 +1090,17 @@ versión parecida en más de una, es candidato a juntar.
   `soloEspecial` (el Cuero duro, los escudos de los anillos), como el tope (P357); siguen en su chip. `FichaResumen.resumen` publica esas dos marcas en
   `resumen.estados` (personaje e invocaciones): antes no iban, y Drenar vida (`dueloDrenarBase`, que mira el resumen) contaba el Cuero duro para el tope
   y no daba Vida extra. Un resumen viejo (sin las marcas) se arregla la próxima vez que se guarda la ficha.
+  ❤ **La vida sigue a los estados de vida máxima** (2026-11-29, P386 la B, P404): lo que un estado le suma al máximo (Hp.Max o Con) se lo suma a la
+  vida al llegar y se lo saca al irse (mínimo 1; un caído no se toca). Puras en `Combatiente`: `cuentaParaVida(e)` (no lo del equipo —`origenItem`,
+  `anillo`—, lo derivado ni lo apagado), `vidaPorEstados(hp, delta)`, `vidaTrasMax(hp, maxAntes, dEst, dOtro)` (con máximo guardado: lo demás, como
+  siempre) y `vidaEstadosOlvidar(quien)` (la llaman `caerLimpio` y `volverLimpio`: queda en null). **Un solo lugar por cada uno**: el personaje,
+  `FichaCalculo.vidaEstadosAlDia(S)` (con `vidaDeEstados(S)`: el cálculo con y sin esos estados), que llama el guardado (`FichaSesion.guardar` con
+  `o.vidaAlDia`, solo si esta pantalla cambió la parte `efectos` o `invocaciones`; la ficha y el mapa lo pasan) y que anota `S.vidaEstados` (en
+  la parte `efectos`, viaja con los estados; `FichaGuardado.vidaEstadosIniciar` lo anota al cargar si falta); las invocaciones,
+  `InvCalculo.actualizarHpMaxPorCon` / `vidaEstadosAlDia` con `inv.vidaEst` = {con, hp} (`invocar` lo anota); los creeps, `CreepCalculo.vidaAlDia` /
+  `actualizarHpMaxPorCon` con `sc.vidaEst` (un estado de Con que cambia recalcula el máximo entero). `danioPj` (vtt-hexgrid/js/10), al quitar los
+  estados en el golpe (caer, la Llama, el Pacto), vuelve con el máximo sin ellos y deja `vidaEstados` en null. La Ankh y el Pacto de
+  `FichaAcciones` miden el máximo después de sacar los estados. Pruebas en `pruebas.html`.
   **«Pasar un personaje a otro jugador»** (index.html, `pasarPersonaje`, 2026-11-28): cambia el dueño de sus tokens en el primer mapa y en todos los
   mapas guardados (`mapas/<id>/tokens`, salteando `_principal`); antes solo el primero, y lo que una habilidad le dejaba (la Vida extra de Drenar vida,
   `encolarPj` con el `duenoUid` del token) le llegaba al dueño de antes y quedaba sin aplicar.

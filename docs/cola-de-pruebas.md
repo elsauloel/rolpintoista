@@ -3955,7 +3955,20 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **⬜ en cola — 🛢 Revisar la mancha de aceite** (dueño, 2026-11-29): «hay alguna skill y alguna trampa que deja una mancha de aceite. No sé si
   tenemos diseñado visualmente la mancha de aceite, así que me gustaría pegarle una revisada a eso en algún momento». Ver qué la deja, cómo se ve hoy
   y proponer.
-- **⬜ en cola (primero) — ❤ Al irse un estado que subía la vida máxima, la vida baja lo mismo (P386 la B)** (dueño, 2026-11-29).
+- **✅ hecho (2026-11-29) — ❤ Al irse un estado que subía la vida máxima, la vida baja lo mismo (P386 la B)** (dueño, 2026-11-29).
+  *Resultado:* un solo criterio para personajes, invocaciones y creeps: lo que un estado le suma a la vida máxima (por Hp.Max o por Con) se lo suma
+  también a la vida **al llegar** y se lo saca **al irse**, venga de donde venga (a mano desde el ◎ o la ficha, por turnos en el Mantenimiento, al
+  volver). 50/50 → +10 → 60/60 → se va → 50/50; herido 55/60 → 45/50. Irse no lo deja en 0 por eso solo (queda en 1); a un caído no se le toca. No
+  cuentan lo que pone el equipo (`origenItem`, los anillos), las pasivas ni lo derivado: el equipo sigue como siempre. Que también suba al llegar es
+  lo que hace que la cuenta dé pareja (si no, un estado que se va dejaba al personaje con menos vida que antes de recibirlo): P404. Cada uno anota
+  cuánto de su vida ya trae por los estados (`vidaEstados` en la parte de los estados del personaje; `vidaEst` en las invocaciones y los creeps) y el
+  guardado del personaje (`FichaSesion.guardar` → `FichaCalculo.vidaEstadosAlDia`), `CreepCalculo.vidaAlDia` / `actualizarHpMaxPorCon` e
+  `InvCalculo.actualizarHpMaxPorCon` hacen la cuenta (`Combatiente.vidaPorEstados` / `vidaTrasMax`). La Vida extra no cambió.
+  Probado con clics en «Claude · pruebas 2», «Prueba · General» (GM y Jugador 1, con el mapa de los dos y la ficha del Jugador 1 abiertos a la vez):
+  Blanco J1 con un estado propio «+10 Hp.Max» creado desde el ◎ del token: 50/50 → 60/60 (ficha, token del GM y token del jugador iguales); sacado a
+  mano desde el ◎ → 50/50; con 55/60 → 45/50; con 1 turno, «⟳ Pasar de ronda» → 50/50. El Escudero (creep) con «+2 Con»: 60/60 → 70/70; 65/70 a mano
+  → 55/60; por turnos → 60/60. La Abeja de prueba (invocación del Jugador 1) con «+2 Con»: 30/30 → 40/40; 35/40 a mano → 25/30. Pruebas automáticas
+  1291/1291. `restaurar.js`: quedó igual. Lo que falta con clics, en `docs/pruebas-en-el-mapa.md`.
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

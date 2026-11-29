@@ -205,7 +205,15 @@ const FichaSesion = (() => {
     // próxima carga los correría otra vez.
     const juntos = !!(o.juntos && o.juntos());
     forzar = forzar || juntos;
-    const actuales = o.partes();
+    let actuales = o.partes();
+    // ❤ (P386 la B, 2026-11-29) Esta pantalla cambió los estados (o una invocación): la vida sigue a lo que suben o bajan la vida máxima
+    // (FichaCalculo.vidaEstadosAlDia, que da quien llama). Solo acá, con lo cambiado por esta pantalla: lo que llega de afuera ya viene al día.
+    if(o.vidaAlDia && (actuales.efectos !== f.ultimo.efectos || actuales.invocaciones !== f.ultimo.invocaciones)){
+      let cambio = false;
+      try{ cambio = !!o.vidaAlDia(); }catch(err){ console.error('La vida de los estados:', err); }
+      actuales = o.partes();
+      if(cambio && o.alVidaAlDia) try{ o.alVidaAlDia(); }catch(err){ console.error(err); }
+    }
     const listas = [];
     Object.entries(actuales).forEach(([parte, json]) => {
       if(json === f.ultimo[parte]){ delete f.sucias[parte]; if(f.debe) delete f.debe[parte]; return; }

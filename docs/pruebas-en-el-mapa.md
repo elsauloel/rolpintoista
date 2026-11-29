@@ -12,6 +12,16 @@
 > invocaciones —la del Jugador 1 vuela—, siete creeps de rol distinto, sólidos y lugar libre) y al terminar se vuelve a su foto con
 > `herramientas/mapa-general/restaurar.js` (ver `docs/memoria-claude.md`, «Dónde se prueba»).
 
+## ❤ La vida que sigue a los estados de vida máxima (2026-11-29, P386 la B, P404) — lo que falta con clics
+
+Probado con clics: un personaje (+10 Hp.Max: llega, a mano, herido, por turnos), un creep (+2 Con: llega, a mano herido, por turnos) y una invocación
+(+2 Con: llega, a mano herida). Falta:
+- [ ] **Un personaje con un estado de Con** (+2 Con) por clics (probado en las pruebas automáticas).
+- [ ] **Desde la ficha suelta**: sacar el estado con la ✕ del chip y con «Limpiar» (va por el mismo guardado; no se probó con clics).
+- [ ] **Desde GM Tools**: sacar un estado de Con de un creep con la ✕ de su tarjeta.
+- [ ] **Al caer y al volver** con un estado de vida máxima puesto (la Llama, el Pacto, el Ankh): la vida de la forma de volver, sin restar nada más.
+- [ ] **Una invocación por turnos** (el Mantenimiento de las invocaciones del Jugador 1).
+
 ## ☁ El estado «En la nube» (2026-11-29, P398) — lo que falta con clics
 
 - [ ] **Delatado:** atacar desde la nube → el ☁ pasa a gris con «Atacaste desde la nube…»; al moverse o pasar la ronda vuelve al de siempre.

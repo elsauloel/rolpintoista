@@ -112,10 +112,10 @@ const FichaAcciones = (() => {
     if(!it) return null;
     it.unidades = num(it.unidades) - 1;
     purgarSiAgotado(S, key, it.id);
+    Combatiente.volverLimpio(S, 'efectos', 'ankh');   // ☥ al volver se van los estados (el punto común: comun/combatiente.js) — antes de medir el máximo (P386 la B)
     const cc = FichaCalculo.calcular(S);
     const hpmaxAnkh = Number.isNaN(cc.final.hpmax) ? 0 : cc.final.hpmax;
     S.hp = Math.max(1, Math.floor(hpmaxAnkh * 0.25));
-    Combatiente.volverLimpio(S, 'efectos', 'ankh');   // ☥ al volver se van los estados (el punto común: comun/combatiente.js)
     ponerTitilando(S);
     return it.nombre;
   }
@@ -201,10 +201,10 @@ const FichaAcciones = (() => {
     if(id === 'pacto'){
       // 😇 El Pacto (2026-10-28): revive con un cuarto, Titilando, y se gasta.
       if(!(S.meta && S.meta.pacto)) return null;
+      Combatiente.volverLimpio(S, 'efectos', 'pacto');   // ☥ al volver se van los estados — antes de medir el máximo (P386 la B)
       const cp = FichaCalculo.calcular(S);
       S.meta.pacto = false;
       S.hp = Combatiente.pactoVida(Number.isNaN(cp.final.hpmax) ? 1 : cp.final.hpmax);
-      Combatiente.volverLimpio(S, 'efectos', 'pacto');   // ☥ al volver se van los estados
       ponerTitilando(S);
       return 'El Pacto';
     }

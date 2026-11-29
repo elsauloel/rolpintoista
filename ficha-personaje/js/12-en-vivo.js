@@ -345,6 +345,8 @@ function fichaOpcionesGuardado(f){
     partes: fichaPartesActuales, resumen: fichaResumen, nombre: fichaNombre, miniatura: fichaMiniaturaActual,
     juntos: () => tiposGuardarJunto, juntosListo: () => { tiposGuardarJunto = false; },
     alEstado: fichaEstadoAlDia, vigente: () => fichaVivo === f,
+    vidaAlDia: () => FichaCalculo.vidaEstadosAlDia(S),   // ❤ la vida sigue a los estados que suben la vida máxima (P386 la B)
+    alVidaAlDia: () => { try{ renderAll(); }catch(e){ console.error(e); } },
     alError: (err, primeraVez) => {
       if(primeraVez) toast(err.code === 'permission-denied'
         ? 'No se pudo guardar: la mesa no te deja modificar este personaje'

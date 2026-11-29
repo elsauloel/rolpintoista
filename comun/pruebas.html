@@ -51,12 +51,12 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zona-detalle.js?v=20261129volver"></script>
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
-<script src="combatiente.js?v=20261128caido"></script>
-<script src="creep-calculo.js?v=20261127unico2"></script>
+<script src="combatiente.js?v=20261129vidaest"></script>
+<script src="creep-calculo.js?v=20261129vidaest"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261126ve"></script>
 <script src="creep-duelo.js"></script>
-<script src="ficha-calculo.js?v=20261125sil"></script>
+<script src="ficha-calculo.js?v=20261129vidaest"></script>
 <script src="ficha-combate.js?v=20261122cola47"></script>
 <script src="estados-presets.js?v=20261126tope"></script>
 <script src="estados-aplicar.js?v=20261126tope"></script>
@@ -78,13 +78,13 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-botonera.js"></script>
 <script src="ficha-resumen.js?v=20261128vidamax"></script>
 <script src="ficha-sesion.js"></script>
-<script src="inv-calculo.js?v=20261128caida"></script>
+<script src="inv-calculo.js?v=20261129vidaest"></script>
 <script src="inv-botonera.js?v=20261127unico2"></script>
 <script src="inv-acciones.js"></script>
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261127unico2"></script>
-<script src="ficha-acciones.js?v=20261128caida"></script>
+<script src="ficha-acciones.js?v=20261129vidaest"></script>
 <script src="orden-turnos.js?v=20261126fin"></script>
 <script src="ficha-mantenimiento.js?v=20261128sinmarca"></script>
 <script src="estado-preguntas.js"></script>
@@ -1368,6 +1368,79 @@ prueba('❤ P354: a un personaje la Vida extra le llega con el tope (lo recibido
   // el «+ Estado» del selector: el texto del tope
   igual(SelectorEstados.textoAgregado({ok: true, que: 'acumulado', sumado: true, estado: {nombre: 'Vida extra'}, tope: {pedido: 6, suma: 0, tope: 25, queda: 25, recortado: true}}, 'hpturno'),
     'Vida extra +6, pero el tope es +25 (50 % de su máximo): quedó +25');
+});
+/* ---------- ❤ P386 la B (2026-11-29): la vida sigue a los estados que suben o bajan la vida máxima ---------- */
+prueba('❤ P386 la B: Combatiente.vidaPorEstados — sube lo mismo, baja lo mismo, no deja en 0 por eso y a un caído no lo toca', () => {
+  const C = Combatiente;
+  igual([C.vidaPorEstados(50, 10), C.vidaPorEstados(60, -10), C.vidaPorEstados(55, -10), C.vidaPorEstados(5, -10), C.vidaPorEstados(1, -3), C.vidaPorEstados(0, -10), C.vidaPorEstados(0, 10), C.vidaPorEstados(-2, 5), C.vidaPorEstados(30, 0)],
+    [60, 50, 45, 1, 1, 0, 0, -2, 30]);
+  // con el máximo guardado (invocaciones y creeps): sin saber lo de los estados, como siempre (lleno sigue lleno; si no, se recorta)
+  igual([C.vidaTrasMax(50, 50, null, 10), C.vidaTrasMax(40, 50, null, 10), C.vidaTrasMax(50, 60, null, -10), C.vidaTrasMax(55, 60, null, -10)], [60, 40, 50, 50]);
+  // lo de los estados sube y baja la vida; lo demás (equipo) sigue la regla de siempre
+  igual([C.vidaTrasMax(50, 50, 10, 0), C.vidaTrasMax(40, 50, 10, 0), C.vidaTrasMax(60, 60, -10, 0), C.vidaTrasMax(55, 60, -10, 0), C.vidaTrasMax(50, 50, 10, 5), C.vidaTrasMax(40, 50, 10, -15)],
+    [60, 50, 50, 45, 65, 45]);
+  // qué cuenta: no lo del equipo, los anillos, lo derivado ni lo apagado
+  igual([C.cuentaParaVida({nombre: 'X'}), C.cuentaParaVida({nombre: 'X', origenItem: 'i1'}), C.cuentaParaVida({nombre: 'X', anillo: true}), C.cuentaParaVida({nombre: 'X', derivado: true}), C.cuentaParaVida({nombre: 'X', activo: false}), C.cuentaParaVida(null)],
+    [true, false, false, false, false, false]);
+});
+prueba('❤ P386 la B: un personaje — +10 de vida máxima: 50/50 → 60/60 → se va → 50/50; 55/60 → 45/50; por Con igual; lo del equipo no cuenta; caído no se toca', () => {
+  const nuevo = () => { const d = structuredClone(FichaGuardado.DEFAULT); d.attrs.con = 10; d.efectos = []; d.catalogo = []; d.hp = 50; const S = FichaGuardado.normalizar(d).S; return S; };
+  const max = S => FichaCalculo.calcular(S).final.hpmax;
+  const mas10 = {id: 'e1', nombre: 'Robustez de prueba', polaridad: 'buff', turnos: 2, activo: true, mods: [{stat: 'hpmax', val: 10}]};
+  const S = nuevo();
+  const inicio = [max(S), S.hp, S.vidaEstados];
+  S.efectos.push(structuredClone(mas10)); const c1 = FichaCalculo.vidaEstadosAlDia(S);
+  const llego = [max(S), S.hp, S.vidaEstados, c1];
+  S.efectos = []; FichaCalculo.vidaEstadosAlDia(S);
+  const sefue = [max(S), S.hp];
+  S.efectos.push(structuredClone(mas10)); FichaCalculo.vidaEstadosAlDia(S); S.hp = 55; S.efectos = []; FichaCalculo.vidaEstadosAlDia(S);
+  const herido = [max(S), S.hp];
+  igual([inicio, llego, sefue, herido, FichaCalculo.vidaEstadosAlDia(S)], [[50, 50, 0], [60, 60, 10, true], [50, 50], [50, 45], false]);
+  // por Con (+2 Con = +10)
+  const T = nuevo(); T.efectos.push({id: 'c', nombre: 'Fortaleza', turnos: 1, activo: true, mods: [{stat: 'con', val: 2}]}); FichaCalculo.vidaEstadosAlDia(T);
+  const conLlego = [max(T), T.hp]; T.efectos[0].activo = false; FichaCalculo.vidaEstadosAlDia(T);
+  igual([conLlego, [max(T), T.hp]], [[60, 60], [50, 50]]);
+  // lo que pone un ítem al equiparlo no cuenta (como el equipo): 50/50 → 50/60
+  const U = nuevo(); U.efectos.push({id: 'i', nombre: 'Del anillo', origenItem: 'x', permanente: true, activo: true, mods: [{stat: 'hpmax', val: 10}]}); FichaCalculo.vidaEstadosAlDia(U);
+  igual([max(U), U.hp, U.vidaEstados], [60, 50, 0]);
+  // irse no lo deja en 0: 4/60 → 1/50; caído (0): queda en 0
+  const V = nuevo(); V.efectos.push(structuredClone(mas10)); FichaCalculo.vidaEstadosAlDia(V); V.hp = 4; V.efectos = []; FichaCalculo.vidaEstadosAlDia(V);
+  const W = nuevo(); W.efectos.push(structuredClone(mas10)); FichaCalculo.vidaEstadosAlDia(W); W.hp = 0; W.efectos = []; FichaCalculo.vidaEstadosAlDia(W);
+  igual([V.hp, W.hp, W.vidaEstados], [1, 0, 0]);
+  // sin anotación (un personaje de antes, o al caer): solo se anota, la vida no se toca
+  const X = nuevo(); X.vidaEstados = null; X.efectos.push(structuredClone(mas10)); FichaCalculo.vidaEstadosAlDia(X);
+  igual([X.hp, X.vidaEstados], [50, 10]);
+  // al caer se olvida (Combatiente.caerLimpio); viaja en la parte de los estados
+  const Y = nuevo(); Y.efectos.push(structuredClone(mas10)); FichaCalculo.vidaEstadosAlDia(Y); Y.hp = 0; Combatiente.caerLimpio(Y, 'efectos');
+  igual([Y.vidaEstados, JSON.parse(FichaGuardado.partes(Y).efectos).vidaEstados, FichaGuardado.PARTES.efectos.includes('vidaEstados')], [null, null, true]);
+});
+prueba('❤ P386 la B: una invocación y un creep — +10 Hp.Max o +2 Con: 50/50 → 60/60 → 50/50; 55/60 → 45/50; el equipo, como siempre', () => {
+  const abe = () => ({id: 'a1', nombre: 'Abeja', hp: 50, hpMax: 50, con: 10, fue: 4, agl: 4, des: 4, esp: 4, equipo: [], estados: [], habilidades: [], pasivas: []});
+  const mas10 = () => ({id: 'e1', nombre: 'Robustez de prueba', turnos: 2, activo: true, mods: [{stat: 'hpmax', val: 10}]});
+  const I = abe(); I.vidaEst = InvCalculo.vidaEstDe(I);
+  I.estados.push(mas10()); InvCalculo.actualizarHpMaxPorCon(I); const a = [I.hp, I.hpMax];
+  I.estados = []; const ch = InvCalculo.vidaEstadosAlDia(I); const b = [I.hp, I.hpMax, ch];
+  I.estados.push(mas10()); InvCalculo.vidaEstadosAlDia(I); I.hp = 55; I.estados = []; InvCalculo.vidaEstadosAlDia(I); const c = [I.hp, I.hpMax];
+  igual([a, b, c], [[60, 60], [50, 50, true], [45, 50]]);
+  const inv2 = InvCalculo.invocar(abe()); igual(inv2.vidaEst, {con: 0, hp: 0});
+  // creep: vidaAlDia (lo que llaman el mapa y GM Tools) anota la primera vez y después sigue a los estados
+  const sc = CreepCalculo.normalizar({nombre: 'R', con: 10, fue: 5, agl: 5, des: 5, esp: 5, hp: 50, hpMax: 50, equipo: []});
+  sc.estados = [mas10()]; CreepCalculo.vidaAlDia(sc); const d = [sc.hp, sc.hpMax];
+  sc.estados = []; CreepCalculo.vidaAlDia(sc); const e = [sc.hp, sc.hpMax];
+  sc.estados = [{id: 'c', nombre: 'Fortaleza', turnos: 1, activo: true, mods: [{stat: 'con', val: 2}]}]; CreepCalculo.vidaAlDia(sc); const f = [sc.hp, sc.hpMax];
+  sc.hp = 55; sc.estados = []; CreepCalculo.vidaAlDia(sc); const g = [sc.hp, sc.hpMax];
+  // herido y con un estado que llega: 40/50 → 50/60; el mismo por actualizarHpMaxPorCon (los caminos viejos): no se suma dos veces
+  sc.hp = 40; sc.estados = [mas10()]; CreepCalculo.actualizarHpMaxPorCon(sc); CreepCalculo.vidaAlDia(sc); const h = [sc.hp, sc.hpMax];
+  igual([d, e, f, g, h], [[60, 60], [50, 50], [60, 60], [45, 50], [50, 60]]);
+  // un creep cae: se olvida lo anotado y no se le toca la vida
+  const k = CreepCalculo.normalizar({nombre: 'K', con: 10, fue: 5, agl: 5, des: 5, esp: 5, hp: 50, hpMax: 50, equipo: []});
+  k.estados = [mas10()]; CreepCalculo.vidaAlDia(k); k.hp = 0; Combatiente.caerLimpio(k, 'estados'); const nulo = k.vidaEst; CreepCalculo.vidaAlDia(k);
+  igual([nulo, k.hp, k.hpMax], [null, 0, 50]);
+});
+prueba('❤ P386 la B: el guardado lo aplica cuando esta pantalla cambió los estados (FichaSesion.guardar → o.vidaAlDia)', async () => {
+  const [ses, f12, m11] = await Promise.all(['ficha-sesion.js', '../ficha-personaje/js/12-en-vivo.js', '../vtt-hexgrid/js/11-botonera-nueva.js'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
+  cierto(/o\.vidaAlDia && \(actuales\.efectos !== f\.ultimo\.efectos \|\| actuales\.invocaciones !== f\.ultimo\.invocaciones\)/.test(ses));
+  cierto(/vidaAlDia: \(\) => FichaCalculo\.vidaEstadosAlDia\(S\)/.test(f12) && /vidaAlDia: \(\) => FichaCalculo\.vidaEstadosAlDia\(getS\(\)\)/.test(m11));
 });
 prueba('📋 Ver el grupo del botín (2026-11-03): los lugares vacíos y a quién le sirve cada pieza', () => {
   const S = {inventario: [{nombre: 'Espada', tipoItem: 'arma_1m', equipado: true}, {nombre: 'Chaleco', tipoItem: 'armadura_blanda', equipado: true, mods: [{stat: 'def', val: 2}]}]};
@@ -3154,7 +3227,7 @@ prueba('💀 Un creep que cae por cualquier camino (P270, 2026-11-23): Combatien
 prueba('💀 GM Tools, el mapa, la ficha suelta y la Botonera nueva usan el mismo corte al caer (P270, 2026-11-23)', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js'), m09 = await leer('vtt-hexgrid/js/09-colocar-y-panel.js');
-  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=20261128armael');
+  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=20261129vidaest');
   cierto(/function renderAll\(\)\{\s*if\(typeof gmCaidasRevisar === 'function'\) gmCaidasRevisar\(\);/.test(g01), 'renderAll de GM Tools mira las caídas');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', antes\)/.test(g11) && /gmCaidasRevisar\(\);   \/\/ 💀 por si/.test(g11) && /mesaLinea\(txt, 'recordatorio'\)/.test(g11), 'GM Tools: el corte común, en el guardado y con la línea de la Mesa');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', hpAntes\)/.test(m09), 'modificarCreep del mapa');
@@ -11427,7 +11500,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const narr = await mundo({ini: {...ini, movidos: {}}, tokens, modo: 'narrativo'});
     igual([await narr.quietoAvisoHab('biz', {nombre: 'Dash', dashMapa: {}}), narr.preguntas.length], [true, 0]);
     // Los tres lugares que lo llaman, antes de cobrar: la Botonera (habilidad y Varita del blink), la invocación y las Acciones del creep.
-    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261128armael', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=20261126p311', {cache: 'no-store'})).text();
+    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261129vidaest', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=20261126p311', {cache: 'no-store'})).text();
     cierto((t11.match(/quietoAvisoHab\(/g) || []).length === 3 && /quietoAvisoHab\(e\[0\], h\)/.test(t12));
   });
   prueba('en el mapa (js/126): deshacer el primer movimiento de la ronda lo desanota; si ya se había movido antes, no', async () => {
@@ -11551,7 +11624,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     ini.movidos.j1 = [2];
     igual(m.quietoNoSumaTxt('j1', tokens.get('j1'), m.quietoFiltroAtaque(ballesta)), '🎯 Puntería certera +2: no suma — se movió en esta ronda · 🎯 Apuntada +2: no suma — se movió en esta ronda');
     // Lo usan js/13 (el cuadro) y js/11 (la 🔍); el cuadro del duelo lo muestra (comun/duelo.js).
-    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261128armael', {cache: 'no-store'})).text();
+    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261129vidaest', {cache: 'no-store'})).text();
     cierto(/quietoNoSumaTxt\(mio\.id, mio, quietoFiltroAtaque\(ataque\)\)/.test(t13) && /quietoLupaHtml\(id/.test(t11));
   });
 })();
@@ -13258,7 +13331,7 @@ grupo('❤ Sacar un estado desde el token deja el máximo de la ficha y del toke
     cierto(/InvCalculo\.modsAfectanHp\(tocado\.mods\)\) InvCalculo\.actualizarHpMaxPorCon\(inv\)/.test(f));
     cierto(!/cambios\['resumen\.estados'\]/.test(f) && !/cambios\['resumen\.invocaciones'\]/.test(f) && !/runTransaction/.test(f));
     const mapa = await traer('../vtt-hexgrid/mapa.html');
-    cierto(/js\/10-hud-y-vida\.js\?v=20261128(vidamax|caida|caido)"/.test(mapa));
+    cierto(/js\/10-hud-y-vida\.js\?v=2026112[89](vidamax|caida|caido|vidaest)"/.test(mapa));
   });
 })();
 

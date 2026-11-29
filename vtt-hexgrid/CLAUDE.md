@@ -2868,6 +2868,11 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   estandartes (js/53), la Calavera (js/52) y `aliadosAlLado` (js/26). Un camino nuevo que alcance a varios, que use este. Al volver a la vida cuenta desde
   el próximo chequeo normal. **`aliadosAlLado` es la de js/26** (`{id, t}`); la de la Patota se llama `patotaAliadosAlLado` (js/65: antes tenía el mismo
   nombre y la pisaba, y desde el 2026-10-21 el Muro de escudos, el Orbe, la Campana, el Mate y los Estandartes no encontraban aliados).
+- **🔁 Un nombre global no se repite entre archivos** (2026-11-29): todos los `js/*.js` del mapa (y lo de `comun/` que se carga suelto) comparten
+  los nombres; una `function` con el mismo nombre en otro archivo pisa sin aviso a la anterior. Pasó dos veces: `aliadosAlLado` (arriba) y
+  `renderRerollBoton` (la del 🧚 Golpe de suerte, js/39, pisaba la de la 🪙 Moneda, js/02, desde el 2026-10-12: el mapa no mostraba la 🪙 ni la 🃏
+  del rincón; ahora se llama `renderGolpeSuerteBoton`; P403). Lo vigila una prueba de `comun/pruebas.html` («🔁 Ningún archivo…») para el mapa,
+  la ficha, GM Tools y el generador de tiendas: antes de sumar una función nueva, un nombre propio (con el prefijo del archivo).
 - **💀 Un caído queda como cayó** (P257, dueño, 2026-11-21; la cuenta en comun/: `FichaMantenimiento`, `CreepAcciones`, `Combatiente.estaCaido`):
   «▶ Iniciar combate» no le llena los No2 (`combateNo2Llenos` saltea a `iniciativaFueraDeJuego`); al empezar su turno, al saltearlo y al pasar de ronda
   no recarga ni regenera nada (solo la cuenta para morir; un creep con la Llama de Fénix sí revive). **Al caer se le van los estados**: un personaje en

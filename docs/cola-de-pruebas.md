@@ -3818,8 +3818,20 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   **(2026-11-28)** Claude encontró dos: el del dueño del proyecto (en las reglas, en `comun/biblioteca.js`, `comun/aviso-propuestas.js` y tres documentos) y otro distinto en `docs/plan-paso4-etapa3.md` (¿de una cuenta de pruebas?). Propuesta: sacarlos ya de los documentos y dejar el del código por ahora. Dueño: «volver a ponerla al final porque ahora no tengo tiempo de ocuparme».
 - **⬜ en cola — 🧪 Probar con clics: lo del caído que faltó** (2026-11-28): Meteoro, Tormenta, Barrido / Remolino, Salto aplastante, una línea y el
   rayo con un caído al lado; un creep caído en una zona o trampa; Pedos / Nube tóxica y zonas al empezar el turno con orden de turnos; la Calavera con vela.
-- **⬜ en cola — 🔍 Revisar y probar con clics el error viejo arreglado: los Estandartes, el Mate, la Campana, el Orbe del custodio y el Muro de escudos** (dueño, 2026-11-28: «revisar el error viejo que arreglaste sobre los que no encontraban a ningún aliado») (2026-11-28): no encontraban
+- **✅ hecho (2026-11-29) — 🔍 Revisar y probar con clics el error viejo arreglado: los Estandartes, el Mate, la Campana, el Orbe del custodio y el Muro de escudos** (dueño, 2026-11-28: «revisar el error viejo que arreglaste sobre los que no encontraban a ningún aliado») (2026-11-28): no encontraban
   nunca a ningún aliado desde el 2026-10-21 (una pieza de la Táctica de enjambre los pisaba); arreglado al hacer «a un caído no lo afecta nada», falta verlos.
+  **Revisión:** se buscaron en el mapa, la ficha, GM Tools y el generador de tiendas todas las funciones y variables con el mismo nombre en dos
+  archivos (lo que causó el error). Quedaba **una más**: la del 🧚 Golpe de suerte (js/39) se llamaba igual que la de la 🪙 Moneda Re-Roll (js/02)
+  y la pisaba desde el 2026-10-12: en el mapa no aparecían la 🪙 Moneda ni la 🃏 wildcard brillantes de arriba. Arreglado (cambio de nombre; P403).
+  Prueba automática nueva: avisa si dos archivos de una misma pantalla declaran el mismo nombre (1287 en verde).
+  **Probado con clics** en «Claude · pruebas 2», «Prueba · General» (GM y Jugadores 1, 2 y 3; Blanco J3 caído, en 0, siempre al lado de Blanco J1):
+  🚩 Estandarte de la firmeza en J1 → J2 y la Abeja (al lado) reciben «🚩 Estandarte de la firmeza» (+2 Res.CC), J3 caído no; J2 se aleja → se
+  le va; el de la vanguardia (+1 Def, +1 PdG) llega a J2 a 2 casillas. 🧉 Matelisto: el cartel ofrece a la Abeja y a J2 (no a J3); J2 pasa de 6 a
+  8 No2. 🔔 Campana: 1 No2; le saca Pajaritos a J2 (a 2 casillas), al caído no. 🛡 Escudo de la falange en J1: con solo J3 caído con escudo al
+  lado, un golpe de 10 baja 6 (sin Muro); con J2 con escudo al lado sale «Muro de escudos (+2 Def)» y el mismo golpe baja 4. 🔮 Orbe del custodio
+  + Varita arcana: J1 gana el PdG.Esp contra el Hachero → «¿a quién cubrís?» con J1, las dos Abejas y J2 (no J3); J2 recibe «Escudo especial».
+  🪙/🃏: con una Moneda y una wildcard, aparecen arriba y el 🪙 abre «Repetir una tirada». restaurar.js: «quedó igual». Sin clics: los creeps
+  (`docs/pruebas-en-el-mapa.md`).
 - **✅ hecho (2026-11-29) — ☥ Revivir dentro de una zona cuenta como entrar (dueño, 2026-11-28, P388): «si alguien revive en una zona, es como si entrara a
   esa zona. Así que cualquier zona que se triggerea al entrar, también se triggerea cuando alguien revive en esa zona».
   **Dueño (2026-11-29), al aprobarla:** «hay que contemplar que cuando alguien revive queda titilando, así que los efectos negativos no lo afectan.

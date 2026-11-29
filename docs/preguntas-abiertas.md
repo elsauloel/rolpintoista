@@ -3859,3 +3859,13 @@ Sin ningún rival a la vista al lado, el Barrido / Remolino / Coletazo pregunta 
    **Elegida.**
 
 **Dueño (2026-11-29), punto 4:** «antes de que se ejecute cualquier acción vinculada al remolino, se tiene que responder si sí o no. Así que el paso no lo puede dar antes de responder». A la cola. Lo demás queda como se eligió.
+
+### P403 — 🪙 La Moneda y la 🃏 wildcard del rincón vuelven al mapa (2026-11-29, Claude, al revisar el error viejo de los aliados)
+
+Al buscar otros nombres repetidos como el que dejaba sin aliados a los Estandartes, el Mate, la Campana, el Orbe y el Muro de escudos, apareció
+uno más: desde el 2026-10-12 el Golpe de suerte tenía una pieza con el mismo nombre que la de la Moneda Re-Roll y la pisaba. Por eso, en el mapa,
+un jugador con una Moneda Re-Roll o una wildcard **no veía el botón brillante 🪙 / 🃏 arriba** (en la ficha suelta sí), aunque el diseño lo da por
+hecho (el 2026-10-10 se sacó el cuadradito de la barra «porque la moneda se usa con su botón brillante», y la fila «⚡ Entre tiradas» los esconde
+durante un duelo). Se arregló cambiándole el nombre a la del Golpe de suerte: **vuelven a aparecer** (probado con clics: el 🪙 abre «Repetir una
+tirada»). **Elegida:** dejarlos, como se había decidido. (Alternativa: si en estas siete semanas sin ellos el dueño prefiere el mapa sin esos dos
+botones, sacarlos a propósito.)

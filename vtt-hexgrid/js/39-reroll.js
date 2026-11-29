@@ -18,14 +18,16 @@ function rerollToken(){
   for(const t of tokens.values()) if(ok(t)) return t;
   return null;
 }
-function renderRerollBoton(){
+// (2026-11-29) se llamaba `renderRerollBoton`, igual que la de la Moneda en js/02, y la pisaba (se carga después): desde el 2026-10-12 el mapa no
+// mostraba la 🪙 Moneda brillante ni la 🃏 wildcard del rincón, ni ponía gris el botón sin moneda. Un nombre global no se repite entre archivos.
+function renderGolpeSuerteBoton(){
   if(typeof Flotantes === 'undefined' || !Flotantes.reroll) return;
   const t = rerollToken();
   if(!t){ Flotantes.reroll(null); return; }
   const id = idDeToken(t);
   Flotantes.reroll({mostrar: true, sub: `${nombreDe(t)}: que vos o un aliado repita una tirada y se quede con la mejor`, alClic: () => abrirReroll(id)});
 }
-setInterval(() => { try{ renderRerollBoton(); }catch(e){} }, 1500);
+setInterval(() => { try{ renderGolpeSuerteBoton(); }catch(e){} }, 1500);
 
 async function abrirReroll(tokenId){
   const yo = tokens.get(tokenId);

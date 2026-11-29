@@ -3251,6 +3251,27 @@ prueba('☠ A un caído no lo afecta nada (P387 5): el mapa usa un solo criterio
   igual(declaran, ['26-escudos.js'], 'una sola aliadosAlLado (la de la Patota se llama patotaAliadosAlLado)');
   cierto(/function patotaAliadosAlLado\(mio, centro, sin\)/.test(txt['65-patota.js']) && !/[^a]aliadosAlLado\(/.test(txt['65-patota.js'].replace(/patotaAliadosAlLado/g, '')), 'la Patota usa la suya');
 });
+// 🔁 Un nombre global no se repite entre archivos (2026-11-29): en el mapa, la ficha y GM Tools todos los archivos comparten el mismo espacio de nombres,
+// y una función declarada en dos archivos pisa sin aviso a la anterior (pasó con aliadosAlLado de la Patota —los Estandartes, el Mate, la Campana, el
+// Orbe y el Muro de escudos no encontraban aliados— y con renderRerollBoton del Golpe de suerte —el mapa dejó de mostrar la 🪙 Moneda y la 🃏 wildcard—).
+prueba('🔁 Ningún archivo del mapa, la ficha, GM Tools ni el generador de tiendas declara una función o variable global con el nombre de otro archivo', async () => {
+  const leer = async r => (await fetch(r, {cache: 'no-store'})).text();
+  const choques = [];
+  for(const pag of ['../vtt-hexgrid/mapa.html', '../ficha-personaje/ficha.html', '../gm-toolset/gm-tools.html', '../gm-toolset/vendor-generator.html']){
+    const base = pag.slice(0, pag.lastIndexOf('/') + 1), html = await leer(pag);
+    const srcs = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map(m => m[1].split('?')[0]).filter(u => !/^https?:/.test(u));
+    cierto(srcs.length > 5, `${pag}: no se encontraron sus archivos`);
+    const textos = await Promise.all(srcs.map(u => leer(base + u)));
+    const donde = new Map();   // nombre → [archivo]
+    textos.forEach((t, i) => t.split('\n').forEach(l => {
+      const m = l.match(/^(?:async\s+)?function\s*\*?\s*([\w$]+)\s*\(/) || l.match(/^(?:var|let|const|class)\s+([\w$]+)/);
+      if(!m) return;
+      const a = donde.get(m[1]) || []; if(!a.includes(srcs[i])) a.push(srcs[i]); donde.set(m[1], a);
+    }));
+    donde.forEach((a, n) => { if(a.length > 1) choques.push(`${pag.split('/').pop()}: ${n} (${a.join(', ')})`); });
+  }
+  igual(choques, [], 'nombres globales repetidos (el segundo pisa al primero: cambiarle el nombre a uno)');
+});
 prueba('🩸 GM Tools: la vida de un creep no baja de 0 (P292, 2026-11-24): «Daño» 999, el recuadro con −50 y un creep guardado en negativo', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js');

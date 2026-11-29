@@ -3841,3 +3841,11 @@ caído adentro del Muro y de una zona amiga que da Bendecido → se revive solo 
 - Una cura de **habilidad** o un **consumible** sobre alguien Titilando (las cuentas dicen que entran; se probó la cura a mano del token).
 - Que al irse el Titilando la zona le vuelva a pegar en su chequeo normal.
 
+
+## 🚩 Aliados de los Estandartes, el Mate, la Campana, el Orbe y el Muro de escudos (2026-11-29, P403)
+
+Probado con clics con personajes e invocaciones (ver la cola). Falta ver con clics:
+- Los mismos con **creeps**: un creep con un estandarte o un Escudo de la falange y otro creep al lado (lo hace la pantalla del GM), y un creep caído
+  al lado que no tiene que contar.
+- El **Orbe del custodio en un creep** (desde las Acciones del GM).
+- La **🃏 wildcard** del rincón al tocarla (se vio aparecer; se tocó solo la 🪙).

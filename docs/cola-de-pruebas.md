@@ -3859,7 +3859,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **⬜ en cola — 💬 Ayuda de comandos al tocar la caja de texto de la Mesa** (dueño, 2026-11-29): «en el menú de texto de la mesa, donde uno puede
   escribir para tirar los dados, al hacer clic en la caja de texto, que se despliegue un menú hacia arriba mostrando los comandos posibles: /m para
   mensaje (secreto o a todos), /r para responder… o que explique también ahí cómo se tiran dados, etcétera».
-- **⬜ en cola — 🩸 ¿El GM no vio la animación de Drenar vida de alguien escondido detrás de una nube?** (dueño, 2026-11-29, de la última sesión):
+- **✅ investigado (2026-11-29) — 🩸 ¿El GM no vio la animación de Drenar vida de alguien escondido detrás de una nube?** (dueño, 2026-11-29, de la última sesión):
   «mientras yo era máster, Larry, que estaba oculto para mí detrás de una nube, ejecutó drenar vida contra uno de mis personajes… el jugador… me dijo:
   uy, qué lindo, le estás poniendo mucha onda. Sin embargo, yo no vi esa animación». Qué hacer: (1) emular la situación en otra partida (alguien con
   Drenar vida, oculto tras una nube, contra un creep del GM) y ver si la animación no se ve o si fue una distracción; (2) si no se ve, por qué;
@@ -3868,6 +3868,13 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   revelara su ubicación, al estar realizando una acción hostil directa, por lo menos la animación de esa acción yo la tendría que haber visto. Así que
   hay que debatirlo, hilarlo fino»; (4) corroborar que la animación de Drenar vida (y las demás) la vean todos los usuarios, no solo los involucrados.
   Traerle al dueño lo encontrado y las opciones antes de cambiar reglas.
+  **Lo encontrado (2026-11-29, reproducido con clics en «Prueba · General», GM, Jugador 1 y Jugador 2):** no fue una distracción ni un error de la
+  animación. La animación de Drenar vida les llega a todas las pantallas, pero cada una la dibuja solo si ve a los dos tokens; adentro de una nube el GM
+  no ve al personaje (salvo con un creep pegado), así que no la ve. Sí le llegan el cuadro del duelo, la Crónica y la Mesa con el nombre. A la vista la
+  ven todos (GM, el que la usó y un tercero); en Sigilo también (atacar saca del Sigilo). La marca de «se delató al atacar» (js/82) no alcanza adentro
+  de una nube: la nube se mira primero (js/03 `tokenVisiblePorNiebla`); lo mismo para un creep en una nube que dispara (probado). Desde la niebla de
+  guerra, un creep que ataca queda a la vista de los jugadores (probado con una flecha). Sin cambios de código: falta la decisión del dueño, **P396**
+  (A recomendada: atacar desde una nube delata, como en la niebla de guerra).
 - **⬜ en cola — 🌀 Barrido / Remolino «contra el aire»** (dueño, 2026-11-29, P394): sin ningún rival visible al lado, que pregunte «No tenés ningún
   rival visible adyacente. ¿Querés ejecutarlo igual?» Sí / No; con Sí, gira igual (y le pega a un escondido que esté al lado, con su duelo aparte).
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final

@@ -3735,3 +3735,32 @@ objetivo, pero desde el bando de ESE rival (`escondidoParaBando`, js/03; la cuen
 5. Vale igual para personajes, invocaciones y creeps. **El ojo del GM no cuenta** (solo mira).
 
 **✅ Decidido (dueño, 2026-11-29): «está bien como está».**
+
+### P396 — ☁ Una acción hostil desde adentro de una nube: ¿delata y se ve la animación? (2026-11-29, Claude, al investigar la cola «¿El GM no vio la animación de Drenar vida de alguien escondido detrás de una nube?»)
+
+El dueño (sesión real): Larry, tapado para el GM por una nube, usó Drenar vida contra un creep; el jugador vio la animación de sangre y el GM no.
+«Si alguien hace una acción hostil directa detrás de la niebla de guerra, por ejemplo tirar una flecha o un hechizo de daño, su ubicación se revela.
+Con la nube debería pasar lo mismo, y más allá de si no se revelara su ubicación… por lo menos la animación de esa acción yo la tendría que haber visto.»
+
+**Qué pasa hoy (reproducido con clics en «Prueba · General», GM, Jugador 1 y Jugador 2):**
+- **No es un error de la animación:** la de Drenar vida (la de la Transfusión, js/92) les llega a todas las pantallas, y cada una la dibuja solo si ve
+  a los dos tokens (no delatar dónde está alguien). A la vista la ven el GM, el que la usó y un tercero. Las demás animaciones de habilidades (ondas,
+  Lanza arcana, gancho, tele) siguen la misma regla.
+- **Adentro de una nube** (la niebla de una varita o la Bomba de humo): el GM no ve al personaje (salvo con un creep pegado: adentro se ve a 1, P395),
+  así que no ve el chorro de sangre. Sí le llegan el cuadro del duelo, la tarjeta de la Crónica («Blanco J1 le saca vida a Warrior · Hachero») y las
+  líneas de la Mesa con el nombre: sabe quién y a quién, no dónde. Los jugadores, que ven a su compañero adentro, la ven entera.
+- **La marca de «se delató» no alcanza adentro de una nube:** al atacar a un creep, el personaje queda «delatado» (js/82: se lo ve en su casilla hasta
+  que se mueva o pase la ronda), pero la cuenta de si se lo ve (`tokenVisiblePorNiebla`, js/03) mira primero la nube y recién después la marca. Lo
+  mismo al revés: un creep adentro de una nube que le dispara a un jugador queda delatado y los jugadores igual no lo ven (probado).
+- **En Sigilo:** atacar saca del Sigilo (js/109), así que el GM lo ve y ve la animación entera.
+- **Niebla de guerra:** un creep que ataca desde la niebla queda delatado y los jugadores lo ven al toque (probado con una flecha del Tirador). Al GM la
+  niebla de guerra nunca le tapa a los personajes.
+
+**Opciones:**
+- **A (recomendada) — como la niebla de guerra:** una acción hostil directa desde adentro de una nube (atacar, una habilidad o un hechizo contra un
+  rival, dejar una zona) delata: se lo ve en esa casilla, adentro de la nube, hasta que se mueva o pase la ronda, y se ve la animación entera. Mientras
+  está delatado también se lo puede elegir de objetivo. Vale para personajes, invocaciones y creeps. Es coherente con la niebla de guerra y el Sigilo,
+  y el cambio es chico (la marca de delatado pasa a mirarse antes que la nube).
+- **B — la nube sigue escondiendo dónde está, pero la animación se ve:** el chorro sale de la nube (de su centro o de su borde más cercano al blanco)
+  sin marcar la casilla exacta. Se ve que alguien atacó desde la nube, no dónde está adentro.
+- **C — dejarlo como está:** la nube tapa todo; el GM se entera por el cuadro del duelo, la Crónica y la Mesa.

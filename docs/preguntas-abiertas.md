@@ -2630,7 +2630,7 @@ nombre, antes de que se delatara. Lo mismo pasaría con otros talismanes y anill
 2. **Lo que le pasa al escondido por esos talismanes** (Maldito de la Cabeza reducida, el +2 de la Botella): que vaya marcado como el resto del duelo
    oculto (lo ve solo su bando, o quien lo vea). **Recomendación:** sí.
 
-### P321 — 🙈 El escondido con dos duelos a la vez: ¿cuentan los 40 segundos? (2026-11-24, Claude)
+### P321 ✅ — 🙈 El escondido con dos duelos a la vez: ¿cuentan los 40 segundos? (2026-11-24, Claude)
 Probado con clics: la Lanza arcana de un creep le pegó en la misma línea a la Abeja de Blanco J1 (a la vista) y a Blanco J1 (escondido). Al
 Jugador 1 se le abrió primero el duelo de la Abeja; el de Blanco J1 quedó como botón abajo («Ver ejecución…»). Mientras resolvía el de la Abeja
 (tirar la Evasión, el dodge roll), pasaron los 40 segundos y la pantalla del GM tiró sola la Evasión de Blanco J1 («solo: no contestó»). Esta vez
@@ -2638,6 +2638,9 @@ salió bien (empató y ganó), pero el jugador no eligió su tirada.
 1. ¿Los 40 s tendrían que esperar mientras el jugador está resolviendo otro duelo (empezar a contar recién cuando se le abre el del escondido)?
    **Recomendación:** sí; y si pasa mucho más (2–3 minutos), que lo resuelva solo igual.
 2. ¿O alcanza con un aviso en su pantalla antes de que se cumplan (P287, punto 4, ya lo preguntaba)?
+
+**✅ Decidido (dueño, 2026-11-29): la recomendación** — los 40 s esperan mientras el jugador resuelve otro duelo (cuentan recién cuando se le abre el del escondido); pasados 2–3 minutos, se resuelve solo igual.
+
 
 ### ✅ P322 — 👁 Con «Revelar lo oculto» prendido, ¿los creeps «ven» al escondido? (2026-11-24, Claude)
 
@@ -4074,7 +4077,7 @@ archivar y borrar lo propio. Quedó así, mientras tanto (lo recomendado):
 
 **Dueño (2026-11-29), punto 8:** «sumarlo como atajo» (`/m GM texto`). A la cola. Lo demás queda como se eligió.
 
-### P420 — 😈 El aviso del diablito (y de los otros talismanes) contra un escondido, al final del turno: lo que se eligió (2026-11-29, Claude)
+### P420 ✅ — 😈 El aviso del diablito (y de los otros talismanes) contra un escondido, al final del turno: lo que se eligió (2026-11-29, Claude)
 Programado a pedido del dueño (cola: «que aparezca una mini explicación… pero que lo diga de última, al final del turno»). Lo que se eligió, con la
 recomendación de Claude; si algo no convence, se cambia:
 1. **Qué turno**: el turno en curso cuando se aplicó el golpe (el de quien atacó, casi siempre). Sin orden de turnos (narrativo), sale apenas la pantalla
@@ -4092,3 +4095,5 @@ recomendación de Claude; si algo no convence, se cambia:
 5. **Si el escondido tarda en contestar** (los 40 s) y el turno ya pasó cuando se aplica el daño, el aviso queda para el final del turno siguiente.
    **Recomendación:** está bien (es raro).
 6. **Al recargar la pantalla** antes de que salga, el aviso se recupera (hasta 2 horas). Si nunca termina el turno, a los 30 minutos sale igual.
+
+**✅ Decidido (dueño, 2026-11-29): «me parece bien tus recomendaciones»** (queda así: el daño/la cura entran en el momento; solo el aviso espera).

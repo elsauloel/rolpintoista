@@ -3438,7 +3438,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   («¡TE QUEMÓ!», 50 → 48). J2 no vio nada del escondido: solo «😈 El diablito quemó a Blanco J1: 2 de fuego» al final. Capturas en la carpeta de la
   prueba (cola189). Lo que no se probó con clics: `docs/pruebas-en-el-mapa.md`.
 
-- **⬜ en cola (revisar con tiempo) — ⏱ Responder P321: ¿los 40 s del duelo de un escondido esperan mientras el jugador resuelve otro duelo?**
+- **⬜ en cola (decidida 2026-11-29: la recomendación) — ⏱ Responder P321: ¿los 40 s del duelo de un escondido esperan mientras el jugador resuelve otro duelo?**
   (dueño, 2026-11-24: «ponela al final de la cola para revisarla con tiempo»). Recomendación: sí, y que pasados 2–3 minutos se resuelva solo igual.
 
 - **⬜ en cola — Probar: 👁 Revelar lo oculto con una invocación en Sigilo, con un personaje adentro de una nube y con un área tirada con el ojo

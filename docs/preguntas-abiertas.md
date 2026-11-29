@@ -3715,3 +3715,5 @@ Además (dueño, el mismo día): en **todo duelo aparte de un escondido** (área
 arriba del cuadro «🥷 Este duelo lo ves solo vos: <rival> no sabe dónde estás. Tirá tu Evasión para esquivar.» (o «Tirá Res.Esp para resistir»,
 «Elegí cómo defenderte (Evasión o Parry) y tirá», y en el Barrido «Si el golpe te entra, te revelás…»; a un creep escondido, el GM lo lee en
 tercera persona). No lo ve nadie más. Y ese duelo se le abre aunque esté mirando otro (antes quedaba en un botón).
+
+**Agregado (dueño, 2026-11-29):** «sí, quiero que se pueda hacer contra el aire. De última, que aparezca una notificación: "No tenés ningún rival visible adyacente. ¿Querés ejecutarlo igual?" Sí / No». A la cola.

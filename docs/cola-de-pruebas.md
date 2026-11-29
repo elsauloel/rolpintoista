@@ -3862,6 +3862,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   revelara su ubicación, al estar realizando una acción hostil directa, por lo menos la animación de esa acción yo la tendría que haber visto. Así que
   hay que debatirlo, hilarlo fino»; (4) corroborar que la animación de Drenar vida (y las demás) la vean todos los usuarios, no solo los involucrados.
   Traerle al dueño lo encontrado y las opciones antes de cambiar reglas.
+- **⬜ en cola — 🌀 Barrido / Remolino «contra el aire»** (dueño, 2026-11-29, P394): sin ningún rival visible al lado, que pregunte «No tenés ningún
+  rival visible adyacente. ¿Querés ejecutarlo igual?» Sí / No; con Sí, gira igual (y le pega a un escondido que esté al lado, con su duelo aparte).
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

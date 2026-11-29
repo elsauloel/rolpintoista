@@ -3907,6 +3907,13 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   (transparente → visible); **B** se quita la sombra (humo oscuro que se deshace hacia afuera; recomendada); **C** destello y onda; **D** se arma
   desde los bordes; **E** vidrio que se rompe. Cartel «👁 ¡Revelado!» arriba del token, como «Invulnerable», que sube y se desvanece. Con
   «reducir movimiento», solo aparece. Ofrecido: un video comparando dos o tres antes de elegir.
+- **⬜ en cola (primero) — 💬 Texto común en la caja de la Mesa = mensaje a todos** (dueño, 2026-11-29): «la caja de texto se puede usar para tipear
+  directamente un mensaje, apretar Enter, mandar a todos, sin ningún comando. Los comandos son para los mensajes secretos y para responder… que eso se
+  vea en los mensajes de la mesa, al igual que un mensaje que se envía desde el icono de la palomita. También un mensaje enviado desde la caja de texto
+  de la mesa se debe ver en el chat del icono de la palomita. Inclusive debe aparecer la notificación, el circulito rojo… para que la gente entienda
+  que entre todos los mensajes que hay en el log de la mesa hay un mensaje que es escrito y lo puede filtrar directamente accediendo desde el icono de
+  la palomita». Propuesta: lo que sea una tirada válida (`2d6+3`) se sigue tirando; cualquier otro texto sin comando sale como 📣 mensaje a todo el
+  grupo (el mismo de la paloma). Actualizar la ayuda de comandos (P399).
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

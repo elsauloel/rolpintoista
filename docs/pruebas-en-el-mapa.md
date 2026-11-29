@@ -3812,3 +3812,10 @@ Falta ver con clics:
 - Una **invocación** que ataca desde una nube, y una zona que deja alguien desde adentro de una nube (también delatan).
 - Un personaje **en Sigilo e invisible** adentro de una nube que ataca: queda a la vista entero hasta moverse.
 
+
+## 💬 Texto común en la caja de la Mesa = mensaje a todos (2026-11-29, P400)
+
+Probado con clics (Jugador 1 → GM en el mapa; la ficha y GM Tools mandando y tirando; la ayuda nueva y sin el botón cuadrado en las tres). Falta:
+- Mandar con el botón **«Tirar»** en vez de Enter (es el mismo formulario; no se hizo el clic).
+- Que lo reciba un **jugador** (Jugador 2 o 3) con el globito y el aviso, y verlo en su «Todo el grupo» (se vio solo del lado del GM).
+- Un mensaje largo (más de 1000 letras): tiene que avisar y no mandar.

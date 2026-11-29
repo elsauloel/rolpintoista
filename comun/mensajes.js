@@ -4,9 +4,10 @@
    mapa como en la ficha». Decisiones (a)–(g) en docs/cola-de-pruebas.md).
 
    Lo usan el mapa, la ficha y GM Tools (lo arranca mesaEscuchar, comun/mesa.js; dentro de los iframes del mapa no hace nada).
-   - Mandar: el 🕊️ al pie de la Mesa (ventanita con una casilla por persona, nombrada «Personaje (usuario)» o «GM (usuario)», P392) o el comando
-     `/m Nombre texto` (también `/r`) en la caja de la Mesa, con autocompletado (nombres de personajes y de usuarios; elegir cualquiera
-     lleva siempre a la persona). Se manda a la persona (uid), no al personaje.
+   - Mandar: la paloma (ventanita con una casilla por persona, nombrada «Personaje (usuario)» o «GM (usuario)», P392) o la caja de la Mesa:
+     texto común + Enter = 📣 a todo el grupo (2026-11-29; una tirada válida se tira igual, tiene prioridad), `/m Nombre texto` = secreto
+     (también `/r`), con autocompletado (nombres de personajes y de usuarios; elegir cualquiera lleva siempre a la persona). Se manda a la
+     persona (uid), no al personaje.
    - Recibir: en la Mesa de quien lo recibe, con un color propio que brilla (mezclarEnMesa / mesaHtml, los dibuja comun/mesa.js); en la
      Crónica del mapa, con animación (window.mensajesCronica, vtt-hexgrid/js/16, que dibuja cronicaHtml); y el 🕊️ flotante abajo a la
      derecha con el globito rojo de los sin leer, que late al llegar uno. Tocándolo: las conversaciones, de más viejo a más nuevo, y una
@@ -55,27 +56,41 @@ const Mensajes = (() => {
     return p ? rotulo(p) : (String(alt || '').trim() || '?');
   }
   // 📣 Todo el grupo (2026-11-24, P285.1): el mensaje público. No es una persona: va a la Mesa de todos (colección `tiradas`, desde 'publico').
+  // Desde el 2026-11-29 se manda escribiendo directo en la caja de la Mesa (sin comando); `/m Todos` ya no existe (dueño: «nadie se llegó a
+  // acostumbrar»): si alguien lo escribe, `todosViejo` lo reconoce y la caja avisa cómo se hace ahora (P400).
   const GRUPO = '*grupo*';
-  const GRUPO_PERSONA = {uid: GRUPO, nombre: 'Todo el grupo', gm: false, personajes: [], grupo: true};
-  const GRUPO_NOMBRES = ['Todo el grupo', 'Todos'];
-  // Cada nombre que sirve para elegir a alguien: el del usuario y el de cada personaje (con o.grupo, también «Todo el grupo» y «Todos»).
-  function candidatos(pers, o){
+  // Cada nombre que sirve para elegir a alguien: el del usuario y el de cada personaje.
+  function candidatos(pers){
     const out = [];
     (pers || []).forEach(p => {
       out.push({uid: p.uid, nombre: p.nombre, tipo: 'usuario', persona: p});
       p.personajes.forEach(n => out.push({uid: p.uid, nombre: n, tipo: 'personaje', persona: p}));
     });
-    if(o && o.grupo) GRUPO_NOMBRES.forEach(n => out.push({uid: GRUPO, nombre: n, tipo: 'grupo', persona: GRUPO_PERSONA}));
     return out;
   }
+  // ¿Lo que sigue a «/m » es el viejo «Todos» / «Todo el grupo»? → el texto que venía después ('' si no había), o null si no.
+  function todosViejo(resto){
+    const m = /^\s*(todo el grupo|todos)(?=$|[\s:,])[\s:,]*([\s\S]*)$/i.exec(String(resto || ''));
+    return m ? m[2].trim() : null;
+  }
+  // Qué hacer con lo escrito en la caja de la Mesa (2026-11-29, dueño): 'vacio'; 'tirada' (una fórmula válida, tiene prioridad aunque fuera
+  // «1d20» con intención de mensaje); 'comando' (/m o /r); 'barra' (empieza con «/» pero no es un comando: se avisa, no se manda a todos, P400);
+  // 'publico' (cualquier otro texto: 📣 a todo el grupo). `esTirada(texto)` = parseDados.
+  function queHacer(texto, esTirada){
+    const t = String(texto || '').trim();
+    if(!t) return 'vacio';
+    if(typeof esTirada === 'function' && esTirada(t)) return 'tirada';
+    if(comando(t)) return 'comando';
+    if(t[0] === '/') return 'barra';
+    return 'publico';
+  }
   // Lo que sugiere el autocompletado para las primeras letras (del nombre entero o de cualquiera de sus palabras).
-  function sugerencias(pers, frag, max, o){
+  function sugerencias(pers, frag, max){
     const f = norm(frag).trim();
     const vistos = new Set();
-    return candidatos(pers, o).filter(c => {
+    return candidatos(pers).filter(c => {
       const n = norm(c.nombre);
       if(f && !n.startsWith(f) && !n.split(/\s+/).some(w => w.startsWith(f))) return false;
-      // «Todo el grupo» y «Todos» son lo mismo: se sugiere uno solo (dueño, 2026-11-24, «¿es un error?»).
       // Una sola fila por persona (dueño, 2026-11-24: con que aparezca «Larry (ElSaulo)» una sola vez, alcanza; se encuentra por cualquiera de los dos nombres).
       const k = c.uid;
       if(vistos.has(k)) return false;
@@ -90,7 +105,7 @@ const Mensajes = (() => {
   }
   // `/m Nombre texto` → {persona, por, texto} (el nombre más largo que calce), {ambiguo, opciones} o {persona: null}. null si no es comando.
   // `/r texto` (P285.2, 2026-11-24): responde al último que me escribió, sin nombre → {responder: true, persona (o.ultimo, o null), texto}.
-  // o = {grupo: true (acepta «Todo el grupo»/«Todos»), ultimo: la persona del último que me escribió}.
+  // o = {ultimo: la persona del último que me escribió}.
   function parsear(texto, pers, o){
     const c = comando(texto);
     if(!c) return null;
@@ -102,11 +117,11 @@ const Mensajes = (() => {
       if(n && n.persona) return {responder: true, persona: n.persona, porNombre: true, texto: n.texto, resto};
       return {responder: true, persona: (o && o.ultimo) || null, texto: resto.trim(), resto};
     }
-    return calzar(resto, pers, o) || {persona: null, texto: '', resto};
+    return calzar(resto, pers) || {persona: null, texto: '', resto};
   }
   // El nombre más largo (de persona o personaje) con el que empieza `resto` → {persona, por, texto, resto}, {ambiguo…} o null si no calza ninguno.
-  function calzar(resto, pers, o){
-    const calzan = candidatos(pers, o).filter(k => {
+  function calzar(resto, pers){
+    const calzan = candidatos(pers).filter(k => {
       const n = k.nombre;
       return n && resto.length >= n.length && norm(resto.slice(0, n.length)) === norm(n) && (resto.length === n.length || /[\s:,]/.test(resto[n.length]));
     });
@@ -118,20 +133,21 @@ const Mensajes = (() => {
     return {persona: mejores[0].persona, por: mejores[0], texto: resto.slice(largo).replace(/^[\s:,]+/, '').trim(), resto};
   }
   // Para el autocompletado: lo que se está escribiendo del nombre (puede ser ''), o null si no hay que sugerir nada.
-  function fragmento(texto, pers, o){
+  function fragmento(texto, pers){
     if(!/^\s*\/m\s/i.test(String(texto || ''))) return null;   // (el /r no lleva nombre)
-    const p = parsear(texto, pers, o);
+    const p = parsear(texto, pers);
     if(p && p.persona && p.resto.length > p.por.nombre.length) return null;   // ya eligió y siguió escribiendo el mensaje
     return p ? p.resto : null;
   }
   // 💬 La ayuda de comandos de la caja de la Mesa (dueño, 2026-11-29: «al hacer clic en la caja de texto, que se despliegue un menú hacia arriba
   // mostrando los comandos posibles»). Cada línea: `clave` (lo que hay que empezar a escribir), `partes` (lo que se ve en letra de código y, al
-  // tocarlo, lo que queda en la caja) y `txt`. Solo lo que de verdad existe: las fórmulas de `parseDados` (comun/tiradas.js), /m y /r.
+  // tocarlo, lo que queda en la caja) y `txt`. Solo lo que de verdad existe: el texto común (📣 a todos, 2026-11-29), las fórmulas de `parseDados`
+  // (comun/tiradas.js), /m y /r. Una línea sin `partes` es solo texto (sin botón).
   const AYUDA = [
+    {ico: '✍', clave: '', partes: [], txt: 'Escribí y apretá Enter: mensaje a todo el grupo'},
     {ico: '🎲', clave: '', partes: [{ver: '2d6+3', ins: '2d6'}], txt: 'tirar dados: cuántos, «d», las caras y lo que se suma o se resta'},
     {ico: '🎲', clave: '', partes: [{ver: '1d20', ins: '1d20'}, {ver: '3d8-2', ins: '3d8-2'}, {ver: '1d6+1d4', ins: '1d6+1d4'}], txt: 'otros ejemplos'},
     {ico: '🕊️', clave: '/m', partes: [{ver: '/m Nombre texto', ins: '/m '}], txt: 'mensaje secreto a una persona (su nombre o el de su personaje)'},
-    {ico: '📣', clave: '/m', partes: [{ver: '/m Todos texto', ins: '/m Todos '}], txt: 'mensaje a todo el grupo'},
     {ico: '↩', clave: '/r', partes: [{ver: '/r texto', ins: '/r '}], txt: 'responderle al último que te escribió'},
   ];
   // Qué líneas mostrar para lo que hay escrito: todas con la caja vacía; con «/», «/m» o «/r» (sin espacio), los comandos que empiezan así;
@@ -295,7 +311,6 @@ const Mensajes = (() => {
 .msj-cronica-de{margin-top:2px;font-size:12.5px}
 .msj-cronica-txt{margin-top:5px;background:rgba(0,0,0,.25);border-radius:6px;padding:6px 8px;white-space:pre-wrap;word-break:break-word;max-height:260px;overflow-y:auto}
 .msj-cronica-pie{margin-top:5px;font-size:11px;opacity:.9}
-.mensajes-boton-mesa{flex:0 0 auto;font-size:15px!important;padding-left:9px!important;padding-right:9px!important}
 #msj-flotante{z-index:44;width:58px;height:58px;border-radius:50%;border:2px solid #ffb3e0;cursor:pointer;font-size:27px;line-height:1;color:#fff;
   background:radial-gradient(circle at 35% 30%,#ff7cc6,#c2187d 60%,#6d0c4c);box-shadow:0 6px 16px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:0}
 #msj-flotante[hidden]{display:none}
@@ -361,6 +376,7 @@ const Mensajes = (() => {
 .msj-ayuda button{background:#1A1418;border:1px solid #3B2E34;color:#E0A458;font:12px "Space Mono",monospace;padding:1px 6px;border-radius:4px;cursor:pointer}
 .msj-ayuda button:hover,.msj-ayuda button.activa{background:#3B2E34;border-color:#C98545;color:#fff}
 .msj-ayuda .msj-ayuda-t{color:#D2C4BA}
+.msj-ayuda .msj-ayuda-sola{color:#ffcf5a;font-weight:600;border-bottom:1px solid #3B2E34;padding-bottom:5px;margin-bottom:2px}
 .mesa-tirada.mesa-mensaje.mesa-mensaje-mio{animation:none;background:#4a1438!important;border-style:dashed!important}
 .mesa-tirada.mesa-publico{cursor:pointer;color:#fff7df!important;border:1px solid #ffcf5a!important;border-left:5px solid #ffcf5a!important;border-radius:7px;background:linear-gradient(100deg,#4a3208,#6e4a0c 60%,#4a3208)!important}
 .mesa-tirada.mesa-publico .msj-mesa-tit{font-weight:700;letter-spacing:.02em}
@@ -782,9 +798,9 @@ const Mensajes = (() => {
   let sug = null, sugLista = [], sugI = 0, sugInput = null;
   function cerrarSug(){ if(sug){ sug.remove(); sug = null; } sugLista = []; }
   function mostrarSug(input){
-    const f = fragmento(input.value, misPersonas(), {grupo: true});
+    const f = fragmento(input.value, misPersonas());
     if(f === null){ cerrarSug(); return; }
-    sugLista = sugerencias(misPersonas(), f, 8, {grupo: true});
+    sugLista = sugerencias(misPersonas(), f, 8);
     if(!sugLista.length){ cerrarSug(); return; }
     sugInput = input;
     if(sugI >= sugLista.length) sugI = 0;
@@ -824,6 +840,7 @@ const Mensajes = (() => {
       document.body.appendChild(ayuda); }
     let i = 0;
     ayuda.innerHTML = '<div class="msj-ayuda-tit">Qué podés escribir acá <span>(tocá un ejemplo · Esc cierra)</span></div>' + lineas.map(a =>
+      !a.partes.length ? `<div class="msj-ayuda-l msj-ayuda-sola"><span class="msj-ayuda-ico">${a.ico}</span><span>${e(a.txt)}</span></div>` :
       `<div class="msj-ayuda-l"><span class="msj-ayuda-ico">${a.ico}</span><span>${a.partes.map(p => `<button type="button" data-ins="${e(p.ins)}" data-i="${i++}">${e(p.ver)}</button>`).join(' · ')}` +
       ` <span class="msj-ayuda-t">— ${e(a.txt)}</span></span></div>`).join('');
     ayuda.querySelectorAll('[data-i]').forEach(b => b.classList.toggle('activa', Number(b.dataset.i) === ayudaI));
@@ -847,14 +864,8 @@ const Mensajes = (() => {
     const form = document.getElementById('mesa-tirar'), input = document.getElementById('mesa-formula');
     if(!form || !input || form.dataset.mensajes) return;
     form.dataset.mensajes = '1';
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'btn mensajes-boton-mesa';
-    b.title = 'Mandar un mensaje secreto o a todo el grupo (o escribí /m y el nombre; /r responde al último que te escribió)';
-    b.textContent = '🕊️';
-    b.onclick = () => abrirMandar({});
-    form.appendChild(b);
-    input.placeholder = 'Tirada libre (2d6+3), /m Nombre mensaje o /r respuesta';
+    // (El botón cuadrado 🕊️ al lado de «Tirar» se sacó el 2026-11-29: lo reemplaza la paloma redonda fucsia.)
+    input.placeholder = 'Mensaje a todos o 2d6+3';
     input.addEventListener('input', () => { sugI = 0; mostrarSug(input); actualizarAyuda(input); });
     input.addEventListener('focus', () => actualizarAyuda(input));
     input.addEventListener('mousedown', () => { if(!ayuda && document.activeElement === input) setTimeout(() => actualizarAyuda(input), 0); });
@@ -875,13 +886,20 @@ const Mensajes = (() => {
     // El comando va antes que la tirada libre de cada herramienta (fase de captura, en el documento).
     document.addEventListener('submit', ev => {
       if(ev.target !== form) return;
-      const ult = ultimoQueMeEscribio(lista(), yo());
-      const p = parsear(input.value, misPersonas(), {grupo: true, ultimo: ult ? (persona(ult) || {uid: ult, nombre: (lista().find(m => m.de === ult) || {}).deNombre || '?'}) : null});
       cerrarAyuda();
-      if(!p) return;
+      const que = queHacer(input.value, typeof parseDados === 'function' ? parseDados : null);
+      if(que === 'tirada') return;   // la tirada libre de cada herramienta (tiene prioridad)
       ev.preventDefault();
       ev.stopImmediatePropagation();
       cerrarSug();
+      if(que === 'vacio') return;
+      if(que === 'barra'){ avisar('Ese comando no existe. Escribí /m y el nombre para un secreto, /r para responder, o el mensaje directo (sin /) para todo el grupo.'); return; }
+      if(que === 'publico'){
+        enviarPublico(input.value).then(ok => { if(ok){ input.value = ''; avisar('📣 Mensaje enviado a todo el grupo'); } });
+        return;
+      }
+      const ult = ultimoQueMeEscribio(lista(), yo());
+      const p = parsear(input.value, misPersonas(), {ultimo: ult ? (persona(ult) || {uid: ult, nombre: (lista().find(m => m.de === ult) || {}).deNombre || '?'}) : null});
       if(p.responder){
         if(!p.persona){ avisar('Todavía nadie te mandó un mensaje secreto para responder: usá /m y el nombre.'); return; }
         if(!p.texto){ input.value = ''; abrirConversacion(p.persona.uid); return; }
@@ -889,9 +907,10 @@ const Mensajes = (() => {
         enviar([p.persona.uid], p.texto).then(ok => { if(ok){ input.value = ''; avisar(`🕊️ Respuesta secreta para ${rotulo(p.persona)}`); } });
         return;
       }
-      if(p.persona && p.persona.grupo){
-        if(!p.texto){ input.value = ''; abrirMandar({publico: true}); return; }
-        enviarPublico(p.texto).then(ok => { if(ok){ input.value = ''; avisar('📣 Mensaje enviado a todo el grupo'); } });
+      if(!p.persona && !p.ambiguo && todosViejo(p.resto) !== null){
+        // `/m Todos` ya no existe (P400): se avisa y queda escrito solo el mensaje, listo para mandarlo a todos con Enter.
+        input.value = todosViejo(p.resto);
+        avisar('Para escribirle a todos, escribí el mensaje directo, sin /m (ya te lo dejé listo: apretá Enter).');
         return;
       }
       if(p.ambiguo){ avisar('Hay más de una persona con ese nombre: elegila en la ventanita del 🕊️.'); abrirMandar({}); return; }
@@ -926,7 +945,7 @@ const Mensajes = (() => {
     alCambiar(nuevos);
   }
 
-  return {TEXTO_MAX, PARA_MAX, CRONICA_MS, AVISO_REGLAS, GRUPO, personas, rotulo, otrosPersonajes, nombreDe, candidatos, sugerencias, comando, parsear, fragmento, AYUDA, ayudaLineas, armarDoc, armarPublico,
+  return {TEXTO_MAX, PARA_MAX, CRONICA_MS, AVISO_REGLAS, GRUPO, personas, rotulo, otrosPersonajes, nombreDe, candidatos, sugerencias, comando, queHacer, todosViejo, parsear, fragmento, AYUDA, ayudaLineas, armarDoc, armarPublico,
     ultimoQueMeEscribio, publicosNoLeidos, sinLeer, conversaciones, noLeidos, mezclarEnMesa,
     // Sin `pers`, con las personas de la partida (la Mesa y la Crónica las llaman así).
     mesaHtml: (t, y, pers) => mesaHtml(t, y, pers === undefined ? misPersonas() : pers),

@@ -101,7 +101,7 @@ versión parecida en más de una, es candidato a juntar.
   «🕊️ Mensaje secreto» / «📣 Mensaje a todo el grupo». La ventana (`abrirConversacion(uid | Mensajes.GRUPO)`) tiene arriba «📣 Todo el grupo»
   y una conversación por persona; marca leído (secretos: `arrayUnion` en `leidoPor`; públicos: por navegador, `localStorage`
   `msjPublicoVisto:<partida>`, con el evento `storage` para las otras pestañas). Mandar: la ventanita (`abrirMandar({para, publico})`: la casilla
-  «📣 Todo el grupo» o una por persona), el 🕊️ al pie de la Mesa, `/m Nombre texto` (también `/m Todos` / `/m Todo el grupo` → público) y
+  «📣 Todo el grupo» o una por persona), **texto común en la caja de la Mesa + Enter = 📣 a todo el grupo** (2026-11-29, ver abajo), `/m Nombre texto` y
   **`/r texto` = responder al último que me mandó un secreto** (`ultimoQueMeEscribio`; sin texto abre esa conversación; P318.4: si después de
   `/r` viene el nombre de alguien —`calzar`, lo mismo que `/m`—, el nombre sale del texto y se le responde a esa persona). Autocompletado solo
   con `/m` (`sugerencias(pers, frag, max, {grupo: true})`). **El público no tiene colección propia**: es una línea de la Mesa (`tiradas`,
@@ -119,11 +119,18 @@ versión parecida en más de una, es candidato a juntar.
   no esconde nombres en una línea `publico` (js/29). Colecciones y reglas: `docs/workflow-firebase.md`. Sin sonido (queda para la música). Dudas:
   P285 (aplicada), P318; varias conversaciones a la vez: en la cola.
   **💬 Ayuda de comandos** (2026-11-29, P399): al tocar la caja vacía de la Mesa (`#mesa-formula`, en las tres herramientas) se abre hacia arriba
-  `.msj-ayuda` («Qué podés escribir acá»: dados, `/m`, `/m Todos`, `/r`). Lo puro: `AYUDA` (cada línea con `clave`, `partes` {ver, ins} y `txt`) y
+  `.msj-ayuda` («Qué podés escribir acá»: arriba «✍ Escribí y apretá Enter: mensaje a todo el grupo» —una línea sin `partes`, solo texto—, después dados, `/m`, `/r`). Lo puro: `AYUDA` (cada línea con `clave`, `partes` {ver, ins} y `txt`) y
   `ayudaLineas(texto)` (todas con la caja vacía, solo los comandos con «/», «/m», «/r»; ninguna con otra cosa), probadas en `pruebas.html` (también
   que cada ejemplo lo entienda `parseDados` o `comando`). Tocar un ejemplo (`elegirAyuda`) deja su `ins` en la caja y llama a `mostrarSug` (con
   `/m ` manda el autocompletado; con él abierto la ayuda no se muestra). Se cierra al escribir otra cosa, al salir de la caja, con Esc o al mandar;
   ↑↓ + Enter/Tab eligen. Si se suma un comando nuevo, sumarlo a `AYUDA`.
+  **💬 Texto común = mensaje a todos** (2026-11-29, dueño; P400): al mandar lo escrito en la caja (Enter o «Tirar»), `queHacer(texto, parseDados)` (pura)
+  decide: `'tirada'` (una fórmula válida: **tiene prioridad**, la tira cada herramienta como siempre, aunque fuera «1d20» con intención de mensaje),
+  `'comando'` (`/m`, `/r`), `'barra'` (otro «/…»: avisa que ese comando no existe, no manda nada), `'vacio'` (nada) o `'publico'` (cualquier otro
+  texto → `enviarPublico`, el mismo 📣 de la paloma: línea `desde: 'publico'` de la Mesa, conversación «Todo el grupo», globito rojo y aviso).
+  **`/m Todos` y `/m Todo el grupo` ya no existen** (no están en `candidatos`, ni en el autocompletado, ni en la ayuda); si alguien los escribe,
+  `todosViejo(resto)` los reconoce: la caja avisa «Para escribirle a todos, escribí el mensaje directo, sin /m» y deja escrito solo el mensaje.
+  **El botón cuadrado 🕊️ al lado de «Tirar» se sacó** (lo reemplaza la paloma redonda fucsia); el placeholder es «Mensaje a todos o 2d6+3».
   **Cómo se nombra a cada uno** (P392, 2026-11-29): `rotulo(persona)` → «Personaje (usuario)» (el primer personaje), «GM (usuario)» para el GM, el
   usuario solo sin personaje; `nombreDe(uid, pers, guardado)` lo arma para un uid (si ya no está en la partida, el nombre guardado en el mensaje);
   `otrosPersonajes` los que no entran en el rótulo. Lo usan todos los lugares (conversación, lista, ventana de mandar, aviso, Mesa, Crónica,

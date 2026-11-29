@@ -3805,3 +3805,17 @@ la opción recomendada; se cambian si el dueño prefiere otra):
    espacio) se cierra. Vuelve a abrirse si se borra todo, o al salir y volver a tocar la caja. **Elegida.**
 4. **Teclado:** ↑↓ marcan un ejemplo y Enter o Tab lo eligen; Esc cierra. (Alternativa: sin teclado, solo con el mouse.) **Elegida la primera.**
 5. **Siempre:** se abre cada vez que se toca la caja vacía, sin «no mostrar más». (Alternativa: un «no mostrar más» por navegador.) **Elegida.**
+
+### P400 — 💬 Texto común en la caja de la Mesa = mensaje a todos: detalles (2026-11-29, Claude, al hacer la cola «Texto común en la caja de la Mesa = mensaje a todos»)
+
+Lo escrito en la caja de la Mesa sin comando sale como 📣 mensaje a todo el grupo (el mismo de la paloma); una tirada válida se sigue tirando y tiene
+prioridad. Detalles que se decidieron para avanzar (todos con la opción recomendada; se cambian si el dueño prefiere otra):
+1. **Si alguien escribe `/m Todos hola` (o `/m Todo el grupo`):** no se manda nada; sale el aviso «Para escribirle a todos, escribí el mensaje directo,
+   sin /m» y en la caja queda escrito solo «hola», listo para mandarlo con Enter. (Alternativa: tratarlo como un nombre que no existe, «¿A quién?».)
+   **Elegida la primera**, es más clara.
+2. **Un texto que empieza con «/» pero no es `/m` ni `/r`** (por ejemplo `/x algo` o `/mGM hola`, sin espacio): no se manda a todos (casi siempre es un
+   comando mal escrito y un secreto saldría público); avisa «Ese comando no existe…» y lo deja escrito para corregirlo. **Elegida.**
+3. **Un número solo** («5») cuenta como tirada (la de siempre: suma 5), porque la tirada tiene prioridad. **Elegida.**
+4. **Enter con la caja vacía:** no hace nada (antes decía «Fórmula no válida»). **Elegida.**
+5. **El texto gris de la caja vacía:** «Mensaje a todos o 2d6+3» (corto, para que entre entero en la caja del mapa); lo demás está en la ayuda que se
+   abre al tocarla. **Elegida.**

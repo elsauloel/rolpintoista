@@ -140,7 +140,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="no-visto.js?v=20261129nube3"></script>
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
-<script src="mensajes.js?v=20261129ayu"></script>
+<script src="mensajes.js?v=20261129todos"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -12392,13 +12392,19 @@ grupo('✉ Mensajes secretos');
     const motivo = f => { try{ f(); return ''; }catch(e){ return e.message; } };
     cierto(/Escribí/.test(motivo(() => M.armarPublico('yo', 'Yo', '  '))) && /largo/.test(motivo(() => M.armarPublico('yo', 'Yo', 'x'.repeat(M.TEXTO_MAX + 1)))));
   });
-  prueba('📣 /m Todo el grupo y /m Todos: el grupo; la sugerencia aparece solo si se pide', () => {
-    const a = M.parsear('/m Todo el grupo vamos', P, {grupo: true}), b = M.parsear('/m todos', P, {grupo: true});
-    igual([a.persona.uid, a.persona.grupo, a.texto, b.persona.uid, b.texto], [M.GRUPO, true, 'vamos', M.GRUPO, '']);
-    igual(M.parsear('/m Todos hola', P).persona, null);
-    igual(M.sugerencias(P, 'to', 8, {grupo: true}).map(c => [c.nombre, c.tipo]), [['Todo el grupo', 'grupo']]);   // uno solo (son lo mismo)
-    igual(M.sugerencias(P, 'todos', 8, {grupo: true}).map(c => c.nombre), ['Todos']);
+  prueba('📣 /m Todos ya no existe (2026-11-29, P400): no calza con nadie, no se sugiere y todosViejo lo reconoce para avisar', () => {
+    igual(M.parsear('/m Todo el grupo vamos', P).persona, null);
+    igual(M.parsear('/m Todos hola', P, {grupo: true}).persona, null);
+    igual(M.sugerencias(P, 'to', 8, {grupo: true}), []);
     igual(M.sugerencias(P, '', 8).length, 3);
+    igual([M.todosViejo('Todos hola a todos'), M.todosViejo('todo el grupo: vamos'), M.todosViejo('TODOS'), M.todosViejo('Todosa hola'), M.todosViejo('Ana hola')],
+      ['hola a todos', 'vamos', '', null, null]);
+  });
+  prueba('💬 queHacer: la tirada tiene prioridad; /m y /r son comandos; otro «/…» avisa; cualquier otro texto va a todo el grupo', () => {
+    const q = t => M.queHacer(t, parseDados);
+    igual(['', '   ', '1d20', ' 2d6+3 ', '5', '/m GM secreto', '/r dale', '/M', '/x hola', '/mGM hola', 'hola a todos', '1d20 para el grupo', 'd', '¡vamos!'].map(q),
+      ['vacio', 'vacio', 'tirada', 'tirada', 'tirada', 'comando', 'comando', 'comando', 'barra', 'barra', 'publico', 'publico', 'publico', 'publico']);
+    igual(M.queHacer('hola', null), 'publico');
   });
   prueba('/r responde al último que me escribió, sin nombre (P285.2); /m sigue con el nombre', () => {
     igual(M.ultimoQueMeEscribio(lst, 'yo'), 'j1');
@@ -12471,10 +12477,11 @@ grupo('✉ Mensajes secretos');
   });
   prueba('💬 ayuda de comandos: todo con la caja vacía, solo los comandos con «/», cerrada con otra cosa o con «/m »', () => {
     const v = t => M.ayudaLineas(t).map(a => a.partes.map(p => p.ins).join('|'));
-    igual(v(''), ['2d6', '1d20|3d8-2|1d6+1d4', '/m ', '/m Todos ', '/r ']);
+    igual(v(''), ['', '2d6', '1d20|3d8-2|1d6+1d4', '/m ', '/r ']);
+    igual(M.AYUDA[0].txt, 'Escribí y apretá Enter: mensaje a todo el grupo');
     igual(v('   '), v(''));
-    igual(v('/'), ['/m ', '/m Todos ', '/r ']);
-    igual(v('/M'), ['/m ', '/m Todos ']);
+    igual(v('/'), ['/m ', '/r ']);
+    igual(v('/M'), ['/m ']);
     igual(v('/r'), ['/r ']);
     igual(v('/m '), []); igual(v('/r hola'), []); igual(v('/x'), []); igual(v('2d6'), []); igual(v('hola'), []);
   });
@@ -12484,7 +12491,7 @@ grupo('✉ Mensajes secretos');
       else cierto(parseDados(p.ver) && parseDados(p.ins), p.ver);
     }));
     igual(parseDados('3d8-2'), {dados: [{n: 3, caras: 8}], mod: -2});
-    cierto(M.parsear('/m Todos hola', P, {grupo: true}).persona.grupo);
+    cierto(!M.AYUDA.some(a => a.partes.some(p => /todos/i.test(p.ver))));
   });
 })();
 

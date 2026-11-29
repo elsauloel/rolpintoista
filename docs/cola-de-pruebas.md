@@ -3834,6 +3834,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   cómo está hoy (le pega como duelo común) y cambiarlo si hace falta.
 - **⬜ en cola — 🥷 Un escondido que se aleja de un rival no le ofrece ataque de oportunidad** (dueño, 2026-11-29, P391): revisar y cambiarlo si hace
   falta.
+- **⬜ en cola — 💬 Ayuda de comandos al tocar la caja de texto de la Mesa** (dueño, 2026-11-29): «en el menú de texto de la mesa, donde uno puede
+  escribir para tirar los dados, al hacer clic en la caja de texto, que se despliegue un menú hacia arriba mostrando los comandos posibles: /m para
+  mensaje (secreto o a todos), /r para responder… o que explique también ahí cómo se tiran dados, etcétera».
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

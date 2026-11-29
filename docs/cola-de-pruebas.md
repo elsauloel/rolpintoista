@@ -3837,6 +3837,15 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **⬜ en cola — 💬 Ayuda de comandos al tocar la caja de texto de la Mesa** (dueño, 2026-11-29): «en el menú de texto de la mesa, donde uno puede
   escribir para tirar los dados, al hacer clic en la caja de texto, que se despliegue un menú hacia arriba mostrando los comandos posibles: /m para
   mensaje (secreto o a todos), /r para responder… o que explique también ahí cómo se tiran dados, etcétera».
+- **⬜ en cola — 🩸 ¿El GM no vio la animación de Drenar vida de alguien escondido detrás de una nube?** (dueño, 2026-11-29, de la última sesión):
+  «mientras yo era máster, Larry, que estaba oculto para mí detrás de una nube, ejecutó drenar vida contra uno de mis personajes… el jugador… me dijo:
+  uy, qué lindo, le estás poniendo mucha onda. Sin embargo, yo no vi esa animación». Qué hacer: (1) emular la situación en otra partida (alguien con
+  Drenar vida, oculto tras una nube, contra un creep del GM) y ver si la animación no se ve o si fue una distracción; (2) si no se ve, por qué;
+  (3) comparar el caso «escondido detrás de una nube» con «escondido en Sigilo»: «si alguien hace una acción hostil directa detrás de la niebla de
+  guerra, por ejemplo tirar una flecha o un hechizo de daño, su ubicación se revela. Con la nube debería pasar lo mismo, y más allá de si no se
+  revelara su ubicación, al estar realizando una acción hostil directa, por lo menos la animación de esa acción yo la tendría que haber visto. Así que
+  hay que debatirlo, hilarlo fino»; (4) corroborar que la animación de Drenar vida (y las demás) la vean todos los usuarios, no solo los involucrados.
+  Traerle al dueño lo encontrado y las opciones antes de cambiar reglas.
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

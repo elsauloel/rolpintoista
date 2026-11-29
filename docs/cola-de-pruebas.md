@@ -4047,6 +4047,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **⬜ en cola — ☁ Nube de escena del GM desde Terreno y Formas (P416)** (dueño, 2026-11-29: «por ahora no. Ponelo al final de la cola y te digo»).
 - **⬜ en cola — 🌀 El GM tilda o destilda «Escapó» en el reporte de fin de combate** (dueño, 2026-11-29, P418 3: «quiero que el GM tilde o
   destilde»): un creep vivo que quedó en el mapa entre combates no tiene que contar como escapado en cada combate si el GM no quiere.
+- **⬜ en cola — 🕊️ `/m GM texto` como atajo** (dueño, 2026-11-29, P419 8): que «GM» se reconozca como nombre en `/m` (y en el autocompletado).
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

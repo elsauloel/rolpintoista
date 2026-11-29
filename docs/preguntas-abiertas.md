@@ -4071,3 +4071,5 @@ archivar y borrar lo propio. Quedó así, mientras tanto (lo recomendado):
 7. **El 🗑 de la Mesa del GM borra también los nombres de los chats**; el «Registro nuevo» no (así un chat que sigue no pierde el nombre en cada combate).
 8. **`/m` no reconoce «GM» como nombre** (hay que escribir el nombre de la cuenta del GM, o elegirlo en la ventanita). Se vio probando; no se tocó.
    ¿Sumar «GM» como atajo? **Recomendación:** sí, es chico.
+
+**Dueño (2026-11-29), punto 8:** «sumarlo como atajo» (`/m GM texto`). A la cola. Lo demás queda como se eligió.

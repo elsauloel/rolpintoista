@@ -3410,20 +3410,30 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   área (la Nova arcana) contra un personaje. Falta: una zona que pega poco (al entrar y en el Mantenimiento), una trampa, un creep escondido (el
   cartel le tiene que salir al GM) y un personaje con 🎮 el control del GM (le sale al GM, no al jugador).
 
-- **⬜ en cola — 📺 El cartel de la trampa tapa la tele del Portal cósmico** (visto probando la tele, 2026-11-24): en la pantalla de la víctima (y en
+- **✅ hecho (2026-11-29) — 📺 El cartel de la trampa tapa la tele del Portal cósmico** (visto probando la tele, 2026-11-24): en la pantalla de la víctima (y en
   la de quien la maneja: el GM con un creep) el cartel de la trampa queda abierto en el medio mientras el portal se lo lleva, y tapa la casilla de
   donde sale: ahí se ve solo la llegada. La de un tercero lo ve entero. Propuesta: apartar el cartel (como se aparta el cuadro del duelo) mientras
   dura la tele, y quizás también centrar la vista. Además, la tele arranca 3 a 6 s después de elegir el destino (lo que tardan los avisos entre
   pantallas, más en el caso «portal-mover»): ver si se puede acortar.
   **Dueño (2026-11-24):** «se tendrían que minimizar los menús, enfocar en los tokens durante la animación, y después volver a abrir el menú». Y
   el mínimo 11 del Portal (Rara) contra la Res.CC de un nivel 1: «es una trampa rara, y entiendo que cara, así que está bien».
+  **Hecho (2026-11-29):** mientras dura la tele, cada pantalla que ve al token aparta lo que tapa (el cuadro del duelo se repliega a su token; el
+  cartel de la trampa, los avisos, los carteles chicos, la Botonera o las Acciones, la ficha lite y el menú del token se desvanecen), la cámara se
+  centra entre la salida y la llegada (si no entran, se aleja lo justo) y al terminar vuelve todo: los carteles reaparecen y la cámara vuelve adonde
+  estaba, salvo que el usuario la haya movido. Con «reducir movimiento», nada (no hay tele). **La espera:** la tele sale apenas se elige el destino y
+  el token se mueve en paralelo con la anotación del paso; cuando lo mueve otra pantalla, el destino va con una escritura simple. Medido con clics
+  (una vez cada caso; desde el clic en el destino hasta que arranca la tele en cada pantalla): el GM manda a J1 (lo mueve la pantalla del GM): antes
+  GM 2,1 s · J1 3,2 s · J2 3,0 s; después GM 0,1 s · J1 1,7 s · J2 1,5 s. J2 manda a un creep (lo mueve el GM): antes GM 4,1 s · J1 5,1 s · J2 5,3 s;
+  después GM 0,5 s · J1 0,5 s · J2 0,1 s, y todo terminado a los 2,7 s (antes, ~6 s). Probado en «Prueba · General» (GM de pruebas, J1, J2), con
+  videos de las tres pantallas antes y después; también un usuario que mueve la cámara en el medio y «reducir movimiento». Dudas: P393. Falta
+  probar: `docs/pruebas-en-el-mapa.md` (con un duelo o la Botonera abiertos, los otros teletransportes, la pantalla que mueve cerrada).
 
 - **⬜ en cola — 🌀 Ajustes del Portal cósmico** (dueño, 2026-11-24, después de probarlo él en «Claude · pruebas»):
   1. **La dificultad es una tirada, no un número fijo:** hoy la Res.CC de la víctima va contra el Ef.Esp de quien puso la trampa como valor fijo
      (el Mago del rayo, 20). Quien la puso también tira su Ef.Esp, y si saca menos que el mínimo de la calidad (Rara 11), vale el mínimo.
      (Revisar si las otras trampas mágicas compradas con «contra el Ef.Esp de quien la puso», P218, tienen que ir igual: preguntarle.)
   2. **Al elegir el destino, mostrar el área de casillas disponibles** (las que están a la distancia permitida y libres).
-  3. **La tele no se ve por los menús** (lo vio él): durante la animación, minimizar los menús y enfocar los tokens, y después volver a abrirlos
+  3. ✅ (hecho el 2026-11-29, con la entrada «📺 El cartel de la trampa tapa la tele…») **La tele no se ve por los menús** (lo vio él): durante la animación, minimizar los menús y enfocar los tokens, y después volver a abrirlos
      (ver también la entrada «📺 El cartel de la trampa tapa la tele del Portal cósmico»).
   4. **Rango: máximo 5 casillas desde el punto de origen** (hoy 8). Actualizar el texto de la trampa en el catálogo.
   El escenario de prueba sigue puesto en «Claude · pruebas» (mapa «Prueba · Tormenta y Meteoro»): sacarlo cuando el dueño diga, o usarlo para probar esto.

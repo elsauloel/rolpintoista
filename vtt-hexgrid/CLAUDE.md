@@ -992,6 +992,18 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   (o de la llegada) donde esta pantalla no lo vería. Antes miraba solo dónde estaba el token ahora: si la casilla nueva llegaba mientras se apagaba,
   quien no lo veía en la nube alcanzaba a ver el final del apagado. Probado: en Sigilo, el GM no ve nada y J1/J2 todo; saliendo de la niebla, el GM
   solo la llegada; entrando, solo la salida; con «reducir movimiento», salta sin tele en las tres. Los pulsos del portal: P323.
+  **📺 Mientras dura la tele, se ve** (2026-11-29, dueño: «minimizar los menús, enfocar en los tokens durante la animación, y después volver a abrir el
+  menú»; `js/141-tele-foco.js` + las cuentas en `comun/tele-foco.js`): `blinkTvEmpezar` llama a `teleFocoEmpezar(fxs)` (solo si esta pantalla ve al
+  token en la salida o la llegada, `blinkTvVeoEn`), que repliega el cuadro del duelo abierto (`Duelo.apartar(id, 0)`), pone `tele-foco` en `<html>`
+  (desvanece `.aviso-combate-fondo`, los carteles de `AvisoCombate.cartel`, `#botonera-capa`, `#hud`, `#ficha-lite`, `.cfj-fondo`) y lleva la cámara
+  (`TeleFoco.vistaPara`: centrada entre los dos puntos, aleja si no entran; no se mueve si ya se veían, ni si se está arrastrando o eligiendo una
+  casilla) en `TELE_FOCO_VIAJE` ms; la tele arranca cuando terminó todo eso (devuelve la espera). Un reloj (`teleFocoRevisar`) mira cuándo ya no queda
+  ninguna de esas teles en `BLINK_TV` y, a los `TELE_FOCO_RESPIRO` ms, `teleFocoTerminar` saca la clase, vuelve el duelo y la cámara (salvo que el usuario
+  la haya movido: `movio`). Una tele que llega con otra en foco se suma a la espera. **La tele del Portal sin esperas** (js/19, P393): quien elige el
+  destino la publica en el acto (`trampaPortalElegido`); si puede mover el token, lo mueve en paralelo con `trampaTomar` (`trampaPortalMoverToken`,
+  mover dos veces a la misma casilla no cambia nada) y anota el paso (`trampaPortalAnotar`); si no, deja `destino` y `teleYa` con una escritura simple
+  y la pantalla de quien maneja a la víctima (`trampaPasoPortalMover`, una sola vez: `trampaPortalMoviendo`) mueve el token apenas lo ve y después
+  anota. `BLINK_TV_ESPERA` pasó a 8 s. De 2–5 s a 0,1–1,7 s hasta que arranca la tele (medido con clics; el detalle en la cola).
 
 - **🎲 La chance del estado de una zona, a la vista** (2026-11-19, #19 de `docs/auditoria-tiradas.md`; dueño: «aunque se tire sola, debe aparecer la
   instancia de chance de que salga, se debe ver el dado rodando y el resultado»): en el cartel de la zona (js/08, `zonaResolverBanner`), un estado con

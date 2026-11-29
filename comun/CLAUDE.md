@@ -130,6 +130,9 @@ versión parecida en más de una, es candidato a juntar.
   (`VIGENCIA_MS`). Puras: `nuevo()`, `pasar(est, docs, desdeCache, ahora)`, `esNueva`, `mostrada`, `docsDe(snap)`; probadas en `pruebas.html`.
   `mesa.js` la usa (`mesaNuevasEst`, `mesaEsNueva(d)`) y escucha con `includeMetadataChanges` (un cambio solo de metadata, ya cargada, no redibuja).
   Se carga **antes** de `mesa.js` en el mapa, la ficha y GM Tools.
+- **`tele-foco.js`** (`TeleFoco`, 2026-11-29) — las cuentas de la cámara durante la tele de un teletransporte, puras: `vistaPara({puntos, ancho, alto,
+  vista, margen?, zoomMin?})` (centrada entre la salida y la llegada, con el mismo zoom si entran; si no, se aleja lo justo), `casiIgual`, `interpolar`
+  (el viaje de una vista a otra) y `suave`. Lo usa el mapa (vtt-hexgrid/js/141); probado en `pruebas.html`.
 - **`grilla-dados.js`** — la grilla de dados estilo Roll20 (D4…D100 × 1–6)
   que se abre al costado del botón "🎲 Dados"; cada clic es una tirada
   libre que se publica en la Mesa.

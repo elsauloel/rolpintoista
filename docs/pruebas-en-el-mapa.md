@@ -3761,3 +3761,13 @@ Probado con clics en el mapa (GM y Jugador 1: secreto, `/r`, mensaje al grupo). 
 - Un jugador con **dos personajes** (sale el primero y el otro debajo) y un **GM con una ficha a su nombre** (sale «GM (usuario)» y, buscándolo en
   `/m` por el personaje, la sugerencia lo muestra al costado). En «Claude · pruebas 2» no hay ninguno de los dos casos a propósito (un personaje por
   jugador): probarlo en el clon de El origen cuando el dueño lo pida, o con una ficha de prueba que se borre después.
+
+## 📺 Mientras dura la tele, se ve (2026-11-29, P393)
+
+Probado con clics en «Prueba · General» (GM de pruebas, Jugador 1, Jugador 2): el Portal cósmico que el GM le pone al Jugador 1 y el que el Jugador 2
+le pone a un creep; el cartel de la trampa se aparta, la cámara enfoca y vuelve, la tele arranca al toque; un usuario que mueve la cámara en el medio
+se queda donde la dejó; con «reducir movimiento», nada. Falta ver:
+- Con **un duelo abierto** (se tiene que replegar a su token y volver) y con **la Botonera o las Acciones abiertas** durante la tele.
+- La misma tele en **el Parpadeo, el Intercambio arcano, los portales de Invocar portal, la Trampa de teleport, el Glifo, la Varita del portal y el
+  Town portal** (es el mismo código, no se abrió cada uno).
+- El portal que mueve otra pantalla **con esa pantalla cerrada** (P393 4: la tele se apaga y a los 8 s el token se vuelve a ver donde estaba).

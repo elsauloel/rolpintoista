@@ -872,7 +872,51 @@ async function trampaPasoDanoAplicar(id, dt, mano){
 
 /* El portal (2026-10-04, dueño: Portal cósmico, rango 8): quien puso la trampa elige en el mapa adónde manda a la víctima (una casilla libre a
    `rango` o menos de donde está). Si esa pantalla puede mover el token, lo mueve; si no (un jugador mandando a un creep), deja el destino y lo
-   mueve la pantalla de quien maneja a la víctima (paso «portal-mover»). Todos ven los pulsos del teleport. */
+   mueve la pantalla de quien maneja a la víctima (paso «portal-mover»). Todos ven los pulsos del teleport.
+   ⚡ Sin esperas (2026-11-29, cola «📺 El cartel de la trampa tapa la tele del Portal cósmico»: la tele arrancaba 3 a 6 s después de elegir el
+   destino): la tele sale apenas se elige, y el token se mueve en paralelo con la transacción que anota el paso (mover dos veces a la misma casilla no
+   cambia nada; la transacción sigue decidiendo quién anota). Con «portal-mover», quien elige publica la tele y deja el destino con una escritura
+   simple (`teleYa`); la otra pantalla mueve el token ni bien lo ve y después anota el paso. P393. */
+const trampaPortalMoviendo = new Set();   // los portales que esta pantalla ya está moviendo (el listener avisa varias veces)
+function trampaPortalTele(tokenId, de, a){
+  if(typeof blinkTvPublicar !== 'function') return Promise.resolve();
+  return blinkTvPublicar(tokenId, de, a).catch(err => console.error('Portal: la animación', err));
+}
+// La tele primero (el momento sale antes que el movimiento, así las otras pantallas no lo ven deslizarse) y enseguida el token. → true si se movió.
+function trampaPortalMoverToken(tokenId, de, c, conTele){
+  return (conTele ? trampaPortalTele(tokenId, de, c) : Promise.resolve())
+    .then(() => coleccionTokens().doc(tokenId).update({col: c.col, fila: c.fila, ruta: firebase.firestore.FieldValue.delete()}))
+    .then(() => true, err => { console.error('No se pudo mover a la víctima del portal:', err); return false; });
+}
+async function trampaPortalAnotar(id, dt, movio){
+  const c = dt.destino;
+  const texto = movio ? `El portal se lo lleva ${distanciaHex(c, c.desde)} casillas más allá.` : 'El portal se lo lleva — movelo a mano al lugar elegido.';
+  const sig = {...dt, pasos: [...(dt.pasos || []), {titulo: 'El portal', texto}]};
+  delete sig.teleYa;
+  sig.fase = trampaFaseSiguiente(sig, 'portal');
+  await trampaGuardar(id, sig);
+}
+// Elegido el destino: esta pantalla lo mueve (con la tele) o se lo deja a la de quien maneja a la víctima.
+async function trampaPortalElegido(id, x, dt, c){
+  const desde = {col: x.col, fila: x.fila}, destino = {col: c.col, fila: c.fila, desde};
+  if(puedoMover(x) || soyGM){
+    const mov = trampaPortalMoverToken(dt.tokenId, desde, c, true);
+    const tomado = await trampaTomar(id, 'portal');
+    const movio = await mov;
+    if(!tomado) return false;
+    await trampaPortalAnotar(id, {...tomado, destino}, movio);
+    return true;
+  }
+  // Sin transacción (tardaba 1,5 a 2,5 s): una escritura que deja el destino. Solo la pantalla de quien puso la trampa elige (trampaEligePortal), y
+  // si dos pestañas suyas eligieran a la vez gana la última; la que mueve el token sigue anotando el paso con su transacción.
+  const d = trampasDatos.get(id), dt1 = (d && d.datos) || dt;
+  if(dt1.fase !== 'portal' || dt1.tirando || (d && d.estado === 'listo')) return false;
+  const tele = trampaPortalTele(dt.tokenId, desde, c);
+  const sig = {...dt1, destino, teleYa: true, fase: 'portal-mover'};
+  await momentoActualizar(id, {'datos.destino': destino, 'datos.teleYa': true, 'datos.fase': 'portal-mover', 'datos.tirando': false, 'datos.lineas': trampaLineas(sig)});
+  await tele;
+  return true;
+}
 function trampaPasoPortal(id){
   const d = trampasDatos.get(id), dt = d && d.datos;
   if(dt && dt.portal && dt.portal.destino){ trampaPortalFijo(id); return; }
@@ -885,45 +929,29 @@ function trampaPasoPortal(id){
     if(distanciaHex(c, x) > dt.portal.rango){ toast(`Tiene que ser a ${dt.portal.rango} casillas o menos de ${dt.quien}`); trampaPasoPortal(id); return; }
     if(elementoSolidoEn(c.col, c.fila) || [...tokens.values()].some(y => y !== x && y.col === c.col && y.fila === c.fila)){ toast('Esa casilla no está libre: elegí otra'); trampaPasoPortal(id); return; }
     elegirDestinoTerminar();
-    const tomado = await trampaTomar(id, 'portal');
-    if(!tomado){ volver(); return; }
-    const sig = {...tomado, destino: {col: c.col, fila: c.fila, desde: {col: x.col, fila: x.fila}}};
-    if(puedoMover(x) || soyGM){ await trampaPortalMover(id, sig); return; }
-    sig.fase = 'portal-mover';
-    await trampaGuardar(id, sig);
+    if(!await trampaPortalElegido(id, x, dt, c)) volver();
   }, `<b>🌀 ¿Adónde lo mandás?</b> <span>clic en una casilla libre a ${dt.portal.rango} casillas o menos de ${esc(dt.quien)} · Esc o clic derecho cancelan</span>`, false, volver);
 }
 // El portal con destino fijo (2026-10-05, Varita del portal): lo marcó quien lo puso al colocarlo; si está ocupado, la casilla libre más cerca.
 async function trampaPortalFijo(id){
   const d = trampasDatos.get(id), dt = d && d.datos, x = dt && tokens.get(dt.tokenId), dst = dt && destinoParsear(dt.portal.destino);
   if(!x || !dst){ toast('La víctima ya no está en el mapa'); return; }
-  const tomado = await trampaTomar(id, 'portal');
-  if(!tomado) return;
-  const c = casillaLibreCerca(dst);
-  const sig = {...tomado, destino: {col: c.col, fila: c.fila, desde: {col: x.col, fila: x.fila}}};
-  if(puedoMover(x) || soyGM){ await trampaPortalMover(id, sig); return; }
-  sig.fase = 'portal-mover';
-  await trampaGuardar(id, sig);
+  await trampaPortalElegido(id, x, dt, casillaLibreCerca(dst));
 }
+// La pantalla de quien maneja a la víctima: mueve el token (con la tele, si quien eligió no la publicó: una pantalla con el archivo de antes) y
+// después anota el paso.
 async function trampaPasoPortalMover(id){
-  const d = trampasDatos.get(id), dt0 = d && d.datos, x = dt0 && tokens.get(dt0.tokenId);
-  if(!x || !(puedoMover(x) || soyGM)) return;
-  const dt = await trampaTomar(id, 'portal-mover');
-  if(dt) await trampaPortalMover(id, dt);
-}
-async function trampaPortalMover(id, dt){
-  const c = dt.destino;
-  let texto;
+  if(trampaPortalMoviendo.has(id)) return;
+  const d = trampasDatos.get(id), dt0 = d && d.datos, x = dt0 && tokens.get(dt0.tokenId), c = dt0 && dt0.destino;
+  if(!x || !c || !(puedoMover(x) || soyGM)) return;
+  trampaPortalMoviendo.add(id);
   try{
-    // 📺 El televisor del Parpadeo (js/111, 2026-11-23): se apaga donde estaba y se prende donde llega, antes de mover el token.
-    const x = tokens.get(dt.tokenId);
-    if(x && typeof blinkTvPublicar === 'function') await blinkTvPublicar(dt.tokenId, {col: x.col, fila: x.fila}, c).catch(err => console.error('Portal: la animación', err));
-    await coleccionTokens().doc(dt.tokenId).update({col: c.col, fila: c.fila, ruta: firebase.firestore.FieldValue.delete()});
-    texto = `El portal se lo lleva ${distanciaHex(c, c.desde)} casillas más allá.`;
-  }catch(err){ console.error('No se pudo mover a la víctima del portal:', err); texto = 'El portal se lo lleva — movelo a mano al lugar elegido.'; }
-  const sig = {...dt, pasos: [...(dt.pasos || []), {titulo: 'El portal', texto}]};
-  sig.fase = trampaFaseSiguiente(sig, 'portal');
-  await trampaGuardar(id, sig);
+    const yaAhi = x.col === c.col && x.fila === c.fila;
+    const mov = yaAhi ? Promise.resolve(true) : trampaPortalMoverToken(dt0.tokenId, {col: x.col, fila: x.fila}, c, !dt0.teleYa);
+    const dt = await trampaTomar(id, 'portal-mover');
+    const movio = await mov;
+    if(dt) await trampaPortalAnotar(id, dt, movio);
+  }finally{ setTimeout(() => trampaPortalMoviendo.delete(id), 4000); }
 }
 
 // Le chupa el SP (2026-10-04, Succión arcana): tira cuánto y se lo saca a un personaje (las invocaciones y los creeps no tienen SP).

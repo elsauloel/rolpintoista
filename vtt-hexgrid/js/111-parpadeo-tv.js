@@ -12,7 +12,7 @@
 //
 // 🌀 Todo teletransporte de un token usa este televisor (2026-11-23, dueño: «imagino que la teletransportación tiene la animación de la tele
 // encendiendo/apagando, ¿no?»): además del Parpadeo y el Intercambio arcano, la Trampa de teleport y los portales de Invocar portal
-// (`trampaTeleportar`, js/02), el Portal trampa de los creeps, el Glifo de teletransporte y la Varita del portal (`trampaPortalMover`, js/19). Los
+// (`trampaTeleportar`, js/02), el Portal trampa de los creeps, el Glifo de teletransporte y la Varita del portal (`trampaPortalMoverToken`, js/19). Los
 // pulsos violeta/azul con el hilo punteado (js/02) siguen: dicen entre qué dos puntos pasó. El Town portal (js/84) solo apaga el televisor
 // (`sale: true`): el token se va del mapa, no se prende en ningún lado; queda apagado hasta que se borra (como mucho BLINK_TV_SALE ms).
 const BLINK_TV = [];   // {id, de: {x,y}, a: {x,y}, t0}
@@ -26,7 +26,7 @@ const blinkTvDur = fx => fx && fx.sale ? BLINK_TV_APAGA + BLINK_TV_SALE : BLINK_
 // ⏸ Apagado, esperando que llegue la casilla nueva (2026-11-23): el momento y el movimiento del token llegan por separado (y a la pantalla que
 // mueve, el movimiento recién sale cuando el servidor confirmó el momento). Si se terminó de apagar y el token todavía no está en la casilla de
 // llegada, la animación se queda apagada (no se prende en el destino ni vuelve a verse en la salida) hasta que llegue, como mucho BLINK_TV_ESPERA ms.
-const BLINK_TV_ESPERA = 5000;
+const BLINK_TV_ESPERA = 8000;   // (2026-11-29: 5 → 8 s: el Portal que mueve otra pantalla ahora arranca la tele apenas se elige el destino)
 function blinkTvMs(fx, ahora){
   let ms = ahora - fx.t0;
   if(fx.sale || !fx.aCel || ms <= BLINK_TV_APAGA) return ms;
@@ -77,12 +77,15 @@ function blinkTvEmpezar(dt){
   const todos = [dt, ...(Array.isArray(dt.mas) ? dt.mas : [])].filter(x => x && x.id && x.de && x.a && tokens.get(x.id));
   if(!todos.length) return;
   // El cuadro del duelo (si lo hay y está abierto en esta pantalla) se repliega a su token y vuelve al terminar; la animación arranca cuando ya se fue.
+  // 📺 (2026-11-29) Además, mientras dura, se apartan los carteles y la cámara enfoca la salida y la llegada (teleFocoEmpezar, js/141).
+  const fxs = todos.map(x => ({id: x.id, de: hexCentro(x.de.col, x.de.fila), a: hexCentro(x.a.col, x.a.fila), deCel: {col: x.de.col, fila: x.de.fila}, aCel: {col: x.a.col, fila: x.a.fila}, ...(x.sale ? {sale: true} : {})}));
   let espera = 0;
-  if(dt.duelo && typeof Duelo !== 'undefined' && Duelo.apartar){ try{ espera = num(Duelo.apartar(dt.duelo, 380 + BLINK_TV_DUR + 450)) > 0 ? 380 : 0; }catch(e){} }
+  if(typeof teleFocoEmpezar === 'function'){ try{ espera = num(teleFocoEmpezar(fxs)) || 0; }catch(err){ console.error('Tele: el foco', err); } }
+  if(dt.duelo && typeof Duelo !== 'undefined' && Duelo.apartar){ try{ espera = Math.max(espera, num(Duelo.apartar(dt.duelo, 380 + BLINK_TV_DUR + 450)) > 0 ? 380 : 0); }catch(e){} }
   const t0 = performance.now() + espera;
-  todos.forEach(x => {
-    for(let i = BLINK_TV.length - 1; i >= 0; i--) if(BLINK_TV[i].id === x.id) BLINK_TV.splice(i, 1);
-    BLINK_TV.push({id: x.id, de: hexCentro(x.de.col, x.de.fila), a: hexCentro(x.a.col, x.a.fila), deCel: {col: x.de.col, fila: x.de.fila}, aCel: {col: x.a.col, fila: x.a.fila}, t0, ...(x.sale ? {sale: true} : {})});
+  fxs.forEach(fx => {
+    for(let i = BLINK_TV.length - 1; i >= 0; i--) if(BLINK_TV[i].id === fx.id) BLINK_TV.splice(i, 1);
+    BLINK_TV.push({...fx, t0});
   });
   pedirDibujo();
 }

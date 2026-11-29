@@ -45,6 +45,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-transfusion.js?v=20261103fx2"></script>
 <script src="fx-escudo-elemental.js?v=20261106escudo"></script>
 <script src="fx-onda.js?v=20261103onda2"></script>
+<script src="tele-foco.js?v=20261129"></script>
 <script src="fx-escudo-humano.js?v=20261103eh"></script>
 <script src="hex-info.js?v=20261128sincero"></script>
 <script src="zona-detalle.js?v=20261128sincero"></script>
@@ -9795,6 +9796,26 @@ prueba('💥 Las otras ondas (2026-11-03): cada habilidad su variante, y el cono
     Math.round(F.anguloHacia({x: 0, y: 0}, [{x: 3, y: 0}, {x: 5, y: 0}]) * 100), Math.round(F.anguloHacia({x: 0, y: 0}, [{x: 0, y: 4}]) * 100)],
     ['tierra', 'pisoton', 'arcana', 'viento', 'giro', 'giro', 'giro', 'grito', null, 'arcana', true, true, 0, 157]);
 });
+prueba('📺 La cámara de la tele (2026-11-29): centra entre la salida y la llegada con el mismo zoom si entran; si no, se aleja lo justo (nunca se acerca)', () => {
+  const T = TeleFoco, v0 = {x: 0, y: 0, zoom: 1};
+  const a = T.vistaPara({puntos: [{x: 100, y: 100}, {x: 300, y: 100}], ancho: 1000, alto: 800, vista: v0});
+  const lejos = T.vistaPara({puntos: [{x: 0, y: 0}, {x: 2000, y: 0}], ancho: 1000, alto: 800, vista: v0, margen: 100});
+  const tope = T.vistaPara({puntos: [{x: 0, y: 0}, {x: 9000, y: 0}], ancho: 1000, alto: 800, vista: v0, margen: 100, zoomMin: 0.3});
+  const chico = T.vistaPara({puntos: [{x: 50, y: 50}], ancho: 1000, alto: 800, vista: {x: 0, y: 0, zoom: 0.5}});
+  const sin = T.vistaPara({puntos: [], ancho: 1000, alto: 800, vista: {x: 7, y: 8, zoom: 1.2}});
+  // en la pantalla, el medio de los dos puntos queda en el centro: x + 200·zoom = 500
+  igual([a.zoom, a.x + 200 * a.zoom, a.y + 100 * a.zoom, lejos.zoom, lejos.x + 1000 * lejos.zoom, tope.zoom, chico.zoom, chico.x + 50 * 0.5, sin],
+    [1, 500, 400, 0.4, 500, 0.3, 0.5, 500, {x: 7, y: 8, zoom: 1.2}]);
+});
+prueba('📺 La cámara de la tele (2026-11-29): el viaje arranca y termina en las dos vistas, el centro va en línea recta, y «casi igual» tolera un pelo', () => {
+  const T = TeleFoco, A = {x: 0, y: 0, zoom: 1}, B = T.vistaDesde({x: 400, y: 0}, 0.5, 1000, 800);
+  const i0 = T.interpolar(A, B, 0, 1000, 800), i1 = T.interpolar(A, B, 1, 1000, 800), m = T.interpolar(A, B, 0.5, 1000, 800);
+  const cm = T.centroDe(m, 1000, 800), ca = T.centroDe(A, 1000, 800), cb = T.centroDe(B, 1000, 800);
+  igual([T.casiIgual(i0, A), T.casiIgual(i1, B), Math.round(cm.x) === Math.round((ca.x + cb.x) / 2), Math.abs(m.zoom - Math.SQRT1_2) < 1e-9,
+    T.casiIgual({x: 0, y: 0, zoom: 1}, {x: 0.6, y: -0.4, zoom: 1}), T.casiIgual({x: 0, y: 0, zoom: 1}, {x: 3, y: 0, zoom: 1}), T.casiIgual(A, {...A, zoom: 1.01}),
+    T.suave(0), T.suave(1), T.suave(0.5), T.suave(2)],
+    [true, true, true, true, true, false, false, 0, 1, 0.5, 1]);
+});
 prueba('⚔⚔ Creep con dos armas (2026-11-03): un primer ataque barato por arma, el daño de cada una, cancelar devuelve lo de esa arma, y el turno nuevo las reinicia', () => {
   const cat = n => ({...structuredClone(CATALOGO_BASE.find(i => i.nombre === n)), equipado: true});
   const sc = CreepCalculo.normalizar(structuredClone(CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Hachero').datos));
@@ -10639,7 +10660,7 @@ prueba('📺 El televisor también en los teletransportes, y el Town portal solo
   const fuente = async (arch, desde, hasta) => { const t = await (await fetch('../vtt-hexgrid/js/' + arch, {cache: 'no-store'})).text(); const i = t.indexOf(desde); return t.slice(i, t.indexOf(hasta, i)); };
   const antes = (txt, mov) => txt.indexOf('blinkTvPublicar(') > 0 && txt.indexOf('blinkTvPublicar(') < txt.indexOf(mov);
   const t02 = await fuente('02-modo-niebla-sigilo.js', 'async function trampaTeleportar', 'function trampaEstadosParaAsistente');
-  const t19 = await fuente('19-trampa-paso-a-paso.js', 'async function trampaPortalMover', '// Le chupa el SP');
+  const t19 = await fuente('19-trampa-paso-a-paso.js', 'function trampaPortalTele', 'async function trampaPortalAnotar');   // (2026-11-29: la tele y el movimiento, en trampaPortalMoverToken)
   const t84 = await fuente('84-town-portal.js', 'async function townPortalRevisar', 'deshacerRegistrar');
   igual([antes(t02, 't.col = c.col'), antes(t02, '.update({col'), antes(t19, '.update({col'), antes(t84, '.delete()'), /blinkTvPublicar\([^)]*null\)/.test(t84)], [true, true, true, true, true]);
 });

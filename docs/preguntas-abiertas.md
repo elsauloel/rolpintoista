@@ -3669,3 +3669,22 @@ sugerencias de `/m` (`Mensajes.rotulo`). Quedaron tres cosas decididas con lo re
    costado ese personaje («🎭 Larry»), para que se entienda por qué salió. **Alternativa:** «Larry (usuario)» cuando el GM tiene personaje.
 3. **El nombre se arma al mostrarlo**, con los personajes de ahora (no se guarda en el mensaje): si alguien cambia el nombre de su personaje, los
    mensajes viejos lo muestran con el nombre nuevo. Si la persona ya no está en la partida, se ve el nombre de usuario que quedó guardado.
+
+### P393 — 📺 La tele del teletransporte: qué se aparta, cuándo se mueve la cámara y la tele sin esperas (2026-11-29, Claude, al hacer la cola «El cartel de la trampa tapa la tele del Portal cósmico»)
+
+Mientras dura la tele, cada pantalla que ve al token aparta lo que tapa y la cámara enfoca la salida y la llegada; al terminar vuelve todo
+(`vtt-hexgrid/js/141-tele-foco.js`). Además la tele del Portal cósmico ya no espera los avisos entre pantallas. Quedaron decididas con lo recomendado:
+1. **Qué se aparta:** el cuadro del duelo (se repliega a su token, como en el Intercambio arcano), el cartel de la trampa y cualquier aviso al centro,
+   los carteles chicos (zonas, dodge roll…), la Botonera o las Acciones, la ficha lite, el menú del token y una pregunta abierta: se desvanecen un
+   momento y vuelven. **No se apartan** el orden de turnos, la Mesa ni las tarjetitas de la Crónica (quedan en los bordes y no tapan la tele).
+   **Alternativa:** apartar también esos.
+2. **La cámara:** se centra entre la salida y la llegada, con el mismo zoom si entran (si no, se aleja lo justo; nunca se acerca). Si ya se veían bien
+   (le faltan menos de 30 píxeles), no se mueve. No se mueve si el usuario está arrastrando algo, moviendo el mapa o eligiendo una casilla. Si el
+   usuario la mueve mientras tanto, al terminar se queda donde él la dejó; si no, vuelve adonde estaba. **Alternativa:** no mover la cámara si los dos
+   puntos ya se ven (aunque no estén centrados).
+3. **Con «reducir movimiento»** no hay tele (el token salta), así que tampoco se aparta nada ni se mueve la cámara.
+4. **Sin esperas:** quien elige el destino publica la tele en el acto y el token se mueve en paralelo con la anotación del paso (mover dos veces a la
+   misma casilla no cambia nada). Cuando lo tiene que mover otra pantalla (un jugador manda a un creep), el destino se deja con una escritura simple
+   en vez de una transacción: si el mismo jugador eligiera a la vez desde dos pestañas, gana la última. Y si la pantalla que mueve al token no está
+   (por ejemplo, el GM cerró el mapa), la tele se apaga en la salida y, a los 8 s, el token vuelve a verse donde estaba hasta que alguien lo mueva
+   (antes no pasaba nada hasta que volvía). **Alternativa:** volver a la transacción (más lento: la tele arrancaba 4 a 5 s después).

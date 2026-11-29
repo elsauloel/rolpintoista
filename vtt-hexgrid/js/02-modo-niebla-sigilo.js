@@ -496,12 +496,12 @@ let sigiloFirmaRev = '';
 function oportunidadEvaluarRuta(t, ruta){
   if(modoMapa !== 'combate') return [];
   if(!ruta || ruta.length < 2) return [];
-  if(t.oculto || enSigilo(t) || etereoDe(t)) return [];  // un token oculto no delata su movimiento (👁 uno etéreo no da oportunidad)
+  if(t.oculto || etereoDe(t)) return [];  // un token oculto no delata su movimiento (👁 uno etéreo no da oportunidad; 🥷 escondido para ese rival: abajo, P395)
   const id = rutaTokenId(t);
   const dop = typeof dodgeOporDe === 'function' ? dodgeOporDe(id) : null;   // 🏃 el dodge roll: no a quien lo originó (js/13, 2026-11-14)
   if(dop && dop.todos) return [];   // 💨 un movimiento libre (Hit and run…): a nadie
   const rivales = new Set(rivalesDe(t));
-  const ids = [...tokens.entries()].filter(([rid, r]) => rivales.has(r) && !(dop && dop.excluir && rid === dop.excluir) && !oporPuede(r) && oporRivalVisible(r)).map(([rid, r]) => ({rid, r, usada: oporUsada(id, rid)}));   // 🥷 del que no se ve, ni el aviso (P235)
+  const ids = [...tokens.entries()].filter(([rid, r]) => rivales.has(r) && !(dop && dop.excluir && rid === dop.excluir) && !oporPuede(r) && oporRivalVisible(r) && !(typeof oporEscondidoPara === 'function' && oporEscondidoPara(t, r))).map(([rid, r]) => ({rid, r, usada: oporUsada(id, rid)}));   // 🥷 del que no se ve, ni el aviso (P235)
   const salidos = [];
   for(let i = 1; i < ruta.length; i++){
     const antes = ruta[i - 1], despues = ruta[i];

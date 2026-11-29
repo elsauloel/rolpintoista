@@ -129,6 +129,17 @@ const NoVisto = (() => {
     (rivales || []).forEach(t => (esEscondido && esEscondido(t) ? escondidos : visibles).push(t));
     return {visibles, escondidos};
   }
+  /* 🥷 ¿Está escondido para un rival? (2026-11-29, dueño: «un personaje escondido que se aleja de un rival no debe ofrecer ataque de
+     oportunidad»; P395). Lo mismo que no deja elegirlo de objetivo, mirado desde el bando de ESE rival (el mapa arma los datos):
+     o = {sigilo, invisible, tapado (adentro de una nube y sin nadie del bando del rival pegado: a 1 casilla se lo ve), delatado (atacó desde ahí),
+     revelado (Ve lo oculto de alguien de ese bando, o una luz que revela, sobre su casilla)} → true / false.
+     La nube tapa aunque esté delatado; delatado le saca el Sigilo y la invisibilidad; lo revelado solo le saca el Sigilo (como al dibujarlo). */
+  function escondidoParaRival(o){
+    if(!o) return false;
+    if(o.tapado) return true;
+    if(o.delatado) return false;
+    return !!(o.invisible || (o.sigilo && !o.revelado));
+  }
   const golpeRevela = resultado => resultado === 'pego' || resultado === 'mitad';
   /* 🥷 El cartel del duelo aparte de un escondido, solo en la pantalla de quien lo maneja (dueño, 2026-11-29: «que se le comunique al usuario:
      tirá para esquivar, este duelo lo ves solo vos, <rival> no sabe…»). o = {rival, escondido, creep (el escondido es un creep: lo maneja el GM),
@@ -143,6 +154,6 @@ const NoVisto = (() => {
     const sigue = o.revela ? (o.creep ? ' Si el golpe le entra, se revela; si lo esquiva o lo para, sigue escondido.' : ' Si el golpe te entra, te revelás; si lo esquivás o lo parás, seguís escondido.') : '';
     return base + pedir + sigue;
   }
-  return {ALGUIEN, INCIERTA, hallar, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, golpeRevela, cartelDueloOculto};
+  return {ALGUIEN, INCIERTA, hallar, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, golpeRevela, cartelDueloOculto, escondidoParaRival};
 })();
 if(typeof window !== 'undefined') window.NoVisto = NoVisto;

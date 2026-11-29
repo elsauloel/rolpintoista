@@ -1834,6 +1834,11 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   de oportunidad con…», «siguió sin esperar»). **Probado en vivo** (combate, Silvia con el control del GM): No → el creep
   siguió y se volvió a frenar al alejarse de Xeena; «Seguir sin esperar» → siguió; Sí → duelo de oportunidad con la Cimitarra (pagó 3 No2,
   pegó 7), «Terminar duelo»; todo restaurado.
+- **🥷 Un escondido que se aleja no da oportunidad a quien no lo ve** (2026-11-29, dueño; P395): `oporEscondidoPara(t, r)` (js/17) =
+  `escondidoParaBando(t, bando del rival)` (js/03: Sigilo salvo revelado por ese bando —Ve lo oculto con la casilla a la vista, luz que revela— o
+  delatado; invisible; una nube sin nadie de ese bando pegado; sin el ojo del GM; la cuenta pura, `NoVisto.escondidoParaRival`). Lo miran, rival por
+  rival, `oportunidadCorte` (también la Vigilancia), `oportunidadEvaluarRuta` (js/02, el aviso sin No2) y `oporNegadaAvisar`: a ese rival ni cartel,
+  ni Mesa, ni momento. Reemplaza el «en Sigilo, a nadie» de antes. Probado con clics («Prueba · General», GM y Jugador 1, en los dos sentidos).
 - **Ataque de oportunidad sin No2: no frena, pero avisa** (2026-10-02, pedido del dueño): si el rival del que se aleja NO tiene los No2
   (`!oporPuede`), `oportunidadEvaluarRuta` (js/02; solo en combate, no oculto ni en sigilo, par no usado) lo cuenta sobre el camino hecho y
   `oportunidadPublicarAvisos` publica en la Mesa (`desde: 'alerta-roja'`) «⚔ Fulano se alejó de Mengano: no hay ataque de oportunidad

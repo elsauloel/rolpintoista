@@ -415,6 +415,19 @@ function conOjoApagado(f){
 function sinOjo(f){ return NoVisto.sinOjo(() => ojoRevelando, v => { ojoRevelando = v; }, f); }
 // ¿Está escondido para esta pantalla? (en sigilo, invisible o adentro de una nube; mirado sin el ojo). La niebla de guerra no cuenta.
 const escondidoParaMi = t => !!t && sinOjo(() => ocultoPorSigiloParaMi(t) || tapadoPorNiebla(t));
+/* 🥷 ¿Está escondido para el bando de un rival? (2026-11-29, P395: el ataque de oportunidad, js/17 y js/02). `bando` = 'pj' (personajes e
+   invocaciones) o 'creep'. El mismo criterio que `escondidoParaMi` (Sigilo, invisible, adentro de una nube), pero mirado desde ese bando y no desde
+   esta pantalla: la nube lo tapa si nadie de ese bando está pegado; lo revela el Ve lo oculto de alguien de ese bando que lo tenga a la vista, o una
+   luz que revela. No mira el ojo del GM. La cuenta: NoVisto.escondidoParaRival. */
+function escondidoParaBando(t, bando){
+  if(!t || !bando || t.tipo === bando) return false;
+  const k = nbPack(t.col, t.fila), del = bando === 'creep' ? x => x.tipo === 'creep' : x => x.tipo !== 'creep';
+  const suyos = [...tokens.values()].filter(x => x && x !== t && !x.oculto && del(x));
+  const tapado = nieblaSet().has(k) && !marcado(t) && !suyos.some(x => distanciaHex(x, t) <= 1);
+  const revelado = luzReveladas().has(k) || suyos.some(x => { const R = veOcultoDe(x); return R > 0 && distanciaHex(x, t) <= R && celdasVisionDe(x).includes(k); });
+  return NoVisto.escondidoParaRival({sigilo: enSigilo(t), invisible: invisibleParaRivales(t), tapado, revelado,
+    delatado: typeof delatadoToken === 'function' && delatadoToken(t)});
+}
 const reveladoPorOjo = t => !!t && conOjoApagado(() => !tokenVisiblePorNiebla(t) || ocultoPorSigiloParaMi(t));
 const elementoReveladoPorOjo = el => !!el && conOjoApagado(() => !puedeVerElemento(el));
 $('#btn-ojo').onclick = async () => {

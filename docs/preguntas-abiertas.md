@@ -3717,3 +3717,19 @@ arriba del cuadro «🥷 Este duelo lo ves solo vos: <rival> no sabe dónde est�
 tercera persona). No lo ve nadie más. Y ese duelo se le abre aunque esté mirando otro (antes quedaba en un botón).
 
 **Agregado (dueño, 2026-11-29):** «sí, quiero que se pueda hacer contra el aire. De última, que aparezca una notificación: "No tenés ningún rival visible adyacente. ¿Querés ejecutarlo igual?" Sí / No». A la cola.
+
+### P395 — 🥷 El ataque de oportunidad contra un escondido: ¿y si ese rival sí lo ve? (2026-11-29, Claude, al hacer la cola «Un escondido que se aleja de un rival no le ofrece ataque de oportunidad»)
+
+El dueño: «un personaje escondido que se aleja de un rival no debe ofrecer ataque de oportunidad». **Cómo estaba:** con Sigilo ya no se ofrecía
+(probado con clics con el código de antes: igual que ahora), pero la regla era «en Sigilo, a nadie», sin mirar si ese rival lo veía, y no contaba la
+invisibilidad. **Cómo quedó (lo recomendado, aplicado):** se mira **rival por rival**, con el mismo criterio de «escondido» que no deja elegirlo de
+objetivo, pero desde el bando de ESE rival (`escondidoParaBando`, js/03; la cuenta, `NoVisto.escondidoParaRival`):
+1. **En Sigilo**: escondido, salvo que **alguien del bando del rival lo revele** (Ve lo oculto con su casilla a la vista, o una luz que revela) — ahí
+   ese rival **sí** tiene su ataque de oportunidad, como cualquiera. Lo mismo si está **delatado** (atacó desde ahí y no se movió).
+2. **Invisible**: escondido (Ve lo oculto no lo saca, como al dibujarlo). Hoy nada publica la invisibilidad de un personaje.
+3. **Adentro de una nube**: lo tapa solo si nadie del bando del rival está pegado; como el rival del que se aleja está pegado, **lo ve** (regla de la
+   nube: adentro se ve a 1 casilla) y la oportunidad **sí** se ofrece. **Alternativa:** que la nube también lo esconda del rival pegado (habría que
+   cambiar la regla de la nube, también para elegir objetivo).
+4. A quien no lo ve no se le ofrece ni se le avisa nada: ni el cartel, ni el aviso «no hay ataque de oportunidad (sin No2)», ni la oportunidad negada
+   (💨), ni la Vigilancia. A otro rival que sí lo ve, todo como siempre.
+5. Vale igual para personajes, invocaciones y creeps. **El ojo del GM no cuenta** (solo mira).

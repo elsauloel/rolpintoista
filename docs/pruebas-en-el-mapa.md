@@ -3783,3 +3783,15 @@ escondido. Falta ver:
 - El escondido que gana el **Parry y contraataca**, y uno con **Bloqueo** a medias (resultado «mitad»: se revela).
 - Con el jugador del escondido **desconectado** (lo hace la pantalla del GM: sus tiradas a los 40 s y la revelación a los 6 s).
 - El cartel «🥷 Este duelo lo ves solo vos» en un **área, una onda, un cono y una línea** (es el mismo código; se vio en el Barrido).
+
+## 🥷 El ataque de oportunidad contra un escondido (2026-11-29, P395)
+
+Probado con clics (GM y Jugador 1, combate): Blanco J1 en Sigilo se aleja del Hachero → al GM no le sale nada; sin Sigilo → le sale; el Hachero en
+Sigilo se aleja de Blanco J1 → al jugador nada; sin Sigilo → le sale. Falta ver:
+- Un escondido en Sigilo **revelado por el otro bando** (un personaje con Ve lo oculto que tiene su casilla a la vista, o una luz que revela): ahí
+  ese rival sí tiene la oportunidad.
+- Un escondido **delatado** (atacó desde ahí) que se aleja: sí hay oportunidad.
+- Un escondido que se aleja de **dos rivales**, uno que lo ve y otro que no: solo le sale al que lo ve.
+- El aviso «no hay ataque de oportunidad (sin No2)», la **oportunidad negada** (💨 Dash, Salto, dodge roll) y la **Vigilancia**: a quien no lo ve,
+  nada.
+- Adentro de una **nube** pegado al rival: la oportunidad sí sale (la nube no lo tapa del que está pegado; P395 3).

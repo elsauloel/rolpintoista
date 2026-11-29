@@ -137,7 +137,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="editar-item.js"></script>
 <script src="asistente-personaje.js"></script>
 <script src="buscar-estados.js"></script>
-<script src="no-visto.js?v=20261129barrido"></script>
+<script src="no-visto.js?v=20261129opor"></script>
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261129rot"></script>
@@ -11106,6 +11106,32 @@ grupo('🥷 Barrido / Remolino contra un escondido: duelo aparte; si le entra se
     cierto(/function atqOcultoCampo[\s\S]{0,200}d\.creadoPor !== yo\(\)/.test(du), 'lo de quien ataca, solo su pantalla');
     cierto(/atqOcultoRevisar\(\);/.test(du) && /ocultoResueltoRevisar\(todosH\)/.test(du));
     cierto(/function ocultoCartelHtml\(d\)\{[\s\S]{0,120}!esMio\(d\.defensor\)/.test(du) && /\$\{ocultoCartelHtml\(d\)\}/.test(du), 'el cartel, solo para quien maneja al escondido');
+  });
+})();
+
+/* ---------- 🥷 Un escondido que se aleja de un rival no le ofrece ataque de oportunidad (P395, 2026-11-29) ---------- */
+grupo('🥷 Un escondido que se aleja no le da ataque de oportunidad a quien no lo ve (comun/no-visto.js, vtt-hexgrid/js/03, js/17, js/02)');
+(() => {
+  const e = o => NoVisto.escondidoParaRival(o);
+  prueba('escondidoParaRival: en Sigilo, invisible o tapado por una nube → escondido; nada de eso → no', () => {
+    igual([e({sigilo: true}), e({invisible: true}), e({tapado: true}), e({}), e(null)], [true, true, true, false, false]);
+  });
+  prueba('lo revelado (Ve lo oculto, una luz que revela) le saca el Sigilo, pero no la invisibilidad ni la nube', () => {
+    igual([e({sigilo: true, revelado: true}), e({invisible: true, revelado: true}), e({tapado: true, revelado: true})], [false, true, true]);
+  });
+  prueba('delatado (atacó desde ahí): sin Sigilo ni invisibilidad; la nube lo sigue tapando', () => {
+    igual([e({sigilo: true, delatado: true}), e({invisible: true, delatado: true}), e({tapado: true, delatado: true})], [false, false, true]);
+  });
+  prueba('en el código: el corte, el aviso sin No2 y la oportunidad negada miran a cada rival con la misma regla', async () => {
+    const [t03, t17, t02] = await Promise.all(['03-asistente-trampa', '17-oportunidad', '02-modo-niebla-sigilo']
+      .map(n => fetch(`../vtt-hexgrid/js/${n}.js`, {cache: 'no-store'}).then(r => r.text())));
+    cierto(/function escondidoParaBando\(t, bando\)[\s\S]{0,900}NoVisto\.escondidoParaRival\(/.test(t03), 'la regla del mapa');
+    cierto(/const oporEscondidoPara = \(t, r\) =>[^\n]*escondidoParaBando\(t, r\.tipo === 'creep' \? 'creep' : 'pj'\)/.test(t17), 'por el bando del rival');
+    cierto(/function oportunidadCorte[\s\S]{0,1500}!oporEscondidoPara\(t, r\) && oporPuede\(r\)/.test(t17), 'el corte');
+    cierto(/vigilantesDe\(t\)\.filter\(o => [^\n]*!oporEscondidoPara\(t, o\.r\)/.test(t17), 'la vigilancia');
+    cierto(/function oporNegadaAvisar[\s\S]{0,1200}oporEscondidoPara\(t, r\)/.test(t17), 'la oportunidad negada');
+    cierto(/function oportunidadEvaluarRuta[\s\S]{0,900}oporEscondidoPara\(t, r\)/.test(t02), 'el aviso sin No2');
+    cierto(!/function oportunidadCorte[\s\S]{0,700}enSigilo\(t\)/.test(t17) && !/function oportunidadEvaluarRuta[\s\S]{0,300}enSigilo\(t\)/.test(t02), 'ya no se corta a todos por el Sigilo');
   });
 })();
 

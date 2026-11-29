@@ -3848,8 +3848,14 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   «Claude · pruebas 2», «Prueba · General» (GM y Jugador 1; el Hachero con Barrido y Blanco J1 en Sigilo detrás): le entró → se reveló; esquivó →
   siguió escondido y el GM no vio nada. Lo que falta ver: `docs/pruebas-en-el-mapa.md`. Código: vtt-hexgrid/js/108, js/13, js/14, comun/duelo.js,
   comun/no-visto.js; pruebas en comun/pruebas.html.
-- **⬜ en cola — 🥷 Un escondido que se aleja de un rival no le ofrece ataque de oportunidad** (dueño, 2026-11-29, P391): revisar y cambiarlo si hace
-  falta.
+- **✅ hecho (2026-11-29) — 🥷 Un escondido que se aleja de un rival no le ofrece ataque de oportunidad** (dueño, 2026-11-29, P391; P395): con Sigilo
+  ya no se ofrecía (era «en Sigilo, a nadie»). Ahora es una sola regla, rival por rival y con el mismo criterio que no deja elegirlo de objetivo:
+  si quien se aleja está escondido para ESE rival (Sigilo, invisible, una nube que lo tapa), a ese rival no se le ofrece ni se le avisa nada (ni
+  cartel, ni brillo, ni Mesa: tampoco el aviso «sin No2», la oportunidad negada ni la Vigilancia); si alguien de su bando lo revela (Ve lo oculto, una
+  luz que revela) o está delatado, sí, como siempre. Vale para personajes, invocaciones y creeps. Probado con clics en «Claude · pruebas 2»,
+  «Prueba · General» (GM y Jugador 1, combate): Blanco J1 en Sigilo se aleja del Hachero → al GM no le sale nada, ni en la Mesa (antes y después,
+  igual); sin Sigilo → «¿Ataque de oportunidad?» como siempre; el Hachero en Sigilo se aleja de Blanco J1 → al jugador nada; sin Sigilo → le sale.
+  Dudas: P395. Lo que falta ver: `docs/pruebas-en-el-mapa.md`. Código: vtt-hexgrid/js/03, js/17, js/02, comun/no-visto.js; pruebas en comun/pruebas.html.
 - **⬜ en cola — 💬 Ayuda de comandos al tocar la caja de texto de la Mesa** (dueño, 2026-11-29): «en el menú de texto de la mesa, donde uno puede
   escribir para tirar los dados, al hacer clic en la caja de texto, que se despliegue un menú hacia arriba mostrando los comandos posibles: /m para
   mensaje (secreto o a todos), /r para responder… o que explique también ahí cómo se tiran dados, etcétera».

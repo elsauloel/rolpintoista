@@ -3890,7 +3890,7 @@ Al irse un estado que subía la vida máxima, la vida baja lo mismo (la B de P38
 6. **Un estado apagado** (sin sacarlo) cuenta como que se fue, y al prenderlo de nuevo, como que llegó.
 
 
-### P405 — 🌀 El Barrido / Remolino: cuándo sale «¿Querés ejecutarlo igual?» (2026-11-29, Claude, al hacer la cola «Remolino: preguntar antes del paso»)
+### P405 ✅ — 🌀 El Barrido / Remolino: cuándo sale «¿Querés ejecutarlo igual?» (2026-11-29, Claude, al hacer la cola «Remolino: preguntar antes del paso»)
 
 El dueño (P402 punto 4): «antes de que se ejecute cualquier acción vinculada al remolino, se tiene que responder si sí o no. Así que el paso no lo
 puede dar antes de responder». El problema: en el Remolino, si hay o no un rival al lado depende de a qué casilla da el paso (el paso puede
@@ -3908,3 +3908,5 @@ acercarlo a uno). **Lo elegido (lo recomendado, aplicado):**
    creeps**. El escondido al lado no cuenta como «a la vista» (P402 punto 5, igual que antes).
 **Alternativa:** en el caso 2, preguntar al apretar si hay algún rival al alcance «por si acaso» (pero preguntaría aunque después vaya hacia él),
 o cobrar recién después de elegir la casilla (habría que mover el cobro de las tres Botoneras al final del paso).
+
+**✅ Decidido (dueño, 2026-11-29): «queda como está».**

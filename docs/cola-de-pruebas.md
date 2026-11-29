@@ -3938,6 +3938,11 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   → GM: mensaje, globito, aviso, «Todo el grupo»; 1d20; /m secreto; /m Todos; la ayuda y sin botón cuadrado en las tres pantallas). Pruebas en verde.
 - **⬜ en cola — ⚔ Un creep que cancela una habilidad de ataque queda con el ataque del turno contado** (visto por Claude, 2026-11-29, al probar el
   Barrido contra el aire): al cancelar (también con «No»), las Acciones lo muestran sin poder volver a atacar. Revisar (ya pasaba antes).
+- **⬜ en cola — 🌀 Remolino: preguntar «¿Querés ejecutarlo igual?» antes del paso** (dueño, 2026-11-29, P402 4): «antes de que se ejecute cualquier
+  acción vinculada al remolino, se tiene que responder si sí o no». Con «No» no se mueve ni cobra.
+- **⬜ en cola — 🛢 Revisar la mancha de aceite** (dueño, 2026-11-29): «hay alguna skill y alguna trampa que deja una mancha de aceite. No sé si
+  tenemos diseñado visualmente la mancha de aceite, así que me gustaría pegarle una revisada a eso en algún momento». Ver qué la deja, cómo se ve hoy
+  y proponer.
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

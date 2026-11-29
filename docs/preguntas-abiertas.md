@@ -3857,3 +3857,5 @@ Sin ningún rival a la vista al lado, el Barrido / Remolino / Coletazo pregunta 
    **Elegida.**
 5. **La pregunta sale siempre que no haya nadie a la vista**, también cuando hay un escondido al lado (es justamente para poder pegarle sin saberlo).
    **Elegida.**
+
+**Dueño (2026-11-29), punto 4:** «antes de que se ejecute cualquier acción vinculada al remolino, se tiene que responder si sí o no. Así que el paso no lo puede dar antes de responder». A la cola. Lo demás queda como se eligió.

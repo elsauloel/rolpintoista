@@ -3639,7 +3639,7 @@ del GM (con la misma transacción, así nunca se aplica dos veces) y le aplica l
    en la ronda siguiente: hasta entonces, su inicio de turno se aplica solo a los 6 s (igual le sale el cartel para aplicarlo antes).
 5. **Si el GM no tiene el mapa abierto**, nadie cubre a nadie (como antes: al volver, le corren juntas).
 
-### P391 — 👁 Con el ojo solo para mirar: ¿se puede atacar a un escondido con un clic a ciegas en su casilla? (2026-11-28, Claude, al hacer P322)
+### P391 ✅ — 👁 Con el ojo solo para mirar: ¿se puede atacar a un escondido con un clic a ciegas en su casilla? (2026-11-28, Claude, al hacer P322)
 
 Haciendo que «👁 Revelar lo oculto» no cambie nada del juego (P322) se vio, probando con clics **antes** del cambio, que **sin el ojo** el GM podía
 atacar a un personaje en Sigilo con un clic en su casilla, aunque no lo viera (por ejemplo, en el «?» de su última posición vista): el ataque salía como
@@ -3652,3 +3652,5 @@ podía elegir sin el ojo, pero con el ojo sí.
    **Alternativa:** volver a dejar el clic a ciegas (con el ojo y sin el ojo, igual).
 2. Los misiles repartidos siguen la misma regla. El **Barrido / Remolino** sigue pegándole al escondido que está al lado (con o sin el ojo, como
    antes: no pasa por el duelo aparte). ¿Tendría que ir aparte como un área? **Recomendación:** sí, más adelante (queda en la cola si se decide).
+
+**✅ Decidido (dueño, 2026-11-29):** «está bien que a un personaje escondido no se lo pueda atacar» (queda como se aplicó). **Barrido / Remolino:** «está bien que le peguen, e inclusive si le pegan se revela. Si esquiva no se revela». Además: «un personaje escondido que se aleja de un rival no debe ofrecer ataque de oportunidad». Lo segundo y lo tercero, a la cola.

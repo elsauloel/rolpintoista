@@ -3823,6 +3823,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   50 → 47 → 45 → 44 y se terminó; J1 abre el mapa → no le corre nada; con J1 conectado, una ronda = un turno, reporte sin marca; J1 abre la ficha
   3 s y 6 s después de pasar de ronda → una sola vez cada una (la primera la tomó su ficha, la segunda el GM). Sin probar con clics: el orden de
   turnos y el inactivo (`docs/pruebas-en-el-mapa.md`). Dudas: P390.
+- **⬜ en cola — 🥷 Barrido / Remolino contra un escondido: le pega y, si le pega, se revela; si esquiva, no** (dueño, 2026-11-29, P391): revisar
+  cómo está hoy (le pega como duelo común) y cambiarlo si hace falta.
+- **⬜ en cola — 🥷 Un escondido que se aleja de un rival no le ofrece ataque de oportunidad** (dueño, 2026-11-29, P391): revisar y cambiarlo si hace
+  falta.
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

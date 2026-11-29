@@ -3820,8 +3820,11 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   rayo con un caído al lado; un creep caído en una zona o trampa; Pedos / Nube tóxica y zonas al empezar el turno con orden de turnos; la Calavera con vela.
 - **⬜ en cola — 🔍 Revisar y probar con clics el error viejo arreglado: los Estandartes, el Mate, la Campana, el Orbe del custodio y el Muro de escudos** (dueño, 2026-11-28: «revisar el error viejo que arreglaste sobre los que no encontraban a ningún aliado») (2026-11-28): no encontraban
   nunca a ningún aliado desde el 2026-10-21 (una pieza de la Táctica de enjambre los pisaba); arreglado al hacer «a un caído no lo afecta nada», falta verlos.
-- **⬜ en cola — ☥ Revivir dentro de una zona cuenta como entrar** (dueño, 2026-11-28, P388): «si alguien revive en una zona, es como si entrara a
+- **⬜ en cola (siguiente) — ☥ Revivir dentro de una zona cuenta como entrar (dueño, 2026-11-28, P388): «si alguien revive en una zona, es como si entrara a
   esa zona. Así que cualquier zona que se triggerea al entrar, también se triggerea cuando alguien revive en esa zona».
+  **Dueño (2026-11-29), al aprobarla:** «hay que contemplar que cuando alguien revive queda titilando, así que los efectos negativos no lo afectan.
+  Entonces, por ejemplo, si alguien resucita y está parado en un muro de fuego, le aparece la notificación invulnerable. Y de paso corroboremos que
+  los efectos positivos sí afectan a alguien invulnerable: se lo puede curar, se le puede bufear, etc.»
 - **✅ hecho (2026-11-28) — ⟳ Blanco J1 contó 5 turnos para morir de golpe** (al probar «☠ A un caído no lo afecta nada»: pasó UNA ronda y fue de
   «Turno 16» a «Turno 20 · Murió»). **Era del entorno de pruebas, no del juego:** `herramientas/mapa-general/restaurar.js` volvía la marca de
   Mantenimiento de cada ficha a la de la foto (ronda 59) mientras el número de la partida seguía en 90, así que en la próxima pasada a cada personaje

@@ -3556,7 +3556,7 @@ Lo que eligió Claude (lo recomendado; el dueño puede cambiar cualquiera):
 
 **✅ Decidido (dueño, 2026-11-28): «sobre los detalles, sí»** (quedan como están).
 
-### P386 — ❤ La vida por encima del máximo cuando el máximo baja (2026-11-28, Claude, al hacer «La barra de vida del token no coincidía con la de la ficha»)
+### P386 ✅ — ❤ La vida por encima del máximo cuando el máximo baja (2026-11-28, Claude, al hacer «La barra de vida del token no coincidía con la de la ficha»)
 Si Larry tiene 35 de vida con un estado que le da +10 de vida máxima (35/35) y ese estado se va, queda en **35/25**: la vida no se recorta (ahora se ve
 igual en la ficha y en el token). Después, «−3» escrito a mano (en la ficha o en «2 · HP directo» del token) lo deja en **25**, no en 32: el valor
 nuevo se topa con el máximo. «1 · Recibe daño» sí resta desde 35. Con la Con pasa distinto: la ficha recorta la vida al bajar la Con, y las
@@ -3565,6 +3565,9 @@ Opciones: (a) dejarlo así (la vida de más queda hasta que baja, como la Vida e
 estado o una pieza que lo subía (como la Con); (c) que lo que pasa del máximo se convierta en Vida extra.
 **Lo que eligió Claude (lo recomendado, no se cambió nada): (a)**, por coherencia con P355 y porque ahora se ve igual en todos lados. El dueño puede
 elegir (b) o (c).
+
+**✅ Decidido (dueño, 2026-11-29): la B** — cuando se va un estado que subía la vida máxima, la vida baja en la misma cantidad que subió el máximo (35/35 → 25/25), sin bajar de 1 por eso.
+
 
 ### P387 ✅ — ☠ Al caer se van los estados: lo que quedó elegido (2026-11-28, Claude, al hacer «☠ Que al morir se borren los estados alterados»)
 Desde hoy, cuando alguien queda en 0 de vida (un personaje, una invocación o un creep) se le van los estados en ese momento, buenos y malos, con el

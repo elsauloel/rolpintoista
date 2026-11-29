@@ -3811,7 +3811,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **⬜ en cola — 🧪 Probar con clics: los caminos que ahora guardan el personaje entero al sacar un estado (el sigilo que se va al atacar, Revelar lo oculto, la Polilla, las trampas, la Anulación, los anillos, el Estado del grupo): que sigan andando y no tarden de más** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola — 🧪 Probar con clics: el número de vida de un creep con un escudo solo físico en GM Tools** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola — 🧪 Probar con clics: pasar un personaje que está en tres o más mapas (que cambien los tokens de todos)** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.
-- **⬜ en cola — ❓ Explicarle bien al dueño la P386 y ver si vale la pena revisarla** (dueño, 2026-11-28: «no la entiendo bien, así que anotala al final de la cola, explicame bien en qué consiste y ver si vale la pena revisarla»): la vida que queda por encima del máximo cuando se va un estado que lo subía.
+- **✅ hecho (2026-11-29) — ❓ Explicarle bien al dueño la P386** (explicada; eligió la B) **·** ~~Explicarle bien al dueño la P386 y ver si vale la pena revisarla~~ (dueño, 2026-11-28: «no la entiendo bien, así que anotala al final de la cola, explicame bien en qué consiste y ver si vale la pena revisarla»): la vida que queda por encima del máximo cuando se va un estado que lo subía.
 - **⬜ en cola — 🔒 Revisar el email escrito en `docs/workflow-firebase.md`** (dueño, 2026-11-24: «esto no lo entiendo bien. Anotá en la cola
   revisarlo cuando le toque»): en un documento del repo (que es público) figura escrito un email de una cuenta de Gmail del proyecto. Explicarle
   al dueño qué es, para qué está ahí y si conviene sacarlo (el repo es público: no van emails).
@@ -3955,6 +3955,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **⬜ en cola — 🛢 Revisar la mancha de aceite** (dueño, 2026-11-29): «hay alguna skill y alguna trampa que deja una mancha de aceite. No sé si
   tenemos diseñado visualmente la mancha de aceite, así que me gustaría pegarle una revisada a eso en algún momento». Ver qué la deja, cómo se ve hoy
   y proponer.
+- **⬜ en cola (primero) — ❤ Al irse un estado que subía la vida máxima, la vida baja lo mismo (P386 la B)** (dueño, 2026-11-29).
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

@@ -3420,11 +3420,23 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   salió a la vista para todos, después del «se delató». Capturas en la carpeta de la prueba (cola87). Lo que no se probó con clics: Espejito,
   Relicario, Orbe salvaje, anillos, Cruz de plata (solo pruebas automáticas y lectura de código).
 
-- **⬜ en cola (revisar más tarde) — 😈 El aviso del diablito de la Botella contra un escondido, con una mini explicación y al final del turno**
+- **✅ hecho (2026-11-29) — 😈 El aviso del diablito de la Botella contra un escondido, con una mini explicación y al final del turno**
   (dueño, 2026-11-24, sobre P320): «si aparece ese mensaje así sin nadie, va a ser confuso, porque va a parecer que es un error. Entonces, que
   aparezca una mini explicación: había alguien oculto, te hizo esta tirada a escondidas, sacaste uno y el diablito te hace daño. Pero que lo
   diga de última, al final del turno». Revisar también los otros talismanes que quedaron con texto «sin nombre» (Espejito, Relicario, Cruz de
   plata, Orbe salvaje) por si conviene lo mismo.
+  **Hecho** (P420): cuando un talismán de quien atacó salta por pegarle a alguien oculto, el aviso ya no sale en el momento «sin nombre»: le llega a quien
+  lo maneja **al final del turno en curso** (sin orden de turnos, apenas la pantalla queda libre) y con la explicación: «😈 Había alguien oculto y tu
+  ataque lo alcanzó: esa tirada se hizo a escondidas. En el daño salió un 1: el diablito de la Botella se te ríe y te hace 2 de daño de fuego.» con
+  «🔥 Aplicar 2 de fuego» (la quemadura también espera). Lo mismo para el Espejito, el Orbe salvaje con 1, el Relicario y la Cruz de plata (estos dos
+  antes dejaban solo una línea neutra en la Mesa; ahora tienen su aviso y la línea sale al final del turno). No dice quién ni dónde. Lo puro en
+  `comun/no-visto.js` (`finTurnoMarca`, `finTurnoListo`, `ocultoExplica`); el resto en `vtt-hexgrid/js/130` (`ocultoFinRetener`, `ocultoFinAvisar`),
+  js/53, js/08 y js/16. Pruebas automáticas: 1322 en verde. **Probado con clics** en «Prueba · General» (GM, J1, J2), en combate: a Blanco J1 se le
+  dieron la Varita de la bola de fuego y la Botella; el Liviano · Sangrador, en Sigilo detrás de él; la bola de fuego lo alcanzó (el 1 del daño se forzó:
+  la tirada del daño contra un escondido se hace sola en la pantalla de quien lanza, sin «a mano»; la Evasión del creep, con «Elegir manualmente» 1).
+  J1 vio solo «No hay nadie adentro del área»; el diablito quedó guardado; al apretar «✅ Terminar turno» le salió la explicación, apretó Aplicar
+  («¡TE QUEMÓ!», 50 → 48). J2 no vio nada del escondido: solo «😈 El diablito quemó a Blanco J1: 2 de fuego» al final. Capturas en la carpeta de la
+  prueba (cola189). Lo que no se probó con clics: `docs/pruebas-en-el-mapa.md`.
 
 - **⬜ en cola (revisar con tiempo) — ⏱ Responder P321: ¿los 40 s del duelo de un escondido esperan mientras el jugador resuelve otro duelo?**
   (dueño, 2026-11-24: «ponela al final de la cola para revisarla con tiempo»). Recomendación: sí, y que pasados 2–3 minutos se resuelva solo igual.

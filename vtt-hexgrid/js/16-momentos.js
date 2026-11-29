@@ -59,7 +59,9 @@ function momentosEscuchar(){
       // ▶ Y el «Empieza tu turno» sin aplicar de esta pantalla (2026-11-23, cola: al recargar se perdían la ventana y el renglón de la zona).
       if(ms < momentosDesde && d.tipo === 'inicio-turno' && inicioRecuperable(d, ms)){ inicioRecuperar(ch.doc.id, d); return; }
       if(ms < momentosDesde && d.tipo === 'inicio-turno' && inicioMostrados.has(ch.doc.id)){ momentoRecibido(ch.doc.id, d); return; }   // (el recuperado: cuando el GM lo aplica o pasa el turno)
-      if(ms < momentosDesde && !sigiloPendiente && !sigiloConCartel && !trampaPend) return;
+      // 😈 El aviso a quien atacó a alguien oculto que espera el final del turno y no se llegó a mostrar (js/130, P420): vuelve al recargar.
+      const finPend = ms < momentosDesde && typeof ocultoFinRecuperable === 'function' && ocultoFinRecuperable(ch.doc.id, d, ms);
+      if(ms < momentosDesde && !sigiloPendiente && !sigiloConCartel && !trampaPend && !finPend) return;
       momentoRecibido(ch.doc.id, d);
     });
   }, err => console.error('Error escuchando los momentos:', err));
@@ -113,6 +115,7 @@ function momentoRecibido(id, d){
   // 🙈 Lo que hace alguien que esta pantalla no ve, no lo nombra (js/29, 2026-11-20): desde acá `d` va con «Alguien» en su lugar (para un
   // Aviso al centro o una trampa, que se muestran igual) y `nv.modo` dice si va a la esquina. Los efectos de más abajo usan `d.datos`, no el texto.
   const dCompleto = d;
+  if(typeof ocultoFinRetener === 'function' && ocultoFinRetener(id, d)) return;   // 😈 lo de quien atacó a alguien oculto: al final del turno (js/130, P420)
   const nv = !soyGM && typeof inciertaMomento === 'function' ? inciertaMomento(id, d) : null;
   if(nv) d = nv.d;
   if(typeof revelarMomento === 'function') revelarMomento(d);   // ✋ el GM resolvió a mano que una trampa no fue detectada (js/122)

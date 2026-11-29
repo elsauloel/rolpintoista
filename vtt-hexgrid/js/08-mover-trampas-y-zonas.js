@@ -789,7 +789,9 @@ async function danoDirectoAvisar(t, o){
   if(!t || !o || !o.cz || !fbUsuario) return;
   const cz = o.cz, nombreZ = o.nombre || 'la zona', quien = zonaQuienPublico(t, true), icono = o.icono || '💔';   // (🙈 P326: uno escondido, «Un personaje oculto»)
   const cuantos = `${cz.entro === 1 ? 'entró 1' : `entraron ${fmt(cz.entro)}`} de daño${o.tipoTxt || ''}`;
-  const texto = `${t.tipo === 'creep' ? `A ${quien} le` : 'Te'} ${cuantos} por ${nombreZ} (${cz.cuenta}).`;   // (un creep: el GM lo lee en tercera persona)
+  // 😈 (P420) Lo que le pasa a quien le pegó a alguien oculto (el Espejito, el Orbe salvaje): la mini explicación y al final del turno (js/130).
+  const fin = o.ocultoFin && typeof ocultoFinDatos === 'function' ? ocultoFinDatos(o.ocultoFin.que, {...o.ocultoFin, n: cz.entro, quien, creep: t.tipo === 'creep'}) : null;
+  const texto = fin ? `${fin.explica} (${cz.cuenta})` : `${t.tipo === 'creep' ? `A ${quien} le` : 'Te'} ${cuantos} por ${nombreZ} (${cz.cuenta}).`;   // (un creep: el GM lo lee en tercera persona)
   const veredicto = {tono: cz.entro > 0 ? 'malo' : 'neutro', grande: cz.entro > 0 ? `💔 −${fmt(cz.entro)}` : '🛡 0', chico: texto};
   const gms = []; for(const [uid, m] of miembros) if(m && m.gm) gms.push(uid);
   const para = t.tipo === 'creep' ? gms : [zonaVenenoJugador(t)].filter(Boolean);
@@ -798,7 +800,7 @@ async function danoDirectoAvisar(t, o){
   if(o.mesa !== false && !t.oculto) try{ await mesaLinea(`${icono} ${quien} · ${nombreZ}: le ${cuantos} (${Combatiente.resSinNumero(cz.cuenta)})${o.detalle ? ` · ${o.detalle}` : ''}`, o.estilo || 'recordatorio'); }catch(err){}   // (la Mesa la ven todos: sin el número de su resistencia, P297)   // (a uno oculto, la Mesa —la ven todos— no lo nombra)
   if(otros.length)
     momentoAbrir({tipo: 'zona-dano', icono, titulo: `${quien} · ${nombreZ}`, estado: 'listo', resultado: `Le ${cuantos} (${cz.cuenta}).`,
-      datos: {paraUids: otros, aviso: true, tituloAviso: o.titulo || nombreZ.replace(/^(el|la|los|las|tu|su) /i, '').replace(/^./, c => c.toUpperCase()), textoAviso: texto, veredicto: {...veredicto, chico: cz.cuenta}, ...(t.oculto && t.tipo === 'creep' ? {soloGM: true} : {})}});
+      datos: {paraUids: otros, aviso: true, tituloAviso: o.titulo || nombreZ.replace(/^(el|la|los|las|tu|su) /i, '').replace(/^./, c => c.toUpperCase()), textoAviso: texto, veredicto: {...veredicto, chico: cz.cuenta}, ...(t.oculto && t.tipo === 'creep' ? {soloGM: true} : {}), ...(fin ? {finTurno: fin.finTurno} : {})}});
 }
 // El daño fijo de una zona (P245): el mismo aviso, en el cartel de la zona si lo resolvió esta pantalla.
 function zonaDanoAvisar(t, el, monto, cz, tipoTxt){

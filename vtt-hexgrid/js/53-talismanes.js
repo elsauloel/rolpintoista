@@ -45,7 +45,7 @@ async function talEspejito(d, entro){
     const txt = `🪞 El Espejito de ${d.defensor.nombre} le devuelve ${monto} a ${d.atacante.nombre} (el ${pct} % del daño especial que le entró)`;
     // 📣 (P246) el aviso a quien atacó, con la cuenta, y la línea en la Mesa (js/08); si no hay cuenta, la línea de siempre.
     const neutro = talNeutro();   // 🙈 (P320) a quien atacó no se le dice de quién es el Espejito
-    if(!danoDirectoCuentaYAviso(ta, monto, res, neutro ? {nombre: 'un Espejito', titulo: 'Espejito', icono: '🪞', detalle: `el ${pct} % del daño especial que hiciste`}
+    if(!danoDirectoCuentaYAviso(ta, monto, res, neutro ? {nombre: 'un Espejito', titulo: 'Espejito', icono: '🪞', detalle: `el ${pct} % del daño especial que hiciste`, ocultoFin: {que: 'espejito'}}
       : {nombre: `el Espejito de ${d.defensor.nombre}`, titulo: 'Espejito', icono: '🪞', detalle: `el ${pct} % del daño especial que le entró a ${d.defensor.nombre}`}))
       try{ mesaLinea(txt, 'recordatorio'); }catch(err){}
     return {monto, recibido: num(res.r.recibido)};
@@ -64,7 +64,8 @@ async function talRelicario(d, mato){
     const sube = Math.max(0, num(r.nuevo) - num(r.previo)), exc = num(r.excedente);
     const txt = [sube ? `se cura ${sube}` : '', r.veTope ? `Vida extra ${r.veTope}` : exc ? `Vida extra ${exc}` : '', !sube && !exc && !r.veTope ? 'ya estaba con la vida y la Vida extra al tope' : ''].filter(Boolean).join(' y ');   // ❤ el tope común (P354)
     try{ mesaLinea(`🩸 El Relicario de ${d.atacante.nombre} late por matar a ${d.defensor.nombre} con daño especial: ${txt}`, 'recordatorio'); }catch(err){}
-    if(talNeutro()) try{ await talLineaAfuera(`🩸 El Relicario de ${d.atacante.nombre} late: ${txt}`); }catch(err){}   // 🙈 (P320) quien atacó lo siente, sin saber por qué
+    // 🙈 (P320) quien atacó lo siente; (P420) se lo explica al final del turno, sin decir a quién mató (js/130).
+    if(talNeutro()) try{ await ocultoFinAvisar(ta, {que: 'relicario', txt, icono: '🩸', titulo: 'Relicario', mesa: `🩸 El Relicario de ${d.atacante.nombre} late: ${txt}`}); }catch(err){}
     return {n};
   }catch(err){ console.error('El Relicario:', err); return null; }
 }
@@ -141,7 +142,7 @@ async function talSalvajePropio(d, entro, sal){
   const res = ta.tipo === 'pj' && String(ta.fichaId).includes(SEP_INVOCACION) ? await danioInv(ta, String(n), true)
     : ta.tipo === 'creep' ? await danioCreep(ta, String(n), true) : await danioPj(ta, String(n), true);
   // 📣 (P246) el aviso a quien atacó, con la cuenta (js/08); si no hay cuenta, la línea de siempre.
-  if(!danoDirectoCuentaYAviso(ta, n, res, {nombre: `el ${sal.nombre}, que salió con 1`, titulo: sal.nombre, icono: '🔮'}))
+  if(!danoDirectoCuentaYAviso(ta, n, res, {nombre: `el ${sal.nombre}, que salió con 1`, titulo: sal.nombre, icono: '🔮', ...(talNeutro() ? {ocultoFin: {que: 'salvaje', orbe: sal.nombre}} : {})}))
     try{ mesaLinea(`🔮 ${sal.nombre}: a ${d.atacante.nombre} también le entran ${fmt(num(res.r.recibido))} de daño`, 'recordatorio'); }catch(err){}
 }
 // El Orbe del custodio: ganó una tirada de PdG.Esp (en la pantalla de quien tiró).
@@ -196,10 +197,12 @@ async function talBotella(d, n, rolls){
   const paraUid = ta.tipo === 'creep' ? fbUsuario.uid : (f && f.resumen && f.resumen.control) || (f && f.duenoUid) || ta.duenoUid;
   try{ mesaLinea(`😈 La Botella de ${d.atacante.nombre}: +${n} al daño especial… pero salió un 1 en los dados y el diablito se ríe: ${n} de fuego para ${d.atacante.nombre}`, 'recordatorio'); }catch(err){}
   // 🙈 (P320) contra un escondido: la quemadura le llega igual a quien la lleva, pero sin decir que fue por el daño que hizo.
+  // 😈 (P420) …y le llega al final del turno, con la mini explicación (js/130).
   const neutro = talNeutro();
+  const fin = neutro && typeof ocultoFinDatos === 'function' ? ocultoFinDatos('diablito', {n, quien: d.atacante.nombre, creep: ta.tipo === 'creep'}) : null;
   await momentoAbrir({tipo: 'diablito', icono: '😈', titulo: `El diablito de la Botella se ríe de ${d.atacante.nombre}`, estado: 'esperando',
     resultado: neutro ? `${n} de fuego para ${d.atacante.nombre}.` : `Salió un 1 en los dados del daño especial: ${n} de fuego para ${d.atacante.nombre}.`,
-    datos: {tokenId: d.atacante.tokenId, n, paraUid, quien: d.atacante.nombre, ...(neutro ? {sinPorque: true} : {})}});
+    datos: {tokenId: d.atacante.tokenId, n, paraUid, quien: d.atacante.nombre, ...(neutro ? {sinPorque: true} : {}), ...(fin ? {finTurno: fin.finTurno, explica: fin.explica} : {})}});
 }
 const diablitosVistos = new Set();
 function diablitoMomento(id, d){
@@ -207,7 +210,8 @@ function diablitoMomento(id, d){
   if(d.estado !== 'esperando' || !fbUsuario || dt.paraUid !== fbUsuario.uid || diablitosVistos.has(id)) return false;
   diablitosVistos.add(id);
   const base = {clave: 'diablito:' + id, icono: '😈', titulo: 'El diablito se ríe'};
-  const paso = {titulo: 'La Botella', texto: dt.sinPorque ? `El diablito de la Botella se te ríe y te hace ${dt.n} de daño de fuego.` : `Salió un 1 en los dados de tu daño especial: el diablito se te ríe y te hace ${dt.n} de daño de fuego.`};
+  const paso = dt.explica ? {titulo: '🙈 Había alguien oculto', texto: dt.explica}
+    : {titulo: 'La Botella', texto: dt.sinPorque ? `El diablito de la Botella se te ríe y te hace ${dt.n} de daño de fuego.` : `Salió un 1 en los dados de tu daño especial: el diablito se te ríe y te hace ${dt.n} de daño de fuego.`};
   AvisoCombate.mostrar({...base, pasos: [paso], botones: [{texto: `🔥 Aplicar ${dt.n} de fuego`, id: 'diablito-aplicar', alClic: async () => {
     const b = document.getElementById('diablito-aplicar'); if(b){ b.disabled = true; b.textContent = 'Aplicando…'; }
     const t = tokens.get(dt.tokenId);
@@ -381,6 +385,8 @@ async function talContrahechizo(d){
   try{ mesaLinea(`✝️ Cruz de plata: ${txt}`, 'recordatorio'); }catch(err){}
   try{ momentoAbrir({tipo: 'zona-renueva', icono: '✝️', titulo: 'Cruz de plata', estado: 'listo', resultado: txt, datos: {}}); }catch(err){}
   // 🙈 (P320) si quien la resistió está escondido, las dos de arriba van solo a su bando (js/130); a quien la lanzó, sin decir quién.
-  if(talNeutro()) try{ await talLineaAfuera(`✝️ Una Cruz de plata le rebota ${d.hab.nombre || 'la habilidad'} a ${d.atacante.nombre}: ${notas.join(', ')} (1 turno)`); }catch(err){}
+  // (P420) y se lo explica al final del turno (js/130).
+  if(talNeutro()) try{ await ocultoFinAvisar(tokens.get(d.atacante.tokenId), {que: 'cruz', hab: d.hab.nombre || 'la habilidad', notas: notas.join(', '), icono: '✝️', titulo: 'Cruz de plata',
+    mesa: `✝️ Una Cruz de plata le rebota ${d.hab.nombre || 'la habilidad'} a ${d.atacante.nombre}: ${notas.join(', ')} (1 turno)`}); }catch(err){}
 }
 

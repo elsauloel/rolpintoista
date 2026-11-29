@@ -214,3 +214,81 @@ function momentoMarcaOculta(datos){
 function areaOcultaCalla(){ return areaOcultaActiva() && !areaOcultaCtx.veo; }
 // ¿Hace falta el texto neutro para quien lanzó? (mientras dure lo de un duelo oculto, aunque se haya delatado no: ahí ya se sabe)
 function areaOcultaNeutro(){ return !!(areaOcultaCtx && !areaOcultaCtx.delatado); }
+
+/* ---------- 😈 Lo que le pasa a quien atacó por pegarle a alguien oculto: al final del turno y con una mini explicación (2026-11-29, P420) ----------
+   Dueño: «si aparece ese mensaje así sin nadie, va a ser confuso, porque va a parecer que es un error. Entonces, que aparezca una mini explicación:
+   había alguien oculto, te hizo esta tirada a escondidas, sacaste uno y el diablito te hace daño. Pero que lo diga de última, al final del turno».
+   Mientras se aplica lo de un duelo oculto (`talNeutro`, js/53), el aviso a quien atacó (el diablito de la Botella, el Espejito, el Orbe salvaje con 1,
+   el Relicario, la Cruz de plata) lleva `datos.finTurno` (la marca de `NoVisto.finTurnoMarca`: el `paso` del turno en curso, o `sinOrden`) y el texto
+   de `NoVisto.ocultoExplica`, que dice que había alguien oculto y qué pasó, sin decir quién ni dónde. La pantalla a la que va (`paraUid`/`paraUids`)
+   lo guarda (`ocultoFinRetener`, desde js/16) y lo muestra cuando terminó ese turno y no tiene ningún duelo ni aviso abierto a la vista (sin orden de
+   turnos: apenas se libera, a los 3 s); recién ahí entra por `momentoRecibido` como siempre (el cartel con «Aplicar» del diablito, el Aviso al centro de
+   los demás). La quemadura del diablito se aplica con ese «Aplicar», así que también queda para el final; el daño del Espejito y del Orbe y la cura del
+   Relicario se aplican en el momento (son automáticos) y lo que espera es el aviso. La línea pública de la Mesa del Relicario y la Cruz (`mesaFin`) la
+   publica la primera pantalla a la que va, al mostrarlo. Al recargar, lo que no se mostró se recupera (js/16, `ocultoFinRecuperable`). */
+function ocultoFinEnCurso(){
+  return typeof OrdenTurnos !== 'undefined' && typeof iniciativa !== 'undefined' && Array.isArray(iniciativa.orden) && iniciativa.orden.length > 0
+    && OrdenTurnos.enCurso(iniciativa, typeof modoMapa !== 'undefined' ? modoMapa : '');
+}
+// {finTurno, explica}: lo que viaja con el aviso.
+function ocultoFinDatos(que, o){
+  return {finTurno: NoVisto.finTurnoMarca(iniciativa, ocultoFinEnCurso()), explica: NoVisto.ocultoExplica(que, o)};
+}
+// Quién maneja a `t` (a quien le llega el aviso): un creep, los GM; un personaje o una invocación, su jugador (el del control, si lo tiene).
+function ocultoFinPara(t){
+  if(!t) return [];
+  if(t.tipo === 'creep'){ const gms = []; for(const [uid, m] of miembros) if(m && m.gm) gms.push(uid); return gms; }
+  return [typeof zonaVenenoJugador === 'function' ? zonaVenenoJugador(t) : t.duenoUid].filter(Boolean);
+}
+// El aviso a quien atacó (el Relicario, la Cruz de plata): o = {que, icono, titulo, mesa (la línea pública, sin nombrar al escondido), …lo de ocultoExplica}.
+async function ocultoFinAvisar(t, o){
+  if(!t || !fbUsuario) return;
+  const para = ocultoFinPara(t), quien = nombreDe(t);
+  if(!para.length){ if(o.mesa) try{ await talLineaAfuera(o.mesa); }catch(err){} return; }
+  const fin = ocultoFinDatos(o.que, {...o, quien, creep: t.tipo === 'creep'});
+  await momentoAbrir({tipo: 'oculto-fin', icono: o.icono || '🙈', titulo: `${quien} · ${o.titulo || 'Alguien oculto'}`, estado: 'listo', resultado: o.mesa || fin.explica,
+    datos: {paraUids: para, aviso: true, tituloAviso: o.titulo || 'Alguien oculto', textoAviso: fin.explica, finTurno: fin.finTurno, ...(o.mesa ? {mesaFin: String(o.mesa).slice(0, 300)} : {})}});
+}
+const ocultoFinPend = new Map();   // id → {d, llego, finDesde}
+const ocultoFinListos = new Set();
+const ocultoFinVistoClave = id => `ocultoFinVisto:${typeof FB_CAMPANA !== 'undefined' ? FB_CAMPANA : ''}:${id}`;
+function ocultoFinVisto(id){ try{ return !!localStorage.getItem(ocultoFinVistoClave(id)); }catch(err){ return false; } }
+function ocultoFinParaMi(d){
+  const dt = (d && d.datos) || {};
+  return !!fbUsuario && (dt.paraUid === fbUsuario.uid || (Array.isArray(dt.paraUids) && dt.paraUids.includes(fbUsuario.uid)));
+}
+// ¿Un aviso de antes de entrar que todavía no se mostró? (js/16, al recargar)
+function ocultoFinRecuperable(id, d, ms){
+  return !!(d && d.datos && d.datos.finTurno && ocultoFinParaMi(d) && !ocultoFinVisto(id) && Date.now() - ms < 2 * 3600 * 1000 && (d.tipo !== 'diablito' || d.estado === 'esperando'));
+}
+// Desde momentoRecibido (js/16): true = lo guarda para el final del turno (no sigue).
+function ocultoFinRetener(id, d){
+  const dt = d && d.datos;
+  if(!dt || !dt.finTurno || !ocultoFinParaMi(d) || ocultoFinListos.has(id)) return false;
+  if(d.tipo === 'diablito' && d.estado !== 'esperando'){ ocultoFinListos.add(id); ocultoFinPend.delete(id); return false; }   // (ya se aplicó en otra pantalla)
+  const p = ocultoFinPend.get(id);
+  if(p) p.d = d; else ocultoFinPend.set(id, {d, llego: Date.now(), finDesde: 0});
+  if(typeof momentosFeed !== 'undefined'){ momentosFeed.delete(id); renderMomentosFeed(); }
+  return true;
+}
+function ocultoFinLibre(){
+  const duelo = typeof Duelo !== 'undefined' && Duelo.abiertoId && Duelo.abiertoId();
+  const aviso = typeof AvisoCombate !== 'undefined' && AvisoCombate.abierto && AvisoCombate.abierto();
+  return !duelo && !aviso;
+}
+function ocultoFinRevisar(){
+  if(!ocultoFinPend.size) return;
+  const ahora = {enCurso: ocultoFinEnCurso(), paso: num(iniciativa.paso)}, libre = ocultoFinLibre(), t = Date.now();
+  for(const [id, p] of ocultoFinPend){
+    const m = p.d.datos.finTurno || {};
+    if(!p.finDesde && (m.sinOrden || !ahora.enCurso || Math.round(ahora.paso) !== Math.round(num(m.paso)))) p.finDesde = t;
+    if(!NoVisto.finTurnoListo(m, ahora, {libre, esperaMs: t - p.llego, desdeFinMs: p.finDesde ? t - p.finDesde : 0})) continue;
+    ocultoFinPend.delete(id); ocultoFinListos.add(id);
+    try{ localStorage.setItem(ocultoFinVistoClave(id), '1'); }catch(err){}
+    const dt = p.d.datos;
+    if(dt.mesaFin && Array.isArray(dt.paraUids) && dt.paraUids[0] === fbUsuario.uid) try{ mesaLinea(dt.mesaFin, 'recordatorio'); }catch(err){}
+    try{ momentoRecibido(id, p.d); }catch(err){ console.error('El aviso de alguien oculto:', err); }
+    return;   // de a uno: el que sigue, cuando se cierre este
+  }
+}
+setInterval(ocultoFinRevisar, 1000);

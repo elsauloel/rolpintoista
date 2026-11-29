@@ -4073,3 +4073,22 @@ archivar y borrar lo propio. Quedó así, mientras tanto (lo recomendado):
    ¿Sumar «GM» como atajo? **Recomendación:** sí, es chico.
 
 **Dueño (2026-11-29), punto 8:** «sumarlo como atajo» (`/m GM texto`). A la cola. Lo demás queda como se eligió.
+
+### P420 — 😈 El aviso del diablito (y de los otros talismanes) contra un escondido, al final del turno: lo que se eligió (2026-11-29, Claude)
+Programado a pedido del dueño (cola: «que aparezca una mini explicación… pero que lo diga de última, al final del turno»). Lo que se eligió, con la
+recomendación de Claude; si algo no convence, se cambia:
+1. **Qué turno**: el turno en curso cuando se aplicó el golpe (el de quien atacó, casi siempre). Sin orden de turnos (narrativo), sale apenas la pantalla
+   queda libre (sin duelo ni aviso abierto), a los 3 s. **Recomendación:** así.
+2. **El texto**: «Había alguien oculto y tu ataque lo alcanzó: esa tirada se hizo a escondidas. En el daño salió un 1: el diablito de la Botella se te ríe
+   y te hace 2 de daño de fuego.» Con «🔥 Aplicar 2 de fuego». No dice quién ni dónde. Para el GM (si el que tiene la Botella es un creep): «…el ataque de
+   X lo alcanzó… se le ríe y le hace…». **Recomendación:** así.
+3. **La quemadura del diablito también espera**: se aplica con ese «Aplicar», al final del turno. **El daño del Espejito y del Orbe salvaje con 1 y la cura
+   del Relicario** se aplican en el momento (son automáticos, como siempre) y lo que espera es el aviso: la vida baja (o sube) durante el turno sin cartel.
+   ¿Que también esperen? **Recomendación:** dejarlo así (tocar eso cambia cuándo se puede caer o curar); si molesta, se hace esperar todo.
+4. **El Relicario y la Cruz de plata**, que antes dejaban solo una línea neutra en la Mesa en el momento, ahora le dan a quien atacó el mismo aviso al final
+   del turno con su explicación («…Lo dejaste en 0 con daño especial y tu Relicario late: se cura 5.», «…Resistió X con una Cruz de plata y te rebota:
+   Maldito (1 turno).»), y la línea neutra de la Mesa sale también al final del turno (la publica la pantalla de quien atacó; si no está conectado, no
+   sale). **Recomendación:** así.
+5. **Si el escondido tarda en contestar** (los 40 s) y el turno ya pasó cuando se aplica el daño, el aviso queda para el final del turno siguiente.
+   **Recomendación:** está bien (es raro).
+6. **Al recargar la pantalla** antes de que salga, el aviso se recupera (hasta 2 horas). Si nunca termina el turno, a los 30 minutos sale igual.

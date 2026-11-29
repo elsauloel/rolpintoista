@@ -1275,6 +1275,18 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   y lo que siga pendiente lo pregunta 🏁 Finalizar combate antes del reporte (`CombateFin.creepsEnMapa` → `Escapados.resolverPendientes`, que cierra el
   cartel del mapa con `escapadoCartelCerrar`). Ctrl+Z de la entrada al portal lo saca (`Escapados.quitarFS`).
 
+- **😈 Lo que le pasa a quien atacó por pegarle a un escondido, al final del turno y explicado** (2026-11-29, dueño; P420; js/130, js/53, js/08, js/16):
+  mientras se aplica lo de un duelo oculto (`talNeutro`), el aviso a quien atacó lleva `datos.finTurno` (`NoVisto.finTurnoMarca`: el `paso` del turno en
+  curso, o `sinOrden`) y el texto de `NoVisto.ocultoExplica` («Había alguien oculto y tu ataque lo alcanzó: esa tirada se hizo a escondidas. En el daño
+  salió un 1: el diablito…»). Lo llevan: el diablito (`talBotella`: `datos.explica`; `diablitoMomento` lo muestra en el paso «🙈 Había alguien oculto»,
+  con «Aplicar», así que la quemadura también espera), el Espejito y el Orbe salvaje con 1 (`danoDirectoAvisar` con `o.ocultoFin = {que, …}`: el daño ya
+  entró, espera el aviso) y el Relicario y la Cruz de plata (`ocultoFinAvisar(t, o)`: un momento `oculto-fin` con `aviso`, y la línea neutra de la Mesa en
+  `mesaFin`). En la pantalla a la que va, `momentoRecibido` (js/16) lo pasa primero por `ocultoFinRetener` (lo guarda en `ocultoFinPend` y lo saca de la
+  Crónica) y un reloj de 1 s (`ocultoFinRevisar`) lo suelta con `NoVisto.finTurnoListo` (cambió el turno y no hay duelo ni aviso abierto; sin orden, a
+  los 3 s de estar libre): vuelve a entrar por `momentoRecibido` como siempre (de a uno). Al soltarlo lo anota en `localStorage` (`ocultoFinVisto:…`); al
+  recargar, `ocultoFinRecuperable` trae los que no salieron. Probado con clics en «Prueba · General» (el diablito de J1 contra un creep en Sigilo); lo
+  demás, en `docs/pruebas-en-el-mapa.md`.
+
 ## Pendiente (más adelante)
 
 Alcance y movimiento; niebla; tiradas desde el token.

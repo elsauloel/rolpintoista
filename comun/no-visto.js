@@ -209,8 +209,45 @@ const NoVisto = (() => {
     if(!Array.isArray(linea) || linea.length <= 2 || !nube || !nube.size) return false;
     return linea.slice(1).some(k => nube.has(k));
   }
+  /* 😈 Lo que le pasa a quien atacó por pegarle a alguien oculto, al final del turno y con una mini explicación (2026-11-29, dueño: «si aparece ese
+     mensaje así sin nadie, va a ser confuso… que aparezca una mini explicación: había alguien oculto, te hizo esta tirada a escondidas, sacaste uno
+     y el diablito te hace daño. Pero que lo diga de última, al final del turno»; P420).
+     · finTurnoMarca(ini, enCurso): la marca que viaja con el aviso. Con el orden de turnos andando, el `paso` del turno en curso; sin orden, `sinOrden`.
+     · finTurnoListo(marca, ahora, o): ¿ya se puede mostrar? ahora = {enCurso, paso}; o = {libre (sin duelo ni aviso abierto a la vista), esperaMs
+       (desde que llegó a esta pantalla)}. Con orden: cuando cambió el turno (o el combate dejó de estar en curso) y la pantalla está libre. Sin orden:
+       cuando la pantalla está libre y pasaron 3 s. Tope: a los 30 minutos sale igual; y si la pantalla no se libera, a los 90 s del fin del turno. */
+  const FIN_SIN_ORDEN_MS = 3000, FIN_TOPE_MS = 30 * 60000, FIN_LIBRE_TOPE_MS = 90000;
+  function finTurnoMarca(ini, enCurso){
+    return enCurso && ini && Number.isFinite(Number(ini.paso)) ? {paso: Math.round(Number(ini.paso))} : {sinOrden: true};
+  }
+  function finTurnoListo(marca, ahora, o){
+    const m = marca || {}, a = ahora || {}, x = o || {};
+    const espera = Math.max(0, Number(x.esperaMs) || 0);
+    if(espera >= FIN_TOPE_MS) return true;
+    if(m.sinOrden || !Number.isFinite(Number(m.paso))) return !!x.libre && espera >= FIN_SIN_ORDEN_MS;
+    const termino = !a.enCurso || Math.round(Number(a.paso)) !== Math.round(Number(m.paso));
+    if(!termino) return false;
+    const desdeFin = Math.max(0, Number(x.desdeFinMs) || 0);
+    return !!x.libre || desdeFin >= FIN_LIBRE_TOPE_MS;
+  }
+  /* El texto (segunda persona para quien maneja a quien atacó; con `creep`, en tercera, porque lo lee el GM). Nunca dice quién ni dónde.
+     que: 'diablito' {n} · 'espejito' {n} · 'salvaje' {n, orbe} · 'relicario' {txt} · 'cruz' {hab, notas}. */
+  function ocultoExplica(que, o){
+    const x = o || {}, c = !!x.creep, q = String(x.quien || '').trim() || 'quien atacó';
+    const n = Math.max(0, Math.round(Number(x.n) || 0));
+    const pre = c ? `Había alguien oculto y el ataque de ${q} lo alcanzó: esa tirada se hizo a escondidas.` : 'Había alguien oculto y tu ataque lo alcanzó: esa tirada se hizo a escondidas.';
+    const te = c ? 'le' : 'te', tu = c ? 'su' : 'tu';
+    const resto = {
+      diablito: `En el daño salió un 1: el diablito de la Botella se ${te} ríe y ${te} hace ${n} de daño de fuego.`,
+      espejito: `Llevaba un Espejito: ${te} devolvió ${n} de daño.`,
+      salvaje: `${c ? 'Su' : 'Tu'} ${String(x.orbe || 'Orbe salvaje')} salió con 1: ${te} entró también el mismo daño, ${n}.`,
+      relicario: `${c ? 'Lo dejó' : 'Lo dejaste'} en 0 con daño especial y ${tu} Relicario late: ${String(x.txt || '').trim() || 'se cura'}.`,
+      cruz: `Resistió ${String(x.hab || 'la habilidad').trim()} con una Cruz de plata y ${te} rebota: ${String(x.notas || '').trim() || 'sus estados'} (1 turno).`,
+    }[que];
+    return resto ? `${pre} ${resto}` : pre;
+  }
   // 📣 ¿Esta línea de la Mesa es de `nombre` (la escribe o lo nombra)? Para guardar los anuncios de un creep escondido hasta delatarlo (P264).
-  const esDe = (nombre, quien, texto) => !!nombre && (String(quien || '').trim() === String(nombre).trim() || nombrados(String(texto || ''), [nombre]).length > 0);
-  return {ALGUIEN, INCIERTA, hallar, nubeCortaVista, esDe, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, barridoAire, barridoAireCuando, BARRIDO_AIRE_PREGUNTA, barridoAireLinea, golpeRevela, cartelDueloOculto, escondidoParaRival, estadoNube, NUBE_NOMBRE};
+  const esDe =(nombre, quien, texto) => !!nombre && (String(quien || '').trim() === String(nombre).trim() || nombrados(String(texto || ''), [nombre]).length > 0);
+  return {ALGUIEN, INCIERTA, hallar, nubeCortaVista, esDe, finTurnoMarca, finTurnoListo, ocultoExplica, FIN_SIN_ORDEN_MS, FIN_TOPE_MS, FIN_LIBRE_TOPE_MS, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, barridoAire, barridoAireCuando, BARRIDO_AIRE_PREGUNTA, barridoAireLinea, golpeRevela, cartelDueloOculto, escondidoParaRival, estadoNube, NUBE_NOMBRE};
 })();
 if(typeof window !== 'undefined') window.NoVisto = NoVisto;

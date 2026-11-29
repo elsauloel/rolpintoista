@@ -2625,3 +2625,8 @@ versión parecida en más de una, es candidato a juntar.
   quien, texto)` (¿la línea de la Mesa es de ese creep?); `CreepAcciones.anuncioTrasDelatar(h, p, hayDuelo)` (¿su anuncio espera a que quede
   delatado?: zona, ataque con el arma, habilidad dirigida). Puras, en `pruebas.html`. El consumible «Bomba de humo» se llama **«Bola de humo»**
   (mismo id `cat-bomba-de-humo`); `ITEMS_AL_DIA` (combatiente.js) renombra las copias y pone al día la Varita de niebla y el Virote de humo.
+- **`no-visto.js`, lo de quien atacó a un escondido al final del turno** (2026-11-29, P420): `NoVisto.finTurnoMarca(ini, enCurso)` ({paso} o
+  {sinOrden}), `finTurnoListo(marca, {enCurso, paso}, {libre, esperaMs, desdeFinMs})` (con orden: cambió el turno y la pantalla está libre, o 90 s
+  después del fin; sin orden: libre y 3 s; tope 30 min) y `ocultoExplica(que, {n, quien, creep, orbe, txt, hab, notas})` (que = 'diablito' | 'espejito' |
+  'salvaje' | 'relicario' | 'cruz'; «Había alguien oculto y tu ataque lo alcanzó…», sin nombrar al escondido). Las usa el mapa (vtt-hexgrid/js/130);
+  probadas en `pruebas.html`.

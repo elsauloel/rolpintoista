@@ -138,7 +138,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="editar-item.js"></script>
 <script src="asistente-personaje.js"></script>
 <script src="buscar-estados.js"></script>
-<script src="no-visto.js?v=20261129nubes"></script>
+<script src="no-visto.js?v=20261129diablito"></script>
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261129chats"></script>
@@ -11315,6 +11315,31 @@ grupo('🥷 Barrido / Remolino contra un escondido: duelo aparte; si le entra se
     igual(c({rival: 'Blanco J1', escondido: 'Rata', creep: true, revela: true}),
       '🥷 Este duelo lo ves solo vos (el GM): Blanco J1 no sabe dónde está Rata. Si el golpe le entra, se revela; si lo esquiva o lo para, sigue escondido.');
     igual(c({}), '🥷 Este duelo lo ves solo vos: El rival no sabe dónde estás.');
+  });
+  prueba('😈 al final del turno: la marca (con orden, el paso; sin orden, sinOrden)', () => {
+    igual(NoVisto.finTurnoMarca({paso: 7}, true), {paso: 7});
+    igual(NoVisto.finTurnoMarca({paso: 7}, false), {sinOrden: true});
+    igual(NoVisto.finTurnoMarca(null, true), {sinOrden: true});
+  });
+  prueba('😈 al final del turno: con orden sale cuando cambia el turno y la pantalla está libre', () => {
+    const L = NoVisto.finTurnoListo, m = {paso: 7};
+    igual([L(m, {enCurso: true, paso: 7}, {libre: true, esperaMs: 60000}), L(m, {enCurso: true, paso: 8}, {libre: true}),
+      L(m, {enCurso: true, paso: 8}, {libre: false, desdeFinMs: 1000}), L(m, {enCurso: true, paso: 8}, {libre: false, desdeFinMs: NoVisto.FIN_LIBRE_TOPE_MS}),
+      L(m, {enCurso: false, paso: 7}, {libre: true})], [false, true, false, true, true]);
+    cierto(L(m, {enCurso: true, paso: 7}, {libre: false, esperaMs: NoVisto.FIN_TOPE_MS}), 'a los 30 minutos sale igual');
+  });
+  prueba('😈 al final del turno: sin orden, cuando la pantalla está libre y pasaron 3 s', () => {
+    const L = NoVisto.finTurnoListo, m = {sinOrden: true};
+    igual([L(m, {}, {libre: true, esperaMs: 1000}), L(m, {}, {libre: false, esperaMs: 9000}), L(m, {}, {libre: true, esperaMs: 3000})], [false, false, true]);
+  });
+  prueba('😈 la mini explicación: dice que había alguien oculto y qué pasó, sin nombrarlo', () => {
+    const e = NoVisto.ocultoExplica;
+    igual(e('diablito', {n: 2}), 'Había alguien oculto y tu ataque lo alcanzó: esa tirada se hizo a escondidas. En el daño salió un 1: el diablito de la Botella se te ríe y te hace 2 de daño de fuego.');
+    igual(e('diablito', {n: 2, creep: true, quien: 'Mago · Piromante'}), 'Había alguien oculto y el ataque de Mago · Piromante lo alcanzó: esa tirada se hizo a escondidas. En el daño salió un 1: el diablito de la Botella se le ríe y le hace 2 de daño de fuego.');
+    igual(e('espejito', {n: 3}), 'Había alguien oculto y tu ataque lo alcanzó: esa tirada se hizo a escondidas. Llevaba un Espejito: te devolvió 3 de daño.');
+    igual(e('salvaje', {n: 4, orbe: 'Orbe salvaje'}).endsWith('Tu Orbe salvaje salió con 1: te entró también el mismo daño, 4.'), true);
+    igual(e('relicario', {txt: 'se cura 5'}).endsWith('Lo dejaste en 0 con daño especial y tu Relicario late: se cura 5.'), true);
+    igual(e('cruz', {hab: 'Maldición', notas: 'Maldito'}).endsWith('Resistió Maldición con una Cruz de plata y te rebota: Maldito (1 turno).'), true);
   });
   prueba('en el código: el mapa separa a los escondidos y los manda aparte; el duelo tira lo de quien ataca y avisa al terminar', async () => {
     const [t108, t13, t14, du] = await Promise.all(['../vtt-hexgrid/js/108-barrido.js', '../vtt-hexgrid/js/13-tokens-portal-duelo.js', '../vtt-hexgrid/js/14-herramientas-y-arranque.js', 'duelo.js']

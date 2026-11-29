@@ -3926,3 +3926,10 @@ y borrar lo propio avisen. Falta ver con clics **después de pegar las reglas**:
 - **Borrar la partida** con chats con nombre y algo archivado (que no quede nada).
 - La **ficha** suelta (se vio el mapa y GM Tools).
 
+
+## 😈 El aviso de los talismanes contra un escondido, al final del turno (2026-11-29, P420)
+Probado con clics: el diablito de la Botella de un personaje (J1) que le pega con un área a un creep en Sigilo, con el orden de turnos andando. Falta:
+- El Espejito (que lo lleve el escondido), el Orbe salvaje con 1, el Relicario (matar a un escondido con daño especial) y la Cruz de plata.
+- Al revés: un creep con la Botella que le pega a un personaje escondido (el aviso le sale al GM al final del turno del creep).
+- Sin orden de turnos (narrativo): que salga a los pocos segundos, cuando no queda duelo ni aviso abierto.
+- Recargar la pantalla de quien atacó antes de terminar el turno: que el aviso se recupere y salga al terminarlo.

@@ -3927,3 +3927,11 @@ se paga. Al cancelarla se devolvían los No2, el SP y el cooldown, pero el ataqu
 ataque quede contado sin preguntar, y que la pregunta sea solo por los No2 / SP / cooldown.)
 
 **✅ Decidido (dueño, 2026-11-29): «te tomo tu sugerencia»** — queda como está: «No cuenta» se sigue ofreciendo aunque el duelo ya haya tirado algo; lo decide la mesa.
+
+### P407 — ▶ Iniciar combate: ¿cómo nombra la Mesa al primero cuando los jugadores no lo ven? (2026-11-29, Claude, al hacer la cola «después de ▶ Iniciar combate, el combate queda como sin iniciar»)
+
+La Mesa ahora dice siempre de quién es el primer turno. Si los jugadores no lo pueden ver, se eligió lo recomendado:
+1. Un creep que todavía no conocen, o un token que el GM ocultó → «▶ Empieza el combate: turno del GM» (como en la tabla de turnos).
+2. Un personaje escondido (en sigilo) → «▶ Empieza el combate: turno de alguien escondido» (su tarjeta con el nombre la siguen viendo solo los que lo ven).
+**Alternativa:** en el 2, no decir nada de quién es (como ▶ Siguiente, que dice «Pasa el turno»).
+

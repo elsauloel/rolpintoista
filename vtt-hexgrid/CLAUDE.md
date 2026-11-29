@@ -341,6 +341,13 @@ línea que se ejecuta **al cargar** (no adentro de una función) solo puede usar
   libre* = `iniciativa.libre = {id, vuelve}` (turno se mueve sin fin/inicio de turno ni `paso`; ▶ Siguiente pasa a ser «↩ Volver a…» →
   `iniciativaVolverDeLibre`). `guardarIniciativa` conserva `libre` (también cuando escribe un jugador); Ordenar y Limpiar lo terminan. La
   lista muestra arriba al del turno libre (⚡) y gira desde `vuelve`.
+- **💾 Guardar el orden de turnos sin pisar a otra pantalla** (2026-11-29, cola «después de ▶ Iniciar combate, el combate queda como sin iniciar»):
+  `guardarIniciativa(cambios, {si})` (js/04) es la ÚNICA que escribe `…/iniciativa` (salvo `TokensAuto.limpiarIniciativa`, el vaciado del fin del
+  combate, y el `update` de `movidos.<id>` de js/126). Lee en una transacción lo de Firebase y escribe la mezcla `OrdenTurnos.mezclarGuardado(base,
+  mio, serv)` (base = `iniciativaBase`, lo último que leyó el escucha, serializado con `iniciativaDatos`; `iniciativaLeer` = el mismo parseo del
+  escucha). Cada guardado sube `ver` y la función vuelve cuando el escucha ya trajo esa versión (los que siguen usan `iniciativa.paso`, el turno…).
+  Recién cambiado de mapa espera el primer snapshot (`escucharIniciativa.listo`). `si(serv)`: condición contra Firebase (null = no escribió; Iniciar
+  combate no se repite). Sin conexión no guarda (avisa). El «volvió a narrativo» del escucha del modo relee el modo en el servidor antes de apagar.
 - **✅ Terminar mi turno** (2026-10-22, dueño): un jugador termina el turno de su token desde la cabecera del orden de turnos (se ve también
   achicado). Como las reglas no le dejan tocar `turno`, publica un momento `turno-fin` {tokenId, paso} y la pantalla del GM lo toma (transacción,
   una sola) y hace `iniciativaSiguiente()` por él — js/04 `finTurnoMio/finTurnoPedir/finTurnoDelJugador`, js/16 `momentoRecibido`.

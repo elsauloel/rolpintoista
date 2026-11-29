@@ -1055,6 +1055,9 @@ versión parecida en más de una, es candidato a juntar.
   Iniciativa: `FichaAcciones.tirarValorStat` y `FichaBotonera.tiradaStat` (ficha y Botonera del mapa), `CreepAcciones.tirada` (Acciones), `InvAcciones.tirada`
   y el mapa (js/04). El resumen publica `iniFijo` (siempre, aunque sea 0) e `iniFijoDe`. La 🔍: `lupaTirada(valor, fijo)` suma «Prisa +5 (al resultado)» y
   «Se tira 1d6 +5 Prisa»; el botón de la Botonera dice «🎲+5» y lo explica en su globo. Dudas: P279.
+- **`orden-turnos.js`, guardar sin pisar** (2026-11-29): `OrdenTurnos.mezclarGuardado(base, mio, serv, {claves})` → `{datos, choques}`: lo que esta
+  pantalla no tocó queda como en Firebase; los objetos clave por clave; `orden` fila por fila (por id; sumadas y sacadas de las dos); `turno` por
+  QUIÉN lo tiene. Base null = solo cuentan `claves`. `OrdenTurnos.estable(v)` (JSON con las claves ordenadas). Lo usa `guardarIniciativa` (js/04).
 - **`orden-turnos.js`, ▶ Iniciar combate** (2026-11-20): `OrdenTurnos.enCurso(ini, modo)`, `marcasAlOrdenar(ini, modo)` (lo que guarda Ordenar),
   `porIniciar(ini)` (¿se muestra el botón?), `primero(orden, fuera)` (el primero que puede jugar) y `SIN_INICIAR`. Lo usa el mapa (js/04, js/86).
 - **`tokens-auto.js`, token suelto paso a paso** (2026-11-23): `sueltoNorm` devuelve además `{iniciativa, conVida, hpMax}`; `sueltoCampos(n, t0)` →

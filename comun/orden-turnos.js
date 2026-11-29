@@ -224,7 +224,94 @@ const OrdenTurnos = (() => {
   const sacado = (ini, id) => sacadosDe(ini).includes(String(id));
   const conSacado = (ini, id) => [...new Set([...sacadosDe(ini), String(id)])].slice(-200);
   const sinSacado = (ini, id) => sacadosDe(ini).filter(x => x !== String(id));
+  /* 💾 Guardar el orden de turnos sin pisar lo que cambió otra pantalla (2026-11-29, cola: «a veces, después de ▶ Iniciar combate, el combate queda
+     como sin iniciar»; la misma idea que la ficha, comun/ficha-sesion.js, P370). Antes cada pantalla guardaba el documento entero con lo que tenía:
+     una pantalla atrasada (una pestaña dormida, una que perdió la conexión unos segundos) que guardaba un número de su fila le devolvía al orden el
+     «sin iniciar», el turno y el paso de antes. Ahora el mapa (guardarIniciativa, vtt-hexgrid/js/04) lee en una transacción lo que hay en Firebase y
+     escribe la mezcla:
+     - base: lo que esta pantalla había leído la última vez; mio: lo que quiere guardar; serv: lo que hay ahora en Firebase (los tres ya «serializados»:
+       el mismo formato del documento, sin `actualizado` ni `ver`).
+     - Cada campo que esta pantalla no tocó (igual a base) queda como está en Firebase; el que solo cambió esta pantalla, se escribe; si cambiaron los
+       dos, gana esta pantalla en ESE campo (`choques`). Los objetos ({id: …}: demoras, mufas, movidos…) se mezclan clave por clave.
+     - `orden` (las filas): si cambiaron las dos, fila por fila (por id): el número, `oculto` y `sobre` de cada una como arriba; las que sacó o sumó
+       cualquiera de las dos, sacadas o sumadas; el orden de la lista, el de esta pantalla si lo cambió, si no el de Firebase.
+     - `turno` (un número de fila) se resuelve por QUIÉN: si esta pantalla le pasó el turno a otro, lo tiene ese; si no, el que lo tiene en Firebase.
+     - base null (esta pantalla todavía no había leído el orden: recién cambió de mapa): solo cuentan como suyos los campos de `claves` (los que
+       pidió cambiar); lo demás, lo de Firebase.
+     → {datos, choques: [campos que cambiaron las dos y quedó lo de esta pantalla]} */
+  const estable = v => Array.isArray(v) ? '[' + v.map(estable).join(',') + ']'
+    : v && typeof v === 'object' ? '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + estable(v[k])).join(',') + '}'
+    : JSON.stringify(v === undefined ? null : v);
+  const igualG = (a, b) => estable(a) === estable(b);
+  const esObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  function mezclarCampo(b, m, s, ruta, choques){
+    if(igualG(m, b)) return s;
+    if(igualG(s, b)) return m;
+    if(igualG(m, s)) return m;
+    if(esObj(m) && esObj(s)){
+      const bb = esObj(b) ? b : {}, r = {};
+      [...Object.keys(m), ...Object.keys(s).filter(k => !(k in m))].forEach(k => { const v = mezclarCampo(bb[k], m[k], s[k], ruta + '.' + k, choques); if(v !== undefined) r[k] = v; });
+      return r;
+    }
+    choques.push(ruta);
+    return m;
+  }
+  const filas = l => Array.isArray(l) ? l.filter(o => o && o.id !== undefined).map(o => ({...o, id: String(o.id)})) : [];
+  function mezclarOrden(b, m, s, choques){
+    b = filas(b); m = filas(m); s = filas(s);
+    if(igualG(m, b)) return s;
+    if(igualG(s, b)) return m;
+    const ids = l => l.map(o => o.id), porId = l => new Map(l.map(o => [o.id, o]));
+    const B = porId(b), M = porId(m), S = porId(s);
+    const sacados = new Set([...ids(b).filter(id => !M.has(id)), ...ids(b).filter(id => !S.has(id))]);
+    const yoOrdene = estable(ids(m)) !== estable(ids(b));
+    const esqueleto = (yoOrdene ? ids(m) : ids(s)).filter(id => !sacados.has(id));
+    const otra = yoOrdene ? ids(s) : ids(m);
+    // Lo que sumó la otra (no estaba en la base): después de quien tenía arriba en su lista (o al principio).
+    otra.forEach((id, k) => {
+      if(B.has(id) || esqueleto.includes(id) || sacados.has(id)) return;
+      let j = -1;
+      for(let q = k - 1; q >= 0 && j < 0; q--) j = esqueleto.indexOf(otra[q]);
+      esqueleto.splice(j + 1, 0, id);
+    });
+    return esqueleto.map(id => {
+      const bo = B.get(id), mo = M.get(id), so = S.get(id);
+      if(!mo || !so) return mo || so;
+      const r = mezclarCampo(bo, mo, so, 'orden.' + id, choques);
+      return {...r, id};
+    });
+  }
+  const activoDe = d => { const l = d && Array.isArray(d.orden) ? d.orden : []; const k = Math.round(num(d && d.turno)); return l[k] ? String(l[k].id) : null; };
+  function mezclarGuardado(base, mio, serv, o){
+    mio = mio || {};
+    if(!serv) return {datos: {...mio}, choques: []};
+    let b = base, turnoAjeno = false;
+    if(!b){   // no había leído nada: solo lo que pidió cambiar es suyo; lo demás, «no lo tocó» (base = Firebase → queda lo de Firebase)
+      const claves = new Set((o && o.claves) || []), bb = {}, mm = {};
+      Object.keys(serv).forEach(k => { bb[k] = serv[k]; if(!claves.has(k)) mm[k] = serv[k]; });
+      claves.forEach(k => { if(k in mio) mm[k] = mio[k]; });
+      if(claves.has('turno')) delete bb.turno;   // (pidió poner el turno: es suyo)
+      else turnoAjeno = true;
+      b = bb; mio = mm;
+    }
+    const choques = [];
+    const datos = {};
+    const claves = new Set([...Object.keys(b), ...Object.keys(mio), ...Object.keys(serv)]);
+    claves.forEach(k => {
+      if(k === 'turno' || k === 'orden') return;
+      const v = mezclarCampo(b[k], mio[k], serv[k], k, choques);
+      if(v !== undefined) datos[k] = v;
+    });
+    datos.orden = mezclarOrden(b.orden, mio.orden, serv.orden, choques);
+    // El turno, por quién lo tiene.
+    const mioCambio = !turnoAjeno && (activoDe(mio) !== activoDe(b) || (b.turno === undefined && mio.turno !== undefined));
+    const quien = mioCambio ? activoDe(mio) : activoDe(serv);
+    let turno = quien !== null ? datos.orden.findIndex(x => x.id === quien) : -1;
+    if(turno < 0) turno = Math.round(num(mioCambio ? mio.turno : serv.turno));
+    datos.turno = datos.orden.length ? Math.max(0, Math.min(datos.orden.length - 1, turno)) : 0;
+    return {datos, choques};
+  }
   return {yaJugo, neto, mover, aplicar, intercambiar, costoToque, enCurso, marcasAlOrdenar, porIniciar, primero, SIN_INICIAR, pendientesRonda, ocupaLugar, entrarConTirada, cambiarValor, reubicarAlEmpezar,
-    MAREO_HASTA, mareoHasta, esMareoHasta, mareoSeVa, campoAlSumar, campoAlSacar, numeroAMano, sacado, conSacado, sinSacado};
+    MAREO_HASTA, mareoHasta, esMareoHasta, mareoSeVa, campoAlSumar, campoAlSacar, numeroAMano, sacado, conSacado, sinSacado, mezclarGuardado, estable};
 })();
 if(typeof window !== 'undefined') window.OrdenTurnos = OrdenTurnos;

@@ -218,33 +218,44 @@ function anunciarTurnoEnMapa(){
   iniResaltado = {id: o.id, hasta: Date.now() + 5000, turno: true};
   pedirDibujo();
 }
+// 💾 El documento del orden de turnos → el estado en memoria (el mismo para lo que llega de Firebase y lo que se lee al guardar).
+function iniciativaLeer(d){
+  d = d || {};
+  return {
+    orden: (Array.isArray(d.orden) ? d.orden : []).map(o => ({id: String(o.id || ''), valor: num(o.valor), oculto: o.oculto === true, ...(o.sobre !== undefined ? {sobre: Math.max(0, num(o.sobre))} : {})})).filter(o => o.id),
+    reubicar: Array.isArray(d.reubicar) ? d.reubicar.map(String) : [],   // ⚖ los que se acomodan al empezar la ronda (js/132, P312)
+    finRonda: Array.isArray(d.finRonda) ? d.finRonda.map(String) : [],   // 🐝 los que entraron con su lugar ya pasado: juegan al final de esta ronda (P301 b)
+    turno: Math.max(0, Math.round(num(d.turno))),
+    ronda: Math.max(1, Math.round(num(d.ronda)) || 1),
+    paso: Math.max(0, Math.round(num(d.paso))),
+    termino: d.termino && d.termino.id ? {id: String(d.termino.id), paso: Math.round(num(d.termino.paso))} : null,
+    actuaron: Array.isArray(d.actuaron) ? d.actuaron.map(String) : [],
+    libre: d.libre && d.libre.id ? {id: String(d.libre.id), vuelve: String(d.libre.vuelve || '')} : null,
+    empezados: Array.isArray(d.empezados) ? d.empezados.map(String) : [],
+    repite: d.repite ? String(d.repite) : null,
+    demoras: d.demoras && typeof d.demoras === 'object' ? Object.fromEntries(Object.entries(d.demoras).map(([k, v]) => [k, Math.max(0, Math.round(num(v)))]).filter(([, v]) => v > 0)) : {},
+    // 🎺🔄🐈‍⬛ El orden de turnos a favor o en contra (2026-11-05, js/102): lo que queda para la próxima ronda, quién ya tuvo su efecto en esta y las Mufas.
+    ordenPendientes: Array.isArray(d.ordenPendientes) ? d.ordenPendientes.filter(x => x && typeof x === 'object').slice(0, 30) : [],
+    ordenUsados: d.ordenUsados && typeof d.ordenUsados === 'object' ? {ronda: Math.round(num(d.ordenUsados.ronda)), ids: Array.isArray(d.ordenUsados.ids) ? d.ordenUsados.ids.map(String) : []} : null,
+    mufas: d.mufas && typeof d.mufas === 'object' ? d.mufas : {},
+    // 💍 Quién se movió en cada ronda (2026-11-20, comun/quieto.js + js/126): {tokenId: [rondas]}. Lo anota la pantalla que mueve al token.
+    movidos: d.movidos && typeof d.movidos === 'object' ? d.movidos : {},
+    // ▶ Iniciar combate (2026-11-20, comun/orden-turnos.js): se ordenó y falta empezar / ya empezó.
+    sacados: Array.isArray(d.sacados) ? d.sacados.map(String).slice(-200) : [],   // ✕ lo que el GM sacó de la tabla: Traer tokens no lo trae (js/136, P328)
+    porIniciar: d.porIniciar === true, iniciado: d.iniciado === true ? true : d.iniciado === false ? false : null,   // (null: un orden de antes de este botón)
+  };
+}
 function escucharIniciativa(){
+  escucharIniciativa.listo = false; iniciativaBase = null;
   cortarIniciativa = fbDb.doc(fbRutaCampana(rutaMapaEstado('iniciativa'))).onSnapshot(doc => {
     const d = doc.exists ? doc.data() : {};
     const antesTurno = iniciativa.turno, antesRonda = iniciativa.ronda, antesIniciado = iniciativa.iniciado === true;
-    iniciativa = {
-      orden: (Array.isArray(d.orden) ? d.orden : []).map(o => ({id: String(o.id || ''), valor: num(o.valor), oculto: o.oculto === true, ...(o.sobre !== undefined ? {sobre: Math.max(0, num(o.sobre))} : {})})).filter(o => o.id),
-      reubicar: Array.isArray(d.reubicar) ? d.reubicar.map(String) : [],   // ⚖ los que se acomodan al empezar la ronda (js/132, P312)
-      finRonda: Array.isArray(d.finRonda) ? d.finRonda.map(String) : [],   // 🐝 los que entraron con su lugar ya pasado: juegan al final de esta ronda (P301 b)
-      turno: Math.max(0, Math.round(num(d.turno))),
-      ronda: Math.max(1, Math.round(num(d.ronda)) || 1),
-      paso: Math.max(0, Math.round(num(d.paso))),
-      termino: d.termino && d.termino.id ? {id: String(d.termino.id), paso: Math.round(num(d.termino.paso))} : null,
-      actuaron: Array.isArray(d.actuaron) ? d.actuaron.map(String) : [],
-      libre: d.libre && d.libre.id ? {id: String(d.libre.id), vuelve: String(d.libre.vuelve || '')} : null,
-      empezados: Array.isArray(d.empezados) ? d.empezados.map(String) : [],
-      repite: d.repite ? String(d.repite) : null,
-      demoras: d.demoras && typeof d.demoras === 'object' ? Object.fromEntries(Object.entries(d.demoras).map(([k, v]) => [k, Math.max(0, Math.round(num(v)))]).filter(([, v]) => v > 0)) : {},
-      // 🎺🔄🐈‍⬛ El orden de turnos a favor o en contra (2026-11-05, js/102): lo que queda para la próxima ronda, quién ya tuvo su efecto en esta y las Mufas.
-      ordenPendientes: Array.isArray(d.ordenPendientes) ? d.ordenPendientes.filter(x => x && typeof x === 'object').slice(0, 30) : [],
-      ordenUsados: d.ordenUsados && typeof d.ordenUsados === 'object' ? {ronda: Math.round(num(d.ordenUsados.ronda)), ids: Array.isArray(d.ordenUsados.ids) ? d.ordenUsados.ids.map(String) : []} : null,
-      mufas: d.mufas && typeof d.mufas === 'object' ? d.mufas : {},
-      // 💍 Quién se movió en cada ronda (2026-11-20, comun/quieto.js + js/126): {tokenId: [rondas]}. Lo anota la pantalla que mueve al token.
-      movidos: d.movidos && typeof d.movidos === 'object' ? d.movidos : {},
-      // ▶ Iniciar combate (2026-11-20, comun/orden-turnos.js): se ordenó y falta empezar / ya empezó.
-      sacados: Array.isArray(d.sacados) ? d.sacados.map(String).slice(-200) : [],   // ✕ lo que el GM sacó de la tabla: Traer tokens no lo trae (js/136, P328)
-      porIniciar: d.porIniciar === true, iniciado: d.iniciado === true ? true : d.iniciado === false ? false : null,   // (null: un orden de antes de este botón)
-    };
+    iniciativa = iniciativaLeer(d);
+    // 💾 Lo que esta pantalla leyó (la base de la mezcla al guardar, guardarIniciativa) y la versión (`ver`: cada guardado la sube en uno).
+    iniciativaBase = doc.exists ? iniciativaDatos(iniciativa, {}, false) : null;
+    iniciativa.ver = Math.round(num(d.ver));
+    escucharIniciativa.listo = true;
+    iniciativaVerLlego(iniciativa.ver, !doc.exists || d.ver === undefined);
     const cambioTurno = iniciativa.turno !== antesTurno || iniciativa.ronda !== antesRonda || (iniciativa.iniciado === true && !antesIniciado);   // (iniciar el combate también anuncia de quién es el turno)
     if(cambioTurno) giroLibre.clear();   // avanzó el turno: acción de otro
     renderIniciativa();
@@ -263,28 +274,42 @@ function puedeEditarIniciativa(t){
   return soyGM || !!(t && t.tipo === 'pj' && fbUsuario && t.duenoUid === fbUsuario.uid);
 }
 
-async function guardarIniciativa(cambios){
+/* 💾 Guardar el orden de turnos (2026-11-29, cola: «a veces, después de ▶ Iniciar combate, el combate queda como sin iniciar»). Es LA función que
+   escribe el documento del orden (todas las demás —▶ Siguiente, Ordenar, Iniciar combate, Traer tokens, ▲▼, el número de una fila, la ✕, el ➕, una
+   invocación que entra, la Demora, el sobrepeso, los efectos de orden de js/102…— le pasan solo lo que cambian, `cambios`). Antes guardaba el documento
+   entero con lo que tenía esta pantalla: una pantalla atrasada (probado: un jugador que perdió la conexión unos segundos y cambió el número de su fila)
+   le devolvía al orden el «sin iniciar», el paso y el turno de antes, y al GM le volvía a aparecer «▶ Iniciar combate». Ahora, como la ficha (P370):
+   en una transacción lee lo que hay en Firebase y escribe la mezcla (OrdenTurnos.mezclarGuardado): lo que esta pantalla no tocó queda como está;
+   lo que cambió, se escribe. Cada guardado sube `ver` en uno, y la función vuelve recién cuando a esta pantalla le llegó lo que escribió (como antes,
+   que el cambio se veía apenas se guardaba).
+   `o.si(serv)` (opcional): se mira contra lo que hay en Firebase justo antes de escribir; si da false no se escribe nada y devuelve null
+   (lo usa ▶ Iniciar combate: si otra pantalla ya lo inició, no se inicia dos veces). → true (guardado), false (no se pudo) o null. */
+let iniciativaBase = null;   // lo último que esta pantalla leyó del documento (serializado; null: todavía nada de este mapa)
+// El estado (el de esta pantalla, o uno leído) + cambios → el documento tal como se guarda (sin `actualizado` ni `ver`). `conMovidos`: lo de esta
+// pantalla (💍 lo que anotó recién, js/126), podado a esta ronda y la anterior.
+function iniciativaDatos(est, cambios, conMovidos){
+  est = est || {};
   const datos = {
-    orden: ordenSerial(iniciativa.orden),
-    turno: iniciativa.turno,
-    actuaron: iniciativa.actuaron || [],
-    empezados: iniciativa.empezados || [],
-    demoras: iniciativa.demoras || {},
-    ronda: iniciativa.ronda,
-    paso: iniciativa.paso,
-    ...(iniciativa.termino ? {termino: iniciativa.termino} : {}),
-    ...(iniciativa.libre ? {libre: iniciativa.libre} : {}),
-    ...(iniciativa.repite ? {repite: iniciativa.repite} : {}),
-    ordenPendientes: iniciativa.ordenPendientes || [], mufas: iniciativa.mufas || {}, ...(iniciativa.ordenUsados ? {ordenUsados: iniciativa.ordenUsados} : {}),   // (js/102)
-    ...(iniciativa.porIniciar ? {porIniciar: true} : {}), ...(typeof iniciativa.iniciado === 'boolean' ? {iniciado: iniciativa.iniciado} : {}),   // ▶ Iniciar combate
-    ...((iniciativa.reubicar || []).length ? {reubicar: iniciativa.reubicar} : {}),   // ⚖ js/132
-    ...((iniciativa.finRonda || []).length ? {finRonda: iniciativa.finRonda} : {}),   // 🐝 P301 b
-    ...((iniciativa.sacados || []).length ? {sacados: iniciativa.sacados} : {}),   // ✕ js/136 (P328)
-    ...cambios,
-    actualizado: firebase.firestore.FieldValue.serverTimestamp(),
+    orden: ordenSerial(est.orden || []),
+    turno: est.turno,
+    actuaron: est.actuaron || [],
+    empezados: est.empezados || [],
+    demoras: est.demoras || {},
+    ronda: est.ronda,
+    paso: est.paso,
+    ...(est.termino ? {termino: est.termino} : {}),
+    ...(est.libre ? {libre: est.libre} : {}),
+    ...(est.repite ? {repite: est.repite} : {}),
+    ordenPendientes: est.ordenPendientes || [], mufas: est.mufas || {}, ...(est.ordenUsados ? {ordenUsados: est.ordenUsados} : {}),   // (js/102)
+    ...(est.porIniciar ? {porIniciar: true} : {}), ...(typeof est.iniciado === 'boolean' ? {iniciado: est.iniciado} : {}),   // ▶ Iniciar combate
+    ...((est.reubicar || []).length ? {reubicar: est.reubicar} : {}),   // ⚖ js/132
+    ...((est.finRonda || []).length ? {finRonda: est.finRonda} : {}),   // 🐝 P301 b
+    ...((est.sacados || []).length ? {sacados: est.sacados} : {}),   // ✕ js/136 (P328)
+    movidos: est.movidos || {},
+    ...(cambios || {}),
   };
   // 💍 Quién se movió (js/126): se conserva lo de esta ronda y la anterior (con lo que esta pantalla anotó recién); sin orden de turnos, nada.
-  if(typeof Quieto !== 'undefined') datos.movidos = Quieto.podar(cambios && cambios.movidos ? cambios.movidos : (typeof quietoMovidos === 'function' ? quietoMovidos() : iniciativa.movidos), datos.ronda, (datos.orden || []).length > 0);
+  if(conMovidos && typeof Quieto !== 'undefined') datos.movidos = Quieto.podar(cambios && cambios.movidos ? cambios.movidos : (typeof quietoMovidos === 'function' ? quietoMovidos() : est.movidos), datos.ronda, (datos.orden || []).length > 0);
   if(!datos.libre) delete datos.libre;
   if(!datos.repite) delete datos.repite;
   if(!datos.porIniciar) delete datos.porIniciar;
@@ -294,9 +319,43 @@ async function guardarIniciativa(cambios){
   if(!(Array.isArray(datos.reubicar) && datos.reubicar.length)) delete datos.reubicar;
   if(!(Array.isArray(datos.finRonda) && datos.finRonda.length)) delete datos.finRonda;
   if(!(Array.isArray(datos.sacados) && datos.sacados.length)) delete datos.sacados;
+  if(!datos.movidos) datos.movidos = {};
   if(Array.isArray(datos.orden)) datos.orden = ordenSerial(datos.orden);   // (las filas en memoria traen `oculto: false`; ⚖ conserva `sobre`)   // `repite: null` = terminó el turno de más   // `libre: null` en los cambios = se terminó el turno libre
+  return datos;
+}
+// Esperar a que a esta pantalla le llegue una versión del orden (la que acaba de escribir), o a tenerlo leído (recién cambió de mapa).
+const iniVerEsperas = [];
+function iniciativaVerLlego(ver, cualquiera){
+  for(let k = iniVerEsperas.length - 1; k >= 0; k--){
+    const e = iniVerEsperas[k];
+    if(cualquiera || e.ver === null || ver >= e.ver){ iniVerEsperas.splice(k, 1); e.listo(); }
+  }
+}
+function iniciativaEsperar(ver, ms){
+  if(ver === null && escucharIniciativa.listo) return Promise.resolve();
+  if(ver !== null && num(iniciativa.ver) >= ver) return Promise.resolve();
+  return new Promise(listo => { const e = {ver, listo}; iniVerEsperas.push(e); setTimeout(() => { const k = iniVerEsperas.indexOf(e); if(k >= 0) iniVerEsperas.splice(k, 1); listo(); }, ms || 3000); });
+}
+async function guardarIniciativa(cambios, o){
+  o = o || {};
+  if(!escucharIniciativa.listo) await iniciativaEsperar(null, 4000);   // (recién cambió de mapa: primero leer el orden de este)
+  const ref = fbDb.doc(fbRutaCampana(rutaMapaEstado('iniciativa')));
+  const mio = iniciativaDatos(iniciativa, cambios, true), base = iniciativaBase, claves = Object.keys(cambios || {});
+  let ver = null, salteado = false;
   try{
-    await fbDb.doc(fbRutaCampana(rutaMapaEstado('iniciativa'))).set(datos);
+    await fbDb.runTransaction(async t => {
+      const doc = await t.get(ref);
+      const raw = doc.exists ? (doc.data() || {}) : null;
+      const serv = raw ? iniciativaDatos(iniciativaLeer(raw), {}, false) : null;
+      salteado = false;
+      if(o.si && !o.si(raw ? iniciativaLeer(raw) : null)){ salteado = true; return; }
+      const m = OrdenTurnos.mezclarGuardado(base, mio, serv, {claves});
+      if(m.choques.length) console.warn('💾 Orden de turnos: otra pantalla cambió lo mismo (quedó lo de esta):', m.choques.join(', '));
+      ver = Math.round(num(raw && raw.ver)) + 1;
+      t.set(ref, {...m.datos, ver, actualizado: firebase.firestore.FieldValue.serverTimestamp()});
+    });
+    if(salteado) return null;
+    await iniciativaEsperar(ver, 3000);   // que el cambio ya esté en esta pantalla cuando vuelve (lo que sigue lo usa: el paso, el turno…)
     return true;
   }catch(err){
     console.error('No se pudo guardar la iniciativa:', err);
@@ -688,6 +747,7 @@ async function combateNo2Llenos(alPaso){
 }
 async function iniciativaIniciarCombate(){
   if(!soyGM || iniciandoCombate) return;
+  for(let k = 0; k < 25 && !(escucharIniciativa.listo && escucharTokens.listo); k++) await new Promise(r => setTimeout(r, 200));   // 💾 recién cambiado de mapa
   if(!iniciativa.orden.length){ toast('Primero armá el orden de turnos (Traer tokens, tirar y Ordenar)'); return; }
   if(OrdenTurnos.enCurso(iniciativa, modoMapa)){ toast('El combate ya está en curso'); return; }
   let pasarACombate = false;
@@ -702,6 +762,13 @@ async function iniciativaIniciarCombate(){
   iniciandoCombate = true; iniciandoTxt = pasarACombate ? 'pasando el mapa a Combate' : ''; renderIniciativa();
   let listo = false;
   try{
+    // 💾 (2026-11-29) Recién cambiado de mapa: primero tener leídos el orden y los tokens de este (si no, no se sabía de quién era el turno ni a
+    // quién llenarle los No2). Y si otra pantalla (u otro clic) ya lo inició, no se vuelve a iniciar: no se recargan los No2 dos veces.
+    for(let k = 0; k < 25 && !(escucharIniciativa.listo && escucharTokens.listo); k++) await new Promise(r => setTimeout(r, 200));
+    try{
+      const d = await fbDb.doc(fbRutaCampana(rutaMapaEstado('iniciativa'))).get({source: 'server'});
+      if(d.exists && iniciativaLeer(d.data()).iniciado === true){ toast('El combate ya estaba iniciado'); return; }
+    }catch(err){ console.error('Iniciar combate: no se pudo mirar el orden de turnos', err); }
     if(pasarACombate && !(await modoPasarA('combate'))) return;   // (si falla, modoPasarA ya avisa; el botón vuelve a quedar apretable)
     iniciandoPaso('preparando');
     await bnCargarPiezas(); await acCargarPiezas();
@@ -710,12 +777,18 @@ async function iniciativaIniciarCombate(){
     if(fallas.length) toast(`No se pudieron llenar los No2 de: ${fallas.join(', ')} — hacelo a mano`);
     const orden = iniciativa.orden, k = OrdenTurnos.primero(orden, id => iniciativaFueraDeJuego(id) || !iniciativaOcupaLugar(id)), sig = orden[k];
     const paso = Math.round(num(iniciativa.paso)) + 1, mapa = mapaMostrado;
-    if(!(await guardarIniciativa({turno: k, ronda: 1, paso, actuaron: [], empezados: [], demoras: {}, repite: null, libre: null, termino: null, iniciado: true, porIniciar: false, movidos: {}}))){ toast('No se pudo iniciar el combate (no se guardó el orden de turnos) — probá de nuevo'); return; }
+    const g = await guardarIniciativa({turno: k, ronda: 1, paso, actuaron: [], empezados: [], demoras: {}, repite: null, libre: null, termino: null, iniciado: true, porIniciar: false, movidos: {}},
+      {si: serv => !(serv && serv.iniciado === true)});
+    if(g === null){ toast('El combate ya estaba iniciado'); return; }
+    if(!g){ toast('No se pudo iniciar el combate (no se guardó el orden de turnos) — probá de nuevo'); return; }
     listo = true;
     const tSig = tokens.get(sig.id);
     const publico = !!tSig && !tSig.oculto && !sig.oculto && (tSig.tipo === 'creep' ? creepConocido(tSig) : !enSigilo(tSig));
     const nomSig = publico ? nombreDe(tSig) : '';
-    const titulo = `▶ Empieza el combate${nomSig ? `: turno de ${nomSig}` : ''}`;
+    // 💾 (2026-11-29) La Mesa dice siempre de quién es el primer turno: si no se lo puede nombrar, un creep (o un token que el GM ocultó) es «del GM»
+    // y un personaje escondido, «de alguien escondido» (P407).
+    const quienTxt = nomSig || (!tSig || tSig.tipo === 'creep' || tSig.oculto || sig.oculto ? 'el GM' : 'alguien escondido');
+    const titulo = `▶ Empieza el combate: turno de${quienTxt === 'el GM' ? 'l GM' : ' ' + quienTxt}`;
     try{ mesaLinea(`${titulo} · todos arrancan con los No2 llenos`, 'recordatorio'); }catch(e){}
     // 🙈 (2026-11-23) El primero escondido: su tarjeta, con su nombre, solo para los que lo ven (js/29); a los demás, «Empieza el combate» sin él.
     const escSig = escondidoDe(sig.id, sig), nomSigV = escSig ? nombreDe(tSig) : nomSig, LLENOS = 'Todos los del orden de turnos arrancan con los No2 llenos.';
@@ -1516,7 +1589,14 @@ function escucharModo(){
     const nuevo = doc.exists && doc.data().modo === 'combate' ? 'combate' : 'narrativo';
     if(nuevo !== modoMapa && escucharModo.listo) toast(nuevo === 'combate' ? '⚔ Modo combate: moverse gasta No2' : '🌿 Modo narrativo: moverse no gasta No2');
     // ▶ El mapa volvió a narrativo: el combate terminó. El próximo se vuelve a iniciar con su botón (después de Ordenar).
-    if(soyGM && escucharModo.listo && modoMapa === 'combate' && nuevo === 'narrativo' && (iniciativa.iniciado === true || iniciativa.porIniciar)) guardarIniciativa({...OrdenTurnos.SIN_INICIAR});
+    // 💾 (2026-11-29) Solo si de verdad sigue en narrativo (se vuelve a mirar en Firebase: un aviso viejo o del caché no apaga un combate recién
+    // iniciado) y solo esas dos marcas (guardarIniciativa no pisa lo demás).
+    if(soyGM && escucharModo.listo && modoMapa === 'combate' && nuevo === 'narrativo' && (iniciativa.iniciado === true || iniciativa.porIniciar)){
+      const ruta = rutaMapaEstado('modo');
+      fbDb.doc(fbRutaCampana(ruta)).get({source: 'server'}).then(d => {
+        if(ruta === rutaMapaEstado('modo') && !(d.exists && d.data().modo === 'combate')) guardarIniciativa({...OrdenTurnos.SIN_INICIAR});
+      }).catch(err => console.error('El modo del mapa:', err));
+    }
     escucharModo.listo = true;
     modoMapa = nuevo;
     renderModo();

@@ -85,7 +85,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261127unico2"></script>
 <script src="ficha-acciones.js?v=20261129ataqhab"></script>
-<script src="orden-turnos.js?v=20261126fin"></script>
+<script src="orden-turnos.js?v=20261129guardar"></script>
 <script src="ficha-mantenimiento.js?v=20261128sinmarca"></script>
 <script src="estado-preguntas.js"></script>
 <script src="asistente-estado.js"></script>
@@ -3536,7 +3536,7 @@ prueba('🐝 el mapa: la invocación, el refuerzo y el ➕ guardan la cola del f
   const [t04, t31, t136, t86] = await Promise.all(['js/04-mantenimiento-e-iniciativa.js', 'js/31-copiar-token.js', 'js/136-sumar-al-orden.js', 'js/86-prisa.js'].map(leer));
   const guarda = /actuaron: e\.actuaron, finRonda: e\.finRonda, reubicar: e\.reubicar/;
   cierto(guarda.test(t04) && guarda.test(t31) && guarda.test(t136), 'los tres caminos guardan finRonda y reubicar');
-  cierto(/finRonda: Array\.isArray\(d\.finRonda\)/.test(t04) && /\{finRonda: iniciativa\.finRonda\}/.test(t04), 'se lee y se conserva');
+  cierto(/finRonda: Array\.isArray\(d\.finRonda\)/.test(t04) && /\{finRonda: est\.finRonda\}/.test(t04), 'se lee y se conserva');
   cierto(/nuevaRonda \? \{reubicar: \[\], finRonda: \[\]\}/.test(t04) && /reubicar: \[\], finRonda: \[\], sacados: \[\]/.test(t04) && /reubicar: \[\], finRonda: \[\]/.test(t86), 'se vacía al pasar de ronda, con Limpiar y con Ordenar');
   cierto(/juega igual al final de esta ronda, y desde la próxima en su lugar/.test(t04) && /ordenLineaFinRonda\(\)/.test(t136) && !/juega desde la próxima/.test(t04 + t136 + t31), 'la Crónica y la Mesa dicen lo que pasa ahora');
 });
@@ -3565,8 +3565,55 @@ prueba('➕✕ el mapa: el ➕ en el «⋯» del GM, entra con entrarConTirada; 
   cierto(/OrdenTurnos\.entrarConTirada\(iniciativa, \{id, valor\}/.test(t136) && /OrdenTurnos\.campoAlSumar\(t, vinculo\(t\)\) === true && !\(await ordenManoMarcar\(id, true\)\)/.test(t136), 'entra en su lugar, con la marca si la regla lo deja afuera');
   cierto(/await temporalFueraDelOrden\(id\);/.test(t136) && /OrdenTurnos\.campoAlSacar\(/.test(t136), 'sale como una invocación que se va (si era su turno, pasa al siguiente)');
   cierto(/\[data-ini-quitar\]'\)\.forEach\(b => b\.onclick = \(\) => ordenSacarDeTabla\(b\.dataset\.iniQuitar\)\)/.test(t04) && /iniciativa\.sacados = OrdenTurnos\.conSacado\(iniciativa, id\)/.test(t136), 'la ✕ de la tabla saca así y lo deja afuera (P328)');
-  cierto(/sacados: OrdenTurnos\.sinSacado\(iniciativa, id\)/.test(t136) && /reubicar: \[\], finRonda: \[\], sacados: \[\],/.test(t04) && /sacados: Array\.isArray\(d\.sacados\)/.test(t04) && /\{sacados: iniciativa\.sacados\}/.test(t04), 'el ➕ lo vuelve a dejar entrar; Limpiar vacía la lista; se lee y se guarda');
+  cierto(/sacados: OrdenTurnos\.sinSacado\(iniciativa, id\)/.test(t136) && /reubicar: \[\], finRonda: \[\], sacados: \[\],/.test(t04) && /sacados: Array\.isArray\(d\.sacados\)/.test(t04) && /\{sacados: est\.sacados\}/.test(t04), 'el ➕ lo vuelve a dejar entrar; Limpiar vacía la lista; se lee y se guarda');
   cierto(/mesaLinea\(linea, 'recordatorio'\)/.test(t136) && /ordenManoPublico\(id\)/.test(t136), 'la línea de la Mesa, sin nombrar lo que no se ve');
+});
+prueba('💾 Guardar el orden de turnos sin pisar lo que cambió otra pantalla (2026-11-29, cola: «después de ▶ Iniciar combate, el combate queda como sin iniciar»)', async () => {
+  const M = OrdenTurnos.mezclarGuardado;
+  const fila = (id, valor, x) => ({id, valor, ...(x || {})});
+  const base = {orden: [fila('w', 15), fila('j1', 8), fila('j2', 5)], turno: 0, ronda: 1, paso: 0, actuaron: [], porIniciar: true, iniciado: false, demoras: {}, movidos: {}};
+  // Lo que se vio: el GM inició el combate y una pantalla atrasada (el jugador 1) guardó el número de su fila con lo de antes.
+  const gm = {...base, paso: 1, iniciado: true, porIniciar: undefined};
+  delete gm.porIniciar;
+  const j1 = {...base, orden: [fila('w', 15), fila('j1', 9), fila('j2', 5)]};
+  const r = M(base, j1, gm);
+  igual([r.datos.iniciado, 'porIniciar' in r.datos, r.datos.paso, r.datos.turno, r.datos.orden.map(o => o.id + o.valor).join(' '), r.choques],
+    [true, false, 1, 0, 'w15 j19 j25', []]);
+  // ▶ Siguiente en una pantalla y una invocación que entra en otra: el turno sigue con quien lo tenía (por quién, no por el número de fila)
+  const sig = {...base, turno: 1, paso: 1, actuaron: ['w']};
+  const inv = {...base, orden: [fila('w', 15), fila('abeja', 12), fila('j1', 8), fila('j2', 5)]};
+  const r2 = M(base, sig, inv), r2b = M(base, inv, sig);
+  igual([r2.datos.orden.map(o => o.id).join(' '), r2.datos.turno, r2.datos.actuaron, r2b.datos.orden.map(o => o.id).join(' '), r2b.datos.turno, r2b.datos.paso],
+    ['w abeja j1 j2', 2, ['w'], 'w abeja j1 j2', 2, 1]);
+  // Las dos cambian filas distintas: se suman las dos; la misma fila y el mismo dato: gana esta pantalla (choque anotado)
+  const a = {...base, orden: [fila('w', 15, {oculto: true}), fila('j1', 8), fila('j2', 5)]};
+  const b = {...base, orden: [fila('w', 15), fila('j1', 8), fila('j2', 7)]};
+  const c = {...base, orden: [fila('w', 15), fila('j1', 8), fila('j2', 6)]};
+  const r3 = M(base, a, b), r4 = M(base, c, b);
+  igual([r3.datos.orden, r4.datos.orden[2].valor, r4.choques], [[fila('w', 15, {oculto: true}), fila('j1', 8), fila('j2', 7)], 6, ['orden.j2.valor']]);
+  // Sacar una fila (la ✕) mientras otra pantalla cambia un número; objetos clave por clave (demoras); un campo que esta pantalla borró
+  const sacar = {...base, orden: [fila('w', 15), fila('j2', 5)], demoras: {w: 1}};
+  const otra = {...base, orden: [fila('w', 16), fila('j1', 8), fila('j2', 5)], demoras: {j2: 2}, libre: {id: 'j2', vuelve: 'w'}};
+  const r5 = M(base, sacar, otra);
+  igual([r5.datos.orden, r5.datos.demoras, r5.datos.libre], [[fila('w', 16), fila('j2', 5)], {w: 1, j2: 2}, {id: 'j2', vuelve: 'w'}]);
+  const baseL = {...base, libre: {id: 'j2', vuelve: 'w'}}, sinL = {...base};
+  igual(['libre' in M(baseL, sinL, {...baseL, paso: 3}).datos, M(baseL, sinL, {...baseL, paso: 3}).datos.paso], [false, 3]);
+  // Sin documento en Firebase: lo de esta pantalla. Sin haber leído (recién cambió de mapa): solo cuenta lo que pidió cambiar
+  igual(M(base, j1, null).datos, j1);
+  const vacio = {orden: [], turno: 0, ronda: 1, paso: 0, actuaron: [], porIniciar: false, demoras: {}, movidos: {}};
+  const r6 = M(null, {...vacio, iniciado: false, porIniciar: false}, gm, {claves: ['iniciado', 'porIniciar']});
+  const r7 = M(null, {...vacio, orden: [fila('x', 3)]}, gm, {claves: ['orden']});
+  igual([r6.datos.iniciado, r6.datos.orden.length, r6.datos.paso, r7.datos.orden.map(o => o.id).join(''), r7.datos.iniciado, r7.datos.turno], [false, 3, 1, 'x', true, 0]);
+  // Lo mismo en las dos: queda eso, sin choque; `estable` no depende del orden de las claves
+  igual([M(base, gm, gm).choques, OrdenTurnos.estable({b: 1, a: [1, {d: 2, c: 3}]})], [[], '{"a":[1,{"c":3,"d":2}],"b":1}']);
+  // El mapa: una sola función guarda el orden, con transacción y la mezcla; Iniciar combate no se repite y la Mesa dice de quién es el turno
+  const t04 = await (await fetch('../vtt-hexgrid/js/04-mantenimiento-e-iniciativa.js', {cache: 'no-store'})).text();
+  const otros = await Promise.all(['js/13-tokens-portal-duelo.js', 'js/102-orden-turnos.js', 'js/86-prisa.js', 'js/136-sumar-al-orden.js', 'js/132-sobrepeso.js', 'js/31-copiar-token.js', 'js/54-soltarse-al-empezar.js']
+    .map(async f => (await fetch('../vtt-hexgrid/' + f, {cache: 'no-store'})).text()));
+  cierto(/fbDb\.runTransaction\(async t => \{/.test(t04) && /OrdenTurnos\.mezclarGuardado\(base, mio, serv, \{claves\}\)/.test(t04) && (t04.match(/rutaMapaEstado\('iniciativa'\)\)\)\.set\(/g) || []).length === 0, 'guardarIniciativa: transacción con la mezcla (ningún set entero)');
+  cierto(otros.every(t => !/rutaMapaEstado\('iniciativa'\)\)\)\.set\(/.test(t)), 'nadie más escribe el documento entero');
+  cierto(/\{si: serv => !\(serv && serv\.iniciado === true\)\}/.test(t04) && /if\(g === null\)\{ toast\('El combate ya estaba iniciado'\); return; \}/.test(t04), 'Iniciar combate: una sola vez');
+  cierto(/turno de\$\{quienTxt === 'el GM'/.test(t04), 'la Mesa nombra siempre al primero (o «del GM»)');
 });
 prueba('⚖ El sobrepeso cambia en combate: el número se ajusta en el momento y el orden recién al pasar de ronda (2026-11-23, P312 y P313)', () => {
   const C = OrdenTurnos.cambiarValor, ids = r => r.orden.map(o => o.id).join('');

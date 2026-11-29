@@ -12,6 +12,15 @@
 > invocaciones —la del Jugador 1 vuela—, siete creeps de rol distinto, sólidos y lugar libre) y al terminar se vuelve a su foto con
 > `herramientas/mapa-general/restaurar.js` (ver `docs/memoria-claude.md`, «Dónde se prueba»).
 
+## 💾 El orden de turnos ya no se pisa entre pantallas (2026-11-29) — lo que falta con clics
+
+Probado con clics: Iniciar con una pantalla atrasada, Iniciar recién vuelto de otro mapa, dos Iniciar seguidos, ▶ Siguiente / Terminar mi turno / ➕
+a la vez que un jugador cambia su número, pasar a la ronda 2. Falta:
+- [ ] **La ✕ de una fila** a la vez que otra pantalla cambia algo (probado en las pruebas automáticas).
+- [ ] **Una pestaña dormida de verdad** (dejar una pestaña del mapa en segundo plano un rato largo y tocar su orden al volver).
+- [ ] **Los efectos de orden** (Degollar, la Demora, Toque de carga, Mufa, Prisa) en un combate con dos pantallas: que sigan andando igual.
+- [ ] **Una partida real** con varios jugadores: que nada tarde de más al pasar el turno (ahora cada guardado espera la respuesta de Firebase).
+
 ## ❤ La vida que sigue a los estados de vida máxima (2026-11-29, P386 la B, P404) — lo que falta con clics
 
 Probado con clics: un personaje (+10 Hp.Max: llega, a mano, herido, por turnos), un creep (+2 Con: llega, a mano herido, por turnos) y una invocación

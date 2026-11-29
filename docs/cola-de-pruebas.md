@@ -1758,7 +1758,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
    «Resistente ×N» / «Frágil ×N» siguen sumando/restando encima; las piezas ya gastadas conservan lo gastado y ganan el margen nuevo. Revisar
    el precio de reparar.
 
-- **⬜ en cola (2026-11-21: 6 intentos más, no se repitió; sin tocar código — ver abajo) — 🐞 A veces, después de «▶ Iniciar combate», el combate queda como sin iniciar** (visto una vez en la pasada de pruebas del
+- **✅ hecho (2026-11-29) — 🐞 A veces, después de «▶ Iniciar combate», el combate queda como sin iniciar** (visto una vez en la pasada de pruebas del
   2026-11-21; no se pudo repetir en tres intentos). Qué pasó: el GM venía de mirar otro mapa («Prueba · L7 L8») y volvió al publicado; armó el
   orden con un **creep primero** (Peleador 5, Blanco J1, Blanco J2), apretó Ordenar → «▶ Iniciar combate» → «⚔ Pasar a Combate e iniciar» →
   «Empezar registro nuevo». La Mesa dijo «▶ Empieza el combate · todos arrancan con los No2 llenos» **sin nombrar de quién era el turno**, y
@@ -1778,6 +1778,21 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   vuelve a pasar, anotar si el mapa quedó en narrativo o en combate (eso dice cuál de las dos sospechas es).
   *2026-11-21, tanda 5:* para lo de (1) quedó el «⏳ Iniciando combate…» (la entrada de abajo): en esos segundos el botón está apagado y dice qué
   hace, y ▶ Siguiente no se puede apretar. En 4 inicios más de esta tanda no se repitió.
+  *Resultado (2026-11-29; el dueño aprobó «la misma solución que a la ficha: no pisar lo que cambió otro»):* **se reprodujo**: con el orden
+  armado (creep primero), el Jugador 1 perdió la conexión unos segundos, el GM inició el combate y el jugador, todavía con lo de antes, cambió el
+  número de su fila: al volver la conexión, su pantalla guardó el orden entero y el combate quedó «sin iniciar» (el botón «▶ Iniciar combate» otra
+  vez a la vista, el paso de vuelta en 0). Ahora **ninguna pantalla pisa lo que cambió otra**: todas las escrituras del orden (▶ Siguiente,
+  Ordenar, Iniciar, Traer tokens, ▲▼, el número de una fila, la ✕, el ➕, las invocaciones que entran, la Demora, el sobrepeso, los efectos de
+  orden…) pasan por una sola función que mira lo que hay en Firebase justo antes de escribir y escribe solo lo que esa pantalla cambió; el turno
+  queda con quien lo tenga, aunque otra pantalla haya sumado o sacado filas. Además: «▶ Iniciar combate» no se hace dos veces (si ya estaba
+  iniciado, avisa y no vuelve a llenar los No2); recién cambiado de mapa, espera a tener leídos el orden y los tokens; la Mesa dice siempre de
+  quién es el primer turno («turno de X», o «turno del GM» si es un creep que no se ve; P407); y el «volvió a narrativo» que apagaba el combate
+  vuelve a mirar en Firebase que de verdad esté en narrativo. Probado con clics en «Prueba · General» (GM, J1, J2): el mismo caso de antes ya no
+  pisa nada; el GM vuelve de «Prueba · L7 L8» y aprieta Iniciar enseguida → arranca bien, con «turno de Warrior · Hachero»; un segundo Iniciar no
+  hace nada; ▶ Siguiente del GM y a la vez el Jugador 2 cambia su número → quedan los dos; «Terminar mi turno» del Jugador 1 a la vez que el
+  Jugador 2 cambia su número → los dos; el ➕ de la Abeja a la vez que el Jugador 1 cambia su número → los dos, con el turno en su lugar; ronda 2
+  con la Abeja acomodada. Ojo: una pantalla sin conexión ya no guarda el orden «para después» (avisa «No se pudo guardar el orden de turnos»).
+  1 prueba automática nueva (1296). `comun/orden-turnos.js` (`mezclarGuardado`), `vtt-hexgrid/js/04`. Sin cambios en las reglas de Firestore.
 - **✅ hecho (2026-11-21) — ⏳ Cartel «iniciando…» en «▶ Iniciar combate»** (dueño, 2026-11-21: «poné un cartel de iniciando durante esos segundos
   que tarda»). Entre «Empezar registro nuevo» y que el combate figure iniciado pasan 7 a 10 s; en ese rato el botón seguía a la vista y
   «▶ Siguiente» avisaba que no se había iniciado.

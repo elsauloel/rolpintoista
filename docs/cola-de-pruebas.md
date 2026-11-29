@@ -3886,7 +3886,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **⬜ en cola — 🥷 Animación al perder el Sigilo y cartel «Revelado»** (dueño, 2026-11-29): «cuando un personaje está en sigilo y lo pierde, en vez
   de que el token simplemente haga un blink in, quiero que haya algún tipo de animación, como una especie de fade in, o buscá ideas, sugerímelas antes
   de avanzar con ninguna decisión, y que aparezca un cartel que diga revelado, con el estilo similar al cartel de invulnerable o resistente al fuego».
-  Ideas mandadas al dueño el 2026-11-29; esperando su elección.
+  Ideas mandadas al dueño el 2026-11-29 (queda en la cola para elegir más adelante; dueño: «ponelo en la cola»): **A** aparece de a poco
+  (transparente → visible); **B** se quita la sombra (humo oscuro que se deshace hacia afuera; recomendada); **C** destello y onda; **D** se arma
+  desde los bordes; **E** vidrio que se rompe. Cartel «👁 ¡Revelado!» arriba del token, como «Invulnerable», que sube y se desvanece. Con
+  «reducir movimiento», solo aparece. Ofrecido: un video comparando dos o tres antes de elegir.
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

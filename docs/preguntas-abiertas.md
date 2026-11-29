@@ -3708,7 +3708,7 @@ un duelo común, quien ataca ve el cuadro y se entera de que está ahí aunque l
    sigilo»); un invisible queda delatado hasta que se mueva o pase la ronda. **Si esquiva o lo para, sigue escondido** y nadie del otro bando se entera.
    El que lo revela es la pantalla de quien lo maneja; si a los 6 s sigue escondido (su jugador no está), la del GM.
 4. Adentro de una nube no hace falta nada: pegado a un rival, la nube no lo tapa (ya se lo veía).
-5. **Si no hay nadie a la vista al lado**, no hay giro («no hay ningún rival al lado», como siempre) y el escondido no recibe nada. **Alternativa:**
+5. **Si no hay nadie a la vista al lado**, no hay giro («no hay ningún rival al lado», como siempre) y el escondido no recibe nada. **(Cambiado el 2026-11-29, ver el agregado de abajo y P402: ahora pregunta si gira igual.)** **Alternativa:**
    dejar girar igual contra el aire para pegarle al escondido (quien ataca pagaría la habilidad sin saber si le pegó a alguien).
 6. Si el escondido gana el Parry y contraataca, el contraataque es un ataque suyo: sale del Sigilo como siempre (atacar saca del sigilo).
 Además (dueño, el mismo día): en **todo duelo aparte de un escondido** (áreas, ondas, conos, líneas y este), la pantalla de quien lo maneja muestra
@@ -3843,3 +3843,17 @@ la zona se le dispara como si hubiera entrado desde afuera, una vez. Como vuelve
    jugador no está conectado cuando lo reviven, no se le dispara (igual que una zona al entrar). **Elegida.**
 7. **Una trampa armada** donde vuelve a la vida (no una zona): no se dispara (una trampa se dispara al pisarla). **Elegida.**
 
+### P402 — 🌀 El Barrido / Remolino «contra el aire»: detalles (2026-11-29, Claude, al hacer la cola «Barrido / Remolino «contra el aire»»)
+
+Sin ningún rival a la vista al lado, el Barrido / Remolino / Coletazo pregunta «No tenés ningún rival visible adyacente. ¿Querés ejecutarlo igual?»
+(P394, agregado del dueño). Detalles que se eligieron para avanzar (con la opción recomendada; se cambian si el dueño prefiere otra):
+1. **Con No (o la ✕, o Esc):** es como cancelar: se devuelve lo cobrado (los No2 y el cooldown) y la Mesa dice «canceló Barrido — se le devolvió…»,
+   como cuando se cancela al elegir el objetivo. **Elegida.**
+2. **Con Sí, lo cobrado queda para siempre:** no viaja con ningún duelo (ni con el del escondido), así que si ese duelo se cancela no le pregunta a
+   quien atacó «¿cuenta como usada?» (esa pregunta delataría que había alguien). **Elegida.**
+3. **La línea de la Mesa:** «🌀 Fulano: Barrido — gira sin ningún rival a la vista», igual para todos, haya o no un escondido. **Elegida.**
+4. **El Remolino con su paso:** la pregunta sale después de elegir si se mueve (recién ahí se sabe a quién tiene al lado); con No, el paso ya
+   quedó hecho y se devuelve lo cobrado (como antes, cuando se cortaba con «no hay ningún rival al lado»). (Alternativa: preguntar antes del paso.)
+   **Elegida.**
+5. **La pregunta sale siempre que no haya nadie a la vista**, también cuando hay un escondido al lado (es justamente para poder pegarle sin saberlo).
+   **Elegida.**

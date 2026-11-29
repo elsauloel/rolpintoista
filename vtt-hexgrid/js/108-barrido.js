@@ -64,12 +64,12 @@ function barridoIniciar(msg){
    (`grupo.oculto` + `grupo.atq`, comun/duelo.js), que lo ve solo quien lo maneja (y quien lo vea ahora) y que no frena la cascada. Lo de quien ataca
    lo tira su pantalla sola (comun/duelo.js atqOcultoRevisar). Si el golpe le entra (pegó o pasó la mitad), se revela: sale del Sigilo (o, invisible,
    queda delatado hasta que se mueva o pase la ronda, js/82); si esquiva o lo para, sigue escondido (barridoOcultoResuelto). Un escondido adentro de
-   una nube no hace falta: pegado a un rival, la nube no lo tapa (tapadoPorNiebla, js/02). Si no hay nadie a la vista, no hay giro (como siempre). */
+   una nube no hace falta: pegado a un rival, la nube no lo tapa (tapadoPorNiebla, js/02). Si no hay nadie a la vista, pregunta si gira igual (abajo). */
 const barridoEscondido = t => !!t && !areaManejoToken(t) && escondidoParaMi(t);
 function barridoElegirPrimero(msg, mio, centros){
   const yo = msg.yo, nombre = barridoNombre(msg.ataque);
   const {visibles: rivales, escondidos} = NoVisto.barridoSeparar(barridoRivales(yo, centros), barridoEscondido);
-  if(!rivales.length){ toast(`🌀 ${nombre}: no hay ningún rival al lado`); barridoCancelado(msg); return; }
+  if(NoVisto.barridoAire({visibles: rivales.length}) === 'preguntar'){ barridoContraElAire(msg, mio, centros, escondidos); return; }
   const ids = new Set(rivales.map(t => t.id));
   const pedir = () => {
     objetivosResaltados = new Set(ids); pedirDibujo();
@@ -85,6 +85,30 @@ function barridoElegirPrimero(msg, mio, centros){
     true, () => { objetivosResaltados = null; pedirDibujo(); barridoCancelado(msg); });
   };
   pedir();
+}
+/* 🌀 Contra el aire (2026-11-29, P394, dueño: «sí, quiero que se pueda hacer contra el aire»; P402): sin ningún rival a la vista al lado, pregunta.
+   No → como cancelar (se devuelve lo cobrado). Sí → gira igual: lo cobrado queda (no lo lleva ningún duelo: ni el del escondido, para que su
+   cancelación no le pregunte nada a quien atacó), la línea de la Mesa sin nombrar a nadie, el giro para todas las pantallas y, si hay un escondido
+   al lado, su duelo aparte como siempre (se revela si le entra). */
+async function barridoContraElAire(msg, mio, centros, escondidos){
+  const yo = msg.yo, nombre = barridoNombre(msg.ataque), quien = yo.nombre || nombreDe(mio);
+  let si = false;
+  try{ si = await Confirmar.preguntar(NoVisto.BARRIDO_AIRE_PREGUNTA, {titulo: nombre, icono: '🌀', si: 'Sí', no: 'No'}); }
+  catch(err){ console.error(`${nombre}: la pregunta`, err); }
+  if(NoVisto.barridoAire({visibles: 0, respuesta: !!si}) !== 'girar'){ barridoCancelado(msg); return; }
+  dueloAvisoObjetivoOcultar();
+  try{ if(yo && yo.ref && typeof Duelo !== 'undefined' && Duelo.pagoHab) Duelo.pagoHab(yo.ref, null); }catch(e){}   // ya se usó: no queda para devolver
+  mesaLinea(NoVisto.barridoAireLinea(quien, nombre), 'recordatorio');
+  const avisados = typeof objetosEnAreaAvisar === 'function' ? objetosEnAreaAvisar(objetosAlLado(centros, mio.id).filter(x => dueloEsRival(yo, x) && (!x.oculto || soyGM)), {efecto: nombre, quienTokenId: mio.id, quienNombre: yo.nombre, espera: {seq: true}}) : Promise.resolve([]);
+  try{
+    if(typeof ondaFxPublicar === 'function' && typeof ondaFxVariante === 'function' && ondaFxVariante({nombre})){
+      await ondaFxPublicar(mio.id, 1, `${quien}: ${nombre}`, {variante: ondaFxVariante({nombre})});
+      await new Promise(r => setTimeout(r, ((window.FxOnda && FxOnda.DURACION) || 1700) + 300));
+    }
+  }catch(err){ console.error('No se pudo mostrar el giro:', err); }
+  try{ if(escondidos && escondidos.length) await barridoOcultosLanzar(msg, escondidos); }
+  catch(err){ console.error('Barrido: los escondidos', err); }
+  avisados.then(objetosEnAreaSoltar);
 }
 // Los rivales que siguen al primero: sin los dados del Aguante (van solo al primero, dueño, 2026-11-08) ni lo cobrado por la habilidad.
 function barridoSinAguante(ataque){

@@ -3790,6 +3790,15 @@ escondido. Falta ver:
 - Con el jugador del escondido **desconectado** (lo hace la pantalla del GM: sus tiradas a los 40 s y la revelación a los 6 s).
 - El cartel «🥷 Este duelo lo ves solo vos» en un **área, una onda, un cono y una línea** (es el mismo código; se vio en el Barrido).
 
+## 🌀 El Barrido / Remolino «contra el aire» (2026-11-29, P394 y P402)
+
+Probado con clics (GM y Jugador 1, «Prueba · General»): el Hachero con Barrido sin nadie al lado → sale la pregunta; No → se devuelve lo cobrado y no
+gira; Sí → gira, cobra (−4 No2 y el cooldown) y la Mesa dice «gira sin ningún rival a la vista»; con Blanco J1 en Sigilo al lado (y nadie a la vista)
+→ Sí → a J1 le llega su duelo aparte con el cartel «Este duelo lo ves solo vos»; le entró y salió del sigilo. Falta ver:
+- Un **personaje** (o una invocación) con el Barrido o el Remolino contra el aire (mismo código; la pregunta le sale al jugador).
+- El **Remolino con el paso**: la pregunta sale después de moverse; con No el paso ya está hecho (P402 4).
+- El **Coletazo**.
+
 ## 🥷 El ataque de oportunidad contra un escondido (2026-11-29, P395)
 
 Probado con clics (GM y Jugador 1, combate): Blanco J1 en Sigilo se aleja del Hachero → al GM no le sale nada; sin Sigilo → le sale; el Hachero en

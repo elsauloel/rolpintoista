@@ -137,7 +137,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="editar-item.js"></script>
 <script src="asistente-personaje.js"></script>
 <script src="buscar-estados.js"></script>
-<script src="no-visto.js?v=20261129nube3"></script>
+<script src="no-visto.js?v=20261129aire"></script>
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261129todos"></script>
@@ -11141,6 +11141,31 @@ grupo('🥷 Barrido / Remolino contra un escondido: duelo aparte; si le entra se
     cierto(/function atqOcultoCampo[\s\S]{0,200}d\.creadoPor !== yo\(\)/.test(du), 'lo de quien ataca, solo su pantalla');
     cierto(/atqOcultoRevisar\(\);/.test(du) && /ocultoResueltoRevisar\(todosH\)/.test(du));
     cierto(/function ocultoCartelHtml\(d\)\{[\s\S]{0,120}!esMio\(d\.defensor\)/.test(du) && /\$\{ocultoCartelHtml\(d\)\}/.test(du), 'el cartel, solo para quien maneja al escondido');
+  });
+})();
+
+/* ---------- 🌀 Barrido / Remolino «contra el aire» (P394 y P402, 2026-11-29) ---------- */
+grupo('🌀 Barrido / Remolino «contra el aire»: sin nadie a la vista al lado pregunta; con Sí gira igual (comun/no-visto.js, vtt-hexgrid/js/108)');
+(() => {
+  prueba('barridoAire: con alguien a la vista, la cascada; sin nadie, pregunta; Sí gira, No no hace nada', () => {
+    const a = NoVisto.barridoAire;
+    igual([a({visibles: 2}), a({visibles: 1, respuesta: false}), a({visibles: 0}), a({}), a(null), a({visibles: 0, respuesta: true}), a({visibles: 0, respuesta: false})],
+      ['cascada', 'cascada', 'preguntar', 'preguntar', 'preguntar', 'girar', 'nada']);
+  });
+  prueba('la pregunta, con las palabras del dueño; la línea de la Mesa no nombra a nadie', () => {
+    igual(NoVisto.BARRIDO_AIRE_PREGUNTA, 'No tenés ningún rival visible adyacente. ¿Querés ejecutarlo igual?');
+    igual(NoVisto.barridoAireLinea('Rata', 'Barrido'), '🌀 Rata: Barrido — gira sin ningún rival a la vista');
+    igual(NoVisto.barridoAireLinea('', ''), '🌀 Alguien: Barrido — gira sin ningún rival a la vista');
+  });
+  prueba('en el código: pregunta en vez de cortar; No devuelve; Sí deja lo cobrado, anuncia, gira y manda a los escondidos aparte', async () => {
+    const t108 = await fetch('../vtt-hexgrid/js/108-barrido.js', {cache: 'no-store'}).then(r => r.text());
+    cierto(/NoVisto\.barridoAire\(\{visibles: rivales\.length\}\) === 'preguntar'\)\{ barridoContraElAire\(msg, mio, centros, escondidos\)/.test(t108), 'pregunta');
+    cierto(!/no hay ningún rival al lado/.test(t108), 'ya no corta');
+    const f = (t108.match(/async function barridoContraElAire[\s\S]*?\n\}/) || [''])[0];
+    cierto(/Confirmar\.preguntar\(NoVisto\.BARRIDO_AIRE_PREGUNTA/.test(f), 'el cartel de siempre');
+    cierto(/!== 'girar'\)\{ barridoCancelado\(msg\); return; \}/.test(f), 'No: como cancelar');
+    cierto(/Duelo\.pagoHab\(yo\.ref, null\)/.test(f) && /mesaLinea\(NoVisto\.barridoAireLinea/.test(f) && /ondaFxPublicar\(mio\.id/.test(f), 'Sí: cobra, Mesa, giro');
+    cierto(/barridoOcultosLanzar\(msg, escondidos\)/.test(f), 'el escondido, su duelo aparte');
   });
 })();
 

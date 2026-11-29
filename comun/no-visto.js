@@ -155,6 +155,23 @@ const NoVisto = (() => {
     return {nombre: NUBE_NOMBRE, polaridad: 'buff', detalle: 'Los rivales no te ven (solo los pegados a vos); si atacás, te ven hasta que te muevas o pase la ronda.'
       + ' Mientras no te vean, no te pueden elegir de objetivo.' + (o.rivalPegado ? ' Ahora tenés un rival pegado: ese te ve.' : '') + pie};
   }
+  /* 🌀 El Barrido / Remolino «contra el aire» (2026-11-29, P394, dueño: «sí, quiero que se pueda hacer contra el aire… que aparezca una
+     notificación: "No tenés ningún rival visible adyacente. ¿Querés ejecutarlo igual?" Sí / No»; detalles en P402). Con nadie a la vista al lado se
+     pregunta; con No no pasa nada (se devuelve lo cobrado); con Sí gira igual: cobra, se anuncia sin nombrar a nadie y el escondido que esté al lado
+     recibe su duelo aparte. `barridoAire({visibles, respuesta})` (visibles = cuántos rivales se ven al lado; respuesta = true / false / undefined si
+     todavía no se preguntó) → 'cascada' (hay a quién elegir: como siempre) | 'preguntar' | 'girar' | 'nada'. */
+  const BARRIDO_AIRE_PREGUNTA = 'No tenés ningún rival visible adyacente. ¿Querés ejecutarlo igual?';
+  function barridoAire(o){
+    o = o || {};
+    if(Number(o.visibles) > 0) return 'cascada';
+    if(o.respuesta === true) return 'girar';
+    if(o.respuesta === false) return 'nada';
+    return 'preguntar';
+  }
+  // La línea de la Mesa del giro contra el aire: la misma de siempre, sin nombrar a nadie (ni al escondido, si lo hay).
+  function barridoAireLinea(quien, nombre){
+    return `🌀 ${String(quien || '').trim() || 'Alguien'}: ${String(nombre || '').trim() || 'Barrido'} — gira sin ningún rival a la vista`;
+  }
   const golpeRevela = resultado => resultado === 'pego' || resultado === 'mitad';
   /* 🥷 El cartel del duelo aparte de un escondido, solo en la pantalla de quien lo maneja (dueño, 2026-11-29: «que se le comunique al usuario:
      tirá para esquivar, este duelo lo ves solo vos, <rival> no sabe…»). o = {rival, escondido, creep (el escondido es un creep: lo maneja el GM),
@@ -169,6 +186,6 @@ const NoVisto = (() => {
     const sigue = o.revela ? (o.creep ? ' Si el golpe le entra, se revela; si lo esquiva o lo para, sigue escondido.' : ' Si el golpe te entra, te revelás; si lo esquivás o lo parás, seguís escondido.') : '';
     return base + pedir + sigue;
   }
-  return {ALGUIEN, INCIERTA, hallar, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, golpeRevela, cartelDueloOculto, escondidoParaRival, estadoNube, NUBE_NOMBRE};
+  return {ALGUIEN, INCIERTA, hallar, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, barridoAire, BARRIDO_AIRE_PREGUNTA, barridoAireLinea, golpeRevela, cartelDueloOculto, escondidoParaRival, estadoNube, NUBE_NOMBRE};
 })();
 if(typeof window !== 'undefined') window.NoVisto = NoVisto;

@@ -3893,8 +3893,12 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   de una nube: la nube se mira primero (js/03 `tokenVisiblePorNiebla`); lo mismo para un creep en una nube que dispara (probado). Desde la niebla de
   guerra, un creep que ataca queda a la vista de los jugadores (probado con una flecha). Sin cambios de código: falta la decisión del dueño, **P396**
   (A recomendada: atacar desde una nube delata, como en la niebla de guerra).
-- **⬜ en cola — 🌀 Barrido / Remolino «contra el aire»** (dueño, 2026-11-29, P394): sin ningún rival visible al lado, que pregunte «No tenés ningún
-  rival visible adyacente. ¿Querés ejecutarlo igual?» Sí / No; con Sí, gira igual (y le pega a un escondido que esté al lado, con su duelo aparte).
+- **✅ hecho (2026-11-29) — 🌀 Barrido / Remolino «contra el aire»** (dueño, 2026-11-29, P394; detalles P402). Sin ningún rival a la vista al lado,
+  sale el cartel «No tenés ningún rival visible adyacente. ¿Querés ejecutarlo igual?» Sí / No. Con No no pasa nada (se devuelve lo cobrado, como al
+  cancelar). Con Sí gira igual: cobra, la Mesa dice «🌀 X: Barrido — gira sin ningún rival a la vista» (sin nombrar a nadie), se ve el giro y, si hay un
+  escondido al lado, le llega su duelo aparte (y se revela si le entra). Vale para personajes, invocaciones y creeps, y para el Remolino (después del
+  paso). Pruebas automáticas nuevas (`comun/pruebas.html`, 1286 en verde). Probado con clics con un creep (sin nadie al lado: No y Sí; con Blanco J1
+  en Sigilo al lado: Sí → su duelo aparte, le entró y salió del sigilo); lo que falta, en `docs/pruebas-en-el-mapa.md`.
 - **✅ hecho (2026-11-29) — ☁ Atacar desde una nube te delata, como en la niebla de guerra** (dueño, 2026-11-29, P396 la A).
   La marca «delatado» (atacó desde ahí: se lo ve en su casilla hasta que se mueva o pase la ronda) ahora gana sobre la nube, con una sola regla común
   (`tapadoPorNiebla`, js/02, y `NoVisto.escondidoParaRival`): se lo ve, se ve la animación entera, se lo puede elegir de objetivo y da oportunidad.

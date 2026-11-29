@@ -154,6 +154,13 @@ línea que se ejecuta **al cargar** (no adentro de una función) solo puede usar
   lo hace quien lo maneja y, si a los 6 s sigue escondido, el GM. Esquivó o lo paró: sigue escondido. **El cartel del duelo aparte** (todo
   `grupo.oculto`: áreas y Barrido): `ocultoCartelHtml` (comun/duelo.js, texto `NoVisto.cartelDueloOculto`) solo en la pantalla de quien maneja al
   escondido; y su duelo se le abre aunque esté mirando otro. Probado con clics en «Prueba · General»; lo que falta, en `docs/pruebas-en-el-mapa.md`.
+- **🌀 El Barrido / Remolino «contra el aire»** (2026-11-29, P394 agregado y P402, dueño: «sí, quiero que se pueda hacer contra el aire»; js/108). Si
+  `NoVisto.barridoAire({visibles})` da 'preguntar' (ningún rival a la vista al lado), `barridoElegirPrimero` llama `barridoContraElAire`:
+  `Confirmar.preguntar(NoVisto.BARRIDO_AIRE_PREGUNTA)` «No tenés ningún rival visible adyacente. ¿Querés ejecutarlo igual?» Sí / No. **No** (o ✕ / Esc)
+  → `barridoCancelado` (devuelve lo cobrado, como cancelar). **Sí** → `Duelo.pagoHab(ref, null)` (lo cobrado queda y no viaja en ningún duelo, ni en
+  el del escondido), la línea `NoVisto.barridoAireLinea` («🌀 X: Barrido — gira sin ningún rival a la vista», sin nombrar a nadie), el giro
+  (`ondaFxPublicar`, sin ángulo) y los escondidos al lado con `barridoOcultosLanzar` (su duelo aparte de siempre). En el Remolino la pregunta sale
+  después del paso. Probado con clics (creep); lo que falta, en `docs/pruebas-en-el-mapa.md`.
 - **🌫 Niebla de guerra** (2026-09-19, primer paso; diseño en `../docs/preguntas-abiertas.md`
   P47–P54). Doc `campanas/{id}/mapa/niebla` (o `mapas/{id}/estado/niebla`) =
   `{activa, descubiertas:[celdas empaquetadas con nbPack], actualizado}`.

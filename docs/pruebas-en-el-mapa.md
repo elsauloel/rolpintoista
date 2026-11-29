@@ -3771,3 +3771,15 @@ se queda donde la dejó; con «reducir movimiento», nada. Falta ver:
 - La misma tele en **el Parpadeo, el Intercambio arcano, los portales de Invocar portal, la Trampa de teleport, el Glifo, la Varita del portal y el
   Town portal** (es el mismo código, no se abrió cada uno).
 - El portal que mueve otra pantalla **con esa pantalla cerrada** (P393 4: la tele se apaga y a los 8 s el token se vuelve a ver donde estaba).
+
+## 🥷 El Barrido / Remolino contra un escondido (2026-11-29, P394)
+
+Probado con clics (GM y Jugador 1): el Hachero con Barrido contra Blanco J1 en Sigilo y Blanco J2 a la vista; le entró → se reveló; esquivó → siguió
+escondido. Falta ver:
+- **Al revés**: un jugador con el Remolino del Warrior (o el Barrido) contra un creep en Sigilo al lado (la pantalla del jugador tira lo suyo con los
+  ganchos de la Botonera nueva; si la Botonera no está lista, el GM lo resuelve solo a los 40 s).
+- El **Remolino con el paso** (moverse 1 casilla antes de girar) y el **Coletazo**.
+- Un escondido **invisible** (no en Sigilo): al entrarle el golpe queda delatado hasta que se mueva o pase la ronda.
+- El escondido que gana el **Parry y contraataca**, y uno con **Bloqueo** a medias (resultado «mitad»: se revela).
+- Con el jugador del escondido **desconectado** (lo hace la pantalla del GM: sus tiradas a los 40 s y la revelación a los 6 s).
+- El cartel «🥷 Este duelo lo ves solo vos» en un **área, una onda, un cono y una línea** (es el mismo código; se vio en el Barrido).

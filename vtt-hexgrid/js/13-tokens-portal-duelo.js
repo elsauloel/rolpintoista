@@ -1080,18 +1080,18 @@ function dueloElegirObjetivoMapa(msg){
       // la niebla: no se apunta adentro · 🙈 a un escondido (en sigilo, invisible, en una nube) tampoco: se decide sin el 👁 del GM, que es solo para
       // mirar (P322, 2026-11-28; P391: antes, un clic a ciegas en su casilla lo atacaba). Lo propio y lo que maneja esta pantalla, sí.
       const cand = todos.filter(t => t.col === h.col && t.fila === h.fila && (conmigo || !propio(t)) && (!t.oculto || soyGM) && !t.bajoTierra && !etereoDe(t)
-        && NoVisto.elegible({propio: propio(t), maneja: areaManejoToken(t), escondido: escondidoParaMi(t)}));
+        && (msg.barridoOculto || NoVisto.elegible({propio: propio(t), maneja: areaManejoToken(t), escondido: escondidoParaMi(t)})));   // 🥷 el Barrido a un escondido: su duelo aparte (js/108, P394)
       if(!cand.length){ toast([...tokens.values()].some(t => t.col === h.col && t.fila === h.fila && etereoDe(t)) ? '👁 Es etéreo: no se le puede hacer nada' : 'Ahí no hay otro token: hacé clic sobre el que querés atacar'); pedir(); return; }
       let t = cand[0];
       if(caido(t)){ toast(`💚 ${nombreDe(t)} está caído: una curación no lo levanta. Elegí otro.`); pedir(); return; }
       if(atacaCaido(t)){ toast(`💀 ${nombreDe(t)} está caído: no se lo puede atacar. Elegí otro.`); pedir(); return; }
       if(sueltoNoAtacable(t)){ toast(`${TokensAuto.SIN_VIDA_TXT(nombreDe(t))}. Elegí otro.`); pedir(); return; }   // 📦 (2026-11-25)
-      if(esValido && !esValido(t)){
+      if(esValido && !esValido(t) && !msg.barridoOculto){
         const msg = objetivoTipo === 'aliado' ? `${nombreDe(t)} es un rival, no un aliado. ¿Igual apuntarle con esta habilidad pensada para aliados?` : `${nombreDe(t)} es un aliado, no un rival.${typeof floripondioDe === 'function' && floripondioDe(todos.find(propio)) ? ' 🌺 Pero estás malviajando: lo ves como a un enemigo.' : ''} ¿Igual atacarlo?`;
         if(!(await AvisoCombate.preguntar(msg, {icono: '⚔', titulo: objetivoTipo === 'aliado' ? 'Apuntarle a un rival' : 'Atacar a un aliado', si: objetivoTipo === 'aliado' ? 'Sí, apuntarle' : 'Sí, atacarlo', no: 'Elegir otro'}))){ pedir(); return; }
       }
       const cal = objetivoCalifica(ataque, t);   // 🎯 no califica: avisa y deja seguir (va como un ataque común)
-      if(cal && !cal.ok){
+      if(cal && !cal.ok && !msg.barridoOculto){
         const hab = (ataque && ataque.habNombre) || 'Esta habilidad';
         if(!(await AvisoCombate.preguntar(`${nombreDe(t)} no califica para ${hab}: ${cal.motivo || 'no cumple la condición'}. ¿Atacarlo igual, como un ataque común?`,
           {icono: '🎯', titulo: 'No califica', si: 'Atacarlo igual', no: 'Elegir otro'}))){ pedir(); return; }
@@ -1113,7 +1113,7 @@ function dueloElegirObjetivoMapa(msg){
         } }
       // ✨ Invulnerable / Titilando (2026-11-05, dueño: «seleccioné como objetivo a un personaje "titilando/invulnerable", y también me dejó proceder como
       // si nada»): a un rival que no recibe daño ni debuffs se le avisa antes; a un aliado (una cura, un buff), no.
-      if(objetivoTipo !== 'aliado' && !(ataque && ataque.hab && ataque.hab.sinOposicion)){
+      if(objetivoTipo !== 'aliado' && !msg.barridoOculto && !(ataque && ataque.hab && ataque.hab.sinOposicion)){   // (🥷 a un escondido no se le pregunta nada: lo delataría)
         let est = [];
         try{ est = ((hudDatos(t) || {}).estados || []).filter(e => e && e.activo !== false); }catch(e){}
         const inv = est.find(e => e.invulnerable || e.titilando || /^titilando/i.test(String(e.nombre || '')));
@@ -1246,7 +1246,7 @@ function dueloElegirObjetivoMapa(msg){
       try{ presa = presaContra(mio, t); }catch(err){ console.error('No se pudo ver la presa:', err); }   // 🎯 el defensor está señalado: +2 al daño
       let estandarte = null;
       try{ estandarte = typeof estandarteBonus === 'function' ? estandarteBonus(mio, yo) : null; }catch(err){ console.error('No se pudo ver el estandarte:', err); }   // 🚩 bajo el estandarte de un aliado (js/73)
-      Duelo.crear({yo, ataque: ataqueFinal, espalda, espaldaPdg, ...(carancho ? {carancho} : {}), embestida, quieto, ...(quietoNo ? {quietoNo} : {}), primeraSangre, tiro, flecha, miedo, ...(malviaje ? {malviaje} : {}), presa, ...(estandarte ? {estandarte} : {})}, {id: t.id, nombre: nombreDe(t), tipo: t.tipo, fichaId: t.fichaId, duenoUid: t.duenoUid}, mio ? mio.id : '')
+      Duelo.crear({yo, ataque: ataqueFinal, ...(msg.barridoOculto ? {grupo: msg.barridoOculto} : {}), espalda, espaldaPdg, ...(carancho ? {carancho} : {}), embestida, quieto, ...(quietoNo ? {quietoNo} : {}), primeraSangre, tiro, flecha, miedo, ...(malviaje ? {malviaje} : {}), presa, ...(estandarte ? {estandarte} : {})}, {id: t.id, nombre: nombreDe(t), tipo: t.tipo, fichaId: t.fichaId, duenoUid: t.duenoUid}, mio ? mio.id : '')
         .then(id => { if(msg.alDuelo) msg.alDuelo(id); })   // 🌀 el Barrido espera que se resuelva para pasar al siguiente (js/108)
         .catch(err => { console.error('No se pudo abrir el duelo:', err); toast(err && err.code === 'permission-denied' ? 'No se pudo: faltan publicar las reglas nuevas de Firestore (duelos)' : 'No se pudo abrir el duelo: ' + String((err && err.message) || err).slice(0, 120)); if(msg.alSaltear) msg.alSaltear(); });
     };

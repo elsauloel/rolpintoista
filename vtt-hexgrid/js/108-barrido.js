@@ -58,9 +58,17 @@ function barridoIniciar(msg){
   }
   barridoElegirPrimero(msg, mio, [{col: mio.col, fila: mio.fila}]);
 }
+/* 🥷 Un escondido al lado (2026-11-29, P391 y P394, dueño: «está bien que le peguen, e inclusive si le pegan se revela. Si esquiva no se revela»; y su
+   duelo aparte, como en las áreas: «sí»). El escondido para esta pantalla (en Sigilo o invisible, sin estar delatado; mirado sin el 👁 del GM: P322; lo
+   que maneja esta pantalla no cuenta) no brilla, no se cuenta, no se elige primero ni se nombra en la Mesa: recibe el golpe en un duelo APARTE
+   (`grupo.oculto` + `grupo.atq`, comun/duelo.js), que lo ve solo quien lo maneja (y quien lo vea ahora) y que no frena la cascada. Lo de quien ataca
+   lo tira su pantalla sola (comun/duelo.js atqOcultoRevisar). Si el golpe le entra (pegó o pasó la mitad), se revela: sale del Sigilo (o, invisible,
+   queda delatado hasta que se mueva o pase la ronda, js/82); si esquiva o lo para, sigue escondido (barridoOcultoResuelto). Un escondido adentro de
+   una nube no hace falta: pegado a un rival, la nube no lo tapa (tapadoPorNiebla, js/02). Si no hay nadie a la vista, no hay giro (como siempre). */
+const barridoEscondido = t => !!t && !areaManejoToken(t) && escondidoParaMi(t);
 function barridoElegirPrimero(msg, mio, centros){
   const yo = msg.yo, nombre = barridoNombre(msg.ataque);
-  const rivales = barridoRivales(yo, centros);
+  const {visibles: rivales, escondidos} = NoVisto.barridoSeparar(barridoRivales(yo, centros), barridoEscondido);
   if(!rivales.length){ toast(`🌀 ${nombre}: no hay ningún rival al lado`); barridoCancelado(msg); return; }
   const ids = new Set(rivales.map(t => t.id));
   const pedir = () => {
@@ -72,7 +80,7 @@ function barridoElegirPrimero(msg, mio, centros){
       const centro = {col: mio.col, fila: mio.fila};
       // 🚩 (js/139) El cartel espera a que termine el giro (o se corte): 2026-11-28, dueño, opción A (P375).
       const avisados = typeof objetosEnAreaAvisar === 'function' ? objetosEnAreaAvisar(objetosAlLado(centros, mio.id).filter(x => dueloEsRival(yo, x) && (!x.oculto || soyGM)), {efecto: nombre, quienTokenId: mio.id, quienNombre: yo.nombre, espera: {seq: true}}) : Promise.resolve([]);
-      barridoCorrer(msg, mio, barridoOrden(centro, t, rivales)).catch(err => console.error(`${nombre}: la cascada`, err)).then(() => avisados.then(objetosEnAreaSoltar));
+      barridoCorrer(msg, mio, barridoOrden(centro, t, rivales), escondidos).catch(err => console.error(`${nombre}: la cascada`, err)).then(() => avisados.then(objetosEnAreaSoltar));
     }, `<b>🌀 ${esc(nombre)}: elegí el primer rival</b> <span>brillan los que tenés al lado (${rivales.length}) · el giro sigue en el sentido de las agujas del reloj · Esc o clic derecho cancelan</span>`,
     true, () => { objetivosResaltados = null; pedirDibujo(); barridoCancelado(msg); });
   };
@@ -85,7 +93,51 @@ function barridoSinAguante(ataque){
   const mods = {...(ataque.mods || {}), dados: Math.max(0, num(ataque.mods && ataque.mods.dados) - n)};
   return {...ataque, mods, aguanteDados: 0, ...(ataque.habDetalle ? {habDetalle: String(ataque.habDetalle).replace(/ 🛡 Modo aguante: [^.]*\./, '')} : {})};
 }
-async function barridoCorrer(msg, mio, orden){
+// 🥷 Los golpes a los escondidos: cada uno su duelo aparte, de a uno (sin esperar a que se resuelvan), recién cuando ya se creó el primero de la
+// cascada (así lo cobrado por la habilidad va con ese, como siempre). Sin los dados del Aguante (van solo al primero).
+async function barridoOcultosLanzar(msg, escondidos){
+  for(const t of escondidos || []){
+    if(!tokens.get(t.id) || tokenFueraDeCombate(t.id)) continue;
+    const grupo = {id: `barrido-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, indice: 1, total: 1, oculto: true, atq: true};
+    await new Promise(res => {
+      let listo = false;
+      const fin = () => { if(!listo){ listo = true; res(); } };
+      try{ dueloElegirObjetivoMapa({...msg, ataque: barridoSinAguante(msg.ataque), barridoObjetivo: t.id, barridoOculto: grupo, aguanteHecho: true, alDuelo: fin, alSaltear: fin, alCancelar: fin}); }
+      catch(err){ console.error('Barrido: el golpe al escondido', err); fin(); }
+      setTimeout(fin, 15000);
+    });
+  }
+}
+// 🥷 Terminó el duelo aparte de un escondido (comun/duelo.js → cfg.ocultoResuelto): si el golpe le entró, se revela. Lo hace la pantalla de quien
+// lo maneja (su jugador; el GM, sus creeps) y, si a los 6 s sigue escondido (su jugador no está), la del GM.
+function barridoOcultoResuelto(d){
+  if(!d || !d.defensor || !NoVisto.golpeRevela(d.resultado)) return;
+  const id = d.defensor.tokenId, t = tokens.get(id);
+  if(!t) return;
+  const yo = areaManejoToken(t);
+  if(!yo && !soyGM) return;
+  setTimeout(() => barridoRevelar(id, d).catch(err => console.error('Barrido: revelar al escondido', err)), yo ? 0 : 6000);
+}
+async function barridoRevelar(id, d){
+  const t = tokens.get(id);
+  if(!t) return;
+  const nombre = (d.ataque && d.ataque.habNombre) || 'el giro';
+  if(enSigilo(t)){
+    if(sigiloRompiendo.has(id) || !puedoCambiarEstados(t)) return;
+    const e = estadoDe(t);
+    const idx = e ? e.estados.findIndex(s => String((s && s.nombre) || '').trim().toLowerCase() === 'sigilo') : -1;
+    if(idx < 0) return;
+    sigiloRompiendo.add(id);
+    try{
+      await hudEstadoCambiar(t, idx, 'quitar');
+      sigiloAviso(`🕶 ${nombreDe(t)} recibió el golpe de ${nombre} y salió del sigilo`, `${d.atacante && d.atacante.nombre ? d.atacante.nombre + ': ' : ''}el golpe le entró (si lo esquivaba, seguía escondido)`);
+    }catch(err){ console.error('Barrido: no se pudo sacar el sigilo', err); toast(`✋ A ${nombreDe(t)} le entró el golpe de ${nombre}: sacale el Sigilo a mano`); }
+    finally{ setTimeout(() => sigiloRompiendo.delete(id), 3000); }
+    return;
+  }
+  if(soyGM && typeof invisibleParaRivales === 'function' && invisibleParaRivales(t) && typeof delatar === 'function') await delatar(id);   // invisible: a la vista hasta que se mueva o pase la ronda
+}
+async function barridoCorrer(msg, mio, orden, escondidos){
   const yo = msg.yo, ataque = msg.ataque, nombre = barridoNombre(ataque), quien = yo.nombre || nombreDe(mio);
   mesaLinea(`🌀 ${quien}: ${nombre} — ${orden.map(t => nombreDe(t)).join(' → ')}`, 'recordatorio');
   // El giro, para todas las pantallas, arrancando en el primer rival (js/94); los duelos, cuando se terminó de ver.
@@ -101,7 +153,7 @@ async function barridoCorrer(msg, mio, orden){
       mesaLinea(`🌀 ${nombre}: ${nombreDe(orden[i])} ya no está para recibir el golpe — sigue con el próximo`, 'recordatorio');
       continue;
     }
-    const r = await barridoUnGolpe(msg, i === 0 ? ataque : barridoSinAguante(ataque), id);
+    const r = await barridoUnGolpe(msg, i === 0 ? ataque : barridoSinAguante(ataque), id, i === 0 && escondidos && escondidos.length ? () => barridoOcultosLanzar(msg, escondidos).catch(err => console.error('Barrido: los escondidos', err)) : null);
     if(r === 'cancelado'){
       const quedan = orden.length - i - 1;
       mesaLinea(`✖ Se canceló ${nombre}${quedan ? ` (no alcanza a ${quedan === 1 ? 'el rival que faltaba' : `los ${quedan} rivales que faltaban`})` : ''}`, 'recordatorio');
@@ -112,11 +164,12 @@ async function barridoCorrer(msg, mio, orden){
 }
 // Un golpe del giro: el duelo de un ataque común contra ese rival; termina cuando el duelo se resuelve o se cancela ('resuelto' / 'cancelado' /
 // 'salteado': no se llegó a abrir).
-function barridoUnGolpe(msg, ataque, tokenId){
+function barridoUnGolpe(msg, ataque, tokenId, alCreado){
   return new Promise(resolve => {
     let listo = false, baja = null;
     const fin = r => { if(listo) return; listo = true; try{ if(baja) baja(); }catch(e){} resolve(r); };
     const alDuelo = id => {
+      if(alCreado){ const f = alCreado; alCreado = null; setTimeout(f, 300); }   // 🥷 los escondidos, después del primero (aunque ese se saltee)
       if(!id){ fin('salteado'); return; }
       baja = fbDb.collection(fbRutaCampana('duelos')).doc(id).onSnapshot(doc => {
         if(!doc.exists){ fin('cancelado'); return; }
@@ -125,7 +178,8 @@ function barridoUnGolpe(msg, ataque, tokenId){
         else if(e === 'cancelado') fin(x.resultado === 'a-mano' ? 'resuelto' : 'cancelado');   // ✋ «Terminar a mano»: ese golpe lo resuelve la mesa y el giro sigue
       }, err => { console.error('Barrido: no se pudo seguir el duelo', err); fin('salteado'); });
     };
-    dueloElegirObjetivoMapa({...msg, ataque, barridoObjetivo: tokenId, aguanteHecho: true, alDuelo, alSaltear: () => fin('salteado'), alCancelar: () => fin('salteado')});
+    const saltear = () => { if(alCreado){ const f = alCreado; alCreado = null; setTimeout(f, 300); } fin('salteado'); };
+    dueloElegirObjetivoMapa({...msg, ataque, barridoObjetivo: tokenId, aguanteHecho: true, alDuelo, alSaltear: saltear, alCancelar: saltear});
     setTimeout(() => fin('salteado'), BARRIDO_TOPE_MS);
   });
 }

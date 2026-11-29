@@ -3688,3 +3688,30 @@ Mientras dura la tele, cada pantalla que ve al token aparta lo que tapa y la cá
    en vez de una transacción: si el mismo jugador eligiera a la vez desde dos pestañas, gana la última. Y si la pantalla que mueve al token no está
    (por ejemplo, el GM cerró el mapa), la tele se apaga en la salida y, a los 8 s, el token vuelve a verse donde estaba hasta que alguien lo mueva
    (antes no pasaba nada hasta que volvía). **Alternativa:** volver a la transacción (más lento: la tele arrancaba 4 a 5 s después).
+
+### P394 ✅ — 🥷 El Barrido / Remolino contra un escondido: ¿su golpe va en un duelo aparte, como en las áreas? (2026-11-29, Claude, al hacer la cola «Barrido / Remolino contra un escondido»)
+
+El dueño ya había dicho (P391): «está bien que le peguen, e inclusive si le pegan se revela. Si esquiva no se revela». Revisándolo se vio que desde el
+commit de P391 el giro ni le pegaba: el escondido brillaba y se contaba entre «los que tenés al lado» (lo delataba), la línea de la Mesa lo nombraba y
+después su golpe se salteaba con «Ahí no hay otro token». La duda era si su golpe tenía que ir aparte, como el duelo de un escondido en un área (si es
+un duelo común, quien ataca ve el cuadro y se entera de que está ahí aunque lo esquive).
+**✅ Decidido (dueño, 2026-11-29): «la respuesta a esto es sí»** — va aparte. Cómo quedó:
+1. El escondido (en Sigilo o invisible, mirado sin el 👁 del GM; lo que maneja esa pantalla no cuenta) **no brilla, no se cuenta, no se elige
+   primero ni se nombra** en la línea del giro. Recibe su golpe en un **duelo aparte** que solo ve quien lo maneja (y quien lo esté viendo), y que no
+   frena la cascada. Es un ataque con el arma de verdad: Evasión o Parry, Bloqueo, crítico, los efectos del arma. Se lanza recién cuando se creó el
+   duelo del primero (así lo cobrado por la habilidad va con ese) y sin los dados del Aguante.
+2. **Lo de quien ataca lo tira su pantalla sola, sin mostrarlo** (el PdG, la Fuerza del golpe, los d20 del crítico, el daño): es una excepción a «las
+   tiradas las hace el involucrado», la misma que ya tiene el área contra un escondido (ahí la tirada de quien la lanza se hace de antemano). El daño
+   sale en la Mesa marcado para el bando del escondido. Si la pantalla de quien ataca no está, quien maneja al escondido lo puede tirar a mano (✋) y,
+   si nadie contesta en 40 s, la pantalla del GM lo hace sola (como en el área). Los efectos del arma los tira quien maneja al escondido.
+3. **Si el golpe le entra (pegó entero o a medias), se revela**: sale del Sigilo (línea en la Mesa «… recibió el golpe de Barrido y salió del
+   sigilo»); un invisible queda delatado hasta que se mueva o pase la ronda. **Si esquiva o lo para, sigue escondido** y nadie del otro bando se entera.
+   El que lo revela es la pantalla de quien lo maneja; si a los 6 s sigue escondido (su jugador no está), la del GM.
+4. Adentro de una nube no hace falta nada: pegado a un rival, la nube no lo tapa (ya se lo veía).
+5. **Si no hay nadie a la vista al lado**, no hay giro («no hay ningún rival al lado», como siempre) y el escondido no recibe nada. **Alternativa:**
+   dejar girar igual contra el aire para pegarle al escondido (quien ataca pagaría la habilidad sin saber si le pegó a alguien).
+6. Si el escondido gana el Parry y contraataca, el contraataque es un ataque suyo: sale del Sigilo como siempre (atacar saca del sigilo).
+Además (dueño, el mismo día): en **todo duelo aparte de un escondido** (áreas, ondas, conos, líneas y este), la pantalla de quien lo maneja muestra
+arriba del cuadro «🥷 Este duelo lo ves solo vos: <rival> no sabe dónde estás. Tirá tu Evasión para esquivar.» (o «Tirá Res.Esp para resistir»,
+«Elegí cómo defenderte (Evasión o Parry) y tirá», y en el Barrido «Si el golpe te entra, te revelás…»; a un creep escondido, el GM lo lee en
+tercera persona). No lo ve nadie más. Y ese duelo se le abre aunque esté mirando otro (antes quedaba en un botón).

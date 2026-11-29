@@ -120,6 +120,29 @@ const NoVisto = (() => {
     if(!o) return false;
     return !!(o.propio || o.maneja || !o.escondido);
   }
-  return {ALGUIEN, INCIERTA, hallar, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible};
+  /* 🥷 El Barrido / Remolino contra un escondido (2026-11-29, P391 y P394, dueño: «está bien que le peguen, e inclusive si le pegan se revela. Si
+     esquiva no se revela»; y que su duelo vaya aparte, «sí»). `barridoSeparar(rivales, esEscondido)` → {visibles, escondidos}: los que esta
+     pantalla ve van en la cascada de siempre (brillan, se cuentan, se nombran); los escondidos, cada uno con su duelo aparte. `golpeRevela(resultado)`:
+     el golpe le entró (pegó entero o a medias) → se revela; esquivó o lo paró → sigue escondido. */
+  function barridoSeparar(rivales, esEscondido){
+    const visibles = [], escondidos = [];
+    (rivales || []).forEach(t => (esEscondido && esEscondido(t) ? escondidos : visibles).push(t));
+    return {visibles, escondidos};
+  }
+  const golpeRevela = resultado => resultado === 'pego' || resultado === 'mitad';
+  /* 🥷 El cartel del duelo aparte de un escondido, solo en la pantalla de quien lo maneja (dueño, 2026-11-29: «que se le comunique al usuario:
+     tirá para esquivar, este duelo lo ves solo vos, <rival> no sabe…»). o = {rival, escondido, creep (el escondido es un creep: lo maneja el GM),
+     tirar: '' | 'esquivar' | 'resistir' | 'defenderte', etq (con qué resiste), revela (el golpe lo revela si entra: el Barrido)} → texto. */
+  function cartelDueloOculto(o){
+    o = o || {};
+    const rival = String(o.rival || '').trim() || 'El rival', esc = String(o.escondido || '').trim() || 'tu personaje';
+    const base = o.creep ? `🥷 Este duelo lo ves solo vos (el GM): ${rival} no sabe dónde está ${esc}.` : `🥷 Este duelo lo ves solo vos: ${rival} no sabe dónde estás.`;
+    const etq = String(o.etq || '').trim();
+    const pedir = o.tirar === 'resistir' ? ` Tirá ${etq ? etq : 'tu resistencia'} para resistir.` : o.tirar === 'esquivar' ? ` Tirá ${etq && !/^evasi/i.test(etq) ? etq : 'tu Evasión'} para esquivar.`
+      : o.tirar === 'defenderte' ? ' Elegí cómo defenderte (Evasión o Parry) y tirá.' : '';
+    const sigue = o.revela ? (o.creep ? ' Si el golpe le entra, se revela; si lo esquiva o lo para, sigue escondido.' : ' Si el golpe te entra, te revelás; si lo esquivás o lo parás, seguís escondido.') : '';
+    return base + pedir + sigue;
+  }
+  return {ALGUIEN, INCIERTA, hallar, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, golpeRevela, cartelDueloOculto};
 })();
 if(typeof window !== 'undefined') window.NoVisto = NoVisto;

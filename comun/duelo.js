@@ -138,6 +138,7 @@ const Duelo = (() => {
 .duelo-caja{background:#151a26;color:#e9ecf4;border:1px solid #39435c;border-radius:16px;width:min(880px,100%);max-height:96vh;overflow:auto;box-shadow:0 18px 60px rgba(0,0,0,.6)}
 .duelo-interpuesto{margin:0 0 12px;padding:10px 14px;border-radius:10px;background:rgba(227,168,90,.14);border:1px solid #e3a85a;color:#ffe2b0;font-weight:700;text-align:center}
 .duelo-por-ojo{background:rgba(216,82,75,.16);border:1px dashed #D8524B;color:#ffd0c8}
+.duelo-solo-vos{background:rgba(126,87,194,.18);border:1px dashed #9b7fe0;color:#e6dcff}
 .duelo-cab{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #2b3347;font-weight:800;font-size:18px;letter-spacing:.03em}
 .duelo-cab .bt{display:flex;gap:6px}
 .duelo-cab button{background:#232b40;border:0;color:#c7cee2;font-size:16px;cursor:pointer;border-radius:8px;padding:4px 10px}
@@ -1045,7 +1046,8 @@ const Duelo = (() => {
   // — solo lo que hace falta para dibujar/anunciar acá (el resto vive en el doc de `areas`). `indice`/`total` son 1-based.
   function limpiarGrupo(g){
     if(!g || !g.id) return null;
-    return {id: txtCorto(g.id, 40), indice: Math.max(1, Math.round(_num(g.indice)) || 1), total: Math.max(1, Math.round(_num(g.total)) || 1), ...(g.oculto ? {oculto: true} : {})};
+    return {id: txtCorto(g.id, 40), indice: Math.max(1, Math.round(_num(g.indice)) || 1), total: Math.max(1, Math.round(_num(g.total)) || 1), ...(g.oculto ? {oculto: true} : {}),
+      ...(g.oculto && g.atq ? {atq: true} : {})};   // 🥷 (2026-11-29, P394) el golpe del Barrido / Remolino a un escondido: lo de quien ataca lo tira solo su pantalla (atqOcultoRevisar)
   }
   // Una tirada ya resuelta ({total, formula, rolls, mod}) que llega de afuera (ej. la PdG compartida de un hechizo de
   // área): mismo saneo que guardarTiro le hace a una tirada recién tirada, para no confiar ciego en lo que llega.
@@ -2367,6 +2369,19 @@ const Duelo = (() => {
   }
   // ¿Lo ve solo porque el GM está revelando lo oculto? (para el 👁 del cuadro y de su botón)
   const ocultoPorOjo = d => !!(esOculto(d) && !esMio(d.defensor) && cfgEscuchar.veOcultoPorOjo && (() => { try{ return cfgEscuchar.veOcultoPorOjo(d); }catch(err){ return false; } })());
+  /* 🥷 El cartel del duelo aparte, solo para quien maneja al escondido (2026-11-29, dueño: «que se le comunique al usuario: tirá para esquivar, este
+     duelo lo ves solo vos, <rival> no sabe…»): todo duelo con `grupo.oculto` (áreas, ondas, conos, líneas, el Barrido). El texto: NoVisto.cartelDueloOculto. */
+  function ocultoCartelHtml(d){
+    if(!esOculto(d) || !esMio(d.defensor) || typeof NoVisto === 'undefined' || !NoVisto.cartelDueloOculto) return '';
+    if(ocultoPorOjo(d)) return '';
+    const c = d.hab && (d.hab.contra || [])[0];
+    const aTirar = d.estado === 'esperando' && d.fase === 'contacto' && !d.eva;
+    const resiste = c && !/^(eva|evasion|parry)$/i.test(String(c.stat || c.modo || ''));
+    const tirar = !aTirar ? '' : !d.hab ? 'defenderte' : resiste ? 'resistir' : 'esquivar';
+    const txt = NoVisto.cartelDueloOculto({rival: d.atacante && d.atacante.nombre, escondido: d.defensor.nombre, creep: d.defensor.tipo === 'creep',
+      tirar, etq: c ? c.etq : '', revela: !!d.grupo.atq});
+    return `<div class="duelo-interpuesto duelo-solo-vos" data-solo-vos>${_esc(txt)}</div>`;
+  }
   // La marca de la Mesa de un duelo oculto: `oculta-<pj|creep>:<desde de siempre>` y la ficha del escondido (vtt-hexgrid/js/29 la filtra).
   function ocultaMesa(id, desde, d){
     const info = ocultosInfo.get(id) || (d && esOculto(d) ? {tipo: d.defensor && d.defensor.tipo === 'creep' ? 'creep' : 'pj', ficha: String((d.defensor && (d.defensor.ref || d.defensor.fichaId)) || '')} : null);
@@ -4407,6 +4422,7 @@ const Duelo = (() => {
       <div class="duelo-cab"><span>${d.hab ? '✨' : '⚔'} ${_esc(nombreAtaque)}</span><div class="bt"><button type="button" data-min title="Minimizar (queda el botón «${d.hab ? 'Ver ejecución' : 'Ver duelo'}»)">—</button>${enCurso(d) ? '' : '<button type="button" data-x title="Cerrar">✕</button>'}</div></div>
       <div class="duelo-cuerpo">
         ${ocultoPorOjo(d) ? `<div class="duelo-interpuesto duelo-por-ojo">👁 Lo ves porque estás revelando lo oculto: <b>${_esc(d.defensor.nombre)}</b> está escondido y este duelo lo ve solo su bando. Si hace falta, lo podés resolver a mano (✋).</div>` : ''}
+        ${ocultoCartelHtml(d)}
         ${d.defensor && d.defensor.interpuesto ? `<div class="duelo-interpuesto">🛡 Ahora le pega a <b>${_esc(d.defensor.nombre)}</b>: se interpuso${d.defensor.interpuesto.aliado ? ` por ${_esc(d.defensor.interpuesto.aliado)}` : ''}</div>` : ''}
         <div class="duelo-paso"><h4><span class="n">1</span>Declaración</h4>
           <div class="duelo-vs">
@@ -5179,6 +5195,8 @@ const Duelo = (() => {
         // 🏃 (2026-11-14) Con el cuadro de otro duelo minimizado (el «¿Esquiva?» mientras se arrastra el token del dodge roll), un duelo nuevo donde esta
         // pantalla tiene que hacer algo (el ataque de oportunidad que le cae a quien esquiva) se abre igual: si no, quedaba en un botón abajo y nadie lo veía.
         else if(actual.min && (esMio(d.defensor) || esMio(d.atacante))) abrir(d.id);
+        // 🥷 (2026-11-29, P394) El duelo aparte de MI escondido (el Barrido que le pega mientras se ve el golpe a otro): se abre igual, es su tirada.
+        else if(esOculto(d) && esMio(d.defensor) && !(actual.dato && esMio(actual.dato.defensor))) abrir(d.id);
       });
       revisarPasos();
       dibujarChips();
@@ -5194,6 +5212,8 @@ const Duelo = (() => {
       const listaH = listaDuelos.filter(x => !enYeta(x)), todosH = todosDuelos.filter(x => !enYeta(x));
       yetaRevisarTodos();
       todosH.forEach(publicarResumenSiCorresponde);   // el resumen final en la Mesa (también el de un duelo oculto, marcado)
+      atqOcultoRevisar();   // 🥷 el Barrido a un escondido: lo de quien ataca, desde su pantalla (P394)
+      ocultoResueltoRevisar(todosH);
       // Hechizo de área (Paso 4/7 del casteo): un sub-duelo con `grupo` que se resolvió — el mapa (GM) avanza la cascada
       // al siguiente objetivo o cierra el grupo si era el último.
       if(cfgEscuchar.grupoResuelto && soyGM()){
@@ -5426,6 +5446,78 @@ const Duelo = (() => {
       try{ await resolverOcultoSolo(d); }catch(err){ console.error('Duelo: no se pudo resolver solo el duelo oculto', err); }
     }
   }
+  /* 🥷 El golpe del Barrido / Remolino a un escondido (2026-11-29, P391 y P394, dueño: «está bien que le peguen, e inclusive si le pegan se revela.
+     Si esquiva no se revela»; el duelo aparte, «sí»). Es un ataque con el arma de verdad (Evasión o Parry, Bloqueo, crítico, los efectos del arma),
+     pero en un duelo aparte (`grupo.oculto` + `grupo.atq`): quien ataca no lo ve, así que lo suyo (el PdG, la Fuerza del golpe, los d20 del crítico,
+     el daño y el daño de elemento) lo tira SU pantalla sola, sin mostrarlo, con los mismos ganchos de siempre (`vista`: la misma cuenta que el botón).
+     El escondido tira lo suyo en su cuadro. Si la pantalla de quien ataca no está, lo suyo lo hace quien maneja al escondido a mano (✋) o la del GM a
+     los 40 s (resolverOcultoSolo). Las tiradas de quien ataca no van a la Mesa salvo el daño (marcado: lo ve el bando del escondido). */
+  const atqOcultoHecho = new Set();
+  function atqOcultoCampo(d){
+    if(!esOculto(d) || !d.grupo.atq || d.hab || d.creadoPor !== yo() || d.estado !== 'esperando' || enYeta(d)) return '';
+    if(d.fase === 'contacto' && !d.pdg) return 'pdg';
+    if(d.fase === 'bloqueo' && !d.fuerza && !contraPrePendiente(d)) return 'fuerza';
+    if(d.fase === 'critico' && d.crit && !d.crit.d20) return 'critico';
+    if(d.fase === 'dano' && !d.dano) return 'dano';
+    if(d.fase === 'dano' && magPend(d.dano)) return 'magico';
+    if(d.fase === 'dano' && salvPend(d.dano)) return 'salvaje';
+    return '';
+  }
+  // Una fórmula de la vista («1d8+2 ÷2», «2d6 + 3», o un número suelto) → la tirada, con las mitades.
+  function tiroDeFormulaVista(f){
+    const txt = String(f || '');
+    const mitades = (txt.match(/÷2/g) || []).length;
+    let base = txt.replace(/\s*÷2/g, '').trim();
+    let r = /d/i.test(base) && typeof tirarDados === 'function' ? tirarDados(base) : null;
+    if(!r){ const v = Math.round(_num(base)); r = v > 0 ? tiroDeValor(v) : null; }
+    if(!r) return null;
+    let total = _num(r.total);
+    for(let i = 0; i < mitades; i++) total = Math.max(1, Math.floor(total / 2));
+    return {...r, total, formula: `${r.formula || base}${' ÷2'.repeat(mitades)}`.slice(0, 60)};
+  }
+  async function atqOcultoHooks(lado){
+    let h = cfgEscuchar.hooksLocal ? cfgEscuchar.hooksLocal(lado) : null;
+    if(h && typeof h.then === 'function'){ try{ h = await h; }catch(err){ h = null; } }
+    return h || hooks();
+  }
+  async function atqOcultoTirar(d, campo){
+    if(campo === 'critico'){ await tirarCritico(d.id); return; }
+    if(campo === 'magico'){ const r = typeof tirarDados === 'function' ? tirarDados(d.dano.magico.formula) : null; if(r) await guardarMagico(d.id, r); return; }
+    if(campo === 'salvaje'){ await tirarSalvaje(d); return; }
+    const h = await atqOcultoHooks(d.atacante);
+    const v = h && typeof h.vista === 'function' ? h.vista(d, campo) : null;
+    const r = v && v.formula ? tiroDeFormulaVista(v.formula) : null;
+    if(!r){ console.error('Barrido contra un escondido: no se pudo armar la tirada de', campo, v); return; }
+    if(campo === 'pdg'){ await guardarTiro(d.id, 'pdg', r, null, h.statsCritico ? (h.statsCritico(d) || null) : null); return; }
+    if(campo === 'fuerza'){ await guardarTiro(d.id, 'fuerza', r, null, null); return; }
+    if(typeof mesaPublicar === 'function'){ try{ mesaPublicar(`${d.atacante.nombre} · Daño`, conOculta(d.id, {...r, ...(d.atacante.tipo === 'creep' ? {desde: 'gm'} : {})})); }catch(err){} }
+    await guardarDano(d.id, r, [...efectosArmaDe(d, h), ...efectosDeHabilidad(d)]);
+  }
+  function atqOcultoRevisar(){
+    for(const d of todosDuelos){
+      const campo = atqOcultoCampo(d);
+      if(!campo) continue;
+      const k = d.id + ':' + campo + ':' + (campo === 'critico' ? 'c' : '');
+      if(atqOcultoHecho.has(k)) continue;
+      atqOcultoHecho.add(k);
+      // (el duelo recién creado por esta misma pantalla llega primero de la memoria local: hasta que el servidor lo tiene, la transacción no lo
+      // encuentra y no anota nada. Se espera a que esté y se vuelve a mirar.)
+      col().doc(d.id).get({source: 'server'}).then(doc => {
+        const x = doc.exists ? {id: doc.id, ...doc.data()} : null;
+        if(!x || atqOcultoCampo(x) !== campo){ setTimeout(() => { atqOcultoHecho.delete(k); atqOcultoRevisar(); }, 1200); return; }
+        return atqOcultoTirar(x, campo);
+      }).catch(err => { console.error('Barrido contra un escondido: la tirada de quien ataca', err); setTimeout(() => { atqOcultoHecho.delete(k); atqOcultoRevisar(); }, 4000); });
+    }
+  }
+  // 🥷 Un duelo aparte que terminó: el mapa revela al escondido si el golpe le entró (cfg.ocultoResuelto). Lo que ya estaba resuelto al abrir no cuenta.
+  const ocultoResAvisado = new Set();
+  let ocultoResPrimera = true;
+  function ocultoResueltoRevisar(lista){
+    const nuevos = lista.filter(d => esOculto(d) && d.grupo.atq && d.estado === 'resuelto' && !ocultoResAvisado.has(d.id));
+    nuevos.forEach(d => ocultoResAvisado.add(d.id));
+    if(ocultoResPrimera){ ocultoResPrimera = false; return; }
+    if(cfgEscuchar.ocultoResuelto) nuevos.forEach(d => { try{ cfgEscuchar.ocultoResuelto(d); }catch(err){ console.error('Duelo: ocultoResuelto', err); } });
+  }
   // Una tirada con el valor de un stat (como «🎲 Tirar a mano»), sin nada en pantalla.
   function tiroDeValor(valor){
     const f = typeof formulaParaValor === 'function' ? formulaParaValor(Math.max(1, Math.round(_num(valor)))) : null;
@@ -5437,7 +5529,8 @@ const Duelo = (() => {
     const valor = (lado, stat) => { try{ return cfgEscuchar.valorOculto ? _num(cfgEscuchar.valorOculto(d, lado, stat)) : 0; }catch(err){ return 0; } };
     if(d.estado === 'empate'){ await elegirParidad(d.id, 'defensor', Math.random() < 0.5 ? 'par' : 'impar'); return; }
     if(d.fase === 'contacto'){
-      if(!d.pdg && d.hab && d.hab.tira && d.hab.tira.stat){ const r = tiroDeValor(valor('atacante', d.hab.tira.stat) + _num(d.hab.tira.bono)); if(r) await guardarTiro(d.id, 'pdg', r, null, null); }
+      if(!d.pdg && !d.hab && d.grupo && d.grupo.atq){ const r = tiroDeValor(valor('atacante', 'pdg')); if(r) await guardarTiro(d.id, 'pdg', r, null, null); }   // 🥷 (P394)
+      else if(!d.pdg && d.hab && d.hab.tira && d.hab.tira.stat){ const r = tiroDeValor(valor('atacante', d.hab.tira.stat) + _num(d.hab.tira.bono)); if(r) await guardarTiro(d.id, 'pdg', r, null, null); }
       // (la tirada de quien creó la zona, con su fórmula: la de los Pedos en el Mantenimiento, si no la tiró en 40 s)
       else if(!d.pdg && d.hab && d.hab.tira && d.hab.tira.formula && typeof tirarDados === 'function'){ const r = tirarDados(d.hab.tira.formula); if(r) await guardarTiro(d.id, 'pdg', {...r, formula: `${r.formula || d.hab.tira.formula} (solo: no contestó)`.slice(0, 60)}, null, null); }
       if(!d.eva){
@@ -5448,6 +5541,14 @@ const Duelo = (() => {
       return;
     }
     if(d.fase === 'dodge'){ await resolverDodge(d.id, cfgEscuchar.chequearDodge ? !cfgEscuchar.chequearDodge(d) : false); return; }
+    // 🥷 (P394) el golpe con arma de un duelo aparte (el Barrido): si nadie tiró, el Parry ganado sigue con el Bloqueo y el crítico con sus d20
+    if(d.fase === 'bloqueo' && !d.hab){
+      if(contraPrePendiente(d)){ await col().doc(d.id).update({'defensa.contraPre': 'no'}); return; }
+      if(!d.fuerza){ const r = tiroDeValor(valor('atacante', 'fue')); if(r) await guardarTiro(d.id, 'fuerza', r, null, null); }
+      if(!d.bloqueo){ const r = tiroDeValor(valor('defensor', 'bloqueo')); if(r) await guardarTiro(d.id, 'bloqueo', r, null, null); }
+      return;
+    }
+    if(d.fase === 'critico' && d.crit && !d.crit.d20){ await tirarCritico(d.id); return; }
     if(d.fase === 'dano' && d.dano && !d.dano.aceptado && !d.dano.aplicado){ await aceptarDano(d.id); return; }
     if(d.fase === 'efectos'){
       const efs = d.efectos || [];

@@ -115,7 +115,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js"></script>
-<script src="duelo.js?v=20261128tope90"></script>
+<script src="duelo.js?v=20261129barrido"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=20261127unico2"></script>
@@ -137,7 +137,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="editar-item.js"></script>
 <script src="asistente-personaje.js"></script>
 <script src="buscar-estados.js"></script>
-<script src="no-visto.js?v=20261128ojo"></script>
+<script src="no-visto.js?v=20261129barrido"></script>
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261129rot"></script>
@@ -11069,6 +11069,43 @@ grupo('El 👁 «Revelar lo oculto» no cambia nada del juego');
     ['105-salto-casilla', '108-barrido', '71-flash-creep', '38-enyetar', '137-fila-duelo'].forEach(n => cierto(/sinOjo\(\(\) =>/.test(t[n])));
     // Ninguna decisión del juego mira `ojoRevelando` directo, salvo las de la vista (js/02, 03, 07, 29 y 130 con su propio comentario).
     cierto(!/ojoRevelando/.test(t['13-tokens-portal-duelo'] + t['32-linea-de-tiro'] + t['06-mouse'] + t['79-trampas-a-la-vista']));
+  });
+})();
+
+/* ---------- 🥷 El Barrido / Remolino contra un escondido (P391, P394, 2026-11-29) ---------- */
+grupo('🥷 Barrido / Remolino contra un escondido: duelo aparte; si le entra se revela, si esquiva no (comun/no-visto.js, comun/duelo.js, vtt-hexgrid/js/108)');
+(() => {
+  prueba('barridoSeparar: los que se ven van en la cascada; los escondidos, aparte (y el orden se conserva)', () => {
+    const r = NoVisto.barridoSeparar([{id: 'a'}, {id: 'b', esc: true}, {id: 'c'}, {id: 'd', esc: true}], t => !!t.esc);
+    igual([r.visibles.map(t => t.id), r.escondidos.map(t => t.id)], [['a', 'c'], ['b', 'd']]);
+    igual(NoVisto.barridoSeparar(null, null), {visibles: [], escondidos: []});
+  });
+  prueba('golpeRevela: pegó entero o a medias → se revela; esquivó, lo paró o lo desarmó → sigue escondido', () => {
+    igual(['pego', 'mitad', 'fallo', 'bloqueado', 'desarmado', undefined].map(NoVisto.golpeRevela), [true, true, false, false, false, false]);
+  });
+  prueba('el cartel del duelo aparte: «lo ves solo vos», el rival, qué tirar y si el golpe lo revela', () => {
+    const c = NoVisto.cartelDueloOculto;
+    igual(c({rival: 'Goblin', tirar: 'esquivar'}), '🥷 Este duelo lo ves solo vos: Goblin no sabe dónde estás. Tirá tu Evasión para esquivar.');
+    igual(c({rival: 'Goblin', tirar: 'resistir', etq: 'Res.Esp'}), '🥷 Este duelo lo ves solo vos: Goblin no sabe dónde estás. Tirá Res.Esp para resistir.');
+    igual(c({rival: 'Blanco J1', tirar: 'defenderte', revela: true}),
+      '🥷 Este duelo lo ves solo vos: Blanco J1 no sabe dónde estás. Elegí cómo defenderte (Evasión o Parry) y tirá. Si el golpe te entra, te revelás; si lo esquivás o lo parás, seguís escondido.');
+    igual(c({rival: 'Blanco J1', escondido: 'Rata', creep: true, revela: true}),
+      '🥷 Este duelo lo ves solo vos (el GM): Blanco J1 no sabe dónde está Rata. Si el golpe le entra, se revela; si lo esquiva o lo para, sigue escondido.');
+    igual(c({}), '🥷 Este duelo lo ves solo vos: El rival no sabe dónde estás.');
+  });
+  prueba('en el código: el mapa separa a los escondidos y los manda aparte; el duelo tira lo de quien ataca y avisa al terminar', async () => {
+    const [t108, t13, t14, du] = await Promise.all(['../vtt-hexgrid/js/108-barrido.js', '../vtt-hexgrid/js/13-tokens-portal-duelo.js', '../vtt-hexgrid/js/14-herramientas-y-arranque.js', 'duelo.js']
+      .map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
+    cierto(/const barridoEscondido = t => !!t && !areaManejoToken\(t\) && escondidoParaMi\(t\)/.test(t108), 'escondido = sin el ojo, no lo que maneja');
+    cierto(/NoVisto\.barridoSeparar\(barridoRivales\(yo, centros\), barridoEscondido\)/.test(t108), 'la cascada solo con los que se ven');
+    cierto(/oculto: true, atq: true/.test(t108) && /barridoOculto: grupo/.test(t108), 'el duelo aparte');
+    cierto(/function barridoOcultoResuelto[\s\S]{0,200}NoVisto\.golpeRevela\(d\.resultado\)/.test(t108), 'se revela solo si le entró');
+    cierto(/msg\.barridoOculto \|\| NoVisto\.elegible/.test(t13) && /grupo: msg\.barridoOculto/.test(t13), 'js/13 lo deja elegir y le pone el grupo');
+    cierto(/ocultoResuelto: d => \{ if\(typeof barridoOcultoResuelto === 'function'\)/.test(t14));
+    cierto(/g\.oculto && g\.atq \? \{atq: true\}/.test(du), 'limpiarGrupo guarda atq');
+    cierto(/function atqOcultoCampo[\s\S]{0,200}d\.creadoPor !== yo\(\)/.test(du), 'lo de quien ataca, solo su pantalla');
+    cierto(/atqOcultoRevisar\(\);/.test(du) && /ocultoResueltoRevisar\(todosH\)/.test(du));
+    cierto(/function ocultoCartelHtml\(d\)\{[\s\S]{0,120}!esMio\(d\.defensor\)/.test(du) && /\$\{ocultoCartelHtml\(d\)\}/.test(du), 'el cartel, solo para quien maneja al escondido');
   });
 })();
 

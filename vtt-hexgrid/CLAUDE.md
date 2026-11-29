@@ -142,6 +142,18 @@ línea que se ejecuta **al cargar** (no adentro de una función) solo puede usar
   la vista de un rival (js/79), `escondidoDe` (js/29: las tarjetas del turno y las zonas) y la marca «?» (`sigiloFantasmasActualizar`). Lo que sigue con
   el ojo, a propósito: el dibujo, el duelo y el área que el GM ve (`dueloVeOculto`, con «✋ Terminar a mano»), la Mesa y los momentos (P322 2).
   **Una decisión nueva del juego que mire si se ve a alguien va con `sinOjo`.**
+- **🥷 El Barrido / Remolino contra un escondido** (2026-11-29, P391 y P394 ✅, dueño: «está bien que le peguen, e inclusive si le pegan se revela. Si
+  esquiva no se revela»; el duelo aparte, «sí»; js/108). `barridoElegirPrimero` separa con `NoVisto.barridoSeparar(rivales, barridoEscondido)`
+  (`barridoEscondido(t)` = `escondidoParaMi(t)` y no lo maneja esta pantalla): la cascada (brillo, cuenta, orden, línea de la Mesa) va solo con los que se
+  ven. Los escondidos van a `barridoOcultosLanzar` (desde `barridoUnGolpe(…, alCreado)`, apenas se creó el duelo del primero, así lo cobrado va con ese;
+  sin el Aguante): `dueloElegirObjetivoMapa` con `barridoOculto` = el grupo `{id: 'barrido-…', oculto: true, atq: true}` (js/13: sin el filtro de
+  `NoVisto.elegible` ni las preguntas que lo delatarían; `Duelo.crear({…, grupo})`). El duelo aparte lo ve quien lo maneja (`dueloVeOculto`, js/130) y lo
+  de quien ataca lo tira su pantalla sola (`atqOcultoRevisar` en comun/duelo.js, con los ganchos `vista` de siempre; espera a que el servidor tenga el
+  duelo). Al resolverse, comun/duelo.js llama `cfg.ocultoResuelto` (js/14) → `barridoOcultoResuelto(d)`: si `NoVisto.golpeRevela(d.resultado)` ('pego'
+  o 'mitad'), `barridoRevelar` le saca el Sigilo (línea «… recibió el golpe de Barrido y salió del sigilo») o, invisible, `delatar(id)` (js/82, el GM);
+  lo hace quien lo maneja y, si a los 6 s sigue escondido, el GM. Esquivó o lo paró: sigue escondido. **El cartel del duelo aparte** (todo
+  `grupo.oculto`: áreas y Barrido): `ocultoCartelHtml` (comun/duelo.js, texto `NoVisto.cartelDueloOculto`) solo en la pantalla de quien maneja al
+  escondido; y su duelo se le abre aunque esté mirando otro. Probado con clics en «Prueba · General»; lo que falta, en `docs/pruebas-en-el-mapa.md`.
 - **🌫 Niebla de guerra** (2026-09-19, primer paso; diseño en `../docs/preguntas-abiertas.md`
   P47–P54). Doc `campanas/{id}/mapa/niebla` (o `mapas/{id}/estado/niebla`) =
   `{activa, descubiertas:[celdas empaquetadas con nbPack], actualizado}`.

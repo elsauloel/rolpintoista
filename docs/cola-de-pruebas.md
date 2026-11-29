@@ -3840,8 +3840,14 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   50 → 47 → 45 → 44 y se terminó; J1 abre el mapa → no le corre nada; con J1 conectado, una ronda = un turno, reporte sin marca; J1 abre la ficha
   3 s y 6 s después de pasar de ronda → una sola vez cada una (la primera la tomó su ficha, la segunda el GM). Sin probar con clics: el orden de
   turnos y el inactivo (`docs/pruebas-en-el-mapa.md`). Dudas: P390.
-- **⬜ en cola — 🥷 Barrido / Remolino contra un escondido: le pega y, si le pega, se revela; si esquiva, no** (dueño, 2026-11-29, P391): revisar
-  cómo está hoy (le pega como duelo común) y cambiarlo si hace falta.
+- **✅ hecho (2026-11-29) — 🥷 Barrido / Remolino contra un escondido: le pega y, si le pega, se revela; si esquiva, no** (dueño, 2026-11-29, P391; P394 ✅):
+  cómo estaba: desde P391 el giro no le pegaba (el escondido brillaba y se contaba entre los de al lado, la Mesa lo nombraba y su golpe se salteaba con
+  «Ahí no hay otro token»). Ahora el escondido no brilla ni se nombra y recibe su golpe en un **duelo aparte** (como en las áreas): lo ve solo quien lo
+  maneja, con el cartel «🥷 Este duelo lo ves solo vos…»; lo de quien ataca lo tira su pantalla sola. Si el golpe le entra, sale del Sigilo; si lo
+  esquiva o lo para, sigue escondido. El cartel vale para todo duelo aparte de un escondido (pedido del dueño el mismo día). Probado con clics en
+  «Claude · pruebas 2», «Prueba · General» (GM y Jugador 1; el Hachero con Barrido y Blanco J1 en Sigilo detrás): le entró → se reveló; esquivó →
+  siguió escondido y el GM no vio nada. Lo que falta ver: `docs/pruebas-en-el-mapa.md`. Código: vtt-hexgrid/js/108, js/13, js/14, comun/duelo.js,
+  comun/no-visto.js; pruebas en comun/pruebas.html.
 - **⬜ en cola — 🥷 Un escondido que se aleja de un rival no le ofrece ataque de oportunidad** (dueño, 2026-11-29, P391): revisar y cambiarlo si hace
   falta.
 - **⬜ en cola — 💬 Ayuda de comandos al tocar la caja de texto de la Mesa** (dueño, 2026-11-29): «en el menú de texto de la mesa, donde uno puede

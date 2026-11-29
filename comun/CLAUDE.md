@@ -118,6 +118,12 @@ versión parecida en más de una, es candidato a juntar.
   `armarDoc`, `armarPublico`, `ultimoQueMeEscribio`, `publicosNoLeidos`, `conversaciones`, `mezclarEnMesa`…) probado en `pruebas.html`. El mapa
   no esconde nombres en una línea `publico` (js/29). Colecciones y reglas: `docs/workflow-firebase.md`. Sin sonido (queda para la música). Dudas:
   P285 (aplicada), P318; varias conversaciones a la vez: en la cola.
+  **💬 Ayuda de comandos** (2026-11-29, P399): al tocar la caja vacía de la Mesa (`#mesa-formula`, en las tres herramientas) se abre hacia arriba
+  `.msj-ayuda` («Qué podés escribir acá»: dados, `/m`, `/m Todos`, `/r`). Lo puro: `AYUDA` (cada línea con `clave`, `partes` {ver, ins} y `txt`) y
+  `ayudaLineas(texto)` (todas con la caja vacía, solo los comandos con «/», «/m», «/r»; ninguna con otra cosa), probadas en `pruebas.html` (también
+  que cada ejemplo lo entienda `parseDados` o `comando`). Tocar un ejemplo (`elegirAyuda`) deja su `ins` en la caja y llama a `mostrarSug` (con
+  `/m ` manda el autocompletado; con él abierto la ayuda no se muestra). Se cierra al escribir otra cosa, al salir de la caja, con Esc o al mandar;
+  ↑↓ + Enter/Tab eligen. Si se suma un comando nuevo, sumarlo a `AYUDA`.
   **Cómo se nombra a cada uno** (P392, 2026-11-29): `rotulo(persona)` → «Personaje (usuario)» (el primer personaje), «GM (usuario)» para el GM, el
   usuario solo sin personaje; `nombreDe(uid, pers, guardado)` lo arma para un uid (si ya no está en la partida, el nombre guardado en el mensaje);
   `otrosPersonajes` los que no entran en el rótulo. Lo usan todos los lugares (conversación, lista, ventana de mandar, aviso, Mesa, Crónica,

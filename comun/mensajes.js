@@ -124,6 +124,24 @@ const Mensajes = (() => {
     if(p && p.persona && p.resto.length > p.por.nombre.length) return null;   // ya eligió y siguió escribiendo el mensaje
     return p ? p.resto : null;
   }
+  // 💬 La ayuda de comandos de la caja de la Mesa (dueño, 2026-11-29: «al hacer clic en la caja de texto, que se despliegue un menú hacia arriba
+  // mostrando los comandos posibles»). Cada línea: `clave` (lo que hay que empezar a escribir), `partes` (lo que se ve en letra de código y, al
+  // tocarlo, lo que queda en la caja) y `txt`. Solo lo que de verdad existe: las fórmulas de `parseDados` (comun/tiradas.js), /m y /r.
+  const AYUDA = [
+    {ico: '🎲', clave: '', partes: [{ver: '2d6+3', ins: '2d6'}], txt: 'tirar dados: cuántos, «d», las caras y lo que se suma o se resta'},
+    {ico: '🎲', clave: '', partes: [{ver: '1d20', ins: '1d20'}, {ver: '3d8-2', ins: '3d8-2'}, {ver: '1d6+1d4', ins: '1d6+1d4'}], txt: 'otros ejemplos'},
+    {ico: '🕊️', clave: '/m', partes: [{ver: '/m Nombre texto', ins: '/m '}], txt: 'mensaje secreto a una persona (su nombre o el de su personaje)'},
+    {ico: '📣', clave: '/m', partes: [{ver: '/m Todos texto', ins: '/m Todos '}], txt: 'mensaje a todo el grupo'},
+    {ico: '↩', clave: '/r', partes: [{ver: '/r texto', ins: '/r '}], txt: 'responderle al último que te escribió'},
+  ];
+  // Qué líneas mostrar para lo que hay escrito: todas con la caja vacía; con «/», «/m» o «/r» (sin espacio), los comandos que empiezan así;
+  // con cualquier otra cosa, ninguna (se cierra). Con «/m » ya manda el autocompletado de nombres.
+  function ayudaLineas(texto){
+    const t = String(texto || '').replace(/^\s+/, '').toLowerCase();
+    if(!t) return AYUDA.slice();
+    if(!/^\/\S*$/.test(t)) return [];
+    return AYUDA.filter(a => a.clave && a.clave.startsWith(t));
+  }
   // El documento que se guarda (sin `cuando`). Tira un Error con el motivo si no se puede mandar.
   function armarDoc(yo, yoNombre, para, texto){
     const t = String(texto || '').trim();
@@ -335,6 +353,14 @@ const Mensajes = (() => {
 .msj-sug button{display:flex;gap:8px;align-items:baseline;width:100%;text-align:left;background:none;border:none;color:inherit;padding:6px 8px;border-radius:6px;cursor:pointer;font:inherit}
 .msj-sug button.activa,.msj-sug button:hover{background:#3a1f33}
 .msj-sug .msj-sug-a{font-size:11.5px;color:#d9b9cb}
+.msj-ayuda{position:fixed;z-index:99560;background:#221A1E;border:1px solid #C98545;border-radius:6px;box-shadow:0 10px 28px rgba(0,0,0,.6);padding:5px 6px 6px;font:12.5px system-ui,sans-serif;color:#EDE3D2;line-height:1.35}
+.msj-ayuda .msj-ayuda-tit{font-size:11px;color:#E0A458;padding:2px 4px 4px;font-weight:600}
+.msj-ayuda .msj-ayuda-tit span{color:#9A867E;font-weight:400}
+.msj-ayuda .msj-ayuda-l{display:flex;gap:7px;padding:3px 4px;align-items:baseline}
+.msj-ayuda .msj-ayuda-ico{flex:0 0 18px;text-align:center}
+.msj-ayuda button{background:#1A1418;border:1px solid #3B2E34;color:#E0A458;font:12px "Space Mono",monospace;padding:1px 6px;border-radius:4px;cursor:pointer}
+.msj-ayuda button:hover,.msj-ayuda button.activa{background:#3B2E34;border-color:#C98545;color:#fff}
+.msj-ayuda .msj-ayuda-t{color:#D2C4BA}
 .mesa-tirada.mesa-mensaje.mesa-mensaje-mio{animation:none;background:#4a1438!important;border-style:dashed!important}
 .mesa-tirada.mesa-publico{cursor:pointer;color:#fff7df!important;border:1px solid #ffcf5a!important;border-left:5px solid #ffcf5a!important;border-radius:7px;background:linear-gradient(100deg,#4a3208,#6e4a0c 60%,#4a3208)!important}
 .mesa-tirada.mesa-publico .msj-mesa-tit{font-weight:700;letter-spacing:.02em}
@@ -580,7 +606,7 @@ const Mensajes = (() => {
   function cerrarVentana(v){ if(v){ v.remove(); } }
   function tecla(ev){
     if(ev.key !== 'Escape') return;
-    if(sug){ return; }
+    if(sug || ayuda){ return; }   // los cierra la caja de la Mesa
     if(abierta){ ev.stopPropagation(); ev.preventDefault(); cerrarVentana(abierta); abierta = null; return; }
     if(convAbierta){ ev.stopPropagation(); ev.preventDefault(); cerrarConv(); }
   }
@@ -786,6 +812,37 @@ const Mensajes = (() => {
     input.focus();
     input.setSelectionRange(input.value.length, input.value.length);
   }
+  // 💬 La ayuda de comandos: se abre hacia arriba al tocar la caja vacía; tocar una línea deja escrito el comienzo del comando.
+  let ayuda = null, ayudaI = -1, ayudaInput = null;
+  function cerrarAyuda(){ if(ayuda){ ayuda.remove(); ayuda = null; } ayudaI = -1; }
+  function actualizarAyuda(input){
+    const lineas = sug ? [] : ayudaLineas(input.value);   // con el autocompletado de /m abierto, manda él
+    if(!lineas.length){ cerrarAyuda(); return; }
+    ayudaInput = input;
+    if(!ayuda){ ayuda = document.createElement('div'); ayuda.className = 'msj-ayuda';
+      ayuda.addEventListener('mousedown', ev => { ev.preventDefault(); const b = ev.target.closest('[data-ins]'); if(b) elegirAyuda(b.dataset.ins); });
+      document.body.appendChild(ayuda); }
+    let i = 0;
+    ayuda.innerHTML = '<div class="msj-ayuda-tit">Qué podés escribir acá <span>(tocá un ejemplo · Esc cierra)</span></div>' + lineas.map(a =>
+      `<div class="msj-ayuda-l"><span class="msj-ayuda-ico">${a.ico}</span><span>${a.partes.map(p => `<button type="button" data-ins="${e(p.ins)}" data-i="${i++}">${e(p.ver)}</button>`).join(' · ')}` +
+      ` <span class="msj-ayuda-t">— ${e(a.txt)}</span></span></div>`).join('');
+    ayuda.querySelectorAll('[data-i]').forEach(b => b.classList.toggle('activa', Number(b.dataset.i) === ayudaI));
+    const caja = input.closest('form') || input, r = caja.getBoundingClientRect();
+    const ancho = Math.min(400, Math.max(300, r.width), window.innerWidth - 16);
+    ayuda.style.width = ancho + 'px';
+    ayuda.style.left = Math.max(8, Math.min(r.left, window.innerWidth - ancho - 8)) + 'px';
+    ayuda.style.bottom = (window.innerHeight - input.getBoundingClientRect().top + 6) + 'px';
+  }
+  function elegirAyuda(ins){
+    const input = ayudaInput;
+    if(!input) return;
+    cerrarAyuda();
+    input.value = ins;
+    input.focus();
+    input.setSelectionRange(ins.length, ins.length);
+    sugI = 0;
+    mostrarSug(input);   // con «/m » sale el autocompletado de siempre
+  }
   function conectarMesa(){
     const form = document.getElementById('mesa-tirar'), input = document.getElementById('mesa-formula');
     if(!form || !input || form.dataset.mensajes) return;
@@ -798,9 +855,18 @@ const Mensajes = (() => {
     b.onclick = () => abrirMandar({});
     form.appendChild(b);
     input.placeholder = 'Tirada libre (2d6+3), /m Nombre mensaje o /r respuesta';
-    input.addEventListener('input', () => { sugI = 0; mostrarSug(input); });
-    input.addEventListener('blur', () => setTimeout(cerrarSug, 150));
+    input.addEventListener('input', () => { sugI = 0; mostrarSug(input); actualizarAyuda(input); });
+    input.addEventListener('focus', () => actualizarAyuda(input));
+    input.addEventListener('mousedown', () => { if(!ayuda && document.activeElement === input) setTimeout(() => actualizarAyuda(input), 0); });
+    input.addEventListener('blur', () => setTimeout(() => { cerrarSug(); if(document.activeElement !== input) cerrarAyuda(); }, 150));
     input.addEventListener('keydown', ev => {
+      if(ayuda && !sug){
+        const bs = [...ayuda.querySelectorAll('[data-i]')];
+        if(ev.key === 'Escape'){ ev.preventDefault(); ev.stopPropagation(); cerrarAyuda(); return; }
+        if(ev.key === 'ArrowUp' || ev.key === 'ArrowDown'){ ev.preventDefault(); ayudaI = ayudaI < 0 ? (ev.key === 'ArrowUp' ? bs.length - 1 : 0) : (ayudaI + (ev.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length; actualizarAyuda(input); return; }
+        if((ev.key === 'Enter' || ev.key === 'Tab') && ayudaI >= 0 && bs[ayudaI]){ ev.preventDefault(); ev.stopPropagation(); elegirAyuda(bs[ayudaI].dataset.ins); return; }
+        return;
+      }
       if(!sug) return;
       if(ev.key === 'ArrowDown' || ev.key === 'ArrowUp'){ ev.preventDefault(); sugI = (sugI + (ev.key === 'ArrowDown' ? 1 : sugLista.length - 1)) % sugLista.length; mostrarSug(input); return; }
       if(ev.key === 'Enter' || ev.key === 'Tab'){ ev.preventDefault(); ev.stopPropagation(); elegirSug(sugI); return; }
@@ -811,6 +877,7 @@ const Mensajes = (() => {
       if(ev.target !== form) return;
       const ult = ultimoQueMeEscribio(lista(), yo());
       const p = parsear(input.value, misPersonas(), {grupo: true, ultimo: ult ? (persona(ult) || {uid: ult, nombre: (lista().find(m => m.de === ult) || {}).deNombre || '?'}) : null});
+      cerrarAyuda();
       if(!p) return;
       ev.preventDefault();
       ev.stopImmediatePropagation();
@@ -859,7 +926,7 @@ const Mensajes = (() => {
     alCambiar(nuevos);
   }
 
-  return {TEXTO_MAX, PARA_MAX, CRONICA_MS, AVISO_REGLAS, GRUPO, personas, rotulo, otrosPersonajes, nombreDe, candidatos, sugerencias, comando, parsear, fragmento, armarDoc, armarPublico,
+  return {TEXTO_MAX, PARA_MAX, CRONICA_MS, AVISO_REGLAS, GRUPO, personas, rotulo, otrosPersonajes, nombreDe, candidatos, sugerencias, comando, parsear, fragmento, AYUDA, ayudaLineas, armarDoc, armarPublico,
     ultimoQueMeEscribio, publicosNoLeidos, sinLeer, conversaciones, noLeidos, mezclarEnMesa,
     // Sin `pers`, con las personas de la partida (la Mesa y la Crónica las llaman así).
     mesaHtml: (t, y, pers) => mesaHtml(t, y, pers === undefined ? misPersonas() : pers),

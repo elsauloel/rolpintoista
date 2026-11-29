@@ -3792,3 +3792,16 @@ las auras. Detalles que se decidieron para avanzar (todos con la opción recomen
    muestra los estados de un área. **Elegida.**
 6. **El ícono:** ☁️ (no el 🕶 del Sigilo), en la familia «Marcas» junto al Sigilo cuando se agrupan. **Elegida.**
 
+
+### P399 — 💬 La ayuda de comandos de la caja de la Mesa: detalles (2026-11-29, Claude, al hacer la cola «Ayuda de comandos al tocar la caja de texto de la Mesa»)
+
+Al tocar la caja de la Mesa (vacía) se abre hacia arriba un cuadrito con lo que se puede escribir. Detalles que se decidieron para avanzar (todos con
+la opción recomendada; se cambian si el dueño prefiere otra):
+1. **Qué muestra:** solo lo que existe de verdad: 🎲 `2d6+3` y otros ejemplos de dados (`1d20`, `3d8-2`, `1d6+1d4`), 🕊️ `/m Nombre texto`,
+   📣 `/m Todos texto` y ↩ `/r texto`. No hay más comandos. **Elegida.**
+2. **Al tocar un ejemplo:** la caja queda con el comienzo (`/m `, `/m Todos `, `/r `, `2d6`…) y el cursor al final; no se tira ni se manda solo
+   (hay que apretar Enter o «Tirar»). Con `/m ` sale el autocompletado de nombres de siempre. **Elegida.**
+3. **Mientras se escribe:** con «/», «/m» o «/r» se queda mostrando solo esos comandos; con cualquier otra cosa (una fórmula, un texto, «/m » con
+   espacio) se cierra. Vuelve a abrirse si se borra todo, o al salir y volver a tocar la caja. **Elegida.**
+4. **Teclado:** ↑↓ marcan un ejemplo y Enter o Tab lo eligen; Esc cierra. (Alternativa: sin teclado, solo con el mouse.) **Elegida la primera.**
+5. **Siempre:** se abre cada vez que se toca la caja vacía, sin «no mostrar más». (Alternativa: un «no mostrar más» por navegador.) **Elegida.**

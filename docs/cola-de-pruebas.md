@@ -3856,9 +3856,15 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   «Prueba · General» (GM y Jugador 1, combate): Blanco J1 en Sigilo se aleja del Hachero → al GM no le sale nada, ni en la Mesa (antes y después,
   igual); sin Sigilo → «¿Ataque de oportunidad?» como siempre; el Hachero en Sigilo se aleja de Blanco J1 → al jugador nada; sin Sigilo → le sale.
   Dudas: P395. Lo que falta ver: `docs/pruebas-en-el-mapa.md`. Código: vtt-hexgrid/js/03, js/17, js/02, comun/no-visto.js; pruebas en comun/pruebas.html.
-- **⬜ en cola — 💬 Ayuda de comandos al tocar la caja de texto de la Mesa** (dueño, 2026-11-29): «en el menú de texto de la mesa, donde uno puede
+- **✅ hecho (2026-11-29) — 💬 Ayuda de comandos al tocar la caja de texto de la Mesa** (dueño, 2026-11-29): «en el menú de texto de la mesa, donde uno puede
   escribir para tirar los dados, al hacer clic en la caja de texto, que se despliegue un menú hacia arriba mostrando los comandos posibles: /m para
   mensaje (secreto o a todos), /r para responder… o que explique también ahí cómo se tiran dados, etcétera».
+  **Lo hecho:** al tocar la caja vacía de la Mesa (mapa, ficha y GM Tools: es el mismo código, `comun/mensajes.js`) se abre hacia arriba
+  «Qué podés escribir acá»: 🎲 `2d6+3` (tirar dados), 🎲 `1d20` · `3d8-2` · `1d6+1d4` (otros ejemplos), 🕊️ `/m Nombre texto` (secreto),
+  📣 `/m Todos texto` (a todo el grupo) y ↩ `/r texto` (responder al último). Tocar un ejemplo deja escrito su comienzo con el cursor listo
+  (con `/m ` sale el autocompletado de siempre); con «/» solo quedan los comandos; se cierra al escribir otra cosa, al salir de la caja o con
+  Esc; ↑↓ y Enter también eligen. Probado con clics en «Prueba · General» (Jugador 1 en el mapa y en la ficha, GM en GM Tools): se abre, «/m»
+  abre el autocompletado, «2d6» + Enter tira, Esc cierra (la tirada de prueba se borró). Detalles decididos: P399.
 - **✅ investigado (2026-11-29) — 🩸 ¿El GM no vio la animación de Drenar vida de alguien escondido detrás de una nube?** (dueño, 2026-11-29, de la última sesión):
   «mientras yo era máster, Larry, que estaba oculto para mí detrás de una nube, ejecutó drenar vida contra uno de mis personajes… el jugador… me dijo:
   uy, qué lindo, le estás poniendo mucha onda. Sin embargo, yo no vi esa animación». Qué hacer: (1) emular la situación en otra partida (alguien con

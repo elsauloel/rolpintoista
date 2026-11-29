@@ -140,7 +140,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="no-visto.js?v=20261129nube3"></script>
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
-<script src="mensajes.js?v=20261129rot"></script>
+<script src="mensajes.js?v=20261129ayu"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -12468,6 +12468,23 @@ grupo('✉ Mensajes secretos');
     cierto(/des === 'publico'\) return \{modo: 'ver'/.test(m29), 'el mapa no esconde nombres en un mensaje al grupo');
     cierto(/Mensajes\.borrar\(null\)/.test(hist) && /Mensajes\.borrar\(hasta\)/.test(reg));
     cierto(/window\.mensajesCronica = /.test(m16) && /Mensajes\.cronicaHtml\(k, d\.mensaje/.test(m16) && /data-mensaje-abrir/.test(m16));
+  });
+  prueba('💬 ayuda de comandos: todo con la caja vacía, solo los comandos con «/», cerrada con otra cosa o con «/m »', () => {
+    const v = t => M.ayudaLineas(t).map(a => a.partes.map(p => p.ins).join('|'));
+    igual(v(''), ['2d6', '1d20|3d8-2|1d6+1d4', '/m ', '/m Todos ', '/r ']);
+    igual(v('   '), v(''));
+    igual(v('/'), ['/m ', '/m Todos ', '/r ']);
+    igual(v('/M'), ['/m ', '/m Todos ']);
+    igual(v('/r'), ['/r ']);
+    igual(v('/m '), []); igual(v('/r hola'), []); igual(v('/x'), []); igual(v('2d6'), []); igual(v('hola'), []);
+  });
+  prueba('💬 ayuda de comandos: cada ejemplo es de verdad (los dados los entiende parseDados; /m y /r, comando)', () => {
+    M.AYUDA.forEach(a => a.partes.forEach(p => {
+      if(a.clave) cierto(M.comando(p.ins) && M.comando(p.ver), p.ver);
+      else cierto(parseDados(p.ver) && parseDados(p.ins), p.ver);
+    }));
+    igual(parseDados('3d8-2'), {dados: [{n: 3, caras: 8}], mod: -2});
+    cierto(M.parsear('/m Todos hola', P, {grupo: true}).persona.grupo);
   });
 })();
 

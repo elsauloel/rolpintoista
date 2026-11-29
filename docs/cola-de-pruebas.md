@@ -3494,7 +3494,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   videos de las tres pantallas antes y después; también un usuario que mueve la cámara en el medio y «reducir movimiento». Dudas: P393. Falta
   probar: `docs/pruebas-en-el-mapa.md` (con un duelo o la Botonera abiertos, los otros teletransportes, la pantalla que mueve cerrada).
 
-- **⬜ en cola — 🌀 Ajustes del Portal cósmico** (dueño, 2026-11-24, después de probarlo él en «Claude · pruebas»):
+- **⬜ en cola (siguiente) — 🌀 Ajustes del Portal cósmico** (dueño, 2026-11-24, después de probarlo él en «Claude · pruebas»):
   1. **La dificultad es una tirada, no un número fijo:** hoy la Res.CC de la víctima va contra el Ef.Esp de quien puso la trampa como valor fijo
      (el Mago del rayo, 20). Quien la puso también tira su Ef.Esp, y si saca menos que el mínimo de la calidad (Rara 11), vale el mínimo.
      (Revisar si las otras trampas mágicas compradas con «contra el Ef.Esp de quien la puso», P218, tienen que ir igual: preguntarle.)
@@ -3503,6 +3503,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
      (ver también la entrada «📺 El cartel de la trampa tapa la tele del Portal cósmico»).
   4. **Rango: máximo 5 casillas desde el punto de origen** (hoy 8). Actualizar el texto de la trampa en el catálogo.
   El escenario de prueba sigue puesto en «Claude · pruebas» (mapa «Prueba · Tormenta y Meteoro»): sacarlo cuando el dueño diga, o usarlo para probar esto.
+  **Dueño (2026-11-29), al aprobarla:** punto 1 «sí» (también las otras trampas mágicas compradas que van «contra el Ef.Esp de quien la puso»);
+  punto 2 «también, y eso de mostrar las casillas disponibles debería aplicar a la gran mayoría, si no todas, los efectos que tienen un área donde
+  pueden ser ejecutados»; punto 4 «el rango máximo 5 está bien». Va después de la P321.
 
 - **⬜ en cola — 🌀 Los pulsos del portal, solo para quien ve al token; con «reducir movimiento», un destello corto (P323 decidida)** (dueño,
   2026-11-24): hoy los pulsos violeta y azul del portal le aparecen al GM aunque no vea al token que pasa (delatan que alguien lo usó y hacia dónde).

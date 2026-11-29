@@ -3157,3 +3157,16 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
 - **⚔ Cancelar al elegir el objetivo devuelve el ataque del turno** (2026-11-29, P406): `acDevolver` (js/12, creeps: `ac.devolucion.ataque`),
   `bnDevolverSiCancelo` (js/11, personajes: `FichaCombate.devolverAtaqueDeHab`) y, nuevo, `bnInvDevolverSiCancelo` (js/11, invocaciones: antes su
   `alCancelar` no devolvía nada; ahora `InvAcciones.devolverHab`, con la línea «↩ X: canceló … — se le devolvió …» en la Mesa). Ver comun/CLAUDE.md.
+- **☁ Nubes que tapan: lo decidido el 2026-11-29** (dueño; P408, P409, P410, P412, P414, P415, P264, P417; resumen en `../docs/nubes-que-tapan.md`):
+  **P408** el reloj de una nube (`niebla`) cuenta los turnos de quien la puso: `relojQuienDe` (js/07) = `ZonaDetalle.relojQuien(el, colocadorDe(el) ||
+  ZonaDetalle.nubeColocador(el))` (colocadorDe sigue sin mirar las nubes: lo usan la Anulación y el bando de las trampas). **P409** la niebla de la
+  Varita y de la Bola de humo pasa por `zonaDondeCae(msg)` (js/13: `ZonaDetalle.dondeCae` / `dondeCaeAviso`, el mismo control que la Bombucha de talco;
+  una nube siempre mira Rango y que la veas, también las copias viejas). **P412** `zonasSigilo(t, o)` (js/02) corta el cono y la alerta con
+  `NoVisto.nubeCortaVista` (lo pegado se ve); los conos de un área pasan `{area: true}` y no se cortan (js/13 `zonaDeHabilidad` y `conoDeArea`, js/05
+  el cono que se dibuja). **P414** `nubeColor` (js/50): una ZONA que se llama niebla, neblina, bruma o humo va `NUBE_ROSA` (rosado; sus bocanadas en
+  js/112); el gris es solo para el elemento `niebla`. **P264** (js/82): js/12 llama a `anuncioRetener(creepId, nombre)` si
+  `CreepAcciones.anuncioTrasDelatar(h, p, hayDuelo)` y el creep está tapado para los jugadores; mientras, `mesaLinea`, `mesaPublicar` y
+  `acMesaHabilidad` (envueltas en js/82) guardan las líneas que son de ese creep (`NoVisto.esDe`) y `anuncioSoltar(tokenId)` las manda en orden
+  después de escribir la marca (`delatar`), al crear el duelo (que ahora delata ANTES de `Duelo.crear`) o la zona, al cancelar (`elegirDestinoCancelar`,
+  `acDevolver`) o al minuto (`ANUNCIO_ESPERA_MS`). **P417** `nubeLoTapaDeJugadores(t)` (js/82): en la pantalla del GM, `visibleParaJugadores` (js/29)
+  ya cuenta la nube (en la nube, sin Marcado, sin delatar y sin un pj pegado). Probado con clics en «Prueba · General».

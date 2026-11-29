@@ -201,6 +201,16 @@ const NoVisto = (() => {
     const sigue = o.revela ? (o.creep ? ' Si el golpe le entra, se revela; si lo esquiva o lo para, sigue escondido.' : ' Si el golpe te entra, te revelás; si lo esquivás o lo parás, seguís escondido.') : '';
     return base + pedir + sigue;
   }
-  return {ALGUIEN, INCIERTA, hallar, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, barridoAire, barridoAireCuando, BARRIDO_AIRE_PREGUNTA, barridoAireLinea, golpeRevela, cartelDueloOculto, escondidoParaRival, estadoNube, NUBE_NOMBRE};
+  /* ☁ ¿La nube que tapa corta la vista de una casilla? (P412, 2026-11-29: el cono del Sigilo se corta como con una pared). `linea` = las claves de las
+     casillas de la línea, de quien mira (la primera) a la mirada (la última); `nube` = un Set con las casillas de las nubes. Lo pegado (distancia 1) se ve
+     siempre (adentro se ve a 1, y un rival pegado te ve); más lejos, si alguna casilla después de la de quien mira (la mirada incluida) es nube, no se ve.
+     Quien está adentro de una nube ve solo lo pegado. */
+  function nubeCortaVista(linea, nube){
+    if(!Array.isArray(linea) || linea.length <= 2 || !nube || !nube.size) return false;
+    return linea.slice(1).some(k => nube.has(k));
+  }
+  // 📣 ¿Esta línea de la Mesa es de `nombre` (la escribe o lo nombra)? Para guardar los anuncios de un creep escondido hasta delatarlo (P264).
+  const esDe = (nombre, quien, texto) => !!nombre && (String(quien || '').trim() === String(nombre).trim() || nombrados(String(texto || ''), [nombre]).length > 0);
+  return {ALGUIEN, INCIERTA, hallar, nubeCortaVista, esDe, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, barridoAire, barridoAireCuando, BARRIDO_AIRE_PREGUNTA, barridoAireLinea, golpeRevela, cartelDueloOculto, escondidoParaRival, estadoNube, NUBE_NOMBRE};
 })();
 if(typeof window !== 'undefined') window.NoVisto = NoVisto;

@@ -176,7 +176,10 @@ function sinPuntoCiego(t){
   }catch(e){ return false; }
 }
 // {cono:[{col,fila}], alerta:[{col,fila}]} de un token, según hacia dónde mira.
-function zonasSigilo(t){
+// ☁ La nube que tapa corta el cono y la alerta como una pared (P412, dueño, 2026-11-29: «correcto»): lo que queda detrás o adentro de una nube no
+// cuenta, salvo lo pegado (adentro se ve a 1; NoVisto.nubeCortaVista). `o.area` (el cono de un ataque o una habilidad: Sonic Boom, el cono que se
+// dibuja) no se corta: un área le llega igual a quien está adentro (regla 7 de docs/nubes-que-tapan.md).
+function zonasSigilo(t, o){
   const k = ((Math.round(num(t.rotacion || 0) / 60) % 6) + 6) % 6;
   const fi = (k + 1) % 6;   // lado del frente (0° = abajo = lado 1)
   const F = VECINO_LADO[fi], A = VECINO_LADO[(fi + 1) % 6], B = VECINO_LADO[(fi + 5) % 6], atras = VECINO_LADO[(fi + 3) % 6];
@@ -202,7 +205,9 @@ function zonasSigilo(t){
   };
   cono.forEach(c => { const cu = hexACubo(c); sumarVecinos(cu.q, cu.r, false); });
   sumarVecinos(c0.q, c0.r, !sinPuntoCiego(t));   // la de atrás no, salvo con Percepción aumentada
-  const libre = c => !solidos.has(nbPack(c.col, c.fila)) && lineaLibre(origen, c, solidos);
+  const nube = o && o.area ? null : nieblaSet();
+  const nubeLibre = c => !nube || !nube.size || !NoVisto.nubeCortaVista(lineaHex(origen, c).map(x => nbPack(x.col, x.fila)), nube);
+  const libre = c => !solidos.has(nbPack(c.col, c.fila)) && lineaLibre(origen, c, solidos) && nubeLibre(c);
   return {cono: [...cono.values()].filter(libre), alerta: [...alerta.values()].filter(libre)};
 }
 // Quien está en sigilo ve las zonas de los rivales que ve: un jugador, las de los

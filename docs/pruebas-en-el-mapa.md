@@ -12,6 +12,20 @@
 > invocaciones —la del Jugador 1 vuela—, siete creeps de rol distinto, sólidos y lugar libre) y al terminar se vuelve a su foto con
 > `herramientas/mapa-general/restaurar.js` (ver `docs/memoria-claude.md`, «Dónde se prueba»).
 
+## ☁ Nubes que tapan: lo decidido el 2026-11-29 (P408, P409, P410, P412, P414, P415, P264, P417) — lo que falta con clics
+
+Probado con clics (GM y Jugador 1): la Varita de niebla y la Bola de humo fuera de Rango / sin verla / adentro; su ⏳ por los turnos del Jugador 1 en
+combate; el Sigilo detrás de una nube con el cono del Hachero cortado; el Mago · Piromante adentro de una nube con el Muro de fuego y Lengua de fuego
+(la Mesa igual en las dos pantallas); la Niebla de confusión rosada. Falta:
+- La **Polvareda** / **Bomba de humo** de un creep y la del **Asalto** en combate: que la nube dure hasta el próximo turno de quien la puso (no hasta el
+  próximo pase de ronda).
+- El **Virote de humo**: su nube con el ⏳ por los turnos del que disparó.
+- **P264 con el Jugador 2 conectado** (tres pantallas a la vez) y los caminos de salida: cancelar con Esc al elegir dónde va la zona, o apuntar con
+  una habilidad a un aliado (la línea tiene que salir enseguida, con «Alguien» o la acción incierta, igual en todas).
+- **P417**: un creep en una nube al empezar su turno (la tarjeta tiene que decir «Es el turno del GM» a los jugadores) y un creep en una nube que usa
+  un consumible (sin nombrarlo).
+- **P415**: abrir una ficha que ya tenía la «Bomba de humo» consumible y ver que pasa a «Bola de humo» (con sus unidades).
+
 ## 💾 El orden de turnos ya no se pisa entre pantallas (2026-11-29) — lo que falta con clics
 
 Probado con clics: Iniciar con una pantalla atrasada, Iniciar recién vuelto de otro mapa, dos Iniciar seguidos, ▶ Siguiente / Terminar mi turno / ➕

@@ -48,13 +48,13 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="tele-foco.js?v=20261129"></script>
 <script src="fx-escudo-humano.js?v=20261103eh"></script>
 <script src="hex-info.js?v=20261128sincero"></script>
-<script src="zona-detalle.js?v=20261129volver"></script>
+<script src="zona-detalle.js?v=20261129nubes"></script>
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
-<script src="combatiente.js?v=20261129vidaest"></script>
+<script src="combatiente.js?v=20261129nubes"></script>
 <script src="creep-calculo.js?v=20261129vidaest"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
-<script src="creep-acciones.js?v=20261129ataqhab"></script>
+<script src="creep-acciones.js?v=20261129nubes"></script>
 <script src="creep-duelo.js"></script>
 <script src="ficha-calculo.js?v=20261129vidaest"></script>
 <script src="ficha-combate.js?v=20261129ataqhab"></script>
@@ -70,7 +70,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
 <script src="plantillas.js"></script>
-<script src="catalogo.js"></script>
+<script src="catalogo.js?v=20261129nubes"></script>
 <script src="generador-tiendas.js?v=20261120maestria"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=20261126tope"></script>
@@ -128,16 +128,16 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261127detalle"></script>
-<script src="skills-clase.js?v=20261128pedos"></script>
+<script src="skills-clase.js?v=20261129nubes"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261127unico2"></script>
-<script src="skills-creep-base.js?v=20261127detalle"></script>
+<script src="skills-creep-base.js?v=20261129nubes"></script>
 <script src="creeps-esenciales.js?v=20261119d4"></script>
 <script src="biblioteca.js?v=20261127unico2"></script>
 <script src="editar-item.js"></script>
 <script src="asistente-personaje.js"></script>
 <script src="buscar-estados.js"></script>
-<script src="no-visto.js?v=20261129antes"></script>
+<script src="no-visto.js?v=20261129nubes"></script>
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261129todos"></script>
@@ -3373,7 +3373,7 @@ prueba('🔁 Ningún archivo del mapa, la ficha, GM Tools ni el generador de tie
 prueba('🩸 GM Tools: la vida de un creep no baja de 0 (P292, 2026-11-24): «Daño» 999, el recuadro con −50 y un creep guardado en negativo', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js');
-  const ca = await leer('comun/creep-acciones.js'), cd = await leer('comun/creep-duelo.js');
+  const ca = await leer('comun/creep-acciones.js?v=20261129nubes'), cd = await leer('comun/creep-duelo.js');
   const trozo = (txt, ini, fin) => txt.slice(txt.indexOf(ini), txt.indexOf(fin, txt.indexOf(ini)));
   // «Daño» (la ficha completa y la tarjeta usan el mismo aplicarDanioCreep)
   const fDano = trozo(g01, 'function aplicarDanioCreep', '\n}\n') + '\n}';
@@ -4306,8 +4306,8 @@ prueba('utilería (2026-10-08): cuerda, garfio y ganzúas son clásicos de la Ta
   const sin = FichaResumen.desarmaTrampasDe ? FichaResumen.desarmaTrampasDe(S) : FichaResumen.resumen(S).desarmaTrampas;
   S.inventario.push({...cat('Ganzúas'), id: 'g1'});
   const con = FichaResumen.desarmaTrampasDe ? FichaResumen.desarmaTrampasDe(S) : FichaResumen.resumen(S).desarmaTrampas;
-  igual([['Cuerda (por metro)', 'Garfio', 'Ganzúas'].every(n => cl.includes(cat(n)) && G.seccionDe(cat(n)) === 'gondola'), G.gastable(cat('Bomba de humo')), G.seccionDe(cat('Bomba de humo')),
-    !!cat('Bomba de humo').zonaUso.niebla, cat('Cuerda (por metro)').precioCompra, cat('Garfio').precioCompra, (parseInt((con.match(/[+-]\d+$/) || ['0'])[0]) - parseInt((sin.match(/[+-]\d+$/) || ['0'])[0])) === 2], [true, true, 'gondola', true, 1, 20, true]);   // (desde 2026-10-28, en la Góndola de consumibles)
+  igual([['Cuerda (por metro)', 'Garfio', 'Ganzúas'].every(n => cl.includes(cat(n)) && G.seccionDe(cat(n)) === 'gondola'), G.gastable(cat('Bola de humo')), G.seccionDe(cat('Bola de humo')),
+    !!cat('Bola de humo').zonaUso.niebla, cat('Cuerda (por metro)').precioCompra, cat('Garfio').precioCompra, (parseInt((con.match(/[+-]\d+$/) || ['0'])[0]) - parseInt((sin.match(/[+-]\d+$/) || ['0'])[0])) === 2], [true, true, 'gondola', true, 1, 20, true]);   // (desde 2026-10-28, en la Góndola de consumibles)
 });
 
 grupo('Filtro del catálogo (2026-10-08)');
@@ -13346,7 +13346,7 @@ grupo('⏳ El relojito cuenta por los turnos de quien la puso, sin cero, y se co
   prueba('el mapa: una sola cuenta de quién cuenta, el reloj es un botón, «⏳ –» para quien puede, y las reglas aceptan relojModo / relojDe', async () => {
     const [m05, m06, m07, m14, reglas] = await Promise.all(['../vtt-hexgrid/js/05-vista-y-dibujo.js', '../vtt-hexgrid/js/06-mouse.js', '../vtt-hexgrid/js/07-tokens-y-elementos.js',
       '../vtt-hexgrid/js/14-herramientas-y-arranque.js', '../firebase/firestore.rules'].map(traer));
-    cierto(/function relojQuienDe\(el\)\{ return ZonaDetalle\.relojQuien\(el, colocadorDe\(el\)\); \}/.test(m07));
+    cierto(/function relojQuienDe\(el\)\{ return ZonaDetalle\.relojQuien\(el, colocadorDe\(el\)( \|\| ZonaDetalle\.nubeColocador\(el\))?\); \}/.test(m07));   // (☁ P408: también quien puso la nube)
     cierto(/ZonaDetalle\.turnoBaja\(el, /.test(m07) && /if\(relojPorTurnos\(el\)\) return;/.test(m07) && /function relojesAlDia\(\)/.test(m07));
     cierto(/function relojEn\(x, y\)/.test(m05) && /ZonaDetalle\.RELOJ_SIN/.test(m05) && /ZonaDetalle\.relojSinPuede\(el\) && puedeManipularElemento\(el\)/.test(m05));
     cierto(/relojEn\(m\.x, m\.y\)/.test(m06) && /elementoDuracionAbrir\(relojId\)/.test(m06));
@@ -13501,6 +13501,103 @@ grupo('☥ Revivir dentro de una zona cuenta como entrar; Titilando: lo malo no 
     cierto(/if\(zonaInvulnerableFrena\(el, t\)\) return;/.test(t08) && /function zonaInvulnerableFrena\(el, t\)/.test(t08) && /ZonaDetalle\.soloNegativa\(/.test(t08) && /inmuneCartel\(id, Combatiente\.cartelInmune\('Invulnerable'\)\)/.test(t08));
     cierto(/if\(zonaInvulnerableFrena\(el, t\)\) return;/.test(t112));
     cierto(/js\/142-volver-en-zona\.js\?v=/.test(mapa) && mapa.indexOf('js/142-volver-en-zona.js') > mapa.indexOf('js/125-resurreccion-fx.js'));
+  });
+})();
+
+grupo('☁ Nubes que tapan: lo decidido el 2026-11-29 (P408 turnos de quien la puso, P409 Rango y a la vista, P410, P412 corta el cono, P415 Bola de humo, P264 anuncio tras delatar)');
+(() => {
+  prueba('P408 · ZonaDetalle.nubeColocador: la nube guarda quién la puso y su reloj cuenta sus turnos (relojQuien); sin colocador, por ronda', () => {
+    const nube = {niebla: true, zonaCasteadorRef: 'c1', zonaCasteadorTipo: 'creep', turnos: 1, venceMant: 5};
+    igual(ZonaDetalle.nubeColocador(nube), {ref: 'c1', tipo: 'creep'});
+    igual(ZonaDetalle.nubeColocador({niebla: true, zonaCasteadorRef: 'f1'}), {ref: 'f1', tipo: 'pj'});
+    igual([ZonaDetalle.nubeColocador({niebla: true}), ZonaDetalle.nubeColocador({zona: true, zonaCasteadorRef: 'x'}), ZonaDetalle.nubeColocador(null)], [null, null, null]);
+    igual(ZonaDetalle.relojQuien(nube, ZonaDetalle.nubeColocador(nube)), {ref: 'c1', tipo: 'creep'});
+    igual(ZonaDetalle.relojQuien({...nube, relojModo: 'ronda'}, ZonaDetalle.nubeColocador(nube)), null);
+    // «1 turno» = hasta que le vuelva a tocar: con quien la puso en el orden, quedan sus turnos; al empezar su turno, se va (sin cero).
+    igual(ZonaDetalle.turnosQuedan(nube, {mant: 4, enOrden: true}), {quedan: 1, porTurnos: true});
+    igual(ZonaDetalle.turnoBaja(nube, {mant: 9}), {accion: 'borrar'});
+    igual(ZonaDetalle.turnoBaja({...nube, turnos: 3}, {mant: 6}), {accion: 'bajar', cambios: {turnos: 2, venceMant: 8}});
+    // Fuera del orden (narrativo): por ronda.
+    igual(ZonaDetalle.turnosQuedan(nube, {mant: 4, enOrden: false}), {quedan: 1, porTurnos: false});
+  });
+  prueba('P408 · el mapa: relojQuienDe suma a quien puso la nube (sin tocar colocadorDe, que usan la Anulación y las trampas)', async () => {
+    const t07 = await (await fetch('../vtt-hexgrid/js/07-tokens-y-elementos.js', {cache: 'no-store'})).text();
+    cierto(/function relojQuienDe\(el\)\{ return ZonaDetalle\.relojQuien\(el, colocadorDe\(el\) \|\| ZonaDetalle\.nubeColocador\(el\)\); \}/.test(t07));
+    const ini = t07.indexOf('function colocadorDe(el){'), fin = t07.indexOf('\n}', ini);
+    cierto(ini > 0 && !/niebla/.test(t07.slice(ini, fin)));
+  });
+  prueba('P409 · ZonaDetalle.dondeCae / dondeCaeAviso: una nube que tapa (también las copias viejas sin marcas) mira tu Rango y que veas la casilla', () => {
+    igual(ZonaDetalle.dondeCae({niebla: true}), {rango: true, ver: true});
+    igual(ZonaDetalle.dondeCae({zonaAlcance: 'rango', zonaSoloVisible: true}), {rango: true, ver: true});
+    igual(ZonaDetalle.dondeCae({}), {rango: false, ver: false});
+    igual(ZonaDetalle.dondeCaeAviso({distancia: 7, rango: 5, pideVer: true, ve: true}), '⚠ Esa casilla queda a 7: tiene que estar dentro de tu Rango (5)');
+    igual(ZonaDetalle.dondeCaeAviso({distancia: 3, rango: 5, pideVer: true, ve: false}), '⚠ Esa casilla no la ves: tiene que estar en tu campo de visión');
+    igual([ZonaDetalle.dondeCaeAviso({distancia: 5, rango: 5, pideVer: true, ve: true}), ZonaDetalle.dondeCaeAviso({distancia: 40, rango: 0}), ZonaDetalle.dondeCaeAviso({})], ['', '', '']);
+  });
+  prueba('P409 · el mapa: la niebla (varita, Bola de humo) pasa por zonaDondeCae antes de crearNiebla', async () => {
+    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text();
+    const ini = t13.indexOf('function zonaPersistenteDeHabilidad(msg){'), fin = t13.indexOf('const cfg = {', ini);
+    const nieblaParte = t13.slice(ini, fin);
+    cierto(/zonaDondeCae\(msg\)/.test(nieblaParte) && /if\(!dc\.ok\(h\)\)\{ pedir\(\); return; \} crearNiebla\(h, radio, msg\)/.test(nieblaParte));
+  });
+  prueba('P410 / P415 · el catálogo: «Bola de humo» (mismo id), la frase del viento corregida, y las copias viejas se ponen al día', () => {
+    const cat = id => CATALOGO_BASE.find(i => i.id === id);
+    igual([cat('cat-bomba-de-humo').nombre, CATALOGO_BASE.some(i => i.nombre === 'Bomba de humo')], ['Bola de humo', false]);
+    cierto(!/no se va con el viento/.test(cat('esp-varita-de-niebla').descripcionNarrativa) && /vendaval/.test(cat('esp-varita-de-niebla').descripcionNarrativa));
+    cierto(/dentro de tu Rango/.test(cat('cat-bomba-de-humo').detalle) && /dentro de tu Rango/.test(cat('esp-varita-de-niebla').detalle) && /los tuyos/.test(cat('virote-de-humo').detalle));
+    const bola = {...structuredClone(cat('cat-bomba-de-humo')), nombre: 'Bomba de humo', detalle: 'viejo', unidades: 3};
+    const varita = {...structuredClone(cat('esp-varita-de-niebla')), id: 'x1', descripcionNarrativa: 'Una varita de corcho que humea sola. El humo no se va con el viento.'};
+    const virote = {...structuredClone(cat('virote-de-humo')), detalle: 'Virote especial: una nube por 2 turnos: no deja ver.'};
+    cierto(Combatiente.ponerAlDiaItemsFabrica([bola, varita, virote]));
+    igual([bola.nombre, bola.detalle === cat('cat-bomba-de-humo').detalle, bola.unidades, varita.descripcionNarrativa === cat('esp-varita-de-niebla').descripcionNarrativa, varita.id, virote.detalle === cat('virote-de-humo').detalle],
+      ['Bola de humo', true, 3, true, 'x1', true]);
+    cierto(!Combatiente.ponerAlDiaItemsFabrica([bola, varita, virote]));
+    // Editada a mano (otro nombre): no se toca.
+    const propia = {...structuredClone(cat('cat-bomba-de-humo')), nombre: 'Humo del Tano'};
+    cierto(!Combatiente.ponerAlDiaItemsFabrica([propia]) && propia.nombre === 'Humo del Tano');
+  });
+  prueba('P412 · NoVisto.nubeCortaVista: lo pegado se ve; más lejos, una casilla de nube en el medio o en la mirada la corta; quien mira desde adentro, solo lo pegado', () => {
+    const nube = new Set(['n1', 'n2']);
+    igual([NoVisto.nubeCortaVista(['yo', 'n1'], nube), NoVisto.nubeCortaVista(['yo', 'a', 'b'], nube), NoVisto.nubeCortaVista(['yo', 'n1', 'b'], nube),
+      NoVisto.nubeCortaVista(['yo', 'a', 'n2'], nube), NoVisto.nubeCortaVista(['n1', 'a', 'b'], nube), NoVisto.nubeCortaVista(['n1', 'n2', 'b'], nube),
+      NoVisto.nubeCortaVista(['yo', 'n1', 'b'], new Set()), NoVisto.nubeCortaVista(null, nube)], [false, false, true, true, false, true, false, false]);
+  });
+  prueba('P412 · el mapa: el cono y la alerta del Sigilo los corta la nube; los conos de un área no (Sonic Boom, el que se dibuja)', async () => {
+    const [t02, t13, t05] = await Promise.all(['../vtt-hexgrid/js/02-modo-niebla-sigilo.js', '../vtt-hexgrid/js/13-tokens-portal-duelo.js', '../vtt-hexgrid/js/05-vista-y-dibujo.js'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
+    cierto(/function zonasSigilo\(t, o\)\{/.test(t02) && /const nube = o && o\.area \? null : nieblaSet\(\);/.test(t02) && /NoVisto\.nubeCortaVista\(lineaHex\(origen, c\)/.test(t02) && /lineaLibre\(origen, c, solidos\) && nubeLibre\(c\)/.test(t02));
+    cierto(/zonasSigilo\(t, \{area: true\}\)\.cono/.test(t13) && /rotacion: num\(c\.rot\)\}, \{area: true\}\)\.cono/.test(t13) && /rotacion: num\(a\.centro\.rot\)\}, \{area: true\}\)\.cono/.test(t05));
+  });
+  prueba('P414 · el mapa: una zona que no tapa (Niebla de confusión, «bruma», «humo») va rosada; el gris queda para la nube que tapa (`niebla`)', async () => {
+    const t50 = await (await fetch('../vtt-hexgrid/js/50-superficies.js', {cache: 'no-store'})).text();
+    const ini = t50.indexOf('function nubeColor(el){'), fin = t50.indexOf('\n}', ini), cuerpo = t50.slice(ini, fin);
+    const nubeColor = new Function('superficieDe', 'NUBE_TOXICA', 'NUBE_VIOLETA', 'NUBE_GRIS', 'NUBE_HUMO', 'NUBE_TALCO', 'NUBE_ROSA', cuerpo + '\n}\nreturn nubeColor;')(() => null, 'verde', 'violeta', 'gris', 'humo', 'talco', 'rosa');
+    igual(['Niebla de confusión', 'Bruma', 'Neblina', 'Humo espeso', 'Nube tóxica', 'Gas somnífero', 'Pedos Tóxicos', 'Bombucha de talco', 'Nube de veneno'].map(n => nubeColor({zona: true, zonaNombre: n})),
+      ['rosa', 'rosa', 'rosa', 'rosa', 'violeta', 'violeta', 'violeta', 'talco', 'verde']);
+    cierto(!/NUBE_GRIS|NUBE_HUMO/.test(cuerpo) && /const NUBE_ROSA = /.test(t50) && /\[NUBE_ROSA, /.test(t50));
+  });
+  prueba('P417 · el mapa del GM: un creep tapado por una nube no cuenta como «a la vista de los jugadores» (visibleParaJugadores)', async () => {
+    const t29 = await (await fetch('../vtt-hexgrid/js/29-accion-incierta.js', {cache: 'no-store'})).text();
+    const ini = t29.indexOf('function visibleParaJugadores(t){'), fin = t29.indexOf('\n}', ini), f = t29.slice(ini, fin);
+    cierto(f.indexOf('delatadoToken(t)) return true') < f.indexOf('nubeLoTapaDeJugadores(t)) return false') && /if\(soyGM && typeof nubeLoTapaDeJugadores === 'function' && nubeLoTapaDeJugadores\(t\)\) return false;/.test(f));
+  });
+  prueba('P264 · CreepAcciones.anuncioTrasDelatar: espera lo que delata (zona, ataque con el arma, habilidad dirigida); no lo secreto ni lo propio', () => {
+    const p = {auto: true};
+    igual([CreepAcciones.anuncioTrasDelatar({}, {...p, esZona: true}), CreepAcciones.anuncioTrasDelatar({duelo: {modo: 'arma'}}, p), CreepAcciones.anuncioTrasDelatar({duelo: {objetivo: 'rival'}}, p, true)], [true, true, true]);
+    igual([CreepAcciones.anuncioTrasDelatar({duelo: {objetivo: 'rival'}}, p, false), CreepAcciones.anuncioTrasDelatar({trampaColocar: {}}, {...p, esZona: true}), CreepAcciones.anuncioTrasDelatar({bombaHumo: {radio: 1}}, p, true),
+      CreepAcciones.anuncioTrasDelatar({cebo: {}}, p, true), CreepAcciones.anuncioTrasDelatar({}, {auto: false, esZona: true}), CreepAcciones.anuncioTrasDelatar({}, {...p, directo: {nota: ''}}, true), CreepAcciones.anuncioTrasDelatar(null, p)],
+      [false, false, false, false, false, false, false]);
+  });
+  prueba('P264 · NoVisto.esDe: la línea es del creep si la escribe él (quien) o lo nombra como palabra entera', () => {
+    igual([NoVisto.esDe('Rata', 'Rata', 'x'), NoVisto.esDe('Rata', '', '🔥 Rata: Muro de fuego'), NoVisto.esDe('Rata', '', 'El Pirata se ríe'), NoVisto.esDe('', 'Rata', 'Rata'), NoVisto.esDe('Rata', 'Blanco J1', 'ataca')],
+      [true, true, false, false, false]);
+  });
+  prueba('P264 · el mapa: el anuncio espera a delatarlo (js/12 lo pide, js/82 lo guarda y lo manda después de escribir la marca; el duelo delata antes de crearse)', async () => {
+    const [t12, t82] = await Promise.all(['../vtt-hexgrid/js/12-acciones-nuevas.js', '../vtt-hexgrid/js/82-delatado.js'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
+    cierto(/CreepAcciones\.anuncioTrasDelatar\(h, p, /.test(t12) && t12.indexOf('anuncioRetener(id') < t12.indexOf("if(doble) try{ mesaLinea(`⚡ ${p.creep.nombre"));
+    cierto(/function anuncioRetener\(creepId, nombre\)/.test(t82) && /\(visibleParaJugadores\(t\) && !nubeLoTapaDeJugadores\(t\)\)\) return false;/.test(t82) && /function nubeLoTapaDeJugadores\(t\)/.test(t82) && /anuncioSoltar\(tokenId\);   \/\/ 📣/.test(t82));
+    const ini = t82.indexOf('Duelo.crear = async function'), fin = t82.indexOf('return r;', ini), cuerpo = t82.slice(ini, fin);
+    cierto(cuerpo.indexOf('await delatar(tid)') > 0 && cuerpo.indexOf('await delatar(tid)') < cuerpo.indexOf('crearSinDelatar.call'));
+    cierto(/mesaLinea = function\(texto, desde, quien\)/.test(t82) && /mesaPublicar = function\(origen, r\)/.test(t82) && /acMesaHabilidad = function\(sc, h, extra\)/.test(t82) && /elegirDestinoCancelar = function/.test(t82) && /acDevolver = function/.test(t82));
   });
 })();
 

@@ -1328,7 +1328,7 @@ function dibujarLienzo(){
     const porOjo = !!(a.hab && a.hab.oculta && typeof areaOcultaPorOjo === 'function' && areaOcultaPorOjo(a));   // 👁 solo por Revelar lo oculto: en rojo
     if(!(a.centro && (a.centro.cono || Array.isArray(a.centro.linea)))){ dibujarAuraHex(a.centro, {radio: a.radio, color: porOjo ? '#D8524B' : '#9B7BD4'}, z); return; }
     // El cono de una habilidad (Sonic Boom) o su línea recta (Varita láser): sus casillas, en el mismo violeta.
-    const celdas = Array.isArray(a.centro.linea) ? a.centro.linea.map(k => nbUnpack(k)) : zonasSigilo({col: a.centro.col, fila: a.centro.fila, rotacion: num(a.centro.rot)}).cono;
+    const celdas = Array.isArray(a.centro.linea) ? a.centro.linea.map(k => nbUnpack(k)) : zonasSigilo({col: a.centro.col, fila: a.centro.fila, rotacion: num(a.centro.rot)}, {area: true}).cono;
     ctx.beginPath();
     celdas.forEach(c => { const p = hexCentro(c.col, c.fila); trazarHex(p.x, p.y); });
     ctx.fillStyle = porOjo ? 'rgba(216,82,75,.22)' : 'rgba(155,123,212,.28)'; ctx.fill();

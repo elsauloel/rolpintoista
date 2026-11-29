@@ -591,6 +591,18 @@ const CreepAcciones = (() => {
     if(efecto) partes.push(efecto.permanente || !num(efecto.turnos) ? `${efecto.nombre} (sin límite)` : `${efecto.nombre} (${fmt(efecto.turnos)}t)`);   // (2026-10-24: Carga arcana decía «0t»)
     ui.toast(`${h.nombre||'Habilidad'} ${partes.join(' · ')}`);
   }
+  /* 📣 ¿El anuncio de esta habilidad espera a que el creep quede delatado? (P264, dueño, 2026-11-29: «hacé lo que sugerís»: el anuncio sale después de
+     delatarlo, así lo nombra igual en todas las pantallas). Solo lo que delata (vtt-hexgrid/js/82): una zona que deja en el piso, un ataque con su arma o
+     una habilidad dirigida con su duelo. Lo que no delata (una trampa, el Cebo, la Bomba de humo, moverse, sobre sí mismo…) se anuncia como siempre.
+     h = la habilidad; p = lo que devolvió ejecutarHab; hayDuelo = si tiene duelo dirigido (habEjecucion: lo sabe quien llama). */
+  function anuncioTrasDelatar(h, p, hayDuelo){
+    if(!h || !p || !p.auto || p.directo) return false;
+    if(h.trampaColocar || h.cebo || h.bombaHumo || h.dash || h.blink || h.refuerzos || h.estandarte || h.meteoro || h.transfusion || h.cambioGuardia
+      || h.provocarAliado || h.caos || h.excavar || h.emerger) return false;
+    if(p.esZona) return true;
+    if(typeof Combatiente !== 'undefined' && Combatiente.tipoEjecucion && Combatiente.tipoEjecucion(h.duelo) === 'arma') return true;
+    return !!hayDuelo;
+  }
   // 🫳 ¿Es un robo (efecto «Robo» en su Ejecución) y el creep está en sigilo? Entonces es secreto: ni la Mesa ni el duelo a la vista.
   function roboEnSigilo(sc, h){
     const ef = (h && h.duelo && h.duelo.efectos) || [];
@@ -834,6 +846,6 @@ const CreepAcciones = (() => {
   return {elegirVariante, conVariante, varianteTxt, devolverHab, devolverAtaqueDeHab, confirmarSP,fenixCreep, bloqueoFirmeCreep, ESPERA_POR_SP, especialesCreep, costoEspecialCreep, habDeEspecialCreep, usarEspecialCreep, habEspecialParaTerminar, mantenimiento, inicioTurno, finTurno, reclamarMantenimiento, elegirParryCon, alCinturon, quitarDelCinturon, consumir, spDeConsumible, preguntarPocionSp, faltanNitrosConsumir, costoConsumir, colocarTrampaDeItem, consumiblesDe,
     tirada, usaUnaTirada, gastarUnaTirada, tiradaStat, esquivar, parry, fuerzaGolpe, bloqueo, dano, levantarse, tiradaSoltarse, aplicarSoltarse, pagarParry, pagarAtaque, tiradaAtaque, NOMBRE_ESPECIAL,
     costoAtaqueDe, devolverAtaque, faltanNitros, preguntaSinNitros, alertaSinNitros,
-    FLAGS_ESTADO, habEtq, habEjecucion, ataqueDeHab, habTira, efectoDeHab, sobreSi, confirmarSilencio, preguntaVida, ejecutarHab, terminarHab, tiradaPrimeraHab, tiradaSegundaHab,
+    FLAGS_ESTADO, habEtq, habEjecucion, ataqueDeHab, habTira, efectoDeHab, sobreSi, confirmarSilencio, preguntaVida, ejecutarHab, terminarHab, anuncioTrasDelatar, tiradaPrimeraHab, tiradaSegundaHab,
     zonaDeHab, cdMod, transfusionMax, transfusionDar, transfusionRecibir};
 })();

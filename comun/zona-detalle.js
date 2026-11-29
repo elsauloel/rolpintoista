@@ -11,6 +11,8 @@
      relojVertice(celdas, o) (⏳ sobre un vértice, P384); turnosCambio(n, mant) → {turnos, venceMant} | null (poner / cambiar / quitar la duración);
      relojMuestra(q) (sin cero), relojQuien(el, porDefecto) / relojDeParse / relojDeTxt (quién cuenta: `relojModo`, `relojDe`), turnoBaja(el, o) (empieza
      su turno), rondaAlDia(el, mant), RELOJ_SIN «⏳ –» y relojSinPuede(el) (sin contador), relojComoTxt(el, o) (2026-11-28, «sin cero»)
+   ZonaDetalle.nubeColocador(el) → quién puso una nube que tapa ({ref, tipo} | null: su reloj cuenta sus turnos, P408) · dondeCae(msg) → {rango, ver}
+     y dondeCaeAviso({distancia, rango, ve, pideVer}) → el aviso o '' (dónde se puede tirar una zona: la Bombucha de talco y las nubes que tapan, P409)
    ZonaDetalle.entraDesdeAfuera(celdas, desde) → ¿un movimiento que termina adentro de la zona cuenta como ENTRAR? (💨 las zonas con duelo por token)
    ZonaDetalle.volvieron(antes, ahora) → los ids que estaban fuera de combate y ya no (☥ volver a la vida adentro de una zona = entrar, P401)
    ZonaDetalle.soloNegativa(z) → ¿la zona solo hace cosas malas? (🛡 a un invulnerable no le hace nada: ni se tira, P401); invulnerableTxt(zona, quien, titila)
@@ -414,6 +416,21 @@ const ZonaDetalle = (() => {
     if(!el || el.relojModo === 'ronda') return null;
     return relojDeParse(el.relojDe) || porDefecto || null;
   }
+  /* ☁ Quién puso una nube que tapa (`niebla`, con `zonaCasteadorRef` desde el 2026-11-22): {ref, tipo} | null. Desde el 2026-11-29 (P408) su reloj cuenta
+     los turnos de esa persona, con la misma regla de todo lo demás (sin cero; fuera de combate o si no está en el orden, por ronda). */
+  const nubeColocador = el => el && el.niebla && el.zonaCasteadorRef ? {ref: String(el.zonaCasteadorRef), tipo: el.zonaCasteadorTipo === 'creep' ? 'creep' : 'pj'} : null;
+  /* 🎯 Dónde se puede tirar una zona (la Bombucha de talco, 2026-10-19; ☁ las nubes que tapan, P409, 2026-11-29: «dentro de tu Rango y que veas»).
+     msg = lo que manda la habilidad o el consumible → {rango, ver}: si mira tu Rango y si tiene que ser una casilla que ves. Una nube que tapa (`niebla`:
+     la Varita de niebla, la Bola de humo) siempre las dos, también las copias viejas que no traen las marcas. */
+  const dondeCae = msg => ({rango: !!msg && (msg.zonaAlcance === 'rango' || !!msg.niebla), ver: !!msg && (!!msg.zonaSoloVisible || !!msg.niebla)});
+  /* El aviso si la casilla no vale (o '' si vale). o = {distancia, rango (0 = no mira), ve (¿la ve?), pideVer}. */
+  function dondeCaeAviso(o){
+    o = o || {};
+    const r = Math.round(Number(o.rango)) || 0, d = Math.round(Number(o.distancia)) || 0;
+    if(r > 0 && d > r) return `⚠ Esa casilla queda a ${d}: tiene que estar dentro de tu Rango (${r})`;
+    if(o.pideVer && !o.ve) return '⚠ Esa casilla no la ves: tiene que estar en tu campo de visión';
+    return '';
+  }
   /* ⏳ Empieza el turno de quien cuenta: un turno menos. → {accion: 'bajar', cambios: {turnos, venceMant}} (venceMant al día: si quien cuenta deja el
      orden de turnos, sigue por rondas con lo que le quedaba) | {accion: 'esperar', cambios: {venceMant}} (llegó a 0 justo después de pasar de ronda y
      todavía tiene que hacer su efecto de esa ronda a los que siguen adentro: se borran los `turnos` —las reglas no aceptan 0— y la borra el GM cuando lo
@@ -530,7 +547,7 @@ const ZonaDetalle = (() => {
   }
 
   return {tiene, armar, entraDesdeAfuera, volvieron, soloNegativa, invulnerableTxt, armarInerte, nombreInerte, notasInerte, cuandoEtiqueta, sinTiradaTexto, frenoDe, frenoCorto, html, turnosQuedan, relojTexto, relojLugar, relojVertice, turnosCambio,
-    relojMuestra, relojQuien, relojDeParse, relojDeTxt, turnoBaja, rondaAlDia, RELOJ_SIN, relojSinPuede, relojComoTxt, A_MANO};
+    relojMuestra, relojQuien, nubeColocador, dondeCae, dondeCaeAviso, relojDeParse, relojDeTxt, turnoBaja, rondaAlDia, RELOJ_SIN, relojSinPuede, relojComoTxt, A_MANO};
 
 })();
 if(typeof module !== 'undefined' && module.exports) module.exports = ZonaDetalle;

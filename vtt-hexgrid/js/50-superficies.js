@@ -887,18 +887,21 @@ function trazarManchon(celdas, o, g){   // `g`: otro contexto (el lienzo guardad
   });
 }
 const NUBE_TOXICA = 'rgba(92,170,60,.42)', NUBE_VIOLETA = 'rgba(150,95,200,.4)', NUBE_GRIS = 'rgba(200,205,216,.62)', NUBE_HUMO = 'rgba(58,58,64,.62)', NUBE_TALCO = 'rgba(248,246,240,.6)';
+const NUBE_ROSA = 'rgba(232,118,168,.42)';
 // Los colores (dueño, 2026-10-19): verde lo que es VENENO (deja Veneno, o se llama así: esporas, ponzoña); violeta lo tóxico en general (el daño
-// tóxico, miasma, pedos) y los demás gases; gris oscuro el HUMO; gris claro la niebla.
+// tóxico, miasma, pedos) y los demás gases. ☁ El GRIS es solo para lo que TAPA la vista (P414, dueño, 2026-11-29: «me parece bien la 414. Pintalo de
+// algún color medio rosado, porque ya hay algunas nubes tóxicas violetas»): eso es el elemento `niebla` (la Varita de niebla, la Bola y la Bomba de humo,
+// la Polvareda, el Virote de humo), que dibuja dibujarNieblaVarita (js/05) y nunca pasa por acá. Una ZONA nunca tapa: la que antes salía gris o gris
+// oscuro por llamarse niebla, neblina, bruma o humo (la trampa Niebla de confusión) va rosada.
 function nubeColor(el){
   if(!el || !el.zona || superficieDe(el)) return '';
   const nombre = String(el.zonaNombre || ''), tipo = String(el.zonaDanoTipo || '');
   let est = ''; try{ est = (JSON.parse(el.zonaEstado || '{}') || {}).nombre || ''; }catch(err){}
   if(/veneno/i.test(est) || /veneno|espora|ponzo/i.test(nombre)) return NUBE_TOXICA;
-  if(/humo/i.test(nombre)) return NUBE_HUMO;
   if(/talco|harina/i.test(nombre)) return NUBE_TALCO;   // (2026-10-19) la Bombucha de talco: una nube blanca
   if(/t[oó]xic/i.test(tipo) || /miasma|pedo|t[oó]xic/i.test(nombre)) return NUBE_VIOLETA;
   if(/fuego/i.test(tipo)) return '';
-  if(/niebla|neblina|bruma/i.test(nombre)) return NUBE_GRIS;
+  if(/niebla|neblina|bruma|humo/i.test(nombre)) return NUBE_ROSA;   // ☁ no tapa: rosado, no gris (P414)
   return /gas|nube|vapor/i.test(nombre) ? NUBE_VIOLETA : '';
 }
 // El dibujo de una nube: la mancha más grande y desordenada que el charco, con el borde borroso.
@@ -906,9 +909,9 @@ function nubeColor(el){
 // (`nubeRelleno`: la tóxica y la violeta; el humo, el talco y la niebla quedan, que ya son opacos y la niebla de una varita va ENCIMA de los
 // tokens), y en vez de la línea punteada tenue, el contorno de toda la zona (`zonaContorno`) en el borde exacto de sus casillas, del color de la
 // nube y más claro.
-const NUBE_RELLENO = new Map([[NUBE_TOXICA, 'rgba(108,200,58,.5)'], [NUBE_VIOLETA, 'rgba(168,98,232,.48)']]);
+const NUBE_RELLENO = new Map([[NUBE_TOXICA, 'rgba(108,200,58,.5)'], [NUBE_VIOLETA, 'rgba(168,98,232,.48)'], [NUBE_ROSA, 'rgba(240,122,176,.48)']]);
 const nubeRelleno = color => NUBE_RELLENO.get(color) || color;
-const NUBE_BORDE = new Map([[NUBE_TOXICA, 'rgb(120,225,60)'], [NUBE_VIOLETA, 'rgb(180,110,250)'], [NUBE_GRIS, 'rgb(215,222,236)'], [NUBE_HUMO, 'rgb(120,120,132)'], [NUBE_TALCO, 'rgb(255,255,250)']]);
+const NUBE_BORDE = new Map([[NUBE_TOXICA, 'rgb(120,225,60)'], [NUBE_VIOLETA, 'rgb(180,110,250)'], [NUBE_GRIS, 'rgb(215,222,236)'], [NUBE_HUMO, 'rgb(120,120,132)'], [NUBE_TALCO, 'rgb(255,255,250)'], [NUBE_ROSA, 'rgb(255,150,200)']]);
 // ⚡ (2026-11-28, rendimiento) La mancha borrosa de una nube quieta se desenfoca UNA vez por forma, color y zoom en un lienzo aparte (como el
 // manchón del fuego) y después se pega en cada cuadro: así la nube puede ondular su borde sin desenfocar todo de nuevo. Hasta 40 guardadas.
 const nubeManchones = new Map();

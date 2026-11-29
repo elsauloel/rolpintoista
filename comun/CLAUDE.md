@@ -2595,3 +2595,10 @@ versión parecida en más de una, es candidato a juntar.
   `CreepAcciones.devolverAtaqueDeHab(c, p)` (dentro de `devolverHab`), `InvAcciones.devolverAtaqueDeHab` / `InvAcciones.devolverHab(inv, p)` (lo que
   antes estaba suelto en `InvDuelo.devolverHab`) y `FichaCombate.devolverAtaqueDeHab(S, p)` (sobre `desregistrarAtaque`). Una forma nueva de devolver lo
   cobrado por una habilidad tiene que pasar por estas.
+
+- **☁ Nubes que tapan (2026-11-29, P408 / P409 / P412 / P414 / P415 / P264)**: `ZonaDetalle.nubeColocador(el)` (quién puso la nube: su reloj cuenta sus
+  turnos), `ZonaDetalle.dondeCae(msg)` → {rango, ver} y `dondeCaeAviso({distancia, rango, ve, pideVer})` (dónde se puede tirar una zona: la Bombucha
+  de talco y toda nube que tapa); `NoVisto.nubeCortaVista(linea, nube)` (la nube corta el cono del Sigilo; lo pegado se ve) y `NoVisto.esDe(nombre,
+  quien, texto)` (¿la línea de la Mesa es de ese creep?); `CreepAcciones.anuncioTrasDelatar(h, p, hayDuelo)` (¿su anuncio espera a que quede
+  delatado?: zona, ataque con el arma, habilidad dirigida). Puras, en `pruebas.html`. El consumible «Bomba de humo» se llama **«Bola de humo»**
+  (mismo id `cat-bomba-de-humo`); `ITEMS_AL_DIA` (combatiente.js) renombra las copias y pone al día la Varita de niebla y el Virote de humo.

@@ -17,6 +17,9 @@ function visibleParaJugadores(t){
   if(!t || t.oculto) return false;
   if(typeof delatadoToken === 'function' && delatadoToken(t)) return true;   // 🔦 atacó desde ahí (js/82): a la vista, también adentro de una nube (P396)
   if(typeof tapadoPorNiebla === 'function' && tapadoPorNiebla(t)) return false;
+  // ☁ (P417, 2026-11-29) En la pantalla del GM, tapadoPorNiebla no tapa a los creeps (el GM los ve): la nube que los esconde de los jugadores se mira
+  // acá (js/82, nubeLoTapaDeJugadores: en la nube, sin Marcado, sin delatar y sin un personaje pegado).
+  if(soyGM && typeof nubeLoTapaDeJugadores === 'function' && nubeLoTapaDeJugadores(t)) return false;
   if(typeof marcado === 'function' && marcado(t)) return true;
   if(t.tipo === 'creep' && enSigilo(t)) return false;
   if(!nieblaActiva) return true;

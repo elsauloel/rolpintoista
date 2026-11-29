@@ -3545,6 +3545,13 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
       vieja: it => typeof it.detalle === 'string' && /no te quema el terreno incendiado/.test(it.detalle)},
     {id: 'pies-buena-zapatillas-de-levitacion', nombre: 'Zapatillas de levitación', claves: ['detalle'],
       vieja: it => typeof it.detalle === 'string' && /no te quema el terreno incendiado/.test(it.detalle)},
+    // ☁ (P415, dueño, 2026-11-29: «renombrá a Bola de humo»): el consumible se llamaba igual que la habilidad Bomba de humo. Y (P408/P409) dura los
+    // turnos de quien la tira y cae dentro de tu Rango, en una casilla que veas: el texto nuevo.
+    {id: 'cat-bomba-de-humo', nombre: 'Bola de humo', claves: ['nombre', 'detalle'], vieja: it => it.nombre === 'Bomba de humo'},
+    // ☁ (P410, dueño, 2026-11-29: «corregir la frase»): la nube no se mueve sola, pero el vendaval sí la barre. Y el texto nuevo (P408/P409).
+    {id: 'esp-varita-de-niebla', nombre: 'Varita de niebla', claves: ['detalle', 'descripcionNarrativa'],
+      vieja: it => typeof it.descripcionNarrativa === 'string' && /no se va con el viento/.test(it.descripcionNarrativa)},
+    {id: 'virote-de-humo', nombre: 'Virote de humo', claves: ['detalle'], vieja: it => typeof it.detalle === 'string' && /por 2 turnos:/.test(it.detalle)},
   ];
   function ponerAlDiaItemsFabrica(lista){
     if(!Array.isArray(lista) || typeof CATALOGO_BASE === 'undefined') return false;

@@ -475,7 +475,7 @@ function zonaDeHabilidad(msg){
   const t = [...tokens.values()].find(x => x.fichaId === msg.fichaId);
   if(!t){ toast(`${msg.nombre || 'La habilidad'}: tu personaje no tiene token en el mapa, no se dibuja la zona`); return; }
   if(msg.forma === 'cono'){
-    const cono = zonasSigilo(t).cono;
+    const cono = zonasSigilo(t, {area: true}).cono;   // (el cono de un área: la nube no lo corta)
     if(cono.length) guardarTrazoHex(cono, false, {color: '#6EAAFF', grosor: TRAZO_ZONA_GROSOR});
     return;
   }
@@ -583,11 +583,30 @@ async function crearNiebla(centro, radio, msg){
     toast(err.code === 'permission-denied' ? 'No se pudo: faltan publicar las reglas nuevas de Firestore (niebla)' : 'No se pudo poner la niebla');
   }
 }
+// 🎯 Dónde se puede tirar (la Bombucha de talco, 2026-10-19; ☁ la Varita de niebla y la Bola de humo, P409, 2026-11-29: «dentro de tu Rango y que
+// veas»): ZonaDetalle.dondeCae decide qué se mira y ZonaDetalle.dondeCaeAviso arma el aviso. → {yo, rango, ver, ok(h)} (ok avisa y devuelve false).
+function zonaDondeCae(msg){
+  const yo = msg.fichaId ? [...tokens.values()].find(x => x.fichaId === msg.fichaId && (x.tipo === 'creep') === (msg.casteadorTipo === 'creep')) : null;
+  const dc = ZonaDetalle.dondeCae(msg);
+  const rango = yo && dc.rango && typeof rangoDeToken === 'function' ? Math.round(num((rangoDeToken(yo) || {}).rng)) : 0;
+  const ver = !!(yo && dc.ver);
+  const ok = h => {
+    const aviso = ZonaDetalle.dondeCaeAviso({distancia: yo ? distanciaHex(yo, h) : 0, rango, pideVer: ver, ve: ver && celdasVisionDe(yo).includes(nbPack(h.col, h.fila))});
+    if(aviso){ toast(aviso); return false; }
+    return true;
+  };
+  return {yo, rango, ver, ok};
+}
 function zonaPersistenteDeHabilidad(msg){
   const radio = Math.max(1, Math.round(num(msg.radio) || 1));
   if(msg.niebla){
-    elegirDestino(h => crearNiebla(h, radio, msg), `<b>🌫 ${msg.nombre ? esc(msg.nombre) + ': ' : ''}marcá el centro de la niebla</b> <span>clic en el mapa (${Combatiente.areaTxt(radio)}) · Esc o clic derecho cancelan</span>`, true);
-    if(typeof areaPrevia === 'function') areaPrevia(radio, '#8a94a8');
+    const dc = zonaDondeCae(msg);
+    const pedir = () => {
+      elegirDestino(h => { if(!dc.ok(h)){ pedir(); return; } crearNiebla(h, radio, msg); },
+        `<b>🌫 ${msg.nombre ? esc(msg.nombre) + ': ' : ''}elegí dónde cae la nube</b> <span>${dc.rango > 0 ? `a ${dc.rango} o menos de vos (tu Rango), ` : ''}${dc.ver ? 'en una casilla que veas · ' : ''}clic en el mapa (${Combatiente.areaTxt(radio)}) · Esc o clic derecho cancelan</span>`, true);
+      if(typeof areaPrevia === 'function') areaPrevia(radio, '#8a94a8');
+    };
+    pedir();
     return;
   }
   const cfg = {
@@ -620,14 +639,8 @@ function zonaPersistenteDeHabilidad(msg){
     return;
   }
   // Dentro del Rango y a la vista de quien la usa (2026-10-19, la Bombucha de talco: `zonaAlcance: 'rango'`, `zonaSoloVisible`): si no, avisa y la vuelve a pedir.
-  const yoZ = msg.fichaId ? [...tokens.values()].find(x => x.fichaId === msg.fichaId && (x.tipo === 'creep') === (msg.casteadorTipo === 'creep')) : null;
-  const rangoZ = yoZ && msg.zonaAlcance === 'rango' && typeof rangoDeToken === 'function' ? Math.round(num((rangoDeToken(yoZ) || {}).rng)) : 0;
-  const centroOk = h => {
-    if(rangoZ > 0 && distanciaHex(yoZ, h) > rangoZ){ toast(`⚠ Esa casilla queda a ${distanciaHex(yoZ, h)}: tiene que estar dentro de tu Rango (${rangoZ})`); return false; }
-    if(yoZ && msg.zonaSoloVisible && !celdasVisionDe(yoZ).includes(nbPack(h.col, h.fila))){ toast('⚠ Esa casilla no la ves: tiene que estar en tu campo de visión'); return false; }
-    return true;
-  };
-  if(rangoZ > 0 || (yoZ && msg.zonaSoloVisible)){
+  const dcZ = zonaDondeCae(msg), rangoZ = dcZ.rango, centroOk = dcZ.ok;
+  if(rangoZ > 0 || dcZ.ver){
     const pedirZ0 = () => elegirDestino(h => { if(!centroOk(h)){ pedirZ(); return; } crearElementoZona(h, cfg); },
       `<b>🌫 ${msg.nombre ? esc(msg.nombre) + ': ' : ''}elegí dónde cae</b> <span>${rangoZ > 0 ? `a ${rangoZ} o menos de vos (tu Rango), ` : ''}en una casilla que veas · Esc o clic derecho cancelan</span>`);
     const pedirZ = () => { pedirZ0(); if(typeof areaPrevia === 'function') areaPrevia(radio, msg.zonaColor || '#7fbf6a'); };
@@ -1742,7 +1755,7 @@ function lineaPreviewMover(punto){
   objetivosResaltados = new Set([...tokens.entries()].filter(([id, t]) => id !== lp.propioId && set.has(nbPack(t.col, t.fila)) && (!t.oculto || soyGM) && !t.bajoTierra && !tapadoPorNiebla(t)).map(([id]) => id));
   pedirDibujo();
 }
-function conoDeArea(c){ return new Set(zonasSigilo({col: c.col, fila: c.fila, rotacion: num(c.rot)}).cono.map(x => nbPack(x.col, x.fila))); }
+function conoDeArea(c){ return new Set(zonasSigilo({col: c.col, fila: c.fila, rotacion: num(c.rot)}, {area: true}).cono.map(x => nbPack(x.col, x.fila))); }
 // «Por la espalda» (2026-10-03): el atacante está en el punto ciego del defensor — la misma cuña ciega de la visión (VISION_CUNA_CIEGA a cada
 // lado de atrás; las diagonales de atrás sí se ven): pegado, solo el casillero justo de atrás. Y SOLO si el atacante está en sigilo (dueño,
 // 2026-10-03): si el defensor lo puede ver, aunque venga por atrás, se da vuelta para defenderse.

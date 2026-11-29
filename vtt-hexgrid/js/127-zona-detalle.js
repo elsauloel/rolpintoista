@@ -13,11 +13,9 @@ const ZD_ELEM = {fuego: ['fuego', 'al fuego'], hielo: ['hielo', 'al hielo'], ray
   acido: ['ácido', 'al ácido'], luz: ['luz', 'a la luz'], siniestro: ['lo siniestro', 'a lo siniestro'], arcano: ['arcano', 'a lo arcano']};
 
 // Quién la puso, para esta pantalla. → {c (colocador), ct (su token), autor: {nombre, escondido}}
-// ☁ Una nube (`niebla`) guarda quién la puso desde el 2026-11-22 (P259 (3), crearNiebla en js/13); colocadorDe (js/07) no la mira a propósito:
-// su duración se sigue contando por Mantenimientos, no por los turnos de quien la puso.
-function nubeColocador(el){
-  return el && el.niebla && el.zonaCasteadorRef ? {ref: el.zonaCasteadorRef, tipo: el.zonaCasteadorTipo === 'creep' ? 'creep' : 'pj'} : null;
-}
+// ☁ Una nube (`niebla`) guarda quién la puso desde el 2026-11-22 (P259 (3), crearNiebla en js/13); colocadorDe (js/07) no la mira a propósito (la
+// Anulación y el bando de las trampas no miran las nubes), pero desde el 2026-11-29 (P408) su reloj sí cuenta los turnos de quien la puso (relojQuienDe).
+function nubeColocador(el){ return ZonaDetalle.nubeColocador(el); }
 function zonaDetalleAutor(el){
   const c = nubeColocador(el) || (typeof colocadorDe === 'function' ? colocadorDe(el) : null);
   if(!c){

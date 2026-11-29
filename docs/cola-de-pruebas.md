@@ -345,11 +345,23 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   Dudas: P388. La vuelta, «quedó igual». **Visto de paso (no se tocó):** al pasar de ronda, Blanco J1 caído contó 5 turnos de golpe (Turno 16 a 20,
   «Murió»): su ficha tenía Mantenimientos atrasados y al ponerse al día le corrieron todos juntos los turnos para morir. Lo que falta:
   `pruebas-en-el-mapa.md`.
-- **⬜ en cola (siguiente) — ☁ Nubes que tapan: lo decidido el 2026-11-29** (dueño, de `docs/nubes-que-tapan.md`): **P408** la duración de las
+- **✅ hecho (2026-11-29) — ☁ Nubes que tapan: lo decidido el 2026-11-29** (dueño, de `docs/nubes-que-tapan.md`): **P408** la duración de las
   nubes que tapan cuenta por los turnos de quien la puso (como el relojito); **P409** la Varita de niebla y la Bomba de humo consumible, limitadas a tu
   Rango y a una casilla que veas; **P410** corregir la frase de la varita («el humo no se va con el viento»): la nube no se mueve sola pero el vendaval
   la borra; **P412** la nube corta el cono del Sigilo como una pared; **P415** el consumible «Bomba de humo» pasa a llamarse «Bola de humo»;
-  **P264** el anuncio de lo que hace alguien desde una nube sale después de delatarlo, igual en todas las pantallas.
+  **P264** el anuncio de lo que hace alguien desde una nube sale después de delatarlo, igual en todas las pantallas. **Sumada el mismo día, P414**
+  (dueño: «me parece bien la 414. Pintalo de algún color medio rosado, porque ya hay algunas nubes tóxicas violetas»): el gris solo para lo que tapa.
+  *Resultado:* todo aplicado y probado con clics en «Prueba · General» (GM y Jugador 1). **P408**: la nube cuenta los turnos de quien la puso
+  (relojito, sin cero; fuera de combate, por ronda): en combate, la Bola de humo (2) y la Varita de niebla (3) del Jugador 1 bajaron solo al empezar
+  su turno, no al pasar de ronda; la Bola se fue al empezar su segundo turno. **P409**: fuera de Rango, «⚠ Esa casilla queda a 10: tiene que estar
+  dentro de tu Rango (6)»; detrás tuyo, «⚠ Esa casilla no la ves…»; adentro, anda (también para las copias viejas). **P410**: «El humo se queda
+  quieto, salvo que lo barra un vendaval». **P412**: el Hachero mirando a través de la nube no descubrió al Jugador 1 en Sigilo detrás (las zonas de
+  riesgo lo muestran cortado); el cono de un área no se corta. **P414**: la Niebla de confusión (y toda zona llamada niebla, bruma o humo) va rosada.
+  **P415**: «Bola de humo» (mismo id); las copias en fichas, cinturones y creeps se renombran solas al abrirse. **P264**: un creep tapado que ataca,
+  deja una zona o usa una habilidad contra un rival guarda su línea de la Mesa hasta quedar delatado (en un duelo, la marca va antes de crearlo):
+  el Mago · Piromante adentro de la nube, con el Muro de fuego y con Lengua de fuego, salió nombrado igual en la pantalla del GM y en la del Jugador 1.
+  Además, las habilidades Bomba de humo (Asalto y creep) dicen «hasta tu/su próximo turno». **Nueva y aplicada: P417** (en la pantalla del GM, un creep
+  en una nube contaba como visto por los jugadores). Pruebas automáticas 1308/1308. Lo que no se probó con clics, en `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola (primero) — 🕊️ Mensajes privados entre el GM y los jugadores, en los dos sentidos** (dueño, 2026-11-27, notas de la sesión): «que el gm pueda mandar mensajes privados a los jugadores» y «y vice versa» (que un jugador también le pueda mandar uno privado al GM). Revisar si hoy se puede en cada sentido (🕊️, `/m`, `/r`) y por qué no anduvo en la sesión.
   **En pausa (dueño, 2026-11-28):** ya existe (🕊️ y `/m Nombre texto`); «es bastante probable que yo haya visto mal, así que lo volveré a probar y te aviso».
 - **✅ hecho (2026-11-28) — ❤ La barra de vida del token no coincidía con la de la ficha (vida máxima)** (dueño, 2026-11-27, notas de la sesión): «revisar que la barra de hp del token no estaba sincronizada con el hp de la ficha… pasó algo raro con el hp máximo»; y el 2026-11-28: «le aparecía como en 52 después de usar Drenar vida, siendo que… su máximo de vida es 25».

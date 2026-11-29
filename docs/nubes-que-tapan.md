@@ -1,28 +1,29 @@
 # ☁ Las nubes que tapan la vista: cómo funcionan hoy
 
 > Resumen pedido por el dueño (2026-11-23: «quiero saber más o menos cómo funcionarían esas cosas que ocultan la vista. No tengo bien claro las
-> reglas de esa parte»). Armado el 2026-11-29 leyendo el código y los docs; **no se cambió nada**. Las preguntas para decidir están al final y en
-> [`preguntas-abiertas.md`](preguntas-abiertas.md) (P408–P416; y la P264, que sigue a medias).
+> reglas de esa parte»). Armado el 2026-11-29 leyendo el código y los docs. **Puesto al día el mismo 2026-11-29** con lo que decidió el dueño
+> (P408, P409, P410, P412, P414, P415 y P264, aplicadas y probadas con clics; P417, nueva y aplicada). Siguen abiertas la P411, la P413 y la P416
+> (en [`preguntas-abiertas.md`](preguntas-abiertas.md)).
 
 ## Primero, tres cosas distintas que se parecen
 
 | Qué | Qué es | ¿Tapa la vista? |
 |---|---|---|
 | **🌫 Niebla de guerra** | La negrura del mapa que todavía nadie vio (y el gris de lo que ya se vio pero no se mira ahora). La prende el GM en el menú 👁. Es del **mapa**, no de una habilidad. | Sí, pero es otra cosa: depende de lo que ven los personajes (su luz, su vista, las paredes). |
-| **☁ Nubes que tapan** (este documento) | Una mancha **gris** que alguien pone en el piso con un ítem o una habilidad: la Polvareda de la rata, la Bomba de humo, la Varita de niebla, el Virote de humo. | **Sí.** |
-| **☠ Nubes que solo hacen daño** | Nube tóxica, Pedos Tóxicos, Varita de miasma, las trampas de gas (Nube de veneno, Gas adormecedor, Gas somnífero, Bomba de esporas, Niebla de confusión). Verdes o violetas. | **No.** Se ven a través y se ve a quien está adentro. Solo pegan (veneno, sueño, daño). |
+| **☁ Nubes que tapan** (este documento) | Una mancha **gris** que alguien pone en el piso con un ítem o una habilidad: la Polvareda de la rata, la Bomba de humo (habilidad), la Bola de humo (consumible), la Varita de niebla, el Virote de humo. | **Sí.** |
+| **☠ Nubes que solo hacen daño** | Nube tóxica, Pedos Tóxicos, Varita de miasma, las trampas de gas (Nube de veneno, Gas adormecedor, Gas somnífero, Bomba de esporas, Niebla de confusión). Verdes, violetas o **rosadas** (las que se llaman niebla, bruma o humo, P414). | **No.** Se ven a través y se ve a quien está adentro. Solo pegan (veneno, sueño, daño). |
 
 Las nubes que tapan **no hacen daño ni dejan estados**: solo esconden. Y las que hacen daño **no esconden**. Hoy no hay ninguna que haga las dos cosas.
 
 ## Qué crea una nube que tapa
 
-| Nombre | Quién la usa | Dónde cae | Tamaño | Dura | Además |
+| Nombre | Quién la usa | Dónde cae | Tamaño | Dura (los turnos de quien la puso) | Además |
 |---|---|---|---|---|---|
-| **Polvareda** (la rata de El origen) | Creep | A sus pies | Diámetro 3 (7 casillas) | 1 turno | Es la «Bomba de humo» de los creeps con otro nombre: entra en Sigilo y se mueve 3 casillas gratis |
-| **💨 Bomba de humo** (habilidad de creep, choque liviano) | Creep | A sus pies | Diámetro 3 | 1 turno | Entra en Sigilo aunque lo miren y se mueve hasta **3** casillas gratis, sin ataque de oportunidad. 3 SP y 3 No2 |
-| **💨 Bomba de humo** (habilidad del Asalto) | Personaje | A sus pies | Diámetro 3 | 1 turno | Igual, pero se mueve hasta **2** casillas gratis |
-| **Bomba de humo** (consumible del catálogo, 25 de oro) | Cualquiera | Donde elijas | Diámetro 3 | 2 turnos | Nada más: solo la nube (ni Sigilo ni movimiento) |
-| **Varita de niebla** (arma Común, 55 de oro) | Cualquiera | Donde elijas | Diámetro 3 | 3 turnos | Solo la nube. 1 No2 + 1 SP (o 2 No2) |
+| **Polvareda** (la rata de El origen) | Creep | A sus pies | Diámetro 3 (7 casillas) | 1 turno (hasta su próximo turno) | Es la «Bomba de humo» de los creeps con otro nombre: entra en Sigilo y se mueve 3 casillas gratis |
+| **💨 Bomba de humo** (habilidad de creep, choque liviano) | Creep | A sus pies | Diámetro 3 | 1 turno (hasta su próximo turno) | Entra en Sigilo aunque lo miren y se mueve hasta **3** casillas gratis, sin ataque de oportunidad. 3 SP y 3 No2 |
+| **💨 Bomba de humo** (habilidad del Asalto) | Personaje | A sus pies | Diámetro 3 | 1 turno (hasta tu próximo turno) | Igual, pero se mueve hasta **2** casillas gratis |
+| **Bola de humo** (consumible del catálogo, 25 de oro; se llamaba «Bomba de humo», P415) | Cualquiera | Una casilla que veas, dentro de tu Rango (P409) | Diámetro 3 | 2 turnos | Nada más: solo la nube (ni Sigilo ni movimiento) |
+| **Varita de niebla** (arma Común, 55 de oro) | Cualquiera | Una casilla que veas, dentro de tu Rango (P409) | Diámetro 3 | 3 turnos | Solo la nube. 1 No2 + 1 SP (o 2 No2) |
 | **Virote de humo** (para ballesta) | Cualquiera con ballesta | Donde pega o cae el virote | Diámetro 3 | 2 turnos | +1 No2 al dispararlo; el virote además es un disparo normal |
 
 El GM **no puede** poner una nube que tape desde Terreno y Formas: solo sale de estos ítems y habilidades (P416).
@@ -51,18 +52,25 @@ El GM **no puede** poner una nube que tape desde Terreno y Formas: solo sale de 
     te ven…»). Se va solo al salir. Lo ve tu bando y el GM, nunca el rival. Si estás delatado o Marcado, sale en gris («la nube no te oculta»).
 11. **Lo que sí ve adentro:** a quien está **Marcado** (brilla, la nube no lo tapa). La luz que revela (Bombucha de talco, luz flotante) y el «Ve lo
     oculto» **no** ven adentro de la nube: esos sacan del Sigilo, no del humo (P411).
-12. **El Sigilo adentro de la nube**: solo te descubre un rival pegado. Por eso la Bomba de humo es para escaparse: entrás en Sigilo, te movés
-    gratis, y al salir de la nube seguís en Sigilo (y ahí valen las reglas de siempre del cono de los rivales).
+12. **El Sigilo y la nube**: adentro, solo te descubre un rival pegado. Y **la nube corta el cono del Sigilo como una pared** (P412): un rival que
+    mira a través de la nube no descubre al que está detrás (ni adentro), salvo que esté pegado. El cono de un área (Sonic Boom) no se corta: el área
+    le llega igual. Por eso la Bomba de humo es para escaparse: entrás en Sigilo, te movés gratis, y detrás de la nube seguís escondido.
 13. **Los mensajes no te nombran**: si estás tapado, la Mesa y la Crónica dicen «Alguien» o «🎭 Alguien está realizando una acción incierta». Si la
     rata está a la vista cuando tira la Polvareda, sí sale «la rata usó Polvareda»; si no, se ve la nube pero no quién fue. El «🔍 Ver detalle» de la
     nube dice quién la puso y con qué, salvo a quien no ve a quien la puso («Alguien»).
+14. **Lo que delata se anuncia después de delatar** (P264): si un creep tapado ataca, deja una zona o usa una habilidad contra un rival, su línea
+    de la Mesa espera a que quede a la vista y recién ahí sale: lo nombra igual en todas las pantallas. Si cancela o no se delata (por ejemplo,
+    apunta a un aliado), la línea sale igual, con «Alguien» o la acción incierta, también igual en todas.
+15. **Dónde se tira** (P409): la Bola de humo y la Varita de niebla, a una casilla que veas y dentro de tu Rango; si no, el aviso dice por qué y se
+    vuelve a elegir. La Bomba de humo (habilidad) y la Polvareda, a tus pies; el Virote de humo, donde pega o cae el virote.
 
 ## Cuánto dura y cómo se va
 
-- **Cuenta por rondas**: cada «⟳ Pasar de ronda» del GM le saca un turno. La de «1 turno» se va en el **próximo** pase de ronda (P408: puede
-  durar casi nada).
+- **Cuenta los turnos de quien la puso** (P408), con la regla del relojito ⏳: baja uno al empezar el turno de quien la puso, sin cero; la de
+  «1 turno» dura hasta que le vuelva a tocar. Fuera de combate, o si quien la puso no está en el orden de turnos (o cayó), cuenta por ronda (cada
+  «⟳ Pasar de ronda»). Una nube que no guarda quién la puso, por ronda.
 - **Se disipa** con una animación (se abre un poco y se desvanece), no desaparece de golpe. Al aparecer, se abre desde el centro.
-- **El viento**: las nubes **no se mueven** con el viento. Lo que hay son habilidades de viento que **barren** las casillas que tocan: la Ráfaga de
+- **El viento** (P410): las nubes **no se mueven** solas con el viento (la Varita de niebla lo dice: «El humo se queda quieto, salvo que lo barra un vendaval»). Lo que hay son habilidades de viento que **barren** las casillas que tocan: la Ráfaga de
   viento (creep mago), la Varita del vendaval y la Varita de la ráfaga helada. La nube pierde esas casillas y el resto queda; si las pierde todas,
   se borra. Esto vale también para las nubes de daño y el fuego (P410).
 - También la borra la Anulación (contra quien la puso) o el GM a mano.
@@ -70,10 +78,15 @@ El GM **no puede** poner una nube que tape desde Terreno y Formas: solo sale de 
 ## Cómo se ve en el mapa
 
 Una mancha **gris** de borde desparejo, con volutas que se mueven, **encima** de los tokens (por eso tapa), con una línea punteada en el borde exacto
-de sus casillas. Las nubes de daño van **debajo** de los tokens: verde la tóxica, violeta los gases, blanca el talco. Ojo: una zona cualquiera con
-«niebla» o «bruma» en el nombre (por ejemplo la trampa **Niebla de confusión**) también sale gris aunque no tape (P414).
+de sus casillas. Las nubes de daño van **debajo** de los tokens: verde la tóxica, violeta los gases, blanca el talco, y **rosada** la que se llama
+niebla, neblina, bruma o humo pero no tapa (la trampa **Niebla de confusión**; P414, dueño: «pintalo de algún color medio rosado, porque ya hay algunas
+nubes tóxicas violetas»). **El gris es solo para lo que tapa.**
 
-## Preguntas para decidir (P408–P416, y la P264)
+## Preguntas (P408–P417, y la P264)
+
+**Decididas y aplicadas el 2026-11-29:** P408 (turnos de quien la puso), P409 (Rango y a la vista), P410 (la frase del viento), P412 (corta el cono),
+P414 (rosado lo que no tapa), P415 (Bola de humo), P264 (anuncio después de delatar) y P417 (nueva: en la pantalla del GM, un creep en una nube ya no
+cuenta como visto por los jugadores). **Siguen abiertas:** P411, P413 y P416 (esta, al final de la cola). Abajo, el texto original de cada una.
 
 Las mismas, con el detalle, en [`preguntas-abiertas.md`](preguntas-abiertas.md).
 

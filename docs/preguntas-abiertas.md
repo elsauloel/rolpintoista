@@ -1884,6 +1884,7 @@ pasó a decir «Goblin Alquimista ⚡ Muro de fuego…» (lo vio enseguida) y al
 2. Si lo delata: ¿la línea de la Mesa tiene que nombrarlo en todas las pantallas por igual (hoy depende de cuántos segundos tardó cada una en verlo)?
 
 **✅ Decidido (dueño, 2026-11-29): «hacé lo que sugerís»** (el anuncio sale después de delatarlo, igual en todas las pantallas).
+**Aplicada (2026-11-29):** si los jugadores no ven al creep y lo que hace lo delata (`CreepAcciones.anuncioTrasDelatar`: zona, ataque con el arma, habilidad dirigida), la pantalla del GM guarda sus líneas de la Mesa y las manda recién después de escribir la marca de delatado (js/82, `anuncioRetener` / `anuncioSoltar`); en un duelo, la marca se escribe antes de crearlo. Si cancela o no se delata, salen igual (al cancelar, al terminar o al minuto). Probado con clics: el Mago · Piromante adentro de una nube con el Muro de fuego y con Lengua de fuego: la Mesa lo nombró igual en la pantalla del GM y en la del Jugador 1.
 
 
 ### P265 — 🏹 Los arcabuces del catálogo no tienen Recarga: la Maestría en ballestas no les suma (2026-11-21, Claude)
@@ -3951,6 +3952,7 @@ de daño, en cambio, ya pueden contar por los turnos de quien las puso (la Nube 
 **Recomendación:** que la nube cuente como la Nube tóxica: «1 turno» = hasta que le vuelva a tocar a quien la puso. **Alternativa:** dejarlo por rondas.
 
 **✅ Decidido (dueño, 2026-11-29): «sí, vamos con tu sugerencia»** (contar por los turnos de quien la puso).
+**Aplicada (2026-11-29):** el reloj de la nube cuenta los turnos de quien la puso (`ZonaDetalle.nubeColocador`, `relojQuienDe` en vtt-hexgrid/js/07), con la regla del relojito (sin cero; fuera de combate o si no está en el orden, por ronda). Probado con clics: la Bola de humo de 2 y la Varita de niebla de 3 bajaron solo al empezar el turno del Jugador 1; la Bola se fue al empezar su segundo turno.
 
 
 ### P409 ✅ — ☁ La Varita de niebla y la Bomba de humo consumible se tiran a cualquier casilla del mapa (2026-11-29, Claude)
@@ -3959,6 +3961,7 @@ No miran el Rango ni si se ve la casilla (`zonaPersistenteDeHabilidad` con `nieb
 **Recomendación:** dentro de tu Rango y en una casilla que veas, como la Bombucha de talco. **Alternativa:** dejarlo libre.
 
 **✅ Decidido (dueño, 2026-11-29): «hacé lo que sugerís»** (limitarlas a tu Rango y a una casilla que veas).
+**Aplicada (2026-11-29):** `ZonaDetalle.dondeCae` / `dondeCaeAviso` y `zonaDondeCae` (js/13), también para las copias viejas. Probado con clics: «⚠ Esa casilla queda a 10: tiene que estar dentro de tu Rango (6)» y «⚠ Esa casilla no la ves…»; adentro, anda.
 
 
 ### P410 ✅ — 💨 ¿El viento mueve las nubes? (2026-11-29, Claude)
@@ -3969,6 +3972,7 @@ La descripción narrativa de la Varita de niebla dice «El humo no se va con el 
 que la niebla de la varita no la saque el viento.
 
 **✅ Decidido (dueño, 2026-11-29): «corregir la frase»** (el vendaval sí la borra; la nube no se mueve sola).
+**Aplicada (2026-11-29):** «Una varita de corcho que humea sola. El humo se queda quieto, salvo que lo barra un vendaval.» Las copias viejas se ponen al día solas (`ITEMS_AL_DIA`).
 
 
 ### P411 — 🔦 La luz que revela y el «Ve lo oculto» no ven adentro de una nube (2026-11-29, Claude)
@@ -3984,6 +3988,7 @@ Sólidos y las paredes: un rival descubre a uno en Sigilo que está detrás de u
 **Recomendación:** que la nube corte el cono como un Sólido. **Alternativa:** dejarlo (la nube solo esconde a los de adentro).
 
 **✅ Decidido (dueño, 2026-11-29): «correcto»** (la nube corta el cono del Sigilo como una pared).
+**Aplicada (2026-11-29):** `NoVisto.nubeCortaVista` en `zonasSigilo` (js/02): el cono y la alerta se cortan en la nube (lo pegado se ve siempre); los conos de un área (Sonic Boom) no se cortan (`{area: true}`). Probado con clics: el Hachero mirando a través de la nube no descubrió al Jugador 1 en Sigilo detrás de ella.
 
 
 ### P413 — ☁ Adentro se ve a 1, pero se puede atacar hacia afuera (2026-11-29, Claude)
@@ -3991,13 +3996,16 @@ Sólidos y las paredes: un rival descubre a uno en Sigilo que está detrás de u
 Quien está adentro ve solo las casillas pegadas (con la niebla de guerra), pero puede elegir de objetivo a cualquier rival que vea su bando.
 **Recomendación:** dejarlo (el bando se pasa la información y atacar ya delata, P396). **Alternativa:** que desde adentro solo se pueda atacar a 1.
 
-### P414 — ☁ Lo gris que no tapa (2026-11-29, Claude)
+### P414 ✅ — ☁ Lo gris que no tapa (2026-11-29, Claude)
 
 Toda zona con «niebla», «neblina» o «bruma» en el nombre se dibuja gris (`nubeColor`, js/50), igual que la nube que tapa, aunque no tape: la trampa
 **Niebla de confusión** (violeta en el catálogo de trampas) sale gris. Una zona llamada «humo» sale con el color del humo y tampoco tapa.
 **Recomendación:** el gris, solo para las nubes que tapan; la Niebla de confusión y las zonas con esos nombres, violeta. **Alternativa:** dejarlo.
 
 **Dueño (2026-11-29):** «no lo entiendo» — se le explicó; esperando respuesta.
+
+**✅ Decidido (dueño, 2026-11-29): «me parece bien la 414. Pintalo de algún color medio rosado, porque ya hay algunas nubes tóxicas violetas».**
+**Aplicada (2026-11-29):** el gris queda solo para las nubes que tapan (el elemento `niebla`). Una zona nunca tapa: la que se llama niebla, neblina, bruma o humo (la Niebla de confusión) va **rosada** (`NUBE_ROSA`, js/50; también sus bocanadas al aparecer, js/112). Se sumó «humo» a propósito: una zona que se llama así tampoco tapa, y el gris oscuro también se confundía.
 
 
 ### P415 ✅ — 💨 Dos «Bomba de humo» distintas (2026-11-29, Claude)
@@ -4007,6 +4015,7 @@ nube) se llaman igual y hacen cosas distintas.
 **Recomendación:** renombrar el consumible («Bola de humo» o «Granada de humo»). **Alternativa:** dejar los dos nombres.
 
 **✅ Decidido (dueño, 2026-11-29): «renombrá a Bola de humo»** (el consumible).
+**Aplicada (2026-11-29):** «Bola de humo» en `comun/catalogo.js` (mismo id, `cat-bomba-de-humo`). Las copias que ya están en fichas, cinturones y creeps se renombran solas al abrirse (`Combatiente.ponerAlDiaItemsFabrica`); las que estén en el stock de una tienda ya armada quedan con el nombre viejo hasta que se vuelva a generar.
 
 
 ### P416 — ☁ Una nube de escena puesta por el GM (2026-11-29, Claude)
@@ -4017,3 +4026,11 @@ sale de ítems y habilidades.
 **Alternativa:** no hace falta (se usa una Varita de niebla).
 
 **Dueño (2026-11-29):** «por ahora no. Ponelo al final de la cola y te digo».
+
+### P417 ✅ — ☁ En la pantalla del GM, un creep adentro de una nube contaba como «a la vista de los jugadores» (2026-11-29, Claude)
+
+Visto al programar la P264. `visibleParaJugadores` (vtt-hexgrid/js/29), que usa la pantalla del GM para decidir qué saben los jugadores de un creep
+(marcarlo «revelado», el anuncio de un consumible, la tarjeta de su turno, darse vuelta, el registro), no miraba las nubes: en la pantalla del GM la
+nube no tapa a los creeps (el GM los ve). Entonces un creep escondido en una nube contaba como visto.
+**Recomendación (aplicada, «elegí lo recomendado»):** que cuente la nube, con la misma regla que ven los jugadores (en la nube, sin Marcado, sin delatar
+y sin un personaje o invocación pegado): `nubeLoTapaDeJugadores` (js/82). **Alternativa:** dejarlo como estaba.

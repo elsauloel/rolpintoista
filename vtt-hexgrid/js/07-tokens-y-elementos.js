@@ -472,7 +472,9 @@ function colocadorDe(el){
   return null;
 }
 // ⏳ Quién cuenta el reloj (2026-11-28): `relojModo: 'ronda'` → nadie; `relojDe` → ese token; si no, quien la puso (colocadorDe).
-function relojQuienDe(el){ return ZonaDetalle.relojQuien(el, colocadorDe(el)); }
+// ☁ Una nube que tapa (P408, dueño, 2026-11-29: «sí, vamos con tu sugerencia»): también cuenta los turnos de quien la puso (ZonaDetalle.nubeColocador).
+// No va adentro de colocadorDe a propósito: esa la usan también la Anulación y el bando de las trampas, que no miran las nubes.
+function relojQuienDe(el){ return ZonaDetalle.relojQuien(el, colocadorDe(el) || ZonaDetalle.nubeColocador(el)); }
 // El token de quien cuenta (en este mapa), o null.
 function relojTokenDe(c){
   if(!c) return null;

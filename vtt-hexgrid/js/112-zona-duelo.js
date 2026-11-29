@@ -109,6 +109,7 @@ function zonaDueloBocanadas(color, gris, i){
   if(gris || (typeof NUBE_GRIS !== 'undefined' && color === NUBE_GRIS)) return ['236,239,246', '200,205,216'];
   if(typeof NUBE_HUMO !== 'undefined' && color === NUBE_HUMO) return ['110,110,118', '70,70,78'];
   if(typeof NUBE_TALCO !== 'undefined' && color === NUBE_TALCO) return ['255,255,252', '238,236,228'];
+  if(typeof NUBE_ROSA !== 'undefined' && color === NUBE_ROSA) return ['255,170,210', '232,118,168'];   // ☁ lo que no tapa pero se llama niebla (P414)
   if(typeof NUBE_TOXICA !== 'undefined' && color === NUBE_TOXICA) return i % 3 === 1 ? VIOLETA : VERDE;
   return i % 3 === 1 ? VERDE : VIOLETA;
 }

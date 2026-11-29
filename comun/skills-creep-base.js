@@ -1063,7 +1063,7 @@
   // 💨 Auditada (dueño, 2026-10-26; Choque liviano, «desaparecer en la pelea»: «me gusta mucho al punto de que la pondría en la clase también. Que se mueva
   // hasta 3 casillas gratis»; «3 SP y 3 nitros»): la niebla a sus pies (diámetro 3, 1 turno), Sigilo aunque lo vean y hasta 3 casillas gratis sin
   // oportunidad (vtt-hexgrid/js/57 bombaDeHumo). Cooldown 3.
-  H('Bomba de humo', 'M', 'hd', 'e', 3, {detalle: 'Revienta una bomba de humo a sus pies: una nube de diámetro 3 (7 casillas) por 1 turno, que tapa la vista desde afuera; entra en Sigilo aunque lo estén mirando (el que está pegado, adentro del humo, lo sigue viendo y lo descubre); y se mueve hasta 3 casillas gratis, sin ataques de oportunidad. El combo: en el próximo turno, la puñalada por la espalda.',
+  H('Bomba de humo', 'M', 'hd', 'e', 3, {detalle: 'Revienta una bomba de humo a sus pies: una nube de diámetro 3 (7 casillas) hasta su próximo turno, que tapa la vista desde afuera; entra en Sigilo aunque lo estén mirando (el que está pegado, adentro del humo, lo sigue viendo y lo descubre); y se mueve hasta 3 casillas gratis, sin ataques de oportunidad. El combo: en el próximo turno, la puñalada por la espalda.',
     no2: 3, spCosto: 3, auditada: true, ataqueTxt: 'humo de diámetro 3 a sus pies (1 turno), Sigilo y hasta 3 casillas gratis sin oportunidad', bombaHumo: {radio: 1, turnos: 1, mover: 3}}, 'sigilo,niebla y visión');
   // 🫳 Auditada (dueño, 2026-11-03; Choque liviano, «robar»; la de El origen —el Ladrón y los Ladronzuelos del monte—): pegado al objetivo, su Sigilo
   // contra la Percepción; +2 si viene en sigilo y +2 por la espalda (se suman) (vtt-hexgrid/js/47 roboBono); en sigilo, en secreto. Una unidad al azar del cinturón;

@@ -1871,6 +1871,10 @@ la Mesa dijo «le hizo Shockwave a **Alguien**», el «Ver detalle del duelo» t
 3. ¿O queda así (el jugador se entera del nombre porque «sintió que le pegó a algo»)?
 
 ### P264 — 🔦 Un creep que pone una zona desde la niebla: ¿se lo nombra o no? (2026-11-21, Claude)
+
+> **Retomada (2026-11-29, `docs/nubes-que-tapan.md`):** lo 1 quedó resuelto con la P396 (la A): poner una zona o atacar delata, también desde
+> una nube. Lo 2 sigue abierto. **Recomendación:** que el anuncio salga recién después de delatarlo, así lo nombra igual en todas las pantallas.
+
 Dos reglas tuyas se cruzan. La del 28/10: un creep que afecta a un rival con un área o una zona **queda delatado** (se lo ve en su casilla hasta
 que se mueva o pase la ronda). La del 20/11: lo que hace alguien que no se ve, **no lo nombra**. Probado en el clon con el Goblin Alquimista
 tirando el Muro de fuego desde la niebla: mientras elegía el largo, a los jugadores les salió «🎭 Alguien está realizando una acción incierta»
@@ -3935,3 +3939,58 @@ La Mesa ahora dice siempre de quién es el primer turno. Si los jugadores no lo 
 2. Un personaje escondido (en sigilo) → «▶ Empieza el combate: turno de alguien escondido» (su tarjeta con el nombre la siguen viendo solo los que lo ven).
 **Alternativa:** en el 2, no decir nada de quién es (como ▶ Siguiente, que dice «Pasa el turno»).
 
+
+### P408 — ☁ La nube que tapa cuenta por rondas, no por los turnos de quien la puso (2026-11-29, Claude, al armar `docs/nubes-que-tapan.md`)
+
+Las nubes que tapan (Polvareda, Bomba de humo, Varita de niebla, Virote de humo; `crearNiebla`, vtt-hexgrid/js/13) vencen por Mantenimientos: cada
+«⟳ Pasar de ronda» les saca un turno. La Bomba de humo de 1 turno, usada al final de la ronda, se va en el pase siguiente (casi enseguida). Las zonas
+de daño, en cambio, ya pueden contar por los turnos de quien las puso (la Nube tóxica: «3 turnos, los tuyos»).
+**Recomendación:** que la nube cuente como la Nube tóxica: «1 turno» = hasta que le vuelva a tocar a quien la puso. **Alternativa:** dejarlo por rondas.
+
+### P409 — ☁ La Varita de niebla y la Bomba de humo consumible se tiran a cualquier casilla del mapa (2026-11-29, Claude)
+
+No miran el Rango ni si se ve la casilla (`zonaPersistenteDeHabilidad` con `niebla`, js/13, no pasa por el control que usa la Bombucha de talco).
+**Recomendación:** dentro de tu Rango y en una casilla que veas, como la Bombucha de talco. **Alternativa:** dejarlo libre.
+
+### P410 — 💨 ¿El viento mueve las nubes? (2026-11-29, Claude)
+
+Hoy no se mueven solas: la Ráfaga de viento, la Varita del vendaval y la de la ráfaga helada **barren** las casillas que tocan (la nube pierde esas).
+La descripción narrativa de la Varita de niebla dice «El humo no se va con el viento», y el vendaval sí la saca.
+**Recomendación:** que no se muevan solas (así está) y cambiar esa frase («El humo se queda quieto, salvo que lo sople un vendaval»). **Alternativa:**
+que la niebla de la varita no la saque el viento.
+
+### P411 — 🔦 La luz que revela y el «Ve lo oculto» no ven adentro de una nube (2026-11-29, Claude)
+
+Adentro solo se ve al Marcado. La Bombucha de talco, la luz flotante y el Ve lo oculto sacan del Sigilo, no del humo (`tokenVisiblePorNiebla` mira
+la nube primero, js/03).
+**Recomendación:** dejarlo así: la contra de la nube es estar pegado, Marcar o el viento. **Alternativa:** que la luz que revela deje ver adentro.
+
+### P412 — 🥷 El cono del Sigilo atraviesa las nubes (2026-11-29, Claude)
+
+La nube tapa la vista como una pared (con la niebla de guerra), pero el cono de detección de un rival (`zonasSigilo`, js/02) solo lo cortan los
+Sólidos y las paredes: un rival descubre a uno en Sigilo que está detrás de una nube (afuera de ella) aunque no lo vea.
+**Recomendación:** que la nube corte el cono como un Sólido. **Alternativa:** dejarlo (la nube solo esconde a los de adentro).
+
+### P413 — ☁ Adentro se ve a 1, pero se puede atacar hacia afuera (2026-11-29, Claude)
+
+Quien está adentro ve solo las casillas pegadas (con la niebla de guerra), pero puede elegir de objetivo a cualquier rival que vea su bando.
+**Recomendación:** dejarlo (el bando se pasa la información y atacar ya delata, P396). **Alternativa:** que desde adentro solo se pueda atacar a 1.
+
+### P414 — ☁ Lo gris que no tapa (2026-11-29, Claude)
+
+Toda zona con «niebla», «neblina» o «bruma» en el nombre se dibuja gris (`nubeColor`, js/50), igual que la nube que tapa, aunque no tape: la trampa
+**Niebla de confusión** (violeta en el catálogo de trampas) sale gris. Una zona llamada «humo» sale con el color del humo y tampoco tapa.
+**Recomendación:** el gris, solo para las nubes que tapan; la Niebla de confusión y las zonas con esos nombres, violeta. **Alternativa:** dejarlo.
+
+### P415 — 💨 Dos «Bomba de humo» distintas (2026-11-29, Claude)
+
+La **habilidad** (creep y Asalto: a tus pies, 1 turno, Sigilo y 2 o 3 casillas gratis) y el **consumible** del catálogo (donde quieras, 2 turnos, solo la
+nube) se llaman igual y hacen cosas distintas.
+**Recomendación:** renombrar el consumible («Bola de humo» o «Granada de humo»). **Alternativa:** dejar los dos nombres.
+
+### P416 — ☁ Una nube de escena puesta por el GM (2026-11-29, Claude)
+
+El dueño pensaba la niebla como «una nube que se ponía en el territorio». Hoy el GM no puede poner una nube que tape desde Terreno y Formas: solo
+sale de ítems y habilidades.
+**Recomendación:** sumar «☁ Nube que tapa la vista» a las zonas de Terreno y Formas (con turnos o sin fin), para un pantano, una polvareda del camino.
+**Alternativa:** no hace falta (se usa una Varita de niebla).

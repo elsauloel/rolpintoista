@@ -2565,11 +2565,13 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   escondido → a J1 le salió el cartel, el GM no vio nada; control con 1d4+8 (12) → «se delató», sin cartel. Pruebas automáticas nuevas (1108 en verde).
   Capturas: cola92. Sin probar con clics: zonas, trampas y un creep escondido (en la cola).
 
-- **⬜ en cola (al final, conversación) — ☁ Definir las nubes que tapan la vista** (dueño, 2026-11-23: «yo por niebla pensaba que era tipo una nube
+- **✅ hecho (2026-11-29): resumen en [docs/nubes-que-tapan.md](nubes-que-tapan.md) — ☁ Definir las nubes que tapan la vista** (dueño, 2026-11-23: «yo por niebla pensaba que era tipo una nube
   que se ponía en el territorio… la polvareda o algo así… Todo lo que son nubes, por ejemplo la Polvareda de la rata, quiero saber más o menos cómo
   funcionarían esas cosas que ocultan la vista. No tengo bien claro las reglas de esa parte»). Explicarle cómo funcionan hoy las nubes (Polvareda,
   Bomba de humo, varita de niebla, virote de humo, zonas con nube: qué tapan, quién ve adentro, cuánto duran, el viento) y las preguntas para
   decidir; P264 (el creep que actúa desde una nube) va con esto. La niebla de guerra del mapa ya se le explicó aparte.
+  *Resultado:* cómo funcionan hoy (qué las crea, tamaño, duración, quién ve qué, el viento, atacar desde adentro, lo que no tapa) y las
+  preguntas P408–P416 (más lo que queda de la P264), con recomendación. No se programó nada.
 
 - **✅ hecho (2026-11-24) — Probar: 📺 la tele con el Portal cósmico** (2026-11-23): el Portal trampa de un creep donde quien la puso elige adónde manda, y el
   caso en que lo mueve otra pantalla (un jugador mandando a un creep: paso «portal-mover»). Solo se probó el Glifo (destino fijo), que usa la misma

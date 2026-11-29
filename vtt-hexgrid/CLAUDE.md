@@ -1839,6 +1839,15 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   delatado; invisible; una nube sin nadie de ese bando pegado; sin el ojo del GM; la cuenta pura, `NoVisto.escondidoParaRival`). Lo miran, rival por
   rival, `oportunidadCorte` (también la Vigilancia), `oportunidadEvaluarRuta` (js/02, el aviso sin No2) y `oporNegadaAvisar`: a ese rival ni cartel,
   ni Mesa, ni momento. Reemplaza el «en Sigilo, a nadie» de antes. Probado con clics («Prueba · General», GM y Jugador 1, en los dos sentidos).
+- **☁🔦 Atacar desde una nube te delata, como en la niebla de guerra** (2026-11-29, dueño, P396 la A): la marca «delatado» (js/82: quien crea un
+  duelo contra un rival o deja una zona queda a la vista en su casilla hasta moverse o pasar la ronda) **gana sobre la nube**. Una sola regla:
+  `tapadoPorNiebla(t)` (js/02) devuelve false si `delatadoToken(t)`, y `NoVisto.escondidoParaRival` mira `delatado` antes que `tapado` (lo usa
+  `escondidoParaBando`, js/03). Así, con lo que ya miraba la nube: se lo ve (`tokenVisiblePorNiebla`), se dibuja la animación entera (la de la
+  Transfusión de Drenar vida, flechas, hechizos: cada pantalla la dibuja si ve a los dos), se lo puede elegir de objetivo (`escondidoParaMi`,
+  `NoVisto.elegible`, el brillo de js/13, la línea de tiro de js/32, el Barrido) y da oportunidad (js/17). `visibleParaJugadores` (js/29, la cuenta
+  del GM de qué ven los jugadores) también lo mira primero. Personajes, invocaciones y creeps, en los dos sentidos. Probado con clics en «Prueba ·
+  General» (GM, Jugador 1, Jugador 2): Blanco J1 con Drenar vida desde adentro de un humo contra el Hachero (el GM lo ve y ve el chorro; al moverse
+  vuelve a quedar tapado) y el Tirador desde adentro de un humo contra Blanco J2 (los jugadores lo ven; al ⟳ Pasar de ronda, tapado de nuevo).
 - **Ataque de oportunidad sin No2: no frena, pero avisa** (2026-10-02, pedido del dueño): si el rival del que se aleja NO tiene los No2
   (`!oporPuede`), `oportunidadEvaluarRuta` (js/02; solo en combate, no oculto ni en sigilo, par no usado) lo cuenta sobre el camino hecho y
   `oportunidadPublicarAvisos` publica en la Mesa (`desde: 'alerta-roja'`) «⚔ Fulano se alejó de Mengano: no hay ataque de oportunidad

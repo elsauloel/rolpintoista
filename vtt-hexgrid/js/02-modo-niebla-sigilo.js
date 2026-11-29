@@ -118,6 +118,9 @@ function nieblaSet(){
 }
 function tapadoPorNiebla(t){
   if(!t || !nieblaSet().has(nbPack(t.col, t.fila)) || marcado(t)) return false;
+  // ☁🔦 Atacó desde adentro (P396 la A, 2026-11-29, dueño: «con la nube debería pasar lo mismo» que en la niebla de guerra): la marca de delatado
+  // (js/82) gana sobre la nube: se lo ve en esa casilla hasta que se mueva o pase la ronda. La misma regla que NoVisto.escondidoParaRival.
+  if(typeof delatadoToken === 'function' && delatadoToken(t)) return false;
   if(soyGM ? (t.tipo !== 'pj' || ojoRevelando) : t.tipo !== 'creep') return false;   // solo tapa a los rivales (el GM, como con el sigilo: con el 👁 ve)
   const mio = soyGM ? 'creep' : 'pj';
   for(const x of tokens.values()) if(x !== t && x.tipo === mio && !x.oculto && distanciaHex(x, t) <= 1) return false;

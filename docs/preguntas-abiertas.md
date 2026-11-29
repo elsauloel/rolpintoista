@@ -3766,3 +3766,15 @@ Con la nube debería pasar lo mismo, y más allá de si no se revelara su ubicac
 - **C — dejarlo como está:** la nube tapa todo; el GM se entera por el cuadro del duelo, la Crónica y la Mesa.
 
 **✅ Decidido (dueño, 2026-11-29): la A** (como en la niebla de guerra: atacar desde una nube te delata).
+
+### P397 — ☁ El delatado adentro de una nube: ¿se lo destaca más? (2026-11-29, Claude, al hacer la P396 la A)
+
+Ahora quien ataca desde adentro de una nube queda a la vista en su casilla (como en la niebla de guerra), pero se dibuja **debajo del gris de la
+nube**, como cuando un rival está pegado (P395: adentro se ve a 1): se lo ve, algo velado. Al delatarse aparecen 4,5 s los círculos que laten.
+**Opciones:**
+- **A (recomendada, aplicada) — así:** se lo ve velado por la nube, con los círculos al aparecer. Es lo mismo que pasa adentro de la nube a 1 casilla.
+- **B — con un brillo fijo mientras dura** (como el Marcado adentro de una nube), para que no se pierda en el gris.
+- **C — dibujarlo encima de la nube**, nítido, mientras está delatado.
+
+Elegida la A para avanzar; se cambia si el dueño prefiere otra.
+

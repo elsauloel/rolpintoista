@@ -2278,6 +2278,8 @@ versión parecida en más de una, es candidato a juntar.
   **👁 El ojo es solo para mirar** (2026-11-28, P322): `conValor(leer, poner, valor, f)` / `sinOjo(leer, poner, f)` (corre `f`, sincrónica, con la
   bandera apagada y la vuelve a dejar, aunque falle) y `elegible({propio, maneja, escondido})` (¿se lo puede elegir de objetivo con un clic?, P391).
   El mapa las usa con su `ojoRevelando` (vtt-hexgrid/js/03, `sinOjo`/`escondidoParaMi`).
+  **`escondidoParaRival(o)`** (2026-11-29, P395; P396 la A): ¿escondido para el bando de un rival? `{sigilo, invisible, tapado, delatado, revelado}`;
+  **delatado gana sobre todo** (también sobre la nube: atacar desde una nube te delata, como en la niebla de guerra). Lo usa el mapa (`escondidoParaBando`, js/03).
 - **`zonas-riesgo.js`** (`ZonasRiesgo`, 2026-11-20) — **🕵 las cuentas de las «Zonas de riesgo» de quien está en sigilo** (sin mapa ni Firebase, con
   pruebas): `unir([{cono, alerta}])` → `{cono, alerta}` (el cono de un rival le gana a la alerta de otro), `estado(union, clave)` → 'riesgo' | 'alerta'
   | 'libre', `referencia(seleccion, candidatos)` (de quién se muestran), `camino(union, claves)` → `{corte, alerta}` (como al soltar el token) y

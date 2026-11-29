@@ -137,7 +137,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="editar-item.js"></script>
 <script src="asistente-personaje.js"></script>
 <script src="buscar-estados.js"></script>
-<script src="no-visto.js?v=20261129opor"></script>
+<script src="no-visto.js?v=20261129nube"></script>
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261129rot"></script>
@@ -11119,8 +11119,15 @@ grupo('🥷 Un escondido que se aleja no le da ataque de oportunidad a quien no 
   prueba('lo revelado (Ve lo oculto, una luz que revela) le saca el Sigilo, pero no la invisibilidad ni la nube', () => {
     igual([e({sigilo: true, revelado: true}), e({invisible: true, revelado: true}), e({tapado: true, revelado: true})], [false, true, true]);
   });
-  prueba('delatado (atacó desde ahí): sin Sigilo ni invisibilidad; la nube lo sigue tapando', () => {
-    igual([e({sigilo: true, delatado: true}), e({invisible: true, delatado: true}), e({tapado: true, delatado: true})], [false, false, true]);
+  prueba('delatado (atacó desde ahí) gana sobre todo: sin Sigilo, sin invisibilidad y sin la nube (P396 la A)', () => {
+    igual([e({sigilo: true, delatado: true}), e({invisible: true, delatado: true}), e({tapado: true, delatado: true}),
+      e({tapado: true, sigilo: true, invisible: true, delatado: true})], [false, false, false, false]);
+  });
+  prueba('en el código: la nube del mapa (tapadoPorNiebla) mira «delatado» antes de tapar, y lo que ven los jugadores también', async () => {
+    const [t02, t29] = await Promise.all(['02-modo-niebla-sigilo', '29-accion-incierta']
+      .map(n => fetch(`../vtt-hexgrid/js/${n}.js`, {cache: 'no-store'}).then(r => r.text())));
+    cierto(/function tapadoPorNiebla\(t\)\{[\s\S]{0,500}delatadoToken\(t\)\) return false;[\s\S]{0,200}soyGM \?/.test(t02), 'delatado antes de la nube');
+    cierto(/function visibleParaJugadores\(t\)\{[\s\S]{0,120}delatadoToken\(t\)\) return true;[\s\S]{0,120}tapadoPorNiebla/.test(t29), 'el GM sabe que los jugadores lo ven');
   });
   prueba('en el código: el corte, el aviso sin No2 y la oportunidad negada miran a cada rival con la misma regla', async () => {
     const [t03, t17, t02] = await Promise.all(['03-asistente-trampa', '17-oportunidad', '02-modo-niebla-sigilo']

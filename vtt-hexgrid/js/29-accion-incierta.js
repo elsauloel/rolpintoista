@@ -15,6 +15,7 @@
 // ¿Lo ven los jugadores ahora? (para el mapa del GM, que ve todo: la unión de lo que ven los personajes).
 function visibleParaJugadores(t){
   if(!t || t.oculto) return false;
+  if(typeof delatadoToken === 'function' && delatadoToken(t)) return true;   // 🔦 atacó desde ahí (js/82): a la vista, también adentro de una nube (P396)
   if(typeof tapadoPorNiebla === 'function' && tapadoPorNiebla(t)) return false;
   if(typeof marcado === 'function' && marcado(t)) return true;
   if(t.tipo === 'creep' && enSigilo(t)) return false;

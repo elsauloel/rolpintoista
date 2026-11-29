@@ -3877,7 +3877,13 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   (A recomendada: atacar desde una nube delata, como en la niebla de guerra).
 - **⬜ en cola — 🌀 Barrido / Remolino «contra el aire»** (dueño, 2026-11-29, P394): sin ningún rival visible al lado, que pregunte «No tenés ningún
   rival visible adyacente. ¿Querés ejecutarlo igual?» Sí / No; con Sí, gira igual (y le pega a un escondido que esté al lado, con su duelo aparte).
-- **⬜ en cola (primero) — ☁ Atacar desde una nube te delata, como en la niebla de guerra** (dueño, 2026-11-29, P396 la A).
+- **✅ hecho (2026-11-29) — ☁ Atacar desde una nube te delata, como en la niebla de guerra** (dueño, 2026-11-29, P396 la A).
+  La marca «delatado» (atacó desde ahí: se lo ve en su casilla hasta que se mueva o pase la ronda) ahora gana sobre la nube, con una sola regla común
+  (`tapadoPorNiebla`, js/02, y `NoVisto.escondidoParaRival`): se lo ve, se ve la animación entera, se lo puede elegir de objetivo y da oportunidad.
+  Probado con clics en «Prueba · General» (GM, Jugador 1, Jugador 2): Blanco J1 (con Drenar vida, dada y sacada al final) adentro de un humo contra el
+  Warrior · Hachero → el GM lo ve en su casilla apenas arranca el duelo y ve el chorro de sangre; al moverse una casilla adentro del humo, vuelve a
+  quedar tapado. Al revés: el Rango · Tirador adentro de un humo le dispara a Blanco J2 → J1 y J2 lo ven; al ⟳ Pasar de ronda, tapado de nuevo.
+  Pruebas automáticas: 1273 en verde. Lo que falta ver con clics: `docs/pruebas-en-el-mapa.md` («☁ Atacar desde una nube»). Duda chica: P397.
 - **⬜ en cola (primero, después de la anterior) — ☁ Estado «En la nube» mientras estás parado adentro de una nube que oculta** (dueño, 2026-11-29):
   «cuando aparece esta nube que te hace invisible, como la niebla (no la niebla de guerra), quiero que aparezca entre los estados alterados que estás
   invisible. Puede ser el mismo emoji que para sigilo o el emoji de una nubecita, pero que cuando pongas [el mouse] entre los estados te explique:

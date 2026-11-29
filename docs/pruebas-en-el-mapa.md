@@ -3795,3 +3795,14 @@ Sigilo se aleja de Blanco J1 → al jugador nada; sin Sigilo → le sale. Falta 
 - El aviso «no hay ataque de oportunidad (sin No2)», la **oportunidad negada** (💨 Dash, Salto, dodge roll) y la **Vigilancia**: a quien no lo ve,
   nada.
 - Adentro de una **nube** pegado al rival: la oportunidad sí sale (la nube no lo tapa del que está pegado; P395 3).
+
+## ☁ Atacar desde una nube te delata (2026-11-29, P396 la A)
+
+Probado con clics («Prueba · General», GM, Jugador 1, Jugador 2): Drenar vida de un personaje desde adentro de un humo (el GM lo ve y ve la
+animación; al moverse vuelve a quedar tapado) y una flecha de un creep desde adentro de un humo (los jugadores lo ven; al pasar la ronda, tapado).
+Falta ver con clics:
+- Elegir de objetivo, con un clic, al delatado que sigue adentro de la nube (las cuentas dan que sí; no se hizo el clic).
+- Un delatado adentro de una nube que se aleja de un rival pegado afuera: le sale la oportunidad.
+- Una **invocación** que ataca desde una nube, y una zona que deja alguien desde adentro de una nube (también delatan).
+- Un personaje **en Sigilo e invisible** adentro de una nube que ataca: queda a la vista entero hasta moverse.
+

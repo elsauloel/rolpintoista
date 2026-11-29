@@ -133,11 +133,12 @@ const NoVisto = (() => {
      oportunidad»; P395). Lo mismo que no deja elegirlo de objetivo, mirado desde el bando de ESE rival (el mapa arma los datos):
      o = {sigilo, invisible, tapado (adentro de una nube y sin nadie del bando del rival pegado: a 1 casilla se lo ve), delatado (atacó desde ahí),
      revelado (Ve lo oculto de alguien de ese bando, o una luz que revela, sobre su casilla)} → true / false.
-     La nube tapa aunque esté delatado; delatado le saca el Sigilo y la invisibilidad; lo revelado solo le saca el Sigilo (como al dibujarlo). */
+     Delatado gana sobre todo (P396 la A, 2026-11-29: atacar desde una nube te delata, como en la niebla de guerra): le saca la nube, el Sigilo y la
+     invisibilidad hasta que se mueva o pase la ronda; lo revelado solo le saca el Sigilo (como al dibujarlo). */
   function escondidoParaRival(o){
     if(!o) return false;
-    if(o.tapado) return true;
     if(o.delatado) return false;
+    if(o.tapado) return true;
     return !!(o.invisible || (o.sigilo && !o.revelado));
   }
   const golpeRevela = resultado => resultado === 'pego' || resultado === 'mitad';

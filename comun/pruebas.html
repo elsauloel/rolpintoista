@@ -141,7 +141,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="no-visto.js?v=20261129nubes"></script>
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
-<script src="mensajes.js?v=20261129todos"></script>
+<script src="mensajes.js?v=20261129chats"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -12622,10 +12622,82 @@ grupo('✉ Mensajes secretos');
   });
   const m = (id, de, para, t, leidoPor) => ({id, de, deNombre: de, para, paraNombres: para.map(u => u.toUpperCase()), texto: 'm' + id, cuando: t, leidoPor: leidoPor || [de]});
   const lst = [m('1', 'j1', ['yo'], 100), m('2', 'yo', ['j1', 'gm'], 200), m('3', 'j1', ['yo', 'j2'], 300, ['j1', 'yo']), m('4', 'gm', ['yo'], 50), m('5', 'j1', ['j2'], 400)];
-  prueba('conversaciones: una por persona, de más viejo a más nuevo; lo que mandé va en la de cada uno; lo ajeno no entra', () => {
+  prueba('conversaciones (2026-11-29): de a dos con el uid del otro; un mensaje a varios va a su chat de grupo; lo ajeno no entra', () => {
     const cv = M.conversaciones(lst, 'yo', P);
-    igual(cv.map(c => [c.uid, c.msgs.map(x => x.id).join(','), c.noLeidos]), [['j1', '1,2,3', 1], ['gm', '4,2', 1]]);
+    igual(cv.map(c => [c.clave, c.tipo, c.msgs.map(x => x.id).join(','), c.noLeidos]),
+      [['g:j1,j2,yo', 'grupo', '3', 0], ['g:gm,j1,yo', 'grupo', '2', 0], ['j1', 'dos', '1', 1], ['gm', 'dos', '4', 1]]);
     igual([M.noLeidos(lst, 'yo'), M.sinLeer(lst[2], 'yo'), M.sinLeer(lst[1], 'yo')], [2, false, false]);
+    igual(cv.map(c => c.nombre), ['Blanco J1 (Ana), Blanco J2 (Jugador Dos) y vos', 'Blanco J1 (Ana), GM (Máster) y vos', 'Blanco J1 (Ana)', 'GM (Máster)']);
+    igual(cv[0].uid, cv[0].clave);   // (uid = clave, como antes en las de a dos)
+  });
+  const mg = (id, de, para, t, leidoPor) => ({...m(id, de, para, t, leidoPor), lectores: [de, ...para]});
+  prueba('👥 claveDe: de a dos el otro; de tres o más «g:» con todos ordenados (sea quien sea el que manda); sin mí o solo, nada', () => {
+    igual([M.claveDe(mg('1', 'yo', ['j1'], 1), 'yo'), M.claveDe(mg('1', 'j1', ['yo'], 1), 'yo'), M.claveDe(mg('1', 'j2', ['yo', 'j1'], 1), 'yo'),
+      M.claveDe(mg('1', 'yo', ['j1', 'j2'], 1), 'yo'), M.claveDe(mg('1', 'j1', ['j2'], 1), 'yo'), M.claveDe({de: 'yo', para: ['yo']}, 'yo')],
+      ['j1', 'j1', 'g:j1,j2,yo', 'g:j1,j2,yo', '', '']);
+    igual(M.claveDe({de: 'j1', para: ['yo', 'gm']}, 'yo'), 'g:gm,j1,yo');   // un mensaje viejo sin `lectores`
+    igual([M.uidsDeClave('g:a,b,yo'), M.uidsDeClave('j1'), M.uidsDeClave(M.GRUPO), M.uidsDeClave('')], [['a', 'b', 'yo'], ['j1'], [], []]);
+    igual([M.esClaveGrupo('g:a,b'), M.esClaveGrupo('j1'), M.claveGrupo(['yo', 'b', 'a', 'b'])], [true, false, 'g:a,b,yo']);
+  });
+  prueba('👥 las respuestas en un chat de grupo les llegan a todos y quedan en el mismo chat; el de a dos de antes sigue aparte', () => {
+    const l = [mg('1', 'yo', ['j1', 'j2'], 100), mg('2', 'j2', ['yo', 'j1'], 200), mg('3', 'j1', ['j2', 'yo'], 300, ['j1', 'yo']), mg('4', 'j1', ['yo'], 50)];
+    const cv = M.conversaciones(l, 'yo', P);
+    igual(cv.map(c => [c.clave, c.msgs.map(x => x.id).join(','), c.noLeidos]), [['g:j1,j2,yo', '1,2,3', 1], ['j1', '4', 1]]);
+    igual(M.ultimaConversacion(l, 'yo'), 'g:j1,j2,yo');   // /r responde en el chat
+    igual(M.ultimaConversacion([mg('4', 'j1', ['yo'], 50), mg('5', 'yo', ['j2', 'j1'], 900)], 'yo'), 'j1');   // lo mío no cuenta
+    igual(M.ultimaConversacion([], 'yo'), '');
+    // Lo que mandó otro a los del chat: para cada uno es la misma clave.
+    igual([M.claveDe(l[1], 'j1'), M.claveDe(l[1], 'j2'), M.claveDe(l[1], 'gm')], ['g:j1,j2,yo', 'g:j1,j2,yo', '']);
+  });
+  prueba('👥 el nombre del chat: opcional; si lo tiene, lo usa; si no, «A, B y vos»; limpio y hasta 40 letras', () => {
+    const l = [mg('1', 'yo', ['j1', 'j2'], 100)];
+    const ch = [{miembros: ['j2', 'yo', 'j1'], nombre: 'Los del plan'}, {miembros: ['gm', 'yo', 'j1'], nombre: 'Otro'}];
+    const c = M.conversaciones(l, 'yo', P, ch)[0];
+    igual([c.nombre, c.nombreChat, c.integrantes], ['Los del plan', 'Los del plan', ['Blanco J1 (Ana)', 'Blanco J2 (Jugador Dos)']]);
+    igual(M.conversaciones(l, 'yo', P, [])[0].nombre, 'Blanco J1 (Ana), Blanco J2 (Jugador Dos) y vos');
+    igual([M.nombreChatLimpio('  Los   del plan '), M.nombreChatLimpio('x'.repeat(50)).length, M.nombreChatLimpio(''), M.yVos(['A']), M.yVos(['A', 'B']), M.yVos([])],
+      ['Los del plan', 40, '', 'A y vos', 'A, B y vos', 'vos']);
+    const v = M.convVacia('g:j1,j2,yo', 'yo', P, ch);
+    igual([v.tipo, v.nombre, v.msgs.length, M.convVacia('gm', 'yo', P, []).nombre], ['grupo', 'Los del plan', 0, 'GM (Máster)']);
+  });
+  prueba('👥 idChat: siempre igual para la misma clave, distinto para otra, sin los uids a la vista', () => {
+    const a = M.idChat('g:j1,j2,yo');
+    igual([a === M.idChat('g:j1,j2,yo'), a === M.idChat('g:j1,j2,zz'), /j1|j2/.test(a), M.esIdChat(a), M.esIdChat('abc123')], [true, false, false, true, false]);
+    cierto(/^chat-[0-9a-z]{8,16}$/.test(a), a);
+  });
+  prueba('📋 ultimaLinea: «Vos: …» lo mío; en un grupo, quién lo dijo; de a dos, el texto solo; corta lo largo', () => {
+    const l = [mg('1', 'yo', ['j1', 'j2'], 100), mg('2', 'j2', ['yo', 'j1'], 200), mg('3', 'j1', ['yo'], 300), mg('4', 'yo', ['gm'], 400)];
+    const cv = M.conversaciones(l, 'yo', P), de = k => M.ultimaLinea(cv.find(c => c.clave === k), 'yo', P);
+    igual([de('g:j1,j2,yo'), de('j1'), de('gm')], ['Blanco J2 (Jugador Dos): m2', 'm3', 'Vos: m4']);
+    igual(M.ultimaLinea({tipo: 'dos', ultimo: {de: 'j1', texto: 'x'.repeat(80)}}, 'yo', P, 20), 'x'.repeat(19) + '…');
+    igual(M.ultimaLinea({tipo: 'publico', ultimo: {uid: 'gm', jugador: 'Máster', texto: 'hola'}}, 'yo', P), 'GM (Máster): hola');
+    igual(M.ultimaLinea({tipo: 'dos', ultimo: null}, 'yo', P), '');
+  });
+  prueba('📦 archivar: se esconde hasta que llegue algo más nuevo que lo archivado; la lista en partes (grupos, de a dos, archivadas)', () => {
+    const l = [mg('1', 'yo', ['j1', 'j2'], 100), mg('2', 'j1', ['yo'], 300), mg('3', 'gm', ['yo'], 200)];
+    const cv = M.conversaciones(l, 'yo', P);
+    let arch = M.archivoPoner({}, 'j1', 300);
+    let pt = M.partes(cv, arch);
+    igual([pt.grupos.map(c => c.clave), pt.dos.map(c => c.clave), pt.archivadas.map(c => c.clave)], [['g:j1,j2,yo'], ['gm'], ['j1']]);
+    const cv2 = M.conversaciones([...l, mg('4', 'j1', ['yo'], 301)], 'yo', P);   // llegó algo nuevo: vuelve sola
+    igual(M.partes(cv2, arch).dos.map(c => c.clave), ['j1', 'gm']);
+    igual(M.partes(cv, M.archivoPoner(arch, 'j1', null)).archivadas, []);   // desarchivar
+    igual([M.archivada({clave: 'x', ultima: 5}, {x: 5}), M.archivada({clave: 'x', ultima: 6}, {x: 5}), M.archivada({clave: 'x', ultima: 0}, {}), M.archivada({clave: 'x', ultima: 0}, null)], [true, false, false, false]);
+    const muchas = {}; for(let i = 0; i < 305; i++) muchas['k' + i] = i;
+    const podado = M.archivoPoner(muchas, 'nueva', 1000);
+    igual([Object.keys(podado).length, 'nueva' in podado, 'k0' in podado, 'k304' in podado], [300, true, false, true]);
+  });
+  prueba('🗑 puedeBorrar: lo mío sí (secreto o 📣); lo ajeno no; el GM, todo', () => {
+    igual([M.puedeBorrar({de: 'yo'}, 'yo', false), M.puedeBorrar({de: 'j1'}, 'yo', false), M.puedeBorrar({de: 'j1'}, 'yo', true),
+      M.puedeBorrar({uid: 'yo'}, 'yo', false), M.puedeBorrar({uid: 'j1'}, 'yo', false), M.puedeBorrar(null, 'yo', true), M.puedeBorrar({de: 'yo'}, '', false)],
+      [true, false, true, true, false, false, false]);
+  });
+  prueba('👥 la Mesa y la Crónica de un mensaje de chat: dicen en qué chat y abren ese chat', () => {
+    const x = {...mg('9', 'j1', ['yo', 'j2'], 1), deNombre: 'Ana'};
+    const ch = [{miembros: ['j1', 'j2', 'yo'], nombre: 'Los <del> plan'}];
+    cierto(/👥 en «Los &lt;del&gt; plan»/.test(M.mesaHtml(x, 'yo', P, ch)) && !/👥 en/.test(M.mesaHtml(x, 'yo', P, [])));
+    cierto(/data-mensaje-abrir="g:j1,j2,yo"/.test(M.cronicaHtml('msj:9', x, 0, 9000, P, 'yo')) && /Solo para los del chat/.test(M.cronicaHtml('msj:9', x, 0, 9000, P, 'yo')));
+    cierto(/data-mensaje-abrir="j1"/.test(M.cronicaHtml('msj:9', mg('9', 'j1', ['yo'], 1), 0, 9000, P, 'yo')) && /Solo para vos/.test(M.cronicaHtml('msj:9', mg('9', 'j1', ['yo'], 1), 0, 9000, P, 'yo')));
   });
   prueba('mezclarEnMesa: lo que me llegó y lo que mandé (P285), por hora con las tiradas; lo ajeno no; con la Mesa llena, desde la tirada más vieja que se ve', () => {
     const doc = (id, t) => ({id, data: () => ({cuando: t, desde: 'mapa'})});
@@ -12702,7 +12774,7 @@ grupo('✉ Mensajes secretos');
     cierto(/Tu mensaje secreto para <b>Blanco J1 \(Ana\), GM \(Máster\)/.test(M.mesaHtml({...m('8', 'yo', ['j1', 'gm'], 1)}, 'yo', P)));
     cierto(/<b>GM \(Máster\)<\/b> a todo el grupo/.test(M.publicoHtml({uid: 'gm', jugador: 'Máster', texto: 'hola'}, 'yo', P)));
     cierto(/de <b>Blanco J1 \(Ana\)/.test(M.cronicaHtml('msj:9', x, 0, 9000, P)));
-    igual(M.conversaciones(lst, 'yo', P).map(c => c.nombre), ['Blanco J1 (Ana)', 'GM (Máster)']);
+    igual(M.conversaciones(lst, 'yo', P).filter(c => c.tipo === 'dos').map(c => c.nombre), ['Blanco J1 (Ana)', 'GM (Máster)']);
   });
   prueba('la sugerencia de /m usa el mismo rótulo (una sola regla)', async () => {
     const src = await (await fetch('mensajes.js', {cache: 'no-store'})).text();
@@ -12712,11 +12784,17 @@ grupo('✉ Mensajes secretos');
     const r = await (await fetch('../firebase/firestore.rules', {cache: 'no-store'})).text();
     const bloque = (r.split('match /mensajes/{id}')[1] || '').split('match /mensajes_indice')[0];
     cierto(/allow read: if esMiembro\(c\) && request\.auth\.uid in resource\.data\.lectores;/.test(bloque), 'leer: solo lectores');
-    cierto(/allow delete: if esGM\(c\);/.test(bloque) && !/allow read[^;]*esGM/.test(bloque), 'el GM borra pero no lee');
+    cierto(/allow delete: if esGM\(c\) \|\| \(esMiembro\(c\) && resource\.data\.de == request\.auth\.uid\);/.test(bloque) && !/allow read[^;]*esGM/.test(bloque), 'el GM borra pero no lee; quien lo mandó borra lo suyo');
     cierto(/lectores == \[request\.auth\.uid\]\.concat\(request\.resource\.data\.para\)/.test(bloque) && /existsAfter\(.*mensajes_indice/.test(bloque));
     cierto(/affectedKeys\(\)\.hasOnly\(\['leidoPor'\]\)/.test(bloque));
-    const ind = r.split('match /mensajes_indice/{id}')[1] || '';
-    cierto(/allow read, delete: if esGM\(c\);/.test(ind) && /hasOnly\(\['cuando'\]\)/.test(ind));
+    const ind = (r.split('match /mensajes_indice/{id}')[1] || '').split('match /mensajes_chats')[0];
+    cierto(/allow read: if esGM\(c\);/.test(ind) && /hasOnly\(\['cuando'\]\)/.test(ind) && /mensajes\/\$\(id\)\)\.data\.de == request\.auth\.uid/.test(ind) && /!existsAfter/.test(ind));
+    const chats = (r.split('match /mensajes_chats/{id}')[1] || '').split('match /mensajes_archivo')[0];
+    cierto(/allow read: if esMiembro\(c\) && request\.auth\.uid in resource\.data\.miembros;/.test(chats) && /miembros == resource\.data\.miembros/.test(chats) && /allow delete: if esGM\(c\);/.test(chats), 'chats: solo los del chat');
+    const arch = r.split('match /mensajes_archivo/{uid}')[1] || '';
+    cierto(/allow read: if esMiembro\(c\) && request\.auth\.uid == uid;/.test(arch), 'archivo: solo el dueño');
+    const tir = (r.split('match /tiradas/{id}')[1] || '').split('match /')[0];
+    cierto(/resource\.data\.desde == 'publico' && resource\.data\.uid == request\.auth\.uid/.test(tir), '📣: quien lo mandó lo borra');
   });
   prueba('la Mesa, el registro y la Crónica los usan (mesa.js, mesa-historial.js, registro.js, js/16)', async () => {
     const t = async u => (await fetch(u, {cache: 'no-store'})).text();

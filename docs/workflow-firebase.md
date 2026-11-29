@@ -141,10 +141,25 @@ Todo cuelga de `campanas/{idCampana}`, para que cada campaña tenga lo suyo:
   `{de, deNombre, para: [uid] (1–20), paraNombres, lectores: [de, ...para], texto (≤1000), leidoPor: [uid], cuando}`. **Lo leen solo los
   `lectores`** (quien lo manda y quienes lo reciben; la consulta es `where('lectores', 'array-contains', uid)`): el GM no puede leer lo que se
   mandan dos jugadores. Lo crea quien lo manda (en el mismo lote que su índice, `existsAfter`); quien lo recibe solo se suma a `leidoPor`
-  (`arrayUnion`); nadie lo edita. Lo borra solo el GM.
+  (`arrayUnion`); nadie lo edita. Lo borra el GM y, desde el 2026-11-29 (P419), **quien lo mandó** (lo suyo: se les borra a todos los de la
+  conversación; en el mismo lote borra su línea del índice). **Chats de grupo** (2026-11-29): no hay campo nuevo; la conversación sale de `lectores`
+  (de a dos = el otro; de tres o más = un chat de grupo con todos ellos), así que responder en un chat es mandar a todos los demás del chat.
 - `campanas/{id}/mensajes_indice/{mismo id}` — `{cuando}`, nada más: lo lee y lo borra solo el GM. Sirve para que el GM borre los mensajes **sin
   leerlos** (saca el id de acá y borra `mensajes/<id>` y esta línea): con el 🗑 de la Mesa (todos), con 🆕 Registro nuevo (los de antes del
-  combate anterior, como las tiradas) y al borrar la partida (`index.html`). No se borran solos. Sin estas reglas pegadas, el juego avisa
+  combate anterior, como las tiradas) y al borrar la partida (`index.html`). No se borran solos. Desde el 2026-11-29 también hay líneas `chat-…`
+  (el nombre de un chat de grupo, abajo): el 🗑 las borra junto con su `mensajes_chats/<id>`, el Registro nuevo no. Lo borra también quien borra su
+  propio mensaje (regla: el mensaje era suyo, con `get`, y deja de existir en el mismo lote, `!existsAfter`).
+- `campanas/{id}/mensajes_chats/{chat-…}` — 👥 **el nombre de un chat de grupo** (2026-11-29): `{miembros: [uid] (3–21, ordenados), nombre (≤40,
+  '' = sin nombre), por, cuando}`. El id es un resumen (`Mensajes.idChat`) de los uids, para que el índice no los deje a la vista. Lo leen y lo
+  cambian solo los `miembros` (la consulta es `where('miembros', 'array-contains', uid)`); los miembros no se cambian; lo borra el GM. Se crea junto
+  con su línea `mensajes_indice/<mismo id>`.
+- `campanas/{id}/mensajes_archivo/{uid}` — 📦 **lo que archivó cada uno** (2026-11-29): `{conv: {clave de la conversación: hora del último mensaje
+  al archivarla}, cuando}` (hasta 300). Lo lee y escribe solo su dueño; lo borra él o el GM (al borrar la partida). Sin estas reglas, lo archivado
+  queda en el navegador (`localStorage` `msjArchivo:<partida>:<uid>`).
+- 📌 **Reglas del 2026-11-29 (hay que pegarlas)**: `mensajes` delete (quien lo mandó), `mensajes_indice` delete (quien borra lo suyo) y create
+  (también para `mensajes_chats`), `mensajes_chats`, `mensajes_archivo` y `tiradas` delete (un 📣 lo borra quien lo mandó). Sin pegarlas, lo de antes
+  anda igual (mandar, leer, chats de grupo sin nombre, `/r`) y lo nuevo avisa «faltan pegar las reglas nuevas» (`Mensajes.AVISO_NUEVAS`). Probadas
+  con el emulador de Firestore (29 casos). Sin estas reglas pegadas, el juego avisa
   «Faltan pegar las reglas de Firestore de los mensajes…».
 - 📣 **Mensajes a todo el grupo** (2026-11-24, P285.1): no tienen colección propia. Son una línea de la Mesa, `campanas/{id}/tiradas/{auto}` con
   `desde: 'publico'`, `origen: '📣 Mensaje a todo el grupo'`, el texto en `texto` (≤1000) y sin dados (`rolls: []`, `total: 0`): entran por la

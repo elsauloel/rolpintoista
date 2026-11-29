@@ -1054,8 +1054,14 @@ $('#btn-borrar-definitivo').onclick = async () => {
     estado('Borrando mensajes secretos…');
     try{
       const indice = await base.collection('mensajes_indice').get();
-      await borrarDocumentos(indice.docs.flatMap(d => [base.collection('mensajes').doc(d.id), d.ref]));
+      // 👥 Las líneas «chat-…» son los nombres de los chats de grupo (2026-11-29): se borran de mensajes_chats.
+      await borrarDocumentos(indice.docs.flatMap(d => [base.collection(/^chat-/.test(d.id) ? 'mensajes_chats' : 'mensajes').doc(d.id), d.ref]));
     }catch(err){ console.warn('Mensajes secretos: no se pudieron borrar (¿faltan las reglas?)', err); }
+    // 📦 Lo que archivó cada uno (mensajes_archivo/<uid>, 2026-11-29): uno por miembro. Sin las reglas nuevas no hay nada.
+    try{
+      const ms = await base.collection('miembros').get();
+      await borrarDocumentos(ms.docs.map(d => base.collection('mensajes_archivo').doc(d.id)));
+    }catch(err){ console.warn('Mensajes archivados: no se pudieron borrar (¿faltan las reglas nuevas?)', err); }
     for(const [col, texto] of [['tokens', 'tokens'], ['tiradas', 'tiradas'], ['historial', 'historial del GM'], ['mapa', 'mapa'], ['gm', 'datos del GM'], ['tienda', 'tienda'], ['tiendas', 'tiendas guardadas'], ['ajustes', 'ajustes']]){
       estado(`Borrando ${texto}…`);
       await borrarDocumentos((await base.collection(col).get()).docs.map(d => d.ref));

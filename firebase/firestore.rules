@@ -257,7 +257,8 @@ service cloud.firestore {
         allow update: if esMiembro(c)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deshecha'])
           && request.resource.data.deshecha is string && request.resource.data.deshecha.size() <= 200;
-        allow delete: if esGM(c);
+        // 🗑 (2026-11-29, P419) Un 📣 mensaje a todo el grupo lo puede borrar también quien lo mandó (sus tiradas no).
+        allow delete: if esGM(c) || (esMiembro(c) && resource.data.desde == 'publico' && resource.data.uid == request.auth.uid);
       }
 
       // ✉ Mensajes secretos entre usuarios (comun/mensajes.js, 2026-11-22): {de, deNombre, para: [uid], paraNombres, lectores, texto,
@@ -284,16 +285,53 @@ service cloud.firestore {
           && request.resource.data.leidoPor is list && request.resource.data.leidoPor.size() <= 21
           && request.resource.data.leidoPor.toSet().difference(resource.data.leidoPor.toSet()).hasOnly([request.auth.uid])
           && resource.data.leidoPor.toSet().difference(request.resource.data.leidoPor.toSet()).size() == 0;
-        allow delete: if esGM(c);
+        // 🗑 (2026-11-29, P419) Además del GM, quien lo mandó puede borrar lo suyo (se les borra a todos los del chat).
+        allow delete: if esGM(c) || (esMiembro(c) && resource.data.de == request.auth.uid);
       }
       // ✉ El índice de los mensajes: {cuando}, nada más (ni quién ni qué). Con el mismo id que el mensaje: así el GM los borra sin leerlos.
+      // Desde el 2026-11-29 también hay líneas «chat-…» (el nombre de un chat de grupo, abajo), para que el GM las borre con el 🗑 sin leerlas.
       match /mensajes_indice/{id} {
-        allow read, delete: if esGM(c);
+        allow read: if esGM(c);
+        // 🗑 Quien borra su propio mensaje borra también su línea (en el mismo lote: el mensaje era suyo y deja de existir).
+        allow delete: if esGM(c) || (esMiembro(c)
+          && exists(/databases/$(database)/documents/campanas/$(c)/mensajes/$(id))
+          && get(/databases/$(database)/documents/campanas/$(c)/mensajes/$(id)).data.de == request.auth.uid
+          && !existsAfter(/databases/$(database)/documents/campanas/$(c)/mensajes/$(id)));
         allow create: if esMiembro(c)
           && request.resource.data.keys().hasOnly(['cuando'])
           && request.resource.data.cuando == request.time
-          && existsAfter(/databases/$(database)/documents/campanas/$(c)/mensajes/$(id));
+          && (existsAfter(/databases/$(database)/documents/campanas/$(c)/mensajes/$(id))
+            || existsAfter(/databases/$(database)/documents/campanas/$(c)/mensajes_chats/$(id)));
         allow update: if false;
+      }
+      // 👥 El nombre de un chat de grupo (comun/mensajes.js, 2026-11-29): {miembros: [uid] (3–21, todos los del chat), nombre (≤40), por, cuando}.
+      // Lo leen y lo cambian solo los del chat (el GM no, si no está); los miembros no se cambian. Lo borra el GM (🗑, por el índice, sin leerlo).
+      match /mensajes_chats/{id} {
+        allow read: if esMiembro(c) && request.auth.uid in resource.data.miembros;
+        allow create: if esMiembro(c)
+          && request.resource.data.keys().hasOnly(['miembros', 'nombre', 'por', 'cuando'])
+          && request.resource.data.miembros is list && request.resource.data.miembros.size() >= 3 && request.resource.data.miembros.size() <= 21
+          && request.auth.uid in request.resource.data.miembros
+          && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 40
+          && request.resource.data.por == request.auth.uid
+          && request.resource.data.cuando == request.time;
+        allow update: if esMiembro(c) && request.auth.uid in resource.data.miembros
+          && request.resource.data.keys().hasOnly(['miembros', 'nombre', 'por', 'cuando'])
+          && request.resource.data.miembros == resource.data.miembros
+          && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 40
+          && request.resource.data.por == request.auth.uid
+          && request.resource.data.cuando == request.time;
+        allow delete: if esGM(c);
+      }
+      // 📦 Lo que archivó cada uno (comun/mensajes.js, 2026-11-29): {conv: {clave de la conversación: hora del último mensaje}, cuando}. Solo lo lee y
+      // lo escribe su dueño; lo borra él o el GM (al borrar la partida).
+      match /mensajes_archivo/{uid} {
+        allow read: if esMiembro(c) && request.auth.uid == uid;
+        allow create, update: if esMiembro(c) && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['conv', 'cuando'])
+          && request.resource.data.conv is map && request.resource.data.conv.size() <= 300
+          && request.resource.data.cuando == request.time;
+        allow delete: if esMiembro(c) && (request.auth.uid == uid || esGM(c));
       }
 
       // Fichas de personaje en vivo (ficha-personaje/ficha.html).

@@ -4053,3 +4053,21 @@ Al programar «¿cuenta como escapado?» (cola, «🏃 Un creep que se va por un
    Si vuelve a pasar, anotar qué creep y si el mapa estaba en Combate.
 
 **Dueño (2026-11-29), punto 3:** «quiero que el GM tilde o destilde» (en el reporte de fin de combate, si cuenta como escapado). A la cola. Lo demás queda como se eligió.
+
+### P419 — 🕊️ Varias conversaciones a la vez: lo que se eligió al programarlo (2026-11-29, Claude)
+
+Se programó la propuesta aprobada (P318; la cola, «🕊️ Varias conversaciones a la vez»): chats de grupo, la lista de la paloma en tres partes,
+archivar y borrar lo propio. Quedó así, mientras tanto (lo recomendado):
+1. **Los mensajes viejos a varias personas** (antes se veían repetidos en cada conversación de a dos, con «También para: …») ahora se juntan en el
+   chat de grupo de esas personas. Los de a dos siguen en su conversación de siempre. ¿Bien? **Recomendación:** sí.
+2. **`/r` sin nombre** responde en la conversación del último mensaje que te llegó: si fue en un chat de grupo, les llega a todos los del chat.
+   `/r Nombre texto` sigue yendo solo a esa persona. **Recomendación:** sí.
+3. **El nombre del chat** lo puede poner o cambiar cualquiera del chat, y lo ven solo los del chat. El GM no lo ve si no está, pero **sí ve que existe
+   un chat de grupo** (una línea sin nombres ni texto en el índice que usa para borrar): no sabe quiénes están ni qué se dicen. **Recomendación:** alcanza.
+4. **Borrar lo propio se borra para todos** los de la conversación (el mensaje es uno solo). Vale también para tu 📣 mensaje a todo el grupo (se va de la
+   Mesa de todos). Tus tiradas no. **Recomendación:** sí.
+5. **Archivar también se puede con «📣 Todo el grupo»**, y vuelve sola cuando alguien escribe al grupo. **Recomendación:** sí.
+6. **Lo archivado se guarda en Firebase** (sirve en todas tus compus). Sin las reglas nuevas pegadas, queda solo en ese navegador y lo avisa.
+7. **El 🗑 de la Mesa del GM borra también los nombres de los chats**; el «Registro nuevo» no (así un chat que sigue no pierde el nombre en cada combate).
+8. **`/m` no reconoce «GM» como nombre** (hay que escribir el nombre de la cuenta del GM, o elegirlo en la ventanita). Se vio probando; no se tocó.
+   ¿Sumar «GM» como atajo? **Recomendación:** sí, es chico.

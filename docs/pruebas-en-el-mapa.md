@@ -3910,3 +3910,19 @@ Probado con clics en el mapa del GM (ver la cola). Falta ver con clics:
 - **🏁 Finalizar combate desde GM Tools** con una pregunta sin contestar (tiene que preguntarla antes del reporte, como en el mapa).
 - **Dos pantallas del GM** abiertas: contestar en una y que en la otra se cierre el cartel.
 - **▶ Avanzar** hasta publicar de verdad con un creep «Escapó 🌀» (no se publicó a propósito): que la lista se vacíe y el combate siguiente no lo traiga.
+
+
+## 🕊️ Varias conversaciones a la vez, después de pegar las reglas (2026-11-29, P419)
+
+Probado con clics en «Prueba · General» con GM, J1, J2 y J3 (con las reglas viejas publicadas): el chat de grupo (J1 a J2 y J3), la respuesta con
+`/r` que les llega a los dos, el aviso «👥 … escribió en el chat de grupo», la lista en tres partes con sus numeritos, archivar (en el navegador) y que
+vuelva sola al llegar algo, el GM que no ve el chat de los jugadores, el GM que borra un mensaje suyo y un 📣, y que sin las reglas nuevas ponerle nombre
+y borrar lo propio avisen. Falta ver con clics **después de pegar las reglas**:
+- **Ponerle nombre** a un chat («Los del plan») desde la cabecera y desde la ventanita de mandar; que lo vean los otros del chat (lista, aviso, Mesa
+  «👥 en «Los del plan»») y que lo cambie otro del chat.
+- **Un jugador borra un mensaje suyo** (secreto y 📣) y se les va a los demás; que no pueda borrar uno ajeno (no le sale el tacho).
+- **Archivar en una compu y verlo archivado en otra** (o en otra pestaña) con la misma cuenta.
+- El **🗑 de la Mesa del GM** borra también los nombres de los chats; el **Registro nuevo** no.
+- **Borrar la partida** con chats con nombre y algo archivado (que no quede nada).
+- La **ficha** suelta (se vio el mapa y GM Tools).
+

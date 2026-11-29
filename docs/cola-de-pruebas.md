@@ -3359,7 +3359,15 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   que te escribió. Probado con clics en «Claude · pruebas 2».
 - **✅ respondida (dueño, 2026-11-24; aplicada la parte que cambiaba, arriba) — 🕊️ Responder P318: los ajustes de los mensajes** (2026-11-24): lo público que vive en la Mesa (se borra como las tiradas), Crónica +
   aviso en el mapa, el «leído» de lo público por navegador, `/r`, lo mío en la Mesa, el aviso de 7 s. Ver `docs/preguntas-abiertas.md`.
-- **⬜ en cola (propuesta aprobada por el dueño el 2026-11-24, ver P318) — 🕊️ Varias conversaciones a la vez: programar** — (a) un mensaje a varios
+- **✅ hecho (2026-11-29) — 🕊️ Varias conversaciones a la vez: programar** — *Resultado:* (a) un secreto a dos o más personas va a un **chat de
+  grupo** con todos ellos («Blanco J2, Blanco J3 y vos»); las respuestas (también `/r`) les llegan a todos; nombre opcional que cualquiera del chat
+  puede poner («✎ Ponerle nombre», o al mandar). El GM no ve un chat en el que no está. (b) La paloma: «📣 Todo el grupo», «👥 Chats de grupo» y
+  «🔒 De a dos», cada uno con su numerito y su última línea, lo más reciente arriba; «＋ Nuevo». (c) «📦 Archivar» (cada uno para sí, también el
+  📣): se esconde hasta que llega algo nuevo; abajo «▸ Archivadas (N)». (d) 🗑 al pasar el mouse por un mensaje propio (o cualquiera, el GM): se
+  les borra a todos; también el 📣 propio. Los mensajes viejos a varios pasan a su chat de grupo. **Reglas nuevas: hay que pegarlas** (sin ellas, los
+  chats de grupo andan sin nombre; archivar queda solo en ese navegador; borrar lo propio avisa «faltan pegar las reglas»). Probado con clics en
+  «Claude · pruebas 2» («Prueba · General») con GM, J1, J2 y J3; las reglas, con el emulador. Lo que falta: `docs/pruebas-en-el-mapa.md`. Dudas: P419.
+  Pedido y propuesta originales: — (a) un mensaje a varios
   arma un chat de grupo de verdad (nombre opcional; las respuestas les llegan a todos); (b) la lista en tres partes: 📣 Todo el grupo · 👥 chats
   de grupo · 🔒 de a dos, cada una con su numerito; (c) archivar (cada uno para sí, hasta que llegue algo nuevo; «▸ Archivadas»); (d) **un
   jugador puede borrar lo suyo** (dueño: «diría que sí»); el GM sigue pudiendo borrar todo; no se puede salir de un chat de grupo por ahora.

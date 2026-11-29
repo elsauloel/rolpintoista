@@ -298,7 +298,8 @@ function mesaRender(docs){
       div.className = 'mesa-tirada mesa-sistema ' + (t.desde === 'publico' ? 'mesa-publico' : 'mesa-mensaje' + (mio ? ' mesa-mensaje-mio' : '')) + (nueva ? ' nueva' : '');
       div.title = t.desde === 'publico' ? 'Mensaje a todo el grupo: tocá para abrir la conversación del grupo' : 'Mensaje secreto: tocá para abrir la conversación y responder';
       div.innerHTML = t.desde === 'publico' ? Mensajes.publicoHtml(t, yoUid) : Mensajes.mesaHtml(t, yoUid);
-      div.addEventListener('click', () => Mensajes.abrirConversacion(t.desde === 'publico' ? Mensajes.GRUPO : mio ? (t.para || [])[0] : t.de));
+      // 👥 La conversación del mensaje (de a dos o el chat de grupo, 2026-11-29: Mensajes.claveDe).
+      div.addEventListener('click', () => Mensajes.abrirConversacion(t.desde === 'publico' ? Mensajes.GRUPO : (Mensajes.claveDe(t, yoUid) || (mio ? (t.para || [])[0] : t.de))));
       if(nueva) setTimeout(() => div.classList.remove('nueva'), 1500);
       cuerpo.appendChild(div);
       return;

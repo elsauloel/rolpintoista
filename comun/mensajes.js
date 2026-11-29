@@ -22,6 +22,9 @@
    ========================================================= */
 const Mensajes = (() => {
   const TEXTO_MAX = 1000, PARA_MAX = 20, CRONICA_MS = 20000;
+  // Lo nuevo del 2026-11-29 (chats de grupo con nombre, archivar en todas tus compus, borrar lo tuyo) necesita reglas nuevas: sin ellas, lo de antes
+  // anda igual y esto avisa.
+  const AVISO_NUEVAS = '🕊️ Para esto faltan pegar las reglas nuevas de Firestore de los mensajes (el nombre de los chats de grupo, archivar en todas tus compus y borrar lo tuyo): avisale al dueño de la partida que las pegue en la consola de Firebase (firebase/firestore.rules). Lo demás de los mensajes anda igual.';
   const AVISO_REGLAS = '🕊️ Faltan pegar las reglas de Firestore de los mensajes: avisale al dueño de la partida que las pegue en la consola de Firebase (firebase/firestore.rules). Hasta entonces no se pueden mandar ni leer.';
   const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -188,20 +191,104 @@ const Mensajes = (() => {
   // Los públicos de otros que llegaron después de `visto` (ms).
   const publicosNoLeidos = (pubs, yo, visto) => (pubs || []).filter(m => m && m.uid !== yo && ms(m.cuando) > (Number(visto) || 0)).length;
   const sinLeer = (m, yo) => !!(m && m.de !== yo && Array.isArray(m.para) && m.para.includes(yo) && !(Array.isArray(m.leidoPor) && m.leidoPor.includes(yo)));
-  // Las conversaciones de `yo`: una por persona. Lo que mandé va en la de cada destinatario; lo que me mandaron, en la de quien lo mandó.
-  // → [{uid, nombre, msgs (de más viejo a más nuevo), noLeidos, ultima}] (la de lo más reciente primero).
-  function conversaciones(lista, yo, pers){
-    const conv = new Map();
-    const de = (uid, alt) => { if(!conv.has(uid)) conv.set(uid, {uid, nombre: nombreDe(uid, pers, alt), msgs: [], noLeidos: 0, ultima: 0}); return conv.get(uid); };
+  /* 👥 Chats de grupo, archivar y borrar lo propio (2026-11-29, cola «🕊️ Varias conversaciones a la vez», propuesta aprobada el 2026-11-24, P318, P419).
+     Una conversación es el grupo de personas que lee el mensaje (`lectores`): de a dos, la clave es el uid del otro (como siempre); de tres o más,
+     un chat de grupo con clave «g:» + los uids ordenados. Así un mensaje a varios y sus respuestas (a todos los del chat) quedan juntos. */
+  const participantes = m => !m ? [] : [...new Set((Array.isArray(m.lectores) && m.lectores.length ? m.lectores : [m.de, ...(m.para || [])]).filter(Boolean))];
+  const claveGrupo = uids => 'g:' + [...new Set((uids || []).filter(Boolean))].sort().join(',');
+  const esClaveGrupo = k => /^g:/.test(String(k || ''));
+  // Los uids de una clave: de a dos, el otro; de grupo, todos (con uno mismo); el 📣, ninguno.
+  const uidsDeClave = k => esClaveGrupo(k) ? k.slice(2).split(',').filter(Boolean) : (k && k !== GRUPO ? [k] : []);
+  // La conversación de un mensaje para `yo`: '' si no estoy (o si no hay nadie más).
+  function claveDe(m, yo){
+    const ps = participantes(m);
+    if(!ps.includes(yo)) return '';
+    const otros = ps.filter(u => u !== yo);
+    return otros.length === 0 ? '' : otros.length === 1 ? otros[0] : claveGrupo(ps);
+  }
+  // El id del documento del nombre de un chat (`mensajes_chats/<id>`): un resumen de la clave, para no dejar los uids a la vista en el índice del GM.
+  function idChat(clave){
+    const str = String(clave || '');
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for(let i = 0; i < str.length; i++){ const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 'chat-' + (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36);
+  }
+  const esIdChat = id => /^chat-/.test(String(id || ''));
+  // «A, B y vos» (o «A y vos»).
+  const yVos = nombres => (nombres || []).length ? nombres.join(', ') + ' y vos' : 'vos';
+  // El nombre que se le puso a un chat (de `chats` = [{miembros, nombre}]), o ''.
+  const nombreChatDe = (clave, chats) => { const c = (chats || []).find(x => x && Array.isArray(x.miembros) && claveGrupo(x.miembros) === clave); return c ? String(c.nombre || '').trim() : ''; };
+  // El nombre de un chat al ponérselo: sin espacios de más, hasta 40 letras ('' = sin nombre).
+  const nombreChatLimpio = t => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  // Las conversaciones de `yo`: una por grupo de personas (de a dos o de grupo). → [{uid (= clave), clave, tipo: 'dos'|'grupo', otros, integrantes,
+  // nombreChat, nombre, msgs (de más viejo a más nuevo), noLeidos, ultima, ultimo}] (lo más reciente primero). `chats`: los nombres puestos.
+  function conversaciones(lista, yo, pers, chats){
+    const conv = new Map(), alt = {};
     (lista || []).forEach(m => {
       if(!m) return;
-      if(m.de === yo) (m.para || []).forEach((u, i) => de(u, (m.paraNombres || [])[i]).msgs.push(m));
-      else if((m.para || []).includes(yo)){ const c = de(m.de, m.deNombre); c.msgs.push(m); if(sinLeer(m, yo)) c.noLeidos++; }
+      if(m.de && m.deNombre) alt[m.de] = alt[m.de] || m.deNombre;
+      (m.para || []).forEach((u, i) => { if((m.paraNombres || [])[i]) alt[u] = alt[u] || m.paraNombres[i]; });
+      const k = claveDe(m, yo);
+      if(!k) return;
+      if(!conv.has(k)) conv.set(k, {uid: k, clave: k, tipo: esClaveGrupo(k) ? 'grupo' : 'dos', otros: esClaveGrupo(k) ? uidsDeClave(k).filter(u => u !== yo) : [k], msgs: [], noLeidos: 0, ultima: 0});
+      const c = conv.get(k);
+      c.msgs.push(m);
+      if(sinLeer(m, yo)) c.noLeidos++;
     });
     const lst = [...conv.values()];
-    lst.forEach(c => { c.msgs.sort((a, b) => ms(a.cuando) - ms(b.cuando)); c.ultima = c.msgs.length ? ms(c.msgs[c.msgs.length - 1].cuando) : 0; });
+    lst.forEach(c => {
+      c.msgs.sort((a, b) => ms(a.cuando) - ms(b.cuando));
+      c.ultimo = c.msgs[c.msgs.length - 1] || null;
+      c.ultima = c.ultimo ? ms(c.ultimo.cuando) : 0;
+      nombrarConv(c, pers, chats, alt);
+    });
     return lst.sort((a, b) => b.ultima - a.ultima);
   }
+  function nombrarConv(c, pers, chats, alt){
+    c.integrantes = c.otros.map(u => nombreDe(u, pers, (alt || {})[u])).sort((a, b) => a.localeCompare(b, 'es'));
+    c.nombreChat = c.tipo === 'grupo' ? nombreChatDe(c.clave, chats) : '';
+    c.nombre = c.tipo === 'grupo' ? (c.nombreChat || yVos(c.integrantes)) : c.integrantes[0] || '?';
+    return c;
+  }
+  // Una conversación vacía (para abrir una que todavía no tiene mensajes).
+  const convVacia = (clave, yo, pers, chats) => nombrarConv({uid: clave, clave, tipo: esClaveGrupo(clave) ? 'grupo' : 'dos',
+    otros: esClaveGrupo(clave) ? uidsDeClave(clave).filter(u => u !== yo) : [clave], msgs: [], noLeidos: 0, ultima: 0, ultimo: null}, pers, chats);
+  // La línea con lo último de una conversación: «Vos: …» / en un grupo «Fulano: …» / de a dos, el texto solo.
+  function ultimaLinea(c, yo, pers, max){
+    const m = c && c.ultimo;
+    if(!m) return '';
+    const de = m.de !== undefined ? m.de : m.uid;
+    const quien = de === yo ? 'Vos: ' : (c.tipo === 'dos' ? '' : nombreDe(de, pers, m.deNombre || m.jugador) + ': ');
+    const t = quien + String(m.texto || '').replace(/\s+/g, ' ').trim(), tope = max || 60;
+    return t.length > tope ? t.slice(0, tope - 1) + '…' : t;
+  }
+  // 📦 Archivar (cada uno para sí): `archivo` = {clave: la hora del último mensaje cuando se archivó}. Queda escondida mientras no llegue nada más
+  // nuevo que eso; al llegar algo, vuelve sola. (Se guarda la hora del último mensaje y no «ahora», así un reloj corrido no esconde lo que llega.)
+  const archivada = (c, archivo) => !!(c && c.ultima > 0 && archivo && Object.prototype.hasOwnProperty.call(archivo, c.clave) && c.ultima <= (Number(archivo[c.clave]) || 0));
+  // La lista de la paloma en partes: 👥 los chats de grupo, 🔒 los de a dos, y las archivadas aparte (cada una, lo más reciente arriba).
+  function partes(convs, archivo){
+    const out = {grupos: [], dos: [], archivadas: []};
+    (convs || []).forEach(c => { if(archivada(c, archivo)) out.archivadas.push(c); else (c.tipo === 'grupo' ? out.grupos : out.dos).push(c); });
+    return out;
+  }
+  // El archivo al día: sin las claves que ya no hacen falta (tope de 300, las más nuevas).
+  function archivoPoner(archivo, clave, hora){
+    const a = {...(archivo || {})};
+    if(hora === null) delete a[clave]; else a[clave] = Number(hora) || 0;
+    const ks = Object.keys(a);
+    if(ks.length > 300) ks.sort((x, y) => a[x] - a[y]).slice(0, ks.length - 300).forEach(k => delete a[k]);
+    return a;
+  }
+  // La conversación del último mensaje secreto que me llegó (la de `/r`): '' si no me llegó ninguno.
+  function ultimaConversacion(lista, yo){
+    let k = '', t = -1;
+    (lista || []).forEach(m => { if(m && m.de !== yo && participantes(m).includes(yo) && ms(m.cuando) >= t){ t = ms(m.cuando); k = claveDe(m, yo); } });
+    return k;
+  }
+  // 🗑 ¿Puedo borrar este mensaje? El propio, siempre (P419); el GM, cualquiera que vea. `m` secreto ({de}) o 📣 ({uid}).
+  const puedeBorrar = (m, yo, gm) => !!(m && yo && (gm || (m.de !== undefined ? m.de : m.uid) === yo));
   const noLeidos = (lista, yo) => (lista || []).filter(m => sinLeer(m, yo)).length;
   // Las filas de la Mesa con los mensajes secretos que puedo ver (los que ME llegaron y los que mandé: P285, 2026-11-24), mezcladas por hora con
   // las tiradas (que vienen de la más nueva a la más vieja). Si la Mesa ya muestra su tope de tiradas, solo los mensajes desde la más vieja que se
@@ -218,14 +305,17 @@ const Mensajes = (() => {
   const tambienPara = (m, yo, pers) => (m.para || []).map((u, i) => u === yo ? null : nombreDe(u, pers, (m.paraNombres || [])[i])).filter(Boolean);
   const paraTxt = (m, pers) => (m.para || []).map((u, i) => nombreDe(u, pers, (m.paraNombres || [])[i])).join(', ');
   // La fila de la Mesa de un mensaje secreto: uno que me llegó o uno que mandé yo. `pers` (Mensajes.personas): para nombrar con el rótulo.
-  function mesaHtml(t, yo, pers){
+  // `chats`: los nombres puestos a los chats de grupo (si el mensaje es de uno con nombre, se dice en cuál).
+  function mesaHtml(t, yo, pers, chats){
+    const k = claveDe(t, yo), nc = esClaveGrupo(k) ? nombreChatDe(k, chats) : '';
+    const en = nc ? ` <span class="msj-mesa-chat">👥 en «${e(nc)}»</span>` : '';
     if(t.de === yo){
-      return `<div class="msj-mesa-tit">🕊️ Tu mensaje secreto para <b>${e(paraTxt(t, pers) || '?')}</b></div>` +
+      return `<div class="msj-mesa-tit">🕊️ Tu mensaje secreto para <b>${e(paraTxt(t, pers) || '?')}</b>${en}</div>` +
         `<div class="msj-mesa-txt">${e(t.texto)}</div>` +
         `<div class="msj-mesa-pie">🔒 Solo lo ven ustedes · tocá para abrir la conversación</div>`;
     }
     const otros = tambienPara(t, yo, pers);
-    return `<div class="msj-mesa-tit">🕊️ Mensaje secreto de <b>${e(nombreDe(t.de, pers, t.deNombre))}</b></div>` +
+    return `<div class="msj-mesa-tit">🕊️ Mensaje secreto de <b>${e(nombreDe(t.de, pers, t.deNombre))}</b>${en}</div>` +
       `<div class="msj-mesa-txt">${e(t.texto)}</div>` +
       `<div class="msj-mesa-pie">🔒 Solo lo ves vos${otros.length ? ` (y ${e(otros.join(', '))})` : ''} · tocá para responder</div>`;
   }
@@ -236,14 +326,14 @@ const Mensajes = (() => {
       `<div class="msj-mesa-pie">👥 Lo ven todos los de la partida · tocá para abrir la conversación del grupo</div>`;
   }
   // La tarjeta de la Crónica (el mapa la redibuja cada medio segundo: las animaciones arrancan en negativo según la edad, así no vuelven a empezar).
-  function cronicaHtml(k, m, edad, queda, pers){
+  function cronicaHtml(k, m, edad, queda, pers, yoUid){
     const d = -Math.max(0, Number(edad) || 0) + 'ms';
-    return `<div class="msj-cronica" data-mensaje-abrir="${e(m.de)}" data-mensaje-clave="${e(k)}" style="animation-delay:${d},${d};opacity:${queda < 1500 ? Math.max(0.15, queda / 1500) : 1}">
+    return `<div class="msj-cronica" data-mensaje-abrir="${e(claveDe(m, yoUid) || m.de)}" data-mensaje-clave="${e(k)}" style="animation-delay:${d},${d};opacity:${queda < 1500 ? Math.max(0.15, queda / 1500) : 1}">
       <button type="button" class="momento-x" data-momento-cerrar="${e(k)}" title="Cerrar (el mensaje queda en el 🕊️)">✕</button>
       <div class="msj-cronica-tit">🕊️ ¡Mensaje secreto!</div>
       <div class="msj-cronica-de">de <b>${e(nombreDe(m.de, pers, m.deNombre))}</b></div>
       <div class="msj-cronica-txt">${e(m.texto)}</div>
-      <div class="msj-cronica-pie">🔒 Solo para vos · tocá para responder</div>
+      <div class="msj-cronica-pie">🔒 ${esClaveGrupo(claveDe(m, yoUid)) ? 'Solo para los del chat' : 'Solo para vos'} · tocá para responder</div>
     </div>`;
   }
 
@@ -252,6 +342,10 @@ const Mensajes = (() => {
   const msgs = new Map();
   const pubs = new Map();   // 📣 los mensajes a todo el grupo (líneas `publico` de la Mesa)
   let primeraPub = true;
+  const chats = new Map();   // 👥 los nombres de los chats de grupo en los que estoy (mensajes_chats)
+  let faltanNuevas = false, avisadoNuevas = false;
+  let archivo = {}, archivoNube = false;   // 📦 lo que archivé: en Firebase (mensajes_archivo/<yo>) o, sin las reglas, en este navegador
+  let verArchivadas = false;
   let miembros = [], fichas = [];
   let latirHasta = 0;
   const yo = () => (typeof fbUsuario !== 'undefined' && fbUsuario) ? fbUsuario.uid : '';
@@ -276,11 +370,26 @@ const Mensajes = (() => {
   // Debajo del rótulo: los otros personajes, si tiene más de uno (o los del GM).
   const personajesTxt = p => { const o = otrosPersonajes(p); return o.length ? '🎭 ' + o.join(', ') : ''; };
   const nombreUid = (uid, alt) => nombreDe(uid, misPersonas(), alt);
+  const listaChats = () => [...chats.values()];
+  const misConvs = () => conversaciones(lista(), yo(), misPersonas(), listaChats());
+  // 📣 La conversación del grupo, con la misma forma que las otras (para la lista, archivar y la línea con lo último).
+  const convGrupo = () => { const ps = listaPub(), u = ps[ps.length - 1] || null; return {uid: GRUPO, clave: GRUPO, tipo: 'publico', nombre: 'Todo el grupo', msgs: ps, ultimo: u, ultima: u ? ms(u.cuando) : 0, noLeidos: noLeidosPub()}; };
+  // Cómo se llama una conversación (para avisos y la cabecera): el rótulo de la persona, el nombre del chat o «A, B y vos».
+  const nombreConv = k => k === GRUPO ? 'Todo el grupo' : (misConvs().find(c => c.clave === k) || convVacia(k, yo(), misPersonas(), listaChats())).nombre;
+  // `mostrar`: se intentó algo nuevo (nombre, archivar, borrar) y no se pudo: desde ahí el cartel queda a la vista en la ventana. Si solo se notó
+  // al leer, no se muestra nada (lo de antes anda igual).
+  let nuevasMostrar = false;
+  function avisoNuevas(mostrar){
+    faltanNuevas = true;
+    if(!avisadoNuevas){ avisadoNuevas = true; console.warn(AVISO_NUEVAS); }
+    if(mostrar) nuevasMostrar = true;
+    if(nuevasMostrar) document.querySelectorAll('.msj-aviso-nuevas').forEach(x => { x.hidden = false; });
+  }
 
   function avisoReglas(){
     faltanReglas = true;
     if(!avisadoReglas){ avisadoReglas = true; console.warn(AVISO_REGLAS); }
-    document.querySelectorAll('.msj-aviso-reglas').forEach(x => { x.hidden = false; });
+    document.querySelectorAll('.msj-aviso-reglas:not(.msj-aviso-nuevas)').forEach(x => { x.hidden = false; });
   }
   const esPermiso = err => !!(err && (err.code === 'permission-denied' || /permission/i.test(String(err.message || ''))));
 
@@ -406,7 +515,31 @@ const Mensajes = (() => {
 .msj-inicio .msj-btn.grupo{background:#ffcf5a;border-color:#ffcf5a;color:#2a1c00}
 .msj-para label.grupo{border-color:#6e5520;background:#2e2412}
 .msj-para label.grupo.marcado{border-color:#ffcf5a;background:#45340f}
-.msj-para label.apagado{opacity:.45}`;
+.msj-para label.apagado{opacity:.45}
+.msj-lista{width:280px}
+.msj-sec{font:700 11px system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#d9b9cb;padding:10px 6px 4px;border-top:1px solid #4a3442;margin-top:6px}
+.msj-sec-n{display:inline-block;min-width:16px;height:16px;border-radius:8px;background:#e5251f;color:#fff;font:800 10px/16px system-ui;text-align:center;padding:0 4px;margin-left:4px;text-transform:none}
+.msj-lista button b{display:block;padding-right:26px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msj-lista .msj-l-ult{display:block;font-size:11.5px;color:#bfa6b4;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}
+.msj-lista button.chat{border-color:#4a3a66;background:#251f33}
+.msj-lista button.chat.activa{border-color:#b48cff;background:#33284a}
+.msj-arch-tog{display:block;width:100%;text-align:left;background:none!important;border:none!important;border-top:1px solid #4a3442!important;border-radius:0!important;margin-top:8px!important;color:#d9b9cb!important;font:700 12px system-ui,sans-serif!important;padding:10px 6px!important;cursor:pointer}
+.msj-archivadas{opacity:.8}
+.msj-hilo-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.msj-cab-tit{flex:1;min-width:0}
+.msj-cab-btn{border-radius:6px;padding:3px 9px;font:600 12px system-ui,sans-serif;cursor:pointer;border:1px solid #6e4a60;background:#2b2129;color:#f3e8ee;white-space:nowrap}
+.msj-cab-btn:hover{border-color:#ff8fd0}
+.msj-cab-btn.si{background:#ff3ea5;border-color:#ff3ea5;color:#1a0712}
+.msj-nombre-in,.msj-grupo-in{background:#170f15;color:#f3e8ee;border:1px solid #b48cff;border-radius:6px;padding:4px 8px;font:14px system-ui,sans-serif;width:240px}
+.msj-grupo-in{display:block;margin:6px 16px 0;width:calc(100% - 32px);box-sizing:border-box}
+.msj-hilo-cab .msj-l-pjs{display:block;color:#d9b9cb;font-size:11.5px;margin-top:3px}
+.msj-burbuja{position:relative}
+.msj-borrar{position:absolute;top:-8px;width:22px;height:22px;border-radius:50%;border:1px solid #6e4a60;background:#221a20;color:#fff;font-size:11px;line-height:1;cursor:pointer;padding:0;opacity:0;transition:opacity .15s}
+.msj-burbuja.mia .msj-borrar{left:-10px}
+.msj-burbuja.suya .msj-borrar{right:-10px}
+.msj-burbuja:hover .msj-borrar,.msj-borrar:focus{opacity:1}
+.msj-borrar:hover{border-color:#ff6a6a;background:#5a1414}
+.mesa-tirada.mesa-mensaje .msj-mesa-chat{font-weight:600;opacity:.92}`;
     document.head.appendChild(st);
   }
 
@@ -417,7 +550,7 @@ const Mensajes = (() => {
   function escuchar(){
     col().where('lectores', 'array-contains', yo()).onSnapshot(snap => {
       faltanReglas = false;
-      document.querySelectorAll('.msj-aviso-reglas').forEach(x => { x.hidden = true; });
+      document.querySelectorAll('.msj-aviso-reglas:not(.msj-aviso-nuevas)').forEach(x => { x.hidden = true; });
       const nuevos = [];
       snap.docChanges().forEach(ch => {
         if(ch.type === 'removed'){ msgs.delete(ch.doc.id); return; }
@@ -493,8 +626,77 @@ const Mensajes = (() => {
       redibujar();
     }, err => console.error('Mensajes: no se pudieron leer los mensajes al grupo', err));
   }
-  async function marcarLeidos(uid){
-    const pend = lista().filter(m => m.de === uid && sinLeer(m, yo()));
+  // 👥 Los nombres de los chats de grupo en los que estoy. Sin las reglas nuevas: no hay nombres (los chats andan igual, con «A, B y vos»).
+  function escucharChats(){
+    fbDb.collection(fbRutaCampana('mensajes_chats')).where('miembros', 'array-contains', yo()).onSnapshot(snap => {
+      faltanNuevas = false;
+      document.querySelectorAll('.msj-aviso-nuevas').forEach(x => { x.hidden = true; });
+      snap.docChanges().forEach(ch => { if(ch.type === 'removed') chats.delete(ch.doc.id); else chats.set(ch.doc.id, {id: ch.doc.id, ...ch.doc.data()}); });
+      redibujar();
+      if(typeof mesaRefiltrar === 'function') mesaRefiltrar();
+    }, err => { if(esPermiso(err)) avisoNuevas(); else console.error('Mensajes: no se pudieron leer los chats', err); });
+  }
+  async function ponerNombre(clave, nombre){
+    const uids = uidsDeClave(clave);
+    if(!esClaveGrupo(clave) || !uids.includes(yo())) return false;
+    if(faltanNuevas){ avisoNuevas(true); avisar(AVISO_NUEVAS); return false; }
+    const id = idChat(clave), ya = chats.has(id);
+    const ahora = firebase.firestore.FieldValue.serverTimestamp();
+    const lote = fbDb.batch();
+    lote.set(fbDb.collection(fbRutaCampana('mensajes_chats')).doc(id), {miembros: [...uids].sort(), nombre: nombreChatLimpio(nombre), por: yo(), cuando: ahora});
+    if(!ya) lote.set(colIndice().doc(id), {cuando: ahora});   // para que el GM lo pueda borrar con el registro (sin leerlo)
+    try{ await lote.commit(); return true; }
+    catch(err){
+      if(esPermiso(err)){ avisoNuevas(true); avisar(AVISO_NUEVAS); }
+      else{ console.error('Mensajes: no se pudo poner el nombre', err); avisar('No se pudo cambiar el nombre — revisá la conexión'); }
+      return false;
+    }
+  }
+  // 📦 Lo archivado: con las reglas nuevas, en Firebase (sirve en todas tus compus); sin ellas, en este navegador.
+  const claveArchivoLocal = () => 'msjArchivo:' + (typeof fbRutaCampana === 'function' ? fbRutaCampana('') : '') + ':' + yo();
+  const leerArchivoLocal = () => { try{ return JSON.parse(localStorage.getItem(claveArchivoLocal()) || '{}') || {}; }catch(err){ return {}; } };
+  const docArchivo = () => fbDb.collection(fbRutaCampana('mensajes_archivo')).doc(yo());
+  function escucharArchivo(){
+    archivo = leerArchivoLocal();
+    docArchivo().onSnapshot(d => {
+      archivoNube = true;
+      archivo = d.exists ? ((d.data() || {}).conv || {}) : leerArchivoLocal();
+      redibujar();
+    }, err => { archivoNube = false; if(!esPermiso(err)) console.error('Mensajes: no se pudo leer lo archivado', err); });
+  }
+  async function guardarArchivo(nuevo){
+    archivo = nuevo;
+    try{ localStorage.setItem(claveArchivoLocal(), JSON.stringify(nuevo)); }catch(err){}
+    redibujar();
+    if(!archivoNube){ avisoNuevas(true); return; }
+    try{ await docArchivo().set({conv: nuevo, cuando: firebase.firestore.FieldValue.serverTimestamp()}); }
+    catch(err){ archivoNube = false; if(esPermiso(err)) avisoNuevas(true); else console.error('Mensajes: no se pudo guardar lo archivado', err); }
+  }
+  function archivar(clave, si){
+    const c = clave === GRUPO ? convGrupo() : misConvs().find(x => x.clave === clave);
+    guardarArchivo(archivoPoner(archivo, clave, si ? (c ? c.ultima : 0) : null));
+    if(si) avisar(archivoNube ? '📦 Conversación archivada: vuelve sola a la lista cuando llegue algo nuevo'
+      : '📦 Archivada, pero solo en esta compu: faltan pegar las reglas nuevas de los mensajes para que sirva en todas. Vuelve sola cuando llegue algo nuevo.');
+  }
+  // 🗑 Borrar un mensaje (el propio; el GM, cualquiera): se le borra a todos los del chat. El 📣 es una línea de la Mesa.
+  async function borrarMensaje(id, publico){
+    const m = publico ? pubs.get(id) : msgs.get(id);
+    if(!m || !puedeBorrar(m, yo(), soyGM())) return;
+    const ok = typeof Confirmar !== 'undefined' && Confirmar.preguntar
+      ? await Confirmar.preguntar(publico ? '¿Borrar este mensaje a todo el grupo? Se borra de la Mesa de todos.' : '¿Borrar este mensaje? Se les borra a todos los de esta conversación.', {titulo: 'Borrar mensaje', icono: '🗑', si: 'Borrar', peligro: true})
+      : window.confirm('¿Borrar este mensaje?');
+    if(!ok) return;
+    try{
+      if(publico) await fbDb.collection(fbRutaCampana('tiradas')).doc(id).delete();
+      else{ const lote = fbDb.batch(); lote.delete(col().doc(id)); lote.delete(colIndice().doc(id)); await lote.commit(); }
+      avisar('🗑 Mensaje borrado');
+    }catch(err){
+      if(esPermiso(err)){ avisoNuevas(true); avisar(AVISO_NUEVAS); }
+      else{ console.error('Mensajes: no se pudo borrar', err); avisar('No se pudo borrar el mensaje — revisá la conexión'); }
+    }
+  }
+  async function marcarLeidos(clave){
+    const pend = lista().filter(m => claveDe(m, yo()) === clave && sinLeer(m, yo()));
     if(!pend.length) return;
     pend.forEach(m => { m.leidoPor = [...(m.leidoPor || []), yo()]; });   // ya, en la pantalla
     redibujar();
@@ -512,9 +714,14 @@ const Mensajes = (() => {
         const snap = await q.get();
         if(snap.empty) break;
         const lote = fbDb.batch();
-        snap.docs.forEach(d => { lote.delete(col().doc(d.id)); lote.delete(d.ref); });
+        // 👥 Las líneas «chat-…» son los nombres de los chats de grupo: se van con el 🗑 (todo), no con el Registro nuevo (siguen los chats).
+        let n = 0;
+        snap.docs.forEach(d => {
+          if(esIdChat(d.id)){ if(antesDe) return; lote.delete(fbDb.collection(fbRutaCampana('mensajes_chats')).doc(d.id)); lote.delete(d.ref); return; }
+          lote.delete(col().doc(d.id)); lote.delete(d.ref); n++; total++;
+        });
+        if(!n && antesDe) break;
         await lote.commit();
-        total += snap.size;
         if(snap.size < 200) break;
       }
     }catch(err){
@@ -527,10 +734,11 @@ const Mensajes = (() => {
   /* ---------- Al cambiar ---------- */
   function alCambiar(nuevos){
     nuevos.forEach(m => {
-      if(convAbierta && convSel === m.de && document.visibilityState === 'visible') marcarLeidos(m.de);
+      const k = claveDe(m, yo()) || m.de;
+      if(convAbierta && convSel === k && document.visibilityState === 'visible') marcarLeidos(k);
       else{
         if(typeof window.mensajesCronica === 'function'){ try{ window.mensajesCronica(m); }catch(err){ console.error(err); } }
-        avisarLlegada({uid: m.de, nombre: nombreUid(m.de, m.deNombre), texto: m.texto});
+        avisarLlegada({uid: k, nombre: nombreUid(m.de, m.deNombre), chat: esClaveGrupo(k) ? (nombreChatDe(k, listaChats()) ? `«${nombreChatDe(k, listaChats())}»` : 'el chat de grupo') : '', texto: m.texto});
       }
     });
     if(nuevos.length) latirHasta = Date.now() + 2800;
@@ -590,7 +798,7 @@ const Mensajes = (() => {
     boton.classList.remove('msj-vibra'); void boton.offsetWidth; boton.classList.add('msj-vibra');
     clearTimeout(vibrar.t); vibrar.t = setTimeout(() => boton && boton.classList.remove('msj-vibra'), 1500);
   }
-  // {uid (de quién, o GRUPO), publico, nombre, texto}
+  // {uid (la conversación: de quién, un chat de grupo o GRUPO), publico, nombre, chat (el nombre del chat de grupo), texto}
   function avisarLlegada(a){
     if(!iniciado) return;
     dibujarBoton();
@@ -607,7 +815,7 @@ const Mensajes = (() => {
     d.dataset.abrir = a.uid;
     d.title = 'Tocá para abrir la conversación';
     const txt = String(a.texto || '');
-    d.innerHTML = `<div class="msj-aviso-tit">${a.publico ? `📣 ${e(a.nombre || '?')} le escribió a todo el grupo` : `🕊️ Te llegó un mensaje de ${e(a.nombre || '?')}`}</div>` +
+    d.innerHTML = `<div class="msj-aviso-tit">${a.publico ? `📣 ${e(a.nombre || '?')} le escribió a todo el grupo` : a.chat ? `👥 ${e(a.nombre || '?')} escribió en ${e(a.chat)}` : `🕊️ Te llegó un mensaje de ${e(a.nombre || '?')}`}</div>` +
       `<div class="msj-aviso-txt">${e(txt.length > 90 ? txt.slice(0, 87) + '…' : txt)}</div><div class="msj-aviso-pie">Tocá para abrirlo</div>`;
     const sacar = () => { d.classList.add('sale'); setTimeout(() => d.remove(), 500); };
     d.addEventListener('click', () => { d.remove(); abrirConversacion(a.uid); });
@@ -623,6 +831,7 @@ const Mensajes = (() => {
   function tecla(ev){
     if(ev.key !== 'Escape') return;
     if(sug || ayuda){ return; }   // los cierra la caja de la Mesa
+    if(nombrando && document.activeElement && document.activeElement.closest && document.activeElement.closest('.msj-nombre-in')){ ev.stopPropagation(); ev.preventDefault(); nombrando = ''; dibujarConv(); return; }
     if(abierta){ ev.stopPropagation(); ev.preventDefault(); cerrarVentana(abierta); abierta = null; return; }
     if(convAbierta){ ev.stopPropagation(); ev.preventDefault(); cerrarConv(); }
   }
@@ -641,6 +850,8 @@ const Mensajes = (() => {
       <div class="msj-nota"><b>Para:</b> todo el grupo, o marcá uno o varios (secreto).</div>
       <div class="msj-para"></div>
       <button type="button" class="msj-todos">Marcar a todos</button>
+      <div class="msj-grupo-nombre" hidden><div class="msj-nota">👥 <b>Chat de grupo:</b> las respuestas les llegan a todos los que marcaste. <span class="msj-grupo-ya"></span></div>
+        <input type="text" class="msj-grupo-in" maxlength="40" placeholder="Nombre del chat (opcional, p. ej. «Los del plan»)"></div>
       <textarea maxlength="${TEXTO_MAX}" placeholder="Escribí el mensaje… (Ctrl+Enter para mandarlo)">${e((o && o.texto) || '')}</textarea>
       <div class="msj-cuenta"></div>
       <footer><button type="button" class="msj-btn no">Cancelar</button><button type="button" class="msj-btn si">🕊️ Enviar</button></footer></div>`;
@@ -657,6 +868,15 @@ const Mensajes = (() => {
         : '🔒 <b>Secreto:</b> lo leen solo vos y a quienes se lo mandes (el GM tampoco, si no se lo mandás). Les aparece en su Mesa y en su 🕊️.';
       v.querySelector('h3').textContent = grupo ? '📣 Mensaje a todo el grupo' : '🕊️ Mensaje secreto';
       v.querySelector('.si').textContent = grupo ? '📣 Enviar a todos' : '🕊️ Enviar';
+      // 👥 Con dos o más marcados se arma (o se usa) un chat de grupo: el nombre es opcional y, si ya tiene uno, se muestra.
+      const gn = v.querySelector('.msj-grupo-nombre'), esChat = !grupo && marcados.size >= 2;
+      gn.hidden = !esChat;
+      if(esChat){
+        const k = claveGrupo([yo(), ...marcados]), nc = nombreChatDe(k, listaChats()), yaHay = misConvs().some(c => c.clave === k);
+        v.querySelector('.msj-grupo-ya').textContent = nc ? `Ya existe: «${nc}» (si escribís otro nombre, se lo cambiás).` : yaHay ? 'Ya tienen un chat: el mensaje va ahí.' : '';
+        const gi = v.querySelector('.msj-grupo-in');
+        if(gi.dataset.clave !== k){ gi.dataset.clave = k; gi.value = ''; gi.placeholder = nc ? `Nombre del chat (ahora: «${nc}»)` : 'Nombre del chat (opcional, p. ej. «Los del plan»)'; }
+      }
     };
     const cuenta = () => {
       const t = v.querySelector('textarea').value;
@@ -678,9 +898,16 @@ const Mensajes = (() => {
       const b = v.querySelector('.si');
       if(b.disabled) return;
       b.disabled = true;
-      const publico = grupo;
-      const ok = publico ? await enviarPublico(v.querySelector('textarea').value) : await enviar([...marcados], v.querySelector('textarea').value);
-      if(ok){ cerrarVentana(v); if(abierta === v) abierta = null; avisar(publico ? '📣 Mensaje enviado a todo el grupo' : '🕊️ Mensaje secreto enviado'); }
+      const publico = grupo, para = [...marcados];
+      const nombre = !publico && para.length >= 2 ? nombreChatLimpio(v.querySelector('.msj-grupo-in').value) : '';
+      const ok = publico ? await enviarPublico(v.querySelector('textarea').value) : await enviar(para, v.querySelector('textarea').value);
+      if(ok){
+        cerrarVentana(v); if(abierta === v) abierta = null;
+        const k = publico ? GRUPO : para.length >= 2 ? claveGrupo([yo(), ...para]) : para[0];
+        const conNombre = nombre ? await ponerNombre(k, nombre) : false;   // (sin las reglas nuevas avisa y el chat queda sin nombre)
+        if(!nombre || conNombre) avisar(publico ? '📣 Mensaje enviado a todo el grupo' : para.length >= 2 ? `👥 Mensaje enviado al chat${conNombre ? ` «${nombre}»` : ''}` : '🕊️ Mensaje secreto enviado');
+        abrirConversacion(k);   // queda abierta la conversación donde fue (de a dos, de grupo o la del grupo)
+      }
       else cuenta();
     };
     v.querySelector('textarea').addEventListener('keydown', ev => { if(ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)){ ev.preventDefault(); mandar(); } });
@@ -702,54 +929,94 @@ const Mensajes = (() => {
 
   // La paloma: con algo sin leer, abre esa conversación; si no, la ventana con «Mensaje nuevo» y «A todo el grupo» a mano (P285, 2026-11-24).
   function abrirDesdePaloma(){
-    const convs = conversaciones(lista(), yo(), misPersonas());
-    const c = convs.find(x => x.noLeidos);
-    if(c) return abrirConversacion(c.uid);
+    const c = misConvs().find(x => x.noLeidos);
+    if(c) return abrirConversacion(c.clave);
     if(noLeidosPub()) return abrirConversacion(GRUPO);
     convSel = '';
     abrirConversacion('', {inicio: true});
   }
-  // Las conversaciones (el 🕊️ flotante, tocar un mensaje en la Mesa, en la Crónica o en el aviso). uid = GRUPO: la del grupo.
+  // Las conversaciones (el 🕊️ flotante, tocar un mensaje en la Mesa, en la Crónica o en el aviso). `clave`: el uid de alguien (de a dos), la de un
+  // chat de grupo («g:…», `claveDe`) o GRUPO (📣).
   function abrirConversacion(uid, o){
     estilos();
     if(abierta){ cerrarVentana(abierta); abierta = null; }
     if(!convAbierta){
       const v = document.createElement('div');
       v.className = 'msj-fondo';
-      v.innerHTML = `<div class="msj-caja ancha" role="dialog" aria-modal="true"><header><h3>🕊️ Mensajes</h3><button type="button" class="msj-btn msj-nuevo">＋ Mensaje nuevo</button><button type="button" class="msj-x" title="Cerrar">✕</button></header>
+      v.innerHTML = `<div class="msj-caja ancha" role="dialog" aria-modal="true"><header><h3>🕊️ Mensajes</h3><button type="button" class="msj-btn msj-nuevo" title="Mensaje secreto a una o varias personas, o a todo el grupo">＋ Nuevo</button><button type="button" class="msj-x" title="Cerrar">✕</button></header>
         <div class="msj-aviso-reglas" ${faltanReglas ? '' : 'hidden'}>${e(AVISO_REGLAS)}</div>
-        <div class="msj-nota" style="padding-bottom:8px">🔒 Cada conversación secreta la leen solo los que están en ella: el GM no puede leer lo que se mandan dos jugadores. 📣 La del grupo la ven todos.</div>
+        <div class="msj-aviso-reglas msj-aviso-nuevas" ${faltanNuevas && nuevasMostrar && !faltanReglas ? '' : 'hidden'}>${e(AVISO_NUEVAS)}</div>
+        <div class="msj-nota" style="padding-bottom:8px">🔒 Cada conversación secreta la leen solo los que están en ella: el GM no puede leer lo que se mandan los jugadores entre ellos. 📣 La del grupo la ven todos.</div>
         <div class="msj-conv"><div class="msj-lista"></div><div class="msj-hilo"></div></div></div>`;
       v.addEventListener('click', ev => {
         if(ev.target === v || ev.target.closest('.msj-x')){ cerrarConv(); return; }
         if(ev.target.closest('.msj-nuevo')){ cerrarConv(); abrirMandar({}); return; }
         if(ev.target.closest('.msj-nuevo-grupo')){ cerrarConv(); abrirMandar({publico: true}); return; }
+        if(ev.target.closest('[data-ver-archivadas]')){ verArchivadas = !verArchivadas; dibujarConv(); return; }
+        const ba = ev.target.closest('[data-archivar]');
+        if(ba){ archivar(ba.dataset.archivar, ba.dataset.si === '1'); return; }
+        const bb = ev.target.closest('[data-borrar]');
+        if(bb){ borrarMensaje(bb.dataset.borrar, bb.dataset.publico === '1'); return; }
+        if(ev.target.closest('[data-nombrar]')){ nombrando = convSel; nombrandoTxt = null; dibujarConv(); const i = v.querySelector('.msj-nombre-in'); if(i){ i.focus(); i.select(); } return; }
+        if(ev.target.closest('[data-nombre-no]')){ nombrando = ''; dibujarConv(); return; }
+        if(ev.target.closest('[data-nombre-si]')){ guardarNombre(); return; }
         const b = ev.target.closest('[data-conv]');
-        if(b){ convSel = b.dataset.conv; dibujarConv(true); return; }
+        if(b){ convSel = b.dataset.conv; nombrando = ''; dibujarConv(true); return; }
         if(ev.target.closest('.msj-mandar-hilo')) responder();
+      });
+      v.addEventListener('keydown', ev => {
+        if(!ev.target.closest('.msj-nombre-in')) return;
+        if(ev.key === 'Enter'){ ev.preventDefault(); guardarNombre(); }
+        if(ev.key === 'Escape'){ ev.preventDefault(); ev.stopPropagation(); nombrando = ''; dibujarConv(); }
       });
       document.body.appendChild(v);
       convAbierta = v;
     }
-    const convs = conversaciones(lista(), yo(), misPersonas());
-    convSel = (o && o.inicio) ? '' : (uid || convSel || (convs.find(c => c.noLeidos) || convs[0] || {}).uid || '');
+    const convs = misConvs();
+    convSel = (o && o.inicio) ? '' : (uid || convSel || (convs.find(c => c.noLeidos) || convs[0] || {}).clave || '');
+    nombrando = '';
     dibujarConv(true);
   }
-  function cerrarConv(){ if(convAbierta){ convAbierta.remove(); convAbierta = null; } }
+  function cerrarConv(){ if(convAbierta){ convAbierta.remove(); convAbierta = null; } nombrando = ''; }
+  let nombrando = '', nombrandoTxt = null;   // la clave del chat al que se le está poniendo nombre (y lo escrito, si no se pudo guardar)
+  async function guardarNombre(){
+    const v = convAbierta, i = v && v.querySelector('.msj-nombre-in');
+    if(!i || !nombrando) return;
+    const k = nombrando, t = nombreChatLimpio(i.value);
+    i.disabled = true;
+    const ok = await ponerNombre(k, t);
+    if(ok){ nombrando = ''; nombrandoTxt = null; avisar(t ? `👥 El chat ahora se llama «${t}»` : '👥 El chat quedó sin nombre'); }
+    else{ i.disabled = false; nombrandoTxt = i.value; }
+    dibujarConv();
+  }
   let borradorHilo = {};
   function dibujarConv(enfocar){
     const v = convAbierta;
     if(!v) return;
-    const ps = misPersonas();
-    const convs = conversaciones(lista(), yo(), ps);
-    if(convSel && convSel !== GRUPO && !convs.some(c => c.uid === convSel)) convs.push({uid: convSel, nombre: nombreUid(convSel), msgs: [], noLeidos: 0, ultima: 0});
+    const ps = misPersonas(), yoU = yo(), gm = soyGM();
+    const convs = misConvs();
+    if(convSel && convSel !== GRUPO && !convs.some(c => c.clave === convSel)) convs.push(convVacia(convSel, yoU, ps, listaChats()));
     const ta = v.querySelector('.msj-responder textarea');
     if(ta) borradorHilo[ta.dataset.conv || convSel] = ta.value;
-    const nPub = noLeidosPub();
-    v.querySelector('.msj-lista').innerHTML = `<button type="button" data-conv="${GRUPO}" class="grupo ${convSel === GRUPO ? 'activa' : ''}"><b>📣 Todo el grupo</b><span class="msj-l-pjs">Público: lo ven todos</span>${nPub ? `<span class="msj-l-n">${nPub}</span>` : ''}</button>` +
-      (convs.length ? convs.map(c => { const p = persona(c.uid);
-      return `<button type="button" data-conv="${e(c.uid)}" class="${c.uid === convSel ? 'activa' : ''}"><b>🔒 ${e(p ? etiqueta(p) : c.nombre)}</b><span class="msj-l-pjs">${e(p ? personajesTxt(p) : '')}</span>${c.noLeidos ? `<span class="msj-l-n">${c.noLeidos}</span>` : ''}</button>`; }).join('')
-      : '<div class="msj-l-vacia">Todavía no hay mensajes secretos. Mandá uno con «＋ Mensaje nuevo» o escribiendo en la Mesa <b>/m</b> y el nombre.</div>');
+    const g = convGrupo(), nPub = g.noLeidos;
+    const pt = partes(convs, archivo);
+    const gArch = archivada(g, archivo) && !nPub;
+    if(gArch) pt.archivadas.unshift(g);
+    const n = c => c.noLeidos ? `<span class="msj-l-n">${c.noLeidos}</span>` : '';
+    const suma = l => l.reduce((t, c) => t + (c.noLeidos || 0), 0);
+    const ult = c => { const t = ultimaLinea(c, yoU, ps, 46); return t ? `<span class="msj-l-ult">${e(t)}</span>` : ''; };
+    const boton = c => {
+      if(c.tipo === 'publico') return `<button type="button" data-conv="${GRUPO}" class="grupo ${convSel === GRUPO ? 'activa' : ''}"><b>📣 Todo el grupo</b>${ult(c) || '<span class="msj-l-ult">Público: lo ven todos</span>'}${n(c)}</button>`;
+      if(c.tipo === 'grupo') return `<button type="button" data-conv="${e(c.clave)}" class="chat ${c.clave === convSel ? 'activa' : ''}"><b>👥 ${e(c.nombre)}</b>${c.nombreChat ? `<span class="msj-l-pjs">${e(yVos(c.integrantes))}</span>` : ''}${ult(c)}${n(c)}</button>`;
+      const p = persona(c.clave);
+      return `<button type="button" data-conv="${e(c.clave)}" class="${c.clave === convSel ? 'activa' : ''}"><b>🔒 ${e(p ? etiqueta(p) : c.nombre)}</b>${ult(c)}${n(c)}</button>`;
+    };
+    const sec = (tit, l, vacia) => `<div class="msj-sec">${tit}${suma(l) ? ` <span class="msj-sec-n">${suma(l)}</span>` : ''}</div>` + (l.length ? l.map(boton).join('') : `<div class="msj-l-vacia">${vacia}</div>`);
+    v.querySelector('.msj-lista').innerHTML = (gArch ? '' : boton(g)) +
+      sec('👥 Chats de grupo', pt.grupos, 'Ninguno. Se arma uno al mandarle un secreto a dos o más personas.') +
+      sec('🔒 De a dos', pt.dos, pt.archivadas.length ? 'Ninguna a la vista.' : 'Ninguna todavía.') +
+      (pt.archivadas.length ? `<button type="button" class="msj-arch-tog" data-ver-archivadas="1">${verArchivadas ? '▾' : '▸'} Archivadas (${pt.archivadas.length})</button>` +
+        (verArchivadas ? `<div class="msj-archivadas">${pt.archivadas.map(boton).join('')}</div>` : '') : '');
     const hora = m => { const t = ms(m.cuando); if(!t) return ''; const d = new Date(t); return d.toLocaleDateString('es-AR', {day: '2-digit', month: '2-digit'}) + ' ' + d.toLocaleTimeString('es-AR', {hour: '2-digit', minute: '2-digit', hour12: false}); };
     const hilo = v.querySelector('.msj-hilo');
     const enganchar = (nta) => {
@@ -758,30 +1025,44 @@ const Mensajes = (() => {
       nta.dataset.conv = convSel;
       nta.value = borradorHilo[convSel] || '';
       nta.addEventListener('keydown', ev => { if(ev.key === 'Enter' && !ev.shiftKey){ ev.preventDefault(); responder(); } });
-      if(enfocar) nta.focus();
+      if(enfocar && !nombrando) nta.focus();
     };
+    const botonArchivar = c => { const ya = c.clave === GRUPO ? gArch : archivada(c, archivo);
+      return `<button type="button" class="msj-cab-btn" data-archivar="${e(c.clave)}" data-si="${ya ? '0' : '1'}" title="${ya ? 'Volver a ponerla en la lista' : 'Esconderla de la lista (solo para vos) hasta que llegue algo nuevo'}">${ya ? '📤 Desarchivar' : '📦 Archivar'}</button>`; };
+    const tacho = (m, publico) => puedeBorrar(m, yoU, gm) ? `<button type="button" class="msj-borrar" data-borrar="${e(m.id)}" data-publico="${publico ? '1' : '0'}" title="${(publico ? m.uid : m.de) === yoU ? 'Borrar mi mensaje (se les borra a todos)' : 'Borrar este mensaje (GM)'}">🗑</button>` : '';
     if(convSel === GRUPO){
-      const ps = listaPub(), ps2 = misPersonas();
-      hilo.innerHTML = `<div class="msj-hilo-cab"><b>📣 Todo el grupo</b> <span class="msj-l-pjs" style="display:inline;color:#d9b9cb">· público: sale en la Mesa de todos, también del GM</span></div>` +
-        `<div class="msj-hilo-msgs">${ps.length ? ps.map(m => { const mia = m.uid === yo();
-          return `<div class="msj-burbuja pub ${mia ? 'mia' : 'suya'}">${mia ? '' : `<span class="msj-de">${e(nombreDe(m.uid, ps2, m.jugador))}</span>`}${e(m.texto)}<span class="msj-hora">${e(hora(m))}</span></div>`; }).join('')
+      hilo.innerHTML = `<div class="msj-hilo-cab"><span class="msj-cab-tit"><b>📣 Todo el grupo</b> <span class="msj-l-pjs" style="display:inline;color:#d9b9cb">· público: sale en la Mesa de todos, también del GM</span></span>${botonArchivar(g)}</div>` +
+        `<div class="msj-hilo-msgs">${g.msgs.length ? g.msgs.map(m => { const mia = m.uid === yoU;
+          return `<div class="msj-burbuja pub ${mia ? 'mia' : 'suya'}">${tacho(m, true)}${mia ? '' : `<span class="msj-de">${e(nombreDe(m.uid, ps, m.jugador))}</span>`}${e(m.texto)}<span class="msj-hora">${e(hora(m))}</span></div>`; }).join('')
           : '<div class="msj-hilo-vacio">Todavía nadie le escribió al grupo. Escribí abajo.</div>'}</div>` +
         `<div class="msj-responder"><textarea maxlength="${TEXTO_MAX}" placeholder="Escribile a todo el grupo… (Enter manda, Shift+Enter baja de renglón)"></textarea><button type="button" class="msj-btn si msj-mandar-hilo">📣 Enviar</button></div>`;
       enganchar(hilo.querySelector('textarea'));
       if(nPub && document.visibilityState === 'visible'){ marcarVistoPub(); dibujarBoton(); setTimeout(() => { if(convAbierta && convSel === GRUPO) dibujarConv(); }, 0); }
       return;
     }
-    const c = convs.find(x => x.uid === convSel);
-    if(!c){ hilo.innerHTML = `<div class="msj-inicio"><div>¿Qué querés mandar?</div><button type="button" class="msj-btn si msj-nuevo">🕊️ Mensaje secreto</button>` +
-      `<button type="button" class="msj-btn grupo msj-nuevo-grupo">📣 Mensaje a todo el grupo</button><div>O elegí una conversación de la izquierda. En la Mesa también podés escribir <b>/m</b> y el nombre, o <b>/r</b> para responderle al último que te escribió.</div></div>`; return; }
-    const p = persona(c.uid);
-    hilo.innerHTML = `<div class="msj-hilo-cab">Con <b>${e(p ? etiqueta(p) : c.nombre)}</b> ${p && personajesTxt(p) ? `<span class="msj-l-pjs" style="display:inline;color:#d9b9cb">· ${e(personajesTxt(p))}</span>` : ''}</div>` +
-      `<div class="msj-hilo-msgs">${c.msgs.length ? c.msgs.map(m => { const mia = m.de === yo(); const otros = mia ? (m.para || []).filter(u => u !== c.uid).map(u => nombreUid(u, (m.paraNombres || [])[m.para.indexOf(u)])) : tambienPara(m, yo(), ps);
-        return `<div class="msj-burbuja ${mia ? 'mia' : 'suya'}">${otros.length ? `<span class="msj-tambien">${mia ? 'También a' : 'También para'}: ${e(otros.join(', '))}</span>` : ''}${e(m.texto)}<span class="msj-hora">${e(hora(m))}</span></div>`; }).join('')
+    const c = convs.find(x => x.clave === convSel);
+    if(!c){ hilo.innerHTML = `<div class="msj-inicio"><div>¿Qué querés mandar?</div><button type="button" class="msj-btn si msj-nuevo">🕊️ Mensaje secreto (a una o varias personas)</button>` +
+      `<button type="button" class="msj-btn grupo msj-nuevo-grupo">📣 Mensaje a todo el grupo</button><div>O elegí una conversación de la izquierda. En la Mesa también podés escribir <b>/m</b> y el nombre, o <b>/r</b> para responder en la última conversación que te escribieron.</div></div>`; return; }
+    const esGrupo = c.tipo === 'grupo';
+    const p = esGrupo ? null : persona(c.clave);
+    let cab;
+    if(esGrupo && nombrando === c.clave){
+      cab = `<span class="msj-cab-tit">👥 <input type="text" class="msj-nombre-in" maxlength="40" placeholder="Nombre del chat (vacío = sin nombre)" value="${e(nombrandoTxt !== null ? nombrandoTxt : c.nombreChat)}"> ` +
+        `<button type="button" class="msj-cab-btn si" data-nombre-si="1">Guardar</button><button type="button" class="msj-cab-btn" data-nombre-no="1">Cancelar</button>` +
+        `<span class="msj-l-pjs">Lo ven todos los del chat: ${e(yVos(c.integrantes))}</span></span>`;
+    }else if(esGrupo){
+      cab = `<span class="msj-cab-tit"><b>👥 ${e(c.nombre)}</b>${c.nombreChat ? ` <span class="msj-l-pjs" style="display:inline;color:#d9b9cb">· ${e(yVos(c.integrantes))}</span>` : ' <span class="msj-l-pjs" style="display:inline;color:#d9b9cb">· chat de grupo</span>'}</span>` +
+        `<button type="button" class="msj-cab-btn" data-nombrar="1" title="Ponerle o cambiarle el nombre (lo ven todos los del chat)">✎ ${c.nombreChat ? 'Nombre' : 'Ponerle nombre'}</button>${botonArchivar(c)}`;
+    }else{
+      cab = `<span class="msj-cab-tit">Con <b>${e(p ? etiqueta(p) : c.nombre)}</b> ${p && personajesTxt(p) ? `<span class="msj-l-pjs" style="display:inline;color:#d9b9cb">· ${e(personajesTxt(p))}</span>` : ''}</span>${botonArchivar(c)}`;
+    }
+    hilo.innerHTML = `<div class="msj-hilo-cab">${cab}</div>` +
+      `<div class="msj-hilo-msgs">${c.msgs.length ? c.msgs.map(m => { const mia = m.de === yoU;
+        return `<div class="msj-burbuja ${mia ? 'mia' : 'suya'}">${tacho(m, false)}${!mia && esGrupo ? `<span class="msj-de">${e(nombreDe(m.de, ps, m.deNombre))}</span>` : ''}${e(m.texto)}<span class="msj-hora">${e(hora(m))}</span></div>`; }).join('')
         : '<div class="msj-hilo-vacio">Todavía no se mandaron nada. Escribí abajo.</div>'}</div>` +
-      `<div class="msj-responder"><textarea maxlength="${TEXTO_MAX}" placeholder="Responder a ${e(p ? rotulo(p) : c.nombre)}… (Enter manda, Shift+Enter baja de renglón)"></textarea><button type="button" class="msj-btn si msj-mandar-hilo">Enviar</button></div>`;
+      `<div class="msj-responder"><textarea maxlength="${TEXTO_MAX}" placeholder="${esGrupo ? `Escribile al chat (les llega a ${e(yVos(c.integrantes).replace(/ y vos$/, ''))})` : `Responder a ${e(p ? rotulo(p) : c.nombre)}`}… (Enter manda, Shift+Enter baja de renglón)"></textarea><button type="button" class="msj-btn si msj-mandar-hilo">Enviar</button></div>`;
     enganchar(hilo.querySelector('textarea'));
-    if(c.noLeidos && document.visibilityState === 'visible') marcarLeidos(c.uid);
+    if(c.noLeidos && document.visibilityState === 'visible') marcarLeidos(c.clave);
   }
   async function responder(){
     const v = convAbierta;
@@ -789,7 +1070,7 @@ const Mensajes = (() => {
     const ta = v.querySelector('.msj-responder textarea'), b = v.querySelector('.msj-mandar-hilo');
     if(!ta.value.trim()) return;
     b.disabled = true;
-    const ok = convSel === GRUPO ? await enviarPublico(ta.value) : await enviar([convSel], ta.value);
+    const ok = convSel === GRUPO ? await enviarPublico(ta.value) : await enviar(uidsDeClave(convSel), ta.value);
     b.disabled = false;
     if(ok){ ta.value = ''; borradorHilo[convSel] = ''; }
   }
@@ -901,6 +1182,14 @@ const Mensajes = (() => {
       const ult = ultimoQueMeEscribio(lista(), yo());
       const p = parsear(input.value, misPersonas(), {ultimo: ult ? (persona(ult) || {uid: ult, nombre: (lista().find(m => m.de === ult) || {}).deNombre || '?'}) : null});
       if(p.responder){
+        // 👥 Sin nombre, /r responde en la conversación del último mensaje que me llegó: si fue en un chat de grupo, les llega a todos los del chat.
+        const kUlt = !p.porNombre ? ultimaConversacion(lista(), yo()) : '';
+        if(esClaveGrupo(kUlt)){
+          if(!p.texto){ input.value = ''; abrirConversacion(kUlt); return; }
+          if(faltanReglas){ avisar(AVISO_REGLAS); return; }
+          enviar(uidsDeClave(kUlt), p.texto).then(ok => { if(ok){ input.value = ''; avisar(`👥 Respuesta secreta en «${nombreConv(kUlt)}»`); } });
+          return;
+        }
         if(!p.persona){ avisar('Todavía nadie te mandó un mensaje secreto para responder: usá /m y el nombre.'); return; }
         if(!p.texto){ input.value = ''; abrirConversacion(p.persona.uid); return; }
         if(faltanReglas){ avisar(AVISO_REGLAS); return; }
@@ -933,6 +1222,8 @@ const Mensajes = (() => {
     escucharNombres();
     escuchar();
     escucharPublicos();
+    escucharChats();
+    escucharArchivo();
     window.addEventListener('storage', ev => { if(ev.key === claveVisto()) redibujar(); });   // lo del grupo leído en otra pestaña
     dibujarBoton();
   }
@@ -947,10 +1238,14 @@ const Mensajes = (() => {
 
   return {TEXTO_MAX, PARA_MAX, CRONICA_MS, AVISO_REGLAS, GRUPO, personas, rotulo, otrosPersonajes, nombreDe, candidatos, sugerencias, comando, queHacer, todosViejo, parsear, fragmento, AYUDA, ayudaLineas, armarDoc, armarPublico,
     ultimoQueMeEscribio, publicosNoLeidos, sinLeer, conversaciones, noLeidos, mezclarEnMesa,
+    AVISO_NUEVAS, participantes, claveGrupo, esClaveGrupo, uidsDeClave, claveDe, idChat, esIdChat, yVos, nombreChatDe, nombreChatLimpio, convVacia, ultimaLinea,
+    archivada, partes, archivoPoner, ultimaConversacion, puedeBorrar,
     // Sin `pers`, con las personas de la partida (la Mesa y la Crónica las llaman así).
-    mesaHtml: (t, y, pers) => mesaHtml(t, y, pers === undefined ? misPersonas() : pers),
+    mesaHtml: (t, y, pers, ch) => mesaHtml(t, y, pers === undefined ? misPersonas() : pers, ch === undefined ? listaChats() : ch),
     publicoHtml: (t, y, pers) => publicoHtml(t, y, pers === undefined ? misPersonas() : pers),
-    cronicaHtml: (k, m, edad, queda, pers) => cronicaHtml(k, m, edad, queda, pers === undefined ? misPersonas() : pers),
-    iniciar, abrirMandar, abrirConversacion, abrirDesdePaloma, borrar, faltanReglas: () => faltanReglas, _cargar, yo,
+    cronicaHtml: (k, m, edad, queda, pers, y) => cronicaHtml(k, m, edad, queda, pers === undefined ? misPersonas() : pers, y === undefined ? yo() : y),
+    iniciar, abrirMandar, abrirConversacion, abrirDesdePaloma, borrar, faltanReglas: () => faltanReglas, faltanNuevas: () => faltanNuevas, _cargar, yo,
+    _chats: lst => { chats.clear(); (lst || []).forEach(c => chats.set(c.id || idChat(claveGrupo(c.miembros)), c)); redibujar(); },
+    _archivo: a => { archivo = {...(a || {})}; redibujar(); },
     mesa: (docs, tope) => mezclarEnMesa(docs, iniciado ? lista() : [], yo(), tope)};
 })();

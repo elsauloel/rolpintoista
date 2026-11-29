@@ -117,7 +117,24 @@ versión parecida en más de una, es candidato a juntar.
   `_cargar(lista, {nuevos, publicos})` carga mensajes en memoria para pruebas y capturas (no escribe). Lo puro (`personas`, `parsear`,
   `armarDoc`, `armarPublico`, `ultimoQueMeEscribio`, `publicosNoLeidos`, `conversaciones`, `mezclarEnMesa`…) probado en `pruebas.html`. El mapa
   no esconde nombres en una línea `publico` (js/29). Colecciones y reglas: `docs/workflow-firebase.md`. Sin sonido (queda para la música). Dudas:
-  P285 (aplicada), P318; varias conversaciones a la vez: en la cola.
+  P285 (aplicada), P318, P419.
+  **👥 Varias conversaciones a la vez** (2026-11-29, la cola; P419): **una conversación = las personas que leen el mensaje** (`participantes(m)` =
+  `lectores`): de a dos, la clave es el uid del otro (como antes); de tres o más, un **chat de grupo** con clave `'g:' + uids ordenados`
+  (`claveDe(m, yo)`, `claveGrupo`, `esClaveGrupo`, `uidsDeClave`). Responder en un chat (la caja del hilo o `/r` sin nombre:
+  `ultimaConversacion`) manda a todos los demás del chat. `abrirConversacion(clave)` acepta las tres (uid, `g:…`, `GRUPO`); la Mesa (`mesa.js`, con
+  `Mensajes.claveDe`) y la Crónica (`cronicaHtml(…, yoUid)` → `data-mensaje-abrir` = la clave) abren la del mensaje. **Nombre opcional**
+  (`mensajes_chats/<idChat(clave)>`, `{miembros, nombre, por, cuando}`, lo escucha `escucharChats`; `ponerNombre(clave, nombre)`; `nombreChatDe`,
+  `nombreChatLimpio`; sin nombre: «A, B y vos», `yVos`): «✎ Ponerle nombre» en la cabecera del chat y el campo «Nombre del chat» de la ventanita
+  de mandar cuando se marcan dos o más. `conversaciones(lista, yo, pers, chats)` → `{clave, tipo: 'dos'|'grupo', otros, integrantes, nombreChat,
+  nombre, msgs, noLeidos, ultima, ultimo}`; `convVacia`. **La lista de la paloma** (`dibujarConv`): arriba «📣 Todo el grupo» (`convGrupo()`),
+  después «👥 Chats de grupo» y «🔒 De a dos» (`partes(convs, archivo)`), cada fila con su numerito y una línea con lo último (`ultimaLinea`), lo
+  más reciente arriba; botón «＋ Nuevo». **📦 Archivar** (cada uno para sí; también el 📣): `archivo` = {clave: hora del último mensaje al
+  archivarla}; `archivada(c, archivo)` la esconde hasta que llega algo más nuevo; abajo «▸ Archivadas (N)». Se guarda en `mensajes_archivo/<uid>`
+  (`escucharArchivo`/`guardarArchivo`, `archivoPoner` poda a 300); sin las reglas, en `localStorage`. **🗑 Borrar** (`borrarMensaje`; el tacho
+  aparece al pasar el mouse por la burbuja): lo propio (`puedeBorrar`), secreto (mensaje + índice) o 📣 (la línea de `tiradas`); el GM, cualquiera
+  que vea. **Sin las reglas nuevas**: lo de antes anda igual (los chats de grupo, sin nombre) y lo nuevo avisa (`AVISO_NUEVAS`, `faltanNuevas()`;
+  el cartel rojo de la ventana sale recién cuando se intentó algo nuevo). `_chats(lista)` y `_archivo(a)` cargan en memoria para pruebas. Al borrar
+  la partida, `index.html` borra también `mensajes_chats` (por las líneas `chat-…` del índice) y `mensajes_archivo` de cada miembro.
   **💬 Ayuda de comandos** (2026-11-29, P399): al tocar la caja vacía de la Mesa (`#mesa-formula`, en las tres herramientas) se abre hacia arriba
   `.msj-ayuda` («Qué podés escribir acá»: arriba «✍ Escribí y apretá Enter: mensaje a todo el grupo» —una línea sin `partes`, solo texto—, después dados, `/m`, `/r`). Lo puro: `AYUDA` (cada línea con `clave`, `partes` {ver, ins} y `txt`) y
   `ayudaLineas(texto)` (todas con la caja vacía, solo los comandos con «/», «/m», «/r»; ninguna con otra cosa), probadas en `pruebas.html` (también

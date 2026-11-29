@@ -115,7 +115,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js"></script>
-<script src="duelo.js?v=20261129ataqhab"></script>
+<script src="duelo.js?v=20261129espera"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=20261127unico2"></script>
@@ -1169,6 +1169,25 @@ prueba('⏳ El tope de la espera (P383 ✅): a los 90 s desde que terminó (o se
     [90000, 90000, 45000, 0, 0, null, null, 2000,
       '⏳ Esperando: podés usar 😈 Enyetar (arriba, en «⚡ Entre tiradas») · se cierra en 45 s', '⏳ Esperando: podés usar 😈 Enyetar (arriba, en «⚡ Entre tiradas») · se cierra en 45 s',
       '⏳ Esperando: podés usar 😈 Enyetar (arriba, en «⚡ Entre tiradas») · se cierra en 0 s', '⏳ Esperando: podés usar 😈 Enyetar (arriba, en «⚡ Entre tiradas»)']);
+});
+prueba('⏱ P321 ✅: los 40 s del duelo de un escondido esperan mientras quien lo maneja resuelve otro duelo suyo; tope de 3 min', () => {
+  const mio = l => !!(l && l.uid === 'yo');
+  const esc = {id: 'o', estado: 'esperando', grupo: {id: 'a', oculto: true}, defensor: {uid: 'yo'}, atacante: {uid: 'gm'}};
+  const abeja = {id: 'b', estado: 'esperando', grupo: {id: 'a2'}, defensor: {uid: 'yo'}, atacante: {uid: 'gm'}};
+  const ajeno = {id: 'c', estado: 'esperando', defensor: {uid: 'otro'}, atacante: {uid: 'gm'}};
+  const otroOculto = {id: 'p', estado: 'esperando', grupo: {id: 'a3', oculto: true}, defensor: {uid: 'yo'}, atacante: {uid: 'gm'}};
+  igual([Duelo.ocultoOcupado(esc, [esc, abeja], 'b', mio), Duelo.ocultoOcupado(esc, [esc, abeja], null, mio), Duelo.ocultoOcupado(esc, [esc, abeja], 'o', mio),
+    Duelo.ocultoOcupado(esc, [esc, {...abeja, estado: 'resuelto'}], null, mio), Duelo.ocultoOcupado(esc, [esc, {...abeja, estado: 'empate'}], null, mio),
+    Duelo.ocultoOcupado(esc, [esc, ajeno], 'c', mio), Duelo.ocultoOcupado(esc, [esc, otroOculto], null, mio), Duelo.ocultoOcupado(esc, [esc, otroOculto], 'p', mio)],
+    [true, true, false, false, true, false, false, true]);
+  const P = o => { const r = Duelo.ocultoPlazo(o); return [r.vence, r.desde, r.por]; };
+  igual([Duelo.OCULTO_MS, Duelo.OCULTO_TOPE_MS,
+    P({desde: 0, primero: 0, ahora: 39000, ocupado: false, latidoHace: Infinity}), P({desde: 0, primero: 0, ahora: 40000, ocupado: false, latidoHace: Infinity}),
+    P({desde: 0, primero: 0, ahora: 60000, ocupado: true, latidoHace: 5000}), P({desde: 0, primero: 0, ahora: 60000, ocupado: true, latidoHace: 31000}),
+    P({desde: 0, primero: 0, ahora: 60000, ocupado: true, latidoHace: 5000, tomado: true}), P({desde: 150000, primero: 0, ahora: 180000, ocupado: true, latidoHace: 1000}),
+    P({desde: 178000, primero: 0, ahora: 180000, ocupado: true, latidoHace: 1000}), P({desde: 100000, primero: 0, ahora: 139000, ocupado: false, latidoHace: 1000})],
+    [40000, 180000, [false, 0, 'plazo'], [true, 0, 'plazo'], [false, 60000, 'ocupado'], [true, 0, 'plazo'], [true, 0, 'plazo'], [true, 150000, 'tope'], [false, 178000, 'tope'],
+      [false, 100000, 'plazo']]);
 });
 prueba('⏸ El cierre solo del duelo en el código: 20 s, la espera con «Dejar pasar» y la misma lógica de la fila (comun/duelo.js)', async () => {
   const t = await fetch('duelo.js', {cache: 'no-store'}).then(r => r.text());

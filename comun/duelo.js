@@ -5213,6 +5213,7 @@ const Duelo = (() => {
       yetaRevisarTodos();
       todosH.forEach(publicarResumenSiCorresponde);   // el resumen final en la Mesa (también el de un duelo oculto, marcado)
       atqOcultoRevisar();   // 🥷 el Barrido a un escondido: lo de quien ataca, desde su pantalla (P394)
+      marcarEsperaOcultos();   // ⏱ (P321)
       ocultoResueltoRevisar(todosH);
       // Hechizo de área (Paso 4/7 del casteo): un sub-duelo con `grupo` que se resolvió — el mapa (GM) avanza la cascada
       // al siguiente objetivo o cierra el grupo si era el último.
@@ -5409,6 +5410,7 @@ const Duelo = (() => {
       }
     }, err => console.error('Duelo: error escuchando los duelos', err));
     if(soyGM()) setInterval(revisarOcultos, 5000);
+    if(cfgEscuchar.veOculto) setInterval(marcarEsperaOcultos, 3000);   // ⏱ (P321) la marca «estoy con otro duelo», desde el mapa de quien maneja al escondido
     if(soyGM()) setInterval(() => { try{ yetaRevisarTodos(); }catch(err){ console.error('Enyetar: revisar las pausas', err); } }, 3000);   // 😈 las pausas que quedaron sin maldición   // 🙈 lo que quedó esperando en un duelo oculto, pasado OCULTO_MS
     limpiarViejos();
   }
@@ -5427,7 +5429,49 @@ const Duelo = (() => {
   function ocultoReloj(v, firma, ahora){
     if(v && v.firma === firma) return v;
     const tomado = !!(v && (v.hecho || v.tomado));
-    return {firma, desde: tomado ? ahora - OCULTO_MS + OCULTO_SIGUE_MS : ahora, hecho: false, tomado};
+    return {firma, desde: tomado ? ahora - OCULTO_MS + OCULTO_SIGUE_MS : ahora, hecho: false, tomado,
+      primero: v ? v.primero : undefined, latidoVal: v ? v.latidoVal : undefined, latidoVisto: v ? v.latidoVisto : undefined};
+  }
+  /* ⏱ Los 40 s esperan mientras quien maneja al escondido resuelve otro duelo (2026-11-29, P321 ✅, dueño: «la recomendación»: cuentan recién cuando
+     se le abre el del escondido; pasados 2–3 minutos, se resuelve solo igual). Quien maneja al escondido lo sabe en SU pantalla (el mapa): si tiene a
+     la vista otro duelo suyo sin terminar, o tiene otro duelo propio (a la vista de todos) sin terminar, y el del escondido no está a la vista, marca
+     en el duelo `grupo.espera = {uid, ocupado: true, latido}` y lo repite cada ESPERA_LATIDO_MS; al quedar libre (o al abrir el del escondido) marca
+     `ocupado: false`. La pantalla del GM, con su propio reloj (no compara horas de dos compus): mientras el latido sigue llegando (lo vio cambiar hace
+     menos de ESPERA_VIGENTE_MS) y dice ocupado, los 40 s no corren; al soltarse, arrancan de cero. Sin ninguna pantalla que marque (el jugador no
+     tiene el mapa abierto), los 40 s de siempre. Tope: a los OCULTO_TOPE_MS (3 min) de creado el duelo, se resuelve solo igual. */
+  const OCULTO_TOPE_MS = 3 * 60 * 1000;
+  const ESPERA_LATIDO_MS = 10000, ESPERA_VIGENTE_MS = 30000;
+  // Pura: ¿esta pantalla está ocupada con otro duelo propio? (d = el duelo del escondido; vista = el id del duelo a la vista acá, o null; mio(lado))
+  function ocultoOcupado(d, duelos, vista, mio){
+    if(!d || vista === d.id) return false;
+    const pend = x => !!x && x.id !== d.id && (x.estado === 'esperando' || x.estado === 'empate');
+    const propio = x => !!(mio(x.defensor) || mio(x.atacante));
+    const lista = Array.isArray(duelos) ? duelos : [];
+    if(vista){ const x = lista.find(y => y && y.id === vista); if(pend(x) && propio(x)) return true; }
+    return lista.some(x => pend(x) && !esOculto(x) && propio(x));
+  }
+  // Pura: la cuenta del GM. o = {desde, primero, ahora, ocupado, latidoHace, tomado} → {vence, desde, por: 'tope'|'ocupado'|'plazo'}.
+  function ocultoPlazo(o){
+    const ahora = _num(o.ahora), desde = _num(o.desde), primero = o.primero == null ? ahora : _num(o.primero);
+    if(ahora - primero >= OCULTO_TOPE_MS) return {vence: ahora - desde >= OCULTO_SIGUE_MS, desde, por: 'tope'};
+    if(!o.tomado && o.ocupado && _num(o.latidoHace) < ESPERA_VIGENTE_MS) return {vence: false, desde: ahora, por: 'ocupado'};
+    return {vence: ahora - desde >= OCULTO_MS, desde, por: 'plazo'};
+  }
+  // La marca, desde la pantalla de quien maneja al escondido (solo el mapa: `cfg.veOculto`). Escribe solo al cambiar, y el latido mientras está ocupada.
+  const esperaEscrita = new Map();   // id → {ocupado, t}
+  function marcarEsperaOcultos(){
+    if(!cfgEscuchar.veOculto || !disponible()) return;
+    const ahora = Date.now(), vista = actual && (!actual.min || actual.apartado) ? actual.id : null;
+    for(const d of todosDuelos){
+      if(!esOculto(d) || !enCurso(d) || !esMio(d.defensor)) continue;
+      const ocupado = ocultoOcupado(d, todosDuelos, vista, esMio);
+      const prev = esperaEscrita.get(d.id);
+      if(!prev && !ocupado) continue;   // nunca estuvo ocupada: el GM cuenta como siempre
+      if(prev && prev.ocupado === ocupado && (!ocupado || ahora - prev.t < ESPERA_LATIDO_MS)) continue;
+      esperaEscrita.set(d.id, {ocupado, t: ahora});
+      col().doc(d.id).update({'grupo.espera': {uid: String(yo() || '').slice(0, 128), ocupado, latido: ahora}})
+        .catch(err => { esperaEscrita.delete(d.id); console.error('Duelo: no se pudo marcar la espera del duelo oculto', err); });
+    }
   }
   function firmaOculto(d){
     return [d.estado, d.fase, d.pdg ? 1 : 0, d.eva ? 1 : 0, d.empate && d.empate.moneda ? 1 : 0, d.dano ? (d.dano.aceptado ? 2 : 1) : 0,
@@ -5440,7 +5484,14 @@ const Duelo = (() => {
       const f = firmaOculto(d);
       const v = ocultoReloj(ocultoVisto.get(d.id), f, ahora);
       ocultoVisto.set(d.id, v);
-      if(v.hecho || ahora - v.desde < OCULTO_MS) continue;
+      if(v.hecho) continue;
+      if(v.primero == null) v.primero = d.creado && d.creado.toMillis ? Math.min(ahora, d.creado.toMillis()) : ahora;
+      // ⏱ (P321) ¿quien maneja al escondido está resolviendo otro duelo? El latido se mide con el reloj de esta pantalla.
+      const esp = esOculto(d) && d.grupo.espera && typeof d.grupo.espera === 'object' ? d.grupo.espera : null;
+      if(esp && esp.latido !== v.latidoVal){ v.latidoVal = esp.latido; v.latidoVisto = ahora; }
+      const p = ocultoPlazo({desde: v.desde, primero: v.primero, ahora, ocupado: !!(esp && esp.ocupado), latidoHace: v.latidoVisto == null ? Infinity : ahora - v.latidoVisto, tomado: v.tomado});
+      v.desde = p.desde;
+      if(!p.vence) continue;
       if(cfgEscuchar.veLados && !cfgEscuchar.veLados(d)) continue;   // lo lleva la pantalla del GM que está en ese mapa
       v.hecho = true;
       try{ await resolverOcultoSolo(d); }catch(err){ console.error('Duelo: no se pudo resolver solo el duelo oculto', err); }
@@ -5572,5 +5623,5 @@ const Duelo = (() => {
   }
 
   const abiertoId = () => actual && !actual.min ? actual.id : null;   // ⏬ el duelo abierto (no minimizado) en esta pantalla (la Demora animada, 2026-11-04)
-  return {refiltrarOcultos, motivoEspera, esperaQueda, esperaTxt, ESPERA_TOPE_MS, cerrarPar, contraPorHab, contraPrePendiente, contraPreHtml, criticoVizHtml, tablaCriticoHtml, abiertoId, textoEfecto: EstadosAplicarTexto, quienDeLado, pagoHab, pagoHabTomar, fraseResumen, danoSinRes, cuentaTxt, cuentaHtml, olvidarOpciones, desarmeListo, marcarDesarme, marcarDodgeArco, tiradaSumable, enyetarTirada, enYeta, yetaFrena, yetaPausar, yetaSeguir, yetaMarcar, yetaTipo, parListo, yetaAvisoTxt, esHijoDeYeta, filaOpciones, yetaQueHacer, dueloDeLaYeta, tiradasEnyetables, etqCampo, tiroDe, tiradasDeLado, puedeCambiar, repetirTotal, danoBase, efectosReset, reabrirDeshecho, yetaReclamar, monedaDeshacer, monedaDeshace, ultimoTerminado, ultimoTerminadoAhora, deshacerPlan, deshacerVida, deshacerAtacante, deshacerEstados, estadosDelDuelo, vidaPerdida, generacion, estilos: inyectarCss, esperarDados, limpiarEspalda, guardarDano, guardarMagico, entrarCritico, efectosDeHabilidad, reabrir, puedeReabrir, recibirRerollInfo, recibirFlash, recibirVista, conVistas, sumarATirada, opcionesHab, disponible, elegirObjetivo, crear, abrir, cerrar, minimizar, apartar, volverApartado, escuchar, recibirOpciones, specDeEfecto, resolverDodge, limpiarHab, pasosDe};
+  return {refiltrarOcultos, ocultoOcupado, ocultoPlazo, OCULTO_MS, OCULTO_TOPE_MS, motivoEspera, esperaQueda, esperaTxt, ESPERA_TOPE_MS, cerrarPar, contraPorHab, contraPrePendiente, contraPreHtml, criticoVizHtml, tablaCriticoHtml, abiertoId, textoEfecto: EstadosAplicarTexto, quienDeLado, pagoHab, pagoHabTomar, fraseResumen, danoSinRes, cuentaTxt, cuentaHtml, olvidarOpciones, desarmeListo, marcarDesarme, marcarDodgeArco, tiradaSumable, enyetarTirada, enYeta, yetaFrena, yetaPausar, yetaSeguir, yetaMarcar, yetaTipo, parListo, yetaAvisoTxt, esHijoDeYeta, filaOpciones, yetaQueHacer, dueloDeLaYeta, tiradasEnyetables, etqCampo, tiroDe, tiradasDeLado, puedeCambiar, repetirTotal, danoBase, efectosReset, reabrirDeshecho, yetaReclamar, monedaDeshacer, monedaDeshace, ultimoTerminado, ultimoTerminadoAhora, deshacerPlan, deshacerVida, deshacerAtacante, deshacerEstados, estadosDelDuelo, vidaPerdida, generacion, estilos: inyectarCss, esperarDados, limpiarEspalda, guardarDano, guardarMagico, entrarCritico, efectosDeHabilidad, reabrir, puedeReabrir, recibirRerollInfo, recibirFlash, recibirVista, conVistas, sumarATirada, opcionesHab, disponible, elegirObjetivo, crear, abrir, cerrar, minimizar, apartar, volverApartado, escuchar, recibirOpciones, specDeEfecto, resolverDodge, limpiarHab, pasosDe};
 })();

@@ -154,6 +154,11 @@ línea que se ejecuta **al cargar** (no adentro de una función) solo puede usar
   lo hace quien lo maneja y, si a los 6 s sigue escondido, el GM. Esquivó o lo paró: sigue escondido. **El cartel del duelo aparte** (todo
   `grupo.oculto`: áreas y Barrido): `ocultoCartelHtml` (comun/duelo.js, texto `NoVisto.cartelDueloOculto`) solo en la pantalla de quien maneja al
   escondido; y su duelo se le abre aunque esté mirando otro. Probado con clics en «Prueba · General»; lo que falta, en `docs/pruebas-en-el-mapa.md`.
+  **⏱ Los 40 s esperan si está con otro duelo** (2026-11-29, P321 ✅, P421): el mapa de quien maneja al escondido marca `grupo.espera = {uid, ocupado,
+  latido}` en el duelo aparte (comun/duelo.js `marcarEsperaOcultos`, cada 3 s y con cada cambio; solo las pantallas con `cfg.veOculto`, o sea el mapa)
+  cuando tiene a la vista otro duelo suyo sin terminar o tiene otro duelo propio no oculto sin terminar (`ocultoOcupado`, pura); la pantalla del GM
+  (`revisarOcultos` → `ocultoPlazo`, pura) no cuenta los 40 s mientras el latido sigue llegando (lo mide con su propio reloj: 30 s de vigencia) y, a los
+  3 min de creado (`OCULTO_TOPE_MS`), tira igual. Sin regla nueva (va dentro de `grupo`). Probado con clics (cola190).
 - **🌀 El Barrido / Remolino «contra el aire»** (2026-11-29, P394 agregado y P402, dueño: «sí, quiero que se pueda hacer contra el aire»; js/108). Si
   `NoVisto.barridoAire({visibles})` da 'preguntar' (ningún rival a la vista al lado), `barridoElegirPrimero` llama `barridoContraElAire`:
   `Confirmar.preguntar(NoVisto.BARRIDO_AIRE_PREGUNTA)` «No tenés ningún rival visible adyacente. ¿Querés ejecutarlo igual?» Sí / No. **No** (o ✕ / Esc)

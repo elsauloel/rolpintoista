@@ -2640,6 +2640,7 @@ salió bien (empató y ganó), pero el jugador no eligió su tirada.
 2. ¿O alcanza con un aviso en su pantalla antes de que se cumplan (P287, punto 4, ya lo preguntaba)?
 
 **✅ Decidido (dueño, 2026-11-29): la recomendación** — los 40 s esperan mientras el jugador resuelve otro duelo (cuentan recién cuando se le abre el del escondido); pasados 2–3 minutos, se resuelve solo igual.
+**Aplicado el 2026-11-29** (comun/duelo.js, `ocultoOcupado` / `ocultoPlazo` / `marcarEsperaOcultos`): el tope quedó en 3 minutos. Lo que se eligió: P421.
 
 
 ### ✅ P322 — 👁 Con «Revelar lo oculto» prendido, ¿los creeps «ven» al escondido? (2026-11-24, Claude)
@@ -4097,3 +4098,19 @@ recomendación de Claude; si algo no convence, se cambia:
 6. **Al recargar la pantalla** antes de que salga, el aviso se recupera (hasta 2 horas). Si nunca termina el turno, a los 30 minutos sale igual.
 
 **✅ Decidido (dueño, 2026-11-29): «me parece bien tus recomendaciones»** (queda así: el daño/la cura entran en el momento; solo el aviso espera).
+
+### P421 — ⏱ Los 40 s del escondido que esperan: lo que se eligió (2026-11-29, Claude)
+Programado a pedido del dueño (P321 ✅). Lo que se eligió, con la recomendación; si algo no convence, se cambia:
+1. **Cuándo «está ocupado»**: mientras tiene a la vista otro duelo suyo sin terminar, o tiene otro duelo propio (a la vista de todos) sin terminar, y el
+   del escondido no está abierto en su pantalla. Si el otro duelo pendiente también es de un escondido suyo, no cuenta (si no, los dos se esperarían entre
+   sí hasta los 3 minutos). Apenas termina el otro duelo (o abre el del escondido), corren los 40 s de cero. **Recomendación:** así.
+2. **Lo sabe solo el mapa**: es la pantalla del mapa de quien maneja al escondido la que avisa «estoy con otro duelo». Si el jugador tiene abierta solo la
+   ficha suelta (sin el mapa), o ninguna pantalla, corre como antes: 40 s. **Recomendación:** así (en el juego se usa el mapa).
+3. **El tope de 3 minutos** cuenta desde que se creó el duelo del escondido, esté ocupado o no; después la pantalla del GM tira por él igual (y los pasos que
+   siguen van enseguida, como siempre que tira por él). **Recomendación:** 3 minutos.
+4. **Una cuenta a la vista del jugador**: hoy el cartel del duelo aparte («🥷 Este duelo lo ves solo vos…») no dice cuánto falta, y a los 40 s la pantalla
+   del GM tira por él sin aviso previo. ¿Sumarle «⏱ Si no tirás, en 25 s se tira solo por vos» (aproximado: el reloj lo lleva la pantalla del GM)?
+   **Recomendación:** sí, es chico (ya lo preguntaba la P287, punto 4).
+5. **Lo mismo para la tanda de los Pedos** (el otro duelo que vence solo a los 40 s): ¿también espera si el jugador está con otro duelo? Hoy no (solo el
+   del escondido). **Recomendación:** dejarlo así por ahora; si molesta, es el mismo mecanismo.
+

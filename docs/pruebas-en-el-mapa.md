@@ -3933,3 +3933,11 @@ Probado con clics: el diablito de la Botella de un personaje (J1) que le pega co
 - Al revés: un creep con la Botella que le pega a un personaje escondido (el aviso le sale al GM al final del turno del creep).
 - Sin orden de turnos (narrativo): que salga a los pocos segundos, cuando no queda duelo ni aviso abierto.
 - Recargar la pantalla de quien atacó antes de terminar el turno: que el aviso se recupere y salga al terminarlo.
+
+## ⏱ Los 40 s del escondido que esperan mientras resuelve otro duelo (2026-11-29, P321 ✅, P421)
+Probado con clics el caso del jugador (cola190). Falta ver con clics:
+- Un **creep escondido** (lo maneja el GM) alcanzado junto con otro creep a la vista: la pantalla del GM marca y cuenta a la vez.
+- El jugador con **solo la ficha suelta** (sin el mapa) o sin ninguna pantalla: tienen que correr los 40 s de siempre.
+- El jugador que **cierra el mapa** mientras está ocupado: a los ~30 s sin latido, corren los 40 s.
+- Dos duelos de escondidos suyos a la vez (el Barrido que le pega a dos escondidos suyos): no se esperan entre sí.
+

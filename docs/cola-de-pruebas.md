@@ -3438,8 +3438,15 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   («¡TE QUEMÓ!», 50 → 48). J2 no vio nada del escondido: solo «😈 El diablito quemó a Blanco J1: 2 de fuego» al final. Capturas en la carpeta de la
   prueba (cola189). Lo que no se probó con clics: `docs/pruebas-en-el-mapa.md`.
 
-- **⬜ en cola (decidida 2026-11-29: la recomendación) — ⏱ Responder P321: ¿los 40 s del duelo de un escondido esperan mientras el jugador resuelve otro duelo?**
+- **✅ hecho (2026-11-29) — ⏱ Responder P321: ¿los 40 s del duelo de un escondido esperan mientras el jugador resuelve otro duelo?**
   (dueño, 2026-11-24: «ponela al final de la cola para revisarla con tiempo»). Recomendación: sí, y que pasados 2–3 minutos se resuelva solo igual.
+  **Hecho:** mientras quien maneja al escondido está con otro duelo suyo sin terminar (y el del escondido no está abierto en su pantalla), su mapa lo marca
+  en el duelo y la pantalla del GM no cuenta los 40 s; cuando termina el otro (o abre el del escondido), corren de cero. A los 3 minutos de creado se
+  resuelve solo igual. Sin el mapa abierto, 40 s como antes. Sin reglas nuevas de Firestore (va dentro de `grupo`). Pruebas automáticas nuevas (1323 en verde).
+  **Probado con clics** en «Prueba · General» (GM y Jugador 1): la Bola de fuego de Mago · Piromante sobre la Abeja de prueba (a la vista) y Blanco J1
+  (en Sigilo). (1) J1 dejó quieto el duelo de la Abeja más de 3 minutos: el del escondido no se tiró a los 40 s; a los ~3 min la pantalla del GM tiró sola
+  la Evasión de J1 («1d6 (solo: no contestó)»). (2) Otra vez, J1 tardó 50 s con la Abeja y la terminó a los ~100 s; abrió el del escondido y a los ~37 s se
+  tiró solo (antes se tiraba a los 40 s de creado). Capturas: cola190. Lo elegido y lo que falta decidir (una cuenta a la vista del jugador): P421.
 
 - **⬜ en cola — Probar: 👁 Revelar lo oculto con una invocación en Sigilo, con un personaje adentro de una nube y con un área tirada con el ojo
   ya prendido** (2026-11-24): por código, la invocación y la nube se marcan igual que el personaje en Sigilo (contorno rojo y 👁); el área con el

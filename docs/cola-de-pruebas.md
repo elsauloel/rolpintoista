@@ -3936,6 +3936,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   escriben, avisa «escribí el mensaje directo, sin /m» y deja escrito solo el mensaje. La ayuda arranca con «✍ Escribí y apretá Enter: mensaje a todo el
   grupo». Se sacó el botón cuadrado 🕊️ al lado de «Tirar». Detalles: P400. Probado con clics en «Claude · pruebas 2», mapa «Prueba · General» (Jugador 1
   → GM: mensaje, globito, aviso, «Todo el grupo»; 1d20; /m secreto; /m Todos; la ayuda y sin botón cuadrado en las tres pantallas). Pruebas en verde.
+- **⬜ en cola — ⚔ Un creep que cancela una habilidad de ataque queda con el ataque del turno contado** (visto por Claude, 2026-11-29, al probar el
+  Barrido contra el aire): al cancelar (también con «No»), las Acciones lo muestran sin poder volver a atacar. Revisar (ya pasaba antes).
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

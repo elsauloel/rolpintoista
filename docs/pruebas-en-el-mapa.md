@@ -3806,8 +3806,17 @@ Probado con clics (GM y Jugador 1, «Prueba · General»): el Hachero con Barrid
 gira; Sí → gira, cobra (−4 No2 y el cooldown) y la Mesa dice «gira sin ningún rival a la vista»; con Blanco J1 en Sigilo al lado (y nadie a la vista)
 → Sí → a J1 le llega su duelo aparte con el cartel «Este duelo lo ves solo vos»; le entró y salió del sigilo. Falta ver:
 - Un **personaje** (o una invocación) con el Barrido o el Remolino contra el aire (mismo código; la pregunta le sale al jugador).
-- El **Remolino con el paso**: la pregunta sale después de moverse; con No el paso ya está hecho (P402 4).
+- ~~El **Remolino con el paso**: la pregunta sale después de moverse~~ — cambiado y probado el 2026-11-29 (P405, abajo).
 - El **Coletazo**.
+
+## 🌀 Remolino / Barrido: la pregunta antes de todo (2026-11-29, P402 punto 4, P405)
+
+Probado con clics (Jugador 1 con el Remolino, «Prueba · General»): sin nadie cerca, la pregunta sale al tocar Ejecutar, antes de cobrar; No → no se
+movió ni cobró; Sí → cobró, paso y giro. Con un rival a 2 casillas: no preguntó; paso lejos → pregunta antes de moverse (No → quieto, se devolvió
+el SP); paso hacia él → giro y duelo como siempre. Falta ver:
+- Un **creep** con Barrido / Coletazo sin nadie al lado: la pregunta antes de cobrar, desde las Acciones del GM (js/12, mismo código).
+- Una **invocación** con un giro (js/11, mismo código).
+- Un personaje con el **cartel del aguante** cargado: la pregunta tiene que salir antes del cartel.
 
 ## 🥷 El ataque de oportunidad contra un escondido (2026-11-29, P395)
 

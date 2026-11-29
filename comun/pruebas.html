@@ -137,7 +137,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="editar-item.js"></script>
 <script src="asistente-personaje.js"></script>
 <script src="buscar-estados.js"></script>
-<script src="no-visto.js?v=20261129aire"></script>
+<script src="no-visto.js?v=20261129antes"></script>
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261129todos"></script>
@@ -11253,13 +11253,53 @@ grupo('🌀 Barrido / Remolino «contra el aire»: sin nadie a la vista al lado 
   });
   prueba('en el código: pregunta en vez de cortar; No devuelve; Sí deja lo cobrado, anuncia, gira y manda a los escondidos aparte', async () => {
     const t108 = await fetch('../vtt-hexgrid/js/108-barrido.js', {cache: 'no-store'}).then(r => r.text());
-    cierto(/NoVisto\.barridoAire\(\{visibles: rivales\.length\}\) === 'preguntar'\)\{ barridoContraElAire\(msg, mio, centros, escondidos\)/.test(t108), 'pregunta');
+    cierto(/if\(aire === 'preguntar' \|\| aire === 'girar'\)\{ barridoContraElAire\(msg, mio, centros, escondidos\)/.test(t108), 'pregunta');
     cierto(!/no hay ningún rival al lado/.test(t108), 'ya no corta');
     const f = (t108.match(/async function barridoContraElAire[\s\S]*?\n\}/) || [''])[0];
-    cierto(/Confirmar\.preguntar\(NoVisto\.BARRIDO_AIRE_PREGUNTA/.test(f), 'el cartel de siempre');
+    cierto(/barridoAirePreguntar\(nombre\)/.test(f) && /Confirmar\.preguntar\(NoVisto\.BARRIDO_AIRE_PREGUNTA/.test(t108), 'el cartel de siempre');
     cierto(/!== 'girar'\)\{ barridoCancelado\(msg\); return; \}/.test(f), 'No: como cancelar');
     cierto(/Duelo\.pagoHab\(yo\.ref, null\)/.test(f) && /mesaLinea\(NoVisto\.barridoAireLinea/.test(f) && /ondaFxPublicar\(mio\.id/.test(f), 'Sí: cobra, Mesa, giro');
     cierto(/barridoOcultosLanzar\(msg, escondidos\)/.test(f), 'el escondido, su duelo aparte');
+  });
+})();
+
+/* ---------- 🌀 Remolino: la pregunta «¿Querés ejecutarlo igual?» antes del paso (P402 punto 4, P405, 2026-11-29) ---------- */
+grupo('🌀 Barrido / Remolino: «¿Querés ejecutarlo igual?» antes de todo (del aguante, del paso y del giro); con No no se mueve (comun/no-visto.js, vtt-hexgrid/js/108, js/43, js/13)');
+(() => {
+  prueba('barridoAireCuando: al apretar pregunta solo sin nadie al alcance; con la casilla elegida, antes de moverse; nunca dos veces', () => {
+    const c = NoVisto.barridoAireCuando;
+    igual([c({momento: 'inicio', visibles: 0}), c({momento: 'inicio', visibles: 2}), c({momento: 'inicio', visibles: 0, respuesta: true}), c({momento: 'inicio', visibles: 0, respuesta: false})],
+      ['preguntar', 'seguir', 'seguir', 'seguir']);
+    igual([c({momento: 'casilla', visibles: 0}), c({momento: 'casilla', visibles: 1}), c({momento: 'casilla', visibles: 0, respuesta: true}), c({momento: 'casilla', visibles: 0, respuesta: false})],
+      ['preguntar', 'mover', 'mover', 'nada']);
+    igual([c({momento: 'giro', visibles: 0}), c({momento: 'giro', visibles: 3}), c({momento: 'giro', visibles: 0, respuesta: true}), c({momento: 'giro', visibles: 0, respuesta: false}), c(null)],
+      ['preguntar', 'cascada', 'girar', 'nada', 'preguntar']);
+  });
+  prueba('en el código: la pregunta va antes del aguante; el paso pregunta antes de moverse; con Sí no se vuelve a preguntar', async () => {
+    const [t108, t43, t13] = await Promise.all(['108-barrido.js', '43-remolino.js', '13-tokens-portal-duelo.js'].map(n => fetch('../vtt-hexgrid/js/' + n, {cache: 'no-store'}).then(r => r.text())));
+    const i13 = t13.indexOf('barridoPreguntaAntes(msg)) return;'), iAg = t13.indexOf('aguanteParaHabilidad(msg)) return;');
+    cierto(i13 > 0 && iAg > i13, 'js/13: antes del cartel del aguante');
+    const pa = (t108.match(/function barridoPreguntaAntes[\s\S]*?\n\}/) || [''])[0];
+    cierto(/barridoSinNadieAlAlcance\(yo, p\.t, !!ataque\.barridoPaso\)/.test(pa) && /ondaGiroPasos\(t\)/.test(t108) && /momento: 'inicio'/.test(t108), 'al apretar: cuenta también las casillas del paso');
+    cierto(/if\(!si\)\{ barridoCancelado\(msg\); return; \}/.test(pa) && /dueloElegirObjetivoMapa\(\{\.\.\.msg, aireRespuesta: true\}\)/.test(pa), 'No cancela; Sí sigue sin volver a preguntar');
+    cierto(/momento: 'casilla'/.test(t108) && /ondaConGiro\([^\n]*, antesDeMover\)/.test(t108), 'el Remolino le pasa el gancho al paso');
+    const g = (t43.match(/function ondaConGiro[\s\S]*?\n\}/) || [''])[0];
+    const iAntes = g.indexOf('await antesDeMover(c)'), iMueve = g.indexOf('mio.col = c.col');
+    cierto(iAntes > 0 && iMueve > iAntes && /if\(!sigue\) return;/.test(g), 'js/43: pregunta antes de mover el token');
+    cierto(/msg\.aireRespuesta === true \? true : await barridoAirePreguntar/.test(t108), 'el giro no repregunta');
+  });
+  prueba('al tocar Ejecutar, antes de cobrar: personajes, invocaciones (js/11) y creeps (js/12); con Sí el giro no vuelve a preguntar', async () => {
+    const [t108, t11, t12] = await Promise.all(['108-barrido.js', '11-botonera-nueva.js', '12-acciones-nuevas.js'].map(n => fetch('../vtt-hexgrid/js/' + n, {cache: 'no-store'}).then(r => r.text())));
+    const f = (t108.match(/async function barridoAvisoHab[\s\S]*?\n\}/) || [''])[0];
+    cierto(/if\(!id \|\| !d \|\| !d\.barrido\) return true;/.test(f) && /barridoSinNadieAlAlcance\(\{ref: t\.fichaId, tipo: t\.tipo\}, t, !!d\.giro\)/.test(f), 'solo el giro; el Remolino cuenta el paso');
+    cierto(/if\(si\) barridoAireSi\.set\(id, Date\.now\(\)\)/.test(f), 'recuerda el Sí');
+    cierto(/if\(barridoAireSiTomar\(p\.id\)\)\{ dueloElegirObjetivoMapa\(\{\.\.\.msg, aireRespuesta: true\}\); return true; \}/.test(t108), 'el Sí llega al giro');
+    const iPj = t11.indexOf('barridoAvisoHab(quietoTokenDeFicha(fid), it)'), iEj = t11.indexOf('FichaAcciones.ejecutarHabilidad(bn.S, it.id, undefined, false, bnHabUi());\n    return true;');
+    cierto(iPj > 0 && iEj > iPj, 'personaje: antes de ejecutarHabilidad (que cobra)');
+    const iInv = t11.indexOf('barridoAvisoHab(quietoTokenDeFicha(bn.fichaId + SEP_INVOCACION + inv.id), h)'), iInvCobra = t11.indexOf('InvHabilidades.ejecutar(inv, h, estadosPresetFicha()');
+    cierto(iInv > 0 && iInvCobra > iInv, 'invocación: antes de InvHabilidades.ejecutar');
+    const iCr = t12.indexOf('await barridoAvisoHab(e[0], h)'), iCrCobra = t12.indexOf('CreepAcciones.ejecutarHab(c,');
+    cierto(iCr > 0 && iCrCobra > iCr, 'creep: antes de ejecutarHab');
   });
 })();
 

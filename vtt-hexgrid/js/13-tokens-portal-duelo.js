@@ -1009,6 +1009,8 @@ function dueloElegirObjetivoMapa(msg){
   const yo = msg.yo, ataque = msg.ataque;
   // 🛡 El aguante también se descarga con una habilidad que es un ataque con el arma (dueño, 2026-11-08: «todos los skills que van como ensamblados
   // al ataque, si vienen con el bono del aguante, se deben sumar»): el cartel, el cobro y los dados de más (js/56); después vuelve acá.
+  // 🌀 El Barrido / Remolino sin nadie a la vista al alcance: «¿Querés ejecutarlo igual?» antes de todo, también del aguante y del paso (js/108, P405).
+  if(ataque && ataque.barrido && !msg.barridoObjetivo && typeof barridoPreguntaAntes === 'function' && barridoPreguntaAntes(msg)) return;
   if(ataque && ataque.tipo === 'habilidad-arma' && !msg.aguanteHecho && typeof aguanteParaHabilidad === 'function' && aguanteParaHabilidad(msg)) return;
   // 🌀 El Barrido / Coletazo (dueño, 2026-11-08): se elige el primer rival y sigue un ataque por cada uno al lado, en el sentido del giro (js/108).
   if(ataque && ataque.barrido && !msg.barridoObjetivo && typeof barridoIniciar === 'function'){ barridoIniciar(msg); return; }

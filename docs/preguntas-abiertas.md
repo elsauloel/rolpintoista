@@ -3861,7 +3861,7 @@ Sin ningún rival a la vista al lado, el Barrido / Remolino / Coletazo pregunta 
 5. **La pregunta sale siempre que no haya nadie a la vista**, también cuando hay un escondido al lado (es justamente para poder pegarle sin saberlo).
    **Elegida.**
 
-**Dueño (2026-11-29), punto 4:** «antes de que se ejecute cualquier acción vinculada al remolino, se tiene que responder si sí o no. Así que el paso no lo puede dar antes de responder». A la cola. Lo demás queda como se eligió.
+**Dueño (2026-11-29), punto 4:** «antes de que se ejecute cualquier acción vinculada al remolino, se tiene que responder si sí o no. Así que el paso no lo puede dar antes de responder». A la cola. Lo demás queda como se eligió. **Aplicado el 2026-11-29: la pregunta sale antes de todo (cómo, en P405).**
 
 ### P403 — 🪙 La Moneda y la 🃏 wildcard del rincón vuelven al mapa (2026-11-29, Claude, al revisar el error viejo de los aliados)
 
@@ -3888,3 +3888,23 @@ Al irse un estado que subía la vida máxima, la vida baja lo mismo (la B de P38
    trae lo de los estados que tiene puestos. Si alguno tenía un estado de vida máxima puesto de antes (con la vida sin subir), al irse le va a bajar
    la vida igual. Pasa una sola vez.
 6. **Un estado apagado** (sin sacarlo) cuenta como que se fue, y al prenderlo de nuevo, como que llegó.
+
+
+### P405 — 🌀 El Barrido / Remolino: cuándo sale «¿Querés ejecutarlo igual?» (2026-11-29, Claude, al hacer la cola «Remolino: preguntar antes del paso»)
+
+El dueño (P402 punto 4): «antes de que se ejecute cualquier acción vinculada al remolino, se tiene que responder si sí o no. Así que el paso no lo
+puede dar antes de responder». El problema: en el Remolino, si hay o no un rival al lado depende de a qué casilla da el paso (el paso puede
+acercarlo a uno). **Lo elegido (lo recomendado, aplicado):**
+1. **Al tocar Ejecutar, antes de cobrar nada**, se mira si hay algún rival a la vista **al alcance**: al lado de donde está o, en el Remolino,
+   al lado de alguna casilla a la que puede dar el paso. Si no hay ninguno, la pregunta sale ahí: **No** → no usa nada (no cobra, no se mueve, no
+   gira; no queda nada en la Mesa). **Sí** → sigue como hoy (cobra, el cartel del aguante si lo tiene, el paso, el giro y los duelos de los
+   escondidos) y **no se vuelve a preguntar**.
+2. **Si había alguno al alcance**, no pregunta al apretar: se elige el paso como siempre. Si la casilla elegida lo deja sin nadie a la vista al
+   lado (ni de la salida ni de la llegada), la pregunta sale **con la casilla ya elegida y antes de moverse**: con No no se mueve ni gira, y se le
+   devuelve lo cobrado (ahí ya se había cobrado al apretar, porque todavía no se sabía adónde iba a ir; la Mesa dice «canceló Remolino — se le
+   devolvió…», como al cancelar). Con Sí, se mueve y gira contra el aire.
+3. Si gira sin moverse y no tiene a nadie al lado, la pregunta de siempre, antes del giro (todavía no se hizo nada; con No se devuelve lo cobrado).
+4. Vale igual para el **Barrido** y el **Coletazo** (sin paso: la pregunta sale al apretar, antes de cobrar) y para **personajes, invocaciones y
+   creeps**. El escondido al lado no cuenta como «a la vista» (P402 punto 5, igual que antes).
+**Alternativa:** en el caso 2, preguntar al apretar si hay algún rival al alcance «por si acaso» (pero preguntaría aunque después vaya hacia él),
+o cobrar recién después de elegir la casilla (habría que mover el cobro de las tres Botoneras al final del paso).

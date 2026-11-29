@@ -44,16 +44,92 @@ function barridoCancelado(msg){
   if(msg.alCancelar){ msg.alCancelar(); return; }
   try{ MensajesMapa.alMarco($('#botonera-marco'), 'duelo-cancelado'); }catch(e){}
 }
-function barridoIniciar(msg){
+/* 🌀 La pregunta «¿Querés ejecutarlo igual?», ANTES de cualquier cosa del giro (2026-11-29, P402 punto 4, dueño: «antes de que se ejecute cualquier
+   acción vinculada al remolino, se tiene que responder si sí o no. Así que el paso no lo puede dar antes de responder»; lo elegido, en P405):
+   1. Al tocar Ejecutar, antes de cobrar (barridoAvisoHab, desde js/11 y js/12): si no hay ningún rival a la vista que pueda alcanzar (al lado de
+      donde está o, en el Remolino, al lado de alguna casilla a la que puede dar el paso), pregunta ahí. No → no usa nada (no cobra, no se mueve,
+      no gira). Sí → sigue como siempre (cobra, aguante, paso, giro) y no se vuelve a preguntar. Si llegara por otro camino sin esa pregunta,
+      la misma sale en dueloElegirObjetivoMapa (js/13, barridoPreguntaAntes), antes del aguante y del paso; con No se devuelve lo cobrado.
+   2. Si había alguno al alcance y en el Remolino elige una casilla que lo deja sin nadie a la vista al lado (de la salida ni de la llegada),
+      pregunta con la casilla ya elegida y antes de moverse (ondaConGiro, js/43, `antesDeMover`). No → no se mueve (y se devuelve lo cobrado).
+   3. Si gira sin moverse y no tiene a nadie al lado, la pregunta de siempre, antes del giro (barridoElegirPrimero): todavía no se hizo nada.
+   Vale igual para personajes, invocaciones y creeps (es el mismo camino). */
+function barridoTokenPropio(yo){
+  const e = [...tokens.entries()].find(([, t]) => t.fichaId === yo.ref && t.tipo === yo.tipo);
+  return e ? {id: e[0], t: e[1]} : null;
+}
+function barridoAirePreguntar(nombre){
+  return Confirmar.preguntar(NoVisto.BARRIDO_AIRE_PREGUNTA, {titulo: nombre, icono: '🌀', si: 'Sí', no: 'No'})
+    .then(si => !!si, err => { console.error(`${nombre}: la pregunta`, err); return false; });
+}
+// Los rivales a la vista que alcanzaría el giro desde `centros` (las casillas donde puede quedar; en el Remolino, también la de salida).
+function barridoVisiblesDesde(yo, centros){
+  return NoVisto.barridoSeparar(barridoRivales(yo, centros), barridoEscondido).visibles;
+}
+// Los que ya contestaron que sí al tocar Ejecutar (token → cuándo): el giro no les vuelve a preguntar.
+const barridoAireSi = new Map();
+const BARRIDO_AIRE_SI_MS = 5 * 60 * 1000;
+function barridoAireSiTomar(tokenId){
+  const t0 = barridoAireSi.get(tokenId);
+  barridoAireSi.delete(tokenId);
+  return !!t0 && Date.now() - t0 <= BARRIDO_AIRE_SI_MS;
+}
+// ¿Pregunta al apretar? → true si no hay ningún rival a la vista al alcance (al lado, o al lado de una casilla del paso).
+function barridoSinNadieAlAlcance(yo, t, conPaso){
+  const pasos = conPaso && typeof ondaGiroPasos === 'function' ? ondaGiroPasos(t) : [];
+  return NoVisto.barridoAireCuando({momento: 'inicio', visibles: barridoVisiblesDesde(yo, [{col: t.col, fila: t.fila}, ...pasos]).length}) === 'preguntar';
+}
+/* Al tocar Ejecutar, ANTES de cobrar (como el aviso del anillo, js/126): personajes y sus invocaciones (js/11) y creeps (js/12). `id` = el token
+   de quien la usa; `h` = la habilidad (`duelo.barrido`; `duelo.giro` = el Remolino, con su paso). → true = sigue (con Sí, o si hay alguien al alcance). */
+async function barridoAvisoHab(id, h){
+  try{
+    const d = h && h.duelo;
+    if(!id || !d || !d.barrido) return true;
+    const t = tokens.get(id);
+    if(!t) return true;
+    barridoAireSi.delete(id);
+    if(!barridoSinNadieAlAlcance({ref: t.fichaId, tipo: t.tipo}, t, !!d.giro)) return true;
+    const si = await barridoAirePreguntar(h.nombre || 'Barrido');
+    if(si) barridoAireSi.set(id, Date.now());
+    else toast(`🌀 ${nombreDe(t)}: no usó ${h.nombre || 'la habilidad'}`);
+    return si;
+  }catch(err){ console.error('🌀 Barrido: la pregunta antes de cobrar', err); return true; }
+}
+// → true si se hace cargo (preguntó: con Sí vuelve a dueloElegirObjetivoMapa con `aireRespuesta`, con No cancela). Si ya contestó que sí al tocar
+// Ejecutar, sigue sin volver a preguntar. (Por si llega por otro camino que no preguntó antes de cobrar: acá todavía no se movió ni giró.)
+function barridoPreguntaAntes(msg){
   const yo = msg.yo, ataque = msg.ataque, nombre = barridoNombre(ataque);
+  if(!yo || !ataque || msg.aireRespuesta === true || msg.aireRespuesta === false) return false;
+  const p = barridoTokenPropio(yo);
+  if(!p) return false;   // (barridoIniciar avisa que no está el token)
+  if(barridoAireSiTomar(p.id)){ dueloElegirObjetivoMapa({...msg, aireRespuesta: true}); return true; }
+  if(!barridoSinNadieAlAlcance(yo, p.t, !!ataque.barridoPaso)) return false;
+  cerrarBotonera();
+  seleccion = null; hudCerrar(); pedirDibujo();
+  barridoAirePreguntar(nombre).then(si => {
+    if(!si){ barridoCancelado(msg); return; }
+    dueloElegirObjetivoMapa({...msg, aireRespuesta: true});
+  });
+  return true;
+}
+function barridoIniciar(msg0){
+  const msg = {...msg0}, yo = msg.yo, ataque = msg.ataque, nombre = barridoNombre(ataque);
   cerrarBotonera();
   seleccion = null; hudCerrar(); pedirDibujo();
   const mio = [...tokens.entries()].map(([id, t]) => ({...t, id})).find(t => t.fichaId === yo.ref && t.tipo === yo.tipo);
   if(!mio){ toast(`${nombre}: no encontré tu token en este mapa`); barridoCancelado(msg); return; }
-  // 🌀 El Remolino: primero el paso (o girar sin moverse); después, igual que el Barrido.
+  // 🌀 El Remolino: primero el paso (o girar sin moverse); después, igual que el Barrido. Si la casilla elegida lo deja sin nadie a la vista al
+  // lado, la pregunta sale antes de moverse (arriba, punto 2).
   if(ataque.barridoPaso && typeof ondaConGiro === 'function'){
     const salida = {col: mio.col, fila: mio.fila};
-    ondaConGiro(tokens.get(mio.id) || mio, {nombre}, h => barridoElegirPrimero(msg, {...mio, col: h.col, fila: h.fila}, h.otro ? [h, h.otro] : [h], salida));
+    const antesDeMover = async c => {
+      const q = NoVisto.barridoAireCuando({momento: 'casilla', visibles: barridoVisiblesDesde(yo, [c, salida]).length, respuesta: msg.aireRespuesta});
+      if(q === 'mover') return true;
+      if(q === 'preguntar' && await barridoAirePreguntar(nombre)){ msg.aireRespuesta = true; return true; }
+      barridoCancelado(msg);
+      return false;
+    };
+    ondaConGiro(tokens.get(mio.id) || mio, {nombre}, h => barridoElegirPrimero(msg, {...mio, col: h.col, fila: h.fila}, h.otro ? [h, h.otro] : [h], salida), antesDeMover);
     return;
   }
   barridoElegirPrimero(msg, mio, [{col: mio.col, fila: mio.fila}]);
@@ -69,7 +145,9 @@ const barridoEscondido = t => !!t && !areaManejoToken(t) && escondidoParaMi(t);
 function barridoElegirPrimero(msg, mio, centros){
   const yo = msg.yo, nombre = barridoNombre(msg.ataque);
   const {visibles: rivales, escondidos} = NoVisto.barridoSeparar(barridoRivales(yo, centros), barridoEscondido);
-  if(NoVisto.barridoAire({visibles: rivales.length}) === 'preguntar'){ barridoContraElAire(msg, mio, centros, escondidos); return; }
+  const aire = NoVisto.barridoAireCuando({momento: 'giro', visibles: rivales.length, respuesta: msg.aireRespuesta});
+  if(aire === 'nada'){ barridoCancelado(msg); return; }
+  if(aire === 'preguntar' || aire === 'girar'){ barridoContraElAire(msg, mio, centros, escondidos); return; }
   const ids = new Set(rivales.map(t => t.id));
   const pedir = () => {
     objetivosResaltados = new Set(ids); pedirDibujo();
@@ -92,10 +170,9 @@ function barridoElegirPrimero(msg, mio, centros){
    al lado, su duelo aparte como siempre (se revela si le entra). */
 async function barridoContraElAire(msg, mio, centros, escondidos){
   const yo = msg.yo, nombre = barridoNombre(msg.ataque), quien = yo.nombre || nombreDe(mio);
-  let si = false;
-  try{ si = await Confirmar.preguntar(NoVisto.BARRIDO_AIRE_PREGUNTA, {titulo: nombre, icono: '🌀', si: 'Sí', no: 'No'}); }
-  catch(err){ console.error(`${nombre}: la pregunta`, err); }
-  if(NoVisto.barridoAire({visibles: 0, respuesta: !!si}) !== 'girar'){ barridoCancelado(msg); return; }
+  // Si ya contestó que sí (al apretar o antes del paso, P405), no se le vuelve a preguntar.
+  const si = msg.aireRespuesta === true ? true : await barridoAirePreguntar(nombre);
+  if(NoVisto.barridoAire({visibles: 0, respuesta: si}) !== 'girar'){ barridoCancelado(msg); return; }
   dueloAvisoObjetivoOcultar();
   try{ if(yo && yo.ref && typeof Duelo !== 'undefined' && Duelo.pagoHab) Duelo.pagoHab(yo.ref, null); }catch(e){}   // ya se usó: no queda para devolver
   mesaLinea(NoVisto.barridoAireLinea(quien, nombre), 'recordatorio');

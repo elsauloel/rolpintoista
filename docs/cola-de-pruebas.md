@@ -3950,8 +3950,15 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   → GM: mensaje, globito, aviso, «Todo el grupo»; 1d20; /m secreto; /m Todos; la ayuda y sin botón cuadrado en las tres pantallas). Pruebas en verde.
 - **⬜ en cola — ⚔ Un creep que cancela una habilidad de ataque queda con el ataque del turno contado** (visto por Claude, 2026-11-29, al probar el
   Barrido contra el aire): al cancelar (también con «No»), las Acciones lo muestran sin poder volver a atacar. Revisar (ya pasaba antes).
-- **⬜ en cola — 🌀 Remolino: preguntar «¿Querés ejecutarlo igual?» antes del paso** (dueño, 2026-11-29, P402 4): «antes de que se ejecute cualquier
+- **✅ hecho (2026-11-29) — 🌀 Remolino: preguntar «¿Querés ejecutarlo igual?» antes del paso** (dueño, 2026-11-29, P402 4): «antes de que se ejecute cualquier
   acción vinculada al remolino, se tiene que responder si sí o no». Con «No» no se mueve ni cobra.
+  *Resultado:* la pregunta sale **al tocar Ejecutar, antes de cobrar**, si no hay ningún rival a la vista al alcance (al lado, o al lado de alguna
+  casilla a la que puede dar el paso): con No no cobra, no se mueve ni gira; con Sí sigue como siempre (paso, giro) y no vuelve a preguntar. Si había
+  alguno al alcance y elige un paso que lo deja sin nadie al lado, pregunta con la casilla elegida y **antes de moverse** (con No no se mueve y se le
+  devuelve lo cobrado). Igual para el Barrido y el Coletazo, y para personajes, invocaciones y creeps (P405). Probado con clics con Blanco J1 con el
+  Remolino: sin nadie cerca → la pregunta antes de todo; No → no se movió ni cobró (SP igual); Sí → cobró, dio el paso y giró «sin ningún rival a la
+  vista»; con el Hachero a 2 casillas → no preguntó, eligió el paso; paso lejos → pregunta antes de moverse, No → quieto y se devolvió el SP; paso
+  hacia él → se movió, giro y duelo como siempre. 1294 pruebas en verde. Creeps e invocaciones (mismo código): `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola — 🛢 Revisar la mancha de aceite** (dueño, 2026-11-29): «hay alguna skill y alguna trampa que deja una mancha de aceite. No sé si
   tenemos diseñado visualmente la mancha de aceite, así que me gustaría pegarle una revisada a eso en algún momento». Ver qué la deja, cómo se ve hoy
   y proponer.

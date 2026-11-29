@@ -168,6 +168,21 @@ const NoVisto = (() => {
     if(o.respuesta === false) return 'nada';
     return 'preguntar';
   }
+  /* 🌀 La pregunta, ANTES de cualquier cosa del giro (2026-11-29, P402 punto 4, dueño: «antes de que se ejecute cualquier acción vinculada al
+     remolino, se tiene que responder si sí o no. Así que el paso no lo puede dar antes de responder»; lo elegido, en P405). Tres momentos:
+     'inicio' (apenas se aprieta, antes del cartel del aguante y del paso: visibles = los rivales a la vista que podría alcanzar, al lado de donde
+     está o, en el Remolino, de alguna casilla a la que puede dar el paso) → 'preguntar' | 'seguir';
+     'casilla' (el Remolino, ya elegida la casilla y antes de moverse: visibles = los que quedarían al lado de la salida o de la llegada) →
+     'preguntar' | 'mover';
+     'giro' (antes de elegir al primero: visibles = los que tiene al lado) → lo de barridoAire ('cascada' | 'girar' | 'nada' | 'preguntar').
+     `respuesta` = lo que ya contestó (true / false), o undefined si todavía no se le preguntó: nunca se pregunta dos veces. */
+  function barridoAireCuando(o){
+    o = o || {};
+    const hay = Number(o.visibles) > 0, ya = o.respuesta === true || o.respuesta === false;
+    if(o.momento === 'inicio') return hay || ya ? 'seguir' : 'preguntar';
+    if(o.momento === 'casilla') return hay || o.respuesta === true ? 'mover' : (o.respuesta === false ? 'nada' : 'preguntar');
+    return barridoAire({visibles: o.visibles, respuesta: o.respuesta});
+  }
   // La línea de la Mesa del giro contra el aire: la misma de siempre, sin nombrar a nadie (ni al escondido, si lo hay).
   function barridoAireLinea(quien, nombre){
     return `🌀 ${String(quien || '').trim() || 'Alguien'}: ${String(nombre || '').trim() || 'Barrido'} — gira sin ningún rival a la vista`;
@@ -186,6 +201,6 @@ const NoVisto = (() => {
     const sigue = o.revela ? (o.creep ? ' Si el golpe le entra, se revela; si lo esquiva o lo para, sigue escondido.' : ' Si el golpe te entra, te revelás; si lo esquivás o lo parás, seguís escondido.') : '';
     return base + pedir + sigue;
   }
-  return {ALGUIEN, INCIERTA, hallar, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, barridoAire, BARRIDO_AIRE_PREGUNTA, barridoAireLinea, golpeRevela, cartelDueloOculto, escondidoParaRival, estadoNube, NUBE_NOMBRE};
+  return {ALGUIEN, INCIERTA, hallar, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, barridoAire, barridoAireCuando, BARRIDO_AIRE_PREGUNTA, barridoAireLinea, golpeRevela, cartelDueloOculto, escondidoParaRival, estadoNube, NUBE_NOMBRE};
 })();
 if(typeof window !== 'undefined') window.NoVisto = NoVisto;

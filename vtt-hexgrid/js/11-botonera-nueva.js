@@ -343,6 +343,7 @@ function bnInvAca(b){
     (async () => {
       if(!(await InvHabilidades.confirmarSilencio(inv, h, bn.fichaId + SEP_INVOCACION + inv.id))){ toast(`${inv.nombre}: en Silencio, no usó ${h.nombre || 'la habilidad'}`); return; }
       if(typeof quietoAvisoHab === 'function' && !(await quietoAvisoHab(quietoTokenDeFicha(bn.fichaId + SEP_INVOCACION + inv.id), h))) return;   // 💍 una habilidad que mueve, con el anillo activo (js/126)
+      if(typeof barridoAvisoHab === 'function' && !(await barridoAvisoHab(quietoTokenDeFicha(bn.fichaId + SEP_INVOCACION + inv.id), h))) return;   // 🌀 sin nadie a la vista al alcance: ¿igual? (js/108, P405)
       const ui = bnInvHabUi();   // antes de cobrar: así guarda solo lo que cambió
       const p = InvHabilidades.ejecutar(inv, h, estadosPresetFicha(), ui.dueloDisponible(), true);
       if(p.modo === 'manual'){ ui.mesaHabilidad(inv, h.nombre, h.detalle || h.efectoDetalle || ''); toast(`${h.nombre || 'Habilidad'} anunciada`); return; }
@@ -965,6 +966,12 @@ function bnAccionAca(b){
     if(typeof quietoAvisoHab === 'function' && Quieto.habMueve(it)){
       const fid = bn.fichaId;
       quietoAvisoHab(quietoTokenDeFicha(fid), it).then(si => { if(si && bn && bn.fichaId === fid) FichaAcciones.ejecutarHabilidad(bn.S, it.id, undefined, false, bnHabUi()); });
+      return true;
+    }
+    // 🌀 El Barrido / Remolino sin ningún rival a la vista al alcance: «¿Querés ejecutarlo igual?» antes de cobrar (js/108, P405).
+    if(typeof barridoAvisoHab === 'function' && it && it.duelo && it.duelo.barrido){
+      const fid = bn.fichaId;
+      barridoAvisoHab(quietoTokenDeFicha(fid), it).then(si => { if(si && bn && bn.fichaId === fid) FichaAcciones.ejecutarHabilidad(bn.S, it.id, undefined, false, bnHabUi()); });
       return true;
     }
     FichaAcciones.ejecutarHabilidad(bn.S, it.id, undefined, false, bnHabUi());

@@ -159,8 +159,15 @@ línea que se ejecuta **al cargar** (no adentro de una función) solo puede usar
   `Confirmar.preguntar(NoVisto.BARRIDO_AIRE_PREGUNTA)` «No tenés ningún rival visible adyacente. ¿Querés ejecutarlo igual?» Sí / No. **No** (o ✕ / Esc)
   → `barridoCancelado` (devuelve lo cobrado, como cancelar). **Sí** → `Duelo.pagoHab(ref, null)` (lo cobrado queda y no viaja en ningún duelo, ni en
   el del escondido), la línea `NoVisto.barridoAireLinea` («🌀 X: Barrido — gira sin ningún rival a la vista», sin nombrar a nadie), el giro
-  (`ondaFxPublicar`, sin ángulo) y los escondidos al lado con `barridoOcultosLanzar` (su duelo aparte de siempre). En el Remolino la pregunta sale
-  después del paso. Probado con clics (creep); lo que falta, en `docs/pruebas-en-el-mapa.md`.
+  (`ondaFxPublicar`, sin ángulo) y los escondidos al lado con `barridoOcultosLanzar` (su duelo aparte de siempre). Probado con clics (creep); lo que
+  falta, en `docs/pruebas-en-el-mapa.md`.
+  **La pregunta, antes de todo** (2026-11-29, P402 punto 4, P405): `barridoAvisoHab(tokenId, h)` (js/108) se llama al tocar Ejecutar, **antes de
+  cobrar**, desde js/11 (personaje y su invocación, junto a `quietoAvisoHab`) y js/12 (creep): si `barridoSinNadieAlAlcance` (ningún rival a la vista
+  al lado ni, en el Remolino, al lado de alguna casilla de `ondaGiroPasos`, js/43) pregunta; No → no usa nada; Sí → queda en `barridoAireSi` y
+  `barridoPreguntaAntes` (llamada en `dueloElegirObjetivoMapa`, js/13, antes del aguante) lo pasa como `msg.aireRespuesta: true` (también pregunta
+  ahí si se llegó por otro camino). En el Remolino, `ondaConGiro(mio, hab, lanzar, antesDeMover)` llama el gancho con la casilla elegida antes de
+  mover el token: si la casilla lo deja sin nadie a la vista al lado, pregunta (No → `barridoCancelado`, sin moverse). La decisión, pura:
+  `NoVisto.barridoAireCuando({momento: 'inicio'|'casilla'|'giro', visibles, respuesta})` (comun/no-visto.js). Probado con clics (personaje).
 - **🌫 Niebla de guerra** (2026-09-19, primer paso; diseño en `../docs/preguntas-abiertas.md`
   P47–P54). Doc `campanas/{id}/mapa/niebla` (o `mapas/{id}/estado/niebla`) =
   `{activa, descubiertas:[celdas empaquetadas con nbPack], actualizado}`.

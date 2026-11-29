@@ -30,6 +30,10 @@
   solo en GitHub Pages en 1–2 minutos. Si depende de reglas de Firestore, subirlo igual y recordarle que las pegue en la consola (las pega él).
 - **Lo estructural, sin reportes intermedios**: en cambios internos que él no puede ver, encadenar los pasos (probar, subir, documentar) y cortar
   solo para una decisión suya o si algo se rompe. Al terminar un tramo largo, un reporte completo para que lo lea en la compu.
+- **La cola, por orden de antigüedad** (dueño, 2026-11-29): «retomemos la lista por orden de antigüedad, sin mandar al final nada, no importa que yo
+  te haya pedido para revisar con tiempo. Yo a lo sumo, si llega una tarea que veo que no tengo tiempo, la vuelvo a pasar al final». Al proponer «la
+  siguiente», tomar la **más vieja** de `docs/cola-de-pruebas.md` (no la recién anotada), incluidas las «(revisar con tiempo)» y «(conversación)»;
+  las de «Probar con clics» se agrupan aparte. Lo nuevo que pide se anota al final y espera su turno, salvo que él diga «hacelo ahora» / «primero».
 - **Sistema prolijo antes que rápido**: una sola pieza común en `comun/` usada por ficha, GM Tools y mapa; sin copias «por ahora» ni caminos viejos.
 - **Mudar código**: copiarlo tal cual y comparar CADA función movida contra el original (un error así llegó a publicarse).
 - **La regla manda**: una regla del juego vale en todos los caminos (duelo, botón, personaje, creep, invocación). Las reglas de combate son

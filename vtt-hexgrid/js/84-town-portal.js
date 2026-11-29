@@ -98,16 +98,19 @@ async function townPortalDeshacer(u){
     toast(err && err.code === 'permission-denied' ? 'No podés deshacer eso' : 'No se pudo deshacer');
   }
 }
-/* 🌀 Un creep que se va por el portal DURANTE un combate cuenta como «Escapó» al finalizarlo (2026-11-20, dueño: «un creep escapó con un portal, y
-   ahora en la simulación no aparece como que escapó, ni lo contabiliza para la experiencia»): sin token, el fin del combate no lo veía
-   (CombateFin.creepsEnMapa solo mira los tokens del mapa publicado). Se anota en `gm/escapados` = {ids} (la misma lista que lee y vacía
-   comun/combate-fin.js al publicar las recompensas): solo el GM, solo en modo combate y desde el mapa publicado. Ctrl+Z lo saca. */
+/* 🌀 Un creep que se va por el portal DURANTE un combate (2026-11-20; desde el 2026-11-29 con la pregunta al GM, comun/escapados.js): sin token, el
+   fin del combate no lo veía (CombateFin.creepsEnMapa solo mira los tokens del mapa publicado). Queda pendiente en `gm/escapados` y a la pantalla
+   del GM le sale «🌀 <creep> se fue por un Town portal: ¿cuenta como escapado?» Sí / No (js/143). Solo el GM (es el único que mueve creeps), en
+   combate (el mapa en modo combate o el orden de turnos con el combate iniciado: `Escapados.enCombate`) y desde el mapa publicado. En narrativo no
+   se anota ni se pregunta. Ctrl+Z lo saca. */
 function townPortalEscapo(t, si){
-  if(!soyGM || !t || t.tipo !== 'creep' || !t.fichaId) return;
-  if(si && (modoMapa !== 'combate' || mapaMostrado !== mapaActivo)) return;
-  const FV = firebase.firestore.FieldValue;
-  fbDb.doc(fbRutaCampana('gm/escapados')).set({ids: si ? FV.arrayUnion(String(t.fichaId)) : FV.arrayRemove(String(t.fichaId)), actualizado: FV.serverTimestamp()}, {merge: true})
-    .catch(err => console.error('No se pudo anotar al creep que escapó por el portal:', err));
+  if(!soyGM || !t || t.tipo !== 'creep' || !t.fichaId || typeof Escapados === 'undefined') return;
+  const id = String(t.fichaId);
+  if(!si){ Escapados.quitarFS(id).catch(err => console.error('No se pudo sacar al creep de los que escaparon:', err)); return; }
+  if(!Escapados.enCombate(modoMapa, iniciativa) || mapaMostrado !== mapaActivo) return;
+  let nombre = 'Un creep';
+  try{ nombre = nombreDe(t); }catch(e){}
+  Escapados.anotarFS({id, nombre, portal: 'un Town portal'}).catch(err => console.error('No se pudo anotar al creep que se fue por el portal:', err));
 }
 // La pisada (desde moverToken, js/07): cualquier token que pasa por el portal se va del mapa (si confirma).
 const townPortalEntrados = new Set();

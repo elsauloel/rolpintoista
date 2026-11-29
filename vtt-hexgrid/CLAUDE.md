@@ -1267,6 +1267,13 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   (`Combatiente.titila`) y la zona solo hace cosas malas (`ZonaDetalle.soloNegativa`, con `zonaPolaridadEstado`), no encola nada: `inmuneCartel`
   «INVULNERABLE» y la línea `ZonaDetalle.invulnerableTxt` en la Mesa (una vez cada 8 s por zona y token; no anota `zonaResueltos`). Lo bueno sigue
   como siempre. Probado con clics en «Prueba · General».
+- **🌀 «¿Cuenta como escapado?»** (2026-11-29, cola; P418; `js/143-escapados.js` + `comun/escapados.js`): cuando un creep sale del mapa por un portal
+  durante un combate (hoy solo el Town portal: `townPortalEscapo`, js/84, desde `townPortalRevisar`; **cualquier otro «blink out» que saque un token de
+  creep tiene que llamar a `Escapados.anotarFS`**), queda pendiente en `gm/escapados` y la pantalla del GM (escucha ese documento) muestra
+  `AvisoCombate.cartel('escapo:<creep>')` con Sí / No (transacción: contesta la primera pantalla; las otras cierran el cartel). En combate =
+  `Escapados.enCombate(modoMapa, iniciativa)` (modo Combate u orden de turnos iniciado); en narrativo, nada. Si no se contestó, sale al abrir el mapa,
+  y lo que siga pendiente lo pregunta 🏁 Finalizar combate antes del reporte (`CombateFin.creepsEnMapa` → `Escapados.resolverPendientes`, que cierra el
+  cartel del mapa con `escapadoCartelCerrar`). Ctrl+Z de la entrada al portal lo saca (`Escapados.quitarFS`).
 
 ## Pendiente (más adelante)
 

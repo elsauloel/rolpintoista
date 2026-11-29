@@ -4034,3 +4034,20 @@ Visto al programar la P264. `visibleParaJugadores` (vtt-hexgrid/js/29), que usa 
 nube no tapa a los creeps (el GM los ve). Entonces un creep escondido en una nube contaba como visto.
 **Recomendación (aplicada, «elegí lo recomendado»):** que cuente la nube, con la misma regla que ven los jugadores (en la nube, sin Marcado, sin delatar
 y sin un personaje o invocación pegado): `nubeLoTapaDeJugadores` (js/82). **Alternativa:** dejarlo como estaba.
+
+### P418 — 🌀 El creep que se va del mapa por un portal: lo que se decidió sin preguntar (2026-11-29, Claude)
+
+Al programar «¿cuenta como escapado?» (cola, «🏃 Un creep que se va por un Town portal no cuenta como escapado»). Se aplicó lo recomendado; a confirmar:
+1. **En narrativo no se pregunta ni se anota.** «En combate» = el mapa en modo combate o el orden de turnos con el combate ya iniciado (▶ Iniciar
+   combate). **Alternativa:** preguntar siempre, también en narrativo.
+2. **«No» = no se cuenta para nada**: como su token ya no está, el fin del combate no lo muestra (como si no hubiera estado). **Alternativa:** que
+   aparezca igual en el reporte con «Escapó» destildado, para poder cambiar de idea ahí.
+3. **«Ya cobrado» solo vale mientras siga caído.** Antes, todo creep del reporte quedaba marcado al publicar y no volvía a aparecer en ningún reporte
+   (en el mapa no hay nada que borre esa marca; solo «↺ Reiniciar combate» de GM Tools): un creep que había escapado vivo y volvía a pelear no se
+   contaba más, ni escapado ni derrotado. Ahora, si está en pie, vuelve a contar. **Consecuencia:** un creep vivo que queda en el mapa publicado de un
+   combate al siguiente (por ejemplo uno 🙈 oculto armado de antemano para otro encuentro) cuenta como «Escapó» en cada combate que se publique
+   mientras siga ahí (antes, solo en el primero, y después nunca más, ni muerto). **Alternativa:** que la marca se borre recién al empezar un combate
+   nuevo (▶ Iniciar combate), o sacar a los ocultos del reporte.
+4. **No se pudo confirmar qué pasó en la partida del 23/11** (sus datos ya no se pueden leer desde acá). Los casos que fallaban: el de arriba (un creep
+   que ya había cobrado en un combate anterior —por ejemplo el que escapó por un portal el 20/11— no aparecía), y el mapa en narrativo (no se anotaba).
+   Si vuelve a pasar, anotar qué creep y si el mapa estaba en Combate.

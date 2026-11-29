@@ -3902,3 +3902,11 @@ Probado con clics en «Prueba · General» (antes y después): el Hachero (creep
 - Una **invocación** con una habilidad «como un ataque»: cancelar al elegir el objetivo (ahora le devuelve los No2, el cooldown y el ataque; antes
   nada) y cancelar el duelo con «No cuenta».
 - Un personaje con **dos armas** que usa la habilidad con la segunda (se tiene que descontar el ataque de esa arma).
+
+
+## 🌀 «¿Cuenta como escapado?» del creep que se va por un portal (2026-11-29, P418)
+
+Probado con clics en el mapa del GM (ver la cola). Falta ver con clics:
+- **🏁 Finalizar combate desde GM Tools** con una pregunta sin contestar (tiene que preguntarla antes del reporte, como en el mapa).
+- **Dos pantallas del GM** abiertas: contestar en una y que en la otra se cierre el cartel.
+- **▶ Avanzar** hasta publicar de verdad con un creep «Escapó 🌀» (no se publicó a propósito): que la lista se vacíe y el combate siguiente no lo traiga.

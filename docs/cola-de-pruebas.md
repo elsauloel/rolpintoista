@@ -2623,10 +2623,24 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   2026-11-23): `trampaDestino` está validado pero falta en la lista de campos que se pueden crear de `elementoValido` (firebase/firestore.rules),
   así que crearla da error de permisos. Sumarlo, avisarle al dueño que pegue las reglas, y probar crearla y pisarla con la tele.
 
-- **⬜ en cola (al final, conversación) — 🏃 Un creep que se va por un Town portal no cuenta como escapado** (dueño, 2026-11-23, visto en la
+- **✅ hecho (2026-11-29) — 🏃 Un creep que se va por un Town portal no cuenta como escapado** (dueño, 2026-11-23, visto en la
   última partida: «un creep usó un town portal, se fue del mapa y a la hora de calcular el botín no lo tomó como escapado… repasar ese caso y
   discutir cómo resolverlo. En principio se me ocurre que cuando un creep hace blink out, le aparezca al GM qué hacer con la experiencia o algo
   así»). Revisar cómo «Batalla terminada» decide quién escapó, contarle el caso y conversar la solución antes de programar.
+  *Resultado:* **en qué fallaba** (reproducido con clics en «Prueba · General»): al publicar un combate, todos los creeps del reporte quedan marcados
+  «ya cobrado» —también los que escaparon vivos— y esa marca los sacaba de todos los reportes siguientes (en el mapa nada la borra; solo «↺ Reiniciar
+  combate» de GM Tools). Un creep que ya había escapado una vez (por ejemplo, el del portal del 20/11) y volvía a pelear no aparecía más: el Hachero,
+  marcado así y recién ido por el portal, no salía en 🔮 Simular. Otro caso que tampoco se anotaba: el mapa en narrativo. El caso exacto del 23/11 no se
+  pudo confirmar (P418 4). **Arreglo:** la marca solo vale mientras el creep siga caído (`CombateFin.yaCobrado`); en pie, vuelve a contar (P418 3).
+  **El aviso nuevo** (`comun/escapados.js`, vtt-hexgrid/js/143): cuando un creep sale del mapa por un portal durante un combate (modo Combate o el orden de
+  turnos iniciado), a la pantalla del GM le sale «🌀 <creep> se fue por un Town portal: ¿cuenta como escapado?» Sí / No (el cartel de siempre). Sí →
+  «Escapó 🌀» al finalizar, con sus reglas de siempre; No → no se cuenta (no aparece en el reporte). Si no se contestó (la pantalla del GM se cerró), sale
+  al volver a abrir el mapa, y si sigue sin contestar, al apretar 🏁 Finalizar combate (Simular o Avanzar, también desde GM Tools) antes del reporte.
+  Ctrl+Z de la entrada al portal lo saca. En narrativo no pregunta (P418 1). Sin reglas nuevas. **Probado con clics** (GM, «Prueba · General», en
+  Combate): el Hachero marcado «ya cobrado» volvió a salir «Escapó 🌀»; el Escudero → Sí → «Escapó 🌀»; el Sangrador → No → no aparece; el Mago sin
+  contestar → recargar el mapa → la pregunta volvió; sin contestar → Finalizar → Simular la preguntó antes del reporte → Sí → «Escapó 🌀 +7 XP» (Escudero,
+  Mago y Sanador); Ctrl+Z del Maldito sacó la pregunta y lo devolvió; en narrativo, el Maldito se fue sin pregunta ni anotación. Sin publicar nada;
+  `gm/escapados` vaciado; `restaurar.js`: «quedó igual». Pruebas automáticas: 2 nuevas (1310 en verde). Capturas en `cola187/`. Lo que falta: `docs/pruebas-en-el-mapa.md`.
 
 - **✅ hecho (2026-11-24) — Probar: 🙈 inicio de turno de un escondido con 👁 Revelar lo oculto** (2026-11-23): probado con clics en «Claude · pruebas 2»
   (GM de pruebas, Jugador 1 y Jugador 2), con Blanco J1 en Sigilo y un veneno de 3 turnos (−1 de vida al empezar), orden Blanco J2 → Blanco J1.

@@ -122,6 +122,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-editor.js"></script>
 <script src="capas.js"></script>
 <script src="creep-lupa.js?v=20261127unico2"></script>
+<script src="escapados.js"></script>
 <script src="combate-fin.js"></script>
 <script src="grupo-botin.js?v=20261125gas"></script>
 <script src="aviso-propuestas.js"></script>
@@ -5388,6 +5389,27 @@ prueba('⭐ fin del combate: la XP que tiene cada personaje y lo que le falta pa
     (h1.match(/rep-xp-tiene/g) || []).length, (h1.match(/rep-xp-cobra/g) || []).length, h4.includes('⬆ sube a nivel 4')],
     [[3, 265, 300, 35, true, 4, 156, 400], 'Nv 3 · 265 / 300 XP · le faltan 35', 'con estos 191 sube a nivel 4 · queda en 156 / 400 XP', 'no cobra XP: le siguen faltando 35', [true, 4, 0],
     'con estos 64 le quedan faltando 36 para el nivel 4', [3, 50], 'con estos 350 sube a nivel 3 (2 niveles) · queda en 50 / 300 XP', null, true, true, true, true, true, true, 2, 1, true]);
+});
+prueba('🌀 ¿cuenta como escapado? (2026-11-29): pendiente → Sí (ids) o No (no); no se pregunta dos veces; Ctrl+Z lo saca; sólo en combate; un doc viejo sigue andando', () => {
+  const E = Escapados;
+  const viejo = E.norm({ids: ['x']});
+  const a = E.anotar(null, {id: 'h', nombre: 'Hachero', portal: 'un Town portal'});
+  const a2 = E.anotar(a, {id: 'h', nombre: 'Hachero'});
+  const si = E.responder(a, 'h', true), no = E.responder(E.anotar(a, {id: 'e', nombre: 'Escudero'}), 'e', false);
+  const otra = E.responder(si, 'h', false);   // ya contestado por otra pantalla
+  const yaSi = E.anotar(si, {id: 'h'}), yaNo = E.anotar(no, {id: 'e'});
+  const z = E.quitar(no, 'e'), z2 = E.quitar(a, 'h');
+  const ini = {orden: [{id: 't'}], iniciado: true};
+  igual([viejo, a.pend, a2.pend.length, si, no.no, no.pend.map(p => p.id), otra, yaSi.pend.length, yaNo.pend.map(p => p.id), z.no, z2.pend.length,
+    E.pregunta('Hachero', 'un Town portal'), E.enCombate('combate', null), E.enCombate('narrativo', null), E.enCombate('narrativo', ini), E.enCombate('narrativo', {...ini, iniciado: false})],
+    [{ids: ['x'], pend: [], no: []}, [{id: 'h', nombre: 'Hachero', portal: 'un Town portal'}], 1, {ids: ['h'], pend: [], no: []}, ['e'], ['h'], null, 0, ['h'], [], 0,
+     '🌀 Hachero se fue por un Town portal: ¿cuenta como escapado?', true, false, true, false]);
+});
+prueba('💰 fin del combate: «ya cobrado» solo vale mientras siga caído (2026-11-29): el que escapó vivo en un combate anterior vuelve a contar', () => {
+  const rep = CombateFin.nuevo(); rep.enMapa = CombateFin.unirEscapados(new Set(['a', 'b']), ['p']);
+  const creeps = [creepPrueba({id: 'a', nivel: 1, hp: 0, recompensado: true}), creepPrueba({id: 'b', nivel: 1, hp: 5, recompensado: true}), creepPrueba({id: 'p', nivel: 1, hp: 6, recompensado: true})];
+  const r = CombateFin.generar(rep, creeps, []);
+  igual([r.filas.map(f => f.sc.id), r.filas.map(f => f.portal), CombateFin.yaCobrado(creeps[0]), CombateFin.yaCobrado(creeps[1])], [['b', 'p'], [false, true], true, false]);
 });
 prueba('🌀 fin del combate: el creep que se fue por un Town portal cuenta como «Escapó» (2026-11-20): 20 % de la XP, sin oro ni ítems; si volvió al mapa, no se marca', () => {
   const enMapa = CombateFin.unirEscapados(new Set(['a', 'c']), ['b', 'c']);

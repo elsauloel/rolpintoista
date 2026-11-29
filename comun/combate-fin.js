@@ -96,7 +96,11 @@ const CombateFin = (() => {
     const act = await fbDb.doc(fbRutaCampana('mapa/activo')).get();
     const mapaId = act.exists && act.data().mapaId ? act.data().mapaId : '_principal';
     const ruta = mapaId === '_principal' ? 'tokens' : `mapas/${mapaId}/tokens`;
-    const [snap, esc] = await Promise.all([fbDb.collection(fbRutaCampana(ruta)).get(), escapadosLeer()]);
+    // 🌀 (2026-11-29) Lo que quedó sin contestar («¿cuenta como escapado?»), antes del reporte (comun/escapados.js).
+    let recien = [];
+    if(typeof Escapados !== 'undefined') try{ recien = await Escapados.resolverPendientes(); }catch(err){ console.error('Los que se fueron por un portal:', err); }
+    const [snap, leidos] = await Promise.all([fbDb.collection(fbRutaCampana(ruta)).get(), escapadosLeer()]);
+    const esc = [...new Set([...leidos, ...(recien || [])])];
     const creeps = snap.docs.map(d => d.data()).filter(t => t.tipo === 'creep' && t.fichaId);
     const s = unirEscapados(new Set(creeps.map(t => t.fichaId)), esc);
     s.ocultos = new Set(creeps.filter(t => t.oculto).map(t => t.fichaId));   // 🙈 los que los jugadores no ven (cuentan igual; la lista de 🔮 Simular lo dice)
@@ -105,7 +109,7 @@ const CombateFin = (() => {
 
   /* 🌀 Los que se fueron por un Town portal durante el combate (2026-11-20, dueño: «un creep escapó con un portal, y ahora en la simulación no
      aparece como que escapó, ni lo contabiliza para la experiencia»). Al pisar el portal su token se borra del mapa, así que creepsEnMapa no lo
-     veía. La pantalla del GM que lo mueve en modo combate (vtt-hexgrid/js/84, townPortalRevisar) lo anota en `gm/escapados` = {ids} (solo el GM,
+     veía. Desde el 2026-11-29 queda pendiente y el GM contesta «¿cuenta como escapado?» (comun/escapados.js); los del «Sí» van a `gm/escapados`.ids (solo el GM,
      sin reglas nuevas); creepsEnMapa lo suma y el reporte lo cuenta como «Escapó» con sus reglas de siempre (el 20 % de la XP si «contar a los
      que escaparon» está tildado; sin oro ni ítems), en Simular y en Avanzar. La lista se vacía al publicar las recompensas (en el mismo lote) y con
      «↺ Reiniciar combate» de GM Tools: no pasa al combate siguiente. Ctrl+Z de la entrada al portal lo saca. */
@@ -434,8 +438,13 @@ const CombateFin = (() => {
     const s = rep && rep.simulacion && rep.simCae;
     return s && Object.prototype.hasOwnProperty.call(s, sc.id) ? !!s[sc.id] : caeDeVerdad(sc);
   }
+  /* 💰 Ya cobrado (2026-11-29, cola «un creep que se va por un Town portal no cuenta como escapado»): al publicar se marcan `recompensado` todos los
+     del reporte, también los que escaparon vivos; antes esa marca los sacaba de TODOS los reportes siguientes (solo «↺ Reiniciar combate» de GM
+     Tools la borraba), así que un creep que ya había escapado una vez y volvía a pelear no aparecía más: ni «Escapó 🌀» ni derrotado. Ahora la
+     marca solo vale mientras siga caído (lo que ya se cobró como derrotado no se vuelve a cobrar); si está en pie, cuenta de nuevo. */
+  const yaCobrado = sc => !!sc.recompensado && caeDeVerdad(sc);
   function generar(rep, creeps, cat){
-    const filas = creeps.filter(sc => !sc.recompensado && rep.enMapa && rep.enMapa.has(sc.id)).map(sc => {
+    const filas = creeps.filter(sc => !yaCobrado(sc) && rep.enMapa && rep.enMapa.has(sc.id)).map(sc => {
       const derrotado = cae(rep, sc), deVerdad = caeDeVerdad(sc);
       const xpBase = xpDeCreep(sc).total;   // ⭐ P237
       const xp = derrotado ? xpBase : Math.round(xpBase * XP_ESCAPO_PCT);
@@ -1029,7 +1038,7 @@ const CombateFin = (() => {
     return {total, cada, n: inc.length};
   }
 
-  return {AVISO_NARRATIVO, AVISO_NARRATIVO_FIN, elegirModo, venderBaul, itemsDeCreep, dropReroll, fuera, fueraCambiar, estimar, estimadoHtml, dropEsperado, xpBasePorNivel, xpDeCreep, cae, xpDesgloseTxt, XP_JEFE, XP_ESCAPO_PCT, FACTOR_XP_ESTADO, nuevo, creepsEnMapa, unirEscapados, escapadosLimpiar, oroDeCreep, DROP_CHANCE, DROP_OTROS, DROP_TIERS, dropChance, dropSegundo, dropTabla, dropTier, dropDeCreep, municionDeCreep, cuantosAlAzar, consumibleAlAzar, darConsumiblesAlAzar, quitarConsumiblesAlAzar, DROP_TABLA, arquetiposBotin, arqsDe, tierPorPrecio, precioEstimadoArma, precioEstimadoEquipo,
+  return {AVISO_NARRATIVO, AVISO_NARRATIVO_FIN, elegirModo, venderBaul, itemsDeCreep, dropReroll, fuera, fueraCambiar, estimar, estimadoHtml, dropEsperado, xpBasePorNivel, xpDeCreep, cae, xpDesgloseTxt, XP_JEFE, XP_ESCAPO_PCT, FACTOR_XP_ESTADO, nuevo, creepsEnMapa, unirEscapados, yaCobrado, escapadosLimpiar, oroDeCreep, DROP_CHANCE, DROP_OTROS, DROP_TIERS, dropChance, dropSegundo, dropTabla, dropTier, dropDeCreep, municionDeCreep, cuantosAlAzar, consumibleAlAzar, darConsumiblesAlAzar, quitarConsumiblesAlAzar, DROP_TABLA, arquetiposBotin, arqsDe, tierPorPrecio, precioEstimadoArma, precioEstimadoEquipo,
     plantillaArmaCreep, plantillaEquipoCreep, plantillaTrofeo, precioNatural, itemsDeCreep, itemsExtra, generar, estadoDeFicha, jugadores, progresoXp, progresoXpTexto, calcularReparto,
     itemsPublicables, ocultos, vista, cambio, clic, lineaVerde, publicar, nuevoBotin, jugadoresBotin, botinVista, botinCambio, botinItem, despojar};
 })();

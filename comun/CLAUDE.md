@@ -146,6 +146,12 @@ versión parecida en más de una, es candidato a juntar.
 - **`tele-foco.js`** (`TeleFoco`, 2026-11-29) — las cuentas de la cámara durante la tele de un teletransporte, puras: `vistaPara({puntos, ancho, alto,
   vista, margen?, zoomMin?})` (centrada entre la salida y la llegada, con el mismo zoom si entran; si no, se aleja lo justo), `casiIgual`, `interpolar`
   (el viaje de una vista a otra) y `suave`. Lo usa el mapa (vtt-hexgrid/js/141); probado en `pruebas.html`.
+- **`escapados.js`** (`Escapados`, 2026-11-29, P418) — el creep que se va del mapa por un portal en combate: `gm/escapados` = {ids (Sí), pend
+  [{id, nombre, portal}], no (No)}. Puras (probadas en `pruebas.html`): `norm`, `anotar`, `responder` (null si ya se contestó), `quitar`, `pregunta`,
+  `enCombate(modo, iniciativa)`; con Firestore (solo el GM, transacciones): `anotarFS`, `responderFS`, `quitarFS`, `leer` y `resolverPendientes()`
+  (pregunta con Confirmar lo pendiente; devuelve los ids del «Sí»: una lectura justo después puede venir de la copia local). Lo usan el mapa (js/84,
+  js/143) y `combate-fin.js` (`creepsEnMapa`). Se carga antes de `combate-fin.js` en GM Tools y en `pruebas.html`, y en el mapa. **`CombateFin.yaCobrado(sc)`**
+  (mismo día): la marca `recompensado` solo saca a un creep del reporte mientras siga caído; en pie, vuelve a contar (P418 3).
 - **`zona-detalle.js`, volver y el invulnerable** (2026-11-29, P401): `ZonaDetalle.volvieron(antes, ahora)` (los ids que estaban fuera de combate y ya
   no; lo recién visto no cuenta), `soloNegativa({dano, duelo, estado: ''|'debuff'|'buff'|otro, cura, luz, superficie})` (¿la zona solo hace cosas
   malas?) e `invulnerableTxt(zona, quien, titila)`. Los usa el mapa (vtt-hexgrid/js/142 y js/08). Lo positivo (curas, buffs, Vida extra, Regeneración)

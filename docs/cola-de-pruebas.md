@@ -3560,7 +3560,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   **Probado con clics** en «Claude · pruebas 2», mapa «Prueba · General», en combate con orden: Blanco J1 en Sigilo arrastrado por el Jugador 1 fuera de
   su turno (normal y con 🦶 Mover libre), el Tanque · Escudero en Sigilo movido por el GM, y Blanco J2 a la vista fuera de turno. Dudas: P424.
 
-- **⬜ en cola (revisar con tiempo) — 🩺 Responder P324: «Cómo quedó el grupo» muestra al escondido al GM con el ojo apagado** (dueño, 2026-11-24:
+- **✅ hecho (2026-11-30, decidida: queda así) — 🩺 Responder P324: «Cómo quedó el grupo» muestra al escondido al GM con el ojo apagado** (dueño, 2026-11-24:
   «anotá lo anterior en la cola»). Recomendación: dejarlo así (sirve para acomodar estados de todo el grupo y no dice dónde está).
 
 - **⬜ en cola — 👑 «Es el turno del GM» cuando los jugadores no saben de qué creep es el turno** (dueño, 2026-11-24): al iniciar el combate, es
@@ -4105,6 +4105,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **⬜ en cola — 🌀 El GM tilda o destilda «Escapó» en el reporte de fin de combate** (dueño, 2026-11-29, P418 3: «quiero que el GM tilde o
   destilde»): un creep vivo que quedó en el mapa entre combates no tiene que contar como escapado en cada combate si el GM no quiere.
 - **⬜ en cola — 🕊️ `/m GM texto` como atajo** (dueño, 2026-11-29, P419 8): que «GM» se reconozca como nombre en `/m` (y en el autocompletado).
+- **⬜ en cola — 📜 P424: ¿el Historial del GM deja de guardar la casilla de un escondido?** (dueño, 2026-11-30: «pasarla al final»). Recomendación: sí, sacarla mientras esté escondido.
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

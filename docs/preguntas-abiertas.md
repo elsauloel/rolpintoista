@@ -2668,13 +2668,16 @@ siguen animando con «reducir movimiento» (la tele no).
    nada (el portal en sí se sigue viendo).
 2. Con «reducir movimiento», ¿los pulsos sin animación (un destello quieto) o sin nada? **Recomendación:** un destello corto, sin ondas.
 
-### P324 — 🙈 «Cómo quedó el grupo» al empezar el combate, ¿muestra al escondido? (2026-11-24, Claude)
+### P324 ✅ — 🙈 «Cómo quedó el grupo» al empezar el combate, ¿muestra al escondido? (2026-11-24, Claude)
 
 Probando el inicio de turno de un escondido (cola de pruebas, 2026-11-24): al pasar a combate, la ventana del GM «🩺 Cómo quedó el grupo»
 (`vtt-hexgrid/js/81`) mostró a Blanco J1, en Sigilo, con su vida, sus estados y «No vencen: Sigilo», **con el 👁 apagado**. Es una herramienta del GM
 para ajustar los turnos de los estados (como GM Tools, que también tiene las fichas), pero en el mapa todo lo demás de ese escondido se le tapa.
 1. ¿Se deja así (es la ficha del grupo, no el mapa) o el escondido sale solo con el 👁 prendido? **Recomendación:** dejarlo así: es para que el GM
    acomode los estados de todos al empezar, y no dice dónde está.
+
+**✅ Decidido (dueño, 2026-11-30): la recomendación** (queda así).
+
 
 ### P325 — 🙈 El GM sin 👁 no puede demorar al que juega por debajo de un escondido (2026-11-24, Claude)
 Probando ⏬ Demorar con un escondido (cola de pruebas): con Blanco J2 jugando y Blanco J1 (en Sigilo) justo abajo, el GM con el 👁 apagado no ve la
@@ -4170,3 +4173,4 @@ Programado a pedido del dueño (cola, «Un escondido que se mueve fuera de su tu
 5. **Solo moverse**: usar una habilidad o atacar fuera de turno estando escondido sigue como antes (el cartel al GM, sin línea en la Mesa).
    **Recomendación:** así por ahora (no lo pidió); si se quiere lo mismo, se suma con el mismo mecanismo.
 
+**Dueño (2026-11-30):** «pasarla al final» (de la cola).

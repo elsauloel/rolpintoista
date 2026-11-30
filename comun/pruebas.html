@@ -138,7 +138,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="editar-item.js"></script>
 <script src="asistente-personaje.js"></script>
 <script src="buscar-estados.js"></script>
-<script src="no-visto.js?v=20261130cuenta"></script>
+<script src="no-visto.js?v=20261130fuera"></script>
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261129chats"></script>
@@ -11537,6 +11537,49 @@ grupo('🥷 Un escondido que se aleja no le da ataque de oportunidad a quien no 
     cierto(/function oporNegadaAvisar[\s\S]{0,1200}oporEscondidoPara\(t, r\)/.test(t17), 'la oportunidad negada');
     cierto(/function oportunidadEvaluarRuta[\s\S]{0,900}oporEscondidoPara\(t, r\)/.test(t02), 'el aviso sin No2');
     cierto(!/function oportunidadCorte[\s\S]{0,700}enSigilo\(t\)/.test(t17) && !/function oportunidadEvaluarRuta[\s\S]{0,300}enSigilo\(t\)/.test(t02), 'ya no se corta a todos por el Sigilo');
+  });
+})();
+
+grupo('🦶 Un escondido que se mueve fuera de su turno: línea en la Mesa para el GM, sin decir dónde; un creep escondido, nada (comun/no-visto.js, vtt-hexgrid/js/04, js/06, js/29)');
+(() => {
+  const f = o => NoVisto.fueraDeTurnoMover(o);
+  prueba('a la vista: la línea de siempre; con 🦶 Mover libre, ninguna (como siempre)', () => {
+    igual(f({nombre: 'Blanco J1'}), [{origen: '⏱ Blanco J1 actúa fuera de su turno: se mueve', desde: 'recordatorio'}]);
+    igual([f({nombre: 'Blanco J1', libre: true}), f({nombre: 'Rata', creep: true, libre: true})], [[], []]);
+    igual(f({nombre: 'Rata', creep: true})[0].desde, 'recordatorio');
+  });
+  prueba('un personaje escondido: la de siempre para los que lo ven (oculta-pj) y, para el GM sin el ojo, con el nombre y «(escondido)» (sinoculta-pj)', () => {
+    igual(f({nombre: 'Blanco J1', escondido: true, ficha: 'f1'}), [
+      {origen: '⏱ Blanco J1 actúa fuera de su turno: se mueve', desde: 'oculta-pj:recordatorio', ficha: 'f1'},
+      {origen: '🦶 Blanco J1 se movió fuera de su turno (escondido)', desde: 'sinoculta-pj:recordatorio', ficha: 'f1'}]);
+  });
+  prueba('con 🦶 Mover libre: solo la del GM (a los aliados no, como con uno a la vista)', () => {
+    igual(f({nombre: 'Blanco J1', escondido: true, libre: true, ficha: 'f1'}),
+      [{origen: '🦶 Blanco J1 se movió fuera de su turno, con 🦶 Mover libre (escondido)', desde: 'sinoculta-pj:recordatorio', ficha: 'f1'}]);
+  });
+  prueba('ninguna línea dice casilla, «col·fila» ni dónde', () => {
+    const todo = [f({nombre: 'A', escondido: true, ficha: 'x'}), f({nombre: 'A', escondido: true, libre: true, ficha: 'x'})].flat().map(l => l.origen).join(' ');
+    cierto(!/casilla|\d+\s*·\s*\d+|hacia|a la /i.test(todo), todo);
+  });
+  prueba('un creep escondido: nada (los jugadores no se enteran); sin ficha, tampoco', () => {
+    igual([f({nombre: 'Rata', creep: true, escondido: true, ficha: 'c1'}), f({nombre: 'Rata', creep: true, escondido: true, libre: true, ficha: 'c1'}),
+      f({nombre: 'Blanco J1', escondido: true})], [[], [], []]);
+  });
+  prueba('las marcas las entiende la Mesa: oculta-pj para su bando, sinoculta-pj para los que no lo ven', async () => {
+    const src = await (await fetch('mesa.js', {cache: 'no-store'})).text();
+    const re = /^(sin)?oculta-(pj|creep):(.+)$/;   // la de mesaOcultaParte
+    cierto(src.includes('/' + re.source + '/.exec'), 'la misma marca que lee la Mesa');
+    f({nombre: 'Blanco J1', escondido: true, ficha: 'f1'}).forEach(l => cierto(re.test(l.desde), l.desde));
+    igual([NoVisto.loVeElEscondido({tipo: 'pj', soyGM: false}), NoVisto.loVeElEscondido({tipo: 'pj', soyGM: true, ojo: false, loVe: false}),
+      NoVisto.loVeElEscondido({tipo: 'pj', soyGM: true, ojo: true})], [true, false, true]);
+  });
+  prueba('en el código: el mapa usa la misma regla al moverse (también invisible o en una nube) y no anuncia nada de un creep', async () => {
+    const [t04, t06] = await Promise.all(['04-mantenimiento-e-iniciativa', '06-mouse']
+      .map(n => fetch(`../vtt-hexgrid/js/${n}.js`, {cache: 'no-store'}).then(r => r.text())));
+    cierto(/const escondidoFueraDeTurno = id => ocultoParaMesa\(id\) \|\| \(typeof escondidoDe === 'function' && !!escondidoDe\(id\)\)/.test(t04), 'la regla');
+    cierto(/if\(escondidoFueraDeTurno\(tokenId\)\)\{[\s\S]{0,600}if\(!b && !creep\) fueraDeTurnoEscondidoMesa\(t, libre\);[\s\S]{0,30}return;/.test(t04), 'la línea, solo al moverse y no de un creep');
+    cierto(/function fueraDeTurnoEscondidoMesa[\s\S]{0,300}NoVisto\.fueraDeTurnoMover\(/.test(t04), 'las líneas, de la función común');
+    cierto(/!soyGM && escondidoFueraDeTurno\(a\.id\)/.test(t06), 'el Mover libre de un escondido también');
   });
 })();
 

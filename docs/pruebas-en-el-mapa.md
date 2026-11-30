@@ -3961,3 +3961,10 @@ y la Varita del blink. Falta ver con clics:
 - El resto de los caminos que marcan: Invocar portal (y la varita del portal aliado), el destino de la Varita del portal, el Glifo, la invocación que pide
   casilla, el Acelerador, el Estandarte y el Tótem, el Meteoro del creep, el Cebo, el Town portal, el Remolino, el dodge roll de Reflejos de mangosta,
   el chorro de lava (camino), el Salto y el Parpadeo de un creep (ahora con el dibujo común).
+
+## 🦶 Un escondido que se mueve fuera de su turno (2026-11-30, P424) — falta con clics
+Probado con clics: un personaje en Sigilo (normal y con 🦶 Mover libre), un creep en Sigilo movido por el GM y uno a la vista. Falta:
+- Un personaje **invisible** o **adentro de una nube** que se mueve fuera de su turno: el GM lee «(escondido)» y no la línea de siempre.
+- Una **invocación** escondida (la Abeja en Sigilo) fuera de su turno.
+- El GM con el **👁 prendido** en ese momento: lee la de siempre («⏱ … actúa fuera de su turno: se mueve»).
+- Un creep **tras la niebla** (sin Sigilo) movido por el GM fuera de su turno: a los jugadores no les llega nada.

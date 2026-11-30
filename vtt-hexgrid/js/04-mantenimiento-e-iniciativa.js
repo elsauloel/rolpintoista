@@ -1211,6 +1211,15 @@ function avisarGMOcultoFueraDeTurno(t, accion){
   momentoAbrir({tipo: 'fuera-de-turno', icono: '🙈', titulo: `${nombreDe(t)} (oculto) actúa fuera de su turno`, resultado: accion, estado: 'listo',
     datos: {soloGM: true, aviso: true, boton: 'Entendido', veredicto: {tono: 'neutro', grande: 'Oculto, fuera de su turno', chico: `${nombreDe(t)}: ${accion}`}}});
 }
+const escondidoFueraDeTurno = id => ocultoParaMesa(id) || (typeof escondidoDe === 'function' && !!escondidoDe(id));
+function fueraDeTurnoEscondidoMesa(t, libre){
+  if(typeof fbDb === 'undefined' || !fbDb || !fbUsuario || !fbMiembro || typeof NoVisto === 'undefined') return;
+  NoVisto.fueraDeTurnoMover({nombre: nombreDe(t), libre: !!libre, escondido: true, creep: t.tipo === 'creep', ficha: String(t.fichaId || '')}).forEach(l => {
+    fbDb.collection(fbRutaCampana('tiradas')).add({uid: fbUsuario.uid, jugador: fbMiembro.nombre, quien: '', origen: l.origen.slice(0, 400),
+      formula: '', rolls: [], mod: 0, total: 0, desde: l.desde, ficha: l.ficha, cuando: firebase.firestore.FieldValue.serverTimestamp()})
+      .catch(err => console.error('No se pudo anotar en la Mesa el movimiento fuera de turno:', err));
+  });
+}
 function avisarFueraDeTurno(tokenId, b, libre){
   if(modoMapa !== 'combate' || esSuTurno(tokenId) !== false) return;
   if(b && (b.dataset.botoneraaccion === 'otroataque' || b.classList.contains('bt-flash'))) return;
@@ -1220,9 +1229,14 @@ function avisarFueraDeTurno(tokenId, b, libre){
   const accion = !b ? (libre ? 'se mueve (con 🦶 Mover libre)' : 'se mueve') : ((fila && fila.querySelector('.cat-nombre, .accion-nombre')) || b.querySelector('.bt-label') || b).textContent.trim().replace(/\s+/g, ' ').slice(0, 60);
   // 🙈 Un token oculto (o en sigilo, o con su fila del orden escondida) no se anuncia en la Mesa ni en la Crónica: los demás no lo ven
   // (2026-11-05, prueba en el mapa: mover un creep oculto avisaba «X actúa fuera de su turno: se mueve» a los jugadores). Pero el GM sí se entera.
-  if(ocultoParaMesa(tokenId)){
-    toast(`⏱ No es el turno de ${nombreDe(t)}: se puede igual${soyGM ? '' : '; como está oculto, solo le llega el aviso al GM'}`);
+  // 🦶 (cola, 2026-11-30) también invisible o adentro de una nube (escondidoDe, js/29), y un creep que los jugadores no ven. Al moverse, un personaje
+  // escondido deja su línea en la Mesa: la de siempre para sus aliados y, para el GM con el ojo apagado, «🦶 X se movió fuera de su turno
+  // (escondido)», sin casilla (NoVisto.fueraDeTurnoMover). Un creep escondido, nada.
+  if(escondidoFueraDeTurno(tokenId)){
+    const creep = t.tipo === 'creep';
+    toast(`⏱ No es el turno de ${nombreDe(t)}: se puede igual${soyGM ? '' : (!b ? '; como está escondido, queda en la Mesa sin decir dónde' : '; como está oculto, solo le llega el aviso al GM')}`);
     avisarGMOcultoFueraDeTurno(t, accion);
+    if(!b && !creep) fueraDeTurnoEscondidoMesa(t, libre);
     return;
   }
   if(libre) return;   // 🦶 el Mover libre de un token a la vista no se anuncia (como siempre)

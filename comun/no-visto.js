@@ -265,8 +265,26 @@ const NoVisto = (() => {
     }[que];
     return resto ? `${pre} ${resto}` : pre;
   }
+  /* 🦶 Un token que se mueve fuera de su turno (cola, 2026-11-30, dueño: «si un jugador mueve su token fuera de su turno, también debe aparecer un
+     mensaje en la mesa. No importa que se "revele" que hay un jugador escondido, porque el GM siempre sabe que hay un jugador escondido; no debe saber
+     dónde… a diferencia de los jugadores, que quizás no tienen por qué saber cuántos creeps hay hasta que se revelan»).
+     o = {nombre, libre (con 🦶 Mover libre), escondido (Sigilo, invisible, nube, oculto o su fila del orden escondida), creep, ficha (la del escondido)}
+     → las líneas de la Mesa [{origen, desde, ficha?}] (vacío = ninguna):
+       · a la vista: la de siempre, «⏱ X actúa fuera de su turno: se mueve» (el Mover libre de uno a la vista no se anuncia, como siempre);
+       · un personaje (o invocación) escondido: dos caras de la misma línea (mesaOcultaVer, vtt-hexgrid/js/29): `oculta-pj` = la de siempre, para los
+         que lo ven (sus aliados, el GM con 👁; con Mover libre, ninguna, como a la vista); `sinoculta-pj` = para los que no (el GM con el ojo apagado), con el nombre y «(escondido)», sin casilla;
+       · un creep escondido: nada (los jugadores no se enteran ni de que está). */
+  function fueraDeTurnoMover(o){
+    const x = o || {}, n = String(x.nombre || '').trim() || 'Alguien';
+    const comun = `⏱ ${n} actúa fuera de su turno: ${x.libre ? 'se mueve (con 🦶 Mover libre)' : 'se mueve'}`;
+    if(!x.escondido) return x.libre ? [] : [{origen: comun, desde: 'recordatorio'}];
+    if(x.creep || !x.ficha) return [];
+    const ficha = String(x.ficha).slice(0, 80);
+    return [...(x.libre ? [] : [{origen: comun, desde: 'oculta-pj:recordatorio', ficha}]),
+      {origen: `🦶 ${n} se movió fuera de su turno${x.libre ? ', con 🦶 Mover libre' : ''} (escondido)`, desde: 'sinoculta-pj:recordatorio', ficha}];
+  }
   // 📣 ¿Esta línea de la Mesa es de `nombre` (la escribe o lo nombra)? Para guardar los anuncios de un creep escondido hasta delatarlo (P264).
   const esDe =(nombre, quien, texto) => !!nombre && (String(quien || '').trim() === String(nombre).trim() || nombrados(String(texto || ''), [nombre]).length > 0);
-  return {ALGUIEN, INCIERTA, hallar, nubeCortaVista, esDe, finTurnoMarca, finTurnoListo, ocultoExplica, FIN_SIN_ORDEN_MS, FIN_TOPE_MS, FIN_LIBRE_TOPE_MS, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, barridoAire, barridoAireCuando, BARRIDO_AIRE_PREGUNTA, barridoAireLinea, golpeRevela, cartelDueloOculto, segTxt, cuentaOcultoTxt, cuentaOcultoChip, escondidoParaRival, estadoNube, NUBE_NOMBRE};
+  return {ALGUIEN, INCIERTA, hallar, nubeCortaVista, esDe, finTurnoMarca, finTurnoListo, ocultoExplica, FIN_SIN_ORDEN_MS, FIN_TOPE_MS, FIN_LIBRE_TOPE_MS, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, barridoAire, barridoAireCuando, BARRIDO_AIRE_PREGUNTA, barridoAireLinea, golpeRevela, cartelDueloOculto, segTxt, cuentaOcultoTxt, cuentaOcultoChip, escondidoParaRival, estadoNube, NUBE_NOMBRE, fueraDeTurnoMover};
 })();
 if(typeof window !== 'undefined') window.NoVisto = NoVisto;

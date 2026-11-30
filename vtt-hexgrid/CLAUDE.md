@@ -497,6 +497,11 @@ línea que se ejecuta **al cargar** (no adentro de una función) solo puede usar
   botón (toggle), Esc, clic derecho en el mapa (en vez del ping), o cambiar la selección a otro token. Lo ve el
   dueño en su PJ y el GM en cualquier token. Borra `ruta` del documento;
   las reglas dejan al GM tocar `col`, `fila` y `ruta` de un PJ.
+- **🦶 Un escondido que se mueve fuera de su turno** (2026-11-30, cola, P424): `avisarFueraDeTurno` (js/04) mira `escondidoFueraDeTurno(id)`
+  (`ocultoParaMesa` o `escondidoDe` de js/29: Sigilo, oculto, invisible, en una nube, un creep que los jugadores no ven). Al moverse (también con
+  🦶 Mover libre, js/06), un personaje o invocación escondido publica con `fueraDeTurnoEscondidoMesa` las líneas de `NoVisto.fueraDeTurnoMover`:
+  `oculta-pj:recordatorio` (la de siempre, para sus aliados y el GM con 👁; con Mover libre, ninguna) y `sinoculta-pj:recordatorio` («🦶 X se movió
+  fuera de su turno (escondido)», para el GM con el ojo apagado), sin casilla. El cartel solo-GM con «Entendido» sigue. Un creep escondido: nada.
 - **🧰 Caja de herramientas** (`#toolkit`, `HERRAMIENTAS`, `renderToolkit`):
   barra vertical escondida a la izquierda del mapa; la pestaña del borde la
   abre y cierra deslizándola (abierta o no se recuerda en `localStorage`

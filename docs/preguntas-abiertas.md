@@ -4156,3 +4156,17 @@ Programado a pedido del dueño (P421 punto 4 y P323). Lo que se eligió, con la 
 6. **Una pantalla con la página vieja** (sin recargar) sigue mostrando los pulsos como antes (salen del uso del portal) hasta que se recargue.
    **Recomendación:** nada que hacer (se arregla sola al recargar).
 
+
+### P424 — 🦶 Un escondido que se mueve fuera de su turno: lo que se eligió (2026-11-30, Claude)
+Programado a pedido del dueño (cola, «Un escondido que se mueve fuera de su turno»). Lo que se eligió, con la recomendación; si algo no convence, se cambia:
+1. **Los aliados ven la línea de siempre** («⏱ Blanco J1 actúa fuera de su turno: se mueve»), y el GM con el ojo apagado una con «(escondido)». El GM
+   con 👁 prendido lee la de siempre (ya lo ve). **Recomendación:** así.
+2. **Con 🦶 Mover libre, solo le llega al GM** (a los aliados no, como pasa con uno a la vista, que no se anuncia). **Recomendación:** así.
+3. **El cartel «(oculto) actúa fuera de su turno» con «Entendido» del GM sigue saliendo** (2026-11-05: «tiene que ser con una notificación… se
+   traspapela»), además de la línea. **Recomendación:** así; si molesta repetido, se saca el cartel al moverse y queda solo la línea.
+4. **El 📜 Historial del GM** (lo que anota el mapa de cada movimiento, para los reclamos) sigue guardando de qué casilla a qué casilla se movió el
+   escondido; a los jugadores no les llega. No se ve durante el juego, pero es un lugar donde el GM podría mirar dónde está. **Recomendación:** dejarlo
+   así (es el registro para aclarar dudas después); si el dueño prefiere, se le saca la casilla mientras está escondido.
+5. **Solo moverse**: usar una habilidad o atacar fuera de turno estando escondido sigue como antes (el cartel al GM, sin línea en la Mesa).
+   **Recomendación:** así por ahora (no lo pidió); si se quiere lo mismo, se suma con el mismo mecanismo.
+

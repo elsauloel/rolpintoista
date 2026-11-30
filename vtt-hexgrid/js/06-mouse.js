@@ -583,7 +583,8 @@ function soltar(){
       // moverse fuera de turno: se avisa, no se frena (2026-10-06) — solo si de verdad se movió (2026-10-28, probando: soltarlo en una casilla a la que no
       // llegaba anotaba «se mueve» en la Mesa sin moverse); se mira un rato, por si antes tira la Confusión.
       // 🙈 (2026-11-05) un jugador que mueve un token oculto con 🦶 Mover libre fuera de su turno también se avisa (solo al GM, js/04).
-      if(a.movio && (!a.libre || (!soyGM && ocultoParaMesa(a.id))) && !reaccion && t){
+      // 🦶 (cola, 2026-11-30) también invisible o en una nube (escondidoFueraDeTurno, js/04): deja su línea en la Mesa, sin decir dónde.
+      if(a.movio && (!a.libre || (!soyGM && escondidoFueraDeTurno(a.id))) && !reaccion && t){
         const de = {col: t.col, fila: t.fila}, desde = Date.now(), vez = (moverAvisoVez.get(a.id) || 0) + 1;
         moverAvisoVez.set(a.id, vez);   // (un intento nuevo corta el de antes: si no, el que no se movió anotaba el movimiento siguiente)
         const mirar = () => { const t2 = tokens.get(a.id); if(!t2 || moverAvisoVez.get(a.id) !== vez) return; if(t2.col !== de.col || t2.fila !== de.fila) avisarFueraDeTurno(a.id, null, a.libre); else if(Date.now() - desde < 60e3) setTimeout(mirar, 400); };

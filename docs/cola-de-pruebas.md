@@ -3544,12 +3544,21 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   (sí el portal) y J1 vio los pulsos; a la vista → el GM vio los pulsos; con «reducir movimiento» en la pantalla del GM → el destello corto. Capturas:
   cola192 (06–08). Lo que falta con clics (las otras fuentes, salir de una nube): `docs/pruebas-en-el-mapa.md`. Lo elegido: P423.
 
-- **⬜ en cola — 🦶 Un escondido que se mueve fuera de su turno: aviso en la Mesa, sin decir dónde** (dueño, 2026-11-24): «hoy si un jugador
+- **✅ hecho (2026-11-30) — 🦶 Un escondido que se mueve fuera de su turno: aviso en la Mesa, sin decir dónde** (dueño, 2026-11-24): «hoy si un jugador
   escondido usa "movimiento libre", el juego lo botonea. Si un jugador mueve su token fuera de su turno, también debe aparecer un mensaje en la
   mesa. No importa que se "revele" que hay un jugador escondido, porque el GM siempre sabe que hay un jugador escondido; no debe saber dónde… a
   diferencia de los jugadores, que quizás no tienen por qué saber cuántos creeps hay hasta que se revelan». Revisar qué pasa hoy (qué dice la
   Mesa, si se ve el rastro o la casilla) y que: un personaje escondido que se mueve fuera de su turno (o con movimiento libre) deje su línea en la
   Mesa, que el GM pueda leer con el nombre, pero sin casilla, rastro ni nada que diga dónde está. Un creep escondido no avisa a los jugadores.
+  **Hecho:** antes, un personaje escondido (en Sigilo, oculto) que se movía fuera de su turno no dejaba nada en la Mesa: al GM le salía solo el
+  cartel «(oculto) actúa fuera de su turno» con «Entendido»; uno invisible o adentro de una nube se anunciaba como uno a la vista. Ahora deja su
+  línea: el GM con el ojo apagado lee «🦶 Blanco J1 se movió fuera de su turno (escondido)» (con 🦶 Mover libre: «…, con 🦶 Mover libre (escondido)»),
+  sin casilla; sus aliados (y el GM con 👁) ven la de siempre, «⏱ Blanco J1 actúa fuera de su turno: se mueve» (con Mover libre, nada, como con uno a
+  la vista). Sin rastro para el GM ni «?» nuevo (el «?» que queda es el de donde se escondió, como siempre). Un creep escondido (Sigilo, oculto, tras
+  la niebla, en una nube) que se mueve fuera de su turno no deja nada a los jugadores. Uno a la vista, igual que siempre. Las dos caras de la línea
+  van con el mecanismo común (`oculta-pj` / `sinoculta-pj`); la cuenta pura es `NoVisto.fueraDeTurnoMover` (pruebas en `comun/pruebas.html`).
+  **Probado con clics** en «Claude · pruebas 2», mapa «Prueba · General», en combate con orden: Blanco J1 en Sigilo arrastrado por el Jugador 1 fuera de
+  su turno (normal y con 🦶 Mover libre), el Tanque · Escudero en Sigilo movido por el GM, y Blanco J2 a la vista fuera de turno. Dudas: P424.
 
 - **⬜ en cola (revisar con tiempo) — 🩺 Responder P324: «Cómo quedó el grupo» muestra al escondido al GM con el ojo apagado** (dueño, 2026-11-24:
   «anotá lo anterior en la cola»). Recomendación: dejarlo así (sirve para acomodar estados de todo el grupo y no dice dónde está).

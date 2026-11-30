@@ -2347,6 +2347,9 @@ versión parecida en más de una, es candidato a juntar.
   **delatado gana sobre todo** (también sobre la nube: atacar desde una nube te delata, como en la niebla de guerra). Lo usa el mapa (`escondidoParaBando`, js/03).
   **`estadoNube(o)`** (2026-11-29, P398): el estado derivado «☁ En la nube» `{nombre, polaridad, detalle}` o null; `o = {enNube, suBando, marcado,
   delatado, rivalPegado}`. La primera frase del detalle es la del globo del iconito (≤ 110 letras). Lo arma el mapa (`nubeComoEstado`, js/103).
+  **`NoVisto.fueraDeTurnoMover({nombre, libre, escondido, creep, ficha})`** (2026-11-30, P424) → las líneas de la Mesa de un token que se mueve fuera
+  de su turno: a la vista, la de siempre (con Mover libre, ninguna); un personaje escondido, `oculta-pj` (la de siempre) + `sinoculta-pj` (con
+  «(escondido)», para el GM sin el ojo), nunca con la casilla; un creep escondido, ninguna. La usa el mapa (vtt-hexgrid/js/04).
 - **`zonas-riesgo.js`** (`ZonasRiesgo`, 2026-11-20) — **🕵 las cuentas de las «Zonas de riesgo» de quien está en sigilo** (sin mapa ni Firebase, con
   pruebas): `unir([{cono, alerta}])` → `{cono, alerta}` (el cono de un rival le gana a la alerta de otro), `estado(union, clave)` → 'riesgo' | 'alerta'
   | 'libre', `referencia(seleccion, candidatos)` (de quién se muestran), `camino(union, claves)` → `{corte, alerta}` (como al soltar el token) y

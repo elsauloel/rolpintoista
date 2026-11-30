@@ -76,6 +76,9 @@
   **El criterio** (dueño, 2026-11-27): la descripción, que es la que se muestra al lado del duelo mientras pasa la habilidad, dice **qué hace y cuál es
   el efecto** («Ataca con su arma en un giro a todos a su alrededor.»; «Tira una nube que envenena.»); el detalle, las minucias mecánicas: qué se tira,
   con qué se resiste, en qué momento se dispara el efecto, las excepciones, las dudas. Un solo cuadro de detalle (P361).
+  **Empezar por el efecto puntual** (dueño, 2026-11-30, sobre Mala sombra: «tuve que leer muchísimo texto antes de tener la menor idea para qué
+  servía»): la primera frase dice, concreta, qué le pasa a quién («Quienes estén pegados al que tiene Mala sombra resisten o bajan 1 lugar en el
+  orden de turnos.»); recién después, a quién se le pone, cómo se resiste, cuánto dura y lo demás.
 
 - **La Percepción siempre incierta** (2026-11-11, dueño: «que no se sepa bien para qué estás tirando… no importa si es el máster o un jugador»):
   todo cartel que pide Percepción nombra solo a quien percibe con una frase incierta («Fulano siente un movimiento extraño…»,

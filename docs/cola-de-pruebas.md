@@ -4200,6 +4200,15 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   una forma de un jugador con 1 y 2 turnos en su turno, y una del GM «por el turno de» un creep; (3) los mensajes: ponerle nombre a un chat de grupo,
   que un jugador borre lo suyo, archivar en una compu y verlo archivado en otra, el 🗑 del GM y «Registro nuevo». Ver `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola — ▼ Demorar el turno, protegido contra el doble toque** (visto por Claude, 2026-11-30, al arreglar la línea repetida): demorar con ▼ pasa el turno por otro camino que no tiene la protección de `OrdenTurnos.mismoPaso` (la de ▶ Siguiente). No se vio fallar; sumarle la misma protección.
+- **⬜ en cola — 🔥 Las zonas «laten» una vez por ronda, al empezar el turno de quien la puso (P432 decidida, dueño 2026-11-30)**: «se vuelve a
+  triggerear a las personas que ya están paradas adentro en este momento que ya definimos… las que triggeren algún efecto, por ejemplo, colocar veneno
+  o hacer daño, al empezar el turno de la persona que la casteó, se realizan las tiradas pertinentes. El que controla la nube, si tiene que hacer una
+  tirada, la hace, y los que están afectados, si tienen que resistir, resisten. Eso aplica para los pedos tóxicos». Al castearla y al entrar sigue
+  pegando como hoy. Pasan a este criterio las de «al empezar el turno de quien está adentro» (Fogata, Miasma, Muro de fuego, Chorro de lava, Nube
+  tóxica, terreno en llamas, Quemadura/Veneno de creeps, las del asistente de zonas, los pedos) y las de «en cada Mantenimiento» que pongan un efecto
+  o hagan daño. Quedan como están las superficies por paso (hielo, aceite, arena movediza) y las de visión (niebla, luz) («en las zonas que vengan al
+  caso»). Confirmar al hacerla (propuestas de Claude, sin respuesta explícita): sin orden de turnos, o sin quien la puso, al pasar de ronda; un solo
+  cartel con todos los de adentro.
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

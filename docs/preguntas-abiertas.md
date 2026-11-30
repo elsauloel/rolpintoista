@@ -4332,7 +4332,7 @@ la captura, Blanco J2 se escondió adentro de la nube sin moverse, así que el �
 
 > ✅ **Decidida (dueño, 2026-11-30):** (A), queda como está.
 
-### P432 — 🔥 Un solo criterio para las zonas que pegan a los que están adentro: al empezar el turno de quien la puso (2026-11-30, dueño + Claude)
+### ✅ P432 — 🔥 Un solo criterio para las zonas que pegan a los que están adentro: al empezar el turno de quien la puso (2026-11-30, dueño + Claude)
 
 **Cómo está hoy** (relevado en el código el 2026-11-30): conviven tres momentos.
 1. **En cada Mantenimiento (al pasar de ronda):** Varita del aceite, Varita gemela (Aceite), Arena movediza (y la mayor), Niebla, Farol, Luz flotante.
@@ -4348,3 +4348,5 @@ Lo de pegar al entrar sigue igual.
 **Para definir:** (a) sin orden de turnos (narrativo), o si quien la puso ya no está (muerto, se fue, una zona del GM sin token): ¿al pasar de
 ronda?; (b) las superficies que actúan por paso o por estar parado (hielo, aceite, arena movediza) y las de visión (niebla, luz): ¿quedan como están?;
 (c) el anuncio: un solo cartel con todos los de adentro, cada uno con su tirada.
+
+> ✅ **Decidida (dueño, 2026-11-30):** sí, el criterio 3 para las zonas que ponen un efecto o hacen daño: al empezar el turno de quien la puso, quien la controla hace su tirada (si tiene) y los de adentro resisten (si corresponde). Al castearla y al entrar sigue igual. «Eso aplica para los pedos tóxicos». A la cola, antes de «🔥 Zonas, todas juntas al final».

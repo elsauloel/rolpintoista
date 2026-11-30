@@ -14152,6 +14152,7 @@ grupo('💼 El Job de una habilidad según la clase: tuya o desbloqueada 1, otra
     cierto(/FichaLupa\.jobCostoDe\(x, S\.meta\)/.test(t05) && /class="job-deuda"/.test(t05) && /los va recuperando con los próximos que gane/.test(t05));
     cierto(/editing\.draft\.jobCostoAMano = true/.test(ed) && /FichaLupa\.jobCostoDe\(x, S\.meta\)/.test(ed));
     cierto(/const job = jobCostoDe\(nueva\)/.test(t10));
+    cierto(/function filtroPasivasDelPersonaje\(\)/.test(t10) && /filtro: filtroPasivasDelPersonaje\(\)/.test(t10) && /guardado\.firma !== firma/.test(t10));   // paso 5: «+ Pasiva»
     cierto(/function habClaseBoton\(c\)/.test(t10) && /data-clase-desb="\$\{esc\(clase\.id\)\}"/.test(t10) && /habClaseMenuTxt\(\)/.test(t10));   // paso 4: «+ Habilidad»
   });
 })();

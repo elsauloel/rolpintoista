@@ -280,6 +280,26 @@ function abrirVersionNuevaPasiva(p){
     alDejar: () => { p.bibIgnorada = e.id + ':' + (e.version || 1); renderList('pasivas'); refresh(); }});
 }
 
+/* 🧑 Paso 5 del diseño de clases (2026-11-30): «+ Pasiva» abre con los botoncitos del rol marcados según la clase principal y las desbloqueadas
+   (+ 🌐 Cualquiera), y después recuerda lo último que marcaste en ese personaje (en esta compu: localStorage, por personaje). Si cambia la clase,
+   vuelve a abrir con la clase nueva. Las pasivas no cuestan según la clase: el rol solo filtra. */
+function filtroPasivasDelPersonaje(){
+  const clases = typeof ClasesPj !== 'undefined' ? [ClasesPj.principal(S.meta), ...ClasesPj.extras(S.meta)].filter(Boolean) : [];
+  const roles = clases.map(c => FiltroPasivas.rolDeClase(c)).filter(Boolean);
+  const fp = FiltroPasivas.paraBiblioteca(roles);
+  const firma = clases.join(',');
+  const clave = `pasivasFiltro-${typeof FB_CAMPANA !== 'undefined' ? FB_CAMPANA : ''}-${(typeof fichaVivo !== 'undefined' && fichaVivo && fichaVivo.id) || 'local'}`;
+  let guardado = null;
+  try{ guardado = JSON.parse(localStorage.getItem(clave) || 'null'); }catch(e){}
+  if(!guardado || guardado.firma !== firma) guardado = null;   // cambió la clase: vuelve a la de ahora
+  return {...fp,
+    inicial: () => guardado ? {filtros: new Set(guardado.filtros || []), cualquiera: guardado.cualquiera !== false} : fp.inicial(),
+    clic: (el, st) => {
+      const r = fp.clic(el, st);
+      if(r) try{ localStorage.setItem(clave, JSON.stringify({firma, filtros: [...st.filtros], cualquiera: st.cualquiera})); }catch(e){}
+      return r;
+    }};
+}
 function abrirPasivaNueva(){
   cargarPasivasSubidas();
   Biblioteca.abrir({
@@ -288,8 +308,8 @@ function abrirPasivaNueva(){
     textoCrearDeCero: '+ Crear de cero',
     alCrearDeCero: () => openEditor('pasivas', null),
     alElegir: agregarPasivaDeCatalogo,
-    // 🏷 Filtros por Rol, Estilo y Función (comun/pasivas.js). Sin rol marcado: un personaje todavía no dice su clase (2026-11-24).
-    ...(typeof FiltroPasivas !== 'undefined' ? {filtro: FiltroPasivas.paraBiblioteca([])} : {}),
+    // 🏷 Filtros por Rol, Estilo y Función (comun/pasivas.js). Abre con su clase y las desbloqueadas marcadas y después recuerda lo último (paso 5).
+    ...(typeof FiltroPasivas !== 'undefined' ? {filtro: filtroPasivasDelPersonaje()} : {}),
     subtitulo: e => { const ya = pasivaYaComprada(e.datos, e); return ya ? ` · ya la tenés ×${pasivaCompras(ya)}: la próxima copia cuesta ${fmt(FichaLupa.jobCostoProxima(ya))} Job` : ` · ${fmt(jobCostoPasiva(e.datos.jobCosto))} Job`; },
   });
 }

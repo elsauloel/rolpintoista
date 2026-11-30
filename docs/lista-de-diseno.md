@@ -17,8 +17,23 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
 
 - [x] (✅ decidido 2026-11-25: queda una sola pasiva de +1 Rango, que pasa a llamarse «Rango amplificado» (antes Vista de halcón), para todo lo de rango; Largo alcance arcano se saca → cola) **🔭 Diseñar «Largo alcance arcano»** (dueño, 2026-11-24): hoy da lo mismo que Vista de halcón (+1 Rango); Vista de
   halcón queda. Propuesta de partida: algo propio del Mago, p. ej. +1 al alcance solo de habilidades y varitas.
-- [ ] **🧑 Que el personaje de un jugador diga qué clase / rol es** (dueño, 2026-11-24; pasada de la cola el 2026-11-29): hoy no lo dice en ningún
-  lado; haría falta, por ejemplo, para abrir «+ Pasiva» con su rol ya marcado (y quizás para otras cosas). Definir dónde se elige y qué usa.
+- [ ] **🧑 La clase del personaje y el costo de las habilidades** (dueño, 2026-11-24; conversado el 2026-11-30, **todavía sin programar**:
+  «vamos a seguir definiendo cosas»). **Lo decidido:**
+  - **Rol para los filtros: la A** — «+ Pasiva» (y «+ Habilidad») abren con los botoncitos marcados según la clase la primera vez y después
+    recuerdan lo último que marcaste en ese personaje. Sin campo de rol aparte.
+  - **Clase principal, elegida de una lista** (las 7 u «Otra») en el asistente y en la ficha, más un **nombre libre** de cómo la llama el jugador
+    (p. ej. Bizzante: clase Asalto, nombre «Asalto ligero / Apicultor»).
+  - **Costo de Job:** las habilidades de tu clase principal cuestan 1; las de otra clase, 2. **Desbloquear una segunda clase cuesta 2 de Job**, y
+    desde ahí sus habilidades cuestan 1. (Hoy está programado distinto: cualquier habilidad del pool cuesta 1 y solo las propias 2.)
+  - **«Ver» de una habilidad dice de dónde salió** («De la clase Shooter» / «Propia» / «De la biblioteca, subida por X») y el porqué del Job
+    («1 punto: es de tu clase» / «2 puntos: es de otra clase»).
+  - **Sin notas de desarrollo en el «📋 Detalle»** («Auditada…», «📜 Adaptada del borrador…»): sacarlas de todas (ya era la limpieza de ~200).
+  - **«Costo» dice de qué:** «3 SP · 1 No2».
+  - **Primero se acomoda el sistema, después los personajes que ya existen** (p. ej. con Job «en deuda» que se recupera a medida que avanza el
+    juego). Bizzante es el ejemplo: hoy tiene «Asalto ligero/Summoner/Support/Shooter/Warrior» escrito a mano.
+  - **Summoner:** el dueño está definiendo las reglas con el grupo; se carga después.
+  **Para definir todavía:** ¿desbloquear una clase se puede en cualquier momento o al subir de nivel?; ¿hay tope de clases?; ¿las propias (custom)
+  siguen en 2?; cómo se ve la deuda de Job.
 - [ ] **👢 Más piezas que den Suela gruesa** (dueño, 2026-11-24). Hoy la da una sola: «Suelas de cuero de dragón del pantano» (pies, Buena
   Calidad, Suela gruesa 2). Cada punto resta 1 al daño de lo que se pisa (zonas y trampas del piso).
 - [ ] **🧪 ¿Quién puede subir consumibles al catálogo?** (P317, dueño, 2026-11-24: «no sé bien si quiero que cualquiera pueda subir

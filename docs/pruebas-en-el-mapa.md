@@ -3982,3 +3982,6 @@ libre a un escondido, ⏭ Pasar de ronda cuando el primero es un escondido, un t
   (50 → 48) en la Mesa del GM; «↩ Volver a Blanco J1» (turno libre al Warrior); «Quedan 3 turnos sin jugar (Blanco J1, …)»; tocar su fila no centra la
   vista; su token no se ve. **Falta:** un personaje invisible o adentro de una nube (no solo Sigilo); una invocación escondida; ▶ Iniciar combate
   cuando el primero es un escondido; Provocado al empezar su turno; y el robo en Sigilo de un personaje a un creep (hoy abre el duelo a la vista: P426 5).
+- [ ] (2026-11-30, cola «👁 Alejarse en la mira…») **💍 + 👁 Bono de «quieto» y vigilancia, con «Sí, disparar»**: probado con clics el aviso del anillo
+  primero, Cancelar y «Moverme igual» → «Dejarlo pasar». Falta: el vigilante que contesta «Sí, disparar» (el bono tiene que quedar perdido aunque
+  no termine de moverse) y un creep con una Apuntada movido por el GM en la mira de un personaje en vigilancia (Shooter).

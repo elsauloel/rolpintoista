@@ -3619,12 +3619,20 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   Mesa.)», y su fila no aparece en la tabla del Jugador 1). **Falta:** un personaje con sobrepeso tirando (la fila con el «⚖−N»).
 - **⬜ en cola — Probar: 💍 el aviso del anillo antes de la oportunidad con un creep, con «Sí, atacar» y con la vigilancia** (2026-11-24, P266): con
   clics se probó solo el Jugador 1 arrastrando su token y el GM contestando «No». Falta: el GM moviendo un creep con una Apuntada o un anillo (el
-  aviso en tercera persona), el rival que contesta «Sí, atacar» (el bono tiene que quedar perdido aunque no termine de moverse) y alejarse en la mira
-  de alguien en vigilancia.
+  aviso en tercera persona) y el rival que contesta «Sí, atacar» (el bono tiene que quedar perdido aunque no termine de moverse). (Alejarse en la
+  mira de alguien en vigilancia: probado el 2026-11-30, ver abajo.)
 
-- **⬜ en cola (decidida 2026-11-30: el mismo orden que la oportunidad; probar) — 👁 Alejarse en la mira de alguien en vigilancia, con un bono de «quieto» activo: ¿en qué orden?**
-  (dueño, 2026-11-24: «habría que revisarlo, cuál sería el orden que tiene sentido… al final de la cola, para chequear»). Hoy (P266) primero sale
-  «Si te movés, lo perdés» y después la reacción de quien vigila. Explicarle el caso paso a paso y decidir el orden antes de probarlo.
+- **✅ hecho (2026-11-30) — 👁 Alejarse en la mira de alguien en vigilancia, con un bono de «quieto» activo: ¿en qué orden?**
+  (dueño, 2026-11-24: «habría que revisarlo, cuál sería el orden que tiene sentido… al final de la cola, para chequear»; decidida el 2026-11-30: el
+  mismo orden que la oportunidad). **Ya estaba bien, sin tocar código**: la vigilancia frena el camino recién en la primera casilla que pisa en la
+  mira (nunca antes de dar un paso), así que el movimiento pasa siempre por el aviso del anillo de `confirmarRuta` (js/08) antes de que se le
+  pregunte nada al vigilante; con Cancelar se descarta todo lo pendiente (`cancelarRuta`). Es la misma pieza (`quietoAvisoAntes`) que usa la
+  oportunidad. **Probado con clics** en «Claude · pruebas 2», «Prueba · General», en combate (ronda 3): Blanco J1 con el Anillo de Foco Arcano,
+  dentro de la mira de Rango · Tirador en Vigilancia, arrastrado dos casillas: (1) primero «Tenés Foco activo (+2 a PdG.Esp). Si te movés, lo
+  perdés», el GM sin ningún cartel; Cancelar → no se movió, Foco sigue, No2 iguales, nada en la Mesa ni para el GM; (2) «Moverme igual» → se movió
+  una casilla, perdió el Foco, «👁 Te movés en la mira de Rango · Tirador… esperando» y el GM vio «¿Dispara?» [Sí, disparar] [Dejarlo pasar];
+  «Dejarlo pasar» → siguió hasta el final sin otro aviso. Con «Sí, disparar» no se probó (el disparo de vigilancia ya se probó solo).
+  Sin preguntas nuevas.
 
 - **⬜ en cola (investigar a fondo) — ▶ El «Empieza tu turno» queda abierto después de terminar el combate, y al aplicarlo igual corre un inicio de
   turno** (visto el 2026-11-24 en la prueba de caídas; dueño: «investigar a fondo el origen de este posible error»): al Jugador 1 le quedó abierto el

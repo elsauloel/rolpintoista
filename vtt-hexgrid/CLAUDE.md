@@ -2899,7 +2899,8 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   **Antes del ataque de oportunidad** (P266, 2026-11-24): si el arrastre se frena en el primer paso (se aleja de un rival pegado), `rutaSoltada`
   (js/06) llama a `oportunidadTrasAvisoQuieto` (js/17) en vez de `oportunidadResolver`: primero `quietoAvisoAntes` (que deja `o.pregunto`); Cancelar
   = sin moverse ni oportunidad (el par no queda usado); «Moverme igual» = `quietoMarcar` (lo pierde ya) y recién ahí la oportunidad. Si se frena más
-  adelante, el aviso ya salía antes, en `confirmarRuta`.
+  adelante, el aviso ya salía antes, en `confirmarRuta`. **La vigilancia** (2026-11-30, mismo orden) cae siempre en este segundo caso: frena en la
+  primera casilla pisada en la mira (índice ≥ 1), así que el aviso del anillo sale antes de preguntarle al vigilante.
 - **⚔ Maestrías por familia de arma** (2026-11-20; la cuenta está en `comun/combatiente.js`, ver comun/CLAUDE.md): del lado del mapa, solo dos cosas.
   `espaldaBono(atq, def, ataque)` (js/13) suma `ataque.espaldaMas` (el +1 PdG por la espalda de la Maestría en armas punzantes, que trae el ataque);
   y los lugares que arman un ataque (js/11 `bnAtacar`, js/12, js/17 oportunidad, js/58 vigilancia, js/78) le pasan a `Combatiente.ataqueDeArma` /

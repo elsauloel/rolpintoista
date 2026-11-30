@@ -130,8 +130,8 @@ const AsistentePersonaje = (() => {
         <h4>Clase principal</h4>
         <p class="pap-nota">La clase orienta qué atributos y habilidades te convienen y decide <b>cuánto Job te cuestan las habilidades</b>: las de tu clase,
           <b>1</b>; las de otra clase, <b>2</b>. No restringe nada: podés llevarte habilidades de cualquier clase. Más adelante, cuando la historia lo dé,
-          podés <b>desbloquear otra clase</b> (2 de Job) y sus habilidades pasan a costar 1. Si no elegís ninguna, por ahora todo cuesta 1 y la elegís
-          después en la ficha.</p>
+          podés <b>desbloquear otra clase</b> (2 de Job) y sus habilidades pasan a costar 1. Si no elegís ninguna, hasta que la elijas todas cuestan 2 (la podés elegir
+          después en la ficha).</p>
         <div class="ap-grid">${clasesElegibles.map(c => {
           const p = Combatiente.PESOS_ROL[Combatiente.ROL_DE_CLASE[c.id]];
           const top = p ? p.map((w, i) => [w, ATTRS[i]]).sort((a, b) => b[0] - a[0]).slice(0, 2).map(x => labelAttr(x[1])).join(' y ') : '';
@@ -181,7 +181,7 @@ const AsistentePersonaje = (() => {
       const otras = clases.filter(c => !clase() || c.id !== clase().id);
       return guia(clase() ? `Las de <b>${esc(clase().nombre)}</b> (★) van primero: son las que mejor acompañan tu idea y cuestan <b>1 de Job</b>. Podés llevarte las de cualquier otra clase, a <b>2</b>.`
           : st.claseId === '_otra' ? 'Tu clase no está en la lista: las habilidades de las clases de la lista te cuestan 2 de Job cada una (las propias, también 2).'
-          : 'Todavía no elegiste clase: cada habilidad de clase cuesta 1 de Job. Elegí las que vayan con tu idea, de cualquier clase.')
+          : 'Todavía no elegiste clase: hasta que la elijas, cada habilidad de clase cuesta 2 de Job. Elegila en «Idea» y las de tu clase pasan a costar 1.')
         + contador(`Job: ${ju} de ${jt} (habilidades + pasivas)${ju > jt ? ` · ${ju - jt} de más` : ''}`, ju > jt)
         + `<h4>Una habilidad propia</h4>
           <div class="pap-fila" style="flex-wrap:wrap;gap:8px"><button type="button" class="pap-boton" data-ap-hab-nueva="1">＋ Crear una habilidad nueva (custom · 2 de Job)</button>

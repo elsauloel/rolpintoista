@@ -43,13 +43,13 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   **«+ Habilidad»** (maqueta aprobada, 2026-11-30): el texto «Las de tu clase (X) y las de las clases que desbloqueaste (Y) cuestan 1 de Job; las de
   otra clase, 2. Te quedan N»; cada botón dice su costo (tu clase ★ resaltada, desbloqueada 🔓 con borde dorado, las demás «2 de Job»); adentro de
   una clase ajena, «X no es tu clase: cada una cuesta 2…» + botón «🔓 Desbloquear X» (la misma ventanita de la cabecera). **Misceláneas: 2 para
-  todos.** **Sin clase elegida: todo a 1**, con el aviso «Elegí tu clase principal arriba, en la cabecera».
+  todos.** **Sin clase elegida: todo a 2** (cambiado por el dueño el 2026-11-30; antes era a 1), con el aviso «Elegí tu clase principal arriba, en la cabecera».
   **«+ Pasiva»** (2026-11-30): abre con la clase principal y las desbloqueadas marcadas (+ 🌐 Cualquiera) y después recuerda lo último marcado en
   ese personaje. **Las pasivas no cuestan según la clase**: el rol solo filtra; cada una sigue con su costo.
   **Orden propuesto para programar:** 1) ✅ (2026-11-30: `comun/clases-personaje.js`, `ficha-personaje/js/15-clases.js`) cabecera (Clase de la lista, Subclase libre, «Clases» con 🔓 desbloquear / ✕ sacar); 2) ✅ (2026-11-30: `ClasesPj.jobHab`, `FichaLupa.jobCostoDe(x, meta)`; a mano en el editor = `jobCostoAMano`) el costo de Job
   (tu clase y desbloqueadas 1, otra clase / Misceláneas / propias 2, sin clase todo 1, cada desbloqueo 2) y la deuda en rojo; 3) ✅ (2026-11-30) «Ver» (Origen,
   Costo con unidades, el porqué del Job, sin notas de desarrollo en el Detalle); 4) ✅ (2026-11-30) «+ Habilidad»; 5) ✅ (2026-11-30; lo recordado, por personaje y en cada compu) «+ Pasiva»; 6) ✅ (2026-11-30) el asistente de personaje
-  nuevo (explica Clase vs Subclase); 7) repasar los personajes que ya existen (elegir la clase y recalcular el Job).
+  nuevo (explica Clase vs Subclase); 7) repasar los personajes que ya existen (elegir la clase y recalcular el Job): **lo hace el dueño con el grupo en la próxima sesión** (2026-11-30); hasta que cada uno elija su clase, todas sus habilidades de clase cuestan 2 (quedan en deuda, en rojo).
   **También decidido:** las propias (custom) siguen en 2; una ✕ en el botoncito saca una clase desbloqueada por error y devuelve los 2; desbloquea el jugador desde su ficha. Quedan los dos campos: Clase (de la lista) y Subclase (libre). **Cómo seguimos:** paso a paso desde la ficha (cómo se carga y cómo se ve), antes
   de volver a la cola general.
 - [ ] **➕ Repensar el menú «Nueva habilidad» (+ Habilidad)** (dueño, 2026-11-30: «este menú tampoco me termina de cerrar, para sumar una

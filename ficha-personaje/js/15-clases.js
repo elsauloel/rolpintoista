@@ -24,7 +24,7 @@ function renderClases(){
   }else if(String(m.clase || '').trim()){
     h += `<span class="hint">Antes decía «${esc(m.clase)}»: elegí tu clase principal de la lista (ese texto pasa a Subclase).</span>`;
   }else{
-    h += `<span class="hint">Elegí tu clase principal: sus habilidades te cuestan 1 de Job; las de otra clase, 2.</span>`;
+    h += `<span class="hint">Elegí tu clase principal: sus habilidades te cuestan 1 de Job; las de otra clase, 2. Mientras no la elijas, todas cuestan 2.</span>`;
   }
   fila.innerHTML = h;
 }

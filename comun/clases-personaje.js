@@ -55,7 +55,7 @@ const ClasesPj = (() => {
     return antes.length !== meta.clasesExtra.length;
   }
   /* ---------- 💼 Cuánto Job cuesta una habilidad (paso 2, 2026-11-30) ----------
-     De tu clase principal o de una desbloqueada: 1. De otra clase o de Misceláneas: 2. Sin clase elegida todavía: 1 (con aviso en la cabecera).
+     De tu clase principal o de una desbloqueada: 1. De otra clase o de Misceláneas: 2. Sin clase elegida todavía: 2 (con aviso en la cabecera).
      Las que no son de ninguna clase (propias, el pool custom, las de creep) siguen con lo que tienen guardado (2). Se calcula solo, según la
      clase de hoy: si cambia la clase o se desbloquea una, el costo se acomoda. `jobCostoAMano` (lo escribió alguien en el editor): manda eso. */
   const COSTO_PROPIA = 2, COSTO_OTRA = 2;
@@ -75,7 +75,7 @@ const ClasesPj = (() => {
     if(h.jobCostoAMano) return {costo: guardado(h), motivo: 'a-mano', clase};
     if(!clase) return {costo: guardado(h), motivo: 'propia', clase};
     if(clase === 'miscelaneas') return {costo: COSTO_OTRA, motivo: 'miscelaneas', clase};
-    if(!principal(meta)) return {costo: 1, motivo: 'sin-clase', clase};
+    if(!principal(meta)) return {costo: COSTO_OTRA, motivo: 'sin-clase', clase};   // (dueño, 2026-11-30: «hasta que alguien seleccione su clase, todos los skills cuestan 2»)
     if(principal(meta) === clase) return {costo: 1, motivo: 'tuya', clase};
     if(extras(meta).includes(clase)) return {costo: 1, motivo: 'desbloqueada', clase};
     return {costo: COSTO_OTRA, motivo: 'otra', clase};

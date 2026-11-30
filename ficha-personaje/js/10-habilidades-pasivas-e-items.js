@@ -116,7 +116,7 @@ function habClaseMenuTxt(){
   const resto = jobRestoTxt();
   if(typeof ClasesPj === 'undefined') return `Cualquier habilidad de clase cuesta 1 de Job. ${resto}`;
   const pri = ClasesPj.principal(S.meta), ex = ClasesPj.extras(S.meta).map(ClasesPj.nombre);
-  if(!pri) return `Todavía no elegiste tu clase principal (arriba, en la cabecera): mientras, cada habilidad de clase cuesta <b>1 de Job</b> (Misceláneas, 2). ${resto}`;
+  if(!pri) return `Todavía no elegiste tu clase principal (arriba, en la cabecera): mientras, cada habilidad de clase cuesta <b>2 de Job</b>; al elegirla, las de tu clase pasan a costar 1. ${resto}`;
   return `Las de tu clase (<b>${esc(ClasesPj.nombrePrincipal(S.meta))}</b>)${ex.length ? ` y las de las clases que desbloqueaste (<b>${ex.map(esc).join(', ')}</b>)` : ''} cuestan <b>1 de Job</b>; las de otra clase, <b>2</b>. ${resto}`;
 }
 function habClaseBoton(c){
@@ -132,7 +132,7 @@ function habClaseAdentroTxt(clase){
   const m = ClasesPj.jobHab(S.meta, {habClase: clase.id, job: true}).motivo, n = esc(clase.nombre);
   if(m === 'tuya') return `Es tu clase: cada una cuesta <b>1 de Job</b>.${resto}`;
   if(m === 'desbloqueada') return `Desbloqueaste ${n}: cada una cuesta <b>1 de Job</b>.${resto}`;
-  if(m === 'sin-clase') return `Cada una cuesta <b>1 de Job</b> mientras no elijas tu clase principal (arriba, en la cabecera).${resto}`;
+  if(m === 'sin-clase') return `Cada una cuesta <b>2 de Job</b> mientras no elijas tu clase principal (arriba, en la cabecera).${resto}`;
   if(m === 'miscelaneas') return `Misceláneas no es de ninguna clase: cada una cuesta <b>2 de Job</b>.${resto}`;
   return `${n} no es tu clase: cada una cuesta <b>2 de Job</b>.${resto}<br>Si vas a usar varias, podés <b>desbloquear ${n}</b> (${ClasesPj.COSTO_DESBLOQUEO} de Job, se acuerda con el GM) y desde ahí te cuestan 1.
     <button type="button" class="mini" data-clase-desb="${esc(clase.id)}" style="margin-left:6px">🔓 Desbloquear ${n}</button>`;

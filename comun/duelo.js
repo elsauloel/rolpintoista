@@ -548,6 +548,28 @@ const Duelo = (() => {
     }
   }
 
+  /* 🐝 Lo que dice debajo del nombre (2026-11-30, cola: debajo de la Abeja de prueba decía «personaje»): un objeto, un creep, una invocación (ref
+     `fichaId~invId`) «invocación de <dueño>» (o «invocación», si no se sabe el dueño) o un personaje. `o` = {tipo, ref | fichaId, objeto?, invDe?}. */
+  const esRefInvocacion = ref => String(ref || '').includes('~');
+  function tipoTxt(o, dueno){
+    if(!o) return 'personaje';
+    if(o.objeto) return '📦 objeto';
+    if(o.tipo === 'creep') return 'creep';
+    if(esRefInvocacion(o.ref !== undefined ? o.ref : o.fichaId)){
+      const n = String(dueno !== undefined ? dueno : (o.invDe || '')).trim();
+      return n ? `invocación de ${n}` : 'invocación';
+    }
+    return 'personaje';
+  }
+  // El nombre del dueño de una invocación (`fichaId~invId`): el token de su personaje en el mapa (el mapa lo sabe sin leer: window.dueloDuenoInv,
+  // vtt-hexgrid/js/13; fuera del mapa, de la lista de tokens). '' si no está.
+  const duenoInvDeLista = (ref, lista) => { const base = String(ref || '').split('~')[0]; const t = (lista || []).find(x => x && x.tipo !== 'creep' && String(x.fichaId || '') === base); return t ? String(t.nombre || '') : ''; };
+  async function duenoInvNombre(ref){
+    if(!esRefInvocacion(ref)) return '';
+    try{ if(typeof window !== 'undefined' && typeof window.dueloDuenoInv === 'function'){ const n = window.dueloDuenoInv(ref); if(n) return String(n); } }catch(e){}
+    try{ return duenoInvDeLista(ref, await tokensDelMapa()); }catch(e){ return ''; }
+  }
+
   async function tokensDelMapa(){
     let mapaId = MAPA_PRINCIPAL;
     try{
@@ -611,7 +633,7 @@ const Duelo = (() => {
     const objetivos = lista.filter(t => !propio(t) && !sinVida(t)).sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es'));
     const cuerpo = f.querySelector('.duelo-cuerpo');
     cuerpo.innerHTML = `<div class="duelo-nota">${_esc(cfg.ataque.habNombre || NOMBRE_ATAQUE[cfg.ataque.tipo] || 'Ataque')}${cfg.ataque.armaNombre ? ' con ' + _esc(cfg.ataque.armaNombre) : ''}. Elegí el token al que va dirigido:</div>
-      <div class="duelo-lista">${objetivos.length ? objetivos.map(t => `<button type="button" data-tok="${_esc(t.id)}"><span>${_esc(t.nombre)}</span><span class="tag">${typeof TokensAuto !== 'undefined' && TokensAuto.sueltoVida(t) ? '📦 objeto' : t.tipo === 'creep' ? 'creep' : 'personaje'}</span></button>`).join('') : '<div class="duelo-nota">No hay otros tokens en el mapa.</div>'}</div>
+      <div class="duelo-lista">${objetivos.length ? objetivos.map(t => `<button type="button" data-tok="${_esc(t.id)}"><span>${_esc(t.nombre)}</span><span class="tag">${_esc(tipoTxt({tipo: t.tipo, fichaId: t.fichaId, objeto: typeof TokensAuto !== 'undefined' && TokensAuto.sueltoVida(t)}, duenoInvDeLista(t.fichaId, lista)))}</span></button>`).join('') : '<div class="duelo-nota">No hay otros tokens en el mapa.</div>'}</div>
       <div class="duelo-pie">${cfg.suelto ? '<button type="button" class="sec" data-suelto>Sin objetivo · tirada suelta</button>' : ''}<button type="button" class="sec" data-cancelar>Cancelar</button></div>`;
     cuerpo.querySelector('[data-cancelar]').onclick = () => quitarFondo();
     const bs = cuerpo.querySelector('[data-suelto]');
@@ -800,11 +822,12 @@ const Duelo = (() => {
       const e = new Error(TA.SIN_VIDA_TXT(String(tokObj.nombre || tokDef.nombre || ''))); e.code = 'sin-vida'; throw e;
     }
     const hab = limpiarHab(cfg.ataque.hab);
+    const invDe = esRefInvocacion(tokDef.fichaId) ? String(await duenoInvNombre(tokDef.fichaId)).slice(0, 40) : '';
     const textoAtq = txtCorto((hab && hab.detalle) || cfg.ataque.habDetalle || cfg.ataque.armaDetalle || '', 600);   // 📜 el recuadro de la izquierda (2026-10-15)
     const inicial = {
       estado: 'esperando', fase: 'contacto',
       atacante: {ref: String(cfg.yo.ref), tipo: cfg.yo.tipo, nombre: String(cfg.yo.nombre || '').slice(0, 40), uid: cfg.yo.uid || yo(), tokenId: miTokenId || ''},
-      defensor: {ref: String(tokDef.fichaId || ''), tipo: tokDef.tipo, nombre: String(tokDef.nombre || '').slice(0, 40), uid: String(tokDef.duenoUid || ''), tokenId: tokDef.id, ...(esObjeto ? {objeto: true} : {})},
+      defensor: {ref: String(tokDef.fichaId || ''), tipo: tokDef.tipo, nombre: String(tokDef.nombre || '').slice(0, 40), uid: String(tokDef.duenoUid || ''), tokenId: tokDef.id, ...(esObjeto ? {objeto: true} : {}), ...(invDe ? {invDe} : {})},   // 🐝 «invocación de …» (tipoTxt)
       ataque: hab ? {tipo: 'habilidad', armaId: '', armaNombre: hab.nombre, tipoDado: _num(hab.critTipo), rango: true,
           ...(cfg.ataque.secundario ? {secundario: true} : {}),   // 🌵🪞 ni Espinas ni Espejo (un daño que no es un golpe: tanda 2 de docs/auditoria-tiradas.md)
           ...(cfg.ataque.danoSuelto ? {danoSuelto: true} : {})}   // 🎲 un daño suelto (la Varita inestable, el virote que estalla, la mordida; 2026-11-10): sin los bonos de quien lo «causa» (Botella, anillos, Orbe salvaje, Sed de sangre)
@@ -4431,7 +4454,7 @@ const Duelo = (() => {
           <div class="duelo-vs">
             <div class="duelo-lado atq"><div class="rol">${d.hab ? 'Usa la habilidad' : 'Ataca'}</div><div class="nom">${_esc(d.atacante.nombre)}</div><div class="sub">${d.hab ? _esc(d.hab.nombre) + (d.hab.tira ? ' · tira ' + _esc(d.hab.tira.etq) : '') + (_num(d.ataque && d.ataque.carancho) > 0 ? ` · 🦅 +${_fmt(d.ataque.carancho)} Ojo de carancho (el rival tiene un estado malo)` : '') + (_num(d.ataque && d.ataque.quieto) > 0 ? ` · 💍 Foco: +${_fmt(d.ataque.quieto)} ${_esc((d.hab.tira && d.hab.tira.etq) || 'PdG.Esp')}` : '') + (trincheraDueloTxt(d) ? ' · ' + trincheraDueloTxt(d) : '') : (d.ataque.armaNombre ? 'con ' + _esc(d.ataque.armaNombre) : 'sin arma') + ' · Tipo ' + _fmt(_num(d.ataque.tipoDado)) + (modsTxt(d) ? ' · ' + (typeof Glosario !== 'undefined' ? Glosario.marcar(modsTxt(d)) : _esc(modsTxt(d))) : '')}</div></div>
             <div class="vs">VS</div>
-            <div class="duelo-lado def"><div class="rol">${d.hab ? (d.hab.sinOposicion ? 'Objetivo' : 'Se resiste') : 'Defiende'}</div><div class="nom">${_esc(d.defensor.nombre)}</div><div class="sub">${d.defensor.objeto ? '📦 objeto' : d.defensor.tipo === 'creep' ? 'creep' : 'personaje'}${d.defensa ? ' · ' + _esc(nombreDefensa(d)) : ''}</div></div>
+            <div class="duelo-lado def"><div class="rol">${d.hab ? (d.hab.sinOposicion ? 'Objetivo' : 'Se resiste') : 'Defiende'}</div><div class="nom">${_esc(d.defensor.nombre)}</div><div class="sub">${_esc(tipoTxt(d.defensor))}${d.defensa ? ' · ' + _esc(nombreDefensa(d)) : ''}</div></div>
           </div></div>
         ${d.hab && d.hab.sinOposicion ? '' : `<div class="duelo-paso"><h4><span class="n">2</span>${d.hab ? '' : 'Contacto: '}${_esc(etqTira(d))} contra ${d.defensa || (d.hab && d.hab.contra.length === 1) ? _esc(etqContra(d)) : 'la defensa que elija'}</h4>
           <div class="duelo-tiros">${cajaHtml(d, 'pdg', 'eva', nuevoContacto)}${cajaHtml(d, 'eva', 'pdg', nuevoContacto)}</div>
@@ -5679,5 +5702,5 @@ const Duelo = (() => {
   }
 
   const abiertoId = () => actual && !actual.min ? actual.id : null;   // ⏬ el duelo abierto (no minimizado) en esta pantalla (la Demora animada, 2026-11-04)
-  return {refiltrarOcultos, ocultoOcupado, ocultoPlazo, ocultoQueda, OCULTO_MS, OCULTO_SIGUE_MS, OCULTO_TOPE_MS, motivoEspera, esperaQueda, esperaTxt, ESPERA_TOPE_MS, cerrarPar, contraPorHab, contraPrePendiente, contraPreHtml, criticoVizHtml, tablaCriticoHtml, abiertoId, textoEfecto: EstadosAplicarTexto, quienDeLado, pagoHab, pagoHabTomar, fraseResumen, danoSinRes, cuentaTxt, cuentaHtml, olvidarOpciones, desarmeListo, marcarDesarme, marcarDodgeArco, tiradaSumable, enyetarTirada, enYeta, yetaFrena, yetaPausar, yetaSeguir, yetaMarcar, yetaTipo, parListo, yetaAvisoTxt, esHijoDeYeta, filaOpciones, yetaQueHacer, dueloDeLaYeta, tiradasEnyetables, etqCampo, tiroDe, tiradasDeLado, puedeCambiar, repetirTotal, danoBase, efectosReset, reabrirDeshecho, yetaReclamar, monedaDeshacer, monedaDeshace, ultimoTerminado, ultimoTerminadoAhora, deshacerPlan, deshacerVida, deshacerAtacante, deshacerEstados, estadosDelDuelo, vidaPerdida, generacion, estilos: inyectarCss, esperarDados, limpiarEspalda, guardarDano, guardarMagico, entrarCritico, efectosDeHabilidad, reabrir, puedeReabrir, recibirRerollInfo, recibirFlash, recibirVista, conVistas, sumarATirada, opcionesHab, disponible, elegirObjetivo, crear, abrir, cerrar, minimizar, apartar, volverApartado, escuchar, recibirOpciones, specDeEfecto, resolverDodge, limpiarHab, pasosDe};
+  return {refiltrarOcultos, ocultoOcupado, ocultoPlazo, ocultoQueda, OCULTO_MS, OCULTO_SIGUE_MS, OCULTO_TOPE_MS, motivoEspera, esperaQueda, esperaTxt, ESPERA_TOPE_MS, cerrarPar, contraPorHab, contraPrePendiente, contraPreHtml, criticoVizHtml, tablaCriticoHtml, abiertoId, textoEfecto: EstadosAplicarTexto, quienDeLado, pagoHab, pagoHabTomar, fraseResumen, danoSinRes, cuentaTxt, cuentaHtml, olvidarOpciones, desarmeListo, marcarDesarme, marcarDodgeArco, tiradaSumable, enyetarTirada, enYeta, yetaFrena, yetaPausar, yetaSeguir, yetaMarcar, yetaTipo, parListo, yetaAvisoTxt, esHijoDeYeta, filaOpciones, yetaQueHacer, dueloDeLaYeta, tiradasEnyetables, etqCampo, tiroDe, tiradasDeLado, puedeCambiar, repetirTotal, danoBase, efectosReset, reabrirDeshecho, yetaReclamar, monedaDeshacer, monedaDeshace, ultimoTerminado, ultimoTerminadoAhora, deshacerPlan, deshacerVida, deshacerAtacante, deshacerEstados, estadosDelDuelo, vidaPerdida, generacion, estilos: inyectarCss, esperarDados, limpiarEspalda, guardarDano, guardarMagico, entrarCritico, efectosDeHabilidad, reabrir, puedeReabrir, recibirRerollInfo, recibirFlash, recibirVista, conVistas, sumarATirada, opcionesHab, disponible, elegirObjetivo, crear, abrir, cerrar, minimizar, apartar, volverApartado, escuchar, recibirOpciones, specDeEfecto, resolverDodge, limpiarHab, pasosDe, tipoTxt};
 })();

@@ -329,7 +329,7 @@ function resolverDeltaHp(input){
     return;
   }
   // 🩸 La vida no baja de 0 (2026-11-24, P292: «corregilo para que la vida no baje de cero»), como en el mapa: «-50» con 20 deja 0, con aviso.
-  if(val < 0){ toast(`${sc.nombre || 'Creep'}: tenía ${fmt(base)} de vida y le restaste ${fmt(base - val)}: la vida no baja de 0, queda en 0`); val = 0; }
+  { const v0 = Combatiente.vidaNoBajaDe0(sc.nombre || 'Creep', base, val); if(v0.aviso) toast(v0.aviso); val = v0.val; }   // (comun/combatiente.js, el mismo aviso que el de una invocación en la ficha: P329)
   // El HP del creep es lo que más se toca en combate: queda anotado con
   // el antes y el después, que es lo que después uno quiere reconstruir.
   const previo = num(sc.hp);

@@ -31,6 +31,31 @@ document.addEventListener('change', e => {
   renderInvocaciones();
 });
 
+/* 🩸 La vida de una invocación escrita a mano no baja de 0 (P329, dueño, 2026-11-24: «sí»; 2026-11-30): mientras se escribe se guarda en 0 si quedó
+   negativa, y al terminar de editar (Enter o salir del recuadro) el recuadro queda en 0 con el mismo aviso que GM Tools (Combatiente.vidaNoBajaDe0). */
+const invVidaAlFoco = new WeakMap();
+document.addEventListener('focusin', e => {
+  const t = e.target;
+  if(t.dataset && t.dataset.invf === 'hp' && t.dataset.invid){
+    const inv = S.invocaciones.find(x => x.id === t.dataset.invid);
+    if(inv) invVidaAlFoco.set(t, num(inv.hp));
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if(!t.dataset || t.dataset.invf !== 'hp' || !t.dataset.invid) return;
+  const inv = S.invocaciones.find(x => x.id === t.dataset.invid);
+  if(!inv) return;
+  const escrito = num(t.value);
+  if(escrito >= 0) return;
+  const previo = invVidaAlFoco.has(t) ? invVidaAlFoco.get(t) : 0;
+  const v0 = Combatiente.vidaNoBajaDe0(inv.nombre || 'Invocación', previo, escrito);
+  inv.hp = v0.val; t.value = v0.val;
+  invVidaAlFoco.set(t, v0.val);
+  if(v0.aviso) toast(v0.aviso);
+  renderInvocaciones();
+});
+
 /* 😇 Renovar el Pacto a mano (dueño, 2026-11-19): lo renueva el GM cuando la historia lo da, pero la ficha avisa en vez de prohibir. Si el jugador lo pasa
    de «No» a «Sí», el cartel «El Pacto lo renueva el GM cuando la historia lo da. ¿Lo cambiás igual?»; si sigue, queda activo y la línea en la Mesa
    («Fulano renovó su Pacto»; si lo marca el GM, «El GM le renovó el Pacto a Fulano», sin preguntar). Pasarlo a «No» o gastarlo, como siempre. */
@@ -85,6 +110,7 @@ document.addEventListener('input', e => {
     }
     if(t.type === 'checkbox'){ inv[campo] = t.checked; renderInvocaciones(); return; }
     inv[campo] = noNumericos.includes(campo) ? t.value : num(t.value);
+    if(campo === 'hp' && inv.hp < 0) inv.hp = 0;   // 🩸 no baja de 0 (P329; el aviso, al terminar de editar)
     if(campo === 'cooldown') inv.cooldownActual = Math.min(num(inv.cooldownActual), num(inv.cooldown));
     if(campo === 'cooldownActual'){ inv.cooldownActual = Math.max(0, Math.round(num(t.value))); if(inv.cooldownActual > 0) delete inv.turnosAgotados; }   // ⏳ a mano (2026-11-04)
     return;

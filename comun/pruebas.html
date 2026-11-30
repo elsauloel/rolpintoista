@@ -52,7 +52,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
-<script src="combatiente.js?v=20261129cas"></script>
+<script src="combatiente.js?v=20261130cola200"></script>
 <script src="creep-calculo.js?v=20261129vidaest"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261129nubes"></script>
@@ -116,7 +116,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js"></script>
-<script src="duelo.js?v=20261130cuenta"></script>
+<script src="duelo.js?v=20261130cola200"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=20261127unico2"></script>
@@ -12753,7 +12753,7 @@ grupo('Token suelto paso a paso: iniciativa y vida');
   prueba('📦 un objeto no recibe estados: los efectos del golpe o de la habilidad que dejan un estado quedan «no entra»; el objeto «se rompió» (no «cayó»)', async () => {
     const du = await (await fetch('duelo.js', {cache: 'no-store'})).text();
     cierto(/function objetoSinEstados\(m, efs\)/.test(du) && /const efs = objetoSinEstados\(m, efs0\)/.test(du) && /objetoSinEstados\(m, normalizarEfectos\(m\.hab \? m\.hab\.efectos : \[\]\)\)/.test(du));
-    cierto(/es un objeto: no recibe estados/.test(du) && /'se rompió 💥' : 'cayó'/.test(du) && /📦 objeto' : d\.defensor\.tipo === 'creep'/.test(du));
+    cierto(/es un objeto: no recibe estados/.test(du) && /'se rompió 💥' : 'cayó'/.test(du) && /if\(o\.objeto\) return '📦 objeto';/.test(du) && /<div class="sub">\$\{_esc\(tipoTxt\(d\.defensor\)\)\}/.test(du));
   });
 })();
 
@@ -14016,6 +14016,33 @@ grupo('☁ Nubes que tapan: lo decidido el 2026-11-29 (P408 turnos de quien la p
   prueba('P264 · NoVisto.esDe: la línea es del creep si la escribe él (quien) o lo nombra como palabra entera', () => {
     igual([NoVisto.esDe('Rata', 'Rata', 'x'), NoVisto.esDe('Rata', '', '🔥 Rata: Muro de fuego'), NoVisto.esDe('Rata', '', 'El Pirata se ríe'), NoVisto.esDe('', 'Rata', 'Rata'), NoVisto.esDe('Rata', 'Blanco J1', 'ataca')],
       [true, true, false, false, false]);
+  });
+  prueba('P329 · Combatiente.vidaNoBajaDe0: lo negativo queda en 0 con el aviso de GM Tools; lo demás, igual y sin aviso', () => {
+    igual(Combatiente.vidaNoBajaDe0('Abeja', 12, -5), {val: 0, aviso: 'Abeja: tenía 12 de vida y le restaste 17: la vida no baja de 0, queda en 0'});
+    igual([Combatiente.vidaNoBajaDe0('Abeja', 12, 0), Combatiente.vidaNoBajaDe0('Abeja', 12, 7)], [{val: 0, aviso: ''}, {val: 7, aviso: ''}]);
+    cierto(Combatiente.vidaNoBajaDe0('', 3, -1).aviso.startsWith('Sin nombre: tenía 3'));
+  });
+  prueba('P329 · la ficha suelta y GM Tools usan el mismo aviso (vidaNoBajaDe0)', async () => {
+    const [f06, g01] = await Promise.all(['../ficha-personaje/js/06-cajas-y-carga.js', '../gm-toolset/js/01-dados-reglas-y-nitros.js'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
+    cierto(/Combatiente\.vidaNoBajaDe0\(inv\.nombre \|\| 'Invocación', previo, escrito\)/.test(f06) && /if\(campo === 'hp' && inv\.hp < 0\) inv\.hp = 0;/.test(f06));
+    cierto(/Combatiente\.vidaNoBajaDe0\(sc\.nombre \|\| 'Creep', base, val\)/.test(g01));
+  });
+  prueba('🐝 Duelo.tipoTxt: debajo del nombre, «invocación de <dueño>» para una invocación', () => {
+    igual([Duelo.tipoTxt({tipo: 'pj', ref: 'f1~a', invDe: 'Blanco J1'}), Duelo.tipoTxt({tipo: 'pj', ref: 'f1~a'}), Duelo.tipoTxt({tipo: 'pj', fichaId: 'f1~a'}, 'Ana'),
+      Duelo.tipoTxt({tipo: 'pj', ref: 'f1'}), Duelo.tipoTxt({tipo: 'creep', ref: 'c1'}), Duelo.tipoTxt({tipo: 'pj', ref: 'f1~a', objeto: true}), Duelo.tipoTxt(null)],
+      ['invocación de Blanco J1', 'invocación', 'invocación de Ana', 'personaje', 'creep', '📦 objeto', 'personaje']);
+  });
+  prueba('P332 · el Mareo de invocación en corto (la franja de la tarjeta de la ficha y el globo del iconito)', async () => {
+    const pre = ESTADOS_PRESET.find(p => p.nombre === 'Mareo de invocación');
+    const t = EstadoCorto.texto({...pre, activo: true, permanente: true, turnos: 0, hasta: OrdenTurnos.mareoHasta()});
+    cierto(t.startsWith('Mareo de invocación') && /Recién llega: no actúa en su primer turno/.test(t), t);
+    const f04 = await fetch('../ficha-personaje/js/04-invocaciones.js', {cache: 'no-store'}).then(r => r.text());
+    cierto(/function invMareoBarHtml\(inv\)/.test(f04) && /\$\{!dormida \? invMareoBarHtml\(inv\) : ''\}/.test(f04) && /EstadoCorto\.texto\(e\)/.test(f04));
+  });
+  prueba('P330 · el paso del Remolino: primero «¿ejecutarlo igual?», después el aviso del bono de quieto, y cuenta como moverse', async () => {
+    const t43 = await fetch('../vtt-hexgrid/js/43-remolino.js', {cache: 'no-store'}).then(r => r.text());
+    const a = t43.indexOf('sigue = await antesDeMover(c)'), b = t43.indexOf('mueve = await quietoAvisoAntes(id)'), c = t43.indexOf('mio.col = c.col; mio.fila = c.fila;'), m = t43.indexOf('marcarMovido(id)');
+    cierto(a > 0 && b > a && c > b && m > c);
   });
   prueba('P264 · el mapa: el anuncio espera a delatarlo (js/12 lo pide, js/82 lo guarda y lo manda después de escribir la marca; el duelo delata antes de crearse)', async () => {
     const [t12, t82] = await Promise.all(['../vtt-hexgrid/js/12-acciones-nuevas.js', '../vtt-hexgrid/js/82-delatado.js'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));

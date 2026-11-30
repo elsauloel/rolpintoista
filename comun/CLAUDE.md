@@ -2659,3 +2659,7 @@ versión parecida en más de una, es candidato a juntar.
   después del fin; sin orden: libre y 3 s; tope 30 min) y `ocultoExplica(que, {n, quien, creep, orbe, txt, hab, notas})` (que = 'diablito' | 'espejito' |
   'salvaje' | 'relicario' | 'cruz'; «Había alguien oculto y tu ataque lo alcanzó…», sin nombrar al escondido). Las usa el mapa (vtt-hexgrid/js/130);
   probadas en `pruebas.html`.
+- **🐝 `Duelo.tipoTxt(o, dueno?)`** (2026-11-30, cola): lo que dice debajo del nombre en el cuadro del duelo y en «¿A quién atacás?»: «📦 objeto», «creep»,
+  «invocación de <dueño>» (ref `fichaId~invId`; el duelo guarda `defensor.invDe` al crearse, del mapa con `window.dueloDuenoInv` o de la lista de
+  tokens) o «personaje». **❤ `Combatiente.vidaNoBajaDe0(nombre, previo, val)`** → {val, aviso}: la vida escrita a mano no baja de 0, con el mismo
+  aviso en GM Tools (creep) y en la ficha suelta (invocación, P329).

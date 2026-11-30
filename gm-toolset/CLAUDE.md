@@ -552,3 +552,5 @@ creep. Lo usa el botón 📜 del token de un creep vinculado en el mapa.
   (`resolverDeltaHp`: un «−N» de más deja 0 con aviso), la vida que cuesta una habilidad (`CreepAcciones.ejecutarHab`) o un Flash (`CreepDuelo`). Red de
   seguridad: `gmVidaNoNegativa` (js/11) dentro de `gmCaidasRevisar` deja en 0 lo que llegue negativo por cualquier camino, antes de mirar la caída; un creep
   guardado de antes en negativo se ve en 0 al cargar y se vuelve a guardar solo (`gmVidaCorregida` en `gmProcesarSnapshot`). Dudas: P329.
+  Desde el 2026-11-30 el aviso del recuadro sale de `Combatiente.vidaNoBajaDe0` (comun/combatiente.js), el mismo que usa la ficha suelta para la vida
+  de una invocación (P329).

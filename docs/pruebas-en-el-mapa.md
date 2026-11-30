@@ -12,6 +12,19 @@
 > invocaciones —la del Jugador 1 vuela—, siete creeps de rol distinto, sólidos y lugar libre) y al terminar se vuelve a su foto con
 > `herramientas/mapa-general/restaurar.js` (ver `docs/memoria-claude.md`, «Dónde se prueba»).
 
+## ❤🌀🐝😵 Cuatro de la cola (2026-11-30, P430) — lo que falta con clics
+
+Probado con clics en «Prueba · General» (GM y Jugador 1): −5 en la vida de la Abeja de prueba desde la ficha suelta → 0 con el aviso; el Remolino de
+Blanco J1 con Puntería certera (Hachero al lado) → el aviso al dar el paso, con «Cancelar» (gira desde su casilla, conserva el bono) y con «Moverme
+igual» (se mueve y lo pierde); el Hachero ataca a la Abeja → «invocación de Blanco J1» en las dos pantallas; una abeja invocada en combate → 😵 en el
+token, en ◎, en la ficha lite y en la franja de la ficha suelta, y se va al terminar su primer turno. **Falta:**
+- [ ] El Remolino **sin nadie al alcance** con el bono activo: primero «¿Querés ejecutarlo igual?» y recién después, al elegir la casilla, el aviso
+  del bono (el orden está asegurado en el código y en las pruebas automáticas, pero no se vio con clics). También con el Foco o una Apuntada (solo
+  se probó Puntería certera) y con una invocación o un creep que usa el Remolino.
+- [ ] El recuadro de HP de un creep en GM Tools escribiendo un negativo (ahora usa la misma pieza común: el texto no cambió).
+- [ ] «invocación de …» en la lista «¿A quién atacás?» de la ficha suelta (sin mapa) y con el token del dueño fuera del mapa (tiene que decir solo
+  «invocación»).
+
 ## 👂👀 Los avisos de la espalda y 🥷 «¡Revelado!» (2026-11-30, P429) — lo que falta con clics
 Probado (cola199, «Prueba · General», GM, Jugador 1 y Jugador 2): Blanco J1 a la vista camina a 3 casillas detrás del Warrior · Hachero → nada; a 2 →
 «👂 Pasos a tu espalda» al GM; en Sigilo camina hasta 2 detrás → nada; sale del Sigilo ahí → «👀 Alguien apareció a tus espaldas» y con «↻ Darse

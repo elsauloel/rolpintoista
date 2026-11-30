@@ -3648,17 +3648,28 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   deja la vida negativa por ningún camino; no se probó con clics una habilidad ni un Flash con costo en vida (de todos modos no dejan usarlos si
   no sobra vida), ni el mapa del GM mirando a un creep que estaba guardado en negativo antes de abrir GM Tools.
 
-- **⬜ en cola — ❤ La vida de una invocación escrita a mano no baja de 0 (P329 decidida)** (dueño, 2026-11-24: «sí»): en la ficha suelta, el
+- **✅ hecho (2026-11-30) — ❤ La vida de una invocación escrita a mano no baja de 0 (P329 decidida)** (dueño, 2026-11-24: «sí»): en la ficha suelta, el
   recuadro de HP de una invocación deja escribir un negativo; que quede en 0 con el mismo aviso que GM Tools.
+  **Hecho:** al terminar de escribir (Enter o salir del recuadro) queda en 0 con el aviso de GM Tools, de una sola pieza común
+  (`Combatiente.vidaNoBajaDe0`, que ahora usa también GM Tools). **Probado con clics** en «Claude · pruebas 2»: −5 en la Abeja de prueba (tenía 30)
+  → 0 y «Abeja de prueba: tenía 30 de vida y le restaste 35: la vida no baja de 0, queda en 0»; el mapa la vio en 0. Lo elegido: P430.
 
-- **⬜ en cola — 🌀 El paso gratis del Remolino cuenta como moverse (P330 decidida)** (dueño, 2026-11-24): con Apuntada, Puntería certera o Foco
+- **✅ hecho (2026-11-30) — 🌀 El paso gratis del Remolino cuenta como moverse (P330 decidida)** (dueño, 2026-11-24): con Apuntada, Puntería certera o Foco
   activos, el paso de 1 casilla del Remolino antes de girar muestra el aviso «Si te movés, lo perdés» y, si sigue, lo pierde (como las otras
   habilidades que mueven, P266/P271).
-- **⬜ en cola — 🐝 El cuadro del duelo dice «personaje» debajo de una invocación** (visto el 2026-11-24, probando la Abeja sobre el muro de la
+  **Hecho:** al elegir la casilla del paso (después del «¿Querés ejecutarlo igual?», si salió) sale el aviso; «Moverme igual» da el paso y lo pierde;
+  «Cancelar» gira desde su casilla y lo conserva. **Probado con clics** con Blanco J1 (anillo de Puntería certera, ronda 2, Hachero al lado): las dos
+  respuestas. Lo elegido: P430; lo que falta ver, en `docs/pruebas-en-el-mapa.md`.
+- **✅ hecho (2026-11-30) — 🐝 El cuadro del duelo dice «personaje» debajo de una invocación** (visto el 2026-11-24, probando la Abeja sobre el muro de la
   varita): en «Objetivo», debajo de «Abeja de prueba», dice «personaje». Que diga «invocación» (o «invocación de Blanco J1»).
+  **Hecho:** dice «invocación de <dueño>» (Defiende, Se resiste, Objetivo y la lista «¿A quién atacás?»; `Duelo.tipoTxt`). **Probado con clics**:
+  el Warrior · Hachero ataca a la Abeja de prueba → «invocación de Blanco J1», en la pantalla del GM y en la del Jugador 1.
 
-- **⬜ en cola — 😵 El Mareo de invocación se ve como estado (P332 decidida)** (dueño, 2026-11-24): que la invocación recién llegada muestre el
+- **✅ hecho (2026-11-30) — 😵 El Mareo de invocación se ve como estado (P332 decidida)** (dueño, 2026-11-24): que la invocación recién llegada muestre el
   iconito 😵 alrededor del token y que «Mareo de invocación» aparezca entre sus estados (ventana ◎, ficha). Sin vincularlo a las zonas.
+  **Hecho:** el iconito, la ventana ◎ y la ficha lite ya lo mostraban (desde P327); faltaba la ficha suelta: una franja arriba de la tarjeta de la
+  invocación con la explicación breve, mientras dure. **Probado con clics**: Blanco J1 invoca una abeja en combate → 😵 en el token, en ◎, en la
+  ficha lite y en la ficha; al terminar su primer turno, «ya no está mareada» y se va de todos lados. Lo elegido: P430.
 
 - **⬜ en cola (investigar) — 🔁 La línea «Empieza su turno» sale repetida en la Mesa a veces** (visto el 2026-11-25 probando la miasma, con J1 y J2;
   dueño: «anotalo para investigarlo»). Buscar de dónde sale la repetida (¿dos pantallas que la publican?, ¿una recarga?) y arreglarlo.

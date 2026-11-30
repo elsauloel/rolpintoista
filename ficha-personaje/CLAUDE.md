@@ -740,3 +740,7 @@ elegir otra clase), para no dejarlo pegado la próxima vez que se abre.
 - **🧍 El Equipo en una silueta** (2026-11-25, dueño): el 🛡 Equipo (`renderEquipo`, js/08) muestra lo equipado sobre una silueta del cuerpo
   (`FichaEquipo.siluetaHtml`, `comun/ficha-equipo.js`): hover = el detalle, clic = Ver / Editar / Sacar (los mismos `data-view` / `data-edit` /
   `data-toggle` que atiende js/06), arrastrar desde la mochila = su «Equipar». Lo mismo en la ventana de Equipo del mapa. Ver `comun/CLAUDE.md`.
+- **❤ La vida de una invocación escrita a mano no baja de 0** (2026-11-30, P329, P430): en la tarjeta de la invocación (js/06), mientras se escribe un
+  negativo se guarda 0 y, al terminar de editar (`change`), el recuadro queda en 0 con el aviso de GM Tools (`Combatiente.vidaNoBajaDe0`).
+- **😵 El Mareo de invocación en la tarjeta** (2026-11-30, P332, P430): mientras la invocación lo tenga, `invMareoBarHtml` (js/04) pone una franja arriba
+  de su tarjeta con la explicación breve (`EstadoCorto.texto`); se va sola cuando el mapa le saca el estado (P327). Los demás estados siguen en «✎ Editar».

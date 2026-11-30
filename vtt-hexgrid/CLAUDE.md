@@ -173,6 +173,12 @@ línea que se ejecuta **al cargar** (no adentro de una función) solo puede usar
   ahí si se llegó por otro camino). En el Remolino, `ondaConGiro(mio, hab, lanzar, antesDeMover)` llama el gancho con la casilla elegida antes de
   mover el token: si la casilla lo deja sin nadie a la vista al lado, pregunta (No → `barridoCancelado`, sin moverse). La decisión, pura:
   `NoVisto.barridoAireCuando({momento: 'inicio'|'casilla'|'giro', visibles, respuesta})` (comun/no-visto.js). Probado con clics (personaje).
+- **🌀 El paso del Remolino cuenta como moverse** (2026-11-30, P330 decidida, P430): en `ondaConGiro` (js/43), después de `antesDeMover` (el «¿Querés
+  ejecutarlo igual?») y antes de mover el token, `quietoAvisoAntes(id)` (js/126): con Puntería certera, Foco o una Apuntada activos, «Si te movés, lo
+  perdés» [Moverme igual] [Cancelar]. Cancelar → gira desde su casilla (lo cobrado ya se pagó); Moverme igual → se mueve y `marcarMovido(id)` (js/04:
+  los bonos de quieto, Lento y Pasos de baile). Probado con clics (personaje, Puntería certera).
+- **🐝 «invocación de …» en el cuadro del duelo** (2026-11-30, cola): `window.dueloDuenoInv(ref)` (js/13) da el nombre del token del personaje dueño de
+  una invocación para `Duelo.tipoTxt` (comun/duelo.js).
 - **🌫 Niebla de guerra** (2026-09-19, primer paso; diseño en `../docs/preguntas-abiertas.md`
   P47–P54). Doc `campanas/{id}/mapa/niebla` (o `mapas/{id}/estado/niebla`) =
   `{activa, descubiertas:[celdas empaquetadas con nbPack], actualizado}`.

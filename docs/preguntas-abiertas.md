@@ -4295,3 +4295,23 @@ puede cambiarlo):
 7. **El cartel «👁 ¡Revelado!» no espera** al cuadro del duelo ni a un aviso al centro (el de «INVULNERABLE» sí espera): sale junto con el humo, en el
    momento en que el token aparece. Con «reducir movimiento», el token aparece de golpe y sale solo el cartel.
 
+### P430 — ❤🌀🐝😵 Cuatro de la cola (vida de una invocación, paso del Remolino, «invocación de…», el mareo a la vista): lo que se decidió solo (2026-11-30, Claude)
+
+Hecho de la cola (P329, P330, P332 y el «personaje» del cuadro del duelo). Se eligió lo recomendado (✅ aplicado; el dueño puede cambiarlo):
+
+1. **❤ La vida de una invocación escrita a mano (ficha suelta)**: el aviso sale **al terminar de escribir** (Enter o salir del recuadro), no en
+   cada tecla; mientras se escribe un negativo, se guarda 0. Es el mismo texto que el de un creep en GM Tools («Abeja de prueba: tenía 30 de vida y
+   le restaste 35: la vida no baja de 0, queda en 0»), salido de una sola pieza común.
+2. **🌀 El orden de los carteles del Remolino**: primero «¿Querés ejecutarlo igual?» (si no hay nadie al alcance, como hasta hoy), después, al
+   elegir la casilla del paso, «Tenés Puntería certera activa (+2 a PdG). Si te movés, la perdés». Nunca los dos juntos.
+3. **🌀 «Cancelar» en el aviso del bono** no cancela el Remolino: **girás desde tu casilla** (lo cobrado ya se pagó, como cuando la casilla no
+   sirve) y conservás el bono. «Moverme igual» da el paso y lo pierde.
+4. **🌀 El paso cuenta como moverse para todo**, no solo para los bonos de quieto: también para Lento y Pasos de baile («ya se movió en este turno»),
+   igual que caminar.
+5. **🐝 «invocación de …»** usa el nombre del token del personaje dueño en el mapa; si ese token no está en el mapa, dice solo «invocación». Vale
+   en el cuadro del duelo (Defiende / Se resiste / Objetivo) y en la lista «¿A quién atacás?».
+6. **😵 El Mareo de invocación ya se veía** en el iconito del token, en la ventana ◎ y en la ficha lite (lo puso P327). Lo que faltaba era la ficha
+   suelta: ahí sus estados solo se veían en «✎ Editar» → Estados. Se sumó, **solo para el mareo**, una franja arriba de la tarjeta de la invocación
+   con la explicación breve («😵 Mareo de invocación · Recién llega: no actúa en su primer turno… · hasta que termine su primer turno»), que se va
+   sola cuando el mapa le saca el estado. ¿Querés que esa franja muestre también los otros estados de la invocación?
+

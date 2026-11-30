@@ -2220,6 +2220,12 @@ function sueltoNoAtacable(t){
   }
   return true;
 }
+// 🐝 El nombre del dueño de una invocación (`fichaId~invId`) para «invocación de …» en el cuadro del duelo (comun/duelo.js tipoTxt, 2026-11-30).
+window.dueloDuenoInv = ref => {
+  const base = String(ref || '').split(SEP_INVOCACION)[0];
+  for(const [, x] of tokens) if(x && x.tipo !== 'creep' && String(x.fichaId || '') === base) return nombreDe(x);
+  return '';
+};
 window.dueloTokenDe = tokDef => {
   const t = tokDef && tokDef.id ? tokens.get(tokDef.id) : null;
   return t ? {...t, id: tokDef.id, ...(tokDef.fichaId ? {fichaId: tokDef.fichaId} : {})} : tokDef;

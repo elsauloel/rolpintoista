@@ -194,6 +194,17 @@ function renderInvocaciones(){
   if(botoneraInvId && $('#scrim-botonera-inv').classList.contains('open')) renderBotoneraInv();
 }
 
+/* 😵 El Mareo de invocación se ve en la tarjeta (P332, dueño, 2026-11-24; 2026-11-30): mientras lo tenga, una franja con el estado y su explicación
+   breve (EstadoCorto.texto, la misma línea que el globo del iconito en el mapa). Se va sola cuando el mapa le saca el estado (P327). */
+function invMareoBarHtml(inv){
+  const e = (inv.estados || []).find(x => x && x.activo !== false && (x.mareado || String(x.nombre || '').trim() === 'Mareo de invocación'));
+  if(!e) return '';
+  let txt = '';
+  try{ txt = typeof EstadoCorto !== 'undefined' ? EstadoCorto.texto(e) : ''; }catch(err){ txt = ''; }
+  if(!txt) txt = `${e.nombre || 'Mareo de invocación'} · Recién llega: no actúa en su primer turno (reacciona igual)`;
+  return `<div class="inv-dormida-bar inv-mareo-bar" title="${esc(e.detalle || '')}"><span>😵 ${esc(txt)}</span></div>`;
+}
+
 function invCardHtml(inv){
   const dormida = inv.activa === false;
   return `
@@ -215,6 +226,7 @@ function invCardHtml(inv){
         <button class="inv-reinvocar" data-invagot="mano:${inv.id}" title="Se queda con 0 turnos y no se vuelve a preguntar">✋ A mano</button>
       </span>
     </div>` : ''}
+    ${!dormida ? invMareoBarHtml(inv) : ''}
     <div class="inv-imgwrap">
       <button type="button" class="inv-imgpick" data-invimg="${inv.id}">
         ${inv.imagen ? `<img src="${inv.imagen}" alt="">` : `<span class="inv-imgempty">+<small>Imagen</small></span>`}

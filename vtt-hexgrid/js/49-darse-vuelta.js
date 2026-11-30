@@ -5,11 +5,17 @@
    - Cada pantalla mira los personajes (y sus invocaciones) que maneja (bnManejo): si un rival entra en su cuña ciega a OIDO_RADIO casilleros o
      menos (lo oye: sin pared en el medio, sin sigilo, sin pasos silenciosos), le pregunta si se da vuelta; sí → gira hacia él, gratis.
    - Solo en modo combate, y solo cuando se acerca el otro: si el propio se movió o giró, no se pregunta (lo hizo él).
+   - Y el otro tiene que haberse movido (2026-11-30, cola: «Protector 4 oye pasos…» le salió al GM cuando un escondido se delató sin moverse, con el
+     Muro de fuego): quien aparece en la cuña sin cambiar de casilla (sale del sigilo, el GM lo muestra, sale de bajo tierra en el lugar) no da pasos.
+     Un token que recién llega al mapa (no estaba en la vuelta anterior) cuenta como antes. Dudas: P427.
    - Flanqueado: si ya tiene otro rival pegado y a la vista (fuera de su cuña ciega), no hay oferta; solo el aviso.
    - Quien camina con pasos silenciosos se ve recién pegado (js/02) y no da esta oportunidad.
    Los creeps también (dueño, 2026-10-30, P201): la pantalla del GM pregunta por los suyos (visibles) cuando un personaje se les acerca por atrás. */
 const VUELTA_REVISAR_MS = 700;
 const vueltaPrevios = new Map();   // id del token propio → {pos: 'col,fila,rot', rivales: Set de ids}
+const vueltaPosTokens = new Map();   // id de cada token → 'col,fila' en la vuelta anterior (para saber quién se movió)
+// ¿Se movió desde la vuelta anterior? (o recién llega al mapa)
+const vueltaSeMovio = (rid, r, antes) => !antes.has(rid) || antes.get(rid) !== `${r.col},${r.fila}`;
 let vueltaAbierta = false;
 
 // Los tokens que esta pantalla maneja y que pueden darse vuelta.
@@ -43,15 +49,20 @@ function vueltaFlanco(t, exceptoId){
   return null;
 }
 function vueltaRevisar(){
-  if(modoMapa !== 'combate'){ vueltaPrevios.clear(); return; }
+  if(modoMapa !== 'combate'){ vueltaPrevios.clear(); vueltaPosTokens.clear(); return; }
   if(vueltaAbierta || !fbUsuario) return;
   let oferta = null;
+  const posAntes = new Map(vueltaPosTokens);
+  vueltaPosTokens.clear();
+  tokens.forEach((r, rid) => vueltaPosTokens.set(rid, `${r.col},${r.fila}`));
   vueltaMios().forEach(([id, t]) => {
     const pos = `${t.col},${t.fila},${Math.round(num(t.rotacion))}`;
     const ahora = vueltaOidos(t), prev = vueltaPrevios.get(id);
+    // 👣 Quien aparece en la cuña sin moverse no se anota como oído: si después da un paso, ahí sí se lo oye.
+    if(prev) [...ahora].forEach(rid => { if(!prev.rivales.has(rid) && !vueltaSeMovio(rid, tokens.get(rid), posAntes)) ahora.delete(rid); });
     vueltaPrevios.set(id, {pos, rivales: ahora});
     if(oferta || !prev || prev.pos !== pos) return;   // la primera vez, o se movió / giró él mismo
-    const nuevos = [...ahora].filter(r => !prev.rivales.has(r));
+    const nuevos = [...ahora].filter(rid => !prev.rivales.has(rid));
     if(!nuevos.length) return;
     const dist = rid => { const r = tokens.get(rid); return distanciaHex({col: t.col, fila: t.fila}, {col: r.col, fila: r.fila}); };
     oferta = {id, rid: nuevos.sort((a, b) => dist(a) - dist(b))[0]};

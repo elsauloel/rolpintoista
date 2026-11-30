@@ -3595,9 +3595,16 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   revisar en la cola bien en detalle porque no la termino de entender»). Explicarla con un ejemplo paso a paso (quién juega, qué botón, qué pasa).
   Ver primero la entrada de arriba (el GM ve a los escondidos en la tabla), que quizás la resuelve sola.
 
-- **⬜ en cola (investigar) — 👂 «Pasos a tu espalda» le salió al GM cuando el escondido se delató sin moverse** (visto el 2026-11-24, con el Muro
+- **✅ hecho (2026-11-30) — 👂 «Pasos a tu espalda» le salió al GM cuando el escondido se delató sin moverse** (visto el 2026-11-24, con el Muro
   de fuego: «Protector 4 oye pasos…»; dueño: «no lo entiendo bien, ponelo al final de la cola para investigarlo en su momento»). De paso, mirar
   por qué la Quemadura del Muro entró con 2 cargas y le sacó 2 de vida en el momento.
+  **Resultado:** reproducido con clics en «Prueba · General» (GM y Jugador 1): Blanco J1 escondido detrás del Debuffer · Maldito, adentro del Muro de
+  fuego del Mago · Piromante; al empezar su turno el muro le sacó 10, más que su Sigilo, se delató **sin moverse** y al GM le salió «Debuffer · Maldito
+  oye pasos: Blanco J1 se acerca por la espalda». **Era un error** (js/49 tomaba como «se acerca» a cualquiera que aparecía en la espalda, aunque no
+  se hubiera movido): ahora solo da pasos quien cambió de casilla. Probado de nuevo: se delató igual y al GM no le salió nada; después dio un paso y
+  ahí sí «oye pasos». **La Quemadura no es un error:** «2 HP por turno» se guarda como 2 cargas (por eso «×2») y todo lo que pega por turno pega también
+  al ponerse (P161): 50 → 40 (muro) → 38; al turno siguiente 38 → 36 → 26, sin doble Quemadura. Lo que queda para decidir (el escondido que descubren
+  por la espalda sin moverse; si el chip debería decir «2/turno»): **P427**. Prueba automática nueva; 1347 en verde. Mapa restaurado.
 
 - **⬜ en cola — Probar: 😵 el Mareo de invocación que se va sin que la invocación juegue** (2026-11-24, ajustado por P327): con una invocación
   mareada, ✕ a la invocación en el orden (o Limpiar) → a los ~3 s se le va el mareo, con la línea en la Mesa; y con ⏭ Pasar de ronda o caída, cuando

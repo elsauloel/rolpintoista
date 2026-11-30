@@ -2318,7 +2318,9 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   js/17). `pasosSilenciosos(t)` (js/02) mira el estado, la pasiva publicada (personaje: `resumen.pasosSilenciosos`; creep: `pasosSilenciosos` de su
   tarjeta pública, que lee js/09; el GM, la ficha privada) y hace que se lo oiga recién pegado (`nieblaOida1`, js/03). **`js/49-darse-vuelta.js`**:
   cada 700 ms, para los personajes e invocaciones que maneja esta pantalla (`bnManejo`), en combate, si un rival sin sigilo ni pasos silenciosos
-  entra en su cuña ciega a `OIDO_RADIO` o menos (sin pared en el medio) y el propio no se movió ni giró, pregunta «¿Se da vuelta?»
+  entra en su cuña ciega a `OIDO_RADIO` o menos (sin pared en el medio), el propio no se movió ni giró **y el otro sí se movió** (2026-11-30: `vueltaSeMovio`,
+  `vueltaPosTokens`; quien aparece en la cuña sin cambiar de casilla —se delata, sale del sigilo, el GM lo muestra— no da pasos ni queda anotado como oído;
+  un token que recién llega al mapa cuenta como antes; dudas en P427), pregunta «¿Se da vuelta?»
   (`Confirmar.preguntar` → `editarToken` con `rotacionDePaso`); con otro rival pegado y a la vista, «¡Flanqueado!» (`AvisoCombate.mostrar`). Las dos
   cosas van a la Crónica. Desde el 2026-10-30 (P201) también los creeps: la pantalla del GM pregunta por los suyos (la Crónica no nombra a uno que
   los jugadores no ven). Desde el sigilo (`porLaEspalda` → `cfg.espalda`) no se suma el +1: `Duelo.crear` marca `ataque.sorpresa` y la defensa vale 1.

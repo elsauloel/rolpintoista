@@ -4224,3 +4224,27 @@ P425 (3 y 6) y resuelve P325. Se eligió lo recomendado:
    (como el robo de un creep a un jugador). No se tocó.
 6. **Lo de los creeps para los jugadores** no cambió: un creep que no conocen o que el GM ocultó sigue siendo «Es el turno del GM».
 
+### P427 — 👂 «Pasos a tu espalda» y la Quemadura del Muro de fuego: lo que se arregló y lo que queda (2026-11-30, Claude)
+
+Investigado de la cola (visto el 2026-11-24: al GM le salió «Protector 4 oye pasos…» cuando un escondido se delató **sin moverse**, y la Quemadura del
+Muro entró con 2 cargas y le sacó 2 de vida en el momento). Reproducido en «Prueba · General» con Blanco J1 escondido detrás del Debuffer · Maldito,
+dentro del Muro de fuego del Mago · Piromante.
+
+1. **«Oye pasos» sin pasos (arreglado, era un error).** El aviso (js/49) miraba cada 0,7 s quién «se oye» detrás de cada token: un rival sin sigilo, a
+   3 casillas o menos, en la espalda. Al delatarse con el daño del muro, el escondido pasó de «no se oye» a «se oye» **en la misma casilla**, y el mapa lo
+   tomó como si se hubiera acercado: «se acerca por la espalda». La regla de siempre es «solo cuando se acerca el otro», así que ahora **solo da pasos
+   quien cambió de casilla**; el que aparece en la espalda sin moverse (se delata, sale del sigilo, el GM lo muestra, sale de bajo tierra en el mismo
+   lugar) no dispara nada, y si después da un paso, ahí sí se lo oye. Un token que recién llega al mapa (una invocación, uno que pone el GM) sigue como
+   antes. **Queda para decidir:** el escondido que camina hasta la espalda de alguien y **lo descubren después** (con Percepción), sin volver a moverse:
+   antes, al descubrirlo, salía «oye pasos… ¿se da vuelta?»; ahora no sale nada. Opciones: (a) así (caminó en silencio: no hubo pasos que oír);
+   (b) que al descubrirlo por la espalda salga otro cartel, «X descubre a Y a su espalda: ¿se da vuelta?» (gratis), y lo mismo cuando se delata con un
+   daño; (c) (b) solo cuando lo descubren con Percepción, no cuando se delata por un daño. **Recomendación:** (a), que es lo que dice la regla («quien
+   camina con pasos silenciosos no da esta oportunidad»); si al grupo le parece injusto para el creep, (c).
+2. **La Quemadura con «2» y los 2 de vida en el momento (no es un error: es la regla).** La Quemadura (`comun/estados-presets.js`) es «pierde 2 HP por
+   turno, 3 turnos», y se guarda como 2 cargas de 1 HP (igual que el Sangrado): por eso el chip dice «×2»; a diferencia del Sangrado, no sube si lo
+   vuelven a quemar (solo vuelven a contar los 3 turnos). Y todo lo que pega por turno **pega también apenas te lo ponen** (P161, dueño: «por lo menos
+   una vez va a haber tenido efecto»). Con el muro al empezar el turno: 10 del muro + 2 de la Quemadura (50 → 40 → 38). En el turno siguiente, adentro del
+   muro: −2 de la Quemadura (38 → 36) y 10 del muro (→ 26); el muro le vuelve a poner la Quemadura, pero no pega dos veces en el mismo turno.
+   Opciones: (a) dejarlo así; (b) que el chip de la Quemadura diga «2/turno» en vez de «×2» (no son cargas que suban); (c) que la Quemadura de una zona
+   que ya pega al empezar el turno (el Muro) no pegue al ponerse, para que no sean 3d4 + 2 de golpe. **Recomendación:** (a), y si el «×2» confunde, (b).
+

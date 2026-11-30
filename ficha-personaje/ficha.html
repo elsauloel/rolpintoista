@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../comun/dock-izq.css?v=20261122fondoA">
-<link rel="stylesheet" href="ficha.css?v=20261120min1">
+<link rel="stylesheet" href="ficha.css?v=20261130clase1">
 <style>
 .dock-btn:disabled{opacity:.4;cursor:not-allowed}
 </style>
@@ -156,11 +156,12 @@ if(new URLSearchParams(location.search).get('modo') === 'mantenimiento') documen
       <h1><input id="f-nombre" placeholder="Nombre del personaje"></h1>
       <div class="idgrid">
         <div class="idfield"><label>Raza</label><input id="f-raza"></div>
-        <div class="idfield"><label>Clase</label><input id="f-clase"></div>
-        <div class="idfield"><label>Subclase</label><input id="f-subclase"></div>
+        <div class="idfield" title="La clase principal: sus habilidades te cuestan 1 de Job; las de otra clase, 2"><label>Clase principal</label><select id="f-clase-sel"></select><input id="f-clase" placeholder="¿Cuál?" maxlength="40" hidden style="margin-top:4px"></div>
+        <div class="idfield" title="El nombre que le ponés a tu clase, libre (por ejemplo «Asalto ligero / Apicultor»). No cambia ningún costo"><label>Subclase</label><input id="f-subclase" placeholder="Cómo la llamás"></div>
         <div class="idfield"><label>Nivel</label><input id="f-nivel" type="number"></div>
         <div class="idfield" title="😇 El pacto espiritual: si la vida llega a 0, revive solo y queda Titilando (invulnerable) hasta su próximo turno. Se gasta al usarse; se renueva cuando la historia lo dé (lo marca el GM)."><label>😇 Pacto</label><select id="f-pacto"><option value="no">No</option><option value="si">Sí, activo</option></select></div>
       </div>
+      <div class="clases-fila" id="clases-fila"></div>
     </div>
   </div>
 
@@ -342,6 +343,15 @@ if(new URLSearchParams(location.search).get('modo') === 'mantenimiento') documen
   <div class="modal" style="max-width:380px">
     <header><h3>Puntos de Job</h3><button class="iconbtn" id="job-x">Cerrar</button></header>
     <div class="body" id="job-lista" style="display:flex;flex-direction:column;gap:9px"></div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim-clase-desb">
+  <div class="modal" style="max-width:560px">
+    <header><h3>Desbloquear otra clase</h3><button class="iconbtn" id="clase-desb-x">Cerrar</button></header>
+    <div class="body" id="clase-desb-body"></div>
+    <footer style="justify-content:space-between;gap:8px;align-items:center"><span class="hint" id="clase-desb-job"></span>
+      <span style="display:flex;gap:8px"><button class="btn ghost" id="clase-desb-cancelar">Cancelar</button><button class="btn primary" id="clase-desb-ok" disabled>Desbloquear</button></span></footer>
   </div>
 </div>
 
@@ -833,7 +843,7 @@ if(new URLSearchParams(location.search).get('modo') === 'mantenimiento') documen
 <script src="../comun/catalogo.js?v=20261129cas"></script>
 <script src="../comun/items-subidos.js?v=20261031cart"></script>
 <script src="../comun/ficha-habilidades.js?v=20261126tope"></script>
-<script src="../comun/ficha-guardado.js?v=20261129vidaest"></script>
+<script src="../comun/ficha-guardado.js?v=20261130clase1"></script>
 <script src="../comun/ficha-sesion.js?v=20261129vidaest"></script>
 <script src="../comun/ficha-botonera.js?v=20261127unico2"></script>
 <script src="../comun/quieto.js?v=20261123cola57"></script>   <!-- 🎯 las Apuntadas que publica el resumen (P271) -->
@@ -858,10 +868,11 @@ if(new URLSearchParams(location.search).get('modo') === 'mantenimiento') documen
 <script src="../comun/ficha-duelo.js?v=20261129ataqhab"></script>
 <script src="../comun/ficha-lupa.js?v=20261127unico2"></script>
 <script src="../comun/paso-a-paso.js?v=20261124cola78"></script>
-<script src="../comun/asistente-personaje.js?v=20261127p358"></script>
-<script src="../comun/ficha-editor.js?v=20261127unico2"></script>
+<script src="../comun/asistente-personaje.js?v=20261130clase1"></script>
+<script src="../comun/ficha-editor.js?v=20261130clase1"></script>
 <script src="../comun/editar-item.js?v=20261124cola78"></script>
 <script src="../comun/skills-clase.js?v=20261129nubes"></script>
+<script src="../comun/clases-personaje.js?v=20261130clase1"></script>
 <script src="../comun/pasivas.js?v=20261127detalle"></script>
 <script src="../comun/plantillas.js?v=20261127detalle"></script>
 <script src="../comun/biblioteca.js?v=20261127unico2"></script>
@@ -870,15 +881,16 @@ if(new URLSearchParams(location.search).get('modo') === 'mantenimiento') documen
 <script src="js/02-recompensas-estados-y-atributos.js?v=20261128caida"></script>
 <script src="js/03-tiradas.js?v=20261103t2b"></script>
 <script src="js/04-invocaciones.js?v=20261130cola200"></script>
-<script src="js/05-estados-y-botonera.js?v=20261128armael"></script>
+<script src="js/05-estados-y-botonera.js?v=20261130clase1"></script>
 <script src="js/06-cajas-y-carga.js?v=20261130cola200"></script>
 <script src="js/07-editor-y-catalogo.js?v=20261126tope"></script>
 <script src="js/08-equipo-botin-y-mesa-comun.js?v=20261122dar"></script>
 <script src="js/09-inventario-y-tienda.js?v=20261103nit"></script>
 <script src="js/10-habilidades-pasivas-e-items.js?v=20261127unico2"></script>
-<script src="js/11-combate.js?v=20261123c68"></script>
+<script src="js/11-combate.js?v=20261130clase1"></script>
 <script src="js/12-en-vivo.js?v=20261129vidaest"></script>
 <script src="js/13-bitacora.js?v=20261025n"></script>
 <script src="js/14-modo-botonera.js?v=20261120carcaj3"></script>
+<script src="js/15-clases.js?v=20261130clase3"></script>
 </body>
 </html>

@@ -676,7 +676,7 @@ function fichaNueva(){
   S = structuredClone(DEFAULT);
   S.formulas = formulas;
   S.caps = caps;
-  S.meta = {nombre:'', raza:'', clase:'', subclase:'', nivel:1, exp:0, dde:0, imagen:'', miniatura:''};
+  S.meta = {nombre:'', raza:'', clase:'', subclase:'', claseId:'', clasesExtra:[], nivel:1, exp:0, dde:0, imagen:'', miniatura:''};
   S.bitacora = [{id:'j1', nombre:'Página 1', texto:''}];
   S.bitacoraActiva = 'j1';
   S.attrs = {con:1, fue:1, agl:1, des:1, esp:1};

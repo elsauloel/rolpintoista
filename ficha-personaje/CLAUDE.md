@@ -14,7 +14,8 @@ genérico, presets, `toast`) · `08-equipo-botin-y-mesa-comun` · `09-inventario
 vender, reparar) · `10-habilidades-pasivas-e-items` (+ Habilidad, + Pasiva, editores, trampa, asistente de ítems) ·
 `11-combate` (Mantenimiento, atacar, Parry/Bloqueo, lupa, ejecutar habilidades, revivir) · `12-en-vivo` (Firebase:
 guardado, control, abrir, personajes) · `13-bitacora` · `14-modo-botonera` (dentro del mapa, Mantenimiento del GM y el
-arranque). **Son el mismo programa de antes, en el mismo orden**: comparten las variables globales (`S`, `fichaVivo`…).
+arranque) · `15-clases` (la clase en la cabecera: «Clase principal» de la lista, la fila «Clases» con 🔓 desbloquear / ✕ sacar; reglas en
+`comun/clases-personaje.js`, 2026-11-30; carga después del primer `renderAll()`, por eso se dibuja sola al final). **Son el mismo programa de antes, en el mismo orden**: comparten las variables globales (`S`, `fichaVivo`…).
 Cuidados: una línea que se ejecuta **al cargar** (no adentro de una función) solo puede usar funciones de su archivo o de
 los anteriores — por eso el primer `renderAll()` está al final de `14-modo-botonera.js`; cada archivo lleva su `?v=` en
 `ficha.html` y se sube solo el del que cambia. Para una copia de prueba sin sesión: copiar `js/14-modo-botonera.js` sin la

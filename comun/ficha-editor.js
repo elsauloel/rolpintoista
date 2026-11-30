@@ -316,7 +316,8 @@ const FichaEditor = (() => {
   }
   function jobResto(S){
     const total = FichaCalculo.jobTotal(S.meta.nivel);
-    const gastado = [...S.habilidades, ...S.pasivas].reduce((a, x) => a + FichaLupa.jobCostoDe(x), 0);
+    const gastado = [...S.habilidades, ...S.pasivas].reduce((a, x) => a + FichaLupa.jobCostoDe(x), 0)
+      + (typeof ClasesPj !== 'undefined' ? ClasesPj.jobDesbloqueos(S.meta) : (S.meta.clasesExtra || []).length * 2);   // 🔓 las clases desbloqueadas
     return total - gastado;
   }
   function costoAtaqueTxt(S){

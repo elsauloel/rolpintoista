@@ -159,7 +159,7 @@ const FichaGuardado = (() => {
 
   /* ---------- El personaje en blanco ---------- */
   const DEFAULT = {
-    meta: {nombre: '', raza: '', clase: '', subclase: '',
+    meta: {nombre: '', raza: '', clase: '', subclase: '', claseId: '', clasesExtra: [],   // 🧑 comun/clases-personaje.js
       nivel: 1, exp: 0, dde: 0, wildcards: 0, wildcardsMax: 0, inteligenciaManual: null, spMaxExtra: 0, imagen: '', miniatura: ''},
     bitacora: [{id: 'j1', nombre: 'Página 1', texto: ''}],
     bitacoraActiva: 'j1',

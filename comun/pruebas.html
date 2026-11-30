@@ -131,6 +131,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261127detalle"></script>
 <script src="skills-clase.js?v=20261129nubes"></script>
+<script src="clases-personaje.js?v=20261130clase1"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261127unico2"></script>
 <script src="skills-creep-base.js?v=20261129nubes"></script>
@@ -14062,6 +14063,52 @@ grupo('☁ Nubes que tapan: lo decidido el 2026-11-29 (P408 turnos de quien la p
     const ini = t82.indexOf('Duelo.crear = async function'), fin = t82.indexOf('return r;', ini), cuerpo = t82.slice(ini, fin);
     cierto(cuerpo.indexOf('await delatar(tid)') > 0 && cuerpo.indexOf('await delatar(tid)') < cuerpo.indexOf('crearSinDelatar.call'));
     cierto(/mesaLinea = function\(texto, desde, quien\)/.test(t82) && /mesaPublicar = function\(origen, r\)/.test(t82) && /acMesaHabilidad = function\(sc, h, extra\)/.test(t82) && /elegirDestinoCancelar = function/.test(t82) && /acDevolver = function/.test(t82));
+  });
+})();
+
+/* ---------- 🧑 La clase del personaje (comun/clases-personaje.js, 2026-11-30, paso 1) ---------- */
+grupo('🧑 La clase del personaje: principal de la lista, desbloqueadas a 2 de Job, el texto viejo pasa a Subclase (comun/clases-personaje.js)');
+(() => {
+  prueba('la lista son las 7 clases, sin Misceláneas', () => {
+    const l = ClasesPj.lista().map(c => c.id);
+    igual(l.length, 7); cierto(!l.includes('miscelaneas') && l.includes('asalto') && l.includes('debuffer'));
+  });
+  prueba('una ficha de antes con el nombre justo de una clase se reconoce sola; un texto propio, no', () => {
+    const a = {clase: ' asalto '}, b = {clase: 'Asalto ligero/Summoner/Support'};
+    cierto(ClasesPj.reconocer(a) && a.claseId === 'asalto' && a.clase === 'Asalto');
+    cierto(!ClasesPj.reconocer(b) && !b.claseId && b.clase === 'Asalto ligero/Summoner/Support');
+  });
+  prueba('elegir la principal: el texto viejo pasa a Subclase (vacía o sumado), sin perderse', () => {
+    const a = {clase: 'Asalto ligero/Summoner', subclase: ''};
+    igual(ClasesPj.elegir(a, 'asalto').aSubclase, 'Asalto ligero/Summoner');
+    igual([a.claseId, a.clase, a.subclase], ['asalto', 'Asalto', 'Asalto ligero/Summoner']);
+    const b = {clase: 'Apicultor', subclase: 'Asalto ligero'};
+    ClasesPj.elegir(b, 'asalto'); igual(b.subclase, 'Asalto ligero / Apicultor');
+    const c = {claseId: 'asalto', clase: 'Asalto', subclase: 'Ligero'};
+    ClasesPj.elegir(c, 'mago'); igual([c.clase, c.subclase], ['Mago', 'Ligero']);   // cambiar de una de la lista a otra no toca la Subclase
+  });
+  prueba('«Otra…»: el nombre lo escribe el jugador y se muestra ese', () => {
+    const a = {claseId: 'asalto', clase: 'Asalto'};
+    ClasesPj.elegir(a, '_otra'); igual([a.claseId, a.clase, ClasesPj.nombrePrincipal(a)], ['_otra', '', 'Otra']);
+    a.clase = 'Summoner'; igual(ClasesPj.nombrePrincipal(a), 'Summoner');
+  });
+  prueba('desbloquear: 2 de Job cada una, sin repetir ni la principal; sacar devuelve', () => {
+    const m = {claseId: 'asalto', clase: 'Asalto'};
+    cierto(ClasesPj.desbloquear(m, 'support') && ClasesPj.desbloquear(m, 'shooter'));
+    cierto(!ClasesPj.desbloquear(m, 'support') && !ClasesPj.desbloquear(m, 'asalto') && !ClasesPj.desbloquear(m, 'miscelaneas'));
+    igual([ClasesPj.extras(m), ClasesPj.jobDesbloqueos(m)], [['support', 'shooter'], 4]);
+    cierto(ClasesPj.esSuya(m, 'asalto') && ClasesPj.esSuya(m, 'shooter') && !ClasesPj.esSuya(m, 'mago'));
+    cierto(ClasesPj.sacar(m, 'shooter')); igual(ClasesPj.jobDesbloqueos(m), 2);
+  });
+  prueba('si la nueva principal estaba desbloqueada, deja de contarse (se devuelven los 2)', () => {
+    const m = {claseId: 'asalto', clase: 'Asalto', clasesExtra: ['support']};
+    ClasesPj.elegir(m, 'support'); igual([m.claseId, ClasesPj.extras(m), ClasesPj.jobDesbloqueos(m)], ['support', [], 0]);
+  });
+  prueba('la ficha: la cabecera tiene la lista, la Subclase libre, la fila de clases y suma los desbloqueos al Job (y el editor común también)', async () => {
+    const [html, t05, t15, ed] = await Promise.all(['../ficha-personaje/ficha.html', '../ficha-personaje/js/05-estados-y-botonera.js', '../ficha-personaje/js/15-clases.js', 'ficha-editor.js'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
+    cierto(/id="f-clase-sel"/.test(html) && /id="clases-fila"/.test(html) && /id="scrim-clase-desb"/.test(html) && /clases-personaje\.js/.test(html) && /js\/15-clases\.js/.test(html));
+    cierto(/ClasesPj\.jobDesbloqueos\(S\.meta\)/.test(t05) && /ClasesPj\.reconocer\(S\.meta\)/.test(t05) && /ClasesPj\.jobDesbloqueos\(S\.meta\)/.test(ed));
+    cierto(/data-clase-sacar/.test(t15) && /mesaLinea\(txt, 'recordatorio'\)/.test(t15));
   });
 })();
 

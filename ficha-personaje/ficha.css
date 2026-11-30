@@ -97,6 +97,18 @@ a{color:var(--brass)}
 .hero h1 input:hover{border-bottom-color:var(--copper)}
 .idgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
 .idfield{min-width:0}
+/* La fila «Clases» de la cabecera (js/15-clases.js, 2026-11-30): la principal, las desbloqueadas y «+ Desbloquear otra clase». */
+.clases-fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:13px}
+.clases-fila .clases-lbl{font-family:"Space Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.clase-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--brass);border-radius:999px;padding:3px 11px;color:var(--brass);background:rgba(224,164,88,.08)}
+.clase-chip small{opacity:.75;font-size:11px}
+.clase-chip.pri{background:var(--brass);color:#1a1410;font-weight:700}
+.clase-chip-x{background:none;border:none;color:inherit;opacity:.6;cursor:pointer;padding:0 0 0 2px;font-size:12px}
+.clase-chip-x:hover{opacity:1;color:var(--danger)}
+.clase-mas{border:1px dashed var(--brass);border-radius:999px;padding:3px 11px;color:var(--brass);background:none;cursor:pointer;font-size:13px}
+.clase-mas:hover{background:rgba(224,164,88,.1)}
+.clase-desb-ops{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.clase-desb-ops .opcion-btn[disabled]{opacity:.4;cursor:default}
 .idfield label{display:block;font-family:"Space Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
 .counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}
 .counter{border:1px solid var(--line);background:var(--panel2);padding:5px 9px;border-radius:var(--r);min-width:0}

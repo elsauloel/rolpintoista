@@ -305,7 +305,7 @@ const AsistentePersonaje = (() => {
 
     function datosFinales(){
       const d = structuredClone(S);
-      d.meta.clase = nombreClase();
+      d.meta.clase = nombreClase(); d.meta.claseId = st.claseId && nombreClase() ? st.claseId : '';   // 🧑 comun/clases-personaje.js
       d.meta.dde = Math.max(0, st.dde - totalCompra());
       d.habilidades = [...(d.habilidades || []), ...[...st.habs.values()].map(x => ctx.habilidad(x.claseId, x.habId)).filter(Boolean)];   // las armadas a mano + las elegidas
       d.pasivas = [...st.pasivas].map(i => pasivasLista[i] ? ctx.pasiva(pasivasLista[i].datos, pasivasLista[i].meta) : null).filter(Boolean);

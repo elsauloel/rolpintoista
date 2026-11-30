@@ -46,7 +46,7 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   todos.** **Sin clase elegida: todo a 1**, con el aviso «Elegí tu clase principal arriba, en la cabecera».
   **«+ Pasiva»** (2026-11-30): abre con la clase principal y las desbloqueadas marcadas (+ 🌐 Cualquiera) y después recuerda lo último marcado en
   ese personaje. **Las pasivas no cuestan según la clase**: el rol solo filtra; cada una sigue con su costo.
-  **Orden propuesto para programar:** 1) cabecera (Clase de la lista, Subclase libre, «Clases» con 🔓 desbloquear / ✕ sacar); 2) el costo de Job
+  **Orden propuesto para programar:** 1) ✅ (2026-11-30: `comun/clases-personaje.js`, `ficha-personaje/js/15-clases.js`) cabecera (Clase de la lista, Subclase libre, «Clases» con 🔓 desbloquear / ✕ sacar); 2) el costo de Job
   (tu clase y desbloqueadas 1, otra clase / Misceláneas / propias 2, sin clase todo 1, cada desbloqueo 2) y la deuda en rojo; 3) «Ver» (Origen,
   Costo con unidades, el porqué del Job, sin notas de desarrollo en el Detalle); 4) «+ Habilidad»; 5) «+ Pasiva»; 6) el asistente de personaje
   nuevo (explica Clase vs Subclase); 7) repasar los personajes que ya existen (elegir la clase y recalcular el Job).

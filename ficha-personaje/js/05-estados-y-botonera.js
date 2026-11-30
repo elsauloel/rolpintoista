@@ -269,7 +269,8 @@ function renderBotoneraSiAbierta(){
 
 function jobBudget(){
   const total = FichaCalculo.jobTotal(S.meta.nivel);   // 3 al nivel 1 y 3 más por nivel (comun/ficha-calculo.js)
-  const gastado = [...S.habilidades, ...S.pasivas].reduce((a, x) => a + jobCostoDe(x), 0);
+  const gastado = [...S.habilidades, ...S.pasivas].reduce((a, x) => a + jobCostoDe(x), 0)
+    + (typeof ClasesPj !== 'undefined' ? ClasesPj.jobDesbloqueos(S.meta) : 0);   // 🔓 cada clase desbloqueada: 2 (js/15-clases.js)
   return {total, gastado, resto: total - gastado};
 }
 
@@ -281,7 +282,7 @@ function renderJob(){
   $('#v-job-sub').textContent = `${jb.gastado} usados de ${jb.total}`;
   box.title = jb.resto < 0
     ? `Te pasaste por ${Math.abs(jb.resto)}: ${jb.gastado} puntos gastados en habilidades/pasivas contra ${jb.total} disponibles.`
-    : `${jb.total} puntos (3 base + 2 por nivel) − ${jb.gastado} usados = ${jb.resto} disponibles.`;
+    : `${jb.total} puntos (3 base + 3 por nivel) − ${jb.gastado} usados = ${jb.resto} disponibles.`;
 }
 
 // Para trackear en qué se fueron los puntos de Job: la lista completa de
@@ -292,8 +293,9 @@ function abrirJobLista(){
     ...S.habilidades.filter(x => x.job !== false).map(x => ({...x, tipo:'habilidades'})),
     ...S.pasivas.filter(x => x.job !== false).map(x => ({...x, tipo:'pasivas'})),
   ];
-  $('#job-lista').innerHTML = con.length
-    ? con.map(x => `<button type="button" class="btn ghost" data-jobver="${x.tipo}:${x.id}" style="width:100%;text-align:left">${esc(x.nombre)} <span class="hint" style="float:right">${x.tipo === "habilidades" ? "Habilidad" : "Pasiva"} · ${fmt(jobCostoDe(x))} Job</span></button>`).join('')
+  const desb = typeof ClasesPj !== 'undefined' ? ClasesPj.extras(S.meta) : [];
+  $('#job-lista').innerHTML = (con.length || desb.length)
+    ? desb.map(id => `<div class="btn ghost" style="width:100%;text-align:left;cursor:default">🔓 Clase ${esc(ClasesPj.nombre(id))} <span class="hint" style="float:right">Desbloqueada · ${fmt(ClasesPj.COSTO_DESBLOQUEO)} Job</span></div>`).join('') + con.map(x => `<button type="button" class="btn ghost" data-jobver="${x.tipo}:${x.id}" style="width:100%;text-align:left">${esc(x.nombre)} <span class="hint" style="float:right">${x.tipo === "habilidades" ? "Habilidad" : "Pasiva"} · ${fmt(jobCostoDe(x))} Job</span></button>`).join('')
     : `<div class="hint">Todavía no gastaste puntos de Job en nada.</div>`;
   $('#scrim-job').classList.add('open');
 }
@@ -320,7 +322,9 @@ function renderAll(){
   if(S.nitros === null || S.nitros === undefined) S.nitros = nitrosMaximo();
   $('#f-nombre').value = S.meta.nombre;
   fichaIdentidadRender();  // por si cambió el nombre del personaje
-  ['raza','clase','subclase','nivel','exp','dde','wildcards','wildcardsMax'].forEach(k => $('#f-'+k).value = S.meta[k]);
+  if(typeof ClasesPj !== 'undefined') ClasesPj.reconocer(S.meta);   // 🧑 una clase escrita a mano que es justo una de la lista (js/15-clases.js)
+  ['raza','clase','subclase','nivel','exp','dde','wildcards','wildcardsMax'].forEach(k => $('#f-'+k).value = S.meta[k] ?? '');
+  if(typeof renderClases === 'function') renderClases();
   if($('#f-pacto')) $('#f-pacto').value = S.meta.pacto ? 'si' : 'no';   // 😇 (2026-10-28)
   renderPortrait();
   $('#f-loot-normal').value = S.loot.normal;

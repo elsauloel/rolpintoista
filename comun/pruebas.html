@@ -52,7 +52,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
-<script src="combatiente.js?v=20261130cola200"></script>
+<script src="combatiente.js?v=20261130rango"></script>
 <script src="creep-calculo.js?v=20261129vidaest"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261129nubes"></script>
@@ -129,13 +129,13 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="aviso-propuestas.js"></script>
 <script src="creep-editor.js"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
-<script src="pasivas.js?v=20261130orden"></script>
+<script src="pasivas.js?v=20261130rango"></script>
 <script src="skills-clase.js?v=20261129nubes"></script>
 <script src="clases-personaje.js?v=20261130sinclase2"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261127unico2"></script>
 <script src="skills-creep-base.js?v=20261129nubes"></script>
-<script src="creeps-esenciales.js?v=20261119d4"></script>
+<script src="creeps-esenciales.js?v=20261130rango"></script>
 <script src="biblioteca.js?v=20261130orden"></script>
 <script src="editar-item.js"></script>
 <script src="asistente-personaje.js"></script>
@@ -7017,7 +7017,7 @@ prueba('personaje nuevo: pool custom (2 de Job), una habilidad propia armada en 
   v.ir('Equipo'); const dde300 = v.q('#ap-dde').value; v.escribir('#ap-dde', '450');
   v.ir('Resumen'); v.clic('[data-pap="crear"]'); await new Promise(r => setTimeout(r, 0));
   igual([pedida, trasCrear, armada, conPool, chips.length, recursos, datos && datos.habilidades.map(h => h.nombre + ' ' + h.jobCosto), FiltroPasivas.sugeridas({mods: [{stat: 'resmg', val: 1}]}), FiltroPasivas.sugeridas({regenHp: 2}), dde300, datos && datos.meta.dde],
-    [null, 'Job: 2 de 3 (habilidades + pasivas)', true, 'Job: 4 de 3 (habilidades + pasivas) · 1 de más', 24, ['Reserva de poder', 'Recuperación mental', 'Impulso', 'Sed de batalla', 47], ['Mi grito 2', 'Rayo casero 2'], ['resistencias'], ['aguante'], '300', 450]);
+    [null, 'Job: 2 de 3 (habilidades + pasivas)', true, 'Job: 4 de 3 (habilidades + pasivas) · 1 de más', 24, ['Reserva de poder', 'Recuperación mental', 'Impulso', 'Sed de batalla', 46], ['Mi grito 2', 'Rayo casero 2'], ['resistencias'], ['aguante'], '300', 450]);
 });
 prueba('personaje nuevo (P315): las pasivas abren con el rol de la clase elegida marcado; se saca con un clic, cambiar la clase cambia el rol y «Limpiar» vacía el buscador', () => {
   const asis = AsistentePersonaje.abrir({
@@ -7038,7 +7038,7 @@ prueba('personaje nuevo (P315): las pasivas abren con el rol de la clase elegida
   v.escribir('#ap-busca-pasiva', 'zzz'); v.clic('[data-fp-limpiar]');
   const limpio = [marcados(), v.q('#ap-busca-pasiva').value, v.q('[data-fp-cualquiera]').textContent.trim().slice(0, 1)];
   asis.cerrar();   // (sin el cartel de «¿Cancelar?»: no se cruza con las otras pruebas)
-  igual([sinClase, conTanque, /^\d+ coinciden \(van primero\) · abajo siguen las demás: 47 en total · ✕ Limpiar filtros$/.test(pieT), vuelve, sacado, conMago, limpio],
+  igual([sinClase, conTanque, /^\d+ coinciden \(van primero\) · abajo siguen las demás: 46 en total · ✕ Limpiar filtros$/.test(pieT), vuelve, sacado, conMago, limpio],
     [[], ['tanque'], true, ['tanque', 'aguante'], ['aguante'], ['mago', 'aguante'], [[], '', '☑']]);
 });
 /* ---------- 🏷 Etiquetas y filtros de las pasivas (2026-11-24, dueño; docs/etiquetas-pasivas.md) ---------- */
@@ -7049,7 +7049,7 @@ prueba('pasivas: las 47 de fábrica con Rol y Función (sin «stat» ni las pala
   const conViejas = PASIVAS_BASE.filter(p => p.etiquetas.some(t => viejas.includes(t))).map(p => p.nombre);
   const raras = PASIVAS_BASE.flatMap(p => p.etiquetas).filter(t => !F.TODAS.has(t));
   igual([PASIVAS_BASE.length, sinRol, sinFuncion, conViejas, [...new Set(raras)].sort(), F.TODAS.has('racial'), typeof categoriaDePasiva],
-    [47, [], [], [], ['criatura', 'racial'], false, 'undefined']);
+    [46, [], [], [], ['criatura', 'racial'], false, 'undefined']);   // (46: Largo alcance arcano se retiró, 2026-11-30)
 });
 prueba('pasivas: filtrar — mismo grupo = cualquiera, grupos distintos = todos; «sumar las de Cualquiera»; sin estilo cuenta como cualquiera; sin etiquetar nunca se esconde', () => {
   const F = FiltroPasivas, n = (f, o) => PASIVAS_BASE.filter(p => F.pasa(p.etiquetas, f, o)).length;
@@ -7058,7 +7058,7 @@ prueba('pasivas: filtrar — mismo grupo = cualquiera, grupos distintos = todos;
     nombres(['sigilo']), F.pasa(['tanque', 'defensa'], ['distancia']), F.pasa(['tanque', 'cuerpo a cuerpo'], ['distancia']),
     F.pasa(['stat', 'ofensiva'], ['mago', 'mágico', 'curación']), F.pasa([], ['warrior']), F.pasa(['cualquiera', 'carga'], ['shooter']),
     F.pasa(['cualquiera', 'carga'], ['shooter'], {cualquiera: false}), F.pasa(['mago', 'ataque'], ['cualquiera'])],
-    [47, 24, 15, 20, 24, ['Paso ligero'], true, false, true, true, true, false, false]);
+    [46, 24, 15, 20, 24, ['Paso ligero'], true, false, true, true, true, false, false]);
 });
 prueba('pasivas: rótulos de una fila, etiquetas sugeridas al subir y el rol de un creep (de la biblioteca de la que salió; el Híbrido = warrior y tanque)', () => {
   const F = FiltroPasivas, base = [{poolId: 'esencial-m1-1-piromante', etiquetas: ['esencial', 'mágico', 'nivel 1']}, {poolId: 'b2', etiquetas: ['bosque', 'apoyo']}];
@@ -7772,9 +7772,9 @@ prueba('pasivas: «+ Pasiva» (la Biblioteca) con las filas por familia, el rol 
   const tramos = [...document.querySelectorAll('#bib-lista .bib-tramo')].map(x => x.textContent.split(' · ')[0]), nFilas = filas().length;
   document.getElementById('bib-x').click();
   igual([familias, marcados, p1, vieja1, tagVieja, p2, p3, p4, p5, f5, conPdg.length > 0 && conPdg.every(n => fPdgLargo.includes(n) && fPdg.includes(n)), tramos, nFilas],
-    [['🎭 Rol', '🤺 Estilo', '🧩 Función'], ['tanque'], '25 coinciden (van primero) · abajo siguen las demás: 48 en total · ✕ Limpiar filtros', true, '🏷 sin etiquetar · stat · ofensiva',
-     '16 coinciden (van primero) · abajo siguen las demás: 48 en total · ✕ Limpiar filtros', '16 coinciden (van primero) · abajo siguen las demás: 48 en total · ✕ Limpiar filtros',
-     '48 en total', '1 en total · ✕ Limpiar filtros', ['Aguante de trinchera'], true, ['🎯 Lo que marcaste', '🌐 Le sirven a cualquiera', 'Todas las demás'], 48]);
+    [['🎭 Rol', '🤺 Estilo', '🧩 Función'], ['tanque'], '25 coinciden (van primero) · abajo siguen las demás: 47 en total · ✕ Limpiar filtros', true, '🏷 sin etiquetar · stat · ofensiva',
+     '16 coinciden (van primero) · abajo siguen las demás: 47 en total · ✕ Limpiar filtros', '16 coinciden (van primero) · abajo siguen las demás: 47 en total · ✕ Limpiar filtros',
+     '47 en total', '1 en total · ✕ Limpiar filtros', ['Aguante de trinchera'], true, ['🎯 Lo que marcaste', '🌐 Le sirven a cualquiera', 'Todas las demás'], 47]);
 }));
 prueba('pasivas (P358): «✕ Limpiar filtros» deja todo como al abrir: sin botoncitos, «sumar las de Cualquiera» tildado y el buscador vacío (también sin el rol del creep)', () => conFbFalso({}, async () => {
   await new Promise(r => setTimeout(r, 4000));   // (después de las pruebas de capas y carteles, que miran las ventanas abiertas)
@@ -7787,7 +7787,7 @@ prueba('pasivas (P358): «✕ Limpiar filtros» deja todo como al abrir: sin bot
   clic('[data-fp-limpiar]');
   const marcados = [...document.querySelectorAll('#bib-chips .bib-chip.on[data-fp-tag]')].length, despues = [pie(), sumar(), b.value];
   document.getElementById('bib-x').click();
-  igual([sinRolSinSumar, marcados, despues], [['47 en total · ✕ Limpiar filtros', '☐'], 0, ['47 en total', '☑', '']]);
+  igual([sinRolSinSumar, marcados, despues], [['46 en total · ✕ Limpiar filtros', '☐'], 0, ['46 en total', '☑', '']]);
 }));
 prueba('pasivas (P358): FiltroPasivas.clic devuelve «limpiar» y vuelve a tildar «sumar las de Cualquiera»; hayAlgo y rolDeClase (P315)', () => {
   const F = FiltroPasivas, st = F.inicial(['mago']);
@@ -9812,11 +9812,11 @@ prueba('⭐ Pool esencial, niveles 2 a 5 (2026-11-06): W1 Hachero 2–5 y T1 Esc
   const m42 = d('Arcano', 2), m43 = d('Arcano', 3);   // (M4 nv2–3, aprobados y cargados 2026-11-18)
   igual([m42.hpMax, C.nitrosMax(m42), CreepCalculo.modoSP(m42), C.statValor(m42, 'rng'), C.defensaEfectiva(m42), C.armadmgEfectiva(m42), C.statValor(m42, 'pdgmg'), m42.pasivas.map(p => p.nombre).join(), m42.habilidades.map(h => h.nombre).join(),
     m43.hpMax, C.nitrosMax(m43), C.statValor(m43, 'rng'), C.statValor(m43, 'pdgmg'), C.statValor(m43, 'dmgesp'), m43.equipo[1].nombre, m43.habilidades.map(h => h.nombre + ':' + h.spCosto).join()],
-    [45, 6, true, 6, 3, 2, 14, 'Largo alcance arcano', 'Parpadeo,Nova arcana,Lanza arcana', 45, 7, 7, 15, 16, 'Cabeza reducida de jíbaro', 'Parpadeo:4,Nova arcana:3,Lanza arcana:4,Portal trampa:3']);
+    [45, 6, true, 6, 3, 2, 14, 'Rango amplificado', 'Parpadeo,Nova arcana,Lanza arcana', 45, 7, 7, 15, 16, 'Cabeza reducida de jíbaro', 'Parpadeo:4,Nova arcana:3,Lanza arcana:4,Portal trampa:3']);
   const m44 = d('Arcano', 4), m45 = d('Arcano', 5);   // (M4 nv4–5, aprobados 2026-11-18; cargados 2026-11-18 con el Intercambio arcano)
   igual([m44.hpMax, C.nitrosMax(m44), CreepCalculo.modoSP(m44), C.statValor(m44, 'rng'), C.defensaEfectiva(m44), C.armadmgEfectiva(m44), C.statValor(m44, 'pdgmg'), C.statValor(m44, 'dmgesp'), C.statValor(m44, 'eva'), m44.equipo[2].nombre, m44.pasivas.map(p => p.nombre).join(), m44.habilidades.map(h => h.nombre + ':' + h.spCosto).join(),
     m45.hpMax, C.nitrosMax(m45), C.statValor(m45, 'rng'), C.defensaEfectiva(m45), C.armadmgEfectiva(m45), C.statValor(m45, 'pdgmg'), C.statValor(m45, 'dmgesp'), C.statValor(m45, 'eva'), C.statValor(m45, 'ini'), m45.equipo[3].nombre, m45.habilidades.map(h => h.nombre).join()],
-    [50, 7, true, 7, 1, 4, 18, 18, 8, 'Túnica del archivista', 'Largo alcance arcano,Puntería arcana', 'Parpadeo:4,Nova arcana:3,Lanza arcana:4,Portal trampa:3,Andanada arcana:9',
+    [50, 7, true, 7, 1, 4, 18, 18, 8, 'Túnica del archivista', 'Rango amplificado,Puntería arcana', 'Parpadeo:4,Nova arcana:3,Lanza arcana:4,Portal trampa:3,Andanada arcana:9',
       50, 8, 8, 1, 3, 19, 19, 8, 8, 'Botas de mensajero', 'Parpadeo,Nova arcana,Lanza arcana,Portal trampa,Andanada arcana,Intercambio arcano']);
   const ap = CreepCalculo.aportesMod(d('Hunter', 4), 'pdg');   // 🔍 la Puntería sale en «De dónde sale» (2026-11-18: decía «Sin modificadores»)
   igual([ap.map(a => a.nombre + ':' + a.val + ':' + a.tipo).join(), CreepCalculo.aportesMod(d('Hunter', 3), 'pdg').length, C.statValor(d('Hunter', 4), 'pdg') - d('Hunter', 4).des], ['Puntería:1:pasiva', 0, 1]);
@@ -9825,11 +9825,11 @@ prueba('⭐ Pool esencial, niveles 2 a 5 (2026-11-06): W1 Hachero 2–5 y T1 Esc
     C.statValor(x, 'parry'), C.statValor(x, 'bloqueo'), C.statValor(x, 'ini'), C.statValor(x, 'mov'), C.statValor(x, 'rng'), C.statValor(x, 'percepcion'), C.statValor(x, 'rescc'), C.statValor(x, 'resmg'), C.statValor(x, 'resm'),
     CreepCalculo.modTotal(x, 'guardian'), CreepCalculo.modoSP(x), x.pasivas.map(p => p.nombre).join(), x.habilidades.map(h => h.nombre + ':' + h.spCosto + '/' + (h.nitrosCosto || 0)).join()];
   igual([sS4(s42), sS4(s43)],
-    [[50, 6, 39, 7, 4, 2, 13, 13, 6, 5, 2, 6, 6, 6, 5, 11, 10, 13, 0, true, 'Largo alcance arcano', 'Potencia:2/0,Arrojo:3/0,Coraza de púas:2/1'],
-     [50, 7, 45, 8, 5, 1, 15, 15, 7, 5, 3, 7, 7, 6, 5, 11, 10, 15, 1, true, 'Largo alcance arcano', 'Potencia:2/0,Arrojo:3/0,Coraza de púas:2/1,Velo espejado:2/1']]);
+    [[50, 6, 39, 7, 4, 2, 13, 13, 6, 5, 2, 6, 6, 6, 5, 11, 10, 13, 0, true, 'Rango amplificado', 'Potencia:2/0,Arrojo:3/0,Coraza de púas:2/1'],
+     [50, 7, 45, 8, 5, 1, 15, 15, 7, 5, 3, 7, 7, 6, 5, 11, 10, 15, 1, true, 'Rango amplificado', 'Potencia:2/0,Arrojo:3/0,Coraza de púas:2/1,Velo espejado:2/1']]);
   igual([sS4(s44), sS4(s45), s43.equipo[1].nombre, s44.equipo[4].nombre, s45.equipo[2].nombre],
-    [[55, 7, 48, 10, 5, 2, 16, 16, 7, 6, 3, 7, 7, 7, 7, 12, 11, 16, 1, true, 'Largo alcance arcano,Recuperación mental', 'Potencia:2/0,Arrojo:3/0,Coraza de púas:2/1,Velo espejado:2/1,Purificar:2/0'],
-     [65, 8, 54, 11, 5, 4, 18, 18, 8, 6, 3, 8, 8, 7, 7, 12, 11, 18, 1, true, 'Largo alcance arcano,Recuperación mental', 'Potencia:2/0,Arrojo:3/0,Coraza de púas:2/1,Velo espejado:2/1,Purificar:2/0,Tirar la bronca:4/2'],
+    [[55, 7, 48, 10, 5, 2, 16, 16, 7, 6, 3, 7, 7, 7, 7, 12, 11, 16, 1, true, 'Rango amplificado,Recuperación mental', 'Potencia:2/0,Arrojo:3/0,Coraza de púas:2/1,Velo espejado:2/1,Purificar:2/0'],
+     [65, 8, 54, 11, 5, 4, 18, 18, 8, 6, 3, 8, 8, 7, 7, 12, 11, 18, 1, true, 'Rango amplificado,Recuperación mental', 'Potencia:2/0,Arrojo:3/0,Coraza de púas:2/1,Velo espejado:2/1,Purificar:2/0,Tirar la bronca:4/2'],
      'Escudo de la guardia', 'Sombrero humectante bordado', 'Jubón de cuero tachonado']);
   const d42 = d('Control mental y ceguera', 2), d43 = d('Control mental y ceguera', 3), d44 = d('Control mental y ceguera', 4), d45 = d('Control mental y ceguera', 5);   // (D4 nv2–5, aprobados y cargados 2026-11-19)
   const sD4 = x => [x.hpMax, C.nitrosMax(x), CreepCalculo.spMax(x), CreepCalculo.spRegen(x), C.defensaEfectiva(x), C.armadmgEfectiva(x), C.statValor(x, 'pdgmg'), C.statValor(x, 'dmgesp'), C.statValor(x, 'eva'),
@@ -14166,6 +14166,24 @@ grupo('💼 El Job de una habilidad según la clase: tuya o desbloqueada 1, otra
     cierto(/d\.meta\.claseId = st\.claseId/.test(ap) && /<h4>Subclase/.test(ap) && /decide <b>cuánto Job te cuestan las habilidades<\/b>/.test(ap) && /ClasesPj\.jobHab\(\{claseId:/.test(ap));
     cierto(/function filtroPasivasDelPersonaje\(\)/.test(t10) && /filtro: filtroPasivasDelPersonaje\(\)/.test(t10) && /guardado\.firma !== firma/.test(t10));   // paso 5: «+ Pasiva»
     cierto(/function habClaseBoton\(c\)/.test(t10) && /data-clase-desb="\$\{esc\(clase\.id\)\}"/.test(t10) && /habClaseMenuTxt\(\)/.test(t10));   // paso 4: «+ Habilidad»
+  });
+})();
+
+/* ---------- 🔭 Una sola pasiva de +1 Rango (dueño, 2026-11-25): «Rango amplificado» (ex Vista de halcón); Largo alcance arcano se retiró ---------- */
+grupo('🔭 Una sola pasiva de +1 Rango: «Rango amplificado» (ex Vista de halcón, mismo id); quien tenía Largo alcance arcano pasa a tenerla');
+(() => {
+  prueba('la de fábrica: Rango amplificado (Shooter y Mago, distancia y mágico); no hay más Largo alcance arcano ni Vista de halcón', () => {
+    const r = PASIVAS_BASE.find(p => p.poolId === 'vista-de-halcon');
+    igual([r.nombre, r.etiquetas.includes('mago') && r.etiquetas.includes('shooter') && r.etiquetas.includes('mágico'), r.mods, PASIVAS_BASE.some(p => /largo alcance|halcón/i.test(p.nombre))],
+      ['Rango amplificado', true, [{stat: 'rng', val: 1}], false]);
+  });
+  prueba('los guardados se ponen al día: Vista de halcón → Rango amplificado; Largo alcance arcano → Rango amplificado; con las dos, una con dos copias', () => {
+    const a = [{nombre: 'Vista de halcón', poolId: 'vista-de-halcon', detalle: '+1 Rng (rango). ⚠ A revisar.', mods: [{stat: 'rng', val: 1}]}];
+    const b = [{nombre: 'Rango amplificado', poolId: 'largo-alcance-arcano', detalle: 'x', mods: [{stat: 'rng', val: 1}], jobCosto: 1}];
+    const c = [{nombre: 'Vista de halcón', mods: [{stat: 'rng', val: 1}]}, {nombre: 'Impulso'}, {nombre: 'Largo alcance arcano', mods: [{stat: 'rng', val: 1}]}];
+    const r = [Combatiente.pasivasAlDia(a), Combatiente.pasivasAlDia(b), Combatiente.pasivasAlDia(c), Combatiente.pasivasAlDia(c)];
+    igual([r, a[0].nombre, /llegan una casilla más lejos/.test(a[0].detalle), b[0].nombre, b[0].poolId, c.map(p => p.nombre + (p.compras ? ' ×' + p.compras : ''))],
+      [[1, 1, 2, 0], 'Rango amplificado', true, 'Rango amplificado', 'vista-de-halcon', ['Rango amplificado ×2', 'Impulso']]);
   });
 })();
 

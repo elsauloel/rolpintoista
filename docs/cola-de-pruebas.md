@@ -3683,7 +3683,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   jugador + GM a la vez, recarga a mitad del turno y jugador ausente que vuelve a los 6 s → una línea por turno (4 de 4); doble clic en ▶ Siguiente,
   tres veces → antes 2 líneas de cada cosa, ahora 1. Pruebas automáticas: 1365 en verde. La vuelta del mapa: «quedó igual».
 
-- **⬜ en cola — 🔭 Una sola pasiva de +1 Rango: se saca «Largo alcance arcano»** (dueño, 2026-11-25: «resolver que exista solamente una de más
+- **✅ hecho (2026-11-30: «Rango amplificado» en `comun/pasivas.js`, mismo id; `Combatiente.pasivasAlDia` pone al día a personajes, invocaciones y creeps —con las dos, una con ×2—; los creeps esenciales; el manual) — 🔭 Una sola pasiva de +1 Rango: se saca «Largo alcance arcano»** (dueño, 2026-11-25: «resolver que exista solamente una de más
   rango y punto… sirve para todo lo que es rango: hechizos, armas de rango, etcétera»). Queda **Vista de halcón** (+1 Rango, para todo); sacar
   Largo alcance arcano de las pasivas de fábrica (`comun/pasivas.js`); los personajes, invocaciones y creeps que la tengan, pasarlos a Vista de
   halcón (sin duplicar si ya la tienen); ajustar las etiquetas de Vista de halcón (Shooter y Mago; distancia y mágico) y el texto si hace falta.

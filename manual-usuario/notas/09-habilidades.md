@@ -84,7 +84,8 @@ Podés **comprar la misma pasiva varias veces** y los bonos se suman. El **tope 
 | **Regeneración** | +3 HP por turno |
 | **Voluntad de hierro** | Res. mental/CC |
 | **Percepción aumentada** | Te avisa de trampas cercanas ([[Trampas]]) |
-| **Ojo avizor**, **Vista de halcón** | Más visión |
+| **Ojo avizor** | Más visión |
+| **Rango amplificado** | +1 Rango: tus armas a distancia, tus hechizos y todo lo que tiene alcance llegan una casilla más lejos |
 | **Golpe fuerte**, **Puntería**, **Ojo crítico** | Más Daño, PdG, Crítico |
 | **Pies ligeros**, **Impulso** | Evasión, Nitros |
 | **Prisa** | +5 fijo al resultado de la tirada de Iniciativa: el dado no cambia (con Iniciativa 6 tirás 1d6+5). No te pone primero por sí sola: el orden lo decide el resultado |

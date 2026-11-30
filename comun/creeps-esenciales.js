@@ -259,16 +259,16 @@
     estrategia: 'Mago de control y movilidad. Decide dónde está cada uno: aparece, empuja con la Nova, atrae con el gancho y se va.'};
   esencial({...M4, nivel: 2, atrib: [9, 2, 6, 5, 14],   // (aprobado 2026-11-18: Lanza arcana, Largo alcance arcano; + Vincha de cuero de mula ánima y Polainas de cuero remendado)
     equipo: ['Varita del gancho', 'Brújula del baqueano', 'Chaleco de cuero', 'Zapatillas de lona', 'Vincha de cuero de mula ánima', 'Polainas de cuero remendado'],
-    habilidades: ['Parpadeo', 'Nova arcana', 'Lanza arcana'], pasivas: ['Largo alcance arcano']});
+    habilidades: ['Parpadeo', 'Nova arcana', 'Lanza arcana'], pasivas: ['Rango amplificado']});
   esencial({...M4, nivel: 3, atrib: [9, 2, 7, 6, 15],   // (aprobado 2026-11-18: Portal trampa; la Cabeza reducida de jíbaro, Buena, en lugar de la Brújula)
     equipo: ['Varita del gancho', 'Cabeza reducida de jíbaro', 'Chaleco de cuero', 'Zapatillas de lona', 'Vincha de cuero de mula ánima', 'Polainas de cuero remendado'],
-    habilidades: ['Parpadeo', 'Nova arcana', 'Lanza arcana', 'Portal trampa'], pasivas: ['Largo alcance arcano']});
+    habilidades: ['Parpadeo', 'Nova arcana', 'Lanza arcana', 'Portal trampa'], pasivas: ['Rango amplificado']});
   esencial({...M4, nivel: 4, atrib: [10, 2, 7, 6, 17],   // (aprobado 2026-11-18: Andanada arcana recosteada, 9 SP fijos; Puntería arcana; la Túnica del archivista, Buena, en lugar del Chaleco de cuero)
     equipo: ['Varita del gancho', 'Cabeza reducida de jíbaro', 'Túnica del archivista', 'Zapatillas de lona', 'Vincha de cuero de mula ánima', 'Polainas de cuero remendado'],
-    habilidades: ['Parpadeo', 'Nova arcana', 'Lanza arcana', 'Portal trampa', 'Andanada arcana'], pasivas: ['Largo alcance arcano', 'Puntería arcana']});
+    habilidades: ['Parpadeo', 'Nova arcana', 'Lanza arcana', 'Portal trampa', 'Andanada arcana'], pasivas: ['Rango amplificado', 'Puntería arcana']});
   esencial({...M4, nivel: 5, atrib: [10, 2, 8, 7, 18],   // (aprobado 2026-11-18: Intercambio arcano, en lugar de la Tormenta arcana del M3; las Botas de mensajero, Buenas, en lugar de las Zapatillas de lona; M4 completa)
     equipo: ['Varita del gancho', 'Cabeza reducida de jíbaro', 'Túnica del archivista', 'Botas de mensajero', 'Vincha de cuero de mula ánima', 'Polainas de cuero remendado'],
-    habilidades: ['Parpadeo', 'Nova arcana', 'Lanza arcana', 'Portal trampa', 'Andanada arcana', 'Intercambio arcano'], pasivas: ['Largo alcance arcano', 'Puntería arcana']});
+    habilidades: ['Parpadeo', 'Nova arcana', 'Lanza arcana', 'Portal trampa', 'Andanada arcana', 'Intercambio arcano'], pasivas: ['Rango amplificado', 'Puntería arcana']});
   esencial({linea: 'H1', nombre: 'Embestidor', rol: 'hibrido', rolTxt: 'melee', nivel: 1, atrib: [10, 7, 7, 7, 2],   // (2026-11-09, dueño: «bajale la fuerza»: Fue −1, Agi +1 → 7 No2, ataca y corre 3)
     equipo: ['Hacha de verdugo de pueblo', 'Chaleco de cuero', 'Anillo de Paso Fantasma'],
     habilidades: ['Carga que derriba', 'Takle'], consumibles: ['Pergamino grupal de Paso Fantasma'],
@@ -441,16 +441,16 @@
   // S4 Protector (niveles 2 en adelante, aprobados de a uno el 2026-11-19; en modo SP).
   esencial({...S4, nivel: 2, atrib: [10, 2, 6, 5, 13],   // (aprobado 2026-11-19: Coraza de púas, Largo alcance arcano; + Sombrero humectante y Polainas de cuero remendado)
     equipo: ['Varita de los pilares', 'Escudo de madera forrado en lienzo', 'Chaleco de cuero', 'Escarpines de piel de cururú', 'Sombrero humectante', 'Polainas de cuero remendado'],
-    habilidades: ['Potencia', 'Arrojo', 'Coraza de púas'], pasivas: ['Largo alcance arcano']});
+    habilidades: ['Potencia', 'Arrojo', 'Coraza de púas'], pasivas: ['Rango amplificado']});
   esencial({...S4, nivel: 3, atrib: [10, 2, 7, 5, 15],   // (aprobado 2026-11-19: Velo espejado; el Escudo de la guardia, Buena, en lugar del Escudo de madera)
     equipo: ['Varita de los pilares', 'Escudo de la guardia', 'Chaleco de cuero', 'Escarpines de piel de cururú', 'Sombrero humectante', 'Polainas de cuero remendado'],
-    habilidades: ['Potencia', 'Arrojo', 'Coraza de púas', 'Velo espejado'], pasivas: ['Largo alcance arcano']});
+    habilidades: ['Potencia', 'Arrojo', 'Coraza de púas', 'Velo espejado'], pasivas: ['Rango amplificado']});
   esencial({...S4, nivel: 4, atrib: [11, 2, 7, 6, 16],   // (aprobado 2026-11-19: Purificar, Recuperación mental; el Sombrero humectante bordado, Buena, en lugar del Sombrero)
     equipo: ['Varita de los pilares', 'Escudo de la guardia', 'Chaleco de cuero', 'Escarpines de piel de cururú', 'Sombrero humectante bordado', 'Polainas de cuero remendado'],
-    habilidades: ['Potencia', 'Arrojo', 'Coraza de púas', 'Velo espejado', 'Purificar'], pasivas: ['Largo alcance arcano', 'Recuperación mental']});
+    habilidades: ['Potencia', 'Arrojo', 'Coraza de púas', 'Velo espejado', 'Purificar'], pasivas: ['Rango amplificado', 'Recuperación mental']});
   esencial({...S4, nivel: 5, atrib: [11, 2, 8, 6, 18],   // (aprobado 2026-11-19: Tirar la bronca; el Jubón de cuero tachonado, Buena, en lugar del Chaleco de cuero; S4 completa)
     equipo: ['Varita de los pilares', 'Escudo de la guardia', 'Jubón de cuero tachonado', 'Escarpines de piel de cururú', 'Sombrero humectante bordado', 'Polainas de cuero remendado'],
-    habilidades: ['Potencia', 'Arrojo', 'Coraza de púas', 'Velo espejado', 'Purificar', 'Tirar la bronca'], pasivas: ['Largo alcance arcano', 'Recuperación mental']});
+    habilidades: ['Potencia', 'Arrojo', 'Coraza de púas', 'Velo espejado', 'Purificar', 'Tirar la bronca'], pasivas: ['Rango amplificado', 'Recuperación mental']});
   const D2 = {linea: 'D2', nombre: 'Tóxico', rol: 'debuffer', rolTxt: 'debuffer', consumibles: ['Polvo de adormidera'],
     estrategia: 'Debuffer. Envenena el aire: el grupo se tiene que mover o se pudre adentro.'};
   esencial({...D2, nivel: 1, atrib: [8, 2, 6, 5, 12],
@@ -481,10 +481,10 @@
     habilidades: ['Escalofrío', 'Robar el aliento', 'Sanguijuela', 'Mal de ojo'], pasivas: ['Puntería arcana']});
   esencial({...D3, nivel: 4, atrib: [10, 2, 8, 5, 17],   // (aprobado 2026-11-14: Disipar, Largo alcance arcano; el Sombrero humectante bordado, Buena, en lugar de la Vincha)
     equipo: ['Varita chupasangre', 'Grimorio gastado', 'Chaleco de cuero', 'Sombrero humectante bordado', 'Polainas de cuero remendado', 'Escarpines de piel de cururú'],
-    habilidades: ['Escalofrío', 'Robar el aliento', 'Sanguijuela', 'Mal de ojo', 'Disipar'], pasivas: ['Puntería arcana', 'Largo alcance arcano']});
+    habilidades: ['Escalofrío', 'Robar el aliento', 'Sanguijuela', 'Mal de ojo', 'Disipar'], pasivas: ['Puntería arcana', 'Rango amplificado']});
   esencial({...D3, nivel: 5, atrib: [10, 2, 9, 6, 18],   // (aprobado 2026-11-14: Maldición tormentosa; el Muñeco vudú, Buena, en lugar del Grimorio gastado)
     equipo: ['Varita chupasangre', 'Muñeco vudú', 'Chaleco de cuero', 'Sombrero humectante bordado', 'Polainas de cuero remendado', 'Escarpines de piel de cururú'],
-    habilidades: ['Escalofrío', 'Robar el aliento', 'Sanguijuela', 'Mal de ojo', 'Disipar', 'Maldición tormentosa'], pasivas: ['Puntería arcana', 'Largo alcance arcano']});
+    habilidades: ['Escalofrío', 'Robar el aliento', 'Sanguijuela', 'Mal de ojo', 'Disipar', 'Maldición tormentosa'], pasivas: ['Puntería arcana', 'Rango amplificado']});
   const D4 = {linea: 'D4', nombre: 'Control mental y ceguera', rol: 'debuffer', rolTxt: 'debuffer', consumibles: ['Polvo de adormidera'],
     estrategia: 'Debuffer. Te saca el control: te ciega, te abre la mente y te confunde. Con daño, para que no lo ignoren.'};
   esencial({...D4, nivel: 1, atrib: [9, 2, 6, 4, 12],

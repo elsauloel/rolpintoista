@@ -73,8 +73,9 @@ const PASIVAS_BASE = [
    detalle: 'Nadie te oye acercarte por la espalda (no es sigilo: se te ve): se te ve recién al quedar pegado, y no le das tiempo a darse vuelta. Atacar por la espalda te suma +1 PdG más (+2 en total). ⚙ Automatizado: el mapa no te hace oír a 3 casilleros y suma el PdG en el duelo.', mods: [{stat: 'pasossilenciosos', val: 1}]},
   {poolId: 'impulso', nombre: 'Impulso', jobCosto: 1, etiquetas: ['cualquiera', 'recursos'],
    detalle: '+1 No2 (nitros). ⚠ De las más fuertes para 1 Job: a revisar.', mods: [{stat: 'nitros', val: 1}]},
-  {poolId: 'vista-de-halcon', nombre: 'Vista de halcón', jobCosto: 1, etiquetas: ['shooter', 'distancia', 'ataque'],
-   detalle: '+1 Rng (rango). ⚠ A revisar.', mods: [{stat: 'rng', val: 1}]},
+  // 🔭 La única de +1 Rango (dueño, 2026-11-25): era «Vista de halcón» (el id queda); «Largo alcance arcano» se retiró (Combatiente.pasivasAlDia).
+  {poolId: 'vista-de-halcon', nombre: 'Rango amplificado', jobCosto: 1, etiquetas: ['shooter', 'mago', 'distancia', 'mágico', 'ataque'],
+   detalle: '+1 Rango: tus armas a distancia, tus hechizos y todo lo que tiene alcance llegan una casilla más lejos.', mods: [{stat: 'rng', val: 1}]},
   {poolId: 'punteria', nombre: 'Puntería', jobCosto: 1, etiquetas: ['warrior', 'asalto', 'shooter', 'cuerpo a cuerpo', 'distancia', 'ataque'],
    detalle: '+1 PdG (probabilidad de golpe).', mods: [{stat: 'pdg', val: 1}]},
   {poolId: 'ojo-critico', nombre: 'Ojo crítico', jobCosto: 1, etiquetas: ['asalto', 'shooter', 'warrior', 'cuerpo a cuerpo', 'distancia', 'ataque'],
@@ -161,8 +162,6 @@ const PASIVAS_BASE = [
    detalle: '+1 Ef.Esp (efecto especial).', mods: [{stat: 'dmgesp', val: 1}]},
   {poolId: 'mente-serena', nombre: 'Mente serena', jobCosto: 1, etiquetas: ['cualquiera', 'tanque', 'resistencias'],
    detalle: '+1 Res.Mt (resistencia mental).', mods: [{stat: 'resm', val: 1}]},
-  {poolId: 'largo-alcance-arcano', nombre: 'Largo alcance arcano', jobCosto: 1, etiquetas: ['mago', 'shooter', 'distancia', 'mágico', 'ataque'],
-   detalle: '+1 Rango (hasta dónde llegan tus armas a distancia y lo especial).', mods: [{stat: 'rng', val: 1}]},   // ex +1 Rango de casteo (2026-10-07)
   // Otros stats (fuera de los cinco atributos).
   {poolId: 'piel-curtida', nombre: 'Piel curtida', jobCosto: 1, etiquetas: ['tanque', 'warrior', 'cualquiera', 'defensa'],
    detalle: '+1 Defensa.', mods: [{stat: 'def', val: 1}]},

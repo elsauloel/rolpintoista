@@ -118,12 +118,36 @@ const Combatiente = (() => {
   const esPrisaVieja = p => esPrisa(p) && Array.isArray(p.mods) && p.mods.some(m => m && (m.stat === 'prisa' || m.stat === 'ini'));
   const modsPasiva = p => !p || !Array.isArray(p.mods) ? [] : esPrisaVieja(p)
     ? p.mods.map(m => m && m.stat === 'prisa' ? {stat: INI_FIJO, val: PRISA_INI * (n(m.val) || 1)} : m && m.stat === 'ini' ? {stat: INI_FIJO, val: n(m.val) || PRISA_INI} : m) : p.mods;
+  /* 🔭 Una sola pasiva de +1 Rango (dueño, 2026-11-25): «Vista de halcón» pasa a llamarse «Rango amplificado» (mismo id, `vista-de-halcon`) y sirve
+     para todo lo que tiene alcance; «Largo alcance arcano» se retiró: quien la tenía pasa a tener Rango amplificado (y si ya la tenía, le queda una
+     copia más: el mismo +1 que tenía). */
+  const RANGO_NOMBRE = 'Rango amplificado', RANGO_ID = 'vista-de-halcon';
+  const RANGO_DETALLE = '+1 Rango: tus armas a distancia, tus hechizos y todo lo que tiene alcance llegan una casilla más lejos.';
+  const nomNorm = p => String((p && p.nombre) || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  const esRango = p => !!p && (p.poolId === RANGO_ID || ['vista de halcon', 'rango amplificado'].includes(nomNorm(p)));
+  const esLargoAlcance = p => !!p && (p.poolId === 'largo-alcance-arcano' || nomNorm(p) === 'largo alcance arcano');
+  const comprasDe = p => Math.max(1, Math.floor(n(p && p.compras)) || 1);
   function pasivasAlDia(lista){
     let cambiadas = 0;
-    (Array.isArray(lista) ? lista : []).forEach(p => {
+    if(!Array.isArray(lista)) return 0;
+    lista.forEach(p => {
       if(!esPrisaVieja(p)) return;
       p.mods = modsPasiva(p).map(m => ({...m}));
       p.detalle = PRISA_DETALLE;
+      cambiadas++;
+    });
+    for(let i = lista.length - 1; i >= 0; i--){
+      const p = lista[i];
+      if(!esLargoAlcance(p)) continue;
+      const otra = lista.find(x => x !== p && esRango(x));
+      if(otra){ otra.compras = comprasDe(otra) + comprasDe(p); lista.splice(i, 1); }
+      else Object.assign(p, {poolId: RANGO_ID, nombre: RANGO_NOMBRE, detalle: RANGO_DETALLE});
+      cambiadas++;
+    }
+    lista.forEach(p => {
+      if(!esRango(p) || p.nombre === RANGO_NOMBRE) return;
+      p.nombre = RANGO_NOMBRE;
+      if(/^\+1 Rng \(rango\)/.test(String(p.detalle || ''))) p.detalle = RANGO_DETALLE;   // (el texto de fábrica; uno escrito a mano se respeta)
       cambiadas++;
     });
     return cambiadas;

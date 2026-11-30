@@ -106,6 +106,37 @@ function abrirVersionNuevaHab(it){
 // mismo que armar una habilidad custom de cero) en vez de 1 — es una skill sin auditar del todo por la mesa, no
 // una ya cerrada de una clase.
 let habClaseVista;
+/* 🧑 Paso 4 del diseño de clases (2026-11-30): «+ Habilidad» dice lo que cuesta cada clase según la del personaje (comun/clases-personaje.js):
+   la tuya ★ y las desbloqueadas 🔓 a 1, las demás (y Misceláneas) a 2; sin clase elegida, todo a 1 con el aviso. Adentro de una clase ajena,
+   el botón para desbloquearla (abre la ventanita de la cabecera, js/15-clases.js). */
+// «Te quedan 2.» / «Debés 4 de Job.» (en rojo).
+function jobRestoTxt(){ const r = jobBudget().resto; return r < 0 ? `<b style="color:var(--danger)">Debés ${fmt(-r)} de Job.</b>` : `Te quedan ${fmt(r)}.`; }
+const habClaseCosto = c => typeof ClasesPj === 'undefined' ? HAB_JOB_CLASE : ClasesPj.jobHab(S.meta, {habClase: c.id, job: true}).costo;
+function habClaseMenuTxt(){
+  const resto = jobRestoTxt();
+  if(typeof ClasesPj === 'undefined') return `Cualquier habilidad de clase cuesta 1 de Job. ${resto}`;
+  const pri = ClasesPj.principal(S.meta), ex = ClasesPj.extras(S.meta).map(ClasesPj.nombre);
+  if(!pri) return `Todavía no elegiste tu clase principal (arriba, en la cabecera): mientras, cada habilidad de clase cuesta <b>1 de Job</b> (Misceláneas, 2). ${resto}`;
+  return `Las de tu clase (<b>${esc(ClasesPj.nombrePrincipal(S.meta))}</b>)${ex.length ? ` y las de las clases que desbloqueaste (<b>${ex.map(esc).join(', ')}</b>)` : ''} cuestan <b>1 de Job</b>; las de otra clase, <b>2</b>. ${resto}`;
+}
+function habClaseBoton(c){
+  const n = habsDelPool(c.id).length, cant = n ? n + ' cargada' + (n === 1 ? '' : 's') : 'sin cargar';
+  const costo = habClaseCosto(c), pri = typeof ClasesPj !== 'undefined' && ClasesPj.principal(S.meta) === c.id;
+  const desb = !pri && typeof ClasesPj !== 'undefined' && ClasesPj.extras(S.meta).includes(c.id);
+  const marca = pri ? ' ★' : desb ? ' 🔓' : '', que = pri ? ' · tu clase' : desb ? ' · desbloqueada' : '';
+  return `<button type="button" class="opcion-btn${pri ? ' activa' : ''}" data-habclase-clase="${c.id}" ${n ? '' : 'disabled'}${desb ? ' style="border-color:var(--brass)"' : ''}>${esc(c.nombre)}${marca}<br><small>${cant}${que} · ${costo} de Job</small></button>`;
+}
+function habClaseAdentroTxt(clase){
+  const costo = habClaseCosto(clase), resto = ' ' + jobRestoTxt();
+  if(typeof ClasesPj === 'undefined') return `Cada una cuesta <b>${costo} de Job</b>.${resto}`;
+  const m = ClasesPj.jobHab(S.meta, {habClase: clase.id, job: true}).motivo, n = esc(clase.nombre);
+  if(m === 'tuya') return `Es tu clase: cada una cuesta <b>1 de Job</b>.${resto}`;
+  if(m === 'desbloqueada') return `Desbloqueaste ${n}: cada una cuesta <b>1 de Job</b>.${resto}`;
+  if(m === 'sin-clase') return `Cada una cuesta <b>1 de Job</b> mientras no elijas tu clase principal (arriba, en la cabecera).${resto}`;
+  if(m === 'miscelaneas') return `Misceláneas no es de ninguna clase: cada una cuesta <b>2 de Job</b>.${resto}`;
+  return `${n} no es tu clase: cada una cuesta <b>2 de Job</b>.${resto}<br>Si vas a usar varias, podés <b>desbloquear ${n}</b> (${ClasesPj.COSTO_DESBLOQUEO} de Job, se acuerda con el GM) y desde ahí te cuestan 1.
+    <button type="button" class="mini" data-clase-desb="${esc(clase.id)}" style="margin-left:6px">🔓 Desbloquear ${n}</button>`;
+}
 function abrirHabClase(claseId, yaLeido){
   // Lo subido se relee cada vez que se abre (y se redibuja al llegar): lo que subió otro aparece sin recargar.
   habClaseVista = claseId;
@@ -127,8 +158,8 @@ function abrirHabClase(claseId, yaLeido){
         <button type="button" class="opcion-btn" data-habclase-clase="_creep" ${deCreep.length ? '' : 'disabled'} title="Habilidades pensadas para creeps: pagan con cooldown, no con SP">🐾 De creep<br><small>${deCreep.length ? deCreep.length + ' · 2 de Job · usan cooldown' : 'ninguna subida'}</small></button>
       </div>
       <div class="cat-grouphead" style="margin-top:0"><span>Habilidad de clase</span></div>
-      <div class="hint" style="margin:6px 0">Cualquier habilidad de clase cuesta 1 de Job${S.meta.clase ? ` (tu clase: <b>${esc(S.meta.clase)}</b>)` : ''}.</div>
-      <div class="opcion-fila">${CLASES_SKILLS.map(c => { const n = habsDelPool(c.id).length; return `<button type="button" class="opcion-btn" data-habclase-clase="${c.id}" ${n ? '' : 'disabled'}>${esc(c.nombre)}${esMiClase(c) ? ' ★' : ''}<br><small>${n ? n + ' cargada' + (n === 1 ? '' : 's') : 'sin cargar'}</small></button>`; }).join('')}</div>`;
+      <div class="hint" style="margin:6px 0">${habClaseMenuTxt()}</div>
+      <div class="opcion-fila">${CLASES_SKILLS.map(c => habClaseBoton(c)).join('')}</div>`;
     return;
   }
   const listaCompleta = habsDelPool(claseId);
@@ -139,7 +170,7 @@ function abrirHabClase(claseId, yaLeido){
   $('#hab-clase-body').innerHTML = `
     <button type="button" class="btn ghost" data-habclase-volver="1" style="margin-bottom:10px">← Volver</button>
     ${deCreep ? `<div class="hint" style="margin-bottom:8px;color:#e0a040"><b>🐾 Creep · cooldown</b> — estas habilidades se armaron para creeps: pagan con <b>cooldown</b>, no con SP. En tu ficha no hay cooldown: si agregás una, ponele un costo en SP (✎ Editar).</div>` : ''}
-    <div class="hint" style="margin-bottom:8px">Cada una cuesta <b>${costo} de Job</b>${claseId === '_custom' ? ' — pool abierto de cualquiera, sin auditar del todo por la mesa' : ''}. Te quedan ${fmt(jobBudget().resto)}.</div>
+    <div class="hint" style="margin-bottom:8px">${clase ? habClaseAdentroTxt(clase) : `Cada una cuesta <b>${costo} de Job</b>${claseId === '_custom' ? ' — pool abierto de cualquiera, sin auditar del todo por la mesa' : ''}. ${jobRestoTxt()}`}</div>
     ${claseId === '_custom' ? `<div class="opcion-fila" style="margin-bottom:10px">
       <select id="pool-filtro-funcion" style="flex:1;min-width:140px">${'<option value="">Cualquier función</option>'}${FUNCION_TAGS.map(t => `<option value="${esc(t)}"${poolFiltroFuncion === t ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>
       <select id="pool-filtro-tipodano" style="flex:1;min-width:140px">${'<option value="">Cualquier tipo de daño</option>'}${TIPODANO_TAGS.map(t => `<option value="${esc(t)}"${poolFiltroTipoDano === t ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>

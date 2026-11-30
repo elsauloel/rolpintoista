@@ -43,6 +43,7 @@ let claseDesbElegida = '';
 function abrirDesbloquearClase(pre){
   claseDesbElegida = pre && !ClasesPj.esSuya(S.meta, pre) ? pre : '';
   pintarDesbloquearClase();
+  document.body.appendChild($('#scrim-clase-desb'));   // al frente (también si se abre desde «+ Habilidad»)
   $('#scrim-clase-desb').classList.add('open');
 }
 function pintarDesbloquearClase(){
@@ -54,7 +55,9 @@ function pintarDesbloquearClase(){
       return `<button type="button" class="opcion-btn${claseDesbElegida === x.id ? ' activa' : ''}" data-clase-desb-op="${esc(x.id)}" ${pri || ya ? 'disabled' : ''}>${esc(x.nombre)}${pri ? ' (la tuya)' : ya ? ' (ya la tenés)' : ''}</button>`;
     }).join('')}</div>`;
   const resto = jobBudget().resto;
-  $('#clase-desb-job').innerHTML = `Te quedan ${fmt(resto)} de Job${claseDesbElegida ? ` → quedarían <b${resto - c < 0 ? ' style="color:var(--danger)"' : ''}>${fmt(resto - c)}</b>${resto - c < 0 ? ' (en deuda)' : ''}` : ''}`;
+  const jobTxt = r => r < 0 ? `debés ${fmt(-r)}` : `te quedan ${fmt(r)}`;
+  const despues = resto - c;
+  $('#clase-desb-job').innerHTML = `Job: ${jobTxt(resto)}${claseDesbElegida ? ` → <b${despues < 0 ? ' style="color:var(--danger)"' : ''}>${despues < 0 ? `deberías ${fmt(-despues)} (en deuda)` : `te quedarían ${fmt(despues)}`}</b>` : ''}`;
   const ok = $('#clase-desb-ok');
   ok.disabled = !claseDesbElegida;
   ok.textContent = claseDesbElegida ? `Desbloquear ${ClasesPj.nombre(claseDesbElegida)}` : 'Desbloquear';
@@ -68,6 +71,7 @@ $('#clase-desb-ok').onclick = () => {
   if(!id || !ClasesPj.desbloquear(S.meta, id)) return;
   cerrarDesbloquearClase();
   clasesCambio();
+  if($('#scrim-hab-clase').classList.contains('open') && typeof abrirHabClase === 'function') abrirHabClase(habClaseVista, true);   // «+ Habilidad» abierto: con los costos nuevos
   const txt = `🔓 ${S.meta.nombre || 'Un personaje'} desbloqueó la clase ${ClasesPj.nombre(id)} (${ClasesPj.COSTO_DESBLOQUEO} de Job)`;
   toast(txt);
   try{ mesaLinea(txt, 'recordatorio'); }catch(e){}

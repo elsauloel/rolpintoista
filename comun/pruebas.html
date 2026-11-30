@@ -85,7 +85,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261127unico2"></script>
-<script src="ficha-acciones.js?v=20261129ataqhab"></script>
+<script src="ficha-acciones.js?v=20261130p344"></script>
 <script src="orden-turnos.js?v=20261130mismopaso"></script>
 <script src="ficha-mantenimiento.js?v=20261128sinmarca"></script>
 <script src="estado-preguntas.js"></script>
@@ -12087,6 +12087,16 @@ grupo('Invocar: la invocación aparece nueva, con la vida llena');
     a.hp = 10;   // la primera sigue en juego, lastimada: la segunda vez sale una copia, llena
     const b = FichaAcciones.invocacionDeHab(S, {invoca: {invId: 'a1'}});
     igual([b.copiaDe, b.hp, b.hpMax, S.invocaciones.length, a.hp], ['a1', 45, 45, 2, 10]);
+  });
+  prueba('🐝 P344 (b): una que murió se reúsa (la original primero), llena y sin estados alterados (quedan los permanentes); no se crea otra copia', () => {
+    const S = {invocaciones: [abeja()]};
+    const a = FichaAcciones.invocacionDeHab(S, {invoca: {invId: 'a1'}});
+    const b = FichaAcciones.invocacionDeHab(S, {invoca: {invId: 'a1'}});   // la copia (la original sigue en juego)
+    a.hp = 0; a.caida = true; a.estados = [{nombre: 'Veneno', turnos: 2, stacks: 3, activo: true}, {nombre: 'Vuela', volador: true, activo: true}];
+    b.hp = 0;
+    const c = FichaAcciones.invocacionDeHab(S, {invoca: {invId: 'a1'}});
+    const d = FichaAcciones.invocacionDeHab(S, {invoca: {invId: 'a1'}});
+    igual([c.id, c.hp, c.activa, !!c.caida, (c.estados || []).map(e => e.nombre), d.id === b.id, d.hp, S.invocaciones.length], ['a1', 45, true, false, ['Vuela'], true, 45, 2]);
   });
 })();
 

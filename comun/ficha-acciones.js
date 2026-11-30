@@ -1654,7 +1654,15 @@ const FichaAcciones = (() => {
     const plantilla = lista.find(i => i && i.id === c.invId);
     if(!plantilla) return {falta: true};
     const familia = [plantilla, ...lista.filter(i => i && i.copiaDe === plantilla.id)];
-    let inv = familia.find(i => i.activa === false);
+    /* 🐝 P344 (b) (dueño, 2026-11-25): una que MURIÓ (vida 0) también se reúsa, como una dormida, y vuelve como recién invocada de cero: vida y No2
+       llenos (InvCalculo.invocar) y sin ningún estado alterado (los que se van al volver a la vida, Combatiente.alVolver: quedan Vuela, lo del equipo…).
+       Así no se juntan copias muertas («… 3», «… 4»); vale también para la original. Primero la original, después sus copias, en orden. */
+    const caida = i => typeof Combatiente !== 'undefined' && Combatiente.estaCaido ? Combatiente.estaCaido(i.hp, i.hpMax) : num(i.hp) <= 0 && num(i.hpMax) > 0;
+    let inv = familia.find(i => i.activa === false || caida(i));
+    if(inv){
+      if(typeof Combatiente !== 'undefined' && Combatiente.alVolver) inv.estados = Combatiente.alVolver(inv.estados).quedan;
+      delete inv.caida;
+    }
     if(!inv){
       inv = structuredClone(plantilla);
       inv.id = uid();

@@ -3763,7 +3763,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   resiste con Agilidad contra 7 pero el charco que queda con Res.CC contra 7** (error probable: recomendado Agilidad en los dos). Dudas abiertas:
   1) Nube de veneno, si ya está envenenado y vuelve a fallar: (a) +3 stacks, (b) +1 stack como la Nube tóxica (recomendado), (c) vuelve a 3.
   2) Aceite (solo piso): ¿también en cada paso adentro (recomendado) y sin que lo frene la Suela gruesa (recomendado: la Suela es para daño del piso)?
-- **⬜ en cola — 🐝 Una invocación muerta se reúsa al invocarla de nuevo (P344 decidida, b)** (dueño, 2026-11-25): al volver a invocar, una copia
+- **✅ hecho (2026-11-30, `FichaAcciones.invocacionDeHab`) — 🐝 Una invocación muerta se reúsa al invocarla de nuevo (P344 decidida, b)** (dueño, 2026-11-25): al volver a invocar, una copia
   muerta (vida 0) se reúsa como hoy se reúsa una dormida, y vuelve **como recién invocada de cero**: vida y No2 llenos y **sin ningún estado alterado**.
   Así no se juntan copias muertas en la ficha («… 3», «… 4»). Vale también para la invocación original que murió.
 - **⬜ en cola (revisar) — 🐝 La copia de una invocación repite el nombre de otro token del mapa** (dueño, 2026-11-25: «me parece bien que lo pongas

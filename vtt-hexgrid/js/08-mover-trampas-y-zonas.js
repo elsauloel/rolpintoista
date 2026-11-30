@@ -899,7 +899,10 @@ function zonaQuienPublico(t, mayuscula){
   return nombreDe(t);
 }
 // 🙈 (P342 c) la Crónica «… está en <zona>» de uno escondido, solo para su bando (js/130, zonaOcultaSinc).
-const zonaMomentoAbrir = (el, t) => { const f = () => momentoAbrir({tipo: 'zona', icono: zonaIconoDe(el), titulo: `${zonaQuienPublico(t, true)} está en ${el.zonaNombre || 'la zona'}…`, estado: 'tirando', resuelve: fbUsuario.uid, datos: {centro: true}});
+// 🪟 (P428) Las tarjetas que abrió ESTA pantalla: las de la misma cuenta que no están acá y siguen «tirando» al entrar quedaron huérfanas (js/16).
+const zonaMomentosMios = new Set();
+const zonaMomentoAbrir = (el, t) => { const f = () => momentoAbrir({tipo: 'zona', icono: zonaIconoDe(el), titulo: `${zonaQuienPublico(t, true)} está en ${el.zonaNombre || 'la zona'}…`, estado: 'tirando', resuelve: fbUsuario.uid, datos: {centro: true}})
+    .then(id => { if(id) zonaMomentosMios.add(id); return id; });
   return typeof zonaOcultaSinc === 'function' ? zonaOcultaSinc(t, f) : f(); };
 /* ▶🔥 La zona como un renglón más de «▶ Empieza tu turno» (dueño, 2026-11-22, opción A: «esta superposición de menús no me gusta»). Antes, al empezar
    el turno de alguien parado en el Muro de fuego, salían dos carteles a la vez y encimados: «Empieza tu turno» y «Muro de fuego: le toca a…». Ahora,

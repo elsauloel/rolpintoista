@@ -2338,6 +2338,14 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   paraUid, pasos}`); js/16 `inicioTurnoMomento` lo muestra al centro de su dueño (o de quien tiene 🎮 el control) con «✔ Aplicar»;
   `inicioTurnoAplicar` lo aplica de verdad (`turnoDeToken`, misma clave: nunca dos veces); el GM, «▶ Aplicar por él» desde la Crónica; al
   pasar el turno, `inicioTurnoForzar` lo aplica si quedó pendiente. Un creep sigue como siempre (solo el GM).
+  **🏁 Con el combate terminado (2026-11-30, P428):** la vigencia es `OrdenTurnos.inicioVigencia` (comun/orden-turnos.js: '' / 'fin' = mapa en
+  narrativo u orden vacío / 'paso'); js/04 `inicioTurnoMotivo` (lo de la pantalla) e `inicioTurnoMotivoServidor` (lee modo e iniciativa en Firebase).
+  `inicioTurnoAplicar` (y el automático de js/140) primero mira en Firebase y, si no corresponde, `inicioCerrarMomento` (listo, `datos.noAplicado`,
+  `datos.motivo`); si corresponde, `inicioTomarMomento` (transacción esperando → aplicando: una sola pantalla; `inicioTurnoForzar` también lo toma).
+  js/16 `inicioRevisarVigentes` (desde escucharIniciativa y escucharModo): 'fin' cierra la ventana ya (`inicioCerrarVentana`, aviso corto, tarjetas
+  de sus zonas cerradas) y el GM cierra los que esperan en su Crónica; 'paso', a los 6 s si sigue sin aplicar. Al entrar, las tarjetas de zona de la
+  misma cuenta que siguen «tirando» y no abrió esta pantalla (`zonaMomentosMios`, js/08) se cierran. `TokensAuto.limpiarIniciativa` ya no vuelve el
+  `paso` a 0 (las marcas «mapa:paso» no se repiten entre combates).
 - **🧊 El hielo y el 💧 agua** (2026-10-17, dueño; `js/50-superficies.js`): una zona cuyo `zonaEstado` (JSON) lleva `superficie: 'hielo'` y
   `tiraPaso: true` (el «suelo congelado» de la Varita de la ventisca, `zonaQueda` con `inmediata`): quien está parado cuando aparece tira, y
   después **cada paso** sobre el hielo es una tirada (js/08 `zonaRevisarEntrada` → `zonaEncolar(el, t, pasos)`; el cartel tira una por paso y

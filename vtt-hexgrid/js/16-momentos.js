@@ -43,7 +43,9 @@ async function momentoActualizar(id, cambios){
 }
 function momentosEscuchar(){
   if(momentosEscucha || !fbDb || !fbUsuario || !fbMiembro) return;
+  let primera = true;   // la primera tanda: lo que ya había al entrar
   momentosEscucha = coleccionMomentos().orderBy('creado', 'desc').limit(20).onSnapshot(snap => {
+    const alEntrar = primera; primera = false;
     snap.docChanges().forEach(ch => {
       if(ch.type === 'removed') return;
       const d = ch.doc.data();
@@ -57,7 +59,12 @@ function momentosEscuchar(){
       // no veía nada y quedaba trabada): si es de la última media hora y le falta un paso, se vuelve a mostrar a quien le toque.
       const trampaPend = d.tipo === 'trampa' && d.estado !== 'listo' && Date.now() - ms < 30 * 60 * 1000;
       // ▶ Y el «Empieza tu turno» sin aplicar de esta pantalla (2026-11-23, cola: al recargar se perdían la ventana y el renglón de la zona).
-      if(ms < momentosDesde && d.tipo === 'inicio-turno' && inicioRecuperable(d, ms)){ inicioRecuperar(ch.doc.id, d); return; }
+      // 🪟 La tarjeta «X está en <zona>…» que esta cuenta dejó «tirando» antes de recargar (cola 2026-11-23, P428): la que la resolvía era la pantalla
+      // de antes (lo tenía en memoria); nadie más la iba a cerrar. Se cierra (si la zona sigue pendiente, se vuelve a ofrecer con su tarjeta nueva).
+      // (Por «lo que ya había al entrar» y no abierta acá, no por la hora: la del servidor y la de esta compu pueden no coincidir.)
+      if(alEntrar && d.tipo === 'zona' && d.estado === 'tirando' && fbUsuario && d.resuelve === fbUsuario.uid && !(typeof zonaMomentosMios !== 'undefined' && zonaMomentosMios.has(ch.doc.id))){ momentoActualizar(ch.doc.id, {estado: 'listo', resultado: '⟳ Quedó sin resolver: se recargó la pantalla'}); return; }
+      // (también lo que llegó en la primera tanda: si el reloj de esta compu va atrasado respecto del servidor, `ms` parecía de después de entrar)
+      if((ms < momentosDesde || alEntrar) && d.tipo === 'inicio-turno' && inicioRecuperable(d, ms)){ inicioRecuperar(ch.doc.id, d); return; }
       if(ms < momentosDesde && d.tipo === 'inicio-turno' && inicioMostrados.has(ch.doc.id)){ momentoRecibido(ch.doc.id, d); return; }   // (el recuperado: cuando el GM lo aplica o pasa el turno)
       // 😈 El aviso a quien atacó a alguien oculto que espera el final del turno y no se llegó a mostrar (js/130, P420): vuelve al recargar.
       const finPend = ms < momentosDesde && typeof ocultoFinRecuperable === 'function' && ocultoFinRecuperable(ch.doc.id, d, ms);
@@ -288,7 +295,7 @@ function inicioVentanaDibujar(id){
         titulo: !v.aplicado ? 'Primero «✔ Aplicar» lo del turno; después, la zona' : '', alClic: () => inicioZonaIr(id, k)}]});
   });
   const faltan = inicioFaltan(v);
-  const veredicto = v.aplicado === 'no' ? {tono: 'malo', grande: iv ? '⏱ YA NO ES SU TURNO' : '⏱ YA NO ES TU TURNO', chico: 'Cambió el orden de turnos: el inicio no se aplicó.'}
+  const veredicto = v.aplicado === 'no' ? inicioVeredictoNo(v.d, !!iv)
     : v.aplicado === 'gm' ? {tono: 'bueno', grande: '✔ YA SE APLICÓ', chico: (/solo al pasar el turno/.test(v.d.resultado || '') ? 'Se aplicó solo al pasar el turno.' : 'Lo aplicó el GM.')
         + (faltan.length ? ` Lo de la zona sigue pendiente: tiralo igual.` : '')}   // (con la zona ya tirada, sin «sigue pendiente»: cola 2026-11-23)
     : (!faltan.length && v.zonas.length === 1 && v.zonas[0].veredicto) ? v.zonas[0].veredicto : null;
@@ -351,6 +358,7 @@ setInterval(() => {
 function inicioTurnoMomento(id, d){
   const dt = d.datos || {};
   if(!dt.paraUid || dt.paraUid !== fbUsuario.uid) return false;
+  if(inicioCerradosSolos.has(id)) return true;   // 🏁 ya se cerró solo acá (P428): no vuelve a salir ni como aviso
   if(d.estado === 'esperando'){
     if(inicioMostrados.has(id)) return true;
     // (una zona de afuera resolviéndose con el cuadro del duelo abierto: la ventana espera a que termine, así no lo tapa)
@@ -369,17 +377,69 @@ function inicioTurnoMomento(id, d){
     if(dt.noAplicado && !inicioNoAplicadoVisto.has(id)){
       inicioNoAplicadoVisto.add(id);
       if(v){ v.aplicado = 'no'; v.d = d; inicioVentanaDibujar(id); }
-      else AvisoCombate.mostrar({clave: 'inicio-turno:' + id, icono: '▶', titulo: inicioTitulo(dt.tokenId), texto: '', soloBoton: true,
-        veredicto: {tono: 'malo', grande: inicioDeInvocacion(dt.tokenId) ? '⏱ YA NO ES SU TURNO' : '⏱ YA NO ES TU TURNO', chico: 'Cambió el orden de turnos: el inicio no se aplicó.'}, botones: [{texto: 'Entendido', alClic: () => AvisoCombate.cerrar()}]});
+      else if(dt.motivo !== 'fin') AvisoCombate.mostrar({clave: 'inicio-turno:' + id, icono: '▶', titulo: inicioTitulo(dt.tokenId), texto: '', soloBoton: true,
+        veredicto: inicioVeredictoNo(d, !!inicioDeInvocacion(dt.tokenId)), botones: [{texto: 'Entendido', alClic: () => AvisoCombate.cerrar()}]});   // (🏁 el combate terminó: alcanza con el aviso corto)
     }
     return true;
   }
+  // 🏁 Cerrado sin aplicar porque el combate terminó o el turno pasó (P428): la ventana se cierra sola, con un aviso corto.
+  if(d.estado === 'listo' && v && dt.noAplicado && !v.aplicado){ inicioCerrarVentana(id, dt.motivo || 'paso', false); return true; }
+  // ⏳ Otra pantalla lo está aplicando (el GM, P428): la ventana queda como está hasta que llegue el resultado.
+  if(d.estado === 'aplicando') return true;
   // Ya aplicado (por el GM, o solo al pasar el turno) con la ventana abierta acá: el mismo cartel, con lo que pasó; las zonas siguen con su botón.
   if(d.estado === 'listo' && v){
     if(!v.aplicado){ v.aplicado = dt.noAplicado ? 'no' : 'gm'; v.d = {...d, datos: {...dt, pasos: dt.pasos || (v.d.datos || {}).pasos || []}}; inicioVentanaDibujar(id); }
     return true;
   }
   return d.estado === 'listo' && inicioMostrados.has(id);
+}
+/* 🏁 Los carteles de turno se cierran solos cuando el combate termina o el turno ya no es suyo (2026-11-30, cola «El "Empieza tu turno" queda abierto
+   después de terminar el combate», P428). Antes, el cartel no escuchaba el orden ni el modo: con el orden vaciado y el mapa en narrativo seguía con
+   «✔ Aplicar» y, al tocarlo, le bajaba un turno a los estados (inicioTurnoVigente daba por vigente un turno sin orden). Ahora, cada vez que cambia el
+   orden de turnos o el modo del mapa (js/04 escucharIniciativa / escucharModo → inicioRevisarVigentes):
+   · el combate terminó (mapa en narrativo u orden vacío; «🏁 Finalizar combate» hace las dos cosas): la ventana sin aplicar se cierra ya, con el aviso
+     corto «El combate ya terminó», y el momento queda cerrado sin aplicar (también las tarjetas de sus zonas). La pantalla del GM cierra además los
+     que quedaron esperando de jugadores que no están (así no queda «▶ Aplicar por él»).
+   · el turno ya no es suyo: se espera un poco (al pasar el turno, la pantalla del GM lo aplica sola —inicioTurnoForzar— y eso llega primero); si
+     sigue sin aplicar, se cierra con «Ese turno ya pasó».
+   Si igual se llega a tocar «✔ Aplicar» (una pantalla atrasada), inicioTurnoAplicar lo vuelve a mirar en Firebase y no aplica nada. */
+function inicioVeredictoNo(d, inv){
+  const m = (d && d.datos && d.datos.motivo) || 'paso';
+  return m === 'fin' ? {tono: 'malo', grande: '🏁 EL COMBATE YA TERMINÓ', chico: 'El inicio no se aplicó.'}
+    : {tono: 'malo', grande: inv ? '⏱ YA NO ES SU TURNO' : '⏱ YA NO ES TU TURNO', chico: 'Ese turno ya pasó: el inicio no se aplicó.'};
+}
+function inicioCerrarVentana(id, motivo, escribir){
+  const v = inicioVentanas.get(id);
+  if(!v) return;
+  inicioCerradosSolos.add(id);
+  const clave = 'inicio-turno:' + id;
+  inicioVentanas.delete(id); inicioMostrados.delete(id);
+  if(AvisoCombate.abiertoClave() === clave) AvisoCombate.cerrar();
+  const txt = motivo === 'fin' ? '🏁 El combate terminó: la zona no se tiró' : '⏱ Ese turno ya pasó: la zona no se tiró';
+  v.zonas.forEach(z => { if(z.estado !== 'listo' && z.momentoP) Promise.resolve(z.momentoP).then(mid => mid && momentoActualizar(mid, {estado: 'listo', resultado: txt})); });
+  if(escribir) inicioCerrarMomento(id, motivo);
+  toast(`${motivo === 'fin' ? '🏁' : '⏱'} ${OrdenTurnos.INICIO_AVISO[motivo] || 'Ese turno ya pasó'}: «${inicioTitulo(v.tokenId)}» se cerró sin aplicar`);
+}
+const inicioCerradosSolos = new Set();
+const inicioPasoEspera = new Map();   // id → timer: el turno pasó, esperando que llegue el «se aplicó solo al pasar el turno»
+function inicioRevisarVigentes(){
+  if(typeof inicioTurnoMotivo !== 'function') return;
+  if(!(typeof escucharModo === 'function' && escucharModo.listo && typeof escucharIniciativa === 'function' && escucharIniciativa.listo)) return;   // (recién entra o cambió de mapa: todavía no sabe)
+  for(const [id, v] of [...inicioVentanas]){
+    if(v.aplicado) continue;
+    const motivo = inicioTurnoMotivo(v.tokenId, (v.d.datos || {}).clave);
+    if(motivo === 'fin'){ clearTimeout(inicioPasoEspera.get(id)); inicioPasoEspera.delete(id); inicioCerrarVentana(id, 'fin', true); }
+    else if(motivo === 'paso' && !inicioPasoEspera.has(id)) inicioPasoEspera.set(id, setTimeout(() => {
+      inicioPasoEspera.delete(id);
+      const w = inicioVentanas.get(id);
+      if(w && !w.aplicado && w.d.estado === 'esperando' && inicioTurnoMotivo(w.tokenId, (w.d.datos || {}).clave) === 'paso') inicioCerrarVentana(id, 'paso', true);
+    }, 6000));
+  }
+  // La pantalla del GM: los que siguen esperando en la Crónica (de un jugador que no está) se cierran al terminar el combate.
+  if(soyGM && typeof momentosFeed !== 'undefined') for(const [id, x] of momentosFeed){
+    const d = x && x.d, dt = (d && d.datos) || {};
+    if(d && d.tipo === 'inicio-turno' && d.estado === 'esperando' && !inicioVentanas.has(id) && inicioTurnoMotivo(dt.tokenId, dt.clave) === 'fin') inicioCerrarMomento(id, 'fin');
+  }
 }
 // ¿Esta pantalla maneja ese token y le va a salir su «Empieza tu turno»? (un personaje o una invocación; los creeps no tienen la ventana)
 function inicioTurnoTarjetaSobra(tokenId){
@@ -406,7 +466,11 @@ function inicioRecuperar(id, d, n){
   const listo = typeof iniciativaCargada !== 'undefined' && iniciativaCargada && (typeof escucharModo !== 'function' || escucharModo.listo === true);
   if(!listo){ if(num(n) < 30) setTimeout(() => inicioRecuperar(id, d, num(n) + 1), 1000); return; }
   const dt = d.datos || {};
-  if(typeof inicioTurnoVigente === 'function' && !inicioTurnoVigente(dt.tokenId, dt.clave)) return;   // ya no es su turno: lo aplica el pase de turno
+  if(typeof inicioTurnoVigente === 'function' && !inicioTurnoVigente(dt.tokenId, dt.clave)){   // ya no es su turno: lo aplica el pase de turno
+    // 🏁 …o el combate terminó mientras no estaba (P428): no vuelve, y el momento no queda esperando
+    if(typeof inicioTurnoMotivo === 'function' && inicioTurnoMotivo(dt.tokenId, dt.clave) === 'fin') inicioCerrarMomento(id, 'fin');
+    return;
+  }
   if(!inicioTurnoMomento(id, d)) return;
   if(typeof zonasAlEmpezarTurno === 'function') setTimeout(() => zonasAlEmpezarTurno(), 1500);   // (un respiro para que lleguen las zonas; una vez por token y ronda: zonaTurnoVisto)
 }

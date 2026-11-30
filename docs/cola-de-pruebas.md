@@ -3634,8 +3634,12 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   «Dejarlo pasar» → siguió hasta el final sin otro aviso. Con «Sí, disparar» no se probó (el disparo de vigilancia ya se probó solo).
   Sin preguntas nuevas.
 
-- **⬜ en cola (investigar a fondo) — ▶ El «Empieza tu turno» queda abierto después de terminar el combate, y al aplicarlo igual corre un inicio de
-  turno** (visto el 2026-11-24 en la prueba de caídas; dueño: «investigar a fondo el origen de este posible error»): al Jugador 1 le quedó abierto el
+- **✅ hecho (2026-11-30) — ▶ El «Empieza tu turno» queda abierto después de terminar el combate, y al aplicarlo igual corre un inicio de
+  turno** — **Origen:** el cartel no escuchaba el orden ni el modo del mapa, y «¿sigue siendo su turno?» daba por bueno un turno sin orden de turnos;
+  además, Finalizar combate volvía el paso a 0 (las marcas de turno se repetían entre combates). **Arreglo (P428):** al vaciar el orden, pasar a
+  narrativo o Finalizar combate, el cartel se cierra solo («🏁 El combate ya terminó…»); si el turno ya pasó, a los 6 s, «Ese turno ya pasó»; «Aplicar»,
+  «Aplicar por él» y el automático de 6 s miran en Firebase y no aplican nada; se aplica una sola vez (se «toma» el cartel); el paso ya no vuelve a 0.
+  Probado con clics antes (4 → 3 turnos) y después (queda en 4). Lo que falta: `docs/pruebas-en-el-mapa.md` (P428). Entrada original: (visto el 2026-11-24 en la prueba de caídas; dueño: «investigar a fondo el origen de este posible error»): al Jugador 1 le quedó abierto el
   cartel después de que el GM vació el orden y pasó a narrativo; al tocar «Aplicar» se le aplicó igual (le bajó un turno a sus estados). Buscar el
   origen (¿el cartel no se entera de que el combate terminó / el orden se vació?), ver si pasa con otros carteles de turno (la tarjeta de la Crónica
   que queda «tirando» tras recargar, ya en la cola) y arreglarlo: que al terminar el combate se cierren solos y no apliquen nada.
@@ -4190,8 +4194,11 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
      mochilas.
   3. **«Lo frena en parte su resistencia al fuego»** en vez de «lo frena su resistencia al fuego», en todos los textos donde aparezca («si dice "lo
      frena" se puede interpretar como que lo frena completamente»). El caso inmune sigue diciendo «es inmune».
-- **⬜ en cola — 🪟 La tarjeta de la Crónica «X está en <zona>…» queda «tirando» para siempre después de recargar** (visto en la prueba del
-  23/11): al recargar con una zona pendiente, la tarjeta de la Crónica no se cierra nunca. Que se cierre o se ponga al día sola.
+- **✅ hecho (2026-11-30, con el de «Empieza tu turno», P428 6) — 🪟 La tarjeta de la Crónica «X está en <zona>…» queda «tirando» para siempre después de recargar** (visto en la prueba del
+  23/11): al recargar con una zona pendiente, la tarjeta de la Crónica no se cierra nunca. Que se cierre o se ponga al día sola. **Origen:** la tarjeta la
+  cerraba solo la pantalla que la abrió (en memoria); al recargar nadie la cerraba. Ahora la pantalla nueva cierra las que dejó la de antes («⟳ Quedó sin
+  resolver: se recargó la pantalla») y la zona vuelve con su tarjeta nueva; al terminar el combate se cierran las del cartel. De paso, el cartel recuperado
+  ya no depende de que la hora de la compu coincida con la del servidor (con el reloj atrasado volvía sin el renglón de la zona). Probado con clics.
 - **⬜ en cola — Probar: 🔥 la resistencia 0 de un creep en la pantalla del GM** (2026-11-23, P300): el cartel de una zona sobre un creep sin resistencia,
   visto por el GM, tampoco la nombra; solo con la prueba automática (con clics se vio un personaje).
 - **⬜ en cola — Probar: 🔥 el renglón «le llegó fuera de su turno» con el texto final** (2026-11-23): con clics se vio con la primera redacción («se lo

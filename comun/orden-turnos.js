@@ -330,7 +330,27 @@ const OrdenTurnos = (() => {
     const n = String(o.nombre || '').trim();
     return o.como === 'nombre' && n ? `Es el turno de ${n}` : TURNO_GM;
   }
+  /* ▶ ¿Sigue vigente un inicio de turno? (2026-11-30, cola «El "Empieza tu turno" queda abierto después de terminar el combate», P428). El cartel
+     «▶ Empieza tu turno» guarda su `clave` («mapa:paso» del turno en que se abrió). Antes, sin orden de turnos se daba por vigente («no hay con qué
+     comparar») y, con el orden vaciado al terminar el combate, «✔ Aplicar» le bajaba un turno a los estados igual.
+     est = {modo, orden, turno, paso, libre} (el del mapa de la clave); `mapa` = el mapa al que corresponde `est` (si la clave es de otro mapa, no
+     se puede juzgar: vigente). → {vigente, motivo: '' | 'fin' (el combate terminó: mapa en narrativo u orden vacío) | 'paso' (ya no es su turno)}. */
+  const INICIO_AVISO = {fin: 'El combate ya terminó', paso: 'Ese turno ya pasó'};
+  function inicioVigencia(est, tokenId, clave, mapa){
+    const c = String(clave || ''), k = c.lastIndexOf(':');
+    const mapaC = k >= 0 ? c.slice(0, k) : '', paso = k >= 0 ? Number(c.slice(k + 1)) : NaN;
+    const si = {vigente: true, motivo: ''};
+    if(!est || (mapa !== undefined && mapaC && String(mapa) !== mapaC)) return si;
+    const orden = Array.isArray(est.orden) ? est.orden : [];
+    if(est.modo !== 'combate' || !orden.length) return {vigente: false, motivo: 'fin'};
+    const no = {vigente: false, motivo: 'paso'};
+    const lib = est.libre || null;
+    if(!orden.some(o => o && o.id === tokenId) && !(lib && (lib.id === tokenId || lib.vuelve === tokenId))) return no;
+    if(Number.isFinite(paso) && paso !== Math.round(num(est.paso))) return no;
+    const activo = (orden[Math.round(num(est.turno))] || {}).id;
+    return activo === tokenId || !!(lib && lib.vuelve === tokenId) ? si : no;
+  }
   return {turnoComo, turnoTexto, TURNO_GM, yaJugo, neto, mover, aplicar, intercambiar, costoToque, enCurso, marcasAlOrdenar, porIniciar, primero, SIN_INICIAR, pendientesRonda, ocupaLugar, entrarConTirada, cambiarValor, reubicarAlEmpezar,
-    MAREO_HASTA, mareoHasta, esMareoHasta, mareoSeVa, campoAlSumar, campoAlSacar, numeroAMano, sacado, conSacado, sinSacado, mezclarGuardado, estable};
+    MAREO_HASTA, mareoHasta, esMareoHasta, mareoSeVa, campoAlSumar, campoAlSacar, numeroAMano, sacado, conSacado, sinSacado, mezclarGuardado, estable, inicioVigencia, INICIO_AVISO};
 })();
 if(typeof window !== 'undefined') window.OrdenTurnos = OrdenTurnos;

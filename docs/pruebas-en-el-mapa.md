@@ -3985,3 +3985,12 @@ libre a un escondido, ⏭ Pasar de ronda cuando el primero es un escondido, un t
 - [ ] (2026-11-30, cola «👁 Alejarse en la mira…») **💍 + 👁 Bono de «quieto» y vigilancia, con «Sí, disparar»**: probado con clics el aviso del anillo
   primero, Cancelar y «Moverme igual» → «Dejarlo pasar». Falta: el vigilante que contesta «Sí, disparar» (el bono tiene que quedar perdido aunque
   no termine de moverse) y un creep con una Apuntada movido por el GM en la mira de un personaje en vigilancia (Shooter).
+
+## 🏁 «Empieza tu turno» con el combate terminado (2026-11-30, P428) — lo que falta con clics
+
+Probado con clics en «Prueba · General» (GM y Jugador 1): el cartel se cierra solo al vaciar el orden, al pasar el mapa a narrativo y con lo que hace
+«🏁 Finalizar combate» al terminar; «Aplicar» tocado igual en una pantalla atrasada no aplica nada; el «▶ Aplicar por él» del GM desaparece al vaciar
+el orden; recargar con una zona pendiente cierra la tarjeta vieja de la Crónica y, al terminar el combate, la nueva. **Falta:** el recorrido entero de
+«🏁 Finalizar combate» (con su reporte); la aplicación automática de los 6 s con un jugador ausente justo cuando termina el combate; el cierre por «Ese
+turno ya pasó» (orden cambiado con ▲▼ u Ordenar sin que nadie lo aplique); el «✅ Terminar turno» pedido por un jugador con el combate ya terminado; y
+dos pantallas de la misma cuenta abiertas a la vez con una zona pendiente (la tarjeta de la otra se cerraría al recargar una).

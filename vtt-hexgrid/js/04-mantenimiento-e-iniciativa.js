@@ -263,6 +263,7 @@ function escucharIniciativa(){
     iniciativaCargada = true;
     if(typeof sobrepesoIniRevisar === 'function') sobrepesoIniRevisar();   // ⚖ js/132: ¿alguien cambió de sobrepeso? (el GM acomoda su número)
     if(typeof mareoRevisarLuego === 'function') mareoRevisarLuego();   // 😵 js/135: ¿una mareada salió del orden? (el mareo se va)
+    if(typeof inicioRevisarVigentes === 'function') inicioRevisarVigentes();   // 🏁 ¿terminó el combate o pasó el turno? los «Empieza tu turno» abiertos se cierran (js/16, P428)
   }, err => console.error('Error escuchando la iniciativa:', err));
 }
 
@@ -1144,19 +1145,24 @@ async function inicioTurnoPendiente(tokenId, clave){
   return true;
 }
 // «✔ Aplicar» (su dueño) o «▶ Aplicar por él» (el GM): lo aplica de verdad y deja el momento con lo que pasó.
+// 🏁 (2026-11-30, cola «El "Empieza tu turno" queda abierto después de terminar el combate», P428) Antes de aplicar se mira en Firebase (no en lo que
+// tiene esta pantalla, que puede venir atrasada) si el combate sigue y si el turno sigue siendo suyo; y se «toma» el momento en una transacción
+// (esperando → aplicando): lo aplica una sola pantalla, una sola vez (además de la marca `inicioTurnoClave` de la ficha, la del Mantenimiento).
 const inicioAplicando = new Set();
 async function inicioTurnoAplicar(id, d, porGM){
   const dt = (d && d.datos) || {};
   if(inicioAplicando.has(id) || !dt.tokenId || !dt.clave) return;
   inicioAplicando.add(id);
+  let tomado = false;
   try{
-    // ⏱ Solo mientras siga siendo su turno (2026-11-03: con el orden cambiado —Ordenar, ▲▼, Limpiar— el cartel viejo quedaba con su «✔ Aplicar» y le
-    // aplicaba a Rockardo el inicio de un turno que ya no era el suyo). Si ya no lo es, se cierra sin tocar nada.
-    if(!inicioTurnoVigente(dt.tokenId, dt.clave)){
-      await momentoActualizar(id, {estado: 'listo', resultado: '⏱ Ya no es su turno: el inicio no se aplicó (cambió el orden de turnos)', 'datos.noAplicado': true});
-      if(!porGM) toast('Ya no es tu turno: el inicio no se aplicó');
+    const motivo = await inicioTurnoMotivoServidor(dt.tokenId, dt.clave);
+    if(motivo){
+      await inicioCerrarMomento(id, motivo);
+      toast(`${motivo === 'fin' ? '🏁' : '⏱'} ${OrdenTurnos.INICIO_AVISO[motivo]}: el inicio no se aplicó`);
       return;
     }
+    tomado = await inicioTomarMomento(id);
+    if(!tomado){ if(!porGM) toast('Ese inicio de turno ya se aplicó'); return; }
     const tp = tokens.get(dt.tokenId);
     if(dt.provocado && tp) provocadoAvisados.add(`${tp.fichaId}:${Math.round(num(iniciativa.paso))}`);   // 😤 ya estaba en este reporte
     await turnoDeToken(dt.tokenId, dt.clave, true);
@@ -1166,16 +1172,45 @@ async function inicioTurnoAplicar(id, d, porGM){
     const pasos = [...(dt.pasos || []).filter(x => !/^🌺 Estás malviajando/.test(x.titulo || '')), ...(mv ? [{titulo: mv.titulo, texto: mv.texto}] : []),
       {titulo: '✔ Aplicado', texto: `Ya se aplicó${porGM ? ' (lo aplicó el GM)' : ''}: los estados, la regeneración, la vida y los No2 quedaron como dice arriba.`}];
     await momentoActualizar(id, {estado: 'listo', resultado: `✔ Se aplicó el inicio de su turno${porGM ? ' (lo aplicó el GM)' : ''}${mv ? ' · ' + mv.resumen : ''}`, 'datos.pasos': pasos});
-  }catch(err){ console.error('No se pudo aplicar el inicio del turno:', err); toast('No se pudo aplicar el inicio del turno — mirá la consola'); }
+    tomado = false;
+  }catch(err){
+    console.error('No se pudo aplicar el inicio del turno:', err); toast('No se pudo aplicar el inicio del turno — mirá la consola');
+    if(tomado) momentoActualizar(id, {estado: 'esperando'});   // (no se llegó a aplicar entero: vuelve a esperar; la marca de la ficha no deja repetir lo hecho)
+  }
   finally{ inicioAplicando.delete(id); }
 }
-/* ¿Sigue vigente el inicio de turno de este token con esta clave («mapa:paso»)? Sí, si el paso del orden es el mismo y el turno es suyo (o es de un
-   turno libre que después vuelve a él). Sin orden de turnos o sin él en el orden, sí (no hay con qué comparar). */
-function inicioTurnoVigente(tokenId, clave){
-  if(!iniciativa.orden.length || !iniciativa.orden.some(o => o.id === tokenId)) return true;
-  const c = String(clave || ''), paso = Number(c.slice(c.lastIndexOf(':') + 1));
-  if(Number.isFinite(paso) && paso !== Math.round(num(iniciativa.paso))) return false;
-  return esSuTurno(tokenId) !== false || !!(iniciativa.libre && iniciativa.libre.vuelve === tokenId);
+/* ¿Sigue vigente el inicio de turno de este token con esta clave («mapa:paso»)? → '' (sí), 'fin' (el combate terminó: el mapa en narrativo o el orden
+   vacío) o 'paso' (ya no es su turno: cambió el paso o el orden). La regla: OrdenTurnos.inicioVigencia. Con lo que tiene esta pantalla. */
+function inicioTurnoMotivo(tokenId, clave){
+  return OrdenTurnos.inicioVigencia({modo: modoMapa, orden: iniciativa.orden, turno: iniciativa.turno, paso: iniciativa.paso, libre: iniciativa.libre}, tokenId, clave, mapaMostrado).motivo;
+}
+function inicioTurnoVigente(tokenId, clave){ return !inicioTurnoMotivo(tokenId, clave); }
+// Lo mismo, leyendo el modo y el orden del mapa de la clave en Firebase (una pantalla atrasada no aplica un turno que ya no es). Sin conexión, lo de acá.
+async function inicioTurnoMotivoServidor(tokenId, clave){
+  const c = String(clave || ''), mapa = c.slice(0, Math.max(0, c.lastIndexOf(':')));
+  if(!mapa || typeof fbDb === 'undefined' || !fbDb) return inicioTurnoMotivo(tokenId, clave);
+  const ruta = x => fbRutaCampana(mapa === MAPA_PRINCIPAL ? `mapa/${x}` : `mapas/${mapa}/estado/${x}`);
+  try{
+    const [m, i] = await Promise.all([fbDb.doc(ruta('modo')).get({source: 'server'}), fbDb.doc(ruta('iniciativa')).get({source: 'server'})]);
+    const ini = iniciativaLeer(i.exists ? i.data() : {});
+    return OrdenTurnos.inicioVigencia({modo: m.exists && m.data().modo === 'combate' ? 'combate' : 'narrativo', orden: ini.orden, turno: ini.turno, paso: ini.paso, libre: ini.libre}, tokenId, clave, mapa).motivo;
+  }catch(err){ console.error('No se pudo mirar si el turno sigue:', err); return inicioTurnoMotivo(tokenId, clave); }
+}
+// Toma el momento para aplicarlo (esperando → aplicando). → true si lo tomó esta pantalla.
+async function inicioTomarMomento(id){
+  const ref = coleccionMomentos().doc(id);
+  let ok = false;
+  await fbDb.runTransaction(async tx => { const s = await tx.get(ref); ok = false; if(!s.exists || s.data().estado !== 'esperando') return; tx.update(ref, {estado: 'aplicando'}); ok = true; });
+  return ok;
+}
+// Cierra sin aplicar un inicio que ya no corresponde (solo si sigue esperando). motivo: 'fin' | 'paso'.
+async function inicioCerrarMomento(id, motivo){
+  const ref = coleccionMomentos().doc(id);
+  const resultado = motivo === 'fin' ? '🏁 El combate ya terminó: el inicio no se aplicó' : '⏱ Ese turno ya pasó: el inicio no se aplicó';
+  try{
+    await fbDb.runTransaction(async tx => { const s = await tx.get(ref); if(!s.exists || s.data().estado !== 'esperando') return;
+      tx.update(ref, {estado: 'listo', resultado, 'datos.noAplicado': true, 'datos.motivo': motivo}); });
+  }catch(err){ console.error('No se pudo cerrar el inicio de turno:', err); }
 }
 // Al pasar el turno: si quedó sin aplicar, se aplica ahora (turnoDeToken no aplica dos veces la misma clave) y se cierra su momento.
 async function inicioTurnoForzar(tokenId, clave){
@@ -1184,7 +1219,7 @@ async function inicioTurnoForzar(tokenId, clave){
   try{
     const snap = await fbDb.collection(fbRutaCampana('momentos')).where('tipo', '==', 'inicio-turno').where('datos.clave', '==', clave).get();
     const pend = snap.docs.find(x => x.data().estado === 'esperando' && (x.data().datos || {}).tokenId === tokenId);   // el suyo (2026-11-03: antes, cualquiera con esa clave)
-    if(!pend) return;
+    if(!pend || !(await inicioTomarMomento(pend.id))) return;   // (otra pantalla lo está aplicando: lo termina ella)
     await turnoDeToken(tokenId, clave, true);
     await momentoActualizar(pend.id, {estado: 'listo', resultado: '✔ Se aplicó solo al pasar el turno (nadie lo había aplicado)'});
   }catch(err){ console.error('No se pudo cerrar el inicio de turno pendiente:', err); }
@@ -1532,6 +1567,7 @@ async function finTurnoDelJugador(id, d){   // la pantalla del GM (js/16 momento
   catch(err){ console.error('No se pudo tomar el fin de turno:', err); return; }
   if(!tomado) return;   // otra pantalla del GM ya lo pasó
   const esperado = iniciativa.libre ? iniciativa.libre.id : (iniciativa.orden[iniciativa.turno] || {}).id;
+  if(modoMapa !== 'combate' || !iniciativa.orden.length){ momentoActualizar(id, {estado: 'listo', resultado: '🏁 El combate ya terminó: no se pasó el turno.'}); return; }   // (P428)
   if(esperado !== dt.tokenId || num(dt.paso) !== num(iniciativa.paso)){ momentoActualizar(id, {estado: 'listo', resultado: 'Su turno ya había pasado.'}); return; }
   try{ await iniciativaSiguiente(); momentoActualizar(id, {estado: 'listo', resultado: 'El GM pasó el turno.'}); }
   catch(err){ console.error(err); momentoActualizar(id, {estado: 'listo', resultado: 'No se pudo pasar el turno: el GM lo pasa a mano.'}); }
@@ -1671,6 +1707,7 @@ function escucharModo(){
     renderIniciativa();
     renderPanel();
     pedirDibujo();
+    if(typeof inicioRevisarVigentes === 'function') inicioRevisarVigentes();   // 🏁 el mapa pasó a narrativo: el combate terminó (js/16, P428)
   }, err => console.error('Error escuchando el modo del mapa:', err));
 }
 

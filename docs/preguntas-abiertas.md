@@ -4249,3 +4249,27 @@ dentro del Muro de fuego del Mago · Piromante.
    que ya pega al empezar el turno (el Muro) no pegue al ponerse, para que no sean 3d4 + 2 de golpe. **Recomendación:** (a), y si el «×2» confunde, (b).
 
 **Dueño (2026-11-30), punto 1:** «cuando alguien es revelado y está a espaldas de alguien, a ese alguien sí le tiene que aparecer una notificación… en vez de oye pasos, "alguien apareció a tus espaldas", ¿darte vuelta? sí/no. Y cuando alguien sí se acerca caminando, independientemente de si está en sigilo… ahí sí debería ser "se oyen pasos"». A la cola.
+
+### P428 — 🏁 «Empieza tu turno» con el combate terminado: qué cuenta como «terminó» y qué se cierra solo (2026-11-30, Claude)
+
+Investigado de la cola (visto el 2026-11-24: al Jugador 1 le quedó abierto «▶ Empieza tu turno» después de que el GM vació el orden y pasó a narrativo, y
+al tocar «Aplicar» le bajó un turno a sus estados). Reproducido con clics en «Prueba · General»: con el orden vaciado, «✔ Aplicar» seguía y bajaba el
+estado de 4 a 3 turnos. **Origen:** el cartel no escuchaba el orden ni el modo del mapa, y la revisión de «¿sigue siendo su turno?» daba por bueno un
+turno **sin orden de turnos** («no hay con qué comparar»). Además, «Finalizar combate» volvía el paso de los turnos a 0: el turno 3 del combate
+siguiente tenía la misma marca que el 3 del anterior (ese inicio no se aplicaba, y un cartel viejo podía coincidir con uno nuevo). Se eligió lo
+recomendado (✅ aplicado, el dueño puede cambiarlo):
+
+1. **«El combate terminó» = el mapa en narrativo o el orden de turnos vacío** (Limpiar, el interruptor del modo, «🏁 Finalizar combate», que hace las dos
+   cosas). El cartel se cierra solo, con el aviso corto «🏁 El combate ya terminó: «Empieza tu turno» se cerró sin aplicar», y no aplica nada.
+2. **«↺ Reiniciar combate» de GM Tools no cierra nada por sí solo**: no toca el orden ni el modo del mapa (vuelve a 0 el contador de GM Tools, los
+   cooldowns y los No2 de los creeps). Si el turno del mapa sigue siendo de ese personaje, su inicio sigue valiendo. Si el GM quiere cerrar, vacía el
+   orden o pasa a narrativo. *(Si preferís que Reiniciar también los cierre, se agrega.)*
+3. **«Ese turno ya pasó»** (cambió el orden o el paso sin que nadie lo aplicara): se espera 6 s (al pasar el turno el GM lo aplica solo y eso llega
+   primero); si sigue sin aplicar, se cierra solo con ese aviso.
+4. **Si igual se toca «Aplicar»** (una pantalla atrasada), «Aplicar por él» o la aplicación automática de los 6 s: se mira en Firebase, no en lo que
+   tiene la pantalla; con el combate terminado o el turno pasado no se aplica nada (el automático, sin aviso).
+5. **Una sola vez:** además de la marca del Mantenimiento en la ficha (`inicioTurnoClave`, «mapa:paso»), el cartel se «toma» antes de aplicarlo
+   (esperando → aplicando): lo aplica una sola pantalla. Y el paso ya no vuelve a 0 al terminar el combate.
+6. **La tarjeta de la Crónica «X está en <zona>…» que quedaba «tirando»** (otra entrada de la cola, origen parecido: nadie la cerraba): al recargar, la
+   pantalla nueva cierra las que dejó la de antes («⟳ Quedó sin resolver: se recargó la pantalla»; si la zona sigue pendiente, sale con su tarjeta
+   nueva), y al terminar el combate se cierran las del cartel («🏁 El combate terminó: la zona no se tiró»).

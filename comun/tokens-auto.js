@@ -305,9 +305,15 @@ const TokensAuto = (() => {
      el combate»): lo mismo que el botón «Limpiar» del orden de turnos (vtt-hexgrid/js/04). Solo el fin del combate; el interruptor a mano no
      la toca (no se pidió). */
   function rutaIniciativa(mapaId){ return mapaId === MAPA_PRINCIPAL_ID || !mapaId ? 'mapa/iniciativa' : `mapas/${mapaId}/estado/iniciativa`; }
-  const INICIATIVA_VACIA = {orden: [], turno: 0, ronda: 1, paso: 0, actuaron: [], empezados: [], demoras: {}, ordenPendientes: [], mufas: {}, movidos: {}, iniciado: false};
-  function limpiarIniciativa(mapaId){
-    return fbDb.doc(fbRutaCampana(rutaIniciativa(mapaId))).set({...INICIATIVA_VACIA, actualizado: firebase.firestore.FieldValue.serverTimestamp()});
+  /* ▶ El `paso` (cuántos turnos pasaron en ese mapa) NO vuelve a 0 (2026-11-30, P428): es la marca de cada turno («mapa:paso») con la que el inicio
+     de turno se aplica una sola vez (`inicioTurnoClave` de la ficha). Si volvía a 0, el turno 3 del combate siguiente tenía la misma marca que el
+     turno 3 del anterior: ese inicio no se aplicaba, y un «Empieza tu turno» viejo podía coincidir con uno nuevo. El botón «Limpiar» tampoco lo toca. */
+  const INICIATIVA_VACIA = {orden: [], turno: 0, ronda: 1, actuaron: [], empezados: [], demoras: {}, ordenPendientes: [], mufas: {}, movidos: {}, iniciado: false};
+  async function limpiarIniciativa(mapaId){
+    const ref = fbDb.doc(fbRutaCampana(rutaIniciativa(mapaId)));
+    let paso = 0, ver = null;
+    try{ const d = await ref.get(); if(d.exists){ paso = Math.max(0, Math.round(Number(d.data().paso) || 0)); if(d.data().ver !== undefined) ver = Math.round(Number(d.data().ver) || 0) + 1; } }catch(e){}
+    return ref.set({...INICIATIVA_VACIA, paso, ...(ver !== null ? {ver} : {}), actualizado: firebase.firestore.FieldValue.serverTimestamp()});
   }
   // El mapa publicado (el que ven los jugadores) y si está en modo combate. → {mapaId, combate}
   async function publicadoEnCombate(){

@@ -85,7 +85,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261127unico2"></script>
 <script src="ficha-acciones.js?v=20261129ataqhab"></script>
-<script src="orden-turnos.js?v=20261130gmve"></script>
+<script src="orden-turnos.js?v=20261130fincomb"></script>
 <script src="ficha-mantenimiento.js?v=20261128sinmarca"></script>
 <script src="estado-preguntas.js"></script>
 <script src="asistente-estado.js"></script>
@@ -12824,6 +12824,41 @@ grupo('Empieza tu turno con la zona adentro');
     igual([b.m.mostrados.length, b.m.zonas], [0, 0]);
     const c = armarR(false, true); c.f.inicioRecuperar('m3', dd('esperando', 'yo'));   // el orden de turnos todavía no llegó: espera
     igual([c.m.mostrados.length, c.m.esperas, c.m.zonas], [0, 1, 0]);
+  });
+})();
+
+grupo('🏁 «Empieza tu turno» con el combate terminado: se cierra solo y no aplica nada (comun/orden-turnos.js inicioVigencia, vtt-hexgrid/js/04, js/16, js/140, comun/tokens-auto.js; P428)');
+(() => {
+  const V = OrdenTurnos.inicioVigencia;
+  const est = o => ({modo: 'combate', orden: [{id: 'a'}, {id: 'b'}], turno: 1, paso: 7, libre: null, ...o});
+  prueba('vigente: el mismo paso y es su turno; en un turno libre, el que lo vuelve a tener también', () => {
+    igual([V(est(), 'b', 'm:7', 'm'), V(est({libre: {id: 'a', vuelve: 'b'}}), 'b', 'm:7', 'm')].map(r => [r.vigente, r.motivo]), [[true, ''], [true, '']]);
+  });
+  prueba('el combate terminó: el mapa en narrativo o el orden vacío (antes, sin orden, se daba por vigente y «Aplicar» bajaba los estados)', () => {
+    igual([V(est({modo: 'narrativo'}), 'b', 'm:7', 'm'), V(est({orden: []}), 'b', 'm:7', 'm'), V(est({orden: [], modo: 'narrativo', paso: 0}), 'b', 'm:7', 'm')].map(r => r.motivo), ['fin', 'fin', 'fin']);
+  });
+  prueba('el turno ya pasó: otro paso, otro dueño del turno, o ya no está en el orden', () => {
+    igual([V(est({paso: 8}), 'b', 'm:7', 'm'), V(est({turno: 0}), 'b', 'm:7', 'm'), V(est({orden: [{id: 'a'}]}), 'b', 'm:7', 'm')].map(r => r.motivo), ['paso', 'paso', 'paso']);
+  });
+  prueba('la clave de otro mapa (el GM mirando otro): no se puede juzgar → vigente', () => {
+    igual(V(est({orden: []}), 'b', 'otro:7', 'm').vigente, true);
+    igual(V(null, 'b', 'm:7', 'm').vigente, true);
+  });
+  prueba('los avisos cortos', () => igual([OrdenTurnos.INICIO_AVISO.fin, OrdenTurnos.INICIO_AVISO.paso], ['El combate ya terminó', 'Ese turno ya pasó']));
+  prueba('en el código: «Aplicar», «Aplicar por él», el automático de 6 s y el pase de turno miran en Firebase y toman el momento una sola vez; los carteles se cierran solos', async () => {
+    const [t04, t16, t140, ta] = await Promise.all(['../vtt-hexgrid/js/04-mantenimiento-e-iniciativa.js', '../vtt-hexgrid/js/16-momentos.js', '../vtt-hexgrid/js/140-mant-ausentes.js', 'tokens-auto.js']
+      .map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
+    cierto(/async function inicioTurnoAplicar[\s\S]{0,700}await inicioTurnoMotivoServidor\(dt\.tokenId, dt\.clave\)[\s\S]{0,400}inicioCerrarMomento\(id, motivo\)[\s\S]{0,400}inicioTomarMomento\(id\)/.test(t04), 'Aplicar: primero mira, después toma');
+    cierto(/function inicioTurnoMotivo\(tokenId, clave\)\{[\s\S]{0,200}OrdenTurnos\.inicioVigencia\(\{modo: modoMapa/.test(t04), 'la regla común');
+    cierto(/get\(\{source: 'server'\}\)[\s\S]{0,300}OrdenTurnos\.inicioVigencia/.test(t04), 'leído en Firebase');
+    cierto(/estado !== 'esperando'\) return; tx\.update\(ref, \{estado: 'aplicando'\}\)/.test(t04), 'tomar el momento: esperando → aplicando');
+    cierto(/async function inicioTurnoForzar[\s\S]{0,600}inicioTomarMomento\(pend\.id\)/.test(t04), 'el pase de turno también lo toma');
+    cierto(/inicioTurnoMotivoServidor\(dt\.tokenId, dt\.clave\);\s*if\(motivo\)\{ await inicioCerrarMomento/.test(t140), 'el automático de 6 s');
+    cierto((t04.match(/inicioRevisarVigentes\(\)/g) || []).length >= 2 && /function inicioRevisarVigentes\(\)/.test(t16), 'al cambiar el orden y el modo, se revisan los carteles');
+    cierto(/motivo === 'fin'\)\{[^\n]*inicioCerrarVentana\(id, 'fin', true\)/.test(t16) && /setTimeout\(\(\) => \{[\s\S]{0,300}inicioCerrarVentana\(id, 'paso', true\)/.test(t16), 'fin: ya; turno pasado: después de esperar al pase de turno');
+    cierto(/d\.tipo === 'zona' && d\.estado === 'tirando' && fbUsuario && d\.resuelve === fbUsuario\.uid/.test(t16), 'la tarjeta de zona huérfana después de recargar');
+    cierto(!/paso: 0, actuaron/.test(ta) && /paso, \.\.\.\(ver !== null/.test(ta), 'limpiar el orden al terminar no vuelve el paso a 0');
+    cierto(/modoMapa !== 'combate' \|\| !iniciativa\.orden\.length\)\{ momentoActualizar\(id, \{estado: 'listo', resultado: '🏁 El combate ya terminó: no se pasó el turno\.'/.test(t04), 'el fin de turno pedido con el combate terminado');
   });
 })();
 

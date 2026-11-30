@@ -55,6 +55,9 @@ function mantAusenteInicioTurno(momentoId){
     try{
       const d = await coleccionMomentos().doc(momentoId).get();
       if(!d.exists || d.data().estado !== 'esperando') return;
+      // 🏁 (P428) El combate terminó o el turno ya pasó en estos 6 s: se cierra sin aplicar y sin avisar (nadie tocó nada).
+      const dt = d.data().datos || {}, motivo = await inicioTurnoMotivoServidor(dt.tokenId, dt.clave);
+      if(motivo){ await inicioCerrarMomento(momentoId, motivo); return; }
       await inicioTurnoAplicar(momentoId, d.data(), true);
     }catch(err){ console.error('No se pudo aplicar el inicio de turno de un ausente:', err); }
   }, (typeof FichaMantenimiento !== 'undefined' && FichaMantenimiento.AUSENTE_ESPERA_MS) || MANT_AUSENTE_ESPERA_MS);

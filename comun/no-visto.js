@@ -300,8 +300,22 @@ const NoVisto = (() => {
     return [...(x.libre ? [] : [{origen: comun, desde: 'oculta-pj:recordatorio', ficha}]),
       {origen: `🦶 ${n} se movió fuera de su turno${x.libre ? ', con 🦶 Mover libre' : ''} (escondido)`, desde: 'sinoculta-pj:recordatorio', ficha}];
   }
+  /* 👑 El GM siempre sabe quiénes son los jugadores (cola, aprobada el 2026-11-30; dueño: «el GM nunca deja de ver los nombres de los jugadores en la
+     tabla, porque el GM sí sabe lo que está pasando. Esconderlos de la tabla de turnos es solamente creeps para jugadores»). EL criterio, uno solo:
+     de un personaje (o una invocación de jugador) escondido, el GM ve siempre QUIÉN es —su fila del orden de turnos, su nombre en todos los avisos de
+     turno, su vida, sus estados y lo que le pasa al empezar o terminar su turno—; lo que no ve sin 👁 es DÓNDE está (token, casilla, rastro, «?»,
+     brillo) ni a quién le pegó mientras no se delate (eso sigue con `loVeElEscondido`). Los jugadores son todos de su bando: lo del turno de un
+     personaje escondido lo ven todos. Un creep escondido, como siempre (los jugadores no lo ven ni lo conocen hasta verlo).
+     · identidadALaVista({tipo, soyGM}) → ¿esta pantalla sabe quién es, aunque no sepa dónde está? (el GM, todos; un jugador, los personajes).
+     · marcaTurno(esc) → la marca de escondido para lo del turno (tarjetas de la Crónica, Mesa, «▶ Empieza tu turno», Provocado): la de un creep;
+       la de un personaje, null (lo ven todos).
+     · nombreEnOrden({tipo, oculto, conocido}) → ¿se lo nombra en lo del orden de turnos que ven todos? Un token o una fila que ocultó el GM, no; un
+       creep, si los jugadores ya lo conocen; un personaje, siempre. */
+  const identidadALaVista = o => !!o && (!!o.soyGM || o.tipo !== 'creep');
+  const marcaTurno = esc => esc && esc.tipo === 'creep' ? esc : null;
+  const nombreEnOrden = o => !!o && !o.oculto && (o.tipo === 'creep' ? !!o.conocido : true);
   // 📣 ¿Esta línea de la Mesa es de `nombre` (la escribe o lo nombra)? Para guardar los anuncios de un creep escondido hasta delatarlo (P264).
   const esDe =(nombre, quien, texto) => !!nombre && (String(quien || '').trim() === String(nombre).trim() || nombrados(String(texto || ''), [nombre]).length > 0);
-  return {permitirTurno, ALGUIEN, INCIERTA, hallar, nubeCortaVista, esDe, finTurnoMarca, finTurnoListo, ocultoExplica, FIN_SIN_ORDEN_MS, FIN_TOPE_MS, FIN_LIBRE_TOPE_MS, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, barridoAire, barridoAireCuando, BARRIDO_AIRE_PREGUNTA, barridoAireLinea, golpeRevela, cartelDueloOculto, segTxt, cuentaOcultoTxt, cuentaOcultoChip, escondidoParaRival, estadoNube, NUBE_NOMBRE, fueraDeTurnoMover};
+  return {identidadALaVista, marcaTurno, nombreEnOrden, permitirTurno, ALGUIEN, INCIERTA, hallar, nubeCortaVista, esDe, finTurnoMarca, finTurnoListo, ocultoExplica, FIN_SIN_ORDEN_MS, FIN_TOPE_MS, FIN_LIBRE_TOPE_MS, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, barridoAire, barridoAireCuando, BARRIDO_AIRE_PREGUNTA, barridoAireLinea, golpeRevela, cartelDueloOculto, segTxt, cuentaOcultoTxt, cuentaOcultoChip, escondidoParaRival, estadoNube, NUBE_NOMBRE, fueraDeTurnoMover};
 })();
 if(typeof window !== 'undefined') window.NoVisto = NoVisto;

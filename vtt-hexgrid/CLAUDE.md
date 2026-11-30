@@ -510,6 +510,13 @@ línea que se ejecuta **al cargar** (no adentro de una función) solo puede usar
   `iniTurnoAusente` pone arriba la fila `.ini-turno-ausente` «👑 Es el turno del GM» (al GM, «… de alguien escondido» para un personaje que no ve); la
   cabecera achicada dice lo mismo. js/29: `noVistoDecidir` pasa el contexto por `NoVisto.permitirTurno`, así «Es el turno de <creep conocido>» no se
   vuelve «acción incierta». Probado con clics en «Prueba · General»; lo que falta, en `docs/pruebas-en-el-mapa.md`.
+- **👑 El GM siempre ve a los jugadores en la tabla de turnos** (2026-11-30, cola, P426; reemplaza el «de alguien escondido» de arriba): de un personaje
+  (o invocación) escondido, el GM sin 👁 sabe **quién es** pero no **dónde está**. `renderIniciativa` ya no le saca la fila (`NoVisto.identidadALaVista`),
+  con 🥷 y el globo «Escondido: sabés quién es, no dónde está»; tocarla (`iniDondeNoSe`) no selecciona ni centra: avisa. Lo del turno usa
+  `escondidoTurnoDe` (js/29 = `NoVisto.marcaTurno(escondidoDe(…))`: solo un creep va marcado): `turnoDeQuien`, `turnoMarcar`, `turnoDeToken` (su reporte
+  en la Mesa, sin marca), `inicioTurnoPendiente`, Provocado, «Quedan N turnos sin jugar», «Es su turno» / «↩ Volver a…». Para nombrar en el orden
+  (Demora, Arrojo, pasar de ronda, turno libre, ➕ a mano, js/102): `nombreEnOrden(t, fila)` (js/29). Sin el 👁 sigue sin ver el token, la casilla,
+  el rastro, el anillo de su turno (`anunciarTurnoEnMapa`), su duelo o su área (P263). Probado con clics en «Prueba · General».
 - **🧰 Caja de herramientas** (`#toolkit`, `HERRAMIENTAS`, `renderToolkit`):
   barra vertical escondida a la izquierda del mapa; la pestaña del borde la
   abre y cierra deslizándola (abierta o no se recuerda en `localStorage`

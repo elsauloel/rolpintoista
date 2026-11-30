@@ -3658,7 +3658,7 @@ function demoraAviso(tokenId, caso, o){
   if(!t || typeof momentoAbrir !== 'function') return;
   o = o || {};
   const creep = t.tipo === 'creep', nombre = nombreDe(t);
-  const publico = !t.oculto && (creep ? creepConocido(t) : !enSigilo(t));
+  const publico = nombreEnOrden(t);   // 👑 un personaje escondido se nombra igual: el GM sabe quién es (js/29, 2026-11-30)
   const quien = publico ? nombre : 'Alguien';
   const k = Math.max(1, Math.round(num(o.lugares)) || 1), lug = `${k} lugar${k === 1 ? '' : 'es'}`;
   const por = o.por ? String(o.por) : '';
@@ -3701,7 +3701,7 @@ async function dueloAdelanto(tokenId, lugares){
   // ⏫ La misma animación que la Demora, para arriba (2026-11-05, dueño: «si hubiera algún efecto inverso a demora… debería aplicar la misma ruta de animación»).
   { const t = tokens.get(tokenId);
     if(t && typeof momentoAbrir === 'function'){
-      const publico = !t.oculto && (t.tipo === 'creep' ? creepConocido(t) : !enSigilo(t)), quien = publico ? nombreDe(t) : 'Alguien';
+      const publico = nombreEnOrden(t), quien = publico ? nombreDe(t) : 'Alguien';
       momentoAbrir({tipo: 'demora', icono: '⏫', titulo: `${quien} sube en el orden de turnos`, resultado: `Sube ${txt(i - j)}: ahora está ${j + 1}.º (estaba ${i + 1}.º).`,
         estado: 'listo', datos: {chico: true, demoraToken: tokenId, adelantoMovio: true}}); } }
   return {nota: `sube ${txt(i - j)} en el orden de turnos (${i + 1}.º → ${j + 1}.º)${i < iniciativa.turno ? ': ya jugó esta ronda, le sirve para la próxima' : ''}`};

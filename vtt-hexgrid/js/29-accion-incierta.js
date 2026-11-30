@@ -208,6 +208,17 @@ function escondidoDe(id, fila){
     aLaVista: tipo === 'creep' && soyGM ? visibleParaJugadores(t) : undefined});
   return esc ? {tipo, tokenId: id} : null;
 }
+/* 👑 Lo del TURNO de un escondido (cola, 2026-11-30: «el GM siempre ve a los jugadores en la tabla de turnos»): la marca solo si es un creep
+   (NoVisto.marcaTurno: de un personaje, el GM sabe quién es; dónde está, no). Para las tarjetas del cambio de turno, la Mesa del inicio y el fin
+   del turno, «▶ Empieza tu turno», Provocado, «Queda 1 turno sin jugar (…)» y «↩ Volver a…» (js/04). Lo de dónde está o a quién le pegó sigue con
+   `escondidoDe` / `escondidoLoVeo`. */
+const escondidoTurnoDe = (id, fila) => NoVisto.marcaTurno(escondidoDe(id, fila));
+// ¿Se lo nombra en lo del orden de turnos que ven todos? (la Demora, el Arrojo, pasar de ronda, el turno libre, sumar al orden; NoVisto.nombreEnOrden)
+function nombreEnOrden(t, fila){
+  if(!t) return false;
+  return NoVisto.nombreEnOrden({tipo: t.tipo === 'creep' ? 'creep' : 'pj', oculto: !!(t.oculto || (fila && fila.oculto)),
+    conocido: t.tipo === 'creep' && typeof creepConocido === 'function' && creepConocido(t)});
+}
 // Un momento marcado: ¿lo ve esta pantalla? (`escondido`: solo los que lo ven; `sinEscondido`: lo que les llega aparte a los que NO lo ven).
 function momentoEscondidoVer(d){
   const dt = (d && d.datos) || {}, e = dt.escondido || dt.sinEscondido;

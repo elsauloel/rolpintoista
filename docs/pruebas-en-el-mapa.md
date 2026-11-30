@@ -3976,3 +3976,9 @@ Sigilo, mirando la tabla, la Crónica y la Mesa del GM y del Jugador 1. Falta: l
 libre a un escondido, ⏭ Pasar de ronda cuando el primero es un escondido, un token o una fila que ocultó el GM (🙈), una invocación escondida, y el GM con
 👁 Revelar lo oculto prendido (tiene que ver el nombre del personaje escondido).
 
+- **👑 El GM ve a los jugadores escondidos en la tabla de turnos (2026-11-30, P426).** Probado con clics en «Prueba · General» (GM con el 👁 apagado,
+  Jugador 1, Jugador 2): Blanco J1 en Sigilo y con Veneno → el GM lo ve en la tabla con su nombre y 🥷; ⏬ el ▼ de Blanco J2 lo demora por debajo de J1 y
+  sale «Es el turno de Blanco J1» (Crónica y Mesa); «▶ Empieza el turno de Blanco J1» con «Aplicar por él» y, al aplicarlo J1, la línea del Veneno
+  (50 → 48) en la Mesa del GM; «↩ Volver a Blanco J1» (turno libre al Warrior); «Quedan 3 turnos sin jugar (Blanco J1, …)»; tocar su fila no centra la
+  vista; su token no se ve. **Falta:** un personaje invisible o adentro de una nube (no solo Sigilo); una invocación escondida; ▶ Iniciar combate
+  cuando el primero es un escondido; Provocado al empezar su turno; y el robo en Sigilo de un personaje a un creep (hoy abre el duelo a la vista: P426 5).

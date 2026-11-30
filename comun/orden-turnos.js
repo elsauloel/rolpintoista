@@ -312,25 +312,25 @@ const OrdenTurnos = (() => {
     return {datos, choques};
   }
   /* 👑 De quién es el turno, dicho igual en todos lados (2026-11-30, cola «Es el turno del GM», P425): la Crónica, la Mesa y la tabla de turnos.
-     `turnoComo({tipo: 'creep'|'pj', conocido, ocultoGM, escondido})` → cómo se lo dice a quien NO lo ve: 'nombre' | 'gm' | 'escondido'.
+     `turnoComo({tipo: 'creep'|'pj', conocido, ocultoGM})` → cómo se lo dice a quien NO lo ve: 'nombre' | 'gm'.
      Un creep que los jugadores ya conocen (lo vieron alguna vez: su fila no desaparece aunque se esconda) se nombra; uno que no conocen, o un token que
      el GM ocultó (o su fila 🙈), es «del GM» (sin decir si es por la niebla, por el sigilo o porque lo ocultó, ni cuál es). Un personaje escondido
-     (Sigilo, invisible, en una nube), para el GM que no lo ve: «de alguien escondido» (P407); sus aliados lo ven con su nombre.
-     `turnoTexto({como, nombre})` → «Es el turno de X» / «Es el turno del GM» / «Es el turno de alguien escondido» (sin nombre: «del GM»). */
+     (Sigilo, invisible, en una nube) se nombra siempre: sus aliados lo ven y el GM sabe quién es (cola «👑 El GM siempre ve a los jugadores en la
+     tabla de turnos», 2026-11-30, que reemplaza el «de alguien escondido» de P407 / P425; el criterio: NoVisto.identidadALaVista).
+     `turnoTexto({como, nombre})` → «Es el turno de X» / «Es el turno del GM» (sin nombre: «del GM»). */
   function turnoComo(o){
     o = o || {};
     if(o.ocultoGM) return 'gm';
     if(o.tipo === 'creep') return o.conocido ? 'nombre' : 'gm';
-    return o.escondido ? 'escondido' : 'nombre';
+    return 'nombre';
   }
-  const TURNO_GM = 'Es el turno del GM', TURNO_ESCONDIDO = 'Es el turno de alguien escondido';
+  const TURNO_GM = 'Es el turno del GM';
   function turnoTexto(o){
     o = o || {};
     const n = String(o.nombre || '').trim();
-    if(o.como === 'escondido') return TURNO_ESCONDIDO;
     return o.como === 'nombre' && n ? `Es el turno de ${n}` : TURNO_GM;
   }
-  return {turnoComo, turnoTexto, TURNO_GM, TURNO_ESCONDIDO, yaJugo, neto, mover, aplicar, intercambiar, costoToque, enCurso, marcasAlOrdenar, porIniciar, primero, SIN_INICIAR, pendientesRonda, ocupaLugar, entrarConTirada, cambiarValor, reubicarAlEmpezar,
+  return {turnoComo, turnoTexto, TURNO_GM, yaJugo, neto, mover, aplicar, intercambiar, costoToque, enCurso, marcasAlOrdenar, porIniciar, primero, SIN_INICIAR, pendientesRonda, ocupaLugar, entrarConTirada, cambiarValor, reubicarAlEmpezar,
     MAREO_HASTA, mareoHasta, esMareoHasta, mareoSeVa, campoAlSumar, campoAlSacar, numeroAMano, sacado, conSacado, sinSacado, mezclarGuardado, estable};
 })();
 if(typeof window !== 'undefined') window.OrdenTurnos = OrdenTurnos;

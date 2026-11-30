@@ -16,7 +16,7 @@ function ordenManoEsta(id){ return iniciativa.orden.some(o => o.id === id); }
 // ¿Los jugadores lo ven? (mismo criterio que la Demora, js/04)
 function ordenManoPublico(id){
   const t = tokens.get(id), o = iniciativa.orden.find(x => x.id === id);
-  return !!t && !t.oculto && !(o && o.oculto) && (t.tipo === 'creep' ? creepConocido(t) : !enSigilo(t));
+  return nombreEnOrden(t, o);   // 👑 un personaje escondido también (el GM sabe quién es; js/29, 2026-11-30)
 }
 // El token (personaje suelto de un jugador o creep) se puede marcar: las reglas dejan al GM escribir `iniciativa` en un creep y en un token sin ficha.
 function ordenManoMarcable(t){ return !!t && (t.tipo === 'creep' || !t.fichaId); }

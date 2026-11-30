@@ -1088,10 +1088,16 @@ versión parecida en más de una, es candidato a juntar.
 - **`orden-turnos.js`, guardar sin pisar** (2026-11-29): `OrdenTurnos.mezclarGuardado(base, mio, serv, {claves})` → `{datos, choques}`: lo que esta
   pantalla no tocó queda como en Firebase; los objetos clave por clave; `orden` fila por fila (por id; sumadas y sacadas de las dos); `turno` por
   QUIÉN lo tiene. Base null = solo cuentan `claves`. `OrdenTurnos.estable(v)` (JSON con las claves ordenadas). Lo usa `guardarIniciativa` (js/04).
-- **`orden-turnos.js`, de quién es el turno** (2026-11-30, P425): `OrdenTurnos.turnoComo({tipo, conocido, ocultoGM, escondido})` → 'nombre' | 'gm' |
-  'escondido' (cómo se le dice a quien NO lo ve) y `turnoTexto({como, nombre})` → «Es el turno de X» / «Es el turno del GM» / «Es el turno de alguien
-  escondido» (`TURNO_GM`, `TURNO_ESCONDIDO`). **El único texto del turno** para la Crónica, la Mesa y la tabla (vtt-hexgrid/js/04). En `no-visto.js`,
-  `NoVisto.permitirTurno(ctx, texto)`: un creep conocido nombrado tras «Es el turno de » cuenta como visible para ese texto (js/29).
+- **`orden-turnos.js`, de quién es el turno** (2026-11-30, P425): `OrdenTurnos.turnoComo({tipo, conocido, ocultoGM})` → 'nombre' | 'gm' (cómo se le
+  dice a quien NO lo ve) y `turnoTexto({como, nombre})` → «Es el turno de X» / «Es el turno del GM» (`TURNO_GM`). **El único texto del turno** para la
+  Crónica, la Mesa y la tabla (vtt-hexgrid/js/04). En `no-visto.js`, `NoVisto.permitirTurno(ctx, texto)`: un creep conocido nombrado tras «Es el turno
+  de » cuenta como visible para ese texto (js/29). **Desde el 2026-11-30 (P426) un personaje escondido se nombra siempre** (se fue «de alguien
+  escondido» y `TURNO_ESCONDIDO`).
+- **👑 `no-visto.js`, el GM sabe quiénes son los jugadores** (2026-11-30, cola, P426; dueño: «esconderlos de la tabla de turnos es solamente creeps para
+  jugadores»): el criterio común es **la identidad sí, la posición solo si lo ve**. `NoVisto.identidadALaVista({tipo, soyGM})` (el GM, de todos; un
+  jugador, de los personajes), `marcaTurno(esc)` (lo del turno de un escondido va marcado solo si es un creep; de un personaje, sin marca: lo ven todos)
+  y `nombreEnOrden({tipo, oculto, conocido})` (¿se lo nombra en lo del orden de turnos?). Lo de dónde está y a quién le pegó sigue con
+  `loVeElEscondido`. Los usa el mapa (vtt-hexgrid/js/29 `escondidoTurnoDe` / `nombreEnOrden`, js/04, js/13, js/102, js/136). Probado en `pruebas.html`.
 - **`orden-turnos.js`, ▶ Iniciar combate** (2026-11-20): `OrdenTurnos.enCurso(ini, modo)`, `marcasAlOrdenar(ini, modo)` (lo que guarda Ordenar),
   `porIniciar(ini)` (¿se muestra el botón?), `primero(orden, fuera)` (el primero que puede jugar) y `SIN_INICIAR`. Lo usa el mapa (js/04, js/86).
 - **`tokens-auto.js`, token suelto paso a paso** (2026-11-23): `sueltoNorm` devuelve además `{iniciativa, conVida, hpMax}`; `sueltoCampos(n, t0)` →

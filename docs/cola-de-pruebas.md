@@ -3575,7 +3575,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   «Prueba · General» (GM y Jugador 1, niebla prendida): Warrior a la vista, Rango sin conocer tras la niebla (del GM), Liviano en Sigilo ya conocido
   (con su nombre) y Blanco J2 en Sigilo (para el GM, «alguien escondido»; para J1, su nombre), dos rondas. Lo que falta: `docs/pruebas-en-el-mapa.md`.
 
-- **⬜ en cola (siguiente, aprobada 2026-11-30) — 👑 El GM siempre ve a los jugadores en la tabla de turnos, aunque estén escondidos** (dueño, 2026-11-24): «el GM nunca deja de
+- **✅ hecho (2026-11-30) — 👑 El GM siempre ve a los jugadores en la tabla de turnos, aunque estén escondidos** (dueño, 2026-11-24): «el GM nunca deja de
   ver los nombres de los jugadores en la tabla, porque el GM sí sabe lo que está pasando. Esconderlos de la tabla de turnos es solamente creeps
   para jugadores». O sea: un personaje (o invocación) escondido sigue apareciendo con su nombre en el orden de turnos del GM, aunque el ojo esté
   apagado; lo que el GM no sabe es **dónde** está (token, casilla, rastro). Revisar y deshacer lo que hoy lo esconde de la tabla y de los textos
@@ -3583,7 +3583,15 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   de Iniciar combate / Demorar / Pasar de ronda, P263 y lo del 2026-11-24 en «escondido y ▶ Iniciar combate…»). Preguntarle antes, con ejemplos,
   qué más del escondido puede ver el GM (p. ej. lo de su inicio de turno: estados, vida) y qué no (dónde está, a quién le pegó si no se delató).
   Con esto P325 probablemente deja de hacer falta.
-- **⬜ en cola (revisar en detalle con el dueño) — Responder P325: demorar cuando el que sigue es un escondido** (dueño, 2026-11-24: «ponela para
+  **Hecho (2026-11-30):** un solo criterio común (`NoVisto.identidadALaVista` / `marcaTurno` / `nombreEnOrden`, comun/no-visto.js): del personaje (o
+  invocación) escondido el GM ve siempre quién es; dónde está, solo si lo ve. La tabla del GM lo muestra con su nombre y 🥷 (tocar la fila no lo
+  selecciona ni centra la vista: avisa «sabés quién es, pero no dónde está»); «Es el turno de Blanco J1» en la Crónica y la Mesa (se fue «de alguien
+  escondido»), «↩ Volver a Blanco J1», «Quedan N turnos sin jugar (Blanco J1, …)», las tarjetas de Iniciar combate / Demorar / Pasar de ronda, su
+  inicio y fin de turno (veneno, regeneración, vida) y «▶ Empieza el turno de Blanco J1» con «Aplicar por él». Sigue sin ver su token, su casilla, su
+  rastro, el anillo de su turno, ni el duelo o el área de un escondido. Los creeps para los jugadores, igual. P325 ✅ (el ⏬ del GM ya funciona). Dudas y
+  lo que queda (una pista por zona, el robo en Sigilo): P426. Probado con clics en «Prueba · General» (GM, Jugador 1, Jugador 2); lo que falta, en
+  `docs/pruebas-en-el-mapa.md`.
+- **✅ resuelta (2026-11-30, por la entrada de arriba: el GM ve la fila del escondido y el ▼ funciona) — Responder P325: demorar cuando el que sigue es un escondido** (dueño, 2026-11-24: «ponela para
   revisar en la cola bien en detalle porque no la termino de entender»). Explicarla con un ejemplo paso a paso (quién juega, qué botón, qué pasa).
   Ver primero la entrada de arriba (el GM ve a los escondidos en la tabla), que quizás la resuelve sola.
 

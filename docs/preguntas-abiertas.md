@@ -2679,7 +2679,12 @@ para ajustar los turnos de los estados (como GM Tools, que también tiene las fi
 **✅ Decidido (dueño, 2026-11-30): la recomendación** (queda así).
 
 
-### P325 — 🙈 El GM sin 👁 no puede demorar al que juega por debajo de un escondido (2026-11-24, Claude)
+### ✅ P325 — 🙈 El GM sin 👁 no puede demorar al que juega por debajo de un escondido (2026-11-24, Claude)
+
+**✅ Resuelta por la cola «👑 El GM siempre ve a los jugadores en la tabla de turnos» (2026-11-30):** el GM ve la fila del personaje escondido
+(con su nombre y 🥷) aunque tenga el 👁 apagado, así que el ▼ del que juega se aprieta y lo demora por debajo del escondido como con cualquiera.
+Probado con clics: Blanco J2 jugando, Blanco J1 en Sigilo justo abajo; el GM aprieta ▼ y «Es el turno de Blanco J1». Ver P426.
+
 Probando ⏬ Demorar con un escondido (cola de pruebas): con Blanco J2 jugando y Blanco J1 (en Sigilo) justo abajo, el GM con el 👁 apagado no ve la
 fila de J1, así que el ▼ de J2 queda apagado: no puede demorarlo. Con el 👁 prendido sí puede (y ahí ve todo). Si lo hace, las tarjetas salen bien
 (el GM ve «Pasa el turno» sin nombre). Es lo mismo que pasa con cualquier cosa del orden que el GM no ve.
@@ -4186,6 +4191,7 @@ combate, ⏭ Pasar de ronda, la demora con ▼ y la vuelta de un turno libre). S
    desde el 2026-10-09). La Mesa y la Crónica ya no lo cambian por «🎭 Alguien está realizando una acción incierta» en esa frase (`NoVisto.permitirTurno`).
    **Alternativa:** «Es el turno del GM» también ahí.
 3. **Un personaje escondido** → sus aliados lo ven normal («Es el turno de Blanco J2»); el GM sin 👁 ve «Es el turno de alguien escondido» (como P407).
+   **Reemplazado el 2026-11-30 (P426):** el GM ve su nombre («Es el turno de Blanco J1») y su fila en la tabla.
    Lo del GM que ve a los jugadores en la tabla aunque estén escondidos es otra entrada de la cola (no se tocó).
 4. **La Mesa dice de quién es el turno en cada turno** (antes solo al iniciar el combate): una línea «▶ Es el turno de X» (con «Ronda N · » al empezar
    la ronda); cuando unos lo ven y otros no, dos líneas marcadas (cada uno ve la suya). **Alternativa:** sin línea en la Mesa (solo Crónica y tabla).
@@ -4194,4 +4200,27 @@ combate, ⏭ Pasar de ronda, la demora con ▼ y la vuelta de un turno libre). S
 6. **La tabla**: si a quien le toca no está en la lista de esa pantalla, arriba de todo una fila «👑 Es el turno del GM» (o «… de alguien escondido»),
    resaltada como la del turno; achicada, la cabecera dice lo mismo («⚔ Es el turno de X» con uno a la vista). No dice cuántos hay escondidos (es una sola
    fila, siempre igual); lo que sí se nota es que pasan varios turnos seguidos del GM.
+
+
+### P426 — 👑 El GM siempre ve a los jugadores en la tabla de turnos, aunque estén escondidos: lo que se eligió (2026-11-30, Claude)
+
+Programado a pedido del dueño (cola, aprobada el 2026-11-30; dueño: «el GM nunca deja de ver los nombres de los jugadores en la tabla, porque el GM sí
+sabe lo que está pasando. Esconderlos de la tabla de turnos es solamente creeps para jugadores»). El criterio, uno solo: **del personaje (o la invocación
+de un jugador) escondido, el GM ve siempre quién es; dónde está, solo si lo ve** (o con el 👁). Reemplaza el «Es el turno de alguien escondido» de P407 y
+P425 (3 y 6) y resuelve P325. Se eligió lo recomendado:
+1. **Lo que ve el GM**: la fila del orden de turnos con el nombre y un 🥷 («Escondido: sabés quién es, no dónde está»), «Es el turno de Blanco J1» en la
+   Crónica y la Mesa, «↩ Volver a Blanco J1», «Quedan N turnos sin jugar (Blanco J1, …)», las tarjetas de Iniciar combate / Demorar / Pasar de ronda, lo
+   del inicio y el fin de su turno (veneno, regeneración, la vida que le queda) y «▶ Empieza el turno de Blanco J1» con «▶ Aplicar por él».
+   **Alternativa:** que lo del inicio de turno (los estados, la vida) siguiera solo para sus aliados.
+2. **Tocar la fila del escondido** no lo selecciona ni centra la vista (diría dónde está): sale «🥷 Blanco J1 está escondido: sabés quién es, pero no
+   dónde está». **Alternativa:** que la fila no se pueda tocar.
+3. **Sigue escondido para el GM**: el token, la casilla, el rastro, el anillo que late al empezar su turno, el duelo o el área de un escondido (P263) y a
+   quién le pegó. La marca «?» de donde se lo vio por última vez sigue como antes (se esconde a la vista: el GM lo vio entrar en sigilo ahí).
+4. **Pista de dónde está, que queda** (para que el dueño decida): si al empezar su turno una zona de un creep le pega «a un personaje oculto» (P326), ahora
+   el GM sabe de quién es el turno y puede deducir que está en esa zona. **Recomendación:** dejarlo así (P326 ya eligió ese punto medio).
+5. **Atacar desde el Sigilo sin delatarse**: con un ataque o una habilidad contra un rival, el personaje sale del sigilo (js/109), así que ese caso no
+   existe. La excepción es el robo (Bolsillo ajeno): un personaje que le roba a un creep estando en Sigilo abre el duelo a la vista de todos (el GM lo
+   ve con el nombre y sabe que está pegado al creep). **Recomendación:** revisarlo aparte, si el dueño quiere que ese robo sea a escondidas para el GM
+   (como el robo de un creep a un jugador). No se tocó.
+6. **Lo de los creeps para los jugadores** no cambió: un creep que no conocen o que el GM ocultó sigue siendo «Es el turno del GM».
 

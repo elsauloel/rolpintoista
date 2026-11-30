@@ -12,7 +12,7 @@
    'esperandoGM') que la pantalla del GM toma (js/16 → ordenPedidoDelGM). Lo que queda para la ronda que viene y la Mufa, en el documento de la
    iniciativa: `ordenPendientes` [{tipo: 'sube', id, n, por} | {tipo: 'cambio', a, b, por}], `ordenUsados` {ronda, ids}, `mufas` {portador: {de, esp, por}}. */
 
-const ordenNombre = id => { const t = tokens.get(id); return !t ? 'alguien' : (!t.oculto && (t.tipo === 'creep' ? creepConocido(t) : !enSigilo(t))) ? nombreDe(t) : 'Alguien'; };
+const ordenNombre = id => { const t = tokens.get(id); return !t ? 'alguien' : nombreEnOrden(t) ? nombreDe(t) : 'Alguien'; };   // 👑 un personaje, siempre (js/29)
 const ordenEstadoActual = () => ({orden: iniciativa.orden.map(o => o.id), turno: iniciativa.libre ? -1 : iniciativa.turno, actuaron: iniciativa.actuaron || []});
 const ordenUsadosRonda = () => (iniciativa.ordenUsados && num(iniciativa.ordenUsados.ronda) === num(iniciativa.ronda)) ? (iniciativa.ordenUsados.ids || []) : [];
 // El orden con los objetos de siempre ({id, valor, oculto}), a partir de la lista de ids.

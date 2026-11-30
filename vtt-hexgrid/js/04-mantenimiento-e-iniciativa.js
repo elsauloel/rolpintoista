@@ -422,7 +422,7 @@ async function iniciativaDemorarTurno(orden, demoradoId, sigId){
   await inicioTurnoForzar(demoradoId, `${mapaFin}:${pasoFin}`);   // si no había tocado «Aplicar» al empezar, se aplica ahora (su turno ya empezó)
   const empezados = [...new Set([...(iniciativa.empezados || []), demoradoId])];
   if(!await guardarIniciativa({orden: ordenSerial(orden), turno: iniciativa.turno, paso: pasoFin + 1, empezados})) return;
-  const publico = id => { const t = tokens.get(id), o = orden.find(x => x.id === id); return !!t && !t.oculto && !(o && o.oculto) && (t.tipo === 'creep' ? creepConocido(t) : !enSigilo(t)); };
+  const publico = id => nombreEnOrden(tokens.get(id), orden.find(x => x.id === id));   // 👑 un personaje, siempre (js/29)
   const nomDem = publico(demoradoId) ? nombreDe(tokens.get(demoradoId)) : '', nomSig = publico(sigId) ? nombreDe(tokens.get(sigId)) : '';
   mesaLinea(`⏬ ${nomDem || 'Alguien'} demora su turno y juega justo después`, 'recordatorio');
   // 🙈 (2026-11-23) Si al que le toca está escondido: su tarjeta, con su nombre, solo para los que lo ven (js/29); a los demás, la suya aparte.
@@ -631,7 +631,7 @@ async function iniciativaSiguiente(o){
   const sig = (ordenRonda || reubicarIds.length ? ordenFin[turnoFin] : orden[i]) || {id: ''};   // (la ronda nueva pudo reacomodar el orden: js/102, ⚖ js/132)
   const tSig = tokens.get(sig.id);
   // A quién se nombra (2026-10-09): un creep, si los jugadores ya lo conocen (js/29); un personaje, si no está en sigilo.
-  const publico = (o, t) => !!t && !t.oculto && !(o && o.oculto) && (t.tipo === 'creep' ? creepConocido(t) : !enSigilo(t));
+  const publico = (o, t) => nombreEnOrden(t, o);   // 👑 (2026-11-30) un personaje escondido también: el GM sabe quién es (js/29)
   // 🙈 (2026-11-23) Si al que le toca está escondido, su tarjeta lo nombra igual y va marcada: la ven solo los que lo ven (su bando, el GM con 👁).
   // 👑 (2026-11-30, P425) A los que no lo ven les llega aparte «Es el turno del GM» (o «de <creep>», si ya lo conocen), en todos los turnos.
   const quien = turnoDeQuien(sig.id, sig), escSig = sig.id ? quien.esc : null;
@@ -787,7 +787,7 @@ async function iniciativaIniciarCombate(){
     if(!g){ toast('No se pudo iniciar el combate (no se guardó el orden de turnos) — probá de nuevo'); return; }
     listo = true;
     // 💾 (2026-11-29, P407) La Mesa dice siempre de quién es el primer turno; 👑 (2026-11-30, P425) con el mismo texto que todos los turnos
-    // (turnoDeQuien): a los que no lo ven, «Es el turno del GM» (o «de alguien escondido», un personaje para el GM que no lo ve).
+    // (turnoDeQuien): a los que no lo ven, «Es el turno del GM» (un personaje escondido se nombra igual: el GM sabe quién es).
     const quien = turnoDeQuien(sig.id, sig), escSig = quien.esc, LLENOS = 'Todos los del orden de turnos arrancan con los No2 llenos.';
     turnoMesa(quien, 'Empieza el combate · ', ' · todos arrancan con los No2 llenos');
     // 🙈 (2026-11-23) El primero escondido: su tarjeta, con su nombre, solo para los que lo ven (js/29); a los demás, la suya aparte.
@@ -827,8 +827,8 @@ const iniciativaPendientesRonda = () => OrdenTurnos.pendientesRonda(iniciativa, 
 async function iniciativaPasarRonda(){
   if(!soyGM || pasandoRonda || !iniciativa.orden.length) return;
   if(iniciandoCombate){ toast('⏳ El combate se está iniciando: esperá unos segundos'); return; }
-  // 🙈 (2026-11-24) El GM no se entera de un escondido (sin 👁): no se lo nombra ni se lo cuenta (igual pasa su turno sin jugar).
-  const pend = iniciativaPendientesRonda().filter(x => { const e = escondidoDe(x.id, x); return !e || escondidoLoVeo(e.tipo, tokens.get(x.id)); });
+  // 👑 (2026-11-30) El GM sabe quiénes son: un personaje escondido se nombra igual (sin decir dónde está); antes, sin 👁, no se lo contaba.
+  const pend = iniciativaPendientesRonda().filter(x => { const e = escondidoTurnoDe(x.id, x); return !e || escondidoLoVeo(e.tipo, tokens.get(x.id)); });
   if(pend.length){
     const nombres = pend.map(x => { const t = tokens.get(x.id); return t ? nombreDe(t) : '?'; });
     const ok = await Confirmar.preguntar(`${pend.length === 1 ? 'Queda 1 turno' : `Quedan ${pend.length} turnos`} sin jugar en la ronda ${fmt(iniciativa.ronda)} (${nombres.join(', ')}). Pasan su turno sin jugar, se pasa el Mantenimiento de la ronda y empieza el primero del orden.`,
@@ -851,8 +851,8 @@ async function iniciativaDarTurno(id){
   if(j < 0) return;
   const t = tokens.get(id), nombre = t ? nombreDe(t) : 'ese token';
   if(j === iniciativa.turno && !iniciativa.libre){ toast(`Ya es el turno de ${nombre}`); return; }
-  // 🙈 (2026-11-24) Al que juega (o al que vuelve) se lo nombra solo si esta pantalla lo ve: el GM sin 👁 no se entera de un escondido.
-  const loVeo = id => { const e = escondidoDe(id); return !e || escondidoLoVeo(e.tipo, tokens.get(id)); };
+  // 👑 (2026-11-30) Al que juega (o al que vuelve) se lo nombra: el GM sabe quién es aunque esté escondido (js/29 escondidoTurnoDe).
+  const loVeo = id => { const e = escondidoTurnoDe(id); return !e || escondidoLoVeo(e.tipo, tokens.get(id)); };
   const actual = iniciativa.orden[iniciativa.turno], tAct0 = actual && tokens.get(actual.id), tAct = tAct0 && loVeo(actual.id) ? tAct0 : null;
   const vuelve = iniciativa.libre ? iniciativa.libre.vuelve : actual && actual.id;
   const tVuelve = tokens.get(vuelve), nomVuelve = tVuelve && loVeo(vuelve) ? nombreDe(tVuelve) : 'quien lo tenía';
@@ -863,7 +863,7 @@ async function iniciativaDarTurno(id){
   if(modo === 'normal') return iniciativaSiguiente({a: id});
   if(modo !== 'libre') return;
   if(!await guardarIniciativa({turno: j, libre: {id, vuelve: vuelve || ''}})) return;
-  const publico = tk => !!tk && !tk.oculto && (tk.tipo === 'creep' ? creepConocido(tk) : !enSigilo(tk));
+  const publico = tk => nombreEnOrden(tk);
   const o = iniciativa.orden[j];
   momentoAbrir({tipo: 'turno', icono: '⚡', titulo: publico(t) && !(o && o.oculto) ? `Turno libre de ${nombre}` : 'Turno libre', estado: 'listo',
     datos: {lineas: [`El GM le da un turno libre${publico(t) ? ` a ${nombre}` : ''}: no pasa el turno (no recarga ni baja nada).${publico(tVuelve) ? ` Después vuelve el turno de ${nomVuelve}.` : ''}`]}});
@@ -874,9 +874,9 @@ async function iniciativaVolverDeLibre(){
   if(k < 0){ await guardarIniciativa({libre: null}); return iniciativaSiguiente(); }   // ya no está en el orden: sigue el orden normal
   if(!await guardarIniciativa({turno: k, libre: null})) return;
   const t = tokens.get(iniciativa.orden[k].id);
-  const publico = !!t && !t.oculto && !iniciativa.orden[k].oculto && (t.tipo === 'creep' ? creepConocido(t) : !enSigilo(t));
+  const publico = nombreEnOrden(t, iniciativa.orden[k]);
   // 🙈 (2026-11-23) Escondido: a los que lo ven, con su nombre; a los demás, sin él (js/29).
-  const esc = escondidoDe(iniciativa.orden[k].id, iniciativa.orden[k]);
+  const esc = escondidoTurnoDe(iniciativa.orden[k].id, iniciativa.orden[k]);   // 👑 (2026-11-30) solo un creep: de un personaje, el GM sabe quién es
   const libreTarjeta = (nombre, marca) => momentoAbrir({tipo: 'turno', icono: '↩', titulo: nombre ? `Vuelve el turno de ${nombre}` : 'Termina el turno libre', estado: 'listo',
     datos: {lineas: [nombre ? `Terminó el turno libre: sigue el turno de ${nombre}.` : 'Terminó el turno libre: sigue el orden de turnos.'], ...(marca || {})}});
   // 👑 (P425) Y en la Mesa, de quién es el turno ahora (a los que no lo ven, «Es el turno del GM»; su tarjeta lo dice también).
@@ -956,13 +956,14 @@ async function turnoDeToken(tokenId, clave, inicio){
   if(inicio && soyGM && typeof ceboInicioTurno === 'function') ceboInicioTurno(tokenId).catch(err => console.error('El cebo:', err));   // 💎 el brillo vuelve a tentar (js/80)   // Levitar: al terminar el turno toca el piso
   const o = iniciativa.orden.find(x => x.id === tokenId);
   // 🙈 (2026-11-23) Si está escondido, sus líneas vuelven igual, marcadas (`.escondido`): la Crónica las muestra solo a quienes lo ven (js/29).
-  const esc = typeof escondidoDe === 'function' ? escondidoDe(tokenId, o) : null;
+  // 👑 (2026-11-30) Solo un creep escondido: de un personaje, lo de su turno (estados, vida) lo ven todos, el GM también (js/29 escondidoTurnoDe).
+  const esc = typeof escondidoTurnoDe === 'function' ? escondidoTurnoDe(tokenId, o) : null;
   const titulo = inicio ? `Empieza el turno de ${nombreDe(t)}:` : `Terminó el turno de ${nombreDe(t)}:`;
   const publicas = rep => {
     const l = rep.filter(x => !/^No2 recargados/.test(x) && (t.tipo !== 'creep' || !/^HP total/.test(x)));
     return turnoMarcar(!l.length ? [] : [titulo, ...l], tokenId, esc);
   };
-  const mesaOculta = esc && esc.tipo === 'pj' ? {desde: 'oculta-pj', ficha: String(t.fichaId).slice(0, 80)} : null;   // 🙈 su reporte en la Mesa: solo los que lo ven
+  // 👑 (2026-11-30) Su reporte en la Mesa va sin marca: lo de un personaje escondido lo ven todos (el GM sabe quién es; dónde está, no).
   const numero = Math.round(num(mantenimientoNumero));
   try{
     if(t.tipo === 'creep'){
@@ -996,8 +997,8 @@ async function turnoDeToken(tokenId, clave, inicio){
       return !!r;
     });
     expl.forEach(ex => explotarAlTerminar(t, ex));   // 💥 un estado que explota al terminar (Armadura arcana)
-    if(r && r.rep.length) FichaMantenimiento.publicarReporte(inicio ? 'Empieza su turno' : 'Termina su turno', r.rep, r.nombre, mesaOculta);
-    if(r && r.avisos && r.avisos.length) FichaMantenimiento.publicarRecordatorios(r.avisos, r.nombre, mesaOculta);
+    if(r && r.rep.length) FichaMantenimiento.publicarReporte(inicio ? 'Empieza su turno' : 'Termina su turno', r.rep, r.nombre);
+    if(r && r.avisos && r.avisos.length) FichaMantenimiento.publicarRecordatorios(r.avisos, r.nombre);
     if(r && r.robos && typeof roboAvisoNotado === 'function') roboAvisoNotado(fichaId, r.robos);   // 🫳 lo que le robaron en sigilo (js/47)
     return r ? publicas(r.rep) : [];
   }catch(err){
@@ -1024,7 +1025,7 @@ function provocadoAvisar(t, estados){
   const contra = String(e.detalle || '').match(/(?:ira dirigida contra|tiene que atacar a) ([^(.:]+)/);
   const quien = e.provocaDeNombre ? String(e.provocaDeNombre) : contra ? contra[1].trim() : 'quien te provocó';
   const texto = provocadoTexto(quien);
-  const escP = typeof escondidoDe === 'function' ? escondidoDe(idDeToken(t)) : null;   // 🙈 escondido: solo los que lo ven (js/29)
+  const escP = typeof escondidoTurnoDe === 'function' ? escondidoTurnoDe(idDeToken(t)) : null;   // 🙈 un creep escondido: solo los que lo ven; un personaje, todos (js/29)
   setTimeout(() => momentoAbrir({tipo: 'provocado', icono: '😤', titulo: `${nombreDe(t)} está Provocado${e.provocaDeNombre ? ` por ${quien}` : ''}`, estado: 'listo',
     resultado: `${texto}${e.turnos ? ` Le queda${num(e.turnos) === 1 ? '' : 'n'} ${fmt(num(e.turnos))} turno${num(e.turnos) === 1 ? '' : 's'}.` : ''}`,
     datos: {paraUid: t.tipo === 'creep' ? fbUsuario.uid : (t.duenoUid || ''), aviso: true, boton: 'Aceptar', ...(escP ? {escondido: escP} : {}),
@@ -1034,13 +1035,13 @@ function provocadoAvisar(t, estados){
 const inicioDeTurno = (tokenId, clave) => turnoDeToken(tokenId, clave, true);
 /* 👑 De quién es el turno (2026-11-30, cola «Es el turno del GM», P425): lo decide la pantalla que pasa el turno (la del GM, que sabe qué ven los
    jugadores). → {nombre, esc, todos («Es el turno de X», para los que lo ven), rivales (para los que no lo ven: el mismo texto si es un creep que ya
-   conocen; «Es el turno del GM» si no lo conocen o el GM lo ocultó; «… de alguien escondido» si es un personaje escondido)}. Los textos:
+   conocen; «Es el turno del GM» si no lo conocen o el GM lo ocultó; un personaje escondido, con su nombre: el GM sabe quién es, 2026-11-30)}. Los textos:
    OrdenTurnos.turnoComo / turnoTexto (comun/orden-turnos.js), los mismos que usa la tabla de turnos de cada pantalla. */
 function turnoDeQuien(id, fila){
   const t = tokens.get(id);
   if(!t) return {nombre: '', esc: null, todos: OrdenTurnos.TURNO_GM, rivales: OrdenTurnos.TURNO_GM, igual: true};
   const f = fila || iniciativa.orden.find(x => x.id === id);
-  const tipo = t.tipo === 'creep' ? 'creep' : 'pj', nombre = nombreDe(t), esc = escondidoDe(id, f);
+  const tipo = t.tipo === 'creep' ? 'creep' : 'pj', nombre = nombreDe(t), esc = escondidoTurnoDe(id, f);   // 👑 un personaje: el GM sabe quién es
   const ocultoGM = !!(t.oculto || (f && f.oculto));
   const todos = OrdenTurnos.turnoTexto({como: 'nombre', nombre});
   const rivales = esc || ocultoGM ? OrdenTurnos.turnoTexto({como: OrdenTurnos.turnoComo({tipo, conocido: tipo === 'creep' && creepConocido(t), ocultoGM, escondido: !!esc}), nombre}) : todos;
@@ -1064,7 +1065,7 @@ function turnoMesa(q, pre, post){
 function turnoMarcar(lineas, tokenId, esc){
   const l = Array.isArray(lineas) ? lineas : [];
   l.tokenId = tokenId;
-  l.escondido = esc === undefined ? (typeof escondidoDe === 'function' ? escondidoDe(tokenId) : null) : esc;
+  l.escondido = esc === undefined ? (typeof escondidoTurnoDe === 'function' ? escondidoTurnoDe(tokenId) : null) : esc;
   return l;
 }
 async function turnoTarjetasAbrir(tarjeta, sig, grupos, o){
@@ -1134,7 +1135,7 @@ async function inicioTurnoPendiente(tokenId, clave){
   if(prev.prov){ const q = prev.prov.quien || 'quien te provocó'; pasos.unshift({titulo: `😤 Estás provocado por ${q}`, texto: `${provocadoTexto(q)} ✋ Lo respeta quien juega (no lo frena el mapa).`}); }
   // 🔮 La Bola de cristal (2026-10-18): si hay algo oculto en su campo de visión, se anuncia acá (js/53).
   try{ if(!invId && typeof bolaCristalAviso === 'function'){ const b = bolaCristalAviso(t); if(b) pasos.push(b); } }catch(err){ console.error('La Bola de cristal:', err); }
-  const escI = escondidoDe(tokenId);   // 🙈 (2026-11-23) escondido: su dueño lo ve siempre; los demás, solo si lo ven (el GM sin 👁, no: js/29)
+  const escI = escondidoTurnoDe(tokenId);   // 🙈 un creep escondido: solo los que lo ven; 👑 un personaje, todos (el GM también: js/29, 2026-11-30)
   const momId = await momentoAbrir({tipo: 'inicio-turno', icono: '▶', titulo: `Empieza el turno de ${nombreDe(t)}`, estado: 'esperando',
     resultado: 'Esperando que aplique el inicio de su turno…', datos: {tokenId, clave, paraUid, pasos, ...(escI ? {escondido: escI} : {}), ...(prev.malviaje ? {malviaje: prev.malviaje} : {}),
       ...(prev.prov ? {provocado: true, ...(prev.prov.de ? {provocaDe: prev.prov.de, provocaDeNombre: prev.prov.quien} : {})} : {})}});
@@ -1374,15 +1375,20 @@ function invocacionAlOrdenLineas(e, r, sinMareo, invocador){
   ];
 }
 
-// 👑 (P425) ¿El que tiene el turno no está en la lista de esta pantalla? → el texto («Es el turno del GM» / «… de alguien escondido») o ''.
+// 👑 (P425) ¿El que tiene el turno no está en la lista de esta pantalla? → «Es el turno del GM» o ''. (Al GM ya no le falta nadie: desde el 2026-11-30
+// ve a los personajes escondidos en su lista; a un jugador, un creep que no ve o un token que ocultó el GM.)
 // Solo con el combate en marcha (no antes de ▶ Iniciar combate) y fuera de un turno libre de alguien que se ve.
 function iniTurnoAusente(visibles){
   if(!iniciativa.orden.length || OrdenTurnos.porIniciar(iniciativa) || (modoMapa !== 'combate' && iniciativa.iniciado !== true)) return '';
   const id = iniciativa.libre ? iniciativa.libre.id : (iniciativa.orden[iniciativa.turno] || {}).id;
   if(!id || visibles.some(x => x.o.id === id)) return '';
-  const t = tokens.get(id);
-  // Al GM solo se le esconde un personaje escondido (sin su 👁); a un jugador, cualquiera que no ve (un creep o un token que ocultó el GM).
-  return OrdenTurnos.turnoTexto({como: soyGM && t && t.tipo !== 'creep' ? 'escondido' : 'gm'});
+  return OrdenTurnos.turnoTexto({como: 'gm'});
+}
+/* 👑 (2026-11-30) ¿El GM sabe quién es pero no dónde está? Un personaje (o invocación) escondido para el GM sin 👁 (Sigilo, invisible, en una nube):
+   su fila se ve con su nombre, pero tocarla no lo selecciona ni centra la vista en él (eso diría dónde está). Lo mismo que dibuja el mapa. */
+function iniDondeNoSe(t){
+  if(!soyGM || !t || t.tipo === 'creep') return false;
+  return ocultoPorSigiloParaMi(t) || (typeof tapadoPorNiebla === 'function' && tapadoPorNiebla(t));
 }
 function renderIniciativa(){
   mantBotonActualizar();   // ⟳ Pasar de ronda: solo sin lista de turnos en combate
@@ -1402,17 +1408,18 @@ function renderIniciativa(){
   // turno pasa igual cuando le toca, pero no se nota que estuvo ahí).
   const visibles = iniciativa.orden.map((o, i) => ({o, i})).filter(({o}) => {
     const t = tokens.get(o.id);
-    // Quien está en sigilo tampoco aparece para el bando rival (jugadores: los creeps; GM: los
-    // personajes, salvo con su 👁): desaparece solo mientras dure el sigilo.
+    // Un creep en sigilo no aparece para los jugadores (desaparece solo mientras dure el sigilo). 👑 Un personaje escondido SÍ aparece para el GM,
+    // con su nombre, aunque tenga el 👁 apagado (cola, 2026-11-30, dueño: «el GM nunca deja de ver los nombres de los jugadores en la tabla…
+    // esconderlos de la tabla de turnos es solamente creeps para jugadores»): sabe quién es, no dónde está (NoVisto.identidadALaVista).
     // 🎭 (2026-10-09, js/29) Para los jugadores, un creep que todavía no vieron no existe; el que ya vieron no desaparece aunque se esconda.
     if(t && !soyGM && t.tipo === 'creep') return !(o.oculto || t.oculto) && creepConocido(t);
-    if(t && ocultoPorSigiloParaMi(t)) return false;
+    if(t && ocultoPorSigiloParaMi(t) && !NoVisto.identidadALaVista({tipo: t.tipo === 'creep' ? 'creep' : 'pj', soyGM})) return false;
     return soyGM || !(o.oculto || (t && t.oculto));   // oculto por el GM en la lista, o token oculto
   });
   // Minimizada, la cabecera dice de quién es el turno (dueño, 2026-10-11), si quien mira lo puede ver (si no, el título de siempre).
   const actual = visibles.find(x => x.i === iniciativa.turno), tActual = actual && tokens.get(actual.o.id);
   // 👑 (2026-11-30, P425) Si a esta pantalla no le toca ver al que juega (un creep que los jugadores no ven o que el GM ocultó; un personaje
-  // escondido para el GM sin 👁), la tabla lo dice arriba, sin nombrarlo: «Es el turno del GM» (o «de alguien escondido»). Mismo texto que la Crónica.
+  // oculto por el GM), la tabla lo dice arriba, sin nombrarlo: «Es el turno del GM». Mismo texto que la Crónica.
   const turnoAusente = iniTurnoAusente(visibles);
   const titulo = $('#iniciativa-titulo');
   if(titulo){ titulo.textContent = iniciativaPlegada && (tActual || turnoAusente) ? `⚔ ${tActual ? OrdenTurnos.turnoTexto({como: 'nombre', nombre: nombreDe(tActual)}) : turnoAusente}` : '⚔ Orden de turnos'; titulo.title = titulo.textContent; }
@@ -1450,9 +1457,10 @@ function renderIniciativa(){
       const puede = puedeEditarIniciativa(t);
       const fuera = iniciativaFueraDeJuego(o.id);
       const libre = !!libreArriba;
-      return `<div class="ini-fila${(lib ? libre : i === iniciativa.turno) ? ' activo' : ''}${fuera ? ' fuera' : ''}${ya ? ' ya' : ''}" data-ini-fila="${esc(o.id)}" title="${esc(nombre)}${libre ? ' — turno libre (no pasa el turno)' : ''}${fuera ? ' — caído/derrotado: fuera del orden de turnos hasta que se recupere' : ''}${ya && i > base ? ' — ya jugó esta ronda: si le vuelve a tocar, el GM decide si actúa de nuevo' : ''}${soyGM ? ' · clic derecho: es su turno' : ''}">
+      const noSe = iniDondeNoSe(t);   // 👑 escondido: el GM sabe quién es, no dónde está
+      return `<div class="ini-fila${(lib ? libre : i === iniciativa.turno) ? ' activo' : ''}${fuera ? ' fuera' : ''}${ya ? ' ya' : ''}" data-ini-fila="${esc(o.id)}" title="${esc(nombre)}${libre ? ' — turno libre (no pasa el turno)' : ''}${fuera ? ' — caído/derrotado: fuera del orden de turnos hasta que se recupere' : ''}${noSe ? ' — escondido: sabés quién es, no dónde está' : ''}${ya && i > base ? ' — ya jugó esta ronda: si le vuelve a tocar, el GM decide si actúa de nuevo' : ''}${soyGM ? ' · clic derecho: es su turno' : ''}">
         <span class="ini-ficha" style="border-color:${esc(color)}">${mini ? `<img src="${esc(mini)}" alt="">` : esc(inicial(nombre))}</span>
-        <span class="ini-nombre">${libre ? '⚡ ' : ''}${fuera ? '💀 ' : ''}${oculto ? '🙈 ' : ''}${(iniciativa.finRonda || []).includes(o.id) ? '<span title="Entró con su lugar ya pasado: en esta ronda juega al final; desde la próxima, en su lugar">⤵ </span>' : ''}${t && typeof reveladoPorOjo === 'function' && reveladoPorOjo(t) ? '<span title="Lo ves porque estás revelando lo oculto">👁</span> ' : ''}${t && enSigilo(t) && (soyGM || t.tipo !== 'creep') ? '🥷 ' : ''}${esc(nombre)}</span>` +   // 🏃 (2026-11-05, dueño: que se vea por qué quedó arriba)
+        <span class="ini-nombre">${libre ? '⚡ ' : ''}${fuera ? '💀 ' : ''}${oculto ? '🙈 ' : ''}${(iniciativa.finRonda || []).includes(o.id) ? '<span title="Entró con su lugar ya pasado: en esta ronda juega al final; desde la próxima, en su lugar">⤵ </span>' : ''}${t && typeof reveladoPorOjo === 'function' && reveladoPorOjo(t) ? '<span title="Lo ves porque estás revelando lo oculto">👁</span> ' : ''}${t && (enSigilo(t) || noSe) && (soyGM || t.tipo !== 'creep') ? `<span${noSe ? ' title="Escondido: sabés quién es, no dónde está"' : ''}>🥷</span> ` : ''}${esc(nombre)}</span>` +   // 🏃 (2026-11-05, dueño: que se vea por qué quedó arriba)
         // ⚖ El sobrepeso restado (2026-11-23, P312): «⚖−3» al lado del número, con la cuenta (tirada − sobrepeso) al pasar el mouse.
         (num(o.sobre) > 0 ? `<span class="ini-sobre" title="Tiró ${fmt(num(o.valor) + num(o.sobre))} − ${fmt(num(o.sobre))} de sobrepeso = ${fmt(num(o.valor))}${(iniciativa.reubicar || []).includes(o.id) ? ' · su lugar se reacomoda al pasar de ronda' : ''}" style="font-size:11px;color:#e0a040;white-space:nowrap;margin-right:2px">⚖−${fmt(num(o.sobre))}</span>` : '') +
         (puede
@@ -1537,6 +1545,8 @@ function conectarIniciativa(){
     // Se selecciona el token igual que si se hubiera hecho clic sobre él (se despliega su menú alrededor), se centra la vista y
     // un anillo pulsante lo marca unos segundos, para que quede clarísimo cuál es el token de ese nombre (2026-09-24).
     const id = f.dataset.iniFila;
+    // 👑 (2026-11-30) Un personaje escondido para el GM sin 👁: no se lo selecciona ni se centra la vista (diría dónde está).
+    if(iniDondeNoSe(tokens.get(id))){ toast(`🥷 ${nombreDe(tokens.get(id))} está escondido: sabés quién es, pero no dónde está`); return; }
     seleccionar(id);
     hudCerrar();
     const t = tokens.get(id);

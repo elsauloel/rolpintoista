@@ -52,6 +52,9 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   nuevo (explica Clase vs Subclase); 7) repasar los personajes que ya existen (elegir la clase y recalcular el Job).
   **También decidido:** las propias (custom) siguen en 2; una ✕ en el botoncito saca una clase desbloqueada por error y devuelve los 2; desbloquea el jugador desde su ficha. Quedan los dos campos: Clase (de la lista) y Subclase (libre). **Cómo seguimos:** paso a paso desde la ficha (cómo se carga y cómo se ve), antes
   de volver a la cola general.
+- [ ] **➕ Repensar el menú «Nueva habilidad» (+ Habilidad)** (dueño, 2026-11-30: «este menú tampoco me termina de cerrar, para sumar una
+  habilidad; cuando terminemos con este laburo lo elaboraría un poco más»): hoy son tres botones arriba (Habilidad custom / 🧩 Pool custom /
+  🐾 De creep) y abajo uno por clase. Se retoma **después de programar lo de las clases** (el ítem de arriba).
 - [ ] **👢 Más piezas que den Suela gruesa** (dueño, 2026-11-24). Hoy la da una sola: «Suelas de cuero de dragón del pantano» (pies, Buena
   Calidad, Suela gruesa 2). Cada punto resta 1 al daño de lo que se pisa (zonas y trampas del piso).
 - [ ] **🧪 ¿Quién puede subir consumibles al catálogo?** (P317, dueño, 2026-11-24: «no sé bien si quiero que cualquiera pueda subir

@@ -4315,3 +4315,4 @@ Hecho de la cola (P329, P330, P332 y el «personaje» del cuadro del duelo). Se 
    con la explicación breve («😵 Mareo de invocación · Recién llega: no actúa en su primer turno… · hasta que termine su primer turno»), que se va
    sola cuando el mapa le saca el estado. ¿Querés que esa franja muestre también los otros estados de la invocación?
 
+**Dueño (2026-11-30):** «los estados alterados se deben ver en la ficha de la invocación, correcto». A la cola. Lo demás queda como se eligió.

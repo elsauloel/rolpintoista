@@ -4185,6 +4185,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   Probado con clics en «Prueba · General» (Blanco J1 detrás del Warrior · Hachero: a 3, nada; a 2, «Pasos a tu espalda»; en Sigilo, nada; sale del
   Sigilo ahí, «Alguien apareció a tus espaldas» y se da vuelta). Pruebas en verde.
 - **⬜ en cola — ↺ «Reiniciar combate» de GM Tools también cierra los carteles de turno abiertos** (dueño, 2026-11-30, P428: «sí, quiero que lo cierre también»).
+- **⬜ en cola — 🐝 Los estados alterados de una invocación se ven en su tarjeta de la ficha** (dueño, 2026-11-30, P430: «los estados alterados se deben ver en la ficha de la invocación»): la franja de la tarjeta (hoy solo el 😵 Mareo) muestra todos sus estados, con su globo, no solo en «✎ Editar».
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

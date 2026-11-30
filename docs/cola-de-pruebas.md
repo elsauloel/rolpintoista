@@ -3691,7 +3691,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   puntería»). Que los que ya la tienen guardada vean el nombre nuevo (mismo id o con su puesta al día).
 
 
-- **⬜ en cola — ⚖ «Comparar» (tienda) no toma el daño de una varita** (dueño, 2026-11-25, con captura: Varita de granizo equipada contra Hacha de
+- **✅ hecho (2026-11-30: `FichaEquipo.danoDe` / `promDados`; vale en la tienda, la ficha, el botín y el mapa) — ⚖ «Comparar» (tienda) no toma el daño de una varita** (dueño, 2026-11-25, con captura: Varita de granizo equipada contra Hacha de
   mano): en la fila «Daño prom.» la varita sale «—» aunque su texto dice que hace daño (1d4 + 3 a cada uno). Que cuente el daño de las varitas (y de
   lo que tenga daño en su Ejecución) y que la comparación **aclare de qué tipo es cada daño** (físico, especial, directo; y el elemento / Tipo si lo
   tiene): p. ej. «Daño prom. 5.5 (físico, Tipo 4, área)» contra «5.5 (físico, Tipo 8)». Ojo: la Varita de granizo es físico Tipo 4 según su texto.

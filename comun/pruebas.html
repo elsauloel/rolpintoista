@@ -95,7 +95,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-zona.js"></script>
 <script src="asistente-mapa.js"></script>
 <script src="selector-estados.js?v=20261126tope"></script>
-<script src="ficha-equipo.js?v=20261128silelem"></script>
+<script src="ficha-equipo.js?v=20261130comparar"></script>
 <script src="ficha-botin.js"></script>
 <script src="ppt.js"></script>
 <script src="escaneo-grupo.js"></script>
@@ -14184,6 +14184,26 @@ grupo('🔭 Una sola pasiva de +1 Rango: «Rango amplificado» (ex Vista de halc
     const r = [Combatiente.pasivasAlDia(a), Combatiente.pasivasAlDia(b), Combatiente.pasivasAlDia(c), Combatiente.pasivasAlDia(c)];
     igual([r, a[0].nombre, /llegan una casilla más lejos/.test(a[0].detalle), b[0].nombre, b[0].poolId, c.map(p => p.nombre + (p.compras ? ' ×' + p.compras : ''))],
       [[1, 1, 2, 0], 'Rango amplificado', true, 'Rango amplificado', 'vista-de-halcon', ['Rango amplificado ×2', 'Impulso']]);
+  });
+})();
+
+/* ---------- ⚖ «Comparar» cuenta el daño de una varita y dice de qué tipo es cada daño (dueño, 2026-11-25; hecho 2026-11-30) ---------- */
+grupo('⚖ Comparar: el daño de las varitas y de qué tipo es cada daño (comun/ficha-equipo.js)');
+(() => {
+  const cat = id => CATALOGO_BASE.find(i => i.id === id);
+  prueba('el promedio de una fórmula de dados; con X no hay', () => {
+    igual(['1d4+3', '2d6', '1d8 + 2', '2d4-1', 'Xd6', ''].map(FichaEquipo.promDados), [5.5, 7, 6.5, 4, null, null]);
+  });
+  prueba('Varita de granizo: 5.5 (físico, Tipo 4, área); Hacha de mano: 5.5 (físico, Tipo 8, cuerpo a cuerpo)', () => {
+    const v = FichaEquipo.danoDe(cat('esp-varita-de-granizo')), h = FichaEquipo.danoDe(cat('nuevo-hacha-de-mano'));
+    igual([v, h, FichaEquipo.statsComparables(cat('esp-varita-de-granizo')).danoprom], [{prom: 5.5, tipo: 'físico, Tipo 4, área'}, {prom: 5.5, tipo: 'físico, Tipo 8, cuerpo a cuerpo'}, 5.5]);
+  });
+  prueba('una varita arcana de daño directo: «especial (arcano), directo»; las de fábrica con daño, casi todas con promedio', () => {
+    const varitas = CATALOGO_BASE.filter(i => i.especial && !Number(i.tipoDado) && FichaCombate.esArma(i.tipoItem) && (i.especial.dano || (i.especial.duelo || {}).dano));
+    const sin = varitas.filter(i => !FichaEquipo.danoDe(i)).map(i => i.nombre);
+    const directa = varitas.find(i => (i.especial.duelo || {}).danoDirecto && i.especial.duelo.tipoDano === 'arcano');
+    cierto(varitas.length > 10 && sin.length <= varitas.length / 4);
+    cierto(/^especial \(arcano\), directo/.test(FichaEquipo.danoDe(directa).tipo));
   });
 })();
 

@@ -202,15 +202,47 @@ const FichaEquipo = (() => {
   function defValor(i){
     return (i.mods||[]).filter(m => m.stat === 'def').reduce((a,m) => a + num(m.val), 0);
   }
-  // Stats de un ítem en forma comparable: Defensa, daño promedio del arma (dados*(caras+1)/2 + fijo) y sus mods menos Defensa.
+  /* ⚖ El daño de un ítem para comparar (dueño, 2026-11-25: «Comparar» dejaba la varita en «—»): {prom, tipo} o null.
+     Un arma con Tipo: dados × (caras + 1) / 2 + fijo, «físico, Tipo 8, cuerpo a cuerpo». Una varita (o un arma especial sin Tipo): lo que tira su
+     Ejecución (`especial.dano`, «1d4+3»; con modos, el primero) y qué daño es: físico (con su Tipo, si el texto lo dice) o especial con su elemento,
+     directo (no lo frena la Defensa) y de área. Si el daño depende de algo que se elige al usarla (X), no hay promedio. */
+  const ELEM = {arcano: 'arcano', fuego: 'fuego', hielo: 'hielo', rayo: 'rayo', toxico: 'tóxico', acido: 'ácido', luz: 'luz', siniestro: 'siniestro'};
+  function promDados(f){
+    const t = String(f || '').replace(/\s+/g, '').toLowerCase();
+    if(!t || /x/.test(t) || !/^[0-9d+\-]+$/.test(t)) return null;
+    let total = 0, alguno = false;
+    t.replace(/([+-]?)(\d*)d(\d+)|([+-]?)(\d+)/g, (m, s1, n1, c, s2, k) => {
+      if(c !== undefined){ total += (s1 === '-' ? -1 : 1) * (Number(n1) || 1) * (Number(c) + 1) / 2; alguno = true; }
+      else if(k !== undefined){ total += (s2 === '-' ? -1 : 1) * Number(k); alguno = true; }
+      return m;
+    });
+    return alguno ? Math.round(total * 10) / 10 : null;
+  }
+  function danoDe(item){
+    if(!item || !FichaCombate.esArma(item.tipoItem)) return null;
+    if(!(item.especial && !num(item.tipoDado))){
+      const dados = Math.max(1, num(item.peso) || 1) + Math.max(0, num(item.danoAmplificado)), caras = num(item.tipoDado) || 8, fijo = num(item.danoFijo);
+      return {prom: Math.round((dados * (caras + 1) / 2 + fijo) * 10) / 10, tipo: `físico, Tipo ${caras}, ${item.armaDeRango ? 'a distancia' : 'cuerpo a cuerpo'}`};
+    }
+    const base = item.especial || {}, esp = Array.isArray(base.modos) && base.modos.length ? {...base, ...base.modos[0]} : base;
+    const d = esp.duelo || {};
+    if(!d.dano && !esp.dano) return null;
+    const prom = promDados(esp.dano);
+    if(prom === null) return null;
+    const t = d.tipoDano || 'arcano', partes = [];
+    if(t === 'fisico'){ const m = String(item.detalle || '').match(/Tipo (\d+)/); partes.push('físico' + (m ? `, Tipo ${m[1]}` : '')); }
+    else partes.push(`especial (${ELEM[t] || t})`);
+    if((d.danoDirecto || d.trueDamage) && t !== 'fisico') partes.push('directo');
+    if(['area', 'zona', 'onda', 'linea'].includes(d.objetivo)) partes.push('área');
+    return {prom, tipo: partes.join(', ')};
+  }
+  // Stats de un ítem en forma comparable: Defensa, daño promedio (danoDe: de un arma o de una varita) y sus mods menos Defensa.
   function statsComparables(item){
     const out = {};
     const defVal = defValor(item);
     if(defVal) out.def = defVal;
-    if(FichaCombate.esArma(item.tipoItem) && !(item.especial && !num(item.tipoDado))){   // una varita (arma especial sin Tipo) no pega con dados (2026-10-22)
-      const dados = Math.max(1, num(item.peso) || 1) + Math.max(0, num(item.danoAmplificado)), caras = num(item.tipoDado) || 8, fijo = num(item.danoFijo);
-      out.danoprom = Math.round((dados * (caras + 1) / 2 + fijo) * 10) / 10;
-    }
+    const dn = danoDe(item);
+    if(dn) out.danoprom = dn.prom;
     (item.mods || []).forEach(m => {
       if(!m.stat || m.stat === 'def') return;
       out[m.stat] = (out[m.stat] || 0) + num(m.val);
@@ -1070,7 +1102,9 @@ const FichaEquipo = (() => {
       const te = statsEq[k] !== undefined, tn = statsNuevo[k] !== undefined, ve = statsEq[k] || 0, vn = statsNuevo[k] || 0;
       const cls = te && tn ? (vn > ve ? 'mejora' : vn < ve ? 'empeora' : '') : '';
       const label = STAT_COMPARABLE_LABEL[k] || L()[k] || k;
-      return `<tr><td>${esc(label)}</td><td>${te ? fmt(ve) : '<span class="hint">—</span>'}</td><td class="${cls}">${tn ? fmt(vn) : '<span class="hint">—</span>'}${te && tn ? (vn>ve?' ▲':vn<ve?' ▼':'') : ''}</td></tr>`;
+      // ⚖ El daño dice de qué tipo es (físico con su Tipo, especial con su elemento, directo, de área): 2026-11-30.
+      const tipoDe = it => { if(k !== 'danoprom') return ''; const d = danoDe(it); return d ? ` <span class="hint">(${esc(d.tipo)})</span>` : ''; };
+      return `<tr><td>${esc(label)}</td><td>${te ? fmt(ve) + tipoDe(equipado) : '<span class="hint">—</span>'}</td><td class="${cls}">${tn ? fmt(vn) + tipoDe(item) : '<span class="hint">—</span>'}${te && tn ? (vn>ve?' ▲':vn<ve?' ▼':'') : ''}</td></tr>`;
     }).join('');
     return {equipadoId: equipado.id, html: `
     ${elegirHtml}
@@ -1104,6 +1138,6 @@ const FichaEquipo = (() => {
     <div style="display:flex;gap:8px;align-items:stretch">${col(equipado, 'Equipado')}${col(item, 'Nuevo')}</div>`;
   }
 
-  return {talentoReparar, topeTalento, restoTalento, repararHtml, repararTalento, usarOleo, repararClic, SLOT_DEFS, TIER_COLOR, veCalidad, STAT_COMPARABLE_LABEL, CATEGORIAS, CATEGORIA_LABEL, ranuras, mochilaUsada, capMochila, siRecibe, BASE_CINTURON, esFlecha, carcajDe, carcajReal, carcajHuerfano, acomodarCarcaj, costoCarcaj, CAP_CARCAJ_INCLUIDO, tieneArcoOBallesta, capCarcaj, carcajUsado, flechasDelCarcaj, alCarcaj, delCarcaj, gastarFlecha, devolverFlecha, flechaTxt, carcajHtml, cinturonUsado, capCinturon, cinturonLibre, cuantasEntran, opcionesCinturon, alCinturon, textoAlCinturon, aManoCap, aManoEntra, aManoApto, esEscudo, alternarAMano, slots, slotOcupado, defValor, statsComparables, conCosto, equipar, reemplazar,
+  return {talentoReparar, topeTalento, restoTalento, repararHtml, repararTalento, usarOleo, repararClic, SLOT_DEFS, TIER_COLOR, veCalidad, STAT_COMPARABLE_LABEL, CATEGORIAS, CATEGORIA_LABEL, ranuras, mochilaUsada, capMochila, siRecibe, BASE_CINTURON, esFlecha, carcajDe, carcajReal, carcajHuerfano, acomodarCarcaj, costoCarcaj, CAP_CARCAJ_INCLUIDO, tieneArcoOBallesta, capCarcaj, carcajUsado, flechasDelCarcaj, alCarcaj, delCarcaj, gastarFlecha, devolverFlecha, flechaTxt, carcajHtml, cinturonUsado, capCinturon, cinturonLibre, cuantasEntran, opcionesCinturon, alCinturon, textoAlCinturon, aManoCap, aManoEntra, aManoApto, esEscudo, alternarAMano, slots, slotOcupado, defValor, statsComparables, danoDe, promDados, conCosto, equipar, reemplazar,
     modTags, thumb, statTxt, html, slotLlenoHtml, compararHtml, manosDeSilueta, siluetaHtml, silElemIconoHtml};
 })();

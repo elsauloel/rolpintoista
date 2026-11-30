@@ -40,7 +40,7 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   - **Sin tope de clases** por personaje.
   - **Deuda de Job:** Job en rojo y negativo («Job −3») con un cartelito («Este personaje debe 3 puntos de Job: los va recuperando con los
     próximos que gane»). No bloquea nada.
-  **Para definir todavía:** ¿las propias (custom) siguen en 2?; ¿una ✕ para sacar una clase desbloqueada por error (devuelve los 2)?; ¿desbloquea el jugador desde su ficha o solo el GM? **Cómo seguimos:** paso a paso desde la ficha (cómo se carga y cómo se ve), antes
+  **También decidido:** las propias (custom) siguen en 2; una ✕ en el botoncito saca una clase desbloqueada por error y devuelve los 2; desbloquea el jugador desde su ficha. Quedan los dos campos: Clase (de la lista) y Subclase (libre). **Cómo seguimos:** paso a paso desde la ficha (cómo se carga y cómo se ve), antes
   de volver a la cola general.
 - [ ] **👢 Más piezas que den Suela gruesa** (dueño, 2026-11-24). Hoy la da una sola: «Suelas de cuero de dragón del pantano» (pies, Buena
   Calidad, Suela gruesa 2). Cada punto resta 1 al daño de lo que se pisa (zonas y trampas del piso).

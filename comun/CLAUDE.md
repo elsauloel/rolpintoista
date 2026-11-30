@@ -245,6 +245,7 @@ versión parecida en más de una, es candidato a juntar.
   un HTML que se muestra debajo de la grilla (el mapa pone ahí el link
   "Personalización 🎲" a `prueba-dados.html`); sin `pie` no aparece nada.
 
+- **`nombre-repetido.js`** — `NombreRepetido` (2026-11-30): los nombres de la partida (personajes, sus invocaciones, creeps y, en el mapa, los tokens); `libre(base, n)` para nombrar una copia sin repetir y `vigilar([[selector, el → id propio]])` para avisar (sin bloquear) si alguien escribe un nombre que ya tiene otro. Lo usan la ficha, GM Tools, el personaje nuevo y la habilidad que invoca.
 - **`clases-personaje.js`** — `ClasesPj` (2026-11-30): la clase del personaje (`meta.claseId` de la lista u `_otra`, `meta.clase` el nombre que se muestra, `meta.subclase` el nombre libre, `meta.clasesExtra` las desbloqueadas a 2 de Job). Lo usa `ficha-personaje/js/15-clases.js`; diseño en `docs/lista-de-diseno.md`.
 - **`skills-clase.js`** — `CLASES_SKILLS`: el pool de habilidades de las 7 clases (las auditadas van automatizadas; el resto, con `skillSA`, solo se anuncia y su descripción empieza con "(Sin auditar)")
   ya cerradas (las 7 clases, la mayoría todavía vacía). La ficha lo ofrece en

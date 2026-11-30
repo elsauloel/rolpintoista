@@ -3766,7 +3766,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **✅ hecho (2026-11-30, `FichaAcciones.invocacionDeHab`) — 🐝 Una invocación muerta se reúsa al invocarla de nuevo (P344 decidida, b)** (dueño, 2026-11-25): al volver a invocar, una copia
   muerta (vida 0) se reúsa como hoy se reúsa una dormida, y vuelve **como recién invocada de cero**: vida y No2 llenos y **sin ningún estado alterado**.
   Así no se juntan copias muertas en la ficha («… 3», «… 4»). Vale también para la invocación original que murió.
-- **⬜ en cola (revisar) — 🐝 La copia de una invocación repite el nombre de otro token del mapa** (dueño, 2026-11-25: «me parece bien que lo pongas
+- **✅ hecho (2026-11-30, `comun/nombre-repetido.js`; y el aviso al escribir a mano un nombre repetido, dueño: «el programa te tiene que avisar») — 🐝 La copia de una invocación repite el nombre de otro token del mapa** (dueño, 2026-11-25: «me parece bien que lo pongas
   para revisar al final de la cola»): probando la habilidad que invoca, la copia de la abeja de Blanco J1 se llamó «Abeja de prueba 2», el mismo nombre
   que la abeja de Blanco J2, y en la tabla de turnos quedaron dos «Abeja de prueba 2» que no se distinguen. Propuesta: que una copia nunca repita el
   nombre de otro token del mapa.

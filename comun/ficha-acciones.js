@@ -1670,7 +1670,8 @@ const FichaAcciones = (() => {
       const base = plantilla.nombre || 'Invocación';
       let n = familia.length + 1;
       while(lista.some(i => i && i.nombre === `${base} ${n}`)) n++;
-      inv.nombre = `${base} ${n}`;
+      // 🏷 (2026-11-30, cola: la copia de la abeja de J1 se llamó igual que la abeja de J2) Que tampoco repita el de otro token o ficha de la partida.
+      inv.nombre = typeof NombreRepetido !== 'undefined' ? NombreRepetido.libre(base, n, lista.filter(Boolean).map(i => i.nombre)) : `${base} ${n}`;
       inv.habilidades = (inv.habilidades || []).map(x => ({...x, id: uid()}));
       inv.estados = (inv.estados || []).map(x => ({...x, id: uid()}));
       inv.equipo = (inv.equipo || []).map(x => ({...x, id: uid()}));

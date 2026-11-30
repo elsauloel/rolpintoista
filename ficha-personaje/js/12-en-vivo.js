@@ -686,4 +686,9 @@ async function borrarPersonaje(id, nombre){
   }
 }
 
-
+// 🏷 Nombre repetido (dueño, 2026-11-30): al terminar de escribir el nombre del personaje o de una invocación, si ya hay otro token o ficha con ese
+// nombre en la partida, avisa (no bloquea). comun/nombre-repetido.js.
+if(typeof NombreRepetido !== 'undefined') NombreRepetido.vigilar([
+  ['#f-nombre', () => (typeof fichaVivo !== 'undefined' && fichaVivo && fichaVivo.id) || ''],
+  ['[data-invf="nombre"]', el => `${(typeof fichaVivo !== 'undefined' && fichaVivo && fichaVivo.id) || ''}~${el.dataset.invid || ''}`],
+]);

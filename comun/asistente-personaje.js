@@ -347,7 +347,12 @@ const AsistentePersonaje = (() => {
       puedeIr: i => i > 0 ? faltaNombre() : '',
       alInput: e => {
         const t = e.target;
-        if(t.id === 'ap-nombre') S.meta.nombre = t.value;
+        if(t.id === 'ap-nombre'){
+          S.meta.nombre = t.value;
+          // 🏷 (2026-11-30) Si ya hay otro token o ficha con ese nombre en la partida, lo avisa (al rato de dejar de escribir; no bloquea).
+          clearTimeout(st.nombreTimer);
+          if(typeof NombreRepetido !== 'undefined') st.nombreTimer = setTimeout(() => NombreRepetido.repetidos(S.meta.nombre).then(l => { if(l.length && api.abierto() && api.pasoId() === 'idea') api.aviso(NombreRepetido.textoAviso(S.meta.nombre, l)); }), 900);
+        }
         else if(t.id === 'ap-raza') S.meta.raza = t.value;
         else if(t.id === 'ap-subclase') S.meta.subclase = t.value;
         else if(t.id === 'ap-concepto') st.concepto = t.value;

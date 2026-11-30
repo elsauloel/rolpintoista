@@ -3019,7 +3019,7 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   `escucharIniciativa`, js/04, cuando cambia el turno; una vez por token y ronda, `zonaTurnoVisto`; no en un turno libre ni en uno repetido) revisa
   solo esas zonas para el token del turno, en la pantalla que lo resuelve (`zonaResuelvoYo`), con el cartel de siempre. Sin orden de turnos (o un
   token que no está en la lista), como antes: en cada Mantenimiento. Al entrar o cruzarlo, igual que siempre. «Ver detalle», el cartel de arriba
-  (`ZonaDetalle.cuandoZona`) y el globo de estados (js/103) dicen «al empezar su turno adentro». Las copias guardadas en creeps se ponen al día solas
+  (`ZonaDetalle.cuandoZona`) y el globo de estados (js/103) dicen «al empezar el turno de quien la puso (P432, 2026-11-30; antes, el de cada uno de adentro)». Las copias guardadas en creeps se ponen al día solas
   (`Combatiente.migrarLuzSanadora`). Probado con clics: lanzado desde las Acciones de un creep; al pasar de ronda le salió el cartel solo al que
   empezaba su turno (J1) y no a J2, también encima; a J2, recién al empezar el suyo. **La Varita del muro de fuego, igual desde el 2026-11-23**
   (P272): su `especial.duelo` trae `zonaEstado: {alEmpezar: true}` (sin estado: `crearElementoZona`, js/13, guarda el JSON también cuando solo trae
@@ -3124,7 +3124,7 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   resultado; corta si cae) y `zonaCartelAntes` dice «Dio N pasos…: le pega una vez por paso». **👟 La Suela gruesa solo en lo que es SOLO del piso**
   (`suelaFrena(el)` = `alturaDe(el) === 'piso'`, en vez de `tocaElPiso`; también js/19 para las trampas de «piso y aire» y `ZonaDetalle.frenoDe`).
   `zonaEncolar`: si el cartel de esa zona y ese token ya muestra el resultado, lo nuevo va a la fila (antes se perdía). «Ver detalle» y el globo de
-  estados (js/103) dicen «al entrar, en cada paso que dan adentro y al empezar su turno adentro». Las zonas ya puestas terminan como estaban; las
+  estados (js/103) dicen «al entrar, en cada paso que dan adentro y al empezar el turno de quien la puso (P432, 2026-11-30; antes, el de cada uno de adentro)». Las zonas ya puestas terminan como estaban; las
   copias de las varitas se ponen al día solas (`ITEMS_AL_DIA`). Probado con clics en «Prueba · General» (cola 2026-11-25). Duda: P333.
 - **☠ La Varita de miasma, al empezar el turno; 💨 los Pedos, todos juntos en el Mantenimiento** (P295, dueño, 2026-11-25). La miasma: `alEmpezar`
   en su `zonaEstado`, 2 turnos y `zonaAltura: 'ambos'` (comun/catalogo.js; las copias, `ITEMS_AL_DIA`); va por el cartel de siempre (tiene chance de
@@ -3168,8 +3168,8 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   al resolverla (la clave por ronda de `zonaClave` no cambia: moverse adentro no lo repite). El estado repetido se renueva (`agregarEstado`: el mismo
   nombre reemplaza al de antes) y `zonaRenuevaTxt` lo dice también para un estado de una zona `alEmpezar` que no se apila: «Cansado: ya lo tenía,
   vuelve a 2 turnos». La tirada de resistencia de un escondido sale en la Mesa con `zonaQuienPublico` («Un personaje oculto · Res.Mt», P326; vale para
-  cualquier zona). `HexInfo` (🔍 de la casilla) dice «a quien entra y a quien empieza su turno adentro» para toda zona `alEmpezar`; `ZonaDetalle`, que
-  quien ya lo tiene vuelve a tirar; el cartel de la trampa (js/19), «lo sufre quien entra y quien empieza su turno adentro». De paso se arregló
+  cualquier zona). `HexInfo` (🔍 de la casilla) dice «a quien entra y a quien sigue adentro al empezar el turno de quien la puso (P432)» para toda zona `alEmpezar`; `ZonaDetalle`, que
+  quien ya lo tiene vuelve a tirar; el cartel de la trampa (js/19), «lo sufre quien entra y quien sigue adentro al empezar el turno de quien la puso (P432)». De paso se arregló
   `trampaSaltar` (js/19: usaba `p.zonaComo` sin `p`, y cortaba el salto de la Descarga eléctrica). Probado con clics en «Prueba · General». Dudas:
   P341–P343.
 - **🙈 Un personaje escondido dentro de una zona: solo su bando** (2026-11-25, dueño, P342 c: «que solamente lo vean los aliados del personaje

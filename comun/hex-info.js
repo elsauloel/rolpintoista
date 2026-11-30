@@ -30,7 +30,7 @@ const HexInfo = (() => {
       if(el.disparada) out.push(item('trampa', '💥', `Trampa detonada · ${el.trampaNombre || 'sin nombre'}`, 'Ya se disparó.'));
       else out.push(item('trampa', '⚠', `Trampa armada · ${el.trampaNombre || 'sin nombre'}`, corto(el.trampaDetalle) || 'Se dispara al pisarla.'));
     }
-    if(el.fuego) out.push(item('peligro', '🔥', 'Terreno en llamas', `Quema a quien entra y a quien empieza su turno adentro (también volando): ${Math.round(Number(el.fuegoDano)) || 5} de daño de fuego.`));
+    if(el.fuego) out.push(item('peligro', '🔥', 'Terreno en llamas', `Quema a quien entra y, una vez por ronda, a quien siga adentro (también volando): ${Math.round(Number(el.fuegoDano)) || 5} de daño de fuego.`));
     if(el.zona && !(el.fuego && !el.trampa)){   // (🔥 el terreno incendiado, que el mapa lee como zona: ya está arriba)
       if(sup === 'hielo') out.push(item('superficie', '🧊', 'Hielo', 'Cada paso encima pide una tirada de Agilidad: quien falla queda Sentado. Al irse, deja un charco.'));
       else if(sup === 'agua') out.push(item('superficie', '💧', 'Charco de agua', 'Quien está parado acá recibe el rayo ×1,5 y la Parálisis le entra con el doble de chance (salvo que vuele o levite). El fuego lo seca.'));
@@ -40,10 +40,10 @@ const HexInfo = (() => {
         if(sp.nombre) partes.push(`aplica ${sp.nombre}`);
         if(el.zonaDano) partes.push(`${el.zonaDano} de daño${el.zonaDanoTipo ? ' de ' + el.zonaDanoTipo : ''}`);
         if(el.zonaAmiga) partes.push('también a los aliados de quien la puso');   // (P343, 2026-11-30: «a favor de» se entendía al revés)
-        // 💤🔥 (P295, 2026-11-25) Las que pegan al empezar el turno de quien está adentro (el Gas adormecedor, la Fogata, el Muro de fuego…) lo dicen así.
+        // 🔥 (P432, 2026-11-30) Las que laten una vez por ronda, al empezar el turno de quien la puso (el Gas adormecedor, la Fogata, el Muro de fuego…).
         const alEmp = !!sp.alEmpezar && el.zonaEnMantenimiento !== false;
-        const quien = sp.porPaso && alEmp ? 'a quien entra, en cada paso que da adentro y al empezar su turno adentro'
-          : alEmp ? 'a quien entra y a quien empieza su turno adentro'
+        const quien = sp.porPaso && alEmp ? 'a quien entra, en cada paso que da adentro y, una vez por ronda, a quien siga adentro al empezar el turno de quien la puso'
+          : alEmp ? 'a quien entra y, una vez por ronda, a quien siga adentro al empezar el turno de quien la puso'
           : el.zonaCadaPaso ? 'a quien la cruza, en cada paso' : 'a quien entra y a quien sigue adentro en el Mantenimiento';
         let det = partes.length ? `${partes.join(' · ')}; ${quien}.` : `Afecta ${quien}.`;
         det = det.charAt(0).toUpperCase() + det.slice(1);

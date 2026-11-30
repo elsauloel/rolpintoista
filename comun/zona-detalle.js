@@ -81,22 +81,22 @@ const ZonaDetalle = (() => {
   // Cuándo se dispara una zona, corto (para la frase de arriba) y largo (para la fila).
   function cuandoZona(el, sp, ctx){
     const paso = !!(sp.tiraPaso);
-    // 🌋 Una vez por paso (2026-11-25, el Chorro de lava): al entrar, por cada paso adentro y al empezar su turno adentro.
+    // 🌋 Una vez por paso (2026-11-25, el Chorro de lava): al entrar, por cada paso adentro y en el latido de cada ronda (P432).
     if(!paso && sp.porPaso){
       const mant = el.zonaEnMantenimiento !== false, turno = !!sp.alEmpezar && mant;
-      return {corto: `al entrar, en cada paso que dan adentro${turno ? ' y al empezar su turno adentro' : mant ? ' y, mientras sigan adentro, cada vez que se pasa de ronda' : ''}`,
+      return {corto: `al entrar, en cada paso que dan adentro${turno ? ' y, una vez por ronda, al empezar el turno de quien la puso' : mant ? ' y, mientras sigan adentro, cada vez que se pasa de ronda' : ''}`,
         largo: [el.zonaInmediata ? 'Al aparecer (a los que ya estaban adentro)' : '', 'En cada paso que se da adentro (entrando o caminando por ella): una vez por paso',
-          turno ? 'Al empezar su turno adentro (con orden de turnos; sin orden de turnos, cada vez que se pasa de ronda)' : mant ? 'Mientras se siga adentro, cada vez que se pasa de ronda (el Mantenimiento)' : 'Quedarse quieto adentro NO la vuelve a disparar'].filter(Boolean).join('. ') + '.'};
+          turno ? 'Una vez por ronda, al empezar el turno de quien la puso: a todos los que sigan adentro (sin orden de turnos, o si quien la puso ya no juega, cada vez que se pasa de ronda)' : mant ? 'Mientras se siga adentro, cada vez que se pasa de ronda (el Mantenimiento)' : 'Quedarse quieto adentro NO la vuelve a disparar'].filter(Boolean).join('. ') + '.'};
     }
     if(paso) return {corto: 'en cada paso que dan adentro', largo: 'En cada paso que se da adentro (entrando o caminando por ella). Quedarse quieto no la dispara.'};
     const entra = el.zonaCadaPaso || el.trampa ? 'al entrar o cruzarla' : 'al entrar';
     const mant = el.zonaEnMantenimiento !== false;
-    // 🔥 «Al empezar su turno adentro» (P259, 2026-11-21: el Muro de fuego): con orden de turnos, en el turno de cada uno; sin orden, al pasar de ronda.
-    if(sp.alEmpezar && mant) return {corto: `${entra} y al empezar su turno adentro`,
+    // 🔥 P432 (dueño, 2026-11-30): late una vez por ronda, al empezar el turno de quien la puso (antes, en el de cada uno de adentro: P259).
+    if(sp.alEmpezar && mant) return {corto: `${entra} y, una vez por ronda, al empezar el turno de quien la puso`,
       largo: [el.trampa ? 'Al detonar la trampa (a los que están adentro)' : '', el.zonaInmediata ? 'Al aparecer (a los que ya estaban adentro)' : '', el.zonaCadaPaso || el.trampa ? 'Al entrar, aunque solo se la cruce de paso' : 'Al entrar (terminando el movimiento adentro)',
-        'Al empezar su turno adentro (con orden de turnos; sin orden de turnos, cada vez que se pasa de ronda)', 'Moverse por adentro no la vuelve a disparar',
+        'Una vez por ronda, al empezar el turno de quien la puso: a todos los que sigan adentro (sin orden de turnos, o si quien la puso ya no juega, cada vez que se pasa de ronda)', 'Moverse por adentro no la vuelve a disparar',
         // 💤 (P295, 2026-11-25) La nube de estado de una trampa (el Gas adormecedor y el somnífero): quien ya lo tiene vuelve a tirar al empezar su turno.
-        el.trampa && sp.nombre && !el.zonaDano && !el.zonaDanoDif ? `Quien ya tiene ${sp.nombre} vuelve a tirar al empezar su turno adentro: si no resiste, ${sp.nombre} vuelve a contar sus turnos desde ahí (no se suma)` : ''].filter(Boolean).join('. ') + '.'};
+        el.trampa && sp.nombre && !el.zonaDano && !el.zonaDanoDif ? `Quien ya tiene ${sp.nombre} vuelve a tirar en cada vuelta de la nube: si no resiste, ${sp.nombre} vuelve a contar sus turnos desde ahí (no se suma)` : ''].filter(Boolean).join('. ') + '.'};
     const largo = [el.trampa ? 'Al detonar la trampa (a los que están adentro)' : '', el.zonaInmediata ? 'Al aparecer (a los que ya estaban adentro)' : '',
       el.zonaCadaPaso || el.trampa ? 'Al entrar, aunque solo se la cruce de paso' : 'Al entrar (terminando el movimiento adentro)',
       mant ? 'Mientras se siga adentro, cada vez que se pasa de ronda (el Mantenimiento)' : 'Quedarse quieto adentro NO la vuelve a disparar',
@@ -287,10 +287,10 @@ const ZonaDetalle = (() => {
       const d = Math.round(Number(el.fuegoDano)) || 5;
       filas.push({k: 'Fuego amigo', v: 'SÍ. Quema a cualquiera que lo pise: personajes, invocaciones y creeps.'});
       filaAutor(el, ctx, filas); filaQueda(el, ctx, filas);
-      filas.push({k: 'Cuándo se dispara', v: 'Al entrar (también si solo lo cruza) y al empezar su turno adentro. Sin orden de turnos, cada vez que se pasa de ronda (el Mantenimiento).'});
+      filas.push({k: 'Cuándo se dispara', v: 'Al entrar (también si solo lo cruza) y, una vez por ronda, a quien siga adentro: al empezar el turno de quien lo encendió (sin orden de turnos, o si no hay quién, cada vez que se pasa de ronda).'});
       filas.push({k: 'Tirada para evitarla', v: 'No tiene: entra directo.'});
       filas.push({k: 'Qué frena el daño', v: 'Nada: va directo a la vida (ni la Defensa ni la Defensa especial). Es del piso y del aire: también quema a quien vuela o levita, y la Suela gruesa no lo frena.'});
-      return {icono: '🔥', titulo: 'Terreno en llamas', esencial: `${d} de daño de fuego a cualquiera: al entrar y al empezar su turno adentro.`, filas, descripcion: '', descripcionNo: ''};
+      return {icono: '🔥', titulo: 'Terreno en llamas', esencial: `${d} de daño de fuego a cualquiera: al entrar y, una vez por ronda, a quien siga adentro.`, filas, descripcion: '', descripcionNo: ''};
     }
     if(el.zona) return armarZona(el, ctx);
     if(el.niebla){

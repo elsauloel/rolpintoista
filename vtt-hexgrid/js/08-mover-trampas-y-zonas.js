@@ -452,8 +452,26 @@ const suelaFrena = el => alturaDe(el) === 'piso';
    este está parado sobre el muro»): una zona con `alEmpezar` en su zonaEstado (el Muro de fuego) no pega al pasar de ronda sino al EMPEZAR EL TURNO de
    cada uno que esté encima (zonasAlEmpezarTurno, desde js/04 cuando cambia el turno). Solo con orden de turnos y en combate, y si ese token está en el
    orden; sin orden (narrativo, o un token que no está en la lista), como siempre: en cada Mantenimiento. */
+/* 🔥 P432 (dueño, 2026-11-30: «las zonas se triggerean al empezar el turno de la persona que la casteó»): desde hoy la zona de `alEmpezar` LATE una
+   vez por ronda, al empezar el turno de QUIEN LA PUSO, y les pega a todos los que estén adentro en ese momento (cada uno, en la pantalla que lo
+   maneja; quien la controla hace su tirada si la tiene, y los de adentro resisten si corresponde). Antes pegaba al empezar el turno de CADA UNO de
+   adentro: la misma zona tiraba varias veces por ronda. Al ponerla y al entrar sigue pegando como siempre. Sin orden de turnos (narrativo, turno
+   libre) o si quien la puso no está en el orden (se fue, cayó, o la zona no tiene quién: la del GM con el asistente), late al pasar de ronda (el
+   Mantenimiento). */
 const zonaAlEmpezar = el => !!zonaSpecDe(el).alEmpezar;
-const zonaPorTurno = t => typeof modoMapa !== 'undefined' && modoMapa === 'combate' && (iniciativa.orden || []).some(o => o.id === zonaIdDe(t));
+// El token de quien la puso: la zona de una habilidad (zonaCasteadorRef) o la que dejó una trampa de alguien (colocadorDe, js/07: el mismo que
+// cuenta los turnos del relojito ⏳).
+function zonaCasterId(el){
+  const c = el && typeof colocadorDe === 'function' ? colocadorDe(el) : null;
+  if(!c || !c.ref) return null;
+  for(const [id, t] of tokens) if(t.fichaId === c.ref && t.tipo === c.tipo) return id;
+  return null;
+}
+function zonaLatePorTurno(el){
+  if(typeof modoMapa === 'undefined' || modoMapa !== 'combate' || iniciativa.libre) return false;
+  const id = zonaCasterId(el), c = id && tokens.get(id);
+  return !!(c && !tokenFueraDeCombate(c) && (iniciativa.orden || []).some(o => o.id === id));
+}
 const zonaTurnoVisto = new Set();   // `mapa:token@ronda`: una vez por turno (un turno libre, uno demorado o el que vuelve no lo repiten)
 function zonasAlEmpezarTurno(){
   if(typeof modoMapa === 'undefined' || modoMapa !== 'combate' || iniciativa.libre) return;
@@ -462,22 +480,25 @@ function zonasAlEmpezarTurno(){
   const k = `${mapaMostrado}:${o.id}@${iniciativa.ronda}`;
   if(zonaTurnoVisto.has(k)) return;
   zonaTurnoVisto.add(k);
-  const t = tokens.get(o.id);
-  if(!t || !zonaResuelvoYo(t)) return;
-  const junta = [];
-  zonaJuntar = junta;
-  try{ zonaRevisarToken(t, true, false, false, null, true); }finally{ zonaJuntar = null; }
-  if(junta.length) zonaInicioOfrecer(o.id, junta);   // ▶ un renglón de «Empieza tu turno» (o el cartel de siempre, si no tiene esa ventana)
+  const suyas = new Set();   // las zonas que puso quien empieza su turno
+  elementos.forEach(el => { if(el && el.zona && zonaAlEmpezar(el) && zonaCasterId(el) === o.id) suyas.add(el.id); });
+  if(!suyas.size) return;
+  tokens.forEach((t, id) => {
+    if(!zonaResuelvoYo(t)) return;
+    const junta = [];
+    zonaJuntar = id === o.id ? junta : null;   // (solo quien empieza su turno tiene la ventana «Empieza tu turno»; los demás, el cartel de siempre)
+    try{ zonaRevisarToken(t, true, false, false, null, true, suyas); }finally{ zonaJuntar = null; }
+    if(junta.length) zonaInicioOfrecer(id, junta);
+  });
 }
-// `soloAlEmpezar`: solo las zonas de «al empezar su turno» (lo llama zonasAlEmpezarTurno).
-function zonaRevisarToken(t, desdeMantenimiento, flotando, soloPiso, desde, soloAlEmpezar){
+// `soloAlEmpezar`: solo las zonas que laten (lo llama zonasAlEmpezarTurno), y de esas solo las de `soloDe` (las de quien empieza su turno).
+function zonaRevisarToken(t, desdeMantenimiento, flotando, soloPiso, desde, soloAlEmpezar, soloDe){
   if(!t || !zonaEsMia(t) || etereoDe(t)) return;
-  const porTurno = zonaPorTurno(t);
   elementos.forEach(el => {
     if(!el.zona || !zonaAplicaA(el, t)) return;
     const sup = typeof superficieSpec === 'function' ? superficieSpec(el) : null;
     if(sup && sup.tiraPaso) return;   // el hielo: al aparecer y por cada paso (zonaRevisarEntrada), no por estar parado
-    if(soloAlEmpezar ? !zonaAlEmpezar(el) : (desdeMantenimiento && porTurno && zonaAlEmpezar(el))) return;   // 🔥 la de «al empezar su turno», en su turno
+    if(soloAlEmpezar ? !(zonaAlEmpezar(el) && (!soloDe || soloDe.has(el.id))) : (desdeMantenimiento && zonaAlEmpezar(el) && zonaLatePorTurno(el))) return;   // 🔥 P432: late en el turno de quien la puso
     if(desdeMantenimiento && el.zonaEnMantenimiento === false) return;
     if(desdeMantenimiento && el.terrenoFuego && Number.isFinite(el.venceMant) && el.venceMant <= Math.round(num(mantenimientoNumero))) return;   // 🔥 el que se apaga justo ahora no cuenta (como siempre)
     if((flotando || (typeof vuelaToken === 'function' && vuelaToken(t))) && alturaDe(el) === 'piso') return;   // 🕊 quien vuela (Levitando, Vuela) no toca lo del piso, tampoco parado (2026-10-26)
@@ -827,7 +848,7 @@ function zonaCartelAntes(el, t, pasos){
     const que = [...(spec && spec.nombre ? [EstadosAplicar.texto(spec)] : []), ...(el.zonaDanoDif ? [`el daño (la diferencia de las tiradas${el.zonaDano ? ' + ' + el.zonaDano : ''})`] : el.zonaDano ? [`${el.zonaDano} de daño${el.zonaDanoTipo ? ' ' + el.zonaDanoTipo : ''}`] : [])].join(' y ') || 'lo que deja la zona';
     const pasosZ = Math.max(1, num(pasos) || 1);   // el hielo: una tirada por paso; a la primera que falla, le pasa
     const porPaso = spec && spec.tiraPaso ? (pasos ? ` Dio ${pasosZ} paso${pasosZ === 1 ? '' : 's'} sobre ${nombreZ}: ${pasosZ === 1 ? 'una tirada' : `una tirada por paso; a la primera que falla, ${spec.nombre ? 'queda ' + spec.nombre : 'le pasa'}`}.` : ` ${nombreZ} apareció bajo sus pies.`) : '';
-    return {icono, titulo: `${nombreT} entró en ${nombreZ}`, texto: `Para resistir: ${que}. Tirá ${stat}: si resiste, no le pasa nada.${porPaso}`,
+    return {icono, titulo: `${nombreZ}: le toca a ${nombreT}`, texto: `Para resistir: ${que}. Tirá ${stat}: si resiste, no le pasa nada.${porPaso}`,
       boton: `🎲 Tirar ${stat} para resistir ${spec && spec.nombre ? spec.nombre : 'la zona'}`};
   }
   // 🔥 Qué le entra y quién tira el daño (2026-11-21: antes decía «No hay nada que tirar» y después se tiraba el 3d4 del Muro de fuego).

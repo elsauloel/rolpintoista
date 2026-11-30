@@ -73,7 +73,7 @@ function trampaTextoInfo(dt){
   if(dt.fase === 'mano') return {titulo: 'Lo que va a mano', texto: dt.aMano};
   if(dt.fase === 'muro') return {titulo: 'El muro', texto: `Se levanta ${num(dt.muroLargo) === 1 ? 'un pilar' : `un muro de ${num(dt.muroLargo) || 3} casillas`} justo delante, por ${dt.muro} turnos: hay que rodearlo.`};
   // 🔥 (P295, 2026-11-25) La Mina napalm: el piso pega al entrar, por cada paso adentro y al empezar el turno adentro (`zonaComo`: 'p' por paso, 't' al empezar el turno).
-  if(dt.fase === 'zona' && dt.zonaComo) return {titulo: 'Queda en el piso', texto: `El efecto dura ${dt.zona} turnos: lo sufre quien entra${/p/.test(dt.zonaComo) ? `, por cada paso que da adentro${/t/.test(dt.zonaComo) ? ' y al empezar su turno adentro' : ''}` : /t/.test(dt.zonaComo) ? ' y quien empieza su turno adentro (moverse adentro no lo repite)' : ''}.`};   // 💤 (P295) solo 't': el Gas adormecedor y el somnífero
+  if(dt.fase === 'zona' && dt.zonaComo) return {titulo: 'Queda en el piso', texto: `El efecto dura ${dt.zona} turnos: lo sufre quien entra${/p/.test(dt.zonaComo) ? `, por cada paso que da adentro${/t/.test(dt.zonaComo) ? ' y, una vez por ronda, al empezar el turno de quien la puso' : ''}` : /t/.test(dt.zonaComo) ? ' y, una vez por ronda, quien siga adentro al empezar el turno de quien la puso (moverse adentro no lo repite)' : ''}.`};   // 💤 (P295) solo 't': el Gas adormecedor y el somnífero
   if(dt.fase === 'zona') return {titulo: 'Queda en el piso', texto: `El efecto dura ${dt.zona} turnos: en cada Mantenimiento, a quien siga encima se le renueva (con su tirada para resistirlo), y quien entre también lo sufre.`};
   return null;
 }

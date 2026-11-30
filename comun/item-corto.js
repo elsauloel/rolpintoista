@@ -113,7 +113,7 @@ const ItemCorto = (() => {
     // 🔥 (P295, 2026-11-25) La Mina napalm: el piso ardiendo pega al entrar, por cada paso adentro y al empezar el turno adentro (`zonaModo`).
     const zmo = t.zonaModo && typeof t.zonaModo === 'object' ? t.zonaModo : null;
     if(t.danoZona) f.push(['Después', zmo && (zmo.porPaso || zmo.alEmpezar)
-      ? `el piso sigue haciendo ${t.danoZona} de daño a quien entra${zmo.porPaso ? ', por cada paso que da adentro' : ''}${zmo.alEmpezar ? ' y al empezar su turno adentro' : ''}`
+      ? `el piso sigue haciendo ${t.danoZona} de daño a quien entra${zmo.porPaso ? ', por cada paso que da adentro' : ''}${zmo.alEmpezar ? ' y, una vez por ronda, a quien siga adentro al empezar el turno de quien la puso' : ''}`
       : `el piso sigue haciendo ${t.danoZona} de daño en cada Mantenimiento`]);
     if(num(t.lento) > 0) f.push(['Terreno', `una vez disparada, cada paso que sale de ella cuesta ${num(t.lento)} No2`]);
     const so = t.soltar && t.soltar.stat ? t.soltar : null;   // salir antes de que venza (el botón 🔓 Soltarse)
@@ -123,7 +123,7 @@ const ItemCorto = (() => {
     f.push(['Detectarla', quien && num(t.detectar) >= 1 ? `Percepción contra ${quien} (si la pone el GM: ${num(t.detectar)})` : quien ? `Percepción contra ${quien}` : num(t.detectar) >= 1 ? `Percepción contra ${num(t.detectar)}` : 'sin definir']);
     if(t.detectarStat) f.push(['Es', t.detectarStat === 'dmgesp' ? 'mágica (se disipa con el Efecto especial)' : 'mecánica (se desarma con la Destreza)']);
     // 💤 (P295, 2026-11-25) La nube del Gas adormecedor y del somnífero (sin daño): al entrar y al empezar el turno de quien está adentro.
-    if(t.dejaZona) f.push(['Después', `queda como zona ${num(t.zonaTurnos) || 3} turnos${!t.danoZona && zmo && zmo.alEmpezar && !zmo.porPaso ? ': le toca a quien entra y a quien empieza su turno adentro' : ''}`]);
+    if(t.dejaZona) f.push(['Después', `queda como zona ${num(t.zonaTurnos) || 3} turnos${!t.danoZona && zmo && zmo.alEmpezar && !zmo.porPaso ? ': le toca a quien entra y, una vez por ronda, a quien siga adentro al empezar el turno de quien la puso' : ''}`]);
     if(t.amiga && !t.detectarStat) f.push(['Alcanza', 'también a los aliados del área']);   // (las del catálogo: el efecto alcanza a todos, siempre)
     return f;
   }

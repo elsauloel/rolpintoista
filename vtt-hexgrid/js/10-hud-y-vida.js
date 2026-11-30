@@ -1237,7 +1237,7 @@ function elementoQueEs(e){
       (puedeManipularElemento(e) ? '<div class="que-hace">🦶 Para moverlo, arrastralo con el mouse (no cuesta No2).</div>' : '');   // (2026-11-27, js/06)
   }
   // 🔥 El terreno incendiado (el mapa lo lee como zona desde el 2026-11-25, P295): primero, como lo que es.
-  if(e.fuego && !e.trampa) return `<b>🔥 TERRENO EN LLAMAS</b> <span>${de}</span> · <span class="es-solido">quema a quien entra y a quien empieza su turno adentro (también volando)</span>`;
+  if(e.fuego && !e.trampa) return `<b>🔥 TERRENO EN LLAMAS</b> <span>${de}</span> · <span class="es-solido">quema a quien entra y, una vez por ronda, a quien siga adentro (también volando)</span>`;
   if(e.zona){
     const q = elementoTurnosQuedan(e), t = q ? q.quedan : 0;   // ⏳ la misma cuenta que el relojito y «Ver detalle» (js/07)
     return `<b>🌫 ZONA · ${esc(e.zonaNombre || 'Efecto persistente')}</b> <span>${de}</span>${t ? ` · <span>queda${t === 1 ? '' : 'n'} ${t} turno${t === 1 ? '' : 's'}</span>` : ''}` +

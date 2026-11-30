@@ -2541,7 +2541,7 @@ versión parecida en más de una, es candidato a juntar.
   «Sí, al empezar su turno» (ya no «en cada Mantenimiento»); «¿Dónde está?» va antes y, si es **solo del piso**, en lugar de la pregunta de cruzarla dice
   que pega una vez por cada paso y la frena la Suela gruesa (el resumen igual). Lo arma el mapa (`zonaModoAsistente`, vtt-hexgrid/js/13).
   `ZonaDetalle.armar` y `HexInfo.describir` cuentan el terreno incendiado (`fuego`, aunque el mapa le sume los campos de una zona) primero: «al entrar y
-  al empezar su turno adentro», de piso y aire, sin Suela. Levitar (`ficha-calculo.js`) y las dos zapatillas (`catalogo.js`, `ITEMS_AL_DIA`) ya no dicen
+  al empezar el turno de quien la puso (P432, 2026-11-30; antes, el de cada uno de adentro)», de piso y aire, sin Suela. Levitar (`ficha-calculo.js`) y las dos zapatillas (`catalogo.js`, `ITEMS_AL_DIA`) ya no dicen
   que no te quema.
 - **🔄 Los ítems de fábrica que cambian, también en el cinturón** (2026-11-25, P295: el Gas adormecedor y el somnífero): `Combatiente.ponerAlDiaItemsFabrica`
   (la lista `ITEMS_AL_DIA`) ahora se aplica también al cinturón de un personaje (`FichaGuardado.completar` y la ficha, js/05) y al de un creep

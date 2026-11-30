@@ -441,7 +441,7 @@ function zonaEsperaSuFin(el, id){
   // (antes quedaba hasta 2 minutos y le pegaba de más al primero de la ronda).
   const alEmpezar = typeof zonaAlEmpezar === 'function' && zonaAlEmpezar(el);
   return [...tokens.entries()].some(([tid, t]) => celdas.some(c => c.col === t.col && c.fila === t.fila) && zonaAplicaA(el, t) && zonaLeFalta(el, t)
-    && !(alEmpezar && typeof zonaPorTurno === 'function' && zonaPorTurno(t))
+    && !(alEmpezar && typeof zonaLatePorTurno === 'function' && zonaLatePorTurno(el))   // (P432: esa late en el turno de quien la puso)
     && !(el.zonaResueltos || []).includes(tid + '@fin'));
 }
 /* P172 (dueño, 2026-10-07): una zona que tiró alguien dura los turnos DE ÉL, no la ronda. Al empezar el turno de un token (▶ Siguiente, js/04), a

@@ -4099,7 +4099,7 @@ recomendación de Claude; si algo no convence, se cambia:
 
 **✅ Decidido (dueño, 2026-11-29): «me parece bien tus recomendaciones»** (queda así: el daño/la cura entran en el momento; solo el aviso espera).
 
-### P421 — ⏱ Los 40 s del escondido que esperan: lo que se eligió (2026-11-29, Claude)
+### P421 ✅ — ⏱ Los 40 s del escondido que esperan: lo que se eligió (2026-11-29, Claude)
 Programado a pedido del dueño (P321 ✅). Lo que se eligió, con la recomendación; si algo no convence, se cambia:
 1. **Cuándo «está ocupado»**: mientras tiene a la vista otro duelo suyo sin terminar, o tiene otro duelo propio (a la vista de todos) sin terminar, y el
    del escondido no está abierto en su pantalla. Si el otro duelo pendiente también es de un escondido suyo, no cuenta (si no, los dos se esperarían entre
@@ -4114,8 +4114,10 @@ Programado a pedido del dueño (P321 ✅). Lo que se eligió, con la recomendaci
 5. **Lo mismo para la tanda de los Pedos** (el otro duelo que vence solo a los 40 s): ¿también espera si el jugador está con otro duelo? Hoy no (solo el
    del escondido). **Recomendación:** dejarlo así por ahora; si molesta, es el mismo mecanismo.
 
+**✅ Decidido (dueño, 2026-11-29): «sí, hacer lo que sugerís»** — el cartel del duelo aparte muestra la cuenta «⏱ Si no tirás, en N s se tira solo por vos». Lo demás queda como se eligió.
 
-### P422 — 🌀 La tirada de las trampas mágicas y las casillas a la vista: lo que se eligió (2026-11-29, Claude)
+
+### P422 ✅ — 🌀 La tirada de las trampas mágicas y las casillas a la vista: lo que se eligió (2026-11-29, Claude)
 Programado a pedido del dueño (cola «🌀 Ajustes del Portal cósmico»). Lo que se eligió, con la recomendación; si algo no convence, se cambia:
 1. **A cuáles va la tirada**: a toda trampa cuya tirada para evitarla o resistirla es «contra el Ef.Esp de quien la puso»: las 8 compradas (Lluvia de
    cascotes, Trampa de escarcha, Tumba de hielo, Runa de debilidad, Runa de silencio, Succión arcana, Espejo de discordia, Portal cósmico) y, por la misma
@@ -4133,3 +4135,5 @@ Programado a pedido del dueño (cola «🌀 Ajustes del Portal cósmico»). Lo q
    Provocar, los misiles, Dos al hilo, el Barrido), la dirección de la Varita láser y del Dash (ya tienen su vista previa), el muro en línea, los pilares,
    los refuerzos (cualquier casilla libre del mapa), el destino de la trampa de teleport del GM y el centro de una zona del asistente del GM (sin alcance:
    vale todo el mapa). **Recomendación:** dejarlos así; si el dueño quiere, los refuerzos y los pilares podrían marcar las casillas libres cercanas.
+
+**✅ Decidido (dueño, 2026-11-29): «el resto está ok».**

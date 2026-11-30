@@ -3521,6 +3521,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   punto 2 «también, y eso de mostrar las casillas disponibles debería aplicar a la gran mayoría, si no todas, los efectos que tienen un área donde
   pueden ser ejecutados»; punto 4 «el rango máximo 5 está bien». Va después de la P321.
 
+- **⬜ en cola (junto con la siguiente) — ⏱ La cuenta en el cartel del duelo aparte del escondido** (dueño, 2026-11-29, P421): «⏱ Si no tirás, en N s se tira solo por vos».
 - **⬜ en cola — 🌀 Los pulsos del portal, solo para quien ve al token; con «reducir movimiento», un destello corto (P323 decidida)** (dueño,
   2026-11-24): hoy los pulsos violeta y azul del portal le aparecen al GM aunque no vea al token que pasa (delatan que alguien lo usó y hacia dónde).
   Que se vean solo en las pantallas que ven al token (el portal en sí se sigue viendo). Con «reducir movimiento», un destello corto sin ondas.

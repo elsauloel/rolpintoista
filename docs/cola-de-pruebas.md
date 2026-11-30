@@ -4152,6 +4152,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   queda revelado a espaldas de un rival sin moverse (se delata, sale del Sigilo, lo descubren con Percepción, el GM lo muestra), al rival le aparece
   «👀 Alguien apareció a tus espaldas: ¿te das vuelta?» Sí / No. Cuando alguien se acerca caminando por la espalda (esté o no en Sigilo), «👂 Se oyen
   pasos…» como siempre.
+  **Distancia (dueño, 2026-11-30: «sí»):** el aviso de la espalda pasa de 3 casillas a **2** (`OIDO_RADIO`, vtt-hexgrid/js/02).
   **Corrección del dueño (2026-11-30):** «me expresé mal: a alguien en sigilo no se lo escucha llegar». O sea: «👂 Se oyen pasos» solo para quien
   se acerca caminando **a la vista** (sin Sigilo); el que se acerca en Sigilo no da ningún aviso. Cuando queda revelado a la espalda (se delata,
   lo descubren, sale del Sigilo), «👀 Alguien apareció a tus espaldas: ¿te das vuelta?».

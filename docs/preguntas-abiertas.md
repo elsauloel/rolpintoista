@@ -4318,3 +4318,14 @@ Hecho de la cola (P329, P330, P332 y el «personaje» del cuadro del duelo). Se 
    sola cuando el mapa le saca el estado. ¿Querés que esa franja muestre también los otros estados de la invocación?
 
 **Dueño (2026-11-30):** «los estados alterados se deben ver en la ficha de la invocación, correcto». A la cola. Lo demás queda como se eligió.
+
+### P431 — 🙈 El «?» que ve el GM: la última posición vista de un jugador que se escondió (2026-11-30, Claude)
+
+Lo investigado (cola, «Revisar el «?» que ve el GM dentro de una nube»): es la **marca de la última posición vista** del Sigilo
+(`vtt-hexgrid/js/03`, `sigiloFantasmas` / `dibujarFantasma`; se dibuja en js/05). Cuando alguien que se veía entra en Sigilo, los que lo estaban
+viendo ven un hexágono punteado con «?» **donde estaba al esconderse**, durante 2 rondas. No lo sigue: si se mueve, el «?» se queda donde lo vieron
+por última vez. Es la misma regla para los dos lados: un jugador ve el «?» de un creep que se escondió a la vista, y el GM ve el de un personaje. En
+la captura, Blanco J2 se escondió adentro de la nube sin moverse, así que el «?» coincidía con donde estaba. Opciones:
+(A) dejarlo como está: es lo que se vio, igual que lo ven los jugadores con los creeps (recomendado, por simetría);
+(B) que el GM no vea el «?» de los personajes (solo los jugadores ven el de los creeps): el GM no sabe ni dónde se escondió;
+(C) que nadie lo vea cuando se esconde adentro de una nube o una niebla (ahí ya no se lo veía bien).

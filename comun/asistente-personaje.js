@@ -216,8 +216,8 @@ const AsistentePersonaje = (() => {
     const sinTildes = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const pasivaVisible = p => {
       const d = p.datos || {};
-      if(st.buscaPasiva && !sinTildes(d.nombre + ' ' + (d.detalle || '')).includes(sinTildes(st.buscaPasiva))) return false;
-      return !st.fp || FiltroPasivas.pasa(etiquetasDe(p), st.fp.filtros, st.fp);
+      // 🔎 también por lo que suma (PdG, «probabilidad de golpe»…) y 🔽 los filtros ordenan, no esconden (dueño, 2026-11-30): ver `pasoPasivas`.
+      return !st.buscaPasiva || sinTildes([d.nombre, d.detalle, d.reglas, FiltroPasivas.statsTexto ? FiltroPasivas.statsTexto(d) : ''].join(' ')).includes(sinTildes(st.buscaPasiva));
     };
     function pasoPasivas(){
       rolDeLaClase();
@@ -228,13 +228,18 @@ const AsistentePersonaje = (() => {
         return `<button type="button" class="ap-op${on ? ' on' : ''}" data-ap-pasiva="${i}"><span class="ap-cab"><b>${esc(d.nombre)}</b><em>${on ? '✔ ' : ''}${fmt((d.jobCosto === 0 || d.jobCosto === '0') ? 0 : Math.max(1, num(d.jobCosto) || 1))} Job</em></span><small>${esc(d.detalle || '')}</small>${tags ? `<small class="ap-tags" style="opacity:.75;display:block;margin-top:3px">${esc(tags)}</small>` : ''}</button>`;
       };
       const todas = pasivasLista.map((p, i) => ({p, i}));
-      const visibles = todas.filter(x => pasivaVisible(x.p) || st.pasivas.has(x.i));   // (una ya elegida no se esconde)
+      const nivelDe = x => st.fp && FiltroPasivas.nivel ? FiltroPasivas.nivel(etiquetasDe(x.p), st.fp) : 0;
+      const visibles = todas.filter(x => pasivaVisible(x.p) || st.pasivas.has(x.i)).map(x => ({...x, nv: nivelDe(x)})).sort((a, b) => a.nv - b.nv);   // (una ya elegida no se esconde)
+      const conTramos = st.fp && st.fp.filtros.size, TRAMO = ['🎯 Lo que marcaste', '🌐 Le sirven a cualquiera', 'Todas las demás'];
+      const coinciden = visibles.filter(x => x.nv < 2).length;
       if(st.fp) FiltroPasivas.css();
       return guia('Las pasivas funcionan solas, siempre: más vida, más SP, regenerar… Comparten el Job con las habilidades. Los filtros ayudan a encontrar; podés elegir cualquiera.')
         + contador(`Job: ${ju} de ${jt} (habilidades + pasivas)${ju > jt ? ` · ${ju - jt} de más` : ''}`, ju > jt)
-        + `<div class="pap-fila" style="margin:4px 0 6px"><input id="ap-busca-pasiva" type="search" placeholder="Buscar por nombre o descripción…" value="${esc(st.buscaPasiva)}"></div>`
-        + (st.fp ? `<div class="ap-fp" style="margin-bottom:8px">${FiltroPasivas.filasHtml(st.fp, {chip: 'ap-chip', on: 'on', n: visibles.length, total: todas.length, hayTexto: !!st.buscaPasiva})}</div>` : '')
-        + (visibles.length ? `<div class="ap-grid">${visibles.map(tarjeta).join('')}</div>` : '<div class="ap-aviso">No hay pasivas con ese filtro.</div>');
+        + `<div class="pap-fila" style="margin:4px 0 6px"><input id="ap-busca-pasiva" type="search" placeholder="Buscar por nombre, descripción o lo que suma (PdG, Evasión, SP…)" value="${esc(st.buscaPasiva)}"></div>`
+        + (st.fp ? `<div class="ap-fp" style="margin-bottom:8px">${FiltroPasivas.filasHtml(st.fp, {chip: 'ap-chip', on: 'on', n: coinciden, total: visibles.length, hayTexto: !!st.buscaPasiva, orden: true})}</div>` : '')
+        + (visibles.length ? `<div class="ap-grid">${visibles.map((x, k) => (conTramos && (k === 0 || visibles[k - 1].nv !== x.nv)
+            ? `<div style="grid-column:1/-1;margin:8px 0 2px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.8">${TRAMO[x.nv]} · ${visibles.filter(y => y.nv === x.nv).length}</div>` : '') + tarjeta(x)).join('')}</div>`
+          : '<div class="ap-aviso">No hay pasivas con ese texto.</div>');
     }
     function pasoTalentos(){
       const it = intTotal(), iu = intUsado();

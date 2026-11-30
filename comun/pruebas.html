@@ -129,14 +129,14 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="aviso-propuestas.js"></script>
 <script src="creep-editor.js"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
-<script src="pasivas.js?v=20261127detalle"></script>
+<script src="pasivas.js?v=20261130orden"></script>
 <script src="skills-clase.js?v=20261129nubes"></script>
 <script src="clases-personaje.js?v=20261130clase5"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261127unico2"></script>
 <script src="skills-creep-base.js?v=20261129nubes"></script>
 <script src="creeps-esenciales.js?v=20261119d4"></script>
-<script src="biblioteca.js?v=20261127unico2"></script>
+<script src="biblioteca.js?v=20261130orden"></script>
 <script src="editar-item.js"></script>
 <script src="asistente-personaje.js"></script>
 <script src="buscar-estados.js"></script>
@@ -7011,12 +7011,13 @@ prueba('personaje nuevo: pool custom (2 de Job), una habilidad propia armada en 
   v.ir('Pasivas');
   const chips = [...v.mia.querySelectorAll('[data-fp-tag]')].map(b => b.textContent);
   v.clic('[data-fp-tag="recursos"]');
-  const recursos = [...v.mia.querySelectorAll('[data-ap-pasiva] b')].map(b => b.textContent);
+  const todasP = [...v.mia.querySelectorAll('[data-ap-pasiva] b')].map(b => b.textContent);
+  const recursos = todasP.slice(0, 4).concat(todasP.length);   // 🔽 (2026-11-30) las que coinciden van primero, y abajo siguen todas
   await new Promise(r => setTimeout(r, 0));
   v.ir('Equipo'); const dde300 = v.q('#ap-dde').value; v.escribir('#ap-dde', '450');
   v.ir('Resumen'); v.clic('[data-pap="crear"]'); await new Promise(r => setTimeout(r, 0));
   igual([pedida, trasCrear, armada, conPool, chips.length, recursos, datos && datos.habilidades.map(h => h.nombre + ' ' + h.jobCosto), FiltroPasivas.sugeridas({mods: [{stat: 'resmg', val: 1}]}), FiltroPasivas.sugeridas({regenHp: 2}), dde300, datos && datos.meta.dde],
-    [null, 'Job: 2 de 3 (habilidades + pasivas)', true, 'Job: 4 de 3 (habilidades + pasivas) · 1 de más', 24, ['Reserva de poder', 'Recuperación mental', 'Impulso', 'Sed de batalla'], ['Mi grito 2', 'Rayo casero 2'], ['resistencias'], ['aguante'], '300', 450]);
+    [null, 'Job: 2 de 3 (habilidades + pasivas)', true, 'Job: 4 de 3 (habilidades + pasivas) · 1 de más', 24, ['Reserva de poder', 'Recuperación mental', 'Impulso', 'Sed de batalla', 47], ['Mi grito 2', 'Rayo casero 2'], ['resistencias'], ['aguante'], '300', 450]);
 });
 prueba('personaje nuevo (P315): las pasivas abren con el rol de la clase elegida marcado; se saca con un clic, cambiar la clase cambia el rol y «Limpiar» vacía el buscador', () => {
   const asis = AsistentePersonaje.abrir({
@@ -7037,7 +7038,7 @@ prueba('personaje nuevo (P315): las pasivas abren con el rol de la clase elegida
   v.escribir('#ap-busca-pasiva', 'zzz'); v.clic('[data-fp-limpiar]');
   const limpio = [marcados(), v.q('#ap-busca-pasiva').value, v.q('[data-fp-cualquiera]').textContent.trim().slice(0, 1)];
   asis.cerrar();   // (sin el cartel de «¿Cancelar?»: no se cruza con las otras pruebas)
-  igual([sinClase, conTanque, /^Mostrando \d+ de 47 · ✕ Limpiar filtros$/.test(pieT), vuelve, sacado, conMago, limpio],
+  igual([sinClase, conTanque, /^\d+ coinciden \(van primero\) · abajo siguen las demás: 47 en total · ✕ Limpiar filtros$/.test(pieT), vuelve, sacado, conMago, limpio],
     [[], ['tanque'], true, ['tanque', 'aguante'], ['aguante'], ['mago', 'aguante'], [[], '', '☑']]);
 });
 /* ---------- 🏷 Etiquetas y filtros de las pasivas (2026-11-24, dueño; docs/etiquetas-pasivas.md) ---------- */
@@ -7761,11 +7762,19 @@ prueba('pasivas: «+ Pasiva» (la Biblioteca) con las filas por familia, el rol 
   clic('[data-fp-tag="cuerpo a cuerpo"]'); const p3 = pie();
   clic('[data-fp-limpiar]'); const p4 = pie();
   const b = document.getElementById('bib-buscar'); b.value = 'trinchera'; b.dispatchEvent(new Event('input')); const p5 = pie(), f5 = filas();
+  // 🔎 por lo que suma (2026-11-30): «probabilidad de golpe» y «pdg» encuentran las que suman PdG aunque la descripción diga otra cosa
+  const conPdg = PASIVAS_BASE.filter(p => (p.mods || []).some(m => m.stat === 'pdg')).map(p => p.nombre).sort();
+  b.value = 'probabilidad de golpe'; b.dispatchEvent(new Event('input')); const fPdgLargo = filas();
+  b.value = 'pdg'; b.dispatchEvent(new Event('input')); const fPdg = filas();
   b.value = ''; b.dispatchEvent(new Event('input'));
+  // 🔽 con un rol marcado no se esconde nada: primero lo marcado, después lo de 🌐 Cualquiera y abajo el resto, con su rótulo
+  clic('[data-fp-tag="tanque"]');
+  const tramos = [...document.querySelectorAll('#bib-lista .bib-tramo')].map(x => x.textContent.split(' · ')[0]), nFilas = filas().length;
   document.getElementById('bib-x').click();
-  igual([familias, marcados, p1, vieja1, tagVieja, p2, p3, p4, p5, f5],
-    [['🎭 Rol', '🤺 Estilo', '🧩 Función'], ['tanque'], 'Mostrando 25 de 48 · ✕ Limpiar filtros', true, '🏷 sin etiquetar · stat · ofensiva', 'Mostrando 16 de 48 · ✕ Limpiar filtros',
-     'Mostrando 16 de 48 · ✕ Limpiar filtros', 'Mostrando 48 de 48', 'Mostrando 1 de 48 · ✕ Limpiar filtros', ['Aguante de trinchera']]);
+  igual([familias, marcados, p1, vieja1, tagVieja, p2, p3, p4, p5, f5, conPdg.length > 0 && conPdg.every(n => fPdgLargo.includes(n) && fPdg.includes(n)), tramos, nFilas],
+    [['🎭 Rol', '🤺 Estilo', '🧩 Función'], ['tanque'], '25 coinciden (van primero) · abajo siguen las demás: 48 en total · ✕ Limpiar filtros', true, '🏷 sin etiquetar · stat · ofensiva',
+     '16 coinciden (van primero) · abajo siguen las demás: 48 en total · ✕ Limpiar filtros', '16 coinciden (van primero) · abajo siguen las demás: 48 en total · ✕ Limpiar filtros',
+     '48 en total', '1 en total · ✕ Limpiar filtros', ['Aguante de trinchera'], true, ['🎯 Lo que marcaste', '🌐 Le sirven a cualquiera', 'Todas las demás'], 48]);
 }));
 prueba('pasivas (P358): «✕ Limpiar filtros» deja todo como al abrir: sin botoncitos, «sumar las de Cualquiera» tildado y el buscador vacío (también sin el rol del creep)', () => conFbFalso({}, async () => {
   await new Promise(r => setTimeout(r, 4000));   // (después de las pruebas de capas y carteles, que miran las ventanas abiertas)
@@ -7778,7 +7787,7 @@ prueba('pasivas (P358): «✕ Limpiar filtros» deja todo como al abrir: sin bot
   clic('[data-fp-limpiar]');
   const marcados = [...document.querySelectorAll('#bib-chips .bib-chip.on[data-fp-tag]')].length, despues = [pie(), sumar(), b.value];
   document.getElementById('bib-x').click();
-  igual([sinRolSinSumar, marcados, despues], [['Mostrando 47 de 47 · ✕ Limpiar filtros', '☐'], 0, ['Mostrando 47 de 47', '☑', '']]);
+  igual([sinRolSinSumar, marcados, despues], [['47 en total · ✕ Limpiar filtros', '☐'], 0, ['47 en total', '☑', '']]);
 }));
 prueba('pasivas (P358): FiltroPasivas.clic devuelve «limpiar» y vuelve a tildar «sumar las de Cualquiera»; hayAlgo y rolDeClase (P315)', () => {
   const F = FiltroPasivas, st = F.inicial(['mago']);

@@ -261,7 +261,8 @@ const FiltroPasivas = (() => {
     const filas = GRUPOS.map(g => `<div class="fp-fila"><span class="fp-nom">${e(g.nombre)}</span>${g.tags.map(chip).join('')}${g.comodin
       ? `<button type="button" class="${cl} fp-sumar${st.cualquiera ? ' ' + on : ''}" data-fp-cualquiera="1" title="Con un rol marcado, mostrar también las que le sirven a cualquiera">${st.cualquiera ? '☑' : '☐'} sumar las de 🌐 Cualquiera</button>` : ''}</div>`).join('');
     const n = o && o.n !== undefined ? o.n : null, total = o && o.total !== undefined ? o.total : null;
-    const pie = `<div class="fp-pie">${n !== null ? `Mostrando ${n} de ${total}` : ''}${hayAlgo(st, o) ? ` · <button type="button" class="${cl}" data-fp-limpiar="1">✕ Limpiar filtros</button>` : ''}</div>`;
+    const cuenta = n === null ? '' : o.orden && st.filtros.size ? `${n} coinciden (van primero) · abajo siguen las demás: ${total} en total` : o.orden ? `${total} en total` : `Mostrando ${n} de ${total}`;
+    const pie = `<div class="fp-pie">${cuenta}${hayAlgo(st, o) ? ` · <button type="button" class="${cl}" data-fp-limpiar="1">✕ Limpiar filtros</button>` : ''}</div>`;
     return `<div class="fp-filas">${filas}${pie}</div>`;
   }
   // ¿Hay algo que limpiar? Un botoncito marcado, «sumar las de Cualquiera» destildado o algo escrito en el buscador (`o.hayTexto`).
@@ -291,14 +292,28 @@ const FiltroPasivas = (() => {
     document.head.appendChild(s);
   }
   // El filtro para la ventana de la Biblioteca (`opts.filtro` de Biblioteca.abrir): `roles` = los que vienen marcados.
+  /* 🔽 Ordenar en lugar de esconder (dueño, 2026-11-30: «que se muestren primero las que uno seleccione, pero si seguís scrolleando que estén las
+     47 siempre»): 0 = coincide con lo marcado; 1 = solo por 🌐 Cualquiera (si «sumar» está tildado); 2 = el resto. Sin nada marcado, todas 0. */
+  function nivel(etiquetas, st){
+    if(!st.filtros.size) return 0;
+    if(pasa(etiquetas, st.filtros, {cualquiera: false})) return 0;
+    return st.cualquiera && pasa(etiquetas, st.filtros, {cualquiera: true}) ? 1 : 2;
+  }
+  // 🔎 Lo que suma una pasiva, en palabras para el buscador: el id, el nombre corto y el largo de cada stat («pdg PdG Probabilidad de golpe»).
+  function statsTexto(datos){
+    const d = datos || {}, mods = [...(Array.isArray(d.mods) ? d.mods : []), ...(Array.isArray(d.efectoMods) ? d.efectoMods : [])].filter(m => m && m.stat);
+    const FC = typeof FichaCalculo !== 'undefined' ? FichaCalculo : null;
+    return mods.map(m => [m.stat, FC && FC.STAT_LABEL ? FC.STAT_LABEL[m.stat] : '', FC && FC.STAT_FULL ? FC.STAT_FULL[m.stat] : ''].join(' ')).join(' ');
+  }
   function paraBiblioteca(roles){
     return {inicial: () => inicial(roles), pasa: (e, st) => pasa(e.etiquetas, st.filtros, st), clic, rotular: e => rotular(e.etiquetas),
-      html: (st, o) => { css(); return filasHtml(st, {chip: 'bib-chip', on: 'on', n: o.n, total: o.total, hayTexto: o.hayTexto}); },
+      nivel: (e, st) => nivel(e.etiquetas, st),
+      html: (st, o) => { css(); return filasHtml(st, {chip: 'bib-chip', on: 'on', n: o.n, total: o.total, hayTexto: o.hayTexto, orden: o.orden}); },
       grupos: () => grupos(), rotulos: ROTULO};   // (el «✎ Etiquetas» del dueño usa los mismos botoncitos que «⬆ Subir», P316)
   }
   // Lo que «Subir a la biblioteca» necesita para etiquetar con los mismos botoncitos (Biblioteca.guardar).
   function grupos(){ return GRUPOS.map(g => ({nombre: g.nombre, tags: [...g.tags]})); }
-  return {GRUPOS, ROTULO, AYUDA, TODAS, nuevas, sinEtiquetar, rotulo, rotular, pasa, sugeridas, paraSubir, rolesDeCreep, rolDeClase, inicial, filasHtml, clic, hayAlgo, css,
+  return {GRUPOS, ROTULO, AYUDA, TODAS, nuevas, sinEtiquetar, rotulo, rotular, pasa, nivel, statsTexto, sugeridas, paraSubir, rolesDeCreep, rolDeClase, inicial, filasHtml, clic, hayAlgo, css,
     paraBiblioteca, grupos};
 })();
 

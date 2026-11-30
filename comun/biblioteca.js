@@ -137,6 +137,7 @@ const Biblioteca = (() => {
     const estilos = document.createElement('style');
     estilos.textContent = `
       .bib-chips{display:flex;flex-wrap:wrap;gap:6px}
+      .bib-tramo{margin:14px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line,#5b4a3a);font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--brass,#e0a458)}
       .bib-chip{border:1px solid var(--line,#5b4a3a);background:transparent;color:inherit;border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer}
       .bib-chip.on{background:var(--copper,#c98545);color:#180F08;border-color:var(--copper,#c98545)}
       .bib-lista{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto}
@@ -376,7 +377,9 @@ const Biblioteca = (() => {
     if(st.opts.filtro){   // 🏷 un filtro a medida (las pasivas: filas por familia, comun/pasivas.js); el conteo va en su pie
       const cont = document.getElementById('bib-chips');
       cont.className = '';
-      cont.innerHTML = st.opts.filtro.html(st.fp, {n: filtrada(st).length, total: listaVista(st).length, hayTexto: !!st.texto});
+      const f = filtrada(st), orden = ordena(st);
+      const n = orden ? f.filter(e => st.opts.filtro.nivel(e, st.fp) < 2).length : f.length;
+      cont.innerHTML = st.opts.filtro.html(st.fp, {n, total: orden ? f.length : listaVista(st).length, hayTexto: !!st.texto, orden});
       return;
     }
     const cuenta = {};
@@ -436,17 +439,30 @@ const Biblioteca = (() => {
     return `<div class="desc">${cuerpo(e)}</div>${reg}${tec ? `<details class="bib-tec"><summary>Ver detalles técnicos</summary>${tec}</details>` : ''}`;
   }
   // Lo que queda a la vista con los filtros y el buscador.
+  // 🔎 Lo que encuentra el buscador: el nombre, la descripción y, si suma algo, el nombre corto y el largo de lo que suma («PdG», «Probabilidad de
+  // golpe»; dueño, 2026-11-30: «escriba PDG o probabilidad de golpe y te aparezcan todas las pasivas que modifiquen ese valor»).
+  const sinTildes = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  function buscable(e){
+    const d = e.datos || {}, stats = typeof FiltroPasivas !== 'undefined' && FiltroPasivas.statsTexto ? FiltroPasivas.statsTexto(d) : '';
+    return sinTildes([e.nombre, e.descripcion, d.reglas, stats].join(' '));
+  }
+  const ordena = st => !!(st.opts.filtro && st.opts.filtro.nivel);
   function filtrada(st){
-    return listaVista(st).filter(e => pasaFiltros(st, e)
-      && (!st.texto || (e.nombre + ' ' + e.descripcion).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(st.texto)));
+    return listaVista(st).filter(e => (ordena(st) || pasaFiltros(st, e)) && (!st.texto || buscable(e).includes(st.texto)));
   }
   function pintarLista(){
     const st = estado[actual];
     const propuestas = st.vista === 'propuestas';
-    const f = filtrada(st);
+    let f = filtrada(st);
+    // 🔽 Con un filtro que ordena (las pasivas): primero lo que coincide, después lo de 🌐 Cualquiera y abajo el resto, con un rótulo en cada tramo.
+    const niv = ordena(st) ? new Map(f.map(e => [e, st.opts.filtro.nivel(e, st.fp)])) : null;
+    if(niv) f = [...f].sort((a, b) => niv.get(a) - niv.get(b));
+    const TRAMO = ['🎯 Lo que marcaste', '🌐 Le sirven a cualquiera', 'Todas las demás'];
+    const conTramos = niv && st.fp && st.fp.filtros && st.fp.filtros.size;
+    const tramoN = k => f.filter(e => niv.get(e) === k).length;
     document.getElementById('bib-cuenta').textContent = st.opts.filtro ? '' : `${f.length} de ${listaVista(st).length}`;
     if(st.opts.filtro) pintarChips();   // (el «Mostrando N de M» cambia con el buscador)
-    document.getElementById('bib-lista').innerHTML = f.length ? f.map(e => `
+    document.getElementById('bib-lista').innerHTML = f.length ? f.map((e, i) => `${conTramos && (i === 0 || niv.get(f[i - 1]) !== niv.get(e)) ? `<div class="bib-tramo">${TRAMO[niv.get(e)]} · ${tramoN(niv.get(e))}</div>` : ''}
       <div class="bib-fila">
         <div class="info">
           <div class="tit">${esc(e.nombre)}${st.opts.subtitulo ? esc(st.opts.subtitulo(e)) : (e.nivel !== undefined && e.nivel !== null ? ` · Lv ${esc(e.nivel)}` : '')}
@@ -541,6 +557,7 @@ const Biblioteca = (() => {
     const q = id => document.getElementById(id);
     q('bib-titulo').textContent = `📚 ${opts.titulo || 'Biblioteca'}`;
     q('bib-buscar').value = '';
+    q('bib-buscar').placeholder = opts.filtro ? 'Buscar por nombre, descripción o lo que suma (PdG, Evasión, SP…)' : 'Buscar por nombre o descripción…';
     const cero = q('bib-cero');
     // (2026-10-30, dueño: «borrá el botón crear de cero» del Creep nuevo: con solo `alAsistente`, queda «Crear paso a paso» solo)
     if(opts.alCrearDeCero || opts.alAsistente){

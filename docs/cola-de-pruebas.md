@@ -3784,7 +3784,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **⬜ en cola — Probar: 📣 un refuerzo cuyo lugar ya pasó juega al final de esta ronda (P301 b)** (2026-11-26): con clics se probaron la invocación
   con su habilidad y el ➕ a mano; el refuerzo (un creep que llama refuerzos, js/31) usa el mismo camino (prueba automática), sin clics. Ver que entre al
   final con su mareo, lo pierda ahí y en la ronda siguiente juegue en su lugar.
-- **⬜ en cola — 😵 Revisar el Mareo de invocación y probarlo en el mapa** (dueño, 2026-11-26: «pone al final de la cola el revisar mareo de
+- **✅ hecho (2026-11-30, dueño: «la primera vez que le toca su turno se lo saltea y listo»; ▶ Siguiente lo saltea como a un caído y al dueño le llega «… sacó N de iniciativa»; probado en el mapa con la Abeja de prueba) — 😵 Revisar el Mareo de invocación y probarlo en el mapa** (dueño, 2026-11-26: «pone al final de la cola el revisar mareo de
   invocación y testear en el mapa, etc.»). Revisar de punta a punta cómo funciona y probarlo con clics. Lo que dijo el dueño como ejemplo: «el Cura Plus
   no cura el mareo de invocación» — confirmar con él si es una regla (que no se cure con consumibles) o algo que vio que hoy no anda, y revisar qué
   hacen hoy el Cura Plus y los otros curadores con el mareo. Juntar con «😵 El Mareo de invocación se ve como estado (P332)» y «Probar: 😵 el Mareo de

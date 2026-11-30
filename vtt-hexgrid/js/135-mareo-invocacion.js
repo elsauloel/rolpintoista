@@ -5,7 +5,8 @@
    · Quién invocó: una invocación → el token del personaje dueño (el mismo fichaId sin el «~»); un refuerzo → el token del creep que lo llamó.
    · El estado (mareoEstadoNuevo): el preset «Mareo de invocación» con `permanente` (no lo descuenta ningún contador), `hasta` = «que termine su primer
      turno» (OrdenTurnos.MAREO_HASTA: se ve en el globo del iconito y viaja en el resumen público) y `mareoDe` = el token de quien invocó ('' si no está
-     en el orden). Mientras lo tenga, si le toca jugar no actúa (stunAntes, js/20: el cartel de siempre, con «Hacerlo igual»); reacciona igual.
+     en el orden). Desde el 2026-11-30 (dueño: «la primera vez que le toca su turno se lo saltea y listo») ▶ Siguiente le pasa ese turno solo,
+     sin jugar, como a un caído (js/04, iniciativaMareada); si igual quiere hacer algo antes, el cartel de siempre (stunAntes, js/20); reacciona igual.
    · Se va (lo saca la pantalla del GM, mareoRevisar) con lo que pase primero: al TERMINAR su primer turno (▶ Siguiente, o su turno que pasa sin jugar
      al ⏭ Pasar de ronda o por estar caída) o al EMPEZAR el turno de quien la invocó. Así nunca pierde más de un turno (tampoco si saca más que su
      invocador). Si ella sale del orden (✕, Limpiar), también se va. Con su línea en la tarjeta del turno y en la Mesa. */
@@ -34,7 +35,7 @@ function mareoEstadoNuevo(pre, invocadorId){
 }
 // Lo que dice la Crónica al entrar (invocación o refuerzo).
 function mareoLineaEntrada(invocadorId, sinMareo){
-  return sinMareo ? 'Sin mareo: actúa en su primer turno.' : '😵 Recién llega: no actúa en su primer turno (reacciona igual).';
+  return sinMareo ? 'Sin mareo: actúa en su primer turno.' : '😵 Recién llega: su primer turno se saltea (reacciona igual).';
 }
 // Sacarle el mareo nuevo. → true si lo tenía.
 async function mareoSacar(t){

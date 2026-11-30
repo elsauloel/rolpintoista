@@ -14069,7 +14069,7 @@ grupo('☁ Nubes que tapan: lo decidido el 2026-11-29 (P408 turnos de quien la p
   prueba('P332 · el Mareo de invocación en corto (la franja de la tarjeta de la ficha y el globo del iconito)', async () => {
     const pre = ESTADOS_PRESET.find(p => p.nombre === 'Mareo de invocación');
     const t = EstadoCorto.texto({...pre, activo: true, permanente: true, turnos: 0, hasta: OrdenTurnos.mareoHasta()});
-    cierto(t.startsWith('Mareo de invocación') && /Recién llega: no actúa en su primer turno/.test(t), t);
+    cierto(t.startsWith('Mareo de invocación') && /Recién llega: (no actúa en su primer turno|su primer turno se saltea)/.test(t), t);
     const f04 = await fetch('../ficha-personaje/js/04-invocaciones.js', {cache: 'no-store'}).then(r => r.text());
     cierto(/function invMareoBarHtml\(inv\)/.test(f04) && /\$\{!dormida \? invMareoBarHtml\(inv\) : ''\}/.test(f04) && /EstadoCorto\.texto\(e\)/.test(f04));
   });
@@ -14266,6 +14266,17 @@ grupo('🏷 Nombres que no se repitan: la copia de una invocación no repite el 
     cierto(/NombreRepetido\.vigilar\(\[/.test(t12) && /'#f-nombre'/.test(t12) && /data-invf="nombre"/.test(t12));
     cierto(/NombreRepetido\.vigilar\(\[/.test(gm) && /data-f="nombre"/.test(gm) && /data-ac-campo="nombre"/.test(gm));
     cierto(/NombreRepetido\.repetidos\(S\.meta\.nombre\)/.test(ap) && /NombreRepetido\.libre\(base, n,/.test(fa));
+  });
+})();
+
+/* ---------- 😵 El mareo de invocación: su primer turno se saltea solo; el aviso al dueño con su iniciativa (2026-11-30) ---------- */
+grupo('😵 Mareo de invocación: ▶ Siguiente le saltea solo su primer turno (como a un caído) y al dueño le llega «sacó N de iniciativa»');
+(() => {
+  prueba('js/04: la mareada se saltea una sola vez (se le saca el mareo primero, y la pantalla lo recuerda); el aviso al que la maneja', async () => {
+    const t04 = await fetch('../vtt-hexgrid/js/04-mantenimiento-e-iniciativa.js', {cache: 'no-store'}).then(r => r.text());
+    cierto(/function iniciativaMareada\(id\)/.test(t04) && /!mareadasSalteadas\.has\(orden\[i\]\.id\) && !mareoYaSalteado\.has\(orden\[i\]\.id\)/.test(t04));
+    cierto(/pierde su primer turno \(Mareo de invocación\): se saltea\./.test(t04) && /mareoYaSalteado\.delete\(tokenId\)/.test(t04));
+    cierto(/tituloAviso: r \? `\$\{nombre\} sacó \$\{fmt\(num\(r\.total\)\)\} de iniciativa`/.test(t04) && /paraUid, aviso: true/.test(t04));
   });
 })();
 

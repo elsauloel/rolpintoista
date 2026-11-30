@@ -515,6 +515,14 @@ function dueloParesActivos(pares){
 
 // Un personaje caído o un creep derrotado (HP en 0) queda FUERA del orden de turnos mientras lo esté (2026-09-25, pedido del dueño): ▶ Siguiente lo
 // saltea y la lista lo muestra apagado con 💀. Si lo curan (HP > 0) vuelve solo a jugar.
+// 😵 Los que esta pantalla ya salteó por el mareo (mientras se le saca el estado, que tarda unos segundos: que no pierda dos turnos si se aprieta
+// ▶ Siguiente rápido). Se olvida al volver a entrar al orden (invocacionAlOrden: una invocación que se reúsa vuelve a estar mareada).
+const mareoYaSalteado = new Set();
+// 😵 ¿Tiene el Mareo de invocación de recién llegada (el que se va al terminar su primer turno)? (js/135)
+function iniciativaMareada(id){
+  const t = tokens.get(id);
+  return !!(t && typeof confusionEstadosDe === 'function' && typeof OrdenTurnos !== 'undefined' && OrdenTurnos.esMareoHasta && confusionEstadosDe(t).some(OrdenTurnos.esMareoHasta));
+}
 function iniciativaFueraDeJuego(id){
   const t = tokens.get(id);
   if(!t) return false;
@@ -546,7 +554,7 @@ async function iniciativaSiguiente(o){
   const termina = o.termina ? orden.find(x => x.id === o.termina) : real || iniciativa.orden[iniciativa.turno], pasoFin = iniciativa.paso, mapaFin = mapaMostrado;
   let i = o.orden ? num(o.desde) - 1 : iniciativa.turno, ronda = iniciativa.ronda;
   if(o.pasarRonda && real) i = Math.max(0, orden.indexOf(real));   // en un turno libre, la ronda sigue desde quien lo tenía
-  const salteados = [], saltaRonda = [];
+  const salteados = [], saltaRonda = [], mareadasSalteadas = new Set();
   const ya = new Set(iniciativa.actuaron || []);   // los que ya jugaron esta ronda
   // 🔁 Un turno de más (`repite`): el que termina ya había jugado esta ronda, así que su fin de turno ya se contó (dueño, 2026-10-29: «la
   // regeneración, el contador de turnos, etc. pasa solamente una vez por ronda»).
@@ -571,7 +579,11 @@ async function iniciativaSiguiente(o){
       repite = true;
       break;
     }
-    if(!iniciativaFueraDeJuego(orden[i].id)) break;   // salta a los caídos (si caen todos, avanza normal)
+    // 😵 Mareo de invocación (dueño, 2026-11-30: «la primera vez que le toca su turno se lo saltea y listo»): como un caído, su primer turno pasa
+    // solo, sin jugar (y al terminar se le va el mareo: mareoRevisar). Antes le tocaba el turno y un cartel no lo dejaba actuar.
+    const mareada = !iniciativaFueraDeJuego(orden[i].id) && iniciativaMareada(orden[i].id) && !mareadasSalteadas.has(orden[i].id) && !mareoYaSalteado.has(orden[i].id);
+    if(!iniciativaFueraDeJuego(orden[i].id) && !mareada) break;   // salta a los caídos (si caen todos, avanza normal)
+    if(mareada){ mareadasSalteadas.add(orden[i].id); mareoYaSalteado.add(orden[i].id); }
     if(!saltaRonda.includes(orden[i].id)) salteados.push(orden[i].id);   // (un caído que ya pasó su turno al pasar de ronda no lo pasa dos veces)
    }
   }
@@ -651,6 +663,12 @@ async function iniciativaSiguiente(o){
   if(termina && typeof desequilibradosFinTurno === 'function') try{ grupos.push(suelta(await desequilibradosFinTurno(termina.id))); }catch(err){ console.error('Desequilibrado:', err); }
   // Los caídos que se saltean: su turno pasa igual, sin jugar.
   for(const id of salteados.filter(x => x !== (orden[i] || {}).id)){
+    if(mareadasSalteadas.has(id)){   // 😵 pierde su primer turno: una línea en la tarjeta y en la Mesa; el mareo se le saca primero (que no lo pierda dos veces)
+      const tM = tokens.get(id), lM = `😵 ${tM && !ocultoParaMesa(id) ? nombreDe(tM) : 'Una invocación'} pierde su primer turno (Mareo de invocación): se saltea.`;
+      grupos.push(turnoMarcar([lM], id));
+      if(!ocultoParaMesa(id)) try{ mesaLinea(lM, 'recordatorio'); }catch(e){}
+      if(typeof mareoRevisar === 'function') try{ grupos.push(...(await mareoRevisar({termina: id}))); }catch(err){ console.error('Mareo de invocación:', err); }
+    }
     grupos.push(await inicioDeTurno(id, `${mapaFin}:${pasoFin}:${id}`), await finDeTurno(id, `${mapaFin}:${pasoFin}:${id}`));
     if(typeof mareoRevisar === 'function') try{ grupos.push(...(await mareoRevisar({termina: id}))); }catch(err){ console.error('Mareo de invocación:', err); }   // 😵 su primer turno pasó
   }
@@ -1366,6 +1384,7 @@ async function invocacionAlOrden(tokenId){
   if(!String(t.fichaId || '').includes(SEP_INVOCACION) || !iniciativaOcupaLugar(tokenId)) return;
   const r = await invocacionIniciativa(t);
   if(!tokens.has(tokenId) || iniciativa.orden.some(o => o.id === tokenId)) return;   // (mientras se tiraba se fue, o ya entró)
+  mareoYaSalteado.delete(tokenId);
   const [fichaId, invId] = String(t.fichaId).split(SEP_INVOCACION);
   const nombre = nombreDe(t);
   const e = OrdenTurnos.entrarConTirada(iniciativa, {id: tokenId, valor: r ? num(r.total) : 0}, {enCurso: OrdenTurnos.enCurso(iniciativa, modoMapa), alFinal: !r});
@@ -1388,8 +1407,13 @@ async function invocacionAlOrden(tokenId){
       return true;
     });
   }catch(err){ console.error('No se pudo marear a la invocación nueva:', err); }
+  // 🔔 A quien la maneja (dueño, 2026-11-30: «le aparece una notificación al propietario diciendo abeja sacó tanto de iniciativa»): el aviso al
+  // centro; los demás, en la Crónica.
+  const fp = fichasPub.get(fichaId) || {}, paraUid = (fp.resumen && fp.resumen.control) || t.duenoUid || fp.duenoUid || '';
+  const lineas = invocacionAlOrdenLineas(e, r, sinMareo, invocador);
   momentoAbrir({tipo: 'turno', icono: '✨', titulo: `${nombre} entra al orden de turnos`, estado: 'listo',
-    datos: {lineas: invocacionAlOrdenLineas(e, r, sinMareo, invocador)}});
+    datos: {lineas, ...(paraUid && !ocultoParaMesa(tokenId) ? {paraUid, aviso: true, tituloAviso: r ? `${nombre} sacó ${fmt(num(r.total))} de iniciativa` : `${nombre} entra al orden de turnos`,
+      textoAviso: lineas.join(' ')} : {})}});
 }
 // Lo que cuenta la Crónica al entrar (la usan las pruebas y los refuerzos, js/31): dónde quedó, con qué sacó, si juega en esta ronda y el mareo.
 // `invocador` (2026-11-24): el token de quien la invocó (js/135).

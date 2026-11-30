@@ -3575,7 +3575,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   «Prueba · General» (GM y Jugador 1, niebla prendida): Warrior a la vista, Rango sin conocer tras la niebla (del GM), Liviano en Sigilo ya conocido
   (con su nombre) y Blanco J2 en Sigilo (para el GM, «alguien escondido»; para J1, su nombre), dos rondas. Lo que falta: `docs/pruebas-en-el-mapa.md`.
 
-- **⬜ en cola — 👑 El GM siempre ve a los jugadores en la tabla de turnos, aunque estén escondidos** (dueño, 2026-11-24): «el GM nunca deja de
+- **⬜ en cola (siguiente, aprobada 2026-11-30) — 👑 El GM siempre ve a los jugadores en la tabla de turnos, aunque estén escondidos** (dueño, 2026-11-24): «el GM nunca deja de
   ver los nombres de los jugadores en la tabla, porque el GM sí sabe lo que está pasando. Esconderlos de la tabla de turnos es solamente creeps
   para jugadores». O sea: un personaje (o invocación) escondido sigue apareciendo con su nombre en el orden de turnos del GM, aunque el ojo esté
   apagado; lo que el GM no sabe es **dónde** está (token, casilla, rastro). Revisar y deshacer lo que hoy lo esconde de la tabla y de los textos
@@ -4112,6 +4112,18 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   destilde»): un creep vivo que quedó en el mapa entre combates no tiene que contar como escapado en cada combate si el GM no quiere.
 - **⬜ en cola — 🕊️ `/m GM texto` como atajo** (dueño, 2026-11-29, P419 8): que «GM» se reconozca como nombre en `/m` (y en el autocompletado).
 - **⬜ en cola — 📜 P424: ¿el Historial del GM deja de guardar la casilla de un escondido?** (dueño, 2026-11-30: «pasarla al final»). Recomendación: sí, sacarla mientras esté escondido.
+- **⬜ en cola — 👑 Revisar la P425: dos puntos de «Es el turno de…»** (dueño, 2026-11-30: «ponerlo al final de la cola con una explicación bien
+  completa»). Lo que quedó elegido el 2026-11-30 (commit 7774520f) y conviene que el dueño mire:
+  1. **La Mesa dice de quién es el turno en CADA turno.** Antes, la Mesa solo lo decía en el primer turno del combate; el resto se veía en la tabla
+     y en la Crónica. Ahora, cada vez que pasa el turno, aparece en la Mesa una línea «▶ Es el turno de X» (con «Ronda N ·» delante al empezar una
+     ronda). A favor: queda registrado en el historial de la Mesa quién jugó y cuándo. En contra: con muchos combatientes, la Mesa se llena de
+     líneas de turno entre las tiradas. Alternativa: que la Mesa no lo diga (solo la tabla, el aviso y la Crónica), o que lo diga solo al empezar
+     cada ronda.
+  2. **A un creep que los jugadores ya conocen, aunque ahora esté escondido (Sigilo, nube), se lo nombra:** «Es el turno de Liviano · Sangrador».
+     El criterio: «Es el turno del GM» queda para los creeps que los jugadores NO conocen (nunca los vieron, tras la niebla u ocultos por el GM).
+     Como un creep conocido no desaparece de la tabla de los jugadores aunque se esconda (regla del 2026-10-09), ocultar su nombre en el aviso no
+     escondería nada. A favor: coherente con la tabla. En contra: los jugadores saben que ese creep sigue ahí y que juega, aunque no sepan dónde.
+     Alternativa: «Es el turno del GM» también para el creep conocido que está escondido (y entonces habría que pensar si se lo saca de la tabla).
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

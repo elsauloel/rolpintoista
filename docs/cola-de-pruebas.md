@@ -4068,7 +4068,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   «al caer»). Globo: «Los rivales no te ven (solo los pegados a vos); si atacás, te ven hasta que te muevas o pase la ronda.» Lo ven su bando y el
   GM, nunca el rival. Delatado o Marcado: en gris, con su texto. Detalles: P398. Probado con clics en «Prueba · General» (GM, J1, J2): Blanco J1 entra
   y sale; un creep adentro lo ve el GM y no los jugadores, ni pegado. Código: `NoVisto.estadoNube` (comun/no-visto.js), `nubeComoEstado` (vtt-hexgrid/js/103), ícono en js/88.
-- **⬜ en cola — 🥷 Animación al perder el Sigilo y cartel «Revelado»** (dueño, 2026-11-29): «cuando un personaje está en sigilo y lo pierde, en vez
+- **⬜ en cola (siguiente, junto con «apareció a tus espaldas», sin esperar el ok) — 🥷 Animación al perder el Sigilo y cartel «Revelado»** (dueño, 2026-11-29): «cuando un personaje está en sigilo y lo pierde, en vez
   de que el token simplemente haga un blink in, quiero que haya algún tipo de animación, como una especie de fade in, o buscá ideas, sugerímelas antes
   de avanzar con ninguna decisión, y que aparezca un cartel que diga revelado, con el estilo similar al cartel de invulnerable o resistente al fuego».
   **Elegida (dueño, 2026-11-30): la B** («me gusta la B»: se quita la sombra, con el cartel «👁 ¡Revelado!»; muestra en el scratchpad `revelado/`).
@@ -4148,7 +4148,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
      Como un creep conocido no desaparece de la tabla de los jugadores aunque se esconda (regla del 2026-10-09), ocultar su nombre en el aviso no
      escondería nada. A favor: coherente con la tabla. En contra: los jugadores saben que ese creep sigue ahí y que juega, aunque no sepan dónde.
      Alternativa: «Es el turno del GM» también para el creep conocido que está escondido (y entonces habría que pensar si se lo saca de la tabla).
-- **⬜ en cola — 👂 «Alguien apareció a tus espaldas» vs «se oyen pasos»** (dueño, 2026-11-30, P427 1, ajuste del arreglo a2761c13): cuando alguien
+- **⬜ en cola (siguiente, sin esperar el ok: dueño 2026-11-30) — 👂 «Alguien apareció a tus espaldas» vs «se oyen pasos»** (dueño, 2026-11-30, P427 1, ajuste del arreglo a2761c13): cuando alguien
   queda revelado a espaldas de un rival sin moverse (se delata, sale del Sigilo, lo descubren con Percepción, el GM lo muestra), al rival le aparece
   «👀 Alguien apareció a tus espaldas: ¿te das vuelta?» Sí / No. Cuando alguien se acerca caminando por la espalda (esté o no en Sigilo), «👂 Se oyen
   pasos…» como siempre.

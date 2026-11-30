@@ -3622,7 +3622,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   aviso en tercera persona), el rival que contesta «Sí, atacar» (el bono tiene que quedar perdido aunque no termine de moverse) y alejarse en la mira
   de alguien en vigilancia.
 
-- **⬜ en cola (revisar con el dueño) — 👁 Alejarse en la mira de alguien en vigilancia, con un bono de «quieto» activo: ¿en qué orden?**
+- **⬜ en cola (decidida 2026-11-30: el mismo orden que la oportunidad; probar) — 👁 Alejarse en la mira de alguien en vigilancia, con un bono de «quieto» activo: ¿en qué orden?**
   (dueño, 2026-11-24: «habría que revisarlo, cuál sería el orden que tiene sentido… al final de la cola, para chequear»). Hoy (P266) primero sale
   «Si te movés, lo perdés» y después la reacción de quien vigila. Explicarle el caso paso a paso y decidir el orden antes de probarlo.
 
@@ -4139,6 +4139,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
      Como un creep conocido no desaparece de la tabla de los jugadores aunque se esconda (regla del 2026-10-09), ocultar su nombre en el aviso no
      escondería nada. A favor: coherente con la tabla. En contra: los jugadores saben que ese creep sigue ahí y que juega, aunque no sepan dónde.
      Alternativa: «Es el turno del GM» también para el creep conocido que está escondido (y entonces habría que pensar si se lo saca de la tabla).
+- **⬜ en cola — 👂 «Alguien apareció a tus espaldas» vs «se oyen pasos»** (dueño, 2026-11-30, P427 1, ajuste del arreglo a2761c13): cuando alguien
+  queda revelado a espaldas de un rival sin moverse (se delata, sale del Sigilo, lo descubren con Percepción, el GM lo muestra), al rival le aparece
+  «👀 Alguien apareció a tus espaldas: ¿te das vuelta?» Sí / No. Cuando alguien se acerca caminando por la espalda (esté o no en Sigilo), «👂 Se oyen
+  pasos…» como siempre.
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

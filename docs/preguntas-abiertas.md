@@ -4248,3 +4248,4 @@ dentro del Muro de fuego del Mago · Piromante.
    Opciones: (a) dejarlo así; (b) que el chip de la Quemadura diga «2/turno» en vez de «×2» (no son cargas que suban); (c) que la Quemadura de una zona
    que ya pega al empezar el turno (el Muro) no pegue al ponerse, para que no sean 3d4 + 2 de golpe. **Recomendación:** (a), y si el «×2» confunde, (b).
 
+**Dueño (2026-11-30), punto 1:** «cuando alguien es revelado y está a espaldas de alguien, a ese alguien sí le tiene que aparecer una notificación… en vez de oye pasos, "alguien apareció a tus espaldas", ¿darte vuelta? sí/no. Y cuando alguien sí se acerca caminando, independientemente de si está en sigilo… ahí sí debería ser "se oyen pasos"». A la cola.

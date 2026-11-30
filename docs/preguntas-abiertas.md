@@ -2659,6 +2659,7 @@ objetivo** a un personaje en sigilo o adentro de una nube, y la línea de tiro n
 ### ✅ P323 — 🌀 Los pulsos del portal, ¿también para quien no ve al que lo usa? (2026-11-24, Claude)
 
 **Decidido (dueño, 2026-11-24): como lo recomendado** («esto está bien», «lo mismo»): (1) los pulsos del portal se ven solo en las pantallas que ven al token (el portal en sí se sigue viendo); (2) con «reducir movimiento», un destello corto sin ondas. En la cola de programación.
+**Aplicado el 2026-11-30** (vtt-hexgrid/js/111 `teleportPulsosTele`, `TeleFoco.pulsos`). Lo que se eligió: P423.
 Probado con clics (la tele con un token oculto): el Jugador 1, en Sigilo, pasó por un portal de Invocar portal. El GM no vio la tele ni el token
 (bien), pero sí vio los **pulsos violeta/azul con el hilo punteado** entre los dos portales: se entera de que alguien de los jugadores usó el portal
 y hacia dónde (no quién). Con la Trampa de teleport pasa algo parecido: la Mesa dice «Alguien fue teletransportado…». Además, esos pulsos se
@@ -4115,6 +4116,7 @@ Programado a pedido del dueño (P321 ✅). Lo que se eligió, con la recomendaci
    del escondido). **Recomendación:** dejarlo así por ahora; si molesta, es el mismo mecanismo.
 
 **✅ Decidido (dueño, 2026-11-29): «sí, hacer lo que sugerís»** — el cartel del duelo aparte muestra la cuenta «⏱ Si no tirás, en N s se tira solo por vos». Lo demás queda como se eligió.
+**Aplicado el 2026-11-30** (comun/duelo.js `ocultoQueda` / `ocultoCuentaTick`, comun/no-visto.js `cuentaOcultoTxt`). Lo que se eligió: P423.
 
 
 ### P422 ✅ — 🌀 La tirada de las trampas mágicas y las casillas a la vista: lo que se eligió (2026-11-29, Claude)
@@ -4137,3 +4139,20 @@ Programado a pedido del dueño (cola «🌀 Ajustes del Portal cósmico»). Lo q
    vale todo el mapa). **Recomendación:** dejarlos así; si el dueño quiere, los refuerzos y los pilares podrían marcar las casillas libres cercanas.
 
 **✅ Decidido (dueño, 2026-11-29): «el resto está ok».**
+
+
+### P423 — ⏱🌀 La cuenta del duelo aparte y los pulsos del portal: lo que se eligió (2026-11-30, Claude)
+Programado a pedido del dueño (P421 punto 4 y P323). Lo que se eligió, con la recomendación; si algo no convence, se cambia:
+1. **La cuenta es aproximada**: la lleva cada pantalla con su reloj, con la misma regla que usa la del GM para decidir (`Duelo.ocultoQueda`). Puede
+   diferir unos segundos (lo que tarda en llegar un cambio y que la pantalla del GM mira cada 5 s): en la prueba, la cuenta llegó a 0 y la tirada salió
+   ~2 s después («⏱ Se está tirando solo por vos…» mientras tanto). **Recomendación:** así.
+2. **Después de que el GM tiró una vez por él**, los pasos que siguen van en 4 s, pero la pantalla del jugador no lo sabe y muestra 40 s. **Recomendación:**
+   dejarlo así (son pasos que el jugador casi nunca toca: el daño, los efectos).
+3. **«Esperando» se ve en el botón del duelo minimizado** («· ⏸ esperando: terminá el otro duelo»): mientras el duelo del escondido está abierto en su
+   pantalla no está «ocupado», así que el cartel casi siempre muestra la cuenta. **Recomendación:** así.
+4. **Los pulsos, punto por punto**: la salida solo si se vería al token ahí, la llegada solo si se lo vería ahí, el hilo solo si se lo ve en los dos (si
+   no, el hilo diría hacia dónde fue). **Recomendación:** así (es la regla de la tele de cada lado, del 2026-11-24).
+5. **Con «reducir movimiento»**: un destello de 0,7 s en los dos puntos (sin ondas) con el hilo quieto. **Recomendación:** así.
+6. **Una pantalla con la página vieja** (sin recargar) sigue mostrando los pulsos como antes (salen del uso del portal) hasta que se recargue.
+   **Recomendación:** nada que hacer (se arregla sola al recargar).
+

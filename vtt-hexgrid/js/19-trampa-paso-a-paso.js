@@ -375,12 +375,7 @@ function trampaMomento(id, d){
       return;
     }
   }
-  // El portal: cuando se eligió el destino, todas las pantallas ven los pulsos (una vez).
-  if(dt.destino && dt.destino.desde && !saltosVistos.has(id + ':portal')){
-    saltosVistos.add(id + ':portal');
-    efectosTeleport.push({a: hexCentro(dt.destino.desde.col, dt.destino.desde.fila), b: hexCentro(dt.destino.col, dt.destino.fila), desde: Date.now()});
-    pedirDibujo();
-  }
+  // (El portal: los pulsos ya no salen de acá sino con la tele de la víctima, solo para quien la ve: trampaPortalTele → js/111, 2026-11-30, P323 ✅.)
   // Un salto de la Descarga: primero se ve el rayo en todas las pantallas y recién después aparece el Anuncio.
   if(dt.salto && !saltosVistos.has(id)){
     saltosVistos.add(id);
@@ -911,7 +906,7 @@ async function trampaPasoDanoAplicar(id, dt, mano){
 
 /* El portal (2026-10-04, dueño: Portal cósmico, rango 8): quien puso la trampa elige en el mapa adónde manda a la víctima (una casilla libre a
    `rango` o menos de donde está). Si esa pantalla puede mover el token, lo mueve; si no (un jugador mandando a un creep), deja el destino y lo
-   mueve la pantalla de quien maneja a la víctima (paso «portal-mover»). Todos ven los pulsos del teleport.
+   mueve la pantalla de quien maneja a la víctima (paso «portal-mover»). Los pulsos del teleport, con la tele: solo quien ve a la víctima (P323).
    ⚡ Sin esperas (2026-11-29, cola «📺 El cartel de la trampa tapa la tele del Portal cósmico»: la tele arrancaba 3 a 6 s después de elegir el
    destino): la tele sale apenas se elige, y el token se mueve en paralelo con la transacción que anota el paso (mover dos veces a la misma casilla no
    cambia nada; la transacción sigue decidiendo quién anota). Con «portal-mover», quien elige publica la tele y deja el destino con una escritura
@@ -919,7 +914,7 @@ async function trampaPasoDanoAplicar(id, dt, mano){
 const trampaPortalMoviendo = new Set();   // los portales que esta pantalla ya está moviendo (el listener avisa varias veces)
 function trampaPortalTele(tokenId, de, a){
   if(typeof blinkTvPublicar !== 'function') return Promise.resolve();
-  return blinkTvPublicar(tokenId, de, a).catch(err => console.error('Portal: la animación', err));
+  return blinkTvPublicar(tokenId, de, a, {pulsos: {de, a}}).catch(err => console.error('Portal: la animación', err));   // 🌀 con los pulsos (P323)
 }
 // La tele primero (el momento sale antes que el movimiento, así las otras pantallas no lo ven deslizarse) y enseguida el token. → true si se movió.
 function trampaPortalMoverToken(tokenId, de, c, conTele){

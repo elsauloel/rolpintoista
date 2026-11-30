@@ -13,7 +13,8 @@
 // 🌀 Todo teletransporte de un token usa este televisor (2026-11-23, dueño: «imagino que la teletransportación tiene la animación de la tele
 // encendiendo/apagando, ¿no?»): además del Parpadeo y el Intercambio arcano, la Trampa de teleport y los portales de Invocar portal
 // (`trampaTeleportar`, js/02), el Portal trampa de los creeps, el Glifo de teletransporte y la Varita del portal (`trampaPortalMoverToken`, js/19). Los
-// pulsos violeta/azul con el hilo punteado (js/02) siguen: dicen entre qué dos puntos pasó. El Town portal (js/84) solo apaga el televisor
+// pulsos violeta/azul con el hilo punteado (js/02) siguen: dicen entre qué dos puntos pasó (desde el 2026-11-30 viajan con esta tele, en `datos.pulsos`, y
+// los ve solo quien ve al token: teleportPulsosTele, P323). El Town portal (js/84) solo apaga el televisor
 // (`sale: true`): el token se va del mapa, no se prende en ningún lado; queda apagado hasta que se borra (como mucho BLINK_TV_SALE ms).
 const BLINK_TV = [];   // {id, de: {x,y}, a: {x,y}, t0}
 const blinkTvVistos = new Set();
@@ -41,11 +42,15 @@ const blinkTvPoco = () => { try{ return window.matchMedia && window.matchMedia('
 
 // Quien salta: publica el momento (o, si no se puede, lo arranca solo acá). `de` y `a` son casillas {col, fila}. Sin `a` (el Town portal): solo
 // se apaga en `de` (`sale: true`).
-async function blinkTvPublicar(id, de, a){
+// `o.pulsos` = {de, a} (casillas): 🌀 los pulsos violeta/azul de un portal, entre esos dos puntos (2026-11-30, P323 ✅): viajan con la tele, así cada
+// pantalla sabe de qué token son y los dibuja solo si lo ve (teleportPulsosTele).
+async function blinkTvPublicar(id, de, a, o){
   if(!id || !de) return;
   const sale = !a;
   if(sale) a = de;
-  const datos = {id: String(id), de: {col: Math.round(num(de.col)), fila: Math.round(num(de.fila))}, a: {col: Math.round(num(a.col)), fila: Math.round(num(a.fila))}, ...(sale ? {sale: true} : {})};
+  const cas = c => ({col: Math.round(num(c.col)), fila: Math.round(num(c.fila))});
+  const pul = o && o.pulsos && o.pulsos.de && o.pulsos.a ? {de: cas(o.pulsos.de), a: cas(o.pulsos.a)} : null;
+  const datos = {id: String(id), de: cas(de), a: cas(a), ...(sale ? {sale: true} : {}), ...(pul ? {pulsos: pul} : {})};
   let mid = null;
   try{ mid = typeof momentoAbrir === 'function' ? await momentoAbrir({tipo: 'blink-tv', icono: '', titulo: '', estado: 'listo', datos}) : null; }
   catch(err){ console.error('Parpadeo: no se pudo publicar la animación', err); }
@@ -72,8 +77,20 @@ function blinkTvRecibido(id, d){
   if(Date.now() - t > 15000) return;
   blinkTvEmpezar(d.datos);
 }
+// 🌀 Los pulsos del portal, solo para quien ve al token (2026-11-30, P323 ✅, dueño: «esto está bien», «lo mismo»): el punto de salida si esta pantalla lo
+// vería ahí, el de llegada si lo vería ahí, el hilo si los dos; con «reducir movimiento», un destello corto sin ondas. El portal en sí se sigue viendo.
+function teleportPulsosTele(dt, espera){
+  const p = dt && dt.pulsos;
+  if(!p || !p.de || !p.a || typeof efectosTeleport === 'undefined' || !tokens.get(dt.id)) return;
+  const q = TeleFoco.pulsos({veoSale: blinkTvVeoEn(dt.id, dt.de), veoLlega: blinkTvVeoEn(dt.id, dt.sale ? dt.de : dt.a), poco: blinkTvPoco()});
+  if(!q) return;
+  efectosTeleport.push({a: hexCentro(p.de.col, p.de.fila), b: hexCentro(p.a.col, p.a.fila), desde: Date.now() + Math.max(0, num(espera)),
+    ms: q.ms, corto: q.corto, sale: q.sale, llega: q.llega, hilo: q.hilo});
+  pedirDibujo();
+}
 function blinkTvEmpezar(dt){
-  if(!dt || !dt.id || blinkTvPoco()) return;
+  if(!dt || !dt.id) return;
+  if(blinkTvPoco()){ teleportPulsosTele(dt, 0); return; }   // (con «reducir movimiento», sin tele: solo el destello corto)
   const todos = [dt, ...(Array.isArray(dt.mas) ? dt.mas : [])].filter(x => x && x.id && x.de && x.a && tokens.get(x.id));
   if(!todos.length) return;
   // El cuadro del duelo (si lo hay y está abierto en esta pantalla) se repliega a su token y vuelve al terminar; la animación arranca cuando ya se fue.
@@ -83,6 +100,7 @@ function blinkTvEmpezar(dt){
   if(typeof teleFocoEmpezar === 'function'){ try{ espera = num(teleFocoEmpezar(fxs)) || 0; }catch(err){ console.error('Tele: el foco', err); } }
   if(dt.duelo && typeof Duelo !== 'undefined' && Duelo.apartar){ try{ espera = Math.max(espera, num(Duelo.apartar(dt.duelo, 380 + BLINK_TV_DUR + 450)) > 0 ? 380 : 0); }catch(e){} }
   const t0 = performance.now() + espera;
+  teleportPulsosTele(dt, espera);
   fxs.forEach(fx => {
     for(let i = BLINK_TV.length - 1; i >= 0; i--) if(BLINK_TV[i].id === fx.id) BLINK_TV.splice(i, 1);
     BLINK_TV.push({...fx, t0});

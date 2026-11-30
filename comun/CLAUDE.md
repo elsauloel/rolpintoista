@@ -163,6 +163,7 @@ versión parecida en más de una, es candidato a juntar.
 - **`tele-foco.js`** (`TeleFoco`, 2026-11-29) — las cuentas de la cámara durante la tele de un teletransporte, puras: `vistaPara({puntos, ancho, alto,
   vista, margen?, zoomMin?})` (centrada entre la salida y la llegada, con el mismo zoom si entran; si no, se aleja lo justo), `casiIgual`, `interpolar`
   (el viaje de una vista a otra) y `suave`. Lo usa el mapa (vtt-hexgrid/js/141); probado en `pruebas.html`.
+  (2026-11-30, P323) `pulsos({veoSale, veoLlega, poco})` → null | {sale, llega, hilo, corto, ms}: qué se dibuja de los pulsos de un portal (vtt-hexgrid/js/111).
 - **`escapados.js`** (`Escapados`, 2026-11-29, P418) — el creep que se va del mapa por un portal en combate: `gm/escapados` = {ids (Sí), pend
   [{id, nombre, portal}], no (No)}. Puras (probadas en `pruebas.html`): `norm`, `anotar`, `responder` (null si ya se contestó), `quitar`, `pregunta`,
   `enCombate(modo, iniciativa)`; con Firestore (solo el GM, transacciones): `anotarFS`, `responderFS`, `quitarFS`, `leer` y `resolverPendientes()`
@@ -302,6 +303,12 @@ versión parecida en más de una, es candidato a juntar.
 - **Polilla mística: botón flotante siempre visible** (2026-09-27, pedido del dueño): el consumible ya creaba, al usarlo, el estado permanente «Polilla revoloteando» (`efectoNombre` del ítem). Ahora, mientras ese estado esté activo, un botón flotante 🦋 (`renderPolillaBoton`, esquina inferior izquierda, z-index por encima de cualquier ventana o del duelo) queda siempre visible; al tocarlo (`usarPolilla`) suma **+2 a la última tirada propia del log** (no vuelve a tirar nada — la Mesa ya publicada no se reescribe, se anuncia con `publicarRecordatorios`) y el estado se saca solo. Sin ninguna tirada en el log, no hace nada y avisa. Vale solo en `ficha-personaje/ficha.html` (personaje, no invocaciones ni creeps).
 - **PdG.Mg → PdG.Esp, Res.Mg → Res.Esp** (2026-09-27, pedido del dueño): son los mismos dos stats de siempre (PdG y resistencia derivados del atributo **Especial**), solo cambió la **etiqueta** — los ids **no cambiaron** (`pdgmg`, `resmg`). Se renombró en las tres herramientas (`STAT_LABEL`/`CREEP_DERIVED_STATS`), en `datos/catalogo.json` (texto de ítems), en `comun/creeps-base.js`/`skills-creep-base.js`/`pasivas.js`/`duelo.js`/`asistente-duelo-hab.js`/`asistente-trampa.js`/`trampas-base.js`, en `datos/catalogo-editor.html`/`auditoria-creeps.html`/`auditoria-defensa.html` y en el manual (`manual-usuario/notas/`, recompilado). Las entradas históricas fechadas (preguntas-abiertas.md, CLAUDE.md de otras carpetas) **no** se reescribieron a propósito — un "PdG.Mg" en una nota vieja es el "PdG.Esp" de hoy. Motivo: **Taunt** (Tanque) pasó de tirar Especial puro a tirar **PdG.Esp** contra el **Res.Esp** del objetivo, y "mágico" ya no describía bien un efecto que no siempre es magia.
 
+- **⏱ `duelo.js`, la cuenta del duelo aparte de un escondido** (2026-11-30, P421 ✅, P423): `ocultoCartelHtml` suma `[data-solo-cuenta]` con
+  `NoVisto.cuentaOcultoTxt` («⏱ Si no tirás, en N s se tira solo por vos» / «⏸ Esperando: terminá el otro duelo…»), y el botón del duelo minimizado
+  `NoVisto.cuentaOcultoChip` («· ⏱ 25 s» / «· ⏸ esperando: terminá el otro duelo»; `el._txtBase`). `ocultoCuentaTick` (cada 1 s, todas las pantallas)
+  los pone al día. La cuenta: `ocultoCuentaDe(d, ahora)` con `ocultoQueda(o)` (pura, exportada: lo que falta según `ocultoPlazo`, y lo que falta para
+  el tope) sobre un reloj propio (`cuentaVisto`, con `ocultoReloj`/`firmaOculto`; lo «ocupado» con `ocultoOcupado`, solo con `cfg.veOculto`); en la
+  pantalla del GM, su `ocultoVisto` (el que decide). Probado con clics (cola192).
 - **⏳ `duelo.js`, el cierre solo del duelo terminado espera** (2026-11-28, dueño, la B; P383): `AUTOCIERRE_MS` y `RESUELTO_VISIBLE_MS` = 20 s. Al dibujar,
   `autoCierreArmar(d, terminado, motivoEspera(filaOpciones(d)))`: si la fila «⚡ Entre tiradas» de esta pantalla ofrece algo que cambia ese duelo
   (`motivoEspera(ops)`, pura, exportada: Enyetar, Golpe de suerte, Moneda / WC, Polilla, Mal de ojo; no el Empower), la cuenta queda parada y el pie dice

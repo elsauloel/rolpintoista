@@ -353,7 +353,7 @@ function escucharElementos(){
         armaItem: typeof d.armaItem === 'string' ? d.armaItem : '',
         portal: d.portal === true,   // Invocar portal (Mago)
         portalDestino: typeof d.portalDestino === 'string' ? d.portalDestino : '',
-        usoEn: Number.isFinite(d.usoEn) ? d.usoEn : 0,   // último uso de un portal (hora local de quien lo usó): dispara los pulsos en todas las pantallas
+        usoEn: Number.isFinite(d.usoEn) ? d.usoEn : 0,   // último uso de un portal (hora local de quien lo usó): (desde el 2026-11-30 los pulsos van con la tele: P323; queda para las pantallas viejas)
         fuego: d.fuego === true,   // terreno incendiado
         fuegoDano: Math.max(1, Math.min(999, Math.round(num(d.fuegoDano)) || 5)),
         turnos: Math.round(num(d.turnos)) || 0,
@@ -394,10 +394,8 @@ function escucharElementos(){
       if(d.fuego === true && d.zona !== true && d.trampa !== true && typeof fuegoComoZona === 'function') fuegoComoZona(elementos.get(ch.doc.id));
       // ☁ Una nube a la que el viento le sacó casillas: las que se fueron se disipan (js/91, 2026-11-03).
       if(ch.type === 'modified' && previoElem && typeof nubeSeFue === 'function') try{ nubeSeFue(previoElem, elementos.get(ch.doc.id)); }catch(err){}
-      // Trampa de teleport que se acaba de disparar: pulsos de luz violeta en el punto donde saltó y azul en el destino (2026-09-25).
-      if(ch.type === 'modified' && previoElem && !previoElem.disparada && d.disparada === true && typeof d.trampaDestino === 'string' && destinoParsear(d.trampaDestino)){
-        teleportEfecto(elementos.get(ch.doc.id));
-      }
+      // 🌀 (2026-11-30, P323 ✅) Los pulsos de la trampa de teleport, los portales y el Town portal ya no salen del cambio del elemento (no dice quién
+      // pasó: le aparecían a quien no veía al token): van con la tele de ese token (`datos.pulsos` del momento «blink-tv», js/111 teleportPulsosTele).
       // Una zona que «aparece bajo los pies» (2026-10-08): recién puesta, afecta enseguida a los que ya están adentro (js/08). Recién puesta = la
       // escritura propia que todavía no llegó al servidor, o creada hace menos de un minuto (no al cargar el mapa).
       if(d.zona === true && d.zonaInmediata === true && !zonasInmediatasVistas.has(ch.doc.id)){
@@ -406,14 +404,6 @@ function escucharElementos(){
         else if(ms !== null) zonasInmediatasVistas.add(ch.doc.id);
       }
       if((d.zona === true || d.niebla === true) && typeof zonaDueloVista === 'function') zonaDueloVista(ch.doc.id, d, ch.doc.metadata.hasPendingWrites);   // 💨☁ toda nube recién puesta se expande desde el centro (js/112)
-      // Portal usado por un aliado: los mismos pulsos (violeta donde entró, azul donde salió) en todas las pantallas.
-      if(ch.type === 'modified' && previoElem && d.portal === true && Number.isFinite(d.usoEn) && d.usoEn !== previoElem.usoEn && destinoParsear(d.portalDestino)){
-        teleportEfecto(elementos.get(ch.doc.id), d.portalDestino);
-      }
-      // 🌀 Alguien entró al Town portal (js/84): los pulsos, en el portal.
-      if(ch.type === 'modified' && previoElem && d.townPortal === true && Number.isFinite(d.usoEn) && d.usoEn !== previoElem.usoEn && d.origen){
-        teleportEfecto(elementos.get(ch.doc.id), `${d.origen.col},${d.origen.fila}`);
-      }
     });
     pedirDibujo();
     elementosVencidosBarrer();

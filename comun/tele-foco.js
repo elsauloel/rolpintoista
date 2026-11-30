@@ -7,7 +7,10 @@
      mismo zoom si entran con `margen` píxeles de aire a cada lado; si no, se aleja lo justo (nunca se acerca, nunca menos que `zoomMin`).
    TeleFoco.casiIgual(a, b) → ¿dos vistas son la misma? (para no mover la cámara por un pelo, y para saber si el usuario la movió).
    TeleFoco.interpolar(a, b, u, ancho, alto) → la vista en el momento u (0–1) del viaje de a a b, con el centro en línea recta y el zoom parejo.
-   TeleFoco.suave(u) → la curva del viaje (arranca y frena suave). */
+   TeleFoco.suave(u) → la curva del viaje (arranca y frena suave).
+   TeleFoco.pulsos({veoSale, veoLlega, poco}) → qué se dibuja de los pulsos violeta/azul de un portal en esta pantalla (2026-11-30, P323 ✅, P423):
+     null si no ve al token en ningún lado; si no, {sale, llega, hilo, corto, ms}: cada punto solo si lo ve ahí, el hilo punteado solo si lo ve en los
+     dos (si no, diría hacia dónde fue), y con «reducir movimiento» (`poco`) un destello corto, sin ondas (PULSO_CORTO_MS). */
 const TeleFoco = (() => {
   const MARGEN = 140;   // píxeles de aire alrededor de la salida y la llegada (el token y su tele entran enteros)
   const n = v => Number.isFinite(Number(v)) ? Number(v) : 0;
@@ -44,6 +47,14 @@ const TeleFoco = (() => {
     const ca = centroDe(a, ancho, alto), cb = centroDe(b, ancho, alto);
     return vistaDesde({x: ca.x + (cb.x - ca.x) * t, y: ca.y + (cb.y - ca.y) * t}, zoom, ancho, alto);
   }
-  return {MARGEN, vistaPara, casiIgual, interpolar, suave, centroDe, vistaDesde};
+  const PULSO_MS = 4200, PULSO_CORTO_MS = 700;
+  function pulsos(o){
+    o = o || {};
+    const sale = !!o.veoSale, llega = !!o.veoLlega;
+    if(!sale && !llega) return null;
+    const corto = !!o.poco;
+    return {sale, llega, hilo: sale && llega, corto, ms: corto ? PULSO_CORTO_MS : PULSO_MS};
+  }
+  return {MARGEN, PULSO_MS, PULSO_CORTO_MS, pulsos, vistaPara, casiIgual, interpolar, suave, centroDe, vistaDesde};
 })();
 if(typeof window !== 'undefined') window.TeleFoco = TeleFoco;

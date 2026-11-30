@@ -3521,10 +3521,28 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   punto 2 «también, y eso de mostrar las casillas disponibles debería aplicar a la gran mayoría, si no todas, los efectos que tienen un área donde
   pueden ser ejecutados»; punto 4 «el rango máximo 5 está bien». Va después de la P321.
 
-- **⬜ en cola (junto con la siguiente) — ⏱ La cuenta en el cartel del duelo aparte del escondido** (dueño, 2026-11-29, P421): «⏱ Si no tirás, en N s se tira solo por vos».
-- **⬜ en cola — 🌀 Los pulsos del portal, solo para quien ve al token; con «reducir movimiento», un destello corto (P323 decidida)** (dueño,
+- **✅ hecho (2026-11-30) — ⏱ La cuenta en el cartel del duelo aparte del escondido** (dueño, 2026-11-29, P421): «⏱ Si no tirás, en N s se tira solo por vos».
+  **Hecho:** en la pantalla de quien maneja al escondido, el cartel «🥷 Este duelo lo ves solo vos…» suma un renglón que baja cada segundo: «⏱ Si no tirás,
+  en 25 s se tira solo por vos» (en los pasos siguientes, «Si no seguís, … se sigue solo»; a 0, «Se está tirando solo por vos…»). Mientras está con otro
+  duelo, el botón del duelo minimizado dice «· ⏸ esperando: terminá el otro duelo» (y el cartel, si se lo ve, cuánto falta para el tope de 3 min); con
+  la cuenta corriendo, el botón dice «· ⏱ 25 s». Es la misma cuenta que usa la pantalla del GM para decidir (`Duelo.ocultoQueda`, sobre `ocultoPlazo`),
+  llevada con el reloj de cada pantalla (puede diferir 1–5 s). Pruebas automáticas nuevas (1329 en verde).
+  **Probado con clics** en «Prueba · General» (GM y Jugador 1): la Bola de fuego de Mago · Piromante sobre la Abeja de prueba (a la vista) y Blanco J1
+  (en Sigilo): con el duelo de la Abeja abierto, el botón del de Blanco J1 decía «⏸ esperando: terminá el otro duelo»; al abrirlo, «⏱ Si no tirás, en
+  38 s…», y bajó de a un segundo (27, 17, … 2); a los ~41 s la pantalla del GM tiró sola la Evasión («1d6 (solo: no contestó)»). Capturas: cola192
+  (01–05). Lo elegido: P423.
+- **✅ hecho (2026-11-30) — 🌀 Los pulsos del portal, solo para quien ve al token; con «reducir movimiento», un destello corto (P323 decidida)** (dueño,
   2026-11-24): hoy los pulsos violeta y azul del portal le aparecen al GM aunque no vea al token que pasa (delatan que alguien lo usó y hacia dónde).
   Que se vean solo en las pantallas que ven al token (el portal en sí se sigue viendo). Con «reducir movimiento», un destello corto sin ondas.
+  **Hecho:** los pulsos ya no salen del cambio del portal o de la trampa (que no dice quién pasó) sino con la tele del token que pasa (el mismo aviso
+  que ya usaba la animación del televisor): cada pantalla dibuja el punto de salida solo si vería al token ahí, el de llegada solo si lo vería ahí, y el
+  hilo punteado solo si lo ve en los dos (con el criterio común: Sigilo, invisible, niebla de guerra, nube, oculto por el GM). Con «reducir
+  movimiento», un destello de 0,7 s sin ondas. Vale para Invocar portal, la Trampa de teleport, el Town portal, la Varita del portal (y su mayor), el
+  Portal trampa de los creeps, el Glifo de teletransporte y el Portal cósmico (los dos últimos caminos de js/02 y js/19). El Parpadeo y el Intercambio
+  arcano nunca tuvieron pulsos (solo la tele, que ya era así). Pruebas automáticas nuevas.
+  **Probado con clics** en «Prueba · General» (GM y Jugador 1) con dos portales de Invocar portal: Blanco J1 en Sigilo pasó por uno → el GM no vio nada
+  (sí el portal) y J1 vio los pulsos; a la vista → el GM vio los pulsos; con «reducir movimiento» en la pantalla del GM → el destello corto. Capturas:
+  cola192 (06–08). Lo que falta con clics (las otras fuentes, salir de una nube): `docs/pruebas-en-el-mapa.md`. Lo elegido: P423.
 
 - **⬜ en cola — 🦶 Un escondido que se mueve fuera de su turno: aviso en la Mesa, sin decir dónde** (dueño, 2026-11-24): «hoy si un jugador
   escondido usa "movimiento libre", el juego lo botonea. Si un jugador mueve su token fuera de su turno, también debe aparecer un mensaje en la

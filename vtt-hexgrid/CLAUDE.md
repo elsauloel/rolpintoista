@@ -1042,6 +1042,13 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   mover dos veces a la misma casilla no cambia nada) y anota el paso (`trampaPortalAnotar`); si no, deja `destino` y `teleYa` con una escritura simple
   y la pantalla de quien maneja a la víctima (`trampaPasoPortalMover`, una sola vez: `trampaPortalMoviendo`) mueve el token apenas lo ve y después
   anota. `BLINK_TV_ESPERA` pasó a 8 s. De 2–5 s a 0,1–1,7 s hasta que arranca la tele (medido con clics; el detalle en la cola).
+  **🌀 Los pulsos del portal, solo para quien ve al token** (2026-11-30, P323 ✅, P423): ya no salen del cambio del elemento (`disparada` de la Trampa de
+  teleport, `usoEn` de los portales y del Town portal en js/07; el `destino` del Portal en js/19), que no dice quién pasó: viajan con la tele del token
+  (`blinkTvPublicar(id, de, a, {pulsos: {de, a}})` en `trampaTeleportar` js/02, `trampaPortalTele` js/19 y el Town portal js/84 → `datos.pulsos` del
+  momento «blink-tv»). Cada pantalla (`teleportPulsosTele`, js/111, desde `blinkTvEmpezar`, con la espera del foco) pregunta `TeleFoco.pulsos` con
+  `blinkTvVeoEn` de la salida y de la llegada: cada punto solo si lo vería ahí, el hilo si los dos; con «reducir movimiento» (`blinkTvPoco`), un
+  destello de 0,7 s sin ondas (`corto` en `dibujarEfectosTeleport`, js/02). `teleportEfecto` quedó sin uso; `usoEn` se sigue escribiendo (para
+  pantallas viejas). **Un teletransporte nuevo que quiera pulsos los pasa en `blinkTvPublicar`.** Probado con clics (cola192).
 
 - **🎲 La chance del estado de una zona, a la vista** (2026-11-19, #19 de `docs/auditoria-tiradas.md`; dueño: «aunque se tire sola, debe aparecer la
   instancia de chance de que salga, se debe ver el dado rodando y el resultado»): en el cartel de la zona (js/08, `zonaResolverBanner`), un estado con

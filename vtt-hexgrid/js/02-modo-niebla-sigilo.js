@@ -604,6 +604,8 @@ function trampaEstadoSpec(){
    Se abre al tildar "Trampa" en Terreno y Formas, desde el botón "Armar paso a paso" del panel, desde el catálogo ("crear custom") y
    desde el ⚙ de una trampa ya colocada (modo edición: la forma no cambia). Devuelve un resultado neutro que acá se convierte en campos. */
 // Pulsos de la trampa de teleport: unos segundos, en los dos puntos, con un hilo entre ellos (violeta donde se activó, azul donde llegó).
+// 🌀 Desde el 2026-11-30 (P323 ✅) los arranca la tele del token (`teleportPulsosTele`, js/111, con `datos.pulsos` del momento «blink-tv»): solo en las
+// pantallas que ven al token, cada punto donde lo ven, y con «reducir movimiento» un destello corto (TeleFoco.pulsos). `teleportEfecto` queda sin uso.
 const efectosTeleport = [];
 const TELEPORT_FX_MS = 4200;
 function teleportEfecto(el, destinoTxt){
@@ -617,20 +619,29 @@ function dibujarEfectosTeleport(){
   const ahora = Date.now();
   let activo = false;
   for(let i = efectosTeleport.length - 1; i >= 0; i--){
-    const fx = efectosTeleport[i], edad = ahora - fx.desde;
-    if(edad > TELEPORT_FX_MS){ efectosTeleport.splice(i, 1); continue; }
-    const apagar = Math.min(1, (TELEPORT_FX_MS - edad) / 900);
+    const fx = efectosTeleport[i], edad = ahora - fx.desde, dur = fx.ms || TELEPORT_FX_MS;
+    if(edad > dur){ efectosTeleport.splice(i, 1); continue; }
+    activo = true;
+    if(edad < 0) continue;   // (espera a que la cámara llegue, como la tele: js/111)
+    // 🌀 (2026-11-30, P323 ✅) con «reducir movimiento», un destello corto que se apaga, sin ondas
+    const apagar = fx.corto ? 1 - edad / dur : Math.min(1, (dur - edad) / 900);
     ctx.save();
-    // hilo punteado entre los dos puntos
-    ctx.setLineDash([10 / vista.zoom, 8 / vista.zoom]);
-    ctx.strokeStyle = `rgba(160,140,255,${0.55 * apagar})`; ctx.lineWidth = 3 / vista.zoom;
-    ctx.beginPath(); ctx.moveTo(fx.a.x, fx.a.y); ctx.lineTo(fx.b.x, fx.b.y); ctx.stroke();
-    ctx.setLineDash([]);
-    [[fx.a, '150,110,255'], [fx.b, '90,170,255']].forEach(([p, rgb]) => {
+    // hilo punteado entre los dos puntos (solo si esta pantalla vio al token en los dos: si no, diría hacia dónde fue)
+    if(fx.hilo !== false){
+      ctx.setLineDash([10 / vista.zoom, 8 / vista.zoom]);
+      ctx.strokeStyle = `rgba(160,140,255,${0.55 * apagar})`; ctx.lineWidth = 3 / vista.zoom;
+      ctx.beginPath(); ctx.moveTo(fx.a.x, fx.a.y); ctx.lineTo(fx.b.x, fx.b.y); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    [[fx.a, '150,110,255', fx.sale !== false], [fx.b, '90,170,255', fx.llega !== false]].forEach(([p, rgb, ver]) => {
+      if(!ver) return;
       // brillo central + tres ondas que se expanden y se desvanecen
-      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, HEX * 0.9);
-      g.addColorStop(0, `rgba(${rgb},${0.55 * apagar})`); g.addColorStop(1, `rgba(${rgb},0)`);
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, HEX * 0.9, 0, 2 * Math.PI); ctx.fill();
+      const rad = HEX * (fx.corto ? 1.25 : 0.9);   // (el destello corto, más grande y fuerte: tiene que leerse sin las ondas)
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad);
+      if(fx.corto) g.addColorStop(0, `rgba(255,255,255,${0.9 * apagar})`);
+      g.addColorStop(fx.corto ? 0.25 : 0, `rgba(${rgb},${(fx.corto ? 0.9 : 0.55) * apagar})`); g.addColorStop(1, `rgba(${rgb},0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, 2 * Math.PI); ctx.fill();
+      if(fx.corto) return;
       [0, 1 / 3, 2 / 3].forEach(desfase => {
         const fase = ((edad / 1100) + desfase) % 1;
         ctx.beginPath(); ctx.arc(p.x, p.y, HEX * (0.35 + 2.1 * fase), 0, 2 * Math.PI);
@@ -638,7 +649,6 @@ function dibujarEfectosTeleport(){
       });
     });
     ctx.restore();
-    activo = true;
   }
   return activo;   // true mientras haya pulsos: el dibujo tiene que seguir animándose
 }
@@ -707,7 +717,7 @@ async function trampaTeleportar(id, t, el, avisar){
   const antes = {col: t.col, fila: t.fila, rutaJson: t.rutaJson};
   // 📺 Primero el televisor (js/111, 2026-11-23): se apaga donde estaba y se prende donde llega, en todas las pantallas a la vez; recién
   // después se mueve, así nadie lo ve saltar antes de tiempo.
-  if(typeof blinkTvPublicar === 'function') await blinkTvPublicar(id, {col: t.col, fila: t.fila}, c).catch(err => console.error('Teleport: la animación', err));
+  if(typeof blinkTvPublicar === 'function') await blinkTvPublicar(id, {col: t.col, fila: t.fila}, c, {pulsos: {de: {col: t.col, fila: t.fila}, a: d}}).catch(err => console.error('Teleport: la animación', err));
   t.col = c.col; t.fila = c.fila; t.rutaJson = '[]';
   estelas.delete(id);
   renderPanel(); pedirDibujo();

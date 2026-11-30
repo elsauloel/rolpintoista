@@ -12,6 +12,15 @@
 > invocaciones —la del Jugador 1 vuela—, siete creeps de rol distinto, sólidos y lugar libre) y al terminar se vuelve a su foto con
 > `herramientas/mapa-general/restaurar.js` (ver `docs/memoria-claude.md`, «Dónde se prueba»).
 
+## ⏱🌀 La cuenta del duelo aparte y los pulsos del portal (2026-11-30, P421, P323, P423) — lo que falta con clics
+Probado (cola192): la cuenta del Jugador 1 en Sigilo, con y sin otro duelo abierto; los pulsos de Invocar portal (escondido, a la vista, con
+«reducir movimiento»). Falta:
+- La cuenta con un **creep escondido** (el GM es quien lo maneja: usa el reloj de su pantalla) y con un **Barrido** (el duelo aparte con arma).
+- La cuenta con la **ficha suelta** (sin el mapa: 40 s sin «esperando»).
+- Los pulsos de la **Trampa de teleport**, el **Town portal**, la **Varita del portal**, el **Glifo** y el **Portal cósmico** (por código van igual).
+- Un token que **sale de una nube** o de la niebla por un portal: quien no lo veía adentro ve solo el punto de llegada, sin hilo.
+- Con «reducir movimiento» en la pantalla del **jugador** que pasa.
+
 ## ☁ Nubes que tapan: lo decidido el 2026-11-29 (P408, P409, P410, P412, P414, P415, P264, P417) — lo que falta con clics
 
 Probado con clics (GM y Jugador 1): la Varita de niebla y la Bola de humo fuera de Rango / sin verla / adentro; su ⏳ por los turnos del Jugador 1 en

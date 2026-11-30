@@ -1319,7 +1319,7 @@ async function trampaResolver(){
   if(!t) return;
   if(p.tipo === 'portal'){   // pisó un portal aliado: pasa al otro, gratis y sin alertas
     await trampaTeleportar(p.tokenId, t, {trampaDestino: p.el.portalDestino}, false);
-    try{ await coleccionElementos().doc(p.id).update({usoEn: Date.now()}); }catch(err){ console.error('No se pudo marcar el uso del portal (sin pulsos para los demás):', err); }
+    try{ await coleccionElementos().doc(p.id).update({usoEn: Date.now()}); }catch(err){ console.error('No se pudo marcar el uso del portal (solo para pantallas viejas: los pulsos van con la tele, P323):', err); }
     return;
   }
   if(p.tipo === 'pisa'){

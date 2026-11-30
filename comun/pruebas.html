@@ -45,7 +45,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-transfusion.js?v=20261103fx2"></script>
 <script src="fx-escudo-elemental.js?v=20261106escudo"></script>
 <script src="fx-onda.js?v=20261103onda2"></script>
-<script src="tele-foco.js?v=20261129"></script>
+<script src="tele-foco.js?v=20261130cuenta"></script>
 <script src="fx-escudo-humano.js?v=20261103eh"></script>
 <script src="hex-info.js?v=20261128sincero"></script>
 <script src="zona-detalle.js?v=20261129nubes"></script>
@@ -115,7 +115,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js"></script>
-<script src="duelo.js?v=20261129espera"></script>
+<script src="duelo.js?v=20261130cuenta"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=20261127unico2"></script>
@@ -138,7 +138,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="editar-item.js"></script>
 <script src="asistente-personaje.js"></script>
 <script src="buscar-estados.js"></script>
-<script src="no-visto.js?v=20261129diablito"></script>
+<script src="no-visto.js?v=20261130cuenta"></script>
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261129chats"></script>
@@ -1188,6 +1188,27 @@ prueba('⏱ P321 ✅: los 40 s del duelo de un escondido esperan mientras quien 
     P({desde: 178000, primero: 0, ahora: 180000, ocupado: true, latidoHace: 1000}), P({desde: 100000, primero: 0, ahora: 139000, ocupado: false, latidoHace: 1000})],
     [40000, 180000, [false, 0, 'plazo'], [true, 0, 'plazo'], [false, 60000, 'ocupado'], [true, 0, 'plazo'], [true, 0, 'plazo'], [true, 150000, 'tope'], [false, 178000, 'tope'],
       [false, 100000, 'plazo']]);
+});
+prueba('⏱ P421 ✅: la cuenta del cartel del duelo aparte (la misma de ocultoPlazo) y sus textos', () => {
+  const Q = o => { const r = Duelo.ocultoQueda(o); return [r.ms, r.por, r.topeMs]; };
+  igual([Q({desde: 0, primero: 0, ahora: 15000, ocupado: false, latidoHace: Infinity}), Q({desde: 0, primero: 0, ahora: 41000, ocupado: false, latidoHace: Infinity}),
+    Q({desde: 0, primero: 0, ahora: 60000, ocupado: true, latidoHace: 0}), Q({desde: 160000, primero: 0, ahora: 170000, ocupado: false, latidoHace: 0}),
+    Q({desde: 179000, primero: 0, ahora: 181000, ocupado: true, latidoHace: 0}), Q({desde: 0, primero: 0, ahora: 30000, ocupado: false, latidoHace: 0, tomado: true})],
+    [[25000, 'plazo', 165000], [0, 'plazo', 139000], [null, 'ocupado', 120000], [10000, 'plazo', 10000], [2000, 'tope', 0], [10000, 'plazo', 150000]]);
+  // la cuenta llega a 0 justo cuando ocultoPlazo dice que vence
+  const vence = t => Duelo.ocultoPlazo({desde: 0, primero: 0, ahora: t, ocupado: false, latidoHace: Infinity}).vence;
+  igual([Duelo.ocultoQueda({desde: 0, primero: 0, ahora: 39999, ocupado: false, latidoHace: Infinity}).ms > 0, vence(39999), Duelo.ocultoQueda({desde: 0, primero: 0, ahora: 40000, ocupado: false, latidoHace: Infinity}).ms, vence(40000)],
+    [true, false, 0, true]);
+  igual([NoVisto.segTxt(25000), NoVisto.segTxt(24100), NoVisto.segTxt(60000), NoVisto.segTxt(130000), NoVisto.segTxt(0), NoVisto.segTxt(-5)], ['25 s', '25 s', '1 min', '2 min 10 s', '0 s', '0 s']);
+  igual([NoVisto.cuentaOcultoTxt({ms: 25000, por: 'plazo', aTirar: true}), NoVisto.cuentaOcultoTxt({ms: 8000, por: 'plazo'}), NoVisto.cuentaOcultoTxt({ms: 0, por: 'plazo', aTirar: true}),
+    NoVisto.cuentaOcultoTxt({ms: null, por: 'ocupado', topeMs: 130000, aTirar: true}), NoVisto.cuentaOcultoChip({ms: 25000, por: 'plazo'}), NoVisto.cuentaOcultoChip({ms: null, por: 'ocupado'}), NoVisto.cuentaOcultoChip({ms: 0})],
+    ['⏱ Si no tirás, en 25 s se tira solo por vos.', '⏱ Si no seguís, en 8 s se sigue solo por vos.', '⏱ Se está tirando solo por vos…',
+      '⏸ Esperando: terminá el otro duelo. Después tenés 40 s (si no, en 2 min 10 s se tira solo por vos igual).', ' · ⏱ 25 s', ' · ⏸ esperando: terminá el otro duelo', ' · ⏱ ya']);
+});
+prueba('⏱ P421 en el código: el cartel lleva la cuenta, se pone al día cada segundo y el botón minimizado también (comun/duelo.js)', async () => {
+  const t = await fetch('duelo.js', {cache: 'no-store'}).then(r => r.text());
+  cierto(/data-solo-cuenta=/.test(t) && /setInterval\(ocultoCuentaTick, 1000\)/.test(t) && /ocultoCuentaChipDe\(d, ahora\)/.test(t));
+  cierto(/const q = ocultoQueda\(\{desde: v\.desde, primero: v\.primero, ahora, ocupado, latidoHace: 0, tomado: v\.tomado\}\)/.test(t), 'la misma cuenta del GM, con su reloj');
 });
 prueba('⏸ El cierre solo del duelo en el código: 20 s, la espera con «Dejar pasar» y la misma lógica de la fila (comun/duelo.js)', async () => {
   const t = await fetch('duelo.js', {cache: 'no-store'}).then(r => r.text());
@@ -10055,6 +10076,19 @@ prueba('📺 La cámara de la tele (2026-11-29): el viaje arranca y termina en l
     T.suave(0), T.suave(1), T.suave(0.5), T.suave(2)],
     [true, true, true, true, true, false, false, 0, 1, 0.5, 1]);
 });
+prueba('🌀 P323 ✅: los pulsos del portal, solo donde se ve al token; el hilo, si se lo ve en los dos lados; con «reducir movimiento», un destello corto', () => {
+  const P = TeleFoco.pulsos;
+  igual([P({veoSale: false, veoLlega: false}), P({veoSale: true, veoLlega: true}), P({veoSale: true, veoLlega: false}), P({veoSale: false, veoLlega: true, poco: true}), P()],
+    [null, {sale: true, llega: true, hilo: true, corto: false, ms: 4200}, {sale: true, llega: false, hilo: false, corto: false, ms: 4200},
+      {sale: false, llega: true, hilo: false, corto: true, ms: 700}, null]);
+});
+prueba('🌀 P323 en el código: los pulsos van con la tele del token (js/111), no con el cambio del elemento (js/07) ni con el paso del portal (js/19)', async () => {
+  const [t7, t19, t111, t2, t84] = await Promise.all(['../vtt-hexgrid/js/07-tokens-y-elementos.js', '../vtt-hexgrid/js/19-trampa-paso-a-paso.js', '../vtt-hexgrid/js/111-parpadeo-tv.js',
+    '../vtt-hexgrid/js/02-modo-niebla-sigilo.js', '../vtt-hexgrid/js/84-town-portal.js'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
+  cierto(!/teleportEfecto\(/.test(t7) && !/efectosTeleport\.push/.test(t19), 'ya no salen del elemento ni del paso del portal');
+  cierto(/function teleportPulsosTele\(dt, espera\)/.test(t111) && /if\(blinkTvPoco\(\)\)\{ teleportPulsosTele\(dt, 0\); return; \}/.test(t111) && /TeleFoco\.pulsos\(\{veoSale: blinkTvVeoEn/.test(t111));
+  cierto(/blinkTvPublicar\(id, \{col: t\.col, fila: t\.fila\}, c, \{pulsos:/.test(t2) && /blinkTvPublicar\(tokenId, de, a, \{pulsos: \{de, a\}\}\)/.test(t19) && /null, \{pulsos:/.test(t84));
+});
 prueba('⚔⚔ Creep con dos armas (2026-11-03): un primer ataque barato por arma, el daño de cada una, cancelar devuelve lo de esa arma, y el turno nuevo las reinicia', () => {
   const cat = n => ({...structuredClone(CATALOGO_BASE.find(i => i.nombre === n)), equipado: true});
   const sc = CreepCalculo.normalizar(structuredClone(CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Hachero').datos));
@@ -10936,7 +10970,7 @@ prueba('📺 El televisor también en los teletransportes, y el Town portal solo
   const t02 = await fuente('02-modo-niebla-sigilo.js', 'async function trampaTeleportar', 'function trampaEstadosParaAsistente');
   const t19 = await fuente('19-trampa-paso-a-paso.js', 'function trampaPortalTele', 'async function trampaPortalAnotar');   // (2026-11-29: la tele y el movimiento, en trampaPortalMoverToken)
   const t84 = await fuente('84-town-portal.js', 'async function townPortalRevisar', 'deshacerRegistrar');
-  igual([antes(t02, 't.col = c.col'), antes(t02, '.update({col'), antes(t19, '.update({col'), antes(t84, '.delete()'), /blinkTvPublicar\([^)]*null\)/.test(t84)], [true, true, true, true, true]);
+  igual([antes(t02, 't.col = c.col'), antes(t02, '.update({col'), antes(t19, '.update({col'), antes(t84, '.delete()'), /blinkTvPublicar\([^)]*null[,)]/.test(t84)], [true, true, true, true, true]);
 });
 prueba('🙈 El fin del turno cuenta lo que se va al terminarlo (2026-11-24): «Tropezado: se terminó», en un personaje, una invocación y un creep', () => {
   const pre = n => estadosPresetFicha().find(p => p.nombre === n);

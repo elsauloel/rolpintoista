@@ -201,6 +201,25 @@ const NoVisto = (() => {
     const sigue = o.revela ? (o.creep ? ' Si el golpe le entra, se revela; si lo esquiva o lo para, sigue escondido.' : ' Si el golpe te entra, te revelás; si lo esquivás o lo parás, seguís escondido.') : '';
     return base + pedir + sigue;
   }
+  /* ⏱ La cuenta del duelo aparte (2026-11-30, P421 ✅): q = Duelo.ocultoQueda → {ms, por, topeMs}; aTirar = le toca tirar su resistencia.
+     cuentaOcultoTxt: el renglón del cartel; cuentaOcultoChip: lo corto que se suma al botón del duelo minimizado. segTxt(ms): «25 s», «2 min 10 s». */
+  function segTxt(ms){
+    const s = Math.max(0, Math.ceil(Number(ms) / 1000) || 0);
+    if(s < 60) return `${s} s`;
+    const m = Math.floor(s / 60), r = s % 60;
+    return r ? `${m} min ${r} s` : `${m} min`;
+  }
+  function cuentaOcultoTxt(o){
+    o = o || {};
+    if(o.por === 'ocupado') return `⏸ Esperando: terminá el otro duelo. Después tenés 40 s (si no, en ${segTxt(o.topeMs)} se tira solo por vos igual).`;
+    if(!(Number(o.ms) > 0)) return o.aTirar ? '⏱ Se está tirando solo por vos…' : '⏱ Se está siguiendo solo por vos…';
+    return o.aTirar ? `⏱ Si no tirás, en ${segTxt(o.ms)} se tira solo por vos.` : `⏱ Si no seguís, en ${segTxt(o.ms)} se sigue solo por vos.`;
+  }
+  function cuentaOcultoChip(o){
+    o = o || {};
+    if(o.por === 'ocupado') return ' · ⏸ esperando: terminá el otro duelo';
+    return Number(o.ms) > 0 ? ` · ⏱ ${segTxt(o.ms)}` : ' · ⏱ ya';
+  }
   /* ☁ ¿La nube que tapa corta la vista de una casilla? (P412, 2026-11-29: el cono del Sigilo se corta como con una pared). `linea` = las claves de las
      casillas de la línea, de quien mira (la primera) a la mirada (la última); `nube` = un Set con las casillas de las nubes. Lo pegado (distancia 1) se ve
      siempre (adentro se ve a 1, y un rival pegado te ve); más lejos, si alguna casilla después de la de quien mira (la mirada incluida) es nube, no se ve.
@@ -248,6 +267,6 @@ const NoVisto = (() => {
   }
   // 📣 ¿Esta línea de la Mesa es de `nombre` (la escribe o lo nombra)? Para guardar los anuncios de un creep escondido hasta delatarlo (P264).
   const esDe =(nombre, quien, texto) => !!nombre && (String(quien || '').trim() === String(nombre).trim() || nombrados(String(texto || ''), [nombre]).length > 0);
-  return {ALGUIEN, INCIERTA, hallar, nubeCortaVista, esDe, finTurnoMarca, finTurnoListo, ocultoExplica, FIN_SIN_ORDEN_MS, FIN_TOPE_MS, FIN_LIBRE_TOPE_MS, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, barridoAire, barridoAireCuando, BARRIDO_AIRE_PREGUNTA, barridoAireLinea, golpeRevela, cartelDueloOculto, escondidoParaRival, estadoNube, NUBE_NOMBRE};
+  return {ALGUIEN, INCIERTA, hallar, nubeCortaVista, esDe, finTurnoMarca, finTurnoListo, ocultoExplica, FIN_SIN_ORDEN_MS, FIN_TOPE_MS, FIN_LIBRE_TOPE_MS, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, barridoAire, barridoAireCuando, BARRIDO_AIRE_PREGUNTA, barridoAireLinea, golpeRevela, cartelDueloOculto, segTxt, cuentaOcultoTxt, cuentaOcultoChip, escondidoParaRival, estadoNube, NUBE_NOMBRE};
 })();
 if(typeof window !== 'undefined') window.NoVisto = NoVisto;

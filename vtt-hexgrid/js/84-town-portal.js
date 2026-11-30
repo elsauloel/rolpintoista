@@ -127,13 +127,13 @@ async function townPortalRevisar(tokenId, celdas){
   const entra = await Confirmar.preguntar(`${nom} pisó el Town portal. ¿Entra? Desaparece del mapa y el GM lo lleva a la última aldea con tienda que visitaron.`,
     {titulo: 'Town portal', icono: '🌀', si: 'Entrar', no: 'Quedarse'});
   if(!entra){ townPortalEntrados.delete(tokenId); toast(`${nom} no entró al Town portal`); return; }
-  try{ await coleccionElementos().doc(portal[0]).update({usoEn: Date.now()}); }catch(e){}   // los pulsos en todas las pantallas
+  try{ await coleccionElementos().doc(portal[0]).update({usoEn: Date.now()}); }catch(e){}   // (los pulsos ya van con la tele, solo para quien ve al token: P323, 2026-11-30)
   // 📺 Se apaga como un televisor viejo sobre el portal (js/111, 2026-11-23; solo el apagado: no se prende en ningún lado) y después se borra.
   let guardado = null;   // ↩ para el Ctrl+Z (dueño, 2026-10-29): el token tal cual, para volver a ponerlo
   try{ const s = await coleccionTokens().doc(tokenId).get(); if(s.exists) guardado = s.data(); }catch(e){}
   await new Promise(r => setTimeout(r, 250));   // que se lo vea parado en el portal antes de apagarse
   // (sin esperar que el servidor confirme el momento: acá arranca enseguida y el token se borra apenas se terminó de apagar)
-  if(typeof blinkTvPublicar === 'function') blinkTvPublicar(tokenId, {col: t.col, fila: t.fila}, null).catch(err => console.error('Town portal: la animación', err));
+  if(typeof blinkTvPublicar === 'function') blinkTvPublicar(tokenId, {col: t.col, fila: t.fila}, null, {pulsos: {de: {col: t.col, fila: t.fila}, a: {col: t.col, fila: t.fila}}}).catch(err => console.error('Town portal: la animación', err));
   await new Promise(r => setTimeout(r, (typeof BLINK_TV_APAGA === 'number' ? BLINK_TV_APAGA : 470) + 250));
   try{
     await coleccionTokens().doc(tokenId).delete();

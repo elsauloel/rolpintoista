@@ -281,7 +281,8 @@ function renderJob(){
   $('#v-job').textContent = jb.resto < 0 ? '−' + fmt(-jb.resto) : fmt(jb.resto);
   // 💼 En deuda (2026-11-30): en rojo, con el cartelito; no bloquea nada.
   $('#v-job-sub').innerHTML = `${jb.gastado} usados de ${jb.total}` + (jb.resto < 0
-    ? `<span class="job-deuda">Debe ${fmt(-jb.resto)} de Job: los va recuperando con los próximos que gane.</span>` : '');
+    ? `<span class="job-deuda">Debe ${fmt(-jb.resto)} de Job: los va recuperando con los próximos que gane.</span>` : '')
+    + `<span class="job-ver">🔍 Ver en qué se gastó ▸</span>`;   // (dueño, 2026-11-30: «a simple vista no se nota» que se puede tocar)
   const dock = document.querySelector('[data-dock-panel="prog"] .dock-txt');
   if(dock) dock.innerHTML = 'Exp y Job' + (jb.resto < 0 ? ` <b class="job-deuda-dock" title="Debe ${fmt(-jb.resto)} de Job">−${fmt(-jb.resto)}</b>` : '');
   box.title = jb.resto < 0

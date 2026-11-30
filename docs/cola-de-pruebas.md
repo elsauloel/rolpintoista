@@ -4071,6 +4071,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **⬜ en cola — 🥷 Animación al perder el Sigilo y cartel «Revelado»** (dueño, 2026-11-29): «cuando un personaje está en sigilo y lo pierde, en vez
   de que el token simplemente haga un blink in, quiero que haya algún tipo de animación, como una especie de fade in, o buscá ideas, sugerímelas antes
   de avanzar con ninguna decisión, y que aparezca un cartel que diga revelado, con el estilo similar al cartel de invulnerable o resistente al fuego».
+  **Elegida (dueño, 2026-11-30): la B** («me gusta la B»: se quita la sombra, con el cartel «👁 ¡Revelado!»; muestra en el scratchpad `revelado/`).
   Ideas mandadas al dueño el 2026-11-29 (queda en la cola para elegir más adelante; dueño: «ponelo en la cola»): **A** aparece de a poco
   (transparente → visible); **B** se quita la sombra (humo oscuro que se deshace hacia afuera; recomendada); **C** destello y onda; **D** se arma
   desde los bordes; **E** vidrio que se rompe. Cartel «👁 ¡Revelado!» arriba del token, como «Invulnerable», que sube y se desvanece. Con
@@ -4151,6 +4152,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   queda revelado a espaldas de un rival sin moverse (se delata, sale del Sigilo, lo descubren con Percepción, el GM lo muestra), al rival le aparece
   «👀 Alguien apareció a tus espaldas: ¿te das vuelta?» Sí / No. Cuando alguien se acerca caminando por la espalda (esté o no en Sigilo), «👂 Se oyen
   pasos…» como siempre.
+  **Corrección del dueño (2026-11-30):** «me expresé mal: a alguien en sigilo no se lo escucha llegar». O sea: «👂 Se oyen pasos» solo para quien
+  se acerca caminando **a la vista** (sin Sigilo); el que se acerca en Sigilo no da ningún aviso. Cuando queda revelado a la espalda (se delata,
+  lo descubren, sale del Sigilo), «👀 Alguien apareció a tus espaldas: ¿te das vuelta?».
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

@@ -1215,8 +1215,29 @@ function trampaSalvaDe(el){
   const s = e && e.salva;
   return s && s.stat && num(s.dif) >= 1 ? s : null;
 }
+/* 🐝 P343 (2026-11-30): una invocación resiste con SUS números y SUS estados, no con los de su dueño (antes, la trampa le pasaba la Res.Mt de
+   quien la invocó). Sus datos viven en la ficha del dueño (parte `invocaciones`): `statYEstadosDe` los lee (async, como la zona) y los deja en
+   `invLeidas`, así lo que se dibuja antes de tirar (sync, trampaValorStat) también muestra lo suyo. */
+const invLeidas = new Map();   // «fichaId~invId» → la invocación, la última vez que se leyó
+const esInvToken = x => !!x && x.tipo === 'pj' && String(x.fichaId || '').includes(SEP_INVOCACION);
+async function invLeerDeToken(x){
+  try{ if(typeof bnCargarPiezas === 'function') await bnCargarPiezas(); const inv = await invDeToken(x); if(inv) invLeidas.set(String(x.fichaId), inv); return inv; }
+  catch(err){ console.error('No se pudo leer la invocación:', err); return invLeidas.get(String(x.fichaId)) || null; }
+}
+async function statYEstadosDe(x, stat){
+  if(!x) return {valor: 0, estados: []};
+  if(esInvToken(x)){ const inv = await invLeerDeToken(x); return {valor: inv ? num(InvCalculo.statValor(inv, stat)) : 0, estados: (inv && inv.estados) || []}; }
+  if(x.tipo === 'creep'){ const sc = creepPrivadoDe(x.fichaId); return {valor: sc ? zonaStatCreep(sc, stat) : 0, estados: (sc && sc.estados) || []}; }
+  const r = (fichasPub.get(String(x.fichaId || '')) || {}).resumen || {};
+  return {valor: num(r[stat]), estados: r.estados || []};
+}
 function trampaValorStat(x, stat){
   if(x.tipo === 'creep'){ const sc = creepPrivadoDe(x.fichaId); return sc ? zonaStatCreep(sc, stat) : 0; }
+  if(esInvToken(x)){
+    const inv = invLeidas.get(String(x.fichaId));
+    if(inv && typeof InvCalculo !== 'undefined') return num(InvCalculo.statValor(inv, stat));
+    invLeerDeToken(x);   // (se lee para la próxima; mientras, como antes: lo de su dueño. La tirada de la trampa usa statYEstadosDe, que espera)
+  }
   const f = fichasPub.get(String(x.fichaId || '').split(SEP_INVOCACION)[0]);
   return f && f.resumen ? num(f.resumen[stat]) : 0;
 }

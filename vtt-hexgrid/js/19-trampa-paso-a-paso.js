@@ -768,8 +768,9 @@ async function trampaPasoSalva(id, dt, mano){
     dt = {...dt, cayo: true, pasos: [...(dt.pasos || []), {titulo: 'Tropieza', texto: (cayo || ' · tropieza').replace(/^ · /, '')}]};
   }
   const s = dt.salva, etq = trampaEtq(s), x = tokens.get(dt.tokenId);
-  const estados = !x ? [] : x.tipo === 'creep' ? ((creepPrivadoDe(x.fichaId) || {}).estados || []) : (((fichasPub.get(String(x.fichaId).split(SEP_INVOCACION)[0]) || {}).resumen || {}).estados || []);
-  const rd = mano && mano.total !== undefined ? {total: num(mano.total), aMano: true} : x ? Combatiente.tirarStat(trampaValorStat(x, s.stat), estados, s.stat) : null;
+  // 🐝 P343: con los números y los estados de quien resiste (una invocación, los suyos: js/08 statYEstadosDe).
+  const se = mano && mano.total !== undefined ? null : await statYEstadosDe(x, s.stat);
+  const rd = mano && mano.total !== undefined ? {total: num(mano.total), aMano: true} : x ? Combatiente.tirarStat(se.valor, se.estados, s.stat) : null;
   let ok = false, texto;
   if(rd){
     if(!rd.aMano){

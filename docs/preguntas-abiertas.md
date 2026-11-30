@@ -2882,7 +2882,7 @@ vea solo su bando, como las de un duelo oculto (P263), y el GM solo la Crónica 
 > El daño con dados que tira el dueño de la zona (P326) quedó como estaba: ver P345.
 
 
-### P343 — 🪤 Al detonar una trampa, una invocación resiste con los números de su dueño (2026-11-25, Claude)
+### ✅ P343 — 🪤 Al detonar una trampa, una invocación resiste con los números de su dueño (2026-11-25, Claude)
 
 Visto probando el Gas adormecedor: la trampa alcanzó a la Abeja de prueba (la invocación de Blanco J1) y su Res.Mt salió **igual a la de J1** (con un
 estado de prueba de J1: «Afectada por Prueba: Res.Mt −20»). Al empezar el turno de la abeja, la nube sí usó la de ella (Res.Mt 1d2). Parece un error
@@ -2891,6 +2891,8 @@ detonar una trampa)? De paso: el 🔍 de la casilla de una nube que alcanza a to
 revés (quiere decir que también les pega a ellos); ¿lo cambio por «también a los aliados de quien la puso»?
 
 > **Dueño, 2026-11-25:** «ponela al final de la cola para revisarla» (en la cola).
+>
+> ✅ **Hecho (2026-11-30, dueño: «avanzar con las dos»):** la invocación resiste la trampa con sus números y sus estados (`statYEstadosDe`, js/08; probado con la Abeja de prueba: Res.Mt 1d2, no el 8 de su dueño), y el 🔍 dice «también a los aliados de quien la puso».
 
 ### ✅ P344 — 🐝 Una invocación que murió: ¿la habilidad que invoca la vuelve a usar o crea otra copia? (2026-11-25, Claude)
 

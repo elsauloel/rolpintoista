@@ -39,7 +39,7 @@ const HexInfo = (() => {
         const partes = [];
         if(sp.nombre) partes.push(`aplica ${sp.nombre}`);
         if(el.zonaDano) partes.push(`${el.zonaDano} de daño${el.zonaDanoTipo ? ' de ' + el.zonaDanoTipo : ''}`);
-        if(el.zonaAmiga) partes.push('a favor de los aliados de quien la puso');
+        if(el.zonaAmiga) partes.push('también a los aliados de quien la puso');   // (P343, 2026-11-30: «a favor de» se entendía al revés)
         // 💤🔥 (P295, 2026-11-25) Las que pegan al empezar el turno de quien está adentro (el Gas adormecedor, la Fogata, el Muro de fuego…) lo dicen así.
         const alEmp = !!sp.alEmpezar && el.zonaEnMantenimiento !== false;
         const quien = sp.porPaso && alEmp ? 'a quien entra, en cada paso que da adentro y al empezar su turno adentro'

@@ -47,7 +47,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-onda.js?v=20261103onda2"></script>
 <script src="tele-foco.js?v=20261130cuenta"></script>
 <script src="fx-escudo-humano.js?v=20261103eh"></script>
-<script src="hex-info.js?v=20261128sincero"></script>
+<script src="hex-info.js?v=20261130p343"></script>
 <script src="zona-detalle.js?v=20261129nubes"></script>
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
@@ -12343,7 +12343,7 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
     const el = {zona: true, trampa: true, zonaNombre: 'Gas adormecedor', zonaCasteadorRef: '', zonaCasteadorTipo: 'pj', zonaAmiga: true, zonaResistStat: 'resm', zonaResistValor: 7,
       zonaEstado: JSON.stringify({nombre: 'Cansado', turnos: 2, altura: 'aire', alEmpezar: true})};
     igual(ZonaDetalle.cuandoEtiqueta(el, {}), 'se dispara al entrar o cruzarla y al empezar su turno adentro');
-    igual(HexInfo.describir({...el, disparada: true}).find(x => x.icono === '🌫').detalle, 'Aplica Cansado · a favor de los aliados de quien la puso; a quien entra y a quien empieza su turno adentro.');
+    igual(HexInfo.describir({...el, disparada: true}).find(x => x.icono === '🌫').detalle, 'Aplica Cansado · también a los aliados de quien la puso; a quien entra y a quien empieza su turno adentro.');
     // El cartel de la trampa al dispararse (js/19), el motor (js/08: le vuelve a tocar al empezar su turno aunque ya la haya sufrido en la ronda) y el
     // renglón: «Cansado: ya lo tenía, vuelve a 2 turnos».
     const [t08, t19] = await Promise.all(['../vtt-hexgrid/js/08-mover-trampas-y-zonas.js', '../vtt-hexgrid/js/19-trampa-paso-a-paso.js'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
@@ -14204,6 +14204,20 @@ grupo('⚖ Comparar: el daño de las varitas y de qué tipo es cada daño (comun
     const directa = varitas.find(i => (i.especial.duelo || {}).danoDirecto && i.especial.duelo.tipoDano === 'arcano');
     cierto(varitas.length > 10 && sin.length <= varitas.length / 4);
     cierto(/^especial \(arcano\), directo/.test(FichaEquipo.danoDe(directa).tipo));
+  });
+})();
+
+/* ---------- 🐝 P343: al detonar una trampa, una invocación resiste con sus números (2026-11-30) ---------- */
+grupo('🐝 P343: una invocación resiste una trampa con sus números y sus estados; el 🔍 de una nube que alcanza a todos');
+(() => {
+  prueba('la trampa tira con statYEstadosDe (la invocación, de sus datos); trampaValorStat usa lo leído de la invocación', async () => {
+    const [t08, t19] = await Promise.all(['../vtt-hexgrid/js/08-mover-trampas-y-zonas.js', '../vtt-hexgrid/js/19-trampa-paso-a-paso.js'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
+    cierto(/async function statYEstadosDe\(x, stat\)/.test(t08) && /InvCalculo\.statValor\(inv, stat\)/.test(t08) && /invLeidas\.get\(String\(x\.fichaId\)\)/.test(t08));
+    cierto(/await statYEstadosDe\(x, s\.stat\)/.test(t19) && /Combatiente\.tirarStat\(se\.valor, se\.estados, s\.stat\)/.test(t19) && !/split\(SEP_INVOCACION\)\[0\]\) \|\| \{\}\)\.resumen \|\| \{\}\)\.estados/.test(t19));
+  });
+  prueba('el 🔍 de una nube que alcanza a todos: «también a los aliados de quien la puso»', () => {
+    const d = HexInfo.describir({zona: true, zonaAmiga: true, zonaEstado: JSON.stringify({nombre: 'Veneno'})}).map(x => x.detalle).join(' ');
+    cierto(/también a los aliados de quien la puso/.test(d) && !/a favor de/.test(d));
   });
 })();
 

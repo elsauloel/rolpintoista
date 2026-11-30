@@ -3749,7 +3749,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   lugares, «viene con tu arma»); con un carcaj de verdad, va ese. Los básicos van con borde fino sólido y fondo gris suave (ni punteado ni verde),
   con su explicación al pasar el mouse. Probado con clics con el Jugador 1 (arco y ballesta arrastrados a la Mano 1).
 
-- **⬜ en cola — Revisar P343: 🪤 al detonar una trampa, una invocación resiste con los números de su dueño** (dueño, 2026-11-25: «ponela al
+- **✅ hecho (2026-11-30) — Revisar P343: 🪤 al detonar una trampa, una invocación resiste con los números de su dueño** (dueño, 2026-11-25: «ponela al
   final de la cola para revisarla»). Ver P343 en `preguntas-abiertas.md`: la Abeja de prueba resistió el Gas adormecedor con la Res.Mt de Blanco J1 al
   dispararse la trampa (al empezar su turno, con la suya). Y el 🔍 de una nube que alcanza a todos dice «a favor de los aliados de quien la puso»
   (se entiende al revés; propuesta: «también a los aliados de quien la puso»).

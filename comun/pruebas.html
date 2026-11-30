@@ -14280,6 +14280,15 @@ grupo('😵 Mareo de invocación: ▶ Siguiente le saltea solo su primer turno (
   });
 })();
 
+/* ---------- 🛡 P352: la Armadura rota de las piezas de un personaje, con su iconito alrededor del token (2026-11-30) ---------- */
+grupo('🛡 P352: la Armadura rota de las piezas de un personaje (estado derivado) tiene su iconito alrededor del token');
+(() => {
+  prueba('js/88: los derivados no se muestran, salvo los de un área, el Sobrepeso y la Armadura rota', async () => {
+    const t88 = await fetch('../vtt-hexgrid/js/88-iconos-estados.js', {cache: 'no-store'}).then(r => r.text());
+    cierto(/e\.derivado && !e\.area && e\.nombre !== 'Sobrepeso' && e\.nombre !== 'Armadura rota'/.test(t88));
+  });
+})();
+
 Promise.all(pendientes).then(() => {
 const malas = resultados.filter(r => !r.ok);
 const res = document.getElementById('resumen');

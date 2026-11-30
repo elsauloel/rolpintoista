@@ -3806,7 +3806,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   el Warrior con 16 y el Debuffer escondido con 9, pegados; de cerca y de lejos, el globo de un grupo y el de la pastilla, desde el GM y desde el
   Jugador 1 (el escondido no se ve ni tiene globo). Después, la vuelta: «quedó igual». Lo que eligió Claude: **P351**. Queda: de lejos, con tokens
   pegados en diagonal, la pastilla de uno puede rozar un iconito del de al lado.
-- **⬜ en cola — 🔘 La Armadura rota de un personaje con su iconito alrededor del token (P352 decidida)** (dueño, 2026-11-26): hoy, en un
+- **✅ hecho (2026-11-30, js/88: el estado derivado de las piezas sí va entre los iconitos) — 🔘 La Armadura rota de un personaje con su iconito alrededor del token (P352 decidida)** (dueño, 2026-11-26): hoy, en un
   personaje, la Armadura rota viene del equipo roto y no sale entre los iconitos (ni de cerca ni en la pastilla de lejos; solo en la ventana ◎). Que
   tenga su iconito, en la familia 🎯 marcas y debilidades, como el ⚖ del sobrepeso (que también viene del equipo).
 - **⬜ en cola (para evaluar más adelante; dueño 2026-11-26: al final, se hace si toca cuando pueda prestarle atención, si no se sigue postergando) — 🗺 GM Tools avisa cuando en el mapa pasan cosas que requieren ir ahí** (dueño, 2026-11-23, sobre

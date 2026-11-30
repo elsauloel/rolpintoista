@@ -32,6 +32,10 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   - **Primero se acomoda el sistema, después los personajes que ya existen** (p. ej. con Job «en deuda» que se recupera a medida que avanza el
     juego). Bizzante es el ejemplo: hoy tiene «Asalto ligero/Summoner/Support/Shooter/Warrior» escrito a mano.
   - **Summoner:** el dueño está definiendo las reglas con el grupo; se carga después.
+    **Para esas reglas (dueño, 2026-11-30):** «el Especial y la resistencia a las tiradas que van con Especial, es muy probable que las invocaciones
+    la compartan con el caster; pero la Defensa, por ejemplo, la tienen propia». Hoy (P343) una invocación resiste una trampa, una zona, etc. con
+    **sus** números (Res.Mt, Res.Esp…). Cuando se definan las reglas del Summoner, revisar qué stats de una invocación salen del que la invocó
+    (InvCalculo.statValor, `statYEstadosDe` en vtt-hexgrid/js/08) y cuáles son suyos.
   - **El nombre libre va en «Subclase»** (2026-11-30): el campo se queda, y el paso a paso del personaje nuevo explica bien la diferencia
     (Clase = de la lista, define el costo; Subclase = cómo la llama el jugador).
   - **Personajes que ya existen: se les recalcula el Job** con la regla nueva y quedan en negativo, provisoriamente, hasta resolver cada caso.

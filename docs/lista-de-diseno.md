@@ -48,7 +48,7 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   ese personaje. **Las pasivas no cuestan según la clase**: el rol solo filtra; cada una sigue con su costo.
   **Orden propuesto para programar:** 1) ✅ (2026-11-30: `comun/clases-personaje.js`, `ficha-personaje/js/15-clases.js`) cabecera (Clase de la lista, Subclase libre, «Clases» con 🔓 desbloquear / ✕ sacar); 2) ✅ (2026-11-30: `ClasesPj.jobHab`, `FichaLupa.jobCostoDe(x, meta)`; a mano en el editor = `jobCostoAMano`) el costo de Job
   (tu clase y desbloqueadas 1, otra clase / Misceláneas / propias 2, sin clase todo 1, cada desbloqueo 2) y la deuda en rojo; 3) ✅ (2026-11-30) «Ver» (Origen,
-  Costo con unidades, el porqué del Job, sin notas de desarrollo en el Detalle); 4) ✅ (2026-11-30) «+ Habilidad»; 5) ✅ (2026-11-30; lo recordado, por personaje y en cada compu) «+ Pasiva»; 6) el asistente de personaje
+  Costo con unidades, el porqué del Job, sin notas de desarrollo en el Detalle); 4) ✅ (2026-11-30) «+ Habilidad»; 5) ✅ (2026-11-30; lo recordado, por personaje y en cada compu) «+ Pasiva»; 6) ✅ (2026-11-30) el asistente de personaje
   nuevo (explica Clase vs Subclase); 7) repasar los personajes que ya existen (elegir la clase y recalcular el Job).
   **También decidido:** las propias (custom) siguen en 2; una ✕ en el botoncito saca una clase desbloqueada por error y devuelve los 2; desbloquea el jugador desde su ficha. Quedan los dos campos: Clase (de la lista) y Subclase (libre). **Cómo seguimos:** paso a paso desde la ficha (cómo se carga y cómo se ve), antes
   de volver a la cola general.

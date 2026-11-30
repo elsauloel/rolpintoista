@@ -125,19 +125,25 @@ const AsistentePersonaje = (() => {
       return `<div class="pap-fila" style="gap:12px;flex-wrap:wrap">
           <div class="pap-campo" style="flex:2;min-width:220px"><label>Nombre</label><input id="ap-nombre" maxlength="60" placeholder="Ej.: Aurelia de la Cueva" value="${esc(S.meta.nombre)}"></div>
           <div class="pap-campo" style="flex:1;min-width:160px"><label>Raza</label><input id="ap-raza" maxlength="40" placeholder="Humana, piedra consciente…" value="${esc(S.meta.raza)}"></div>
-          <div class="pap-campo" style="flex:1;min-width:160px"><label>Subclase (opcional)</label><input id="ap-subclase" maxlength="40" value="${esc(S.meta.subclase)}"></div>
         </div>
         <div class="pap-campo"><label>La idea, en dos líneas</label><textarea id="ap-concepto" maxlength="300" placeholder="Ej.: guerrera lenta que se cree elegante; un sacerdote con escopeta de agua bendita.">${esc(st.concepto)}</textarea></div>
-        <h4>Clase</h4>
-        <p class="pap-nota">La clase orienta qué atributos y habilidades te convienen. No restringe nada: podés elegir de cualquier clase, o ninguna.</p>
+        <h4>Clase principal</h4>
+        <p class="pap-nota">La clase orienta qué atributos y habilidades te convienen y decide <b>cuánto Job te cuestan las habilidades</b>: las de tu clase,
+          <b>1</b>; las de otra clase, <b>2</b>. No restringe nada: podés llevarte habilidades de cualquier clase. Más adelante, cuando la historia lo dé,
+          podés <b>desbloquear otra clase</b> (2 de Job) y sus habilidades pasan a costar 1. Si no elegís ninguna, por ahora todo cuesta 1 y la elegís
+          después en la ficha.</p>
         <div class="ap-grid">${clasesElegibles.map(c => {
           const p = Combatiente.PESOS_ROL[Combatiente.ROL_DE_CLASE[c.id]];
           const top = p ? p.map((w, i) => [w, ATTRS[i]]).sort((a, b) => b[0] - a[0]).slice(0, 2).map(x => labelAttr(x[1])).join(' y ') : '';
           return `<button type="button" class="ap-op${st.claseId === c.id ? ' on' : ''}" data-ap-clase="${esc(c.id)}"><b>${esc(c.nombre)}</b><small>${esc(CLASE_TXT[c.id] || '')}${top ? ` Suele llevar ${esc(top)}.` : ''}</small></button>`;
         }).join('')}
-          <button type="button" class="ap-op${st.claseId === '_otra' ? ' on' : ''}" data-ap-clase="_otra"><b>Otra</b><small>Una clase propia (escribila abajo).</small></button>
+          <button type="button" class="ap-op${st.claseId === '_otra' ? ' on' : ''}" data-ap-clase="_otra"><b>Otra</b><small>Una clase propia (escribila abajo). Las habilidades de las 7 clases te cuestan 2.</small></button>
         </div>
-        ${st.claseId === '_otra' ? `<div class="pap-campo" style="margin-top:10px"><label>¿Cuál?</label><input id="ap-clase-otra" maxlength="40" value="${esc(st.claseOtra)}"></div>` : ''}`;
+        ${st.claseId === '_otra' ? `<div class="pap-campo" style="margin-top:10px"><label>¿Cuál?</label><input id="ap-clase-otra" maxlength="40" value="${esc(st.claseOtra)}"></div>` : ''}
+        <h4>Subclase <span style="font-weight:400;opacity:.7">(opcional)</span></h4>
+        <p class="pap-nota">El nombre que le ponés vos a tu clase, como quieras (por ejemplo, «Asalto ligero / Apicultor»). Es solo el nombre: no cambia
+          ningún costo.</p>
+        <div class="pap-campo" style="max-width:420px"><input id="ap-subclase" maxlength="40" placeholder="Cómo la llamás" value="${esc(S.meta.subclase)}"></div>`;
     }
     function pasoImagen(){
       return `<div class="pap-fila" style="align-items:center;gap:14px">

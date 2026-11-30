@@ -32,11 +32,15 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   - **Primero se acomoda el sistema, después los personajes que ya existen** (p. ej. con Job «en deuda» que se recupera a medida que avanza el
     juego). Bizzante es el ejemplo: hoy tiene «Asalto ligero/Summoner/Support/Shooter/Warrior» escrito a mano.
   - **Summoner:** el dueño está definiendo las reglas con el grupo; se carga después.
+  - **El nombre libre va en «Subclase»** (2026-11-30): el campo se queda, y el paso a paso del personaje nuevo explica bien la diferencia
+    (Clase = de la lista, define el costo; Subclase = cómo la llama el jugador).
+  - **Personajes que ya existen: se les recalcula el Job** con la regla nueva y quedan en negativo, provisoriamente, hasta resolver cada caso.
+  - **¿Una principal o varias a 1?** El dueño lo confirma con Seba (mientras, se diseña con una principal + desbloqueadas).
   - **Desbloquear otra clase es narrativo** (2026-11-30): cuando la historia lo da y hay Job, se acuerda con el GM. Nada que programar ahí.
   - **Sin tope de clases** por personaje.
   - **Deuda de Job:** Job en rojo y negativo («Job −3») con un cartelito («Este personaje debe 3 puntos de Job: los va recuperando con los
     próximos que gane»). No bloquea nada.
-  **Para definir todavía:** ¿las propias (custom) siguen en 2? **Cómo seguimos:** paso a paso desde la ficha (cómo se carga y cómo se ve), antes
+  **Para definir todavía:** ¿las propias (custom) siguen en 2?; ¿una ✕ para sacar una clase desbloqueada por error (devuelve los 2)?; ¿desbloquea el jugador desde su ficha o solo el GM? **Cómo seguimos:** paso a paso desde la ficha (cómo se carga y cómo se ve), antes
   de volver a la cola general.
 - [ ] **👢 Más piezas que den Suela gruesa** (dueño, 2026-11-24). Hoy la da una sola: «Suelas de cuero de dragón del pantano» (pies, Buena
   Calidad, Suela gruesa 2). Cada punto resta 1 al daño de lo que se pisa (zonas y trampas del piso).

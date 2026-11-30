@@ -118,7 +118,7 @@ function plantarEstandarte(sc, h){
     if(distanciaHex(c, {col: tOrig.col, fila: tOrig.fila}) > rng){ toast(`Esa casilla queda fuera del Rango de ${sc.nombre} (${rng}): elegí otra más cerca`); pedir(); return; }
     try{ await estandarteCrear(sc, e, c, tOrig, origId, h); }
     catch(err){ console.error('No se pudo clavar el estandarte:', err); toast(`No se pudo clavar ${que} — mirá la consola`); }
-  }, `<b>${ic} ${esc(h.nombre || 'Estandarte de guerra')}: elegí dónde lo clava</b> <span>una casilla libre dentro de su Rango (${rng} casilla${rng === 1 ? '' : 's'}) · Esc o clic derecho cancelan</span>`, true);
+  }, `<b>${ic} ${esc(h.nombre || 'Estandarte de guerra')}: elegí dónde lo clava</b> <span>una casilla libre dentro de su Rango (${rng} casilla${rng === 1 ? '' : 's'}) · Esc o clic derecho cancelan</span>`, true, null, {desde: tOrig, rango: rng, libre: 'token'});   // 🟦 (js/144)
   pedir();
 }
 async function estandarteCrear(sc, e, celda, tOrig, origId, h){   // h: la habilidad (su nombre queda guardado: «Ver detalle», js/127)

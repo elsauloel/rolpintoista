@@ -1292,6 +1292,23 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   recargar, `ocultoFinRecuperable` trae los que no salieron. Probado con clics en «Prueba · General» (el diablito de J1 contra un creep en Sigilo); lo
   demás, en `docs/pruebas-en-el-mapa.md`.
 
+- **🎲 La fuerza de una trampa mágica: la tira quien la puso** (2026-11-29, cola «🌀 Ajustes del Portal cósmico», P422; js/19): si la salvación trae
+  `tira` (comun/CLAUDE.md), el primer paso del momento es `dif` («La fuerza de la trampa»), de la trampa como el daño (`trampaFaseDeLaTrampa`): la pantalla
+  de quien la puso (el GM por un creep, o «tirá por» quien no está, con el respaldo de 6 s) tira su Ef.Esp con `Combatiente.tirarStat`, o ✋ a mano;
+  `trampaDifDeTirada` (pura) = max(min, tirada + mas); queda en `salva.dif` y `difHecha`, y sigue `salva` (la víctima). Va antes de `salva` en los dos
+  órdenes (con el daño primero: daño → dif → salva). La Descarga que salta no vuelve a tirar. El Portal cósmico: rango 5.
+- **🟦 Las casillas que se pueden elegir, a la vista** (2026-11-29, dueño: «debería aplicar a la gran mayoría, si no todas, los efectos que tienen un área
+  donde pueden ser ejecutados»; `js/144-casillas-validas.js`): `elegirDestino(cb, texto, libre, alCancelar, marca)` (js/02) con `marca` = {desde, rango,
+  minimo, conDesde, libre: 'token'|'solido', quien, ver (token: solo lo que ve), ok, lista, fuertes, color} → `casillasMarcar` / `casillasValidas`
+  (`casillasEnRango` y `casillasBorde`, puras): un tinte suave en cada casilla y el contorno de todas juntas (`casillasPintar`, respira despacio; quieto
+  con «reducir movimiento»), dibujado desde js/05 (`casillasMarcaDibujar`); se apaga sola al elegir o cancelar (atada a esa elección). Los tokens que esta
+  pantalla no ve no se descuentan. El Salto y el Liviano siguen con `saltoCasillas` pero se pintan con `casillasPintar`. La usan: el Portal (js/19), las
+  áreas de duelo (js/13, `areaCentroMarca`: `centroAlcance` o el alcance; sin alcance propio, el Rango de quien la usa, que ahora también pregunta «¿Lanzar
+  igual?»), las nubes y zonas con Rango/vista (`zonaDondeCaeMarca`), las trampas (`elegirCasillaTrampa`, js/79, `trampaMarcaDe`: Rango y vista), Invocar
+  portal, el blink/Parpadeo, la Varita del portal, el Glifo, la invocación, el chorro de lava (js/13), el Acelerador (js/40), el Estandarte (js/73), el
+  Meteoro (js/74), el Cebo (js/80), el Town portal (js/84), el Remolino (js/43) y el dodge roll de Reflejos (js/23). **Un efecto nuevo que pida una
+  casilla le pasa su `marca`.** Lo que no marca: P422 6. Probado con clics (cola191).
+
 ## Pendiente (más adelante)
 
 Alcance y movimiento; niebla; tiradas desde el token.

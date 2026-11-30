@@ -38,7 +38,7 @@ function townPortalColocar(msg){   // → Promise<bool>: true si quedó colocado
         resolve(false);
       }
     }, `<b>🌀 ${esc(msg.nombre || 'Town portal')}: elegí la casilla del portal</b> <span>clic en una casilla al lado de tu token · Esc o clic derecho cancelan (no se gasta)</span>`,
-    false, () => resolve(false));
+    false, () => resolve(false), {desde: t, rango: 1, minimo: 1, libre: 'solido'});   // 🟦 (js/144)
     pedir();
   });
 }

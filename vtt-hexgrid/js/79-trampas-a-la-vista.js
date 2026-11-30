@@ -62,12 +62,20 @@ function trampaAnunciarVista(msg, vistos, nombre){
     rolls: [], mod: 0, total: 0, desde: 'recordatorio', cuando: firebase.firestore.FieldValue.serverTimestamp()}).catch(err => console.error('Trampa a la vista (Mesa):', err));
 }
 // Pedir la casilla de una trampa con los conos a la vista; los apaga al elegir o al cancelar (si se vuelve a pedir, se prenden de nuevo).
-function elegirCasillaTrampa(msg, cb, texto, libre, alCancelar){
+// 🟦 (2026-11-29, js/144) Las casillas donde se puede poner: dentro del Rango de quien la pone y que vea (la regla de trampaFueraDeAlcance, js/13);
+// `marca` la cambia (el Glifo). Sin token (el GM), sin marca.
+function trampaMarcaDe(msg){
+  const mio = trampaTokenDe(msg);
+  if(!mio) return null;
+  const rr = typeof rangoDeToken === 'function' ? rangoDeToken(mio) : null, rng = rr ? Math.round(num(rr.rng)) : 0;
+  return {desde: mio, conDesde: true, ver: mio, ...(rng > 0 ? {rango: rng} : {})};
+}
+function elegirCasillaTrampa(msg, cb, texto, libre, alCancelar, marca){
   const rivales = trampaRivalesALaVista(trampaTokenDe(msg));
   trampaConosRivales = rivales.length ? [...tokens.entries()].filter(([, x]) => rivales.includes(x)).map(([id]) => id) : null;
   const apagar = () => { trampaConosRivales = null; pedirDibujo(); };
   elegirDestino(h => { apagar(); cb(h); }, texto + (rivales.length ? ' <span>· 👁 el cono azul de un rival: si la ponés ahí, la ve</span>' : ''), libre,
-    () => { apagar(); if(alCancelar) alCancelar(); });
+    () => { apagar(); if(alCancelar) alCancelar(); }, marca === undefined ? trampaMarcaDe(msg) : marca);
 }
 /* 🪤 El límite de trampas de habilidad (regla del dueño, 2026-10-27: «un límite de trampas activas igual al nivel… más 1. Y eso por cada tipo de
    trampa… si se coloca una por encima de ese número… debe elegir cuál desarma en su lugar»; vale para creeps, personajes e invocaciones): las sin

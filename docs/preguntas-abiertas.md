@@ -4114,3 +4114,22 @@ Programado a pedido del dueño (P321 ✅). Lo que se eligió, con la recomendaci
 5. **Lo mismo para la tanda de los Pedos** (el otro duelo que vence solo a los 40 s): ¿también espera si el jugador está con otro duelo? Hoy no (solo el
    del escondido). **Recomendación:** dejarlo así por ahora; si molesta, es el mismo mecanismo.
 
+
+### P422 — 🌀 La tirada de las trampas mágicas y las casillas a la vista: lo que se eligió (2026-11-29, Claude)
+Programado a pedido del dueño (cola «🌀 Ajustes del Portal cósmico»). Lo que se eligió, con la recomendación; si algo no convence, se cambia:
+1. **A cuáles va la tirada**: a toda trampa cuya tirada para evitarla o resistirla es «contra el Ef.Esp de quien la puso»: las 8 compradas (Lluvia de
+   cascotes, Trampa de escarcha, Tumba de hielo, Runa de debilidad, Runa de silencio, Succión arcana, Espejo de discordia, Portal cósmico) y, por la misma
+   regla, las que dejan las varitas (Varita de la trampa portal y su mayor, con su +2) y el Portal trampa de los creeps. Las del Trampero («contra la
+   Destreza de quien la puso») siguen con el número fijo. **Recomendación:** así; si se quiere, la de Destreza es el mismo mecanismo.
+2. **Soltarse** (Arena movediza, Tumba de hielo, varitas de arena): el «🔓 Soltarse» de cada turno sigue contra el valor fijo (el Ef.Esp de quien la puso,
+   con el mínimo), sin que quien la puso tire en cada intento. **Recomendación:** así (si no, quien la puso tendría que estar tirando cada turno de la víctima).
+3. **Con qué Ef.Esp tira**: con el que tenía al poner la trampa (queda guardado en la trampa; si después lo buffean o debuffean, no cambia). Sin estados que
+   le sumen o le resten dados. **Recomendación:** así (la trampa ya quedó «cargada»).
+4. **Quién tira si no está**: la pantalla de quien la puso; si no aparece en 6 s, el GM «tira por» él (el respaldo de siempre de las trampas), con ✋ a mano.
+5. **Las casillas marcadas son una guía**: lo que vale lo sigue decidiendo cada efecto al hacer clic (avisa y vuelve a pedir, o pregunta «¿lanzar igual?»).
+   **Las áreas de duelo sin alcance propio** (un arma de área, como la Varita de la bola de fuego) marcan el Rango de quien la usa y, si el centro cae afuera,
+   ahora preguntan «Fuera de alcance · ¿Lanzar igual?» (antes no decían nada). **Recomendación:** así (es la regla de la Luz cegadora, «el rango del caster»).
+6. **Lo que no marca** (no hay un «dónde» que mostrar): elegir un token (atacar, la Varita del caos, Transfusión, Cambio de guardia, Golpe anunciado,
+   Provocar, los misiles, Dos al hilo, el Barrido), la dirección de la Varita láser y del Dash (ya tienen su vista previa), el muro en línea, los pilares,
+   los refuerzos (cualquier casilla libre del mapa), el destino de la trampa de teleport del GM y el centro de una zona del asistente del GM (sin alcance:
+   vale todo el mapa). **Recomendación:** dejarlos así; si el dueño quiere, los refuerzos y los pilares podrían marcar las casillas libres cercanas.

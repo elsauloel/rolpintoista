@@ -231,7 +231,9 @@ async function portalDeHabilidad(msg){
     puntos.push(h);
     if(puntos.length < 2){ toast('Primer portal marcado: elegí el segundo'); pedir(); return; }
     portalesCrear(puntos, msg.turnos, msg.nombre, msg.casteadorTipo ? {ref: msg.fichaId, tipo: msg.casteadorTipo} : null);
-  }, `<b>🌀 ${esc(msg.nombre || 'Invocar portal')}: elegí el portal ${puntos.length + 1} de 2</b> <span>clic en una casilla transitable a pie ${puntos.length && num(msg.distancia) > 0 ? `a ${Math.round(num(msg.distancia))} o menos del primero` : `dentro de tu Rango (${alcance})`} · Esc o clic derecho cancelan</span>`);
+  }, `<b>🌀 ${esc(msg.nombre || 'Invocar portal')}: elegí el portal ${puntos.length + 1} de 2</b> <span>clic en una casilla transitable a pie ${puntos.length && num(msg.distancia) > 0 ? `a ${Math.round(num(msg.distancia))} o menos del primero` : `dentro de tu Rango (${alcance})`} · Esc o clic derecho cancelan</span>`, false, null,
+  puntos.length && num(msg.distancia) > 0 ? {desde: puntos[0], rango: Math.round(num(msg.distancia)), libre: 'solido'}   // 🟦 dónde puede ir (js/144)
+    : {desde: t, rango: alcance, libre: 'solido', conDesde: true, ok: c => !puntos.some(p => p.col === c.col && p.fila === c.fila)});
   pedir();
 }
 // `de` = {ref, tipo} de quien los abre (2026-10-07): con orden de turnos, duran SUS turnos (zonasDelQueLaTiro, js/07), como las zonas; el
@@ -256,21 +258,10 @@ function blinkDeHabilidad(msg){
   // casilleros disponibles»): el mismo dibujo del Salto (saltoCasillas, js/105), con las mismas reglas que el clic (a `dist` o menos, sin Sólido ni
   // token; con ¡Al frente!, pegadas a un rival). Un token que esta pantalla no ve (oculto, en la niebla) no se descuenta: no se delata su casilla.
   const seVe = x => soyGM || (!x.oculto && (typeof tokenVisiblePorNiebla !== 'function' || tokenVisiblePorNiebla(x)));
-  const marcar = t => {
-    if(typeof saltoCasillas === 'undefined') return;
-    const c0 = hexACubo(t), libres = new Set();
-    for(let dq = -dist; dq <= dist; dq++) for(let dr = Math.max(-dist, -dq - dist); dr <= Math.min(dist, -dq + dist); dr++){
-      const c = {col: cuboACol(c0.q + dq, c0.r + dr), fila: cuboAFila(c0.q + dq, c0.r + dr)};
-      if(c.col === t.col && c.fila === t.fila) continue;
-      if(elementoSolidoEn(c.col, c.fila) || [...tokens.values()].some(x => x !== t && x.col === c.col && x.fila === c.fila && seVe(x))) continue;
-      if(msg.alFrente && !pegadaARival(c, t)) continue;
-      libres.add(c.col + ',' + c.fila);
-    }
-    saltoCasillas = {libres, conRival: new Set(libres), t0: performance.now()};   // todas marcadas fuerte: todas son destino
-    pedirDibujo();
-  };
-  const desmarcar = () => { if(typeof saltoCasillas !== 'undefined' && saltoCasillas){ saltoCasillas = null; pedirDibujo(); } };
-  const adonde = (id, t) => { marcar(t); elegirDestino(async h => {
+  // (2026-11-29: con la pieza común de las casillas que valen, js/144; antes, el dibujo del Salto)
+  const marca = t => ({desde: t, rango: dist, libre: 'token', quien: t, ...(msg.alFrente ? {ok: c => pegadaARival(c, t)} : {})});
+  const desmarcar = () => {};
+  const adonde = (id, t) => { elegirDestino(async h => {
     if(distanciaHex(h, t) > dist){ toast(`Tiene que ser a ${dist} casillas o menos`); adonde(id, t); return; }
     if(elementoSolidoEn(h.col, h.fila) || [...tokens.values()].some(x => x !== t && x.col === h.col && x.fila === h.fila)){ toast('Esa casilla no está libre: elegí otra'); adonde(id, t); return; }
     if(msg.alFrente && !pegadaARival(h, t)){ toast('Tiene que ser una casilla pegada a un rival'); adonde(id, t); return; }
@@ -289,7 +280,7 @@ function blinkDeHabilidad(msg){
       console.error('No se pudo hacer el blink:', err);
       toast(err && err.code === 'permission-denied' ? `No podés mover a ${nombreDe(t)}: que lo mueva su jugador o el GM (✋ a mano)` : 'No se pudo hacer el blink — revisá la consola');
     }
-  }, `<b>✨ ${nom}¿adónde ${msg.alFrente ? 'va' : 'salta'} ${esc(nombreDe(t))}?</b> <span>clic en una de las casillas marcadas (libres, a ${dist} o menos${msg.alFrente ? ', pegadas a un rival' : ''}) · Esc o clic derecho cancelan</span>`, true, () => { desmarcar(); cancelar(); }); };
+  }, `<b>✨ ${nom}¿adónde ${msg.alFrente ? 'va' : 'salta'} ${esc(nombreDe(t))}?</b> <span>clic en una de las casillas marcadas (libres, a ${dist} o menos${msg.alFrente ? ', pegadas a un rival' : ''}) · Esc o clic derecho cancelan</span>`, true, () => { desmarcar(); cancelar(); }, marca(t)); };
   if(msg.soloYo){ adonde(yo[0], yo[1]); return; }
   elegirDestino(h => {
     const e = [...tokens.entries()].find(([, x]) => x.col === h.col && x.fila === h.fila && !x.oculto);
@@ -597,13 +588,18 @@ function zonaDondeCae(msg){
   };
   return {yo, rango, ver, ok};
 }
+// 🟦 Las casillas donde puede caer (js/144): a su Rango o menos y, si pide, que vea; la propia también (una nube encima de uno). Sin token, nada.
+function zonaDondeCaeMarca(dc){
+  if(!dc || !dc.yo || !(dc.rango > 0 || dc.ver)) return null;
+  return {desde: dc.yo, conDesde: true, ...(dc.rango > 0 ? {rango: dc.rango} : {}), ...(dc.ver ? {ver: dc.yo} : {})};
+}
 function zonaPersistenteDeHabilidad(msg){
   const radio = Math.max(1, Math.round(num(msg.radio) || 1));
   if(msg.niebla){
     const dc = zonaDondeCae(msg);
     const pedir = () => {
       elegirDestino(h => { if(!dc.ok(h)){ pedir(); return; } crearNiebla(h, radio, msg); },
-        `<b>🌫 ${msg.nombre ? esc(msg.nombre) + ': ' : ''}elegí dónde cae la nube</b> <span>${dc.rango > 0 ? `a ${dc.rango} o menos de vos (tu Rango), ` : ''}${dc.ver ? 'en una casilla que veas · ' : ''}clic en el mapa (${Combatiente.areaTxt(radio)}) · Esc o clic derecho cancelan</span>`, true);
+        `<b>🌫 ${msg.nombre ? esc(msg.nombre) + ': ' : ''}elegí dónde cae la nube</b> <span>${dc.rango > 0 ? `a ${dc.rango} o menos de vos (tu Rango), ` : ''}${dc.ver ? 'en una casilla que veas · ' : ''}clic en el mapa (${Combatiente.areaTxt(radio)}) · Esc o clic derecho cancelan</span>`, true, null, zonaDondeCaeMarca(dc));
       if(typeof areaPrevia === 'function') areaPrevia(radio, '#8a94a8');
     };
     pedir();
@@ -642,7 +638,7 @@ function zonaPersistenteDeHabilidad(msg){
   const dcZ = zonaDondeCae(msg), rangoZ = dcZ.rango, centroOk = dcZ.ok;
   if(rangoZ > 0 || dcZ.ver){
     const pedirZ0 = () => elegirDestino(h => { if(!centroOk(h)){ pedirZ(); return; } crearElementoZona(h, cfg); },
-      `<b>🌫 ${msg.nombre ? esc(msg.nombre) + ': ' : ''}elegí dónde cae</b> <span>${rangoZ > 0 ? `a ${rangoZ} o menos de vos (tu Rango), ` : ''}en una casilla que veas · Esc o clic derecho cancelan</span>`);
+      `<b>🌫 ${msg.nombre ? esc(msg.nombre) + ': ' : ''}elegí dónde cae</b> <span>${rangoZ > 0 ? `a ${rangoZ} o menos de vos (tu Rango), ` : ''}en una casilla que veas · Esc o clic derecho cancelan</span>`, false, null, zonaDondeCaeMarca(dcZ));
     const pedirZ = () => { pedirZ0(); if(typeof areaPrevia === 'function') areaPrevia(radio, msg.zonaColor || '#7fbf6a'); };
     pedirZ();
     return;
@@ -680,7 +676,9 @@ function elegirCamino(nombre, largo, t, fin){
     if(!celdas.length && t && max && distanciaHex(t, h) > max) toast(`⚠ Empieza a ${distanciaHex(t, h)}: más lejos que ⅓ de tu Rango (${max})`);
     celdas.push(h);
     if(celdas.length < n) pedir(); else fin(celdas.slice());
-  }, `<b>🌋 ${nom}${celdas.length ? `casilla ${celdas.length + 1} de ${n}` : 'marcá dónde empieza'}</b> <span>${celdas.length ? 'pegada a la anterior' : `a ${max || '⅓ de tu Rango'} o menos`} · Esc o clic derecho: ${celdas.length ? 'termina acá' : 'cancela'}</span>`, true, celdas.length ? terminar : null);
+  }, `<b>🌋 ${nom}${celdas.length ? `casilla ${celdas.length + 1} de ${n}` : 'marcá dónde empieza'}</b> <span>${celdas.length ? 'pegada a la anterior' : `a ${max || '⅓ de tu Rango'} o menos`} · Esc o clic derecho: ${celdas.length ? 'termina acá' : 'cancela'}</span>`, true, celdas.length ? terminar : null,
+    celdas.length ? {lista: vecinosDeCasilla(celdas[celdas.length - 1]), libre: 'solido', ok: c => !celdas.some(x => x.col === c.col && x.fila === c.fila)}   // 🟦 (js/144)
+      : t && max ? {desde: t, rango: max, libre: 'solido'} : null);
   pedir();
 }
 // 🪤 Trampa de una habilidad ✨ automática (2026-09-30, pedido del dueño): quien la usa elige la casilla con un clic (antes quedaba
@@ -803,7 +801,7 @@ function portalElegirDestino(msg, t, h, rango, vista){
       if(r.colocadas && vistos.length && typeof trampaAnunciarVista === 'function') trampaAnunciarVista(msg, vistos, t.nombre || msg.nombre);
       toast(r.colocadas ? `🌀 ${msg.nombre}: portal colocado (lleva ${distanciaHex(h, d)} casillas más allá)` : `🌀 ${msg.nombre}: no se pudo colocar`);
     }catch(err){ console.error('No se pudo colocar el portal:', err); toast('No se pudo colocar el portal — revisá la consola'); }
-  }, `<b>🌀 ${msg.nombre ? esc(msg.nombre) + ': ' : ''}elegí adónde lleva el portal</b> <span>clic en una casilla a ${rango} o menos de la trampa · Esc o clic derecho cancelan</span>`, false);
+  }, `<b>🌀 ${msg.nombre ? esc(msg.nombre) + ': ' : ''}elegí adónde lleva el portal</b> <span>clic en una casilla a ${rango} o menos de la trampa · Esc o clic derecho cancelan</span>`, false, null, {desde: h, rango, libre: 'solido'});
 }
 /* 🌀 El Glifo de teletransporte (dueño, 2026-10-19: «tanto el trigger como el destino deben estar dentro del rango de quien coloca la trampa;
    de uso único»): una trampa con `portal.colocador`. Se pide con un clic la casilla del glifo y después la del destino, las dos a su Rango o
@@ -817,8 +815,9 @@ async function colocarGlifo(msg){
   const rr = mio && typeof rangoDeToken === 'function' ? rangoDeToken(mio) : null;
   const rango = rr && num(rr.rng) > 0 ? Math.round(num(rr.rng)) : 0;   // 0: sin límite (lo pone el GM)
   const dentro = c => !rango || distanciaHex(mio, c) <= rango;
+  const marcaG = mio && rango ? {desde: mio, rango, conDesde: false} : null;   // 🟦 dentro de su Rango (js/144)
   const pedir = (texto, libre, ok, conos) => new Promise(res => {
-    const una = () => (conos ? (cb, ...r) => elegirCasillaTrampa(msg, cb, ...r) : elegirDestino)(c => { if(!ok(c)){ una(); return; } res(c); }, texto, libre, () => res(null));
+    const una = () => (conos ? (cb, ...r) => elegirCasillaTrampa(msg, cb, ...r) : elegirDestino)(c => { if(!ok(c)){ una(); return; } res(c); }, texto, libre, () => res(null), marcaG && !conos ? {...marcaG, libre: 'solido', ok: c => !h || c.col !== h.col || c.fila !== h.fila} : marcaG);
     una();
   });
   const lim = rango ? `a ${rango} o menos de ${esc(nombreDe(mio))} (su Rango)` : 'clic en el mapa';
@@ -866,7 +865,7 @@ function invocacionDeHabilidad(msg){
         resultado: `con «${msg.habilidad || 'una habilidad'}»${num(msg.turnos) ? ` · dura ${fmt(num(msg.turnos))} turnos` : ''}`, estado: 'listo'});
     }catch(err){ console.error('No se pudo poner la invocación en el mapa:', err); toast('No se pudo poner la invocación en el mapa — ponela a mano'); }
   }, `<b>🔮 ${esc(nombre)}: elegí dónde aparece</b> <span>${dueno ? `a ${rng} o menos de vos (tu Rango), en una casilla que veas` : 'clic en el mapa'} · Esc o clic derecho cancelan</span>`, true,
-  () => toast(`${nombre} quedó invocada sin lugar: poné su token a mano`));
+  () => toast(`${nombre} quedó invocada sin lugar: poné su token a mano`), dueno ? {desde: dueno, rango: rng, ver: dueno, libre: 'token'} : null);
   pedir();
 }
 // 🌫 Zonas con efectos persistentes: el asistente paso a paso (comun/asistente-zona.js, 2026-09-28, pedido del
@@ -1985,14 +1984,28 @@ function dueloElegirAreaMapa(msg){
   if(msg.centroFijo){ lanzar({col: msg.centroFijo.col, fila: msg.centroFijo.fila}); return; }
   // El centro, cerca (2026-10-13, Golpe al piso): a `centroAlcance` casillas o menos, y no en la propia casilla.
   const cAlc = Math.round(num(hab.centroAlcance)), mioC = cAlc > 0 ? [...tokens.values()].find(propio) : null;
+  // El alcance del centro: el de la habilidad o, si no trae (un arma de área como la Varita de la bola de fuego), el Rango de quien la usa
+  // (2026-11-29, P422: es lo que se marca; fuera de eso, se pregunta, como siempre).
+  const areaAlcance = () => {
+    const mio = [...tokens.values()].find(propio);
+    let alc = Math.round(num(msg.ataque && msg.ataque.alcance));
+    if(!(alc > 0) && mio && typeof rangoDeToken === 'function') alc = Math.round(num((rangoDeToken(mio) || {}).rng));
+    return {alc, mioA: alc > 0 ? mio : null};
+  };
   const pedirCentro0 = () => elegirDestino(async h => {
     if(!(await cegueraPermite([...tokens.values()].find(propio), h))){ pedirCentro(); return; }   // 🙈 ciego
     // El centro, dentro del alcance de quien la usa (2026-10-20, la Luz cegadora: «el rango del caster»): si queda más lejos, avisa (lo decide la mesa).
-    const alc = Math.round(num(msg.ataque && msg.ataque.alcance)), mioA = alc > 0 ? [...tokens.values()].find(propio) : null;
+    const {alc, mioA} = areaAlcance();
     if(mioA && distanciaHex(mioA, h) > alc && !(await AvisoCombate.preguntar(`Ese centro queda a ${distanciaHex(mioA, h)} casillas: fuera de tu alcance (${alc}). ¿Lanzar igual? (lo decide la mesa)`, {icono: '🌀', titulo: 'Fuera de alcance', si: 'Lanzar igual', no: 'Elegir otro'}))){ pedirCentro(); return; }
     if(mioC){ const d = distanciaHex(h, mioC); if(d < 1 || d > cAlc){ toast(cAlc === 1 ? 'Tiene que caer en una casilla pegada a quien la usa' : `Tiene que caer a ${cAlc} casillas o menos (no en la propia)`); pedirCentro(); return; } }
     lanzar(h);
-  }, `<b>🌀 ${hab && hab.nombre ? esc(hab.nombre) + ': marcá el centro del área' : 'Elegí el centro del área'}</b> <span>clic en el mapa (${Combatiente.areaTxt(radio)}${mioC ? cAlc === 1 ? ', en una casilla pegada' : `, a ${cAlc} o menos` : ''}) · Esc o clic derecho cancelan</span>`, true, cancelado);
+  }, `<b>🌀 ${hab && hab.nombre ? esc(hab.nombre) + ': marcá el centro del área' : 'Elegí el centro del área'}</b> <span>clic en el mapa (${Combatiente.areaTxt(radio)}${mioC ? cAlc === 1 ? ', en una casilla pegada' : `, a ${cAlc} o menos` : ''}) · Esc o clic derecho cancelan</span>`, true, cancelado, areaCentroMarca());
+  // 🟦 Dónde puede ir el centro (js/144): a `centroAlcance` (no la propia) o dentro de su alcance; fuera del alcance se puede igual (lo decide la mesa).
+  const areaCentroMarca = () => {
+    if(mioC) return {desde: mioC, rango: cAlc, minimo: 1};
+    const {alc, mioA} = areaAlcance();
+    return mioA ? {desde: mioA, rango: alc, conDesde: true} : null;
+  };
   const pedirCentro = () => { pedirCentro0(); if(typeof areaPrevia === 'function') areaPrevia(radio); };   // 👁 el área sigue al mouse (js/118)
   pedirCentro();
 }

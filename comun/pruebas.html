@@ -51,7 +51,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zona-detalle.js?v=20261129nubes"></script>
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
-<script src="combatiente.js?v=20261129nubes"></script>
+<script src="combatiente.js?v=20261129cas"></script>
 <script src="creep-calculo.js?v=20261129vidaest"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261129nubes"></script>
@@ -70,7 +70,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
 <script src="plantillas.js"></script>
-<script src="catalogo.js?v=20261129nubes"></script>
+<script src="catalogo.js?v=20261129cas"></script>
 <script src="generador-tiendas.js?v=20261120maestria"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=20261126tope"></script>
@@ -7090,15 +7090,15 @@ prueba('Silencio (habilidades con SP: avisa) · Pierde SP (Succión arcana) · M
     napalm.danoZona, napalm.dejaZona, napalm.elemento, succ.pierdeSp, JSON.parse(TokensAuto.estadoJson(null, {stat: 'resmg', dif: 9, que: 'efecto'}, null, null, '', 0, {pierdeSp: '2d6'})).pierdeSp],
     [true, 'Orco está en Silencio: no puede usar habilidades que cuestan SP. ¿Usar Rayo igual?', '', '', true, true, '1d6', true, 'fuego', '2d6', '2d6']);
 });
-prueba('portal (rango 8, lo elige quien la puso), dardos (el veneno solo si lastima), gases (desde el 2026-11-09: trampa en flor de 7 que se dispara en cualquiera de sus casillas) y explosivas', () => {
+prueba('portal (rango 5 desde el 2026-11-29; antes 8; lo elige quien la puso), dardos (el veneno solo si lastima), gases (desde el 2026-11-09: trampa en flor de 7 que se dispara en cualquiera de sus casillas) y explosivas', () => {
   const td = n => CATALOGO_BASE.find(i => i.nombre === n).trampaDatos;
   const portal = td('Portal cósmico'), dardos = td('Dardos envenenados'), som = td('Gas somnífero'), barril = td('Barril de pólvora');
   const j = JSON.parse(TokensAuto.estadoJson({nombre: 'Veneno', stacks: 3}, null, null, {area: 'flor', radio: 1, centro: 'trampa'}, '', 0, {portal: {rango: 8}, requiereDano: true}));
   igual([portal.portal, portal.efectoManual || '', dardos.dano, dardos.requiereDano, som.tipo, som.tamano, som.efecto, barril.dano, barril.salvacion.stat, barril.salvacion.que,
     j.portal, j.requiereDano, j.efecto, TokensAuto.efectoNorm({area: 'flor', radio: 1}),
     ItemCorto.trampaFilas(portal).find(f => f[0] === 'Teletransporta')[1], ItemCorto.trampaFilas(dardos).some(f => f[0] === 'Si lastima')],
-    [{rango: 8}, '', '1d6+3', true, 'flor', 1, {area: 'trampa'}, '4d6', 'rescc', 'efecto',
-      {rango: 8}, true, {area: 'flor', radio: 1, centro: 'trampa'}, {area: 'flor', radio: 1}, 'quien la pone elige adónde lo manda, hasta 8 casillas', true]);
+    [{rango: 5}, '', '1d6+3', true, 'flor', 1, {area: 'trampa'}, '4d6', 'rescc', 'efecto',
+      {rango: 8}, true, {area: 'flor', radio: 1, centro: 'trampa'}, {area: 'flor', radio: 1}, 'quien la pone elige adónde lo manda, hasta 5 casillas', true]);
 });
 prueba('Brea pegajosa: cada paso sobre ella renueva el Rengo (renuevaPaso viaja en el JSON de la trampa y se ve en la ficha corta)', () => {
   const brea = CATALOGO_BASE.find(i => i.nombre === 'Brea pegajosa').trampaDatos;
@@ -8552,6 +8552,38 @@ prueba('trampas mágicas compradas: evitarlas o soltarse contra el Ef.Esp de qui
   const v = x => st => st === 'trampaoculta' ? 0 : x;
   const td = (it, x) => Combatiente.trampaDeHab({nombre: it.nombre, trampaColocar: it.trampaDatos}, v(x));
   igual([td(runa, 5).salvacion.dif, td(runa, 12).salvacion.dif, td(arena, 3).soltar.dif, td(arena, 10).soltar.dif], [9, 12, 9, 10]);
+});
+prueba('🎲 trampas mágicas compradas «contra el Ef.Esp de quien la puso»: la salvación es una tirada de quien la puso, con el mínimo de la calidad (2026-11-29, P422)', async () => {
+  const it = n => CATALOGO_BASE.find(i => i.nombre === n);
+  const v = x => st => st === 'trampaoculta' ? 0 : x;
+  const td = (i, x) => Combatiente.trampaDeHab({nombre: i.nombre, trampaColocar: {...i.trampaDatos, detectarMin: Combatiente.detectarMinDe(i.tier)}}, v(x));
+  const portal = it('Portal cósmico'), arena = it('Arena movediza');
+  const nombres = ['Lluvia de cascotes', 'Trampa de escarcha', 'Tumba de hielo', 'Runa de debilidad', 'Runa de silencio', 'Succión arcana', 'Espejo de discordia', 'Portal cósmico'];
+  // Las 8 que se resisten contra tu Ef.Esp llevan la tirada (y su JSON entra en las 300 letras, con quien la puso); la Arena (solo soltarse), no.
+  const json = i => { const t = Plantillas.trampaDesde(td(i, 20)); const est = t.estado ? {nombre: t.estado, ...(t.estadoTurnos ? {turnos: t.estadoTurnos} : {}), ...(t.estadoMods ? {mods: t.estadoMods} : {}), ...(t.soltar ? {soltar: t.soltar} : {})} : null;
+    return TokensAuto.estadoJson(est, t.salvacion, t.muro, t.efecto, t.elemento || '', t.lento || 0, {pierdeSp: t.pierdeSp || '', portal: t.portal || null, altura: t.altura || ''}); };
+  igual([nombres.map(n => !!(td(it(n), 5).salvacion && td(it(n), 5).salvacion.tira)), nombres.map(n => /"tira":\{"v":20/.test(json(it(n)))), !!(td(arena, 5).salvacion && td(arena, 5).salvacion.tira),
+    td(portal, 20).salvacion.tira, td(portal, 4).salvacion.tira, td(portal, 4).salvacion.dif, portal.trampaDatos.portal.rango, /hasta 5 casillas/.test(portal.trampaDatos.detalle), /la tirada de Ef\.Esp/.test(portal.trampaDatos.detalle)],
+    [nombres.map(() => true), nombres.map(() => true), false, {v: 20, min: 11}, {v: 4, min: 11}, 11, 5, true, true]);
+  // El salvaNorm la conserva (y la limpia); lo que se suelta ya no guarda de dónde salió.
+  igual([TokensAuto.salvaNorm({stat: 'rescc', dif: 11, que: 'efecto', tira: {v: '12.4', min: 11, mas: 2}}).tira, TokensAuto.salvaNorm({stat: 'rescc', dif: 11}).tira,
+    /difStat/.test(TokensAuto.estadoJson({nombre: 'Inmovilizado', soltar: {stat: 'fue', dif: 9, difStat: 'dmgesp', difMin: 9}}, null, null, null, '', 0, null))], [{v: 12, min: 11, mas: 2}, undefined, false]);
+  // La cuenta (vtt-hexgrid/js/19, pura) y el paso «dif» antes de «salva».
+  const src = await (await fetch('../vtt-hexgrid/js/19-trampa-paso-a-paso.js', {cache: 'no-store'})).text();
+  const f = new Function('num', src.slice(src.indexOf('/* PURAS-INICIO'), src.indexOf('/* PURAS-FIN */')) + '\nreturn {trampaDifDeTirada};')(x => Number(x) || 0);
+  igual([f.trampaDifDeTirada(7, {min: 11}), f.trampaDifDeTirada(15, {min: 11}), f.trampaDifDeTirada(10, {min: 11, mas: 2}), f.trampaDifDeTirada(9, {min: 11, mas: 2})],
+    [{dif: 11, alMinimo: true, cuenta: 7}, {dif: 15, alMinimo: false, cuenta: 15}, {dif: 12, alMinimo: false, cuenta: 12}, {dif: 11, alMinimo: false, cuenta: 11}]);
+  igual([/\['empuje', 'dif', 'salva'/.test(src), /\['empuje', 'dano', 'dif', 'salva'/.test(src), /trampaFaseDeLaTrampa = dt => [^\n]*'dif'/.test(src)], [true, true, true]);
+});
+prueba('🟦 las casillas que se pueden elegir (2026-11-29, vtt-hexgrid/js/144): a N o menos, el mínimo, y el contorno de todas juntas', async () => {
+  const src = await (await fetch('../vtt-hexgrid/js/144-casillas-validas.js', {cache: 'no-store'})).text();
+  const f = new Function(src.slice(src.indexOf('/* PURAS-INICIO'), src.indexOf('/* PURAS-FIN */')) + '\nreturn {casillasEnRango, casillasBorde};')();
+  const k = l => l.map(c => c.col + ',' + c.fila).sort();
+  const r1 = f.casillasEnRango({col: 4, fila: 4}, 1, 1), r1c = f.casillasEnRango({col: 4, fila: 4}, 1, 0), r5 = f.casillasEnRango({col: 3, fila: 2}, 5, 1);
+  const r2 = f.casillasEnRango({col: 0, fila: 0}, 2, 2), libres = f.casillasEnRango({col: 0, fila: 0}, 2, 1, c => !(c.col === 1 && c.fila === 0));
+  // Las vecinas de una columna par (4,4): las de la grilla del mapa (hexACubo: columnas impares corridas medio hexágono).
+  igual([r1.length, k(r1), r1c.length, r5.length, r2.length, libres.length, f.casillasBorde(new Set(['4,4'])).length, f.casillasBorde(new Set(k(r1c))).length],
+    [6, ['3,3', '3,4', '4,3', '4,5', '5,3', '5,4'], 7, 90, 12, 17, 6, 18]);
 });
 prueba('trampa comprada: el mínimo para detectarla por calidad (Común 7, Buena 9, Rara 11; 2026-10-23), si quien la coloca tiene menos', () => {
   const td = tier => ({nombre: 'Cepo', trampaColocar: {nombre: 'Cepo', detectarMin: Combatiente.detectarMinDe(tier)}});

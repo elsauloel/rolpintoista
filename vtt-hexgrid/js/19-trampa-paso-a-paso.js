@@ -39,7 +39,9 @@ const trampaTituloSalva = (s, dt) => s.que === 'efecto' ? `Para resistir: ${dt ?
 // resistir lo que deja. Si la tirada esquiva la trampa o la mitad del daño, va antes.
 const trampaDanoPrimero = dt => !!(dt.requiereDano || (dt.salva && dt.salva.que === 'efecto' && (dt.dano || dt.danoFijo)));
 // (Reflejos de mangosta ya no va acá: se juega ANTES de que la trampa se dispare, js/23 — 2026-10-06, P164.)
-const trampaFaseInicial = dt => trampaDanoPrimero(dt) ? trampaFaseSiguiente(dt, 'empuje') : dt.salva ? 'salva' : trampaFaseSiguiente(dt, 'salva');
+// 🎲 (2026-11-29) La salvación «contra el Ef.Esp de quien la puso» es una tirada: primero la tira quien la puso (paso «dif»), después la víctima.
+const trampaTiraDif = dt => !!(dt.salva && dt.salva.tira && !dt.difHecha);
+const trampaFaseInicial = dt => trampaDanoPrimero(dt) ? trampaFaseSiguiente(dt, 'empuje') : dt.salva ? (trampaTiraDif(dt) ? 'dif' : 'salva') : trampaFaseSiguiente(dt, 'salva');
 function trampaLogra(dt){
   const s = dt.salva;
   if(s.logra) return s.logra;
@@ -50,9 +52,10 @@ function trampaLogra(dt){
 // con «▶ Seguir» (sin tirada).
 function trampaFaseSiguiente(dt, fase){
   // El Dardo (requiereDano, 2026-10-04): primero el daño; si no pasa la Defensa, lo que deja no entra (ni se tira para resistirlo).
-  const orden = trampaDanoPrimero(dt) ? ['empuje', 'dano', 'salva', 'sp', 'portal', 'estado', 'mano', 'muro', 'zona', 'fin'] : ['empuje', 'salva', 'dano', 'sp', 'portal', 'estado', 'mano', 'muro', 'zona', 'fin'];
+  const orden = trampaDanoPrimero(dt) ? ['empuje', 'dano', 'dif', 'salva', 'sp', 'portal', 'estado', 'mano', 'muro', 'zona', 'fin'] : ['empuje', 'dif', 'salva', 'dano', 'sp', 'portal', 'estado', 'mano', 'muro', 'zona', 'fin'];
   const agarro = dt.evita !== 'todo' && dt.evita !== 'efecto';
   for(const f of orden.slice(orden.indexOf(fase) + 1)){
+    if(f === 'dif' && trampaTiraDif(dt) && agarro) return f;
     if(f === 'salva' && dt.salva && agarro) return f;
     if(f === 'dano' && (dt.dano || dt.danoFijo) && dt.evita !== 'todo') return f;
     if(f === 'sp' && dt.pierdeSp && agarro) return f;
@@ -88,6 +91,13 @@ function trampaPasoQueFalta(dt){
   }
   if(dt.fase === 'empuje') return {titulo: 'Sale despedido', texto: 'El muro sale justo donde está parado: tira 1d6 para ver a qué casilla vecina sale despedido (las 6 vecinas en ronda, la 1 hacia el frente del muro; si le toca una ocupada, la siguiente libre). Después, 1d6 de daño directo.',
     boton: '🎲 Tirar adónde sale (1d6)', espera: `${dt.quien} tira adónde sale despedido…`};
+  if(dt.fase === 'dif' && dt.salva && dt.salva.tira){
+    const tr = dt.salva.tira, dueno = trampaNombreDueno(dt);
+    const resto = `es lo que ${dt.quien} tiene que alcanzar con su ${trampaEtq(dt.salva)} (si sale menos de ${tr.min}, vale ${tr.min}).`;
+    const propio = !!fbUsuario && dt.duenoTrampa === fbUsuario.uid;   // (el GM tirando por un jugador que no está: «Tirar el Ef.Esp de …»)
+    return {titulo: 'La fuerza de la trampa', texto: `Quien la puso tira su Ef.Esp: ${resto}`, textoMio: `Tirá tu Ef.Esp: ${resto}`,
+      boton: propio || !dt.duenoTrampa || dueno === 'el GM' ? '🎲 Tirar tu Ef.Esp' : `🎲 Tirar el Ef.Esp de ${dueno}`, espera: `${dueno === 'el GM' ? 'El GM' : dueno} tira su Ef.Esp…`};
+  }
   if(dt.fase === 'salva' && dt.salva){
     const s = dt.salva, etq = trampaEtq(s);
     const efecto = s.que === 'efecto', que = trampaQueSeResiste(dt), sp = trampaSpec(dt);
@@ -140,11 +150,12 @@ async function trampaMomentoNuevo(p){
   const x = p.x, s = p.salva;
   const dt = {
     tokenId: p.tokenId || '', creep: x.tipo === 'creep', fichaId: String(x.fichaId || ''), quien: p.quien, nombreT: p.nombreT, pisador: !!p.pisador,
-    salva: s ? {stat: String(s.stat), etq: String(s.etq || ''), dif: num(s.dif), que: String(s.que || 'todo'), ...(s.logra ? {logra: String(s.logra)} : {})} : null,
+    salva: s ? {stat: String(s.stat), etq: String(s.etq || ''), dif: num(s.dif), que: String(s.que || 'todo'), ...(s.logra ? {logra: String(s.logra)} : {}),
+      ...(s.tira && Number.isFinite(Number(s.tira.v)) ? {tira: {v: num(s.tira.v), min: Math.max(1, num(s.tira.min)), ...(num(s.tira.mas) ? {mas: num(s.tira.mas)} : {})}} : {})} : null,
     dano: p.dano || '', ignoraDef: !!p.ignoraDef, elemento: p.elemento || '', altura: p.altura || 'piso', pierdeSp: p.pierdeSp || '',
     cadena: p.cadena && p.pisador ? {rango: num(p.cadena.rango) || 3, golpeados: [p.tokenId || '']} : null,
     celdas: Array.isArray(p.celdas) ? p.celdas.slice(0, 120) : [],
-    portal: p.portal ? {rango: num(p.portal.rango) || 8, ...(p.portal.destino ? {destino: String(p.portal.destino)} : {})} : null, duenoTrampa: p.duenoTrampa || '', requiereDano: !!p.requiereDano, ...(num(p.perfora) > 0 ? {perfora: num(p.perfora)} : {}), ...(p.adelante ? {adelante: p.adelante} : {}), spec: p.specJson || '', muro: num(p.muro), muroLargo: num(p.muroLargo), zona: num(p.zona), aMano: p.aMano || '',
+    portal: p.portal ? {rango: num(p.portal.rango) || 5, ...(p.portal.destino ? {destino: String(p.portal.destino)} : {})} : null, duenoTrampa: p.duenoTrampa || '', requiereDano: !!p.requiereDano, ...(num(p.perfora) > 0 ? {perfora: num(p.perfora)} : {}), ...(p.adelante ? {adelante: p.adelante} : {}), spec: p.specJson || '', muro: num(p.muro), muroLargo: num(p.muroLargo), zona: num(p.zona), aMano: p.aMano || '',
     fase: '', tirando: false, evita: '', pasos: [], ...(p.zonaComo ? {zonaComo: String(p.zonaComo).slice(0, 4)} : {}),
     ...(p.explota ? {explota: p.explota} : {}),   // 💥 (2026-10-17)
   };
@@ -185,7 +196,7 @@ const trampaEligePortal = dt => !(dt.portal && dt.portal.destino) && !!fbUsuario
    - 🧯 Si la pantalla que tiene que tirar no aparece (no avisó que lo vio, `datos.visto`) en TRAMPA_RESPALDO_MS, al GM le sale el cartel para tirar
      por él (lo toma la misma transacción, así no se tira dos veces). Si lo vio y está tardando, no lo apura: queda «🎲 Tirar por él» en la Crónica. */
 const TRAMPA_RESPALDO_MS = 6000, TRAMPA_RESPALDO_VIEJO_MS = 10 * 60 * 1000;
-const trampaFaseDeLaTrampa = dt => (dt.fase === 'dano' && !dt.danoFijo) || dt.fase === 'sp';
+const trampaFaseDeLaTrampa = dt => (dt.fase === 'dano' && !dt.danoFijo) || dt.fase === 'sp' || dt.fase === 'dif';
 function trampaTiraLaTrampa(dt){
   if(!fbUsuario) return false;
   const d = String(dt.duenoTrampa || '');
@@ -223,7 +234,7 @@ function trampaCederPantalla(id){
 const trampaLaSigo = (id, dt) => trampaMeToca(id, dt) || trampaMeTocaVictima(dt);
 const trampaCerrada = (id, dt) => trampasCerradas.has(id) && trampasCerradas.get(id) === (dt || {}).fase;
 // Los pasos que se tiran: tienen «✋ Resolver a mano» (la mesa escribe lo que salió).
-const TRAMPA_TIRADAS = ['salva', 'dano', 'sp', 'empuje', 'firme-empuje', 'firme-portal'];
+const TRAMPA_TIRADAS = ['dif', 'salva', 'dano', 'sp', 'empuje', 'firme-empuje', 'firme-portal'];
 const trampaTieneTirada = dt => TRAMPA_TIRADAS.includes(dt.fase) && !(dt.fase === 'dano' && dt.danoFijo)
   && !((dt.fase === 'firme-empuje' || dt.fase === 'firme-portal') && num(dt.inamovible) >= 100);
 
@@ -238,7 +249,7 @@ async function trampaSaltar(dt){
     .sort((a, b) => distanciaHex(a[1], de) - distanciaHex(b[1], de));
   if(!cand.length) return;
   const [hid, h] = cand[0], quien = nombreDe(h);
-  const nd = {tokenId: hid, creep: h.tipo === 'creep', fichaId: String(h.fichaId || ''), quien, nombreT: dt.nombreT, pisador: false, salva: dt.salva || null,
+  const nd = {tokenId: hid, creep: h.tipo === 'creep', fichaId: String(h.fichaId || ''), quien, nombreT: dt.nombreT, pisador: false, salva: dt.salva ? (({tira, ...r}) => r)(dt.salva) : null,
     dano: '', danoFijo: n, ignoraDef: true, elemento: dt.elemento || '', pierdeSp: '', spec: dt.spec || '', muro: 0, muroLargo: 0, zona: 0, aMano: '',
     fase: '', tirando: false, evita: '', pasos: [], cadena: {rango: num(c.rango) || 4, golpeados: [...golpeados, hid]}, salto: {desde: dt.tokenId, hacia: hid}};
   nd.fase = trampaFaseInicial(nd);
@@ -432,10 +443,10 @@ function trampaDibujar(id){
   let botones = [];
   const mia = falta && trampaMeToca(id, dt);
   if(falta){
-    pasos.push({titulo: falta.titulo, texto: rodando ? '🎲 Rodando…' : dt.tirando ? trampaTirandoTxt(dt) : mia ? falta.texto.replace(/^Tira /, 'Tirá ') : falta.texto, espera: true});
+    pasos.push({titulo: falta.titulo, texto: rodando ? '🎲 Rodando…' : dt.tirando ? trampaTirandoTxt(dt) : mia ? (falta.textoMio && trampaTiraLaTrampa(dt) && !(trampasTomadas.get(id) === dt.fase && fbUsuario && dt.duenoTrampa && dt.duenoTrampa !== fbUsuario.uid) ? falta.textoMio : falta.texto.replace(/^Tira /, 'Tirá ')) : falta.texto, espera: true});
     if(falta.boton && mia){   // en otra pantalla (quien eligió el portal) se ve, sin botón
       const x = tokens.get(dt.tokenId);
-      const f = dt.fase === 'salva' && x ? formulaParaValor(trampaValorStat(x, dt.salva.stat)) : null;
+      const f = dt.fase === 'salva' && x ? formulaParaValor(trampaValorStat(x, dt.salva.stat)) : dt.fase === 'dif' && dt.salva && dt.salva.tira ? formulaParaValor(dt.salva.tira.v) : null;
       botones = [{texto: rodando ? '🎲 Rodando…' : falta.boton + (f ? ` (${f.formula})` : ''), deshabilitado: rodando || dt.tirando, alClic: () => trampaTirar(id)}];
       // ✋ La salida a mano (principio del proyecto): la mesa escribe lo que salió; en «Aplicar el daño», lo aplica la mesa.
       if(trampaTieneTirada(dt)) botones.push({texto: '✋ Resolver a mano', sec: true, deshabilitado: rodando || dt.tirando, alClic: () => trampaAMano(id)});
@@ -520,6 +531,11 @@ function trampaTirandoTxt(dt){
   const f = dt && dt.fase;
   return f === 'portal' || f === 'portal-mover' ? '🌀 El portal se lo está llevando…' : 'Se está tirando en otra pantalla…';
 }
+// 🎲 La dificultad que sale de la tirada de quien puso la trampa (función pura): la tirada + `mas`, nunca menos que `min`.
+function trampaDifDeTirada(total, tira){
+  const mas = Math.round(Number(tira && tira.mas) || 0), min = Math.max(1, Math.round(Number(tira && tira.min) || 1)), t = Math.round(Number(total) || 0) + mas;
+  return {dif: Math.max(min, t), alMinimo: t < min, cuenta: t};
+}
 /* PURAS-FIN */
 function trampasPendientesLista(){
   return [...trampaUltimo.entries()].filter(([id, d]) => trampaPendiente30(d) && (soyGM || trampaLaSigo(id, d.datos || {})));
@@ -570,7 +586,7 @@ function trampaTituloAca(id, d){
   const dt = d.datos || {}, nom = `«${dt.nombreT || 'una trampa'}»`;
   const deLaTrampa = trampaFaseDeLaTrampa(dt), propio = deLaTrampa ? trampaTiraLaTrampa(dt) : trampaMeTocaVictima(dt);
   if(!propio && trampasTomadas.get(id) === dt.fase) return `${d.titulo || ''} · tirá por ${deLaTrampa ? trampaNombreDueno(dt) : dt.quien}`;
-  if(deLaTrampa && propio) return `Tu trampa ${nom} agarró a ${dt.quien}: tirá ${dt.fase === 'sp' ? 'cuánto SP le chupa' : 'el daño'}`;
+  if(deLaTrampa && propio) return `Tu trampa ${nom} agarró a ${dt.quien}: tirá ${dt.fase === 'sp' ? 'cuánto SP le chupa' : dt.fase === 'dif' ? 'tu Ef.Esp' : 'el daño'}`;
   if(dt.salto) return d.titulo || '';
   return dt.pisador ? `${dt.quien}: pisaste la trampa ${nom}` : `${dt.quien}: te alcanzó la trampa ${nom}`;
 }
@@ -606,7 +622,7 @@ function trampaRespaldoProgramar(id, d){
 async function trampaAMano(id){
   const d = trampasDatos.get(id), dt = d && d.datos;
   if(!dt || trampaTirandoAca) return;
-  const que = dt.fase === 'salva' ? `la tirada de ${trampaEtq(dt.salva)} de ${dt.quien}` : dt.fase === 'dano' ? `el daño (${dt.dano})` : dt.fase === 'sp' ? `el SP que pierde (${dt.pierdeSp})`
+  const que = dt.fase === 'dif' ? `el Ef.Esp de ${trampaNombreDueno(dt)} (quien puso la trampa)` : dt.fase === 'salva' ? `la tirada de ${trampaEtq(dt.salva)} de ${dt.quien}` : dt.fase === 'dano' ? `el daño (${dt.dano})` : dt.fase === 'sp' ? `el SP que pierde (${dt.pierdeSp})`
     : dt.fase === 'empuje' ? 'el 1d6 de adónde sale despedido' : 'la tirada de Inamovible';
   const t = await Confirmar.texto(`¿Qué salió en ${que}? Escribí el total que decidió la mesa: la trampa sigue con ese número.`, {titulo: 'Resolver a mano', icono: '✋', valor: '', si: 'Seguir', max: 4});
   if(t === null || t === undefined) return;
@@ -667,13 +683,14 @@ async function trampaTirar(id, mano){
   const d = trampasDatos.get(id);
   const fase = d && d.datos && d.datos.fase;
   if(fase === 'portal'){ trampaPasoPortal(id); return; }
-  if(!['salva', 'dano', 'dano-aplicar', 'empuje', 'sp', 'firme-empuje', 'firme-portal', ...TRAMPA_INFO].includes(fase)) return;
+  if(!['dif', 'salva', 'dano', 'dano-aplicar', 'empuje', 'sp', 'firme-empuje', 'firme-portal', ...TRAMPA_INFO].includes(fase)) return;
   const dt = await trampaTomar(id, fase);
   if(!dt){ toast('Ese paso ya se está tirando en otra pantalla'); return; }
   trampaTirandoAca = id;
   trampaDibujar(id);
   try{
     if(fase === 'firme-empuje' || fase === 'firme-portal') await trampaPasoChance(id, dt, fase, mano);
+    else if(fase === 'dif') await trampaPasoDif(id, dt, mano);
     else if(fase === 'salva') await trampaPasoSalva(id, dt, mano);
     else if(fase === 'empuje') await trampaPasoEmpuje(id, dt, mano);
     else if(fase === 'sp') await trampaPasoSp(id, dt, mano);
@@ -771,6 +788,28 @@ async function trampaPasoSalva(id, dt, mano){
   }else texto = `${etq}: no tiene ese número cargado → ${s.que === 'efecto' ? 'no lo resistió' : 'no la esquivó'} (si correspondía, ajustalo a mano)`;
   const sig = {...dt, evita: ok ? (s.que || 'todo') : '', pasos: [...(dt.pasos || []), {titulo: trampaTituloSalva(s, dt), texto}]};
   sig.fase = trampaFaseSiguiente(sig, 'salva');
+  await trampaGuardar(id, sig);
+}
+
+// 🎲 La fuerza de la trampa (2026-11-29, cola «🌀 Ajustes del Portal cósmico»): quien la puso tira su Ef.Esp (el que tenía al ponerla); si sale menos
+// que el mínimo de su calidad, vale el mínimo. Esa es la dificultad de la salvación de la víctima. Lo tira su pantalla (el GM por un creep o por quien
+// no está: el respaldo de siempre), con ✋ a mano.
+async function trampaPasoDif(id, dt, mano){
+  const tr = dt.salva.tira;
+  const r = mano && mano.total !== undefined ? {total: num(mano.total), aMano: true} : Combatiente.tirarStat(tr.v, [], 'dmgesp');
+  let dif = num(dt.salva.dif), texto;
+  if(r){
+    if(!r.aMano){
+      try{ await mesaPublicar(`Ef.Esp · la fuerza de «${dt.nombreT}»`, {formula: r.formula, rolls: r.rolls, mod: r.mod, total: r.total, quien: `🪤 ${dt.nombreT}`}); }catch(err){}
+      await trampaEsperarDados();
+    }
+    const c = trampaDifDeTirada(r.total, tr);
+    dif = c.dif;
+    texto = `Ef.Esp ${r.total}${r.aMano ? ' (✋ a mano)' : ''}${tr.mas ? ` + ${tr.mas} = ${c.cuenta}` : ''}${c.alMinimo ? ` → menos que el mínimo: vale ${tr.min}` : ''} → ${dt.quien} tiene que sacar ${dif} o más`
+      + (trampaTiraLaTrampa(dt) ? '' : ` · lo tiró el GM por ${trampaNombreDueno(dt)}`);
+  }else texto = `No se pudo tirar: queda ${dif} (el Ef.Esp de cuando la puso)`;
+  const sig = {...dt, difHecha: true, salva: {...dt.salva, dif}, pasos: [...(dt.pasos || []), {titulo: 'La fuerza de la trampa', texto}]};
+  sig.fase = trampaFaseSiguiente(sig, 'dif');
   await trampaGuardar(id, sig);
 }
 
@@ -930,7 +969,8 @@ function trampaPasoPortal(id){
     if(elementoSolidoEn(c.col, c.fila) || [...tokens.values()].some(y => y !== x && y.col === c.col && y.fila === c.fila)){ toast('Esa casilla no está libre: elegí otra'); trampaPasoPortal(id); return; }
     elegirDestinoTerminar();
     if(!await trampaPortalElegido(id, x, dt, c)) volver();
-  }, `<b>🌀 ¿Adónde lo mandás?</b> <span>clic en una casilla libre a ${dt.portal.rango} casillas o menos de ${esc(dt.quien)} · Esc o clic derecho cancelan</span>`, false, volver);
+  }, `<b>🌀 ¿Adónde lo mandás?</b> <span>clic en una de las casillas marcadas (libres, a ${dt.portal.rango} o menos de ${esc(dt.quien)}) · Esc o clic derecho cancelan</span>`, false, volver,
+  {desde: x, rango: dt.portal.rango, libre: 'token', quien: x});   // 🟦 las casillas a las que lo puede mandar (js/144)
 }
 // El portal con destino fijo (2026-10-05, Varita del portal): lo marcó quien lo puso al colocarlo; si está ocupado, la casilla libre más cerca.
 async function trampaPortalFijo(id){

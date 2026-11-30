@@ -28,7 +28,7 @@ async function aceleradorDeHabilidad(msg){
       console.error('No se pudo crear el Acelerador:', err);
       toast(err && err.code === 'permission-denied' ? 'No se pudo: faltan publicar las reglas nuevas de Firestore (el Acelerador)' : 'No se pudo crear el Acelerador');
     }
-  }, `<b>⏩ ${esc(msg.nombre || 'Acelerador')}: elegí la casilla</b> <span>clic en una casilla dentro de tu Rango (${Math.max(1, alcance)}) · Esc o clic derecho cancelan</span>`);
+  }, `<b>⏩ ${esc(msg.nombre || 'Acelerador')}: elegí la casilla</b> <span>clic en una casilla dentro de tu Rango (${Math.max(1, alcance)}) · Esc o clic derecho cancelan</span>`, false, null, {desde: t, rango: Math.max(1, alcance), libre: 'solido', conDesde: true});   // 🟦 (js/144)
   pedir();
 }
 

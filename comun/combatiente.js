@@ -2963,7 +2963,12 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
       ['salvacion', 'soltar'].forEach(k => {
         if(!t[k] || !t[k].difStat) return;
         const d = Number(valorDe(t[k].difStat));
-        if(Number.isFinite(d)) out[k] = {...t[k], dif: Math.max(1, Math.round(n(t[k].difMin)), k === 'salvacion' ? Math.round(n(t.detectarMin)) : 0, Math.round(d) + Math.round(n(t[k].difMas)))};   // + el mínimo de una trampa comprada (por su calidad) también para la tirada que la evita (dueño, 2026-11-03: «la Destreza de quien la coloca, con un mínimo para las trampas compradas»)   // `difMas`: + N (la trampa portal Buena: tu Ef.Esp + 2)
+        if(Number.isFinite(d)) out[k] = {...t[k], dif: Math.max(1, Math.round(n(t[k].difMin)), k === 'salvacion' ? Math.round(n(t.detectarMin)) : 0, Math.round(d) + Math.round(n(t[k].difMas)))};
+        // 🎲 La salvación contra el Ef.Esp de quien la puso es una TIRADA (2026-11-29, dueño, cola «🌀 Ajustes del Portal cósmico»: «quien la puso
+        // también tira su Ef.Esp, y si saca menos que el mínimo de la calidad, vale el mínimo»; también las otras trampas mágicas con «contra el
+        // Ef.Esp de quien la puso»): `tira` = {v: su Ef.Esp, min: el mínimo, mas: + N}. Al dispararse, quien la puso tira (vtt-hexgrid/js/19, paso
+        // «dif») y la dificultad queda en max(min, tirada + mas); `dif` (el valor fijo de antes) queda de respaldo. Soltarse sigue con el valor fijo (P422).
+        if(Number.isFinite(d) && k === 'salvacion' && t[k].difStat === 'dmgesp') out[k].tira = {v: Math.round(d), min: Math.max(1, Math.round(n(t[k].difMin)), Math.round(n(t.detectarMin))), ...(Math.round(n(t[k].difMas)) ? {mas: Math.round(n(t[k].difMas))} : {})};   // + el mínimo de una trampa comprada (por su calidad) también para la tirada que la evita (dueño, 2026-11-03: «la Destreza de quien la coloca, con un mínimo para las trampas compradas»)   // `difMas`: + N (la trampa portal Buena: tu Ef.Esp + 2)
       });
       // La zona que deja, con la misma dificultad (los Abrojos, 2026-10-27): `zonaResistDifStat` = de qué stat de quien la pone sale.
       if(t.zonaResistDifStat){ const d = Number(valorDe(t.zonaResistDifStat)); if(Number.isFinite(d)) out.zonaResistValor = Math.max(1, Math.round(d)); }

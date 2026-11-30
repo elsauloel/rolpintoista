@@ -3501,7 +3501,14 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   videos de las tres pantallas antes y después; también un usuario que mueve la cámara en el medio y «reducir movimiento». Dudas: P393. Falta
   probar: `docs/pruebas-en-el-mapa.md` (con un duelo o la Botonera abiertos, los otros teletransportes, la pantalla que mueve cerrada).
 
-- **⬜ en cola (siguiente) — 🌀 Ajustes del Portal cósmico** (dueño, 2026-11-24, después de probarlo él en «Claude · pruebas»):
+- **✅ hecho (2026-11-29) — 🌀 Ajustes del Portal cósmico** (dueño, 2026-11-24, después de probarlo él en «Claude · pruebas»). **Hecho:** (1) la trampa
+  guarda el Ef.Esp de quien la puso y el mínimo de la calidad; al dispararse, el primer paso es «La fuerza de la trampa»: quien la puso tira su Ef.Esp (el GM
+  por un creep o por quien no está; ✋ a mano) y, si sale menos que el mínimo, vale el mínimo; después la víctima tira contra eso. Vale para las 8 trampas
+  mágicas compradas y, por la misma regla, las de las varitas y el Portal trampa de los creeps (P422). (2) Una pieza común (`vtt-hexgrid/js/144`) pinta las
+  casillas que valen mientras se elige una casilla: el destino del Portal (a 5, libres), las áreas de duelo, las nubes y zonas con Rango y vista (P409),
+  las trampas que se colocan, Invocar portal, el blink/Parpadeo, el Glifo, la Varita del portal, la invocación, el Acelerador, el Estandarte, el Meteoro,
+  el Cebo, el Town portal, el Remolino, el dodge roll de Reflejos, el chorro de lava y el Salto. Lo que no marca, en P422. (4) Rango 5 y el texto nuevo.
+  Probado con clics (cola191); lo que falta, en `docs/pruebas-en-el-mapa.md`. El detalle de antes:
   1. **La dificultad es una tirada, no un número fijo:** hoy la Res.CC de la víctima va contra el Ef.Esp de quien puso la trampa como valor fijo
      (el Mago del rayo, 20). Quien la puso también tira su Ef.Esp, y si saca menos que el mínimo de la calidad (Rara 11), vale el mínimo.
      (Revisar si las otras trampas mágicas compradas con «contra el Ef.Esp de quien la puso», P218, tienen que ir igual: preguntarle.)

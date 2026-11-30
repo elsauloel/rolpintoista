@@ -3941,3 +3941,14 @@ Probado con clics el caso del jugador (cola190). Falta ver con clics:
 - El jugador que **cierra el mapa** mientras está ocupado: a los ~30 s sin latido, corren los 40 s.
 - Dos duelos de escondidos suyos a la vez (el Barrido que le pega a dos escondidos suyos): no se esperan entre sí.
 
+
+## 🌀 La tirada de las trampas mágicas y las casillas a la vista (2026-11-29, P422)
+Probado con clics (cola191): el Portal cósmico de J1 que pisa un creep (J1 tira su Ef.Esp, sale 1 → vale 11; el GM tira Res.CC; J1 elige el destino con las
+casillas a 5 marcadas), la Runa de silencio con J1 ausente (el GM tira por él), y las casillas de la Varita de la bola de fuego (un creep), la Bola de humo
+y la Varita del blink. Falta ver con clics:
+- Al revés: una trampa mágica que pone un **creep** (el Portal trampa, o una comprada desde sus Acciones) y pisa un **personaje**: el GM tira el Ef.Esp.
+- Una trampa con **daño y resistencia del efecto** (Tumba de hielo, Trampa de escarcha): el orden daño → tirada de quien la puso → resistir.
+- Con «reducir movimiento» prendido: el tinte de las casillas, quieto.
+- El resto de los caminos que marcan: Invocar portal (y la varita del portal aliado), el destino de la Varita del portal, el Glifo, la invocación que pide
+  casilla, el Acelerador, el Estandarte y el Tótem, el Meteoro del creep, el Cebo, el Town portal, el Remolino, el dodge roll de Reflejos de mangosta,
+  el chorro de lava (camino), el Salto y el Parpadeo de un creep (ahora con el dibujo común).

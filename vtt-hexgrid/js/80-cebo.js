@@ -32,7 +32,7 @@ function colocarCebo(o){
     mesaLinea(`💎 Algo brilla, semienterrado, a unos pasos de ${nombreDe(mio)}…`, 'recordatorio');
     try{ await ceboAtraer(id, {...cebo, col: h.col, fila: h.fila}, null); }catch(err){ console.error('El cebo:', err); }
     if(o.alTerminar) o.alTerminar();
-  }, `<b>💎 ${esc(o.nombre || 'Cebo')}: elegí dónde dejar el cebo</b> <span>dentro de su Rango (${rng}), en una casilla que vea · Esc o clic derecho cancelan</span>`, true, o.alTerminar || null);
+  }, `<b>💎 ${esc(o.nombre || 'Cebo')}: elegí dónde dejar el cebo</b> <span>dentro de su Rango (${rng}), en una casilla que vea · Esc o clic derecho cancelan</span>`, true, o.alTerminar || null, {desde: mio, rango: rng, ver: mio, libre: 'token'});   // 🟦 (js/144)
   pedir();
 }
 // Los rivales que lo ven y están cerca tiran Res.Mt; al que pierde, el cebo lo atrae. `soloId`: solo ese token (el que empieza su turno).

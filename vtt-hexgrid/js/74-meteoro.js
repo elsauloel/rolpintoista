@@ -41,7 +41,7 @@ function marcarMeteoro(sc, h){
     try{ mesaLinea(`☄ ${sc.nombre}: ${txt}.`, 'recordatorio'); }catch(err){}
     try{ momentoAbrir({tipo: 'meteoro', icono: '☄', titulo: `${sc.nombre} llama a un meteoro`, resultado: `${txt}: los que sigan adentro, de a uno, eligen si esquivan (dodge roll).`, estado: 'listo', datos: {centro: true}}); }catch(err){}
     meteoroAvisarSombra({col: c.col, fila: c.fila}, radio).catch(err => console.error('El aviso de la sombra:', err));
-  }, `<b>☄ ${esc(h.nombre || 'Meteoro')}: marcá dónde cae</b> <span>el centro, dentro de su Rango (${rng} casilla${rng === 1 ? '' : 's'}) · ${Combatiente.areaTxt(radio)} · Esc o clic derecho cancelan</span>`, true);
+  }, `<b>☄ ${esc(h.nombre || 'Meteoro')}: marcá dónde cae</b> <span>el centro, dentro de su Rango (${rng} casilla${rng === 1 ? '' : 's'}) · ${Combatiente.areaTxt(radio)} · Esc o clic derecho cancelan</span>`, true, null, {desde: tOrig, rango: rng, conDesde: true});   // 🟦 (js/144)
   const pedir1 = () => { pedir0(); if(typeof areaPrevia === 'function') areaPrevia(radio, '#ff9650'); };   // 👁 la sombra sigue al mouse (js/118)
   pedir1();
 }

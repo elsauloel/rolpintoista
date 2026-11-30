@@ -10,18 +10,10 @@
 // No2 del ataque menos 1 (saltoSinAtacar; desde el 2026-11-08 saltar sin atacar cuesta 1 No2) y lo de la habilidad (turnos de espera o SP) queda cobrado. Esc antes de caer cancela todo sin cobrar (msg.alCancelar).
 let saltoCasillas = null;   // {libres: Set 'col,fila', conRival: Set, t0}
 
+// El dibujo es el de todas las casillas que se pueden elegir (casillasPintar, js/144): el tinte suave y, más marcadas, las pegadas a un rival.
 function saltoCasillaDibujar(z){
   if(!saltoCasillas) return false;
-  const pulso = 0.55 + 0.45 * Math.sin((performance.now() - saltoCasillas.t0) / 260);
-  ctx.save();
-  for(const k of saltoCasillas.libres){
-    const [col, fila] = k.split(',').map(Number), c = hexCentro(col, fila), fuerte = saltoCasillas.conRival.has(k);
-    ctx.beginPath(); trazarHex(c.x, c.y);
-    ctx.fillStyle = fuerte ? `rgba(120,200,255,${(0.22 + 0.16 * pulso).toFixed(3)})` : 'rgba(120,200,255,.07)'; ctx.fill();
-    ctx.lineWidth = (fuerte ? 2.4 : 1.2) / z; ctx.strokeStyle = fuerte ? 'rgba(150,215,255,.95)' : 'rgba(150,215,255,.35)'; ctx.stroke();
-  }
-  ctx.restore();
-  return true;
+  return typeof casillasPintar === 'function' ? casillasPintar(saltoCasillas.libres, {fuertes: saltoCasillas.conRival, t0: saltoCasillas.t0}, z) : false;
 }
 
 function saltoRivalesPegados(c, mioId, yo, fijo){

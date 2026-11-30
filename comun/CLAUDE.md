@@ -1407,6 +1407,10 @@ versión parecida en más de una, es candidato a juntar.
   (`detectar`, trampa común 8), en una habilidad de qué stat sale (`detectarStat: 'des' | 'dmgesp'`). `Combatiente.trampaDeHab(h, valorDe)`
   calcula `detectar` con el stat de quien la coloca; `TokensAuto.colocarTrampas` lo escribe como `trampaDetectar`. `Plantillas.TRAMPA` suma
   `detectar` y `detectarStat`. `FichaBotonera.tiradaPercepcionValor(valor, aumentada, azar)`: la tirada de Percepción a partir del valor.
+- **🎲 La salvación «contra el Ef.Esp de quien la puso» es una tirada** (2026-11-29, cola «🌀 Ajustes del Portal cósmico», P422): `Combatiente.trampaDeHab`
+  le suma a `salvacion` (con `difStat: 'dmgesp'`) `tira = {v: su Ef.Esp, min: el mínimo de la calidad (o `difMin`), mas?: + N}`; `dif` queda de respaldo.
+  `TokensAuto.salvaNorm` la conserva; `estadoJson` ya no guarda `difStat`/`difMin` de un `soltar` que trae su `dif` (así entra en las 300 letras). Al
+  dispararse, el mapa (vtt-hexgrid/js/19, paso `dif`) la hace tirar a quien la puso y la dificultad es max(min, tirada + mas). Soltarse sigue fijo.
 - **Hoja de ruta A6a: las ventanas sueltas, comunes** (2026-10-02):
   - **`ficha-stats.js`** (`FichaStats`) — **📊 Stats de un personaje**: `presupuesto(S)`, `puntosHtml(S)`, `statTile`, `desglose`,
     `atributosHtml(S, abierto)` (los atributos con sus derivados; `abierto` = el stat con el desglose a la vista), `cambiarAtributo(S, attr,

@@ -79,7 +79,8 @@ async function trampaReflejosAntes(tokenId, t, el){
       if(cm && costo > num(cm.disponibles)){ toast(`No te alcanzan los No2: tirarte ${dist} casillero${dist === 1 ? '' : 's'} cuesta ${fmt(costo)}`); pedir(); return; }
       elegirDestinoTerminar();
       res({c, dist, costo});
-    }, `<b>🏃 Dodge roll</b> <span>clic en una casilla libre a 1 o 2 de ${esc(quien)}${por ? ` (${fmt(por)} No2 por casillero)` : ''} · Esc o clic derecho: te quedás</span>`, false, () => res(null));
+    }, `<b>🏃 Dodge roll</b> <span>clic en una casilla libre a 1 o 2 de ${esc(quien)}${por ? ` (${fmt(por)} No2 por casillero)` : ''} · Esc o clic derecho: te quedás</span>`, false, () => res(null), {desde: t, rango: 2, minimo: 1, libre: 'token', quien: t,
+      ...(cm ? {ok: c => por * distanciaHex(c, t) <= num(cm.disponibles)} : {})});   // 🟦 (js/144)
     pedir();
   });
   if(!elegida){ cronica('se queda: la trampa se dispara', true); return null; }

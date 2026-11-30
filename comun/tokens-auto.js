@@ -25,7 +25,10 @@ const TokensAuto = (() => {
     if(!s || !s.stat || !(Number(s.dif) >= 1)) return null;
     const stat = SALVA_IDS[s.stat] || s.stat;
     const logra = String(s.logra || '').trim().slice(0, 120);   // lo que pasa si la resiste, con las palabras de la trampa (dueño, 2026-10-04)
-    return {stat, etq: s.etq || SALVA_ETQ[stat] || stat, dif: Math.round(Number(s.dif)), que: ['todo', 'efecto', 'mitad'].includes(s.que) ? s.que : 'todo', ...(logra ? {logra} : {})};
+    // 🎲 `tira` (2026-11-29): la dificultad sale de una tirada del Ef.Esp de quien la puso, al dispararse ({v, min, mas}; Combatiente.trampaDeHab).
+    const tr = s.tira && Number.isFinite(Number(s.tira.v)) ? {v: Math.max(-20, Math.min(60, Math.round(Number(s.tira.v)))), min: Math.max(1, Math.min(40, Math.round(Number(s.tira.min)) || 1)),
+      ...(Math.round(Number(s.tira.mas)) ? {mas: Math.max(-10, Math.min(10, Math.round(Number(s.tira.mas))))} : {})} : null;
+    return {stat, etq: s.etq || SALVA_ETQ[stat] || stat, dif: Math.round(Number(s.dif)), que: ['todo', 'efecto', 'mitad'].includes(s.que) ? s.que : 'todo', ...(logra ? {logra} : {}), ...(tr ? {tira: tr} : {})};
   }
   // El muro (2026-10-03, trampa de muro): {largo: 1 (un pilar justo adelante, 2026-10-04) | 3 (las casillas de adelante) | 5 (y los costados),
   // turnos (4 si no dice)}. null si no hay.
@@ -66,7 +69,10 @@ const TokensAuto = (() => {
     // 🔥 Cómo pega la zona que deja (P295, 2026-11-25, la Mina napalm): {altura, alEmpezar, porPaso} → `zm` (lo pasa al JSON de la zona el mapa, js/08).
     const zmA = extra && extra.zonaModo && typeof extra.zonaModo === 'object' ? extra.zonaModo : null;
     const zm = zmA ? {...(['piso', 'aire', 'ambos'].includes(zmA.altura) ? {altura: zmA.altura} : {}), ...(zmA.alEmpezar ? {alEmpezar: true} : {}), ...(zmA.porPaso ? {porPaso: true} : {})} : null;
-    const o = {...(zm && Object.keys(zm).length ? {zm} : {}), ...(estado && estado.nombre ? estado : {}), ...(sv ? {salva: sv} : {}), ...(mu ? {muro: mu} : {}), ...(ef ? {efecto: ef} : {}), ...(elem ? {elemento: elem} : {}), ...(le ? {lento: le} : {}),
+    // 🔓 Cómo se suelta, ya con su número (`dif`): de dónde salió (`difStat`, `difMin`) no hace falta guardarlo (2026-11-29: así entra la tirada de la
+    // salvación en las 300 letras; la Tumba de hielo quedaba justo).
+    const so = estado && estado.soltar && Number(estado.soltar.dif) >= 1 ? (({difStat, difMin, ...r}) => r)(estado.soltar) : null;
+    const o = {...(zm && Object.keys(zm).length ? {zm} : {}), ...(estado && estado.nombre ? (so ? {...estado, soltar: so} : estado) : {}), ...(sv ? {salva: sv} : {}), ...(mu ? {muro: mu} : {}), ...(ef ? {efecto: ef} : {}), ...(elem ? {elemento: elem} : {}), ...(le ? {lento: le} : {}),
       ...(ps ? {pierdeSp: ps} : {}), ...(dz ? {danoZona: dz} : {}), ...(ca ? {cadena: ca} : {}), ...(po ? {portal: po} : {}), ...(rd ? {requiereDano: true} : {}), ...(rp ? {renuevaPaso: true} : {}), ...(al ? {altura: al} : {}), ...(ex ? {explota: true} : {}), ...(mg ? {magica: true} : {}), ...(pf ? {pf} : {}), ...(ad ? {adelante: true} : {}), ...(vi ? {visual: vi} : {}), ...(dc ? {dc: true} : {})};
     const j = Object.keys(o).length ? JSON.stringify(o) : '';
     if(j.length > 300) return '';

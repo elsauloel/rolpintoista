@@ -46,5 +46,5 @@ function ondaConGiro(mio, hab, lanzar, antesDeMover){
     }
     lanzar({col: c.col, fila: c.fila, otro: salida});
   }, `<b>🌀 ${esc(hab.nombre || 'Remolino')}: ¿te movés en el giro?</b> <span>clic en una casilla al lado (gratis: le pegás a los de las dos posiciones) · clic en tu casilla para girar sin moverte</span>`, true,
-  () => lanzar({col: salida.col, fila: salida.fila}));   // Esc: gira sin moverse (ya pagó)
+  () => lanzar({col: salida.col, fila: salida.fila}), {lista: [salida, ...ondaGiroPasos(mio)]});   // Esc: gira sin moverse (ya pagó)   // 🟦 (js/144)
 }

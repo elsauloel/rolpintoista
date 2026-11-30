@@ -94,6 +94,17 @@ const ClasesPj = (() => {
       'otra': `${pts} · es de otra clase (${cn}; la tuya es ${nombrePrincipal(meta)})`,
     })[r.motivo]};
   }
-  return {COSTO_DESBLOQUEO, COSTO_PROPIA, COSTO_OTRA, lista, nombre, principal, nombrePrincipal, extras, jobDesbloqueos, esSuya, reconocer, elegir,
+  // De dónde salió una habilidad, para leer (la lista de Job, el «Ver»): siempre dice algo.
+  function origenHab(meta, h){
+    const c = claseDeHab(h);
+    if(c === 'miscelaneas') return {tipo: 'miscelaneas', corto: 'de Misceláneas', largo: 'De Misceláneas (de ninguna clase)'};
+    if(c) return {tipo: 'clase', clase: c, corto: principal(meta) === c ? 'de tu clase' : `de ${nombre(c)}`, largo: `De la clase ${nombre(c)}`};
+    const hc = norm(h && h.habClase);
+    if(hc === 'de creep' || (h && h.para === 'creep')) return {tipo: 'creep', corto: 'de creep', largo: 'De creep (pensada para creeps)'};
+    if(hc === 'pool custom') return {tipo: 'pool', corto: 'del pool custom', largo: 'Del pool custom (de ninguna clase)'};
+    if(h && h.bibOrigen) return {tipo: 'biblioteca', corto: 'de la biblioteca', largo: 'De la biblioteca'};
+    return {tipo: 'propia', corto: 'propia', largo: 'Propia (armada a mano)'};
+  }
+  return {COSTO_DESBLOQUEO, COSTO_PROPIA, origenHab, COSTO_OTRA, lista, nombre, principal, nombrePrincipal, extras, jobDesbloqueos, esSuya, reconocer, elegir,
     desbloquear, sacar, claseDeHab, jobHab, jobHabTxt};
 })();

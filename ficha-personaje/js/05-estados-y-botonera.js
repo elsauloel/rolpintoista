@@ -295,10 +295,7 @@ function renderJob(){
 // a verlas.
 // «de Debuffer», «de tu clase»…: de qué clase es la habilidad, para entender su costo (comun/clases-personaje.js).
 function jobListaDeClase(x){
-  if(typeof ClasesPj === 'undefined') return '';
-  const c = ClasesPj.claseDeHab(x);
-  if(!c) return x.job !== false && x.jobCosto !== undefined ? ' propia' : '';
-  return c === 'miscelaneas' ? ' de Misceláneas' : ClasesPj.principal(S.meta) === c ? ' de tu clase' : ` de ${ClasesPj.nombre(c)}`;
+  return typeof ClasesPj === 'undefined' ? '' : ' ' + ClasesPj.origenHab(S.meta, x).corto;   // siempre dice de dónde salió (dueño, 2026-11-30)
 }
 function abrirJobLista(){
   const con = [

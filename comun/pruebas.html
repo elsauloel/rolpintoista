@@ -131,7 +131,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261127detalle"></script>
 <script src="skills-clase.js?v=20261129nubes"></script>
-<script src="clases-personaje.js?v=20261130clase2"></script>
+<script src="clases-personaje.js?v=20261130clase4"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261127unico2"></script>
 <script src="skills-creep-base.js?v=20261129nubes"></script>
@@ -14132,6 +14132,10 @@ grupo('💼 El Job de una habilidad según la clase: tuya o desbloqueada 1, otra
   prueba('las propias / del pool custom siguen con lo suyo; sin Job, 0; puesto a mano, manda', () => {
     igual([ClasesPj.jobHab(asalto, {jobCosto: 2}).costo, ClasesPj.jobHab(asalto, {habClase: 'Pool custom', jobCosto: 2}).costo, ClasesPj.jobHab(asalto, {...skill('mago'), job: false}).costo,
       ClasesPj.jobHab(asalto, {...skill('mago'), jobCosto: 1, jobCostoAMano: true}).costo], [2, 2, 0, 1]);
+  });
+  prueba('de dónde salió, siempre dice algo: de una clase, Misceláneas, pool custom, de creep, de la biblioteca o propia', () => {
+    igual([skill('asalto'), skill('mago'), skill('miscelaneas'), {habClase: 'Pool custom'}, {habClase: 'De creep'}, {bibOrigen: {id: 'x'}}, {nombre: 'Invocar abeja mejorada'}].map(h => ClasesPj.origenHab(asalto, h).corto),
+      ['de tu clase', 'de Mago', 'de Misceláneas', 'del pool custom', 'de creep', 'de la biblioteca', 'propia']);
   });
   prueba('el porqué, para leer', () => {
     igual(ClasesPj.jobHabTxt(asalto, skill('mago')).texto, '2 puntos · es de otra clase (Mago; la tuya es Asalto)');

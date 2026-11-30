@@ -4273,3 +4273,5 @@ recomendado (✅ aplicado, el dueño puede cambiarlo):
 6. **La tarjeta de la Crónica «X está en <zona>…» que quedaba «tirando»** (otra entrada de la cola, origen parecido: nadie la cerraba): al recargar, la
    pantalla nueva cierra las que dejó la de antes («⟳ Quedó sin resolver: se recargó la pantalla»; si la zona sigue pendiente, sale con su tarjeta
    nueva), y al terminar el combate se cierran las del cartel («🏁 El combate terminó: la zona no se tiró»).
+
+**Dueño (2026-11-30):** «sí, quiero que lo cierre también» (↺ Reiniciar combate de GM Tools cierra los carteles de turno abiertos). A la cola.

@@ -4160,6 +4160,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   **Corrección del dueño (2026-11-30):** «me expresé mal: a alguien en sigilo no se lo escucha llegar». O sea: «👂 Se oyen pasos» solo para quien
   se acerca caminando **a la vista** (sin Sigilo); el que se acerca en Sigilo no da ningún aviso. Cuando queda revelado a la espalda (se delata,
   lo descubren, sale del Sigilo), «👀 Alguien apareció a tus espaldas: ¿te das vuelta?».
+- **⬜ en cola — ↺ «Reiniciar combate» de GM Tools también cierra los carteles de turno abiertos** (dueño, 2026-11-30, P428: «sí, quiero que lo cierre también»).
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

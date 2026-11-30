@@ -40,6 +40,10 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   - **Sin tope de clases** por personaje.
   - **Deuda de Job:** Job en rojo y negativo («Job −3») con un cartelito («Este personaje debe 3 puntos de Job: los va recuperando con los
     próximos que gane»). No bloquea nada.
+  **«+ Habilidad»** (maqueta aprobada, 2026-11-30): el texto «Las de tu clase (X) y las de las clases que desbloqueaste (Y) cuestan 1 de Job; las de
+  otra clase, 2. Te quedan N»; cada botón dice su costo (tu clase ★ resaltada, desbloqueada 🔓 con borde dorado, las demás «2 de Job»); adentro de
+  una clase ajena, «X no es tu clase: cada una cuesta 2…» + botón «🔓 Desbloquear X» (la misma ventanita de la cabecera). **Misceláneas: 2 para
+  todos.** **Sin clase elegida: todo a 1**, con el aviso «Elegí tu clase principal arriba, en la cabecera».
   **También decidido:** las propias (custom) siguen en 2; una ✕ en el botoncito saca una clase desbloqueada por error y devuelve los 2; desbloquea el jugador desde su ficha. Quedan los dos campos: Clase (de la lista) y Subclase (libre). **Cómo seguimos:** paso a paso desde la ficha (cómo se carga y cómo se ve), antes
   de volver a la cola general.
 - [ ] **👢 Más piezas que den Suela gruesa** (dueño, 2026-11-24). Hoy la da una sola: «Suelas de cuero de dragón del pantano» (pies, Buena

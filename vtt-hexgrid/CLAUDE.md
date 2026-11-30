@@ -1336,6 +1336,23 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   Meteoro (js/74), el Cebo (js/80), el Town portal (js/84), el Remolino (js/43) y el dodge roll de Reflejos (js/23). **Un efecto nuevo que pida una
   casilla le pasa su `marca`.** Lo que no marca: P422 6. Probado con clics (cola191).
 
+- **👂👀 Los dos avisos de la espalda** (2026-11-30, cola, dueño: «a alguien en sigilo no se lo escucha llegar»; P427 1, P429; js/49): a
+  **`ESPALDA_RADIO` = 2** casillas (constante propia: `OIDO_RADIO` = 3 de js/02 sigue para la niebla y lo que se oye). Cada 700 ms `vueltaRevisar`
+  anota quién estaba a la vista de cada bando (`vueltaALaVista`, con `vueltaRivalPresente(id, r, bando)` = no oculto, no bajo tierra, en juego y no
+  `escondidoParaBando(r, bando)`: Sigilo, invisible, nube; delatado o revelado cuenta como a la vista). Un rival que entra a la cuña ciega
+  (`vueltaOidos`) se clasifica con **`NoVisto.espaldaAviso({nuevoEnMapa, estabaALaVista, seMovio, pasosSilenciosos})`**: `'pasos'` (caminó a la
+  vista) → «👂 Pasos a tu espalda»; `'aparecio'` (no estaba a la vista —salió del Sigilo, se delató, lo descubrieron, el GM lo mostró— o recién llega
+  al mapa) → «👀 Alguien apareció a tus espaldas» con «↻ Darse vuelta» / «Seguir así»; `''` → nada y no se anota (en Sigilo ni entra: no está a la
+  vista). `vueltaOfrecer(id, rid, aviso)`: los textos, el flanqueado y la Crónica de cada uno. Probado con clics en «Prueba · General».
+- **🥷 «👁 ¡Revelado!»: la sombra que se deshace** (2026-11-30, dueño, la B; P429; `js/145-revelado-fx.js` + `comun/fx-revelado.js`): cuando un token
+  pasa a verse en ESTA pantalla porque dejó de estar escondido para ella. Cada 250 ms `reveladoAnotar` guarda cuándo se lo vio escondido por última vez
+  (`reveladoEscondidoParaMi`: oculto por el GM para un jugador, `ocultoPorSigiloParaMi`, `tapadoPorNiebla`; no la niebla de guerra ni bajo tierra);
+  `calcularDisposicion` (js/05) le pasa los ids que dibuja a `reveladoFxRevisar`, que con `FxRevelado.revelados` toma los nuevos que estaban
+  escondidos hace ≤ 1,5 s (salvo `reveladoPorOjo`). `reveladoFxEmpezar`: el token aparece en 0,5 s (`reveladoFxAlfa`, en el dibujo de cada token), el
+  humo gris violáceo se abre y se va en 0,9 s (`reveladoFxDibujar`, después de los efectos del gancho) y el cartel «👁 ¡Revelado!» con
+  `ganchoEvaEmpezar({color: 'revelado'})` (js/96, `GANCHO_EVA_COLOR.revelado`; **local**, no se publica, no espera al duelo). Con «reducir
+  movimiento», solo el cartel. Nada por cuadro sin animación. Probado con clics (video en la pantalla del GM; J1 y J2, que ya lo veían, nada).
+
 ## Pendiente (más adelante)
 
 Alcance y movimiento; niebla; tiradas desde el token.
@@ -2320,7 +2337,8 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   cada 700 ms, para los personajes e invocaciones que maneja esta pantalla (`bnManejo`), en combate, si un rival sin sigilo ni pasos silenciosos
   entra en su cuña ciega a `OIDO_RADIO` o menos (sin pared en el medio), el propio no se movió ni giró **y el otro sí se movió** (2026-11-30: `vueltaSeMovio`,
   `vueltaPosTokens`; quien aparece en la cuña sin cambiar de casilla —se delata, sale del sigilo, el GM lo muestra— no da pasos ni queda anotado como oído;
-  un token que recién llega al mapa cuenta como antes; dudas en P427), pregunta «¿Se da vuelta?»
+  un token que recién llega al mapa cuenta como antes; dudas en P427), pregunta «¿Se da vuelta?» **(Desde el 2026-11-30 la distancia es
+  `ESPALDA_RADIO` = 2 y hay dos avisos: ver «👂👀 Los dos avisos de la espalda», abajo.)**
   (`Confirmar.preguntar` → `editarToken` con `rotacionDePaso`); con otro rival pegado y a la vista, «¡Flanqueado!» (`AvisoCombate.mostrar`). Las dos
   cosas van a la Crónica. Desde el 2026-10-30 (P201) también los creeps: la pantalla del GM pregunta por los suyos (la Crónica no nombra a uno que
   los jugadores no ven). Desde el sigilo (`porLaEspalda` → `cfg.espalda`) no se suma el +1: `Duelo.crear` marca `ataque.sorpresa` y la defensa vale 1.

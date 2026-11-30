@@ -158,6 +158,19 @@ const NoVisto = (() => {
     if(o.tapado) return true;
     return !!(o.invisible || (o.sigilo && !o.revelado));
   }
+  /* 👂👀 El aviso de la espalda (2026-11-30, dueño: «a alguien en sigilo no se lo escucha llegar»; P427 1, P429): un rival que entra a la cuña ciega
+     de alguien, a 2 casillas o menos (vtt-hexgrid/js/49), da uno de dos avisos, o ninguno:
+     · 'pasos' («👂 Se oyen pasos…»): se acercó caminando y a la vista (cambió de casilla, ya se lo veía, sin pasos silenciosos);
+     · 'aparecio' («👀 Alguien apareció a tus espaldas»): quedó a la vista ahí sin haberse acercado a la vista (salió del Sigilo, se delató, lo
+       descubrieron, el GM lo mostró, salió de bajo tierra o de una nube) o recién llega al mapa;
+     · '' : nada (quien camina en Sigilo no está a la vista, así que ni entra; quien ya se veía y no se movió —se corrió una pared—, o tiene pasos
+       silenciosos, tampoco).
+     o = {nuevoEnMapa, estabaALaVista (en la vuelta anterior, para el bando de quien lo recibe), seMovio, pasosSilenciosos} → 'pasos' | 'aparecio' | '' */
+  function espaldaAviso(o){
+    if(!o) return '';
+    if(o.nuevoEnMapa || !o.estabaALaVista) return 'aparecio';
+    return o.seMovio && !o.pasosSilenciosos ? 'pasos' : '';
+  }
   /* ☁ El estado «En la nube» (2026-11-29, dueño: «mientras estés parado en la nube te aparece el estado alterado, pero cuando caminás afuera se borra
      solo»; P398). Se arma según dónde está parado (no se guarda, como las auras): solo en las nubes que ocultan (la niebla de una varita, la Bomba de
      humo), no en las de daño. Lo ven su bando y el GM, nunca el rival. o = {enNube, suBando (esta pantalla es de su bando o del GM), marcado,
@@ -316,6 +329,6 @@ const NoVisto = (() => {
   const nombreEnOrden = o => !!o && !o.oculto && (o.tipo === 'creep' ? !!o.conocido : true);
   // 📣 ¿Esta línea de la Mesa es de `nombre` (la escribe o lo nombra)? Para guardar los anuncios de un creep escondido hasta delatarlo (P264).
   const esDe =(nombre, quien, texto) => !!nombre && (String(quien || '').trim() === String(nombre).trim() || nombrados(String(texto || ''), [nombre]).length > 0);
-  return {identidadALaVista, marcaTurno, nombreEnOrden, permitirTurno, ALGUIEN, INCIERTA, hallar, nubeCortaVista, esDe, finTurnoMarca, finTurnoListo, ocultoExplica, FIN_SIN_ORDEN_MS, FIN_TOPE_MS, FIN_LIBRE_TOPE_MS, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, barridoAire, barridoAireCuando, BARRIDO_AIRE_PREGUNTA, barridoAireLinea, golpeRevela, cartelDueloOculto, segTxt, cuentaOcultoTxt, cuentaOcultoChip, escondidoParaRival, estadoNube, NUBE_NOMBRE, fueraDeTurnoMover};
+  return {identidadALaVista, marcaTurno, nombreEnOrden, permitirTurno, ALGUIEN, INCIERTA, hallar, nubeCortaVista, esDe, finTurnoMarca, finTurnoListo, ocultoExplica, FIN_SIN_ORDEN_MS, FIN_TOPE_MS, FIN_LIBRE_TOPE_MS, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, barridoAire, barridoAireCuando, BARRIDO_AIRE_PREGUNTA, barridoAireLinea, golpeRevela, cartelDueloOculto, segTxt, cuentaOcultoTxt, cuentaOcultoChip, escondidoParaRival, espaldaAviso, estadoNube, NUBE_NOMBRE, fueraDeTurnoMover};
 })();
 if(typeof window !== 'undefined') window.NoVisto = NoVisto;

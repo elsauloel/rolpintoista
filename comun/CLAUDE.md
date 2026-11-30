@@ -1085,6 +1085,11 @@ versión parecida en más de una, es candidato a juntar.
   Iniciativa: `FichaAcciones.tirarValorStat` y `FichaBotonera.tiradaStat` (ficha y Botonera del mapa), `CreepAcciones.tirada` (Acciones), `InvAcciones.tirada`
   y el mapa (js/04). El resumen publica `iniFijo` (siempre, aunque sea 0) e `iniFijoDe`. La 🔍: `lupaTirada(valor, fijo)` suma «Prisa +5 (al resultado)» y
   «Se tira 1d6 +5 Prisa»; el botón de la Botonera dice «🎲+5» y lo explica en su globo. Dudas: P279.
+- **`fx-revelado.js`** (`FxRevelado`, 2026-11-30, P429) — «👁 ¡Revelado!», puro: `tiempos(poco)`, `alfaToken(ms, poco)` (el token aparece en 0,5 s),
+  `manchas(semilla, n)` / `mancha(m, ms, poco)` (el humo que se abre y se va en 0,9 s), `revelados({antes, ahora, escondidoEn, ahoraMs, ventana})` (los
+  que se acaban de ver y estaban escondidos para esa pantalla) y `CARTEL_TXT`. Lo dibuja el mapa (vtt-hexgrid/js/145); probado en `pruebas.html`.
+- **👂👀 `NoVisto.espaldaAviso({nuevoEnMapa, estabaALaVista, seMovio, pasosSilenciosos})`** (2026-11-30, P429) → `'pasos'` | `'aparecio'` | `''`: qué
+  aviso da un rival que entra a la espalda de alguien (vtt-hexgrid/js/49). En Sigilo no está a la vista, así que no da pasos.
 - **`orden-turnos.js`, guardar sin pisar** (2026-11-29): `OrdenTurnos.mezclarGuardado(base, mio, serv, {claves})` → `{datos, choques}`: lo que esta
   pantalla no tocó queda como en Firebase; los objetos clave por clave; `orden` fila por fila (por id; sumadas y sacadas de las dos); `turno` por
   QUIÉN lo tiene. Base null = solo cuentan `claves`. `OrdenTurnos.estable(v)` (JSON con las claves ordenadas). Lo usa `guardarIniciativa` (js/04).

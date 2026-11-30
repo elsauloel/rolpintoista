@@ -333,6 +333,7 @@ function calcularDisposicion(){
     .filter(([, t]) => (soyGM || !t.oculto) && (soyGM || !t.bajoTierra || puedoMover(t)) && tokenVisiblePorNiebla(t))
     .map(([id, t]) => ({id, t}))
     .sort((a, b) => (a.t.creadoMs - b.t.creadoMs) || (a.id < b.id ? -1 : 1));
+  if(typeof reveladoFxRevisar === 'function') reveladoFxRevisar(orden.map(o => o.id));   // 🥷 quien se acaba de revelar en esta pantalla (js/145)
   const grupos = new Map();
   orden.forEach(o => {
     if(arrastre && arrastre.id === o.id) return;
@@ -964,6 +965,7 @@ function dibujarLienzo(){
     // Titila (2026-10-06, dueño: «como en el Contra»): con cualquier estado que lo hace invulnerable, prende y apaga rápido.
     if(tokenTitila(t)){ if(Math.floor(performance.now() / 260) % 2) ctx.globalAlpha *= 0.2; animando = true; }
     if(typeof resuFxAlfa === 'function'){ const ra = resuFxAlfa(d.id); if(ra < 1){ ctx.globalAlpha *= ra; animando = true; } }   // 🔥 el Fénix lo consume y lo devuelve (js/125)
+    if(typeof reveladoFxAlfa === 'function'){ const ra = reveladoFxAlfa(d.id); if(ra < 1){ ctx.globalAlpha *= ra; animando = true; } }   // 🥷 aparece al revelarse (js/145)
 
     trazarPuntos(verticesHex(x + 2 / z, y + 3 / z, rad));
     ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill();
@@ -1347,6 +1349,7 @@ function dibujarLienzo(){
   if(typeof lluviaDibujar === 'function' && lluviaDibujar(z)) animando = true;   // 🌩 la lluvia de la Tormenta con su contador (js/118)
   if(typeof areaPreviaDibujar === 'function') areaPreviaDibujar(z);   // 👁 el área siguiendo al mouse mientras se marca el centro (js/118)   // 🩸 el chorro de la Transfusión (js/92)   // la Descarga que salta (js/19)
   if(typeof dibujarEfectosGancho === 'function' && dibujarEfectosGancho(z)) animando = true;
+  if(typeof reveladoFxDibujar === 'function' && reveladoFxDibujar(z)) animando = true;   // 🥷 el humo que se deshace al revelarse (js/145)
   if(typeof dibujarEfectosBlinkTv === 'function' && dibujarEfectosBlinkTv(z)) animando = true;   // 📺 el Parpadeo como un televisor viejo (js/111)
   if(typeof dibujarEfectosResu === 'function' && dibujarEfectosResu(z)) animando = true;   // ✨ las animaciones de resurrección: Ankh, Fénix, Revive, Pacto (js/125)
   if(typeof dibujarEfectosLanza === 'function' && dibujarEfectosLanza(z)) animando = true;   // ✨ la Lanza arcana (js/120, 2026-11-19)

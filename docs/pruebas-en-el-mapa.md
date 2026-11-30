@@ -12,6 +12,14 @@
 > invocaciones —la del Jugador 1 vuela—, siete creeps de rol distinto, sólidos y lugar libre) y al terminar se vuelve a su foto con
 > `herramientas/mapa-general/restaurar.js` (ver `docs/memoria-claude.md`, «Dónde se prueba»).
 
+## 👂👀 Los avisos de la espalda y 🥷 «¡Revelado!» (2026-11-30, P429) — lo que falta con clics
+Probado (cola199, «Prueba · General», GM, Jugador 1 y Jugador 2): Blanco J1 a la vista camina a 3 casillas detrás del Warrior · Hachero → nada; a 2 →
+«👂 Pasos a tu espalda» al GM; en Sigilo camina hasta 2 detrás → nada; sale del Sigilo ahí → «👀 Alguien apareció a tus espaldas» y con «↻ Darse
+vuelta» el Hachero gira; Blanco J1 sale del Sigilo lejos de todos → en la pantalla del GM el humo, la aparición y el cartel (video), y en las del
+Jugador 1 y el Jugador 2 (que ya lo veían) nada. **Falta:** un creep que sale del Sigilo (o se delata al atacar) a la vista de los jugadores;
+alguien que sale de una nube; el GM que muestra un token oculto (🙈 → 👁); «reducir movimiento» (solo el cartel); el aviso «apareció» flanqueado;
+una invocación o un refuerzo que aparece a la espalda; un personaje que recibe el aviso (un creep que se revela a su espalda).
+
 ## ⏱🌀 La cuenta del duelo aparte y los pulsos del portal (2026-11-30, P421, P323, P423) — lo que falta con clics
 Probado (cola192): la cuenta del Jugador 1 en Sigilo, con y sin otro duelo abierto; los pulsos de Invocar portal (escondido, a la vista, con
 «reducir movimiento»). Falta:

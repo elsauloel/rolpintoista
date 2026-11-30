@@ -4275,3 +4275,23 @@ recomendado (✅ aplicado, el dueño puede cambiarlo):
    nueva), y al terminar el combate se cierran las del cartel («🏁 El combate terminó: la zona no se tiró»).
 
 **Dueño (2026-11-30):** «sí, quiero que lo cierre también» (↺ Reiniciar combate de GM Tools cierra los carteles de turno abiertos). A la cola.
+
+### P429 — 👂👀 Los dos avisos de la espalda y 🥷 «¡Revelado!»: lo que se decidió solo (2026-11-30, Claude)
+
+Hecho de la cola (dueño, 2026-11-30: «a alguien en sigilo no se lo escucha llegar»; la B del Revelado). Se eligió lo recomendado (✅ aplicado; el dueño
+puede cambiarlo):
+
+1. **«A la vista» se mide para el bando de quien recibe el aviso** (`escondidoParaBando`: Sigilo, invisible, adentro de una nube; delatado o revelado
+   por Ve lo oculto cuenta como a la vista). O sea, el que camina adentro de una nube tampoco da pasos.
+2. **Un token que recién llega al mapa a tu espalda** (una invocación, un refuerzo, uno que pone el GM) da «👀 Alguien apareció a tus espaldas» (antes,
+   P427, contaba como si hubiera caminado: «Se oyen pasos»).
+3. **Pasos silenciosos**: quien los tiene y camina a la vista no da «pasos» (como siempre); si queda revelado a tu espalda, sí da «apareció».
+4. **Flanqueado** (con otro rival pegado al frente): el aviso «apareció» sale igual pero sin poder darse vuelta, como el de los pasos.
+5. **Distancia**: 2 casillas, constante propia (`ESPALDA_RADIO`, js/49). El oído de la niebla (ver a un rival a tu espalda aunque no lo mires,
+   `OIDO_RADIO` de js/02) sigue en 3: no se tocó.
+6. **¿Qué cuenta como «revelado» para la animación?** Dejar de estar escondido para esa pantalla: salir del Sigilo o de la invisibilidad, delatarse
+   (al atacar), que lo revelen, salir de una nube, y que el GM muestre un token oculto (🙈 → 👁). **No** cuenta: entrar al campo de visión por la
+   niebla de guerra, salir de bajo tierra ni lo que el GM ve con el 👁 prendido.
+7. **El cartel «👁 ¡Revelado!» no espera** al cuadro del duelo ni a un aviso al centro (el de «INVULNERABLE» sí espera): sale junto con el humo, en el
+   momento en que el token aparece. Con «reducir movimiento», el token aparece de golpe y sale solo el cartel.
+

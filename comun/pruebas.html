@@ -51,6 +51,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zona-detalle.js?v=20261129nubes"></script>
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
+<script src="fx-revelado.js?v=20261130rev"></script>
 <script src="combatiente.js?v=20261129cas"></script>
 <script src="creep-calculo.js?v=20261129vidaest"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
@@ -138,7 +139,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="editar-item.js"></script>
 <script src="asistente-personaje.js"></script>
 <script src="buscar-estados.js"></script>
-<script src="no-visto.js?v=20261130gmve"></script>
+<script src="no-visto.js?v=20261130rev"></script>
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261129chats"></script>
@@ -3455,23 +3456,69 @@ prueba('🎲 ¿Ocupa lugar en la iniciativa? (2026-11-23): el tótem y el estand
     O.ocupaLugar({...estandarte, iniciativa: true}, pubEst), O.ocupaLugar({...suelto, iniciativa: false}, null), O.ocupaLugar({trampa: true}, null), O.ocupaLugar(null, null)],
     [true, true, true, true, true, false, false, true, true, false, false, false]);
 });
-prueba('👂 «Pasos a tu espalda» solo si el otro se movió: el escondido que se delata sin moverse no da pasos (2026-11-30, cola; P427)', async () => {
+prueba('👂👀 La espalda: «se oyen pasos» solo caminando a la vista; en Sigilo nada; revelado ahí, «apareció» (2026-11-30, cola; P427, P429)', async () => {
   const t49 = await (await fetch('../vtt-hexgrid/js/49-darse-vuelta.js', {cache: 'no-store'})).text();
+  cierto(/const ESPALDA_RADIO = 2;/.test(t49) && /> ESPALDA_RADIO \|\| !enCunaCiega/.test(t49) && !/OIDO_RADIO \|\|/.test(t49), 'la distancia, 2 casillas y constante propia');
+  const t02 = await (await fetch('../vtt-hexgrid/js/02-modo-niebla-sigilo.js', {cache: 'no-store'})).text();
+  cierto(/const OIDO_RADIO = 3;/.test(t02), 'el oído de la niebla sigue en 3');
   const cab = t49.slice(t49.indexOf('const vueltaPrevios'), t49.indexOf('let vueltaAbierta'));
   const rev = t49.slice(t49.indexOf('function vueltaRevisar(){'), t49.indexOf('// ¿La Crónica lo puede contar?'));
-  const tokens = new Map([['yo', {col: 5, fila: 5, rotacion: 0}], ['esc', {col: 7, fila: 5}], ['otro', {col: 9, fila: 9}]]);
-  let oidos = new Set(), ofertas = [];
-  const correr = new Function('tokens', 'vueltaMios', 'vueltaOidos', 'vueltaOfrecer', 'num', 'distanciaHex', 'modoMapa', 'fbUsuario',
-    cab + '\nlet vueltaAbierta = false;\n' + rev + '\nreturn vueltaRevisar;')(tokens, () => [['yo', tokens.get('yo')]], () => new Set(oidos),
-    (id, rid) => ofertas.push(rid), Number, (a, b) => Math.abs(a.col - b.col) + Math.abs(a.fila - b.fila), 'combate', {uid: 'gm'});
-  correr();                                   // la primera vuelta: nadie (el escondido no se oye)
-  oidos = new Set(['esc']); correr();          // se delató en el lugar: aparece en la cuña sin moverse → nada
-  correr();                                    // sigue quieto → nada
-  const quieto = ofertas.length;
-  tokens.get('esc').col = 6; correr();         // da un paso (sigue en la cuña) → ahora sí, «oye pasos»
-  const alMoverse = ofertas.slice();
-  ofertas = []; oidos = new Set(['esc']); tokens.set('nuevo', {col: 4, fila: 5}); oidos.add('nuevo'); correr();   // un token que recién llega: como antes
-  igual([quieto, alMoverse, ofertas], [0, ['esc'], ['nuevo']]);
+  // yo = un creep; atrás = las casillas de su espalda a ≤ 2; esc = en Sigilo (no está a la vista)
+  const tokens = new Map([['yo', {tipo: 'creep', col: 5, fila: 5, rotacion: 0}], ['pj', {tipo: 'pj', col: 9, fila: 5}]]);
+  const atras = new Set(['6,5', '7,5']);
+  let ofertas = [];
+  const presente = (id, r) => !!r && !r.esc;
+  const oidos = () => new Set([...tokens].filter(([id, r]) => id !== 'yo' && presente(id, r) && atras.has(`${r.col},${r.fila}`)).map(([id]) => id));
+  const correr = new Function('tokens', 'vueltaMios', 'vueltaOidos', 'vueltaOfrecer', 'vueltaRivalPresente', 'pasosSilenciosos', 'NoVisto', 'num', 'distanciaHex', 'modoMapa', 'fbUsuario',
+    cab + '\nlet vueltaAbierta = false;\n' + rev + '\nreturn vueltaRevisar;')(tokens, () => [['yo', tokens.get('yo')]], oidos,
+    (id, rid, aviso) => ofertas.push(rid + ':' + aviso), presente, r => !!r.silencioso, NoVisto, Number, (a, b) => Math.abs(a.col - b.col) + Math.abs(a.fila - b.fila), 'combate', {uid: 'gm'});
+  const pj = tokens.get('pj');
+  correr(); correr();
+  pj.col = 7; correr();                          // camina a la vista hasta 2 detrás → pasos
+  const aDos = ofertas.splice(0);
+  pj.col = 9; correr(); pj.col = 8; correr();      // a 3 (fuera de la espalda) → nada
+  const aTres = ofertas.splice(0);
+  pj.col = 9; correr(); pj.esc = true; correr(); pj.col = 7; correr(); correr();   // en Sigilo camina hasta atrás → nada
+  const enSigilo = ofertas.splice(0);
+  pj.esc = false; correr();                       // se delata / sale del Sigilo ahí, sin moverse → apareció
+  const aparecio = ofertas.splice(0);
+  correr(); pj.col = 6; correr();                  // ya anunciado: un paso más adentro no repite
+  const repite = ofertas.splice(0);
+  tokens.set('nuevo', {tipo: 'pj', col: 6, fila: 5}); correr();   // un token que recién llega a la espalda → apareció
+  const nuevo = ofertas.splice(0);
+  pj.col = 9; tokens.delete('nuevo'); correr(); pj.silencioso = true; pj.col = 7; correr();   // pasos silenciosos a la vista → nada
+  const silencioso = ofertas.splice(0);
+  igual([aDos, aTres, enSigilo, aparecio, repite, nuevo, silencioso], [['pj:pasos'], [], [], ['pj:aparecio'], [], ['nuevo:aparecio'], []]);
+});
+prueba('👂👀 NoVisto.espaldaAviso: pasos, apareció o nada', () => {
+  const e = o => NoVisto.espaldaAviso(o);
+  igual([e({estabaALaVista: true, seMovio: true}), e({estabaALaVista: true, seMovio: true, pasosSilenciosos: true}), e({estabaALaVista: true, seMovio: false}),
+    e({estabaALaVista: false, seMovio: false}), e({estabaALaVista: false, seMovio: true}), e({nuevoEnMapa: true, estabaALaVista: true, seMovio: true}), e(null)],
+    ['pasos', '', '', 'aparecio', 'aparecio', 'aparecio', '']);
+});
+prueba('🥷 FxRevelado: el token aparece en 0,5 s, el humo se abre y se va, con «reducir movimiento» solo el cartel', () => {
+  const F = FxRevelado;
+  igual([F.alfaToken(0), F.alfaToken(250) > 0.6 && F.alfaToken(250) < 0.8, F.alfaToken(500), F.alfaToken(900), F.alfaToken(0, true)], [0, true, 1, 1, 1]);
+  igual([F.tiempos(false).aparece, F.tiempos(false).humo, F.tiempos(true).humo, F.tiempos(true).cartel, F.CARTEL_TXT], [500, 900, 0, 2000, '👁 ¡Revelado!']);
+  const m = F.manchas(7, 10), m2 = F.manchas(7, 10);
+  cierto(m.length === 10 && JSON.stringify(m) === JSON.stringify(m2), 'la misma semilla, las mismas manchas');
+  const a = F.mancha({...m[0], retraso: 0}, 50), b = F.mancha({...m[0], retraso: 0}, 700);
+  cierto(Math.hypot(b.dx, b.dy) > Math.hypot(a.dx, a.dy) && b.alfa < a.alfa && b.r > a.r, 'se abre hacia afuera, crece y se apaga');
+  igual([F.mancha(m[0], 950), F.mancha(m[0], 100, true)], [null, null]);
+});
+prueba('🥷 FxRevelado.revelados: solo el que no se dibujaba y estaba escondido hace poco', () => {
+  const esc = new Map([['a', 1000], ['b', -1000]]);
+  igual(FxRevelado.revelados({antes: new Set(['x']), ahora: ['x', 'a', 'b', 'c'], escondidoEn: esc, ahoraMs: 1200}), ['a']);
+  igual(FxRevelado.revelados({antes: new Set(['a']), ahora: ['a'], escondidoEn: esc, ahoraMs: 1200}), []);
+  igual(FxRevelado.revelados(null), []);
+});
+prueba('🥷 el mapa: js/145 se engancha al dibujo (quién se dibuja, el alfa del token, el humo) y el cartel es local', async () => {
+  const [t05, t145, t96, html] = await Promise.all(['js/05-vista-y-dibujo.js', 'js/145-revelado-fx.js', 'js/96-gancho-fx.js', 'mapa.html']
+    .map(f => fetch('../vtt-hexgrid/' + f, {cache: 'no-store'}).then(r => r.text())));
+  cierto(/reveladoFxRevisar\(orden\.map\(o => o\.id\)\)/.test(t05) && /reveladoFxAlfa\(d\.id\)/.test(t05) && /reveladoFxDibujar\(z\)/.test(t05), 'los tres ganchos');
+  cierto(/ganchoEvaEmpezar\(\{a: id, texto: FxRevelado\.CARTEL_TXT, color: 'revelado'/.test(t145) && !/ganchoEvaPublicar/.test(t145), 'el cartel no se publica');
+  cierto(/reveladoPorOjo\(t\)\)+ return;/.test(t145), 'lo que el GM ve por el ojo no cuenta');
+  cierto(/revelado: \{arriba:/.test(t96) && /comun\/fx-revelado\.js\?v=/.test(html) && /js\/145-revelado-fx\.js\?v=/.test(html), 'el color y la carga');
 });
 prueba('🚩 Ni el tótem ni el estandarte entran a un área, onda, cono, línea o zona (2026-11-27, dueño: «el estandarte de guerra no debe tirar resistencia a shockwave»; P372)', async () => {
   const leer = async f => (await fetch('../vtt-hexgrid/js/' + f, {cache: 'no-store'})).text();

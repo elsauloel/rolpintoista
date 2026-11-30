@@ -89,7 +89,9 @@ function ganchoEvaRecibido(id, d){
 // Los colores del texto que flota: el rojo de siempre y el azul-plateado de lo que no entra por una inmunidad (dueño, 2026-11-20).
 const GANCHO_EVA_COLOR = {inmune: {arriba: '#f4f9ff', abajo: '#8fb4dc', borde: 'rgba(10,22,40,.95)', brillo: 'rgba(150,200,255,.9)', chico: 0.8},
   // 💍 «🎯 Puntería certera» / «🔮 Foco» (2026-11-20, js/126): dorado. No se publica: cada pantalla lo arranca sola.
-  quieto: {arriba: '#fffbe0', abajo: '#f2b632', borde: 'rgba(40,24,4,.95)', brillo: 'rgba(255,214,90,.95)', chico: 0.8}};
+  quieto: {arriba: '#fffbe0', abajo: '#f2b632', borde: 'rgba(40,24,4,.95)', brillo: 'rgba(255,214,90,.95)', chico: 0.8},
+  // 🥷 «👁 ¡Revelado!» (2026-11-30, js/145): violeta plateado. No se publica: cada pantalla que pasa a verlo lo arranca sola.
+  revelado: {arriba: '#f6f0ff', abajo: '#a78bdc', borde: 'rgba(20,10,34,.95)', brillo: 'rgba(185,150,255,.9)', chico: 0.8}};
 function ganchoEvaEmpezar(dt){
   if(!dt) return;
   // `ref` (2026-11-20): quien publica no siempre sabe el token (la ficha suelta, sin el mapa): va de quién es («fichaId» o «fichaId~invId») y

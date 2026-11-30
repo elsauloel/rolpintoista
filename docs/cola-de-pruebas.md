@@ -4072,7 +4072,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   «al caer»). Globo: «Los rivales no te ven (solo los pegados a vos); si atacás, te ven hasta que te muevas o pase la ronda.» Lo ven su bando y el
   GM, nunca el rival. Delatado o Marcado: en gris, con su texto. Detalles: P398. Probado con clics en «Prueba · General» (GM, J1, J2): Blanco J1 entra
   y sale; un creep adentro lo ve el GM y no los jugadores, ni pegado. Código: `NoVisto.estadoNube` (comun/no-visto.js), `nubeComoEstado` (vtt-hexgrid/js/103), ícono en js/88.
-- **⬜ en cola (siguiente, junto con «apareció a tus espaldas», sin esperar el ok) — 🥷 Animación al perder el Sigilo y cartel «Revelado»** (dueño, 2026-11-29): «cuando un personaje está en sigilo y lo pierde, en vez
+- **✅ hecho (2026-11-30) — 🥷 Animación al perder el Sigilo y cartel «Revelado»** (dueño, 2026-11-29): «cuando un personaje está en sigilo y lo pierde, en vez
   de que el token simplemente haga un blink in, quiero que haya algún tipo de animación, como una especie de fade in, o buscá ideas, sugerímelas antes
   de avanzar con ninguna decisión, y que aparezca un cartel que diga revelado, con el estilo similar al cartel de invulnerable o resistente al fuego».
   **Elegida (dueño, 2026-11-30): la B** («me gusta la B»: se quita la sombra, con el cartel «👁 ¡Revelado!»; muestra en el scratchpad `revelado/`).
@@ -4080,6 +4080,13 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   (transparente → visible); **B** se quita la sombra (humo oscuro que se deshace hacia afuera; recomendada); **C** destello y onda; **D** se arma
   desde los bordes; **E** vidrio que se rompe. Cartel «👁 ¡Revelado!» arriba del token, como «Invulnerable», que sube y se desvanece. Con
   «reducir movimiento», solo aparece. Ofrecido: un video comparando dos o tres antes de elegir.
+  **Hecho (la B):** cuando alguien pasa a verse en una pantalla porque dejó de estar escondido para ella (sale del Sigilo, se delata, lo revelan, sale
+  de una nube, el GM lo muestra), el token aparece en medio segundo mientras unas manchas de humo gris violáceo se abren hacia afuera y se van (~0,9 s),
+  y arriba sale «👁 ¡Revelado!» en violeta plateado, con el estilo de «INVULNERABLE», que sube y se apaga en ~2 s. Solo en las pantallas que pasan a
+  verlo (no en la del GM si era un creep en Sigilo, ni en la de un compañero). Con «reducir movimiento», solo el cartel. No la dispara la niebla de
+  guerra ni el 👁 del GM. `comun/fx-revelado.js` (las cuentas, con pruebas) + `vtt-hexgrid/js/145-revelado-fx.js`. Dudas: P429. Probado con clics en
+  «Claude · pruebas 2», «Prueba · General» (Blanco J1 sale del Sigilo: en la pantalla del GM, con video; en las de J1 y J2, nada). Lo que falta, en
+  `docs/pruebas-en-el-mapa.md`. Pruebas en verde.
 - **✅ hecho (2026-11-29) — 💬 Texto común en la caja de la Mesa = mensaje a todos** (dueño, 2026-11-29): «la caja de texto se puede usar para tipear
   directamente un mensaje, apretar Enter, mandar a todos, sin ningún comando. Los comandos son para los mensajes secretos y para responder… que eso se
   vea en los mensajes de la mesa, al igual que un mensaje que se envía desde el icono de la palomita. También un mensaje enviado desde la caja de texto
@@ -4152,7 +4159,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
      Como un creep conocido no desaparece de la tabla de los jugadores aunque se esconda (regla del 2026-10-09), ocultar su nombre en el aviso no
      escondería nada. A favor: coherente con la tabla. En contra: los jugadores saben que ese creep sigue ahí y que juega, aunque no sepan dónde.
      Alternativa: «Es el turno del GM» también para el creep conocido que está escondido (y entonces habría que pensar si se lo saca de la tabla).
-- **⬜ en cola (siguiente, sin esperar el ok: dueño 2026-11-30) — 👂 «Alguien apareció a tus espaldas» vs «se oyen pasos»** (dueño, 2026-11-30, P427 1, ajuste del arreglo a2761c13): cuando alguien
+- **✅ hecho (2026-11-30) — 👂 «Alguien apareció a tus espaldas» vs «se oyen pasos»** (dueño, 2026-11-30, P427 1, ajuste del arreglo a2761c13): cuando alguien
   queda revelado a espaldas de un rival sin moverse (se delata, sale del Sigilo, lo descubren con Percepción, el GM lo muestra), al rival le aparece
   «👀 Alguien apareció a tus espaldas: ¿te das vuelta?» Sí / No. Cuando alguien se acerca caminando por la espalda (esté o no en Sigilo), «👂 Se oyen
   pasos…» como siempre.
@@ -4160,6 +4167,12 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   **Corrección del dueño (2026-11-30):** «me expresé mal: a alguien en sigilo no se lo escucha llegar». O sea: «👂 Se oyen pasos» solo para quien
   se acerca caminando **a la vista** (sin Sigilo); el que se acerca en Sigilo no da ningún aviso. Cuando queda revelado a la espalda (se delata,
   lo descubren, sale del Sigilo), «👀 Alguien apareció a tus espaldas: ¿te das vuelta?».
+  **Hecho:** a **2 casillas** (constante propia del aviso; el oído de la niebla sigue en 3). «👂 Se oyen pasos…» solo si el rival se acercó
+  caminando y a la vista (sin Sigilo, sin nube, sin pasos silenciosos); en Sigilo, ningún aviso; si queda a la vista ahí sin haberse acercado a la
+  vista (sale del Sigilo, se delata, lo descubren, el GM lo muestra, recién llega al mapa), «👀 Alguien apareció a tus espaldas» con «↻ Darse vuelta» /
+  «Seguir así» (gratis, como el otro). La regla: `NoVisto.espaldaAviso` (comun/no-visto.js) desde `vtt-hexgrid/js/49-darse-vuelta.js`. Dudas: P429.
+  Probado con clics en «Prueba · General» (Blanco J1 detrás del Warrior · Hachero: a 3, nada; a 2, «Pasos a tu espalda»; en Sigilo, nada; sale del
+  Sigilo ahí, «Alguien apareció a tus espaldas» y se da vuelta). Pruebas en verde.
 - **⬜ en cola — ↺ «Reiniciar combate» de GM Tools también cierra los carteles de turno abiertos** (dueño, 2026-11-30, P428: «sí, quiero que lo cierre también»).
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.

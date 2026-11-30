@@ -367,9 +367,13 @@ const FichaLupa = (() => {
     }
 
     if(key === 'habilidades'){
-      if(it.costo) L.push(linea('Costo', it.costo));
-      L.push(linea("Adquirida con Job", it.job !== false ? `Sí · ${fmt(jobCostoDe(it, S.meta))} punto${jobCostoDe(it, S.meta) === 1 ? "" : "s"}` : "No"));
-      if(it.job === false && it.origen) L.push(linea("Origen", it.origen));
+      // 🧑 Paso 3 del diseño de clases (2026-11-30): de dónde salió, lo que cuesta con sus unidades y el porqué del Job.
+      const conClases = typeof ClasesPj !== 'undefined';
+      if(it.job === false) L.push(linea('Origen', it.origen || 'No se compró con Job'));
+      else if(conClases) L.push(linea('Origen', ClasesPj.origenHab(S.meta, it).largo));
+      const costoTxt = typeof FichaBotonera !== 'undefined' && FichaBotonera.costoHabilidadTxt ? FichaBotonera.costoHabilidadTxt(S, it) : '';
+      if(costoTxt || it.costo) L.push(linea('Costo', costoTxt || (/sp/i.test(String(it.costo)) ? it.costo : `${it.costo} SP`)));
+      if(it.job !== false) L.push(linea('Job', conClases ? ClasesPj.jobHabTxt(S.meta, it).texto : `${fmt(jobCostoDe(it, S.meta))} punto${jobCostoDe(it, S.meta) === 1 ? '' : 's'}`));
     }
 
     if(key === 'pasivas'){

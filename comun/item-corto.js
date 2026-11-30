@@ -12,6 +12,7 @@ const ItemCorto = (() => {
   const num = v => { const n = Number(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const AVISO_RE = /\(Trampa creada automáticamente: requiere auditar\.\)\s*/;
+  const AUDITADA_RE = /\s*Auditada \d{4}-\d{2}-\d{2}\.?/g;
 
   // Los estilos (también los copia el mapa adentro de sus recuadros aislados: ItemCorto.CSS).
   const CSS = `
@@ -62,7 +63,7 @@ const ItemCorto = (() => {
   function partes(texto){
     let t = String(texto || '');
     const auditar = AVISO_RE.test(t);
-    t = t.replace(AVISO_RE, '');
+    t = t.replace(AVISO_RE, '').replace(AUDITADA_RE, '');   // «Auditada 2026-10-10.»: nota de desarrollo, no llega al jugador (dueño, 2026-11-30)
     NOTA_RE.lastIndex = 0;
     const m = NOTA_RE.exec(t), i = m ? m.index : -1;
     NOTA_RE.lastIndex = 0;
@@ -258,8 +259,7 @@ const ItemCorto = (() => {
       if(fuente.pilaInfinita && !/apila/.test(p.tecnico)) extra.push('Se apila sin límite en la mochila.');
       // Una skill de clase auditada: de qué texto del borrador de clases se adaptó (2026-10-11, dueño: «así los jugadores pueden ver desde
       // dónde lo estoy adaptando»). Las copias viejas del personaje no lo traen: se busca por `habClaseId` en el pool.
-      const orig = originalDe(fuente);
-      if(orig) extra.push(`📜 Adaptada del borrador de clases, que decía: «${orig}»`);
+      // (Desde el 2026-11-30 ya no se muestra: el dueño, «notas de desarrollo que no llegan al jugador». `originalDe` queda para quien lo use.)
     }
     const ns = notas(p.tecnico);
     const dicen = ns.join(' ');   // lo que ya cuentan las notas del ítem no se repite (el costo de una varita, por ejemplo)
@@ -286,8 +286,7 @@ const ItemCorto = (() => {
     if(!h) return [];
     const p = partes(textoDe(h));
     const ns = notas(p.tecnico);
-    const orig = typeof h === 'object' ? originalDe(h) : '';
-    return [...ns, ...(orig ? [`📜 Adaptada del borrador de clases, que decía: «${orig}»`] : []),
+    return [...ns,   // (sin el «📜 Adaptada del borrador de clases»: nota de desarrollo, dueño 2026-11-30)
       ...(p.auditar ? ['Creada automáticamente: las cifras están para auditar.'] : [])];
   }
   const normRenglon = t => String(t || '').toLowerCase().replace(/\s+/g, ' ').replace(/[.\s]+$/, '').trim();

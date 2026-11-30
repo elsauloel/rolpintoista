@@ -119,7 +119,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="duelo.js?v=20261130cola200"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
-<script src="ficha-lupa.js?v=20261130clase2"></script>
+<script src="ficha-lupa.js?v=20261130clase5"></script>
 <script src="ficha-editor.js"></script>
 <script src="capas.js"></script>
 <script src="creep-lupa.js?v=20261127unico2"></script>
@@ -131,7 +131,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261127detalle"></script>
 <script src="skills-clase.js?v=20261129nubes"></script>
-<script src="clases-personaje.js?v=20261130clase4"></script>
+<script src="clases-personaje.js?v=20261130clase5"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261127unico2"></script>
 <script src="skills-creep-base.js?v=20261129nubes"></script>
@@ -2791,11 +2791,13 @@ prueba('Marcar (Shooter, 2026-10-12): 3 SP y 1 No2 sin tirada; la marca guarda q
     Combatiente.contarEstados([c]).quedan.length, f.marca, f.marcaNombre, f.turnos, Combatiente.contarEstados([f]).quedan.length, /Sin auditar/.test(hab.detalle)],
     ['3', 1, 'enemigo', null, 0, 'Marcar', true, 'tokJuan', 'tokColoso', 0, 1, 'tokColoso', 'Coloso', 0, 1, false]);
 });
-prueba('Skills auditadas: el texto original del borrador se ve en «Detalles técnicos» (también en una copia vieja del personaje)', () => {
+prueba('Skills auditadas: el texto original del borrador se guarda, pero ya no se muestra (nota de desarrollo, dueño 2026-11-30), ni la fecha de «Auditada»', () => {
   const hab = CLASES_SKILLS.find(k => k.id === 'support').habilidades.find(h => h.id === 'support-heal');
   const copiaVieja = {nombre: 'Heal', detalle: hab.detalle, habClaseId: 'support-heal'};
-  igual([/Heal \[2\]/.test(hab.original), /borrador de clases/.test(ItemCorto.tecnicoHtml(hab)), /Cura 4 \+ 1d6/.test(ItemCorto.tecnicoHtml(copiaVieja)),
-    Plantillas.habilidad(hab).original === hab.original], [true, true, true, true]);
+  const tajear = CLASES_SKILLS.find(k => k.id === 'asalto').habilidades.find(h => h.id === 'asalto-tajear');
+  igual([/Heal \[2\]/.test(hab.original), /borrador de clases/.test(ItemCorto.tecnicoHtml(hab)), /borrador de clases/.test(ItemCorto.tecnicoHtml(copiaVieja)),
+    Plantillas.habilidad(hab).original === hab.original, /Auditada/.test(tajear.detalle), /Auditada/.test(ItemCorto.detalleLista(tajear).join(' ') + ItemCorto.descripcion(tajear))],
+    [true, false, false, true, true, false]);
 });
 prueba('Veneno (Debuffer, 2026-10-11): PdG.Esp contra Res.Esp y 3 stacks de Veneno', () => {
   const hab = CLASES_SKILLS.find(k => k.id === 'debuffer').habilidades.find(h => h.id === 'debuffer-veneno');
@@ -9330,7 +9332,7 @@ prueba('📋 Un solo cuadro de detalle (P361): la línea ⚙ de los creeps va al
       'Muerde fuerte.', ['Solo cuerpo a cuerpo.', '⚙ Automatizado: cuesta 1 No2; cooldown 2.', '✋ A mano: nada, todo está automatizado.'],
       {detalle: 'Muerde fuerte.', reglas: 'Solo cuerpo a cuerpo.\n⚙ Automatizado: cuesta 1 No2; cooldown 2.\n✋ A mano: nada, todo está automatizado.'},
       {detalle: vieja.detalle, reglas: 'Solo cuerpo a cuerpo.'}, 'Muerde.',
-      true, true, false, true, true, true, true, true, ['⚙ Automatizado: todo'],
+      true, true, false, true, false, true, true, true, ['⚙ Automatizado: todo'],   // (📜 «Adaptada del borrador»: ya no se muestra, 2026-11-30)
       false, true, '', 'Muerde fuerte.', 'cuesta 1 No2; cooldown 2', 'Muerde fuerte.']);
 });
 prueba('📋 Las notas ⚙ / ✋ se separan donde empieza una nota, no en un ícono en medio de una frase (P361)', () => {

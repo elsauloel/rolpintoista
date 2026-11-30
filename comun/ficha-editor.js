@@ -557,7 +557,8 @@ const FichaEditor = (() => {
           (conJob ? `<div class="f"><label>¿Cuántos puntos de Job te costó?</label><input data-c="jobCosto" type="number" step="1" min="0" value="${fmt(FichaLupa.jobCostoDe(draft, S().meta))}" data-hab-enter="1" style="max-width:120px">
         <div class="hint" style="margin-top:5px">${typeof ClasesPj !== 'undefined' && ClasesPj.claseDeHab(draft)
           ? `Se calcula solo según tu clase: ${esc(ClasesPj.jobHabTxt(S().meta, {...draft, jobCostoAMano: false}).texto)}.${draft.jobCostoAMano ? ' <b>Ahora está puesto a mano.</b>' : ' Si lo cambiás, queda fijo a mano.'}`
-          : 'De tu clase (o una desbloqueada): 1. De otra clase o propia: 2.'} Te quedan ${fmt(jobResto(S()))} de Job${editing.id ? " (contando esta)" : ""}.</div></div>` : `<div class="f"><label>¿De dónde salió?</label><input data-c="origen" value="${esc(draft.origen ?? '')}" placeholder="ej. Regalo de un hechicero, raza, objeto…" data-hab-enter="1"></div>`) +
+          : `Una habilidad propia cuesta <b>2 de Job</b>. Puede costar <b>1</b> si es la mejora de una que ya tenías (lo acuerdan con el GM).
+            <span style="display:inline-flex;gap:6px;margin-left:4px"><button type="button" class="mini" data-jobcosto-rapido="2">2 · lo normal</button><button type="button" class="mini" data-jobcosto-rapido="1">1 · es una mejora</button></span>`} Te quedan ${fmt(jobResto(S()))} de Job${editing.id ? " (contando esta)" : ""}.</div></div>` : `<div class="f"><label>¿De dónde salió?</label><input data-c="origen" value="${esc(draft.origen ?? '')}" placeholder="ej. Regalo de un hechicero, raza, objeto…" data-hab-enter="1"></div>`) +
           campoImagenHtml(draft);
       }
       if(info.id === 'listo'){
@@ -950,6 +951,8 @@ const FichaEditor = (() => {
           dibujar();
           return;
         }
+        const rapido = el.closest('[data-jobcosto-rapido]');   // 💼 una propia: 2 lo normal, 1 si es la mejora de otra (dueño, 2026-11-30)
+        if(rapido){ editing.draft.jobCosto = num(rapido.dataset.jobcostoRapido); dibujar(); return; }
         const modoBtn = el.closest('[data-hab-modo]');
         if(modoBtn){
           editing.draft.modo = modoBtn.dataset.habModo;

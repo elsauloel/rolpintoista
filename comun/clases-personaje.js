@@ -86,7 +86,7 @@ const ClasesPj = (() => {
     return {costo: r.costo, motivo: r.motivo, texto: ({
       'sin-job': 'No (no se compró con Job)',
       'a-mano': `${pts} · puesto a mano`,
-      'propia': `${pts} · es propia`,
+      'propia': r.costo === COSTO_PROPIA ? `${pts} · es propia` : `${pts} · es propia (lo normal son ${COSTO_PROPIA}; 1 si es la mejora de otra)`,
       'miscelaneas': `${pts} · Misceláneas no es de ninguna clase`,
       'sin-clase': `${pts} · todavía no elegiste tu clase`,
       'tuya': `${pts} · es de tu clase`,

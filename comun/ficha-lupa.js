@@ -313,8 +313,10 @@ const FichaLupa = (() => {
      sigue, `jobCostoProxima`. Una habilidad (sin compras) cuesta lo suyo, una vez. */
   const jobCostoUno = x => (!x || x.job === false) ? 0 : (x.jobCosto === undefined || x.jobCosto === null || x.jobCosto === "" ? 1 : Math.max(0, num(x.jobCosto)));
   const jobCostoCopia = (x, n) => (!x || x.job === false) ? 0 : jobCostoUno(x) + Math.max(0, Math.round(num(n)) - 1);
-  function jobCostoDe(x){
+  // `meta` (el del personaje): una habilidad de una clase cuesta según la clase del personaje (comun/clases-personaje.js, 2026-11-30).
+  function jobCostoDe(x, meta){
     if(!x || x.job === false) return 0;
+    if(meta && typeof ClasesPj !== 'undefined' && !x.compras && ClasesPj.claseDeHab(x)) return ClasesPj.jobHab(meta, x).costo;
     const k = FichaCalculo.pasivaCompras(x), uno = jobCostoUno(x);
     return uno * k + (k * (k - 1)) / 2;
   }
@@ -366,7 +368,7 @@ const FichaLupa = (() => {
 
     if(key === 'habilidades'){
       if(it.costo) L.push(linea('Costo', it.costo));
-      L.push(linea("Adquirida con Job", it.job !== false ? `Sí · ${fmt(jobCostoDe(it))} punto${jobCostoDe(it) === 1 ? "" : "s"}` : "No"));
+      L.push(linea("Adquirida con Job", it.job !== false ? `Sí · ${fmt(jobCostoDe(it, S.meta))} punto${jobCostoDe(it, S.meta) === 1 ? "" : "s"}` : "No"));
       if(it.job === false && it.origen) L.push(linea("Origen", it.origen));
     }
 

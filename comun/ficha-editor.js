@@ -316,7 +316,7 @@ const FichaEditor = (() => {
   }
   function jobResto(S){
     const total = FichaCalculo.jobTotal(S.meta.nivel);
-    const gastado = [...S.habilidades, ...S.pasivas].reduce((a, x) => a + FichaLupa.jobCostoDe(x), 0)
+    const gastado = [...S.habilidades, ...S.pasivas].reduce((a, x) => a + FichaLupa.jobCostoDe(x, S.meta), 0)
       + (typeof ClasesPj !== 'undefined' ? ClasesPj.jobDesbloqueos(S.meta) : (S.meta.clasesExtra || []).length * 2);   // 🔓 las clases desbloqueadas
     return total - gastado;
   }
@@ -554,8 +554,10 @@ const FichaEditor = (() => {
         <input type="checkbox" data-c="job" ${conJob ? 'checked' : ''} style="width:auto" data-hab-redibujar="1">
         ${etiqueta("La compré con puntos de Job")}
       </label>` +
-          (conJob ? `<div class="f"><label>¿Cuántos puntos de Job te costó?</label><input data-c="jobCosto" type="number" step="1" min="0" value="${fmt(FichaLupa.jobCostoDe(draft))}" data-hab-enter="1" style="max-width:120px">
-        <div class="hint" style="margin-top:5px">De clase prefabricada: 1. Custom: 2. Te quedan ${fmt(jobResto(S()))} de Job${editing.id ? " (contando esta)" : ""}.</div></div>` : `<div class="f"><label>¿De dónde salió?</label><input data-c="origen" value="${esc(draft.origen ?? '')}" placeholder="ej. Regalo de un hechicero, raza, objeto…" data-hab-enter="1"></div>`) +
+          (conJob ? `<div class="f"><label>¿Cuántos puntos de Job te costó?</label><input data-c="jobCosto" type="number" step="1" min="0" value="${fmt(FichaLupa.jobCostoDe(draft, S().meta))}" data-hab-enter="1" style="max-width:120px">
+        <div class="hint" style="margin-top:5px">${typeof ClasesPj !== 'undefined' && ClasesPj.claseDeHab(draft)
+          ? `Se calcula solo según tu clase: ${esc(ClasesPj.jobHabTxt(S().meta, {...draft, jobCostoAMano: false}).texto)}.${draft.jobCostoAMano ? ' <b>Ahora está puesto a mano.</b>' : ' Si lo cambiás, queda fijo a mano.'}`
+          : 'De tu clase (o una desbloqueada): 1. De otra clase o propia: 2.'} Te quedan ${fmt(jobResto(S()))} de Job${editing.id ? " (contando esta)" : ""}.</div></div>` : `<div class="f"><label>¿De dónde salió?</label><input data-c="origen" value="${esc(draft.origen ?? '')}" placeholder="ej. Regalo de un hechicero, raza, objeto…" data-hab-enter="1"></div>`) +
           campoImagenHtml(draft);
       }
       if(info.id === 'listo'){
@@ -892,6 +894,12 @@ const FichaEditor = (() => {
         // Nitros de una habilidad: un número o X (lo elegís al usarla).
         if(c === "nitrosCosto") editing.draft[c] = esCostoVariable(t.value) ? "X" : (t.value.trim() === "" ? "" : num(t.value));
         if(c === "tiradaStat") editing.pdgAuto = false;  // lo eligió a mano
+        // 💼 El Job de una habilidad de clase se calcula solo (comun/clases-personaje.js); si alguien lo cambia, queda fijo a mano (y si lo vuelve a
+        // poner igual que la regla, vuelve a calcularse solo).
+        if(c === "jobCosto" && typeof ClasesPj !== 'undefined' && ClasesPj.claseDeHab(editing.draft)){
+          if(num(t.value) === ClasesPj.jobHab(S().meta, {...editing.draft, jobCostoAMano: false}).costo) delete editing.draft.jobCostoAMano;
+          else editing.draft.jobCostoAMano = true;
+        }
         if(['tipoItem','equipado','consumible','efectoPermanente'].includes(c)){ dibujar(); return; }
         if(['peso','tipoDado','danoFijo','danoAmplificado'].includes(c)){
           const hint = q('[data-ed="dano-hint"]');

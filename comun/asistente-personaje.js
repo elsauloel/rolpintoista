@@ -101,7 +101,9 @@ const AsistentePersonaje = (() => {
     const sugerencia = () => rol() ? Combatiente.repartirAtributos(33, Combatiente.PESOS_ROL[rol()], MIN_ATTR) : null;
     const labelAttr = id => (FichaCalculo.ATTR_LIST.find(a => a.id === id) || {}).full || id;
     const jobTotal = () => FichaCalculo.jobTotal(1);
-    const costoHab = claseId => claseId === '_custom' || claseId === '_creep' ? 2 : 1;
+    // 💼 Lo mismo que la ficha (comun/clases-personaje.js): de tu clase 1; de otra clase o Misceláneas 2; sin clase elegida 1; custom y de creep 2.
+    const costoHab = claseId => claseId === '_custom' || claseId === '_creep' ? 2
+      : typeof ClasesPj !== 'undefined' ? ClasesPj.jobHab({claseId: st.claseId && nombreClase() ? st.claseId : ''}, {habClase: claseId}).costo : 1;
     const propiasArmadas = () => (S.habilidades || []);   // las custom armadas en el paso a paso de habilidades
     const jobUsado = () => [...st.habs.values()].reduce((a, x) => a + costoHab(x.claseId), 0)
       + propiasArmadas().reduce((a, h) => a + (h.job === false ? 0 : Math.max(0, num(h.jobCosto))), 0)
@@ -171,8 +173,9 @@ const AsistentePersonaje = (() => {
       const jt = jobTotal(), ju = jobUsado();
       const propias = clase() ? ctx.pool(clase().id) : [];
       const otras = clases.filter(c => !clase() || c.id !== clase().id);
-      return guia(clase() ? `Las de <b>${esc(clase().nombre)}</b> (★) van primero: son las que mejor acompañan tu idea. Podés llevarte las de cualquier clase (cada habilidad de clase cuesta 1 de Job).`
-          : 'Cada habilidad de clase cuesta 1 de Job. Elegí las que vayan con tu idea, de cualquier clase.')
+      return guia(clase() ? `Las de <b>${esc(clase().nombre)}</b> (★) van primero: son las que mejor acompañan tu idea y cuestan <b>1 de Job</b>. Podés llevarte las de cualquier otra clase, a <b>2</b>.`
+          : st.claseId === '_otra' ? 'Tu clase no está en la lista: las habilidades de las clases de la lista te cuestan 2 de Job cada una (las propias, también 2).'
+          : 'Todavía no elegiste clase: cada habilidad de clase cuesta 1 de Job. Elegí las que vayan con tu idea, de cualquier clase.')
         + contador(`Job: ${ju} de ${jt} (habilidades + pasivas)${ju > jt ? ` · ${ju - jt} de más` : ''}`, ju > jt)
         + `<h4>Una habilidad propia</h4>
           <div class="pap-fila" style="flex-wrap:wrap;gap:8px"><button type="button" class="pap-boton" data-ap-hab-nueva="1">＋ Crear una habilidad nueva (custom · 2 de Job)</button>

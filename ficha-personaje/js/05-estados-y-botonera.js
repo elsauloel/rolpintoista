@@ -158,7 +158,7 @@ function lootEspTotal(){
 }
 
 // Puntos de Job que costó (1 si no dice otra cosa).
-function jobCostoDe(x){ return FichaLupa.jobCostoDe(x); }   // comun/ficha-lupa.js
+function jobCostoDe(x){ return FichaLupa.jobCostoDe(x, S.meta); }   // comun/ficha-lupa.js (una habilidad de clase, según la clase del personaje)
 
 // Inteligencia (el nuevo significado, reintroducido 2026-09-18 tras liberar
 // el nombre al renombrar el atributo viejo a Especial): no es un atributo
@@ -278,16 +278,27 @@ function renderJob(){
   const jb = jobBudget();
   const box = $('#c-job');
   box.classList.toggle('penal', jb.resto < 0);
-  $('#v-job').textContent = fmt(jb.resto);
-  $('#v-job-sub').textContent = `${jb.gastado} usados de ${jb.total}`;
+  $('#v-job').textContent = jb.resto < 0 ? '−' + fmt(-jb.resto) : fmt(jb.resto);
+  // 💼 En deuda (2026-11-30): en rojo, con el cartelito; no bloquea nada.
+  $('#v-job-sub').innerHTML = `${jb.gastado} usados de ${jb.total}` + (jb.resto < 0
+    ? `<span class="job-deuda">Debe ${fmt(-jb.resto)} de Job: los va recuperando con los próximos que gane.</span>` : '');
+  const dock = document.querySelector('[data-dock-panel="prog"] .dock-txt');
+  if(dock) dock.innerHTML = 'Exp y Job' + (jb.resto < 0 ? ` <b class="job-deuda-dock" title="Debe ${fmt(-jb.resto)} de Job">−${fmt(-jb.resto)}</b>` : '');
   box.title = jb.resto < 0
-    ? `Te pasaste por ${Math.abs(jb.resto)}: ${jb.gastado} puntos gastados en habilidades/pasivas contra ${jb.total} disponibles.`
+    ? `Debe ${Math.abs(jb.resto)} de Job: ${jb.gastado} puntos gastados (habilidades, pasivas y clases desbloqueadas) contra ${jb.total} disponibles. No bloquea nada: los va recuperando con los próximos que gane.`
     : `${jb.total} puntos (3 base + 3 por nivel) − ${jb.gastado} usados = ${jb.resto} disponibles.`;
 }
 
 // Para trackear en qué se fueron los puntos de Job: la lista completa de
 // habilidades y pasivas adquiridas con Job, clickeables para ir directo
 // a verlas.
+// «de Debuffer», «de tu clase»…: de qué clase es la habilidad, para entender su costo (comun/clases-personaje.js).
+function jobListaDeClase(x){
+  if(typeof ClasesPj === 'undefined') return '';
+  const c = ClasesPj.claseDeHab(x);
+  if(!c) return x.job !== false && x.jobCosto !== undefined ? ' propia' : '';
+  return c === 'miscelaneas' ? ' de Misceláneas' : ClasesPj.principal(S.meta) === c ? ' de tu clase' : ` de ${ClasesPj.nombre(c)}`;
+}
 function abrirJobLista(){
   const con = [
     ...S.habilidades.filter(x => x.job !== false).map(x => ({...x, tipo:'habilidades'})),
@@ -295,7 +306,7 @@ function abrirJobLista(){
   ];
   const desb = typeof ClasesPj !== 'undefined' ? ClasesPj.extras(S.meta) : [];
   $('#job-lista').innerHTML = (con.length || desb.length)
-    ? desb.map(id => `<div class="btn ghost" style="width:100%;text-align:left;cursor:default">🔓 Clase ${esc(ClasesPj.nombre(id))} <span class="hint" style="float:right">Desbloqueada · ${fmt(ClasesPj.COSTO_DESBLOQUEO)} Job</span></div>`).join('') + con.map(x => `<button type="button" class="btn ghost" data-jobver="${x.tipo}:${x.id}" style="width:100%;text-align:left">${esc(x.nombre)} <span class="hint" style="float:right">${x.tipo === "habilidades" ? "Habilidad" : "Pasiva"} · ${fmt(jobCostoDe(x))} Job</span></button>`).join('')
+    ? desb.map(id => `<div class="btn ghost" style="width:100%;text-align:left;cursor:default">🔓 Clase ${esc(ClasesPj.nombre(id))} <span class="hint" style="float:right">Desbloqueada · ${fmt(ClasesPj.COSTO_DESBLOQUEO)} Job</span></div>`).join('') + con.map(x => `<button type="button" class="btn ghost" data-jobver="${x.tipo}:${x.id}" style="width:100%;text-align:left">${esc(x.nombre)} <span class="hint" style="float:right">${x.tipo === "habilidades" ? "Habilidad" + jobListaDeClase(x) : "Pasiva"} · ${fmt(jobCostoDe(x))} Job</span></button>`).join('')
     : `<div class="hint">Todavía no gastaste puntos de Job en nada.</div>`;
   $('#scrim-job').classList.add('open');
 }

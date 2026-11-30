@@ -119,7 +119,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="duelo.js?v=20261130cola200"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
-<script src="ficha-lupa.js?v=20261127unico2"></script>
+<script src="ficha-lupa.js?v=20261130clase2"></script>
 <script src="ficha-editor.js"></script>
 <script src="capas.js"></script>
 <script src="creep-lupa.js?v=20261127unico2"></script>
@@ -131,7 +131,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261127detalle"></script>
 <script src="skills-clase.js?v=20261129nubes"></script>
-<script src="clases-personaje.js?v=20261130clase1"></script>
+<script src="clases-personaje.js?v=20261130clase2"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261127unico2"></script>
 <script src="skills-creep-base.js?v=20261129nubes"></script>
@@ -14109,6 +14109,43 @@ grupo('🧑 La clase del personaje: principal de la lista, desbloqueadas a 2 de 
     cierto(/id="f-clase-sel"/.test(html) && /id="clases-fila"/.test(html) && /id="scrim-clase-desb"/.test(html) && /clases-personaje\.js/.test(html) && /js\/15-clases\.js/.test(html));
     cierto(/ClasesPj\.jobDesbloqueos\(S\.meta\)/.test(t05) && /ClasesPj\.reconocer\(S\.meta\)/.test(t05) && /ClasesPj\.jobDesbloqueos\(S\.meta\)/.test(ed));
     cierto(/data-clase-sacar/.test(t15) && /mesaLinea\(txt, 'recordatorio'\)/.test(t15));
+  });
+})();
+
+/* ---------- 💼 El Job de una habilidad según la clase (comun/clases-personaje.js, 2026-11-30, paso 2) ---------- */
+grupo('💼 El Job de una habilidad según la clase: tuya o desbloqueada 1, otra / Misceláneas 2, sin clase 1, propias lo suyo, a mano manda (comun/clases-personaje.js)');
+(() => {
+  const skill = c => ({habClaseId: CLASES_SKILLS.find(x => x.id === c).habilidades[0].id, habClase: CLASES_SKILLS.find(x => x.id === c).nombre, job: true, jobCosto: 1});
+  const asalto = {claseId: 'asalto', clase: 'Asalto', clasesExtra: ['support']};
+  prueba('de qué clase es: por su id de fábrica, o por el nombre de la clase (las subidas); propias y pool custom, de ninguna', () => {
+    igual([ClasesPj.claseDeHab(skill('mago')), ClasesPj.claseDeHab({habClaseId: 'bib-xx', habClase: 'Shooter'}), ClasesPj.claseDeHab({habClase: 'Pool custom'}), ClasesPj.claseDeHab({jobCosto: 2})],
+      ['mago', 'shooter', '', '']);
+  });
+  prueba('tuya 1, desbloqueada 1, otra clase 2, Misceláneas 2', () => {
+    igual([skill('asalto'), skill('support'), skill('mago'), skill('miscelaneas')].map(h => ClasesPj.jobHab(asalto, h).costo), [1, 1, 2, 2]);
+    igual(ClasesPj.jobHab(asalto, skill('mago')).motivo, 'otra');
+  });
+  prueba('sin clase elegida: todo lo de clase a 1 (Misceláneas igual a 2); con «Otra…», las de la lista a 2', () => {
+    igual([skill('mago'), skill('miscelaneas')].map(h => ClasesPj.jobHab({clase: 'Asalto ligero/Summoner'}, h).costo), [1, 2]);
+    igual(ClasesPj.jobHab({claseId: '_otra', clase: 'Summoner'}, skill('asalto')).costo, 2);
+  });
+  prueba('las propias / del pool custom siguen con lo suyo; sin Job, 0; puesto a mano, manda', () => {
+    igual([ClasesPj.jobHab(asalto, {jobCosto: 2}).costo, ClasesPj.jobHab(asalto, {habClase: 'Pool custom', jobCosto: 2}).costo, ClasesPj.jobHab(asalto, {...skill('mago'), job: false}).costo,
+      ClasesPj.jobHab(asalto, {...skill('mago'), jobCosto: 1, jobCostoAMano: true}).costo], [2, 2, 0, 1]);
+  });
+  prueba('el porqué, para leer', () => {
+    igual(ClasesPj.jobHabTxt(asalto, skill('mago')).texto, '2 puntos · es de otra clase (Mago; la tuya es Asalto)');
+    igual(ClasesPj.jobHabTxt(asalto, skill('asalto')).texto, '1 punto · es de tu clase');
+    igual(ClasesPj.jobHabTxt(asalto, skill('support')).texto, '1 punto · es de Support, que desbloqueaste');
+  });
+  prueba('FichaLupa.jobCostoDe con el personaje: la habilidad de clase sigue a la clase; sin el personaje, lo guardado; las pasivas, como siempre', () => {
+    igual([FichaLupa.jobCostoDe(skill('mago'), asalto), FichaLupa.jobCostoDe(skill('mago')), FichaLupa.jobCostoDe({nombre: 'Callo', jobCosto: 1, compras: 2}, asalto)], [2, 1, 3]);
+  });
+  prueba('la ficha: el Job cuenta con la clase, la deuda en rojo con su cartelito, el editor marca «a mano»', async () => {
+    const [t05, ed, t10] = await Promise.all(['../ficha-personaje/js/05-estados-y-botonera.js', 'ficha-editor.js', '../ficha-personaje/js/10-habilidades-pasivas-e-items.js'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
+    cierto(/FichaLupa\.jobCostoDe\(x, S\.meta\)/.test(t05) && /class="job-deuda"/.test(t05) && /los va recuperando con los próximos que gane/.test(t05));
+    cierto(/editing\.draft\.jobCostoAMano = true/.test(ed) && /FichaLupa\.jobCostoDe\(x, S\.meta\)/.test(ed));
+    cierto(/const job = jobCostoDe\(nueva\)/.test(t10));
   });
 })();
 

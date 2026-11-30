@@ -191,8 +191,9 @@ function agregarHabClase(claseId, habId){
   const base = habsDelPool(claseId).find(h => h.id === habId);
   if(!base) return;
   if(S.habilidades.some(x => claveHabClase(x) === base.id)){ toast(`${base.nombre} ya está en tu pool`); return; }
-  const job = esCustomPool ? HAB_JOB_CUSTOM : HAB_JOB_CLASE;
-  S.habilidades.push(habDeClase(claseId, habId));
+  const nueva = habDeClase(claseId, habId);
+  S.habilidades.push(nueva);
+  const job = jobCostoDe(nueva);   // 💼 según la clase del personaje (comun/clases-personaje.js)
   $('#scrim-hab-clase').classList.remove('open');
   renderList('habilidades');
   refresh();

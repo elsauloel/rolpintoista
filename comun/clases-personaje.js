@@ -54,5 +54,46 @@ const ClasesPj = (() => {
     meta.clasesExtra = antes.filter(x => x !== id);
     return antes.length !== meta.clasesExtra.length;
   }
-  return {COSTO_DESBLOQUEO, lista, nombre, principal, nombrePrincipal, extras, jobDesbloqueos, esSuya, reconocer, elegir, desbloquear, sacar};
+  /* ---------- 💼 Cuánto Job cuesta una habilidad (paso 2, 2026-11-30) ----------
+     De tu clase principal o de una desbloqueada: 1. De otra clase o de Misceláneas: 2. Sin clase elegida todavía: 1 (con aviso en la cabecera).
+     Las que no son de ninguna clase (propias, el pool custom, las de creep) siguen con lo que tienen guardado (2). Se calcula solo, según la
+     clase de hoy: si cambia la clase o se desbloquea una, el costo se acomoda. `jobCostoAMano` (lo escribió alguien en el editor): manda eso. */
+  const COSTO_PROPIA = 2, COSTO_OTRA = 2;
+  let skillAClase = null;
+  function claseDeHab(h){
+    if(!h || typeof CLASES_SKILLS === 'undefined') return '';
+    if(!skillAClase){ skillAClase = new Map(); CLASES_SKILLS.forEach(c => (c.habilidades || []).forEach(x => skillAClase.set(x.id, c.id))); }
+    if(h.habClaseId && skillAClase.has(h.habClaseId)) return skillAClase.get(h.habClaseId);
+    const n = norm(h.habClase), c = n && CLASES_SKILLS.find(x => norm(x.nombre) === n || x.id === n);
+    return c ? c.id : '';
+  }
+  const guardado = h => (h.jobCosto === undefined || h.jobCosto === null || h.jobCosto === '') ? 1 : Math.max(0, Number(h.jobCosto) || 0);
+  // → {costo, motivo, clase}: motivo 'tuya' | 'desbloqueada' | 'otra' | 'miscelaneas' | 'sin-clase' | 'propia' | 'a-mano' | 'sin-job'
+  function jobHab(meta, h){
+    if(!h || h.job === false) return {costo: 0, motivo: 'sin-job', clase: ''};
+    const clase = claseDeHab(h);
+    if(h.jobCostoAMano) return {costo: guardado(h), motivo: 'a-mano', clase};
+    if(!clase) return {costo: guardado(h), motivo: 'propia', clase};
+    if(clase === 'miscelaneas') return {costo: COSTO_OTRA, motivo: 'miscelaneas', clase};
+    if(!principal(meta)) return {costo: 1, motivo: 'sin-clase', clase};
+    if(principal(meta) === clase) return {costo: 1, motivo: 'tuya', clase};
+    if(extras(meta).includes(clase)) return {costo: 1, motivo: 'desbloqueada', clase};
+    return {costo: COSTO_OTRA, motivo: 'otra', clase};
+  }
+  // El porqué, para leer: «1 punto · es de tu clase», «2 puntos · es de otra clase (la tuya es Asalto)»…
+  function jobHabTxt(meta, h){
+    const r = jobHab(meta, h), pts = `${r.costo} punto${r.costo === 1 ? '' : 's'}`, cn = r.clase === 'miscelaneas' ? 'Misceláneas' : nombre(r.clase);
+    return {costo: r.costo, motivo: r.motivo, texto: ({
+      'sin-job': 'No (no se compró con Job)',
+      'a-mano': `${pts} · puesto a mano`,
+      'propia': `${pts} · es propia`,
+      'miscelaneas': `${pts} · Misceláneas no es de ninguna clase`,
+      'sin-clase': `${pts} · todavía no elegiste tu clase`,
+      'tuya': `${pts} · es de tu clase`,
+      'desbloqueada': `${pts} · es de ${cn}, que desbloqueaste`,
+      'otra': `${pts} · es de otra clase (${cn}; la tuya es ${nombrePrincipal(meta)})`,
+    })[r.motivo]};
+  }
+  return {COSTO_DESBLOQUEO, COSTO_PROPIA, COSTO_OTRA, lista, nombre, principal, nombrePrincipal, extras, jobDesbloqueos, esSuya, reconocer, elegir,
+    desbloquear, sacar, claseDeHab, jobHab, jobHabTxt};
 })();

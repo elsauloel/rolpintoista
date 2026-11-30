@@ -80,6 +80,9 @@
   servía»): arranca con qué hacés y qué efecto puntual tiene, corto y concreto (ejemplo del dueño: «Le echás una mala sombra a alguien dentro de
   tu Rango. Los personajes a su alrededor deben resistir para no perder 1 lugar en el orden de turnos.»); recién después, cómo se resiste, cuánto
   dura y lo demás (y las minucias, al detalle).
+  Versión que le gustó («así me gusta mucho»): «Los rivales pegados a quien tenga Mala sombra resisten al empezar cada ronda o bajan 1 lugar en
+  el orden de turnos. Se la ponés a cualquiera dentro de tu Rango (un aliado, vos o un rival) y dura 2 turnos.» + 📋 Detalle: quién se resiste
+  con qué, el empate, lo ⚙ automatizado. El costo no se repite en el texto (ya está en «Costo»).
 
 - **La Percepción siempre incierta** (2026-11-11, dueño: «que no se sepa bien para qué estás tirando… no importa si es el máster o un jugador»):
   todo cartel que pide Percepción nombra solo a quien percibe con una frase incierta («Fulano siente un movimiento extraño…»,

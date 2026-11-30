@@ -3968,3 +3968,11 @@ Probado con clics: un personaje en Sigilo (normal y con 🦶 Mover libre), un cr
 - Una **invocación** escondida (la Abeja en Sigilo) fuera de su turno.
 - El GM con el **👁 prendido** en ese momento: lee la de siempre («⏱ … actúa fuera de su turno: se mueve»).
 - Un creep **tras la niebla** (sin Sigilo) movido por el GM fuera de su turno: a los jugadores no les llega nada.
+
+## 👑 «Es el turno del GM» (2026-11-30, P425) — lo que falta con clics
+
+Probado: ▶ Iniciar combate y ▶ Siguiente (dos rondas) con un creep a la vista, uno sin conocer tras la niebla, uno conocido en Sigilo y un personaje en
+Sigilo, mirando la tabla, la Crónica y la Mesa del GM y del Jugador 1. Falta: la demora con ▼ cuando el que sigue es un escondido, ↩ Volver de un turno
+libre a un escondido, ⏭ Pasar de ronda cuando el primero es un escondido, un token o una fila que ocultó el GM (🙈), una invocación escondida, y el GM con
+👁 Revelar lo oculto prendido (tiene que ver el nombre del personaje escondido).
+

@@ -95,7 +95,8 @@ function noVistoDecidir(clave, texto, mantenimiento){
     ms = Date.now(); noVistoLlegada.set(clave, ms);
     if(noVistoLlegada.size > 800) [...noVistoLlegada.keys()].slice(0, 300).forEach(k => noVistoLlegada.delete(k));
   }
-  const dec = NoVisto.decidir(texto, noVistoContexto(ms, mantenimiento));
+  // 👑 (P425) «Es el turno de <creep>»: un creep que esta pantalla ya conoce se nombra aunque ahora no se lo vea (está en su tabla de turnos).
+  const dec = NoVisto.decidir(texto, NoVisto.permitirTurno(noVistoContexto(ms, mantenimiento), texto));
   dec.firme = dec.modo === 'ver' || Date.now() - ms >= NO_VISTO_ESPERA_MS;
   return dec;
 }

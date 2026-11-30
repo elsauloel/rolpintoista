@@ -4174,3 +4174,24 @@ Programado a pedido del dueño (cola, «Un escondido que se mueve fuera de su tu
    **Recomendación:** así por ahora (no lo pidió); si se quiere lo mismo, se suma con el mismo mecanismo.
 
 **Dueño (2026-11-30):** «pasarla al final» (de la cola).
+
+
+### P425 — 👑 «Es el turno del GM»: lo que se eligió (2026-11-30, Claude, al hacer la cola «Es el turno del GM cuando los jugadores no saben de qué creep es el turno»)
+
+Una sola regla para la Crónica, la Mesa y la tabla de turnos (`OrdenTurnos.turnoComo` / `turnoTexto`), en **todos** los turnos (▶ Siguiente, ▶ Iniciar
+combate, ⏭ Pasar de ronda, la demora con ▼ y la vuelta de un turno libre). Se eligió lo recomendado:
+1. **Un creep que los jugadores no conocen** (tras la niebla sin haberlo visto nunca) **o un token / una fila que ocultó el GM** → «Es el turno del GM»,
+   sin decir por qué ni cuál. **Alternativa:** «Es el turno de alguien» (dice menos que es del GM, pero suena a personaje).
+2. **Un creep que ya conocen, aunque ahora esté escondido** (Sigilo, niebla, nube) → «Es el turno de <creep>» en todos lados (su fila sigue en la tabla
+   desde el 2026-10-09). La Mesa y la Crónica ya no lo cambian por «🎭 Alguien está realizando una acción incierta» en esa frase (`NoVisto.permitirTurno`).
+   **Alternativa:** «Es el turno del GM» también ahí.
+3. **Un personaje escondido** → sus aliados lo ven normal («Es el turno de Blanco J2»); el GM sin 👁 ve «Es el turno de alguien escondido» (como P407).
+   Lo del GM que ve a los jugadores en la tabla aunque estén escondidos es otra entrada de la cola (no se tocó).
+4. **La Mesa dice de quién es el turno en cada turno** (antes solo al iniciar el combate): una línea «▶ Es el turno de X» (con «Ronda N · » al empezar
+   la ronda); cuando unos lo ven y otros no, dos líneas marcadas (cada uno ve la suya). **Alternativa:** sin línea en la Mesa (solo Crónica y tabla).
+5. **La tarjeta de la Crónica** se titula igual («Es el turno de X», antes «Empieza el turno de X» con «Le toca a X.» abajo); la del propio jugador
+   sigue siendo la ventana «▶ Empieza tu turno».
+6. **La tabla**: si a quien le toca no está en la lista de esa pantalla, arriba de todo una fila «👑 Es el turno del GM» (o «… de alguien escondido»),
+   resaltada como la del turno; achicada, la cabecera dice lo mismo («⚔ Es el turno de X» con uno a la vista). No dice cuántos hay escondidos (es una sola
+   fila, siempre igual); lo que sí se nota es que pasan varios turnos seguidos del GM.
+

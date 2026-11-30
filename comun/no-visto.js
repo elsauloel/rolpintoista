@@ -68,6 +68,23 @@ const NoVisto = (() => {
     });
     return x;
   }
+  /* 👑 «Es el turno de X» (2026-11-30, P425): un creep que esa pantalla ya conoce se nombra en esa frase aunque no se lo vea ahora (lo ve en su tabla
+     de turnos). `permitirTurno(ctx, texto)` pasa de escondido a visible, para ese texto, a los conocidos que el texto nombra justo después de «Es el
+     turno de » (el nombre entero: «Liviano · Sangrador» lleva « · »). A uno que no conoce no se le permite (para él, «Es el turno del GM»). */
+  const TURNO_DE = 'es el turno de ';
+  function permitirTurno(ctx, texto){
+    const T = String(texto || '').toLowerCase();
+    if(!ctx || !T.includes(TURNO_DE)) return ctx;
+    const pasan = (ctx.escondidos || []).filter(e => {
+      if(!e.conocido) return false;
+      const q = TURNO_DE + String(e.nombre || '').toLowerCase();
+      let k = T.indexOf(q);
+      while(k >= 0){ if(!esLetra(String(texto)[k + q.length])) return true; k = T.indexOf(q, k + 1); }
+      return false;
+    });
+    if(!pasan.length) return ctx;
+    return {...ctx, escondidos: ctx.escondidos.filter(e => !pasan.includes(e)), visibles: [...(ctx.visibles || []), ...pasan.map(e => e.nombre)]};
+  }
   /* 🙈 Quién ve a quién (2026-11-23, dueño, sobre el inicio de turno de una rata escondida y envenenada: «a los rivales no les debería salir
      nada, a sus aliados sí»). UNA regla para todo lo que le pasa a alguien escondido (su inicio y su fin de turno, sus líneas de la Mesa, un
      duelo o un área oculta): lo ve su bando (un personaje o una invocación → los jugadores; un creep → el GM, que ve sus creeps siempre), el GM
@@ -285,6 +302,6 @@ const NoVisto = (() => {
   }
   // 📣 ¿Esta línea de la Mesa es de `nombre` (la escribe o lo nombra)? Para guardar los anuncios de un creep escondido hasta delatarlo (P264).
   const esDe =(nombre, quien, texto) => !!nombre && (String(quien || '').trim() === String(nombre).trim() || nombrados(String(texto || ''), [nombre]).length > 0);
-  return {ALGUIEN, INCIERTA, hallar, nubeCortaVista, esDe, finTurnoMarca, finTurnoListo, ocultoExplica, FIN_SIN_ORDEN_MS, FIN_TOPE_MS, FIN_LIBRE_TOPE_MS, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, barridoAire, barridoAireCuando, BARRIDO_AIRE_PREGUNTA, barridoAireLinea, golpeRevela, cartelDueloOculto, segTxt, cuentaOcultoTxt, cuentaOcultoChip, escondidoParaRival, estadoNube, NUBE_NOMBRE, fueraDeTurnoMover};
+  return {permitirTurno, ALGUIEN, INCIERTA, hallar, nubeCortaVista, esDe, finTurnoMarca, finTurnoListo, ocultoExplica, FIN_SIN_ORDEN_MS, FIN_TOPE_MS, FIN_LIBRE_TOPE_MS, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, barridoAire, barridoAireCuando, BARRIDO_AIRE_PREGUNTA, barridoAireLinea, golpeRevela, cartelDueloOculto, segTxt, cuentaOcultoTxt, cuentaOcultoChip, escondidoParaRival, estadoNube, NUBE_NOMBRE, fueraDeTurnoMover};
 })();
 if(typeof window !== 'undefined') window.NoVisto = NoVisto;

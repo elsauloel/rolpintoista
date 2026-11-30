@@ -1088,6 +1088,10 @@ versión parecida en más de una, es candidato a juntar.
 - **`orden-turnos.js`, guardar sin pisar** (2026-11-29): `OrdenTurnos.mezclarGuardado(base, mio, serv, {claves})` → `{datos, choques}`: lo que esta
   pantalla no tocó queda como en Firebase; los objetos clave por clave; `orden` fila por fila (por id; sumadas y sacadas de las dos); `turno` por
   QUIÉN lo tiene. Base null = solo cuentan `claves`. `OrdenTurnos.estable(v)` (JSON con las claves ordenadas). Lo usa `guardarIniciativa` (js/04).
+- **`orden-turnos.js`, de quién es el turno** (2026-11-30, P425): `OrdenTurnos.turnoComo({tipo, conocido, ocultoGM, escondido})` → 'nombre' | 'gm' |
+  'escondido' (cómo se le dice a quien NO lo ve) y `turnoTexto({como, nombre})` → «Es el turno de X» / «Es el turno del GM» / «Es el turno de alguien
+  escondido» (`TURNO_GM`, `TURNO_ESCONDIDO`). **El único texto del turno** para la Crónica, la Mesa y la tabla (vtt-hexgrid/js/04). En `no-visto.js`,
+  `NoVisto.permitirTurno(ctx, texto)`: un creep conocido nombrado tras «Es el turno de » cuenta como visible para ese texto (js/29).
 - **`orden-turnos.js`, ▶ Iniciar combate** (2026-11-20): `OrdenTurnos.enCurso(ini, modo)`, `marcasAlOrdenar(ini, modo)` (lo que guarda Ordenar),
   `porIniciar(ini)` (¿se muestra el botón?), `primero(orden, fuera)` (el primero que puede jugar) y `SIN_INICIAR`. Lo usa el mapa (js/04, js/86).
 - **`tokens-auto.js`, token suelto paso a paso** (2026-11-23): `sueltoNorm` devuelve además `{iniciativa, conVida, hpMax}`; `sueltoCampos(n, t0)` →

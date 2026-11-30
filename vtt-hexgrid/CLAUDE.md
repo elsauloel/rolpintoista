@@ -502,6 +502,14 @@ línea que se ejecuta **al cargar** (no adentro de una función) solo puede usar
   🦶 Mover libre, js/06), un personaje o invocación escondido publica con `fueraDeTurnoEscondidoMesa` las líneas de `NoVisto.fueraDeTurnoMover`:
   `oculta-pj:recordatorio` (la de siempre, para sus aliados y el GM con 👁; con Mover libre, ninguna) y `sinoculta-pj:recordatorio` («🦶 X se movió
   fuera de su turno (escondido)», para el GM con el ojo apagado), sin casilla. El cartel solo-GM con «Entendido» sigue. Un creep escondido: nada.
+- **👑 «Es el turno del GM»** (2026-11-30, cola, P425; js/04): `turnoDeQuien(id, fila)` → {nombre, esc, todos, rivales, igual} (textos de
+  `OrdenTurnos.turnoComo/turnoTexto`): lo usan ▶ Siguiente (y ⏭ Pasar de ronda), ▶ Iniciar combate, la demora con ▼ y la vuelta de un turno libre para
+  el título de la tarjeta («Es el turno de X», marcada `escondido` si lo está) y la tarjeta aparte para los que no lo ven (`titRivales` = `rivales`,
+  siempre que esté escondido). `turnoMesa(q, pre, post)` deja en la Mesa, en cada turno, «▶ Es el turno de X» (una línea; o `oculta-<tipo>` con el
+  nombre y `sinoculta-<tipo>` con el texto de los que no lo ven). La tabla (`renderIniciativa`): si el que juega no está en la lista de esta pantalla,
+  `iniTurnoAusente` pone arriba la fila `.ini-turno-ausente` «👑 Es el turno del GM» (al GM, «… de alguien escondido» para un personaje que no ve); la
+  cabecera achicada dice lo mismo. js/29: `noVistoDecidir` pasa el contexto por `NoVisto.permitirTurno`, así «Es el turno de <creep conocido>» no se
+  vuelve «acción incierta». Probado con clics en «Prueba · General»; lo que falta, en `docs/pruebas-en-el-mapa.md`.
 - **🧰 Caja de herramientas** (`#toolkit`, `HERRAMIENTAS`, `renderToolkit`):
   barra vertical escondida a la izquierda del mapa; la pestaña del borde la
   abre y cierra deslizándola (abierta o no se recuerda en `localStorage`

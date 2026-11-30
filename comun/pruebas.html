@@ -85,7 +85,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261127unico2"></script>
 <script src="ficha-acciones.js?v=20261129ataqhab"></script>
-<script src="orden-turnos.js?v=20261129guardar"></script>
+<script src="orden-turnos.js?v=20261130turnogm"></script>
 <script src="ficha-mantenimiento.js?v=20261128sinmarca"></script>
 <script src="estado-preguntas.js"></script>
 <script src="asistente-estado.js"></script>
@@ -138,7 +138,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="editar-item.js"></script>
 <script src="asistente-personaje.js"></script>
 <script src="buscar-estados.js"></script>
-<script src="no-visto.js?v=20261130fuera"></script>
+<script src="no-visto.js?v=20261130turnogm2"></script>
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261129chats"></script>
@@ -3654,7 +3654,7 @@ prueba('💾 Guardar el orden de turnos sin pisar lo que cambió otra pantalla (
   cierto(/fbDb\.runTransaction\(async t => \{/.test(t04) && /OrdenTurnos\.mezclarGuardado\(base, mio, serv, \{claves\}\)/.test(t04) && (t04.match(/rutaMapaEstado\('iniciativa'\)\)\)\.set\(/g) || []).length === 0, 'guardarIniciativa: transacción con la mezcla (ningún set entero)');
   cierto(otros.every(t => !/rutaMapaEstado\('iniciativa'\)\)\)\.set\(/.test(t)), 'nadie más escribe el documento entero');
   cierto(/\{si: serv => !\(serv && serv\.iniciado === true\)\}/.test(t04) && /if\(g === null\)\{ toast\('El combate ya estaba iniciado'\); return; \}/.test(t04), 'Iniciar combate: una sola vez');
-  cierto(/turno de\$\{quienTxt === 'el GM'/.test(t04), 'la Mesa nombra siempre al primero (o «del GM»)');
+  cierto(/turnoMesa\(quien, 'Empieza el combate · ', ' · todos arrancan con los No2 llenos'\);/.test(t04), 'la Mesa nombra siempre al primero (o «del GM»), con el texto común (P425)');
 });
 prueba('⚖ El sobrepeso cambia en combate: el número se ajusta en el momento y el orden recién al pasar de ronda (2026-11-23, P312 y P313)', () => {
   const C = OrdenTurnos.cambiarValor, ids = r => r.orden.map(o => o.id).join('');
@@ -11540,6 +11540,38 @@ grupo('🥷 Un escondido que se aleja no le da ataque de oportunidad a quien no 
   });
 })();
 
+grupo('👑 «Es el turno del GM» cuando los jugadores no saben de qué creep es el turno (comun/orden-turnos.js, comun/no-visto.js, vtt-hexgrid/js/04, js/29; P425)');
+(() => {
+  const C = OrdenTurnos.turnoComo, T = OrdenTurnos.turnoTexto;
+  prueba('a quien no lo ve: un creep conocido se nombra; uno sin conocer, «del GM»; un token o una fila que ocultó el GM, «del GM»; un personaje escondido, «de alguien escondido»', () => {
+    igual([C({tipo: 'creep', conocido: true}), C({tipo: 'creep', conocido: false}), C({tipo: 'creep', conocido: true, ocultoGM: true}),
+      C({tipo: 'pj', escondido: true}), C({tipo: 'pj'}), C({tipo: 'pj', escondido: true, ocultoGM: true}), C()],
+      ['nombre', 'gm', 'gm', 'escondido', 'nombre', 'gm', 'nombre']);
+  });
+  prueba('los textos: «Es el turno de X», «Es el turno del GM», «Es el turno de alguien escondido» (sin nombre, «del GM»)', () => {
+    igual([T({como: 'nombre', nombre: 'Rata 1'}), T({como: 'gm', nombre: 'Rata 1'}), T({como: 'escondido', nombre: 'Blanco J1'}), T({como: 'nombre', nombre: ' '}), T()],
+      ['Es el turno de Rata 1', 'Es el turno del GM', 'Es el turno de alguien escondido', 'Es el turno del GM', 'Es el turno del GM']);
+    cierto(!/niebla|sigilo|ocult|escondid/i.test(T({como: 'gm', nombre: 'Rata'})), 'el del GM no dice por qué');
+  });
+  prueba('«Es el turno de <creep>»: a un creep conocido se lo nombra aunque no se lo vea; a uno sin conocer, nunca (Mesa y Crónica)', () => {
+    const ctx = {escondidos: [{nombre: 'Liviano · Sangrador', conocido: true}, {nombre: 'Lobo', conocido: false}, {nombre: 'Rata', conocido: true}], visibles: ['Blanco J1']};
+    const P = NoVisto.permitirTurno, D = t => NoVisto.decidir(t, P(ctx, t)).modo;
+    igual([D('▶ Es el turno de Liviano · Sangrador'), D('▶ Ronda 2 · Es el turno de Liviano · Sangrador'), D('Ronda 1 · Empieza el combate · Es el turno de Rata · todos arrancan'),
+      D('▶ Es el turno de Lobo'), D('Rata usó Polvareda'), D('Es el turno de Ratatouille')], ['ver', 'ver', 'ver', 'nada', 'incierta', 'ver']);
+    igual(NoVisto.decidir('▶ Es el turno de Rata', ctx).modo, 'incierta');   // sin el permiso, como antes
+    igual([P(ctx, 'Es el turno del GM'), P(null, 'Es el turno de Rata')], [ctx, null]);
+    igual(ctx.escondidos.length, 3);   // no toca el original
+  });
+  prueba('en el código: el mapa usa la función común en la Crónica, la Mesa y la tabla, en todos los turnos', async () => {
+    const [t04, t29] = await Promise.all(['04-mantenimiento-e-iniciativa', '29-accion-incierta'].map(n => fetch(`../vtt-hexgrid/js/${n}.js`, {cache: 'no-store'}).then(r => r.text())));
+    cierto(/function turnoDeQuien\(id, fila\)\{[\s\S]{0,900}OrdenTurnos\.turnoComo\(/.test(t04), 'turnoDeQuien');
+    cierto(/if\(tSig\) turnoMesa\(quien, tituloRonda\);/.test(t04) && /titRivales: escSig \? `\$\{tituloRonda\}\$\{quien\.rivales\}` : ''/.test(t04), '▶ Siguiente: Mesa y tarjeta aparte, en todos los turnos');
+    cierto(/oculta-\$\{q\.tipo\}:recordatorio/.test(t04) && /sinoculta-\$\{q\.tipo\}:recordatorio/.test(t04), 'la Mesa: una línea para cada lado');
+    cierto(/function iniTurnoAusente\(visibles\)/.test(t04) && /filaAusente/.test(t04), 'la tabla');
+    cierto(/NoVisto\.permitirTurno\(noVistoContexto\(ms, mantenimiento\), texto\)/.test(t29), 'js/29: el creep conocido se nombra');
+    cierto(!/Le toca a \$\{nomSig\}/.test(t04) && !/: turno de \$\{nomSigV\}/.test(t04), 'sin los textos viejos');
+  });
+})();
 grupo('🦶 Un escondido que se mueve fuera de su turno: línea en la Mesa para el GM, sin decir dónde; un creep escondido, nada (comun/no-visto.js, vtt-hexgrid/js/04, js/06, js/29)');
 (() => {
   const f = o => NoVisto.fueraDeTurnoMover(o);

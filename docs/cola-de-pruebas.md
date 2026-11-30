@@ -3563,11 +3563,17 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **✅ hecho (2026-11-30, decidida: queda así) — 🩺 Responder P324: «Cómo quedó el grupo» muestra al escondido al GM con el ojo apagado** (dueño, 2026-11-24:
   «anotá lo anterior en la cola»). Recomendación: dejarlo así (sirve para acomodar estados de todo el grupo y no dice dónde está).
 
-- **⬜ en cola — 👑 «Es el turno del GM» cuando los jugadores no saben de qué creep es el turno** (dueño, 2026-11-24): al iniciar el combate, es
+- **✅ hecho (2026-11-30) — 👑 «Es el turno del GM» cuando los jugadores no saben de qué creep es el turno** (dueño, 2026-11-24): al iniciar el combate, es
   probable que los jugadores no vean muchos creeps en la lista de turnos (tras la niebla, u ocultos). Cuando le toca a uno que los jugadores no
   ven (sea por la niebla o porque está escondido; no tienen por qué saber cuál de los dos), el aviso de turno / la tabla tiene que decir **«Es el
   turno del GM»**. Si el creep ya está revelado en la tabla: «Es el turno de <creep>». Revisar qué muestra hoy (la tabla, el aviso de «le toca a…»,
   la Crónica) y ajustarlo.
+  **Hecho (2026-11-30, P425):** una sola regla (`OrdenTurnos.turnoComo/turnoTexto`, comun/orden-turnos.js) para la Crónica, la Mesa y la tabla, en todos
+  los turnos. A quien no ve al que juega: un creep que no conocen (o un token que ocultó el GM) → «Es el turno del GM»; uno que ya conocen, aunque esté
+  escondido → «Es el turno de <creep>»; un personaje escondido, para el GM sin 👁 → «… de alguien escondido» (sus aliados lo ven normal). La Mesa ahora
+  dice de quién es el turno en cada turno; la tabla suma arriba la fila «👑 Es el turno del GM» si el que juega no está en la lista. Probado con clics en
+  «Prueba · General» (GM y Jugador 1, niebla prendida): Warrior a la vista, Rango sin conocer tras la niebla (del GM), Liviano en Sigilo ya conocido
+  (con su nombre) y Blanco J2 en Sigilo (para el GM, «alguien escondido»; para J1, su nombre), dos rondas. Lo que falta: `docs/pruebas-en-el-mapa.md`.
 
 - **⬜ en cola — 👑 El GM siempre ve a los jugadores en la tabla de turnos, aunque estén escondidos** (dueño, 2026-11-24): «el GM nunca deja de
   ver los nombres de los jugadores en la tabla, porque el GM sí sabe lo que está pasando. Esconderlos de la tabla de turnos es solamente creeps

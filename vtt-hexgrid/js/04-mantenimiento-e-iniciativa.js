@@ -424,17 +424,19 @@ async function iniciativaDemorarTurno(orden, demoradoId, sigId){
   if(!await guardarIniciativa({orden: ordenSerial(orden), turno: iniciativa.turno, paso: pasoFin + 1, empezados})) return;
   const publico = id => { const t = tokens.get(id), o = orden.find(x => x.id === id); return !!t && !t.oculto && !(o && o.oculto) && (t.tipo === 'creep' ? creepConocido(t) : !enSigilo(t)); };
   const nomDem = publico(demoradoId) ? nombreDe(tokens.get(demoradoId)) : '', nomSig = publico(sigId) ? nombreDe(tokens.get(sigId)) : '';
-  mesaLinea(`⏬ ${nomDem || 'Alguien'} demora su turno: ${nomSig ? `le toca a ${nomSig}` : 'le toca al siguiente'} y ${nomDem ? nomDem + ' juega' : 'juega'} justo después`, 'recordatorio');
-  // 🙈 (2026-11-23) Si al que le toca está escondido: su tarjeta, con su nombre, solo para los que lo ven (js/29); a los demás, la de siempre sin él.
-  const escSig = escondidoDe(sigId), nomSigV = escSig ? nombreDe(tokens.get(sigId)) : nomSig;
+  mesaLinea(`⏬ ${nomDem || 'Alguien'} demora su turno y juega justo después`, 'recordatorio');
+  // 🙈 (2026-11-23) Si al que le toca está escondido: su tarjeta, con su nombre, solo para los que lo ven (js/29); a los demás, la suya aparte.
+  // 👑 (P425) De quién es el turno ahora, con el texto de siempre (turnoDeQuien).
+  const quien = turnoDeQuien(sigId), escSig = quien.esc, nomSigV = escSig ? nombreDe(tokens.get(sigId)) : nomSig;
+  turnoMesa(quien);
   const linDem = n => `${nomDem || 'Alguien'} demora su turno: juega justo después${n ? ` de ${n}` : ''}.`;
-  const tarjeta = momentoAbrir({tipo: 'turno', icono: '⏬', titulo: nomSigV ? `Empieza el turno de ${nomSigV}` : 'Pasa el turno', estado: 'listo',
+  const tarjeta = momentoAbrir({tipo: 'turno', icono: '⏬', titulo: tokens.get(sigId) ? quien.todos : 'Pasa el turno', estado: 'listo',
     datos: {lineas: [linDem(nomSigV)], ...(escSig ? {escondido: escSig} : {})}});
   const lineasZonas = turnoMarcar(await zonasDelQueLaTiro(sigId, null), sigId, escSig);   // P172: sus zonas, un turno menos (js/07)
   const pendiente = await inicioTurnoPendiente(sigId, `${mapaFin}:${pasoFin + 1}`);
   const lineasInicio = !pendiente ? await inicioDeTurno(sigId, `${mapaFin}:${pasoFin + 1}`) : turnoMarcar([], sigId, escSig);
   await turnoTarjetasAbrir(tarjeta, {tokenId: sigId, escondido: escSig}, [lineasZonas, turnoMarcar(lineasInicio, sigId, escSig)],
-    {icono: '⏬', titRivales: escSig ? 'Pasa el turno' : '', preRivales: [linDem('')]});
+    {icono: '⏬', titRivales: escSig ? quien.rivales : '', preRivales: [linDem('')]});
 }
 
 // Suma de los modificadores de un stat de un creep (equipo puesto, arma y estados activos): mismo criterio que gm-tools.
@@ -631,11 +633,13 @@ async function iniciativaSiguiente(o){
   // A quién se nombra (2026-10-09): un creep, si los jugadores ya lo conocen (js/29); un personaje, si no está en sigilo.
   const publico = (o, t) => !!t && !t.oculto && !(o && o.oculto) && (t.tipo === 'creep' ? creepConocido(t) : !enSigilo(t));
   // 🙈 (2026-11-23) Si al que le toca está escondido, su tarjeta lo nombra igual y va marcada: la ven solo los que lo ven (su bando, el GM con 👁).
-  const escSig = sig.id ? escondidoDe(sig.id, sig) : null;
+  // 👑 (2026-11-30, P425) A los que no lo ven les llega aparte «Es el turno del GM» (o «de <creep>», si ya lo conocen), en todos los turnos.
+  const quien = turnoDeQuien(sig.id, sig), escSig = sig.id ? quien.esc : null;
   const nomSig = tSig && (escSig || publico(sig, tSig)) ? nombreDe(tSig) : '';
   const tituloRonda = nuevaRonda ? `Ronda ${ronda} · ` : '';
-  const tarjeta = momentoAbrir({tipo: 'turno', icono: '▶', titulo: `${tituloRonda}${nomSig ? `Empieza el turno de ${nomSig}` : 'Pasa el turno'}`,
-    estado: 'listo', datos: {lineas: [nomSig ? `Le toca a ${nomSig}${o.a ? ' (se lo dio el GM)' : ''}.` : 'Sigue el orden de turnos.'], ...(sig.id ? {tokenId: sig.id} : {}), ...(escSig ? {escondido: escSig} : {})}});
+  const tarjeta = momentoAbrir({tipo: 'turno', icono: '▶', titulo: `${tituloRonda}${tSig ? quien.todos : 'Pasa el turno'}`,
+    estado: 'listo', datos: {lineas: o.a ? ['Se lo dio el GM.'] : [], ...(sig.id ? {tokenId: sig.id} : {}), ...(escSig ? {escondido: escSig} : {})}});
+  if(tSig) turnoMesa(quien, tituloRonda);
   const grupos = [];   // cada uno, las líneas de un token (turnoMarcar) o sueltas (de todos)
   const suelta = l => turnoMarcar(l, '', null);
   if(termina && !terminaRepetido) grupos.push(await finDeTurno(termina.id, `${mapaFin}:${pasoFin}`));
@@ -683,7 +687,7 @@ async function iniciativaSiguiente(o){
     grupos.unshift(suelta([...ordenRonda.lineas]));
   }
   await turnoTarjetasAbrir(tarjeta, escSig ? {tokenId: sig.id, escondido: escSig} : {tokenId: sig.id}, grupos,
-    {titRivales: escSig && nuevaRonda ? `Ronda ${ronda} · Pasa el turno` : ''});
+    {titRivales: escSig ? `${tituloRonda}${quien.rivales}` : ''});
 }
 /* ▶ INICIAR COMBATE (dueño, 2026-11-20: «al empezar un combate todos empiezan con los nitros llenos y el primero en la lista de iniciativa es como si
    fuera su turno… se tira iniciativa y al apretar Ordenar al GM le aparezca un botón ahí en el menú de iniciativa que diga Iniciar combate, y ahí se
@@ -782,18 +786,13 @@ async function iniciativaIniciarCombate(){
     if(g === null){ toast('El combate ya estaba iniciado'); return; }
     if(!g){ toast('No se pudo iniciar el combate (no se guardó el orden de turnos) — probá de nuevo'); return; }
     listo = true;
-    const tSig = tokens.get(sig.id);
-    const publico = !!tSig && !tSig.oculto && !sig.oculto && (tSig.tipo === 'creep' ? creepConocido(tSig) : !enSigilo(tSig));
-    const nomSig = publico ? nombreDe(tSig) : '';
-    // 💾 (2026-11-29) La Mesa dice siempre de quién es el primer turno: si no se lo puede nombrar, un creep (o un token que el GM ocultó) es «del GM»
-    // y un personaje escondido, «de alguien escondido» (P407).
-    const quienTxt = nomSig || (!tSig || tSig.tipo === 'creep' || tSig.oculto || sig.oculto ? 'el GM' : 'alguien escondido');
-    const titulo = `▶ Empieza el combate: turno de${quienTxt === 'el GM' ? 'l GM' : ' ' + quienTxt}`;
-    try{ mesaLinea(`${titulo} · todos arrancan con los No2 llenos`, 'recordatorio'); }catch(e){}
-    // 🙈 (2026-11-23) El primero escondido: su tarjeta, con su nombre, solo para los que lo ven (js/29); a los demás, «Empieza el combate» sin él.
-    const escSig = escondidoDe(sig.id, sig), nomSigV = escSig ? nombreDe(tSig) : nomSig, LLENOS = 'Todos los del orden de turnos arrancan con los No2 llenos.';
-    const tarjeta = momentoAbrir({tipo: 'turno', icono: '▶', titulo: `Ronda 1 · Empieza el combate${nomSigV ? `: turno de ${nomSigV}` : ''}`, estado: 'listo',
-      datos: {lineas: [LLENOS, nomSigV ? `Le toca a ${nomSigV}.` : 'Sigue el orden de turnos.'], ...(sig.id ? {tokenId: sig.id} : {}), ...(escSig ? {escondido: escSig} : {})}});
+    // 💾 (2026-11-29, P407) La Mesa dice siempre de quién es el primer turno; 👑 (2026-11-30, P425) con el mismo texto que todos los turnos
+    // (turnoDeQuien): a los que no lo ven, «Es el turno del GM» (o «de alguien escondido», un personaje para el GM que no lo ve).
+    const quien = turnoDeQuien(sig.id, sig), escSig = quien.esc, LLENOS = 'Todos los del orden de turnos arrancan con los No2 llenos.';
+    turnoMesa(quien, 'Empieza el combate · ', ' · todos arrancan con los No2 llenos');
+    // 🙈 (2026-11-23) El primero escondido: su tarjeta, con su nombre, solo para los que lo ven (js/29); a los demás, la suya aparte.
+    const tarjeta = momentoAbrir({tipo: 'turno', icono: '▶', titulo: `Ronda 1 · Empieza el combate · ${quien.todos}`, estado: 'listo',
+      datos: {lineas: [LLENOS], ...(sig.id ? {tokenId: sig.id} : {}), ...(escSig ? {escondido: escSig} : {})}});
     // El turno del primero, como con ▶ Siguiente (sin lógica nueva).
     const clave = `${mapa}:${paso}`;
     const lineasZonas = turnoMarcar(await zonasDelQueLaTiro(sig.id, null), sig.id, escSig);
@@ -801,7 +800,7 @@ async function iniciativaIniciarCombate(){
     const lineasInicio = turnoMarcar(pendiente ? [] : await inicioDeTurno(sig.id, clave), sig.id, escSig);
     const mareos = typeof mareoRevisar === 'function' ? await mareoRevisar({empieza: sig.id}).catch(err => { console.error('Mareo de invocación:', err); return []; }) : [];   // 😵 js/135
     await turnoTarjetasAbrir(tarjeta, {tokenId: sig.id, escondido: escSig}, [lineasZonas, lineasInicio, ...mareos],
-      {pre: [LLENOS], titRivales: escSig ? 'Ronda 1 · Empieza el combate' : '', preRivales: [LLENOS, 'Sigue el orden de turnos.']});
+      {pre: [LLENOS], titRivales: escSig ? `Ronda 1 · Empieza el combate · ${quien.rivales}` : '', preRivales: [LLENOS]});
   }catch(err){ console.error('Iniciar combate:', err); toast(listo ? 'El combate se inició, pero falló el inicio del turno del primero — mirá la consola' : 'No se pudo iniciar el combate — probá de nuevo (el botón sigue ahí)'); }
   finally{ iniciandoCombate = false; iniciandoTxt = ''; renderIniciativa(); }
 }
@@ -880,8 +879,12 @@ async function iniciativaVolverDeLibre(){
   const esc = escondidoDe(iniciativa.orden[k].id, iniciativa.orden[k]);
   const libreTarjeta = (nombre, marca) => momentoAbrir({tipo: 'turno', icono: '↩', titulo: nombre ? `Vuelve el turno de ${nombre}` : 'Termina el turno libre', estado: 'listo',
     datos: {lineas: [nombre ? `Terminó el turno libre: sigue el turno de ${nombre}.` : 'Terminó el turno libre: sigue el orden de turnos.'], ...(marca || {})}});
-  if(esc){ libreTarjeta(nombreDe(t), {escondido: esc}); libreTarjeta('', {sinEscondido: esc}); }
+  // 👑 (P425) Y en la Mesa, de quién es el turno ahora (a los que no lo ven, «Es el turno del GM»; su tarjeta lo dice también).
+  const quien = turnoDeQuien(iniciativa.orden[k].id, iniciativa.orden[k]);
+  if(esc){ libreTarjeta(nombreDe(t), {escondido: esc}); momentoAbrir({tipo: 'turno', icono: '↩', titulo: 'Termina el turno libre', estado: 'listo',
+    datos: {lineas: [`Terminó el turno libre. ${quien.rivales}.`], sinEscondido: esc}}); }
   else libreTarjeta(publico ? nombreDe(t) : '');
+  turnoMesa(quien, 'Termina el turno libre · ');
 }
 /* Termina el turno y pasa al final del orden (Degollar, dueño 2026-10-10): lo llama el duelo en el mapa del GM cuando se resuelve un ataque
    con `terminaTurno`. Si era su turno, el turno pasa al que quedó en su lugar y él ya cuenta como que jugó la ronda (no le vuelve a tocar al
@@ -1029,6 +1032,31 @@ function provocadoAvisar(t, estados){
       pasos: [{titulo: e.provocaDeNombre ? `Estás provocado por ${quien}` : 'Estás Provocado', texto: `${texto} ✋ Lo respeta quien juega (no lo frena el mapa).`}]}}), 600);
 }
 const inicioDeTurno = (tokenId, clave) => turnoDeToken(tokenId, clave, true);
+/* 👑 De quién es el turno (2026-11-30, cola «Es el turno del GM», P425): lo decide la pantalla que pasa el turno (la del GM, que sabe qué ven los
+   jugadores). → {nombre, esc, todos («Es el turno de X», para los que lo ven), rivales (para los que no lo ven: el mismo texto si es un creep que ya
+   conocen; «Es el turno del GM» si no lo conocen o el GM lo ocultó; «… de alguien escondido» si es un personaje escondido)}. Los textos:
+   OrdenTurnos.turnoComo / turnoTexto (comun/orden-turnos.js), los mismos que usa la tabla de turnos de cada pantalla. */
+function turnoDeQuien(id, fila){
+  const t = tokens.get(id);
+  if(!t) return {nombre: '', esc: null, todos: OrdenTurnos.TURNO_GM, rivales: OrdenTurnos.TURNO_GM, igual: true};
+  const f = fila || iniciativa.orden.find(x => x.id === id);
+  const tipo = t.tipo === 'creep' ? 'creep' : 'pj', nombre = nombreDe(t), esc = escondidoDe(id, f);
+  const ocultoGM = !!(t.oculto || (f && f.oculto));
+  const todos = OrdenTurnos.turnoTexto({como: 'nombre', nombre});
+  const rivales = esc || ocultoGM ? OrdenTurnos.turnoTexto({como: OrdenTurnos.turnoComo({tipo, conocido: tipo === 'creep' && creepConocido(t), ocultoGM, escondido: !!esc}), nombre}) : todos;
+  return {t, tipo, nombre, esc, todos, rivales, igual: rivales === todos};
+}
+// La línea de la Mesa: una sola si todos lo dicen igual; si no, la de los que lo ven (`oculta-…`, con el nombre) y la de los que no (`sinoculta-…`).
+function turnoMesa(q, pre, post){
+  if(typeof fbDb === 'undefined' || !fbDb || !fbUsuario || !fbMiembro || !q) return;
+  const txt = x => `▶ ${pre || ''}${x}${post || ''}`.slice(0, 400);
+  const lineas = q.igual || !q.t ? [{origen: txt(q.todos), desde: 'recordatorio'}]
+    : [{origen: txt(q.todos), desde: `oculta-${q.tipo}:recordatorio`}, {origen: txt(q.rivales), desde: `sinoculta-${q.tipo}:recordatorio`}];
+  const ficha = q.t ? String(q.t.fichaId || '').slice(0, 80) : '';
+  lineas.forEach(l => fbDb.collection(fbRutaCampana('tiradas')).add({uid: fbUsuario.uid, jugador: fbMiembro.nombre, quien: '', origen: l.origen,
+    formula: '', rolls: [], mod: 0, total: 0, desde: l.desde, ...(ficha && l.desde !== 'recordatorio' ? {ficha} : {}), cuando: firebase.firestore.FieldValue.serverTimestamp()})
+    .catch(err => console.error('No se pudo anotar en la Mesa de quién es el turno:', err)));
+}
 /* 🙈 Las líneas del cambio de turno, según quién ve a quién (2026-11-23, dueño: «a los rivales no les debería salir nada, a sus aliados sí»).
    `turnoMarcar(lineas, tokenId, esc)` deja dicho de quién son (y si está escondido); `turnoTarjetasAbrir(tarjeta, sigId, lineas)` reparte: la tarjeta de
    siempre lleva lo de los que se ven (y lo de sig, si sig es el escondido: va marcada `datos.escondido`, la ven solo los que lo ven); a los que no ven a
@@ -1346,6 +1374,16 @@ function invocacionAlOrdenLineas(e, r, sinMareo, invocador){
   ];
 }
 
+// 👑 (P425) ¿El que tiene el turno no está en la lista de esta pantalla? → el texto («Es el turno del GM» / «… de alguien escondido») o ''.
+// Solo con el combate en marcha (no antes de ▶ Iniciar combate) y fuera de un turno libre de alguien que se ve.
+function iniTurnoAusente(visibles){
+  if(!iniciativa.orden.length || OrdenTurnos.porIniciar(iniciativa) || (modoMapa !== 'combate' && iniciativa.iniciado !== true)) return '';
+  const id = iniciativa.libre ? iniciativa.libre.id : (iniciativa.orden[iniciativa.turno] || {}).id;
+  if(!id || visibles.some(x => x.o.id === id)) return '';
+  const t = tokens.get(id);
+  // Al GM solo se le esconde un personaje escondido (sin su 👁); a un jugador, cualquiera que no ve (un creep o un token que ocultó el GM).
+  return OrdenTurnos.turnoTexto({como: soyGM && t && t.tipo !== 'creep' ? 'escondido' : 'gm'});
+}
 function renderIniciativa(){
   mantBotonActualizar();   // ⟳ Pasar de ronda: solo sin lista de turnos en combate
   const caja = $('#iniciativa');
@@ -1373,8 +1411,11 @@ function renderIniciativa(){
   });
   // Minimizada, la cabecera dice de quién es el turno (dueño, 2026-10-11), si quien mira lo puede ver (si no, el título de siempre).
   const actual = visibles.find(x => x.i === iniciativa.turno), tActual = actual && tokens.get(actual.o.id);
+  // 👑 (2026-11-30, P425) Si a esta pantalla no le toca ver al que juega (un creep que los jugadores no ven o que el GM ocultó; un personaje
+  // escondido para el GM sin 👁), la tabla lo dice arriba, sin nombrarlo: «Es el turno del GM» (o «de alguien escondido»). Mismo texto que la Crónica.
+  const turnoAusente = iniTurnoAusente(visibles);
   const titulo = $('#iniciativa-titulo');
-  if(titulo){ titulo.textContent = iniciativaPlegada && tActual ? `⚔ Turno: ${nombreDe(tActual)}` : '⚔ Orden de turnos'; titulo.title = titulo.textContent; }
+  if(titulo){ titulo.textContent = iniciativaPlegada && (tActual || turnoAusente) ? `⚔ ${tActual ? OrdenTurnos.turnoTexto({como: 'nombre', nombre: nombreDe(tActual)}) : turnoAusente}` : '⚔ Orden de turnos'; titulo.title = titulo.textContent; }
   // ✅ Terminar mi turno (dueño, 2026-10-22): en la cabecera, así se ve también con la lista achicada. Solo cuando le toca a un token mío.
   const finBtn = $('#ini-fin-turno');
   if(finBtn){
@@ -1385,7 +1426,10 @@ function renderIniciativa(){
     finBtn.disabled = esperando;
     finBtn.textContent = esperando ? '⏳ Terminando…' : '✅ Terminar turno';
   }
-  if(!visibles.length){
+  const filaAusente = turnoAusente ? `<div class="ini-fila activo ini-turno-ausente" title="${esc(turnoAusente)}: a quien le toca no lo ves en la lista">
+      <span class="ini-ficha" style="border-color:#c9a227">👑</span><span class="ini-nombre">${esc(turnoAusente)}</span></div>` : '';
+  if(!visibles.length && filaAusente) lista.innerHTML = filaAusente;
+  else if(!visibles.length){
     lista.innerHTML = `<div id="iniciativa-vacio">${soyGM ? 'Sin orden todavía: tocá "Traer tokens" y cargá las tiradas.' : 'El GM todavía no armó el orden.'}</div>`;
   }else{
     // En un turno libre (`libre`), la fila de quien lo juega va arriba de todo, aparte (`libreArriba`), y la lista gira desde quien tenía el turno.
@@ -1427,7 +1471,7 @@ function renderIniciativa(){
     const faltan = visibles.filter(x => x.i >= base), jugaron = visibles.filter(x => x.i < base);
     const arriba = lib ? visibles.find(x => x.o.id === lib.id) : null;
     iniDisplay = {ids: [...faltan, ...jugaron].map(x => x.o.id), corte: faltan.length};
-    lista.innerHTML = (arriba ? filaIni(arriba, false, true) : '') + faltan.map(x => filaIni(x, yaJugo(x))).join('') +
+    lista.innerHTML = (arriba ? filaIni(arriba, false, true) : filaAusente) + faltan.map(x => filaIni(x, yaJugo(x))).join('') +
       `<div class="ini-ronda" title="Acá termina la ronda: los de abajo ya jugaron y vuelven a jugar en la ronda siguiente">↻ Ronda ${fmt(iniciativa.ronda + 1)}</div>` +
       jugaron.map(x => filaIni(x, true)).join('');
   }

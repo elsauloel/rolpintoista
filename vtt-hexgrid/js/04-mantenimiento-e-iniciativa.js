@@ -623,8 +623,9 @@ async function iniciativaSiguiente(o){
   const sinInicio = sigEmpezado || repite;   // su turno ya había empezado (o ya lo jugó): no se vuelve a contar el inicio
   const ok = await guardarIniciativa({...(o.orden || ordenFin !== orden ? {orden: ordenSerial(ordenFin)} : {}), turno: turnoFin, paso: pasoFin + 1, actuaron: [...ya], ...fin, ...(nuevaRonda ? {ronda} : {}), libre: null,
     demoras, empezados: sigEmpezado ? empezados.filter(x => x !== orden[i].id) : empezados, repite: repite ? orden[i].id : null, ...(nuevaRonda ? {reubicar: [], finRonda: []} : {}),
-    ...(ordenRonda ? {ordenPendientes: [], ordenUsados: {ronda, ids: ordenRonda.usados}, mufas: ordenRonda.mufas} : nuevaRonda ? {ordenPendientes: [], ordenUsados: null} : {})});
-  if(!ok) return;
+    ...(ordenRonda ? {ordenPendientes: [], ordenUsados: {ronda, ids: ordenRonda.usados}, mufas: ordenRonda.mufas} : nuevaRonda ? {ordenPendientes: [], ordenUsados: null} : {})},
+    {si: serv => OrdenTurnos.mismoPaso(serv, pasoFin)});   // 🔁 (2026-11-30) otra pasada ya lo pasó (doble clic): esta no publica nada
+  if(!ok){ if(ok === null) console.info('▶ Siguiente: el turno ya lo había pasado otra pasada (doble clic): esta no hace nada.'); return; }
   if(notaDemora) mesaLinea(notaDemora, 'recordatorio');
   if(avisoDemora && typeof demoraAviso === 'function') demoraAviso(avisoDemora.id, 'aplicada', avisoDemora);   // ⏬ el Aviso (js/13)
   // La Crónica, para todos (dueño, 2026-10-06): «Empieza el turno de Fulano» sale enseguida (antes esperaba a que se procesara todo, ~5 s) y

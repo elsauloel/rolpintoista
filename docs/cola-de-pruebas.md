@@ -3671,8 +3671,17 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   invocación con la explicación breve, mientras dure. **Probado con clics**: Blanco J1 invoca una abeja en combate → 😵 en el token, en ◎, en la
   ficha lite y en la ficha; al terminar su primer turno, «ya no está mareada» y se va de todos lados. Lo elegido: P430.
 
-- **⬜ en cola (investigar) — 🔁 La línea «Empieza su turno» sale repetida en la Mesa a veces** (visto el 2026-11-25 probando la miasma, con J1 y J2;
+- **✅ hecho (2026-11-30) — 🔁 La línea «Empieza su turno» sale repetida en la Mesa a veces** (visto el 2026-11-25 probando la miasma, con J1 y J2;
   dueño: «anotalo para investigarlo»). Buscar de dónde sale la repetida (¿dos pantallas que la publican?, ¿una recarga?) y arreglarlo.
+  **Investigado y reproducido.** Dos causas: (1) **la del 2026-11-25, ya arreglada el 2026-11-30** (al pasar P428): cuando dos pantallas tocaban
+  «✔ Aplicar» a la vez (dos pestañas del mismo jugador, o el jugador y el «▶ Aplicar por él» del GM), las dos lo aplicaban y cada una publicaba su
+  «Empieza su turno»; desde ese día el momento se toma en una transacción y lo aplica una sola. Simulando el código de antes salió repetida en los dos
+  casos; con el de hoy, una sola. (2) **Lo que quedaba, arreglado hoy:** un doble clic en ▶ Siguiente (o el GM tocándolo justo cuando llega el
+  «terminé mi turno» del jugador) pasaba el turno una sola vez pero publicaba **dos veces** «▶ Es el turno de X», el Mantenimiento de la ronda y la
+  ventana «Empieza tu turno». Ahora la segunda pasada ve que el turno ya pasó y no hace nada. **Probado con clics** en «Prueba · General» (GM de
+  pruebas, Jugador 1 con dos pestañas, Jugador 2), con una Varita de miasma sobre cada uno y sus tiradas resueltas: dos pestañas aplicando a la vez,
+  jugador + GM a la vez, recarga a mitad del turno y jugador ausente que vuelve a los 6 s → una línea por turno (4 de 4); doble clic en ▶ Siguiente,
+  tres veces → antes 2 líneas de cada cosa, ahora 1. Pruebas automáticas: 1365 en verde. La vuelta del mapa: «quedó igual».
 
 - **⬜ en cola — 🔭 Una sola pasiva de +1 Rango: se saca «Largo alcance arcano»** (dueño, 2026-11-25: «resolver que exista solamente una de más
   rango y punto… sirve para todo lo que es rango: hechizos, armas de rango, etcétera»). Queda **Vista de halcón** (+1 Rango, para todo); sacar

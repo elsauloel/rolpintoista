@@ -1093,6 +1093,8 @@ versión parecida en más de una, es candidato a juntar.
 - **`orden-turnos.js`, guardar sin pisar** (2026-11-29): `OrdenTurnos.mezclarGuardado(base, mio, serv, {claves})` → `{datos, choques}`: lo que esta
   pantalla no tocó queda como en Firebase; los objetos clave por clave; `orden` fila por fila (por id; sumadas y sacadas de las dos); `turno` por
   QUIÉN lo tiene. Base null = solo cuentan `claves`. `OrdenTurnos.estable(v)` (JSON con las claves ordenadas). Lo usa `guardarIniciativa` (js/04).
+- **`orden-turnos.js`, `mismoPaso(serv, paso)`** (2026-11-30): ¿el orden guardado en Firebase sigue en el paso del que partió esta pasada? (true sin
+  orden guardado). Lo usa ▶ Siguiente (vtt-hexgrid/js/04) como `si` de `guardarIniciativa`: dos pasadas desde el mismo paso pasan el turno una sola vez.
 - **`orden-turnos.js`, de quién es el turno** (2026-11-30, P425): `OrdenTurnos.turnoComo({tipo, conocido, ocultoGM})` → 'nombre' | 'gm' (cómo se le
   dice a quien NO lo ve) y `turnoTexto({como, nombre})` → «Es el turno de X» / «Es el turno del GM» (`TURNO_GM`). **El único texto del turno** para la
   Crónica, la Mesa y la tabla (vtt-hexgrid/js/04). En `no-visto.js`, `NoVisto.permitirTurno(ctx, texto)`: un creep conocido nombrado tras «Es el turno

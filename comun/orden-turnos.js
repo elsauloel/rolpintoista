@@ -335,6 +335,15 @@ const OrdenTurnos = (() => {
      comparar») y, con el orden vaciado al terminar el combate, «✔ Aplicar» le bajaba un turno a los estados igual.
      est = {modo, orden, turno, paso, libre} (el del mapa de la clave); `mapa` = el mapa al que corresponde `est` (si la clave es de otro mapa, no
      se puede juzgar: vigente). → {vigente, motivo: '' | 'fin' (el combate terminó: mapa en narrativo u orden vacío) | 'paso' (ya no es su turno)}. */
+  /* 🔁 ¿Sigue en el mismo paso? (2026-11-30, cola «La línea "Empieza su turno" sale repetida»). Pasar el turno (▶ Siguiente, el fin de turno de un
+     jugador, Pasar de ronda) guarda `paso + 1`; si dos pasadas arrancan desde el mismo paso (un doble clic en ▶ Siguiente, o el GM tocándolo justo cuando
+     llega el «terminé mi turno» del jugador), la segunda encontraba en Firebase el mismo `paso + 1` y seguía: el turno avanzaba uno solo, pero salían dos
+     veces «▶ Es el turno de X», el Mantenimiento de la ronda y la ventana «Empieza tu turno». Se guarda solo si Firebase sigue en el paso del que partió.
+     serv = el orden de turnos leído de Firebase (o null); paso = el paso del que partió esta pasada. → true: se puede pasar. */
+  function mismoPaso(serv, paso){
+    if(!serv) return true;
+    return Math.round(num(serv.paso)) === Math.round(num(paso));
+  }
   const INICIO_AVISO = {fin: 'El combate ya terminó', paso: 'Ese turno ya pasó'};
   function inicioVigencia(est, tokenId, clave, mapa){
     const c = String(clave || ''), k = c.lastIndexOf(':');
@@ -351,6 +360,6 @@ const OrdenTurnos = (() => {
     return activo === tokenId || !!(lib && lib.vuelve === tokenId) ? si : no;
   }
   return {turnoComo, turnoTexto, TURNO_GM, yaJugo, neto, mover, aplicar, intercambiar, costoToque, enCurso, marcasAlOrdenar, porIniciar, primero, SIN_INICIAR, pendientesRonda, ocupaLugar, entrarConTirada, cambiarValor, reubicarAlEmpezar,
-    MAREO_HASTA, mareoHasta, esMareoHasta, mareoSeVa, campoAlSumar, campoAlSacar, numeroAMano, sacado, conSacado, sinSacado, mezclarGuardado, estable, inicioVigencia, INICIO_AVISO};
+    MAREO_HASTA, mareoHasta, esMareoHasta, mareoSeVa, campoAlSumar, campoAlSacar, numeroAMano, sacado, conSacado, sinSacado, mezclarGuardado, estable, inicioVigencia, INICIO_AVISO, mismoPaso};
 })();
 if(typeof window !== 'undefined') window.OrdenTurnos = OrdenTurnos;

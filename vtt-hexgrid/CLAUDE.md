@@ -2370,6 +2370,11 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   de sus zonas cerradas) y el GM cierra los que esperan en su Crónica; 'paso', a los 6 s si sigue sin aplicar. Al entrar, las tarjetas de zona de la
   misma cuenta que siguen «tirando» y no abrió esta pantalla (`zonaMomentosMios`, js/08) se cierran. `TokensAuto.limpiarIniciativa` ya no vuelve el
   `paso` a 0 (las marcas «mapa:paso» no se repiten entre combates).
+  **🔁 Una sola pasada por paso (2026-11-30, cola «La línea "Empieza su turno" sale repetida»):** `iniciativaSiguiente` guarda con
+  `{si: serv => OrdenTurnos.mismoPaso(serv, pasoFin)}`: si otra pasada ya movió el paso (doble clic en ▶ Siguiente, o el GM justo cuando llega el
+  «terminé mi turno»), `guardarIniciativa` devuelve null y esta no publica nada (antes salían dos «▶ Es el turno de X», dos Mantenimientos de la
+  ronda y dos ventanas «Empieza tu turno» para la misma clave). El «Empieza su turno» doble de antes del 2026-11-30 venía de aplicar el mismo momento
+  en dos pantallas a la vez (dos pestañas, o el jugador y el GM): lo cerró `inicioTomarMomento`.
 - **🧊 El hielo y el 💧 agua** (2026-10-17, dueño; `js/50-superficies.js`): una zona cuyo `zonaEstado` (JSON) lleva `superficie: 'hielo'` y
   `tiraPaso: true` (el «suelo congelado» de la Varita de la ventisca, `zonaQueda` con `inmediata`): quien está parado cuando aparece tira, y
   después **cada paso** sobre el hielo es una tirada (js/08 `zonaRevisarEntrada` → `zonaEncolar(el, t, pasos)`; el cartel tira una por paso y

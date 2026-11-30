@@ -86,7 +86,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261127unico2"></script>
 <script src="ficha-acciones.js?v=20261129ataqhab"></script>
-<script src="orden-turnos.js?v=20261130fincomb"></script>
+<script src="orden-turnos.js?v=20261130mismopaso"></script>
 <script src="ficha-mantenimiento.js?v=20261128sinmarca"></script>
 <script src="estado-preguntas.js"></script>
 <script src="asistente-estado.js"></script>
@@ -12906,6 +12906,17 @@ grupo('🏁 «Empieza tu turno» con el combate terminado: se cierra solo y no a
     cierto(/d\.tipo === 'zona' && d\.estado === 'tirando' && fbUsuario && d\.resuelve === fbUsuario\.uid/.test(t16), 'la tarjeta de zona huérfana después de recargar');
     cierto(!/paso: 0, actuaron/.test(ta) && /paso, \.\.\.\(ver !== null/.test(ta), 'limpiar el orden al terminar no vuelve el paso a 0');
     cierto(/modoMapa !== 'combate' \|\| !iniciativa\.orden\.length\)\{ momentoActualizar\(id, \{estado: 'listo', resultado: '🏁 El combate ya terminó: no se pasó el turno\.'/.test(t04), 'el fin de turno pedido con el combate terminado');
+  });
+})();
+
+grupo('🔁 Pasar el turno una sola vez: un doble clic en ▶ Siguiente no repite «Es el turno de…» ni «Empieza tu turno» (comun/orden-turnos.js mismoPaso, vtt-hexgrid/js/04; cola 2026-11-30)');
+(() => {
+  const M = OrdenTurnos.mismoPaso;
+  prueba('se pasa si Firebase sigue en el paso del que partió (o no hay orden guardado)', () => igual([M({paso: 7}, 7), M({paso: '7'}, 7), M(null, 7), M({}, 0)], [true, true, true, true]));
+  prueba('no se pasa si otra pasada ya lo pasó (el paso de Firebase ya es otro)', () => igual([M({paso: 8}, 7), M({paso: 6}, 7), M({}, 3)], [false, false, false]));
+  prueba('en el código: ▶ Siguiente guarda solo si sigue en su paso, y si no, no publica nada', async () => {
+    const t04 = await fetch('../vtt-hexgrid/js/04-mantenimiento-e-iniciativa.js', {cache: 'no-store'}).then(r => r.text());
+    cierto(/paso: pasoFin \+ 1, actuaron[\s\S]{0,500}\{si: serv => OrdenTurnos\.mismoPaso\(serv, pasoFin\)\}\);[^\n]*\n\s*if\(!ok\)\{[^\n]*return; \}/.test(t04), 'el guardado con «si» y la salida');
   });
 })();
 

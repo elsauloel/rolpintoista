@@ -825,14 +825,14 @@
   ficha lite (el 📜 de un token o la F en el mapa) que estén los stats derivados, Sigilo incluido, y lo que falte o sobre.
 - [x] (✅ probado por el dueño el 2026-11-27, con «☠ Quién cae»: «está ok») **Probar «🏁 Finalizar combate» → 🔮 Simular** (2026-11-20): la ventana de siempre con el cartel «Simulación: no se guarda nada», sin Publicar,
   y «▶ Pasar a Avanzar» para seguir de verdad. Claude ya lo probó (no escribe nada); falta que lo veas en tu compu.
-- [ ] **📋 Pegar las reglas de Firestore (2026-11-29)** — `firebase/firestore.rules` entero en la consola de Firebase. Suma: tachar la línea vieja
+- [x] (✅ pegadas por el dueño el 2026-11-30; probar lo anotado → cola) **📋 Pegar las reglas de Firestore (2026-11-29)** — `firebase/firestore.rules` entero en la consola de Firebase. Suma: tachar la línea vieja
   de la Mesa al deshacer un duelo (Enyetar B, 2026-11-27), el relojito que cuenta por turnos de un token (`relojModo`/`relojDe`, 2026-11-28) y los
   mensajes nuevos (nombre de un chat de grupo, que un jugador borre lo suyo, archivar en Firebase; 2026-11-29). Después, probar lo anotado en
   `docs/pruebas-en-el-mapa.md` para cada uno.
 - [ ] **⬡ Profundizar en el editor de formas del mapa** (dueño, 2026-11-28): mirarlo juntos en la compu. **Recordatorio:** «poder guardar formas predeterminadas para colocarlas fácilmente».
 - [ ] **Mirar vos «sacar y pegar creeps» entre el mapa y GM Tools** (2026-11-11): Claude ya lo probó; falta que lo veas en tu compu.
-- [ ] **Los dados 3D del crítico** (el giro y los efectos ×2, ×3, ×4): en la máquina de pruebas de Claude no cargan; mirarlos en tu compu.
-- [ ] **✨ Mirar las cuatro animaciones de resurrección (2026-11-20)** — Ankh, Fénix, Revive y Pacto ya están en el mapa (`vtt-hexgrid/CLAUDE.md`,
+- [x] (quitada por el dueño el 2026-11-30: «esto también quitalo») **Los dados 3D del crítico** (el giro y los efectos ×2, ×3, ×4): en la máquina de pruebas de Claude no cargan; mirarlos en tu compu.
+- [x] (quitada por el dueño el 2026-11-30: «las veré jugando») **✨ Mirar las cuatro animaciones de resurrección (2026-11-20)** — Ankh, Fénix, Revive y Pacto ya están en el mapa (`vtt-hexgrid/CLAUDE.md`,
   «Las animaciones de resurrección»). Claude mandó un video corto de cada una (y uno con las cuatro seguidas): mirarlos en la compu y decir qué
   cambiar. Para verlas en vivo, en una partida de pruebas: matar a un personaje con el Pacto activo, con un Ankh de Reencarnación en el cinturón o
   con el Elixir de Fénix tomado; o que un aliado le use un Revive (el frasquito sale de su token) o el GM el ✚ del token. A mirar en especial: si

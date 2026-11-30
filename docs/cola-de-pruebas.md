@@ -362,6 +362,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   el Mago · Piromante adentro de la nube, con el Muro de fuego y con Lengua de fuego, salió nombrado igual en la pantalla del GM y en la del Jugador 1.
   Además, las habilidades Bomba de humo (Asalto y creep) dicen «hasta tu/su próximo turno». **Nueva y aplicada: P417** (en la pantalla del GM, un creep
   en una nube contaba como visto por los jugadores). Pruebas automáticas 1308/1308. Lo que no se probó con clics, en `docs/pruebas-en-el-mapa.md`.
+- **⬜ en cola (siguiente, dueño 2026-11-30) — 📋 Probar lo que esperaba las reglas de Firestore (pegadas por el dueño el 2026-11-30)**: (1) deshacer
+  un duelo tacha la línea vieja de la Mesa (Enyetar B, campo `deshecha`); (2) el relojito ⏳ que cuenta por el turno de un token (`relojModo`/`relojDe`):
+  una forma de un jugador con 1 y 2 turnos en su turno, y una del GM «por el turno de» un creep; (3) los mensajes: ponerle nombre a un chat de grupo,
+  que un jugador borre lo suyo, archivar en una compu y verlo archivado en otra, el 🗑 del GM y «Registro nuevo». Ver `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola (primero) — 🕊️ Mensajes privados entre el GM y los jugadores, en los dos sentidos** (dueño, 2026-11-27, notas de la sesión): «que el gm pueda mandar mensajes privados a los jugadores» y «y vice versa» (que un jugador también le pueda mandar uno privado al GM). Revisar si hoy se puede en cada sentido (🕊️, `/m`, `/r`) y por qué no anduvo en la sesión.
   **En pausa (dueño, 2026-11-28):** ya existe (🕊️ y `/m Nombre texto`); «es bastante probable que yo haya visto mal, así que lo volveré a probar y te aviso».
 - **✅ hecho (2026-11-28) — ❤ La barra de vida del token no coincidía con la de la ficha (vida máxima)** (dueño, 2026-11-27, notas de la sesión): «revisar que la barra de hp del token no estaba sincronizada con el hp de la ficha… pasó algo raro con el hp máximo»; y el 2026-11-28: «le aparecía como en 52 después de usar Drenar vida, siendo que… su máximo de vida es 25».

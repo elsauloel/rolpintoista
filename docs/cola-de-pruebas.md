@@ -3753,7 +3753,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   final de la cola para revisarla»). Ver P343 en `preguntas-abiertas.md`: la Abeja de prueba resistió el Gas adormecedor con la Res.Mt de Blanco J1 al
   dispararse la trampa (al empezar su turno, con la suya). Y el 🔍 de una nube que alcanza a todos dice «a favor de los aliados de quien la puso»
   (se entiende al revés; propuesta: «también a los aliados de quien la puso»).
-- **🔎 investigado (2026-11-30): es la última posición vista del Sigilo; espera la respuesta del dueño (P431) — 🙈 Revisar el «?» que ve el GM dentro de una nube con un jugador escondido** (dueño, 2026-11-25): en la captura del GM probando el
+- **✅ resuelto (2026-11-30, P431 A: queda como está; es la última posición vista del Sigilo) — 🙈 Revisar el «?» que ve el GM dentro de una nube con un jugador escondido** (dueño, 2026-11-25): en la captura del GM probando el
   Gas adormecedor (J2 escondido con Sigilo adentro de la nube), al GM le aparecía un hexágono con «?» dentro de la nube. Investigar qué es (¿la última
   posición conocida? ¿una marca del escondido?) y, si delata **dónde** está el escondido, sacarlo: el GM sabe que existe y quién es, no dónde.
   En la misma captura, la tabla de turnos del GM no mostraba a Blanco J2 mientras estaba escondido (eso ya está en la cola: «El GM siempre ve a los

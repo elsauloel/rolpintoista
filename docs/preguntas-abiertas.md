@@ -4319,7 +4319,7 @@ Hecho de la cola (P329, P330, P332 y el «personaje» del cuadro del duelo). Se 
 
 **Dueño (2026-11-30):** «los estados alterados se deben ver en la ficha de la invocación, correcto». A la cola. Lo demás queda como se eligió.
 
-### P431 — 🙈 El «?» que ve el GM: la última posición vista de un jugador que se escondió (2026-11-30, Claude)
+### ✅ P431 — 🙈 El «?» que ve el GM: la última posición vista de un jugador que se escondió (2026-11-30, Claude)
 
 Lo investigado (cola, «Revisar el «?» que ve el GM dentro de una nube»): es la **marca de la última posición vista** del Sigilo
 (`vtt-hexgrid/js/03`, `sigiloFantasmas` / `dibujarFantasma`; se dibuja en js/05). Cuando alguien que se veía entra en Sigilo, los que lo estaban
@@ -4329,3 +4329,22 @@ la captura, Blanco J2 se escondió adentro de la nube sin moverse, así que el �
 (A) dejarlo como está: es lo que se vio, igual que lo ven los jugadores con los creeps (recomendado, por simetría);
 (B) que el GM no vea el «?» de los personajes (solo los jugadores ven el de los creeps): el GM no sabe ni dónde se escondió;
 (C) que nadie lo vea cuando se esconde adentro de una nube o una niebla (ahí ya no se lo veía bien).
+
+> ✅ **Decidida (dueño, 2026-11-30):** (A), queda como está.
+
+### P432 — 🔥 Un solo criterio para las zonas que pegan a los que están adentro: al empezar el turno de quien la puso (2026-11-30, dueño + Claude)
+
+**Cómo está hoy** (relevado en el código el 2026-11-30): conviven tres momentos.
+1. **En cada Mantenimiento (al pasar de ronda):** Varita del aceite, Varita gemela (Aceite), Arena movediza (y la mayor), Niebla, Farol, Luz flotante.
+2. **Al empezar el turno de quien está adentro** (P295, `alEmpezar`): Fogata, Miasma, Muro de fuego, Chorro de lava, Nube tóxica, el terreno en
+   llamas, las zonas de Quemadura y Veneno de los creeps y las que arma el GM con el asistente de zonas. Cada uno tira en su turno: la misma zona
+   tira varias veces por ronda (una por cada uno que está adentro).
+3. **Al empezar el turno de quien la puso:** el Círculo de sanación (sus «pulsos») y las auras (Aura sanadora).
+Aparte: al entrar (y en cada paso, las de piso: Muro de fuego, Campo de estática…) pegan siempre, en el momento.
+
+**Propuesta del dueño:** un solo criterio, el 3: la zona pega una vez por ronda, al empezar el turno de quien la puso, a todos los que estén adentro.
+Lo de pegar al entrar sigue igual.
+
+**Para definir:** (a) sin orden de turnos (narrativo), o si quien la puso ya no está (muerto, se fue, una zona del GM sin token): ¿al pasar de
+ronda?; (b) las superficies que actúan por paso o por estar parado (hielo, aceite, arena movediza) y las de visión (niebla, luz): ¿quedan como están?;
+(c) el anuncio: un solo cartel con todos los de adentro, cada uno con su tirada.

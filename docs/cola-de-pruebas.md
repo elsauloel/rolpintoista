@@ -4440,27 +4440,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   **Hecho:** al empezar a resolver una zona, el navegador anota «esta zona, este token, esta ronda» (`zonaTiradaMarcar`, localStorage, se borra solo a
   las 6 h); al recargar, «al empezar el turno» no la vuelve a ofrecer (`zonaTiradaYa`). Probado: la marca sobrevive a la recarga. **Falta con clics** el
   escenario entero (un turno con una zona en su cartel aparte y recargar): va con la tanda de pruebas del fuego.
-- **⬜ en cola — Probar: 💨 los Pedos en el Mantenimiento con el GM mirando otro mapa** (2026-11-25): la tanda la arma la pantalla del GM; si está
-  en otro mapa, a los 5 s cada pantalla pide la suya (con la misma tirada de ese Mantenimiento). No se probó con clics; tampoco con un escondido
-  adentro (P326) ni con una invocación.
-- **⬜ en cola — Probar: ☠ la Varita de miasma sin orden de turnos y sobre un creep** (2026-11-25): sin orden (narrativo) tiene que pegar al pasar de
-  ronda; sobre un creep (la tira un jugador), el cartel de siempre del GM. Con clics se probó solo un creep tirándola sobre dos personajes.
-- **⬜ en cola — Probar: ☠🔥 las Nubes tóxicas y la Mina napalm sin orden de turnos y sobre una invocación** (2026-11-25): sin orden (narrativo)
-  tienen que pegar al pasar de ronda; la Nube de la clase sobre una invocación o con un escondido adentro (P326); la Nube de un creep sobre una
-  invocación (renglón de «Empieza el turno de…»). Con clics se probó todo con orden de turnos, sobre personajes y creeps.
-- **⬜ en cola — Probar: 🔥 el terreno incendiado y las zonas del asistente sin orden de turnos, y una zona del asistente con estado** (2026-11-25):
-  sin orden (narrativo) tienen que pegar al pasar de ronda; una zona del asistente solo de piso con un estado y resistencia (una tirada al entrar
-  aunque dé varios pasos; el daño, una vez por paso); una que «solo importa moverse» (sin el golpe al empezar el turno); que quien levita cruce las
-  Brasas sin que le peguen. Con clics se probó todo con orden de turnos y daño sin estado.
 - **✅ hecho (2026-12-01) — 🔥 Al terreno incendiado lo frena la resistencia al fuego (P338 decidida)** (dueño, 2026-11-25): hoy su daño fijo va directo a la
   vida sin restar la resistencia al fuego; que la reste, como las demás zonas de fuego (y que el renglón / «Ver detalle» lo digan, P300/P331).
   **Hecho:** el terreno incendiado resta, en parte, la resistencia al fuego como las demás zonas de fuego (vtt-hexgrid/js/08: ya no se le saca el
   elemento); el renglón y el cartel lo dicen. Pruebas automáticas al día.
-- **⬜ en cola — Probar: 💤 el Gas adormecedor y el Gas somnífero con lo que no se probó con clics** (2026-11-25): sin orden de turnos (narrativo:
-  tienen que pegar al pasar de ronda), el **Gas somnífero** (Exhausto, Res.CC contra 9, se dispara solo en el centro), un **creep** adentro (el
-  cartel de siempre en la pantalla del GM, no un renglón), alguien que **entra** a la nube ya puesta y se mueve adentro (una sola vez por ronda), y
-  la puesta al día de una copia vieja en una **mochila** y en el **cinturón** de un personaje o de un creep. Con clics se probó el Gas adormecedor
-  con orden de turnos sobre dos personajes, una invocación que vuela y un escondido.
 - **✅ hecho (2026-12-01) — 🔥 El Muro de fuego siempre con fuego amigo** (dueño, 2026-11-27: «que el muro de fuego siempre tenga fuego amigo»): el muro (de
   la habilidad, de la Varita del muro de fuego y el de un creep) le pega a cualquiera que lo cruce o empiece su turno adentro, aliados de quien lo puso
   incluidos (y él mismo), como la regla general de que lo de área tiene fuego amigo (2026-10-03). Revisar hoy qué hace cada uno y que todos lo cumplan;
@@ -4504,6 +4487,23 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **⬜ en cola — Probar: 🔁 la Brea, la Cola, la Resina y la Nube de veneno pegan al turno de quien las puso** (2026-12-01): una trampa de un jugador,
   alguien que sigue encima: una vez por ronda, al empezar el turno de quien la puso (no en cada Mantenimiento); una del GM, al pasar de ronda.
 
+- **⬜ en cola — Probar: 💨 los Pedos en el Mantenimiento con el GM mirando otro mapa** (2026-11-25): la tanda la arma la pantalla del GM; si está
+  en otro mapa, a los 5 s cada pantalla pide la suya (con la misma tirada de ese Mantenimiento). No se probó con clics; tampoco con un escondido
+  adentro (P326) ni con una invocación.
+- **⬜ en cola — Probar: ☠ la Varita de miasma sin orden de turnos y sobre un creep** (2026-11-25): sin orden (narrativo) tiene que pegar al pasar de
+  ronda; sobre un creep (la tira un jugador), el cartel de siempre del GM. Con clics se probó solo un creep tirándola sobre dos personajes.
+- **⬜ en cola — Probar: ☠🔥 las Nubes tóxicas y la Mina napalm sin orden de turnos y sobre una invocación** (2026-11-25): sin orden (narrativo)
+  tienen que pegar al pasar de ronda; la Nube de la clase sobre una invocación o con un escondido adentro (P326); la Nube de un creep sobre una
+  invocación (renglón de «Empieza el turno de…»). Con clics se probó todo con orden de turnos, sobre personajes y creeps.
+- **⬜ en cola — Probar: 🔥 el terreno incendiado y las zonas del asistente sin orden de turnos, y una zona del asistente con estado** (2026-11-25):
+  sin orden (narrativo) tienen que pegar al pasar de ronda; una zona del asistente solo de piso con un estado y resistencia (una tirada al entrar
+  aunque dé varios pasos; el daño, una vez por paso); una que «solo importa moverse» (sin el golpe al empezar el turno); que quien levita cruce las
+  Brasas sin que le peguen. Con clics se probó todo con orden de turnos y daño sin estado.
+- **⬜ en cola — Probar: 💤 el Gas adormecedor y el Gas somnífero con lo que no se probó con clics** (2026-11-25): sin orden de turnos (narrativo:
+  tienen que pegar al pasar de ronda), el **Gas somnífero** (Exhausto, Res.CC contra 9, se dispara solo en el centro), un **creep** adentro (el
+  cartel de siempre en la pantalla del GM, no un renglón), alguien que **entra** a la nube ya puesta y se mueve adentro (una sola vez por ronda), y
+  la puesta al día de una copia vieja en una **mochila** y en el **cinturón** de un personaje o de un creep. Con clics se probó el Gas adormecedor
+  con orden de turnos sobre dos personajes, una invocación que vuela y un escondido.
 ## En cola
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).

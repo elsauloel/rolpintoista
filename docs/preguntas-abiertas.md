@@ -4387,7 +4387,9 @@ GM Tools y mapa). Otros dos del core tienen un número que puede cambiar: la **R
 bendecida** (sus cargas). Hoy, para cambiarlos una vez puestos, hay que sacarlos y volver a ponerlos, o usar ⚙ Editar.
 **Para definir:** ¿les sumamos también el «− / +» (la cura por turno y las cargas), o alcanza con Editar?
 
-### ⬜ P436 — 🪤 La Cola de carpintero y la Resina de árbol negro: ¿con qué se resiste lo que queda en el piso? (2026-12-01, Claude; ya contado el 2026-11-25)
+### ✅ P436 — 🪤 La Cola de carpintero y la Resina de árbol negro: ¿con qué se resiste lo que queda en el piso? (2026-12-01, Claude; ya contado el 2026-11-25)
 Al dispararse, se resisten con **Fuerza** (contra 9 la Cola, contra 11 la Resina: «arranca los pies»). Lo que queda en el piso (la zona, una vez por
 ronda) se resiste con **Res.CC** contra el mismo número. Parece un error de cuando se armaron. **Recomendado:** Fuerza en los dos.
 
+> ✅ **Decidida (dueño, 2026-12-01): «es correcto, se deben resistir con fuerza».** La zona que queda en el piso también se resiste con Fuerza (catálogo y
+> las copias en mochilas y cinturones, `ITEMS_AL_DIA`).

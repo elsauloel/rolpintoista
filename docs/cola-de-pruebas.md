@@ -4466,6 +4466,14 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   aplica a un creep aliado y a un personaje).
   **Y también a quien lo puso** (dueño, 2026-12-01: «agregalo»): la marca `autor` va adentro de `zonaEstado` (las reglas de Firestore no dejan un campo
   nuevo en las zonas); `zonaAplicaA` la lee. Probado con clics (el Muro del Mago le aplica también al Mago).
+- **⬜ en cola — ⚙ El engranaje de una forma no se puede apretar: se seleccionan los hexágonos del suelo** (dueño, 2026-12-01, con captura: «cuando
+  quiero apretar el engranaje para editar la forma, no me lo permite, se seleccionan los hexágonos del suelo»). Revisar que el ⚙ de una forma
+  seleccionada reciba el clic antes que el mapa.
+- **⬜ en cola — 🏷 Las formas con nombre y descripción** (dueño, 2026-12-01: «quisiera agregarle a la configuración de las formas la posibilidad de
+  ponerle un nombre y una descripción en texto»): en el ⚙ de una forma, dos campos (nombre y descripción); que se vean al pasar el mouse o en «Ver
+  detalle» de la casilla. (Ojo: las reglas de Firestore limitan los campos de los elementos; si hace falta un campo nuevo, el dueño tiene que pegar
+  las reglas en la consola.)
+
 ## En cola
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).

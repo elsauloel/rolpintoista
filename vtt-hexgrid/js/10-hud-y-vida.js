@@ -138,7 +138,7 @@ function hudHtml(t){
     (!pausaSoloMirar() && typeof volverPuede === 'function' && volverPuede(t) ? icono('volver', '☥', soyGM ? 'Tiene más de una forma de volver (Pacto, Ankh, Llama): elegí con cuál vuelve' : 'Tenés más de una forma de volver (Pacto, Ankh, Llama): elegí con cuál') : '') +
     (conRayo ? icono('rayo', '⚡', propio ? 'Abrir la Botonera (atajo: B, la de tu personaje principal)' : 'Abrir las Acciones del creep') : '') +
     // 🛡 Equipo y mochila (dueño, 2026-12-01: «que los jugadores puedan abrir su equipo+mochila de manera más directa… al menú inicial»): antes, en el ⋯.
-    (propio && !t.fichaId.includes(SEP_INVOCACION) ? icono('equipo', '🛡', 'Equipo y mochila: ver lo que llevás puesto y cambiarlo') : '') +
+    (propio && !t.fichaId.includes(SEP_INVOCACION) ? icono('equipo', '🛡️', 'Equipo y mochila: ver lo que llevás puesto y cambiarlo (atajo: I)') : '') +
     // 🤝 De mano a mano (dueño, 2026-11-01): el token de un personaje aliado pegado al mío (caído o no) → darle o pedirle un ítem (js/11, comun/intercambio.js).
     (!pausaSoloMirar() && typeof manosMiPersonaje === 'function' && manosMiPersonaje(t) ? icono('manos', '🤝', 'Darle o pedirle un ítem (está pegado a tu personaje)') : '') +
     // 💤 Despertarlo (2026-11-01): el token de un aliado dormido pegado a uno mío → sacudirlo por 1 No2 (js/87).
@@ -2016,3 +2016,16 @@ document.addEventListener('click', e => {
   e.preventDefault(); e.stopPropagation();
   verImagenCompletaCreep(b.dataset.verCompleta);
 }, true);
+
+/* 🛡 La tecla I (dueño, 2026-12-01: «un hotkey para abrir la mochila+equipo»): el Equipo y mochila del personaje seleccionado, con la misma regla que
+   el botón 🛡 del token (tuyo o lo manejás con 🎮); sin uno así seleccionado, el de tu personaje principal. */
+function equipoAtajo(){
+  const t = seleccion && tokens.get(seleccion);
+  const fid = t && t.tipo === 'pj' && t.fichaId ? String(t.fichaId).split(SEP_INVOCACION)[0] : '';
+  const mia = fid && ((!soyGM && vinculo(t) && vinculo(t).duenoUid === fbUsuario.uid && !controlAjeno(fid)) || controloFicha(fid));
+  if(mia){ abrirEquipoMapa(fid); return; }
+  const principal = !soyGM && typeof fichaPrincipalId === 'function' ? fichaPrincipalId() : '';
+  if(principal && !controlAjeno(principal)){ abrirEquipoMapa(principal); return; }
+  if(principal){ toast(`🎮 El GM está manejando a ${(fichasPub.get(principal) || {}).nombre || 'tu personaje'}: mientras tanto solo podés mirar`); return; }
+  toast(soyGM ? 'Seleccioná el token de un personaje que estés manejando (🎮) para ver su equipo' : 'No tenés un personaje en este mapa');
+}

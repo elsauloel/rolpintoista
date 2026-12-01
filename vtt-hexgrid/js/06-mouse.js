@@ -957,6 +957,13 @@ document.addEventListener('keydown', e => {
     atajoAtacar();
     return;
   }
+  // I (dueño, 2026-12-01: «un hotkey para abrir la mochila+equipo»): el 🛡 Equipo y mochila del personaje seleccionado (si es tuyo o lo manejás);
+  // sin uno seleccionado, el de tu personaje principal (equipoAtajo, js/10).
+  if((e.key === 'i' || e.key === 'I') && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey && fbMiembro && typeof equipoAtajo === 'function'){
+    e.preventDefault();
+    equipoAtajo();
+    return;
+  }
   // E (2026-09-25, pedido del dueño): abre o cierra el globo de ESTADOS ALTERADOS del token seleccionado.
   if((e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey && fbMiembro){
     e.preventDefault();

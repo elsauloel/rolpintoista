@@ -13932,7 +13932,7 @@ grupo('❤ Sacar un estado desde el token deja el máximo de la ficha y del toke
     cierto(/InvCalculo\.modsAfectanHp\(tocado\.mods\)\) InvCalculo\.actualizarHpMaxPorCon\(inv\)/.test(f));
     cierto(!/cambios\['resumen\.estados'\]/.test(f) && !/cambios\['resumen\.invocaciones'\]/.test(f) && !/runTransaction/.test(f));
     const mapa = await traer('../vtt-hexgrid/mapa.html');
-    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j)"/.test(mapa));
+    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j|20261201k)"/.test(mapa));
   });
 })();
 
@@ -14360,8 +14360,10 @@ grupo('⭐ Core de estados y duración estándar: «+ Estado» viene con ese nú
     cierto(EstadoPreguntas.tarjeta(ph, {hp: 'hpTurno'}).some(t => /\+\(3 \+ nivel\)/.test(t)) && /quien la lanza/.test(ph.detalle));
     // el resumen del mapa trae solo 8 mods: el Debilitado ×3 igual dice «−3 a todas sus tiradas»
     const deb = ESTADOS_PRESET.find(p => p.nombre === 'Debilitado');
-    { const hud = await traer('../vtt-hexgrid/js/10-hud-y-vida.js'); const a = hud.indexOf("let html = '<div class=\"hud-anillo\">'"), b = hud.indexOf("icono('equipo', '🛡'");   // 🎒 el equipo, en el primer menú del token
-      cierto(a > 0 && b > a && hud.indexOf("icono('equipo', '🛡'", b + 1) < 0); }
+    { const hud = await traer('../vtt-hexgrid/js/10-hud-y-vida.js'); const a = hud.indexOf("let html = '<div class=\"hud-anillo\">'"), b = hud.indexOf("icono('equipo', '🛡️'");   // 🎒 el equipo, en el primer menú del token
+      cierto(a > 0 && b > a && hud.indexOf("icono('equipo', '🛡️'", b + 1) < 0); }
+    { const m = await traer('../vtt-hexgrid/js/06-mouse.js'), hud = await traer('../vtt-hexgrid/js/10-hud-y-vida.js');   // y la tecla I
+      cierto(/\(e\.key === 'i' \|\| e\.key === 'I'\)[^\n]*\n\s*e\.preventDefault\(\);\n\s*equipoAtajo\(\);/.test(m) && /function equipoAtajo\(\)\{/.test(hud)); }
     cierto(/−3 a todas sus tiradas/.test(EstadoCorto.globo({nombre: 'Debilitado', stacks: 3, turnos: 2, mods: deb.mods.slice(0, 8)}).efecto));
     // al cargarlo desde «+ Estado»: la cantidad, los turnos y Listo
     const pasos = n => EstadoPreguntas.preguntas(ESTADOS_PRESET.find(p => p.nombre === n), {hp: 'hpTurno'}).map(x => x.clave).join(',');

@@ -3797,11 +3797,6 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   posición conocida? ¿una marca del escondido?) y, si delata **dónde** está el escondido, sacarlo: el GM sabe que existe y quién es, no dónde.
   En la misma captura, la tabla de turnos del GM no mostraba a Blanco J2 mientras estaba escondido (eso ya está en la cola: «El GM siempre ve a los
   jugadores en la tabla de turnos»).
-- **⬜ en cola (vuelta al final, dueño 2026-11-25: «volvé a pasar esta tarea así como está al final de la cola») — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Nube de veneno y Aceite resbaladizo** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.
-  Lo que ya se le contó (2026-11-25): la Nube de veneno es de aire, Veneno ×3, Res.Esp contra 9; el Aceite es de piso, Sentado, **al dispararse se
-  resiste con Agilidad contra 7 pero el charco que queda con Res.CC contra 7** (error probable: recomendado Agilidad en los dos). Dudas abiertas:
-  1) Nube de veneno, si ya está envenenado y vuelve a fallar: (a) +3 stacks, (b) +1 stack como la Nube tóxica (recomendado), (c) vuelve a 3.
-  2) Aceite (solo piso): ¿también en cada paso adentro (recomendado) y sin que lo frene la Suela gruesa (recomendado: la Suela es para daño del piso)?
 - **✅ hecho (2026-11-30, `FichaAcciones.invocacionDeHab`) — 🐝 Una invocación muerta se reúsa al invocarla de nuevo (P344 decidida, b)** (dueño, 2026-11-25): al volver a invocar, una copia
   muerta (vida 0) se reúsa como hoy se reúsa una dormida, y vuelve **como recién invocada de cero**: vida y No2 llenos y **sin ningún estado alterado**.
   Así no se juntan copias muertas en la ficha («… 3», «… 4»). Vale también para la invocación original que murió.
@@ -3816,8 +3811,6 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   la zona, la Crónica, el Veneno, el stack y la renovación (estas tres escribían en la Mesa sin marca y con el nombre). El daño con dados de una zona
   de creep (P326) quedó igual: posible choque, P345. Pruebas: 6 nuevas (1137 en verde). Probado con clics en «Claude · pruebas 2» (Prueba · General):
   Blanco J2 en Sigilo dentro del Gas adormecedor al empezar su turno → J2 y J1 ven «Blanco J2 · Res.Mt» y la Crónica; el GM, nada (ni Mesa ni Crónica).
-- **⬜ en cola — Probar: 🙈 P342 con el daño fijo de una zona (terreno incendiado), el +1 stack de la Nube tóxica y el GM con 👁** (2026-11-25): van por
-  el mismo contexto (prueba automática), sin clics.
 - **✅ hecho (2026-12-01) — Probar: 📦 un objeto sin vida tampoco lo alcanzan un área, una onda, el Salto, la Carrera ni el Choque** (2026-11-25): con clics se
   probaron el ataque, Mala sombra y el Remolino; lo demás quedó con la misma regla (prueba automática), sin clics.
   **Probado con clics** en «Prueba · General» (GM y Jugador 1): un token suelto de Jugador 1 sin vida («Barril de prueba») y Blanco J1, los dos pegados
@@ -4504,6 +4497,15 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   cartel de siempre en la pantalla del GM, no un renglón), alguien que **entra** a la nube ya puesta y se mueve adentro (una sola vez por ronda), y
   la puesta al día de una copia vieja en una **mochila** y en el **cinturón** de un personaje o de un creep. Con clics se probó el Gas adormecedor
   con orden de turnos sobre dos personajes, una invocación que vuela y un escondido.
+- **⬜ en cola (vuelta al final, dueño 2026-11-25: «volvé a pasar esta tarea así como está al final de la cola») — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Nube de veneno y Aceite resbaladizo** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.
+  Lo que ya se le contó (2026-11-25): la Nube de veneno es de aire, Veneno ×3, Res.Esp contra 9; el Aceite es de piso, Sentado, **al dispararse se
+  resiste con Agilidad contra 7 pero el charco que queda con Res.CC contra 7** (error probable: recomendado Agilidad en los dos). Dudas abiertas:
+  1) Nube de veneno, si ya está envenenado y vuelve a fallar: (a) +3 stacks, (b) +1 stack como la Nube tóxica (recomendado), (c) vuelve a 3.
+  2) Aceite (solo piso): ¿también en cada paso adentro (recomendado) y sin que lo frene la Suela gruesa (recomendado: la Suela es para daño del piso)?
+  **2026-12-01:** el momento ya quedó resuelto con la P432 (la Nube de veneno pega una vez por ronda al turno de quien la puso; el Aceite es una
+  superficie y queda como está). Quedan: el Aceite, ¿Agilidad también en el charco? (como la P436, recomendado) y la Nube de veneno si vuelve a fallar.
+- **⬜ en cola — Probar: 🙈 P342 con el daño fijo de una zona (terreno incendiado), el +1 stack de la Nube tóxica y el GM con 👁** (2026-11-25): van por
+  el mismo contexto (prueba automática), sin clics.
 ## En cola
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).

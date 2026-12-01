@@ -62,12 +62,50 @@ async function teleArrebatar(d, t){
   return s || {nota: ''};
 }
 
+/* ✨ El arrebato (dueño, 2026-12-01: «mandame una animación de cómo se ve el arrebato»): la primera vez que esta pantalla ve un arma flotando recién
+   puesta (menos de 6 s), durante 1,4 s sale de la mano de quien la tenía con una estela violácea en espiral y un destello, y el halo y el hilo crecen.
+   `el._teleNace` = cuándo empezó (en esta pantalla). */
+const TELE_ANIM = 1.4;
+const teleNace = new Map();   // id del elemento → cuándo empezó la animación en esta pantalla (−1: ya estaba; sobrevive a que el elemento se relea)
+function teleProgreso(el){
+  if(!teleNace.has(el.id)){
+    const creado = el.creado && el.creado.toMillis ? el.creado.toMillis() : null;
+    teleNace.set(el.id, creado === null || Date.now() - creado < 6000 ? performance.now() / 1000 : -1);
+  }
+  const t0 = teleNace.get(el.id);
+  return t0 < 0 ? 1 : Math.min(1, (performance.now() / 1000 - t0) / TELE_ANIM);
+}
+// El token de quien la tenía (armaDe = "fichaId|tipo").
+function teleDuenoDe(el){
+  const [ref, tipo] = String(el.armaDe || '').split('|');
+  for(const t of tokens.values()) if(t.fichaId === ref && (t.tipo === 'creep' ? 'creep' : 'pj') === (tipo || 'pj')) return t;
+  return null;
+}
 // El halo y el hilo (lo llama armaDibujar, js/27, antes del círculo del arma). p = el centro del arma; R = su radio; z = el zoom.
 function teleDibujar(el, p, R, z){
   const tele = teleDe(el);
   if(!tele) return;
-  const ahora = performance.now() / 1000, mago = teleTokenDe(tele);
+  const ahora = performance.now() / 1000, mago = teleTokenDe(tele), k = teleProgreso(el);
   ctx.save();
+  // El arrebato: la estela desde la mano de quien la tenía y el destello al llegar.
+  if(k < 1){
+    const due = teleDuenoDe(el), d0 = due ? hexCentro(due.col, due.fila) : p;
+    const e = 1 - Math.pow(1 - Math.min(1, k / 0.55), 3);   // (los primeros 0,8 s: el vuelo)
+    const x = d0.x + (p.x - d0.x) * e, y = d0.y + (p.y - d0.y) * e;
+    ctx.shadowColor = 'rgba(220,90,255,.95)'; ctx.shadowBlur = 24;
+    for(let i = 0; i < 18; i++){
+      const f = i / 18, ang = f * Math.PI * 5 + ahora * 8, r = R * 0.5 * (1 - f);
+      const px = d0.x + (x - d0.x) * f + Math.cos(ang) * r, py = d0.y + (y - d0.y) * f + Math.sin(ang) * r;
+      ctx.beginPath(); ctx.arc(px, py, (1.5 + 3 * f) / z, 0, Math.PI * 2);
+      ctx.fillStyle = i % 2 ? 'rgba(255,100,220,.8)' : 'rgba(180,110,255,.85)'; ctx.fill();
+    }
+    if(k > 0.5){   // el destello al llegar
+      const f = (k - 0.5) / 0.5;
+      ctx.beginPath(); ctx.arc(p.x, p.y, R * (1 + 2.2 * f), 0, Math.PI * 2);
+      ctx.lineWidth = (6 * (1 - f) + 1) / z; ctx.strokeStyle = `rgba(230,140,255,${0.9 * (1 - f)})`; ctx.stroke();
+    }
+    ctx.globalAlpha = Math.max(0, (k - 0.45) / 0.55);   // el halo y el hilo aparecen al llegar
+  }
   // El hilo de luz: del mago al arma, violáceo con un brillo magenta que corre.
   if(mago){
     const m = hexCentro(mago.col, mago.fila);

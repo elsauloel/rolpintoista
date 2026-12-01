@@ -351,6 +351,7 @@ function escucharElementos(){
         armaNombre: typeof d.armaNombre === 'string' ? d.armaNombre : '',
         armaDe: typeof d.armaDe === 'string' ? d.armaDe : '',
         armaItem: typeof d.armaItem === 'string' ? d.armaItem : '',
+        ...(d.arma === true && d.creado && d.creado.toMillis ? {creado: d.creado} : {}),   // 🔮 cuándo cayó (la animación del arrebato, js/147)
         portal: d.portal === true,   // Invocar portal (Mago)
         portalDestino: typeof d.portalDestino === 'string' ? d.portalDestino : '',
         usoEn: Number.isFinite(d.usoEn) ? d.usoEn : 0,   // último uso de un portal (hora local de quien lo usó): (desde el 2026-11-30 los pulsos van con la tele: P323; queda para las pantallas viejas)

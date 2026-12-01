@@ -3743,8 +3743,9 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
   // `excluir`: nombres que no pueden salir (el Desarmado contra un arma natural).
   /* 🎰 La Varita de la timba (ex del caos; dueño, 2026-12-01): sortea solo entre los estados del CORE (ESTADOS_CORE, comun/estados-presets.js) —buffs
      para lo que se quiere a favor; debilidades, controles y daño por turno para lo de en contra— y les pone su DURACIÓN ESTÁNDAR (ESTADOS_DURACION), sin
-     preguntar. Afuera, los que necesitan saber quién los puso (Mala sombra, Sanguijuela: la mesa los pone a mano). Sin esas listas cargadas, la de antes. */
-  const CAOS_SIN = new Set(['Mala sombra', 'Sanguijuela']);
+     preguntar. La Mala sombra y la Sanguijuela también (2026-12-01): quien las puso es quien usó la varita (js/13 caosAplicar). Sin esas listas
+     cargadas, la de antes. */
+  const CAOS_SIN = new Set();
   const CAOS_CANTIDAD = {'Regeneración': {hp: 2}};   // (la cura por turno de la de antes)
   function caosListas(){
     if(typeof ESTADOS_CORE === 'undefined' || typeof ESTADOS_DURACION === 'undefined') return CAOS_VIEJO;

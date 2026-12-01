@@ -360,7 +360,7 @@ function caosDeHabilidad(msg){
     if(res.elige === 'rival' && !soyGM){
       momentoAbrir({tipo: 'caos', icono: '🎲', titulo: `${nom}: salió 1, se dio vuelta`, estado: 'esperandoGM',
         resultado: `1d20 → 1 (${aliado ? 'a un aliado' : 'a un rival'}): ${nombreDe(dest)} recibe ${polTxt} que elige el bando contrario (el GM está eligiendo…)`,
-        datos: {caos: {tokenId: destId, elegir: res.que, nombre: nombreDe(dest)}}});
+        datos: {caos: {tokenId: destId, elegir: res.que, nombre: nombreDe(dest), de: yo[0]}}});
       return;
     }
     const spec = res.elige === 'propio' ? await caosElegir(res.que, `${nom}: ¡20! Elegís vos`, `${nombreDe(dest)} recibe ${polTxt}: elegí cuál.`)
@@ -380,10 +380,10 @@ function caosDeHabilidad(msg){
     const texto = `1d20 → ${r ? r.total : '?'} (${aliado ? 'a un aliado' : 'a un rival'}): ${nombreDe(dest)} recibe ${spec.nombre} (${dueTurnos}).${spec.nombre === 'Provocado' ? ' ' + spec.detalle : ''}`;
     // Un creep, o el arma que vuela (Desarmado), lo aplica la pantalla del GM: si no soy el GM, se lo pido con el momento.
     if(!soyGM && (dest.tipo === 'creep' || spec.vuela)){
-      momentoAbrir({tipo: 'caos', icono: '🎲', titulo, resultado: texto + ' (lo aplica el GM)', estado: 'esperandoGM', datos: {caos: {tokenId: destId, spec}}});
+      momentoAbrir({tipo: 'caos', icono: '🎲', titulo, resultado: texto + ' (lo aplica el GM)', estado: 'esperandoGM', datos: {caos: {tokenId: destId, spec, de: yo[0]}}});
       return;
     }
-    const nota = await caosAplicar(destId, spec, nom);
+    const nota = await caosAplicar(destId, spec, nom, yo[0]);
     momentoAbrir({tipo: 'caos', icono: '🎲', titulo, estado: 'listo', resultado: texto + nota});
   }, `<b>🎲 ${esc(nom)}: ¿a quién?</b> <span>clic sobre un aliado (un buff) o un rival (un debuff) · Esc o clic derecho cancelan</span>`, true);
 }
@@ -418,10 +418,16 @@ async function caosRodillo(pol, nom, dest, polTxt){
   return spec;
 }
 // Le pone a ese token el estado del caos (y, si es Desarmado, el arma vuela). → una nota para el resultado ('' si salió bien).
-async function caosAplicar(tokenId, spec, origen){
+/* 🪱🌑 (dueño, 2026-12-01: «el que haya usado la varita sería el que los puso») `deId` = el token de quien usó la varita: la Sanguijuela le lleva la cura
+   a él (chupaDe) y la Mala sombra tira contra SU Efecto especial (la anota el orden de turnos, js/102, como la habilidad). */
+async function caosAplicar(tokenId, spec, origen, deId){
   const dest = tokens.get(tokenId);
   if(!dest) return ' ✋ Ya no está en el mapa: aplicalo a mano.';
   let nota = '';
+  const de = deId ? tokens.get(deId) : null;
+  if(de && spec && spec.nombre === 'Sanguijuela' && !spec.chupaDe && de.fichaId){
+    spec = {...spec, chupaDe: `${de.tipo === 'creep' ? 'creep' : 'pj'}:${de.fichaId}`, chupaUid: String(de.duenoUid || ''), chupaNombre: String(nombreDe(de) || '').slice(0, 40)};
+  }
   try{
     let limpio = {...spec}; delete limpio.vuela;
     // Desarmado no afecta a un arma natural (dueño, 2026-10-08) ni a quien no tiene nada en la mano: en el caos, sale otro debuff en su lugar.
@@ -441,6 +447,10 @@ async function caosAplicar(tokenId, spec, origen){
       const quien = String(origen || '').split(' · ')[0] || 'La varita';   // 🪄 la misma ruleta que el Desarmar (js/62, 2026-10-23)
       const s = typeof desarmeVolando === 'function' ? await desarmeVolando(dest, quien, num(spec.vuela)) : await armaSoltar(dest, num(spec.vuela));
       if(s && s.nota) nota += ` (${s.nota})`;
+    }
+    if(de && spec.nombre === 'Mala sombra' && typeof ordenPedir === 'function'){
+      const r = await ordenPedir({tipo: 'mufa', portador: tokenId, de: deId, esp: trampaValorStat(de, 'dmgesp'), por: nombreDe(de)});
+      if(r && r.manual) nota += ` (Mala sombra: ${r.nota})`;
     }
   }catch(err){ console.error('No se pudo aplicar el estado del caos:', err); nota = ' ✋ Aplicalo a mano.'; }
   return nota;

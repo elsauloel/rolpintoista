@@ -192,13 +192,13 @@ function momentoRecibido(id, d){
     if(c.elegir){
       caosElegir(c.elegir, d.titulo || 'Varita de la timba', `${c.nombre || 'El objetivo'} recibe ${c.elegir === 'buff' ? 'un buff' : 'un debuff'}: como bando contrario, elegí cuál.`).then(async spec => {
         if(spec.nombre === 'Provocado') spec.detalle = 'Provocado: contra quién lo elige el bando contrario (✋ a mano).';
-        const nota = await caosAplicar(c.tokenId, spec, d.titulo || 'Varita de la timba');
+        const nota = await caosAplicar(c.tokenId, spec, d.titulo || 'Varita de la timba', c.de);
         momentoActualizar(id, {estado: 'listo', resultado: `1d20 → 1: ${c.nombre || 'el objetivo'} recibe ${spec.nombre} (lo eligió el GM).${nota}`});
       });
     }
     // Lo demás (un creep, o el arma que vuela): el anuncio al GM, con «Aplicar» (dueño, 2026-10-08).
     else{
-      const aplicar = () => caosAplicar(c.tokenId, c.spec, d.titulo || 'Varita de la timba').then(nota => momentoActualizar(id, {estado: 'listo', resultado: String(d.resultado || '').replace(' (lo aplica el GM)', '') + nota}));
+      const aplicar = () => caosAplicar(c.tokenId, c.spec, d.titulo || 'Varita de la timba', c.de).then(nota => momentoActualizar(id, {estado: 'listo', resultado: String(d.resultado || '').replace(' (lo aplica el GM)', '') + nota}));
       AvisoCombate.mostrar({icono: '🎲', titulo: d.titulo || 'Varita de la timba', texto: String(d.resultado || '').replace(' (lo aplica el GM)', ''),
         botones: [{texto: '✔ Aplicar', alClic: () => { AvisoCombate.cerrar(); aplicar(); }},
           {texto: 'No aplicar', sec: true, alClic: () => { AvisoCombate.cerrar(); momentoActualizar(id, {estado: 'listo', resultado: String(d.resultado || '').replace(' (lo aplica el GM)', '') + ' (el GM no lo aplicó)'}); }}],

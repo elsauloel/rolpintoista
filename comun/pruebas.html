@@ -52,7 +52,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
-<script src="combatiente.js?v=20261201timba"></script>
+<script src="combatiente.js?v=20261201sombra"></script>
 <script src="creep-calculo.js?v=20261129vidaest"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261129nubes"></script>
@@ -14315,10 +14315,10 @@ grupo('⭐ Core de estados y duración estándar: «+ Estado» viene con ese nú
     igual([t('Sangrado').inicial, t('Sangrado').sinLimiteInicial, t('Stun').inicial, t('Pajaritos').inicial, t('Miedo').inicial, (q('Vida extra').find(x => x.clave === 'escudo') || {}).inicial, t('Vida extra').inicial, t('Sentado').sinLimiteInicial],
       [3, false, 1, 2, 2, 10, 3, true]);
   });
-  prueba('la Varita de la timba: solo estados del core, con su duración estándar; sin Mala sombra ni Sanguijuela ni el Desarmado', () => {
+  prueba('la Varita de la timba: solo estados del core, con su duración estándar (también Mala sombra y Sanguijuela); sin el Desarmado', () => {
     const L = Combatiente.CAOS_ESTADOS, core = new Set(Object.values(ESTADOS_CORE).flat());
     const todos = [...L.buff, ...L.debuff];
-    cierto(todos.every(e => core.has(e.nombre)) && !todos.some(e => ['Mala sombra', 'Sanguijuela', 'Desarmado'].includes(e.nombre)));
+    cierto(todos.every(e => core.has(e.nombre)) && !todos.some(e => e.nombre === 'Desarmado') && ['Mala sombra', 'Sanguijuela'].every(n => L.debuff.some(e => e.nombre === n)));
     const de = n => todos.find(e => e.nombre === n);
     igual([de('Stun').turnos, de('Sangrado').turnos, de('Veneno').stacks, de('Vida extra').escudoMagico, L.buff.some(e => e.nombre === 'Regeneración'), L.debuff.some(e => e.nombre === 'Regeneración')], [1, 3, 4, 10, true, false]);
     for(let k = 0; k < 20; k++) cierto(core.has(Combatiente.caosEstado(k % 2 ? 'buff' : 'debuff').nombre));

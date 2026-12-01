@@ -49,6 +49,10 @@ const EstadoPreguntas = (() => {
         qs.push({clave: 'mod' + i, etiqueta: nombre, min: 1, inicial: Math.abs(v) || undefined, texto: v < 0 ? `¿Cuánto resta a ${nombre}?` : `¿Cuánto suma a ${nombre}?`});
       });
     }
+    // 🛡 La Piel de hierro (P433, dueño 2026-12-01: «es 3 + el nivel de quien la castea»): el nivel de quien la lanza (cfg.nivel: el propio en la ficha,
+    // el del creep en GM Tools, el de quien la recibe en el mapa; se cambia igual).
+    if(p.nivelLanza) qs.push({clave: 'nivel', etiqueta: 'Nivel de quien la lanza', min: 1, inicial: num(cfg.nivel) > 0 ? num(cfg.nivel) : undefined,
+      texto: `¿Qué nivel tiene quien la lanza? (suma ${num(p.nivelLanza.base)} + ese nivel a ${(p.nivelLanza.stats || []).map(s => cfg.statLabel(s)).join(' y ')})`});
     // ⭐ La duración estándar de un estado del core (2026-12-01, ESTADOS_DURACION en comun/estados-presets.js): el recuadro viene con ese número (se cambia igual).
     const std = typeof ESTADOS_DURACION !== 'undefined' && p && ESTADOS_DURACION[p.nombre];
     const stdT = std && num(std.turnos) > 0 ? num(std.turnos) : 0;
@@ -68,13 +72,14 @@ const EstadoPreguntas = (() => {
     else{
       const tipos = mods.filter(m => /^tipo\d+$/.test(m.stat)), resto = mods.filter(m => !/^tipo\d+$/.test(m.stat));
       const porStack = p.esEscarcha || (typeof Combatiente !== 'undefined' && Combatiente.stacksAMano && Combatiente.stacksAMano(p)) ? ' por stack' : '';   // (2026-12-01)
-      resto.forEach(m => out.push(`${cfg.statLabel(m.stat)} ${sg(num(m.val))}${porStack}`));
+      const nl = p.nivelLanza && (p.nivelLanza.stats || []);
+      resto.forEach(m => out.push(nl && nl.includes(m.stat) ? `${cfg.statLabel(m.stat)} +(${num(p.nivelLanza.base)} + nivel)` : `${cfg.statLabel(m.stat)} ${sg(num(m.val))}${porStack}`));
       if(tipos.length){
         const v = num(tipos[0].val);
         out.push(tipos.every(m => num(m.val) === v) && tipos.length >= 5 ? `Res. crítico ${sg(v)}` : tipos.map(m => `${cfg.statLabel(m.stat)} ${sg(num(m.val))}`).join(' · '));
       }
     }
-    preguntas(p, cfg).filter(q => !q.turnos).forEach(q => out.push(`${q.etiqueta}: a elegir`));
+    preguntas(p, cfg).filter(q => !q.turnos && q.clave !== 'nivel').forEach(q => out.push(`${q.etiqueta}: a elegir`));
     const std = typeof ESTADOS_DURACION !== 'undefined' && p && ESTADOS_DURACION[p.nombre];
     if(std && std.sinTurnos) out.push(String(std.sinTurnos));
     else{ const t = std && num(std.turnos) > 0 ? num(std.turnos) : num(p.turnos); out.push(t > 0 ? `${t} turno${t === 1 ? '' : 's'}` : p.permanente ? 'Sin límite' : 'Turnos: a elegir'); }
@@ -93,6 +98,7 @@ const EstadoPreguntas = (() => {
     if('tope' in resp) r.excedenteTope = resp.tope;   // null = sin tope
     if('stacks' in resp) r.stacks = resp.stacks;
     (p.mods || []).forEach((m, i) => { if(('mod' + i) in resp) r.mods[i].val = (num(m.val) < 0 ? -1 : 1) * resp['mod' + i]; });
+    if('nivel' in resp && p.nivelLanza){ (r.mods || []).forEach(m => { if(m && (p.nivelLanza.stats || []).includes(m.stat)) m.val = num(p.nivelLanza.base) + num(resp.nivel); }); delete r.nivelLanza; }
     if('turnos' in resp){
       if(resp.turnos === null){ r.permanente = true; r.turnos = 0; }
       else{ r.permanente = false; r.turnos = resp.turnos; }

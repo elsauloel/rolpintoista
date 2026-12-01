@@ -1808,7 +1808,7 @@ function abrirFichaDeToken(t){
    con sus preguntas, los "Mis presets" del personaje y "Crear estado nuevo (paso a paso)" — y lo aplica con la regla común
    (Combatiente.agregarEstado: inmunidades, acumular, renovar). Un personaje o una invocación se guardan con editarPersonajeMapa (js/11);
    un creep, con modificarCreep. Antes abría la ficha o GM Tools escondidas en el marco. */
-const SE_PIEZAS = ['../comun/estado-preguntas.js?v=20261201h', '../comun/asistente-estado.js?v=20261018f', '../comun/buscar-estados.js?v=20261201core', '../comun/selector-estados.js?v=20261201tarjeta'];
+const SE_PIEZAS = ['../comun/estado-preguntas.js?v=20261201i', '../comun/asistente-estado.js?v=20261018f', '../comun/buscar-estados.js?v=20261201core', '../comun/selector-estados.js?v=20261201tarjeta'];
 const idEstadoNuevo = () => Math.random().toString(36).slice(2, 9);
 // Los stats que ofrece el asistente de estados y sus nombres, como en GM Tools (un creep) y en la ficha (un personaje o invocación).
 const SE_STATS_CREEP = {def: ['Def', 'Defensa'], dmg: ['Dmg', 'Daño'], pdg: ['PdG', 'Probabilidad de golpe'], eva: ['Eva', 'Evasión'], parry: ['Parry', 'Parry'],
@@ -1843,7 +1843,7 @@ async function abrirEstadoNuevo(t){
   const elegido = await SelectorEstados.abrir({
     titulo: 'Estado alterado', para: invPub ? invPub.nombre : nombreDe(t),
     presets: estadosPresetFicha(), propios,
-    cfgPreguntas: {hp: 'hpturno', statLabel: id => FichaCalculo.STAT_LABEL[id] || id},
+    cfgPreguntas: {hp: 'hpturno', statLabel: id => FichaCalculo.STAT_LABEL[id] || id, nivel: num(invPub ? invPub.nivel : rs.nivel)},   // (nivel: la Piel de hierro, P433)
     stats: seStatsFicha(),
     armarDeAsistente: res => ({nombre: res.nombre, polaridad: res.polaridad, turnos: res.turnos, permanente: res.permanente, stacks: 1, hpturno: res.hp, stacksturno: 0,
       escudoMagico: res.escudo, mods: res.mods, detalle: res.detalle, popup: false, ...res.flags, ...(res.forzarNitros !== undefined ? {forzarNitros: res.forzarNitros} : {})}),
@@ -1881,7 +1881,7 @@ async function abrirEstadoNuevoCreep(t){
   const elegido = await SelectorEstados.abrir({
     titulo: 'Estado alterado', para: (sc0 && sc0.nombre) || nombreDe(t),
     presets: estadosPresetCreep(), propios: PresetsGM.lista(),   // los "Mis presets" del GM, en la partida (comun/presets-gm.js, B-7b)
-    cfgPreguntas: {hp: 'hpTurno', statLabel: id => (SE_STATS_CREEP[id] && SE_STATS_CREEP[id][0]) || id},
+    cfgPreguntas: {hp: 'hpTurno', statLabel: id => (SE_STATS_CREEP[id] && SE_STATS_CREEP[id][0]) || id, nivel: num(sc0 && sc0.nivel)},   // (nivel: la Piel de hierro, P433)
     stats: Object.entries(SE_STATS_CREEP).map(([id, [label, full]]) => ({id, label, full})),
     armarDeAsistente: res => ({nombre: res.nombre, polaridad: res.polaridad, turnos: res.turnos, permanente: res.permanente, stacks: 1, hpTurno: res.hp, stacksTurno: 0,
       escudoMagico: res.escudo, mods: res.mods, detalle: res.detalle, ...res.flags, ...(res.forzarNitros !== undefined ? {forzarNitros: res.forzarNitros} : {})}),

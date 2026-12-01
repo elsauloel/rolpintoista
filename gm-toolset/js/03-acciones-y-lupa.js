@@ -475,7 +475,7 @@ function aplicarPresetEstadoCreep(valor){
   const preset = (tipo === 'std' ? ESTADOS_PRESET_GM : (S.estadosPersonalizados || []))[+idx];
   if(!preset) return;
   // Un preset estándar pregunta sus cantidades (HP, turnos…) antes de activarse; los propios ya traen las que se eligieron.
-  if(tipo === 'std') EstadoPreguntas.pedir(preset, CFG_PREGUNTAS_GM).then(armado => { if(armado) activarEstadoPresetCreep(armado); });
+  if(tipo === 'std') EstadoPreguntas.pedir(preset, {...CFG_PREGUNTAS_GM, nivel: num((S.creeps.find(s => s.id === presetsCreepScId) || {}).nivel)}).then(armado => { if(armado) activarEstadoPresetCreep(armado); });   // (nivel: la Piel de hierro, P433)
   else activarEstadoPresetCreep(preset);
 }
 

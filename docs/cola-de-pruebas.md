@@ -4324,6 +4324,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   cajita: «− ×3 +» los stacks y «− 2t +» los turnos. Y el resumen del Debilitado ×3 dice «−3 a todas sus tiradas» (decía −1 por un recorte del resumen).
   Probado con clics (mapa: Escarcha, Veneno y Debilitado puestos desde «+ Estado» y cambiados con − / +; ficha y GM Tools, el + de la Escarcha).
   Pendiente de decidir: Regeneración (cuánto cura) y Arma bendecida (cargas) también tienen un número; no se les puso − / + (P435).
+  **Piel de hierro** (P433, dueño: «es 3 + el nivel de quien la castea»): al ponerla desde «+ Estado», paso 1 «Nivel de quien la lanza» (viene con el
+  nivel propio en la ficha, el del creep en GM Tools, el de quien la recibe en el mapa), paso 2 los turnos; la tarjeta dice «Defensa +(3 + nivel)».
+  Probado con clics (mapa: nivel 2 → Defensa y Def. especial +5).
 - **⬜ en cola — 🎒 El equipo + mochila, más a mano en el token** (dueño, 2026-12-01: «que los jugadores puedan abrir su equipo+mochila de manera más
   directa. pasaría el botón redondo del token del menú ... al menú inicial»): el botón redondo del equipo, que hoy está en el segundo nivel (⋯) del
   menú del token, pasa al primero (al lado de vida, SP, No2 y ◎).

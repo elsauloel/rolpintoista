@@ -837,8 +837,8 @@
     la pregunta; ahora sale +6 siempre. Opciones: que se calcule solo con el nivel de quien lo recibe, que vuelva a preguntarse, o +6 fijo y
     corregir el texto (P433 en `preguntas-abiertas.md`).
   - **Avance (2026-12-01, mirándolas):** se sacaron del core Acelerado, Aguante y Armadura rota, se corrigieron los textos de Endurecido y Marcado, y los
-    que van por stacks (Escarcha, Veneno, Sangrado, Quemadura, Debilitado) preguntan la cantidad y después se cambian con «− / +» (cola de pruebas). Falta
-    P433 (Piel de hierro) y P435 (¿− / + también a la Regeneración y al Arma bendecida?).
+    que van por stacks (Escarcha, Veneno, Sangrado, Quemadura, Debilitado) preguntan la cantidad y después se cambian con «− / +» (cola de pruebas). Piel de hierro decidida (P433: 3 + el nivel de quien la lanza, se pregunta al ponerla). Falta
+    P435 (¿− / + también a la Regeneración y al Arma bendecida?).
 - [x] (✅ mirada por el dueño el 2026-11-27 → pedidos en la cola: stats, derivados, resistencias elementales y «Habilidades + pasivas») **📜 Chequear la ficha lite** (dueño, 2026-11-24, a raíz de si Sigilo aparece como derivado de Destreza: en la ficha sí). Mirar en la
   ficha lite (el 📜 de un token o la F en el mapa) que estén los stats derivados, Sigilo incluido, y lo que falte o sobre.
 - [x] (✅ probado por el dueño el 2026-11-27, con «☠ Quién cae»: «está ok») **Probar «🏁 Finalizar combate» → 🔮 Simular** (2026-11-20): la ventana de siempre con el cartel «Simulación: no se guarda nada», sin Publicar,

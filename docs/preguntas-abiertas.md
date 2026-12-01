@@ -4351,7 +4351,10 @@ ronda?; (b) las superficies que actúan por paso o por estar parado (hielo, acei
 
 > ✅ **Decidida (dueño, 2026-11-30):** sí, el criterio 3 para las zonas que ponen un efecto o hacen daño: al empezar el turno de quien la puso, quien la controla hace su tirada (si tiene) y los de adentro resisten (si corresponde). Al castearla y al entrar sigue igual. «Eso aplica para los pedos tóxicos». A la cola, antes de «🔥 Zonas, todas juntas al final».
 
-### ⬜ P433 — 🛡 Piel de hierro desde «+ Estado»: ¿+6 fijo o +(3 + nivel)? (2026-12-01, Claude)
+### ✅ P433 — 🛡 Piel de hierro desde «+ Estado»: ¿+6 fijo o +(3 + nivel)? (2026-12-01, Claude)
+**Decidido (dueño, 2026-12-01): «es 3 + el nivel de quien la castea».** Desde «+ Estado» se pregunta «Nivel de quien la lanza» (viene con el nivel del
+personaje en la ficha, el del creep en GM Tools y el de quien la recibe en el mapa; se cambia) y suma 3 + ese nivel (`nivelLanza` en
+`comun/estados-presets.js`, `EstadoPreguntas`). La habilidad de creep ya lo calculaba sola con el nivel del creep (se la lanza a sí mismo).
 Desde el 2026-12-01 los bonos de un estado de fábrica no se preguntan al activarlo (se usan los del preset; «Editar» los cambia). El preset de **Piel
 de hierro** trae +6 a la Defensa y a la Defensa especial, pero su texto dice «+(3 + su nivel)» (nivel 1: +4; nivel 3: +6). Antes se podía poner el
 número en la pregunta; ahora sale +6 siempre.

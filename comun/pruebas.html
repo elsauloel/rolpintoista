@@ -59,7 +59,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-duelo.js"></script>
 <script src="ficha-calculo.js?v=20261129vidaest"></script>
 <script src="ficha-combate.js?v=20261129ataqhab"></script>
-<script src="estados-presets.js?v=20261201f"></script>
+<script src="estados-presets.js?v=20261201i"></script>
 <script src="estados-aplicar.js?v=20261126tope"></script>
 <script src="estado-corto.js?v=20261201h"></script>
 <script src="recibidos.js?v=20261126tope"></script>
@@ -13932,7 +13932,7 @@ grupo('❤ Sacar un estado desde el token deja el máximo de la ficha y del toke
     cierto(/InvCalculo\.modsAfectanHp\(tocado\.mods\)\) InvCalculo\.actualizarHpMaxPorCon\(inv\)/.test(f));
     cierto(!/cambios\['resumen\.estados'\]/.test(f) && !/cambios\['resumen\.invocaciones'\]/.test(f) && !/runTransaction/.test(f));
     const mapa = await traer('../vtt-hexgrid/mapa.html');
-    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h)"/.test(mapa));
+    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i)"/.test(mapa));
   });
 })();
 
@@ -14351,6 +14351,13 @@ grupo('⭐ Core de estados y duración estándar: «+ Estado» viene con ese nú
     const de = n => Combatiente.stacksAMano(ESTADOS_PRESET.find(p => p.nombre === n));
     igual(['Escarcha', 'Veneno', 'Sangrado', 'Quemadura', 'Debilitado', 'Armadura rota', 'Endurecido', 'Regeneración'].map(de), [true, true, true, true, true, false, false, false]);
     igual(Combatiente.stacksAManoPub({esVeneno: true, stacks: 3}), {stacksAMano: true, stacks: 3});
+    // 🛡 Piel de hierro (P433): pregunta el nivel de quien la lanza y suma 3 + ese nivel a la Defensa y a la Def. especial
+    const ph = ESTADOS_PRESET.find(p => p.nombre === 'Piel de hierro');
+    const qph = EstadoPreguntas.preguntas(ph, {hp: 'hpTurno', nivel: 5});
+    const aph = EstadoPreguntas.aplicar(ph, {nivel: 1, turnos: 2});
+    igual([qph.map(x => x.clave).join(','), qph[0].inicial, aph.mods.filter(m => m.stat === 'def' || m.stat === 'armadmg').map(m => m.val), aph.mods.filter(m => /^tipo/.test(m.stat)).map(m => m.val).join('')],
+      ['nivel,turnos', 5, [4, 4], '11111']);
+    cierto(EstadoPreguntas.tarjeta(ph, {hp: 'hpTurno'}).some(t => /\+\(3 \+ nivel\)/.test(t)) && /quien la lanza/.test(ph.detalle));
     // el resumen del mapa trae solo 8 mods: el Debilitado ×3 igual dice «−3 a todas sus tiradas»
     const deb = ESTADOS_PRESET.find(p => p.nombre === 'Debilitado');
     cierto(/−3 a todas sus tiradas/.test(EstadoCorto.globo({nombre: 'Debilitado', stacks: 3, turnos: 2, mods: deb.mods.slice(0, 8)}).efecto));

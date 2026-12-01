@@ -479,7 +479,7 @@ function aplicarPresetEfecto(valor){
   if(presetDestino === 'directo' || presetDestino === 'inv'){
     const activar = presetDestino === 'directo' ? activarEfectoPreset : activarEfectoPresetInv;
     // Un preset estándar pregunta sus cantidades (HP, turnos…) antes de activarse; los propios ya traen las que el jugador eligió.
-    if(tipo === 'std') EstadoPreguntas.pedir(preset, CFG_PREGUNTAS_FICHA).then(armado => { if(armado) activar(armado); });
+    if(tipo === 'std') EstadoPreguntas.pedir(preset, {...CFG_PREGUNTAS_FICHA, nivel: num(S.meta && S.meta.nivel)}).then(armado => { if(armado) activar(armado); });   // (nivel: la Piel de hierro, P433)
     else activar(preset);
     return;
   }

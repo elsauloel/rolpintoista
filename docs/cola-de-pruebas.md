@@ -4552,10 +4552,14 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
     pantalla del GM la deja caer sola con el mago caído, con Stun o sin token. Quien la controla también tiene «Soltarla» en el menú. Caer = vuelve
     al piso como un arma común (se recrea sin el control). Probado con clics: pagar 1 SP (24 → 23), el Warrior la recupera (vuelve a su mano, sus
     No2 quedan igual) y cae cuando Blanco J1 queda con Stun. **⬜ Falta ver** el cartel apareciendo solo al empezar el turno del mago con el orden de
-    turnos armado (se probó llamándolo directo).
+    turnos armado (se probó llamándolo directo). ✅ Visto el 2026-12-01 con el orden de turnos armado: al pasar al turno de Blanco J1, el cartel salió solo. Sale junto a «▶ Empieza tu turno» (los dos a la vista: va a la tarea de los menús superpuestos).
   - **✅ Soltarla (dueño, 2026-12-01):** en el menú del arma flotando, «💨 Soltarla»: el hilo y el halo se deshacen en chispas en todas las pantallas
     (momento `tele-suelta`) y queda en el piso como un arma desarmada (se levanta con el clic de siempre). El cambio va en una sola escritura (crear la
     nueva sin control y borrar la vieja): de a una tardaba ~5 s. Probado con clics desde Blanco J1.
+  - **✅ Agarrar cualquier objeto inanimado (2026-12-01, dueño):** al usar Telekinesis, en vez de un rival se puede elegir un **arma en el piso** (sin
+    duelo: queda flotando bajo su control, con todo lo de arriba) o un **objeto** (token suelto: una caja) que se lleva a otra casilla dentro del Rango
+    del mago, 1 No2 por casilla (si no es suyo, lo mueve la pantalla del GM: momento `tele-objeto`). Lo arraigado (un tótem) queda ✋ a mano. P440.
+    Probado con clics desde la Botonera de Blanco J1: agarra el Hacha caída del Warrior y lleva una caja 2 casillas (pagó 2 No2 más los 3 de la habilidad).
   - **✅** El botón del duelo decía «Fue»: ahora los atributos van con todas las letras en el duelo (Fuerza, Agilidad, Destreza, Constitución, Especial).
 
 ## En cola

@@ -1107,6 +1107,11 @@ function dueloElegirObjetivoMapa(msg){
       // mirar (P322, 2026-11-28; P391: antes, un clic a ciegas en su casilla lo atacaba). Lo propio y lo que maneja esta pantalla, sí.
       const cand = todos.filter(t => t.col === h.col && t.fila === h.fila && (conmigo || !propio(t)) && (!t.oculto || soyGM) && !t.bajoTierra && !etereoDe(t)
         && (msg.barridoOculto || NoVisto.elegible({propio: propio(t), maneja: areaManejoToken(t), escondido: escondidoParaMi(t)})));   // 🥷 el Barrido a un escondido: su duelo aparte (js/108, P394)
+      // 🔮 La Telekinesis también agarra un arma del piso o mueve un objeto (un token suelto): sin duelo (js/147, 2026-12-01).
+      if(ataque && ataque.hab && typeof teleEsHab === 'function' && teleEsHab(ataque.hab) && (!cand.length || TokensAuto.esSuelto(cand[0]))){
+        const mioT = todos.find(propio) || null;
+        if(mioT && await teleObjetivoObjeto(yo, mioT, h, cand[0] || null)){ dueloAvisoObjetivoOcultar(); return; }
+      }
       if(!cand.length){ toast([...tokens.values()].some(t => t.col === h.col && t.fila === h.fila && etereoDe(t)) ? '👁 Es etéreo: no se le puede hacer nada' : 'Ahí no hay otro token: hacé clic sobre el que querés atacar'); pedir(); return; }
       let t = cand[0];
       if(caido(t)){ toast(`💚 ${nombreDe(t)} está caído: una curación no lo levanta. Elegí otro.`); pedir(); return; }

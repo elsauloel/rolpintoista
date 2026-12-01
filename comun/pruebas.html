@@ -12278,7 +12278,8 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
       { const m10 = await (await fetch('../vtt-hexgrid/js/10-hud-y-vida.js?t=' + Date.now())).text();   // 🔥 el aviso del golpe: «7 − Resistencia al fuego 2», no «Defensa 2»
         const gt = new Function('fmt', 'num', 'Combatiente', 'soyGM', m10.match(/function golpeTexto\(nombre[\s\S]*?\n\}\n/)[0] + 'return golpeTexto;')(String, v => Number(v) || 0, Combatiente, true);
         const r = {defensa: 2, recibido: 5, absorbido: 0, vida: 0, defPartes: [{txt: 'Resistencia al fuego', v: 2, res: 1}]};
-        ok(/^W: 7 − Resistencia al fuego 2 → 5 de daño/.test(gt('W', 7, r, 35, 30, 'creep')), gt('W', 7, r, 35, 30, 'creep')); }
+        ok(/^W: 7 − Resistencia al fuego 2 → 5 de daño/.test(gt('W', 7, r, 35, 30, 'creep')), gt('W', 7, r, 35, 30, 'creep'));
+        ok(/^W: 6 de daño directo a la vida/.test(gt('W', 6, {defensa: 0, recibido: 6, absorbido: 0, vida: 0, defPartes: []}, 30, 24, 'creep'))); }
       ok(/zonaTiradaMarcar\(elId, tokenId\);/.test(m08) && /if\(soloAlEmpezar && zonaTiradaYa\(el\.id, zonaIdDe\(t\)\)\) return;/.test(m08));   // 🔁 una recarga no vuelve a ofrecer una zona ya tirada
       ok(/return !!\(JSON\.parse\(el\.zonaEstado \|\| '\{\}'\) \|\| \{\}\)\.autor;/.test(m08) && !/el\.terrenoFuego \? '' : Combatiente\.elementoDe/.test(m08) && /else if\(elZ && esInvToken\(t\)\)/.test(m08)); }
     { const sc = {nivel: 3, habilidades: [{nombre: 'Muro de fuego', detalle: 'Muro.', duelo: {objetivo: 'zona'}}]}; CreepCalculo.normalizar ? CreepCalculo.normalizar(sc) : null;
@@ -13979,7 +13980,7 @@ grupo('❤ Sacar un estado desde el token deja el máximo de la ficha y del toke
     cierto(/InvCalculo\.modsAfectanHp\(tocado\.mods\)\) InvCalculo\.actualizarHpMaxPorCon\(inv\)/.test(f));
     cierto(!/cambios\['resumen\.estados'\]/.test(f) && !/cambios\['resumen\.invocaciones'\]/.test(f) && !/runTransaction/.test(f));
     const mapa = await traer('../vtt-hexgrid/mapa.html');
-    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j|20261201k|20261201l|20261201q|20261201r|20261201s|20261201t|20261201u|20261201w|20261201x|20261201y|20261201z)"/.test(mapa));
+    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j|20261201k|20261201l|20261201q|20261201r|20261201s|20261201t|20261201u|20261201w|20261201x|20261201y|20261201z|20261201za)"/.test(mapa));
   });
 })();
 

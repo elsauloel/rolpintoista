@@ -232,6 +232,8 @@ function golpeTexto(nombre, golpe, r, previo, nuevo, tipo){   // tipo: 'creep' |
     // (daño directo o especial), lo que frenó, renglón por renglón: «Resistencia al fuego 2», «Defensa especial 3 − Resistencia al hielo 1».
     : Array.isArray(r.defPartes) && r.defPartes.length && !r.defPartes.some(x => x && x.txt === 'Defensa') && !trinG ? r.defPartes.map(x => x.res && tipo && !Combatiente.verResDe(soyGM, tipo) ? Combatiente.resSinNumero(`${x.txt} ${fmt(num(x.v))}`) : `${x.txt} ${fmt(num(x.v))}`).join(' − ')
     : `${trinG && trinG.esp ? 'Defensa especial' : 'Defensa'} ${fmt(r.defensa)}${trinG ? ` (con ${Combatiente.trincheraCorto(trinG.v)})` : ''}`;   // 🛡 (2026-11-22)
+  // (2026-12-01) Nada lo frenó (daño directo sin resistencia): sin «− Defensa 0».
+  if(Array.isArray(r.defPartes) && !r.defPartes.length && !pe && !num(r.defensa)) return `${nombre}: ${fmt(golpe)} de daño directo a la vida (vida ${Combatiente.vidaCambioTxt(previo, nuevo, r)})${suf}`;
   if(r.recibido <= 0 && !r.absorbido) return `${nombre}: golpe de ${fmt(golpe)} · ${defTxt} lo frenó entero`;
   return `${nombre}: ${fmt(golpe)} − ${defTxt} → ${fmt(Combatiente.danoAVida(r))} de daño (vida ${Combatiente.vidaCambioTxt(previo, nuevo, r)})${suf}`;   // la Vida extra cuenta como vida (P227; dueño, 2026-11-18: «104/35 → 100/35»)
 }

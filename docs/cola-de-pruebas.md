@@ -4367,12 +4367,17 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Resina de árbol negro y Arena movediza (con las trampas de arena de varita)** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Varita del aceite y Varita del farol** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Varita de arena movediza (y la mayor) y Varita de la luz flotante** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.
-- **⬜ en cola — Probar: 🔥 la Suela gruesa en el texto y la cuenta del Muro de fuego** (2026-11-23): nadie de la partida tiene Suela gruesa; el
+- **✅ hecho (2026-12-01) — Probar: 🔥 la Suela gruesa en el texto y la cuenta del Muro de fuego** (2026-11-23): nadie de la partida tiene Suela gruesa; el
   texto la nombra y el mapa la resta (prueba automática), sin clics.
+  **Ya no aplica:** el Muro (la habilidad y la varita) es de piso y aire desde el 2026-11-25, así que la Suela gruesa no lo frena ni se nombra.
 - **⬜ en cola — Probar: 🔥 el Muro de fuego sobre un creep y sobre una invocación con resistencia al fuego** (2026-11-23): con clics, solo un
   personaje; el creep (el número solo en la pantalla del GM) y la invocación (sin número en el cartel) van por la misma función.
-- **⬜ en cola — Probar: 🔥 resistencia al fuego negativa (vulnerable) en el Muro de fuego** (2026-11-23): el texto «−2, vulnerable» solo con la
+  **El creep, probado (2026-12-01):** Warrior con 2: el cartel «lo frena en parte su resistencia al fuego 2», sacó 10 y le entraron 8; el aviso decía
+  «10 − Defensa 2»: ahora «− Resistencia al fuego 2» (y sin el número para un jugador). **Falta la invocación.**
+- **✅ hecho (2026-12-01) — Probar: 🔥 resistencia al fuego negativa (vulnerable) en el Muro de fuego** (2026-11-23): el texto «−2, vulnerable» solo con la
   prueba automática.
+  **Probado con clics (2026-12-01, el Muro de fuego del Mago · Piromante, GM):** Tanque con −2: el cartel dice «−2, vulnerable: le entra de más»; sacó 8 y le
+  entraron 10; la Mesa, «+ Resistencia al fuego (vulnerable)» sin el número; «es débil al fuego» queda marcado.
 - **⬜ en cola — Probar: 🔥 el Muro de la habilidad al cruzarlo (sin terminar adentro) y la Varita al empezar el turno, con resistencia** (2026-11-23):
   van por el mismo cartel y la misma cuenta que los otros caminos probados; con clics no se hizo esa combinación.
 - **✅ hecho (2026-12-01) — 🔥 El cartel verde del daño de una zona dice «no hay nada que resistir»** (visto en las capturas del 23/11): en el cuadro del duelo del
@@ -4380,13 +4385,17 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   fuego. Que diga algo coherente con lo nuevo (por ejemplo «no se puede esquivar: se aplica»).
   **Hecho:** sin tirada de por medio y con daño, el cartel dice «no se puede esquivar: el daño entra (si tiene resistencia, ya está restada)»; sin daño,
   «sin tirada de por medio: se aplica» (comun/duelo.js).
-- **⬜ en cola — Probar: 🔥 el cartel de la zona visto por el bando rival** (2026-11-23): el cartel lo ve solo la pantalla que lo resuelve (la del
+- **✅ hecho (2026-12-01) — Probar: 🔥 el cartel de la zona visto por el bando rival** (2026-11-23): el cartel lo ve solo la pantalla que lo resuelve (la del
   dueño del personaje, o la del GM para un creep), o sea siempre su bando; el texto sin número («es resistente») sale cuando el GM resuelve por un
   personaje (🎮 el control). Solo con la prueba automática.
+  **Ya no aplica igual:** desde el 2026-12-01 el GM ve el número de todos; el cartel lo resuelve siempre la pantalla del bando de quien lo recibe.
 - **⬜ en cola — Probar: 🔥 la Varita del muro de fuego al empezar el turno adentro, con resistencia** (2026-11-23): el renglón de «Empieza tu turno»
   usa el mismo texto que el cartel (probado al cruzarla); esa combinación no se hizo con clics.
-- **⬜ en cola — Probar: 🔥 inmune y vulnerable sin número, a la vista del rival** (2026-11-23): «es inmune al fuego» y «(es vulnerable: le entra de
+- **✅ hecho (2026-12-01) — Probar: 🔥 inmune y vulnerable sin número, a la vista del rival** (2026-11-23): «es inmune al fuego» y «(es vulnerable: le entra de
   más)» y la fila «+ Resistencia… (vulnerable)» del cuadro, solo con la prueba automática.
+  **Probado con clics (2026-12-01, el Muro de fuego del Mago · Piromante, GM):** Support inmune: el cartel dice «es inmune al fuego», 0 de daño y el cartel
+  flotante «¡es inmune al fuego!». Sin número a la vista del rival: la Mesa (la ven todos) no muestra el número. Desde el 2026-12-01 el GM ve los
+  números de todos, así que el cartel «sin número» ya no le sale a nadie que resuelva (un jugador no resuelve el cartel de un creep).
 - **✅ hecho (2026-12-01) — 🔥 Ajustes de la Varita del muro de fuego y del texto de la resistencia** (dueño, 2026-11-23):
   1. **El GM ve el número de la resistencia de los jugadores** (cartel, renglón de «Empieza tu turno», cuenta del daño): «el GM está bien que lo
      vea; el tema son los jugadores a los creeps». Los jugadores siguen sin ver el número de los creeps.
@@ -4402,8 +4411,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   cerraba solo la pantalla que la abrió (en memoria); al recargar nadie la cerraba. Ahora la pantalla nueva cierra las que dejó la de antes («⟳ Quedó sin
   resolver: se recargó la pantalla») y la zona vuelve con su tarjeta nueva; al terminar el combate se cierran las del cartel. De paso, el cartel recuperado
   ya no depende de que la hora de la compu coincida con la del servidor (con el reloj atrasado volvía sin el renglón de la zona). Probado con clics.
-- **⬜ en cola — Probar: 🔥 la resistencia 0 de un creep en la pantalla del GM** (2026-11-23, P300): el cartel de una zona sobre un creep sin resistencia,
+- **✅ hecho (2026-12-01) — Probar: 🔥 la resistencia 0 de un creep en la pantalla del GM** (2026-11-23, P300): el cartel de una zona sobre un creep sin resistencia,
   visto por el GM, tampoco la nombra; solo con la prueba automática (con clics se vio un personaje).
+  **Probado con clics (2026-12-01, el Muro de fuego del Mago · Piromante, GM):** Liviano con 0: el cartel no la nombra («le entra 3d4 de daño de fuego y Quemadura»);
+  6 → 6. El aviso decía «6 − Defensa 0»: ahora «6 de daño directo a la vida».
 - **⬜ en cola — Probar: 🔥 el renglón «le llegó fuera de su turno» con el texto final** (2026-11-23): con clics se vio con la primera redacción («se lo
   pusieron fuera de su turno… ya pegó al ponérselo»); la final («le llegó… ya pegó al llegar») solo con la prueba automática.
 - **✅ hecho (2026-12-01) — 🙈 La zona de un creep que le pega a un jugador escondido no tiene que delatarlo ante el GM (P326)** (prueba con clics,

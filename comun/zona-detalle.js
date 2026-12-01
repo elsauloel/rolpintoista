@@ -157,7 +157,7 @@ const ZonaDetalle = (() => {
     const dano = el.zonaDano && !el.zonaDanoDif ? `${el.zonaDano} de daño${danoTipo}${freno ? ` (${freno})` : ''}` : '';
     const que = [dano, est ? `${pct ? `${pct} % de chance de ` : ''}${est}` : ''].filter(Boolean).join(' y ');
     if(!que) return 'No hay nada que tirar para esquivarla: se aplica lo que deja la zona.';
-    const tira = dano && /d/i.test(String(el.zonaDano)) && o.quienTira !== null ? (o.quienTira ? ` El daño lo tira ${o.quienTira}.` : ' El daño se tira en el cuadro del duelo.') : '';
+    const tira = dano && /d/i.test(String(el.zonaDano)) && o.quienTira !== null ? (o.tiraAca ? ' El daño se tira acá, en tu pantalla: lo ve solo tu bando.' : o.quienTira ? ` El daño lo tira ${o.quienTira}.` : ' El daño se tira en el cuadro del duelo.') : '';   // (tiraAca: 🙈 P345, uno escondido)
     return `No hay tirada para esquivarla: le entra ${que}.${tira}`;
   }
 

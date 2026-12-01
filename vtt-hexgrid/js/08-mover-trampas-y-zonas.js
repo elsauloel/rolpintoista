@@ -868,8 +868,10 @@ function zonaCartelAntes(el, t, pasos){
       boton: `🎲 Tirar ${stat} para resistir ${spec && spec.nombre ? spec.nombre : 'la zona'}`};
   }
   // 🔥 Qué le entra y quién tira el daño (2026-11-21: antes decía «No hay nada que tirar» y después se tiraba el 3d4 del Muro de fuego).
-  let quienTira = '';
-  try{ const q = zonaDanoQuien(el), tq = q.deTokenId ? tokens.get(q.deTokenId) : null; quienTira = tq && tq.oculto && !soyGM ? '' : q.yo.nombre; }catch(err){}
+  let quienTira = '', tiraAca = false;
+  try{ const q = zonaDanoQuien(el), tq = q.deTokenId ? tokens.get(q.deTokenId) : null; quienTira = tq && tq.oculto && !soyGM ? '' : q.yo.nombre;
+    if(q.yo.tipo === 'creep' && typeof zonaOcultaDe === 'function' && zonaOcultaDe(t)){ quienTira = ''; tiraAca = true; }   // 🙈 (P345) escondido: se tira en su pantalla, no el GM
+  }catch(err){}
   // 🔥 Lo que frena el daño (2026-11-23, dueño: «si bien no se resiste, el daño sí lo frena la resistencia al fuego»): la resistencia a su elemento
   // de quien lo recibe (un personaje: su resumen; un creep, solo en la pantalla del GM), la Defensa o la Defensa especial y la Suela gruesa.
   let elZ = Combatiente.elementoDe(el.zonaDanoTipo || '');   // (🔥 P338, dueño 2026-11-25: al terreno incendiado también lo frena, en parte, la resistencia al fuego)
@@ -891,7 +893,7 @@ function zonaCartelAntes(el, t, pasos){
   }catch(err){}
   const suelaZ = suelaFrena(el) && verNum ? Math.max(0, statPiesDe(t, 'suelagruesa')) : 0;
   const texto = typeof ZonaDetalle !== 'undefined' && ZonaDetalle.sinTiradaTexto ? ZonaDetalle.sinTiradaTexto(el, {estadoTexto: sp => EstadosAplicar.texto(sp), quienTira: t.oculto ? null : quienTira,
-      elemento: elZ, res: t.oculto ? null : resZ, suela: t.oculto ? 0 : suelaZ, sinNumero: !verNum})
+      elemento: elZ, res: t.oculto ? null : resZ, suela: t.oculto ? 0 : suelaZ, sinNumero: !verNum, tiraAca})
     : 'No hay nada que tirar: se aplica lo que deja la zona.';
   const conDados = !!el.zonaDano && /d/i.test(String(el.zonaDano)) && !t.oculto;
   // 🌋 (2026-11-25) Una vez por paso: cuántos pasos dio adentro = cuántas veces le pega.
@@ -1078,10 +1080,15 @@ async function zonaResolverBannerBase(){
     let monto = null;
     // 🎲 Con dados para tirar (y quien entra a la vista: a uno oculto el cuadro lo delataría), el daño va al cuadro del duelo (zonaDanoQuien).
     const formulaD = el.zonaDano ? (el.zonaDanoDif ? (num(diferencia) > 0 ? `${el.zonaDano}+${Math.round(num(diferencia))}` : '') : String(el.zonaDano)) : '';
-    const porDuelo = !!formulaD && /d/i.test(formulaD) && !t.oculto && typeof danoDuelo === 'function';
+    // 🙈 (P326 / P345, dueño 2026-11-25: «el daño de la zona del creep sobre el escondido lo tira la pantalla del escondido, visible solo para su bando»):
+    // con uno escondido y la zona de un rival (un creep), no va al cuadro del duelo (que lo tira el GM): se tira acá y va con lo demás, marcado.
+    const escondidoDeRival = typeof zonaOcultaDe === 'function' && !!zonaOcultaDe(t) && (() => { try{ return zonaDanoQuien(el).yo.tipo === 'creep'; }catch(e){ return false; } })();
+    const porDuelo = !!formulaD && /d/i.test(formulaD) && !t.oculto && !escondidoDeRival && typeof danoDuelo === 'function';
     if(porDuelo) monto = -1;   // (lo resuelve el duelo, más abajo)
     else if(el.zonaDanoDif){ monto = diferencia; if(monto > 0 && el.zonaDano){ const r = tirarDados(el.zonaDano); if(r) monto += r.total; } }   // la diferencia (+ lo que se le suma: el 1d4 del miasma, si la diferencia entró)
-    else{ const r = tirarDados(el.zonaDano); if(r) monto = r.total; }
+    else{ const r = tirarDados(el.zonaDano); if(r) monto = r.total;
+      // (el escondido ve su tirada en la Mesa, solo su bando: va con la marca de la zona oculta)
+      if(r && escondidoDeRival && /d/i.test(String(el.zonaDano))) try{ mesaPublicar(`${el.zonaNombre || 'Zona'} · el daño`, {formula: String(el.zonaDano), rolls: r.rolls, mod: r.mod, total: r.total, quien: el.zonaNombre || 'Zona'}); }catch(err){} }
     const tipoTxt = el.zonaDanoTipo ? ` ${el.zonaDanoTipo}` : '';
     // Una zona de HABILIDAD cuyo daño ignora la Defensa es daño de casteo: le resta la Defensa especial de quien lo recibe, como en el
     // duelo (dueloAplicarDano). Lo confirmó el dueño para el tóxico (P142, 2026-10-02). Las zonas del GM y de trampas, no.

@@ -4406,7 +4406,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   visto por el GM, tampoco la nombra; solo con la prueba automática (con clics se vio un personaje).
 - **⬜ en cola — Probar: 🔥 el renglón «le llegó fuera de su turno» con el texto final** (2026-11-23): con clics se vio con la primera redacción («se lo
   pusieron fuera de su turno… ya pegó al ponérselo»); la final («le llegó… ya pegó al llegar») solo con la prueba automática.
-- **⬜ en cola — 🙈 La zona de un creep que le pega a un jugador escondido no tiene que delatarlo ante el GM (P326)** (prueba con clics,
+- **✅ hecho (2026-12-01) — 🙈 La zona de un creep que le pega a un jugador escondido no tiene que delatarlo ante el GM (P326)** (prueba con clics,
   **Actualizado por la P345 (dueño, 2026-11-25), reemplaza lo de abajo de la P326:** el GM **no ve nada** (ni la tirada, ni la Mesa, ni la Crónica,
   ni el cuadro del duelo) y el daño de la zona del creep sobre el escondido lo **tira la pantalla del escondido**, visible solo para su bando (como la P342 c).
   2026-11-24): hoy, con Blanco J1 en Sigilo sobre el Muro de fuego de un creep, el daño (3d4) va al cuadro del duelo y lo tira el GM; y el GM ve en
@@ -4414,6 +4414,11 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   **dónde**. Lo mismo vale para cualquier zona con daño de dados del GM (y probablemente al entrar caminando, no solo al empezar el turno). Dónde:
   `vtt-hexgrid/js/08` (`zonaResolverBanner`: `porDuelo` mira solo `t.oculto`; `zonaMomentoAbrir` no marca `datos.escondido`; `danoDirectoAvisar`,
   la línea de la Mesa), `zonaCartelAntes` («El daño lo tira Blanco creep»). Esperar la respuesta de P326; no tocar lo de la tabla de turnos.
+  **Hecho (2026-12-01):** lo que el mapa aplica solo ya iba oculto (P342 c: la tirada para resistir, el daño fijo, el estado, la Crónica y la Mesa, para
+  su bando). Faltaba el **daño con dados**: con uno escondido y la zona de un creep, ya no va al cuadro del duelo (lo tiraba el GM): se tira en la pantalla
+  del escondido, con la línea de la tirada en la Mesa marcada (solo su bando), y el cartel dice «El daño se tira acá, en tu pantalla: lo ve solo tu
+  bando» (`escondidoDeRival`, js/08; `tiraAca`, comun/zona-detalle.js). Probado con dos pantallas (Blanco J1 en Sigilo en el Muro de fuego del Mago: el
+  GM no abre el cuadro del duelo ni ve la línea; Jugador 1 ve su 3d4 y el daño; si se delata por el daño, desde ahí todo a la vista, como siempre).
 - **✅ hecho (2026-12-01) — 🔥 El renglón de una zona lee la resistencia de una invocación (P331 decidida)** (dueño, 2026-11-24): hoy, con una invocación en
   resistencia 0, el renglón igual dice «lo frena su resistencia al fuego» porque no lee su número; que lo lea, y con 0 no la nombre (como P300).
   **Hecho:** el cartel y el renglón leen la resistencia propia de la invocación (la leída de la ficha de su dueño, `invLeidas`; si todavía no se leyó,

@@ -48,7 +48,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="tele-foco.js?v=20261130cuenta"></script>
 <script src="fx-escudo-humano.js?v=20261103eh"></script>
 <script src="hex-info.js?v=20261130p432"></script>
-<script src="zona-detalle.js?v=20261201u"></script>
+<script src="zona-detalle.js?v=20261201y"></script>
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
@@ -12273,6 +12273,8 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
     { const hm = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Muro de fuego').datos, 3); ok(hm.duelo.zonaAmiga === true && hm.duelo.zonaAutor === true);
       ok(Combatiente.zonaDeHab(hm, hm.duelo, {fichaId: 'c1', tipo: 'creep'}).zonaAutor === true); }
     { const m08 = await (await fetch('../vtt-hexgrid/js/08-mover-trampas-y-zonas.js?t=' + Date.now())).text();   // 🔥 a quien lo puso, solo con zonaAutor; el terreno incendiado resta la resistencia (P338); la invocación (P331)
+      ok(/const porDuelo = !!formulaD && \/d\/i\.test\(formulaD\) && !t\.oculto && !escondidoDeRival/.test(m08));   // 🙈 P345: el escondido tira el daño de la zona de un creep en su pantalla
+      igual(ZonaDetalle.sinTiradaTexto({zona: true, zonaDano: '3d4', zonaDanoTipo: 'de fuego', zonaIgnoraDef: true, zonaDirecto: true}, {quienTira: '', tiraAca: true}), 'No hay tirada para esquivarla: le entra 3d4 de daño de fuego. El daño se tira acá, en tu pantalla: lo ve solo tu bando.');
       ok(/zonaTiradaMarcar\(elId, tokenId\);/.test(m08) && /if\(soloAlEmpezar && zonaTiradaYa\(el\.id, zonaIdDe\(t\)\)\) return;/.test(m08));   // 🔁 una recarga no vuelve a ofrecer una zona ya tirada
       ok(/return !!\(JSON\.parse\(el\.zonaEstado \|\| '\{\}'\) \|\| \{\}\)\.autor;/.test(m08) && !/el\.terrenoFuego \? '' : Combatiente\.elementoDe/.test(m08) && /else if\(elZ && esInvToken\(t\)\)/.test(m08)); }
     { const sc = {nivel: 3, habilidades: [{nombre: 'Muro de fuego', detalle: 'Muro.', duelo: {objetivo: 'zona'}}]}; CreepCalculo.normalizar ? CreepCalculo.normalizar(sc) : null;
@@ -13973,7 +13975,7 @@ grupo('❤ Sacar un estado desde el token deja el máximo de la ficha y del toke
     cierto(/InvCalculo\.modsAfectanHp\(tocado\.mods\)\) InvCalculo\.actualizarHpMaxPorCon\(inv\)/.test(f));
     cierto(!/cambios\['resumen\.estados'\]/.test(f) && !/cambios\['resumen\.invocaciones'\]/.test(f) && !/runTransaction/.test(f));
     const mapa = await traer('../vtt-hexgrid/mapa.html');
-    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j|20261201k|20261201l|20261201q|20261201r|20261201s|20261201t|20261201u|20261201w)"/.test(mapa));
+    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j|20261201k|20261201l|20261201q|20261201r|20261201s|20261201t|20261201u|20261201w|20261201x|20261201y)"/.test(mapa));
   });
 })();
 

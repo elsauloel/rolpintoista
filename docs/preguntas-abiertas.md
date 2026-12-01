@@ -4412,7 +4412,7 @@ cuando hay que arrebatárselo a alguien. Hecho: la Botonera cobra los 10 y se le
 bajo control (halo e hilo), se mueve pagando No2 por casilla, 1 SP por turno para conservarla, y se suelta con Stun, caído o cuando él decide. Golpear
 con un objeto: sin pedido, no se hace.
 
-### ⬜ P441 — 🔮 Telekinesis: ¿es demasiado fuerte usar el Ef.Esp en todo? (2026-12-01, dueño)
+### ✅ P441 — 🔮 Telekinesis: ¿es demasiado fuerte usar el Ef.Esp en todo? (2026-12-01, dueño)
 Dueño: «tirar efecto especial, que es su stat más alto para todo, puede que sea muy OP… si se te ocurren alternativas, podemos pensarlas». Hoy el
 mago usa su Ef.Esp para arrebatar, para el daño del arma flotando y contra el Bloqueo (y su PdG.Esp para pegar). Alternativas que propuso Claude,
 para la mesa:
@@ -4421,6 +4421,9 @@ para la mesa:
 3. **El arma pega como arma:** el daño es solo el del arma (sin sumar el Ef.Esp) y contra el Bloqueo tira los dados del arma (su Peso × su Tipo),
    como si el arma tuviera fuerza propia; el Ef.Esp queda para arrebatar y sostener.
 4. **Pagar para empujar:** el Ef.Esp entra solo si el mago paga SP extra en ese golpe (por ejemplo, 1 SP por cada punto que suma, hasta su Ef.Esp).
+**Decidido (dueño, 2026-12-01):** «lo que en un ataque normal sumaría fuerza, en este ataque suma la mitad del efecto especial». Hecho: el daño del arma
+flotando suma la **mitad del Ef.Esp** (para arriba) y contra el Bloqueo tira la mitad del Ef.Esp; arrebatar sigue con el Ef.Esp entero. Probado: con Ef.Esp 8,
+daño «1d8 + 1d4» y 1d4 contra el Bloqueo.
 
 ### ✅ P439 — 🔮 Telekinesis: ¿qué tira el mago contra el Bloqueo? (2026-12-01, Claude)
 En un ataque común, contra el Bloqueo el atacante tira su Fuerza. Con el arma flotando, Claude puso el **Ef.Esp del mago** (el daño también suma el Ef.Esp en

@@ -339,7 +339,7 @@ function lanzaAzarTele(clave){ let x = 0; for(const ch of String(clave)) x = (x 
    Quien maneja al mago (su jugador; el GM, si es un creep) toca el arma flotando y elige:
    · «🔮 Moverla»: a una casilla libre dentro del Rango del mago; cuesta 1 No2 del mago por casilla que avanza el arma.
    · «⚔ Atacar»: a alguien al alcance del arma, medido desde donde flota (cuerpo a cuerpo: pegado al arma; de rango: dentro del Rango del mago).
-     Es un duelo: PdG.Esp del mago contra la Evasión (o el Parry, si el arma es de cuerpo a cuerpo; contra un arco no). Daño = el del arma (sus dados
+     Es un duelo: PdG.Esp del mago contra la Evasión (o el Parry, si el arma es de cuerpo a cuerpo; contra un arco no). Daño (P441: la MITAD del Ef.Esp) = el del arma (sus dados
      y su daño fijo, sin la Fuerza del mago) + el Ef.Esp del mago, físico (lo frena la Defensa). El mago paga los No2 del ataque del arma y 1 SP por
      cada No2. Un escudo o un orbe no atacan. El Bloqueo todavía no entra en este duelo (✋ a mano, anotado en la cola). */
 // ¿Esta pantalla maneja al mago que la controla? → el token del mago o null.
@@ -456,7 +456,8 @@ async function teleAtacar(elId){
     const [tid, t] = b;
     const d = distanciaHex(desde, t);
     if(d > alcance && !(await AvisoCombate.preguntar(`${nombreDe(t)} está a ${d} casillas del arma y llega a ${alcance}${rango ? '' : ' (cuerpo a cuerpo: tiene que estar pegado al arma)'}. ¿Atacar igual? (lo decide la mesa)`, {icono: '📏', titulo: 'Fuera de alcance', si: 'Atacar igual'}))) return;
-    const efEsp = await teleStat(mago, 'dmgesp');
+    // Donde un ataque común suma la Fuerza (el daño y la tirada contra el Bloqueo), acá suma la MITAD del Ef.Esp, para arriba (dueño, 2026-12-01, P441).
+    const efEsp = Math.ceil(Math.max(0, await teleStat(mago, 'dmgesp')) / 2);
     const fEsp = typeof formulaParaValor === 'function' ? ((formulaParaValor(efEsp) || {}).formula || '') : '';
     const magoTid = ([...tokens.entries()].find(([, x]) => x === mago) || [''])[0];
     const tk = teleAtaquesTurno.get(magoTid) || {};
@@ -465,8 +466,8 @@ async function teleAtacar(elId){
     const contra = [{stat: 'eva', etq: 'Evasión'}, ...(rango ? [] : [{stat: 'parry', etq: 'Parry'}])];
     const hab = {nombre: `Telekinesis · ${nom}`.slice(0, 60), objetivo: 'enemigo', tira: {stat: 'pdgmg', etq: 'PdG.Esp'}, contra,
       dano: {formula: `${teleDanoArma(it)}${fEsp ? ` + ${fEsp}` : ''}`, tipo: 'fisico', ignoraDef: false},
-      ...(rango ? {} : {conBloqueo: {formula: fEsp || '1', etq: 'Ef.Esp'}}),   // si para con Parry, el Bloqueo: el Ef.Esp del mago contra su Bloqueo
-      detalle: `🔮 Ataca con ${nom}, que flota bajo su Telekinesis: PdG.Esp contra ${rango ? 'Evasión' : 'Evasión o Parry (y si para, Bloqueo contra su Ef.Esp)'}; daño del arma + Ef.Esp (lo frena la Defensa). Pagó ${no2} No2 y ${no2} SP.`};
+      ...(rango ? {} : {conBloqueo: {formula: fEsp || '1', etq: '½ Ef.Esp'}}),   // si para con Parry, el Bloqueo: el Ef.Esp del mago contra su Bloqueo
+      detalle: `🔮 Ataca con ${nom}, que flota bajo su Telekinesis: PdG.Esp contra ${rango ? 'Evasión' : 'Evasión o Parry (y si para, la mitad del Ef.Esp contra su Bloqueo)'}; daño del arma + la mitad del Ef.Esp (lo frena la Defensa). Pagó ${no2} No2 y ${no2} SP.`};
     const yo = {ref: String(mago.fichaId), tipo: mago.tipo === 'creep' ? 'creep' : 'pj', nombre: nombreDe(mago), uid: mago.duenoUid || ''};
     try{
       await Duelo.crear({yo, ataque: {tipo: 'habilidad', hab, alcance}}, {id: tid, nombre: nombreDe(t), tipo: t.tipo, fichaId: t.fichaId, duenoUid: t.duenoUid}, magoTid);

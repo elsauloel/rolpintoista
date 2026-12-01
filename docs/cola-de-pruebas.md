@@ -4546,6 +4546,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
     un ataque: el mago tira su **Ef.Esp** (en lugar de la Fuerza; P439) contra el Bloqueo; si pierde el Bloqueo, pasa la mitad del daño. En el duelo de
     habilidades es `hab.conBloqueo = {formula, etq}` (comun/duelo.js). Probado con clics: Blanco J1 ataca al Tanque · Escudero con el Hacha flotando, el
     Tanque gana el Parry, el Ef.Esp le gana al Bloqueo y pasa la mitad (3 a la vida).
+    **P441 (dueño, 2026-12-01):** donde un ataque común suma la Fuerza, acá suma la **mitad del Ef.Esp**: en el daño y contra el Bloqueo («½ Ef.Esp»).
   - **✅ Etapa 3 (2026-12-01):** «el Especial del mago es su efecto especial» (dueño). Quien está pegado al arma (no el mago) la toca y elige
     «✊ Recuperarla»: su PdG contra el Ef.Esp del mago para atraparla y su Fuerza contra el Ef.Esp para arrancarla (dos duelos, sin No2); si gana las
     dos, la levanta sin pagar el No2. Al empezar cada turno del mago, quien lo maneja ve el cartel «Pagar 1 SP y conservarla» / «Soltarla». La

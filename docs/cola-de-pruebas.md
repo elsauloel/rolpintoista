@@ -4423,9 +4423,12 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   la prueba automática.
 - **⬜ en cola — Probar: 🔥 la Fogata y la lava sin orden de turnos** (2026-11-25): sin orden (narrativo) tienen que pegar al pasar de ronda, como el
   Muro; no se probó con clics.
-- **⬜ en cola — 🔥 Recargar en el medio del turno vuelve a ofrecer una zona ya tirada** (visto el 2026-11-25): si «▶ Empieza tu turno» tardó (otro
+- **✅ hecho (2026-12-01) — 🔥 Recargar en el medio del turno vuelve a ofrecer una zona ya tirada** (visto el 2026-11-25): si «▶ Empieza tu turno» tardó (otro
   cartel de zona abierto más de 15 s) la zona sale en su cartel aparte; si después se recarga la página antes de cerrar la ventana, la zona vuelve a
   aparecer como renglón y se puede tirar dos veces. Pasa con cualquier zona de «al empezar el turno» (también el Muro).
+  **Hecho:** al empezar a resolver una zona, el navegador anota «esta zona, este token, esta ronda» (`zonaTiradaMarcar`, localStorage, se borra solo a
+  las 6 h); al recargar, «al empezar el turno» no la vuelve a ofrecer (`zonaTiradaYa`). Probado: la marca sobrevive a la recarga. **Falta con clics** el
+  escenario entero (un turno con una zona en su cartel aparte y recargar): va con la tanda de pruebas del fuego.
 - **⬜ en cola — Probar: 💨 los Pedos en el Mantenimiento con el GM mirando otro mapa** (2026-11-25): la tanda la arma la pantalla del GM; si está
   en otro mapa, a los 5 s cada pantalla pide la suya (con la misma tirada de ese Mantenimiento). No se probó con clics; tampoco con un escondido
   adentro (P326) ni con una invocación.

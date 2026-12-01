@@ -474,6 +474,20 @@ function zonaLatePorTurno(el){
   return !!(c && !tokenFueraDeCombate(c) && (iniciativa.orden || []).some(o => o.id === id));
 }
 const zonaTurnoVisto = new Set();   // `mapa:token@ronda`: una vez por turno (un turno libre, uno demorado o el que vuelve no lo repiten)
+/* 🔁 (cola, visto el 2026-11-25: «Recargar en el medio del turno vuelve a ofrecer una zona ya tirada») Lo que ya se empezó a resolver en esta ronda
+   (zona + token) queda anotado en este navegador; al recargar, «al empezar el turno» no la vuelve a ofrecer. Se borra solo (6 h, como mucho 200). */
+const ZONA_TIRADA_LS = 'rolZonaTirada';
+const zonaTiradaClave = (elId, tokenId) => `${mapaMostrado}:${elId}:${tokenId}@${num(iniciativa && iniciativa.ronda)}`;
+function zonaTiradaLeer(){ try{ return JSON.parse(localStorage.getItem(ZONA_TIRADA_LS) || '{}') || {}; }catch(e){ return {}; } }
+function zonaTiradaMarcar(elId, tokenId){
+  try{
+    const m = zonaTiradaLeer(), ahora = Date.now();
+    m[zonaTiradaClave(elId, tokenId)] = ahora;
+    const vivos = Object.entries(m).filter(([, v]) => ahora - num(v) < 6 * 3600e3).sort((a, b) => num(b[1]) - num(a[1])).slice(0, 200);
+    localStorage.setItem(ZONA_TIRADA_LS, JSON.stringify(Object.fromEntries(vivos)));
+  }catch(e){}
+}
+const zonaTiradaYa = (elId, tokenId) => !!zonaTiradaLeer()[zonaTiradaClave(elId, tokenId)];
 function zonasAlEmpezarTurno(){
   if(typeof modoMapa === 'undefined' || modoMapa !== 'combate' || iniciativa.libre) return;
   const o = iniciativa.orden[iniciativa.turno];
@@ -500,6 +514,7 @@ function zonaRevisarToken(t, desdeMantenimiento, flotando, soloPiso, desde, solo
     const sup = typeof superficieSpec === 'function' ? superficieSpec(el) : null;
     if(sup && sup.tiraPaso) return;   // el hielo: al aparecer y por cada paso (zonaRevisarEntrada), no por estar parado
     if(soloAlEmpezar ? !(zonaAlEmpezar(el) && (!soloDe || soloDe.has(el.id))) : (desdeMantenimiento && zonaAlEmpezar(el) && zonaLatePorTurno(el))) return;   // 🔥 P432: late en el turno de quien la puso
+    if(soloAlEmpezar && zonaTiradaYa(el.id, zonaIdDe(t))) return;   // 🔁 ya se tiró en esta ronda (una recarga no la vuelve a ofrecer)
     if(desdeMantenimiento && el.zonaEnMantenimiento === false) return;
     if(desdeMantenimiento && el.terrenoFuego && Number.isFinite(el.venceMant) && el.venceMant <= Math.round(num(mantenimientoNumero))) return;   // 🔥 el que se apaga justo ahora no cuenta (como siempre)
     if((flotando || (typeof vuelaToken === 'function' && vuelaToken(t))) && alturaDe(el) === 'piso') return;   // 🕊 quien vuela (Levitando, Vuela) no toca lo del piso, tampoco parado (2026-10-26)
@@ -994,6 +1009,7 @@ async function zonaResolverBannerBase(){
   const el = elementos.get(elId), t = tokens.get(tokenId);
   const bt = document.getElementById('zona-banner-ir'); if(bt) bt.disabled = true;
   if(!el || !t){ const fin = zonaBanner.enInicio; zonaBanner = null; if(fin) fin({resultado: 'La zona (o el token) ya no está: no pasa nada.'}); zonaMostrarSiguiente(); return; }
+  zonaTiradaMarcar(elId, tokenId);   // 🔁 (cola 2026-11-25) que una recarga no la vuelva a ofrecer en esta ronda
   let resistio = false, diferencia = null;
   const partes = [];
   const quienTxt = zonaQuienPublico(t, true);   // 🙈 (P326, P295 2026-11-25) uno escondido, «Un personaje oculto» en la Mesa (antes, su nombre)

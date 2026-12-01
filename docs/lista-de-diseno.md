@@ -56,9 +56,15 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   nuevo (explica Clase vs Subclase); 7) repasar los personajes que ya existen (elegir la clase y recalcular el Job): **lo hace el dueño con el grupo en la próxima sesión** (2026-11-30); hasta que cada uno elija su clase, todas sus habilidades de clase cuestan 2 (quedan en deuda, en rojo).
   **También decidido:** las propias (custom) siguen en 2; una ✕ en el botoncito saca una clase desbloqueada por error y devuelve los 2; desbloquea el jugador desde su ficha. Quedan los dos campos: Clase (de la lista) y Subclase (libre). **Cómo seguimos:** paso a paso desde la ficha (cómo se carga y cómo se ve), antes
   de volver a la cola general.
+- [ ] **🐝 Cargar la clase del Summoner** (dueño, 2026-12-01: «otra cosa pendiente para anotar a la lista de diseño es cargar la clase del
+  summoner»): sumar el Summoner como clase de la lista (hoy son 7: Warrior, Asalto, Tanque, Mago, Shooter, Support, Debuffer), con sus habilidades
+  y pasivas. Depende de las reglas que el dueño está definiendo con el grupo (ver arriba, en «La clase del personaje»: qué stats de una invocación
+  comparte con quien la invoca —el Especial y sus resistencias, probablemente— y cuáles son propios, como la Defensa).
 - [ ] **➕ Repensar el menú «Nueva habilidad» (+ Habilidad)** (dueño, 2026-11-30: «este menú tampoco me termina de cerrar, para sumar una
   habilidad; cuando terminemos con este laburo lo elaboraría un poco más»): hoy son tres botones arriba (Habilidad custom / 🧩 Pool custom /
   🐾 De creep) y abajo uno por clase. Se retoma **después de programar lo de las clases** (el ítem de arriba).
+  **Hecho (2026-12-01):** las clases van ordenadas: primero tu principal (botón dorado ★), después las desbloqueadas (verde 🔓) y después las demás;
+  en el texto de arriba, los nombres con el mismo color.
   **Ideas del dueño:** un buscador de texto (escribir «defensa» o «nitros» y que aparezcan las que lo tienen); y quizás un botón «Ver todas»
   que despliegue otro menú con filtros, más parecido al de las pasivas (los botoncitos de Rol / Estilo / Función).
 - [ ] **👢 Más piezas que den Suela gruesa** (dueño, 2026-11-24). Hoy la da una sola: «Suelas de cuero de dragón del pantano» (pies, Buena

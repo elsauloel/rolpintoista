@@ -117,14 +117,23 @@ function habClaseMenuTxt(){
   if(typeof ClasesPj === 'undefined') return `Cualquier habilidad de clase cuesta 1 de Job. ${resto}`;
   const pri = ClasesPj.principal(S.meta), ex = ClasesPj.extras(S.meta).map(ClasesPj.nombre);
   if(!pri) return `Todavía no elegiste tu clase principal (arriba, en la cabecera): mientras, cada habilidad de clase cuesta <b>2 de Job</b>; al elegirla, las de tu clase pasan a costar 1. ${resto}`;
-  return `Las de tu clase (<b>${esc(ClasesPj.nombrePrincipal(S.meta))}</b>)${ex.length ? ` y las de las clases que desbloqueaste (<b>${ex.map(esc).join(', ')}</b>)` : ''} cuestan <b>1 de Job</b>; las de otra clase, <b>2</b>. ${resto}`;
+  return `Las de tu clase (<b class="clase-pri-txt">${esc(ClasesPj.nombrePrincipal(S.meta))}</b>)${ex.length ? ` y las de las clases que desbloqueaste (<b class="clase-desb-txt">${ex.map(esc).join(', ')}</b>)` : ''} cuestan <b>1 de Job</b>; las de otra clase, <b>2</b>. ${resto}`;
 }
 function habClaseBoton(c){
   const n = habsDelPool(c.id).length, cant = n ? n + ' cargada' + (n === 1 ? '' : 's') : 'sin cargar';
   const costo = habClaseCosto(c), pri = typeof ClasesPj !== 'undefined' && ClasesPj.principal(S.meta) === c.id;
   const desb = !pri && typeof ClasesPj !== 'undefined' && ClasesPj.extras(S.meta).includes(c.id);
   const marca = pri ? ' ★' : desb ? ' 🔓' : '', que = pri ? ' · tu clase' : desb ? ' · desbloqueada' : '';
-  return `<button type="button" class="opcion-btn${pri ? ' activa' : ''}" data-habclase-clase="${c.id}" ${n ? '' : 'disabled'}${desb ? ' style="border-color:var(--brass)"' : ''}>${esc(c.nombre)}${marca}<br><small>${cant}${que} · ${costo} de Job</small></button>`;
+  // (dueño, 2026-12-01: «un dorado para la principal y un verde para las desbloqueadas»)
+  return `<button type="button" class="opcion-btn${pri ? ' clase-pri' : desb ? ' clase-desb' : ''}" data-habclase-clase="${c.id}" ${n ? '' : 'disabled'}>${esc(c.nombre)}${marca}<br><small>${cant}${que} · ${costo} de Job</small></button>`;
+}
+/* (dueño, 2026-12-01: «que siempre se muestre primero tu principal, seguida de las desbloqueadas»): la principal, las desbloqueadas (en el orden en que
+   se desbloquearon) y después las demás, como venían. */
+function habClasesOrdenadas(){
+  if(typeof ClasesPj === 'undefined') return CLASES_SKILLS;
+  const pri = ClasesPj.principal(S.meta), ex = ClasesPj.extras(S.meta);
+  const lugar = c => c.id === pri ? 0 : ex.includes(c.id) ? 1 + ex.indexOf(c.id) : 1000;
+  return CLASES_SKILLS.map((c, i) => ({c, i})).sort((a, b) => (lugar(a.c) - lugar(b.c)) || (a.i - b.i)).map(x => x.c);
 }
 function habClaseAdentroTxt(clase){
   const costo = habClaseCosto(clase), resto = ' ' + jobRestoTxt();
@@ -159,7 +168,7 @@ function abrirHabClase(claseId, yaLeido){
       </div>
       <div class="cat-grouphead" style="margin-top:0"><span>Habilidad de clase</span></div>
       <div class="hint" style="margin:6px 0">${habClaseMenuTxt()}</div>
-      <div class="opcion-fila">${CLASES_SKILLS.map(c => habClaseBoton(c)).join('')}</div>`;
+      <div class="opcion-fila">${habClasesOrdenadas().map(c => habClaseBoton(c)).join('')}</div>`;
     return;
   }
   const listaCompleta = habsDelPool(claseId);

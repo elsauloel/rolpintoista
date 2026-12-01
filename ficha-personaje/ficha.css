@@ -437,6 +437,13 @@ a{color:var(--brass)}
 }
 .opcion-btn:hover{border-color:var(--copper);color:var(--paper)}
 .opcion-btn.activa{border-color:var(--copper);background:rgba(201,133,69,.18);color:var(--paper);font-weight:700}
+/* «+ Habilidad»: tu clase principal en dorado y las desbloqueadas en verde (dueño, 2026-12-01) */
+.opcion-btn.clase-pri{border-color:#E2B33C;background:rgba(226,179,60,.18);color:#F5D77A;font-weight:700;box-shadow:0 0 0 1px rgba(226,179,60,.35) inset}
+.opcion-btn.clase-pri small{color:#E9CB78}
+.opcion-btn.clase-desb{border-color:#4FB873;background:rgba(79,184,115,.15);color:#9BE3B2}
+.opcion-btn.clase-desb small{color:#86CF9F}
+.clase-pri-txt{color:#F5D77A}
+.clase-desb-txt{color:#9BE3B2}
 .tipoitem-btn{
   border:1px solid var(--line);background:var(--panel2);padding:9px 11px;text-align:left;
   font-size:12px;line-height:1.25;border-left-width:3px;border-left-color:var(--line)

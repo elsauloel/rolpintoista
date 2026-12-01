@@ -14206,6 +14206,9 @@ grupo('💼 El Job de una habilidad según la clase: tuya o desbloqueada 1, otra
     cierto(/d\.meta\.claseId = st\.claseId/.test(ap) && /<h4>Subclase/.test(ap) && /decide <b>cuánto Job te cuestan las habilidades<\/b>/.test(ap) && /ClasesPj\.jobHab\(\{claseId:/.test(ap));
     cierto(/function filtroPasivasDelPersonaje\(\)/.test(t10) && /filtro: filtroPasivasDelPersonaje\(\)/.test(t10) && /guardado\.firma !== firma/.test(t10));   // paso 5: «+ Pasiva»
     cierto(/function habClaseBoton\(c\)/.test(t10) && /data-clase-desb="\$\{esc\(clase\.id\)\}"/.test(t10) && /habClaseMenuTxt\(\)/.test(t10));   // paso 4: «+ Habilidad»
+    // (2026-12-01) primero la principal (dorado), después las desbloqueadas (verde)
+    cierto(/habClasesOrdenadas\(\)\.map\(c => habClaseBoton\(c\)\)/.test(t10) && /' clase-pri' : desb \? ' clase-desb'/.test(t10));
+    { const css = await (await fetch('../ficha-personaje/ficha.css?t=' + Date.now())).text(); cierto(/\.opcion-btn\.clase-pri\{/.test(css) && /\.opcion-btn\.clase-desb\{/.test(css)); }
   });
 })();
 

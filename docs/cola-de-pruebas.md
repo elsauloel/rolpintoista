@@ -3823,6 +3823,13 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   al azar, que trabaje con los estados que tienen más sentido». Pasos: listar los estados de hoy (`comun/estados-presets.js` y los que suman ítems y
   skills), proponerle al dueño cuáles quedan en el «core» (con su motivo) y cuáles quedan fuera del menú (siguen existiendo y funcionando cuando un
   ítem o skill los pone); que la varita del estado al azar y lo que elija estados al azar use solo el core. Mostrárselo antes de programar.
+  **Propuesta (2026-12-01, esperando al dueño):** de 122 estados, 38 en el core. *Daño o cura por turno:* Veneno, Sangrado, Quemadura, Regeneración.
+  *No deja actuar o controla:* Stun, Sueño, Pajaritos, Parálisis, Confusión, Miedo, Provocado, Silencio, Ceguera, Inmovilizado, Sentado.
+  *Debilidades:* Lento, Rengo, Lisiado, Escarcha, Debilitado, Cansado, Exhausto, Armadura rota, Marcado, Expuesto, Maldito.
+  *Buffs:* Aguante, Acelerado, Endurecido, Hypeado, Bendecido, Afortunado, Espinas, Espejo, Vida extra, Escudo especial, Invulnerable, Inmunidad a CC.
+  Fuera del menú (siguen existiendo): los de un ítem o habilidad puntual (las Armas y Escudos elementales, Óleo venenoso, Mala sombra, Toques de carga,
+  Presa, Vaquita de San Antonio…) y los que el juego pone solo (Agarrado/Agarrando, Mordido/Mordiendo, Tropezado, Desequilibrado, Mareo de invocación,
+  Etéreo, Sigilo, Vuela, Levitando…). La Varita del caos sortearía solo entre los del core.
 - **✅ hecho (2026-11-26) — Probar: ❤ la Vida extra con Drenar vida** (dueño, 2026-11-26: verla con la habilidad de Larry). En «Claude · pruebas 2»,
   Blanco J1 (vida 50/50) con Drenar vida y Sanguijuela de prueba (se le sacaron al terminar), contra el Warrior · Hachero y el Support · Sanador,
   en duelos de verdad desde su Botonera; el GM resolvió al creep desde su pantalla. Se vio: (1) con la vida llena, todo lo drenado queda como Vida extra

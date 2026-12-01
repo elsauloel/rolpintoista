@@ -260,6 +260,7 @@ function elementoEn(col, fila){
   const lista = [...elementos.entries()].reverse();
   for(const [id, el] of lista){
     if(!puedeVerElemento(el)) continue;  // no se puede seleccionar lo que no se ve
+    if(el.armaItem && typeof teleObjDe === 'function' && teleObjDe(el)) continue;   // 🔮 el agarre de un objeto (js/147): no se elige
     if(celdasDeElemento(el).some(c => c.col === col && c.fila === fila)) return id;
   }
   return null;

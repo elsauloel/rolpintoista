@@ -98,6 +98,7 @@ lienzo.addEventListener('pointerdown', e => {
   }
   // 🏹 Una flecha o un arma en el piso debajo de un token que no movés (la flecha que erró cae en la casilla del blanco): el clic va al objeto.
   const objetoDebajo = id && !puedoMover(tokens.get(id)) && typeof armaMovibleEn === 'function' && armaMovibleEn(m);
+  if(id && !objetoDebajo && !herramientaActiva && typeof teleObjClic === 'function' && teleObjClic(id)){ try{ lienzo.releasePointerCapture(e.pointerId); }catch(err){} return; }   // 🔮 un objeto agarrado (js/147)
   if(id && !objetoDebajo){
     seleccionar(id);
     hudPonerNivel('vital');   // el clic izquierdo, siempre lo del combate

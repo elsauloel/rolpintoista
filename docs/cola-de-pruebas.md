@@ -4560,6 +4560,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
     duelo: queda flotando bajo su control, con todo lo de arriba) o un **objeto** (token suelto: una caja) que se lleva a otra casilla dentro del Rango
     del mago, 1 No2 por casilla (si no es suyo, lo mueve la pantalla del GM: momento `tele-objeto`). Lo arraigado (un tótem) queda ✋ a mano. P440.
     Probado con clics desde la Botonera de Blanco J1: agarra el Hacha caída del Warrior y lleva una caja 2 casillas (pagó 2 No2 más los 3 de la habilidad).
+    **Queda agarrado (dueño, 2026-12-01, P440):** el objeto queda bajo control hasta soltarlo: el agarre es un elemento que no se ve (`armaItem` con
+    `_teleObj`, sin `arma`; js/05 no lo dibuja como casilla, js/07 no lo elige); tocar el objeto abre «Moverlo / Soltarlo»; 1 SP por turno para
+    conservarlo; se suelta con Stun, caído o si el objeto ya no está. Probado con clics (agarrar y llevar 2 casillas, volver a moverlo 1, conservar, soltar).
     **Costo (dueño, 2026-12-01):** sobre algo suelto, 5 SP (se le devuelven 5 de los 10 que cobra la Botonera); probado: 24 → 19 → 14 SP.
   - **✅** El botón del duelo decía «Fue»: ahora los atributos van con todas las letras en el duelo (Fuerza, Agilidad, Destreza, Constitución, Especial).
 

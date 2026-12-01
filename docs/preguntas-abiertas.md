@@ -4401,13 +4401,16 @@ Estas dudas estaban escritas en la descripción que ven los jugadores; se sacaro
 3. **Temple** (Tanque), **Marca del cazador** (Support) y **Punto débil** (Debuffer): «propuesta a auditar con el grupo» — los críticos nuevos (Crítico frecuente
    baja el rango del crítico, mínimo 2; Crítico potente baja los umbrales del d20).
 
-### ⬜ P440 — 🔮 Telekinesis sobre un objeto (una caja): ¿cuánto cuesta y cuánto dura? (2026-12-01, Claude)
+### ✅ P440 — 🔮 Telekinesis sobre un objeto (una caja): ¿cuánto cuesta y cuánto dura? (2026-12-01, Claude)
 El dueño pidió que la Telekinesis agarre cualquier objeto inanimado y lo mueva (lo arraigado, como un tótem, a mano). Claude lo armó así: un arma del piso
 queda flotando bajo control (como una arrebatada, con el SP por turno para conservarla); un objeto suelto (una caja) se mueve **una vez**: el costo de la
 habilidad (10 SP y 3 No2) más **1 No2 por casilla**, dentro del Rango del mago, y queda ahí (no queda «agarrado» de un turno al otro). Falta que el dueño
 lo confirme (¿la caja también queda bajo control y se puede volver a mover pagando solo los No2? ¿sirve para golpear con ella?).
 **Costo, decidido (dueño, 2026-12-01):** sobre algo que nadie tiene agarrado (un arma del piso, un objeto suelto) cuesta **5 SP** (y los 3 No2); **10 SP**
 cuando hay que arrebatárselo a alguien. Hecho: la Botonera cobra los 10 y se le devuelven 5. El texto de la habilidad, al día.
+**Decidido (dueño, 2026-12-01):** «tendría que mantenerse agarrada hasta que el personaje decida soltarla, a los objetos inanimados». Hecho: la caja queda
+bajo control (halo e hilo), se mueve pagando No2 por casilla, 1 SP por turno para conservarla, y se suelta con Stun, caído o cuando él decide. Golpear
+con un objeto: sin pedido, no se hace.
 
 ### ⬜ P439 — 🔮 Telekinesis: ¿qué tira el mago contra el Bloqueo? (2026-12-01, Claude)
 En un ataque común, contra el Bloqueo el atacante tira su Fuerza. Con el arma flotando, Claude puso el **Ef.Esp del mago** (el daño también suma el Ef.Esp en

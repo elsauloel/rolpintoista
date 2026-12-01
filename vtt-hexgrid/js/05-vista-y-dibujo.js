@@ -491,7 +491,8 @@ function dibujarLienzo(){
   const relojes = [];   // ⏳ los elementos con turnos que se ven (relojesDibujar)
   listaElementos.forEach(([id, el]) => {
     if(!puedeVerElemento(el)) return;  // invisible: solo el GM y su creador
-    if(el.arma){ if(typeof armaDibujar === 'function') armaDibujar(el, z, id === elementoSeleccionado); return; }   // 🗡 el arma en el piso: solo su ficha redonda (js/27)
+    if(el.arma){ if(typeof armaDibujar === 'function') armaDibujar(el, z, id === elementoSeleccionado); return; }
+    if(el.armaItem && typeof teleObjDe === 'function' && teleObjDe(el)) return;   // 🔮 un objeto agarrado con Telekinesis: no es una casilla (el halo va en js/147)   // 🗡 el arma en el piso: solo su ficha redonda (js/27)
     const celdas = celdasDeElemento(el);
     if(el.acelerador && typeof aceleradorDibujar === 'function') aceleradorDibujar(el, z);   // ⏩ un círculo con flechitas, no la casilla (js/40)
     if(el.townPortal && typeof townPortalDibujar === 'function') townPortalDibujar(el, z);   // 🌀 la espiral azul que gira (js/84)

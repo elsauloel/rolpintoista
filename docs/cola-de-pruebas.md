@@ -3826,9 +3826,15 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   **Probado con clics** en «Prueba · General» (GM y Jugador 1): un token suelto de Jugador 1 sin vida («Barril de prueba») y Blanco J1, los dos pegados
   al Mago · Piromante, que usó la Nova arcana (prestada) → un solo duelo, contra Blanco J1; el barril no. El Salto, la Carrera y el Choque usan el mismo
   filtro (`sueltoNoAtacable`: js/105, js/55, js/78; prueba automática), sin clics.
-- **⬜ en cola — Probar: 📣 un refuerzo cuyo lugar ya pasó juega al final de esta ronda (P301 b)** (2026-11-26): con clics se probaron la invocación
+- **✅ hecho (2026-12-01) — Probar: 📣 un refuerzo cuyo lugar ya pasó juega al final de esta ronda (P301 b)** (2026-11-26): con clics se probaron la invocación
   con su habilidad y el ➕ a mano; el refuerzo (un creep que llama refuerzos, js/31) usa el mismo camino (prueba automática), sin clics. Ver que entre al
   final con su mareo, lo pierda ahí y en la ronda siguiente juegue en su lugar.
+  **Probado con clics** en «Prueba · General» (GM; el dueño: «con el refuerzo vamos a hacer lo mismo que con una invocación. llega, tira iniciativa,
+  se ubica y pierde su primer turno»): el Warrior · Hachero llamó un refuerzo con el turno ya en el último de la ronda → tiró su Iniciativa (Mesa), entró al
+  final de la ronda (⤵) con el Mareo. **Se encontró y arregló**: ▶ Siguiente no lo salteaba (el estado de un creep recién creado tarda unos segundos en
+  llegar a la pantalla del GM); ahora quien lo hace entrar lo anota (`mareoRecien`, js/04, también para las invocaciones) y ▶ Siguiente lo saltea: «pierde
+  su primer turno (Mareo de invocación): se saltea», la ronda 2 empieza con el refuerzo ya en su lugar por su número y sin mareo. **Nuevo**: como la
+  invocación a su dueño, el aviso al GM «X (refuerzo) sacó N de iniciativa» (js/31).
 - **✅ hecho (2026-11-30, dueño: «la primera vez que le toca su turno se lo saltea y listo»; ▶ Siguiente lo saltea como a un caído y al dueño le llega «… sacó N de iniciativa»; probado en el mapa con la Abeja de prueba) — 😵 Revisar el Mareo de invocación y probarlo en el mapa** (dueño, 2026-11-26: «pone al final de la cola el revisar mareo de
   invocación y testear en el mapa, etc.»). Revisar de punta a punta cómo funciona y probarlo con clics. Lo que dijo el dueño como ejemplo: «el Cura Plus
   no cura el mareo de invocación» — confirmar con él si es una regla (que no se cure con consumibles) o algo que vio que hoy no anda, y revisar qué

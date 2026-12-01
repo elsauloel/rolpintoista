@@ -131,6 +131,7 @@ async function refuerzoAlOrden(idQuienLlama, idNuevo, n){
   const e = OrdenTurnos.entrarConTirada(iniciativa, {id: idNuevo, valor: r ? num(r.total) : 0}, {enCurso: OrdenTurnos.enCurso(iniciativa, modoMapa), alFinal: !r});
   if(!e) return;
   if(!(await guardarIniciativa({orden: ordenSerial(e.orden), turno: e.turno, actuaron: e.actuaron, finRonda: e.finRonda, reubicar: e.reubicar}))) return;
+  if(typeof mareoRecien !== 'undefined') mareoRecien.set(idNuevo, Date.now());   // 😵 mareado ya, aunque el estado tarde en llegar (js/04)
   const nombre = (n && n.nombre) || (tokens.has(idNuevo) ? nombreDe(tokens.get(idNuevo)) : 'Refuerzo');
   if(r) mesaPublicar(`Iniciativa · ${nombre}`, {...r, desde: 'gm'});
   else toast(`📣 ${nombre} entró al final del orden con 0: no se pudo leer su Iniciativa. Escribí el número a mano.`);
@@ -139,6 +140,10 @@ async function refuerzoAlOrden(idQuienLlama, idNuevo, n){
     const pre = estadosPresetCreep().find(p => p.nombre === 'Mareo de invocación');
     if(pre && n && n.id) await modificarCreep(n.id, x => { x.estados = Array.isArray(x.estados) ? x.estados : []; Combatiente.agregarEstado(x.estados, mareoEstadoNuevo(pre, invocador)); });
   }catch(err){ console.error('No se pudo marear al refuerzo:', err); }
-  momentoAbrir({tipo: 'turno', icono: '📣', titulo: `${nombre} entra al orden de turnos`, estado: 'listo', datos: {lineas: invocacionAlOrdenLineas(e, r, false, invocador)}});
+  // 🔔 (dueño, 2026-12-01: «con el refuerzo vamos a hacer lo mismo que con una invocación»): como la invocación a su dueño, el aviso al centro a quien
+  // maneja el refuerzo (el GM): «X sacó N de iniciativa».
+  const lineas = invocacionAlOrdenLineas(e, r, false, invocador);
+  momentoAbrir({tipo: 'turno', icono: '📣', titulo: `${nombre} entra al orden de turnos`, estado: 'listo', datos: {lineas,
+    ...(fbUsuario ? {paraUid: fbUsuario.uid, aviso: true, tituloAviso: r ? `${nombre} sacó ${fmt(num(r.total))} de iniciativa` : `${nombre} entra al orden de turnos`, textoAviso: lineas.join(' ')} : {})}});
 }
 

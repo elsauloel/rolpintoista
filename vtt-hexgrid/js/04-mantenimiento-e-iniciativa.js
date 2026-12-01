@@ -531,9 +531,14 @@ function dueloParesActivos(pares){
 // ▶ Siguiente rápido). Se olvida al volver a entrar al orden (invocacionAlOrden: una invocación que se reúsa vuelve a estar mareada).
 const mareoYaSalteado = new Set();
 // 😵 ¿Tiene el Mareo de invocación de recién llegada (el que se va al terminar su primer turno)? (js/135)
+// 😵 (2026-12-01, probado con un refuerzo: el estado de un creep recién creado tarda unos segundos en llegar a esta pantalla y ▶ Siguiente no lo salteaba)
+// La pantalla que lo hace entrar al orden (invocacionAlOrden, refuerzoAlOrden js/31) lo anota acá: cuenta como mareado hasta que llega el estado (2 min).
+const mareoRecien = new Map();   // tokenId → cuándo entró
 function iniciativaMareada(id){
   const t = tokens.get(id);
-  return !!(t && typeof confusionEstadosDe === 'function' && typeof OrdenTurnos !== 'undefined' && OrdenTurnos.esMareoHasta && confusionEstadosDe(t).some(OrdenTurnos.esMareoHasta));
+  const conEstado = !!(t && typeof confusionEstadosDe === 'function' && typeof OrdenTurnos !== 'undefined' && OrdenTurnos.esMareoHasta && confusionEstadosDe(t).some(OrdenTurnos.esMareoHasta));
+  if(conEstado){ mareoRecien.delete(id); return true; }
+  return !!t && mareoRecien.has(id) && Date.now() - mareoRecien.get(id) < 120000;
 }
 function iniciativaFueraDeJuego(id){
   const t = tokens.get(id);
@@ -595,7 +600,7 @@ async function iniciativaSiguiente(o){
     // solo, sin jugar (y al terminar se le va el mareo: mareoRevisar). Antes le tocaba el turno y un cartel no lo dejaba actuar.
     const mareada = !iniciativaFueraDeJuego(orden[i].id) && iniciativaMareada(orden[i].id) && !mareadasSalteadas.has(orden[i].id) && !mareoYaSalteado.has(orden[i].id);
     if(!iniciativaFueraDeJuego(orden[i].id) && !mareada) break;   // salta a los caídos (si caen todos, avanza normal)
-    if(mareada){ mareadasSalteadas.add(orden[i].id); mareoYaSalteado.add(orden[i].id); }
+    if(mareada){ mareadasSalteadas.add(orden[i].id); mareoYaSalteado.add(orden[i].id); mareoRecien.delete(orden[i].id); }
     if(!saltaRonda.includes(orden[i].id)) salteados.push(orden[i].id);   // (un caído que ya pasó su turno al pasar de ronda no lo pasa dos veces)
    }
   }
@@ -1406,6 +1411,7 @@ async function invocacionAlOrden(tokenId){
   if(r && !ocultoParaMesa(tokenId)) mesaPublicar(`Iniciativa · ${nombre}`, {...r, ficha: fichaId});
   if(!r) toast(`🐝 ${nombre} entró al final del orden con 0: no se pudo leer su Iniciativa. Escribí el número a mano.`);
   const sinMareo = !!((vinculo(t) || {}).resumen || {}).sinMareo;   // 👁 el Ojo de Kicillof entra sin mareo (2026-10-20)
+  if(!sinMareo) mareoRecien.set(tokenId, Date.now());
   // 😵 (2026-11-24, dueño, P327) pierde solo su primer turno; quien la invocó es el personaje dueño (js/135).
   const invocador = typeof mareoDuenoDeInvocacion === 'function' ? mareoDuenoDeInvocacion(t.fichaId) : '';
   try{

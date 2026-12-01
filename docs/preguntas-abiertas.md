@@ -4401,6 +4401,10 @@ Estas dudas estaban escritas en la descripción que ven los jugadores; se sacaro
 3. **Temple** (Tanque), **Marca del cazador** (Support) y **Punto débil** (Debuffer): «propuesta a auditar con el grupo» — los críticos nuevos (Crítico frecuente
    baja el rango del crítico, mínimo 2; Crítico potente baja los umbrales del d20).
 
+### ⬜ P439 — 🔮 Telekinesis: ¿qué tira el mago contra el Bloqueo? (2026-12-01, Claude)
+En un ataque común, contra el Bloqueo el atacante tira su Fuerza. Con el arma flotando, Claude puso el **Ef.Esp del mago** (el daño también suma el Ef.Esp en
+lugar de la Fuerza). Falta que el dueño lo confirme o diga otra cosa (¿la Fuerza del arma?, ¿el PdG.Esp?).
+
 ### ✅ P438 — 🔮 Telekinesis (Mago): cómo funciona (2026-12-01, dueño + Claude)
 **Decidido (dueño, 2026-12-01):** dos usos: arrebatar lo que tiene en la mano un enemigo (un arma, un escudo o un orbe; nada natural) y mover objetos
 (narrativo, a mano). **Cuesta 10 SP y 3 No2.** Arrebatar: **Efecto especial contra Fuerza**; lo arrebatado queda en el mapa como un arma en el piso,

@@ -451,7 +451,8 @@ async function teleAtacar(elId){
     const contra = [{stat: 'eva', etq: 'Evasión'}, ...(rango ? [] : [{stat: 'parry', etq: 'Parry'}])];
     const hab = {nombre: `Telekinesis · ${nom}`.slice(0, 60), objetivo: 'enemigo', tira: {stat: 'pdgmg', etq: 'PdG.Esp'}, contra,
       dano: {formula: `${teleDanoArma(it)}${fEsp ? ` + ${fEsp}` : ''}`, tipo: 'fisico', ignoraDef: false},
-      detalle: `🔮 Ataca con ${nom}, que flota bajo su Telekinesis: PdG.Esp contra ${rango ? 'Evasión' : 'Evasión o Parry'}; daño del arma + Ef.Esp (lo frena la Defensa). Pagó ${no2} No2 y ${no2} SP.`};
+      ...(rango ? {} : {conBloqueo: {formula: fEsp || '1', etq: 'Ef.Esp'}}),   // si para con Parry, el Bloqueo: el Ef.Esp del mago contra su Bloqueo
+      detalle: `🔮 Ataca con ${nom}, que flota bajo su Telekinesis: PdG.Esp contra ${rango ? 'Evasión' : 'Evasión o Parry (y si para, Bloqueo contra su Ef.Esp)'}; daño del arma + Ef.Esp (lo frena la Defensa). Pagó ${no2} No2 y ${no2} SP.`};
     const yo = {ref: String(mago.fichaId), tipo: mago.tipo === 'creep' ? 'creep' : 'pj', nombre: nombreDe(mago), uid: mago.duenoUid || ''};
     try{
       await Duelo.crear({yo, ataque: {tipo: 'habilidad', hab, alcance}}, {id: tid, nombre: nombreDe(t), tipo: t.tipo, fichaId: t.fichaId, duenoUid: t.duenoUid}, magoTid);

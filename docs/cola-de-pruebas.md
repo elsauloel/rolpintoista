@@ -4542,7 +4542,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
     luz, y recién ahí se abre el duelo (momento `tele-haz`, js/13 espera); al terminar (`tele-fin`, lo publica la pantalla de quien la usó): si falló,
     el haz se deshace en chispas a lo largo del hilo y alrededor del objetivo; si ganó, el arma nace en el centro de quien la tenía (lo tapa),
     envuelta en luz, y se desliza a la casilla de al lado (se dibuja arriba de los tokens mientras dura).
-  - **⬜ El Bloqueo** contra el arma flotando todavía no entra en ese duelo (es de habilidad: Evasión o Parry); por ahora, ✋ a mano.
+  - **✅ El Bloqueo (2026-12-01, dueño: «podemos resolver lo del bloqueo»):** si el objetivo para el arma flotando con Parry, sigue el Bloqueo como en
+    un ataque: el mago tira su **Ef.Esp** (en lugar de la Fuerza; P439) contra el Bloqueo; si pierde el Bloqueo, pasa la mitad del daño. En el duelo de
+    habilidades es `hab.conBloqueo = {formula, etq}` (comun/duelo.js). Probado con clics: Blanco J1 ataca al Tanque · Escudero con el Hacha flotando, el
+    Tanque gana el Parry, el Ef.Esp le gana al Bloqueo y pasa la mitad (3 a la vida).
   - **✅ Etapa 3 (2026-12-01):** «el Especial del mago es su efecto especial» (dueño). Quien está pegado al arma (no el mago) la toca y elige
     «✊ Recuperarla»: su PdG contra el Ef.Esp del mago para atraparla y su Fuerza contra el Ef.Esp para arrancarla (dos duelos, sin No2); si gana las
     dos, la levanta sin pagar el No2. Al empezar cada turno del mago, quien lo maneja ve el cartel «Pagar 1 SP y conservarla» / «Soltarla». La

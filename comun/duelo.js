@@ -1117,6 +1117,9 @@ const Duelo = (() => {
     const efectos = limpiarEfectos(h.efectos);
     const objetivo = ['enemigo', 'aliado', 'cualquiera', 'uno mismo', 'area', 'onda', 'cono', 'linea'].includes(h.objetivo) ? h.objetivo : 'enemigo';   // cualquiera: aliado o enemigo (2026-10-15)
     return {nombre: txtCorto(h.nombre, 60), objetivo, tira: t, contra, dano, efectos, sinOposicion: !(t && contra.length),
+      // 🔮 Con Bloqueo (2026-12-01, Telekinesis: el arma flotando ataca): si el objetivo para con Parry, sigue el Bloqueo como en un ataque; lo que
+      // tira quien la usa contra el Bloqueo es esta fórmula (el Ef.Esp del mago, en lugar de la Fuerza).
+      ...(h.conBloqueo && String(h.conBloqueo.formula || '').trim() ? {conBloqueo: {formula: txtCorto(h.conBloqueo.formula, 40), etq: txtCorto(h.conBloqueo.etq || 'Ef.Esp', 20)}} : {}),
       ...(h.danoSiempre && dano && t && contra.length ? {danoSiempre: true} : {}),   // ⚡ el daño entra siempre; la tirada es solo para los estados (Zap)
       ...((objetivo === 'onda' || objetivo === 'cono') && h.dodge ? {dodge: true} : {}),
       ...((objetivo === 'onda' || objetivo === 'cono') && h.dodgeConEva ? {dodgeConEva: true} : {}),   // 🦶 el dodge roll solo si se defendió con la Evasión (el Pisotón)
@@ -1249,6 +1252,7 @@ const Duelo = (() => {
       // ⚡ El daño entra siempre (`danoSiempre`, Zap, 2026-10-25, dueño: «no se esquiva: el daño pasa y se tira resistencia especial para intentar
       // resistir el estado»): si gana el objetivo, el daño sigue igual y solo se salva de los estados (quedan omitidos al tirar el daño).
       else if(m.hab.danoSiempre && m.hab.dano){ m.resultado = 'pego'; m.contacto.resistioEstado = true; entrarHab(m); }
+      else if(m.hab.conBloqueo && m.defensa && m.defensa.modo === 'parry'){ m.fase = 'bloqueo'; m.estado = 'esperando'; }   // 🔮 el Parry paró: sigue el Bloqueo
       else if(m.grupo && m.hab.objetivo !== 'enemigo' && !m.hab.sinDodge && ((m.hab.objetivo !== 'onda' && m.hab.objetivo !== 'cono') || m.hab.dodge || tronco || (m.hab.dodgeConEva && m.defensa && m.defensa.modo === 'eva'))){   // (dos misiles repartidos: sin dodge)   // (una onda solo si deja dodge: `hab.dodge`, Daño en área)   // hechizo de área (Paso 4 del casteo): ganar la Evasión no termina el duelo, gana el DERECHO a un dodge roll (la onda alrededor de quien la usa no da dodge: no hay a dónde salir)
         m.fase = 'dodge'; m.estado = 'esperando';
       }
@@ -1276,7 +1280,7 @@ const Duelo = (() => {
       // eso reemplaza el resultado de siempre (sin la mitad del daño ni el contraataque).
       if(m.ataque && m.ataque.desarme && r.gana === m.ataque.desarme.lado){ m.resultado = 'desarmado'; m.fase = 'fin'; m.estado = 'resuelto'; return; }
       m.resultado = r.gana === 'defensor' ? 'bloqueado' : 'mitad';
-      if(m.resultado === 'mitad') entrarDano(m);
+      if(m.resultado === 'mitad'){ if(m.hab) entrarHab(m); else entrarDano(m); }   // (🔮 una habilidad con Bloqueo: su daño y sus efectos)
       else{ m.fase = 'fin'; m.estado = 'resuelto'; }
     }
   }
@@ -4825,6 +4829,11 @@ const Duelo = (() => {
         else{ esperaTiro = null; retener(false); _toast('Esta página no sabe tirar habilidades'); }
       }
       else if(d.hab && campo === 'dano') tirarDanoHab(d, h);
+      else if(d.hab && campo === 'fuerza'){   // 🔮 una habilidad con Bloqueo: quien la usa tira su fórmula (el Ef.Esp del mago) contra el Bloqueo
+        const r = d.hab.conBloqueo && typeof tirarDados === 'function' ? tirarDados(d.hab.conBloqueo.formula) : null;
+        if(r && h.registrarTirada) h.registrarTirada(`Fuerza · ${d.hab.nombre} (${d.hab.conBloqueo.etq})`, r, d);
+        else{ esperaTiro = null; retener(false); _toast('No se pudo tirar contra el Bloqueo: usá «Elegir manualmente»'); }
+      }
       else if(campo === 'pdg') h.atacar(d);
       else if(campo === 'eva') h.defender(d, m.modo, m.itemId || '');
       else if(campo === 'fuerza') h.fuerza(d);

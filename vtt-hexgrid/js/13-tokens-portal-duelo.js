@@ -3343,7 +3343,8 @@ async function dueloAplicarEfecto(d, ef){
     const t = tokens.get(d.defensor.tokenId);
     if(t && spec && /^desarm(ado|e)$/i.test(String(spec.nombre || '').trim()) && r && !r.manual && !/inmune|no entr/i.test(String(r.nota || '')) && typeof armaSoltar === 'function'){
       // 🪄 Con `vuela` (la Expelliarmus), la ruleta del Desarmar (js/62, dueño 2026-10-23); sin `vuela`, cae a sus pies.
-      const s = num(ef.vuela) > 0 && typeof desarmeVolando === 'function' ? await desarmeVolando(t, d.atacante.nombre || 'Alguien', num(ef.vuela), d.id) : await armaSoltar(t, num(ef.vuela));
+      const s = ef.tele && typeof teleArrebatar === 'function' ? await teleArrebatar(d, t)   // 🔮 Telekinesis (js/147): queda flotando, bajo control del mago
+        : num(ef.vuela) > 0 && typeof desarmeVolando === 'function' ? await desarmeVolando(t, d.atacante.nombre || 'Alguien', num(ef.vuela), d.id) : await armaSoltar(t, num(ef.vuela));
       r.nota = [r.nota, s.nota].filter(Boolean).join(' · ');
       if(s.manual) r.manual = true;
     }

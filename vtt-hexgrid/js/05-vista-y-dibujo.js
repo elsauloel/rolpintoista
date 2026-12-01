@@ -1356,7 +1356,8 @@ function dibujarLienzo(){
   if(typeof dibujarEfectosCambio === 'function' && dibujarEfectosCambio(z)) animando = true;   // 🔄 Cambiar de lugar (js/107)   // 🪝 la cadena y el gancho de Arrastrar (js/96)
   if(typeof dibujarEfectosExplosion === 'function' && dibujarEfectosExplosion()) animando = true;
   if(typeof dibujarEfectosRuleta === 'function' && dibujarEfectosRuleta()) animando = true;
-  if(typeof armasTitilan === 'function' && armasTitilan()) animando = true;   // ✨ lo que se puede levantar titila (js/27, 2026-10-22)   // 🤺 la ruleta del Desarmar (js/62)   // 💥 la trampa que explota (js/19)
+  if(typeof armasTitilan === 'function' && armasTitilan()) animando = true;
+  if(typeof teleAnima === 'function' && teleAnima()) animando = true;   // 🔮 el halo de la Telekinesis gira (js/147)   // ✨ lo que se puede levantar titila (js/27, 2026-10-22)   // 🤺 la ruleta del Desarmar (js/62)   // 💥 la trampa que explota (js/19)
   if(typeof dibujarConfusionNumeros === 'function') dibujarConfusionNumeros();   // el objetivo al azar de la Confusión (js/20)
 
   // Mientras se arrastra un token en combate, una esferita con los Nitros que le quedarían al llegar a donde está el

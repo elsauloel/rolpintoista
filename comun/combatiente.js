@@ -2620,7 +2620,7 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     // Con probabilidad (2026-10-05, armas especiales): `caras`/`exitos` como los efectos de un arma (33 % = 5 o 6 en d6: el duelo tira un d3 como d6); sin eso, entra siempre.
     const caras = Math.max(1, Math.round(nf(e.caras)) || 1);
     return {nombre: e.nombre || (e.cura ? 'Curación' : ''), caras, exitos: Math.min(caras, Math.max(1, Math.round(nf(e.exitos)) || 1)), ...(e.detalle ? {detalle: String(e.detalle)} : {}),
-      ...(nf(e.vuela) > 0 ? {vuela: Math.round(nf(e.vuela))} : {}),
+      ...(nf(e.vuela) > 0 ? {vuela: Math.round(nf(e.vuela))} : {}), ...(e.tele ? {tele: true} : {}),   // 🔮 (P438)
       // 🧪 Tolerar el efecto (2026-11-03, la Espina tóxica: «puede tirar resistencia especial para tolerar el veneno»): `tolera = {stat, contra}` —
       // el golpeado tira su `stat` contra el `contra` de quien la usa (su valor viaja acá, `valor`); si lo supera, el estado no entra (el daño, sí).
       ...(e.tolera && e.tolera.stat ? {tolera: {stat: String(e.tolera.stat), contra: String(e.tolera.contra || 'dmgesp'),

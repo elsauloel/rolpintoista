@@ -61,6 +61,7 @@ async function armaSoltar(t, vuela, o){
     celda = {col: cuboACol(q, r), fila: cuboAFila(q, r)};
   }
   const limpio = {...item, equipado: false};
+  if(o.tele) limpio._tele = o.tele;   // 🔮 Telekinesis (js/147): quién la controla (adentro del ítem: las reglas no aceptan un campo nuevo en el elemento)
   delete limpio.enMesa; delete limpio.reservado; delete limpio.reservadoPara;
   let json = JSON.stringify(limpio);
   if(json.length > 6000){ delete limpio.descripcionNarrativa; delete limpio.imagen; json = JSON.stringify(limpio).slice(0, 6000); }
@@ -111,11 +112,13 @@ async function armaSoltar(t, vuela, o){
 async function armaLeer(elId, t){   // → {it, propia} o null
   const el = elementos.get(elId);
   if(!el || !el.arma){ toast('Esa arma ya no está en el piso'); return null; }
+  if(typeof teleDe === 'function' && teleDe(el)){ toast(`🔮 ${el.armaNombre || 'El arma'} flota bajo la Telekinesis de ${teleDe(el).nombre || 'un mago'}: para recuperarla hay que ganarle dos tiradas (a mano, por ahora)`); return null; }
   if(t && el.origen && distanciaHex(t, el.origen) > 1 && !(await AvisoCombate.preguntar(`${el.armaNombre || 'El arma'} está a ${distanciaHex(t, el.origen)} casillas: hay que estar al lado. ¿Levantarla igual?`, {icono: iconoDeElemento(el), titulo: 'Levantar el arma', si: 'Sí, levantarla'}))) return null;
   let it = {};
   try{ it = JSON.parse(el.armaItem || '{}') || {}; }catch(e){}
   if(it.invocadaDe) toast(`✨ ${it.nombre || 'Esta arma'} es invocada: dura mientras ${it.invocadaNombre || 'su invocación'} siga en combate`);
   it = {...it, nombre: it.nombre || el.armaNombre || 'Arma', id: `arma-${Date.now().toString(36)}`, equipado: false};
+  delete it._tele;   // (por las dudas: el control no viaja con el ítem)
   return {it, propia: !!t && el.armaDe === armaRefDe(t)};
 }
 async function armaQuitarDelPiso(elId){   // → true si la sacó; false si ya no estaba (otro se la llevó antes) o no se pudo
@@ -181,6 +184,7 @@ function armaDibujar(el, z, sel){
     ctx.setLineDash([6 / z, 5 / z]); ctx.strokeStyle = 'rgba(237,227,210,.85)'; ctx.lineWidth = 1.5 / z;
     ctx.beginPath(); ctx.arc(p.x, p.y, R * 1.45, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
   }
+  if(typeof teleDibujar === 'function') teleDibujar(el, p, R, z);   // 🔮 bajo el control de una Telekinesis: el halo y el hilo (js/147)
   // ✨ Se puede levantar (dueño, 2026-10-22): un anillo dorado que titila alrededor, sin apretar nada (levantadorPara, abajo).
   if(levantadorPara(el)){
     const f = 0.5 + 0.5 * Math.sin(performance.now() / 260);
@@ -209,6 +213,7 @@ function armaDibujar(el, z, sel){
    en su turno) y el clic la levanta como el botón de sus Acciones (acLevantarArmaDe: 1 No2, vuelve a tenerla y se le va el Desarmado). */
 function levantadorPara(el){   // → {id, t} del personaje mío (o del creep, si soy el GM) que lo puede levantar ahora, o null
   if(!el || !el.arma || !el.origen || typeof puedoMover !== 'function') return null;
+  if(typeof teleDe === 'function' && teleDe(el)) return null;   // 🔮 flotando bajo una Telekinesis: no se levanta con el clic (se recupera en dos tiradas, P438)
   for(const [id, t] of tokens){
     const esPj = t && t.tipo === 'pj' && !String(t.fichaId || '').includes(SEP_INVOCACION) && puedoMover(t);
     const esCreep = t && t.tipo === 'creep' && soyGM && t.fichaId && !((typeof creepPrivadoDe === 'function' && creepPrivadoDe(t.fichaId)) || {}).muerto;

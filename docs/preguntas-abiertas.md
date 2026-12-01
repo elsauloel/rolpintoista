@@ -4401,3 +4401,14 @@ Estas dudas estaban escritas en la descripción que ven los jugadores; se sacaro
 3. **Temple** (Tanque), **Marca del cazador** (Support) y **Punto débil** (Debuffer): «propuesta a auditar con el grupo» — los críticos nuevos (Crítico frecuente
    baja el rango del crítico, mínimo 2; Crítico potente baja los umbrales del d20).
 
+### ✅ P438 — 🔮 Telekinesis (Mago): cómo funciona (2026-12-01, dueño + Claude)
+**Decidido (dueño, 2026-12-01):** dos usos: arrebatar lo que tiene en la mano un enemigo (un arma, un escudo o un orbe; nada natural) y mover objetos
+(narrativo, a mano). **Cuesta 10 SP y 3 No2.** Arrebatar: **Efecto especial contra Fuerza**; lo arrebatado queda en el mapa como un arma en el piso,
+con un halo violáceo que gira en espiral y hilos de luz violácea y magenta hasta el mago. **Moverla:** los No2 del mago por casilla, sin salir de su
+Rango. **Atacar** (solo con un arma; escudos y orbes solo se quitan): al seleccionar el token del arma, un botón «⚔ Atacar» si hay alguien a su alcance
+(contado desde el arma: cuerpo a cuerpo, pegado a ella; a distancia, en su alcance; el mago lo tiene que ver); el duelo: **PdG.Esp contra Evasión**, o
+Parry o Bloqueo si el arma lo permite (contra un arco, no); si pega, **daño del arma + Efecto especial**; paga el mago los No2 del ataque y **1 SP por
+No2**. **Dura** el resto del turno; al empezar cada turno del mago, **1 SP para conservarla**; si no paga, cae al piso; también cae con Stun o si el
+mago cae. **Recuperarla:** quien la quiera agarrar, **PdG contra el Especial del mago** para atraparla y **Fuerza contra el Especial del mago** para
+arrancarla, sin No2. Se programa por etapas (cola).
+

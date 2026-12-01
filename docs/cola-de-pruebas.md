@@ -4527,6 +4527,17 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **⬜ en cola — 🧹 Descripciones cortas de las habilidades de creep: 🕷 Debuffer** (unas 22) (dueño, 2026-12-01: «el resto de las habilidades de creep las vas a anotar al final de la cola como tareas individuales; por cada rol de creep es una tarea y la vamos a ir haciendo así de a una»): las habilidades de creep auditadas de este rol con la descripción larga, al estilo aprobado (descripción de una o dos oraciones con el costo; el resto en «📋 Detalle», un renglón por cosa, ⚙/✋ al final). Sin cambiar ninguna regla. Las copias guardadas en los creeps: revisar que se pongan al día.
 - **⬜ en cola — 🧹 Descripciones cortas de las habilidades de creep: 🐾 Bestia** (unas 17) (dueño, 2026-12-01: «el resto de las habilidades de creep las vas a anotar al final de la cola como tareas individuales; por cada rol de creep es una tarea y la vamos a ir haciendo así de a una»): las habilidades de creep auditadas de este rol con la descripción larga, al estilo aprobado (descripción de una o dos oraciones con el costo; el resto en «📋 Detalle», un renglón por cosa, ⚙/✋ al final). Sin cambiar ninguna regla. Las copias guardadas en los creeps: revisar que se pongan al día.
 - **⬜ en cola — 🧹 Descripciones cortas de las pasivas** (7 con la descripción larga) (dueño, 2026-12-01: «y después las descripciones de las pasivas, también al final de la cola»): el mismo estilo que las habilidades.
+- **🔮 Telekinesis (P438), por etapas** (dueño, 2026-12-01: «vamos haciéndola por etapas»):
+  - **✅ Etapa 1 (2026-12-01):** la habilidad auditada (10 SP y 3 No2; Efecto especial contra Fuerza) y el arrebato: lo que tiene en la mano (arma, escudo
+    u orbe; nada natural) queda flotando al lado suyo, en la casilla libre más cercana al mago, con el halo violáceo en espiral y el hilo de luz hasta el
+    mago (`vtt-hexgrid/js/147-telekinesis.js`; el control viaja adentro del ítem, `_tele`); nadie la levanta con el clic de siempre. Probado con clics
+    (Blanco J1 le arrebata el Hacha al Warrior · Hachero: sale de su equipo y flota con el halo).
+  - **⬜ Etapa 2:** moverla (los No2 del mago por casilla, dentro de su Rango) y el botón «⚔ Atacar» del token del arma con su duelo. Ojo: para que el
+    mago la mueva hace falta una regla nueva de Firestore (el elemento lo crea la pantalla del GM): el dueño la pega en la consola.
+  - **⬜ Etapa 3:** recuperarla (PdG y después Fuerza contra el Especial del mago), conservarla (1 SP al empezar cada turno del mago) y que caiga con
+    Stun o si el mago cae.
+  - Detalle visto al probar: el botón del duelo dice «Fue» (la Fuerza abreviada); que diga «Fuerza».
+
 ## En cola
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).

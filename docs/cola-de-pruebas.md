@@ -4375,9 +4375,11 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   prueba automática.
 - **⬜ en cola — Probar: 🔥 el Muro de la habilidad al cruzarlo (sin terminar adentro) y la Varita al empezar el turno, con resistencia** (2026-11-23):
   van por el mismo cartel y la misma cuenta que los otros caminos probados; con clics no se hizo esa combinación.
-- **⬜ en cola — 🔥 El cartel verde del daño de una zona dice «no hay nada que resistir»** (visto en las capturas del 23/11): en el cuadro del duelo del
+- **✅ hecho (2026-12-01) — 🔥 El cartel verde del daño de una zona dice «no hay nada que resistir»** (visto en las capturas del 23/11): en el cuadro del duelo del
   daño del Muro de fuego, el cartel grande de abajo sigue diciendo «no hay nada que resistir: se aplica», aunque la cuenta resta la resistencia al
   fuego. Que diga algo coherente con lo nuevo (por ejemplo «no se puede esquivar: se aplica»).
+  **Hecho:** sin tirada de por medio y con daño, el cartel dice «no se puede esquivar: el daño entra (si tiene resistencia, ya está restada)»; sin daño,
+  «sin tirada de por medio: se aplica» (comun/duelo.js).
 - **⬜ en cola — Probar: 🔥 el cartel de la zona visto por el bando rival** (2026-11-23): el cartel lo ve solo la pantalla que lo resuelve (la del
   dueño del personaje, o la del GM para un creep), o sea siempre su bando; el texto sin número («es resistente») sale cuando el GM resuelve por un
   personaje (🎮 el control). Solo con la prueba automática.
@@ -4385,13 +4387,16 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   usa el mismo texto que el cartel (probado al cruzarla); esa combinación no se hizo con clics.
 - **⬜ en cola — Probar: 🔥 inmune y vulnerable sin número, a la vista del rival** (2026-11-23): «es inmune al fuego» y «(es vulnerable: le entra de
   más)» y la fila «+ Resistencia… (vulnerable)» del cuadro, solo con la prueba automática.
-- **⬜ en cola — 🔥 Ajustes de la Varita del muro de fuego y del texto de la resistencia** (dueño, 2026-11-23):
+- **✅ hecho (2026-12-01) — 🔥 Ajustes de la Varita del muro de fuego y del texto de la resistencia** (dueño, 2026-11-23):
   1. **El GM ve el número de la resistencia de los jugadores** (cartel, renglón de «Empieza tu turno», cuenta del daño): «el GM está bien que lo
      vea; el tema son los jugadores a los creeps». Los jugadores siguen sin ver el número de los creeps.
   2. **La varita pasa a 2d4** de daño de fuego directo («un d4 sin quemadura ni nada me parece muy poco»): catálogo, textos y las varitas ya en
      mochilas.
   3. **«Lo frena en parte su resistencia al fuego»** en vez de «lo frena su resistencia al fuego», en todos los textos donde aparezca («si dice "lo
      frena" se puede interpretar como que lo frena completamente»). El caso inmune sigue diciendo «es inmune».
+  **Hecho:** (1) el GM ve el número de todos (`Combatiente.verResDe`: el GM, siempre; un jugador, el de los personajes); (2) la varita hace 2d4 (catálogo y
+  las que ya están en las mochilas, `ITEMS_AL_DIA`); (3) «lo frena en parte» / «lo frenan en parte» en el cartel, el renglón de «Empieza tu turno» y los
+  textos del Muro (ZonaDetalle.frenoCorto, el Meteoro). Pruebas automáticas al día (1406 en verde).
 - **✅ hecho (2026-11-30, con el de «Empieza tu turno», P428 6) — 🪟 La tarjeta de la Crónica «X está en <zona>…» queda «tirando» para siempre después de recargar** (visto en la prueba del
   23/11): al recargar con una zona pendiente, la tarjeta de la Crónica no se cierra nunca. Que se cierre o se ponga al día sola. **Origen:** la tarjeta la
   cerraba solo la pantalla que la abrió (en memoria); al recargar nadie la cerraba. Ahora la pantalla nueva cierra las que dejó la de antes («⟳ Quedó sin
@@ -4438,11 +4443,15 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   cartel de siempre en la pantalla del GM, no un renglón), alguien que **entra** a la nube ya puesta y se mueve adentro (una sola vez por ronda), y
   la puesta al día de una copia vieja en una **mochila** y en el **cinturón** de un personaje o de un creep. Con clics se probó el Gas adormecedor
   con orden de turnos sobre dos personajes, una invocación que vuela y un escondido.
-- **⬜ en cola — 🔥 El Muro de fuego siempre con fuego amigo** (dueño, 2026-11-27: «que el muro de fuego siempre tenga fuego amigo»): el muro (de
+- **✅ hecho (2026-12-01) — 🔥 El Muro de fuego siempre con fuego amigo** (dueño, 2026-11-27: «que el muro de fuego siempre tenga fuego amigo»): el muro (de
   la habilidad, de la Varita del muro de fuego y el de un creep) le pega a cualquiera que lo cruce o empiece su turno adentro, aliados de quien lo puso
   incluidos (y él mismo), como la regla general de que lo de área tiene fuego amigo (2026-10-03). Revisar hoy qué hace cada uno y que todos lo cumplan;
   textos al día (habilidad, varita, «Ver detalle», cartel).
 
+  **Hecho:** la habilidad de creep, la Varita del muro de fuego (y las copias guardadas en creeps y mochilas) ponen la zona con fuego amigo
+  (`zonaAmiga`): le pega a cualquiera que la cruce o empiece su turno adentro, aliados de quien la puso incluidos; a quien la puso no (como toda
+  área, la regla general). Textos al día. Probado con clics (GM: el Muro de fuego del Mago, con el flujo real: la zona queda con fuego amigo y le
+  aplica a un creep aliado y a un personaje).
 ## En cola
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).

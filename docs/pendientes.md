@@ -821,10 +821,21 @@
 > Una de las **tres listas** (dueño, 2026-11-24): desarrollo → `cola-de-pruebas.md`; compu → acá; diseño → `lista-de-diseno.md`.
 > **Orden (dueño, 2026-11-24): de lo más corto / simple a lo más largo**, para ir de menos a más. Lo hecho (✅), abajo de todo.
 
-- [ ] **🃏 Revisar las tarjetas de «+ Estado»** (dueño, 2026-12-01: «hacelo así por ahora y después lo revisaré»): ahora cada tarjeta dice lo que hace en corto
-  («Defensa +3 · Res. crítico +1 · 2 turnos», «+1 a todas sus tiradas») y al activar solo se preguntan los turnos (y la cantidad cuando cambia: HP que cura,
-  stacks, escudo). Los bonos van con el número de fábrica; para cambiarlos, «Editar». Ojo: **Piel de hierro** suma +6 fijo, y su texto dice «+(3 + su nivel)» (ver P433).
-
+- [ ] **🃏 Revisar las tarjetas de «+ Estado» y lo que preguntan al activar** (dueño, 2026-12-01: «hacelo así por ahora y después lo revisaré»).
+  - **Qué pasaba:** en el menú «+ Estado» (ficha, GM Tools y mapa), las tarjetas mostraban listas larguísimas de renglones «… : a elegir». Cada uno
+    era una pregunta que el sistema hacía al tocar «Activar»: preguntaba por separado cuánto suma cada número que toca el estado. **Bendecido**
+    tenía 14 renglones y hacía 14 preguntas seguidas («¿Cuánto suma a PdG?», «¿… a Evasión?»… todas con +1) y los turnos. **Endurecido** y
+    **Piel de hierro** mostraban «Tipo 4, Tipo 6, Tipo 8, Tipo 10, Tipo 12: a elegir» (la resistencia al crítico, una por tipo de dado).
+  - **Por qué:** se armó cuando los estados no tenían valores fijos, para que cada uno pusiera sus números. Desde que los estados del core tienen
+    duración estándar (2026-12-01), ya traen sus números de fábrica, y preguntarlos uno por uno dejó de tener sentido.
+  - **Qué se cambió (por ahora):** la tarjeta dice lo que hace en corto («+1 a todas sus tiradas · 2 turnos», «Defensa +3 · Def. especial +3 ·
+    Res. crítico +1 · 2 turnos»). Al activar, **solo se preguntan los turnos** (con la duración estándar puesta) y la cantidad cuando cambia cada
+    vez (HP que cura la Regeneración, stacks del Veneno, lo que absorbe la Vida extra o el Escudo especial). Los bonos van con el número de
+    fábrica; para cambiarlos, «Editar» en la tarjeta.
+  - **Qué revisar:** abrir «+ Estado» en la ficha, en GM Tools y en el mapa: ¿se entienden las tarjetas?, ¿está bien que no pregunte los bonos?
+    Y la duda pendiente: **Piel de hierro** suma +6 fijo, pero su texto dice «+(3 + su nivel)» (nivel 1: +4). Antes ese número se podía poner en
+    la pregunta; ahora sale +6 siempre. Opciones: que se calcule solo con el nivel de quien lo recibe, que vuelva a preguntarse, o +6 fijo y
+    corregir el texto (P433 en `preguntas-abiertas.md`).
 - [x] (✅ mirada por el dueño el 2026-11-27 → pedidos en la cola: stats, derivados, resistencias elementales y «Habilidades + pasivas») **📜 Chequear la ficha lite** (dueño, 2026-11-24, a raíz de si Sigilo aparece como derivado de Destreza: en la ficha sí). Mirar en la
   ficha lite (el 📜 de un token o la F en el mapa) que estén los stats derivados, Sigilo incluido, y lo que falte o sobre.
 - [x] (✅ probado por el dueño el 2026-11-27, con «☠ Quién cae»: «está ok») **Probar «🏁 Finalizar combate» → 🔮 Simular** (2026-11-20): la ventana de siempre con el cartel «Simulación: no se guarda nada», sin Publicar,

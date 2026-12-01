@@ -397,7 +397,6 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   Abeja de prueba con Veneno, Bendecido y Sangrado, a 0 a mano → se le van los tres, con su aviso. Pruebas automáticas 1243/1243; restaurar.js «quedó
   igual». Dudas: P387. Sin probar con clics: `docs/pruebas-en-el-mapa.md`.
 
-
 - **✅ hecho (2026-11-20) — 💰 «Pasar a un aliado» en el menú de DDE y despojos** (dueño, 2026-11-20, con captura: «este menú de DDE y despojos debería tener un
   botón para poder pasarle a un aliado»). La ventanita «💰 DDE y despojos» de la ficha tiene abajo el botón **🤝 Pasar a un aliado**: cierra la ventanita y abre
   la misma ventana de siempre («Pasarle algo a otro personaje», la del 🤝 Pasar de la Mochila; `comun/intercambio.js`, sin tocar): a quién, cuántos DDE, qué
@@ -3252,7 +3251,6 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   entraban 8 (la del GM sí sumaba la Botella; el daño que se aplicaba era el bueno). Ahora la Botella va en lo público del creep
   (`CreepCalculo.tarjetaPublica` → `botella`, `talismanDe` de js/53) y las dos pantallas dan la misma cuenta (probado con la Abeja: 3 + 2 = 5 en las dos).
 
-
 - **✅ hecho (2026-11-26) — 🎲 Al cargar el mapa (o con F5) a veces se ven muchas tiradas de dados animadas juntas** (dueño, 2026-11-23: «a veces cuando
   aprieto F5 o cargo el mapa por primera vez aparece la animación de muchas tiradas de dados, juntas. Asumo que será la acumulación de tiradas
   que se hacen durante los testeos en el mapa»). **Causa**: en el mapa de un **jugador** la Mesa espera a que lleguen los tokens para saber qué
@@ -3724,7 +3722,6 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   halcón (sin duplicar si ya la tienen); ajustar las etiquetas de Vista de halcón (Shooter y Mago; distancia y mágico) y el texto si hace falta.
   **Y cambiarle el nombre** (dueño, 2026-11-25): **Vista de halcón pasa a llamarse «Rango amplificado»** («vista de halcón es muy referencia a algo de
   puntería»). Que los que ya la tienen guardada vean el nombre nuevo (mismo id o con su puesta al día).
-
 
 - **✅ hecho (2026-11-30: `FichaEquipo.danoDe` / `promDados`; vale en la tienda, la ficha, el botín y el mapa) — ⚖ «Comparar» (tienda) no toma el daño de una varita** (dueño, 2026-11-25, con captura: Varita de granizo equipada contra Hacha de
   mano): en la fila «Daño prom.» la varita sale «—» aunque su texto dice que hace daño (1d4 + 3 a cada uno). Que cuente el daño de las varitas (y de
@@ -4370,16 +4367,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **✅ hecho (2026-12-01) — Probar: 🔥 la Suela gruesa en el texto y la cuenta del Muro de fuego** (2026-11-23): nadie de la partida tiene Suela gruesa; el
   texto la nombra y el mapa la resta (prueba automática), sin clics.
   **Ya no aplica:** el Muro (la habilidad y la varita) es de piso y aire desde el 2026-11-25, así que la Suela gruesa no lo frena ni se nombra.
-- **⬜ en cola — Probar: 🔥 el Muro de fuego sobre un creep y sobre una invocación con resistencia al fuego** (2026-11-23): con clics, solo un
-  personaje; el creep (el número solo en la pantalla del GM) y la invocación (sin número en el cartel) van por la misma función.
-  **El creep, probado (2026-12-01):** Warrior con 2: el cartel «lo frena en parte su resistencia al fuego 2», sacó 10 y le entraron 8; el aviso decía
-  «10 − Defensa 2»: ahora «− Resistencia al fuego 2» (y sin el número para un jugador). **Falta la invocación.**
 - **✅ hecho (2026-12-01) — Probar: 🔥 resistencia al fuego negativa (vulnerable) en el Muro de fuego** (2026-11-23): el texto «−2, vulnerable» solo con la
   prueba automática.
   **Probado con clics (2026-12-01, el Muro de fuego del Mago · Piromante, GM):** Tanque con −2: el cartel dice «−2, vulnerable: le entra de más»; sacó 8 y le
   entraron 10; la Mesa, «+ Resistencia al fuego (vulnerable)» sin el número; «es débil al fuego» queda marcado.
-- **⬜ en cola — Probar: 🔥 el Muro de la habilidad al cruzarlo (sin terminar adentro) y la Varita al empezar el turno, con resistencia** (2026-11-23):
-  van por el mismo cartel y la misma cuenta que los otros caminos probados; con clics no se hizo esa combinación.
 - **✅ hecho (2026-12-01) — 🔥 El cartel verde del daño de una zona dice «no hay nada que resistir»** (visto en las capturas del 23/11): en el cuadro del duelo del
   daño del Muro de fuego, el cartel grande de abajo sigue diciendo «no hay nada que resistir: se aplica», aunque la cuenta resta la resistencia al
   fuego. Que diga algo coherente con lo nuevo (por ejemplo «no se puede esquivar: se aplica»).
@@ -4389,8 +4380,6 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   dueño del personaje, o la del GM para un creep), o sea siempre su bando; el texto sin número («es resistente») sale cuando el GM resuelve por un
   personaje (🎮 el control). Solo con la prueba automática.
   **Ya no aplica igual:** desde el 2026-12-01 el GM ve el número de todos; el cartel lo resuelve siempre la pantalla del bando de quien lo recibe.
-- **⬜ en cola — Probar: 🔥 la Varita del muro de fuego al empezar el turno adentro, con resistencia** (2026-11-23): el renglón de «Empieza tu turno»
-  usa el mismo texto que el cartel (probado al cruzarla); esa combinación no se hizo con clics.
 - **✅ hecho (2026-12-01) — Probar: 🔥 inmune y vulnerable sin número, a la vista del rival** (2026-11-23): «es inmune al fuego» y «(es vulnerable: le entra de
   más)» y la fila «+ Resistencia… (vulnerable)» del cuadro, solo con la prueba automática.
   **Probado con clics (2026-12-01, el Muro de fuego del Mago · Piromante, GM):** Support inmune: el cartel dice «es inmune al fuego», 0 de daño y el cartel
@@ -4415,8 +4404,6 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   visto por el GM, tampoco la nombra; solo con la prueba automática (con clics se vio un personaje).
   **Probado con clics (2026-12-01, el Muro de fuego del Mago · Piromante, GM):** Liviano con 0: el cartel no la nombra («le entra 3d4 de daño de fuego y Quemadura»);
   6 → 6. El aviso decía «6 − Defensa 0»: ahora «6 de daño directo a la vida».
-- **⬜ en cola — Probar: 🔥 el renglón «le llegó fuera de su turno» con el texto final** (2026-11-23): con clics se vio con la primera redacción («se lo
-  pusieron fuera de su turno… ya pegó al ponérselo»); la final («le llegó… ya pegó al llegar») solo con la prueba automática.
 - **✅ hecho (2026-12-01) — 🙈 La zona de un creep que le pega a un jugador escondido no tiene que delatarlo ante el GM (P326)** (prueba con clics,
   **Actualizado por la P345 (dueño, 2026-11-25), reemplaza lo de abajo de la P326:** el GM **no ve nada** (ni la tirada, ni la Mesa, ni la Crónica,
   ni el cuadro del duelo) y el daño de la zona del creep sobre el escondido lo **tira la pantalla del escondido**, visible solo para su bando (como la P342 c).
@@ -4434,11 +4421,6 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   resistencia 0, el renglón igual dice «lo frena su resistencia al fuego» porque no lee su número; que lo lea, y con 0 no la nombre (como P300).
   **Hecho:** el cartel y el renglón leen la resistencia propia de la invocación (la leída de la ficha de su dueño, `invLeidas`; si todavía no se leyó,
   se pide y queda para la próxima), y con 0 no la nombran (vtt-hexgrid/js/08).
-- **⬜ en cola — Probar: 🌋 el Chorro de lava sobre un escondido, sobre un creep y sobre quien vuela** (2026-11-25): con clics se probó solo un
-  personaje a la vista. El escondido va por el camino de siempre (P326, en cola aparte); el creep y quien vuela (no lo toca: es del piso), solo con
-  la prueba automática.
-- **⬜ en cola — Probar: 🔥 la Fogata y la lava sin orden de turnos** (2026-11-25): sin orden (narrativo) tienen que pegar al pasar de ronda, como el
-  Muro; no se probó con clics.
 - **✅ hecho (2026-12-01) — 🔥 Recargar en el medio del turno vuelve a ofrecer una zona ya tirada** (visto el 2026-11-25): si «▶ Empieza tu turno» tardó (otro
   cartel de zona abierto más de 15 s) la zona sale en su cartel aparte; si después se recarga la página antes de cerrar la ventana, la zona vuelve a
   aparecer como renglón y se puede tirar dos veces. Pasa con cualquier zona de «al empezar el turno» (también el Muro).
@@ -4485,6 +4467,23 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   detalle» de la casilla. (Ojo: las reglas de Firestore limitan los campos de los elementos; si hace falta un campo nuevo, el dueño tiene que pegar
   las reglas en la consola.)
 
+- **⬜ en cola — Probar: 🔥 el Muro de fuego sobre un creep y sobre una invocación con resistencia al fuego** (2026-11-23): con clics, solo un
+  personaje; el creep (el número solo en la pantalla del GM) y la invocación (sin número en el cartel) van por la misma función.
+  **El creep, probado (2026-12-01):** Warrior con 2: el cartel «lo frena en parte su resistencia al fuego 2», sacó 10 y le entraron 8; el aviso decía
+  «10 − Defensa 2»: ahora «− Resistencia al fuego 2» (y sin el número para un jugador). **Falta la invocación.**
+- **⬜ en cola — Probar: 🔥 el Muro de la habilidad al cruzarlo (sin terminar adentro) y la Varita al empezar el turno, con resistencia** (2026-11-23):
+  van por el mismo cartel y la misma cuenta que los otros caminos probados; con clics no se hizo esa combinación.
+- **⬜ en cola — Probar: 🔥 la Varita del muro de fuego al empezar el turno adentro, con resistencia** (2026-11-23): el renglón de «Empieza tu turno»
+  usa el mismo texto que el cartel (probado al cruzarla); esa combinación no se hizo con clics.
+- **⬜ en cola — Probar: 🔥 el renglón «le llegó fuera de su turno» con el texto final** (2026-11-23): con clics se vio con la primera redacción («se lo
+  pusieron fuera de su turno… ya pegó al ponérselo»); la final («le llegó… ya pegó al llegar») solo con la prueba automática.
+- **⬜ en cola — Probar: 🌋 el Chorro de lava sobre un escondido, sobre un creep y sobre quien vuela** (2026-11-25): con clics se probó solo un
+  personaje a la vista. El escondido va por el camino de siempre (P326, en cola aparte); el creep y quien vuela (no lo toca: es del piso), solo con
+  la prueba automática.
+- **⬜ en cola — Probar: 🔥 la Fogata y la lava sin orden de turnos** (2026-11-25): sin orden (narrativo) tienen que pegar al pasar de ronda, como el
+  Muro; no se probó con clics.
+- **⬜ en cola — Probar: 🔁 recargar en medio del turno con una zona ya tirada** (2026-12-01, del arreglo de ese día): un turno con una zona en su
+  cartel aparte (la ventana «Empieza tu turno» tardó), tirarla y recargar antes de cerrar: no tiene que volver a ofrecerla.
 ## En cola
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).
@@ -4681,5 +4680,4 @@ Cada línea nueva que se termine de diseñar se suma al final.
   **Decidido (dueño, 2026-11-24, P326):** tira el daño el dueño de la zona; el GM sabe que le pegó «a un personaje oculto», sin nombre ni
   token: «el muro le hizo N de daño a un personaje oculto». El escondido sigue escondido y se puede seguir moviendo. Lo mismo con el inmune
   (la Crónica y la Mesa sin nombre; «esto es fácil de resolver, supongo»).
-
 

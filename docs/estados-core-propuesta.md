@@ -152,3 +152,9 @@ Propuesta del 2026-12-01 para revisar en la compu. Hoy la lista tiene **122 esta
 
 1. ¿Sumás o sacás alguno del core? Dudas: Pajaritos (¿se parece mucho a Stun?), Rengo y Lisiado (¿alcanza con uno?), Cansado y Exhausto, Hypeado, y Sigilo y Vuela (afuera porque tienen su propio camino).
 2. «Ver todos»: ¿un botón al pie de la lista que despliega todos, o un buscador que encuentra cualquiera aunque no esté en el core?
+
+## Lo que va definiendo el dueño
+
+- 2026-12-01: **Expuesto sale del core.** **Entran al core:** Vaquita de San Antonio, Sanguijuela, Malviaje de floripondio y Herida sombría.
+  Preguntó qué son Lento / Rengo / Lisiado, Cansado / Exhausto, Aguante, Arma bendecida, Mala sombra, Coraza maldita, Ojo certero, Piel de hierro,
+  Adrenalina y Pila pila (respondido en la conversación, con la descripción de cada uno) y el detalle de la Varita del caos.

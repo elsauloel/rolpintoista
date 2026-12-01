@@ -249,6 +249,22 @@ function iconosPintarPendientes(){
 
 // En el recorrido de los tokens que se ven (js/05). → {animando, abajo}: si hay que seguir animando y cuánto ocupan por debajo del token (para
 // correr las barras).
+/* 🛡 La Armadura rota (dueño, 2026-12-01: «que tenga dos grietas que salen desde el borde hacia adentro, pero ninguna llega al otro borde… como que está
+   agrietado el borde»): tres grietitas rojas en zigzag desde el borde del escudo hacia adentro, con un borde oscuro para que se lean. Antes era una raya
+   que lo cruzaba y, con el anillo rojo, parecía un «prohibido». Coordenadas en radios del circulito, desde su centro. */
+const ICONO_GRIETAS = [
+  [[0.40, -0.42], [0.24, -0.28], [0.30, -0.12], [0.14, 0.0]],     // arriba a la derecha
+  [[-0.44, -0.05], [-0.28, 0.02], [-0.32, 0.16], [-0.16, 0.22]],   // el costado izquierdo
+  [[0.10, 0.56], [0.10, 0.40], [-0.02, 0.32]],                     // la punta de abajo
+];
+function iconosGrietas(px, py, r, z){
+  const w = Math.max(1 / z, r * 0.09);
+  ICONO_GRIETAS.forEach(g => {
+    const traza = (ww, col) => { ctx.beginPath(); g.forEach(([a, b], i) => i ? ctx.lineTo(px + a * r, py + b * r) : ctx.moveTo(px + a * r, py + b * r));
+      ctx.lineWidth = ww; ctx.strokeStyle = col; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(); };
+    traza(w * 2.1, 'rgba(15,12,14,.9)'); traza(w, '#FF4A3D');
+  });
+}
 function iconosEstadosDibujar(id, t, est, x, y, rad, z){
   const res = {animando: false, abajo: 0};
   // ✋ Nada en la mano (dueño, 2026-11-01: «que la mano se ubique como el resto de los estados»): un circulito más, borde gris, solo en modo combate
@@ -323,10 +339,7 @@ function iconosEstadosDibujar(id, t, est, x, y, rad, z){
         if(def.anim === 'chispa' && Math.floor((ahora + semilla) / 180) % 4 === 0) ctx.globalAlpha *= 0.45;   // el chispazo parpadea
         ctx.fillText(def.ic, px, py + r * 0.08);
         ctx.globalAlpha = alfa;
-        if(def.tachado){   // la armadura rota: una raya que la parte
-          ctx.beginPath(); ctx.moveTo(px - r * 0.6, py + r * 0.6); ctx.lineTo(px + r * 0.6, py - r * 0.6);
-          ctx.lineWidth = Math.max(1.5 / z, r * 0.18); ctx.strokeStyle = '#E0434F'; ctx.stroke();
-        }
+        if(def.tachado) iconosGrietas(px, py, r, z);   // 🛡 la armadura rota: grietas que salen del borde del escudo (dueño, 2026-12-01)
         if(def.anim) iconosAnimar(def, px, py, r, z, ahora + semilla);
       }else{
         ctx.font = `700 ${r * 1.05}px "Space Grotesk", system-ui, sans-serif`;

@@ -293,12 +293,14 @@ function abrirItemCustomGM(){
     titulo: 'Ítem custom',
     nuevo: true,
     draft: {tier: 'A definir', peso: 0},
-    destinos: {label: 'Equipar a', opciones, valor, nota: 'Un arma reemplaza la del creep; lo demás se suma a su equipo. Si no lo equipás a nadie, igual lo podés publicar en el catálogo desde el último paso.'},
+    destinos: {label: 'Equipar a', opciones, valor, sinConsumible: true, nota: 'Un arma reemplaza la del creep; lo demás se suma a su equipo. Si no lo equipás a nadie, igual lo podés publicar en el catálogo desde el último paso.'},
     portador: portadorCreep,
     tiers: Object.keys(TIER_COLOR),
     conPrecio: true,
     conRanuras: true,
     textoGuardar: 'Crear y equipar',
+    // ✋ (cola 2026-11-27) Un consumible propio: sin «Equipar a» ni el Tier, y el botón dice lo que hace (pasa a 🤝 Dar a un jugador).
+    textoConsumible: 'Crear y dar a un jugador', tiersSinConsumible: true,
     botones: [{
       texto: '⬆ Subir al catálogo', alCatalogo: true,   // 🚫 no se muestra con un consumible a mano (P317)
       accion: d => publicarEnCatalogoGM(itemComoEntradaCatalogoGM(d)),

@@ -3937,11 +3937,14 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   la vida de los siete creeps, el combate, el botín y las recompensas quedaron igual; al reabrir arrancó como están; Avanzar, sin la lista, igual que
   antes (mirado sin publicar). Capturas `cola135/04`, `05`, `06`, `09`, `13`, `15` y `16`. Pruebas automáticas: 1 nueva (1168 en verde).
   `restaurar.js`: «quedó igual».
-- **⬜ en cola — ✎ Ítem custom con un consumible: que no hable de creeps ni del catálogo** (2026-11-27, visto al probar el consumible con tirada):
+- **✅ hecho (2026-12-01) — ✎ Ítem custom con un consumible: que no hable de creeps ni del catálogo** (2026-11-27, visto al probar el consumible con tirada):
   en GM Tools, «✎ Ítem custom» con la categoría Consumible igual muestra «Equipar a: (un creep)», «Si no lo equipás a nadie, igual lo podés publicar en
   el catálogo», el Tier («solo importa si lo publicás en el catálogo») y el botón dice «Crear y equipar», aunque un consumible propio no se equipa a
   un creep ni va al catálogo (P317): ahora pasa a 🤝 Dar a un jugador. Propuesta: con un consumible, esconder «Equipar a» y el Tier, y que el botón
   diga «Crear y dar a un jugador». Captura `cola134/13-GM-item-custom-consumible.png`.
+  **Hecho:** con un consumible, «✎ Ítem custom» de GM Tools esconde «Equipar a» y el Tier (en su paso y en el resumen) y el botón dice «Crear y dar a
+  un jugador» (`destinos.sinConsumible`, `tiersSinConsumible`, `textoConsumible` en comun/asistente-item.js; comun/paso-a-paso.js acepta el texto del
+  botón como función). Probado con clics (GM: un consumible → «Crear y dar a un jugador», sin Equipar a ni Tier ni ⬆ Subir; un arma, como siempre).
 - **⬜ en cola — 🩸 Corregir «Transfusión sanguínea»: no deja pasar vida de una invocación aliada a un personaje aliado** (dueño, 2026-11-27:
   «corregir tranfusion sanguinea: no permitió pasar hp de una invocación aliado a un pj aliado»). Reproducirlo con clics (una invocación aliada como
   origen y un personaje aliado como destino), ver por qué no la ofrece o no la deja, y arreglarlo.

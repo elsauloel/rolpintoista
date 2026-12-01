@@ -249,7 +249,9 @@ const AsistenteItem = (() => {
     yo.api = PasoAPaso.abrir({
       titulo: cfg.titulo || (cfg.nuevo ? 'Ítem nuevo' : `Editar ${d.nombre || 'ítem'}`),
       crear: !!cfg.nuevo, z: 95, inicio: cfg.paso || 0,
-      textoCrear: cfg.textoGuardar || '✔ Crear', textoGuardar: cfg.textoGuardar || 'Guardar',
+      // ✋ (cola 2026-11-27) Con un consumible a mano, el texto de `textoConsumible` (GM Tools: «Crear y dar a un jugador»).
+      textoCrear: () => (cfg.textoConsumible && aManoEnCurso() ? cfg.textoConsumible : cfg.textoGuardar) || '✔ Crear',
+      textoGuardar: () => (cfg.textoConsumible && aManoEnCurso() ? cfg.textoConsumible : cfg.textoGuardar) || 'Guardar',
       // Cada paso: su contenido y su ayuda se arman juntos, una vez por dibujo.
       pasos: () => pasos().map(x => {
         let c = null;
@@ -351,10 +353,10 @@ const AsistenteItem = (() => {
           : 'Es como lo ven los jugadores en el catálogo, en las tiendas y en su Equipo.');
       h += campo('Descripción (qué hace, en palabras)', `<textarea data-aa-c="detalle" rows="4" placeholder="ej. Hoja dentada. Tiene 50% de envenenar al golpear. Resistencia a críticos Tipo 6: +1.">${e(d.detalle)}</textarea>`,
         'Contá todos sus efectos: bonos, resistencias a crítico, estados que aplica, efectos al golpear, lo que haga falta recordar. Es lo que se lee al mirar el ítem; los números de los pasos siguientes son los que la herramienta usa.');
-      if(cfg.destinos){
+      if(cfg.destinos && !(cfg.destinos.sinConsumible && aManoEnCurso())){   // (un consumible a mano no se equipa a un creep: cola 2026-11-27)
         h += campo(cfg.destinos.label, `<select data-aa-destino="1">${cfg.destinos.opciones.map(o => `<option value="${e(o.v)}" ${String(st.destino) === String(o.v) ? 'selected' : ''}>${e(o.l)}</option>`).join('')}</select>`, cfg.destinos.nota || '');
       }
-      if(cfg.tiers){
+      if(cfg.tiers && !(cfg.tiersSinConsumible && aManoEnCurso())){   // (el Tier solo importa en el catálogo, y un consumible a mano no va: P317)
         h += campo('Tier (rareza)', `<select data-aa-c="tier">${cfg.tiers.map(t => `<option value="${e(t)}" ${d.tier === t ? 'selected' : ''}>${e(t)}</option>`).join('')}</select>`,
           q.ctx === 'creep'
             ? 'Solo importa si lo publicás en el catálogo. "A definir" lo deja marcado para revisarlo.'
@@ -694,8 +696,8 @@ const AsistenteItem = (() => {
         <div class="aa-resumen-nombre">${e(d.nombre || '(sin nombre)')}</div>
         <div class="aa-resumen-desc">${d.detalle ? e(d.detalle) : '<span style="color:var(--muted,#9A867E)">(sin descripción)</span>'}</div>
         ${fila('Tipo de ítem', e(labelDe(d.tipoItem)))}
-        ${cfg.destinos ? fila(cfg.destinos.label, e(dest || '—')) : ''}
-        ${cfg.tiers ? fila('Tier', e(d.tier)) : ''}
+        ${cfg.destinos && !(cfg.destinos.sinConsumible && aManoEnCurso()) ? fila(cfg.destinos.label, e(dest || '—')) : ''}
+        ${cfg.tiers && !(cfg.tiersSinConsumible && aManoEnCurso()) ? fila('Tier', e(d.tier)) : ''}
         ${esEspecial(d) ? fila('Clase', '✨ arma especial') + fila('Cuesta', e(costoEspTxt(d.especial))) + fila('Daño', e(d.especial.dano ? d.especial.dano + (d.especial.sumaEspecial === true ? ' + Ef.Esp' : n(d.especial.sumaEspecial) === 0.5 ? ' + la mitad del Ef.Esp' : n(d.especial.sumaEspecial) === 0.25 ? ' + ¼ del Ef.Esp' : '') : 'no hace'))
           + fila('Qué hace ✨', d.especial.duelo ? e(ejecucionLineas(d.especial.duelo).join(' · ')) : 'sin Ejecución')
           + (d.especial.trampaColocar ? fila('Trampa', e(trampaTxt(d.especial.trampaColocar))) : '')

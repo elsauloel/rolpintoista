@@ -137,8 +137,8 @@ const PasoAPaso = (() => {
         <div class="pap-pie"><button type="button" class="pap-btn tenue" data-pap="atras"${actual === 0 ? ' disabled' : ''}>← Atrás</button>
           <span class="der">${(o.extras || []).filter(x => !x.visible || x.visible(api)).map(x => `<button type="button" class="pap-btn" data-pap-extra="${esc(x.id)}">${esc(x.texto)}</button>`).join('')}
             ${ultimo ? '' : `<button type="button" class="pap-btn${o.crear ? ' primario' : ''}" data-pap="sig">Siguiente →</button>`}
-            ${o.crear ? (ultimo ? `<button type="button" class="pap-btn primario" data-pap="crear">${esc(o.textoCrear || '✔ Crear')}</button>` : '')
-              : `<button type="button" class="pap-btn primario" data-pap="guardar">${esc(o.textoGuardar || 'Guardar')}</button>`}</span></div>`;
+            ${o.crear ? (ultimo ? `<button type="button" class="pap-btn primario" data-pap="crear">${esc((typeof o.textoCrear === 'function' ? o.textoCrear() : o.textoCrear) || '✔ Crear')}</button>` : '')
+              : `<button type="button" class="pap-btn primario" data-pap="guardar">${esc((typeof o.textoGuardar === 'function' ? o.textoGuardar() : o.textoGuardar) || 'Guardar')}</button>`}</span></div>`;   // (textoCrear / textoGuardar pueden ser una función: cambian según lo que se arma, 2026-12-01)
       api.cuerpo = caja.querySelector('.pap-paso');
       // El contenido: HTML nuevo, o un bloque ya armado (un elemento) que se muestra tal cual y conserva lo escrito al ir y volver.
       const contenido = p.html ? p.html(api) : '';

@@ -1291,6 +1291,10 @@ versión parecida en más de una, es candidato a juntar.
   silueta, `silSlotHtml({cargas})` (las manos y el antebrazo): clase `.encantado` + `--sil-elem` (contorno con brillo, `::before`), el circulito
   `silElemIconoHtml` (`.sil-ico-elem`, arriba a la IZQUIERDA; el 💔 / ⚠ sigue a la derecha) con su `.sil-tip`, y la línea `.sil-tip-elem` en el detalle
   del arma; la leyenda suma «encantada 🔥» si hay alguna. Las cargas para cualquier arma (Arma envenenada) no van.
+- **🗡🎒 La vaina y las correas en la silueta** (2026-12-01, dueño): si lo puesto da `vainas` (cinturones como el Tahalí) o `correas` (mochilas como la
+  de soldado veterano), la silueta suma «🗡 Vaina n/N» (al lado del cinturón) y «🎒 Correas n/N» (al lado de la mochila) con lo que está a mano
+  (`aManoReparto(S)`: la misma cuenta que `aManoEntra`); cada pieza con `silItemHtml(…, aMano)`: «Equipar» (`data-toggle`, sin No2 en combate) y «A la
+  mochila» (`data-amano`).
 - **`ficha-equipo.js`, Comparar lo que no se compara con números** (2026-10-22, dueño: «una varita con una espada, un talismán con una espada»):
   `slotOcupado(S, item).equipados` = lo equipado en el mismo LUGAR (primero el mismo tipo, después el resto: una varita de una mano contra la espada de
   dos manos puesta); `compararHtml` suma debajo de la tabla «Lo que hace cada uno» (`queHaceHtml`: `ItemCorto.grillaHtml` de los dos, lado a lado) y

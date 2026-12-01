@@ -3760,9 +3760,16 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   un anillo arrastrado, sacado y vuelto a poner, una capucha con «Equipar», un cuchillo arrastrado con el bastón puesto → «Slot equipado», unos
   guantes a la Cabeza → no, a Guantes → sí) y el GM en el mapa (ve la silueta y el hover; «Sacar» le dice que solo puede mirar). La vuelta: «quedó igual».
 
-- **⬜ en cola — Probar: 🧍 la silueta del Equipo con lo que no se probó con clics** (2026-11-25): un escudo atado al antebrazo (el lugar «💪
+- **✅ hecho (2026-12-01) — Probar: 🧍 la silueta del Equipo con lo que no se probó con clics** (2026-11-25): un escudo atado al antebrazo (el lugar «💪
   Antebrazo»), una mochila y un carcaj de verdad equipados en la espalda, el «Carcaj básico» con un arco, una pieza rota (en rojo) y con Armadura
   rota (en ámbar), y arrastrar en combate (que cobre los No2 de equipar). Con clics se probó lo demás (ver la entrada de la silueta).
+  **Probado con clics** en la ficha de Blanco J1 («Prueba · General»): el Brazal de cuero tachonado en «💪 Antebrazo», la Mochila de soldado veterano
+  y el Carcaj de cuero en la espalda, el Peto de hierro roto (rojo, grietas, 💔), el Antifaz con Armadura rota (ámbar, ⚠); sin carcaj y con un arco,
+  «Carcaj básico · 5 lugares»; en combate, arrastrar el Facón de la mochila a la Mano 2 cobró 1 No2 (6 → 5) y, con las dos manos ocupadas, no entra
+  ni cobra. **Nuevo** (dueño, el mismo día: «debería aparecer en el diagrama del equipo la "correa" y la "vaina" de las mochilas y cinturones, cuando
+  las tuvieran»): «🗡 Vaina n/N» al lado del cinturón y «🎒 Correas n/N» al lado de la mochila, solo si lo puesto las da (stats `vainas` / `correas`),
+  con lo colgado ahí (`FichaEquipo.aManoReparto`: los escudos en las correas, las armas primero en las vainas) y su menú «Equipar» (en combate sin
+  No2: probado, 6 → 6) / «A la mochila». `comun/ficha-equipo.js`.
 - **✅ hecho (2026-11-25) — 🧍 Grietas y un iconito de «roto» en la silueta del Equipo** (dueño, 2026-11-25, con boceto aprobado en charla:
   el boceto mostraba tres recuadros sano / gastado / roto): una pieza **gastada (naranja)** lleva unas grietas finitas que
   entran solo desde los bordes y las esquinas; una **rota (roja)**, grietas que cruzan todo el recuadro de lado a lado. Dibujadas encima del recuadro,

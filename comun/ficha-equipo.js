@@ -143,6 +143,14 @@ const FichaEquipo = (() => {
   // especiales, todo»): armas de una y dos manos (las varitas son arma_1m) y escudos (los orbes y talismanes son escudo_1m). La vaina del cinturón,
   // las armas; la correa de la mochila, cualquiera de las dos cosas (aManoEntra). Lo usa también el intercambio (recibir «a la vaina / correa»).
   const aManoApto = it => !!it && (FichaCombate.esArma(it.tipoItem) || esEscudo(it) || (FichaCombate.esMano && FichaCombate.esMano(it.tipoItem)));
+  // 🗡🎒 Qué va en cada vaina y cada correa (la misma cuenta que aManoEntra: los escudos solo en correas; las armas primero en las vainas).
+  function aManoReparto(S){
+    const cap = aManoCap(S), vainas = [], correas = [];
+    const lista = (S.inventario || []).filter(x => x && !x.equipado && x.aMano);
+    lista.filter(esEscudo).forEach(x => correas.push(x));
+    lista.filter(x => !esEscudo(x)).forEach(x => { if(vainas.length < cap.vainas) vainas.push(x); else correas.push(x); });
+    return {cap, vainas, correas};
+  }
   function aManoCap(S){ const f = FichaCalculo.calcular(S).final; return {vainas: Math.max(0, Math.round(num(f.vainas))), correas: Math.max(0, Math.round(num(f.correas)))}; }
   // ¿Entra `it` a mano, junto con los que ya están (salvo `sin`)?
   function aManoEntra(S, it, sin){
@@ -691,10 +699,14 @@ const FichaEquipo = (() => {
       <div class="hint" style="margin-top:4px">🖱 Clic: Ver / Editar / Sacar</div></div>`;
   }
   // Un ítem puesto: su nombre (clic = el menú) y su detalle (hover).
-  function silItemHtml(it, lugar, insignia, cargas){
+  function silItemHtml(it, lugar, insignia, cargas, aMano){
+    // 🗡🎒 (aMano) Lo que está en una vaina o una correa: no está equipado; se equipa desde ahí (sin No2 en combate) o vuelve a la mochila.
+    const acciones = aMano
+      ? `<button type="button" class="mini" data-toggle="${it.id}" title="Sacarlo de la ${esc(aMano)} y equiparlo (en combate, sin gastar No2)">Equipar</button><button type="button" class="mini" data-amano="${it.id}" title="Sacarlo de la ${esc(aMano)}: vuelve a la mochila">A la mochila</button>`
+      : `<button type="button" class="mini" data-toggle="${it.id}" title="Pasarlo a la mochila">Sacar</button>`;
     return `<div class="sil-item"><details class="sil-it"><summary title=""><span class="sil-nom">${esc(it.nombre)}</span>${insignia ? `<span class="sil-insignia">${insignia}</span>` : ''}</summary>
       <div class="sil-menu"><span class="sil-menu-n">${esc(it.nombre)}</span>
-        <button type="button" class="mini" data-view="inventario:${it.id}">Ver</button><button type="button" class="mini" data-edit="inventario:${it.id}">Editar</button><button type="button" class="mini" data-toggle="${it.id}" title="Pasarlo a la mochila">Sacar</button>
+        <button type="button" class="mini" data-view="inventario:${it.id}">Ver</button><button type="button" class="mini" data-edit="inventario:${it.id}">Editar</button>${acciones}
       </div></details>${silTipHtml(it, lugar, cargas)}</div>`;
   }
   // El estado del lugar según lo que tiene puesto: 'roto' si algo está roto, 'casi' (gastado) si le queda 1 punto o tiene Armadura rota.
@@ -758,7 +770,7 @@ const FichaEquipo = (() => {
     const datos = o.cats ? ` data-sil-slot="${esc(o.slot)}" data-sil-cats="${esc(o.cats.join(','))}"` : '';
     const cargasDe = it => o.cargas ? o.cargas(it) : [];
     const cargas = items.flatMap(cargasDe);
-    const cuerpo = items.length ? items.map(it => silItemHtml(it, o.lugar, o.insignia ? o.insignia(it) : '', cargasDe(it))).join('') : (o.contenido || `<i>${esc(o.vacio || 'vacío')}</i>`);
+    const cuerpo = items.length ? items.map(it => silItemHtml(it, o.lugar, o.insignia ? o.insignia(it) : '', cargasDe(it), o.aMano)).join('') : (o.contenido || `<i>${esc(o.vacio || 'vacío')}</i>`);
     // Lo básico (2026-11-25): la mochila, el cinturón y el carcaj que vienen de base; ni vacío (punteado) ni un ítem (verde).
     const clase = items.length ? 'lleno' : o.contenido ? (o.basico ? 'basico' : 'lleno') : 'vacio';
     const estado = items.length ? silEstado(items) : '';
@@ -804,6 +816,15 @@ const FichaEquipo = (() => {
     const cinturonSlot = silSlotHtml({slot: 'cinturon', cats: cinturon.sd.cats, titulo: 'Cinturón', items: cinturon.items, lugar: lugar('cinturon'), pos: {left: 226, top: 298, w: 108},
       insignia: () => ran(rCinturon), basico: true, contenido: basico('Cinturón básico', rCinturon),
       titleBasico: `El cinturón que viene de base: ${ran(rCinturon)} para consumibles. Para llevar más, arrastrá acá un cinturón de la mochila.`});
+    // 🗡🎒 La vaina del cinturón y las correas de la mochila (dueño, 2026-12-01: «debería aparecer en el diagrama del equipo la "correa" y la "vaina"
+    // de las mochilas y cinturones, cuando las tuvieran»): solo si lo puesto las da (stats `vainas` / `correas`); lo colgado ahí, con Equipar / A la mochila.
+    const rep = aManoReparto(S);
+    const aManoSlot = (titulo, lista, n, pos, que, ayuda) => silSlotHtml({titulo: `${titulo} ${fmt(lista.length)}/${fmt(n)}`, items: lista, lugar: que === 'vaina' ? 'En la vaina (a mano)' : 'Colgado de una correa (a mano)',
+      pos, cls: 'amano', aMano: que, vacio: 'libre', titleVacio: ayuda});
+    const vainaSlot = rep.cap.vainas > 0 ? aManoSlot('🗡 Vaina', rep.vainas, rep.cap.vainas, {left: 340, top: 268, w: 92}, 'vaina',
+      'La vaina del cinturón: un arma guardada acá se equipa o se guarda sin gastar No2. Para ponerla, «🗡 Vaina / correa» en la fila del arma, en la mochila.') : '';
+    const correasSlot = rep.cap.correas > 0 ? aManoSlot('🎒 Correas', rep.correas, rep.cap.correas, {left: 136, top: 44, w: 90}, 'correa',
+      'Las correas de la mochila: un arma o un escudo colgado acá se equipa o se guarda sin gastar No2. Para ponerlo, «🗡 Vaina / correa» en su fila, en la mochila.') : '';
     const encantadas = equipados.flatMap(cargas);
     const ley = `<div class="sil-ley"><span><i style="background:#2f4a3a;border:1.5px solid #6fbf8a"></i>ocupado</span><span><i style="border:1.5px dashed #6a5a63"></i>vacío</span>
       <span><i style="background:rgba(70,62,68,.6);border:1px solid #9a8f96"></i>básico (viene de base)</span>
@@ -816,13 +837,13 @@ const FichaEquipo = (() => {
     return `<div class="sil-cuerpo">${SIL_SVG}
       <div class="sil-zona" style="left:24px;top:168px">✋ En las manos</div>
       <div class="sil-zona" style="left:214px;top:14px">Equipado al cuerpo</div>
-      ${mochilaSlot}
+      ${mochilaSlot}${correasSlot}
       ${carcajSlot}
       ${simple('cabeza', 'Cabeza', {left: 232, top: 66, w: 96})}
       ${mano1}${mano2}${antebrazo}
       ${simple('torso_blanda', 'Armadura blanda', {left: 222, top: 160, w: 116})}
       ${simple('torso_rigida', 'Armadura rígida', {left: 222, top: 224, w: 116})}
-      ${cinturonSlot}
+      ${cinturonSlot}${vainaSlot}
       ${simple('manos', 'Guantes', {left: 112, top: 340, w: 92})}
       ${anillosHtml}
       ${simple('piernas', 'Piernas', {left: 222, top: 440, w: 116})}
@@ -1139,5 +1160,5 @@ const FichaEquipo = (() => {
   }
 
   return {talentoReparar, topeTalento, restoTalento, repararHtml, repararTalento, usarOleo, repararClic, SLOT_DEFS, TIER_COLOR, veCalidad, STAT_COMPARABLE_LABEL, CATEGORIAS, CATEGORIA_LABEL, ranuras, mochilaUsada, capMochila, siRecibe, BASE_CINTURON, esFlecha, carcajDe, carcajReal, carcajHuerfano, acomodarCarcaj, costoCarcaj, CAP_CARCAJ_INCLUIDO, tieneArcoOBallesta, capCarcaj, carcajUsado, flechasDelCarcaj, alCarcaj, delCarcaj, gastarFlecha, devolverFlecha, flechaTxt, carcajHtml, cinturonUsado, capCinturon, cinturonLibre, cuantasEntran, opcionesCinturon, alCinturon, textoAlCinturon, aManoCap, aManoEntra, aManoApto, esEscudo, alternarAMano, slots, slotOcupado, defValor, statsComparables, danoDe, promDados, conCosto, equipar, reemplazar,
-    modTags, thumb, statTxt, html, slotLlenoHtml, compararHtml, manosDeSilueta, siluetaHtml, silElemIconoHtml};
+    modTags, thumb, statTxt, html, slotLlenoHtml, compararHtml, manosDeSilueta, siluetaHtml, silElemIconoHtml, aManoReparto};
 })();

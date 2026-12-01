@@ -4406,6 +4406,8 @@ El dueño pidió que la Telekinesis agarre cualquier objeto inanimado y lo mueva
 queda flotando bajo control (como una arrebatada, con el SP por turno para conservarla); un objeto suelto (una caja) se mueve **una vez**: el costo de la
 habilidad (10 SP y 3 No2) más **1 No2 por casilla**, dentro del Rango del mago, y queda ahí (no queda «agarrado» de un turno al otro). Falta que el dueño
 lo confirme (¿la caja también queda bajo control y se puede volver a mover pagando solo los No2? ¿sirve para golpear con ella?).
+**Costo, decidido (dueño, 2026-12-01):** sobre algo que nadie tiene agarrado (un arma del piso, un objeto suelto) cuesta **5 SP** (y los 3 No2); **10 SP**
+cuando hay que arrebatárselo a alguien. Hecho: la Botonera cobra los 10 y se le devuelven 5. El texto de la habilidad, al día.
 
 ### ⬜ P439 — 🔮 Telekinesis: ¿qué tira el mago contra el Bloqueo? (2026-12-01, Claude)
 En un ataque común, contra el Bloqueo el atacante tira su Fuerza. Con el arma flotando, Claude puso el **Ef.Esp del mago** (el daño también suma el Ef.Esp en

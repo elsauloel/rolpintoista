@@ -4560,6 +4560,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
     duelo: queda flotando bajo su control, con todo lo de arriba) o un **objeto** (token suelto: una caja) que se lleva a otra casilla dentro del Rango
     del mago, 1 No2 por casilla (si no es suyo, lo mueve la pantalla del GM: momento `tele-objeto`). Lo arraigado (un tótem) queda ✋ a mano. P440.
     Probado con clics desde la Botonera de Blanco J1: agarra el Hacha caída del Warrior y lleva una caja 2 casillas (pagó 2 No2 más los 3 de la habilidad).
+    **Costo (dueño, 2026-12-01):** sobre algo suelto, 5 SP (se le devuelven 5 de los 10 que cobra la Botonera); probado: 24 → 19 → 14 SP.
   - **✅** El botón del duelo decía «Fue»: ahora los atributos van con todas las letras en el duelo (Fuerza, Agilidad, Destreza, Constitución, Especial).
 
 ## En cola

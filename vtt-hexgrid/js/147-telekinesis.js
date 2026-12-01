@@ -347,12 +347,12 @@ async function teleStat(mago, st){ try{ return num((await statYEstadosDe(mago, s
 // Cobra No2 (y SP) al mago. → texto de lo cobrado, o null si no se pudo.
 async function teleCobrar(mago, no2, sp){
   try{
-    if(no2 > 0){
+    if(no2 !== 0){
       if(mago.tipo === 'creep') await gastarNitrosCreep(mago.fichaId, no2);
       else await gastarNitros(mago.fichaId, no2);
     }
-    if(sp > 0){
-      if(mago.tipo === 'creep') await modificarCreep(mago.fichaId, sc => { sc.sp = CreepCalculo.spActual(sc) - sp; });
+    if(sp !== 0){   // (negativo: se le devuelve)
+      if(mago.tipo === 'creep') await modificarCreep(mago.fichaId, sc => { sc.sp = Math.min(CreepCalculo.spMax(sc), CreepCalculo.spActual(sc) - sp); });
       else if(!String(mago.fichaId).includes(SEP_INVOCACION)){
         const base = fbDb.doc(fbRutaCampana(`fichas/${mago.fichaId}`)), parteRef = base.collection('partes').doc('general');
         const ts = firebase.firestore.FieldValue.serverTimestamp();
@@ -627,6 +627,14 @@ async function teleObjetivoObjeto(yo, mio, h, t){
   if(typeof TokensAuto !== 'undefined' && TokensAuto.esSuelto(t)){ await teleMoverObjeto(yo, mio, t); return true; }
   return false;
 }
+// 🔮 Sobre un objeto que nadie tiene agarrado, la Telekinesis cuesta 5 SP (dueño, 2026-12-01: «cuesta 10 cuando se lo tenés que arrebatar a alguien»):
+// la Botonera cobró los 10 de la habilidad; se le devuelven 5.
+const TELE_SP_HAB = 10, TELE_SP_SUELTO = 5;
+async function teleDevolverSuelto(mio){
+  const sp = TELE_SP_HAB - TELE_SP_SUELTO;
+  if(!sp) return '';
+  return (await teleCobrar(mio, 0, -sp)) !== null ? ` (cuesta ${TELE_SP_SUELTO} SP: se le devolvieron ${sp})` : ` (✋ devolvele ${sp} SP a mano: sobre algo suelto cuesta ${TELE_SP_SUELTO})`;
+}
 const telePagoListo = yo => { try{ if(yo && yo.ref && typeof Duelo !== 'undefined' && Duelo.pagoHab) Duelo.pagoHab(yo.ref, null); }catch(e){} };   // ya se usó: no queda para devolver
 async function teleAgarrarArma(yo, mio, elId){
   const el = elementos.get(elId);
@@ -644,7 +652,8 @@ async function teleAgarrarArma(yo, mio, elId){
     await lote.commit();
   }catch(err){ console.error('Telekinesis: no se pudo agarrar el arma', err); toast('No se pudo agarrar el arma (✋ a mano)'); return; }
   telePagoListo(yo);
-  try{ mesaLinea(`🔮 ${nombreDe(mio)} agarra ${el.armaNombre || 'el arma'} del piso con la Telekinesis: queda flotando, bajo su control`, 'recordatorio'); }catch(e){}
+  const dev = await teleDevolverSuelto(mio);
+  try{ mesaLinea(`🔮 ${nombreDe(mio)} agarra ${el.armaNombre || 'el arma'} del piso con la Telekinesis: queda flotando, bajo su control${dev}`, 'recordatorio'); }catch(e){}
 }
 async function teleMoverObjeto(yo, mio, t){
   const tid = t.id || ([...tokens.entries()].find(([, x]) => x === t) || [''])[0];
@@ -670,7 +679,8 @@ async function teleMoverObjeto(yo, mio, t){
     teleFinPublicar(clave, true);
     if(!ok){ toast(`No se pudo mover ${nom}: ✋ movelo a mano`); return; }
     const cobro = costo > 0 ? await teleCobrar(mio, costo, 0) : '';
-    try{ mesaLinea(`🔮 ${nombreDe(mio)} mueve ${nom} ${costo} casilla${costo === 1 ? '' : 's'} con la Telekinesis${costo > 0 ? (cobro ? ` (pagó ${cobro})` : ' (✋ cobrá los No2 a mano)') : ''}`, 'recordatorio'); }catch(e){}
+    const dev = await teleDevolverSuelto(mio);
+    try{ mesaLinea(`🔮 ${nombreDe(mio)} mueve ${nom} ${costo} casilla${costo === 1 ? '' : 's'} con la Telekinesis${costo > 0 ? (cobro ? ` (pagó ${cobro})` : ' (✋ cobrá los No2 a mano)') : ''}${dev}`, 'recordatorio'); }catch(e){}
   }, `<b>🔮 Elegí adónde llevar ${esc(nom)}</b> <span>dentro del Rango de ${esc(nombreDe(mio))} (${rng}) · 1 No2 por casilla · Esc o clic derecho cancelan</span>`, true, null,
   {desde: mio, rango: rng, minimo: 0, ok: c => libre(c) && !(c.col === t.col && c.fila === t.fila)});
 }

@@ -444,6 +444,12 @@ a{color:var(--brass)}
 .opcion-btn.clase-desb small{color:#86CF9F}
 .clase-pri-txt{color:#F5D77A}
 .clase-desb-txt{color:#9BE3B2}
+/* 🔍 el buscador de «+ Habilidad» (2026-12-01) */
+.hab-buscar{width:100%;box-sizing:border-box;font-size:15px;padding:9px 12px;margin:0 0 6px}
+.hab-buscar-clase{display:inline-block;margin-left:8px;font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--line-soft,#3a3236);color:var(--muted,#a99)}
+.hab-buscar-clase.pri{border-color:#E2B33C;color:#F5D77A;background:rgba(226,179,60,.14)}
+.hab-buscar-clase.desb{border-color:#4FB873;color:#9BE3B2;background:rgba(79,184,115,.12)}
+#hab-buscar-res mark{background:rgba(226,179,60,.35);color:inherit;border-radius:2px;padding:0 1px}
 .tipoitem-btn{
   border:1px solid var(--line);background:var(--panel2);padding:9px 11px;text-align:left;
   font-size:12px;line-height:1.25;border-left-width:3px;border-left-color:var(--line)

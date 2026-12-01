@@ -135,6 +135,57 @@ function habClasesOrdenadas(){
   const lugar = c => c.id === pri ? 0 : ex.includes(c.id) ? 1 + ex.indexOf(c.id) : 1000;
   return CLASES_SKILLS.map((c, i) => ({c, i})).sort((a, b) => (lugar(a.c) - lugar(b.c)) || (a.i - b.i)).map(x => x.c);
 }
+/* 🔍 Buscar en «+ Habilidad» (dueño, 2026-12-01: «un buscador de texto: escribir "defensa" o "nitros" y que aparezcan las que lo tienen»): busca en
+   todas las clases (primero la tuya y las desbloqueadas), el Pool custom y las de creep, por nombre, descripción, detalle y etiquetas, sin importar
+   tildes ni mayúsculas. Con la caja vacía, el menú de siempre. Cada resultado dice de qué clase es (dorado / verde / gris), cuánto Job cuesta y
+   tiene su «Agregar». */
+let habBuscarTxt = '';
+// Palabras que el juego escribe de otra forma (nitros = No2, vida = HP…): cualquiera de las dos encuentra.
+const HAB_BUSCAR_SINONIMOS = {nitros: ['no2'], nitro: ['no2'], no2: ['nitro'], vida: ['hp'], hp: ['vida'], defensa: ['def.', 'def '], curar: ['cura'], sp: ['especial']};
+const habNorm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// La descripción, corta (unas 200 letras) y alrededor de lo que se buscó; la entera, en «📋 Detalle».
+function habBuscarCorto(t, palabras){
+  t = String(t || ''); if(t.length <= 220) return t;
+  const n = habNorm(t), i = Math.max(0, ...palabras.map(w => n.indexOf(w)).filter(x => x >= 0).slice(0, 1));
+  const desde = i > 120 ? i - 80 : 0;
+  return (desde ? '…' : '') + t.slice(desde, desde + 220).trim() + '…';
+}
+function habBuscarDibujar(){
+  const res = $('#hab-buscar-res'), resto = $('#hab-menu-resto');
+  if(!res || !resto) return;
+  const q = habNorm(habBuscarTxt).trim();
+  resto.hidden = !!q;
+  if(!q){ res.innerHTML = ''; return; }
+  const palabras = q.split(/\s+/).filter(Boolean);
+  const pri = typeof ClasesPj !== 'undefined' ? ClasesPj.principal(S.meta) : '', ex = typeof ClasesPj !== 'undefined' ? ClasesPj.extras(S.meta) : [];
+  const pools = [...habClasesOrdenadas().map(c => ({id: c.id, nombre: c.nombre, costo: habClaseCosto(c), tono: c.id === pri ? 'pri' : ex.includes(c.id) ? 'desb' : ''})),
+    {id: '_custom', nombre: '🧩 Pool custom', costo: HAB_JOB_CUSTOM, tono: ''}, {id: '_creep', nombre: '🐾 De creep', costo: HAB_JOB_CUSTOM, tono: ''}];
+  const corto = h => typeof ItemCorto !== 'undefined' && ItemCorto.descripcion ? ItemCorto.descripcion(h) : h.detalle;
+  const hallados = [];
+  pools.forEach((pl, orden) => habsDelPool(pl.id).forEach(h => {
+    const nom = habNorm(h.nombre), todo = [nom, habNorm(corto(h)), habNorm(h.detalle), habNorm((h.etiquetas || []).join(' '))].join(' ')
+      .replace(/(cuesta|cuestan|cobra|paga)[^.]*(\.|$)/g, ' ').replace(/\d+\s*no2\s*\+\s*\d+\s*sp/g, ' ').replace(/\bsp \d+\.\s*no2 \d+\./g, ' ');   // (sin lo que cuesta: casi todas dicen «… y 1 No2» y «nitros» las traía a todas)
+    const esta = (txt, w) => txt.includes(w) || (HAB_BUSCAR_SINONIMOS[w] || []).some(s => txt.includes(s));
+    if(!palabras.every(w => esta(todo, w))) return;
+    hallados.push({h, pl, orden, enNombre: palabras.every(w => esta(nom, w))});
+  }));
+  hallados.sort((a, b) => (b.enNombre - a.enNombre) || (a.orden - b.orden));
+  const marcar = t => { let html = esc(t); palabras.flatMap(w => [w, ...(HAB_BUSCAR_SINONIMOS[w] || []).map(s => s.trim()).filter(s => !w.includes(s.replace(/\W/g, '')))]).forEach(w => { const re = new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').split('').map(c => c.replace(/[aeiou]/, v => `[${v}${{a: 'á', e: 'é', i: 'í', o: 'ó', u: 'úü'}[v]}]`)).join('') + ')', 'gi'); html = html.replace(re, '<mark>$1</mark>'); }); return html; };
+  const MAX = 40;
+  res.innerHTML = `<div class="hint" style="margin:8px 0">${hallados.length ? `${fmt(hallados.length)} habilidad${hallados.length === 1 ? '' : 'es'} con «${esc(habBuscarTxt.trim())}»${hallados.length > MAX ? ` (se ven las primeras ${MAX}: escribí algo más para achicar)` : ''}. ${jobRestoTxt()}` : `Ninguna habilidad con «${esc(habBuscarTxt.trim())}».`}</div>
+    <div class="habs-grid" style="grid-template-columns:1fr">${hallados.slice(0, MAX).map(({h, pl}) => {
+      const ya = S.habilidades.some(x => claveHabClase(x) === h.id);
+      const costoTxt = costoHabilidadTxt({...h, automatizada: h.automatizada !== false});
+      return `<div class="habs-grid-item">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><b>${marcar(h.nombre)}</b>
+          <span class="hab-buscar-clase${pl.tono ? ' ' + pl.tono : ''}">${esc(pl.nombre)}${pl.tono === 'pri' ? ' ★' : pl.tono === 'desb' ? ' 🔓' : ''} · ${fmt(pl.costo)} de Job</span></div>
+        <button type="button" class="mini agregar" data-habclase-agregar="${pl.id}:${h.id}" ${ya ? 'disabled' : ''}>${ya ? 'Ya la tenés' : 'Agregar'}</button></div>
+        ${costoTxt ? `<div class="habs-grid-costo">${esc(costoTxt)}</div>` : ''}
+        <div class="hint" style="margin-top:4px">${marcar(habBuscarCorto(corto(h) || '', palabras))}</div>
+        ${typeof ItemCorto !== 'undefined' && ItemCorto.detalleHtml ? ItemCorto.detalleHtml(h, {plegable: true}) : ''}
+      </div>`;
+    }).join('')}</div>`;
+}
 function habClaseAdentroTxt(clase){
   const costo = habClaseCosto(clase), resto = ' ' + jobRestoTxt();
   if(typeof ClasesPj === 'undefined') return `Cada una cuesta <b>${costo} de Job</b>.${resto}`;
@@ -149,7 +200,9 @@ function habClaseAdentroTxt(clase){
 function abrirHabClase(claseId, yaLeido){
   // Lo subido se relee cada vez que se abre (y se redibuja al llegar): lo que subió otro aparece sin recargar.
   habClaseVista = claseId;
-  if(!yaLeido) cargarSkillsSubidas().then(() => { if($('#scrim-hab-clase').classList.contains('open') && habClaseVista === claseId) abrirHabClase(claseId, true); }).catch(() => {});
+  if(!yaLeido) cargarSkillsSubidas().then(() => { if(!$('#scrim-hab-clase').classList.contains('open') || habClaseVista !== claseId) return;
+    if(!claseId && $('#hab-buscar')){ habBuscarDibujar(); return; }   // (el buscador no se redibuja: se perdían letras al escribir)
+    abrirHabClase(claseId, true); }).catch(() => {});
   const deCreep = claseId === '_creep';
   const esCustomPool = claseId === '_custom' || deCreep;
   const clase = esCustomPool ? null : CLASES_SKILLS.find(c => c.id === claseId);
@@ -160,6 +213,9 @@ function abrirHabClase(claseId, yaLeido){
     const pool = habsDelPool('_custom');
     const deCreep = habsDelPool('_creep');
     $('#hab-clase-body').innerHTML = `
+      <input type="search" id="hab-buscar" class="hab-buscar" placeholder="🔍 Buscar en todas: escribí, por ejemplo, defensa, nitros, veneno, curar…" value="${esc(habBuscarTxt)}" autocomplete="off">
+      <div id="hab-buscar-res"></div>
+      <div id="hab-menu-resto">
       <div class="hint" style="margin-bottom:10px">Habilidad de clase = elegís una ya armada y queda cargada con toda su configuración. Custom = la armás vos paso a paso.</div>
       <div class="opcion-fila" style="margin-bottom:14px">
         <button type="button" class="opcion-btn" data-habclase-custom="1">Habilidad custom<br><small>2 de Job</small></button>
@@ -168,7 +224,12 @@ function abrirHabClase(claseId, yaLeido){
       </div>
       <div class="cat-grouphead" style="margin-top:0"><span>Habilidad de clase</span></div>
       <div class="hint" style="margin:6px 0">${habClaseMenuTxt()}</div>
-      <div class="opcion-fila">${habClasesOrdenadas().map(c => habClaseBoton(c)).join('')}</div>`;
+      <div class="opcion-fila">${habClasesOrdenadas().map(c => habClaseBoton(c)).join('')}</div>
+      </div>`;
+    const caja = $('#hab-buscar');
+    caja.oninput = () => { habBuscarTxt = caja.value; habBuscarDibujar(); };
+    habBuscarDibujar();
+    setTimeout(() => { caja.focus(); const n = caja.value.length; try{ caja.setSelectionRange(n, n); }catch(e){} }, 30);   // (al redibujarse, el cursor sigue al final)
     return;
   }
   const listaCompleta = habsDelPool(claseId);

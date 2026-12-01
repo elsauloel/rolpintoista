@@ -21,7 +21,7 @@
    - Piedra, papel o tijera: lo crea la pantalla del primero del par (un jugador, o el GM si es un creep: tiene que estar entre los dos que juegan,
      reglas de `ppt`); el que gana va primero (lo acomoda la pantalla del GM, arranquePptRevisar). */
 
-const ARR_FASES = ['gm', 'jugadores', 'ordenado'];
+const ARR_FASES = ['gm', 'jugadores', 'empates', 'ordenado'];
 let arrCartelHasta = 0, arrAchicada = '', arrOrdenando = false;
 const arrPptCreando = new Set(), arrPptCerrando = new Set();
 
@@ -45,6 +45,12 @@ async function arranquePasarAJugadores(){
 async function arranqueEmpezar(){
   if(!soyGM || iniciativa.iniciado === true) return;
   arrAchicada = '';
+  // Un desempate que quedó sin jugar de un combate anterior se cierra (si no, le vuelve a aparecer a los jugadores).
+  try{
+    const viejos = await fbDb.collection(fbRutaCampana('ppt')).where('estado', '==', 'jugando').get();
+    for(const d of viejos.docs) if(d.data().aMano && /desempatar la iniciativa/.test(String((d.data().motivo || {}).texto || '')))
+      await d.ref.update({estado: 'cancelado', aManoTxt: 'Quedó sin jugar: empezó otra batalla.', actualizado: firebase.firestore.FieldValue.serverTimestamp()});
+  }catch(err){ console.error('Los desempates viejos:', err); }
   await guardarIniciativa({arranque: {fase: 'gm', tiraron: {}, ppt: {}, desde: Date.now()}, orden: iniciativa.orden.map(o => ({...o, valor: 0, sobre: 0})), turno: 0, ...OrdenTurnos.SIN_INICIAR});
 }
 
@@ -55,23 +61,23 @@ function arrEstilos(){
   s.id = 'arr-css';
   s.textContent = `
 #arr-cartel{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;
-  background:radial-gradient(circle at 50% 45%,rgba(120,20,10,.55),rgba(0,0,0,.82) 70%);animation:arrFondo 2.7s ease forwards}
+  background:radial-gradient(circle at 50% 45%,rgba(120,20,10,.55),rgba(0,0,0,.82) 70%);animation:arrFondo 3.6s ease forwards}
 #arr-cartel .arr-espadas{position:relative;width:340px;height:220px}
 #arr-cartel .arr-e{position:absolute;top:30px;font-size:150px;line-height:1;filter:drop-shadow(0 0 18px rgba(255,190,90,.7))}
-#arr-cartel .arr-e1{left:0;animation:arrE1 .55s cubic-bezier(.5,0,.6,1.4) forwards}
-#arr-cartel .arr-e2{right:0;animation:arrE2 .55s cubic-bezier(.5,0,.6,1.4) forwards}
+#arr-cartel .arr-e1{left:0;animation:arrE1 .8s cubic-bezier(.5,0,.6,1.4) forwards}
+#arr-cartel .arr-e2{right:0;animation:arrE2 .8s cubic-bezier(.5,0,.6,1.4) forwards}
 #arr-cartel .arr-chispa{position:absolute;left:50%;top:42%;width:30px;height:30px;margin:-15px;border-radius:50%;opacity:0;
-  background:radial-gradient(circle,#fff,#ffd27a 35%,rgba(255,120,0,0) 70%);animation:arrChispa .7s .5s ease-out forwards}
+  background:radial-gradient(circle,#fff,#ffd27a 35%,rgba(255,120,0,0) 70%);animation:arrChispa .9s .75s ease-out forwards}
 #arr-cartel .arr-txt{margin-top:6px;font:900 64px/1.05 Georgia,'Times New Roman',serif;letter-spacing:3px;color:#ffe7b0;text-align:center;
-  text-shadow:0 0 22px rgba(255,120,40,.9),0 4px 0 #6b1d0e,0 8px 22px #000;opacity:0;transform:scale(2.4);animation:arrTxt .5s .55s cubic-bezier(.2,1.4,.4,1) forwards}
-#arr-cartel .arr-sub{margin-top:14px;font:600 19px/1.3 system-ui,sans-serif;color:#f3d9b0;opacity:0;animation:arrSub .4s 1s ease forwards}
+  text-shadow:0 0 22px rgba(255,120,40,.9),0 4px 0 #6b1d0e,0 8px 22px #000;opacity:0;transform:scale(2.4);animation:arrTxt .65s .85s cubic-bezier(.2,1.4,.4,1) forwards}
+#arr-cartel .arr-sub{margin-top:14px;font:600 19px/1.3 system-ui,sans-serif;color:#f3d9b0;opacity:0;animation:arrSub .5s 1.45s ease forwards}
 @keyframes arrE1{from{transform:translateX(-420px) rotate(-120deg)}to{transform:translateX(95px) rotate(0deg)}}
 @keyframes arrE2{from{transform:translateX(420px) scaleX(-1) rotate(-120deg)}to{transform:translateX(-95px) scaleX(-1) rotate(0deg)}}
 @keyframes arrChispa{0%{opacity:1;transform:scale(.3)}60%{opacity:1;transform:scale(9)}100%{opacity:0;transform:scale(13)}}
 @keyframes arrTxt{to{opacity:1;transform:scale(1)}}
 @keyframes arrSub{to{opacity:1}}
 @keyframes arrFondo{0%{opacity:0}8%{opacity:1}82%{opacity:1}100%{opacity:0}}
-body.arr-temblor #lienzo-caja{animation:arrTiembla .45s .5s linear}
+body.arr-temblor #lienzo-caja{animation:arrTiembla .55s .75s linear}
 @keyframes arrTiembla{0%,100%{transform:translate(0,0)}15%{transform:translate(-9px,5px)}30%{transform:translate(8px,-6px)}45%{transform:translate(-6px,-4px)}
   60%{transform:translate(6px,5px)}75%{transform:translate(-3px,2px)}90%{transform:translate(2px,-2px)}}
 #arr-ventana{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9000;width:min(520px,92vw);max-height:84vh;display:flex;flex-direction:column;
@@ -109,9 +115,45 @@ function arranqueCartel(){
     <div class="arr-txt">¡EMPIEZA LA BATALLA!</div><div class="arr-sub">Todos a tirar la iniciativa</div>`;
   document.body.appendChild(c);
   document.body.classList.add('arr-temblor');
-  arrCartelHasta = Date.now() + 2700;
+  arrCartelHasta = Date.now() + 3600;
   arrAchicada = '';
-  setTimeout(() => { c.remove(); document.body.classList.remove('arr-temblor'); arranqueRender(); }, 2750);
+  setTimeout(() => { c.remove(); document.body.classList.remove('arr-temblor'); arranqueRender(); }, 3650);
+}
+// 🗂 Lo que el GM tiene que contestar al pasar a Combate (el registro del combate, js/04 modoPasarA) espera a que pasen el cartel y abra la ventana.
+async function arranqueEsperarVentana(){
+  const hasta = Date.now() + 9000;
+  await new Promise(r => setTimeout(r, 800));   // (que llegue el cambio de modo y arranque el cartel)
+  while(Date.now() < hasta){
+    const v = document.getElementById('arr-ventana');
+    if(Date.now() > arrCartelHasta && v && !v.hidden) break;
+    await new Promise(r => setTimeout(r, 200));
+  }
+  await new Promise(r => setTimeout(r, 450));
+}
+// 🩺 «Cómo quedó el grupo» (js/81), que sale después del registro: también a la izquierda (se redibuja solo: se ubica con variables de CSS).
+function arranqueGrupoAlLado(){
+  const f = document.getElementById('eg-fondo'), v = document.getElementById('arr-ventana');
+  if(!f || !v || v.hidden) return;
+  if(!document.getElementById('arr-css-lado')){
+    const s = document.createElement('style'); s.id = 'arr-css-lado';
+    s.textContent = '#eg-fondo.arr-lado{background:rgba(0,0,0,.18)}#eg-fondo.arr-lado .eg-caja{position:fixed;left:var(--arrIzq);top:var(--arrArr);width:var(--arrAncho);max-height:calc(100vh - var(--arrArr) - 16px)}';
+    document.head.appendChild(s);
+  }
+  const r = v.getBoundingClientRect(), w = Math.min(560, Math.max(280, r.left - 32));
+  f.classList.add('arr-lado');
+  f.style.setProperty('--arrAncho', w + 'px');
+  f.style.setProperty('--arrIzq', Math.max(12, r.left - w - 18) + 'px');
+  f.style.setProperty('--arrArr', Math.max(60, r.top - 60) + 'px');
+}
+// …y sale a la izquierda de la ventana de la iniciativa, sin tapar el mapa entero.
+function arranqueAlLado(fondo){
+  const v = document.getElementById('arr-ventana'), caja = fondo && fondo.querySelector('.cfj-caja');
+  if(!v || v.hidden || !caja) return;
+  fondo.style.background = 'rgba(0,0,0,.18)';
+  const r = v.getBoundingClientRect(), w = Math.min(caja.offsetWidth || 440, Math.max(260, r.left - 32));
+  caja.style.position = 'fixed'; caja.style.width = w + 'px'; caja.style.margin = '0';
+  caja.style.left = Math.max(12, r.left - w - 18) + 'px';
+  caja.style.top = Math.max(60, r.top + 40) + 'px';
 }
 
 /* ---------- 🪟 La ventana ---------- */
@@ -154,11 +196,17 @@ function arranqueRender(){
   }else if(fase === 'jugadores'){
     if(soyGM){
       estado = faltan.length ? `2. Los jugadores tiran la suya. Faltan: ${nombres(faltan)}.` : '2. Ya tiraron todos.';
-      botones = `<button type="button" class="btn" data-arr="ordenar">Ordenar ahora</button><div class="arr-nota">Si alguien no está, escribile el número en la tabla de turnos y apretá «Ordenar ahora».</div>`;
+      botones = `<button type="button" class="btn" data-arr="empates">Seguir sin los que faltan</button><div class="arr-nota">Si alguien no está, escribile el número en la tabla de turnos y apretá «Seguir sin los que faltan».</div>`;
     }else if(misFaltan.length){
       estado = `¡Tu turno de tirar! ${misFaltan.length > 1 ? `(${nombres(misFaltan)})` : ''}`;
       botones = `<button type="button" class="btn primary arr-grande" data-arr="tirar">🎲 Tirar mi iniciativa</button>`;
     }else{ estado = faltanVis.length ? `✔ Ya tiraste. Esperando a: ${nombres(faltanVis)}.` : '✔ Ya tiraste. Esperando a los demás…'; clase = 'espera'; }
+  }else if(fase === 'empates'){
+    const pend = Object.values(a.ppt || {}).filter(e => e && !e.fin).length;
+    if(soyGM){
+      estado = pend ? '3. Tiraron todos. Falta el piedra, papel o tijera de abajo (o resolvelo a mano); después, «Ordenar».' : '3. Tiraron todos y los empates están resueltos: apretá «Ordenar».';
+      botones = `<button type="button" class="btn primary${pend ? '' : ' arr-grande'}" data-arr="ordenar">🎲 Ordenar</button>`;
+    }else{ estado = pend ? '✔ Tiraron todos. Falta resolver un empate…' : '✔ Tiraron todos. Esperando a que el GM ordene la tabla…'; clase = 'espera'; }
   }else if(fase === 'ordenado'){
     estado = soyGM ? '3. ¡Orden listo! Cuando quieras, empezá el combate.' : '✔ ¡Orden listo! Esperando a que el GM empiece el combate.';
     if(soyGM) botones = `<button type="button" class="btn ini-iniciar arr-grande" data-arr="iniciar">▶ Iniciar combate</button>`;
@@ -168,16 +216,26 @@ function arranqueRender(){
   const yo = fbUsuario ? fbUsuario.uid : '';
   const pptMano = ppt.filter(e => e.juego && (soyGM || e.ua === yo || e.ub === yo));
   const yaTiro = (o, t) => t && t.tipo === 'creep' ? fase !== 'gm' : !!tir[o.id];
+  const filasAntes = arrPosiciones(caja.querySelector('.arr-filas'), '.arr-fila');
   caja.innerHTML = `<header><span style="font-size:22px">⚔</span><b>¡Empieza la batalla! · Iniciativa</b><button type="button" class="arr-x" data-arr="achicar" title="Achicarla: el orden de turnos sigue en su lugar">Achicar</button></header>
     <div class="arr-estado ${clase}">${esc(estado)}</div>
     ${empTxt ? `<div class="arr-empates">${esc(empTxt)}${pptMano.map(e => `<div style="margin-top:6px"><button type="button" class="btn" data-arr-amano="${esc(e.juego)}" title="Lo arreglan entre ustedes: se elige quién va primero">✋ Resolver a mano: ${esc(e.na)} o ${esc(e.nb)}</button></div>`).join('')}</div>` : ''}
     <div class="arr-filas">${filas.length ? filas.map(o => {
       const t = tokens.get(o.id), nom = t ? nombreDe(t) : '(token borrado)', v = t ? vinculo(t) : null, mini = (v && v.miniatura) || (t && t.imagen) || '';
-      return `<div class="arr-fila${arrMio(t) ? ' mia' : ''}"><span class="arr-ficha" style="border-color:${esc((t && t.color) || '#9A867E')}">${mini ? `<img src="${esc(mini)}" alt="">` : esc(inicial(nom))}</span>
+      return `<div class="arr-fila${arrMio(t) ? ' mia' : ''}" data-arr-id="${esc(o.id)}"><span class="arr-ficha" style="border-color:${esc((t && t.color) || '#9A867E')}">${mini ? `<img src="${esc(mini)}" alt="">` : esc(inicial(nom))}</span>
         <span class="arr-nom">${esc(nom)}${num(o.sobre) > 0 ? ` <span title="Sobrepeso restado">⚖−${fmt(num(o.sobre))}</span>` : ''}</span><span class="arr-val">${fmt(num(o.valor))}</span>
         <span class="arr-ok" title="${yaTiro(o, t) ? 'Ya tiró' : 'Falta tirar'}">${yaTiro(o, t) ? '✔' : '…'}</span></div>`;
     }).join('') : `<div class="arr-nota">${soyGM ? 'La tabla está vacía: «Traer tokens».' : 'El GM está armando la tabla…'}</div>`}</div>
     ${botones ? `<footer>${botones}</footer>` : ''}`;
+  // 🔀 Al ordenar, cada nombre se desliza de donde estaba a su lugar nuevo (en la ventana y en la tabla de turnos).
+  const ids = iniciativa.orden.map(o => o.id).join('|');
+  if(fase === 'ordenado' && arrIdsAntes && ids !== arrIdsAntes){
+    arrDeslizar(caja.querySelector('.arr-filas'), '.arr-fila', filasAntes);
+    arrDeslizar(document.getElementById('iniciativa-lista'), '[data-ini-fila]', arrPanelAntes);
+    arrLatirMios(caja);
+  }
+  arrIdsAntes = ids;
+  arrPanelAntes = arrPosiciones(document.getElementById('iniciativa-lista'), '[data-ini-fila]');
   caja.querySelectorAll('[data-arr-amano]').forEach(b => b.onclick = () => window.pptAMano(b.dataset.arrAmano));
   caja.querySelectorAll('[data-arr]').forEach(b => b.onclick = () => {
     const q = b.dataset.arr;
@@ -185,13 +243,58 @@ function arranqueRender(){
     else if(q === 'traer') iniciativaPonerTodos();
     else if(q === 'tirar'){ b.disabled = true; Promise.resolve(iniciativaTirar()).finally(() => { b.disabled = false; }); }
     else if(q === 'ordenar') iniciativaOrdenar();
+    else if(q === 'empates') arranqueVerEmpates();
     else if(q === 'iniciar') iniciativaIniciarCombate();
   });
-  // Tiraron todos: la tabla se ordena sola (la pantalla del GM).
+  // Tiraron todos: se miran los empates y se les cuenta a los jugadores (la pantalla del GM); el orden lo pone el GM con «Ordenar».
   if(soyGM && fase === 'jugadores' && iniciativa.orden.length && !faltan.length && !arrOrdenando){
     arrOrdenando = true;
-    Promise.resolve(iniciativaOrdenar()).catch(err => console.error('Ordenar:', err)).finally(() => { setTimeout(() => { arrOrdenando = false; }, 3000); });
+    Promise.resolve(arranqueVerEmpates()).catch(err => console.error('Los empates:', err)).finally(() => { setTimeout(() => { arrOrdenando = false; }, 3000); });
   }
+}
+let arrIdsAntes = '', arrPanelAntes = null;
+// Dónde está cada fila (id → alto desde el principio de la lista).
+function arrPosiciones(lista, sel){
+  const m = new Map();
+  if(!lista) return m;
+  const top = lista.getBoundingClientRect().top - lista.scrollTop;
+  lista.querySelectorAll(sel).forEach(el => { const id = el.dataset.arrId || el.dataset.iniFila; if(id) m.set(id, el.getBoundingClientRect().top - top); });
+  return m;
+}
+/* 💓 «Quedaste acá» (dueño, 2026-12-01: «al terminar de ordenarse, el nombre del jugador propio para los jugadores debe tener un pequeño latido,
+   animación, brillo»): cuando los nombres ya se acomodaron, las filas de los personajes e invocaciones propios laten y brillan tres veces, en la
+   ventana y en la tabla de turnos. Al GM, no. */
+function arrLatirMios(caja){
+  if(soyGM || typeof Element.prototype.animate !== 'function') return;
+  const mias = [...(caja ? caja.querySelectorAll('.arr-fila.mia') : [])];
+  document.querySelectorAll('#iniciativa-lista [data-ini-fila]').forEach(el => { if(arrMio(tokens.get(el.dataset.iniFila))) mias.push(el); });
+  const poco = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  mias.forEach(el => {
+    el.style.position = el.style.position || 'relative';
+    el.animate([
+      {transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(255,210,90,0)', background: ''},
+      {transform: poco ? 'none' : 'scale(1.05)', boxShadow: '0 0 0 4px rgba(255,210,90,.55), 0 0 22px 6px rgba(255,200,80,.45)', background: 'rgba(255,210,90,.22)', offset: 0.35},
+      {transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(255,210,90,0)', background: ''},
+    ], {duration: 900, delay: 1900, iterations: 3, easing: 'ease-in-out'});
+  });
+}
+function arrDeslizar(lista, sel, antes){
+  if(!lista || !antes || !antes.size || typeof Element.prototype.animate !== 'function') return;
+  const poco = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ahora = arrPosiciones(lista, sel);
+  let k = 0;
+  lista.querySelectorAll(sel).forEach(el => {
+    const id = el.dataset.arrId || el.dataset.iniFila, de = antes.get(id), a = ahora.get(id);
+    if(de === undefined || a === undefined || Math.abs(de - a) < 2) return;
+    const sube = de > a;
+    if(poco){ el.animate([{background: 'rgba(224,164,88,.35)'}, {background: ''}], {duration: 900}); return; }
+    el.style.position = 'relative'; el.style.zIndex = sube ? '2' : '1';
+    el.animate([
+      {transform: `translateY(${de - a}px)`, boxShadow: '0 0 0 rgba(0,0,0,0)'},
+      {transform: `translateY(${(de - a) * 0.45}px) scale(1.04)`, boxShadow: `0 6px 18px ${sube ? 'rgba(120,220,140,.35)' : 'rgba(230,110,90,.30)'}`, offset: 0.45},
+      {transform: 'none', boxShadow: '0 0 0 rgba(0,0,0,0)'},
+    ], {duration: 1400, delay: 150 + (k++) * 45, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'backwards'}).onfinish = () => { el.style.zIndex = ''; };
+  });
 }
 
 /* ---------- 🎲 Los empates ---------- */
@@ -237,20 +340,23 @@ async function arranqueDesempatar(lista){
     let como = e.como;
     if(como === 'ppt' && (!ua || !ub || ua === ub)) como = 'gm';   // los dos del mismo dueño (o dos creeps): los acomoda el GM
     const v = fmt(e.valor);
+    // (dueño, 2026-12-01: «si es jugador vs. rival, que no diga los números de la iniciativa base; que simplemente diga que uno tiene más»)
+    const contraRival = !!(ta && tb) && (ta.tipo === 'creep') !== (tb.tipo === 'creep');
+    const cuenta = contraRival ? '' : ` (${fmt(e.baseA)} contra ${fmt(e.baseB)})`;
     if(como === 'base'){
-      const linea = `🎲 Empate en ${v}: ${na} va antes que ${nb} (más Iniciativa base: ${fmt(e.baseA)} contra ${fmt(e.baseB)}).`;
+      const linea = `🎲 Empate en ${v}: ${na} va antes que ${nb}${contraRival ? ': tiene más Iniciativa base.' : ` (más Iniciativa base: ${fmt(e.baseA)} contra ${fmt(e.baseB)}).`}`;
       cronica.push(linea); empates.push(linea);
-      if(ta && ta.tipo === 'pj') decir(ua, `${nA}: sacaste ${v}, lo mismo que ${nb}, pero tenés más Iniciativa base (${fmt(e.baseA)} contra ${fmt(e.baseB)}): vas primero.`);
-      if(tb && tb.tipo === 'pj') decir(ub, `${nB}: sacaste ${v}, lo mismo que ${na}, pero ${na === 'un creep' ? 'ese creep' : na} tiene más Iniciativa base (${fmt(e.baseA)} contra ${fmt(e.baseB)}): va primero.`);
+      if(ta && ta.tipo === 'pj') decir(ua, `${nA}: sacaste ${v}, lo mismo que ${nb}, pero tenés más Iniciativa base${cuenta}: vas primero.`);
+      if(tb && tb.tipo === 'pj') decir(ub, `${nB}: sacaste ${v}, lo mismo que ${na}, pero ${na === 'un creep' ? 'ese creep' : na} tiene más Iniciativa base${cuenta}: va primero.`);
     }else if(como === 'ppt'){
-      const linea = `🎲 Empate en ${v} y también en Iniciativa base (${fmt(e.baseA)}): ${na} y ${nb} se desempatan con ✊ piedra, papel o tijera.`;
+      const linea = `🎲 Empate en ${v} y también en Iniciativa base${contraRival ? '' : ` (${fmt(e.baseA)})`}: ${na} y ${nb} se desempatan con ✊ piedra, papel o tijera.`;
       cronica.push(linea);
       ppt[`${e.a}|${e.b}`] = {a: e.a, b: e.b, ua, ub, na: ta && ta.tipo === 'creep' ? (na === 'un creep' ? 'Un creep (lo juega el GM)' : `${na} (lo juega el GM)`) : nA,
         nb: tb && tb.tipo === 'creep' ? (nb === 'un creep' ? 'Un creep (lo juega el GM)' : `${nb} (lo juega el GM)`) : nB, juego: '', fin: ''};
-      if(ta && ta.tipo === 'pj') decir(ua, `${nA}: sacaste ${v}, lo mismo que ${nb}, y tienen la misma Iniciativa base (${fmt(e.baseA)}): se desempata con ✊ piedra, papel o tijera.`);
-      if(tb && tb.tipo === 'pj') decir(ub, `${nB}: sacaste ${v}, lo mismo que ${na}, y tienen la misma Iniciativa base (${fmt(e.baseA)}): se desempata con ✊ piedra, papel o tijera.`);
+      if(ta && ta.tipo === 'pj') decir(ua, `${nA}: sacaste ${v}, lo mismo que ${nb}, y tienen la misma Iniciativa base${contraRival ? '' : ` (${fmt(e.baseA)})`}: se desempata con ✊ piedra, papel o tijera.`);
+      if(tb && tb.tipo === 'pj') decir(ub, `${nB}: sacaste ${v}, lo mismo que ${na}, y tienen la misma Iniciativa base${contraRival ? '' : ` (${fmt(e.baseA)})`}: se desempata con ✊ piedra, papel o tijera.`);
     }else{
-      const linea = `🎲 Empate en ${v} y en Iniciativa base (${fmt(e.baseA)}) entre ${na} y ${nb}: los acomoda el GM.`;
+      const linea = `🎲 Empate en ${v} y en Iniciativa base${contraRival ? '' : ` (${fmt(e.baseA)})`} entre ${na} y ${nb}: los acomoda el GM.`;
       cronica.push(linea); empates.push(linea);
       if(ta && ta.tipo === 'pj') decir(ua, `${nA}: sacaste ${v}, lo mismo que ${nb}, con la misma Iniciativa base: el orden lo decide el GM.`);
       if(tb && tb.tipo === 'pj' && ub !== ua) decir(ub, `${nB}: sacaste ${v}, lo mismo que ${na}, con la misma Iniciativa base: el orden lo decide el GM.`);
@@ -260,8 +366,38 @@ async function arranqueDesempatar(lista){
   const a0 = iniciativa.arranque;
   const arranque = arranqueActivo() ? {...a0, fase: 'ordenado', ppt, empates}
     : Object.keys(ppt).length ? {fase: 'fuera', tiraron: {}, ppt, empates} : (a0 ? {...a0, ppt: {}, empates: []} : null);
-  return {orden: r.orden, empates: r.empates, arranque, porUid, cronica};
+  return {orden: r.orden, empates: r.empates, arranque, porUid, cronica, bases, ppt, lineas: empates};
 }
+/* Tiraron todos (o el GM siguió sin los que faltan): los empates se miran ANTES de ordenar (dueño, 2026-12-01: «una vez que estén todas las
+   iniciativas… si hay un empate, al jugador le tiene que aparecer algún mensajito… y una vez que está todo resuelto y el máster aprieta ordenar…»).
+   Queda la fase 'empates' con las bases (para ordenar después igual), el piedra, papel o tijera que haga falta y el aviso a cada jugador empatado. */
+async function arranqueVerEmpates(){
+  if(!soyGM || !arranqueActivo()) return;
+  const lista = ordenarIniciativa(iniciativa.orden.filter(o => iniciativaOcupaLugar(o.id)));
+  const d = await arranqueDesempatar(lista);
+  const a0 = iniciativa.arranque || {};
+  const ok = await guardarIniciativa({arranque: {...a0, fase: 'empates', ppt: d.ppt, empates: d.lineas, bases: d.bases}});
+  if(!ok || !d.cronica.length) return;
+  const porUidTxt = {};
+  Object.entries(d.porUid).forEach(([u, l]) => { porUidTxt[u] = l.join('\n'); });
+  momentoAbrir({tipo: 'iniciativa-orden', icono: '🎲', titulo: 'Empates en la iniciativa', resultado: d.cronica.join('\n'), estado: 'listo',
+    datos: {paraUids: Object.keys(porUidTxt), aviso: true, tituloAviso: '🎲 Empate en la iniciativa', porUid: porUidTxt}});
+}
+/* «Ordenar» durante el arranque (iniciativaOrdenar, js/86): con los empates ya mirados (si no, los mira ahora), de mayor a menor, el de más base primero y
+   el que ganó el piedra, papel o tijera antes. → lo mismo que iniciativaOrdenar necesita: {orden, arranque}. */
+async function arranqueOrdenar(){
+  if(arranqueFase() !== 'empates') await arranqueVerEmpates();
+  const a = iniciativa.arranque || {};
+  let orden = OrdenTurnos.desempatar(ordenarIniciativa(iniciativa.orden.filter(o => iniciativaOcupaLugar(o.id))), a.bases || {}).orden;
+  Object.values(a.ppt || {}).forEach(e => {
+    if(!e || !e.fin || e.fin === 'cancelado') return;
+    const pierde = e.fin === e.a ? e.b : e.a, ig = orden.findIndex(o => o.id === e.fin), ip = orden.findIndex(o => o.id === pierde);
+    if(ig > ip && ip >= 0){ orden = orden.slice(); [orden[ig], orden[ip]] = [orden[ip], orden[ig]]; }
+  });
+  return {orden, arranque: {...a, fase: 'ordenado'}};
+}
+// ¿Un desempate que terminó mueve el orden ya? Solo si la tabla ya se ordenó (antes, lo tiene en cuenta «Ordenar»).
+const arrMoverYa = () => iniciativa.iniciado !== true && (!arranqueActivo() || arranqueFase() === 'ordenado');
 
 /* ---------- ✊ Piedra, papel o tijera ---------- */
 async function arranquePptRevisar(){
@@ -289,7 +425,7 @@ async function arranquePptRevisar(){
       const gana = d.estado === 'terminado' && (d.ganador === 'a' || d.ganador === 'b') ? (d.ganador === 'a' ? e.a : e.b) : '';
       const pierde = gana ? (gana === e.a ? e.b : e.a) : '';
       let orden = iniciativa.orden;
-      if(gana && iniciativa.iniciado !== true){
+      if(gana && arrMoverYa()){
         const ig = orden.findIndex(o => o.id === gana), ip = orden.findIndex(o => o.id === pierde);
         if(ig > ip && ip >= 0){ orden = orden.slice(); [orden[ig], orden[ip]] = [orden[ip], orden[ig]]; }
       }
@@ -320,7 +456,7 @@ window.pptAMano = async function(juegoId){
   if(!cur || cur.fin){ toast('Ese desempate ya se resolvió'); return; }
   arrPptCerrando.add(k);
   let orden = iniciativa.orden;
-  if(iniciativa.iniciado !== true){
+  if(arrMoverYa()){
     const ig = orden.findIndex(o => o.id === gana), ip = orden.findIndex(o => o.id === pierde);
     if(ig > ip && ip >= 0){ orden = orden.slice(); [orden[ig], orden[ip]] = [orden[ip], orden[ig]]; }
   }

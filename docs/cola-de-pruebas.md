@@ -4265,6 +4265,18 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   los que empatan, lo vayan a arreglar entre sí»): en la ventanita del piedra, papel o tijera (los dos que juegan y el GM que mira; comun/ppt.js `aMano` →
   `window.pptAMano`) y al lado de cada desempate pendiente en la ventana de la iniciativa: se elige quién va primero, se corta el juego («✋ Resuelto a
   mano: X va antes que Y» en la ventanita, la ventana y la Mesa) y el orden queda así. Probado con clics (Jugador 1 eligió que Blanco J2 vaya primero).
+  **Los empates antes de ordenar, el deslizamiento y el latido** (dueño, el mismo día: «una vez que estén todas las iniciativas… si hay un empate, al
+  jugador le tiene que aparecer algún mensajito… y una vez que está todo resuelto y el máster aprieta ordenar, quiero que haya una pequeña animación…
+  los nombres se desplazan en la tabla hacia arriba y hacia abajo»; «el nombre del jugador propio… un pequeño latido… quedaste ubicado acá»; «si es
+  jugador vs. rival, que no diga los números de la iniciativa base»): cuando tiraron todos (o el GM «Sigue sin los que faltan») la tabla NO se ordena:
+  fase `empates` (`arranqueVerEmpates`: cada jugador empatado recibe «🎲 Empate en la iniciativa» y, si hace falta, se juega el piedra, papel o tijera);
+  con todo resuelto el GM aprieta «🎲 Ordenar» (`arranqueOrdenar`) y cada nombre se desliza a su lugar (`arrDeslizar`, en la ventana y en la tabla de
+  turnos); al terminar, las filas propias de cada jugador laten y brillan tres veces (`arrLatirMios`); el «Terminó la ronda de iniciativa» espera 3 s.
+  Contra un rival, sin los números de la base. Al pasar a Combate se cierran los desempates viejos sin jugar.
+  **El orden al pasar a Combate** (dueño: «este menú aparece en seguida y tapa toda la animación… primero el menú de iniciativa, y luego la notificación
+  del registro… en el espacio que está a la izquierda»): el cartel dura más (3,6 s, todo un poco más lento); el «🗂 Registro del combate» espera a que abra
+  la ventana de la iniciativa (`arranqueEsperarVentana`) y sale a su izquierda (`Confirmar.preguntar` con `alAbrir` → `arranqueAlLado`), y después «Cómo
+  quedó el grupo» también a la izquierda (`arranqueGrupoAlLado`). Probado con clics y grabado en video (GM, Jugador 1 y Jugador 2).
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

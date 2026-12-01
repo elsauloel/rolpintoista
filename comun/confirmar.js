@@ -55,6 +55,7 @@ const Confirmar = (() => {
       f.onclick = ev => { const b = ev.target.closest('[data-cfj]'); if(b) fin(b.dataset.cfj === 'si'); else if(ev.target === f) fin(false); };
       document.addEventListener('keydown', tecla, true);
       document.body.appendChild(f);
+      if(typeof o.alAbrir === 'function') try{ o.alAbrir(f); }catch(err){}   // (2026-12-01: quien la abre la puede ubicar, p. ej. al lado de la ventana de la iniciativa)
       const b = f.querySelector('[data-cfj="si"]'); if(b) b.focus();
     });
   }

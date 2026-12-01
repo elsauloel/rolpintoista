@@ -92,13 +92,13 @@ const Registro = (() => {
   }
 
   // El recordatorio al empezar un combate (el GM pasa el mapa a modo combate).
-  async function recordar(){
+  async function recordar(o){   // `o.alAbrir`: se le pasa al cartel (Confirmar.preguntar) para ubicarlo
     if(!esGM()) return false;
     await leerDoc();
     const d = desde();
     const cuando = d ? ` (el actual empezó el ${d.toLocaleDateString('es-AR', {day: '2-digit', month: '2-digit'})} a las ${d.toLocaleTimeString('es-AR', {hour: '2-digit', minute: '2-digit', hour12: false})})` : '';
     const si = await Confirmar.preguntar(`Empieza un combate. ¿Empezás un registro nuevo${cuando}?\n\nEl de ahora pasa a ser «el combate anterior» y se sigue viendo. Si este combate sigue al anterior (por ejemplo, retoman la sesión pasada), seguí con el mismo.`,
-      {titulo: '🗂 Registro del combate', icono: '🗂', si: 'Empezar registro nuevo', no: 'Seguir con el mismo'});
+      {titulo: '🗂 Registro del combate', icono: '🗂', si: 'Empezar registro nuevo', no: 'Seguir con el mismo', alAbrir: o && o.alAbrir});
     return si ? nuevo({preguntar: false}) : false;
   }
 

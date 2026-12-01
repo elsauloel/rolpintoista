@@ -1758,9 +1758,13 @@ async function modoPasarA(nuevo){
   try{
     await TokensAuto.ponerModo(mapaMostrado, nuevo);   // la misma escritura que usa el fin del combate para volver a narrativo (comun/tokens-auto.js)
     if(nuevo === 'combate' && !iniciandoCombate && typeof arranqueEmpezar === 'function') await arranqueEmpezar();   // ⚔ la tirada de iniciativa de todos (js/146)
-    if(nuevo === 'combate' && typeof Registro !== 'undefined') await Registro.recordar().catch(err => console.error('Registro: el recordatorio', err));   // 🗂 ¿registro nuevo? (2026-11-04)
+    // ⚔ (dueño, 2026-12-01: «este menú aparece en seguida y tapa toda la animación… primero el menú de iniciativa, y luego la notificación del
+    // registro… en el espacio que está a la izquierda»): espera el cartel y la ventana de la iniciativa, y sale al lado (js/146).
+    const enArranque = nuevo === 'combate' && !iniciandoCombate && typeof arranqueEsperarVentana === 'function';
+    if(enArranque) await arranqueEsperarVentana();
+    if(nuevo === 'combate' && typeof Registro !== 'undefined') await Registro.recordar(enArranque ? {alAbrir: arranqueAlLado} : undefined).catch(err => console.error('Registro: el recordatorio', err));   // 🗂 ¿registro nuevo? (2026-11-04)
     if(nuevo === 'combate') ataquesACeroAlEmpezar().catch(err => console.error('Las cuentas de ataques al empezar el combate:', err));   // ⚔ (abajo)
-    if(nuevo === 'combate') abrirEstadoDelGrupo('combate');   // 🩺 los turnos de los estados que traen, para ajustarlos (js/81)
+    if(nuevo === 'combate'){ abrirEstadoDelGrupo('combate'); if(enArranque && typeof arranqueGrupoAlLado === 'function') arranqueGrupoAlLado(); }   // 🩺 los turnos de los estados que traen, para ajustarlos (js/81); ⚔ al lado de la iniciativa
     return true;
   }catch(err){
     console.error('No se pudo cambiar el modo:', err);

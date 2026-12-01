@@ -15,6 +15,13 @@ function prisaUidDe(t){
 // Lo que no ocupa lugar (un tótem o un estandarte que quedó de un orden viejo: OrdenTurnos.ocupaLugar, 2026-11-23) sale de la lista.
 // 🎲 Los empates (dueño, 2026-12-01, P434): gana el de más Iniciativa base; si también empatan en eso, piedra, papel o tijera (js/146 arranqueDesempatar).
 async function iniciativaOrdenar(){
+  // ⚔ Durante el arranque (js/146): los empates ya se contaron antes; acá se ordena con lo resuelto y se avisan los puestos.
+  if(typeof arranqueOrdenar === 'function' && arranqueActivo()){
+    const d = await arranqueOrdenar();
+    const ok = await guardarIniciativa({orden: d.orden, turno: 0, libre: null, reubicar: [], finRonda: [], ...OrdenTurnos.marcasAlOrdenar(iniciativa, modoMapa), arranque: d.arranque});
+    if(ok) setTimeout(() => iniciativaAvisarPuestos(d.orden), 3200);   // (después de que los nombres se acomodan en la tabla: js/146 arrDeslizar)
+    return;
+  }
   const lista = ordenarIniciativa(iniciativa.orden.filter(o => iniciativaOcupaLugar(o.id)));
   const d = typeof arranqueDesempatar === 'function' ? await arranqueDesempatar(lista) : {orden: lista, empates: [], arranque: null, porUid: {}, cronica: []};
   const ok = await guardarIniciativa({orden: d.orden, turno: 0, libre: null, reubicar: [], finRonda: [], ...OrdenTurnos.marcasAlOrdenar(iniciativa, modoMapa), ...(d.arranque ? {arranque: d.arranque} : {})});

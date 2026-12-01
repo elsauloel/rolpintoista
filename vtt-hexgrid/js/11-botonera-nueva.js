@@ -117,8 +117,8 @@ function abrirBotoneraPrincipal(){
    FichaDuelo, FichaLupa); solo el Editar del Ver le pide el editor a la ficha, que se carga escondida recién ahí (bnAlMarco).
    Las piezas se cargan recién al usarla: con el interruptor apagado no cambia nada. */
 const BN_CLAVE = 'botonera-nueva-prueba';
-const BN_PIEZAS = ['../comun/tiradas-propias.js?v=20261009a', '../comun/ficha-stats.js?v=20261020b', '../comun/ficha-equipo.js?v=20261201vaina', '../comun/ficha-botin.js?v=20261120min1', '../comun/generador-tiendas.js?v=20261120maestria', '../comun/filtro-catalogo.js?v=20261111r33', '../comun/ficha-tienda.js?v=20261120carcaj2', '../comun/ficha-mantenimiento.js?v=20261128sinmarca', '../comun/ficha-calculo.js?v=20261129vidaest', '../comun/ficha-combate.js?v=20261129ataqhab', '../comun/skills-clase.js?v=20261201o', '../comun/ficha-habilidades.js?v=20261126tope',
-  '../comun/catalogo.js?v=20261201timba', '../comun/items-subidos.js?v=20261010a', '../comun/ficha-guardado.js?v=20261130clase1', '../comun/ficha-sesion.js?v=20261129vidaest', '../comun/ficha-botonera.js?v=20261127unico2', '../comun/ficha-resumen.js?v=20261201f', '../comun/inv-calculo.js?v=20261129vidaest', '../comun/inv-botonera.js?v=20261127unico2', '../comun/inv-acciones.js?v=20261129ataqhab', '../comun/inv-duelo.js?v=20261129ataqhab', '../comun/ficha-acciones.js?v=20261130nombres', '../comun/inv-habilidades.js?v=20261129ataqhab', '../comun/inv-lupa.js?v=20261127unico2',
+const BN_PIEZAS = ['../comun/tiradas-propias.js?v=20261009a', '../comun/ficha-stats.js?v=20261020b', '../comun/ficha-equipo.js?v=20261201vaina', '../comun/ficha-botin.js?v=20261120min1', '../comun/generador-tiendas.js?v=20261120maestria', '../comun/filtro-catalogo.js?v=20261111r33', '../comun/ficha-tienda.js?v=20261120carcaj2', '../comun/ficha-mantenimiento.js?v=20261128sinmarca', '../comun/ficha-calculo.js?v=20261201q', '../comun/ficha-combate.js?v=20261129ataqhab', '../comun/skills-clase.js?v=20261201o', '../comun/ficha-habilidades.js?v=20261126tope',
+  '../comun/catalogo.js?v=20261201timba', '../comun/items-subidos.js?v=20261010a', '../comun/ficha-guardado.js?v=20261130clase1', '../comun/ficha-sesion.js?v=20261201q', '../comun/ficha-botonera.js?v=20261127unico2', '../comun/ficha-resumen.js?v=20261201f', '../comun/inv-calculo.js?v=20261129vidaest', '../comun/inv-botonera.js?v=20261127unico2', '../comun/inv-acciones.js?v=20261129ataqhab', '../comun/inv-duelo.js?v=20261129ataqhab', '../comun/ficha-acciones.js?v=20261130nombres', '../comun/inv-habilidades.js?v=20261129ataqhab', '../comun/inv-lupa.js?v=20261127unico2',
   '../comun/confirmar-turno.js?v=20261011a', '../comun/ficha-duelo.js?v=20261129ataqhab', '../comun/lupa.js?v=20261122prisa5', '../comun/ficha-lupa.js?v=20261130clase5'];
 const BN_FUENTES = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&display=swap';
 /* El panel del costado es angosto (2026-10-02, pedido del dueño: "la botonera nueva se ve muy mal… cada bloque debe estar ubicado debajo del
@@ -496,6 +496,7 @@ function opcionesGuardadoMapa(f, getS, getDoc, vigente){
     miniatura: async () => (getDoc() && getDoc().miniatura) || '',
     vigente,
     vidaAlDia: () => FichaCalculo.vidaEstadosAlDia(getS()),   // ❤ la vida sigue a los estados que suben la vida máxima (P386 la B)
+    alVidaAlDia: () => (Combatiente.tomarRecortesVE ? Combatiente.tomarRecortesVE() : []).forEach(r => { const t = Combatiente.recortarVidaExtraTxt(r); toast(t); try{ mesaLinea(t, 'recordatorio'); }catch(e){} }),   // ❤ (P355)
     alError: (err, primeraVez) => { if(primeraVez) toast('No se pudo guardar el personaje: se reintenta solo'); },
   };
 }

@@ -394,6 +394,11 @@ const FichaCalculo = (() => {
     }catch(err){ console.error('La vida de los estados (personaje):', err); }
     if(typeof InvCalculo !== 'undefined' && InvCalculo.vidaEstadosAlDia)
       (S.invocaciones || []).forEach(inv => { try{ if(InvCalculo.vidaEstadosAlDia(inv)) cambio = true; }catch(err){ console.error('La vida de los estados (invocación):', err); } });
+    // ❤ (P355) si bajó la vida máxima, la Vida extra que pasa el tope nuevo se recorta (el personaje y cada invocación)
+    try{
+      if(Combatiente.recortarVidaExtra && Combatiente.recortarVidaExtra(S.efectos, calcular(S).final.hpmax, S.meta && S.meta.nombre)) cambio = true;
+      (S.invocaciones || []).forEach(inv => { if(inv && Combatiente.recortarVidaExtra(inv.estados, inv.hpMax, inv.nombre)) cambio = true; });
+    }catch(err){ console.error('El tope de la Vida extra:', err); }
     return cambio;
   }
   return {vidaDeEstados, vidaEstadosAlDia, iniFijo, IT2, GRUPOS, EXTRA, STAT_LIST, ATTR_LIST, MOD_TARGETS, STAT_LABEL, STAT_FULL, ES_ATTR,

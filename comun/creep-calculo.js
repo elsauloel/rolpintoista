@@ -475,7 +475,7 @@ const CreepCalculo = (() => {
       sc.hpEquipo = m !== 0 && num(sc.hpMax) === conEf * 5 + m ? m : 0;
     }
     const ahora = vidaEstDe(sc), antes = vidaEstValida(sc.vidaEst);
-    if(antes && num(antes.con) !== ahora.con){ actualizarHpMaxPorCon(sc); return sc; }
+    if(antes && num(antes.con) !== ahora.con){ actualizarHpMaxPorCon(sc); if(Combatiente.recortarVidaExtra) Combatiente.recortarVidaExtra(sc.estados, sc.hpMax, sc.nombre); return sc; }
     const dif = m - num(sc.hpEquipo), dEst = antes ? ahora.hp - num(antes.hp) : null;
     if(dif || dEst){
       const viejo = num(sc.hpMax);
@@ -484,6 +484,7 @@ const CreepCalculo = (() => {
     }
     sc.hpEquipo = m;
     sc.vidaEst = ahora;
+    if(Combatiente.recortarVidaExtra) Combatiente.recortarVidaExtra(sc.estados, sc.hpMax, sc.nombre);   // ❤ (P355) la Vida extra, al tope nuevo
     return sc;
   }
   function nitrosMax(sc){

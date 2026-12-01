@@ -696,6 +696,7 @@ async function modificarCreep(creepId, cambiar){
       if(sac.length) setTimeout(() => creepCaidaContar(creepId, sc.nombre, sac), 0); }
     if(typeof armaElementalRevisarCreep === 'function') armaElementalRevisarCreep(sc);   // 🔥 el arma encantada ya no está en la mano: el estado se va (P374)
     CreepCalculo.vidaAlDia(sc);   // ❤ si el cambio tocó el equipo o un estado con Vida +N (2026-11-06)
+    (Combatiente.tomarRecortesVE ? Combatiente.tomarRecortesVE() : []).forEach(r => setTimeout(() => { const t = Combatiente.recortarVidaExtraTxt(r); toast(t); try{ mesaLinea(t, 'recordatorio'); }catch(e){} }, 0));   // ❤ (P355)
     const hpMax = num(sc.hpMax);
     const json = JSON.stringify(sc);
     // La firma es hash(creep)-hash(imagen); la imagen no cambia.

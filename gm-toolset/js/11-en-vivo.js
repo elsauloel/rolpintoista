@@ -338,6 +338,7 @@ function gmCaidasRevisar(){
     const sac = Combatiente.caerSiCayo(sc, 'estados', antes);
     if(!sac.length) return;
     CreepCalculo.vidaAlDia(sc);   // ❤ un estado con Vida +N que se fue
+    (Combatiente.tomarRecortesVE ? Combatiente.tomarRecortesVE() : []).forEach(r => setTimeout(() => toast(Combatiente.recortarVidaExtraTxt(r)), 0));   // ❤ (P355)
     gmCaidaHp.set(sc.id, num(sc.hp));
     const txt = Combatiente.caidaTxt(sc.nombre, sac);
     setTimeout(() => {

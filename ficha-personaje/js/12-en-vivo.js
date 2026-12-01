@@ -346,7 +346,8 @@ function fichaOpcionesGuardado(f){
     juntos: () => tiposGuardarJunto, juntosListo: () => { tiposGuardarJunto = false; },
     alEstado: fichaEstadoAlDia, vigente: () => fichaVivo === f,
     vidaAlDia: () => FichaCalculo.vidaEstadosAlDia(S),   // ❤ la vida sigue a los estados que suben la vida máxima (P386 la B)
-    alVidaAlDia: () => { try{ renderAll(); }catch(e){ console.error(e); } },
+    alVidaAlDia: () => { try{ renderAll(); }catch(e){ console.error(e); }
+      (Combatiente.tomarRecortesVE ? Combatiente.tomarRecortesVE() : []).forEach(r => { const t = Combatiente.recortarVidaExtraTxt(r); toast(t); try{ mesaLinea(t, 'recordatorio'); }catch(e){} }); },   // ❤ (P355)
     alError: (err, primeraVez) => {
       if(primeraVez) toast(err.code === 'permission-denied'
         ? 'No se pudo guardar: la mesa no te deja modificar este personaje'

@@ -52,12 +52,12 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
-<script src="combatiente.js?v=20261201o"></script>
-<script src="creep-calculo.js?v=20261129vidaest"></script>
+<script src="combatiente.js?v=20261201q"></script>
+<script src="creep-calculo.js?v=20261201q"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261129nubes"></script>
 <script src="creep-duelo.js"></script>
-<script src="ficha-calculo.js?v=20261129vidaest"></script>
+<script src="ficha-calculo.js?v=20261201q"></script>
 <script src="ficha-combate.js?v=20261129ataqhab"></script>
 <script src="estados-presets.js?v=20261201o"></script>
 <script src="estados-aplicar.js?v=20261126tope"></script>
@@ -125,7 +125,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-lupa.js?v=20261127unico2"></script>
 <script src="escapados.js"></script>
 <script src="combate-fin.js"></script>
-<script src="grupo-botin.js?v=20261201o"></script>
+<script src="grupo-botin.js?v=20261201q"></script>
 <script src="aviso-propuestas.js"></script>
 <script src="creep-editor.js"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
@@ -1392,6 +1392,36 @@ prueba('❤ P354 (2026-11-26): la Vida extra, venga de donde venga, con tope del
   igual(C.vidaExtraAMano([ve], ve, 12, 50), {valor: 12, pedido: 12, tope: 25, recortado: false});
   igual(C.vidaExtraAMano(anillo, anillo[0], 40, 50).valor, 40);   // un escudo de anillo: no es la Vida extra común
 });
+prueba('❤ P355 y P356: si baja la vida máxima, la Vida extra se recorta al tope nuevo; el GM puede pasar el tope a mano', () => {
+  const C = Combatiente;
+  C.tomarRecortesVE();
+  const est = C.sumarVidaExtra([], 25);   // tope +25 con 50 de vida máxima
+  igual(C.recortarVidaExtra(est, 50, 'Blanco'), null);
+  const r = C.recortarVidaExtra(est, 30, 'Blanco');   // baja a 30: tope +15
+  igual([r && r.antes, r && r.queda, C.vidaExtraDe(est), C.tomarRecortesVE().length], [25, 15, 15, 1]);
+  cierto(/de \+25 quedó en \+15/.test(C.recortarVidaExtraTxt(r)));
+  // el GM la deja pasar: +40 con tope 25, y no se recorta sola
+  const ve = C.sumarVidaExtra([], 10)[0], lista = [ve];
+  const p = C.vidaExtraAMano(lista, ve, 40, 50, {pasar: true});
+  igual([p.valor, p.recortado, p.pasado], [40, false, true]);
+  ve.escudoMagico = ve.escudoMagicoActual = 40; ve.pasaTope = true;
+  igual(C.recortarVidaExtra(lista, 30), null);
+  // bajarla a mano, ya pasada, no salta al tope; subirla sin permiso, sí
+  igual([C.vidaExtraAMano(lista, ve, 35, 50).valor, C.vidaExtraAMano(lista, ve, 45, 50).valor], [35, 25]);
+  cierto(/lo dejó así el GM/.test(C.pasarTopeTxt(40, 25, 'Jefe')) && /Como GM podés dejarlo igual/.test(C.PASAR_TOPE_PREGUNTA({pedido: 40, tope: 25}, 'Jefe')));
+});
+prueba('❤ P355: la ficha recorta la Vida extra de un personaje si baja su vida máxima (FichaCalculo.vidaEstadosAlDia)', () => {
+  const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S; S.attrs.con = 10; S.efectos = Combatiente.sumarVidaExtra([], 25); S.vidaEstados = 0;
+  Combatiente.tomarRecortesVE();
+  const max0 = FichaCalculo.calcular(S).final.hpmax, tope0 = Combatiente.topeVidaExtra(max0);
+  S.efectos[0].escudoMagico = S.efectos[0].escudoMagicoActual = tope0;
+  FichaCalculo.vidaEstadosAlDia(S);
+  igual(Combatiente.vidaExtraDe(S.efectos), tope0);
+  S.attrs.con = 6;   // baja la Con: baja el máximo
+  const tope1 = Combatiente.topeVidaExtra(FichaCalculo.calcular(S).final.hpmax);
+  cierto(FichaCalculo.vidaEstadosAlDia(S));
+  igual([tope1 < tope0, Combatiente.vidaExtraDe(S.efectos), Combatiente.tomarRecortesVE().length], [true, tope1, 1]);
+});
 prueba('❤ P354: a un personaje la Vida extra le llega con el tope (lo recibido, la Sanguijuela) y el aviso lo dice', () => {
   const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S; S.attrs.con = 10; S.efectos = [];
   const max = FichaCalculo.calcular(S).final.hpmax, tope = Combatiente.topeVidaExtra(max);
@@ -1483,7 +1513,7 @@ prueba('❤ P386 la B: una invocación y un creep — +10 Hp.Max o +2 Con: 50/50
 });
 prueba('❤ P386 la B: el guardado lo aplica cuando esta pantalla cambió los estados (FichaSesion.guardar → o.vidaAlDia)', async () => {
   const [ses, f12, m11] = await Promise.all(['ficha-sesion.js', '../ficha-personaje/js/12-en-vivo.js', '../vtt-hexgrid/js/11-botonera-nueva.js'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
-  cierto(/o\.vidaAlDia && \(actuales\.efectos !== f\.ultimo\.efectos \|\| actuales\.invocaciones !== f\.ultimo\.invocaciones\)/.test(ses));
+  cierto(/o\.vidaAlDia && \['efectos', 'invocaciones', 'inventario', 'general'\]\.some\(k => actuales\[k\] !== f\.ultimo\[k\]\)/.test(ses));   // (P355: también el equipo y los atributos)
   cierto(/vidaAlDia: \(\) => FichaCalculo\.vidaEstadosAlDia\(S\)/.test(f12) && /vidaAlDia: \(\) => FichaCalculo\.vidaEstadosAlDia\(getS\(\)\)/.test(m11));
 });
 prueba('📋 Ver el grupo del botín (2026-11-03): los lugares vacíos y a quién le sirve cada pieza', () => {
@@ -3298,7 +3328,7 @@ prueba('💀 Un creep que cae por cualquier camino (P270, 2026-11-23): Combatien
 prueba('💀 GM Tools, el mapa, la ficha suelta y la Botonera nueva usan el mismo corte al caer (P270, 2026-11-23)', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js'), m09 = await leer('vtt-hexgrid/js/09-colocar-y-panel.js');
-  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=20261201o');
+  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=20261201q');
   cierto(/function renderAll\(\)\{\s*if\(typeof gmCaidasRevisar === 'function'\) gmCaidasRevisar\(\);/.test(g01), 'renderAll de GM Tools mira las caídas');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', antes\)/.test(g11) && /gmCaidasRevisar\(\);   \/\/ 💀 por si/.test(g11) && /mesaLinea\(txt, 'recordatorio'\)/.test(g11), 'GM Tools: el corte común, en el guardado y con la línea de la Mesa');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', hpAntes\)/.test(m09), 'modificarCreep del mapa');
@@ -11967,7 +11997,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const narr = await mundo({ini: {...ini, movidos: {}}, tokens, modo: 'narrativo'});
     igual([await narr.quietoAvisoHab('biz', {nombre: 'Dash', dashMapa: {}}), narr.preguntas.length], [true, 0]);
     // Los tres lugares que lo llaman, antes de cobrar: la Botonera (habilidad y Varita del blink), la invocación y las Acciones del creep.
-    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261201o', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=20261201o', {cache: 'no-store'})).text();
+    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261201q', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=20261201q', {cache: 'no-store'})).text();
     cierto((t11.match(/quietoAvisoHab\(/g) || []).length === 3 && /quietoAvisoHab\(e\[0\], h\)/.test(t12));
   });
   prueba('en el mapa (js/126): deshacer el primer movimiento de la ronda lo desanota; si ya se había movido antes, no', async () => {
@@ -12091,7 +12121,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     ini.movidos.j1 = [2];
     igual(m.quietoNoSumaTxt('j1', tokens.get('j1'), m.quietoFiltroAtaque(ballesta)), '🎯 Puntería certera +2: no suma — se movió en esta ronda · 🎯 Apuntada +2: no suma — se movió en esta ronda');
     // Lo usan js/13 (el cuadro) y js/11 (la 🔍); el cuadro del duelo lo muestra (comun/duelo.js).
-    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261201o', {cache: 'no-store'})).text();
+    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261201q', {cache: 'no-store'})).text();
     cierto(/quietoNoSumaTxt\(mio\.id, mio, quietoFiltroAtaque\(ataque\)\)/.test(t13) && /quietoLupaHtml\(id/.test(t11));
   });
 })();
@@ -13932,7 +13962,7 @@ grupo('❤ Sacar un estado desde el token deja el máximo de la ficha y del toke
     cierto(/InvCalculo\.modsAfectanHp\(tocado\.mods\)\) InvCalculo\.actualizarHpMaxPorCon\(inv\)/.test(f));
     cierto(!/cambios\['resumen\.estados'\]/.test(f) && !/cambios\['resumen\.invocaciones'\]/.test(f) && !/runTransaction/.test(f));
     const mapa = await traer('../vtt-hexgrid/mapa.html');
-    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j|20261201k|20261201l)"/.test(mapa));
+    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j|20261201k|20261201l|20261201q)"/.test(mapa));
   });
 })();
 

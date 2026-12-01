@@ -415,7 +415,14 @@ document.addEventListener('click', async e => {
       const txt = acc === 'set' ? await Confirmar.texto(neto ? `${es.nombre}: ${fmt(actual)}\nEscribí el valor nuevo, +N o -N${topeVe > 0 ? ` (tope: +${fmt(topeVe)}, el ${Combatiente.VIDA_EXTRA_TOPE} % de su máximo)` : ''}` : `${es.nombre}: ${fmt(actual)}/${fmt(max)}\nEscribí el valor nuevo, +N o -N (para cambiar el máximo: max 12)`, {titulo: es.nombre, icono: '🛡', valor: fmt(actual), si: 'Aplicar'}) : (num(acc) > 0 ? '+' : '') + acc;
       const nuevo = txt === null ? null : escudoParsear(txt, actual, max);
       let topeTxt = '';
-      if(nuevo && neto){ const ta = Combatiente.vidaExtraAMano(sc.estados, es, nuevo.actual, sc.hpMax); if(ta.recortado){ nuevo.actual = ta.valor; topeTxt = Combatiente.vidaExtraAManoTxt(ta, {su: true}); } }   // ✋ a mano, con el tope (P354)
+      let pasa = false;
+      if(nuevo && neto){ let ta = Combatiente.vidaExtraAMano(sc.estados, es, nuevo.actual, sc.hpMax);
+        // ✋ (P356) el GM puede pasar el tope: se le pregunta
+        if(ta.recortado && await Confirmar.preguntar(Combatiente.PASAR_TOPE_PREGUNTA(ta, sc.nombre), {titulo: '❤ Tope de la Vida extra', si: `Dejar +${fmt(ta.pedido)}`, no: `Aplicar el tope (+${fmt(ta.valor)})`})){
+          ta = Combatiente.vidaExtraAMano(sc.estados, es, nuevo.actual, sc.hpMax, {pasar: true}); topeTxt = Combatiente.pasarTopeTxt(ta.valor, ta.tope, sc.nombre).replace(/^❤ /, '').replace(sc.nombre + ': ', ''); }
+        if(ta.recortado){ nuevo.actual = ta.valor; topeTxt = Combatiente.vidaExtraAManoTxt(ta, {su: true}); }
+        pasa = !!ta.pasado; }   // ✋ a mano, con el tope (P354)
+      if(nuevo && neto){ if(pasa) es.pasaTope = true; else delete es.pasaTope; }
       if(nuevo){ es.escudoMagico = neto ? nuevo.actual : nuevo.max; es.escudoMagicoActual = nuevo.actual; renderAll(); if(topeTxt) toast(`❤ ${sc.nombre}: ${topeTxt}`); }
       else if(txt !== null) toast(neto ? 'Escribí un número, +N o -N' : 'Escribí un número, +N, -N o "max N"');
     }

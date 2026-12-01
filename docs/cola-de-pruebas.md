@@ -3909,10 +3909,16 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   de sangre) +20, pero el tope es +25…»; el sobrante al curarse ya en el tope: «el sobrante no se carga»; ◎ igual para los tres («Viene de Sanguijuela
   y Relicario de sangre (y una parte, cargada a mano)»). Sin probar con clics: Drenar vida (la regla es la misma, en las pruebas automáticas), una
   invocación, GM Tools suelto y el Anillo de la siesta. Preguntas nuevas: P355, P356, P357. Capturas `cola131/`.
-- **⬜ en cola — ❤ Tope de la Vida extra: recortar al bajar el máximo y el GM puede pasarlo a mano (P355 y P356 decididas)** (dueño, 2026-11-26,
+- **✅ hecho (2026-12-01) — ❤ Tope de la Vida extra: recortar al bajar el máximo y el GM puede pasarlo a mano (P355 y P356 decididas)** (dueño, 2026-11-26,
   «como sugerís»): (1) si baja la vida máxima, la Vida extra que quede por encima del tope nuevo (50 % del máximo) se recorta sola, con un aviso;
   (2) el GM puede pasar el tope a mano (por ejemplo para un jefe), con un aviso que lo diga; los jugadores no. (P357: los escudos de los anillos
   siguen fuera del tope, sin cambios.) Regla común en `comun/combatiente.js` (commit e1bd62dc).
+  **Hecho:** (1) `Combatiente.recortarVidaExtra` (desde la última, salvo la que el GM dejó pasar, `pasaTope`): el personaje y sus invocaciones al guardar
+  (FichaCalculo.vidaEstadosAlDia, que ahora corre también cuando cambian el equipo o los atributos), los creeps en CreepCalculo.vidaAlDia; el aviso en un
+  cartelito y en la Mesa («❤ Blanco J1: bajó la vida máxima y la Vida extra pasaba el tope (+15…): de +25 quedó en +15»). (2) Al escribirla a mano por
+  encima del tope, al GM (mapa y GM Tools) se le pregunta «Dejar +40» / «Aplicar el tope (+15)»; si la deja, queda marcada y no se recorta sola (bajarla
+  a mano se puede); los jugadores siguen con el recorte. Probado con clics (mapa: Blanco J1 con +25, −4 Con → +15; el GM escribe +40 → la pregunta →
+  queda +40; GM Tools: un creep, +99 → «Dejar» → 99).
 - **✅ hecho (2026-11-27) — P358: «✕ Limpiar filtros» de las pasivas deja todo como al abrir** (dueño, 2026-11-27, la recomendación). En «+ Pasiva»
   (la ventana de la Biblioteca: personaje, invocación y creep) y en el paso «Pasivas» del asistente de personaje nuevo, «✕ Limpiar filtros» desmarca
   los botoncitos, vuelve a tildar «sumar las de 🌐 Cualquiera» y vacía el buscador. El botón aparece también si solo se destildó «sumar…» o solo se

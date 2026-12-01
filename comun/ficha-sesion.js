@@ -208,7 +208,8 @@ const FichaSesion = (() => {
     let actuales = o.partes();
     // ❤ (P386 la B, 2026-11-29) Esta pantalla cambió los estados (o una invocación): la vida sigue a lo que suben o bajan la vida máxima
     // (FichaCalculo.vidaEstadosAlDia, que da quien llama). Solo acá, con lo cambiado por esta pantalla: lo que llega de afuera ya viene al día.
-    if(o.vidaAlDia && (actuales.efectos !== f.ultimo.efectos || actuales.invocaciones !== f.ultimo.invocaciones)){
+    // (P355, 2026-12-01: también el equipo y los atributos, que bajan la vida máxima y con ella el tope de la Vida extra)
+    if(o.vidaAlDia && ['efectos', 'invocaciones', 'inventario', 'general'].some(k => actuales[k] !== f.ultimo[k])){
       let cambio = false;
       try{ cambio = !!o.vidaAlDia(); }catch(err){ console.error('La vida de los estados:', err); }
       actuales = o.partes();

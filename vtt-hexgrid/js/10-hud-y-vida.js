@@ -1926,12 +1926,12 @@ function abrirEditarEstado(t, nombre){
 // Estados alterados desde el HUD: sacar uno o cambiarle los turnos.
 // Vida extra / Vida extra: el texto puede ser un número, +N / -N o «max N» (comun/combatiente.js, igual que ficha y gm-tools).
 function escudoParsear(txt, actual, max){ return Combatiente.escudoParsear(txt, actual, max); }
-async function hudEstadoCambiar(t, indice, accion, delta){
+async function hudEstadoCambiar(t, indice, accion, delta, opc){
   const v = vinculo(t);
   const lista = (v && v.resumen && v.resumen.estados) || [];
   const objetivo = lista[indice];
   if(!objetivo || !puedoCambiarEstados(t)) return;
-  let topeAviso = '';   // ❤ (P354) si lo que se escribió pasa del tope de la Vida extra
+  let topeAviso = '', topeTa = null;   // ❤ (P354) si lo que se escribió pasa del tope de la Vida extra
   const tocar = (arr, hpMax) => {
     const i = arr.findIndex(e => e && e.nombre === objetivo.nombre && e.activo !== false);
     if(i < 0) throw new Error('Ese estado ya no está');
@@ -1948,8 +1948,10 @@ async function hudEstadoCambiar(t, indice, accion, delta){
       const n = escudoParsear(delta, actual, neto ? null : num(e.escudoMagico));
       if(!n) throw new Error(neto ? 'escribí un número, +N o -N' : 'escribí un número, +N, -N o "max N"');
       if(neto){   // ✋ a mano también con el tope del 50 % (P354)
-        const ta = Combatiente.vidaExtraAMano(arr, e, n.actual, hpMax);
-        if(ta.recortado){ n.actual = ta.valor; topeAviso = Combatiente.vidaExtraAManoTxt(ta, {su: true}); }
+        const ta = Combatiente.vidaExtraAMano(arr, e, n.actual, hpMax, {pasar: !!(opc && opc.pasar)});
+        if(ta.recortado){ n.actual = ta.valor; topeAviso = Combatiente.vidaExtraAManoTxt(ta, {su: true}); topeTa = ta; }
+        if(ta.pasado) e.pasaTope = true; else delete e.pasaTope;   // ✋ (P356) el GM la dejó pasar el tope
+        if(ta.pasado && opc && opc.pasar) topeAviso = Combatiente.pasarTopeTxt(ta.valor, ta.tope).replace(/^❤ /, '');
       }
       e.escudoMagico = neto ? n.actual : n.max; e.escudoMagicoActual = n.actual;
     }
@@ -1986,6 +1988,11 @@ async function hudEstadoCambiar(t, indice, accion, delta){
       if(!r) throw new Error('no se pudo leer el personaje');
     }
     if(topeAviso) toast(`❤ ${nombreDe(t)}: ${topeAviso}`);
+    // ✋ (P356, dueño 2026-11-26: «el GM sí puede pasar el tope a mano, con un aviso»): se recortó y es el GM → ¿dejarlo como lo escribió?
+    if(topeTa && soyGM && !(opc && opc.pasar) && await Confirmar.preguntar(Combatiente.PASAR_TOPE_PREGUNTA(topeTa, nombreDe(t)), {titulo: '❤ Tope de la Vida extra', si: `Dejar +${fmt(topeTa.pedido)}`, no: `Aplicar el tope (+${fmt(topeTa.valor)})`})){
+      await hudEstadoCambiar(t, indice, 'escudo', String(topeTa.pedido), {pasar: true});
+      try{ mesaLinea(Combatiente.pasarTopeTxt(topeTa.pedido, topeTa.tope, nombreDe(t)), 'recordatorio'); }catch(e){}
+    }
   }catch(err){
     console.error('No se pudo cambiar el estado:', err);
     toast(esCuotaAgotada(err) ? CUOTA_AGOTADA_TXT : err.code === 'permission-denied' ? 'No podés cambiar eso' : 'No se pudo cambiar el estado: ' + err.message);

@@ -62,18 +62,49 @@ async function teleArrebatar(d, t){
   return s || {nota: ''};
 }
 
-/* ✨ El arrebato (dueño, 2026-12-01: «mandame una animación de cómo se ve el arrebato»): la primera vez que esta pantalla ve un arma flotando recién
-   puesta (menos de 6 s), durante 1,4 s sale de la mano de quien la tenía con una estela violácea en espiral y un destello, y el halo y el hilo crecen.
-   `el._teleNace` = cuándo empezó (en esta pantalla). */
-const TELE_ANIM = 1.4;
-const teleNace = new Map();   // id del elemento → cuándo empezó la animación en esta pantalla (−1: ya estaba; sobrevive a que el elemento se relea)
+/* ✨ La animación (dueño, 2026-12-01, sobre el primer video: «que no sea tan recta la línea, que tenga algún tipo de ondulación, nada demasiado
+   exagerado… cliquea la habilidad, selecciona el objetivo… se dirige este haz de luz, hace contacto con el token objetivo, que es rodeado de parte
+   de esta luz, y recién ahí se despliega el duelo… si falla, se cierra el duelo y el haz… se disuelve alrededor del mismo haz y alrededor del
+   personaje. Pero si gana, el token del arma aparece como desde el centro del token de quien la porta, cubriendo el token… es rodeado por la luz y
+   se desliza… hacia el hexágono de al lado»).
+   · El haz (`tele-haz`, un momento sin tarjeta que ven todas las pantallas): lo publica quien la usa (js/13) ANTES de crear el duelo, y el duelo
+     se crea cuando el haz ya llegó y envolvió al objetivo (TELE_HAZ_ESPERA). El haz queda puesto mientras dura el duelo.
+   · El final (`tele-fin` {clave, gano}): la pantalla de quien la usó mira el duelo y, al resolverse (o cancelarse), lo publica. Si falló, el haz se
+     deshace en chispas a lo largo del hilo y alrededor del objetivo. Si ganó, el haz se apaga cuando aparece el arma (sin chispas).
+   · El arrebato: la primera vez que esta pantalla ve un arma flotando recién puesta (menos de 6 s), el arma nace en el centro de quien la tenía (la
+     tapa), envuelta en luz, y se desliza a su casilla; recién ahí aparecen el halo y el hilo hasta el mago. Mientras tanto se dibuja en la capa de
+     arriba de los tokens (teleFxDibujar), no en el piso.
+   Todo ondula: el hilo de control y el haz son una curva suave (teleOnda). «Reducir movimiento»: más corto. */
+const TELE_ANIM = 1.9;          // s, el arrebato (aparece, se queda envuelto, se desliza)
+const TELE_HAZ_VIAJE = 650;     // ms, el haz va del mago al objetivo
+const TELE_HAZ_ENVUELVE = 550;  // ms, la luz lo rodea
+const TELE_HAZ_ESPERA = TELE_HAZ_VIAJE + TELE_HAZ_ENVUELVE + 250;   // lo que espera el duelo
+const TELE_DISUELVE = 1400, TELE_APAGA = 700;
+const TELE_CORRE = 480;   // ms que tarda el cuadro del duelo en correrse (Duelo.apartar): el final espera eso para que se vea
+const TELE_HACES = new Map();   // clave → {de, a, t0, fin: null | {t, gano}}
+const teleVistos = new Set();
+const telePoco = () => { try{ return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
+const teleNace = new Map();   // id del elemento → cuándo empezó el arrebato en esta pantalla (−1: ya estaba)
+// ¿La habilidad es la Telekinesis? (su efecto Desarmado con `tele`)
+const teleEsHab = hab => !!(hab && (hab.efectos || []).some(e => e && e.tele));
+
 function teleProgreso(el){
   if(!teleNace.has(el.id)){
     const creado = el.creado && el.creado.toMillis ? el.creado.toMillis() : null;
-    teleNace.set(el.id, creado === null || Date.now() - creado < 6000 ? performance.now() / 1000 : -1);
+    const nuevo = creado === null || Date.now() - creado < 6000;
+    teleNace.set(el.id, nuevo ? performance.now() / 1000 : -1);
+    if(nuevo) teleArrebatoEmpieza(el);
   }
-  const t0 = teleNace.get(el.id);
-  return t0 < 0 ? 1 : Math.min(1, (performance.now() / 1000 - t0) / TELE_ANIM);
+  const t0 = teleNace.get(el.id), dur = telePoco() ? 0.5 : TELE_ANIM;
+  return t0 < 0 ? 1 : Math.max(0, Math.min(1, (performance.now() / 1000 - t0) / dur));
+}
+// Empieza el arrebato en esta pantalla: el haz que lo trajo se apaga (ya ganó) y el cuadro del duelo se corre mientras dura, para que se vea.
+function teleArrebatoEmpieza(el){
+  const due = teleDuenoDe(el), dueId = due ? ([...tokens.entries()].find(([, x]) => x === due) || [''])[0] : '';
+  for(const h of TELE_HACES.values()) if(!h.fin && (!dueId || h.a === dueId)) h.fin = {t: performance.now(), gano: true};
+  let corre = false;
+  try{ const ab = typeof Duelo !== 'undefined' && Duelo.abiertoId && Duelo.abiertoId(); if(ab && Duelo.apartar) corre = num(Duelo.apartar(ab, TELE_CORRE + TELE_ANIM * 1000 + 900)) > 0; }catch(e){}
+  if(corre) teleNace.set(el.id, (performance.now() + TELE_CORRE) / 1000);   // (arranca cuando el cuadro ya se corrió)
 }
 // El token de quien la tenía (armaDe = "fichaId|tipo").
 function teleDuenoDe(el){
@@ -81,61 +112,43 @@ function teleDuenoDe(el){
   for(const t of tokens.values()) if(t.fichaId === ref && (t.tipo === 'creep' ? 'creep' : 'pj') === (tipo || 'pj')) return t;
   return null;
 }
-// El halo y el hilo (lo llama armaDibujar, js/27, antes del círculo del arma). p = el centro del arma; R = su radio; z = el zoom.
-function teleDibujar(el, p, R, z){
-  const tele = teleDe(el);
-  if(!tele) return;
-  const ahora = performance.now() / 1000, mago = teleTokenDe(tele), k = teleProgreso(el);
-  ctx.save();
-  // El arrebato: la estela desde la mano de quien la tenía y el destello al llegar.
-  if(k < 1){
-    const due = teleDuenoDe(el), d0 = due ? hexCentro(due.col, due.fila) : p;
-    const e = 1 - Math.pow(1 - Math.min(1, k / 0.55), 3);   // (los primeros 0,8 s: el vuelo)
-    const x = d0.x + (p.x - d0.x) * e, y = d0.y + (p.y - d0.y) * e;
-    ctx.shadowColor = 'rgba(220,90,255,.95)'; ctx.shadowBlur = 24;
-    for(let i = 0; i < 18; i++){
-      const f = i / 18, ang = f * Math.PI * 5 + ahora * 8, r = R * 0.5 * (1 - f);
-      const px = d0.x + (x - d0.x) * f + Math.cos(ang) * r, py = d0.y + (y - d0.y) * f + Math.sin(ang) * r;
-      ctx.beginPath(); ctx.arc(px, py, (1.5 + 3 * f) / z, 0, Math.PI * 2);
-      ctx.fillStyle = i % 2 ? 'rgba(255,100,220,.8)' : 'rgba(180,110,255,.85)'; ctx.fill();
-    }
-    if(k > 0.5){   // el destello al llegar
-      const f = (k - 0.5) / 0.5;
-      ctx.beginPath(); ctx.arc(p.x, p.y, R * (1 + 2.2 * f), 0, Math.PI * 2);
-      ctx.lineWidth = (6 * (1 - f) + 1) / z; ctx.strokeStyle = `rgba(230,140,255,${0.9 * (1 - f)})`; ctx.stroke();
-    }
-    ctx.globalAlpha = Math.max(0, (k - 0.45) / 0.55);   // el halo y el hilo aparecen al llegar
+// ¿El arma se está arrebatando ahora? (armaDibujar no la dibuja en el piso: va arriba, en teleFxDibujar)
+function teleArrebatando(el){ return !!(el && el.arma && teleDe(el) && teleProgreso(el) < 1); }
+
+// Una curva suave de a a b: ondula hasta `amp` (se achica en las puntas), `ondas` ondas, corriendo con el tiempo. `hasta` (0–1): hasta dónde llega.
+function teleOnda(a, b, amp, ondas, ahora, fase, hasta){
+  const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, N = 48, fin = hasta === undefined ? 1 : hasta;
+  ctx.beginPath();
+  for(let i = 0; i <= N; i++){
+    const f = (i / N) * fin, env = Math.sin(Math.PI * Math.min(1, f / Math.max(0.001, fin)));
+    const o = Math.sin(f * Math.PI * 2 * ondas - ahora * 2.2 + (fase || 0)) * amp * env;
+    const x = a.x + dx * f + nx * o, y = a.y + dy * f + ny * o;
+    if(i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
   }
-  // El hilo de luz: del mago al arma, violáceo con un brillo magenta que corre.
-  if(mago){
-    const m = hexCentro(mago.col, mago.fila);
-    const g = ctx.createLinearGradient(m.x, m.y, p.x, p.y);
-    g.addColorStop(0, 'rgba(170,90,255,.75)'); g.addColorStop(1, 'rgba(255,80,210,.85)');
-    ctx.strokeStyle = g; ctx.lineWidth = 3 / z; ctx.shadowColor = 'rgba(220,90,255,.9)'; ctx.shadowBlur = 14;
-    ctx.setLineDash([10 / z, 7 / z]); ctx.lineDashOffset = -ahora * 40 / z;
-    ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(p.x, p.y); ctx.stroke(); ctx.setLineDash([]);
-    // dos hilos finos que se enroscan alrededor del principal
-    const dx = p.x - m.x, dy = p.y - m.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
-    for(const fase of [0, Math.PI]){
-      ctx.beginPath();
-      for(let i = 0; i <= 40; i++){
-        const f = i / 40, a = Math.sin(f * Math.PI * 6 - ahora * 5 + fase) * R * 0.22;
-        const x = m.x + dx * f + nx * a, y = m.y + dy * f + ny * a;
-        if(i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
-      }
-      ctx.lineWidth = 1.4 / z; ctx.strokeStyle = 'rgba(255,140,240,.55)'; ctx.stroke();
-    }
+}
+// El hilo de luz (el de control y el haz): violáceo con brillo magenta que corre, más dos hebras finas enroscadas.
+function teleHilo(m, p, R, z, ahora, hasta){
+  const g = ctx.createLinearGradient(m.x, m.y, p.x, p.y);
+  g.addColorStop(0, 'rgba(170,90,255,.8)'); g.addColorStop(1, 'rgba(255,80,210,.9)');
+  ctx.strokeStyle = g; ctx.lineWidth = 3 / z; ctx.shadowColor = 'rgba(220,90,255,.9)'; ctx.shadowBlur = 14;
+  ctx.setLineDash([10 / z, 7 / z]); ctx.lineDashOffset = -ahora * 40 / z;
+  teleOnda(m, p, R * 0.16, 1.5, ahora, 0, hasta); ctx.stroke(); ctx.setLineDash([]);
+  for(const fase of [0, Math.PI]){
+    teleOnda(m, p, R * 0.3, 3, ahora * 2.3, fase, hasta);
+    ctx.lineWidth = 1.4 / z; ctx.strokeStyle = 'rgba(255,140,240,.5)'; ctx.stroke();
   }
-  // El halo: un disco violáceo que late y espirales que giran alrededor del arma.
+}
+// La luz que envuelve algo (un token o el arma): espirales que giran. `k` (0–1): cuánto se armó.
+function teleEnvoltura(p, R, z, ahora, k, alfa){
+  ctx.save(); ctx.globalAlpha *= alfa === undefined ? 1 : alfa;
   ctx.shadowColor = 'rgba(180,90,255,.95)'; ctx.shadowBlur = 22;
-  const late = 0.5 + 0.5 * Math.sin(ahora * 3);
-  const rg = ctx.createRadialGradient(p.x, p.y, R * 0.6, p.x, p.y, R * (1.7 + 0.15 * late));
-  rg.addColorStop(0, 'rgba(160,80,255,.45)'); rg.addColorStop(1, 'rgba(160,80,255,0)');
-  ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(p.x, p.y, R * (1.7 + 0.15 * late), 0, Math.PI * 2); ctx.fill();
+  const rg = ctx.createRadialGradient(p.x, p.y, R * 0.95, p.x, p.y, R * 1.8);   // (un anillo: el centro queda sin teñir)
+  rg.addColorStop(0, `rgba(160,80,255,${0.4 * k})`); rg.addColorStop(1, 'rgba(160,80,255,0)');
+  ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(p.x, p.y, R * 1.8, 0, Math.PI * 2); ctx.arc(p.x, p.y, R * 0.95, 0, Math.PI * 2, true); ctx.fill();
   for(let b = 0; b < 3; b++){
     ctx.beginPath();
     for(let i = 0; i <= 30; i++){
-      const f = i / 30, ang = ahora * 2.2 + b * (Math.PI * 2 / 3) + f * Math.PI * 1.6, r = R * (1.05 + 0.55 * f);
+      const f = (i / 30) * k, ang = ahora * 2.2 + b * (Math.PI * 2 / 3) + f * Math.PI * 1.6, r = R * (1.05 + 0.55 * f);
       const x = p.x + Math.cos(ang) * r, y = p.y + Math.sin(ang) * r;
       if(i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
     }
@@ -143,6 +156,153 @@ function teleDibujar(el, p, R, z){
   }
   ctx.restore();
 }
+// El disco del arma (lo mismo que armaDibujar), en p con radio R.
+function teleDisco(el, p, R, z){
+  ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(28,24,26,.95)'; ctx.fill();
+  ctx.lineWidth = 3 / z; ctx.strokeStyle = '#C9C9C9'; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `700 ${R * 1.05}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", system-ui, sans-serif`;
+  ctx.fillStyle = '#EDE3D2'; ctx.fillText(iconoDeElemento(el), p.x, p.y + R * 0.06);
+}
+
+// En el piso (lo llama armaDibujar, js/27, antes del disco): el halo y el hilo hasta el mago. p = el centro del arma; R = su radio; z = el zoom.
+function teleDibujar(el, p, R, z){
+  const tele = teleDe(el);
+  if(!tele) return;
+  const ahora = performance.now() / 1000, mago = teleTokenDe(tele);
+  ctx.save();
+  if(mago) teleHilo(hexCentro(mago.col, mago.fila), p, R, z, ahora);
+  teleEnvoltura(p, R, z, ahora, 1);
+  ctx.restore();
+}
+
+// ---------- El haz y el final (los momentos sin tarjeta, js/16) ----------
+async function teleHazPublicar(deId, aId){
+  const datos = {de: String(deId), a: String(aId), clave: `${deId}-${Date.now().toString(36)}`};
+  let id = null;
+  try{ id = typeof momentoAbrir === 'function' ? await momentoAbrir({tipo: 'tele-haz', icono: '', titulo: '', estado: 'listo', datos}) : null; }
+  catch(err){ console.error('Telekinesis: no se pudo publicar el haz', err); }
+  if(!id) teleHazEmpezar(datos);
+  return datos.clave;
+}
+async function teleFinPublicar(clave, gano, dueloId){
+  const datos = {clave: String(clave), gano: !!gano, duelo: String(dueloId || '')};
+  let id = null;
+  try{ id = typeof momentoAbrir === 'function' ? await momentoAbrir({tipo: 'tele-fin', icono: '', titulo: '', estado: 'listo', datos}) : null; }
+  catch(err){ console.error('Telekinesis: no se pudo publicar el final', err); }
+  if(!id) teleFinEmpezar(datos);
+}
+const teleReciente = d => { const t = d.creado && d.creado.toMillis ? d.creado.toMillis() : Date.now(); return Date.now() - t < 20000; };
+function teleHazRecibido(id, d){ if(!d || !d.datos || teleVistos.has(id)) return; teleVistos.add(id); if(teleReciente(d)) teleHazEmpezar(d.datos); }
+function teleFinRecibido(id, d){ if(!d || !d.datos || teleVistos.has(id)) return; teleVistos.add(id); if(teleReciente(d)) teleFinEmpezar(d.datos); }
+function teleHazEmpezar(dt){
+  if(!dt || !dt.clave || TELE_HACES.has(dt.clave) || !tokens.get(dt.de) || !tokens.get(dt.a)) return;
+  TELE_HACES.set(dt.clave, {de: dt.de, a: dt.a, t0: performance.now(), fin: null});
+  pedirDibujo();
+}
+function teleFinEmpezar(dt){
+  const h = dt && TELE_HACES.get(dt.clave);
+  if(!h || h.fin) return;
+  // Falló: el haz espera a que se cierre el cuadro de ese duelo en esta pantalla («se cierra el duelo y el haz… se disuelve»; tope 40 s).
+  if(!dt.gano){ h.fin = {espera: performance.now(), duelo: String(dt.duelo || ''), gano: false}; pedirDibujo(); return; }
+  // Ganó: el cuadro del duelo se aparta un momento (vuelve solo) y el final arranca cuando ya se corrió.
+  let corre = false;
+  try{ const ab = typeof Duelo !== 'undefined' && Duelo.abiertoId && Duelo.abiertoId(); if(ab && Duelo.apartar) corre = num(Duelo.apartar(ab, TELE_CORRE + (dt.gano ? TELE_APAGA : TELE_DISUELVE) + 500)) > 0; }catch(e){}
+  h.fin = {t: performance.now() + (corre ? TELE_CORRE : 0), gano: !!dt.gano};
+  pedirDibujo();
+}
+// La pantalla de quien la usó mira el duelo hasta que termina y publica el final. (Tope: 5 minutos.)
+function teleVigilar(dueloId, clave){
+  if(!dueloId || !clave) return;
+  let listo = false, corte = null;
+  const parar = fbDb.doc(fbRutaCampana(`duelos/${dueloId}`)).onSnapshot(s => {
+    if(listo) return;
+    const d = s.exists ? s.data() : null;
+    if(!d || d.estado === 'cancelado' || d.estado === 'resuelto'){
+      listo = true; parar(); clearTimeout(corte);
+      teleFinPublicar(clave, !!(d && d.estado === 'resuelto' && (d.resultado === 'pego' || d.resultado === 'mitad')), dueloId);
+    }
+  }, () => {});
+  corte = setTimeout(() => { if(!listo){ listo = true; parar(); teleFinPublicar(clave, false, dueloId); } }, 300000);
+}
+// Lo llama js/13 justo antes de crear el duelo de la Telekinesis: publica el haz y espera a que llegue. → la clave (para teleVigilar).
+async function teleAntesDelDuelo(deId, aId){
+  const clave = await teleHazPublicar(deId, aId);
+  await new Promise(r => setTimeout(r, telePoco() ? 300 : TELE_HAZ_ESPERA));
+  return clave;
+}
+
+// La capa de arriba de los tokens (js/05): los haces y los arrebatos en curso. → true si sigue animando.
+function teleFxDibujar(z){
+  const ahora = performance.now(), s = ahora / 1000, R = HEX * 0.62;
+  let sigue = false;
+  ctx.save();
+  // 1) Los haces.
+  for(const [clave, h] of TELE_HACES){
+    const de = tokens.get(h.de), a = tokens.get(h.a);
+    const ms = ahora - h.t0;
+    if(h.fin && h.fin.espera){   // falló: se disuelve cuando el cuadro de su duelo ya no está a la vista acá
+      let abierto = false;
+      try{ const ab = typeof Duelo !== 'undefined' && Duelo.abiertoId && Duelo.abiertoId(); abierto = !!ab && (!h.fin.duelo || ab === h.fin.duelo) && !(document.getElementById('duelo-fondo') || {classList: {contains: () => true}}).classList.contains('min'); }catch(e){}
+      if(!abierto || ahora - h.fin.espera > 40000) h.fin = {t: ahora + 150, gano: false};
+    }
+    const finMs = h.fin && !h.fin.espera ? Math.max(0, ahora - h.fin.t) : 0;
+    if(!de || !a || ms > 330000 || (h.fin && !h.fin.espera && finMs > (h.fin.gano ? TELE_APAGA : TELE_DISUELVE))){ TELE_HACES.delete(clave); continue; }
+    sigue = true;
+    const m = hexCentro(de.col, de.fila), p = hexCentro(a.col, a.fila);
+    const llega = Math.min(1, ms / TELE_HAZ_VIAJE), env = Math.max(0, Math.min(1, (ms - TELE_HAZ_VIAJE) / TELE_HAZ_ENVUELVE));
+    const alfa = !h.fin || h.fin.espera ? 1 : h.fin.gano ? 1 - finMs / TELE_APAGA : Math.max(0, 1 - finMs / (TELE_DISUELVE * 0.6));
+    ctx.save(); ctx.globalAlpha = Math.max(0, alfa); ctx.globalCompositeOperation = 'lighter';
+    teleHilo(m, p, R, z, s, llega);
+    if(llega < 1){   // la punta del haz: un destello que viaja
+      const q = {x: m.x + (p.x - m.x) * llega, y: m.y + (p.y - m.y) * llega};
+      const rg = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, R * 0.6);
+      rg.addColorStop(0, 'rgba(255,220,255,.95)'); rg.addColorStop(1, 'rgba(220,90,255,0)');
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(q.x, q.y, R * 0.6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    if(env > 0){ ctx.save(); ctx.globalAlpha = Math.max(0, alfa); teleEnvoltura(p, HEX * 0.72, z, s, env); ctx.restore(); }
+    // Falló: se deshace en chispas a lo largo del hilo y alrededor del objetivo.
+    if(h.fin && !h.fin.gano && !h.fin.espera){
+      const u = finMs / TELE_DISUELVE, az = lanzaAzarTele(clave);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for(let i = 0; i < 70; i++){
+        const enHilo = i < 40, f = az(), ang = az() * Math.PI * 2, vel = 0.4 + az() * 0.8;
+        const base = enHilo ? {x: m.x + (p.x - m.x) * f, y: m.y + (p.y - m.y) * f} : {x: p.x + Math.cos(ang) * HEX * 0.75, y: p.y + Math.sin(ang) * HEX * 0.75};
+        const x = base.x + Math.cos(ang) * R * 1.1 * u * vel, y = base.y + Math.sin(ang) * R * 1.1 * u * vel - R * 0.5 * u;
+        ctx.globalAlpha = Math.max(0, (1 - u) * (0.5 + 0.5 * az()));
+        ctx.fillStyle = i % 3 ? 'rgba(190,120,255,1)' : 'rgba(255,110,220,1)';
+        ctx.beginPath(); ctx.arc(x, y, (1.2 + 2.4 * (1 - u)) / z, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+  // 2) Los arrebatos: el arma nace en el centro de quien la tenía (lo tapa), envuelta en luz, y se desliza a su casilla.
+  for(const el of elementos.values()){
+    if(!teleArrebatando(el) || !el.origen) continue;
+    sigue = true;
+    const k = teleProgreso(el), due = teleDuenoDe(el);
+    const o = due ? hexCentro(due.col, due.fila) : hexCentro(el.origen.col, el.origen.fila), p = hexCentro(el.origen.col, el.origen.fila);
+    const crece = Math.min(1, k / 0.25), desliza = Math.max(0, (k - 0.5) / 0.5), e = 1 - Math.pow(1 - desliza, 3);
+    const q = {x: o.x + (p.x - o.x) * e, y: o.y + (p.y - o.y) * e};
+    const Rq = R * (0.2 + 0.95 * (1 - Math.pow(1 - crece, 2))) * (1.15 - 0.15 * e);   // grande (tapa al token) → su tamaño de siempre
+    if(crece < 1){   // el destello al nacer
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.beginPath(); ctx.arc(o.x, o.y, R * (0.6 + 1.6 * crece), 0, Math.PI * 2);
+      ctx.lineWidth = (6 * (1 - crece) + 1) / z; ctx.strokeStyle = `rgba(230,140,255,${0.9 * (1 - crece)})`; ctx.stroke();
+      ctx.restore();
+    }
+    teleEnvoltura(q, Rq, z, s, Math.min(1, k / 0.35));
+    const mago = teleTokenDe(teleDe(el));
+    if(mago && k > 0.75){ ctx.save(); ctx.globalAlpha = (k - 0.75) / 0.25; teleHilo(hexCentro(mago.col, mago.fila), q, R, z, s); ctx.restore(); }
+    ctx.save(); teleDisco(el, q, Rq, z); ctx.restore();
+  }
+  ctx.restore();
+  return sigue;
+}
+// Un número pseudoazar estable por clave (las chispas salen igual en todas las pantallas).
+function lanzaAzarTele(clave){ let x = 0; for(const ch of String(clave)) x = (x * 31 + ch.charCodeAt(0)) | 0; x = x || 7; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 10000) / 10000; }; }
 
 /* ---------- 🔮 Etapa 2 (dueño, 2026-12-01, P438): moverla y atacar con ella ----------
    Quien maneja al mago (su jugador; el GM, si es un creep) toca el arma flotando y elige:

@@ -1272,8 +1272,11 @@ function dueloElegirObjetivoMapa(msg){
       try{ presa = presaContra(mio, t); }catch(err){ console.error('No se pudo ver la presa:', err); }   // 🎯 el defensor está señalado: +2 al daño
       let estandarte = null;
       try{ estandarte = typeof estandarteBonus === 'function' ? estandarteBonus(mio, yo) : null; }catch(err){ console.error('No se pudo ver el estandarte:', err); }   // 🚩 bajo el estandarte de un aliado (js/73)
+      // 🔮 La Telekinesis (js/147, 2026-12-01): el haz va del mago al objetivo y lo envuelve; recién ahí se abre el duelo, y al terminar se ve el final.
+      let teleClave = null;
+      if(typeof teleEsHab === 'function' && ataqueFinal && teleEsHab(ataqueFinal.hab) && mio){ try{ teleClave = await teleAntesDelDuelo(mio.id, t.id); }catch(err){ console.error('Telekinesis: el haz', err); } }
       Duelo.crear({yo, ataque: ataqueFinal, ...(msg.barridoOculto ? {grupo: msg.barridoOculto} : {}), espalda, espaldaPdg, ...(carancho ? {carancho} : {}), embestida, quieto, ...(quietoNo ? {quietoNo} : {}), primeraSangre, tiro, flecha, miedo, ...(malviaje ? {malviaje} : {}), presa, ...(estandarte ? {estandarte} : {})}, {id: t.id, nombre: nombreDe(t), tipo: t.tipo, fichaId: t.fichaId, duenoUid: t.duenoUid}, mio ? mio.id : '')
-        .then(id => { if(msg.alDuelo) msg.alDuelo(id); })   // 🌀 el Barrido espera que se resuelva para pasar al siguiente (js/108)
+        .then(id => { if(teleClave && typeof teleVigilar === 'function') teleVigilar(id, teleClave); if(msg.alDuelo) msg.alDuelo(id); })   // 🌀 el Barrido espera que se resuelva para pasar al siguiente (js/108)
         .catch(err => { console.error('No se pudo abrir el duelo:', err); toast(err && err.code === 'permission-denied' ? 'No se pudo: faltan publicar las reglas nuevas de Firestore (duelos)' : 'No se pudo abrir el duelo: ' + String((err && err.message) || err).slice(0, 120)); if(msg.alSaltear) msg.alSaltear(); });
     };
     if(msg.barridoObjetivo){

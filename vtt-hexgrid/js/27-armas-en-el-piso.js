@@ -178,6 +178,7 @@ function iconoDeArmaDe(t, itemId, itemNombre){
 // hexagonales), con el 🗡️ adentro; su nombre sale en el cartel de arriba a la derecha al seleccionarla, como el de un token (js/10
 // elementoQueEs). La dibuja js/05, con el resto de los elementos.
 function armaDibujar(el, z, sel){
+  if(typeof teleArrebatando === 'function' && teleArrebatando(el)) return;   // 🔮 se está arrebatando: va arriba de los tokens (js/147, teleFxDibujar)
   const p = hexCentro(el.origen.col, el.origen.fila), R = HEX * 0.62;
   ctx.save();
   if(sel){   // seleccionado: el contorno punteado de siempre (2026-11-27)

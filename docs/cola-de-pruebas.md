@@ -4538,6 +4538,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
     ataque del arma (el primero del turno Tipo ÷ 2) y 1 SP por No2. Un escudo o un orbe no atacan. Probado con clics: Blanco J1 ataca con el Hacha
     flotando al Warrior (PdG.Esp 7 contra Evasión 3, daño 6 − Defensa 5 = 1 a la vida; pagó 4 No2 y 4 SP). Moverla desde el jugador necesita la
     regla nueva de `elementos` (🔮 Telekinesis, en `firebase/firestore.rules`): **⬜ el dueño la pega** y se prueba mover desde J1.
+  - **✅ La animación, corregida (2026-12-01, dueño):** el hilo ondula (suave); al elegir el objetivo, un haz va del mago al objetivo y lo envuelve en
+    luz, y recién ahí se abre el duelo (momento `tele-haz`, js/13 espera); al terminar (`tele-fin`, lo publica la pantalla de quien la usó): si falló,
+    el haz se deshace en chispas a lo largo del hilo y alrededor del objetivo; si ganó, el arma nace en el centro de quien la tenía (lo tapa),
+    envuelta en luz, y se desliza a la casilla de al lado (se dibuja arriba de los tokens mientras dura).
   - **⬜ El Bloqueo** contra el arma flotando todavía no entra en ese duelo (es de habilidad: Evasión o Parry); por ahora, ✋ a mano.
   - **⬜ Etapa 3:** recuperarla (PdG y después Fuerza contra el Especial del mago), conservarla (1 SP al empezar cada turno del mago) y que caiga con
     Stun o si el mago cae.

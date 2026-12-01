@@ -852,7 +852,7 @@ const Mensajes = (() => {
       <button type="button" class="msj-todos">Marcar a todos</button>
       <div class="msj-grupo-nombre" hidden><div class="msj-nota">👥 <b>Chat de grupo:</b> las respuestas les llegan a todos los que marcaste. <span class="msj-grupo-ya"></span></div>
         <input type="text" class="msj-grupo-in" maxlength="40" placeholder="Nombre del chat (opcional, p. ej. «Los del plan»)"></div>
-      <textarea maxlength="${TEXTO_MAX}" placeholder="Escribí el mensaje… (Ctrl+Enter para mandarlo)">${e((o && o.texto) || '')}</textarea>
+      <textarea maxlength="${TEXTO_MAX}" placeholder="Escribí el mensaje… (Enter lo manda, Shift+Enter baja de renglón)">${e((o && o.texto) || '')}</textarea>
       <div class="msj-cuenta"></div>
       <footer><button type="button" class="msj-btn no">Cancelar</button><button type="button" class="msj-btn si">🕊️ Enviar</button></footer></div>`;
     const pintar = () => {
@@ -910,7 +910,8 @@ const Mensajes = (() => {
       }
       else cuenta();
     };
-    v.querySelector('textarea').addEventListener('keydown', ev => { if(ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)){ ev.preventDefault(); mandar(); } });
+    // (dueño, 2026-12-01: «al apretar enter baja de línea. quisiera que se enviara directo con enter»): Enter manda; Shift+Enter baja de renglón.
+    v.querySelector('textarea').addEventListener('keydown', ev => { if(ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing){ ev.preventDefault(); mandar(); } });
     v.addEventListener('click', ev => {
       if(ev.target === v || ev.target.closest('.msj-x, .no')){ cerrarVentana(v); if(abierta === v) abierta = null; return; }
       if(ev.target.closest('.msj-todos')){

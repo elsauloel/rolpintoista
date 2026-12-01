@@ -4286,6 +4286,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   debería poder permitir tirar por los que faltan»): achicada, la tabla de turnos muestra «⚔ Ver la tirada de iniciativa» (la vuelve a abrir); al GM,
   mientras falte alguien, «🎲 Tirar por los que faltan» (`arranqueTirarPorFaltan`: la tirada de siempre de cada personaje e invocación que falta, a la
   Mesa como «(la tiró el GM)»). Probado con clics (Jugador 1 la achicó y la reabrió; el GM tiró por los cinco que faltaban).
+- **✅ hecho (2026-12-01) — 🕊️ En la ventana de «Mensaje secreto», Enter manda** (dueño: «al apretar enter baja de línea. quisiera que se enviara
+  directo con enter»): Enter manda (antes era Ctrl+Enter) y Shift+Enter baja de renglón, como en la caja de responder (`comun/mensajes.js`, `abrirMandar`).
+  Probado con clics (Jugador 1 le mandó un secreto al GM con Enter; Shift+Enter dejó la segunda línea).
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

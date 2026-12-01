@@ -3625,9 +3625,13 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   al ponerse (P161): 50 → 40 (muro) → 38; al turno siguiente 38 → 36 → 26, sin doble Quemadura. Lo que queda para decidir (el escondido que descubren
   por la espalda sin moverse; si el chip debería decir «2/turno»): **P427**. Prueba automática nueva; 1347 en verde. Mapa restaurado.
 
-- **⬜ en cola — Probar: 😵 el Mareo de invocación que se va sin que la invocación juegue** (2026-11-24, ajustado por P327): con una invocación
+- **✅ hecho (2026-12-01) — Probar: 😵 el Mareo de invocación que se va sin que la invocación juegue** (2026-11-24, ajustado por P327): con una invocación
   mareada, ✕ a la invocación en el orden (o Limpiar) → a los ~3 s se le va el mareo, con la línea en la Mesa; y con ⏭ Pasar de ronda o caída, cuando
   su turno pasa sin jugar. No se probó con clics (sí el caso normal y el de «saca más que su invocador»).
+  **Probado con clics** en «Prueba · General» (GM; la Abeja de prueba entrando al orden con su tirada, como al invocarla), con el salteo automático del
+  primer turno (2026-11-30) ya puesto: (1) ✕ sacarla del orden → a los pocos segundos «😵 Abeja de prueba ya no está mareada: salió del orden de
+  turnos»; (2) ⏭ Pasar de ronda antes de su turno → «… terminó su primer turno» (ronda 2, sin mareo); (3) cae antes de su turno → el mareo se va con
+  la caída («💀 Abeja de prueba cayó: se le fue 1 estado (Mareo de invocación)») y ▶ Siguiente la saltea. En los tres, una sola línea en la Mesa.
 
 - **⬜ en cola — Probar: ➕ Sumar al orden a mano una invocación y un personaje con «🎲 Tirar su Iniciativa», y un token oculto** (2026-11-24, P291):
   con clics se probaron el tótem y el Cofre con el número escrito y Blanco creep tirando. Falta: una invocación (sin Mareo) y un personaje con

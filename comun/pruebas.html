@@ -61,7 +61,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-combate.js?v=20261129ataqhab"></script>
 <script src="estados-presets.js?v=20261126tope"></script>
 <script src="estados-aplicar.js?v=20261126tope"></script>
-<script src="estado-corto.js?v=20261126entera"></script>
+<script src="estado-corto.js?v=20261201p353"></script>
 <script src="recibidos.js?v=20261126tope"></script>
 <script src="dar-jugador.js?v=20261128silelem"></script>
 <script src="tokens-auto.js"></script>
@@ -14286,6 +14286,18 @@ grupo('🛡 P352: la Armadura rota de las piezas de un personaje (estado derivad
   prueba('js/88: los derivados no se muestran, salvo los de un área, el Sobrepeso y la Armadura rota', async () => {
     const t88 = await fetch('../vtt-hexgrid/js/88-iconos-estados.js', {cache: 'no-store'}).then(r => r.text());
     cierto(/e\.derivado && !e\.area && e\.nombre !== 'Sobrepeso' && e\.nombre !== 'Armadura rota'/.test(t88));
+  });
+})();
+
+/* ---------- ❤ P353: la Vida extra de otro dice «su máximo» (2026-12-01) ---------- */
+grupo('❤ P353: la Vida extra propia dice «tu máximo»; la de otro, «su máximo»');
+(() => {
+  prueba('EstadoCorto con o.ajeno; el mapa marca ajeno a lo que no es tuyo', async () => {
+    const e = {nombre: 'Vida extra', excedente: true, escudo: 5};
+    igual([EstadoCorto.globo(e, {}).efecto, EstadoCorto.globo(e, {ajeno: true}).efecto, EstadoCorto.globo({nombre: 'Vida extra', excedente: true}, {ajeno: true}).efecto],
+      ['+5 de vida por encima de tu máximo', '+5 de vida por encima de su máximo', 'Vida por encima de su máximo']);
+    const t30 = await fetch('../vtt-hexgrid/js/30-hover-estados.js', {cache: 'no-store'}).then(r => r.text());
+    cierto(/ajeno: !mio,/.test(t30) && /t\.duenoUid === fbUsuario\.uid \|\| r\.control === fbUsuario\.uid/.test(t30));
   });
 })();
 

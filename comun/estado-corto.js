@@ -141,7 +141,9 @@ const EstadoCorto = (() => {
     }
     if(esVidaExtra(e)){
       const v = e.escudo !== undefined && e.escudo !== null ? e.escudo : e.escudoMagicoActual !== undefined ? e.escudoMagicoActual : e.excedenteVida ? e.escudoMagico : undefined;
-      return v !== undefined && v !== null ? `+${f(v)} de vida por encima de tu máximo${e.tope ? ' (tope ' + f(e.tope) + ')' : ''}` : VE_CORTO;
+      // (P353, dueño, 2026-11-26) la de otro (o.ajeno): «su máximo»; la propia, «tu máximo».
+      const de = o && o.ajeno ? 'su' : 'tu';
+      return v !== undefined && v !== null ? `+${f(v)} de vida por encima de ${de} máximo${e.tope ? ' (tope ' + f(e.tope) + ')' : ''}` : VE_CORTO.replace('tu máximo', de + ' máximo');
     }
     const vt = vidaTurno(e), st = n(e.stacks);
     const escudo = e.escudo !== undefined && e.escudo !== null ? (e.excedente ? `Vida extra +${f(e.escudo)}${e.tope ? ' (tope ' + f(e.tope) + ')' : ''}` : `Escudo ${f(e.escudo)}${e.escudoMax !== undefined ? '/' + f(e.escudoMax) : ''}`) : '';

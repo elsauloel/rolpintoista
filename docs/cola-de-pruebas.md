@@ -3814,7 +3814,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   que requieren que vayas ahí»). Pensar qué cosas (duelos esperando al GM, momentos pendientes, zonas por tirar…) y cómo avisarlas; conversarlo antes.
   Contado al dueño (2026-11-26): ejemplos de avisos (duelo esperando al GM, turno de un creep, zona o trampa por tirar, un jugador que pide algo, un
   creep caído) y formas (cartelito con «Ir al mapa», numerito rojo, sonido opcional); recomendado dejarlo para cuando juegue sesiones reales con GM Tools.
-- **⬜ en cola — ❤ Vida extra de otro: «por encima de su máximo» (P353 decidida)** (dueño, 2026-11-26): cuando se mira la Vida extra de otro
+- **✅ hecho (2026-12-01; probado desde las pantallas de J1, J2 y el GM) — ❤ Vida extra de otro: «por encima de su máximo» (P353 decidida)** (dueño, 2026-11-26): cuando se mira la Vida extra de otro
   (otro jugador, un creep, una invocación ajena), la frase dice «su máximo»; la propia sigue «tu máximo» (ventana ◎, globo del iconito y del token).
 - **⬜ en cola — 📋 Achicar la lista de «+ Estado» a los estados del core del juego** (dueño, 2026-11-26): «revisar los estados alterados que
   aparecen en el menú cuando uno pone más estado y filtrar los que son más redundantes, los que son un estado que se usa solamente por un ítem o un

@@ -51,7 +51,9 @@ function estadoCortoOpc(t){
   // (el id guardado puede ser el del token o el de su ficha / creep) → [id del token, token]
   const tokDe = id => !id ? null : tokens.has(id) ? [id, tokens.get(id)] : ([...tokens.entries()].find(([, x]) => x && x.fichaId === id) || null);
   const vistos = new Set((typeof disposicion !== 'undefined' ? disposicion : []).map(d => d.id));
-  return {sobre: num(r.sobre), sobreCuenta: r.sobreCuenta || null,
+  // ❤ P353: ¿es tuyo? (tu personaje o tu invocación, o uno que controlás) → «tu máximo»; de otro (otro jugador, un creep, una invocación ajena) → «su».
+  const mio = !!(t && t.tipo === 'pj' && fbUsuario && (t.duenoUid === fbUsuario.uid || r.control === fbUsuario.uid));
+  return {sobre: num(r.sobre), sobreCuenta: r.sobreCuenta || null, ajeno: !mio,
     nombreDe: id => { const x = tokDe(id); return x ? nombreDe(x[1]) : ''; },
     oculto: id => { if(soyGM) return false; const x = tokDe(id); return !!(x && !vistos.has(x[0])); }};
 }

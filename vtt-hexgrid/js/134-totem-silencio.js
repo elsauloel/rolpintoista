@@ -76,9 +76,13 @@ async function totemSilPoner(id, t, nom){
   const spec = {nombre: 'Silencio', permanente: true, hasta: TOTEM_HASTA, turnos: 0};
   const quien = nombreDe(t);
   let res = '';
+  // 🐞 (2026-12-01, probado con el mapa del jugador abierto en dos pestañas) Guardar puede tardar varios segundos: justo antes de escribir se vuelve
+  // a mirar con el token de AHORA (no el de cuando empezó) si sigue adentro del aura; si ya salió, no se pone.
+  const sigue = () => { const ya = tokens.get(id); return !!ya && !!totemSilQueCubre(ya); };
   if(t.tipo === 'creep'){
     await modificarCreep(t.fichaId, sc => {
       sc.estados = Array.isArray(sc.estados) ? sc.estados : [];
+      if(!sigue()){ res = ''; return; }
       if(sc.estados.some(totemSilEsSilencio)){ res = 'ya'; return; }
       const inm = Combatiente.inmunidad(sc.estados, totemSilNuevo());
       if(inm){ res = 'inmune:' + inm; return; }
@@ -96,6 +100,7 @@ async function totemSilPoner(id, t, nom){
         inv.estados = Array.isArray(inv.estados) ? inv.estados : [];
         lista = inv.estados;
       }else{ S.efectos = Array.isArray(S.efectos) ? S.efectos : []; lista = S.efectos; }
+      if(!sigue()){ res = ''; return false; }
       if(lista.some(totemSilEsSilencio)){ res = 'ya'; return false; }
       const todos = !invId && typeof FichaResumen !== 'undefined' ? FichaResumen.estadosTodos(S) : lista;   // (también lo que dan las pasivas y el equipo)
       const inm = Combatiente.inmunidad(totemSilConMarcas(todos), totemSilNuevo());
@@ -115,10 +120,13 @@ async function totemSilPoner(id, t, nom){
 async function totemSilSacar(id, t, motivo){
   let hubo = false;
   const filtrar = lista => { const q = (lista || []).filter(e => !totemSilEsDelTotem(e)); hubo = q.length !== (lista || []).length; return q; };
-  if(t.tipo === 'creep') await modificarCreep(t.fichaId, sc => { sc.estados = filtrar(sc.estados); });
+  // 🐞 (2026-12-01) Lo mismo al sacarlo: si con el token de ahora sigue (o volvió a quedar) adentro de un aura, no se saca.
+  const adentro = () => { const ya = tokens.get(id); return !!ya && !tokenFueraDeCombate(ya) && !!totemSilQueCubre(ya); };
+  if(t.tipo === 'creep') await modificarCreep(t.fichaId, sc => { if(adentro()) return; sc.estados = filtrar(sc.estados); });
   else{
     const [base, invId] = String(t.fichaId).split(SEP_INVOCACION);
     await editarPersonajeMapa(base, S => {
+      if(adentro()) return false;
       if(invId){ const inv = (S.invocaciones || []).find(x => x && x.id === invId); if(!inv) return false; inv.estados = filtrar(inv.estados); }
       else S.efectos = filtrar(S.efectos);
       return hubo;
@@ -140,6 +148,7 @@ async function totemSilUno(id, t){
   if(quiere === delTotem) return;
   const ahora = Date.now();
   if(ahora - num(totemSilPend.get(id)) < TOTEM_SIL_ESPERA_MS) return;
+  if(!totemSilReservar(id)) return;   // otra pestaña de este navegador ya lo está haciendo
   if(quiere){
     const inm = totemSilInmunidad(t, est);
     if(inm){
@@ -160,14 +169,27 @@ async function totemSilUno(id, t){
     await totemSilSacar(id, t, tokenFueraDeCombate(t) ? 'caido' : totemSilHayTotem(t) ? 'salio' : 'sinTotem');   // (☠ al caer ya se le fue con los demás: por las dudas)
   }
 }
+/* 🐞 (2026-12-01) El mapa abierto en dos pestañas del mismo navegador: las dos son «quien lo maneja» y lo hacían a la vez (la línea de la Mesa salía
+   dos veces). Antes de pedir, la pestaña reserva ese token un rato (localStorage, que comparten); si otra lo reservó hace poco, lo deja. */
+const totemSilPestana = Math.random().toString(36).slice(2, 10);
+function totemSilReservar(id){
+  try{
+    const k = 'totemSil:' + id, ahora = Date.now();
+    const r = JSON.parse(localStorage.getItem(k) || 'null');
+    if(r && r.p !== totemSilPestana && ahora - num(r.t) < TOTEM_SIL_ESPERA_MS * 3) return false;
+    localStorage.setItem(k, JSON.stringify({p: totemSilPestana, t: ahora}));
+    return true;
+  }catch(err){ return true; }
+}
 let totemSilCorriendo = false;
 async function totemSilRevisar(){
   if(totemSilCorriendo || !fbUsuario || typeof tokens === 'undefined' || !tokens.size) return;
   if(Date.now() - totemSilDesde < 5000) return;   // que lleguen primero los tokens, las fichas y los creeps
   totemSilCorriendo = true;
   try{
-    for(const [id, t] of [...tokens.entries()]){
-      if(!totemSilManejo(t)) continue;
+    for(const id of [...tokens.keys()]){
+      const t = tokens.get(id);   // (🐞 2026-12-01: el de ahora; un guardado anterior puede haber tardado y el token haberse movido)
+      if(!t || !totemSilManejo(t)) continue;
       try{ await totemSilUno(id, t); }catch(err){ console.error('El Silencio del tótem:', err); }
     }
   }finally{ totemSilCorriendo = false; }

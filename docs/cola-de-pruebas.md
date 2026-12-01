@@ -3398,9 +3398,18 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   De paso: «PdG contra Evasión o Parry» (texto de una habilidad) ya no se subraya como el stat «PdG Contra». SP, No2, HP y Dmg no tienen globo
   (se dan por sabidos). Visto con clics en el Ver de una habilidad de un creep (antes/después). Prueba nueva en `comun/pruebas.html`.
 
-- **⬜ en cola — Probar: 🤐 el Silencio del Tótem en una invocación y con 🎮 el control** (2026-11-24): con clics se probó solo con el personaje del
+- **✅ hecho (2026-12-01) — Probar: 🤐 el Silencio del Tótem en una invocación y con 🎮 el control** (2026-11-24): con clics se probó solo con el personaje del
   Jugador 1. Falta: una invocación que entra al aura (lo pone la pantalla de su dueño), un personaje que el GM maneja con 🎮 el control (lo pone la
   pantalla del GM, no la del jugador) y el Jugador 1 con el mapa abierto en dos pestañas (que no quede doble).
+  **Probado con clics** en «Prueba · General» (GM y Jugador 1; el tótem lo clavó el Debuffer · Maldito): (1) la Abeja de prueba (invocación de
+  Jugador 1) entra al aura → Silencio puesto por la pantalla de su dueño, una línea; al salir, se le va. (2) Blanco J3 con 🎮 el control del GM (sin
+  la pantalla de Jugador 3 abierta) → lo pone y lo saca la pantalla del GM. (3) Jugador 1 con el mapa en dos pestañas: **se encontró un error** —el
+  Silencio de Blanco J1 se iba y volvía estando quieto adentro, y la línea de la Abeja salía dos veces—: un guardado tarda varios segundos y la
+  pantalla seguía con el lugar del token de antes. **Arreglado** (`vtt-hexgrid/js/134-totem-silencio.js`): justo antes de escribir se vuelve a
+  mirar el token de ahora (si ya salió no se pone; si sigue adentro no se saca), el repaso usa siempre el token de ahora y una pestaña reserva el
+  token (localStorage) para que las otras del mismo navegador no lo hagan a la vez. Vuelto a probar: con dos pestañas, una línea por cada entrada y
+  salida y el estado siempre bien. Queda un detalle chico: el mismo jugador con el mapa abierto en **dos compus distintas** a la vez puede ver la
+  línea de la Mesa dos veces (el estado queda bien).
 
 - **✅ hecho (2026-11-24) — 🙈 Los talismanes de quien lanza un área delatan al escondido** (2026-11-24, de la prueba del golpe que no lo delata; P320):
   cuando un área le pega a alguien que el bando que la lanzó no ve, lo que hacen los talismanes de quien la lanzó al aplicar el daño

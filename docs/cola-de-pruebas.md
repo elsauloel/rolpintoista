@@ -4300,6 +4300,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **✅ hecho (2026-12-01) — 🕊️ En la ventana de «Mensaje secreto», Enter manda** (dueño: «al apretar enter baja de línea. quisiera que se enviara
   directo con enter»): Enter manda (antes era Ctrl+Enter) y Shift+Enter baja de renglón, como en la caja de responder (`comun/mensajes.js`, `abrirMandar`).
   Probado con clics (Jugador 1 le mandó un secreto al GM con Enter; Shift+Enter dejó la segunda línea).
+- **✅ hecho (2026-12-01) — 🎮 El joystick del control, a la vista** (dueño: «cuando el gm selecciona un token de un jugador, el botón de controlarlo,
+  el joystick, debería aparecer visible en este mismo menú»): en la barra flotante de arriba del mapa (al lado del 👁), mientras el GM tiene seleccionado
+  el token de un personaje o de su invocación: 🎮 toma el control (con la pregunta de siempre) y, resaltado, lo devuelve (`renderControlBoton`,
+  `vtt-hexgrid/js/02-modo-niebla-sigilo.js`; sigue también en el menú de los lentes). Probado con clics (Blanco J1: tomar y devolver; con un creep no aparece).
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

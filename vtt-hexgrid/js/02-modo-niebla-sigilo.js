@@ -453,6 +453,24 @@ function renderLentesControl(){
     : `<button type="button" class="btn chico" id="lentes-control-btn" style="width:100%" title="Lo usás como si fueras su jugador (Botonera, duelos, habilidades, token, Mantenimiento). Su jugador queda en solo lectura hasta que se lo devuelvas.">🎮 Tomar el control de ${esc(nombre)}</button>`;
   $('#lentes-control-btn').onclick = () => mapaCambiarControl(fichaId, nombre, !lo);
 }
+/* 🎮 El joystick a la vista (dueño, 2026-12-01: «cuando el gm selecciona un token de un jugador, el botón de controlarlo, el joystick, debería
+   aparecer visible en este mismo menú»): en la barra flotante de arriba, al lado del 👁, mientras el GM tiene seleccionado el token de un personaje
+   (o una invocación: el control es de su personaje). Resaltado si ya lo controla: el mismo botón lo devuelve. */
+function renderControlBoton(){
+  const b = document.getElementById('btn-control');
+  if(!b) return;
+  const t = soyGM && seleccion ? tokens.get(seleccion) : null;
+  const fichaId = t && t.tipo === 'pj' && t.fichaId ? String(t.fichaId).split(SEP_INVOCACION)[0] : '';
+  const f = fichaId ? fichasPub.get(fichaId) : null;
+  if(!f){ if(!b.hidden) b.hidden = true; return; }
+  const nombre = f.nombre || (f.resumen && f.resumen.nombre) || 'el personaje', lo = controloFicha(fichaId);
+  const tit = lo ? `↩ Devolverle el control de ${nombre} a su jugador` : `🎮 Tomar el control de ${nombre} (lo usás como si fueras su jugador)`;
+  b.hidden = false;
+  if(b.title !== tit) b.title = tit;
+  b.classList.toggle('activo', !!lo);
+  b.onclick = () => mapaCambiarControl(fichaId, nombre, !lo);
+}
+setInterval(renderControlBoton, 400);
 async function mapaCambiarControl(fichaId, nombre, tomar){
   if(!soyGM || !fbDb) return;
   // El cartel del juego, no un confirm() nativo (2026-10-09).

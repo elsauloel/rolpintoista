@@ -3493,9 +3493,14 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   contestó con `/r`, y Jugador 1 le escribió a todo el grupo; se vio en el aviso flotante, la Crónica, la Mesa, la conversación y la lista de las dos
   pantallas (los mensajes de prueba se borraron después). Pruebas automáticas: 1262 en verde.
 
-- **⬜ en cola — Probar: 🥷 el aviso «Seguís escondido» con una zona, una trampa y un creep escondido** (2026-11-24): con clics se probó solo un
+- **✅ hecho (2026-12-01) — Probar: 🥷 el aviso «Seguís escondido» con una zona, una trampa y un creep escondido** (2026-11-24): con clics se probó solo un
   área (la Nova arcana) contra un personaje. Falta: una zona que pega poco (al entrar y en el Mantenimiento), una trampa, un creep escondido (el
   cartel le tiene que salir al GM) y un personaje con 🎮 el control del GM (le sale al GM, no al jugador).
+  **Probado con clics** en «Prueba · General» (GM y Jugador 1), con zonas que pegan 1 fijo y una trampa de 1: (1) una zona del Debuffer sobre Blanco
+  J1 en Sigilo (Sigilo 6) → «🥷 Seguís escondido» solo en la pantalla de Jugador 1; (2) Blanco J3 en Sigilo con 🎮 el control del GM → el aviso le sale
+  al GM, no al jugador; (3) una zona de Blanco J2 sobre el Liviano · Sangrador escondido (Sigilo 8) → «Liviano · Sangrador sigue escondido» solo al
+  GM; (4) una trampa (el GM tira el daño, Jugador 1 lo aplica) → el aviso le sale a Jugador 1 al cerrar el cartel de la trampa. En los cuatro siguió
+  en Sigilo y nadie más vio el aviso. Lo único que quedó sin probar con clics es la zona en el Mantenimiento (usa el mismo camino que al entrar).
 
 - **✅ hecho (2026-11-29) — 📺 El cartel de la trampa tapa la tele del Portal cósmico** (visto probando la tele, 2026-11-24): en la pantalla de la víctima (y en
   la de quien la maneja: el GM con un creep) el cartel de la trampa queda abierto en el medio mientras el portal se lo lleva, y tapa la casilla de

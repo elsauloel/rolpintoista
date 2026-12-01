@@ -216,7 +216,7 @@ function leerGolpe(texto){
   return /^\d+(?:\.\d+)?$/.test(crudo) ? parseFloat(crudo) : null;
 }
 
-function golpeTexto(nombre, golpe, r, previo, nuevo){
+function golpeTexto(nombre, golpe, r, previo, nuevo, tipo){   // tipo: 'creep' | 'pj' (el número de la resistencia, solo para su bando: P297)
   const extra = [];
   if(r.arcano) extra.push(`la Armadura arcana absorbió ${fmt(r.arcano)}`);
   if(r.mitiMiti) extra.push(`🛡 ${r.mitiMitiNombre} se llevó ${fmt(r.mitiMiti)} (${r.mitiMitiTxt || 'Miti-Miti'})`);
@@ -228,6 +228,9 @@ function golpeTexto(nombre, golpe, r, previo, nuevo){
   if(r.invulnerable) return `${nombre}: Invulnerable, el golpe de ${fmt(golpe)} no hizo nada`;
   const pe = r.perfEsp;
   const trinG = Combatiente.trincheraEnPartes(r.defPartes), defTxt = pe ? `Defensa especial ${fmt(num(pe.total) + num(r.defensa) - num(pe.resta))}${num(pe.trin) > 0 ? ` (con ${Combatiente.trincheraCorto(pe.trin)})` : ''}`   // 🛡 la real, no lo que frenó (P283)
+    // 🔥 (2026-12-01, visto en las pruebas del Muro de fuego: decía «7 − Defensa 2» y lo que restaba era la resistencia al fuego) Sin la Defensa de por medio
+    // (daño directo o especial), lo que frenó, renglón por renglón: «Resistencia al fuego 2», «Defensa especial 3 − Resistencia al hielo 1».
+    : Array.isArray(r.defPartes) && r.defPartes.length && !r.defPartes.some(x => x && x.txt === 'Defensa') && !trinG ? r.defPartes.map(x => x.res && tipo && !Combatiente.verResDe(soyGM, tipo) ? Combatiente.resSinNumero(`${x.txt} ${fmt(num(x.v))}`) : `${x.txt} ${fmt(num(x.v))}`).join(' − ')
     : `${trinG && trinG.esp ? 'Defensa especial' : 'Defensa'} ${fmt(r.defensa)}${trinG ? ` (con ${Combatiente.trincheraCorto(trinG.v)})` : ''}`;   // 🛡 (2026-11-22)
   if(r.recibido <= 0 && !r.absorbido) return `${nombre}: golpe de ${fmt(golpe)} · ${defTxt} lo frenó entero`;
   return `${nombre}: ${fmt(golpe)} − ${defTxt} → ${fmt(Combatiente.danoAVida(r))} de daño (vida ${Combatiente.vidaCambioTxt(previo, nuevo, r)})${suf}`;   // la Vida extra cuenta como vida (P227; dueño, 2026-11-18: «104/35 → 100/35»)
@@ -360,7 +363,7 @@ async function danioCreep(t, texto, ignoraDef, restaIgnorando, restaExtra, o){
   }
   const res = await modificarCreep(t.fichaId, calcular);
   if(golpe > 0 && typeof inmuneCartelDano === 'function') inmuneCartelDano(t, res.r);   // 🛡 «INVULNERABLE» flotando sobre el token (js/121, 2026-11-20)
-  toast(golpeTexto(nombreDe(t), golpe, res.r, res.previo, res.nuevo));
+  toast(golpeTexto(nombreDe(t), golpe, res.r, res.previo, res.nuevo, 'creep'));
   if(res.desperto && typeof mesaLinea === 'function') mesaLinea(`💤 ${nombreDe(t)} se despertó: recibió daño`, 'recordatorio');
   if(res.fenix){
     toast(`🔥 ${nombreDe(t)}: ¡la Llama de Fénix lo levanta! Revive con ${fmt(res.hpFenix)} HP y queda Titilando.`);
@@ -592,7 +595,7 @@ async function danioPj(t, texto, ignoraDef, restaIgnorando, restaExtra, o){
     try{ mesaLinea(`💍 ${txt}`, 'recordatorio'); }catch(err){}
     try{ momentoAbrir({tipo: 'zona-renueva', icono: '💍', titulo: 'Anillo del último aliento', estado: 'listo', resultado: txt, datos: {}}); }catch(err){}
   }
-  toast(golpeTexto(nombreDe(t), golpe, res.r, res.previo, res.nuevo));
+  toast(golpeTexto(nombreDe(t), golpe, res.r, res.previo, res.nuevo, 'pj'));
   if(guarda && golpe > 0) guardianAviso(t, guarda);
   if(muro && golpe > 0) muroAviso(t, muro);
   if(res.fenix){
@@ -673,7 +676,7 @@ async function danioInv(t, texto, ignoraDef, restaIgnorando, restaExtra, o){
   if(res && res.simulado) return res;
   if(res.idos && res.idos.length && typeof caidaAnunciar === 'function') caidaAnunciar({t, nombre: res.invNombre, sacados: res.idos, demora: 1200});   // ☠ (js/123)
   if(golpe > 0 && typeof inmuneCartelDano === 'function') inmuneCartelDano(t, res.r);   // 🛡 «INVULNERABLE» flotando sobre el token (js/121, 2026-11-20)
-  toast(golpeTexto(nombreDe(t), golpe, res.r, res.previo, res.nuevo));
+  toast(golpeTexto(nombreDe(t), golpe, res.r, res.previo, res.nuevo, 'pj'));
   if(res.desperto && typeof mesaLinea === 'function') mesaLinea(`💤 ${nombreDe(t)} se despertó: recibió daño`, 'recordatorio');
   if(guarda && golpe > 0) guardianAviso(t, guarda);
   if(muro && golpe > 0) muroAviso(t, muro);

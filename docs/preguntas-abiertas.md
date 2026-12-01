@@ -4393,3 +4393,11 @@ ronda) se resiste con **Res.CC** contra el mismo número. Parece un error de cua
 
 > ✅ **Decidida (dueño, 2026-12-01): «es correcto, se deben resistir con fuerza».** La zona que queda en el piso también se resiste con Fuerza (catálogo y
 > las copias en mochilas y cinturones, `ITEMS_AL_DIA`).
+
+### ⬜ P437 — ⚖ Lo que estaba anotado «a definir en mesa» adentro de las descripciones (2026-12-01, Claude, al limpiar las notas de desarrollo)
+Estas dudas estaban escritas en la descripción que ven los jugadores; se sacaron de ahí (limpieza de la cola) y quedan acá:
+1. **Arte de la guerra** (Warrior): ¿se puede usar todas las veces que quieras en el turno, o una sola por turno? (hoy: no más de una vez sobre la misma tirada).
+2. **Invocar portal** (Mago): los costos (SP 6, No2 3) y la duración.
+3. **Temple** (Tanque), **Marca del cazador** (Support) y **Punto débil** (Debuffer): «propuesta a auditar con el grupo» — los críticos nuevos (Crítico frecuente
+   baja el rango del crítico, mínimo 2; Crítico potente baja los umbrales del d20).
+

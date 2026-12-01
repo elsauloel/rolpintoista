@@ -320,7 +320,7 @@ const ESTADOS_PRESET = [
   {nombre:'Etéreo', alias:['Etérea'], polaridad:'buff', turnos:2, etereo:true,
     detalle:'Se vuelve etéreo: todos lo ven (medio transparente), pero no puede ser objetivo de nada (ataques, habilidades, áreas, el salto del rayo) y él tampoco puede atacar ni usar habilidades o consumibles: solo observa (y se mueve) hasta que se le va el estado. Atraviesa personajes, objetos sólidos y paredes; no pisa trampas ni zonas; no da ni recibe ataques de oportunidad. ⚙ Automatizado en el mapa (si igual quiere actuar, el mapa avisa y deja «Hacerlo igual»: lo decide la mesa).'},
   {nombre:'Blindado', polaridad:'buff', turnos:3, blindado:true,
-    detalle:'Inmune a los golpes críticos: un golpe que iba a ser crítico entra como uno normal. ⚙ Automatizado en el duelo (2026-10-20).'},
+    detalle:'Inmune a los golpes críticos: un golpe que iba a ser crítico entra como uno normal. ⚙ Automatizado en el duelo.'},
   {nombre:'Sigilo', polaridad:'buff', turnos:0, permanente:true,
     detalle:'Oculto: sus rivales no lo ven en el mapa. Se rompe si entra en el cono de detección de un rival o si hace una acción hostil (un ataque o una skill individual sobre un rival). Cada paso dentro de la zona de alerta de un rival pide una tirada de detección (en principio su Destreza contra el Especial del que vigila).'},
   // Marcado (2026-10-05, Varita del rastreador y Varita de la luz): se resiste con Res.Esp (lo tira quien la usa: PdG.Esp contra Res.Esp).

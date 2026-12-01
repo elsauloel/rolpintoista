@@ -13,9 +13,12 @@ function prisaUidDe(t){
 
 // El botón Ordenar (js/04): de mayor a menor por la tirada; deja listo el «▶ Iniciar combate» (OrdenTurnos.marcasAlOrdenar) y avisa los puestos.
 // Lo que no ocupa lugar (un tótem o un estandarte que quedó de un orden viejo: OrdenTurnos.ocupaLugar, 2026-11-23) sale de la lista.
-function iniciativaOrdenar(){
-  const orden = ordenarIniciativa(iniciativa.orden.filter(o => iniciativaOcupaLugar(o.id)));
-  guardarIniciativa({orden, turno: 0, libre: null, reubicar: [], finRonda: [], ...OrdenTurnos.marcasAlOrdenar(iniciativa, modoMapa)}).then(ok => { if(ok) iniciativaAvisarPuestos(orden); });
+// 🎲 Los empates (dueño, 2026-12-01, P434): gana el de más Iniciativa base; si también empatan en eso, piedra, papel o tijera (js/146 arranqueDesempatar).
+async function iniciativaOrdenar(){
+  const lista = ordenarIniciativa(iniciativa.orden.filter(o => iniciativaOcupaLugar(o.id)));
+  const d = typeof arranqueDesempatar === 'function' ? await arranqueDesempatar(lista) : {orden: lista, empates: [], arranque: null, porUid: {}, cronica: []};
+  const ok = await guardarIniciativa({orden: d.orden, turno: 0, libre: null, reubicar: [], finRonda: [], ...OrdenTurnos.marcasAlOrdenar(iniciativa, modoMapa), ...(d.arranque ? {arranque: d.arranque} : {})});
+  if(ok) iniciativaAvisarPuestos(d.orden, d.porUid, d.cronica);
 }
 
 /* 📣 «Terminó la ronda de iniciativa: quedaste en el puesto N» (dueño, 2026-11-03: «al tirar la iniciativa y apretar ordenar, le debe aparecer
@@ -23,7 +26,7 @@ function iniciativaOrdenar(){
    (`iniciativa-orden`): cada jugador ve al centro SU texto (`datos.porUid`, js/16 momentoAvisoCentro), con un renglón por personaje suyo; la
    Crónica (el GM y quien mire) dice el orden de los personajes. El puesto cuenta solo las filas que ven los jugadores (sin las ocultas por el GM)
    y sin los creeps en sigilo… que igual no cuentan para el jugador: se numera la lista visible. */
-function iniciativaAvisarPuestos(orden){
+function iniciativaAvisarPuestos(orden, empPorUid, empCronica){   // (⚔ 2026-12-01: + cómo se resolvió cada empate: a cada jugador el suyo, a la Crónica todos)
   try{
     const visibles = (orden || []).filter(o => o && !o.oculto && tokens.get(o.id) && !(tokens.get(o.id).oculto));
     const porUid = {}, cronica = [];
@@ -35,11 +38,12 @@ function iniciativaAvisarPuestos(orden){
       if(!uid) return;
       (porUid[uid] = porUid[uid] || []).push(`${nom}: quedaste en el puesto ${n}.`);
     });
+    Object.entries(empPorUid || {}).forEach(([u, l]) => { (porUid[u] = porUid[u] || []).push(...l); });
     const paraUids = Object.keys(porUid).filter(u => !fbUsuario || u !== fbUsuario.uid);
     const porUidTxt = {};
     Object.entries(porUid).forEach(([u, l]) => { porUidTxt[u] = l.join('\n'); });
     momentoAbrir({tipo: 'iniciativa-orden', icono: '🎲', titulo: 'Terminó la ronda de iniciativa',
-      resultado: cronica.length ? `Orden: ${cronica.join(' · ')}` : 'El orden de turnos quedó listo.',
+      resultado: (cronica.length ? `Orden: ${cronica.join(' · ')}` : 'El orden de turnos quedó listo.') + ((empCronica || []).length ? '\n' + empCronica.join('\n') : ''),
       estado: 'listo', datos: {paraUids, aviso: true, tituloAviso: 'Terminó la ronda de iniciativa', porUid: porUidTxt}});
   }catch(err){ console.error('No se pudo avisar el orden de turnos:', err); }
 }

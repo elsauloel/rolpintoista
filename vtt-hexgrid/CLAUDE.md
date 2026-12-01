@@ -1359,6 +1359,16 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   `ganchoEvaEmpezar({color: 'revelado'})` (js/96, `GANCHO_EVA_COLOR.revelado`; **local**, no se publica, no espera al duelo). Con «reducir
   movimiento», solo el cartel. Nada por cuadro sin animación. Probado con clics (video en la pantalla del GM; J1 y J2, que ya lo veían, nada).
 
+- **⚔ ¡Empieza la batalla!: la tirada de iniciativa de todos y los empates** (2026-12-01, dueño, P434; `js/146-arranque-combate.js`): `modoPasarA('combate')`
+  (js/04) → `arranqueEmpezar`: `iniciativa.arranque = {fase: 'gm'|'jugadores'|'ordenado', tiraron: {id: true}, ppt: {…}, empates: [renglones]}` y los
+  números en 0 (`iniciativaLeer`/`iniciativaDatos` lo conservan; los jugadores escriben `tiraron` y la mezcla de `guardarIniciativa` junta). El cartel
+  (`arranqueCartel`, desde `escucharModo` al pasar a combate en vivo) y la ventana `#arr-ventana` (`arranqueRender`, al final de `renderIniciativa`).
+  `iniciativaTirar` (js/04): un jugador, también sus invocaciones (`invocacionIniciativa`) durante el arranque; no tira en la fase del GM; el GM, al
+  tirar, pasa a 'jugadores'. Tiraron todos → la pantalla del GM llama `iniciativaOrdenar` (js/86), que siempre pasa por `arranqueDesempatar`
+  (`OrdenTurnos.desempatar` con `arranqueBase`: la Iniciativa base) y le suma a `iniciativaAvisarPuestos` los renglones del empate de cada jugador.
+  Piedra, papel o tijera: `arranquePptRevisar` (cada 2,5 s) lo crea en la pantalla del primero del par (`PPT.docNuevo`) y la del GM, al terminar,
+  pone primero al ganador.
+
 ## Pendiente (más adelante)
 
 Alcance y movimiento; niebla; tiradas desde el token.

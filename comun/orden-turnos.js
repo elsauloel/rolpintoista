@@ -311,6 +311,28 @@ const OrdenTurnos = (() => {
     datos.turno = datos.orden.length ? Math.max(0, Math.min(datos.orden.length - 1, turno)) : 0;
     return {datos, choques};
   }
+  /* 🎲 Los empates de iniciativa (dueño, 2026-12-01: «la primera regla es el que tenga más iniciativa base gana… y en el caso de que se vuelva a
+     empatar tanto por número base como por tirada, ahí piedra, papel o tijera»). `orden`: ya de mayor a menor por la tirada (estable); `bases`:
+     {id: Iniciativa base}. Dentro de cada grupo con la misma tirada, primero el de más base (si empatan, como estaban). → {orden, empates}: un renglón
+     por cada par de vecinos empatados {a (el que queda antes), b, valor, baseA, baseB, como}: 'base' (ganó a por base), 'ppt' (también empatan en
+     base y son solo dos: piedra, papel o tijera) o 'gm' (tres o más con todo igual: lo acomoda el GM). */
+  function desempatar(orden, bases){
+    bases = bases || {};
+    const lista = Array.isArray(orden) ? orden : [], out = [], empates = [], bs = id => num(bases[id]);
+    for(let i = 0; i < lista.length;){
+      let j = i;
+      while(j < lista.length && num(lista[j].valor) === num(lista[i].valor)) j++;
+      const g = lista.slice(i, j).map((o, k) => ({o, k})).sort((x, y) => (bs(y.o.id) - bs(x.o.id)) || (x.k - y.k)).map(x => x.o);
+      for(let k = 0; k + 1 < g.length; k++){
+        const A = g[k], B = g[k + 1], ba = bs(A.id), bb = bs(B.id);
+        const igual = g.filter(o => bs(o.id) === ba).length;
+        empates.push({a: A.id, b: B.id, valor: num(A.valor), baseA: ba, baseB: bb, como: ba !== bb ? 'base' : igual === 2 ? 'ppt' : 'gm'});
+      }
+      out.push(...g);
+      i = j;
+    }
+    return {orden: out, empates};
+  }
   /* 👑 De quién es el turno, dicho igual en todos lados (2026-11-30, cola «Es el turno del GM», P425): la Crónica, la Mesa y la tabla de turnos.
      `turnoComo({tipo: 'creep'|'pj', conocido, ocultoGM})` → cómo se lo dice a quien NO lo ve: 'nombre' | 'gm'.
      Un creep que los jugadores ya conocen (lo vieron alguna vez: su fila no desaparece aunque se esconda) se nombra; uno que no conocen, o un token que
@@ -360,6 +382,6 @@ const OrdenTurnos = (() => {
     return activo === tokenId || !!(lib && lib.vuelve === tokenId) ? si : no;
   }
   return {turnoComo, turnoTexto, TURNO_GM, yaJugo, neto, mover, aplicar, intercambiar, costoToque, enCurso, marcasAlOrdenar, porIniciar, primero, SIN_INICIAR, pendientesRonda, ocupaLugar, entrarConTirada, cambiarValor, reubicarAlEmpezar,
-    MAREO_HASTA, mareoHasta, esMareoHasta, mareoSeVa, campoAlSumar, campoAlSacar, numeroAMano, sacado, conSacado, sinSacado, mezclarGuardado, estable, inicioVigencia, INICIO_AVISO, mismoPaso};
+    MAREO_HASTA, mareoHasta, esMareoHasta, mareoSeVa, campoAlSumar, campoAlSacar, numeroAMano, sacado, conSacado, sinSacado, mezclarGuardado, estable, desempatar, inicioVigencia, INICIO_AVISO, mismoPaso};
 })();
 if(typeof window !== 'undefined') window.OrdenTurnos = OrdenTurnos;

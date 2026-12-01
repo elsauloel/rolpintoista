@@ -86,7 +86,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261127unico2"></script>
 <script src="ficha-acciones.js?v=20261130nombres"></script>
-<script src="orden-turnos.js?v=20261130mismopaso"></script>
+<script src="orden-turnos.js?v=20261201empate"></script>
 <script src="ficha-mantenimiento.js?v=20261128sinmarca"></script>
 <script src="estado-preguntas.js"></script>
 <script src="asistente-estado.js"></script>
@@ -6124,6 +6124,14 @@ prueba('tarjetas de estado (dueño, 2026-12-01): los bonos de fábrica no se pre
   const armado = EstadoPreguntas.aplicar(ben, {turnos: 2});
   igual([EstadoPreguntas.preguntas(ben).map(q => q.clave), EstadoPreguntas.tarjeta(ben, lab), EstadoPreguntas.tarjeta(endu, lab), EstadoPreguntas.tarjeta(reg, lab).slice(-1)[0], armado.mods.length, armado.mods[0].val],
     [['turnos'], ['+1 a todas sus tiradas', '2 turnos'], ['Defensa +3', 'Def. especial +3', 'Res. crítico +1', '2 turnos'], '3 turnos', ben.mods.length, 1]);
+});
+prueba('empates de iniciativa (dueño, 2026-12-01): gana el de más Iniciativa base; con todo igual, piedra, papel o tijera (dos) o el GM (tres o más)', () => {
+  const o = (id, valor) => ({id, valor});
+  const r1 = OrdenTurnos.desempatar([o('x', 12), o('a', 9), o('b', 9), o('c', 4)], {a: 3, b: 5});
+  const r2 = OrdenTurnos.desempatar([o('a', 9), o('b', 9)], {a: 4, b: 4});
+  const r3 = OrdenTurnos.desempatar([o('a', 7), o('b', 7), o('c', 7)], {a: 2, b: 2, c: 2});
+  igual([r1.orden.map(x => x.id), r1.empates, r2.empates.map(e => e.como), r3.orden.map(x => x.id), r3.empates.map(e => e.como)],
+    [['x', 'b', 'a', 'c'], [{a: 'b', b: 'a', valor: 9, baseA: 5, baseB: 3, como: 'base'}], ['ppt'], ['a', 'b', 'c'], ['gm', 'gm']]);
 });
 prueba('luces (2026-10-08): el farol Común ilumina 1 turno y marca 2 (no revela); la luz flotante 2 turnos, revela y marca 3 (2 SP); las bengalas, lo mismo como consumibles; el Mareo de invocación fuera de los menús', () => {
   const cat = id => CATALOGO_BASE.find(x => x.id === id);

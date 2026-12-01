@@ -242,6 +242,7 @@ function iniciativaLeer(d){
     movidos: d.movidos && typeof d.movidos === 'object' ? d.movidos : {},
     // ▶ Iniciar combate (2026-11-20, comun/orden-turnos.js): se ordenó y falta empezar / ya empezó.
     sacados: Array.isArray(d.sacados) ? d.sacados.map(String).slice(-200) : [],   // ✕ lo que el GM sacó de la tabla: Traer tokens no lo trae (js/136, P328)
+    arranque: d.arranque && typeof d.arranque === 'object' ? d.arranque : null,   // ⚔ la tirada de iniciativa al empezar la batalla (js/146)
     porIniciar: d.porIniciar === true, iniciado: d.iniciado === true ? true : d.iniciado === false ? false : null,   // (null: un orden de antes de este botón)
   };
 }
@@ -306,6 +307,7 @@ function iniciativaDatos(est, cambios, conMovidos){
     ...((est.reubicar || []).length ? {reubicar: est.reubicar} : {}),   // ⚖ js/132
     ...((est.finRonda || []).length ? {finRonda: est.finRonda} : {}),   // 🐝 P301 b
     ...((est.sacados || []).length ? {sacados: est.sacados} : {}),   // ✕ js/136 (P328)
+    ...(est.arranque ? {arranque: est.arranque} : {}),   // ⚔ js/146
     movidos: est.movidos || {},
     ...(cambios || {}),
   };
@@ -470,7 +472,9 @@ async function iniciativaTirar(){
   const enLista = new Set(iniciativa.orden.map(o => o.id));
   const propios = [...tokens.entries()].filter(([id, t]) => enLista.has(id) && OrdenTurnos.ocupaLugar(t, vinculo(t)) && (soyGM
     ? t.tipo === 'creep'
-    : t.tipo === 'pj' && t.duenoUid === fbUsuario.uid && t.fichaId && !t.fichaId.includes(SEP_INVOCACION)));
+    : t.tipo === 'pj' && t.duenoUid === fbUsuario.uid && t.fichaId && (!t.fichaId.includes(SEP_INVOCACION) || (typeof arranqueActivo === 'function' && arranqueActivo()))));   // ⚔ al empezar la batalla, también sus invocaciones (P434 3)
+  if(!soyGM && (typeof arranqueFase === 'function' && arranqueFase() === 'gm')){ toast('⏳ Esperá: el GM está tirando la iniciativa'); return; }
+  if(soyGM && !propios.length && (typeof arranqueFase === 'function' && arranqueFase() === 'gm')){ await arranquePasarAJugadores(); toast('No hay creeps en la lista: les toca tirar a los jugadores'); return; }
   if(!propios.length){
     toast(soyGM ? 'No hay creeps en la lista: tocá "Traer tokens" primero' : 'Tu personaje no está en la lista de turnos: pedile al GM que toque "Traer tokens"');
     return;
@@ -478,6 +482,13 @@ async function iniciativaTirar(){
   const nuevos = new Map(), sinDato = [];
   for(const [id, t] of propios){
     // 💨 La Prisa (2026-11-22, dueño: «+5 al resultado de la tirada. Fijo»): el dado sale de la Iniciativa SIN la Prisa y el +5 se suma al resultado.
+    if(t.tipo !== 'creep' && t.fichaId.includes(SEP_INVOCACION)){   // 🐝 una invocación: la tirada de siempre de las invocaciones (js/04 invocacionIniciativa)
+      const ri = await invocacionIniciativa(t);
+      if(!ri){ sinDato.push(nombreDe(t)); continue; }
+      nuevos.set(id, {valor: ri.total});
+      mesaPublicar(`Iniciativa · ${nombreDe(t)}`, ri);
+      continue;
+    }
     const dato = t.tipo === 'creep' ? iniciativaDeCreep(creepPrivadoDe(t.fichaId)) : await iniciativaDePj(t.fichaId);
     if(!dato){ sinDato.push(nombreDe(t)); continue; }
     const fo = formulaParaValor(dato.base);
@@ -490,7 +501,8 @@ async function iniciativaTirar(){
   }
   if(sinDato.length) toast(soyGM ? `Sin datos de: ${sinDato.join(', ')}` : 'Abrí tu ficha una vez para que se publique tu Iniciativa y volvé a tirar');
   if(!nuevos.size) return;
-  await guardarIniciativa({orden: iniciativa.orden.map(o => nuevos.has(o.id) ? {...o, ...nuevos.get(o.id)} : o)});
+  const arr = (typeof arranqueActivo === 'function' && arranqueActivo()) ? arranqueConTiraron([...nuevos.keys()], soyGM ? 'jugadores' : '') : null;   // ⚔ quién ya tiró (y, si tiró el GM, les toca a los jugadores)
+  await guardarIniciativa({orden: iniciativa.orden.map(o => nuevos.has(o.id) ? {...o, ...nuevos.get(o.id)} : o), ...(arr ? {arranque: arr} : {})});
   if(soyGM){
     try{
       await fbDb.collection(fbRutaCampana('tiradas')).add({
@@ -1557,6 +1569,7 @@ function renderIniciativa(){
   $('#iniciativa-pie').classList.toggle('iniciando', !!iniciandoCombate);   // ⏳ los demás botones, apagados mientras inicia
   conectarIniciativa();
   iniciativaEncuadrar();
+  if(typeof arranqueRender === 'function') arranqueRender();   // ⚔ la ventana de la tirada de iniciativa al empezar la batalla (js/146)
 }
 
 /* ✅ Terminar mi turno (dueño, 2026-10-22: «que los jugadores puedan terminar su turno… un botón en el menú de iniciativa, visible aun si la
@@ -1716,6 +1729,7 @@ function escucharModo(){
   escucharModo.listo = false;
   cortarModo = fbDb.doc(fbRutaCampana(rutaMapaEstado('modo'))).onSnapshot(doc => {
     const nuevo = doc.exists && doc.data().modo === 'combate' ? 'combate' : 'narrativo';
+    const empiezaBatalla = escucharModo.listo && nuevo === 'combate' && modoMapa !== 'combate';   // ⚔ (js/146) recién pasó a combate, en vivo
     if(nuevo !== modoMapa && escucharModo.listo) toast(nuevo === 'combate' ? '⚔ Modo combate: moverse gasta No2' : '🌿 Modo narrativo: moverse no gasta No2');
     // ▶ El mapa volvió a narrativo: el combate terminó. El próximo se vuelve a iniciar con su botón (después de Ordenar).
     // 💾 (2026-11-29) Solo si de verdad sigue en narrativo (se vuelve a mirar en Firebase: un aviso viejo o del caché no apaga un combate recién
@@ -1733,6 +1747,7 @@ function escucharModo(){
     renderPanel();
     pedirDibujo();
     if(typeof inicioRevisarVigentes === 'function') inicioRevisarVigentes();   // 🏁 el mapa pasó a narrativo: el combate terminó (js/16, P428)
+    if(empiezaBatalla && typeof arranqueCartel === 'function') arranqueCartel();   // ⚔ «¡Empieza la batalla!» para todos (js/146)
   }, err => console.error('Error escuchando el modo del mapa:', err));
 }
 
@@ -1742,6 +1757,7 @@ async function modoPasarA(nuevo){
   if(!soyGM) return false;
   try{
     await TokensAuto.ponerModo(mapaMostrado, nuevo);   // la misma escritura que usa el fin del combate para volver a narrativo (comun/tokens-auto.js)
+    if(nuevo === 'combate' && !iniciandoCombate && typeof arranqueEmpezar === 'function') await arranqueEmpezar();   // ⚔ la tirada de iniciativa de todos (js/146)
     if(nuevo === 'combate' && typeof Registro !== 'undefined') await Registro.recordar().catch(err => console.error('Registro: el recordatorio', err));   // 🗂 ¿registro nuevo? (2026-11-04)
     if(nuevo === 'combate') ataquesACeroAlEmpezar().catch(err => console.error('Las cuentas de ataques al empezar el combate:', err));   // ⚔ (abajo)
     if(nuevo === 'combate') abrirEstadoDelGrupo('combate');   // 🩺 los turnos de los estados que traen, para ajustarlos (js/81)

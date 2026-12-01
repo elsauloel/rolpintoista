@@ -4357,7 +4357,7 @@ de hierro** trae +6 a la Defensa y a la Defensa especial, pero su texto dice «+
 número en la pregunta; ahora sale +6 siempre.
 **Para definir:** ¿que el selector calcule 3 + el nivel de quien lo recibe, que vuelva a preguntar ese número, o +6 fijo y se corrige el texto?
 
-### ⬜ P434 — ⚔ El arranque del combate y los empates de iniciativa: los detalles (2026-12-01, Claude, sobre el pedido del dueño)
+### ✅ P434 — ⚔ El arranque del combate y los empates de iniciativa: los detalles (2026-12-01, Claude, sobre el pedido del dueño)
 Decidido por el dueño: al pasar a modo combate, un cartel con impacto («¡Empieza la batalla!», espadas que chocan) y una ventana con la tabla de
 iniciativa para todos (los jugadores ven los creeps a la vista y los personajes con 0); primero «El GM está tirando iniciativa» (el GM tira la de los
 creeps ahí mismo), después cada jugador tira la suya con su botón. Empate: gana el de **más Iniciativa base**; si también empatan en eso, **piedra,
@@ -4373,3 +4373,7 @@ papel o tijera**; se le cuenta al jugador («Sacaste lo mismo que un creep / que
    tira por él, o escribe el número)?
 7. ¿El cartel con sonido? (hoy el juego no tiene sonidos: quedaron para cuando se haga la música).
 
+> ✅ **Decidida (dueño, 2026-12-01):** (1) entran los de siempre: al pasar a Combate el GM ve la tabla y usa «Traer tokens» como hoy; (2) sí, los
+> jugadores ven a todos los personajes; (3) las invocaciones las tira su dueño con el mismo botón; (4) el piedra, papel o tijera que ya existe;
+> (5) la base es el número que se tira, sin la Prisa ni el sobrepeso; (6) se ordena sola y el GM aprieta «Iniciar combate»; si alguien no está, el GM
+> le escribe el número; (7) sin sonido por ahora. Hecho el mismo día (`vtt-hexgrid/js/146-arranque-combate.js`).

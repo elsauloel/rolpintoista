@@ -4242,7 +4242,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   o hagan daño. Quedan como están las superficies por paso (hielo, aceite, arena movediza) y las de visión (niebla, luz) («en las zonas que vengan al
   caso»). Confirmar al hacerla (propuestas de Claude, sin respuesta explícita): sin orden de turnos, o sin quien la puso, al pasar de ronda; un solo
   cartel con todos los de adentro.
-- **⬜ en cola — ⚔ El arranque del combate: «¡Empieza la batalla!», la tabla de iniciativa para todos y los empates** (dueño, 2026-12-01): «Cuando el
+- **✅ hecho (2026-12-01) — ⚔ El arranque del combate: «¡Empieza la batalla!», la tabla de iniciativa para todos y los empates** (dueño, 2026-12-01): «Cuando el
   máster pone el mapa en modo combate, tiene que aparecer una notificación así medio sensacionalista. Empieza la batalla con, no sé, espadas que se
   chocan… un efecto que genere algún tipo de impacto. Entonces les aparece como una especie de menú donde se ve la tabla de iniciativa y los jugadores
   ven los creeps que están visibles y sus propios nombres en la tabla de iniciativa con 0. Primero dice algo así como el máster está tirando
@@ -4252,6 +4252,15 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   visible, o sacaste lo mismo que [el nombre del creep, si está visible], pero vos tenés más iniciativa base, así que vos vas primero. Y en el caso de
   que se vuelva a empatar tanto por número base como por tirada, ahí piedra, papel o tijera.»
   Hoy no hay regla de desempate (Ordenar deja a los empatados como estaban en la lista; el GM los acomoda con ▲▼). Dudas para hacerla: **P434**.
+  **Hecho** (P434 decidida; `vtt-hexgrid/js/146-arranque-combate.js`, `OrdenTurnos.desempatar`): al pasar a Combate, el cartel con las espadas que se
+  cruzan y el mapa que tiembla en todas las pantallas; después la ventana «¡Empieza la batalla! · Iniciativa» (achicable): el GM trae los tokens y
+  tira la de los creeps mientras los jugadores leen «El GM está tirando la iniciativa…»; después cada jugador tira la suya y la de sus invocaciones con
+  «🎲 Tirar mi iniciativa»; cuando tiraron todos se ordena sola (o el GM aprieta «Ordenar ahora» si alguien no está) y el GM aprieta «▶ Iniciar
+  combate», que la cierra. Empates: el de más Iniciativa base primero; con todo igual, piedra, papel o tijera (el de siempre; el ganador queda antes);
+  dos del mismo dueño o tres iguales, el GM con ▲▼; los de creep contra creep no se cuentan. Cada jugador lee el suyo al centro («…pero tenés más
+  Iniciativa base: vas primero»; «un creep» si no lo ve) y la ventana y la Crónica los cuentan. Ordenar usa la misma regla siempre. **Probado con clics**
+  en «Prueba · General» (GM, Jugador 1 y Jugador 2): el cartel, las tres fases, las tiradas con invocaciones, desempates por base y un piedra,
+  papel o tijera entre Blanco J1 y Blanco J2 (ganó J1 y quedó antes), e Iniciar combate. Pruebas automáticas: 1402 en verde.
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

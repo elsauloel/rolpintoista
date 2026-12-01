@@ -1711,7 +1711,7 @@ async function recibidosAplicar(fichaId){
     console.error('Lo recibido se tomó y no quedó guardado:', err);
     if(!tomados.length) throw err;
     if(enBn){   // sigue en la memoria de esta pantalla y el guardado se reintenta solo: se avisa, no se devuelve (se aplicaría dos veces)
-      mesaLinea(`⚠ ${nombre || 'Un personaje'}: le llegó ${tomados.map(d => Recibidos.nombreDe(d)).join(', ')} y su ficha todavía no se pudo guardar (se sigue intentando). Si no aparece en su token, aplicáselo a mano (◎).`, 'alerta-roja', nombre);
+      mesaLinea(`⚠ ${nombre || 'Un personaje'}: le llegó ${tomados.map(d => Recibidos.nombreDe(d)).join(', ')} y su ficha todavía no se pudo guardar (se sigue intentando). Si no aparece en su token, aplicáselo a mano (🌀).`, 'alerta-roja', nombre);
       toast(`⚠ ${nombre || 'Tu personaje'}: no se pudo guardar lo que te llegó — se sigue intentando`);
       return;
     }

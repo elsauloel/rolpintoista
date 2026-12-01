@@ -4333,6 +4333,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   Después (dueño: «¿se podrá usar el emoji del escudo en vez de esa siluetita?»; «y también un hotkey para abrir la mochila+equipo»): el botón usa el
   escudo de color (🛡️, con el selector de emoji) y la tecla **I** abre «Equipo y mochila» de tu personaje (o del seleccionado, si es tuyo o lo manejás
   con 🎮; `equipoAtajo`, js/10; en la lista de atajos ⌨). Probado con clics (Jugador 1: sin nada seleccionado, con su token y con un creep seleccionado).
+  Y el botón de los estados alterados del token pasó de ◎ a 🌀 (dueño, eligiendo entre 10 opciones: «la 2, el 🌀»), también en los avisos que lo nombran.
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

@@ -82,7 +82,7 @@ const Recibidos = (() => {
       const que = nombreDe(d);
       if(intentos(d) >= MAX_REINTENTOS){
         agotados++; reintentos.delete(clave(d));
-        try{ ui.mesa(`⚠ ${quien || 'Un personaje'}: no se le pudo aplicar ${que} — ${motivo}. Ya se reintentó ${MAX_REINTENTOS} veces: aplicáselo a mano (◎ del token).`); }catch(e){}
+        try{ ui.mesa(`⚠ ${quien || 'Un personaje'}: no se le pudo aplicar ${que} — ${motivo}. Ya se reintentó ${MAX_REINTENTOS} veces: aplicáselo a mano (🌀 del token).`); }catch(e){}
         try{ ui.toast(`⚠ No se te pudo aplicar ${que}: avisale al GM`); }catch(e){}
         continue;
       }
@@ -91,7 +91,7 @@ const Recibidos = (() => {
         if(intentos(d) === 1) try{ ui.mesa(`⚠ ${quien || 'Un personaje'}: no se le pudo aplicar ${que} — ${motivo}. Se reintenta solo.`); }catch(e){}
       }catch(err){
         console.error('No se pudo devolver el aviso a la cola:', err);
-        try{ ui.mesa(`⚠ ${quien || 'Un personaje'}: no se le pudo aplicar ${que} — ${motivo}. Aplicáselo a mano (◎ del token).`); }catch(e){}
+        try{ ui.mesa(`⚠ ${quien || 'Un personaje'}: no se le pudo aplicar ${que} — ${motivo}. Aplicáselo a mano (🌀 del token).`); }catch(e){}
       }
     }
     return {devueltos, agotados};

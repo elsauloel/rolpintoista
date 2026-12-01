@@ -126,7 +126,7 @@ function hudHtml(t){
   const creepJugador = (t.tipo === 'creep' && (!soyGM || inerteHud)) || sueltoHud;   // (un inerte, también para el GM: carnet arriba; un token suelto, para todos)
   let html = '<div class="hud-anillo">' +
     circulo('hp', d.hp, HP_COLOR) + circulo('sp', d.sp, SP_COLOR) + circulo('no2', d.no2, NO2_COLOR) +
-    icono('estados', '◎', 'Estados alterados', hudGlobo === 'estados') +
+    icono('estados', '🌀', 'Estados alterados (atajo: E)', hudGlobo === 'estados') +
     (typeof revelarHudIcono === 'function' ? revelarHudIcono(t, icono) : '') +
     (typeof zonasRiesgoHudIcono === 'function' ? zonasRiesgoHudIcono(t, icono) : '') +   // 🕵 Zonas de riesgo: en sigilo, lo que miran los rivales (js/124, 2026-11-20)   // 👁 Revelar a mano lo oculto / en sigilo (js/122, 2026-11-20)
     (creepJugador ? icono('tarjeta', '🪪', sueltoHud ? 'Ver tarjeta: imagen y descripción' : 'Ver tarjeta: imagen, equipo y nota', hudGlobo === 'tarjeta') : '') +

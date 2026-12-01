@@ -4537,7 +4537,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
     Parry (sin Parry contra un arco); daño = dados del arma + su daño fijo + el Ef.Esp del mago, físico (lo frena la Defensa); cobra los No2 del
     ataque del arma (el primero del turno Tipo ÷ 2) y 1 SP por No2. Un escudo o un orbe no atacan. Probado con clics: Blanco J1 ataca con el Hacha
     flotando al Warrior (PdG.Esp 7 contra Evasión 3, daño 6 − Defensa 5 = 1 a la vida; pagó 4 No2 y 4 SP). Moverla desde el jugador necesita la
-    regla nueva de `elementos` (🔮 Telekinesis, en `firebase/firestore.rules`): **⬜ el dueño la pega** y se prueba mover desde J1.
+    regla nueva de `elementos` (🔮 Telekinesis, en `firebase/firestore.rules`): ✅ el dueño la pegó (2026-12-01) y se probó mover desde J1 (1 casilla, pagó 1 No2: 6 → 5).
   - **✅ La animación, corregida (2026-12-01, dueño):** el hilo ondula (suave); al elegir el objetivo, un haz va del mago al objetivo y lo envuelve en
     luz, y recién ahí se abre el duelo (momento `tele-haz`, js/13 espera); al terminar (`tele-fin`, lo publica la pantalla de quien la usó): si falló,
     el haz se deshace en chispas a lo largo del hilo y alrededor del objetivo; si ganó, el arma nace en el centro de quien la tenía (lo tapa),

@@ -4327,9 +4327,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   **Piel de hierro** (P433, dueño: «es 3 + el nivel de quien la castea»): al ponerla desde «+ Estado», paso 1 «Nivel de quien la lanza» (viene con el
   nivel propio en la ficha, el del creep en GM Tools, el de quien la recibe en el mapa), paso 2 los turnos; la tarjeta dice «Defensa +(3 + nivel)».
   Probado con clics (mapa: nivel 2 → Defensa y Def. especial +5).
-- **⬜ en cola — 🎒 El equipo + mochila, más a mano en el token** (dueño, 2026-12-01: «que los jugadores puedan abrir su equipo+mochila de manera más
-  directa. pasaría el botón redondo del token del menú ... al menú inicial»): el botón redondo del equipo, que hoy está en el segundo nivel (⋯) del
-  menú del token, pasa al primero (al lado de vida, SP, No2 y ◎).
+- **✅ hecho (2026-12-01) — 🎒 El equipo + mochila, más a mano en el token** (dueño, 2026-12-01: «que los jugadores puedan abrir su equipo+mochila de manera más
+  directa. pasaría el botón redondo del token del menú ... al menú inicial»): el 🛡 «Equipo y mochila» pasó del ⋯ al primer menú del token (después
+  del ◎ y el ⚡; `vtt-hexgrid/js/10-hud-y-vida.js`). Probado con clics (Jugador 1: ◎ ⚡ 🛡 ⋯, y el 🛡 abre «Equipo y mochila»).
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

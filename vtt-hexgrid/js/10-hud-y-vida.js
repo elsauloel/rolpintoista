@@ -105,7 +105,6 @@ function hudHtml(t){
     (soyGM ? icono('oculto', t.oculto ? '🙈' : '👁', t.oculto ? 'Oculto: mostrarlo a los jugadores' : 'Ocultarlo (armarlo antes de que entre en la partida)', t.oculto) : '') +
     // 🧹 Borrar la estela del túnel a mano (dueño, 2026-10-28: «quedó la estela marcada y no sé cómo borrarla antes de empezar a jugar»).
     (soyGM && Array.isArray(t.tunel) && t.tunel.length ? icono('tunel', '🧹', 'Borrar la estela del túnel (se va de atrás para adelante)') : '') +
-    (propio && !t.fichaId.includes(SEP_INVOCACION) ? icono('equipo', '🛡', 'Equipo y mochila: ver lo que llevás puesto y cambiarlo') : '') +
     // 😇 Renovar el Pacto (2026-11-19, dueño): el GM o el jugador dueño, con el Pacto gastado (js/83).
     (!pausaSoloMirar() && typeof pactoPuedeRenovar === 'function' && pactoPuedeRenovar(t) ? icono('pacto', '😇', 'Renovar el Pacto (se gastó): lo da la historia') : '') +
     // 😇🚫 Quitar el Pacto (2026-11-19, dueño): los mismos, con el Pacto activo (js/83). El ícono (2026-11-26, dueño: «la paloma quedó para mensajes.
@@ -138,11 +137,13 @@ function hudHtml(t){
     // ☥ ¿Con qué vuelve? (2026-11-20): caído y con más de una forma de volver (Pacto, Ankh en el cinturón, Llama): elige su jugador o el GM (js/98).
     (!pausaSoloMirar() && typeof volverPuede === 'function' && volverPuede(t) ? icono('volver', '☥', soyGM ? 'Tiene más de una forma de volver (Pacto, Ankh, Llama): elegí con cuál vuelve' : 'Tenés más de una forma de volver (Pacto, Ankh, Llama): elegí con cuál') : '') +
     (conRayo ? icono('rayo', '⚡', propio ? 'Abrir la Botonera (atajo: B, la de tu personaje principal)' : 'Abrir las Acciones del creep') : '') +
+    // 🛡 Equipo y mochila (dueño, 2026-12-01: «que los jugadores puedan abrir su equipo+mochila de manera más directa… al menú inicial»): antes, en el ⋯.
+    (propio && !t.fichaId.includes(SEP_INVOCACION) ? icono('equipo', '🛡', 'Equipo y mochila: ver lo que llevás puesto y cambiarlo') : '') +
     // 🤝 De mano a mano (dueño, 2026-11-01): el token de un personaje aliado pegado al mío (caído o no) → darle o pedirle un ítem (js/11, comun/intercambio.js).
     (!pausaSoloMirar() && typeof manosMiPersonaje === 'function' && manosMiPersonaje(t) ? icono('manos', '🤝', 'Darle o pedirle un ítem (está pegado a tu personaje)') : '') +
     // 💤 Despertarlo (2026-11-01): el token de un aliado dormido pegado a uno mío → sacudirlo por 1 No2 (js/87).
     (!pausaSoloMirar() && typeof suenoDespertadorDe === 'function' && suenoDespertadorDe(t) ? icono('despertar', '💤', 'Despertarlo: sacudirlo cuesta 1 No2 (está pegado a tu personaje)') : '') +
-    (t.tipo === 'creep' && !soyGM ? '' : '<button type="button" class="hud-circulo icono hud-nivel" data-hud-nivel="resto" title="Más: ficha, tarjeta, ajustes, mover libre, equipo…">⋯</button>') +
+    (t.tipo === 'creep' && !soyGM ? '' : '<button type="button" class="hud-circulo icono hud-nivel" data-hud-nivel="resto" title="Más: ficha, tarjeta, ajustes, mover libre…">⋯</button>') +
     '</div>' +
     (puedoMoverLibre(t) ? '<div class="hud-rotar" data-hud-rotar="1" title="Arrastrá para rotar el frente (la línea de color del marco). Girar no gasta No2">↻</div>' : '');
   let globo = '';

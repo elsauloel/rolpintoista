@@ -118,6 +118,17 @@ const Recibidos = (() => {
       return {inv};
     }
     if(sp.nombre === 'Revivir'){ ui.toast(`${origen ? origen + ' → ' : ''}${inv.nombre}: revivir una invocación va a mano`); return {}; }
+    // 🩸 «Transfusión» a o desde una invocación (dueño, 2026-11-27: «no permitió pasar hp de una invocación aliada a un pj aliado»): lo mismo que en la
+    // ficha (FichaAcciones.aplicarEstadoRecibido): da sin bajar de 1; recibe sin pasar su máximo, a una caída no la levanta y la Sanguijuela se la lleva.
+    if(sp.nombre === 'Transfusión'){
+      const d = Math.round(num(sp.vida !== undefined ? sp.vida : sp.hp)), antes = num(inv.hp), max = num(inv.hpMax);
+      const nuevo = d < 0 ? Math.max(Math.min(antes, 1), antes + d) : Math.min(max > 0 ? max : antes + d, antes + Combatiente.curaQueEntra(antes, d, inv.estados));
+      const robo = d > 0 ? Combatiente.curaRobada(antes, d, inv.estados) : null;
+      if(robo) ui.toast(typeof EstadosAplicar !== 'undefined' && EstadosAplicar.curaRobadaEnviar ? EstadosAplicar.curaRobadaEnviar(robo, inv.nombre) : Combatiente.curaRobadaTxt(robo, inv.nombre));
+      inv.hp = nuevo;
+      ui.toast(`🩸 ${origen ? origen + ' → ' : ''}${inv.nombre}: ${d < 0 ? 'dio' : 'recibió'} ${fmt(Math.abs(nuevo - antes))} de vida (${fmt(antes)} → ${fmt(nuevo)})`);
+      return {inv};
+    }
     if(sp.nombre === 'Cura robada'){   // 🪱 la Sanguijuela que lanzó la invocación (2026-11-03): hasta su máximo, el resto como Vida extra; caída, se pierde
       const m = Math.max(0, Math.round(num(sp.vida))), antes = num(inv.hp);
       const r = Combatiente.repartoCuraRobada(antes, num(inv.hpMax), m);

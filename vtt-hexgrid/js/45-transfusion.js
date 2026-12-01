@@ -2,7 +2,8 @@
    y quién recibe —dos personajes aliados, quien la usa incluido, dentro de su Rango (si no, avisa y deja seguir)— y cuánto (hasta `max`: el Especial de quien la usa, dueño 2026-10-14): quien
    da queda con al menos 1 de vida y quien recibe no pasa su máximo. La vida no la escribe esta pantalla (un jugador no escribe la ficha de otro):
    va como un aviso «Transfusión» a cada ficha (EstadosAplicar.encolarPj → FichaAcciones.aplicarEstadoRecibido), que lo aplica su dueño (o el mapa
-   que lo maneja). Las invocaciones, a mano. */
+   que lo maneja). Una invocación también (2026-12-01, dueño: «no permitió pasar hp de una invocación aliada a un pj aliado»): el aviso va a su dueño
+   (`fichaId~invId`) y lo aplica Recibidos.estado. */
 function transfusionElegir(texto){
   return new Promise(res => elegirDestino(c => res(c), texto, true, () => res(null)));
 }
@@ -20,7 +21,6 @@ async function transfusionDeHabilidad(msg){
     if(!c) return null;
     const x = transfusionToken(c);
     if(!x){ toast('Ahí no hay un personaje: elegí uno de tu equipo'); return pedir(paso); }
-    if(String(x.t.fichaId).includes(SEP_INVOCACION)){ toast(`${nombreDe(x.t)} es una invocación: la Transfusión entre invocaciones va a mano`); return null; }
     if(rango && distanciaHex(yo[1], x.t) > rango) toast(`${nombreDe(x.t)} está fuera de tu Rango (${rango}): va igual, lo decide la mesa`);
     return x;
   };
@@ -29,7 +29,10 @@ async function transfusionDeHabilidad(msg){
   const recibe = await pedir(`¿quién la recibe? (da: ${nombreDe(da.t)})`);
   if(!recibe){ mesaLinea(`🩸 ${msg.nombre}: se canceló (el costo ya se pagó)`, 'recordatorio'); return; }
   if(recibe.id === da.id){ toast('Tienen que ser dos personajes distintos'); mesaLinea(`🩸 ${msg.nombre}: se canceló (era el mismo personaje)`, 'recordatorio'); return; }
-  const rd = (fichasPub.get(da.t.fichaId) || {}).resumen || {}, rr = (fichasPub.get(recibe.t.fichaId) || {}).resumen || {};
+  // 🐝 (2026-12-01) una invocación aliada también da o recibe: su vida, la del resumen de su dueño (resumen.invocaciones).
+  const vidaDe = t => { const [fid, invId] = String(t.fichaId || '').split(SEP_INVOCACION), r = (fichasPub.get(fid) || {}).resumen || {};
+    return invId ? ((r.invocaciones || []).find(i => i && i.id === invId) || {}) : r; };
+  const rd = vidaDe(da.t), rr = vidaDe(recibe.t);
   const max = Math.min(Math.max(1, num(msg.max) || 20), Math.max(0, num(rd.hp) - 1), Math.max(0, num(rr.hpMax) - num(rr.hp)));
   if(max <= 0){ toast(num(rd.hp) <= 1 ? `${nombreDe(da.t)} no tiene vida para dar` : `${nombreDe(recibe.t)} ya tiene la vida llena`); mesaLinea(`🩸 ${msg.nombre}: no había vida para pasar`, 'recordatorio'); return; }
   const n = await transfusionPedirCantidad(`${msg.nombre}: ¿cuánta vida?`,

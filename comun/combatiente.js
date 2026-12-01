@@ -3194,7 +3194,7 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
      el número de alguien de ese tipo ('creep' | 'pj', la invocación es 'pj')? El GM, el de los creeps; un jugador, el de los personajes.
      `resSinNumero(texto)`: el mismo texto sin el número de las resistencias elementales («Res. fuego 2» → «Res. fuego», «resistencia al fuego −2
      (vulnerable)» → «resistencia al fuego (vulnerable)», «su resistencia al fuego es 99» → «su resistencia al fuego»); lo demás queda igual. */
-  const verResDe = (gm, tipo) => (gm ? tipo === 'creep' : tipo !== 'creep');
+  const verResDe = (gm, tipo) => (gm ? true : tipo !== 'creep');   // (dueño, 2026-11-23: «el GM está bien que lo vea; el tema son los jugadores a los creeps»)
   const RE_RES_NUM = /((?:[Rr]esistencia (?:al fuego|al hielo|eléctrica|a lo tóxico|al ácido|a la luz|a lo siniestro|al elemento))|(?:Res\. (?:fuego|hielo|eléctrica|tóxico|ácido|luz|siniestro)))(?: es)? [−-]?\d+(?:[.,]\d+)?/g;
   const resSinNumero = t => String(t === undefined || t === null ? '' : t).replace(RE_RES_NUM, '$1');
   function elementoDe(texto){
@@ -3590,7 +3590,8 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     // 🔥 (P296, dueño, 2026-11-23: «debería ser daño directo»): y su daño es directo (no lo frenan la Defensa ni la Defensa especial; sí la resistencia al fuego).
     {id: 'esp-buena-varita-del-muro-de-fuego', nombre: 'Varita del muro de fuego', claves: ['especial', 'detalle'],
       vieja: it => { const d = it.especial && it.especial.duelo; return !!(d && d.objetivo === 'zona' && (!(d.zonaEstado && d.zonaEstado.alEmpezar) || !d.danoDirecto
-        || (typeof it.detalle === 'string' && /y la Suela gruesa\)/.test(it.detalle)))); }},   // 👟 (2026-11-25) la Suela gruesa ya no lo frena: es de piso y aire
+        || (typeof it.detalle === 'string' && /y la Suela gruesa\)/.test(it.detalle)) || (it.especial && it.especial.dano === '1d4') || !d.zonaAmiga)); }},   // 👟 (2026-11-25) la Suela gruesa ya no lo frena: es de piso y aire
+    // 🔥 (dueño, 2026-11-23: «la varita pasa a 2d4… un d4 sin quemadura ni nada me parece muy poco»): las que tienen 1d4, a 2d4 con el texto nuevo.
     // 🔥 (P295, dueño, 2026-11-25): la Varita de la fogata pega al empezar el turno de quien está adentro (no al pasar de ronda); la del chorro de
     // lava, igual, y además por cada paso que se da adentro (`porPaso`).
     {id: 'esp-varita-de-la-fogata', nombre: 'Varita de la fogata', claves: ['especial', 'detalle'],

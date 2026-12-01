@@ -4357,7 +4357,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   `piedraDesbloquear` / `piedraDeshacer`, `meta.clasesPorCantidad`; ficha js/15 `piedraOfrecer` / `piedraRevisar`). Probado con clics (Jugador 1, un
   Tanque: 1.ª de Warrior sin cartel; 2.ª, cartel → Desbloquear, Job igual; sacar una → se deshizo y volvió el Job).
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
-  de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
+  de la cola»). Lo de abajo, hasta «En cola», es todo de zonas. **El bloque queda fijo acá y sigue su turno** (dueño, 2026-12-01: «la idea era
+  moverla al final y después que siguiera su flow»): las tareas nuevas se agregan **después** de este bloque (antes de «## En cola»), no antes.
+  Retomado el 2026-12-01: primero los arreglos, después las pruebas con clics (fuego, nubes), y las revisiones de a dos (P295) cuando el dueño pueda.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.
   Lo que ya se le contó (2026-11-25): la **Cola, al dispararse, se resiste con Fuerza contra 9 pero lo que queda en el piso con Res.CC contra 9**
   (error probable; recomendado Fuerza en los dos). Propuesto: al entrar y al empezar el turno; la Brea sigue renovando el Rengo por paso a quien ya

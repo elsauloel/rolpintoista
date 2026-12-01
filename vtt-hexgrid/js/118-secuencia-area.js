@@ -198,7 +198,7 @@ async function secuenciaArea(o){
       const f1 = await tirar1('daño físico', fis, `Una sola tirada para todos: ${fis} de daño físico (a cada uno lo frena su Defensa).${ext ? ` Después, el fuego (${ext.formula}).` : ''}`);
       let f2 = null;
       if(f1 && ext){
-        f2 = await tirar1(`daño de ${ext.tipo}`, ext.formula, `Una sola tirada para todos: ${ext.formula} de daño de ${ext.tipo}, directo a la vida (lo frena su resistencia al ${ext.tipo}).`,
+        f2 = await tirar1(`daño de ${ext.tipo}`, ext.formula, `Una sola tirada para todos: ${ext.formula} de daño de ${ext.tipo}, directo a la vida (lo frena en parte su resistencia al ${ext.tipo}).`,
           String(ext.tipo || 'fuego') === 'fuego' ? {dadosEstilo: 'fire'} : {});
       }
       if(f1 && (!ext || f2)){

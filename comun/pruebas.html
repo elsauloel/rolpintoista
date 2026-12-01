@@ -48,12 +48,12 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="tele-foco.js?v=20261130cuenta"></script>
 <script src="fx-escudo-humano.js?v=20261103eh"></script>
 <script src="hex-info.js?v=20261130p432"></script>
-<script src="zona-detalle.js?v=20261130p432"></script>
+<script src="zona-detalle.js?v=20261201s"></script>
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
-<script src="combatiente.js?v=20261201r"></script>
-<script src="creep-calculo.js?v=20261201q"></script>
+<script src="combatiente.js?v=20261201s"></script>
+<script src="creep-calculo.js?v=20261201s"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261129nubes"></script>
 <script src="creep-duelo.js"></script>
@@ -63,7 +63,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="estados-aplicar.js?v=20261126tope"></script>
 <script src="estado-corto.js?v=20261201h"></script>
 <script src="recibidos.js?v=20261201l"></script>
-<script src="dar-jugador.js?v=20261201vaina"></script>
+<script src="dar-jugador.js?v=20261201s"></script>
 <script src="tokens-auto.js"></script>
 <script src="creeps-mapas.js?v=20261105sync"></script>
 <script src="paso-a-paso.js"></script>
@@ -71,7 +71,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
 <script src="plantillas.js"></script>
-<script src="catalogo.js?v=20261201timba"></script>
+<script src="catalogo.js?v=20261201s"></script>
 <script src="generador-tiendas.js?v=20261120maestria"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=20261126tope"></script>
@@ -116,7 +116,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js"></script>
-<script src="duelo.js?v=20261130cola200"></script>
+<script src="duelo.js?v=20261201s"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=20261130clase5"></script>
@@ -125,7 +125,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-lupa.js?v=20261127unico2"></script>
 <script src="escapados.js"></script>
 <script src="combate-fin.js"></script>
-<script src="grupo-botin.js?v=20261201r"></script>
+<script src="grupo-botin.js?v=20261201s"></script>
 <script src="aviso-propuestas.js"></script>
 <script src="creep-editor.js"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
@@ -135,7 +135,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="clases-personaje.js?v=20261201p"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261127unico2"></script>
-<script src="skills-creep-base.js?v=20261201o"></script>
+<script src="skills-creep-base.js?v=20261201s"></script>
 <script src="creeps-esenciales.js?v=20261130rango"></script>
 <script src="biblioteca.js?v=20261130orden"></script>
 <script src="editar-item.js"></script>
@@ -3329,7 +3329,7 @@ prueba('💀 Un creep que cae por cualquier camino (P270, 2026-11-23): Combatien
 prueba('💀 GM Tools, el mapa, la ficha suelta y la Botonera nueva usan el mismo corte al caer (P270, 2026-11-23)', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js'), m09 = await leer('vtt-hexgrid/js/09-colocar-y-panel.js');
-  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=20261201r');
+  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=20261201s');
   cierto(/function renderAll\(\)\{\s*if\(typeof gmCaidasRevisar === 'function'\) gmCaidasRevisar\(\);/.test(g01), 'renderAll de GM Tools mira las caídas');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', antes\)/.test(g11) && /gmCaidasRevisar\(\);   \/\/ 💀 por si/.test(g11) && /mesaLinea\(txt, 'recordatorio'\)/.test(g11), 'GM Tools: el corte común, en el guardado y con la línea de la Mesa');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', hpAntes\)/.test(m09), 'modificarCreep del mapa');
@@ -11998,7 +11998,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const narr = await mundo({ini: {...ini, movidos: {}}, tokens, modo: 'narrativo'});
     igual([await narr.quietoAvisoHab('biz', {nombre: 'Dash', dashMapa: {}}), narr.preguntas.length], [true, 0]);
     // Los tres lugares que lo llaman, antes de cobrar: la Botonera (habilidad y Varita del blink), la invocación y las Acciones del creep.
-    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261201r', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=20261201r', {cache: 'no-store'})).text();
+    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261201s', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=20261201s', {cache: 'no-store'})).text();
     cierto((t11.match(/quietoAvisoHab\(/g) || []).length === 3 && /quietoAvisoHab\(e\[0\], h\)/.test(t12));
   });
   prueba('en el mapa (js/126): deshacer el primer movimiento de la ronda lo desanota; si ya se había movido antes, no', async () => {
@@ -12122,7 +12122,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     ini.movidos.j1 = [2];
     igual(m.quietoNoSumaTxt('j1', tokens.get('j1'), m.quietoFiltroAtaque(ballesta)), '🎯 Puntería certera +2: no suma — se movió en esta ronda · 🎯 Apuntada +2: no suma — se movió en esta ronda');
     // Lo usan js/13 (el cuadro) y js/11 (la 🔍); el cuadro del duelo lo muestra (comun/duelo.js).
-    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261201r', {cache: 'no-store'})).text();
+    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261201s', {cache: 'no-store'})).text();
     cierto(/quietoNoSumaTxt\(mio\.id, mio, quietoFiltroAtaque\(ataque\)\)/.test(t13) && /quietoLupaHtml\(id/.test(t11));
   });
 })();
@@ -12216,7 +12216,7 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
     igual(ZonaDetalle.sinTiradaTexto(nuevo, {quienTira: 'Arcano 3'}), 'No hay tirada para esquivarla: le entra 3d4 de daño de fuego y Quemadura. El daño lo tira Arcano 3.');
     igual(ZonaDetalle.sinTiradaTexto(nuevo, {quienTira: ''}), 'No hay tirada para esquivarla: le entra 3d4 de daño de fuego y Quemadura. El daño se tira en el cuadro del duelo.');
     igual(ZonaDetalle.sinTiradaTexto(nuevo, {quienTira: null}), 'No hay tirada para esquivarla: le entra 3d4 de daño de fuego y Quemadura.');   // (un token oculto: el daño sale solo)
-    igual(ZonaDetalle.sinTiradaTexto({zona: true, zonaDano: '4', zonaDanoTipo: 'tóxico'}, {quienTira: 'GM'}), 'No hay tirada para esquivarla: le entra 4 de daño tóxico (lo frena su Defensa).');
+    igual(ZonaDetalle.sinTiradaTexto({zona: true, zonaDano: '4', zonaDanoTipo: 'tóxico'}, {quienTira: 'GM'}), 'No hay tirada para esquivarla: le entra 4 de daño tóxico (lo frena en parte su Defensa).');
     igual(ZonaDetalle.sinTiradaTexto({zona: true}, {}), 'No hay nada que tirar para esquivarla: se aplica lo que deja la zona.');
     const t08 = await (await fetch('../vtt-hexgrid/js/08-mover-trampas-y-zonas.js', {cache: 'no-store'})).text();
     ok(/ZonaDetalle\.sinTiradaTexto\(el, /.test(t08));
@@ -12224,15 +12224,15 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
   prueba('🔥 el Muro de fuego no se esquiva, pero lo frena la resistencia al fuego (dueño, 2026-11-23): el cartel, el renglón de «Empieza tu turno» y «Ver detalle» lo dicen', async () => {
     const nuevo = {...muro, zonaEstado: JSON.stringify({nombre: 'Quemadura', alEmpezar: true})};
     const T = o => ZonaDetalle.sinTiradaTexto(nuevo, {quienTira: 'Arcano 3', elemento: 'fuego', ...o});
-    igual(T({}), 'No hay tirada para esquivarla: le entra 3d4 de daño de fuego (lo frena su resistencia al fuego) y Quemadura. El daño lo tira Arcano 3.');
+    igual(T({}), 'No hay tirada para esquivarla: le entra 3d4 de daño de fuego (lo frena en parte su resistencia al fuego) y Quemadura. El daño lo tira Arcano 3.');
     igual(T({res: 0}), 'No hay tirada para esquivarla: le entra 3d4 de daño de fuego y Quemadura. El daño lo tira Arcano 3.');   // (P300: con 0, no la nombra)
-    igual(T({res: 2}), 'No hay tirada para esquivarla: le entra 3d4 de daño de fuego (lo frena su resistencia al fuego 2) y Quemadura. El daño lo tira Arcano 3.');
+    igual(T({res: 2}), 'No hay tirada para esquivarla: le entra 3d4 de daño de fuego (lo frena en parte su resistencia al fuego 2) y Quemadura. El daño lo tira Arcano 3.');
     igual(T({res: 99}), 'No hay tirada para esquivarla: le entra 3d4 de daño de fuego (es inmune al fuego: su resistencia al fuego es 99) y Quemadura. El daño lo tira Arcano 3.');
-    igual(T({res: 2, suela: 1}), 'No hay tirada para esquivarla: le entra 3d4 de daño de fuego (lo frenan su resistencia al fuego 2 y su Suela gruesa 1) y Quemadura. El daño lo tira Arcano 3.');
+    igual(T({res: 2, suela: 1}), 'No hay tirada para esquivarla: le entra 3d4 de daño de fuego (lo frenan en parte su resistencia al fuego 2 y su Suela gruesa 1) y Quemadura. El daño lo tira Arcano 3.');
     ok(/su resistencia al fuego −2, vulnerable/.test(T({res: -2})));
     // La Varita (de habilidad, sin «directo»): la Defensa especial también, como lo resta el mapa (js/08: `directo` = sin elemento ni casteador, o zonaDirecto).
     const varita = {zona: true, zonaNombre: 'Varita del muro de fuego', zonaDano: '1d4', zonaDanoTipo: 'de fuego', zonaIgnoraDef: true, zonaCasteadorRef: 'f1', zonaCasteadorTipo: 'pj', zonaEstado: JSON.stringify({alEmpezar: true})};
-    igual(ZonaDetalle.sinTiradaTexto(varita, {quienTira: 'Blanco', elemento: 'fuego', res: 2}), 'No hay tirada para esquivarla: le entra 1d4 de daño de fuego (lo frenan su Defensa especial y su resistencia al fuego 2). El daño lo tira Blanco.');
+    igual(ZonaDetalle.sinTiradaTexto(varita, {quienTira: 'Blanco', elemento: 'fuego', res: 2}), 'No hay tirada para esquivarla: le entra 1d4 de daño de fuego (lo frenan en parte su Defensa especial y su resistencia al fuego 2). El daño lo tira Blanco.');
     igual(ZonaDetalle.frenoDe(varita, {elemento: 'fuego', altura: 'ambos'}), {defensa: 'Defensa especial', directo: false, elemento: 'fuego', res: 'resistencia al fuego', suela: false});   // 👟 (2026-11-25) piso y aire: la Suela no
     igual(ZonaDetalle.frenoDe(muro, {elemento: 'fuego', altura: 'aire'}), {defensa: '', directo: true, elemento: 'fuego', res: 'resistencia al fuego', suela: false});
     igual(ZonaDetalle.frenoCorto({zona: true, zonaDano: '2d6', zonaDanoTipo: 'eléctrico', zonaIgnoraDef: true, zonaCasteadorRef: 'c'}, {elemento: 'rayo', res: 99}), 'es inmune a lo eléctrico: su resistencia eléctrica es 99');
@@ -12253,14 +12253,14 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
   });
   prueba('🔥 la Varita del muro de fuego es daño directo (P296, dueño, 2026-11-23): no la frenan la Defensa ni la Defensa especial; sí la resistencia al fuego', async () => {
     const it = CATALOGO_BASE.find(x => x.id === 'esp-buena-varita-del-muro-de-fuego');
-    ok(it && it.especial.duelo.danoDirecto === true && it.especial.dano === '1d4');
-    ok(/1d4 de fuego directo a cada rival \(no lo frenan la Defensa ni la Defensa especial; sí la resistencia al fuego\)/.test(it.detalle) && !/Suela gruesa/.test(it.detalle));
+    ok(it && it.especial.duelo.danoDirecto === true && it.especial.dano === '2d4');   // (2026-12-01: 2d4)
+    ok(/2d4 de fuego directo a cualquiera, también a tus aliados \(fuego amigo; no lo frenan la Defensa ni la Defensa especial; sí, en parte, la resistencia al fuego\)/.test(it.detalle) && it.especial.duelo.zonaAmiga === true && !/Suela gruesa/.test(it.detalle));
     // El mensaje de la zona (el mismo para personajes y creeps): zonaDirecto.
     const z = Combatiente.zonaDeHab({nombre: it.nombre, tiradaExtra: '1d4'}, structuredClone(it.especial.duelo), {fichaId: 'f1', tipo: 'pj'});
     ok(z.zonaDirecto === true && z.zonaIgnoraDef === true && z.zonaDano === '1d4');
     const el = {zona: true, zonaNombre: it.nombre, zonaDano: '1d4', zonaDanoTipo: 'de fuego', zonaIgnoraDef: true, zonaDirecto: true, zonaCasteadorRef: 'f1', zonaCasteadorTipo: 'pj', zonaEstado: JSON.stringify({alEmpezar: true})};
     igual(ZonaDetalle.frenoDe(el, {elemento: 'fuego', altura: 'ambos'}), {defensa: '', directo: true, elemento: 'fuego', res: 'resistencia al fuego', suela: false});
-    igual(ZonaDetalle.sinTiradaTexto(el, {quienTira: 'Blanco', elemento: 'fuego', res: 2}), 'No hay tirada para esquivarla: le entra 1d4 de daño de fuego (lo frena su resistencia al fuego 2). El daño lo tira Blanco.');
+    igual(ZonaDetalle.sinTiradaTexto(el, {quienTira: 'Blanco', elemento: 'fuego', res: 2}), 'No hay tirada para esquivarla: le entra 1d4 de daño de fuego (lo frena en parte su resistencia al fuego 2). El daño lo tira Blanco.');
     const m = ZonaDetalle.armar(el, {statLabel: lbl, elemento: 'fuego', elementoRes: 'al fuego', quedan: 3, autor: {nombre: 'Blanco'}, habilidad: it.nombre, altura: 'ambos', rivalesTxt: 'los creeps'});
     ok(/^No lo frenan la Defensa ni la Defensa especial \(va directo\)\. Sí le resta la resistencia al fuego/.test(fila(m, 'Qué frena el daño')));
     // Las varitas ya en mochilas se ponen al día solas (la de antes: con «al empezar», sin «directo»; y la de antes de eso).
@@ -12268,10 +12268,16 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
     const vieja2 = {id: it.id, nombre: it.nombre, especial: {sp: 1, dano: '1d4', duelo: {objetivo: 'zona', dano: true, tipoDano: 'fuego'}}, detalle: 'viejo'};
     ok(Combatiente.ponerAlDiaItemsFabrica([vieja1, vieja2]));
     ok(vieja1.especial.duelo.danoDirecto === true && vieja2.especial.duelo.danoDirecto === true && vieja1.detalle === it.detalle);
+    ok(vieja1.especial.dano === '2d4' && vieja2.especial.dano === '2d4');   // (2026-12-01) y pasan a 2d4
+    // 🔥 el Muro de fuego, con fuego amigo: la habilidad de creep, la varita y las copias guardadas (2026-12-01)
+    ok(armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Muro de fuego').datos, 3).duelo.zonaAmiga === true);
+    { const sc = {nivel: 3, habilidades: [{nombre: 'Muro de fuego', detalle: 'Muro.', duelo: {objetivo: 'zona'}}]}; CreepCalculo.normalizar ? CreepCalculo.normalizar(sc) : null;
+      if(sc.habilidades[0].duelo.zonaAmiga !== true) throw new Error('la copia guardada del Muro de fuego no se puso al día'); }
+    { const v4 = structuredClone(it); v4.especial.dano = '1d4'; ok(Combatiente.ponerAlDiaItemsFabrica([v4]) && v4.especial.dano === '2d4'); }
     const nueva = structuredClone(it);
     ok(!Combatiente.ponerAlDiaItemsFabrica([nueva]));
     // 👟 (2026-11-25) la copia con el texto de antes («…y la Suela gruesa)») también se pone al día.
-    const vieja3 = {...structuredClone(it), detalle: it.detalle.replace('sí la resistencia al fuego)', 'sí la resistencia al fuego y la Suela gruesa)')};
+    const vieja3 = {...structuredClone(it), detalle: it.detalle.replace('sí, en parte, la resistencia al fuego)', 'sí la resistencia al fuego y la Suela gruesa)')};
     ok(Combatiente.ponerAlDiaItemsFabrica([vieja3]) && vieja3.detalle === it.detalle);
   });
   prueba('🔥🌋 la Varita de la fogata y la del chorro de lava pegan al empezar el turno; la lava, además, por cada paso (P295, dueño, 2026-11-25)', async () => {
@@ -12297,7 +12303,7 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
     igual(ZonaDetalle.cuandoEtiqueta(elF, {}), 'se dispara al entrar y, una vez por ronda, al empezar el turno de quien la puso');
     // 👟 La Suela gruesa: la lava (solo de piso) sí; la fogata (piso y aire) no.
     igual([ZonaDetalle.frenoDe(elL, {elemento: 'fuego', altura: 'piso'}).suela, ZonaDetalle.frenoDe(elF, {elemento: 'fuego', altura: 'ambos'}).suela], [true, false]);
-    igual(ZonaDetalle.sinTiradaTexto(elL, {quienTira: 'Mago', elemento: 'fuego', res: 0, suela: 2}), 'No hay tirada para esquivarla: le entra 1d4 de daño de fuego (lo frenan su Defensa especial y su Suela gruesa 2). El daño lo tira Mago.');
+    igual(ZonaDetalle.sinTiradaTexto(elL, {quienTira: 'Mago', elemento: 'fuego', res: 0, suela: 2}), 'No hay tirada para esquivarla: le entra 1d4 de daño de fuego (lo frenan en parte su Defensa especial y su Suela gruesa 2). El daño lo tira Mago.');
     // El mapa (js/08): la Suela solo en lo que es solo del piso; un golpe por paso; el cartel lo dice. Las trampas de «piso y aire» (js/19), tampoco.
     const [t08, t19, t103] = await Promise.all(['../vtt-hexgrid/js/08-mover-trampas-y-zonas.js', '../vtt-hexgrid/js/19-trampa-paso-a-paso.js', '../vtt-hexgrid/js/103-estandartes-info.js'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
     ok(/const suelaFrena = el => alturaDe\(el\) === 'piso';/.test(t08) && !/tocaElPiso\(el\)[^\n]*suelagruesa/.test(t08));
@@ -12477,16 +12483,16 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
     igual(ZonaDetalle.frenoDe({...elP, zonaAltura: 'ambos'}, {altura: 'ambos'}).suela, false);
   });
   prueba('🔥 el número de la resistencia, solo para su bando (P297, dueño, 2026-11-23): el rival lee «es resistente» sin cuánto', async () => {
-    igual([Combatiente.verResDe(true, 'pj'), Combatiente.verResDe(true, 'creep'), Combatiente.verResDe(false, 'pj'), Combatiente.verResDe(false, 'creep')], [false, true, true, false]);
+    igual([Combatiente.verResDe(true, 'pj'), Combatiente.verResDe(true, 'creep'), Combatiente.verResDe(false, 'pj'), Combatiente.verResDe(false, 'creep')], [true, true, true, false]);   // (2026-12-01: el GM ve también la de los jugadores)
     igual(['Res. fuego 2', 'resistencia al fuego −2 (vulnerable)', 'su resistencia al fuego es 99', '8 − Resistencia al fuego 2 − Suela gruesa 1 = 5', 'Res. eléctrica 3', 'Defensa 4'].map(Combatiente.resSinNumero),
       ['Res. fuego', 'resistencia al fuego (vulnerable)', 'su resistencia al fuego', '8 − Resistencia al fuego − Suela gruesa 1 = 5', 'Res. eléctrica', 'Defensa 4']);
     const el = {zona: true, zonaDano: '1d4', zonaDanoTipo: 'de fuego', zonaIgnoraDef: true, zonaDirecto: true, zonaCasteadorRef: 'c1', zonaCasteadorTipo: 'creep'};
     const T = o => ZonaDetalle.sinTiradaTexto(el, {quienTira: 'Mago', elemento: 'fuego', ...o});
-    igual(T({res: 2, sinNumero: true}), 'No hay tirada para esquivarla: le entra 1d4 de daño de fuego (lo frena su resistencia al fuego (es resistente)). El daño lo tira Mago.');
+    igual(T({res: 2, sinNumero: true}), 'No hay tirada para esquivarla: le entra 1d4 de daño de fuego (lo frena en parte su resistencia al fuego (es resistente)). El daño lo tira Mago.');
     igual(T({res: 99, sinNumero: true}), 'No hay tirada para esquivarla: le entra 1d4 de daño de fuego (es inmune al fuego). El daño lo tira Mago.');
     ok(/su resistencia al fuego \(es vulnerable: le entra de más\)/.test(T({res: -2, sinNumero: true})));
     igual(T({res: null, sinNumero: true}), T({}));   // (no lo sabe: un creep sin descubrir)
-    igual(T({res: 2}), 'No hay tirada para esquivarla: le entra 1d4 de daño de fuego (lo frena su resistencia al fuego 2). El daño lo tira Mago.');
+    igual(T({res: 2}), 'No hay tirada para esquivarla: le entra 1d4 de daño de fuego (lo frena en parte su resistencia al fuego 2). El daño lo tira Mago.');
     // El cuadro del duelo: la resistencia sin el número (con la nota), el resultado a la vista; la Mesa (cuentaTxt), igual.
     const dn = {aplicado: true, recibido: 2, cuenta: [{s: '', txt: 'Tirada de daño', v: 4}, {s: '', txt: 'Daño directo: no lo frena la Defensa ni la Defensa especial'}, {s: '−', txt: 'Resistencia al fuego', v: 2, res: 1}, {s: '=', txt: 'pasa', v: 2}, {s: '=', txt: 'entra a la vida', v: 2, f: 1}], freno: 'Res. fuego 2'};
     const sin = Duelo.danoSinRes(dn);
@@ -12510,12 +12516,12 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
     const T = (el, o) => ZonaDetalle.sinTiradaTexto(el, {quienTira: 'Mago', elemento: 'fuego', ...o});
     igual(T(varita, {res: 0}), 'No hay tirada para esquivarla: le entra 1d4 de daño de fuego. El daño lo tira Mago.');
     igual(T(varita, {res: 0, sinNumero: true}), T(varita, {res: 0}));
-    igual(T(varita, {res: null}), 'No hay tirada para esquivarla: le entra 1d4 de daño de fuego (lo frena su resistencia al fuego). El daño lo tira Mago.');   // (una invocación, o un creep sin descubrir)
+    igual(T(varita, {res: null}), 'No hay tirada para esquivarla: le entra 1d4 de daño de fuego (lo frena en parte su resistencia al fuego). El daño lo tira Mago.');   // (una invocación, o un creep sin descubrir)
     igual(T(varita, {}), T(varita, {res: null}));
-    igual(T(varita, {res: 0, suela: 1}), 'No hay tirada para esquivarla: le entra 1d4 de daño de fuego (lo frena su Suela gruesa 1). El daño lo tira Mago.');
-    igual(T(varita, {res: 2}), 'No hay tirada para esquivarla: le entra 1d4 de daño de fuego (lo frena su resistencia al fuego 2). El daño lo tira Mago.');
+    igual(T(varita, {res: 0, suela: 1}), 'No hay tirada para esquivarla: le entra 1d4 de daño de fuego (lo frena en parte su Suela gruesa 1). El daño lo tira Mago.');
+    igual(T(varita, {res: 2}), 'No hay tirada para esquivarla: le entra 1d4 de daño de fuego (lo frena en parte su resistencia al fuego 2). El daño lo tira Mago.');
     const deHab = {...varita, zonaDirecto: false};   // (la Defensa especial sigue: lo que no es la resistencia no cambia)
-    igual(T(deHab, {res: 0}), 'No hay tirada para esquivarla: le entra 1d4 de daño de fuego (lo frena su Defensa especial). El daño lo tira Mago.');
+    igual(T(deHab, {res: 0}), 'No hay tirada para esquivarla: le entra 1d4 de daño de fuego (lo frena en parte su Defensa especial). El daño lo tira Mago.');
     igual(ZonaDetalle.frenoCorto(varita, {elemento: 'fuego', res: 0}), '');
   });
   prueba('zona de estado con resistencia, chance y fuego amigo: lo dice todo desde los datos', () => {
@@ -12871,7 +12877,7 @@ grupo('Empieza tu turno con la zona adentro');
       trozo + '\nreturn {inicioTurnoMomento, inicioZonasSumar, inicioYaCerrado, inicioVentanas};')(
       AvisoCombate, {uid: 'yo'}, {paso: 7}, v => Number(v) || 0, () => 0, (fn) => 0,
       tok => tok === 't1' ? ['muro'] : [],
-      (elId, tokenId) => ({elId, tokenId, icono: '🔥', nombre: 'Muro de fuego', texto: 'No hay tirada para esquivarla: le entra 3d4 de daño de fuego (lo frena su resistencia al fuego) y Quemadura.', boton: '🔥 Tirar el daño (3d4)', estado: 'pend'}),
+      (elId, tokenId) => ({elId, tokenId, icono: '🔥', nombre: 'Muro de fuego', texto: 'No hay tirada para esquivarla: le entra 3d4 de daño de fuego (lo frena en parte su resistencia al fuego) y Quemadura.', boton: '🔥 Tirar el daño (3d4)', estado: 'pend'}),
       z => new Promise(ok => { mundo.resolver = ok; }),
       () => { mundo.aplicados++; }, null, new Map(), new Map(), '~', t => t.nombre);   // (un personaje: «Empieza tu turno»; P299 la de una invocación dice su nombre)
     return {f, mundo};
@@ -13963,7 +13969,7 @@ grupo('❤ Sacar un estado desde el token deja el máximo de la ficha y del toke
     cierto(/InvCalculo\.modsAfectanHp\(tocado\.mods\)\) InvCalculo\.actualizarHpMaxPorCon\(inv\)/.test(f));
     cierto(!/cambios\['resumen\.estados'\]/.test(f) && !/cambios\['resumen\.invocaciones'\]/.test(f) && !/runTransaction/.test(f));
     const mapa = await traer('../vtt-hexgrid/mapa.html');
-    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j|20261201k|20261201l|20261201q|20261201r)"/.test(mapa));
+    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j|20261201k|20261201l|20261201q|20261201r|20261201s)"/.test(mapa));
   });
 })();
 

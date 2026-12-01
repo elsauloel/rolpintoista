@@ -242,3 +242,7 @@
   para solo mirar, leer Firestore directo con un script.
 - **Creeps esenciales: SP o turnos de espera** (dueño, 2026-11-03): los de Especial como atributo principal (magos, debuffers, el Sanador) juegan con SP; el resto, con turnos de espera. Al diseñar uno de Especial, hacer las cuentas con SP.
 - **Creeps esenciales: no importa repetir habilidades** (dueño, 2026-11-03): lo que importa es que cada uno tenga identidad y estrategia propias (skills + stats + equipo) que exploten las mecánicas del juego. No marcar las superposiciones como problema.
+
+- **Mover una tarea «al final» de la cola es una sola vez** (dueño, 2026-12-01: «cuando te pedí que pasaras esta tarea al fondo la seguiste empujando
+  como última. la idea era moverla al final y después que siguiera su flow»): lo que va al final queda fijo en ese lugar; las tareas nuevas se
+  agregan después, no antes. Pasó con el bloque «🔥 Zonas, todas juntas al final» de `cola-de-pruebas.md`.

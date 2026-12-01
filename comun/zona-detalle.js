@@ -60,7 +60,8 @@ const ZonaDetalle = (() => {
     const cosas = [f.defensa ? `su ${f.defensa}` : '', f.res && !sinRes ? `su ${f.res}${resTxt}` : '',
       Number(o.suela) > 0 ? `su Suela gruesa ${Math.round(Number(o.suela))}` : ''].filter(Boolean);
     if(!cosas.length) return '';
-    return `${cosas.length === 1 ? 'lo frena' : 'lo frenan'} ${cosas.length === 1 ? cosas[0] : cosas.slice(0, -1).join(', ') + ' y ' + cosas[cosas.length - 1]}`;
+    // (dueño, 2026-11-23: «"lo frena en parte su resistencia al fuego"… si dice "lo frena" se puede interpretar como que lo frena completamente»)
+    return `${cosas.length === 1 ? 'lo frena en parte' : 'lo frenan en parte'} ${cosas.length === 1 ? cosas[0] : cosas.slice(0, -1).join(', ') + ' y ' + cosas[cosas.length - 1]}`;
   }
 
   function tiene(el){

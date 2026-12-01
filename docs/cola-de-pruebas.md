@@ -3821,8 +3821,11 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   Blanco J2 en Sigilo dentro del Gas adormecedor al empezar su turno → J2 y J1 ven «Blanco J2 · Res.Mt» y la Crónica; el GM, nada (ni Mesa ni Crónica).
 - **⬜ en cola — Probar: 🙈 P342 con el daño fijo de una zona (terreno incendiado), el +1 stack de la Nube tóxica y el GM con 👁** (2026-11-25): van por
   el mismo contexto (prueba automática), sin clics.
-- **⬜ en cola — Probar: 📦 un objeto sin vida tampoco lo alcanzan un área, una onda, el Salto, la Carrera ni el Choque** (2026-11-25): con clics se
+- **✅ hecho (2026-12-01) — Probar: 📦 un objeto sin vida tampoco lo alcanzan un área, una onda, el Salto, la Carrera ni el Choque** (2026-11-25): con clics se
   probaron el ataque, Mala sombra y el Remolino; lo demás quedó con la misma regla (prueba automática), sin clics.
+  **Probado con clics** en «Prueba · General» (GM y Jugador 1): un token suelto de Jugador 1 sin vida («Barril de prueba») y Blanco J1, los dos pegados
+  al Mago · Piromante, que usó la Nova arcana (prestada) → un solo duelo, contra Blanco J1; el barril no. El Salto, la Carrera y el Choque usan el mismo
+  filtro (`sueltoNoAtacable`: js/105, js/55, js/78; prueba automática), sin clics.
 - **⬜ en cola — Probar: 📣 un refuerzo cuyo lugar ya pasó juega al final de esta ronda (P301 b)** (2026-11-26): con clics se probaron la invocación
   con su habilidad y el ➕ a mano; el refuerzo (un creep que llama refuerzos, js/31) usa el mismo camino (prueba automática), sin clics. Ver que entre al
   final con su mareo, lo pierda ahí y en la ronda siguiente juegue en su lugar.

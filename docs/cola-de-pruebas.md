@@ -4357,13 +4357,26 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas. **El bloque queda fijo acá y sigue su turno** (dueño, 2026-12-01: «la idea era
   moverla al final y después que siguiera su flow»): las tareas nuevas se agregan **después** de este bloque (antes de «## En cola»), no antes.
   Retomado el 2026-12-01: primero los arreglos, después las pruebas con clics (fuego, nubes), y las revisiones de a dos (P295) cuando el dueño pueda.
-- **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.
+- **✅ resuelta (2026-12-01) — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.
   Lo que ya se le contó (2026-11-25): la **Cola, al dispararse, se resiste con Fuerza contra 9 pero lo que queda en el piso con Res.CC contra 9**
   (error probable; recomendado Fuerza en los dos). Propuesto: al entrar y al empezar el turno; la Brea sigue renovando el Rengo por paso a quien ya
   está pegado; la Cola sin «cada paso»; la Suela gruesa no frena ninguna; quien ya tiene el estado y vuelve a fallar, se le renueva. Sin respuesta.
-- **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Resina de árbol negro y Arena movediza (con las trampas de arena de varita)** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.
-- **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Varita del aceite y Varita del farol** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.
-- **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Varita de arena movediza (y la mayor) y Varita de la luz flotante** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.
+  **Resuelta con la P432** (dueño, 2026-12-01: «hace poco ya definimos que todas las zonas que tienen una activación por ronda deben suceder siempre en
+  el turno del personaje que activó esa zona… las tiradas se hacen solo una vez por ronda»): la Brea y la Cola (y la Resina y la Nube de veneno) pasaron a
+  `zonaModo.alEmpezar` en el catálogo (y las copias en mochilas y cinturones, `ITEMS_AL_DIA`): pegan una vez por ronda, al empezar el turno de quien
+  puso la trampa (una del GM sin token, o sin orden de turnos: al pasar de ronda). **Queda por decidir** (P436): la Cola y la Resina se resisten con
+  Fuerza al dispararse y con Res.CC lo que queda en el piso.
+- **✅ resuelta (2026-12-01) — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Resina de árbol negro y Arena movediza (con las trampas de arena de varita)** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.
+  **Resuelta con la P432** (dueño, 2026-12-01: «hace poco ya definimos que todas las zonas que tienen una activación por ronda deben suceder siempre en
+  el turno del personaje que activó esa zona… las tiradas se hacen solo una vez por ronda»): la Resina, como la Brea; la Arena movediza (y las trampas de arena de
+  varita) es una superficie (por paso / por estar parado): queda como está (P432 b).
+- **✅ resuelta (2026-12-01) — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Varita del aceite y Varita del farol** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.
+  **Resuelta con la P432** (dueño, 2026-12-01: «hace poco ya definimos que todas las zonas que tienen una activación por ronda deben suceder siempre en
+  el turno del personaje que activó esa zona… las tiradas se hacen solo una vez por ronda»): el aceite es una superficie y el farol es de visión: quedan como están (P432 b).
+- **✅ resuelta (2026-12-01) — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Varita de arena movediza (y la mayor) y Varita de la luz flotante** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.
+  **Resuelta con la P432** (dueño, 2026-12-01: «hace poco ya definimos que todas las zonas que tienen una activación por ronda deben suceder siempre en
+  el turno del personaje que activó esa zona… las tiradas se hacen solo una vez por ronda»): la arena movediza es una superficie y la luz flotante es de visión: quedan como
+  están (P432 b).
 - **✅ hecho (2026-12-01) — Probar: 🔥 la Suela gruesa en el texto y la cuenta del Muro de fuego** (2026-11-23): nadie de la partida tiene Suela gruesa; el
   texto la nombra y el mapa la resta (prueba automática), sin clics.
   **Ya no aplica:** el Muro (la habilidad y la varita) es de piso y aire desde el 2026-11-25, así que la Suela gruesa no lo frena ni se nombra.
@@ -4484,6 +4497,13 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   Muro; no se probó con clics.
 - **⬜ en cola — Probar: 🔁 recargar en medio del turno con una zona ya tirada** (2026-12-01, del arreglo de ese día): un turno con una zona en su
   cartel aparte (la ventana «Empieza tu turno» tardó), tirarla y recargar antes de cerrar: no tiene que volver a ofrecerla.
+- **⬜ en cola — 🪟 Revisar los menús superpuestos de las zonas con daño** (dueño, 2026-12-01: «anotá al final de la cola revisar todo este caso de los
+  menús superpuestos»): hoy, con una zona con dados (el Muro de fuego), cada blanco tiene dos pasos (el cartel «le toca a X» con «Aplicar» y después el
+  cuadro del duelo); si caen dos a la vez, el cartel del segundo aparece encima del cuadro del primero. Ideas: ir directo al cuadro del duelo (sin el
+  cartel) y que el siguiente cartel espere a que se cierre el cuadro anterior.
+- **⬜ en cola — Probar: 🔁 la Brea, la Cola, la Resina y la Nube de veneno pegan al turno de quien las puso** (2026-12-01): una trampa de un jugador,
+  alguien que sigue encima: una vez por ronda, al empezar el turno de quien la puso (no en cada Mantenimiento); una del GM, al pasar de ronda.
+
 ## En cola
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).

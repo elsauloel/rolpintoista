@@ -3576,6 +3576,11 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
      (comun/catalogo.js), pero solo si sigue siendo la de antes (`vieja`): si alguien la editó a mano, no se toca. → true si cambió algo.
      · Varita del destello (dueño, 2026-10-31): daño de luz (no arcano), Marcado, Luz sanadora 25 % y Ceguera en lugar de Pajaritos. */
   const ITEMS_AL_DIA = [
+    // 🔁 (P432 aplicada a las trampas, dueño 2026-12-01: «todas las zonas que tienen una activación por ronda deben suceder siempre en el turno de el personaje
+    // que activó esa zona»): la Brea, la Cola, la Resina y la Nube de veneno ya no pegan «en cada Mantenimiento» sino una vez por ronda, al empezar el turno de
+    // quien la puso (`zonaModo.alEmpezar`). Las que ya están en una mochila o un cinturón, con el texto y el modo nuevos.
+    ...['trampa-brea-pegajosa', 'trampa-cola-de-carpintero', 'trampa-resina-de-arbol-negro', 'trampa-nube-de-veneno'].map(id => ({id, nombre: '', claves: ['trampaDatos', 'detalle'],
+      vieja: it => !!(it.trampaDatos && it.trampaDatos.dejaZona && !(it.trampaDatos.zonaModo && it.trampaDatos.zonaModo.alEmpezar))})),
     // 🎰 (dueño, 2026-12-01) La Varita del caos pasó a llamarse «Varita de la timba» (mismo id): las que ya están en una mochila, con el nombre nuevo.
     {id: 'esp-varita-del-caos', nombre: 'Varita del caos', claves: ['nombre'], vieja: it => it.nombre === 'Varita del caos'},
     {id: 'esp-buena-varita-del-caos', nombre: 'Varita del caos', claves: ['nombre'], vieja: it => it.nombre === 'Varita del caos' && it.tier === 'Buena Calidad'},

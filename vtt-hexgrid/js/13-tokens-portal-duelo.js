@@ -517,8 +517,10 @@ async function crearElementoZona(centro, cfg){
     duenoUid: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp(),
   };
   if(cfg.amiga) datos.zonaAmiga = true;
+  // 🔥 También le pega a quien la puso (el Muro de fuego, dueño 2026-12-01): va adentro de zonaEstado (`autor`), un campo que las reglas ya permiten.
+  if(cfg.autor) cfg = {...cfg, estado: {...(cfg.estado || {}), autor: true}};
   if(cfg.dano){ datos.zonaDano = String(cfg.dano).slice(0, 12); if(cfg.ignoraDef) datos.zonaIgnoraDef = true; }
-  if(cfg.estado && (cfg.estado.nombre || cfg.estado.revela || cfg.estado.porTirada || cfg.estado.cura || cfg.estado.duelo || cfg.estado.alEmpezar || cfg.estado.porPaso)) datos.zonaEstado = JSON.stringify(cfg.estado).slice(0, 300);   // (o solo revela: la Bombucha de talco, 2026-10-19; o solo la tabla «según la tirada», 2026-10-22; o solo «al empezar su turno»: la Varita del muro de fuego, P272, 2026-11-23)
+  if(cfg.estado && (cfg.estado.nombre || cfg.estado.revela || cfg.estado.porTirada || cfg.estado.cura || cfg.estado.duelo || cfg.estado.alEmpezar || cfg.estado.porPaso || cfg.estado.autor)) datos.zonaEstado = JSON.stringify(cfg.estado).slice(0, 300);   // (o solo revela: la Bombucha de talco, 2026-10-19; o solo la tabla «según la tirada», 2026-10-22; o solo «al empezar su turno»: la Varita del muro de fuego, P272, 2026-11-23)
   if(cfg.resistStat && Number.isFinite(cfg.resistValor)){ datos.zonaResistStat = String(cfg.resistStat).slice(0, 12); datos.zonaResistValor = Math.round(num(cfg.resistValor)); }
   // La tirada de la zona (2026-10-02, P143): el stat de quien la creó y su valor al crearla; se tira cada vez que afecta a alguien.
   else if(cfg.resistStat && cfg.tiraStat && Number.isFinite(cfg.tiraValor)){
@@ -616,7 +618,7 @@ function zonaPersistenteDeHabilidad(msg){
     return;
   }
   const cfg = {
-    radio, turnos: msg.zonaTurnos, nombre: msg.nombre, amiga: msg.zonaAmiga, dano: msg.zonaDano, ignoraDef: msg.zonaIgnoraDef,
+    radio, turnos: msg.zonaTurnos, nombre: msg.nombre, amiga: msg.zonaAmiga, autor: msg.zonaAutor, dano: msg.zonaDano, ignoraDef: msg.zonaIgnoraDef,
     estado: msg.zonaEstado, resistStat: msg.resistStat, resistValor: msg.resistValor, enMantenimiento: msg.zonaEnMantenimiento !== false,
     casteadorRef: msg.fichaId, casteadorTipo: msg.casteadorTipo,
     danoDif: msg.zonaDanoDif, danoTipo: msg.zonaDanoTipo, tiraExtra: msg.zonaTiraExtra, nota: msg.zonaNota,

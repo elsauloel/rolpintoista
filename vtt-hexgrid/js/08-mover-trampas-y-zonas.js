@@ -280,8 +280,8 @@ function trampasEvaluarRuta(tokId, t, ruta, levita){   // `levita`: los primeros
    🔥 Desde el 2026-11-25 (P295, dueño: «vamos a asumir que hay fuego») es de PISO Y AIRE y va por el motor de las zonas, como el Muro de fuego: pega al
    entrar (también si solo lo cruza) y AL EMPEZAR EL TURNO de quien está adentro (un renglón de «▶ Empieza tu turno»); sin orden de turnos (o a quien no
    está en el orden), al pasar de ronda. Sin «cada paso» ni Suela gruesa; alcanza también a quien vuela o levita y a las invocaciones (antes se avisaban
-   a mano). El daño, el de siempre: fijo, directo a la vida (no lo frenan la Defensa ni la Defensa especial; tampoco la resistencia al fuego, como
-   antes: P338). Le pega a cualquiera (fuego amigo). El fuego que se apaga justo en ese Mantenimiento no cuenta (como antes).
+   a mano). El daño, el de siempre: fijo, directo a la vida (no lo frenan la Defensa ni la Defensa especial); desde el 2026-12-01 (P338, dueño: «que
+   la reste, como las demás zonas de fuego») le resta, en parte, la resistencia al fuego. Le pega a cualquiera (fuego amigo). El fuego que se apaga justo en ese Mantenimiento no cuenta (como antes).
    No se escribe nada nuevo en Firestore: al leer el elemento (js/07) se le suman, solo en esta pantalla, los campos de una zona (`fuegoComoZona`). */
 function fuegoComoZona(el){
   if(!el || !el.fuego || el.zona || el.trampa) return el;
@@ -326,7 +326,8 @@ function zonaResuelvoYo(t){
 // ¿t es rival de quien creó la zona? (mismo sentido que dueloEsRival, con el casteador guardado en el propio elemento).
 function zonaEsRival(el, t){ return el.zonaCasteadorTipo === 'creep' ? t.tipo === 'pj' : t.tipo === 'creep'; }
 function zonaAplicaA(el, t){
-  if(!t.fichaId || (t.fichaId === el.zonaCasteadorRef && t.tipo === el.zonaCasteadorTipo)) return false;   // no afecta a quien la creó
+  if(!t.fichaId) return false;
+  if(t.fichaId === el.zonaCasteadorRef && t.tipo === el.zonaCasteadorTipo) { try{ return !!(JSON.parse(el.zonaEstado || '{}') || {}).autor; }catch(e){ return false; } }   // no afecta a quien la creó (salvo el Muro de fuego: «que también se queme el que lo puso», dueño 2026-12-01)
   if(typeof esInerte === 'function' && esInerte(t)) return false;   // 🪵 ni a un tótem o un estandarte: no son rivales que se resistan (2026-11-27, dueño, P372)
   if(tokenFueraDeCombate(t)) return false;   // 💀 ni a un caído: es un cuerpo, ninguna zona ni nube le hace nada (P225; ☠ P387 5, dueño, 2026-11-28: el criterio único, js/98)
   return el.zonaAmiga || zonaEsRival(el, t);
@@ -856,7 +857,7 @@ function zonaCartelAntes(el, t, pasos){
   try{ const q = zonaDanoQuien(el), tq = q.deTokenId ? tokens.get(q.deTokenId) : null; quienTira = tq && tq.oculto && !soyGM ? '' : q.yo.nombre; }catch(err){}
   // 🔥 Lo que frena el daño (2026-11-23, dueño: «si bien no se resiste, el daño sí lo frena la resistencia al fuego»): la resistencia a su elemento
   // de quien lo recibe (un personaje: su resumen; un creep, solo en la pantalla del GM), la Defensa o la Defensa especial y la Suela gruesa.
-  let elZ = el.terrenoFuego ? '' : Combatiente.elementoDe(el.zonaDanoTipo || '');   // (🔥 el terreno incendiado: directo a la vida — P338)
+  let elZ = Combatiente.elementoDe(el.zonaDanoTipo || '');   // (🔥 P338, dueño 2026-11-25: al terreno incendiado también lo frena, en parte, la resistencia al fuego)
   if(!elZ && el.trampa){ try{ elZ = (JSON.parse(el.trampaEstado || '{}') || {}).elemento || ''; }catch(err){} }   // (como zonaResolverBanner)
   // 🔥 El número, solo para su bando (P297, dueño, 2026-11-23: «que el equipo rival no vea el número, pero que sí diga resistente al fuego»): el GM
   // ve el de los creeps; un jugador, el de los personajes. El rival lee «(es resistente)» / «es inmune» sin cuánto; de un creep, solo lo que los
@@ -870,6 +871,8 @@ function zonaCartelAntes(el, t, pasos){
       else{ const rv = ((vinculo(t) || {}).revelado || {})[elZ]; resZ = rv === 'inmune' ? 99 : rv === 'resistente' ? 1 : rv === 'debil' ? -1 : null; }
     }
     else if(elZ && !String(t.fichaId || '').includes(SEP_INVOCACION)){ const f = fichasPub.get(t.fichaId); if(f && f.resumen) resZ = num(f.resumen['res' + elZ]); }
+    // 🐝 (P331, dueño 2026-11-24) una invocación: su propio número (lo leído de la ficha de su dueño; si todavía no se leyó, se pide para la próxima)
+    else if(elZ && esInvToken(t)){ const inv = invLeidas.get(String(t.fichaId)); if(inv && typeof InvCalculo !== 'undefined') resZ = num(InvCalculo.statValor(inv, 'res' + elZ)); else invLeerDeToken(t); }
   }catch(err){}
   const suelaZ = suelaFrena(el) && verNum ? Math.max(0, statPiesDe(t, 'suelagruesa')) : 0;
   const texto = typeof ZonaDetalle !== 'undefined' && ZonaDetalle.sinTiradaTexto ? ZonaDetalle.sinTiradaTexto(el, {estadoTexto: sp => EstadosAplicar.texto(sp), quienTira: t.oculto ? null : quienTira,
@@ -1067,7 +1070,7 @@ async function zonaResolverBannerBase(){
     // Una zona de HABILIDAD cuyo daño ignora la Defensa es daño de casteo: le resta la Defensa especial de quien lo recibe, como en el
     // duelo (dueloAplicarDano). Lo confirmó el dueño para el tóxico (P142, 2026-10-02). Las zonas del GM y de trampas, no.
     // Resistencia elemental (2026-10-04): el daño de un elemento resta la resistencia a ese elemento, y como es daño mágico también la Defensa especial.
-    let elZ = el.terrenoFuego ? '' : Combatiente.elementoDe(el.zonaDanoTipo || '');   // (🔥 el terreno incendiado: directo a la vida, como siempre — P338)
+    let elZ = Combatiente.elementoDe(el.zonaDanoTipo || '');   // (🔥 P338: al terreno incendiado también lo frena, en parte, la resistencia al fuego)
     if(!elZ && el.trampa){ try{ elZ = (JSON.parse(el.trampaEstado || '{}') || {}).elemento || ''; }catch(err){} }   // la zona que dejó una trampa: el elemento de la trampa
     if(porDuelo){
       const q = zonaDanoQuien(el), suela = suelaFrena(el) ? Math.max(0, statPiesDe(t, 'suelagruesa')) : 0;

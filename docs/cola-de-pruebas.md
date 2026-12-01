@@ -4414,8 +4414,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   **dónde**. Lo mismo vale para cualquier zona con daño de dados del GM (y probablemente al entrar caminando, no solo al empezar el turno). Dónde:
   `vtt-hexgrid/js/08` (`zonaResolverBanner`: `porDuelo` mira solo `t.oculto`; `zonaMomentoAbrir` no marca `datos.escondido`; `danoDirectoAvisar`,
   la línea de la Mesa), `zonaCartelAntes` («El daño lo tira Blanco creep»). Esperar la respuesta de P326; no tocar lo de la tabla de turnos.
-- **⬜ en cola — 🔥 El renglón de una zona lee la resistencia de una invocación (P331 decidida)** (dueño, 2026-11-24): hoy, con una invocación en
+- **✅ hecho (2026-12-01) — 🔥 El renglón de una zona lee la resistencia de una invocación (P331 decidida)** (dueño, 2026-11-24): hoy, con una invocación en
   resistencia 0, el renglón igual dice «lo frena su resistencia al fuego» porque no lee su número; que lo lea, y con 0 no la nombre (como P300).
+  **Hecho:** el cartel y el renglón leen la resistencia propia de la invocación (la leída de la ficha de su dueño, `invLeidas`; si todavía no se leyó,
+  se pide y queda para la próxima), y con 0 no la nombran (vtt-hexgrid/js/08).
 - **⬜ en cola — Probar: 🌋 el Chorro de lava sobre un escondido, sobre un creep y sobre quien vuela** (2026-11-25): con clics se probó solo un
   personaje a la vista. El escondido va por el camino de siempre (P326, en cola aparte); el creep y quien vuela (no lo toca: es del piso), solo con
   la prueba automática.
@@ -4436,8 +4438,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   sin orden (narrativo) tienen que pegar al pasar de ronda; una zona del asistente solo de piso con un estado y resistencia (una tirada al entrar
   aunque dé varios pasos; el daño, una vez por paso); una que «solo importa moverse» (sin el golpe al empezar el turno); que quien levita cruce las
   Brasas sin que le peguen. Con clics se probó todo con orden de turnos y daño sin estado.
-- **⬜ en cola — 🔥 Al terreno incendiado lo frena la resistencia al fuego (P338 decidida)** (dueño, 2026-11-25): hoy su daño fijo va directo a la
+- **✅ hecho (2026-12-01) — 🔥 Al terreno incendiado lo frena la resistencia al fuego (P338 decidida)** (dueño, 2026-11-25): hoy su daño fijo va directo a la
   vida sin restar la resistencia al fuego; que la reste, como las demás zonas de fuego (y que el renglón / «Ver detalle» lo digan, P300/P331).
+  **Hecho:** el terreno incendiado resta, en parte, la resistencia al fuego como las demás zonas de fuego (vtt-hexgrid/js/08: ya no se le saca el
+  elemento); el renglón y el cartel lo dicen. Pruebas automáticas al día.
 - **⬜ en cola — Probar: 💤 el Gas adormecedor y el Gas somnífero con lo que no se probó con clics** (2026-11-25): sin orden de turnos (narrativo:
   tienen que pegar al pasar de ronda), el **Gas somnífero** (Exhausto, Res.CC contra 9, se dispara solo en el centro), un **creep** adentro (el
   cartel de siempre en la pantalla del GM, no un renglón), alguien que **entra** a la nube ya puesta y se mueve adentro (una sola vez por ronda), y
@@ -4452,6 +4456,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   (`zonaAmiga`): le pega a cualquiera que la cruce o empiece su turno adentro, aliados de quien la puso incluidos; a quien la puso no (como toda
   área, la regla general). Textos al día. Probado con clics (GM: el Muro de fuego del Mago, con el flujo real: la zona queda con fuego amigo y le
   aplica a un creep aliado y a un personaje).
+  **Y también a quien lo puso** (dueño, 2026-12-01: «agregalo»): la marca `autor` va adentro de `zonaEstado` (las reglas de Firestore no dejan un campo
+  nuevo en las zonas); `zonaAplicaA` la lee. Probado con clics (el Muro del Mago le aplica también al Mago).
 ## En cola
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).

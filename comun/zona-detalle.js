@@ -198,7 +198,7 @@ const ZonaDetalle = (() => {
 
     // Fuego amigo.
     if(cura) filas.push({k: 'Fuego amigo', v: 'No aplica: solo cura a los aliados de quien la puso.'});
-    else if(el.zonaAmiga) filas.push({k: 'Fuego amigo', v: 'SÍ. Le pega a cualquiera que entre: también a los aliados de quien la puso. A quien la puso, no.'});
+    else if(el.zonaAmiga) filas.push({k: 'Fuego amigo', v: `SÍ. Le pega a cualquiera que entre: también a los aliados de quien la puso. ${(() => { try{ return !!(JSON.parse(el.zonaEstado || '{}') || {}).autor; }catch(e){ return false; } })() ? 'Y también a quien la puso.' : 'A quien la puso, no.'}`});
     else filas.push({k: 'Fuego amigo', v: `NO. Solo le pega a ${rivales}. Los aliados de quien la puso, y él mismo, pasan sin que les haga nada.`});
     filaAutor(el, ctx, filas);
     filaQueda(el, ctx, filas);

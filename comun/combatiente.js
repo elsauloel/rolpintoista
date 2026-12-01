@@ -2829,7 +2829,7 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     const enMi = !!(c.zonaEnMi || pedos), conDuelo = !!(c.zonaDuelo || pedos || nubeCreep);
     return {tipo: 'zona-persistente-habilidad', fichaId: o.fichaId, casteadorTipo: o.tipo, nombre: h.nombre,
       ...(enMi ? {zonaEnMi: true} : {}), ...(conDuelo ? {zonaDuelo: true} : {}),
-      radio: Math.max(1, nf(c.radio) || 1), zonaTurnos: Math.max(1, nf(c.zonaTurnos) || 3), zonaAmiga: !!c.zonaAmiga, zonaAltura: c.zonaAltura || '',
+      radio: Math.max(1, nf(c.radio) || 1), zonaTurnos: Math.max(1, nf(c.zonaTurnos) || 3), zonaAmiga: !!c.zonaAmiga, ...(c.zonaAutor ? {zonaAutor: true} : {}), zonaAltura: c.zonaAltura || '',
       zonaEstado: zonaEstadoConTirada(c, o), zonaDano: c.dano && !dif ? formulaDanoHab(h, c, o.X) : (dif && c.danoSuma ? String(c.danoSuma) : ''),   // con «la diferencia», `danoSuma` se le suma (miasma: + 1d4)
       zonaIgnoraDef: c.dano ? (c.ignoraDano !== undefined ? !!c.ignoraDano : (c.tipoDano || 'arcano') !== 'fisico') : false,
       zonaDirecto: !!(c.dano && (c.danoDirecto || c.trueDamage) && (c.tipoDano || 'arcano') !== 'fisico'),   // daño directo: no lo frena la Defensa especial (2026-10-07)
@@ -3590,7 +3590,7 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     // 🔥 (P296, dueño, 2026-11-23: «debería ser daño directo»): y su daño es directo (no lo frenan la Defensa ni la Defensa especial; sí la resistencia al fuego).
     {id: 'esp-buena-varita-del-muro-de-fuego', nombre: 'Varita del muro de fuego', claves: ['especial', 'detalle'],
       vieja: it => { const d = it.especial && it.especial.duelo; return !!(d && d.objetivo === 'zona' && (!(d.zonaEstado && d.zonaEstado.alEmpezar) || !d.danoDirecto
-        || (typeof it.detalle === 'string' && /y la Suela gruesa\)/.test(it.detalle)) || (it.especial && it.especial.dano === '1d4') || !d.zonaAmiga)); }},   // 👟 (2026-11-25) la Suela gruesa ya no lo frena: es de piso y aire
+        || (typeof it.detalle === 'string' && /y la Suela gruesa\)/.test(it.detalle)) || (it.especial && it.especial.dano === '1d4') || !d.zonaAmiga || !d.zonaAutor)); }},   // 👟 (2026-11-25) la Suela gruesa ya no lo frena: es de piso y aire
     // 🔥 (dueño, 2026-11-23: «la varita pasa a 2d4… un d4 sin quemadura ni nada me parece muy poco»): las que tienen 1d4, a 2d4 con el texto nuevo.
     // 🔥 (P295, dueño, 2026-11-25): la Varita de la fogata pega al empezar el turno de quien está adentro (no al pasar de ronda); la del chorro de
     // lava, igual, y además por cada paso que se da adentro (`porPaso`).

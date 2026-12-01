@@ -112,9 +112,9 @@ const CreepCalculo = (() => {
       // ❄ La Lluvia de escarcha también les pega a sus aliados (2026-11-10, probado en el mapa: la guardada antes solo les llegaba a los rivales).
       if(h.nombre === 'Lluvia de escarcha' && h.duelo && h.duelo.objetivo === 'area' && h.duelo.fuegoAmigo === undefined){ h.duelo.fuegoAmigo = true; cambio = true; }
       // 🔥 El Muro de fuego, siempre con fuego amigo (dueño, 2026-11-27): el guardado antes solo les llegaba a los rivales.
-      if(h.nombre === 'Muro de fuego' && h.duelo && h.duelo.objetivo === 'zona' && !h.duelo.zonaAmiga){
-        h.duelo.zonaAmiga = true;
-        ['detalle'].forEach(k => { if(typeof h[k] === 'string' && !/Fuego amigo/.test(h[k])) h[k] = h[k].replace(/\s*$/, ' Fuego amigo: le pega a cualquiera, también a los aliados de quien lo puso.'); });
+      if(h.nombre === 'Muro de fuego' && h.duelo && h.duelo.objetivo === 'zona' && !(h.duelo.zonaAmiga && h.duelo.zonaAutor)){
+        h.duelo.zonaAmiga = true; h.duelo.zonaAutor = true;   // (y a quien lo puso: dueño, 2026-12-01)
+        ['detalle'].forEach(k => { if(typeof h[k] === 'string'){ h[k] = h[k].replace(/\s*Fuego amigo: le pega a cualquiera[^.]*\./, ''); h[k] = h[k].replace(/\s*$/, ' Fuego amigo: le pega a cualquiera, también a los aliados de quien lo puso y a él mismo.'); } });
         cambio = true;
       }
       // ⚡ La Aguja siniestra pasa a rápida (dueño, 2026-11-03): de cooldown 3, 2 No2 y 3 SP a cooldown 2, 1 No2 y 2 SP. Una vez (`agujaRapida`).

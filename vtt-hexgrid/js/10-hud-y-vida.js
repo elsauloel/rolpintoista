@@ -1024,20 +1024,26 @@ function hudEstadosHtml(t, estados, puede){
     const detHtml = '<div class="hud-estado-det">' + (g.efecto ? `<div class="efecto">${esc(g.efecto)}${g.dura ? ` · <span class="dura">${esc(g.dura)}</span>` : ''}</div>` : (g.dura ? `<div class="dura">${esc(g.dura)}</div>` : ''))
       + (desc ? hudEstadoDescHtml(desc, dt.cortada, e, i) : '')
       + dt.origen.filter(x => !(hasta && /^Dura hasta/.test(x))).map(x => `<div class="origen">${esc(x)}</div>`).join('') + '</div>';
+    // (2026-12-01) Cada «− / +» en su cajita, con lo que cambia en el medio: «− ×4 +» los stacks y «− 2t +» los turnos (antes eran dos pares iguales).
+    const editaTurnos = puede && !e.permanente && !e.derivado;
     return `<div class="hud-estado">
       <span style="width:9px;height:9px;border-radius:50%;background:${ESTADO_COLOR[e.polaridad] || ESTADO_COLOR['']};flex:none"></span>
       <span class="nom" title="${esc(g.titulo)}">${esc(g.titulo)}</span>
-      <span class="turnos">${turnos}</span>` +
+      ${editaTurnos ? '' : `<span class="turnos">${turnos}</span>`}` +
       (e.armaduraRota && (puede || t.tipo !== 'creep')
         ? (puede && !e.derivado
-          ? `<button type="button" class="hud-mini" data-hud-armrota="${i}:-1" title="Un punto menos de armadura rota (al llegar a 0, se repara)">−</button><button type="button" class="hud-mini" data-hud-armrota="${i}:set" title="Escribir cuántos puntos de armadura rota (número, +N, -N; 0 la repara)">×${fmt(num(e.stacks) || 1)}</button><button type="button" class="hud-mini" data-hud-armrota="${i}:1" title="Un punto más de armadura rota">+</button>`
-          : `<span class="turnos" title="Puntos de armadura rota">×${fmt(num(e.stacks) || 1)}</span>`) : '') +
+          ? `<span class="hud-par" title="Stacks"><button type="button" class="hud-mini" data-hud-armrota="${i}:-1" title="Un punto menos de armadura rota (al llegar a 0, se repara)">−</button><button type="button" class="hud-mini" data-hud-armrota="${i}:set" title="Escribir cuántos puntos de armadura rota (número, +N, -N; 0 la repara)">×${fmt(num(e.stacks) || 1)}</button><button type="button" class="hud-mini" data-hud-armrota="${i}:1" title="Un punto más de armadura rota">+</button></span>`
+          : `<span class="turnos" title="Puntos de armadura rota">×${fmt(num(e.stacks) || 1)}</span>`)
+      // ± Los stacks de la Escarcha, el Veneno, el Sangrado, la Quemadura y lo que se apila (dueño, 2026-12-01), igual que la Armadura rota.
+      : e.stacksAMano && (puede || t.tipo !== 'creep')
+        ? (puede && !e.derivado
+          ? `<span class="hud-par" title="Stacks"><button type="button" class="hud-mini" data-hud-armrota="${i}:-1" title="Un stack menos (al llegar a 0, se va)">−</button><button type="button" class="hud-mini" data-hud-armrota="${i}:set" title="Escribir cuántos stacks (número, +N, -N; 0 la saca)">×${fmt(num(e.stacks) || 1)}</button><button type="button" class="hud-mini" data-hud-armrota="${i}:1" title="Un stack más">+</button></span>`
+          : `<span class="turnos" title="Stacks">×${fmt(num(e.stacks) || 1)}</span>`) : '') +
       (e.escudo !== undefined && (puede || t.tipo !== 'creep')
         ? (puede && !e.derivado
           ? `<button type="button" class="hud-mini" data-hud-escudo="${i}:-1" title="Un punto menos">−</button><button type="button" class="hud-mini" data-hud-escudo="${i}:set" title="Escribir el valor (número, +N, -N${e.excedente ? '' : '; «max N» cambia el máximo'})">${e.excedente ? '❤+' + fmt(num(e.escudo)) + (e.tope ? '/' + fmt(num(e.tope)) : '') : '🛡' + fmt(num(e.escudo)) + '/' + fmt(num(e.escudoMax))}</button><button type="button" class="hud-mini" data-hud-escudo="${i}:1" title="Uno más">+</button>`
           : `<span class="turnos" title="${e.excedente ? 'Vida extra' : 'Escudo actual / máximo'}">${e.excedente ? '❤+' + fmt(num(e.escudo)) + (e.tope ? '/' + fmt(num(e.tope)) : '') : '🛡' + fmt(num(e.escudo)) + '/' + fmt(num(e.escudoMax))}</span>`) : '') +
-      (puede && !e.permanente && !e.derivado ? `<button type="button" class="hud-mini" data-hud-turnos="${i}:-1" title="Un turno menos">−</button>
-        <button type="button" class="hud-mini" data-hud-turnos="${i}:1" title="Un turno más">+</button>` : '') +
+      (editaTurnos ? `<span class="hud-par" title="Turnos que le quedan"><button type="button" class="hud-mini" data-hud-turnos="${i}:-1" title="Un turno menos">−</button><span class="turnos">${turnos}</span><button type="button" class="hud-mini" data-hud-turnos="${i}:1" title="Un turno más">+</button></span>` : '') +
       (puede && !e.derivado ? `<button type="button" class="hud-mini peligro" data-hud-quitar="${i}" title="Sacar este estado">✕</button>` : '') +
       (puede && !e.derivado && puedeAgregarEstado(t) ? `<button type="button" class="hud-mini" data-hud-estado-editar="${i}" title="Editar este estado">⚙</button>` : '') +
       (e.derivado ? (e.area ? '<span title="Viene de un área: se va solo al salir de ella" style="color:var(--muted)">⬡</span>'
@@ -1508,7 +1514,7 @@ function hudConectar(t){
     if(!e) return;
     const stacks = Math.max(1, num(e.stacks) || 1);
     const txt = acc === 'set' ? await Confirmar.texto(`${e.nombre}: ×${fmt(stacks)}
-Escribí cuántos puntos de armadura rota, +N o -N (0 la repara)`, {titulo: e.nombre, icono: '🛡', valor: fmt(stacks), si: 'Aplicar'}) : (num(acc) > 0 ? '+' : '') + acc;
+${e.stacksAMano ? 'Escribí cuántos stacks, +N o -N (0 la saca)' : 'Escribí cuántos puntos de armadura rota, +N o -N (0 la repara)'}`, {titulo: e.nombre, icono: e.stacksAMano ? '✎' : '🛡', valor: fmt(stacks), si: 'Aplicar'}) : (num(acc) > 0 ? '+' : '') + acc;
     if(txt === null) return;
     hudEstadoCambiar(t, num(i), 'armadura', txt);
   });
@@ -1802,7 +1808,7 @@ function abrirFichaDeToken(t){
    con sus preguntas, los "Mis presets" del personaje y "Crear estado nuevo (paso a paso)" — y lo aplica con la regla común
    (Combatiente.agregarEstado: inmunidades, acumular, renovar). Un personaje o una invocación se guardan con editarPersonajeMapa (js/11);
    un creep, con modificarCreep. Antes abría la ficha o GM Tools escondidas en el marco. */
-const SE_PIEZAS = ['../comun/estado-preguntas.js?v=20261201tarjeta', '../comun/asistente-estado.js?v=20261018f', '../comun/buscar-estados.js?v=20261201core', '../comun/selector-estados.js?v=20261201tarjeta'];
+const SE_PIEZAS = ['../comun/estado-preguntas.js?v=20261201h', '../comun/asistente-estado.js?v=20261018f', '../comun/buscar-estados.js?v=20261201core', '../comun/selector-estados.js?v=20261201tarjeta'];
 const idEstadoNuevo = () => Math.random().toString(36).slice(2, 9);
 // Los stats que ofrece el asistente de estados y sus nombres, como en GM Tools (un creep) y en la ficha (un personaje o invocación).
 const SE_STATS_CREEP = {def: ['Def', 'Defensa'], dmg: ['Dmg', 'Daño'], pdg: ['PdG', 'Probabilidad de golpe'], eva: ['Eva', 'Evasión'], parry: ['Parry', 'Parry'],

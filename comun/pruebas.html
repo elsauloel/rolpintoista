@@ -52,16 +52,16 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
-<script src="combatiente.js?v=20261201sombra"></script>
+<script src="combatiente.js?v=20261201f"></script>
 <script src="creep-calculo.js?v=20261129vidaest"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261129nubes"></script>
 <script src="creep-duelo.js"></script>
 <script src="ficha-calculo.js?v=20261129vidaest"></script>
 <script src="ficha-combate.js?v=20261129ataqhab"></script>
-<script src="estados-presets.js?v=20261201timba"></script>
+<script src="estados-presets.js?v=20261201f"></script>
 <script src="estados-aplicar.js?v=20261126tope"></script>
-<script src="estado-corto.js?v=20261201p353"></script>
+<script src="estado-corto.js?v=20261201h"></script>
 <script src="recibidos.js?v=20261126tope"></script>
 <script src="dar-jugador.js?v=20261201vaina"></script>
 <script src="tokens-auto.js"></script>
@@ -77,7 +77,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-habilidades.js?v=20261126tope"></script>
 <script src="ficha-guardado.js"></script>
 <script src="ficha-botonera.js"></script>
-<script src="ficha-resumen.js?v=20261128vidamax"></script>
+<script src="ficha-resumen.js?v=20261201f"></script>
 <script src="ficha-sesion.js"></script>
 <script src="inv-calculo.js?v=20261129vidaest"></script>
 <script src="inv-botonera.js?v=20261127unico2"></script>
@@ -3298,7 +3298,7 @@ prueba('💀 Un creep que cae por cualquier camino (P270, 2026-11-23): Combatien
 prueba('💀 GM Tools, el mapa, la ficha suelta y la Botonera nueva usan el mismo corte al caer (P270, 2026-11-23)', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js'), m09 = await leer('vtt-hexgrid/js/09-colocar-y-panel.js');
-  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=20261130nombres');
+  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=20261201f');
   cierto(/function renderAll\(\)\{\s*if\(typeof gmCaidasRevisar === 'function'\) gmCaidasRevisar\(\);/.test(g01), 'renderAll de GM Tools mira las caídas');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', antes\)/.test(g11) && /gmCaidasRevisar\(\);   \/\/ 💀 por si/.test(g11) && /mesaLinea\(txt, 'recordatorio'\)/.test(g11), 'GM Tools: el corte común, en el guardado y con la línea de la Mesa');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', hpAntes\)/.test(m09), 'modificarCreep del mapa');
@@ -11967,7 +11967,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const narr = await mundo({ini: {...ini, movidos: {}}, tokens, modo: 'narrativo'});
     igual([await narr.quietoAvisoHab('biz', {nombre: 'Dash', dashMapa: {}}), narr.preguntas.length], [true, 0]);
     // Los tres lugares que lo llaman, antes de cobrar: la Botonera (habilidad y Varita del blink), la invocación y las Acciones del creep.
-    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261130nombres', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=20261130nombres', {cache: 'no-store'})).text();
+    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261201f', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=20261130nombres', {cache: 'no-store'})).text();
     cierto((t11.match(/quietoAvisoHab\(/g) || []).length === 3 && /quietoAvisoHab\(e\[0\], h\)/.test(t12));
   });
   prueba('en el mapa (js/126): deshacer el primer movimiento de la ronda lo desanota; si ya se había movido antes, no', async () => {
@@ -12091,7 +12091,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     ini.movidos.j1 = [2];
     igual(m.quietoNoSumaTxt('j1', tokens.get('j1'), m.quietoFiltroAtaque(ballesta)), '🎯 Puntería certera +2: no suma — se movió en esta ronda · 🎯 Apuntada +2: no suma — se movió en esta ronda');
     // Lo usan js/13 (el cuadro) y js/11 (la 🔍); el cuadro del duelo lo muestra (comun/duelo.js).
-    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261130nombres', {cache: 'no-store'})).text();
+    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261201f', {cache: 'no-store'})).text();
     cierto(/quietoNoSumaTxt\(mio\.id, mio, quietoFiltroAtaque\(ataque\)\)/.test(t13) && /quietoLupaHtml\(id/.test(t11));
   });
 })();
@@ -13932,7 +13932,7 @@ grupo('❤ Sacar un estado desde el token deja el máximo de la ficha y del toke
     cierto(/InvCalculo\.modsAfectanHp\(tocado\.mods\)\) InvCalculo\.actualizarHpMaxPorCon\(inv\)/.test(f));
     cierto(!/cambios\['resumen\.estados'\]/.test(f) && !/cambios\['resumen\.invocaciones'\]/.test(f) && !/runTransaction/.test(f));
     const mapa = await traer('../vtt-hexgrid/mapa.html');
-    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta)"/.test(mapa));
+    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h)"/.test(mapa));
   });
 })();
 
@@ -14336,7 +14336,32 @@ grupo('⭐ Core de estados y duración estándar: «+ Estado» viene con ese nú
 (() => {
   prueba('cada estado del core existe y tiene su duración estándar', () => {
     const nombres = new Set(ESTADOS_PRESET.map(p => p.nombre)), core = Object.values(ESTADOS_CORE).flat();
-    igual([core.length, core.filter(n => !nombres.has(n)), core.filter(n => !ESTADOS_DURACION[n])], [46, [], []]);
+    igual([core.length, core.filter(n => !nombres.has(n)), core.filter(n => !ESTADOS_DURACION[n])], [43, [], []]);
+  });
+  prueba('(2026-12-01 bis) sin Acelerado, Aguante ni Armadura rota en el core; la Escarcha pregunta sus stacks y se cambian con − / + en la ficha, GM Tools y el mapa', async () => {
+    const traer = u => fetch(u + '?t=' + Date.now()).then(r => r.text());
+    const core = Object.values(ESTADOS_CORE).flat();
+    igual(['Acelerado', 'Aguante', 'Armadura rota'].filter(n => core.includes(n)), []);
+    const esc = ESTADOS_PRESET.find(p => p.nombre === 'Escarcha');
+    const q = EstadoPreguntas.preguntas(esc, {hp: 'hpTurno'}).find(x => x.clave === 'stacks');
+    igual([!!q, q && q.inicial, EstadoPreguntas.aplicar(esc, {stacks: 3, turnos: 2}).stacks], [true, 1, 3]);
+    cierto(/Defensa especial/.test(ESTADOS_PRESET.find(p => p.nombre === 'Endurecido').detalle) && !/Armadura mágica/.test(ESTADOS_PRESET.find(p => p.nombre === 'Endurecido').detalle));
+    cierto(/^Lo marcaron/.test(ESTADOS_PRESET.find(p => p.nombre === 'Marcado').detalle));
+    // ± y los demás que van por stacks: Veneno, Sangrado, Quemadura, Debilitado (la Armadura rota, aparte; el Endurecido, no)
+    const de = n => Combatiente.stacksAMano(ESTADOS_PRESET.find(p => p.nombre === n));
+    igual(['Escarcha', 'Veneno', 'Sangrado', 'Quemadura', 'Debilitado', 'Armadura rota', 'Endurecido', 'Regeneración'].map(de), [true, true, true, true, true, false, false, false]);
+    igual(Combatiente.stacksAManoPub({esVeneno: true, stacks: 3}), {stacksAMano: true, stacks: 3});
+    // el resumen del mapa trae solo 8 mods: el Debilitado ×3 igual dice «−3 a todas sus tiradas»
+    const deb = ESTADOS_PRESET.find(p => p.nombre === 'Debilitado');
+    cierto(/−3 a todas sus tiradas/.test(EstadoCorto.globo({nombre: 'Debilitado', stacks: 3, turnos: 2, mods: deb.mods.slice(0, 8)}).efecto));
+    // al cargarlo desde «+ Estado»: la cantidad, los turnos y Listo
+    const pasos = n => EstadoPreguntas.preguntas(ESTADOS_PRESET.find(p => p.nombre === n), {hp: 'hpTurno'}).map(x => x.clave).join(',');
+    igual(['Escarcha', 'Debilitado', 'Veneno', 'Sangrado', 'Quemadura', 'Endurecido'].map(pasos), ['stacks,turnos', 'stacks,turnos', 'stacks,turnos', 'hp,turnos', 'hp,turnos', 'turnos']);
+    cierto(/: Combatiente\.stacksAMano\(i\) \? `<button type="button" class="ef-chip-toggle" data-armrota=/.test(await traer('../ficha-personaje/js/04-invocaciones.js')));
+    cierto(/es\.armaduraRota \|\| Combatiente\.stacksAMano\(es\) \? `<button type="button" class="chip-accion" data-stackestado=/.test(await traer('../gm-toolset/js/03-acciones-y-lupa.js')));
+    cierto(/: e\.stacksAMano && \(puede \|\| t\.tipo !== 'creep'\)/.test(await traer('../vtt-hexgrid/js/10-hud-y-vida.js')));
+    cierto((await traer('ficha-resumen.js')).split('...Combatiente.stacksAManoPub(e),').length === 3);
+    cierto(/\.\.\.Combatiente\.stacksAManoPub\(e\),/.test(await traer('../vtt-hexgrid/js/09-colocar-y-panel.js')) && /\.\.\.Combatiente\.stacksAManoPub\(es\),/.test(await traer('../gm-toolset/js/11-en-vivo.js')));
   });
   prueba('«+ Estado»: el recuadro de los turnos viene con la duración estándar (el Sangrado, 3 y ya no «sin límite»; el Stun, 1); la Vida extra, 10', () => {
     const q = n => EstadoPreguntas.preguntas(ESTADOS_PRESET.find(p => p.nombre === n), {hp: 'hpTurno'});

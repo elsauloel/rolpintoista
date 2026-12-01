@@ -1101,7 +1101,7 @@ const LISTS = {
       const deEquipo = !!i.origenItem;
       return `<div class="ef-chip${activo ? '' : ' pausado'}${urgente ? ' urgente' : ''}${det ? ' con-tip' : ''}${deEquipo ? ' de-equipo' : ''}"${det ? ` data-tip="${esc(det)}"` : ''}>
         <button type="button" class="ef-chip-toggle" data-toggle="${i.id}" title="${activo ? 'Pausar' : 'Activar'}">${activo ? '✓' : '○'}</button>
-        ${i.armaduraRota ? `<button type="button" class="ef-chip-toggle" data-armrota="${i.id}:-1" title="Un punto menos de armadura rota (al llegar a 0, se repara)">−</button><button type="button" class="ef-chip-toggle" data-armrota="${i.id}:1" title="Un punto más de armadura rota">+</button>` : ''}
+        ${i.armaduraRota ? `<button type="button" class="ef-chip-toggle" data-armrota="${i.id}:-1" title="Un punto menos de armadura rota (al llegar a 0, se repara)">−</button><button type="button" class="ef-chip-toggle" data-armrota="${i.id}:1" title="Un punto más de armadura rota">+</button>` : Combatiente.stacksAMano(i) ? `<button type="button" class="ef-chip-toggle" data-armrota="${i.id}:-1" title="Un stack menos (al llegar a 0, se va)">−</button><button type="button" class="ef-chip-toggle" data-armrota="${i.id}:1" title="Un stack más">+</button>` : ''}
         <button type="button" class="ef-chip-cuerpo" data-view="efectos:${i.id}" title="Ver el detalle">
           <span class="ef-chip-nombre">${esc(i.nombre)}</span>
           ${partes.length ? `<span class="ef-chip-datos">${esc(partes.join(' · '))}</span>` : ''}

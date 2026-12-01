@@ -33,7 +33,13 @@ const EstadoPreguntas = (() => {
     { const std = typeof ESTADOS_DURACION !== 'undefined' && p && ESTADOS_DURACION[p.nombre]; if(std && num(std.escudo) > 0 && num(p.escudoMagico) > 0) qs[qs.length - 1].inicial = num(std.escudo); }   // ⭐ la cantidad estándar
     if(num(p.escudoMagico) > 0 && p.excedenteVida) qs[qs.length - 1].texto = '¿Cuántos HP de vida extra tiene? (tope: el 50 % de su vida máxima)';
     // Sangrado no: sus stacks SON el daño (N de daño = N stacks de 1 HP), ya salen de la pregunta de HP.
-    if(num(p.stacks) > 1 && !p.esSangrado && !p.esQuemadura) qs.push({clave: 'stacks', etiqueta: 'Stacks', min: 1, inicial: num(p.stacks), texto: '¿Cuántos stacks?'});
+    // ❄ La Escarcha (dueño, 2026-12-01: «tienen un número que puede ser variable (1 o más)… deberían tener ese valor como variable»): se preguntan sus stacks.
+    // (y «un paso de acomodarlo al cargarlo desde +Estado: esa variable, cantidad de turnos, y después Listo»): todos los que van por stacks
+    // (Combatiente.stacksAMano) lo preguntan; el Sangrado y la Quemadura, como «Daño» (sus stacks son el daño).
+    const vaPorStacks = p.esEscarcha || (typeof Combatiente !== 'undefined' && Combatiente.stacksAMano && Combatiente.stacksAMano(p));
+    if(vaPorStacks && !p.esSangrado && !p.esQuemadura) qs.push({clave: 'stacks', etiqueta: 'Stacks', min: 1, inicial: Math.max(1, num(p.stacks) || 1),
+      texto: p.esEscarcha ? '¿Cuántos stacks? (cada uno: −1 a sus No2 máximos)' : p.esVeneno ? '¿Cuántos stacks? (cada uno: 1 de daño por turno)' : '¿Cuántos stacks?'});
+    else if(num(p.stacks) > 1 && !p.esSangrado && !p.esQuemadura) qs.push({clave: 'stacks', etiqueta: 'Stacks', min: 1, inicial: num(p.stacks), texto: '¿Cuántos stacks?'});
     /* (dueño, 2026-12-01: «hacelo así por ahora») Los bonos de un estado de fábrica ya traen su número (Bendecido +1 a todo, Endurecido +3…): no se
        pregunta cada uno —se usan tal cual; para cambiarlos, «Editar» en la tarjeta—. Solo con cfg.preguntarMods (nadie lo usa hoy) se vuelven a preguntar. */
     if(!p.armaduraRota && cfg.preguntarMods){   // Armadura rota resta 1 por acumulación: es la regla, no una cantidad a elegir
@@ -61,7 +67,8 @@ const EstadoPreguntas = (() => {
     if(mods.length >= 8 && mods.every(m => num(m.val) === num(mods[0].val))) out.push(`${sg(num(mods[0].val))} a todas sus tiradas`);
     else{
       const tipos = mods.filter(m => /^tipo\d+$/.test(m.stat)), resto = mods.filter(m => !/^tipo\d+$/.test(m.stat));
-      resto.forEach(m => out.push(`${cfg.statLabel(m.stat)} ${sg(num(m.val))}`));
+      const porStack = p.esEscarcha || (typeof Combatiente !== 'undefined' && Combatiente.stacksAMano && Combatiente.stacksAMano(p)) ? ' por stack' : '';   // (2026-12-01)
+      resto.forEach(m => out.push(`${cfg.statLabel(m.stat)} ${sg(num(m.val))}${porStack}`));
       if(tipos.length){
         const v = num(tipos[0].val);
         out.push(tipos.every(m => num(m.val) === v) && tipos.length >= 5 ? `Res. crítico ${sg(v)}` : tipos.map(m => `${cfg.statLabel(m.stat)} ${sg(num(m.val))}`).join(' · '));

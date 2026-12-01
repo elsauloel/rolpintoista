@@ -402,7 +402,7 @@ document.addEventListener('click', async e => {
     const er = S.efectos.find(x => x.id === erId);
     if(er){
       const n = Math.max(1, num(er.stacks) || 1) + num(d);
-      if(n <= 0){ S.efectos = S.efectos.filter(x => x.id !== erId); toast('Armadura reparada'); }
+      if(n <= 0){ S.efectos = S.efectos.filter(x => x.id !== erId); toast(Combatiente.stacksAMano(er) ? `${er.nombre}: se fue` : 'Armadura reparada'); }   // (o la Escarcha, 2026-12-01)
       else er.stacks = n;
       renderList('efectos');
       refresh();

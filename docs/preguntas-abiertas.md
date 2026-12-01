@@ -4377,3 +4377,9 @@ papel o tijera**; se le cuenta al jugador («Sacaste lo mismo que un creep / que
 > jugadores ven a todos los personajes; (3) las invocaciones las tira su dueño con el mismo botón; (4) el piedra, papel o tijera que ya existe;
 > (5) la base es el número que se tira, sin la Prisa ni el sobrepeso; (6) se ordena sola y el GM aprieta «Iniciar combate»; si alguien no está, el GM
 > le escribe el número; (7) sin sonido por ahora. Hecho el mismo día (`vtt-hexgrid/js/146-arranque-combate.js`).
+
+### ⬜ P435 — ± ¿La Regeneración y el Arma bendecida también con «− / +» una vez puestas? (2026-12-01, Claude)
+Desde el 2026-12-01 los estados que van por stacks (Escarcha, Veneno, Sangrado, Quemadura, Debilitado) se cambian con «− ×N +» una vez puestos (ficha,
+GM Tools y mapa). Otros dos del core tienen un número que puede cambiar: la **Regeneración** (cuánto cura por turno; se elige al ponerla) y el **Arma
+bendecida** (sus cargas). Hoy, para cambiarlos una vez puestos, hay que sacarlos y volver a ponerlos, o usar ⚙ Editar.
+**Para definir:** ¿les sumamos también el «− / +» (la cura por turno y las cargas), o alcanza con Editar?

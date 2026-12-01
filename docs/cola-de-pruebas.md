@@ -4313,6 +4313,20 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   el joystick, debería aparecer visible en este mismo menú»): en la barra flotante de arriba del mapa (al lado del 👁), mientras el GM tiene seleccionado
   el token de un personaje o de su invocación: 🎮 toma el control (con la pregunta de siempre) y, resaltado, lo devuelve (`renderControlBoton`,
   `vtt-hexgrid/js/02-modo-niebla-sigilo.js`; sigue también en el menú de los lentes). Probado con clics (Blanco J1: tomar y devolver; con un creep no aparece).
+- **✅ hecho (2026-12-01) — 🃏 «+ Estado»: el core, los textos y los stacks a mano** (dueño, mirando las tarjetas: «Acelerado no debería estar en el
+  core… Endurecido no debería decir "armadura mágica" sino "defensa especial"… Aguante tampoco… Marcado hay que ajustarle el texto visible. Armadura rota
+  y escarcha… deberían tener ese valor como variable… también se debe poder modificar ese valor una vez cargado… armadura rota también lo vamos a quitar
+  de los estados core»; «fijate que otros estados pudieran necesitar el +/-»; «un paso de acomodarlo al cargarlo desde +estado, seleccionar esa variable,
+  cantidad de turnos, y después LISTO»): fuera del core Acelerado, Aguante y Armadura rota (siguen existiendo); Endurecido dice «Defensa especial»;
+  Marcado empieza por lo que hace («Lo marcaron: brilla y se lo ve siempre…», el ⚙ al final). **Los que van por stacks** (Escarcha, Veneno, Sangrado,
+  Quemadura, Debilitado: `Combatiente.stacksAMano`): al ponerlos desde «+ Estado», paso 1 la cantidad (en el Sangrado y la Quemadura, «Daño»), paso 2 los
+  turnos y ✔ Listo; una vez puestos, «− ×N +» en la ficha, en GM Tools (al abrir el chip) y en el mapa (◎; en 0 se va). En el mapa, cada «− / +» en su
+  cajita: «− ×3 +» los stacks y «− 2t +» los turnos. Y el resumen del Debilitado ×3 dice «−3 a todas sus tiradas» (decía −1 por un recorte del resumen).
+  Probado con clics (mapa: Escarcha, Veneno y Debilitado puestos desde «+ Estado» y cambiados con − / +; ficha y GM Tools, el + de la Escarcha).
+  Pendiente de decidir: Regeneración (cuánto cura) y Arma bendecida (cargas) también tienen un número; no se les puso − / + (P435).
+- **⬜ en cola — 🎒 El equipo + mochila, más a mano en el token** (dueño, 2026-12-01: «que los jugadores puedan abrir su equipo+mochila de manera más
+  directa. pasaría el botón redondo del token del menú ... al menú inicial»): el botón redondo del equipo, que hoy está en el segundo nivel (⋯) del
+  menú del token, pasa al primero (al lado de vida, SP, No2 y ◎).
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

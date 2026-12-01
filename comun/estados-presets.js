@@ -97,7 +97,7 @@ const ESTADOS_PRESET = [
   {nombre:'Provocado', polaridad:'debuff', turnos:2, esCC:true,
     detalle:'Provocado (Taunt): ira dirigida. Mientras dure, su turno es para ir contra quien lo provocó: atacarlo o usar contra él una habilidad hostil (si no llega, acercarse). No se cura, no se protege ni hace otra cosa en lugar de eso (✋ a mano: lo respeta el jugador o el GM). Es un control (lo reducen la resistencia a CC y la Inmunidad a CC).'},
   {nombre:'Escarcha', polaridad:'debuff', turnos:2, stacks:1, esEscarcha:true, mods:[{stat:'nitros', val:-1}],
-    detalle:'Escarcha (acumulable): se le congela el impulso, −1 a sus No2 máximos por cada stack mientras dure. Cada nueva aplicación suma un stack (×2, ×3…) y renueva la duración. Fuego y hielo se cancelan entre sí (a mano). La duración la elige quien lo coloca.'},
+    detalle:'Escarcha (acumulable): se le congela el impulso, −1 a sus No2 máximos por cada stack mientras dure. Cada nueva aplicación suma sus stacks (×2, ×3…) y renueva la duración. Los stacks y la duración los elige quien la coloca, y se cambian después con el − / + del estado. Fuego y hielo se cancelan entre sí (a mano).'},
   // 1 turno (dueño, 2026-10-08; antes 2).
   {nombre:'Parálisis', polaridad:'debuff', turnos:1, paralisis:true, esCC:true,
     detalle:'Parálisis: PdG, Parry y Evasión a la mitad (redondeado hacia abajo) mientras dure, y recarga 1 No2 menos. Mezcla de Lisiado y Pajaritos, más suave que un Stun; cada stat se parte una sola vez (no se suma a Lisiado ni a Pajaritos sobre el mismo stat).'},
@@ -123,7 +123,7 @@ const ESTADOS_PRESET = [
   // Endurecido (2026-10-12, dueño: Endurecimiento del Support): una armadura temporal — +3 Defensa, +3 Armadura mágica y +1 a la resistencia a
   // crítico contra los cinco Tipos. 2 turnos; otra vez renueva (no se apila).
   {nombre:'Endurecido', polaridad:'buff', turnos:2, mods:[{stat:'def', val:3}, {stat:'armadmg', val:3}, {stat:'tipo1', val:1}, {stat:'tipo2', val:1}, {stat:'tipo3', val:1}, {stat:'tipo4', val:1}, {stat:'tipo5', val:1}],
-    detalle:'Una armadura temporal: +3 de Defensa, +3 de Armadura mágica y +1 a la resistencia a crítico contra todos los Tipos (4 a 12). Dura 2 turnos; otra vez vuelve a durar 2 turnos (no se suma). ⚙ Automatizado.'},
+    detalle:'Una armadura temporal: +3 de Defensa, +3 de Defensa especial y +1 a la resistencia a crítico contra todos los Tipos (4 a 12). Dura 2 turnos; otra vez vuelve a durar 2 turnos (no se suma). ⚙ Automatizado.'},
   {nombre:'Acelerado', polaridad:'buff', turnos:1, stacks:1, apila:true, acelera:true, alTerminarTurno:true,
     detalle:'Su próximo ataque con un arma a distancia de este turno cuesta 1 No2 menos por stack (mínimo 0). Lo gasta ese disparo; si termina el turno sin disparar, se pierde. ⚙ Automatizado.'},
   {nombre:'Extenuado', polaridad:'debuff', turnos:1, stacks:1, apila:true, extenuante:true,
@@ -418,7 +418,7 @@ const ESTADOS_PRESET = [
   {nombre:'Presa señalada', polaridad:'debuff', turnos:2, presa:4, mods:[{stat:'eva', val:-2}],
     detalle:'Lo señalaron para que todos vayan por él: su Evasión baja 2 y todo el que lo ataca le hace +4 de daño (con arma o con una habilidad que haga daño). Dura 2 turnos; volver a señalarlo lo renueva. Con otra Presa encima, vale solo la más fuerte (el daño y la Evasión). ⚙ Automatizado en el mapa.'},
   {nombre:'Marcado', polaridad:'debuff', turnos:3, marcado:true,
-    detalle:'⚙ Automatizado: no puede entrar en sigilo (si estaba, sale) y se lo sigue viendo con un brillo, aunque vuelva la niebla de guerra o esté en una nube de niebla. Se resiste con Res.Esp.'},
+    detalle:'Lo marcaron: brilla y se lo ve siempre, aunque vuelva la niebla de guerra o esté en una nube de niebla, y no puede esconderse (si estaba en sigilo, sale). Se resiste con Res.Esp. ⚙ Automatizado.'},
   // 🐞 Vaquita de San Antonio (dueño, 2026-11-10: «mientras lo tengas activo, el primer debuff que te entre se cancela automáticamente»): el consumible y
   // el anillo (por combate). Lo cancela Combatiente.agregarEstado cuando el estado malo viene de otro (`{vaquita: true}`), comun/combatiente.js.
   {nombre:'Vaquita de San Antonio', polaridad:'buff', permanente:true, vaquita:true,
@@ -433,9 +433,9 @@ const ESTADOS_PRESET = [
 const ESTADOS_CORE = {
   'Daño o cura por turno': ['Veneno', 'Sangrado', 'Quemadura', 'Regeneración'],
   'No deja actuar o controla': ['Stun', 'Sueño', 'Pajaritos', 'Parálisis', 'Confusión', 'Miedo', 'Provocado', 'Silencio', 'Ceguera', 'Inmovilizado', 'Sentado'],
-  'Debilidades': ['Lento', 'Rengo', 'Lisiado', 'Escarcha', 'Debilitado', 'Cansado', 'Exhausto', 'Armadura rota', 'Marcado', 'Maldito', 'Mala sombra', 'Sanguijuela',
+  'Debilidades': ['Lento', 'Rengo', 'Lisiado', 'Escarcha', 'Debilitado', 'Cansado', 'Exhausto', 'Marcado', 'Maldito', 'Mala sombra', 'Sanguijuela',
     'Malviaje de floripondio', 'Herida sombría', 'Coraza maldita'],
-  'Buffs': ['Aguante', 'Acelerado', 'Endurecido', 'Hypeado', 'Bendecido', 'Afortunado', 'Espinas', 'Espejo', 'Vida extra', 'Escudo especial', 'Invulnerable',
+  'Buffs': ['Endurecido', 'Hypeado', 'Bendecido', 'Afortunado', 'Espinas', 'Espejo', 'Vida extra', 'Escudo especial', 'Invulnerable',
     'Inmunidad a CC', 'Vaquita de San Antonio', 'Arma bendecida', 'Piel de hierro', 'Pila pila'],
 };
 const ESTADOS_DURACION = {

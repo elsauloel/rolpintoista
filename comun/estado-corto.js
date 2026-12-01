@@ -151,7 +151,9 @@ const EstadoCorto = (() => {
     const c = p && CORTO[norm(p.nombre)];
     // (un estado con el nombre de la lista pero con números propios —«Debilitado (Goblin)»: Defensa −2—: van sus números, no los de la lista)
     const modsDe = l => JSON.stringify((Array.isArray(l) ? l : []).filter(m => m && m.stat && n(m.val)).map(m => [m.stat, n(m.val)]));
-    const propios = Array.isArray(e.mods) && e.mods.length && modsDe(e.mods) !== modsDe(p && p.mods);
+    // (2026-12-01: al mapa le llegan solo los 8 primeros —resumen, `.slice(0, 8)`—: el Debilitado de fábrica tiene más y se comparan esos 8)
+    const listaP = l => (Array.isArray(l) ? l : []).filter(m => m && m.stat && n(m.val));
+    const propios = Array.isArray(e.mods) && e.mods.length && modsDe(e.mods) !== modsDe(listaP(e.mods).length === 8 ? listaP(p && p.mods).slice(0, 8) : p && p.mods);
     if(c && !propios) return [escudo, typeof c === 'function' ? c(vt, st, e) : c].filter(Boolean).join(' · ');
     const partes = escudo ? [escudo] : [];
     (Array.isArray(e.mods) ? e.mods : []).filter(m => m && m.stat && n(m.val)).forEach(m => partes.push(`${etiqueta(m.stat)} ${n(m.val) > 0 ? '+' : '−'}${f(Math.abs(n(m.val)))}`));

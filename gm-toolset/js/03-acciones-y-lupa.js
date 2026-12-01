@@ -241,8 +241,8 @@ function cardCompactoHtml(sc){
     const xRota = es.armaduraRota && num(es.stacks) > 1 ? ` ×${fmt(num(es.stacks))}` : '';
     return `<span class="chip-estado-wrap${abierto ? ' abierto' : ''}">
       <button type="button" class="chip-estado con-tip" data-toggleestado="${clave}" data-tip="${esc(es.detalle || 'Sin descripción.')}">${esc(es.nombre || '(sin nombre)')}${xRota} · ${dura}</button>
-      ${abierto ? `${es.armaduraRota ? `<button type="button" class="chip-accion" data-stackestado="${clave}:-1" title="Un punto menos de armadura rota (al llegar a 0, se repara)">−</button>
-      <button type="button" class="chip-accion" data-stackestado="${clave}:1" title="Un punto más de armadura rota">+</button>` : ''}${es.permanente ? '' : `<button type="button" class="chip-accion" data-turnoestado="${clave}:-1" title="Un turno menos">−</button>
+      ${abierto ? `${es.armaduraRota || Combatiente.stacksAMano(es) ? `<button type="button" class="chip-accion" data-stackestado="${clave}:-1" title="${!es.armaduraRota ? 'Un stack menos (al llegar a 0, se va)' : 'Un punto menos de armadura rota (al llegar a 0, se repara)'}">−</button>
+      <button type="button" class="chip-accion" data-stackestado="${clave}:1" title="${!es.armaduraRota ? 'Un stack más' : 'Un punto más de armadura rota'}">+</button>` : ''}${es.permanente ? '' : `<button type="button" class="chip-accion" data-turnoestado="${clave}:-1" title="Un turno menos">−</button>
       <button type="button" class="chip-accion" data-turnoestado="${clave}:1" title="Un turno más">+</button>`}
       <button type="button" class="chip-accion chip-quitar" data-rmestado="${clave}" title="Quitar el estado">✕</button>
       <button type="button" class="chip-accion" data-editarestado="${clave}" title="Editar el estado">⚙</button>` : ''}

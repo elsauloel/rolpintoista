@@ -72,7 +72,7 @@ document.addEventListener('click', async e => {
     const es = sc && sc.estados.find(x => x.id === esId);
     if(es){
       const n = Math.max(1, num(es.stacks) || 1) + num(d);
-      if(n <= 0){ sc.estados = sc.estados.filter(x => x.id !== esId); estadoChipAbierto = null; toast('Armadura reparada'); }
+      if(n <= 0){ sc.estados = sc.estados.filter(x => x.id !== esId); estadoChipAbierto = null; toast(!es.armaduraRota ? `${es.nombre}: se fue` : 'Armadura reparada'); }   // (o la Escarcha, 2026-12-01)
       else { es.stacks = n; estadoChipAbierto = `${scId}:${esId}`; }
       renderAll();
     }

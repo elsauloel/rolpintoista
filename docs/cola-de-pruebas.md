@@ -3643,10 +3643,15 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   *Lo que faltaba (2026-12-01):* **probado con clics** en «Prueba · General» (GM): Blanco J1 con 3 de sobrepeso (un objeto equipado de más), sumado con
   ➕ y «🎲 Tirar su Iniciativa» → la Mesa: «Iniciativa · Blanco J1 1d6 −3 sobrepeso = −2» y «➕ Blanco J1 entra al orden de turnos (lo sumó el GM) con
   −2…»; la fila muestra «⚖−3» y al pasar el mouse «Tiró 1 − 3 de sobrepeso = −2». Sin errores.
-- **⬜ en cola — Probar: 💍 el aviso del anillo antes de la oportunidad con un creep, con «Sí, atacar» y con la vigilancia** (2026-11-24, P266): con
+- **✅ hecho (2026-12-01) — Probar: 💍 el aviso del anillo antes de la oportunidad con un creep, con «Sí, atacar» y con la vigilancia** (2026-11-24, P266): con
   clics se probó solo el Jugador 1 arrastrando su token y el GM contestando «No». Falta: el GM moviendo un creep con una Apuntada o un anillo (el
   aviso en tercera persona) y el rival que contesta «Sí, atacar» (el bono tiene que quedar perdido aunque no termine de moverse). (Alejarse en la
   mira de alguien en vigilancia: probado el 2026-11-30, ver abajo.)
+  **Probado con clics** en «Prueba · General» (GM y Jugador 1), en combate (ronda 2): a Rango · Tirador se le puso un rato la Ballesta de mira (Apuntada
+  firme +3), pegado a Blanco J1; el GM lo arrastró dos casillas alejándose → el aviso en tercera persona «Rango · Tirador tiene Apuntada firme activa
+  (+3 a PdG). Si lo movés, la pierde.» [Moverme igual] [Cancelar]; «Moverme igual» → a Jugador 1 «⚔ Rango · Tirador se aleja de Blanco J1 ¿Ataque de
+  oportunidad?»; «Sí, atacar» → Rango quedó en su casilla (no terminó de moverse) y la Apuntada quedó perdida (anotado que se movió en la ronda). Sin
+  errores. Lo de la vigilancia ya estaba probado (2026-11-30).
 
 - **✅ hecho (2026-11-30) — 👁 Alejarse en la mira de alguien en vigilancia, con un bono de «quieto» activo: ¿en qué orden?**
   (dueño, 2026-11-24: «habría que revisarlo, cuál sería el orden que tiene sentido… al final de la cola, para chequear»; decidida el 2026-11-30: el

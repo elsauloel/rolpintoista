@@ -4356,3 +4356,20 @@ Desde el 2026-12-01 los bonos de un estado de fábrica no se preguntan al activa
 de hierro** trae +6 a la Defensa y a la Defensa especial, pero su texto dice «+(3 + su nivel)» (nivel 1: +4; nivel 3: +6). Antes se podía poner el
 número en la pregunta; ahora sale +6 siempre.
 **Para definir:** ¿que el selector calcule 3 + el nivel de quien lo recibe, que vuelva a preguntar ese número, o +6 fijo y se corrige el texto?
+
+### ⬜ P434 — ⚔ El arranque del combate y los empates de iniciativa: los detalles (2026-12-01, Claude, sobre el pedido del dueño)
+Decidido por el dueño: al pasar a modo combate, un cartel con impacto («¡Empieza la batalla!», espadas que chocan) y una ventana con la tabla de
+iniciativa para todos (los jugadores ven los creeps a la vista y los personajes con 0); primero «El GM está tirando iniciativa» (el GM tira la de los
+creeps ahí mismo), después cada jugador tira la suya con su botón. Empate: gana el de **más Iniciativa base**; si también empatan en eso, **piedra,
+papel o tijera**; se le cuenta al jugador («Sacaste lo mismo que un creep / que <nombre>, pero vos tenés más Iniciativa base: vas primero»).
+**Para definir:**
+1. ¿Qué tokens entran solos a la tabla? (como «Traer tokens»: todos los del mapa; los creeps ocultos entran pero los jugadores no los ven).
+2. ¿Los jugadores ven también a los personajes de los demás en la tabla, o solo el suyo?
+3. Las invocaciones que ya están en el mapa: ¿las tira su dueño con su mismo botón?
+4. Piedra, papel o tijera: ¿se juega de verdad (cada uno elige en secreto y se muestra a la vez; si es contra un creep, elige el GM) o lo sortea el
+   sistema? Entre dos creeps, ¿lo decide el GM?
+5. «Iniciativa base»: ¿el número que se tira (sin la Prisa ni el sobrepeso)?
+6. Cuando ya tiraron todos: ¿se ordena sola y arranca el combate, o el GM sigue apretando «Iniciar combate»? ¿Y si un jugador no está o no tira (el GM
+   tira por él, o escribe el número)?
+7. ¿El cartel con sonido? (hoy el juego no tiene sonidos: quedaron para cuando se haga la música).
+

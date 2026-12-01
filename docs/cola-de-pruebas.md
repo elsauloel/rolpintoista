@@ -4242,6 +4242,16 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   o hagan daño. Quedan como están las superficies por paso (hielo, aceite, arena movediza) y las de visión (niebla, luz) («en las zonas que vengan al
   caso»). Confirmar al hacerla (propuestas de Claude, sin respuesta explícita): sin orden de turnos, o sin quien la puso, al pasar de ronda; un solo
   cartel con todos los de adentro.
+- **⬜ en cola — ⚔ El arranque del combate: «¡Empieza la batalla!», la tabla de iniciativa para todos y los empates** (dueño, 2026-12-01): «Cuando el
+  máster pone el mapa en modo combate, tiene que aparecer una notificación así medio sensacionalista. Empieza la batalla con, no sé, espadas que se
+  chocan… un efecto que genere algún tipo de impacto. Entonces les aparece como una especie de menú donde se ve la tabla de iniciativa y los jugadores
+  ven los creeps que están visibles y sus propios nombres en la tabla de iniciativa con 0. Primero dice algo así como el máster está tirando
+  iniciativa. El máster, ahí mismo le aparece el botón de tirar iniciativa, tira, y después a cada jugador le aparece su propio botón de tirar
+  iniciativa y tira. Y en ese mismo momento, en el caso de que haya algún empate de la iniciativa, se comunica al equipo cómo se resuelve. La primera
+  regla es el que tenga más iniciativa base gana. Entonces le puede aparecer al jugador: sacaste lo mismo que un creep, si es que el creep no está
+  visible, o sacaste lo mismo que [el nombre del creep, si está visible], pero vos tenés más iniciativa base, así que vos vas primero. Y en el caso de
+  que se vuelva a empatar tanto por número base como por tirada, ahí piedra, papel o tijera.»
+  Hoy no hay regla de desempate (Ordenar deja a los empatados como estaban en la lista; el GM los acomoda con ▲▼). Dudas para hacerla: **P434**.
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

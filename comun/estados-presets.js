@@ -425,6 +425,33 @@ const ESTADOS_PRESET = [
     detalle:'Una vaquita de San Antonio revolotea alrededor: el primer estado malo que le ponga otro no entra, y la vaquita se va volando. No frena el daño ni lo que se pone uno mismo.'},
 ];
 
+/* ⭐ El core de «+ Estado» y la duración estándar de cada uno (dueño, 2026-12-01; docs/estados-core-propuesta.md y docs/estados-duracion-propuesta.md).
+   ESTADOS_CORE: los que tienen más sentido en el juego, por grupo (el resto sigue existiendo y funcionando cuando un ítem o una habilidad lo pone).
+   ESTADOS_DURACION: la duración estándar: con ese número viene el recuadro de los turnos al ponerlo a mano (se puede cambiar) y es la que pone la
+   Varita de la timba (sin preguntar). {turnos} | {stacks} (el Veneno, que se va con sus stacks) | {sinTurnos: 'hasta …'} (no se mide en turnos);
+   `escudo`: la cantidad de la Vida extra y del Escudo especial. */
+const ESTADOS_CORE = {
+  'Daño o cura por turno': ['Veneno', 'Sangrado', 'Quemadura', 'Regeneración'],
+  'No deja actuar o controla': ['Stun', 'Sueño', 'Pajaritos', 'Parálisis', 'Confusión', 'Miedo', 'Provocado', 'Silencio', 'Ceguera', 'Inmovilizado', 'Sentado'],
+  'Debilidades': ['Lento', 'Rengo', 'Lisiado', 'Escarcha', 'Debilitado', 'Cansado', 'Exhausto', 'Armadura rota', 'Marcado', 'Maldito', 'Mala sombra', 'Sanguijuela',
+    'Malviaje de floripondio', 'Herida sombría', 'Coraza maldita'],
+  'Buffs': ['Aguante', 'Acelerado', 'Endurecido', 'Hypeado', 'Bendecido', 'Afortunado', 'Espinas', 'Espejo', 'Vida extra', 'Escudo especial', 'Invulnerable',
+    'Inmunidad a CC', 'Vaquita de San Antonio', 'Arma bendecida', 'Piel de hierro', 'Pila pila'],
+};
+const ESTADOS_DURACION = {
+  'Veneno': {stacks: 4}, 'Sangrado': {turnos: 3}, 'Quemadura': {turnos: 3}, 'Regeneración': {turnos: 3},
+  'Stun': {turnos: 1}, 'Sueño': {turnos: 2}, 'Pajaritos': {turnos: 2}, 'Parálisis': {turnos: 1}, 'Confusión': {turnos: 2}, 'Miedo': {turnos: 2},
+  'Provocado': {turnos: 1}, 'Silencio': {turnos: 2}, 'Ceguera': {turnos: 1}, 'Inmovilizado': {turnos: 1}, 'Sentado': {sinTurnos: 'hasta que se levante'},
+  'Lento': {turnos: 2}, 'Rengo': {turnos: 2}, 'Lisiado': {turnos: 2}, 'Escarcha': {turnos: 2}, 'Debilitado': {turnos: 2}, 'Cansado': {turnos: 2},
+  'Exhausto': {turnos: 1}, 'Armadura rota': {sinTurnos: 'hasta que la reparen'}, 'Marcado': {turnos: 2}, 'Maldito': {turnos: 2}, 'Mala sombra': {turnos: 2},
+  'Sanguijuela': {turnos: 3}, 'Malviaje de floripondio': {turnos: 2}, 'Herida sombría': {turnos: 1}, 'Coraza maldita': {turnos: 3},
+  'Aguante': {sinTurnos: 'hasta su próximo turno'}, 'Acelerado': {turnos: 1}, 'Endurecido': {turnos: 2}, 'Hypeado': {turnos: 2}, 'Bendecido': {turnos: 2},
+  'Afortunado': {turnos: 2}, 'Espinas': {turnos: 3}, 'Espejo': {turnos: 3}, 'Vida extra': {turnos: 3, escudo: 10}, 'Escudo especial': {turnos: 3, escudo: 10},
+  'Invulnerable': {turnos: 1}, 'Inmunidad a CC': {turnos: 2}, 'Vaquita de San Antonio': {sinTurnos: 'hasta que frene un estado'}, 'Arma bendecida': {turnos: 2},
+  'Piel de hierro': {turnos: 2}, 'Pila pila': {turnos: 1},
+};
+
+
 // La lista en la forma de la ficha: `hpturno`/`stacksturno`, y Armadura rota con su −1 Defensa como mod.
 function estadosPresetFicha(){
   return ESTADOS_PRESET.map(p => {

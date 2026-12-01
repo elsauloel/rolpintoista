@@ -337,10 +337,10 @@ function caosElegir(pol, titulo, texto, excluir){
 function caosDeHabilidad(msg){
   const tipoYo = msg.casteadorTipo === 'creep' ? 'creep' : 'pj';   // también un creep (el Kobold hongero, 2026-10-18)
   const yo = [...tokens.entries()].find(([, x]) => x.fichaId === msg.fichaId && x.tipo === tipoYo);
-  if(!yo){ toast(`${msg.nombre || 'Varita del caos'}: ${tipoYo === 'creep' ? 'el creep' : 'tu personaje'} no tiene token en el mapa`); return; }
+  if(!yo){ toast(`${msg.nombre || 'Varita de la timba'}: ${tipoYo === 'creep' ? 'el creep' : 'tu personaje'} no tiene token en el mapa`); return; }
   if(tipoYo === 'creep' && typeof cerrarAccionesNuevas === 'function') try{ cerrarAccionesNuevas(); }catch(err){}
   if(!$('#botonera-capa').hidden) escapeABotonera();
-  const nom = msg.nombre || 'Varita del caos';
+  const nom = msg.nombre || 'Varita de la timba';
   elegirDestino(async h => {
     const e = [...tokens.entries()].find(([, x]) => x.col === h.col && x.fila === h.fila && (!x.oculto || soyGM));
     if(!e){ toast('Ahí no hay nadie: hacé clic sobre alguien'); caosDeHabilidad(msg); return; }

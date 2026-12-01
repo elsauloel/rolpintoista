@@ -30,6 +30,7 @@ const EstadoPreguntas = (() => {
     if(num(p.escudoMagico) > 0) qs.push(p.excedenteVida ? {clave: 'escudo', etiqueta: 'Excedente', min: 1, inicial: num(p.escudoMagico), texto: '¿Cuántos HP de vida extra tiene?'} : {clave: 'escudo', etiqueta: 'HP del escudo', min: 1, inicial: num(p.escudoMagico), texto: '¿Cuántos HP tiene el escudo?'});
     // ❤ El tope de la Vida extra ya no se pregunta (P354, 2026-11-26: «que la vida extra siempre tenga el tope de 50%»): es siempre el 50 % de la vida
     // máxima y lo hace cumplir Combatiente.agregarEstado. Antes (2026-09-27) se preguntaba uno, solo como recordatorio (`excedenteTope`, «Sin tope»).
+    { const std = typeof ESTADOS_DURACION !== 'undefined' && p && ESTADOS_DURACION[p.nombre]; if(std && num(std.escudo) > 0 && num(p.escudoMagico) > 0) qs[qs.length - 1].inicial = num(std.escudo); }   // ⭐ la cantidad estándar
     if(num(p.escudoMagico) > 0 && p.excedenteVida) qs[qs.length - 1].texto = '¿Cuántos HP de vida extra tiene? (tope: el 50 % de su vida máxima)';
     // Sangrado no: sus stacks SON el daño (N de daño = N stacks de 1 HP), ya salen de la pregunta de HP.
     if(num(p.stacks) > 1 && !p.esSangrado && !p.esQuemadura) qs.push({clave: 'stacks', etiqueta: 'Stacks', min: 1, inicial: num(p.stacks), texto: '¿Cuántos stacks?'});
@@ -40,7 +41,10 @@ const EstadoPreguntas = (() => {
         qs.push({clave: 'mod' + i, etiqueta: nombre, min: 1, inicial: Math.abs(v) || undefined, texto: v < 0 ? `¿Cuánto resta a ${nombre}?` : `¿Cuánto suma a ${nombre}?`});
       });
     }
-    qs.push({clave: 'turnos', etiqueta: 'Turnos', min: 1, turnos: true, sinLimiteInicial: !!p.permanente, inicial: num(p.turnos) > 0 ? num(p.turnos) : undefined, texto: '¿Cuántos turnos dura?'});
+    // ⭐ La duración estándar de un estado del core (2026-12-01, ESTADOS_DURACION en comun/estados-presets.js): el recuadro viene con ese número (se cambia igual).
+    const std = typeof ESTADOS_DURACION !== 'undefined' && p && ESTADOS_DURACION[p.nombre];
+    const stdT = std && num(std.turnos) > 0 ? num(std.turnos) : 0;
+    qs.push({clave: 'turnos', etiqueta: 'Turnos', min: 1, turnos: true, sinLimiteInicial: stdT ? false : !!p.permanente, inicial: stdT || (num(p.turnos) > 0 ? num(p.turnos) : undefined), texto: '¿Cuántos turnos dura?'});
     return qs;
   }
 

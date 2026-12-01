@@ -4282,6 +4282,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   del registro… en el espacio que está a la izquierda»): el cartel dura más (3,6 s, todo un poco más lento); el «🗂 Registro del combate» espera a que abra
   la ventana de la iniciativa (`arranqueEsperarVentana`) y sale a su izquierda (`Confirmar.preguntar` con `alAbrir` → `arranqueAlLado`), y después «Cómo
   quedó el grupo» también a la izquierda (`arranqueGrupoAlLado`). Probado con clics y grabado en video (GM, Jugador 1 y Jugador 2).
+  **Volver a abrirla y tirar por los que faltan** (dueño, el mismo día: «achiqué el menú de iniciativa y no pude volver a abrirlo»; «al máster también le
+  debería poder permitir tirar por los que faltan»): achicada, la tabla de turnos muestra «⚔ Ver la tirada de iniciativa» (la vuelve a abrir); al GM,
+  mientras falte alguien, «🎲 Tirar por los que faltan» (`arranqueTirarPorFaltan`: la tirada de siempre de cada personaje e invocación que falta, a la
+  Mesa como «(la tiró el GM)»). Probado con clics (Jugador 1 la achicó y la reabrió; el GM tiró por los cinco que faltaban).
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

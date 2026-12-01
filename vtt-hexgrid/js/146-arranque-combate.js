@@ -178,6 +178,14 @@ function arranqueRender(){
   const bt = document.getElementById('ini-tirar');
   if(bt && !soyGM && fase === 'gm'){ bt.disabled = true; bt.textContent = '⏳ El GM está tirando…'; }
   let caja = document.getElementById('arr-ventana');
+  // 🔁 Achicada (dueño, 2026-12-01: «achiqué el menú de iniciativa y no pude volver a abrirlo»): en la tabla de turnos, «⚔ Ver la tirada» la vuelve a abrir.
+  const pie = document.getElementById('iniciativa-pie');
+  if(pie && act && arrAchicada === fase && !pie.querySelector('[data-arr-ver]')){
+    const v = document.createElement('button');
+    v.type = 'button'; v.className = 'btn primary'; v.dataset.arrVer = '1'; v.textContent = '⚔ Ver la tirada de iniciativa';
+    v.onclick = () => { arrAchicada = ''; v.remove(); arranqueRender(); };
+    pie.prepend(v);
+  }
   if(!act || Date.now() < arrCartelHasta || arrAchicada === fase){ if(caja) caja.hidden = true; return; }
   arrEstilos();
   if(!caja){ caja = document.createElement('div'); caja.id = 'arr-ventana'; document.body.appendChild(caja); }
@@ -195,8 +203,8 @@ function arranqueRender(){
     }else{ estado = '⏳ El GM está tirando la iniciativa…'; clase = 'espera'; }
   }else if(fase === 'jugadores'){
     if(soyGM){
-      estado = faltan.length ? `2. Los jugadores tiran la suya. Faltan: ${nombres(faltan)}.` : '2. Ya tiraron todos.';
-      botones = `<button type="button" class="btn" data-arr="empates">Seguir sin los que faltan</button><div class="arr-nota">Si alguien no está, escribile el número en la tabla de turnos y apretá «Seguir sin los que faltan».</div>`;
+      estado = faltan.length ? `2. Los jugadores tiran la suya. Faltan: ${nombres(faltan)}.` : '2. Ya tiraron todos: mirando los empates…';
+      botones = faltan.length ? `<button type="button" class="btn primary" data-arr="tirarfaltan">🎲 Tirar por los que faltan</button><button type="button" class="btn" data-arr="empates">Seguir sin los que faltan</button><div class="arr-nota">Si alguien no está, podés tirar por él, o escribirle el número en la tabla de turnos y seguir.</div>` : '';
     }else if(misFaltan.length){
       estado = `¡Tu turno de tirar! ${misFaltan.length > 1 ? `(${nombres(misFaltan)})` : ''}`;
       botones = `<button type="button" class="btn primary arr-grande" data-arr="tirar">🎲 Tirar mi iniciativa</button>`;
@@ -239,11 +247,12 @@ function arranqueRender(){
   caja.querySelectorAll('[data-arr-amano]').forEach(b => b.onclick = () => window.pptAMano(b.dataset.arrAmano));
   caja.querySelectorAll('[data-arr]').forEach(b => b.onclick = () => {
     const q = b.dataset.arr;
-    if(q === 'achicar'){ arrAchicada = fase; caja.hidden = true; toast('La tirada sigue en la tabla de turnos'); }
+    if(q === 'achicar'){ arrAchicada = fase; caja.hidden = true; arranqueRender(); toast('La volvés a abrir con «⚔ Ver la tirada de iniciativa», en la tabla de turnos'); }
     else if(q === 'traer') iniciativaPonerTodos();
     else if(q === 'tirar'){ b.disabled = true; Promise.resolve(iniciativaTirar()).finally(() => { b.disabled = false; }); }
     else if(q === 'ordenar') iniciativaOrdenar();
     else if(q === 'empates') arranqueVerEmpates();
+    else if(q === 'tirarfaltan'){ b.disabled = true; arranqueTirarPorFaltan().finally(() => { b.disabled = false; }); }
     else if(q === 'iniciar') iniciativaIniciarCombate();
   });
   // Tiraron todos: se miran los empates y se les cuenta a los jugadores (la pantalla del GM); el orden lo pone el GM con «Ordenar».
@@ -295,6 +304,24 @@ function arrDeslizar(lista, sel, antes){
       {transform: 'none', boxShadow: '0 0 0 rgba(0,0,0,0)'},
     ], {duration: 1400, delay: 150 + (k++) * 45, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'backwards'}).onfinish = () => { el.style.zIndex = ''; };
   });
+}
+
+/* 🎲 El GM tira por los que faltan (dueño, 2026-12-01: «apareció la situación que faltaba tirar uno de las fichas de jugadores… al máster también le
+   debería poder permitir tirar por los que faltan»): la tirada de siempre de cada personaje (con la Prisa y el sobrepeso) o invocación (js/136
+   ordenManoTirar), a la Mesa como «la tiró el GM», y quedan como que ya tiraron (cuando no falta nadie, siguen los empates solos). */
+async function arranqueTirarPorFaltan(){
+  if(!soyGM || arranqueFase() !== 'jugadores') return;
+  const nuevos = new Map(), sin = [];
+  for(const o of arrFaltan()){
+    const t = tokens.get(o.id), que = t && typeof ordenManoQueTira === 'function' ? ordenManoQueTira(t) : '';
+    const tiro = que && que !== 'creep' ? await ordenManoTirar(t, que) : null;
+    if(!tiro){ sin.push(t ? nombreDe(t) : '?'); continue; }
+    nuevos.set(o.id, {valor: num(tiro.r.total), ...(que === 'pj' ? {sobre: num(tiro.sobre)} : {})});
+    if(!ocultoParaMesa(o.id)) mesaPublicar(`Iniciativa · ${nombreDe(t)} (la tiró el GM)`, {...tiro.r, ficha: String(t.fichaId).split(SEP_INVOCACION)[0]});
+  }
+  if(sin.length) toast(`No se pudo tirar por: ${sin.join(', ')} — escribile el número en la tabla de turnos`);
+  if(!nuevos.size) return;
+  await guardarIniciativa({orden: iniciativa.orden.map(o => nuevos.has(o.id) ? {...o, ...nuevos.get(o.id)} : o), arranque: arranqueConTiraron([...nuevos.keys()])});
 }
 
 /* ---------- 🎲 Los empates ---------- */

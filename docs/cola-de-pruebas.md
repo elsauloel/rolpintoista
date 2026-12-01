@@ -3457,9 +3457,14 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   la Evasión de J1 («1d6 (solo: no contestó)»). (2) Otra vez, J1 tardó 50 s con la Abeja y la terminó a los ~100 s; abrió el del escondido y a los ~37 s se
   tiró solo (antes se tiraba a los 40 s de creado). Capturas: cola190. Lo elegido y lo que falta decidir (una cuenta a la vista del jugador): P421.
 
-- **⬜ en cola — Probar: 👁 Revelar lo oculto con una invocación en Sigilo, con un personaje adentro de una nube y con un área tirada con el ojo
+- **✅ hecho (2026-12-01) — Probar: 👁 Revelar lo oculto con una invocación en Sigilo, con un personaje adentro de una nube y con un área tirada con el ojo
   ya prendido** (2026-11-24): por código, la invocación y la nube se marcan igual que el personaje en Sigilo (contorno rojo y 👁); el área con el
   ojo prendido va como duelo normal (P322). No se probaron con clics.
+  **Probado con clics** en «Prueba · General» (GM): la Abeja de prueba (invocación de Jugador 1) en Sigilo y una nube de radio 1 encima de Blanco J2.
+  Con el ojo apagado, el GM ve la Abeja como «?» (su última posición) y a Blanco J2 no lo ve dentro de la nube. Con el ojo prendido, los dos aparecen con
+  el contorno rojo punteado y el 👁 (y el ☁ en el de la nube); Blanco J1, a la vista, sin marca. Con el ojo prendido los dos siguen contando como
+  escondidos para el juego (no se los puede elegir de objetivo y un área que los alcance va con su duelo aparte, P322); Blanco J1 sí se puede elegir.
+  El área de verdad con el ojo prendido ya se había probado el 2026-11-28 (la Nova arcana contra Blanco J1 en Sigilo). Sin errores.
 
 - **✅ hecho (2026-11-28) — 👁 «Revelar lo oculto» es solo para mirar (P322 decidida)** (dueño, 2026-11-24: «tenés razón»): con el ojo prendido, un área de
   un creep le pega al escondido como un duelo común (no como su duelo aparte) y el GM lo puede elegir de objetivo. Que el ojo no cambie nada del

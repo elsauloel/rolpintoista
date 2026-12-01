@@ -971,6 +971,11 @@ service cloud.firestore {
             && (request.resource.data.descubierta == true
               // 🙈 «Volver a ocultar» / «✋ no la detectó» (2026-11-20, js/122): solo el GM la apaga.
               || (request.resource.data.descubierta == false && esGM(c))))
+          // 🔮 Telekinesis (2026-12-01, P438): el mago que controla un arma flotando la mueve (solo `origen`); su uid va adentro del ítem (`_tele`).
+          || (resource.data.get('arma', false) == true
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['origen'])
+            && request.resource.data.origen is map
+            && resource.data.get('armaItem', '').matches('.*"_tele":[^}]*"uid":"' + request.auth.uid + '".*'))
           // Un aliado que usa un portal deja la hora del uso (solo ese campo): dispara los pulsos en todas las pantallas.
           || (resource.data.get('portal', false) == true
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usoEn'])
@@ -1111,6 +1116,11 @@ service cloud.firestore {
               && (request.resource.data.descubierta == true
                 // 🙈 «Volver a ocultar» / «✋ no la detectó» (2026-11-20, js/122): solo el GM la apaga.
                 || (request.resource.data.descubierta == false && esGM(c))))
+            // 🔮 Telekinesis (2026-12-01, P438): el mago que controla un arma flotando la mueve (solo `origen`); su uid va adentro del ítem (`_tele`).
+            || (resource.data.get('arma', false) == true
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['origen'])
+              && request.resource.data.origen is map
+              && resource.data.get('armaItem', '').matches('.*"_tele":[^}]*"uid":"' + request.auth.uid + '".*'))
             // Un aliado que usa un portal deja la hora del uso (solo ese campo): dispara los pulsos en todas las pantallas.
             || (resource.data.get('portal', false) == true
               && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usoEn'])

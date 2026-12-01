@@ -143,3 +143,141 @@ function teleDibujar(el, p, R, z){
   }
   ctx.restore();
 }
+
+/* ---------- 🔮 Etapa 2 (dueño, 2026-12-01, P438): moverla y atacar con ella ----------
+   Quien maneja al mago (su jugador; el GM, si es un creep) toca el arma flotando y elige:
+   · «🔮 Moverla»: a una casilla libre dentro del Rango del mago; cuesta 1 No2 del mago por casilla que avanza el arma.
+   · «⚔ Atacar»: a alguien al alcance del arma, medido desde donde flota (cuerpo a cuerpo: pegado al arma; de rango: dentro del Rango del mago).
+     Es un duelo: PdG.Esp del mago contra la Evasión (o el Parry, si el arma es de cuerpo a cuerpo; contra un arco no). Daño = el del arma (sus dados
+     y su daño fijo, sin la Fuerza del mago) + el Ef.Esp del mago, físico (lo frena la Defensa). El mago paga los No2 del ataque del arma y 1 SP por
+     cada No2. Un escudo o un orbe no atacan. El Bloqueo todavía no entra en este duelo (✋ a mano, anotado en la cola). */
+// ¿Esta pantalla maneja al mago que la controla? → el token del mago o null.
+function teleMagoMio(el){
+  const mago = teleTokenDe(teleDe(el));
+  if(!mago || typeof puedoMover !== 'function') return null;
+  if(mago.tipo === 'creep') return soyGM ? mago : null;
+  return puedoMover(mago) ? mago : null;
+}
+function teleItem(el){ try{ return JSON.parse(el.armaItem || '{}') || {}; }catch(e){ return {}; } }
+const teleNoAtaca = it => !!(it && (Combatiente.esEscudo(it) || it.orbe));
+// El daño del arma sola: dados = Peso (+ amplificado), caras = Tipo, + su daño fijo (lo mismo que FichaCombate.armaDanoTxt sin el Dmg de quien la usa).
+function teleDanoArma(it){
+  const dados = Math.max(1, num(it.peso) || 1) + Math.max(0, num(it.danoAmplificado)), tipo = num(it.tipoDado) || 8, fijo = num(it.danoFijo);
+  return `${dados}d${tipo}${fijo ? ` + ${fmt(fijo)}` : ''}`;
+}
+async function teleStat(mago, st){ try{ return num((await statYEstadosDe(mago, st)).valor); }catch(e){ return 0; } }
+// Cobra No2 (y SP) al mago. → texto de lo cobrado, o null si no se pudo.
+async function teleCobrar(mago, no2, sp){
+  try{
+    if(no2 > 0){
+      if(mago.tipo === 'creep') await gastarNitrosCreep(mago.fichaId, no2);
+      else await gastarNitros(mago.fichaId, no2);
+    }
+    if(sp > 0){
+      if(mago.tipo === 'creep') await modificarCreep(mago.fichaId, sc => { sc.sp = CreepCalculo.spActual(sc) - sp; });
+      else if(!String(mago.fichaId).includes(SEP_INVOCACION)){
+        const base = fbDb.doc(fbRutaCampana(`fichas/${mago.fichaId}`)), parteRef = base.collection('partes').doc('general');
+        const ts = firebase.firestore.FieldValue.serverTimestamp();
+        await fbDb.runTransaction(async tx => {
+          const [parte, ficha] = await Promise.all([tx.get(parteRef), tx.get(base)]);
+          if(!parte.exists || !ficha.exists) throw new Error('La ficha todavía no se guardó en la mesa');
+          const datos = JSON.parse(parte.data().json || '{}'), r = ficha.data().resumen || {};
+          datos.spGastado = Math.max(0, num(datos.spGastado)) + sp;
+          tx.set(parteRef, {json: JSON.stringify(datos), actualizado: ts});
+          tx.update(base, {actualizado: ts, 'resumen.sp': num(r.sp) - sp});
+        });
+      }else return `${no2} No2 (los ${sp} SP, a mano: una invocación)`;
+    }
+    return [no2 > 0 ? `${no2} No2` : '', sp > 0 ? `${sp} SP` : ''].filter(Boolean).join(' y ');
+  }catch(err){ console.error('Telekinesis: no se pudo cobrar', err); return null; }
+}
+const teleOcupada = (c, sinEl) => [...tokens.values()].some(x => x.col === c.col && x.fila === c.fila) || (typeof elementoSolidoEn === 'function' && elementoSolidoEn(c.col, c.fila))
+  || [...elementos.entries()].some(([id, x]) => id !== sinEl && x.arma && x.origen && x.origen.col === c.col && x.origen.fila === c.fila);
+// Los ataques con armas flotando de este mago en este turno (el primero cuesta Tipo ÷ 2, los demás el Tipo entero, como un ataque común).
+const teleAtaquesTurno = new Map();   // tokenId del mago → {clave, n}
+function teleClaveTurno(){ return `${iniciativa && iniciativa.ronda || 0}|${iniciativa && iniciativa.turno || 0}`; }
+
+// El clic en el mapa (js/06): si en esa casilla flota un arma que esta pantalla controla, el menú. → true si era eso.
+function teleClic(m){
+  const c = mundoAHex(m.x, m.y);
+  const e = [...elementos.entries()].find(([, x]) => x.arma && x.origen && x.origen.col === c.col && x.origen.fila === c.fila && teleDe(x) && teleMagoMio(x));
+  if(!e) return false;
+  teleMenu(e[0]);
+  return true;
+}
+async function teleMenu(elId){
+  const el = elementos.get(elId), mago = el && teleMagoMio(el);
+  if(!mago) return;
+  const it = teleItem(el), nom = el.armaNombre || it.nombre || 'El arma';
+  const noAtaca = teleNoAtaca(it);
+  AvisoCombate.mostrar({clave: 'tele-menu', icono: '🔮', titulo: `${nom} · Telekinesis`,
+    texto: `${nom} flota bajo el control de ${nombreDe(mago)}. ¿Qué hace con ella?`,
+    botones: [
+      {texto: '🔮 Moverla (1 No2 por casilla)', alClic: () => { AvisoCombate.cerrar(); teleMover(elId); }},
+      {texto: noAtaca ? '⚔ Atacar (un escudo o un orbe no atacan)' : '⚔ Atacar', deshabilitado: noAtaca, alClic: () => { if(noAtaca) return; AvisoCombate.cerrar(); teleAtacar(elId); }},
+      {texto: 'Nada', sec: true, alClic: () => AvisoCombate.cerrar()},
+    ]});
+}
+async function teleMover(elId){
+  const el = elementos.get(elId), mago = el && teleMagoMio(el);
+  if(!mago) return;
+  const rng = Math.max(1, Math.round(await teleStat(mago, 'rng')));
+  const ok = c => distanciaHex(c, mago) <= rng && !teleOcupada(c, elId);
+  elegirDestino(async c => {
+    elegirDestinoTerminar();
+    const el2 = elementos.get(elId);
+    if(!el2 || !teleDe(el2)){ toast('Esa arma ya no flota'); return; }
+    if(c.col === el2.origen.col && c.fila === el2.origen.fila) return;
+    if(distanciaHex(c, mago) > rng && !(await AvisoCombate.preguntar(`Esa casilla queda fuera del Rango de ${nombreDe(mago)} (${rng}). ¿Moverla igual? (lo decide la mesa)`, {icono: '🔮', titulo: 'Fuera de rango', si: 'Moverla igual'}))) return;
+    if(teleOcupada(c, elId) && !(await AvisoCombate.preguntar('Esa casilla está ocupada. ¿Dejarla ahí igual?', {icono: '🔮', titulo: 'Casilla ocupada', si: 'Sí, ahí'}))) return;
+    const costo = distanciaHex(c, el2.origen);
+    const tiene = mago.tipo === 'creep' ? num((creepPrivadoDe(mago.fichaId) || {}).nitros) : num(((fichasPub.get(String(mago.fichaId)) || {}).resumen || {}).nitros);
+    if(tiene < costo && !(await AvisoCombate.preguntar(`Moverla ${costo} casillas cuesta ${costo} No2 y ${nombreDe(mago)} tiene ${fmt(tiene)}. ¿Moverla igual?`, {icono: '🔮', titulo: 'No le alcanzan los No2', si: 'Moverla igual'}))) return;
+    try{ await coleccionElementos().doc(elId).update({origen: {col: c.col, fila: c.fila}}); }
+    catch(err){
+      console.error('Telekinesis: no se pudo mover el arma', err);
+      toast(err && err.code === 'permission-denied' ? 'No se pudo mover: faltan pegar las reglas nuevas de Firebase (Telekinesis)' : 'No se pudo mover el arma');
+      return;
+    }
+    const cobro = await teleCobrar(mago, costo, 0);
+    try{ mesaLinea(`🔮 ${nombreDe(mago)} movió ${el2.armaNombre || 'el arma'} ${costo} casilla${costo === 1 ? '' : 's'} con la Telekinesis${cobro ? ` (pagó ${cobro})` : ' (✋ cobrá los No2 a mano)'}`, 'recordatorio'); }catch(e){}
+  }, `<b>🔮 Elegí adónde mover ${esc(el.armaNombre || 'el arma')}</b> <span>dentro del Rango de ${esc(nombreDe(mago))} (${rng}) · 1 No2 por casilla · Esc o clic derecho cancelan</span>`, true, null,
+  {desde: mago, rango: rng, minimo: 0, ok: c => ok(c) && !(c.col === el.origen.col && c.fila === el.origen.fila)});
+}
+async function teleAtacar(elId){
+  const el = elementos.get(elId), mago = el && teleMagoMio(el);
+  if(!mago) return;
+  const it = teleItem(el), nom = el.armaNombre || it.nombre || 'el arma';
+  if(teleNoAtaca(it)){ toast('Un escudo o un orbe no atacan'); return; }
+  const rango = !!it.rango;
+  const rng = Math.max(1, Math.round(await teleStat(mago, 'rng')));
+  const alcance = rango ? rng : 1;
+  const desde = {col: el.origen.col, fila: el.origen.fila};
+  const blancoEn = c => [...tokens.entries()].find(([id, t]) => t.col === c.col && t.fila === c.fila && t !== mago && !(t.oculto && !soyGM));
+  elegirDestino(async c => {
+    elegirDestinoTerminar();
+    const b = blancoEn(c);
+    if(!b){ toast('Ahí no hay nadie'); return; }
+    const [tid, t] = b;
+    const d = distanciaHex(desde, t);
+    if(d > alcance && !(await AvisoCombate.preguntar(`${nombreDe(t)} está a ${d} casillas del arma y llega a ${alcance}${rango ? '' : ' (cuerpo a cuerpo: tiene que estar pegado al arma)'}. ¿Atacar igual? (lo decide la mesa)`, {icono: '📏', titulo: 'Fuera de alcance', si: 'Atacar igual'}))) return;
+    const efEsp = await teleStat(mago, 'dmgesp');
+    const fEsp = typeof formulaParaValor === 'function' ? ((formulaParaValor(efEsp) || {}).formula || '') : '';
+    const magoTid = ([...tokens.entries()].find(([, x]) => x === mago) || [''])[0];
+    const tk = teleAtaquesTurno.get(magoTid) || {};
+    const previos = tk.clave === teleClaveTurno() ? tk.n : 0;
+    const no2 = Math.max(0, Math.round(Combatiente.costoAtaque(num(it.tipoDado) || 8, previos, it)));
+    const contra = [{stat: 'eva', etq: 'Evasión'}, ...(rango ? [] : [{stat: 'parry', etq: 'Parry'}])];
+    const hab = {nombre: `Telekinesis · ${nom}`.slice(0, 60), objetivo: 'enemigo', tira: {stat: 'pdgmg', etq: 'PdG.Esp'}, contra,
+      dano: {formula: `${teleDanoArma(it)}${fEsp ? ` + ${fEsp}` : ''}`, tipo: 'fisico', ignoraDef: false},
+      detalle: `🔮 Ataca con ${nom}, que flota bajo su Telekinesis: PdG.Esp contra ${rango ? 'Evasión' : 'Evasión o Parry'}; daño del arma + Ef.Esp (lo frena la Defensa). Pagó ${no2} No2 y ${no2} SP.`};
+    const yo = {ref: String(mago.fichaId), tipo: mago.tipo === 'creep' ? 'creep' : 'pj', nombre: nombreDe(mago), uid: mago.duenoUid || ''};
+    try{
+      await Duelo.crear({yo, ataque: {tipo: 'habilidad', hab, alcance}}, {id: tid, nombre: nombreDe(t), tipo: t.tipo, fichaId: t.fichaId, duenoUid: t.duenoUid}, magoTid);
+    }catch(err){ console.error('Telekinesis: no se pudo abrir el duelo', err); toast('No se pudo abrir el duelo: ' + String((err && err.message) || err)); return; }
+    teleAtaquesTurno.set(magoTid, {clave: teleClaveTurno(), n: previos + 1});
+    const cobro = await teleCobrar(mago, no2, no2);
+    if(!cobro) toast(`✋ Cobrá a mano ${no2} No2 y ${no2} SP a ${nombreDe(mago)}`);
+  }, `<b>⚔ Elegí a quién ataca ${esc(nom)}</b> <span>${rango ? `hasta ${alcance} casillas del arma` : 'pegado al arma'} · Esc o clic derecho cancelan</span>`, true, null,
+  {desde, rango: alcance, minimo: 1, lista: [...tokens.values()].filter(t => t !== mago && !(t.oculto && !soyGM) && distanciaHex(desde, t) <= alcance).map(t => ({col: t.col, fila: t.fila}))});
+}

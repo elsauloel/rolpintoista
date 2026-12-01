@@ -4532,8 +4532,13 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
     u orbe; nada natural) queda flotando al lado suyo, en la casilla libre más cercana al mago, con el halo violáceo en espiral y el hilo de luz hasta el
     mago (`vtt-hexgrid/js/147-telekinesis.js`; el control viaja adentro del ítem, `_tele`); nadie la levanta con el clic de siempre. Probado con clics
     (Blanco J1 le arrebata el Hacha al Warrior · Hachero: sale de su equipo y flota con el halo).
-  - **⬜ Etapa 2:** moverla (los No2 del mago por casilla, dentro de su Rango) y el botón «⚔ Atacar» del token del arma con su duelo. Ojo: para que el
-    mago la mueva hace falta una regla nueva de Firestore (el elemento lo crea la pantalla del GM): el dueño la pega en la consola.
+  - **✅ Etapa 2 (2026-12-01):** quien maneja al mago toca el arma flotando y elige «🔮 Moverla» (casillas libres dentro de su Rango, marcadas; 1 No2
+    del mago por casilla) o «⚔ Atacar» (cuerpo a cuerpo: pegado al arma; de rango: dentro del Rango del mago): un duelo con PdG.Esp contra Evasión o
+    Parry (sin Parry contra un arco); daño = dados del arma + su daño fijo + el Ef.Esp del mago, físico (lo frena la Defensa); cobra los No2 del
+    ataque del arma (el primero del turno Tipo ÷ 2) y 1 SP por No2. Un escudo o un orbe no atacan. Probado con clics: Blanco J1 ataca con el Hacha
+    flotando al Warrior (PdG.Esp 7 contra Evasión 3, daño 6 − Defensa 5 = 1 a la vida; pagó 4 No2 y 4 SP). Moverla desde el jugador necesita la
+    regla nueva de `elementos` (🔮 Telekinesis, en `firebase/firestore.rules`): **⬜ el dueño la pega** y se prueba mover desde J1.
+  - **⬜ El Bloqueo** contra el arma flotando todavía no entra en ese duelo (es de habilidad: Evasión o Parry); por ahora, ✋ a mano.
   - **⬜ Etapa 3:** recuperarla (PdG y después Fuerza contra el Especial del mago), conservarla (1 SP al empezar cada turno del mago) y que caiga con
     Stun o si el mago cae.
   - Detalle visto al probar: el botón del duelo dice «Fue» (la Fuerza abreviada); que diga «Fuerza».

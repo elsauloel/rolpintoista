@@ -78,7 +78,7 @@ const ESTADOS_PRESET = [
   {nombre:'Mordiendo', polaridad:'otro', turnos:0, permanente:true, inmovilizado:true,
     detalle:'Tiene a alguien agarrado de los dientes: no se mueve. Lo suelta al empezar su próximo turno, o antes si el otro se zafa. ⚙ Automatizado en el mapa.'},
   {nombre:'Rengo', polaridad:'debuff', turnos:3, rengo:true, esCC:true,
-    detalle:'Moverse cuesta 2 Nitros por casillero mientras dure. ⚠ Valor provisorio (antes Movimiento a la mitad).'},
+    detalle:'Moverse cuesta 2 Nitros por casillero mientras dure.'},
   // Lento (2026-10-04, dueño, con las mecánicas de los pies): el primer casillero que se mueve en cada turno cuesta el doble. Lo acorta Recuperarse rápido.
   {nombre:'Lento', polaridad:'debuff', turnos:2, lento:true, esCC:true,
     detalle:'Lento: el primer casillero que se mueve en cada turno cuesta el doble de No2 mientras dure.'},

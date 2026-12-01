@@ -30,7 +30,7 @@ Propuesta del 2026-12-01 para revisar en la compu. Hoy la lista tiene **122 esta
 ### Debilidades (11)
 
 - **Lento** 🔴 — Lento: el primer casillero que se mueve en cada turno cuesta el doble de No2 mientras dure.
-- **Rengo** 🔴 — Moverse cuesta 2 Nitros por casillero mientras dure. ⚠ Valor provisorio (antes Movimiento a la mitad).
+- **Rengo** 🔴 — Moverse cuesta 2 Nitros por casillero mientras dure.
 - **Lisiado** 🔴 — PdG y Parry a la mitad (redondeado hacia abajo) mientras dure.
 - **Escarcha** 🔴 — Escarcha (acumulable): se le congela el impulso, −1 a sus No2 máximos por cada stack mientras dure. Cada nueva aplicación suma un stack (×2, ×3…) y renueva la duración. Fuego y hielo se cancelan entre sí (a mano). La duración la elige quien lo coloca.
 - **Debilitado** 🔴 — −1 a todas sus tiradas por cada stack (ataque, defensas, daño, resistencias, Percepción, Sigilo, Iniciativa) durante 2 turnos. Si se lo vuelven a poner, −1 más y vuelve a durar 2 turnos.
@@ -158,3 +158,4 @@ Propuesta del 2026-12-01 para revisar en la compu. Hoy la lista tiene **122 esta
 - 2026-12-01: **Expuesto sale del core.** **Entran al core:** Vaquita de San Antonio, Sanguijuela, Malviaje de floripondio y Herida sombría.
   Preguntó qué son Lento / Rengo / Lisiado, Cansado / Exhausto, Aguante, Arma bendecida, Mala sombra, Coraza maldita, Ojo certero, Piel de hierro,
   Adrenalina y Pila pila (respondido en la conversación, con la descripción de cada uno) y el detalle de la Varita del caos.
+- 2026-12-01: **Entran al core también:** Arma bendecida, Mala sombra, Coraza maldita, Piel de hierro y Pila pila. A Rengo se le sacó el «⚠ Valor provisorio (antes Movimiento a la mitad)» del texto.

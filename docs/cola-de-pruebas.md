@@ -3675,9 +3675,13 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   origen (¿el cartel no se entera de que el combate terminó / el orden se vació?), ver si pasa con otros carteles de turno (la tarjeta de la Crónica
   que queda «tirando» tras recargar, ya en la cola) y arreglarlo: que al terminar el combate se cierren solos y no apliquen nada.
 
-- **⬜ en cola — Probar: 🩸 la vida de un creep no baja de 0 con una habilidad o un Flash que cuestan vida (P292)** (2026-11-24): GM Tools ya no
+- **✅ hecho (2026-12-01) — Probar: 🩸 la vida de un creep no baja de 0 con una habilidad o un Flash que cuestan vida (P292)** (2026-11-24): GM Tools ya no
   deja la vida negativa por ningún camino; no se probó con clics una habilidad ni un Flash con costo en vida (de todos modos no dejan usarlos si
   no sobra vida), ni el mapa del GM mirando a un creep que estaba guardado en negativo antes de abrir GM Tools.
+  **Probado con clics** en «Prueba · General» (GM), con una habilidad de prueba al Support · Sanador que cuesta 5 de vida (💰 semi): con 12 → 7; con 5,
+  el «Ejecutar» queda apagado y dice «Vida insuficiente: cuesta 5, tiene 5». **Se encontró y arregló** lo del mapa: un creep guardado con la vida en
+  −7 se veía «−7 / 45» en el círculo rojo; ahora el mapa del GM lo ve en 0 y lo vuelve a guardar en 0, como GM Tools
+  (`vtt-hexgrid/js/09-colocar-y-panel.js`, `actualizarEscuchasCreeps`). El Flash usa el mismo cobro (`CreepAcciones.ejecutarHab`).
 
 - **✅ hecho (2026-11-30) — ❤ La vida de una invocación escrita a mano no baja de 0 (P329 decidida)** (dueño, 2026-11-24: «sí»): en la ficha suelta, el
   recuadro de HP de una invocación deja escribir un negativo; que quede en 0 con el mismo aviso que GM Tools.

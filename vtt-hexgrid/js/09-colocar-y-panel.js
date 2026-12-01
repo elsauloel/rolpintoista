@@ -838,6 +838,12 @@ function actualizarEscuchasCreeps(){
       let sc = null;
       try{ sc = doc.exists ? JSON.parse(doc.data().json || '{}') : null; }catch(err){}
       if(sc) try{ CreepCalculo.normalizar(sc); }catch(err){ console.error('No se pudo leer el creep:', err); }   // 🗡 convertido, como en GM Tools (paso 8)
+      // 🩸 Guardado de antes con la vida negativa (P292, visto probando el 2026-12-01: el mapa mostraba «−7 / 45»): se ve en 0 y se vuelve a guardar en 0,
+      // como hace GM Tools (gm-toolset/js/11). Una sola vez por lectura negativa (si no se puede guardar, igual se ve en 0).
+      if(sc && num(sc.hp) < 0){
+        sc.hp = 0;
+        if(!e.arreglando){ e.arreglando = true; modificarCreep(id, x => { if(num(x.hp) < 0) x.hp = 0; }).catch(err => console.error('La vida negativa del creep:', err)).finally(() => { e.arreglando = false; }); }
+      }
       e.sc = sc;
       renderPanel();
       if(ac && ac.creepId === id && !ac.host.hidden) acDibujar();   // ⚗ las Acciones nuevas de ese creep, al día

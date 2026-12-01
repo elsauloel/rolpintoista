@@ -109,18 +109,6 @@ const CreepCalculo = (() => {
         }
         if(!h.pielNivel){ h.pielNivel = true; cambio = true; }
       }
-      // 🧹 Las descripciones cortas (2026-12-01, rol por rol: comun/skills-creep-base.js SINTESIS): si la copia guardada sigue con la descripción vieja (sin
-      // tocar a mano), se vuelve a armar desde la receta nueva, con su nivel: la descripción corta y el «📋 Detalle». Una vez por habilidad (`sintesis`).
-      const SIN = typeof window !== 'undefined' && window.HABS_CREEP_SINTESIS, s0 = SIN && SIN[h.nombre];
-      if(s0 && !h.sintesis && typeof window.HABILIDADES_CREEP_BASE !== 'undefined' && window.CreepsBaseUtil){
-        h.sintesis = true; cambio = true;
-        const receta = (window.HABILIDADES_CREEP_BASE.find(e => e.nombre === h.nombre) || {}).datos;
-        if(receta && receta.sp && String(h.detalle || '').startsWith(s0.antes)){
-          const ad = window.CreepsBaseUtil.armarDetalle(receta.sp, nivel, num(h.cd) || num(receta.cd), !!h.cdArranca);
-          h.detalle = ad.descripcion;
-          h.reglas = [...(receta.sp.reglas ? [String(receta.sp.reglas)] : []), ...ad.tecnico].join('\n');
-        }
-      }
       // ❄ La Lluvia de escarcha también les pega a sus aliados (2026-11-10, probado en el mapa: la guardada antes solo les llegaba a los rivales).
       if(h.nombre === 'Lluvia de escarcha' && h.duelo && h.duelo.objetivo === 'area' && h.duelo.fuegoAmigo === undefined){ h.duelo.fuegoAmigo = true; cambio = true; }
       // 🔥 El Muro de fuego, siempre con fuego amigo (dueño, 2026-11-27): el guardado antes solo les llegaba a los rivales.
@@ -147,6 +135,22 @@ const CreepCalculo = (() => {
         h.cd = 4; if(num(h.cdActual) > 4) h.cdActual = 4;
         ['detalle', 'reglas'].forEach(k => { if(typeof h[k] === 'string') h[k] = h[k].replace(/cooldown 2\b/g, 'cooldown 4'); });
         cambio = true;
+      }
+    });
+    // (al final, después de las demás puestas al día: así el texto sale con el cooldown y los costos ya corregidos)
+    (sc.habilidades || []).forEach(h => {
+      if(!h) return;
+      // 🧹 Las descripciones cortas (2026-12-01, rol por rol: comun/skills-creep-base.js SINTESIS): si la copia guardada sigue con la descripción vieja (sin
+      // tocar a mano), se vuelve a armar desde la receta nueva, con su nivel: la descripción corta y el «📋 Detalle». Una vez por habilidad (`sintesis`).
+      const SIN = typeof window !== 'undefined' && window.HABS_CREEP_SINTESIS, s0 = SIN && SIN[h.nombre];
+      if(s0 && !h.sintesis && typeof window.HABILIDADES_CREEP_BASE !== 'undefined' && window.CreepsBaseUtil){
+        h.sintesis = true; cambio = true;
+        const receta = (window.HABILIDADES_CREEP_BASE.find(e => e.nombre === h.nombre) || {}).datos;
+        if(receta && receta.sp && String(h.detalle || '').startsWith(s0.antes)){
+          const ad = window.CreepsBaseUtil.armarDetalle(receta.sp, nivel, num(h.cd) || num(receta.cd), !!h.cdArranca);
+          h.detalle = ad.descripcion;
+          h.reglas = [...(receta.sp.reglas ? [String(receta.sp.reglas)] : []), ...ad.tecnico].join('\n');
+        }
       }
     });
     return cambio;

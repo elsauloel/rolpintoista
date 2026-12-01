@@ -53,7 +53,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="combatiente.js?v=20261201tele9"></script>
-<script src="creep-calculo.js?v=20261201sint1"></script>
+<script src="creep-calculo.js?v=20261201sint4"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261129nubes"></script>
 <script src="creep-duelo.js"></script>
@@ -135,7 +135,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="clases-personaje.js?v=20261201p"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261127unico2"></script>
-<script src="skills-creep-base.js?v=20261201sint2"></script>
+<script src="skills-creep-base.js?v=20261201sint3"></script>
 <script src="creeps-esenciales.js?v=20261130rango"></script>
 <script src="biblioteca.js?v=20261130orden"></script>
 <script src="editar-item.js"></script>
@@ -163,6 +163,8 @@ function prueba(nombre, fn){
   }catch(e){ mal(e); }
 }
 const js = v => JSON.stringify(v);
+// 🧹 (2026-12-01) La descripción corta y el «📋 Detalle» de una habilidad juntos: desde la síntesis, lo que antes estaba en `detalle` puede estar en `reglas`.
+const txtHab = h => String((h && h.detalle) || '') + ' ' + String((h && h.reglas) || '');
 function igual(real, esperado, que){
   if(js(real) !== js(esperado)) throw new Error(`${que ? que + ': ' : ''}dio ${js(real)} y se esperaba ${js(esperado)}`);
 }
@@ -2011,8 +2013,8 @@ prueba('🪱 Sanguijuela sin Herida sombría (dueño, 2026-11-03): sigue siendo 
   const xc = Combatiente.habEjecucion(cl, cl.duelo, {stat: () => 0, etq: s => s});
   const vieja = structuredClone(h); delete vieja.duelo.sinIdentidad; vieja.detalle = vieja.detalle.replace('; no deja Herida sombría', '');
   const habs = [vieja]; Combatiente.migrarLuzSanadora(habs);
-  igual([x.dano.tipo, !!x.dano.sinIdentidad, xc.dano.tipo, !!xc.dano.sinIdentidad, /no deja Herida sombría/.test(h.detalle), /no deja Herida sombría/.test(cl.detalle + ' ' + (cl.reglas || '')),
-    !!habs[0].duelo.sinIdentidad, /no deja Herida sombría/.test(habs[0].detalle)], ['siniestro', true, 'siniestro', true, true, true, true, true]);
+  igual([x.dano.tipo, !!x.dano.sinIdentidad, xc.dano.tipo, !!xc.dano.sinIdentidad, /no deja Herida sombría/.test(txtHab(h)), /no deja Herida sombría/.test(cl.detalle + ' ' + (cl.reglas || '')),
+    !!habs[0].duelo.sinIdentidad, /no deja Herida sombría/.test(txtHab(habs[0]))], ['siniestro', true, 'siniestro', true, true, true, true, true]);
 });
 prueba('🪱 La cura que se pierde (dueño, 2026-11-03): con el lanzador caído o fuera del mapa, el aviso del portador lo dice', () => {
   const robo = {estado: {nombre: 'Sanguijuela', chupaNombre: 'Maldito'}, monto: 25};
@@ -2020,13 +2022,13 @@ prueba('🪱 La cura que se pierde (dueño, 2026-11-03): con el lanzador caído 
     ['🪱 La cura (+25) se pierde: quien te puso la Sanguijuela (Maldito) está caído', '🪱 La cura (+25) se pierde: quien te puso la Sanguijuela (Maldito) ya no está en el mapa', null]);
 });
 prueba('⚡ El texto del Flash de creep (dueño, 2026-11-03): con SP el doble de SP; con turnos de espera, un 50 % más — en las de fábrica y en las guardadas', () => {
-  const flash = HABILIDADES_CREEP_BASE.filter(x => /^FLASH/.test(String(x.datos && x.datos.sp && x.datos.sp.detalle || x.detalle || '')));
+  const flash = HABILIDADES_CREEP_BASE.filter(x => /^(FLASH|⚡ Flash)/.test(String(x.datos && x.datos.sp && x.datos.sp.detalle || x.detalle || '')));
   const viejoTxt = flash.filter(x => /turno ajeno cuesta el doble/.test(JSON.stringify(x)));
   const par = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Parpadeo').datos, 2);
   const vieja = structuredClone(par); vieja.detalle = vieja.detalle.replace(/en turno ajeno cuesta más: [^)]*\)/, 'en turno ajeno cuesta el doble)');
   const habs = [vieja]; Combatiente.migrarLuzSanadora(habs);
-  igual([flash.length > 5, viejoTxt.map(x => x.nombre).join(), /con turnos de espera, un 50 % más/.test(par.detalle), /turno ajeno cuesta el doble/.test(vieja.detalle) ? 'sin migrar' : 'ok',
-    /con turnos de espera, un 50 % más/.test(habs[0].detalle)], [true, '', true, 'ok', true]);
+  igual([flash.length > 5, viejoTxt.map(x => x.nombre).join(), /con turnos de espera, un 50 % más/.test(txtHab(par)), /turno ajeno cuesta el doble/.test(txtHab(vieja)) ? 'sin migrar' : 'ok',
+    /con turnos de espera, un 50 % más/.test(txtHab(habs[0]))], [true, '', true, 'ok', true]);
 });
 prueba('🪱 Sanguijuela (2026-11-03): la cura del portador se la lleva quien la lanzó — hasta su máximo, el resto Vida extra; caído, se pierde; la Herida sombría sigue bloqueando', () => {
   const P = estadosPresetCreep().find(p => p.nombre === 'Sanguijuela');
@@ -2105,7 +2107,7 @@ prueba('💪 Potencia (antes «Empuje»; Support, 2026-10-26): Flash, Empower a 
   const vieja = structuredClone(h); vieja.nombre = 'Empuje'; vieja.detalle = vieja.detalle.replace('Otra Potencia antes', 'Otro Empuje antes');
   const otra = {nombre: 'Empuje', duelo: {efectos: [{nombre: 'Empujar'}]}};
   const habs = [vieja, otra]; Combatiente.migrarLuzSanadora(habs);
-  igual([habs[0].nombre, /Otra Potencia antes/.test(habs[0].detalle), habs[1].nombre, HABILIDADES_CREEP_BASE.some(x => x.nombre === 'Empuje')], ['Potencia', true, 'Empuje', false]);
+  igual([habs[0].nombre, /Otra Potencia antes/.test(txtHab(habs[0])), habs[1].nombre, HABILIDADES_CREEP_BASE.some(x => x.nombre === 'Empuje')], ['Potencia', true, 'Empuje', false]);
 });
 prueba('🩸 Transfusión sanguínea de creep (Support, 2026-11-03): rápida, 1 No2 y 1 SP; hasta su Especial, quien da queda con 1, quien recibe hasta su máximo; es una cura (caído no, Herida sombría no, Sanguijuela se la lleva)', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Transfusión sanguínea'), h = armarHabilidadDeCreep(e.datos, 2);
@@ -2489,7 +2491,7 @@ prueba('🎰 Arma elemental al azar o eligiendo (2026-11-01): creep 1 SP / 2 SP 
   const sc = CreepCalculo.normalizar({nombre: 'Chamán', habilidades: [{id: 'y1', nombre: 'Arma elemental', spCosto: 2, cd: 3, variantes: Combatiente.armaElementalVariantes(), duelo: Combatiente.armaElementalDuelo('Arma ígnea')}]});
   const sup = CLASES_SKILLS.find(c => c.id === 'support').habilidades.find(x => x.id === 'support-arma-elemental');
   const vs = Combatiente.armaElementalVariantes(), idx = new Set(Array.from({length: 200}, () => Combatiente.varianteAlAzar(vs)));
-  igual([h.spCosto, h.cd, JSON.stringify(h.azarElegir), sc.habilidades[0].spCosto, JSON.stringify(sc.habilidades[0].azarElegir), /al azar/.test(sc.habilidades[0].detalle),
+  igual([h.spCosto, h.cd, JSON.stringify(h.azarElegir), sc.habilidades[0].spCosto, JSON.stringify(sc.habilidades[0].azarElegir), /al azar/.test(txtHab(sc.habilidades[0])),
       !!sup, sup && sup.costo, sup && sup.nitrosCosto, sup && sup.armaElemental, sup && sup.azarElegir.sp, Math.min(...idx), Math.max(...idx), Combatiente.varianteAlAzar([])],
     [1, 3, '{"sp":1,"cd":1}', 1, '{"sp":1,"cd":1}', true,
       true, '2', 1, true, 1, 0, 6, -1]);
@@ -9685,7 +9687,7 @@ prueba('🦎 Escurridizo (2026-11-07): la pasiva está en el pool, para jugadore
 prueba('🔄 Cambiar de lugar (2026-11-07): un ataque con su arma que lleva la marca del cambio, 2 SP, cooldown 3', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Cambiar de lugar'), h = armarHabilidadDeCreep(e.datos, 2);
   const a = Combatiente.ataqueConArreglos(h, h.duelo, {arma: {}});
-  igual([a.cambiaLugar, h.spCosto, h.cd, /Inamovible/.test(h.detalle), e.etiquetas.includes('auditada'), e.etiquetas.includes('reposicionar')], [true, 2, 3, true, true, true]);
+  igual([a.cambiaLugar, h.spCosto, h.cd, /Inamovible/.test(txtHab(h)), e.etiquetas.includes('auditada'), e.etiquetas.includes('reposicionar')], [true, 2, 3, true, true, true]);
 });
 prueba('🔥🐝 Arma elemental a una invocación (2026-11-18): «🔥 Arma ígnea» sin arma elegida llega con su golpe (+1d6) y suma al atacar', () => {
   const P = estadosPresetFicha();
@@ -9701,7 +9703,7 @@ prueba('🔀 Intercambio arcano (Mago, 2026-11-18): a cualquiera en su Rango; un
   const n = Duelo.limpiarHab(ej) || {};
   const sinMarca = Duelo.limpiarHab({...ej, intercambia: false}) || {};
   igual([n.objetivo, n.aliadoDirecto, n.intercambia, n.sinOposicion, n.tira && n.tira.stat, (n.contra || []).map(c => c.stat).join(), !!n.dano, (n.efectos || []).length, !!sinMarca.intercambia,
-    h.spCosto, h.nitrosCosto, h.cd, e.etiquetas.includes('auditada'), e.etiquetas.includes('reposicionar'), /oportunidad/.test(h.detalle)],
+    h.spCosto, h.nitrosCosto, h.cd, e.etiquetas.includes('auditada'), e.etiquetas.includes('reposicionar'), /oportunidad/.test(txtHab(h))],
     ['cualquiera', true, true, false, 'pdgmg', 'resmg', false, 0, false, 5, 2, 3, true, true, true]);
 });
 prueba('🥁🩸🌑 Las pasivas y la Mala sombra (2026-11-05, ex Mufa): Marcar el ritmo y Sed de sangre suman su stat; la Mala sombra a un aliado entra sin tirar', () => {
@@ -10007,7 +10009,7 @@ prueba('⭐ Pool esencial, R2 Hostigador a distancia nivel 2 (2026-11-09): Mante
 prueba('⭐ Pool esencial, la tanda del 2026-11-05: los 7 nuevos de nivel 1 (L6, T4, W4, R4, H4, L7, L8) se arman completos y con turnos de espera; Patotear +1 PdG y sin tope', () => {
   const es = CREEPS_BASE.filter(c => c.pool === 'esencial');
   const nuevos = ['Patotero', 'Peleador de control', 'Verdugo', 'Hunter', 'Bruto que aguanta', 'Degollador', 'Acróbata'].map(n => es.find(c => c.nombre === n));
-  const pat = (armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Patotear').datos, 1) || {}).detalle || '';
+  const pat = txtHab(armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Patotear').datos, 1) || {});
   igual([nuevos.every(Boolean), nuevos.every(c => c.datos.equipo.length === 3 && c.datos.habilidades.length === 2 && c.datos.cinturon.length === 1),
     nuevos.some(c => CreepCalculo.modoSP(c.datos)), nuevos.find(c => c.nombre === 'Verdugo').datos.habilidades.map(h => h.nombre).join(),
     /Probabilidad de Golpe/.test(pat) && /sin tope/.test(pat) && !/hasta \+3/.test(pat)],
@@ -10665,7 +10667,7 @@ prueba('🪤 Las 8 trampas de creep (2026-10-27): en el catálogo, auditadas, co
 prueba('🕸 La red se dispara en sus 7 casillas (dueño, 2026-11-09: «que el trigger y el efecto sean igual»): Red tendida y Red de caza, flor de 1 y efecto en la trampa', () => {
   const h = trp('Red tendida', 3), tc = Combatiente.trampaDeHab(h, () => 11);
   const it = CATALOGO_BASE.find(x => x && x.id === 'trampa-red-de-caza'), td = it.trampaDatos;
-  igual([tc.tipo, tc.tamano, tc.efecto.area, td.tipo, td.tamano, td.efecto.area, /pisar cualquiera de las 7/.test(it.detalle), /cualquiera de las 7/.test(h.detalle || '')],
+  igual([tc.tipo, tc.tamano, tc.efecto.area, td.tipo, td.tamano, td.efecto.area, /pisar cualquiera de las 7/.test(txtHab(it)), /cualquiera de las 7/.test(txtHab(h))],
     ['flor', 1, 'trampa', 'flor', 1, 'trampa', true, true]);
 });
 prueba('🪤 Todas las trampas de área se disparan en toda su área (dueño, 2026-11-09: «aplicale a todas las trampas la misma regla de la red»)', () => {
@@ -12205,7 +12207,7 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
     ok(/Una vez por ronda, al empezar el turno de quien la puso: a todos los que sigan adentro/.test(fila(m, 'Cuándo se dispara')));
     igual(ZonaDetalle.cuandoEtiqueta(nuevo, {}), 'se dispara al entrar o cruzarla y, una vez por ronda, al empezar el turno de quien la puso');
     const hb = HABILIDADES_CREEP_BASE.find(h => h.nombre === 'Muro de fuego').datos.sp;
-    ok(hb.duelo.zonaEstado.alEmpezar === true && /una vez por ronda quien siga adentro/.test(hb.detalle) && /sigue adentro \(una vez por ronda\)/.test(hb.ataqueTxt));
+    ok(hb.duelo.zonaEstado.alEmpezar === true && /una vez por ronda quien siga adentro/.test(txtHab(hb)) && /sigue adentro \(una vez por ronda\)/.test(hb.ataqueTxt));
     const vieja = [{nombre: 'Muro de fuego', ataqueTxt: '… a quien lo cruza o se queda', duelo: {objetivo: 'zona', zonaEstado: {nombre: 'Quemadura'}}}];
     Combatiente.migrarLuzSanadora(vieja);
     igual([vieja[0].duelo.zonaEstado, vieja[0].ataqueTxt], [{nombre: 'Quemadura', alEmpezar: true}, '… a quien lo cruza o sigue adentro (una vez por ronda)']);
@@ -12217,7 +12219,7 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
     const z = Combatiente.zonaDeHab({nombre: v.nombre, tiradaExtra: v.especial.dano}, d, {fichaId: 'f1', tipo: 'pj'});
     const el = {zona: true, zonaNombre: v.nombre, zonaDano: '1d4', zonaDanoTipo: 'de fuego', zonaCadaPaso: true, zonaCasteadorRef: 'f1', zonaCasteadorTipo: 'pj', zonaEstado: JSON.stringify(z.zonaEstado), turnos: 3};
     const m = ZonaDetalle.armar(el, {statLabel: lbl, elemento: 'fuego', elementoRes: 'al fuego', quedan: 3, autor: {nombre: 'Blanco'}, habilidad: v.nombre, altura: 'ambos', rivalesTxt: 'los creeps'});
-    igual([z.zonaEstado, !!z.zonaCadaPaso, z.zonaForma, z.zonaLargo, /al entrar o cruzarlo y, una vez por ronda, al empezar tu turno, a quien siga adentro/.test(v.detalle), /Mantenimiento/.test(v.detalle)], [{alEmpezar: true}, true, 'linea', 3, true, false]);
+    igual([z.zonaEstado, !!z.zonaCadaPaso, z.zonaForma, z.zonaLargo, /al entrar o cruzarlo y, una vez por ronda, al empezar tu turno, a quien siga adentro/.test(txtHab(v)), /Mantenimiento/.test(txtHab(v))], [{alEmpezar: true}, true, 'linea', 3, true, false]);
     ok(/al entrar o cruzarla y, una vez por ronda, al empezar el turno de quien la puso\.$/.test(m.esencial), m.esencial);
     igual(ZonaDetalle.cuandoEtiqueta(el, {}), 'se dispara al entrar o cruzarla y, una vez por ronda, al empezar el turno de quien la puso');
     const vieja = {id: v.id, nombre: v.nombre, equipado: true, especial: {sp: 1, dano: '1d4', duelo: {objetivo: 'zona', tira: '', contra: [], dano: true, tipoDano: 'fuego', zonaTurnos: 3, zonaForma: 'linea', zonaLargo: 3, zonaAltura: 'ambos'}}, detalle: '… en cada Mantenimiento, al que sigue adentro.'};
@@ -12270,7 +12272,7 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
   prueba('🔥 la Varita del muro de fuego es daño directo (P296, dueño, 2026-11-23): no la frenan la Defensa ni la Defensa especial; sí la resistencia al fuego', async () => {
     const it = CATALOGO_BASE.find(x => x.id === 'esp-buena-varita-del-muro-de-fuego');
     ok(it && it.especial.duelo.danoDirecto === true && it.especial.dano === '2d4');   // (2026-12-01: 2d4)
-    ok(/2d4 de fuego directo a cualquiera, también a tus aliados y a vos \(fuego amigo; no lo frenan la Defensa ni la Defensa especial; sí, en parte, la resistencia al fuego\)/.test(it.detalle) && it.especial.duelo.zonaAmiga === true && it.especial.duelo.zonaAutor === true && !/Suela gruesa/.test(it.detalle));
+    ok(/2d4 de fuego directo a cualquiera, también a tus aliados y a vos \(fuego amigo; no lo frenan la Defensa ni la Defensa especial; sí, en parte, la resistencia al fuego\)/.test(txtHab(it)) && it.especial.duelo.zonaAmiga === true && it.especial.duelo.zonaAutor === true && !/Suela gruesa/.test(txtHab(it)));
     // El mensaje de la zona (el mismo para personajes y creeps): zonaDirecto.
     const z = Combatiente.zonaDeHab({nombre: it.nombre, tiradaExtra: '1d4'}, structuredClone(it.especial.duelo), {fichaId: 'f1', tipo: 'pj'});
     ok(z.zonaDirecto === true && z.zonaIgnoraDef === true && z.zonaDano === '1d4');
@@ -12312,8 +12314,8 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
     igual(fog.especial.duelo.zonaEstado, {alEmpezar: true});
     igual(lav.especial.duelo.zonaEstado, {alEmpezar: true, porPaso: true});
     ok(lav.especial.duelo.zonaInmediata === true && lav.especial.duelo.zonaAltura === 'piso' && fog.especial.duelo.zonaAltura === 'ambos');
-    ok(/al entrar y, una vez por ronda, al empezar tu turno, a quien siga adentro\. ⚙ Automatizado/.test(fog.detalle) && !/Mantenimiento/.test(fog.detalle));
-    ok(/1d4 a quien entra, por cada paso que da adentro y, una vez por ronda, al empezar tu turno, a quien siga adentro\. Lo frenan la Defensa especial, la resistencia al fuego y la Suela gruesa\./.test(lav.detalle) && !/Mantenimiento/.test(lav.detalle));
+    ok(/al entrar y, una vez por ronda, al empezar tu turno, a quien siga adentro\. ⚙ Automatizado/.test(txtHab(fog)) && !/Mantenimiento/.test(txtHab(fog)));
+    ok(/1d4 a quien entra, por cada paso que da adentro y, una vez por ronda, al empezar tu turno, a quien siga adentro\. Lo frenan la Defensa especial, la resistencia al fuego y la Suela gruesa\./.test(txtHab(lav)) && !/Mantenimiento/.test(txtHab(lav)));
     // El mensaje al mapa lleva las marcas (y crearElementoZona guarda el JSON porque trae `alEmpezar`).
     const zf = Combatiente.zonaDeHab({nombre: fog.nombre, tiradaExtra: '1d4'}, structuredClone(fog.especial.duelo), {fichaId: 'f1', tipo: 'pj'});
     const zl = Combatiente.zonaDeHab({nombre: lav.nombre, tiradaExtra: '1d4'}, structuredClone(lav.especial.duelo), {fichaId: 'c1', tipo: 'creep'});
@@ -12346,8 +12348,8 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
   prueba('☠ la Varita de miasma pega al empezar el turno de quien está adentro y dura 2 turnos (P295, dueño, 2026-11-25)', async () => {
     const it = CATALOGO_BASE.find(x => x.id === 'esp-varita-de-miasma'), d = it.especial.duelo;
     igual([d.zonaTurnos, d.zonaAltura, d.zonaEstado, d.tira, d.contra, d.danoDirecto, it.especial.dano], [2, 'ambos', {nombre: 'Veneno', pct: 50, alEmpezar: true}, 'dmgesp', ['resmg'], true, '1d4']);
-    ok(/queda 2 turnos \(los tuyos\), en el piso y en el aire/.test(it.detalle) && /al entrar y, una vez por ronda, al empezar tu turno si sigue adentro: tu Ef\.Esp contra su Res\.Esp/.test(it.detalle));
-    ok(/1d4 de daño tóxico directo \(no lo frenan la Defensa ni la Defensa especial; sí la resistencia a lo tóxico\) y tiene 50 % de quedar envenenado\. ⚙ Automatizado: todo\./.test(it.detalle) && !/Mantenimiento|Suela|cada paso/.test(it.detalle));
+    ok(/queda 2 turnos \(los tuyos\), en el piso y en el aire/.test(txtHab(it)) && /al entrar y, una vez por ronda, al empezar tu turno si sigue adentro: tu Ef\.Esp contra su Res\.Esp/.test(txtHab(it)));
+    ok(/1d4 de daño tóxico directo \(no lo frenan la Defensa ni la Defensa especial; sí la resistencia a lo tóxico\) y tiene 50 % de quedar envenenado\. ⚙ Automatizado: todo\./.test(txtHab(it)) && !/Mantenimiento|Suela|cada paso/.test(txtHab(it)));
     // El mensaje al mapa: alEmpezar adentro del JSON (crearElementoZona lo guarda), 2 turnos, la tirada de la zona, piso y aire.
     const z = Combatiente.zonaDeHab({nombre: it.nombre, tiradaExtra: '1d4'}, structuredClone(d), {fichaId: 'c1', tipo: 'creep', tiraValor: 6});
     ok(z.zonaEstado.alEmpezar && z.zonaEstado.nombre === 'Veneno' && z.zonaEstado.pct === 50 && z.zonaTurnos === 2 && z.zonaAltura === 'ambos' && z.zonaDirecto === true && z.resistStat === 'resmg');
@@ -12364,7 +12366,7 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
     const pedos = SKILLS_CUSTOM.find(x => x.id === 'custom-pedos-toxicos');
     ok(/En cada Mantenimiento, los que siguen adentro van todos juntos: tirás tu Ef\.Esp una sola vez para todos y cada uno resiste en su pantalla, de a uno \(si no contesta en 40 s, se tira solo\)\./.test(pedos.reglas));
     // (2026-11-28, «la B»: quien entra desde afuera, una vez por entrada; caminar adentro no la dispara)
-    ok(/a quien entra desde afuera \(una vez por cada entrada, con tu última tirada\)/.test(pedos.reglas) && /Caminar adentro de la nube no la vuelve a disparar\./.test(pedos.reglas) && !/sigue adentro cuando pasa la ronda/.test(pedos.detalle));
+    ok(/a quien entra desde afuera \(una vez por cada entrada, con tu última tirada\)/.test(pedos.reglas) && /Caminar adentro de la nube no la vuelve a disparar\./.test(pedos.reglas) && !/sigue adentro cuando pasa la ronda/.test(txtHab(pedos)));
     // El duelo guarda de qué Mantenimiento es (solo en una zona); sin zona, no.
     const base = {nombre: 'Pedos Tóxicos', objetivo: 'area', tira: {formula: '1d8+1', etq: 'Ef.Esp'}, contra: [{modo: 'resmg', stat: 'resmg', etq: 'Res.Esp'}], dano: {formula: '', diferencia: true, tipo: 'toxico', ignoraDef: true}, sinDodge: true};
     igual([Duelo.limpiarHab({...base, zonaId: 'z1', mant: 7}).mant, Duelo.limpiarHab({...base, zonaId: 'z1'}).mant, Duelo.limpiarHab({...base, mant: 7}).mant, Duelo.limpiarHab({...base, zonaId: 'z1', mant: 'x'}).mant], [7, undefined, undefined, undefined]);
@@ -12385,7 +12387,7 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
     // La de la clase: al empezar el turno, piso y aire, y quien la tiró tira su Especial de verdad en cada tanda (`tiraSuya`).
     const pj = CLASES_SKILLS.flatMap(c => c.habilidades || []).find(x => x.id === 'debuffer-nube-toxica');
     igual([pj.duelo.zonaAltura, pj.duelo.zonaEstado], ['ambos', {nombre: 'Veneno', turnos: 3, stacks: 3, unaVez: true, sumaUno: true, alEmpezar: true, tiraSuya: true}]);
-    ok(/que entra o que sigue adentro al empezar el turno de quien la puso \(una vez por ronda\)/.test(pj.detalle + ' ' + (pj.reglas || '')) && /Tirás tu Especial contra su Res\.Esp, una tirada nueva cada vez, con tu botón/.test(pj.reglas || '') && /⚙ Automatizado/.test(pj.reglas || '') && !/Mantenimiento|de cuando la lanzaste/.test(pj.detalle));
+    ok(/que entra o que sigue adentro al empezar el turno de quien la puso \(una vez por ronda\)/.test(pj.detalle + ' ' + (pj.reglas || '')) && /Tirás tu Especial contra su Res\.Esp, una tirada nueva cada vez, con tu botón/.test(pj.reglas || '') && /⚙ Automatizado/.test(pj.reglas || '') && !/Mantenimiento|de cuando la lanzaste/.test(txtHab(pj)));
     const zp = Combatiente.zonaDeHab(pj, structuredClone(pj.duelo), {fichaId: 'f1', tipo: 'pj', tiraValor: 6});
     ok(zp.zonaEstado.alEmpezar && zp.zonaEstado.tiraSuya && zp.zonaAltura === 'ambos' && zp.tiraStat === 'esp' && zp.tiraValor === 6);
     // La de los creeps: igual (sin `tiraSuya`), y los textos de la migración son los mismos que los de la habilidad.
@@ -12397,12 +12399,12 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
     const juntos = h.detalle + ' ' + h.reglas.split('\n').join(' ');   // (una copia de antes de P361: la línea ⚙ pegada a la descripción)
     const vieja = {nombre: 'Nube tóxica', detalle: juntos.replace(N.detalle, N.detalleViejo).replace(N.ataqueTxt, N.ataqueViejo),
       duelo: {objetivo: 'zona', radio: 1, tira: 'dmgesp', contra: ['resmg'], zonaDuelo: true, zonaEstado: {nombre: 'Veneno', stacks: 3, unaVez: true, sumaUno: true}}};
-    ok(/al pasar de ronda/.test(vieja.detalle) && Combatiente.migrarLuzSanadora([vieja]) && vieja.duelo.zonaEstado.alEmpezar && vieja.duelo.zonaAltura === 'ambos' && vieja.detalle === juntos);
+    ok(/al pasar de ronda/.test(txtHab(vieja)) && Combatiente.migrarLuzSanadora([vieja]) && vieja.duelo.zonaEstado.alEmpezar && vieja.duelo.zonaAltura === 'ambos' && vieja.detalle === juntos);
     ok(!Combatiente.migrarLuzSanadora([vieja]));
     // La Mina napalm: su piso ardiendo es solo de piso, pega al empezar el turno y por cada paso; la explosión sigue igual (2d6, piso y aire).
     const mina = CATALOGO_BASE.find(x => x.id === 'trampa-mina-napalm'), td = mina.trampaDatos;
     igual([td.dano, td.altura, td.danoZona, td.zonaModo], ['2d6', 'ambos', '1d6', {altura: 'piso', alEmpezar: true, porPaso: true}]);
-    ok(/1d6 de fuego a quien entra, por cada paso que da adentro y, una vez por ronda, a quien siga adentro al empezar el turno de quien la puso\. Lo frenan la Defensa especial, la resistencia al fuego y la Suela gruesa\./.test(mina.detalle) && !/Mantenimiento/.test(mina.detalle) && !/Mantenimiento/.test(td.detalle));
+    ok(/1d6 de fuego a quien entra, por cada paso que da adentro y, una vez por ronda, a quien siga adentro al empezar el turno de quien la puso\. Lo frenan la Defensa especial, la resistencia al fuego y la Suela gruesa\./.test(txtHab(mina)) && !/Mantenimiento/.test(txtHab(mina)) && !/Mantenimiento/.test(txtHab(td)));
     igual(ItemCorto.trampaFilas(td).find(f => f[0] === 'Después')[1], 'el piso sigue haciendo 1d6 de daño a quien entra, por cada paso que da adentro y, una vez por ronda, a quien siga adentro al empezar el turno de quien la puso');
     // Lo que se guarda en la trampa puesta (trampaEstado) lleva cómo pega la zona (`zm`); Plantillas no lo pierde al subirla.
     const j = JSON.parse(TokensAuto.estadoJson(null, null, null, td.efecto, td.elemento, 0, {danoZona: td.danoZona, altura: td.altura, zonaModo: td.zonaModo, de: 'abc|pj'}));
@@ -12443,7 +12445,7 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
     }
     // La Nube de veneno (otra tanda de la cola) no se tocó.
     ok(CATALOGO_BASE.find(x => x.id === 'trampa-nube-de-veneno').trampaDatos.zonaModo.alEmpezar === true);   // (2026-12-01: P432 también para la Nube de veneno, la Brea, la Cola y la Resina)
-    for(const id of ['trampa-brea-pegajosa', 'trampa-cola-de-carpintero', 'trampa-resina-de-arbol-negro', 'trampa-nube-de-veneno']){ const it = CATALOGO_BASE.find(x => x.id === id); ok(it.trampaDatos.zonaModo.alEmpezar === true && /una vez por ronda \(al empezar el turno de quien la puso\)/.test(it.trampaDatos.detalle) && !/en cada Mantenimiento/.test(it.trampaDatos.detalle));
+    for(const id of ['trampa-brea-pegajosa', 'trampa-cola-de-carpintero', 'trampa-resina-de-arbol-negro', 'trampa-nube-de-veneno']){ const it = CATALOGO_BASE.find(x => x.id === id); ok(it.trampaDatos.zonaModo.alEmpezar === true && /una vez por ronda \(al empezar el turno de quien la puso\)/.test(txtHab(it.trampaDatos)) && !/en cada Mantenimiento/.test(txtHab(it.trampaDatos)));
       const v = structuredClone(it); delete v.trampaDatos.zonaModo; ok(Combatiente.ponerAlDiaItemsFabrica([v]) && v.trampaDatos.zonaModo.alEmpezar === true); }
     for(const id of ['trampa-cola-de-carpintero', 'trampa-resina-de-arbol-negro']){ const it = CATALOGO_BASE.find(x => x.id === id);   // (P436) Fuerza también en el piso
       ok(it.trampaDatos.zonaResistStat === 'fue'); const v = structuredClone(it); v.trampaDatos.zonaResistStat = 'rescc'; ok(Combatiente.ponerAlDiaItemsFabrica([v]) && v.trampaDatos.zonaResistStat === 'fue'); }
@@ -12478,13 +12480,13 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
     igual([f.titulo, f.esencial], ['Terreno en llamas', '6 de daño de fuego a cualquiera: al entrar y, una vez por ronda, a quien siga adentro.']);
     ok(/vuela o levita/.test(filaDe(f, 'Qué frena el daño')) && /Suela gruesa no lo frena/.test(filaDe(f, 'Qué frena el daño')) && /una vez por ronda, a quien siga adentro/.test(filaDe(f, 'Cuándo se dispara')));
     const hx = HexInfo.describir(elF);
-    igual([hx.length, hx[0].icono], [1, '🔥']); ok(/una vez por ronda, a quien siga adentro/.test(hx[0].detalle), hx[0].detalle);
+    igual([hx.length, hx[0].icono], [1, '🔥']); ok(/una vez por ronda, a quien siga adentro/.test(txtHab(hx[0])), hx[0].detalle);
     // Levitar (y las zapatillas) ya no dicen que no te quema; las copias viejas de las zapatillas se ponen al día.
     const lev = FichaCalculo.EXTRA.find(x => x.id === 'levitar');
     ok(!/no te quema el terreno incendiado/.test(lev.full) && /el terreno incendiado y las zonas del aire sí te alcanzan/.test(lev.full), lev.full);
     ['pies-zapatillas-de-pluma', 'pies-buena-zapatillas-de-levitacion'].forEach(id => {
       const z = CATALOGO_BASE.find(x => x.id === id);
-      ok(!/no te quema el terreno incendiado/.test(z.detalle) && /el terreno incendiado y las zonas, como una nube, te alcanzan igual/.test(z.detalle), z.detalle);
+      ok(!/no te quema el terreno incendiado/.test(txtHab(z)) && /el terreno incendiado y las zonas, como una nube, te alcanzan igual/.test(txtHab(z)), z.detalle);
       const vieja = {...structuredClone(z), detalle: z.detalle.replace('no pisás ni detectás trampas; el terreno incendiado y las zonas', 'no pisás ni detectás trampas, no te quema el terreno incendiado; las zonas')};
       ok(Combatiente.ponerAlDiaItemsFabrica([vieja]) && vieja.detalle === z.detalle && !Combatiente.ponerAlDiaItemsFabrica([vieja]));
     });
@@ -14101,7 +14103,7 @@ grupo('☁ Nubes que tapan: lo decidido el 2026-11-29 (P408 turnos de quien la p
     const cat = id => CATALOGO_BASE.find(i => i.id === id);
     igual([cat('cat-bomba-de-humo').nombre, CATALOGO_BASE.some(i => i.nombre === 'Bomba de humo')], ['Bola de humo', false]);
     cierto(!/no se va con el viento/.test(cat('esp-varita-de-niebla').descripcionNarrativa) && /vendaval/.test(cat('esp-varita-de-niebla').descripcionNarrativa));
-    cierto(/dentro de tu Rango/.test(cat('cat-bomba-de-humo').detalle) && /dentro de tu Rango/.test(cat('esp-varita-de-niebla').detalle) && /los tuyos/.test(cat('virote-de-humo').detalle));
+    cierto(/dentro de tu Rango/.test(txtHab(cat('cat-bomba-de-humo'))) && /dentro de tu Rango/.test(txtHab(cat('esp-varita-de-niebla'))) && /los tuyos/.test(txtHab(cat('virote-de-humo'))));
     const bola = {...structuredClone(cat('cat-bomba-de-humo')), nombre: 'Bomba de humo', detalle: 'viejo', unidades: 3};
     const varita = {...structuredClone(cat('esp-varita-de-niebla')), id: 'x1', descripcionNarrativa: 'Una varita de corcho que humea sola. El humo no se va con el viento.'};
     const virote = {...structuredClone(cat('virote-de-humo')), detalle: 'Virote especial: una nube por 2 turnos: no deja ver.'};
@@ -14307,7 +14309,7 @@ grupo('🔭 Una sola pasiva de +1 Rango: «Rango amplificado» (ex Vista de halc
     const b = [{nombre: 'Rango amplificado', poolId: 'largo-alcance-arcano', detalle: 'x', mods: [{stat: 'rng', val: 1}], jobCosto: 1}];
     const c = [{nombre: 'Vista de halcón', mods: [{stat: 'rng', val: 1}]}, {nombre: 'Impulso'}, {nombre: 'Largo alcance arcano', mods: [{stat: 'rng', val: 1}]}];
     const r = [Combatiente.pasivasAlDia(a), Combatiente.pasivasAlDia(b), Combatiente.pasivasAlDia(c), Combatiente.pasivasAlDia(c)];
-    igual([r, a[0].nombre, /llegan una casilla más lejos/.test(a[0].detalle), b[0].nombre, b[0].poolId, c.map(p => p.nombre + (p.compras ? ' ×' + p.compras : ''))],
+    igual([r, a[0].nombre, /llegan una casilla más lejos/.test(txtHab(a[0])), b[0].nombre, b[0].poolId, c.map(p => p.nombre + (p.compras ? ' ×' + p.compras : ''))],
       [[1, 1, 2, 0], 'Rango amplificado', true, 'Rango amplificado', 'vista-de-halcon', ['Rango amplificado ×2', 'Impulso']]);
   });
 })();
@@ -14430,8 +14432,8 @@ grupo('⭐ Core de estados y duración estándar: «+ Estado» viene con ese nú
     const esc = ESTADOS_PRESET.find(p => p.nombre === 'Escarcha');
     const q = EstadoPreguntas.preguntas(esc, {hp: 'hpTurno'}).find(x => x.clave === 'stacks');
     igual([!!q, q && q.inicial, EstadoPreguntas.aplicar(esc, {stacks: 3, turnos: 2}).stacks], [true, 1, 3]);
-    cierto(/Defensa especial/.test(ESTADOS_PRESET.find(p => p.nombre === 'Endurecido').detalle) && !/Armadura mágica/.test(ESTADOS_PRESET.find(p => p.nombre === 'Endurecido').detalle));
-    cierto(/^Lo marcaron/.test(ESTADOS_PRESET.find(p => p.nombre === 'Marcado').detalle));
+    cierto(/Defensa especial/.test(txtHab(ESTADOS_PRESET.find(p => p.nombre === 'Endurecido'))) && !/Armadura mágica/.test(txtHab(ESTADOS_PRESET.find(p => p.nombre === 'Endurecido'))));
+    cierto(/^Lo marcaron/.test(txtHab(ESTADOS_PRESET.find(p => p.nombre === 'Marcado'))));
     // ± y los demás que van por stacks: Veneno, Sangrado, Quemadura, Debilitado (la Armadura rota, aparte; el Endurecido, no)
     const de = n => Combatiente.stacksAMano(ESTADOS_PRESET.find(p => p.nombre === n));
     igual(['Escarcha', 'Veneno', 'Sangrado', 'Quemadura', 'Debilitado', 'Armadura rota', 'Endurecido', 'Regeneración'].map(de), [true, true, true, true, true, false, false, false]);
@@ -14442,7 +14444,7 @@ grupo('⭐ Core de estados y duración estándar: «+ Estado» viene con ese nú
     const aph = EstadoPreguntas.aplicar(ph, {nivel: 1, turnos: 2});
     igual([qph.map(x => x.clave).join(','), qph[0].inicial, aph.mods.filter(m => m.stat === 'def' || m.stat === 'armadmg').map(m => m.val), aph.mods.filter(m => /^tipo/.test(m.stat)).map(m => m.val).join('')],
       ['nivel,turnos', 5, [4, 4], '11111']);
-    cierto(EstadoPreguntas.tarjeta(ph, {hp: 'hpTurno'}).some(t => /\+\(3 \+ nivel\)/.test(t)) && /quien la lanza/.test(ph.detalle));
+    cierto(EstadoPreguntas.tarjeta(ph, {hp: 'hpTurno'}).some(t => /\+\(3 \+ nivel\)/.test(t)) && /quien la lanza/.test(txtHab(ph)));
     // el resumen del mapa trae solo 8 mods: el Debilitado ×3 igual dice «−3 a todas sus tiradas»
     const deb = ESTADOS_PRESET.find(p => p.nombre === 'Debilitado');
     { const hud = await traer('../vtt-hexgrid/js/10-hud-y-vida.js'); const a = hud.indexOf("let html = '<div class=\"hud-anillo\">'"), b = hud.indexOf("icono('equipo', '🛡️'");   // 🎒 el equipo, en el primer menú del token

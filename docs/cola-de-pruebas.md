@@ -3633,13 +3633,16 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   turnos»; (2) ⏭ Pasar de ronda antes de su turno → «… terminó su primer turno» (ronda 2, sin mareo); (3) cae antes de su turno → el mareo se va con
   la caída («💀 Abeja de prueba cayó: se le fue 1 estado (Mareo de invocación)») y ▶ Siguiente la saltea. En los tres, una sola línea en la Mesa.
 
-- **⬜ en cola — Probar: ➕ Sumar al orden a mano una invocación y un personaje con «🎲 Tirar su Iniciativa», y un token oculto** (2026-11-24, P291):
+- **✅ hecho (2026-12-01) — Probar: ➕ Sumar al orden a mano una invocación y un personaje con «🎲 Tirar su Iniciativa», y un token oculto** (2026-11-24, P291):
   con clics se probaron el tótem y el Cofre con el número escrito y Blanco creep tirando. Falta: una invocación (sin Mareo) y un personaje con
   sobrepeso (la fila lleva el «⚖−N»), y sumar o sacar un token oculto o un creep que los jugadores no vieron (sin línea en la Mesa, solo el aviso al GM).
   *Avance (2026-11-26, con la tarea de P301 b):* probado con clics **la invocación** (la Abeja de prueba 2 del Jugador 2, sacada con la ✕ y sumada con
   «🎲 Tirar su Iniciativa»: 1d4 = 1 a la Mesa, entró en su lugar y **sin Mareo**) y **el token oculto** (Blanco J3 escondido con 🙈, sacado con la ✕ y
   sumado con 21: ni la ✕ ni el ➕ dejaron línea en la Mesa —tampoco en la del Jugador 1—, solo el aviso al GM «(Los jugadores no lo ven: no va a la
   Mesa.)», y su fila no aparece en la tabla del Jugador 1). **Falta:** un personaje con sobrepeso tirando (la fila con el «⚖−N»).
+  *Lo que faltaba (2026-12-01):* **probado con clics** en «Prueba · General» (GM): Blanco J1 con 3 de sobrepeso (un objeto equipado de más), sumado con
+  ➕ y «🎲 Tirar su Iniciativa» → la Mesa: «Iniciativa · Blanco J1 1d6 −3 sobrepeso = −2» y «➕ Blanco J1 entra al orden de turnos (lo sumó el GM) con
+  −2…»; la fila muestra «⚖−3» y al pasar el mouse «Tiró 1 − 3 de sobrepeso = −2». Sin errores.
 - **⬜ en cola — Probar: 💍 el aviso del anillo antes de la oportunidad con un creep, con «Sí, atacar» y con la vigilancia** (2026-11-24, P266): con
   clics se probó solo el Jugador 1 arrastrando su token y el GM contestando «No». Falta: el GM moviendo un creep con una Apuntada o un anillo (el
   aviso en tercera persona) y el rival que contesta «Sí, atacar» (el bono tiene que quedar perdido aunque no termine de moverse). (Alejarse en la

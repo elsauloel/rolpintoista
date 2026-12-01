@@ -4334,6 +4334,12 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   escudo de color (🛡️, con el selector de emoji) y la tecla **I** abre «Equipo y mochila» de tu personaje (o del seleccionado, si es tuyo o lo manejás
   con 🎮; `equipoAtajo`, js/10; en la lista de atajos ⌨). Probado con clics (Jugador 1: sin nada seleccionado, con su token y con un creep seleccionado).
   Y el botón de los estados alterados del token pasó de ◎ a 🌀 (dueño, eligiendo entre 10 opciones: «la 2, el 🌀»), también en los avisos que lo nombran.
+- **✅ hecho (2026-12-01) — 🔍 Buscador en «+ Habilidad» y «Defensa especial» en vez de «Armadura mágica»** (dueño: «un buscador de texto: escribir
+  defensa o nitros y que aparezcan las que lo tienen»; maqueta aprobada: «así me gusta»; «sí, reemplazo armadura mágica por defensa especial»): arriba
+  de «+ Habilidad», una caja busca en todas las clases (primero la tuya y las desbloqueadas), el Pool custom y las de creep, por nombre, descripción,
+  detalle y etiquetas, sin tildes ni mayúsculas y sin contar lo que cuesta («nitros» = «No2», «vida» = «HP»); cada resultado con su clase (dorado /
+  verde / gris), su Job y «Agregar» (`habBuscarDibujar`, ficha js/10). Probado con clics («defensa», «nitros»). Y todos los textos que se ven pasaron de
+  «Armadura mágica» a «Defensa especial» (habilidades de clase y de creep, el escaneo del grupo).
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

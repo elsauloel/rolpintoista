@@ -2153,7 +2153,7 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
   const conExtenuado = (estados, costo) => n(costo) > 0 ? n(costo) + extenuado(estados) : n(costo);
   // ⛈ Atormentado (Maldición tormentosa, Debuffer, 2026-10-12, dueño): cada acción que cuesta No2 le saca vida al pagarla — lo que costó
   // menos 1, +1 por cada stack de más (con 1 stack, algo de 1 No2 no duele) — y moverse, 1 de vida por stack cada 2 casillas completas (eso lo
-  // cobra el mapa). Directo a la vida: lo frenan los escudos, la vida extra e Invulnerable (no la Defensa ni la Armadura mágica).
+  // cobra el mapa). Directo a la vida: lo frenan los escudos, la vida extra e Invulnerable (no la Defensa ni la Defensa especial).
   // `cobroTormenta(estados, costo, {mover})` → {dano, recibido, absorbido, invulnerable}: baja los escudos de `estados`; la vida la baja quien
   // llama (`aplicarTormenta(x, estados, costo, o)` lo hace sobre x.hp, para un creep o una invocación). `avisarTormenta` lo cuenta en la Mesa.
   const tormenta = estados => activos(estados).filter(e => e.tormenta).reduce((a, e) => a + Math.max(1, n(e.stacks) || 1), 0);

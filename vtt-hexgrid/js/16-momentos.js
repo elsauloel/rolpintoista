@@ -149,6 +149,7 @@ function momentoRecibido(id, d){
   if(d.tipo === 'cambio-fx'){ if(typeof cambioFxRecibido === 'function') cambioFxRecibido(id, d); return; }   // 🔄 Cambiar de lugar (js/107): sin tarjeta
   if(d.tipo === 'resu-fx' || d.tipo === 'resu-pista'){ if(typeof resuFxRecibido === 'function') resuFxRecibido(id, d); return; }   // ✨ las animaciones de resurrección (js/125): sin tarjeta
   if(d.tipo === 'tele-haz'){ if(typeof teleHazRecibido === 'function') teleHazRecibido(id, d); return; }   // 🔮 el haz de la Telekinesis (js/147): sin tarjeta
+  if(d.tipo === 'tele-suelta'){ if(typeof teleSueltaRecibido === 'function') teleSueltaRecibido(id, d); return; }   // 💨 se disipa (js/147)
   if(d.tipo === 'tele-fin'){ if(typeof teleFinRecibido === 'function') teleFinRecibido(id, d); return; }
   if(d.tipo === 'lanza-fx'){ if(typeof lanzaFxRecibido === 'function') lanzaFxRecibido(id, d); return; }   // ✨ la Lanza arcana (js/120): sin tarjeta
   if(d.tipo === 'lanza-golpe'){ if(typeof lanzaGolpeRecibido === 'function') lanzaGolpeRecibido(id, d); return; }   // ✨ el destello de Deslumbrado (js/120): sin tarjeta

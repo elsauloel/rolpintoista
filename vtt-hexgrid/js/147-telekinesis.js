@@ -201,6 +201,23 @@ function teleHazEmpezar(dt){
   TELE_HACES.set(dt.clave, {de: dt.de, a: dt.a, t0: performance.now(), fin: null});
   pedirDibujo();
 }
+/* 💨 Soltarla (dueño, 2026-12-01: «el token del arma también tiene que tener un botón para soltarla. Ahí se disipa el efecto y el arma queda en el
+   suelo como el arma en el suelo con desarmar»): el hilo y el halo se deshacen en chispas, como cuando falla el duelo (un haz ya armado que termina
+   en la casilla del arma). Lo publica teleSoltar (momento `tele-suelta`); lo ven todas las pantallas. */
+async function teleSueltaPublicar(magoId, celda){
+  const datos = {de: String(magoId || ''), en: {col: Math.round(num(celda.col)), fila: Math.round(num(celda.fila))}, clave: `s-${Date.now().toString(36)}`};
+  let id = null;
+  try{ id = typeof momentoAbrir === 'function' ? await momentoAbrir({tipo: 'tele-suelta', icono: '', titulo: '', estado: 'listo', datos}) : null; }
+  catch(err){ console.error('Telekinesis: no se pudo publicar la disipación', err); }
+  if(!id) teleSueltaEmpezar(datos);
+}
+function teleSueltaRecibido(id, d){ if(!d || !d.datos || teleVistos.has(id)) return; teleVistos.add(id); if(teleReciente(d)) teleSueltaEmpezar(d.datos); }
+function teleSueltaEmpezar(dt){
+  if(!dt || !dt.clave || !dt.en || TELE_HACES.has(dt.clave)) return;
+  const ahora = performance.now();
+  TELE_HACES.set(dt.clave, {de: tokens.get(dt.de) ? dt.de : '', en: dt.en, t0: ahora - TELE_HAZ_VIAJE - TELE_HAZ_ENVUELVE, fin: {t: ahora, gano: false}});
+  pedirDibujo();
+}
 function teleFinEmpezar(dt){
   const h = dt && TELE_HACES.get(dt.clave);
   if(!h || h.fin) return;
@@ -240,7 +257,7 @@ function teleFxDibujar(z){
   ctx.save();
   // 1) Los haces.
   for(const [clave, h] of TELE_HACES){
-    const de = tokens.get(h.de), a = tokens.get(h.a);
+    const de = tokens.get(h.de), a = h.en ? {col: h.en.col, fila: h.en.fila} : tokens.get(h.a);
     const ms = ahora - h.t0;
     if(h.fin && h.fin.espera){   // falló: se disuelve cuando el cuadro de su duelo ya no está a la vista acá
       let abierto = false;
@@ -248,13 +265,13 @@ function teleFxDibujar(z){
       if(!abierto || ahora - h.fin.espera > 40000) h.fin = {t: ahora + 150, gano: false};
     }
     const finMs = h.fin && !h.fin.espera ? Math.max(0, ahora - h.fin.t) : 0;
-    if(!de || !a || ms > 330000 || (h.fin && !h.fin.espera && finMs > (h.fin.gano ? TELE_APAGA : TELE_DISUELVE))){ TELE_HACES.delete(clave); continue; }
+    if((!de && !h.en) || !a || ms > 330000 || (h.fin && !h.fin.espera && finMs > (h.fin.gano ? TELE_APAGA : TELE_DISUELVE))){ TELE_HACES.delete(clave); continue; }
     sigue = true;
-    const m = hexCentro(de.col, de.fila), p = hexCentro(a.col, a.fila);
+    const p = hexCentro(a.col, a.fila), m = de ? hexCentro(de.col, de.fila) : p;
     const llega = Math.min(1, ms / TELE_HAZ_VIAJE), env = Math.max(0, Math.min(1, (ms - TELE_HAZ_VIAJE) / TELE_HAZ_ENVUELVE));
     const alfa = !h.fin || h.fin.espera ? 1 : h.fin.gano ? 1 - finMs / TELE_APAGA : Math.max(0, 1 - finMs / (TELE_DISUELVE * 0.6));
     ctx.save(); ctx.globalAlpha = Math.max(0, alfa); ctx.globalCompositeOperation = 'lighter';
-    teleHilo(m, p, R, z, s, llega);
+    if(de) teleHilo(m, p, R, z, s, llega);
     if(llega < 1){   // la punta del haz: un destello que viaja
       const q = {x: m.x + (p.x - m.x) * llega, y: m.y + (p.y - m.y) * llega};
       const rg = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, R * 0.6);
@@ -262,13 +279,13 @@ function teleFxDibujar(z){
       ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(q.x, q.y, R * 0.6, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
-    if(env > 0){ ctx.save(); ctx.globalAlpha = Math.max(0, alfa); teleEnvoltura(p, HEX * 0.72, z, s, env); ctx.restore(); }
+    if(env > 0){ ctx.save(); ctx.globalAlpha = Math.max(0, alfa); teleEnvoltura(p, h.en ? R : HEX * 0.72, z, s, env); ctx.restore(); }
     // Falló: se deshace en chispas a lo largo del hilo y alrededor del objetivo.
     if(h.fin && !h.fin.gano && !h.fin.espera){
       const u = finMs / TELE_DISUELVE, az = lanzaAzarTele(clave);
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       for(let i = 0; i < 70; i++){
-        const enHilo = i < 40, f = az(), ang = az() * Math.PI * 2, vel = 0.4 + az() * 0.8;
+        const enHilo = !!de && i < 40, f = az(), ang = az() * Math.PI * 2, vel = 0.4 + az() * 0.8;
         const base = enHilo ? {x: m.x + (p.x - m.x) * f, y: m.y + (p.y - m.y) * f} : {x: p.x + Math.cos(ang) * HEX * 0.75, y: p.y + Math.sin(ang) * HEX * 0.75};
         const x = base.x + Math.cos(ang) * R * 1.1 * u * vel, y = base.y + Math.sin(ang) * R * 1.1 * u * vel - R * 0.5 * u;
         ctx.globalAlpha = Math.max(0, (1 - u) * (0.5 + 0.5 * az()));
@@ -376,7 +393,7 @@ async function teleMenu(elId){
       ...(mago ? [
         {texto: '🔮 Moverla (1 No2 por casilla)', alClic: () => { AvisoCombate.cerrar(); teleMover(elId); }},
         {texto: noAtaca ? '⚔ Atacar (un escudo o un orbe no atacan)' : '⚔ Atacar', deshabilitado: noAtaca, alClic: () => { if(noAtaca) return; AvisoCombate.cerrar(); teleAtacar(elId); }},
-        {texto: 'Soltarla', sec: true, alClic: () => { AvisoCombate.cerrar(); teleSoltar(elId, 'la soltó'); }},
+        {texto: '💨 Soltarla (se disipa: queda en el piso)', sec: true, alClic: () => { AvisoCombate.cerrar(); teleSoltar(elId, 'la soltó'); }},
       ] : []),
       ...(rec ? [{texto: `✊ Recuperarla (${nombreDe(rec.t)}: PdG y Fuerza contra el Ef.Esp del mago, sin No2)`, alClic: () => { AvisoCombate.cerrar(); teleRecuperar(elId); }}] : []),
       {texto: 'Nada', sec: true, alClic: () => AvisoCombate.cerrar()},
@@ -463,19 +480,24 @@ async function teleSoltar(elId, motivo){
   const it = teleItem(el); delete it._tele;
   let nuevoId = null;
   try{
-    const ref = await coleccionElementos().add({
+    // En una sola escritura (crear la nueva y borrar la vieja a la vez): de a una, entre los viajes al servidor, tardaba ~5 s y se veían las dos.
+    const ref = coleccionElementos().doc(), vieja = coleccionElementos().doc(elId), lote = fbDb.batch();
+    lote.set(ref, {
       tipo: 'flor', origen: {col: el.origen.col, fila: el.origen.fila}, celdas: [0, 0], rotacion: 0, color: '#C9C9C9', alfa: 0, solido: false, invisible: false,
       imagen: '', imgZoom: 1, imgDX: 0, imgDY: 0, fijado: true,
       arma: true, armaNombre: String(el.armaNombre || it.nombre || 'Arma').slice(0, 60), armaDe: String(el.armaDe || ''), armaItem: JSON.stringify(it).slice(0, 6000),
       duenoUid: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp(),
     });
+    lote.delete(vieja);
+    await lote.commit();
     nuevoId = ref.id;
-    if(!(await armaQuitarDelPiso(elId))){ await ref.delete().catch(() => {}); return null; }   // (otro ya la había soltado: queda la suya)
+
   }catch(err){
     console.error('Telekinesis: no se pudo soltar el arma', err);
     toast('No se pudo soltar el arma (✋ sacale el control a mano)');
     return null;
   }
+  try{ const mId = mago ? ([...tokens.entries()].find(([, x]) => x === mago) || [''])[0] : ''; teleSueltaPublicar(mId, el.origen); }catch(e){}
   try{ mesaLinea(`🔮 ${el.armaNombre || 'El arma'} cae al piso${mago ? ` (Telekinesis de ${nombreDe(mago)})` : ''}: ${motivo || 'se soltó'}`, 'recordatorio'); }catch(e){}
   return nuevoId;
 }

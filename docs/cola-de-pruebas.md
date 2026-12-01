@@ -4550,6 +4550,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
     al piso como un arma común (se recrea sin el control). Probado con clics: pagar 1 SP (24 → 23), el Warrior la recupera (vuelve a su mano, sus
     No2 quedan igual) y cae cuando Blanco J1 queda con Stun. **⬜ Falta ver** el cartel apareciendo solo al empezar el turno del mago con el orden de
     turnos armado (se probó llamándolo directo).
+  - **✅ Soltarla (dueño, 2026-12-01):** en el menú del arma flotando, «💨 Soltarla»: el hilo y el halo se deshacen en chispas en todas las pantallas
+    (momento `tele-suelta`) y queda en el piso como un arma desarmada (se levanta con el clic de siempre). El cambio va en una sola escritura (crear la
+    nueva sin control y borrar la vieja): de a una tardaba ~5 s. Probado con clics desde Blanco J1.
   - **✅** El botón del duelo decía «Fue»: ahora los atributos van con todas las letras en el duelo (Fuerza, Agilidad, Destreza, Constitución, Especial).
 
 ## En cola

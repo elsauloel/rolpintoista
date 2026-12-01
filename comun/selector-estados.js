@@ -52,7 +52,7 @@ const SelectorEstados = (() => {
   function tarjeta(p, valor, clase, cfg){
     const datos = [];
     if(valor.startsWith('std:')){
-      EstadoPreguntas.chips(p, cfg).forEach(t => datos.push(`<span class="se-dato">${esc(t)}: a elegir</span>`));
+      EstadoPreguntas.tarjeta(p, cfg).forEach(t => datos.push(`<span class="se-dato">${esc(t)}</span>`));
     }else{
       const hp = num(p[cfg.hp]);
       if(hp) datos.push(`<span class="se-dato ${hp > 0 ? 'bueno' : 'malo'}">${hp > 0 ? '+' : ''}${fmt(hp)} HP/turno</span>`);

@@ -339,7 +339,7 @@ function presetBtnHtmlCreep(p, valor, clase){
   const datos = [];
   if(valor.startsWith('std:')){
     // Los presets estándar ya traen el efecto pero no las cantidades: al activarlos se pregunta cada una.
-    EstadoPreguntas.chips(p, CFG_PREGUNTAS_GM).forEach(t => datos.push(`<span class="preset-dato">${esc(t)}: a elegir</span>`));
+    EstadoPreguntas.tarjeta(p, CFG_PREGUNTAS_GM).forEach(t => datos.push(`<span class="preset-dato">${esc(t)}</span>`));
     const detP = (p.detalle || '').trim();
     return `<button type="button" class="preset-btn ${clase}" data-presetcreep="${esc(valor)}">
     <span class="preset-nombre">${esc(p.nombre)}</span>

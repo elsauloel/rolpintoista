@@ -242,7 +242,7 @@ function presetBtnHtml(p, valor, clase){
   const datos = [];
   if((presetDestino === 'directo' || presetDestino === 'inv') && valor.startsWith('std:')){
     // Los presets estándar ya traen el efecto pero no las cantidades: al activarlos se pregunta cada una.
-    EstadoPreguntas.chips(p, CFG_PREGUNTAS_FICHA).forEach(t => datos.push(`<span class="preset-dato">${esc(t)}: a elegir</span>`));
+    EstadoPreguntas.tarjeta(p, CFG_PREGUNTAS_FICHA).forEach(t => datos.push(`<span class="preset-dato">${esc(t)}</span>`));
     const detP = (p.detalle || '').trim();
     return presetTarjetaHtml(p, valor, clase, datos, detP);
   }

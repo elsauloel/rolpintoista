@@ -821,6 +821,10 @@
 > Una de las **tres listas** (dueño, 2026-11-24): desarrollo → `cola-de-pruebas.md`; compu → acá; diseño → `lista-de-diseno.md`.
 > **Orden (dueño, 2026-11-24): de lo más corto / simple a lo más largo**, para ir de menos a más. Lo hecho (✅), abajo de todo.
 
+- [ ] **🃏 Revisar las tarjetas de «+ Estado»** (dueño, 2026-12-01: «hacelo así por ahora y después lo revisaré»): ahora cada tarjeta dice lo que hace en corto
+  («Defensa +3 · Res. crítico +1 · 2 turnos», «+1 a todas sus tiradas») y al activar solo se preguntan los turnos (y la cantidad cuando cambia: HP que cura,
+  stacks, escudo). Los bonos van con el número de fábrica; para cambiarlos, «Editar». Ojo: **Piel de hierro** suma +6 fijo, y su texto dice «+(3 + su nivel)» (ver P433).
+
 - [x] (✅ mirada por el dueño el 2026-11-27 → pedidos en la cola: stats, derivados, resistencias elementales y «Habilidades + pasivas») **📜 Chequear la ficha lite** (dueño, 2026-11-24, a raíz de si Sigilo aparece como derivado de Destreza: en la ficha sí). Mirar en la
   ficha lite (el 📜 de un token o la F en el mapa) que estén los stats derivados, Sigilo incluido, y lo que falte o sobre.
 - [x] (✅ probado por el dueño el 2026-11-27, con «☠ Quién cae»: «está ok») **Probar «🏁 Finalizar combate» → 🔮 Simular** (2026-11-20): la ventana de siempre con el cartel «Simulación: no se guarda nada», sin Publicar,

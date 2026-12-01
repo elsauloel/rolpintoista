@@ -34,7 +34,9 @@ const EstadoPreguntas = (() => {
     if(num(p.escudoMagico) > 0 && p.excedenteVida) qs[qs.length - 1].texto = '¿Cuántos HP de vida extra tiene? (tope: el 50 % de su vida máxima)';
     // Sangrado no: sus stacks SON el daño (N de daño = N stacks de 1 HP), ya salen de la pregunta de HP.
     if(num(p.stacks) > 1 && !p.esSangrado && !p.esQuemadura) qs.push({clave: 'stacks', etiqueta: 'Stacks', min: 1, inicial: num(p.stacks), texto: '¿Cuántos stacks?'});
-    if(!p.armaduraRota){   // Armadura rota resta 1 por acumulación: es la regla, no una cantidad a elegir
+    /* (dueño, 2026-12-01: «hacelo así por ahora») Los bonos de un estado de fábrica ya traen su número (Bendecido +1 a todo, Endurecido +3…): no se
+       pregunta cada uno —se usan tal cual; para cambiarlos, «Editar» en la tarjeta—. Solo con cfg.preguntarMods (nadie lo usa hoy) se vuelven a preguntar. */
+    if(!p.armaduraRota && cfg.preguntarMods){   // Armadura rota resta 1 por acumulación: es la regla, no una cantidad a elegir
       (p.mods || []).forEach((m, i) => {
         if(!m || !m.stat) return;
         const v = num(m.val), nombre = cfg.statLabel(m.stat);
@@ -50,6 +52,27 @@ const EstadoPreguntas = (() => {
 
   // Lo que el preset va a preguntar, en palabras cortas (para la tarjeta del selector).
   const chips = (p, cfg) => preguntas(p, cfg).map(q => q.etiqueta);
+  /* Lo que muestra la tarjeta del selector (2026-12-01): lo que hace en corto («Defensa +3», «+1 a todas sus tiradas», «Res. crítico +1»), lo que se
+     va a preguntar («HP que cura: a elegir») y la duración estándar («2 turnos»). */
+  function tarjeta(p, cfg){
+    cfg = conf(cfg);
+    const out = [], sg = v => (v > 0 ? '+' : '') + v;
+    const mods = p.armaduraRota ? [] : (p.mods || []).filter(m => m && m.stat && num(m.val));
+    if(mods.length >= 8 && mods.every(m => num(m.val) === num(mods[0].val))) out.push(`${sg(num(mods[0].val))} a todas sus tiradas`);
+    else{
+      const tipos = mods.filter(m => /^tipo\d+$/.test(m.stat)), resto = mods.filter(m => !/^tipo\d+$/.test(m.stat));
+      resto.forEach(m => out.push(`${cfg.statLabel(m.stat)} ${sg(num(m.val))}`));
+      if(tipos.length){
+        const v = num(tipos[0].val);
+        out.push(tipos.every(m => num(m.val) === v) && tipos.length >= 5 ? `Res. crítico ${sg(v)}` : tipos.map(m => `${cfg.statLabel(m.stat)} ${sg(num(m.val))}`).join(' · '));
+      }
+    }
+    preguntas(p, cfg).filter(q => !q.turnos).forEach(q => out.push(`${q.etiqueta}: a elegir`));
+    const std = typeof ESTADOS_DURACION !== 'undefined' && p && ESTADOS_DURACION[p.nombre];
+    if(std && std.sinTurnos) out.push(String(std.sinTurnos));
+    else{ const t = std && num(std.turnos) > 0 ? num(std.turnos) : num(p.turnos); out.push(t > 0 ? `${t} turno${t === 1 ? '' : 's'}` : p.permanente ? 'Sin límite' : 'Turnos: a elegir'); }
+    return out;
+  }
 
   // Copia del preset con las respuestas puestas. resp = {clave: número} (turnos: null = sin límite).
   function aplicar(p, resp, cfg){
@@ -162,5 +185,5 @@ const EstadoPreguntas = (() => {
     });
   }
 
-  return {preguntas, chips, aplicar, pedir, preguntar};
+  return {preguntas, chips, tarjeta, aplicar, pedir, preguntar};
 })();

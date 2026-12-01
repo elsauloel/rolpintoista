@@ -6118,6 +6118,13 @@ prueba('estados core (dueño, 2026-12-01): «+ Estado» muestra solo los del cor
   cont.remove();
   igual([r1, r2, r3], [[['Veneno', 'Mala sombra', 'Mi cosa rara'], false, '▾ Ver todos (1 más)'], [['Veneno', 'Veneno severo', 'Mala sombra', 'Mi cosa rara'], '▴ Ver solo los principales'], [['Veneno severo'], true]]);
 });
+prueba('tarjetas de estado (dueño, 2026-12-01): los bonos de fábrica no se preguntan (solo los turnos); la tarjeta dice lo que hace en corto', () => {
+  const P = n => ESTADOS_PRESET.find(p => p.nombre === n), lab = {statLabel: id => ({def: 'Defensa', armadmg: 'Def. especial'})[id] || id};
+  const ben = P('Bendecido'), endu = P('Endurecido'), reg = P('Regeneración');
+  const armado = EstadoPreguntas.aplicar(ben, {turnos: 2});
+  igual([EstadoPreguntas.preguntas(ben).map(q => q.clave), EstadoPreguntas.tarjeta(ben, lab), EstadoPreguntas.tarjeta(endu, lab), EstadoPreguntas.tarjeta(reg, lab).slice(-1)[0], armado.mods.length, armado.mods[0].val],
+    [['turnos'], ['+1 a todas sus tiradas', '2 turnos'], ['Defensa +3', 'Def. especial +3', 'Res. crítico +1', '2 turnos'], '3 turnos', ben.mods.length, 1]);
+});
 prueba('luces (2026-10-08): el farol Común ilumina 1 turno y marca 2 (no revela); la luz flotante 2 turnos, revela y marca 3 (2 SP); las bengalas, lo mismo como consumibles; el Mareo de invocación fuera de los menús', () => {
   const cat = id => CATALOGO_BASE.find(x => x.id === id);
   const z = d => Combatiente.zonaDeHab({nombre: 'L'}, d, {fichaId: 'f', tipo: 'pj'});
@@ -13917,7 +13924,7 @@ grupo('❤ Sacar un estado desde el token deja el máximo de la ficha y del toke
     cierto(/InvCalculo\.modsAfectanHp\(tocado\.mods\)\) InvCalculo\.actualizarHpMaxPorCon\(inv\)/.test(f));
     cierto(!/cambios\['resumen\.estados'\]/.test(f) && !/cambios\['resumen\.invocaciones'\]/.test(f) && !/runTransaction/.test(f));
     const mapa = await traer('../vtt-hexgrid/mapa.html');
-    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core)"/.test(mapa));
+    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta)"/.test(mapa));
   });
 })();
 

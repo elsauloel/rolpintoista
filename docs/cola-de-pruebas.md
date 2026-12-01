@@ -3816,7 +3816,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   creep caído) y formas (cartelito con «Ir al mapa», numerito rojo, sonido opcional); recomendado dejarlo para cuando juegue sesiones reales con GM Tools.
 - **✅ hecho (2026-12-01; probado desde las pantallas de J1, J2 y el GM) — ❤ Vida extra de otro: «por encima de su máximo» (P353 decidida)** (dueño, 2026-11-26): cuando se mira la Vida extra de otro
   (otro jugador, un creep, una invocación ajena), la frase dice «su máximo»; la propia sigue «tu máximo» (ventana ◎, globo del iconito y del token).
-- **⬜ en curso (2026-12-01: core definido, duraciones estándar y Varita de la timba hechas; falta el menú solo con el core + «Ver todos») — 📋 Achicar la lista de «+ Estado» a los estados del core del juego** (dueño, 2026-11-26): «revisar los estados alterados que
+- **✅ hecho (2026-12-01: core definido, duraciones estándar, Varita de la timba —con Mala sombra y Sanguijuela de quien la usó— y el menú «+ Estado» solo con los 46 del core, con «▾ Ver todos» al pie; al buscar entran todos. En la ficha, GM Tools y el mapa: comun/buscar-estados.js) — 📋 Achicar la lista de «+ Estado» a los estados del core del juego** (dueño, 2026-11-26): «revisar los estados alterados que
   aparecen en el menú cuando uno pone más estado y filtrar los que son más redundantes, los que son un estado que se usa solamente por un ítem o un
   skill específico, y dejar solamente en ese menú de estados los que son más relevantes o representativos del core del juego, para que no sea una
   lista eterna. El resto de los estados que sigan existiendo, pero que no aparezcan en el core. Entonces, por ejemplo, la varita que te pone un estado

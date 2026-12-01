@@ -151,7 +151,7 @@ Propuesta del 2026-12-01 para revisar en la compu. Hoy la lista tiene **122 esta
 ## Para definir
 
 1. ¿Sumás o sacás alguno del core? Dudas: Pajaritos (¿se parece mucho a Stun?), Rengo y Lisiado (¿alcanza con uno?), Cansado y Exhausto, Hypeado, y Sigilo y Vuela (afuera porque tienen su propio camino).
-2. «Ver todos»: ¿un botón al pie de la lista que despliega todos, o un buscador que encuentra cualquiera aunque no esté en el core?
+2. ✅ «Ver todos»: un botón al pie de la lista que despliega el resto (dueño, 2026-12-01: «A) … así»). El buscador de arriba encuentra cualquiera, esté o no en el core.
 
 ## Lo que va definiendo el dueño
 
@@ -160,3 +160,4 @@ Propuesta del 2026-12-01 para revisar en la compu. Hoy la lista tiene **122 esta
   Adrenalina y Pila pila (respondido en la conversación, con la descripción de cada uno) y el detalle de la Varita del caos.
 - 2026-12-01: **Entran al core también:** Arma bendecida, Mala sombra, Coraza maldita, Piel de hierro y Pila pila. A Rengo se le sacó el «⚠ Valor provisorio (antes Movimiento a la mitad)» del texto.
 - 2026-12-01: **Duraciones aprobadas** (docs/estados-duracion-propuesta.md) y la varita pasa a llamarse **«Varita de la timba»**. Programado: `ESTADOS_CORE` y `ESTADOS_DURACION` (comun/estados-presets.js); «+ Estado» viene con la duración estándar; la varita sortea solo el core (sin Mala sombra ni Sanguijuela, que necesitan saber quién los puso) con su duración. **Falta:** que el menú muestre solo el core, con el «Ver todos» (¿botón o buscador?).
+- 2026-12-01: **Hecho el menú**: «+ Estado» (ficha, GM Tools, mapa) muestra solo el core; «▾ Ver todos (N más)» al pie despliega el resto y «▴ Ver solo los principales» lo vuelve a achicar. «Mis presets» se ven siempre. La Varita de la timba ya pone también Mala sombra y Sanguijuela, a nombre de quien la usó.

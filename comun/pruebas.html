@@ -6104,6 +6104,20 @@ prueba('buscador de estados (2026-10-08): por nombre sin acentos, por palabra cl
   cont.remove();
   igual([...r, grupos, vacio, !!cont.querySelector('.be-caja input')], [['Regeneración'], ['Vida extra', 'Barrera'], ['Parálisis'], ['Regeneración', 'Veneno'], ['Parálisis'], [], [false, false], true, true]);
 });
+prueba('estados core (dueño, 2026-12-01): «+ Estado» muestra solo los del core; «Ver todos» despliega el resto; al buscar entran todos; «Mis presets» siempre', () => {
+  const cont = document.createElement('div');
+  const card = (n, v) => `<button type="button" class="se-btn" data-se="${v}"><span class="se-nombre">${n}</span></button>`;
+  cont.innerHTML = `<div class="se-grupo">Debuffs</div><div class="se-grid">${card('Veneno', 'std:0')}${card('Veneno severo', 'std:1')}${card('Mala sombra', 'std:2')}</div>`
+    + `<div class="se-grupo">Mis presets</div><div class="se-grid">${card('Mi cosa rara', 'custom:0')}</div>`;
+  document.body.appendChild(cont); BuscarEstados.conectar(cont);
+  const ven = () => [...cont.querySelectorAll('.se-btn')].filter(e => e.style.display !== 'none').map(e => e.querySelector('.se-nombre').textContent);
+  const bt = cont.querySelector('.be-todos');
+  const r1 = [ven(), bt.hidden, bt.textContent];
+  bt.click(); const r2 = [ven(), bt.textContent];
+  bt.click(); BuscarEstados.filtrar(cont, 'severo'); const r3 = [ven(), bt.hidden];
+  cont.remove();
+  igual([r1, r2, r3], [[['Veneno', 'Mala sombra', 'Mi cosa rara'], false, '▾ Ver todos (1 más)'], [['Veneno', 'Veneno severo', 'Mala sombra', 'Mi cosa rara'], '▴ Ver solo los principales'], [['Veneno severo'], true]]);
+});
 prueba('luces (2026-10-08): el farol Común ilumina 1 turno y marca 2 (no revela); la luz flotante 2 turnos, revela y marca 3 (2 SP); las bengalas, lo mismo como consumibles; el Mareo de invocación fuera de los menús', () => {
   const cat = id => CATALOGO_BASE.find(x => x.id === id);
   const z = d => Combatiente.zonaDeHab({nombre: 'L'}, d, {fichaId: 'f', tipo: 'pj'});
@@ -13903,7 +13917,7 @@ grupo('❤ Sacar un estado desde el token deja el máximo de la ficha y del toke
     cierto(/InvCalculo\.modsAfectanHp\(tocado\.mods\)\) InvCalculo\.actualizarHpMaxPorCon\(inv\)/.test(f));
     cierto(!/cambios\['resumen\.estados'\]/.test(f) && !/cambios\['resumen\.invocaciones'\]/.test(f) && !/runTransaction/.test(f));
     const mapa = await traer('../vtt-hexgrid/mapa.html');
-    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432)"/.test(mapa));
+    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core)"/.test(mapa));
   });
 })();
 

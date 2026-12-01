@@ -63,7 +63,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="estados-aplicar.js?v=20261126tope"></script>
 <script src="estado-corto.js?v=20261201h"></script>
 <script src="recibidos.js?v=20261201ze"></script>
-<script src="dar-jugador.js?v=20261201zf"></script>
+<script src="dar-jugador.js?v=20261201zg"></script>
 <script src="tokens-auto.js"></script>
 <script src="creeps-mapas.js?v=20261105sync"></script>
 <script src="paso-a-paso.js"></script>
@@ -125,12 +125,12 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-lupa.js?v=20261127unico2"></script>
 <script src="escapados.js"></script>
 <script src="combate-fin.js"></script>
-<script src="grupo-botin.js?v=20261201zf"></script>
+<script src="grupo-botin.js?v=20261201zg"></script>
 <script src="aviso-propuestas.js"></script>
 <script src="creep-editor.js"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261130rango"></script>
-<script src="skills-clase.js?v=20261201zf"></script>
+<script src="skills-clase.js?v=20261201zg"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261201p"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -2011,7 +2011,7 @@ prueba('🪱 Sanguijuela sin Herida sombría (dueño, 2026-11-03): sigue siendo 
   const xc = Combatiente.habEjecucion(cl, cl.duelo, {stat: () => 0, etq: s => s});
   const vieja = structuredClone(h); delete vieja.duelo.sinIdentidad; vieja.detalle = vieja.detalle.replace('; no deja Herida sombría', '');
   const habs = [vieja]; Combatiente.migrarLuzSanadora(habs);
-  igual([x.dano.tipo, !!x.dano.sinIdentidad, xc.dano.tipo, !!xc.dano.sinIdentidad, /no deja Herida sombría/.test(h.detalle), /no deja Herida sombría/.test(cl.detalle),
+  igual([x.dano.tipo, !!x.dano.sinIdentidad, xc.dano.tipo, !!xc.dano.sinIdentidad, /no deja Herida sombría/.test(h.detalle), /no deja Herida sombría/.test(cl.detalle + ' ' + (cl.reglas || '')),
     !!habs[0].duelo.sinIdentidad, /no deja Herida sombría/.test(habs[0].detalle)], ['siniestro', true, 'siniestro', true, true, true, true, true]);
 });
 prueba('🪱 La cura que se pierde (dueño, 2026-11-03): con el lanzador caído o fuera del mapa, el aviso del portador lo dice', () => {
@@ -2185,13 +2185,13 @@ prueba('🚫 Anulación (2026-11-01, el Dispel Magic): qué estados son mágicos
   // (2026-11-02, dueño: «no puede cancelar todos los estados, tiene que elegir uno»): los textos dicen uno, que elige quien la usa
   const anTxt = (HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Anulación').datos || {}).ataqueTxt || '';
   const txt = [pg.detalle, an.detalle, anTxt].join(' ');
-  igual([/TODOS|todos sus estados/i.test(txt), /uno de sus estados/i.test(pg.detalle), /uno de sus estados/i.test(an.detalle), /elig/i.test(an.detalle)], [false, true, true, true]);
+  igual([/TODOS|todos sus estados/i.test(txt), /uno de sus estados/i.test(pg.detalle), /uno de sus estados/i.test(an.detalle + ' ' + (an.reglas || '')), /elig/i.test(an.detalle + ' ' + (an.reglas || ''))], [false, true, true, true]);
   // La del Debuffer de jugador y la varita (2026-11-02): el mismo efecto; la varita, más chica
   const sj = CLASES_SKILLS.flatMap(c => c.habilidades || []).find(x => x.id === 'debuffer-anulacion');
   const va = CATALOGO_BASE.find(x => x.id === 'esp-buena-varita-de-la-anulacion');
   const ejj = Duelo.limpiarHab(Combatiente.habEjecucion(sj, sj.duelo, {stat: () => 0, etq: s => s}));
   igual([sj.nitrosCosto, sj.costo, sj.duelo.radio, !!ejj.anula, !!ejj.anulaDirigida, va.tier, va.especial.sp, va.especial.duelo.radio, va.especial.duelo.anula, va.especial.duelo.anulaDirigida,
-      /zona/.test(pg.detalle) && /cre[oó]/.test(pg.detalle), !!pg.duelo.anulaDirigida, an.duelo.anulaDirigida, /entera/.test(an.detalle), /entera/.test(sj.detalle)],
+      /zona/.test(pg.detalle) && /cre[oó]/.test(pg.detalle), !!pg.duelo.anulaDirigida, an.duelo.anulaDirigida, /entera/.test(an.detalle + ' ' + (an.reglas || '')), /entera/.test(sj.detalle + ' ' + (sj.reglas || ''))],
     [1, '5', 0, true, true, 'Buena Calidad', 2, 0, true, true, true, false, true, true, true]);
   // (2026-11-02, dueño): se resiste con la Res.Mt en los cuatro
   igual([an.duelo.contra.join(), sj.duelo.contra.join(), va.especial.duelo.contra.join(), pg.duelo.contra.join(), /Resistencia especial/.test(pg.detalle + sj.detalle + va.detalle + an.detalle)], ['resm', 'resm', 'resm', 'resm', false]);
@@ -2571,7 +2571,7 @@ prueba('☀ Luz sanadora (2026-10-31): Carga y Arma de luz 100 %, Smite 100 / 50
   const [hs, hl, hg, hd] = sc.habilidades;
   const otra = Combatiente.migrarLuzSanadora(sc.habilidades);
   igual([carga.dano.luzSanadora, fuego.dano.luzSanadora, arma.luzSanadora, /Luz sanadora 100/.test(EfectosGolpe.resumenTxt ? EfectosGolpe.resumenTxt(arma) : 'Luz sanadora 100'),
-      cre('Smite'), cre('Destello revelador'), cre('Lanza arcana'), ej(sm, sm.duelo).dano.luzSanadora, sm.duelo.efectos.map(e => e.nombre).join(), /Luz sanadora 100/.test(sm.detalle),
+      cre('Smite'), cre('Destello revelador'), cre('Lanza arcana'), ej(sm, sm.duelo).dano.luzSanadora, sm.duelo.efectos.map(e => e.nombre).join(), /Luz sanadora 100/.test(sm.detalle + ' ' + (sm.reglas || '')),
       hs.duelo.luzSanadora, /Luz sanadora 50/.test(hs.detalle), /Luz sanadora 50/.test(hs.ataqueTxt),
       hl.nombre, hl.duelo.luzSanadora, hl.detalle, hl.ataqueTxt, hg.duelo, hd.nombre, hd.duelo.luzSanadora, otra,
       !!HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Lanza de luz' || x.nombre === 'Luz para los suyos')],
@@ -3339,7 +3339,7 @@ prueba('💀 Un creep que cae por cualquier camino (P270, 2026-11-23): Combatien
 prueba('💀 GM Tools, el mapa, la ficha suelta y la Botonera nueva usan el mismo corte al caer (P270, 2026-11-23)', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js'), m09 = await leer('vtt-hexgrid/js/09-colocar-y-panel.js');
-  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=20261201zf');
+  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=20261201zg');
   cierto(/function renderAll\(\)\{\s*if\(typeof gmCaidasRevisar === 'function'\) gmCaidasRevisar\(\);/.test(g01), 'renderAll de GM Tools mira las caídas');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', antes\)/.test(g11) && /gmCaidasRevisar\(\);   \/\/ 💀 por si/.test(g11) && /mesaLinea\(txt, 'recordatorio'\)/.test(g11), 'GM Tools: el corte común, en el guardado y con la línea de la Mesa');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', hpAntes\)/.test(m09), 'modificarCreep del mapa');
@@ -6686,7 +6686,7 @@ prueba('Degollar (2026-10-10): +4 PdG, +7, +1/+1 al crítico, termina el turno; 
   const venc = Combatiente.vencerAlEmpezar(S.efectos);
   igual([deg.costo, deg.nitrosCosto, at.mods.pdg, at.mods.fijo, at.mods.critBono, at.mods.critpotBono, at.terminaTurno, r && r.ok, e.nombre, e.expuesto, e.alEmpezarTurno,
     Combatiente.mitadesDeTirada(S.efectos, 'eva'), Combatiente.mitadesDeTirada(S.efectos, 'pdg'), Combatiente.estadosQueParten(S.efectos, 'eva').map(x => x.nombre),
-    filtradas.filter(o => !o.motivoNo).map(o => o.modo), /Expuesto/.test((filtradas.find(o => o.modo === 'parry') || {}).motivoNo || ''), sinNada.length, Combatiente.expuesto(S.efectos), venc.quedan.length, /deja/i.test(deg.detalle) || /orden de turnos/.test(deg.detalle)],
+    filtradas.filter(o => !o.motivoNo).map(o => o.modo), /Expuesto/.test((filtradas.find(o => o.modo === 'parry') || {}).motivoNo || ''), sinNada.length, Combatiente.expuesto(S.efectos), venc.quedan.length, /deja/i.test(deg.detalle + ' ' + (deg.reglas || '')) || /orden de turnos/.test(deg.detalle + ' ' + (deg.reglas || ''))],
     ['7', 'ATAQUE', 4, 7, 1, 3, true, true, 'Expuesto', true, true, 1, 0, ['Expuesto'], ['evasion'], true, 2, true, 0, true]);
 });
 prueba('🛡 Romper armadura de un arma de rango viaja en el ataque, para el escudo que lo pare (2026-10-29)', () => {
@@ -9519,8 +9519,8 @@ prueba('🪝 Arrastrar, el flujo del dueño (2026-11-04): el gancho es un duelo 
     efectos: [{nombre: 'Gancho', trae: 3, detalle: 'lo arrastra'}]});
   const h = Object.values(CLASES_SKILLS).flatMap(c => c.skills || c.habilidades || []).find(x => x.id === 'tanque-arrastrar'), cr = chp('Arrastrar');
   const sale = FxGancho.tiempos('sale', 1, false), trae = FxGancho.tiempos('trae', 2, false, true), falla = FxGancho.tiempos('falla', 1, false, true);
-  igual([hab.empatePierde, hab.tira.stat, hab.contra.map(x => x.modo), hab.efectos[0].trae, /Constitución/.test(h.detalle + cr.detalle), /Desequilibrado/.test(h.detalle), /Desequilibrado/.test(cr.detalle),
-    /acción en sí misma/.test(h.detalle), sale.vuelve, sale.tensa > 0, trae.lanza, falla.lanza, FxGancho.tiempos('trae', 2, false).lanza > 0],
+  igual([hab.empatePierde, hab.tira.stat, hab.contra.map(x => x.modo), hab.efectos[0].trae, /Constitución/.test(h.detalle + cr.detalle), /Desequilibrado/.test(h.detalle + ' ' + (h.reglas || '')), /Desequilibrado/.test(cr.detalle),
+    /acción en sí misma/.test(h.detalle + ' ' + (h.reglas || '')), sale.vuelve, sale.tensa > 0, trae.lanza, falla.lanza, FxGancho.tiempos('trae', 2, false).lanza > 0],
     [true, 'pdg', ['eva'], 3, false, true, true, true, 0, true, 0, 0, true]);   // desde el 2026-11-05 (dueño): Desequilibrado (−2 Evasión), ya no +2 PdG
 });
 prueba('🎺 Orden de turnos (2026-11-05): subir no pasa por encima del que juega; quien ya jugó no vuelve a jugar al bajar; subir y bajar se cancelan; uno por ronda', () => {
@@ -9620,7 +9620,7 @@ prueba('✨ Milagro (2026-11-07, dueño; 3d8 desde el 2026-11-08, una tirada par
   igual([e.datos.lenta, h.cd, h.spCosto, h.duelo.radio, h.duelo.aliados, JSON.stringify(h.duelo.efectos), !!(c && c.unaVez), c && c.costo, c && c.duelo.radio,
     s5.habilidades.map(x => x.nombre).includes('Círculo de sanación'), s5.habilidades.map(x => x.nombre).includes('Milagro'), CreepCalculo.spMax(s5) > 54],
     [true, 5, 10, 2, true, '[{"purga":true},{"cura":"3d8"}]', true, '10', 2, true, false, true]);
-  igual([JSON.stringify(c.duelo.efectos), /3d8/.test(c.detalle) && /una sola tirada para todos/.test(c.detalle), /una sola tirada para todos/.test(JSON.stringify(e.datos))],
+  igual([JSON.stringify(c.duelo.efectos), /3d8/.test(c.detalle + ' ' + (c.reglas || '')) && /una sola tirada para todos/i.test(c.detalle + ' ' + (c.reglas || '')), /una sola tirada para todos/.test(JSON.stringify(e.datos))],
     ['[{"purga":true},{"cura":"3d8"}]', true, true]);
 });
 prueba('⚔ Sed de batalla (2026-11-05): la pasiva está en el pool, para jugadores y creeps, y suma su stat (gana 3 No2 al voltear a un rival, aunque pase del máximo)', () => {
@@ -12008,7 +12008,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const narr = await mundo({ini: {...ini, movidos: {}}, tokens, modo: 'narrativo'});
     igual([await narr.quietoAvisoHab('biz', {nombre: 'Dash', dashMapa: {}}), narr.preguntas.length], [true, 0]);
     // Los tres lugares que lo llaman, antes de cobrar: la Botonera (habilidad y Varita del blink), la invocación y las Acciones del creep.
-    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261201zf', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=20261201zf', {cache: 'no-store'})).text();
+    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261201zg', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=20261201zg', {cache: 'no-store'})).text();
     cierto((t11.match(/quietoAvisoHab\(/g) || []).length === 3 && /quietoAvisoHab\(e\[0\], h\)/.test(t12));
   });
   prueba('en el mapa (js/126): deshacer el primer movimiento de la ronda lo desanota; si ya se había movido antes, no', async () => {
@@ -12132,7 +12132,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     ini.movidos.j1 = [2];
     igual(m.quietoNoSumaTxt('j1', tokens.get('j1'), m.quietoFiltroAtaque(ballesta)), '🎯 Puntería certera +2: no suma — se movió en esta ronda · 🎯 Apuntada +2: no suma — se movió en esta ronda');
     // Lo usan js/13 (el cuadro) y js/11 (la 🔍); el cuadro del duelo lo muestra (comun/duelo.js).
-    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261201zf', {cache: 'no-store'})).text();
+    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261201zg', {cache: 'no-store'})).text();
     cierto(/quietoNoSumaTxt\(mio\.id, mio, quietoFiltroAtaque\(ataque\)\)/.test(t13) && /quietoLupaHtml\(id/.test(t11));
   });
 })();
@@ -12379,7 +12379,7 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
     // La de la clase: al empezar el turno, piso y aire, y quien la tiró tira su Especial de verdad en cada tanda (`tiraSuya`).
     const pj = CLASES_SKILLS.flatMap(c => c.habilidades || []).find(x => x.id === 'debuffer-nube-toxica');
     igual([pj.duelo.zonaAltura, pj.duelo.zonaEstado], ['ambos', {nombre: 'Veneno', turnos: 3, stacks: 3, unaVez: true, sumaUno: true, alEmpezar: true, tiraSuya: true}]);
-    ok(/que entra o que sigue adentro al empezar el turno de quien la puso \(una vez por ronda\): tirás tu Especial contra su Res\.Esp \(una tirada nueva cada vez, con tu botón\)/.test(pj.detalle) && /⚙ Automatizado/.test(pj.detalle) && !/Mantenimiento|de cuando la lanzaste/.test(pj.detalle));
+    ok(/que entra o que sigue adentro al empezar el turno de quien la puso \(una vez por ronda\)/.test(pj.detalle + ' ' + (pj.reglas || '')) && /Tirás tu Especial contra su Res\.Esp, una tirada nueva cada vez, con tu botón/.test(pj.reglas || '') && /⚙ Automatizado/.test(pj.reglas || '') && !/Mantenimiento|de cuando la lanzaste/.test(pj.detalle));
     const zp = Combatiente.zonaDeHab(pj, structuredClone(pj.duelo), {fichaId: 'f1', tipo: 'pj', tiraValor: 6});
     ok(zp.zonaEstado.alEmpezar && zp.zonaEstado.tiraSuya && zp.zonaAltura === 'ambos' && zp.tiraStat === 'esp' && zp.tiraValor === 6);
     // La de los creeps: igual (sin `tiraSuya`), y los textos de la migración son los mismos que los de la habilidad.
@@ -13994,7 +13994,7 @@ grupo('❤ Sacar un estado desde el token deja el máximo de la ficha y del toke
     cierto(/InvCalculo\.modsAfectanHp\(tocado\.mods\)\) InvCalculo\.actualizarHpMaxPorCon\(inv\)/.test(f));
     cierto(!/cambios\['resumen\.estados'\]/.test(f) && !/cambios\['resumen\.invocaciones'\]/.test(f) && !/runTransaction/.test(f));
     const mapa = await traer('../vtt-hexgrid/mapa.html');
-    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j|20261201k|20261201l|20261201q|20261201r|20261201s|20261201t|20261201u|20261201w|20261201x|20261201y|20261201z|20261201za|20261201zb|20261201zc|20261201zd|20261201ze|20261201zf)"/.test(mapa));
+    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j|20261201k|20261201l|20261201q|20261201r|20261201s|20261201t|20261201u|20261201w|20261201x|20261201y|20261201z|20261201za|20261201zb|20261201zc|20261201zd|20261201ze|20261201zf|20261201zg)"/.test(mapa));
   });
 })();
 

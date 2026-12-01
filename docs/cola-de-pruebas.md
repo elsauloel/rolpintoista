@@ -3961,6 +3961,11 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   **Cuántas habría** (contado el 2026-11-27, con el criterio «la descripción sin las notas ⚙/✋ pasa de unos 250 caracteres»): 57 de las 77
   habilidades de clase auditadas, la del pool custom, 136 de las 177 habilidades de creep auditadas y 7 de las 47 pasivas (unas 200 en total). El
   campo y el cuadro ya existen (`reglas`, «📋 Detalle»): la limpieza es mover texto, como en el Contraataque.
+  **Paso 2, avance (2026-12-01):** (a) sin notas de desarrollo en las descripciones (22: fechas, «dueño», «Auditada…», historial «⚖…»); las dudas para la
+  mesa que estaban ahí, a la P437. (b) Estilo aprobado por el dueño («me gusta el estilo», con la muestra del Warrior): descripción de una o dos
+  oraciones con el costo, y el resto en `reglas` (el «📋 Detalle»), un renglón por cosa, lo ⚙/✋ al final. **Hechas las 51 habilidades de clase
+  auditadas** (quedan Telekinesis y Punto débil, sin auditar: van cuando se auditen). Las copias en las fichas se ponen al día solas
+  (`migrarHabsDeClase`). **Falta:** las de creep (unas 136) y las pasivas largas (7).
 - **⬜ en cola — ⚔ Las invocaciones no contraatacan nunca** (2026-11-27, Claude, al programar «Contraataque solo cuerpo a cuerpo»). El duelo de una
   invocación (`comun/inv-duelo.js`) no tiene el gancho `armaContra` (ni `contraPasiva`), así que una invocación con la pasiva Devolver gentileza o con
   la habilidad Contraataque nunca recibe la pregunta «¿Contraataca?» (las reglas de combate son iguales para personajes, creeps e invocaciones). Ver si

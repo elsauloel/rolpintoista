@@ -165,10 +165,12 @@ function arranqueRender(){
   }
   const ppt = Object.values(a.ppt || {}).filter(e => e && !e.fin);
   const empTxt = [...(a.empates || []), ...ppt.map(e => `✊ ${e.na} y ${e.nb} se desempatan con piedra, papel o tijera…`)].join('\n');
+  const yo = fbUsuario ? fbUsuario.uid : '';
+  const pptMano = ppt.filter(e => e.juego && (soyGM || e.ua === yo || e.ub === yo));
   const yaTiro = (o, t) => t && t.tipo === 'creep' ? fase !== 'gm' : !!tir[o.id];
   caja.innerHTML = `<header><span style="font-size:22px">⚔</span><b>¡Empieza la batalla! · Iniciativa</b><button type="button" class="arr-x" data-arr="achicar" title="Achicarla: el orden de turnos sigue en su lugar">Achicar</button></header>
     <div class="arr-estado ${clase}">${esc(estado)}</div>
-    ${empTxt ? `<div class="arr-empates">${esc(empTxt)}</div>` : ''}
+    ${empTxt ? `<div class="arr-empates">${esc(empTxt)}${pptMano.map(e => `<div style="margin-top:6px"><button type="button" class="btn" data-arr-amano="${esc(e.juego)}" title="Lo arreglan entre ustedes: se elige quién va primero">✋ Resolver a mano: ${esc(e.na)} o ${esc(e.nb)}</button></div>`).join('')}</div>` : ''}
     <div class="arr-filas">${filas.length ? filas.map(o => {
       const t = tokens.get(o.id), nom = t ? nombreDe(t) : '(token borrado)', v = t ? vinculo(t) : null, mini = (v && v.miniatura) || (t && t.imagen) || '';
       return `<div class="arr-fila${arrMio(t) ? ' mia' : ''}"><span class="arr-ficha" style="border-color:${esc((t && t.color) || '#9A867E')}">${mini ? `<img src="${esc(mini)}" alt="">` : esc(inicial(nom))}</span>
@@ -176,6 +178,7 @@ function arranqueRender(){
         <span class="arr-ok" title="${yaTiro(o, t) ? 'Ya tiró' : 'Falta tirar'}">${yaTiro(o, t) ? '✔' : '…'}</span></div>`;
     }).join('') : `<div class="arr-nota">${soyGM ? 'La tabla está vacía: «Traer tokens».' : 'El GM está armando la tabla…'}</div>`}</div>
     ${botones ? `<footer>${botones}</footer>` : ''}`;
+  caja.querySelectorAll('[data-arr-amano]').forEach(b => b.onclick = () => window.pptAMano(b.dataset.arrAmano));
   caja.querySelectorAll('[data-arr]').forEach(b => b.onclick = () => {
     const q = b.dataset.arr;
     if(q === 'achicar'){ arrAchicada = fase; caja.hidden = true; toast('La tirada sigue en la tabla de turnos'); }
@@ -271,7 +274,7 @@ async function arranquePptRevisar(){
       arrPptCreando.add(k);
       try{
         const ref = PPT.ref();
-        await ref.set(PPT.docNuevo({a: {uid: e.ua, nombre: e.na}, b: {uid: e.ub, nombre: e.nb}, motivo: {tipo: 'libre', texto: 'para desempatar la iniciativa'}}));
+        await ref.set(PPT.docNuevo({a: {uid: e.ua, nombre: e.na}, b: {uid: e.ub, nombre: e.nb}, motivo: {tipo: 'libre', texto: 'para desempatar la iniciativa'}, aMano: true}));
         const ahora = iniciativa.arranque || a;
         await guardarIniciativa({arranque: {...ahora, ppt: {...(ahora.ppt || {}), [k]: {...e, juego: ref.id}}}});
       }catch(err){ console.error('No se pudo empezar el piedra, papel o tijera:', err); arrPptCreando.delete(k); }
@@ -281,7 +284,7 @@ async function arranquePptRevisar(){
     if(e.juego && soyGM && !arrPptCerrando.has(k)){
       let d = null;
       try{ const s = await fbDb.collection(fbRutaCampana('ppt')).doc(e.juego).get(); d = s.exists ? s.data() : {estado: 'cancelado'}; }catch(err){ continue; }
-      if(!d || d.estado === 'jugando') continue;
+      if(!d || d.estado === 'jugando' || d.aManoTxt) continue;   // (resuelto a mano: lo anota quien lo resolvió, window.pptAMano)
       arrPptCerrando.add(k);
       const gana = d.estado === 'terminado' && (d.ganador === 'a' || d.ganador === 'b') ? (d.ganador === 'a' ? e.a : e.b) : '';
       const pierde = gana ? (gana === e.a ? e.b : e.a) : '';
@@ -300,3 +303,32 @@ async function arranquePptRevisar(){
   }
 }
 setInterval(() => { arranquePptRevisar().catch(err => console.error('Piedra, papel o tijera de la iniciativa:', err)); }, 2500);
+
+/* ✋ Resolver a mano el piedra, papel o tijera de la iniciativa (dueño, 2026-12-01: «tiene que tener la opción resolver a mano, como siempre, porque
+   es muy probable que si son dos jugadores los que empatan, lo vayan a arreglar entre sí»). Lo ofrecen la ventanita del juego (comun/ppt.js, `aMano`) y la
+   ventana de la iniciativa; lo puede usar cualquiera de los dos o el GM: se elige quién va primero, se corta el juego y el orden queda así. */
+window.pptAMano = async function(juegoId){
+  const a = iniciativa.arranque || {};
+  const par = Object.entries(a.ppt || {}).find(([, e]) => e && e.juego === juegoId && !e.fin);
+  if(!par){ toast('Ese desempate ya se resolvió'); return; }
+  const [k, e] = par;
+  const v = await Confirmar.elegir('Lo arreglaron entre ustedes: ¿quién va primero?', {titulo: '✋ Resolver a mano', icono: '✊', no: 'Cancelar', opciones: [
+    {valor: 'a', texto: `${e.na} va primero`}, {valor: 'b', texto: `${e.nb} va primero`}]});
+  if(!v) return;
+  const gana = v === 'a' ? e.a : e.b, pierde = v === 'a' ? e.b : e.a, ng = v === 'a' ? e.na : e.nb, np = v === 'a' ? e.nb : e.na;
+  const ahora = iniciativa.arranque || a, cur = (ahora.ppt || {})[k];
+  if(!cur || cur.fin){ toast('Ese desempate ya se resolvió'); return; }
+  arrPptCerrando.add(k);
+  let orden = iniciativa.orden;
+  if(iniciativa.iniciado !== true){
+    const ig = orden.findIndex(o => o.id === gana), ip = orden.findIndex(o => o.id === pierde);
+    if(ig > ip && ip >= 0){ orden = orden.slice(); [orden[ig], orden[ip]] = [orden[ip], orden[ig]]; }
+  }
+  const linea = `✋ Resuelto a mano: ${ng} va antes que ${np}.`;
+  const ok = await guardarIniciativa({...(orden !== iniciativa.orden ? {orden} : {}), arranque: {...ahora, ppt: {...(ahora.ppt || {}), [k]: {...cur, fin: gana}}, empates: [...(ahora.empates || []), linea]}});
+  if(!ok){ arrPptCerrando.delete(k); return; }
+  try{ await fbDb.collection(fbRutaCampana('ppt')).doc(juegoId).update({estado: 'cancelado', aManoTxt: linea, actualizado: firebase.firestore.FieldValue.serverTimestamp()}); }
+  catch(err){ console.error('No se pudo cerrar el piedra, papel o tijera:', err); }
+  mesaLinea(linea, 'recordatorio');
+  if(iniciativa.iniciado === true) toast('El combate ya había empezado: si hace falta, acomodalos con ▲▼');
+};

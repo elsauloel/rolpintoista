@@ -42,12 +42,12 @@ const PPT = (() => {
   const lado = o => ({uid: String(o.uid || ''), nombre: String(o.nombre || '?').slice(0, 60), ficha: String(o.ficha || '').slice(0, 80)});
 
   const ref = () => col().doc();
-  function docNuevo({a, b, motivo}){
+  function docNuevo({a, b, motivo, aMano}){   // `aMano` (2026-12-01): ofrece «✋ Resolver a mano» (lo resuelve window.pptAMano de la página: el desempate de la iniciativa, mapa js/146)
     const m = motivo && motivo.tipo === 'botin'
       ? {tipo: 'botin', botinId: String(motivo.botinId || ''), item: String(motivo.item || '').slice(0, 80)}
       : {tipo: 'libre', texto: String((motivo && motivo.texto) || '').slice(0, 120)};
     return {a: lado(a), b: lado(b), uids: [String(a.uid), String(b.uid)], motivo: m, jugadas: {a: '', b: ''}, ronda: 1,
-      estado: 'jugando', ganador: '', rendido: '', ultima: null, creado: ts(), actualizado: ts()};
+      estado: 'jugando', ganador: '', rendido: '', ultima: null, creado: ts(), actualizado: ts(), ...(aMano ? {aMano: true} : {})};
   }
   const motivoTxt = d => !d.motivo ? '' : d.motivo.tipo === 'botin' ? `por ${d.motivo.item || 'un ítem del botín'}` : (d.motivo.texto || '');
   const errorTxt = err => err && err.code === 'permission-denied' ? ' (sin permiso: faltan pegar las reglas)' : '';
@@ -331,7 +331,7 @@ const PPT = (() => {
     }else if(a.modo === 'fin'){
       const u = d.ultima && !d.rendido ? d.ultima : null;
       cuerpo = `${u ? (ajeno ? carasAjeno(d, {...u, res: d.ganador}, false) : `<div class="ppt-caras">${caraHtml('Vos', u[l], false, d.ganador === l)}<div class="ppt-vs">contra</div>${caraHtml(d[o].nombre, u[o], false, d.ganador === o)}</div>`) : ''}
-        ${d.estado === 'cancelado' ? '<div class="ppt-banner empate">Se cortó el juego (el GM cerró el botín)</div>' : ajeno ? resultadoAjenoHtml(d, d.ganador, d.rendido) : resultadoHtml(d, l, d.ganador, d.rendido)}
+        ${d.estado === 'cancelado' ? `<div class="ppt-banner empate">${esc(d.aManoTxt || 'Se cortó el juego (el GM cerró el botín)')}</div>` : ajeno ? resultadoAjenoHtml(d, d.ganador, d.rendido) : resultadoHtml(d, l, d.ganador, d.rendido)}
         <div class="ppt-pie"><button type="button" class="ppt-btn" data-ppt="cerrar">Cerrar</button></div>`;
     }else if(a.modo === 'mirar'){
       const j = d.jugadas || {};
@@ -341,7 +341,7 @@ const PPT = (() => {
         ${empate ? `<div class="ppt-banner empate chico">Empate: ${JUGADAS[d.ultima.a].icono} contra ${JUGADAS[d.ultima.b].icono} — otra vez</div>` : ''}
         <div class="ppt-caras">${caraHtml(d.a.nombre, '', false, false, nota('a'))}<div class="ppt-vs">contra</div>${caraHtml(d.b.nombre, '', false, false, nota('b'))}</div>
         <div class="ppt-estado">Nadie ve lo elegido hasta que eligen los dos: acá se revela cada ronda.</div>
-        <div class="ppt-pie"><button type="button" class="ppt-btn sec" data-ppt="dejar">Dejar de mirar</button></div>`;
+        <div class="ppt-pie">${d.aMano && typeof window.pptAMano === 'function' ? '<button type="button" class="ppt-btn sec" data-ppt="amano" title="Lo arreglan entre ustedes: se elige quién va primero">✋ Resolver a mano</button>' : ''}<button type="button" class="ppt-btn sec" data-ppt="dejar">Dejar de mirar</button></div>`;
     }else{
       const j = d.jugadas || {}, mia = j[l], suya = !!j[o];
       const empate = d.ultima && d.ultima.res === 'empate' && d.ultima.ronda === (d.ronda || 1) - 1;
@@ -352,7 +352,7 @@ const PPT = (() => {
         <div class="ppt-tri">${boton('piedra', 'arriba')}${boton('papel', 'izq')}${boton('tijera', 'der')}</div>
         <div class="ppt-estado">${mia ? `Elegiste ${JUGADAS[mia].nombre}. ${suya ? 'Resolviendo…' : `Esperando a ${esc(d[o].nombre)}…`}`
           : `Elegí. ${suya ? `${esc(d[o].nombre)} ya eligió.` : `${esc(d[o].nombre)} todavía no eligió.`} Nadie ve lo del otro hasta que eligen los dos.`}</div>
-        <div class="ppt-pie"><button type="button" class="ppt-btn sec" data-ppt="rendirse" title="Gana ${esc(d[o].nombre)}">🏳 Rendirse</button></div>`;
+        <div class="ppt-pie">${d.aMano && typeof window.pptAMano === 'function' ? '<button type="button" class="ppt-btn sec" data-ppt="amano" title="Lo arreglan entre ustedes: se elige quién va primero">✋ Resolver a mano</button>' : ''}<button type="button" class="ppt-btn sec" data-ppt="rendirse" title="Gana ${esc(d[o].nombre)}">🏳 Rendirse</button></div>`;
     }
     f.innerHTML = `<div class="ppt-caja">${cabHtml(d, ajeno)}${cuerpo}</div>`;
   }
@@ -380,6 +380,9 @@ const PPT = (() => {
       const i = finales.indexOf(id);
       if(i >= 0) finales.splice(i, 1);
       dibujar();
+    }else if(q === 'amano'){
+      const d = juegos.get(id) || ajenos.get(id);
+      if(d && typeof window.pptAMano === 'function') window.pptAMano(id, d);
     }else if(q === 'rendirse'){
       const d = juegos.get(id);
       if(d && await Confirmar.preguntar(`¿Rendirte? Gana ${d[otro(ladoDe(d, yo()))].nombre}.`, {titulo: 'Rendirse', icono: '✊', si: 'Rendirme', peligro: true})) rendirse(id);

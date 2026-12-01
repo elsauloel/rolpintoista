@@ -4261,6 +4261,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   Iniciativa base: vas primero»; «un creep» si no lo ve) y la ventana y la Crónica los cuentan. Ordenar usa la misma regla siempre. **Probado con clics**
   en «Prueba · General» (GM, Jugador 1 y Jugador 2): el cartel, las tres fases, las tiradas con invocaciones, desempates por base y un piedra,
   papel o tijera entre Blanco J1 y Blanco J2 (ganó J1 y quedó antes), e Iniciar combate. Pruebas automáticas: 1402 en verde.
+  **✋ Resolver a mano** (dueño, el mismo día: «tiene que tener la opción resolver a mano, como siempre, porque es muy probable que si son dos jugadores
+  los que empatan, lo vayan a arreglar entre sí»): en la ventanita del piedra, papel o tijera (los dos que juegan y el GM que mira; comun/ppt.js `aMano` →
+  `window.pptAMano`) y al lado de cada desempate pendiente en la ventana de la iniciativa: se elige quién va primero, se corta el juego («✋ Resuelto a
+  mano: X va antes que Y» en la ventanita, la ventana y la Mesa) y el orden queda así. Probado con clics (Jugador 1 eligió que Blanco J2 vaya primero).
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

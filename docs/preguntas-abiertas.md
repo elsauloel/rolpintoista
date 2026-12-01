@@ -4412,9 +4412,20 @@ cuando hay que arrebatárselo a alguien. Hecho: la Botonera cobra los 10 y se le
 bajo control (halo e hilo), se mueve pagando No2 por casilla, 1 SP por turno para conservarla, y se suelta con Stun, caído o cuando él decide. Golpear
 con un objeto: sin pedido, no se hace.
 
-### ⬜ P439 — 🔮 Telekinesis: ¿qué tira el mago contra el Bloqueo? (2026-12-01, Claude)
+### ⬜ P441 — 🔮 Telekinesis: ¿es demasiado fuerte usar el Ef.Esp en todo? (2026-12-01, dueño)
+Dueño: «tirar efecto especial, que es su stat más alto para todo, puede que sea muy OP… si se te ocurren alternativas, podemos pensarlas». Hoy el
+mago usa su Ef.Esp para arrebatar, para el daño del arma flotando y contra el Bloqueo (y su PdG.Esp para pegar). Alternativas que propuso Claude,
+para la mesa:
+1. **La mitad del Ef.Esp** (redondeado para arriba) contra el Bloqueo y en el daño: sigue escalando con el mago, pero no es su número entero.
+2. **El arma pesa:** al Ef.Esp se le resta el Peso del arma (mover un hacha pesada con la mente cuesta más que una daga).
+3. **El arma pega como arma:** el daño es solo el del arma (sin sumar el Ef.Esp) y contra el Bloqueo tira los dados del arma (su Peso × su Tipo),
+   como si el arma tuviera fuerza propia; el Ef.Esp queda para arrebatar y sostener.
+4. **Pagar para empujar:** el Ef.Esp entra solo si el mago paga SP extra en ese golpe (por ejemplo, 1 SP por cada punto que suma, hasta su Ef.Esp).
+
+### ✅ P439 — 🔮 Telekinesis: ¿qué tira el mago contra el Bloqueo? (2026-12-01, Claude)
 En un ataque común, contra el Bloqueo el atacante tira su Fuerza. Con el arma flotando, Claude puso el **Ef.Esp del mago** (el daño también suma el Ef.Esp en
 lugar de la Fuerza). Falta que el dueño lo confirme o diga otra cosa (¿la Fuerza del arma?, ¿el PdG.Esp?).
+**Decidido (dueño, 2026-12-01):** «tira su efecto especial. Después vamos a ver cómo lo regulamos» → queda así; el balance, en P441.
 
 ### ✅ P438 — 🔮 Telekinesis (Mago): cómo funciona (2026-12-01, dueño + Claude)
 **Decidido (dueño, 2026-12-01):** dos usos: arrebatar lo que tiene en la mano un enemigo (un arma, un escudo o un orbe; nada natural) y mover objetos

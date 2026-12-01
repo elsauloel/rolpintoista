@@ -4410,5 +4410,5 @@ Rango. **Atacar** (solo con un arma; escudos y orbes solo se quitan): al selecci
 Parry o Bloqueo si el arma lo permite (contra un arco, no); si pega, **daño del arma + Efecto especial**; paga el mago los No2 del ataque y **1 SP por
 No2**. **Dura** el resto del turno; al empezar cada turno del mago, **1 SP para conservarla**; si no paga, cae al piso; también cae con Stun o si el
 mago cae. **Recuperarla:** quien la quiera agarrar, **PdG contra el Especial del mago** para atraparla y **Fuerza contra el Especial del mago** para
-arrancarla, sin No2. Se programa por etapas (cola).
+arrancarla, sin No2. (2026-12-01, dueño: «el especial del mago es su efecto especial» → el **Ef.Esp** del mago.) Se programa por etapas (cola).
 

@@ -211,6 +211,7 @@ let iniciativaCargada = false;   // el primer snapshot no anuncia nada (solo es 
 function anunciarTurnoEnMapa(){
   const o = iniciativa.orden[iniciativa.turno];
   if(!o) return;
+  try{ if(typeof teleTurnoEmpieza === 'function') teleTurnoEmpieza(o.id); }catch(err){ console.error('Telekinesis: conservarla', err); }   // 🔮 1 SP para conservarla (js/147)
   const t = tokens.get(o.id);
   if(!t) return;
   if(!soyGM && (t.oculto || o.oculto)) return;

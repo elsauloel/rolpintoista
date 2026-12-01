@@ -4543,9 +4543,14 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
     el haz se deshace en chispas a lo largo del hilo y alrededor del objetivo; si ganó, el arma nace en el centro de quien la tenía (lo tapa),
     envuelta en luz, y se desliza a la casilla de al lado (se dibuja arriba de los tokens mientras dura).
   - **⬜ El Bloqueo** contra el arma flotando todavía no entra en ese duelo (es de habilidad: Evasión o Parry); por ahora, ✋ a mano.
-  - **⬜ Etapa 3:** recuperarla (PdG y después Fuerza contra el Especial del mago), conservarla (1 SP al empezar cada turno del mago) y que caiga con
-    Stun o si el mago cae.
-  - Detalle visto al probar: el botón del duelo dice «Fue» (la Fuerza abreviada); que diga «Fuerza».
+  - **✅ Etapa 3 (2026-12-01):** «el Especial del mago es su efecto especial» (dueño). Quien está pegado al arma (no el mago) la toca y elige
+    «✊ Recuperarla»: su PdG contra el Ef.Esp del mago para atraparla y su Fuerza contra el Ef.Esp para arrancarla (dos duelos, sin No2); si gana las
+    dos, la levanta sin pagar el No2. Al empezar cada turno del mago, quien lo maneja ve el cartel «Pagar 1 SP y conservarla» / «Soltarla». La
+    pantalla del GM la deja caer sola con el mago caído, con Stun o sin token. Quien la controla también tiene «Soltarla» en el menú. Caer = vuelve
+    al piso como un arma común (se recrea sin el control). Probado con clics: pagar 1 SP (24 → 23), el Warrior la recupera (vuelve a su mano, sus
+    No2 quedan igual) y cae cuando Blanco J1 queda con Stun. **⬜ Falta ver** el cartel apareciendo solo al empezar el turno del mago con el orden de
+    turnos armado (se probó llamándolo directo).
+  - **✅** El botón del duelo decía «Fue»: ahora los atributos van con todas las letras en el duelo (Fuerza, Agilidad, Destreza, Constitución, Especial).
 
 ## En cola
 

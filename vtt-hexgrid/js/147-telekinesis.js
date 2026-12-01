@@ -360,21 +360,25 @@ function teleClaveTurno(){ return `${iniciativa && iniciativa.ronda || 0}|${inic
 // El clic en el mapa (js/06): si en esa casilla flota un arma que esta pantalla controla, el menú. → true si era eso.
 function teleClic(m){
   const c = mundoAHex(m.x, m.y);
-  const e = [...elementos.entries()].find(([, x]) => x.arma && x.origen && x.origen.col === c.col && x.origen.fila === c.fila && teleDe(x) && teleMagoMio(x));
+  const e = [...elementos.entries()].find(([, x]) => x.arma && x.origen && x.origen.col === c.col && x.origen.fila === c.fila && teleDe(x) && (teleMagoMio(x) || teleRecuperadorPara(x)));
   if(!e) return false;
   teleMenu(e[0]);
   return true;
 }
 async function teleMenu(elId){
-  const el = elementos.get(elId), mago = el && teleMagoMio(el);
-  if(!mago) return;
-  const it = teleItem(el), nom = el.armaNombre || it.nombre || 'El arma';
+  const el = elementos.get(elId), mago = el && teleMagoMio(el), rec = el && teleRecuperadorPara(el);
+  if(!mago && !rec) return;
+  const it = teleItem(el), nom = el.armaNombre || it.nombre || 'El arma', magoT = teleTokenDe(teleDe(el)), duenoNom = magoT ? nombreDe(magoT) : 'un mago';
   const noAtaca = teleNoAtaca(it);
   AvisoCombate.mostrar({clave: 'tele-menu', icono: '🔮', titulo: `${nom} · Telekinesis`,
-    texto: `${nom} flota bajo el control de ${nombreDe(mago)}. ¿Qué hace con ella?`,
+    texto: `${nom} flota bajo el control de ${duenoNom}. ¿Qué hace${mago ? '' : ` ${nombreDe(rec.t)}`}?`,
     botones: [
-      {texto: '🔮 Moverla (1 No2 por casilla)', alClic: () => { AvisoCombate.cerrar(); teleMover(elId); }},
-      {texto: noAtaca ? '⚔ Atacar (un escudo o un orbe no atacan)' : '⚔ Atacar', deshabilitado: noAtaca, alClic: () => { if(noAtaca) return; AvisoCombate.cerrar(); teleAtacar(elId); }},
+      ...(mago ? [
+        {texto: '🔮 Moverla (1 No2 por casilla)', alClic: () => { AvisoCombate.cerrar(); teleMover(elId); }},
+        {texto: noAtaca ? '⚔ Atacar (un escudo o un orbe no atacan)' : '⚔ Atacar', deshabilitado: noAtaca, alClic: () => { if(noAtaca) return; AvisoCombate.cerrar(); teleAtacar(elId); }},
+        {texto: 'Soltarla', sec: true, alClic: () => { AvisoCombate.cerrar(); teleSoltar(elId, 'la soltó'); }},
+      ] : []),
+      ...(rec ? [{texto: `✊ Recuperarla (${nombreDe(rec.t)}: PdG y Fuerza contra el Ef.Esp del mago, sin No2)`, alClic: () => { AvisoCombate.cerrar(); teleRecuperar(elId); }}] : []),
       {texto: 'Nada', sec: true, alClic: () => AvisoCombate.cerrar()},
     ]});
 }
@@ -441,3 +445,144 @@ async function teleAtacar(elId){
   }, `<b>⚔ Elegí a quién ataca ${esc(nom)}</b> <span>${rango ? `hasta ${alcance} casillas del arma` : 'pegado al arma'} · Esc o clic derecho cancelan</span>`, true, null,
   {desde, rango: alcance, minimo: 1, lista: [...tokens.values()].filter(t => t !== mago && !(t.oculto && !soyGM) && distanciaHex(desde, t) <= alcance).map(t => ({col: t.col, fila: t.fila}))});
 }
+
+/* ---------- 🔮 Etapa 3 (dueño, 2026-12-01, P438): recuperarla, conservarla y que se caiga ----------
+   · Recuperarla: quien esté pegado al arma (cualquiera que no sea el mago; su jugador, o el GM por un creep) la toca y elige «✊ Recuperarla»: dos
+     tiradas en el cuadro del duelo, sin No2: su PdG contra el Ef.Esp del mago para atraparla y, si la atrapa, su Fuerza contra el Ef.Esp del mago
+     para arrancarla («el Especial del mago es su efecto especial», dueño). Si gana las dos, queda en su mano (o en su mochila) sin pagar el No2 de
+     levantarla.
+   · Conservarla: al empezar cada turno del mago, quien lo maneja ve un cartel: «Pagar 1 SP y conservarla» o «Soltarla». Sin pagar, cae.
+   · Que se caiga sola: con el mago caído (0 de vida), con Stun o si su token ya no está; lo revisa la pantalla del GM.
+   Caer = el arma queda en el piso como cualquier otra (se puede levantar con el clic de siempre): se vuelve a crear sin el control (las reglas de
+   Firestore no dejan cambiar `armaItem`). */
+// La vuelve a poner en el piso sin el control. → el id del arma nueva, o null.
+async function teleSoltar(elId, motivo){
+  const el = elementos.get(elId);
+  if(!el || !teleDe(el) || !el.origen) return null;
+  const mago = teleTokenDe(teleDe(el));
+  const it = teleItem(el); delete it._tele;
+  let nuevoId = null;
+  try{
+    const ref = await coleccionElementos().add({
+      tipo: 'flor', origen: {col: el.origen.col, fila: el.origen.fila}, celdas: [0, 0], rotacion: 0, color: '#C9C9C9', alfa: 0, solido: false, invisible: false,
+      imagen: '', imgZoom: 1, imgDX: 0, imgDY: 0, fijado: true,
+      arma: true, armaNombre: String(el.armaNombre || it.nombre || 'Arma').slice(0, 60), armaDe: String(el.armaDe || ''), armaItem: JSON.stringify(it).slice(0, 6000),
+      duenoUid: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp(),
+    });
+    nuevoId = ref.id;
+    if(!(await armaQuitarDelPiso(elId))){ await ref.delete().catch(() => {}); return null; }   // (otro ya la había soltado: queda la suya)
+  }catch(err){
+    console.error('Telekinesis: no se pudo soltar el arma', err);
+    toast('No se pudo soltar el arma (✋ sacale el control a mano)');
+    return null;
+  }
+  try{ mesaLinea(`🔮 ${el.armaNombre || 'El arma'} cae al piso${mago ? ` (Telekinesis de ${nombreDe(mago)})` : ''}: ${motivo || 'se soltó'}`, 'recordatorio'); }catch(e){}
+  return nuevoId;
+}
+// ¿Quién de los que maneja esta pantalla está pegado al arma (y no es el mago)? → {id, t} o null.
+function teleRecuperadorPara(el){
+  const mago = teleTokenDe(teleDe(el));
+  if(!el || !el.origen || typeof puedoMover !== 'function') return null;
+  for(const [id, t] of tokens){
+    if(!t || t === mago || !t.fichaId) continue;
+    const mio = t.tipo === 'creep' ? soyGM && !((typeof creepPrivadoDe === 'function' && creepPrivadoDe(t.fichaId)) || {}).muerto : puedoMover(t);
+    if(!mio || distanciaHex(t, el.origen) > 1) continue;
+    if(typeof tokenCaido === 'function' && tokenCaido(t)) continue;
+    return {id, t};
+  }
+  return null;
+}
+async function teleRecuperar(elId){
+  const el = elementos.get(elId), quien = el && teleRecuperadorPara(el);
+  if(!quien){ toast('Para recuperarla hay que estar pegado al arma'); return; }
+  const mago = teleTokenDe(teleDe(el)), magoId = mago ? ([...tokens.entries()].find(([, x]) => x === mago) || [''])[0] : '';
+  if(!mago || typeof contiendaDuelo !== 'function'){ toast('No encuentro al mago: ✋ resolvelo a mano'); return; }
+  const nom = el.armaNombre || 'el arma', efEsp = Math.max(1, Math.round(await teleStat(mago, 'dmgesp')));   // (un 0 no se puede tirar: como mínimo, 1)
+  const fp = typeof formulaParaValor === 'function' ? formulaParaValor(efEsp) : null, f = (fp && fp.formula) || String(efEsp);
+  const t = quien.t, yo = {ref: String(t.fichaId), tipo: t.tipo === 'creep' ? 'creep' : 'pj', nombre: nombreDe(t), uid: t.duenoUid || ''};
+  const paso = (nombre, stat, etq, que) => contiendaDuelo({yo, deTokenId: quien.id, aTokenId: magoId, esperar: true, hab: {
+    nombre: `${nombre} ${nom}`.slice(0, 60), objetivo: 'enemigo', tira: {stat, etq}, contra: [{modo: 'f0', formula: f, etq: 'Ef.Esp'}], dano: null, efectos: [],
+    detalle: `🔮 ${nombreDe(t)} quiere recuperar ${nom}, que flota bajo la Telekinesis de ${nombreDe(mago)}: ${que} Sin No2.`}});
+  const c1 = await paso('Atrapar', 'pdg', 'PdG', `primero su PdG contra el Ef.Esp del mago para atraparla; si la atrapa, su Fuerza contra el Ef.Esp para arrancarla.`);
+  if(!c1.gana){ toast('✋ La primera tirada no se resolvió: decidilo a mano con la mesa'); return; }
+  if(c1.gana !== 'atacante'){ try{ mesaLinea(`🔮 ${nombreDe(t)} no pudo atrapar ${nom}: sigue bajo la Telekinesis de ${nombreDe(mago)}`, 'recordatorio'); }catch(e){} return; }
+  const c2 = await paso('Arrancar', 'fue', 'Fuerza', `ya la atrapó; ahora su Fuerza contra el Ef.Esp del mago para arrancarla.`);
+  if(!c2.gana){ toast('✋ La segunda tirada no se resolvió: decidilo a mano con la mesa'); return; }
+  if(c2.gana !== 'atacante'){ try{ mesaLinea(`🔮 ${nombreDe(t)} atrapó ${nom} pero no pudo arrancarla: sigue bajo la Telekinesis de ${nombreDe(mago)}`, 'recordatorio'); }catch(e){} return; }
+  const nuevo = await teleSoltar(elId, `${nombreDe(t)} se la arrancó a la Telekinesis`);
+  if(!nuevo) return;
+  await new Promise(r => setTimeout(r, 900));   // (que llegue el arma nueva a esta pantalla)
+  if(!elementos.get(nuevo)){ toast(`${nom} quedó en el piso: levantala con el clic de siempre`); return; }
+  // La levanta sin pagar: se le devuelve el No2 de levantar antes (si al final no la levantó, se le vuelve a cobrar).
+  const costo = num(Combatiente.COSTO_LEVANTAR_ARMA) || 0;
+  const devolver = async signo => { try{ if(t.tipo === 'creep') await gastarNitrosCreep(t.fichaId, signo * costo); else await gastarNitros(t.fichaId, signo * costo); }catch(e){} };
+  try{
+    if(t.tipo === 'creep'){ await devolver(-1); await acLevantarArmaDe(t.fichaId, nuevo); }
+    else if(!String(t.fichaId).includes(SEP_INVOCACION)){
+      const fichaId = t.fichaId, visible = !!(bn && bn.host && !bn.host.hidden && bn.fichaId === fichaId);
+      if(!(bn && bn.fichaId === fichaId && bn.S)){ await abrirBotoneraNueva(fichaId, ''); if(bn && !visible) bn.host.hidden = true; }
+      if(!(await bnSesionLista(fichaId))){ toast(`${nom} quedó en el piso: levantala con el clic de siempre`); return; }
+      if(bn && !visible) bn.host.hidden = true;
+      await devolver(-1);
+      await bnLevantarArma(nuevo);
+    }else{ toast(`${nom} quedó en el piso, al lado: levantala desde su Botonera`); return; }
+  }catch(err){ console.error('Telekinesis: no se pudo levantar lo recuperado', err); }
+  await new Promise(r => setTimeout(r, 1500));
+  if(elementos.get(nuevo)) await devolver(1);   // no la levantó: el No2 que se le había dado vuelve
+}
+
+// Conservarla: al empezar el turno del mago (anunciarTurnoEnMapa, js/04, en cada pantalla), quien lo maneja ve el cartel. Una vez por turno.
+const teleMantVistos = new Set();
+function teleTurnoEmpieza(tokenId){
+  const mago = tokens.get(tokenId);
+  if(!mago) return;
+  const mias = [...elementos.entries()].filter(([, el]) => el.arma && teleDe(el) && teleTokenDe(teleDe(el)) === mago && teleMagoMio(el));
+  if(!mias.length) return;
+  const clave = `${iniciativa.ronda}|${iniciativa.turno}|${tokenId}`;
+  if(teleMantVistos.has(clave)) return;
+  teleMantVistos.add(clave);
+  // Recién arrebatada en este mismo turno (el arrebato pasó hace menos de lo que dura un turno): todavía no se paga.
+  for(const [elId, el] of mias){
+    const creado = el.creado && el.creado.toMillis ? el.creado.toMillis() : 0;
+    if(creado && Date.now() - creado < 20000) continue;
+    teleMantCartel(elId);
+  }
+}
+function teleSpDe(mago){
+  if(mago.tipo === 'creep'){ const sc = creepPrivadoDe(mago.fichaId); return sc ? CreepCalculo.spActual(sc) : 0; }
+  const r = (fichasPub.get(String(mago.fichaId).split(SEP_INVOCACION)[0]) || {}).resumen || {};
+  return num(r.sp);
+}
+function teleMantCartel(elId){
+  const el = elementos.get(elId), mago = el && teleTokenDe(teleDe(el));
+  if(!el || !mago) return;
+  const nom = el.armaNombre || 'El arma', sp = teleSpDe(mago), clave = `tele-mant-${elId}`;
+  const cerrar = () => AvisoCombate.cartel(clave, null);
+  AvisoCombate.cartel(clave, {icono: '🔮', titulo: `Telekinesis · ${nom}`, posicion: 'abajo',
+    texto: `Empieza el turno de ${nombreDe(mago)} y ${nom} sigue flotando bajo su control. Conservarla cuesta 1 SP (tiene ${fmt(sp)}); si no paga, cae al piso.`,
+    botones: [
+      {texto: '🔮 Pagar 1 SP y conservarla', deshabilitado: sp < 1, titulo: sp < 1 ? 'No le alcanza el SP' : '', alClic: async () => {
+        cerrar();
+        const cobro = await teleCobrar(mago, 0, 1);
+        try{ mesaLinea(`🔮 ${nombreDe(mago)} conserva ${nom} con la Telekinesis${cobro ? ` (pagó ${cobro})` : ' (✋ cobrale 1 SP a mano)'}`, 'recordatorio'); }catch(e){}
+      }},
+      {texto: 'Soltarla', sec: true, alClic: () => { cerrar(); teleSoltar(elId, 'no pagó para conservarla'); }},
+    ]});
+}
+
+// Que se caiga sola: la pantalla del GM revisa cada 2,5 s (el mago caído, con Stun o sin token).
+const teleCayendo = new Set();
+setInterval(() => {
+  if(typeof soyGM === 'undefined' || !soyGM || typeof elementos === 'undefined') return;
+  for(const [elId, el] of elementos){
+    if(!el.arma || !teleDe(el) || teleCayendo.has(elId) || teleArrebatando(el)) continue;
+    const mago = teleTokenDe(teleDe(el));
+    let motivo = '';
+    if(!mago) motivo = 'el mago ya no está en el mapa';
+    else if(typeof tokenCaido === 'function' && tokenCaido(mago)) motivo = `${nombreDe(mago)} cayó`;
+    else{ try{ if(Combatiente.stuneado(confusionEstadosDe(mago))) motivo = `${nombreDe(mago)} quedó con Stun`; }catch(e){} }
+    if(!motivo) continue;
+    teleCayendo.add(elId);
+    teleSoltar(elId, motivo).finally(() => setTimeout(() => teleCayendo.delete(elId), 5000));
+  }
+}, 2500);

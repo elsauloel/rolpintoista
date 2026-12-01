@@ -2788,7 +2788,9 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
      ('eva'), un stat más un número ({stat, bono}: «des + 2») o una fórmula de dados ({formula, etq}: «1d6+2»). Cada una lleva su `modo` (lo
      que elige el objetivo en el duelo). */
   function contraDeEjecucion(lista, etq0, sx){
-    const etq = s => s === 'eva' ? 'Evasión' : etq0(s);   // en el duelo, con todas las letras (2026-10-24: decía «Eva»; la Botonera sigue con la corta)
+    // En el duelo, con todas las letras (2026-10-24: decía «Eva»; 2026-12-01, dueño: «Fue» → «Fuerza», y los demás atributos igual); la Botonera sigue con la corta.
+    const LARGO = {eva: 'Evasión', fue: 'Fuerza', agl: 'Agilidad', des: 'Destreza', con: 'Constitución', esp: 'Especial'};
+    const etq = s => LARGO[s] || etq0(s);
     return (lista || []).map((x, i) => {
       if(typeof x === 'string') return {modo: x, stat: x, etq: etq(x)};
       if(x && x.formula) return {modo: 'f' + i, formula: sx ? sx(String(x.formula)) : String(x.formula), etq: String(x.etq || 'Resistencia').slice(0, 30)};

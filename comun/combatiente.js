@@ -2941,7 +2941,9 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
   // ✋ (P356) El GM, ante el recorte: «Dejar +N» (pasa el tope) o «Aplicar el tope». Los textos, comunes al mapa y a GM Tools.
   const PASAR_TOPE_PREGUNTA = (ta, quien) => `${quien ? quien + ': p' : 'P'}usiste +${ta.pedido} de Vida extra, pero el tope es +${ta.tope} (el ${VIDA_EXTRA_TOPE} % de su vida máxima).\n\nComo GM podés dejarlo igual (por ejemplo, para un jefe o algo de la historia).`;
   const pasarTopeTxt = (valor, tope, quien) => `❤ ${quien ? quien + ': ' : ''}+${valor} de Vida extra, por encima del tope (+${tope}): lo dejó así el GM`;
-  const vidaExtraAManoTxt = (r, o) => r && r.recortado ? `Pusiste +${r.pedido} de Vida extra, pero el tope es +${r.tope} (${VIDA_EXTRA_TOPE} % de ${o && o.su ? 'su' : 'tu'} máximo): quedó +${r.valor}` : '';
+  // (dueño, 2026-12-01: «si le aparece a un jugador, le puede decir: vos no podés subir más del 50 % de tu máximo, pedile al GM, que sí puede») `o.jugador`
+  const vidaExtraAManoTxt = (r, o) => r && r.recortado ? `Pusiste +${r.pedido} de Vida extra, pero el tope es +${r.tope} (${VIDA_EXTRA_TOPE} % de ${o && o.su ? 'su' : 'tu'} máximo): quedó +${r.valor}`
+    + (o && o.jugador ? `. No podés pasar del ${VIDA_EXTRA_TOPE} % ${o.su ? 'de su' : 'de tu'} máximo: si hace falta, pedíselo al GM, que sí puede.` : '') : '';
   /* ❤ De dónde viene la Vida extra (dueño, 2026-11-23: «que diga el origen… lo dará algún ítem o algún skill… o si se carga a mano, que diga "cargado a
      mano"»): `fuentes` = los nombres del ítem o la habilidad que la dio (el Relicario de sangre, Drenar vida…); `aMano` = una parte se cargó a mano. Sin
      `fuentes` (la que se carga desde la vida o con «+ Estado», o una guardada de antes) es «cargado a mano». Al juntarse, se juntan sus orígenes. */

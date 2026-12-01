@@ -3919,6 +3919,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   encima del tope, al GM (mapa y GM Tools) se le pregunta «Dejar +40» / «Aplicar el tope (+15)»; si la deja, queda marcada y no se recorta sola (bajarla
   a mano se puede); los jugadores siguen con el recorte. Probado con clics (mapa: Blanco J1 con +25, −4 Con → +15; el GM escribe +40 → la pregunta →
   queda +40; GM Tools: un creep, +99 → «Dejar» → 99).
+  Y al jugador el aviso le agrega (dueño: «vos no podés subir más del 50 % de tu máximo, pedile al GM, que sí puede»): «No podés pasar del 50 % de tu
+  máximo: si hace falta, pedíselo al GM, que sí puede» (mapa y ficha). Probado con clics (Jugador 1, +40 → +25 con el aviso).
 - **✅ hecho (2026-11-27) — P358: «✕ Limpiar filtros» de las pasivas deja todo como al abrir** (dueño, 2026-11-27, la recomendación). En «+ Pasiva»
   (la ventana de la Biblioteca: personaje, invocación y creep) y en el paso «Pasivas» del asistente de personaje nuevo, «✕ Limpiar filtros» desmarca
   los botoncitos, vuelve a tildar «sumar las de 🌐 Cualquiera» y vacía el buscador. El botón aparece también si solo se destildó «sumar…» o solo se

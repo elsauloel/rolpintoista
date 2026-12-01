@@ -1949,7 +1949,7 @@ async function hudEstadoCambiar(t, indice, accion, delta, opc){
       if(!n) throw new Error(neto ? 'escribí un número, +N o -N' : 'escribí un número, +N, -N o "max N"');
       if(neto){   // ✋ a mano también con el tope del 50 % (P354)
         const ta = Combatiente.vidaExtraAMano(arr, e, n.actual, hpMax, {pasar: !!(opc && opc.pasar)});
-        if(ta.recortado){ n.actual = ta.valor; topeAviso = Combatiente.vidaExtraAManoTxt(ta, {su: true}); topeTa = ta; }
+        if(ta.recortado){ n.actual = ta.valor; topeAviso = Combatiente.vidaExtraAManoTxt(ta, {su: soyGM, jugador: !soyGM}); topeTa = ta; }
         if(ta.pasado) e.pasaTope = true; else delete e.pasaTope;   // ✋ (P356) el GM la dejó pasar el tope
         if(ta.pasado && opc && opc.pasar) topeAviso = Combatiente.pasarTopeTxt(ta.valor, ta.tope).replace(/^❤ /, '');
       }

@@ -14286,7 +14286,7 @@ grupo('🛡 P352: la Armadura rota de las piezas de un personaje (estado derivad
   prueba('js/88: los derivados no se muestran, salvo los de un área, el Sobrepeso y la Armadura rota', async () => {
     const t88 = await fetch('../vtt-hexgrid/js/88-iconos-estados.js', {cache: 'no-store'}).then(r => r.text());
     cierto(/e\.derivado && !e\.area && e\.nombre !== 'Sobrepeso' && e\.nombre !== 'Armadura rota'/.test(t88));
-    cierto(/if\(def\.tachado\) iconosGrietas\(px, py, r, z\)/.test(t88) && /const ICONO_GRIETAS = \[/.test(t88));   // (2026-12-01) grietas desde el borde, no una raya
+    cierto(/if\(def\.tachado\) iconosGrietas\(px, py, r, z\)/.test(t88) && /const ICONO_GRIETA = \[/.test(t88));   // (2026-12-01) grietas desde el borde, no una raya
   });
 })();
 

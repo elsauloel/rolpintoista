@@ -249,21 +249,16 @@ function iconosPintarPendientes(){
 
 // En el recorrido de los tokens que se ven (js/05). → {animando, abajo}: si hay que seguir animando y cuánto ocupan por debajo del token (para
 // correr las barras).
-/* 🛡 La Armadura rota (dueño, 2026-12-01: «que tenga dos grietas que salen desde el borde hacia adentro, pero ninguna llega al otro borde… como que está
-   agrietado el borde»): tres grietitas rojas en zigzag desde el borde del escudo hacia adentro, con un borde oscuro para que se lean. Antes era una raya
-   que lo cruzaba y, con el anillo rojo, parecía un «prohibido». Coordenadas en radios del circulito, desde su centro. */
-const ICONO_GRIETAS = [
-  [[0.40, -0.42], [0.24, -0.28], [0.30, -0.12], [0.14, 0.0]],     // arriba a la derecha
-  [[-0.44, -0.05], [-0.28, 0.02], [-0.32, 0.16], [-0.16, 0.22]],   // el costado izquierdo
-  [[0.10, 0.56], [0.10, 0.40], [-0.02, 0.32]],                     // la punta de abajo
-];
+/* 🛡 La Armadura rota (dueño, 2026-12-01, eligió la «A · Escudo con grieta» de la maqueta): una grieta roja en zigzag que parte el escudo, con dos
+   astillas y un borde oscuro para que se lea. Antes era una raya recta que, con el anillo rojo, parecía un «prohibido». En radios del circulito. */
+const ICONO_GRIETA = [[0.55, -0.7], [0.18, -0.28], [0.38, -0.05], [-0.05, 0.22], [0.1, 0.42], [-0.5, 0.72]];
+const ICONO_ASTILLAS = [[[0.38, -0.05], [0.62, 0.12]], [[-0.05, 0.22], [-0.34, 0.1]]];
 function iconosGrietas(px, py, r, z){
-  const w = Math.max(1 / z, r * 0.09);
-  ICONO_GRIETAS.forEach(g => {
-    const traza = (ww, col) => { ctx.beginPath(); g.forEach(([a, b], i) => i ? ctx.lineTo(px + a * r, py + b * r) : ctx.moveTo(px + a * r, py + b * r));
-      ctx.lineWidth = ww; ctx.strokeStyle = col; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(); };
-    traza(w * 2.1, 'rgba(15,12,14,.9)'); traza(w, '#FF4A3D');
-  });
+  const linea = (pts, w, col) => { ctx.beginPath(); pts.forEach(([a, b], i) => i ? ctx.lineTo(px + a * r, py + b * r) : ctx.moveTo(px + a * r, py + b * r));
+    ctx.lineWidth = w; ctx.strokeStyle = col; ctx.lineJoin = 'miter'; ctx.lineCap = 'butt'; ctx.stroke(); };
+  linea(ICONO_GRIETA, Math.max(2 / z, r * 0.26), 'rgba(15,12,14,.95)');
+  linea(ICONO_GRIETA, Math.max(1 / z, r * 0.13), '#FF3B3B');
+  ICONO_ASTILLAS.forEach(a => linea(a, Math.max(0.8 / z, r * 0.08), '#FF3B3B'));
 }
 function iconosEstadosDibujar(id, t, est, x, y, rad, z){
   const res = {animando: false, abajo: 0};

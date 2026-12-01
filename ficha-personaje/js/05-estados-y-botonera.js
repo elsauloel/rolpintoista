@@ -416,6 +416,7 @@ function revisarArmaElementalFicha(){
 }
 
 function refresh(){
+  if(typeof piedraRevisar === 'function') piedraRevisar();   // 🔓 la piedra por cantidad que ya no conviene se deshace (js/15, 2026-12-01)
   sincronizarEstadosDeEquipo();
   revisarArmaElementalFicha();
   Combatiente.sincronizarEstadosDePasivas(S.efectos = Array.isArray(S.efectos) ? S.efectos : [], S.pasivas, estadosPresetFicha(), uid);   // la pasiva que da un estado (2026-10-16)

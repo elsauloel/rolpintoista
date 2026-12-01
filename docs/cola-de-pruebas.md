@@ -4340,6 +4340,14 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   detalle y etiquetas, sin tildes ni mayúsculas y sin contar lo que cuesta («nitros» = «No2», «vida» = «HP»); cada resultado con su clase (dorado /
   verde / gris), su Job y «Agregar» (`habBuscarDibujar`, ficha js/10). Probado con clics («defensa», «nitros»). Y todos los textos que se ven pasaron de
   «Armadura mágica» a «Defensa especial» (habilidades de clase y de creep, el escaneo del grupo).
+- **✅ hecho (2026-12-01) — 🔓 El cartel de la piedra (desbloquear una clase cuando conviene)** (dueño: «una vez que compres determinada cantidad de
+  skills de una clase, para que se compense…»; «en la segunda… al aprender una segunda habilidad de una clase, te aparezca un cartel de ya podés
+  desbloquear la piedra. Conversalo con el máster»; «y el punto 3 también es así»): al agregar la 2.ª (o más) habilidad de una clase que no es tuya
+  ni la desbloqueaste, un cartel con la cuenta («pagás lo mismo» con 2; «te ahorrás N» desde 3), el recordatorio de hablarlo con el máster y
+  «🔓 Desbloquear X» / «Ahora no». Si se desbloqueó desde el cartel y después quedan menos de 2 de esa clase, se deshace sola y devuelve los 2 de Job
+  (la desbloqueada a mano se queda). Misceláneas no cuenta; sin clase principal elegida, no sale. Queda en la Mesa (`ClasesPj.piedraSugerir` /
+  `piedraDesbloquear` / `piedraDeshacer`, `meta.clasesPorCantidad`; ficha js/15 `piedraOfrecer` / `piedraRevisar`). Probado con clics (Jugador 1, un
+  Tanque: 1.ª de Warrior sin cartel; 2.ª, cartel → Desbloquear, Job igual; sacar una → se deshizo y volvió el Job).
 - **🔥 Zonas, todas juntas al final** (dueño, 2026-11-25: «vamos a pasar todas las tareas pendientes, inmediatas, que tengan que ver con zonas al final
   de la cola»). Lo de abajo, hasta «En cola», es todo de zonas; se retoma cuando el dueño lo pida.
 - **⬜ en cola — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Brea pegajosa y Cola de carpintero** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.

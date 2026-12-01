@@ -299,6 +299,7 @@ function agregarHabClase(claseId, habId){
   renderList('habilidades');
   refresh();
   toast(deCreep ? `🐾 ${base.nombre} agregada (${job} de Job) — es de creep: ponele un costo en SP` : `${base.nombre} agregada (${job} de Job)`);
+  if(typeof piedraOfrecer === 'function') piedraOfrecer(nueva);   // 🔓 la segunda de una clase ajena: el cartel de la piedra (js/15)
 }
 $('#hab-clase-x').onclick = () => $('#scrim-hab-clase').classList.remove('open');
 $('#scrim-hab-clase').addEventListener('mousedown', e => { if(e.target.id === 'scrim-hab-clase') $('#scrim-hab-clase').classList.remove('open'); });

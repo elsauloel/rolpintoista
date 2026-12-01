@@ -132,7 +132,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="pasivas.js?v=20261130rango"></script>
 <script src="skills-clase.js?v=20261201o"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
-<script src="clases-personaje.js?v=20261130sinclase2"></script>
+<script src="clases-personaje.js?v=20261201p"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261127unico2"></script>
 <script src="skills-creep-base.js?v=20261201o"></script>
@@ -14193,6 +14193,20 @@ grupo('💼 El Job de una habilidad según la clase: tuya o desbloqueada 1, otra
     igual(ClasesPj.jobHabTxt(asalto, skill('mago')).texto, '2 puntos · es de otra clase (Mago; la tuya es Asalto)');
     igual(ClasesPj.jobHabTxt(asalto, skill('asalto')).texto, '1 punto · es de tu clase');
     igual(ClasesPj.jobHabTxt(asalto, skill('support')).texto, '1 punto · es de Support, que desbloqueaste');
+  });
+  prueba('🔓 La piedra por cantidad (2026-12-01): con 2 de otra clase se ofrece (empata), con 3 ahorra; la del cartel se deshace al quedar 1; la manual, no', () => {
+    const tanque = () => ({claseId: 'tanque', clase: 'Tanque', clasesExtra: []});
+    const w = i => ({habClaseId: CLASES_SKILLS.find(x => x.id === 'warrior').habilidades[i].id, habClase: 'Warrior', job: true, jobCosto: 1});
+    const m = tanque();
+    igual([ClasesPj.piedraSugerir(m, [w(0)], 'warrior'), ClasesPj.piedraSugerir(m, [w(0), w(1)], 'warrior'), ClasesPj.piedraSugerir(m, [w(0), w(1), w(2)], 'warrior')],
+      [null, {n: 2, sin: 4, con: 4}, {n: 3, sin: 6, con: 5}]);
+    igual([ClasesPj.piedraSugerir(m, [w(0), w(1)], 'tanque'), ClasesPj.piedraSugerir({claseId: ''}, [w(0), w(1)], 'warrior')], [null, null]);   // la suya; sin clase elegida
+    cierto(ClasesPj.piedraDesbloquear(m, 'warrior'));
+    igual([m.clasesExtra, m.clasesPorCantidad, ClasesPj.piedraSugerir(m, [w(0), w(1)], 'warrior')], [['warrior'], ['warrior'], null]);
+    igual(ClasesPj.piedraDeshacer(m, [w(0), w(1)]), []);
+    igual([ClasesPj.piedraDeshacer(m, [w(0)]), m.clasesExtra, m.clasesPorCantidad], [['warrior'], [], []]);
+    const manual = {...tanque(), clasesExtra: ['warrior']};   // desbloqueada a mano: se queda
+    igual([ClasesPj.piedraDeshacer(manual, []), manual.clasesExtra], [[], ['warrior']]);
   });
   prueba('FichaLupa.jobCostoDe con el personaje: la habilidad de clase sigue a la clase; sin el personaje, lo guardado; las pasivas, como siempre', () => {
     igual([FichaLupa.jobCostoDe(skill('mago'), asalto), FichaLupa.jobCostoDe(skill('mago')), FichaLupa.jobCostoDe({nombre: 'Callo', jobCosto: 1, compras: 2}, asalto)], [2, 1, 3]);

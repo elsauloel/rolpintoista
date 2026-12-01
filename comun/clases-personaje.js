@@ -105,6 +105,38 @@ const ClasesPj = (() => {
     if(h && h.bibOrigen) return {tipo: 'biblioteca', corto: 'de la biblioteca', largo: 'De la biblioteca'};
     return {tipo: 'propia', corto: 'propia', largo: 'Propia (armada a mano)'};
   }
-  return {COSTO_DESBLOQUEO, COSTO_PROPIA, origenHab, COSTO_OTRA, lista, nombre, principal, nombrePrincipal, extras, jobDesbloqueos, esSuya, reconocer, elegir,
+  /* ---------- 🔓 La piedra por cantidad (dueño, 2026-12-01: «una vez que compres determinada cantidad de skills de una clase, para que se compense…»;
+     «en la segunda… al aprender una segunda habilidad de una clase, te aparezca un cartel de ya podés desbloquear la piedra. Conversalo con el máster»;
+     «y el punto 3 también es así»: si después te quedan menos, el desbloqueo que salió de ese cartel se deshace solo y devuelve los puntos).
+     Con 2 habilidades de otra clase ya empata (2 × 2 = 4 = 2 + 2 × 1) y desde la tercera la piedra ahorra. `meta.clasesPorCantidad`: las que se
+     desbloquearon desde el cartel (solo esas se deshacen solas; las desbloqueadas a mano se quedan). */
+  const PIEDRA_MIN = 2;
+  const cuentaParaPiedra = h => h && h.job !== false && !h.jobCostoAMano;
+  const habsDeClase = (habs, id) => (Array.isArray(habs) ? habs : []).filter(h => cuentaParaPiedra(h) && claseDeHab(h) === id).length;
+  // ¿Conviene ofrecer la piedra de la clase `id`? → {n, sin, con} o null (no es de la lista, es Misceláneas, ya es suya, sin clase principal o menos de 2).
+  function piedraSugerir(meta, habs, id){
+    if(!id || id === 'miscelaneas' || !esDeLista(id) || esSuya(meta, id) || !principal(meta)) return null;
+    const n = habsDeClase(habs, id);
+    return n >= PIEDRA_MIN ? {n, sin: n * COSTO_OTRA, con: COSTO_DESBLOQUEO + n} : null;
+  }
+  function piedraDesbloquear(meta, id){
+    if(!desbloquear(meta, id)) return false;
+    meta.clasesPorCantidad = [...new Set([...(Array.isArray(meta.clasesPorCantidad) ? meta.clasesPorCantidad : []), id])];
+    return true;
+  }
+  // Las desbloqueadas desde el cartel que ya no convienen (menos de 2): se sacan y se devuelven. → los ids que se deshicieron.
+  function piedraDeshacer(meta, habs){
+    const lista = Array.isArray(meta && meta.clasesPorCantidad) ? meta.clasesPorCantidad : [];
+    if(!lista.length) return [];
+    const fuera = [], quedan = [];
+    lista.forEach(id => {
+      if(!extras(meta).includes(id)) return;   // ya no está desbloqueada (se sacó a mano o pasó a ser la principal): se olvida
+      if(habsDeClase(habs, id) < PIEDRA_MIN){ sacar(meta, id); fuera.push(id); } else quedan.push(id);
+    });
+    meta.clasesPorCantidad = quedan;
+    return fuera;
+  }
+
+  return {PIEDRA_MIN, habsDeClase, piedraSugerir, piedraDesbloquear, piedraDeshacer, COSTO_DESBLOQUEO, COSTO_PROPIA, origenHab, COSTO_OTRA, lista, nombre, principal, nombrePrincipal, extras, jobDesbloqueos, esSuya, reconocer, elegir,
     desbloquear, sacar, claseDeHab, jobHab, jobHabTxt};
 })();

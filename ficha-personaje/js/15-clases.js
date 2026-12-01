@@ -95,3 +95,32 @@ document.addEventListener('click', async e => {
 $('#f-clase').addEventListener('input', e => { S.meta.clase = e.target.value; renderClases(); });
 // Este archivo carga después del primer renderAll() (al final de js/14): la cabecera se dibuja acá la primera vez.
 try{ renderClases(); }catch(e){}
+
+/* ---------- 🔓 La piedra por cantidad (dueño, 2026-12-01; ClasesPj.piedraSugerir / piedraDeshacer) ----------
+   Al agregar la segunda (o más) habilidad de una clase que no es tuya: un cartel con la cuenta y «Desbloquear» (se conversa con el máster). Si después
+   te quedan menos de 2 de esa clase, el desbloqueo que salió del cartel se deshace solo y se devuelven los 2 de Job. */
+async function piedraOfrecer(hab){
+  if(typeof ClasesPj === 'undefined' || !ClasesPj.piedraSugerir) return;
+  const id = ClasesPj.claseDeHab(hab), s = ClasesPj.piedraSugerir(S.meta, S.habilidades, id);
+  if(!s) return;
+  const n = ClasesPj.nombre(id), c = ClasesPj.COSTO_DESBLOQUEO;
+  const cuenta = s.con < s.sin ? `te ahorrás ${fmt(s.sin - s.con)} (pagás ${fmt(s.con)} en vez de ${fmt(s.sin)})` : `pagás lo mismo (${fmt(s.con)}), y desde la próxima cada una de ${n} te cuesta 1 en vez de 2`;
+  const si = await Confirmar.preguntar(`Ya tenés ${fmt(s.n)} habilidades de ${n}. Si desbloqueás la clase (${fmt(c)} de Job), cada una te cuesta 1: ${cuenta}.\n\nDesbloquear una clase se acuerda con el máster: conversalo antes de tocar el botón.`,
+    {titulo: `🔓 Ya podés desbloquear ${n}`, si: `🔓 Desbloquear ${n}`, no: 'Ahora no'});
+  if(!si || !ClasesPj.piedraDesbloquear(S.meta, id)) return;
+  clasesCambio(); renderList('habilidades'); refresh();
+  const txt = `🔓 ${S.meta.nombre || 'Un personaje'} desbloqueó la clase ${n} (${fmt(c)} de Job): con ${fmt(s.n)} habilidades de ${n} le conviene`;
+  toast(txt);
+  try{ mesaLinea(txt, 'recordatorio'); }catch(e){}
+}
+function piedraRevisar(){
+  if(typeof ClasesPj === 'undefined' || !ClasesPj.piedraDeshacer || !S || !S.meta) return;
+  const fuera = ClasesPj.piedraDeshacer(S.meta, S.habilidades);
+  if(!fuera.length) return;
+  clasesCambio();
+  fuera.forEach(id => {
+    const txt = `↩ ${S.meta.nombre || 'Un personaje'}: se deshizo el desbloqueo de ${ClasesPj.nombre(id)} (le quedan menos de ${ClasesPj.PIEDRA_MIN} habilidades de esa clase; se devolvieron ${ClasesPj.COSTO_DESBLOQUEO} de Job)`;
+    toast(txt);
+    try{ mesaLinea(txt, 'recordatorio'); }catch(e){}
+  });
+}

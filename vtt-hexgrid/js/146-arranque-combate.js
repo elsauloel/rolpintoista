@@ -192,6 +192,12 @@ function arranqueRender(){
   caja.hidden = false;
   const a = iniciativa.arranque || {}, tir = a.tiraron || {};
   const filas = iniciativa.orden.filter(arrFilaVisible);
+  // 🔤 Antes de ordenar, alfabético (dueño, 2026-12-02: «el primer orden de la tabla de iniciativas antes de hacer las tiradas tiene que ser alfabético.
+  // Después hacen las tiradas… se ordena»): mientras tira el GM y tiran los jugadores; al ordenar (fase de empates y después), el orden de turnos.
+  if(fase === 'gm' || fase === 'jugadores'){
+    const nom = o => { const t = tokens.get(o.id); return t ? String(nombreDe(t) || '') : ''; };
+    filas.sort((x, y) => nom(x).localeCompare(nom(y), 'es', {sensitivity: 'base'}));
+  }
   const faltan = arrFaltan(), faltanVis = faltan.filter(arrFilaVisible);
   const mios = iniciativa.orden.filter(o => arrMio(tokens.get(o.id)) && iniciativaOcupaLugar(o.id)), misFaltan = mios.filter(o => !tir[o.id]);
   const nombres = l => l.map(o => { const t = tokens.get(o.id); return t ? nombreDe(t) : '?'; }).join(', ');

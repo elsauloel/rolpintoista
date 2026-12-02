@@ -4603,6 +4603,11 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   Hacer la versión de jugador en la clase Asalto (comun/skills-clase.js): al ganar, se lleva un consumible que tenga el creep (su cinturón); si el
   creep no tiene ninguno, un consumible esencial común del catálogo. Revisar con el dueño lo que no está dicho (costo, tirada —la del creep es su
   Sigilo contra la Percepción, +2 en sigilo y +2 por la espalda—, si se aleja después, si se puede usar contra otro jugador) antes de programarlo.
+- **✅ Tabla de iniciativa en orden alfabético antes de tirar** (dueño, 2026-12-02: «el primer orden de la tabla de iniciativas antes de hacer las
+  tiradas tiene que ser alfabético. Después hacen las tiradas… se ordena y todo eso»). En «¡Empieza la batalla!», mientras se trae y se tira
+  (fases del GM y de los jugadores), las filas se muestran de la A a la Z; al ordenar, quedan por el número como siempre (vtt-hexgrid/js/146,
+  `arranqueRender`). Probado con clics: el GM pasa a Combate y trae los tokens; en el GM y en J1 se ve Abeja de prueba, Abeja de prueba 2, Blanco J1…
+  Warrior · Hachero.
 ## En cola
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).

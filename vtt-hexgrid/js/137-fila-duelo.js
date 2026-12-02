@@ -46,6 +46,19 @@ function dueloOpcionesFila(d){
     ops.push({clave: 'polilla', icono: '🦋', txt: 'Polilla', sub: `+2 a tu ${s.etq} (${fmt(s.total)})`, titulo: 'Polilla mística: +2 a esa tirada; el duelo se vuelve a resolver (quien la usa pierde los empates)',
       lado, campo: s.campo, tokenId: d[lado].tokenId});
   });
+  // 💍 Los anillos de impulso (P365 6, 2026-12-02): igual que la Polilla, +N a tu tirada del duelo (js/25).
+  lados.forEach(lado => {
+    const t = tokDe(lado);
+    if(!filaManejo(t) || typeof impulsoActivo !== 'function') return;
+    const a = impulsoActivo(t);
+    if(!a) return;
+    const s = Duelo.tiradaSumable(d, lado);
+    if(!s || !Duelo.parListo(d, s.campo)) return;
+    const n = Math.max(1, num(a.e.impulsoVal) || 2), info = impulsoInfo(a.e), de = impulsoAttrDeTirada(d, s.campo, s.etq);
+    const ajeno = de && de !== a.e.impulso;
+    ops.push({clave: 'impulso', icono: info.icono, txt: info.nombre, sub: `+${fmt(n)} a tu ${s.etq} (${fmt(s.total)})${ajeno ? ' · no es de ' + (FichaCalculo.STAT_LABEL[a.e.impulso] || a.e.impulso) : ''}`,
+      titulo: `${a.e.nombre}: +${fmt(n)} a esa tirada, una vez por combate; el duelo se vuelve a resolver (quien lo usa pierde los empates)`, lado, campo: s.campo, etq: s.etq, tokenId: d[lado].tokenId});
+  });
   const mios = [...tokens.entries()].filter(([, t]) => filaManejo(t) && !filaResumen(t).muerto);
   // 😈 Enyetar: la tirada de un enemigo a tu alcance y a la vista, si te alcanza el SP.
   mios.forEach(([id, t]) => {
@@ -124,6 +137,15 @@ async function dueloUsarFila(d, o){
     if(!p){ await seguir('no se pudo usar la Polilla'); toast('🦋 No se pudo usar la Polilla en esa tirada'); return false; }
     await polillaDespues(t, idx, p, otro);
     return true;
+  }
+  if(o.clave === 'impulso'){
+    const t = tokens.get(o.tokenId), a = t && impulsoActivo(t);
+    if(!a) return false;
+    if(!(await impulsoConfirmar(a, o.etq, impulsoAttrDeTirada(d, o.campo, o.etq)))) return false;
+    if(!(await pausar({tipo: 'impulso', lado: o.lado, campo: o.campo, por: o.tokenId, porNombre: nombreDe(t), a: o.tokenId, aNombre: nombreDe(t)}))){ toast('💍 Esa tirada ya no se puede cambiar'); return false; }
+    const ok = await impulsoEnDuelo(a, d, o.lado, o.lado === 'atacante' ? d.defensor : d.atacante, true);
+    if(!ok){ await seguir('no se pudo usar el anillo'); toast('💍 No se pudo usar el anillo en esa tirada'); }
+    return ok;
   }
   if(o.clave === 'moneda' && o.cerrado) return !!(await monedaConfirmarDeshacer(d, o));   // ↩ la moneda sobre el último duelo terminado (js/138)
   if(o.clave === 'reroll' && o.cerrado) return !!(await rerollConfirmarDeshacer(o.por, o.o));   // ↩ el Golpe de suerte sobre el último duelo terminado (js/138)

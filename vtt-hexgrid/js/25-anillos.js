@@ -292,11 +292,12 @@ async function autoRepararAlTerminar(){
 }
 /* El botón de los anillos de atributo (como la Polilla mística, js/02): con un estado `impulso` activo en tu personaje, un botón abajo a la izquierda
    suma su +N a tu última tirada; si esa tirada no es de ese atributo (ni de algo que sale de él), pregunta antes (lo decide la mesa). Se gasta. */
-function impulsoActivo(){
-  const t = miTokenPrincipal();
+const impulsoGastados = new Set();
+function impulsoActivo(t){
+  t = t || miTokenPrincipal();
   if(!t) return null;
   const est = (((fichasPub.get(t.fichaId) || {}).resumen || {}).estados || []);
-  const i = est.findIndex(e => e && e.activo !== false && e.impulso);
+  const i = est.findIndex(e => e && e.activo !== false && e.impulso && !impulsoGastados.has(e.id));   // (recién usado: el resumen tarda unos segundos)
   return i < 0 ? null : {t, i, e: est[i]};
 }
 function impulsoEsDelAtributo(origen, attr){
@@ -309,7 +310,7 @@ function renderImpulsoBoton(){
   const a = impulsoActivo();
   let b = document.getElementById('impulso-flotante');
   if(!a){ if(b){ b.remove(); if(typeof Flotantes !== 'undefined') Flotantes.apilar(); } return; }
-  const info = Object.values(ANILLO_ATRIB).find(x => x.attr === a.e.impulso) || {icono: '💍', nombre: a.e.nombre};
+  const info = impulsoInfo(a.e);
   if(!b){
     b = document.createElement('button');
     b.type = 'button'; b.id = 'impulso-flotante';
@@ -321,13 +322,71 @@ function renderImpulsoBoton(){
   b.innerHTML = `<div>${info.icono} ${esc(info.nombre)}</div><small style="display:block;font-weight:500;font-size:11px;opacity:.9">${mesaMiUltima ? `+${n} a tu última tirada: ${esc(mesaMiUltima.origen)} (${fmt(num(mesaMiUltima.total))})` : 'todavía no hiciste ninguna tirada'}</small>`;
   if(typeof Flotantes !== 'undefined') Flotantes.apilar();   // la Polilla, este y la moneda, uno arriba del otro (comun/flotantes.js)
 }
+/* 💍 En un duelo (P365 6, dueño 2026-11-27: «sí, sumar a la tirada»): como la Polilla, el +N va a tu tirada del duelo que todavía se puede cambiar y el
+   duelo se vuelve a resolver (quien usa el anillo pierde los empates). De qué atributo es cada tirada del duelo: la de una habilidad, por lo que dice
+   (PdG.Esp, Ef.Esp, Res.Con…); si no, el PdG sale de la Destreza, la Fuerza del golpe y el Bloqueo de la Fuerza y la Evasión de la Agilidad. */
+function impulsoAttrDeTirada(d, campo, etq){
+  const e = String(etq || '');
+  if(/Esp\b|Especial/i.test(e)) return 'esp';
+  if(/\bCon\b|Constituci|Res\.CC/i.test(e)) return 'con';
+  if(/\bDes\b|Destreza/i.test(e)) return 'des';
+  if(/\bFue\b|Fuerza/i.test(e)) return 'fue';
+  if(/\bAgi\b|Agilidad|Evasi|Esquiv/i.test(e)) return 'agl';
+  return {pdg: 'des', fuerza: 'fue', bloqueo: 'fue', eva: 'agl'}[campo] || '';
+}
+const impulsoInfo = e => Object.values(ANILLO_ATRIB).find(x => x.attr === e.impulso) || {icono: '💍', nombre: e.nombre};
+// Si esa tirada no es del atributo del anillo, pregunta antes (lo decide la mesa). → true si se suma.
+async function impulsoConfirmar(a, etq, deAttr){
+  if(!deAttr || deAttr === a.e.impulso) return true;
+  const n = Math.max(1, num(a.e.impulsoVal) || 2);
+  return !!(await AvisoCombate.preguntar(`Tu ${etq} no parece una tirada de ${FichaCalculo.STAT_LABEL[a.e.impulso] || a.e.impulso}. ¿Sumarle el +${n} igual? (Lo decide la mesa.)`, {icono: '💍', titulo: a.e.nombre, si: 'Sí, sumarlo'}));
+}
+// Sumar el +N a la tirada de ese lado del duelo (con la pausa 'impulso' si la fila la puso). → true si se usó.
+async function impulsoEnDuelo(a, d, lado, otro, conPausa){
+  const n = Math.max(1, num(a.e.impulsoVal) || 2), info = impulsoInfo(a.e), anillo = `el Anillo de ${a.e.nombre}`;
+  let p = null;
+  if(a.e.id) impulsoGastados.add(a.e.id);   // (antes de escribir: el cuadro se vuelve a dibujar apenas cambia el duelo)
+  try{ p = await Duelo.sumarATirada(d.id, lado, n, '💍', anillo, conPausa ? {pausa: 'impulso', desempate: 'impulso'} : {desempate: 'impulso'}); }
+  catch(err){ console.error('El anillo: no se pudo sumar', err); }
+  if(!p){ if(a.e.id) impulsoGastados.delete(a.e.id); return false; }
+  try{ await hudEstadoCambiar(a.t, a.i, 'quitar'); }catch(err){ console.error('No se pudo gastar el anillo:', err); }
+  const uidOtro = otro ? (otro.tipo === 'creep' ? ((fbPartida && fbPartida.gmUid) || otro.uid) : otro.uid) : '';
+  const texto = `${nombreDe(a.t)} usó ${anillo} en su ${p.etq}: ${fmt(p.antes)} → ${fmt(p.ahora)}${p.contra !== null ? ` contra ${fmt(p.contra)}` : ''}.${p.empate ? ` Quedó empatado: quien usa el anillo pierde los empates, así que gana ${(otro && otro.nombre) || 'el otro'}.` : ''}`;
+  try{ await fbDb.collection(fbRutaCampana('tiradas')).add({uid: fbUsuario.uid, jugador: fbMiembro.nombre, quien: nombreDe(a.t), origen: `${info.icono} ${nombreDe(a.t)} usó ${anillo}`,
+    formula: `+${n} a su ${p.etq} del duelo: ${fmt(p.antes)} → ${fmt(p.ahora)}`, rolls: [], mod: 0, total: 0, desde: 'recordatorio', cuando: firebase.firestore.FieldValue.serverTimestamp()}); }
+  catch(err){ console.error('No se pudo avisar el uso del anillo:', err); }
+  momentoAbrir({tipo: 'impulso', icono: info.icono, titulo: `${nombreDe(a.t)} usó ${anillo}`, resultado: texto, estado: 'listo',
+    datos: {paraUids: [fbUsuario.uid, uidOtro].filter(Boolean), aviso: true, boton: 'Entendido', pasos: [{titulo: `${info.icono} ${a.e.nombre}`, texto}]}});
+  mesaMiUltima = null;
+  renderImpulsoBoton();
+  return true;
+}
+// El duelo reciente (10 min) de ese token con una tirada suya a la que todavía se le puede sumar.
+async function impulsoDueloDe(t){
+  const miId = ([...tokens.entries()].find(([, x]) => x === t) || [])[0];
+  if(!miId) return null;
+  const q = await fbDb.collection(fbRutaCampana('duelos')).orderBy('creado', 'desc').limit(6).get();
+  const doc = q.docs.find(x => { const d = x.data(); return (d.atacante && d.atacante.tokenId === miId) || (d.defensor && d.defensor.tokenId === miId); });
+  const d = doc && {...doc.data(), id: doc.id};
+  if(!d || !(d.creado && d.creado.toMillis && Date.now() - d.creado.toMillis() < 10 * 60 * 1000) || d.estado === 'cancelado') return null;
+  const lado = d.atacante.tokenId === miId ? 'atacante' : 'defensor';
+  const s = Duelo.tiradaSumable(d, lado);
+  return s ? {d, lado, s, otro: lado === 'atacante' ? d.defensor : d.atacante} : null;
+}
 async function usarImpulso(){
   const a = impulsoActivo();
   if(!a) return;
+  let x = null;
+  try{ x = await impulsoDueloDe(a.t); }catch(err){ console.error('El anillo: no se pudo ver el duelo', err); }
+  if(x){
+    if(!(await impulsoConfirmar(a, x.s.etq, impulsoAttrDeTirada(x.d, x.s.campo, x.s.etq)))) return;
+    if(await impulsoEnDuelo(a, x.d, x.lado, x.otro, false)) return;
+  }
   if(!mesaMiUltima){ toast('Todavía no hiciste ninguna tirada para sumarle el bono'); return; }
   const n = Math.max(1, num(a.e.impulsoVal) || 2), origen = mesaMiUltima.origen, nuevo = num(mesaMiUltima.total) + n;
   if(!impulsoEsDelAtributo(origen, a.e.impulso) && !(await AvisoCombate.preguntar(`«${origen}» no parece una tirada de ${FichaCalculo.STAT_LABEL[a.e.impulso] || a.e.impulso}. ¿Sumarle el +${n} igual? (Lo decide la mesa.)`, {icono: '💍', titulo: 'Impulso', si: 'Sí, sumarlo'}))) return;
-  try{ await hudEstadoCambiar(a.t, a.i, 'quitar'); }catch(err){ console.error('No se pudo gastar el anillo:', err); return; }
+  if(a.e.id) impulsoGastados.add(a.e.id);
+  try{ await hudEstadoCambiar(a.t, a.i, 'quitar'); }catch(err){ console.error('No se pudo gastar el anillo:', err); if(a.e.id) impulsoGastados.delete(a.e.id); return; }
   try{
     await fbDb.collection(fbRutaCampana('tiradas')).add({
       uid: fbUsuario.uid, jugador: fbMiembro.nombre, quien: nombreDe(a.t),

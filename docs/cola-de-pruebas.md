@@ -4035,8 +4035,14 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   no desaparece sino que queda apagado, y al tocarlo te ofrece reactivarlo»; (3) «si el GM selecciona un token de jugador, en el menú circular de los ⋯,
   ahí le debe aparecer la opción de sumarle una WC». **Recordatorio: preguntarle al dueño si las WC se acumulan** (tener más de una) antes de programar (3).
   Ver cómo se guarda hoy la WC / la Moneda Re-Roll (`comun/CLAUDE.md`, Re-roll) y el botón 🃏 del mapa.
-- **⬜ en cola — 💍 El anillo de impulso suma a la tirada del duelo, como la Polilla (P365 6, dueño 2026-11-27: «sí, sumar a la tirada»)**: hoy le suma
-  a la última línea de la Mesa; que sume a la tirada del duelo (reabriéndola como la Polilla) y que aparezca en la fila «⚡ Entre tiradas».
+- **✅ 💍 El anillo de impulso suma a la tirada del duelo, como la Polilla (P365 6, dueño 2026-11-27: «sí, sumar a la tirada»)** (hecho 2026-12-02):
+  en un duelo, los cuatro anillos (Fuerza del Toro, Manos Ligeras, Clarividencia, Piel de Roble) aparecen en la fila «⚡ Entre tiradas» («+2 a tu
+  PdG (3)»): el duelo se pausa (`impulso`), se suma a la tirada, se vuelve a resolver y quien lo usa pierde los empates; se gasta. El botón flotante
+  también suma primero a un duelo reciente y, si no hay, a la última línea de la Mesa como antes. Si la tirada no es del atributo del anillo (el PdG
+  sale de la Destreza; la Fuerza del golpe y el Bloqueo, de la Fuerza; la Evasión, de la Agilidad; lo de una habilidad, por lo que dice), pregunta
+  antes (lo decide la mesa). vtt-hexgrid/js/25 (`impulsoEnDuelo`), js/137, comun/duelo.js (`PAUSA_TIPOS.impulso`). Probado con clics: Blanco J1 con
+  Manos Ligeras pega 3 contra 2 → 5 (el aviso «usó el Anillo de Manos Ligeras en su PdG: 3 → queda 5»), y perdiendo 3 contra 5 → 5 a 5: gana el
+  Warrior por el empate. El botón se va de la fila apenas se usa.
 - **⬜ en cola — 😈 Enyetar / Moneda: lo que decidió el dueño en la P368 (2026-11-27)**: (1) «sí, se puede deshacer mientras están tirando los
   efectos»: las tiradas de un duelo que ya aplicó el daño y está tirando los efectos también aparecen (con «↩», deshaciendo). (2) «la tirada de elemento
   y del Orbe salvaje también»: el 🔥 1d6 de elemento del arma y el d6 del Orbe salvaje entran en la lista como tiradas aparte. (3) «la moneda de reroll lo

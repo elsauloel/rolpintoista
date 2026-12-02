@@ -2782,6 +2782,7 @@ const Duelo = (() => {
     reroll: {icono: '🧚', hace: 'le está dando un Golpe de suerte a', que: 'el Golpe de suerte'},
     moneda: {icono: '🪙', hace: 'está usando un Re-roll (WC-Moneda) sobre', que: 'el Re-roll (WC-Moneda)'},
     polilla: {icono: '🦋', hace: 'está usando la Polilla mística sobre', que: 'la Polilla'},
+    impulso: {icono: '💍', hace: 'está usando su anillo sobre', que: 'el anillo'},   // 💍 los anillos de impulso (2026-12-02, P365 6)
     empower: {icono: '💪', hace: 'le está dando Empower a', que: 'el Empower'},
   };
   const yetaTipo = m => (m && m.ataque && m.ataque.yeta && PAUSA_TIPOS[m.ataque.yeta.tipo] ? m.ataque.yeta.tipo : 'enyetar');
@@ -3200,7 +3201,7 @@ const Duelo = (() => {
       const pa = par === 'contacto' ? m.pdg : m.fuerza, pb = par === 'contacto' ? m.eva : m.bloqueo;
       if(pa && pb && resolverPar(pa, pb).empate){
         const gana = lado === 'atacante' ? 'defensor' : 'atacante';
-        cerrarPar(m, par, {gana, dif: 0, desempate: 'polilla'});
+        cerrarPar(m, par, {gana, dif: 0, desempate: o.desempate || 'polilla'});
         anuncio = `⚖ Empate (${_num(pa.total)} a ${_num(pb.total)}) después de ${usa}: gana ${gana === 'atacante' ? m.atacante.nombre : m.defensor.nombre} (quien usa ${usa} pierde los empates)`;
       }
       else anuncio = avanzar(m) || '';
@@ -3659,6 +3660,7 @@ const Duelo = (() => {
       const ganador = info.gana === 'atacante' ? d.atacante.nombre : d.defensor.nombre;
       if(info.desempate === 'mas1') motivos.push(`Se resolvió el empate (${_esc(par === 'contacto' ? 'contacto' : 'Bloqueo')}): gana ${_esc(ganador)} porque la otra tirada llevaba un «+» fijo y ella no.`);
       else if(info.desempate === 'empatePierde') motivos.push(`Empate: en ${_esc((d.hab && d.hab.nombre) || 'esta habilidad')} el empate lo gana ${_esc(ganador)}.`);
+      else if(info.desempate === 'impulso') motivos.push(`Empate después del 💍 anillo: gana ${_esc(ganador)} (quien usa el anillo pierde los empates).`);
       else if(info.desempate === 'polilla') motivos.push(`Empate después de la 🦋 Polilla mística: gana ${_esc(ganador)} (quien usa la Polilla pierde los empates).`);
       else if(info.desempate === 'ppt') motivos.push(`Se resolvió el empate (${par === 'contacto' ? 'contacto' : 'Bloqueo'}) con ✊ piedra, papel o tijera: gana ${_esc(ganador)}.`);
       else if(info.moneda) motivos.push(`Se resolvió el empate (${par === 'contacto' ? 'contacto' : 'Bloqueo'}) con par o impar: ${_esc(info.moneda.quien === 'atacante' ? d.atacante.nombre : d.defensor.nombre)} eligió ${info.moneda.eleccion}, salió ${info.moneda.resultado} (${info.moneda.resultado % 2 === 0 ? 'par' : 'impar'}) → gana ${_esc(ganador)}.`);
@@ -3774,7 +3776,7 @@ const Duelo = (() => {
     }
     else if(tipo === 'maldeojo') chico = y.echado ? `${aQuien} tiene que volver a tirar su ${etq} y quedarse con la peor (le llegó el cartel). El duelo espera.` : `Sobre su ${etq}, que queda congelada. El duelo espera.`;
     else if(tipo === 'empower') chico = `+3 a ${aQuien} para su próxima tirada. El duelo espera a que se pague.`;
-    else chico = `Sobre ${tipo === 'moneda' || tipo === 'polilla' ? 'su' : 'la'} ${etq}${tipo === 'moneda' || tipo === 'polilla' ? '' : ` de ${aQuien}`}. El duelo espera a que se resuelva.`;
+    else chico = `Sobre ${['moneda', 'polilla', 'impulso'].includes(tipo) ? 'su' : 'la'} ${etq}${['moneda', 'polilla', 'impulso'].includes(tipo) ? '' : ` de ${aQuien}`}. El duelo espera a que se resuelva.`;
     const seguir = tipo === 'enyetar' ? '▶ Seguir sin la yeta' : `▶ Seguir sin ${P.que}`;
     return `<div class="duelo-veredicto mitad duelo-yeta"><div class="grande">${P.icono} ${quien} ${_esc(P.hace)} ${aQuien}…</div>
       <div class="chico">${chico}</div>${sub}
@@ -3868,6 +3870,7 @@ const Duelo = (() => {
       if(h.tipo === 'empower') return `💪 ${quien} le dio Empower a ${a}: +3 a su próxima tirada.`;
       if(h.tipo === 'moneda') return `🪙 ${quien} ${h.motivo || 'usó un Re-roll'}: vuelve a tirar su ${etq}.${h.deshacer ? ' ↩ Se deshizo lo que había dejado el duelo y se vuelve a resolver (en la Mesa, lo que quedó para revisar a mano).' : ''}`;
       const num = h.ahora !== undefined ? `: ${_fmt(h.antes)} → queda ${_fmt(h.ahora)}` : '';
+      if(h.tipo === 'impulso') return `💍 ${quien} ${h.motivo || 'usó su anillo'} en su ${etq}${num}.`;
       return h.tipo === 'polilla' ? `🦋 ${quien} usó la Polilla mística en su ${etq}${num}.` : `${P.icono} ${a} repitió su ${etq}${h.ahora !== undefined ? `: ${_fmt(h.antes)} y ${_fmt(h.nueva)} → queda ${_fmt(h.ahora)}` : ''}.${h.deshacer ? ' ↩ Se deshizo lo que había dejado el duelo y se vuelve a resolver (en la Mesa, lo que quedó para revisar a mano).' : ''}`;
     }
     return `${P.icono} El duelo siguió sin ${P.que}${h.motivo ? ': ' + h.motivo : ''}.`;
@@ -4391,7 +4394,7 @@ const Duelo = (() => {
     const base = `⏳ Esperando: ${motivo} (arriba, en «⚡ Entre tiradas»)`;
     return quedaMs == null ? base : `${base} · se cierra en ${Math.ceil(quedaMs / 1000)} s`;
   }
-  const ESPERA_NOMBRE = {enyetar: '😈 Enyetar', reroll: '🧚 Golpe de suerte', moneda: '🪙 Re-roll (WC-Moneda)', polilla: '🦋 la Polilla', maldeojo: '🧿 Mal de ojo'};
+  const ESPERA_NOMBRE = {enyetar: '😈 Enyetar', reroll: '🧚 Golpe de suerte', moneda: '🪙 Re-roll (WC-Moneda)', polilla: '🦋 la Polilla', impulso: '💍 el anillo', maldeojo: '🧿 Mal de ojo'};
   function motivoEspera(ops){
     const vistos = [];
     (ops || []).forEach(o => { const n = o && !o.motivoNo && ESPERA_NOMBRE[o.clave]; if(n && !vistos.includes(n)) vistos.push(n); });

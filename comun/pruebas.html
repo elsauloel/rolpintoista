@@ -63,7 +63,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="estados-aplicar.js?v=20261126tope"></script>
 <script src="estado-corto.js?v=20261201h"></script>
 <script src="recibidos.js?v=20261201ze"></script>
-<script src="dar-jugador.js?v=20261202piedra"></script>
+<script src="dar-jugador.js?v=20261202encant"></script>
 <script src="tokens-auto.js"></script>
 <script src="creeps-mapas.js?v=20261105sync"></script>
 <script src="paso-a-paso.js"></script>
@@ -95,7 +95,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-zona.js"></script>
 <script src="asistente-mapa.js"></script>
 <script src="selector-estados.js?v=20261126tope"></script>
-<script src="ficha-equipo.js?v=20261201vaina"></script>
+<script src="ficha-equipo.js?v=20261202encant"></script>
 <script src="ficha-botin.js"></script>
 <script src="ppt.js"></script>
 <script src="escaneo-grupo.js"></script>
@@ -3347,7 +3347,7 @@ prueba('💀 Un creep que cae por cualquier camino (P270, 2026-11-23): Combatien
 prueba('💀 GM Tools, el mapa, la ficha suelta y la Botonera nueva usan el mismo corte al caer (P270, 2026-11-23)', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js'), m09 = await leer('vtt-hexgrid/js/09-colocar-y-panel.js');
-  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=20261202piedra');
+  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=20261202encant');
   cierto(/function renderAll\(\)\{\s*if\(typeof gmCaidasRevisar === 'function'\) gmCaidasRevisar\(\);/.test(g01), 'renderAll de GM Tools mira las caídas');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', antes\)/.test(g11) && /gmCaidasRevisar\(\);   \/\/ 💀 por si/.test(g11) && /mesaLinea\(txt, 'recordatorio'\)/.test(g11), 'GM Tools: el corte común, en el guardado y con la línea de la Mesa');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', hpAntes\)/.test(m09), 'modificarCreep del mapa');
@@ -4300,7 +4300,7 @@ prueba('🔥 cargasElementalesDelArma (2026-11-28): solo las Armas elementales d
       Combatiente.cargasElementalesDelArma(est, null).length, Combatiente.cargasElementalesDelArma(null, {id: 'd1'}).length],
     [1, 'fuego', '🔥', 'quedan 2 turnos', '🔥 Arma ígnea: +1d6 de fuego ×1,5 (para arriba) (quedan 2 turnos)', 0, 1, 'queda 1 turno', '#8fd8ff', 0, 0, 0]);
 });
-prueba('🔥 la silueta marca el arma encantada (2026-11-28): ícono del elemento a la izquierda (el ⚠ de la durabilidad sigue a la derecha), brillo del color y la línea en el detalle; de dos Dagas, solo la encantada; sin encanto, nada', () => {
+prueba('🔥 la silueta marca el arma encantada (2026-11-28): ícono del elemento a la izquierda (el ⚠ de la durabilidad sigue a la derecha), brillo del color y, en el detalle, el recuadro «Arma encantada» (2026-12-02); de dos Dagas, solo la encantada; sin encanto, nada', () => {
   const fz = (inv, ef) => { const S = FichaGuardado.completar(FichaGuardado.normalizar({attrs: {con: 3, fue: 4, agl: 6, des: 5, esp: 4}, inventario: inv}).S); S.efectos = ef || []; return S; };
   const dagas = [{id: 'd1', nombre: 'Daga', tipoItem: 'arma_1m', equipado: true, peso: 1, manoPreferida: '1'}, {id: 'd2', nombre: 'Daga', tipoItem: 'arma_1m', equipado: true, peso: 1, manoPreferida: '2'}];
   const ign = {nombre: '🔥 Arma ígnea: Daga', armaElemental: 'fuego', turnos: 3, armaDe: {id: 'd2', nombre: 'Daga'}, activo: true};
@@ -4313,7 +4313,7 @@ prueba('🔥 la silueta marca el arma encantada (2026-11-28): ícono del element
   const h2 = FichaEquipo.siluetaHtml(S2, S2.inventario);
   const sinNada = FichaEquipo.siluetaHtml(fz(dagas, [{nombre: 'Arma envenenada', cargas: 2, golpe: {fijo: 3}}]), dagas);
   igual([/encantado/.test(m1), /sil-ico-elem/.test(m1), /sil-slot [^"]*encantado sil-elem-fuego[^"]*" style="[^"]*--sil-elem:#ff8a3d/.test(m2), /sil-ico sil-ico-elem[^>]*><span class="sil-ico-n">🔥/.test(m2),
-      /sil-tip-elem[^>]*>🔥 Arma ígnea: \+1d6 de fuego ×1,5 \(para arriba\) \(quedan 3 turnos\)/.test(m2), /encantada 🔥/.test(h),
+      /sil-tip-enc[^>]*><b>🔥 Arma encantada · [^<]*Arma ígnea[^<]*<\/b><div class="sil-tip-enc-que">\+1d6 de fuego ×1,5 \(para arriba\)<\/div><div class="hint">⏳ quedan 3 turnos/.test(m2), /encantada 🔥/.test(h),
       /sil-ico-casi/.test(h2), /sil-ico-elem[^>]*><span class="sil-ico-n">⚡/.test(h2), /queda 1 turno/.test(h2),
       /encantad|sil-ico-elem|sil-tip-elem/.test(sinNada)],
     [false, false, true, true, true, true, true, true, true, false]);
@@ -12016,7 +12016,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const narr = await mundo({ini: {...ini, movidos: {}}, tokens, modo: 'narrativo'});
     igual([await narr.quietoAvisoHab('biz', {nombre: 'Dash', dashMapa: {}}), narr.preguntas.length], [true, 0]);
     // Los tres lugares que lo llaman, antes de cobrar: la Botonera (habilidad y Varita del blink), la invocación y las Acciones del creep.
-    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261202piedra', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=20261201zj', {cache: 'no-store'})).text();
+    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261202encant', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=20261201zj', {cache: 'no-store'})).text();
     cierto((t11.match(/quietoAvisoHab\(/g) || []).length === 3 && /quietoAvisoHab\(e\[0\], h\)/.test(t12));
   });
   prueba('en el mapa (js/126): deshacer el primer movimiento de la ronda lo desanota; si ya se había movido antes, no', async () => {
@@ -12140,7 +12140,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     ini.movidos.j1 = [2];
     igual(m.quietoNoSumaTxt('j1', tokens.get('j1'), m.quietoFiltroAtaque(ballesta)), '🎯 Puntería certera +2: no suma — se movió en esta ronda · 🎯 Apuntada +2: no suma — se movió en esta ronda');
     // Lo usan js/13 (el cuadro) y js/11 (la 🔍); el cuadro del duelo lo muestra (comun/duelo.js).
-    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261202piedra', {cache: 'no-store'})).text();
+    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261202encant', {cache: 'no-store'})).text();
     cierto(/quietoNoSumaTxt\(mio\.id, mio, quietoFiltroAtaque\(ataque\)\)/.test(t13) && /quietoLupaHtml\(id/.test(t11));
   });
 })();

@@ -633,6 +633,9 @@ const FichaEquipo = (() => {
     .sil-ico-elem{left:-10px;right:auto;background:var(--sil-elem);font-size:12px;box-shadow:0 0 8px var(--sil-elem),0 1px 5px rgba(0,0,0,.6)}
     .sil-ico-elem .sil-ico-n{filter:drop-shadow(0 0 1px #1d171d)}
     .sil-tip-elem{margin-top:4px;font-weight:600;color:var(--sil-elem, #e0a45a)}
+    .sil-tip-enc{margin:6px 0 2px;padding:6px 8px;border-radius:8px;border:1px solid var(--sil-elem, #e0a45a);background:color-mix(in srgb, var(--sil-elem, #e0a45a) 14%, transparent)}
+    .sil-tip-enc b{display:block;color:var(--sil-elem, #e0a45a);font-size:13px;letter-spacing:.02em}
+    .sil-tip-enc .sil-tip-enc-que{margin-top:2px;color:var(--paper, #ede3d2)}
     .sil-slot.mano{width:96px;min-height:118px;display:flex;flex-direction:column;justify-content:center}
     .sil-slot.dos{background:repeating-linear-gradient(135deg,#2f4a3a 0 8px,#284034 8px 16px)}
     .sil-slot.sil-acepta{outline:2px dashed #e0a45a;outline-offset:2px}
@@ -691,10 +694,13 @@ const FichaEquipo = (() => {
   // El detalle al pasar el mouse: lo mismo que la fila de antes (números, bonos, durabilidad y Armadura rota) y lo que hace, en corto.
   function silTipHtml(it, lugar, cargas){
     const tierColor = veCalidad() ? (TIER_COLOR[it.tier] || '') : '';
-    return `<div class="sil-tip"><div class="sil-tip-n"${tierColor ? ` style="color:${tierColor}"` : ''}>${esc(it.nombre)}</div>
+    // ✨ Arma encantada (dueño, 2026-12-02: «al posar el mouse sobre ese casillero, mostrar arma encantada y la descripción del efecto»): arriba,
+    // en un recuadro del color del elemento, con qué la encantaron, qué suma y cuántos turnos le quedan.
+    const enc = (cargas || []).map(c => `<div class="sil-tip-enc" style="--sil-elem:${esc(c.color)}"><b>${esc(c.icono)} Arma encantada · ${esc(c.estado || c.nombre)}</b>`
+      + `<div class="sil-tip-enc-que">${esc(c.que)}</div>${c.dura ? `<div class="hint">⏳ ${esc(c.dura)}</div>` : ''}</div>`).join('');
+    return `<div class="sil-tip"><div class="sil-tip-n"${tierColor ? ` style="color:${tierColor}"` : ''}>${esc(it.nombre)}</div>${enc}
       <div class="hint">${esc([lugar, statTxt(it)].filter(Boolean).join(' · '))}</div>
       ${(it.mods || []).some(m => m.stat) ? `<div class="imeta">${modTags(it.mods)}</div>` : ''}${durHtml(it).replace(' · <span style="white-space:nowrap">', '<br><span style="white-space:nowrap">')}
-      ${(cargas || []).map(c => `<div class="sil-tip-elem" style="--sil-elem:${esc(c.color)}">${esc(c.txt)}</div>`).join('')}
       ${it.detalle ? `<div class="sil-tip-d">${esc(corto(it.detalle, 240))}</div>` : ''}
       <div class="hint" style="margin-top:4px">🖱 Clic: Ver / Editar / Sacar</div></div>`;
   }

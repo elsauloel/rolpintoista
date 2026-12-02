@@ -4692,6 +4692,12 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   lenta), adentro el líquido naranja oscuro con los focos y las chispas del fuego y ondas encendidas, el borde punteado de las casillas, y por la
   orilla ondulada el anillo naranja y las lengüetas de llama (que siguen la onda). Solo la zona de la Mina napalm (por su nombre); el Muro de fuego y
   el terreno incendiado siguen igual. Probado con un piso de napalm de 7 casillas (captura y video).
+- **✅ ✨ Arma encantada: dos armas con dos elementos, y el detalle al pasar el mouse** (dueño, 2026-12-02: «un personaje con 2 armas distintas y en
+  cada arma un encantamiento de un elemento distinto… al posar el mouse sobre ese casillero, mostrar arma encantada y la descripción del efecto»).
+  Hecho (comun/ficha-equipo.js, `silTipHtml`): el detalle del arma en la silueta abre con un recuadro del color del elemento: «🔥 Arma encantada ·
+  Arma ígnea», qué suma («+1d6 de fuego ×1,5 (para arriba)») y «⏳ quedan 3 turnos» (antes era una línea suelta más abajo). Probado con clics:
+  Blanco J1 con el Cuchillo de cazador (Arma ígnea) en la Mano 1 y una Daga (Arma helada) en la Mano 2: cada mano con su ícono y su color, y el
+  detalle de cada una con su encanto.
 ## En cola
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).

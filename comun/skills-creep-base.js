@@ -234,7 +234,7 @@
     // excepciones que estén en un cuadro aparte»).
     reglas: ['Con un arma cuerpo a cuerpo: con un arma de rango o una varita no; si tiene una cuerpo a cuerpo en la otra mano, contraataca con esa.',
       'Tras un Parry ganado, se decide antes del Bloqueo: si contraataca, no se tira el Bloqueo y el golpe queda parado del todo, sin daño; si no, sigue el Bloqueo de siempre.',
-      'En el turno de otro cuesta el doble, como todo Flash.',
+      'En turno ajeno cuesta más, como todo Flash: con SP, el doble de SP; con turnos de espera, un 50 % más de espera (mínimo +1).',
       'No cuenta como su ataque del turno.',
       '⚙ Automatizado: el duelo lo pregunta solo («¿Contraataca?»), tras un Parry antes del Bloqueo; contra un ataque a distancia o sin un arma cuerpo a cuerpo, no lo ofrece.'].join('\n'),
     no2: 0, spCosto: 2, auditada: true, contraEsquiva: true, ataqueTxt: 'al ganar la Evasión o el Parry: un contraataque con +2 PdG (lo de un primer ataque)'});
@@ -1564,6 +1564,8 @@
       reglas: ["Agarrado: no se mueve, y quien lo agarra tampoco.", "Al empezar su turno, el agarrado tira Fuerza contra la Fuerza de quien lo agarra, gratis.", "Lo suelta al empezar el siguiente turno de quien lo agarró."]},
     "Abrazo aplastante": {antes: "Lo atrapa entre los brazos y a", detalle: "Lo atrapa entre los brazos y aprieta: un ataque con su arma; si pega, queda Agarrado. Cuesta lo de un ataque y 3 SP, o cooldown 3.",
       reglas: ["Agarrado: no se mueve, y la bestia tampoco.", "Al empezar su turno, el agarrado tira Fuerza contra la Fuerza de la bestia, gratis; si no se suelta, el apretón le vuelve a hacer el mismo daño.", "La bestia lo suelta al empezar su siguiente turno."]},
+    "Contraataque": {antes: ["⚡ Flash. Si gana la Evasión o ", "FLASH (en el turno de otro: cue", "FLASH (en turno ajeno cuesta m"], v: 2, detalle: "⚡ Flash. Si gana la Evasión o el Parry contra un ataque cuerpo a cuerpo, contraataca con +2 a la Probabilidad de Golpe. Paga los No2 de su primer ataque del turno.",
+      reglas: ["Con un arma cuerpo a cuerpo: con un arma de rango o una varita no; si tiene una cuerpo a cuerpo en la otra mano, contraataca con esa.", "Tras un Parry ganado, se decide antes del Bloqueo: si contraataca, no se tira el Bloqueo y el golpe queda parado del todo, sin daño; si no, sigue el Bloqueo de siempre.", "En turno ajeno cuesta más, como todo Flash: con SP, el doble de SP; con turnos de espera, un 50 % más de espera (mínimo +1).", "No cuenta como su ataque del turno.", "⚙ Automatizado: el duelo lo pregunta solo («¿Contraataca?»), tras un Parry antes del Bloqueo; contra un ataque a distancia o sin un arma cuerpo a cuerpo, no lo ofrece."]},
     // 🗡 Choque liviano
     "Puñalada trapera": {antes: "Un ataque con su arma desde el", detalle: "Un ataque con su arma desde la espalda del objetivo, con +1 dado de su arma al daño y Crítico frecuente +1; si además viene en sigilo, el daño de su arma se duplica. Cuesta lo de un ataque y 4 SP, o cooldown 4.",
       reglas: ["Suma además el +1 a la Probabilidad de Golpe de todo ataque por la espalda.", "En sigilo (el objetivo no lo vio venir): el doble de dados de su arma, en lugar del +1 dado.", "Si no está en la espalda, avisa y deja atacar igual, sin el bono."]},

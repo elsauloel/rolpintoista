@@ -4006,7 +4006,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   habilidades (ver «Ficha lite: un botón para ver las habilidades»). Pruebas: 1171 (una nueva). Probado con clics en «Prueba · General» (Blanco J1 con
   el Contraataque: catálogo, tarjeta, Ver, editor, globo y Ver de la Botonera del mapa; el Contraataque de creep en GM Tools: biblioteca, globo de las
   Acciones, Ver y editor; Devolver gentileza en «+ Pasiva»). Capturas en `cola137/`. `restaurar.js`: «quedó igual». Duda nueva: P361.
-- **⬜ en cola — 📋 Las copias viejas de Devolver gentileza y del Contraataque de creep siguen con el texto largo** (2026-11-27, Claude). Las habilidades
+- **✅ hecho (2026-12-02) — 📋 Las copias viejas de Devolver gentileza y del Contraataque de creep siguen con el texto largo** (2026-11-27, Claude). *Resultado:* entraron a las puestas al día que se armaron con las descripciones cortas (`PASIVAS_SINTESIS` y la `SINTESIS` de las habilidades de creep, con los comienzos de sus textos viejos): la copia sin tocar toma la descripción corta y el 📋 Detalle; la editada a mano queda. De paso, el detalle del Contraataque dice el costo de Flash bien («con turnos de espera, un 50 % más»). Probado con copias viejas de las dos. Las habilidades
   de clase se ponen al día solas (`habClaseId`), pero una pasiva ya comprada y una habilidad de creep ya puesta en un creep guardado no: muestran la
   descripción de antes, sin el 📋 Detalle, hasta que se vuelvan a agregar. Ver si conviene ponerlas al día solas (por `poolId` / por nombre), como las
   de clase, respetando las editadas a mano.

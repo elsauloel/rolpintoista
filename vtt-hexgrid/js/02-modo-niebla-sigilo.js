@@ -401,7 +401,7 @@ setInterval(renderRerollBoton, 1500);
    reactivarla, pero siempre mediante el master… le tiene que llegar al master la solicitud, el master dice sí o no… el master tiene que poder
    gestionar la cantidad de wildcards. No hay un límite, el master define cuál es… Probablemente como un mensaje desde la palomita, con una
    notificación»). Encendida: usar una (lo de siempre). Apagada: pedírsela al GM: le llega un 🕊️ mensaje y, en su mapa, un cartel «Sí / No»
-   (momento `wc-pedido`). El GM suma o resta desde el ⋯ del token (🃏, js/10): sin límite. Se guarda en la ficha (`meta.wildcards`) y queda en la Mesa.
+   (momento `wc-pedido`). El GM suma o resta desde el ⋯ del token (🃏, js/10). Se guarda en la ficha (`meta.wildcards`) y queda en la Mesa.
    La recarga del descanso sigue igual (js/41: normal, 1; reparador, hasta 2). */
 async function wildcardsCambiar(fichaId, delta, por){
   let quedan = null;
@@ -452,13 +452,13 @@ function wcPedidoMomento(id, d){
     toast(d.resultado || '🃏 El GM contestó tu pedido');
   }
 }
-// 🃏 El GM: sumar o restar wildcards desde el ⋯ del token de un personaje (js/10). Sin límite.
+// 🃏 El GM: sumar o restar wildcards desde el ⋯ del token de un personaje (js/10).
 function wildcardGmAbrir(t){
   if(!soyGM || !t || !t.fichaId) return;
   const fichaId = String(t.fichaId).split(SEP_INVOCACION)[0];
   const dibujar = () => {
     const n = Math.max(0, Math.round(num(((fichasPub.get(fichaId) || {}).resumen || {}).wildcards)));
-    AvisoCombate.mostrar({clave: 'wc-gm', icono: '🃏', titulo: `Wildcards · ${nombreDe(t)}`, texto: `Tiene ${n} wildcard${n === 1 ? '' : 's'}. Sin límite: lo decidís vos.`, botones: [
+    AvisoCombate.mostrar({clave: 'wc-gm', icono: '🃏', titulo: `Wildcards · ${nombreDe(t)}`, texto: `Tiene ${n} wildcard${n === 1 ? '' : 's'}.`, botones: [
       {texto: '➖ Sacarle una', deshabilitado: n < 1, alClic: async () => { await wildcardsCambiar(fichaId, -1, 'El GM'); setTimeout(dibujar, 4500); }},
       {texto: '➕ Sumarle una', alClic: async () => { await wildcardsCambiar(fichaId, 1, 'El GM'); setTimeout(dibujar, 4500); }},
       {texto: 'Listo', sec: true, alClic: () => AvisoCombate.cerrar()}]});

@@ -283,6 +283,14 @@ function elementoPinMundo(el){
 }
 // Botón de editar (⚙️): a 90° de la manija de rotar, así con las tres
 // (rotar/pinear/editar) nunca se pisan entre sí sea cual sea la rotación.
+// 🔁 Botón de rearmar una trampa disparada (2026-12-02, dueño: «al seleccionarlo, desde ahí se despliegue ya un botón redondo para rearmarlo
+// directamente»): del lado opuesto al ⚙ (a 270°). Solo con trampaRearmable (el GM o su dueño).
+function elementoRearmarMundo(el){
+  const c = hexCentro(el.origen.col, el.origen.fila);
+  const rad = (el.rotacion + 270) * Math.PI / 180;
+  const r = HEX * 1.6;
+  return {x: c.x - r * Math.sin(rad), y: c.y + r * Math.cos(rad)};
+}
 function elementoGearMundo(el){
   const c = hexCentro(el.origen.col, el.origen.fila);
   const rad = (el.rotacion + 90) * Math.PI / 180;

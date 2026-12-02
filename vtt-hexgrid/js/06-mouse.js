@@ -181,6 +181,11 @@ lienzo.addEventListener('pointerdown', e => {
           abrirEditorElemento(elementoSeleccionado);
           return;
         }
+        // 🔁 Rearmar una trampa disparada, directo desde su botón redondo (js/07).
+        if(typeof trampaRearmable === 'function' && trampaRearmable(els)){
+          const q = elementoRearmarMundo(els);
+          if(Math.hypot(m.x - q.x, m.y - q.y) <= 14 / vista.zoom){ trampaRearmar(elementoSeleccionado); return; }
+        }
         const p = elementoPinMundo(els);
         if(Math.hypot(m.x - p.x, m.y - p.y) <= 12 / vista.zoom){
           moverElemento(elementoSeleccionado, {fijado: !els.fijado});
@@ -389,6 +394,7 @@ lienzo.addEventListener('pointermove', e => {
       const els = elementos.get(elementoSeleccionado);
       const g = elementoGearMundo(els);
       if(Math.hypot(m.x - g.x, m.y - g.y) <= 12 / vista.zoom){ lienzo.style.cursor = 'pointer'; return; }
+      if(typeof trampaRearmable === 'function' && trampaRearmable(els)){ const q = elementoRearmarMundo(els); if(Math.hypot(m.x - q.x, m.y - q.y) <= 14 / vista.zoom){ lienzo.style.cursor = 'pointer'; return; } }
       const p = elementoPinMundo(els);
       if(Math.hypot(m.x - p.x, m.y - p.y) <= 12 / vista.zoom){ lienzo.style.cursor = 'pointer'; return; }
       if(!els.fijado){

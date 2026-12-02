@@ -681,6 +681,19 @@ function dibujarLienzo(){
         ctx.fillStyle = '#fff';
         ctx.fillText('⚙️', g.x, g.y + 0.5 / z);
         ctx.restore();
+        // 🔁 Una trampa disparada: el botón de rearmarla (js/07 trampaRearmar), más grande y naranja para que se note.
+        if(typeof trampaRearmable === 'function' && trampaRearmable(el)){
+          const q = elementoRearmarMundo(el);
+          ctx.beginPath(); ctx.arc(q.x, q.y, 12 / z, 0, 2 * Math.PI);
+          ctx.fillStyle = '#E08A2E'; ctx.fill();
+          ctx.strokeStyle = 'rgba(15,12,14,.7)'; ctx.lineWidth = 2 / z; ctx.stroke();
+          ctx.save();
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = `${14 / z}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", system-ui, sans-serif`;
+          ctx.fillStyle = '#fff';
+          ctx.fillText('🔁', q.x, q.y + 0.5 / z);
+          ctx.restore();
+        }
       }
     }
   });

@@ -4015,6 +4015,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   trampa disparada, el editor arranca con «🔁 Rearmar la trampa» (solo el GM o su dueño), que la deja armada y oculta y lo guarda en el momento
   (`trampaRearmar`, js/07); si alguien la había descubierto, ocultarla del todo es del GM (las reglas de Firestore). Probado con clics: Blanco J1
   rearma su trampa; el GM deja de verla y su compañero J2 la sigue viendo (es de su bando).
+  **Y desde el mapa (dueño, 2026-12-02: «al seleccionarlo, desde ahí se despliegue ya un botón redondo para rearmarlo»):** al seleccionar una trampa
+  disparada, un cuarto botón redondo 🔁 (naranja, opuesto al ⚙) la rearma directo (`elementoRearmarMundo`, js/07; js/05 lo dibuja, js/06 el clic).
+  Probado con clics: Blanco J1 la selecciona, toca 🔁 y queda armada (el GM deja de verla).
   Antes: (dueño, 2026-11-27, con captura de una trampa ya disparada
   en el mapa, con su engranaje): «el engranaje no hace nada. Me gustaría poder rearmar una trampa. Al rearmarla se vuelve a ocultar. Lo puede hacer el GM
   o el jugador propietario de la trampa». Que el ⚙ de una trampa disparada ofrezca «🔁 Rearmar»: vuelve a quedar armada y oculta (como al colocarla),
@@ -4587,6 +4590,12 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
     **Costo (dueño, 2026-12-01):** sobre algo suelto, 5 SP (se le devuelven 5 de los 10 que cobra la Botonera); probado: 24 → 19 → 14 SP.
   - **✅** El botón del duelo decía «Fue»: ahora los atributos van con todas las letras en el duelo (Fuerza, Agilidad, Destreza, Constitución, Especial).
 
+- **⬜ en cola — 🫳 Bolsillo ajeno para jugadores (habilidad de 🗡 Asalto)** (dueño, 2026-12-02: «revisar bolsillo ajeno… para jugadores. Anotarlo como
+  skill de asalto y configurarlo para que robe un consumible que tenga el creep, y si no tiene consumibles, que robe un consumible esencial común»). Hoy
+  es una habilidad de creep (le roba a un personaje una unidad del cinturón o, si está vacío, oro: comun/skills-creep-base.js, vtt-hexgrid/js/47).
+  Hacer la versión de jugador en la clase Asalto (comun/skills-clase.js): al ganar, se lleva un consumible que tenga el creep (su cinturón); si el
+  creep no tiene ninguno, un consumible esencial común del catálogo. Revisar con el dueño lo que no está dicho (costo, tirada —la del creep es su
+  Sigilo contra la Percepción, +2 en sigilo y +2 por la espalda—, si se aleja después, si se puede usar contra otro jugador) antes de programarlo.
 ## En cola
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).

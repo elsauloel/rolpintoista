@@ -4062,7 +4062,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   le llegara la pausa recién puesta y decía «Esa tirada ya no se puede repetir»; ahora lo relee del servidor. Probado con clics: WC sobre el daño (11 →
   8), sobre el daño de fuego y sobre el d6 del Orbe (1 → 4); Enyetar sobre el fuego (queda el peor) y Golpe de suerte sobre el d6 (queda el mejor);
   mientras falta tirar el Sangrado, WC sobre el PdG con «↩»: al Warrior le vuelve la vida (25 → 35) y el duelo vuelve al PdG.
-- **⬜ en cola — 🧪 Probar con clics: la Moneda desde la fila del cuadro y con la WildCard** (Enyetar C, 2026-11-27): «↩ Re-roll (WC-Moneda) y deshacer»
+- **⬜ en cola (mitad probada) — 🧪 Probar con clics: la Moneda desde la fila del cuadro y con la WildCard** (Enyetar C, 2026-11-27; ✅ 2026-12-02 con la WildCard sola: «↩ Re-roll (WC-Moneda) y deshacer» desde la fila, ver P368; falta con las dos a la vez, el «¿Con qué volvés a tirar?»): «↩ Re-roll (WC-Moneda) y deshacer»
   desde la fila «⚡ Entre tiradas», y con las dos (Moneda y WildCard) para ver el «¿Con qué volvés a tirar?». Ver `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola — 🧪 Probar con clics: el Golpe de suerte sobre un daño propio sin aplicar y sobre una tirada de habilidad** (Enyetar C, 2026-11-27).
 - **⬜ en cola — 🧪 Probar con clics: Enyetar el daño de una habilidad** (Enyetar C, 2026-11-27): un Rayo mágico, y el de un arco con el «+1 dado» del

@@ -4620,6 +4620,12 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   (fases del GM y de los jugadores), las filas se muestran de la A a la Z; al ordenar, quedan por el número como siempre (vtt-hexgrid/js/146,
   `arranqueRender`). Probado con clics: el GM pasa a Combate y trae los tokens; en el GM y en J1 se ve Abeja de prueba, Abeja de prueba 2, Blanco J1…
   Warrior · Hachero.
+- **✅ 🦋 Anillo de la polilla mística** (dueño, 2026-12-02: «quiero crear un anillo de la polilla mística y un anillo de la vaquita de San Antonio…
+  empezás el combate con el efecto… solo una vez por combate. Si es que no existe algo parecido ya»). La vaquita ya existía (Anillo de la vaquita de San
+  Antonio, Buena, 160, 2026-11-10). La polilla, nueva: `anillo-de-la-polilla-mistica` (Buena Calidad, 150, mod `polillaanillo`; precio propuesto por
+  analogía con el de la vaquita, a confirmar). Al empezar el combate (js/25) pone el estado «Polilla revoloteando (anillo)», el mismo que la consumible
+  (botón 🦋 y fila «⚡ Entre tiradas»: +2, una vez); si no se usa, se va al terminar el combate sin dar despojos y vuelve en el próximo. Solo
+  personajes. Probado con clics: Blanco J1 con el anillo → al pasar a Combate aparece la Polilla y el 🦋; al volver a Narrativo se va, despojos igual.
 ## En cola
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).

@@ -57,7 +57,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261129nubes"></script>
 <script src="creep-duelo.js"></script>
-<script src="ficha-calculo.js?v=20261201q"></script>
+<script src="ficha-calculo.js?v=20261202polilla"></script>
 <script src="ficha-combate.js?v=20261129ataqhab"></script>
 <script src="estados-presets.js?v=20261201zf"></script>
 <script src="estados-aplicar.js?v=20261126tope"></script>
@@ -71,13 +71,13 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
 <script src="plantillas.js"></script>
-<script src="catalogo.js?v=20261202imp4"></script>
+<script src="catalogo.js?v=20261202polilla"></script>
 <script src="generador-tiendas.js?v=20261120maestria"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=20261126tope"></script>
 <script src="ficha-guardado.js"></script>
 <script src="ficha-botonera.js"></script>
-<script src="ficha-resumen.js?v=20261201f"></script>
+<script src="ficha-resumen.js?v=20261202polilla"></script>
 <script src="ficha-sesion.js"></script>
 <script src="inv-calculo.js?v=20261129vidaest"></script>
 <script src="inv-botonera.js?v=20261127unico2"></script>
@@ -125,7 +125,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-lupa.js?v=20261127unico2"></script>
 <script src="escapados.js"></script>
 <script src="combate-fin.js"></script>
-<script src="grupo-botin.js?v=20261201zj"></script>
+<script src="grupo-botin.js?v=20261202polilla"></script>
 <script src="aviso-propuestas.js"></script>
 <script src="creep-editor.js"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
@@ -6402,7 +6402,7 @@ prueba('anillos Comunes (2026-10-06): los 29 nuevos (la Calma, desde el 2026-10-
     inventario: [{...structuredClone(calma), id: 'a1', equipado: true}]}).S);
   S2.nitros = 2; S2.ataquesTurno = 1;
   FichaMantenimiento.finTurno(S2, {fijarHp: v => FichaAcciones.fijarHp(S2, v)}, 'm:5', '', [], 1);
-  igual([com.length, CATALOGO_BASE.filter(i => i.tipoItem === 'anillos').length, pf, est[0].escudoMagicoActual, conCalma, S2.nitros, fx], [38, 49, [1, 0], 1, 3, 2, ['1d6+1', 0]]);   // (49: + el Anillo de la vaquita de San Antonio, Buena, 2026-11-10) 38 Comunes (con la defensa, el madrugador, el escudo de la mañana y el sereno, 2026-10-19); 48 en total
+  igual([com.length, CATALOGO_BASE.filter(i => i.tipoItem === 'anillos').length, pf, est[0].escudoMagicoActual, conCalma, S2.nitros, fx], [38, 50, [1, 0], 1, 3, 2, ['1d6+1', 0]]);   // (50: + el Anillo de la polilla mística, Buena, 2026-12-02; 49: + el Anillo de la vaquita de San Antonio, Buena, 2026-11-10) 38 Comunes (con la defensa, el madrugador, el escudo de la mañana y el sereno, 2026-10-19); 48 en total
 });
 prueba('Paso fantasma también contra una habilidad que se esquiva con Evasión (2026-11-09, cola de pruebas 22/23: una varita o un hechizo dirigido): solo el +3 fijo, con su texto; sin el anillo o sin la carga, nada', () => {
   const antes = window.mapaPasoFantasma;

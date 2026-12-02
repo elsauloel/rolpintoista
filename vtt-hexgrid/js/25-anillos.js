@@ -49,7 +49,7 @@ function anillosDatos(t){
   const rota = (r.estados || []).filter(e => e && e.armaduraRota).reduce((a, e) => a + Math.max(1, num(e.stacks) || 1), 0);
   return {creep: false, v, dados: !!r.anillosDados, campana: !!r.campanaUsada || !!r.trebolUsado, absorbe: !!r.absorbeUsada, rota, conAnillo: (r.estados || []).some(e => e && e.anillo), cargas: !!r.cargasUsadas};
 }
-const anillosTiene = d => d && (d.v('cascara') > 0 || d.v('cambiante') > 0 || d.v('madrugador') > 0 || d.v('vaquita') > 0 || Object.keys(ANILLO_ATRIB).some(k => d.v(k) > 0));
+const anillosTiene = d => d && (d.v('cascara') > 0 || d.v('cambiante') > 0 || d.v('madrugador') > 0 || d.v('vaquita') > 0 || (!d.creep && d.v('polillaanillo') > 0) || Object.keys(ANILLO_ATRIB).some(k => d.v(k) > 0));
 // Cambia los datos del token (personaje o creep) con `fn(lista de estados, objeto)` → bool (hubo cambio).
 async function anillosCambiar(t, fn){
   if(t.tipo === 'creep') return modificarCreep(t.fichaId, sc => { sc.estados = sc.estados || []; fn(sc.estados, sc); });
@@ -91,6 +91,12 @@ async function anillosEmpezar(id, t, d){
       if(d.v('vaquita') > 0 && !lista.some(e => e && e.vaquitaAnillo)){ lista.push({id: anillosId(), nombre: 'Vaquita de San Antonio (anillo)', polaridad: 'buff', activo: true, permanente: true, anillo: true,
         vaquita: true, vaquitaAnillo: true, detalle: 'Del anillo: el primer estado malo que te pone otro en este combate no entra, y la vaquita se va volando. Vuelve en el próximo combate.'});
         lineas.push('Vaquita de San Antonio: espanta el primer estado malo del combate'); }
+      // 🦋 El Anillo de la Polilla mística (dueño, 2026-12-02: «empezás el combate con el efecto de polilla… solo una vez por combate»): el mismo
+      // estado que deja la Polilla consumible (su botón 🦋 y la fila «⚡ Entre tiradas» lo encuentran por el nombre), pero del anillo: si no se usa,
+      // se va al terminar el combate con los demás (`anillo`, sin dar despojos) y vuelve en el próximo. Solo personajes (la Polilla es de jugadores).
+      if(!d.creep && d.v('polillaanillo') > 0 && !lista.some(e => e && e.polillaAnillo)){ lista.push({id: anillosId(), nombre: 'Polilla revoloteando (anillo)', polaridad: 'buff', activo: true, permanente: true, anillo: true,
+        polillaAnillo: true, detalle: 'Del anillo: una vez en este combate, +2 a una tirada (el botón 🦋, como la Polilla mística). Si no la usás, se va al terminar el combate y vuelve en el próximo.'});
+        lineas.push('Polilla mística: +2 a una tirada, una vez'); }
       Object.entries(ANILLO_ATRIB).forEach(([st, a]) => {
         const extra = impulsoAlDia([...(obj.inventario || []), ...(obj.equipo || [])].filter(i => i && i.id === a.cat)), v = d.v(st) + extra;
         if(v > 0){ lista.push({id: anillosId(), nombre: a.nombre, polaridad: 'buff', activo: true, permanente: true, anillo: true, impulso: a.attr, impulsoVal: v,
@@ -275,7 +281,7 @@ async function polillaAlTerminar(){
     let n = 0;
     try{
       await editarPersonajeMapa(t.fichaId, S => {
-        const i = (S.efectos || []).findIndex(e => e && e.activo !== false && /^Polilla revoloteando/i.test(String(e.nombre || '')));
+        const i = (S.efectos || []).findIndex(e => e && e.activo !== false && !e.anillo && /^Polilla revoloteando/i.test(String(e.nombre || '')));   // (la del anillo no da despojos: se va con los anillos)
         if(i < 0) return false;
         S.efectos.splice(i, 1);
         const item = typeof CATALOGO_BASE !== 'undefined' ? CATALOGO_BASE.find(x => x.efectoNombre === 'Polilla revoloteando') : null;

@@ -4010,7 +4010,12 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   de clase se ponen al día solas (`habClaseId`), pero una pasiva ya comprada y una habilidad de creep ya puesta en un creep guardado no: muestran la
   descripción de antes, sin el 📋 Detalle, hasta que se vuelvan a agregar. Ver si conviene ponerlas al día solas (por `poolId` / por nombre), como las
   de clase, respetando las editadas a mano.
-- **⬜ en cola — 🪤 Rearmar una trampa disparada (el ⚙ de la trampa hoy no hace nada)** (dueño, 2026-11-27, con captura de una trampa ya disparada
+- **✅ hecho (2026-12-02) — 🪤 Rearmar una trampa disparada (el ⚙ de la trampa hoy no hace nada)** *Resultado:* el ⚙ sí abría el editor, y adentro
+  había un «Rearmar» chiquito que solo cambiaba la vista previa (quedaba rearmada recién al tocar Guardar): parecía que no hacía nada. Ahora, en una
+  trampa disparada, el editor arranca con «🔁 Rearmar la trampa» (solo el GM o su dueño), que la deja armada y oculta y lo guarda en el momento
+  (`trampaRearmar`, js/07); si alguien la había descubierto, ocultarla del todo es del GM (las reglas de Firestore). Probado con clics: Blanco J1
+  rearma su trampa; el GM deja de verla y su compañero J2 la sigue viendo (es de su bando).
+  Antes: (dueño, 2026-11-27, con captura de una trampa ya disparada
   en el mapa, con su engranaje): «el engranaje no hace nada. Me gustaría poder rearmar una trampa. Al rearmarla se vuelve a ocultar. Lo puede hacer el GM
   o el jugador propietario de la trampa». Que el ⚙ de una trampa disparada ofrezca «🔁 Rearmar»: vuelve a quedar armada y oculta (como al colocarla),
   solo para el GM o el dueño de la trampa; revisar por qué hoy el ⚙ no responde.

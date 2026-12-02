@@ -781,6 +781,24 @@ function cerrarEditorElemento(cancelar){
   pedirDibujo();
 }
 
+/* 🔁 Rearmar una trampa disparada (dueño, 2026-11-27: «el engranaje no hace nada. Me gustaría poder rearmar una trampa. Al rearmarla se vuelve a ocultar.
+   Lo puede hacer el GM o el jugador propietario de la trampa»): en el ⚙ de una trampa ya disparada (no la que se volvió zona), «🔁 Rearmar la trampa»:
+   vuelve a `disparada: false` (armada y oculta otra vez, como al colocarla). Si alguien la había descubierto, solo el GM la vuelve a ocultar del todo
+   (`descubierta: false`: las reglas de Firestore se lo dejan solo a él); si la rearma su dueño, avisa que sigue a la vista de quien la descubrió. */
+function trampaRearmable(el){
+  return !!(el && el.trampa && el.disparada && !el.zona && (soyGM || el.duenoUid === (fbUsuario && fbUsuario.uid)));
+}
+async function trampaRearmar(id){
+  const el = elementos.get(id);
+  if(!trampaRearmable(el)) return;
+  try{
+    await coleccionElementos().doc(id).update({disparada: false});
+    if(el.descubierta && soyGM) await coleccionElementos().doc(id).update({descubierta: false});
+  }catch(err){ console.error('No se pudo rearmar la trampa', err); toast('No se pudo rearmar la trampa'); return; }
+  const nom = el.trampaNombre || 'La trampa';
+  toast(el.descubierta && !soyGM ? `🔁 ${nom} quedó armada otra vez (quien la había descubierto la sigue viendo: ocultarla del todo es del GM)` : `🔁 ${nom} quedó armada y oculta otra vez`);
+  try{ mesaLinea(`🔁 ${nom}: rearmada`, 'recordatorio'); }catch(e){}
+}
 function abrirEditorElemento(id){
   const el = elementos.get(id);
   if(!el || !puedeManipularElemento(el)) return;
@@ -894,6 +912,8 @@ function renderEditorElemento(){
 
   caja.innerHTML = `
     <div id="elem-edit-cab"><span>⚙️ Editar elemento</span><button type="button" id="elem-edit-x" title="Cerrar sin guardar">✕</button></div>
+    ${trampaRearmable(el) ? `<div style="margin:0 0 10px"><button type="button" class="btn primary" id="elem-edit-rearmar" style="width:100%">🔁 Rearmar la trampa</button>
+      <div class="tk-lapiz-ayuda" style="margin-top:4px">Vuelve a quedar armada y oculta, como al colocarla (se guarda en el momento).</div></div>` : ''}
     <label class="etiqueta" style="margin-top:0">Color</label>
     <div class="tk-lapiz-colores">${COLORES.map(c => `<button type="button" class="tk-color${c === el.color ? ' elegido' : ''}" data-eled-color="${c}" style="background:${c}"></button>`).join('')}</div>
     <label class="etiqueta">Transparencia</label>
@@ -907,7 +927,7 @@ function renderEditorElemento(){
     ${el.trampa ? `<div class="tk-lapiz-ayuda" style="margin-top:6px"><b>${esc(el.trampaNombre || 'Sin nombre')}</b><br>${esc((() => { let es = null; try{ es = el.trampaEstado ? JSON.parse(el.trampaEstado) : null; }catch(e){} return trampaResumenFrase(el.trampaNombre, trampaDanoValido(el.trampaDano) ? String(el.trampaDano).trim() : '', !!el.trampaIgnoraDef, es && es.nombre || '', es ? num(es.turnos) : 0, !!el.fuegoAmigo, el.trampaDestino || ''); })())}</div>
     <button type="button" class="btn primary" id="elem-edit-trampa-asistente" style="margin-top:6px;width:100%">🪄 Editar la trampa paso a paso</button>
     ${el.trampaDestino ? '<button type="button" class="btn" id="elem-edit-trampa-destino" style="margin-top:6px;width:100%">🌀 Cambiar el destino del teleport</button>' : ''}
-        ${el.disparada ? '<div class="fila" style="margin-top:6px"><span class="hint">Disparada: la ven todos.</span><button type="button" class="btn" id="elem-edit-rearmar">Rearmar</button></div>' : ''}` : ''}
+        ${el.disparada ? '<div class="tk-lapiz-ayuda" style="margin-top:6px">Disparada: la ven todos (para rearmarla, el botón de arriba).</div>' : ''}` : ''}
     ${tieneImagen && V ? `
       <label class="etiqueta">Imagen (arrastrar para mover, rueda del mouse para zoom)</label>
       <div class="elem-edit-visor" id="elem-edit-visor" style="width:${V.w}px;height:${V.h}px"><img id="elem-edit-img" src="${el.imagen}"></div>
@@ -925,6 +945,8 @@ function renderEditorElemento(){
   const vivo = cambios => { Object.assign(el, cambios); pedirDibujo(); };
 
   caja.querySelector('#elem-edit-x').onclick = () => cerrarEditorElemento(true);
+  const reb = caja.querySelector('#elem-edit-rearmar');
+  if(reb) reb.onclick = () => { cerrarEditorElemento(true); trampaRearmar(id); };
   caja.querySelector('#elem-edit-cancelar').onclick = () => cerrarEditorElemento(true);
   caja.querySelector('#elem-edit-guardar').onclick = () => {
     const conTurnos = el.venceMant !== null && el.venceMant !== undefined;
@@ -980,8 +1002,8 @@ function renderEditorElemento(){
   if(trAsist) trAsist.onclick = () => abrirAsistenteTrampaEditar(id);
   const trDest = caja.querySelector('#elem-edit-trampa-destino');
   if(trDest) trDest.onclick = () => elegirDestino(h => { el.trampaDestino = h.col + ',' + h.fila; pedirDibujo(); if(editandoElemento && editandoElemento.id === id) renderEditorElemento(); toast('Destino marcado: tocá Guardar'); });
-  const trRearmar = caja.querySelector('#elem-edit-rearmar');
-  if(trRearmar) trRearmar.onclick = () => { vivo({disparada: false}); renderEditorElemento(); };
+  // (El «Rearmar» de acá abajo solo cambiaba la vista previa: quedaba rearmada recién al tocar Guardar, y parecía que no hacía nada. 2026-12-02:
+  // ahora es el botón de arriba, que la rearma y la guarda en el momento: trampaRearmar.)
 
   if(tieneImagen && V){
     const visor = caja.querySelector('#elem-edit-visor');

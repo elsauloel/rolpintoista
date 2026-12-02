@@ -4070,12 +4070,14 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **✅ 🧪 Probar con clics: una tirada con «÷2» repetida en el mapa** (Enyetar C, 2026-11-27): Pajaritos, Lisiado… (en las pruebas
   automáticas ya está). Probado 2026-12-02: Blanco J1 con Pajaritos, PdG «1d6 ÷2» (6 → 3); Golpe de suerte desde la fila (2 SP): el dado nuevo salió 3 y
   quedó 1 con la mitad («3 y 1 → queda 3», la mejor).
-- **⬜ en cola — 💥 Shockwave de la lista de clase muestra el texto viejo** (visto por Claude, 2026-11-27, al probar el Estandarte): al agregarlo a
+- **✅ 💥 Shockwave de la lista de clase muestra el texto viejo** (visto por Claude, 2026-11-27, al probar el Estandarte): al agregarlo a
   una ficha desde «+ Habilidad → De clase» sale «(Sin auditar) SP 4. Onda expansiva…» en vez de la descripción auditada. Revisar de dónde sale.
   **Encontrado (2026-12-02):** no es el código: en la Biblioteca de Firebase (`biblioteca_skills`) hay una corrección subida del Shockwave (versión 3,
   del 2026-09-30, sin auditar) que **reemplaza** a la de fábrica (`reemplaza: base-tanque-shockwave`) con el texto viejo («(Sin auditar) SP 4. Onda
   expansiva…», 4 SP / 8 en turno ajeno, radio 1, Pajaritos 2 turnos). La lista de «De clase» muestra la subida en lugar de la de fábrica. **Espera la
-  decisión del dueño:** borrarla (o retirarla) para que vuelva la auditada, o dejarla.
+  decisión del dueño:** borrarla (o retirarla) para que vuelva la auditada, o dejarla. **✅ Decidido (dueño, 2026-12-02: «hagamos lo que vos me recomendás»):**
+  borrada de la Biblioteca (con un respaldo fuera del repo); la lista vuelve a mostrar la de fábrica, auditada. Las copias que ya tienen los personajes no
+  cambian.
 - **⬜ en cola — 🧪 Probar con clics: el relojito ⏳ con orden de turnos** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»): una zona que cuenta los turnos de quien la puso (baja al empezar su turno) y el ⏭ Pasar de ronda. Ver `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola — 🧪 Probar con clics: el relojito ⏳ en una trampa de un jugador con turnos** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola — 🧪 Probar con clics: el relojito ⏳ en los portales y el Acelerador** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.

@@ -397,28 +397,73 @@ function renderRerollBoton(){
     : 'Repetir una tirada: no tenés Moneda Re-Roll (cinturón o mochila) ni wildcards';
 }
 setInterval(renderRerollBoton, 1500);
-/* 🃏 Prender y apagar las wildcards desde su botón (dueño, 2026-11-27: «las WC me gustaría poder activarlas y desactivarlas desde este mismo botón.
-   Cuando no tenés WC el botón no desaparece sino que queda apagado, y al tocarlo te ofrece reactivarlo»). Con wildcards: usar una en una tirada (lo de
-   siempre) o apagar una; sin: reactivar una. Se guarda en la ficha (`meta.wildcards`) y queda en la Mesa. */
-async function wildcardsCambiar(fichaId, delta){
+/* 🃏 Las wildcards desde su botón (dueño, 2026-12-02: «cuando está activo, el jugador lo puede usar solo para usarla. Cuando está desactivo, para
+   reactivarla, pero siempre mediante el master… le tiene que llegar al master la solicitud, el master dice sí o no… el master tiene que poder
+   gestionar la cantidad de wildcards. No hay un límite, el master define cuál es… Probablemente como un mensaje desde la palomita, con una
+   notificación»). Encendida: usar una (lo de siempre). Apagada: pedírsela al GM: le llega un 🕊️ mensaje y, en su mapa, un cartel «Sí / No»
+   (momento `wc-pedido`). El GM suma o resta desde el ⋯ del token (🃏, js/10): sin límite. Se guarda en la ficha (`meta.wildcards`) y queda en la Mesa.
+   La recarga del descanso sigue igual (js/41: normal, 1; reparador, hasta 2). */
+async function wildcardsCambiar(fichaId, delta, por){
   let quedan = null;
   try{ await editarPersonajeMapa(fichaId, S => { S.meta = S.meta || {}; quedan = Math.max(0, Math.round(num(S.meta.wildcards)) + delta); S.meta.wildcards = quedan; return true; }); }
-  catch(err){ console.error('Wildcards: no se pudo guardar', err); toast('No se pudo cambiar la wildcard'); return; }
+  catch(err){ console.error('Wildcards: no se pudo guardar', err); toast('No se pudo cambiar la wildcard'); return null; }
   const nom = (fichasPub.get(fichaId) || {}).nombre || 'Alguien';
-  try{ mesaLinea(`🃏 ${nom} ${delta > 0 ? 'reactivó' : 'apagó'} una wildcard (le ${quedan === 1 ? 'queda' : 'quedan'} ${quedan})`, 'recordatorio'); }catch(e){}
+  try{ mesaLinea(`🃏 ${por ? `${por} le ${delta > 0 ? 'sumó' : 'sacó'} ${Math.abs(delta) === 1 ? 'una wildcard' : `${Math.abs(delta)} wildcards`} a ${nom}` : `${nom} ${delta > 0 ? 'recuperó' : 'perdió'} una wildcard`} (${quedan === 1 ? 'tiene' : 'tiene'} ${quedan})`, 'recordatorio'); }catch(e){}
   renderRerollBoton();
+  return quedan;
 }
+const gmUidPartida = () => { for(const [uid, m] of (typeof miembros !== 'undefined' ? miembros : new Map())) if(m && m.gm) return uid; return (typeof fbPartida !== 'undefined' && fbPartida && fbPartida.gmUid) || ''; };
 function wildcardMenu(fichaId, n){
   if(!fichaId) return;
-  if(!(n > 0)){
-    AvisoCombate.preguntar('No tenés wildcards. ¿Reactivar una?', {icono: '🃏', titulo: 'Wildcard', si: '🃏 Reactivar una', no: 'Cancelar'})
-      .then(si => { if(si) wildcardsCambiar(fichaId, 1); });
+  if(n > 0){ $('#btn-reroll').onclick(); return; }   // encendida: solo para usarla
+  AvisoCombate.preguntar('No tenés wildcards. ¿Le pedís al GM que te reactive una?', {icono: '🃏', titulo: 'Wildcard', si: '🃏 Pedírsela al GM', no: 'Cancelar'})
+    .then(si => { if(si) wildcardPedir(fichaId); });
+}
+const wcPedidos = new Set();   // los pedidos que esta pantalla ya mostró o contestó
+async function wildcardPedir(fichaId){
+  const nom = (fichasPub.get(fichaId) || {}).nombre || 'Un jugador', gm = gmUidPartida();
+  const id = await momentoAbrir({tipo: 'wc-pedido', icono: '🃏', titulo: `${nom} pide reactivar una wildcard`, estado: 'esperando', resultado: 'Esperando la respuesta del GM…',
+    datos: {fichaId: String(fichaId), nombre: String(nom).slice(0, 40), deUid: fbUsuario.uid}});
+  if(!id){ toast('No se pudo mandar el pedido al GM'); return; }
+  wcPedidos.add(id);
+  try{ if(gm && typeof Mensajes !== 'undefined' && Mensajes.enviar) await Mensajes.enviar([gm], `🃏 ${nom} te pide reactivar una wildcard. Respondé en el cartel del mapa (Sí / No).`); }catch(e){}
+  toast('🃏 Se lo pediste al GM: te avisa cuando conteste');
+}
+// El pedido llega a cada pantalla (js/16): el GM ve el cartel con Sí / No; quien lo pidió, la respuesta.
+function wcPedidoMomento(id, d){
+  if(!d || !d.datos) return;
+  const x = d.datos, edad = Date.now() - ((d.creado && d.creado.toMillis) ? d.creado.toMillis() : Date.now());
+  if(soyGM && d.estado === 'esperando' && !wcPedidos.has(id) && edad < 6 * 3600000){
+    wcPedidos.add(id);
+    const cerrar = () => AvisoCombate.cartel('wc-' + id, null);
+    const responder = async si => {
+      cerrar();
+      let quedan = null;
+      if(si) quedan = await wildcardsCambiar(x.fichaId, 1, 'El GM');
+      try{ await momentoActualizar(id, {estado: 'listo', resultado: si ? `✔ El GM le reactivó una wildcard${quedan !== null ? ` (tiene ${quedan})` : ''}` : '✖ El GM dijo que no'}); }catch(e){}
+      try{ if(x.deUid && typeof Mensajes !== 'undefined' && Mensajes.enviar) await Mensajes.enviar([x.deUid], si ? '🃏 El GM te reactivó una wildcard.' : '🃏 El GM no te reactivó la wildcard.'); }catch(e){}
+    };
+    AvisoCombate.cartel('wc-' + id, {icono: '🃏', titulo: 'Pedido de wildcard', texto: `${x.nombre || 'Un jugador'} pide que le reactives una wildcard.`,
+      botones: [{texto: '✔ Sí, reactivarla', alClic: () => responder(true)}, {texto: '✖ No', sec: true, alClic: () => responder(false)}]});
     return;
   }
-  AvisoCombate.mostrar({icono: '🃏', titulo: n > 1 ? `Wildcards ×${n}` : 'Wildcard', texto: `Tenés ${n} wildcard${n === 1 ? '' : 's'}.`, botones: [
-    {texto: '🃏 Usar una en una tirada', detalle: 'volver a hacer una de tus últimas tiradas (se gasta una)', fila: true, alClic: () => { AvisoCombate.cerrar(); $('#btn-reroll').onclick(); }},
-    {texto: '💤 Apagar una', detalle: 'la gastás sin tirar (si la usaste fuera del mapa, o la mesa lo decidió)', fila: true, alClic: () => { AvisoCombate.cerrar(); wildcardsCambiar(fichaId, -1); }},
-    {texto: 'Cancelar', sec: true, alClic: () => AvisoCombate.cerrar()}]});
+  if(!soyGM && d.estado === 'listo' && x.deUid === (fbUsuario && fbUsuario.uid) && !wcPedidos.has(id + ':r') && edad < 3600000){
+    wcPedidos.add(id + ':r');
+    toast(d.resultado || '🃏 El GM contestó tu pedido');
+  }
+}
+// 🃏 El GM: sumar o restar wildcards desde el ⋯ del token de un personaje (js/10). Sin límite.
+function wildcardGmAbrir(t){
+  if(!soyGM || !t || !t.fichaId) return;
+  const fichaId = String(t.fichaId).split(SEP_INVOCACION)[0];
+  const dibujar = () => {
+    const n = Math.max(0, Math.round(num(((fichasPub.get(fichaId) || {}).resumen || {}).wildcards)));
+    AvisoCombate.mostrar({clave: 'wc-gm', icono: '🃏', titulo: `Wildcards · ${nombreDe(t)}`, texto: `Tiene ${n} wildcard${n === 1 ? '' : 's'}. Sin límite: lo decidís vos.`, botones: [
+      {texto: '➖ Sacarle una', deshabilitado: n < 1, alClic: async () => { await wildcardsCambiar(fichaId, -1, 'El GM'); setTimeout(dibujar, 4500); }},
+      {texto: '➕ Sumarle una', alClic: async () => { await wildcardsCambiar(fichaId, 1, 'El GM'); setTimeout(dibujar, 4500); }},
+      {texto: 'Listo', sec: true, alClic: () => AvisoCombate.cerrar()}]});
+  };
+  dibujar();
 }
 $('#btn-reroll').onclick = () => {
   const fid = fichaPrincipalId();

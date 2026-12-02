@@ -1245,7 +1245,7 @@ const Mensajes = (() => {
     mesaHtml: (t, y, pers, ch) => mesaHtml(t, y, pers === undefined ? misPersonas() : pers, ch === undefined ? listaChats() : ch),
     publicoHtml: (t, y, pers) => publicoHtml(t, y, pers === undefined ? misPersonas() : pers),
     cronicaHtml: (k, m, edad, queda, pers, y) => cronicaHtml(k, m, edad, queda, pers === undefined ? misPersonas() : pers, y === undefined ? yo() : y),
-    iniciar, abrirMandar, abrirConversacion, abrirDesdePaloma, borrar, faltanReglas: () => faltanReglas, faltanNuevas: () => faltanNuevas, _cargar, yo,
+    iniciar, abrirMandar, abrirConversacion, abrirDesdePaloma, borrar, enviar,   // (enviar(uids, texto): un mensaje secreto desde el código: el pedido de una 🃏, 2026-12-02) faltanReglas: () => faltanReglas, faltanNuevas: () => faltanNuevas, _cargar, yo,
     _chats: lst => { chats.clear(); (lst || []).forEach(c => chats.set(c.id || idChat(claveGrupo(c.miembros)), c)); redibujar(); },
     _archivo: a => { archivo = {...(a || {})}; redibujar(); },
     mesa: (docs, tope) => mezclarEnMesa(docs, iniciado ? lista() : [], yo(), tope)};

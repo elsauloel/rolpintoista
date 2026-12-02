@@ -149,6 +149,7 @@ function momentoRecibido(id, d){
   if(d.tipo === 'cambio-fx'){ if(typeof cambioFxRecibido === 'function') cambioFxRecibido(id, d); return; }   // 🔄 Cambiar de lugar (js/107): sin tarjeta
   if(d.tipo === 'resu-fx' || d.tipo === 'resu-pista'){ if(typeof resuFxRecibido === 'function') resuFxRecibido(id, d); return; }   // ✨ las animaciones de resurrección (js/125): sin tarjeta
   if(d.tipo === 'tele-haz'){ if(typeof teleHazRecibido === 'function') teleHazRecibido(id, d); return; }   // 🔮 el haz de la Telekinesis (js/147): sin tarjeta
+  if(d.tipo === 'wc-pedido'){ if(typeof wcPedidoMomento === 'function') wcPedidoMomento(id, d); return; }   // 🃏 el pedido de una wildcard al GM (js/02): sin tarjeta
   if(d.tipo === 'tele-suelta'){ if(typeof teleSueltaRecibido === 'function') teleSueltaRecibido(id, d); return; }   // 💨 se disipa (js/147)
   if(d.tipo === 'tele-objeto'){ if(typeof teleObjetoRecibido === 'function') teleObjetoRecibido(id, d); return; }   // 🔮 mover un objeto por un jugador (lo hace el GM, js/147)
   if(d.tipo === 'tele-fin'){ if(typeof teleFinRecibido === 'function') teleFinRecibido(id, d); return; }

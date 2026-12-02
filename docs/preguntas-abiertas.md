@@ -4412,9 +4412,11 @@ cuando hay que arrebatárselo a alguien. Hecho: la Botonera cobra los 10 y se le
 bajo control (halo e hilo), se mueve pagando No2 por casilla, 1 SP por turno para conservarla, y se suelta con Stun, caído o cuando él decide. Golpear
 con un objeto: sin pedido, no se hace.
 
-### ⬜ P442 — 🃏 ¿Las WildCards se acumulan? (2026-12-02, para el punto 3 de la cola: que el GM le sume una desde el menú ⋯ del token)
+### ✅ P442 — 🃏 ¿Las WildCards se acumulan? (2026-12-02, para el punto 3 de la cola: que el GM le sume una desde el menú ⋯ del token)
 Hoy el descanso las recarga con tope: el normal deja 1 a quien no tiene y el reparador deja hasta 2 (vtt-hexgrid/js/41). Antes de que el GM pueda sumar
 una desde el token: ¿se pueden tener más de 2 (o más de 1)? ¿hay un máximo? ¿y el «🃏 Reactivar una» del botón del jugador, también respeta ese máximo?
+**Decidido (dueño, 2026-12-02):** «no hay un límite, el master define cuál es el límite»: la recarga automática sigue (1 con un descanso, 2 con uno
+profundo) y el GM suma o resta a mano. El jugador no se la reactiva solo: se la pide al GM, que dice sí o no.
 
 ### ✅ P441 — 🔮 Telekinesis: ¿es demasiado fuerte usar el Ef.Esp en todo? (2026-12-01, dueño)
 Dueño: «tirar efecto especial, que es su stat más alto para todo, puede que sea muy OP… si se te ocurren alternativas, podemos pensarlas». Hoy el

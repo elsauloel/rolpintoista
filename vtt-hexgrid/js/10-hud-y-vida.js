@@ -111,6 +111,8 @@ function hudHtml(t){
     // Quizás el mismo emoji del pacto, pero con el círculo rojo de "prohibido" encima»): el 😇 con un círculo rojo tachado en SVG (.hud-sin-pacto, mapa.css).
     (!pausaSoloMirar() && typeof pactoPuedeQuitar === 'function' && pactoPuedeQuitar(t) ? icono('pacto-quitar', PACTO_QUITAR_ICONO, 'Quitar el Pacto (está activo)') : '') +
     // 🤝 Dar un ítem, DDE o despojos (2026-11-21, dueño; 🎁 → 🤝 el 2026-11-23, P278: el 🎁 queda solo para el botín): el GM, sobre el token de un personaje (js/128, comun/dar-jugador.js).
+    // 🃏 Las wildcards (2026-12-02, dueño: «el master tiene que poder gestionar la cantidad»): el GM, sobre el token de un personaje (js/02).
+    (soyGM && !pausaSoloMirar() && t.tipo === 'pj' && t.fichaId && !String(t.fichaId).includes(SEP_INVOCACION) ? icono('wc', '🃏', `Wildcards: sumarle o sacarle (tiene ${Math.max(0, Math.round(num((((fichasPub.get(t.fichaId) || {}).resumen) || {}).wildcards)))})`) : '') +
     (!pausaSoloMirar() && typeof darJugadorPuede === 'function' && darJugadorPuede(t) ? icono('dar', '🤝', 'Dar un ítem (o DDE, o despojos): le entra directo a la mochila y le salta un cartel') : '') +
     // ➕ Sumar a mano al orden de turnos (2026-11-24, dueño, P291): el GM, con el orden armado y si no está (js/136). Para sacarlo, la ✕ de la tabla
     // (P328: «hay muchos botones alrededor del token»).
@@ -1465,7 +1467,8 @@ function hudConectar(t){
     if(clave === 'riesgo'){ if(typeof alternarVisionSigilo === 'function') alternarVisionSigilo(); return; }   // 🕵 (js/124)
     if(clave === 'pacto'){ if(typeof pactoRenovar === 'function') pactoRenovar(t); return; }   // 😇 (js/83)
     if(clave === 'pacto-quitar'){ if(typeof pactoQuitar === 'function') pactoQuitar(t); return; }   // 😇🚫 (js/83)
-    if(clave === 'dar'){ if(typeof darJugadorAbrir === 'function') darJugadorAbrir(t); return; }   // 🤝 (js/128)
+    if(clave === 'dar'){ if(typeof darJugadorAbrir === 'function') darJugadorAbrir(t); return; }
+    if(clave === 'wc'){ if(typeof wildcardGmAbrir === 'function') wildcardGmAbrir(t); return; }   // 🃏 (js/02)   // 🤝 (js/128)
     if(clave === 'orden-sumar'){ if(typeof ordenSumarAMano === 'function') ordenSumarAMano(seleccion); return; }   // ➕ (js/136)
     if(clave === 'despertar'){ if(typeof suenoSacudir === 'function') suenoSacudir(t); return; }   // 💤 (js/87)   // 🤝 de mano a mano (js/11)
     if(clave === 'rayo'){

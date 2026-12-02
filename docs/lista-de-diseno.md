@@ -97,8 +97,15 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
 - [ ] **🆙 Diseñar el nivel 2 de las skills de clase** (dueño, 2026-12-02: «diseñar level 2 de las skills de clase»): una versión de nivel 2 para cada
   skill de las clases (comun/skills-clase.js).
 - [ ] **🐾 Las skills de la clase Summoner** (dueño, 2026-12-02: «creá la clase Summoner… todavía no le pongas skills, pero ya tiene que existir la piedra
-  Summoner»): la clase y su piedra ya existen (vacía: «Todavía no hay ninguna acá»); falta diseñar sus habilidades (las invocaciones del sistema:
-  comun/inv-*.js).
+  Summoner»): la clase y su piedra ya existen. **Cargadas (2026-12-02), sin auditar ni automatizar** (se anuncian y se resuelven a mano), las 10 del
+  diagrama del dueño («Clases Sistema 2024.drawio», pestaña Summoner): Invocar Creep (10), Wallnut (5), Enredadera (5), Nube de mosquitos (3),
+  Duende aguatero (7), Flor Deku (4), Raíz Tentacular (3), Frenesí (7 + 5 No2), Invocar Elemental (8; Rayo, Hielo, Fuego, Tierra) y Transformación
+  (8), con las fichas de las criaturas adentro del texto. Falta (dueño: «hasta que tenga tiempo de diseñar exactamente cómo es el mecanismo y las
+  reglas del summoner, que todavía están como work in progress»): diseñarlas una por una y las reglas del summoner, incluida la del **armamento
+  natural** del diagrama (el daño del arma natural es la mitad de una tirada de Fuerza × el Tipo; cada punto se cambia por +1 Defensa, +1 Res.
+  mágica, +1 Res. Crit contra un tipo de daño, +1 al arma natural o un arma natural extra de peso 0; 1 de stat = 2 puntos). Dudas: qué es la «I»
+  de las fichas (¿Inteligencia?) y las «X» de la armadura y el arma natural. La columna de la izquierda del diagrama (Alimaña, Companion, Deidad…,
+  con Acciones y Bonos) parecen apuntes del sistema viejo: no se cargaron.
 - [ ] **🧬 Razas** (y las marcas de las pasivas «racial / criatura / solo personajes», de abajo).
 - [ ] **👹 Creeps** — los roles y sus ideas: [`diseno-roles-creep.md`](diseno-roles-creep.md); los humanoides nuevos:
   [`creeps-humanoides.md`](creeps-humanoides.md); la auditoría de skills: [`auditoria-skills-creep.md`](auditoria-skills-creep.md).

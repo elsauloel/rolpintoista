@@ -4095,7 +4095,11 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   clics en la ficha de Blanco J1 (Tanque): 3 de Warrior a 2 c/u → la piedra de Warrior por 1 (siguen a 2: «la compraste cuando Warrior no era tuya») →
   la cuarta de Warrior, 1 → la piedra de Support por 2 → «+ Desbloquear otra clase · 3 de Job».
 - **✅ 🧪 Probar con clics: el relojito ⏳ en una trampa de un jugador con turnos** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`. Probado 2026-12-02 (con el arreglo de `relojModo`/`relojDe`): una trampa de Blanco J1 de 2 → 1 al empezar su turno en la ronda 2, se fue al empezar su turno en la ronda 3, sin 0.
-- **⬜ en cola — 🧪 Probar con clics: el relojito ⏳ en los portales y el Acelerador** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.
+- **✅ 🧪 Probar con clics: el relojito ⏳ en los portales y el Acelerador** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.
+  **Probado 2026-12-02 y arreglado:** dos portales y un Acelerador de Blanco J1 (2 turnos) cuentan sus turnos, pero el GM, al bajarles un turno, recorría
+  la lista de elementos en vivo mientras sus propias escrituras la cambiaban, y se salteaba alguno: el Acelerador bajaba y se iba un turno tarde. Ahora
+  recorre una copia (`zonasDelQueLaTiro`, js/07): los tres bajan a 1 al empezar su turno en la ronda 2 y se van al empezar el de la ronda 3. Queda: la
+  bajada se ve unos segundos después de empezar el turno (las escrituras van de a una).
 - **⬜ en cola — 🧪 Probar con clics: la niebla de guerra tapa el relojito ⏳** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola — 🧪 Probar con clics: las llamas nuevas en la Mina napalm, y el fuego en una compu con placa de video** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola — 🧪 Probar con clics: el contorno de algodón en la niebla de varita y la Bomba de humo, y en la nube que aparece y se disipa** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.

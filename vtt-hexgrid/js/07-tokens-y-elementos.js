@@ -508,7 +508,9 @@ async function zonasDelQueLaTiro(tokenId, mantNuevo){
   if(!soyGM || !t || !t.fichaId) return [];
   const tipo = t.tipo === 'creep' ? 'creep' : 'pj', lineas = [];
   const mant = Number.isFinite(mantNuevo) ? mantNuevo : Math.round(num(mantenimientoNumero));
-  for(const [id, el] of elementos){
+  // (Sobre una copia, 2026-12-02: cada escritura de abajo vuelve a tocar `elementos` desde el listener y, recorriéndolo en vivo, se salteaba alguno:
+  // con dos portales y un Acelerador, el Acelerador bajaba un turno tarde.)
+  for(const [id, el] of [...elementos]){
     const c = Math.round(num(el.turnos)) > 0 && !el.colision && !el.arma ? relojQuienDe(el) : null;
     if(!c || c.ref !== String(t.fichaId) || c.tipo !== tipo || elementosVencidosBorrando.has(id)) continue;
     const alEmpezar = typeof zonaAlEmpezar === 'function' && zonaAlEmpezar(el) && typeof modoMapa !== 'undefined' && modoMapa === 'combate';

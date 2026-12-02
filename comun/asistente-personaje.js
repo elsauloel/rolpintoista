@@ -31,7 +31,7 @@ const AsistentePersonaje = (() => {
   const DDE_POR_DEFECTO = 300;
   // Lo que suele hacer cada clase (una línea; los atributos que "suele" llevar salen de los pesos de su rol).
   const CLASE_TXT = {warrior: 'Pega fuerte cuerpo a cuerpo.', asalto: 'Rápido: entra, golpea y sale.', tanque: 'Aguanta y protege al grupo.',
-    mago: 'Hechizos con el Especial (gasta SP).', shooter: 'Pega a distancia.', support: 'Cura, protege y ayuda.', debuffer: 'Maldiciones y estados sobre los rivales.'};
+    mago: 'Hechizos con el Especial (gasta SP).', shooter: 'Pega a distancia.', support: 'Cura, protege y ayuda.', debuffer: 'Maldiciones y estados sobre los rivales.', summoner: 'Invoca criaturas que pelean a su lado (sus habilidades todavía no están).'};
   const TALENTOS_SUGERIDOS = ['Persuadir', 'Mentir', 'Intimidar', 'Regatear', 'Seducir', 'Investigar', 'Leer intenciones', 'Historia', 'Saber arcano',
     'Medicina', 'Supervivencia', 'Rastrear', 'Tecnología', 'Actuar', 'Desarmar trampas'];   // Desarmar trampas: detecta y desarma trampas en el mapa (2026-10-08)
 
@@ -130,14 +130,14 @@ const AsistentePersonaje = (() => {
         <h4>Clase principal</h4>
         <p class="pap-nota">La clase orienta qué atributos y habilidades te convienen y decide <b>cuánto Job te cuestan las habilidades</b>: las de tu clase,
           <b>1</b>; las de otra clase, <b>2</b>. No restringe nada: podés llevarte habilidades de cualquier clase. Más adelante, cuando la historia lo dé,
-          podés <b>desbloquear otra clase</b> (2 de Job) y sus habilidades pasan a costar 1. Si no elegís ninguna, hasta que la elijas todas cuestan 2 (la podés elegir
+          podés <b>desbloquear otra clase</b> (comprar su piedra: la segunda cuesta 1 de Job, la tercera 2, y así) y las habilidades suyas que compres desde ahí cuestan 1. Si no elegís ninguna, hasta que la elijas todas cuestan 2 (la podés elegir
           después en la ficha).</p>
         <div class="ap-grid">${clasesElegibles.map(c => {
           const p = Combatiente.PESOS_ROL[Combatiente.ROL_DE_CLASE[c.id]];
           const top = p ? p.map((w, i) => [w, ATTRS[i]]).sort((a, b) => b[0] - a[0]).slice(0, 2).map(x => labelAttr(x[1])).join(' y ') : '';
           return `<button type="button" class="ap-op${st.claseId === c.id ? ' on' : ''}" data-ap-clase="${esc(c.id)}"><b>${esc(c.nombre)}</b><small>${esc(CLASE_TXT[c.id] || '')}${top ? ` Suele llevar ${esc(top)}.` : ''}</small></button>`;
         }).join('')}
-          <button type="button" class="ap-op${st.claseId === '_otra' ? ' on' : ''}" data-ap-clase="_otra"><b>Otra</b><small>Una clase propia (escribila abajo). Las habilidades de las 7 clases te cuestan 2.</small></button>
+          <button type="button" class="ap-op${st.claseId === '_otra' ? ' on' : ''}" data-ap-clase="_otra"><b>Otra</b><small>Una clase propia (escribila abajo). Las habilidades de las clases de la lista te cuestan 2.</small></button>
         </div>
         ${st.claseId === '_otra' ? `<div class="pap-campo" style="margin-top:10px"><label>¿Cuál?</label><input id="ap-clase-otra" maxlength="40" value="${esc(st.claseOtra)}"></div>` : ''}
         <h4>Subclase <span style="font-weight:400;opacity:.7">(opcional)</span></h4>

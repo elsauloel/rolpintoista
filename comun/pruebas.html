@@ -130,7 +130,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261202copias"></script>
-<script src="skills-clase.js?v=20261201tele22"></script>
+<script src="skills-clase.js?v=20261202summoner"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -14192,9 +14192,10 @@ grupo('☁ Nubes que tapan: lo decidido el 2026-11-29 (P408 turnos de quien la p
 /* ---------- 🧑 La clase del personaje (comun/clases-personaje.js, 2026-11-30, paso 1) ---------- */
 grupo('🧑 La clase del personaje: principal de la lista, desbloqueadas a 2 de Job, el texto viejo pasa a Subclase (comun/clases-personaje.js)');
 (() => {
-  prueba('la lista son las 7 clases, sin Misceláneas', () => {
+  prueba('la lista son las 8 clases (con Summoner, 2026-12-02, todavía sin habilidades), sin Misceláneas', () => {
     const l = ClasesPj.lista().map(c => c.id);
-    igual(l.length, 7); cierto(!l.includes('miscelaneas') && l.includes('asalto') && l.includes('debuffer'));
+    igual(l.length, 8); cierto(!l.includes('miscelaneas') && l.includes('asalto') && l.includes('debuffer') && l.includes('summoner'));
+    igual(CLASES_SKILLS.find(c => c.id === 'summoner').habilidades.length, 0);
   });
   prueba('una ficha de antes con el nombre justo de una clase se reconoce sola; un texto propio, no', () => {
     const a = {clase: ' asalto '}, b = {clase: 'Asalto ligero/Summoner/Support'};

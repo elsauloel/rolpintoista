@@ -94,6 +94,11 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   Claude: Voluntad de hierro +🌐; Temple mágico 🌐 🛡 (sin Mago); Vuela solo 🌐.
 - [ ] **🧑 Clases / roles de los personajes de los jugadores** — hoy el personaje no dice qué clase es (anotado en la cola como tarea de
   desarrollo para más adelante; el «qué es una clase» es de diseño).
+- [ ] **🆙 Diseñar el nivel 2 de las skills de clase** (dueño, 2026-12-02: «diseñar level 2 de las skills de clase»): una versión de nivel 2 para cada
+  skill de las clases (comun/skills-clase.js).
+- [ ] **🐾 Las skills de la clase Summoner** (dueño, 2026-12-02: «creá la clase Summoner… todavía no le pongas skills, pero ya tiene que existir la piedra
+  Summoner»): la clase y su piedra ya existen (vacía: «Todavía no hay ninguna acá»); falta diseñar sus habilidades (las invocaciones del sistema:
+  comun/inv-*.js).
 - [ ] **🧬 Razas** (y las marcas de las pasivas «racial / criatura / solo personajes», de abajo).
 - [ ] **👹 Creeps** — los roles y sus ideas: [`diseno-roles-creep.md`](diseno-roles-creep.md); los humanoides nuevos:
   [`creeps-humanoides.md`](creeps-humanoides.md); la auditoría de skills: [`auditoria-skills-creep.md`](auditoria-skills-creep.md).

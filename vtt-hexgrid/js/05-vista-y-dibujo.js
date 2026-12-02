@@ -243,11 +243,12 @@ function dibujarVaquitaBicho(px, py, ang, rad, z, o){
   if(abre > 0){
     const vib = o.vibra ? Math.sin(ahora * 2 * Math.PI * o.vibra) : 0;
     ctx.fillStyle = `rgba(240,235,255,${0.35 * abre})`; ctx.strokeStyle = `rgba(255,255,255,${0.4 * abre})`; ctx.lineWidth = 0.6 / z;
-    [-1, 1].forEach(l => { ctx.save(); ctx.rotate(l * (0.9 * abre + 0.22 * vib * abre)); ctx.beginPath(); ctx.ellipse(-t * 0.75, l * t * 0.15, t * 1.25 * abre, t * 0.42, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); });
+    // (hacia afuera: la punta de atrás de cada ala se aleja del medio)
+    [-1, 1].forEach(l => { ctx.save(); ctx.rotate(-l * (0.9 * abre + 0.22 * vib * abre)); ctx.beginPath(); ctx.ellipse(-t * 0.75, l * t * 0.15, t * 1.25 * abre, t * 0.42, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); });
   }
   // Los élitros (el caparazón rojo con pintitas), en dos mitades que se abren hacia los costados desde adelante.
   [-1, 1].forEach(l => {
-    ctx.save(); ctx.translate(t * 0.45, 0); ctx.rotate(l * 0.55 * abre); ctx.translate(-t * 0.45, 0);
+    ctx.save(); ctx.translate(t * 0.45, 0); ctx.rotate(-l * 0.55 * abre); ctx.translate(-t * 0.45, 0);   // (se abren hacia los costados, sin cruzarse)
     ctx.beginPath(); ctx.ellipse(-t * 0.05, 0, t, t * 0.82, 0, l > 0 ? 0 : Math.PI, l > 0 ? Math.PI : 2 * Math.PI); ctx.closePath();
     ctx.fillStyle = '#d8231b'; ctx.fill();
     ctx.strokeStyle = '#151010'; ctx.lineWidth = Math.max(0.5 / z, t * 0.07); ctx.stroke();
@@ -266,11 +267,14 @@ function vaquitaCamino(x, y, rad, u){
   const a = fase * 2.3 + Math.sin(fase * 1.3) * 0.8, r = rad * (0.62 + 0.42 * Math.sin(fase * 1.7 + 1));
   return [x + Math.cos(a) * r, y + Math.sin(a) * r * 0.9];
 }
+/* Mientras protege (dueño, 2026-12-02: «camina un poquito, frena, sacude las alas, camina un poco más… de vez en cuando muestra las alas sin volar»):
+   en una de cada dos paradas abre un poco los élitros, sacude las alas ~1 s y los vuelve a cerrar. */
 function vaquitaCaminando(x, y, rad, semilla){
   const u = performance.now() / 1000 + semilla * 3.7;
   const [px, py] = vaquitaCamino(x, y, rad, u), [ax, ay] = vaquitaCamino(x, y, rad, u - 0.35), [bx, by] = vaquitaCamino(x, y, rad, u + 0.35);
   const vel = Math.hypot(bx - ax, by - ay) / rad;
-  return {px, py, ang: Math.atan2(by - ay, bx - ax), patas: Math.min(1, vel * 4)};
+  const k = u * 0.22 + 0.12, f = k - Math.floor(k), sacude = f < 0.24 && Math.floor(k) % 2 === 0 ? Math.min(1, 1.6 * Math.sin(Math.PI * f / 0.24)) : 0;
+  return {px, py, ang: Math.atan2(by - ay, bx - ax), patas: Math.min(1, vel * 4) * (sacude ? 0.2 : 1), abre: 0.85 * sacude, vibra: sacude ? 14 : 0};
 }
 const VAQUITA_ABRE_MS = 500, VAQUITA_LENTO_MS = 1500, VAQUITA_RAPIDO_MS = 2300;
 // Dibuja la vaquita de un token (caminando, despegando o yéndose). → true si hay que seguir animando.
@@ -282,7 +286,7 @@ function vaquitaDibujarToken(id, est, x, y, rad, z){
   if(tiene){
     bichoVuelos.delete(clave); vaquitaSalidas.delete(id);
     const c = vaquitaCaminando(x, y, rad, semillaDe(id));
-    bichosPendientes.push(() => dibujarVaquitaBicho(c.px, c.py, c.ang, rad, z, {patas: c.patas}));
+    bichosPendientes.push(() => dibujarVaquitaBicho(c.px, c.py, c.ang, rad, z, {patas: c.patas, abre: c.abre, vibra: c.vibra}));
     return true;
   }
   const sal = vaquitaSalidas.get(id);
@@ -309,7 +313,16 @@ function polillaDibujarToken(id, est, x, y, rad, z){
   const tiene = polillaRevolotea(est), antes = polillaVista.get(id), clave = 'polilla:' + id;
   if(antes && !tiene){ const [px, py] = polillaPos(x, y, rad, performance.now() / 1000 + semillaDe(id)); bichoVueloEmpezar(clave, px, py, rad, semillaDe(id)); }
   polillaVista.set(id, tiene);
-  if(tiene){ bichoVuelos.delete(clave); bichosPendientes.push(() => dibujarPolillita(x, y, rad, z, semillaDe(id))); return true; }
+  if(tiene){
+    bichoVuelos.delete(clave);
+    const sem = semillaDe(id);
+    bichosPendientes.push(() => {
+      // ✨ mientras revolotea, también deja su polvito (dueño, 2026-12-02): más liviano que al irse (menos partículas, sin brillo)
+      polvoDibujar(ms => polillaPos(x, y, rad, ms / 1000 + sem), performance.now(), 90, 900, -Infinity, Infinity, rad, z, true);
+      dibujarPolillita(x, y, rad, z, sem);
+    });
+    return true;
+  }
   return bichoVueloDibujar(clave, (camino, alfa, ms, v) => {
     polillaEstela(v, ms, rad, z);
     if(alfa > 0) dibujarPolillita(x, y, rad, z, semillaDe(id), camino, alfa);
@@ -320,16 +333,19 @@ const polillaPos = (x, y, rad, u) => { const a = u * 1.7, r = rad * (1.08 + 0.16
    ~45 ms suelta una partícula donde está; la partícula se queda en el aire, cae un poquito, se corre hacia un costado y se apaga en ~1,2 s. Dos de
    cada tres son polvo celeste; la tercera, una chispita de cuatro puntas que titila. */
 function polillaEstela(v, ms, rad, z){
-  const PASO = 45, VIDA = 1200, ahora = Math.min(ms, v.dur + VIDA);
+  polvoDibujar(e => bichoVueloPos(v, e), Math.min(ms, v.dur + 1200), 45, 1200, 0, v.dur, rad, z, false);
+}
+// Las partículas: `posEn(ms)` = dónde estaba la polilla en ese momento; una cada `PASO` ms, que viven `VIDA` ms (entre `desde` y `hasta`). `liviano`: sin brillo.
+function polvoDibujar(posEn, ahora, PASO, VIDA, desde, hasta, rad, z, liviano){
   ctx.save();
-  for(let e = Math.max(0, Math.ceil((ahora - VIDA) / PASO)) * PASO; e <= Math.min(ahora, v.dur); e += PASO){
-    const k = e / PASO, edad = (ahora - e) / VIDA, h = Math.sin(k * 12.9898) * 43758.5453, rnd = h - Math.floor(h), rnd2 = (h * 7.13) - Math.floor(h * 7.13);
-    const [ex, ey] = bichoVueloPos(v, e);
+  for(let e = Math.max(desde, Math.ceil((ahora - VIDA) / PASO) * PASO); e <= Math.min(ahora, hasta); e += PASO){
+    const k = Math.round(e / PASO), edad = (ahora - e) / VIDA, h = Math.sin(k * 12.9898) * 43758.5453, rnd = h - Math.floor(h), rnd2 = (h * 7.13) - Math.floor(h * 7.13);
+    const [ex, ey] = posEn(e);
     const px = ex + (rnd - 0.5) * rad * 0.5 * edad, py = ey + (rnd2 - 0.3) * rad * 0.35 * edad + edad * edad * rad * 0.35;
     const alfa = (1 - edad) * (1 - edad);
     if(k % 3 === 0){   // chispita
       const tw = 0.55 + 0.45 * Math.sin(performance.now() / 70 + k), r = rad * 0.075 * (1 - edad * 0.5) * tw;
-      ctx.fillStyle = `rgba(255,248,215,${alfa})`; ctx.shadowColor = 'rgba(190,225,255,.95)'; ctx.shadowBlur = 8 / z;
+      ctx.fillStyle = `rgba(255,248,215,${alfa})`; if(!liviano){ ctx.shadowColor = 'rgba(190,225,255,.95)'; ctx.shadowBlur = 8 / z; }
       ctx.beginPath();
       for(let i = 0; i < 8; i++){ const a = i * Math.PI / 4, rr = i % 2 ? r * 0.28 : r; ctx.lineTo(px + Math.cos(a) * rr, py + Math.sin(a) * rr); }
       ctx.closePath(); ctx.fill();

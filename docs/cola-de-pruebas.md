@@ -4643,6 +4643,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   patitas en movimiento y frenando cada tanto (`vaquitaCaminando`); para irse se queda quieta, abre los élitros, las alas vibran despacio (~1 s),
   después rápido y despega (`vaquitaSalidas`, ~2,3 s), y recién ahí vuela hasta el borde. Las dos se dibujan encima de todo, también de los íconos
   de los estados (`bichosPendientes` / `bichosPintar`, al final del dibujo). Probado con videos de cerca.
+  **Más ajustes (dueño, 2026-12-02):** los élitros se abren hacia afuera (antes se cruzaban hacia adentro); mientras protege, en una de cada dos
+  paradas la vaquita abre un poco los élitros y sacude las alas ~1 s sin volar; la Polilla deja su polvito también mientras revolotea (más liviano,
+  sin brillo, `polvoDibujar`).
 ## En cola
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).

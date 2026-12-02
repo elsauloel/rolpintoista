@@ -52,7 +52,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
-<script src="combatiente.js?v=20261201tele9"></script>
+<script src="combatiente.js?v=20261202pas"></script>
 <script src="creep-calculo.js?v=20261202est"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261129nubes"></script>
@@ -129,13 +129,13 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="aviso-propuestas.js"></script>
 <script src="creep-editor.js"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
-<script src="pasivas.js?v=20261130rango"></script>
+<script src="pasivas.js?v=20261202pas"></script>
 <script src="skills-clase.js?v=20261201tele22"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261201p"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261127unico2"></script>
-<script src="skills-creep-base.js?v=20261202est"></script>
+<script src="skills-creep-base.js?v=20261202pas"></script>
 <script src="creeps-esenciales.js?v=20261130rango"></script>
 <script src="biblioteca.js?v=20261130orden"></script>
 <script src="editar-item.js"></script>
@@ -12394,9 +12394,11 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
     const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Nube tóxica'), h = armarHabilidadDeCreep(e.datos, 2);
     igual([h.duelo.zonaAltura, h.duelo.zonaEstado], ['ambos', {nombre: 'Veneno', stacks: 3, unaVez: true, sumaUno: true, alEmpezar: true}]);
     const N = Combatiente.NUBE_TOXICA_CREEP;
-    ok(e.datos.sp.detalle === N.detalle && e.datos.sp.ataqueTxt === N.ataqueTxt && h.detalle.startsWith(N.detalle) && h.reglas.includes(N.ataqueTxt) && !/pasar de ronda/.test(h.detalle + h.reglas));   // (la línea ⚙, en el detalle: P361)
+    // 🧹 (2026-12-01) La del catálogo va con la descripción corta (SINTESIS); N.detalle, el texto largo, queda para poner al día las copias viejas.
+    const SN = HABS_CREEP_SINTESIS['Nube tóxica'];
+    ok(e.datos.sp.detalle === SN.detalle && N.detalle.startsWith(SN.antes) && e.datos.sp.ataqueTxt === N.ataqueTxt && h.detalle.startsWith(SN.detalle) && h.reglas.includes(N.ataqueTxt) && !/pasar de ronda/.test(h.detalle + h.reglas));   // (la línea ⚙, en el detalle: P361)
     // La copia guardada en un creep (el texto de la habilidad + «⚙ Automatizado: cuesta…» con su resumen) se pone al día (una vez).
-    const juntos = h.detalle + ' ' + h.reglas.split('\n').join(' ');   // (una copia de antes de P361: la línea ⚙ pegada a la descripción)
+    const juntos = N.detalle + ' ⚙ Automatizado: ' + N.ataqueTxt + '.';   // (una copia de antes de P361 y de la síntesis: el texto largo con la línea ⚙ pegada)
     const vieja = {nombre: 'Nube tóxica', detalle: juntos.replace(N.detalle, N.detalleViejo).replace(N.ataqueTxt, N.ataqueViejo),
       duelo: {objetivo: 'zona', radio: 1, tira: 'dmgesp', contra: ['resmg'], zonaDuelo: true, zonaEstado: {nombre: 'Veneno', stacks: 3, unaVez: true, sumaUno: true}}};
     ok(/al pasar de ronda/.test(txtHab(vieja)) && Combatiente.migrarLuzSanadora([vieja]) && vieja.duelo.zonaEstado.alEmpezar && vieja.duelo.zonaAltura === 'ambos' && vieja.detalle === juntos);

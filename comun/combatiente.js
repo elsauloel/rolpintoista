@@ -150,6 +150,18 @@ const Combatiente = (() => {
       if(/^\+1 Rng \(rango\)/.test(String(p.detalle || ''))) p.detalle = RANGO_DETALLE;   // (el texto de fábrica; uno escrito a mano se respeta)
       cambiadas++;
     });
+    // 🧹 Las descripciones cortas (2026-12-01, comun/pasivas.js PASIVAS_SINTESIS): la copia que sigue con la descripción vieja (sin tocar a mano) toma la
+    // corta y el «📋 Detalle» de la de fábrica. Una vez por versión (`sintesis`). Donde no está el catálogo de pasivas (el mapa), no hace nada.
+    const SIN = typeof PASIVAS_SINTESIS !== 'undefined' ? PASIVAS_SINTESIS : null, BASE = typeof PASIVAS_BASE !== 'undefined' ? PASIVAS_BASE : null;
+    if(SIN && BASE) lista.forEach(p => {
+      const s0 = p && SIN[p.poolId];
+      if(!s0) return;
+      const ver = Number(s0.v) || 1, tiene = p.sintesis === true ? 1 : (Number(p.sintesis) || 0);
+      if(tiene >= ver) return;
+      p.sintesis = ver; cambiadas++;
+      const b = BASE.find(x => x && x.poolId === p.poolId);
+      if(b && [].concat(s0.antes).some(a => String(p.detalle || '').startsWith(a))){ p.detalle = b.detalle; p.reglas = b.reglas || ''; }
+    });
     return cambiadas;
   }
   // Lo fijo que se suma al resultado de la Iniciativa, de una lista de fuentes [{nombre, val}] (las de cada quien: FichaCalculo.iniFijo,

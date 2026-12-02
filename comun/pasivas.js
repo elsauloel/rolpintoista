@@ -30,7 +30,8 @@ const PASIVAS_BASE = [
   // 🕊 Vuela (2026-10-16, dueño: «Vuela debería ser una habilidad pasiva también… en la abeja»): da el estado Vuela, permanente.
   // Un personaje también la puede elegir, justificándola con el GM (dueño, 2026-10-17, P202); jobCosto 3 provisorio.
   {poolId: 'vuela', nombre: 'Vuela', jobCosto: 3, etiquetas: ['asalto', 'cualquiera', 'movilidad', 'criatura'], estado: 'Vuela', mods: [],
-   detalle: 'Vuela bajo: nunca toca el piso (no lo frena el terreno lento, no pisa trampas, no lo tocan las zonas del piso), pasa por encima de los tokens (al cruzar a un rival, antes le da su ataque de oportunidad), no le entran Sentado ni Rengo, y −1 a la Evasión contra disparos. ⚙ Automatizado: mientras la tenga, lleva puesto el estado Vuela. ✋ A mano: un personaje la elige justificándola en la historia con el GM.'},
+   detalle: 'Vuela bajo: nunca toca el piso y pasa por encima de los tokens.',
+   reglas: ['No lo frena el terreno lento, no pisa trampas y no lo tocan las zonas del piso.', 'Al cruzar por encima de un rival, antes le da su ataque de oportunidad.', 'No le entran Sentado ni Rengo.', '−1 a la Evasión contra disparos.', '⚙ Automatizado: mientras la tenga, lleva puesto el estado Vuela.', '✋ A mano: un personaje la elige justificándola en la historia con el GM.'].join('\n')},
   {poolId: 'robustez', nombre: 'Robustez', jobCosto: 1, etiquetas: ['cualquiera', 'tanque', 'warrior', 'aguante'],
    detalle: '+5 Hp.Max.', mods: [{stat: 'hpmax', val: 5}]},
   {poolId: 'reserva-de-poder', nombre: 'Reserva de poder', jobCosto: 1, etiquetas: ['mago', 'support', 'debuffer', 'mágico', 'recursos'],
@@ -42,7 +43,8 @@ const PASIVAS_BASE = [
   {poolId: 'voluntad-de-hierro', nombre: 'Voluntad de hierro', jobCosto: 1, etiquetas: ['tanque', 'warrior', 'resistencias'],
    detalle: '+2 a la resistencia al crowd control.', mods: [{stat: 'rescc', val: 2}]},
   {poolId: 'percepcion-aumentada', nombre: 'Percepción aumentada', jobCosto: 1, etiquetas: ['shooter', 'asalto', 'cualquiera', 'percepción'],
-   detalle: 'Tus tiradas de percepción usan un dado más alto (cada dado sube un escalón). Además, las trampas ocultas cercanas te avisan: si en tu camino quedás justo al lado de una, el movimiento se interrumpe y corresponde una tirada de percepción. Y no tenés punto ciego para el sigilo: un personaje en sigilo pegado a tu espalda también te da la tirada para descubrirlo (la casilla de atrás cuenta como zona de alerta). ⚙ Automatizado en el mapa.',
+   detalle: 'Tus tiradas de percepción usan un dado más alto, las trampas ocultas cercanas te avisan y no tenés punto ciego para el sigilo.',
+   reglas: ['El dado más alto: cada dado sube un escalón.', 'Las trampas: si en tu camino quedás justo al lado de una oculta, el movimiento se interrumpe y corresponde una tirada de percepción.', 'El sigilo: un personaje en sigilo pegado a tu espalda también te da la tirada para descubrirlo (la casilla de atrás cuenta como zona de alerta).', '⚙ Automatizado en el mapa.'].join('\n'),
    mods: [], percepcionAumentada: true},
   {poolId: 'ojo-avizor', nombre: 'Ojo avizor', jobCosto: 1, etiquetas: ['shooter', 'cualquiera', 'percepción'],
    detalle: '+2 al campo de visión (radio en hexágonos). Solo para personajes.', mods: [{stat: 'vision', val: 2}]},   // (dueño, 2026-11-11: «subile +2 al ojo avizor»; es para jugadores, no para creeps)
@@ -54,7 +56,8 @@ const PASIVAS_BASE = [
   // 🗡 Perforante (2026-10-30, dueño, P236: «hacemos como decís vos»): Perfora 2 por 1 Job, al lado de Golpe fuerte (+1 al daño). La Perfora no suma
   // daño: asegura que lastime (y que entren los efectos «si lo lastima»); por eso 2 y no 1. Da el estado Perforante (comun/estados-presets.js).
   {poolId: 'perforante', nombre: 'Perforante', jobCosto: 1, etiquetas: ['warrior', 'asalto', 'shooter', 'cuerpo a cuerpo', 'distancia', 'ataque'], estado: 'Perforante', mods: [],
-   detalle: 'Perfora 2: en cada golpe, 2 puntos del daño pasan siempre la Defensa del rival. No suma daño: asegura que lastime aunque tenga mucha armadura (y que entren los efectos «si lo lastima», como el veneno); con crítico no hace falta. Se suma a la Perfora del arma. ⚙ Automatizado: mientras la tenga, lleva puesto el estado Perforante y el mapa lo cuenta en cada golpe.'},
+   detalle: 'Perfora 2: en cada golpe, 2 puntos del daño pasan siempre la Defensa del rival.',
+   reglas: ['No suma daño: asegura que lastime aunque tenga mucha armadura (y que entren los efectos «si lo lastima», como el veneno); con crítico no hace falta.', 'Se suma a la Perfora del arma.', '⚙ Automatizado: mientras la tenga, lleva puesto el estado Perforante y el mapa lo cuenta en cada golpe.'].join('\n')},
   {poolId: 'guardia-firme', nombre: 'Guardia firme', jobCosto: 1, etiquetas: ['tanque', 'warrior', 'cuerpo a cuerpo', 'defensa'],
    detalle: '+1 Bloqueo.', mods: [{stat: 'bloqueo', val: 1}]},
   {poolId: 'espalda-de-mula', nombre: 'Espalda de mula', jobCosto: 1, etiquetas: ['cualquiera', 'carga'],
@@ -83,7 +86,8 @@ const PASIVAS_BASE = [
   // 🦅 Ojo de carancho (dueño, 2026-11-07, del boceto del L1 Sangrador nivel 4: «una pasiva general: +1 PdG contra cualquier rival con algún
   // debuff… sube la probabilidad de golpe, el stat probabilidad de golpe»). Corrección del mismo día: «a cualquier tirada que use Probabilidad de Golpe, armas y hechizos» (PdG y PdG.Esp).
   {poolId: 'ojo-de-carancho', nombre: 'Ojo de carancho', jobCosto: 1, etiquetas: ['asalto', 'debuffer', 'shooter', 'ataque'],
-   detalle: '+1 a la Probabilidad de Golpe (PdG con armas y PdG.Esp con hechizos) contra cualquier rival que tenga algún estado malo encima (Sangrado, Veneno, Rengo, Armadura rota…): el carancho huele al que está flojo. ⚙ Automatizado: el duelo lo suma solo y se ve «+1 Ojo de carancho» en la tirada.', mods: [{stat: 'ojocarancho', val: 1}]},
+   detalle: '+1 a la Probabilidad de Golpe contra cualquier rival que tenga algún estado malo encima: el carancho huele al que está flojo.',
+   reglas: ['Vale para la PdG con armas y la PdG.Esp con hechizos.', 'Estados malos: Sangrado, Veneno, Rengo, Armadura rota…', '⚙ Automatizado: el duelo lo suma solo y se ve «+1 Ojo de carancho» en la tirada.'].join('\n'), mods: [{stat: 'ojocarancho', val: 1}]},
   // 🐝 Táctica de enjambre (dueño, 2026-11-20: «tenés +1 a la pdg por cada aliado adyacente. cuesta 2 puntos de job»). Lo suma el mapa al atacar
   // (vtt-hexgrid/js/65, enjambreDeToken → Duelo.crear). Solo los ataques con arma y el PdG común, mientras tanto: P249 en docs/preguntas-abiertas.md.
   {poolId: 'tactica-de-enjambre', nombre: 'Táctica de enjambre', jobCosto: 2, etiquetas: ['warrior', 'asalto', 'cuerpo a cuerpo', 'ataque', 'en grupo'],
@@ -118,7 +122,8 @@ const PASIVAS_BASE = [
    detalle: 'Cuando un rival cae por tu golpe, el subidón te pone primero en la fila: subís 2 lugares en el orden de turnos (si ya jugaste esta ronda, al empezar la próxima). ⚙ Automatizado: lo hace el mapa del GM cuando el golpe del duelo lo deja en 0.', mods: [{stat: 'sedsangre', val: 2}]},
   // ⚔ Sed de batalla (dueño, 2026-11-05, del boceto del W1 Hachero: «sumamos Sed de batalla como pasiva, que la puedan elegir los jugadores también»).
   {poolId: 'sed-de-batalla', nombre: 'Sed de batalla', jobCosto: 1, etiquetas: ['warrior', 'asalto', 'recursos'],
-   detalle: 'Cuando un rival cae por tu golpe, el envión te devuelve el aire: ganás 3 No2, aunque pases de tu máximo (los de más no se pierden al empezar tu turno: la recarga solo sube hasta el máximo, nunca baja). ⚙ Automatizado: lo hace el mapa cuando el golpe del duelo lo deja en 0, y te avisa.', mods: [{stat: 'sedbatalla', val: 3}]},   // (2026-11-05, dueño: «más que 2 le pondría 3… puede ser superior al máximo»)
+   detalle: 'Cuando un rival cae por tu golpe, el envión te devuelve el aire: ganás 3 No2, aunque pases de tu máximo.',
+   reglas: ['Los de más no se pierden al empezar tu turno: la recarga solo sube hasta el máximo, nunca baja.', '⚙ Automatizado: lo hace el mapa cuando el golpe del duelo lo deja en 0, y te avisa.'].join('\n'), mods: [{stat: 'sedbatalla', val: 3}]},   // (2026-11-05, dueño: «más que 2 le pondría 3… puede ser superior al máximo»)
   // 🦎 Escurridizo (dueño, 2026-11-07: «vamos a crear una pasiva que sea algo parecido [al Paso atrás], pero un poco menos fuerte»): sin el +2 y pagando
   // el No2 del paso. Lo ofrece el mapa de quien esquivó (vtt-hexgrid/js/107-liviano.js).
   {poolId: 'escurridizo', nombre: 'Escurridizo', jobCosto: 1, etiquetas: ['asalto', 'cuerpo a cuerpo', 'movilidad', 'defensa'],
@@ -126,7 +131,8 @@ const PASIVAS_BASE = [
   // 💚 Manos de curandero (dueño, 2026-11-06: «una pasiva que cada cura… +1 me parece muy poco, probemos +5»; el mismo día: «+5 en curas directas o
   // individuales y +2 en curas en área y regeneraciones; y que también aplique a pergaminos y a pociones»).
   {poolId: 'manos-de-curandero', nombre: 'Manos de curandero', jobCosto: 1, etiquetas: ['support', 'curación'],
-   detalle: 'Cada cura que das cura más: +5 si es a uno solo (Sanar, Purificar, una varita o un arma que cura, una poción) y +2 a cada uno si es en área (la Oleada sanadora, un pergamino de grupo) o por turno (cada turno de Regeneración, Bálsamo, Círculo o Aura sanadora). También sobre vos. No vale para la Transfusión (no es una cura: pasa vida). ⚙ Automatizado: el duelo, el mapa y los consumibles la suman solos.', mods: [{stat: 'curamas', val: 5}, {stat: 'curamasarea', val: 2}]},
+   detalle: 'Cada cura que das cura más: +5 si es a uno solo y +2 a cada uno si es en área o por turno.',
+   reglas: ['A uno solo: Sanar, Purificar, una varita o un arma que cura, una poción.', 'En área: la Oleada sanadora, un pergamino de grupo. Por turno: cada turno de Regeneración, Bálsamo, Círculo o Aura sanadora.', 'También sobre vos.', 'No vale para la Transfusión (no es una cura: pasa vida).', '⚙ Automatizado: el duelo, el mapa y los consumibles la suman solos.'].join('\n'), mods: [{stat: 'curamas', val: 5}, {stat: 'curamasarea', val: 2}]},
   {poolId: 'manas-de-sobreviviente', nombre: 'Mañas de sobreviviente', jobCosto: 1, etiquetas: ['cualquiera', 'tanque', 'warrior', 'defensa'],
    detalle: 'Con la vida a la mitad o menos: +1 Res. crítico contra todos los Tipos. ⚙ Automatizado: el duelo lo suma al calcular el crítico, mirando tu vida en ese momento.', mods: [{stat: 'rescritmitad', val: 1}]},
   {poolId: 'contra-las-cuerdas', nombre: 'Contra las cuerdas', jobCosto: 1, etiquetas: ['cualquiera', 'tanque', 'warrior', 'defensa'],
@@ -142,10 +148,12 @@ const PASIVAS_BASE = [
      bono vale SOLO con un arma de esa familia en la mano (Combatiente.familiaDeArma / MAESTRIA_STATS): punzante = Tipo 4 cuerpo a cuerpo, cortante = Tipo 6
      cuerpo a cuerpo, hacha = Tipo 8 cuerpo a cuerpo; arco y ballesta, como los distingue el juego (la ballesta es el arma de rango con Recarga). */
   {poolId: 'maestria-armas-punzantes', nombre: 'Maestría en armas punzantes', jobCosto: 1, etiquetas: ['asalto', 'cuerpo a cuerpo', 'ataque'],
-   detalle: 'Con un arma punzante cuerpo a cuerpo (Tipo 4; no arcos, ballestas ni proyectiles): +1 al daño de cada golpe, +1 a la Probabilidad de Golpe en un ataque de oportunidad y +1 a la Probabilidad de Golpe al pegar por la espalda (se suma al +1 que ya da la espalda). ⚙ Automatizado: el daño y el ataque de oportunidad se suman solos al tirar; lo de la espalda lo suma el mapa al abrirse el duelo. Se ve en la 🔍 de Atacar y de Daño y en el cuadro del duelo. Con otra arma no suma nada.',
+   detalle: 'Con un arma punzante cuerpo a cuerpo: +1 al daño de cada golpe, y +1 a la Probabilidad de Golpe en un ataque de oportunidad y al pegar por la espalda.',
+   reglas: ['Arma punzante: Tipo 4; no arcos, ballestas ni proyectiles.', 'Lo de la espalda se suma al +1 que ya da la espalda.', 'Con otra arma no suma nada.', '⚙ Automatizado: el daño y el ataque de oportunidad se suman solos al tirar; lo de la espalda lo suma el mapa al abrirse el duelo. Se ve en la 🔍 de Atacar y de Daño y en el cuadro del duelo.'].join('\n'),
    mods: [{stat: 'dmgt4', val: 1}, {stat: 'oport4', val: 1}, {stat: 'espaldat4', val: 1}]},
   {poolId: 'maestria-armas-cortantes', nombre: 'Maestría en armas cortantes', jobCosto: 1, etiquetas: ['warrior', 'asalto', 'cuerpo a cuerpo', 'defensa', 'ataque'],
-   detalle: 'Con un arma cortante de mano (Tipo 6; no una ballesta): +1 al Parry y +1 al Bloqueo cuando parás y bloqueás con ella (no con un escudo ni con un arma de otro Tipo), y +1 a la Probabilidad de Golpe en un contraataque hecho con ella. ⚙ Automatizado: se suma solo al tirar; se ve en la 🔍 de Parry, de Bloqueo y de Atacar.',
+   detalle: 'Con un arma cortante de mano: +1 al Parry y al Bloqueo cuando parás con ella, y +1 a la Probabilidad de Golpe en un contraataque hecho con ella.',
+   reglas: ['Arma cortante: Tipo 6; no una ballesta.', 'El Parry y el Bloqueo, solo con esa arma (no con un escudo ni con un arma de otro Tipo).', '⚙ Automatizado: se suma solo al tirar; se ve en la 🔍 de Parry, de Bloqueo y de Atacar.'].join('\n'),
    mods: [{stat: 'parryt6', val: 1}, {stat: 'bloqueot6', val: 1}, {stat: 'contrat6', val: 1}]},
   {poolId: 'maestria-hachas', nombre: 'Maestría en hachas', jobCosto: 1, etiquetas: ['warrior', 'cuerpo a cuerpo', 'ataque', 'defensa'],
    detalle: 'Con un hacha (Tipo 8, cuerpo a cuerpo): el segundo ataque del turno con ella y los siguientes cuestan 2 No2 menos (6 en vez de 8), y +1 al Bloqueo cuando bloqueás con el hacha. ⚙ Automatizado: el botón Atacar ya muestra el costo rebajado desde el segundo ataque y su 🔍 dice por qué; el Bloqueo de más se ve en la 🔍 de Bloqueo.',
@@ -324,3 +332,8 @@ function pasivaParaCombatiente(datos, id){
     regenHp: Number(datos.regenHp) || 0, ...(String(datos.estado || '').trim() ? {estado: String(datos.estado).trim()} : {}), compras: 1};
 }
 
+/* 🧹 Las descripciones cortas (2026-12-01, estilo aprobado por el dueño: una o dos oraciones y el resto en «📋 Detalle», `reglas`). `antes`: cómo
+   empezaba la descripción vieja, para poner al día las copias que ya tienen guardadas los personajes, las invocaciones y los creeps sin tocar las que se
+   cambiaron a mano (Combatiente.pasivasAlDia); `v`: la versión del texto (si se corrige otra vez, se sube y se suma el comienzo anterior a `antes`). */
+const PASIVAS_SINTESIS = {"vuela": {"antes": "Vuela bajo: nunca toca el piso", "v": 1}, "percepcion-aumentada": {"antes": "Tus tiradas de percepción usan", "v": 1}, "perforante": {"antes": "Perfora 2: en cada golpe, 2 pu", "v": 1}, "ojo-de-carancho": {"antes": "+1 a la Probabilidad de Golpe ", "v": 1}, "sed-de-batalla": {"antes": "Cuando un rival cae por tu gol", "v": 1}, "manos-de-curandero": {"antes": "Cada cura que das cura más: +5", "v": 1}, "maestria-armas-punzantes": {"antes": "Con un arma punzante cuerpo a ", "v": 1}, "maestria-armas-cortantes": {"antes": "Con un arma cortante de mano (", "v": 1}};
+if(typeof window !== 'undefined') window.PASIVAS_SINTESIS = PASIVAS_SINTESIS;

@@ -4682,6 +4682,12 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   (`Combatiente.vaquitaEspanta`: estados-aplicar, ficha-acciones, inv-habilidades…) y dónde no (lo que queda a mano), y probar con clics un duelo
   con un skill o un arma que deja un estado (Veneno, Sangrado) contra alguien con la vaquita: que el cuadro del duelo lo diga («no entró: lo espantó la
   vaquita»). La animación de irse puede no verse con el duelo abierto (no es grave). También en `docs/pendientes.md` 🖥 para verlo en la compu.
+- **✅ 🔥💧 El piso de la Mina napalm, como un charco de líquido ardiendo** (dueño, 2026-12-02: «la forma parece más una nube que un líquido. El
+  Napalm es líquido, entonces quiero que la forma sea más ondulada, como el charco de agua, pero el efecto sea como de fuego, como si fuera un charco
+  de un líquido prendido fuego»). Hecho (js/50, `esNapalm` / `napalmDibujar`): la orilla es la del charco de agua (lóbulos y la onda que corre, más
+  lenta), adentro el líquido naranja oscuro con los focos y las chispas del fuego y ondas encendidas, el borde punteado de las casillas, y por la
+  orilla ondulada el anillo naranja y las lengüetas de llama (que siguen la onda). Solo la zona de la Mina napalm (por su nombre); el Muro de fuego y
+  el terreno incendiado siguen igual. Probado con un piso de napalm de 7 casillas (captura y video).
 ## En cola
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).

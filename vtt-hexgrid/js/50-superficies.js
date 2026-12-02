@@ -83,6 +83,12 @@ function superficieDibujar(el, celdas, z){
   if(nube && typeof zonaDueloExpandiendo === 'function'){ const k = zonaDueloExpandiendo(el); if(k !== null){ zonaDueloExpansionDibujar(el, celdas, nube, z, k); return {anima: true, sinBorde: true}; } }   // 💨 recién tirada, se expande (js/112)
   // ☁🔥 (2026-11-28, rendimiento) Una nube o un fuego fuera de la pantalla no se dibuja ni pide cuadros; los que se ven se animan a ~30 cuadros por
   // segundo (`pedirAnimacionLenta`, js/05) en vez de a la par de la pantalla; la nube, solo si su borde ondula (no con «reducir movimiento»).
+  // 🔥💧 El napalm (2026-12-02): un charco de líquido prendido fuego (js abajo, napalmDibujar).
+  if(esNapalm(el)){
+    if(!zonaEnPantalla(zonaForma(celdas))) return {anima: false, sinBorde: true, fuego: true};
+    napalmDibujar(celdas, z);
+    return {anima: typeof pedirAnimacionLenta === 'function' ? (pedirAnimacionLenta(), false) : true, sinBorde: true, fuego: true};
+  }
   if(nube || (esFuego(el) && !esLava(el))){
     if(!zonaEnPantalla(zonaForma(celdas))) return {anima: false, sinBorde: true, fuego: !nube};
     const lento = () => { if(typeof pedirAnimacionLenta === 'function') pedirAnimacionLenta(); else return true; return false; };
@@ -653,6 +659,80 @@ const FUEGO_BORDE = 'rgb(255,160,50)';
    máscara) y grietas finas que se ramifican con el rojo de atrás; las grietas van en su propia capa y laten en cada cuadro.
    Esa parte es fija: se pinta UNA vez por forma y zoom en un lienzo aparte (como el manchón del fuego). En cada cuadro solo se suma lo que se
    mueve: un pulso lento del brillo, burbujas que se inflan y revientan, llamitas que titilan y chispas que suben. */
+/* 🔥💧 El piso de la Mina napalm (dueño, 2026-12-02: «la forma parece más una nube que un líquido. El Napalm es líquido, entonces quiero que la forma
+   sea más ondulada, como el charco de agua, pero el efecto sea como de fuego, como si fuera un charco de un líquido prendido fuego»). La orilla es la
+   del charco (aguaForma, con la onda que corre, más lenta: es espeso); adentro, el líquido naranja oscuro con los focos y las chispas del fuego y
+   ondas que brillan; por la orilla ondulada, el anillo naranja y las lengüetas de llama del fuego, que siguen la onda. */
+function esNapalm(el){ return !!(el && el.zona && /napalm/i.test(String(el.zonaNombre || el.trampaNombre || '')) && esFuego(el)); }
+function napalmDibujar(celdas, z){
+  const forma = aguaForma(celdas), quieto = zonaQuieta(), t = quieto ? 0 : performance.now() / 1000, amp = HEX * 0.06, fase = t * 0.9;
+  const k = Math.max(0.85, Math.min(1.35, Math.sqrt(z)));
+  ctx.save();
+  aguaTrazar(forma, amp, 0, fase);
+  ctx.fillStyle = 'rgba(150,38,6,.72)'; ctx.fill();   // el líquido
+  ctx.clip();
+  ctx.globalCompositeOperation = 'lighter';
+  celdas.slice(0, 120).forEach(c => {
+    const p = hexCentro(c.col, c.fila);
+    for(let j = 0; j < 2; j++){   // focos que laten, como el fuego
+      const a = superficieAzar(c.col, c.fila, 50 + j), b = superficieAzar(c.col, c.fila, 60 + j);
+      const f = quieto ? 0.5 : (Math.sin(t * (3 + 2 * a) + b * 6.28) + Math.sin(t * (5.3 + a) + a * 9)) / 4 + 0.5;
+      const x = p.x + (a - 0.5) * HEX * 0.7, y = p.y + (b - 0.5) * HEX * 0.6, rr = HEX * (0.42 + 0.18 * f);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, rr);
+      g.addColorStop(0, `rgba(255,220,110,${(0.42 + 0.25 * f).toFixed(2)})`);
+      g.addColorStop(0.45, `rgba(255,120,30,${(0.32 + 0.15 * f).toFixed(2)})`);
+      g.addColorStop(1, 'rgba(200,40,0,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI * 2); ctx.fill();
+    }
+    if(!quieto) for(let j = 0; j < 3; j++){   // chispas que suben
+      const a = superficieAzar(c.col, c.fila, 70 + j), b = superficieAzar(c.col, c.fila, 80 + j), v = ((t * (0.35 + 0.3 * a)) + b) % 1;
+      const x = p.x + (a - 0.5) * HEX * 0.9 + Math.sin(t * 2 + a * 10) * HEX * 0.08, y = p.y + HEX * 0.35 - v * HEX * 1.1;
+      ctx.fillStyle = `rgba(255,${Math.round(170 + 60 * (1 - v))},80,${(0.85 * (1 - v)).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(x, y, Math.max(1.2 / z, HEX * 0.045 * (1 - v * 0.5)), 0, Math.PI * 2); ctx.fill();
+    }
+  });
+  // Las ondas de adentro, como en el charco, pero encendidas.
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  aguaTrazar(forma, amp * 0.8, HEX * 0.16, fase + 1.9); ctx.lineWidth = 1.6 / z; ctx.strokeStyle = 'rgba(255,190,90,.38)'; ctx.stroke();
+  aguaTrazar(forma, amp * 0.6, HEX * 0.3, fase + 3.8); ctx.lineWidth = 1.2 / z; ctx.strokeStyle = 'rgba(255,170,70,.2)'; ctx.stroke();
+  ctx.restore();
+  casillasPunteado(celdas, z, k, 'rgb(255,200,120)');   // qué casillas quema, exactas
+  // La orilla ondulada: el resplandor, el anillo y las lengüetas de llama sobre la onda.
+  const lat = quieto ? 0.5 : 0.5 + 0.5 * Math.sin(t * 3.1) * Math.sin(t * 1.7 + 1);
+  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  aguaTrazar(forma, amp, 0, fase);
+  ctx.strokeStyle = `rgba(255,110,20,${(0.2 + 0.12 * lat).toFixed(3)})`; ctx.lineWidth = 6 * k / z; ctx.stroke();
+  ctx.strokeStyle = 'rgba(240,96,24,.95)'; ctx.lineWidth = 2.4 * k / z; ctx.stroke();
+  const cuerpo = new Path2D(), punta = new Path2D(), paso = HEX * 0.2;
+  const vx0 = -vista.x / z - HEX, vy0 = -vista.y / z - HEX, vx1 = vx0 + anchoPx / z + 2 * HEX, vy1 = vy0 + altoPx / z + 2 * HEX;
+  const lengua = (pth, bx, by, nx, ny, w, L, sway) => {
+    const tx = bx + nx * L + sway, ty = by + ny * L - L * 0.38, mx = bx + nx * L * 0.5, my = by + ny * L * 0.5 - L * 0.12;
+    pth.moveTo(bx - ny * w, by + nx * w);
+    pth.quadraticCurveTo(mx - ny * w * 0.5, my + nx * w * 0.5, tx, ty);
+    pth.quadraticCurveTo(mx + ny * w * 0.5, my - nx * w * 0.5, bx + ny * w, by - nx * w);
+    pth.closePath();
+  };
+  forma.lazos.forEach(L => {
+    let prox = 0;
+    for(let i = 0; i < L.pts.length; i++){
+      if(L.s[i] < prox) continue;
+      prox = L.s[i] + paso;
+      const p = L.pts[i], n = L.nor[i], u0 = L.s[i] / L.largo;
+      const off = amp * Math.sin(Math.PI * 2 * L.ondas * u0 - fase) + amp * 0.45 * Math.sin(Math.PI * 2 * (L.ondas + 2) * u0 + fase * 0.7);
+      const bx = p[0] + n[0] * off, by = p[1] + n[1] * off;
+      if(bx < vx0 || bx > vx1 || by < vy0 || by > vy1) continue;
+      const u = superficieAzar(Math.round(p[0]), Math.round(p[1]), 90), v = superficieAzar(Math.round(p[0]), Math.round(p[1]), 91);
+      const sube = quieto ? 0.5 : 0.5 + 0.3 * Math.sin(t * (4 + 3 * u) + v * 6.28) + 0.2 * Math.sin(t * (7.3 + 2 * v) + u * 9);
+      const Lg = HEX * (0.16 + 0.26 * v) * (0.45 + 0.75 * sube), w = HEX * (0.07 + 0.035 * u), sway = quieto ? 0 : Math.sin(t * 2.3 + u * 7) * Lg * 0.2;
+      lengua(cuerpo, bx, by, n[0], n[1], w, Lg, sway);
+      lengua(punta, bx + n[0] * Lg * 0.3, by + n[1] * Lg * 0.3 - Lg * 0.1, n[0], n[1], w * 0.5, Lg * 0.66, sway * 0.7);
+    }
+  });
+  ctx.fillStyle = 'rgba(255,112,26,.92)'; ctx.fill(cuerpo);
+  ctx.fillStyle = 'rgba(255,226,102,.92)'; ctx.fill(punta);
+  ctx.restore();
+}
 function esLava(el){ return !!(el && el.zona && /lava/i.test(String(el.zonaNombre || '')) && esFuego(el)); }
 // La orilla de la forma (o una línea corrida `adentro` hacia la lava), en el contexto `g`, sin onda (la lava es espesa: no ondula).
 function lavaTrazar(g, forma, adentro){

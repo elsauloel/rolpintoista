@@ -4067,8 +4067,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **✅ 🧪 Probar con clics: el Golpe de suerte sobre un daño propio sin aplicar y sobre una tirada de habilidad** (Enyetar C, 2026-11-27; probado 2026-12-02: desde la fila, «¿Es el turno de…?» → 2 SP; el daño del cuchillo (10, se quedó con el mejor), el daño del Rayo Mágico (6 → 8) y el PdG.Esp del Rayo que había errado (2 contra 4 → 6: pegó).
 - **⬜ en cola (mitad probada) — 🧪 Probar con clics: Enyetar el daño de una habilidad** (Enyetar C, 2026-11-27; ✅ 2026-12-02 el del Rayo Mágico, llamándolo directo: repitió el 1d4 y se quedó con el peor, con su 🐈; falta el arco con el «+1 dado» y desde la lista de un jugador con Enyetar contra un creep): un Rayo mágico, y el de un arco con el «+1 dado» del
   primer disparo.
-- **⬜ en cola — 🧪 Probar con clics: una tirada con «÷2» repetida en el mapa** (Enyetar C, 2026-11-27): Pajaritos, Lisiado… (en las pruebas
-  automáticas ya está).
+- **✅ 🧪 Probar con clics: una tirada con «÷2» repetida en el mapa** (Enyetar C, 2026-11-27): Pajaritos, Lisiado… (en las pruebas
+  automáticas ya está). Probado 2026-12-02: Blanco J1 con Pajaritos, PdG «1d6 ÷2» (6 → 3); Golpe de suerte desde la fila (2 SP): el dado nuevo salió 3 y
+  quedó 1 con la mitad («3 y 1 → queda 3», la mejor).
 - **⬜ en cola — 💥 Shockwave de la lista de clase muestra el texto viejo** (visto por Claude, 2026-11-27, al probar el Estandarte): al agregarlo a
   una ficha desde «+ Habilidad → De clase» sale «(Sin auditar) SP 4. Onda expansiva…» en vez de la descripción auditada. Revisar de dónde sale.
 - **⬜ en cola — 🧪 Probar con clics: el relojito ⏳ con orden de turnos** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»): una zona que cuenta los turnos de quien la puso (baja al empezar su turno) y el ⏭ Pasar de ronda. Ver `docs/pruebas-en-el-mapa.md`.

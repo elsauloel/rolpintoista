@@ -4043,6 +4043,12 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   antes (lo decide la mesa). vtt-hexgrid/js/25 (`impulsoEnDuelo`), js/137, comun/duelo.js (`PAUSA_TIPOS.impulso`). Probado con clics: Blanco J1 con
   Manos Ligeras pega 3 contra 2 → 5 (el aviso «usó el Anillo de Manos Ligeras en su PdG: 3 → queda 5»), y perdiendo 3 contra 5 → 5 a 5: gana el
   Warrior por el empate. El botón se va de la fila apenas se usa.
+  **Ajustes del dueño (2026-12-02):** (1) «quiero que sea +4, si es solo una vez por combate»: el catálogo pasa a +4 y las copias de fábrica con el +2
+  viejo que ya tienen personajes o creeps pasan solas a +4 al empezar el próximo combate (`impulsoAlDia`; un número cambiado a mano queda). (2) «que el
+  botón solo aparezca cuando la tirada viene al caso»: en la fila, solo el anillo del atributo de esa tirada (en PdG contra Evasión, el de Constitución no
+  sale); con varios anillos se miran todos. (3) El hover del botón dice de dónde viene: «💍 Del Anillo de Manos Ligeras: una vez por combate, +4 a una
+  tirada de Destreza…» (también el botón flotante). Probado con clics: Blanco J1 con Piel de Roble y Manos Ligeras viejos (+2) → los dos a +4 (estado e
+  ítem); en el duelo solo aparece Manos Ligeras, PdG 2 → 6 contra 4, Piel de Roble queda sin usar.
 - **⬜ en cola — 😈 Enyetar / Moneda: lo que decidió el dueño en la P368 (2026-11-27)**: (1) «sí, se puede deshacer mientras están tirando los
   efectos»: las tiradas de un duelo que ya aplicó el daño y está tirando los efectos también aparecen (con «↩», deshaciendo). (2) «la tirada de elemento
   y del Orbe salvaje también»: el 🔥 1d6 de elemento del arma y el d6 del Orbe salvaje entran en la lista como tiradas aparte. (3) «la moneda de reroll lo

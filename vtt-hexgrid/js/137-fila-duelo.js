@@ -49,15 +49,18 @@ function dueloOpcionesFila(d){
   // 💍 Los anillos de impulso (P365 6, 2026-12-02): igual que la Polilla, +N a tu tirada del duelo (js/25).
   lados.forEach(lado => {
     const t = tokDe(lado);
-    if(!filaManejo(t) || typeof impulsoActivo !== 'function') return;
-    const a = impulsoActivo(t);
-    if(!a) return;
+    if(!filaManejo(t) || typeof impulsoTodos !== 'function') return;
     const s = Duelo.tiradaSumable(d, lado);
     if(!s || !Duelo.parListo(d, s.campo)) return;
-    const n = Math.max(1, num(a.e.impulsoVal) || 2), info = impulsoInfo(a.e), de = impulsoAttrDeTirada(d, s.campo, s.etq);
-    const ajeno = de && de !== a.e.impulso;
-    ops.push({clave: 'impulso', icono: info.icono, txt: info.nombre, sub: `+${fmt(n)} a tu ${s.etq} (${fmt(s.total)})${ajeno ? ' · no es de ' + (FichaCalculo.STAT_LABEL[a.e.impulso] || a.e.impulso) : ''}`,
-      titulo: `${a.e.nombre}: +${fmt(n)} a esa tirada, una vez por combate; el duelo se vuelve a resolver (quien lo usa pierde los empates)`, lado, campo: s.campo, etq: s.etq, tokenId: d[lado].tokenId});
+    impulsoTodos(t).forEach(a => {
+    // Solo cuando la tirada viene al caso (dueño, 2026-12-02: «si la tirada es de probabilidad de golpe contra evasión, el botón del anillo de
+    // constitución no debe aparecer»): la tirada tiene que ser del atributo del anillo.
+    if(impulsoAttrDeTirada(d, s.campo, s.etq) !== a.e.impulso) return;   // (dentro del forEach de los anillos)
+    const n = Math.max(1, num(a.e.impulsoVal) || 2), info = impulsoInfo(a.e), attr = impulsoAttrNombre(a.e.impulso);
+    ops.push({clave: 'impulso', icono: info.icono, txt: info.nombre, sub: `+${fmt(n)} a tu ${s.etq} (${fmt(s.total)})`,
+      titulo: `💍 Del Anillo de ${info.nombre}: una vez por combate, +${fmt(n)} a una tirada de ${attr}. El duelo se vuelve a resolver (quien lo usa pierde los empates).`,
+      lado, campo: s.campo, etq: s.etq, tokenId: d[lado].tokenId, estadoId: a.e.id});
+    });
   });
   const mios = [...tokens.entries()].filter(([, t]) => filaManejo(t) && !filaResumen(t).muerto);
   // 😈 Enyetar: la tirada de un enemigo a tu alcance y a la vista, si te alcanza el SP.
@@ -139,7 +142,7 @@ async function dueloUsarFila(d, o){
     return true;
   }
   if(o.clave === 'impulso'){
-    const t = tokens.get(o.tokenId), a = t && impulsoActivo(t);
+    const t = tokens.get(o.tokenId), a = t && impulsoActivo(t, o.estadoId);
     if(!a) return false;
     if(!(await impulsoConfirmar(a, o.etq, impulsoAttrDeTirada(d, o.campo, o.etq)))) return false;
     if(!(await pausar({tipo: 'impulso', lado: o.lado, campo: o.campo, por: o.tokenId, porNombre: nombreDe(t), a: o.tokenId, aNombre: nombreDe(t)}))){ toast('💍 Esa tirada ya no se puede cambiar'); return false; }

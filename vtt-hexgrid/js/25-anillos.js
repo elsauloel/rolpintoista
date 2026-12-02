@@ -8,8 +8,26 @@
    · Durante: **Armadura indestructible** (`absorbearmadura`): la primera Armadura rota que le llega en el combate se absorbe (`absorbeUsada`).
    · Al terminar: se sacan esos estados (`anillo: true`) y se liberan las marcas (también la Primera sangre del duelo, js/13).
    Todo se cuenta en la Crónica. Los personajes, con `editarPersonajeMapa`; los creeps, con `modificarCreep`. */
-const ANILLO_ATRIB = {impulsofue: {nombre: 'Fuerza del Toro', attr: 'fue', icono: '🐂'}, impulsodes: {nombre: 'Manos Ligeras', attr: 'des', icono: '🪶'},
-  impulsoesp: {nombre: 'Clarividencia', attr: 'esp', icono: '🔮'}, impulsocon: {nombre: 'Piel de Roble', attr: 'con', icono: '🌳'}};
+const ANILLO_ATRIB = {impulsofue: {nombre: 'Fuerza del Toro', attr: 'fue', icono: '🐂', cat: 'anillo-comun-anillo-de-fuerza-del-toro'},
+  impulsodes: {nombre: 'Manos Ligeras', attr: 'des', icono: '🪶', cat: 'anillo-comun-anillo-de-manos-ligeras'},
+  impulsoesp: {nombre: 'Clarividencia', attr: 'esp', icono: '🔮', cat: 'anillo-comun-anillo-de-clarividencia'},
+  impulsocon: {nombre: 'Piel de Roble', attr: 'con', icono: '🌳', cat: 'anillo-comun-anillo-de-piel-de-roble'}};
+/* 💍 +2 → +4 (dueño, 2026-12-02: «quiero que sea +4, si es solo una vez por combate»). Las copias de fábrica que ya tenían los personajes (y los
+   creeps) con el +2 viejo pasan solas a +4 al empezar el próximo combate; un anillo con otro número (cambiado a mano) queda como está. */
+const IMPULSO_VIEJO = 2, IMPULSO_NUEVO = 4;
+function impulsoAlDia(items){
+  let suma = 0;
+  (items || []).forEach(i => {
+    const a = i && Object.entries(ANILLO_ATRIB).find(([, x]) => x.cat === i.id);
+    if(!a) return;
+    const m = (i.mods || []).find(x => x && x.stat === a[0] && num(x.val) === IMPULSO_VIEJO);
+    if(!m) return;
+    m.val = IMPULSO_NUEVO;
+    if(i.detalle) i.detalle = String(i.detalle).replace(/\+2 a tu última tirada/, '+4 a una tirada');
+    if(i.equipado !== false) suma += IMPULSO_NUEVO - IMPULSO_VIEJO;
+  });
+  return suma;
+}
 const anillosTrabajando = new Set();
 const anillosRota = new Map();   // tokenId → stacks de Armadura rota vistos
 let anillosModo = null;
@@ -74,8 +92,9 @@ async function anillosEmpezar(id, t, d){
         vaquita: true, vaquitaAnillo: true, detalle: 'Del anillo: el primer estado malo que te pone otro en este combate no entra, y la vaquita se va volando. Vuelve en el próximo combate.'});
         lineas.push('Vaquita de San Antonio: espanta el primer estado malo del combate'); }
       Object.entries(ANILLO_ATRIB).forEach(([st, a]) => {
-        if(d.v(st) > 0){ lista.push({id: anillosId(), nombre: a.nombre, polaridad: 'buff', activo: true, permanente: true, anillo: true, impulso: a.attr, impulsoVal: d.v(st),
-          detalle: `Una vez en este combate: +${d.v(st)} a tu última tirada de ${(typeof FichaCalculo !== 'undefined' && FichaCalculo.STAT_LABEL[a.attr]) || a.attr} (el botón ${a.icono}, como la Polilla).`}); lineas.push(`${a.nombre}: +${d.v(st)} una vez`); }
+        const extra = impulsoAlDia([...(obj.inventario || []), ...(obj.equipo || [])].filter(i => i && i.id === a.cat)), v = d.v(st) + extra;
+        if(v > 0){ lista.push({id: anillosId(), nombre: a.nombre, polaridad: 'buff', activo: true, permanente: true, anillo: true, impulso: a.attr, impulsoVal: v,
+          detalle: `Una vez en este combate, del Anillo de ${a.nombre}: +${v} a una tirada de ${(typeof FichaCalculo !== 'undefined' && FichaCalculo.STAT_LABEL[a.attr]) || a.attr} (el botón ${a.icono}, como la Polilla).`}); lineas.push(`${a.nombre}: +${v} una vez`); }
       });
       return true;
     });
@@ -293,12 +312,16 @@ async function autoRepararAlTerminar(){
 /* El botón de los anillos de atributo (como la Polilla mística, js/02): con un estado `impulso` activo en tu personaje, un botón abajo a la izquierda
    suma su +N a tu última tirada; si esa tirada no es de ese atributo (ni de algo que sale de él), pregunta antes (lo decide la mesa). Se gasta. */
 const impulsoGastados = new Set();
-function impulsoActivo(t){
+// Todos los anillos de impulso activos de ese personaje (puede tener más de uno), sin los recién usados (el resumen tarda unos segundos).
+function impulsoTodos(t){
   t = t || miTokenPrincipal();
-  if(!t) return null;
+  if(!t) return [];
   const est = (((fichasPub.get(t.fichaId) || {}).resumen || {}).estados || []);
-  const i = est.findIndex(e => e && e.activo !== false && e.impulso && !impulsoGastados.has(e.id));   // (recién usado: el resumen tarda unos segundos)
-  return i < 0 ? null : {t, i, e: est[i]};
+  return est.map((e, i) => ({t, i, e})).filter(x => x.e && x.e.activo !== false && x.e.impulso && !impulsoGastados.has(x.e.id));
+}
+function impulsoActivo(t, id){
+  const l = impulsoTodos(t);
+  return (id ? l.find(x => x.e.id === id) : l[0]) || null;
 }
 function impulsoEsDelAtributo(origen, attr){
   const o = String(origen || '').toLowerCase();
@@ -319,6 +342,7 @@ function renderImpulsoBoton(){
     document.body.appendChild(b);
   }
   const n = Math.max(1, num(a.e.impulsoVal) || 2);
+  b.title = `💍 Del Anillo de ${info.nombre}: una vez por combate, +${n} a una tirada de ${impulsoAttrNombre(a.e.impulso)}`;
   b.innerHTML = `<div>${info.icono} ${esc(info.nombre)}</div><small style="display:block;font-weight:500;font-size:11px;opacity:.9">${mesaMiUltima ? `+${n} a tu última tirada: ${esc(mesaMiUltima.origen)} (${fmt(num(mesaMiUltima.total))})` : 'todavía no hiciste ninguna tirada'}</small>`;
   if(typeof Flotantes !== 'undefined') Flotantes.apilar();   // la Polilla, este y la moneda, uno arriba del otro (comun/flotantes.js)
 }
@@ -327,13 +351,14 @@ function renderImpulsoBoton(){
    (PdG.Esp, Ef.Esp, Res.Con…); si no, el PdG sale de la Destreza, la Fuerza del golpe y el Bloqueo de la Fuerza y la Evasión de la Agilidad. */
 function impulsoAttrDeTirada(d, campo, etq){
   const e = String(etq || '');
+  if(/Res\.|Resist|\bCon\b|Constituci/i.test(e)) return 'con';   // (las resistencias salen de la Constitución: Res.Esp, Res.CC)
   if(/Esp\b|Especial/i.test(e)) return 'esp';
-  if(/\bCon\b|Constituci|Res\.CC/i.test(e)) return 'con';
   if(/\bDes\b|Destreza/i.test(e)) return 'des';
   if(/\bFue\b|Fuerza/i.test(e)) return 'fue';
   if(/\bAgi\b|Agilidad|Evasi|Esquiv/i.test(e)) return 'agl';
   return {pdg: 'des', fuerza: 'fue', bloqueo: 'fue', eva: 'agl'}[campo] || '';
 }
+const impulsoAttrNombre = at => ((FichaCalculo.GRUPOS || []).find(g => g.id === at) || {}).full || FichaCalculo.STAT_LABEL[at] || at;
 const impulsoInfo = e => Object.values(ANILLO_ATRIB).find(x => x.attr === e.impulso) || {icono: '💍', nombre: e.nombre};
 // Si esa tirada no es del atributo del anillo, pregunta antes (lo decide la mesa). → true si se suma.
 async function impulsoConfirmar(a, etq, deAttr){
@@ -374,12 +399,14 @@ async function impulsoDueloDe(t){
   return s ? {d, lado, s, otro: lado === 'atacante' ? d.defensor : d.atacante} : null;
 }
 async function usarImpulso(){
-  const a = impulsoActivo();
+  let a = impulsoActivo();
   if(!a) return;
   let x = null;
   try{ x = await impulsoDueloDe(a.t); }catch(err){ console.error('El anillo: no se pudo ver el duelo', err); }
   if(x){
-    if(!(await impulsoConfirmar(a, x.s.etq, impulsoAttrDeTirada(x.d, x.s.campo, x.s.etq)))) return;
+    const de = impulsoAttrDeTirada(x.d, x.s.campo, x.s.etq), mejor = impulsoTodos(a.t).find(y => y.e.impulso === de);   // con varios anillos, el que viene al caso
+    if(mejor) a = mejor;
+    if(!(await impulsoConfirmar(a, x.s.etq, de))) return;
     if(await impulsoEnDuelo(a, x.d, x.lado, x.otro, false)) return;
   }
   if(!mesaMiUltima){ toast('Todavía no hiciste ninguna tirada para sumarle el bono'); return; }

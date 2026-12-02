@@ -4082,13 +4082,18 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   `relojDe` al leer los elementos (js/07), así que lo que ponía un jugador (o el GM eligiendo «al empezar el turno de…») contaba por ronda aunque se
   guardaba bien. Con eso: Blanco J1 pone una forma de 2 en su turno (orden: J1, Warrior) → pasar de ronda no la cambia, baja a 1 al empezar su turno
   en la ronda 2 y se va al empezar su turno en la ronda 3, sin mostrar 0. Ver `docs/pruebas-en-el-mapa.md`.
-- **⬜ en cola (sigue, pedido del dueño 2026-12-02) — 💎 Piedras de clase: el costo nuevo de clases y skills** (dueño: «con mi equipo le decimos piedra de
+- **✅ 💎 Piedras de clase: el costo nuevo de clases y skills** (hecho 2026-12-02) (dueño: «con mi equipo le decimos piedra de
   clase a cuando desbloqueas una clase, compras una piedra. Cuando uno se crea un personaje, la primera piedra de clase te cuesta 0. Después por cada
   clase que ya tengas, por cada piedra, comprar una clase nueva te cuesta 1 punto. Entonces cuando tenés una clase te cuesta 1, cuando tenés 2 clases te
   cuesta 2 y así. Cualquier skill de una piedra que tengas te cuesta 1, cualquier skill custom o no custom te cuesta 2. Comprar una skill que es de otra
   clase cuenta como custom, así que si vos te compras 3 skills de Warrior y después te compras la piedra de Warrior, no hay ninguna devolución, eso damos
   marcha atrás»). Revisar cómo se cobra hoy (Job, `HAB_JOB_CLASE` / `HAB_JOB_CUSTOM`, el asistente de personaje nuevo, «+ Habilidad → De clase») y
   aplicarlo: la piedra N cuesta N−1 (la primera, 0); skill de una piedra que tenés, 1; custom o de otra clase, 2; sin devolución al comprar la piedra después.
+  **Hecho (2026-12-02):** `ClasesPj.costoPiedra` (la extra número k cuesta k), `jobDesbloqueos` (1 + 2 + … + k), al sacar una se devuelve lo de la más
+  cara; cada skill de clase guarda lo que costó al comprarla (`jobCompra`, `ClasesPj.congelar`: al agregarla, antes de comprar una piedra y, a las de
+  antes, al abrir la ficha; sin clase principal no se fija nada); la «piedra por cantidad» (el cartel y el deshacer solo) quedó apagada. Probado con
+  clics en la ficha de Blanco J1 (Tanque): 3 de Warrior a 2 c/u → la piedra de Warrior por 1 (siguen a 2: «la compraste cuando Warrior no era tuya») →
+  la cuarta de Warrior, 1 → la piedra de Support por 2 → «+ Desbloquear otra clase · 3 de Job».
 - **✅ 🧪 Probar con clics: el relojito ⏳ en una trampa de un jugador con turnos** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`. Probado 2026-12-02 (con el arreglo de `relojModo`/`relojDe`): una trampa de Blanco J1 de 2 → 1 al empezar su turno en la ronda 2, se fue al empezar su turno en la ronda 3, sin 0.
 - **⬜ en cola — 🧪 Probar con clics: el relojito ⏳ en los portales y el Acelerador** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola — 🧪 Probar con clics: la niebla de guerra tapa el relojito ⏳** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.

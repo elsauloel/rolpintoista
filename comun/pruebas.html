@@ -63,7 +63,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="estados-aplicar.js?v=20261126tope"></script>
 <script src="estado-corto.js?v=20261201h"></script>
 <script src="recibidos.js?v=20261201ze"></script>
-<script src="dar-jugador.js?v=20261201zj"></script>
+<script src="dar-jugador.js?v=20261202piedra"></script>
 <script src="tokens-auto.js"></script>
 <script src="creeps-mapas.js?v=20261105sync"></script>
 <script src="paso-a-paso.js"></script>
@@ -125,14 +125,14 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-lupa.js?v=20261127unico2"></script>
 <script src="escapados.js"></script>
 <script src="combate-fin.js"></script>
-<script src="grupo-botin.js?v=20261202polilla"></script>
+<script src="grupo-botin.js?v=20261202piedra"></script>
 <script src="aviso-propuestas.js"></script>
 <script src="creep-editor.js"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261202copias"></script>
 <script src="skills-clase.js?v=20261201tele22"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
-<script src="clases-personaje.js?v=20261201p"></script>
+<script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261127unico2"></script>
 <script src="skills-creep-base.js?v=20261202copias"></script>
@@ -3347,7 +3347,7 @@ prueba('💀 Un creep que cae por cualquier camino (P270, 2026-11-23): Combatien
 prueba('💀 GM Tools, el mapa, la ficha suelta y la Botonera nueva usan el mismo corte al caer (P270, 2026-11-23)', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js'), m09 = await leer('vtt-hexgrid/js/09-colocar-y-panel.js');
-  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=20261201zj');
+  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=20261202piedra');
   cierto(/function renderAll\(\)\{\s*if\(typeof gmCaidasRevisar === 'function'\) gmCaidasRevisar\(\);/.test(g01), 'renderAll de GM Tools mira las caídas');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', antes\)/.test(g11) && /gmCaidasRevisar\(\);   \/\/ 💀 por si/.test(g11) && /mesaLinea\(txt, 'recordatorio'\)/.test(g11), 'GM Tools: el corte común, en el guardado y con la línea de la Mesa');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', hpAntes\)/.test(m09), 'modificarCreep del mapa');
@@ -12016,7 +12016,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const narr = await mundo({ini: {...ini, movidos: {}}, tokens, modo: 'narrativo'});
     igual([await narr.quietoAvisoHab('biz', {nombre: 'Dash', dashMapa: {}}), narr.preguntas.length], [true, 0]);
     // Los tres lugares que lo llaman, antes de cobrar: la Botonera (habilidad y Varita del blink), la invocación y las Acciones del creep.
-    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261201zj', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=20261201zj', {cache: 'no-store'})).text();
+    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261202piedra', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=20261201zj', {cache: 'no-store'})).text();
     cierto((t11.match(/quietoAvisoHab\(/g) || []).length === 3 && /quietoAvisoHab\(e\[0\], h\)/.test(t12));
   });
   prueba('en el mapa (js/126): deshacer el primer movimiento de la ronda lo desanota; si ya se había movido antes, no', async () => {
@@ -12140,7 +12140,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     ini.movidos.j1 = [2];
     igual(m.quietoNoSumaTxt('j1', tokens.get('j1'), m.quietoFiltroAtaque(ballesta)), '🎯 Puntería certera +2: no suma — se movió en esta ronda · 🎯 Apuntada +2: no suma — se movió en esta ronda');
     // Lo usan js/13 (el cuadro) y js/11 (la 🔍); el cuadro del duelo lo muestra (comun/duelo.js).
-    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261201zj', {cache: 'no-store'})).text();
+    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261202piedra', {cache: 'no-store'})).text();
     cierto(/quietoNoSumaTxt\(mio\.id, mio, quietoFiltroAtaque\(ataque\)\)/.test(t13) && /quietoLupaHtml\(id/.test(t11));
   });
 })();
@@ -14215,15 +14215,16 @@ grupo('🧑 La clase del personaje: principal de la lista, desbloqueadas a 2 de 
     ClasesPj.elegir(a, '_otra'); igual([a.claseId, a.clase, ClasesPj.nombrePrincipal(a)], ['_otra', '', 'Otra']);
     a.clase = 'Summoner'; igual(ClasesPj.nombrePrincipal(a), 'Summoner');
   });
-  prueba('desbloquear: 2 de Job cada una, sin repetir ni la principal; sacar devuelve', () => {
+  prueba('desbloquear (💎 piedras, 2026-12-02): la extra número k cuesta k (1 + 2 = 3), sin repetir ni la principal; sacar devuelve lo de la más cara', () => {
     const m = {claseId: 'asalto', clase: 'Asalto'};
     cierto(ClasesPj.desbloquear(m, 'support') && ClasesPj.desbloquear(m, 'shooter'));
     cierto(!ClasesPj.desbloquear(m, 'support') && !ClasesPj.desbloquear(m, 'asalto') && !ClasesPj.desbloquear(m, 'miscelaneas'));
-    igual([ClasesPj.extras(m), ClasesPj.jobDesbloqueos(m)], [['support', 'shooter'], 4]);
+    igual([ClasesPj.extras(m), ClasesPj.jobDesbloqueos(m), ClasesPj.costoPiedra(m), ClasesPj.devuelveSacar(m)], [['support', 'shooter'], 3, 3, 2]);
     cierto(ClasesPj.esSuya(m, 'asalto') && ClasesPj.esSuya(m, 'shooter') && !ClasesPj.esSuya(m, 'mago'));
-    cierto(ClasesPj.sacar(m, 'shooter')); igual(ClasesPj.jobDesbloqueos(m), 2);
+    cierto(ClasesPj.sacar(m, 'shooter')); igual([ClasesPj.jobDesbloqueos(m), ClasesPj.costoPiedra(m)], [1, 2]);
+    igual([0, 1, 2, 3, 4].map(k => ClasesPj.jobDesbloqueos({claseId: 'asalto', clasesExtra: ['support', 'shooter', 'mago', 'tanque'].slice(0, k)})), [0, 1, 3, 6, 10]);
   });
-  prueba('si la nueva principal estaba desbloqueada, deja de contarse (se devuelven los 2)', () => {
+  prueba('si la nueva principal estaba desbloqueada, deja de contarse (se devuelve su piedra)', () => {
     const m = {claseId: 'asalto', clase: 'Asalto', clasesExtra: ['support']};
     ClasesPj.elegir(m, 'support'); igual([m.claseId, ClasesPj.extras(m), ClasesPj.jobDesbloqueos(m)], ['support', [], 0]);
   });
@@ -14266,19 +14267,25 @@ grupo('💼 El Job de una habilidad según la clase: tuya o desbloqueada 1, otra
     igual(ClasesPj.jobHabTxt(asalto, skill('asalto')).texto, '1 punto · es de tu clase');
     igual(ClasesPj.jobHabTxt(asalto, skill('support')).texto, '1 punto · es de Support, que desbloqueaste');
   });
-  prueba('🔓 La piedra por cantidad (2026-12-01): con 2 de otra clase se ofrece (empata), con 3 ahorra; la del cartel se deshace al quedar 1; la manual, no', () => {
-    const tanque = () => ({claseId: 'tanque', clase: 'Tanque', clasesExtra: []});
+  prueba('🔓 La piedra por cantidad: apagada (dueño, 2026-12-02, «eso damos marcha atrás»): no se ofrece ni se deshace sola', () => {
+    const m = {claseId: 'tanque', clase: 'Tanque', clasesExtra: ['warrior'], clasesPorCantidad: ['warrior']};
     const w = i => ({habClaseId: CLASES_SKILLS.find(x => x.id === 'warrior').habilidades[i].id, habClase: 'Warrior', job: true, jobCosto: 1});
-    const m = tanque();
-    igual([ClasesPj.piedraSugerir(m, [w(0)], 'warrior'), ClasesPj.piedraSugerir(m, [w(0), w(1)], 'warrior'), ClasesPj.piedraSugerir(m, [w(0), w(1), w(2)], 'warrior')],
-      [null, {n: 2, sin: 4, con: 4}, {n: 3, sin: 6, con: 5}]);
-    igual([ClasesPj.piedraSugerir(m, [w(0), w(1)], 'tanque'), ClasesPj.piedraSugerir({claseId: ''}, [w(0), w(1)], 'warrior')], [null, null]);   // la suya; sin clase elegida
-    cierto(ClasesPj.piedraDesbloquear(m, 'warrior'));
-    igual([m.clasesExtra, m.clasesPorCantidad, ClasesPj.piedraSugerir(m, [w(0), w(1)], 'warrior')], [['warrior'], ['warrior'], null]);
-    igual(ClasesPj.piedraDeshacer(m, [w(0), w(1)]), []);
-    igual([ClasesPj.piedraDeshacer(m, [w(0)]), m.clasesExtra, m.clasesPorCantidad], [['warrior'], [], []]);
-    const manual = {...tanque(), clasesExtra: ['warrior']};   // desbloqueada a mano: se queda
-    igual([ClasesPj.piedraDeshacer(manual, []), manual.clasesExtra], [[], ['warrior']]);
+    igual([ClasesPj.piedraSugerir({claseId: 'tanque'}, [w(0), w(1), w(2)], 'warrior'), ClasesPj.piedraDeshacer(m, []), m.clasesExtra], [null, [], ['warrior']]);
+  });
+  prueba('💎 Sin devolución (2026-12-02): 3 de Warrior compradas siendo Tanque quedan a 2 después de comprar la piedra de Warrior; la próxima, a 1', () => {
+    const m = {claseId: 'tanque', clase: 'Tanque', clasesExtra: []};
+    const w = i => ({habClaseId: CLASES_SKILLS.find(x => x.id === 'warrior').habilidades[i].id, habClase: 'Warrior', job: true, jobCosto: 1});
+    const t0 = {habClaseId: CLASES_SKILLS.find(x => x.id === 'tanque').habilidades[0].id, habClase: 'Tanque', job: true, jobCosto: 1};
+    const habs = [w(0), w(1), w(2), t0];
+    igual([ClasesPj.congelar(m, habs), habs.map(h => h.jobCompra)], [4, [2, 2, 2, 1]]);
+    cierto(ClasesPj.desbloquear(m, 'warrior'));
+    const nueva = w(3);
+    igual([...habs, nueva].map(h => ClasesPj.jobHab(m, h).costo), [2, 2, 2, 1, 1]);
+    igual([ClasesPj.jobHab(m, habs[0]).motivo, ClasesPj.jobHabTxt(m, habs[0]).texto], ['comprada', '2 puntos · la compraste cuando Warrior no era tuya (desbloquear la piedra después no la abarata)']);
+    igual(ClasesPj.congelar(m, [nueva]), 1); igual(nueva.jobCompra, 1);
+    // sin clase principal no se fija nada (todas a 2 hasta elegirla); puesto a mano, tampoco
+    const sin = [w(0)], aMano = [{...w(1), jobCostoAMano: true}];
+    igual([ClasesPj.congelar({claseId: ''}, sin), sin[0].jobCompra, ClasesPj.congelar(m, aMano)], [0, undefined, 0]);
   });
   prueba('FichaLupa.jobCostoDe con el personaje: la habilidad de clase sigue a la clase; sin el personaje, lo guardado; las pasivas, como siempre', () => {
     igual([FichaLupa.jobCostoDe(skill('mago'), asalto), FichaLupa.jobCostoDe(skill('mago')), FichaLupa.jobCostoDe({nombre: 'Callo', jobCosto: 1, compras: 2}, asalto)], [2, 1, 3]);

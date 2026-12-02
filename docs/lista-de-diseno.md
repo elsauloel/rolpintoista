@@ -25,6 +25,10 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     (p. ej. Bizzante: clase Asalto, nombre «Asalto ligero / Apicultor»).
   - **Costo de Job:** las habilidades de tu clase principal cuestan 1; las de otra clase, 2. **Desbloquear una segunda clase cuesta 2 de Job**, y
     desde ahí sus habilidades cuestan 1. (Hoy está programado distinto: cualquier habilidad del pool cuesta 1 y solo las propias 2.)
+  - **💎 Piedras de clase (dueño, 2026-12-02, reemplaza lo de arriba y la «piedra por cantidad»):** la primera piedra (la clase principal, al crear el
+    personaje) cuesta 0; cada piedra nueva cuesta tantos puntos como piedras ya tengas (con 1 → 1, con 2 → 2…). Skill de una piedra que tenés: 1; custom o
+    de otra clase: 2. **Sin devolución:** las skills de una clase compradas antes de su piedra siguen costando 2 (`jobCompra`). Programado:
+    comun/clases-personaje.js (`costoPiedra`, `jobDesbloqueos`, `congelar`, `PIEDRA_APAGADA`).
   - **«Ver» de una habilidad dice de dónde salió** («De la clase Shooter» / «Propia» / «De la biblioteca, subida por X») y el porqué del Job
     («1 punto: es de tu clase» / «2 puntos: es de otra clase»).
   - **Sin notas de desarrollo en el «📋 Detalle»** («Auditada…», «📜 Adaptada del borrador…»): sacarlas de todas (ya era la limpieza de ~200).

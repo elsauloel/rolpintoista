@@ -637,7 +637,7 @@ async function reiniciarCombate(){
    ficha-guardado y ficha-combate); la IA (la misma clave y modelo de OpenRouter que «+ Creep con IA») solo propone un equipo de creeps con ese
    escaneo. No escribe nada en la partida.
    ========================================================= */
-const ESCANEO_PIEZAS = ['../comun/ficha-calculo.js?v=20261202polilla', '../comun/ficha-guardado.js?v=20261130clase1', '../comun/ficha-combate.js?v=20261129ataqhab', '../comun/escaneo-grupo.js?v=20261201o'];
+const ESCANEO_PIEZAS = ['../comun/ficha-calculo.js?v=20261202polilla', '../comun/ficha-guardado.js?v=20261202piedra', '../comun/ficha-combate.js?v=20261129ataqhab', '../comun/escaneo-grupo.js?v=20261201o'];
 let escaneo = {perfiles: [], fuera: new Set(), cargando: false};
 function escaneoCargarScript(src){
   return new Promise((ok, mal) => {

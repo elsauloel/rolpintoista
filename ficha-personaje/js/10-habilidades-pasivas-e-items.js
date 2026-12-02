@@ -194,7 +194,7 @@ function habClaseAdentroTxt(clase){
   if(m === 'desbloqueada') return `Desbloqueaste ${n}: cada una cuesta <b>1 de Job</b>.${resto}`;
   if(m === 'sin-clase') return `Cada una cuesta <b>2 de Job</b> mientras no elijas tu clase principal (arriba, en la cabecera).${resto}`;
   if(m === 'miscelaneas') return `Misceláneas no es de ninguna clase: cada una cuesta <b>2 de Job</b>.${resto}`;
-  return `${n} no es tu clase: cada una cuesta <b>2 de Job</b>.${resto}<br>Si vas a usar varias, podés <b>desbloquear ${n}</b> (${ClasesPj.COSTO_DESBLOQUEO} de Job, se acuerda con el GM) y desde ahí te cuestan 1.
+  return `${n} no es tu clase: cada una cuesta <b>2 de Job</b>.${resto}<br>Si vas a usar varias, podés <b>desbloquear ${n}</b> (su piedra: ${ClasesPj.costoPiedra(S.meta)} de Job, se acuerda con el GM) y desde ahí las que compres te cuestan 1 (las que ya tenés no se abaratan).
     <button type="button" class="mini" data-clase-desb="${esc(clase.id)}" style="margin-left:6px">🔓 Desbloquear ${n}</button>`;
 }
 function abrirHabClase(claseId, yaLeido){
@@ -293,6 +293,7 @@ function agregarHabClase(claseId, habId){
   if(!base) return;
   if(S.habilidades.some(x => claveHabClase(x) === base.id)){ toast(`${base.nombre} ya está en tu pool`); return; }
   const nueva = habDeClase(claseId, habId);
+  if(typeof ClasesPj !== 'undefined') ClasesPj.congelar(S.meta, [nueva]);   // 💎 queda con lo que costó al comprarla (2026-12-02)
   S.habilidades.push(nueva);
   const job = jobCostoDe(nueva);   // 💼 según la clase del personaje (comun/clases-personaje.js)
   $('#scrim-hab-clase').classList.remove('open');

@@ -4,8 +4,12 @@
 //   meta.clase       el NOMBRE que se muestra (lo siguen leyendo el mapa, GM Tools, la lista de personajes…): el de la clase de la lista, o el
 //                    que escribió el jugador con «Otra…». En una ficha de antes es el texto que se escribió a mano.
 //   meta.subclase    el nombre libre que le pone el jugador («Asalto ligero / Apicultor»).
-//   meta.clasesExtra las que desbloqueó después (ids). Cada una cuesta 2 de Job (se acuerda con el GM, cuando la historia lo da; lo hace el
-//                    jugador desde su ficha) y desde ahí sus habilidades le cuestan 1. Sin tope. Con la ✕ se saca y se devuelven los 2.
+//   meta.clasesExtra las que desbloqueó después (ids): las «piedras de clase». 💎 Desde el 2026-12-02 (dueño: «la primera piedra de clase te cuesta 0.
+//                    Después por cada clase que ya tengas… comprar una clase nueva te cuesta 1 punto. Entonces cuando tenés una clase te cuesta 1,
+//                    cuando tenés 2 clases te cuesta 2 y así»): la principal es gratis y la extra número k cuesta k (1, 2, 3…). Se acuerda con el GM,
+//                    cuando la historia lo da; lo hace el jugador desde su ficha. Sin tope. Con la ✕ se saca y se devuelve lo de la más cara.
+//   h.jobCompra      lo que costó una habilidad de clase AL COMPRARLA (dueño, 2026-12-02: «si vos te compras 3 skills de Warrior y después te compras
+//                    la piedra de Warrior, no hay ninguna devolución»): queda así aunque después se desbloquee su clase.
 const ClasesPj = (() => {
   const COSTO_DESBLOQUEO = 2;
   const norm = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
@@ -17,7 +21,10 @@ const ClasesPj = (() => {
   const nombrePrincipal = meta => { const id = principal(meta); return !id ? '' : id === '_otra' ? String(meta.clase || '').trim() || 'Otra' : nombre(id); };
   // Las desbloqueadas, limpias: solo de la lista, sin repetir y sin la principal.
   const extras = meta => [...new Set(Array.isArray(meta && meta.clasesExtra) ? meta.clasesExtra : [])].filter(id => esDeLista(id) && id !== principal(meta));
-  const jobDesbloqueos = meta => extras(meta).length * COSTO_DESBLOQUEO;
+  // 💎 Lo que llevan pagado las piedras extra (1 + 2 + … + k), lo que cuesta la próxima (k + 1) y lo que se devuelve al sacar una (la más cara, k).
+  const jobDesbloqueos = meta => { const k = extras(meta).length; return k * (k + 1) / 2; };
+  const costoPiedra = meta => extras(meta).length + 1;
+  const devuelveSacar = meta => extras(meta).length;
   // ¿Sus habilidades le cuestan 1? (la principal o una desbloqueada)
   const esSuya = (meta, id) => !!id && (principal(meta) === id || extras(meta).includes(id));
   // Una ficha de antes, con la clase escrita a mano: si el texto es justo el nombre de una clase, se reconoce sola (sin adivinar nada más).
@@ -69,7 +76,26 @@ const ClasesPj = (() => {
   }
   const guardado = h => (h.jobCosto === undefined || h.jobCosto === null || h.jobCosto === '') ? 1 : Math.max(0, Number(h.jobCosto) || 0);
   // → {costo, motivo, clase}: motivo 'tuya' | 'desbloqueada' | 'otra' | 'miscelaneas' | 'sin-clase' | 'propia' | 'a-mano' | 'sin-job'
+  // 💎 Con lo que costó al comprarla (`jobCompra`), si es de una clase: no cambia al desbloquear la piedra después. Si hoy costaría lo mismo, el porqué
+  // es el de hoy; si no, 'comprada' (2 si la compró antes de la piedra; 1 si era de su clase y después cambió).
   function jobHab(meta, h){
+    const hoy = jobHabHoy(meta, h);
+    if(!h || h.job === false || h.jobCostoAMano || !hoy.clase || !Number.isFinite(h.jobCompra)) return hoy;
+    return h.jobCompra === hoy.costo ? hoy : {costo: h.jobCompra, motivo: 'comprada', clase: hoy.clase};
+  }
+  // Lo que se guarda al comprarla (o, a las de antes, la primera vez que se abre la ficha): mientras no haya clase principal no se fija nada (todas a 2
+  // hasta elegirla, dueño 2026-11-30). → cuántas fijó.
+  function congelar(meta, habs){
+    let n = 0;
+    (Array.isArray(habs) ? habs : []).forEach(h => {
+      if(!h || h.job === false || h.jobCostoAMano || Number.isFinite(h.jobCompra)) return;
+      const r = jobHabHoy(meta, h);
+      if(!r.clase || r.motivo === 'sin-clase') return;
+      h.jobCompra = r.costo; n++;
+    });
+    return n;
+  }
+  function jobHabHoy(meta, h){
     if(!h || h.job === false) return {costo: 0, motivo: 'sin-job', clase: ''};
     const clase = claseDeHab(h);
     if(h.jobCostoAMano) return {costo: guardado(h), motivo: 'a-mano', clase};
@@ -92,6 +118,7 @@ const ClasesPj = (() => {
       'tuya': `${pts} · es de tu clase`,
       'desbloqueada': `${pts} · es de ${cn}, que desbloqueaste`,
       'otra': `${pts} · es de otra clase (${cn}; la tuya es ${nombrePrincipal(meta)})`,
+      'comprada': r.costo > 1 ? `${pts} · la compraste cuando ${cn} no era tuya (desbloquear la piedra después no la abarata)` : `${pts} · lo que costó al comprarla`,
     })[r.motivo]};
   }
   // De dónde salió una habilidad, para leer (la lista de Job, el «Ver»): siempre dice algo.
@@ -114,7 +141,11 @@ const ClasesPj = (() => {
   const cuentaParaPiedra = h => h && h.job !== false && !h.jobCostoAMano;
   const habsDeClase = (habs, id) => (Array.isArray(habs) ? habs : []).filter(h => cuentaParaPiedra(h) && claseDeHab(h) === id).length;
   // ¿Conviene ofrecer la piedra de la clase `id`? → {n, sin, con} o null (no es de la lista, es Misceláneas, ya es suya, sin clase principal o menos de 2).
+  // 💎 Apagada (dueño, 2026-12-02: «no hay ninguna devolución, eso damos marcha atrás»): ya no se ofrece ni se deshace sola; las funciones quedan
+  // por las fichas que tienen `clasesPorCantidad` (sus desbloqueos se quedan, como uno a mano).
+  const PIEDRA_APAGADA = true;
   function piedraSugerir(meta, habs, id){
+    if(PIEDRA_APAGADA) return null;
     if(!id || id === 'miscelaneas' || !esDeLista(id) || esSuya(meta, id) || !principal(meta)) return null;
     const n = habsDeClase(habs, id);
     return n >= PIEDRA_MIN ? {n, sin: n * COSTO_OTRA, con: COSTO_DESBLOQUEO + n} : null;
@@ -126,6 +157,7 @@ const ClasesPj = (() => {
   }
   // Las desbloqueadas desde el cartel que ya no convienen (menos de 2): se sacan y se devuelven. → los ids que se deshicieron.
   function piedraDeshacer(meta, habs){
+    if(PIEDRA_APAGADA) return [];
     const lista = Array.isArray(meta && meta.clasesPorCantidad) ? meta.clasesPorCantidad : [];
     if(!lista.length) return [];
     const fuera = [], quedan = [];
@@ -137,6 +169,6 @@ const ClasesPj = (() => {
     return fuera;
   }
 
-  return {PIEDRA_MIN, habsDeClase, piedraSugerir, piedraDesbloquear, piedraDeshacer, COSTO_DESBLOQUEO, COSTO_PROPIA, origenHab, COSTO_OTRA, lista, nombre, principal, nombrePrincipal, extras, jobDesbloqueos, esSuya, reconocer, elegir,
+  return {costoPiedra, devuelveSacar, congelar, jobHabHoy, PIEDRA_APAGADA, PIEDRA_MIN, habsDeClase, piedraSugerir, piedraDesbloquear, piedraDeshacer, COSTO_DESBLOQUEO, COSTO_PROPIA, origenHab, COSTO_OTRA, lista, nombre, principal, nombrePrincipal, extras, jobDesbloqueos, esSuya, reconocer, elegir,
     desbloquear, sacar, claseDeHab, jobHab, jobHabTxt};
 })();

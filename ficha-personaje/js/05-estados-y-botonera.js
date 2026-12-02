@@ -270,7 +270,7 @@ function renderBotoneraSiAbierta(){
 function jobBudget(){
   const total = FichaCalculo.jobTotal(S.meta.nivel);   // 3 al nivel 1 y 3 más por nivel (comun/ficha-calculo.js)
   const gastado = [...S.habilidades, ...S.pasivas].reduce((a, x) => a + jobCostoDe(x), 0)
-    + (typeof ClasesPj !== 'undefined' ? ClasesPj.jobDesbloqueos(S.meta) : 0);   // 🔓 cada clase desbloqueada: 2 (js/15-clases.js)
+    + (typeof ClasesPj !== 'undefined' ? ClasesPj.jobDesbloqueos(S.meta) : 0);   // 💎 las piedras de clase: 1 + 2 + … (js/15-clases.js)
   return {total, gastado, resto: total - gastado};
 }
 
@@ -304,7 +304,7 @@ function abrirJobLista(){
   ];
   const desb = typeof ClasesPj !== 'undefined' ? ClasesPj.extras(S.meta) : [];
   $('#job-lista').innerHTML = (con.length || desb.length)
-    ? desb.map(id => `<div class="btn ghost" style="width:100%;text-align:left;cursor:default">🔓 Clase ${esc(ClasesPj.nombre(id))} <span class="hint" style="float:right">Desbloqueada · ${fmt(ClasesPj.COSTO_DESBLOQUEO)} Job</span></div>`).join('') + con.map(x => `<button type="button" class="btn ghost" data-jobver="${x.tipo}:${x.id}" style="width:100%;text-align:left">${esc(x.nombre)} <span class="hint" style="float:right">${x.tipo === "habilidades" ? "Habilidad" + jobListaDeClase(x) : "Pasiva"} · ${fmt(jobCostoDe(x))} Job</span></button>`).join('')
+    ? desb.map((id, i) => `<div class="btn ghost" style="width:100%;text-align:left;cursor:default">💎 Piedra de ${esc(ClasesPj.nombre(id))} <span class="hint" style="float:right">Desbloqueada · ${fmt(i + 1)} Job</span></div>`).join('') + con.map(x => `<button type="button" class="btn ghost" data-jobver="${x.tipo}:${x.id}" style="width:100%;text-align:left">${esc(x.nombre)} <span class="hint" style="float:right">${x.tipo === "habilidades" ? "Habilidad" + jobListaDeClase(x) : "Pasiva"} · ${fmt(jobCostoDe(x))} Job</span></button>`).join('')
     : `<div class="hint">Todavía no gastaste puntos de Job en nada.</div>`;
   $('#scrim-job').classList.add('open');
 }
@@ -332,6 +332,7 @@ function renderAll(){
   $('#f-nombre').value = S.meta.nombre;
   fichaIdentidadRender();  // por si cambió el nombre del personaje
   if(typeof ClasesPj !== 'undefined') ClasesPj.reconocer(S.meta);   // 🧑 una clase escrita a mano que es justo una de la lista (js/15-clases.js)
+  if(typeof ClasesPj !== 'undefined') ClasesPj.congelar(S.meta, S.habilidades);   // 💎 las de antes quedan con lo que cuestan hoy (sin devolución si después se compra la piedra)
   ['raza','clase','subclase','nivel','exp','dde','wildcards','wildcardsMax'].forEach(k => $('#f-'+k).value = S.meta[k] ?? '');
   if(typeof renderClases === 'function') renderClases();
   if($('#f-pacto')) $('#f-pacto').value = S.meta.pacto ? 'si' : 'no';   // 😇 (2026-10-28)

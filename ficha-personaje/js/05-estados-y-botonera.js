@@ -356,6 +356,9 @@ function renderAll(){
   renderInteligencia();
   renderExp();
   renderInvocaciones();
+  // 🛡 La ventana de Equipo abierta también (2026-12-02, al probar la marca del arma encantada: si el encanto llegaba desde otra pantalla —un aliado
+  // Support, el GM—, la silueta no lo mostraba hasta el próximo cambio propio).
+  if(typeof renderEquipo === 'function' && $('#scrim-equipo') && $('#scrim-equipo').classList.contains('open')) renderEquipo();
 }
 
 // Igual que configEfectoDe: el catálogo es la referencia fresca, gana

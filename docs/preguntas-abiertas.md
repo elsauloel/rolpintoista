@@ -4447,3 +4447,14 @@ No2**. **Dura** el resto del turno; al empezar cada turno del mago, **1 SP para 
 mago cae. **Recuperarla:** quien la quiera agarrar, **PdG contra el Especial del mago** para atraparla y **Fuerza contra el Especial del mago** para
 arrancarla, sin No2. (2026-12-01, dueño: «el especial del mago es su efecto especial» → el **Ef.Esp** del mago.) Se programa por etapas (cola).
 
+### P443 — 🐾 Summoner: la «Inteligencia» del diagrama viejo y el Especial de hoy (2026-12-02, Claude, al adaptar las skills del Summoner)
+
+El diagrama del Summoner es del sistema viejo, donde **Inteligencia** (la «I» de las fichas) y **Especial** eran dos cosas distintas; hoy son una sola
+(el Especial). Dueño, 2026-12-02: «en el sistema viejo, inteligencia es lo que hoy llamamos especial… hay que hacer una adaptación ahí».
+**Lo que se hizo (provisorio, en los textos sin auditar de comun/skills-clase.js):**
+- **Duende aguatero y Flor Deku** (su Especial decía «X»): la I pasa a ser su Especial → Especial 2 y Especial 3.
+- **Creep, los 4 elementales y el Transformado** (el diagrama dice «comparte ESP con el summoner» / «conserva el mismo Especial»): se dejó **el
+  Especial del summoner**, y entre paréntesis la Inteligencia del diagrama (7, 5 y 9).
+**Para decidir:** en esos tres casos, ¿usan el Especial del summoner o el número de la vieja Inteligencia (7 / 5 / 9)? Y si es el del summoner, ¿la
+Inteligencia vieja se traduce en otra cosa (un bono, más armamento natural) o se descarta?
+

@@ -103,8 +103,9 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   (8), con las fichas de las criaturas adentro del texto. Falta (dueño: «hasta que tenga tiempo de diseñar exactamente cómo es el mecanismo y las
   reglas del summoner, que todavía están como work in progress»): diseñarlas una por una y las reglas del summoner, incluida la del **armamento
   natural** del diagrama (el daño del arma natural es la mitad de una tirada de Fuerza × el Tipo; cada punto se cambia por +1 Defensa, +1 Res.
-  mágica, +1 Res. Crit contra un tipo de daño, +1 al arma natural o un arma natural extra de peso 0; 1 de stat = 2 puntos). Dudas: qué es la «I»
-  de las fichas (¿Inteligencia?) y las «X» de la armadura y el arma natural. La columna de la izquierda del diagrama (Alimaña, Companion, Deidad…,
+  mágica, +1 Res. Crit contra un tipo de daño, +1 al arma natural o un arma natural extra de peso 0; 1 de stat = 2 puntos). La «I» de las fichas es la
+  Inteligencia del sistema viejo, que hoy es el Especial (dueño, 2026-12-02): adaptado en los textos, lo que falta decidir en la P443. Duda: las «X»
+  de la armadura y el arma natural. La columna de la izquierda del diagrama (Alimaña, Companion, Deidad…,
   con Acciones y Bonos) parecen apuntes del sistema viejo: no se cargaron.
 - [ ] **🧬 Razas** (y las marcas de las pasivas «racial / criatura / solo personajes», de abajo).
 - [ ] **👹 Creeps** — los roles y sus ideas: [`diseno-roles-creep.md`](diseno-roles-creep.md); los humanoides nuevos:

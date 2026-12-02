@@ -296,7 +296,7 @@ async function monedaUltimoAbrir(fichaId){
   if(!id) return false;
   let d = null;
   try{ const doc = await fbDb.collection(fbRutaCampana('duelos')).doc(id).get(); d = doc.exists ? {id: doc.id, ...doc.data()} : null; }catch(err){ return false; }
-  if(!d || d.estado !== 'resuelto' || !enyetarReciente(d.creado)) return false;   // (solo uno reciente: si no, la lista de siempre)
+  if(!d || !Duelo.deshacible(d) || !enyetarReciente(d.creado)) return false;   // (solo uno reciente: si no, la lista de siempre)
   const lado = ['atacante', 'defensor'].find(l => d[l] && String(d[l].ref || '') === String(fichaId));
   if(!lado) return false;
   const r = (fichasPub.get(fichaId) || {}).resumen || {};

@@ -4049,11 +4049,19 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   sale); con varios anillos se miran todos. (3) El hover del botón dice de dónde viene: «💍 Del Anillo de Manos Ligeras: una vez por combate, +4 a una
   tirada de Destreza…» (también el botón flotante). Probado con clics: Blanco J1 con Piel de Roble y Manos Ligeras viejos (+2) → los dos a +4 (estado e
   ítem); en el duelo solo aparece Manos Ligeras, PdG 2 → 6 contra 4, Piel de Roble queda sin usar.
-- **⬜ en cola — 😈 Enyetar / Moneda: lo que decidió el dueño en la P368 (2026-11-27)**: (1) «sí, se puede deshacer mientras están tirando los
+- **✅ 😈 Enyetar / Moneda: lo que decidió el dueño en la P368 (2026-11-27; hecho 2026-12-02)**: (1) «sí, se puede deshacer mientras están tirando los
   efectos»: las tiradas de un duelo que ya aplicó el daño y está tirando los efectos también aparecen (con «↩», deshaciendo). (2) «la tirada de elemento
   y del Orbe salvaje también»: el 🔥 1d6 de elemento del arma y el d6 del Orbe salvaje entran en la lista como tiradas aparte. (3) «la moneda de reroll lo
   que hace es modificar una tirada, reemplaza una tirada por otra. Entonces, cualquier tirada puede ser reemplazada por otra»: la Moneda / WC llega a
   cualquier tirada, también al daño ya tirado de un duelo en curso. (4) y (5) de la P368: quedan como están (dueño, 2026-11-27).
+  **Hecho (2026-12-02):** (1) `Duelo.deshacible`: un duelo con el daño (o algún efecto) aplicado que está tirando los efectos cuenta como «el último
+  duelo terminado» para deshacer (Enyetar, Golpe de suerte, la moneda/WC con «↩»). (2) El 🔥 daño de elemento (`magico`) y el 🔮 d6 del Orbe salvaje
+  (`salvaje`) son tiradas aparte del atacante (`CAMPOS_LADO`): se pueden enyetar, darles Golpe de suerte o reemplazar con la moneda/WC (el del Orbe
+  recalcula el ×2/×3 o que le entre a quien atacó; el de elemento vuelve a esperar su botón, y el Orbe con él). (3) La moneda/WC llega también al daño
+  ya tirado y sin aplicar de un duelo en curso (`puedeReabrir` con 'dano'). De paso: la página que cobra la moneda volvía a leer el duelo antes de que
+  le llegara la pausa recién puesta y decía «Esa tirada ya no se puede repetir»; ahora lo relee del servidor. Probado con clics: WC sobre el daño (11 →
+  8), sobre el daño de fuego y sobre el d6 del Orbe (1 → 4); Enyetar sobre el fuego (queda el peor) y Golpe de suerte sobre el d6 (queda el mejor);
+  mientras falta tirar el Sangrado, WC sobre el PdG con «↩»: al Warrior le vuelve la vida (25 → 35) y el duelo vuelve al PdG.
 - **⬜ en cola — 🧪 Probar con clics: la Moneda desde la fila del cuadro y con la WildCard** (Enyetar C, 2026-11-27): «↩ Re-roll (WC-Moneda) y deshacer»
   desde la fila «⚡ Entre tiradas», y con las dos (Moneda y WildCard) para ver el «¿Con qué volvés a tirar?». Ver `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola — 🧪 Probar con clics: el Golpe de suerte sobre un daño propio sin aplicar y sobre una tirada de habilidad** (Enyetar C, 2026-11-27).

@@ -2575,9 +2575,16 @@ const Duelo = (() => {
   // queda CONGELADA (dueño: «primero se resuelve enyetar, y sobre esa misma tirada se puede aplicar otra cosa una vez resuelta»): solo la puede cambiar
   // lo que pausó el duelo.
   function puedeReabrir(m, campo, tipo){
-    if(!m || m.estado === 'cancelado' || m.dano) return false;
+    if(!m || m.estado === 'cancelado') return false;
     if(enYeta(m) && yetaTipo(m) !== tipo) return false;
     if(m.rerollUsado && m.rerollUsado[campo]) return false;   // una moneda por tirada: esta ya usó la suya
+    // 🪙 El daño ya tirado de un duelo en curso (P368 3, dueño 2026-11-27: «la moneda de reroll… reemplaza una tirada por otra. Entonces, cualquier
+    // tirada puede ser reemplazada por otra»): mientras no se aplicó (ni lo tomó nadie para aplicarlo), se borra y se vuelve a tirar.
+    if(campo === 'dano' || esDanoAparte(campo)){
+      const dn = m.dano;
+      return !!(dn && tiroDe(m, campo) && !dn.aplicado && !tomado(dn) && !(m.efectos || []).some(e => e && (e.res || e.aplicado || e.aplicar)));
+    }
+    if(m.dano) return false;
     if((m.efectos || []).some(e => e && (e.res || e.aplicado || e.aplicar))) return false;
     const critHecho = !!(m.crit && m.crit.d20);
     if(campo === 'critico') return critHecho;
@@ -2586,10 +2593,11 @@ const Duelo = (() => {
     return false;
   }
   // La última tirada que hizo ese lado que todavía se puede reabrir (la más avanzada primero).
-  const campoReabrible = (m, lado) => (lado === 'atacante' ? ['critico', 'fuerza', 'pdg'] : ['bloqueo', 'eva']).find(c => puedeReabrir(m, c)) || null;
-  const etqCampo = (d, c) => c === 'pdg' ? etqTira(d) : c === 'eva' ? etqContra(d) : c === 'critico' ? 'd20 del crítico' : c === 'dano' ? 'daño' : ETIQ[c];
+  const campoReabrible = (m, lado) => (lado === 'atacante' ? ['salvaje', 'magico', 'dano', 'critico', 'fuerza', 'pdg'] : ['bloqueo', 'eva']).find(c => puedeReabrir(m, c)) || null;
+  const etqAparte = (d, c) => c === 'magico' ? `daño de ${((d.dano || {}).magico || {}).tipo || 'elemento'}` : `d6 del ${((d.dano || {}).salvaje || {}).nombre || 'Orbe salvaje'}`;
+  const etqCampo = (d, c) => esDanoAparte(c) ? etqAparte(d, c) : c === 'pdg' ? etqTira(d) : c === 'eva' ? etqContra(d) : c === 'critico' ? 'd20 del crítico' : c === 'dano' ? 'daño' : ETIQ[c];
   // Cómo se nombra en una lista («Daño de Warrior · Hachero (14)»).
-  const etqLista = (d, c) => c === 'critico' ? 'D20 del crítico' : c === 'dano' ? 'Daño' : etqCampo(d, c);
+  const etqLista = (d, c) => esDanoAparte(c) ? (s => s.charAt(0).toUpperCase() + s.slice(1))(etqAparte(d, c)) : c === 'critico' ? 'D20 del crítico' : c === 'dano' ? 'Daño' : etqCampo(d, c);
   /* 😈 ENYETAR C (2026-11-27, dueño: «puede que la persona quiera rerolear no necesariamente la tirada de probabilidad de golpe, sino la tirada de daño…
      del último duelo tenés estas tiradas, ¿cuál querés enyetar?»): TODAS las tiradas de cada lado, también el daño y los d20 del crítico.
      · `tiroDe(m, campo)` → {total, formula, rolls, mod} de esa tirada (el daño: el total con lo de este objetivo; los d20 del crítico: el mejor);
@@ -2597,13 +2605,27 @@ const Duelo = (() => {
      · `puedeCambiar(m, campo, tipo)` → esa tirada todavía se puede cambiar sin deshacer nada (el daño: tirado y sin aplicar; los d20: sin daño aplicado);
      · `repetirTotal(t0, rolls, campo)` → el total de los dados nuevos con las MISMAS reglas que la tirada de antes: el «÷2» de un estado (para abajo,
        mínimo 1, antes de lo que se sumó después: la Polilla, el Empower), la Evasión que nunca baja de 1 y el daño que no baja de 0. */
-  const CAMPOS_LADO = {atacante: ['pdg', 'fuerza', 'critico', 'dano'], defensor: ['eva', 'bloqueo']};
+  // 🔥 'magico' (el 1d6 de elemento del arma) y 🔮 'salvaje' (el d6 del Orbe salvaje), tiradas aparte (P368 2, dueño 2026-11-27: «la tirada de elemento
+  // y del orbe salvaje también»): viven adentro del daño (`dano.magico`, `dano.salvaje`), son del atacante y se cambian como el daño (sin aplicar).
+  const CAMPOS_LADO = {atacante: ['pdg', 'fuerza', 'critico', 'dano', 'magico', 'salvaje'], defensor: ['eva', 'bloqueo']};
+  const esDanoAparte = c => c === 'magico' || c === 'salvaje';
   const tieneDados = f => /\d*d\d+/.test(String(f || ''));
   function tiroDe(m, campo){
     if(!m) return null;
     if(campo === 'critico'){
       const c = m.crit;
       return c && c.critico && Array.isArray(c.d20) && c.d20.length ? {total: _num(c.mejor), formula: `${c.d20.length}d20${c.marca ? ' ' + c.marca : ''}`, rolls: c.d20.map(_num), mod: 0} : null;
+    }
+    if(campo === 'magico'){
+      const mg = m.dano && m.dano.magico;
+      if(!mg || mg.pend || !Array.isArray(mg.rolls) || !mg.rolls.length || !tieneDados(mg.formula)) return null;
+      const rolls = mg.rolls.map(_num);
+      return {total: _num(mg.total), formula: String(mg.formula || ''), rolls, mod: _num(mg.total) - rolls.reduce((a, b) => a + b, 0)};
+    }
+    if(campo === 'salvaje'){
+      const sv = m.dano && m.dano.salvaje;
+      if(!sv || sv.pend || !_num(sv.d)) return null;
+      return {total: _num(sv.d), formula: `1d6${sv.marca ? ' ' + sv.marca : ''}`, rolls: [_num(sv.d)], mod: 0};
     }
     if(campo === 'dano'){
       const dn = m.dano;
@@ -2688,7 +2710,15 @@ const Duelo = (() => {
   }
   // Borra esa tirada para que quien la hizo la vuelva a tirar con su botón (la Moneda Re-Roll, la WildCard).
   function limpiarParaReabrir(m, campo){
-    if(campo === 'dano'){ m.dano = null; m.efectos = null; m.fase = 'dano'; }
+    if(campo === 'magico'){   // 🔥 el daño de elemento vuelve a esperar su botón (y el Orbe salvaje, que depende de él, también)
+      const {total, rolls, ...mg} = m.dano.magico;
+      const sv = m.dano.salvaje;
+      m.dano = {...danoSinAceptar(m.dano), magico: {...mg, formula: String(mg.formula || '').replace(/\s*[🐈🍀]/gu, ''), pend: true}};
+      if(sv) m.dano.salvaje = {pend: true, nombre: sv.nombre, ...(sv.domado ? {domado: true} : {})};
+      m.efectos = null; m.fase = 'dano';
+    }
+    else if(campo === 'salvaje'){ const sv = m.dano.salvaje; m.dano = {...danoSinAceptar(m.dano), salvaje: {pend: true, nombre: sv.nombre, ...(sv.domado ? {domado: true} : {})}}; m.efectos = null; m.fase = 'dano'; }
+    else if(campo === 'dano'){ m.dano = null; m.efectos = null; m.fase = 'dano'; }
     else if(campo === 'critico'){ const {supercritico, marca, ...c} = m.crit || {}; m.crit = {...c, d20: null, mejor: 0, mult: 1}; m.fase = 'critico'; }
     else if(campo === 'fuerza' || campo === 'bloqueo'){ m[campo] = null; m.bloq = null; m.empate = null; m.resultado = null; m.crit = null; m.fase = 'bloqueo'; }
     else{
@@ -2699,7 +2729,10 @@ const Duelo = (() => {
     m.estado = 'esperando';
   }
   // ↩ ¿Este duelo terminado espera la moneda (o la carta) de quien hizo esa tirada, para deshacerse? (la pausa ya puesta, sin usar todavía)
-  const monedaDeshace = (m, campo) => !!(m && m.estado === 'resuelto' && enYeta(m) && yetaTipo(m) === 'moneda' && m.ataque.yeta.deshacer && m.ataque.yeta.campo === campo && !m.ataque.yeta.listo);
+  /* ↩ ¿Se puede deshacer este duelo? Terminado, o (P368 1, dueño 2026-11-27: «sí, se puede deshacer mientras están tirando los efectos») ya con el daño
+     (o algún efecto) aplicado y tirando los efectos. */
+  const deshacible = x => !!(x && (x.estado === 'resuelto' || (x.estado === 'esperando' && x.fase === 'efectos' && ((x.dano && x.dano.aplicado) || (x.efectos || []).some(e => e && e.aplicado)))));
+  const monedaDeshace = (m, campo) => !!(m && deshacible(m) && enYeta(m) && yetaTipo(m) === 'moneda' && m.ataque.yeta.deshacer && m.ataque.yeta.campo === campo && !m.ataque.yeta.listo);
   /* ↩ La moneda o la carta sobre el último duelo terminado, ya cobradas: lo que dejó el duelo ya lo devolvió la pantalla del GM (js/138); acá el duelo
      vuelve a esa tirada, que se borra para volver a tirarla con el botón de siempre (vale la segunda). → {campo, etq, antes} o null. */
   async function reabrirDeshecho(id, campo){
@@ -2710,9 +2743,10 @@ const Duelo = (() => {
       const doc = await tx.get(ref);
       if(!doc.exists) return;
       const m = {...doc.data()}, y = m.ataque && m.ataque.yeta;
-      if(!enYeta(m) || yetaTipo(m) !== 'moneda' || !y.deshacer || y.campo !== campo || m.estado !== 'resuelto') return;
+      if(!enYeta(m) || yetaTipo(m) !== 'moneda' || !y.deshacer || y.campo !== campo || !deshacible(m)) return;
       const t0 = tiroDe(m, campo) || {}, etq = etqCampo(m, campo);
-      if(campo !== 'dano' && campo !== 'critico') deshacerLimpiar(m, campo);
+      if(esDanoAparte(campo)) deshacerLimpiar(m, campo);   // (el daño queda, sin aplicar: se vuelve a tirar solo esa parte)
+      else if(campo !== 'dano' && campo !== 'critico') deshacerLimpiar(m, campo);
       else{ m.dano = null; m.efectos = null; }
       m.rerollUsado = {...(m.rerollUsado || {}), [campo]: true};
       m.resumido = false;
@@ -2751,7 +2785,7 @@ const Duelo = (() => {
   // Con una tirada cambiada (Polilla, Empower, Enyetar), el paso vuelve a resolverse desde ahí.
   // ↩ Parte B: lo que vino después de esa tirada se borra (el duelo ya terminado vuelve a esa tirada).
   function deshacerLimpiar(m, campo){
-    if(campo === 'dano' || campo === 'critico'){   // (Enyetar C) el contacto queda; el daño, sin aplicar; los efectos, sin tirar
+    if(campo === 'dano' || campo === 'critico' || esDanoAparte(campo)){   // (Enyetar C) el contacto queda; el daño, sin aplicar; los efectos, sin tirar
       if(m.dano) m.dano = danoBase(m.dano);
       m.efectos = efectosReset(m.efectos);
       m.fase = 'dano'; m.estado = 'esperando'; m.resumido = false;
@@ -2787,7 +2821,7 @@ const Duelo = (() => {
   };
   const yetaTipo = m => (m && m.ataque && m.ataque.yeta && PAUSA_TIPOS[m.ataque.yeta.tipo] ? m.ataque.yeta.tipo : 'enyetar');
   const pausaInfo = y => PAUSA_TIPOS[(y && y.tipo) || 'enyetar'] || PAUSA_TIPOS.enyetar;
-  const campoDeLado = c => (c === 'pdg' || c === 'fuerza' || c === 'critico' || c === 'dano') ? 'atacante' : 'defensor';
+  const campoDeLado = c => (c === 'pdg' || c === 'fuerza' || c === 'critico' || c === 'dano' || esDanoAparte(c)) ? 'atacante' : 'defensor';
   // ¿La pausa frena esta acción? 'critico' | 'dano' | 'efectos' | 'desempate' | 'fuerza' | 'bloqueo' (estos dos, solo si la yeta es sobre el contacto).
   function yetaFrena(m, que){
     if(!enYeta(m)) return false;
@@ -2819,7 +2853,7 @@ const Duelo = (() => {
       if(tipo === 'empower') etq = 'su próxima tirada';
       else if(y.deshacer){   // ↩ parte B: el último duelo terminado; si la maldición gana (o al usar el Golpe de suerte o la moneda: Enyetar C), se deshace lo que dejó y se vuelve a resolver
         const t = y.campo && tiroDe(m, y.campo), marca = tipo === 'reroll' ? '🍀' : tipo === 'enyetar' ? '🐈' : '';
-        if(!['enyetar', 'reroll', 'moneda'].includes(tipo) || m.estado !== 'resuelto' || !t || campoDeLado(y.campo) !== y.lado || (marca && String(t.formula || '').includes(marca))) return;
+        if(!['enyetar', 'reroll', 'moneda'].includes(tipo) || !deshacible(m) || !t || campoDeLado(y.campo) !== y.lado || (marca && String(t.formula || '').includes(marca))) return;
         if(tipo === 'moneda' && m.rerollUsado && m.rerollUsado[y.campo]) return;   // una moneda por tirada
         etq = etqCampo(m, y.campo);
       }
@@ -2965,7 +2999,7 @@ const Duelo = (() => {
         const otro = x[lado === 'atacante' ? 'defensor' : 'atacante'] || {};
         const base = {tokenId: p.tokenId, nombre: p.nombre || (o.nombreDe ? o.nombreDe(p.tokenId) : '') || '?', contra: otro.nombre || 'el otro', dueloId: x.id, lado, ref: p.ref || '', hab: x.hab ? (x.hab.nombre || 'una habilidad') : '', terminado: x.estado === 'resuelto'};
         if(o.todas){   // 😈 Enyetar C: todas las tiradas de ese lado (las que todavía se pueden cambiar y, del último duelo terminado, todas)
-          const marca = o.marca || '🐈', esUlt = !!(ult && x.id === ult.id && x.estado === 'resuelto');
+          const marca = o.marca || '🐈', esUlt = !!(ult && x.id === ult.id && deshacible(x));
           tiradasDeLado(x, lado).forEach(c => {
             const t = tiroDe(x, c);
             if(String(t.formula || '').includes(marca) || (o.sinUsadas && x.rerollUsado && x.rerollUsado[c])) return;
@@ -2977,7 +3011,7 @@ const Duelo = (() => {
         }
         const s = tiradaSumable(x, lado);
         if(s){ if(!s.enyetada) lista.push({...base, campo: s.campo, etq: s.etq, total: s.total, rolls: (x[s.campo] && x[s.campo].rolls) || []}); return; }
-        if(!ult || x.id !== ult.id || x.estado !== 'resuelto') return;
+        if(!ult || x.id !== ult.id || !deshacible(x)) return;
         const c = (lado === 'atacante' ? ['fuerza', 'pdg'] : ['bloqueo', 'eva']).find(k => x[k]);
         if(c && !String(x[c].formula || '').includes('🐈')) lista.push({...base, campo: c, etq: etqCampo(x, c), total: _num(x[c].total), rolls: x[c].rolls || [], cerrado: true});
       });
@@ -2994,7 +3028,7 @@ const Duelo = (() => {
        (los que puso el duelo vuelven a como estaban; los que se fueron —escudos gastados, los que saca caer o volver— vuelven).
      · `ataque.previo` (lo anota la pantalla del GM antes de aplicar el primer daño o efecto: cómo estaba quien lo recibe) y `ataque.deshechos` (cada vez
        que se deshizo: {por, campo, modo, cuando}); `generacion(d)` = cuántas veces se deshizo (para que la pantalla del GM vuelva a aplicar). */
-  const esTerminable = x => !!(x && x.estado === 'resuelto' && !esDueloYeta(x) && !(x.hab && (x.hab.soloTirada || x.hab.esquiva)));
+  const esTerminable = x => !!(x && deshacible(x) && !esDueloYeta(x) && !(x.hab && (x.hab.soloTirada || x.hab.esquiva)));
   function ultimoTerminado(duelos){
     let mejor = null;
     (duelos || []).forEach(x => { if(esTerminable(x) && (!mejor || msDe(x.creado) > msDe(mejor.creado))) mejor = x; });
@@ -3060,7 +3094,7 @@ const Duelo = (() => {
   function deshacerPlan(d, o){
     o = o || {};
     const auto = [], mano = [];
-    if(!d || d.estado !== 'resuelto') return {puede: false, motivo: 'ese duelo todavía no terminó', auto, mano};
+    if(!d || !deshacible(d)) return {puede: false, motivo: 'ese duelo todavía no terminó', auto, mano};
     if(o.hayDefensor === false) return {puede: false, motivo: `${(d.defensor && d.defensor.nombre) || 'quien lo recibió'} ya no está en el mapa: no hay a quién devolverle nada`, auto, mano};
     if(d.defensor && d.defensor.objeto) return {puede: false, motivo: 'era un objeto del mapa: su vida no se puede devolver sola', auto, mano};
     const dn = d.dano, A = d.atacante.nombre || 'quien pegó', D = d.defensor.nombre || 'quien lo recibió';
@@ -3122,7 +3156,7 @@ const Duelo = (() => {
       // ↩ Parte B: la yeta sobre el último duelo terminado. Lo que dejó ya lo devolvió la pantalla del GM (js/138): acá se borra lo que vino después de
       // esa tirada (el daño, el crítico, los efectos, el Bloqueo si es sobre el contacto) y el duelo se vuelve a resolver desde ahí.
       // ↩ Enyetar C: también el Golpe de suerte sobre el último duelo terminado (la misma pausa con `deshacer`, tipo 'reroll').
-      const desh = tipoP && m.estado === 'resuelto' && m.ataque && m.ataque.yeta && m.ataque.yeta.deshacer ? m.ataque.yeta.deshacer : null;
+      const desh = tipoP && deshacible(m) && m.ataque && m.ataque.yeta && m.ataque.yeta.deshacer ? m.ataque.yeta.deshacer : null;
       if(o.deshacer && !desh) return;
       if(desh) deshacerLimpiar(m, o.campo);
       // (con la pausa de deshacer, la tirada ya se validó al ponerla: lo de después se acaba de borrar)
@@ -3130,7 +3164,7 @@ const Duelo = (() => {
       if(!campo) return;
       const t0 = tiroDe(m, campo) || {}, otro = {pdg: 'eva', eva: 'pdg', fuerza: 'bloqueo', bloqueo: 'fuerza'}[campo];
       if(String(t0.formula || '').includes(marca)) return;
-      const tb = campo === 'dano' ? (m.dano.tiroBase || {total: m.dano.crudo, formula: m.dano.formula, rolls: m.dano.rolls, mod: m.dano.mod}) : t0;   // el daño: lo que se tiró, sin lo de este objetivo
+      const tb = esDanoAparte(campo) ? t0 : campo === 'dano' ? (m.dano.tiroBase || {total: m.dano.crudo, formula: m.dano.formula, rolls: m.dano.rolls, mod: m.dano.mod}) : t0;   // el daño: lo que se tiró, sin lo de este objetivo
       if(!tiro){   // se tira una sola vez aunque la transacción se repita
         const dados = campo === 'critico' ? [`${t0.rolls.length}d20`] : String(tb.formula || '').match(/\d*d\d+/g) || [], rolls = [];
         dados.forEach(dd => { const [c, f] = dd.split('d'); for(let i = 0; i < Math.min(20, Math.max(1, _num(c) || 1)); i++) rolls.push(1 + Math.floor(Math.random() * Math.max(1, _num(f)))); });
@@ -3148,6 +3182,24 @@ const Duelo = (() => {
           : {...c0, marca: `${c0.marca || ''}${marca}`};
         ahora = _num(m.crit.mejor);
         if(m.dano && !desh) m.dano = danoSinAceptar(m.dano);   // el daño ya tirado se vuelve a aceptar con el multiplicador nuevo
+        m.fase = 'dano'; m.estado = 'esperando';
+      }else if(campo === 'magico'){
+        // 🔥 el daño de elemento: los mismos dados, con lo mismo que se le sumó; no baja de 0.
+        nueva = repetirTotal(t0, tiro.rolls, 'dano');
+        queda = mejor ? nueva > _num(t0.total) : nueva < _num(t0.total);
+        const dn = desh ? m.dano : danoSinAceptar(m.dano), mg = dn.magico;
+        m.dano = {...dn, magico: {...mg, ...(queda ? {total: nueva, rolls: tiro.rolls.slice(0, 12)} : {}), formula: `${mg.formula || ''} ${marca}`.slice(0, 60)}};
+        ahora = _num(m.dano.magico.total);
+        m.fase = 'dano'; m.estado = 'esperando';
+      }else if(campo === 'salvaje'){
+        // 🔮 el d6 del Orbe salvaje: el multiplicador (o que le entre a quien atacó) sale del dado nuevo (Combatiente.orbeSalvaje).
+        nueva = Math.max(1, Math.min(6, _num(tiro.rolls[0]) || 1));
+        queda = mejor ? nueva > _num(t0.total) : nueva < _num(t0.total);
+        const dn = desh ? m.dano : danoSinAceptar(m.dano), sv = dn.salvaje;
+        const x = queda ? (typeof Combatiente !== 'undefined' && Combatiente.orbeSalvaje ? Combatiente.orbeSalvaje({orbeSalvaje: sv.domado ? 'domado' : true}, nueva)
+          : {propio: nueva === 1, mult: nueva === 6 ? (sv.domado ? 3 : 2) : 1}) : null;
+        m.dano = {...dn, salvaje: {...sv, ...(x ? {d: nueva, mult: _num(x.mult) || 1, propio: !!x.propio} : {}), marca: `${sv.marca || ''}${marca}`}};
+        ahora = _num(m.dano.salvaje.d);
         m.fase = 'dano'; m.estado = 'esperando';
       }else if(campo === 'dano'){
         // 🎲 el daño: los mismos dados, con lo mismo que se le sumó (la espalda, la presa, el estandarte…); no baja de 0.
@@ -3246,7 +3298,7 @@ const Duelo = (() => {
      «⚡ Tenés algo para usar acá». Con el duelo en pausa no hay fila: la tirada está congelada (A3). */
   const filaAbierta = new Set();
   // ¿Ya está la tirada de los dos en ese par? (los d20 del crítico: ya se tiraron)
-  const parListo = (d, campo) => campo === 'dano' ? !!d.dano : campo === 'critico' ? !!(d.crit && d.crit.d20) : (campo === 'pdg' || campo === 'eva') ? !!(d.pdg && d.eva) : !!(d.fuerza && d.bloqueo);
+  const parListo = (d, campo) => (campo === 'dano' || esDanoAparte(campo)) ? !!d.dano : campo === 'critico' ? !!(d.crit && d.crit.d20) : (campo === 'pdg' || campo === 'eva') ? !!(d.pdg && d.eva) : !!(d.fuerza && d.bloqueo);
   function filaMoneda(d){
     const lado = ladoMio(d);
     if(!lado) return null;
@@ -3302,7 +3354,7 @@ const Duelo = (() => {
     if(!d || d.estado === 'cancelado' || enYeta(d)) return [];
     // (Enyetar C) un daño tirado y todavía sin aplicar se puede enyetar: lo que cierra la fila es el daño aplicado (o tomado) y los efectos tirados.
     const cerrado = !!(d.dano && (d.dano.aplicado || tomado(d.dano))) || (d.efectos || []).some(e => e && (e.aplicado || e.res));
-    const ultimo = d.estado === 'resuelto' && ultimoTerminadoAhora() === d.id;
+    const ultimo = deshacible(d) && ultimoTerminadoAhora() === d.id;
     if(cerrado && !ultimo) return [];
     let ops = [];
     try{ ops = (cfgEscuchar.opcionesFila ? cfgEscuchar.opcionesFila(d) : []) || []; }catch(err){ console.error('Duelo: las opciones de la fila', err); ops = []; }
@@ -4739,7 +4791,12 @@ const Duelo = (() => {
       }
       if(m.tipo === 'duelo-reroll'){   // usar la moneda: verifica, cobra, reabre la tirada y tira la moneda
         const lado = campoDeLado(m.campo) === 'atacante' ? d.atacante : d.defensor;
-        if(!(h.soy && h.soy(lado) && h.rerollUsar) || !(puedeReabrir(d, m.campo, 'moneda') || monedaDeshace(d, m.campo))){ _toast('Esa tirada ya no se puede repetir'); return; }   // (↩ o sobre el último duelo terminado: Enyetar C)
+        let vale = puedeReabrir(d, m.campo, 'moneda') || monedaDeshace(d, m.campo);
+        if(!vale){   // (la pausa recién puesta puede no haber llegado todavía a la copia de esta pantalla: se lee de nuevo, del servidor)
+          await new Promise(r => setTimeout(r, 700));
+          try{ const d2 = await col().doc(m.id).get({source: 'server'}); if(d2.exists){ Object.assign(d, d2.data()); vale = puedeReabrir(d, m.campo, 'moneda') || monedaDeshace(d, m.campo); } }catch(err){}
+        }
+        if(!(h.soy && h.soy(lado) && h.rerollUsar) || !vale){ _toast('Esa tirada ya no se puede repetir'); return; }   // (↩ o sobre el último duelo terminado: Enyetar C)
         await h.rerollUsar(d, m.campo, m.con === 'wildcard' ? 'wildcard' : m.con === 'moneda' ? 'moneda' : undefined);
         return;
       }
@@ -5716,5 +5773,5 @@ const Duelo = (() => {
   }
 
   const abiertoId = () => actual && !actual.min ? actual.id : null;   // ⏬ el duelo abierto (no minimizado) en esta pantalla (la Demora animada, 2026-11-04)
-  return {refiltrarOcultos, ocultoOcupado, ocultoPlazo, ocultoQueda, OCULTO_MS, OCULTO_SIGUE_MS, OCULTO_TOPE_MS, motivoEspera, esperaQueda, esperaTxt, ESPERA_TOPE_MS, cerrarPar, contraPorHab, contraPrePendiente, contraPreHtml, criticoVizHtml, tablaCriticoHtml, abiertoId, textoEfecto: EstadosAplicarTexto, quienDeLado, pagoHab, pagoHabTomar, fraseResumen, danoSinRes, cuentaTxt, cuentaHtml, olvidarOpciones, desarmeListo, marcarDesarme, marcarDodgeArco, tiradaSumable, enyetarTirada, enYeta, yetaFrena, yetaPausar, yetaSeguir, yetaMarcar, yetaTipo, parListo, yetaAvisoTxt, esHijoDeYeta, filaOpciones, yetaQueHacer, dueloDeLaYeta, tiradasEnyetables, etqCampo, tiroDe, tiradasDeLado, puedeCambiar, repetirTotal, danoBase, efectosReset, reabrirDeshecho, yetaReclamar, monedaDeshacer, monedaDeshace, ultimoTerminado, ultimoTerminadoAhora, deshacerPlan, deshacerVida, deshacerAtacante, deshacerEstados, estadosDelDuelo, vidaPerdida, generacion, estilos: inyectarCss, esperarDados, limpiarEspalda, guardarDano, guardarMagico, entrarCritico, efectosDeHabilidad, reabrir, puedeReabrir, recibirRerollInfo, recibirFlash, recibirVista, conVistas, sumarATirada, opcionesHab, disponible, elegirObjetivo, crear, abrir, cerrar, minimizar, apartar, volverApartado, escuchar, recibirOpciones, specDeEfecto, resolverDodge, limpiarHab, pasosDe, tipoTxt};
+  return {refiltrarOcultos, ocultoOcupado, ocultoPlazo, ocultoQueda, OCULTO_MS, OCULTO_SIGUE_MS, OCULTO_TOPE_MS, motivoEspera, esperaQueda, esperaTxt, ESPERA_TOPE_MS, cerrarPar, contraPorHab, contraPrePendiente, contraPreHtml, criticoVizHtml, tablaCriticoHtml, abiertoId, textoEfecto: EstadosAplicarTexto, quienDeLado, pagoHab, pagoHabTomar, fraseResumen, danoSinRes, cuentaTxt, cuentaHtml, olvidarOpciones, desarmeListo, marcarDesarme, marcarDodgeArco, tiradaSumable, enyetarTirada, enYeta, yetaFrena, yetaPausar, yetaSeguir, yetaMarcar, yetaTipo, parListo, yetaAvisoTxt, esHijoDeYeta, filaOpciones, yetaQueHacer, dueloDeLaYeta, tiradasEnyetables, etqCampo, tiroDe, tiradasDeLado, puedeCambiar, repetirTotal, danoBase, efectosReset, reabrirDeshecho, yetaReclamar, monedaDeshacer, monedaDeshace, ultimoTerminado, ultimoTerminadoAhora, deshacible, deshacerPlan, deshacerVida, deshacerAtacante, deshacerEstados, estadosDelDuelo, vidaPerdida, generacion, estilos: inyectarCss, esperarDados, limpiarEspalda, guardarDano, guardarMagico, entrarCritico, efectosDeHabilidad, reabrir, puedeReabrir, recibirRerollInfo, recibirFlash, recibirVista, conVistas, sumarATirada, opcionesHab, disponible, elegirObjetivo, crear, abrir, cerrar, minimizar, apartar, volverApartado, escuchar, recibirOpciones, specDeEfecto, resolverDodge, limpiarHab, pasosDe, tipoTxt};
 })();

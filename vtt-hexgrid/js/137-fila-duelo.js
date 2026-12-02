@@ -71,7 +71,7 @@ function dueloOpcionesFila(d){
     if(num(r.sp) < c.sp) return;
     const rng = filaRango(t);
     // ↩ Parte B (2026-11-27): si este es el último duelo que terminó, también sus tiradas (se deshace lo que dejó y se vuelve a resolver, js/138).
-    const ultimo = d.estado === 'resuelto' && Duelo.ultimoTerminadoAhora() === d.id;
+    const ultimo = Duelo.deshacible(d) && Duelo.ultimoTerminadoAhora() === d.id;
     Duelo.tiradasEnyetables([d], {esRival: tid => { const x = tokens.get(tid); return !!(x && dueloEsRival(t, x)); },
       alcanza: tid => { const x = tokens.get(tid); return !!x && distanciaHex(t, x) <= rng && filaVe(x); }, incluirCerrados: ultimo, todas: true})   // 😈 Enyetar C: todas sus tiradas (el daño, los d20…)
       .forEach(o => ops.push({clave: 'enyetar', icono: o.cerrado ? '↩' : '😈', txt: o.cerrado ? 'Enyetar y deshacer' : 'Enyetar', sub: `${o.etq} de ${o.nombre} (${fmt(o.total)}) · ${c.txt}`,
@@ -86,7 +86,7 @@ function dueloOpcionesFila(d){
     const c = filaCostoTxt(id, REROLL.sp, REROLL.spAjeno);
     if(num(r.sp) < c.sp) return;
     const rng = filaRango(t);
-    const ultimo = d.estado === 'resuelto' && Duelo.ultimoTerminadoAhora() === d.id;
+    const ultimo = Duelo.deshacible(d) && Duelo.ultimoTerminadoAhora() === d.id;
     Duelo.tiradasEnyetables([d], {todas: true, marca: '🍀', incluirCerrados: ultimo,
       esRival: tid => { const x = tokens.get(tid); return !!x && x.tipo === 'pj' && (x === t || (!dueloEsRival(t, x) && distanciaHex(t, x) <= rng)); }})
       .forEach(o => { const propio = o.tokenId === id;

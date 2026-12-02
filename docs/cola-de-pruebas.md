@@ -4700,7 +4700,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   detalle de cada una con su encanto.
 - **✅ ✨ Avisar antes de sacar un arma encantada** (dueño, 2026-12-02: «si tenés un arma encantada y la desequipás, se disipa el encantamiento…
   que te aparezca la notificación. Se pierde el arma helada. Aceptar, cancelar»). Hecho (comun/ficha-equipo.js, `preguntarEncanto`, en `equipar`
-  —«Sacar»— y en `reemplazar`; vale en la ficha y en el Equipo del mapa): «❄ Arma encantada — Si sacás Daga de la mano, se pierde ❄ Arma helada.
+  —«Sacar»— y en `reemplazar`; vale en la ficha y en el Equipo del mapa): «❄ Arma encantada — Si sacás Daga de la mano, se pierde ❄ Arma helada (quedan 3 turnos).
   Aceptar / Cancelar». Probado con clics: con Cancelar la Daga queda en la mano con su hielo; con Aceptar sale y se pierde el Arma helada (el fuego
   del Cuchillo de la otra mano sigue).
 ## En cola

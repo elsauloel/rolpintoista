@@ -492,7 +492,7 @@ const FichaEquipo = (() => {
     if(!it || !it.equipado || typeof Combatiente === 'undefined' || !Combatiente.cargasElementalesDelArma || typeof Confirmar === 'undefined' || !Confirmar.preguntar) return false;
     const cargas = Combatiente.cargasElementalesDelArma(S && S.efectos, it);
     if(!cargas.length) return false;
-    const que = [...new Set(cargas.map(c => `${c.icono} ${c.estado}`))].join(' y ');
+    const que = [...new Set(cargas.map(c => `${c.icono} ${c.estado}${c.dura ? ` (${c.dura})` : ''}`))].join(' y ');   // (con los turnos que le quedan, 2026-12-02)
     Confirmar.preguntar(`Si sacás ${it.nombre} de la mano, se pierde ${que}.`, {titulo: 'Arma encantada', icono: cargas[0].icono, si: 'Aceptar', no: 'Cancelar'})
       .then(si => { if(si) seguir(); }).catch(err => console.error('El arma encantada:', err));
     return true;

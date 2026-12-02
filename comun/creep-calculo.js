@@ -143,10 +143,13 @@ const CreepCalculo = (() => {
       // 🧹 Las descripciones cortas (2026-12-01, rol por rol: comun/skills-creep-base.js SINTESIS): si la copia guardada sigue con la descripción vieja (sin
       // tocar a mano), se vuelve a armar desde la receta nueva, con su nivel: la descripción corta y el «📋 Detalle». Una vez por habilidad (`sintesis`).
       const SIN = typeof window !== 'undefined' && window.HABS_CREEP_SINTESIS, s0 = SIN && SIN[h.nombre];
-      if(s0 && !h.sintesis && typeof window.HABILIDADES_CREEP_BASE !== 'undefined' && window.CreepsBaseUtil){
-        h.sintesis = true; cambio = true;
+      // `v`: la versión del texto (una síntesis corregida después sube la versión y vuelve a poner al día las copias); `antes`: uno o varios comienzos
+      // (el texto original y los cortos de versiones anteriores).
+      const ver = num(s0 && s0.v) || 1, tiene = h.sintesis === true ? 1 : num(h.sintesis);
+      if(s0 && tiene < ver && typeof window.HABILIDADES_CREEP_BASE !== 'undefined' && window.CreepsBaseUtil){
+        h.sintesis = ver; cambio = true;
         const receta = (window.HABILIDADES_CREEP_BASE.find(e => e.nombre === h.nombre) || {}).datos;
-        if(receta && receta.sp && String(h.detalle || '').startsWith(s0.antes)){
+        if(receta && receta.sp && [].concat(s0.antes).some(p => String(h.detalle || '').startsWith(p))){
           const ad = window.CreepsBaseUtil.armarDetalle(receta.sp, nivel, num(h.cd) || num(receta.cd), !!h.cdArranca);
           h.detalle = ad.descripcion;
           h.reglas = [...(receta.sp.reglas ? [String(receta.sp.reglas)] : []), ...ad.tecnico].join('\n');

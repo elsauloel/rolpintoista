@@ -4698,6 +4698,11 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   Arma ígnea», qué suma («+1d6 de fuego ×1,5 (para arriba)») y «⏳ quedan 3 turnos» (antes era una línea suelta más abajo). Probado con clics:
   Blanco J1 con el Cuchillo de cazador (Arma ígnea) en la Mano 1 y una Daga (Arma helada) en la Mano 2: cada mano con su ícono y su color, y el
   detalle de cada una con su encanto.
+- **✅ ✨ Avisar antes de sacar un arma encantada** (dueño, 2026-12-02: «si tenés un arma encantada y la desequipás, se disipa el encantamiento…
+  que te aparezca la notificación. Se pierde el arma helada. Aceptar, cancelar»). Hecho (comun/ficha-equipo.js, `preguntarEncanto`, en `equipar`
+  —«Sacar»— y en `reemplazar`; vale en la ficha y en el Equipo del mapa): «❄ Arma encantada — Si sacás Daga de la mano, se pierde ❄ Arma helada.
+  Aceptar / Cancelar». Probado con clics: con Cancelar la Daga queda en la mano con su hielo; con Aceptar sale y se pierde el Arma helada (el fuego
+  del Cuchillo de la otra mano sigue).
 ## En cola
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).

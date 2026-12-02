@@ -485,9 +485,22 @@ const FichaEquipo = (() => {
       ${pieza}${proyectiles}
     </div>`;
   }
-  function equipar(S, id, ui){
+  /* ✨ Sacar de la mano un arma encantada (dueño, 2026-12-02: «si tenés un arma encantada y la desequipás, se disipa el encantamiento… que te
+     aparezca la notificación. Se pierde el arma helada. Aceptar, cancelar»): antes de sacarla, la pregunta; con «Aceptar» sigue (`seguir`).
+     → true si preguntó (el que llama no sigue: lo hace `seguir`). */
+  function preguntarEncanto(S, it, seguir){
+    if(!it || !it.equipado || typeof Combatiente === 'undefined' || !Combatiente.cargasElementalesDelArma || typeof Confirmar === 'undefined' || !Confirmar.preguntar) return false;
+    const cargas = Combatiente.cargasElementalesDelArma(S && S.efectos, it);
+    if(!cargas.length) return false;
+    const que = [...new Set(cargas.map(c => `${c.icono} ${c.estado}`))].join(' y ');
+    Confirmar.preguntar(`Si sacás ${it.nombre} de la mano, se pierde ${que}.`, {titulo: 'Arma encantada', icono: cargas[0].icono, si: 'Aceptar', no: 'Cancelar'})
+      .then(si => { if(si) seguir(); }).catch(err => console.error('El arma encantada:', err));
+    return true;
+  }
+  function equipar(S, id, ui, yaPregunto){
     const it = (S.inventario || []).find(x => x.id === id);
     if(!it) return false;
+    if(!yaPregunto && preguntarEncanto(S, it, () => equipar(S, id, ui, true))) return true;
     if(it.enMesa || it.reservado){ ui.toast(`Está ofrecido a ${it.reservadoPara || 'otro personaje'}: cancelá la oferta primero (🤝)`); return true; }   // 🤝 comun/intercambio.js
     if(!it.equipado && it.trofeo){ ui.toast('Un trofeo no se equipa: se vende en una tienda o se convierte en despojos'); return true; }
     if(!it.equipado && esFlecha(it)) return alCarcaj(S, id, ui);   // una flecha especial va al carcaj, no al cinturón
@@ -524,10 +537,11 @@ const FichaEquipo = (() => {
     return true;
   }
   // Saca el equipado y pone el de la mochila. Si el slot igual no alcanza (ej. un arma de dos manos con escudo puesto), avisa.
-  function reemplazar(S, equipadoId, nuevoId, ui){
+  function reemplazar(S, equipadoId, nuevoId, ui, yaPregunto){
     const nuevo = (S.inventario || []).find(x => x.id === nuevoId);
     const viejo = (S.inventario || []).find(x => x.id === equipadoId);
     if(!nuevo || !viejo) return;
+    if(!yaPregunto && preguntarEncanto(S, viejo, () => reemplazar(S, equipadoId, nuevoId, ui, true))) return;   // ✨
     const slotDef = SLOT_DEFS.find(sd => sd.cats.includes(nuevo.tipoItem));
     // Se prueba si entra ANTES de cobrar nada.
     viejo.equipado = false;

@@ -4062,10 +4062,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   le llegara la pausa recién puesta y decía «Esa tirada ya no se puede repetir»; ahora lo relee del servidor. Probado con clics: WC sobre el daño (11 →
   8), sobre el daño de fuego y sobre el d6 del Orbe (1 → 4); Enyetar sobre el fuego (queda el peor) y Golpe de suerte sobre el d6 (queda el mejor);
   mientras falta tirar el Sangrado, WC sobre el PdG con «↩»: al Warrior le vuelve la vida (25 → 35) y el duelo vuelve al PdG.
-- **⬜ en cola (mitad probada) — 🧪 Probar con clics: la Moneda desde la fila del cuadro y con la WildCard** (Enyetar C, 2026-11-27; ✅ 2026-12-02 con la WildCard sola: «↩ Re-roll (WC-Moneda) y deshacer» desde la fila, ver P368; falta con las dos a la vez, el «¿Con qué volvés a tirar?»): «↩ Re-roll (WC-Moneda) y deshacer»
+- **✅ 🧪 Probar con clics: la Moneda desde la fila del cuadro y con la WildCard** (2026-12-02, con las dos: sale «¿Con qué volvés a tirar tu daño?» con 🃏 WildCard y 🪙 Moneda Re-Roll; eligió la Moneda, salió impar y se rompió, la WildCard quedó y el daño se volvió a tirar, 10 → 11) (Enyetar C, 2026-11-27; ✅ 2026-12-02 con la WildCard sola: «↩ Re-roll (WC-Moneda) y deshacer» desde la fila, ver P368; falta con las dos a la vez, el «¿Con qué volvés a tirar?»): «↩ Re-roll (WC-Moneda) y deshacer»
   desde la fila «⚡ Entre tiradas», y con las dos (Moneda y WildCard) para ver el «¿Con qué volvés a tirar?». Ver `docs/pruebas-en-el-mapa.md`.
-- **⬜ en cola — 🧪 Probar con clics: el Golpe de suerte sobre un daño propio sin aplicar y sobre una tirada de habilidad** (Enyetar C, 2026-11-27).
-- **⬜ en cola — 🧪 Probar con clics: Enyetar el daño de una habilidad** (Enyetar C, 2026-11-27): un Rayo mágico, y el de un arco con el «+1 dado» del
+- **✅ 🧪 Probar con clics: el Golpe de suerte sobre un daño propio sin aplicar y sobre una tirada de habilidad** (Enyetar C, 2026-11-27; probado 2026-12-02: desde la fila, «¿Es el turno de…?» → 2 SP; el daño del cuchillo (10, se quedó con el mejor), el daño del Rayo Mágico (6 → 8) y el PdG.Esp del Rayo que había errado (2 contra 4 → 6: pegó).
+- **⬜ en cola (mitad probada) — 🧪 Probar con clics: Enyetar el daño de una habilidad** (Enyetar C, 2026-11-27; ✅ 2026-12-02 el del Rayo Mágico, llamándolo directo: repitió el 1d4 y se quedó con el peor, con su 🐈; falta el arco con el «+1 dado» y desde la lista de un jugador con Enyetar contra un creep): un Rayo mágico, y el de un arco con el «+1 dado» del
   primer disparo.
 - **⬜ en cola — 🧪 Probar con clics: una tirada con «÷2» repetida en el mapa** (Enyetar C, 2026-11-27): Pajaritos, Lisiado… (en las pruebas
   automáticas ya está).

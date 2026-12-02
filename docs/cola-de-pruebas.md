@@ -4626,6 +4626,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   analogía con el de la vaquita, a confirmar). Al empezar el combate (js/25) pone el estado «Polilla revoloteando (anillo)», el mismo que la consumible
   (botón 🦋 y fila «⚡ Entre tiradas»: +2, una vez); si no se usa, se va al terminar el combate sin dar despojos y vuelve en el próximo. Solo
   personajes. Probado con clics: Blanco J1 con el anillo → al pasar a Combate aparece la Polilla y el 🦋; al volver a Narrativo se va, despojos igual.
+- **✅ 🦋🐞 La Polilla y la Vaquita se van volando por el borde** (dueño, 2026-12-02: «que vuele suavemente a través del mapa y se vaya por el borde…
+  lo mismo para la polilla»). Al usarse (o irse al terminar el combate), desde donde revoloteaban vuelan ondulando, despacio (~2,4 radios por segundo,
+  entre 3,5 y 9 s), hasta el borde más cercano de la pantalla de cada uno y salen (js/05, `bichoVueloEmpezar`). Antes la vaquita se apagaba al lado del
+  token y la polilla desaparecía sin animación. Probado con un video: las dos salen por el borde, una después de la otra.
 ## En cola
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).

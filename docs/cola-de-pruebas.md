@@ -4089,7 +4089,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   clase cuenta como custom, así que si vos te compras 3 skills de Warrior y después te compras la piedra de Warrior, no hay ninguna devolución, eso damos
   marcha atrás»). Revisar cómo se cobra hoy (Job, `HAB_JOB_CLASE` / `HAB_JOB_CUSTOM`, el asistente de personaje nuevo, «+ Habilidad → De clase») y
   aplicarlo: la piedra N cuesta N−1 (la primera, 0); skill de una piedra que tenés, 1; custom o de otra clase, 2; sin devolución al comprar la piedra después.
-- **⬜ en cola — 🧪 Probar con clics: el relojito ⏳ en una trampa de un jugador con turnos** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.
+- **✅ 🧪 Probar con clics: el relojito ⏳ en una trampa de un jugador con turnos** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`. Probado 2026-12-02 (con el arreglo de `relojModo`/`relojDe`): una trampa de Blanco J1 de 2 → 1 al empezar su turno en la ronda 2, se fue al empezar su turno en la ronda 3, sin 0.
 - **⬜ en cola — 🧪 Probar con clics: el relojito ⏳ en los portales y el Acelerador** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola — 🧪 Probar con clics: la niebla de guerra tapa el relojito ⏳** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola — 🧪 Probar con clics: las llamas nuevas en la Mina napalm, y el fuego en una compu con placa de video** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.

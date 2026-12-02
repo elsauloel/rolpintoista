@@ -4022,7 +4022,11 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   en el mapa, con su engranaje): «el engranaje no hace nada. Me gustaría poder rearmar una trampa. Al rearmarla se vuelve a ocultar. Lo puede hacer el GM
   o el jugador propietario de la trampa». Que el ⚙ de una trampa disparada ofrezca «🔁 Rearmar»: vuelve a quedar armada y oculta (como al colocarla),
   solo para el GM o el dueño de la trampa; revisar por qué hoy el ⚙ no responde.
-- **⬜ en cola — 🃏 Las WildCard (WC): elegir entre la WC y la Moneda, prenderla y apagarla desde su botón, y que el GM pueda sumar una** (dueño,
+- **⬜ en cola (parte hecha, 2026-12-02) — 🃏 Las WildCard (WC): elegir entre la WC y la Moneda, prenderla y apagarla desde su botón, y que el GM pueda sumar una**
+  *Avance:* (1) ✅ ya estaba: con las dos, la fila del duelo, el «↩ deshacer» del último duelo y el botón 🪙 preguntan «¿Con qué volvés a tirar…?».
+  (2) ✅ el botón 🃏 queda siempre a la vista de un jugador con personaje: encendido con wildcards (al tocarlo: «Usar una en una tirada» o «💤 Apagar
+  una») y apagado, gris, sin (al tocarlo: «¿Reactivar una?»); se guarda en `meta.wildcards` y queda en la Mesa (js/02 `wildcardMenu`, comun/flotantes.js
+  `apagado`). Probado con clics desde Blanco J1. (3) ⬜ falta: espera la respuesta del dueño a «¿se acumulan?» (P442). (dueño,
   2026-11-27, con capturas de los botones de arriba del mapa: la 🃏 y el 😇): (1) «en el caso de "Re-roll WC-Moneda", si el usuario tiene las dos opciones,
   el juego te da a elegir cuál querés usar»; (2) «las WC me gustaría poder activarlas y desactivarlas desde este mismo botón. Cuando no tenés WC el botón
   no desaparece sino que queda apagado, y al tocarlo te ofrece reactivarlo»; (3) «si el GM selecciona un token de jugador, en el menú circular de los ⋯,

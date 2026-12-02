@@ -387,7 +387,8 @@ function renderRerollBoton(){
   const fp = fichaPrincipalId(), fr = fp && fichasPub.get(fp);
   if(typeof Flotantes !== 'undefined') Flotantes.moneda({mostrar: !soyGM && !!(fr && fr.resumen && fr.resumen.moneda === true), alClic: () => $('#btn-reroll').onclick()});
   const nw = !soyGM && fr && fr.resumen ? Math.max(0, Math.round(num(fr.resumen.wildcards))) : 0;   // 🃏 la carta (2026-10-15)
-  if(typeof Flotantes !== 'undefined' && Flotantes.wildcard) Flotantes.wildcard({mostrar: nw > 0, n: nw, alClic: () => $('#btn-reroll').onclick()});
+  // 🃏 Siempre a la vista para un jugador con personaje (dueño, 2026-11-27): encendida con wildcards, apagada sin; al tocarla, wildcardMenu.
+  if(typeof Flotantes !== 'undefined' && Flotantes.wildcard) Flotantes.wildcard({mostrar: !soyGM && !!(fr && fr.resumen), n: nw, apagado: nw === 0, alClic: () => wildcardMenu(fp, nw)});
   const b = $('#btn-reroll');
   if(!b || b.hidden) return;
   const tiene = rerollTieneMoneda();
@@ -396,6 +397,29 @@ function renderRerollBoton(){
     : 'Repetir una tirada: no tenés Moneda Re-Roll (cinturón o mochila) ni wildcards';
 }
 setInterval(renderRerollBoton, 1500);
+/* 🃏 Prender y apagar las wildcards desde su botón (dueño, 2026-11-27: «las WC me gustaría poder activarlas y desactivarlas desde este mismo botón.
+   Cuando no tenés WC el botón no desaparece sino que queda apagado, y al tocarlo te ofrece reactivarlo»). Con wildcards: usar una en una tirada (lo de
+   siempre) o apagar una; sin: reactivar una. Se guarda en la ficha (`meta.wildcards`) y queda en la Mesa. */
+async function wildcardsCambiar(fichaId, delta){
+  let quedan = null;
+  try{ await editarPersonajeMapa(fichaId, S => { S.meta = S.meta || {}; quedan = Math.max(0, Math.round(num(S.meta.wildcards)) + delta); S.meta.wildcards = quedan; return true; }); }
+  catch(err){ console.error('Wildcards: no se pudo guardar', err); toast('No se pudo cambiar la wildcard'); return; }
+  const nom = (fichasPub.get(fichaId) || {}).nombre || 'Alguien';
+  try{ mesaLinea(`🃏 ${nom} ${delta > 0 ? 'reactivó' : 'apagó'} una wildcard (le ${quedan === 1 ? 'queda' : 'quedan'} ${quedan})`, 'recordatorio'); }catch(e){}
+  renderRerollBoton();
+}
+function wildcardMenu(fichaId, n){
+  if(!fichaId) return;
+  if(!(n > 0)){
+    AvisoCombate.preguntar('No tenés wildcards. ¿Reactivar una?', {icono: '🃏', titulo: 'Wildcard', si: '🃏 Reactivar una', no: 'Cancelar'})
+      .then(si => { if(si) wildcardsCambiar(fichaId, 1); });
+    return;
+  }
+  AvisoCombate.mostrar({icono: '🃏', titulo: n > 1 ? `Wildcards ×${n}` : 'Wildcard', texto: `Tenés ${n} wildcard${n === 1 ? '' : 's'}.`, botones: [
+    {texto: '🃏 Usar una en una tirada', detalle: 'volver a hacer una de tus últimas tiradas (se gasta una)', fila: true, alClic: () => { AvisoCombate.cerrar(); $('#btn-reroll').onclick(); }},
+    {texto: '💤 Apagar una', detalle: 'la gastás sin tirar (si la usaste fuera del mapa, o la mesa lo decidió)', fila: true, alClic: () => { AvisoCombate.cerrar(); wildcardsCambiar(fichaId, -1); }},
+    {texto: 'Cancelar', sec: true, alClic: () => AvisoCombate.cerrar()}]});
+}
 $('#btn-reroll').onclick = () => {
   const fid = fichaPrincipalId();
   if(!fid){ toast('Necesitás un personaje para usar la Moneda Re-Roll'); return; }

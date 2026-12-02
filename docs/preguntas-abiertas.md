@@ -4412,6 +4412,10 @@ cuando hay que arrebatárselo a alguien. Hecho: la Botonera cobra los 10 y se le
 bajo control (halo e hilo), se mueve pagando No2 por casilla, 1 SP por turno para conservarla, y se suelta con Stun, caído o cuando él decide. Golpear
 con un objeto: sin pedido, no se hace.
 
+### ⬜ P442 — 🃏 ¿Las WildCards se acumulan? (2026-12-02, para el punto 3 de la cola: que el GM le sume una desde el menú ⋯ del token)
+Hoy el descanso las recarga con tope: el normal deja 1 a quien no tiene y el reparador deja hasta 2 (vtt-hexgrid/js/41). Antes de que el GM pueda sumar
+una desde el token: ¿se pueden tener más de 2 (o más de 1)? ¿hay un máximo? ¿y el «🃏 Reactivar una» del botón del jugador, también respeta ese máximo?
+
 ### ✅ P441 — 🔮 Telekinesis: ¿es demasiado fuerte usar el Ef.Esp en todo? (2026-12-01, dueño)
 Dueño: «tirar efecto especial, que es su stat más alto para todo, puede que sea muy OP… si se te ocurren alternativas, podemos pensarlas». Hoy el
 mago usa su Ef.Esp para arrebatar, para el daño del arma flotando y contra el Bloqueo (y su PdG.Esp para pegar). Alternativas que propuso Claude,

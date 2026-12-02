@@ -20,6 +20,8 @@ const Flotantes = (() => {
 #moneda-flotante.flot-arriba, #impulso-flotante.flot-arriba{--flot-glow:rgba(255,205,90,.75)}
 #wildcard-flotante.flot-arriba{--flot-glow:rgba(140,150,255,.85);overflow:visible}
 #wildcard-flotante.flot-arriba::after{display:none}
+/* 🃏 Sin wildcards (dueño, 2026-11-27: «cuando no tenés WC el botón no desaparece sino que queda apagado»): gris y quieto, como el Pacto gastado. */
+#wildcard-flotante.flot-arriba.wildcard-off{--flot-glow:transparent;animation:none!important;filter:grayscale(1);opacity:.5}
 /* 😇 El Pacto (dueño, 2026-10-28: «un ángel o un halo o algo sagrado»): activo, el halo dorado brilla y la carita sube y baja despacio; gastado, queda
    gris y quieto (el botón se ve igual, apagado). */
 #pacto-flotante.flot-arriba{--flot-glow:rgba(255,236,150,.9);overflow:visible}
@@ -315,9 +317,17 @@ const Flotantes = (() => {
   // 🃏 Wildcard (2026-10-15): Flotantes.wildcard({mostrar, n, alClic}) — la carta que gira, en el mismo rincón que la moneda.
   function wildcard(o){
     if(!o || !o.mostrar){ fijo('wildcard-flotante', '', '', null); return; }
+    // `apagado` (2026-12-02): sin wildcards el botón queda, gris (al tocarlo, el mapa ofrece reactivar una).
+    if(o.apagado){
+      fijo('wildcard-flotante', '<span class="wildcard-carta">🃏</span>', 'Wildcard', {...o, sub: o.sub || 'No tenés: tocá para reactivar una'});
+      const b0 = document.getElementById('wildcard-flotante');
+      if(b0){ b0.classList.add('wildcard-off'); b0.title = 'No tenés wildcards: tocá para reactivar una'; const bd = b0.querySelector('.wildcard-n'); if(bd) bd.remove(); }
+      return;
+    }
     const n = Math.max(1, Math.round(Number(o.n) || 1));
     fijo('wildcard-flotante', '<span class="wildcard-carta">🃏</span>', n > 1 ? `Wildcards ×${n}` : 'Wildcard', {...o, sub: o.sub || 'Repetí una de tus últimas tiradas'});
     const b = document.getElementById('wildcard-flotante');
+    if(b) b.classList.remove('wildcard-off');
     if(b){
       b.title = `Tenés ${n} wildcard${n === 1 ? '' : 's'}: podés volver a hacer cualquiera de tus últimas tiradas (se gasta una)`;
       let badge = b.querySelector('.wildcard-n');

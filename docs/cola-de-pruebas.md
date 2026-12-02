@@ -4119,6 +4119,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   arcana sin nadie adentro: la pregunta sale enseguida, sin espera) y la **Nova con dos rivales** (`espera: areas`: aunque los cuadros se cerraron antes,
   esperó a que terminara el duelo de J2: 126 s). El Remolino es el mismo código del Barrido. **Falta (tanda 2):** la Tormenta y el Meteoro (son de
   varios turnos), una zona del suelo que pregunta con un duelo abierto, recargar la pantalla del GM mientras espera y el tope de 5 min y medio.
+  **Tanda 2, paso 1 (2026-12-02): el Meteoro ✅** (sin cambios): la sombra del Mago · Piromante sobre Blanco J1, J2 y la caja; al caer, el aviso con
+  `espera: seq` (19 s) y la pregunta al GM recién al terminar la secuencia (los «¿Esquiva?», la lluvia y los daños de los dos) y con los cuadros cerrados
+  (87 s).
 - **⬜ en cola — 🧪 Probar con clics: el Arma elemental** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»): un duelo entero pegando con la otra arma, un creep con dos armas (mapa y GM Tools), un desarme, y dar o vender el arma encantada. Ver `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola — ⚔ El cuadro minimizado de un duelo terminado no se vuelve a abrir desde su tira de abajo** (visto por Claude al probar «que los
   duelos no se cierren solos», 2026-11-28): al tocar la tira, el cuadro siguió minimizado («Dejar pasar» sí lo cierra). Revisar.

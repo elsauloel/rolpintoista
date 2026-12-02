@@ -368,6 +368,9 @@ function escucharElementos(){
         fuegoDano: Math.max(1, Math.min(999, Math.round(num(d.fuegoDano)) || 5)),
         turnos: Math.round(num(d.turnos)) || 0,
         venceMant: Number.isFinite(d.venceMant) ? Math.round(d.venceMant) : null,
+        // ⏳ Cómo cuenta el relojito (P385): faltaba copiarlos acá (2026-12-02, al probarlo con clics): sin ellos, lo que ponía un jugador contaba por ronda.
+        ...(d.relojModo === 'ronda' || d.relojModo === 'turno' ? {relojModo: d.relojModo} : {}),
+        ...(typeof d.relojDe === 'string' && d.relojDe ? {relojDe: d.relojDe.slice(0, 100)} : {}),
         // Zona con efecto persistente (2026-09-28): generaliza fuego (daño y/o estado, con o sin resistencia; ver comun/CLAUDE.md).
         zona: d.zona === true,
         zonaNombre: typeof d.zonaNombre === 'string' ? d.zonaNombre : '',

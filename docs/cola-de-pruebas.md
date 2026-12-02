@@ -4078,7 +4078,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   decisión del dueño:** borrarla (o retirarla) para que vuelva la auditada, o dejarla. **✅ Decidido (dueño, 2026-12-02: «hagamos lo que vos me recomendás»):**
   borrada de la Biblioteca (con un respaldo fuera del repo); la lista vuelve a mostrar la de fábrica, auditada. Las copias que ya tienen los personajes no
   cambian.
-- **⬜ en cola — 🧪 Probar con clics: el relojito ⏳ con orden de turnos** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»): una zona que cuenta los turnos de quien la puso (baja al empezar su turno) y el ⏭ Pasar de ronda. Ver `docs/pruebas-en-el-mapa.md`.
+- **✅ 🧪 Probar con clics: el relojito ⏳ con orden de turnos** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»): una zona que cuenta los turnos de quien la puso (baja al empezar su turno) y el ⏭ Pasar de ronda. **Probado 2026-12-02 y arreglado:** el mapa no copiaba `relojModo` /
+  `relojDe` al leer los elementos (js/07), así que lo que ponía un jugador (o el GM eligiendo «al empezar el turno de…») contaba por ronda aunque se
+  guardaba bien. Con eso: Blanco J1 pone una forma de 2 en su turno (orden: J1, Warrior) → pasar de ronda no la cambia, baja a 1 al empezar su turno
+  en la ronda 2 y se va al empezar su turno en la ronda 3, sin mostrar 0. Ver `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola — 🧪 Probar con clics: el relojito ⏳ en una trampa de un jugador con turnos** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola — 🧪 Probar con clics: el relojito ⏳ en los portales y el Acelerador** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola — 🧪 Probar con clics: la niebla de guerra tapa el relojito ⏳** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.

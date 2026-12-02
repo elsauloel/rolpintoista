@@ -821,6 +821,10 @@
 > Una de las **tres listas** (dueño, 2026-11-24): desarrollo → `cola-de-pruebas.md`; compu → acá; diseño → `lista-de-diseno.md`.
 > **Orden (dueño, 2026-11-24): de lo más corto / simple a lo más largo**, para ir de menos a más. Lo hecho (✅), abajo de todo.
 
+- [ ] **🐞 Revisar en el mapa la Vaquita de San Antonio** (dueño, 2026-12-02; también en la cola de desarrollo): cuándo se activa sola y cuándo
+  hay que resolverla a mano, y cómo se ve desde la experiencia del jugador; sobre todo si se activa **durante un duelo**: que el mismo duelo diga
+  que la vaquita frenó el estado (por ejemplo, un skill que deja Veneno: «el Veneno no entró: lo espantó la vaquita»). La animación de irse
+  probablemente no se vea en ese momento (no es grave).
 - [ ] **🃏 Revisar las tarjetas de «+ Estado» y lo que preguntan al activar** (dueño, 2026-12-01: «hacelo así por ahora y después lo revisaré»).
   - **Qué pasaba:** en el menú «+ Estado» (ficha, GM Tools y mapa), las tarjetas mostraban listas larguísimas de renglones «… : a elegir». Cada uno
     era una pregunta que el sistema hacía al tocar «Activar»: preguntaba por separado cuánto suma cada número que toca el estado. **Bendecido**

@@ -4646,6 +4646,12 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   **Más ajustes (dueño, 2026-12-02):** los élitros se abren hacia afuera (antes se cruzaban hacia adentro); mientras protege, en una de cada dos
   paradas la vaquita abre un poco los élitros y sacude las alas ~1 s sin volar; la Polilla deja su polvito también mientras revolotea (más liviano,
   sin brillo, `polvoDibujar`).
+- **⬜ en cola — 🐞 Revisar la Vaquita de San Antonio en el mapa** (dueño, 2026-12-02: «revisar en el mapa cómo funciona la vaquita de San Antonio, en qué
+  momento se activa de manera automática y en qué momento toca de manera manual. También ver desde la experiencia de usuario si, por ejemplo, la vaquita
+  se activa durante un duelo, si eso se muestra en el mismo duelo… el veneno lo frenó la vaquita»). Listar dónde la espanta el código solo
+  (`Combatiente.vaquitaEspanta`: estados-aplicar, ficha-acciones, inv-habilidades…) y dónde no (lo que queda a mano), y probar con clics un duelo
+  con un skill o un arma que deja un estado (Veneno, Sangrado) contra alguien con la vaquita: que el cuadro del duelo lo diga («no entró: lo espantó la
+  vaquita»). La animación de irse puede no verse con el duelo abierto (no es grave). También en `docs/pendientes.md` 🖥 para verlo en la compu.
 ## En cola
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).

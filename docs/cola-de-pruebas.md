@@ -3969,7 +3969,14 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   **Cerrada (2026-12-02):** las de creep (175 + la Nube tóxica) y las 8 pasivas largas (Vuela, Percepción aumentada, Perforante, Ojo de carancho, Sed de
   batalla, Manos de curandero y las dos Maestrías), con `reglas` y la puesta al día de las copias (`PASIVAS_SINTESIS` en comun/pasivas.js →
   Combatiente.pasivasAlDia; corre donde está el catálogo: la ficha y GM Tools).
-- **⬜ en cola — ⚔ Las invocaciones no contraatacan nunca** (2026-11-27, Claude, al programar «Contraataque solo cuerpo a cuerpo»). El duelo de una
+- **✅ hecho (2026-12-02) — ⚔ Las invocaciones no contraatacan nunca** (2026-11-27, Claude, al programar «Contraataque solo cuerpo a cuerpo»).
+  *Resultado:* comun/inv-duelo.js suma los ganchos que tenía el creep: la habilidad Contraataque (`contraEsquiva`: el duelo lo ofrece en la defensa y
+  pregunta «¿Contraataca?»; se paga con el cooldown como un Flash en turno ajeno), la pasiva Devolver gentileza (`contraPasiva`) y `armaContra` solo con
+  un arma cuerpo a cuerpo (la de la mano o la otra). La ficha suelta también los reparte (ficha-personaje/js/11). El cartel dice el costo de una invocación.
+  **De paso:** el Contraataque de un creep con cooldown cobraba el cooldown al doble; la regla del Flash en turno ajeno es un 50 % más (mínimo +1:
+  Combatiente.costoFlash), y así quedó (el SP sigue al doble). Probado con clics: la Abeja de prueba (con Contraataque) esquiva al Warrior, le preguntan
+  «¿Contraatacás?», se abre el duelo con ella atacando (+2) y su Contraataque queda con cooldown 3 (2 + 1).
+  Antes: El duelo de una
   invocación (`comun/inv-duelo.js`) no tiene el gancho `armaContra` (ni `contraPasiva`), así que una invocación con la pasiva Devolver gentileza o con
   la habilidad Contraataque nunca recibe la pregunta «¿Contraataca?» (las reglas de combate son iguales para personajes, creeps e invocaciones). Ver si
   hace falta y, si sí, sumarle los ganchos como `comun/creep-duelo.js` (con `Combatiente.contraArmaDe`, que ya sirve para invocaciones).

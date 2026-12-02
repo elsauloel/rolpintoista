@@ -32,6 +32,16 @@ const InvDuelo = (() => {
     return p;
   }
 
+  // ⚔ El Contraataque de una invocación (2026-12-02, cola «Las invocaciones no contraatacan nunca»: las reglas de combate son las mismas para personajes,
+  // creeps e invocaciones): la habilidad con `contraEsquiva`, como la de un creep; se paga con su cooldown como un Flash en turno ajeno (un 50 % más,
+  // mínimo +1: Combatiente.costoFlash; las invocaciones no usan SP).
+  const contraHab = inv => inv && (inv.habilidades || []).find(h => h && h.contraEsquiva) || null;
+  function contraListo(inv){
+    const h = contraHab(inv);
+    if(!h) return {h: null, motivo: 'no tiene la habilidad Contraataque'};
+    return {h, motivo: num(h.cdActual) > 0 ? `${h.nombre} está en cooldown (${fmt(num(h.cdActual))})` : ''};
+  }
+
   function hooks(ui){
     // Evasión contra oportunidad / contra contraataque (2026-10-04): lo que suma a la Evasión contra el ataque de este duelo.
     const evaEsp = (inv, d) => inv ? Combatiente.evaExtraDuelo(d, st => num(I().modTotal(inv, st))) : {val: 0, txt: ''};
@@ -230,6 +240,9 @@ const InvDuelo = (() => {
         const esArmaInv = x => !x.escudo && Combatiente.armasDeMano(inv).some(a => a.nombre === x.nombre);   // ⚔⚔ la segunda arma también es arma (2026-11-07)
         if(def) I().defensas(inv, {soloEscudo: disparo}).forEach(def => ops.push({modo: 'parry', itemId: def.id || def.nombre, itemNombre: def.nombre, escudo: !esArmaInv(def), natural: !!def.natural || (esArmaInv(def) && !!(Combatiente.armasDeMano(inv).find(a => a.nombre === def.nombre) || {}).natural), etiqueta: `${esArmaInv(def) ? '🗡' : '🛡'} Parry · ${def.nombre}${gratis ? ' · gratis (Parada fácil)' : ''}`, costo: c, reglaNo2: Combatiente.defensaSinNo2(inv.nitros, c) ? {nombre: inv.nombre, nitros: num(inv.nitros), accion: 'Parry'} : null,
           info: [`Parry 🎲 ${fx(I().parryValor(inv, def.id || def.nombre), 'parry', inv.estados)}`, disparo ? 'si gana, el disparo queda parado (sin Bloqueo)' : `si ganás, Bloqueo 🎲 ${fx(I().bloqueoValor(inv, def.nombre))}`, ...(c > num(inv.nitros) && num(inv.nitros) >= 0 ? ['⚠ sin No2: queda en negativo (se descuenta al recargar)'] : [])]}));   // 🛡 una por arma y por escudo (2026-11-03)
+        // ⚔ Con el Contraataque (2026-12-02, como un creep): si gana la Evasión o el Parry, puede contestar (el duelo pregunta «¿Contraataca?»).
+        const ct = contraListo(inv), sinContra = Combatiente.motivoSinContra(d, Combatiente.contraArmaDe(inv) ? null : {sinCuerpo: true});
+        if(ct.h && !d.hab) ops.forEach(o => { o.contraEsquiva = true; o.info = [...(o.info || []), (ct.motivo || sinContra) ? `⚔ ${ct.h.nombre}: ahora no (${ct.motivo || sinContra})` : `⚔ si gana, puede contraatacar (${ct.h.nombre}: cooldown ${fmt(Combatiente.costoFlash({cd: ct.h.cd}, false).cd)} + un primer ataque)`]; });
         // 🔎 De dónde sale cada modificador (2026-11-11, dueño): «Modificado por: Pajaritos ÷2 · …» debajo de la Evasión y el Parry.
         if(typeof ModTirada !== 'undefined' && ModTirada.porQue) ops.forEach(o => { if(!o || o.motivoNo || !['evasion', 'parry'].includes(o.modo)) return;
           const t = ModTirada.porQue(o.modo === 'evasion' ? Combatiente.ciegoContraDistancia(d, inv.estados) : inv.estados, o.modo === 'evasion' ? 'eva' : 'parry');
@@ -252,10 +265,27 @@ const InvDuelo = (() => {
         const inv = ui.inv(d.defensor);
         if(inv) tirarStat(inv, 'bloqueo', {trasParry: true, con: d.defensa && d.defensa.itemNombre || ''});   // 🛡 con lo que paró (2026-11-03)
       },
+      // ⚔ Solo con un arma cuerpo a cuerpo (como un creep, 2026-12-02): la de la mano si sirve; si no, la otra que tenga en la mano (`armaCreepId`:
+      // el ataque la usa); con solo un arco, una ballesta o una varita, `sinCuerpo` (el duelo no lo ofrece).
       armaContra: d => {
         const inv = ui.inv(d.defensor);
-        const a = Combatiente.ataqueConSuArma(inv, 'contra', undefined, st => I().modTotal(inv, st));
-        return {armaId: '', armaNombre: a.armaNombre, tipoDado: a.tipoDado, ...(a.maestria ? {maestria: a.maestria} : {})};
+        const x = Combatiente.contraArmaDe(inv);
+        if(!x) return {armaId: '', armaNombre: '', tipoDado: 0, sinCuerpo: true};
+        const a = Combatiente.ataqueConSuArma(x.sc, 'contra', undefined, st => I().modTotal(x.sc, st));
+        return {armaId: '', armaNombre: a.armaNombre, tipoDado: a.tipoDado, ...(x.otra ? {armaCreepId: x.otra} : {}), ...(a.maestria ? {maestria: a.maestria} : {})};
+      },
+      // ⚔ Devolver gentileza (la pasiva): contraatacar tras ganar el Parry y el Bloqueo.
+      contraPasiva: d => { const inv = ui.inv(d.defensor); return !!inv && num(I().modTotal(inv, 'gentileza')) > 0; },
+      // ⚔ Cobrar el Contraataque al elegir «Sí»: su cooldown, como un Flash en turno ajeno. '' = cobrado.
+      contraEsquivaPagar: async d => {
+        const inv = ui.inv(d.defensor);
+        if(!inv) return 'no se encontró la invocación';
+        const ct = contraListo(inv);
+        if(!ct.h || ct.motivo) return ct.motivo || 'no tiene la habilidad Contraataque';
+        const cd = Combatiente.costoFlash({cd: ct.h.cd}, false).cd;   // (Flash en turno ajeno: el cooldown, un 50 % más, mínimo +1)
+        ui.cambiar(() => { ct.h.cdActual = cd; });
+        ui.toast(`⚔ ${inv.nombre}: ${ct.h.nombre} (Flash en turno ajeno: cooldown ${fmt(cd)})`);
+        return '';
       },
     };
   }

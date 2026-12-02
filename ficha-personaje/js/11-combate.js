@@ -362,6 +362,10 @@ window.DUELO_HOOKS = {
     if(inv) return dueloInv.armaContra(d);
     return dueloPj.armaContra(d);
   },
+  // ⚔ El Contraataque y Devolver gentileza (2026-12-02): del personaje o de su invocación (comun/ficha-duelo.js · comun/inv-duelo.js).
+  contraPasiva: d => { const H = dueloInvDe(d.defensor) ? dueloInv : dueloPj; return H.contraPasiva ? H.contraPasiva(d) : false; },
+  contraEsquivaPagar: (d, arma) => { const H = dueloInvDe(d.defensor) ? dueloInv : dueloPj; return H.contraEsquivaPagar ? H.contraEsquivaPagar(d, arma) : 'esta página no sabe cobrar el Contraataque'; },
+  contraPreparar: (d, arma) => { const H = dueloInvDe(d.defensor) ? dueloInv : dueloPj; return H.contraPreparar ? H.contraPreparar(d, arma) : undefined; },
 };
 
 // Fuerza del golpe (2026-09-26, reglas del escudo): la tirada del ATACANTE contra el Bloqueo del defensor. Si el defensor gana el Parry (con arma o escudo),

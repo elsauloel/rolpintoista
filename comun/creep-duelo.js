@@ -274,7 +274,7 @@ const CreepDuelo = (() => {
         else if(disparo && C().defensa(sc)) ops.push(Combatiente.parryApagado({modo: 'parry', itemId: '', itemNombre: C().defensa(sc).nombre, etiqueta: `🗡 Parry · ${C().defensa(sc).nombre}`, costo: 0, info: []}, 'contra un disparo solo se parrea con escudo'));   // 🚫 (2026-10-29)
         // ⚔ Con el Contraataque (2026-10-27): si gana la Evasión o el Parry, puede contestar (el duelo pregunta «¿Contraataca?»).
         const ct = contraListo(sc), sinContra = Combatiente.motivoSinContra(d, Combatiente.contraArmaDe(sc) ? null : {sinCuerpo: true});   // ⚔ solo cuerpo a cuerpo (2026-11-27)
-        if(ct.h && !d.hab) ops.forEach(o => { o.contraEsquiva = true; o.info = [...(o.info || []), (ct.motivo || sinContra) ? `⚔ ${ct.h.nombre}: ahora no (${ct.motivo || sinContra})` : `⚔ si gana, puede contraatacar (${ct.h.nombre}: ${C().modoSP(sc) ? `${fmt(C().costoSpHab(sc, ct.h) * 2)} SP` : `cooldown ${fmt(num(ct.h.cd) * 2)}`} + un primer ataque)`]; });
+        if(ct.h && !d.hab) ops.forEach(o => { o.contraEsquiva = true; o.info = [...(o.info || []), (ct.motivo || sinContra) ? `⚔ ${ct.h.nombre}: ahora no (${ct.motivo || sinContra})` : `⚔ si gana, puede contraatacar (${ct.h.nombre}: ${C().modoSP(sc) ? `${fmt(C().costoSpHab(sc, ct.h) * 2)} SP` : `cooldown ${fmt(Combatiente.costoFlash({cd: ct.h.cd}, false).cd)}`} + un primer ataque)`]; });
         // 🔎 De dónde sale cada modificador (2026-11-11, dueño): «Modificado por: Pajaritos ÷2 · …» debajo de la Evasión y el Parry.
         if(typeof ModTirada !== 'undefined' && ModTirada.porQue) ops.forEach(o => { if(!o || o.motivoNo || !['evasion', 'parry'].includes(o.modo)) return;
           const t = ModTirada.porQue(o.modo === 'evasion' ? Combatiente.ciegoContraDistancia(d, sc.estados) : sc.estados, o.modo === 'evasion' ? 'eva' : 'parry');
@@ -293,11 +293,11 @@ const CreepDuelo = (() => {
           const h = contraHab(c);
           if(!h) return {error: 'no tiene la habilidad Contraataque'};
           if(C().modoSP(c)) c.sp = Math.max(0, C().spActual(c) - C().costoSpHab(c, h) * 2);
-          else h.cdActual = num(h.cd) * 2;
+          else h.cdActual = Combatiente.costoFlash({cd: h.cd}, false).cd;   // (Flash en turno ajeno: el cooldown, un 50 % más, mínimo +1; 2026-12-02: antes, el doble)
           return {ok: true};
         });
         if(!r || r.error) return (r && r.error) || 'no se pudo cobrar';
-        ui.toast(`⚔ ${sc.nombre}: ${ct.h.nombre} (Flash en turno ajeno: ${C().modoSP(sc) ? `−${fmt(C().costoSpHab(sc, ct.h) * 2)} SP` : `cooldown ${fmt(num(ct.h.cd) * 2)}`})`);
+        ui.toast(`⚔ ${sc.nombre}: ${ct.h.nombre} (Flash en turno ajeno: ${C().modoSP(sc) ? `−${fmt(C().costoSpHab(sc, ct.h) * 2)} SP` : `cooldown ${fmt(Combatiente.costoFlash({cd: ct.h.cd}, false).cd)}`})`);
         return '';
       },
       defender: (d, modo, itemId) => {

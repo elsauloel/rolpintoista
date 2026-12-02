@@ -4630,6 +4630,11 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   lo mismo para la polilla»). Al usarse (o irse al terminar el combate), desde donde revoloteaban vuelan ondulando, despacio (~2,4 radios por segundo,
   entre 3,5 y 9 s), hasta el borde más cercano de la pantalla de cada uno y salen (js/05, `bichoVueloEmpezar`). Antes la vaquita se apagaba al lado del
   token y la polilla desaparecía sin animación. Probado con un video: las dos salen por el borde, una después de la otra.
+  **Ajustes (dueño, 2026-12-02):** la Polilla deja al irse una estela de polvo celeste y chispitas de cuatro puntas que titilan, caen un poquito y se
+  apagan (`polillaEstela`). La Vaquita, mientras está activa, ya no vuela: camina por encima y alrededor del token, vista desde arriba, con las
+  patitas en movimiento y frenando cada tanto (`vaquitaCaminando`); para irse se queda quieta, abre los élitros, las alas vibran despacio (~1 s),
+  después rápido y despega (`vaquitaSalidas`, ~2,3 s), y recién ahí vuela hasta el borde. Las dos se dibujan encima de todo, también de los íconos
+  de los estados (`bichosPendientes` / `bichosPintar`, al final del dibujo). Probado con videos de cerca.
 ## En cola
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).

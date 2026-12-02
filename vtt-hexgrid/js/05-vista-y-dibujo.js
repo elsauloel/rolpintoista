@@ -186,93 +186,164 @@ function vaquitaRevolotea(est){
   return !!(est && Array.isArray(est.estados) && est.estados.some(e => Combatiente.esVaquita(e)));
 }
 /* 🦋🐞 Cuando la Polilla o la Vaquita se van (dueño, 2026-12-02: «que vuele suavemente a través del mapa y se vaya por el borde… lo mismo para la
-   polilla»): desde donde revoloteaba, vuela ondulando, sin apuro, hasta el borde más cercano de la pantalla y sale. Cada pantalla arma su propio camino
-   (con su vista). `bichoVuelos`: clave `polilla:<token>` / `vaquita:<token>` → el camino y desde cuándo. */
-const bichoVuelos = new Map();
-function bichoVueloEmpezar(clave, x, y, rad, semilla){
+   polilla»): desde donde estaba, vuela ondulando, sin apuro, hasta el borde más cercano de la pantalla y sale. Cada pantalla arma su propio camino
+   (con su vista). `bichoVuelos`: clave `polilla:<token>` / `vaquita:<token>` → el camino y desde cuándo.
+   Las dos se dibujan ENCIMA DE TODO (dueño, 2026-12-02: «que tapen los iconos de los estados»): el recorrido de los tokens las anota en
+   `bichosPendientes` y se pintan al final (`bichosPintar`, después de los íconos y la niebla). */
+const bichoVuelos = new Map(), bichosPendientes = [];
+function bichosPintar(){ bichosPendientes.splice(0).forEach(f => { try{ f(); }catch(err){ console.error('Bichos:', err); } }); }
+function bichoVueloEmpezar(clave, x0, y0, rad, semilla){
   const r = lienzo.getBoundingClientRect(), z = vista.zoom || 1, m = rad * 1.5;
   const izq = -vista.x / z, der = (r.width - vista.x) / z, arr = -vista.y / z, aba = (r.height - vista.y) / z;
   const azar = ((semilla * 7919 + Date.now()) % 1000) / 1000 - 0.5;   // (un poco distinto cada vez)
-  const bordes = [{d: x - izq, f: () => [izq - m, y + azar * (aba - arr) * 0.5]}, {d: der - x, f: () => [der + m, y + azar * (aba - arr) * 0.5]},
-    {d: y - arr, f: () => [x + azar * (der - izq) * 0.5, arr - m]}, {d: aba - y, f: () => [x + azar * (der - izq) * 0.5, aba + m]}];
+  const bordes = [{d: x0 - izq, f: () => [izq - m, y0 + azar * (aba - arr) * 0.5]}, {d: der - x0, f: () => [der + m, y0 + azar * (aba - arr) * 0.5]},
+    {d: y0 - arr, f: () => [x0 + azar * (der - izq) * 0.5, arr - m]}, {d: aba - y0, f: () => [x0 + azar * (der - izq) * 0.5, aba + m]}];
   const [fx, fy] = bordes.reduce((a, b) => b.d < a.d ? b : a).f();
-  const x0 = x + rad * 1.1, y0 = y, dx = fx - x0, dy = fy - y0, dist = Math.hypot(dx, dy) || 1, nx = -dy / dist, ny = dx / dist, lado = azar < 0 ? -1 : 1;
+  const dx = fx - x0, dy = fy - y0, dist = Math.hypot(dx, dy) || 1, nx = -dy / dist, ny = dx / dist, lado = azar < 0 ? -1 : 1;
   // Una curva suave: primero se aparta hacia un costado (como despegando) y después se endereza hacia el borde.
   const c1 = [x0 + dx * 0.2 + nx * dist * 0.35 * lado, y0 + dy * 0.2 + ny * dist * 0.35 * lado - rad * 0.8];
   const c2 = [x0 + dx * 0.65 - nx * dist * 0.2 * lado, y0 + dy * 0.65 - ny * dist * 0.2 * lado];
   const dur = Math.max(3500, Math.min(9000, dist / (rad * 2.4) * 1000));   // despacio: ~2,4 radios por segundo
   bichoVuelos.set(clave, {t0: performance.now(), p0: [x0, y0], c1, c2, fin: [fx, fy], n: [nx, ny], dur, rad});
 }
-// Dónde va el bicho a los `ms` de empezar el vuelo (null si ya salió).
+// Dónde va el bicho a los `ms` de empezar el vuelo.
 function bichoVueloPos(v, ms){
   const t = Math.max(0, Math.min(1, ms / v.dur)), k = t - 0.25 * Math.sin(2 * Math.PI * t) / (2 * Math.PI) * (t < 0.5 ? 1 : 0);   // arranca suave
   const u = 1 - k, b = (i) => u * u * u * v.p0[i] + 3 * u * u * k * v.c1[i] + 3 * u * k * k * v.c2[i] + k * k * k * v.fin[i];
-  const ond = Math.sin(ms / 1000 * 3.1) * v.rad * 0.35;   // ondula a los costados
+  const ond = Math.sin(ms / 1000 * 3.1) * v.rad * 0.35 * Math.min(1, ms / 600);   // ondula a los costados (desde que despega)
   return [b(0) + v.n[0] * ond, b(1) + v.n[1] * ond];
 }
-// → true si sigue volando (hay que seguir animando).
+// → true si sigue volando (hay que seguir animando). `dibujar(camino, alfa, ms)`; camino(lag en s) → [x, y].
 function bichoVueloDibujar(clave, dibujar){
   const v = bichoVuelos.get(clave);
   if(!v) return false;
   const ms = performance.now() - v.t0;
-  if(ms >= v.dur){ bichoVuelos.delete(clave); return false; }
-  dibujar(lag => bichoVueloPos(v, ms - lag * 1000), ms / v.dur > 0.92 ? (1 - ms / v.dur) / 0.08 : 1);
+  if(ms >= v.dur + 1300){ bichoVuelos.delete(clave); return false; }   // (+ lo que tarda en apagarse la estela de la polilla)
+  bichosPendientes.push(() => dibujar(lag => bichoVueloPos(v, Math.min(v.dur, ms) - lag * 1000), ms >= v.dur ? 0 : ms / v.dur > 0.92 ? (1 - ms / v.dur) / 0.08 : 1, ms, v));
   return true;
 }
-const vaquitaVista = new Map(), polillaVista = new Map();
-function dibujarVaquita(x, y, rad, z, semilla, camino, alfaVuelo){
-  const s = performance.now() / 1000 + semilla + 0.5;
-  let px, py, qx, qy, alfa = 1;
-  if(camino){   // se va volando por el mapa (bichoVueloDibujar)
-    [px, py] = camino(0); [qx, qy] = camino(0.06); alfa = alfaVuelo;
-  }else{
-    // Más sinuosa y pausada que la Polilla (dueño, 2026-11-10): da la vuelta despacio, ondulando hacia adentro y hacia afuera, y cada tanto se queda
-    // suspendida (el tiempo se «frena»: `fase` casi no avanza cerca de cada entero).
-    const pos = u => {
-      const w = u * 0.32, fase = w - 0.9 * Math.sin(2 * Math.PI * w) / (2 * Math.PI), a = -fase * 1.9;
-      const r = rad * (1.16 + 0.2 * Math.sin(a * 3 + 0.6) + 0.04 * Math.sin(u * 1.7));
-      return [x + Math.cos(a) * r, y + Math.sin(a) * r * 0.82 + Math.sin(u * 2.2) * rad * 0.05];
-    };
-    [px, py] = pos(s); [qx, qy] = pos(s - 0.06);
-  }
-  const t = rad * 0.13, aleteo = 0.3 + 0.7 * Math.abs(Math.sin(s * 18));
+const vaquitaVista = new Map(), polillaVista = new Map(), vaquitaSalidas = new Map();
+/* 🐞 La Vaquita, vista desde arriba (dueño, 2026-12-02: «mientras esté activa, no esté volando, sino caminando por encima y alrededor del token… solo
+   vuela para irse… primero se queda quieta, despliega las alas, empiezan a vibrar despacio, después vibran rápido y ahí despega y se va»).
+   o: {patas: 0..1 (cuánto camina), abre: 0..1 (los élitros abiertos), vibra: Hz de las alas, sube: 0..1 (despegada: más grande y con sombra)}. */
+function dibujarVaquitaBicho(px, py, ang, rad, z, o){
+  const t = rad * 0.19 * (1 + 0.18 * (o.sube || 0)), ahora = performance.now() / 1000, abre = o.abre || 0;
   ctx.save();
-  ctx.globalAlpha = Math.max(0, alfa);
-  ctx.translate(px, py); ctx.rotate(Math.atan2(py - qy, px - qx));
-  ctx.shadowColor = 'rgba(255,90,70,.9)'; ctx.shadowBlur = 10 / z;
-  ctx.fillStyle = 'rgba(255,235,235,.35)';   // las alitas transparentes
-  [-1, 1].forEach(l => { ctx.beginPath(); ctx.ellipse(-t * 0.2, l * t * 0.9 * aleteo, t * 0.9, t * 0.45 * aleteo + 0.3 / z, l * 0.5, 0, Math.PI * 2); ctx.fill(); });
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = '#d8231b'; ctx.beginPath(); ctx.ellipse(0, 0, t, t * 0.8, 0, 0, Math.PI * 2); ctx.fill();   // el caparazón
-  ctx.fillStyle = '#151010'; ctx.beginPath(); ctx.arc(t * 0.85, 0, t * 0.42, 0, Math.PI * 2); ctx.fill();   // la cabecita
-  ctx.strokeStyle = '#151010'; ctx.lineWidth = Math.max(0.6 / z, t * 0.1); ctx.beginPath(); ctx.moveTo(-t, 0); ctx.lineTo(t * 0.6, 0); ctx.stroke();
-  [[-0.45, 0.4], [-0.45, -0.4], [0.2, 0.45], [0.2, -0.45]].forEach(([a, b]) => { ctx.beginPath(); ctx.arc(a * t, b * t, t * 0.17, 0, Math.PI * 2); ctx.fill(); });
+  ctx.globalAlpha = o.alfa === undefined ? 1 : Math.max(0, o.alfa);
+  if(o.sube){ ctx.fillStyle = `rgba(0,0,0,${0.25 * o.sube})`; ctx.beginPath(); ctx.ellipse(px + t * 0.5 * o.sube, py + t * 0.9 * o.sube, t * 1.1, t * 0.8, ang, 0, Math.PI * 2); ctx.fill(); }   // la sombra en el piso
+  ctx.translate(px, py); ctx.rotate(ang);
+  // Las patitas (3 por lado), que se mueven alternadas mientras camina; con las alas abiertas, quietas y recogidas.
+  const fp = o.patas ? ahora * 16 : 0;
+  ctx.strokeStyle = '#140c0c'; ctx.lineWidth = Math.max(0.5 / z, t * 0.11); ctx.lineCap = 'round';
+  if(!o.sube) [-0.45, 0.05, 0.5].forEach((bx, i) => [-1, 1].forEach(l => {
+    const sw = Math.sin(fp + i * 2.1 + (l > 0 ? Math.PI : 0)) * 0.35 * (o.patas || 0);
+    ctx.beginPath(); ctx.moveTo(bx * t, l * t * 0.55); ctx.lineTo((bx + 0.25 * Math.cos(sw * 2) + sw * 0.4) * t, l * t * 1.12); ctx.stroke();
+  }));
+  // Las alas de verdad (transparentes), debajo de los élitros: se ven al abrirlos y vibran.
+  if(abre > 0){
+    const vib = o.vibra ? Math.sin(ahora * 2 * Math.PI * o.vibra) : 0;
+    ctx.fillStyle = `rgba(240,235,255,${0.35 * abre})`; ctx.strokeStyle = `rgba(255,255,255,${0.4 * abre})`; ctx.lineWidth = 0.6 / z;
+    [-1, 1].forEach(l => { ctx.save(); ctx.rotate(l * (0.9 * abre + 0.22 * vib * abre)); ctx.beginPath(); ctx.ellipse(-t * 0.75, l * t * 0.15, t * 1.25 * abre, t * 0.42, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); });
+  }
+  // Los élitros (el caparazón rojo con pintitas), en dos mitades que se abren hacia los costados desde adelante.
+  [-1, 1].forEach(l => {
+    ctx.save(); ctx.translate(t * 0.45, 0); ctx.rotate(l * 0.55 * abre); ctx.translate(-t * 0.45, 0);
+    ctx.beginPath(); ctx.ellipse(-t * 0.05, 0, t, t * 0.82, 0, l > 0 ? 0 : Math.PI, l > 0 ? Math.PI : 2 * Math.PI); ctx.closePath();
+    ctx.fillStyle = '#d8231b'; ctx.fill();
+    ctx.strokeStyle = '#151010'; ctx.lineWidth = Math.max(0.5 / z, t * 0.07); ctx.stroke();
+    ctx.fillStyle = '#151010';
+    [[-0.5, 0.42], [0.15, 0.5], [-0.15, 0.18]].forEach(([a, b]) => { ctx.beginPath(); ctx.arc(a * t, l * b * t, t * 0.15, 0, Math.PI * 2); ctx.fill(); });
+    ctx.restore();
+  });
+  // La cabecita negra con dos manchitas blancas.
+  ctx.fillStyle = '#151010'; ctx.beginPath(); ctx.ellipse(t * 0.88, 0, t * 0.36, t * 0.46, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#f3eee6'; [-1, 1].forEach(l => { ctx.beginPath(); ctx.arc(t * 0.98, l * t * 0.22, t * 0.09, 0, Math.PI * 2); ctx.fill(); });
   ctx.restore();
 }
-// Dibuja la vaquita de un token (revoloteando o yéndose). → true si hay que seguir animando.
+// Por dónde camina: por encima del token y alrededor, despacio, frenando cada tanto (el tiempo «se frena» cerca de cada entero de `fase`).
+function vaquitaCamino(x, y, rad, u){
+  const w = u * 0.22, fase = w - 0.85 * Math.sin(2 * Math.PI * w) / (2 * Math.PI);
+  const a = fase * 2.3 + Math.sin(fase * 1.3) * 0.8, r = rad * (0.62 + 0.42 * Math.sin(fase * 1.7 + 1));
+  return [x + Math.cos(a) * r, y + Math.sin(a) * r * 0.9];
+}
+function vaquitaCaminando(x, y, rad, semilla){
+  const u = performance.now() / 1000 + semilla * 3.7;
+  const [px, py] = vaquitaCamino(x, y, rad, u), [ax, ay] = vaquitaCamino(x, y, rad, u - 0.35), [bx, by] = vaquitaCamino(x, y, rad, u + 0.35);
+  const vel = Math.hypot(bx - ax, by - ay) / rad;
+  return {px, py, ang: Math.atan2(by - ay, bx - ax), patas: Math.min(1, vel * 4)};
+}
+const VAQUITA_ABRE_MS = 500, VAQUITA_LENTO_MS = 1500, VAQUITA_RAPIDO_MS = 2300;
+// Dibuja la vaquita de un token (caminando, despegando o yéndose). → true si hay que seguir animando.
 function vaquitaDibujarToken(id, est, x, y, rad, z){
   if(!est) return false;
-  const tiene = vaquitaRevolotea(est), antes = vaquitaVista.get(id);
-  if(antes && !tiene) bichoVueloEmpezar('vaquita:' + id, x, y, rad, semillaDe(id));
+  const tiene = vaquitaRevolotea(est), antes = vaquitaVista.get(id), clave = 'vaquita:' + id;
+  if(antes && !tiene){ const c = vaquitaCaminando(x, y, rad, semillaDe(id)); vaquitaSalidas.set(id, {t0: performance.now(), px: c.px, py: c.py, ang: c.ang}); }
   vaquitaVista.set(id, tiene);
-  if(tiene){ bichoVuelos.delete('vaquita:' + id); dibujarVaquita(x, y, rad, z, semillaDe(id)); return true; }
-  return bichoVueloDibujar('vaquita:' + id, (camino, alfa) => dibujarVaquita(x, y, rad, z, semillaDe(id), camino, alfa));
+  if(tiene){
+    bichoVuelos.delete(clave); vaquitaSalidas.delete(id);
+    const c = vaquitaCaminando(x, y, rad, semillaDe(id));
+    bichosPendientes.push(() => dibujarVaquitaBicho(c.px, c.py, c.ang, rad, z, {patas: c.patas}));
+    return true;
+  }
+  const sal = vaquitaSalidas.get(id);
+  if(sal){
+    const ms = performance.now() - sal.t0;
+    if(ms < VAQUITA_RAPIDO_MS){   // quieta: abre los élitros, las alas vibran despacio y después rápido
+      const abre = Math.min(1, ms / VAQUITA_ABRE_MS), vibra = ms < VAQUITA_ABRE_MS ? 0 : ms < VAQUITA_LENTO_MS ? 3 : 22;
+      const sube = ms > VAQUITA_LENTO_MS ? (ms - VAQUITA_LENTO_MS) / (VAQUITA_RAPIDO_MS - VAQUITA_LENTO_MS) * 0.6 : 0;
+      bichosPendientes.push(() => dibujarVaquitaBicho(sal.px, sal.py, sal.ang, rad, z, {abre, vibra, sube}));
+      return true;
+    }
+    vaquitaSalidas.delete(id);
+    bichoVueloEmpezar(clave, sal.px, sal.py, rad, semillaDe(id));   // ¡despega!
+  }
+  return bichoVueloDibujar(clave, (camino, alfa) => {
+    if(alfa <= 0) return;
+    const [px, py] = camino(0), [qx, qy] = camino(0.06);
+    dibujarVaquitaBicho(px, py, Math.atan2(py - qy, px - qx), rad, z, {abre: 1, vibra: 26, sube: 1, alfa});
+  });
 }
-// 🦋 Lo mismo para la Polilla: revoloteando, o yéndose por el borde cuando se usa (o se va al terminar el combate).
+// 🦋 La Polilla: revoloteando, o yéndose por el borde cuando se usa (o se va al terminar el combate), con su estela de polvo y chispitas.
 function polillaDibujarToken(id, est, x, y, rad, z){
   if(!est) return false;
-  const tiene = polillaRevolotea(est), antes = polillaVista.get(id);
-  if(antes && !tiene) bichoVueloEmpezar('polilla:' + id, x, y, rad, semillaDe(id));
+  const tiene = polillaRevolotea(est), antes = polillaVista.get(id), clave = 'polilla:' + id;
+  if(antes && !tiene){ const [px, py] = polillaPos(x, y, rad, performance.now() / 1000 + semillaDe(id)); bichoVueloEmpezar(clave, px, py, rad, semillaDe(id)); }
   polillaVista.set(id, tiene);
-  if(tiene){ bichoVuelos.delete('polilla:' + id); dibujarPolillita(x, y, rad, z, semillaDe(id)); return true; }
-  return bichoVueloDibujar('polilla:' + id, (camino, alfa) => dibujarPolillita(x, y, rad, z, semillaDe(id), camino, alfa));
+  if(tiene){ bichoVuelos.delete(clave); bichosPendientes.push(() => dibujarPolillita(x, y, rad, z, semillaDe(id))); return true; }
+  return bichoVueloDibujar(clave, (camino, alfa, ms, v) => {
+    polillaEstela(v, ms, rad, z);
+    if(alfa > 0) dibujarPolillita(x, y, rad, z, semillaDe(id), camino, alfa);
+  });
+}
+const polillaPos = (x, y, rad, u) => { const a = u * 1.7, r = rad * (1.08 + 0.16 * Math.sin(u * 2.3)); return [x + Math.cos(a) * r, y + Math.sin(a) * r * 0.85 + Math.sin(u * 5.1) * rad * 0.06]; };
+/* ✨ La estela de la Polilla cuando se va (dueño, 2026-12-02: «que detrás deje una pequeña estela de polvo y chispitas mágicas mientras vuela»): cada
+   ~45 ms suelta una partícula donde está; la partícula se queda en el aire, cae un poquito, se corre hacia un costado y se apaga en ~1,2 s. Dos de
+   cada tres son polvo celeste; la tercera, una chispita de cuatro puntas que titila. */
+function polillaEstela(v, ms, rad, z){
+  const PASO = 45, VIDA = 1200, ahora = Math.min(ms, v.dur + VIDA);
+  ctx.save();
+  for(let e = Math.max(0, Math.ceil((ahora - VIDA) / PASO)) * PASO; e <= Math.min(ahora, v.dur); e += PASO){
+    const k = e / PASO, edad = (ahora - e) / VIDA, h = Math.sin(k * 12.9898) * 43758.5453, rnd = h - Math.floor(h), rnd2 = (h * 7.13) - Math.floor(h * 7.13);
+    const [ex, ey] = bichoVueloPos(v, e);
+    const px = ex + (rnd - 0.5) * rad * 0.5 * edad, py = ey + (rnd2 - 0.3) * rad * 0.35 * edad + edad * edad * rad * 0.35;
+    const alfa = (1 - edad) * (1 - edad);
+    if(k % 3 === 0){   // chispita
+      const tw = 0.55 + 0.45 * Math.sin(performance.now() / 70 + k), r = rad * 0.075 * (1 - edad * 0.5) * tw;
+      ctx.fillStyle = `rgba(255,248,215,${alfa})`; ctx.shadowColor = 'rgba(190,225,255,.95)'; ctx.shadowBlur = 8 / z;
+      ctx.beginPath();
+      for(let i = 0; i < 8; i++){ const a = i * Math.PI / 4, rr = i % 2 ? r * 0.28 : r; ctx.lineTo(px + Math.cos(a) * rr, py + Math.sin(a) * rr); }
+      ctx.closePath(); ctx.fill();
+    }else{   // polvito
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = `rgba(175,215,255,${alfa * 0.7})`;
+      ctx.beginPath(); ctx.arc(px, py, rad * (0.018 + 0.02 * rnd) + 0.4 / z, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.restore();
 }
 function dibujarPolillita(x, y, rad, z, semilla, camino, alfaVuelo){
   const s = performance.now() / 1000 + semilla;
-  const pos = camino || (k => {
-    const u = s - k, a = u * 1.7, r = rad * (1.08 + 0.16 * Math.sin(u * 2.3));
-    return [x + Math.cos(a) * r, y + Math.sin(a) * r * 0.85 + Math.sin(u * 5.1) * rad * 0.06];
-  });
+  const pos = camino || (k => polillaPos(x, y, rad, s - k));
   ctx.save();
   if(camino) ctx.globalAlpha = Math.max(0, alfaVuelo);
   for(let i = 3; i >= 1; i--){   // la estela
@@ -1180,6 +1251,7 @@ function dibujarLienzo(){
   if(typeof iconosPintarPendientes === 'function') iconosPintarPendientes();
   if(dibujarNieblaVarita(z)) animando = true;   // la niebla de una varita, encima de los tokens (2026-10-05)
   if(typeof nubesFantasmaDibujar === 'function' && nubesFantasmaDibujar(z, true)) animando = true;   // ☁ la niebla que se va disipando (js/91)
+  bichosPintar();   // 🦋🐞 la Polilla y la Vaquita, encima de todo (también de los íconos de los estados)
   relojesDibujar(relojes, z);   // ⏳ los turnos que les quedan a las zonas, encima de todo eso (debajo de la niebla de guerra)
 
   // Trazos del lápiz: los temporales se ven un rato y se desvanecen sobre

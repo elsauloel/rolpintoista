@@ -4552,3 +4552,16 @@ equipar/quitar/guardar una pieza): `Combatiente.vidaTrasMax(…, {equipo: true})
 en vivo siguen la misma regla (en GM Tools, al agregarle una pasiva, como siempre: lleno sigue lleno); un creep recién armado sale lleno. Probado en
 vivo con Blanco J1 (50/50 → anillo +10: 50/60 → curado 60/60 → se lo saca: 50/50).
 
+
+### P449 — 🙈 La zona de un aliado le pega con dados a un jugador escondido: el GM ve el duelo entero (2026-12-03, Claude, al probar el Chorro de lava)
+
+Probando la cola («🌋 el Chorro de lava sobre un escondido»): Blanco J2 tira la Varita del chorro de lava y el camino pasa por Blanco J1, que está en
+Sigilo. A J1 le sale su cartel y el daño entra bien (50 → 48), pero **ese daño lo tira Blanco J2 en un duelo que ve todo el mundo**: en la pantalla
+del GM se abre el cuadro completo («Blanco J2 → Blanco J1 · 2 de daño entró a la vida de Blanco J1») y en la Mesa salen las líneas con los nombres,
+mientras el mapa del GM muestra un «?» justo en esa casilla. Con la zona de **un creep** ya está resuelto (P342 y P345: el GM no ve nada y el daño lo
+tira la pantalla del escondido); con la zona de **un jugador** (un aliado del escondido) no, y la regla («lo que no debería saber es dónde») se rompe.
+Opciones: (a) dejarlo así (lo tira quien puso la zona, a la vista); (b) como la P345: el daño lo tira la pantalla del escondido y lo ven solo él y sus
+aliados (recomendado: es la misma regla, y quien puso la zona es un aliado, así que igual lo ve); (c) que lo siga tirando quien puso la zona, pero en
+un duelo oculto (solo lo ven los aliados y el GM con 👁). Mientras tanto, (a). No toqué nada.
+De paso: si es el GM quien oculta a un personaje (el 🙈 del token, no el Sigilo), el cartel de la zona en la pantalla de **su propio jugador** dice «le
+toca a **Alguien**» en vez de su nombre. ¿Lo cambio para que en su pantalla diga el nombre?

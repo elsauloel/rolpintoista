@@ -4601,17 +4601,17 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   detalle» de la casilla. (Ojo: las reglas de Firestore limitan los campos de los elementos; si hace falta un campo nuevo, el dueño tiene que pegar
   las reglas en la consola.)
 
-- **⬜ en cola — Probar: 🔥 el Muro de fuego sobre un creep y sobre una invocación con resistencia al fuego** (2026-11-23): con clics, solo un
+- **✅ (2026-12-03, la invocación con clics: la Abeja de prueba con resistencia al fuego 2 entra al Muro de fuego del Mago; su cartel, en la pantalla de J1, «lo frena en parte su resistencia al fuego 2»; sacó 6, le entraron 4 (30 → 26); el GM lee «6 − Resistencia al fuego 2 → 4», el jugador sin el número) — Probar: 🔥 el Muro de fuego sobre un creep y sobre una invocación con resistencia al fuego** (2026-11-23): con clics, solo un
   personaje; el creep (el número solo en la pantalla del GM) y la invocación (sin número en el cartel) van por la misma función.
   **El creep, probado (2026-12-01):** Warrior con 2: el cartel «lo frena en parte su resistencia al fuego 2», sacó 10 y le entraron 8; el aviso decía
   «10 − Defensa 2»: ahora «− Resistencia al fuego 2» (y sin el número para un jugador). **Falta la invocación.**
-- **⬜ en cola — Probar: 🔥 el Muro de la habilidad al cruzarlo (sin terminar adentro) y la Varita al empezar el turno, con resistencia** (2026-11-23):
+- **✅ (2026-12-03, con clics: el Warrior con resistencia 2 cruza el Muro del Mago arrastrado de 16·6 a 12·6, sin quedarse: cartel con la resistencia, sacó 9 y le entraron 7; la Varita, en la prueba de abajo) — Probar: 🔥 el Muro de la habilidad al cruzarlo (sin terminar adentro) y la Varita al empezar el turno, con resistencia** (2026-11-23):
   van por el mismo cartel y la misma cuenta que los otros caminos probados; con clics no se hizo esa combinación.
-- **⬜ en cola — Probar: 🔥 la Varita del muro de fuego al empezar el turno adentro, con resistencia** (2026-11-23): el renglón de «Empieza tu turno»
+- **✅ (2026-12-03, con clics: Blanco J1 con resistencia 2 pone la Varita encima suyo; al empezar su turno, el renglón de «Empieza tu turno» dice «le entra 2d4 de daño de fuego (lo frena en parte su resistencia al fuego 2). El daño lo tira Blanco J1»; primero «✔ Aplicar», después «Tirar el daño»: sacó 3, le entró 1 (50 → 49), una sola tirada) — Probar: 🔥 la Varita del muro de fuego al empezar el turno adentro, con resistencia** (2026-11-23): el renglón de «Empieza tu turno»
   usa el mismo texto que el cartel (probado al cruzarla); esa combinación no se hizo con clics.
-- **⬜ en cola — Probar: 🔥 el renglón «le llegó fuera de su turno» con el texto final** (2026-11-23): con clics se vio con la primera redacción («se lo
+- **✅ (2026-12-03, con clics: Blanco J1 cruza el Muro del Mago en el turno de J2 y le queda la Quemadura; al empezar su turno: «Quemadura: le llegó fuera de su turno, así que este turno no le cuenta ni le pega (ya pegó al llegar) — sigue con 3 turnos») — Probar: 🔥 el renglón «le llegó fuera de su turno» con el texto final** (2026-11-23): con clics se vio con la primera redacción («se lo
   pusieron fuera de su turno… ya pegó al ponérselo»); la final («le llegó… ya pegó al llegar») solo con la prueba automática.
-- **⬜ en cola — Probar: 🌋 el Chorro de lava sobre un escondido, sobre un creep y sobre quien vuela** (2026-11-25): con clics se probó solo un
+- **✅ (2026-12-03, con clics: Blanco J2 tira el Chorro por la Abeja de prueba (vuela: no le hace nada) y Blanco J1 en Sigilo (su cartel; lo tira J2, J1 lo aplica: 50 → 48, una sola tirada); otro sobre el Warrior y el Tanque: el cartel de siempre en el GM, 4 − Def.Esp 1 = 3 y 3 − 2 = 1. **Visto:** el daño sobre el escondido lo tira J2 en un duelo que el GM ve entero → P449) — Probar: 🌋 el Chorro de lava sobre un escondido, sobre un creep y sobre quien vuela** (2026-11-25): con clics se probó solo un
   personaje a la vista. El escondido va por el camino de siempre (P326, en cola aparte); el creep y quien vuela (no lo toca: es del piso), solo con
   la prueba automática.
 - **⬜ en cola — Probar: 🔥 la Fogata y la lava sin orden de turnos** (2026-11-25): sin orden (narrativo) tienen que pegar al pasar de ronda, como el

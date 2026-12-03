@@ -88,19 +88,20 @@ setInterval(() => { try{ for(const el of elementos.values()) if(el && el.townPor
 // Ctrl+Z de «entró al Town portal» (js/08): el token vuelve, en el portal, tal cual estaba.
 async function townPortalDeshacer(u){
   try{
-    await coleccionTokens().doc(u.id).set({...u.datos, creado: firebase.firestore.FieldValue.serverTimestamp()});
+    if(u.creep) await coleccionTokens().doc(u.id).update({oculto: !!u.estabaOculto});   // 🙈 el creep vuelve a la vista (2026-12-03: no se había borrado)
+    else await coleccionTokens().doc(u.id).set({...u.datos, creado: firebase.firestore.FieldValue.serverTimestamp()});
     townPortalEntrados.delete(u.id);
     townPortalEscapo(u.datos, false);
-    toast(`Deshecho: ${u.nombre || 'el token'} vuelve del Town portal`);
+    toast(`Deshecho: ${u.nombre || 'el token'} vuelve del Town portal${u.creep ? ' (si estaba en el orden de turnos, sumalo con ➕)' : ''}`);
     try{ mesaLinea(`↩ ${u.nombre || 'El token'} volvió del Town portal (deshecho)`, 'recordatorio'); }catch(e){}
   }catch(err){
     console.error('No se pudo deshacer el Town portal:', err);
     toast(err && err.code === 'permission-denied' ? 'No podés deshacer eso' : 'No se pudo deshacer');
   }
 }
-/* 🌀 Un creep que se va por el portal DURANTE un combate (2026-11-20; desde el 2026-11-29 con la pregunta al GM, comun/escapados.js): sin token, el
-   fin del combate no lo veía (CombateFin.creepsEnMapa solo mira los tokens del mapa publicado). Queda pendiente en `gm/escapados` y a la pantalla
-   del GM le sale «🌀 <creep> se fue por un Town portal: ¿cuenta como escapado?» Sí / No (js/143). Solo el GM (es el único que mueve creeps), en
+/* 🌀 Un creep que se va por el portal DURANTE un combate (2026-11-20; 2026-11-29 con la pregunta al GM; desde el 2026-12-03 queda escondido en el
+   mapa y se anota directo en `gm/escapados`.ids, sin preguntar: en el reporte de fin de combate arranca con «Escapó 🌀» tildado y el GM lo
+   destilda si quiere, comun/combate-fin.js). La pregunta de js/143 queda para otros «blink out» que llamen a `Escapados.anotar`. Solo el GM (es el único que mueve creeps), en
    combate (el mapa en modo combate o el orden de turnos con el combate iniciado: `Escapados.enCombate`) y desde el mapa publicado. En narrativo no
    se anota ni se pregunta. Ctrl+Z lo saca. */
 function townPortalEscapo(t, si){
@@ -108,9 +109,7 @@ function townPortalEscapo(t, si){
   const id = String(t.fichaId);
   if(!si){ Escapados.quitarFS(id).catch(err => console.error('No se pudo sacar al creep de los que escaparon:', err)); return; }
   if(!Escapados.enCombate(modoMapa, iniciativa) || mapaMostrado !== mapaActivo) return;
-  let nombre = 'Un creep';
-  try{ nombre = nombreDe(t); }catch(e){}
-  Escapados.anotarFS({id, nombre, portal: 'un Town portal'}).catch(err => console.error('No se pudo anotar al creep que se fue por el portal:', err));
+  Escapados.marcarFS(id).catch(err => console.error('No se pudo anotar al creep que se fue por el portal:', err));   // (2026-12-03: sin preguntar; queda escondido en el mapa)
 }
 // La pisada (desde moverToken, js/07): cualquier token que pasa por el portal se va del mapa (si confirma).
 const townPortalEntrados = new Set();
@@ -124,7 +123,7 @@ async function townPortalRevisar(tokenId, celdas){
   // Antes de irse, la confirmación (dueño, 2026-10-29: «al pisar el portal, antes de desaparecer, debería aparecer un cartel que te pida confirmación»):
   // si no entra, el token se queda parado sobre el portal.
   townPortalEntrados.add(tokenId);
-  const entra = await Confirmar.preguntar(`${nom} pisó el Town portal. ¿Entra? Desaparece del mapa y el GM lo lleva a la última aldea con tienda que visitaron.`,
+  const entra = await Confirmar.preguntar(t.tipo === 'creep' ? `${nom} pisó el Town portal. ¿Entra? Los jugadores dejan de verlo: queda escondido en el mapa (solo lo ve el GM) y sale del orden de turnos.` : `${nom} pisó el Town portal. ¿Entra? Desaparece del mapa y el GM lo lleva a la última aldea con tienda que visitaron.`,
     {titulo: 'Town portal', icono: '🌀', si: 'Entrar', no: 'Quedarse'});
   if(!entra){ townPortalEntrados.delete(tokenId); toast(`${nom} no entró al Town portal`); return; }
   try{ await coleccionElementos().doc(portal[0]).update({usoEn: Date.now()}); }catch(e){}   // (los pulsos ya van con la tele, solo para quien ve al token: P323, 2026-11-30)
@@ -135,9 +134,23 @@ async function townPortalRevisar(tokenId, celdas){
   // (sin esperar que el servidor confirme el momento: acá arranca enseguida y el token se borra apenas se terminó de apagar)
   if(typeof blinkTvPublicar === 'function') blinkTvPublicar(tokenId, {col: t.col, fila: t.fila}, null, {pulsos: {de: {col: t.col, fila: t.fila}, a: {col: t.col, fila: t.fila}}}).catch(err => console.error('Town portal: la animación', err));
   await new Promise(r => setTimeout(r, (typeof BLINK_TV_APAGA === 'number' ? BLINK_TV_APAGA : 470) + 250));
+  /* 🙈 Un creep NO se borra: queda escondido en el mapa (dueño, 2026-12-03: «el Town Portal para creeps debe simplemente esconder el token, no lo
+     debe hacer desaparecer, para simplificar qué pasa cuando desaparece»). Los jugadores dejan de verlo igual que antes; sale del orden de turnos
+     (como con la ✕ del GM) y, en combate, cuenta como «Escapó 🌀» sin preguntar (en el reporte el GM lo destilda si quiere, P418 3). */
+  const esCreep = t.tipo === 'creep';
   try{
-    await coleccionTokens().doc(tokenId).delete();
-    if(guardado) deshacerRegistrar({tipo: 'townPortal', id: tokenId, datos: guardado, nombre: nom});
+    if(esCreep){
+      await coleccionTokens().doc(tokenId).update({oculto: true});
+      deshacerRegistrar({tipo: 'townPortal', id: tokenId, datos: guardado || t, nombre: nom, creep: true, estabaOculto: !!(guardado || t).oculto});
+      // (sin esperar: si justo era su turno, pasa al siguiente con su «Empieza el turno», que puede tardar)
+      if(typeof ordenManoEsta === 'function' && ordenManoEsta(tokenId)){
+        iniciativa.sacados = OrdenTurnos.conSacado(iniciativa, tokenId);
+        temporalFueraDelOrden(tokenId).catch(err => console.error('Town portal: no se pudo sacar al creep del orden de turnos', err));
+      }
+    }else{
+      await coleccionTokens().doc(tokenId).delete();
+      if(guardado) deshacerRegistrar({tipo: 'townPortal', id: tokenId, datos: guardado, nombre: nom});
+    }
     townPortalEscapo(t, true);
   }catch(err){
     console.error('Town portal: no se pudo sacar el token', err);

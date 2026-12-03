@@ -5578,6 +5578,15 @@ prueba('🌀 fin del combate: «Escapó» se tilda o destilda por creep (P418 3,
     [fila(r2, 'b').cuenta, fila(r2, 'c').cuenta, r2.xpTotal === xa + xb], h2.includes('No cuenta'), [fila(r3, 'c').cuenta, r3.xpTotal === xa]],
     [[true, false, false, true], 2, true, [false, true, true], true, [false, true]]);
 });
+prueba('🌀 Town portal de un creep (2026-12-03): queda escondido y cuenta como escapado sin preguntar; en el reporte arranca tildado (sin 🙈)', () => {
+  const d = Escapados.marcar({ids: ['x'], pend: [{id: 'p', nombre: 'P'}], no: ['p']}, 'p');
+  const rep = CombateFin.nuevo(); rep.enMapa = CombateFin.unirEscapados(new Set(['a', 'p']), ['p']); rep.enMapa.ocultos = new Set(['a', 'p']); rep.paso = 'experiencia';
+  const creeps = [creepPrueba({id: 'a', nivel: 1, hp: 5}), creepPrueba({id: 'p', nivel: 1, hp: 5})];
+  const r = CombateFin.generar(rep, creeps, []), fp = r.filas.find(f => f.sc.id === 'p'), fa = r.filas.find(f => f.sc.id === 'a');
+  const h = CombateFin.vista(rep, creeps, []).html;
+  igual([d.ids, d.pend.length, d.no, Escapados.marcar(d, 'p').ids, [fp.portal, fp.escapo, fp.cuenta], [fa.portal, fa.escapo], h.includes('Escapó 🌀</label>'), r.filas.length],
+    [['x', 'p'], 0, [], ['x', 'p'], [true, true, true], [false, false], true, 2]);
+});
 prueba('⭐ fin del combate: la XP que tiene cada personaje y lo que le falta para subir (2026-11-20, dueño), con la cuenta de niveles de Recibidos; cambia al tocar la XP', () => {
   const P = CombateFin.progresoXp, T = g => CombateFin.progresoXpTexto(g);
   const a = P({nivel: 3, exp: 265}, 191), b = P({nivel: 3, exp: 265}, 0), c = P({nivel: 3, exp: 235}, 65), d = P({nivel: 1, exp: 0}, 350);
@@ -5620,7 +5629,7 @@ prueba('💰 fin del combate: «ya cobrado» solo vale mientras siga caído (202
   const r = CombateFin.generar(rep, creeps, []);
   igual([r.filas.map(f => f.sc.id), r.filas.map(f => f.portal), CombateFin.yaCobrado(creeps[0]), CombateFin.yaCobrado(creeps[1])], [['b', 'p'], [false, true], true, false]);
 });
-prueba('🌀 fin del combate: el creep que se fue por un Town portal cuenta como «Escapó» (2026-11-20): 20 % de la XP, sin oro ni ítems; si volvió al mapa, no se marca', () => {
+prueba('🌀 fin del combate: el creep que se fue por un Town portal cuenta como «Escapó» (2026-11-20): 20 % de la XP, sin oro ni ítems; desde el 2026-12-03 queda escondido en el mapa y sigue siendo del portal', () => {
   const enMapa = CombateFin.unirEscapados(new Set(['a', 'c']), ['b', 'c']);
   const rep = CombateFin.nuevo(); rep.enMapa = enMapa;
   const creeps = [creepPrueba({id: 'a', nivel: 2, hp: 0}), creepPrueba({id: 'b', nivel: 2, hp: 7, oroBase: 50}), creepPrueba({id: 'c', nivel: 1, hp: 4})];
@@ -5631,7 +5640,7 @@ prueba('🌀 fin del combate: el creep que se fue por un Town portal cuenta como
   const r2 = CombateFin.generar(rep, creeps, []);
   igual([[...enMapa].sort(), [...enMapa.portal], r.filas.length, fb.derrotado, fb.portal, fb.xp === Math.round(CombateFin.xpDeCreep(creeps[1]).total * CombateFin.XP_ESCAPO_PCT), fb.oro, fb.items.length,
     fb.cuenta, html.includes('Escapó 🌀'), r.filas.find(f => f.sc.id === 'c').portal, r2.filas.find(f => f.sc.id === 'b').cuenta, r2.xpTotal === fa.xp],
-    [['a', 'b', 'c'], ['b'], 3, false, true, true, 0, 0, true, true, false, false, true]);
+    [['a', 'b', 'c'], ['b', 'c'], 3, false, true, true, 0, 0, true, true, true, false, true]);
 });
 prueba('🔮 fin del combate simulado (2026-11-20): misma ventana con el cartel, sin Publicar; quién cobra en memoria; «Pasar a Avanzar» la vuelve real; publicar se niega', async () => {
   const rep = CombateFin.nuevo(); rep.simulacion = true;
@@ -11203,8 +11212,8 @@ prueba('📺 El televisor también en los teletransportes, y el Town portal solo
   const antes = (txt, mov) => txt.indexOf('blinkTvPublicar(') > 0 && txt.indexOf('blinkTvPublicar(') < txt.indexOf(mov);
   const t02 = await fuente('02-modo-niebla-sigilo.js', 'async function trampaTeleportar', 'function trampaEstadosParaAsistente');
   const t19 = await fuente('19-trampa-paso-a-paso.js', 'function trampaPortalTele', 'async function trampaPortalAnotar');   // (2026-11-29: la tele y el movimiento, en trampaPortalMoverToken)
-  const t84 = await fuente('84-town-portal.js', 'async function townPortalRevisar', 'deshacerRegistrar');
-  igual([antes(t02, 't.col = c.col'), antes(t02, '.update({col'), antes(t19, '.update({col'), antes(t84, '.delete()'), /blinkTvPublicar\([^)]*null[,)]/.test(t84)], [true, true, true, true, true]);
+  const t84 = await fuente('84-town-portal.js', 'async function townPortalRevisar', 'townPortalEscapo(t, true)');   // (2026-12-03: el creep se esconde en vez de borrarse)
+  igual([antes(t02, 't.col = c.col'), antes(t02, '.update({col'), antes(t19, '.update({col'), antes(t84, '.delete()') && antes(t84, '.update({oculto: true'), /blinkTvPublicar\([^)]*null[,)]/.test(t84)], [true, true, true, true, true]);
 });
 prueba('🙈 El fin del turno cuenta lo que se va al terminarlo (2026-11-24): «Tropezado: se terminó», en un personaje, una invocación y un creep', () => {
   const pre = n => estadosPresetFicha().find(p => p.nombre === n);

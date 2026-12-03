@@ -118,11 +118,12 @@ const CombateFin = (() => {
     try{ const d = await refEscapados().get(); return d.exists && Array.isArray(d.data().ids) ? d.data().ids.filter(x => typeof x === 'string' && x) : []; }
     catch(err){ console.error('No se pudo leer quién escapó por un portal:', err); return []; }
   }
-  // Une los del mapa con los que escaparon: el Set lleva además `.portal` = los que se fueron por el portal (y no volvieron al mapa).
+  // Une los del mapa con los que escaparon: el Set lleva además `.portal` = los que se fueron por el portal. Desde el 2026-12-03 el creep que entra al
+  // Town portal queda escondido en el mapa (vtt-hexgrid/js/84), así que también puede estar entre los del mapa: igual es de `.portal`.
   function unirEscapados(enMapa, ids){
     const s = new Set(enMapa);
     s.portal = new Set();
-    (ids || []).forEach(id => { if(!s.has(id)){ s.add(id); s.portal.add(id); } });
+    (ids || []).forEach(id => { s.add(id); s.portal.add(id); });
     return s;
   }
   async function escapadosLimpiar(){
@@ -446,16 +447,16 @@ const CombateFin = (() => {
   /* 🌀 El GM tilda o destilda «Escapó» de cada creep que sigue en pie (P418 3, dueño, 2026-11-29: «quiero que el GM tilde o destilde»; 2026-12-03:
      arranca tildado, salvo los 🙈 ocultos —los que estaban armados para otro encuentro—). Destildado = no cuenta para nada en este combate (como si
      no hubiera estado). `rep.escapoMarca` = {creepId: bool}, solo lo que el GM cambió. */
-  const escapoTildado = (rep, sc, oculto) => rep && rep.escapoMarca && Object.prototype.hasOwnProperty.call(rep.escapoMarca, sc.id) ? !!rep.escapoMarca[sc.id] : !oculto;
+  const escapoTildado = (rep, sc, oculto, portal) => rep && rep.escapoMarca && Object.prototype.hasOwnProperty.call(rep.escapoMarca, sc.id) ? !!rep.escapoMarca[sc.id] : (portal || !oculto);   // (el 🌀 del portal arranca tildado aunque esté escondido)
   function generar(rep, creeps, cat){
     const filas = creeps.filter(sc => !yaCobrado(sc) && rep.enMapa && rep.enMapa.has(sc.id)).map(sc => {
       const derrotado = cae(rep, sc), deVerdad = caeDeVerdad(sc);
       const xpBase = xpDeCreep(sc).total;   // ⭐ P237
       const xp = derrotado ? xpBase : Math.round(xpBase * XP_ESCAPO_PCT);
       const oculto = !!(rep.enMapa.ocultos && rep.enMapa.ocultos.has(sc.id));
-      const escapo = !derrotado && escapoTildado(rep, sc, oculto);
-      const cuenta = derrotado || (rep.contarEscapados && escapo);
       const portal = !derrotado && !!(rep.enMapa.portal && rep.enMapa.portal.has(sc.id));   // 🌀 se fue por un Town portal
+      const escapo = !derrotado && escapoTildado(rep, sc, oculto, portal);
+      const cuenta = derrotado || (rep.contarEscapados && escapo);
       return {sc, derrotado, deVerdad, simulado: derrotado !== deVerdad, oculto, escapo, portal, xp, cuenta, oro: derrotado ? oroDeCreep(rep, sc) : 0, items: derrotado ? [...itemsDeCreep(cat, sc), ...dropDeCreep(rep, cat, sc)] : []};
     });
     const xpTotal = filas.reduce((a, f) => a + (f.cuenta ? f.xp : 0), 0);
@@ -687,7 +688,7 @@ const CombateFin = (() => {
     }else if(paso === 'experiencia'){
       const filasHtml = filas.map(f => `<div class="reporte-fila${f.cuenta ? '' : ' no-cuenta'}"><span class="reporte-nombre">${esc(f.sc.nombre)}<span class="reporte-nivel">Lv ${fmt(num(f.sc.nivel))}</span></span>
         ${f.derrotado ? `<span class="reporte-estado derrotado">Derrotado</span>`
-          : `<label class="reporte-estado ${f.escapo ? 'escapo' : 'no-escapo'}" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px" title="${f.escapo ? 'Cuenta como que escapó. Destildalo si no estuvo en este combate (por ejemplo, uno armado para otro encuentro): no cuenta para nada.' : 'No cuenta en este combate. Tildalo si escapó.'}${f.portal ? ' Se fue por un Town portal.' : ''}"><input type="checkbox" data-rep-escapo="${esc(f.sc.id)}"${f.escapo ? ' checked' : ''}> ${f.escapo ? (f.portal ? 'Escapó 🌀' : 'Escapó') : 'No cuenta'}${f.oculto ? ' 🙈' : ''}</label>`}<span class="reporte-xp">${f.cuenta ? `+${fmt(f.xp)} XP` : '—'}</span></div>`).join('');
+          : `<label class="reporte-estado ${f.escapo ? 'escapo' : 'no-escapo'}" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px" title="${f.escapo ? 'Cuenta como que escapó. Destildalo si no estuvo en este combate (por ejemplo, uno armado para otro encuentro): no cuenta para nada.' : 'No cuenta en este combate. Tildalo si escapó.'}${f.portal ? ' Se fue por un Town portal.' : ''}"><input type="checkbox" data-rep-escapo="${esc(f.sc.id)}"${f.escapo ? ' checked' : ''}> ${f.escapo ? (f.portal ? 'Escapó 🌀' : 'Escapó') : 'No cuenta'}${f.oculto && !f.portal ? ' 🙈' : ''}</label>`}<span class="reporte-xp">${f.cuenta ? `+${fmt(f.xp)} XP` : '—'}</span></div>`).join('');
       cuerpo = `<div class="reporte-lista">${filasHtml}</div>
         ${hayEscapados ? `<label class="reporte-contar-escapados"><input type="checkbox" data-rep-escapados ${rep.contarEscapados ? 'checked' : ''}> Contar la XP de los que escaparon (${fmt(XP_ESCAPO_PCT * 100)} % de lo que darían derrotados)</label>` : ''}
         <div class="reporte-total">XP total: <b>${fmt(rp.xpTotal)}</b> · ${rp.n ? `por jugador (÷${rp.n}, hacia arriba): <b>${fmt(rp.xpBase)}</b>` : 'elegí al menos un jugador (paso Doblones)'}</div>

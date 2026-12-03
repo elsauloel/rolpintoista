@@ -4341,6 +4341,14 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   escaparon» sigue mandando sobre todas. Vale también en 🔮 Simular (`rep.escapoMarca`, `comun/combate-fin.js`). Prueba automática nueva en
   `comun/pruebas.html`. **Probado con clics** (GM, «Prueba · General», en Simular): un creep escondido arrancó en «No cuenta 🙈 —», al tildarlo pasó a
   «Escapó 🙈 +7 XP»; uno a la vista destildado pasó a «No cuenta —» y la XP de cada jugador bajó al momento; sin errores; el mapa quedó igual.
+- **✅ hecho (2026-12-03) — 🌀 El Town portal de un creep solo lo esconde** (dueño, 2026-12-03: «el Town Portal para creeps debe simplemente
+  esconder el token, no lo debe hacer desaparecer, como para simplificar qué pasa cuando desaparece»). Al entrar, el token del creep queda
+  **escondido en el mapa** (solo lo ve el GM, sobre el portal), **sale del orden de turnos** (como con la ✕; si era su turno, pasa al siguiente)
+  y, en combate, se anota directo como **«Escapó 🌀»** sin la pregunta «¿cuenta como escapado?». En el reporte de fin de combate arranca tildado
+  aunque esté escondido, y el GM lo destilda si quiere. Ctrl+Z lo vuelve a mostrar y lo saca de los escapados (si estaba en el orden, se lo suma
+  con ➕). Los personajes siguen desapareciendo como antes. `vtt-hexgrid/js/84-town-portal.js`, `Escapados.marcar` (comun/escapados.js),
+  `CombateFin.unirEscapados`. **Probado con clics** (GM y J1, «Prueba · General», en combate): el Sanador pisó el portal → escondido, J1 lo
+  recibe escondido, fuera del orden, «Escapó 🌀 +7 XP» en el reporte (Simular); Ctrl+Z lo mostró de nuevo; sin errores; el mapa quedó igual.
 - **⬜ en cola — 🕊️ `/m GM texto` como atajo** (dueño, 2026-11-29, P419 8): que «GM» se reconozca como nombre en `/m` (y en el autocompletado).
 - **⬜ en cola — 📜 P424: ¿el Historial del GM deja de guardar la casilla de un escondido?** (dueño, 2026-11-30: «pasarla al final»). Recomendación: sí, sacarla mientras esté escondido.
 - **⬜ en cola — 👑 Revisar la P425: dos puntos de «Es el turno de…»** (dueño, 2026-11-30: «ponerlo al final de la cola con una explicación bien

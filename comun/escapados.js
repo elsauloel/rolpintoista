@@ -46,6 +46,16 @@ const Escapados = (() => {
     const s = norm(d);
     return {ids: s.ids.filter(x => x !== id), pend: s.pend.filter(p => p.id !== id), no: s.no.filter(x => x !== id)};
   }
+  // 🌀 (2026-12-03, dueño: «el Town Portal para creeps debe simplemente esconder el token») El creep que entra al Town portal queda escondido en el
+  // mapa y cuenta como escapado directo, sin preguntar: en el reporte el GM lo tilda o destilda («Escapó», P418 3).
+  function marcar(d, id){
+    const s = norm(d);
+    if(!id) return s;
+    id = String(id);
+    s.pend = s.pend.filter(p => p.id !== id); s.no = s.no.filter(x => x !== id);
+    if(!s.ids.includes(id)) s.ids.push(id);
+    return s;
+  }
   const pregunta = (nombre, portal) => `🌀 ${nombre || 'Un creep'} se fue por ${portal || 'un portal'}: ¿cuenta como escapado?`;
   const DETALLE = 'Sí: al finalizar el combate cuenta como «Escapó 🌀» (el 20 % de su experiencia si está tildado contar a los que escaparon; sin oro ni ítems). No: no se cuenta.';
   // ¿Hay combate? El mapa en modo combate, o el orden de turnos con el combate iniciado (OrdenTurnos.enCurso).
@@ -66,6 +76,7 @@ const Escapados = (() => {
   const anotarFS = e => cambiar(d => anotar(d, e));
   const responderFS = (id, si) => cambiar(d => responder(d, id, si));
   const quitarFS = id => cambiar(d => quitar(d, id));
+  const marcarFS = id => cambiar(d => marcar(d, id));
   async function leer(){
     try{ const d = await ref().get(); return norm(d.exists ? d.data() : null); }
     catch(err){ console.error('No se pudo leer quién se fue por un portal:', err); return norm(null); }
@@ -84,5 +95,5 @@ const Escapados = (() => {
     }
     return siIds;
   }
-  return {norm, anotar, responder, quitar, pregunta, DETALLE, enCombate, ref, leer, anotarFS, responderFS, quitarFS, resolverPendientes};
+  return {norm, anotar, responder, quitar, marcar, marcarFS, pregunta, DETALLE, enCombate, ref, leer, anotarFS, responderFS, quitarFS, resolverPendientes};
 })();

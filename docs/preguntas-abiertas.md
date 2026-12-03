@@ -4484,3 +4484,13 @@ La Anulación (Debuffer de creep y de jugador, Pergamino y Varita de la anulaci�
 y lo que sale del equipo o de una pasiva.
 **Para decidir:** revisar la lista estado por estado: cuáles son mágicos, cuáles físicos y cuáles dudosos; y si lo del equipo o las pasivas puede
 anularse. Hasta que se decida, queda como está.
+
+### P446 — 🐈‍⬛ El Enyetar (y el Golpe de suerte) sobre un daño con un dado de más: ¿se repite también ese dado? (2026-12-03, Claude, al probarlo con clics)
+
+Probado con clics: el Rango · Tirador le dispara a Blanco J1 con la **Ballesta de primer tiro** (2d6+3, y el primer disparo del combate suma **+1d6**):
+salió 6, 6 y el dado de más 6 → 21. Blanco J1 le echa la yeta al daño desde su 🐈‍⬛ y gana: se repiten **solo los dos dados del arma** (1 y 1) y
+**el dado de más queda en 6** → 1 + 1 + 3 + 6 = 11. Hoy el programa trata a ese dado como un bono fijo (como el «por la espalda» o el estandarte), y
+en la Mesa se ve «2d6+2d6 [6, 6, 1, 1]», sin el dado de más. Lo mismo pasa con el 🧚 Golpe de suerte y con los otros «+N dados» de los arcos.
+**Para decidir:** (a) se repiten **todos** los dados del daño, el de más incluido (en el ejemplo, 1 + 1 + 3 + 1 = 6), y la Mesa los muestra todos;
+(b) se deja como está (el dado de más es aparte y no se repite). Recomendación de Claude: (a), porque es una sola tirada de daño. Sin decidir, no se
+cambió nada.

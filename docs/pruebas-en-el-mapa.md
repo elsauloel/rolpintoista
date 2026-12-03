@@ -3644,6 +3644,11 @@ fila de J2 ofrece «😈 Enyetar · Daño de Warrior · Hachero (15)» antes de 
 - La moneda desde la fila del cuadro («↩ Re-roll (WC-Moneda) y deshacer») y con la **WildCard** (las dos, «¿Con qué volvés a tirar?»).
 - El Golpe de suerte sobre el **daño** propio todavía sin aplicar (un personaje que pega) y sobre una tirada de una habilidad.
 - Enyetar el daño de una **habilidad** (un Rayo mágico) y el de un arco con el «+1 dado» del primer disparo.
+  **Probado con clics (2026-12-03)** en «Prueba · General» (GM y Jugador 1): el Rango · Tirador, con la Ballesta de primer tiro, le dispara a Blanco J1
+  (PdG 15 a mano contra Evasión 1): daño 2d6+3 +1d6 del primer disparo = 21 (6, 6 y 6). Blanco J1 (con Enyetar, Rango 6, a 2 casilleros) abre su 🐈‍⬛:
+  la lista ofrece «D20 del crítico de Rango · Tirador (20)» y «Daño de Rango · Tirador (21)»; elige el daño, paga 10 SP (turno ajeno), gana la
+  maldición (PdG.Esp contra Res.Esp) y el daño se repite: 21 y 11 → queda 11, y se aplica. **El dado de más del primer disparo no se repitió** (quedó
+  en 6; solo los dos del arma salieron 1 y 1) → P446. Sin errores.
 - Una tirada con «÷2» (Pajaritos, Lisiado…) repetida en el mapa (en las pruebas automáticas sí).
 
 ## 🏹 Mover una flecha (o un arma) del piso (2026-11-27)

@@ -4129,7 +4129,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **✅ 🧪 Probar con clics: el cuadro que espera** con el Golpe de suerte, la Moneda / WildCard, la Polilla y el Mal de ojo del GM, y un
   Enyetar que gana (2026-11-28). Ver `docs/pruebas-en-el-mapa.md`. **Terminada (2026-12-03)**: las cinco andan (detalle en `docs/pruebas-en-el-mapa.md`).
   Sin cambios de código. Salió una pregunta: **P444** (repetir una tirada que se cargó a mano con un número da el mismo número).
-- **⬜ en cola — 🧪 Probar con clics: una invocación que pierde un estado de Con o de vida máxima (que el token y la ficha muestren lo mismo)** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.
+- **✅ 🧪 Probar con clics: una invocación que pierde un estado de Con o de vida máxima (que el token y la ficha muestren lo mismo)** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.
+  **Terminada (2026-12-03)**: anda, sin cambios de código (detalle en `docs/pruebas-en-el-mapa.md`).
 - **⬜ en cola — 🧪 Probar con clics: los caminos que ahora guardan el personaje entero al sacar un estado (el sigilo que se va al atacar, Revelar lo oculto, la Polilla, las trampas, la Anulación, los anillos, el Estado del grupo): que sigan andando y no tarden de más** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola — 🧪 Probar con clics: el número de vida de un creep con un escudo solo físico en GM Tools** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola — 🧪 Probar con clics: pasar un personaje que está en tres o más mapas (que cambien los tokens de todos)** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.

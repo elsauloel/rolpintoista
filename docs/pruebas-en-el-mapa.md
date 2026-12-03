@@ -3791,7 +3791,10 @@ Probado con clics en «El origen · CLON de pruebas» con Larry (GM con el contr
 vida máxima (antes ficha 47/25 y token 47/35; ahora 46/25 en los dos), bajar la Vida extra a mano desde el ◎, Drenar vida con la Vida extra hasta el tope
 (37/25 en la ficha, el token del GM y el del jugador; antes se veía 52/25 por el Cuero duro), «1 · Recibe daño», «2 · HP directo» y los cambios desde la
 ficha (vida, cura, chip de la Vida extra, Con). **Falta ver:**
-- Una **invocación** que pierde desde el ◎ de su token un estado de Con o de Vida máx.: que su máximo baje en la ficha y en el token.
+- ✅ Una **invocación** que pierde desde el ◎ de su token un estado de Con o de Vida máx.: que su máximo baje en la ficha y en el token. **Probado con
+  clics (2026-12-03)** en «Prueba · General», la Abeja de prueba de Blanco J1: con un estado de +2 Con, y después con uno de +10 Vida máx., quedó
+  40/40 en la ficha (abierta en otra pestaña), en su token (Jugador 1 y GM) y en el resumen; Blanco J1 lo sacó con la ✕ de 🌀 Estados del ◎ y las
+  tres pantallas quedaron en 30/30.
 - Los otros caminos que ahora guardan el personaje entero al sacar un estado: el sigilo que se va al atacar, Revelar lo oculto, la Polilla, las
   trampas que se desarman, la Anulación, un anillo que se gasta y el «Estado del grupo»: que sigan andando y no tarden de más (ahora abren el personaje
   un momento antes de escribir).

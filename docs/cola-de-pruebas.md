@@ -4940,3 +4940,10 @@ Cada línea nueva que se termine de diseñar se suma al final.
   token: «el muro le hizo N de daño a un personaje oculto». El escondido sigue escondido y se puede seguir moviendo. Lo mismo con el inmune
   (la Crónica y la Mesa sin nombre; «esto es fácil de resolver, supongo»).
 
+- **⬜ en cola — 🎬 Una animación para el que cae** (dueño, 2026-12-03): cuando alguien cae, que en su pantalla aparezca un cartel grande de
+  «te recabió», como si hubiera muerto; si tiene con qué volver (☥ el Ankh, el Pacto, la Llama de Fénix), en esa misma pantalla una animación de
+  eso (la del Pacto, la del Ankh…) y después la cámara lo lleva a su token. Diseñarla con el dueño antes de programar (cómo se ve, cuánto dura, qué
+  pasa con «reducir movimiento», si la ven los demás, qué pasa cuando hay que elegir entre varias formas de volver).
+- **⬜ en cola — 😵 Los caídos en el orden de turnos: inconsciente ≠ muerto** (dueño, 2026-12-03): hoy la fila de alguien fuera de combate lleva 💀
+  (vtt-hexgrid/js/04, `ini-nombre`). Quiere: **😵 (la carita con cruces en los ojos) mientras está inconsciente** y **💀 solo cuando está muerto**.
+  Ojo: el 😵 ya se usa para el Mareo (la franja de la tarjeta de una invocación); ver si conviene otro dibujo o si no se confunden.

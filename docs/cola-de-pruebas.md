@@ -4358,7 +4358,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   al GM, solo a él; el GM con `/gm` recibe el aviso; los mensajes de prueba se borraron.
   **Detalle que apareció (viejo, no de este cambio):** si se escribe un mensaje nuevo mientras el anterior todavía se está mandando (1–2 s), al
   terminar el envío la caja se vacía y se lleva lo que se estaba escribiendo.
-- **⬜ en cola — 📜 P424: ¿el Historial del GM deja de guardar la casilla de un escondido?** (dueño, 2026-11-30: «pasarla al final»). Recomendación: sí, sacarla mientras esté escondido.
+- **✅ decidido (2026-12-03, dueño: «dejemos el historial así»; no se toca) — 📜 P424: ¿el Historial del GM deja de guardar la casilla de un escondido?** (dueño, 2026-11-30: «pasarla al final»). Recomendación: sí, sacarla mientras esté escondido.
 - **✅ revisado (2026-12-03, dueño: queda todo como está; ver P425) — 👑 Revisar la P425: dos puntos de «Es el turno de…»** (dueño, 2026-11-30: «ponerlo al final de la cola con una explicación bien
   completa»). Lo que quedó elegido el 2026-11-30 (commit 7774520f) y conviene que el dueño mire:
   1. **La Mesa dice de quién es el turno en CADA turno.** Antes, la Mesa solo lo decía en el primer turno del combate; el resto se veía en la tabla
@@ -4385,6 +4385,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   «Seguir así» (gratis, como el otro). La regla: `NoVisto.espaldaAviso` (comun/no-visto.js) desde `vtt-hexgrid/js/49-darse-vuelta.js`. Dudas: P429.
   Probado con clics en «Prueba · General» (Blanco J1 detrás del Warrior · Hachero: a 3, nada; a 2, «Pasos a tu espalda»; en Sigilo, nada; sale del
   Sigilo ahí, «Alguien apareció a tus espaldas» y se da vuelta). Pruebas en verde.
+- **⬜ en cola — 🔢 Ver el número de una casilla al tocarla** (dueño, 2026-12-03: «al seleccionar el casillero vacío, que muestre el ID y diga las
+  coordenadas»). Cada casilla tiene un número de columna y uno de fila; el 📜 Historial los escribe «12·5» («de 12·5 a 13·5»), pero hoy el mapa no
+  los muestra en ningún lado. Propuesta (falta que el dueño la mire): al hacer clic en una casilla vacía, un cartelito chico al lado que dice
+  «Casilla 12·5», que se va solo.
 - **⬜ en cola — ↺ «Reiniciar combate» de GM Tools también cierra los carteles de turno abiertos** (dueño, 2026-11-30, P428: «sí, quiero que lo cierre también»).
 - **⬜ en cola — 🐝 Los estados alterados de una invocación se ven en su tarjeta de la ficha** (dueño, 2026-11-30, P430: «los estados alterados se deben ver en la ficha de la invocación»): la franja de la tarjeta (hoy solo el 😵 Mareo) muestra todos sus estados, con su globo, no solo en «✎ Editar».
 - **⬜ en cola (al final, dueño 2026-11-30) — 📋 Probar lo que esperaba las reglas de Firestore (pegadas por el dueño el 2026-11-30)**: (1) deshacer

@@ -4168,6 +4168,9 @@ Programado a pedido del dueño (P421 punto 4 y P323). Lo que se eligió, con la 
 
 
 ### P424 — 🦶 Un escondido que se mueve fuera de su turno: lo que se eligió (2026-11-30, Claude)
+
+✅ **Punto 4 decidido por el dueño (2026-12-03): el 📜 Historial sigue guardando las casillas del escondido.** «Dejemos el historial así y confiamos
+en que el GM no va a hacer trampa, porque ¿para qué vas a hacer trampa?»
 Programado a pedido del dueño (cola, «Un escondido que se mueve fuera de su turno»). Lo que se eligió, con la recomendación; si algo no convence, se cambia:
 1. **Los aliados ven la línea de siempre** («⏱ Blanco J1 actúa fuera de su turno: se mueve»), y el GM con el ojo apagado una con «(escondido)». El GM
    con 👁 prendido lee la de siempre (ya lo ve). **Recomendación:** así.

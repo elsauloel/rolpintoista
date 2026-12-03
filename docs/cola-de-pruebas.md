@@ -4953,6 +4953,11 @@ Cada línea nueva que se termine de diseñar se suma al final.
 - **⬜ en cola — 👣 Estela de pasos en los líquidos** (dueño, 2026-12-03): en todas las zonas líquidas (el charco de agua, el aceite, el napalm,
   el aceite encendido), cuando alguien camina por encima, que deje una **estela de 2 o 3 casillas detrás**: ondas como de pasitos que se abren
   y **van desapareciendo con el tiempo**. Diseñarla con el dueño antes de programar (cómo se ve cada pisada, cuánto tarda en borrarse, si la
-  ven todos, qué pasa con «reducir movimiento» y con un token escondido: su estela no tiene que delatarlo).
+  ven todos y qué pasa con «reducir movimiento»). **Decidido (dueño, 2026-12-03): un personaje en sigilo que camina sobre un charco SÍ deja
+  huellas** («eso me parece divertido») — hoy las ondas del agua se esconden si el token está oculto (`aguaOndasDibujar`): eso cambia.
   Ojo (Claude, 2026-12-03): el agua ya tiene ondas en cada paso (2026-11-05, `aguaPasos`/`aguaOndas`, vtt-hexgrid/js/50; ya no se muestran si el token
   está oculto o en la niebla). Faltaría: sumarlas al aceite, al napalm y al aceite encendido, y que la estela quede 2 o 3 casillas detrás y se borre despacio.
+- **⬜ en cola — 🔥 La animación del aceite que se prende** (dueño, 2026-12-03): «ver la animación de cómo se enciende el charco de aceite y se
+  expande. Si es, por ejemplo, solo un casillero de fuego que toca el aceite, se tiene que ver cómo se va transformando el aceite en fuego». Hoy
+  (P447) el charco pasa de golpe a «Aceite encendido». Diseñar la animación (el fuego arranca en las casillas que toca la llama y corre por el aceite
+  hasta cubrirlo entero), mostrarle **un video** al dueño antes de dejarla.

@@ -4142,14 +4142,14 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   revisarlo cuando le toque»): en un documento del repo (que es público) figura escrito un email de una cuenta de Gmail del proyecto. Explicarle
   al dueño qué es, para qué está ahí y si conviene sacarlo (el repo es público: no van emails).
   **(2026-11-28)** Claude encontró dos: el del dueño del proyecto (en las reglas, en `comun/biblioteca.js`, `comun/aviso-propuestas.js` y tres documentos) y otro distinto en `docs/plan-paso4-etapa3.md` (¿de una cuenta de pruebas?). Propuesta: sacarlos ya de los documentos y dejar el del código por ahora. Dueño: «volver a ponerla al final porque ahora no tengo tiempo de ocuparme».
-- **🔶 en curso — 🧪 Probar con clics: lo del caído que faltó** (2026-11-28): Meteoro, Tormenta, Barrido / Remolino, Salto aplastante, una línea y el
+- **✅ hecho (2026-12-03) — 🧪 Probar con clics: lo del caído que faltó** (2026-11-28): Meteoro, Tormenta, Barrido / Remolino, Salto aplastante, una línea y el
   rayo con un caído al lado; un creep caído en una zona o trampa; Pedos / Nube tóxica y zonas al empezar el turno con orden de turnos; la Calavera con vela.
   **(2026-12-03) Probado con clics** (GM, Jugador 1, Jugador 2; Blanco J2 en 0 de vida al lado de Blanco J1): Barrido, Salto aplastante, Meteoro,
   Tormenta arcana y Lanza arcana (línea, alcanza aliados): al caído no le llegó ningún duelo ni nada; a J1 y a los aliados alcanzados, sí. Después,
   también: la **Cadena de rayos** (salta a Blanco J3, a 3 casillas, y no al caído pegado a J1), un **creep caído** (Tanque) dentro de una trampa de J1
   que pisa el Liviano (la trampa agarra solo al Liviano), la **Nube tóxica** al caer y al ⟳ Pasar de ronda (duelo solo con J1) y el **aura de Miedo**
-  (la de la Calavera con vela: al entrar el caído no pasa nada; al entrar J1, su Res.Mt). Queda sin ver con clics: una zona **al empezar el turno con
-  orden de turnos** (mismo filtro que al pasar de ronda, `zonaAfecta`).
+  (la de la Calavera con vela: al entrar el caído no pasa nada; al entrar J1, su Res.Mt). Y una zona **al empezar el turno con orden de turnos** (J1,
+  el Debuffer que puso la Nube tóxica, J2 caído; ▶ Siguiente le da el turno al Debuffer): duelo solo con J1. `restaurar.js`: quedó igual en cada una.
 - **✅ hecho (2026-11-29) — 🔍 Revisar y probar con clics el error viejo arreglado: los Estandartes, el Mate, la Campana, el Orbe del custodio y el Muro de escudos** (dueño, 2026-11-28: «revisar el error viejo que arreglaste sobre los que no encontraban a ningún aliado») (2026-11-28): no encontraban
   nunca a ningún aliado desde el 2026-10-21 (una pieza de la Táctica de enjambre los pisaba); arreglado al hacer «a un caído no lo afecta nada», falta verlos.
   **Revisión:** se buscaron en el mapa, la ficha, GM Tools y el generador de tiendas todas las funciones y variables con el mismo nombre en dos

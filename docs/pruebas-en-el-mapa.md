@@ -3840,8 +3840,8 @@ ronda, Tótem de silencio, un Cepo con el caído arrastrado encima, una Mina exp
   «brillan los que tenés al lado (1)»), el **Salto aplastante** y una **línea** que alcanza aliados (Lanza arcana): el caído no entra en ningún duelo
   ni recibe nada; J1 y el aliado alcanzado (el Tirador), sí. ✅ (2026-12-03) La **Cadena de rayos** salta a Blanco J3 (a 3) y no al caído pegado a J1.
 - ✅ (2026-12-03) Un **creep caído** (Tanque) en el área de una trampa de J1 que pisa el Liviano: la trampa agarra solo al Liviano.
-- ✅ (2026-12-03) La **Nube tóxica** con el caído adentro, al caer y al ⟳ Pasar de ronda: duelo solo con J1. Falta una zona **al empezar el turno**
-  con orden de turnos.
+- ✅ (2026-12-03) La **Nube tóxica** con el caído adentro, al caer y al ⟳ Pasar de ronda: duelo solo con J1. También ✅ al **empezar el turno** del
+  Debuffer con orden de turnos (J1, Debuffer, J2): duelo solo con J1.
 - **Los estandartes, el Mate, la Campana, el Orbe del custodio y el Muro de escudos** de vuelta (estaban rotos desde el 2026-10-21 por dos funciones con el
   mismo nombre) y que no le lleguen a un caído.
 - ✅ (2026-12-03) El **aura de Miedo** (la de la Calavera con vela; probada con un aura de 2 en el Hachero): entra el caído y no pasa nada; entra J1 y

@@ -366,7 +366,7 @@ const OrdenTurnos = (() => {
     if(!serv) return true;
     return Math.round(num(serv.paso)) === Math.round(num(paso));
   }
-  const INICIO_AVISO = {fin: 'El combate ya terminó', paso: 'Ese turno ya pasó'};
+  const INICIO_AVISO = {fin: 'El combate ya terminó', paso: 'Ese turno ya pasó', reinicio: 'El GM reinició el combate'};   // (reinicio: ↺ de GM Tools, P428, 2026-12-03)
   function inicioVigencia(est, tokenId, clave, mapa){
     const c = String(clave || ''), k = c.lastIndexOf(':');
     const mapaC = k >= 0 ? c.slice(0, k) : '', paso = k >= 0 ? Number(c.slice(k + 1)) : NaN;

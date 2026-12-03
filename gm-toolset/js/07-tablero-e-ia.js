@@ -627,7 +627,33 @@ async function reiniciarCombate(){
   if(typeof CombateFin !== 'undefined' && CombateFin.escapadosLimpiar) CombateFin.escapadosLimpiar();   // 🌀 los que escaparon por un portal no pasan al combate nuevo
   nieblaReiniciarDesdeGM();
   renderAll();
-  toast('Combate reiniciado · Turno 0 · No2 recargados · niebla restablecida');
+  const cerrados = await reiniciarCerrarIniciosTurno();
+  toast(`Combate reiniciado · Turno 0 · No2 recargados · niebla restablecida${cerrados ? ` · ${cerrados} «Empieza tu turno» cerrado${cerrados === 1 ? '' : 's'}` : ''}`);
+}
+/* ↺ Reiniciar también cierra los «▶ Empieza tu turno» que quedaron sin aplicar (dueño, 2026-11-30, P428: «sí, quiero que lo cierre también»). Se
+   cierran como cuando termina el combate (vtt-hexgrid/js/04 inicioCerrarMomento): el momento pasa a listo sin aplicar, con motivo 'reinicio', y la
+   pantalla de cada jugador cierra su cartel con el aviso corto «↺ El GM reinició el combate» (js/16). No toca el orden ni el modo del mapa.
+   → cuántos cerró. */
+async function reiniciarCerrarIniciosTurno(){
+  if(typeof fbDb === 'undefined' || !fbDb || typeof fbRutaCampana !== 'function') return 0;
+  let n = 0;
+  try{
+    const snap = await fbDb.collection(fbRutaCampana('momentos')).where('tipo', '==', 'inicio-turno').where('estado', '==', 'esperando').get();
+    for(const doc of snap.docs){
+      try{
+        let ok = false;
+        await fbDb.runTransaction(async tx => {
+          const s = await tx.get(doc.ref);
+          ok = false;
+          if(!s.exists || s.data().estado !== 'esperando') return;
+          tx.update(doc.ref, {estado: 'listo', resultado: '↺ El GM reinició el combate: el inicio no se aplicó', 'datos.noAplicado': true, 'datos.motivo': 'reinicio'});
+          ok = true;
+        });
+        if(ok) n++;
+      }catch(err){ console.error('No se pudo cerrar un «Empieza tu turno»:', err); }
+    }
+  }catch(err){ console.error('No se pudieron leer los «Empieza tu turno» abiertos:', err); }
+  return n;
 }
 
 

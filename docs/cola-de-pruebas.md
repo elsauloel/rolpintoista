@@ -4389,7 +4389,12 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   ID y diga las coordenadas»; después: «arriba dice hexágono vacío, en ese título. ¿No es más fácil?»). El cartel «⬡ Hexágono libre» ya traía los
   números («15 · 8»); ahora dicen «casilla 15·8», escrito igual que en el 📜 Historial («de 12·5 a 13·5»), con «Columna 15, fila 8» al pasar el
   mouse (`vtt-hexgrid/js/104-hex-info.js`). Probado: clic en una casilla vacía → «casilla 15·8».
-- **⬜ en cola — ↺ «Reiniciar combate» de GM Tools también cierra los carteles de turno abiertos** (dueño, 2026-11-30, P428: «sí, quiero que lo cierre también»).
+- **✅ hecho (2026-12-03) — ↺ «Reiniciar combate» de GM Tools también cierra los carteles de turno abiertos** (dueño, 2026-11-30, P428: «sí, quiero que lo cierre también»).
+  Al reiniciar, los «▶ Empieza tu turno» que siguen sin aplicar se cierran sin aplicar (como al terminar el combate, motivo `reinicio`): al jugador se
+  le cierra la ventana con «↺ El GM reinició el combate: «Empieza tu turno» se cerró sin aplicar», y las zonas de ese inicio no se tiran. No toca el
+  orden ni el modo del mapa. `reiniciarCerrarIniciosTurno` (gm-toolset/js/07), js/16, `OrdenTurnos.INICIO_AVISO`. **Probado con clics** (GM y J1,
+  «Prueba · General»): J1 con su ventana abierta, el GM tocó ↺ Reiniciar combate en GM Tools → a J1 se le cerró a los pocos segundos con ese aviso;
+  sin errores; el mapa quedó igual.
 - **⬜ en cola — 🐝 Los estados alterados de una invocación se ven en su tarjeta de la ficha** (dueño, 2026-11-30, P430: «los estados alterados se deben ver en la ficha de la invocación»): la franja de la tarjeta (hoy solo el 😵 Mareo) muestra todos sus estados, con su globo, no solo en «✎ Editar».
 - **⬜ en cola (al final, dueño 2026-11-30) — 📋 Probar lo que esperaba las reglas de Firestore (pegadas por el dueño el 2026-11-30)**: (1) deshacer
   un duelo tacha la línea vieja de la Mesa (Enyetar B, campo `deshecha`); (2) el relojito ⏳ que cuenta por el turno de un token (`relojModo`/`relojDe`):

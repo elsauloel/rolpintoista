@@ -4283,7 +4283,7 @@ recomendado (✅ aplicado, el dueño puede cambiarlo):
    pantalla nueva cierra las que dejó la de antes («⟳ Quedó sin resolver: se recargó la pantalla»; si la zona sigue pendiente, sale con su tarjeta
    nueva), y al terminar el combate se cierran las del cartel («🏁 El combate terminó: la zona no se tiró»).
 
-**Dueño (2026-11-30):** «sí, quiero que lo cierre también» (↺ Reiniciar combate de GM Tools cierra los carteles de turno abiertos). A la cola.
+**Dueño (2026-11-30):** «sí, quiero que lo cierre también» (↺ Reiniciar combate de GM Tools cierra los carteles de turno abiertos). A la cola. ✅ **Aplicado (2026-12-03).**
 
 ### P429 — 👂👀 Los dos avisos de la espalda y 🥷 «¡Revelado!»: lo que se decidió solo (2026-11-30, Claude)
 

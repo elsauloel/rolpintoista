@@ -389,7 +389,7 @@ function inicioTurnoMomento(id, d){
     if(dt.noAplicado && !inicioNoAplicadoVisto.has(id)){
       inicioNoAplicadoVisto.add(id);
       if(v){ v.aplicado = 'no'; v.d = d; inicioVentanaDibujar(id); }
-      else if(dt.motivo !== 'fin') AvisoCombate.mostrar({clave: 'inicio-turno:' + id, icono: '▶', titulo: inicioTitulo(dt.tokenId), texto: '', soloBoton: true,
+      else if(dt.motivo !== 'fin' && dt.motivo !== 'reinicio') AvisoCombate.mostrar({clave: 'inicio-turno:' + id, icono: '▶', titulo: inicioTitulo(dt.tokenId), texto: '', soloBoton: true,
         veredicto: inicioVeredictoNo(d, !!inicioDeInvocacion(dt.tokenId)), botones: [{texto: 'Entendido', alClic: () => AvisoCombate.cerrar()}]});   // (🏁 el combate terminó: alcanza con el aviso corto)
     }
     return true;
@@ -417,6 +417,7 @@ function inicioTurnoMomento(id, d){
    Si igual se llega a tocar «✔ Aplicar» (una pantalla atrasada), inicioTurnoAplicar lo vuelve a mirar en Firebase y no aplica nada. */
 function inicioVeredictoNo(d, inv){
   const m = (d && d.datos && d.datos.motivo) || 'paso';
+  if(m === 'reinicio') return {tono: 'malo', grande: '↺ EL GM REINICIÓ EL COMBATE', chico: 'El inicio no se aplicó.'};
   return m === 'fin' ? {tono: 'malo', grande: '🏁 EL COMBATE YA TERMINÓ', chico: 'El inicio no se aplicó.'}
     : {tono: 'malo', grande: inv ? '⏱ YA NO ES SU TURNO' : '⏱ YA NO ES TU TURNO', chico: 'Ese turno ya pasó: el inicio no se aplicó.'};
 }
@@ -427,10 +428,10 @@ function inicioCerrarVentana(id, motivo, escribir){
   const clave = 'inicio-turno:' + id;
   inicioVentanas.delete(id); inicioMostrados.delete(id);
   if(AvisoCombate.abiertoClave() === clave) AvisoCombate.cerrar();
-  const txt = motivo === 'fin' ? '🏁 El combate terminó: la zona no se tiró' : '⏱ Ese turno ya pasó: la zona no se tiró';
+  const txt = motivo === 'fin' ? '🏁 El combate terminó: la zona no se tiró' : motivo === 'reinicio' ? '↺ El GM reinició el combate: la zona no se tiró' : '⏱ Ese turno ya pasó: la zona no se tiró';
   v.zonas.forEach(z => { if(z.estado !== 'listo' && z.momentoP) Promise.resolve(z.momentoP).then(mid => mid && momentoActualizar(mid, {estado: 'listo', resultado: txt})); });
   if(escribir) inicioCerrarMomento(id, motivo);
-  toast(`${motivo === 'fin' ? '🏁' : '⏱'} ${OrdenTurnos.INICIO_AVISO[motivo] || 'Ese turno ya pasó'}: «${inicioTitulo(v.tokenId)}» se cerró sin aplicar`);
+  toast(`${motivo === 'fin' ? '🏁' : motivo === 'reinicio' ? '↺' : '⏱'} ${OrdenTurnos.INICIO_AVISO[motivo] || 'Ese turno ya pasó'}: «${inicioTitulo(v.tokenId)}» se cerró sin aplicar`);
 }
 const inicioCerradosSolos = new Set();
 const inicioPasoEspera = new Map();   // id → timer: el turno pasó, esperando que llegue el «se aplicó solo al pasar el turno»

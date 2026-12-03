@@ -4112,7 +4112,15 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   próximo cambio propio: `renderAll` (lo que corre al llegar un cambio de afuera) no volvía a dibujar la ventana de Equipo (ficha-personaje/js/05).
   Con eso: Blanco J1 con una Alabarda de guardia (dos manos) y la ventana abierta; el GM le pone el Arma helada → aparece sola, marcada en las dos manos;
   los 7 elementos (🔥 ❄ ⚡ 🧪 ☠ ☀ 🌑) se ven; con cada ronda «quedan 3 → 2 → queda 1» y al terminar la marca se va sola.
-- **⬜ en cola — 🧪 Probar con clics: el Arma elemental** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»): un duelo entero pegando con la otra arma, un creep con dos armas (mapa y GM Tools), un desarme, y dar o vender el arma encantada. Ver `docs/pruebas-en-el-mapa.md`.
+- **✅ 🧪 Probar con clics: el Arma elemental** (terminada 2026-12-03) (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»): un duelo entero pegando con la otra arma, un creep con dos armas (mapa y GM Tools), un desarme, y dar o vender el arma encantada. Ver `docs/pruebas-en-el-mapa.md`.
+  **Probado con clics** en «Claude · pruebas 2», mapa «Prueba · General»: (1) Blanco J1 con Cuchillo y Daga, Arma ígnea en la Daga: pegando con el
+  Cuchillo, nada de fuego; con la Daga, «🔥 1d6 fuego ×1,5». (2a) El Warrior con Hacha encantada y Daga en la mano saca una Lanza (dos manos) desde
+  sus Acciones del mapa: el encanto se va. **Había un error y se arregló:** se iba sin avisar (`Combatiente.sacarPieza` no devolvía lo apagado);
+  ahora sale el toast y la línea «🔥 … ya no tiene Hacha en la mano: se apagó Arma ígnea» en la Mesa (también al sacar una pieza en la Botonera de una
+  invocación). (2b) Desde GM Tools (🎒 y Guardar): se va, con su aviso. (2c) Expelliarmus de Blanco J1 al Warrior: el Hacha sale volando y el encanto
+  se va, con su aviso. (3) «Tiro al arma» del Warrior a Blanco J1: la Daga encantada al piso y el encanto se va, con su aviso. (4) Dar o vender: el
+  arma equipada no se puede dar («Está equipado: sacalo a la mochila primero») ni aparece para vender; al sacarla de la mano el encanto ya se fue
+  (probado el 2026-11-28). Pruebas: 1409. La vuelta, «quedó igual».
 - **⬜ en cola — ⚔ El cuadro minimizado de un duelo terminado no se vuelve a abrir desde su tira de abajo** (visto por Claude al probar «que los
   duelos no se cierren solos», 2026-11-28): al tocar la tira, el cuadro siguió minimizado («Dejar pasar» sí lo cierra). Revisar.
 - **⬜ en cola — 🧪 Probar con clics: el cuadro que espera** con el Golpe de suerte, la Moneda / WildCard, la Polilla y el Mal de ojo del GM, y un

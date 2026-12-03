@@ -315,6 +315,7 @@ function bnInvAca(b){
     const x = Combatiente.sacarPieza(inv, d.invsacarpieza.split(':')[1], {combate: modoMapa === 'combate', slotDe: t => FichaCalculo.slotDe(t)});
     if(x.error){ toast(x.error); return true; }
     ui.cambio(); toast(x.aviso); mesaLinea(`🔁 ${x.aviso}`, 'recordatorio', inv.nombre);
+    if((x.apagados || []).length){ const txt = Combatiente.armaFueraTxt(inv.nombre, x.apagados); setTimeout(() => toast(txt), 1500); mesaLinea(txt, 'recordatorio', inv.nombre); }   // 🔥 (P374)
     return true;
   }
   // Levantarse y Soltarse (2026-10-03, comun/inv-acciones.js): las mismas reglas que el personaje y los creeps.

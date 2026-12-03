@@ -1513,7 +1513,8 @@ const Combatiente = (() => {
     const r = ponerPieza(x, id, o.slotDe);
     if(!r) return {error: 'No se pudo'};
     x.nitros = n(x.nitros) - costo;
-    return {aviso: `${x.nombre} saca ${it.nombre}${r.guardados.length ? ` y guarda ${r.guardados.map(e => e.nombre).join(' y ')}` : ''}${costo ? ` (−${costo} No2)` : ''}`};
+    return {aviso: `${x.nombre} saca ${it.nombre}${r.guardados.length ? ` y guarda ${r.guardados.map(e => e.nombre).join(' y ')}` : ''}${costo ? ` (−${costo} No2)` : ''}`,
+      apagados: r.apagados || []};   // 🔥 el Arma elemental del arma que guardó (P374): quien llama lo cuenta (armaFueraTxt)
   }
   // Una pieza de creep o de invocación en la forma de un ítem de personaje (la Defensa adentro de los mods), para soltarla en el piso.
   function itemComoDePersonaje(it){

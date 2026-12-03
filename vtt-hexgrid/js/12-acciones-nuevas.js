@@ -225,7 +225,8 @@ function acAccionAca(b){
   if(d.levantararmacreep){ acLevantarArma(d.levantararmacreep); return true; }   // 🗡 un arma en el piso (js/27)
   if(d.sacarpiezacreep){   // 🔁 lo guardado a la mano (paso 7)
     const itId = d.sacarpiezacreep.split(':')[1];
-    acCambiar(c => Combatiente.sacarPieza(c, itId, {combate: modoMapa === 'combate', slotDe: CreepCalculo.slotDe})).then(x => { if(x && x.aviso){ toast(x.aviso); mesaLinea(`🔁 ${x.aviso}`, 'recordatorio', sc.nombre); } });
+    acCambiar(c => Combatiente.sacarPieza(c, itId, {combate: modoMapa === 'combate', slotDe: CreepCalculo.slotDe})).then(x => { if(x && x.aviso){ toast(x.aviso); mesaLinea(`🔁 ${x.aviso}`, 'recordatorio', sc.nombre); }
+      if(x && (x.apagados || []).length){ const txt = Combatiente.armaFueraTxt(sc.nombre, x.apagados); setTimeout(() => toast(txt), 1500); mesaLinea(txt, 'recordatorio', sc.nombre); } });   // 🔥 se apagó el Arma elemental del arma que guardó (P374)
     return true;
   }
   if(d.tirarstatcreep){ acPublicar(sc, CreepAcciones.tiradaStat(sc, d.tirarstatcreep.split(':')[1])); return true; }

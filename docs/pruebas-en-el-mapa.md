@@ -3689,6 +3689,8 @@ mochila) y desde la ficha → el estado se va con su aviso y su línea en la Mes
 - Un **creep** con dos armas y Arma elemental en una: guardarla o cambiarla desde sus Acciones y desde GM Tools; y un **desarme** (que se le caiga).
 - Un **personaje desarmado** por un creep (el arma al piso): que se le vaya el estado.
 - **Dar o vender** el arma encantada.
+**✅ Probado todo lo de arriba (2026-12-03)**: el duelo con la otra arma, el creep (Acciones del mapa —arreglado: no avisaba— y GM Tools), el
+desarme del creep (Expelliarmus), el personaje desarmado (Tiro al arma) y dar o vender (el arma en la mano no se puede dar ni vender: primero se saca).
 
 ## 🚩 «¿Lo afecta?» espera a que termine el duelo (2026-11-28, P375)
 

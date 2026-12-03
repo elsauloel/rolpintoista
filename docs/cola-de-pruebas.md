@@ -4136,7 +4136,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   primero que abre al personaje, 7–8 s). Arreglado de paso: el resumen público no llevaba la marca `magico` de un estado (la Anulación del mapa no lo
   veía como mágico, salvo por el nombre); prueba nueva, 1410 en verde.
 - **✅ hecho (2026-12-03) — 🧪 Probar con clics: el número de vida de un creep con un escudo solo físico en GM Tools** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.
-- **⬜ en cola — 🧪 Probar con clics: pasar un personaje que está en tres o más mapas (que cambien los tokens de todos)** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.
+- **✅ hecho (2026-12-03) — 🧪 Probar con clics: pasar un personaje que está en tres o más mapas (que cambien los tokens de todos)** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.
 - **✅ hecho (2026-11-29) — ❓ Explicarle bien al dueño la P386** (explicada; eligió la B) **·** ~~Explicarle bien al dueño la P386 y ver si vale la pena revisarla~~ (dueño, 2026-11-28: «no la entiendo bien, así que anotala al final de la cola, explicame bien en qué consiste y ver si vale la pena revisarla»): la vida que queda por encima del máximo cuando se va un estado que lo subía.
 - **⬜ en cola — 🔒 Revisar el email escrito en `docs/workflow-firebase.md`** (dueño, 2026-11-24: «esto no lo entiendo bien. Anotá en la cola
   revisarlo cuando le toque»): en un documento del repo (que es público) figura escrito un email de una cuenta de Gmail del proyecto. Explicarle

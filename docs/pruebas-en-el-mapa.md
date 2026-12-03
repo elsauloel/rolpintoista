@@ -3815,7 +3815,10 @@ ficha (vida, cura, chip de la Vida extra, Con). **Falta ver:**
 - ✅ GM Tools: el número de vida de un creep con un escudo solo físico ya no suma ese escudo (`hpConExtraCreep`). **Probado con clics (2026-12-03)**
   en «Prueba · General», el Warrior · Hachero (35/35) en GM Tools: con un Cuero duro (poción) de 15, solo físico, la caja dice 35 / 35 (el escudo
   queda en su chip); con una Vida extra común de 5 además, 40 / 35 («Vida 35 + Vida extra 5 = 40»); al hacer clic para escribir, 35 (la vida sola).
-- «Pasar un personaje a otro jugador» con el personaje en tres o más mapas guardados (probado con uno).
+- ✅ «Pasar un personaje a otro jugador» con el personaje en tres o más mapas guardados (probado con uno). **Probado con clics (2026-12-03)** en «Claude ·
+  pruebas 2»: Blanco J1 está en «Prueba · R4 M4», «Prueba · General» y «Prueba · L7 L8», y su Abeja en los dos primeros. El GM, desde la página de la
+  partida («Pasar un personaje a otro jugador»), se lo pasó a la cuenta de J2: la ficha y los cinco tokens quedaron a nombre de J2 (J2 lo puede mover,
+  J1 ya no); después se lo devolvió a J1 y volvieron los cinco. Sin errores.
 
 ## ☠ Al caer se van los estados (2026-11-28, P387)
 

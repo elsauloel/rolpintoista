@@ -5596,6 +5596,12 @@ prueba('🐝 la tarjeta de una invocación muestra todos sus estados activos (P4
   igual([(h.match(/inv-estado-chip/g) || []).length, h.includes('Tropezado'), h.includes('Mareo'), h.includes('Apagado'), h.includes('PdG +2'), h.includes('quedan 3 turnos'), f({estados: []}), f({})],
     [2, true, false, false, true, true, '', '']);
 });
+prueba('▼ Demorar el turno, protegido contra el doble toque como ▶ Siguiente (2026-12-03): guarda solo si el paso en Firebase sigue siendo el mismo', async () => {
+  const t = await (await fetch('../vtt-hexgrid/js/04-mantenimiento-e-iniciativa.js', {cache: 'no-store'})).text();
+  const i = t.indexOf('async function iniciativaDemorarTurno'), f = t.slice(i, t.indexOf('\n}\n', i));
+  igual([/guardarIniciativa\([^;]*\{si: serv => OrdenTurnos\.mismoPaso\(serv, pasoFin\)\}\)/.test(f), f.indexOf('mismoPaso') < f.indexOf('mesaLinea('),
+    OrdenTurnos.mismoPaso({paso: 7}, 7), OrdenTurnos.mismoPaso({paso: 8}, 7)], [true, true, true, false]);
+});
 prueba('⭐ fin del combate: la XP que tiene cada personaje y lo que le falta para subir (2026-11-20, dueño), con la cuenta de niveles de Recibidos; cambia al tocar la XP', () => {
   const P = CombateFin.progresoXp, T = g => CombateFin.progresoXpTexto(g);
   const a = P({nivel: 3, exp: 265}, 191), b = P({nivel: 3, exp: 265}, 0), c = P({nivel: 3, exp: 235}, 65), d = P({nivel: 1, exp: 0}, 350);

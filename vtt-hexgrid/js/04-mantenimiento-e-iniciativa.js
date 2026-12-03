@@ -425,7 +425,10 @@ async function iniciativaDemorarTurno(orden, demoradoId, sigId){
   const pasoFin = iniciativa.paso, mapaFin = mapaMostrado;
   await inicioTurnoForzar(demoradoId, `${mapaFin}:${pasoFin}`);   // si no había tocado «Aplicar» al empezar, se aplica ahora (su turno ya empezó)
   const empezados = [...new Set([...(iniciativa.empezados || []), demoradoId])];
-  if(!await guardarIniciativa({orden: ordenSerial(orden), turno: iniciativa.turno, paso: pasoFin + 1, empezados})) return;
+  // 🔁 (2026-12-03, cola «▼ Demorar el turno, protegido contra el doble toque») la misma protección que ▶ Siguiente: si otra pasada ya lo demoró
+  // (doble toque, dos pantallas del GM), el paso en Firebase ya no es este y esta no escribe ni anuncia nada.
+  const ok = await guardarIniciativa({orden: ordenSerial(orden), turno: iniciativa.turno, paso: pasoFin + 1, empezados}, {si: serv => OrdenTurnos.mismoPaso(serv, pasoFin)});
+  if(!ok){ if(ok === null) console.info('▼ Demorar: el turno ya lo había pasado otra pasada (doble toque): esta no hace nada.'); return; }
   const publico = id => nombreEnOrden(tokens.get(id), orden.find(x => x.id === id));   // 👑 un personaje, siempre (js/29)
   const nomDem = publico(demoradoId) ? nombreDe(tokens.get(demoradoId)) : '', nomSig = publico(sigId) ? nombreDe(tokens.get(sigId)) : '';
   mesaLinea(`⏬ ${nomDem || 'Alguien'} demora su turno y juega justo después`, 'recordatorio');

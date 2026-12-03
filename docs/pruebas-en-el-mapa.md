@@ -3758,7 +3758,7 @@ y volvió a entrar: el «+1 stack» de siempre.
   solo y diga «Esperando: podés usar …»; al usarlo, que se cierre a los 20 s después de volver a resolverse.
 - El GM con un creep que tenga 🧿 Mal de ojo listo: que su cuadro espere.
 - Enyetar que **gana** (la tirada se repite y el duelo cambia de resultado): que todas las pantallas cuenten 20 s desde la nueva resolución.
-- Restaurar el cuadro minimizado desde su tira y que siga diciendo «Esperando…».
+- ✅ Restaurar el cuadro minimizado desde su tira y que siga diciendo «Esperando…» (probado con clics, 2026-12-03, con Enyetar).
 
 ## ⏳ El relojito cuenta por los turnos de quien la puso, sin cero, y se configura tocándolo (2026-11-28, P385)
 

@@ -4121,8 +4121,11 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   se va, con su aviso. (3) «Tiro al arma» del Warrior a Blanco J1: la Daga encantada al piso y el encanto se va, con su aviso. (4) Dar o vender: el
   arma equipada no se puede dar («Está equipado: sacalo a la mochila primero») ni aparece para vender; al sacarla de la mano el encanto ya se fue
   (probado el 2026-11-28). Pruebas: 1409. La vuelta, «quedó igual».
-- **⬜ en cola — ⚔ El cuadro minimizado de un duelo terminado no se vuelve a abrir desde su tira de abajo** (visto por Claude al probar «que los
+- **✅ ⚔ El cuadro minimizado de un duelo terminado no se vuelve a abrir desde su tira de abajo** (visto por Claude al probar «que los
   duelos no se cierren solos», 2026-11-28): al tocar la tira, el cuadro siguió minimizado («Dejar pasar» sí lo cierra). Revisar.
+  **No se reproduce (2026-12-03)**: con clics, Blanco J1 le hizo Expelliarmus al Warrior, lo minimizó con «—» y tocó la tira «⚔ Pegó: … · ver»: el
+  cuadro volvió a abrirse, las dos veces — un duelo terminado común y uno que espera (Blanco J1 con 😈 Enyetar a mano: siguió diciendo «⏳ Esperando:
+  podés usar 😈 Enyetar… se cierra en 82 s» y contando). Lo habrá arreglado algún cambio posterior al cuadro (el tope de la espera, P383). Sin cambios de código.
 - **⬜ en cola — 🧪 Probar con clics: el cuadro que espera** con el Golpe de suerte, la Moneda / WildCard, la Polilla y el Mal de ojo del GM, y un
   Enyetar que gana (2026-11-28). Ver `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola — 🧪 Probar con clics: una invocación que pierde un estado de Con o de vida máxima (que el token y la ficha muestren lo mismo)** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»). Ver `docs/pruebas-en-el-mapa.md`.

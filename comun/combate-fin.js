@@ -88,7 +88,7 @@ const CombateFin = (() => {
   /* ---------- Reporte del combate: XP, oro, ítems y jugadores; se publica a las fichas ----------
      El GM revisa y ajusta (ítems, XP, oro, quién cobra) y publica: cada jugador recibe su XP y su oro solos en la
      ficha (campanas/<id>/recompensas) y los ítems quedan en el botín para tomarlos (campanas/<id>/botin). */
-  function nuevo(){ return {oro: {}, drops: {}, extra: {}, xpPorJugador: null, ddePorJugador: null, quitados: new Set(), extras: [], jugadores: null, cargando: false, publicando: false, enMapa: null, contarEscapados: true, paso: 'equipo', ocultosDespojos: true, simulacion: false, simCae: {}}; }
+  function nuevo(){ return {oro: {}, drops: {}, extra: {}, xpPorJugador: null, ddePorJugador: null, quitados: new Set(), extras: [], jugadores: null, cargando: false, publicando: false, enMapa: null, contarEscapados: true, paso: 'equipo', ocultosDespojos: true, simulacion: false, simCae: {}, escapoMarca: {}}; }
 
   /* Solo cuentan para la recompensa los creeps que tienen un token vinculado en el MAPA PUBLICADO (el que ven los jugadores):
      puede haber muchos creeps armados de antemano que no están en la pelea. Devuelve el Set de sus ids. */
@@ -103,7 +103,7 @@ const CombateFin = (() => {
     const esc = [...new Set([...leidos, ...(recien || [])])];
     const creeps = snap.docs.map(d => d.data()).filter(t => t.tipo === 'creep' && t.fichaId);
     const s = unirEscapados(new Set(creeps.map(t => t.fichaId)), esc);
-    s.ocultos = new Set(creeps.filter(t => t.oculto).map(t => t.fichaId));   // 🙈 los que los jugadores no ven (cuentan igual; la lista de 🔮 Simular lo dice)
+    s.ocultos = new Set(creeps.filter(t => t.oculto).map(t => t.fichaId));   // 🙈 los que los jugadores no ven (desde el 2026-12-03 arrancan con «Escapó» destildado: no cuentan salvo que el GM lo tilde; P418 3)
     return s;
   }
 
@@ -443,14 +443,20 @@ const CombateFin = (() => {
      Tools la borraba), así que un creep que ya había escapado una vez y volvía a pelear no aparecía más: ni «Escapó 🌀» ni derrotado. Ahora la
      marca solo vale mientras siga caído (lo que ya se cobró como derrotado no se vuelve a cobrar); si está en pie, cuenta de nuevo. */
   const yaCobrado = sc => !!sc.recompensado && caeDeVerdad(sc);
+  /* 🌀 El GM tilda o destilda «Escapó» de cada creep que sigue en pie (P418 3, dueño, 2026-11-29: «quiero que el GM tilde o destilde»; 2026-12-03:
+     arranca tildado, salvo los 🙈 ocultos —los que estaban armados para otro encuentro—). Destildado = no cuenta para nada en este combate (como si
+     no hubiera estado). `rep.escapoMarca` = {creepId: bool}, solo lo que el GM cambió. */
+  const escapoTildado = (rep, sc, oculto) => rep && rep.escapoMarca && Object.prototype.hasOwnProperty.call(rep.escapoMarca, sc.id) ? !!rep.escapoMarca[sc.id] : !oculto;
   function generar(rep, creeps, cat){
     const filas = creeps.filter(sc => !yaCobrado(sc) && rep.enMapa && rep.enMapa.has(sc.id)).map(sc => {
       const derrotado = cae(rep, sc), deVerdad = caeDeVerdad(sc);
       const xpBase = xpDeCreep(sc).total;   // ⭐ P237
       const xp = derrotado ? xpBase : Math.round(xpBase * XP_ESCAPO_PCT);
-      const cuenta = derrotado || rep.contarEscapados;
+      const oculto = !!(rep.enMapa.ocultos && rep.enMapa.ocultos.has(sc.id));
+      const escapo = !derrotado && escapoTildado(rep, sc, oculto);
+      const cuenta = derrotado || (rep.contarEscapados && escapo);
       const portal = !derrotado && !!(rep.enMapa.portal && rep.enMapa.portal.has(sc.id));   // 🌀 se fue por un Town portal
-      return {sc, derrotado, deVerdad, simulado: derrotado !== deVerdad, oculto: !!(rep.enMapa.ocultos && rep.enMapa.ocultos.has(sc.id)), portal, xp, cuenta, oro: derrotado ? oroDeCreep(rep, sc) : 0, items: derrotado ? [...itemsDeCreep(cat, sc), ...dropDeCreep(rep, cat, sc)] : []};
+      return {sc, derrotado, deVerdad, simulado: derrotado !== deVerdad, oculto, escapo, portal, xp, cuenta, oro: derrotado ? oroDeCreep(rep, sc) : 0, items: derrotado ? [...itemsDeCreep(cat, sc), ...dropDeCreep(rep, cat, sc)] : []};
     });
     const xpTotal = filas.reduce((a, f) => a + (f.cuenta ? f.xp : 0), 0);
     return {filas, xpTotal};
@@ -680,7 +686,8 @@ const CombateFin = (() => {
         <div class="reporte-seccion-titulo">Quién cobra</div><div class="reporte-lista">${jugadoresHtml('dde')}</div>`;
     }else if(paso === 'experiencia'){
       const filasHtml = filas.map(f => `<div class="reporte-fila${f.cuenta ? '' : ' no-cuenta'}"><span class="reporte-nombre">${esc(f.sc.nombre)}<span class="reporte-nivel">Lv ${fmt(num(f.sc.nivel))}</span></span>
-        <span class="reporte-estado ${f.derrotado ? 'derrotado' : 'escapo'}"${f.portal ? ' title="Se fue por un Town portal"' : ''}>${f.derrotado ? 'Derrotado' : f.portal ? 'Escapó 🌀' : 'Escapó'}</span><span class="reporte-xp">+${fmt(f.xp)} XP</span></div>`).join('');
+        ${f.derrotado ? `<span class="reporte-estado derrotado">Derrotado</span>`
+          : `<label class="reporte-estado ${f.escapo ? 'escapo' : 'no-escapo'}" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px" title="${f.escapo ? 'Cuenta como que escapó. Destildalo si no estuvo en este combate (por ejemplo, uno armado para otro encuentro): no cuenta para nada.' : 'No cuenta en este combate. Tildalo si escapó.'}${f.portal ? ' Se fue por un Town portal.' : ''}"><input type="checkbox" data-rep-escapo="${esc(f.sc.id)}"${f.escapo ? ' checked' : ''}> ${f.escapo ? (f.portal ? 'Escapó 🌀' : 'Escapó') : 'No cuenta'}${f.oculto ? ' 🙈' : ''}</label>`}<span class="reporte-xp">${f.cuenta ? `+${fmt(f.xp)} XP` : '—'}</span></div>`).join('');
       cuerpo = `<div class="reporte-lista">${filasHtml}</div>
         ${hayEscapados ? `<label class="reporte-contar-escapados"><input type="checkbox" data-rep-escapados ${rep.contarEscapados ? 'checked' : ''}> Contar la XP de los que escaparon (${fmt(XP_ESCAPO_PCT * 100)} % de lo que darían derrotados)</label>` : ''}
         <div class="reporte-total">XP total: <b>${fmt(rp.xpTotal)}</b> · ${rp.n ? `por jugador (÷${rp.n}, hacia arriba): <b>${fmt(rp.xpBase)}</b>` : 'elegí al menos un jugador (paso Doblones)'}</div>
@@ -725,6 +732,7 @@ const CombateFin = (() => {
       return true;
     }
     if(d.repEscapados !== undefined){ rep.contarEscapados = t.checked; return true; }
+    if(d.repEscapo !== undefined){ (rep.escapoMarca = rep.escapoMarca || {})[d.repEscapo] = !!t.checked; return true; }   // 🌀 P418 3
     if(d.repOcultos !== undefined){ rep.ocultosDespojos = t.checked; return true; }
     if(d.repSimCae !== undefined){ if(!rep.simulacion) return false; (rep.simCae = rep.simCae || {})[d.repSimCae] = !!t.checked; return true; }   // 🔮 solo en memoria
     return false;

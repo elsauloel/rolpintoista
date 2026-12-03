@@ -171,6 +171,7 @@ label.reporte-fila .reporte-nombre .reporte-nivel{margin-left:0}
 .reporte-estado{font-family:"Space Mono",monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:99px;flex:none}
 .reporte-estado.derrotado{color:var(--absenta);border:1px solid var(--absenta)}
 .reporte-estado.escapo{color:var(--muted);border:1px solid var(--line)}
+.reporte-estado.no-escapo{color:var(--muted);border:1px dashed var(--line);opacity:.8}
 .reporte-xp{font-family:"Space Mono",monospace;font-weight:700;color:var(--brass);flex:none;min-width:70px;text-align:right}
 .reporte-total{margin-top:8px;text-align:right;font-size:14px;color:var(--paper)}
 /* Creep que escapó con su XP fuera del total: se ve apagado y tachado. */

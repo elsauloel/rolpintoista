@@ -4334,8 +4334,13 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   lo que sube Hp.Max (estados, equipo/anillos, pasivas, Con) y todo lo que da Vida extra; ver si alguno está en el lado equivocado; y revisar si
   el equipo (anillo que sube la vida máxima) debería seguir la regla de la P386 (hoy la P404 lo dejó afuera). Traerle la lista al dueño.
 - **⬜ en cola — ☁ Nube de escena del GM desde Terreno y Formas (P416)** (dueño, 2026-11-29: «por ahora no. Ponelo al final de la cola y te digo»).
-- **⬜ en cola — 🌀 El GM tilda o destilda «Escapó» en el reporte de fin de combate** (dueño, 2026-11-29, P418 3: «quiero que el GM tilde o
+- **✅ hecho (2026-12-03) — 🌀 El GM tilda o destilda «Escapó» en el reporte de fin de combate** (dueño, 2026-11-29, P418 3: «quiero que el GM tilde o
   destilde»): un creep vivo que quedó en el mapa entre combates no tiene que contar como escapado en cada combate si el GM no quiere.
+  **Cómo quedó:** en el paso Experiencia, cada creep que sigue en pie tiene su casilla «Escapó». Arranca tildada, salvo los 🙈 ocultos (los armados
+  para otro encuentro), que arrancan en «No cuenta». Destildado = no suma XP (se ve gris, con «—»). La casilla general «Contar la XP de los que
+  escaparon» sigue mandando sobre todas. Vale también en 🔮 Simular (`rep.escapoMarca`, `comun/combate-fin.js`). Prueba automática nueva en
+  `comun/pruebas.html`. **Probado con clics** (GM, «Prueba · General», en Simular): un creep escondido arrancó en «No cuenta 🙈 —», al tildarlo pasó a
+  «Escapó 🙈 +7 XP»; uno a la vista destildado pasó a «No cuenta —» y la XP de cada jugador bajó al momento; sin errores; el mapa quedó igual.
 - **⬜ en cola — 🕊️ `/m GM texto` como atajo** (dueño, 2026-11-29, P419 8): que «GM» se reconozca como nombre en `/m` (y en el autocompletado).
 - **⬜ en cola — 📜 P424: ¿el Historial del GM deja de guardar la casilla de un escondido?** (dueño, 2026-11-30: «pasarla al final»). Recomendación: sí, sacarla mientras esté escondido.
 - **⬜ en cola — 👑 Revisar la P425: dos puntos de «Es el turno de…»** (dueño, 2026-11-30: «ponerlo al final de la cola con una explicación bien

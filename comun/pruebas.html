@@ -5563,6 +5563,21 @@ prueba('fin del combate (comun/combate-fin.js): XP por creep (escapado 20%), qui
     (CombateFin.clic(rep, {dataset: {repIr: 'publicar'}}), CombateFin.vista(rep, creeps, []).publicar), CombateFin.vista(rep, creeps, []).html.includes('Publicar')],
     [150, 2, 28, [14, 3], ['Garras de Orco 60'], 25, [18, 3], 0, [60, 'Común', true], 'oculto', true, 'oculto', 'activo', true]);   // (2026-10-31, P237: sin habilidades, pasivas ni equipo, y con 18 puntos de atributo, dan menos)   // (2026-10-26) el trofeo vale lo estimado de las Garras, ya no lo del nivel
 });
+prueba('🌀 fin del combate: «Escapó» se tilda o destilda por creep (P418 3, 2026-12-03); arranca tildado, salvo los 🙈 ocultos; destildado no cuenta', () => {
+  const rep = CombateFin.nuevo(); rep.enMapa = new Set(['a', 'b', 'c']); rep.enMapa.ocultos = new Set(['c']); rep.paso = 'experiencia';
+  const creeps = [creepPrueba({id: 'a', nivel: 2, hp: 0}), creepPrueba({id: 'b', nivel: 2, hp: 5}), creepPrueba({id: 'c', nivel: 2, hp: 5})];
+  rep.jugadores = [{id: 'p1', nombre: 'Ana', estado: 'en pie', incluido: true}];
+  const fila = (r, id) => r.filas.find(f => f.sc.id === id);
+  const r1 = CombateFin.generar(rep, creeps, []), xa = fila(r1, 'a').xp, xb = fila(r1, 'b').xp, h1 = CombateFin.vista(rep, creeps, []).html;
+  CombateFin.cambio(rep, {dataset: {repEscapo: 'b'}, checked: false});
+  CombateFin.cambio(rep, {dataset: {repEscapo: 'c'}, checked: true});
+  const r2 = CombateFin.generar(rep, creeps, []), h2 = CombateFin.vista(rep, creeps, []).html;
+  CombateFin.cambio(rep, {dataset: {repEscapados: ''}, checked: false});
+  const r3 = CombateFin.generar(rep, creeps, []);
+  igual([[fila(r1, 'b').escapo, fila(r1, 'c').escapo, fila(r1, 'c').cuenta, r1.xpTotal === xa + xb], (h1.match(/data-rep-escapo=/g) || []).length, h1.includes('data-rep-escapo="c">'),
+    [fila(r2, 'b').cuenta, fila(r2, 'c').cuenta, r2.xpTotal === xa + xb], h2.includes('No cuenta'), [fila(r3, 'c').cuenta, r3.xpTotal === xa]],
+    [[true, false, false, true], 2, true, [false, true, true], true, [false, true]]);
+});
 prueba('⭐ fin del combate: la XP que tiene cada personaje y lo que le falta para subir (2026-11-20, dueño), con la cuenta de niveles de Recibidos; cambia al tocar la XP', () => {
   const P = CombateFin.progresoXp, T = g => CombateFin.progresoXpTexto(g);
   const a = P({nivel: 3, exp: 265}, 191), b = P({nivel: 3, exp: 265}, 0), c = P({nivel: 3, exp: 235}, 65), d = P({nivel: 1, exp: 0}, 350);
@@ -5659,8 +5674,8 @@ prueba('🔮 simular quién cae (2026-11-27, dueño): cada creep presente con su
   const real = CombateFin.nuevo(); real.enMapa = rep.enMapa; real.simCae = {b: true};   // fuera de una simulación, simCae no cuenta
   CombateFin.cambio(real, {dataset: {repSimCae: 'c'}, checked: true});
   igual([r0.filas.map(f => f.derrotado), (h0.match(/data-rep-sim-cae=/g) || []).length, h0.includes('🙈 oculto'), h0.includes('escapó por un portal 🌀'), h0.includes('data-rep-sim-real title="Vuelve a como están de verdad" disabled'),
-    r0.xpTotal === xp(creeps[0]) + esc20(creeps[1]) + esc20(creeps[2]) + esc20(creeps[3]),
-    r1.filas.map(f => f.derrotado), r1.xpTotal === xp(creeps[0]) + xp(creeps[1]) + esc20(creeps[2]) + xp(creeps[3]), fb.simulado, fb.oro >= 32 && fb.oro <= 48, fb.items.length > 0,
+    r0.xpTotal === xp(creeps[0]) + esc20(creeps[1]) + esc20(creeps[3]),   // (2026-12-03, P418 3) el 🙈 oculto arranca sin contar
+    r1.filas.map(f => f.derrotado), r1.xpTotal === xp(creeps[0]) + xp(creeps[1]) + xp(creeps[3]), fb.simulado, fb.oro >= 32 && fb.oro <= 48, fb.items.length > 0,
     rp1.xpValor === Math.ceil(r1.xpTotal / 2), rp1.oroTotal > 0, h1.includes('estimado'), h1.includes(`<b>${r1.xpTotal} XP</b>`), oroB2 === oroB, r1.filas.find(f => f.sc.id === 'p').portal,
     [ra.derrotado, ra.xp === esc20(creeps[0]), ra.items.length, ra.oro],
     rT.filas.every(f => f.derrotado), rR.filas.map(f => f.derrotado), rV.filas.map(f => f.derrotado), rep.simulacion, JSON.stringify(rep.simCae), hV.includes('data-rep-sim-cae'),
@@ -12079,7 +12094,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const narr = await mundo({ini: {...ini, movidos: {}}, tokens, modo: 'narrativo'});
     igual([await narr.quietoAvisoHab('biz', {nombre: 'Dash', dashMapa: {}}), narr.preguntas.length], [true, 0]);
     // Los tres lugares que lo llaman, antes de cobrar: la Botonera (habilidad y Varita del blink), la invocación y las Acciones del creep.
-    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261203director', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=20261203ae', {cache: 'no-store'})).text();
+    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261203director', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=20261203escapo', {cache: 'no-store'})).text();
     cierto((t11.match(/quietoAvisoHab\(/g) || []).length === 3 && /quietoAvisoHab\(e\[0\], h\)/.test(t12));
   });
   prueba('en el mapa (js/126): deshacer el primer movimiento de la ronda lo desanota; si ya se había movido antes, no', async () => {

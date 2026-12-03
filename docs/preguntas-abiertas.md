@@ -4496,3 +4496,14 @@ en la Mesa se ve «2d6+2d6 [6, 6, 1, 1]», sin el dado de más. Lo mismo pasa co
 **✅ Decidido (dueño, 2026-12-03): (a).** Aplicado en `Duelo.enyetarTirada` (comun/duelo.js): el dado de más (`ataque.tiro.dado`) se repite con
 los del arma, para el Enyetar y el Golpe de suerte; la fórmula muestra el dado nuevo y la Mesa, los tres. Prueba automática «🏹 P446» y con clics:
 21 → 6 (1, 1 y 1).
+
+### P447 — 🛢 Cómo se ve la mancha de aceite en el mapa (2026-12-03, la cola: «Revisar la mancha de aceite»)
+Lo que deja aceite en el suelo: la **Varita del aceite**, el modo «Aceite» de la **Varita gemela** (una zona de 7 casillas, 2 turnos: Res.CC contra el
+Ef.Esp de quien la usa, si pierde queda Sentado) y la trampa **Aceite resbaladizo** (flor de 7, deja una zona 3 turnos: Agilidad contra 7 o Sentado).
+**Hoy:** la de las varitas sale **verde** (el color que el mapa le pone a toda zona con un estado: el mismo del veneno y de la Nube tóxica); la de la
+trampa, **mostaza** (su color propio). No tienen un dibujo propio como el hielo (cristal) o el agua (charco).
+Propuesta (boceto mostrado al dueño): **A** — un charco oscuro, de forma irregular como el agua, con un brillo tornasolado que lo cruza; **B** —
+hexágonos ámbar con una franja de brillo y gotitas. En los dos casos, el mismo dibujo para las tres fuentes.
+Dudas aparte (no se tocan sin decisión): (1) las dos reglas distintas (Res.CC contra Ef.Esp en las varitas; Agilidad contra 7 en la trampa) ¿quedan
+así?; (2) ¿el aceite se prende con el fuego (como el agua se seca)? Hoy no pasa nada.
+Recomendación de Claude: **A** para el dibujo; (1) y (2) quedan como están hasta que se decida.

@@ -3836,7 +3836,9 @@ un duelo y una invocación con la vida a 0 a mano. **Falta ver:**
 
 Probado con clics en «Claude · pruebas 2», «Prueba · General» (GM, Jugador 1 y Jugador 2): Shockwave, Hálito polar (cono), Muro de fuego al pasar de
 ronda, Tótem de silencio, un Cepo con el caído arrastrado encima, una Mina explosiva con el caído adentro y la vuelta con ✚. **Falta ver:**
-- El **Meteoro**, la **Tormenta**, el **Barrido / Remolino**, el **Salto aplastante**, una **línea** con fuego amigo y el **rayo** que salta, con un caído al lado.
+- ✅ (2026-12-03, con clics: GM, J1, J2; Blanco J2 en 0 al lado de Blanco J1) el **Meteoro**, la **Tormenta arcana**, el **Barrido** (el cartel dice
+  «brillan los que tenés al lado (1)»), el **Salto aplastante** y una **línea** que alcanza aliados (Lanza arcana): el caído no entra en ningún duelo
+  ni recibe nada; J1 y el aliado alcanzado (el Tirador), sí. Falta el **rayo** que salta.
 - Un **creep caído** dentro de una zona o en el área de una trampa (se probó en el Shockwave y en el cono).
 - Una **nube con duelo** (Pedos, Nube tóxica) y una zona **al empezar el turno** con orden de turnos, con un caído adentro.
 - **Los estandartes, el Mate, la Campana, el Orbe del custodio y el Muro de escudos** de vuelta (estaban rotos desde el 2026-10-21 por dos funciones con el

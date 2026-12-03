@@ -40,10 +40,10 @@ escondida recién al tocarlo** (abrir la Botonera nueva ya no la precarga). Lo q
    duelo de las invocaciones y el Editar del Ver. Solo deja de cargarse para abrir la Botonera del personaje.
 4. Después (fuera de esta etapa): las Acciones de los creeps del GM y la Botonera de las invocaciones, con el mismo método.
 
-**Dónde probar** (2026-10-01): con Chrome logueado como `elsaulo@gmail.com`, la partida **"Test con claude elsaulo"** (ahí esa
+**Dónde probar** (2026-10-01): con Chrome logueado como la cuenta personal del dueño, la partida **"Test con claude elsaulo"** (ahí esa
 cuenta es el GM, "S.Claude"); el jugador es "Sujeto de pruebas" con **Silvia Suller** (Cimitarra + Broquel de bronce, 20 HP,
 6 No2), y hay un creep "Creep nuevo" con token al lado. Para usar a Silvia desde el GM: 🎮 Tomar el control en su ficha (y
-devolverlo al terminar). Con `rolpintoista@gmail.com`, "Claude · pruebas" como antes. Ver la memoria `partidas-de-prueba`.
+devolverlo al terminar). Con la cuenta del proyecto (la del director), "Claude · pruebas" como antes. Ver la memoria `partidas-de-prueba`.
 
 **Pendientes chicos de lo ya hecho**:
 - El Parry que espera su Bloqueo en el mapa (`bn.parryPendiente`) no se borra al pasar el turno (sí al bloquear, al atacar

@@ -196,7 +196,7 @@ Todo cuelga de `campanas/{idCampana}`, para que cada campaña tenga lo suyo:
   `{nombre, etiquetas[], descripcion, nivel, json, autorUid, autorNombre,
   creado}`, solo texto (el creep sin imagen, con la vida llena). La oficial
   la lee cualquier cuenta confirmada y **solo el dueño del proyecto**
-  (`rolpintoista@gmail.com`, por el email del token) la escribe. Las
+  (la cuenta del proyecto, la del director, por el email del token) la escribe. Las
   propuestas las crea cualquier GM con "📚 Biblioteca" en su creep; solo las
   ve su autor y el dueño, que las aprueba (pasan a la oficial), las trae a su
   mesa para ajustarlas o las rechaza. Lo maneja `comun/biblioteca.js`;

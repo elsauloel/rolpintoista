@@ -16,7 +16,7 @@ para todos. Quien lo baje recibe **exactamente lo mismo**. Después hay una audi
 ## Decisiones tomadas (2026-09-29)
 
 1. **Lo subido queda disponible al instante** para los cuatro, marcado "sin auditar". No espera aprobación.
-2. **Audita solo el dueño** (rolpintoista@gmail.com, igual que la Biblioteca de hoy). Los otros tres suben.
+2. **Audita solo el dueño** (la cuenta del proyecto, la del director, igual que la Biblioteca de hoy). Los otros tres suben.
 3. **Si se corrige un original, las fichas que ya tienen una copia no cambian solas**: les aparece un
    aviso tipo "hay una versión nueva, ¿actualizar?".
 4. **Base de fábrica + lo subido**: lo que hoy vive en archivos de código (`comun/skills-clase.js`,

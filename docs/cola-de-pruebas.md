@@ -4634,9 +4634,17 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   (⟳ Mantenimiento) al GM le sale una sola vez el cartel de siempre («Para resistir: Veneno (4 turnos) y 1d4 de daño tóxico… 🎲 Tirar Res.Esp»):
   una vez el Warrior no resistió (Ef.Esp 4 contra Res.Esp 1): 2 de daño directo (35 → 33), la chance del Veneno a la vista en la Mesa («50 %, sale
   con 4, 5 o 6 en 1d6», salió 2: no entró) y el Resumen del duelo; otra vez resistió (Res.Esp 7 contra 4) y no le pasó nada. Sin errores.
-- **⬜ en cola — Probar: ☠🔥 las Nubes tóxicas y la Mina napalm sin orden de turnos y sobre una invocación** (2026-11-25): sin orden (narrativo)
+- **✅ hecho (2026-12-03) — Probar: ☠🔥 las Nubes tóxicas y la Mina napalm sin orden de turnos y sobre una invocación** (2026-11-25): sin orden (narrativo)
   tienen que pegar al pasar de ronda; la Nube de la clase sobre una invocación o con un escondido adentro (P326); la Nube de un creep sobre una
   invocación (renglón de «Empieza el turno de…»). Con clics se probó todo con orden de turnos, sobre personajes y creeps.
+  **Visto con clics en «Prueba · General»** (modo narrativo, sin orden de turnos; GM y Jugador 2). (1) **La Nube tóxica de la clase** de Blanco J2
+  sobre el Warrior: al ponerla, el duelo de siempre (Especial contra Res.Esp; cuando no resistió, Veneno ×3); al ⟳ pasar de ronda le vuelve a tirar
+  (si resistió) o, ya envenenado, «☠ Nube tóxica: Warrior · Hachero — Veneno 3 → 4» en la Mesa. (2) **La Nube tóxica de un creep** (el Debuffer, por
+  el GM) sobre la **Abeja de prueba 2** de J2: al ponerla, Ef.Esp contra Res.Esp, 2d4 tóxico directo (30 → 25) y Veneno ×3 (la pantalla de J2
+  resuelve lo de su invocación); al pasar de ronda, «Veneno 3 → 4». (3) **La Mina napalm** del GM: la Abeja 2 la pisa caminando, se frena ahí, 2d6
+  de fuego directo (30 → 24) y queda el piso ardiendo; al pasar de ronda, a J2 le sale el cartel «le entra 1d6 de daño… lo tira GM», el GM tira y
+  entra con la Defensa especial y la resistencia (24 → 22). Sin errores. Notas: el Veneno pega apenas entra (−3 con 3 stacks), como dice
+  `comun/CLAUDE.md` («lo que se dispara pega al aplicarse»). No se probó un escondido adentro de la Nube de la clase (el renglón pedía una u otra).
 - **⬜ en cola — Probar: 🔥 el terreno incendiado y las zonas del asistente sin orden de turnos, y una zona del asistente con estado** (2026-11-25):
   sin orden (narrativo) tienen que pegar al pasar de ronda; una zona del asistente solo de piso con un estado y resistencia (una tirada al entrar
   aunque dé varios pasos; el daño, una vez por paso); una que «solo importa moverse» (sin el golpe al empezar el turno); que quien levita cruce las

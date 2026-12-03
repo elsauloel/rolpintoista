@@ -3700,6 +3700,8 @@ dentro del Hálito polar (a J1 y al GM, después del duelo) y el mismo Hálito p
 - Un área que alcanza **solo objetos** (sale enseguida) y una con **dos rivales** (espera los dos sub-duelos).
 - Una **zona del suelo** que pregunta mientras el GM tiene un duelo abierto: espera a que lo cierre o lo minimice.
 - **Recargar** la pantalla del GM mientras espera (vuelve a esperar y sale al terminar) y el **tope** de 5 minutos y medio.
+**✅ Probado todo lo de arriba (2026-12-02/03)**: Barrido, Salto aplastante, solo objetos, dos rivales, el Meteoro, la zona con el duelo abierto
+(cerrado y minimizado), recargar (arreglado: se perdía) y el tope. La Tormenta usa el mismo camino que el Meteoro (`secuenciaArea`).
 
 
 ## 🔥 La silueta marca el arma encantada (2026-11-28, P376)

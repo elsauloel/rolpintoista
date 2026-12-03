@@ -4702,7 +4702,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   —«Sacar»— y en `reemplazar`; vale en la ficha y en el Equipo del mapa): «❄ Arma encantada — Si sacás Daga de la mano, se pierde ❄ Arma helada (quedan 3 turnos).
   Aceptar / Cancelar». Probado con clics: con Cancelar la Daga queda en la mano con su hielo; con Aceptar sale y se pierde el Arma helada (el fuego
   del Cuchillo de la otra mano sigue).
-- **⬜ en cola (mitad probada; al final, dueño 2026-12-03: «saltea al final de la cola las tareas que tienen que ver con objetos y lo afecta»; falta desde el paso 2 de la tanda 2) — 🧪 Probar con clics: «¿Lo afecta?»** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»): Barrido / Remolino y Salto aplastante con dos rivales, Tormenta y Meteoro, un área que alcanza solo objetos, una zona que pregunta con un duelo abierto, recargar mientras espera, y el tope de 5 min y medio. Ver `docs/pruebas-en-el-mapa.md`.
+- **✅ 🧪 Probar con clics: «¿Lo afecta?»** (terminada 2026-12-03; la había pasado al final el dueño ese día y después pidió hacerla entera) (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»): Barrido / Remolino y Salto aplastante con dos rivales, Tormenta y Meteoro, un área que alcanza solo objetos, una zona que pregunta con un duelo abierto, recargar mientras espera, y el tope de 5 min y medio. Ver `docs/pruebas-en-el-mapa.md`.
   **Tanda 1 (2026-12-02), probada con clics, sin cambios** (GM, J1 y J2; una Caja de prueba del GM con 20 de vida pegada al creep): el **Barrido** del
   Warrior con Blanco J1 y J2 al lado (el aviso se publica al lanzarlo con `espera: seq`; la pregunta le sale al GM recién después de los dos golpes y con
   los cuadros cerrados: 28 s → 89 s); el **Salto aplastante** (los dos aplastones y recién ahí: 58 s); un **área que alcanza solo la caja** (la Nova
@@ -4712,6 +4712,14 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   **Tanda 2, paso 1 (2026-12-02): el Meteoro ✅** (sin cambios): la sombra del Mago · Piromante sobre Blanco J1, J2 y la caja; al caer, el aviso con
   `espera: seq` (19 s) y la pregunta al GM recién al terminar la secuencia (los «¿Esquiva?», la lluvia y los daños de los dos) y con los cuadros cerrados
   (87 s).
+  **Paso 2 (2026-12-03): una zona con un duelo abierto ✅** (sin cambios): el Warrior ataca a Blanco J1 con Pegar fuerte y, con el cuadro abierto, una
+  «Nube de prueba» del creep cae sobre una caja del GM: el aviso se publica enseguida y la pregunta espera (A) hasta que el GM termina y cierra el duelo
+  (sale a los 3 s de cerrarlo) o (B) hasta que lo minimiza (sale al segundo).
+  **Paso 3: recargar la pantalla del GM mientras espera — arreglado.** Al recargar, el aviso que esperaba se perdía para siempre (js/16 descartaba los
+  momentos de antes de entrar, salvo trampas y sigilo). Ahora un `objeto-area` en `esperando` (de menos de 30 min) vuelve a `objetoAreaMomento`, y al
+  entrar se leen una vez los que quedaron fuera de los últimos 20. Probado con clics: dos avisos con `espera: seq` (como el Meteoro mientras cae), el GM
+  recarga (siguen esperando, sin cartel), se suelta la secuencia de uno → la pregunta sale al segundo.
+  **Paso 4: el tope ✅**: el otro aviso, que nunca se suelta (y con la recarga en el medio), sale solo a los 331 s (el tope es 330).
 ## En cola
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).

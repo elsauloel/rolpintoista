@@ -68,7 +68,9 @@ function momentosEscuchar(){
       if(ms < momentosDesde && d.tipo === 'inicio-turno' && inicioMostrados.has(ch.doc.id)){ momentoRecibido(ch.doc.id, d); return; }   // (el recuperado: cuando el GM lo aplica o pasa el turno)
       // 😈 El aviso a quien atacó a alguien oculto que espera el final del turno y no se llegó a mostrar (js/130, P420): vuelve al recargar.
       const finPend = ms < momentosDesde && typeof ocultoFinRecuperable === 'function' && ocultoFinRecuperable(ch.doc.id, d, ms);
-      if(ms < momentosDesde && !sigiloPendiente && !sigiloConCartel && !trampaPend && !finPend) return;
+      // 🚩 El «¿Lo afecta?» que sigue esperando (js/139, P375): al recargar vuelve a esperar y sale cuando corresponda (antes se perdía).
+      const objPend = d.tipo === 'objeto-area' && d.estado === 'esperando' && Date.now() - ms < 30 * 60 * 1000;
+      if(ms < momentosDesde && !sigiloPendiente && !sigiloConCartel && !trampaPend && !finPend && !objPend) return;
       momentoRecibido(ch.doc.id, d);
     });
   }, err => console.error('Error escuchando los momentos:', err));
@@ -77,6 +79,11 @@ function momentosEscuchar(){
     const d = doc.data(), ms = d.creado && d.creado.toMillis ? d.creado.toMillis() : 0;
     if(d.estado !== 'listo' && ms && Date.now() - ms < 30 * 60 * 1000) momentoRecibido(doc.id, d);
   })).catch(err => console.error('No se pudieron leer las trampas pendientes:', err));
+  // 🚩 Los «¿Lo afecta?» que esperan y quedaron fuera de los últimos 20 momentos (2026-12-03): una sola vez al entrar.
+  coleccionMomentos().where('tipo', '==', 'objeto-area').limit(100).get().then(snap => snap.docs.forEach(doc => {
+    const d = doc.data(), ms = d.creado && d.creado.toMillis ? d.creado.toMillis() : 0;
+    if(d.estado === 'esperando' && ms && Date.now() - ms < 30 * 60 * 1000 && typeof objetoAreaMomento === 'function') objetoAreaMomento(doc.id, d);
+  })).catch(err => console.error('No se pudieron leer los «¿Lo afecta?» pendientes:', err));
   if(soyGM) momentosBarrerViejos();
 }
 // El GM borra los de más de 2 horas al entrar (no hace falta guardarlos: la Mesa queda como registro).

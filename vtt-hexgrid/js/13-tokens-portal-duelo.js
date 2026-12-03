@@ -1400,9 +1400,16 @@ function escucharAreas(){
     snap.docs.forEach(doc => areasActivas.set(doc.id, doc.data()));
     pedirDibujo();
     areasActivas.forEach((a, id) => { if(areaEligiendo(a) && !areaDeOtroMapa(a)) misilSiguiente(id, a); });   // los misiles: el próximo lo elige quien los tira
-    // Autocuración: si a un área en curso le falta el sub-duelo que le toca (recién creada, o
-    // esta pestaña del GM no llegó a verlo antes), lo crea acá — cubre el primer objetivo y
-    // cualquiera que se haya quedado a mitad de camino (ej. la pestaña del GM se cerró un instante).
+    areasAvanzarGM();
+  }, err => console.error('Error escuchando las áreas:', err));
+}
+// Autocuración: si a un área en curso le falta el sub-duelo que le toca (recién creada, o
+// esta pestaña del GM no llegó a verlo antes), lo crea acá — cubre el primer objetivo y
+// cualquiera que se haya quedado a mitad de camino (ej. la pestaña del GM se cerró un instante).
+// 🗺 (2026-12-03, probando los Pedos con el GM en otro mapa) También cuando la pantalla del GM vuelve a un mapa (js/09, escucharTokens, al
+// llegar sus tokens): un área de ese mapa que se armó mientras miraba otro (la tanda del Mantenimiento que pidió un jugador) quedaba esperando
+// para siempre, porque esto solo corría cuando cambiaba alguna área.
+function areasAvanzarGM(){
     if(soyGM) areasActivas.forEach((a, id) => {
       if(areaDeOtroMapa(a)) return;   // 🗺 la lleva la pantalla del GM que está en ese mapa
       // 🌩☄ La Tormenta y el Meteoro de a uno (js/118): los lleva la pantalla que la lanzó; acá, solo el seguro de que no quede para siempre.
@@ -1422,7 +1429,6 @@ function escucharAreas(){
         coleccionAreas().doc(id).update({estado: 'terminado'}).catch(err => console.error('No se pudo cerrar el área atascada:', err));
       }
     });
-  }, err => console.error('Error escuchando las áreas:', err));
 }
 
 // El GM crea el sub-duelo del objetivo que le toca ahora a esta área (o cierra el grupo si ya no queda ninguno).

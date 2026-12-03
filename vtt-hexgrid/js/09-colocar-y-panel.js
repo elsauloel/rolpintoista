@@ -208,6 +208,7 @@ function escucharTokens(){
     const primeraVez = !escucharTokens.listo;
     escucharTokens.listo = true;
     if(primeraVez && !ajustarTamano.habiaVista) centrarEnMios();
+    if(primeraVez && soyGM && typeof areasAvanzarGM === 'function') setTimeout(areasAvanzarGM, 1500);   // 🗺 lo que quedó esperando en este mapa (js/13)
     avisoSinTokenRevisar();   // 🎭 ¿tu personaje no tiene token en este mapa? (2026-11-20)
     renderTokensMenu(true);   // 👥 el panel, al día si está abierto (js/13)
     renderPanel();

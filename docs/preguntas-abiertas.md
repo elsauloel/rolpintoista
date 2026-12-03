@@ -4458,3 +4458,12 @@ El diagrama del Summoner es del sistema viejo, donde **Inteligencia** (la «I» 
 **Para decidir:** en esos tres casos, ¿usan el Especial del summoner o el número de la vieja Inteligencia (7 / 5 / 9)? Y si es el del summoner, ¿la
 Inteligencia vieja se traduce en otra cosa (un bono, más armamento natural) o se descarta?
 
+### P444 — 🎲 Repetir una tirada que se cargó a mano con un número (2026-12-03, Claude, al probar el cuadro que espera)
+
+El Enyetar, el Golpe de suerte y el Mal de ojo **vuelven a tirar los dados** de la tirada elegida. Si esa tirada se cargó con «Elegir manualmente» y
+un **número** (por ejemplo, alguien tiró dados de verdad y escribió «6»), no tiene dados guardados: la «repetición» vuelve a dar el mismo número
+(«6 y 6 → queda 6»), sin avisar. Si se escribió una fórmula («1d8+1»), sí se vuelve a tirar.
+**Para decidir:** en ese caso, ¿qué hacemos? Opciones: (a) tirar los dados de esa tirada (la fórmula del stat: 1d8+1 para la Fuerza del Warrior);
+(b) pedirle a quien la repite que escriba el número nuevo a mano (como la primera vez); (c) dejarlo como está, pero avisar «esa tirada se cargó a
+mano: repetila a mano». Sin decidir, no se cambió nada.
+

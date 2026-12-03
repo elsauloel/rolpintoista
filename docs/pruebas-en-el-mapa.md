@@ -3753,7 +3753,14 @@ y volvió a entrar: el «+1 stack» de siempre.
 - Una zona con «tirada de la zona» puesta a mano (asistente de zonas, con stat de quien la pone): caminar adentro no la dispara.
 
 
-**⏳ El duelo que espera a que uses algo (2026-11-28, P383)** — probado con clics solo con 😈 Enyetar. Falta ver:
+**⏳ El duelo que espera a que uses algo (2026-11-28, P383)** — **✅ probado todo con clics (2026-12-03)**, en «Prueba · General» (GM y Jugador 1,
+modo combate, sin orden de turnos): Blanco J1 le hizo Expelliarmus al Warrior · Hachero y perdió (5 contra 6). Con la 🦋 Polilla, la 🪙 Moneda Re-Roll
+(en el cinturón), el 🧚 Golpe de suerte y el 😈 Enyetar, el cuadro de J1 dijo «⏳ Esperando: podés usar …» y siguió abierto a los 25 s (el del GM se
+cerró a los 20 s); el 🧿 Mal de ojo (el Warrior con la habilidad): el que esperó fue el cuadro del GM. Al usarlo: la Polilla dio vuelta el duelo
+(7 contra 6), la Moneda reabrió la tirada (J1 sacó 7), el Golpe de suerte repitió la tirada (5 y 5), el Mal de ojo le pidió a J1 «🎲 Tirar PdG.Esp»,
+y el Enyetar **ganó**: la Fuerza del Warrior pasó de 7 a 2 y el duelo se dio vuelta (5 contra 2, Desarmado). En todos, desde la nueva resolución las
+pantallas contaron 20 s y se cerraron solas (las dos, cuando cambió el resultado). La WildCard no se probó aparte (es el mismo botón que la Moneda).
+Antes decía «Falta ver»:
 - Con 🧚 Golpe de suerte (un Support aliado a tu alcance), 🪙 la Moneda Re-Roll / 🃏 WildCard en el cinturón y 🦋 la Polilla: que el cuadro no se cierre
   solo y diga «Esperando: podés usar …»; al usarlo, que se cierre a los 20 s después de volver a resolverse.
 - El GM con un creep que tenga 🧿 Mal de ojo listo: que su cuadro espere.

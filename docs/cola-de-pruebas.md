@@ -4112,16 +4112,6 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   próximo cambio propio: `renderAll` (lo que corre al llegar un cambio de afuera) no volvía a dibujar la ventana de Equipo (ficha-personaje/js/05).
   Con eso: Blanco J1 con una Alabarda de guardia (dos manos) y la ventana abierta; el GM le pone el Arma helada → aparece sola, marcada en las dos manos;
   los 7 elementos (🔥 ❄ ⚡ 🧪 ☠ ☀ 🌑) se ven; con cada ronda «quedan 3 → 2 → queda 1» y al terminar la marca se va sola.
-- **⬜ en cola (mitad probada) — 🧪 Probar con clics: «¿Lo afecta?»** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»): Barrido / Remolino y Salto aplastante con dos rivales, Tormenta y Meteoro, un área que alcanza solo objetos, una zona que pregunta con un duelo abierto, recargar mientras espera, y el tope de 5 min y medio. Ver `docs/pruebas-en-el-mapa.md`.
-  **Tanda 1 (2026-12-02), probada con clics, sin cambios** (GM, J1 y J2; una Caja de prueba del GM con 20 de vida pegada al creep): el **Barrido** del
-  Warrior con Blanco J1 y J2 al lado (el aviso se publica al lanzarlo con `espera: seq`; la pregunta le sale al GM recién después de los dos golpes y con
-  los cuadros cerrados: 28 s → 89 s); el **Salto aplastante** (los dos aplastones y recién ahí: 58 s); un **área que alcanza solo la caja** (la Nova
-  arcana sin nadie adentro: la pregunta sale enseguida, sin espera) y la **Nova con dos rivales** (`espera: areas`: aunque los cuadros se cerraron antes,
-  esperó a que terminara el duelo de J2: 126 s). El Remolino es el mismo código del Barrido. **Falta (tanda 2):** la Tormenta y el Meteoro (son de
-  varios turnos), una zona del suelo que pregunta con un duelo abierto, recargar la pantalla del GM mientras espera y el tope de 5 min y medio.
-  **Tanda 2, paso 1 (2026-12-02): el Meteoro ✅** (sin cambios): la sombra del Mago · Piromante sobre Blanco J1, J2 y la caja; al caer, el aviso con
-  `espera: seq` (19 s) y la pregunta al GM recién al terminar la secuencia (los «¿Esquiva?», la lluvia y los daños de los dos) y con los cuadros cerrados
-  (87 s).
 - **⬜ en cola — 🧪 Probar con clics: el Arma elemental** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»): un duelo entero pegando con la otra arma, un creep con dos armas (mapa y GM Tools), un desarme, y dar o vender el arma encantada. Ver `docs/pruebas-en-el-mapa.md`.
 - **⬜ en cola — ⚔ El cuadro minimizado de un duelo terminado no se vuelve a abrir desde su tira de abajo** (visto por Claude al probar «que los
   duelos no se cierren solos», 2026-11-28): al tocar la tira, el cuadro siguió minimizado («Dejar pasar» sí lo cierra). Revisar.
@@ -4712,6 +4702,16 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   —«Sacar»— y en `reemplazar`; vale en la ficha y en el Equipo del mapa): «❄ Arma encantada — Si sacás Daga de la mano, se pierde ❄ Arma helada (quedan 3 turnos).
   Aceptar / Cancelar». Probado con clics: con Cancelar la Daga queda en la mano con su hielo; con Aceptar sale y se pierde el Arma helada (el fuego
   del Cuchillo de la otra mano sigue).
+- **⬜ en cola (mitad probada; al final, dueño 2026-12-03: «saltea al final de la cola las tareas que tienen que ver con objetos y lo afecta»; falta desde el paso 2 de la tanda 2) — 🧪 Probar con clics: «¿Lo afecta?»** (dueño, 2026-11-28: «anotá lo que falta probar al final de la cola»): Barrido / Remolino y Salto aplastante con dos rivales, Tormenta y Meteoro, un área que alcanza solo objetos, una zona que pregunta con un duelo abierto, recargar mientras espera, y el tope de 5 min y medio. Ver `docs/pruebas-en-el-mapa.md`.
+  **Tanda 1 (2026-12-02), probada con clics, sin cambios** (GM, J1 y J2; una Caja de prueba del GM con 20 de vida pegada al creep): el **Barrido** del
+  Warrior con Blanco J1 y J2 al lado (el aviso se publica al lanzarlo con `espera: seq`; la pregunta le sale al GM recién después de los dos golpes y con
+  los cuadros cerrados: 28 s → 89 s); el **Salto aplastante** (los dos aplastones y recién ahí: 58 s); un **área que alcanza solo la caja** (la Nova
+  arcana sin nadie adentro: la pregunta sale enseguida, sin espera) y la **Nova con dos rivales** (`espera: areas`: aunque los cuadros se cerraron antes,
+  esperó a que terminara el duelo de J2: 126 s). El Remolino es el mismo código del Barrido. **Falta (tanda 2):** la Tormenta y el Meteoro (son de
+  varios turnos), una zona del suelo que pregunta con un duelo abierto, recargar la pantalla del GM mientras espera y el tope de 5 min y medio.
+  **Tanda 2, paso 1 (2026-12-02): el Meteoro ✅** (sin cambios): la sombra del Mago · Piromante sobre Blanco J1, J2 y la caja; al caer, el aviso con
+  `espera: seq` (19 s) y la pregunta al GM recién al terminar la secuencia (los «¿Esquiva?», la lluvia y los daños de los dos) y con los cuadros cerrados
+  (87 s).
 ## En cola
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).

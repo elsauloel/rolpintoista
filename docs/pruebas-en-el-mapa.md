@@ -3838,12 +3838,14 @@ Probado con clics en «Claude · pruebas 2», «Prueba · General» (GM, Jugador
 ronda, Tótem de silencio, un Cepo con el caído arrastrado encima, una Mina explosiva con el caído adentro y la vuelta con ✚. **Falta ver:**
 - ✅ (2026-12-03, con clics: GM, J1, J2; Blanco J2 en 0 al lado de Blanco J1) el **Meteoro**, la **Tormenta arcana**, el **Barrido** (el cartel dice
   «brillan los que tenés al lado (1)»), el **Salto aplastante** y una **línea** que alcanza aliados (Lanza arcana): el caído no entra en ningún duelo
-  ni recibe nada; J1 y el aliado alcanzado (el Tirador), sí. Falta el **rayo** que salta.
-- Un **creep caído** dentro de una zona o en el área de una trampa (se probó en el Shockwave y en el cono).
-- Una **nube con duelo** (Pedos, Nube tóxica) y una zona **al empezar el turno** con orden de turnos, con un caído adentro.
+  ni recibe nada; J1 y el aliado alcanzado (el Tirador), sí. ✅ (2026-12-03) La **Cadena de rayos** salta a Blanco J3 (a 3) y no al caído pegado a J1.
+- ✅ (2026-12-03) Un **creep caído** (Tanque) en el área de una trampa de J1 que pisa el Liviano: la trampa agarra solo al Liviano.
+- ✅ (2026-12-03) La **Nube tóxica** con el caído adentro, al caer y al ⟳ Pasar de ronda: duelo solo con J1. Falta una zona **al empezar el turno**
+  con orden de turnos.
 - **Los estandartes, el Mate, la Campana, el Orbe del custodio y el Muro de escudos** de vuelta (estaban rotos desde el 2026-10-21 por dos funciones con el
   mismo nombre) y que no le lleguen a un caído.
-- La **Calavera con vela** (aura de Miedo) con un caído cerca.
+- ✅ (2026-12-03) El **aura de Miedo** (la de la Calavera con vela; probada con un aura de 2 en el Hachero): entra el caído y no pasa nada; entra J1 y
+  tira su Res.Mt.
 
 
 ## 👁 El ojo es solo para mirar (2026-11-28, P322, P391)

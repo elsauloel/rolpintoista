@@ -4628,8 +4628,12 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **✅ (2026-12-03, con clics: Blanco J1 suelta los Pedos al lado de su Abeja de prueba (la invocación: tira J1 su Ef.Esp, la Abeja resiste en la pantalla de J1, daño y d20); el GM se va a «Prueba · R4 M4» y pasa de ronda: a los 5 s la pantalla de J1 pide la tanda de la Abeja. **Arreglado:** esa tanda quedaba esperando para siempre aunque el GM volviera al mapa (los duelos de un área los arma la pantalla del GM que está en ese mapa, y solo lo revisaba cuando cambiaba alguna área); ahora, al volver el GM a un mapa, retoma lo que quedó esperando ahí (`areasAvanzarGM`, js/13, desde js/09): una sola tirada nueva de Ef.Esp de J1 para ese Mantenimiento y la resistencia de la Abeja. Mientras el GM no vuelve, espera; pasados 5 minutos se cierra sola, como toda área trabada. Con un escondido adentro, sin probar) — Probar: 💨 los Pedos en el Mantenimiento con el GM mirando otro mapa** (2026-11-25): la tanda la arma la pantalla del GM; si está
   en otro mapa, a los 5 s cada pantalla pide la suya (con la misma tirada de ese Mantenimiento). No se probó con clics; tampoco con un escondido
   adentro (P326) ni con una invocación.
-- **⬜ en cola — Probar: ☠ la Varita de miasma sin orden de turnos y sobre un creep** (2026-11-25): sin orden (narrativo) tiene que pegar al pasar de
+- **✅ hecho (2026-12-03) — Probar: ☠ la Varita de miasma sin orden de turnos y sobre un creep** (2026-11-25): sin orden (narrativo) tiene que pegar al pasar de
   ronda; sobre un creep (la tira un jugador), el cartel de siempre del GM. Con clics se probó solo un creep tirándola sobre dos personajes.
+  **Visto con clics en «Prueba · General»** (modo narrativo, sin orden de turnos): Blanco J2 la tira sobre el Warrior (creep). Al pasar de ronda
+  (⟳ Mantenimiento) al GM le sale una sola vez el cartel de siempre («Para resistir: Veneno (4 turnos) y 1d4 de daño tóxico… 🎲 Tirar Res.Esp»):
+  una vez el Warrior no resistió (Ef.Esp 4 contra Res.Esp 1): 2 de daño directo (35 → 33), la chance del Veneno a la vista en la Mesa («50 %, sale
+  con 4, 5 o 6 en 1d6», salió 2: no entró) y el Resumen del duelo; otra vez resistió (Res.Esp 7 contra 4) y no le pasó nada. Sin errores.
 - **⬜ en cola — Probar: ☠🔥 las Nubes tóxicas y la Mina napalm sin orden de turnos y sobre una invocación** (2026-11-25): sin orden (narrativo)
   tienen que pegar al pasar de ronda; la Nube de la clase sobre una invocación o con un escondido adentro (P326); la Nube de un creep sobre una
   invocación (renglón de «Empieza el turno de…»). Con clics se probó todo con orden de turnos, sobre personajes y creeps.

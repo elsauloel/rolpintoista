@@ -143,6 +143,7 @@ lienzo.addEventListener('pointerdown', e => {
   if(e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !hexInfoGestoLibre()) { if(e.button === 0) hexInfoCerrar(); return; }
   const {px, py} = posEvento(e), w = pantallaAMundo(px, py);
   if(tokenEn(w.x, w.y)){ hexInfoCerrar(); return; }
+  if(typeof elementoBotonEn === 'function' && elementoBotonEn(w)) return;   // ⚙📌🔁 un botón de la forma seleccionada: no es tocar la casilla (2026-12-03)
   hexInfoClic = {px, py, w};
 }, true);
 lienzo.addEventListener('pointerup', e => {

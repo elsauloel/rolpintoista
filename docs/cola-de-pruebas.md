@@ -4593,7 +4593,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   aplica a un creep aliado y a un personaje).
   **Y también a quien lo puso** (dueño, 2026-12-01: «agregalo»): la marca `autor` va adentro de `zonaEstado` (las reglas de Firestore no dejan un campo
   nuevo en las zonas); `zonaAplicaA` la lee. Probado con clics (el Muro del Mago le aplica también al Mago).
-- **⬜ en cola — ⚙ El engranaje de una forma no se puede apretar: se seleccionan los hexágonos del suelo** (dueño, 2026-12-01, con captura: «cuando
+- **✅ hecho (2026-12-03: los botones de la forma seleccionada —⚙, 📌, 🔁— reciben el clic antes que lo de abajo —un dibujo, un token— y ya no marcan la casilla de abajo con el cartel «⬡ Hexágono…»; `elementoBotonEn`, vtt-hexgrid/js/06 y js/104. Probado: clic en el ⚙ de una Flor → se abre «Editar elemento» y la casilla marcada no cambia; antes saltaba a la casilla de debajo del botón) — ⚙ El engranaje de una forma no se puede apretar: se seleccionan los hexágonos del suelo** (dueño, 2026-12-01, con captura: «cuando
   quiero apretar el engranaje para editar la forma, no me lo permite, se seleccionan los hexágonos del suelo»). Revisar que el ⚙ de una forma
   seleccionada reciba el clic antes que el mapa.
 - **⬜ en cola — 🏷 Las formas con nombre y descripción** (dueño, 2026-12-01: «quisiera agregarle a la configuración de las formas la posibilidad de

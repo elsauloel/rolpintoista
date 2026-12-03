@@ -79,6 +79,16 @@ lienzo.addEventListener('pointerdown', e => {
   // duración (selecciona el elemento y abre el ⚙ con los turnos listos). Va antes que el token: el reloj está en un vértice, encima de todo.
   const relojId = !herramientaActiva && !rutaPendiente && typeof relojEn === 'function' ? relojEn(m.x, m.y) : null;
   if(relojId){ e.preventDefault(); elementoSeleccionar(relojId); setTimeout(() => elementoDuracionAbrir(relojId), 0); return; }   // (después del mousedown: si no, el lienzo se queda con el foco)
+  // ⚙📌🔁 Los botones de la forma seleccionada van antes que lo de abajo (2026-12-03, cola «El engranaje de una forma no se puede apretar»: el dueño
+  // tocaba el ⚙ y se seleccionaban los hexágonos pintados del suelo, porque el dibujo de abajo se revisaba primero). Están dibujados encima de todo.
+  const botonEl = herramientaActiva !== 'lapiz' && !rutaPendiente ? elementoBotonEn(m) : null;
+  if(botonEl){
+    e.preventDefault();
+    if(botonEl === 'gear') abrirEditorElemento(elementoSeleccionado);
+    else if(botonEl === 'rearmar') trampaRearmar(elementoSeleccionado);
+    else if(botonEl === 'pin') moverElemento(elementoSeleccionado, {fijado: !elementos.get(elementoSeleccionado).fijado});
+    return;
+  }
   const id = tokenEn(m.x, m.y);
   lienzo.setPointerCapture(e.pointerId);
   const libre = moverLibre && tokens.get(moverLibre);
@@ -388,6 +398,7 @@ lienzo.addEventListener('pointermove', e => {
       const h = trazoManijaMundo(trazos.get(trazoSeleccionado));
       if(Math.hypot(m.x - h.x, m.y - h.y) <= 12 / vista.zoom){ lienzo.style.cursor = 'grab'; return; }
     }
+    if(elementoBotonEn(m)){ lienzo.style.cursor = 'pointer'; return; }   // (antes que el dibujo de abajo, como el clic)
     const idTrazo = trazoEn(m.x, m.y);
     if(idTrazo){ const tz = trazos.get(idTrazo); lienzo.style.cursor = !tz.hex && puedeManipularTrazo(tz) ? 'grab' : 'pointer'; return; }
     if(elementoSeleccionado && elementos.has(elementoSeleccionado) && puedeManipularElemento(elementos.get(elementoSeleccionado))){
@@ -1024,3 +1035,15 @@ document.addEventListener('keydown', e => {
   }
 });
 
+
+// ⚙📌🔁 ¿El punto `m` (en el mundo) cae en un botón de la forma seleccionada? → 'gear' | 'rearmar' | 'pin' | null (2026-12-03).
+function elementoBotonEn(m){
+  if(!elementoSeleccionado || !elementos.has(elementoSeleccionado)) return null;
+  const els = elementos.get(elementoSeleccionado);
+  if(!puedeManipularElemento(els)) return null;
+  const cerca = (q, r) => Math.hypot(m.x - q.x, m.y - q.y) <= r / vista.zoom;
+  if(cerca(elementoGearMundo(els), 12)) return 'gear';
+  if(typeof trampaRearmable === 'function' && trampaRearmable(els) && cerca(elementoRearmarMundo(els), 14)) return 'rearmar';
+  if(cerca(elementoPinMundo(els), 12)) return 'pin';
+  return null;
+}

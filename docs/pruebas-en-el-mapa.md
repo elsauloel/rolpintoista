@@ -3805,7 +3805,9 @@ ficha (vida, cura, chip de la Vida extra, Con). **Falta ver:**
   un estado mágico suyo («le anuló Escudo arcano de prueba»). En todos, el estado se fue en las dos pantallas. **Lo que tardan**: cada uno, lo mismo
   que «+ Estado» (3–4 s; el primero, 7–8 s, mientras abre al personaje). La Anulación no veía un estado mágico por la marca `magico` (el resumen no la
   llevaba): arreglado.
-- GM Tools: el número de vida de un creep con un escudo solo físico ya no suma ese escudo (`hpConExtraCreep`).
+- ✅ GM Tools: el número de vida de un creep con un escudo solo físico ya no suma ese escudo (`hpConExtraCreep`). **Probado con clics (2026-12-03)**
+  en «Prueba · General», el Warrior · Hachero (35/35) en GM Tools: con un Cuero duro (poción) de 15, solo físico, la caja dice 35 / 35 (el escudo
+  queda en su chip); con una Vida extra común de 5 además, 40 / 35 («Vida 35 + Vida extra 5 = 40»); al hacer clic para escribir, 35 (la vida sola).
 - «Pasar un personaje a otro jugador» con el personaje en tres o más mapas guardados (probado con uno).
 
 ## ☠ Al caer se van los estados (2026-11-28, P387)

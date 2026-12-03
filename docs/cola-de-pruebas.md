@@ -4614,15 +4614,15 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **✅ (2026-12-03, con clics: Blanco J2 tira el Chorro por la Abeja de prueba (vuela: no le hace nada) y Blanco J1 en Sigilo (su cartel; lo tira J2, J1 lo aplica: 50 → 48, una sola tirada); otro sobre el Warrior y el Tanque: el cartel de siempre en el GM, 4 − Def.Esp 1 = 3 y 3 − 2 = 1. **Visto:** el daño sobre el escondido lo tira J2 en un duelo que el GM ve entero → P449) — Probar: 🌋 el Chorro de lava sobre un escondido, sobre un creep y sobre quien vuela** (2026-11-25): con clics se probó solo un
   personaje a la vista. El escondido va por el camino de siempre (P326, en cola aparte); el creep y quien vuela (no lo toca: es del piso), solo con
   la prueba automática.
-- **⬜ en cola — Probar: 🔥 la Fogata y la lava sin orden de turnos** (2026-11-25): sin orden (narrativo) tienen que pegar al pasar de ronda, como el
+- **✅ (2026-12-03, con clics, en narrativo: la Fogata de Blanco J2 sobre el Warrior y el Chorro de lava sobre el Tanque y el Liviano; al poner la Fogata no pegó; con «⟳ Pasar de ronda» cada uno recibió su daño una sola vez: Warrior 2, Tanque 0, Liviano 1) — Probar: 🔥 la Fogata y la lava sin orden de turnos** (2026-11-25): sin orden (narrativo) tienen que pegar al pasar de ronda, como el
   Muro; no se probó con clics.
-- **⬜ en cola — Probar: 🔁 recargar en medio del turno con una zona ya tirada** (2026-12-01, del arreglo de ese día): un turno con una zona en su
+- **✅ (2026-12-03, con clics: la zona en su cartel aparte en la pantalla de Blanco J1; tiró y aplicó 4 (50 → 46) y recargó antes de cerrar: al volver solo estaba el resultado del duelo («Listo, cerrar»), sin volver a ofrecerla y con una sola tirada en la Mesa) — Probar: 🔁 recargar en medio del turno con una zona ya tirada** (2026-12-01, del arreglo de ese día): un turno con una zona en su
   cartel aparte (la ventana «Empieza tu turno» tardó), tirarla y recargar antes de cerrar: no tiene que volver a ofrecerla.
 - **⬜ en cola — 🪟 Revisar los menús superpuestos de las zonas con daño** (dueño, 2026-12-01: «anotá al final de la cola revisar todo este caso de los
   menús superpuestos»): hoy, con una zona con dados (el Muro de fuego), cada blanco tiene dos pasos (el cartel «le toca a X» con «Aplicar» y después el
   cuadro del duelo); si caen dos a la vez, el cartel del segundo aparece encima del cuadro del primero. Ideas: ir directo al cuadro del duelo (sin el
   cartel) y que el siguiente cartel espere a que se cierre el cuadro anterior.
-- **⬜ en cola — Probar: 🔁 la Brea, la Cola, la Resina y la Nube de veneno pegan al turno de quien las puso** (2026-12-01): una trampa de un jugador,
+- **✅ (2026-12-03, con clics, con la Nube de veneno. **De un jugador**: la de Blanco J1, el Warrior la pisa en el turno de J2 (tira Res.Esp, Veneno 3); orden J2, J1, Warrior en dos rondas: una sola tirada al empezar el turno de J1 en cada ronda (Veneno 3 → 6 → 9), nada al empezar el Warrior ni en el Mantenimiento. **Del GM**: Blanco J1 la pisa; nada al empezar J1 ni el Warrior; una sola tirada al pasar a la ronda 2 (en la pantalla de J1, Veneno 3 → 6); nada al empezar J1 en la ronda 2. **Visto:** mientras sale el cuadro «✔ Aplicar» del veneno, el cartel «le toca a…» de arriba sigue a la vista con su botón ya usado: entra en «🪟 Revisar los menús superpuestos») — Probar: 🔁 la Brea, la Cola, la Resina y la Nube de veneno pegan al turno de quien las puso** (2026-12-01): una trampa de un jugador,
   alguien que sigue encima: una vez por ronda, al empezar el turno de quien la puso (no en cada Mantenimiento); una del GM, al pasar de ronda.
 
 - **⬜ en cola — Probar: 💨 los Pedos en el Mantenimiento con el GM mirando otro mapa** (2026-11-25): la tanda la arma la pantalla del GM; si está

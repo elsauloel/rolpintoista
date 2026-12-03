@@ -4507,3 +4507,12 @@ hexágonos ámbar con una franja de brillo y gotitas. En los dos casos, el mismo
 Dudas aparte (no se tocan sin decisión): (1) las dos reglas distintas (Res.CC contra Ef.Esp en las varitas; Agilidad contra 7 en la trampa) ¿quedan
 así?; (2) ¿el aceite se prende con el fuego (como el agua se seca)? Hoy no pasa nada.
 Recomendación de Claude: **A** para el dibujo; (1) y (2) quedan como están hasta que se decida.
+**✅ Decidido (dueño, 2026-12-03):** **A, el charco**, con estos pedidos: la orilla **con curvas grandes y redondas, nada de ángulos** («la
+sensación de un líquido espeso y denso»), y el reflejo tornasolado **ondulado, siguiendo la forma del charco** (como las franjas arcoíris de una
+mancha de aceite real, no una franja recta). (1) **Siempre se tira Agilidad** para no resbalarse, en las tres fuentes (en las varitas cambia la
+Res.CC por la Agilidad). (2) **El fuego prende el aceite**: pasa a ser un **charco de aceite encendido** con **exactamente el mismo efecto que el
+napalm** (el piso de la Mina napalm: pega al entrar, por cada paso adentro y al empezar el turno adentro) y con su mismo dibujo.
+Boceto 2 (curvas grandes + franjas tornasoladas onduladas, en el mapa) mostrado al dueño el mismo día.
+Para confirmar con el dueño al programarlo: contra qué se tira la Agilidad en las varitas (Claude propone: contra el Ef.Esp de quien la usa, como
+hoy la Res.CC); cuánto dura el aceite encendido y cuánto daño hace (Claude propone: lo del piso de la Mina napalm, 1d6 por 3 turnos) y si mientras
+arde sigue haciendo resbalar; qué lo prende (Claude propone: cualquier fuego que lo toque: una zona de fuego, la Bola de fuego, la Mina napalm).

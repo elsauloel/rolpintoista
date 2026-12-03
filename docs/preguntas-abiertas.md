@@ -4467,3 +4467,20 @@ un **número** (por ejemplo, alguien tiró dados de verdad y escribió «6»), n
 (b) pedirle a quien la repite que escriba el número nuevo a mano (como la primera vez); (c) dejarlo como está, pero avisar «esa tirada se cargó a
 mano: repetila a mano». Sin decidir, no se cambió nada.
 
+
+### P445 — 🚫 Qué estados son «mágicos» (los que saca la Anulación) (2026-12-03, dueño: «no tengo muy claro cuáles estados son mágicos y cuáles no; tampoco recuerdo haberlo definido»)
+
+La Anulación (Debuffer de creep y de jugador, Pergamino y Varita de la anulación) le saca al blanco **un estado bueno mágico** que elige quien la usa
+(dueño, 2026-11-01 y 2026-11-02). **Qué cuenta como mágico no lo definió el dueño**: la lista la armó Claude el 2026-11-01 al programarla
+(`ESTADOS_MAGICOS` y `Combatiente.esEstadoMagico`, en `comun/combatiente.js`). Hoy cuenta como mágico un estado **bueno** que esté en esta lista:
+- **Protección:** Shield, Escudo especial, Barrera, Armadura arcana, Espejo, Espinas, Endurecido.
+- **Bendiciones y potencia:** Bendecido, Arma bendecida, Empower, Carga arcana, Pila pila, Adrenalina, Afortunado, Llama de Fénix.
+- **Movimiento:** Acelerado, Levitando.
+- **Inmunidades:** Inmunidad a CC, Inmunidad mental.
+- **Armas elementales:** Arma ígnea, helada, eléctrica, ácida, venenosa, luminosa, siniestra.
+- Cualquier estado con la marca `magico` (pensada para los estados que cree la mesa; ningún estado de fábrica la usa).
+
+**No** cuenta: lo físico (pociones de cuero, Piel de hierro, Inmune a lo tóxico, Frenético, Sprint…), los estados malos (veneno, sangrado, aturdido…)
+y lo que sale del equipo o de una pasiva.
+**Para decidir:** revisar la lista estado por estado: cuáles son mágicos, cuáles físicos y cuáles dudosos; y si lo del equipo o las pasivas puede
+anularse. Hasta que se decida, queda como está.

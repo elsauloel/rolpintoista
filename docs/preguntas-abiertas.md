@@ -4516,3 +4516,6 @@ Boceto 2 (curvas grandes + franjas tornasoladas onduladas, en el mapa) mostrado 
 Para confirmar con el dueño al programarlo: contra qué se tira la Agilidad en las varitas (Claude propone: contra el Ef.Esp de quien la usa, como
 hoy la Res.CC); cuánto dura el aceite encendido y cuánto daño hace (Claude propone: lo del piso de la Mina napalm, 1d6 por 3 turnos) y si mientras
 arde sigue haciendo resbalar; qué lo prende (Claude propone: cualquier fuego que lo toque: una zona de fuego, la Bola de fuego, la Mina napalm).
+**✅ Confirmado (dueño, 2026-12-03):** la Agilidad de las varitas va contra el Ef.Esp de quien la usa; mientras arde solo quema (no hace resbalar);
+lo prende cualquier fuego que lo toque; el daño es el del piso de la Mina napalm (1d6 de fuego). **Duración: la que le quede a la mancha al
+prenderse** (si le queda 1 turno, arde ese turno). Boceto 2 aprobado («la captura me gusta»); se le mandó un video con el movimiento.

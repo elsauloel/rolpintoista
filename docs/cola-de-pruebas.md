@@ -4307,7 +4307,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   Remolino: sin nadie cerca → la pregunta antes de todo; No → no se movió ni cobró (SP igual); Sí → cobró, dio el paso y giró «sin ningún rival a la
   vista»; con el Hachero a 2 casillas → no preguntó, eligió el paso; paso lejos → pregunta antes de moverse, No → quieto y se devolvió el SP; paso
   hacia él → se movió, giro y duelo como siempre. 1294 pruebas en verde. Creeps e invocaciones (mismo código): `docs/pruebas-en-el-mapa.md`.
-- **🔶 esperando al dueño (2026-12-03: decidido el charco A, Agilidad siempre y el fuego lo prende como napalm; boceto 2 mostrado, falta su visto bueno — P447) — 🛢 Revisar la mancha de aceite** (dueño, 2026-11-29): «hay alguna skill y alguna trampa que deja una mancha de aceite. No sé si
+- **🔶 esperando al dueño (2026-12-03: todo decidido en P447 y el boceto 2 aprobado; falta que vea el video del movimiento, después se programa) — 🛢 Revisar la mancha de aceite** (dueño, 2026-11-29): «hay alguna skill y alguna trampa que deja una mancha de aceite. No sé si
   tenemos diseñado visualmente la mancha de aceite, así que me gustaría pegarle una revisada a eso en algún momento». Ver qué la deja, cómo se ve hoy
   y proponer.
 - **✅ hecho (2026-11-29) — ❤ Al irse un estado que subía la vida máxima, la vida baja lo mismo (P386 la B)** (dueño, 2026-11-29).

@@ -52,12 +52,12 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
-<script src="combatiente.js?v=20261203aceite"></script>
-<script src="creep-calculo.js?v=20261202est"></script>
+<script src="combatiente.js?v=20261203p448"></script>
+<script src="creep-calculo.js?v=20261203p448"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261129nubes"></script>
 <script src="creep-duelo.js"></script>
-<script src="ficha-calculo.js?v=20261202polilla"></script>
+<script src="ficha-calculo.js?v=20261203p448"></script>
 <script src="ficha-combate.js?v=20261129ataqhab"></script>
 <script src="estados-presets.js?v=20261201zf"></script>
 <script src="estados-aplicar.js?v=20261126tope"></script>
@@ -79,7 +79,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-botonera.js"></script>
 <script src="ficha-resumen.js?v=20261203magico"></script>
 <script src="ficha-sesion.js"></script>
-<script src="inv-calculo.js?v=20261129vidaest"></script>
+<script src="inv-calculo.js?v=20261203p448"></script>
 <script src="inv-botonera.js?v=20261127unico2"></script>
 <script src="inv-acciones.js"></script>
 <script src="inv-duelo.js"></script>
@@ -136,7 +136,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261127unico2"></script>
 <script src="skills-creep-base.js?v=20261202copias"></script>
-<script src="creeps-esenciales.js?v=20261130rango"></script>
+<script src="creeps-esenciales.js?v=20261203p448"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261203director"></script>
 <script src="editar-item.js"></script>
@@ -1521,6 +1521,34 @@ prueba('❤ P386 la B: una invocación y un creep — +10 Hp.Max o +2 Con: 50/50
   const k = CreepCalculo.normalizar({nombre: 'K', con: 10, fue: 5, agl: 5, des: 5, esp: 5, hp: 50, hpMax: 50, equipo: []});
   k.estados = [mas10()]; CreepCalculo.vidaAlDia(k); k.hp = 0; Combatiente.caerLimpio(k, 'estados'); const nulo = k.vidaEst; CreepCalculo.vidaAlDia(k);
   igual([nulo, k.hp, k.hpMax], [null, 0, 50]);
+});
+prueba('❤ P448 la C (2026-12-03): el equipo que da vida, como la Con — al sacarlo se recorta la vida que se pase del máximo; al ponerlo no sube', () => {
+  // personaje: el anillo (estado que pone el ítem) +10: 50/50 → 50/60; con la vida en 60/60, sacarlo → 50/50 (antes quedaba 60/50); herido 40/60 → 40/50
+  const nuevo = () => { const d = structuredClone(FichaGuardado.DEFAULT); d.attrs.con = 10; d.efectos = []; d.catalogo = []; d.hp = 50; return FichaGuardado.normalizar(d).S; };
+  const max = S => FichaCalculo.calcular(S).final.hpmax;
+  const anillo = () => ({id: 'i', nombre: 'Del anillo', origenItem: 'x', permanente: true, activo: true, mods: [{stat: 'hpmax', val: 10}]});
+  const S = nuevo(); S.efectos.push(anillo()); FichaCalculo.vidaEstadosAlDia(S); const puesto = [S.hp, max(S)];
+  S.hp = 60; S.efectos = []; const ch = FichaCalculo.vidaEstadosAlDia(S); const sacado = [S.hp, max(S), ch];
+  const T = nuevo(); T.efectos.push(anillo()); FichaCalculo.vidaEstadosAlDia(T); T.hp = 40; T.efectos = []; FichaCalculo.vidaEstadosAlDia(T);
+  const U = nuevo(); U.hp = 0; U.efectos.push(anillo()); FichaCalculo.vidaEstadosAlDia(U); U.efectos = []; FichaCalculo.vidaEstadosAlDia(U);
+  igual([puesto, sacado, [T.hp, max(T)], U.hp], [[50, 60], [50, 50, true], [40, 50], 0]);
+  // Combatiente.vidaTrasMax con {equipo}: lleno ya no sigue lleno; lo que se pasa se recorta; lo de los estados sigue igual
+  const V = Combatiente.vidaTrasMax;
+  igual([V(50, 50, null, 10), V(50, 50, null, 10, {equipo: true}), V(60, 60, null, -10, {equipo: true}), V(40, 60, null, -10, {equipo: true}), V(50, 50, 10, 5, {equipo: true})],
+    [60, 50, 50, 40, 60]);
+  // creep: una pieza de +10 que se pone (lleno 50/50 → 50/60) y se saca (60/60 → 50/50); la primera vez de un creep recién armado, lleno
+  const sc = CreepCalculo.normalizar({nombre: 'R', con: 10, fue: 5, agl: 5, des: 5, esp: 5, hp: 50, hpMax: 50, equipo: []});
+  CreepCalculo.vidaAlDia(sc);
+  sc.equipo = [{id: 'p', nombre: 'Peto de prueba', tipoItem: 'armadura_rigida', mods: [{stat: 'hpmax', val: 10}]}]; CreepCalculo.vidaAlDia(sc); const a = [sc.hp, sc.hpMax];
+  sc.hp = 60; sc.equipo = []; CreepCalculo.vidaAlDia(sc); const b = [sc.hp, sc.hpMax];
+  const sc2 = CreepCalculo.normalizar({nombre: 'R2', con: 10, fue: 5, agl: 5, des: 5, esp: 5, hp: 50, hpMax: 50, equipo: [{id: 'p', nombre: 'Peto', tipoItem: 'armadura_rigida', mods: [{stat: 'hpmax', val: 10}]}]});
+  delete sc2.hpEquipo; CreepCalculo.vidaAlDia(sc2);
+  // GM Tools y la ficha (equipar/quitar con {equipo: true}): igual
+  const sc3 = CreepCalculo.normalizar({nombre: 'R3', con: 10, fue: 5, agl: 5, des: 5, esp: 5, hp: 50, hpMax: 50, equipo: []});
+  sc3.equipo.push({id: 'p', nombre: 'Peto', tipoItem: 'armadura_rigida', mods: [{stat: 'hpmax', val: 10}]}); CreepCalculo.actualizarHpMaxPorCon(sc3, {equipo: true}); const c = [sc3.hp, sc3.hpMax];
+  const I = {id: 'a1', nombre: 'Abeja', hp: 60, hpMax: 60, con: 10, fue: 4, agl: 4, des: 4, esp: 4, equipo: [], estados: [], habilidades: [], pasivas: []};
+  InvCalculo.actualizarHpMaxPorCon(I, {equipo: true}); const d = [I.hp, I.hpMax];
+  igual([a, b, [sc2.hp, sc2.hpMax], c, d], [[50, 60], [50, 50], [60, 60], [50, 60], [50, 50]]);
 });
 prueba('❤ P386 la B: el guardado lo aplica cuando esta pantalla cambió los estados (FichaSesion.guardar → o.vidaAlDia)', async () => {
   const [ses, f12, m11] = await Promise.all(['ficha-sesion.js', '../ficha-personaje/js/12-en-vivo.js', '../vtt-hexgrid/js/11-botonera-nueva.js'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));

@@ -541,18 +541,21 @@ const Combatiente = (() => {
     return d > 0 ? h + d : Math.max(1, h + d);
   }
   /* Para los que guardan su máximo (invocaciones y creeps): `dEst` lo que cambió por los estados (null = no se sabe: como antes), `dOtro` lo
-     demás (equipo, Con base…: lleno sigue lleno y, si se pasa, se recorta, como siempre). → la vida nueva. */
-  function vidaTrasMax(hp, maxAntes, dEst, dOtro){
+     demás (equipo, Con base…: lleno sigue lleno y, si se pasa, se recorta, como siempre). → la vida nueva.
+     ❤ (P448 la C, dueño, 2026-12-03) Con `o.equipo` (se puso o se sacó una pieza que da vida): como la Con de un personaje — al sacarla, si la vida
+     queda por encima del máximo nuevo, se recorta; al ponerla, la vida no sube (lleno ya no sigue lleno). */
+  function vidaTrasMax(hp, maxAntes, dEst, dOtro, o){
     let h = Number(hp) || 0;
     const ma = Number(maxAntes) || 0;
+    const equipo = !!(o && o.equipo);
     if(dEst === null || dEst === undefined){
       const nuevo = Math.max(0, ma + (Number(dOtro) || 0));
-      return h >= ma ? nuevo : Math.min(h, nuevo);
+      return h >= ma && !equipo ? nuevo : Math.min(h, nuevo);
     }
     h = vidaPorEstados(h, dEst);
     const medio = ma + Math.round(Number(dEst) || 0), nuevo = Math.max(0, medio + (Number(dOtro) || 0));
     if(!(Number(dOtro) || 0)) return h;
-    return h >= medio && medio > 0 ? nuevo : Math.min(h, nuevo);
+    return h >= medio && medio > 0 && !equipo ? nuevo : Math.min(h, nuevo);
   }
   function vidaEstadosOlvidar(quien){
     if(!quien || typeof quien !== 'object') return;

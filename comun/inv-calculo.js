@@ -163,12 +163,13 @@ const InvCalculo = (() => {
   // lleno con el nuevo máximo; si no, solo se recorta si se pasa.
   // ❤ (2026-11-29, P386 la B) Lo que cambió por un ESTADO (Hp.Max o Con) sube o baja también la vida, lo mismo (Combatiente.vidaTrasMax, con
   // `vidaEst` = lo que su vida ya trae sumado por los estados; null = no se sabe todavía: como antes).
-  function actualizarHpMaxPorCon(inv){
+  // `o.equipo` (P448 la C, 2026-12-03): el cambio es por una pieza que se puso o se sacó → la vida no sube; si se pasa, se recorta.
+  function actualizarHpMaxPorCon(inv, o){
     const conEfectivo = num(inv.con) + modTotal(inv, 'con');
     const nuevoHpMax = Math.max(0, conEfectivo * 5 + modTotal(inv, 'hpmax'));
     const viejo = num(inv.hpMax), ahora = vidaEstDe(inv), antes = vidaEstValida(inv.vidaEst);
     const dEst = antes ? vidaEstValor(ahora) - vidaEstValor(antes) : null;
-    inv.hp = Combatiente.vidaTrasMax(inv.hp, viejo, dEst, nuevoHpMax - viejo - (dEst || 0));
+    inv.hp = Combatiente.vidaTrasMax(inv.hp, viejo, dEst, nuevoHpMax - viejo - (dEst || 0), o);
     inv.hpMax = nuevoHpMax;
     inv.vidaEst = ahora;
   }

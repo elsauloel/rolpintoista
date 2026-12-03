@@ -465,13 +465,14 @@ const CreepCalculo = (() => {
   // incluidos, igual que en la ficha) cuando cambia con o algo que da Hp.Max.
   // Si el creep estaba a HP lleno lo deja lleno; si no, sólo recorta hp si se
   // pasa del nuevo máximo.
-  function actualizarHpMaxPorCon(sc){
+  // `o.equipo` (P448 la C): el cambio es por una pieza que se puso o se sacó → la vida no sube; si se pasa, se recorta.
+  function actualizarHpMaxPorCon(sc, o){
     const conEfectivo = num(sc.con) + modTotal(sc, 'con');
     const nuevoHpMax = Math.max(0, conEfectivo * 5 + modTotal(sc, 'hpmax'));
     const viejo = num(sc.hpMax), ahora = vidaEstDe(sc), antes = vidaEstValida(sc.vidaEst);
     // ❤ (P386 la B, 2026-11-29) lo que cambió por los estados sube o baja la vida lo mismo (Combatiente.vidaTrasMax); lo demás, como siempre
     const dEst = antes ? vidaEstValor(ahora) - vidaEstValor(antes) : null;
-    sc.hp = Combatiente.vidaTrasMax(sc.hp, viejo, dEst, nuevoHpMax - viejo - (dEst || 0));
+    sc.hp = Combatiente.vidaTrasMax(sc.hp, viejo, dEst, nuevoHpMax - viejo - (dEst || 0), o);
     sc.hpMax = nuevoHpMax;
     sc.vidaEst = ahora;
     sc.hpEquipo = modTotal(sc, 'hpmax');   // lo que ya quedó sumado (vidaAlDia)
@@ -495,7 +496,8 @@ const CreepCalculo = (() => {
   function vidaAlDia(sc){
     if(!sc) return sc;
     const m = modTotal(sc, 'hpmax');
-    if(sc.hpEquipo === undefined || sc.hpEquipo === null || !Number.isFinite(Number(sc.hpEquipo))){
+    const primeraVez = sc.hpEquipo === undefined || sc.hpEquipo === null || !Number.isFinite(Number(sc.hpEquipo));
+    if(primeraVez){
       const conEf = num(sc.con) + modTotal(sc, 'con');
       sc.hpEquipo = m !== 0 && num(sc.hpMax) === conEf * 5 + m ? m : 0;
     }
@@ -504,8 +506,10 @@ const CreepCalculo = (() => {
     const dif = m - num(sc.hpEquipo), dEst = antes ? ahora.hp - num(antes.hp) : null;
     if(dif || dEst){
       const viejo = num(sc.hpMax);
-      if(dEst === null){ const lleno = num(sc.hp) >= viejo && viejo > 0; sc.hpMax = Math.max(0, viejo + dif); sc.hp = lleno ? sc.hpMax : Math.min(num(sc.hp), sc.hpMax); }
-      else{ sc.hp = Combatiente.vidaTrasMax(sc.hp, viejo, dEst, dif - dEst); sc.hpMax = Math.max(0, viejo + dif); }
+      // ❤ (P448 la C, 2026-12-03) lo que no es de los estados (el equipo, las pasivas): la vida no sube; si se pasa del máximo nuevo, se recorta.
+      // (la primera vez —un creep recién armado que nunca lo sumó—, como antes: lleno sigue lleno)
+      if(dEst === null){ const lleno = primeraVez && num(sc.hp) >= viejo && viejo > 0; sc.hpMax = Math.max(0, viejo + dif); sc.hp = lleno ? sc.hpMax : Math.min(num(sc.hp), sc.hpMax); }
+      else{ sc.hp = Combatiente.vidaTrasMax(sc.hp, viejo, dEst, dif - dEst, {equipo: true}); sc.hpMax = Math.max(0, viejo + dif); }
     }
     sc.hpEquipo = m;
     sc.vidaEst = ahora;

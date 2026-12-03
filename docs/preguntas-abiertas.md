@@ -4522,7 +4522,7 @@ prenderse** (si le queda 1 turno, arde ese turno). Boceto 2 aprobado («la captu
 **✅ Aplicado (2026-12-03):** vtt-hexgrid/js/50 (`esAceite`, `aceiteDibujar`, `aceiteRevisarFuego`), comun/catalogo.js (las dos varitas con Agilidad;
 la trampa con Agilidad también en lo que deja), comun/trampas-base.js (la trampa base del GM: Agilidad contra 8) y `ITEMS_AL_DIA` (comun/combatiente.js).
 
-### P448 — ❤ La vida máxima y la Vida extra: la lista y qué hacer con el equipo (2026-12-03, la cola: «Revisar sube la vida máxima vs da Vida extra»)
+### ✅ P448 — ❤ La vida máxima y la Vida extra: la lista y qué hacer con el equipo (2026-12-03, la cola: «Revisar sube la vida máxima vs da Vida extra»)
 **Suben la vida máxima (Hp.Max):** la Con (5 por punto); la pasiva Robustez (+5); el equipo — 41 piezas de armadura, cabeza, piernas y pies (+5 a
 +35: Gambesón del veterano +35, Peto del gigante +30, Yelmo del sobreviviente y Capucha de crin de chupacabras +20…) y el Anillo de Vitalidad
 Extendida (+5); el Anillo maldito del berserker la baja (−5); los estados de las Pociones de Vitalidad Extendida (+10/+20/+30, 4 turnos) y de los
@@ -4539,4 +4539,9 @@ Opciones: (a) dejarlo así; (b) como los estados: sube al ponerla y baja al saca
 poniendo la pieza estando herido (5 de vida, sacarse +10 → 1, ponérsela → 11); (c) **como la Con**: al sacarla, si la vida queda por encima del
 nuevo máximo, se recorta al máximo (35/35 → 25/25; 20/35 → 20/25); al ponérsela no sube (25/35, hay que curarse). Igual para personajes, creeps e
 invocaciones. **Recomendación de Claude: (c)** — no se puede aprovechar, es como la Con y deja la vida por encima del máximo solo para la Vida extra.
+**✅ Decidido (dueño, 2026-12-03): la C.** **Aplicado el mismo día:** el personaje (FichaCalculo.vidaEstadosAlDia: si la vida quedó por encima del
+máximo por algo que no es un estado, se recorta), los creeps (CreepCalculo.vidaAlDia y GM Tools al equipar/quitar) y las invocaciones (la ficha, al
+equipar/quitar/guardar una pieza): `Combatiente.vidaTrasMax(…, {equipo: true})`. Quedó elegido, cambiable: en un creep las **pasivas** que se suman
+en vivo siguen la misma regla (en GM Tools, al agregarle una pasiva, como siempre: lleno sigue lleno); un creep recién armado sale lleno. Probado en
+vivo con Blanco J1 (50/50 → anillo +10: 50/60 → curado 60/60 → se lo saca: 50/50).
 

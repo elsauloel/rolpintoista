@@ -282,7 +282,7 @@ function cambiarPiezaCreep(scId, equipoId, poner){
   // La velocidad que da una pieza se suma a mano (aplicarModsEquipo): sale lo que se guarda, entra lo que se pone.
   (poner ? r.guardados : [it]).forEach(e => aplicarModsEquipo(sc, e.mods, -1));
   if(poner) aplicarModsEquipo(sc, it.mods, 1);
-  if([it, ...r.guardados].some(e => modsAfectanHp(e.mods))) actualizarHpMaxPorCon(sc);
+  if([it, ...r.guardados].some(e => modsAfectanHp(e.mods))) actualizarHpMaxPorCon(sc, {equipo: true});   // ❤ P448 la C
   renderAll();
   toast(poner ? `${it.nombre}: ${Combatiente.vaEnLaMano(it) ? 'en la mano' : 'puesto'}${r.guardados.length ? ` · guardó ${r.guardados.map(e => e.nombre).join(' y ')}` : ''}` : `${it.nombre}: guardado (no da bonos)`);
   if((r.apagados || []).length){ const txt = Combatiente.armaFueraTxt(sc.nombre, r.apagados); toast(txt); try{ mesaLinea(txt, 'recordatorio'); }catch(e){} }   // 🔥 (P374)
@@ -294,7 +294,7 @@ function quitarEquipoDeCreep(scId, equipoId){
   aplicarModsEquipo(sc, item.mods, -1);
   sc.equipo = sc.equipo.filter(x => x.id !== equipoId);
   actualizarArmaduraTipo(sc);
-  if(modsAfectanHp(item.mods)) actualizarHpMaxPorCon(sc);
+  if(modsAfectanHp(item.mods)) actualizarHpMaxPorCon(sc, {equipo: true});   // ❤ P448 la C
   renderAll();
   toast(`${item.nombre} quitado`);
 }
@@ -313,7 +313,7 @@ async function equiparItemEnCreep(idx){
     sc.equipo.push(nuevo);
     if(!(await hacerLugarEnManosCreep(sc, nuevo))){ sc.equipo = sc.equipo.filter(e => e !== nuevo); aplicarModsEquipo(sc, mods, -1); renderAll(); toast('No se equipó'); return; }
     actualizarArmaduraTipo(sc);
-    if(modsAfectanHp(mods)) actualizarHpMaxPorCon(sc);
+    if(modsAfectanHp(mods)) actualizarHpMaxPorCon(sc, {equipo: true});   // ❤ P448 la C
     toast(`${sc.nombre} equipado con ${item.nombre}`);
   }else{
     if(!(await equiparArmaCreepConManos(sc, item))){ renderAll(); return; }   // ✋ en la otra mano o reemplazando (js/05)

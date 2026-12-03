@@ -73,7 +73,7 @@
     // de los ítems vale para los creeps igual que para los jugadores): la base es Con × 5 y `CreepCalculo.vidaAlDia` le suma el equipo (y lo anota en
     // `hpEquipo`, así no se suma dos veces). Piromante, Sanador y Mago de escarcha de nivel 1 pasan a tener +5.
     datos.hpEquipo = 0;
-    if(typeof CreepCalculo !== 'undefined' && CreepCalculo.vidaAlDia) CreepCalculo.vidaAlDia(datos);
+    if(typeof CreepCalculo !== 'undefined' && CreepCalculo.vidaAlDia){ CreepCalculo.vidaAlDia(datos); datos.hp = datos.hpMax; }   // recién armado: lleno (P448: el equipo ya no llena solo)
     window.CREEPS_BASE.push({
       poolId: 'esencial-' + c.linea.toLowerCase() + '-' + n + '-' + k, nombre: c.nombre, nivel: n, pool: 'esencial',
       etiquetas: ['esencial', c.rolTxt, 'nivel ' + n, 'humano'],

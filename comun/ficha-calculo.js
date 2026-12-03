@@ -392,6 +392,10 @@ const FichaCalculo = (() => {
         const h = Combatiente.vidaPorEstados(S.hp, ahora - Number(antes));
         if(h !== num(S.hp)){ S.hp = h; cambio = true; }
       }
+      // ❤ (P448 la C, dueño, 2026-12-03) Al sacarse una pieza que da vida (o lo que sea que no es un estado: la vida de los estados ya se movió
+      // arriba), si la vida quedó por encima del máximo, se recorta al máximo, como con la Con. Al ponérsela no sube. A un caído no se le toca.
+      const max = num(calcular(S).final.hpmax);
+      if(Number.isFinite(max) && max > 0 && num(S.hp) > max){ S.hp = max; cambio = true; }
     }catch(err){ console.error('La vida de los estados (personaje):', err); }
     if(typeof InvCalculo !== 'undefined' && InvCalculo.vidaEstadosAlDia)
       (S.invocaciones || []).forEach(inv => { try{ if(InvCalculo.vidaEstadosAlDia(inv)) cambio = true; }catch(err){ console.error('La vida de los estados (invocación):', err); } });

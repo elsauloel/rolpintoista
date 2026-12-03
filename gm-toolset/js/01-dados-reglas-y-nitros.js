@@ -304,7 +304,7 @@ function modsAfectanHp(mods){ return CreepCalculo.modsAfectanHp(mods); }
 // Si el creep estaba a HP lleno lo deja lleno; si no, sólo recorta hp si se
 // pasa del nuevo máximo. Después el máster puede seguir editando hp/hpMax a
 // mano hasta el próximo recálculo.
-function actualizarHpMaxPorCon(sc){ return CreepCalculo.actualizarHpMaxPorCon(sc); }
+function actualizarHpMaxPorCon(sc, o){ return CreepCalculo.actualizarHpMaxPorCon(sc, o); }
 
 /* El HP acepta "+10" o "-5" además de un número fijo, igual que la ficha:
    en combate se anota lo que pegó, no el total. Se guarda el valor al

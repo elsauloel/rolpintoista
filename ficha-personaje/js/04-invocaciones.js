@@ -52,7 +52,7 @@ function bloqueoHabInv(inv, h){ return InvCalculo.bloqueoHab(inv, h); }
 function invDanoTxt(inv, extra){ return InvCalculo.danoTxt(inv, extra); }
 function invAtaqueTxt(inv){ return InvCalculo.ataqueTxt(inv); }
 function modsAfectanHpInv(mods){ return InvCalculo.modsAfectanHp(mods); }
-function actualizarHpMaxPorConInv(inv){ return InvCalculo.actualizarHpMaxPorCon(inv); }
+function actualizarHpMaxPorConInv(inv, o){ return InvCalculo.actualizarHpMaxPorCon(inv, o); }
 function migrarInvocacion(inv){ return InvCalculo.migrar(inv); }
 
 /* ---------- Ítems de una invocación (arma y armadura): asistente paso a
@@ -84,7 +84,7 @@ function ponerEquipoEnInv(inv, d){
   const mods = (d.mods || []).filter(m => m.stat !== 'def');
   inv.equipo = inv.equipo || [];
   inv.equipo.push({id: uid(), nombre: d.nombre, tipoItem: d.tipoItem, def, mods, detalle: d.detalle || '', peso: num(d.peso)});   // peso: el de un escudo suma al Bloqueo
-  if(modsAfectanHpInv(mods)) actualizarHpMaxPorConInv(inv);
+  if(modsAfectanHpInv(mods)) actualizarHpMaxPorConInv(inv, {equipo: true});   // ❤ P448 la C
 }
 function abrirEditorArmaInv(invId){
   const inv = S.invocaciones.find(x => x.id === invId);
@@ -166,7 +166,7 @@ function cambiarPiezaInv(invId, equipoId, poner){
   if(!it) return;
   const r = poner ? Combatiente.ponerPieza(inv, equipoId, t => FichaCalculo.slotDe(t)) : Combatiente.guardarPieza(inv, equipoId);
   if(!r){ toast(`${it.nombre} es natural: no se guarda`); return; }
-  if([it, ...r.guardados].some(e => modsAfectanHpInv(e.mods))) actualizarHpMaxPorConInv(inv);
+  if([it, ...r.guardados].some(e => modsAfectanHpInv(e.mods))) actualizarHpMaxPorConInv(inv, {equipo: true});   // ❤ P448 la C
   renderInvocaciones();
   toast(poner ? `${it.nombre}: ${Combatiente.vaEnLaMano(it) ? 'en la mano' : 'puesto'}${r.guardados.length ? ` · guardó ${r.guardados.map(e => e.nombre).join(' y ')}` : ''}` : `${it.nombre}: guardado (no da bonos)`);
 }
@@ -176,7 +176,7 @@ function quitarEquipoDeInv(invId, equipoId){
   const it = inv.equipo.find(x => x.id === equipoId);
   if(!it) return;
   inv.equipo = inv.equipo.filter(x => x.id !== equipoId);
-  if(modsAfectanHpInv(it.mods)) actualizarHpMaxPorConInv(inv);
+  if(modsAfectanHpInv(it.mods)) actualizarHpMaxPorConInv(inv, {equipo: true});   // ❤ P448 la C
   renderInvocaciones();
 }
 

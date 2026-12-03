@@ -145,7 +145,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="no-visto.js?v=20261130rev"></script>
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
-<script src="mensajes.js?v=20261202wc2"></script>
+<script src="mensajes.js?v=20261203gm"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -13157,6 +13157,16 @@ grupo('✉ Mensajes secretos');
     const amb = M.personas([{uid: 'yo'}, {uid: 'a', nombre: 'Pepe'}, {uid: 'b', nombre: 'Pepe'}], [], 'yo');
     cierto(M.parsear('/m Pepe hola', amb).ambiguo, 'dos personas con el mismo nombre: ambiguo');
   });
+  prueba('👑 /gm, /master, /m GM y /m Master: secreto al GM (2026-12-03, P419 8)', () => {
+    const r = t => { const x = M.parsear(t, P); return x && [x.persona && x.persona.uid, x.texto]; };
+    const sinGM = M.personas([{uid: 'yo', nombre: 'Yo', gm: true}, {uid: 'j1', nombre: 'Ana'}], [], 'yo');
+    igual([r('/gm hola che'), r('/GM'), r('/master: dale'), r('/Master ¿vamos?'), r('/m gm hola'), r('/m MASTER hola'), r('/m Gm: ojo'),
+      M.sugerencias(P, 'gm').map(c => c.uid), M.sugerencias(P, 'ma').map(c => c.uid), !!M.comando('/gmx'), !!M.comando('/masterchef'),
+      M.queHacer('/gm hola'), M.parsear('/gm hola', sinGM).persona, M.parsear('/gm hola', sinGM).alGM, !!M.parsear('/m Blanco J1 hola', P).alGM,
+      M.ayudaLineas('/ma').map(a => a.clave), M.ayudaLineas('/g').map(a => a.clave)],
+      [['gm', 'hola che'], ['gm', ''], ['gm', 'dale'], ['gm', '¿vamos?'], ['gm', 'hola'], ['gm', 'hola'], ['gm', 'ojo'],
+      ['gm'], ['gm'], false, false, 'comando', null, true, false, ['/gm'], ['/gm']]);
+  });
   prueba('fragmento (autocompletado): lo que se escribe del nombre; nada si ya eligió y sigue con el mensaje', () => igual(
     [M.fragmento('/m bl', P), M.fragmento('/m ', P), M.fragmento('/m Blanco J1', P), M.fragmento('/m Blanco J1 hola', P), M.fragmento('/m', P), M.fragmento('2d6', P)],
     ['bl', '', 'Blanco J1', null, null, null]));
@@ -13356,11 +13366,11 @@ grupo('✉ Mensajes secretos');
   });
   prueba('💬 ayuda de comandos: todo con la caja vacía, solo los comandos con «/», cerrada con otra cosa o con «/m »', () => {
     const v = t => M.ayudaLineas(t).map(a => a.partes.map(p => p.ins).join('|'));
-    igual(v(''), ['', '2d6', '1d20|3d8-2|1d6+1d4', '/m ', '/r ']);
+    igual(v(''), ['', '2d6', '1d20|3d8-2|1d6+1d4', '/m ', '/gm |/master ', '/r ']);
     igual(M.AYUDA[0].txt, 'Escribí y apretá Enter: mensaje a todo el grupo');
     igual(v('   '), v(''));
-    igual(v('/'), ['/m ', '/r ']);
-    igual(v('/M'), ['/m ']);
+    igual(v('/'), ['/m ', '/gm |/master ', '/r ']);
+    igual(v('/M'), ['/m ', '/gm |/master ']);   // (/master empieza con /m)
     igual(v('/r'), ['/r ']);
     igual(v('/m '), []); igual(v('/r hola'), []); igual(v('/x'), []); igual(v('2d6'), []); igual(v('hola'), []);
   });

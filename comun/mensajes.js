@@ -62,12 +62,15 @@ const Mensajes = (() => {
   // Desde el 2026-11-29 se manda escribiendo directo en la caja de la Mesa (sin comando); `/m Todos` ya no existe (dueño: «nadie se llegó a
   // acostumbrar»): si alguien lo escribe, `todosViejo` lo reconoce y la caja avisa cómo se hace ahora (P400).
   const GRUPO = '*grupo*';
+  const ALIAS_GM = ['GM', 'Master'];
   // Cada nombre que sirve para elegir a alguien: el del usuario y el de cada personaje.
   function candidatos(pers){
     const out = [];
     (pers || []).forEach(p => {
       out.push({uid: p.uid, nombre: p.nombre, tipo: 'usuario', persona: p});
       p.personajes.forEach(n => out.push({uid: p.uid, nombre: n, tipo: 'personaje', persona: p}));
+      // 👑 Al GM también se lo nombra «GM» o «Master» (dueño, 2026-12-03, P419 8: «/m gm, /m master»).
+      if(p.gm) ALIAS_GM.forEach(n => out.push({uid: p.uid, nombre: n, tipo: 'gm', persona: p}));
     });
     return out;
   }
@@ -102,9 +105,13 @@ const Mensajes = (() => {
     }).sort((a, b) => (norm(a.nombre).startsWith(f) ? 0 : 1) - (norm(b.nombre).startsWith(f) ? 0 : 1)).slice(0, max || 8);
   }
   // ¿Es un comando de mensaje? `/m` o `/r` (mayúscula o minúscula), solo o seguido de un espacio. → {cmd: 'm'|'r', resto} o null.
+  // 👑 `/gm texto` y `/master texto` (dueño, 2026-12-03, P419 8) = `/m GM texto`: secreto al GM (`alGM: true`).
   function comando(texto){
-    const m = /^\s*\/([mr])(?:\s([\s\S]*))?$/i.exec(String(texto || ''));
-    return m ? {cmd: m[1].toLowerCase(), resto: (m[2] || '').replace(/^\s+/, '')} : null;
+    const m = /^\s*\/(m|r)(?:\s([\s\S]*))?$/i.exec(String(texto || '')) || /^\s*\/(gm|master)(?:[\s:,]([\s\S]*))?$/i.exec(String(texto || ''));
+    if(!m) return null;
+    const cmd = m[1].toLowerCase(), resto = (m[2] || '').replace(/^\s+/, '');
+    if(cmd === 'gm' || cmd === 'master') return {cmd: 'm', resto: 'GM' + (resto ? ' ' + resto : ''), alGM: true};
+    return {cmd, resto};
   }
   // `/m Nombre texto` → {persona, por, texto} (el nombre más largo que calce), {ambiguo, opciones} o {persona: null}. null si no es comando.
   // `/r texto` (P285.2, 2026-11-24): responde al último que me escribió, sin nombre → {responder: true, persona (o.ultimo, o null), texto}.
@@ -120,7 +127,7 @@ const Mensajes = (() => {
       if(n && n.persona) return {responder: true, persona: n.persona, porNombre: true, texto: n.texto, resto};
       return {responder: true, persona: (o && o.ultimo) || null, texto: resto.trim(), resto};
     }
-    return calzar(resto, pers) || {persona: null, texto: '', resto};
+    return calzar(resto, pers) || {persona: null, texto: '', resto, alGM: !!c.alGM || ALIAS_GM.some(n => norm(n) === norm(resto.split(/[\s:,]/)[0] || ''))};
   }
   // El nombre más largo (de persona o personaje) con el que empieza `resto` → {persona, por, texto, resto}, {ambiguo…} o null si no calza ninguno.
   function calzar(resto, pers){
@@ -151,6 +158,7 @@ const Mensajes = (() => {
     {ico: '🎲', clave: '', partes: [{ver: '2d6+3', ins: '2d6'}], txt: 'tirar dados: cuántos, «d», las caras y lo que se suma o se resta'},
     {ico: '🎲', clave: '', partes: [{ver: '1d20', ins: '1d20'}, {ver: '3d8-2', ins: '3d8-2'}, {ver: '1d6+1d4', ins: '1d6+1d4'}], txt: 'otros ejemplos'},
     {ico: '🕊️', clave: '/m', partes: [{ver: '/m Nombre texto', ins: '/m '}], txt: 'mensaje secreto a una persona (su nombre o el de su personaje)'},
+    {ico: '👑', clave: '/gm', alt: ['/master'], partes: [{ver: '/gm texto', ins: '/gm '}, {ver: '/master texto', ins: '/master '}], txt: 'mensaje secreto al GM (también /m GM o /m Master)'},
     {ico: '↩', clave: '/r', partes: [{ver: '/r texto', ins: '/r '}], txt: 'responderle al último que te escribió'},
   ];
   // Qué líneas mostrar para lo que hay escrito: todas con la caja vacía; con «/», «/m» o «/r» (sin espacio), los comandos que empiezan así;
@@ -159,7 +167,7 @@ const Mensajes = (() => {
     const t = String(texto || '').replace(/^\s+/, '').toLowerCase();
     if(!t) return AYUDA.slice();
     if(!/^\/\S*$/.test(t)) return [];
-    return AYUDA.filter(a => a.clave && a.clave.startsWith(t));
+    return AYUDA.filter(a => a.clave && [a.clave, ...(a.alt || [])].some(k => k.startsWith(t)));
   }
   // El documento que se guarda (sin `cuando`). Tira un Error con el motivo si no se puede mandar.
   function armarDoc(yo, yoNombre, para, texto){
@@ -1204,6 +1212,7 @@ const Mensajes = (() => {
         return;
       }
       if(p.ambiguo){ avisar('Hay más de una persona con ese nombre: elegila en la ventanita del 🕊️.'); abrirMandar({}); return; }
+      if(!p.persona && p.alGM){ avisar(soyGM() ? 'Vos sos el GM: el mensaje secreto al GM es para los jugadores.' : 'En esta partida no hay un GM a quien escribirle.'); return; }
       if(!p.persona){ avisar('¿A quién? Escribí /m y las primeras letras del nombre (de la persona o de su personaje) y elegilo de la lista.'); mostrarSug(input); return; }
       if(!p.texto){ abrirMandar({para: [p.persona.uid]}); input.value = ''; return; }
       if(faltanReglas){ avisar(AVISO_REGLAS); return; }

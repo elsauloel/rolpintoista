@@ -4349,7 +4349,15 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   con ➕). Los personajes siguen desapareciendo como antes. `vtt-hexgrid/js/84-town-portal.js`, `Escapados.marcar` (comun/escapados.js),
   `CombateFin.unirEscapados`. **Probado con clics** (GM y J1, «Prueba · General», en combate): el Sanador pisó el portal → escondido, J1 lo
   recibe escondido, fuera del orden, «Escapó 🌀 +7 XP» en el reporte (Simular); Ctrl+Z lo mostró de nuevo; sin errores; el mapa quedó igual.
-- **⬜ en cola — 🕊️ `/m GM texto` como atajo** (dueño, 2026-11-29, P419 8): que «GM» se reconozca como nombre en `/m` (y en el autocompletado).
+- **✅ hecho (2026-12-03) — 🕊️ `/m GM texto` como atajo** (dueño, 2026-11-29, P419 8): que «GM» se reconozca como nombre en `/m` (y en el autocompletado).
+  **Ampliado por el dueño (2026-12-03):** «que sirva tanto /gm como /master, que hay gente que usa bastante master. Y después /m gm, /m master».
+  **Cómo quedó:** `/gm texto`, `/master texto` (también con dos puntos: `/master: texto`), `/m GM texto` y `/m Master texto` mandan un secreto al
+  GM (mayúsculas o minúsculas da igual). En el autocompletado de `/m`, escribir «gm» o «ma» ofrece al GM; la ayuda de la caja tiene la línea
+  «👑 /gm texto · /master texto». Si el que lo escribe es el GM: «Vos sos el GM: el mensaje secreto al GM es para los jugadores». `comun/mensajes.js`
+  (`ALIAS_GM`, `comando`). Prueba automática nueva. **Probado con clics** (J1 → GM, «Claude · pruebas 2»): `/gm`, `/m Master` y `/m gm` le llegaron
+  al GM, solo a él; el GM con `/gm` recibe el aviso; los mensajes de prueba se borraron.
+  **Detalle que apareció (viejo, no de este cambio):** si se escribe un mensaje nuevo mientras el anterior todavía se está mandando (1–2 s), al
+  terminar el envío la caja se vacía y se lleva lo que se estaba escribiendo.
 - **⬜ en cola — 📜 P424: ¿el Historial del GM deja de guardar la casilla de un escondido?** (dueño, 2026-11-30: «pasarla al final»). Recomendación: sí, sacarla mientras esté escondido.
 - **⬜ en cola — 👑 Revisar la P425: dos puntos de «Es el turno de…»** (dueño, 2026-11-30: «ponerlo al final de la cola con una explicación bien
   completa»). Lo que quedó elegido el 2026-11-30 (commit 7774520f) y conviene que el dueño mire:

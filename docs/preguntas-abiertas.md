@@ -4185,6 +4185,10 @@ Programado a pedido del dueño (cola, «Un escondido que se mueve fuera de su tu
 
 ### P425 — 👑 «Es el turno del GM»: lo que se eligió (2026-11-30, Claude, al hacer la cola «Es el turno del GM cuando los jugadores no saben de qué creep es el turno»)
 
+✅ **Revisado por el dueño (2026-12-03): queda todo como está.** Punto 4 (la Mesa): «déjalo así». Punto 2 (el creep conocido escondido): «en la medida
+que ya está en la tabla de turnos, los jugadores saben que le toca… está bien que diga es el turno de tal, porque ellos ya saben que es el turno del
+personaje escondido por la tabla».
+
 Una sola regla para la Crónica, la Mesa y la tabla de turnos (`OrdenTurnos.turnoComo` / `turnoTexto`), en **todos** los turnos (▶ Siguiente, ▶ Iniciar
 combate, ⏭ Pasar de ronda, la demora con ▼ y la vuelta de un turno libre). Se eligió lo recomendado:
 1. **Un creep que los jugadores no conocen** (tras la niebla sin haberlo visto nunca) **o un token / una fila que ocultó el GM** → «Es el turno del GM»,

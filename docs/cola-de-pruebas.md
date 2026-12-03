@@ -4359,7 +4359,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   **Detalle que apareció (viejo, no de este cambio):** si se escribe un mensaje nuevo mientras el anterior todavía se está mandando (1–2 s), al
   terminar el envío la caja se vacía y se lleva lo que se estaba escribiendo.
 - **⬜ en cola — 📜 P424: ¿el Historial del GM deja de guardar la casilla de un escondido?** (dueño, 2026-11-30: «pasarla al final»). Recomendación: sí, sacarla mientras esté escondido.
-- **⬜ en cola — 👑 Revisar la P425: dos puntos de «Es el turno de…»** (dueño, 2026-11-30: «ponerlo al final de la cola con una explicación bien
+- **✅ revisado (2026-12-03, dueño: queda todo como está; ver P425) — 👑 Revisar la P425: dos puntos de «Es el turno de…»** (dueño, 2026-11-30: «ponerlo al final de la cola con una explicación bien
   completa»). Lo que quedó elegido el 2026-11-30 (commit 7774520f) y conviene que el dueño mire:
   1. **La Mesa dice de quién es el turno en CADA turno.** Antes, la Mesa solo lo decía en el primer turno del combate; el resto se veía en la tabla
      y en la Crónica. Ahora, cada vez que pasa el turno, aparece en la Mesa una línea «▶ Es el turno de X» (con «Ronda N ·» delante al empezar una

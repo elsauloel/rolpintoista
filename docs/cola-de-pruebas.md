@@ -4947,3 +4947,7 @@ Cada línea nueva que se termine de diseñar se suma al final.
 - **⬜ en cola — 😵 Los caídos en el orden de turnos: inconsciente ≠ muerto** (dueño, 2026-12-03): hoy la fila de alguien fuera de combate lleva 💀
   (vtt-hexgrid/js/04, `ini-nombre`). Quiere: **😵 (la carita con cruces en los ojos) mientras está inconsciente** y **💀 solo cuando está muerto**.
   Ojo: el 😵 ya se usa para el Mareo (la franja de la tarjeta de una invocación); ver si conviene otro dibujo o si no se confunden.
+- **⬜ en cola — 👣 Estela de pasos en los líquidos** (dueño, 2026-12-03): en todas las zonas líquidas (el charco de agua, el aceite, el napalm,
+  el aceite encendido), cuando alguien camina por encima, que deje una **estela de 2 o 3 casillas detrás**: ondas como de pasitos que se abren
+  y **van desapareciendo con el tiempo**. Diseñarla con el dueño antes de programar (cómo se ve cada pisada, cuánto tarda en borrarse, si la
+  ven todos, qué pasa con «reducir movimiento» y con un token escondido: su estela no tiene que delatarlo).

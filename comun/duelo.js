@@ -3165,11 +3165,19 @@ const Duelo = (() => {
       const t0 = tiroDe(m, campo) || {}, otro = {pdg: 'eva', eva: 'pdg', fuerza: 'bloqueo', bloqueo: 'fuerza'}[campo];
       if(String(t0.formula || '').includes(marca)) return;
       const tb = esDanoAparte(campo) ? t0 : campo === 'dano' ? (m.dano.tiroBase || {total: m.dano.crudo, formula: m.dano.formula, rolls: m.dano.rolls, mod: m.dano.mod}) : t0;   // el daño: lo que se tiró, sin lo de este objetivo
+      // 🏹 P446 (dueño, 2026-12-03: «A»): el dado de más del daño (el primer disparo de la ballesta, los «+N dados» de los arcos: `ataque.tiro.dado`,
+      // sumado al tirar el daño, después de los del arma) es parte de la misma tirada: también se repite.
+      const nbase = (Array.isArray(tb.rolls) ? tb.rolls : []).length;
+      const dadosExtra = campo === 'dano' && m.ataque && m.ataque.tiro && m.ataque.tiro.dado ? String(m.ataque.tiro.dado).match(/\d*d\d+/g) || [] : [];
+      const nExtra = dadosExtra.reduce((a, dd) => a + Math.min(20, Math.max(1, _num(dd.split('d')[0]) || 1)), 0);
+      const conExtra = nExtra > 0 && (m.dano.rolls || []).length >= nbase + nExtra;
+      const extraAntes = conExtra ? (m.dano.rolls || []).slice(nbase, nbase + nExtra).map(_num) : [];
       if(!tiro){   // se tira una sola vez aunque la transacción se repita
-        const dados = campo === 'critico' ? [`${t0.rolls.length}d20`] : String(tb.formula || '').match(/\d*d\d+/g) || [], rolls = [];
+        const dados = campo === 'critico' ? [`${t0.rolls.length}d20`] : [...(String(tb.formula || '').match(/\d*d\d+/g) || []), ...(conExtra ? dadosExtra : [])], rolls = [];
         dados.forEach(dd => { const [c, f] = dd.split('d'); for(let i = 0; i < Math.min(20, Math.max(1, _num(c) || 1)); i++) rolls.push(1 + Math.floor(Math.random() * Math.max(1, _num(f)))); });
-        tiro = {rolls, dados: dados.join('+')};
+        tiro = {rolls, dados: dados.join('+'), nExtra: conExtra ? nExtra : 0};
       }
+      const rollsBase = tiro.nExtra ? tiro.rolls.slice(0, tiro.rolls.length - tiro.nExtra) : tiro.rolls, extraNuevo = tiro.nExtra ? tiro.rolls.slice(-tiro.nExtra) : [];
       let nueva, queda, ahora;
       if(campo === 'critico'){
         // 💥 los d20 del crítico: el multiplicador sale de los nuevos (Critico.resultadoD20, con el Crítico potente y el supercrítico); queda el peor (o el mejor).
@@ -3203,12 +3211,15 @@ const Duelo = (() => {
         m.fase = 'dano'; m.estado = 'esperando';
       }else if(campo === 'dano'){
         // 🎲 el daño: los mismos dados, con lo mismo que se le sumó (la espalda, la presa, el estandarte…); no baja de 0.
-        const base = repetirTotal(tb, tiro.rolls, 'dano'), extra = _num(m.dano.crudo) - _num(tb.total);
+        const suma = l => l.reduce((x, y) => x + _num(y), 0);
+        const base = repetirTotal(tb, rollsBase, 'dano'), extra = _num(m.dano.crudo) - _num(tb.total) - suma(extraAntes) + suma(extraNuevo);
         nueva = Math.max(0, base + extra);
         queda = mejor ? nueva > _num(t0.total) : nueva < _num(t0.total);
-        const dn = desh ? m.dano : danoSinAceptar(m.dano), nb = (tb.rolls || []).length;
-        m.dano = {...dn, ...(queda ? {crudo: nueva, rolls: [...tiro.rolls, ...(dn.rolls || []).slice(nb)].slice(0, 20).map(_num), tiroBase: {...tb, total: base, rolls: tiro.rolls}} : {}),
-          formula: `${dn.formula || ''} ${marca}`.slice(0, 60)};
+        const dn = desh ? m.dano : danoSinAceptar(m.dano), nb = (tb.rolls || []).length + (tiro.nExtra || 0);
+        let fo = String(dn.formula || '');
+        if(queda && tiro.nExtra) fo = fo.replace(`+${m.ataque.tiro.dado} (${suma(extraAntes)})`, `+${m.ataque.tiro.dado} (${suma(extraNuevo)})`);   // 🏹 el dado de más, con lo nuevo
+        m.dano = {...dn, ...(queda ? {crudo: nueva, rolls: [...tiro.rolls, ...(dn.rolls || []).slice(nb)].slice(0, 20).map(_num), tiroBase: {...tb, total: base, rolls: rollsBase}} : {}),
+          formula: `${fo} ${marca}`.slice(0, 60)};
         ahora = _num(m.dano.crudo);
         m.fase = 'dano'; m.estado = 'esperando';
       }else{
@@ -3226,7 +3237,7 @@ const Duelo = (() => {
         campo, modo: desh.modo === 'mano' ? 'mano' : 'auto', antes: _num(t0.total), ahora, cuando: Date.now()})});
       tx.update(ref, upd);
       res = {campo, etq: etqCampo(m, campo), antes: _num(t0.total), nueva, ahora, contra: otro && m[otro] ? _num(m[otro].total) : null,
-        dados: tiro.dados, rolls: tiro.rolls, rollsAntes: (Array.isArray(tb.rolls) ? tb.rolls : []).map(_num), mod: _num(tb.mod), nuevaQueda: queda};
+        dados: tiro.dados, rolls: tiro.rolls, rollsAntes: [...(Array.isArray(tb.rolls) ? tb.rolls : []), ...(tiro.nExtra ? extraAntes : [])].map(_num), mod: _num(tb.mod), nuevaQueda: queda};
     });
     if(anuncio) anunciarMesa(anuncio, id);
     return res;

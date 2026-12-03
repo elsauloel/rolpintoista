@@ -3649,6 +3649,8 @@ fila de J2 ofrece «😈 Enyetar · Daño de Warrior · Hachero (15)» antes de 
   la lista ofrece «D20 del crítico de Rango · Tirador (20)» y «Daño de Rango · Tirador (21)»; elige el daño, paga 10 SP (turno ajeno), gana la
   maldición (PdG.Esp contra Res.Esp) y el daño se repite: 21 y 11 → queda 11, y se aplica. **El dado de más del primer disparo no se repitió** (quedó
   en 6; solo los dos del arma salieron 1 y 1) → P446. Sin errores.
+  **Arreglado (P446, dueño: «A»)** y vuelto a probar con clics: los tres dados se repiten (1, 1 y 1) → 21 y 6, queda 6; la fórmula dice
+  «2d6+3 +1d6 (1) 🐈» y la Mesa muestra los seis dados («2d6+1d6+2d6+1d6 [6, 6, 6, 1, 1, 1]»).
 - Una tirada con «÷2» (Pajaritos, Lisiado…) repetida en el mapa (en las pruebas automáticas sí).
 
 ## 🏹 Mover una flecha (o un arma) del piso (2026-11-27)

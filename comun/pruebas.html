@@ -9019,6 +9019,33 @@ prueba('↩ Enyetar C: enyetar el daño (en curso y del último duelo), los d20 
         [18, 1, 1, '🐈', 11, false, 'dano'], [1, 2, '1d6 ÷2 🍀']]);
   }finally{ Object.assign(window, {fbDb: antes.fbDb, fbRutaCampana: antes.fbRutaCampana, firebase: antes.firebase}); Math.random = antes.random; }
 }); fbFalsoCola = pp.catch(() => {}); return pp; });
+prueba('🏹 P446: el Enyetar (y el Golpe de suerte) sobre el daño de un primer disparo repite también el dado de más (2026-12-03)', () => { const pp = fbFalsoCola.then(async () => {
+  const docs = {};
+  const tx = {get: async r => ({exists: !!docs[r.id], data: () => structuredClone(docs[r.id])}), update: (r, c) => { docs[r.id] = {...docs[r.id], ...c}; }};
+  const antes = {fbDb: window.fbDb, fbRutaCampana: window.fbRutaCampana, firebase: window.firebase, random: Math.random};
+  window.fbDb = {collection: () => ({doc: id => ({id}), add: async () => ({id: 'l'})}), runTransaction: fn => fn(tx)}; window.fbRutaCampana = p => p;
+  window.firebase = {firestore: {FieldValue: {delete: () => '__borrar', arrayUnion: x => ({union: x}), serverTimestamp: () => 'ahora'}}};
+  try{
+    const base = {estado: 'esperando', fase: 'dano', resultado: 'pego', atacante: {nombre: 'Rango · Tirador', tokenId: 'r'}, defensor: {nombre: 'Blanco J1', tokenId: 'j1'},
+      pdg: {total: 15, formula: '15', rolls: [], mod: 15}, eva: {total: 1, formula: '1', rolls: [], mod: 1}, contacto: {gana: 'atacante'}, crit: null};
+    // la Ballesta de primer tiro: 2d6+3 (6 y 6) y el primer disparo +1d6 (6) = 21, como en la prueba con clics
+    const dano = {crudo: 21, formula: '2d6+3 +1d6 (6)', rolls: [6, 6, 6], mod: 3, reclamado: 'libre', aplicado: false, tiroBase: {total: 15, formula: '2d6+3', rolls: [6, 6], mod: 3}};
+    docs.a = {...base, dano, ataque: {tiro: {dado: '1d6', motivo: 'primer disparo'}, yeta: {tipo: 'enyetar', campo: 'dano', lado: 'atacante', por: 'j1', a: 'r'}}};
+    Math.random = () => 0;   // los tres dados nuevos salen 1
+    const ra = await Duelo.enyetarTirada('a', 'atacante', 'peor', {campo: 'dano', yeta: true});
+    // sin el dado de más (un disparo cualquiera): como siempre
+    docs.b = {...base, dano: {...dano, crudo: 15, formula: '2d6+3', rolls: [6, 6]}, ataque: {yeta: {tipo: 'enyetar', campo: 'dano', lado: 'atacante', por: 'j1', a: 'r'}}};
+    const rb = await Duelo.enyetarTirada('b', 'atacante', 'peor', {campo: 'dano', yeta: true});
+    // el Golpe de suerte de quien dispara: 1, 1 y 6 → los tres de nuevo, salen 6 → 6 + 6 + 3 + 6 = 21, mejor que 11
+    docs.c = {...base, dano: {...dano, crudo: 11, formula: '2d6+3 +1d6 (6)', rolls: [1, 1, 6], tiroBase: {total: 5, formula: '2d6+3', rolls: [1, 1], mod: 3}}, ataque: {tiro: {dado: '1d6'}}};
+    Math.random = () => 0.99;
+    const rc = await Duelo.enyetarTirada('c', 'atacante', 'mejor', {campo: 'dano'});
+    igual([[ra.antes, ra.ahora, ra.dados, ra.rolls, ra.rollsAntes, docs.a.dano.crudo, docs.a.dano.rolls, docs.a.dano.tiroBase.rolls, docs.a.dano.tiroBase.total, docs.a.dano.formula],
+      [rb.ahora, rb.dados, docs.b.dano.rolls], [rc.antes, rc.ahora, docs.c.dano.rolls, docs.c.dano.formula]],
+      [[21, 6, '2d6+1d6', [1, 1, 1], [6, 6, 6], 6, [1, 1, 1], [1, 1], 5, '2d6+3 +1d6 (1) 🐈'],
+        [5, '2d6', [1, 1]], [11, 21, [6, 6, 6], '2d6+3 +1d6 (6) 🍀']]);
+  }finally{ Object.assign(window, {fbDb: antes.fbDb, fbRutaCampana: antes.fbRutaCampana, firebase: antes.firebase}); Math.random = antes.random; }
+}); fbFalsoCola = pp.catch(() => {}); return pp; });
 prueba('efecto de arma con turnos: Sangrado por 2 turnos vence (deja de ser permanente); Veneno 3 stacks = 3 turnos', () => {
   const sp = Duelo.specDeEfecto({nombre: 'Sangrado', turnos: 2}), sv = Duelo.specDeEfecto({nombre: 'Envenenar', stacks: 3});
   const es = EstadosAplicar.componer(sp), ev = EstadosAplicar.componer(sv), ep = EstadosAplicar.componer({nombre: 'Sangrado'});

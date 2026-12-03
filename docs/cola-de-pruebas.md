@@ -4385,10 +4385,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   «Seguir así» (gratis, como el otro). La regla: `NoVisto.espaldaAviso` (comun/no-visto.js) desde `vtt-hexgrid/js/49-darse-vuelta.js`. Dudas: P429.
   Probado con clics en «Prueba · General» (Blanco J1 detrás del Warrior · Hachero: a 3, nada; a 2, «Pasos a tu espalda»; en Sigilo, nada; sale del
   Sigilo ahí, «Alguien apareció a tus espaldas» y se da vuelta). Pruebas en verde.
-- **⬜ en cola — 🔢 Ver el número de una casilla al tocarla** (dueño, 2026-12-03: «al seleccionar el casillero vacío, que muestre el ID y diga las
-  coordenadas»). Cada casilla tiene un número de columna y uno de fila; el 📜 Historial los escribe «12·5» («de 12·5 a 13·5»), pero hoy el mapa no
-  los muestra en ningún lado. Propuesta (falta que el dueño la mire): al hacer clic en una casilla vacía, un cartelito chico al lado que dice
-  «Casilla 12·5», que se va solo.
+- **✅ hecho (2026-12-03) — 🔢 Ver el número de una casilla al tocarla** (dueño, 2026-12-03: «al seleccionar el casillero vacío, que muestre el
+  ID y diga las coordenadas»; después: «arriba dice hexágono vacío, en ese título. ¿No es más fácil?»). El cartel «⬡ Hexágono libre» ya traía los
+  números («15 · 8»); ahora dicen «casilla 15·8», escrito igual que en el 📜 Historial («de 12·5 a 13·5»), con «Columna 15, fila 8» al pasar el
+  mouse (`vtt-hexgrid/js/104-hex-info.js`). Probado: clic en una casilla vacía → «casilla 15·8».
 - **⬜ en cola — ↺ «Reiniciar combate» de GM Tools también cierra los carteles de turno abiertos** (dueño, 2026-11-30, P428: «sí, quiero que lo cierre también»).
 - **⬜ en cola — 🐝 Los estados alterados de una invocación se ven en su tarjeta de la ficha** (dueño, 2026-11-30, P430: «los estados alterados se deben ver en la ficha de la invocación»): la franja de la tarjeta (hoy solo el 😵 Mareo) muestra todos sus estados, con su globo, no solo en «✎ Editar».
 - **⬜ en cola (al final, dueño 2026-11-30) — 📋 Probar lo que esperaba las reglas de Firestore (pegadas por el dueño el 2026-11-30)**: (1) deshacer

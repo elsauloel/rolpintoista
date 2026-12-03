@@ -67,7 +67,7 @@ function hexInfoHtml(d, celda){
   const extra = vacio ? '<span class="hi-cuenta">Nada la afecta</span>'
     : `<span class="hi-cuenta">${n} cosa${n === 1 ? '' : 's'}</span><button type="button" class="hi-toggle" aria-expanded="${hexInfoAbierto}" ` +
       `title="${hexInfoAbierto ? 'Plegar' : 'Ver la descripción'}" aria-label="${hexInfoAbierto ? 'Plegar' : 'Ver la descripción'}">${hexInfoAbierto ? '▾' : '▸'}</button>`;
-  return `<div class="hi-cab"><b>⬡ ${esc(d.titulo)}</b>${extra}<span class="hi-coord">${celda.col} · ${celda.fila}</span>` +
+  return `<div class="hi-cab"><b>⬡ ${esc(d.titulo)}</b>${extra}<span class="hi-coord" title="Columna ${celda.col}, fila ${celda.fila}. El 📜 Historial nombra las casillas así.">casilla ${celda.col}·${celda.fila}</span>` +
     `<button type="button" class="hi-cerrar" title="Cerrar (Esc)" aria-label="Cerrar">✕</button></div>` +
     `${typeof revelarBotonesHex === 'function' ? revelarBotonesHex(d.items) : ''}${!vacio && hexInfoAbierto ? hexInfoLista(d) : ''}`;   // 👁 Revelar / 🙈 Volver a ocultar (js/122): se ven también con el cartel plegado
 }

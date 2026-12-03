@@ -31,6 +31,10 @@ versión parecida en más de una, es candidato a juntar.
   **«✎ Etiquetas» con botoncitos** (2026-11-27, P316): `editarEtiquetas(st, ent)` abre su propia ventana (`#scrim-biblioteca-etiquetas`) con los mismos
   botoncitos que «Subir» (`pintarTags(T)`, compartido): con `opts.filtro.grupos`/`rotulos` (las pasivas) cada familia en su renglón; si no, los menús
   de `opts.grupos`. Un clic de `opts.filtro.clic` que devuelve `'limpiar'` también vacía el buscador (P358).
+- **`director.js`** (`Director`, 2026-12-03, dueño) — 👑 quién es el director del proyecto (el dueño de la Biblioteca), **sin su email escrito en el
+  código** (el repo es público): `director/actual` = {uid} en Firebase, que solo puede leer esa cuenta. `Director.soy()` (lo último que se sabe) y
+  `Director.revisar(u?)` (Promise). Lo usan `biblioteca.js`, `aviso-propuestas.js`, `items-subidos.js` y `datos/auditoria.html`; las reglas
+  (`esDuenoProyecto`) leen el mismo documento. Se carga antes que ellos (inicio, mapa, ficha, GM Tools, tiendas, auditoría).
 - **`creeps-base.js`** — `CREEPS_BASE`: 173 creeps (60 por escenario + 20 goblins + 14 kobolds + 15 hombres cabra + 20 debuffers + 30 humanos + tramperos/sigilosos, a auditar), en la biblioteca de creeps de gm-tools.
 - **`pasivas.js`** — `PASIVAS_BASE`: catálogo base de pasivas de Job (bonos a stats con escalones y regeneración de HP). La ficha lo ofrece en "+ Pasiva → catálogo"; se suma a las aprobadas desde Firebase (`biblioteca_pasivas`).
   **🏷 Etiquetas y filtros** (2026-11-24, `docs/etiquetas-pasivas.md`): `FiltroPasivas` — tres familias (`GRUPOS`: 🎭 Rol = las 7 clases + `cualquiera`,

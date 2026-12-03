@@ -1166,8 +1166,17 @@ service cloud.firestore {
     // solo su autor y el dueño, que las audita y las pasa a la oficial.
     // (Que solo los GM la vean es visual: las reglas no saben si alguien es
     // GM de alguna partida.)
+    // 👑 El dueño del proyecto (el director; 2026-12-03, dueño: sin su email escrito acá, que el repo es público): la cuenta
+    // cuyo uid está en `director/actual` (comun/director.js). Ese documento se crea una sola vez, con la propia cuenta del
+    // director, y desde el juego no se puede cambiar ni borrar (solo desde la consola de Firebase).
     function esDuenoProyecto() {
-      return verificado() && request.auth.token.email == 'rolpintoista@gmail.com';
+      return verificado() && exists(/databases/$(database)/documents/director/actual)
+        && get(/databases/$(database)/documents/director/actual).data.uid == request.auth.uid;
+    }
+    match /director/actual {
+      allow get: if verificado() && resource.data.uid == request.auth.uid;
+      allow create: if verificado() && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
     }
     // Subida unificada (2026-09-29, docs/plan-subida-unificada.md paso 1): lo que sube CUALQUIER cuenta confirmada va
     // directo a `biblioteca_<tipo>` (disponible al instante para todos) con `auditado: false`; solo el dueño lo pasa a

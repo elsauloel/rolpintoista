@@ -112,7 +112,8 @@ ins{background:rgba(168,194,86,.26);color:#D6EE9C;text-decoration:none;border-ra
 <script src="../comun/sesion.js"></script>
 <script src="../comun/menu-sitio.js?v=20261031home"></script>
 <script src="../comun/plantillas.js?v=20261127detalle"></script>
-<script src="../comun/biblioteca.js?v=20261130orden"></script>
+<script src="../comun/director.js?v=20261203director"></script>   <!-- 👑 el director del proyecto, sin su email en el código (2026-12-03) -->
+<script src="../comun/biblioteca.js?v=20261203director"></script>
 <script src="../comun/catalogo.js?v=20261202polilla"></script>
 <script src="../comun/skills-clase.js?v=20261202summoner3"></script>
 <script src="../comun/pasivas.js?v=20261202copias"></script>
@@ -125,7 +126,7 @@ ins{background:rgba(168,194,86,.26);color:#D6EE9C;text-decoration:none;border-ra
    AUDITORÍA DE LO SUBIDO — la pantalla única del paso 6 de docs/plan-subida-unificada.md (2026-09-29).
    Lee de la biblioteca compartida (comun/biblioteca.js) todo lo que subió el grupo, de todos los tipos, y deja verlo,
    compararlo con el original que corrige (el de fábrica, de los archivos de comun/, o una entrada vieja) y —solo el dueño
-   (BIBLIOTECA_DUENO_EMAIL)— editarlo, marcarlo auditado o descartarlo. El autor también puede descartar lo suyo mientras
+   (el director, comun/director.js)— editarlo, marcarlo auditado o descartarlo. El autor también puede descartar lo suyo mientras
    siga sin auditar (lo mismo que dejan las reglas de Firestore). Entra con la cuenta, sin elegir partida, como
    preguntas-diseno/preguntas.html. Las propuestas del camino viejo (propuestas_<tipo>) se muestran al dueño aparte.
    ========================================================= */
@@ -425,7 +426,8 @@ $('#btn-google').onclick = async () => {
     const ok = fbCuentaConfirmada(u);
     $('#login-box').hidden = ok; $('#main').hidden = !ok;
     $('#btn-salir').hidden = !ok; $('#btn-recargar').hidden = !ok;
-    $('#quien').textContent = ok ? (u.displayName || u.email || '') + (Biblioteca.esDueno() ? ' · dueño' : '') : '';
+    $('#quien').textContent = ok ? (u.displayName || u.email || '') : '';
+    if(ok && typeof Director !== 'undefined') Director.revisar(u).then(si => { if(si && fbUsuario === u) $('#quien').textContent += ' · dueño'; });   // 👑
     if(ok && !cargado){ cargado = true; cargar(); }
   });
 })();

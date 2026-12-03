@@ -5,7 +5,7 @@
 
    Firestore (fuera de las campañas):
    - biblioteca_<tipo>/{id}  → la oficial. La lee cualquier cuenta
-     confirmada; solo el dueño del proyecto (BIBLIOTECA_DUENO_EMAIL)
+     confirmada; solo el dueño del proyecto (el director: comun/director.js)
      escribe.
    - propuestas_<tipo>/{id}  → el camino VIEJO (hasta 2026-09-29): lo que
      mandaba un no-dueño quedaba ahí hasta que el dueño lo aprobaba. Se sigue
@@ -34,7 +34,7 @@
    Reglas: firebase/firestore.rules. Ver docs/workflow-firebase.md.
    ========================================================= */
 
-const BIBLIOTECA_DUENO_EMAIL = 'rolpintoista@gmail.com';
+// 👑 El dueño del proyecto (el director): comun/director.js (2026-12-03: ya no por su email escrito acá).
 
 const Biblioteca = (() => {
   const esc = s => String(s ?? '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
@@ -52,7 +52,8 @@ const Biblioteca = (() => {
 
   const estado = {};   // tipo -> {oficial, propuestas, vista, filtros:Set, texto, opts}
 
-  const esDueno = () => !!(fbUsuario && fbUsuario.email === BIBLIOTECA_DUENO_EMAIL && fbUsuario.emailVerified);
+  const esDueno = () => typeof Director !== 'undefined' && Director.soy();
+  const revisarDueno = () => typeof Director !== 'undefined' ? Director.revisar() : Promise.resolve(false);
   const hayMesa = () => !!(fbDb && fbUsuario);
 
   function limpiarEtiquetas(txt){
@@ -113,6 +114,7 @@ const Biblioteca = (() => {
   async function cargar(tipo, forzar){
     const st = estado[tipo];
     if(!forzar && st.oficial) return;
+    await revisarDueno();   // 👑 (comun/director.js)
     const base = entradasBase(st.opts);
     if(!hayMesa()){ st.oficial = base; st.propuestas = []; return; }
     try{
@@ -815,7 +817,7 @@ const Biblioteca = (() => {
     });
   }
   // Las propuestas del camino viejo (propuestas_<tipo>), que solo ve el dueño.
-  async function propuestasViejas(tipo){ return esDueno() ? leer(`propuestas_${tipo}`).catch(() => []) : []; }
+  async function propuestasViejas(tipo){ await revisarDueno(); return esDueno() ? leer(`propuestas_${tipo}`).catch(() => []) : []; }
   async function aprobarPropuesta(tipo, ent){
     const batch = fbDb.batch();
     batch.set(fbDb.collection(`biblioteca_${tipo}`).doc(ent.id), {

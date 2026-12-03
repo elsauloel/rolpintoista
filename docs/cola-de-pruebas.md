@@ -4736,6 +4736,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   entrar se leen una vez los que quedaron fuera de los últimos 20. Probado con clics: dos avisos con `espera: seq` (como el Meteoro mientras cae), el GM
   recarga (siguen esperando, sin cartel), se suelta la secuencia de uno → la pregunta sale al segundo.
   **Paso 4: el tope ✅**: el otro aviso, que nunca se suelta (y con la recarga en el medio), sale solo a los 331 s (el tope es 330).
+- **⬜ en cola — 🆙 Diseñar el nivel 2 de las skills de clase** (dueño, 2026-12-03: «anotá en cola diseñar lvl2 de skills de clase»). Es diseño: el detalle y lo que se vaya decidiendo, en `docs/lista-de-diseno.md` («🆙 Diseñar el nivel 2 de las skills de clase», anotado ahí el 2026-12-02).
 ## En cola
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).

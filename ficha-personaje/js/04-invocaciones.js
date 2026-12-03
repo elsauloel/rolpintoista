@@ -197,12 +197,28 @@ function renderInvocaciones(){
 /* 😵 El Mareo de invocación se ve en la tarjeta (P332, dueño, 2026-11-24; 2026-11-30): mientras lo tenga, una franja con el estado y su explicación
    breve (EstadoCorto.texto, la misma línea que el globo del iconito en el mapa). Se va sola cuando el mapa le saca el estado (P327). */
 function invMareoBarHtml(inv){
-  const e = (inv.estados || []).find(x => x && x.activo !== false && (x.mareado || String(x.nombre || '').trim() === 'Mareo de invocación'));
+  const e = (inv.estados || []).find(x => x && x.activo !== false && invEsMareo(x));
   if(!e) return '';
   let txt = '';
   try{ txt = typeof EstadoCorto !== 'undefined' ? EstadoCorto.texto(e) : ''; }catch(err){ txt = ''; }
   if(!txt) txt = `${e.nombre || 'Mareo de invocación'} · Recién llega: no actúa en su primer turno (reacciona igual)`;
   return `<div class="inv-dormida-bar inv-mareo-bar" title="${esc(e.detalle || '')}"><span>😵 ${esc(txt)}</span></div>`;
+}
+
+/* 🐝 Todos sus estados en la tarjeta (dueño, 2026-11-30, P430: «los estados alterados se deben ver en la ficha de la invocación»; hecho 2026-12-03).
+   Debajo de la franja del Mareo (que sigue aparte, con su explicación), una fila con cada estado activo: el nombre (con los stacks o el sobrepeso) y
+   lo que le queda; al pasar el mouse, el globo con lo que hace (EstadoCorto, la misma línea que el iconito del mapa). Antes solo se veían en «✎ Editar». */
+const invEsMareo = x => !!x && (x.mareado || String(x.nombre || '').trim() === 'Mareo de invocación');
+function invEstadosBarHtml(inv){
+  const es = (inv.estados || []).filter(x => x && x.activo !== false && String(x.nombre || '').trim() && !invEsMareo(x));
+  if(!es.length) return '';
+  const chip = e => {
+    let g = {titulo: String(e.nombre), efecto: '', dura: ''};
+    try{ if(typeof EstadoCorto !== 'undefined') g = EstadoCorto.globo(e); }catch(err){}
+    const globo = [g.titulo, g.efecto, g.dura].filter(Boolean).join('\n');
+    return `<span class="inv-estado-chip" title="${esc(globo)}">${esc(g.titulo)}${g.dura ? `<small> · ${esc(g.dura)}</small>` : ''}</span>`;
+  };
+  return `<div class="inv-estados-bar" title="Sus estados. Pasá el mouse por cada uno para ver qué hace.">${es.map(chip).join('')}</div>`;
 }
 
 function invCardHtml(inv){
@@ -227,6 +243,7 @@ function invCardHtml(inv){
       </span>
     </div>` : ''}
     ${!dormida ? invMareoBarHtml(inv) : ''}
+    ${!dormida ? invEstadosBarHtml(inv) : ''}
     <div class="inv-imgwrap">
       <button type="button" class="inv-imgpick" data-invimg="${inv.id}">
         ${inv.imagen ? `<img src="${inv.imagen}" alt="">` : `<span class="inv-imgempty">+<small>Imagen</small></span>`}

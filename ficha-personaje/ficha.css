@@ -689,6 +689,9 @@ body:has(#scrim-presets.open) #scrim-view{z-index:65}
 .inv-card{border:1px solid var(--line);background:var(--panel2);display:flex;flex-direction:column;border-top:3px solid var(--accent,var(--copper))}
 .inv-card.inv-dormida{border-top-color:var(--line);opacity:.72}
 .inv-card.inv-dormida .inv-cbody{opacity:.55;pointer-events:none;filter:grayscale(.4)}
+.inv-estados-bar{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px;border-bottom:1px solid var(--line)}
+.inv-estado-chip{font-size:11px;line-height:1.3;padding:2px 7px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:help}
+.inv-estado-chip small{color:var(--muted);font-size:10px}
 .inv-dormida-bar{
   display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px;background:rgba(0,0,0,.35);
   border-bottom:1px solid var(--line-soft);font-family:"Space Mono",monospace;font-size:10px;color:var(--muted)

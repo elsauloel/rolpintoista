@@ -4395,7 +4395,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   orden ni el modo del mapa. `reiniciarCerrarIniciosTurno` (gm-toolset/js/07), js/16, `OrdenTurnos.INICIO_AVISO`. **Probado con clics** (GM y J1,
   «Prueba · General»): J1 con su ventana abierta, el GM tocó ↺ Reiniciar combate en GM Tools → a J1 se le cerró a los pocos segundos con ese aviso;
   sin errores; el mapa quedó igual.
-- **⬜ en cola — 🐝 Los estados alterados de una invocación se ven en su tarjeta de la ficha** (dueño, 2026-11-30, P430: «los estados alterados se deben ver en la ficha de la invocación»): la franja de la tarjeta (hoy solo el 😵 Mareo) muestra todos sus estados, con su globo, no solo en «✎ Editar».
+- **✅ hecho (2026-12-03: una fila con cada estado activo debajo de la franja del Mareo —nombre, stacks y lo que le queda—, con el globo al pasar el mouse; `invEstadosBarHtml`, ficha-personaje/js/04; probado en la ficha de J1 con una invocación de muestra, sin guardar nada) — 🐝 Los estados alterados de una invocación se ven en su tarjeta de la ficha** (dueño, 2026-11-30, P430: «los estados alterados se deben ver en la ficha de la invocación»): la franja de la tarjeta (hoy solo el 😵 Mareo) muestra todos sus estados, con su globo, no solo en «✎ Editar».
 - **⬜ en cola (al final, dueño 2026-11-30) — 📋 Probar lo que esperaba las reglas de Firestore (pegadas por el dueño el 2026-11-30)**: (1) deshacer
   un duelo tacha la línea vieja de la Mesa (Enyetar B, campo `deshecha`); (2) el relojito ⏳ que cuenta por el turno de un token (`relojModo`/`relojDe`):
   una forma de un jugador con 1 y 2 turnos en su turno, y una del GM «por el turno de» un creep; (3) los mensajes: ponerle nombre a un chat de grupo,

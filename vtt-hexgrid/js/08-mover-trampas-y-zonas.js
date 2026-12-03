@@ -1199,8 +1199,13 @@ async function zonaResolverBannerBase(){
   const finTurno = !el.terrenoFuego && el.venceMant === Math.round(num(mantenimientoNumero));   // (🔥 el terreno incendiado no se guarda como zona: no anota nada)   // su último Mantenimiento: anota que ya lo resolvió (js/07, zonaEsperaSuFin)
   if((el.zonaEstado && !resistio) || el.trampa || finTurno){   // la de una trampa: resista o no, ya le tocó en esta ronda
     const claves = [...((el.zonaEstado && !resistio) || el.trampa ? [zonaClave(el, t)] : []), ...(finTurno ? [zonaIdDe(t) + '@fin'] : [])];
-    try{ await coleccionElementos().doc(elId).update({zonaResueltos: firebase.firestore.FieldValue.arrayUnion(...claves)}); }
-    catch(err){ console.error('No se pudo anotar zonaResueltos:', err); }
+    // 🔑 (2026-12-03, probando una zona de piso con estado: dos pasos adentro) De a una y solo las que faltan: las reglas dejan a un jugador sumar
+    // UNA por vez (la lista crece en 1); repetir una que ya estaba (el segundo paso) no la hacía crecer y fallaba con «Missing permissions».
+    const ya = new Set(((elementos.get(elId) || el).zonaResueltos) || []);
+    for(const k of claves.filter(k => !ya.has(k))){
+      try{ await coleccionElementos().doc(elId).update({zonaResueltos: firebase.firestore.FieldValue.arrayUnion(k)}); }
+      catch(err){ console.error('No se pudo anotar zonaResueltos:', err); }
+    }
   }
   zonaInicioToca.delete(zonaInicioClave(el, t));   // 💤 (P295) ya le tocó al empezar su turno
   // 🔥 (P297) el número de su resistencia, solo para su bando: en el cartel de esta pantalla si es de su bando; en el momento (lo ven todos), nunca.

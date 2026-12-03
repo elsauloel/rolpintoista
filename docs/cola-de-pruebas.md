@@ -4645,10 +4645,19 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   de fuego directo (30 → 24) y queda el piso ardiendo; al pasar de ronda, a J2 le sale el cartel «le entra 1d6 de daño… lo tira GM», el GM tira y
   entra con la Defensa especial y la resistencia (24 → 22). Sin errores. Notas: el Veneno pega apenas entra (−3 con 3 stacks), como dice
   `comun/CLAUDE.md` («lo que se dispara pega al aplicarse»). No se probó un escondido adentro de la Nube de la clase (el renglón pedía una u otra).
-- **⬜ en cola — Probar: 🔥 el terreno incendiado y las zonas del asistente sin orden de turnos, y una zona del asistente con estado** (2026-11-25):
+- **✅ hecho, con un arreglo (2026-12-03) — Probar: 🔥 el terreno incendiado y las zonas del asistente sin orden de turnos, y una zona del asistente con estado** (2026-11-25):
   sin orden (narrativo) tienen que pegar al pasar de ronda; una zona del asistente solo de piso con un estado y resistencia (una tirada al entrar
   aunque dé varios pasos; el daño, una vez por paso); una que «solo importa moverse» (sin el golpe al empezar el turno); que quien levita cruce las
   Brasas sin que le peguen. Con clics se probó todo con orden de turnos y daño sin estado.
+  **Visto con clics en «Prueba · General»** (modo narrativo, sin orden de turnos; GM, Jugador 1 y Jugador 2; las zonas, del asistente del GM, y un
+  terreno incendiado de los viejos). (1) **Brasas** (de piso, 1d4 de fuego): la Abeja de prueba (vuela y levita) la cruza de punta a punta y no le
+  pasa nada. (2) **Una zona de piso con estado y resistencia** (Lento 2 turnos, Agilidad contra 5, 1d4): Blanco J1 entra y da dos pasos adentro: una
+  sola tirada de Agilidad; si no resiste, el daño una vez por paso (dos 1d4) y el Lento; si resiste, nada en ninguno de los dos pasos. Al ⟳ pasar
+  de ronda, otra tirada y, si no resiste, el daño y el Lento otra vez. (3) **Una de «solo importa moverse»** puesta bajo Blanco J2: al pasar de ronda,
+  nada. (4) **El terreno incendiado** en la misma casilla de J2: al pasar de ronda, «le entra 3 de daño de fuego» (50 → 47) y la línea en la Mesa.
+  **El arreglo:** al dar el segundo paso, la pantalla del jugador volvía a anotar en la zona que ya lo había resuelto y las reglas lo rechazaban
+  («No se pudo anotar zonaResueltos: Missing or insufficient permissions» en la consola; no cambiaba nada del juego). Ahora anota solo lo que falta,
+  de a uno (`zonaResolverBanner`, js/08). Con el arreglo, sin errores.
 - **⬜ en cola — Probar: 💤 el Gas adormecedor y el Gas somnífero con lo que no se probó con clics** (2026-11-25): sin orden de turnos (narrativo:
   tienen que pegar al pasar de ronda), el **Gas somnífero** (Exhausto, Res.CC contra 9, se dispara solo en el centro), un **creep** adentro (el
   cartel de siempre en la pantalla del GM, no un renglón), alguien que **entra** a la nube ya puesta y se mueve adentro (una sola vez por ronda), y

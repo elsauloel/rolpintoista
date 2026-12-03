@@ -89,6 +89,11 @@ function superficieDibujar(el, celdas, z){
     napalmDibujar(celdas, z);
     return {anima: typeof pedirAnimacionLenta === 'function' ? (pedirAnimacionLenta(), false) : true, sinBorde: true, fuego: true};
   }
+  if(esAceite(el)){   // 🛢 el charco de aceite (P447)
+    if(!zonaEnPantalla(zonaForma(celdas))) return {anima: false, sinBorde: true};
+    aceiteDibujar(celdas, z);
+    return {anima: zonaQuieta() ? false : typeof pedirAnimacionLenta === 'function' ? (pedirAnimacionLenta(), false) : true, sinBorde: true};
+  }
   if(nube || (esFuego(el) && !esLava(el))){
     if(!zonaEnPantalla(zonaForma(celdas))) return {anima: false, sinBorde: true, fuego: !nube};
     const lento = () => { if(typeof pedirAnimacionLenta === 'function') pedirAnimacionLenta(); else return true; return false; };
@@ -663,7 +668,8 @@ const FUEGO_BORDE = 'rgb(255,160,50)';
    sea más ondulada, como el charco de agua, pero el efecto sea como de fuego, como si fuera un charco de un líquido prendido fuego»). La orilla es la
    del charco (aguaForma, con la onda que corre, más lenta: es espeso); adentro, el líquido naranja oscuro con los focos y las chispas del fuego y
    ondas que brillan; por la orilla ondulada, el anillo naranja y las lengüetas de llama del fuego, que siguen la onda. */
-function esNapalm(el){ return !!(el && el.zona && /napalm/i.test(String(el.zonaNombre || el.trampaNombre || '')) && esFuego(el)); }
+// 🛢🔥 (P447, 2026-12-03) El aceite encendido se ve igual que el napalm.
+function esNapalm(el){ return !!(el && el.zona && /napalm|aceite encendido/i.test(String(el.zonaNombre || el.trampaNombre || '')) && esFuego(el)); }
 function napalmDibujar(celdas, z){
   const forma = aguaForma(celdas), quieto = zonaQuieta(), t = quieto ? 0 : performance.now() / 1000, amp = HEX * 0.06, fase = t * 0.9;
   const k = Math.max(0.85, Math.min(1.35, Math.sqrt(z)));
@@ -732,6 +738,97 @@ function napalmDibujar(celdas, z){
   ctx.fillStyle = 'rgba(255,112,26,.92)'; ctx.fill(cuerpo);
   ctx.fillStyle = 'rgba(255,226,102,.92)'; ctx.fill(punta);
   ctx.restore();
+}
+/* 🛢 El charco de aceite (P447, dueño, 2026-12-03: «me gusta la A, el charco… el reflejo tornasolado, en lugar de ser recto, curvo, como las manchas
+   arcoíris de una mancha de aceite, onduladas con la misma forma del agua… los bordes bien curvos y ondulados, con curvas grandes, no pequeñas: la
+   sensación de un líquido espeso y denso»). La Varita del aceite, el Aceite de la Varita gemela y la trampa Aceite resbaladizo. La orilla es la del
+   charco (aguaForma) alisada mucho más, con 2 a 4 lóbulos grandes y redondos, y quieta (es espeso). Adentro, oscuro casi negro, con franjas de
+   colores que siguen la forma del charco hacia el centro, más fuertes en algunas partes (un degradé que gira despacio) y que se corren muy despacio. */
+function esAceite(el){
+  if(!el || !el.zona || esFuego(el)) return false;
+  return superficieDe(el) === 'aceite' || /aceite/i.test(String(el.zonaNombre || el.trampaNombre || ''));
+}
+const aceiteFormas = new Map();
+function aceiteForma(celdas){
+  const clave = celdas.map(c => c.col + ',' + c.fila).sort().join(';');
+  const ya = aceiteFormas.get(clave); if(ya) return ya;
+  const area = q => q.reduce((a, p, k) => { const b = q[(k + 1) % q.length]; return a + p[0] * b[1] - b[0] * p[1]; }, 0) / 2;
+  const lazos = aguaForma(celdas).lazos.map(L => {
+    const N = L.pts.length, pts = L.pts.map(p => p.slice()), a0 = area(pts);
+    // Alisada mucho (se van las ondas chicas del agua) y devuelta a su tamaño.
+    if(N >= 6) for(let it = 0; it < 60; it++){ const ant = pts.map(p => p.slice()); for(let k = 0; k < N; k++){ const a = ant[(k - 1 + N) % N], b = ant[(k + 1) % N], p = ant[k]; pts[k] = [p[0] + 0.5 * ((a[0] + b[0]) / 2 - p[0]), p[1] + 0.5 * ((a[1] + b[1]) / 2 - p[1])]; } }
+    const a1 = area(pts), cx = pts.reduce((a, p) => a + p[0], 0) / N, cy = pts.reduce((a, p) => a + p[1], 0) / N;
+    if(a1 && a0 / a1 > 0){ const f = Math.sqrt(a0 / a1); pts.forEach(p => { p[0] = cx + (p[0] - cx) * f; p[1] = cy + (p[1] - cy) * f; }); }
+    const normales = () => pts.map((p, k) => { const a = pts[(k - 1 + N) % N], b = pts[(k + 1) % N]; let x = b[1] - a[1], y = -(b[0] - a[0]); const n = Math.hypot(x, y) || 1; return [x / n, y / n]; });
+    let nor = normales();
+    const haciaAfuera = () => { if(nor.reduce((s, n, k) => s + n[0] * (pts[k][0] - cx) + n[1] * (pts[k][1] - cy), 0) < 0) nor.forEach(n => { n[0] = -n[0]; n[1] = -n[1]; }); };
+    haciaAfuera();
+    let largo = 0; const s = pts.map((p, k) => { const v = largo; const b = pts[(k + 1) % N]; largo += Math.hypot(b[0] - p[0], b[1] - p[1]); return v; });
+    // Los lóbulos grandes (distintos en cada charco: salen de su posición).
+    const c0 = celdas[0] || {col: 0, fila: 0}, az = q => superficieAzar(c0.col, c0.fila, 300 + q);
+    const k1 = Math.max(2, Math.round(largo / (HEX * 5))), f1 = az(1) * 6.28, f2 = az(2) * 6.28, f3 = az(3) * 6.28, amp = Math.min(HEX * 0.3, largo * 0.025);
+    pts.forEach((p, k) => { const u = s[k] / largo, o = amp * Math.sin(Math.PI * 2 * k1 * u + f1) + amp * (0.5 + 0.4 * az(4)) * Math.sin(Math.PI * 2 * (k1 + 1) * u + f2) + amp * 0.6 * Math.sin(Math.PI * 2 * Math.max(1, k1 - 1) * u + f3); p[0] += nor[k][0] * o; p[1] += nor[k][1] * o; });
+    nor = normales(); haciaAfuera();
+    let rmax = 0; pts.forEach(p => { rmax = Math.max(rmax, Math.hypot(p[0] - cx, p[1] - cy)); });
+    return {pts, nor, s, largo, cx, cy, rmax};
+  });
+  if(aceiteFormas.size > 60) aceiteFormas.clear();
+  const forma = {lazos}; aceiteFormas.set(clave, forma); return forma;
+}
+// La orilla (o una línea corrida `adentro`).
+function aceiteOrilla(forma, adentro){
+  ctx.beginPath();
+  forma.lazos.forEach(L => { L.pts.forEach((p, k) => { const n = L.nor[k], x = p[0] - n[0] * adentro, y = p[1] - n[1] * adentro; if(k) ctx.lineTo(x, y); else ctx.moveTo(x, y); }); ctx.closePath(); });
+}
+// Una franja: la orilla achicada hacia el centro (f = 1 es la orilla), con un vaivén ancho y lento.
+function aceiteFranja(L, f, ond, fase, semilla){
+  ctx.beginPath();
+  const N = L.pts.length;
+  for(let k = 0; k <= N; k++){
+    const i = k % N, p = L.pts[i], u = L.s[i] / L.largo, dx = p[0] - L.cx, dy = p[1] - L.cy, r = Math.hypot(dx, dy) || 1;
+    const w = ond * (Math.sin(Math.PI * 4 * u + fase + semilla) + 0.6 * Math.sin(Math.PI * 6 * u - fase * 0.7 + semilla * 2));
+    const x = L.cx + dx * f + dx / r * w, y = L.cy + dy * f + dy / r * w;
+    if(!k) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+}
+const ACEITE_IRIS = [[150, 70, 210], [60, 110, 230], [40, 190, 210], [70, 200, 110], [230, 200, 60], [230, 120, 60], [210, 60, 150]];
+function aceiteDibujar(celdas, z){
+  const forma = aceiteForma(celdas), t = zonaQuieta() ? 0 : performance.now() / 1000, fase = t * 0.25;
+  const c0 = celdas[0] || {col: 0, fila: 0}, giro0 = superficieAzar(c0.col, c0.fila, 320) * 6.28;
+  ctx.save();
+  aceiteOrilla(forma, 0);
+  ctx.fillStyle = 'rgba(34,26,16,.9)'; ctx.fill();   // el aceite: oscuro, casi negro
+  ctx.clip();
+  ctx.globalCompositeOperation = 'screen'; ctx.lineJoin = 'round';
+  const paso = HEX * 0.3;
+  forma.lazos.forEach(L => {
+    const n = Math.ceil(L.rmax * 0.85 / paso);
+    for(let i = 1; i < n; i++){
+      const c = ACEITE_IRIS[(i + Math.floor(superficieAzar(i, 1, 310) * 2)) % ACEITE_IRIS.length], a = 0.62 * (1 - 0.5 * i / n);
+      const cg = ctx.createConicGradient(fase * 0.6 + i * 0.5 + giro0, L.cx, L.cy);
+      [[0, 0], [0.12, 1], [0.3, 0.15], [0.45, 0], [0.6, 0.8], [0.78, 0.1], [1, 0]].forEach(([q, v]) => cg.addColorStop(q, `rgba(${c[0]},${c[1]},${c[2]},${(a * v).toFixed(3)})`));
+      aceiteFranja(L, 1 - (i * paso + Math.sin(fase + i) * HEX * 0.05) / L.rmax, HEX * 0.1 * (1 - i / n), fase, i * 0.9);
+      ctx.strokeStyle = cg;
+      // El borde suave de la franja, sin desenfoque (que es caro en cada cuadro): la misma línea tres veces, cada vez más finita.
+      ctx.globalAlpha = 0.35; ctx.lineWidth = paso * 1.05; ctx.stroke();
+      ctx.globalAlpha = 0.5; ctx.lineWidth = paso * 0.7; ctx.stroke();
+      ctx.globalAlpha = 0.6; ctx.lineWidth = paso * 0.38; ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+  });
+  ctx.globalCompositeOperation = 'source-over';
+  forma.lazos.forEach(L => {   // un brillo blanco suave, como el reflejo del cielo
+    const x = L.cx - HEX * 0.6, y = L.cy - HEX * 0.7, g = ctx.createRadialGradient(x, y, 0, x, y, HEX * 1.3);
+    g.addColorStop(0, 'rgba(255,250,235,.16)'); g.addColorStop(1, 'rgba(255,250,235,0)'); ctx.fillStyle = g; ctx.fillRect(L.cx - L.rmax, L.cy - L.rmax, L.rmax * 2, L.rmax * 2);
+  });
+  ctx.restore();
+  // La orilla: gruesa y oscura, con un filo de luz.
+  ctx.save(); ctx.lineJoin = 'round';
+  aceiteOrilla(forma, 0); ctx.lineWidth = 3 / z; ctx.strokeStyle = 'rgba(20,14,6,.85)'; ctx.stroke();
+  aceiteOrilla(forma, HEX * 0.05); ctx.lineWidth = 1.2 / z; ctx.strokeStyle = 'rgba(255,230,170,.35)'; ctx.stroke();
+  ctx.restore();
+  bordeHexPunteado(celdas, z, 'rgba(230,210,160,.45)');   // qué casillas resbalan, exactas
 }
 function esLava(el){ return !!(el && el.zona && /lava/i.test(String(el.zonaNombre || '')) && esFuego(el)); }
 // La orilla de la forma (o una línea corrida `adentro` hacia la lava), en el contexto `g`, sin onda (la lava es espesa: no ondula).
@@ -1069,6 +1166,40 @@ function esFuego(el){
   if(el.zona && el.trampa){ try{ return (JSON.parse(el.trampaEstado || '{}') || {}).elemento === 'fuego'; }catch(err){} }   // la zona que deja una trampa de fuego (la Mina napalm)
   return false;
 }
+/* 🛢🔥 El fuego prende el aceite (P447, dueño, 2026-12-03: «el aceite lo toca el fuego, se convierte en un charco de aceite encendido y el efecto tiene
+   que ser exactamente el mismo que el napalm… la duración va a ser la que tenga la mancha al momento de encenderse»). Si una zona de fuego toca
+   aunque sea una casilla del charco, se prende entero: deja de hacer resbalar y pasa a quemar como el piso de la Mina napalm (1d6 de fuego al entrar,
+   por cada paso adentro y al empezar el turno adentro; lo frenan la Defensa especial, la resistencia al fuego y la Suela gruesa). Se pone una
+   zona encendida en las mismas casillas, con los turnos que le quedaban y quien la tiró, en lugar de la de aceite. Lo hace la pantalla del GM, como
+   el fuego que seca el agua. */
+const aceitePrendiendo = new Set();
+async function aceiteRevisarFuego(){
+  if(!soyGM || !elementos || !elementos.size) return;
+  const fuego = new Set();
+  elementos.forEach(el => { if(esFuego(el)) celdasDeElemento(el).forEach(c => fuego.add(c.col + ',' + c.fila)); });
+  if(!fuego.size) return;
+  for(const [id, el] of [...elementos.entries()]){
+    if(!esAceite(el) || aceitePrendiendo.has(id)) continue;
+    if(!celdasDeElemento(el).some(c => fuego.has(c.col + ',' + c.fila))) continue;
+    aceitePrendiendo.add(id);
+    try{
+      // Las reglas no dejan cambiarle el nombre ni el efecto a una zona que ya existe: se crea la encendida en las mismas casillas (con los
+      // turnos que le quedaban y su mismo dueño de turnos) y se borra la de aceite, como el charco que se seca.
+      const cs = celdasDeElemento(el), c0 = cs[0], k0 = hexACubo(c0);
+      const datos = {...elementoComoDatos(el), origen: {col: c0.col, fila: c0.fila}, rotacion: 0,
+        celdas: cs.flatMap(c => { const k = hexACubo(c); return [k.q - k0.q, k.r - k0.r]; }),
+        zonaNombre: 'Aceite encendido', color: '#E0612A', alfa: 45, zonaDano: '1d6', zonaDanoTipo: 'fuego', zonaEnMantenimiento: el.zonaEnMantenimiento !== false,
+        zonaEstado: JSON.stringify({altura: 'piso', alEmpezar: true, porPaso: true}), creado: firebase.firestore.FieldValue.serverTimestamp()};
+      ['turnos', 'venceMant', 'relojModo', 'relojDe'].forEach(k => { if(el[k] !== undefined && el[k] !== null) datos[k] = el[k]; });
+      if(el.zonaAmiga) datos.zonaAmiga = true;
+      await coleccionElementos().add(datos);
+      await borrarElemento(id);
+      momentoAbrir({tipo: 'zona-renueva', icono: '🔥', titulo: 'El fuego prende el aceite', estado: 'listo',
+        resultado: 'El charco de aceite se prendió fuego: ahora quema como el napalm (1d6 de fuego al entrar, por cada paso adentro y al empezar el turno adentro) hasta que se termine.', datos: {}});
+    }catch(err){ console.error('No se pudo prender el aceite:', err); }
+    finally{ setTimeout(() => aceitePrendiendo.delete(id), 4000); }
+  }
+}
 async function aguaRevisarFuego(){
   if(!soyGM || !elementos || !elementos.size) return;
   const fuego = new Set();
@@ -1144,7 +1275,7 @@ async function aguaFusionar(){
     finally{ setTimeout(() => g.forEach(x => aguaFusionando.delete(x.id)), 4000); }
   }
 }
-setInterval(() => { aguaRevisarFuego().then(() => aguaRevisarFusion()).catch(err => console.error(err)); }, 1500);
+setInterval(() => { aguaRevisarFuego().then(() => aceiteRevisarFuego()).then(() => aguaRevisarFusion()).catch(err => console.error(err)); }, 1500);
 /* ⚡💧 El rayo corre por el agua (dueño, 2026-10-17: «si hay dos personajes parados en el mismo charco y a uno le pega un efecto eléctrico, el
    mismo golpe se transmite por el agua al otro personaje, independientemente de si salta o no el Relámpago»). Lo llama el duelo (js/13) en la
    pantalla que aplica el daño (el GM): a cada uno de los otros que están en ese charco (sin levitar ni volar) le llega el mismo golpe —×1,5

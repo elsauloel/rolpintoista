@@ -4497,7 +4497,7 @@ en la Mesa se ve «2d6+2d6 [6, 6, 1, 1]», sin el dado de más. Lo mismo pasa co
 los del arma, para el Enyetar y el Golpe de suerte; la fórmula muestra el dado nuevo y la Mesa, los tres. Prueba automática «🏹 P446» y con clics:
 21 → 6 (1, 1 y 1).
 
-### P447 — 🛢 Cómo se ve la mancha de aceite en el mapa (2026-12-03, la cola: «Revisar la mancha de aceite»)
+### ✅ P447 — 🛢 Cómo se ve la mancha de aceite en el mapa (2026-12-03, la cola: «Revisar la mancha de aceite»)
 Lo que deja aceite en el suelo: la **Varita del aceite**, el modo «Aceite» de la **Varita gemela** (una zona de 7 casillas, 2 turnos: Res.CC contra el
 Ef.Esp de quien la usa, si pierde queda Sentado) y la trampa **Aceite resbaladizo** (flor de 7, deja una zona 3 turnos: Agilidad contra 7 o Sentado).
 **Hoy:** la de las varitas sale **verde** (el color que el mapa le pone a toda zona con un estado: el mismo del veneno y de la Nube tóxica); la de la
@@ -4519,3 +4519,5 @@ arde sigue haciendo resbalar; qué lo prende (Claude propone: cualquier fuego qu
 **✅ Confirmado (dueño, 2026-12-03):** la Agilidad de las varitas va contra el Ef.Esp de quien la usa; mientras arde solo quema (no hace resbalar);
 lo prende cualquier fuego que lo toque; el daño es el del piso de la Mina napalm (1d6 de fuego). **Duración: la que le quede a la mancha al
 prenderse** (si le queda 1 turno, arde ese turno). Boceto 2 aprobado («la captura me gusta»); se le mandó un video con el movimiento.
+**✅ Aplicado (2026-12-03):** vtt-hexgrid/js/50 (`esAceite`, `aceiteDibujar`, `aceiteRevisarFuego`), comun/catalogo.js (las dos varitas con Agilidad;
+la trampa con Agilidad también en lo que deja), comun/trampas-base.js (la trampa base del GM: Agilidad contra 8) y `ITEMS_AL_DIA` (comun/combatiente.js).

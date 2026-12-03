@@ -4052,3 +4052,12 @@ el orden; recargar con una zona pendiente cierra la tarjeta vieja de la Crónica
 «🏁 Finalizar combate» (con su reporte); la aplicación automática de los 6 s con un jugador ausente justo cuando termina el combate; el cierre por «Ese
 turno ya pasó» (orden cambiado con ▲▼ u Ordenar sin que nadie lo aplique); el «✅ Terminar turno» pedido por un jugador con el combate ya terminado; y
 dos pantallas de la misma cuenta abiertas a la vez con una zona pendiente (la tarjeta de la otra se cerraría al recargar una).
+
+## 🛢 El aceite (P447, 2026-12-03)
+Probado con clics: el dibujo del charco (zona de varita y de trampa), entrar al charco pide Ef.Esp contra **Agilidad**, una zona de fuego que toca
+una casilla prende el charco entero (queda «Aceite encendido», con los mismos turnos, se ve como el napalm) y entrar al encendido tira el daño de fuego.
+- ⬜ Con la **Varita del aceite de verdad** desde la Botonera (y el modo Aceite de la Varita gemela): que el cartel diga Agilidad.
+- ⬜ La **trampa Aceite resbaladizo** disparada de verdad: lo que queda pide Agilidad contra 7 y se dibuja como charco.
+- ⬜ El aceite encendido **al empezar el turno** de alguien que está adentro, con orden de turnos, y que se vaya cuando se le terminan los turnos.
+- ⬜ La **Bola de fuego** cayendo sobre el aceite: que lo prenda.
+

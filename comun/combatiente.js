@@ -3623,6 +3623,14 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     // es una nube: de piso y aire.
     {id: 'esp-varita-de-miasma', nombre: 'Varita de miasma', claves: ['especial', 'detalle'],
       vieja: it => { const d = it.especial && it.especial.duelo; return !!(d && d.objetivo === 'zona' && !(d.zonaEstado && d.zonaEstado.alEmpezar)); }},
+    // 🛢 (P447, dueño, 2026-12-03: «para no resbalarse se debe tirar Agilidad en todos los casos del aceite»): las varitas del aceite y la trampa Aceite
+    // resbaladizo que ya están en una mochila, con la Agilidad y el texto nuevo (el fuego las prende).
+    {id: 'esp-varita-del-aceite', nombre: 'Varita del aceite', claves: ['especial', 'detalle'],
+      vieja: it => { const d = it.especial && it.especial.duelo; return !!(d && d.objetivo === 'zona' && (d.contra || []).includes('rescc')); }},
+    {id: 'esp-buena-varita-gemela', nombre: 'Varita gemela', claves: ['especial', 'detalle'],
+      vieja: it => !!(it.especial && (it.especial.modos || []).some(m => m && m.duelo && m.duelo.objetivo === 'zona' && (m.duelo.contra || []).includes('rescc')))},
+    {id: 'trampa-aceite-resbaladizo', nombre: 'Aceite resbaladizo', claves: ['trampaDatos', 'detalle'],
+      vieja: it => !!(it.trampaDatos && it.trampaDatos.zonaResistStat === 'rescc')},
     // 🔥 (P295, dueño, 2026-11-25): el piso ardiendo de la Mina napalm pega al empezar el turno de quien está adentro y por cada paso que da adentro (no
     // en cada Mantenimiento), y es solo de piso (lo frena la Suela gruesa): `trampaDatos.zonaModo`.
     {id: 'trampa-mina-napalm', nombre: 'Mina napalm', claves: ['trampaDatos', 'detalle'],

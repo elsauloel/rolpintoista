@@ -974,6 +974,14 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   cobrados. Línea en la Mesa «🦘 X saltó y no atacó…» y `msg.alSoloSalto` (js/11 y js/12: vuelve a mostrar la Botonera / las Acciones). El Takle no cambia. Probado en «Claude · pruebas» con tokens
   locales y las escrituras reemplazadas (capturas `v-salto-*`): Esc, el aviso del Sólido con Cancelar y Aceptar, y «Elegí el objetivo» con dos goblins.
 
+- **🛢 El charco de aceite y el aceite encendido** (P447, 2026-12-03, `js/50-superficies.js`): `esAceite(el)` = una zona que no es fuego con
+  `superficie: 'aceite'` o «aceite» en el nombre (las dos varitas del aceite, la trampa Aceite resbaladizo). `aceiteDibujar`: la orilla de `aguaForma`
+  alisada (60 pasadas) con 2 a 4 lóbulos grandes y quieta; adentro oscuro con franjas de colores que siguen la forma hacia el centro (degradé cónico que
+  gira despacio, la línea tres veces en vez de un desenfoque). `aceiteRevisarFuego` (pantalla del GM, cada 1,5 s, junto al secado del agua): una zona
+  de fuego que toca una casilla prende el charco entero — las reglas no dejan cambiarle nombre/efecto a una zona, así que se crea «Aceite encendido»
+  en las mismas casillas (1d6 de fuego, `{altura: 'piso', alEmpezar, porPaso}`, los mismos `turnos`/`venceMant`/reloj) y se borra la de aceite;
+  `esNapalm` también lo reconoce (se dibuja como el napalm).
+
 - **💧 El charco ondulado y las ondas de los pasos** (2026-11-05, dueño: «el borde del charco parece una nube; tiene que ser una ondulación, como
   agua»; «cada paso deja ondas que se abren y se apagan detrás del token»), en `js/50-superficies.js`. `aguaDibujar` reemplaza al manchón de
   semicírculos: `aguaContornos` encadena los lados de afuera de las casillas en lazos y `aguaLado` ondula cada lado con una onda que corre y vale cero

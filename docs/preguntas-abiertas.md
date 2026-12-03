@@ -4521,3 +4521,22 @@ lo prende cualquier fuego que lo toque; el daño es el del piso de la Mina napal
 prenderse** (si le queda 1 turno, arde ese turno). Boceto 2 aprobado («la captura me gusta»); se le mandó un video con el movimiento.
 **✅ Aplicado (2026-12-03):** vtt-hexgrid/js/50 (`esAceite`, `aceiteDibujar`, `aceiteRevisarFuego`), comun/catalogo.js (las dos varitas con Agilidad;
 la trampa con Agilidad también en lo que deja), comun/trampas-base.js (la trampa base del GM: Agilidad contra 8) y `ITEMS_AL_DIA` (comun/combatiente.js).
+
+### P448 — ❤ La vida máxima y la Vida extra: la lista y qué hacer con el equipo (2026-12-03, la cola: «Revisar sube la vida máxima vs da Vida extra»)
+**Suben la vida máxima (Hp.Max):** la Con (5 por punto); la pasiva Robustez (+5); el equipo — 41 piezas de armadura, cabeza, piernas y pies (+5 a
++35: Gambesón del veterano +35, Peto del gigante +30, Yelmo del sobreviviente y Capucha de crin de chupacabras +20…) y el Anillo de Vitalidad
+Extendida (+5); el Anillo maldito del berserker la baja (−5); los estados de las Pociones de Vitalidad Extendida (+10/+20/+30, 4 turnos) y de los
+Pergaminos (+10/+20/+30 hasta el fin del combate; el grupal, +10 3 turnos). El Estandarte usa Hp.Max para su propia vida.
+**Dan Vida extra (vida por encima del máximo, una sola barra «Vida extra N», tope en % del máximo, P354):** el Relicario de sangre (lo que la
+curación pasa del máximo), Drenar vida y la Sanguijuela (lo que roban y sobra), el Anillo de la siesta (10 al descansar), cargada a mano, y las
+habilidades de creep que dan «Vida extra» (Bendición escamosa, Escudo arcano y las de exceso). Aparte, como escudos que solo frenan un tipo de daño:
+el Anillo del escudo de la mañana (8, solo especial) y el Anillo del sereno (8, solo físico); y los escudos de las pociones (Cuero Duro, Piel de
+Cristal, Aguante, Escudo especial), que son una barra aparte que se gasta.
+**¿Alguno del lado equivocado?** Claude no encontró ninguno: todo lo que dice «vida máxima» sube el Hp.Max y la Vida extra nunca lo toca.
+**Lo que queda por decidir: el equipo.** Hoy, al sacarse una pieza que da vida, un personaje queda por encima del máximo (35/25) y al ponérsela no
+sube (25/35); un creep o una invocación llenos siguen llenos y, si no, se recortan. Los estados ya siguen la P386/P404 (suben al llegar, bajan al irse).
+Opciones: (a) dejarlo así; (b) como los estados: sube al ponerla y baja al sacarla (piso 1) — ojo, con el piso de 1 se puede ganar vida sacando y
+poniendo la pieza estando herido (5 de vida, sacarse +10 → 1, ponérsela → 11); (c) **como la Con**: al sacarla, si la vida queda por encima del
+nuevo máximo, se recorta al máximo (35/35 → 25/25; 20/35 → 20/25); al ponérsela no sube (25/35, hay que curarse). Igual para personajes, creeps e
+invocaciones. **Recomendación de Claude: (c)** — no se puede aprovechar, es como la Con y deja la vida por encima del máximo solo para la Vida extra.
+

@@ -4327,7 +4327,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   mano desde el ◎ → 50/50; con 55/60 → 45/50; con 1 turno, «⟳ Pasar de ronda» → 50/50. El Escudero (creep) con «+2 Con»: 60/60 → 70/70; 65/70 a mano
   → 55/60; por turnos → 60/60. La Abeja de prueba (invocación del Jugador 1) con «+2 Con»: 30/30 → 40/40; 35/40 a mano → 25/30. Pruebas automáticas
   1291/1291. `restaurar.js`: quedó igual. Lo que falta con clics, en `docs/pruebas-en-el-mapa.md`.
-- **⬜ en cola — ❤ Revisar «sube la vida máxima» vs «da Vida extra»** (dueño, 2026-11-29, después de la P386/P404): «un anillo que te sube la
+- **🔶 esperando al dueño (2026-12-03: la lista y la propuesta, en P448) — ❤ Revisar «sube la vida máxima» vs «da Vida extra»** (dueño, 2026-11-29, después de la P386/P404): «un anillo que te sube la
   vida máxima, al quitártelo sucede eso que me mostrás. Pero la vida extra es distinto. Algo que te da vida extra no te sube la vida máxima, entonces
   se procesa distinto. Vos tenés 25 de vida máxima y algo te da vida extra, podés tener… 35/25. Tu vida máxima sigue siendo 25. Volver a revisar este
   tema con la distinción y evaluar los casos que ya existen que te suben la vida máxima, y los casos que te dan vida extra». Armar la lista de todo

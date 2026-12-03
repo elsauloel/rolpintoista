@@ -254,7 +254,8 @@ const FichaResumen = (() => {
           ...(e.escudoElemental ? {escudoElemental: String(e.escudoElemental).slice(0, 20), escudoEsp: Math.round(Number(e.escudoEsp) || 0), escudoDe: String(e.escudoDe || '').slice(0, 80)} : {}),   // 🛡 Escudo elemental (js/106): el Ef.Esp de quien lo tiró
           ...(e.chupaDe ? {chupaDe: String(e.chupaDe).slice(0, 120), chupaUid: String(e.chupaUid || '').slice(0, 80), chupaNombre: String(e.chupaNombre || '').slice(0, 40)} : {}),   // 🪱 quién lanzó la Sanguijuela (la cura se la lleva él)
           ...((e.escudoMagicoActual !== undefined || num(e.escudoMagico) > 0) ? {escudo: num(e.escudoMagicoActual ?? e.escudoMagico), ...(e.excedenteVida ? {excedente: true, ...(e.excedenteTope ? {tope: num(e.excedenteTope)} : {})} : {escudoMax: num(e.escudoMagico)}), ...(e.soloFisico ? {soloFisico: true} : {}), ...(e.soloEspecial ? {soloEspecial: true} : {})} : {}), ...(e.armaduraRota ? {armaduraRota: true, stacks: Math.max(1, num(e.stacks) || 1)} : {}), ...Combatiente.stacksAManoPub(e),
-          ...(e.derivado ? {derivado: true} : {}), ...(e.confusion ? {confusion: true} : {}), ...(e.anillo ? {anillo: true} : {}), ...(e.impulso ? {impulso: e.impulso, impulsoVal: num(e.impulsoVal)} : {}),   // la Confusión: el mapa la tira (js/20)
+          ...(e.derivado ? {derivado: true} : {}), ...(e.magico ? {magico: true} : {}),   // 🚫 un estado mágico por la marca (Combatiente.esEstadoMagico): que la Anulación del mapa lo vea (2026-12-03)
+          ...(e.confusion ? {confusion: true} : {}), ...(e.anillo ? {anillo: true} : {}), ...(e.impulso ? {impulso: e.impulso, impulsoVal: num(e.impulsoVal)} : {}),   // la Confusión: el mapa la tira (js/20)
           ...(e.espinas ? {espinas: true} : {}), ...(e.espejo ? {espejo: true} : {}), ...(e.ceguera ? {ceguera: true} : {}), ...(e.desarmado ? {desarmado: true} : {}),   // el mapa devuelve el daño aunque el estado tenga un nombre propio («Espinas (poción)»)
           ...(e.lento ? {lento: true} : {}),   // Lento: el primer casillero del turno cuesta el doble (el mapa, js/04)
           // 🔥 Arma elemental (2026-11-04): el mapa la muestra en «¿Con qué arma?» y en la Botonera (Combatiente.armaElementalDelGolpe necesita la clave,
@@ -325,7 +326,7 @@ const FichaResumen = (() => {
           ...(e.chupaDe ? {chupaDe: String(e.chupaDe).slice(0, 120), chupaUid: String(e.chupaUid || '').slice(0, 80), chupaNombre: String(e.chupaNombre || '').slice(0, 40)} : {}),   // 🪱 quién lanzó la Sanguijuela (la cura se la lleva él)
               ...((e.escudoMagicoActual !== undefined || num(e.escudoMagico) > 0) ? {escudo: num(e.escudoMagicoActual ?? e.escudoMagico), ...(e.excedenteVida ? {excedente: true, ...(e.excedenteTope ? {tope: num(e.excedenteTope)} : {})} : {escudoMax: num(e.escudoMagico)}), ...(e.soloFisico ? {soloFisico: true} : {}), ...(e.soloEspecial ? {soloEspecial: true} : {})} : {}), ...(e.armaduraRota ? {armaduraRota: true, stacks: Math.max(1, num(e.stacks) || 1)} : {}), ...Combatiente.stacksAManoPub(e),
               ...EstadoPub(e, e.hpturno !== undefined ? 'hpturno' : 'hpTurno'),   // 🔘 (2026-11-23)
-              polaridad: e.polaridad === 'buff' || e.polaridad === 'debuff' ? e.polaridad : '', ...(e.confusion ? {confusion: true} : {}), ...(e.lento ? {lento: true} : {}),
+              polaridad: e.polaridad === 'buff' || e.polaridad === 'debuff' ? e.polaridad : '', ...(e.magico ? {magico: true} : {}), ...(e.confusion ? {confusion: true} : {}), ...(e.lento ? {lento: true} : {}),
               ...(e.soltar && (e.soltar.ayuda || e.soltar.de) && Combatiente.soltarNorm(e.soltar) ? {soltar: Combatiente.soltarNorm(e.soltar)} : {}), ...Combatiente.atrapaPub(e),   // 🤝 (js/54)
               detalle: String(e.detalle || '').slice(0, 300),
             })),

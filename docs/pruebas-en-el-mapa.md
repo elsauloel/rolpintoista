@@ -3795,9 +3795,16 @@ ficha (vida, cura, chip de la Vida extra, Con). **Falta ver:**
   clics (2026-12-03)** en «Prueba · General», la Abeja de prueba de Blanco J1: con un estado de +2 Con, y después con uno de +10 Vida máx., quedó
   40/40 en la ficha (abierta en otra pestaña), en su token (Jugador 1 y GM) y en el resumen; Blanco J1 lo sacó con la ✕ de 🌀 Estados del ◎ y las
   tres pantallas quedaron en 30/30.
-- Los otros caminos que ahora guardan el personaje entero al sacar un estado: el sigilo que se va al atacar, Revelar lo oculto, la Polilla, las
+- ✅ Los otros caminos que ahora guardan el personaje entero al sacar un estado: el sigilo que se va al atacar, Revelar lo oculto, la Polilla, las
   trampas que se desarman, la Anulación, un anillo que se gasta y el «Estado del grupo»: que sigan andando y no tarden de más (ahora abren el personaje
   un momento antes de escribir).
+  **Probado con clics (2026-12-03)** en «Prueba · General» (GM y Jugador 1), con Blanco J1: el GM le bajó un turno (3 → 2) y le sacó un estado desde
+  «Cómo quedó el grupo»; el GM lo reveló con el 👁 de su token en Sigilo; lo descubrieron (`romperSigilo`, el camino de las trampas y los conos: además
+  quedó «Marcado 2»); usó la 🦋 Polilla y un 💍 anillo de +2 Fue con el botón de arriba, después de una tirada en la Mesa; atacó desde el Sigilo con
+  la Expelliarmus (con los conos de detección apagados en esa prueba: si no, lo detectaba el Rango · Tirador antes); y el Warrior le hizo Anulación a
+  un estado mágico suyo («le anuló Escudo arcano de prueba»). En todos, el estado se fue en las dos pantallas. **Lo que tardan**: cada uno, lo mismo
+  que «+ Estado» (3–4 s; el primero, 7–8 s, mientras abre al personaje). La Anulación no veía un estado mágico por la marca `magico` (el resumen no la
+  llevaba): arreglado.
 - GM Tools: el número de vida de un creep con un escudo solo físico ya no suma ese escudo (`hpConExtraCreep`).
 - «Pasar un personaje a otro jugador» con el personaje en tres o más mapas guardados (probado con uno).
 

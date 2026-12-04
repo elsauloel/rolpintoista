@@ -53,7 +53,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="combatiente.js?v=20261204robo2"></script>
-<script src="creep-calculo.js?v=20261204humanos"></script>
+<script src="creep-calculo.js?v=20261204dejaoro"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261129nubes"></script>
 <script src="creep-duelo.js"></script>
@@ -14063,6 +14063,15 @@ grupo('🫳 Bolsillo ajeno de clase (Asalto) y lo que se lleva de un creep con e
     const h = CLASES_SKILLS.find(c => c.id === 'asalto').habilidades.find(x => x.id === 'asalto-bolsillo-ajeno');
     cierto(!!h); igual(h.costo, '3'); igual(h.nitrosCosto, 2);
     igual(JSON.stringify(h.duelo), JSON.stringify({objetivo: 'enemigo', tira: 'sigilo', contra: ['percepcion'], alcance: 'fijo', alcanceN: 1, dano: false, efectos: [{nombre: 'Robo'}]}));
+  });
+  prueba('💰 tipoOro (2026-12-04): Humanos+ completo, humanoide la mitad, «otros…» solo con «Deja oro» (y completo), los demás nada', () => {
+    const K = CreepCalculo;
+    igual(K.tipoOro({tipoCriatura: 'humano'}), 'humano'); igual(K.tipoOro({tipoCriatura: 'humanoide'}), 'humanoide');
+    igual(K.tipoOro({tipoCriatura: 'bestia'}), ''); igual(K.tipoOro({tipoCriatura: 'otros', tipoCriaturaOtro: 'Pendorcho'}), '');
+    igual(K.tipoOro({tipoCriatura: 'otros', tipoCriaturaOtro: 'Pendorcho', dejaOro: true}), 'humano');
+    igual(K.oroSugerido({tipoCriatura: 'otros', dejaOro: true, nivel: 2}), 40); igual(K.oroSugerido({tipoCriatura: 'otros', nivel: 2}), 0);
+    igual(K.oroSugerido({tipoCriatura: 'humanoide', nivel: 2}), 20);
+    igual(/Dejan|oro/i.test(K.tipoAyuda('humano') + K.tipoAyuda('humanoide')), false);
   });
   prueba('🎲 roboCalidad (2026-12-04): el 10 % de Buena y el 2 % de Raro, aparte (también con el cinturón del creep lleno); si no, null', () => {
     const a = (...v) => { let i = 0; return () => v[Math.min(i++, v.length - 1)]; };

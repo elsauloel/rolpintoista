@@ -153,7 +153,7 @@ async function roboPjACreep(d, t, e){
 // 💰 El oro que un personaje le roba a un creep (2026-12-04, dueño): humano 1d12 × nivel, humanoide 1d6 × nivel (el del ladrón); los demás, nada.
 function roboOroDeCreep(atacante, t){
   let tipo = '';
-  try{ tipo = CreepCalculo.tipoDe(creepPrivadoDe(t.fichaId) || {}); }catch(err){}
+  try{ tipo = CreepCalculo.tipoOro(creepPrivadoDe(t.fichaId) || {}); }catch(err){}   // (2026-12-04: «otros…» con «Deja oro», como Humanos+)
   const caras = (Combatiente.ROBO_ORO_CARAS || {})[tipo] || 0;
   if(!caras) return {n: 0};
   let nivel = 1;

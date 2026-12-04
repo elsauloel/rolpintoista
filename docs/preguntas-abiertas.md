@@ -4590,3 +4590,5 @@ Dueño (2026-12-04): ogro, troll y gigante → **humanoides**; «civilizado» no
 **Por ahora (dueño, 2026-12-04): «Humanos+»**, con la explicación al pasar el mouse (`CreepCalculo.tipoNombre` / `tipoAyuda`: el menú del tipo en
 GM Tools, el «Ver» del creep y las etiquetas de la biblioteca). El valor guardado sigue siendo `humano`. **Sigue abierta**: el nombre definitivo,
 qué son las hadas y el duende ladrón, y reclasificar los creeps base (bandidos, brujas, cultistas… hoy figuran como humanoides).
+**El oro, por detrás (dueño, 2026-12-04)**: cada tipo ya trae el oro que deja (Humanos+ completo, humanoides la mitad, los demás nada) y no se
+explica en ningún lado; en «otros…» el GM marca **«Deja oro»** (`sc.dejaOro`: el completo). `CreepCalculo.tipoOro` (lo usan el oro sugerido y el robo).

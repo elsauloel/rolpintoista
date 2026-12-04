@@ -84,7 +84,7 @@ function cerrarEditarCreep(){
 // Las reglas de recompensas viven en comun/creep-calculo.js (2026-10-02, A6a): acá quedan los nombres de siempre.
 const TIPOS_CRIATURA = CreepCalculo.TIPOS_CRIATURA;
 const TIPOS_CON_ARMA_NATURAL = CreepCalculo.TIPOS_CON_ARMA_NATURAL;
-const AYUDA_ORO = 'Cuánto oro (doblones del espacio) suelta este creep al morir.\nSugerido: Humanos+ 15 / 40 / 75 / 120 / 175 (nivel 1 a 5); humanoides la mitad (10 / 20 / 40 / 60 / 90); jefes el doble; el resto 0.\nAl finalizar el combate se tira una variación al azar de ±20% y el GM puede ajustar el total antes de repartirlo.';
+const AYUDA_ORO = 'Cuánto oro (doblones del espacio) suelta este creep al morir.\n«Usar el sugerido» pone el que va con su tipo y su nivel.\nAl finalizar el combate se tira una variación al azar de ±20% y el GM puede ajustar el total antes de repartirlo.';
 const AYUDA_NATURAL = 'Marcala si el arma es parte del cuerpo (colmillo, garra, puño, tentáculo).\nUn arma natural no se puede equipar: al marcarla te ofrece cambiarle el nombre (Garras, Colmillos…) y al morir el creep suelta un TROFEO (que se guarda en la mochila y se vende o se convierte en despojos).\nSin marcar, el arma es un objeto y se suelta como ítem equipable.';
 const AYUDA_TROFEO = 'Es opcional: solo para cambiar lo automático.\nSi el creep tiene arma natural, ya suelta un trofeo con el nombre de su arma que vale lo mismo que su equipo natural (el arma y las piezas marcadas 🐾, a su precio del catálogo o estimado): venderlo da lo mismo que vender ese equipo. Con solo piezas naturales, el trofeo se llama «Trofeo de …».\nUsalo cuando quieras algo único: un dragón que deja «Escama de ceniza» por 400 en vez de sus colmillos. Vacío = el automático.';
 
@@ -184,7 +184,8 @@ function recompensasHtml(sc, o){
           ${TIPOS_CRIATURA.map(x => `<option value="${x}"${t === x ? ' selected' : ''} title="${esc(CreepCalculo.tipoAyuda(x))}">${esc(CreepCalculo.tipoNombre(x))}</option>`).join('')}
           <option value="otros"${t === 'otros' ? ' selected' : ''}>otros…</option>
         </select>
-        ${t === 'otros' ? `<input type="text" data-rec="tipoCriaturaOtro" data-id="${sc.id}" value="${esc(sc.tipoCriaturaOtro || '')}" placeholder="¿Qué tipo es?" maxlength="30" style="margin-top:4px">` : ''}
+        ${t === 'otros' ? `<input type="text" data-rec="tipoCriaturaOtro" data-id="${sc.id}" value="${esc(sc.tipoCriaturaOtro || '')}" placeholder="¿Qué tipo es?" maxlength="30" style="margin-top:4px">
+          <label style="display:flex;gap:6px;align-items:center;margin-top:4px;font-size:12.5px;text-transform:none;letter-spacing:0"><input type="checkbox" data-rec="dejaOro" data-id="${sc.id}"${sc.dejaOro ? ' checked' : ''} style="width:auto;flex:none;margin:0"> <span>Deja oro</span></label>` : ''}
         ${CreepCalculo.tipoAyuda(t) ? `<div class="hint" style="margin-top:4px;font-size:11.5px">${esc(CreepCalculo.tipoAyuda(t))}</div>` : ''}
       </div>
       <div class="mini-f"><label>¿Es jefe?</label>
@@ -236,6 +237,7 @@ document.addEventListener('change', e => {
     seguirSugerido();
   }else if(campo === 'tipoCriaturaOtro'){ sc.tipoCriaturaOtro = t.value; }
   else if(campo === 'jefe'){ sc.jefe = t.checked; seguirSugerido(); }
+  else if(campo === 'dejaOro'){ sc.dejaOro = t.checked; if(!sc.dejaOro) delete sc.dejaOro; seguirSugerido(); }   // 💰 solo en «otros…» (2026-12-04)
   else if(campo === 'oroBase'){ sc.oroBase = Math.max(0, num(t.value)); }
   else if(campo === 'armaNatural'){ marcarArmaNatural(sc, t.checked); if(t.checked) setTimeout(() => renombrarArmaNatural(sc.id), 0); }   // 🐾 y le ofrece cambiarle el nombre (js/05)
   else if(campo === 'trofeoNombre'){ sc.trofeoEspecial = {...(sc.trofeoEspecial || {}), nombre: t.value.trim()}; }
@@ -422,7 +424,8 @@ function htmlPasoAsistCreep(p){
       + campo('Tipo de criatura', `<select data-rec="tipoCriatura" data-id="${sc.id}">
           <option value="">(elegí uno)</option>${TIPOS_CRIATURA.map(x => `<option value="${x}"${t === x ? ' selected' : ''} title="${esc(CreepCalculo.tipoAyuda(x))}">${esc(CreepCalculo.tipoNombre(x))}</option>`).join('')}
           <option value="otros"${t === 'otros' ? ' selected' : ''}>Otros…</option></select>
-          ${t === 'otros' ? `<input type="text" data-rec="tipoCriaturaOtro" data-id="${sc.id}" value="${esc(sc.tipoCriaturaOtro || '')}" placeholder="Escribí qué tipo es" maxlength="30" style="margin-top:6px">` : ''}
+          ${t === 'otros' ? `<input type="text" data-rec="tipoCriaturaOtro" data-id="${sc.id}" value="${esc(sc.tipoCriaturaOtro || '')}" placeholder="Escribí qué tipo es" maxlength="30" style="margin-top:6px">
+          <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" data-rec="dejaOro" data-id="${sc.id}"${sc.dejaOro ? ' checked' : ''} style="width:auto;flex:none;margin:0"> <span>Deja oro</span></label>` : ''}
           ${CreepCalculo.tipoAyuda(t) ? `<div class="hint" style="margin-top:6px">${esc(CreepCalculo.tipoAyuda(t))}</div>` : ''}`,
           'Define cuánto oro se sugiere y si el arma es natural por defecto (podés cambiar ambas cosas después).')
       + campo('¿Es un jefe?', `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-rec="jefe" data-id="${sc.id}"${sc.jefe ? ' checked' : ''}> Sí: deja el doble de oro y de trofeo, es inmune a Stun, Sueño, Parálisis, Confusión y Pánico, los controles más leves (Pajaritos, Miedo, Provocado, Silencio, Ceguera, Inmovilizado, Agarrado, Sentado, Exhausto) le duran como máximo 1 turno, y tiene +1 Res.Esp (protección de jefe)</label>`)

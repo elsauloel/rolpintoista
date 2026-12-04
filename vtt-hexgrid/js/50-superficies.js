@@ -86,6 +86,7 @@ function superficieDibujar(el, celdas, z){
   // 🔥💧 El napalm (2026-12-02): un charco de líquido prendido fuego (js abajo, napalmDibujar).
   if(esNapalm(el)){
     if(!zonaEnPantalla(zonaForma(celdas))) return {anima: false, sinBorde: true, fuego: true};
+    if(aceitePrendeDibujar(el, celdas, z)) return {anima: true, sinBorde: true, fuego: true};   // 🔥🛢 recién prendido: el fuego corre por el aceite
     napalmDibujar(celdas, z);
     return {anima: typeof pedirAnimacionLenta === 'function' ? (pedirAnimacionLenta(), false) : true, sinBorde: true, fuego: true};
   }
@@ -1237,6 +1238,61 @@ function esFuego(el){
    por cada paso adentro y al empezar el turno adentro; lo frenan la Defensa especial, la resistencia al fuego y la Suela gruesa). Se pone una
    zona encendida en las mismas casillas, con los turnos que le quedaban y quien la tiró, en lugar de la de aceite. Lo hace la pantalla del GM, como
    el fuego que seca el agua. */
+/* 🔥🛢 Cómo se prende el aceite (2026-12-04, dueño: «si es solo un casillero de fuego que toca el aceite, se tiene que ver cómo se va transformando
+   el aceite en fuego»). Solo dibujo, en cada pantalla: cuando aparece un «Aceite encendido» recién creado (menos de 8 s), el fuego arranca en sus
+   casillas que tocan otro fuego (si no hay, en la primera) y corre por el charco de a un anillo de casillas cada PRENDE_PASO ms: lo que todavía no
+   prendió se dibuja como aceite, lo prendido como napalm, y el frente es una llamarada que crece. Con «reducir movimiento», de golpe como antes. */
+const PRENDE_PASO = 380, aceitePrende = new Map(), aceitePrendeVisto = new Set();
+function aceitePrendeDibujar(el, celdas, z){
+  const id = el.id || el._id || '';
+  if(!id || !/^aceite encendido$/i.test(String(el.zonaNombre || '').trim())) return false;
+  let a = aceitePrende.get(id);
+  if(!a){
+    if(aceitePrendeVisto.has(id)) return false;
+    aceitePrendeVisto.add(id);
+    const creado = el.creado && el.creado.toMillis ? el.creado.toMillis() : Date.now();
+    if(Date.now() - creado > 8000 || zonaQuieta() || !celdas.length) return false;
+    // Las semillas: sus casillas que pisan (o tocan) otro fuego.
+    const clave = c => c.col + ',' + c.fila, mias = new Set(celdas.map(clave)), fuego = new Set();
+    elementos.forEach((x, xid) => { if(xid !== id && esFuego(x) && !/^aceite encendido$/i.test(String(x.zonaNombre || '').trim())) celdasDeElemento(x).forEach(c => fuego.add(clave(c))); });
+    let semillas = celdas.filter(c => fuego.has(clave(c)));
+    if(!semillas.length) semillas = celdas.filter(c => vecinosDeCasilla(c).some(v => fuego.has(clave(v))));
+    if(!semillas.length) semillas = [celdas[0]];
+    const dist = new Map(semillas.map(c => [clave(c), 0])), cola = semillas.slice();
+    while(cola.length){
+      const c = cola.shift(), d = dist.get(clave(c));
+      vecinosDeCasilla(c).forEach(v => { const k = clave(v); if(mias.has(k) && !dist.has(k)){ dist.set(k, d + 1); cola.push(v); } });
+    }
+    celdas.forEach(c => { if(!dist.has(clave(c))) dist.set(clave(c), 0); });
+    a = {t0: performance.now(), dist, max: Math.max(...dist.values())};
+    aceitePrende.set(id, a);
+  }
+  const r = (performance.now() - a.t0) / PRENDE_PASO;
+  if(r > a.max + 1.2){ aceitePrende.delete(id); return false; }
+  const k = c => a.dist.get(c.col + ',' + c.fila) ?? 0;
+  const prendidas = celdas.filter(c => k(c) + 1 <= r), sinPrender = celdas.filter(c => k(c) + 1 > r);
+  if(sinPrender.length) aceiteDibujar(sinPrender, z);
+  if(prendidas.length) napalmDibujar(prendidas, z);
+  // El frente: una llamarada en cada casilla que se está prendiendo (crece y se funde con el napalm).
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  celdas.forEach(c => {
+    const f = r - k(c);
+    if(f < 0 || f > 1.4) return;
+    const p = hexCentro(c.col, c.fila), g = Math.min(1, f), rad = HEX * (0.35 + 0.75 * g), al = f <= 1 ? 0.85 : 0.85 * (1.4 - f) / 0.4;
+    const gr = ctx.createRadialGradient(p.x, p.y - HEX * 0.1, 0, p.x, p.y, rad);
+    gr.addColorStop(0, `rgba(255,240,170,${al.toFixed(3)})`); gr.addColorStop(0.45, `rgba(255,150,40,${(al * 0.8).toFixed(3)})`); gr.addColorStop(1, 'rgba(200,50,0,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI * 2); ctx.fill();
+    for(let i = 0; i < 4; i++){   // lenguas de fuego que suben
+      const sem = superficieAzar(c.col, c.fila, 60 + i), ang = sem * Math.PI * 2, d = HEX * 0.35 * sem;
+      const x = p.x + Math.cos(ang) * d, y = p.y + Math.sin(ang) * d * 0.7 - HEX * 0.5 * g * (0.6 + 0.4 * sem);
+      ctx.beginPath(); ctx.ellipse(x, y, HEX * 0.08 * (1 + g), HEX * 0.22 * g, 0, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,${180 + 60 * sem | 0},80,${(al * 0.7).toFixed(3)})`; ctx.fill();
+    }
+  });
+  ctx.restore();
+  return true;
+}
 const aceitePrendiendo = new Set();
 async function aceiteRevisarFuego(){
   if(!soyGM || !elementos || !elementos.size) return;

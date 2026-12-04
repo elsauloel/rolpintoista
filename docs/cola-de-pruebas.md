@@ -5111,3 +5111,8 @@ Cada línea nueva que se termine de diseñar se suma al final.
   una zona de fuego… me gustaría que hubiera cierta animación para la aparición de esa zona… algún tipo de animación de explosión o depende de lo que
   fuera»). Hoy una zona de fuego (la de una varita, una bola de fuego, una trampa, el terreno incendiado…) aparece de golpe. Revisar qué crea zonas de
   fuego y proponerle al dueño una aparición para cada una (una explosión que se abre, llamas que crecen…), con un video antes de dejarla.
+- **⬜ en cola — ✨ Revisar la aparición de todas las zonas: ninguna de golpe** (dueño, 2026-12-04: «revisar la aparición de zonas en general, las que
+  ya están vinculadas a objetos o a habilidades de creep y de jugador, que todas tengan algún tipo de animación, que no haya apariciones de zonas
+  bruscas»). Listar cada cosa que crea una zona (ítems y varitas, habilidades de clase, habilidades de creep, trampas, lo que queda al irse otra zona:
+  el charco del hielo, el aceite encendido…) y cuáles ya tienen una aparición animada (p. ej. la nube que se expande, `zonaDueloExpandiendo`) y cuáles
+  aparecen de golpe; proponerle al dueño una para cada grupo, con video. Va junto con «💥 Que las zonas de fuego aparezcan con una animación».

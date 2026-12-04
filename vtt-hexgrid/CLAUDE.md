@@ -1406,8 +1406,8 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   Cae sin volver: sale después del fogonazo y al aceptar viaja la cámara. Vuelve: `caidaSalvado` devuelve -1 y la animación del token queda en pausa
   (`t0 = Infinity`) hasta el «Aceptar»; ahí «…pero te salvaste» + el nombre (Ankh de Reencarnación, El Pacto, Llama de Fénix, Revive) y
   `resuFxSoltar(a, ms)` la arranca. Los avisos esperan hasta 40 s (`resuFxAvisoEspera`, js/123).
-  **«…pero te salvaste» con su propio «Aceptar»** (2026-12-04, dueño): recién al aceptarlo la cámara viaja y se acerca (`caidaCamara`: zoom ×1,3,
-  mínimo 1,35) y arranca la animación del token; también al caer sin volver, la cámara se acerca.
+  **«…pero te salvaste» con su propio «Aceptar»** (2026-12-04, dueño): recién al aceptarlo la cámara viaja y se acerca (`caidaCamara`: zoom ×1,6,
+  mínimo 1,75) y arranca la animación del token; también al caer sin volver, la cámara se acerca.
 
 ## Pendiente (más adelante)
 

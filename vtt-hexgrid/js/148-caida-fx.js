@@ -28,7 +28,7 @@ function caidaEsMio(t){
 }
 // 🎥 La cámara viaja (no salta) hasta un punto del mapa y se acerca un poco (dueño, 2026-12-04: «que el token esté un poco más cerca»).
 let caidaViaje = 0;
-const caidaZoomCerca = z => Math.min(ZOOM_MAX, Math.max(z * 1.3, 1.35));
+const caidaZoomCerca = z => Math.min(ZOOM_MAX, Math.max(z * 1.6, 1.75));   // (2026-12-04, dueño: «un poquito más todavía»; antes ×1,3 y 1,35)
 function caidaCamara(x, y, ms){
   const z0 = vista.zoom, z1 = Math.max(z0, caidaZoomCerca(z0));
   if(caidaPoco() || !ms){ vista.zoom = z1; centrarEn(x, y); return; }

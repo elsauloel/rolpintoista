@@ -5101,3 +5101,5 @@ Cada línea nueva que se termine de diseñar se suma al final.
   redibujando por el fuego, el aceite y las nubes). Se le propuso que el interruptor también alivianara (apagar o simplificar lo que más carga: llamas,
   chispas, el movimiento del aceite y las nubes, las partículas). **Decidido (dueño, 2026-12-04): las dos cosas** — que alivie el mapa y además
   reduzca los movimientos.
+- **⬜ en cola — 🍾 Bomba molotov en el catálogo** (dueño, 2026-12-04: «sumá al final de la cola agregar bomba molotov al catálogo»). Diseñarla con el
+  dueño antes de cargarla (qué hace al romperse: fuego en un área, ¿prende el aceite?; tirada, alcance, calidad y precio) y cargarla en comun/catalogo.js.

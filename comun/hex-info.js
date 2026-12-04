@@ -52,8 +52,11 @@ const HexInfo = (() => {
       }
     }
     if(el.niebla) out.push(item('nube', '☁', 'Nube', 'Tapa la vista: quien está adentro no se ve desde afuera.'));
-    if(el.solido && !el.colision) out.push(item('bloqueo', '🧱', 'Sólido', 'Bloquea el paso y la vista.'));
-    else if(!out.length) out.push(item('forma', '⬡', 'Forma transitable', 'Una forma dibujada: se puede pisar.'));
+    // 🏷 (2026-12-04, dueño) Una forma con nombre y descripción (los pone su dueño o el GM en el ⚙): el nombre es el título, y la descripción va antes de qué hace.
+    const fn = String(el.formaNombre || '').trim(), fd = String(el.formaDetalle || '').trim();
+    const conDesc = (desc, comun) => fd ? fd + (/[.!?…]$/.test(fd) ? ' ' : '. ') + desc : comun;
+    if(el.solido && !el.colision) out.push(item('bloqueo', '🧱', fn || 'Sólido', fn ? conDesc('Sólido: bloquea el paso y la vista.', 'Sólido: bloquea el paso y la vista.') : conDesc('Bloquea el paso y la vista.', 'Bloquea el paso y la vista.')));
+    else if(!out.length) out.push(item('forma', '⬡', fn || 'Forma transitable', fn ? conDesc('Se puede pisar.', 'Una forma dibujada: se puede pisar.') : conDesc('Se puede pisar.', 'Una forma dibujada: se puede pisar.')));
     // Lo que acompaña a cada línea: los turnos que le quedan y si los jugadores no lo ven.
     const quedan = Number.isFinite(o.quedan) ? Math.max(0, Math.round(o.quedan)) : null;
     out.forEach(x => {

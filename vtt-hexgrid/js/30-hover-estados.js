@@ -5,7 +5,7 @@
    token suelto, 2026-11-22).
    🔘 Desde el 2026-11-23 (dueño): cada estado dice solo su efecto en corto y los turnos que quedan (comun/estado-corto.js); el mouse sobre UN iconito
    de alrededor del token muestra solo ese. El detalle (origen, quién lo puso, la cuenta) está en ◎ Estados alterados del anillo (js/10). */
-let hoverEstados = {id: null, tok: null, ic: null, timer: 0, x: 0, y: 0};
+let hoverEstados = {id: null, tok: null, ic: null, forma: null, timer: 0, x: 0, y: 0};
 function hoverEstadosCaja(){
   let c = document.getElementById('hover-estados');
   if(c) return c;
@@ -19,7 +19,7 @@ function hoverEstadosCaja(){
 }
 function hoverEstadosOcultar(){
   clearTimeout(hoverEstados.timer);
-  hoverEstados.id = null; hoverEstados.tok = null; hoverEstados.ic = null;
+  hoverEstados.id = null; hoverEstados.tok = null; hoverEstados.ic = null; hoverEstados.forma = null;
   const c = document.getElementById('hover-estados');
   if(c) c.hidden = true;
 }
@@ -78,9 +78,31 @@ function hoverIconoHtml(t, ic){
   }
   return estadoCortoFilaHtml(limpio(ic.e), o, 0) + (ic.e && ic.e.mano ? '' : hoverDetallePie());
 }
+/* 🏷 Una forma con nombre o descripción (2026-12-04, dueño: «que se vean al pasar el mouse»): la de más arriba en esa casilla, si esta pantalla la ve
+   (puedeVerElemento: una invisible del GM no la ve un jugador) y la casilla no está tapada por la niebla. Sin token ni iconito encima. */
+function formaConNombreEn(celda){
+  if(!celda || typeof formaConNombre !== 'function') return null;
+  const k = nbPack(celda.col, celda.fila);
+  if(nieblaAplica() && !nieblaVista.has(k) && !nieblaDescubierta.has(k) && !(typeof nieblaEnteros !== 'undefined' && nieblaEnteros.has(k))) return null;
+  let hallado = null;
+  elementos.forEach((el, id) => {
+    if(id === ID_BORRADOR || !formaConNombre(el) || !(String(el.formaNombre || '').trim() || String(el.formaDetalle || '').trim())) return;
+    if(!puedeVerElemento(el) || !celdasDeElemento(el).some(c => c.col === celda.col && c.fila === celda.fila)) return;
+    hallado = id;   // (el último que se recorre es el que se dibuja arriba)
+  });
+  return hallado;
+}
+function hoverFormaHtml(el){
+  const fn = String(el.formaNombre || '').trim(), fd = String(el.formaDetalle || '').trim();
+  const que = el.solido && !el.colision ? '🧱 Sólido · bloquea el paso' : '🚶 Se puede pisar';
+  return `<div style="font-weight:700;color:#F0D27A">🏷 ${esc(fn || 'Forma')}</div>`
+    + (fd ? `<div style="margin-top:4px;white-space:pre-wrap;color:#EDE6DF">${esc(fd)}</div>` : '')
+    + `<div style="margin-top:4px;color:#9C8F86;font-size:11px">${esc(que)}${el.invisible ? ' · 👁 invisible para jugadores' : ''}</div>`;
+}
 function hoverEstadosMostrar(){
   const t = tokens.get(hoverEstados.tok);
-  const html = !t ? '' : hoverEstados.ic ? hoverIconoHtml(t, hoverEstados.ic) : hoverEstadosHtml(t);
+  const fEl = hoverEstados.forma ? elementos.get(hoverEstados.forma) : null;
+  const html = fEl ? hoverFormaHtml(fEl) : !t ? '' : hoverEstados.ic ? hoverIconoHtml(t, hoverEstados.ic) : hoverEstadosHtml(t);
   const c = hoverEstadosCaja();
   if(!html){ c.hidden = true; return; }
   c.innerHTML = html;
@@ -100,12 +122,14 @@ lienzo.addEventListener('pointermove', e => {
   // 🔘 Primero un iconito de estado (2026-11-23): su globo dice solo ese estado; si no, el token entero.
   const ic = typeof iconoEn === 'function' ? iconoEn(m.x, m.y) : null;
   const tok = ic ? ic.id : tokenEn(m.x, m.y);
-  const id = ic ? `ic:${ic.id}:${ic.resto ? '+' + ic.resto.length : ic.grupo ? 'g' + ic.grupo.fam + ':' + ic.grupo.items.length : (ic.e && ic.e.nombre)}` : tok;
+  // 🏷 Sin token ni iconito: una forma con nombre (2026-12-04).
+  const forma = !ic && !tok ? formaConNombreEn(mundoAHex(m.x, m.y)) : null;
+  const id = ic ? `ic:${ic.id}:${ic.resto ? '+' + ic.resto.length : ic.grupo ? 'g' + ic.grupo.fam + ':' + ic.grupo.items.length : (ic.e && ic.e.nombre)}` : tok || (forma ? 'forma:' + forma : null);
   hoverEstados.x = e.clientX; hoverEstados.y = e.clientY;
   if(id !== hoverEstados.id){
     hoverEstadosOcultar();
     if(!id) return;
-    hoverEstados.id = id; hoverEstados.tok = tok; hoverEstados.ic = ic;
+    hoverEstados.id = id; hoverEstados.tok = tok; hoverEstados.ic = ic; hoverEstados.forma = forma;
     hoverEstados.timer = setTimeout(hoverEstadosMostrar, ic ? 200 : 350);
   }else if(id && !hoverEstadosCaja().hidden) hoverEstadosMostrar();   // sigue al puntero
 });

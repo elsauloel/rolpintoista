@@ -1384,6 +1384,11 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   (js/130): lo que arranca dentro del contexto del mismo escondido y sigue solo (el cartel de la zona siguiente, que espera su clic) se anota
   (`hijos`) y `areaOcultaConCtx` no suelta la marca hasta que termina.
 
+- **🏷 Nombre y descripción de una forma** (2026-12-04, dueño): en el ⚙ de una forma común (no trampas, zonas, fuego, portales, armas, colisiones,
+  aceleradores ni nieblas: `formaConNombre`, js/07), los campos `formaNombre` (≤40) y `formaDetalle` (≤600). Se ven en el cartel de arriba al
+  seleccionarla (js/10), en el globo al pasar el mouse sin token encima (`formaConNombreEn`, js/30: respeta `puedeVerElemento` y la niebla) y en
+  «Ver detalle» de la casilla (`HexInfo.describir`). Sin las reglas nuevas, se guarda lo demás y avisa (`FORMA_NOMBRE_SIN_REGLAS`); Ctrl+V los copia.
+
 ## Pendiente (más adelante)
 
 Alcance y movimiento; niebla; tiradas desde el token.

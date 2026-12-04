@@ -1226,7 +1226,10 @@ function actualizarEtiquetaElemento(){
     : '<span class="es-libre">🚶 TRANSITABLE · se puede pisar</span>';
   const extra = (e.invisible ? ' · <span>👁 invisible para jugadores</span>' : '') + (e.fijado ? ' · <span>📌 fijado</span>' : '');
   const dueno = nombreMiembro(e.duenoUid);
-  const html = `<b>${forma}</b> <span>${esc(/^\(/.test(dueno) ? dueno : `(${dueno})`)}</span> · ${estado}${extra}`;
+  // 🏷 Con nombre (2026-12-04): «🏷 El carruaje» en lugar de «Forma libre» (que pasa al lado del dueño), y la descripción abajo.
+  const fn = String(e.formaNombre || '').trim(), fd = String(e.formaDetalle || '').trim();
+  const titulo = fn ? `<b>🏷 ${esc(fn)}</b> <span>(${forma} · ${esc(dueno.replace(/^\(|\)$/g, ''))})</span>` : `<b>${forma}</b> <span>${esc(/^\(/.test(dueno) ? dueno : `(${dueno})`)}</span>`;
+  const html = `${titulo} · ${estado}${extra}` + (fd ? `<div class="ee-forma-desc" style="margin-top:3px;font-weight:400;white-space:pre-wrap;opacity:.9">${esc(fd.length > 240 ? fd.slice(0, 237) + '…' : fd)}</div>` : '');
   const clase = e.solido ? 'solido' : 'libre';
   const clave = clase + '|' + html + '|' + verDet;
   if(clave === etiquetaElementoTexto) return;

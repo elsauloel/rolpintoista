@@ -4608,7 +4608,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - **✅ hecho (2026-12-03: los botones de la forma seleccionada —⚙, 📌, 🔁— reciben el clic antes que lo de abajo —un dibujo, un token— y ya no marcan la casilla de abajo con el cartel «⬡ Hexágono…»; `elementoBotonEn`, vtt-hexgrid/js/06 y js/104. Probado: clic en el ⚙ de una Flor → se abre «Editar elemento» y la casilla marcada no cambia; antes saltaba a la casilla de debajo del botón) — ⚙ El engranaje de una forma no se puede apretar: se seleccionan los hexágonos del suelo** (dueño, 2026-12-01, con captura: «cuando
   quiero apretar el engranaje para editar la forma, no me lo permite, se seleccionan los hexágonos del suelo»). Revisar que el ⚙ de una forma
   seleccionada reciba el clic antes que el mapa.
-- **⬜ en cola — 🏷 Las formas con nombre y descripción** (dueño, 2026-12-01: «quisiera agregarle a la configuración de las formas la posibilidad de
+- **✅ (2026-12-04, con clics: el GM le puso «El carruaje» y una descripción a una forma sólida desde el ⚙; el cartel de arriba, el globo al pasar el mouse y «Ver detalle» de la casilla lo muestran, para el GM y para J1; una forma invisible del GM con nombre no le aparece a J1. Sin las reglas nuevas guarda lo demás y avisa; **falta que el dueño pegue las reglas** y probar que el nombre quede guardado) — 🏷 Las formas con nombre y descripción** (dueño, 2026-12-01: «quisiera agregarle a la configuración de las formas la posibilidad de
   ponerle un nombre y una descripción en texto»): en el ⚙ de una forma, dos campos (nombre y descripción); que se vean al pasar el mouse o en «Ver
   detalle» de la casilla. (Ojo: las reglas de Firestore limitan los campos de los elementos; si hace falta un campo nuevo, el dueño tiene que pegar
   las reglas en la consola.)
@@ -5053,3 +5053,5 @@ Cada línea nueva que se termine de diseñar se suma al final.
 - **⬜ en cola — 🙈 «le toca a Alguien» en la pantalla del propio jugador (P449, de paso)** (dueño, 2026-12-04, a la cola): cuando el GM oculta a un
   personaje con el 🙈 del token (no el Sigilo), el cartel de una zona en la pantalla de su propio jugador dice «Alguien» en vez de su nombre. Revisar
   y proponerle al dueño que en su pantalla diga el nombre.
+- **⬜ en cola — 🪙 Deshacer con la WC-Moneda: un solo cartel en la Mesa** (dueño, 2026-12-04, a la cola): al deshacer una tirada con una
+  WC-Moneda, la Mesa muestra dos carteles seguidos («🃏 … usó una wildcard sobre su PdG…» y «🪙 … usa un Re-roll (WC-Moneda)…»). Unirlos en uno solo.

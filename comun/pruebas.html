@@ -47,7 +47,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-onda.js?v=20261103onda2"></script>
 <script src="tele-foco.js?v=20261130cuenta"></script>
 <script src="fx-escudo-humano.js?v=20261103eh"></script>
-<script src="hex-info.js?v=20261130p432"></script>
+<script src="hex-info.js?v=20261204forma"></script>
 <script src="zona-detalle.js?v=20261201y"></script>
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
@@ -11394,6 +11394,15 @@ prueba('zona con estado, daño y turnos que quedan', () => {
   igual(x.icono, '🌫'); igual(x.titulo, 'Zona · Nube tóxica');
   cierto(/aplica Veneno/i.test(x.detalle) && /1d6 de daño de Tóxico/.test(x.detalle) && /Quedan 2 turnos/.test(x.detalle), x.detalle);
 });
+prueba('🏷 una forma con nombre y descripción (2026-12-04)', () => {
+  const [a] = HexInfo.describir({solido: true, formaNombre: 'El carruaje', formaDetalle: 'Un carruaje volcado'});
+  igual(a.titulo, 'El carruaje'); igual(a.icono, '🧱'); cierto(/^Un carruaje volcado\. Sólido: bloquea/.test(a.detalle), a.detalle);
+  const [b] = HexInfo.describir({formaNombre: 'Alfombra'});
+  igual(b.titulo, 'Alfombra'); igual(b.detalle, 'Una forma dibujada: se puede pisar.');
+  const [c] = HexInfo.describir({formaDetalle: 'Barro.'});
+  igual(c.titulo, 'Forma transitable'); igual(c.detalle, 'Barro. Se puede pisar.');
+  igual(HexInfo.describir({})[0].titulo, 'Forma transitable');
+});
 prueba('un turno: «Queda 1 turno»', () => {
   const [x] = HexInfo.describir({fuego: true, fuegoDano: 5}, {quedan: 1});
   cierto(/Queda 1 turno\./.test(x.detalle), x.detalle); igual(x.icono, '🔥');
@@ -12952,7 +12961,7 @@ grupo('Token suelto paso a paso: iniciativa y vida');
     cierto(/id: 'ini', nombre: 'Iniciativa'/.test(t09) && /id: 'vida', nombre: 'Vida'/.test(t09) && /typeof d\.iniciativa === 'boolean'/.test(t09) && /hpMax: Math\.round\(d\.hpMax\)/.test(t09));
     cierto(/TokensAuto\.sueltoVida\(t\)\) return dueloDanoSuelto/.test(t13) && /function sueltoHooksDuelo/.test(t13) && /sueltoHooksDuelo\(lado\) \|\| zonaGmHooksDuelo/.test(t14));
     cierto(/async function cambiarVidaSuelto/.test(t10) && /TokensAuto\.sueltoRasgos/.test(t10));
-    cierto(/'descripcion', 'iniciativa', 'hp', 'hpMax'\]\)/.test(reglas) && /d\.hp <= d\.hpMax/.test(reglas) && /'townPortal', 'trampaDestino'(, 'relojModo', 'relojDe')?\]\)/.test(reglas));
+    cierto(/'descripcion', 'iniciativa', 'hp', 'hpMax'\]\)/.test(reglas) && /d\.hp <= d\.hpMax/.test(reglas) && /'townPortal', 'trampaDestino'(, 'relojModo', 'relojDe')?(, 'formaNombre', 'formaDetalle')?\]\)/.test(reglas));
     igual((reglas.match(/hasOnly\(\['nombre', 'descripcion', 'imagen', 'color', 'iniciativa', 'hp', 'hpMax'\]\)/g) || []).length, 2);
   });
   // 📦 (2026-11-25) Sin crítico contra un objeto (P306 b), sin vida no se ataca, y el aviso al romperse (P307 d).
@@ -14036,7 +14045,7 @@ grupo('⏳ El relojito cuenta por los turnos de quien la puso, sin cero, y se co
     cierto(/function relojEn\(x, y\)/.test(m05) && /ZonaDetalle\.RELOJ_SIN/.test(m05) && /ZonaDetalle\.relojSinPuede\(el\) && puedeManipularElemento\(el\)/.test(m05));
     cierto(/relojEn\(m\.x, m\.y\)/.test(m06) && /elementoDuracionAbrir\(relojId\)/.test(m06));
     cierto(/elem-reloj-de/.test(m14) && /elem-edit-reloj-de/.test(m07));
-    cierto(/'relojModo', 'relojDe'\]\)/.test(reglas) && /d\.relojModo in \['ronda', 'turno'\]/.test(reglas));
+    cierto(/'relojModo', 'relojDe'(, 'formaNombre', 'formaDetalle')?\]\)/.test(reglas) && /d\.relojModo in \['ronda', 'turno'\]/.test(reglas));
     cierto((reglas.match(/'venceMant', 'relojModo', 'relojDe', 'zonaResueltos'/g) || []).length === 2);
   });
 })();
@@ -14128,7 +14137,7 @@ grupo('❤ Sacar un estado desde el token deja el máximo de la ficha y del toke
     cierto(/InvCalculo\.modsAfectanHp\(tocado\.mods\)\) InvCalculo\.actualizarHpMaxPorCon\(inv\)/.test(f));
     cierto(!/cambios\['resumen\.estados'\]/.test(f) && !/cambios\['resumen\.invocaciones'\]/.test(f) && !/runTransaction/.test(f));
     const mapa = await traer('../vtt-hexgrid/mapa.html');
-    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j|20261201k|20261201l|20261201q|20261201r|20261201s|20261201t|20261201u|20261201w|20261201x|20261201y|20261201z|20261201za|20261201zb|20261201zc|20261201zd|20261201ze|20261201zf|20261201zg|20261201zh|20261201zi|20261201zj|20261202wc2)"/.test(mapa));
+    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j|20261201k|20261201l|20261201q|20261201r|20261201s|20261201t|20261201u|20261201w|20261201x|20261201y|20261201z|20261201za|20261201zb|20261201zc|20261201zd|20261201ze|20261201zf|20261201zg|20261201zh|20261201zi|20261201zj|20261202wc2|20261204forma)"/.test(mapa));
   });
 })();
 

@@ -372,6 +372,9 @@ function escucharElementos(){
         ...(d.relojModo === 'ronda' || d.relojModo === 'turno' ? {relojModo: d.relojModo} : {}),
         ...(typeof d.relojDe === 'string' && d.relojDe ? {relojDe: d.relojDe.slice(0, 100)} : {}),
         // Zona con efecto persistente (2026-09-28): generaliza fuego (daño y/o estado, con o sin resistencia; ver comun/CLAUDE.md).
+        // 🏷 Nombre y descripción de una forma (2026-12-04, dueño): los pone su dueño o el GM en el ⚙; se ven al pasar el mouse y en «Ver detalle».
+        formaNombre: typeof d.formaNombre === 'string' ? d.formaNombre.slice(0, 40) : '',
+        formaDetalle: typeof d.formaDetalle === 'string' ? d.formaDetalle.slice(0, 600) : '',
         zona: d.zona === true,
         zonaNombre: typeof d.zonaNombre === 'string' ? d.zonaNombre : '',
         zonaDano: typeof d.zonaDano === 'string' ? d.zonaDano : '',
@@ -569,6 +572,15 @@ function relojAlCrear(n, elegido){
 const RELOJ_SIN_REGLAS = 'Se guardó, pero el relojito va a contar por ronda hasta que se publiquen las reglas nuevas de Firestore';
 const sinReloj = d => { const {relojModo, relojDe, ...resto} = d; return resto; };
 const conReloj = d => 'relojModo' in d || 'relojDe' in d;
+// 🏷 (2026-12-04) Lo mismo con el nombre y la descripción de una forma: sin las reglas nuevas, se guarda lo demás y se avisa.
+const FORMA_NOMBRE_SIN_REGLAS = 'Se guardó, pero el nombre y la descripción de la forma necesitan las reglas nuevas de Firestore (pegarlas en la consola)';
+const sinFormaNombre = d => { const {formaNombre, formaDetalle, ...resto} = d; return resto; };
+const conFormaNombre = d => 'formaNombre' in d || 'formaDetalle' in d;
+/* 🏷 Las formas comunes (las del creador de Terreno y Formas) llevan nombre y descripción; las trampas, zonas, fuego, portales, armas, colisiones,
+   aceleradores y nieblas ya tienen su propio nombre. */
+function formaConNombre(el){
+  return !!el && !(el.trampa || el.zona || el.fuego || el.portal || el.arma || el.colision || el.acelerador || el.townPortal || el.niebla);
+}
 
 /* ---------- Colisión del mapa (2026-09-24, pedido del dueño) ----------
    Una "forma" del creador de Terreno y Formas (solo GM) que ya viene configurada: forma libre, Sólida (bloquea el paso y la
@@ -700,12 +712,18 @@ async function pegarElemento(){
         ...(c.zonaResistStat ? {zonaResistStat: String(c.zonaResistStat).slice(0, 12), zonaResistValor: Math.round(num(c.zonaResistValor)) || 1} : {})} : {})} : {}),
     ...(c.fuego ? {fuego: true, fuegoDano: c.fuegoDano || 5} : {}),
     ...(c.turnos > 0 ? {turnos: c.turnos, venceMant: Math.round(num(mantenimientoNumero)) + c.turnos, ...relojAlCrear(c.turnos, c.relojModo === 'turno' ? c.relojDe || '' : '')} : {}),
+    ...(formaConNombre(c) && c.formaNombre ? {formaNombre: String(c.formaNombre).slice(0, 40)} : {}),
+    ...(formaConNombre(c) && c.formaDetalle ? {formaDetalle: String(c.formaDetalle).slice(0, 600)} : {}),
     duenoUid: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp(),
   };
   try{
     let ref;
     try{ ref = await coleccionElementos().add(datos); }
-    catch(err){ if(!(err && err.code === 'permission-denied' && conReloj(datos))) throw err; ref = await coleccionElementos().add(sinReloj(datos)); toast(RELOJ_SIN_REGLAS); }
+    catch(err){
+      if(!(err && err.code === 'permission-denied' && (conReloj(datos) || conFormaNombre(datos)))) throw err;
+      ref = await coleccionElementos().add(sinFormaNombre(sinReloj(datos)));
+      toast(conReloj(datos) ? RELOJ_SIN_REGLAS : FORMA_NOMBRE_SIN_REGLAS);
+    }
     elementoSeleccionar(ref.id);
     toast('Forma pegada');
   }catch(err){
@@ -761,11 +779,12 @@ async function moverElemento(id, cambios){
   catch(err){ console.error('No se pudo mover el elemento:', err); toast(err.code === 'permission-denied' ? 'No se pudo: faltan publicar las reglas nuevas de Firestore' : 'No se pudo mover'); }
 }
 // ⏳ Guardar con cómo cuenta el reloj (2026-11-28): sin las reglas nuevas publicadas, se guarda lo demás y se avisa.
-async function elementoGuardarConReloj(id, cambios, reloj){
-  if(!reloj || !Object.keys(reloj).length) return moverElemento(id, cambios);
-  try{ await coleccionElementos().doc(id).update({...cambios, ...reloj}); }
+async function elementoGuardarConReloj(id, cambios, reloj, extra){
+  const conR = reloj && Object.keys(reloj).length, conE = extra && Object.keys(extra).length;   // ⏳ cómo cuenta · 🏷 nombre y descripción (reglas nuevas)
+  if(!conR && !conE) return moverElemento(id, cambios);
+  try{ await coleccionElementos().doc(id).update({...cambios, ...(conR ? reloj : {}), ...(conE ? extra : {})}); }
   catch(err){
-    if(err && err.code === 'permission-denied'){ try{ await coleccionElementos().doc(id).update(cambios); toast(RELOJ_SIN_REGLAS); return; }catch(e2){ err = e2; } }
+    if(err && err.code === 'permission-denied'){ try{ await coleccionElementos().doc(id).update(cambios); toast(conR ? RELOJ_SIN_REGLAS : FORMA_NOMBRE_SIN_REGLAS); return; }catch(e2){ err = e2; } }
     console.error('No se pudo guardar el elemento:', err); toast(err.code === 'permission-denied' ? 'No se pudo: faltan publicar las reglas nuevas de Firestore' : 'No se pudo guardar');
   }
 }
@@ -818,7 +837,7 @@ function abrirEditorElemento(id){
   if(editandoElemento) cerrarEditorElemento(true);
   editandoElemento = {
     id,
-    original: {turnos: el.turnos, venceMant: el.venceMant, relojModo: el.relojModo, relojDe: el.relojDe, color: el.color, alfa: el.alfa, invisible: el.invisible, verEntero: el.verEntero, imagen: el.imagen, imgZoom: el.imgZoom, imgDX: el.imgDX, imgDY: el.imgDY, trampa: el.trampa, trampaNombre: el.trampaNombre, trampaDetalle: el.trampaDetalle, disparada: el.disparada, fuegoAmigo: el.fuegoAmigo, fuegoDano: el.fuegoDano, trampaDano: el.trampaDano, trampaDestino: el.trampaDestino, trampaIgnoraDef: el.trampaIgnoraDef, trampaEstado: el.trampaEstado, tipo: el.tipo},
+    original: {turnos: el.turnos, venceMant: el.venceMant, relojModo: el.relojModo, relojDe: el.relojDe, color: el.color, alfa: el.alfa, invisible: el.invisible, verEntero: el.verEntero, imagen: el.imagen, imgZoom: el.imgZoom, imgDX: el.imgDX, imgDY: el.imgDY, trampa: el.trampa, trampaNombre: el.trampaNombre, trampaDetalle: el.trampaDetalle, disparada: el.disparada, fuegoAmigo: el.fuegoAmigo, fuegoDano: el.fuegoDano, trampaDano: el.trampaDano, trampaDestino: el.trampaDestino, trampaIgnoraDef: el.trampaIgnoraDef, trampaEstado: el.trampaEstado, formaNombre: el.formaNombre, formaDetalle: el.formaDetalle, tipo: el.tipo},
   };
   renderEditorElemento();
 }
@@ -927,7 +946,11 @@ function renderEditorElemento(){
     <div id="elem-edit-cab"><span>⚙️ Editar elemento</span><button type="button" id="elem-edit-x" title="Cerrar sin guardar">✕</button></div>
     ${trampaRearmable(el) ? `<div style="margin:0 0 10px"><button type="button" class="btn primary" id="elem-edit-rearmar" style="width:100%">🔁 Rearmar la trampa</button>
       <div class="tk-lapiz-ayuda" style="margin-top:4px">Vuelve a quedar armada y oculta, como al colocarla (se guarda en el momento).</div></div>` : ''}
-    <label class="etiqueta" style="margin-top:0">Color</label>
+    ${formaConNombre(el) ? `<label class="etiqueta" for="elem-edit-nombre" style="margin-top:0">🏷 Nombre</label>
+    <input type="text" id="elem-edit-nombre" maxlength="40" value="${esc(el.formaNombre || '')}" placeholder="(sin nombre: «Una roca», «El carruaje»…)" style="width:100%">
+    <label class="etiqueta" for="elem-edit-detalle">Descripción</label>
+    <textarea id="elem-edit-detalle" maxlength="600" rows="3" placeholder="Lo que ven los que pasan el mouse por encima" style="width:100%;resize:vertical">${esc(el.formaDetalle || '')}</textarea>` : ''}
+    <label class="etiqueta"${formaConNombre(el) ? '' : ' style="margin-top:0"'}>Color</label>
     <div class="tk-lapiz-colores">${COLORES.map(c => `<button type="button" class="tk-color${c === el.color ? ' elegido' : ''}" data-eled-color="${c}" style="background:${c}"></button>`).join('')}</div>
     <label class="etiqueta">Transparencia</label>
     <input type="range" id="elem-edit-alfa" min="0" max="100" step="5" value="${el.alfa}">
@@ -979,15 +1002,25 @@ function renderEditorElemento(){
         trampaDejaZona: !!el.trampaDejaZona,
         ...(el.trampaDejaZona ? {zonaTurnos: Math.max(1, Math.round(num(el.zonaTurnos)) || 3), zonaEnMantenimiento: el.zonaEnMantenimiento !== false, zonaCadaPaso: !!el.zonaCadaPaso,
           ...(el.zonaResistStat ? {zonaResistStat: String(el.zonaResistStat).slice(0, 12), zonaResistValor: Math.round(num(el.zonaResistValor)) || 1} : {})} : {})} : {})};
+    // 🏷 El nombre y la descripción: solo si cambiaron (así, sin las reglas nuevas, lo demás se guarda igual).
+    const extra = {};
+    if(formaConNombre(el) && ((el.formaNombre || '') !== (orig.formaNombre || '') || (el.formaDetalle || '') !== (orig.formaDetalle || ''))){
+      const fn = String(el.formaNombre || '').trim().slice(0, 40), fd = String(el.formaDetalle || '').trim().slice(0, 600);
+      extra.formaNombre = fn || firebase.firestore.FieldValue.delete();
+      extra.formaDetalle = fd || firebase.firestore.FieldValue.delete();
+    }
     editandoElemento = null;
     caja.hidden = true; caja.innerHTML = '';
-    elementoGuardarConReloj(id, cambios, reloj);
+    elementoGuardarConReloj(id, cambios, reloj, extra);
   };
   caja.querySelectorAll('[data-eled-color]').forEach(b => b.onclick = () => {
     vivo({color: b.dataset.eledColor});
     caja.querySelectorAll('[data-eled-color]').forEach(x => x.classList.toggle('elegido', x === b));
   });
   caja.querySelector('#elem-edit-alfa').oninput = e => vivo({alfa: num(e.target.value)});
+  const inNombre = caja.querySelector('#elem-edit-nombre'), inDetalle = caja.querySelector('#elem-edit-detalle');
+  if(inNombre) inNombre.oninput = () => { vivo({formaNombre: inNombre.value.slice(0, 40)}); if(typeof actualizarEtiquetaElemento === 'function') actualizarEtiquetaElemento(); };
+  if(inDetalle) inDetalle.oninput = () => { vivo({formaDetalle: inDetalle.value.slice(0, 600)}); if(typeof actualizarEtiquetaElemento === 'function') actualizarEtiquetaElemento(); };
   const inFuego = caja.querySelector('#elem-edit-fuego');
   if(inFuego) inFuego.oninput = () => vivo({fuegoDano: Math.max(1, Math.min(999, Math.round(num(inFuego.value)) || 1))});
   // ⏳ La duración (2026-11-28): N turnos desde ahora (ZonaDetalle.turnosCambio, la misma cuenta que al colocarla); vacío o 0 = sin límite. Se ve en vivo

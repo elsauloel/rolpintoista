@@ -3608,6 +3608,7 @@ async function dueloAplicarEfectoBase(d, ef){
     const sumado = EstadosAplicar.texto(unico) + (veces > 1 ? ` ×${veces}` : '');
     const total = res && res.total > Math.max(1, num(unico.stacks) || 1) * veces ? ` → ahora ×${res.total}` : '';
     if(res && res.sinArmadura) return {nota: `Rompe armadura: ${EstadosAplicar.SIN_ARMADURA_TXT}`, sinEfecto: true};   // 🛡 (2026-11-14)
+    if(res && !res.ok && res.vaquita) return {nota: `no entró: lo espantó la vaquita de San Antonio${res.vaquita.deAnillo ? ' del anillo' : ''} (${sumado} no le hizo efecto)`};   // 🐞 (2026-12-04)
     return res && res.ok ? {nota: sumado + total} : {nota: 'no entró: ' + ((res && res.motivo) || 'está protegido')};
   }
   // 🛡 Sin armadura puesta, el Rompe armadura de un golpe no tiene efecto (dueño, 2026-10-29: «no tiene efecto, no tiene armadura»): en un personaje la
@@ -3621,6 +3622,17 @@ async function dueloAplicarEfectoBase(d, ef){
   try{ frena = Combatiente.inmunidad(structuredClone(((vinculo(t) || {}).resumen || {}).estados || []), EstadosAplicar.componer(unico), null) || ''; }catch(e){ frena = ''; }
   for(let i = 0; i < veces; i++) await EstadosAplicar.encolarPj({fichaId: t.fichaId, duenoUid: t.duenoUid, spec: unico, origen: `${d.atacante.nombre} · ${ef.nombre}`});
   if(frena) return {nota: `no entró: ${frena === 'Invulnerable' ? 'está Invulnerable' : frena === 'Marcado' ? 'está Marcado' : 'lo frena ' + frena} (${EstadosAplicar.texto(unico)}${veces > 1 ? ` ×${veces}` : ''} no le hizo efecto)`};
+  // 🐞 (2026-12-04, la cola: «que el cuadro del duelo lo diga») con una vaquita en lo que publica la ficha, el primer estado malo no entra: la ficha
+  // la espanta al recibir el aviso (FichaAcciones.aplicarEstadoRecibido) y el duelo lo cuenta así, no «le llegó a su ficha».
+  try{
+    const ests = ((vinculo(t) || {}).resumen || {}).estados || [];
+    const vaq = ests.filter(e => Combatiente.esVaquita(e));
+    if(vaq.length && EstadosAplicar.componer(unico).polaridad === 'debuff'){
+      const anillo = vaq.some(e => e.vaquitaAnillo) ? ' del anillo' : '';
+      if(veces <= 1) return {nota: `no entró: lo espantó la vaquita de San Antonio${anillo} (${EstadosAplicar.texto(unico)} no le hizo efecto)`};
+      return {nota: `la vaquita de San Antonio${anillo} espantó el primero; le llegó a su ficha: ${EstadosAplicar.texto(unico)}${veces > 2 ? ` ×${veces - 1}` : ''}`};
+    }
+  }catch(e){}
   return {nota: 'le llegó a su ficha: ' + EstadosAplicar.texto(unico) + (veces > 1 ? ` ×${veces}` : '')};
 }
 // 🔧 La pieza que se gasta al perder el Bloqueo (2026-11-11): {nombre, antes, despues, max} leída de la ficha, o null si no se pudo (el duelo

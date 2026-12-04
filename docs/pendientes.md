@@ -825,6 +825,7 @@
   hay que resolverla a mano, y cómo se ve desde la experiencia del jugador; sobre todo si se activa **durante un duelo**: que el mismo duelo diga
   que la vaquita frenó el estado (por ejemplo, un skill que deja Veneno: «el Veneno no entró: lo espantó la vaquita»). La animación de irse
   probablemente no se vea en ese momento (no es grave).
+  **2026-12-04: el duelo ya lo dice** (probado con clics, contra J2 y contra el Warrior). Falta que el dueño lo vea en la compu.
 - [ ] **🃏 Revisar las tarjetas de «+ Estado» y lo que preguntan al activar** (dueño, 2026-12-01: «hacelo así por ahora y después lo revisaré»).
   - **Qué pasaba:** en el menú «+ Estado» (ficha, GM Tools y mapa), las tarjetas mostraban listas larguísimas de renglones «… : a elegir». Cada uno
     era una pregunta que el sistema hacía al tocar «Activar»: preguntaba por separado cuánto suma cada número que toca el estado. **Bendecido**

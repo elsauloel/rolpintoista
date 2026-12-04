@@ -4792,12 +4792,20 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   **Más ajustes (dueño, 2026-12-02):** los élitros se abren hacia afuera (antes se cruzaban hacia adentro); mientras protege, en una de cada dos
   paradas la vaquita abre un poco los élitros y sacude las alas ~1 s sin volar; la Polilla deja su polvito también mientras revolotea (más liviano,
   sin brillo, `polvoDibujar`).
-- **⬜ en cola — 🐞 Revisar la Vaquita de San Antonio en el mapa** (dueño, 2026-12-02: «revisar en el mapa cómo funciona la vaquita de San Antonio, en qué
+- **✅ 🐞 Revisar la Vaquita de San Antonio en el mapa** (dueño, 2026-12-02: «revisar en el mapa cómo funciona la vaquita de San Antonio, en qué
   momento se activa de manera automática y en qué momento toca de manera manual. También ver desde la experiencia de usuario si, por ejemplo, la vaquita
   se activa durante un duelo, si eso se muestra en el mismo duelo… el veneno lo frenó la vaquita»). Listar dónde la espanta el código solo
   (`Combatiente.vaquitaEspanta`: estados-aplicar, ficha-acciones, inv-habilidades…) y dónde no (lo que queda a mano), y probar con clics un duelo
   con un skill o un arma que deja un estado (Veneno, Sangrado) contra alguien con la vaquita: que el cuadro del duelo lo diga («no entró: lo espantó la
   vaquita»). La animación de irse puede no verse con el duelo abierto (no es grave). También en `docs/pendientes.md` 🖥 para verlo en la compu.
+  - **✅ Hecho (2026-12-04).** **Sola (⚙):** todo estado malo que le pone otro — el de un duelo (skill o arma, a un personaje, a una invocación o a un
+    creep), el que llega a la ficha por un aviso (trampas, zonas, el Rompe armadura de un golpe) y el que el GM le aplica a un creep desde el mapa
+    (`EstadosAplicar.aplicarACreep`). Se gasta primero la del anillo. **No la gasta (a propósito):** lo que uno se pone a sí mismo, el editor de la
+    ficha y el «+ Estado» a mano; tampoco frena el daño, ni un estado al que ya era inmune. **Arreglado:** con un personaje, el cuadro del duelo decía
+    «le llegó a su ficha: Veneno» aunque la vaquita lo espantara (la ficha lo resuelve después); ahora mira la vaquita en lo que publica la ficha y
+    dice «no entró: lo espantó la vaquita de San Antonio (Veneno ×3 no le hizo efecto)»; con un creep decía «no entró: Vaquita de San Antonio», ahora
+    lo mismo (js/13, `dueloAplicarEfecto`). Probado con clics: J1 le tira Veneno (Debuffer) a Blanco J2 y al Warrior, los dos con la vaquita → no
+    entra, la vaquita se va y la Mesa lo cuenta.
 - **✅ 🔥💧 El piso de la Mina napalm, como un charco de líquido ardiendo** (dueño, 2026-12-02: «la forma parece más una nube que un líquido. El
   Napalm es líquido, entonces quiero que la forma sea más ondulada, como el charco de agua, pero el efecto sea como de fuego, como si fuera un charco
   de un líquido prendido fuego»). Hecho (js/50, `esNapalm` / `napalmDibujar`): la orilla es la del charco de agua (lóbulos y la onda que corre, más

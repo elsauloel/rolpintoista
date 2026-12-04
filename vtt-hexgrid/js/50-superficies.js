@@ -1664,6 +1664,23 @@ function hieloGrietas(celdas, u, z){
   ctx.lineWidth = Math.max(0.8 / z, HEX * 0.012); ctx.strokeStyle = 'rgba(245,253,255,.95)'; ctx.stroke();
   ctx.restore();
 }
+// ✨ Las demás zonas: cada casilla, al encenderse, destella con el color de la zona y se apaga hasta su relleno de siempre.
+function zonaApareceEnciende(a, celdas, color){
+  const r = a.k * (a.max + 1.15);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  celdas.forEach(c => {
+    const q = r - (a.dist.get(c.col + ',' + c.fila) ?? 0);
+    if(q <= 0 || q >= 1.6) return;
+    const al = q < 0.35 ? q / 0.35 : Math.max(0, 1 - (q - 0.35) / 1.25);
+    const p0 = hexCentro(c.col, c.fila);
+    ctx.beginPath(); ESQUINAS.forEach(([ex, ey], i) => i ? ctx.lineTo(p0.x + ex, p0.y + ey) : ctx.moveTo(p0.x + ex, p0.y + ey)); ctx.closePath();
+    ctx.fillStyle = colorConAlfa(color || '#D9531E', 0.55 * al); ctx.fill();
+    const p = hexCentro(c.col, c.fila), g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, HEX);
+    g.addColorStop(0, `rgba(255,255,255,${(0.35 * al).toFixed(3)})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fill();
+  });
+  ctx.restore();
+}
 const aceitePrendiendo = new Set();
 async function aceiteRevisarFuego(){
   if(!soyGM || !elementos || !elementos.size) return;

@@ -649,12 +649,16 @@ function dibujarLienzo(){
       if(sup.anima) superficiesAnimando = true;   // 🧊 hielo / 💧 agua: su propio dibujo (js/50)
     }else{
       const conContorno = typeof zonaConContorno === 'function' && zonaConContorno(el) && id !== ID_BORRADOR;
+      // ✨ (2026-12-04) Una zona común recién creada se enciende desde el centro, de a un anillo de casillas (js/50).
+      const ap = el.zona && !el.trampa && id !== ID_BORRADOR && typeof zonaApareceK === 'function' ? zonaApareceK(el, celdas) : null;
+      if(ap) zonaApareceCorre(ap, celdas, false);
       trazarCeldas(celdas);
       // 🔥☁ (2026-11-28, dueño: «subirle el brillo y ponerle una línea/contorno») Una zona persistente común (no una forma libre ni una trampa)
       // se rellena un poco más fuerte y lleva el contorno de toda la zona (zonaContorno, js/50), del color de la zona y más claro.
       ctx.fillStyle = colorConAlfa(el.color, (el.invisible ? el.alfa / 100 * 0.35 : el.alfa / 100 * (conContorno ? 0.85 : 0.7)));
       ctx.fill();
       if(conContorno){ zonaContorno(celdas, z, el.color); sup = {sinBorde: true}; }
+      if(ap){ ctx.restore(); zonaApareceEnciende(ap, celdas, el.color); superficiesAnimando = true; sup = {sinBorde: true}; }
     }
     if(!(sup && sup.sinBorde)){   // el charco no lleva el borde de los hexágonos
     bordeCeldas(celdas);

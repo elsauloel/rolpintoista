@@ -68,7 +68,7 @@ const TokensAuto = (() => {
       ...(/^-?\d+,-?\d+$/.test(String(extra.portal.destino || '')) ? {destino: String(extra.portal.destino)} : {})} : null;   // destino fijo: Varita del portal (2026-10-05)   // el Portal cósmico: su dueño elige adónde lo manda
     // 🔥 Cómo pega la zona que deja (P295, 2026-11-25, la Mina napalm): {altura, alEmpezar, porPaso} → `zm` (lo pasa al JSON de la zona el mapa, js/08).
     const zmA = extra && extra.zonaModo && typeof extra.zonaModo === 'object' ? extra.zonaModo : null;
-    const zm = zmA ? {...(['piso', 'aire', 'ambos'].includes(zmA.altura) ? {altura: zmA.altura} : {}), ...(zmA.alEmpezar ? {alEmpezar: true} : {}), ...(zmA.porPaso ? {porPaso: true} : {})} : null;
+    const zm = zmA ? {...(['piso', 'aire', 'ambos'].includes(zmA.altura) ? {altura: zmA.altura} : {}), ...(zmA.alEmpezar ? {alEmpezar: true} : {}), ...(zmA.porPaso ? {porPaso: true} : {}), ...(zmA.sumaUno ? {sumaUno: true} : {})} : null;   // ☠ sumaUno (P295, 2026-12-04): la Nube de veneno, +1 stack a quien ya lo tiene
     // 🔓 Cómo se suelta, ya con su número (`dif`): de dónde salió (`difStat`, `difMin`) no hace falta guardarlo (2026-11-29: así entra la tirada de la
     // salvación en las 300 letras; la Tumba de hielo quedaba justo).
     const so = estado && estado.soltar && Number(estado.soltar.dif) >= 1 ? (({difStat, difMin, ...r}) => r)(estado.soltar) : null;

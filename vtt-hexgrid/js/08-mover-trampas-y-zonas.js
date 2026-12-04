@@ -555,7 +555,9 @@ function zonaRenuevaTxt(t, spec){
 }
 const zonaSpecDe = el => { if(el && el.terrenoFuego) return {alEmpezar: true}; try{ return JSON.parse(el.zonaEstado || '{}') || {}; }catch(x){ return {}; } };   // (🔥 el terreno incendiado: al empezar el turno, P295)
 // ☠ ¿A este token la zona solo le suma 1 stack? (la Nube tóxica: ya tiene el estado que deja; sin tirada ni daño)
-function zonaSoloSuma(el, t){ const e = zonaSpecDe(el); return !!((e.sumaUno || e.resetea) && e.nombre && (el.zonaResueltos || []).includes(zonaClave(el, t)) && zonaTieneEstado(t, e.nombre)); }
+// ☠ (P295, dueño 2026-12-04, la b) La nube de una trampa (la Nube de veneno): su clave cambia en cada Mantenimiento, así que alcanza con que ya tenga el
+// estado (de esa nube o de otro lado: «si ya está envenenado»).
+function zonaSoloSuma(el, t){ const e = zonaSpecDe(el); return !!((e.sumaUno || e.resetea) && e.nombre && (el.trampa || (el.zonaResueltos || []).includes(zonaClave(el, t))) && zonaTieneEstado(t, e.nombre)); }
 const zonaTieneEstado = (t, nombre) => (typeof confusionEstadosDe === 'function' ? confusionEstadosDe(t) : []).some(x => x && x.activo !== false && x.nombre === nombre);
 // Al soltar un movimiento: para la mayoría de las zonas alcanza con mirar dónde terminó. Las de zonaCadaPaso
 // (púas: se disparan aunque solo se las cruce, sin quedarse) además cuentan cualquier casillero cruzado que sea
@@ -1467,7 +1469,7 @@ async function trampaResolver(){
       // 🔥 Cómo pega la zona (P295, dueño, 2026-11-25, la Mina napalm: «al empezar el turno de quien está adentro, por cada paso que da adentro, y la
       // frena la Suela gruesa»): `zm` = {altura, alEmpezar, porPaso} de la trampa (trampaDatos.zonaModo, comun/tokens-auto.js) va al JSON de la zona.
       const zm = ej.zm && typeof ej.zm === 'object' ? ej.zm : null;
-      if(zm) zj = {...(zj || {}), ...(['piso', 'aire', 'ambos'].includes(zm.altura) ? {altura: zm.altura} : {}), ...(zm.alEmpezar ? {alEmpezar: true} : {}), ...(zm.porPaso ? {porPaso: true} : {})};
+      if(zm) zj = {...(zj || {}), ...(['piso', 'aire', 'ambos'].includes(zm.altura) ? {altura: zm.altura} : {}), ...(zm.alEmpezar ? {alEmpezar: true} : {}), ...(zm.porPaso ? {porPaso: true} : {}), ...(zm.sumaUno ? {sumaUno: true} : {})};   // ☠ (P295, 2026-12-04) la Nube de veneno
       if(zj && Object.keys(zj).length) cambios.zonaEstado = JSON.stringify(zj).slice(0, 300);
       if(p.el.zonaResistStat && Number.isFinite(p.el.zonaResistValor)){ cambios.zonaResistStat = p.el.zonaResistStat; cambios.zonaResistValor = p.el.zonaResistValor; }
       // La nube ocupa la superficie del efecto (2026-10-04, dueño): si es una flor, la flor alrededor del centro (aunque se dispare en menos casillas).

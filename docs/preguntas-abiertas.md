@@ -2250,7 +2250,9 @@ Para que la varita haga lo mismo que el Muro de fuego (y diga «al entrar o cruz
 sin terminar adentro (antes, solo a quien terminaba el movimiento encima). Es lo mismo que hace la habilidad. ¿Está bien, o la varita (más barata,
 1d4) solo al terminar adentro?
 
-### P295 — 🔥 Otras zonas que pegan «en cada Mantenimiento» a quien sigue adentro: ¿también al empezar su turno? (2026-11-23, Claude)
+### ✅ P295 — 🔥 Otras zonas que pegan «en cada Mantenimiento» a quien sigue adentro: ¿también al empezar su turno? (2026-11-23, Claude)
+
+> ✅ **Cerrada (2026-12-04):** la última duda, la Nube de veneno sobre quien ya está envenenado → **(b)** le suma 1 stack, sin tirar ni daño, como la Nube tóxica (dueño). El Aceite ya se resistía con Agilidad en el charco.
 
 > ✅ **Respondida (dueño, 2026-11-23):** «habría que verlas una por una… agruparlas de a dos; en una ronda vemos dos, en otra dos, y así». En la cola, de a dos.
 Con orden de turnos, el Muro de fuego y la Varita del muro de fuego ya pegan al empezar el turno de quien está encima. Estas siguen pegando a todos a

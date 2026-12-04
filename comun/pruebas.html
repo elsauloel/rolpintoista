@@ -52,7 +52,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
-<script src="combatiente.js?v=20261203p448"></script>
+<script src="combatiente.js?v=20261204nube"></script>
 <script src="creep-calculo.js?v=20261203p448"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261129nubes"></script>
@@ -71,7 +71,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
 <script src="plantillas.js"></script>
-<script src="catalogo.js?v=20261203aceite"></script>
+<script src="catalogo.js?v=20261204nube"></script>
 <script src="generador-tiendas.js?v=20261120maestria"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=20261126tope"></script>
@@ -14047,6 +14047,17 @@ grupo('⏳ El relojito cuenta por los turnos de quien la puso, sin cero, y se co
     cierto(/elem-reloj-de/.test(m14) && /elem-edit-reloj-de/.test(m07));
     cierto(/'relojModo', 'relojDe'(, 'formaNombre', 'formaDetalle')?\]\)/.test(reglas) && /d\.relojModo in \['ronda', 'turno'\]/.test(reglas));
     cierto((reglas.match(/'venceMant', 'relojModo', 'relojDe', 'zonaResueltos'/g) || []).length === 2);
+  });
+})();
+
+grupo('☠ La Nube de veneno: a quien ya está envenenado le suma 1 stack (P295, la b, 2026-12-04)');
+(() => {
+  prueba('el catálogo, el traspaso a la zona y el «solo suma» de la zona de una trampa', async () => {
+    const it = CATALOGO_BASE.find(x => x.id === 'trampa-nube-de-veneno');
+    cierto(it.trampaDatos.zonaModo.sumaUno === true && /le suma 1 stack/.test(it.trampaDatos.detalle) && /le suma 1 stack/.test(it.detalle));
+    const [m08, ta] = await Promise.all(['../vtt-hexgrid/js/08-mover-trampas-y-zonas.js', 'tokens-auto.js'].map(async u => (await fetch(u, {cache: 'no-store'})).text()));
+    cierto(/\.\.\.\(zmA\.sumaUno \? \{sumaUno: true\} : \{\}\)/.test(ta) && /\.\.\.\(zm\.sumaUno \? \{sumaUno: true\} : \{\}\)/.test(m08));
+    cierto(/\(el\.trampa \|\| \(el\.zonaResueltos \|\| \[\]\)\.includes\(zonaClave\(el, t\)\)\) && zonaTieneEstado\(t, e\.nombre\)/.test(m08));
   });
 })();
 

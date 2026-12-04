@@ -116,7 +116,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js"></script>
-<script src="duelo.js?v=20261204minres"></script>
+<script src="duelo.js?v=20261204tira2"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=20261130clase5"></script>
@@ -1223,9 +1223,9 @@ prueba('⏱ P421 en el código: el cartel lleva la cuenta, se pone al día cada 
   cierto(/data-solo-cuenta=/.test(t) && /setInterval\(ocultoCuentaTick, 1000\)/.test(t) && /ocultoCuentaChipDe\(d, ahora\)/.test(t));
   cierto(/const q = ocultoQueda\(\{desde: v\.desde, primero: v\.primero, ahora, ocupado, latidoHace: 0, tomado: v\.tomado\}\)/.test(t), 'la misma cuenta del GM, con su reloj');
 });
-prueba('⏸ El cierre solo del duelo en el código: 30 s (32 s visible), la espera con «Dejar pasar» y la misma lógica de la fila (comun/duelo.js)', async () => {
+prueba('⏸ El cierre solo del duelo en el código: baja a la tira a los 8 s (enseguida si cayó) y cuenta 30 s ahí, la espera con «Dejar pasar» y la misma lógica de la fila (comun/duelo.js)', async () => {
   const t = await fetch('duelo.js', {cache: 'no-store'}).then(r => r.text());
-  cierto(/const AUTOCIERRE_MS = 30 \* 1000;/.test(t) && /const RESUELTO_VISIBLE_MS = 32 \* 1000;/.test(t) && /const MIN_TRAS_MS = 1600;/.test(t) && /duelo resuelto: clic para ver el detalle/.test(t));
+  cierto(/const AUTOCIERRE_MS = 30 \* 1000;/.test(t) && /const RESUELTO_VISIBLE_MS = 42 \* 1000;/.test(t) && /const MIN_TRAS_MS = 8000;/.test(t) && /const MIN_CAIDA_MS = 400;/.test(t) && /function bajarALaTira\(id, rapido\)/.test(t) && /duelo resuelto: clic para ver el detalle/.test(t));
   cierto(/const filaOps = filaOpciones\(d\);[^\n]*\n\s+autoCierreArmar\(d, terminado, motivoEspera\(filaOps\)\)/.test(t));
   cierto(/data-dejar-pasar/.test(t) && /⏳ Esperando: /.test(t) && /if\(ok\) usoFila\.add\(d\.id\)/.test(t));
   cierto(/const ESPERA_TOPE_MS = 90 \* 1000;/.test(t) && /data-espera-txt/.test(t) && /if\(q === 0\)\{ autoCierreParar\(\); if\(actual && actual\.id === a\.id\) cerrar\(\); \}/.test(t));

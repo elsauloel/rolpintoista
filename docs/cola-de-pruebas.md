@@ -4851,6 +4851,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   duelos; el que espera a Enyetar o algo así queda abierto): a 1,6 s de resolverse, el cuadro baja a la tira de abajo «⚔ … · duelo resuelto: clic para
   ver el detalle · se cierra en N s» con su ✕; a los 30 s se va solo. Si se lo abre con un clic, queda abierto (sin cuenta). Probado con clics en
   «Prueba · General» (GM y Jugador 1).
+  **Ajuste** (dueño: «que tarde 5 o 10 segundos… una animación suave, lenta, que muestre que se minimizó… si alguien cae, inmediato… el te re kbió
+  sin botón aceptar»): espera 8 s («Se minimiza en N s»), baja despacio a la tira (que brilla al llegar) y los 30 s cuentan desde ahí; si el golpe lo
+  dejó en 0, baja enseguida. «TE RE KBIÓ» del mapa sin botón: 4 s y sigue. Probado con clics y video: Warrior le pega a Blanco J1 (8 s y la tira) y
+  después lo mata con un Ankh en el cinturón (baja enseguida → KBIÓ → «…pero te salvaste» → Aceptar → cámara → animación del Ankh).
 - **⬜ en cola — 💨 Que ninguna zona desaparezca de golpe** (dueño, 2026-12-04: «así como trabajamos todas las animaciones de llegada de las zonas,
   hay que inventarles una de salida: que cuando desaparezcan no hagan un blink out, sino que cada una, con su característica, tenga una animación para
   irse»). La pareja de «💥✨ Que ninguna zona aparezca de golpe» (js/50, `zonaApareceK`): cuando una zona vence, se borra o se apaga, una salida propia

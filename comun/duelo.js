@@ -54,9 +54,14 @@ const Duelo = (() => {
   // cartelito de abajo diga duelo resuelto, cliquear para ver el detalle, y la cruz para cerrarlo; con un countdown… si no lo cierran, se cierra solo»;
   // 30 s, para todos los duelos; el que espera porque se puede usar algo, P383, sigue abierto): el cuadro terminado se repliega solo a la tira de abajo
   // (`MIN_TRAS_MS` después, para ver el resultado), que cuenta los 30 s. Abrirlo desde la tira lo deja abierto (se cierra a mano).
-  const RESUELTO_VISIBLE_MS = 32 * 1000;
+  // (2026-12-04, dueño: «que no se minimice de inmediato, sino que tarde 5 o 10 segundos… una animación suave, lenta, que muestre que el menú no se
+  // cerró, sino que se minimizó… en el caso de que alguien caiga al aplicar el daño, ahí sí se minimiza de manera inmediata»): 8 s, o 0,4 s si el golpe lo
+  // dejó en 0 (`cayoEnDano`); baja despacio a la tira (`bajarALaTira`) y la cuenta de 30 s arranca recién ahí.
+  const RESUELTO_VISIBLE_MS = 42 * 1000;
   const AUTOCIERRE_MS = 30 * 1000;
-  const MIN_TRAS_MS = 1600;
+  const MIN_TRAS_MS = 8000;
+  const MIN_CAIDA_MS = 400;
+  const BAJAR_MS = 1500, BAJAR_RAPIDO_MS = 650;
   let autoCierre = null;   // {id, hasta, quieto, espera, timer, tic} — la cuenta del cuadro terminado que está a la vista (espera = el motivo para no cerrarse)
   const usoFila = new Set();   // duelos en los que esta pantalla ya usó algo de la fila: después de eso se cierra solo como cualquiera
   // ⏳ (2026-11-28, P383 ✅, dueño: «ponele un tope de 90 segundos»): el que espera porque puede usar algo, a los 90 s desde que el duelo terminó (o desde que
@@ -493,11 +498,40 @@ const Duelo = (() => {
     if(Number(ms) > 0) setTimeout(() => volverApartado(id), Math.max(300, Math.min(20000, Number(ms))));
     return dur || 1;
   }
+  /* 🗕 Bajar a la tira de abajo (2026-12-04): el cuadro se achica despacio hacia la tira (no vuela a su token ni se apaga de golpe) y, al llegar, la tira
+     de ese duelo brilla dos veces: se ve que se minimizó, no que se cerró. `rapido`: cuando alguien cayó (para dejar ver la animación de la caída).
+     → cuánto tarda (0 si no había nada que bajar). */
+  function bajarALaTira(id, rapido){
+    const f = document.getElementById('duelo-fondo');
+    if(!actual || actual.id !== id || !f || actual.min || f.classList.contains('min')) return 0;
+    const yo = actual, poco = pocoMovimiento();
+    yo.apartado = true;
+    const brillo = () => {
+      const ch = chips.get(id);
+      if(!ch || poco || typeof ch.animate !== 'function') return;
+      ch.animate([{transform: 'translateY(14px) scale(.9)', opacity: 0}, {transform: 'translateY(-3px) scale(1.06)', opacity: 1, offset: .55}, {transform: 'none', opacity: 1}],
+        {duration: 520, easing: 'cubic-bezier(.2,.8,.3,1)'});
+      ch.animate([{boxShadow: '0 0 0 0 rgba(255,214,120,.0)'}, {boxShadow: '0 0 22px 6px rgba(255,214,120,.85)'}, {boxShadow: '0 0 0 0 rgba(255,214,120,.0)'}],
+        {duration: 900, delay: 380, iterations: 2, easing: 'ease-in-out'});
+    };
+    if(poco || typeof f.animate !== 'function'){ minimizar(); brillo(); return 1; }
+    const dur = rapido ? BAJAR_RAPIDO_MS : BAJAR_MS;
+    const r = f.getBoundingClientRect();
+    f.style.transformOrigin = `${Math.round(window.innerWidth / 2 - r.left)}px ${Math.round(window.innerHeight - 26 - r.top)}px`;
+    f.style.pointerEvents = 'none';
+    const an = f.animate([{transform: 'scale(1)', opacity: 1, filter: 'blur(0)'}, {transform: 'scale(.6)', opacity: .95, filter: 'blur(0)', offset: .5},
+      {transform: 'scale(.14, .05)', opacity: .7, filter: 'blur(1px)', offset: .88}, {transform: 'scale(.1, .03)', opacity: 0, filter: 'blur(2px)'}],
+      {duration: dur, easing: 'cubic-bezier(.55,.05,.35,1)', fill: 'forwards'});
+    an.onfinish = () => { if(actual === yo) minimizar(); an.cancel(); f.style.pointerEvents = ''; f.style.transformOrigin = ''; brillo(); };
+    return dur;
+  }
   // El que se apartó vuelve a nacer desde su token (si nadie lo abrió, cerró o cambió mientras tanto).
   function volverApartado(id){
     if(!actual || actual.id !== id || !actual.apartado) return;
     actual.apartado = false;
     if(!actual.min) return;
+    // 🗕 terminado y contando (2026-12-04): no vuelve a abrirse, queda en la tira con su cuenta.
+    if(autoCierre && autoCierre.id === id && !autoCierre.quieto && !autoCierre.espera){ autoCierreEnTira(autoCierre); return; }
     const f2 = document.getElementById('duelo-fondo');
     actual.min = false;
     if(f2) f2.classList.remove('min');
@@ -4427,14 +4461,21 @@ const Duelo = (() => {
     clearTimeout(a.timer); clearInterval(a.tic); clearTimeout(a.minTimer);
     a.hasta = Date.now() + AUTOCIERRE_MS;
     a.timer = setTimeout(() => { if(autoCierre === a && !a.quieto && !a.espera){ autoCierreParar(); if(actual && actual.id === a.id) cerrar(); } }, AUTOCIERRE_MS);
-    // 🗕 se repliega solo a la tira de abajo (2026-12-04)
-    a.minTimer = setTimeout(() => { if(autoCierre === a && !a.quieto && !a.espera && actual && actual.id === a.id && !actual.min){ a.solo = true; apartar(a.id); } }, MIN_TRAS_MS);
+    // 🗕 baja sola a la tira de abajo (2026-12-04): a los 8 s, o enseguida si el golpe lo dejó en 0
+    const cayo = !!(actual && actual.id === a.id && actual.dato && cayoEnDano(actual.dato.dano));
+    const espera = a.enTira ? 0 : (cayo ? MIN_CAIDA_MS : MIN_TRAS_MS);
+    a.minHasta = Date.now() + espera;
+    if(!a.enTira) a.minTimer = setTimeout(() => {
+      if(autoCierre !== a || a.quieto || a.espera) return;
+      if(actual && actual.id === a.id && !actual.min){ a.solo = true; const ms = bajarALaTira(a.id, cayo); setTimeout(() => { if(autoCierre === a && !a.quieto) autoCierreEnTira(a); }, ms); }
+      else if(actual && actual.id === a.id && actual.min){ actual.apartado = false; autoCierreEnTira(a); }   // ya estaba en la tira (cayó: lo bajó la caída)
+    }, espera);
     const tic = () => {
       if(autoCierre !== a || a.quieto || a.espera) return;
       const el = document.querySelector('#duelo-fondo [data-autocierre]');
       if(el) el.textContent = autoCierreTxt(a);
       const ch = chips.get(a.id), bt = ch && ch.querySelector('.duelo-chip-txt');
-      if(bt && ch._txtBase) bt.textContent = ch._txtBase + ` · se cierra en ${Math.max(0, Math.ceil((a.hasta - Date.now()) / 1000))} s`;
+      if(bt && ch._txtBase) bt.textContent = ch._txtBase + (a.enTira ? ` · se cierra en ${Math.max(0, Math.ceil((a.hasta - Date.now()) / 1000))} s` : '');
     };
     a.tic = setInterval(tic, 500);
     setTimeout(tic, 0);
@@ -4476,6 +4517,14 @@ const Duelo = (() => {
     };
     a.espTic = setInterval(tic, 500);
   }
+  // Ya en la tira: los 30 s cuentan desde acá.
+  function autoCierreEnTira(a){
+    if(a.enTira) return;
+    a.enTira = true;
+    clearTimeout(a.timer);
+    a.hasta = Date.now() + AUTOCIERRE_MS;
+    a.timer = setTimeout(() => { if(autoCierre === a && !a.quieto && !a.espera){ autoCierreParar(); if(actual && actual.id === a.id) cerrar(); } }, AUTOCIERRE_MS);
+  }
   function autoCierreParar(){ if(!autoCierre) return; clearTimeout(autoCierre.timer); clearInterval(autoCierre.tic); clearInterval(autoCierre.espTic); clearTimeout(autoCierre.minTimer); autoCierre = null; }
   function autoCierreQuieto(){
     if(!autoCierre || autoCierre.quieto || autoCierre.espera) return;
@@ -4483,7 +4532,7 @@ const Duelo = (() => {
     const el = document.querySelector('#duelo-fondo [data-autocierre]');
     if(el) el.textContent = 'Queda abierto: cerralo cuando quieras.';
   }
-  const autoCierreTxt = a => `Se cierra solo en ${Math.max(0, Math.ceil((a.hasta - Date.now()) / 1000))} s · tocá el cuadro para dejarlo abierto (se vuelve a abrir desde la Mesa)`;
+  const autoCierreTxt = a => !a.enTira ? `Se minimiza en ${Math.max(0, Math.ceil(((a.minHasta || 0) - Date.now()) / 1000))} s · tocá el cuadro para dejarlo abierto` : `Se cierra solo en ${Math.max(0, Math.ceil((a.hasta - Date.now()) / 1000))} s · tocá el cuadro para dejarlo abierto (se vuelve a abrir desde la Mesa)`;
   function autoCierreHtml(d){
     if(!autoCierre || autoCierre.id !== d.id) return '';
     if(autoCierre.espera && !autoCierre.quieto) return `<div class="chico duelo-espera" data-espera style="margin:10px 0 0"><span data-espera-txt>${_esc(esperaTxt(autoCierre.espera, esperaQueda(esperaBase(autoCierre), Date.now())))}</span> · <button type="button" class="sec" data-dejar-pasar title="No uso nada: cerrá el cuadro (se vuelve a abrir desde la Mesa)">Dejar pasar</button></div>`;
@@ -5834,5 +5883,5 @@ const Duelo = (() => {
   }
 
   const abiertoId = () => actual && !actual.min ? actual.id : null;   // ⏬ el duelo abierto (no minimizado) en esta pantalla (la Demora animada, 2026-11-04)
-  return {refiltrarOcultos, ocultoOcupado, ocultoPlazo, ocultoQueda, OCULTO_MS, OCULTO_SIGUE_MS, OCULTO_TOPE_MS, motivoEspera, esperaQueda, esperaTxt, ESPERA_TOPE_MS, cerrarPar, contraPorHab, contraPrePendiente, contraPreHtml, criticoVizHtml, tablaCriticoHtml, abiertoId, textoEfecto: EstadosAplicarTexto, quienDeLado, pagoHab, pagoHabTomar, fraseResumen, danoSinRes, cuentaTxt, cuentaHtml, olvidarOpciones, desarmeListo, marcarDesarme, marcarDodgeArco, tiradaSumable, enyetarTirada, enYeta, yetaFrena, yetaPausar, yetaSeguir, yetaMarcar, yetaTipo, parListo, yetaAvisoTxt, esHijoDeYeta, filaOpciones, yetaQueHacer, dueloDeLaYeta, tiradasEnyetables, etqCampo, tiroDe, tiradasDeLado, puedeCambiar, repetirTotal, danoBase, efectosReset, reabrirDeshecho, yetaReclamar, monedaDeshacer, monedaDeshace, ultimoTerminado, ultimoTerminadoAhora, deshacible, deshacerPlan, deshacerVida, deshacerAtacante, deshacerEstados, estadosDelDuelo, vidaPerdida, generacion, estilos: inyectarCss, esperarDados, limpiarEspalda, guardarDano, guardarMagico, entrarCritico, efectosDeHabilidad, reabrir, puedeReabrir, recibirRerollInfo, recibirFlash, recibirVista, conVistas, sumarATirada, opcionesHab, disponible, elegirObjetivo, crear, abrir, cerrar, minimizar, apartar, volverApartado, escuchar, recibirOpciones, specDeEfecto, resolverDodge, limpiarHab, pasosDe, tipoTxt};
+  return {refiltrarOcultos, ocultoOcupado, ocultoPlazo, ocultoQueda, OCULTO_MS, OCULTO_SIGUE_MS, OCULTO_TOPE_MS, motivoEspera, esperaQueda, esperaTxt, ESPERA_TOPE_MS, cerrarPar, contraPorHab, contraPrePendiente, contraPreHtml, criticoVizHtml, tablaCriticoHtml, abiertoId, textoEfecto: EstadosAplicarTexto, quienDeLado, pagoHab, pagoHabTomar, fraseResumen, danoSinRes, cuentaTxt, cuentaHtml, olvidarOpciones, desarmeListo, marcarDesarme, marcarDodgeArco, tiradaSumable, enyetarTirada, enYeta, yetaFrena, yetaPausar, yetaSeguir, yetaMarcar, yetaTipo, parListo, yetaAvisoTxt, esHijoDeYeta, filaOpciones, yetaQueHacer, dueloDeLaYeta, tiradasEnyetables, etqCampo, tiroDe, tiradasDeLado, puedeCambiar, repetirTotal, danoBase, efectosReset, reabrirDeshecho, yetaReclamar, monedaDeshacer, monedaDeshace, ultimoTerminado, ultimoTerminadoAhora, deshacible, deshacerPlan, deshacerVida, deshacerAtacante, deshacerEstados, estadosDelDuelo, vidaPerdida, generacion, estilos: inyectarCss, esperarDados, limpiarEspalda, guardarDano, guardarMagico, entrarCritico, efectosDeHabilidad, reabrir, puedeReabrir, recibirRerollInfo, recibirFlash, recibirVista, conVistas, sumarATirada, opcionesHab, disponible, elegirObjetivo, crear, abrir, cerrar, minimizar, apartar, bajarALaTira, volverApartado, escuchar, recibirOpciones, specDeEfecto, resolverDodge, limpiarHab, pasosDe, tipoTxt};
 })();

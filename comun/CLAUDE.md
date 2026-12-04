@@ -315,6 +315,10 @@ versión parecida en más de una, es candidato a juntar.
   los pone al día. La cuenta: `ocultoCuentaDe(d, ahora)` con `ocultoQueda(o)` (pura, exportada: lo que falta según `ocultoPlazo`, y lo que falta para
   el tope) sobre un reloj propio (`cuentaVisto`, con `ocultoReloj`/`firmaOculto`; lo «ocupado» con `ocultoOcupado`, solo con `cfg.veOculto`); en la
   pantalla del GM, su `ocultoVisto` (el que decide). Probado con clics (cola192).
+- **🗕 Ajuste (2026-12-04, dueño: «que tarde 5 o 10 segundos… una animación suave, lenta… si alguien cae, que se minimice de inmediato»)**:
+  `MIN_TRAS_MS` = 8 s (0,4 s con `cayoEnDano`); `bajarALaTira(id, rapido)` (exportada) achica el cuadro despacio (1,5 s; 0,65 s si cayó) hacia la tira y la
+  tira entra y brilla dos veces; los 30 s cuentan desde que llegó a la tira (`autoCierreEnTira`, `a.enTira`). Antes, el cuadro dice «Se minimiza en N s».
+  `RESUELTO_VISIBLE_MS` = 42 s. El mapa (js/148) baja el duelo abierto en cuanto cae el personaje (`caidaEntrada`, `caidaSalvado`).
 - **🗕 `duelo.js`, el duelo terminado se minimiza solo** (2026-12-04, dueño; reemplaza los 20 s de abajo): `AUTOCIERRE_MS` = 30 s y
   `RESUELTO_VISIBLE_MS` = 32 s. `autoCierreContar` programa `a.minTimer`: a `MIN_TRAS_MS` (1,6 s), si no espera nada (`motivoEspera`), no está quieto y
   sigue abierto, `apartar(a.id)` lo baja a la tira; el chip dice «… · duelo resuelto: clic para ver el detalle» y el `tic` le suma «· se cierra en N s»

@@ -1043,7 +1043,10 @@ function lavaPlacas(celdas, forma, x0, y0, x1, y1){
     const az = superficieAzar(S.i, S.j, 502);
     // (2026-12-04, dueño: «quiero que haya pedacitos de costra negra también en el interior») Lejos del borde, algunas islas sueltas de costra
     // que flotan en el rojo: chicas, redondeadas y agrupadas de a dos o tres (salen de un azar más grueso).
-    if(t > 1.05){
+    // (2026-12-04, segunda vuelta: «algunas un poco más chicas y cada tanto un pedazo más grande, como que algunas costras se juntan») Casi
+    // todas chicas; cada tanto, un grupo de tres por tres en que todas están y casi se tocan: un pedazo grande con juntas finas.
+    const junta = t > 1.05 && superficieAzar(Math.floor(S.i / 3), Math.floor(S.j / 3), 506) > 0.86;
+    if(t > 1.05 && !junta){
       if(superficieAzar(Math.floor(S.i / 2), Math.floor(S.j / 2), 504) < 0.7 || az < 0.35) return;
     }
     else if(az < 0.75 * Math.pow(t, 2.4)) return;   // hacia adentro faltan cada vez más
@@ -1063,7 +1066,7 @@ function lavaPlacas(celdas, forma, x0, y0, x1, y1){
     });
     if(pol.length < 3) return;
     const isla = t > 1.05, tt = isla ? 0.55 : Math.max(0, Math.min(1, t));
-    const f = isla ? 0.42 + 0.22 * superficieAzar(S.i, S.j, 505) : Math.max(0.28, 0.97 - 0.65 * Math.pow(tt, 1.7) + (superficieAzar(S.i, S.j, 503) - 0.5) * 0.08);
+    const f = junta ? 0.86 + 0.08 * superficieAzar(S.i, S.j, 505) : isla ? 0.3 + 0.16 * superficieAzar(S.i, S.j, 505) : Math.max(0.28, 0.97 - 0.65 * Math.pow(tt, 1.7) + (superficieAzar(S.i, S.j, 503) - 0.5) * 0.08);
     placas.push({t: tt, pts: pol.map(p => [S.x + (p[0] - S.x) * f, S.y + (p[1] - S.y) * f])});
   });
   return placas;

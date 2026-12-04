@@ -87,6 +87,8 @@ function superficieDibujar(el, celdas, z){
   if(esNapalm(el)){
     if(!zonaEnPantalla(zonaForma(celdas))) return {anima: false, sinBorde: true, fuego: true};
     if(aceitePrendeDibujar(el, celdas, z)) return {anima: true, sinBorde: true, fuego: true};   // 🔥🛢 recién prendido: el fuego corre por el aceite
+    const ap = zonaApareceK(el, celdas);   // ✨🍾 recién tirado: se desparrama
+    if(ap){ zonaApareceClip(ap, zonaApareceSuave(ap.k)); napalmDibujar(celdas, z); ctx.restore(); zonaApareceSalpicon(ap, celdas.length); return {anima: true, sinBorde: true, fuego: true}; }
     napalmDibujar(celdas, z);
     return {anima: typeof pedirAnimacionLenta === 'function' ? (pedirAnimacionLenta(), false) : true, sinBorde: true, fuego: true};
   }
@@ -99,6 +101,8 @@ function superficieDibujar(el, celdas, z){
     if(!zonaEnPantalla(zonaForma(celdas))) return {anima: false, sinBorde: true, fuego: !nube};
     const lento = () => { if(typeof pedirAnimacionLenta === 'function') pedirAnimacionLenta(); else return true; return false; };
     if(nube) return {anima: nubeDibujar(celdas, nube, z, {guardada: true, anima: true}) ? lento() : false, sinBorde: true};
+    const ap = zonaApareceK(el, celdas);   // ✨🔥 recién creado: fogonazo y anillo que se abre
+    if(ap){ zonaApareceClip(ap, zonaApareceSuave(ap.k)); fuegoDibujar(celdas, z, {zona: true}); ctx.restore(); zonaApareceFogonazo(ap); return {anima: true, sinBorde: true, fuego: true}; }
     fuegoDibujar(celdas, z, {zona: true});
     return {anima: lento(), sinBorde: true, fuego: true};
   }
@@ -1292,6 +1296,73 @@ function aceitePrendeDibujar(el, celdas, z){
   });
   ctx.restore();
   return true;
+}
+/* ✨ Cómo aparece una zona (2026-12-04, dueño: «no solo para las zonas de fuego, para todas las zonas»). Solo dibujo, en cada pantalla: una zona
+   recién creada (menos de 5 s) no aparece de golpe sino que se abre desde el centro en menos de un segundo, cada familia a su manera (🔥 fuego: un
+   fogonazo y un anillo que se abre, con las llamas detrás; 🍾 napalm: un salpicón que se desparrama). Al abrir el mapa no se anima lo que ya estaba;
+   con «Menos animaciones», de golpe como antes. */
+const ZONA_APARECE_MS = 900, zonaAparecen = new Map(), zonaApareceVisto = new Set();
+function zonaApareceK(el, celdas){
+  const id = el.id || el._id || '';
+  if(!id || !celdas.length) return null;
+  let a = zonaAparecen.get(id);
+  if(!a){
+    if(zonaApareceVisto.has(id)) return null;
+    zonaApareceVisto.add(id);
+    const creado = el.creado && el.creado.toMillis ? el.creado.toMillis() : Date.now();
+    if(performance.now() < 4000 || Date.now() - creado > 5000 || zonaQuieta()) return null;
+    const ps = celdas.map(c => hexCentro(c.col, c.fila));
+    const cx = ps.reduce((s, p) => s + p.x, 0) / ps.length, cy = ps.reduce((s, p) => s + p.y, 0) / ps.length;
+    a = {t0: performance.now(), cx, cy, rmax: Math.max(...ps.map(p => Math.hypot(p.x - cx, p.y - cy))) + HEX * 1.1};
+    zonaAparecen.set(id, a);
+  }
+  const k = (performance.now() - a.t0) / ZONA_APARECE_MS;
+  if(k >= 1){ zonaAparecen.delete(id); return null; }
+  return Object.assign({k}, a);
+}
+const zonaApareceSuave = k => 1 - Math.pow(1 - k, 3);
+// Recorta lo que se dibuje después a un círculo que crece desde el centro de la zona (hay que cerrar con ctx.restore()).
+function zonaApareceClip(a, k){
+  ctx.save(); ctx.beginPath(); ctx.arc(a.cx, a.cy, Math.max(1, a.rmax * k), 0, Math.PI * 2); ctx.clip();
+}
+// 🔥 El fogonazo: un destello en el centro al principio y un anillo anaranjado en el borde que se va abriendo.
+function zonaApareceFogonazo(a){
+  const k = a.k, r = a.rmax * zonaApareceSuave(k);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  if(k < 0.45){
+    const f = 1 - k / 0.45, rad = HEX * (0.8 + 2.2 * (1 - f));
+    const g = ctx.createRadialGradient(a.cx, a.cy, 0, a.cx, a.cy, rad);
+    g.addColorStop(0, `rgba(255,250,210,${(0.95 * f).toFixed(3)})`); g.addColorStop(0.4, `rgba(255,190,80,${(0.6 * f).toFixed(3)})`); g.addColorStop(1, 'rgba(255,90,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(a.cx, a.cy, rad, 0, Math.PI * 2); ctx.fill();
+  }
+  const al = 0.85 * (1 - k);
+  ctx.lineWidth = HEX * 0.35 * (1 - k * 0.6);
+  ctx.strokeStyle = `rgba(255,170,60,${al.toFixed(3)})`;
+  ctx.beginPath(); ctx.arc(a.cx, a.cy, Math.max(1, r), 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = HEX * 0.12; ctx.strokeStyle = `rgba(255,240,190,${al.toFixed(3)})`; ctx.stroke();
+  ctx.restore();
+}
+// 🍾 El salpicón: gotas de líquido prendido que salen volando del centro hacia afuera y caen en el borde.
+function zonaApareceSalpicon(a, semilla){
+  const k = a.k, n = 18;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  if(k < 0.3){
+    const f = 1 - k / 0.3, rad = HEX * (0.6 + 1.2 * (1 - f));
+    const g = ctx.createRadialGradient(a.cx, a.cy, 0, a.cx, a.cy, rad);
+    g.addColorStop(0, `rgba(255,235,170,${(0.9 * f).toFixed(3)})`); g.addColorStop(1, 'rgba(230,90,20,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(a.cx, a.cy, rad, 0, Math.PI * 2); ctx.fill();
+  }
+  for(let i = 0; i < n; i++){
+    const s = superficieAzar(i, semilla, 90), s2 = superficieAzar(semilla, i, 91);
+    const ang = (i / n) * Math.PI * 2 + s * 0.5, lejos = a.rmax * (0.75 + 0.35 * s2);
+    const kk = Math.min(1, k * (1.1 + 0.4 * s)), d = lejos * zonaApareceSuave(kk);
+    const x = a.cx + Math.cos(ang) * d, y = a.cy + Math.sin(ang) * d - HEX * 0.9 * Math.sin(Math.PI * kk) * (0.5 + 0.5 * s2);
+    const al = kk < 1 ? 0.9 : Math.max(0, 0.9 * (1 - (k - 0.7) / 0.3));
+    const rad = HEX * (0.09 + 0.08 * s) * (1 - 0.4 * kk);
+    ctx.fillStyle = `rgba(255,${150 + 80 * s | 0},60,${al.toFixed(3)})`;
+    ctx.beginPath(); ctx.ellipse(x, y, rad, rad * (1 + 0.8 * (1 - kk)), ang + Math.PI / 2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
 }
 const aceitePrendiendo = new Set();
 async function aceiteRevisarFuego(){

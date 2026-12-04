@@ -157,7 +157,12 @@ async function areaOcultaConCtx(c, fn){
   const antes = areaOcultaCtx;
   areaOcultaCtx = c;
   try{ return await fn(); }
-  finally{ areaOcultaCtx = antes; }
+  finally{
+    // 🙈 (prueba 14, 2026-12-04) Si adentro arrancó otra cosa del mismo escondido que sigue sola (el cartel de la zona siguiente, que espera su clic),
+    // el contexto queda hasta que termine: antes se soltaba acá y esa otra cosa publicaba sin la marca («Un personaje oculto · Terreno incendiado»).
+    if(c.hijos > 0) c.alSoltar = () => { if(areaOcultaCtx === c) areaOcultaCtx = antes; };
+    else areaOcultaCtx = antes;
+  }
 }
 /* ---------- 🙈 Un personaje escondido dentro de una zona (2026-11-25, P342, dueño, opción c: «que solamente lo vean los aliados del personaje
    escondido. Cosa que el GM ni siquiera vea que el jugador esté dentro de la nube… lo que no debería saber es dónde, y ya la nube le da esa pista») ----------
@@ -174,7 +179,14 @@ function zonaOcultaDe(t){
 }
 // Corre `fn` (async) con lo de `t` marcado si está escondido; si no, igual que siempre (sin esperar nada).
 function zonaOcultaCon(t, fn){
-  if(t && areaOcultaCtx && typeof zonaIdDe === 'function' && areaOcultaCtx.tokenId === zonaIdDe(t)) return fn();   // (ya adentro: el cartel de la zona que llama al del Veneno)
+  if(t && areaOcultaCtx && typeof zonaIdDe === 'function' && areaOcultaCtx.tokenId === zonaIdDe(t)){   // (ya adentro: el cartel de la zona que llama al del Veneno)
+    const c0 = areaOcultaCtx;   // (lo de adentro anota que sigue: si quien lo abrió termina antes, el contexto espera a esto — areaOcultaConCtx)
+    c0.hijos = (c0.hijos || 0) + 1;
+    const fin = () => { c0.hijos--; if(!c0.hijos && c0.alSoltar){ const s = c0.alSoltar; c0.alSoltar = null; s(); } };
+    let r;
+    try{ r = fn(); }catch(err){ fin(); throw err; }
+    return Promise.resolve(r).finally(fin);
+  }
   const c = zonaOcultaDe(t);
   return c ? areaOcultaConCtx(c, fn) : fn();
 }

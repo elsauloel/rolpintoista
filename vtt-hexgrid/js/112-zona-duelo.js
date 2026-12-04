@@ -42,6 +42,13 @@ function zonaDueloCompatible(el){
   return true;
 }
 const zonaEsDuelo = el => !!(el && el.zona && (zonaSpecDe(el).duelo || zonaDueloCompatible(el)));
+/* 🙈 Un jugador escondido (Sigilo, invisible, en una nube) en la zona de un creep o del GM no va al cuadro del duelo: el duelo lo ve y lo tira el GM y
+   así sabría dónde está (P326, P345; cola, prueba 14, 2026-12-04: con J2 en Sigilo, la Nube tóxica de un creep le abría el duelo al GM con el ojo
+   apagado). Para él la zona va por el cartel de siempre, en su pantalla, marcado como lo oculto (P342 c: `zonaOcultaCon`). → true = va por el cartel. */
+function zonaDueloEscondido(el, t){
+  return !!(el && t && el.zonaCasteadorTipo !== 'pj' && typeof zonaOcultaDe === 'function' && zonaOcultaDe(t));
+}
+const zonaEsDueloPara = (el, t) => zonaEsDuelo(el) && !zonaDueloEscondido(el, t);
 
 /* ---------- la nube que se expande ---------- */
 // La ve aparecer esta pantalla (js/07): si es recién puesta (la escritura propia, o creada hace unos segundos), arranca la expansión.
@@ -186,6 +193,7 @@ function zonaDueloAfectados(el){
   const ids = [];
   tokens.forEach((t, id) => {
     if(!cs.has(t.col + ',' + t.fila) || t.oculto || t.bajoTierra || !zonaAplicaA(el, t)) return;
+    if(zonaDueloEscondido(el, t)) return;   // 🙈 va por el cartel, en su pantalla (zonaInmediataRevisar, js/08)
     if(tokenFueraDeCombate(id)) return;
     if(alturaDe(el) === 'piso' && typeof vuelaToken === 'function' && vuelaToken(t)) return;
     if(zonaInvulnerableFrena(el, t)) return;   // 🛡 Titilando / Invulnerable: no hay duelo (ni el 20 que mata), el cartel y nada más (P401)

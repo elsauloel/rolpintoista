@@ -1377,6 +1377,13 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   Piedra, papel o tijera: `arranquePptRevisar` (cada 2,5 s) lo crea en la pantalla del primero del par (`PPT.docNuevo`) y la del GM, al terminar,
   pone primero al ganador.
 
+- **🙈 Un escondido en la zona «por duelo» de un creep va por el cartel** (2026-12-04, cola, prueba 14 de P342): `zonaDueloEscondido(el, t)` (js/112:
+  un personaje o invocación escondido —`zonaOcultaDe`— en una zona que no puso un jugador) lo saca de la tanda del duelo (`zonaDueloAfectados`) y
+  `zonaEsDueloPara(el, t)` (js/08: `zonaEncolar`, el movimiento, la cola del inicio de turno, `zonaInmediataRevisar`) lo manda al cartel de siempre, en su
+  pantalla, marcado como lo oculto (P342 c). Antes el cuadro del duelo lo veía y lo tiraba el GM. **El contexto de lo oculto espera a lo de adentro**
+  (js/130): lo que arranca dentro del contexto del mismo escondido y sigue solo (el cartel de la zona siguiente, que espera su clic) se anota
+  (`hijos`) y `areaOcultaConCtx` no suelta la marca hasta que termina.
+
 ## Pendiente (más adelante)
 
 Alcance y movimiento; niebla; tiradas desde el token.

@@ -403,7 +403,7 @@ let zonaBanner = null;  // {elId, tokenId, el, t, resultado} el que se está mos
 function zonaEncolar(el, t, pasos, pisa){
   if(zonaJuntar){ zonaJuntar.push(el.id); return; }   // ▶ al empezar el turno: va a la ventana «Empieza tu turno» (zonaInicioOfrecer)
   if(zonaInvulnerableFrena(el, t)) return;   // 🛡 un invulnerable (Titilando) en una zona que solo hace daño o pone algo malo: el cartel y nada más (P401)
-  if(typeof zonaEsDuelo === 'function' && zonaEsDuelo(el)){ zonaDueloPedir(el, t); return; }   // 💨 con duelo por token (los Pedos Tóxicos, js/112): sin cartel
+  if(typeof zonaEsDueloPara === 'function' && zonaEsDueloPara(el, t)){ zonaDueloPedir(el, t); return; }   // 💨 con duelo por token (los Pedos Tóxicos, js/112): sin cartel
   const id = zonaIdDe(t), n = Math.max(0, Math.round(num(pasos)));
   const ya = zonaCola.find(x => x.elId === el.id && x.tokenId === id);
   if(ya){ if(n){ ya.pasos = (ya.pasos || 0) + n; ya.pisa = [...(ya.pisa || []), ...(pisa || [])]; } return; }
@@ -528,7 +528,7 @@ function zonaRevisarToken(t, desdeMantenimiento, flotando, soloPiso, desde, solo
     const e = zonaSpecDe(el);
     // 💨 Una zona con duelo por token (los Pedos Tóxicos, la Nube tóxica…; cola 2026-11-28, dueño, «la B»): al moverse, solo cuenta ENTRAR desde
     // afuera; caminar adentro no la dispara (antes, cada paso que terminaba adentro abría otro duelo). El Mantenimiento y el empezar del turno, igual.
-    if(!desdeMantenimiento && !soloAlEmpezar && !e.porPaso && typeof zonaEsDuelo === 'function' && zonaEsDuelo(el) && !ZonaDetalle.entraDesdeAfuera(cs, desde)) return;
+    if(!desdeMantenimiento && !soloAlEmpezar && !e.porPaso && typeof zonaEsDueloPara === 'function' && zonaEsDueloPara(el, t) && !ZonaDetalle.entraDesdeAfuera(cs, desde)) return;
     if(zonaSoloSuma(el, t)){
       if(zonaJuntar){ zonaJuntar.push(el.id); return; }   // ▶ (P295, 2026-11-25) al empezar su turno: un renglón de «Empieza tu turno», no otro cartel encima
       if(desdeMantenimiento || (desde && !enZona(desde))) zonaRenovarEstado(t, {nombre: e.nombre, stacks: 1}, el, 'sumaUno');
@@ -719,9 +719,10 @@ function zonaRevisarMantenimiento(){
 function zonaInmediataRevisar(elId){
   const el = elementos.get(elId);
   if(!el || !el.zona) return;
-  if(zonaSpecDe(el).duelo) return;   // 💨 la primera tanda la arma quien la creó, al terminar de expandirse (js/112); las demás zonas con duelo (tanda 1, 2026-11-10) piden por cada uno (zonaEncolar → zonaDueloPedir)
+  const conDuelo = !!zonaSpecDe(el).duelo;   // 💨 la primera tanda la arma quien la creó, al terminar de expandirse (js/112); las demás zonas con duelo (tanda 1, 2026-11-10) piden por cada uno (zonaEncolar → zonaDueloPedir)
   const cs = celdasDeElemento(el);
   tokens.forEach(t => {
+    if(conDuelo && !(typeof zonaDueloEscondido === 'function' && zonaDueloEscondido(el, t))) return;   // (salvo un escondido: va por el cartel, js/112)
     if(!zonaResuelvoYo(t) || !zonaAplicaA(el, t) || !zonaLeFalta(el, t)) return;
     if(alturaDe(el) === 'piso' && typeof vuelaToken === 'function' && vuelaToken(t)) return;   // 🕊 quien vuela: lo del piso no le aparece bajo los pies
     if(!cs.some(c => c.col === t.col && c.fila === t.fila)) return;
@@ -991,7 +992,7 @@ function zonaInicioResolver(z){
     if(z.suma || zonaSoloSuma(el, t)){ const nom = zonaSpecDe(el).nombre;   // ☠ +1 stack (con su cartel de «Aplicar / Resolver a mano»)
       zonaSumarStack(t, {nombre: nom, stacks: 1}, el, el.zonaNombre || 'la zona').then(r => ok({resultado: r === false ? `${nom}: se resuelve a mano.` : `${nom}: +1 stack (ya lo tenía; sin tirada).`})); return; }
     if(zonaBanner){ toast('Esperá: se está resolviendo otra zona'); ok(null); return; }
-    if(typeof zonaEsDuelo === 'function' && zonaEsDuelo(el)){ zonaDueloPedir(el, t); ok({resultado: 'Se resuelve en el cuadro del duelo.'}); return; }
+    if(typeof zonaEsDueloPara === 'function' && zonaEsDueloPara(el, t)){ zonaDueloPedir(el, t); ok({resultado: 'Se resuelve en el cuadro del duelo.'}); return; }
     zonaBanner = {elId: z.elId, tokenId: z.tokenId, el, t, resultado: null, pasos: 0, pisa: null, momentoP: z.momentoP, enInicio: ok};
     zonaResolverBanner().catch(err => {
       console.error('La zona al empezar el turno:', err);

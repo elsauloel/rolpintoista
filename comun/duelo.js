@@ -4837,7 +4837,13 @@ const Duelo = (() => {
           await new Promise(r => setTimeout(r, 700));
           try{ const d2 = await col().doc(m.id).get({source: 'server'}); if(d2.exists){ Object.assign(d, d2.data()); vale = puedeReabrir(d, m.campo, 'moneda') || monedaDeshace(d, m.campo); } }catch(err){}
         }
-        if(!(h.soy && h.soy(lado) && h.rerollUsar) || !vale){ _toast('Esa tirada ya no se puede repetir'); return; }   // (↩ o sobre el último duelo terminado: Enyetar C)
+        // (2026-12-04, probando el deshacer con la wildcard: 2 de 5 veces salía «ya no se puede repetir» sin gastar nada; un segundo intento a los 1,5 s)
+        const listo = () => !!(h.soy && h.soy(lado) && h.rerollUsar) && vale;
+        if(!listo()){
+          await new Promise(r => setTimeout(r, 1500));
+          try{ const d3 = await col().doc(m.id).get({source: 'server'}); if(d3.exists){ Object.assign(d, d3.data()); vale = puedeReabrir(d, m.campo, 'moneda') || monedaDeshace(d, m.campo); } }catch(err){}
+        }
+        if(!listo()){ console.warn('Duelo: la moneda no se pudo usar', JSON.stringify({soy: !!(h.soy && h.soy(lado)), usar: !!h.rerollUsar, vale, yeta: !!(d.ataque && d.ataque.yeta), estado: d.estado})); _toast('Esa tirada ya no se puede repetir'); return; }   // (↩ o sobre el último duelo terminado: Enyetar C)
         await h.rerollUsar(d, m.campo, m.con === 'wildcard' ? 'wildcard' : m.con === 'moneda' ? 'moneda' : undefined);
         return;
       }

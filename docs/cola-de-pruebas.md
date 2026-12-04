@@ -5083,8 +5083,13 @@ Cada línea nueva que se termine de diseñar se suma al final.
 - **✅ no hace falta (dueño, 2026-12-04: «ya estaba resuelto, englobado en cuando es una situación incierta que diga turno de GM y listo») — 🙈 «le toca a Alguien» en la pantalla del propio jugador (P449, de paso)** (dueño, 2026-12-04, a la cola): cuando el GM oculta a un
   personaje con el 🙈 del token (no el Sigilo), el cartel de una zona en la pantalla de su propio jugador dice «Alguien» en vez de su nombre. Revisar
   y proponerle al dueño que en su pantalla diga el nombre.
-- **⬜ en cola — 🪙 Deshacer con la WC-Moneda: un solo cartel en la Mesa** (dueño, 2026-12-04, a la cola): al deshacer una tirada con una
+- **✅ hecho (2026-12-04) — 🪙 Deshacer con la WC-Moneda: un solo cartel en la Mesa** (dueño, 2026-12-04, a la cola): al deshacer una tirada con una
   WC-Moneda, la Mesa muestra dos carteles seguidos («🃏 … usó una wildcard sobre su PdG…» y «🪙 … usa un Re-roll (WC-Moneda)…»). Unirlos en uno solo.
+  **Hecho:** eran tres líneas (la pausa, el pago y «vuelve a tirar su PdG: vale la segunda»), además de la «↩ Deshecho…». Queda solo esa, que ahora
+  dice con qué se pagó: «↩ Deshecho por 🃏 Re-roll con una wildcard de Blanco J1: el duelo … vuelve a su PdG (era 18: se vuelve a tirar y vale la
+  segunda) y se resuelve de nuevo» (comun/duelo.js `yetaPausar`, `reabrir`, `reabrirDeshecho`; vtt-hexgrid/js/138). De paso: 2 de 5 veces, al tocar
+  «Deshacer», salía «Esa tirada ya no se puede repetir» sin gastar nada (la pantalla todavía no veía la pausa): ahora hace un segundo intento a los
+  1,5 s y, si falla igual, deja un aviso en la consola con el motivo. Probado con clics (dos veces seguidas, bien).
 - **⬜ en cola — 😵 Los caídos en el orden de turnos: inconsciente ≠ muerto** (dueño, 2026-12-03): hoy la fila de alguien fuera de combate lleva 💀
   (vtt-hexgrid/js/04, `ini-nombre`). Quiere: **😵 (la carita con cruces en los ojos) mientras está inconsciente** y **💀 solo cuando está muerto**.
   Ojo: el 😵 ya se usa para el Mareo (la franja de la tarjeta de una invocación); ver si conviene otro dibujo o si no se confunden.

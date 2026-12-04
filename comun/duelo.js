@@ -2692,7 +2692,7 @@ const Duelo = (() => {
       if(monedaDeshace(m, campo)){
         tx.update(ref, {'ataque.yeta.listo': true, 'ataque.yeta.con': con === 'wildcard' ? 'wildcard' : 'moneda'});
         ok = true;
-        anuncio = `${con === 'wildcard' ? '🃏' : '🪙'} ${quien} usó ${con === 'wildcard' ? 'una wildcard' : 'una Moneda Re-Roll'} sobre su ${etqCampo(m, campo)} del duelo que ya terminó: se deshace lo que dejó y la vuelve a tirar`;
+        anuncio = '';   // 🪙 (2026-12-04, «un solo cartel»): lo dice la línea «↩ Deshecho por 🃏 Re-roll con una wildcard…» de la pantalla del GM (js/138)
         return;
       }
       if(!puedeReabrir(m, campo, 'moneda')) return;
@@ -2758,7 +2758,7 @@ const Duelo = (() => {
         campo, modo: y.deshacer.modo === 'mano' ? 'mano' : 'auto', antes: _num(t0.total), cuando: Date.now()})});
       tx.update(ref, upd);
       res = {campo, etq, antes: _num(t0.total)};
-      anuncio = `${y.con === 'wildcard' ? '🃏' : '🪙'} ${campoDeLado(campo) === 'atacante' ? m.atacante.nombre : m.defensor.nombre} vuelve a tirar su ${etq} (era ${_fmt(_num(t0.total))}): vale la segunda`;
+      anuncio = '';   // (🪙 2026-12-04: ya lo dice la línea «↩ Deshecho…» de js/138: «vuelve a su PdG (era 10: se vuelve a tirar y vale la segunda)»)
     });
     if(anuncio) anunciarMesa(anuncio, id);
     return res;
@@ -2875,7 +2875,8 @@ const Duelo = (() => {
       ok = true;
       if(y.deshacer){
         anuncio = tipo === 'reroll' ? `🧚 ${y.porNombre || 'Alguien'} le da un Golpe de suerte a ${y.aNombre || 'un aliado'} sobre el duelo que ya terminó (${etq}): se deshace lo que dejó ese duelo y se vuelve a resolver`
-          : tipo === 'moneda' ? `🪙 ${y.porNombre || 'Alguien'} usa un Re-roll (WC-Moneda) sobre su ${etq} del duelo que ya terminó: se deshace lo que dejó ese duelo y se vuelve a resolver`
+          // 🪙 (dueño, 2026-12-04: «un solo cartel en la Mesa»): la moneda sobre el duelo que terminó no se anuncia acá; lo dice `reabrir` al pagarla, con qué pagó.
+          : tipo === 'moneda' ? ''
           : `${P.icono} ${y.porNombre || 'Alguien'} le echa la yeta a ${y.aNombre || 'su rival'} sobre el duelo que ya terminó (${etq}): si gana, se deshace lo que dejó ese duelo y se vuelve a resolver`;
         return;
       }
@@ -4836,7 +4837,13 @@ const Duelo = (() => {
           await new Promise(r => setTimeout(r, 700));
           try{ const d2 = await col().doc(m.id).get({source: 'server'}); if(d2.exists){ Object.assign(d, d2.data()); vale = puedeReabrir(d, m.campo, 'moneda') || monedaDeshace(d, m.campo); } }catch(err){}
         }
-        if(!(h.soy && h.soy(lado) && h.rerollUsar) || !vale){ _toast('Esa tirada ya no se puede repetir'); return; }   // (↩ o sobre el último duelo terminado: Enyetar C)
+        // (2026-12-04, probando el deshacer con la wildcard: 2 de 5 veces salía «ya no se puede repetir» sin gastar nada; un segundo intento a los 1,5 s)
+        const listo = () => !!(h.soy && h.soy(lado) && h.rerollUsar) && vale;
+        if(!listo()){
+          await new Promise(r => setTimeout(r, 1500));
+          try{ const d3 = await col().doc(m.id).get({source: 'server'}); if(d3.exists){ Object.assign(d, d3.data()); vale = puedeReabrir(d, m.campo, 'moneda') || monedaDeshace(d, m.campo); } }catch(err){}
+        }
+        if(!listo()){ console.warn('Duelo: la moneda no se pudo usar', JSON.stringify({soy: !!(h.soy && h.soy(lado)), usar: !!h.rerollUsar, vale, yeta: !!(d.ataque && d.ataque.yeta), estado: d.estado})); _toast('Esa tirada ya no se puede repetir'); return; }   // (↩ o sobre el último duelo terminado: Enyetar C)
         await h.rerollUsar(d, m.campo, m.con === 'wildcard' ? 'wildcard' : m.con === 'moneda' ? 'moneda' : undefined);
         return;
       }

@@ -5055,6 +5055,9 @@ Cada línea nueva que se termine de diseñar se suma al final.
   grande en el centro sube a su lugar y la cámara viaja al token. Con una forma de volver: la pantalla roja con el 5, «…pero no te moriste: tenés el
   Pacto» (el ícono y el color de cada forma), la cámara al token y la animación de siempre; el cartel «Zafaste de morir» espera a que termine. Con
   varias, el botón de elegir de siempre. «Reducir movimiento»: nada de esto. Probado con clics en «Prueba · General» (el Pacto y caer sin nada, J1).
+  **Ajuste (2026-12-04, dueño: «el cartel de Te re kbió también tendría que aparecer en el mapa… aceptar… se cierra el cartel rojo como para generar un
+  momento de te moriste, pero te salvás»)**: en el mapa sale el mismo cartel «TE RE KBIÓ» con «Aceptar»; si vuelve, recién al aceptar sale «…pero te
+  salvaste» con el nombre (Ankh de Reencarnación, El Pacto…) y la animación. Probado con clics (Ankh en el cinturón y caer sin nada).
   Lo pedido: (dueño, 2026-12-03): cuando alguien cae, que en su pantalla aparezca un cartel grande de
   «te recabió», como si hubiera muerto; si tiene con qué volver (☥ el Ankh, el Pacto, la Llama de Fénix), en esa misma pantalla una animación de
   eso (la del Pacto, la del Ankh…) y después la cámara lo lleva a su token. Diseñarla con el dueño antes de programar (cómo se ve, cuánto dura, qué

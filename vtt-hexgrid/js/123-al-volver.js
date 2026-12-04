@@ -46,7 +46,9 @@ function resurreccionAnunciar(o){
       try{ momentoAbrir({tipo: 'buff', icono: '☥', titulo: `${nombre} volvió: se le fueron los estados`, resultado: txt, estado: 'listo',
         datos: {...(duenoUid ? {paraUid: duenoUid} : {}), aviso: true, boton: 'Entendido', tituloAviso: 'Volviste: se te fueron los estados', textoAviso: Combatiente.vueltaAviso(sacados)}}); }catch(e){}
     }catch(err){ console.error('Al volver:', err); } };
-    if(dura > 0) setTimeout(contar, dura + 350); else contar();
+    // (si la animación espera el «Aceptar» del cartel en esta pantalla, js/148, el aviso espera a que termine: 40 s como mucho)
+    const luego = (n) => { if(n < 160 && typeof resuFxOcupado === 'function' && resuFxOcupado()) setTimeout(() => luego(n + 1), 250); else contar(); };
+    if(dura > 0) setTimeout(() => luego(0), dura + 350); else contar();
   }catch(err){ console.error('Al volver:', err); }
 }
 // Un personaje que el mapa acaba de cambiar (js/11): si en ese cambio volvió de la muerte, lo cuenta. Una sola vez (vueltaTomar la olvida).

@@ -77,12 +77,20 @@ function resuFxEmpezar(dt){
   const dur = corta ? RESU_DUR.corta : RESU_DUR[forma];
   // Si el cuadro de un duelo está abierto en esta pantalla, se repliega mientras dura y vuelve solo; la animación arranca cuando ya se fue.
   // 💀 En la pantalla del jugador cuyo personaje vuelve: antes, «como si hubiera muerto» y «…pero no te moriste: tenés …» (js/148).
-  const pre = !corta && typeof caidaSalvado === 'function' ? num(caidaSalvado(t, forma)) : 0;
-  let espera = pre;
-  try{ const ab = typeof Duelo !== 'undefined' && Duelo.abiertoId && Duelo.abiertoId(); if(ab && Duelo.apartar && num(Duelo.apartar(ab, pre + 380 + dur + 450)) > 0) espera = pre + 380; }catch(e){}
+  // -1 = espera al «Aceptar» del cartel «TE RE KBIÓ»: la animación queda en pausa (t0 = Infinity) hasta que resuFxSoltar le pone la hora.
+  const pre = !corta && typeof caidaSalvado === 'function' ? num(caidaSalvado(t, forma, ms => resuFxSoltar(dt.a, ms))) : 0;
+  let espera = pre < 0 ? Infinity : pre;
+  try{ const ab = typeof Duelo !== 'undefined' && Duelo.abiertoId && Duelo.abiertoId(); if(ab && Duelo.apartar && num(Duelo.apartar(ab, (pre < 0 ? 30000 : pre) + 380 + dur + 450)) > 0) espera += 380; }catch(e){}
   for(let i = RESU_FX.length - 1; i >= 0; i--) if(RESU_FX[i].a === dt.a) RESU_FX.splice(i, 1);
   RESU_FX.push({a: dt.a, forma, de, t0: performance.now() + espera, semilla: num(dt.semilla) || 1, corta});
   resuFxFin = Math.max(resuFxFin, performance.now() + espera + dur + 250);
+  pedirDibujo();
+}
+// La animación en pausa de `a` arranca en `ms` (js/148, al aceptar el cartel); el fin de todas se vuelve a calcular.
+function resuFxSoltar(a, ms){
+  const ahora = performance.now();
+  RESU_FX.forEach(fx => { if(fx.a === a && fx.t0 === Infinity) fx.t0 = ahora + num(ms); });
+  resuFxFin = RESU_FX.reduce((m, fx) => Math.max(m, fx.t0 + resuFxDur(fx) + 250), ahora);
   pedirDibujo();
 }
 
@@ -699,7 +707,7 @@ function dibujarEfectosResu(z){
 // llegó un instante antes que ella) sale cuando la animación terminó. → true si lo dejó para después.
 function resuFxAvisoEspera(id, d, espera){
   const n = num(espera);
-  if(n > 40) return false;   // (10 s como mucho)
+  if(n > 160) return false;   // (40 s como mucho: la animación puede esperar al «Aceptar» del cartel, js/148)
   // (el «Zafaste de morir» del Pacto es tipo 'fenix' y llega antes que la animación: le da hasta 2,5 s para que llegue)
   const deVolver = !!d && (d.tipo === 'buff' || d.tipo === 'fenix') && /^(☥|✚|😇|🔥)/.test(String(d.icono || ''));
   if(resuFxOcupado() || (deVolver && n < 10)){ setTimeout(() => momentoAvisoCentro(id, d, n + 1), 250); return true; }

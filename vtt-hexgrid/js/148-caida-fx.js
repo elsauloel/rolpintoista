@@ -9,14 +9,18 @@
 //   - Vuelve con algo (☥ Ankh, 🔥 Llama de Fénix, 😇 Pacto, 💉 Revive): antes de la animación de resurrección (js/125), si la pantalla roja no estaba,
 //     sale igual, como si hubiera muerto (el fogonazo y el contador en 5); después, «…pero no: tenés el Ankh»: el ícono sube grande con su brillo,
 //     el rojo se lava al color de esa forma y se va, la cámara viaja al token y ahí arranca la animación (caidaSalvado → cuánto esperar).
-//   - Con «Menos animaciones»: nada de esto (la pantalla roja aparece quieta, como antes, y la cámara salta).
+//   - En los dos casos, el cartel «TE RE KBIÓ» con «Aceptar», como en la ficha (dueño, 2026-12-04: «el cartel también tendría que aparecer en el
+//     mapa… Le aparece el cartel, aceptar… y ahí se cierra el cartel rojo como para generar un momento de te moriste, pero te salvás»): la animación del
+//     que vuelve espera al «Aceptar» (o 25 s) y recién ahí sale «…pero te salvaste: Ankh de Reencarnación».
+//   - Con «Menos animaciones»: sin fogonazo ni cámara que viaja; el cartel sale igual si cae sin volver; si vuelve, la animación corta de siempre.
 
 const CAIDA_FORMAS = {
-  ankh: {icono: '☥', nombre: 'el Ankh', color: '255,206,84'},
-  llama: {icono: '🔥', nombre: 'la Llama de Fénix', color: '255,140,50'},
-  pacto: {icono: '😇', nombre: 'el Pacto', color: '170,110,255'},
-  revive: {icono: '💉', nombre: 'un Revive', color: '255,120,170'},
+  ankh: {icono: '☥', nombre: 'Ankh de Reencarnación', color: '255,206,84'},
+  llama: {icono: '🔥', nombre: 'Llama de Fénix', color: '255,140,50'},
+  pacto: {icono: '😇', nombre: 'El Pacto', color: '170,110,255'},
+  revive: {icono: '💉', nombre: 'Revive', color: '255,120,170'},
 };
+const CAIDA_ESPERA_MAX = 25000;   // si no toca «Aceptar», sigue solo
 const caidaPoco = () => { try{ return menosAnimaciones(); }catch(e){ return false; } };
 // ¿Este token es el personaje de este jugador? (el GM no: maneja a todos)
 function caidaEsMio(t){
@@ -66,12 +70,47 @@ function caidaFogonazo(v){
     {duration: 650, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards'});
 }
 
-// 💀 Cae de verdad (la pantalla roja recién aparece): el fogonazo, el contador que entra grande y se asienta arriba, la cámara a su token.
+// 💀 El cartel «TE RE KBIÓ» (el mismo de la ficha) con «Aceptar». Si ya está abierto, suma lo que hay que hacer al aceptar. Se cierra solo a los 25 s.
+let caidaKbioAlAceptar = [];
+function caidaKbio(alAceptar){
+  if(alAceptar) caidaKbioAlAceptar.push(alAceptar);
+  let c = document.getElementById('caida-kbio');
+  if(c) return c;
+  c = document.createElement('div');
+  c.id = 'caida-kbio';
+  c.style.cssText = 'position:fixed;inset:0;z-index:75;display:flex;align-items:center;justify-content:center;pointer-events:auto;background:rgba(20,0,0,.25)';
+  c.innerHTML = `<div data-kbio="caja" style="min-width:340px;max-width:380px;text-align:center;background:var(--panel,#1E1A1F);border:1px solid rgba(255,255,255,.08);border-top:3px solid var(--danger,#E05A4F);border-radius:8px;box-shadow:0 18px 60px rgba(0,0,0,.7);padding:34px 20px;display:flex;flex-direction:column;align-items:center;gap:18px">
+    <div style="font-family:'Fraunces',serif;font-weight:900;font-size:38px;color:var(--danger,#E05A4F);letter-spacing:.02em">TE RE KBIÓ</div>
+    <button type="button" class="btn primary" data-kbio="ok">Aceptar</button></div>`;
+  document.body.appendChild(c);
+  const caja = c.querySelector('[data-kbio="caja"]');
+  if(!caidaPoco()) caja.animate([{transform: 'scale(1.6)', opacity: 0}, {transform: 'scale(.95)', opacity: 1, offset: 0.6}, {transform: 'scale(1)', opacity: 1}], {duration: 520, easing: 'cubic-bezier(.2,.8,.3,1)'});
+  let hecho = false;
+  const aceptar = () => {
+    if(hecho) return; hecho = true;
+    clearTimeout(reloj); document.removeEventListener('keydown', tecla, true);
+    const fin = () => c.remove();
+    if(caidaPoco()) fin(); else c.animate([{opacity: 1}, {opacity: 0}], {duration: 260, fill: 'forwards'}).onfinish = fin;
+    const l = caidaKbioAlAceptar; caidaKbioAlAceptar = [];
+    l.forEach(f => { try{ f(); }catch(e){ console.error('Caída:', e); } });
+  };
+  const tecla = e => { if(e.key === 'Enter' || e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); aceptar(); } };
+  document.addEventListener('keydown', tecla, true);
+  const reloj = setTimeout(aceptar, CAIDA_ESPERA_MAX);
+  c.querySelector('[data-kbio="ok"]').onclick = aceptar;
+  setTimeout(() => { try{ c.querySelector('[data-kbio="ok"]').focus(); }catch(e){} }, 60);
+  return c;
+}
+const caidaMiToken = () => { const fid = typeof fichaPrincipalId === 'function' ? fichaPrincipalId() : ''; return fid ? [...tokens.values()].find(x => x.fichaId === fid) : null; };
+
+// 💀 Cae de verdad (la pantalla roja recién aparece): el fogonazo, el contador que entra grande y se asienta arriba, el cartel; al aceptar, la cámara.
 let caidaUltimaEntrada = 0;
 function caidaEntrada(rojo){
-  if(caidaPoco() || performance.now() < 6000 || Date.now() - caidaUltimaEntrada < 15000) return;   // (al abrir el mapa, no)
-  if(performance.now() < caidaSalvadoHasta) return;   // ya se está mostrando la de «no te moriste»
+  if(performance.now() < 6000 || Date.now() - caidaUltimaEntrada < 15000) return;   // (al abrir el mapa, no)
+  if(performance.now() < caidaSalvadoHasta) return;   // ya se está mostrando la de «te salvaste»
   caidaUltimaEntrada = Date.now();
+  const t = caidaMiToken();
+  if(caidaPoco()){ caidaKbio(() => caidaCamaraAlToken(t, 0)); return; }
   const v = caidaVelo();
   caidaFogonazo(v);
   v.animate([{opacity: 1}, {opacity: 1, offset: 0.7}, {opacity: 0}], {duration: 1900, fill: 'forwards'}).onfinish = () => v.remove();
@@ -79,41 +118,44 @@ function caidaEntrada(rojo){
   if(txt) txt.animate([{transform: 'translate(-50%, 38vh) scale(2.6)', opacity: 0}, {transform: 'translate(-50%, 38vh) scale(2.3)', opacity: 1, offset: 0.2},
     {transform: 'translate(-50%, 38vh) scale(2.3)', opacity: 1, offset: 0.55}, {transform: 'translateX(-50%) scale(1)', opacity: 1}],
     {duration: 2200, easing: 'ease-in-out'});
-  const fid = typeof fichaPrincipalId === 'function' ? fichaPrincipalId() : '';
-  const t = fid ? [...tokens.values()].find(x => x.fichaId === fid) : null;
-  setTimeout(() => caidaCamaraAlToken(t, 1100), 700);
+  setTimeout(() => { if(performance.now() >= caidaSalvadoHasta) caidaKbio(() => caidaCamaraAlToken(t, 1100)); }, 900);
 }
 
-// ☥ Vuelve con algo: la muerte de mentira (si la roja no estaba) y el «no te moriste». → cuántos ms esperar antes de la animación del token.
+// ☥ Vuelve con algo: la muerte de mentira (si la roja no estaba), el cartel y, al aceptar, «…pero te salvaste». Devuelve cuántos ms esperar antes de
+// la animación del token, o -1: esperar al «Aceptar» (después llama a soltar(ms) con lo que falta).
 let caidaSalvadoHasta = 0;
-function caidaSalvado(t, forma){
+function caidaSalvado(t, forma, soltar){
   const f = CAIDA_FORMAS[forma];
   if(!f || !caidaEsMio(t) || caidaPoco()) return 0;
   const rojo = document.getElementById('muerte-mapa');
   const yaRojo = !!(rojo && !rojo.hidden);
   const v = caidaVelo();
-  const muerte = yaRojo ? 0 : 1700;   // primero, como si hubiera muerto
-  const total = muerte + 1500;
-  caidaSalvadoHasta = performance.now() + total + 500;
+  caidaSalvadoHasta = Infinity;
   if(!yaRojo){
     v.innerHTML = caidaMuerteHtml(5);
     caidaFogonazo(v);
   }else v.style.background = caidaFondo('150,0,0', 0.12, 0.5);
-  setTimeout(() => {
-    // «…pero no»: el contador se apaga, sube el ícono con su brillo y el rojo se lava a su color.
+  const salvado = () => {
+    const B = 1700;
+    caidaSalvadoHasta = performance.now() + B + 500;
+    if(typeof soltar === 'function') soltar(B);
+    // «…pero te salvaste»: el contador se apaga, sube el ícono con su brillo y el nombre, y el rojo se lava a su color.
     const c = v.querySelector('[data-caida="cont"]');
     if(c) c.animate([{opacity: 1, filter: 'blur(0)', transform: 'scale(1)'}, {opacity: 0, filter: 'blur(6px)', transform: 'scale(.8)'}], {duration: 450, fill: 'forwards'});
     const s = document.createElement('div');
-    s.style.cssText = 'position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px';
-    s.innerHTML = `<div style="font-size:120px;line-height:1;filter:drop-shadow(0 0 18px rgba(${f.color},.95)) drop-shadow(0 0 40px rgba(${f.color},.7))">${f.icono}</div>
-      <div style="font-size:22px;font-weight:700;color:#fff;text-shadow:0 0 10px #000,0 0 22px rgba(${f.color},.9);background:rgba(0,0,0,.45);padding:6px 18px;border-radius:10px">…pero no te moriste: tenés ${f.nombre}</div>`;
+    s.style.cssText = 'position:absolute;display:flex;flex-direction:column;align-items:center;gap:8px';
+    s.innerHTML = `<div style="font-size:110px;line-height:1;filter:drop-shadow(0 0 18px rgba(${f.color},.95)) drop-shadow(0 0 40px rgba(${f.color},.7))">${f.icono}</div>
+      <div style="background:rgba(0,0,0,.5);padding:8px 22px;border-radius:10px;color:#fff;text-shadow:0 0 10px #000,0 0 22px rgba(${f.color},.9)">
+        <div style="font-size:16px;letter-spacing:.12em">…PERO TE SALVASTE</div>
+        <div style="font-family:'Fraunces',serif;font-size:34px;font-weight:900;color:rgb(${f.color})">${f.nombre}</div></div>`;
     v.appendChild(s);
-    s.animate([{transform: 'translateY(40px) scale(.3)', opacity: 0}, {transform: 'translateY(0) scale(1.08)', opacity: 1, offset: 0.45}, {transform: 'scale(1)', opacity: 1, offset: 0.75}, {transform: 'scale(1.15)', opacity: 0}],
-      {duration: 1500, easing: 'ease-out', fill: 'forwards'});
+    s.animate([{transform: 'translateY(40px) scale(.3)', opacity: 0}, {transform: 'translateY(0) scale(1.08)', opacity: 1, offset: 0.35}, {transform: 'scale(1)', opacity: 1, offset: 0.8}, {transform: 'scale(1.12)', opacity: 0}],
+      {duration: B, easing: 'ease-out', fill: 'forwards'});
     v.animate([{background: caidaFondo('150,0,0', 0.15, 0.55)}, {background: caidaFondo(f.color, 0.3, 0.45), offset: 0.4}, {background: caidaFondo(f.color, 0, 0)}],
-      {duration: 1500, easing: 'ease-in', fill: 'forwards'}).onfinish = () => v.remove();
+      {duration: B, easing: 'ease-in', fill: 'forwards'}).onfinish = () => v.remove();
     if(rojo) rojo.animate([{opacity: 1}, {opacity: 0}], {duration: 900, fill: 'forwards'}).onfinish = () => { try{ rojo.getAnimations().forEach(a => a.cancel()); }catch(e){} };
-    caidaCamaraAlToken(t, 900);
-  }, muerte);
-  return total;
+    caidaCamaraAlToken(t, 1000);
+  };
+  setTimeout(() => caidaKbio(salvado), yaRojo ? 0 : 900);
+  return -1;
 }

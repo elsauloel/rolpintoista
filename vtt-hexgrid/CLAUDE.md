@@ -1402,6 +1402,10 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   mapa). `resuFxEmpezar` (js/125) suma antes de la animación lo que devuelve `caidaSalvado(t, forma)`: la muerte de mentira (si la roja no estaba) y
   «…pero no te moriste: tenés …» con el ícono y el color de la forma (`CAIDA_FORMAS`), y la cámara al token. El «Zafaste de morir» del Pacto (tipo
   `fenix`) espera en `resuFxAvisoEspera`. Con «reducir movimiento», nada.
+  **El cartel «TE RE KBIÓ» también en el mapa** (2026-12-04, dueño): `caidaKbio(alAceptar)` (el de la ficha, con «Aceptar»; Enter/Esc; solo a los 25 s).
+  Cae sin volver: sale después del fogonazo y al aceptar viaja la cámara. Vuelve: `caidaSalvado` devuelve -1 y la animación del token queda en pausa
+  (`t0 = Infinity`) hasta el «Aceptar»; ahí «…pero te salvaste» + el nombre (Ankh de Reencarnación, El Pacto, Llama de Fénix, Revive) y
+  `resuFxSoltar(a, ms)` la arranca. Los avisos esperan hasta 40 s (`resuFxAvisoEspera`, js/123).
 
 ## Pendiente (más adelante)
 

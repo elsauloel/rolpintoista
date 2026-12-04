@@ -1870,7 +1870,7 @@ function dueloZonaQueda(hab, centro, radio, yo){
     ...(z.contra ? {resistStat: z.contra, tiraStat: z.tira || 'dmgesp', tiraValor: num(z.tiraValor)} : {}),
     enMantenimiento: z.enMantenimiento !== false, cadaPaso: !!z.cadaPaso, inmediata: !!z.inmediata, casteadorRef: String(yo.ref || ''),
     casteadorTipo: yo.tipo === 'creep' ? 'creep' : 'pj', altura: z.altura,   // (inmediata: el hielo, a quien ya está adentro, 2026-10-17) — estos dos quedaban adentro del comentario de arriba hasta el 2026-10-26: la zona de un creep salía «de un personaje» y sin altura
-    directo: !!(hab.dano && (hab.dano.directo || hab.dano.trueDamage)),   // lo que deja una varita de daño directo, también directo (2026-10-07)
+    directo: !!(z.directo || (hab.dano && (hab.dano.directo || hab.dano.trueDamage))),   // lo que deja una varita de daño directo, también directo (2026-10-07); o el piso que lo pide (🍾 la molotov, 2026-12-04)
   }).catch(err => console.error('No se pudo dejar la zona del área:', err));
 }
 /* 💥 Explotar al terminar (2026-10-10, Armadura arcana): lo que absorbió, como daño arcano a cada rival alrededor de quien la tenía. Es la

@@ -168,7 +168,8 @@ function escucharTokens(){
       // 💧 Pasos en el agua (js/50): las ondas por donde pasó (con ruta, el camino; si no, la casilla nueva).
       if(ch.type === 'modified' && previo && typeof aguaPasos === 'function' && (previo.col !== Math.round(num(d.col)) || previo.fila !== Math.round(num(d.fila)))){
         const nueva = {col: Math.round(num(d.col)), fila: Math.round(num(d.fila))};
-        if(ruta.length > 2 && previo.rutaJson !== rutaJson){ const cs = []; for(let i = 0; i + 1 < ruta.length; i += 2) cs.push({col: ruta[i], fila: ruta[i + 1]}); setTimeout(() => aguaPasos(ch.doc.id, cs), 0); }
+        // (2026-12-04) también si repite el mismo camino de antes: alcanza con que el camino termine donde quedó
+        if(ruta.length > 2 && (previo.rutaJson !== rutaJson || (ruta[ruta.length - 2] === nueva.col && ruta[ruta.length - 1] === nueva.fila))){ const cs = []; for(let i = 0; i + 1 < ruta.length; i += 2) cs.push({col: ruta[i], fila: ruta[i + 1]}); setTimeout(() => aguaPasos(ch.doc.id, cs), 0); }
         else setTimeout(() => aguaPasos(ch.doc.id, [nueva]), 0);
       }
       // 💥 Un objeto que llegó a 0 de vida: aviso a quien lo puso (P307 d, js/13). Antes de pisar `previo`.

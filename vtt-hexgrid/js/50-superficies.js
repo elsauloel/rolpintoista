@@ -269,7 +269,7 @@ function aguaDibujar(celdas, z){
    una mancha quieta que se apaga. */
 const aguaOndas = [];          // {id, x, y, col, fila, t0, liq}
 const aguaOndasVistas = new Map();   // id → 'ruta' recién dibujada (la propia vuelve del listener: no repetirla)
-const AGUA_ONDA_MS = 1700, AGUA_PASO_MS = 170, PISADA_MS = 6000, PISADA_CASILLAS = 3;
+const AGUA_ONDA_MS = 1700, AGUA_PASO_MS = 170, PISADA_MS = 6000, PISADA_CASILLAS = 3, PISADA_RELEVO = 1500;
 // Qué líquido hay en esa casilla para ese token ('' si ninguno, o si no lo toca: volando, levitando, bajo tierra).
 function liquidoEn(t, c){
   if(!t || t.bajoTierra || (typeof vuelaToken === 'function' && vuelaToken(t)) || (typeof statPiesDe === 'function' && statPiesDe(t, 'levitar') > 0)) return '';
@@ -299,9 +299,7 @@ function aguaPasos(id, celdas){
     alguna = true;
   });
   if(!alguna) return;
-  // La estela: de este token quedan solo sus últimas 3 pisadas.
-  const mias = aguaOndas.filter(o => o.id === id);
-  if(mias.length > PISADA_CASILLAS) mias.slice(0, mias.length - PISADA_CASILLAS).forEach(o => aguaOndas.splice(aguaOndas.indexOf(o), 1));
+  // La estela (las últimas 3 pisadas) la recorta el dibujo: cada pisada nueva apaga la de 3 casillas atrás (también en un movimiento largo de una vez).
   if(aguaOndas.length > 80) aguaOndas.splice(0, aguaOndas.length - 80);
   pedirDibujo();
 }
@@ -320,12 +318,17 @@ const PISADA_COLOR = {agua: [205, 236, 255], aceite: [60, 48, 70], napalm: [255,
 function aguaOndasDibujar(z){
   if(!aguaOndas.length) return false;
   const ahora = performance.now(), quieta = pisadaQuieta();
-  for(let i = aguaOndas.length - 1; i >= 0; i--) if(ahora - aguaOndas[i].t0 > PISADA_MS) aguaOndas.splice(i, 1);
+  // Cuándo la reemplazó la pisada que está 3 casillas más adelante (de ese mismo token): desde ahí se apaga en PISADA_RELEVO ms.
+  const porToken = new Map();
+  aguaOndas.forEach(o => { if(o.t0 <= ahora){ if(!porToken.has(o.id)) porToken.set(o.id, []); porToken.get(o.id).push(o); } });
+  porToken.forEach(l => { l.sort((a, b) => a.t0 - b.t0); l.forEach((o, i) => { o.relevo = i + PISADA_CASILLAS < l.length ? l[i + PISADA_CASILLAS].t0 : 0; }); });
+  const vidaDe = o => Math.min(1 - (ahora - o.t0) / PISADA_MS, o.relevo ? 1 - (ahora - o.relevo) / PISADA_RELEVO : 1);
+  for(let i = aguaOndas.length - 1; i >= 0; i--) if(aguaOndas[i].t0 <= ahora && vidaDe(aguaOndas[i]) <= 0) aguaOndas.splice(i, 1);
   ctx.save();
   for(const o of aguaOndas){
     const edad = ahora - o.t0;
     if(edad < 0 || !pisadaSeVe(o)) continue;
-    const vida = 1 - edad / PISADA_MS;   // se apaga despacio
+    const vida = vidaDe(o);   // se apaga despacio (y más rápido cuando ya quedó 3 pisadas atrás)
     const [cr, cg, cb] = PISADA_COLOR[o.liq] || PISADA_COLOR.agua;
     if(quieta){   // «reducir movimiento»: una mancha quieta que se apaga
       ctx.beginPath(); ctx.ellipse(o.x, o.y, HEX * 0.45, HEX * 0.37, 0, 0, Math.PI * 2);

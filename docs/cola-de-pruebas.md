@@ -4396,10 +4396,22 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   «Prueba · General»): J1 con su ventana abierta, el GM tocó ↺ Reiniciar combate en GM Tools → a J1 se le cerró a los pocos segundos con ese aviso;
   sin errores; el mapa quedó igual.
 - **✅ hecho (2026-12-03: una fila con cada estado activo debajo de la franja del Mareo —nombre, stacks y lo que le queda—, con el globo al pasar el mouse; `invEstadosBarHtml`, ficha-personaje/js/04; probado en la ficha de J1 con una invocación de muestra, sin guardar nada) — 🐝 Los estados alterados de una invocación se ven en su tarjeta de la ficha** (dueño, 2026-11-30, P430: «los estados alterados se deben ver en la ficha de la invocación»): la franja de la tarjeta (hoy solo el 😵 Mareo) muestra todos sus estados, con su globo, no solo en «✎ Editar».
-- **⬜ en cola (al final, dueño 2026-11-30) — 📋 Probar lo que esperaba las reglas de Firestore (pegadas por el dueño el 2026-11-30)**: (1) deshacer
+- **✅ hecho (2026-12-04) — 📋 Probar lo que esperaba las reglas de Firestore (pegadas por el dueño el 2026-11-30)**: (1) deshacer
   un duelo tacha la línea vieja de la Mesa (Enyetar B, campo `deshecha`); (2) el relojito ⏳ que cuenta por el turno de un token (`relojModo`/`relojDe`):
   una forma de un jugador con 1 y 2 turnos en su turno, y una del GM «por el turno de» un creep; (3) los mensajes: ponerle nombre a un chat de grupo,
   que un jugador borre lo suyo, archivar en una compu y verlo archivado en otra, el 🗑 del GM y «Registro nuevo». Ver `docs/pruebas-en-el-mapa.md`.
+  **Probado con clics (2026-12-04, «Prueba · General», GM y Jugadores 1, 2 y 3):** (1) Blanco J1 le pega al Warrior (11 de daño), el duelo termina y
+  deja su «⚔ Resumen del duelo» en la Mesa; J1 usa «↩ Re-roll (WC-Moneda) y deshacer» sobre su PdG → la vida vuelve (24 → 35), el duelo vuelve a
+  empezar y la línea vieja queda **tachada** en la Mesa del GM y de J1, con «↩ cambiado por 🪙 Re-roll (WC-Moneda) de Blanco J1» (campo `deshecha`).
+  (2) Con el orden J1, Warrior, J2: dos formas de J1 (1 y 2 turnos), una del GM «por el turno de» el Warrior (2) y una del GM por ronda (2). Se guardan
+  `relojModo`/`relojDe`; la de 1 turno de J1 se va al empezar su turno siguiente, la de 2 baja a 1 ahí y se va en el tercero; la del Warrior baja al
+  empezar su turno y se va en el siguiente; la de ronda baja al empezar cada ronda. J1 ve los mismos números (⏳ arriba de cada forma).
+  (3) J1 manda un chat de grupo a J2 y J3 y le pone «Los del plan» desde la cabecera: J2 y J3 lo ven (cabecera y lista); J2 lo cambia a «Plan B» y lo
+  ven J1 y J3 (también la línea de la Mesa «👥 en «Plan B»»); el GM no puede leer ese chat. J2 borra su mensaje (el tacho solo en el suyo) y a J1 y J3
+  se les va; lo mismo con un 📣 al grupo (se va de la Mesa). J1 archiva: queda en Firebase y, borrando lo guardado en el navegador y recargando (como
+  otra compu), sigue archivada («▸ Archivadas (1)»). El GM: «Registro nuevo» borró los mensajes y dejó el nombre del chat; el 🗑 borró también el
+  nombre (ya no está en la lista de nadie). No se probó «Borrar la partida» (borra la partida de prueba entera).
+  De paso: al deshacer con la WC-Moneda, la Mesa dice dos veces lo mismo («🃏 … usó una wildcard sobre su PdG…» y «🪙 … usa un Re-roll (WC-Moneda)…»).
 - **✅ hecho (2026-12-03: la misma revisión que ▶ Siguiente —`OrdenTurnos.mismoPaso` en `guardarIniciativa`—; probado en el mapa tocando ▼ dos veces seguidas: antes demoraba dos veces —dos «⏬ demora su turno» y dos «▶ Es el turno de…» en la Mesa—, ahora una sola) — ▼ Demorar el turno, protegido contra el doble toque** (visto por Claude, 2026-11-30, al arreglar la línea repetida): demorar con ▼ pasa el turno por otro camino que no tiene la protección de `OrdenTurnos.mismoPaso` (la de ▶ Siguiente). No se vio fallar; sumarle la misma protección.
 - **✅ hecho (2026-11-30, «hacelo ahora»: js/08 zonasAlEmpezarTurno / zonaLatePorTurno; probado en el mapa con una nube de un creep sobre Blanco J2) — 🔥 Las zonas «laten» una vez por ronda, al empezar el turno de quien la puso (P432 decidida, dueño 2026-11-30)**: «se vuelve a
   triggerear a las personas que ya están paradas adentro en este momento que ya definimos… las que triggeren algún efecto, por ejemplo, colocar veneno

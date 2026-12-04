@@ -3295,12 +3295,16 @@ async function cargaAlGolpeAbierto(t, tokenId, nombre){
 // 🚫 Anulación (2026-11-02, dueño: «tiene que elegir uno»): la lista para elegir (con cuánto le queda) y la elección en la pantalla de quien la usa, al tocar
 // «Aplicar» (Duelo: cfgEscuchar.antesDeAplicar, js/14): {anulaElegido} para guardar en el efecto; {} si no hay nada que elegir (uno solo, o una
 // invocación); null si eligió «Ninguno» (no se pide la aplicación). Lee lo público del objetivo (estadoDe), que ven todas las pantallas.
+// 🚫 P445 (dueño, 2026-12-04: «no se quita ningún estado de manera automática»): la lista son TODOS los estados que tiene en ese momento (buenos y
+// malos; no lo que sale solo del equipo o las pasivas, que vuelve igual), la mesa define cuál es mágico y se borra el elegido. Nunca se elige solo.
+const ANULA_PREGUNTA = 'Definí con la mesa cuáles son mágicos y elegí uno.';
+const anulaLista = l => (l || []).filter(e => e && e.nombre && !e.derivado && e.activo !== false);
 function anulaOpciones(lista){
   const dur = e => (Combatiente.hastaTxt(e) ? Combatiente.hastaTxt(e) : e.permanente ? 'sin límite' : num(e.turnos) > 0 ? `${fmt(num(e.turnos))} turno${num(e.turnos) === 1 ? '' : 's'}` : '')
     + (num(e.stacks) > 1 ? ` · ×${fmt(num(e.stacks))}` : '') + (e.escudo !== undefined ? ` · escudo ${fmt(num(e.escudo))}` : '');
   const vistos = new Set();
   return lista.filter(e => e && !vistos.has(e.nombre) && vistos.add(e.nombre))
-    .map(e => ({valor: e.nombre, texto: e.nombre, detalle: [dur(e), String(e.detalle || '').slice(0, 90)].filter(Boolean).join(' — ')}));
+    .map(e => ({valor: e.nombre, texto: `${e.polaridad === 'debuff' ? '☠' : '✨'} ${e.nombre}`, detalle: [dur(e), String(e.detalle || '').slice(0, 90)].filter(Boolean).join(' — ')}));
 }
 async function anulaAntesDeAplicar(d, ef){
   const spec = ef ? Duelo.specDeEfecto(ef) : null;
@@ -3308,10 +3312,9 @@ async function anulaAntesDeAplicar(d, ef){
   const t = tokens.get(d.defensor && d.defensor.tokenId);
   if(!t || (t.tipo === 'pj' && String(t.fichaId || '').includes(SEP_INVOCACION))) return {};
   const est = estadoDe(t);
-  const lista = ((est && est.estados) || []).filter(e => e && Combatiente.esEstadoMagico(e) && e.activo !== false);
-  const ops = anulaOpciones(lista);
-  if(ops.length <= 1) return {};
-  const nom = await Confirmar.elegir(`${d.atacante.nombre || 'La Anulación'} anula: ¿qué estado mágico le saca a ${nombreDe(t)}?`, {titulo: 'Anulación', icono: '🚫', no: 'Ninguno', opciones: ops});
+  const ops = anulaOpciones(anulaLista(est && est.estados));
+  if(!ops.length) return {};
+  const nom = await Confirmar.elegir(`${d.atacante.nombre || 'La Anulación'} anula: ¿qué estado le saca a ${nombreDe(t)}? ${ANULA_PREGUNTA}`, {titulo: 'Anulación', icono: '🚫', no: 'Ninguno', opciones: ops});
   return nom ? {anulaElegido: String(nom)} : null;
 }
 // 🧪 Tolerar un efecto (2026-11-03, la Espina tóxica: «puede tirar resistencia especial para tolerar el veneno»): el golpeado tira su stat
@@ -3498,12 +3501,12 @@ async function dueloAplicarEfectoBase(d, ef){
       catch(err){ console.error('Anulación: no se pudo sacar la invocación', err); return {manual: true, nota: `sacá a ${nom} del mapa a mano (se desvanece)`}; }
     }
     const lista = ((vinculo(t) || {}).resumen || {}).estados || [];
-    const magicos = [...new Set(lista.filter(e => Combatiente.esEstadoMagico(e) && e.activo !== false).map(e => e.nombre))];
-    if(!magicos.length) return {nota: 'no tenía ningún estado mágico para anular'};
-    let nom = ef && ef.anulaElegido && magicos.includes(ef.anulaElegido) ? ef.anulaElegido : magicos.length === 1 ? magicos[0] : '';
+    const magicos = [...new Set(anulaLista(lista).map(e => e.nombre))];   // (P445: todos; la mesa define cuál es mágico)
+    if(!magicos.length) return {nota: 'no tenía ningún estado para anular'};
+    let nom = ef && ef.anulaElegido && magicos.includes(ef.anulaElegido) ? ef.anulaElegido : '';
     if(!nom && ef && ef.anulaElegido) return {nota: `ya no tenía ${ef.anulaElegido}`};
     if(!nom){
-      nom = await Confirmar.elegir(`${d.atacante.nombre || 'La Anulación'} anula: ¿qué estado mágico le saca a ${nombreDe(t)}?`, {titulo: 'Anulación', icono: '🚫', no: 'Ninguno',
+      nom = await Confirmar.elegir(`${d.atacante.nombre || 'La Anulación'} anula: ¿qué estado le saca a ${nombreDe(t)}? ${ANULA_PREGUNTA}`, {titulo: 'Anulación', icono: '🚫', no: 'Ninguno',
         opciones: anulaOpciones(lista.filter(e => magicos.includes(e.nombre)))});
       if(!nom) return {manual: true, nota: 'no se eligió ninguno: sacalo a mano si corresponde'};
     }

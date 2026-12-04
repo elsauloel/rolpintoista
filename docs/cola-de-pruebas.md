@@ -5095,3 +5095,5 @@ Cada línea nueva que se termine de diseñar se suma al final.
   «Menos animaciones», guardado en esta compu, que haga lo mismo aunque la compu no lo tenga prendido: una sola función común (p. ej.
   `menosAnimaciones()`) que mire las dos cosas, y reemplazar con ella cada `matchMedia('(prefers-reduced-motion: reduce)')` repetido en
   vtt-hexgrid/js y comun (hoy hay varias copias: `lentoDemora`, `escudoPoco`, `cambioPoco`, `blinkTvPoco`, `lanzaPoco`, `pisadaQuieta`…).
+  **Para qué (dueño, 2026-12-04): «sirve para cuando la compu se te puede poner lenta».** O sea, además de calmar los movimientos, que aliviane: cortar
+  o simplificar las animaciones que más cargan (las que redibujan el mapa todo el tiempo: el fuego, el aceite, las nubes, las partículas).

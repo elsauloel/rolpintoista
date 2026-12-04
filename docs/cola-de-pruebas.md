@@ -4846,6 +4846,11 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   de prioridades»): con más de una forma, se usa sola la primera de la tabla (dueño, 2026-10-28): 🔥 Llama de Fénix → 😇 Pacto → ☥ Ankh del cinturón.
   Ya no sale «¿Con qué volvés? Elegí» (ni en la ficha, ni en la pantalla roja, ni el ☥ del token). Probado con clics en «Prueba · General»: Jugador 1
   con el Pacto y un Ankh en el cinturón cae → vuelve solo con el Pacto (la animación de siempre) y el Ankh queda.
+- **✅ hecho (2026-12-04) — 🗕 El duelo terminado se minimiza solo** (dueño: «quizás se debería minimizar automáticamente y el cartelito de abajo
+  diga duelo resuelto, cliquear para ver el detalle y la cruz para cerrarlo… un countdown… que si no lo cierran, se cierra solo»; 30 s, todos los
+  duelos; el que espera a Enyetar o algo así queda abierto): a 1,6 s de resolverse, el cuadro baja a la tira de abajo «⚔ … · duelo resuelto: clic para
+  ver el detalle · se cierra en N s» con su ✕; a los 30 s se va solo. Si se lo abre con un clic, queda abierto (sin cuenta). Probado con clics en
+  «Prueba · General» (GM y Jugador 1).
 - **⬜ en cola — 💨 Que ninguna zona desaparezca de golpe** (dueño, 2026-12-04: «así como trabajamos todas las animaciones de llegada de las zonas,
   hay que inventarles una de salida: que cuando desaparezcan no hagan un blink out, sino que cada una, con su característica, tenga una animación para
   irse»). La pareja de «💥✨ Que ninguna zona aparezca de golpe» (js/50, `zonaApareceK`): cuando una zona vence, se borra o se apaga, una salida propia

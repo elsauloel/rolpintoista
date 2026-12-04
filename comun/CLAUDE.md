@@ -315,6 +315,10 @@ versión parecida en más de una, es candidato a juntar.
   los pone al día. La cuenta: `ocultoCuentaDe(d, ahora)` con `ocultoQueda(o)` (pura, exportada: lo que falta según `ocultoPlazo`, y lo que falta para
   el tope) sobre un reloj propio (`cuentaVisto`, con `ocultoReloj`/`firmaOculto`; lo «ocupado» con `ocultoOcupado`, solo con `cfg.veOculto`); en la
   pantalla del GM, su `ocultoVisto` (el que decide). Probado con clics (cola192).
+- **🗕 `duelo.js`, el duelo terminado se minimiza solo** (2026-12-04, dueño; reemplaza los 20 s de abajo): `AUTOCIERRE_MS` = 30 s y
+  `RESUELTO_VISIBLE_MS` = 32 s. `autoCierreContar` programa `a.minTimer`: a `MIN_TRAS_MS` (1,6 s), si no espera nada (`motivoEspera`), no está quieto y
+  sigue abierto, `apartar(a.id)` lo baja a la tira; el chip dice «… · duelo resuelto: clic para ver el detalle» y el `tic` le suma «· se cierra en N s»
+  (`_txtBase`). Abrirlo desde la tira (`abrir`) lo deja quieto (`autoCierreQuieto`: sin cuenta). Con algo de la fila para usar, queda abierto como antes.
 - **⏳ `duelo.js`, el cierre solo del duelo terminado espera** (2026-11-28, dueño, la B; P383): `AUTOCIERRE_MS` y `RESUELTO_VISIBLE_MS` = 20 s. Al dibujar,
   `autoCierreArmar(d, terminado, motivoEspera(filaOpciones(d)))`: si la fila «⚡ Entre tiradas» de esta pantalla ofrece algo que cambia ese duelo
   (`motivoEspera(ops)`, pura, exportada: Enyetar, Golpe de suerte, Moneda / WC, Polilla, Mal de ojo; no el Empower), la cuenta queda parada y el pie dice

@@ -50,8 +50,13 @@ const Duelo = (() => {
   // la tira de un duelo terminado se va a los 10 s, y el cuadro terminado se cierra solo a los 10 s (AUTOCIERRE_MS) salvo que lo toquen.
   // ⏸ (2026-11-28, dueño, la B: «que los duelos no se cierren solos, para poder usar enyetar»): 20 s en vez de 10, y si esta pantalla tiene algo para usar
   // sobre ese duelo (lo que ofrece la fila «⚡ Entre tiradas»: Enyetar, el Golpe de suerte, la Moneda / WC…), no se cierra solo hasta que lo use o lo deje pasar.
-  const RESUELTO_VISIBLE_MS = 20 * 1000;
-  const AUTOCIERRE_MS = 20 * 1000;
+  // 🗕 (2026-12-04, dueño: «en el momento que el duelo está completamente resuelto y solo queda apretar Listo, que se minimice automáticamente, que el
+  // cartelito de abajo diga duelo resuelto, cliquear para ver el detalle, y la cruz para cerrarlo; con un countdown… si no lo cierran, se cierra solo»;
+  // 30 s, para todos los duelos; el que espera porque se puede usar algo, P383, sigue abierto): el cuadro terminado se repliega solo a la tira de abajo
+  // (`MIN_TRAS_MS` después, para ver el resultado), que cuenta los 30 s. Abrirlo desde la tira lo deja abierto (se cierra a mano).
+  const RESUELTO_VISIBLE_MS = 32 * 1000;
+  const AUTOCIERRE_MS = 30 * 1000;
+  const MIN_TRAS_MS = 1600;
   let autoCierre = null;   // {id, hasta, quieto, espera, timer, tic} — la cuenta del cuadro terminado que está a la vista (espera = el motivo para no cerrarse)
   const usoFila = new Set();   // duelos en los que esta pantalla ya usó algo de la fila: después de eso se cierra solo como cualquiera
   // ⏳ (2026-11-28, P383 ✅, dueño: «ponele un tope de 90 segundos»): el que espera porque puede usar algo, a los 90 s desde que el duelo terminó (o desde que
@@ -2314,6 +2319,7 @@ const Duelo = (() => {
     if(!disponible()) return;
     descartados.delete(id);
     if(actual && actual.id === id){
+      if(actual.min && autoCierre && autoCierre.id === id && !autoCierre.espera){ autoCierreQuieto(); actual.apartado = false; }   // 🗕 lo abrió desde la tira: queda abierto
       actual.min = false;
       const f0 = document.getElementById('duelo-fondo');
       if(f0) f0.classList.remove('min');
@@ -4418,13 +4424,20 @@ const Duelo = (() => {
      queda parada y el cuadro dice «Esperando: podés usar…» con «Dejar pasar»; si deja de haber, vuelve a contar 20 s. Después de usar algo de la fila
      (`usoFila`), el duelo vuelto a resolver cuenta sus 20 s aunque haya pasado más tiempo y ya no espera. */
   function autoCierreContar(a){
-    clearTimeout(a.timer); clearInterval(a.tic);
+    clearTimeout(a.timer); clearInterval(a.tic); clearTimeout(a.minTimer);
     a.hasta = Date.now() + AUTOCIERRE_MS;
     a.timer = setTimeout(() => { if(autoCierre === a && !a.quieto && !a.espera){ autoCierreParar(); if(actual && actual.id === a.id) cerrar(); } }, AUTOCIERRE_MS);
-    a.tic = setInterval(() => {
+    // 🗕 se repliega solo a la tira de abajo (2026-12-04)
+    a.minTimer = setTimeout(() => { if(autoCierre === a && !a.quieto && !a.espera && actual && actual.id === a.id && !actual.min){ a.solo = true; apartar(a.id); } }, MIN_TRAS_MS);
+    const tic = () => {
+      if(autoCierre !== a || a.quieto || a.espera) return;
       const el = document.querySelector('#duelo-fondo [data-autocierre]');
-      if(el && autoCierre === a && !a.quieto && !a.espera) el.textContent = autoCierreTxt(a);
-    }, 500);
+      if(el) el.textContent = autoCierreTxt(a);
+      const ch = chips.get(a.id), bt = ch && ch.querySelector('.duelo-chip-txt');
+      if(bt && ch._txtBase) bt.textContent = ch._txtBase + ` · se cierra en ${Math.max(0, Math.ceil((a.hasta - Date.now()) / 1000))} s`;
+    };
+    a.tic = setInterval(tic, 500);
+    setTimeout(tic, 0);
   }
   function autoCierreArmar(d, terminado, motivo){
     if(!terminado){ if(autoCierre && autoCierre.id === d.id) autoCierreParar(); return; }
@@ -4463,10 +4476,10 @@ const Duelo = (() => {
     };
     a.espTic = setInterval(tic, 500);
   }
-  function autoCierreParar(){ if(!autoCierre) return; clearTimeout(autoCierre.timer); clearInterval(autoCierre.tic); clearInterval(autoCierre.espTic); autoCierre = null; }
+  function autoCierreParar(){ if(!autoCierre) return; clearTimeout(autoCierre.timer); clearInterval(autoCierre.tic); clearInterval(autoCierre.espTic); clearTimeout(autoCierre.minTimer); autoCierre = null; }
   function autoCierreQuieto(){
     if(!autoCierre || autoCierre.quieto || autoCierre.espera) return;
-    autoCierre.quieto = true; clearTimeout(autoCierre.timer); clearInterval(autoCierre.tic);
+    autoCierre.quieto = true; clearTimeout(autoCierre.timer); clearInterval(autoCierre.tic); clearTimeout(autoCierre.minTimer);
     const el = document.querySelector('#duelo-fondo [data-autocierre]');
     if(el) el.textContent = 'Queda abierto: cerralo cuando quieras.';
   }
@@ -5169,7 +5182,7 @@ const Duelo = (() => {
       // Mientras un paso espera a los dados, el botón no lo adelanta (ni el «💥 Crítico» que viene después).
       if(btxt.textContent && [...pasosEnEspera].some(k => k.startsWith(id + ':'))) return;
       el.className = 'duelo-chip' + (d.estado === 'resuelto' ? ' res' : '');
-      el._txtBase = (ocultoPorOjo(d) ? '👁 ' : '') + txt;   // 👁 lo ve solo porque el GM revela lo oculto
+      el._txtBase = (ocultoPorOjo(d) ? '👁 ' : '') + (d.estado === 'resuelto' ? txt.replace(/ · ver$/, ' · duelo resuelto: clic para ver el detalle') : txt);   // 👁 lo ve solo porque el GM revela lo oculto
       btxt.textContent = el._txtBase + ocultoCuentaChipDe(d, ahora);   // ⏱ (P421) la cuenta del duelo aparte, en corto (ocultoCuentaTick la pone al día)
       btxt.title = d.hab ? 'Ver la ejecución' : 'Ver el duelo';
       bx.title = enCurso(d) ? (d.hab ? 'Cancelar la ejecución' : 'Cancelar el duelo') : (d.hab ? 'Cerrar' : 'Terminar duelo');

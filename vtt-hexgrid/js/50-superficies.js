@@ -102,8 +102,8 @@ function superficieDibujar(el, celdas, z){
     const lento = () => { if(typeof pedirAnimacionLenta === 'function') pedirAnimacionLenta(); else return true; return false; };
     if(nube) return {anima: nubeDibujar(celdas, nube, z, {guardada: true, anima: true}) ? lento() : false, sinBorde: true};
     const ap = zonaApareceK(el, celdas);   // ✨🔥 recién creado: fogonazo y anillo que se abre
-    if(ap){ zonaApareceClip(ap, zonaApareceSuave(ap.k)); fuegoDibujar(celdas, z, {zona: true}); ctx.restore(); zonaApareceFogonazo(ap); return {anima: true, sinBorde: true, fuego: true}; }
-    fuegoDibujar(celdas, z, {zona: true});
+    if(ap){ zonaApareceClip(ap, zonaApareceSuave(ap.k)); fuegoOndaDibujar(celdas, z); ctx.restore(); zonaApareceFogonazo(ap); return {anima: true, sinBorde: true, fuego: true}; }
+    fuegoOndaDibujar(celdas, z);   // (2026-12-04, dueño: sin la «nubecita»: la orilla ondulada que tenía el napalm)
     return {anima: lento(), sinBorde: true, fuego: true};
   }
   if(esLava(el)){ lavaDibujar(celdas, z); return {anima: true, sinBorde: true, fuego: true}; }   // 🌋 la lava (2026-11-09)
@@ -740,7 +740,7 @@ const FUEGO_BORDE = 'rgb(255,160,50)';
    ondas que brillan; por la orilla ondulada, el anillo naranja y las lengüetas de llama del fuego, que siguen la onda. */
 // 🛢🔥 (P447, 2026-12-03) El aceite encendido se ve igual que el napalm.
 function esNapalm(el){ return !!(el && el.zona && /napalm|aceite encendido/i.test(String(el.zonaNombre || el.trampaNombre || '')) && esFuego(el)); }
-function napalmDibujar(celdas, z){
+function fuegoOndaDibujar(celdas, z){
   const forma = aguaForma(celdas), quieto = zonaQuieta(), t = quieto ? 0 : performance.now() / 1000, amp = HEX * 0.06, fase = t * 0.9;
   const k = Math.max(0.85, Math.min(1.35, Math.sqrt(z)));
   ctx.save();
@@ -799,6 +799,90 @@ function napalmDibujar(celdas, z){
       const bx = p[0] + n[0] * off, by = p[1] + n[1] * off;
       if(bx < vx0 || bx > vx1 || by < vy0 || by > vy1) continue;
       const u = superficieAzar(Math.round(p[0]), Math.round(p[1]), 90), v = superficieAzar(Math.round(p[0]), Math.round(p[1]), 91);
+      const sube = quieto ? 0.5 : 0.5 + 0.3 * Math.sin(t * (4 + 3 * u) + v * 6.28) + 0.2 * Math.sin(t * (7.3 + 2 * v) + u * 9);
+      const Lg = HEX * (0.16 + 0.26 * v) * (0.45 + 0.75 * sube), w = HEX * (0.07 + 0.035 * u), sway = quieto ? 0 : Math.sin(t * 2.3 + u * 7) * Lg * 0.2;
+      lengua(cuerpo, bx, by, n[0], n[1], w, Lg, sway);
+      lengua(punta, bx + n[0] * Lg * 0.3, by + n[1] * Lg * 0.3 - Lg * 0.1, n[0], n[1], w * 0.5, Lg * 0.66, sway * 0.7);
+    }
+  });
+  ctx.fillStyle = 'rgba(255,112,26,.92)'; ctx.fill(cuerpo);
+  ctx.fillStyle = 'rgba(255,226,102,.92)'; ctx.fill(punta);
+  ctx.restore();
+}
+/* 🔥💧 El napalm, fuego líquido (dueño, 2026-12-04: «la forma de "nubecita" del fuego no me gusta… la dejaría igual al napalm, o le buscaría alguna
+   forma al napalm para que dé más sensación de fuego líquido»). Las zonas de fuego pasaron a la orilla ondulada que tenía el napalm
+   (fuegoOndaDibujar, arriba), y el napalm se volvió un líquido espeso: la orilla del charco de aceite (lóbulos grandes y redondos, quieta), adentro un
+   naranja oscuro con franjas encendidas que siguen la forma y corren despacio hacia el centro (como un líquido que fluye), focos, chispas y un brillo
+   de superficie; por la orilla, el anillo y las lengüetas de llama. */
+function napalmDibujar(celdas, z){
+  const forma = aceiteForma(celdas), quieto = zonaQuieta(), t = quieto ? 0 : performance.now() / 1000;
+  const k = Math.max(0.85, Math.min(1.35, Math.sqrt(z)));
+  ctx.save();
+  aceiteOrilla(forma, 0);
+  ctx.fillStyle = 'rgba(110,22,4,.88)'; ctx.fill();   // el líquido, espeso
+  ctx.clip();
+  ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'round';
+  const paso = HEX * 0.34, corre = quieto ? 0.5 : (t * 0.22) % 1;
+  forma.lazos.forEach(L => {
+    const n = Math.ceil(L.rmax * 0.9 / paso);
+    for(let i = 0; i < n; i++){
+      const d = (i + corre) * paso, f = 1 - d / L.rmax;
+      if(f <= 0.05) continue;
+      const borde = Math.min(1, d / (paso * 0.8)), centro = Math.min(1, f / 0.3), a = 0.5 * borde * centro;
+      const cg = ctx.createConicGradient(t * 0.15 + i * 0.7, L.cx, L.cy);
+      [[0, 0.3], [0.2, 1], [0.4, 0.35], [0.6, 0.9], [0.8, 0.2], [1, 0.3]].forEach(([q, v]) => cg.addColorStop(q, `rgba(255,${i % 2 ? 190 : 120},${i % 2 ? 70 : 30},${(a * v).toFixed(3)})`));
+      aceiteFranja(L, f, HEX * 0.1, t * 0.4, i * 0.9);
+      ctx.strokeStyle = cg;
+      ctx.globalAlpha = 0.45; ctx.lineWidth = paso * 0.9; ctx.stroke();
+      ctx.globalAlpha = 0.8; ctx.lineWidth = paso * 0.35; ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+  });
+  celdas.slice(0, 120).forEach(c => {
+    const p = hexCentro(c.col, c.fila);
+    const a = superficieAzar(c.col, c.fila, 50), b = superficieAzar(c.col, c.fila, 60);   // un foco que late por casilla
+    const f = quieto ? 0.5 : (Math.sin(t * (3 + 2 * a) + b * 6.28) + Math.sin(t * (5.3 + a) + a * 9)) / 4 + 0.5;
+    const x = p.x + (a - 0.5) * HEX * 0.6, y = p.y + (b - 0.5) * HEX * 0.5, rr = HEX * (0.4 + 0.18 * f);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, rr);
+    g.addColorStop(0, `rgba(255,220,110,${(0.3 + 0.22 * f).toFixed(2)})`); g.addColorStop(0.5, `rgba(255,110,25,${(0.18 + 0.1 * f).toFixed(2)})`); g.addColorStop(1, 'rgba(200,40,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI * 2); ctx.fill();
+    if(!quieto) for(let j = 0; j < 3; j++){   // chispas que suben
+      const a2 = superficieAzar(c.col, c.fila, 70 + j), b2 = superficieAzar(c.col, c.fila, 80 + j), v = ((t * (0.35 + 0.3 * a2)) + b2) % 1;
+      const x2 = p.x + (a2 - 0.5) * HEX * 0.9 + Math.sin(t * 2 + a2 * 10) * HEX * 0.08, y2 = p.y + HEX * 0.35 - v * HEX * 1.1;
+      ctx.fillStyle = `rgba(255,${Math.round(170 + 60 * (1 - v))},80,${(0.85 * (1 - v)).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(x2, y2, Math.max(1.2 / z, HEX * 0.045 * (1 - v * 0.5)), 0, Math.PI * 2); ctx.fill();
+    }
+  });
+  ctx.globalCompositeOperation = 'source-over';
+  forma.lazos.forEach(L => {   // el brillo de la superficie: es un líquido
+    const x = L.cx - L.rmax * 0.3, y = L.cy - L.rmax * 0.35, g = ctx.createRadialGradient(x, y, 0, x, y, Math.max(HEX, L.rmax * 0.55));
+    g.addColorStop(0, 'rgba(255,240,200,.22)'); g.addColorStop(1, 'rgba(255,240,200,0)'); ctx.fillStyle = g; ctx.fillRect(L.cx - L.rmax, L.cy - L.rmax, L.rmax * 2, L.rmax * 2);
+  });
+  ctx.restore();
+  casillasPunteado(celdas, z, k, 'rgb(255,200,120)');   // qué casillas quema, exactas
+  // La orilla: el resplandor, el anillo y las lengüetas de llama.
+  const lat = quieto ? 0.5 : 0.5 + 0.5 * Math.sin(t * 3.1) * Math.sin(t * 1.7 + 1);
+  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  aceiteOrilla(forma, 0);
+  ctx.strokeStyle = `rgba(255,110,20,${(0.2 + 0.12 * lat).toFixed(3)})`; ctx.lineWidth = 6 * k / z; ctx.stroke();
+  ctx.strokeStyle = 'rgba(240,96,24,.95)'; ctx.lineWidth = 2.4 * k / z; ctx.stroke();
+  const cuerpo = new Path2D(), punta = new Path2D(), pasoL = HEX * 0.2;
+  const vx0 = -vista.x / z - HEX, vy0 = -vista.y / z - HEX, vx1 = vx0 + anchoPx / z + 2 * HEX, vy1 = vy0 + altoPx / z + 2 * HEX;
+  const lengua = (pth, bx, by, nx, ny, w, L, sway) => {
+    const tx = bx + nx * L + sway, ty = by + ny * L - L * 0.38, mx = bx + nx * L * 0.5, my = by + ny * L * 0.5 - L * 0.12;
+    pth.moveTo(bx - ny * w, by + nx * w);
+    pth.quadraticCurveTo(mx - ny * w * 0.5, my + nx * w * 0.5, tx, ty);
+    pth.quadraticCurveTo(mx + ny * w * 0.5, my - nx * w * 0.5, bx + ny * w, by - nx * w);
+    pth.closePath();
+  };
+  forma.lazos.forEach(L => {
+    let prox = 0;
+    for(let i = 0; i < L.pts.length; i++){
+      if(L.s[i] < prox) continue;
+      prox = L.s[i] + pasoL;
+      const p = L.pts[i], n = L.nor[i], bx = p[0], by = p[1];
+      if(bx < vx0 || bx > vx1 || by < vy0 || by > vy1) continue;
+      const u = superficieAzar(Math.round(bx), Math.round(by), 90), v = superficieAzar(Math.round(bx), Math.round(by), 91);
       const sube = quieto ? 0.5 : 0.5 + 0.3 * Math.sin(t * (4 + 3 * u) + v * 6.28) + 0.2 * Math.sin(t * (7.3 + 2 * v) + u * 9);
       const Lg = HEX * (0.16 + 0.26 * v) * (0.45 + 0.75 * sube), w = HEX * (0.07 + 0.035 * u), sway = quieto ? 0 : Math.sin(t * 2.3 + u * 7) * Lg * 0.2;
       lengua(cuerpo, bx, by, n[0], n[1], w, Lg, sway);

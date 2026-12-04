@@ -5097,10 +5097,13 @@ Cada línea nueva que se termine de diseñar se suma al final.
   **Hecho** (`iniciativaCaidoComo`, vtt-hexgrid/js/04): 😵 un personaje en 0 (inconsciente, con sus turnos para que lo levanten); 💀 un personaje
   muerto del todo (`muertoDef`), un creep derrotado o una invocación en 0 (no tienen «inconsciente» aparte). El cartelito al pasar el mouse dice cuál.
   Probado con clics: J1 inconsciente 😵, J2 muerto 💀 y el Warrior en 0 💀, igual en la pantalla del GM y la de J1.
-- **⬜ en cola — 🫳 Bolsillo ajeno: chance de Buena o Raro aunque el creep tenga consumibles** (dueño, 2026-12-04): cuando un jugador le roba a un
-  creep que sí tiene consumibles en el cinturón, igual tiene un 10 % de llevarse uno de Buena Calidad y un 2 % de uno Raro (en lugar de lo del
-  cinturón; hoy esa chance es solo con el cinturón vacío: `Combatiente.roboConsumible`, vtt-hexgrid/js/47 `roboPjACreep`). Preguntarle al dueño si
-  vale también para el Bolsillo ajeno de los creeps (dijo «también en bolsillo ajeno para creeps»: ¿un creep que le roba a un jugador?).
+- **✅ 🫳 Bolsillo ajeno: chance de Buena o Raro aunque el creep tenga consumibles, y el robo de un creep a un jugador** (dueño, 2026-12-04;
+  hecho y probado con clics el 2026-12-04). Reglas del dueño: **un jugador le roba a un creep** → con el cinturón vacío, un consumible esencial
+  común al azar; si no, uno de los que tenga en el cinturón, al azar; **siempre** 10 % de llevarse uno de Buena Calidad y 2 % uno Raro en su lugar
+  (`Combatiente.roboCalidad`, lo del cinturón queda en el creep), más el oro de un creep humano (1d12 × nivel del ladrón) o humanoide (1d6 × nivel).
+  **Un creep le roba a un jugador** → un consumible del cinturón al azar y 1d12 × el nivel del creep en oro; con el cinturón vacío, el doble de oro;
+  nunca más de lo que el jugador tiene (`roboCreepAPj`, `roboOroCreepAPj`; la ficha lo descuenta: «🫳 X te robó: Poción de HP y 1 DDE (100 → 99)»).
+  Si el creep escapa se lleva todo; si cae, lo devuelve en su botín (`oroRobado`).
 - **✅ 🫳 Bolsillo ajeno: oro a humanos y humanoides, cartel de lo robado y cinturón o mochila** (dueño, 2026-12-04: «además de robar un consumible,
   robe siempre un poco de oro, pero solo si el creep es humanoide o humano… humanoide un dado de 6 por nivel… humano un dado de 12 por nivel… si tenés
   un slot vacío en el cinturón, te tiene que preguntar»). Un personaje que le roba a un creep (js/47 `roboPjACreep`): lo del cinturón (o el
@@ -5110,7 +5113,7 @@ Cada línea nueva que se termine de diseñar se suma al final.
   «Le robó X y N DDE (1d12 × nivel 1)» en vez de «Quedó con Robo» (comun/duelo.js). Probado con clics: J1 al Warrior (humano), una vez al cinturón y
   otra a la mochila.
   (2026-12-04, dueño: «que diga directamente lo que robó»): el cartel y la Crónica ya no dicen «No tenía nada en el cinturón»; solo lo que se llevó.
-- **⬜ en cola — 🐢 Interruptor «Menos animaciones» en el ☰** (dueño, 2026-12-04: «sí, anotalo en la cola»). Hoy el mapa calma algunas animaciones
+- **✅ 🐢 Interruptor «Menos animaciones» en el ☰** (hecho y probado con clics el 2026-12-04: `menosAnimaciones()` en comun/menu-sitio.js reemplaza las 17 copias; prendido, el mapa redibujó 8 veces por segundo en vez de ~45, los tokens saltan a su casilla y el fuego, el aceite y el agua quedan quietos) (dueño, 2026-12-04: «sí, anotalo en la cola»). Hoy el mapa calma algunas animaciones
   solo si la compu tiene prendido «reducir movimiento» (Windows: Accesibilidad → Efectos visuales → Efectos de animación; Mac: Accesibilidad →
   Pantalla → Reducir movimiento), que el navegador avisa con `prefers-reduced-motion`. Sumar en el ☰ del sitio (comun/menu-sitio.js) un interruptor
   «Menos animaciones», guardado en esta compu, que haga lo mismo aunque la compu no lo tenga prendido: una sola función común (p. ej.
@@ -5120,7 +5123,7 @@ Cada línea nueva que se termine de diseñar se suma al final.
   redibujando por el fuego, el aceite y las nubes). Se le propuso que el interruptor también alivianara (apagar o simplificar lo que más carga: llamas,
   chispas, el movimiento del aceite y las nubes, las partículas). **Decidido (dueño, 2026-12-04): las dos cosas** — que alivie el mapa y además
   reduzca los movimientos.
-- **⬜ en cola — 🍾 Bomba molotov en el catálogo** (dueño, 2026-12-04: «sumá al final de la cola agregar bomba molotov al catálogo»). Diseñarla con el
+- **✅ 🍾 Bomba molotov en el catálogo** (hecha y probada con clics el 2026-12-04, `nuevo-bomba-molotov`: Común, 35; se tira dentro del Rango, flor de 7, PdG contra Evasión, 2d6 de fuego y deja napalm 3 turnos, 1d6 al entrar, por paso y al quedarse; prende el aceite. Dueño, 2026-12-04: «para esquivarlo hay que hacer dodge roll» (el que gana la Evasión sale moviéndose o le pega igual: ya lo hace un área, probado) y «1d6 frenado por la Defensa especial es muy poco» → el piso es **directo** (`zonaQueda.directo`, nuevo: lo pasa comun/duelo.js y lo usa `dueloZonaQueda`, js/13)) (dueño, 2026-12-04: «sumá al final de la cola agregar bomba molotov al catálogo»). Diseñarla con el
   dueño antes de cargarla (qué hace al romperse: fuego en un área, ¿prende el aceite?; tirada, alcance, calidad y precio) y cargarla en comun/catalogo.js.
 - **⬜ en cola — 💥 Que las zonas de fuego aparezcan con una animación** (dueño, 2026-12-04, viendo el video del aceite: «de pronto, ¡pum!, hace blink
   una zona de fuego… me gustaría que hubiera cierta animación para la aparición de esa zona… algún tipo de animación de explosión o depende de lo que

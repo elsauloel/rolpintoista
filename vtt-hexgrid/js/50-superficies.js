@@ -51,31 +51,44 @@ function trazarHielo(celdas){
     ctx.closePath();
   });
 }
+// ❄ El hielo en el suelo (sacado de superficieDibujar el 2026-12-04, para la animación de cuando aparece y de cuando se derrite).
+function hieloDibujar(celdas){
+  trazarHielo(celdas);
+  ctx.fillStyle = 'rgba(150,215,240,.45)'; ctx.fill();
+  // La franja de brillo que la cruza en diagonal, cada 2,4 s.
+  const ps = celdas.map(c => hexCentro(c.col, c.fila));
+  const x0 = Math.min(...ps.map(p => p.x)) - HEX, x1 = Math.max(...ps.map(p => p.x)) + HEX;
+  const y0 = Math.min(...ps.map(p => p.y)) - HEX, y1 = Math.max(...ps.map(p => p.y)) + HEX;
+  const f = (performance.now() % 2400) / 2400, ancho = 0.16;
+  const g = ctx.createLinearGradient(x0, y0, x1, y1);
+  const a = Math.max(0, f - ancho), m = Math.min(1, Math.max(0, f)), b = Math.min(1, f + ancho);
+  g.addColorStop(0, 'rgba(225,248,255,0)');
+  if(a > 0) g.addColorStop(a, 'rgba(225,248,255,0)');
+  g.addColorStop(m, 'rgba(235,252,255,.62)');
+  if(b < 1) g.addColorStop(b, 'rgba(225,248,255,0)');
+  g.addColorStop(1, 'rgba(225,248,255,0)');
+  ctx.save(); trazarHielo(celdas); ctx.clip();
+  ctx.fillStyle = g; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+  ctx.restore();
+}
 /* El dibujo (lo llama js/05 por cada elemento): → null si no es una superficie (se dibuja como siempre), o {anima, sinBorde}. */
 function superficieDibujar(el, celdas, z){
   if(el && el.niebla) return {anima: false, sinBorde: true};   // la niebla de una varita la dibuja dibujarNieblaVarita (js/05), encima de los tokens
   const sup = superficieDe(el);
   if(sup === 'hielo'){
-    trazarHielo(celdas);
-    ctx.fillStyle = 'rgba(150,215,240,.45)'; ctx.fill();
-    // La franja de brillo que la cruza en diagonal, cada 2,4 s.
-    const ps = celdas.map(c => hexCentro(c.col, c.fila));
-    const x0 = Math.min(...ps.map(p => p.x)) - HEX, x1 = Math.max(...ps.map(p => p.x)) + HEX;
-    const y0 = Math.min(...ps.map(p => p.y)) - HEX, y1 = Math.max(...ps.map(p => p.y)) + HEX;
-    const f = (performance.now() % 2400) / 2400, ancho = 0.16;
-    const g = ctx.createLinearGradient(x0, y0, x1, y1);
-    const a = Math.max(0, f - ancho), m = Math.min(1, Math.max(0, f)), b = Math.min(1, f + ancho);
-    g.addColorStop(0, 'rgba(225,248,255,0)');
-    if(a > 0) g.addColorStop(a, 'rgba(225,248,255,0)');
-    g.addColorStop(m, 'rgba(235,252,255,.62)');
-    if(b < 1) g.addColorStop(b, 'rgba(225,248,255,0)');
-    g.addColorStop(1, 'rgba(225,248,255,0)');
-    ctx.save(); trazarHielo(celdas); ctx.clip();
-    ctx.fillStyle = g; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
-    ctx.restore();
+    if(hieloTapadoPorDerretir(celdas)) return {anima: false, sinBorde: true};   // ❄→💧 lo dibuja la animación del charco
+    const ap = zonaApareceK(el, celdas);   // ✨❄ recién creado: la escarcha avanza desde el centro
+    if(ap){ zonaApareceClip(ap, zonaApareceSuave(ap.k)); hieloDibujar(celdas); ctx.restore(); zonaApareceEscarcha(ap, celdas, z); return {anima: true, sinBorde: true}; }
+    hieloDibujar(celdas);
     return {anima: true, sinBorde: true};
   }
-  if(sup === 'agua'){ aguaDibujar(celdas, z); return {anima: true, sinBorde: true}; }
+  if(sup === 'agua'){
+    const derrite = /^charco de agua$/i.test(String(el.zonaNombre || '').trim());   // el que deja el hielo al irse
+    const ap = zonaApareceK(el, celdas, derrite ? 1700 : 0);   // ✨💧 recién creado: se derrama y hace ondas
+    if(ap && derrite){ zonaApareceDerrite(ap, celdas, z); return {anima: true, sinBorde: true}; }   // ❄→💧 el hielo que se derrite
+    if(ap){ zonaApareceDerrame(ap); aguaDibujar(celdas, z); ctx.restore(); zonaApareceOndas(ap, celdas, z); return {anima: true, sinBorde: true}; }
+    aguaDibujar(celdas, z); return {anima: true, sinBorde: true};
+  }
   // ☁ Las nubes (dueño, 2026-10-17: «para nubes y para niebla, un borde irregular difuminado: verde para nubes tóxicas, o violeta, y gris para
   // neblina»): una zona que es un gas (tóxica, o por su nombre: gas, nube, humo, miasma, pedos, esporas, vapor) se dibuja como una mancha con el
   // borde desparejo y borroso, en vez de hexágonos.
@@ -87,11 +100,15 @@ function superficieDibujar(el, celdas, z){
   if(esNapalm(el)){
     if(!zonaEnPantalla(zonaForma(celdas))) return {anima: false, sinBorde: true, fuego: true};
     if(aceitePrendeDibujar(el, celdas, z)) return {anima: true, sinBorde: true, fuego: true};   // 🔥🛢 recién prendido: el fuego corre por el aceite
+    const ap = zonaApareceK(el, celdas);   // ✨🍾 recién tirado: se desparrama
+    if(ap){ zonaApareceClip(ap, zonaApareceSuave(ap.k)); napalmDibujar(celdas, z); ctx.restore(); zonaApareceSalpicon(ap, celdas.length); return {anima: true, sinBorde: true, fuego: true}; }
     napalmDibujar(celdas, z);
     return {anima: typeof pedirAnimacionLenta === 'function' ? (pedirAnimacionLenta(), false) : true, sinBorde: true, fuego: true};
   }
   if(esAceite(el)){   // 🛢 el charco de aceite (P447)
     if(!zonaEnPantalla(zonaForma(celdas))) return {anima: false, sinBorde: true};
+    const ap = zonaApareceK(el, celdas);   // ✨🛢 recién tirado: se derrama desde el centro
+    if(ap){ zonaApareceDerrame(ap); aceiteDibujar(celdas, z); ctx.restore(); return {anima: true, sinBorde: true}; }
     aceiteDibujar(celdas, z);
     return {anima: zonaQuieta() ? false : typeof pedirAnimacionLenta === 'function' ? (pedirAnimacionLenta(), false) : true, sinBorde: true};
   }
@@ -99,10 +116,17 @@ function superficieDibujar(el, celdas, z){
     if(!zonaEnPantalla(zonaForma(celdas))) return {anima: false, sinBorde: true, fuego: !nube};
     const lento = () => { if(typeof pedirAnimacionLenta === 'function') pedirAnimacionLenta(); else return true; return false; };
     if(nube) return {anima: nubeDibujar(celdas, nube, z, {guardada: true, anima: true}) ? lento() : false, sinBorde: true};
-    fuegoDibujar(celdas, z, {zona: true});
+    const ap = zonaApareceK(el, celdas);   // ✨🔥 recién creado: fogonazo y anillo que se abre
+    if(ap){ zonaApareceFuegoClip(ap); fuegoOndaDibujar(celdas, z); ctx.restore(); zonaApareceFogonazo(ap); return {anima: true, sinBorde: true, fuego: true}; }
+    fuegoOndaDibujar(celdas, z);   // (2026-12-04, dueño: sin la «nubecita»: la orilla ondulada que tenía el napalm)
     return {anima: lento(), sinBorde: true, fuego: true};
   }
-  if(esLava(el)){ lavaDibujar(celdas, z); return {anima: true, sinBorde: true, fuego: true}; }   // 🌋 la lava (2026-11-09)
+  if(esLava(el)){
+    const camino = el.tipo === 'libre' && celdas.length > 1;   // 🌋 el chorro de la varita: un camino, casilla por casilla, en orden
+    const ap = zonaApareceK(el, celdas, camino ? 320 * celdas.length + 500 : 0);   // ✨🌋 recién creada: corre de casilla en casilla (el chorro: caen gotas)
+    if(ap){ zonaApareceCorre(ap, celdas, camino); lavaDibujar(celdas, z); ctx.restore(); if(camino) zonaApareceGotasLava(ap, celdas, z); return {anima: true, sinBorde: true, fuego: true}; }
+    lavaDibujar(celdas, z); return {anima: true, sinBorde: true, fuego: true};   // 🌋 la lava (2026-11-09)
+  }   // 🌋 la lava (2026-11-09)
   return null;
 }
 /* 💧 El charco (2026-11-05, dueño: «el borde del charco parece una nube; tiene que ser una ondulación, como agua»). El contorno de afuera de las
@@ -304,7 +328,7 @@ function aguaPasos(id, celdas){
   if(aguaOndas.length > 80) aguaOndas.splice(0, aguaOndas.length - 80);
   pedirDibujo();
 }
-const pisadaQuieta = () => { try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } };
+const pisadaQuieta = () => { try{ return menosAnimaciones(); }catch(e){ return false; } };
 // ¿Se ve esa pisada? El 🙈 del GM la esconde; la niebla (la de guerra o la de una varita), también. El sigilo no.
 function pisadaSeVe(o){
   const t = tokens.get(o.id);
@@ -419,7 +443,7 @@ function zonaContornoCamino(celdas){
   zonaContornoCaminos.set(clave, pth);
   return pth;
 }
-const zonaQuieta = () => { try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } };
+const zonaQuieta = () => { try{ return menosAnimaciones(); }catch(e){ return false; } };
 // Un color (rgba(…) o #rrggbb) → [r, g, b].
 function zonaRgb(color){
   const s = String(color || '');
@@ -736,7 +760,7 @@ const FUEGO_BORDE = 'rgb(255,160,50)';
    ondas que brillan; por la orilla ondulada, el anillo naranja y las lengüetas de llama del fuego, que siguen la onda. */
 // 🛢🔥 (P447, 2026-12-03) El aceite encendido se ve igual que el napalm.
 function esNapalm(el){ return !!(el && el.zona && /napalm|aceite encendido/i.test(String(el.zonaNombre || el.trampaNombre || '')) && esFuego(el)); }
-function napalmDibujar(celdas, z){
+function fuegoOndaDibujar(celdas, z){
   const forma = aguaForma(celdas), quieto = zonaQuieta(), t = quieto ? 0 : performance.now() / 1000, amp = HEX * 0.06, fase = t * 0.9;
   const k = Math.max(0.85, Math.min(1.35, Math.sqrt(z)));
   ctx.save();
@@ -795,6 +819,90 @@ function napalmDibujar(celdas, z){
       const bx = p[0] + n[0] * off, by = p[1] + n[1] * off;
       if(bx < vx0 || bx > vx1 || by < vy0 || by > vy1) continue;
       const u = superficieAzar(Math.round(p[0]), Math.round(p[1]), 90), v = superficieAzar(Math.round(p[0]), Math.round(p[1]), 91);
+      const sube = quieto ? 0.5 : 0.5 + 0.3 * Math.sin(t * (4 + 3 * u) + v * 6.28) + 0.2 * Math.sin(t * (7.3 + 2 * v) + u * 9);
+      const Lg = HEX * (0.16 + 0.26 * v) * (0.45 + 0.75 * sube), w = HEX * (0.07 + 0.035 * u), sway = quieto ? 0 : Math.sin(t * 2.3 + u * 7) * Lg * 0.2;
+      lengua(cuerpo, bx, by, n[0], n[1], w, Lg, sway);
+      lengua(punta, bx + n[0] * Lg * 0.3, by + n[1] * Lg * 0.3 - Lg * 0.1, n[0], n[1], w * 0.5, Lg * 0.66, sway * 0.7);
+    }
+  });
+  ctx.fillStyle = 'rgba(255,112,26,.92)'; ctx.fill(cuerpo);
+  ctx.fillStyle = 'rgba(255,226,102,.92)'; ctx.fill(punta);
+  ctx.restore();
+}
+/* 🔥💧 El napalm, fuego líquido (dueño, 2026-12-04: «la forma de "nubecita" del fuego no me gusta… la dejaría igual al napalm, o le buscaría alguna
+   forma al napalm para que dé más sensación de fuego líquido»). Las zonas de fuego pasaron a la orilla ondulada que tenía el napalm
+   (fuegoOndaDibujar, arriba), y el napalm se volvió un líquido espeso: la orilla del charco de aceite (lóbulos grandes y redondos, quieta), adentro un
+   naranja oscuro con franjas encendidas que siguen la forma y corren despacio hacia el centro (como un líquido que fluye), focos, chispas y un brillo
+   de superficie; por la orilla, el anillo y las lengüetas de llama. */
+function napalmDibujar(celdas, z){
+  const forma = aceiteForma(celdas), quieto = zonaQuieta(), t = quieto ? 0 : performance.now() / 1000;
+  const k = Math.max(0.85, Math.min(1.35, Math.sqrt(z)));
+  ctx.save();
+  aceiteOrilla(forma, 0);
+  ctx.fillStyle = 'rgba(110,22,4,.88)'; ctx.fill();   // el líquido, espeso
+  ctx.clip();
+  ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'round';
+  const paso = HEX * 0.34, corre = quieto ? 0.5 : (t * 0.22) % 1;
+  forma.lazos.forEach(L => {
+    const n = Math.ceil(L.rmax * 0.9 / paso);
+    for(let i = 0; i < n; i++){
+      const d = (i + corre) * paso, f = 1 - d / L.rmax;
+      if(f <= 0.05) continue;
+      const borde = Math.min(1, d / (paso * 0.8)), centro = Math.min(1, f / 0.3), a = 0.5 * borde * centro;
+      const cg = ctx.createConicGradient(t * 0.15 + i * 0.7, L.cx, L.cy);
+      [[0, 0.3], [0.2, 1], [0.4, 0.35], [0.6, 0.9], [0.8, 0.2], [1, 0.3]].forEach(([q, v]) => cg.addColorStop(q, `rgba(255,${i % 2 ? 190 : 120},${i % 2 ? 70 : 30},${(a * v).toFixed(3)})`));
+      aceiteFranja(L, f, HEX * 0.1, t * 0.4, i * 0.9);
+      ctx.strokeStyle = cg;
+      ctx.globalAlpha = 0.45; ctx.lineWidth = paso * 0.9; ctx.stroke();
+      ctx.globalAlpha = 0.8; ctx.lineWidth = paso * 0.35; ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+  });
+  celdas.slice(0, 120).forEach(c => {
+    const p = hexCentro(c.col, c.fila);
+    const a = superficieAzar(c.col, c.fila, 50), b = superficieAzar(c.col, c.fila, 60);   // un foco que late por casilla
+    const f = quieto ? 0.5 : (Math.sin(t * (3 + 2 * a) + b * 6.28) + Math.sin(t * (5.3 + a) + a * 9)) / 4 + 0.5;
+    const x = p.x + (a - 0.5) * HEX * 0.6, y = p.y + (b - 0.5) * HEX * 0.5, rr = HEX * (0.4 + 0.18 * f);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, rr);
+    g.addColorStop(0, `rgba(255,220,110,${(0.3 + 0.22 * f).toFixed(2)})`); g.addColorStop(0.5, `rgba(255,110,25,${(0.18 + 0.1 * f).toFixed(2)})`); g.addColorStop(1, 'rgba(200,40,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI * 2); ctx.fill();
+    if(!quieto) for(let j = 0; j < 3; j++){   // chispas que suben
+      const a2 = superficieAzar(c.col, c.fila, 70 + j), b2 = superficieAzar(c.col, c.fila, 80 + j), v = ((t * (0.35 + 0.3 * a2)) + b2) % 1;
+      const x2 = p.x + (a2 - 0.5) * HEX * 0.9 + Math.sin(t * 2 + a2 * 10) * HEX * 0.08, y2 = p.y + HEX * 0.35 - v * HEX * 1.1;
+      ctx.fillStyle = `rgba(255,${Math.round(170 + 60 * (1 - v))},80,${(0.85 * (1 - v)).toFixed(2)})`;
+      ctx.beginPath(); ctx.arc(x2, y2, Math.max(1.2 / z, HEX * 0.045 * (1 - v * 0.5)), 0, Math.PI * 2); ctx.fill();
+    }
+  });
+  ctx.globalCompositeOperation = 'source-over';
+  forma.lazos.forEach(L => {   // el brillo de la superficie: es un líquido
+    const x = L.cx - L.rmax * 0.3, y = L.cy - L.rmax * 0.35, g = ctx.createRadialGradient(x, y, 0, x, y, Math.max(HEX, L.rmax * 0.55));
+    g.addColorStop(0, 'rgba(255,240,200,.22)'); g.addColorStop(1, 'rgba(255,240,200,0)'); ctx.fillStyle = g; ctx.fillRect(L.cx - L.rmax, L.cy - L.rmax, L.rmax * 2, L.rmax * 2);
+  });
+  ctx.restore();
+  casillasPunteado(celdas, z, k, 'rgb(255,200,120)');   // qué casillas quema, exactas
+  // La orilla: el resplandor, el anillo y las lengüetas de llama.
+  const lat = quieto ? 0.5 : 0.5 + 0.5 * Math.sin(t * 3.1) * Math.sin(t * 1.7 + 1);
+  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  aceiteOrilla(forma, 0);
+  ctx.strokeStyle = `rgba(255,110,20,${(0.2 + 0.12 * lat).toFixed(3)})`; ctx.lineWidth = 6 * k / z; ctx.stroke();
+  ctx.strokeStyle = 'rgba(240,96,24,.95)'; ctx.lineWidth = 2.4 * k / z; ctx.stroke();
+  const cuerpo = new Path2D(), punta = new Path2D(), pasoL = HEX * 0.2;
+  const vx0 = -vista.x / z - HEX, vy0 = -vista.y / z - HEX, vx1 = vx0 + anchoPx / z + 2 * HEX, vy1 = vy0 + altoPx / z + 2 * HEX;
+  const lengua = (pth, bx, by, nx, ny, w, L, sway) => {
+    const tx = bx + nx * L + sway, ty = by + ny * L - L * 0.38, mx = bx + nx * L * 0.5, my = by + ny * L * 0.5 - L * 0.12;
+    pth.moveTo(bx - ny * w, by + nx * w);
+    pth.quadraticCurveTo(mx - ny * w * 0.5, my + nx * w * 0.5, tx, ty);
+    pth.quadraticCurveTo(mx + ny * w * 0.5, my - nx * w * 0.5, bx + ny * w, by - nx * w);
+    pth.closePath();
+  };
+  forma.lazos.forEach(L => {
+    let prox = 0;
+    for(let i = 0; i < L.pts.length; i++){
+      if(L.s[i] < prox) continue;
+      prox = L.s[i] + pasoL;
+      const p = L.pts[i], n = L.nor[i], bx = p[0], by = p[1];
+      if(bx < vx0 || bx > vx1 || by < vy0 || by > vy1) continue;
+      const u = superficieAzar(Math.round(bx), Math.round(by), 90), v = superficieAzar(Math.round(bx), Math.round(by), 91);
       const sube = quieto ? 0.5 : 0.5 + 0.3 * Math.sin(t * (4 + 3 * u) + v * 6.28) + 0.2 * Math.sin(t * (7.3 + 2 * v) + u * 9);
       const Lg = HEX * (0.16 + 0.26 * v) * (0.45 + 0.75 * sube), w = HEX * (0.07 + 0.035 * u), sway = quieto ? 0 : Math.sin(t * 2.3 + u * 7) * Lg * 0.2;
       lengua(cuerpo, bx, by, n[0], n[1], w, Lg, sway);
@@ -932,9 +1040,13 @@ function lavaPlacas(celdas, forma, x0, y0, x1, y1){
   semillas.forEach(S => {
     if(!prueba.isPointInPath(camino, S.x, S.y)) return;
     const t = distOrilla(S.x, S.y) / B;
-    if(t > 1.05) return;
     const az = superficieAzar(S.i, S.j, 502);
-    if(az < 0.75 * Math.pow(t, 2.4)) return;   // hacia adentro faltan cada vez más
+    // (2026-12-04, dueño: «quiero que haya pedacitos de costra negra también en el interior») Lejos del borde, algunas islas sueltas de costra
+    // que flotan en el rojo: chicas, redondeadas y agrupadas de a dos o tres (salen de un azar más grueso).
+    if(t > 1.05){
+      if(superficieAzar(Math.floor(S.i / 2), Math.floor(S.j / 2), 504) < 0.7 || az < 0.35) return;
+    }
+    else if(az < 0.75 * Math.pow(t, 2.4)) return;   // hacia adentro faltan cada vez más
     let pol = []; for(let a = 0; a < 6; a++) pol.push([S.x + Math.cos(a * Math.PI / 3) * sp * 1.6, S.y + Math.sin(a * Math.PI / 3) * sp * 1.6]);
     const gx = Math.floor(S.x / sp), gy = Math.floor(S.y / sp);
     for(let a = -2; a <= 2; a++) for(let b = -2; b <= 2; b++) (grilla.get((gx + a) + ',' + (gy + b)) || []).forEach(Q => {
@@ -950,8 +1062,8 @@ function lavaPlacas(celdas, forma, x0, y0, x1, y1){
       pol = nuevo;
     });
     if(pol.length < 3) return;
-    const tt = Math.max(0, Math.min(1, t));
-    const f = Math.max(0.28, 0.97 - 0.65 * Math.pow(tt, 1.7) + (superficieAzar(S.i, S.j, 503) - 0.5) * 0.08);
+    const isla = t > 1.05, tt = isla ? 0.55 : Math.max(0, Math.min(1, t));
+    const f = isla ? 0.42 + 0.22 * superficieAzar(S.i, S.j, 505) : Math.max(0.28, 0.97 - 0.65 * Math.pow(tt, 1.7) + (superficieAzar(S.i, S.j, 503) - 0.5) * 0.08);
     placas.push({t: tt, pts: pol.map(p => [S.x + (p[0] - S.x) * f, S.y + (p[1] - S.y) * f])});
   });
   return placas;
@@ -1292,6 +1404,248 @@ function aceitePrendeDibujar(el, celdas, z){
   });
   ctx.restore();
   return true;
+}
+/* ✨ Cómo aparece una zona (2026-12-04, dueño: «no solo para las zonas de fuego, para todas las zonas»). Solo dibujo, en cada pantalla: una zona
+   recién creada (menos de 5 s) no aparece de golpe sino que se abre desde el centro en menos de un segundo, cada familia a su manera (🔥 fuego: un
+   fogonazo y un anillo que se abre, con las llamas detrás; 🍾 napalm: un salpicón que se desparrama; 🛢 aceite: se derrama desde el centro;
+   💧 agua: igual, con unas ondas al final; ❄ hielo: la escarcha avanza
+   desde el centro, y el charco que deja al derretirse aparece con el hielo volviéndose transparente; 🌋 lava: corre de casilla en casilla). Al abrir el mapa no se anima lo que ya estaba;
+   con «Menos animaciones», de golpe como antes. */
+const ZONA_APARECE_MS = 900, zonaAparecen = new Map(), zonaApareceVisto = new Set();
+function zonaApareceK(el, celdas, ms){
+  const id = el.id || el._id || '';
+  if(!id || !celdas.length) return null;
+  let a = zonaAparecen.get(id);
+  if(!a){
+    if(zonaApareceVisto.has(id)) return null;
+    zonaApareceVisto.add(id);
+    const creado = el.creado && el.creado.toMillis ? el.creado.toMillis() : Date.now();
+    if(performance.now() < 4000 || Date.now() - creado > 5000 || zonaQuieta()) return null;
+    const ps = celdas.map(c => hexCentro(c.col, c.fila));
+    const cx = ps.reduce((s, p) => s + p.x, 0) / ps.length, cy = ps.reduce((s, p) => s + p.y, 0) / ps.length;
+    a = {id, ms: ms || ZONA_APARECE_MS, t0: performance.now(), cx, cy, rmax: Math.max(...ps.map(p => Math.hypot(p.x - cx, p.y - cy))) + HEX * 1.1};
+    zonaAparecen.set(id, a);
+  }
+  const k = (performance.now() - a.t0) / a.ms;
+  if(k >= 1){ zonaAparecen.delete(id); return null; }
+  return Object.assign({k}, a);
+}
+const zonaApareceSuave = k => 1 - Math.pow(1 - k, 3);
+// Recorta lo que se dibuje después a un círculo que crece desde el centro de la zona (hay que cerrar con ctx.restore()).
+function zonaApareceClip(a, k){
+  ctx.save(); ctx.beginPath(); ctx.arc(a.cx, a.cy, Math.max(1, a.rmax * k), 0, Math.PI * 2); ctx.clip();
+}
+// 🔥 El fogonazo: un destello en el centro al principio y un anillo anaranjado en el borde que se va abriendo.
+function zonaApareceFogonazo(a){
+  const k = a.k, r = a.rmax * zonaApareceSuave(k);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  if(k < 0.45){
+    const f = 1 - k / 0.45, rad = HEX * (0.8 + 2.2 * (1 - f));
+    const g = ctx.createRadialGradient(a.cx, a.cy, 0, a.cx, a.cy, rad);
+    g.addColorStop(0, `rgba(255,250,210,${(0.95 * f).toFixed(3)})`); g.addColorStop(0.4, `rgba(255,190,80,${(0.6 * f).toFixed(3)})`); g.addColorStop(1, 'rgba(255,90,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(a.cx, a.cy, rad, 0, Math.PI * 2); ctx.fill();
+  }
+  const al = 0.85 * (1 - k), borde = a.camino || (() => { const q = new Path2D(); q.arc(a.cx, a.cy, Math.max(1, r), 0, Math.PI * 2); return q; })();
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = HEX * 0.35 * (1 - k * 0.6);
+  ctx.strokeStyle = `rgba(255,140,40,${(al * 0.8).toFixed(3)})`; ctx.stroke(borde);
+  ctx.lineWidth = HEX * 0.1; ctx.strokeStyle = `rgba(255,235,170,${al.toFixed(3)})`; ctx.stroke(borde);
+  ctx.restore();
+}
+// 🍾 El salpicón: gotas de líquido prendido que salen volando del centro hacia afuera y caen en el borde.
+function zonaApareceSalpicon(a, semilla){
+  const k = a.k, n = 18;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  if(k < 0.3){
+    const f = 1 - k / 0.3, rad = HEX * (0.6 + 1.2 * (1 - f));
+    const g = ctx.createRadialGradient(a.cx, a.cy, 0, a.cx, a.cy, rad);
+    g.addColorStop(0, `rgba(255,235,170,${(0.9 * f).toFixed(3)})`); g.addColorStop(1, 'rgba(230,90,20,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(a.cx, a.cy, rad, 0, Math.PI * 2); ctx.fill();
+  }
+  for(let i = 0; i < n; i++){
+    const s = superficieAzar(i, semilla, 90), s2 = superficieAzar(semilla, i, 91);
+    const ang = (i / n) * Math.PI * 2 + s * 0.5, lejos = a.rmax * (0.75 + 0.35 * s2);
+    const kk = Math.min(1, k * (1.1 + 0.4 * s)), d = lejos * zonaApareceSuave(kk);
+    const x = a.cx + Math.cos(ang) * d, y = a.cy + Math.sin(ang) * d - HEX * 0.9 * Math.sin(Math.PI * kk) * (0.5 + 0.5 * s2);
+    const al = kk < 1 ? 0.9 : Math.max(0, 0.9 * (1 - (k - 0.7) / 0.3));
+    const rad = HEX * (0.09 + 0.08 * s) * (1 - 0.4 * kk);
+    ctx.fillStyle = `rgba(255,${150 + 80 * s | 0},60,${al.toFixed(3)})`;
+    ctx.beginPath(); ctx.ellipse(x, y, rad, rad * (1 + 0.8 * (1 - kk)), ang + Math.PI / 2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+// 🛢💧 El charco que se derrama: lo que se dibuje después sale chico del centro y crece hasta su tamaño, frenando como un líquido que se
+// desparrama (con un leve rebote). Hay que cerrar con ctx.restore().
+function zonaApareceDerrame(a){
+  const k = a.k, s = 0.12 + 0.88 * (1 - Math.pow(1 - k, 3)) + 0.04 * Math.sin(Math.PI * Math.min(1, k * 1.25)) * (1 - k);
+  ctx.save(); ctx.translate(a.cx, a.cy); ctx.scale(s, s); ctx.translate(-a.cx, -a.cy);
+}
+// 💧 Unas ondas al final: anillos que salen del centro, dentro del charco, y se apagan.
+function zonaApareceOndas(a, celdas, z){
+  if(a.k < 0.35) return;
+  ctx.save(); aguaTrazar(aguaForma(celdas), 0, 0, 0); ctx.clip();
+  for(let i = 0; i < 3; i++){
+    const q = (a.k - 0.35 - i * 0.12) / 0.55;
+    if(q <= 0 || q >= 1) continue;
+    ctx.beginPath(); ctx.arc(a.cx, a.cy, Math.max(1, a.rmax * 0.85 * q), 0, Math.PI * 2);
+    ctx.lineWidth = (2.6 - q * 1.6) / z; ctx.strokeStyle = `rgba(225,248,255,${(0.75 * (1 - q)).toFixed(3)})`; ctx.stroke();
+  }
+  ctx.restore();
+}
+// ❄ El frente de escarcha: cristalitos blancos que pinchan hacia afuera en el borde que avanza (dentro de la forma del hielo).
+function zonaApareceEscarcha(a, celdas, z){
+  const k = a.k, r = a.rmax * zonaApareceSuave(k), n = 56, al = 0.9 * (1 - Math.pow(k, 3));
+  ctx.save(); trazarHielo(celdas); ctx.clip();
+  ctx.lineCap = 'round';
+  ctx.lineWidth = HEX * 0.18; ctx.strokeStyle = `rgba(235,250,255,${(al * 0.45).toFixed(3)})`;
+  ctx.beginPath(); ctx.arc(a.cx, a.cy, Math.max(1, r), 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath();
+  for(let i = 0; i < n; i++){
+    const s = superficieAzar(i, 7, 110), ang = (i / n) * Math.PI * 2 + s * 0.08, L = HEX * (0.12 + 0.22 * superficieAzar(i, 7, 111));
+    const x = a.cx + Math.cos(ang) * r, y = a.cy + Math.sin(ang) * r, xe = x + Math.cos(ang) * L, ye = y + Math.sin(ang) * L;
+    ctx.moveTo(x - Math.cos(ang) * L * 0.4, y - Math.sin(ang) * L * 0.4); ctx.lineTo(xe, ye);
+    const b = ang + (s > 0.5 ? 0.6 : -0.6), mx = x + Math.cos(ang) * L * 0.45, my = y + Math.sin(ang) * L * 0.45;   // una ramita
+    ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(b) * L * 0.45, my + Math.sin(b) * L * 0.45);
+  }
+  ctx.lineWidth = Math.max(1 / z, HEX * 0.035); ctx.strokeStyle = `rgba(245,253,255,${al.toFixed(3)})`; ctx.stroke();
+  ctx.restore();
+}
+// ❄→💧 El hielo que se derrite (dueño, 2026-12-04): el charco que deja el hielo al irse («Charco de agua») no aparece derramándose: el hielo se
+// va poniendo transparente encima del agua, que crece de a poco, con gotitas que brillan.
+function zonaApareceDerrite(a, celdas, z){
+  zonaDerritiendo.set(zonaClaveCeldas(celdas), performance.now());
+  // Primero el hielo se agrieta (hasta 0,35); después se va poniendo transparente sobre el agua, que aparece abajo.
+  const k = a.k, u = Math.max(0, (k - 0.3) / 0.7);
+  ctx.save(); ctx.globalAlpha = Math.min(1, u * 1.5); aguaDibujar(celdas, z); ctx.restore();
+  ctx.save(); ctx.globalAlpha = Math.max(0, 1 - u * 1.1); hieloDibujar(celdas); hieloGrietas(celdas, Math.min(1, k / 0.35), z); ctx.restore();
+  if(k < 0.3) return;
+  const k2 = u;
+  ctx.save(); trazarHielo(celdas); ctx.clip(); ctx.globalCompositeOperation = 'lighter';
+  celdas.slice(0, 80).forEach(c => {
+    const p = hexCentro(c.col, c.fila);
+    for(let j = 0; j < 3; j++){
+      const u = superficieAzar(c.col, c.fila, 120 + j), v = superficieAzar(c.col, c.fila, 130 + j), q = Math.max(0, Math.min(1, (k2 - u * 0.4) / 0.5));
+      if(q <= 0 || q >= 1) continue;
+      const x = p.x + (u - 0.5) * HEX * 1.1, y = p.y + (v - 0.5) * HEX * 0.9 + q * HEX * 0.25;
+      ctx.fillStyle = `rgba(220,245,255,${(0.7 * Math.sin(Math.PI * q)).toFixed(3)})`;
+      ctx.beginPath(); ctx.ellipse(x, y, HEX * 0.05, HEX * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+  ctx.restore();
+}
+// 🌋 La lava que corre: las casillas se van cubriendo de a una, desde la del centro hacia afuera, cada una creciendo como un círculo que
+// se desborda a la siguiente. Recorta lo que se dibuje después (hay que cerrar con ctx.restore()).
+function zonaApareceCorre(a, celdas, camino){
+  if(!a.dist && camino){   // el chorro: en el orden en que se marcó
+    a.dist = new Map(celdas.map((c, i) => [c.col + ',' + c.fila, i])); a.max = celdas.length - 1;
+    const guardada = zonaAparecen.get(a.id); if(guardada){ guardada.dist = a.dist; guardada.max = a.max; }
+  }
+  if(!a.dist){
+    const clave = c => c.col + ',' + c.fila, mias = new Set(celdas.map(clave));
+    let c0 = celdas[0], dm = Infinity;
+    celdas.forEach(c => { const p = hexCentro(c.col, c.fila), d = Math.hypot(p.x - a.cx, p.y - a.cy); if(d < dm){ dm = d; c0 = c; } });
+    const dist = new Map([[clave(c0), 0]]), cola = [c0];
+    while(cola.length){ const c = cola.shift(), d = dist.get(clave(c)); vecinosDeCasilla(c).forEach(v => { const kk = clave(v); if(mias.has(kk) && !dist.has(kk)){ dist.set(kk, d + 1); cola.push(v); } }); }
+    celdas.forEach(c => { if(!dist.has(clave(c))) dist.set(clave(c), 0); });
+    a.dist = dist; a.max = Math.max(...dist.values());
+    const guardada = zonaAparecen.get(a.id); if(guardada){ guardada.dist = dist; guardada.max = a.max; }
+  }
+  const r = a.k * (a.max + 1.15);
+  ctx.save(); ctx.beginPath();
+  celdas.forEach(c => {
+    let q = Math.max(0, Math.min(1, r - (a.dist.get(c.col + ',' + c.fila) ?? 0)));
+    if(camino) q = Math.max(0, (q - LAVA_CAE) / (1 - LAVA_CAE));   // (primero cae la gota)
+    if(q <= 0) return;
+    const p = hexCentro(c.col, c.fila), rad = HEX * 1.25 * (1 - Math.pow(1 - q, 2));
+    ctx.moveTo(p.x + rad, p.y); ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+  });
+  ctx.clip();
+}
+// 🔥 (2026-12-04, dueño: «el fuego no es un círculo perfecto… que la aparición sea irregular y orgánica») La forma que crece: un borde desparejo
+// que se mueve en cada cuadro (varias ondas con su ritmo) y lenguas de fuego que se adelantan. Sale un poco más grande que la zona al final,
+// para que lo más hundido del borde también la cubra.
+function zonaApareceFuegoCamino(a){
+  const k = a.k, R = a.rmax * 1.55 * zonaApareceSuave(k), t = performance.now() / 1000, n = 96, sem = a.rmax % 7;
+  const pth = new Path2D();
+  for(let i = 0; i <= n; i++){
+    const th = (i / n) * Math.PI * 2;
+    let f = 0.74 + 0.11 * Math.sin(3 * th + sem + t * 5) + 0.08 * Math.sin(5 * th + sem * 2 - t * 7) + 0.05 * Math.sin(11 * th + sem * 3 + t * 13);
+    for(let j = 0; j < 9; j++){   // las lenguas: puntas que se adelantan
+      const c = (superficieAzar(j, 3, 120 + Math.round(sem)) + j) / 9 * Math.PI * 2;
+      let d = Math.abs(th - c); d = Math.min(d, Math.PI * 2 - d);
+      if(d < 0.22) f += 0.2 * (1 - d / 0.22) ** 2 * (0.6 + 0.4 * Math.sin(t * 9 + j));
+    }
+    const x = a.cx + Math.cos(th) * R * f, y = a.cy + Math.sin(th) * R * f;
+    if(i) pth.lineTo(x, y); else pth.moveTo(x, y);
+  }
+  pth.closePath();
+  return pth;
+}
+function zonaApareceFuegoClip(a){ a.camino = zonaApareceFuegoCamino(a); ctx.save(); ctx.clip(a.camino); }
+// 🌋 El chorro de lava de la varita (2026-12-04, dueño: «que la varita muestre el mismo recorrido que uno seleccionó, como que van cayendo manchas
+// de lava que van completando el recorrido»): cae una gota de lava sobre cada casilla del camino, en el orden en que se marcaron, y al tocar el
+// piso se aplasta y se desparrama (zonaApareceCorre, con `camino`); acá, las gotas que caen y las salpicaduras.
+const LAVA_CAE = 0.42;   // (la parte de la casilla en que la gota viene cayendo)
+function zonaApareceGotasLava(a, celdas, z){
+  const r = a.k * (a.max + 1.15);
+  ctx.save();
+  celdas.forEach(c => {
+    const q = r - (a.dist.get(c.col + ',' + c.fila) ?? 0);
+    if(q <= 0 || q >= 1) return;
+    const p = hexCentro(c.col, c.fila);
+    if(q < LAVA_CAE){   // la gota que cae (con su estela)
+      const u = q / LAVA_CAE, y = p.y - HEX * 2.4 * (1 - u * u), rad = HEX * 0.26;
+      const est = ctx.createLinearGradient(p.x, y - HEX * 0.9, p.x, y);
+      est.addColorStop(0, 'rgba(255,120,30,0)'); est.addColorStop(1, 'rgba(255,140,40,.55)');
+      ctx.fillStyle = est; ctx.beginPath(); ctx.moveTo(p.x - rad * 0.55, y); ctx.lineTo(p.x, y - HEX * 0.9); ctx.lineTo(p.x + rad * 0.55, y); ctx.fill();
+      const g = ctx.createRadialGradient(p.x - rad * 0.3, y - rad * 0.3, 0, p.x, y, rad);
+      g.addColorStop(0, 'rgba(255,220,120,1)'); g.addColorStop(0.45, 'rgba(240,80,20,1)'); g.addColorStop(1, 'rgba(70,10,4,1)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(p.x, y, rad * 0.85, rad * 1.15, 0, 0, Math.PI * 2); ctx.fill();
+      // la sombra en el piso, que se achica cuando llega
+      ctx.fillStyle = `rgba(0,0,0,${(0.35 * u).toFixed(3)})`; ctx.beginPath(); ctx.ellipse(p.x, p.y, HEX * 0.3 * (1.4 - 0.4 * u), HEX * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+    }else{   // al tocar el piso: salpicaduras que saltan y se apagan
+      const u = (q - LAVA_CAE) / (1 - LAVA_CAE);
+      ctx.globalCompositeOperation = 'lighter';
+      for(let i = 0; i < 7; i++){
+        const s = superficieAzar(c.col, c.fila, 200 + i), ang = (i / 7) * Math.PI * 2 + s, d = HEX * (0.5 + 0.7 * s) * zonaApareceSuave(u);
+        const x = p.x + Math.cos(ang) * d, y = p.y + Math.sin(ang) * d * 0.7 - HEX * 0.5 * Math.sin(Math.PI * u) * (0.5 + s * 0.5);
+        ctx.fillStyle = `rgba(255,${130 + 80 * s | 0},40,${(0.9 * (1 - u)).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(x, y, Math.max(1 / z, HEX * (0.05 + 0.04 * s) * (1 - 0.5 * u)), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  });
+  ctx.restore();
+}
+// ❄→💧 Mientras se derrite, el hielo de verdad (que todavía no se borró: el charco se crea antes) no se dibuja: lo dibuja la animación.
+const zonaDerritiendo = new Map();
+const zonaClaveCeldas = celdas => celdas.map(c => c.col + ',' + c.fila).sort().join(';');
+function hieloTapadoPorDerretir(celdas){
+  const t = zonaDerritiendo.get(zonaClaveCeldas(celdas));
+  return !!t && performance.now() - t < 10000;
+}
+// Las grietas del hielo que se rompe: líneas quebradas que crecen desde un punto de cada casilla.
+function hieloGrietas(celdas, u, z){
+  ctx.save(); trazarHielo(celdas); ctx.clip();
+  ctx.beginPath();
+  celdas.slice(0, 80).forEach(c => {
+    const p = hexCentro(c.col, c.fila);
+    for(let j = 0; j < 3; j++){
+      let x = p.x + (superficieAzar(c.col, c.fila, 140 + j) - 0.5) * HEX * 0.8, y = p.y + (superficieAzar(c.col, c.fila, 150 + j) - 0.5) * HEX * 0.7;
+      let ang = superficieAzar(c.col, c.fila, 160 + j) * Math.PI * 2;
+      ctx.moveTo(x, y);
+      const tramos = Math.ceil(4 * u);
+      for(let s = 0; s < tramos; s++){
+        ang += (superficieAzar(c.col + s, c.fila, 170 + j) - 0.5) * 1.4;
+        const L = HEX * 0.22 * Math.min(1, 4 * u - s);
+        x += Math.cos(ang) * L; y += Math.sin(ang) * L; ctx.lineTo(x, y);
+      }
+    }
+  });
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.lineWidth = Math.max(1.4 / z, HEX * 0.03); ctx.strokeStyle = 'rgba(40,80,110,.7)'; ctx.stroke();
+  ctx.lineWidth = Math.max(0.8 / z, HEX * 0.012); ctx.strokeStyle = 'rgba(245,253,255,.95)'; ctx.stroke();
+  ctx.restore();
 }
 const aceitePrendiendo = new Set();
 async function aceiteRevisarFuego(){

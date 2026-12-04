@@ -13,7 +13,7 @@
 const ONDA_FX = [];      // {de, t0, semilla, radio, dur, poco, piedras, v, clave, ang}
 const ONDA_GOLPES = [];  // {a, de, t0, cayo, dur, poco, v, clave}
 const ondaFxVistos = new Set();
-const ondaPocoMovimiento = () => { try{ return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
+const ondaPocoMovimiento = () => { try{ return menosAnimaciones(); }catch(e){ return false; } };
 // ¿Esta habilidad lleva la animación? → la clave de su variante, o null.
 const ondaFxVariante = hab => (!hab || typeof FxOnda === 'undefined') ? null : FxOnda.varianteDe(hab.nombre, hab.fxOnda);
 const ondaFxEs = hab => !!ondaFxVariante(hab);

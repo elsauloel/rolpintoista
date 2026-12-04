@@ -14,7 +14,7 @@ const lanzaFxVistos = new Set();
 const LANZA_T = {carga: 520, viaje: 620, estela: 520, chispas: 560};
 const LANZA_DUR = LANZA_T.carga + LANZA_T.viaje + LANZA_T.estela;   // ~1,7 s (el duelo espera esto + un margen)
 const LANZA_DESTELLO_MS = 1050;
-const lanzaPoco = () => { try{ return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
+const lanzaPoco = () => { try{ return menosAnimaciones(); }catch(e){ return false; } };
 const lanzaVe = t => !!t && (!t.oculto || soyGM) && (typeof tokenVisiblePorNiebla !== 'function' || tokenVisiblePorNiebla(t));
 // ¿Esta habilidad lleva la animación? Hoy, la Lanza arcana (también si se la renombra con un ícono adelante).
 const lanzaFxEs = hab => !!hab && hab.objetivo === 'linea' && (hab.fxLanza || /lanza arcana/i.test(String(hab.nombre || '')));

@@ -1136,7 +1136,8 @@ const Duelo = (() => {
         ...(h.zonaQueda.color ? {color: txtCorto(h.zonaQueda.color, 7)} : {}),
         // Cuándo afecta y a quién (2026-10-15, editor de la Ejecución): por defecto, en cada turno a quien sigue adentro, no a cada paso, a todos.
         ...(h.zonaQueda.enMantenimiento === false ? {enMantenimiento: false} : {}), ...(h.zonaQueda.cadaPaso ? {cadaPaso: true} : {}),
-        ...(h.zonaQueda.soloRivales ? {soloRivales: true} : {})}} : {}),   // lo que deja en el suelo (bola de fuego, ventisca)
+        ...(h.zonaQueda.soloRivales ? {soloRivales: true} : {}),
+        ...(h.zonaQueda.directo ? {directo: true} : {})}} : {}),   // lo que deja en el suelo (bola de fuego, ventisca); directo: sin la Defensa especial (la molotov, 2026-12-04)
       ...(h.menosDistancia ? {menosDistancia: true} : {}),   // −1 por casillero después del primero (pelea cercana)
       // Tormenta arcana (2026-10-13): sin tirada, cada sub-duelo arranca en el dodge roll; `cuenta` = cuántos proyectiles le tocaron a cada token.
       ...(h.soloDodge ? {soloDodge: true} : {}), ...(h.sinDodge ? {sinDodge: true} : {}), ...(h.empatePierde ? {empatePierde: true} : {}), ...(h.empateGana ? {empateGana: true} : {}),   // empate: gana quien la usa (Tolerar un efecto: hay que superarlo, 2026-11-10)   // 🪝 empate: gana el objetivo (el gancho de Arrastrar, 2026-11-04)   // (un área sin dodge roll: la Luz cegadora)
@@ -2221,7 +2222,7 @@ const Duelo = (() => {
   // siguiente»): dura ~1,25 s (dos anillos de 1 s, el segundo a los 0,25 s); el cuadro crece cuando el pulso ya se apaga.
   const ANIM_ABRIR = 520, ANIM_CERRAR = 420, ANIM_PAUSA = 200, PULSO_ANTES = 1150, PULSO_DESPUES = 1250;
   let esperarAbrirHasta = 0;   // en una cascada, el nuevo espera a que el anterior termine de volver a su token
-  const pocoMovimiento = () => { try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } };
+  const pocoMovimiento = () => { try{ return menosAnimaciones(); }catch(e){ return false; } };
   function ladoDelOtro(d){
     if(!d) return null;
     if(esMio(d.atacante)) return d.defensor || null;

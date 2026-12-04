@@ -90,7 +90,7 @@ function escudoPortadores(){
 // ❄ hielo: una ventisca (niebla blanca-celeste que gira) con copos y cristalitos. ⚡ eléctrico: rayos en zigzag que corren alrededor (el estilo del
 // rayo del mapa) y chispas. 🔥 fuego: las llamas del Muro de fuego en el anillo y brasas que giran (se va a mejorar). ☀ luz y 🌑 siniestro (a
 // confirmar por el dueño): motas doradas con un halo que gira; humo negro-violáceo en zarcillos.
-const escudoPoco = () => { try{ return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
+const escudoPoco = () => { try{ return menosAnimaciones(); }catch(e){ return false; } };
 const ESCUDO_COLOR = {fuego: [255, 120, 30], hielo: [190, 230, 250], rayo: [255, 230, 90], acido: [160, 240, 40], toxico: [150, 70, 210], luz: [255, 220, 120], siniestro: [70, 30, 90]};
 const ESCUDO_LIQUIDO = {
   acido: {halo: 'rgba(40,120,0,', cuerpo: ['rgba(140,230,20,', 'rgba(180,255,60,', 'rgba(100,200,10,'], brillo: 'rgba(235,255,150,', gota: 'rgba(150,240,30,', gotaBrillo: 'rgba(240,255,190,'},

@@ -2675,3 +2675,5 @@ versión parecida en más de una, es candidato a juntar.
   «invocación de <dueño>» (ref `fichaId~invId`; el duelo guarda `defensor.invDe` al crearse, del mapa con `window.dueloDuenoInv` o de la lista de
   tokens) o «personaje». **❤ `Combatiente.vidaNoBajaDe0(nombre, previo, val)`** → {val, aviso}: la vida escrita a mano no baja de 0, con el mismo
   aviso en GM Tools (creep) y en la ficha suelta (invocación, P329).
+
+- **🐢 Menos animaciones** (2026-12-04): `menosAnimaciones()` vive en `menu-sitio.js` (interruptor del ☰, guardado en esta compu como `rolMenosAnimaciones`, o «reducir movimiento» de la compu). Todo lo que hoy mire `prefers-reduced-motion` desde JS usa esa función, no `matchMedia`; las reglas `@media (prefers-reduced-motion: reduce)` de CSS se copian solas cuando está prendido. El mapa, además, redibuja lo que se mueve solo cada 120 ms (`MENOS_ANIM_MS`, vtt-hexgrid/js/05).

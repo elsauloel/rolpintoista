@@ -38,7 +38,7 @@ function blinkTvMs(fx, ahora){
   fx.t0 = ahora - BLINK_TV_APAGA;   // corre el reloj: queda justo al final del apagado
   return BLINK_TV_APAGA;
 }
-const blinkTvPoco = () => { try{ return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
+const blinkTvPoco = () => { try{ return menosAnimaciones(); }catch(e){ return false; } };
 
 // Quien salta: publica el momento (o, si no se puede, lo arranca solo acá). `de` y `a` son casillas {col, fila}. Sin `a` (el Town portal): solo
 // se apaga en `de` (`sale: true`).

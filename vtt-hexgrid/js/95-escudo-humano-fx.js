@@ -14,7 +14,7 @@ const ESCUDO_HUMANO_GOLPES = [];   // {de (protegido), a (guardián), total, va,
 const ESCUDO_HUMANO_CORTES = [];   // {A, B, t0}: el lazo que se corta
 const escudoHumanoVistos = new Set();
 let escudoHumanoPrevios = new Map();   // clave 'guardián>protegido' → {A, B} (para el corte)
-const escudoHumanoPoco = () => { try{ return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
+const escudoHumanoPoco = () => { try{ return menosAnimaciones(); }catch(e){ return false; } };
 const escudoHumanoVe = t => !!t && (!t.oculto || soyGM) && (typeof tokenVisiblePorNiebla !== 'function' || tokenVisiblePorNiebla(t));
 const ESCUDO_HUMANO_MARCAS = ['Escudo humano', 'Miti-Miti'];
 // (idDeToken ya existe en js/04: declararlo de nuevo rompía la carga de todo este archivo — «Identifier 'idDeToken' has already been declared»)

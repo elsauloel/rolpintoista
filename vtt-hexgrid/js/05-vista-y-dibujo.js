@@ -72,6 +72,11 @@ let dibujoPedido = false;
 // ⚡ Animación decorativa a ~30 cuadros por segundo (2026-11-06: el Escudo elemental): lo que solo adorna llama a `pedirAnimacionLenta()` en vez
 // de devolver true; si nada más se está animando, el próximo cuadro se pide a los 33 ms (en vez del siguiente cuadro de la pantalla, ~16 ms).
 let animarLento = false, animarLentoTimer = 0;
+// 🐢 Menos animaciones (☰, comun/menu-sitio.js; 2026-12-04): lo que se mueve solo se redibuja ~8 veces por segundo en vez de 60 (alivia una compu
+// lenta); lo que pide el GM o el jugador (mover la vista, arrastrar, un clic) se dibuja enseguida como siempre.
+let animarMenosTimer = 0;
+const MENOS_ANIM_MS = 120;
+const mapaMenosAnim = () => typeof menosAnimaciones === 'function' && menosAnimaciones();
 function pedirAnimacionLenta(){ animarLento = true; }
 function pedirDibujo(){
   if(dibujoPedido) return;
@@ -79,7 +84,9 @@ function pedirDibujo(){
   requestAnimationFrame(() => {
     dibujoPedido = false;
     animarLento = false;
-    if(dibujar()) pedirDibujo();
+    const sigue = dibujar();
+    if(sigue && !mapaMenosAnim()) pedirDibujo();
+    else if((sigue || animarLento) && mapaMenosAnim()){ if(!animarMenosTimer) animarMenosTimer = setTimeout(() => { animarMenosTimer = 0; pedirDibujo(); }, MENOS_ANIM_MS); }
     else if(animarLento && !animarLentoTimer) animarLentoTimer = setTimeout(() => { animarLentoTimer = 0; pedirDibujo(); }, 33);
   });
 }
@@ -1063,11 +1070,11 @@ function dibujarLienzo(){
     const sel = seleccion;
     setTimeout(() => { if(seleccion === sel) seleccionar(null); }, 0);
   }
-  const etiquetas = HEX * z >= 22;
+  const etiquetas = HEX * z >= 22, sinDeslizar = mapaMenosAnim();   // 🐢 con «Menos animaciones» el token salta a su casilla
   disposicion.forEach(d => {
     const t = tokens.get(d.id);
     let v = visibles.get(d.id);
-    if(!v || d.arrastrado || d.gancho){ v = {x: d.x, y: d.y}; visibles.set(d.id, v); }
+    if(!v || d.arrastrado || d.gancho || sinDeslizar){ v = {x: d.x, y: d.y}; visibles.set(d.id, v); }
     else{
       const dx = d.x - v.x, dy = d.y - v.y;
       if(Math.abs(dx) + Math.abs(dy) > 0.5){ v.x += dx * 0.25; v.y += dy * 0.25; animando = true; }

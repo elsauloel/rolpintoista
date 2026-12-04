@@ -53,7 +53,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="combatiente.js?v=20261204robo2"></script>
-<script src="creep-calculo.js?v=20261203p448"></script>
+<script src="creep-calculo.js?v=20261204feerico"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261129nubes"></script>
 <script src="creep-duelo.js"></script>
@@ -71,7 +71,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
 <script src="plantillas.js"></script>
-<script src="catalogo.js?v=20261204robo"></script>
+<script src="catalogo.js?v=20261204molotov3"></script>
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=20261126tope"></script>
@@ -116,13 +116,13 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js"></script>
-<script src="duelo.js?v=20261204moneda3"></script>
+<script src="duelo.js?v=20261204molotov2"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=20261130clase5"></script>
 <script src="ficha-editor.js"></script>
 <script src="capas.js"></script>
-<script src="creep-lupa.js?v=20261127unico2"></script>
+<script src="creep-lupa.js?v=20261204humanos"></script>
 <script src="escapados.js"></script>
 <script src="combate-fin.js"></script>
 <script src="grupo-botin.js?v=20261202piedra"></script>
@@ -134,11 +134,11 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
-<script src="creeps-base.js?v=20261127unico2"></script>
+<script src="creeps-base.js?v=20261204feerico"></script>
 <script src="skills-creep-base.js?v=20261204robo2"></script>
 <script src="creeps-esenciales.js?v=20261203p448"></script>
 <script src="director.js?v=20261203director"></script>
-<script src="biblioteca.js?v=20261203director"></script>
+<script src="biblioteca.js?v=20261204humanos2"></script>
 <script src="editar-item.js"></script>
 <script src="asistente-personaje.js"></script>
 <script src="buscar-estados.js"></script>
@@ -14063,6 +14063,15 @@ grupo('🫳 Bolsillo ajeno de clase (Asalto) y lo que se lleva de un creep con e
     const h = CLASES_SKILLS.find(c => c.id === 'asalto').habilidades.find(x => x.id === 'asalto-bolsillo-ajeno');
     cierto(!!h); igual(h.costo, '3'); igual(h.nitrosCosto, 2);
     igual(JSON.stringify(h.duelo), JSON.stringify({objetivo: 'enemigo', tira: 'sigilo', contra: ['percepcion'], alcance: 'fijo', alcanceN: 1, dano: false, efectos: [{nombre: 'Robo'}]}));
+  });
+  prueba('💰 tipoOro (2026-12-04): Humanos+ completo, humanoide la mitad, «otros…» solo con «Deja oro» (y completo), los demás nada', () => {
+    const K = CreepCalculo;
+    igual(K.tipoOro({tipoCriatura: 'humano'}), 'humano'); igual(K.tipoOro({tipoCriatura: 'humanoide'}), 'humanoide');
+    igual(K.tipoOro({tipoCriatura: 'bestia'}), ''); igual(K.tipoOro({tipoCriatura: 'otros', tipoCriaturaOtro: 'Pendorcho'}), '');
+    igual(K.tipoOro({tipoCriatura: 'otros', tipoCriaturaOtro: 'Pendorcho', dejaOro: true}), 'humano');
+    igual(K.oroSugerido({tipoCriatura: 'otros', dejaOro: true, nivel: 2}), 40); igual(K.oroSugerido({tipoCriatura: 'otros', nivel: 2}), 0);
+    igual(K.oroSugerido({tipoCriatura: 'humanoide', nivel: 2}), 20);
+    igual(/Dejan|oro/i.test(K.tipoAyuda('humano') + K.tipoAyuda('humanoide')), false);
   });
   prueba('🎲 roboCalidad (2026-12-04): el 10 % de Buena y el 2 % de Raro, aparte (también con el cinturón del creep lleno); si no, null', () => {
     const a = (...v) => { let i = 0; return () => v[Math.min(i++, v.length - 1)]; };

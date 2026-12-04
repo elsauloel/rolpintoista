@@ -283,7 +283,7 @@ function arrLatirMios(caja){
   if(soyGM || typeof Element.prototype.animate !== 'function') return;
   const mias = [...(caja ? caja.querySelectorAll('.arr-fila.mia') : [])];
   document.querySelectorAll('#iniciativa-lista [data-ini-fila]').forEach(el => { if(arrMio(tokens.get(el.dataset.iniFila))) mias.push(el); });
-  const poco = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const poco = (typeof menosAnimaciones === 'function' && menosAnimaciones());
   mias.forEach(el => {
     el.style.position = el.style.position || 'relative';
     el.animate([
@@ -295,7 +295,7 @@ function arrLatirMios(caja){
 }
 function arrDeslizar(lista, sel, antes){
   if(!lista || !antes || !antes.size || typeof Element.prototype.animate !== 'function') return;
-  const poco = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const poco = (typeof menosAnimaciones === 'function' && menosAnimaciones());
   const ahora = arrPosiciones(lista, sel);
   let k = 0;
   lista.querySelectorAll(sel).forEach(el => {

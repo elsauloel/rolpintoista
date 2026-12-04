@@ -86,7 +86,7 @@ function demoraCss(){
   document.head.appendChild(st);
 }
 const esperar = ms => new Promise(r => setTimeout(r, ms));
-const lentoDemora = () => { try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } };
+const lentoDemora = () => { try{ return menosAnimaciones(); }catch(e){ return false; } };
 // Baja (o sube) la lista de a poco hasta que la fila quede a la vista; → cuánto hay que esperar.
 function demoraScrollA(fila, arriba){
   const lista = document.getElementById('iniciativa-lista');

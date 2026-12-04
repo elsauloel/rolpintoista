@@ -1393,6 +1393,12 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   abierto en esa pantalla (`zonaCuadroOcupado`, js/08; el resto de los carteles sigue por encima del cuadro, a propósito), y una zona cuya única tirada
   es el daño con dados, sin resistir (el Muro de fuego), va derecho al cuadro sin el «le toca a X» (`zonaDirectoAlCuadro`).
 
+- **💀 Cuando tu personaje cae** (2026-12-04, dueño; `js/148-caida-fx.js`): solo en la pantalla del jugador dueño. `actualizarMuerteMapa` (js/13), cuando
+  la pantalla roja recién aparece, llama a `caidaEntrada` (fogonazo, el contador grande que se asienta arriba, la cámara viaja al token; no al abrir el
+  mapa). `resuFxEmpezar` (js/125) suma antes de la animación lo que devuelve `caidaSalvado(t, forma)`: la muerte de mentira (si la roja no estaba) y
+  «…pero no te moriste: tenés …» con el ícono y el color de la forma (`CAIDA_FORMAS`), y la cámara al token. El «Zafaste de morir» del Pacto (tipo
+  `fenix`) espera en `resuFxAvisoEspera`. Con «reducir movimiento», nada.
+
 ## Pendiente (más adelante)
 
 Alcance y movimiento; niebla; tiradas desde el token.

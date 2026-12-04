@@ -76,8 +76,10 @@ function resuFxEmpezar(dt){
   const corta = forma === 'otra' || resuFxPoco();
   const dur = corta ? RESU_DUR.corta : RESU_DUR[forma];
   // Si el cuadro de un duelo está abierto en esta pantalla, se repliega mientras dura y vuelve solo; la animación arranca cuando ya se fue.
-  let espera = 0;
-  try{ const ab = typeof Duelo !== 'undefined' && Duelo.abiertoId && Duelo.abiertoId(); if(ab && Duelo.apartar && num(Duelo.apartar(ab, 380 + dur + 450)) > 0) espera = 380; }catch(e){}
+  // 💀 En la pantalla del jugador cuyo personaje vuelve: antes, «como si hubiera muerto» y «…pero no te moriste: tenés …» (js/148).
+  const pre = !corta && typeof caidaSalvado === 'function' ? num(caidaSalvado(t, forma)) : 0;
+  let espera = pre;
+  try{ const ab = typeof Duelo !== 'undefined' && Duelo.abiertoId && Duelo.abiertoId(); if(ab && Duelo.apartar && num(Duelo.apartar(ab, pre + 380 + dur + 450)) > 0) espera = pre + 380; }catch(e){}
   for(let i = RESU_FX.length - 1; i >= 0; i--) if(RESU_FX[i].a === dt.a) RESU_FX.splice(i, 1);
   RESU_FX.push({a: dt.a, forma, de, t0: performance.now() + espera, semilla: num(dt.semilla) || 1, corta});
   resuFxFin = Math.max(resuFxFin, performance.now() + espera + dur + 250);
@@ -698,8 +700,9 @@ function dibujarEfectosResu(z){
 function resuFxAvisoEspera(id, d, espera){
   const n = num(espera);
   if(n > 40) return false;   // (10 s como mucho)
-  const deVolver = !!d && d.tipo === 'buff' && /^(☥|✚|😇|🔥)/.test(String(d.icono || ''));
-  if(resuFxOcupado() || (deVolver && n < 2)){ setTimeout(() => momentoAvisoCentro(id, d, n + 1), 250); return true; }
+  // (el «Zafaste de morir» del Pacto es tipo 'fenix' y llega antes que la animación: le da hasta 2,5 s para que llegue)
+  const deVolver = !!d && (d.tipo === 'buff' || d.tipo === 'fenix') && /^(☥|✚|😇|🔥)/.test(String(d.icono || ''));
+  if(resuFxOcupado() || (deVolver && n < 10)){ setTimeout(() => momentoAvisoCentro(id, d, n + 1), 250); return true; }
   return false;
 }
 

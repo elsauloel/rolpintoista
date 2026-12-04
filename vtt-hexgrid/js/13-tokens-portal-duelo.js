@@ -2050,6 +2050,7 @@ function actualizarMuerteMapa(){
   const m = (r && r.muerto && num(r.hp) <= 0) ? (r.muerto.activo !== undefined ? r.muerto : {activo: true, turnos: num(r.muertoTurnos), definitivo: !!r.muertoDef}) : (!soyGM ? muerteIframe : null);
   const muerto = !!(m && m.activo);
   if(!muerto){ if(el) el.hidden = true; return; }
+  const entra = !el || el.hidden;   // 💀 recién cae: la entrada con el fogonazo (js/148)
   if(!el){
     el = document.createElement('div');
     el.id = 'muerte-mapa';
@@ -2068,6 +2069,7 @@ function actualizarMuerteMapa(){
     : `<div style="font-size:11px;letter-spacing:.14em">INCONSCIENTE · turnos hasta morir</div><div style="font-size:34px;font-weight:700;line-height:1.1">${fmt(num(m.turnos))}</div>`;
   $('#muerte-mapa-revivir').style.display = m.definitivo ? 'none' : '';
   $('#muerte-mapa-volver').style.display = !m.definitivo && typeof volverFormas === 'function' && volverFormas(fid) ? '' : 'none';
+  if(entra && typeof caidaEntrada === 'function') caidaEntrada(el);
 }
 
 // Aplica el daño de un duelo al HP del defensor (solo corre en el mapa del GM, ver comun/duelo.js). Reutiliza «Recibe daño»: Invulnerable y Escudo mágico valen.

@@ -5039,7 +5039,13 @@ Cada línea nueva que se termine de diseñar se suma al final.
   token: «el muro le hizo N de daño a un personaje oculto». El escondido sigue escondido y se puede seguir moviendo. Lo mismo con el inmune
   (la Crónica y la Mesa sin nombre; «esto es fácil de resolver, supongo»).
 
-- **⬜ en cola — 🎬 Una animación para el que cae** (dueño, 2026-12-03): cuando alguien cae, que en su pantalla aparezca un cartel grande de
+- **✅ hecho (2026-12-04) — 🎬 Una animación para el que cae** (`vtt-hexgrid/js/148-caida-fx.js`; dueño: «esa pantalla roja con el contador, que
+  aparezca como si te hubieras muerto y que ahí hubiera un efecto como de, no te moriste porque tenés tal cosa. Si tenés solo una cosa, que se active
+  automáticamente la animación»). Solo en la pantalla del jugador que cae. Sin con qué volver: la pantalla roja entra con un fogonazo, el contador
+  grande en el centro sube a su lugar y la cámara viaja al token. Con una forma de volver: la pantalla roja con el 5, «…pero no te moriste: tenés el
+  Pacto» (el ícono y el color de cada forma), la cámara al token y la animación de siempre; el cartel «Zafaste de morir» espera a que termine. Con
+  varias, el botón de elegir de siempre. «Reducir movimiento»: nada de esto. Probado con clics en «Prueba · General» (el Pacto y caer sin nada, J1).
+  Lo pedido: (dueño, 2026-12-03): cuando alguien cae, que en su pantalla aparezca un cartel grande de
   «te recabió», como si hubiera muerto; si tiene con qué volver (☥ el Ankh, el Pacto, la Llama de Fénix), en esa misma pantalla una animación de
   eso (la del Pacto, la del Ankh…) y después la cámara lo lleva a su token. Diseñarla con el dueño antes de programar (cómo se ve, cuánto dura, qué
   pasa con «reducir movimiento», si la ven los demás, qué pasa cuando hay que elegir entre varias formas de volver).

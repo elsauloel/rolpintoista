@@ -5043,13 +5043,18 @@ Cada línea nueva que se termine de diseñar se suma al final.
   «te recabió», como si hubiera muerto; si tiene con qué volver (☥ el Ankh, el Pacto, la Llama de Fénix), en esa misma pantalla una animación de
   eso (la del Pacto, la del Ankh…) y después la cámara lo lleva a su token. Diseñarla con el dueño antes de programar (cómo se ve, cuánto dura, qué
   pasa con «reducir movimiento», si la ven los demás, qué pasa cuando hay que elegir entre varias formas de volver).
-- **⬜ en cola — 👣 Estela de pasos en los líquidos** (dueño, 2026-12-03): en todas las zonas líquidas (el charco de agua, el aceite, el napalm,
+- **✅ 👣 Estela de pasos en los líquidos** (dueño, 2026-12-03): en todas las zonas líquidas (el charco de agua, el aceite, el napalm,
   el aceite encendido), cuando alguien camina por encima, que deje una **estela de 2 o 3 casillas detrás**: ondas como de pasitos que se abren
   y **van desapareciendo con el tiempo**. Diseñarla con el dueño antes de programar (cómo se ve cada pisada, cuánto tarda en borrarse, si la
   ven todos y qué pasa con «reducir movimiento»). **Decidido (dueño, 2026-12-03): un personaje en sigilo que camina sobre un charco SÍ deja
   huellas** («eso me parece divertido») — hoy las ondas del agua se esconden si el token está oculto (`aguaOndasDibujar`): eso cambia.
   Ojo (Claude, 2026-12-03): el agua ya tiene ondas en cada paso (2026-11-05, `aguaPasos`/`aguaOndas`, vtt-hexgrid/js/50; ya no se muestran si el token
   está oculto o en la niebla). Faltaría: sumarlas al aceite, al napalm y al aceite encendido, y que la estela quede 2 o 3 casillas detrás y se borre despacio.
+  - **✅ Hecho (2026-12-04, dueño: «va así»).** vtt-hexgrid/js/50 (`liquidoEn`, `aguaPasos`, `aguaOndasDibujar`): la estela queda en las **últimas 3
+    casillas** que pisó, con ondas que se siguen abriendo y se apagan en ~6 s (la más vieja primero; una pisada por casilla). Agua: celestes; aceite:
+    oscuras, más lentas y espesas, con brillo tornasolado; napalm / aceite encendido: claras sobre el fuego, con chispas. La ven todos los que ven la
+    casilla, **también en sigilo**; no la del token oculto con el 🙈 del GM ni en la niebla. Con «reducir movimiento», una mancha quieta que se apaga.
+    Probado con clics: Blanco J1 cruza agua, aceite y napalm; J2 ve la estela de cada uno, se borra a los 7 s, y en sigilo también la ve.
 - **⬜ en cola — 🔥 La animación del aceite que se prende** (dueño, 2026-12-03): «ver la animación de cómo se enciende el charco de aceite y se
   expande. Si es, por ejemplo, solo un casillero de fuego que toca el aceite, se tiene que ver cómo se va transformando el aceite en fuego». Hoy
   (P447) el charco pasa de golpe a «Aceite encendido». Diseñar la animación (el fuego arranca en las casillas que toca la llama y corre por el aceite

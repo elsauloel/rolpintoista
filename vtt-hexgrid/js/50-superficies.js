@@ -262,9 +262,26 @@ function aguaDibujar(celdas, z){
    cada pantalla: el listener de los tokens (js/09) avisa cuando otro token cambia de casilla (con su ruta, o de la casilla de antes a la nueva) y
    moverToken/moverTokenLibre (js/07) cuando se mueve el propio. Por cada casilla del camino que es agua (y si el token la toca: levitando o volando
    no), unos anillos que se abren desde el centro, uno detrás del otro al ritmo del paso. No se guarda nada en Firebase. */
-const aguaOndas = [];          // {id, x, y, t0}
+/* 👣 La estela en los líquidos (2026-12-04, dueño: «va así»): también en el aceite, el napalm y el aceite encendido, y la estela queda en las
+   **últimas 3 casillas** que pisó, con ondas que se siguen abriendo y se apagan despacio (~6 s; la más vieja primero). Agua: celestes; aceite:
+   oscuras, lentas y con brillo tornasolado; napalm / aceite encendido: naranjas, con chispas. La ven todos los que ven esa casilla: **en sigilo
+   también** (dueño, 2026-12-03: «eso me parece divertido»); no la del que el GM ocultó con el 🙈, ni en la niebla. Con «reducir movimiento»,
+   una mancha quieta que se apaga. */
+const aguaOndas = [];          // {id, x, y, col, fila, t0, liq}
 const aguaOndasVistas = new Map();   // id → 'ruta' recién dibujada (la propia vuelve del listener: no repetirla)
-const AGUA_ONDA_MS = 1700, AGUA_PASO_MS = 170;
+const AGUA_ONDA_MS = 1700, AGUA_PASO_MS = 170, PISADA_MS = 6000, PISADA_CASILLAS = 3;
+// Qué líquido hay en esa casilla para ese token ('' si ninguno, o si no lo toca: volando, levitando, bajo tierra).
+function liquidoEn(t, c){
+  if(!t || t.bajoTierra || (typeof vuelaToken === 'function' && vuelaToken(t)) || (typeof statPiesDe === 'function' && statPiesDe(t, 'levitar') > 0)) return '';
+  let liq = '';
+  for(const el of elementos.values()){
+    const tipo = typeof esNapalm === 'function' && esNapalm(el) ? 'napalm' : typeof esAceite === 'function' && esAceite(el) ? 'aceite' : esAgua(el) ? 'agua' : '';
+    if(!tipo || !celdasDeElemento(el).some(x => x.col === c.col && x.fila === c.fila)) continue;
+    if(tipo === 'napalm') return 'napalm';   // el fuego manda sobre lo que tenga abajo
+    if(!liq || tipo === 'aceite') liq = tipo;
+  }
+  return liq;
+}
 function aguaPasos(id, celdas){
   const t = tokens.get(id);
   if(!t || !celdas || !celdas.length || t.bajoTierra) return;
@@ -272,29 +289,74 @@ function aguaPasos(id, celdas){
   if(ya && ya.clave === clave && Date.now() - ya.ms < 4000) return;
   aguaOndasVistas.set(id, {clave, ms: Date.now()});
   const ahora = performance.now();
+  let alguna = false;
   celdas.forEach((c, i) => {
-    if(!enAgua({...t, col: c.col, fila: c.fila})) return;
+    const liq = liquidoEn(t, c);
+    if(!liq) return;
     const p = hexCentro(c.col, c.fila);
-    aguaOndas.push({id, x: p.x, y: p.y, t0: ahora + i * AGUA_PASO_MS});
+    for(let k = aguaOndas.length - 1; k >= 0; k--) if(aguaOndas[k].id === id && aguaOndas[k].col === c.col && aguaOndas[k].fila === c.fila) aguaOndas.splice(k, 1);   // una pisada por casilla: la nueva
+    aguaOndas.push({id, x: p.x, y: p.y, col: c.col, fila: c.fila, t0: ahora + i * AGUA_PASO_MS, liq});
+    alguna = true;
   });
+  if(!alguna) return;
+  // La estela: de este token quedan solo sus últimas 3 pisadas.
+  const mias = aguaOndas.filter(o => o.id === id);
+  if(mias.length > PISADA_CASILLAS) mias.slice(0, mias.length - PISADA_CASILLAS).forEach(o => aguaOndas.splice(aguaOndas.indexOf(o), 1));
   if(aguaOndas.length > 80) aguaOndas.splice(0, aguaOndas.length - 80);
   pedirDibujo();
 }
-// → true mientras quede alguna onda por dibujar (js/05, debajo de los tokens).
+const pisadaQuieta = () => { try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } };
+// ¿Se ve esa pisada? El 🙈 del GM la esconde; la niebla (la de guerra o la de una varita), también. El sigilo no.
+function pisadaSeVe(o){
+  const t = tokens.get(o.id);
+  if(soyGM) return true;
+  if(t && t.oculto) return false;
+  try{ if(typeof nieblaSet === 'function' && nieblaSet().has(nbPack(o.col, o.fila))) return false; }catch(e){}
+  try{ if(typeof nieblaAplica === 'function' && nieblaAplica() && typeof nieblaVista !== 'undefined' && !nieblaVista.has(nbPack(o.col, o.fila))) return false; }catch(e){}
+  return true;
+}
+const PISADA_COLOR = {agua: [205, 236, 255], aceite: [60, 48, 70], napalm: [255, 236, 170]};   // el napalm, casi blanco: sobre el naranja del fuego se ve
+// → true mientras quede alguna pisada por dibujar (js/05, debajo de los tokens).
 function aguaOndasDibujar(z){
   if(!aguaOndas.length) return false;
-  const ahora = performance.now();
-  for(let i = aguaOndas.length - 1; i >= 0; i--) if(ahora - aguaOndas[i].t0 > AGUA_ONDA_MS + 600) aguaOndas.splice(i, 1);
+  const ahora = performance.now(), quieta = pisadaQuieta();
+  for(let i = aguaOndas.length - 1; i >= 0; i--) if(ahora - aguaOndas[i].t0 > PISADA_MS) aguaOndas.splice(i, 1);
   ctx.save();
   for(const o of aguaOndas){
-    const t = tokens.get(o.id);
-    if(t && ((t.oculto && !soyGM) || (typeof tokenVisiblePorNiebla === 'function' && !tokenVisiblePorNiebla(t)))) continue;
+    const edad = ahora - o.t0;
+    if(edad < 0 || !pisadaSeVe(o)) continue;
+    const vida = 1 - edad / PISADA_MS;   // se apaga despacio
+    const [cr, cg, cb] = PISADA_COLOR[o.liq] || PISADA_COLOR.agua;
+    if(quieta){   // «reducir movimiento»: una mancha quieta que se apaga
+      ctx.beginPath(); ctx.ellipse(o.x, o.y, HEX * 0.45, HEX * 0.37, 0, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${cr},${cg},${cb},${(0.35 * vida).toFixed(3)})`; ctx.fill();
+      continue;
+    }
+    const ciclo = o.liq === 'aceite' ? 2600 : AGUA_ONDA_MS;   // el aceite, más lento y espeso
     for(let k = 0; k < 3; k++){
-      const p = (ahora - o.t0 - k * 260) / AGUA_ONDA_MS;
-      if(p < 0 || p > 1) continue;
-      const r = HEX * (0.18 + 0.8 * p), a = (1 - p) * (0.75 - k * 0.18);
+      const p = ((edad - k * (ciclo / 3)) % ciclo) / ciclo;
+      if(edad - k * (ciclo / 3) < 0) continue;
+      const r = HEX * (0.18 + 0.75 * p), a = (1 - p) * (0.75 - k * 0.15) * vida;
       ctx.beginPath(); ctx.ellipse(o.x, o.y, r, r * 0.82, 0, 0, Math.PI * 2);
-      ctx.lineWidth = (2.2 - k * 0.5) * (1 - p * 0.5) / z; ctx.strokeStyle = `rgba(205,236,255,${a.toFixed(3)})`; ctx.stroke();
+      if(o.liq === 'aceite'){
+        // espeso y tornasolado: una línea oscura y, encima, un brillo que cambia de color con el ángulo
+        ctx.lineWidth = (5 - k * 0.8) / z; ctx.strokeStyle = `rgba(${cr},${cg},${cb},${a.toFixed(3)})`; ctx.stroke();
+        const g = ctx.createLinearGradient(o.x - r, o.y - r, o.x + r, o.y + r);
+        const tono = (edad / 20 + k * 60) % 360;
+        g.addColorStop(0, `hsla(${tono},90%,72%,${(a * 0.95).toFixed(3)})`); g.addColorStop(0.5, `hsla(${(tono + 120) % 360},90%,72%,${(a * 0.95).toFixed(3)})`); g.addColorStop(1, `hsla(${(tono + 240) % 360},90%,72%,${(a * 0.95).toFixed(3)})`);
+        ctx.lineWidth = 2.4 / z; ctx.strokeStyle = g; ctx.stroke();
+      }else{
+        ctx.lineWidth = (o.liq === 'napalm' ? 3.6 : 2.2 - k * 0.5) * (1 - p * 0.5) / z; ctx.strokeStyle = `rgba(${cr},${cg},${cb},${a.toFixed(3)})`; ctx.stroke();
+      }
+    }
+    if(o.liq === 'napalm'){   // alguna chispa que salta
+      for(let k = 0; k < 3; k++){
+        const sem = superficieAzar(o.col, o.fila, 40 + k), per = 900 + 400 * sem, q = ((edad + sem * per) % per) / per;
+        const ang = sem * Math.PI * 2, d = HEX * (0.2 + 0.35 * q);
+        const sx = o.x + Math.cos(ang) * d, sy = o.y + Math.sin(ang) * d * 0.8 - HEX * 0.35 * q;
+        ctx.beginPath(); ctx.arc(sx, sy, (1.8 - q) / z * 1.2, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,${200 - 80 * q | 0},80,${((1 - q) * vida).toFixed(3)})`; ctx.fill();
+      }
     }
   }
   ctx.restore();

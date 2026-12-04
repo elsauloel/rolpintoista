@@ -26,15 +26,18 @@ const caidaPoco = () => { try{ return menosAnimaciones(); }catch(e){ return fals
 function caidaEsMio(t){
   return !!(t && !soyGM && fbUsuario && t.tipo === 'pj' && t.duenoUid === fbUsuario.uid && t.fichaId && !String(t.fichaId).includes(SEP_INVOCACION));
 }
-// 🎥 La cámara viaja (no salta) hasta un punto del mapa.
+// 🎥 La cámara viaja (no salta) hasta un punto del mapa y se acerca un poco (dueño, 2026-12-04: «que el token esté un poco más cerca»).
 let caidaViaje = 0;
+const caidaZoomCerca = z => Math.min(ZOOM_MAX, Math.max(z * 1.3, 1.35));
 function caidaCamara(x, y, ms){
-  if(caidaPoco() || !ms){ centrarEn(x, y); return; }
-  const x0 = vista.x, y0 = vista.y, x1 = anchoPx / 2 - x * vista.zoom, y1 = altoPx / 2 - y * vista.zoom, t0 = performance.now(), yo = ++caidaViaje;
+  const z0 = vista.zoom, z1 = Math.max(z0, caidaZoomCerca(z0));
+  if(caidaPoco() || !ms){ vista.zoom = z1; centrarEn(x, y); return; }
+  const cx0 = (anchoPx / 2 - vista.x) / z0, cy0 = (altoPx / 2 - vista.y) / z0, t0 = performance.now(), yo = ++caidaViaje;
   const paso = () => {
     if(yo !== caidaViaje) return;
     const u = Math.min(1, (performance.now() - t0) / ms), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
-    vista.x = x0 + (x1 - x0) * e; vista.y = y0 + (y1 - y0) * e; pedirDibujo();
+    const z = z0 + (z1 - z0) * e, cx = cx0 + (x - cx0) * e, cy = cy0 + (y - cy0) * e;
+    vista.zoom = z; vista.x = anchoPx / 2 - cx * z; vista.y = altoPx / 2 - cy * z; pedirDibujo();
     if(u < 1) requestAnimationFrame(paso); else guardarVista();
   };
   requestAnimationFrame(paso);
@@ -135,26 +138,41 @@ function caidaSalvado(t, forma, soltar){
     v.innerHTML = caidaMuerteHtml(5);
     caidaFogonazo(v);
   }else v.style.background = caidaFondo('150,0,0', 0.12, 0.5);
+  // «…pero te salvaste»: el contador se apaga, sube el ícono con su brillo y el nombre, el rojo se lava a su color, y su propio «Aceptar»
+  // (dueño, 2026-12-04: «que el pero te salvaste tenga un botón aceptar y recién ahí se mueva la cámara»).
   const salvado = () => {
-    const B = 1700;
-    caidaSalvadoHasta = performance.now() + B + 500;
-    if(typeof soltar === 'function') soltar(B);
-    // «…pero te salvaste»: el contador se apaga, sube el ícono con su brillo y el nombre, y el rojo se lava a su color.
+    caidaSalvadoHasta = Infinity;
     const c = v.querySelector('[data-caida="cont"]');
     if(c) c.animate([{opacity: 1, filter: 'blur(0)', transform: 'scale(1)'}, {opacity: 0, filter: 'blur(6px)', transform: 'scale(.8)'}], {duration: 450, fill: 'forwards'});
     const s = document.createElement('div');
     s.style.cssText = 'position:absolute;display:flex;flex-direction:column;align-items:center;gap:8px';
     s.innerHTML = `<div style="font-size:110px;line-height:1;filter:drop-shadow(0 0 18px rgba(${f.color},.95)) drop-shadow(0 0 40px rgba(${f.color},.7))">${f.icono}</div>
-      <div style="background:rgba(0,0,0,.5);padding:8px 22px;border-radius:10px;color:#fff;text-shadow:0 0 10px #000,0 0 22px rgba(${f.color},.9)">
+      <div style="background:rgba(0,0,0,.55);padding:10px 24px 14px;border-radius:10px;color:#fff;text-shadow:0 0 10px #000,0 0 22px rgba(${f.color},.9);display:flex;flex-direction:column;align-items:center;gap:4px">
         <div style="font-size:16px;letter-spacing:.12em">…PERO TE SALVASTE</div>
-        <div style="font-family:'Fraunces',serif;font-size:34px;font-weight:900;color:rgb(${f.color})">${f.nombre}</div></div>`;
+        <div style="font-family:'Fraunces',serif;font-size:34px;font-weight:900;color:rgb(${f.color})">${f.nombre}</div>
+        <button type="button" class="btn primary" data-caida="ok" style="pointer-events:auto;margin-top:8px;text-shadow:none">Aceptar</button></div>`;
     v.appendChild(s);
-    s.animate([{transform: 'translateY(40px) scale(.3)', opacity: 0}, {transform: 'translateY(0) scale(1.08)', opacity: 1, offset: 0.35}, {transform: 'scale(1)', opacity: 1, offset: 0.8}, {transform: 'scale(1.12)', opacity: 0}],
-      {duration: B, easing: 'ease-out', fill: 'forwards'});
-    v.animate([{background: caidaFondo('150,0,0', 0.15, 0.55)}, {background: caidaFondo(f.color, 0.3, 0.45), offset: 0.4}, {background: caidaFondo(f.color, 0, 0)}],
-      {duration: B, easing: 'ease-in', fill: 'forwards'}).onfinish = () => v.remove();
-    if(rojo) rojo.animate([{opacity: 1}, {opacity: 0}], {duration: 900, fill: 'forwards'}).onfinish = () => { try{ rojo.getAnimations().forEach(a => a.cancel()); }catch(e){} };
-    caidaCamaraAlToken(t, 1000);
+    s.animate([{transform: 'translateY(40px) scale(.3)', opacity: 0}, {transform: 'translateY(0) scale(1.08)', opacity: 1, offset: 0.6}, {transform: 'scale(1)', opacity: 1}],
+      {duration: 700, easing: 'ease-out', fill: 'forwards'});
+    v.animate([{background: caidaFondo('150,0,0', 0.15, 0.55)}, {background: caidaFondo(f.color, 0.3, 0.45)}], {duration: 700, easing: 'ease-in', fill: 'forwards'});
+    if(rojo) rojo.animate([{opacity: 1}, {opacity: 0}], {duration: 700, fill: 'forwards'}).onfinish = () => { try{ rojo.getAnimations().forEach(a => a.cancel()); }catch(e){} };
+    let hecho = false;
+    const seguir = () => {
+      if(hecho) return; hecho = true;
+      clearTimeout(reloj); document.removeEventListener('keydown', tecla, true);
+      // Al aceptar: se va todo, la cámara se acerca al token y ahí arranca la animación.
+      const VIAJE = 1100;
+      caidaSalvadoHasta = performance.now() + VIAJE + 500;
+      s.animate([{opacity: 1, transform: 'scale(1)'}, {opacity: 0, transform: 'scale(1.1)'}], {duration: 380, fill: 'forwards'});
+      v.animate([{background: caidaFondo(f.color, 0.3, 0.45)}, {background: caidaFondo(f.color, 0, 0)}], {duration: 700, fill: 'forwards'}).onfinish = () => v.remove();
+      caidaCamaraAlToken(t, VIAJE);
+      if(typeof soltar === 'function') soltar(VIAJE);
+    };
+    const tecla = e => { if(e.key === 'Enter' || e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); seguir(); } };
+    document.addEventListener('keydown', tecla, true);
+    const reloj = setTimeout(seguir, CAIDA_ESPERA_MAX);
+    s.querySelector('[data-caida="ok"]').onclick = seguir;
+    setTimeout(() => { try{ s.querySelector('[data-caida="ok"]').focus(); }catch(e){} }, 60);
   };
   setTimeout(() => caidaKbio(salvado), yaRojo ? 0 : 900);
   return -1;

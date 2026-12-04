@@ -4842,6 +4842,16 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   recarga (siguen esperando, sin cartel), se suelta la secuencia de uno → la pregunta sale al segundo.
   **Paso 4: el tope ✅**: el otro aviso, que nunca se suelta (y con la recarga en el medio), sale solo a los 331 s (el tope es 330).
 - **⬜ en cola — 🆙 Diseñar el nivel 2 de las skills de clase** (dueño, 2026-12-03: «anotá en cola diseñar lvl2 de skills de clase»). Es diseño: el detalle y lo que se vaya decidiendo, en `docs/lista-de-diseno.md` («🆙 Diseñar el nivel 2 de las skills de clase», anotado ahí el 2026-12-02).
+- **✅ hecho (2026-12-04) — ☥ Volver de la muerte sin elegir** (dueño: «vamos a quitar que el jugador elija con qué revivir. Habíamos hecho una tabla
+  de prioridades»): con más de una forma, se usa sola la primera de la tabla (dueño, 2026-10-28): 🔥 Llama de Fénix → 😇 Pacto → ☥ Ankh del cinturón.
+  Ya no sale «¿Con qué volvés? Elegí» (ni en la ficha, ni en la pantalla roja, ni el ☥ del token). Probado con clics en «Prueba · General»: Jugador 1
+  con el Pacto y un Ankh en el cinturón cae → vuelve solo con el Pacto (la animación de siempre) y el Ankh queda.
+- **⬜ en cola — 💨 Que ninguna zona desaparezca de golpe** (dueño, 2026-12-04: «así como trabajamos todas las animaciones de llegada de las zonas,
+  hay que inventarles una de salida: que cuando desaparezcan no hagan un blink out, sino que cada una, con su característica, tenga una animación para
+  irse»). La pareja de «💥✨ Que ninguna zona aparezca de golpe» (js/50, `zonaApareceK`): cuando una zona vence, se borra o se apaga, una salida propia
+  de cada una (por ejemplo: el fuego que se consume en brasas y humo, el agua que se seca o se filtra, el aceite que se escurre, el hielo que se derrite,
+  la lava que se enfría y se vuelve piedra, las nubes y la niebla que se deshilachan, las zonas comunes que se apagan desde la orilla). Ojo: el elemento
+  ya no está en Firebase cuando se borra, así que cada pantalla tiene que guardar una copia para dibujar la salida. Diseñarlas con el dueño antes.
 ## En cola
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).

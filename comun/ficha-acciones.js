@@ -183,7 +183,8 @@ const FichaAcciones = (() => {
     return lista;
   }
   // Las que tiene para elegir AHORA: caído (vida 0, sin muerte definitiva) y con más de una. Si no, [].
-  const volverPendiente = S => (S && num(S.hp) <= 0) ? (l => l.length > 1 ? l : [])(formasDeVolver(S)) : [];
+  // (2026-12-04, dueño: «vamos a quitar que el jugador elija con qué revivir»: se usa la primera del orden fijo. Queda vacía: nadie elige.)
+  const volverPendiente = () => [];
   // Vuelve con UNA forma (la única que tiene, o la que eligió): gasta solo esa. → su nombre ('Llama de Fénix' | 'El Pacto' | el del Ankh) o null.
   function volverCon(S, id){
     if(!S || num(S.hp) > 0 || (S.muerto && S.muerto.definitivo)) return null;
@@ -214,13 +215,13 @@ const FichaAcciones = (() => {
     }
     return null;
   }
-  // Si el HP llega a 0 y tiene UNA sola forma de volver (la Llama, el Pacto o un Ankh en el cinturón), se activa sola. Devuelve su nombre si se
-  // activó. Con más de una NO revive (devuelve null): queda caído hasta que quien lo maneja elija (volverPendiente / volverCon).
+  // Si el HP llega a 0 y tiene con qué volver, se activa sola. Con más de una, en el orden fijo (dueño, 2026-10-28 y 2026-12-04: «quitar que el
+  // jugador elija»): 🔥 la Llama de Fénix, 😇 el Pacto, ☥ el Ankh del cinturón (el orden de formasDeVolver). Devuelve su nombre si se activó.
   function revisarAnkh(S){
     if(num(S.hp) > 0) return null;
     if(S.muerto && S.muerto.definitivo) return null; // muerte definitiva: ya no hay vuelta atrás
     const formas = formasDeVolver(S);
-    return formas.length === 1 ? volverCon(S, formas[0].id) : null;
+    return formas.length ? volverCon(S, formas[0].id) : null;
   }
   // ✚ Revivir (2026-10-02, A6b; antes calcularHpRevivir de la ficha, js/11): con cuánto HP revive — un % del máximo o un valor neto,
   // mínimo 1. → {hpmax, val}. El diálogo lo pone cada pantalla; revivir(S, val) deja el HP (y el estado de muerte, al día).

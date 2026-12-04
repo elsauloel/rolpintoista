@@ -537,7 +537,7 @@ async function danioPj(t, texto, ignoraDef, restaIgnorando, restaExtra, o){
     if(previo > 0 && datos.hp <= 0){
       let cin = []; try{ cin = (partCin.exists && JSON.parse(partCin.data().json || '{}').cinturon) || []; }catch(e){}
       const formas = (Combatiente.revivirFenix(efectos, []) ? 1 : 0) + (datos.meta && datos.meta.pacto ? 1 : 0) + (cin.some(i => i && i.nombre === 'Ankh de Reencarnación' && num(i.unidades) > 0) ? 1 : 0);
-      elige = formas > 1;
+      elige = false && formas > 1;   // (2026-12-04, dueño: ya no se elige: la Llama, después el Pacto; el Ankh lo usa vidaCeroRevisar, js/98)
     }
     if(!elige && previo > 0 && datos.hp <= 0){
       const q = Combatiente.revivirFenix(efectos, typeof estadosPresetFicha === 'function' ? estadosPresetFicha() : []);

@@ -49,6 +49,7 @@ async function vidaCeroRevisar(fichaId){
 const volverEnCurso = new Set();      // fichaId con el cartel abierto (o guardando)
 const volverPreguntado = new Set();   // fichaId al que ya se le mostró el cartel solo en esta caída
 function volverFormas(fichaId){
+  return null;   // (2026-12-04, dueño: «vamos a quitar que el jugador elija con qué revivir»: orden fijo, FichaAcciones.revisarAnkh)
   const f = typeof fichasPub !== 'undefined' ? fichasPub.get(fichaId) : null, r = f && f.resumen;
   if(!r || r.hp === undefined || num(r.hp) > 0 || r.muertoDef || !Array.isArray(r.volver) || r.volver.length < 2) return null;
   return r.volver;

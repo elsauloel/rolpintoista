@@ -85,7 +85,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261127unico2"></script>
-<script src="ficha-acciones.js?v=20261204creepoo"></script>
+<script src="ficha-acciones.js?v=20261204volver"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261128sinmarca"></script>
 <script src="estado-preguntas.js"></script>
@@ -3266,38 +3266,34 @@ prueba('😇 El Pacto (2026-10-28): solo (sin otra forma de volver), con la vida
   igual([r, vida === Math.max(1, Math.floor(hpmax / 4)), tit, sigue, r2, S.cinturon[0].unidades, FichaResumen.resumen({...S, meta: {...S.meta, pacto: true}}).pacto, Combatiente.pactoVida(30), Combatiente.pactoVida(2)],
     ['El Pacto', true, true, false, 'Ankh de Reencarnación', 0, true, 7, 1]);
 });
-prueba('☥ ¿Con qué volvés? (2026-11-20): con el Pacto y un Ankh en el cinturón no revive solo; ofrece las dos y se usa solo la elegida', () => {
+prueba('☥ Con qué vuelve (2026-12-04, dueño: «quitar que el jugador elija»): con el Pacto y un Ankh en el cinturón vuelve solo con el Pacto; el Ankh queda', () => {
   const nueva = () => { const S = {...structuredClone(FichaGuardado.DEFAULT), catalogo: [], efectos: [], cinturon: [{id: 'a', nombre: 'Ankh de Reencarnación', unidades: 2}]}; S.meta.pacto = true; S.hp = 0; return S; };
   const S = nueva(), hpmax = FichaCalculo.calcular(S).final.hpmax, cuarto = Math.max(1, Math.floor(hpmax / 4));
-  const r = FichaAcciones.revisarAnkh(S), cae = FichaAcciones.revisarMuerte(S);
-  const formas = FichaAcciones.volverPendiente(S);
-  igual([r, S.hp, S.meta.pacto, S.cinturon[0].unidades, cae.cayo, S.muerto.activo, formas.map(f => f.id), formas.map(f => f.hp), formas[1].u, FichaResumen.resumen(S).volver.map(f => f.id)],
-    [null, 0, true, 2, true, true, ['pacto', 'ankh'], [cuarto, cuarto], 2, ['pacto', 'ankh']]);
-  // Elige el Ankh: gasta uno, el Pacto queda; vuelve Titilando y deja de estar caído.
-  const conAnkh = FichaAcciones.volverCon(S, 'ankh'), m = FichaAcciones.revisarMuerte(S);
-  igual([conAnkh, S.hp, S.meta.pacto, S.cinturon[0].unidades, m.revivio, S.muerto.activo, S.efectos.some(e => e.titilando), FichaAcciones.volverPendiente(S)],
-    ['Ankh de Reencarnación', cuarto, true, 1, true, false, true, []]);
-  // Elige el Pacto: se gasta el Pacto, los Ankh quedan.
-  const P = nueva(); FichaAcciones.revisarAnkh(P); FichaAcciones.revisarMuerte(P);
-  const conPacto = FichaAcciones.volverCon(P, 'pacto');
-  igual([conPacto, P.hp, P.meta.pacto, P.cinturon[0].unidades, P.efectos.some(e => e.titilando)], ['El Pacto', cuarto, false, 2, true]);
-  // De pie no se puede usar; lo que no tiene, tampoco; muerto de verdad, nada.
+  const formas = FichaAcciones.formasDeVolver(S);
+  const r = FichaAcciones.revisarAnkh(S), m = FichaAcciones.revisarMuerte(S);
+  igual([formas.map(f => f.id), formas[1].u, r, S.hp, S.meta.pacto, S.cinturon[0].unidades, m.revivio, S.muerto.activo, S.efectos.some(e => e.titilando), FichaAcciones.volverPendiente(nueva())],
+    [['pacto', 'ankh'], 2, 'El Pacto', cuarto, false, 2, false, false, true, []]);   // (nunca quedó caído: no cuenta como «revivió»)
+  // volverCon sigue andando con una forma puntual: el Ankh gasta uno y el Pacto queda.
+  const A = nueva(); const conAnkh = FichaAcciones.volverCon(A, 'ankh');
+  igual([conAnkh, A.hp, A.meta.pacto, A.cinturon[0].unidades], ['Ankh de Reencarnación', cuarto, true, 1]);
+  // Sin Pacto, el Ankh; de pie no se puede usar; lo que no tiene, tampoco; muerto de verdad, nada.
+  const K = nueva(); K.meta.pacto = false;
   const D = nueva(); D.muerto = {activo: true, turnos: 0, definitivo: true};
-  igual([FichaAcciones.volverCon(P, 'ankh'), FichaAcciones.volverCon({...nueva(), cinturon: []}, 'ankh'), FichaAcciones.formasDeVolver(D), FichaAcciones.volverCon(D, 'pacto'), FichaAcciones.revisarAnkh(D)],
-    [null, null, [], null, null]);
+  igual([FichaAcciones.revisarAnkh(K), K.cinturon[0].unidades, FichaAcciones.volverCon(A, 'ankh'), FichaAcciones.volverCon({...nueva(), cinturon: []}, 'ankh'), FichaAcciones.formasDeVolver(D), FichaAcciones.volverCon(D, 'pacto'), FichaAcciones.revisarAnkh(D)],
+    ['Ankh de Reencarnación', 1, null, null, [], null, null]);
 });
-prueba('☥ ¿Con qué volvés? con la Llama de Fénix: tres formas, ninguna sola; la Llama da toda la vida y el SP y no gasta el Pacto ni el Ankh; un Ankh en la mochila no cuenta', () => {
+prueba('☥ Con qué vuelve: con la Llama de Fénix, el Pacto y un Ankh, primero la Llama (toda la vida y el SP; no gasta el Pacto ni el Ankh); un Ankh en la mochila no cuenta', () => {
   const S = {...structuredClone(FichaGuardado.DEFAULT), catalogo: [], efectos: [], cinturon: [{id: 'a', nombre: 'Ankh de Reencarnación', unidades: 1}]};
   FichaHabilidades.aplicarEfectoDeConsumo(S, CATALOGO_BASE.find(i => i.nombre === 'Elixir de Fénix'), presetsDePrueba);
   S.meta.pacto = true;
   const hpmax = FichaCalculo.calcular(S).final.hpmax;
   S.hp = 0; S.spGastado = 4;
-  const r = FichaAcciones.revisarAnkh(S), ids = FichaAcciones.volverPendiente(S).map(f => f.id);
-  const L = structuredClone(S), conLlama = FichaAcciones.volverCon(L, 'llama');
+  const ids = FichaAcciones.formasDeVolver(S).map(f => f.id);
+  const L = structuredClone(S), conLlama = FichaAcciones.revisarAnkh(L);
   const M = {...structuredClone(FichaGuardado.DEFAULT), catalogo: [], efectos: [], cinturon: [], inventario: [{id: 'a', nombre: 'Ankh de Reencarnación', unidades: 1}]};
   M.meta.pacto = true; M.hp = 0;
   const soloPacto = FichaAcciones.revisarAnkh(M);   // el Ankh en la mochila no es una forma de volver sola: queda una → automática
-  igual([r, S.hp, ids, conLlama, L.hp === hpmax, L.spGastado, L.meta.pacto, L.cinturon[0].unidades, L.efectos.some(e => e.fenix), L.efectos.some(e => e.titilando), soloPacto, M.inventario[0].unidades],
+  igual([null, 0, ids, conLlama, L.hp === hpmax, L.spGastado, L.meta.pacto, L.cinturon[0].unidades, L.efectos.some(e => e.fenix), L.efectos.some(e => e.titilando), soloPacto, M.inventario[0].unidades],
     [null, 0, ['llama', 'pacto', 'ankh'], 'Llama de Fénix', true, 0, true, 1, false, true, 'El Pacto', 1]);
 });
 prueba('☥ Al volver se van los estados (2026-11-20): qué se va y qué queda (Combatiente.alVolver)', () => {
@@ -3337,17 +3333,16 @@ prueba('☥ Al volver se van los estados: las cuatro formas de un personaje pasa
   const R = nueva(); R.hp = 0; FichaAcciones.revisarMuerte(R);
   const caidoCon = R.efectos.length;   // (desde el 2026-11-21, P257: al CAER ya se van, salvo lo del equipo)
   FichaAcciones.revivir(R, 5); const vr = Combatiente.vueltaTomar(R);
-  // Elegida con «¿Con qué volvés?» estando caído: volverCon + revisarMuerte no la cuentan dos veces y conserva la forma
+  // Con el Pacto y un Ankh (2026-12-04, orden fijo): vuelve con el Pacto, se cuenta una sola vez y conserva la forma
   const E = nueva(); E.meta.pacto = true; E.cinturon = [{id: 'a', nombre: 'Ankh de Reencarnación', unidades: 1}]; E.hp = 0;
-  FichaAcciones.revisarAnkh(E); FichaAcciones.revisarMuerte(E); const sigueCaido = E.efectos.length;
-  FichaAcciones.volverCon(E, 'pacto'); FichaAcciones.revisarMuerte(E); const ve = Combatiente.vueltaTomar(E);
+  const sigueCaido = FichaAcciones.revisarAnkh(E); FichaAcciones.revisarMuerte(E); const ve = Combatiente.vueltaTomar(E);
   // De pie y sin haber caído: nada que contar
   const N = nueva(); N.hp = 10; FichaAcciones.revisarAnkh(N); FichaAcciones.revisarMuerte(N);
   const esperado = ['Anillo puesto', 'Titilando'], idos = ['Veneno', 'Bendecido'];
   igual([rp, nombres(P), vp.forma, vp.sacados.map(x => x.nombre), ra, nombres(A), va.forma, va.sacados.length, rl, nombres(L), vl.forma, vl.sacados.map(x => x.nombre),
     caidoCon, nombres(R), vr.forma, vr.sacados.length, sigueCaido, nombres(E), ve.forma, ve.sacados.map(x => x.nombre), Combatiente.vueltaTomar(E), Combatiente.vueltaTomar(N), N.efectos.length],
     ['El Pacto', esperado, 'pacto', idos, 'Ankh de Reencarnación', esperado, 'ankh', 2, 'Llama de Fénix', esperado, 'llama', idos,
-     1, esperado, 'revive', 0, 1, esperado, 'pacto', [], null, null, 3]);   // (desde el 2026-11-21, P257: los estados se van ya al CAER)
+     1, esperado, 'revive', 0, 'El Pacto', esperado, 'pacto', idos, null, null, 3]);   // (desde el 2026-11-21, P257: los estados se van ya al CAER)
 });
 prueba('☥ Al volver se van los estados: un creep (la Llama en su Mantenimiento) y una invocación', () => {
   const sc = {id: 'c', nombre: 'Rata', hp: 0, hpMax: 12, estados: [{nombre: 'Veneno', polaridad: 'debuff', turnos: 3, activo: true}, {nombre: 'Llama de Fénix', fenix: true, turnos: 3, activo: true}, {nombre: 'Vuela', volador: true, permanente: true, activo: true}]};
@@ -14200,7 +14195,7 @@ grupo('❤ Sacar un estado desde el token deja el máximo de la ficha y del toke
     cierto(/InvCalculo\.modsAfectanHp\(tocado\.mods\)\) InvCalculo\.actualizarHpMaxPorCon\(inv\)/.test(f));
     cierto(!/cambios\['resumen\.estados'\]/.test(f) && !/cambios\['resumen\.invocaciones'\]/.test(f) && !/runTransaction/.test(f));
     const mapa = await traer('../vtt-hexgrid/mapa.html');
-    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j|20261201k|20261201l|20261201q|20261201r|20261201s|20261201t|20261201u|20261201w|20261201x|20261201y|20261201z|20261201za|20261201zb|20261201zc|20261201zd|20261201ze|20261201zf|20261201zg|20261201zh|20261201zi|20261201zj|20261202wc2|20261204forma)"/.test(mapa));
+    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j|20261201k|20261201l|20261201q|20261201r|20261201s|20261201t|20261201u|20261201w|20261201x|20261201y|20261201z|20261201za|20261201zb|20261201zc|20261201zd|20261201ze|20261201zf|20261201zg|20261201zh|20261201zi|20261201zj|20261202wc2|20261204forma|20261204volver)"/.test(mapa));
   });
 })();
 

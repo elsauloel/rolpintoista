@@ -1106,6 +1106,10 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   varita o del Relámpago van por `dueloCadena` (un duelo por salto, con su cuadro): esos ya se ven. En js/16, un aviso `zona-dano` espera a que se
   cierre el aviso que haya abierto y sale una sola vez (`avisosDanoVistos`); el reporte del rayo (js/110, `rayoFxReporte`) también espera.
 
+- **☥ Ya no se elige con qué volver** (2026-12-04, dueño: «vamos a quitar que el jugador elija con qué revivir… primero la poción del Fénix,
+  segundo el pacto, tercero el Ankh»): con varias formas se usa sola la primera del orden fijo (🔥 Llama de Fénix → 😇 Pacto → ☥ Ankh del cinturón;
+  `FichaAcciones.revisarAnkh`, el orden de `formasDeVolver`); `danioPj` ya no deja `elige`, `volverPendiente` da [] y `volverFormas` (js/98) null, así no
+  sale el cartel ni el ☥ ni el botón de la pantalla roja. Lo de abajo queda como historia.
 - **☥ ¿Con qué volvés?** (2026-11-20, dueño: «si un jugador tiene un pacto activo y un ankh en el cinturón, al jugador le debe aparecer la opción de qué
   usar»): con MÁS DE UNA forma de volver (Pacto, Ankh de Reencarnación en el cinturón, Llama de Fénix) el personaje ya no revive solo. `danioPj` (js/10)
   lee también la parte `cinturon` y, si hay más de una, lo deja en 0 (`res.elige`); `vidaCeroRevisar` (js/98) lo deja caído (`revisarAnkh` no revive con

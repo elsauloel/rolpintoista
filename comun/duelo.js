@@ -2692,7 +2692,7 @@ const Duelo = (() => {
       if(monedaDeshace(m, campo)){
         tx.update(ref, {'ataque.yeta.listo': true, 'ataque.yeta.con': con === 'wildcard' ? 'wildcard' : 'moneda'});
         ok = true;
-        anuncio = `${con === 'wildcard' ? '🃏' : '🪙'} ${quien} usa un Re-roll con ${con === 'wildcard' ? 'una wildcard' : 'una Moneda Re-roll'} sobre su ${etqCampo(m, campo)} del duelo que ya terminó: se deshace lo que dejó y la vuelve a tirar`;
+        anuncio = '';   // 🪙 (2026-12-04, «un solo cartel»): lo dice la línea «↩ Deshecho por 🃏 Re-roll con una wildcard…» de la pantalla del GM (js/138)
         return;
       }
       if(!puedeReabrir(m, campo, 'moneda')) return;
@@ -2758,7 +2758,7 @@ const Duelo = (() => {
         campo, modo: y.deshacer.modo === 'mano' ? 'mano' : 'auto', antes: _num(t0.total), cuando: Date.now()})});
       tx.update(ref, upd);
       res = {campo, etq, antes: _num(t0.total)};
-      anuncio = `${y.con === 'wildcard' ? '🃏' : '🪙'} ${campoDeLado(campo) === 'atacante' ? m.atacante.nombre : m.defensor.nombre} vuelve a tirar su ${etq} (era ${_fmt(_num(t0.total))}): vale la segunda`;
+      anuncio = '';   // (🪙 2026-12-04: ya lo dice la línea «↩ Deshecho…» de js/138: «vuelve a su PdG (era 10: se vuelve a tirar y vale la segunda)»)
     });
     if(anuncio) anunciarMesa(anuncio, id);
     return res;

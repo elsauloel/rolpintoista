@@ -185,7 +185,9 @@ const deshacerTipo = y => (y && DESHACER_QUE[y.tipo] ? y.tipo : 'enyetar');
 /* Lo hace la pantalla del GM (la que aplicó el daño): la maldición ganó (lo llama enyetarAplicar, js/38), o el Golpe de suerte ya se pagó o la moneda ya se
    usó (`deshacerPausa`). Devuelve lo que dejó el duelo y lo vuelve a esa tirada. → lo de `Duelo.enyetarTirada` / `Duelo.reabrirDeshecho`, o null. */
 async function deshacerYReabrir(id, x, y, hijo){
-  const tipo = deshacerTipo(y), QUE = DESHACER_QUE[tipo];
+  // 🪙 (dueño, 2026-12-04: «un solo cartel en la Mesa»): la moneda dice con qué se pagó; es la única línea del deshacer con la moneda (comun/duelo.js
+  // ya no anuncia la pausa, el pago ni la segunda tirada).
+  const tipo = deshacerTipo(y), QUE = tipo === 'moneda' ? `${y.con === 'wildcard' ? '🃏' : '🪙'} Re-roll con ${y.con === 'wildcard' ? 'una wildcard' : 'una Moneda Re-roll'}` : DESHACER_QUE[tipo];
   const modo = (y.deshacer && y.deshacer.modo) === 'mano' ? 'mano' : 'auto';
   const quien = y.porNombre || 'alguien', A = x.atacante.nombre, D = x.defensor.nombre;
   let hecho = [], mano = [...((y.deshacer && y.deshacer.mano) || [])];

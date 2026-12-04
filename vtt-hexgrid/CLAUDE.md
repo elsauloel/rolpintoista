@@ -2370,6 +2370,9 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   Desde el 2026-12-04 también oro de un creep humano (1d12 × nivel) o humanoide (1d6 × nivel), además del ítem (`roboPjACreep`, `roboOroDeCreep`), y
   lo que se lleva un personaje viaja a su pantalla (`botin` en `roboHuidaDe` / el momento `robo-huida`): `roboBotinCartel` muestra «¡Le robaste a …!»
   y, si le queda lugar en el cinturón (`resumen.cinLibre`), pregunta cinturón o mochila; recién ahí manda el «Robo ganado» (`donde`).
+  Desde el 2026-12-04 (b): el 10 % Buena / 2 % Raro de un personaje vale siempre, con el cinturón lleno también (`Combatiente.roboCalidad`), y un creep
+  que le roba a un personaje se lleva un consumible al azar y 1d12 × su nivel de oro (el doble con el cinturón vacío; hasta lo que tenga:
+  `roboCreepAPj`, `roboOroCreepAPj`, suma a `oroRobado`); el «Robo» a la ficha lleva `oro` y la ficha lo descuenta.
 - **👂 El oído** (2026-10-15, regla del dueño: «si alguien se acerca por la espalda, el personaje lo escucha»): `nieblaOida` (js/02, se calcula
   en `nieblaActualizar`, js/03) = la flor de `OIDO_RADIO` (3) alrededor de cada token que da visión, para todos lados, tapada por paredes y
   Sólidos. `oidoPorJugadores(t)` la usan `tokenVisiblePorNiebla`, `visibleParaJugadores` (js/29) y la última posición vista: un rival ahí se

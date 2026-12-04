@@ -5097,10 +5097,13 @@ Cada línea nueva que se termine de diseñar se suma al final.
   **Hecho** (`iniciativaCaidoComo`, vtt-hexgrid/js/04): 😵 un personaje en 0 (inconsciente, con sus turnos para que lo levanten); 💀 un personaje
   muerto del todo (`muertoDef`), un creep derrotado o una invocación en 0 (no tienen «inconsciente» aparte). El cartelito al pasar el mouse dice cuál.
   Probado con clics: J1 inconsciente 😵, J2 muerto 💀 y el Warrior en 0 💀, igual en la pantalla del GM y la de J1.
-- **⬜ en cola — 🫳 Bolsillo ajeno: chance de Buena o Raro aunque el creep tenga consumibles** (dueño, 2026-12-04): cuando un jugador le roba a un
-  creep que sí tiene consumibles en el cinturón, igual tiene un 10 % de llevarse uno de Buena Calidad y un 2 % de uno Raro (en lugar de lo del
-  cinturón; hoy esa chance es solo con el cinturón vacío: `Combatiente.roboConsumible`, vtt-hexgrid/js/47 `roboPjACreep`). Preguntarle al dueño si
-  vale también para el Bolsillo ajeno de los creeps (dijo «también en bolsillo ajeno para creeps»: ¿un creep que le roba a un jugador?).
+- **✅ 🫳 Bolsillo ajeno: chance de Buena o Raro aunque el creep tenga consumibles, y el robo de un creep a un jugador** (dueño, 2026-12-04;
+  hecho y probado con clics el 2026-12-04). Reglas del dueño: **un jugador le roba a un creep** → con el cinturón vacío, un consumible esencial
+  común al azar; si no, uno de los que tenga en el cinturón, al azar; **siempre** 10 % de llevarse uno de Buena Calidad y 2 % uno Raro en su lugar
+  (`Combatiente.roboCalidad`, lo del cinturón queda en el creep), más el oro de un creep humano (1d12 × nivel del ladrón) o humanoide (1d6 × nivel).
+  **Un creep le roba a un jugador** → un consumible del cinturón al azar y 1d12 × el nivel del creep en oro; con el cinturón vacío, el doble de oro;
+  nunca más de lo que el jugador tiene (`roboCreepAPj`, `roboOroCreepAPj`; la ficha lo descuenta: «🫳 X te robó: Poción de HP y 1 DDE (100 → 99)»).
+  Si el creep escapa se lleva todo; si cae, lo devuelve en su botín (`oroRobado`).
 - **✅ 🫳 Bolsillo ajeno: oro a humanos y humanoides, cartel de lo robado y cinturón o mochila** (dueño, 2026-12-04: «además de robar un consumible,
   robe siempre un poco de oro, pero solo si el creep es humanoide o humano… humanoide un dado de 6 por nivel… humano un dado de 12 por nivel… si tenés
   un slot vacío en el cinturón, te tiene que preguntar»). Un personaje que le roba a un creep (js/47 `roboPjACreep`): lo del cinturón (o el

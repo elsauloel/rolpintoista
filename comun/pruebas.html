@@ -52,7 +52,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
-<script src="combatiente.js?v=20261204botin"></script>
+<script src="combatiente.js?v=20261204robo2"></script>
 <script src="creep-calculo.js?v=20261203p448"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261129nubes"></script>
@@ -85,7 +85,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261127unico2"></script>
-<script src="ficha-acciones.js?v=20261204botin"></script>
+<script src="ficha-acciones.js?v=20261204creepoo"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261128sinmarca"></script>
 <script src="estado-preguntas.js"></script>
@@ -135,7 +135,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261127unico2"></script>
-<script src="skills-creep-base.js?v=20261202copias"></script>
+<script src="skills-creep-base.js?v=20261204robo2"></script>
 <script src="creeps-esenciales.js?v=20261203p448"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261203director"></script>
@@ -14063,6 +14063,12 @@ grupo('🫳 Bolsillo ajeno de clase (Asalto) y lo que se lleva de un creep con e
     const h = CLASES_SKILLS.find(c => c.id === 'asalto').habilidades.find(x => x.id === 'asalto-bolsillo-ajeno');
     cierto(!!h); igual(h.costo, '3'); igual(h.nitrosCosto, 2);
     igual(JSON.stringify(h.duelo), JSON.stringify({objetivo: 'enemigo', tira: 'sigilo', contra: ['percepcion'], alcance: 'fijo', alcanceN: 1, dano: false, efectos: [{nombre: 'Robo'}]}));
+  });
+  prueba('🎲 roboCalidad (2026-12-04): el 10 % de Buena y el 2 % de Raro, aparte (también con el cinturón del creep lleno); si no, null', () => {
+    const a = (...v) => { let i = 0; return () => v[Math.min(i++, v.length - 1)]; };
+    igual(Combatiente.roboCalidad(CATALOGO_BASE, a(0.005, 0)).tier, 'Raro');
+    igual(Combatiente.roboCalidad(CATALOGO_BASE, a(0.05, 0)).tier, 'Buena Calidad');
+    igual(Combatiente.roboCalidad(CATALOGO_BASE, a(0.5, 0)), null);
   });
   prueba('roboConsumible: las 10 curas (88 %), Buena Calidad (10 %) y Raro (2 %)', () => {
     const curas = GeneradorTiendas.ESENCIALES_CURAS;

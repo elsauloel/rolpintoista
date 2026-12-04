@@ -64,7 +64,7 @@ async function roboElegir(t){
   return {nombre: bolsa[Math.floor(Math.random() * bolsa.length)]};
 }
 // Lo pasa: al cinturón del ladrón (si es un creep) y el aviso a la ficha del robado. `secreto`: se descuenta callado. → null | {manual, nota}
-async function roboPasar(atacante, t, nombre, secreto){
+async function roboPasar(atacante, t, nombre, secreto, oro){
   if(atacante.tipo === 'creep'){
     const cat = typeof CATALOGO_BASE !== 'undefined' ? CATALOGO_BASE.find(i => i.nombre === nombre && i.tipoItem === 'consumibles') : null;
     const base = cat || {nombre, tipoItem: 'consumibles', consumible: true, detalle: `Robado a ${nombreDe(t)}.`};
@@ -78,8 +78,9 @@ async function roboPasar(atacante, t, nombre, secreto){
         return {};
       });
     }catch(err){ console.error('No se pudo pasar lo robado al ladrón:', err); return {manual: true, nota: `no se pudo pasar ${nombre} al ladrón: hacelo a mano`}; }
+    if(num(oro) > 0) try{ await modificarCreep(atacante.ref, sc => { sc.oroRobado = Math.max(0, num(sc.oroRobado)) + num(oro); return {}; }); }catch(err){ console.error('El oro robado:', err); }
   }
-  try{ await EstadosAplicar.encolarPj({fichaId: t.fichaId, duenoUid: t.duenoUid, spec: {nombre: 'Robo', item: nombre, ...(secreto ? {secreto: true} : {})}, origen: atacante.nombre || 'Un ladrón'}); }
+  try{ await EstadosAplicar.encolarPj({fichaId: t.fichaId, duenoUid: t.duenoUid, spec: {nombre: 'Robo', item: nombre, ...(num(oro) > 0 ? {oro: num(oro)} : {}), ...(secreto ? {secreto: true} : {})}, origen: atacante.nombre || 'Un ladrón'}); }
   catch(err){ console.error('No se pudo avisar el robo:', err); return {manual: true, nota: `sacale ${nombre} del cinturón a mano`}; }
   // 🫳 Un personaje que le roba a otro (2026-12-04): lo robado le llega con el cartel de su pantalla (roboHuidaDe → roboBotinCartel).
   return null;
@@ -91,6 +92,7 @@ async function roboAplicar(d, t){
   // 🫳 Un personaje que le roba a un creep (el Bolsillo ajeno de clase, dueño 2026-12-04): una unidad de su cinturón o, si está vacío, un consumible
   // esencial (o, con chance chica, uno de Buena o Raro); y además, siempre, oro si es humano (1d12 × nivel) o humanoide (1d6 × nivel).
   if(t.tipo === 'creep' && d.atacante.tipo === 'pj') return roboPjACreep(d, t, e);
+  if(d.atacante.tipo === 'creep' && t.tipo === 'pj') return roboCreepAPj(d, t, e);
   if(e.nada){
     // 💰 Con el cinturón vacío se lleva oro (2026-11-03, dueño: «si el cinturón está vacío, se lleva oro, 1d6 por nivel»).
     const n = roboOroCuanto(d.atacante);
@@ -107,11 +109,25 @@ async function roboAplicar(d, t){
   roboHuidaDe(d.atacante, d.id, d.atacante.tipo === 'pj' ? {item: e.nombre, de: nombreDe(t)} : null);
   return {nota: `le robó ${e.nombre}`};
 }
+// 🫳 Creep → personaje, a la vista (2026-12-04): la unidad al azar del cinturón (si tiene) y siempre el oro (roboOroCreepAPj), en un solo aviso a su ficha.
+async function roboCreepAPj(d, t, e){
+  const o = await roboOroCreepAPj(d.atacante, t, !!e.nada);
+  const mal = e.nada ? (o.n > 0 ? await roboOro(d.atacante, t, o.n, false) : null) : await roboPasar(d.atacante, t, e.nombre, false, o.n);
+  if(mal) return mal;
+  const que = [e.nada ? '' : e.nombre, o.n > 0 ? `${o.n} DDE` : ''].filter(Boolean);
+  if(!que.length) return {nota: 'no tenía nada en el cinturón ni oro: no se llevó nada'};
+  momentoAbrir({tipo: 'robo', icono: '🫳', titulo: `${d.atacante.nombre} le robó a ${nombreDe(t)}`, resultado: `Se llevó: ${que.join(' y ')}. Si lo atrapan, lo recuperan.`, estado: 'listo'});
+  roboHuidaDe(d.atacante, d.id);
+  return {nota: `le robó ${que.join(' y ')}${o.n > 0 ? ` (oro: ${o.txt})` : ''}`};
+}
 // 🫳 Personaje → creep (2026-12-04). Lo saca del creep el GM (esta pantalla) y lo que se lleva viaja a la pantalla del ladrón (`botin`), que le
 // muestra el cartel «¡Robaste!» (solo lo que se llevó, sin contar si tenía algo en el cinturón: dueño, 2026-12-04) y, si tiene un lugar libre en el cinturón, le pregunta dónde lo guarda; de ahí sale el «Robo ganado» a su ficha.
 async function roboPjACreep(d, t, e){
   const botin = {de: nombreDe(t)};
-  if(e.nada){
+  // 🎲 (dueño, 2026-12-04) el 10 % de Buena y el 2 % de Raro, siempre: con el cinturón lleno también, en lugar de lo del cinturón (que queda en el creep).
+  const mejor = !e.nada ? Combatiente.roboCalidad(typeof CATALOGO_BASE !== 'undefined' ? CATALOGO_BASE : []) : null;
+  if(mejor){ botin.item = mejor.nombre; botin.itemId = mejor.id; botin.tier = mejor.tier; botin.encontrado = true; }
+  else if(e.nada){
     const it = Combatiente.roboConsumible(typeof CATALOGO_BASE !== 'undefined' ? CATALOGO_BASE : [], typeof GeneradorTiendas !== 'undefined' ? GeneradorTiendas.ESENCIALES_CURAS : []);
     if(it){ botin.item = it.nombre; botin.itemId = it.id; botin.tier = it.tier || 'Común'; botin.encontrado = true; }
   }else{
@@ -143,6 +159,16 @@ function roboOroDeCreep(atacante, t){
   let nivel = 1;
   try{ const f = fichasPub.get(atacante.ref); nivel = Math.max(1, Math.round(num(f && f.resumen && f.resumen.nivel)) || 1); }catch(err){}
   return {n: Combatiente.roboOro(nivel, null, caras), txt: `1d${caras} × nivel ${nivel}`};
+}
+/* 💰 Un creep que le roba a un personaje (dueño, 2026-12-04: «solo le roba el consumible del cinturón al azar y un poquito de oro: un dado de 12 por nivel
+   del creep. Si el creep escapa se lleva todo, si el creep muere, devuelve todo»): siempre 1d12 × su nivel, hasta lo que tenga el personaje (lo lee el
+   GM, que aplica el robo: así el botín no devuelve oro que no había). → {n, txt}. */
+async function roboOroCreepAPj(atacante, t, doble){   // doble (dueño, 2026-12-04): «si el jugador tiene el cinturón vacío, le roba el doble de oro»
+  const sc = creepPrivadoDe(atacante.ref), nivel = Math.max(1, Math.round(num(sc && sc.nivel)) || 1);
+  let n = Combatiente.roboOro(nivel, null, 12) * (doble ? 2 : 1), tiene = null;
+  try{ await editarPersonajeMapa(t.fichaId, S => { tiene = Math.max(0, num(S.meta && S.meta.dde)); return false; }); }catch(err){}
+  if(tiene !== null) n = Math.min(n, Math.floor(tiene));
+  return {n, txt: `1d12 × nivel ${nivel}${doble ? ' × 2, cinturón vacío' : ''}`};
 }
 // 💰 Cuánto oro: 1d6 × el nivel del ladrón (un creep: su nivel; un personaje: el de su ficha).
 function roboOroCuanto(atacante){
@@ -297,6 +323,13 @@ async function roboResolver(id, percepcion){
     const e = t ? await roboElegir(t) : {manual: true, nota: 'la víctima ya no está en el mapa'};
     let nota = '';
     if(e.manual) nota = `✋ ${e.nota}.`;
+    else if(s.ladron.tipo === 'creep' && t.tipo === 'pj'){   // 🫳 (2026-12-04) el creep: lo del cinturón y siempre 1d12 × su nivel de oro, en secreto
+      const o = await roboOroCreepAPj(s.ladron, t, !!e.nada);
+      const mal = e.nada ? (o.n > 0 ? await roboOro(s.ladron, t, o.n, true) : null) : await roboPasar(s.ladron, t, e.nombre, true, o.n);
+      const que = [e.nada ? '' : e.nombre, o.n > 0 ? `${o.n} DDE` : ''].filter(Boolean);
+      nota = mal ? `✋ ${mal.nota}.` : que.length ? `Se llevó: ${que.join(' y ')}. Sigue en sigilo; ${s.victima} se da cuenta al empezar su próximo turno.` : 'No tenía nada para llevarse.';
+      if(!mal && que.length){ e.oro = o.n; if(e.nada) e.nombre = ''; }
+    }
     else if(e.nada){
       const n = roboOroCuanto(s.ladron), mal = await roboOro(s.ladron, t, n, true);
       nota = mal ? `✋ ${mal.nota}.` : `Se llevó oro (hasta ${n} DDE). Sigue en sigilo; ${s.victima} se da cuenta al empezar su próximo turno.`;

@@ -1396,10 +1396,13 @@ const FichaAcciones = (() => {
       if(!it){ if(!spec.secreto) ui.toast(`🫳 ${origen ? origen + ' ' : ''}intentó robarte ${spec.item || 'algo'}, pero ya no lo tenías`); return; }
       it.unidades = num(it.unidades) - 1;
       if(it.unidades <= 0) S.cinturon = S.cinturon.filter(x => x !== it);
+      // 💰 Un creep que roba se lleva además oro (2026-12-04, dueño: «un dado de 12 por nivel del creep»): lo que tenga, hasta eso.
+      const antesO = Math.max(0, num(S.meta && S.meta.dde)), llevaO = num(spec.oro) > 0 ? Math.min(antesO, Math.round(num(spec.oro))) : 0;
+      if(llevaO > 0) S.meta.dde = Math.round((antesO - llevaO) * 100) / 100;
       // En sigilo (2026-10-14, dueño): sin aviso; se da cuenta al empezar su próximo turno (FichaMantenimiento: `robosSinNotar`).
-      if(spec.secreto){ S.robosSinNotar = [...(Array.isArray(S.robosSinNotar) ? S.robosSinNotar : []), String(spec.item || 'algo')].slice(-10); ui.cambio(['cinturon', 'refresh']); return; }
-      ui.cambio(['cinturon', 'refresh']);
-      ui.toast(`🫳 ${origen || 'Alguien'} te robó: ${spec.item}`);
+      if(spec.secreto){ S.robosSinNotar = [...(Array.isArray(S.robosSinNotar) ? S.robosSinNotar : []), String(spec.item || 'algo'), ...(llevaO > 0 ? [`${fmt(llevaO)} DDE`] : [])].slice(-10); ui.cambio(['meta', 'cinturon', 'refresh']); return; }
+      ui.cambio(['meta', 'cinturon', 'refresh']);
+      ui.toast(`🫳 ${origen || 'Alguien'} te robó: ${spec.item}${llevaO > 0 ? ` y ${fmt(llevaO)} DDE (${fmt(antesO)} → ${fmt(S.meta.dde)})` : ''}`);
       return;
     }
     // «Pierde No2» (2026-10-02, Sonic Boom): baja los No2 (`stacks` = cuántos); si llega a 0 y corresponde, queda Sentado.

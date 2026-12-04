@@ -5057,10 +5057,14 @@ Cada línea nueva que se termine de diseñar se suma al final.
     Probado con clics: Blanco J1 cruza agua, aceite y napalm; J2 ve la estela de cada uno, se borra a los 7 s, y en sigilo también la ve.
   - **Pendiente (dueño, 2026-12-04):** reforzar la estela en el aceite (y quizás el napalm): se ve poco. Propuesta de Claude: cada pisada abre un hueco
     oscuro que se va cerrando, más un anillo claro más grueso. El dueño la va a mirar primero en la animación (videos del 2026-12-04) y después decide.
-- **⬜ en cola — 🔥 La animación del aceite que se prende** (dueño, 2026-12-03): «ver la animación de cómo se enciende el charco de aceite y se
+- **✅ 🔥 La animación del aceite que se prende** (dueño, 2026-12-03): «ver la animación de cómo se enciende el charco de aceite y se
   expande. Si es, por ejemplo, solo un casillero de fuego que toca el aceite, se tiene que ver cómo se va transformando el aceite en fuego». Hoy
   (P447) el charco pasa de golpe a «Aceite encendido». Diseñar la animación (el fuego arranca en las casillas que toca la llama y corre por el aceite
   hasta cubrirlo entero), mostrarle **un video** al dueño antes de dejarla.
+  - **✅ Hecho (2026-12-04; el dueño vio el video: «la animación del aceite también está bien»).** vtt-hexgrid/js/50 (`aceitePrendeDibujar`): en cada
+    pantalla, un «Aceite encendido» recién creado (menos de 8 s; las zonas ahora guardan `creado`, js/07) arranca en sus casillas que tocan otro fuego
+    y se prende de a una vuelta de casillas cada 0,38 s, con una llamarada en el frente; lo que falta se ve como aceite. Con «reducir movimiento»,
+    de golpe. De paso, los pasos de la estela más pausados (0,32 s entre pisada y pisada; dueño: «quedaron bien»).
 - **⬜ en cola — 🎲 Repetir una tirada que se cargó a mano con un número: tirar los dados de esa tirada (P444, la a)** (dueño, 2026-12-04): el Enyetar,
   el Golpe de suerte y el Mal de ojo, sobre una tirada cargada con «Elegir manualmente» y solo un número, hoy «repiten» el mismo número. Que tiren la
   fórmula de esa tirada (la del stat: 1d8+1 para la Fuerza del Warrior). Probar con clics.
@@ -5103,3 +5107,7 @@ Cada línea nueva que se termine de diseñar se suma al final.
   reduzca los movimientos.
 - **⬜ en cola — 🍾 Bomba molotov en el catálogo** (dueño, 2026-12-04: «sumá al final de la cola agregar bomba molotov al catálogo»). Diseñarla con el
   dueño antes de cargarla (qué hace al romperse: fuego en un área, ¿prende el aceite?; tirada, alcance, calidad y precio) y cargarla en comun/catalogo.js.
+- **⬜ en cola — 💥 Que las zonas de fuego aparezcan con una animación** (dueño, 2026-12-04, viendo el video del aceite: «de pronto, ¡pum!, hace blink
+  una zona de fuego… me gustaría que hubiera cierta animación para la aparición de esa zona… algún tipo de animación de explosión o depende de lo que
+  fuera»). Hoy una zona de fuego (la de una varita, una bola de fuego, una trampa, el terreno incendiado…) aparece de golpe. Revisar qué crea zonas de
+  fuego y proponerle al dueño una aparición para cada una (una explosión que se abre, llamas que crecen…), con un video antes de dejarla.

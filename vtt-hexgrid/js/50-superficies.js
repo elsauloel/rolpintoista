@@ -270,7 +270,7 @@ function aguaDibujar(celdas, z){
    una mancha quieta que se apaga. */
 const aguaOndas = [];          // {id, x, y, col, fila, t0, liq}
 const aguaOndasVistas = new Map();   // id → 'ruta' recién dibujada (la propia vuelve del listener: no repetirla)
-const AGUA_ONDA_MS = 1700, AGUA_PASO_MS = 170, PISADA_MS = 6000, PISADA_CASILLAS = 3, PISADA_RELEVO = 1500;
+const AGUA_ONDA_MS = 1700, AGUA_PASO_MS = 320, PISADA_MS = 6000, PISADA_CASILLAS = 3, PISADA_RELEVO = 1500;
 // Qué líquido hay en esa casilla para ese token ('' si ninguno, o si no lo toca: volando, levitando, bajo tierra).
 function liquidoEn(t, c){
   if(!t || t.bajoTierra || (typeof vuelaToken === 'function' && vuelaToken(t)) || (typeof statPiesDe === 'function' && statPiesDe(t, 'levitar') > 0)) return '';

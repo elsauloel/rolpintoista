@@ -530,7 +530,7 @@ function dueloParesActivos(pares){
 }
 
 // Un personaje caído o un creep derrotado (HP en 0) queda FUERA del orden de turnos mientras lo esté (2026-09-25, pedido del dueño): ▶ Siguiente lo
-// saltea y la lista lo muestra apagado con 💀. Si lo curan (HP > 0) vuelve solo a jugar.
+// saltea y la lista lo muestra apagado con 😵 (inconsciente) o 💀 (muerto o derrotado: iniciativaCaidoComo). Si lo curan (HP > 0) vuelve solo a jugar.
 // 😵 Los que esta pantalla ya salteó por el mareo (mientras se le saca el estado, que tarda unos segundos: que no pierda dos turnos si se aprieta
 // ▶ Siguiente rápido). Se olvida al volver a entrar al orden (invocacionAlOrden: una invocación que se reúsa vuelve a estar mareada).
 const mareoYaSalteado = new Set();
@@ -543,6 +543,15 @@ function iniciativaMareada(id){
   const conEstado = !!(t && typeof confusionEstadosDe === 'function' && typeof OrdenTurnos !== 'undefined' && OrdenTurnos.esMareoHasta && confusionEstadosDe(t).some(OrdenTurnos.esMareoHasta));
   if(conEstado){ mareoRecien.delete(id); return true; }
   return !!t && mareoRecien.has(id) && Date.now() - mareoRecien.get(id) < 120000;
+}
+/* 😵 / 💀 (dueño, 2026-12-03: «😵 mientras está inconsciente y 💀 solo cuando está muerto»): cómo se ve en el orden de turnos un caído. Un personaje en 0
+   está inconsciente (con sus turnos para que lo levanten) hasta que muere del todo (`muertoDef`); un creep o una invocación en 0 ya son derrotados
+   (no tienen un «inconsciente» aparte, js/112) → 💀. → {icono, txt} o null si no está caído. */
+function iniciativaCaidoComo(id){
+  if(!iniciativaFueraDeJuego(id)) return null;
+  const t = tokens.get(id), r = t ? ((vinculo(t) || {}).resumen || {}) : {};
+  const pj = t && t.tipo === 'pj' && !String(t.fichaId || '').includes(SEP_INVOCACION);
+  return pj && !r.muertoDef ? {icono: '😵', txt: 'inconsciente: fuera del orden de turnos hasta que lo levanten'} : {icono: '💀', txt: pj ? 'muerto' : 'derrotado: fuera del orden de turnos'};
 }
 function iniciativaFueraDeJuego(id){
   const t = tokens.get(id);
@@ -1537,12 +1546,12 @@ function renderIniciativa(){
       // pudo habérselo cambiado a mitad de combate. Sacar de la lista sigue
       // siendo solo del GM.
       const puede = puedeEditarIniciativa(t);
-      const fuera = iniciativaFueraDeJuego(o.id);
+      const fuera = iniciativaFueraDeJuego(o.id), caido = fuera ? iniciativaCaidoComo(o.id) : null;
       const libre = !!libreArriba;
       const noSe = iniDondeNoSe(t);   // 👑 escondido: el GM sabe quién es, no dónde está
-      return `<div class="ini-fila${(lib ? libre : i === iniciativa.turno) ? ' activo' : ''}${fuera ? ' fuera' : ''}${ya ? ' ya' : ''}" data-ini-fila="${esc(o.id)}" title="${esc(nombre)}${libre ? ' — turno libre (no pasa el turno)' : ''}${fuera ? ' — caído/derrotado: fuera del orden de turnos hasta que se recupere' : ''}${noSe ? ' — escondido: sabés quién es, no dónde está' : ''}${ya && i > base ? ' — ya jugó esta ronda: si le vuelve a tocar, el GM decide si actúa de nuevo' : ''}${soyGM ? ' · clic derecho: es su turno' : ''}">
+      return `<div class="ini-fila${(lib ? libre : i === iniciativa.turno) ? ' activo' : ''}${fuera ? ' fuera' : ''}${ya ? ' ya' : ''}" data-ini-fila="${esc(o.id)}" title="${esc(nombre)}${libre ? ' — turno libre (no pasa el turno)' : ''}${caido ? ' — ' + caido.txt : ''}${noSe ? ' — escondido: sabés quién es, no dónde está' : ''}${ya && i > base ? ' — ya jugó esta ronda: si le vuelve a tocar, el GM decide si actúa de nuevo' : ''}${soyGM ? ' · clic derecho: es su turno' : ''}">
         <span class="ini-ficha" style="border-color:${esc(color)}">${mini ? `<img src="${esc(mini)}" alt="">` : esc(inicial(nombre))}</span>
-        <span class="ini-nombre">${libre ? '⚡ ' : ''}${fuera ? '💀 ' : ''}${oculto ? '🙈 ' : ''}${(iniciativa.finRonda || []).includes(o.id) ? '<span title="Entró con su lugar ya pasado: en esta ronda juega al final; desde la próxima, en su lugar">⤵ </span>' : ''}${t && typeof reveladoPorOjo === 'function' && reveladoPorOjo(t) ? '<span title="Lo ves porque estás revelando lo oculto">👁</span> ' : ''}${t && (enSigilo(t) || noSe) && (soyGM || t.tipo !== 'creep') ? `<span${noSe ? ' title="Escondido: sabés quién es, no dónde está"' : ''}>🥷</span> ` : ''}${esc(nombre)}</span>` +   // 🏃 (2026-11-05, dueño: que se vea por qué quedó arriba)
+        <span class="ini-nombre">${libre ? '⚡ ' : ''}${caido ? caido.icono + ' ' : ''}${oculto ? '🙈 ' : ''}${(iniciativa.finRonda || []).includes(o.id) ? '<span title="Entró con su lugar ya pasado: en esta ronda juega al final; desde la próxima, en su lugar">⤵ </span>' : ''}${t && typeof reveladoPorOjo === 'function' && reveladoPorOjo(t) ? '<span title="Lo ves porque estás revelando lo oculto">👁</span> ' : ''}${t && (enSigilo(t) || noSe) && (soyGM || t.tipo !== 'creep') ? `<span${noSe ? ' title="Escondido: sabés quién es, no dónde está"' : ''}>🥷</span> ` : ''}${esc(nombre)}</span>` +   // 🏃 (2026-11-05, dueño: que se vea por qué quedó arriba)
         // ⚖ El sobrepeso restado (2026-11-23, P312): «⚖−3» al lado del número, con la cuenta (tirada − sobrepeso) al pasar el mouse.
         (num(o.sobre) > 0 ? `<span class="ini-sobre" title="Tiró ${fmt(num(o.valor) + num(o.sobre))} − ${fmt(num(o.sobre))} de sobrepeso = ${fmt(num(o.valor))}${(iniciativa.reubicar || []).includes(o.id) ? ' · su lugar se reacomoda al pasar de ronda' : ''}" style="font-size:11px;color:#e0a040;white-space:nowrap;margin-right:2px">⚖−${fmt(num(o.sobre))}</span>` : '') +
         (puede

@@ -1389,6 +1389,10 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   seleccionarla (js/10), en el globo al pasar el mouse sin token encima (`formaConNombreEn`, js/30: respeta `puedeVerElemento` y la niebla) y en
   «Ver detalle» de la casilla (`HexInfo.describir`). Sin las reglas nuevas, se guarda lo demás y avisa (`FORMA_NOMBRE_SIN_REGLAS`); Ctrl+V los copia.
 
+- **🪟 Los carteles de las zonas y el cuadro del duelo** (2026-12-04, cola): el cartel de una zona (#zona-banner) espera mientras haya un cuadro del duelo
+  abierto en esa pantalla (`zonaCuadroOcupado`, js/08; el resto de los carteles sigue por encima del cuadro, a propósito), y una zona cuya única tirada
+  es el daño con dados, sin resistir (el Muro de fuego), va derecho al cuadro sin el «le toca a X» (`zonaDirectoAlCuadro`).
+
 ## Pendiente (más adelante)
 
 Alcance y movimiento; niebla; tiradas desde el token.

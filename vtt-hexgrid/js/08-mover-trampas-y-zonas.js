@@ -902,9 +902,29 @@ function zonaCartelAntes(el, t, pasos){
   const porPasoTxt = zonaSpecDe(el).porPaso && pasosN > 1 ? ` Dio ${pasosN} pasos sobre ${nombreZ}: le pega una vez por paso (${pasosN} veces).` : '';
   return {icono, titulo: `${nombreZ}: le toca a ${nombreT}`, texto: texto + porPasoTxt, boton: 'Aplicar', botonInicio: conDados ? `${icono} Tirar el daño (${el.zonaDano})` : `${icono} Aplicar`};
 }
+/* 🪟 Los carteles de las zonas no se encima al cuadro del duelo (cola, dueño 2026-12-01: «revisar todo este caso de los menús superpuestos»). Los
+   carteles van siempre por encima del cuadro (comun/aviso-combate.js, para que no queden tapados); el de una zona, en cambio, espera a que el cuadro
+   que está abierto en esta pantalla se cierre (solo, con «Listo, cerrar» o minimizado), como el «misil N de M» (js/13). Así, si caen dos en el Muro
+   de fuego a la vez, el cartel del segundo sale cuando terminó el cuadro del primero. */
+let zonaEsperaCuadroT = 0;
+function zonaCuadroOcupado(){
+  if(typeof dueloCuadroAbierto !== 'function' || !dueloCuadroAbierto()) return false;
+  AvisoCombate.cartel('zona', null);
+  if(!zonaEsperaCuadroT) zonaEsperaCuadroT = setTimeout(() => { zonaEsperaCuadroT = 0; renderZonaBanner(); }, 400);
+  return true;
+}
+/* 🪟 Directo al cuadro del duelo (misma tarea): una zona cuya única tirada es el daño con dados (sin resistir: el Muro de fuego, el Chorro de lava) ya
+   no muestra antes «le toca a X» con su botón: va derecho al cuadro, donde quien la puso tira el daño con su botón (nada se tira solo). */
+function zonaDirectoAlCuadro(el, t){
+  if(!el || !t || el.zonaResistStat || el.zonaDanoDif || !el.zonaDano || !/d/i.test(String(el.zonaDano)) || t.oculto || typeof danoDuelo !== 'function') return false;
+  if(zonaSpecDe(el).tiraPaso) return false;
+  try{ if(typeof zonaOcultaDe === 'function' && zonaOcultaDe(t) && zonaDanoQuien(el).yo.tipo === 'creep') return false; }catch(e){ return false; }   // 🙈 (va por el cartel, marcado)
+  return true;
+}
 function renderZonaBanner(){
   // Con la estética del cuadro del duelo (2026-10-03, pedido del dueño: unificar los carteles de combate): comun/aviso-combate.js.
   if(!zonaBanner){ AvisoCombate.cartel('zona', null); return; }
+  if(!zonaBanner.enInicio && (zonaBanner.resultado || !zonaBanner.tirando) && zonaCuadroOcupado()) return;   // 🪟 hay un cuadro del duelo abierto: espera (el de antes y el resultado)
   // ▶ Una zona de «al empezar su turno» resuelta desde su renglón de «Empieza tu turno» (2026-11-22): sin cartel propio; el resultado vuelve a esa ventana.
   if(zonaBanner.enInicio){
     if(!zonaBanner.resultado) return;
@@ -925,6 +945,7 @@ function renderZonaBanner(){
     AvisoCombate.cartel('zona', {icono, titulo: `${nombreZ} · ${nombreT}`, texto: zonaBanner.resultado, veredicto: zonaBanner.veredicto || null,
       botones: [{texto: 'Listo', id: 'zona-banner-ok', alClic: () => { zonaBanner = null; zonaMostrarSiguiente(); }}]});
   }else{
+    if(zonaDirectoAlCuadro(el, t)){ AvisoCombate.cartel('zona', null); if(!zonaBanner.arrancado) zonaResolverBanner(); return; }   // 🪟 sin cartel: derecho al cuadro del duelo
     const a = zonaCartelAntes(el, t, zonaBanner.pasos);
     AvisoCombate.cartel('zona', {icono, titulo: a.titulo, texto: a.texto, botones: [{texto: a.boton, id: 'zona-banner-ir', alClic: zonaResolverBanner}]});
   }
@@ -1003,8 +1024,16 @@ function zonaInicioResolver(z){
 /* 🙈 (P342 c, 2026-11-25) Uno escondido (en Sigilo, en la niebla…): todo lo que esta pantalla publica mientras resuelve su zona (la tirada para resistir,
    la de la zona, la chance, el daño fijo, el estado, el aviso y la Crónica) lo ven solo su bando y el GM con 👁 (js/130, zonaOcultaCon). */
 function zonaResolverBanner(){
-  const t = zonaBanner ? tokens.get(zonaBanner.tokenId) : null;
-  return typeof zonaOcultaCon === 'function' ? zonaOcultaCon(t, zonaResolverBannerBase) : zonaResolverBannerBase();
+  const b = zonaBanner, t = b ? tokens.get(b.tokenId) : null;
+  if(b && (b.tirando || b.arrancado)) return Promise.resolve();   // (ya se está resolviendo: un segundo clic no la vuelve a tirar)
+  if(b) b.arrancado = true;
+  const p = Promise.resolve(typeof zonaOcultaCon === 'function' ? zonaOcultaCon(t, zonaResolverBannerBase) : zonaResolverBannerBase());
+  // 🪟 Si algo falla a mitad de camino, el cartel vuelve con el aviso (antes quedaba con el botón apagado y nada más salía en esta pantalla).
+  return p.catch(err => {
+    console.error('La zona:', err);
+    if(zonaBanner === b && b && !b.enInicio && !b.resultado){ zonaBanner = {...b, tirando: false, resultado: 'No se pudo resolver: resolvela a mano.'}; renderZonaBanner(); }
+    else if(b && b.enInicio) throw err;
+  });
 }
 async function zonaResolverBannerBase(){
   if(!zonaBanner) return;

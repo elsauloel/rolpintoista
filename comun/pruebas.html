@@ -13720,7 +13720,7 @@ grupo('🙈 Un personaje escondido dentro de una zona: lo ve solo su bando (P342
   });
   prueba('las piezas enganchadas en js/08: el cartel de la zona, la Crónica, el Veneno, el stack, la renovación, P326 afuera y el «se delató»', async () => {
     const m08 = await traer('../vtt-hexgrid/js/08-mover-trampas-y-zonas.js');
-    cierto(/function zonaResolverBanner\(\)\{\n[^\n]*\n\s+return typeof zonaOcultaCon === 'function' \? zonaOcultaCon\(t, zonaResolverBannerBase\)/.test(m08));
+    cierto(/function zonaResolverBanner\(\)\{[\s\S]{0,400}typeof zonaOcultaCon === 'function' \? zonaOcultaCon\(t, zonaResolverBannerBase\)/.test(m08));
     cierto(/const zonaMomentoAbrir = [\s\S]{0,400}zonaOcultaSinc\(t, f\)/.test(m08));
     cierto(['zonaVenenoContarBase', 'zonaRenovarEstadoBase', 'zonaSumarStackBase'].every(n => new RegExp(`zonaOcultaCon\\(t, \\(\\) => ${n}\\(`).test(m08)));
     cierto(!/fbDb\.collection\(fbRutaCampana\('tiradas'\)\)\.add/.test(m08));   // (todas las líneas de las zonas por mesaLinea: así van marcadas)
@@ -14047,6 +14047,17 @@ grupo('⏳ El relojito cuenta por los turnos de quien la puso, sin cero, y se co
     cierto(/elem-reloj-de/.test(m14) && /elem-edit-reloj-de/.test(m07));
     cierto(/'relojModo', 'relojDe'(, 'formaNombre', 'formaDetalle')?\]\)/.test(reglas) && /d\.relojModo in \['ronda', 'turno'\]/.test(reglas));
     cierto((reglas.match(/'venceMant', 'relojModo', 'relojDe', 'zonaResueltos'/g) || []).length === 2);
+  });
+})();
+
+grupo('🪟 Los carteles de las zonas no se encima al cuadro del duelo (cola, 2026-12-04, vtt-hexgrid/js/08)');
+(() => {
+  prueba('espera al cuadro abierto y va directo al cuadro con solo el daño con dados', async () => {
+    const m08 = await (await fetch('../vtt-hexgrid/js/08-mover-trampas-y-zonas.js', {cache: 'no-store'})).text();
+    cierto(/function zonaCuadroOcupado\(\)\{\n\s+if\(typeof dueloCuadroAbierto !== 'function' \|\| !dueloCuadroAbierto\(\)\) return false;/.test(m08));
+    cierto(/\(zonaBanner\.resultado \|\| !zonaBanner\.tirando\) && zonaCuadroOcupado\(\)\) return;/.test(m08));
+    cierto(/if\(zonaDirectoAlCuadro\(el, t\)\)\{ AvisoCombate\.cartel\('zona', null\); if\(!zonaBanner\.arrancado\) zonaResolverBanner\(\); return; \}/.test(m08));
+    cierto(/if\(!el \|\| !t \|\| el\.zonaResistStat \|\| el\.zonaDanoDif/.test(m08));
   });
 })();
 

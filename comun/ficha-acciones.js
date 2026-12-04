@@ -1366,26 +1366,29 @@ const FichaAcciones = (() => {
     // 🫳 «Robo ganado» (2026-11-03): este personaje le robó a un creep — una unidad de un ítem (al cinturón si hay lugar, si no a la mochila) u oro.
     if(spec.nombre === 'Robo ganado'){
       const quien = origen ? origen + ': ' : '';
-      if(num(spec.oro) > 0 && !spec.item){
+      const partes = [];
+      if(num(spec.oro) > 0){   // 💰 oro (solo, o junto con un ítem: el que se le roba a un creep humano o humanoide, 2026-12-04)
         const antes = num(S.meta && S.meta.dde);
         S.meta.dde = Math.round((antes + num(spec.oro)) * 100) / 100;
-        ui.cambio(['meta', 'refresh']);
-        ui.toast(`🫳 ${quien}te llevaste ${fmt(num(spec.oro))} DDE (${fmt(antes)} → ${fmt(S.meta.dde)})`);
-        return;
+        partes.push(`${fmt(num(spec.oro))} DDE (${fmt(antes)} → ${fmt(S.meta.dde)})`);
       }
-      if(!spec.item) return;
-      const cat = typeof CATALOGO_BASE !== 'undefined' ? ((spec.itemId && CATALOGO_BASE.find(i => i && i.id === spec.itemId)) || CATALOGO_BASE.find(i => i && i.nombre === spec.item)) : null;   // (itemId: el de la calidad justa, 2026-12-04)
-      const base = cat ? structuredClone(cat) : {nombre: String(spec.item), tipoItem: 'consumibles', consumible: true, detalle: 'Robado.'};
-      S.inventario = Array.isArray(S.inventario) ? S.inventario : [];
-      const c = {...base, id: uid(), unidades: 1, consumible: base.consumible !== false};
-      let donde = 'a la mochila';
-      S.inventario.push(c);
-      if(typeof FichaEquipo !== 'undefined' && FichaEquipo.cinturonLibre && FichaEquipo.cinturonLibre(S) > 0 && FichaEquipo.alCinturon(S, c, 1).movidas){
-        donde = 'al cinturón';
-        if(!(num(c.unidades) > 0)) S.inventario = S.inventario.filter(x => x !== c);
+      if(spec.item){
+        const cat = typeof CATALOGO_BASE !== 'undefined' ? ((spec.itemId && CATALOGO_BASE.find(i => i && i.id === spec.itemId)) || CATALOGO_BASE.find(i => i && i.nombre === spec.item)) : null;   // (itemId: el de la calidad justa, 2026-12-04)
+        const base = cat ? structuredClone(cat) : {nombre: String(spec.item), tipoItem: 'consumibles', consumible: true, detalle: 'Robado.'};
+        S.inventario = Array.isArray(S.inventario) ? S.inventario : [];
+        const c = {...base, id: uid(), unidades: 1, consumible: base.consumible !== false};
+        let donde = 'a la mochila';
+        S.inventario.push(c);
+        // `donde` (2026-12-04): lo eligió el ladrón en el cartel de lo robado («mochila» = no va al cinturón aunque haya lugar).
+        if(spec.donde !== 'mochila' && typeof FichaEquipo !== 'undefined' && FichaEquipo.cinturonLibre && FichaEquipo.cinturonLibre(S) > 0 && FichaEquipo.alCinturon(S, c, 1).movidas){
+          donde = 'al cinturón';
+          if(!(num(c.unidades) > 0)) S.inventario = S.inventario.filter(x => x !== c);
+        }
+        partes.unshift(`${spec.item} (${donde})`);
       }
-      ui.cambio(['mochila', 'equipo', 'cinturon', 'refresh']);
-      ui.toast(`🫳 ${quien}te llevaste ${spec.item} (${donde})`);
+      if(!partes.length) return;
+      ui.cambio(['meta', 'mochila', 'equipo', 'cinturon', 'refresh']);
+      ui.toast(`🫳 ${quien}te llevaste ${partes.join(' y ')}`);
       return;
     }
     if(spec.nombre === 'Robo'){

@@ -193,6 +193,7 @@ const FichaResumen = (() => {
       // 🪙 ¿Tiene una Moneda Re-Roll para usar? (2026-10-09: el mapa apaga su botón si no; misma condición que FichaDuelo.monedaReroll)
       // 🫳 Lo que lleva en el cinturón, para un robo (2026-10-14, vtt-hexgrid/js/47): nombre y unidades.
       cinturon: (S.cinturon || []).filter(i => i && n(i.unidades) > 0 && !i.reservado).map(i => ({n: String(i.nombre || '').slice(0, 60), u: Math.min(99, Math.round(n(i.unidades)))})).slice(0, 20),
+      cinLibre: typeof FichaEquipo !== 'undefined' && FichaEquipo.cinturonLibre ? Math.max(0, Math.min(99, Math.round(n(FichaEquipo.cinturonLibre(S))))) : 0,   // 🫳 los lugares libres del cinturón (el cartel de lo robado pregunta si va ahí, 2026-12-04)
       wildcards: Math.max(0, Math.round(n(S.meta && S.meta.wildcards))),   // 🃏 (2026-10-15): el mapa muestra la carta y prende el 🪙
       pacto: !!(S.meta && S.meta.pacto),   // 😇 (2026-10-28): el botón de arriba del mapa
       // ☥ Con qué puede volver si cae (2026-11-20): [{id: 'llama' | 'pacto' | 'ankh', hp, u}]; con más de una y la vida en 0, el mapa le pregunta (js/98).

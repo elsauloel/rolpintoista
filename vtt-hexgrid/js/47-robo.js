@@ -81,28 +81,16 @@ async function roboPasar(atacante, t, nombre, secreto){
   }
   try{ await EstadosAplicar.encolarPj({fichaId: t.fichaId, duenoUid: t.duenoUid, spec: {nombre: 'Robo', item: nombre, ...(secreto ? {secreto: true} : {})}, origen: atacante.nombre || 'Un ladrón'}); }
   catch(err){ console.error('No se pudo avisar el robo:', err); return {manual: true, nota: `sacale ${nombre} del cinturón a mano`}; }
-  // 🫳 Un personaje que le roba a otro (el Bolsillo ajeno de clase, 2026-12-04): lo robado le llega a su ficha (antes solo se le sacaba al robado).
-  if(atacante.tipo === 'pj'){
-    try{ await EstadosAplicar.encolarPj({fichaId: atacante.ref, duenoUid: atacante.uid || '', spec: {nombre: 'Robo ganado', item: nombre}, origen: `le robaste a ${nombreDe(t)}`}); }
-    catch(err){ console.error('No se pudo dar lo robado:', err); return {manual: true, nota: `dale ${nombre} al ladrón a mano`}; }
-  }
+  // 🫳 Un personaje que le roba a otro (2026-12-04): lo robado le llega con el cartel de su pantalla (roboHuidaDe → roboBotinCartel).
   return null;
 }
 // El robo a la vista: el efecto «Robo» del duelo, aplicado por el GM (dueloAplicarEfecto, js/13).
 async function roboAplicar(d, t){
   const e = await roboElegir(t);
   if(e.manual) return e;
-  // 🫳 Un personaje que le roba a un creep con el cinturón vacío (dueño, 2026-12-04): un consumible esencial común (o, con chance chica, uno de Buena o Raro).
-  if(e.nada && t.tipo === 'creep' && d.atacante.tipo === 'pj'){
-    const it = Combatiente.roboConsumible(typeof CATALOGO_BASE !== 'undefined' ? CATALOGO_BASE : [], typeof GeneradorTiendas !== 'undefined' ? GeneradorTiendas.ESENCIALES_CURAS : []);
-    if(it){
-      try{ await EstadosAplicar.encolarPj({fichaId: d.atacante.ref, duenoUid: d.atacante.uid || '', spec: {nombre: 'Robo ganado', item: it.nombre, itemId: it.id}, origen: `le robaste a ${nombreDe(t)}`}); }
-      catch(err){ console.error('No se pudo dar lo robado:', err); return {manual: true, nota: `dale ${it.nombre} al ladrón a mano`}; }
-      momentoAbrir({tipo: 'robo', icono: '🫳', titulo: `${d.atacante.nombre} le robó a ${nombreDe(t)}`, resultado: `No tenía nada en el cinturón, pero algo encontró: ${it.nombre}${it.tier !== 'Común' ? ` (${it.tier})` : ''}.`, estado: 'listo'});
-      roboHuidaDe(d.atacante, d.id);
-      return {nota: `le robó ${it.nombre}`};
-    }
-  }
+  // 🫳 Un personaje que le roba a un creep (el Bolsillo ajeno de clase, dueño 2026-12-04): una unidad de su cinturón o, si está vacío, un consumible
+  // esencial (o, con chance chica, uno de Buena o Raro); y además, siempre, oro si es humano (1d12 × nivel) o humanoide (1d6 × nivel).
+  if(t.tipo === 'creep' && d.atacante.tipo === 'pj') return roboPjACreep(d, t, e);
   if(e.nada){
     // 💰 Con el cinturón vacío se lleva oro (2026-11-03, dueño: «si el cinturón está vacío, se lleva oro, 1d6 por nivel»).
     const n = roboOroCuanto(d.atacante);
@@ -115,8 +103,46 @@ async function roboAplicar(d, t){
   const mal = t.tipo === 'creep' ? await roboDeCreep(d.atacante, t, e) : await roboPasar(d.atacante, t, e.nombre, false);
   if(mal) return mal;
   momentoAbrir({tipo: 'robo', icono: '🫳', titulo: `${d.atacante.nombre} le robó a ${nombreDe(t)}`, resultado: `Se llevó: ${e.nombre}. Si lo atrapan, lo recuperan.`, estado: 'listo'});
-  roboHuidaDe(d.atacante, d.id);
+  // De jugador a jugador: lo robado le llega al ladrón con el cartel de lo que se llevó (y, si tiene lugar, la pregunta de cinturón o mochila).
+  roboHuidaDe(d.atacante, d.id, d.atacante.tipo === 'pj' ? {item: e.nombre, de: nombreDe(t)} : null);
   return {nota: `le robó ${e.nombre}`};
+}
+// 🫳 Personaje → creep (2026-12-04). Lo saca del creep el GM (esta pantalla) y lo que se lleva viaja a la pantalla del ladrón (`botin`), que le
+// muestra el cartel «¡Robaste!» y, si tiene un lugar libre en el cinturón, le pregunta dónde lo guarda; de ahí sale el «Robo ganado» a su ficha.
+async function roboPjACreep(d, t, e){
+  const botin = {de: nombreDe(t)};
+  if(e.nada){
+    const it = Combatiente.roboConsumible(typeof CATALOGO_BASE !== 'undefined' ? CATALOGO_BASE : [], typeof GeneradorTiendas !== 'undefined' ? GeneradorTiendas.ESENCIALES_CURAS : []);
+    if(it){ botin.item = it.nombre; botin.itemId = it.id; botin.tier = it.tier || 'Común'; botin.encontrado = true; }
+  }else{
+    const mal = await roboDeCreep(d.atacante, t, e);
+    if(mal) return mal;
+    const cat = typeof CATALOGO_BASE !== 'undefined' ? CATALOGO_BASE.find(i => i && (e.id ? i.id === e.id : false)) || CATALOGO_BASE.find(i => i && i.nombre === e.nombre) : null;
+    botin.item = e.nombre; if(cat){ botin.itemId = cat.id; botin.tier = cat.tier || 'Común'; }
+  }
+  const oro = roboOroDeCreep(d.atacante, t);
+  if(oro.n > 0){
+    try{ await modificarCreep(t.fichaId, sc => { sc.oroPerdido = Math.max(0, num(sc.oroPerdido)) + oro.n; return {}; }); botin.oro = oro.n; botin.oroTxt = oro.txt; }
+    catch(err){ console.error('No se pudo descontar el oro robado:', err); }
+  }
+  if(!botin.item && !botin.oro) return {nota: `no encontró nada para llevarse (${nombreDe(t)} no tiene nada en el cinturón)`, sinEfecto: true};
+  const partes = [botin.item ? `${botin.item}${botin.tier && botin.tier !== 'Común' ? ` (${botin.tier})` : ''}` : '', botin.oro ? `${botin.oro} DDE (${botin.oroTxt})` : ''].filter(Boolean);
+  const lleva = partes.join(' y ');
+  try{ mesaLinea(`🫳 ${d.atacante.nombre} le robó a ${nombreDe(t)}: ${lleva}`, 'recordatorio'); }catch(err){}
+  momentoAbrir({tipo: 'robo', icono: '🫳', titulo: `${d.atacante.nombre} le robó a ${nombreDe(t)}`,
+    resultado: `${botin.encontrado ? 'No tenía nada en el cinturón, pero algo encontró: ' : 'Se llevó: '}${lleva}.`, estado: 'listo'});
+  roboHuidaDe(d.atacante, d.id, botin);
+  return {nota: `le robó ${lleva}`};
+}
+// 💰 El oro que un personaje le roba a un creep (2026-12-04, dueño): humano 1d12 × nivel, humanoide 1d6 × nivel (el del ladrón); los demás, nada.
+function roboOroDeCreep(atacante, t){
+  let tipo = '';
+  try{ tipo = CreepCalculo.tipoDe(creepPrivadoDe(t.fichaId) || {}); }catch(err){}
+  const caras = (Combatiente.ROBO_ORO_CARAS || {})[tipo] || 0;
+  if(!caras) return {n: 0};
+  let nivel = 1;
+  try{ const f = fichasPub.get(atacante.ref); nivel = Math.max(1, Math.round(num(f && f.resumen && f.resumen.nivel)) || 1); }catch(err){}
+  return {n: Combatiente.roboOro(nivel, null, caras), txt: `1d${caras} × nivel ${nivel}`};
 }
 // 💰 Cuánto oro: 1d6 × el nivel del ladrón (un creep: su nivel; un personaje: el de su ficha).
 function roboOroCuanto(atacante){
@@ -153,26 +179,50 @@ async function roboDeCreep(atacante, t, e){
       return {};
     });
   }catch(err){ console.error('No se pudo sacar lo robado al creep:', err); return {manual: true, nota: `sacale ${e.nombre} al creep a mano`}; }
-  if(atacante.tipo === 'pj'){
-    try{ await EstadosAplicar.encolarPj({fichaId: atacante.ref, duenoUid: atacante.uid || '', spec: {nombre: 'Robo ganado', item: e.nombre}, origen: `le robaste a ${nombreDe(t)}`}); }
-    catch(err){ console.error('No se pudo dar lo robado:', err); return {manual: true, nota: `dale ${e.nombre} al ladrón a mano`}; }
-  }
-  return null;
+  return null;   // lo que se lleva un personaje le llega con el cartel de su pantalla (roboHuidaDe → roboBotinCartel)
 }
 // La huida de quien robó: si es un creep, en esta pantalla (la del GM); si es un personaje, en la de su dueño (un momento que le abre el cartel).
 // Paga el movimiento (dueño, 2026-11-03: «la huida no es gratis, pero no tiene ataque de oportunidad»).
-function roboHuidaDe(atacante, id){
-  if(atacante.tipo === 'creep' || (atacante.uid && fbUsuario && atacante.uid === fbUsuario.uid)){ roboHuida(atacante.tokenId, atacante.nombre, id); return; }
+function roboHuidaDe(atacante, id, botin){
+  if(atacante.tipo === 'creep' || (atacante.uid && fbUsuario && atacante.uid === fbUsuario.uid)){
+    if(botin && atacante.tipo === 'pj') roboBotinCartel(botin, {ref: atacante.ref, uid: atacante.uid || ''}, () => roboHuida(atacante.tokenId, atacante.nombre, id));
+    else roboHuida(atacante.tokenId, atacante.nombre, id);
+    return;
+  }
   momentoAbrir({tipo: 'robo-huida', icono: '🫳', titulo: `${atacante.nombre} se escapa con lo robado`, estado: 'listo',
-    datos: {paraUid: atacante.uid || '', tokenId: atacante.tokenId, nombre: atacante.nombre || ''}});
+    datos: {paraUid: atacante.uid || '', tokenId: atacante.tokenId, nombre: atacante.nombre || '', ref: atacante.ref || '', ...(botin ? {botin} : {})}});
 }
 function roboHuidaMomento(id, d){
   const dt = d.datos || {};
   if(!fbUsuario || dt.paraUid !== fbUsuario.uid || roboHuidasVistas.has(id)) return;
   roboHuidasVistas.add(id);
   const t0 = d.creado && d.creado.toMillis ? d.creado.toMillis() : Date.now();
+  if(dt.botin && dt.ref){ roboBotinCartel(dt.botin, {ref: dt.ref, uid: dt.paraUid}, () => { if(Date.now() - t0 < 180000) roboHuida(dt.tokenId, dt.nombre, id); }); return; }
   if(Date.now() - t0 > 60000) return;
   roboHuida(dt.tokenId, dt.nombre, id);
+}
+/* 🫳 «¡Robaste!» (2026-12-04, dueño: «mostrame… el cartel de robaste tal cosa… si tenés un slot vacío en el cinturón, te tiene que preguntar ponerlo
+   en el cinturón o ponerlo en la mochila»). En la pantalla del ladrón: lo que se llevó y, si es un ítem y le queda lugar en el cinturón (lo que publica
+   su ficha: `resumen.cinLibre`), los dos botones. Al elegir (o al tocar Listo) le manda a su ficha el «Robo ganado» (`donde`) y sigue la huida. */
+function roboBotinCartel(b, ladron, despues){
+  const item = b.item ? `${b.item}${b.tier && b.tier !== 'Común' ? ` (${b.tier})` : ''}` : '';
+  const oro = b.oro ? `${b.oro} DDE` : '';
+  const f = fichasPub.get(ladron.ref), libre = num(f && f.resumen && f.resumen.cinLibre);
+  const pregunta = !!b.item && libre > 0;
+  let hecho = false;
+  const dar = async donde => {
+    if(hecho) return; hecho = true;
+    AvisoCombate.cartel('robo-botin', null);
+    try{ await EstadosAplicar.encolarPj({fichaId: ladron.ref, duenoUid: ladron.uid || '', spec: {nombre: 'Robo ganado', ...(b.item ? {item: b.item} : {}), ...(b.itemId ? {itemId: b.itemId} : {}), ...(b.oro ? {oro: b.oro} : {}), ...(donde ? {donde} : {})}, origen: `le robaste a ${b.de || 'alguien'}`}); }
+    catch(err){ console.error('No se pudo dar lo robado:', err); toast(`🫳 No se pudo guardar lo robado: sumalo a mano (${[item, oro].filter(Boolean).join(' y ')})`); }
+    if(despues) despues();
+  };
+  const chico = [b.encontrado ? 'No tenía nada en el cinturón, pero algo encontró.' : '', oro && item ? `Y además ${oro} (${b.oroTxt || 'oro'}).` : oro ? `(${b.oroTxt || 'oro'})` : ''].filter(Boolean).join(' ');
+  AvisoCombate.cartel('robo-botin', {icono: '🫳', titulo: `¡Le robaste a ${b.de || 'tu rival'}!`,
+    veredicto: {grande: `🫳 Te llevaste ${item || oro}`, chico, tono: 'bueno'},
+    texto: pregunta ? `Tenés lugar en el cinturón: ¿dónde lo guardás?` : (b.item ? 'Va a la mochila (el cinturón está lleno).' : ''),
+    botones: pregunta ? [{texto: '🎒 Al cinturón', alClic: () => dar('cinturon')}, {texto: '👜 A la mochila', sec: true, alClic: () => dar('mochila')}]
+      : [{texto: 'Listo', alClic: () => dar(b.item ? 'mochila' : '')}]});
 }
 const roboHuidasVistas = new Set();
 // La huida: el cartel del dodge roll para el ladrón (en la pantalla que aplica el efecto: la del GM, que maneja al creep).

@@ -2367,6 +2367,9 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   **Bolsillo ajeno de jugador** (2026-12-04, Asalto, `asalto-bolsillo-ajeno` en comun/skills-clase.js): un personaje que le roba a un creep con el
   cinturón vacío se lleva un consumible de `Combatiente.roboConsumible` (los 10 esenciales de curas; 10 % Buena Calidad, 2 % Raro), por «Robo
   ganado» con `itemId`. Entre jugadores, el oro: el «Robo» lleva `ladron`, y la ficha del robado le manda al ladrón solo lo que de verdad tenía.
+  Desde el 2026-12-04 también oro de un creep humano (1d12 × nivel) o humanoide (1d6 × nivel), además del ítem (`roboPjACreep`, `roboOroDeCreep`), y
+  lo que se lleva un personaje viaja a su pantalla (`botin` en `roboHuidaDe` / el momento `robo-huida`): `roboBotinCartel` muestra «¡Le robaste a …!»
+  y, si le queda lugar en el cinturón (`resumen.cinLibre`), pregunta cinturón o mochila; recién ahí manda el «Robo ganado» (`donde`).
 - **👂 El oído** (2026-10-15, regla del dueño: «si alguien se acerca por la espalda, el personaje lo escucha»): `nieblaOida` (js/02, se calcula
   en `nieblaActualizar`, js/03) = la flor de `OIDO_RADIO` (3) alrededor de cada token que da visión, para todos lados, tapada por paredes y
   Sólidos. `oidoPorJugadores(t)` la usan `tokenVisiblePorNiebla`, `visibleParaJugadores` (js/29) y la última posición vista: un rival ahí se

@@ -5043,9 +5043,6 @@ Cada línea nueva que se termine de diseñar se suma al final.
   «te recabió», como si hubiera muerto; si tiene con qué volver (☥ el Ankh, el Pacto, la Llama de Fénix), en esa misma pantalla una animación de
   eso (la del Pacto, la del Ankh…) y después la cámara lo lleva a su token. Diseñarla con el dueño antes de programar (cómo se ve, cuánto dura, qué
   pasa con «reducir movimiento», si la ven los demás, qué pasa cuando hay que elegir entre varias formas de volver).
-- **⬜ en cola — 😵 Los caídos en el orden de turnos: inconsciente ≠ muerto** (dueño, 2026-12-03): hoy la fila de alguien fuera de combate lleva 💀
-  (vtt-hexgrid/js/04, `ini-nombre`). Quiere: **😵 (la carita con cruces en los ojos) mientras está inconsciente** y **💀 solo cuando está muerto**.
-  Ojo: el 😵 ya se usa para el Mareo (la franja de la tarjeta de una invocación); ver si conviene otro dibujo o si no se confunden.
 - **⬜ en cola — 👣 Estela de pasos en los líquidos** (dueño, 2026-12-03): en todas las zonas líquidas (el charco de agua, el aceite, el napalm,
   el aceite encendido), cuando alguien camina por encima, que deje una **estela de 2 o 3 casillas detrás**: ondas como de pasitos que se abren
   y **van desapareciendo con el tiempo**. Diseñarla con el dueño antes de programar (cómo se ve cada pisada, cuánto tarda en borrarse, si la
@@ -5070,3 +5067,19 @@ Cada línea nueva que se termine de diseñar se suma al final.
   y proponerle al dueño que en su pantalla diga el nombre.
 - **⬜ en cola — 🪙 Deshacer con la WC-Moneda: un solo cartel en la Mesa** (dueño, 2026-12-04, a la cola): al deshacer una tirada con una
   WC-Moneda, la Mesa muestra dos carteles seguidos («🃏 … usó una wildcard sobre su PdG…» y «🪙 … usa un Re-roll (WC-Moneda)…»). Unirlos en uno solo.
+- **⬜ en cola — 😵 Los caídos en el orden de turnos: inconsciente ≠ muerto** (dueño, 2026-12-03): hoy la fila de alguien fuera de combate lleva 💀
+  (vtt-hexgrid/js/04, `ini-nombre`). Quiere: **😵 (la carita con cruces en los ojos) mientras está inconsciente** y **💀 solo cuando está muerto**.
+  Ojo: el 😵 ya se usa para el Mareo (la franja de la tarjeta de una invocación); ver si conviene otro dibujo o si no se confunden.
+  (2026-12-04, dueño: «agarrá, sumalo al final de la cola»): va con 😵, como se propuso; se movió al final.
+- **⬜ en cola — 🫳 Bolsillo ajeno: chance de Buena o Raro aunque el creep tenga consumibles** (dueño, 2026-12-04): cuando un jugador le roba a un
+  creep que sí tiene consumibles en el cinturón, igual tiene un 10 % de llevarse uno de Buena Calidad y un 2 % de uno Raro (en lugar de lo del
+  cinturón; hoy esa chance es solo con el cinturón vacío: `Combatiente.roboConsumible`, vtt-hexgrid/js/47 `roboPjACreep`). Preguntarle al dueño si
+  vale también para el Bolsillo ajeno de los creeps (dijo «también en bolsillo ajeno para creeps»: ¿un creep que le roba a un jugador?).
+- **✅ 🫳 Bolsillo ajeno: oro a humanos y humanoides, cartel de lo robado y cinturón o mochila** (dueño, 2026-12-04: «además de robar un consumible,
+  robe siempre un poco de oro, pero solo si el creep es humanoide o humano… humanoide un dado de 6 por nivel… humano un dado de 12 por nivel… si tenés
+  un slot vacío en el cinturón, te tiene que preguntar»). Un personaje que le roba a un creep (js/47 `roboPjACreep`): lo del cinturón (o el
+  consumible encontrado) y además oro si es humano (1d12 × nivel del ladrón) o humanoide (1d6 × nivel); se le descuenta del botín (`oroPerdido`).
+  En la pantalla del ladrón, el cartel «¡Le robaste a …!» (`roboBotinCartel`) con lo que se llevó y, si le queda lugar en el cinturón (`resumen.cinLibre`),
+  «🎒 Al cinturón» / «👜 A la mochila»; de ahí sale el «Robo ganado» (`donde`) y sigue la huida. Lo mismo de jugador a jugador. La Mesa dice
+  «Le robó X y N DDE (1d12 × nivel 1)» en vez de «Quedó con Robo» (comun/duelo.js). Probado con clics: J1 al Warrior (humano), una vez al cinturón y
+  otra a la mochila.

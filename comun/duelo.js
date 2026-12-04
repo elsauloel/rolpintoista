@@ -1980,11 +1980,12 @@ const Duelo = (() => {
       // (2026-11-09, cola de pruebas 9: el efecto que frenó el Invulnerable —nota «no entró: …»— no cuenta como que «quedó con»: se dice aparte)
       const noEntro = ef => /^no entró/i.test(String(ef.nota || ''));
       // ✨ La purga y la cura no son estados (2026-11-19, Purificar del Protector: decía «Quedó con Purga, Curación»): se cuenta lo que hicieron.
-      const esPurga = ef => !!(ef && (ef.purga || (ef.spec && ef.spec.purga))), esCura = ef => !!(ef && (_num(ef.cura) > 0 || (ef.spec && ef.spec.cura))), noEstado = ef => esPurga(ef) || esCura(ef);
+      const esPurga = ef => !!(ef && (ef.purga || (ef.spec && ef.spec.purga))), esCura = ef => !!(ef && (_num(ef.cura) > 0 || (ef.spec && ef.spec.cura))), esRoboEf = ef => !!ef && /^robo$/i.test(String((ef.spec && ef.spec.nombre) || ef.nombre || '').trim()), noEstado = ef => esPurga(ef) || esCura(ef) || esRoboEf(ef);   // 🫳 el Robo tampoco (2026-12-04: decía «Quedó con Robo»)
       const est = (d.efectos || []).filter(ef => ef && ef.aplicado && !ef.omitido && !ef.sinEfecto && !noEntro(ef) && !(_num(ef.trae) > 0) && !ef.firme && !noEstado(ef)).map(ef => (ef.spec && ef.spec.nombre) || ef.nombre).filter(Boolean);   // el estado que quedó (Rompe armadura → «Armadura rota», 2026-11-03)
       if(est.length) partes.push(`Quedó con ${est.join(', ')}.`);
       (d.efectos || []).filter(ef => ef && ef.aplicado && !ef.omitido && noEstado(ef)).forEach(ef => {
         const nota = String(ef.nota || '').trim();
+        if(esRoboEf(ef)){ partes.push(nota ? `${nota.charAt(0).toUpperCase()}${nota.slice(1)}.` : 'Le robó algo.'); return; }
         if(esPurga(ef)) partes.push(nota ? `${nota.charAt(0).toUpperCase()}${nota.slice(1)}.` : 'Le sacó el estado malo más reciente.');
         else partes.push(/^\+/.test(nota) ? `Lo curó ${nota}.` : nota ? `Curación: ${nota}.` : `Lo curó ${_fmt(_num(ef.cura) || _num(ef.spec && ef.spec.cura))}.`);
       });

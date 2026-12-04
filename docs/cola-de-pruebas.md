@@ -5083,3 +5083,4 @@ Cada línea nueva que se termine de diseñar se suma al final.
   «🎒 Al cinturón» / «👜 A la mochila»; de ahí sale el «Robo ganado» (`donde`) y sigue la huida. Lo mismo de jugador a jugador. La Mesa dice
   «Le robó X y N DDE (1d12 × nivel 1)» en vez de «Quedó con Robo» (comun/duelo.js). Probado con clics: J1 al Warrior (humano), una vez al cinturón y
   otra a la mochila.
+  (2026-12-04, dueño: «que diga directamente lo que robó»): el cartel y la Crónica ya no dicen «No tenía nada en el cinturón»; solo lo que se llevó.

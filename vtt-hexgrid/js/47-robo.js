@@ -96,7 +96,7 @@ async function roboAplicar(d, t){
     const n = roboOroCuanto(d.atacante);
     const mal = await roboOro(d.atacante, t, n, false);
     if(mal) return mal;
-    momentoAbrir({tipo: 'robo', icono: '🫳', titulo: `${d.atacante.nombre} le robó a ${nombreDe(t)}`, resultado: `No tenía nada en el cinturón: se llevó oro (hasta ${n} DDE). Si lo atrapan, lo recuperan.`, estado: 'listo'});
+    momentoAbrir({tipo: 'robo', icono: '🫳', titulo: `${d.atacante.nombre} le robó a ${nombreDe(t)}`, resultado: `Se llevó: oro (hasta ${n} DDE). Si lo atrapan, lo recuperan.`, estado: 'listo'});
     roboHuidaDe(d.atacante, d.id);
     return {nota: `le robó oro (1d6 × nivel: ${n} DDE)`};
   }
@@ -108,7 +108,7 @@ async function roboAplicar(d, t){
   return {nota: `le robó ${e.nombre}`};
 }
 // 🫳 Personaje → creep (2026-12-04). Lo saca del creep el GM (esta pantalla) y lo que se lleva viaja a la pantalla del ladrón (`botin`), que le
-// muestra el cartel «¡Robaste!» y, si tiene un lugar libre en el cinturón, le pregunta dónde lo guarda; de ahí sale el «Robo ganado» a su ficha.
+// muestra el cartel «¡Robaste!» (solo lo que se llevó, sin contar si tenía algo en el cinturón: dueño, 2026-12-04) y, si tiene un lugar libre en el cinturón, le pregunta dónde lo guarda; de ahí sale el «Robo ganado» a su ficha.
 async function roboPjACreep(d, t, e){
   const botin = {de: nombreDe(t)};
   if(e.nada){
@@ -130,7 +130,7 @@ async function roboPjACreep(d, t, e){
   const lleva = partes.join(' y ');
   try{ mesaLinea(`🫳 ${d.atacante.nombre} le robó a ${nombreDe(t)}: ${lleva}`, 'recordatorio'); }catch(err){}
   momentoAbrir({tipo: 'robo', icono: '🫳', titulo: `${d.atacante.nombre} le robó a ${nombreDe(t)}`,
-    resultado: `${botin.encontrado ? 'No tenía nada en el cinturón, pero algo encontró: ' : 'Se llevó: '}${lleva}.`, estado: 'listo'});
+    resultado: `Se llevó: ${lleva}.`, estado: 'listo'});
   roboHuidaDe(d.atacante, d.id, botin);
   return {nota: `le robó ${lleva}`};
 }
@@ -217,7 +217,7 @@ function roboBotinCartel(b, ladron, despues){
     catch(err){ console.error('No se pudo dar lo robado:', err); toast(`🫳 No se pudo guardar lo robado: sumalo a mano (${[item, oro].filter(Boolean).join(' y ')})`); }
     if(despues) despues();
   };
-  const chico = [b.encontrado ? 'No tenía nada en el cinturón, pero algo encontró.' : '', oro && item ? `Y además ${oro} (${b.oroTxt || 'oro'}).` : oro ? `(${b.oroTxt || 'oro'})` : ''].filter(Boolean).join(' ');
+  const chico = [oro && item ? `Y además ${oro} (${b.oroTxt || 'oro'}).` : oro ? `(${b.oroTxt || 'oro'})` : ''].filter(Boolean).join(' ');
   AvisoCombate.cartel('robo-botin', {icono: '🫳', titulo: `¡Le robaste a ${b.de || 'tu rival'}!`,
     veredicto: {grande: `🫳 Te llevaste ${item || oro}`, chico, tono: 'bueno'},
     texto: pregunta ? `Tenés lugar en el cinturón: ¿dónde lo guardás?` : (b.item ? 'Va a la mochila (el cinturón está lleno).' : ''),
@@ -299,7 +299,7 @@ async function roboResolver(id, percepcion){
     if(e.manual) nota = `✋ ${e.nota}.`;
     else if(e.nada){
       const n = roboOroCuanto(s.ladron), mal = await roboOro(s.ladron, t, n, true);
-      nota = mal ? `✋ ${mal.nota}.` : `No tenía nada en el cinturón: se llevó oro (hasta ${n} DDE). Sigue en sigilo; ${s.victima} se da cuenta al empezar su próximo turno.`;
+      nota = mal ? `✋ ${mal.nota}.` : `Se llevó oro (hasta ${n} DDE). Sigue en sigilo; ${s.victima} se da cuenta al empezar su próximo turno.`;
       if(!mal) e.oro = n;
     }
     else{ const mal = await roboPasar(s.ladron, t, e.nombre, true); nota = mal ? `✋ ${mal.nota}.` : `Se llevó: ${e.nombre}. Sigue en sigilo; ${s.victima} se da cuenta al empezar su próximo turno.`; }

@@ -46,7 +46,7 @@ const zonaEsDuelo = el => !!(el && el.zona && (zonaSpecDe(el).duelo || zonaDuelo
    así sabría dónde está (P326, P345; cola, prueba 14, 2026-12-04: con J2 en Sigilo, la Nube tóxica de un creep le abría el duelo al GM con el ojo
    apagado). Para él la zona va por el cartel de siempre, en su pantalla, marcado como lo oculto (P342 c: `zonaOcultaCon`). → true = va por el cartel. */
 function zonaDueloEscondido(el, t){
-  return !!(el && t && el.zonaCasteadorTipo !== 'pj' && typeof zonaOcultaDe === 'function' && zonaOcultaDe(t));
+  return !!(el && t && typeof zonaOcultaDe === 'function' && zonaOcultaDe(t));   // (P449 b, 2026-12-04: también la zona de un jugador, un aliado)
 }
 const zonaEsDueloPara = (el, t) => zonaEsDuelo(el) && !zonaDueloEscondido(el, t);
 

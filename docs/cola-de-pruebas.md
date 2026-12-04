@@ -5072,9 +5072,12 @@ Cada línea nueva que se termine de diseñar se suma al final.
   «1d6+1»); al repetirla (`Duelo.enyetarTirada`, que usan los tres) se tiran esos dados y se le suma lo que se le agregó después al número
   («+1 espalda»). Probado con clics: el GM escribió PdG 12 (+1 espalda = 13) para el Warrior, Blanco J1 lo enyetó → 1d6+1 sacó 5, +1 espalda = 6.
   Sin dados anotados (una pantalla que no sabía la fórmula), queda como antes.
-- **⬜ en cola — 🙈 La zona de un aliado sobre un jugador escondido: el daño en la pantalla del escondido (P449, la b)** (dueño, 2026-12-04): como con la
+- **✅ hecho (2026-12-04) — 🙈 La zona de un aliado sobre un jugador escondido: el daño en la pantalla del escondido (P449, la b)** (dueño, 2026-12-04): como con la
   zona de un creep (P345, y el arreglo de la prueba 14): el daño con dados lo tira la pantalla del escondido y lo ven solo él y sus aliados (el GM, solo
   con 👁). Caso de prueba: Blanco J2 tira el Chorro de lava por Blanco J1 en Sigilo; el GM no tiene que ver el cuadro ni las líneas con los nombres.
+  **Hecho:** la zona de un jugador ahora va igual que la de un creep (vtt-hexgrid/js/08 y js/112: ya no se fija de quién es la zona). Probado con
+  clics: J2 tiró el Chorro de lava por J1 en Sigilo → el 1d4 se tiró en la pantalla de J1 (50 → 48), las líneas de la Mesa van marcadas para su
+  bando (J2 las ve, el GM no) y nadie abrió el cuadro del duelo.
 - **⬜ en cola — 🚫 Revisar con el dueño qué estados son «mágicos» (los que saca la Anulación) (P445)** (dueño, 2026-12-04: «ponela al final de la cola»):
   repasar la lista de `docs/preguntas-abiertas.md` P445 estado por estado (mágicos, físicos, dudosos) y si lo del equipo o las pasivas se puede anular.
 - **⬜ en cola — 🙈 «le toca a Alguien» en la pantalla del propio jugador (P449, de paso)** (dueño, 2026-12-04, a la cola): cuando el GM oculta a un

@@ -873,7 +873,7 @@ function zonaCartelAntes(el, t, pasos){
   // 🔥 Qué le entra y quién tira el daño (2026-11-21: antes decía «No hay nada que tirar» y después se tiraba el 3d4 del Muro de fuego).
   let quienTira = '', tiraAca = false;
   try{ const q = zonaDanoQuien(el), tq = q.deTokenId ? tokens.get(q.deTokenId) : null; quienTira = tq && tq.oculto && !soyGM ? '' : q.yo.nombre;
-    if(q.yo.tipo === 'creep' && typeof zonaOcultaDe === 'function' && zonaOcultaDe(t)){ quienTira = ''; tiraAca = true; }   // 🙈 (P345) escondido: se tira en su pantalla, no el GM
+    if(typeof zonaOcultaDe === 'function' && zonaOcultaDe(t)){ quienTira = ''; tiraAca = true; }   // 🙈 (P345; P449 b: también la zona de un aliado) escondido: se tira en su pantalla
   }catch(err){}
   // 🔥 Lo que frena el daño (2026-11-23, dueño: «si bien no se resiste, el daño sí lo frena la resistencia al fuego»): la resistencia a su elemento
   // de quien lo recibe (un personaje: su resumen; un creep, solo en la pantalla del GM), la Defensa o la Defensa especial y la Suela gruesa.
@@ -1114,7 +1114,8 @@ async function zonaResolverBannerBase(){
     const formulaD = el.zonaDano ? (el.zonaDanoDif ? (num(diferencia) > 0 ? `${el.zonaDano}+${Math.round(num(diferencia))}` : '') : String(el.zonaDano)) : '';
     // 🙈 (P326 / P345, dueño 2026-11-25: «el daño de la zona del creep sobre el escondido lo tira la pantalla del escondido, visible solo para su bando»):
     // con uno escondido y la zona de un rival (un creep), no va al cuadro del duelo (que lo tira el GM): se tira acá y va con lo demás, marcado.
-    const escondidoDeRival = typeof zonaOcultaDe === 'function' && !!zonaOcultaDe(t) && (() => { try{ return zonaDanoQuien(el).yo.tipo === 'creep'; }catch(e){ return false; } })();
+    // 🙈 P449 b (dueño, 2026-12-04: «la b»): también con la zona de un jugador (un aliado del escondido): lo tiraba quien la puso, en un duelo que veía el GM.
+    const escondidoDeRival = typeof zonaOcultaDe === 'function' && !!zonaOcultaDe(t);
     const porDuelo = !!formulaD && /d/i.test(formulaD) && !t.oculto && !escondidoDeRival && typeof danoDuelo === 'function';
     if(porDuelo) monto = -1;   // (lo resuelve el duelo, más abajo)
     else if(el.zonaDanoDif){ monto = diferencia; if(monto > 0 && el.zonaDano){ const r = tirarDados(el.zonaDano); if(r) monto += r.total; } }   // la diferencia (+ lo que se le suma: el 1d4 del miasma, si la diferencia entró)

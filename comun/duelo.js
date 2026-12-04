@@ -3177,7 +3177,10 @@ const Duelo = (() => {
       const aManoBase = !esDanoAparte(campo) && campo !== 'critico' && campo !== 'dano' && !tieneDados(t0.formula) && tieneDados(t0.base) ? String(t0.base) : '';
       if(!tiro && aManoBase){
         const r = tiroDeFormulaVista(aManoBase);
-        if(r) tiro = {rolls: (r.rolls || []).map(_num), dados: (String(aManoBase).match(/\d*d\d+/g) || []).join('+'), nExtra: 0, totalBase: _num(r.total), formulaBase: r.formula};
+        // (lo que se le sumó después al número escrito, «12 (manual) +1 espalda»: se le suma igual a la nueva)
+        const n0 = /^(-?\d+) \(manual\)/.exec(String(t0.formula || '')), post = n0 && !/÷2/.test(String(t0.formula)) ? _num(t0.total) - _num(n0[1]) : 0;
+        const fPost = post ? String(t0.formula).slice(n0[0].length).trim() : '';
+        if(r) tiro = {rolls: (r.rolls || []).map(_num), dados: (String(aManoBase).match(/\d*d\d+/g) || []).join('+'), nExtra: 0, totalBase: _num(r.total) + post, formulaBase: `${r.formula}${fPost ? ' ' + fPost : ''}`};
       }
       if(!tiro){   // se tira una sola vez aunque la transacción se repita
         const dados = campo === 'critico' ? [`${t0.rolls.length}d20`] : [...(String(tb.formula || '').match(/\d*d\d+/g) || []), ...(conExtra ? dadosExtra : [])], rolls = [];

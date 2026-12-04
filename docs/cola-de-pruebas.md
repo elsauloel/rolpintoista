@@ -5123,7 +5123,7 @@ Cada línea nueva que se termine de diseñar se suma al final.
   redibujando por el fuego, el aceite y las nubes). Se le propuso que el interruptor también alivianara (apagar o simplificar lo que más carga: llamas,
   chispas, el movimiento del aceite y las nubes, las partículas). **Decidido (dueño, 2026-12-04): las dos cosas** — que alivie el mapa y además
   reduzca los movimientos.
-- **⬜ en cola — 🍾 Bomba molotov en el catálogo** (dueño, 2026-12-04: «sumá al final de la cola agregar bomba molotov al catálogo»). Diseñarla con el
+- **✅ 🍾 Bomba molotov en el catálogo** (hecha y probada con clics el 2026-12-04, `nuevo-bomba-molotov`: Común, 35; se tira dentro del Rango, flor de 7, PdG contra Evasión, 2d6 de fuego y deja napalm 3 turnos, 1d6 al entrar, por paso y al quedarse; prende el aceite. Esquivable: lo propuso Claude, el dueño no lo objetó — si no se esquiva, sacar `contra`) (dueño, 2026-12-04: «sumá al final de la cola agregar bomba molotov al catálogo»). Diseñarla con el
   dueño antes de cargarla (qué hace al romperse: fuego en un área, ¿prende el aceite?; tirada, alcance, calidad y precio) y cargarla en comun/catalogo.js.
 - **⬜ en cola — 💥 Que las zonas de fuego aparezcan con una animación** (dueño, 2026-12-04, viendo el video del aceite: «de pronto, ¡pum!, hace blink
   una zona de fuego… me gustaría que hubiera cierta animación para la aparición de esa zona… algún tipo de animación de explosión o depende de lo que

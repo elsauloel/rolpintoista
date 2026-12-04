@@ -902,6 +902,15 @@ const CreepCalculo = (() => {
     return o;
   }
   function nombreLimpio(sc){ return String(sc.nombre || 'Creep').replace(/\s*\(auditar\)\s*$/i, '').trim(); }
+  /* 🧝 Humanos+ (dueño, 2026-12-04, P450): el tipo `humano` se muestra «Humanos+» (humanos, elfos, enanos, alienígenas con idioma, economía y
+     gobierno, al tanto de la Federación Galáctica); los humanoides son los primitivos. El valor guardado sigue siendo `humano` (no cambia nada más). */
+  const TIPO_NOMBRE = {humano: 'Humanos+'};
+  const TIPO_AYUDA = {
+    humano: 'Humanos+: humanos, elfos, enanos, especies alienígenas… Tienen idioma, economía y gobierno, y están conectados con la Federación Galáctica (saben que existe). Dejan el oro completo.',
+    humanoide: 'Humanoides: goblins, kobolds, hombres cabra, ogros, trolls, gigantes… Tienen un idioma, pero son primitivos: solo comercian con la economía del lugar y no saben de la Federación Galáctica. Dejan la mitad del oro.',
+  };
+  const tipoNombre = t => TIPO_NOMBRE[t] || t;
+  const tipoAyuda = t => TIPO_AYUDA[t] || '';
   function tipoDe(sc){
     return sc.tipoCriatura === 'otros' ? String(sc.tipoCriaturaOtro || '').trim().toLowerCase() : String(sc.tipoCriatura || '');
   }
@@ -994,7 +1003,7 @@ const CreepCalculo = (() => {
   // 💨 Lo fijo que se suma al resultado de la tirada de Iniciativa (la Prisa: +5), con de dónde sale → {val, de} (2026-11-22).
   function iniFijo(sc){ return Combatiente.iniFijoDe(aportesMod(sc, Combatiente.INI_FIJO)); }
   return {iniFijo, defensas, migrarPielYMisiles, modoSP, spPct, spMax, spRegen, spActual, costoSpHab, especialesEnMano, especialDanoTxt, sinNadaEnMano, talisman, auraMiedo, estandartes, estandarteMods, enLasManos, regenPasivas, masDanoElem, masDanoElemTodos, pasivaComprasCreep, BASE_CINTURON, cinturonUsado, capCinturon, cinturonLibre, cuantasEntran, opcionesCinturon, IT2_CREEP, DADOS_ARMA, ESCALA_TIPOS, DERIVED_STATS, STATS_TIRADA_IDS, STAT_LOOKUP, DERIVADOS_POR_ATTR, ATTR_NOMBRE, SLOT_MAP,
-    ARQUETIPOS, arquetiposAuto, arquetiposManual, arquetipos, arquetiposTxt, TIPOS_CRIATURA, TIPOS_CON_ARMA_NATURAL, TIPOITEM_LABEL, STAT_LABEL, itemParaCreep, magiaDeItem, vaAlEquipo, nombreLimpio, tipoDe, oroSugerido, valorNatural,
+    ARQUETIPOS, arquetiposAuto, arquetiposManual, arquetipos, arquetiposTxt, TIPOS_CRIATURA, TIPO_NOMBRE, TIPO_AYUDA, tipoNombre, tipoAyuda, TIPOS_CON_ARMA_NATURAL, TIPOITEM_LABEL, STAT_LABEL, itemParaCreep, magiaDeItem, vaAlEquipo, nombreLimpio, tipoDe, oroSugerido, valorNatural,
     trofeo, despojosDePrecio, dropsResumen, dropsFijos,
     correrTiposTexto, migrarObjTipos, migrarCreepTipos, migrarObjEspecial, migrarHabPdg, migrarCreepEspecial, slotDe,
     danoTxt, fuentesEquipo, modTotal, estadosArmadura, aporteArmadura, defensaEfectiva, armadmgEfectiva, resElemental, critEfectivo, critDeEstados,

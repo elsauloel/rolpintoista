@@ -160,7 +160,7 @@ const CreepLupa = (() => {
     const t = K.tipoDe(sc);
     return `<div class="vc-cajas vc-2">
       <div class="vc-caja"><span class="vc-caja-label">Oro</span><span class="vc-caja-valor">${fmt(num(sc.oroBase))} DDE</span></div>
-      <div class="vc-caja"><span class="vc-caja-label">Tipo</span><span class="vc-caja-valor">${esc(t || '—')}${sc.jefe ? ' · jefe' : ''}</span></div>
+      <div class="vc-caja${K.tipoAyuda && K.tipoAyuda(t) ? ' con-tip' : ''}"${K.tipoAyuda && K.tipoAyuda(t) ? ` data-tip="${esc(K.tipoAyuda(t))}"` : ''}><span class="vc-caja-label">Tipo</span><span class="vc-caja-valor">${esc((K.tipoNombre ? K.tipoNombre(t) : t) || '—')}${sc.jefe ? ' · jefe' : ''}</span></div>
     </div>
     <div class="hint" style="margin-top:6px"><b>Al morir suelta:</b> ${esc(K.dropsResumen(sc))}</div>`;
   }

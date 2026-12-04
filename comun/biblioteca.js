@@ -50,6 +50,11 @@ const Biblioteca = (() => {
       'melee', 'rango', 'mágico', 'tanque', 'apoyo', 'asalto', 'debuffer'],
   };
 
+  // 🧝 Humanos+ (P450, 2026-12-04): la etiqueta `humano` se muestra «Humanos+», con su explicación al pasar el mouse (comun/creep-calculo.js).
+  const K = () => typeof CreepCalculo !== 'undefined' && CreepCalculo.tipoNombre ? CreepCalculo : null;
+  const rotuloTag = t => (K() ? K().tipoNombre(t) : t);
+  const tipTag = t => { const a = K() ? K().tipoAyuda(t) : ''; return a ? ` title="${esc(a)}"` : ''; };
+
   const estado = {};   // tipo -> {oficial, propuestas, vista, filtros:Set, texto, opts}
 
   const esDueno = () => typeof Director !== 'undefined' && Director.soy();
@@ -281,7 +286,7 @@ const Biblioteca = (() => {
   const pintarTagsGuardar = () => pintarTags(tagsGuardar);
   function pintarTags(T){
     const sel = new Set(limpiarEtiquetas(document.getElementById(T.input).value));
-    const chip = t => `<button type="button" class="bib-chip${sel.has(t.toLowerCase()) ? ' on' : ''}" data-bibgtag="${esc(t)}">${esc((T.rotulos && T.rotulos[t]) || t)}</button>`;
+    const chip = t => `<button type="button" class="bib-chip${sel.has(t.toLowerCase()) ? ' on' : ''}" data-bibgtag="${esc(t)}"${tipTag(t)}>${esc((T.rotulos && T.rotulos[t]) || rotuloTag(t))}</button>`;
     // `enFila` (las pasivas, 2026-11-24): cada familia en su renglón, con los botoncitos a la vista (sin menú desplegable).
     if(T.enFila){
       document.getElementById(T.cont).innerHTML = `<div style="display:flex;flex-direction:column;gap:5px;width:100%">${T.grupos.filter(g => g.nombre !== 'Otros').map(g =>   // (las sueltas de antes no se ofrecen; se pueden escribir igual)
@@ -342,7 +347,7 @@ const Biblioteca = (() => {
 
   // ⭐🗺 Los dos pools de los creeps (dueño, 2026-11-02): el **esencial** (los genéricos humanoides, docs/creeps-humanoides.md) y el **de campaña**
   // (lo demás: goblins, mineros, el culto, los escenarios viejos y lo que sube el grupo). `opts.pools`: la ventana los separa en dos pestañas.
-  const POOLS = [{id: 'esencial', txt: '⭐ Pool esencial', tit: 'Los genéricos humanoides, por rol y nivel: para armar una pelea rápido y cambiarles el nombre'},
+  const POOLS = [{id: 'esencial', txt: '⭐ Pool esencial', tit: 'Los genéricos Humanos+, por rol y nivel: para armar una pelea rápido y cambiarles el nombre'},
     {id: 'campaña', txt: '🗺 Pool de campaña', tit: 'Los que van saliendo al jugar (goblins, mineros, el culto…) y lo que sube el grupo'},
     {id: 'referencia', txt: '🗄 Referencia (sin auditar)', tit: 'Los creeps viejos de fábrica, sin auditar: para tomar ideas; no forman parte del pool'}];
   const enPool = (st, l) => st.opts && st.opts.pools ? l.filter(e => (e.pool || 'campaña') === (st.pool || 'esencial')) : l;
@@ -387,7 +392,7 @@ const Biblioteca = (() => {
     const cuenta = {};
     listaVista(st).forEach(e => e.etiquetas.forEach(t => { cuenta[t] = (cuenta[t] || 0) + 1; }));
     const tags = Object.keys(cuenta).sort((a, b) => a.localeCompare(b, 'es'));
-    const chip = t => `<button class="bib-chip${st.filtros.has(t) ? ' on' : ''}" data-bibtag="${esc(t)}">${esc(t)} · ${cuenta[t]}</button>`;
+    const chip = t => `<button class="bib-chip${st.filtros.has(t) ? ' on' : ''}" data-bibtag="${esc(t)}"${tipTag(t)}>${esc(rotuloTag(t))} · ${cuenta[t]}</button>`;
     const cont = document.getElementById('bib-chips');
     if(!st.opts.grupos){ cont.className = 'bib-chips'; cont.innerHTML = tags.map(chip).join(''); return; }
     // Filtros agrupados por criterio, cada grupo en un menú desplegable.
@@ -399,7 +404,7 @@ const Biblioteca = (() => {
         <button class="btn${sel ? ' primary' : ''}" data-bibgrupo="${esc(g.nombre)}">${esc(g.nombre)}${sel ? ` <span class="n">${sel}</span>` : ''} ▾</button>
         <div class="bib-pop"><div class="bib-chips">${g.tags.map(chip).join('')}</div></div></div>`;
     }).join('') + (st.filtros.size ? `<div class="bib-activos"><span class="hint">Filtrando:</span>${[...st.filtros].map(t =>
-      `<button class="bib-chip on" data-bibtag="${esc(t)}">${esc(t)} ✕</button>`).join('')}<button class="btn ghost" data-bibgrupo="__limpiar">Limpiar filtros</button></div>` : '');
+      `<button class="bib-chip on" data-bibtag="${esc(t)}">${esc(rotuloTag(t))} ✕</button>`).join('')}<button class="btn ghost" data-bibgrupo="__limpiar">Limpiar filtros</button></div>` : '');
   }
   // opts.grupos = [{nombre, tags:[...]}]; lo que no está en ningún grupo va a "Otros".
   function agruparEtiquetas(st, tags){
@@ -470,7 +475,7 @@ const Biblioteca = (() => {
           <div class="tit">${esc(e.nombre)}${st.opts.subtitulo ? esc(st.opts.subtitulo(e)) : (e.nivel !== undefined && e.nivel !== null ? ` · Lv ${esc(e.nivel)}` : '')}
             ${!propuestas && !e.auditado ? '<span class="bib-sinaud" title="Lo subió alguien del grupo y todavía no lo revisó el dueño. Se puede usar igual.">🔶 sin auditar</span>' : ''}
             ${e.version > 1 ? `<span class="bib-ver" title="Veces que se corrigió">v${esc(e.version)}</span>` : ''}</div>
-          <div class="tags">${st.opts.filtro && st.opts.filtro.rotular ? esc(st.opts.filtro.rotular(e)) : (e.etiquetas.map(esc).join(' · ') || 'sin etiquetas')}${(propuestas || !e.base) && e.autorNombre ? ` · de ${esc(e.autorNombre)}` : ''}${e.editorNombre ? ` · corregido por ${esc(e.editorNombre)}` : ''}</div>
+          <div class="tags">${st.opts.filtro && st.opts.filtro.rotular ? esc(st.opts.filtro.rotular(e)) : (e.etiquetas.map(t => esc(rotuloTag(t))).join(' · ') || 'sin etiquetas')}${(propuestas || !e.base) && e.autorNombre ? ` · de ${esc(e.autorNombre)}` : ''}${e.editorNombre ? ` · corregido por ${esc(e.editorNombre)}` : ''}</div>
           ${cuerpoDe(st, e)}
         </div>
         <div class="acc">

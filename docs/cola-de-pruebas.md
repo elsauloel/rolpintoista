@@ -4756,12 +4756,19 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
     **Costo (dueño, 2026-12-01):** sobre algo suelto, 5 SP (se le devuelven 5 de los 10 que cobra la Botonera); probado: 24 → 19 → 14 SP.
   - **✅** El botón del duelo decía «Fue»: ahora los atributos van con todas las letras en el duelo (Fuerza, Agilidad, Destreza, Constitución, Especial).
 
-- **⬜ en cola — 🫳 Bolsillo ajeno para jugadores (habilidad de 🗡 Asalto)** (dueño, 2026-12-02: «revisar bolsillo ajeno… para jugadores. Anotarlo como
+- **✅ 🫳 Bolsillo ajeno para jugadores (habilidad de 🗡 Asalto)** (dueño, 2026-12-02: «revisar bolsillo ajeno… para jugadores. Anotarlo como
   skill de asalto y configurarlo para que robe un consumible que tenga el creep, y si no tiene consumibles, que robe un consumible esencial común»). Hoy
   es una habilidad de creep (le roba a un personaje una unidad del cinturón o, si está vacío, oro: comun/skills-creep-base.js, vtt-hexgrid/js/47).
   Hacer la versión de jugador en la clase Asalto (comun/skills-clase.js): al ganar, se lleva un consumible que tenga el creep (su cinturón); si el
   creep no tiene ninguno, un consumible esencial común del catálogo. Revisar con el dueño lo que no está dicho (costo, tirada —la del creep es su
   Sigilo contra la Percepción, +2 en sigilo y +2 por la espalda—, si se aleja después, si se puede usar contra otro jugador) antes de programarlo.
+  - **✅ Hecho (2026-12-04, dueño: «Las 10 primeras, y lo demás como propusiste… un porcentaje chico de robar items de buena calidad o raros»).**
+    `asalto-bolsillo-ajeno` (3 SP + 2 No2): Sigilo contra la Percepción de un rival pegado (+2 en sigilo, +2 por la espalda; empate para el ladrón).
+    Si gana, una unidad al azar del cinturón y se aleja hasta 3 casillas sin ataque de oportunidad (paga el movimiento). Creep con el cinturón vacío:
+    uno de los 10 esenciales de curas (`GeneradorTiendas.ESENCIALES_CURAS`), con 10 % de uno de Buena Calidad y 2 % de uno Raro
+    (`Combatiente.roboConsumible`). Contra otro jugador: el cinturón, o si está vacío oro (1d6 × nivel del ladrón), y **solo lo que la víctima tenía**
+    (la ficha del robado le manda al ladrón lo que de verdad le sacó: `spec.ladron`). Si pierde, queda Marcado 2 turnos. La Vaquita de San Antonio
+    pasó a Buena Calidad. Probado con clics: J1 al Warrior sin cinturón (le llegó un consumible), J1 a J2 sin oro (nada) y con 50 (50 → 49, J1 +1).
 - **✅ Tabla de iniciativa en orden alfabético antes de tirar** (dueño, 2026-12-02: «el primer orden de la tabla de iniciativas antes de hacer las
   tiradas tiene que ser alfabético. Después hacen las tiradas… se ordena y todo eso»). En «¡Empieza la batalla!», mientras se trae y se tira
   (fases del GM y de los jugadores), las filas se muestran de la A a la Z; al ordenar, quedan por el número como siempre (vtt-hexgrid/js/146,

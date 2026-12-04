@@ -2364,6 +2364,9 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   (`FichaAcciones.aplicarEstadoRecibido` descuenta esa unidad). La Crónica lo cuenta y el ladrón huye: el cartel del dodge roll (`dodgeBanner.robo`,
   hasta 3 casilleros, sin oportunidad). `roboBono` (antes de `Duelo.crear`, js/13): +2 a su tirada si viene en sigilo o por la espalda
   (`enPuntoCiego`). Si lo matan, lo robado vuelve con el botín (es su cinturón). Pendiente: un personaje que le roba a un creep, robar oro.
+  **Bolsillo ajeno de jugador** (2026-12-04, Asalto, `asalto-bolsillo-ajeno` en comun/skills-clase.js): un personaje que le roba a un creep con el
+  cinturón vacío se lleva un consumible de `Combatiente.roboConsumible` (los 10 esenciales de curas; 10 % Buena Calidad, 2 % Raro), por «Robo
+  ganado» con `itemId`. Entre jugadores, el oro: el «Robo» lleva `ladron`, y la ficha del robado le manda al ladrón solo lo que de verdad tenía.
 - **👂 El oído** (2026-10-15, regla del dueño: «si alguien se acerca por la espalda, el personaje lo escucha»): `nieblaOida` (js/02, se calcula
   en `nieblaActualizar`, js/03) = la flor de `OIDO_RADIO` (3) alrededor de cada token que da visión, para todos lados, tapada por paredes y
   Sólidos. `oidoPorJugadores(t)` la usan `tokenVisiblePorNiebla`, `visibleParaJugadores` (js/29) y la última posición vista: un rival ahí se

@@ -81,12 +81,28 @@ async function roboPasar(atacante, t, nombre, secreto){
   }
   try{ await EstadosAplicar.encolarPj({fichaId: t.fichaId, duenoUid: t.duenoUid, spec: {nombre: 'Robo', item: nombre, ...(secreto ? {secreto: true} : {})}, origen: atacante.nombre || 'Un ladrón'}); }
   catch(err){ console.error('No se pudo avisar el robo:', err); return {manual: true, nota: `sacale ${nombre} del cinturón a mano`}; }
+  // 🫳 Un personaje que le roba a otro (el Bolsillo ajeno de clase, 2026-12-04): lo robado le llega a su ficha (antes solo se le sacaba al robado).
+  if(atacante.tipo === 'pj'){
+    try{ await EstadosAplicar.encolarPj({fichaId: atacante.ref, duenoUid: atacante.uid || '', spec: {nombre: 'Robo ganado', item: nombre}, origen: `le robaste a ${nombreDe(t)}`}); }
+    catch(err){ console.error('No se pudo dar lo robado:', err); return {manual: true, nota: `dale ${nombre} al ladrón a mano`}; }
+  }
   return null;
 }
 // El robo a la vista: el efecto «Robo» del duelo, aplicado por el GM (dueloAplicarEfecto, js/13).
 async function roboAplicar(d, t){
   const e = await roboElegir(t);
   if(e.manual) return e;
+  // 🫳 Un personaje que le roba a un creep con el cinturón vacío (dueño, 2026-12-04): un consumible esencial común (o, con chance chica, uno de Buena o Raro).
+  if(e.nada && t.tipo === 'creep' && d.atacante.tipo === 'pj'){
+    const it = Combatiente.roboConsumible(typeof CATALOGO_BASE !== 'undefined' ? CATALOGO_BASE : [], typeof GeneradorTiendas !== 'undefined' ? GeneradorTiendas.ESENCIALES_CURAS : []);
+    if(it){
+      try{ await EstadosAplicar.encolarPj({fichaId: d.atacante.ref, duenoUid: d.atacante.uid || '', spec: {nombre: 'Robo ganado', item: it.nombre, itemId: it.id}, origen: `le robaste a ${nombreDe(t)}`}); }
+      catch(err){ console.error('No se pudo dar lo robado:', err); return {manual: true, nota: `dale ${it.nombre} al ladrón a mano`}; }
+      momentoAbrir({tipo: 'robo', icono: '🫳', titulo: `${d.atacante.nombre} le robó a ${nombreDe(t)}`, resultado: `No tenía nada en el cinturón, pero algo encontró: ${it.nombre}${it.tier !== 'Común' ? ` (${it.tier})` : ''}.`, estado: 'listo'});
+      roboHuidaDe(d.atacante, d.id);
+      return {nota: `le robó ${it.nombre}`};
+    }
+  }
   if(e.nada){
     // 💰 Con el cinturón vacío se lleva oro (2026-11-03, dueño: «si el cinturón está vacío, se lleva oro, 1d6 por nivel»).
     const n = roboOroCuanto(d.atacante);
@@ -121,7 +137,9 @@ async function roboOro(atacante, t, n, secreto){
       return null;
     }
     if(atacante.tipo === 'creep') await modificarCreep(atacante.ref, sc => { sc.oroRobado = Math.max(0, num(sc.oroRobado)) + n; return {}; });
-    await EstadosAplicar.encolarPj({fichaId: t.fichaId, duenoUid: t.duenoUid, spec: {nombre: 'Robo', oro: n, ...(secreto ? {secreto: true} : {})}, origen: atacante.nombre || 'Un ladrón'});
+    // 🫳 (2026-12-04) de jugador a jugador: la ficha del robado descuenta lo que tenga y le manda al ladrón solo eso (`ladron`).
+    const ladron = atacante.tipo === 'pj' ? {ladron: {fichaId: atacante.ref, duenoUid: atacante.uid || ''}} : {};
+    await EstadosAplicar.encolarPj({fichaId: t.fichaId, duenoUid: t.duenoUid, spec: {nombre: 'Robo', oro: n, ...(secreto ? {secreto: true} : {}), ...ladron}, origen: atacante.nombre || 'Un ladrón'});
     return null;
   }catch(err){ console.error('No se pudo pasar el oro robado:', err); return {manual: true, nota: `el oro robado (${n} DDE), a mano`}; }
 }

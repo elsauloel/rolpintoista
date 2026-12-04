@@ -52,7 +52,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
-<script src="combatiente.js?v=20261204nube"></script>
+<script src="combatiente.js?v=20261204robo"></script>
 <script src="creep-calculo.js?v=20261203p448"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261129nubes"></script>
@@ -60,7 +60,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-calculo.js?v=20261203p448"></script>
 <script src="ficha-combate.js?v=20261129ataqhab"></script>
 <script src="estados-presets.js?v=20261201zf"></script>
-<script src="estados-aplicar.js?v=20261126tope"></script>
+<script src="estados-aplicar.js?v=20261204robo2"></script>
 <script src="estado-corto.js?v=20261201h"></script>
 <script src="recibidos.js?v=20261201ze"></script>
 <script src="dar-jugador.js?v=20261202encant3"></script>
@@ -71,8 +71,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
 <script src="plantillas.js"></script>
-<script src="catalogo.js?v=20261204nube"></script>
-<script src="generador-tiendas.js?v=20261120maestria"></script>
+<script src="catalogo.js?v=20261204robo"></script>
+<script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=20261126tope"></script>
 <script src="ficha-guardado.js"></script>
@@ -85,7 +85,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261127unico2"></script>
-<script src="ficha-acciones.js?v=20261130nombres"></script>
+<script src="ficha-acciones.js?v=20261204robo2"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261128sinmarca"></script>
 <script src="estado-preguntas.js"></script>
@@ -130,7 +130,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261202copias"></script>
-<script src="skills-clase.js?v=20261202summoner3"></script>
+<script src="skills-clase.js?v=20261204robo"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -14048,6 +14048,25 @@ grupo('⏳ El relojito cuenta por los turnos de quien la puso, sin cero, y se co
     cierto(/'relojModo', 'relojDe'(, 'formaNombre', 'formaDetalle')?\]\)/.test(reglas) && /d\.relojModo in \['ronda', 'turno'\]/.test(reglas));
     cierto((reglas.match(/'venceMant', 'relojModo', 'relojDe', 'zonaResueltos'/g) || []).length === 2);
   });
+})();
+
+grupo('🫳 Bolsillo ajeno de clase (Asalto) y lo que se lleva de un creep con el cinturón vacío (2026-12-04)');
+(() => {
+  prueba('la habilidad de clase: Sigilo contra Percepción, pegado, el efecto Robo', () => {
+    const h = CLASES_SKILLS.find(c => c.id === 'asalto').habilidades.find(x => x.id === 'asalto-bolsillo-ajeno');
+    cierto(!!h); igual(h.costo, '3'); igual(h.nitrosCosto, 2);
+    igual(JSON.stringify(h.duelo), JSON.stringify({objetivo: 'enemigo', tira: 'sigilo', contra: ['percepcion'], alcance: 'fijo', alcanceN: 1, dano: false, efectos: [{nombre: 'Robo'}]}));
+  });
+  prueba('roboConsumible: las 10 curas (88 %), Buena Calidad (10 %) y Raro (2 %)', () => {
+    const curas = GeneradorTiendas.ESENCIALES_CURAS;
+    igual(curas.length, 10); cierto(GeneradorTiendas.CONSUMIBLES_ESENCIALES.slice(0, 10).join() === curas.join());
+    const a = (...v) => { let i = 0; return () => v[Math.min(i++, v.length - 1)]; };
+    const r1 = Combatiente.roboConsumible(CATALOGO_BASE, curas, a(0.005, 0)); igual(r1.tier, 'Raro'); cierto(!r1.trampaDatos);
+    const r2 = Combatiente.roboConsumible(CATALOGO_BASE, curas, a(0.05, 0)); igual(r2.tier, 'Buena Calidad');
+    const r3 = Combatiente.roboConsumible(CATALOGO_BASE, curas, a(0.5, 0)); igual(r3.nombre, 'Poción de HP'); igual(r3.tier, 'Común');
+    const r4 = Combatiente.roboConsumible(CATALOGO_BASE, curas, a(0.99, 0.95)); igual(r4.nombre, 'Mate cebado');
+  });
+  prueba('la Vaquita de San Antonio es de Buena Calidad', () => igual(CATALOGO_BASE.find(x => x.id === 'cat-vaquita-de-san-antonio').tier, 'Buena Calidad'));
 })();
 
 grupo('☠ La Nube de veneno: a quien ya está envenenado le suma 1 stack (P295, la b, 2026-12-04)');

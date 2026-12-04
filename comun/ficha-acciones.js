@@ -1355,6 +1355,9 @@ const FichaAcciones = (() => {
       const antes = Math.max(0, num(S.meta && S.meta.dde)), lleva = Math.min(antes, Math.round(num(spec.oro)));
       if(!(lleva > 0)){ if(!spec.secreto) ui.toast(`🫳 ${origen ? origen + ' ' : ''}intentó robarte oro, pero no tenías`); return; }
       S.meta.dde = Math.round((antes - lleva) * 100) / 100;
+      if(spec.ladron && spec.ladron.fichaId && typeof EstadosAplicar !== 'undefined')   // 🫳 entre jugadores (2026-12-04): al ladrón, solo lo que había
+        EstadosAplicar.encolarPj({fichaId: spec.ladron.fichaId, duenoUid: spec.ladron.duenoUid || '', spec: {nombre: 'Robo ganado', oro: lleva}, origen: 'le robaste a ' + ((S.meta && S.meta.nombre) || 'alguien')})
+          .catch(err => console.error('No se pudo pasar el oro robado:', err));
       if(spec.secreto){ S.robosSinNotar = [...(Array.isArray(S.robosSinNotar) ? S.robosSinNotar : []), `${fmt(lleva)} DDE`].slice(-10); ui.cambio(['meta', 'cinturon', 'refresh']); return; }
       ui.cambio(['meta', 'refresh']);
       ui.toast(`🫳 ${origen || 'Alguien'} te robó ${fmt(lleva)} DDE (${fmt(antes)} → ${fmt(S.meta.dde)})`);
@@ -1371,7 +1374,7 @@ const FichaAcciones = (() => {
         return;
       }
       if(!spec.item) return;
-      const cat = typeof CATALOGO_BASE !== 'undefined' ? CATALOGO_BASE.find(i => i && i.nombre === spec.item) : null;
+      const cat = typeof CATALOGO_BASE !== 'undefined' ? ((spec.itemId && CATALOGO_BASE.find(i => i && i.id === spec.itemId)) || CATALOGO_BASE.find(i => i && i.nombre === spec.item)) : null;   // (itemId: el de la calidad justa, 2026-12-04)
       const base = cat ? structuredClone(cat) : {nombre: String(spec.item), tipoItem: 'consumibles', consumible: true, detalle: 'Robado.'};
       S.inventario = Array.isArray(S.inventario) ? S.inventario : [];
       const c = {...base, id: uid(), unidades: 1, consumible: base.consumible !== false};

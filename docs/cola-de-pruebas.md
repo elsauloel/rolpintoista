@@ -5078,7 +5078,7 @@ Cada línea nueva que se termine de diseñar se suma al final.
   **Hecho:** la zona de un jugador ahora va igual que la de un creep (vtt-hexgrid/js/08 y js/112: ya no se fija de quién es la zona). Probado con
   clics: J2 tiró el Chorro de lava por J1 en Sigilo → el 1d4 se tiró en la pantalla de J1 (50 → 48), las líneas de la Mesa van marcadas para su
   bando (J2 las ve, el GM no) y nadie abrió el cuadro del duelo.
-- **⬜ en cola — 🚫 Revisar con el dueño qué estados son «mágicos» (los que saca la Anulación) (P445)** (dueño, 2026-12-04: «ponela al final de la cola»):
+- **✅ hecho (2026-12-04: la mesa elige de todos sus estados, ver P445) — 🚫 Revisar con el dueño qué estados son «mágicos» (los que saca la Anulación) (P445)** (dueño, 2026-12-04: «ponela al final de la cola»):
   repasar la lista de `docs/preguntas-abiertas.md` P445 estado por estado (mágicos, físicos, dudosos) y si lo del equipo o las pasivas se puede anular.
 - **✅ no hace falta (dueño, 2026-12-04: «ya estaba resuelto, englobado en cuando es una situación incierta que diga turno de GM y listo») — 🙈 «le toca a Alguien» en la pantalla del propio jugador (P449, de paso)** (dueño, 2026-12-04, a la cola): cuando el GM oculta a un
   personaje con el 🙈 del token (no el Sigilo), el cartel de una zona en la pantalla de su propio jugador dice «Alguien» en vez de su nombre. Revisar

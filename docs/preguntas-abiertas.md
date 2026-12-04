@@ -4478,7 +4478,7 @@ mano: repetila a mano». Sin decidir, no se cambió nada.
 **✅ Decidida (dueño, 2026-12-04): la (a)** — se tiran los dados de esa tirada (la fórmula del stat). A la cola de programación.
 
 
-### P445 — 🚫 Qué estados son «mágicos» (los que saca la Anulación) (2026-12-03, dueño: «no tengo muy claro cuáles estados son mágicos y cuáles no; tampoco recuerdo haberlo definido»)
+### ✅ P445 — 🚫 Qué estados son «mágicos» (los que saca la Anulación) (2026-12-03, dueño: «no tengo muy claro cuáles estados son mágicos y cuáles no; tampoco recuerdo haberlo definido»)
 
 La Anulación (Debuffer de creep y de jugador, Pergamino y Varita de la anulación) le saca al blanco **un estado bueno mágico** que elige quien la usa
 (dueño, 2026-11-01 y 2026-11-02). **Qué cuenta como mágico no lo definió el dueño**: la lista la armó Claude el 2026-11-01 al programarla
@@ -4495,6 +4495,12 @@ y lo que sale del equipo o de una pasiva.
 **Para decidir:** revisar la lista estado por estado: cuáles son mágicos, cuáles físicos y cuáles dudosos; y si lo del equipo o las pasivas puede
 anularse. Hasta que se decida, queda como está.
 **Dueño (2026-12-04): «ponela al final de la cola»** — revisarla con él cuando llegue su turno.
+**✅ Decidido (dueño, 2026-12-04): «No se quita ningún estado de manera automática. Al poner anulación se abre un menú de todos los efectos que
+tiene ese personaje en ese momento, con una aclaración de definí con la mesa cuáles son mágicos y listo. Se discute en la mesa, se elige un estado,
+se borra ese estado.»** Aplicado en vtt-hexgrid/js/13 (`anulaLista`, `ANULA_PREGUNTA`): la lista son todos sus estados activos, buenos (✨) y malos
+(☠), menos lo que sale solo del equipo o las pasivas (vuelve igual); siempre pregunta, aunque tenga uno solo. `Combatiente.esEstadoMagico` ya no
+decide nada en la Anulación (queda para el Disipar y lo demás que lo use). Probado con clics: el Warrior anuló el Sprint de Blanco J1 (que tenía
+un escudo mágico, Sprint y Veneno).
 
 ### ✅ P446 — 🐈‍⬛ El Enyetar (y el Golpe de suerte) sobre un daño con un dado de más: ¿se repite también ese dado? (2026-12-03, Claude, al probarlo con clics)
 

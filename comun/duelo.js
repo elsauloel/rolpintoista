@@ -2692,7 +2692,7 @@ const Duelo = (() => {
       if(monedaDeshace(m, campo)){
         tx.update(ref, {'ataque.yeta.listo': true, 'ataque.yeta.con': con === 'wildcard' ? 'wildcard' : 'moneda'});
         ok = true;
-        anuncio = `${con === 'wildcard' ? '🃏' : '🪙'} ${quien} usó ${con === 'wildcard' ? 'una wildcard' : 'una Moneda Re-Roll'} sobre su ${etqCampo(m, campo)} del duelo que ya terminó: se deshace lo que dejó y la vuelve a tirar`;
+        anuncio = `${con === 'wildcard' ? '🃏' : '🪙'} ${quien} usa un Re-roll con ${con === 'wildcard' ? 'una wildcard' : 'una Moneda Re-roll'} sobre su ${etqCampo(m, campo)} del duelo que ya terminó: se deshace lo que dejó y la vuelve a tirar`;
         return;
       }
       if(!puedeReabrir(m, campo, 'moneda')) return;
@@ -2875,7 +2875,8 @@ const Duelo = (() => {
       ok = true;
       if(y.deshacer){
         anuncio = tipo === 'reroll' ? `🧚 ${y.porNombre || 'Alguien'} le da un Golpe de suerte a ${y.aNombre || 'un aliado'} sobre el duelo que ya terminó (${etq}): se deshace lo que dejó ese duelo y se vuelve a resolver`
-          : tipo === 'moneda' ? `🪙 ${y.porNombre || 'Alguien'} usa un Re-roll (WC-Moneda) sobre su ${etq} del duelo que ya terminó: se deshace lo que dejó ese duelo y se vuelve a resolver`
+          // 🪙 (dueño, 2026-12-04: «un solo cartel en la Mesa»): la moneda sobre el duelo que terminó no se anuncia acá; lo dice `reabrir` al pagarla, con qué pagó.
+          : tipo === 'moneda' ? ''
           : `${P.icono} ${y.porNombre || 'Alguien'} le echa la yeta a ${y.aNombre || 'su rival'} sobre el duelo que ya terminó (${etq}): si gana, se deshace lo que dejó ese duelo y se vuelve a resolver`;
         return;
       }

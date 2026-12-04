@@ -4576,3 +4576,13 @@ un duelo oculto (solo lo ven los aliados y el GM con 👁). Mientras tanto, (a).
 **✅ Decidida (dueño, 2026-12-04): la (b)** — como la P345: el daño lo tira la pantalla del escondido y lo ven solo él y sus aliados. A la cola de programación. Lo de «Alguien» (abajo), a la cola para revisarlo.
 De paso: si es el GM quien oculta a un personaje (el 🙈 del token, no el Sigilo), el cartel de la zona en la pantalla de **su propio jugador** dice «le
 toca a **Alguien**» en vez de su nombre. ¿Lo cambio para que en su pantalla diga el nombre?
+
+### P450 · Humanoides y «humanos»: separar las criaturas primitivas de las razas civilizadas (dueño, 2026-12-04) — abierta
+El dueño: «humanoides» son los subhumanos (algún lenguaje, muy primitivos: kobolds, goblins); lo que hoy se llama «humano» son las razas
+(humanos, elfos, enanos…), y hay que buscarle otro nombre («humano» queda raro para un elfo; «razas superiores» suena racista).
+Hoy en el código: el tipo de criatura `humano` (oro completo, robo 1d12, 60 % de dejar un consumible) lo tienen solo las 36 líneas de
+`docs/creeps-humanoides.md`; los 112 creeps base son todos `humanoide` (oro a la mitad, robo 1d6, 45 %), también los bandidos, ballesteros,
+brujas, druidas, cultistas y sacerdotes, que serían de la otra categoría. Falta: (1) el nombre nuevo (propuestas: **civilizado**, pueblo, gente);
+(2) reclasificar los creeps base (bandidos, brujas, cultistas… → civilizado; goblins, kobolds, hombres cabra… → humanoide; ¿ogro, troll,
+gigante, hadas, duende?). Referencias: AD&D separaba los *demi-humans* (elfos, enanos, medianos) de los *humanoids* (goblins, kobolds, orcos);
+D&D 5e los junta a todos en Humanoid y en 2024 cambió «race» por «species»; Tolkien habla de los Pueblos Libres.

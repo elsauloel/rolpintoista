@@ -25,6 +25,52 @@
    MENU_ANCHO = 102 px.
    ========================================================= */
 
+/* 🐢 Menos animaciones (2026-12-04, dueño: «¿sirve para cuando la compu se te puede poner lenta?… las dos cosas»): un interruptor del ☰,
+   guardado en esta compu (`rolMenosAnimaciones`), que hace lo mismo que «reducir movimiento» de Windows / Mac aunque la compu no lo tenga
+   prendido. `menosAnimaciones()` (la usan todas las herramientas, también los iframes del mapa) mira las dos cosas. Lo de las hojas de estilo:
+   las reglas `@media (prefers-reduced-motion: reduce)` se copian sueltas en un <style> mientras está prendido; el mapa, además, dibuja más
+   despacio lo que se mueve solo (vtt-hexgrid/js/05). */
+const MENOS_ANIM_CLAVE = 'rolMenosAnimaciones';
+// (el mapa la pregunta muchas veces por cuadro: lo elegido queda en memoria y se vuelve a leer al cambiarlo, también desde otra pestaña)
+let menosAnimLeido = null, menosAnimSistema;
+function menosAnimacionesElegido(){
+  if(menosAnimLeido === null){ try{ menosAnimLeido = localStorage.getItem(MENOS_ANIM_CLAVE) === '1'; }catch(e){ menosAnimLeido = false; } }
+  return menosAnimLeido;
+}
+function menosAnimaciones(){
+  if(menosAnimacionesElegido()) return true;
+  if(menosAnimSistema === undefined){ try{ menosAnimSistema = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null; }catch(e){ menosAnimSistema = null; } }
+  return !!(menosAnimSistema && menosAnimSistema.matches);
+}
+const menosAnim = {estilo: null, hojas: -1};
+function menosAnimAplicar(){
+  menosAnimLeido = null;
+  const on = menosAnimacionesElegido();
+  document.documentElement.classList.toggle('menos-anim', on);
+  if(!on){ if(menosAnim.estilo){ menosAnim.estilo.remove(); menosAnim.estilo = null; } menosAnim.hojas = -1; return; }
+  const n = document.styleSheets.length;
+  if(menosAnim.estilo && menosAnim.hojas === n) return;
+  const reglas = [];
+  const juntar = lista => { for(const r of lista){
+    if(r.media && /prefers-reduced-motion\s*:\s*reduce/.test(r.media.mediaText || '')) for(const x of r.cssRules) reglas.push(x.cssText);
+    else if(r.cssRules && !r.media && r.type !== 1) juntar(r.cssRules);
+  } };
+  for(const h of document.styleSheets){ if(menosAnim.estilo && h.ownerNode === menosAnim.estilo) continue; try{ juntar(h.cssRules); }catch(e){} }
+  if(!menosAnim.estilo){ menosAnim.estilo = document.createElement('style'); menosAnim.estilo.id = 'menos-animaciones'; }
+  menosAnim.estilo.textContent = reglas.join('\n');
+  if(!menosAnim.estilo.isConnected) (document.head || document.documentElement).appendChild(menosAnim.estilo);
+  menosAnim.hojas = document.styleSheets.length;
+}
+function menosAnimacionesPoner(on){
+  try{ if(on) localStorage.setItem(MENOS_ANIM_CLAVE, '1'); else localStorage.removeItem(MENOS_ANIM_CLAVE); }catch(e){}
+  menosAnimAplicar();
+  // los iframes del mapa (botonera, acciones…): el mismo origen, así que se les avisa directo
+  document.querySelectorAll('iframe').forEach(f => { try{ f.contentWindow.menosAnimAplicar && f.contentWindow.menosAnimAplicar(); }catch(e){} });
+}
+window.addEventListener('storage', e => { if(e.key === MENOS_ANIM_CLAVE) menosAnimAplicar(); });
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', menosAnimAplicar); else menosAnimAplicar();
+setInterval(() => { if(menosAnimacionesElegido() && menosAnim.hojas !== document.styleSheets.length) menosAnimAplicar(); }, 2000);   // las hojas que suman después (el duelo, los flotantes…)
+
 const MENU_RAIZ = new URL('./', FB_INICIO).href;
 const MENU_CACHE_MS = 60 * 1000;
 const menuSitio = {panel: null, boton: null, partidas: null, partidasEn: 0, fichas: null, fichasEn: 0, fichasDe: ''};
@@ -74,6 +120,8 @@ function menuEstilos(){
 #menu-sitio .ms-rama{padding-left:24px}
 #menu-sitio .ms-rama2{padding-left:44px;font-size:13px}
 #menu-sitio .ms-extra{margin-left:auto;font-family:"Space Mono",monospace;font-size:10px;color:#9A867E;white-space:nowrap}
+#menu-sitio .ms-anim-sw{margin-left:auto;flex:none;font-family:"Space Mono",monospace;font-size:10px;padding:1px 7px;border-radius:9px;border:1px solid #5A4A44;color:#9A867E}
+#menu-sitio .ms-anim-sw.on{background:#3E6B4A;border-color:#5E9B6C;color:#EDE3D2}
 #menu-sitio .ms-partida{font-weight:700;color:#E0A458}
 #menu-sitio .ms-nota{padding:4px 14px 4px 44px;font-size:12px;color:#9A867E}
 #menu-sitio hr{border:0;border-top:1px solid #2A2126;margin:6px 0}
@@ -167,6 +215,8 @@ async function menuDibujar(){
     h += menuLink(menuUrl('datos/auditoria-armas.html', ''), '🗡', 'Auditoría de armas');
     h += menuLink(menuUrl('datos/auditoria-defensa.html', ''), '🛡', 'Auditoría de defensa');
     h += menuLink(menuUrl('datos/auditoria-creeps.html', ''), '👹', 'Auditoría de creeps');
+    { const on = menosAnimacionesElegido(), sist = !on && menosAnimaciones();
+      h += `<hr><button type="button" class="ms-item" id="menu-sitio-anim" role="switch" aria-checked="${on}" title="Mueve menos las cosas y alivia el mapa (llamas, aceite, nubes…): sirve si la compu se pone lenta. Se guarda en esta compu.${sist ? ' (Esta compu ya tiene prendido «reducir movimiento».)' : ''}"><span class="ms-ico">🐢</span><span>Menos animaciones</span><span class="ms-anim-sw${on ? ' on' : ''}">${on ? 'Sí' : 'No'}</span></button>`; }
     if(error) h += `<div class="ms-nota" style="padding-left:14px;color:#D4574E">${menuEsc(error)}</div>`;
     if(conCuenta) h += '<hr><button type="button" class="ms-item" id="menu-sitio-salir"><span class="ms-ico">⎋</span><span>Cerrar sesión</span></button>';
     p.innerHTML = h;
@@ -174,6 +224,8 @@ async function menuDibujar(){
     if(crit) crit.onclick = () => { menuCerrar(); Critico.abrir(); };
     const guia = p.querySelector('#menu-sitio-guia');
     if(guia) guia.onclick = () => { menuCerrar(); GuiaDiseno.abrir(); };
+    const anim = p.querySelector('#menu-sitio-anim');
+    if(anim) anim.onclick = () => { menosAnimacionesPoner(!menosAnimacionesElegido()); pintar(); if(typeof toast === 'function') toast(menosAnimacionesElegido() ? '🐢 Menos animaciones: prendido (en esta compu)' : '🐢 Menos animaciones: apagado'); };
     const salir = p.querySelector('#menu-sitio-salir');
     if(salir) salir.onclick = async () => {
       if(!(await Confirmar.preguntar('¿Cerrar sesión en este navegador?', {titulo: 'Cerrar sesión', si: 'Cerrar sesión'}))) return;

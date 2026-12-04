@@ -83,7 +83,7 @@ const TELE_DISUELVE = 1400, TELE_APAGA = 700;
 const TELE_CORRE = 480;   // ms que tarda el cuadro del duelo en correrse (Duelo.apartar): el final espera eso para que se vea
 const TELE_HACES = new Map();   // clave → {de, a, t0, fin: null | {t, gano}}
 const teleVistos = new Set();
-const telePoco = () => { try{ return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
+const telePoco = () => { try{ return menosAnimaciones(); }catch(e){ return false; } };
 const teleNace = new Map();   // id del elemento → cuándo empezó el arrebato en esta pantalla (−1: ya estaba)
 // ¿La habilidad es la Telekinesis? (su efecto Desarmado con `tele`)
 const teleEsHab = hab => !!(hab && (hab.efectos || []).some(e => e && e.tele));

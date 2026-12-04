@@ -179,7 +179,7 @@ async function cambiarLugarResuelto(d){
    Lo que esta pantalla no ve (oculto, niebla, sigilo) no deja estela. «Reducir movimiento»: corta. */
 const CAMBIO_FX = [];
 const cambioFxVistos = new Set();
-const cambioPoco = () => { try{ return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
+const cambioPoco = () => { try{ return menosAnimaciones(); }catch(e){ return false; } };
 async function cambioFxPublicar(a, b, pa, pb, dueloId){
   const datos = {a, b, pa: {col: pa.col, fila: pa.fila}, pb: {col: pb.col, fila: pb.fila}, ...(dueloId ? {duelo: String(dueloId)} : {})};
   const id = typeof momentoAbrir === 'function' ? await momentoAbrir({tipo: 'cambio-fx', icono: '', titulo: '', estado: 'listo', datos}).catch(() => null) : null;

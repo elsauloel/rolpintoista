@@ -5113,7 +5113,7 @@ Cada línea nueva que se termine de diseñar se suma al final.
   «Le robó X y N DDE (1d12 × nivel 1)» en vez de «Quedó con Robo» (comun/duelo.js). Probado con clics: J1 al Warrior (humano), una vez al cinturón y
   otra a la mochila.
   (2026-12-04, dueño: «que diga directamente lo que robó»): el cartel y la Crónica ya no dicen «No tenía nada en el cinturón»; solo lo que se llevó.
-- **⬜ en cola — 🐢 Interruptor «Menos animaciones» en el ☰** (dueño, 2026-12-04: «sí, anotalo en la cola»). Hoy el mapa calma algunas animaciones
+- **✅ 🐢 Interruptor «Menos animaciones» en el ☰** (hecho y probado con clics el 2026-12-04: `menosAnimaciones()` en comun/menu-sitio.js reemplaza las 17 copias; prendido, el mapa redibujó 8 veces por segundo en vez de ~45, los tokens saltan a su casilla y el fuego, el aceite y el agua quedan quietos) (dueño, 2026-12-04: «sí, anotalo en la cola»). Hoy el mapa calma algunas animaciones
   solo si la compu tiene prendido «reducir movimiento» (Windows: Accesibilidad → Efectos visuales → Efectos de animación; Mac: Accesibilidad →
   Pantalla → Reducir movimiento), que el navegador avisa con `prefers-reduced-motion`. Sumar en el ☰ del sitio (comun/menu-sitio.js) un interruptor
   «Menos animaciones», guardado en esta compu, que haga lo mismo aunque la compu no lo tenga prendido: una sola función común (p. ej.

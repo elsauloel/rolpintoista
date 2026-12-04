@@ -304,7 +304,7 @@ function aguaPasos(id, celdas){
   if(aguaOndas.length > 80) aguaOndas.splice(0, aguaOndas.length - 80);
   pedirDibujo();
 }
-const pisadaQuieta = () => { try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } };
+const pisadaQuieta = () => { try{ return menosAnimaciones(); }catch(e){ return false; } };
 // ¿Se ve esa pisada? El 🙈 del GM la esconde; la niebla (la de guerra o la de una varita), también. El sigilo no.
 function pisadaSeVe(o){
   const t = tokens.get(o.id);
@@ -419,7 +419,7 @@ function zonaContornoCamino(celdas){
   zonaContornoCaminos.set(clave, pth);
   return pth;
 }
-const zonaQuieta = () => { try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } };
+const zonaQuieta = () => { try{ return menosAnimaciones(); }catch(e){ return false; } };
 // Un color (rgba(…) o #rrggbb) → [r, g, b].
 function zonaRgb(color){
   const s = String(color || '');

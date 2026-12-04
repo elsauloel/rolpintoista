@@ -2221,7 +2221,7 @@ const Duelo = (() => {
   // siguiente»): dura ~1,25 s (dos anillos de 1 s, el segundo a los 0,25 s); el cuadro crece cuando el pulso ya se apaga.
   const ANIM_ABRIR = 520, ANIM_CERRAR = 420, ANIM_PAUSA = 200, PULSO_ANTES = 1150, PULSO_DESPUES = 1250;
   let esperarAbrirHasta = 0;   // en una cascada, el nuevo espera a que el anterior termine de volver a su token
-  const pocoMovimiento = () => { try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } };
+  const pocoMovimiento = () => { try{ return menosAnimaciones(); }catch(e){ return false; } };
   function ladoDelOtro(d){
     if(!d) return null;
     if(esMio(d.atacante)) return d.defensor || null;

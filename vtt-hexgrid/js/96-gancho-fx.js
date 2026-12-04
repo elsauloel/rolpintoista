@@ -14,7 +14,7 @@
    (no delata dónde está). Con «reducir movimiento»: más corta y sin temblor. */
 const GANCHO_FX = [];   // {de, a, resultado, celdas[{col,fila}], t0, tt, semilla, poco}
 const ganchoFxVistos = new Set();
-const ganchoPocoMovimiento = () => { try{ return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
+const ganchoPocoMovimiento = () => { try{ return menosAnimaciones(); }catch(e){ return false; } };
 
 // → una promesa que se cumple cuando la animación terminó (para que quien la publica espere antes del aviso o el golpe).
 async function ganchoFxPublicar(deId, aId, resultado, celdas, sinLanza, dueloId){

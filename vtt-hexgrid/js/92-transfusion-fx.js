@@ -7,7 +7,7 @@
    (no delata dónde está). Con «reducir movimiento» del sistema: más corta, sin gotitas que giren. */
 const TRANSFUSION_FX = [];   // {de, a, t0, semilla, gotas, dur}
 const transfusionFxVistos = new Set();
-const transfusionPocoMovimiento = () => { try{ return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
+const transfusionPocoMovimiento = () => { try{ return menosAnimaciones(); }catch(e){ return false; } };
 
 // La publica quien hace la Transfusión (después de aplicarla). Si el momento no se puede publicar, la ve al menos esta pantalla.
 // `o.sinTarjetaAca` (2026-11-14): en esta pantalla, solo la animación (sin la tarjeta de la Crónica: ya lo dijo otra ventana); las demás, igual.

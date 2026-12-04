@@ -38,7 +38,7 @@ function casillasBorde(claves){
 /* PURAS-FIN */
 
 let casillasMarca = null;   // {claves: Set 'col,fila', fuertes, color, t0, cb (la elección a la que va atada)}
-const casillasPoco = () => { try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } };
+const casillasPoco = () => { try{ return menosAnimaciones(); }catch(e){ return false; } };
 
 // Las casillas válidas de una marca → Set 'col,fila'.
 function casillasValidas(o){

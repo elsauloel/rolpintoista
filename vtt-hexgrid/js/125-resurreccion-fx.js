@@ -25,7 +25,7 @@ const resuFxVistos = new Set();
 const resuFxUltimo = new Map();   // tokenId → hora de la última animación (para no repetirla)
 const resuFxPistas = new Map();   // tokenId del caído → {de: tokenId, t}
 const RESU_DUR = {ankh: 3000, llama: 3300, revive: 2950, pacto: 2950, corta: 950};
-const resuFxPoco = () => { try{ return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
+const resuFxPoco = () => { try{ return menosAnimaciones(); }catch(e){ return false; } };
 const resuFxDur = fx => fx.corta ? RESU_DUR.corta : (RESU_DUR[fx.forma] || RESU_DUR.corta);
 const resuFxDurDe = forma => resuFxPoco() ? RESU_DUR.corta : (RESU_DUR[forma] || RESU_DUR.corta);
 const resuFxVe = t => !!t && (!t.oculto || soyGM) && (typeof tokenVisiblePorNiebla !== 'function' || tokenVisiblePorNiebla(t));

@@ -1019,6 +1019,17 @@ function lavaTrazar(g, forma, adentro){
 }
 // Las placas de la costra de la lava (2026-11-09): semillas en una grilla triangular con azar (fijo por posición); cada placa es la celda de
 // Voronoi de su semilla (recortando un polígono con la mediatriz de cada vecina), achicada hacia su semilla según cuán lejos del borde está.
+// Los centros de los pedazos grandes de costra (las que se juntaron): pocos, sueltos, cada uno con su tamaño, su estiramiento y su giro.
+function lavaJuntas(semillas, sp){
+  if(semillas._juntas) return semillas._juntas;
+  const out = [];
+  semillas.forEach(S => {
+    if(superficieAzar(S.i, S.j, 507) < 0.95) return;
+    const ang = superficieAzar(S.i, S.j, 508) * Math.PI, ra = sp * (0.9 + 1.4 * superficieAzar(S.i, S.j, 509));
+    out.push({x: S.x, y: S.y, c: Math.cos(ang), s: Math.sin(ang), ra, rb: ra * (0.45 + 0.4 * superficieAzar(S.i, S.j, 510))});
+  });
+  return (semillas._juntas = out);
+}
 function lavaPlacas(celdas, forma, x0, y0, x1, y1){
   const B = HEX * 0.8;   // el ancho de la franja de costra
   const area = (x1 - x0) * (y1 - y0);
@@ -1045,11 +1056,14 @@ function lavaPlacas(celdas, forma, x0, y0, x1, y1){
     // que flotan en el rojo: chicas, redondeadas y agrupadas de a dos o tres (salen de un azar más grueso).
     // (2026-12-04, segunda vuelta: «algunas un poco más chicas y cada tanto un pedazo más grande, como que algunas costras se juntan») Casi
     // todas chicas; cada tanto, un grupo de tres por tres en que todas están y casi se tocan: un pedazo grande con juntas finas.
-    const junta = t > 1.05 && superficieAzar(Math.floor(S.i / 3), Math.floor(S.j / 3), 506) > 0.86;
+    // (tercera vuelta: «irregular, que no parezca una trama de wallpaper») Nada de cuadrícula: los grupos salen de centros sueltos al azar, cada
+    // uno con su tamaño y una forma estirada; las chicas, de un ruido suave que mezcla tres ondas torcidas.
+    const junta = t > 1.05 && lavaJuntas(semillas, sp).some(C => { const dx = S.x - C.x, dy = S.y - C.y, u = dx * C.c + dy * C.s, v = -dx * C.s + dy * C.c; return (u / C.ra) ** 2 + (v / C.rb) ** 2 < 1; });
     if(t > 1.05 && !junta){
-      if(superficieAzar(Math.floor(S.i / 2), Math.floor(S.j / 2), 504) < 0.7 || az < 0.35) return;
+      const ruido = 0.5 + 0.22 * Math.sin(S.x / (HEX * 0.83) + 1.7 * Math.sin(S.y / (HEX * 1.9))) + 0.18 * Math.sin(S.y / (HEX * 0.61) - S.x / (HEX * 2.3) + 2.1) + 0.1 * Math.sin((S.x + S.y) / (HEX * 0.37));
+      if(ruido + (az - 0.5) * 0.5 < 0.62) return;
     }
-    else if(az < 0.75 * Math.pow(t, 2.4)) return;   // hacia adentro faltan cada vez más
+    else if(t <= 1.05 && az < 0.75 * Math.pow(t, 2.4)) return;   // hacia adentro faltan cada vez más (los grupos juntados, todos)
     let pol = []; for(let a = 0; a < 6; a++) pol.push([S.x + Math.cos(a * Math.PI / 3) * sp * 1.6, S.y + Math.sin(a * Math.PI / 3) * sp * 1.6]);
     const gx = Math.floor(S.x / sp), gy = Math.floor(S.y / sp);
     for(let a = -2; a <= 2; a++) for(let b = -2; b <= 2; b++) (grilla.get((gx + a) + ',' + (gy + b)) || []).forEach(Q => {
@@ -1066,7 +1080,7 @@ function lavaPlacas(celdas, forma, x0, y0, x1, y1){
     });
     if(pol.length < 3) return;
     const isla = t > 1.05, tt = isla ? 0.55 : Math.max(0, Math.min(1, t));
-    const f = junta ? 0.86 + 0.08 * superficieAzar(S.i, S.j, 505) : isla ? 0.3 + 0.16 * superficieAzar(S.i, S.j, 505) : Math.max(0.28, 0.97 - 0.65 * Math.pow(tt, 1.7) + (superficieAzar(S.i, S.j, 503) - 0.5) * 0.08);
+    const f = junta ? 0.84 + 0.12 * superficieAzar(S.i, S.j, 505) : isla ? 0.26 + 0.42 * Math.pow(superficieAzar(S.i, S.j, 505), 2) : Math.max(0.28, 0.97 - 0.65 * Math.pow(tt, 1.7) + (superficieAzar(S.i, S.j, 503) - 0.5) * 0.08);
     placas.push({t: tt, pts: pol.map(p => [S.x + (p[0] - S.x) * f, S.y + (p[1] - S.y) * f])});
   });
   return placas;

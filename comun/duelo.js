@@ -1403,7 +1403,7 @@ const Duelo = (() => {
   // Anota la tirada de `campo` ('pdg'|'eva'|'fuerza'|'bloqueo'); si ya está el otro del par, lo resuelve en la misma transacción.
   async function guardarTiro(id, campo, r, defensa, extra){
     const tiro = {total: campo === 'eva' ? Math.max(1, Math.round(_num(r.total))) : Math.round(_num(r.total)), formula: String(r.formula || '').slice(0, 60), rolls: (r.rolls || []).slice(0, 20).map(_num), mod: _num(r.mod),
-      ...(r.nota ? {nota: String(r.nota).slice(0, 60)} : {}), ...(r.dodge ? {dodge: true} : {}), ...(r.paso ? {paso: true} : {})};   // (dodge: un Flash con dodge roll, Tronco de huída) · lo que se sumó a la tirada (2026-10-04: «+2 contra oportunidad»): se ve en el cuadro y en la Mesa
+      ...(r.nota ? {nota: String(r.nota).slice(0, 60)} : {}), ...(r.dodge ? {dodge: true} : {}), ...(r.paso ? {paso: true} : {}), ...(r.base && tieneDados(r.base) ? {base: String(r.base).slice(0, 40)} : {})};   // (dodge: un Flash con dodge roll, Tronco de huída) · lo que se sumó a la tirada (2026-10-04: «+2 contra oportunidad»): se ve en el cuadro y en la Mesa
     const fase = (campo === 'pdg' || campo === 'eva') ? 'contacto' : 'bloqueo';
     const ref = col().doc(id);
     let anuncio = '', par = null;
@@ -3173,6 +3173,12 @@ const Duelo = (() => {
       const nExtra = dadosExtra.reduce((a, dd) => a + Math.min(20, Math.max(1, _num(dd.split('d')[0]) || 1)), 0);
       const conExtra = nExtra > 0 && (m.dano.rolls || []).length >= nbase + nExtra;
       const extraAntes = conExtra ? (m.dano.rolls || []).slice(nbase, nbase + nExtra).map(_num) : [];
+      // 🎲 P444 (a): la tirada se escribió a mano con un número (sin dados): se tiran los de la estadística que se anotaron (`base`).
+      const aManoBase = !esDanoAparte(campo) && campo !== 'critico' && campo !== 'dano' && !tieneDados(t0.formula) && tieneDados(t0.base) ? String(t0.base) : '';
+      if(!tiro && aManoBase){
+        const r = tiroDeFormulaVista(aManoBase);
+        if(r) tiro = {rolls: (r.rolls || []).map(_num), dados: (String(aManoBase).match(/\d*d\d+/g) || []).join('+'), nExtra: 0, totalBase: _num(r.total), formulaBase: r.formula};
+      }
       if(!tiro){   // se tira una sola vez aunque la transacción se repita
         const dados = campo === 'critico' ? [`${t0.rolls.length}d20`] : [...(String(tb.formula || '').match(/\d*d\d+/g) || []), ...(conExtra ? dadosExtra : [])], rolls = [];
         dados.forEach(dd => { const [c, f] = dd.split('d'); for(let i = 0; i < Math.min(20, Math.max(1, _num(c) || 1)); i++) rolls.push(1 + Math.floor(Math.random() * Math.max(1, _num(f)))); });
@@ -3224,9 +3230,11 @@ const Duelo = (() => {
         ahora = _num(m.dano.crudo);
         m.fase = 'dano'; m.estado = 'esperando';
       }else{
-        nueva = repetirTotal(t0, tiro.rolls, campo);   // (el «÷2» y la Evasión mínima 1, como la tirada de antes)
+        nueva = tiro.formulaBase ? (campo === 'eva' ? Math.max(1, tiro.totalBase) : tiro.totalBase) : repetirTotal(t0, tiro.rolls, campo);   // (el «÷2» y la Evasión mínima 1, como la tirada de antes)
         queda = mejor ? nueva > _num(t0.total) : nueva < _num(t0.total);
-        m[campo] = {...t0, ...(queda ? {total: nueva, rolls: tiro.rolls} : {}), formula: `${t0.formula || ''} ${marca}`.slice(0, 60)};
+        const conBase = queda && tiro.formulaBase;   // (a mano con un número: si queda la nueva, quedan los dados de la estadística)
+        m[campo] = {...t0, ...(queda ? {total: nueva, rolls: tiro.rolls} : {}), ...(conBase ? {mod: nueva - tiro.rolls.reduce((a, b) => a + b, 0)} : {}),
+          formula: `${conBase ? tiro.formulaBase : t0.formula || ''} ${marca}`.slice(0, 60)};
         ahora = _num(m[campo].total);
         reabrirPaso(m, campo);
         anuncio = avanzar(m) || '';
@@ -3501,13 +3509,30 @@ const Duelo = (() => {
       return op ? {...defensa, contraEsquiva: true, ...(await alcanceContra(d, h)), ...conPas} : {...defensa, ...conPas};
     }catch(err){ console.error('Duelo: el contraataque de una defensa a mano', err); return defensa; }
   }
+  // Los dados que tiraría el botón de ese paso (la 🔍 que mandó la página del que tira): «1d8+1», «1d6+2 ÷2»; '' si no se sabe.
+  function formulaDelBoton(d, campo, modo){
+    let f = '';
+    if(campo === 'eva'){
+      const ops = opciones[d.id] || [], o = ops.find(x => x && x.modo === (modo || 'evasion')) || (d.hab ? ops[0] : null);
+      f = o && o.lupa ? o.lupa.formula : '';
+    }else{ const v = vistas[d.id + ':' + campo]; f = v ? v.formula : ''; }
+    f = String(f || '').trim();
+    return tieneDados(f) ? f.slice(0, 40) : '';
+  }
   async function usarManual(d, campo, raiz){   // raiz: dónde buscar los campos (el paso de la maldición de una yeta, A3); si no, el documento
     raiz = raiz || document;
     const k = d.id + ':' + campo;
     const input = raiz.querySelector(`[data-mtirada="${campo}"]`);
     const txt = String(input ? input.value : '').trim().replace(/\s+/g, '');
     let r = null;
-    if(/^-?\d+$/.test(txt)){ const n = parseInt(txt, 10); r = {formula: String(n), rolls: [], mod: n, total: n}; }
+    if(/^-?\d+$/.test(txt)){
+      const n = parseInt(txt, 10);
+      // 🎲 P444 (a) (dueño, 2026-12-04): un número suelto no tiene dados. Se anotan los de la estadística (los del botón: «1d8+1» de la Fuerza
+      // del Warrior), para que el Enyetar, el Golpe de suerte o el Mal de ojo, al repetir esta tirada, tiren esos dados y no el mismo número.
+      const selM = campo === 'eva' ? raiz.querySelector('[data-mmodo]') : null;
+      const base = formulaDelBoton(d, campo, selM ? selM.value : '');
+      r = {formula: String(n), rolls: [], mod: n, total: n, ...(base ? {base} : {})};
+    }
     else if(txt && typeof tirarDados === 'function') r = tirarDados(txt);
     if(!r){ _toast('Escribí una fórmula de dados (1d10+3) o un número'); return; }
     r = {...r, formula: `${r.formula || txt} (manual)`.slice(0, 60)};

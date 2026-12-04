@@ -5125,12 +5125,12 @@ Cada línea nueva que se termine de diseñar se suma al final.
   reduzca los movimientos.
 - **✅ 🍾 Bomba molotov en el catálogo** (hecha y probada con clics el 2026-12-04, `nuevo-bomba-molotov`: Común, 35; se tira dentro del Rango, flor de 7, PdG contra Evasión, 2d6 de fuego y deja napalm 3 turnos, 1d6 al entrar, por paso y al quedarse; prende el aceite. Dueño, 2026-12-04: «para esquivarlo hay que hacer dodge roll» (el que gana la Evasión sale moviéndose o le pega igual: ya lo hace un área, probado) y «1d6 frenado por la Defensa especial es muy poco» → el piso es **directo** (`zonaQueda.directo`, nuevo: lo pasa comun/duelo.js y lo usa `dueloZonaQueda`, js/13)) (dueño, 2026-12-04: «sumá al final de la cola agregar bomba molotov al catálogo»). Diseñarla con el
   dueño antes de cargarla (qué hace al romperse: fuego en un área, ¿prende el aceite?; tirada, alcance, calidad y precio) y cargarla en comun/catalogo.js.
-- **⬜ en cola — 💥 Que las zonas de fuego aparezcan con una animación** (dueño, 2026-12-04, viendo el video del aceite: «de pronto, ¡pum!, hace blink
-  una zona de fuego… me gustaría que hubiera cierta animación para la aparición de esa zona… algún tipo de animación de explosión o depende de lo que
-  fuera»). Hoy una zona de fuego (la de una varita, una bola de fuego, una trampa, el terreno incendiado…) aparece de golpe. Revisar qué crea zonas de
-  fuego y proponerle al dueño una aparición para cada una (una explosión que se abre, llamas que crecen…), con un video antes de dejarla.
-- **⬜ en cola — ✨ Revisar la aparición de todas las zonas: ninguna de golpe** (dueño, 2026-12-04: «revisar la aparición de zonas en general, las que
-  ya están vinculadas a objetos o a habilidades de creep y de jugador, que todas tengan algún tipo de animación, que no haya apariciones de zonas
-  bruscas»). Listar cada cosa que crea una zona (ítems y varitas, habilidades de clase, habilidades de creep, trampas, lo que queda al irse otra zona:
-  el charco del hielo, el aceite encendido…) y cuáles ya tienen una aparición animada (p. ej. la nube que se expande, `zonaDueloExpandiendo`) y cuáles
-  aparecen de golpe; proponerle al dueño una para cada grupo, con video. Va junto con «💥 Que las zonas de fuego aparezcan con una animación».
+- **✅ hecho (2026-12-04) — 💥✨ Que ninguna zona aparezca de golpe (las de fuego y todas)** (dueño, 2026-12-04: «de pronto, ¡pum!, hace blink
+  una zona de fuego…» y «revisar la aparición de zonas en general… que no haya apariciones de zonas bruscas»). Hecho de a pares, con video y visto
+  bueno del dueño en cada uno (`vtt-hexgrid/js/50-superficies.js`, `zonaApareceK` y compañía; la zona común, en js/05): 🔥 fuego (fogonazo y borde
+  irregular que crece con lenguas, no un círculo), 🍾 napalm (salpicón), 🛢 aceite y 💧 agua (se derraman desde el centro; el agua, con ondas),
+  ❄ hielo (escarcha que avanza), ❄→💧 el charco del hielo (se agrieta y se vuelve transparente: el hielo de verdad no se dibuja mientras),
+  🌋 lava (corre de casilla en casilla; el chorro de la varita: caen gotas en el orden del camino marcado), ☁ nubes y 🌫 niebla (ya se
+  expandían, js/112) y el resto de las zonas (se encienden desde el centro, de a un anillo). Todas en menos de un segundo (el chorro y el derretido,
+  un poco más), en todas las pantallas, nada con «Menos animaciones» y nada de lo que ya estaba al abrir el mapa. De paso (dueño): las zonas de
+  fuego, sin la «nubecita» (orilla ondulada); el napalm, fuego líquido espeso; la lava, con costra irregular también adentro.

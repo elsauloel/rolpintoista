@@ -75,7 +75,11 @@ function superficieDibujar(el, celdas, z){
     ctx.restore();
     return {anima: true, sinBorde: true};
   }
-  if(sup === 'agua'){ aguaDibujar(celdas, z); return {anima: true, sinBorde: true}; }
+  if(sup === 'agua'){
+    const ap = zonaApareceK(el, celdas);   // ✨💧 recién creado: se derrama y hace ondas
+    if(ap){ zonaApareceDerrame(ap); aguaDibujar(celdas, z); ctx.restore(); zonaApareceOndas(ap, celdas, z); return {anima: true, sinBorde: true}; }
+    aguaDibujar(celdas, z); return {anima: true, sinBorde: true};
+  }
   // ☁ Las nubes (dueño, 2026-10-17: «para nubes y para niebla, un borde irregular difuminado: verde para nubes tóxicas, o violeta, y gris para
   // neblina»): una zona que es un gas (tóxica, o por su nombre: gas, nube, humo, miasma, pedos, esporas, vapor) se dibuja como una mancha con el
   // borde desparejo y borroso, en vez de hexágonos.
@@ -94,6 +98,8 @@ function superficieDibujar(el, celdas, z){
   }
   if(esAceite(el)){   // 🛢 el charco de aceite (P447)
     if(!zonaEnPantalla(zonaForma(celdas))) return {anima: false, sinBorde: true};
+    const ap = zonaApareceK(el, celdas);   // ✨🛢 recién tirado: se derrama desde el centro
+    if(ap){ zonaApareceDerrame(ap); aceiteDibujar(celdas, z); ctx.restore(); return {anima: true, sinBorde: true}; }
     aceiteDibujar(celdas, z);
     return {anima: zonaQuieta() ? false : typeof pedirAnimacionLenta === 'function' ? (pedirAnimacionLenta(), false) : true, sinBorde: true};
   }
@@ -1383,7 +1389,8 @@ function aceitePrendeDibujar(el, celdas, z){
 }
 /* ✨ Cómo aparece una zona (2026-12-04, dueño: «no solo para las zonas de fuego, para todas las zonas»). Solo dibujo, en cada pantalla: una zona
    recién creada (menos de 5 s) no aparece de golpe sino que se abre desde el centro en menos de un segundo, cada familia a su manera (🔥 fuego: un
-   fogonazo y un anillo que se abre, con las llamas detrás; 🍾 napalm: un salpicón que se desparrama). Al abrir el mapa no se anima lo que ya estaba;
+   fogonazo y un anillo que se abre, con las llamas detrás; 🍾 napalm: un salpicón que se desparrama; 🛢 aceite: se derrama desde el centro;
+   💧 agua: igual, con unas ondas al final). Al abrir el mapa no se anima lo que ya estaba;
    con «Menos animaciones», de golpe como antes. */
 const ZONA_APARECE_MS = 900, zonaAparecen = new Map(), zonaApareceVisto = new Set();
 function zonaApareceK(el, celdas){
@@ -1445,6 +1452,24 @@ function zonaApareceSalpicon(a, semilla){
     const rad = HEX * (0.09 + 0.08 * s) * (1 - 0.4 * kk);
     ctx.fillStyle = `rgba(255,${150 + 80 * s | 0},60,${al.toFixed(3)})`;
     ctx.beginPath(); ctx.ellipse(x, y, rad, rad * (1 + 0.8 * (1 - kk)), ang + Math.PI / 2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+// 🛢💧 El charco que se derrama: lo que se dibuje después sale chico del centro y crece hasta su tamaño, frenando como un líquido que se
+// desparrama (con un leve rebote). Hay que cerrar con ctx.restore().
+function zonaApareceDerrame(a){
+  const k = a.k, s = 0.12 + 0.88 * (1 - Math.pow(1 - k, 3)) + 0.04 * Math.sin(Math.PI * Math.min(1, k * 1.25)) * (1 - k);
+  ctx.save(); ctx.translate(a.cx, a.cy); ctx.scale(s, s); ctx.translate(-a.cx, -a.cy);
+}
+// 💧 Unas ondas al final: anillos que salen del centro, dentro del charco, y se apagan.
+function zonaApareceOndas(a, celdas, z){
+  if(a.k < 0.35) return;
+  ctx.save(); aguaTrazar(aguaForma(celdas), 0, 0, 0); ctx.clip();
+  for(let i = 0; i < 3; i++){
+    const q = (a.k - 0.35 - i * 0.12) / 0.55;
+    if(q <= 0 || q >= 1) continue;
+    ctx.beginPath(); ctx.arc(a.cx, a.cy, Math.max(1, a.rmax * 0.85 * q), 0, Math.PI * 2);
+    ctx.lineWidth = (2.6 - q * 1.6) / z; ctx.strokeStyle = `rgba(225,248,255,${(0.75 * (1 - q)).toFixed(3)})`; ctx.stroke();
   }
   ctx.restore();
 }

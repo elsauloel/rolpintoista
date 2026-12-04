@@ -4658,11 +4658,20 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   **El arreglo:** al dar el segundo paso, la pantalla del jugador volvía a anotar en la zona que ya lo había resuelto y las reglas lo rechazaban
   («No se pudo anotar zonaResueltos: Missing or insufficient permissions» en la consola; no cambiaba nada del juego). Ahora anota solo lo que falta,
   de a uno (`zonaResolverBanner`, js/08). Con el arreglo, sin errores.
-- **⬜ en cola — Probar: 💤 el Gas adormecedor y el Gas somnífero con lo que no se probó con clics** (2026-11-25): sin orden de turnos (narrativo:
+- **✅ hecho, con un arreglo (2026-12-04) — Probar: 💤 el Gas adormecedor y el Gas somnífero con lo que no se probó con clics** (2026-11-25): sin orden de turnos (narrativo:
   tienen que pegar al pasar de ronda), el **Gas somnífero** (Exhausto, Res.CC contra 9, se dispara solo en el centro), un **creep** adentro (el
   cartel de siempre en la pantalla del GM, no un renglón), alguien que **entra** a la nube ya puesta y se mueve adentro (una sola vez por ronda), y
   la puesta al día de una copia vieja en una **mochila** y en el **cinturón** de un personaje o de un creep. Con clics se probó el Gas adormecedor
   con orden de turnos sobre dos personajes, una invocación que vuela y un escondido.
+  **Visto con clics en «Prueba · General»** (modo narrativo, sin orden de turnos; GM y Jugador 2). Blanco J2 pone un **Gas somnífero**; el GM lleva
+  al Tanque pasando por una casilla de al lado (no se dispara) hasta el centro: se dispara, Res.CC contra 9 en la pantalla del GM (el cartel de la
+  trampa, no un renglón), no resiste → Exhausto 2 turnos, y queda la nube en el aire en las 7 casillas. El GM mete al Warrior en la nube: una
+  tirada de Res.CC (no resistió → Exhausto); lo mueve dos casillas más adentro: nada más en esa ronda. Al ⟳ pasar de ronda, los dos vuelven a tirar
+  (uno no resistió: «Exhausto: ya lo tenía, vuelve a 2 turnos»; el otro resistió). **La copia vieja** (sin cómo pega la nube) en la mochila (Gas
+  adormecedor) y el cinturón (Gas somnífero) de Blanco J1: al abrir su ficha salen al día. En el cinturón de un creep, GM Tools la ponía al día,
+  pero **el mapa del GM no** (lee los creeps antes de tener el catálogo, que llega con las piezas de la Botonera): si el creep la usaba desde
+  las Acciones del mapa, la nube salía con la regla vieja. **Arreglo:** cuando llega el catálogo, el mapa pone al día el equipo y el cinturón de
+  ese creep (`actualizarEscuchasCreeps`, js/09). Con el arreglo, la del Warrior sale al día. Sin errores.
 - **⬜ en cola (vuelta al final, dueño 2026-11-25: «volvé a pasar esta tarea así como está al final de la cola») — 🔥 Zonas que pegan «en cada Mantenimiento», de a dos (P295): Nube de veneno y Aceite resbaladizo** (solo un estado). Dueño, 2026-11-23: «verlas una por una… de a dos». Contarle qué hace cada una hoy y si conviene pasarla a «al empezar el turno de quien está adentro» (como el Muro de fuego); programar lo que elija.
   Lo que ya se le contó (2026-11-25): la Nube de veneno es de aire, Veneno ×3, Res.Esp contra 9; el Aceite es de piso, Sentado, **al dispararse se
   resiste con Agilidad contra 7 pero el charco que queda con Res.CC contra 7** (error probable: recomendado Agilidad en los dos). Dudas abiertas:

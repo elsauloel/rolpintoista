@@ -840,6 +840,12 @@ function actualizarEscuchasCreeps(){
       let sc = null;
       try{ sc = doc.exists ? JSON.parse(doc.data().json || '{}') : null; }catch(err){}
       if(sc) try{ CreepCalculo.normalizar(sc); }catch(err){ console.error('No se pudo leer el creep:', err); }   // 🗡 convertido, como en GM Tools (paso 8)
+      // 🔄 (2026-12-04, probando una copia vieja del Gas somnífero en el cinturón de un creep) El catálogo llega con las piezas de la Botonera
+      // (js/11): si todavía no estaba, `normalizar` no pudo poner al día los ítems de fábrica viejos (equipo y cinturón), y el creep los usaba así.
+      if(sc && typeof CATALOGO_BASE === 'undefined' && typeof bnCargarPiezas === 'function'){
+        const este = sc;
+        bnCargarPiezas().then(() => { if(e.sc === este && (Combatiente.ponerAlDiaItemsFabrica(este.equipo) | Combatiente.ponerAlDiaItemsFabrica(este.cinturon))) renderPanel(); }).catch(() => {});
+      }
       // 🩸 Guardado de antes con la vida negativa (P292, visto probando el 2026-12-01: el mapa mostraba «−7 / 45»): se ve en 0 y se vuelve a guardar en 0,
       // como hace GM Tools (gm-toolset/js/11). Una sola vez por lectura negativa (si no se puede guardar, igual se ve en 0).
       if(sc && num(sc.hp) < 0){

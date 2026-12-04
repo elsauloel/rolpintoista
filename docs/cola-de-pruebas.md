@@ -5055,6 +5055,8 @@ Cada línea nueva que se termine de diseñar se suma al final.
     oscuras, más lentas y espesas, con brillo tornasolado; napalm / aceite encendido: claras sobre el fuego, con chispas. La ven todos los que ven la
     casilla, **también en sigilo**; no la del token oculto con el 🙈 del GM ni en la niebla. Con «reducir movimiento», una mancha quieta que se apaga.
     Probado con clics: Blanco J1 cruza agua, aceite y napalm; J2 ve la estela de cada uno, se borra a los 7 s, y en sigilo también la ve.
+  - **Pendiente (dueño, 2026-12-04):** reforzar la estela en el aceite (y quizás el napalm): se ve poco. Propuesta de Claude: cada pisada abre un hueco
+    oscuro que se va cerrando, más un anillo claro más grueso. El dueño la va a mirar primero en la animación (videos del 2026-12-04) y después decide.
 - **⬜ en cola — 🔥 La animación del aceite que se prende** (dueño, 2026-12-03): «ver la animación de cómo se enciende el charco de aceite y se
   expande. Si es, por ejemplo, solo un casillero de fuego que toca el aceite, se tiene que ver cómo se va transformando el aceite en fuego». Hoy
   (P447) el charco pasa de golpe a «Aceite encendido». Diseñar la animación (el fuego arranca en las casillas que toca la llama y corre por el aceite
@@ -5097,4 +5099,5 @@ Cada línea nueva que se termine de diseñar se suma al final.
   vtt-hexgrid/js y comun (hoy hay varias copias: `lentoDemora`, `escudoPoco`, `cambioPoco`, `blinkTvPoco`, `lanzaPoco`, `pisadaQuieta`…).
   **Pregunta abierta (dueño, 2026-12-04: «¿sirve para cuando la compu se te puede poner lenta?»):** tal como está hoy, casi no (el mapa se sigue
   redibujando por el fuego, el aceite y las nubes). Se le propuso que el interruptor también alivianara (apagar o simplificar lo que más carga: llamas,
-  chispas, el movimiento del aceite y las nubes, las partículas); falta su respuesta: ¿las dos cosas o solo calmar los movimientos?
+  chispas, el movimiento del aceite y las nubes, las partículas). **Decidido (dueño, 2026-12-04): las dos cosas** — que alivie el mapa y además
+  reduzca los movimientos.

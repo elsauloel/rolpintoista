@@ -5030,3 +5030,14 @@ Cada línea nueva que se termine de diseñar se suma al final.
   expande. Si es, por ejemplo, solo un casillero de fuego que toca el aceite, se tiene que ver cómo se va transformando el aceite en fuego». Hoy
   (P447) el charco pasa de golpe a «Aceite encendido». Diseñar la animación (el fuego arranca en las casillas que toca la llama y corre por el aceite
   hasta cubrirlo entero), mostrarle **un video** al dueño antes de dejarla.
+- **⬜ en cola — 🎲 Repetir una tirada que se cargó a mano con un número: tirar los dados de esa tirada (P444, la a)** (dueño, 2026-12-04): el Enyetar,
+  el Golpe de suerte y el Mal de ojo, sobre una tirada cargada con «Elegir manualmente» y solo un número, hoy «repiten» el mismo número. Que tiren la
+  fórmula de esa tirada (la del stat: 1d8+1 para la Fuerza del Warrior). Probar con clics.
+- **⬜ en cola — 🙈 La zona de un aliado sobre un jugador escondido: el daño en la pantalla del escondido (P449, la b)** (dueño, 2026-12-04): como con la
+  zona de un creep (P345, y el arreglo de la prueba 14): el daño con dados lo tira la pantalla del escondido y lo ven solo él y sus aliados (el GM, solo
+  con 👁). Caso de prueba: Blanco J2 tira el Chorro de lava por Blanco J1 en Sigilo; el GM no tiene que ver el cuadro ni las líneas con los nombres.
+- **⬜ en cola — 🚫 Revisar con el dueño qué estados son «mágicos» (los que saca la Anulación) (P445)** (dueño, 2026-12-04: «ponela al final de la cola»):
+  repasar la lista de `docs/preguntas-abiertas.md` P445 estado por estado (mágicos, físicos, dudosos) y si lo del equipo o las pasivas se puede anular.
+- **⬜ en cola — 🙈 «le toca a Alguien» en la pantalla del propio jugador (P449, de paso)** (dueño, 2026-12-04, a la cola): cuando el GM oculta a un
+  personaje con el 🙈 del token (no el Sigilo), el cartel de una zona en la pantalla de su propio jugador dice «Alguien» en vez de su nombre. Revisar
+  y proponerle al dueño que en su pantalla diga el nombre.

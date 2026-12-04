@@ -4465,7 +4465,7 @@ El diagrama del Summoner es del sistema viejo, donde **Inteligencia** (la «I» 
 **Para decidir:** en esos tres casos, ¿usan el Especial del summoner o el número de la vieja Inteligencia (7 / 5 / 9)? Y si es el del summoner, ¿la
 Inteligencia vieja se traduce en otra cosa (un bono, más armamento natural) o se descarta?
 
-### P444 — 🎲 Repetir una tirada que se cargó a mano con un número (2026-12-03, Claude, al probar el cuadro que espera)
+### ✅ P444 — 🎲 Repetir una tirada que se cargó a mano con un número (2026-12-03, Claude, al probar el cuadro que espera)
 
 El Enyetar, el Golpe de suerte y el Mal de ojo **vuelven a tirar los dados** de la tirada elegida. Si esa tirada se cargó con «Elegir manualmente» y
 un **número** (por ejemplo, alguien tiró dados de verdad y escribió «6»), no tiene dados guardados: la «repetición» vuelve a dar el mismo número
@@ -4473,6 +4473,7 @@ un **número** (por ejemplo, alguien tiró dados de verdad y escribió «6»), n
 **Para decidir:** en ese caso, ¿qué hacemos? Opciones: (a) tirar los dados de esa tirada (la fórmula del stat: 1d8+1 para la Fuerza del Warrior);
 (b) pedirle a quien la repite que escriba el número nuevo a mano (como la primera vez); (c) dejarlo como está, pero avisar «esa tirada se cargó a
 mano: repetila a mano». Sin decidir, no se cambió nada.
+**✅ Decidida (dueño, 2026-12-04): la (a)** — se tiran los dados de esa tirada (la fórmula del stat). A la cola de programación.
 
 
 ### P445 — 🚫 Qué estados son «mágicos» (los que saca la Anulación) (2026-12-03, dueño: «no tengo muy claro cuáles estados son mágicos y cuáles no; tampoco recuerdo haberlo definido»)
@@ -4491,6 +4492,7 @@ La Anulación (Debuffer de creep y de jugador, Pergamino y Varita de la anulaci�
 y lo que sale del equipo o de una pasiva.
 **Para decidir:** revisar la lista estado por estado: cuáles son mágicos, cuáles físicos y cuáles dudosos; y si lo del equipo o las pasivas puede
 anularse. Hasta que se decida, queda como está.
+**Dueño (2026-12-04): «ponela al final de la cola»** — revisarla con él cuando llegue su turno.
 
 ### ✅ P446 — 🐈‍⬛ El Enyetar (y el Golpe de suerte) sobre un daño con un dado de más: ¿se repite también ese dado? (2026-12-03, Claude, al probarlo con clics)
 
@@ -4553,7 +4555,7 @@ en vivo siguen la misma regla (en GM Tools, al agregarle una pasiva, como siempr
 vivo con Blanco J1 (50/50 → anillo +10: 50/60 → curado 60/60 → se lo saca: 50/50).
 
 
-### P449 — 🙈 La zona de un aliado le pega con dados a un jugador escondido: el GM ve el duelo entero (2026-12-03, Claude, al probar el Chorro de lava)
+### ✅ P449 — 🙈 La zona de un aliado le pega con dados a un jugador escondido: el GM ve el duelo entero (2026-12-03, Claude, al probar el Chorro de lava)
 
 Probando la cola («🌋 el Chorro de lava sobre un escondido»): Blanco J2 tira la Varita del chorro de lava y el camino pasa por Blanco J1, que está en
 Sigilo. A J1 le sale su cartel y el daño entra bien (50 → 48), pero **ese daño lo tira Blanco J2 en un duelo que ve todo el mundo**: en la pantalla
@@ -4563,5 +4565,6 @@ tira la pantalla del escondido); con la zona de **un jugador** (un aliado del es
 Opciones: (a) dejarlo así (lo tira quien puso la zona, a la vista); (b) como la P345: el daño lo tira la pantalla del escondido y lo ven solo él y sus
 aliados (recomendado: es la misma regla, y quien puso la zona es un aliado, así que igual lo ve); (c) que lo siga tirando quien puso la zona, pero en
 un duelo oculto (solo lo ven los aliados y el GM con 👁). Mientras tanto, (a). No toqué nada.
+**✅ Decidida (dueño, 2026-12-04): la (b)** — como la P345: el daño lo tira la pantalla del escondido y lo ven solo él y sus aliados. A la cola de programación. Lo de «Alguien» (abajo), a la cola para revisarlo.
 De paso: si es el GM quien oculta a un personaje (el 🙈 del token, no el Sigilo), el cartel de la zona en la pantalla de **su propio jugador** dice «le
 toca a **Alguien**» en vez de su nombre. ¿Lo cambio para que en su pantalla diga el nombre?

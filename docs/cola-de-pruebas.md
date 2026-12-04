@@ -5065,9 +5065,13 @@ Cada línea nueva que se termine de diseñar se suma al final.
     pantalla, un «Aceite encendido» recién creado (menos de 8 s; las zonas ahora guardan `creado`, js/07) arranca en sus casillas que tocan otro fuego
     y se prende de a una vuelta de casillas cada 0,38 s, con una llamarada en el frente; lo que falta se ve como aceite. Con «reducir movimiento»,
     de golpe. De paso, los pasos de la estela más pausados (0,32 s entre pisada y pisada; dueño: «quedaron bien»).
-- **⬜ en cola — 🎲 Repetir una tirada que se cargó a mano con un número: tirar los dados de esa tirada (P444, la a)** (dueño, 2026-12-04): el Enyetar,
+- **✅ hecho (2026-12-04) — 🎲 Repetir una tirada que se cargó a mano con un número: tirar los dados de esa tirada (P444, la a)** (dueño, 2026-12-04): el Enyetar,
   el Golpe de suerte y el Mal de ojo, sobre una tirada cargada con «Elegir manualmente» y solo un número, hoy «repiten» el mismo número. Que tiren la
   fórmula de esa tirada (la del stat: 1d8+1 para la Fuerza del Warrior). Probar con clics.
+  **Hecho:** al escribir solo un número, la tirada guarda también los dados del botón de ese paso (`base`, la 🔍 de la página que tira:
+  «1d6+1»); al repetirla (`Duelo.enyetarTirada`, que usan los tres) se tiran esos dados y se le suma lo que se le agregó después al número
+  («+1 espalda»). Probado con clics: el GM escribió PdG 12 (+1 espalda = 13) para el Warrior, Blanco J1 lo enyetó → 1d6+1 sacó 5, +1 espalda = 6.
+  Sin dados anotados (una pantalla que no sabía la fórmula), queda como antes.
 - **⬜ en cola — 🙈 La zona de un aliado sobre un jugador escondido: el daño en la pantalla del escondido (P449, la b)** (dueño, 2026-12-04): como con la
   zona de un creep (P345, y el arreglo de la prueba 14): el daño con dados lo tira la pantalla del escondido y lo ven solo él y sus aliados (el GM, solo
   con 👁). Caso de prueba: Blanco J2 tira el Chorro de lava por Blanco J1 en Sigilo; el GM no tiene que ver el cuadro ni las líneas con los nombres.

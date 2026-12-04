@@ -4586,3 +4586,4 @@ brujas, druidas, cultistas y sacerdotes, que serían de la otra categoría. Falt
 (2) reclasificar los creeps base (bandidos, brujas, cultistas… → civilizado; goblins, kobolds, hombres cabra… → humanoide; ¿ogro, troll,
 gigante, hadas, duende?). Referencias: AD&D separaba los *demi-humans* (elfos, enanos, medianos) de los *humanoids* (goblins, kobolds, orcos);
 D&D 5e los junta a todos en Humanoid y en 2024 cambió «race» por «species»; Tolkien habla de los Pueblos Libres.
+Dueño (2026-12-04): ogro, troll y gigante → **humanoides**; «civilizado» no lo convence (pidió más nombres: «personas que tienen una economía»).

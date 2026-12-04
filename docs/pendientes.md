@@ -844,6 +844,10 @@
   - **Avance (2026-12-01, mirándolas):** se sacaron del core Acelerado, Aguante y Armadura rota, se corrigieron los textos de Endurecido y Marcado, y los
     que van por stacks (Escarcha, Veneno, Sangrado, Quemadura, Debilitado) preguntan la cantidad y después se cambian con «− / +» (cola de pruebas). Piel de hierro decidida (P433: 3 + el nivel de quien la lanza, se pregunta al ponerla). Falta
     P435 (¿− / + también a la Regeneración y al Arma bendecida?).
+- [ ] **⚔🗺 Diseñar una disposición de pantalla para el duelo** (dueño, 2026-12-04): que mientras dura un duelo se vea, al costado,
+  un pedazo del mapa con los tokens que pelean, para que lo que pasa en el duelo y tiene animación sobre un token (golpes, estados, robos…)
+  se vea en el momento, sin minimizar el duelo. Idea del dueño: el duelo ocupa la mitad de la pantalla (con el espacio optimizado) y la
+  otra mitad muestra el mapa centrado en los tokens del duelo. Es para diseñarlo juntos en la compu (de lo más largo de esta lista).
 - [x] (✅ mirada por el dueño el 2026-11-27 → pedidos en la cola: stats, derivados, resistencias elementales y «Habilidades + pasivas») **📜 Chequear la ficha lite** (dueño, 2026-11-24, a raíz de si Sigilo aparece como derivado de Destreza: en la ficha sí). Mirar en la
   ficha lite (el 📜 de un token o la F en el mapa) que estén los stats derivados, Sigilo incluido, y lo que falte o sobre.
 - [x] (✅ probado por el dueño el 2026-11-27, con «☠ Quién cae»: «está ok») **Probar «🏁 Finalizar combate» → 🔮 Simular** (2026-11-20): la ventana de siempre con el cartel «Simulación: no se guarda nada», sin Publicar,

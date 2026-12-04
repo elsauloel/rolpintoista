@@ -528,7 +528,7 @@ const CreepEditor = (() => {
     {nombre: 'A quién apunta', tags: ['a sí mismo', 'un enemigo', 'zona o área', 'aliados', 'terreno']},
     {nombre: 'Velocidad', tags: ['rápida', 'lenta']},
     {nombre: 'Rol', tags: ['melee', 'tanque', 'asalto', 'rango', 'mágico', 'apoyo', 'debuffer']},
-    {nombre: 'Raza', tags: ['cualquiera', 'humano', 'humanoide', 'bestia', 'planta', 'elemental', 'no-muerto', 'constructo', 'alienígena', 'demonio', 'interdimensional', 'adefesio']},
+    {nombre: 'Raza', tags: ['cualquiera', 'humano', 'humanoide', 'feérico', 'bestia', 'planta', 'elemental', 'no-muerto', 'constructo', 'alienígena', 'demonio', 'interdimensional', 'adefesio']},
     {nombre: 'Automatización', tags: ['toda automatizada', 'con parte a mano']},
     {nombre: 'Auditoría', tags: ['auditada', 'sin auditar']},
     {nombre: 'Rol en la batalla', tags: ['choque pesado', 'choque liviano', 'rango', 'hunter', 'debuffer', 'support', 'mago', 'misceláneas']},   // misceláneas (2026-10-27): las que no son de un rol (Excavar)   // (2026-10-21: docs/diseno-roles-creep.md)

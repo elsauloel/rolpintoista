@@ -841,7 +841,7 @@ const CreepCalculo = (() => {
      Copiado tal cual de gm-toolset/js/02 (tipoDeCreep, oroSugeridoCreep, trofeoDeCreep, dropsResumenCreep…): lo usan GM Tools y
      el «Ver» de un creep (comun/creep-lupa.js), también en el mapa. */
   // demonio, interdimensional y adefesio (dueño, 2026-10-11, con «Contra lo sobrenatural» de los arcos).
-  const TIPOS_CRIATURA = ['humano', 'humanoide', 'bestia', 'planta', 'elemental', 'constructo', 'no-muerto', 'alienígena', 'demonio', 'interdimensional', 'adefesio'];
+  const TIPOS_CRIATURA = ['humano', 'humanoide', 'feérico', 'bestia', 'planta', 'elemental', 'constructo', 'no-muerto', 'alienígena', 'demonio', 'interdimensional', 'adefesio'];
   const TIPOS_CON_ARMA_NATURAL = ['bestia', 'planta', 'elemental', 'alienígena', 'constructo', 'no-muerto', 'demonio', 'interdimensional', 'adefesio'];
   const TIPOITEM_LABEL = {
     arma_1m:'Arma de 1 mano', arma_2m:'Arma de 2 manos',
@@ -908,6 +908,7 @@ const CreepCalculo = (() => {
   const TIPO_AYUDA = {
     humano: 'Humanos+: humanos, elfos, enanos, especies alienígenas… Tienen idioma, economía y gobierno, y están conectados con la Federación Galáctica (saben que existe).',
     humanoide: 'Humanoides: goblins, kobolds, hombres cabra, ogros, trolls, gigantes… Tienen un idioma, pero son primitivos: solo comercian con la economía del lugar y no saben de la Federación Galáctica.',
+    'feérico': 'Feéricos: hadas, duendes… Criaturas mágicas que no se valen de la economía.',
   };
   const tipoNombre = t => TIPO_NOMBRE[t] || t;
   const tipoAyuda = t => TIPO_AYUDA[t] || '';
@@ -919,6 +920,7 @@ const CreepCalculo = (() => {
   function tipoOro(sc){
     const t = tipoDe(sc);
     if(t === 'humano' || t === 'humanoide') return t;
+    if(t === 'feérico') return 'humanoide';   // 🧚 poco oro: criaturas mágicas que no se valen de la economía (dueño, 2026-12-04)
     return sc.tipoCriatura === 'otros' && sc.dejaOro ? 'humano' : '';
   }
   function oroSugerido(sc){
@@ -1003,7 +1005,7 @@ const CreepCalculo = (() => {
     const delCinturon = (Array.isArray(sc.cinturon) ? sc.cinturon : []).filter(c => c && c.nombre && !azar.has(c.nombre) && c.nombre !== sc.municionAzar)
       .map(c => `${N(c.nombre, c)}${num(c.unidades) > 1 ? ` ×${fmt(num(c.unidades))}` : ''}`);
     if(delCinturon.length) partes.push(`${delCinturon.join(', ')} (en el cinturón: lo que use, lo suelta; lo que no, si el GM lo ofrece)`);
-    else if(['humano', 'humanoide'].includes(tipoDe(sc))) partes.push(`a veces un consumible, según su arquetipo (${arquetiposTxt(arquetipos(sc))})`);
+    else if(['humano', 'humanoide', 'feérico'].includes(tipoDe(sc))) partes.push(`a veces un consumible, según su arquetipo (${arquetiposTxt(arquetipos(sc))})`);
     return partes.length ? partes.join(' · ') : 'nada';
   }
 

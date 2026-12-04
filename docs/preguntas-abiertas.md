@@ -4592,3 +4592,8 @@ GM Tools, el «Ver» del creep y las etiquetas de la biblioteca). El valor guard
 qué son las hadas y el duende ladrón, y reclasificar los creeps base (bandidos, brujas, cultistas… hoy figuran como humanoides).
 **El oro, por detrás (dueño, 2026-12-04)**: cada tipo ya trae el oro que deja (Humanos+ completo, humanoides la mitad, los demás nada) y no se
 explica en ningún lado; en «otros…» el GM marca **«Deja oro»** (`sc.dejaOro`: el completo). `CreepCalculo.tipoOro` (lo usan el oro sugerido y el robo).
+**Más decisiones (dueño, 2026-12-04)**: el nombre queda «Humanos+» por ahora (con su explicación); **feérico** es un tipo nuevo (hadas, duendes:
+«criaturas mágicas que no se valen de la economía», dejan poco oro = la mitad, como los humanoides); los creeps base civilizados pasaron a
+Humanos+ (bandidos, ballesteros, cazadores, tramperos, brujas, druida, arquero silvano, acólitos, sacerdotes, cultista, vigía, guardián de sellos,
+minero poseído, zapador) y Duende ladrón, Hada rencorosa y Reina de las hadas oscuras a feérico. Los chamanes de las galerías y del viento
+siguen humanoides (tribales). Queda abierto solo el nombre definitivo.

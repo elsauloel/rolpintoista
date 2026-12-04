@@ -240,7 +240,7 @@ const CombateFin = (() => {
        guerrero, mago, tirador, trampero; si tiene más de uno, los pesos se promedian) y después un consumible de esa familia;
      · la munición va aparte, por el arma (abajo); la Cuerda y lo que lleve `sinBotin` no salen nunca.
      Se tira UNA sola vez por creep, como el oro (`rep.drops`): reabrir el reporte no lo cambia. Los números, acá abajo, en un solo lugar. */
-  const DROP_CHANCE = {humano: 0.60, humanoide: 0.45}, DROP_OTROS = 0;
+  const DROP_CHANCE = {humano: 0.60, humanoide: 0.45, 'feérico': 0.45}, DROP_OTROS = 0;
   const DROP_TIERS = ['Común', 'Buena Calidad', 'Raro', 'Excepcional', 'Legendario'];
   const DROP_TABLA = [   // % por calidad (Común, Buena, Rara, Excepcional, Legendaria) en los niveles 1 a 10; de ahí para arriba, la última
     [70, 25, 5, 0, 0], [62, 30, 7, 1, 0], [54, 33, 10, 3, 0], [46, 36, 13, 5, 0], [38, 38, 16, 7, 1],

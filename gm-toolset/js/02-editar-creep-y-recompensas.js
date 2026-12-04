@@ -211,7 +211,7 @@ function recompensasHtml(sc, o){
         <button type="button" class="addhab" data-dropsfijos-cat="${sc.id}" style="margin:0;white-space:nowrap" title="Abrir el catálogo y sumar ítems a sus drops fijos">📚 Del catálogo</button>
       </div>
     </div>
-    ${['humano', 'humanoide'].includes(CreepCalculo.tipoDe(sc)) ? (() => {
+    ${['humano', 'humanoide', 'feérico'].includes(CreepCalculo.tipoDe(sc)) ? (() => {
       const act = CreepCalculo.arquetipos(sc), manual = CreepCalculo.arquetiposManual(sc).length > 0, auto = CreepCalculo.arquetiposAuto(sc);
       return `<div class="mini-f" style="margin-top:8px"><label>Arquetipo: qué consumibles suelta más ${manual ? '(elegido a mano)' : '(automático, por sus datos)'}</label>
         <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px">${Object.entries(CreepCalculo.ARQUETIPOS).map(([k, t]) =>

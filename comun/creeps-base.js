@@ -243,10 +243,10 @@
     'Titán de granito': 'Núcleo de granito del titán', 'Golem de meteorito': 'Puño de meteorito', 'Centinela biomecánico': 'Núcleo de plasma del centinela',
     'Espectro del capataz': 'Jirón helado del capataz', 'Espíritu del bosque podrido': 'Raíz del bosque podrido', 'Wendigo del paso': 'Garra de wendigo',
   };
-  // Oro base: humanos 15/40/75/120/175 (5n²+10n); humanoides la mitad a múltiplos de 5; jefes el doble; el resto 0.
+  // Oro base: Humanos+ 15/40/75/120/175 (5n²+10n); humanoides y feéricos la mitad a múltiplos de 5; jefes el doble; el resto 0.
   function oroBase(tipo, n, jefe){
     const humano = 5 * n * n + 10 * n;
-    const v = tipo === 'humano' ? humano : tipo === 'humanoide' ? Math.floor(humano / 2 / 5 + 0.5) * 5 : 0;
+    const v = tipo === 'humano' ? humano : (tipo === 'humanoide' || tipo === 'feérico') ? Math.floor(humano / 2 / 5 + 0.5) * 5 : 0;
     return jefe ? v * 2 : v;
   }
   function recompensas(nombre, n, tipo, arma){
@@ -324,7 +324,7 @@
     at('Mordisco infectado', 'Si golpea, tirá 1d4: con 1 el objetivo queda Envenenado (a mano).', 'L'),
     [ta('Plaga en la galería', 'Chilla y llama a la manada: entran 2 ratas más este turno (a mano).', 2), 3],
     'Roedor enorme de las galerías, ataca en manada.');
-  cr('minas', 1, 'Minero poseído', 'brutal', 'humanoide', 'Pico oxidado',
+  cr('minas', 1, 'Minero poseído', 'brutal', 'humano', 'Pico oxidado',
     at('Picada', 'Golpe pesado de pico.', 'M'),
     [bu('Furia del filón', 'Se enfurece: +2 al daño 3 turnos.', 2, {dmg: 2}, 3), 3],
     'Un trabajador que ya no recuerda por qué sigue picando.');
@@ -363,7 +363,7 @@
     at('Embestida perforante', 'Ignora 2 de Defensa del objetivo (a mano).', 'M'),
     [zo('Temblor', 'Sacude el suelo: daño en flor de diámetro 5 (19 casillas) y los golpeados quedan Sentados (a mano).', 3, 'H'), 5],
     'Devora roca y todo lo que hay adentro.');
-  cr('minas', 4, 'Zapador demente', 'rango', 'humanoide', 'Detonador',
+  cr('minas', 4, 'Zapador demente', 'rango', 'humano', 'Detonador',
     at('Granada', 'Granada de mano.', 'M'),
     [tr('Campo minado', 'Siembra 3 minas en casillas cercanas: cada una hace {T} a quien la pise.', 4, 'M'), 6],
     'Perdió la razón (y varios dedos) entre las cargas.');
@@ -390,7 +390,7 @@
     at('Mordisco', 'Si hay otro lobo adyacente al objetivo, +2 al PdG (a mano).', 'L'),
     [bu('Aullido de manada', 'Aúlla: +2 al daño hasta el final de su turno.', 1, {dmg: 2}, 2), 4],
     'Caza en manada: solo es peligroso cuando no está solo.');
-  cr('bosque', 1, 'Duende ladrón', 'rapido', 'humanoide', 'Daga mellada',
+  cr('bosque', 1, 'Duende ladrón', 'rapido', 'feérico', 'Daga mellada',
     at('Puñalada por la espalda', 'Si flanquea al objetivo, +2 de daño (a mano).', 'L'),
     [ta('Manos largas', 'Roba un ítem del cinturón del objetivo (a mano) y se aleja 3 casillas.', 2), 4],
     'Pequeño, rápido y con muy pocos escrúpulos.');
@@ -403,7 +403,7 @@
     at('Embestida', 'Se mueve 3 casillas en línea recta y ataca con +2 de daño.', 'M'),
     [bu('Furia de jabalí', 'Ignora el dolor: +3 Defensa 2 turnos.', 2, {def: 3}, 2), 4],
     'Enorme, terco y siempre de mal humor.');
-  cr('bosque', 2, 'Arquero silvano', 'rango', 'humanoide', 'Arco largo',
+  cr('bosque', 2, 'Arquero silvano', 'rango', 'humano', 'Arco largo',
     at('Flecha certera', 'Daño de rango, +2 al PdG (a mano).', 'M'),
     [zo('Lluvia de flechas', 'Daño en flor de diámetro 3 (7 casillas) a distancia.', 3, 'H'), 5],
     'Guardián de los senderos que nadie vio nunca.');
@@ -416,7 +416,7 @@
     bu('Corteza', '+4 Defensa 2 turnos.', 1, {def: 4}, 2),
     [zo('Raíces estranguladoras', 'Raíces en flor de diámetro 3 (7 casillas): daño e Inmovilizados si fallan Fuerza (a mano).', 3, 'H'), 5],
     'Un árbol que se cansó de estar quieto.');
-  cr('bosque', 3, 'Bruja del pantano', 'mago', 'humanoide', 'Bastón de espinos',
+  cr('bosque', 3, 'Bruja del pantano', 'mago', 'humano', 'Bastón de espinos',
     at('Maldición de moho', 'Daño mágico; el objetivo queda Pajaritos 1 turno si falla Res.Mt (a mano).', 'M'),
     [zo('Caldero burbujeante', 'Niebla en flor de diámetro 5 (19 casillas): daño y Envenenado (a mano).', 3, 'H'), 5],
     'Vive en una choza que camina sobre patas de pollo (quizás).');
@@ -425,7 +425,7 @@
     [zo('Abrazo del oso', 'Agarra: daño enorme y el objetivo queda Inmovilizado hasta que se libere (a mano).', 3, 'H'), 5],
     'Se despertó demasiado temprano del invierno.');
 
-  cr('bosque', 4, 'Druida corrupto', 'apoyo', 'humanoide', 'Vara podrida',
+  cr('bosque', 4, 'Druida corrupto', 'apoyo', 'humano', 'Vara podrida',
     cu('Savia oscura', 'Se cura con savia corrompida (y a un aliado adyacente, a mano).', 1, 4),
     [zo('Plaga de langostas', 'Enjambre en flor de diámetro 5 (19 casillas): daño y −2 al PdG hasta su siguiente turno (a mano).', 3, 'H'), 5],
     'Protegía el bosque hasta que el bosque le respondió.');
@@ -446,7 +446,7 @@
     at('Mordiscos múltiples', 'Ataca con tres cabezas: tirá el daño 3 veces (a mano).', 'H'),
     [cu('Regeneración de cabezas', 'Le crece una cabeza nueva: se cura.', 2, 8), 5],
     'Cada cabeza cortada se convierte en dos enredaderas.');
-  cr('bosque', 5, 'Reina de las hadas oscuras', 'mago', 'humanoide', 'Cetro de escarcha',
+  cr('bosque', 5, 'Reina de las hadas oscuras', 'mago', 'feérico', 'Cetro de escarcha',
     at('Encanto helado', 'Daño mágico; el objetivo pierde 1 No2 (a mano).', 'H'),
     [zo('Baile de las sombras', 'Ilusión en flor de diámetro 5 (19 casillas): los golpeados atacan a un aliado si fallan Res.Mt (a mano).', 3, 'H'), 6],
     'Belleza cruel: el bosque baila cuando ella lo ordena.');
@@ -499,7 +499,7 @@
     at('Cornada', 'Empuja 1 casilla al objetivo (a mano).', 'L'),
     [bu('Salto de risco', 'Salta 4 casillas sobre obstáculos: +3 Evasión 1 turno.', 2, {eva: 3}, 1), 4],
     'Salta de roca en roca sin mirar dónde cae.');
-  cr('montañas', 1, 'Bandido de paso', 'brutal', 'humanoide', 'Espada de mercenario',
+  cr('montañas', 1, 'Bandido de paso', 'brutal', 'humano', 'Espada de mercenario',
     at('Tajo', 'Golpe de espada.', 'L'),
     [ta('¡La bolsa o la vida!', 'Intimida: un objetivo pierde 1 No2 si falla Res.Mt (a mano).', 2), 4],
     'Espera a los viajeros en el paso y cobra peaje.');
@@ -512,7 +512,7 @@
     at('Puñetazo helado', 'Ralentiza: el objetivo pierde 1 No2 (a mano).', 'M'),
     [zo('Avalancha', 'Arroja nieve en flor de diámetro 3 (7 casillas): daño y Sentados si fallan Fuerza (a mano).', 3, 'H'), 5],
     'Todavía no sabe cuánta fuerza tiene.');
-  cr('montañas', 2, 'Ballestero de ruta', 'rango', 'humanoide', 'Ballesta pesada',
+  cr('montañas', 2, 'Ballestero de ruta', 'rango', 'humano', 'Ballesta pesada',
     at('Virote pesado', 'Daño de rango.', 'M'),
     [at('Tiro de gracia', 'Ignora armadura ligera; +3 al daño si el objetivo tiene menos de la mitad de su HP (a mano).', 'H'), 5],
     'Guarda una torre de peaje y dispara antes de preguntar.');
@@ -561,7 +561,7 @@
     'La montaña misma, harta de que la escalen.');
 
   /* ================= TEMPLO ANTIGUO (influencia alienígena) ================= */
-  cr('templo', 1, 'Acólito atrofiado', 'apoyo', 'humanoide', 'Daga de meteorito',
+  cr('templo', 1, 'Acólito atrofiado', 'apoyo', 'humano', 'Daga de meteorito',
     at('Puñalada reptante', 'Daño con una daga de metal que no es de este mundo.', 'L'),
     [ta('Susurro estelar', 'Susurra: el objetivo tira Res.Mt; si falla, pierde 1 No2 (a mano).', 2), 4],
     'Sirvió al templo tanto tiempo que ya no es del todo humano.');
@@ -574,7 +574,7 @@
     [zo('Pulso de vacío', 'Onda alienígena: daño en flor de diámetro 3 (7 casillas).', 3, 'M'), 4],
     'Una estatua que aparece y desaparece entre las columnas.');
 
-  cr('templo', 2, 'Sacerdote susurrante', 'mago', 'humanoide', 'Bastón de antena',
+  cr('templo', 2, 'Sacerdote susurrante', 'mago', 'humano', 'Bastón de antena',
     at('Dardo mental', 'Daño mágico que ignora armadura (a mano).', 'M'),
     [zo('Coro de susurros', 'Susurros en flor de diámetro 5 (19 casillas): los golpeados tiran Res.Mt o quedan Pajaritos (a mano).', 3, 'H'), 5],
     'Escucha una voz en las paredes y la repite en voz alta.');
@@ -591,7 +591,7 @@
     at('Tentáculo atrapador', 'Agarra: Inmovilizado si falla Fuerza (a mano).', 'M'),
     [zo('Nube de tinta cósmica', 'Tinta en flor de diámetro 5 (19 casillas): daño y los golpeados no ven más allá de 1 casilla durante 2 turnos (a mano).', 3, 'H'), 5],
     'Flota en una cámara inundada de algo que no es agua.');
-  cr('templo', 3, 'Cultista de la Antena', 'apoyo', 'humanoide', 'Bastón-antena',
+  cr('templo', 3, 'Cultista de la Antena', 'apoyo', 'humano', 'Bastón-antena',
     bu('Sintonía', '+2 al daño para él (y sus aliados, a mano) hasta el final del turno.', 1, {dmg: 2}, 1),
     [cu('Transfusión estelar', 'Se cura con energía alienígena.', 2, 5), 5],
     'Cree que la antena del techo le habla. Tiene razón.');
@@ -621,7 +621,7 @@
     at('Golpe múltiple', 'Ataca con varias extremidades: tirá el daño 2 veces (a mano).', 'H'),
     [cu('Mutación', 'Se regenera y muta: se cura.', 2, 8), 5],
     'Lo que quedó de los cultistas después del ritual.');
-  cr('templo', 5, 'Sumo Sacerdote del Vacío', 'apoyo', 'humanoide', 'Cetro del Vacío',
+  cr('templo', 5, 'Sumo Sacerdote del Vacío', 'apoyo', 'humano', 'Cetro del Vacío',
     bu('Bendición del Vacío', '+4 Defensa y +3 al daño para él (y aliados, a mano) 2 turnos.', 1, {def: 4, dmg: 3}, 2),
     [zo('Ritual de invocación', 'Invoca 1d4 esporas alienígenas al combate (a mano) y daña a todos los cercanos.', 3, 'H'), 6],
     'El último que entendió el lenguaje del templo.');
@@ -655,11 +655,11 @@
     ta('Lengua pegajosa', 'Atrapa al objetivo: queda Rengo 2 turnos si falla Fuerza (a mano).', 1),
     [ta('Baba tóxica', 'Al golpearlo cuerpo a cuerpo, el atacante recibe 2 stacks de Veneno (a mano). Dura hasta su próximo turno.', 1), 3],
     'Colorido, gordo y muy poco simpático.');
-  cr('bosque', 2, 'Hada rencorosa', 'debuffer', 'humanoide', 'Aguja de zarza',
+  cr('bosque', 2, 'Hada rencorosa', 'debuffer', 'feérico', 'Aguja de zarza',
     ta('Polvo de picazón', 'Especial contra Res.Mt: el objetivo tira con -1 en todo 2 turnos (Maldición debilitante) (a mano).', 1),
     [ta('Sueño pesado', 'Especial contra Res.Mt: el objetivo queda Exhausto (1 No2 máx.) 1 turno (a mano).', 2), 4],
     'Diminuta, brillante y con memoria eterna para los agravios.');
-  cr('bosque', 3, 'Bruja de los pantanos', 'debuffer', 'humanoide', 'Cucharón de caldero',
+  cr('bosque', 3, 'Bruja de los pantanos', 'debuffer', 'humano', 'Cucharón de caldero',
     ta('Maldición extenuante', 'Especial contra Res.Mt: todas las acciones del objetivo cuestan +1 No2 durante 1 turno (a mano).', 2),
     [zo('Niebla venenosa', 'Nube en flor de diámetro 5 (19 casillas): daño y 3 stacks de Veneno a quien esté adentro en el Mantenimiento (a mano).', 3, 'M'), 5],
     'Vive en un caldero más grande que su casa.');
@@ -684,7 +684,7 @@
     ta('Canto confuso', 'Especial contra Res.Mt: Confusión 1 turno; antes de actuar, el objetivo tira 1d4 (1 la arpía elige el objetivo, 2 pierde la acción, 3 al azar, 4 normal) (a mano).', 2),
     [ta('Chillido', 'Grito en flor de diámetro 3 (7 casillas): los afectados quedan Pajaritos hasta el final de su próximo turno (a mano).', 2), 4],
     'Su voz es preciosa, y ese es el problema.');
-  cr('montañas', 4, 'Bruja de la nevada', 'debuffer', 'humanoide', 'Bastón de carámbano',
+  cr('montañas', 4, 'Bruja de la nevada', 'debuffer', 'humano', 'Bastón de carámbano',
     ta('Maldición debilitante', 'Especial contra Res.Mt: -1 a todas las tiradas del objetivo 2 turnos, acumulable (a mano).', 2),
     [zo('Tormenta de hielo', 'Granizo en flor de diámetro 5 (19 casillas): daño y los golpeados quedan Inmovilizados 1 turno si fallan Fuerza (a mano).', 3, 'H'), 5],
     'Camina sobre la nieve sin dejar huellas.');
@@ -701,7 +701,7 @@
     ta('Succión de energía', 'Especial contra Res.Mt: el objetivo pierde 1d4 SP y el parásito no se cura (a mano).', 1),
     [ta('Fiebre alienígena', 'Especial contra Res.Mt: el objetivo queda Cansado (pierde un tercio de sus No2 máx.) 2 turnos (a mano).', 2), 4],
     'Se alimenta de lo que los demás no saben que tienen.');
-  cr('templo', 3, 'Acólito telepático', 'debuffer', 'humanoide', 'Bastón de cristal',
+  cr('templo', 3, 'Acólito telepático', 'debuffer', 'humano', 'Bastón de cristal',
     ta('Intrusión mental', 'Especial contra Res.Mt: Confusión 1 turno; antes de actuar, el objetivo tira 1d4 (1 el acólito elige el objetivo, 2 pierde la acción, 3 al azar, 4 normal) (a mano).', 2),
     [ta('Silencio del templo', 'Especial contra Res.Mt: el objetivo no puede usar habilidades con SP 1 turno (a mano).', 3), 5],
     'Habla sin abrir la boca y escucha lo que no dijiste.');
@@ -848,11 +848,11 @@
 
 
   /* ================= TRAMPEROS Y SIGILOSOS (usan las mecánicas de trampas y sigilo) ================= */
-  cr('bosque', 2, 'Trampero silvano', 'rapido', 'humanoide', 'Cuchillo de desollar',
+  cr('bosque', 2, 'Trampero silvano', 'rapido', 'humano', 'Cuchillo de desollar',
     at('Puñalada de trampero', 'Un tajo rápido.', 'L'),
     [tr('Cepo de dientes', 'Deja un cepo de dientes en una casilla: {T} al que lo pise, que queda Rengo (a mano).', 2, 'M'), 4],
     'Vive de lo que cae en sus cepos, sean ciervos o viajeros.');
-  cr('bosque', 3, 'Cazador furtivo', 'rango', 'humanoide', 'Arco corto',
+  cr('bosque', 3, 'Cazador furtivo', 'rango', 'humano', 'Arco corto',
     at('Flecha desde el follaje', 'Flecha a distancia; +2 al daño si el objetivo no lo vio (a mano).', 'M'),
     [es('Entre el follaje', 'Se esconde entre el follaje y desaparece de la vista.', 2, 'Sigilo', 'buff', 0), 3],
     'Caza de noche y no deja huellas.');
@@ -860,15 +860,15 @@
     at('Virote con mecha', 'Un virote con un cartucho atado.', 'M'),
     [tr('Mina de mecha', 'Entierra una mina con mecha lenta: al pisarla explota con {T} en flor de diámetro 3 (7 casillas).', 3, 'H'), 5],
     'El mejor amigo de los derrumbes.');
-  cr('montañas', 3, 'Cazador de las cumbres', 'rapido', 'humanoide', 'Lanza corta',
+  cr('montañas', 3, 'Cazador de las cumbres', 'rapido', 'humano', 'Lanza corta',
     at('Lanzazo', 'Una estocada rápida.', 'M'),
     [tr('Foso con estacas', 'Cava un foso tapado con nieve: {T} de caída al que lo pise (a mano).', 3, 'H'), 5],
     'Nunca persigue: espera a que la presa caiga sola.');
-  cr('templo', 2, 'Vigía sombrío', 'rapido', 'humanoide', 'Daga de meteorito',
+  cr('templo', 2, 'Vigía sombrío', 'rapido', 'humano', 'Daga de meteorito',
     at('Corte silencioso', 'Un tajo desde las sombras.', 'L'),
     [es('Sombras del templo', 'Se funde con las sombras del templo y desaparece de la vista.', 2, 'Sigilo', 'buff', 0), 3],
     'Se mueve sin hacer ruido entre las ruinas.');
-  cr('templo', 4, 'Guardián de sellos', 'mago', 'humanoide', 'Bastón de runas',
+  cr('templo', 4, 'Guardián de sellos', 'mago', 'humano', 'Bastón de runas',
     at('Chispa del sello', 'Un chispazo rúnico.', 'M'),
     [tr('Sello explosivo', 'Graba un sello en el piso: al pisarlo explota en flor de diámetro 3 (7 casillas) con {T} mágico.', 3, 'H'), 5],
     'Protege lo que nadie quiere ya.');

@@ -13851,9 +13851,11 @@ grupo('💨 Zona con duelo por token: caminar adentro no la dispara, entrar desd
     const m08 = await (await fetch('../vtt-hexgrid/js/08-mover-trampas-y-zonas.js', {cache: 'no-store'})).text();
     cierto(/!desdeMantenimiento && !soloAlEmpezar && !e\.porPaso && typeof zonaEsDueloPara === 'function' && zonaEsDueloPara\(el, t\) && !ZonaDetalle\.entraDesdeAfuera\(cs, desde\)\) return;/.test(m08));
   });
-  prueba('🙈 un jugador escondido en la zona de un creep no va al cuadro del duelo (lo vería el GM): va por el cartel, en su pantalla (prueba 14, 2026-12-04)', async () => {
+  prueba('🙈 un jugador escondido en la zona de un creep (o de un aliado, P449 b) no va al cuadro del duelo (lo vería el GM): va por el cartel, en su pantalla (prueba 14, 2026-12-04)', async () => {
     const [m08, m112] = await Promise.all(['../vtt-hexgrid/js/08-mover-trampas-y-zonas.js', '../vtt-hexgrid/js/112-zona-duelo.js'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
-    cierto(/function zonaDueloEscondido\(el, t\)\{\s*return !!\(el && t && el\.zonaCasteadorTipo !== 'pj' && typeof zonaOcultaDe === 'function' && zonaOcultaDe\(t\)\);/.test(m112), 'la regla');
+    // (P449 b, 2026-12-04: también la zona de un jugador, un aliado del escondido)
+    cierto(/function zonaDueloEscondido\(el, t\)\{\s*return !!\(el && t && typeof zonaOcultaDe === 'function' && zonaOcultaDe\(t\)\);/.test(m112), 'la regla');
+    cierto(/const escondidoDeRival = typeof zonaOcultaDe === 'function' && !!zonaOcultaDe\(t\);/.test(m08), 'el daño con dados, en la pantalla del escondido (cualquier zona)');
     cierto(/if\(zonaDueloEscondido\(el, t\)\) return;/.test(m112), 'fuera de la tanda del duelo');
     cierto((m08.match(/zonaEsDueloPara\(el, t\)/g) || []).length === 3 && !/zonaEsDuelo\(el\)\)\{ zonaDueloPedir/.test(m08), 'el motor de zonas pregunta por token');
     cierto(/if\(conDuelo && !\(typeof zonaDueloEscondido === 'function' && zonaDueloEscondido\(el, t\)\)\) return;/.test(m08), 'la nube recién puesta: el escondido, por el cartel');

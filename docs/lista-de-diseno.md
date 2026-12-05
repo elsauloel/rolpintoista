@@ -52,8 +52,13 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   - **Mantenerla invocada no cuesta nada.** **Activar su turno cuesta 1 No2 del summoner**; después, en su turno, la criatura usa **sus propios
     No2**. **El SP lo pone el summoner**: las habilidades de una invocación que cuestan SP gastan el SP de quien la invocó. (Hoy, programado distinto:
     una invocación no paga nada para jugar su turno y sus habilidades solo cuestan No2 propios: `comun/inv-habilidades.js`.)
-  **Falta decidir:** ¿máximo de criaturas a la vez?; P443 (¿el Especial del summoner o un número propio?); ajustar los números del diagrama viejo a la
-  escala de hoy (creeps de nivel 1). Después, las habilidades de a una, empezando por Flor Deku (propuesta de Claude).
+  - **Las que duran para siempre cuestan 1 SP mantenerlas** (dueño, 2026-12-05; a confirmar si es por turno del summoner).
+  - **Sin máximo de criaturas a la vez.**
+  - **P443 resuelta:** los Elementales y la Transformación usan **el Especial del summoner** (la Inteligencia vieja se descarta).
+  - **Los números se adaptan:** cada criatura lleva sus stats (F, C, D, A, Especial) y de ahí salen sus propios números (vida, No2, defensas),
+    con las mismas cuentas que un creep de hoy; no se copian la vida ni los No2 del diagrama viejo.
+  **Falta decidir:** si el summoner no tiene No2 para activar el turno de una criatura; si los Elementales también cuestan 1 No2 por turno.
+  Después, las habilidades de a una, empezando por Flor Deku (propuesta de Claude).
 - [ ] **➕ Repensar el menú «Nueva habilidad» (+ Habilidad)** (dueño, 2026-11-30: «este menú tampoco me termina de cerrar, para sumar una
   habilidad; cuando terminemos con este laburo lo elaboraría un poco más»): hoy son tres botones arriba (Habilidad custom / 🧩 Pool custom /
   🐾 De creep) y abajo uno por clase. Se retoma **después de programar lo de las clases** (el ítem de arriba).

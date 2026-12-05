@@ -4456,7 +4456,7 @@ No2**. **Dura** el resto del turno; al empezar cada turno del mago, **1 SP para 
 mago cae. **Recuperarla:** quien la quiera agarrar, **PdG contra el Especial del mago** para atraparla y **Fuerza contra el Especial del mago** para
 arrancarla, sin No2. (2026-12-01, dueño: «el especial del mago es su efecto especial» → el **Ef.Esp** del mago.) Se programa por etapas (cola).
 
-### P443 — 🐾 Summoner: la «Inteligencia» del diagrama viejo y el Especial de hoy (2026-12-02, Claude, al adaptar las skills del Summoner)
+### ✅ P443 — 🐾 Summoner: la «Inteligencia» del diagrama viejo y el Especial de hoy (2026-12-02, Claude, al adaptar las skills del Summoner)
 
 El diagrama del Summoner es del sistema viejo, donde **Inteligencia** (la «I» de las fichas) y **Especial** eran dos cosas distintas; hoy son una sola
 (el Especial). Dueño, 2026-12-02: «en el sistema viejo, inteligencia es lo que hoy llamamos especial… hay que hacer una adaptación ahí».
@@ -4466,6 +4466,8 @@ El diagrama del Summoner es del sistema viejo, donde **Inteligencia** (la «I» 
   Especial del summoner**, y entre paréntesis la Inteligencia del diagrama (7, 5 y 9).
 **Para decidir:** en esos tres casos, ¿usan el Especial del summoner o el número de la vieja Inteligencia (7 / 5 / 9)? Y si es el del summoner, ¿la
 Inteligencia vieja se traduce en otra cosa (un bono, más armamento natural) o se descarta?
+**✅ Decidido (dueño, 2026-12-05):** el Creep, los Elementales y la Transformación usan **el Especial del summoner**; la Inteligencia vieja se
+descarta. Los demás números se adaptan: cada criatura tiene sus stats y de ahí salen sus números, como un creep de hoy (ver `docs/lista-de-diseno.md`, Summoner).
 
 ### ✅ P444 — 🎲 Repetir una tirada que se cargó a mano con un número (2026-12-03, Claude, al probar el cuadro que espera)
 

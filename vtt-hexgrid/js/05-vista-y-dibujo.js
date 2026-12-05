@@ -851,6 +851,16 @@ function dibujarLienzo(){
     nieblaDescubierta.forEach(k => { if(nieblaVista.has(k) || nieblaEnteros.has(k)) return; const c = nbUnpack(k); if(dentro(c)) grises.push(c); });
     nieblaVista.forEach(k => { const c = nbUnpack(k); if(dentro(c)) abiertas.push(c); });
     nieblaEnteros.forEach(k => { const c = nbUnpack(k); if(dentro(c)) abiertas.push(c); });   // 👁 un Sólido que se ve entero
+    // 🌫 Lo que se está tapando de a poco todavía es un agujero en la negra; encima se pinta la mezcla de gris a negro (js/150).
+    const nsFx = typeof nieblaSuaveRevisar === 'function' ? nieblaSuaveRevisar() : null;
+    const cerrando = [], abriendo = [];
+    if(nsFx){ const ahora = performance.now(); nsFx.forEach((f, k) => {
+      if(nieblaVista.has(k) || nieblaEnteros.has(k)) return;
+      const c = nbUnpack(k); if(!dentro(c)) return;
+      const kk = nieblaSuaveK(k, f, ahora);
+      if(f.abre){ if(kk < 1) abriendo.push([c, kk]); }
+      else if(!nieblaDescubierta.has(k)){ cerrando.push([c, kk]); grises.push(c); }
+    }); }
     const trazarLista = lista => lista.forEach(c => { const p = hexCentro(c.col, c.fila); trazarHex(p.x, p.y); });
     // Negra: todo el cuadro menos las casillas descubiertas o a la vista.
     ctx.beginPath();
@@ -859,14 +869,28 @@ function dibujarLienzo(){
     ctx.globalAlpha = alfaNegra;
     ctx.fillStyle = '#000';
     ctx.fill('evenodd');
-    // Gris: lo ya descubierto que ahora no se ve.
-    if(grises.length){
+    // Gris: lo ya descubierto que ahora no se ve (lo que se está cerrando, con su propia mezcla abajo).
+    const cerr = new Set(cerrando.map(([c]) => c));
+    const grisesQuietos = cerrando.length ? grises.filter(c => !cerr.has(c)) : grises;
+    if(grisesQuietos.length){
       ctx.beginPath();
-      trazarLista(grises);
+      trazarLista(grisesQuietos);
       ctx.globalAlpha = alfaGris;
       ctx.fillStyle = 'rgb(58,60,70)';
       ctx.fill();
     }
+    // 🌫 Las que se cierran: del gris al negro. Las que se abren: el negro que se va disipando (js/150).
+    cerrando.forEach(([c, kk]) => {
+      const p = hexCentro(c.col, c.fila);
+      ctx.beginPath(); trazarHex(p.x, p.y);
+      ctx.globalAlpha = alfaGris * (1 - kk); ctx.fillStyle = 'rgb(58,60,70)'; ctx.fill();
+      ctx.globalAlpha = alfaNegra * kk; ctx.fillStyle = '#000'; ctx.fill();
+    });
+    abriendo.forEach(([c, kk]) => {
+      const p = hexCentro(c.col, c.fila);
+      ctx.beginPath(); trazarHex(p.x, p.y);
+      ctx.globalAlpha = alfaNegra * (1 - kk); ctx.fillStyle = '#000'; ctx.fill();
+    });
     ctx.globalAlpha = 1;
   };
   if(nieblaActiva && !nieblaAplica()) pintarNiebla();

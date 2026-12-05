@@ -1427,6 +1427,11 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   elemental (`escudoDibujarUno`, js/106) pasan los que dibujaron en el cuadro; el que estaba y ya no (lo sacaron, se rompió, se le fue el estado) sigue
   ~1 s apagándose y abriéndose. No si el token dejó de verse ni al cambiar de mapa. Probado en «Prueba · General» (en la pantalla del GM, sin escribir
   en la partida: los elementos y las auras de prueba eran locales).
+- **🌫 La niebla de guerra se abre y se cierra suave** (2026-12-05, dueño: «hacelo y mostrame un videito»; `js/150-niebla-suave.js`): `pintarNiebla`
+  (js/05) llama a `nieblaSuaveRevisar()`, que compara lo descubierto (`nieblaDescubierta`) con el cuadro anterior: la casilla que se destapa (el pincel
+  🌫 del GM, lo que destapan los tokens al caminar) se aclara en ~0,9 s y la que se tapa (el pincel en Tapar, «Reiniciar (tapar todo)») pasa del gris al
+  negro, cada una con un desfase propio (`nieblaSuaveK`, hasta 0,35 s). Lo que se está tapando sigue siendo un agujero de la negra mientras dura. No
+  anima la primera foto del mapa (`nieblaSuaveBase`, desde `escucharNiebla` de js/03) ni al cambiar de mapa, ni con «Menos animaciones». Solo dibujo.
   Cae sin volver: sale después del fogonazo y al aceptar viaja la cámara. Vuelve: `caidaSalvado` devuelve -1 y la animación del token queda en pausa
   (`t0 = Infinity`) hasta el «Aceptar»; ahí «…pero te salvaste» + el nombre (Ankh de Reencarnación, El Pacto, Llama de Fénix, Revive) y
   `resuFxSoltar(a, ms)` la arranca. Los avisos esperan hasta 40 s (`resuFxAvisoEspera`, js/123).

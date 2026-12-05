@@ -722,6 +722,7 @@ function nieblaProgramarGuardado(){
 }
 
 function escucharNiebla(){
+  let primeraFoto = true;   // 🌫 la primera foto de este mapa no se anima (js/150)
   cortarNiebla = fbDb.doc(fbRutaCampana(rutaMapaEstado('niebla'))).onSnapshot(doc => {
     const d = doc.exists ? doc.data() : {};
     nieblaActiva = d.activa === true;
@@ -735,6 +736,8 @@ function escucharNiebla(){
       sigiloFantasmas.clear();
       sigiloUltimaVista.clear();
     }
+    if(primeraFoto && typeof nieblaSuaveBase === 'function') nieblaSuaveBase();
+    primeraFoto = false;
     nieblaFirma = '';
     renderNiebla();
     pedirDibujo();

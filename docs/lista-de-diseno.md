@@ -46,6 +46,14 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   las tiradas que van con Especial, es muy probable que las invocaciones la compartan con el caster; pero la Defensa, por ejemplo, la tienen
   propia». Hoy (P343) una invocación resiste una trampa, una zona, etc. con **sus** números (Res.Mt, Res.Esp…); al definirlo, revisar qué stats
   salen del que la invocó (`InvCalculo.statValor`, `statYEstadosDe` en vtt-hexgrid/js/08) y cuáles son suyos.
+  **Reglas generales decididas (dueño, 2026-12-05):**
+  - **Las criaturas vienen armadas con la habilidad**: al comprarla, la invocación aparece cargada en la ficha con sus números (y se puede cambiar).
+  - **La duración depende de cada habilidad**: algunas quedan para siempre (el Creep) y otras duran N turnos y explotan (los Elementales).
+  - **Mantenerla invocada no cuesta nada.** **Activar su turno cuesta 1 No2 del summoner**; después, en su turno, la criatura usa **sus propios
+    No2**. **El SP lo pone el summoner**: las habilidades de una invocación que cuestan SP gastan el SP de quien la invocó. (Hoy, programado distinto:
+    una invocación no paga nada para jugar su turno y sus habilidades solo cuestan No2 propios: `comun/inv-habilidades.js`.)
+  **Falta decidir:** ¿máximo de criaturas a la vez?; P443 (¿el Especial del summoner o un número propio?); ajustar los números del diagrama viejo a la
+  escala de hoy (creeps de nivel 1). Después, las habilidades de a una, empezando por Flor Deku (propuesta de Claude).
 - [ ] **➕ Repensar el menú «Nueva habilidad» (+ Habilidad)** (dueño, 2026-11-30: «este menú tampoco me termina de cerrar, para sumar una
   habilidad; cuando terminemos con este laburo lo elaboraría un poco más»): hoy son tres botones arriba (Habilidad custom / 🧩 Pool custom /
   🐾 De creep) y abajo uno por clase. Se retoma **después de programar lo de las clases** (el ítem de arriba).

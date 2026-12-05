@@ -77,8 +77,9 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     Provocado (el estado que ya existe).
   - 🌿 **Enredadera** (dueño, 2026-12-05): 5 SP; **dura 3 turnos**; una zona de **5 casillas pegadas** que dibuja el summoner (elige la forma).
     **Atrapa al entrar y a quien empieza su turno adentro**: el Especial del summoner contra la Fuerza del rival; si gana, **Inmovilizado hasta que se
-    suelte** (quizás 2 turnos: a confirmar). **Aunque zafe, cada paso sobre la enredadera cuesta 2 No2.** **Sin fuego amigo** (no atrapa ni cobra a
-    los aliados). **Se destruye con fuego.** **Animación** (dueño): crece de un hexágono al siguiente siguiendo el trazo que hizo quien la lanzó (como
+    suelte**: en cada turno suyo tira Fuerza contra el Especial del summoner para zafar; como máximo 2 turnos aunque no gane. **Aunque zafe, cada paso sobre la enredadera cuesta 2 No2.** **Sin fuego amigo** (no atrapa ni cobra a
+    los aliados). **Se destruye con fuego, y el fuego se esparce por toda la enredadera**: con una animación que la va invadiendo hexágono a
+    hexágono, lenta al principio y cada vez un poco más rápida (dueño, 2026-12-05). **Animación** (dueño): crece de un hexágono al siguiente siguiendo el trazo que hizo quien la lanzó (como
     la lava: `zonaApareceK` con `camino`, js/50) y al irse decrece (js/149). **Referencias** (Claude, 2026-12-05): Entangle de Baldur's Gate 3
     (brotan del suelo, terreno difícil, atrapa; se libera con Fuerza o con ayuda de un aliado: bg3.wiki/wiki/Entangle), Entangling Roots de Malfurion
     en Heroes of the Storm (raíces que salen en ráfaga y se cierran sobre el blanco) y las raíces animadas de God of War (2018). Idea de dibujo: brotes

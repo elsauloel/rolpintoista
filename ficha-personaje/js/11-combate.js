@@ -533,7 +533,25 @@ function showReminder(avisos){
 $('#reminder-ok').onclick = () => $('#scrim-reminder').classList.remove('open');
 $('#reminder-x').onclick = () => $('#scrim-reminder').classList.remove('open');
 $('#scrim-reminder').addEventListener('mousedown', e => { if(e.target.id==='scrim-reminder') $('#scrim-reminder').classList.remove('open'); });
-$('#muerte-cerrar').onclick = () => $('#scrim-muerte').classList.remove('open');
+// 💀 «TE RE KBIÓ» sin botón (2026-12-05, dueño: lo mismo que en el mapa, js/148): dura MUERTE_KBIO_MS con una barrita que se vacía y se cierra
+// solo; Enter, Esc o un clic afuera lo adelantan.
+const MUERTE_KBIO_MS = 4000;
+let muerteReloj = 0;
+function muerteCerrar(){
+  clearTimeout(muerteReloj); muerteReloj = 0;
+  document.removeEventListener('keydown', muerteTecla, true);
+  $('#scrim-muerte').classList.remove('open');
+}
+function muerteTecla(e){ if(e.key === 'Enter' || e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); muerteCerrar(); } }
+function muerteAbrir(){
+  $('#scrim-muerte').classList.add('open');
+  clearTimeout(muerteReloj);
+  muerteReloj = setTimeout(muerteCerrar, MUERTE_KBIO_MS);
+  document.removeEventListener('keydown', muerteTecla, true);
+  document.addEventListener('keydown', muerteTecla, true);
+  const barra = $('#muerte-barra > div');
+  if(barra && barra.animate) barra.animate([{transform: 'scaleX(1)'}, {transform: 'scaleX(0)'}], {duration: MUERTE_KBIO_MS, easing: 'linear', fill: 'forwards'});
+}
 let revivirModo = 'pct';
 function calcularHpRevivir(){ return FichaAcciones.hpRevivir(S, revivirModo, $('#f-revivir-pct').value, $('#f-revivir-valor').value); }   // comun/ficha-acciones.js (A6b)
 function actualizarRevivirUI(){
@@ -575,7 +593,7 @@ $('#revivir-confirmar').onclick = () => {
 $('#revivir-cancel').onclick = () => $('#scrim-revivir').classList.remove('open');
 $('#revivir-x').onclick = () => $('#scrim-revivir').classList.remove('open');
 $('#scrim-revivir').addEventListener('mousedown', e => { if(e.target.id==='scrim-revivir') $('#scrim-revivir').classList.remove('open'); });
-$('#scrim-muerte').addEventListener('mousedown', e => { if(e.target.id==='scrim-muerte') $('#scrim-muerte').classList.remove('open'); });
+$('#scrim-muerte').addEventListener('mousedown', e => { if(e.target.id==='scrim-muerte') muerteCerrar(); });
 $('#view-x').onclick = () => $('#scrim-view').classList.remove('open');
 $('#comparar-x').onclick = () => $('#scrim-comparar').classList.remove('open');
 $('#scrim-comparar').addEventListener('mousedown', e => { if(e.target.id==='scrim-comparar') $('#scrim-comparar').classList.remove('open'); });

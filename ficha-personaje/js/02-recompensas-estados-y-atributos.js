@@ -259,7 +259,7 @@ function revisarMuerte(){
     if(puede && txtC){ toast(txtC); try{ mesaLinea(txtC, 'recordatorio'); }catch(e){} }
   }
   // ☥ (2026-11-20) Con más de una forma de volver no revive solo: en vez del cartel de «caíste», la pregunta de con qué vuelve.
-  if(r.cayo){ if(FichaAcciones.volverPendiente(S).length > 1) preguntarVolver(); else $('#scrim-muerte').classList.add('open'); }
+  if(r.cayo){ if(FichaAcciones.volverPendiente(S).length > 1) preguntarVolver(); else muerteAbrir(); }
   renderOverlayMuerte();
 }
 // ☠ Las invocaciones que cayeron y perdieron estados (FichaAcciones.revisarMuerte → Combatiente.caerInvLimpio): toast y línea en la Mesa, como el personaje.

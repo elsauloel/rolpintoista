@@ -745,3 +745,7 @@ elegir otra clase), para no dejarlo pegado la próxima vez que se abre.
   negativo se guarda 0 y, al terminar de editar (`change`), el recuadro queda en 0 con el aviso de GM Tools (`Combatiente.vidaNoBajaDe0`).
 - **😵 El Mareo de invocación en la tarjeta** (2026-11-30, P332, P430): mientras la invocación lo tenga, `invMareoBarHtml` (js/04) pone una franja arriba
   de su tarjeta con la explicación breve (`EstadoCorto.texto`); se va sola cuando el mapa le saca el estado (P327). Los demás estados siguen en «✎ Editar».
+
+- **💀 «TE RE KBIÓ» sin botón** (2026-12-05, dueño: lo mismo que en el mapa, `vtt-hexgrid/js/148-caida-fx.js`): el cartel `#scrim-muerte` ya no tiene
+  «Cerrar»; `muerteAbrir()` (js/11, desde js/02 al caer) lo muestra con una barrita que se vacía (`#muerte-barra`) y `muerteCerrar()` lo cierra solo a
+  los `MUERTE_KBIO_MS` (4 s); Enter, Esc o un clic afuera lo adelantan. Probado con clics (J1).

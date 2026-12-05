@@ -2685,3 +2685,11 @@ versión parecida en más de una, es candidato a juntar.
   aviso en GM Tools (creep) y en la ficha suelta (invocación, P329).
 
 - **🐢 Menos animaciones** (2026-12-04): `menosAnimaciones()` vive en `menu-sitio.js` (interruptor del ☰, guardado en esta compu como `rolMenosAnimaciones`, o «reducir movimiento» de la compu). Todo lo que hoy mire `prefers-reduced-motion` desde JS usa esa función, no `matchMedia`; las reglas `@media (prefers-reduced-motion: reduce)` de CSS se copian solas cuando está prendido. El mapa, además, redibuja lo que se mueve solo cada 120 ms (`MENOS_ANIM_MS`, vtt-hexgrid/js/05).
+
+- **🎲 El dado del Arma elemental se edita** (2026-12-05, dueño: un jugador quiso subirla de nivel y no había ruta): campo `armaDado` de la habilidad
+  (p. ej. '2d6'; sin campo = `Combatiente.ARMA_DADO_BASE` '1d6'). `combatiente.js`: `armaDadoNorm(v)` (NdK±F, o '' si no vale), `armaDadoDe(h)`,
+  `esArmaElementalHab(h)` (jugador o creep), `conArmaDado(duelo, dado)` (pone `golpeDado` en los efectos de arma elemental del duelo de la variante),
+  `conDadoTxt(txt, dado)` (cambia el «+1d6 …» del texto). El `golpeDado` viaja en el spec (`efectoDeEjecucion`, `Duelo.limpiarSpec`,
+  `EstadosAplicar.limpiarSpec`) y `ajustarPreset` lo escribe en el `golpe` del estado. Lo usan `FichaAcciones` (ejecutarHabilidad) y
+  `CreepAcciones.conVariante`. Se edita en el paso «Ejecución» de la ficha (`ficha-editor.js`, «🎲 Daño que suma cada golpe con el arma encantada») y del
+  editor de habilidades de creep (`creep-editor.js`, `data-hc="armadado"`). En `pruebas.html`.

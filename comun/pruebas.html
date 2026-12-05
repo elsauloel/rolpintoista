@@ -52,15 +52,15 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
-<script src="combatiente.js?v=20261204robo2"></script>
+<script src="combatiente.js?v=20261205dado"></script>
 <script src="creep-calculo.js?v=20261204feerico"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
-<script src="creep-acciones.js?v=20261129nubes"></script>
+<script src="creep-acciones.js?v=20261205dado"></script>
 <script src="creep-duelo.js"></script>
 <script src="ficha-calculo.js?v=20261203p448"></script>
 <script src="ficha-combate.js?v=20261129ataqhab"></script>
 <script src="estados-presets.js?v=20261201zf"></script>
-<script src="estados-aplicar.js?v=20261204botin"></script>
+<script src="estados-aplicar.js?v=20261205dado"></script>
 <script src="estado-corto.js?v=20261201h"></script>
 <script src="recibidos.js?v=20261201ze"></script>
 <script src="dar-jugador.js?v=20261202encant3"></script>
@@ -70,7 +70,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-item.js?v=20261201zd"></script>
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
-<script src="plantillas.js"></script>
+<script src="plantillas.js?v=20261205dado"></script>
 <script src="catalogo.js?v=20261204molotov3"></script>
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
@@ -85,7 +85,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261127unico2"></script>
-<script src="ficha-acciones.js?v=20261204volver"></script>
+<script src="ficha-acciones.js?v=20261205dado"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261128sinmarca"></script>
 <script src="estado-preguntas.js"></script>
@@ -116,18 +116,18 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js"></script>
-<script src="duelo.js?v=20261204tira2"></script>
+<script src="duelo.js?v=20261205dado"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=20261130clase5"></script>
-<script src="ficha-editor.js"></script>
+<script src="ficha-editor.js?v=20261205dado"></script>
 <script src="capas.js"></script>
 <script src="creep-lupa.js?v=20261204humanos"></script>
 <script src="escapados.js"></script>
 <script src="combate-fin.js"></script>
 <script src="grupo-botin.js?v=20261202piedra"></script>
 <script src="aviso-propuestas.js"></script>
-<script src="creep-editor.js"></script>
+<script src="creep-editor.js?v=20261205dado"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261202copias"></script>
 <script src="skills-clase.js?v=20261204robo"></script>
@@ -138,7 +138,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="skills-creep-base.js?v=20261204robo2"></script>
 <script src="creeps-esenciales.js?v=20261203p448"></script>
 <script src="director.js?v=20261203director"></script>
-<script src="biblioteca.js?v=20261204humanos2"></script>
+<script src="biblioteca.js?v=20261205dado"></script>
 <script src="editar-item.js"></script>
 <script src="asistente-personaje.js"></script>
 <script src="buscar-estados.js"></script>
@@ -2532,6 +2532,29 @@ prueba('🎰 Arma elemental al azar o eligiendo (2026-11-01): creep 1 SP / 2 SP 
     [1, 3, '{"sp":1,"cd":1}', 1, '{"sp":1,"cd":1}', true,
       true, '2', 1, true, 1, 0, 6, -1]);
 });
+prueba('🎲 El dado del Arma elemental se edita (2026-12-05): 2d6 viaja de la habilidad al estado, en creeps y personajes, y los textos lo dicen', () => {
+  const N = Combatiente.armaDadoNorm;
+  const hc = {nombre: 'Arma elemental', armaDado: '2d6', variantes: Combatiente.armaElementalVariantes(), duelo: Combatiente.armaElementalDuelo('Arma ígnea')};
+  const vHielo = hc.variantes.find(v => v.clave === 'hielo');
+  const dv = CreepAcciones.conVariante(hc, vHielo).duelo, dvBase = CreepAcciones.conVariante({...hc, armaDado: undefined}, vHielo).duelo;
+  const ef = Combatiente.efectoDeEjecucion(dv.efectos[0]);
+  const spec = {...ef.spec, nombre: Combatiente.nombreArmaElemental('Arma helada', 'Daga'), armaDe: {id: 'dg', nombre: 'Daga'}};
+  const limpio = EstadosAplicar.limpiarSpec(spec), creep = EstadosAplicar.componer(spec);
+  const pj = FichaAcciones.estadoDeSpec(JSON.parse(JSON.stringify(limpio)), estadosPresetFicha());
+  const golpe = Combatiente.armaElementalDelGolpe([pj], null, {id: 'dg', nombre: 'Daga'});
+  const sinDado = EstadosAplicar.componer({nombre: 'Arma helada'});
+  const sup = CLASES_SKILLS.find(c => c.id === 'support').habilidades.find(x => x.id === 'support-arma-elemental');
+  igual([N('2d6'), N(' 1D8 + 1 '), N('d6'), N('10d6'), N('2d6+12'), N('hola'), Combatiente.armaDadoDe({}), Combatiente.armaDadoDe({armaDado: '3d4'}),
+      Combatiente.esArmaElementalHab(hc), Combatiente.esArmaElementalHab(sup), Combatiente.esArmaElementalHab({nombre: 'Sanar'}), Combatiente.esArmaElementalHab({habClaseId: 'support-arma-elemental'}),
+      dv.efectos[0].golpeDado, dvBase.efectos[0].golpeDado, ef.spec.golpeDado, limpio.golpeDado,
+      creep.golpe.efectos[0].dado, pj.golpe.efectos[0].dado, golpe && golpe.corto, sinDado.golpe.efectos[0].dado,
+      Combatiente.conDadoTxt('suma +1d6 de daño de ese elemento', '2d6'), Combatiente.conDadoTxt('+1d6 de fuego ×1,5', '1d8+1'), Combatiente.conDadoTxt('+2d6 de hielo', '1d6')],
+    ['2d6', '1d8+1', '', '', '', '', '1d6', '3d4',
+      true, true, false, true,
+      '2d6', undefined, '2d6', '2d6',
+      '2d6', '2d6', '❄2d6 hielo', '1d6',
+      'suma +2d6 de daño de ese elemento', '+1d8+1 de fuego ×1,5', '+1d6 de hielo']);
+});
 prueba('🔥 Arma elemental en UN arma (2026-11-04): el nombre con el arma, el preset por su base, solo suma con esa arma, y las viejas valen para todas', () => {
   const nom = Combatiente.nombreArmaElemental('Arma ígnea', 'Lanza corta');
   const base = Combatiente.baseNombreEstado(nom), pre = EstadosAplicar.presetPorNombre(nom);
@@ -3499,7 +3522,7 @@ prueba('🔁 Ningún archivo del mapa, la ficha, GM Tools ni el generador de tie
 prueba('🩸 GM Tools: la vida de un creep no baja de 0 (P292, 2026-11-24): «Daño» 999, el recuadro con −50 y un creep guardado en negativo', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js');
-  const ca = await leer('comun/creep-acciones.js?v=20261129nubes'), cd = await leer('comun/creep-duelo.js');
+  const ca = await leer('comun/creep-acciones.js?v=20261205dado'), cd = await leer('comun/creep-duelo.js');
   const trozo = (txt, ini, fin) => txt.slice(txt.indexOf(ini), txt.indexOf(fin, txt.indexOf(ini)));
   // «Daño» (la ficha completa y la tarjeta usan el mismo aplicarDanioCreep)
   const fDano = trozo(g01, 'function aplicarDanioCreep', '\n}\n') + '\n}';

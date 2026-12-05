@@ -802,7 +802,7 @@ const FichaAcciones = (() => {
     /* 🎰 Arma elemental del Support (2026-11-01, dueño: «un precio un poquito más barato en SP que te haga elegir el elemento al azar, con el rodillo…
        y 1 SP más para elegir»): antes de cobrar, ¿al azar (su costo) o eligiendo (`azarElegir.sp` de más)? Sigue con una copia: la Ejecución de ese
        elemento y el SP de esa manera. `vSel`: lo ya elegido (si hay que volver a llamar por los No2, no pregunta otra vez). */
-    if(it.armaElemental || (Array.isArray(it.variantes) && it.variantes.length && it.azarElegir)){
+    if(it.armaElemental || Combatiente.esArmaElementalHab(it) || (Array.isArray(it.variantes) && it.variantes.length && it.azarElegir)){   // (una copia vieja sin la marca, 2026-12-05)
       const vs = Array.isArray(it.variantes) && it.variantes.length ? it.variantes : Combatiente.armaElementalVariantes();
       const masSp = Math.max(0, Math.round(num(((it.azarElegir || Combatiente.AZAR_ELEGIR) || {}).sp)));
       let v = vSel;
@@ -814,7 +814,7 @@ const FichaAcciones = (() => {
         v = {...r.variante, _modo: r.elegido ? 'elegir' : 'azar'};
       }
       const base0 = it;
-      it = {...it, nombre: `${it.nombre}: ${v.nombre}${v._modo === 'azar' ? ' (🎰 al azar)' : ''}`, duelo: JSON.parse(JSON.stringify(v.duelo)),
+      it = {...it, nombre: `${it.nombre}: ${v.nombre}${v._modo === 'azar' ? ' (🎰 al azar)' : ''}`, duelo: Combatiente.conArmaDado(JSON.parse(JSON.stringify(v.duelo)), base0.armaDado),   // 🎲 su dado (2026-12-05)
         costo: String(Math.max(0, Math.round(num(FichaHabilidades.parseCostoSp(base0.costo)))) + (v._modo === 'elegir' ? masSp : 0))};
       vSel = v;
     }

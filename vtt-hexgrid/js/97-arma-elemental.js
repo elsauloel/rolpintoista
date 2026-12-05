@@ -55,7 +55,7 @@ async function armaElementalDirecto(yo, mio, t, ataque){
   try{ if(typeof cargaAlGolpeAbierto === 'function') await cargaAlGolpeAbierto(t, t.id, nombre); }catch(e){}
   const turnos = Math.round(num((EstadosAplicar.presetPorNombre(def.estado) || {}).turnos)) || 3;
   const queArma = arma ? arma.nombre : 'su arma';
-  const efecto = `+${def.que.replace(/^\+/, '')} por golpe`;
+  const efecto = `+${Combatiente.conDadoTxt(def.que, spec.golpeDado || '').replace(/^\+/, '')} por golpe`;   // 🎲 con su dado (2026-12-05)
   const mismo = mio && mio.id === t.id;
   const ok = r && !r.manual && !r.sinEfecto;
   try{ if(yo && yo.ref && typeof Duelo !== 'undefined' && Duelo.pagoHab) Duelo.pagoHab(yo.ref, null); }catch(e){}   // ya se usó: no queda para devolver

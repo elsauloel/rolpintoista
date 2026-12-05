@@ -90,6 +90,11 @@ const CreepEditor = (() => {
       <div class="hc-paso" data-hc-paso="8">
         <div class="hint" data-hc="ejecucion-resumen" style="margin-bottom:10px"></div>
         <button type="button" class="btn primary" data-hc="ejecucion-abrir" style="width:100%">✨ Armar la ejecución paso a paso</button>
+        <div class="f" data-hc="armadado-caja" hidden style="margin-top:14px;padding:10px 12px;border:1px solid var(--line, #3a3036);border-radius:8px">
+          <label>🎲 Daño que suma cada golpe con el arma encantada</label>
+          <input type="text" data-hc="armadado" placeholder="1d6" data-hc-enter="1" style="max-width:120px">
+          <div class="hint" style="margin-top:5px">Vale para los siete elementos (🔥 ❄ ⚡ 🧪 ☠ ☀ 🌑), con lo suyo de cada uno. Lo normal es <b>1d6</b>; escribí otro dado para subirla (por ejemplo <b>2d6</b> o <b>1d8+1</b>).</div>
+        </div>
       </div>
       <div class="hc-paso" data-hc-paso="0">
         <div class="f"><label>Nombre</label><input type="text" data-hc="nombre" placeholder="ej. Mordida venenosa" data-hc-enter="1"></div>
@@ -189,6 +194,7 @@ const CreepEditor = (() => {
         ? `Configurada: <b>${esc(c.modo === 'arma' ? 'ataque con su arma' : (OBJ[c.objetivo] || c.objetivo || 'a un enemigo') + (c.tira ? ' · tira ' + habEtq(c.tira) : '') + (c.dano ? ' · hace daño' : '') + ((c.efectos || []).length ? ' · ' + c.efectos.map(x => x.nombre || 'efecto').join(', ') : ''))}</b>. Si además coloca una trampa, está en el paso siguiente.`
         : 'Todavía <b>no está configurada</b>. Si la habilidad solo coloca una trampa, alcanza con el paso siguiente (🪤); si no, armala acá.';
       $h('ejecucion-abrir').textContent = `✨ ${c ? 'Cambiar' : 'Armar'} la ejecución paso a paso`;
+      $h('armadado-caja').hidden = !e.armaElem;   // 🎲 el dado del Arma elemental (2026-12-05)
     }
     function abrirEjecucion(){
       const ed = e;
@@ -331,7 +337,9 @@ const CreepEditor = (() => {
       const h = opc && opc.borrador ? opc.borrador : habId ? sc.habilidades.find(x => x.id === habId) : {};
       if(!h) return;
       e = {scId, habId: habId || null, borrador: !!(opc && opc.borrador), borradorObj: opc && opc.borrador, alGuardar: opc && opc.alGuardar,
-        modo: (habId || (opc && opc.borrador)) ? K.modoHab(h) : null, duelo: h.duelo && typeof h.duelo === 'object' ? structuredClone(h.duelo) : null};
+        modo: (habId || (opc && opc.borrador)) ? K.modoHab(h) : null, duelo: h.duelo && typeof h.duelo === 'object' ? structuredClone(h.duelo) : null,
+        armaElem: Combatiente.esArmaElementalHab(h)};   // 🎲 el dado del Arma elemental (2026-12-05)
+      $h('armadado').value = Combatiente.armaDadoDe(h);
       const titulo = e.borrador ? `Editar habilidad de la biblioteca · ${h.nombre || ''}` : habId ? `Editar habilidad · ${sc.nombre || 'creep'}` : `Nueva habilidad · ${sc.nombre || 'creep'}`;
       const encima = !!(e.borrador || (opc && opc.encima));   // por encima de las ventanas de Ver
       $h('nombre').value = h.nombre || '';
@@ -382,7 +390,7 @@ const CreepEditor = (() => {
     }
     // Lo que hay en la pantalla (para saber si cambió algo antes de descartar).
     function datosDePantalla(){
-      return ['nombre', 'detalle', 'costo', 'nitros-modo', 'acciones', 'cd', 'hpcosto', 'tirada', 'tirada-stat', 'efecto-nombre', 'efecto-turnos', 'efecto-stacks', 'efecto-hpturno', 'efecto-detalle']
+      return ['nombre', 'detalle', 'armadado', 'costo', 'nitros-modo', 'acciones', 'cd', 'hpcosto', 'tirada', 'tirada-stat', 'efecto-nombre', 'efecto-turnos', 'efecto-stacks', 'efecto-hpturno', 'efecto-detalle']
         .map(n => $h(n) ? $h(n).value : '').concat([$h('cd-arranca').checked, $h('flash').checked, $h('efecto-permanente').checked, $h('trampa-on').checked, JSON.stringify(e && e.duelo || null)]);
     }
 
@@ -400,8 +408,9 @@ const CreepEditor = (() => {
         efectoNombre: $h('efecto-nombre').value.trim(), efectoTurnos: Math.max(0, num($h('efecto-turnos').value) || 0),
         efectoStacks: Math.max(1, num($h('efecto-stacks').value) || 1), efectoHpTurno: num($h('efecto-hpturno').value) || 0,
         efectoPermanente: $h('efecto-permanente').checked, efectoDetalle: $h('efecto-detalle').value, efectoPolaridad: $h('efecto-polaridad').value || 'otro',
-        efectoMods: mods, trampaOn: $h('trampa-on').checked,
+        efectoMods: mods, trampaOn: $h('trampa-on').checked, armaDado: $h('armadado').value.trim(),
       };
+      if(e.armaElem && v.armaDado && !Combatiente.armaDadoNorm(v.armaDado)) toast(`«${v.armaDado}» no es un dado: queda ${Combatiente.armaDadoDe({})}`);
       const ed = e;
       const aplicarEn = h => {
         h.nombre = v.nombre;
@@ -418,6 +427,14 @@ const CreepEditor = (() => {
         const dg = ed.sepDetalle && typeof ItemCorto !== 'undefined' && ItemCorto.detalleAlGuardar ? ItemCorto.detalleAlGuardar(ed.antesDetalle, ed.sepDetalle, v) : v;
         h.detalle = dg.detalle;
         if(String(dg.reglas || '').trim()) h.reglas = dg.reglas; else delete h.reglas;
+        if(ed.armaElem){   // 🎲 el dado del Arma elemental (2026-12-05): sin cambiarlo (1d6) no queda nada; el +1d6 de los textos dice el dado nuevo
+          const d = Combatiente.armaDadoNorm(v.armaDado);
+          if(d && d !== Combatiente.ARMA_DADO_BASE) h.armaDado = d; else delete h.armaDado;
+          const dado = Combatiente.armaDadoDe(h);
+          if(h.detalle) h.detalle = Combatiente.conDadoTxt(h.detalle, dado);
+          if(h.reglas) h.reglas = Combatiente.conDadoTxt(h.reglas, dado);
+          if(h.ataqueTxt) h.ataqueTxt = Combatiente.conDadoTxt(h.ataqueTxt, dado);
+        }
         h.tiradaExtra = v.tiradaExtra;
         h.tiradaStat = v.tiradaStat;
         h.efectoNombre = v.efectoNombre;

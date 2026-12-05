@@ -353,7 +353,8 @@ const Biblioteca = (() => {
   const enPool = (st, l) => st.opts && st.opts.pools ? l.filter(e => (e.pool || 'campaña') === (st.pool || 'esencial')) : l;
   function listaVista(st){ return enPool(st, listaVistaTodo(st)); }
   function listaVistaTodo(st){
-    if(st.vista === 'propuestas') return st.propuestas;
+    if(st.vista === 'propuestas') return st.propuestas || [];
+    if(!st.oficial) return [];   // todavía cargando (se escribió en el buscador antes de que llegue)
     if(st.vista === 'archivo') return st.oficial.filter(e => e.archivado);
     if(st.vista === 'sinauditar') return st.oficial.filter(e => !e.auditado && !e.archivado);
     return st.oficial.filter(e => !e.archivado);
@@ -361,6 +362,7 @@ const Biblioteca = (() => {
 
   function pintar(){
     const st = estado[actual];
+    if(!st.oficial) return;   // todavía cargando
     const q = id => document.getElementById(id);
     const sinAud = st.oficial.filter(e => !e.auditado && !e.archivado).length, nArch = st.oficial.filter(e => e.archivado).length;
     // Pestañas: todo / lo que falta auditar (la ven todos) / lo archivado / las propuestas del camino viejo (solo el dueño, si quedan).

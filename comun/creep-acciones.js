@@ -497,7 +497,7 @@ const CreepAcciones = (() => {
       opciones: h.variantes.map(v => ({valor: v.clave, texto: `${v.icono || ''} ${v.nombre}`.trim(), detalle: v.que || ''}))});
     return clave ? h.variantes.find(v => v.clave === clave) || null : null;
   }
-  const conVariante = (h, v) => v && h ? {...h, nombre: `${h.nombre}: ${v.nombre}`, duelo: JSON.parse(JSON.stringify(v.duelo))} : h;
+  const conVariante = (h, v) => v && h ? {...h, nombre: `${h.nombre}: ${v.nombre}`, duelo: Combatiente.conArmaDado(JSON.parse(JSON.stringify(v.duelo)), h.armaDado)} : h;   // 🎲 su dado (2026-12-05)
   const varianteTxt = (sc, h, v) => `${v.icono || '✨'} ${sc.nombre}: ${h.nombre}, de ${v.nombre}${v._modo === 'azar' ? ' (🎰 al azar)' : v._modo === 'elegir' ? ' (✋ elegido)' : ''} (${v.que})`;
   // 💧 Modo SP (2026-10-20): si no le alcanza el SP, pregunta y deja seguir (queda en 0). → Promise<bool>.
   async function confirmarSP(sc, h){

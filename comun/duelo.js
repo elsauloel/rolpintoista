@@ -1073,6 +1073,7 @@ const Duelo = (() => {
     if(s.soltar && typeof Combatiente !== 'undefined' && Combatiente.soltarNorm(s.soltar)) o.soltar = Combatiente.soltarNorm(s.soltar);
     if(s.provocaDe){ o.provocaDe = txtCorto(s.provocaDe, 80); o.provocaDeNombre = txtCorto(s.provocaDeNombre, 40); }   // 😤 Provocado por quién (Tirar la bronca, 2026-10-26)
     if(s.miedoDe){ o.miedoDe = txtCorto(s.miedoDe, 80); o.miedoDeNombre = txtCorto(s.miedoDeNombre, 40); }   // 😱 Miedo de quién (el aura espeluznante en el cuadro del duelo, 2026-11-10)
+    if(s.golpeDado && typeof Combatiente !== 'undefined' && Combatiente.armaDadoNorm && Combatiente.armaDadoNorm(s.golpeDado)) o.golpeDado = Combatiente.armaDadoNorm(s.golpeDado);   // 🎲 el dado del Arma elemental (2026-12-05)
     if(s.item) o.item = txtCorto(s.item, 64);   // 🛡 la pieza puntual de una Armadura rota (el escudo que paró el disparo; tanda 3 de docs/auditoria-tiradas.md, 2026-11-10)
     return o;
   }

@@ -45,6 +45,7 @@ const EstadosAplicar = (() => {
     if(s.resetea) out.resetea = true;   // ☠ vuelve a esos stacks, no los suma (la Nube tóxica, 2026-10-26)
     if(s.fuente) out.fuente = String(s.fuente).trim().slice(0, 40);   // ❤ de dónde viene la Vida extra: el ítem o la habilidad (2026-11-26; sin esto, «cargado a mano»)
     if(s.finCombate) out.finCombate = true;   // 🩸 se va al «Finalizar combate» (la Vida extra del Relicario de sangre, 2026-10-27)
+    if(s.golpeDado && Combatiente.armaDadoNorm && Combatiente.armaDadoNorm(s.golpeDado)) out.golpeDado = Combatiente.armaDadoNorm(s.golpeDado);   // 🎲 el dado del Arma elemental (2026-12-05)
     if(s.armaDe && (s.armaDe.id || s.armaDe.nombre)) out.armaDe = {id: String(s.armaDe.id || '').slice(0, 80), nombre: String(s.armaDe.nombre || '').slice(0, 60)};   // 🔥 el arma del Arma elemental (2026-11-04)
     // Vida extra (2026-09-28): HP de una barra secundaria que absorbe daño antes que el HP real —
     // ver BUFFS. Un valor explícito manda sobre el del preset (se resuelve en `componer`).

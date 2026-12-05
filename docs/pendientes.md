@@ -821,6 +821,9 @@
 > Una de las **tres listas** (dueño, 2026-11-24): desarrollo → `cola-de-pruebas.md`; compu → acá; diseño → `lista-de-diseno.md`.
 > **Orden (dueño, 2026-11-24): de lo más corto / simple a lo más largo**, para ir de menos a más. Lo hecho (✅), abajo de todo.
 
+- [ ] **🎲 Arma elemental con 2d6, en una sesión real** (2026-12-05, para Vicente): en su ficha, ✏ la habilidad → paso «Ejecución» → «🎲 Daño que
+  suma cada golpe con el arma encantada» → 2d6 → Guardar; después usarla y pegar con el arma: el duelo y la Mesa tienen que decir +2d6. (Probado con
+  pruebas automáticas y con clics hasta el campo; falta verla en una partida.)
 - [ ] **🐞 Revisar en el mapa la Vaquita de San Antonio** (dueño, 2026-12-02; también en la cola de desarrollo): cuándo se activa sola y cuándo
   hay que resolverla a mano, y cómo se ve desde la experiencia del jugador; sobre todo si se activa **durante un duelo**: que el mismo duelo diga
   que la vaquita frenó el estado (por ejemplo, un skill que deja Veneno: «el Veneno no entró: lo espantó la vaquita»). La animación de irse

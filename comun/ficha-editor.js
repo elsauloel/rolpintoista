@@ -492,6 +492,7 @@ const FichaEditor = (() => {
       }
       if(info.id === 'ejecucion'){
         const c = FichaBotonera.dueloDe(draft);
+        if(Combatiente.esArmaElementalHab(draft)) html += armaDadoHtml(draft);   // 🎲 el dado del Arma elemental (2026-12-05)
         html += `<div class="hint" style="margin:6px 0 10px">${c ? `Configurada: <b>${esc(resumenEjecucionHab(c))}</b>.` : 'Todavía <b>no está configurada</b>: sin esto, al ejecutarla solo cobra el costo y tira la tirada inicial (como la semiautomática).'}</div>
       <button type="button" class="btn primary" data-hab-ejecucion="1" style="width:100%">✨ ${c ? 'Cambiar' : 'Armar'} la ejecución paso a paso</button>
       <div class="hint" style="margin:14px 0 0">¿La habilidad coloca una trampa? Tildalo acá: al ejecutarla se cobra el costo, se anuncia en la Mesa (sin decir dónde) y elegís la casilla en el mapa.</div>`;
@@ -606,6 +607,24 @@ const FichaEditor = (() => {
     }
 
     function dibujar(){ if(editing && editing.pap) editing.pap.redibujar(); }
+    /* 🎲 El dado del Arma elemental (2026-12-05, dueño: «le subimos el dado, pero no encontramos la ruta»): cuánto suma cada golpe con el arma
+       encantada, para los siete elementos. Se guarda en `armaDado` (sin él, 1d6) y el +1d6 de la descripción pasa a decir el dado nuevo. */
+    function armaDadoHtml(draft){
+      const d = Combatiente.armaDadoDe(draft);
+      return `<div class="f" style="margin:4px 0 14px;padding:10px 12px;border:1px solid var(--line, #3a3036);border-radius:8px">
+        <label>🎲 Daño que suma cada golpe con el arma encantada</label>
+        <input data-c="armaDado" value="${esc(draft.armaDado || d)}" placeholder="1d6" data-hab-enter="1" style="max-width:120px">
+        <div class="hint" style="margin-top:5px">Vale para los siete elementos (🔥 ❄ ⚡ 🧪 ☠ ☀ 🌑), con lo suyo de cada uno. Lo normal es <b>1d6</b>; escribí otro dado para subirla (por ejemplo <b>2d6</b> o <b>1d8+1</b>).</div></div>`;
+    }
+    function armaDadoAlGuardar(draft){
+      if(!Combatiente.esArmaElementalHab(draft)) return;
+      const d = Combatiente.armaDadoNorm(draft.armaDado);
+      if(String(draft.armaDado ?? '').trim() && !d) toast(`«${draft.armaDado}» no es un dado: queda ${Combatiente.armaDadoDe({})}`);
+      if(d && d !== Combatiente.ARMA_DADO_BASE) draft.armaDado = d; else delete draft.armaDado;
+      const dado = Combatiente.armaDadoDe(draft);
+      if(draft.detalle) draft.detalle = Combatiente.conDadoTxt(draft.detalle, dado);
+      if(draft.reglas) draft.reglas = Combatiente.conDadoTxt(draft.reglas, dado);
+    }
 
     // El formulario de una entrada (todo lo que no es habilidad), por pasos: arma solo los bloques del paso (`bloques`: nombres de campo
     // o de bloque — 'categoria', 'mano', 'defensa', 'estadoAlUsar', 'arma', 'precioVenta', 'mods', 'estadoEquipar', 'preset').
@@ -1061,6 +1080,7 @@ const FichaEditor = (() => {
         draft.detalle = d.detalle;
         if(d.reglas.trim()) draft.reglas = d.reglas; else delete draft.reglas;
       }
+      if(key === 'habilidades') armaDadoAlGuardar(draft);   // 🎲 el dado del Arma elemental (2026-12-05)
       if(id){ const i = P[key].findIndex(x=>x.id===id); P[key][i] = draft; }
       else P[key].push(draft);
       cerrar();

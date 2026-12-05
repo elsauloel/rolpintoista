@@ -54,6 +54,8 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     una invocación no paga nada para jugar su turno y sus habilidades solo cuestan No2 propios: `comun/inv-habilidades.js`.)
   - **Las que duran para siempre cuestan 1 SP mantenerlas** (dueño, 2026-12-05; a confirmar si es por turno del summoner).
   - **Sin máximo de criaturas a la vez.**
+  - **Al sumar la habilidad aparece sola la tarjeta de la invocación** al final de la ficha (en «Invocaciones»), ya armada y unida a la
+    habilidad; ahí se le carga la imagen (la tarjeta ya lo permite) y se puede cambiar lo que se quiera (dueño, 2026-12-05).
   - **P443 resuelta:** los Elementales y la Transformación usan **el Especial del summoner** (la Inteligencia vieja se descarta).
   - **Los números se adaptan:** cada criatura lleva sus stats (F, C, D, A, Especial) y de ahí salen sus propios números (vida, No2, defensas),
     con las mismas cuentas que un creep de hoy; no se copian la vida ni los No2 del diagrama viejo.
@@ -69,8 +71,8 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     PdG es su propia Destreza**, no el Especial del summoner. No puede esquivar. **Inmune a críticos, pero débil al fuego: recibe el doble de
     cualquier daño elemental de fuego.** Para programar: la debilidad ×2 a un elemento no existe todavía (hoy solo hay Res. por elemento, que resta);
     «no puede esquivar» tampoco.
-  - 🥔 **Wallnut** (dueño, 2026-12-05): 5 SP; permanente. F 2 · **C 10** («probemos con 10 por ahora») · D 1 · **A 1** · Especial del summoner →
-    vida 50, No2 1. No se mueve ni ataca. No puede esquivar, inmune a críticos y **débil al fuego** (doble daño de fuego), como la Flor Deku.
+  - 🥔 **Wallnut** (dueño, 2026-12-05): 5 SP; permanente. F 2 · **C 13** · D 1 · **A 4** (dueño, 2026-12-05: «hay que subirle la agilidad») · Especial
+    del summoner → vida 65, No2 4. No se mueve ni ataca. No puede esquivar, inmune a críticos y **débil al fuego** (doble daño de fuego), como la Flor Deku.
     **Provocar:** 1 SP del summoner + 1 No2 suyo; **de a uno**: el Especial del summoner contra la **Resistencia mental** del rival; si gana, queda
     Provocado (el estado que ya existe).
   Después, las habilidades de a una, empezando por Flor Deku (propuesta de Claude).

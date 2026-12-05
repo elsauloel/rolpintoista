@@ -92,6 +92,7 @@ function zonaApareceHeredada(el, celdas){
 }
 // Lo llama js/07 (escucharElementos): borrado → todas sus casillas; cambiado con menos casillas → las que perdió (moverla no cuenta).
 function zonaSeFue(previo, nuevo){
+  try{ elemSeFue(previo, nuevo); }catch(err){ console.error('Elemento que se va:', err); }   // 🧱🪤🌀 las formas, trampas y portales (abajo)
   if(!previo || !zonaSeVaTipo(previo)) return;
   let antes = []; try{ antes = celdasDeElemento(previo); }catch(err){ return; }
   zonaSeVaRecien.push({tipo: zonaSeVaTipo(previo), claves: new Set(antes.map(zonaSeVaClave)), t: performance.now()});
@@ -261,9 +262,184 @@ function zsvDibujarUno(f, k, z){
 }
 // El dibujo (js/05, en el piso, debajo de los tokens). Devuelve true mientras quede alguno.
 function zonasSeVanDibujar(z){
-  if(!zonasSeVan.length) return false;
+  const col = colisionesSeVanDibujar(z) || elemSeVan.length > 0;   // 🧱 la Colisión; y que siga animando mientras haya formas yéndose
+  if(!zonasSeVan.length) return col;
   const ahora = performance.now();
   for(let i = zonasSeVan.length - 1; i >= 0; i--) if(ahora - zonasSeVan[i].t0 >= zonasSeVan[i].ms) zonasSeVan.splice(i, 1);
   zonasSeVan.forEach(f => { try{ zsvDibujarUno(f, (ahora - f.t0) / f.ms, z); }catch(err){ console.error('Zona que se va:', err); f.t0 = -1e9; } });
-  return zonasSeVan.length > 0;
+  return zonasSeVan.length > 0 || col;
+}
+
+/* 🧱🪤🌀 Lo demás que tampoco se va de golpe (2026-12-05, dueño: «programá todo a tu criterio»): las formas (muros, cajas, las de imagen, el
+   Acelerador), las trampas, los portales (y el Town portal) y la Colisión. Mismo mecanismo: al borrarse, esta pantalla guarda un fantasma. Los de
+   forma, trampa y portal los dibuja el mismo código de siempre (js/05 los suma a la lista con un id «~sv…» y los envuelve con elemSeVaEmpezar /
+   elemSeVaTerminar), así se ven exactamente como eran. Solo lo que esta pantalla veía (puedeVerElemento lo mira js/05 con la copia).
+     ⬡ forma: se desarma de a casillas (cada una se achica hacia su centro, a su tiempo).
+     🧱 forma sólida: igual, y con un polvo marrón que se levanta y cae.
+     🪤 trampa (desarmada, o la disparada que se levanta en el Mantenimiento): se cierra hacia su centro girando, con unas chispitas.
+     🌀 portal / Town portal: implota: gira cada vez más rápido, se achica a un punto y se apaga con un destello.
+     🧱 Colisión (el GM la borra, o borra casillas): las casillas rojas se achican y se apagan.
+   Y las auras que se terminan (el estandarte, el tótem, el Escudo elemental): auraSeVaRevisar, al final. */
+const ELEM_SE_VA_MS = {forma: 1300, muro: 1700, trampa: 1000, portal: 1300, colision: 900};
+const elemSeVan = [];   // {id, tipo, el, celdas, t0, ms, cx, cy, rmax, centro}
+let elemSeVaN = 0;
+function elemSeVaTipo(el){
+  if(!el || el.zona || el.fuego || el.niebla || el.arma || el.armaItem) return '';
+  if(typeof esNubeEl === 'function' && esNubeEl(el)) return '';
+  if(el.colision) return 'colision';
+  if(el.portal || el.townPortal) return 'portal';
+  if(el.trampa) return 'trampa';
+  return el.solido ? 'muro' : 'forma';
+}
+function elemSeFue(previo, nuevo){
+  const tipo = elemSeVaTipo(previo);
+  if(!tipo || (typeof zonaQuieta === 'function' && zonaQuieta())) return;
+  let antes = []; try{ antes = celdasDeElemento(previo); }catch(err){ return; }
+  let celdas = antes;
+  if(nuevo){   // cambió: solo la Colisión que pierde casillas
+    if(tipo !== 'colision') return;
+    let ahora = []; try{ ahora = celdasDeElemento(nuevo); }catch(err){ return; }
+    const quedan = new Set(ahora.map(zonaSeVaClave));
+    celdas = antes.filter(c => !quedan.has(zonaSeVaClave(c)));
+  }
+  if(!celdas.length) return;
+  try{ if(typeof puedeVerElemento === 'function' && !puedeVerElemento(previo)) return; }catch(err){ return; }
+  const cs = celdas.map(c => ({col: c.col, fila: c.fila}));
+  const ps = cs.map(c => hexCentro(c.col, c.fila));
+  const cx = ps.reduce((s, p) => s + p.x, 0) / ps.length, cy = ps.reduce((s, p) => s + p.y, 0) / ps.length;
+  const rmax = Math.max(...ps.map(p => Math.hypot(p.x - cx, p.y - cy))) + HEX;
+  let centro = {x: cx, y: cy};
+  if(tipo === 'trampa' && typeof trampaCentro === 'function') try{ const c = trampaCentro(previo); if(c) centro = hexCentro(c.col, c.fila); }catch(err){}
+  if(tipo === 'portal') centro = ps[0];
+  elemSeVan.push({id: '~sv' + (++elemSeVaN), tipo, el: Object.assign({}, previo), celdas: cs, t0: performance.now(), ms: ELEM_SE_VA_MS[tipo], cx, cy, rmax, centro});
+  if(elemSeVan.length > 30) elemSeVan.shift();
+  if(typeof pedirDibujo === 'function') pedirDibujo();
+}
+// js/05: los fantasmas que se suman a la lista de elementos (no la Colisión, que se dibuja acá).
+function elemSeVanLista(){
+  if(!elemSeVan.length) return [];
+  const ahora = performance.now();
+  for(let i = elemSeVan.length - 1; i >= 0; i--) if(ahora - elemSeVan[i].t0 >= elemSeVan[i].ms) elemSeVan.splice(i, 1);
+  return elemSeVan.filter(f => f.tipo !== 'colision').map(f => [f.id, f.el]);
+}
+const elemSeVaDe = id => elemSeVan.find(f => f.id === id);
+// Un hexágono achicado alrededor de su centro (escala s).
+function zsvHexChico(x, y, s){ ESQUINAS.forEach((a, i) => i ? ctx.lineTo(x + a[0] * s, y + a[1] * s) : ctx.moveTo(x + a[0] * s, y + a[1] * s)); ctx.closePath(); }
+// La escala de cada casilla que se desarma: cada una con su demora.
+const zsvEscalaCelda = (c, k) => 1 - zsvSuave(zsvEntra(k, 0.45 * superficieAzar(c.col, c.fila, 610), 0.45 * superficieAzar(c.col, c.fila, 610) + 0.55));
+// Antes de dibujar el fantasma: el recorte o la transformación de su salida. Devuelve el estado para elemSeVaTerminar, o false si ya no va.
+function elemSeVaEmpezar(id, z){
+  const f = elemSeVaDe(id);
+  if(!f) return false;
+  const k = Math.min(1, (performance.now() - f.t0) / f.ms);
+  ctx.save();
+  if(f.tipo === 'forma' || f.tipo === 'muro'){
+    ctx.beginPath();
+    f.celdas.forEach(c => { const s = zsvEscalaCelda(c, k); if(s > 0.01){ const h = hexCentro(c.col, c.fila); zsvHexChico(h.x, h.y, s); } });
+    ctx.clip();
+    ctx.globalAlpha *= 1 - 0.3 * k;
+  }else if(f.tipo === 'trampa'){
+    const s = 1 - zsvSuave(k);
+    ctx.globalAlpha *= 1 - zsvEntra(k, 0.5, 1);
+    ctx.translate(f.centro.x, f.centro.y); ctx.rotate(0.9 * zsvSuave(k)); ctx.scale(Math.max(0.01, s), Math.max(0.01, s)); ctx.translate(-f.centro.x, -f.centro.y);
+  }else if(f.tipo === 'portal'){
+    const s = 1 - Math.pow(k, 1.6);
+    ctx.globalAlpha *= 1 - zsvEntra(k, 0.75, 1);
+    ctx.translate(f.centro.x, f.centro.y); ctx.rotate(k * k * Math.PI * 3); ctx.scale(Math.max(0.01, s), Math.max(0.01, s)); ctx.translate(-f.centro.x, -f.centro.y);
+  }
+  return {f, k};
+}
+// Después de dibujarlo: lo que se agrega encima (polvo, chispas, destello).
+function elemSeVaTerminar(st, z){
+  ctx.restore();
+  if(!st) return;
+  const {f, k} = st;
+  try{
+    if(f.tipo === 'muro'){   // 🧱 el polvo que levanta al desarmarse, y unas piedritas que caen
+      zsvBocanadas(f, k, '140,118,96', 2, 0.7);
+      ctx.save(); ctx.fillStyle = 'rgba(110,94,80,.85)';
+      f.celdas.slice(0, 60).forEach(c => {
+        const p = hexCentro(c.col, c.fila);
+        for(let i = 0; i < 3; i++){
+          const d = superficieAzar(c.col, c.fila, 620 + i) * 0.5, u = zsvEntra(k, d, d + 0.45);
+          if(u <= 0 || u >= 1) continue;
+          const x = p.x + (superficieAzar(c.col, c.fila, 630 + i) - 0.5) * HEX * 1.1, y = p.y + (superficieAzar(c.col, c.fila, 640 + i) - 0.5) * HEX * 0.6 + HEX * 0.5 * u * u;
+          ctx.globalAlpha = 1 - u; ctx.beginPath(); ctx.arc(x, y, HEX * 0.06, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+      ctx.restore();
+    }else if(f.tipo === 'trampa'){   // 🪤 chispitas que saltan del cepo al cerrarse
+      const disp = !!f.el.disparada;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for(let i = 0; i < 10; i++){
+        const ang = i / 10 * Math.PI * 2 + 0.3, u = zsvEntra(k, 0.15, 0.95);
+        if(u <= 0 || u >= 1) continue;
+        const r = HEX * (0.3 + 0.9 * zsvSuave(u)), x = f.centro.x + Math.cos(ang) * r, y = f.centro.y + Math.sin(ang) * r;
+        ctx.fillStyle = disp ? `rgba(255,110,90,${(1 - u).toFixed(3)})` : `rgba(255,210,90,${(1 - u).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(x, y, Math.max(1.5 / z, HEX * 0.05), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }else if(f.tipo === 'portal'){   // 🌀 el destello del final
+      const u = zsvEntra(k, 0.7, 1);
+      if(u > 0 && u < 1){
+        const r = HEX * (0.2 + 1.1 * zsvSuave(u)), a = Math.sin(Math.PI * u);
+        const azul = !!f.el.townPortal;
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        const g = ctx.createRadialGradient(f.centro.x, f.centro.y, 0, f.centro.x, f.centro.y, r);
+        g.addColorStop(0, `rgba(255,255,255,${(0.9 * a).toFixed(3)})`);
+        g.addColorStop(0.4, azul ? `rgba(120,170,255,${(0.6 * a).toFixed(3)})` : `rgba(190,140,255,${(0.6 * a).toFixed(3)})`);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.centro.x, f.centro.y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+  }catch(err){ console.error('Elemento que se va:', err); }
+}
+// La Colisión (se dibuja toda junta en js/05, así que sus fantasmas van acá).
+function colisionesSeVanDibujar(z){
+  const ahora = performance.now();
+  let hay = false;
+  elemSeVan.forEach(f => {
+    if(f.tipo !== 'colision') return;
+    const k = (ahora - f.t0) / f.ms; if(k >= 1) return;
+    hay = true;
+    ctx.save();
+    ctx.beginPath();
+    f.celdas.forEach(c => { const s = zsvEscalaCelda(c, k); if(s > 0.01){ const h = hexCentro(c.col, c.fila); zsvHexChico(h.x, h.y, s); } });
+    ctx.fillStyle = `rgba(216,82,75,${(0.3 * (1 - k)).toFixed(3)})`; ctx.fill();
+    ctx.strokeStyle = `rgba(255,92,72,${(0.9 * (1 - k)).toFixed(3)})`; ctx.lineWidth = 2 / z; ctx.stroke();
+    ctx.restore();
+  });
+  return hay;
+}
+
+/* 🚩🛡 Las auras que se terminan (el estandarte, el tótem, el Escudo elemental): el que la dibuja le pasa a auraSeVaRevisar los que dibujó en este
+   cuadro ({id → datos con t}); el que estaba en el cuadro anterior y ya no está (lo sacaron, se rompió, se le fue el estado) se sigue dibujando
+   ~1 s, apagándose y abriéndose un poco desde su token. No si el token dejó de verse (niebla, oculto) ni si cambió el mapa. */
+const AURA_SE_VA_MS = 1100;
+const aurasSeVan = new Map();   // tipo → {mapa, antes: Map, van: [{x, t0}]}
+function auraSeVaRevisar(tipo, vistos, dibujar, crece){
+  const mapa = typeof mapaMostrado !== 'undefined' ? mapaMostrado : '';
+  let st = aurasSeVan.get(tipo);
+  if(!st || st.mapa !== mapa){ st = {mapa, antes: new Map(), van: []}; aurasSeVan.set(tipo, st); }
+  const ahora = performance.now();
+  if(!(typeof zonaQuieta === 'function' && zonaQuieta())){
+    st.antes.forEach((x, id) => {
+      if(vistos.has(id)) return;
+      const t = tokens.get(id);
+      if(t && ((t.oculto && !soyGM) || (typeof tokenVisiblePorNiebla === 'function' && !tokenVisiblePorNiebla(t)))) return;
+      st.van.push({x: Object.assign({id}, x), t0: ahora});
+    });
+  }
+  st.antes = vistos;
+  st.van = st.van.filter(f => ahora - f.t0 < AURA_SE_VA_MS && !vistos.has(f.x.id));
+  st.van.forEach(f => {
+    const k = (ahora - f.t0) / AURA_SE_VA_MS, c = hexCentro(f.x.t.col, f.x.t.fila), s = 1 + (crece || 0.12) * zsvSuave(k);
+    ctx.save();
+    ctx.globalAlpha *= 1 - zsvSuave(k);
+    ctx.translate(c.x, c.y); ctx.scale(s, s); ctx.translate(-c.x, -c.y);
+    try{ dibujar(f.x, k); }catch(err){ console.error('Aura que se va:', err); f.t0 = -1e9; }
+    ctx.restore();
+  });
+  return st.van.length > 0;
 }

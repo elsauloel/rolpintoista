@@ -235,10 +235,19 @@ setInterval(() => {
 function estandarteDibujar(z){
   let hay = false;
   const t0 = performance.now() / 1000;
+  const vistos = new Map();   // 🚩 los que se dibujan en este cuadro (para el que se va, js/149)
   tokens.forEach((t, id) => {
     const e = estandarteInfo(t);
     if(!e || !estandarteEnPie(id, t) || (t.oculto && !soyGM) || (typeof tokenVisiblePorNiebla === 'function' && !tokenVisiblePorNiebla(t))) return;
     hay = true;
+    vistos.set(id, {t: {col: t.col, fila: t.fila}, tok: Object.assign({}, t), e});
+    estandarteDibujarUno(id, t, e, z, t0);
+  });
+  // 🚩 El que se sacó o se rompió no se apaga de golpe: se desvanece abriéndose (js/149).
+  if(typeof auraSeVaRevisar === 'function' && auraSeVaRevisar('estandarte', vistos, x => estandarteDibujarUno(x.id, x.tok, x.e, z, t0))) hay = true;
+  return hay;
+}
+function estandarteDibujarUno(id, t, e, z, t0){
     const celdas = estandarteCeldas({col: t.col, fila: t.fila}, e.radio), c = hexCentro(t.col, t.fila);
     const p = 0.5 + 0.5 * Math.sin(t0 * 1.3);
     if(e.silencio){   // 🤐 el tótem (2026-10-25): un velo violeta que respira, el borde punteado gris de las casillas que cuentan y, pegado por fuera,
@@ -330,6 +339,4 @@ function estandarteDibujar(z){
       ctx.strokeStyle = 'rgba(30,8,10,.7)'; ctx.lineWidth = 1 / z; ctx.stroke();
     }
     ctx.restore();
-  });
-  return hay;
 }

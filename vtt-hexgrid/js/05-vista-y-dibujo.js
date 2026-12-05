@@ -602,6 +602,7 @@ function dibujarLienzo(){
       imagen: elemImagen, imgZoom: 1, imgDX: 0, imgDY: 0, fijado: true, duenoUid: fbUsuario.uid,
     }]);
   }
+  if(typeof elemSeVanLista === 'function') elemSeVanLista().forEach(x => listaElementos.push(x));   // 🧱🪤🌀 las formas, trampas y portales que se van (js/149)
   // Colisión: un solo contorno alrededor de todas las casillas pegadas (fusionadas), visible para todos.
   const colI = colisionInfo();
   if(colI.celdas.length){
@@ -624,6 +625,8 @@ function dibujarLienzo(){
     if(!puedeVerElemento(el)) return;  // invisible: solo el GM y su creador
     if(el.arma){ if(typeof armaDibujar === 'function') armaDibujar(el, z, id === elementoSeleccionado); return; }
     if(el.armaItem && typeof teleObjDe === 'function' && teleObjDe(el)) return;   // 🔮 un objeto agarrado con Telekinesis: no es una casilla (el halo va en js/147)   // 🗡 el arma en el piso: solo su ficha redonda (js/27)
+    const sv = id[0] === '~' && typeof elemSeVaEmpezar === 'function' ? elemSeVaEmpezar(id, z) : null;   // 🧱🪤🌀 un fantasma que se va (js/149)
+    if(sv === false) return;
     const celdas = celdasDeElemento(el);
     if(el.acelerador && typeof aceleradorDibujar === 'function') aceleradorDibujar(el, z);   // ⏩ un círculo con flechitas, no la casilla (js/40)
     if(el.townPortal && typeof townPortalDibujar === 'function') townPortalDibujar(el, z);   // 🌀 la espiral azul que gira (js/84)
@@ -763,6 +766,7 @@ function dibujarLienzo(){
       ctx.restore();
     }
     }   // fin de lo que no es Colisión
+    if(sv){ elemSeVaTerminar(sv, z); return; }
     // ⏳ El relojito con los turnos que le quedan (2026-11-28): se junta acá —así vale lo de arriba: solo lo que esta pantalla ve— y se dibuja
     // después de los tokens y las nubes (relojesDibujar), sobre un vértice de la zona sin token (P384).
     // Sin contador, «⏳ –» solo para quien lo puede configurar (el GM y quien lo puso; 2026-11-28): tocándolo se le pone.

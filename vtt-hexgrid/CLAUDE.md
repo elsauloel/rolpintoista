@@ -1417,6 +1417,16 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   que quedaron al descubierto (`zonaSeVaDescubiertas`: un charco que se rehace con menos casillas o que se junta con otro no se "seca" entero) y una
   zona nueva sobre otra igual que está o se fue hace < 3 s no vuelve a aparecer (`zonaApareceHeredada`, llamada desde `zonaApareceK` de js/50). Respeta
   `puedeVerElemento` y la niebla. Probado con clics en «Prueba · General» (las seis lado a lado y el agua bajo fuego).
+  **🧱🪤🌀🚩 Lo demás, tampoco de golpe** (2026-12-05, dueño: «programá todo a tu criterio»; mismo archivo): `elemSeFue` (desde `zonaSeFue`) guarda un
+  fantasma de las formas (`forma`; sólidas `muro`, con imagen también; el Acelerador), las trampas, los portales (y el Town portal) y la Colisión. js/05 suma
+  los fantasmas a `listaElementos` (`elemSeVanLista`, ids «~sv…») y los envuelve con `elemSeVaEmpezar` / `elemSeVaTerminar`, así se dibujan con el mismo
+  código de siempre: ⬡ la forma se desarma de a casillas (cada una se achica a su tiempo, `zsvEscalaCelda`), 🧱 la sólida además levanta polvo y suelta
+  piedritas, 🪤 la trampa se cierra girando hacia su centro con chispitas (doradas; rojas si estaba disparada), 🌀 el portal implota girando y termina
+  en un destello (azul el Town portal). La Colisión (se dibuja toda junta) va en `colisionesSeVanDibujar`, también cuando el GM le borra casillas.
+  **Las auras que se terminan** (`auraSeVaRevisar(tipo, vistos, dibujar, crece)`): el estandarte y el tótem (`estandarteDibujarUno`, js/73) y el Escudo
+  elemental (`escudoDibujarUno`, js/106) pasan los que dibujaron en el cuadro; el que estaba y ya no (lo sacaron, se rompió, se le fue el estado) sigue
+  ~1 s apagándose y abriéndose. No si el token dejó de verse ni al cambiar de mapa. Probado en «Prueba · General» (en la pantalla del GM, sin escribir
+  en la partida: los elementos y las auras de prueba eran locales).
   Cae sin volver: sale después del fogonazo y al aceptar viaja la cámara. Vuelve: `caidaSalvado` devuelve -1 y la animación del token queda en pausa
   (`t0 = Infinity`) hasta el «Aceptar»; ahí «…pero te salvaste» + el nombre (Ankh de Reencarnación, El Pacto, Llama de Fénix, Revive) y
   `resuFxSoltar(a, ms)` la arranca. Los avisos esperan hasta 40 s (`resuFxAvisoEspera`, js/123).

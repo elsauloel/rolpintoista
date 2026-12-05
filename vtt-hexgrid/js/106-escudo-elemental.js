@@ -250,8 +250,13 @@ function escudoSombra(c, R, ms, sem, z, poco){
 }
 function escudoElementalDibujar(z){
   const ps = escudoPortadores();
-  if(!ps.length || typeof FxEscudoElemental === 'undefined') return false;
+  if(typeof FxEscudoElemental === 'undefined') return false;
   const ms = performance.now(), poco = escudoPoco(), R = HEX * 1.42;
+  // 🛡 El escudo que se termina no se apaga de golpe: se desvanece abriéndose (js/149). Cuentan los que se ven, aunque estén fuera de la pantalla.
+  const vistos = new Map();
+  ps.forEach(p => { if(!((p.t.oculto && !soyGM) || (typeof tokenVisiblePorNiebla === 'function' && !tokenVisiblePorNiebla(p.t)))) vistos.set(p.id, {t: {col: p.t.col, fila: p.t.fila}, p: {id: p.id, def: p.def, t: Object.assign({}, p.t)}}); });
+  const seVa = typeof auraSeVaRevisar === 'function' && auraSeVaRevisar('escudo', vistos, x => escudoDibujarUno(x.p, hexCentro(x.t.col, x.t.fila), ms, z, poco, R), 0.25);
+  if(!ps.length){ if(seVa && typeof pedirAnimacionLenta === 'function') pedirAnimacionLenta(); return false; }
   // La parte del mapa que se ve (con un margen de 3 casillas): lo de afuera no se dibuja.
   const ancho = lienzo.clientWidth || 0, alto = lienzo.clientHeight || 0, x0 = -vista.x / z - HEX * 3, y0 = -vista.y / z - HEX * 3, x1 = (ancho - vista.x) / z + HEX * 3, y1 = (alto - vista.y) / z + HEX * 3;
   let visibles = 0;
@@ -263,7 +268,11 @@ function escudoElementalDibujar(z){
     visibles++; lista.push({p, c});
   }
   escudoFactor = Math.min(1, z < 0.6 ? 0.5 : z < 0.9 ? 0.75 : 1, visibles > 4 ? 0.6 : visibles > 2 ? 0.8 : 1);
-  for(const {p, c} of lista){
+  for(const {p, c} of lista) escudoDibujarUno(p, c, ms, z, poco, R);
+  if(typeof pedirAnimacionLenta === 'function'){ pedirAnimacionLenta(); return false; }   // ~30 cuadros por segundo (js/05)
+  return true;
+}
+function escudoDibujarUno(p, c, ms, z, poco, R){
     const celdas = escudoAnilloDe(p.t);
     const sem = FxEscudoElemental.semillaDe(p.id), k = p.def.clave;
     const [r, g, b] = ESCUDO_COLOR[k] || [200, 200, 200];
@@ -276,9 +285,6 @@ function escudoElementalDibujar(z){
       else if(k === 'luz') escudoLuz(c, R, ms, sem, z, poco);
       else escudoSombra(c, R, ms, sem, z, poco);
     }catch(err){ console.error('Escudo elemental: el dibujo', err); }
-  }
-  if(typeof pedirAnimacionLenta === 'function'){ pedirAnimacionLenta(); return false; }   // ~30 cuadros por segundo (js/05)
-  return true;
 }
 
 // ---------- quién queda pegado, y cuándo quema ----------

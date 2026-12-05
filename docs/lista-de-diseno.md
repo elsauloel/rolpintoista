@@ -17,53 +17,35 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
 
 - [x] (✅ decidido 2026-11-25: queda una sola pasiva de +1 Rango, que pasa a llamarse «Rango amplificado» (antes Vista de halcón), para todo lo de rango; Largo alcance arcano se saca → cola) **🔭 Diseñar «Largo alcance arcano»** (dueño, 2026-11-24): hoy da lo mismo que Vista de halcón (+1 Rango); Vista de
   halcón queda. Propuesta de partida: algo propio del Mago, p. ej. +1 al alcance solo de habilidades y varitas.
-- [ ] **🧑 La clase del personaje y el costo de las habilidades** (dueño, 2026-11-24; conversado el 2026-11-30, **todavía sin programar**:
-  «vamos a seguir definiendo cosas»). **Lo decidido:**
-  - **Rol para los filtros: la A** — «+ Pasiva» (y «+ Habilidad») abren con los botoncitos marcados según la clase la primera vez y después
-    recuerdan lo último que marcaste en ese personaje. Sin campo de rol aparte.
-  - **Clase principal, elegida de una lista** (las 7 u «Otra») en el asistente y en la ficha, más un **nombre libre** de cómo la llama el jugador
-    (p. ej. Bizzante: clase Asalto, nombre «Asalto ligero / Apicultor»).
-  - **Costo de Job:** las habilidades de tu clase principal cuestan 1; las de otra clase, 2. **Desbloquear una segunda clase cuesta 2 de Job**, y
-    desde ahí sus habilidades cuestan 1. (Hoy está programado distinto: cualquier habilidad del pool cuesta 1 y solo las propias 2.)
-  - **💎 Piedras de clase (dueño, 2026-12-02, reemplaza lo de arriba y la «piedra por cantidad»):** la primera piedra (la clase principal, al crear el
-    personaje) cuesta 0; cada piedra nueva cuesta tantos puntos como piedras ya tengas (con 1 → 1, con 2 → 2…). Skill de una piedra que tenés: 1; custom o
-    de otra clase: 2. **Sin devolución:** las skills de una clase compradas antes de su piedra siguen costando 2 (`jobCompra`). Programado:
-    comun/clases-personaje.js (`costoPiedra`, `jobDesbloqueos`, `congelar`, `PIEDRA_APAGADA`).
-  - **«Ver» de una habilidad dice de dónde salió** («De la clase Shooter» / «Propia» / «De la biblioteca, subida por X») y el porqué del Job
-    («1 punto: es de tu clase» / «2 puntos: es de otra clase»).
-  - **Sin notas de desarrollo en el «📋 Detalle»** («Auditada…», «📜 Adaptada del borrador…»): sacarlas de todas (ya era la limpieza de ~200).
-  - **«Costo» dice de qué:** «3 SP · 1 No2».
-  - **Primero se acomoda el sistema, después los personajes que ya existen** (p. ej. con Job «en deuda» que se recupera a medida que avanza el
-    juego). Bizzante es el ejemplo: hoy tiene «Asalto ligero/Summoner/Support/Shooter/Warrior» escrito a mano.
-  - **Summoner:** el dueño está definiendo las reglas con el grupo; se carga después.
-    **Para esas reglas (dueño, 2026-11-30):** «el Especial y la resistencia a las tiradas que van con Especial, es muy probable que las invocaciones
-    la compartan con el caster; pero la Defensa, por ejemplo, la tienen propia». Hoy (P343) una invocación resiste una trampa, una zona, etc. con
-    **sus** números (Res.Mt, Res.Esp…). Cuando se definan las reglas del Summoner, revisar qué stats de una invocación salen del que la invocó
-    (InvCalculo.statValor, `statYEstadosDe` en vtt-hexgrid/js/08) y cuáles son suyos.
-  - **El nombre libre va en «Subclase»** (2026-11-30): el campo se queda, y el paso a paso del personaje nuevo explica bien la diferencia
-    (Clase = de la lista, define el costo; Subclase = cómo la llama el jugador).
-  - **Personajes que ya existen: se les recalcula el Job** con la regla nueva y quedan en negativo, provisoriamente, hasta resolver cada caso.
-  - **¿Una principal o varias a 1?** Lo resuelve el dueño con Seba por su lado (2026-11-30: «desestimarlo»); queda programado con una principal + desbloqueadas.
-  - **Desbloquear otra clase es narrativo** (2026-11-30): cuando la historia lo da y hay Job, se acuerda con el GM. Nada que programar ahí.
-  - **Sin tope de clases** por personaje.
-  - **Deuda de Job:** Job en rojo y negativo («Job −3») con un cartelito («Este personaje debe 3 puntos de Job: los va recuperando con los
-    próximos que gane»). No bloquea nada.
-  **«+ Habilidad»** (maqueta aprobada, 2026-11-30): el texto «Las de tu clase (X) y las de las clases que desbloqueaste (Y) cuestan 1 de Job; las de
-  otra clase, 2. Te quedan N»; cada botón dice su costo (tu clase ★ resaltada, desbloqueada 🔓 con borde dorado, las demás «2 de Job»); adentro de
-  una clase ajena, «X no es tu clase: cada una cuesta 2…» + botón «🔓 Desbloquear X» (la misma ventanita de la cabecera). **Misceláneas: 2 para
-  todos.** **Sin clase elegida: todo a 2** (cambiado por el dueño el 2026-11-30; antes era a 1), con el aviso «Elegí tu clase principal arriba, en la cabecera».
-  **«+ Pasiva»** (2026-11-30): abre con la clase principal y las desbloqueadas marcadas (+ 🌐 Cualquiera) y después recuerda lo último marcado en
-  ese personaje. **Las pasivas no cuestan según la clase**: el rol solo filtra; cada una sigue con su costo.
-  **Orden propuesto para programar:** 1) ✅ (2026-11-30: `comun/clases-personaje.js`, `ficha-personaje/js/15-clases.js`) cabecera (Clase de la lista, Subclase libre, «Clases» con 🔓 desbloquear / ✕ sacar); 2) ✅ (2026-11-30: `ClasesPj.jobHab`, `FichaLupa.jobCostoDe(x, meta)`; a mano en el editor = `jobCostoAMano`) el costo de Job
-  (tu clase y desbloqueadas 1, otra clase / Misceláneas / propias 2, sin clase todo 1, cada desbloqueo 2) y la deuda en rojo; 3) ✅ (2026-11-30) «Ver» (Origen,
-  Costo con unidades, el porqué del Job, sin notas de desarrollo en el Detalle); 4) ✅ (2026-11-30) «+ Habilidad»; 5) ✅ (2026-11-30; lo recordado, por personaje y en cada compu) «+ Pasiva»; 6) ✅ (2026-11-30) el asistente de personaje
-  nuevo (explica Clase vs Subclase); 7) repasar los personajes que ya existen (elegir la clase y recalcular el Job): **lo hace el dueño con el grupo en la próxima sesión** (2026-11-30); hasta que cada uno elija su clase, todas sus habilidades de clase cuestan 2 (quedan en deuda, en rojo).
-  **También decidido:** las propias (custom) siguen en 2; una ✕ en el botoncito saca una clase desbloqueada por error y devuelve los 2; desbloquea el jugador desde su ficha. Quedan los dos campos: Clase (de la lista) y Subclase (libre). **Cómo seguimos:** paso a paso desde la ficha (cómo se carga y cómo se ve), antes
-  de volver a la cola general.
+- [x] (✅ decidido y programado, 2026-11-30 y 2026-12-02; ordenado el 2026-12-05) **🧑 La clase del personaje y el costo de las habilidades**
+  (dueño, 2026-11-24). **Cómo funciona hoy** (`comun/clases-personaje.js`, `ficha-personaje/js/15-clases.js`):
+  - **Clase y Subclase:** la Clase se elige de una lista (las 7 u «Otra») en la ficha y en el asistente de personaje nuevo, y define el costo; la
+    Subclase es libre, cómo la llama el jugador (p. ej. Bizzante: clase Asalto, subclase «Asalto ligero / Apicultor»).
+  - **Costo de Job de una habilidad:** de tu clase principal o de una desbloqueada, 1; de otra clase, 2; Misceláneas, 2 para todos; propias
+    (custom), 2; **sin clase elegida, todas a 2**, con el aviso «Elegí tu clase principal arriba, en la cabecera». A mano en el editor: `jobCostoAMano`.
+  - **💎 Piedras de clase** (dueño, 2026-12-02): la primera (la principal) cuesta 0; cada nueva cuesta tantos puntos como piedras extra ya tengas
+    + 1 (la 2.ª 1, la 3.ª 2, la 4.ª 3…; `costoPiedra`, `jobDesbloqueos`). Sin tope de clases. Desbloquear es narrativo: cuando la historia lo da y hay
+    Job, se acuerda con el GM; lo hace el jugador desde su ficha. Una ✕ saca una piedra puesta por error y devuelve la más cara.
+  - **Sin devolución:** las habilidades de una clase compradas antes de su piedra siguen costando lo que se pagó (`jobCompra`, `congelar`). La
+    «piedra por cantidad» (ofrecerla sola al juntar varias de una clase) quedó apagada (`PIEDRA_APAGADA`).
+  - **Deuda de Job:** en rojo y negativo («Job −3») con un cartelito («Este personaje debe 3 puntos de Job: los va recuperando con los próximos que
+    gane»). No bloquea nada.
+  - **«Ver» de una habilidad:** de dónde salió («De la clase Shooter» / «Propia» / «De la biblioteca, subida por X»), el porqué del Job («1 punto:
+    es de tu clase») y el Costo con unidades («3 SP · 1 No2»); sin notas de desarrollo en el «📋 Detalle».
+  - **«+ Habilidad»:** «Las de tu clase (X) y las de las clases que desbloqueaste (Y) cuestan 1 de Job; las de otra clase, 2. Te quedan N»; cada
+    botón con su costo (tu clase ★, desbloqueada 🔓 con borde dorado, las demás «2 de Job»); en una clase ajena, «🔓 Desbloquear X».
+  - **«+ Pasiva»:** abre con tus clases marcadas (+ 🌐 Cualquiera) y después recuerda lo último marcado en ese personaje. Las pasivas no cuestan
+    según la clase: el rol solo filtra.
+  - **¿Una principal o varias a 1?** Lo resuelve el dueño con Seba (2026-11-30: «desestimarlo»); queda una principal + desbloqueadas.
+- [ ] **🧑 Los personajes que ya existen: elegir su clase y recalcular el Job** (2026-11-30): **lo hace el dueño con el grupo en una sesión**.
+  Mientras no eligen clase, sus habilidades de clase cuestan 2 y pueden quedar en deuda (en rojo), provisoriamente. Ejemplo: Bizzante, que hoy
+  tiene «Asalto ligero/Summoner/Support/Shooter/Warrior» escrito a mano.
 - [ ] **🐝 Cargar la clase del Summoner** (dueño, 2026-12-01: «otra cosa pendiente para anotar a la lista de diseño es cargar la clase del
-  summoner»): sumar el Summoner como clase de la lista (hoy son 7: Warrior, Asalto, Tanque, Mago, Shooter, Support, Debuffer), con sus habilidades
-  y pasivas. Depende de las reglas que el dueño está definiendo con el grupo (ver arriba, en «La clase del personaje»: qué stats de una invocación
-  comparte con quien la invoca —el Especial y sus resistencias, probablemente— y cuáles son propios, como la Defensa).
+  summoner»): el Summoner ya se puede elegir como clase (es la 8.ª de la lista), pero sus 10 habilidades son las del diagrama viejo, sin
+  auditar y todas a mano (`comun/skills-clase.js`): falta definirlas una por una (2026-12-05, se empieza) y sus pasivas. Depende de las reglas que el dueño está definiendo con el grupo. **Lo dicho (dueño, 2026-11-30):** «el Especial y la resistencia a
+  las tiradas que van con Especial, es muy probable que las invocaciones la compartan con el caster; pero la Defensa, por ejemplo, la tienen
+  propia». Hoy (P343) una invocación resiste una trampa, una zona, etc. con **sus** números (Res.Mt, Res.Esp…); al definirlo, revisar qué stats
+  salen del que la invocó (`InvCalculo.statValor`, `statYEstadosDe` en vtt-hexgrid/js/08) y cuáles son suyos.
 - [ ] **➕ Repensar el menú «Nueva habilidad» (+ Habilidad)** (dueño, 2026-11-30: «este menú tampoco me termina de cerrar, para sumar una
   habilidad; cuando terminemos con este laburo lo elaboraría un poco más»): hoy son tres botones arriba (Habilidad custom / 🧩 Pool custom /
   🐾 De creep) y abajo uno por clase. Se retoma **después de programar lo de las clases** (el ítem de arriba).

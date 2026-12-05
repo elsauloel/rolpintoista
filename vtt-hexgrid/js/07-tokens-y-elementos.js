@@ -315,6 +315,7 @@ function escucharElementos(){
     snap.docChanges().forEach(ch => {
       if(ch.type === 'removed'){
         if(typeof nubeSeFue === 'function') try{ nubeSeFue(elementos.get(ch.doc.id), null); }catch(err){}   // ☁ la nube se disipa en vez de apagarse (js/91)
+        if(typeof zonaSeFue === 'function') try{ zonaSeFue(elementos.get(ch.doc.id), null); }catch(err){}   // 💨 las demás zonas se van con su animación (js/149)
         elementos.delete(ch.doc.id);
         if(elementoSeleccionado === ch.doc.id) elementoSeleccionado = null;
         if(editandoElemento && editandoElemento.id === ch.doc.id) cerrarEditorElemento(false);
@@ -410,6 +411,7 @@ function escucharElementos(){
       if(d.fuego === true && d.zona !== true && d.trampa !== true && typeof fuegoComoZona === 'function') fuegoComoZona(elementos.get(ch.doc.id));
       // ☁ Una nube a la que el viento le sacó casillas: las que se fueron se disipan (js/91, 2026-11-03).
       if(ch.type === 'modified' && previoElem && typeof nubeSeFue === 'function') try{ nubeSeFue(previoElem, elementos.get(ch.doc.id)); }catch(err){}
+      if(ch.type === 'modified' && previoElem && typeof zonaSeFue === 'function') try{ zonaSeFue(previoElem, elementos.get(ch.doc.id)); }catch(err){}   // 💨 (js/149)
       // 🌀 (2026-11-30, P323 ✅) Los pulsos de la trampa de teleport, los portales y el Town portal ya no salen del cambio del elemento (no dice quién
       // pasó: le aparecían a quien no veía al token): van con la tele de ese token (`datos.pulsos` del momento «blink-tv», js/111 teleportPulsosTele).
       // Una zona que «aparece bajo los pies» (2026-10-08): recién puesta, afecta enseguida a los que ya están adentro (js/08). Recién puesta = la

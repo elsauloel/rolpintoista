@@ -1066,6 +1066,7 @@ function dibujarLienzo(){
   if(typeof trincheraRevisar === 'function') trincheraRevisar();   // 🛡 Aguante de trinchera: la Defensa «de ahora» de la Botonera abierta (js/65)
   if(typeof dibujarTuneles === 'function' && dibujarTuneles(z)) animando = true;   // 🕳 la estela del túnel, que aparece y se va de a una casilla (js/46)
   if(typeof dibujarPozos === 'function') dibujarPozos(z);   // 🕳 el pozo de los que están bajo tierra (js/46)
+  if(typeof zonasSeVanDibujar === 'function' && zonasSeVanDibujar(z)) animando = true;   // 💨 las zonas que se van (líquidos, fuego, lava, hielo, comunes; js/149)
   if(typeof nubesFantasmaDibujar === 'function' && nubesFantasmaDibujar(z, false)) animando = true;   // ☁ las nubes que se van disipando, debajo de los tokens (js/91)
   // Tokens.
   disposicion = calcularDisposicion();

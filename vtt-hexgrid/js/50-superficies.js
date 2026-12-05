@@ -1438,6 +1438,7 @@ function zonaApareceK(el, celdas, ms){
     zonaApareceVisto.add(id);
     const creado = el.creado && el.creado.toMillis ? el.creado.toMillis() : Date.now();
     if(performance.now() < 4000 || Date.now() - creado > 5000 || zonaQuieta()) return null;
+    if(typeof zonaApareceHeredada === 'function' && zonaApareceHeredada(el, celdas)) return null;   // ✨ el charco que se rehízo o se juntó: no se derrama de nuevo (js/149)
     const ps = celdas.map(c => hexCentro(c.col, c.fila));
     const cx = ps.reduce((s, p) => s + p.x, 0) / ps.length, cy = ps.reduce((s, p) => s + p.y, 0) / ps.length;
     a = {id, ms: ms || ZONA_APARECE_MS, t0: performance.now(), cx, cy, rmax: Math.max(...ps.map(p => Math.hypot(p.x - cx, p.y - cy))) + HEX * 1.1};

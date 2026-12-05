@@ -1405,6 +1405,18 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   **El cartel «TE RE KBIÓ» también en el mapa** (2026-12-04, dueño): `caidaKbio(alAceptar)` (el de la ficha, con «Aceptar»; Enter/Esc; solo a los 25 s).
   **Sin botón** (2026-12-04, dueño): dura `CAIDA_KBIO_MS` (4 s) con una barrita que se vacía y sigue solo; el duelo abierto baja a la tira en el acto
   (`Duelo.bajarALaTira(id, true)`). «…pero te salvaste» conserva su «Aceptar».
+
+- **💨 Que ninguna zona desaparezca de golpe** (2026-12-05, dueño: «lo dejo a tu criterio… los gases ya están resueltos… los líquidos, como que los
+  absorbe el suelo… el hielo se convierte en agua»; `js/149-zonas-se-van.js`): cada pantalla guarda una copia de la zona al borrarse o al perder casillas
+  (`zonaSeFue(previo, nuevo)`, llamada desde el escucha de los elementos de js/07) y dibuja su salida desde js/05 (`zonasSeVanDibujar`, debajo de las
+  nubes que se van). `zonaSeVaTipo`: 💧 agua (el suelo la absorbe: se encoge hacia el centro y deja una mancha húmeda que se seca) · ♨ vapor (agua que
+  se secó bajo fuego: se va rápido y sube vapor blanco) · 🛢 aceite (más lento, con el brillo tornasolado, y una mancha oscura) · 🔥 fuego y napalm (las
+  llamas bajan y se achican; quedan brasas, humo gris y una mancha chamuscada) · 🌋 lava (se enfría en piedra oscura con grietas naranjas que se apagan,
+  y la piedra se desvanece) · común (se apaga desde la orilla hacia el centro, con un anillo claro). Sin salida propia: las nubes (ya la tenían, js/91),
+  el hielo (se vuelve charco, js/50), la niebla, colisiones, aceleradores, portales, formas con imagen y trampas que no son zona. Solo anima las casillas
+  que quedaron al descubierto (`zonaSeVaDescubiertas`: un charco que se rehace con menos casillas o que se junta con otro no se "seca" entero) y una
+  zona nueva sobre otra igual que está o se fue hace < 3 s no vuelve a aparecer (`zonaApareceHeredada`, llamada desde `zonaApareceK` de js/50). Respeta
+  `puedeVerElemento` y la niebla. Probado con clics en «Prueba · General» (las seis lado a lado y el agua bajo fuego).
   Cae sin volver: sale después del fogonazo y al aceptar viaja la cámara. Vuelve: `caidaSalvado` devuelve -1 y la animación del token queda en pausa
   (`t0 = Infinity`) hasta el «Aceptar»; ahí «…pero te salvaste» + el nombre (Ankh de Reencarnación, El Pacto, Llama de Fénix, Revive) y
   `resuFxSoltar(a, ms)` la arranca. Los avisos esperan hasta 40 s (`resuFxAvisoEspera`, js/123).

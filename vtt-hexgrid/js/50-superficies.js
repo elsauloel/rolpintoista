@@ -89,6 +89,7 @@ function superficieDibujar(el, celdas, z){
     if(ap){ zonaApareceDerrame(ap); aguaDibujar(celdas, z); ctx.restore(); zonaApareceOndas(ap, celdas, z); return {anima: true, sinBorde: true}; }
     aguaDibujar(celdas, z); return {anima: true, sinBorde: true};
   }
+  if(typeof esEnredadera === 'function' && esEnredadera(el)) return enredaderaSuperficie(el, celdas, z);   // 🌿 la Enredadera del Summoner (js/151)
   // ☁ Las nubes (dueño, 2026-10-17: «para nubes y para niebla, un borde irregular difuminado: verde para nubes tóxicas, o violeta, y gris para
   // neblina»): una zona que es un gas (tóxica, o por su nombre: gas, nube, humo, miasma, pedos, esporas, vapor) se dibuja como una mancha con el
   // borde desparejo y borroso, en vez de hexágonos.

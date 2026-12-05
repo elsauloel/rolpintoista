@@ -3366,3 +3366,12 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   después de escribir la marca (`delatar`), al crear el duelo (que ahora delata ANTES de `Duelo.crear`) o la zona, al cancelar (`elegirDestinoCancelar`,
   `acDevolver`) o al minuto (`ANUNCIO_ESPERA_MS`). **P417** `nubeLoTapaDeJugadores(t)` (js/82): en la pantalla del GM, `visibleParaJugadores` (js/29)
   ya cuenta la nube (en la nube, sin Marcado, sin delatar y sin un pj pegado). Probado con clics en «Prueba · General».
+
+- **🌿 La Enredadera del Summoner: el dibujo** (2026-12-05, dueño; `js/151-enredadera.js`; la habilidad en `docs/lista-de-diseno.md`, Summoner): una zona
+  con `superficie: 'enredadera'` (o que se llama «Enredadera…»), `esEnredadera(el)`. `superficieDibujar` (js/50) la manda a `enredaderaSuperficie`:
+  raíces que se enroscan, se unen con las casillas vecinas, con hojas, rulos y espinas (`enredaderaDibujar(celdas, z, {crece, seco, quema, alfa})`).
+  **Crece** de un hexágono al siguiente (`ENR_PASO` / `ENR_CRECE`) en el orden del trazo si es forma libre (como la lava), si no desde el centro.
+  **Se va** (js/149, tipo `enredadera`): se seca y se mete en el suelo de la última casilla a la primera. **Se quema**: `enredaderaRevisarFuego` (la
+  pantalla del GM, cada 1,5 s) la borra si una zona de fuego pisa una casilla, con un momento «El fuego quema la enredadera»; js/149 la ve como
+  `enredaquema` (`zonaSeVaBajoFuego`) y `enredaderaQuemaDibujar` la recorre desde esa casilla, cada anillo más rápido (`ENR_QUEMA_ACELERA`), con
+  brasas y humo. Falta la habilidad (atrapar, los 2 No2 por paso, sin fuego amigo). Videos en «Prueba · General» (GM).

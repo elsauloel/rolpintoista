@@ -75,6 +75,15 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     del summoner → vida 65, No2 4. No se mueve ni ataca. No puede esquivar, inmune a críticos y **débil al fuego** (doble daño de fuego), como la Flor Deku.
     **Provocar:** 1 SP del summoner + 1 No2 suyo; **de a uno**: el Especial del summoner contra la **Resistencia mental** del rival; si gana, queda
     Provocado (el estado que ya existe).
+  - 🌿 **Enredadera** (dueño, 2026-12-05): 5 SP; **dura 3 turnos**; una zona de **5 casillas pegadas** que dibuja el summoner (elige la forma).
+    **Atrapa al entrar y a quien empieza su turno adentro**: el Especial del summoner contra la Fuerza del rival; si gana, **Inmovilizado hasta que se
+    suelte** (quizás 2 turnos: a confirmar). **Aunque zafe, cada paso sobre la enredadera cuesta 2 No2.** **Sin fuego amigo** (no atrapa ni cobra a
+    los aliados). **Se destruye con fuego.** **Animación** (dueño): crece de un hexágono al siguiente siguiendo el trazo que hizo quien la lanzó (como
+    la lava: `zonaApareceK` con `camino`, js/50) y al irse decrece (js/149). **Referencias** (Claude, 2026-12-05): Entangle de Baldur's Gate 3
+    (brotan del suelo, terreno difícil, atrapa; se libera con Fuerza o con ayuda de un aliado: bg3.wiki/wiki/Entangle), Entangling Roots de Malfurion
+    en Heroes of the Storm (raíces que salen en ráfaga y se cierran sobre el blanco) y las raíces animadas de God of War (2018). Idea de dibujo: brotes
+    que salen del centro de cada casilla, se enroscan y se tocan con los de la casilla vecina; el atrapado, con raíces subiéndole por el token; al
+    irse, se secan (verde → marrón) y se meten en el suelo; con fuego, se queman y quedan brasas.
   Después, las habilidades de a una, empezando por Flor Deku (propuesta de Claude).
 - [ ] **➕ Repensar el menú «Nueva habilidad» (+ Habilidad)** (dueño, 2026-11-30: «este menú tampoco me termina de cerrar, para sumar una
   habilidad; cuando terminemos con este laburo lo elaboraría un poco más»): hoy son tres botones arriba (Habilidad custom / 🧩 Pool custom /

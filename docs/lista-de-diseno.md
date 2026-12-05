@@ -61,13 +61,18 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     elemental), esa invocación no juega. **Los Elementales también cuestan 1 No2 por turno**, como cualquier otra invocación.
   - **Todas las invocaciones usan el Especial del summoner** (dueño, 2026-12-05; «hablaba de creeps, pero me refería a las invocaciones»).
   - **Números nuevos:** los stats del diagrama ya están en la escala de un creep de nivel 1 (≈ 33 puntos); vida = Con × 5 y No2 = Agilidad.
-  **Falta decidir:** el SP de mantener una permanente, ¿en cada turno del summoner?
+  - **El SP de mantenimiento, al empezar el turno del summoner** (dueño, 2026-12-05): en el resumen que se le abre («Empieza tu turno», lo que
+    regeneró, los estados que bajaron…) aparece «Tenés N invocaciones activas» y, por cada una, un botón **«Pagar 1 SP»** o **«Desinvocar»**.
   **Habilidades, una por una:**
   - 🌱 **Flor Deku** (dueño, 2026-12-05): 4 SP; **permanente** (hasta que la maten, con el SP de mantenimiento). F 5 · C 3 · D 13 · A 9 · Especial del
     summoner → vida 15, No2 9. No se mueve (planta). Escupe semillas a distancia (Lanzador natural Tipo 3, cadencia 1, Semillas Tipo 1 peso 0); **su
     PdG es su propia Destreza**, no el Especial del summoner. No puede esquivar. **Inmune a críticos, pero débil al fuego: recibe el doble de
     cualquier daño elemental de fuego.** Para programar: la debilidad ×2 a un elemento no existe todavía (hoy solo hay Res. por elemento, que resta);
     «no puede esquivar» tampoco.
+  - 🥔 **Wallnut** (dueño, 2026-12-05): 5 SP; permanente. F 2 · **C 10** («probemos con 10 por ahora») · D 1 · **A 1** · Especial del summoner →
+    vida 50, No2 1. No se mueve ni ataca. No puede esquivar, inmune a críticos y **débil al fuego** (doble daño de fuego), como la Flor Deku.
+    **Provocar:** 1 SP del summoner + 1 No2 suyo; **de a uno**: el Especial del summoner contra la **Resistencia mental** del rival; si gana, queda
+    Provocado (el estado que ya existe).
   Después, las habilidades de a una, empezando por Flor Deku (propuesta de Claude).
 - [ ] **➕ Repensar el menú «Nueva habilidad» (+ Habilidad)** (dueño, 2026-11-30: «este menú tampoco me termina de cerrar, para sumar una
   habilidad; cuando terminemos con este laburo lo elaboraría un poco más»): hoy son tres botones arriba (Habilidad custom / 🧩 Pool custom /

@@ -38,7 +38,7 @@ function raizSuelta(id){
 const raizSuave = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k);
 const raizTramo = (ms, a, b) => Math.max(0, Math.min(1, (ms - a) / (b - a)));
 // De dónde brota: al costado de abajo a la izquierda de la casilla (se ve bien y no tapa el nombre).
-const raizBase = c => ({x: c.x - HEX * 0.62, y: c.y + HEX * 0.42});
+const raizBase = c => ({x: c.x - HEX * 0.85, y: c.y + HEX * 0.45});
 // Una curva de Bézier cuadrática en `n` puntos, con una onda que la recorre.
 function raizCurva(p0, p1, p2, n, onda, fase){
   const pts = [];
@@ -57,7 +57,7 @@ function raizPintar(pts, z, hasta, o){
   o = o || {};
   const n = pts.length - 1, m = Math.max(1, Math.round(n * Math.max(0, Math.min(1, hasta))));
   if(hasta <= 0.01) return;
-  const w0 = HEX * 0.27 * (o.grosor || 1), w1 = HEX * 0.035, pulso = o.pulso || 1;
+  const w0 = HEX * 0.42 * (o.grosor || 1), w1 = HEX * 0.065 * (o.grosor || 1), pulso = o.pulso || 1;
   const ancho = i => (w0 + (w1 - w0) * (i / n)) * pulso * (o.atras && o.atras(i) ? 0.85 : 1);
   ctx.save();
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -92,7 +92,7 @@ function raizGrieta(e, k, z, sem){
   ctx.save();
   ctx.lineCap = 'round';
   ctx.fillStyle = `rgba(18,12,8,${(0.55 * k).toFixed(3)})`;
-  ctx.beginPath(); ctx.ellipse(e.x, e.y, HEX * 0.3 * k, HEX * 0.13 * k, 0, 0, 6.2832); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(e.x, e.y, HEX * 0.45 * k, HEX * 0.19 * k, 0, 0, 6.2832); ctx.fill();
   ctx.strokeStyle = `rgba(22,15,10,${(0.8 * k).toFixed(3)})`; ctx.lineWidth = 2 / z;
   for(let i = 0; i < 6; i++){
     const a = sem + i * 1.05, l = HEX * (0.3 + 0.25 * ((i * 37) % 7) / 7) * k;
@@ -122,14 +122,14 @@ function raizPolvo(c, k, z){   // el golpe: un aro de polvo y un destello
 }
 // El espiral alrededor del token: de abajo hacia arriba, en perspectiva. `apriete` lo achica un poco con el latido.
 function raizEspiral(c, e, sem, apriete){
-  const pts = [], vueltas = 2.4, n = 44, rx = HEX * 0.6 * apriete, ry = HEX * 0.24 * apriete;
+  const pts = [], vueltas = 2.4, n = 44, rx = HEX * 0.74 * apriete, ry = HEX * 0.3 * apriete;
   const ini = Math.PI * 0.8;   // arranca del lado de la base
   // del piso al principio del espiral
-  const p0 = {x: c.x + Math.cos(ini) * rx, y: c.y + HEX * 0.4 + Math.sin(ini) * ry};
+  const p0 = {x: c.x + Math.cos(ini) * rx, y: c.y + HEX * 0.45 + Math.sin(ini) * ry};
   raizCurva(e, {x: (e.x + p0.x) / 2, y: e.y + HEX * 0.05}, p0, 6, HEX * 0.04, sem).forEach(p => pts.push(Object.assign(p, {atras: false})));
   for(let i = 1; i <= n; i++){
     const t = i / n, a = ini - t * vueltas * Math.PI * 2;
-    pts.push({x: c.x + Math.cos(a) * rx * (1 - 0.25 * t), y: c.y + HEX * 0.4 - t * HEX * 0.85 + Math.sin(a) * ry * (1 - 0.25 * t), atras: Math.sin(a) < 0});
+    pts.push({x: c.x + Math.cos(a) * rx * (1 - 0.2 * t), y: c.y + HEX * 0.45 - t * HEX * 1.15 + Math.sin(a) * ry * (1 - 0.2 * t), atras: Math.sin(a) < 0});
   }
   return pts;
 }
@@ -155,17 +155,17 @@ function raizDibujar(z, capa){
       const sale = raizSuave(raizTramo(ms, 120, 650)), arquea = raizSuave(raizTramo(ms, 650, 950)), azota = raizTramo(ms, 950, 1080), vuelve = raizSuave(raizTramo(ms, 1250, 1650));
       if(piso){ raizGrieta(e, Math.min(raizTramo(ms, 0, 200), 1 - raizTramo(ms, 1600, RAIZ_ATAQUE_MS)), z, sem); anima = true; continue; }
       raizTierra(e, raizTramo(ms, 100, 900), z, sem);
-      const sway = Math.sin(ms / 140 + sem) * HEX * 0.12;
-      let tip = {x: e.x + sway * 0.5, y: e.y - HEX * 1.9}, ctrl = {x: e.x + sway, y: e.y - HEX * 1.0};
+      const sway = Math.sin(ms / 140 + sem) * HEX * 0.18;
+      let tip = {x: e.x + sway * 0.5, y: e.y - HEX * 2.8}, ctrl = {x: e.x + sway, y: e.y - HEX * 1.5};
       if(arquea > 0 && azota <= 0){   // se echa para atrás, lejos del token
-        tip = {x: tip.x - HEX * 1.2 * arquea, y: tip.y - HEX * 0.1 * arquea}; ctrl = {x: ctrl.x - HEX * 0.35 * arquea, y: ctrl.y - HEX * 0.15 * arquea};
+        tip = {x: tip.x - HEX * 1.7 * arquea, y: tip.y - HEX * 0.15 * arquea}; ctrl = {x: ctrl.x - HEX * 0.5 * arquea, y: ctrl.y - HEX * 0.2 * arquea};
       }
       if(azota > 0){   // el latigazo: la punta cae sobre el token
-        const k = azota * azota, ar = {x: e.x - HEX * 1.2 + sway * 0.5, y: e.y - HEX * 2.0}, fin = {x: c.x + HEX * 0.35, y: c.y + HEX * 0.05};
+        const k = azota * azota, ar = {x: e.x - HEX * 1.7 + sway * 0.5, y: e.y - HEX * 2.95}, fin = {x: c.x + HEX * 0.45, y: c.y + HEX * 0.05};
         tip = {x: ar.x + (fin.x - ar.x) * k, y: ar.y + (fin.y - ar.y) * k};
-        ctrl = {x: e.x - HEX * 0.2 * (1 - k) + HEX * 0.25 * k, y: e.y - HEX * (1.5 - 0.5 * k)};
+        ctrl = {x: e.x - HEX * 0.3 * (1 - k) + HEX * 0.35 * k, y: e.y - HEX * (2.2 - 0.8 * k)};
       }
-      const pts = raizCurva(e, ctrl, tip, 22, HEX * (azota > 0 ? 0.04 : 0.1), ms / 120 + sem);
+      const pts = raizCurva(e, ctrl, tip, 26, HEX * (azota > 0 ? 0.05 : 0.14), ms / 120 + sem);
       raizPintar(pts, z, sale * (1 - vuelve));
       raizPolvo(c, raizTramo(ms, 1080, 1500), z);
       anima = true;
@@ -181,7 +181,7 @@ function raizDibujar(z, capa){
         hasta = 1 - raizSuave(raizTramo(ms, 0, RAIZ_SUELTA_MS));
         if(piso) raizGrieta(e, 1 - raizTramo(ms, RAIZ_SUELTA_MS, RAIZ_SUELTA_MS + RAIZ_GRIETA_MS), z, sem);
       }
-      raizPintar(pts, z, hasta, {atras: j => pts[j].atras, pulso: fx.tipo === 'atrapa' ? late : 1, grosor: 0.85, capa});
+      raizPintar(pts, z, hasta, {atras: j => pts[j].atras, pulso: fx.tipo === 'atrapa' ? late : 1, grosor: 0.78, capa});
       anima = anima || !quieto || ms < RAIZ_BROTA_MS;
     }
   }

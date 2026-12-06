@@ -3386,7 +3386,7 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   (cambia `origen`), la masa sigue sola. `mosquitosPicar(elId, tokenId)` = el puño sobre un token (se le tiran encima, lo rodean y se abren; hoy no lo
   llama nadie: será al empezar el turno del summoner). Lleva la línea punteada de sus casillas (`casillasPunteado`, dueño, 2026-12-06). Al irse (js/149, tipo 'mosquitos'): `mosquitosSeVaPreparar/SeVaDibujar` la dispersan. Con
   «Menos animaciones», quieta. Videos en «Prueba · General».
-- **🌱 La Raíz Tentacular del Summoner: el dibujo** (2026-12-06, dueño; `js/153-raiz-tentacular.js`, solo el dibujo y solo local: la habilidad está en
+- **🌱 La Raíz Tentacular del Summoner: el dibujo** (2026-12-06, dueño; más grande y más grueso el mismo día, «definitivamente lo quiero más grande y más grueso»; `js/153-raiz-tentacular.js`, solo el dibujo y solo local: la habilidad está en
   `docs/lista-de-diseno.md`). `raizAtaca(tokenId)`: el piso se raja al costado de abajo a la izquierda de la casilla, brota el tentáculo ondulando, se
   arquea hacia atrás, le da un latigazo al token (destello y aro de polvo) y se mete. `raizAtrapa(tokenId)`: brota y se enrosca en espiral (2,4 vueltas,
   en perspectiva) y queda latiendo (`raizAgarres`) hasta `raizSuelta(tokenId)`, que lo desenrosca y lo hunde. Dos capas desde js/05: `raizDibujar(z,

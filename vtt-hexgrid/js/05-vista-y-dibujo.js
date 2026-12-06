@@ -1182,7 +1182,7 @@ function dibujarLienzo(){
       const [fx1, fy1] = puntos[frenteI], [fx2, fy2] = puntos[(frenteI + 1) % 6];
       trazarFrente(fx1, fy1, fx2, fy2, rad, z, x, y);
     }
-    { const at = typeof atrapaDeToken === 'function' ? atrapaDeToken(est) : ''; if(at){ dibujarAtrapa(at, x, y, rad, z, semillaDe(d.id)); animando = true; } }   // 🕸 atrapado en una telaraña o una red (js/68)
+    { const at = typeof atrapaDeToken === 'function' ? atrapaDeToken(est) : ''; if(at === 'raiz'){ if(typeof raizAtrapa === 'function') raizAtrapa(d.id); } else if(at){ dibujarAtrapa(at, x, y, rad, z, semillaDe(d.id)); animando = true; } }   // 🌱 la Raíz lo dibuja js/153   // 🕸 atrapado en una telaraña o una red (js/68)
     if(typeof curaDibujarDestello === 'function' && curaDibujarDestello(d.id, x, y, rad, z)) animando = true;   // ✨ la cura de un pulso (js/70)
     if(polillaDibujarToken(d.id, est, x, y, rad, z)) animando = true;   // 🦋 la Polilla, revoloteando (y cuando se va volando)
     if(vaquitaDibujarToken(d.id, est, x, y, rad, z)) animando = true;   // 🐞 la Vaquita de San Antonio (y cuando se va volando)

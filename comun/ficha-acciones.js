@@ -802,6 +802,20 @@ const FichaAcciones = (() => {
     /* 🎰 Arma elemental del Support (2026-11-01, dueño: «un precio un poquito más barato en SP que te haga elegir el elemento al azar, con el rodillo…
        y 1 SP más para elegir»): antes de cobrar, ¿al azar (su costo) o eligiendo (`azarElegir.sp` de más)? Sigue con una copia: la Ejecución de ese
        elemento y el SP de esa manera. `vSel`: lo ya elegido (si hay que volver a llamar por los No2, no pregunta otra vez). */
+    /* 🌱 Variantes a elegir, sin azar (2026-12-06, la Raíz Tentacular: «el summoner elige cada vez» Ataque o Atrapar): `variantesElegir` + `variantes`
+       [{clave, nombre, icono, que, duelo}]; mismo costo. Sigue con una copia con la Ejecución de la elegida. */
+    if(Array.isArray(it.variantes) && it.variantes.length && it.variantesElegir && !it.azarElegir){
+      let v = vSel;
+      if(!v){
+        const elegir = ui.elegir || ((t, op) => Confirmar.elegir(t, op));
+        const clave = await elegir(`¿Qué hace ${it.nombre}?`, {titulo: it.nombre, icono: it.variantesIcono || '✨', no: 'Cancelar',
+          opciones: it.variantes.map(x => ({valor: x.clave, texto: `${x.icono || ''} ${x.nombre}`.trim(), detalle: x.que || ''}))});
+        v = clave ? it.variantes.find(x => x.clave === clave) : null;
+        if(!v) return;
+      }
+      it = {...it, nombre: `${it.nombre}: ${v.nombre}`, duelo: JSON.parse(JSON.stringify(v.duelo))};
+      vSel = v;
+    }
     if(it.armaElemental || Combatiente.esArmaElementalHab(it) || (Array.isArray(it.variantes) && it.variantes.length && it.azarElegir)){   // (una copia vieja sin la marca, 2026-12-05)
       const vs = Array.isArray(it.variantes) && it.variantes.length ? it.variantes : Combatiente.armaElementalVariantes();
       const masSp = Math.max(0, Math.round(num(((it.azarElegir || Combatiente.AZAR_ELEGIR) || {}).sp)));

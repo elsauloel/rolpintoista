@@ -6,7 +6,11 @@
         y se mete en la grieta, que se cierra.
      🌀 raizAtrapa(tokenId): brota y se le enrosca en espiral; queda apretándolo, con un latido, hasta raizSuelta(tokenId).
      🍂 raizSuelta(tokenId): se desenrosca y se hunde en el piso.
-   Hoy solo local (lo llamará la habilidad cuando se programe). Se dibuja encima de los tokens (js/05 → raizDibujar), solo si esta pantalla ve al token. */
+   Se dibuja encima de los tokens (js/05 → raizDibujar), solo si esta pantalla ve al token. Lo dispara la habilidad (2026-12-06, programada):
+     · el latigazo: cada duelo de una habilidad con `anim: 'raiz'` (Duelo.lista) cuando se resuelve el contacto —pegue o no—, salvo un Atrapar que
+       pegó (raizVigilar, abajo; uno por duelo, solo los recientes);
+     · el agarre: el estado Inmovilizado con `soltar.visual: 'raiz'` (lo público: `atrapa`; Combatiente.atrapaDe) → js/05 llama raizAtrapa al dibujar
+       al token; cuando se le va el estado (se soltó, se le acabó), raizVigilar lo suelta. */
 const RAIZ_ATAQUE_MS = 1900, RAIZ_BROTA_MS = 1300, RAIZ_SUELTA_MS = 1000, RAIZ_GRIETA_MS = 600;
 const raizFx = [];                 // {tipo: 'ataque'|'atrapa'|'suelta', id, t0, sem}
 const raizAgarres = new Map();     // tokenId → el efecto 'atrapa' que sigue apretando
@@ -187,3 +191,25 @@ function raizDibujar(z, capa){
   }
   return anima;
 }
+
+// 🌱 Lo que dispara el dibujo (2026-12-06): los duelos de la Raíz y el estado de los atrapados. Cada medio segundo; no escribe nada.
+const raizDuelosVistos = new Set();
+function raizVigilar(){
+  try{
+    const ahora = Date.now();
+    if(typeof Duelo !== 'undefined' && Duelo.lista) for(const d of Duelo.lista()){
+      if(!d || !d.hab || d.hab.anim !== 'raiz' || raizDuelosVistos.has(d.id) || !d.contacto || !d.contacto.gana) continue;
+      raizDuelosVistos.add(d.id);
+      const t0 = d.creado && d.creado.toMillis ? d.creado.toMillis() : ahora;
+      if(ahora - t0 > 60000) continue;
+      const atrapa = (d.hab.efectos || []).some(e => e && /Inmovilizado/.test(e.nombre || ''));
+      const id = d.defensor && d.defensor.tokenId;
+      if(id && !(atrapa && d.contacto.gana === 'atacante')) raizAtaca(id);
+    }
+    for(const id of [...raizAgarres.keys()]){
+      const t = tokens.get(id);
+      if(!t || (typeof atrapaDeToken === 'function' && atrapaDeToken(estadoDe(t)) !== 'raiz')) raizSuelta(id);
+    }
+  }catch(err){ console.error('La Raíz Tentacular (dibujo):', err); }
+}
+setInterval(raizVigilar, 500);

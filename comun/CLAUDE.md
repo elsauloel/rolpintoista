@@ -2721,3 +2721,7 @@ versión parecida en más de una, es candidato a juntar.
   alcance fijo 2; la cura no levanta caídos (la regla común). El dibujo: el momento `invocacion` lleva `datos.anim` y el de `cura`, `datos.duende`
   {de, a, n} (js/13); js/16 → `duendeMomento` (el agua espera a que se cierre el cuadro del duelo). Probado con
   clics en «Prueba · General» (Flor Deku y Wallnut: desinvocar la Wallnut, el No2 del turno de la Flor y el fuego del suelo ×2 al pasar de ronda).
+  **🌱 Raíz Tentacular** (2026-12-06): habilidad de clase sin invocación, con `variantesElegir: true` + `variantes` [{clave, nombre, icono, que,
+  duelo}] (`ficha-acciones.js` `ejecutarHabilidad` pregunta con `Confirmar.elegir` y sigue con el duelo de la elegida; distinto de `azarElegir`).
+  El duelo lleva `anim: 'raiz'` (lo pasa `Combatiente.habEjecucion` y lo guarda `duelo.js` en `hab`; `Duelo.lista()` nuevo) y el Atrapar,
+  `soltar.visual: 'raiz'` (`ATRAPA_VISUALES` suma 'raiz') → el mapa lo dibuja (vtt js/153).

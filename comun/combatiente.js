@@ -1043,7 +1043,7 @@ const Combatiente = (() => {
     return {critBono: 1, critpotBono: 2, fijo: 1, pdg: 0};
   }
   const desesperadoTxt = b => [b.pdg ? `+${b.pdg} PdG` : '', `+${b.critBono} Crítico frecuente`, `+${b.critpotBono} Crítico potente`, `+${b.fijo} al daño`].filter(Boolean).join(', ');
-  const ATRAPA_VISUALES = ['telarana', 'red'];
+  const ATRAPA_VISUALES = ['telarana', 'red', 'raiz'];   // 🌱 raiz: la Raíz Tentacular del Summoner (vtt js/153 la dibuja enroscada, 2026-12-06)
   const atrapaDeNombre = nombre => { const t = String(nombre || ''); return /telara|tela de ara|nerub/i.test(t) ? 'telarana' : /(^|[^a-záéíóúñ])red(es)?([^a-záéíóúñ]|$)/i.test(t) ? 'red' : ''; };
   const atrapaDe = e => { const v = e && (e.atrapa || (e.soltar && e.soltar.visual)); return ATRAPA_VISUALES.includes(v) ? v : ''; };
   const atrapaPub = e => { const v = atrapaDe(e); return v ? {atrapa: v} : {}; };
@@ -2747,7 +2747,8 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
       ...(c.atrae ? {atrae: {casillas: Math.max(1, Math.round(nf(c.atrae.casillas)) || 2), contra: c.atrae.contra || 'fue', ...(o.stat ? {tiraValor: Math.round(nf(o.stat(c.atrae.tira || 'dmgesp')))} : {})}} : {}),
       // (+ el Ef.Esp de quien la usa, a cada misil: la Andanada arcana del Mago, 2026-10-25; la Varita de misiles no lo suma.)
       ...(c.reparte ? {reparte: {cada: String(c.reparte.cada || '1d4') + (sumaEsp > 0 ? `+${sumaEsp}` : ''), total: Math.max(2, Math.round(nf(c.reparte.total)) || 2)}} : {}),
-      ...(nf(c.critTipo) ? {critTipo: Math.round(nf(c.critTipo))} : {}),   // la luz (2026-10-05, Varita de la luz): solo los rivales en sigilo que alcanza
+      ...(nf(c.critTipo) ? {critTipo: Math.round(nf(c.critTipo))} : {}),
+      ...(/^[a-z]{1,12}$/.test(String(c.anim || '')) ? {anim: String(c.anim)} : {}),   // 🌱 su dibujo en el mapa (la Raíz Tentacular: vtt js/153, 2026-12-06)   // la luz (2026-10-05, Varita de la luz): solo los rivales en sigilo que alcanza
       // Rayo en cadena (2026-10-05, Varita de chispa eléctrica): si el golpe entra, salta `saltos` veces al más cercano del mismo bando a
       // `rango` casillas o menos, la mitad cada salto (P118: la misma regla de ⚡ Rayo en cadena del token y de la trampa Descarga).
       ...(c.cadena ? {cadena: {saltos: Math.max(1, Math.round(nf(c.cadena.saltos)) || 2), rango: Math.max(1, Math.round(nf(c.cadena.rango)) || 4), ...(c.cadena.efectos ? {efectos: true} : {}), ...(Array.isArray(c.cadena.paralisis) ? {paralisis: c.cadena.paralisis.map(nf)} : {})}} : {}),   // efectos: también a los que salta (2026-10-07); paralisis: el % de cada salto (Zap, 2026-10-25)

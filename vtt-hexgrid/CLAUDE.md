@@ -3391,7 +3391,9 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   arquea hacia atrás, le da un latigazo al token (destello y aro de polvo) y se mete. `raizAtrapa(tokenId)`: brota y se enrosca en espiral (2,4 vueltas,
   en perspectiva) y queda latiendo (`raizAgarres`) hasta `raizSuelta(tokenId)`, que lo desenrosca y lo hunde. Dos capas desde js/05: `raizDibujar(z,
   'piso')` antes de los tokens (la grieta y los tramos del espiral que pasan por detrás) y `raizDibujar(z, 'aire')` después (lo demás). Solo si esta
-  pantalla ve al token. Con «Menos animaciones»: el golpe es un destello y el agarre queda quieto. Hoy no lo llama nadie (será la habilidad).
+  pantalla ve al token. Con «Menos animaciones»: el golpe es un destello y el agarre queda quieto. Lo llama la habilidad (2026-12-06): `raizVigilar()` (cada medio segundo) mira los duelos recientes con `hab.anim === 'raiz'`
+  (`Duelo.lista()`) y, cuando hay contacto, lanza el latigazo (salvo un Atrapar que pegó); el agarre lo prende js/05 al dibujar un token con
+  `atrapa: 'raiz'` (`raizAtrapa`) y `raizVigilar` lo suelta cuando el estado ya no está.
 - **💧 El Duende aguatero del Summoner: el dibujo** (2026-12-06, dueño; `js/154-duende-aguatero.js`, solo el dibujo y solo local; la habilidad está en
   `docs/lista-de-diseno.md`). Estilo: los goblins de Clash Royale (personaje propio). `duendeAparece(id)` (cae y rebota) y `duendeCura(de, a, n)` (la
   bola de agua en arco y el «+n»; `de === a`: el balde en la cabeza). Se dibuja encima de los tokens (js/05 → `duendeDibujar`), solo lo que se ve.

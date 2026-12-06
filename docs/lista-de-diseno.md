@@ -105,6 +105,13 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     Enredadera (en cada turno suyo, Fuerza contra el Especial; como máximo 2 turnos). El tentáculo **no queda en el mapa**: aparece, pega y se mete;
     si atrapó, queda agarrando hasta que se suelte. Un solo objetivo: sin fuego amigo. **Se le puede pegar al tentáculo para liberar al atrapado**
     (dueño, 2026-12-06; «todavía no sé bien cómo se resuelve»): al lado de un atrapado, un botón **«Ayudar»** y se resuelve a mano. **Igual que la red** (dueño, 2026-12-06: «referenciate en… cuando alguien está atrapado en una trampa de red… hay que aplicar lo mismo, pero al tentáculo»): el estado lleva `soltar.ayuda`, así que al tirar para soltarse al empezar su turno, a cada aliado pegado le sale «¿Lo ayudás?» (`soltarAyudaMomento`, `vtt-hexgrid/js/54`): las tiradas se suman y paga 1 No2 cada uno (sola, gratis). Se reusa eso, no se arma otro. Tamaño: más grande y más grueso (dueño, 2026-12-06); las vueltas del espiral, como están. **Animación hecha** (2026-12-06, `vtt-hexgrid/js/153-raiz-tentacular.js`; referencias: Evard's Black Tentacles, Undertow, Creeping Tendrils, The Forgotten One): brota del piso rajado, azota o se enrosca y se hunde; falta la mecánica.
+  - 💧 **Duende aguatero** (dueño, 2026-12-06): 7 SP; **permanente** (con el SP de mantenimiento). F 2 · **C 4** · D 2 · A 15 · Especial del
+    summoner → vida 20, No2 15 (la C sube de 2 a 4 para que no muera de un golpe con vida = C × 5; propuesta de Claude). No ataca; **sí puede esquivar**.
+    **Cura 1 de vida por cada No2 suyo** a un aliado **a 1 o 2 casillas** (su rango es 2); puede repartir entre varios en el mismo turno; no pasa del
+    máximo. **Se puede curar a sí mismo** (dueño: «o sí se puede curar a sí mismo»). **No levanta a un caído.** **Animación** (referencia del dueño:
+    los goblins de Clash Royale; el personaje es propio): `vtt-hexgrid/js/154-duende-aguatero.js` — cae sobre su casilla con el balde, rebota y
+    levanta polvo; al curar asoma, toma impulso y tira una bola de agua en arco que salpica con crucecitas verdes y un «+N»; a sí mismo se da vuelta
+    el balde en la cabeza. Falta la mecánica.
   Después, las habilidades de a una, empezando por Flor Deku (propuesta de Claude).
 - [ ] **➕ Repensar el menú «Nueva habilidad» (+ Habilidad)** (dueño, 2026-11-30: «este menú tampoco me termina de cerrar, para sumar una
   habilidad; cuando terminemos con este laburo lo elaboraría un poco más»): hoy son tres botones arriba (Habilidad custom / 🧩 Pool custom /

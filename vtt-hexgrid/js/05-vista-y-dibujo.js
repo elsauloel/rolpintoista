@@ -1533,6 +1533,7 @@ function dibujarLienzo(){
   if(typeof dibujarEfectosBlinkTv === 'function' && dibujarEfectosBlinkTv(z)) animando = true;   // 📺 el Parpadeo como un televisor viejo (js/111)
   if(typeof mosquitosEncima === 'function') mosquitosEncima();   // 🦟 la Nube de mosquitos vuela encima de los tokens (js/152)
   if(typeof raizDibujar === 'function' && raizDibujar(z, 'aire')) animando = true;   // 🌱 el tentáculo, encima de los tokens (js/153)
+  if(typeof duendeDibujar === 'function' && duendeDibujar(z)) animando = true;   // 💧 el Duende aguatero, encima de los tokens (js/154)
   if(typeof dibujarEfectosResu === 'function' && dibujarEfectosResu(z)) animando = true;   // ✨ las animaciones de resurrección: Ankh, Fénix, Revive, Pacto (js/125)
   if(typeof dibujarEfectosLanza === 'function' && dibujarEfectosLanza(z)) animando = true;   // (sigue abajo)
   if(typeof teleFxDibujar === 'function' && teleFxDibujar(z)) animando = true;   // 🔮 el haz de la Telekinesis y el arrebato (js/147)   // ✨ la Lanza arcana (js/120, 2026-11-19)

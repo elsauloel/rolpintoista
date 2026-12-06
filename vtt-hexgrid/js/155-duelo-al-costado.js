@@ -1,0 +1,83 @@
+/* ---------- 🎬 El duelo al costado (2026-12-06, dueño) ----------
+   «Reubicar el menú del duelo de manera tal que se alinee a la derecha del mapa, ocupando la mitad, para dejar la otra mitad del mapa libre para
+   mostrar los tokens involucrados en el duelo y poder ver las animaciones mientras suceden… si están cuerpo a cuerpo acercar la cámara, si están
+   lejos, alejarla.» Solo en el mapa (comun/duelo.js lo usan también la ficha y GM Tools, que siguen con el cuadro al centro):
+     · el cuadro (#duelo-fondo, y #duelo-fondo-sale mientras vuelve a su token) ocupa la mitad derecha del lienzo, sin tapar la Mesa; la mitad
+       izquierda queda sin oscurecer;
+     · al abrirse un duelo (uno por vez: Duelo.abiertoDato), la cámara se mueve suave para que el atacante y el defensor queden en el medio de la
+       mitad libre, con el zoom que los entra (más cerca si están pegados, más lejos si no);
+     · al cerrarse, si nadie movió la vista mientras tanto, vuelve a donde estaba.
+   No se encuadra a quien esta pantalla no ve (niebla, sigilo, oculto por el GM): no delata dónde está. Con un lienzo angosto (< 900 px), como antes. */
+const DC_ANCHO_MIN = 900, DC_ZOOM_MIN = 0.6, DC_ZOOM_MAX = 2.2, DC_MS = 450;
+let dcDuelo = null, dcAntes = null, dcPuesta = null, dcAnim = 0;
+function dcAlCostado(f, r){
+  if(!f) return;
+  if(r.width < DC_ANCHO_MIN){ f.classList.remove('dc-costado'); f.style.inset = ''; return; }
+  f.classList.add('dc-costado');
+  f.style.inset = `${Math.round(r.top)}px ${Math.round(innerWidth - r.right)}px ${Math.round(innerHeight - r.bottom)}px ${Math.round(r.left + r.width / 2)}px`;
+}
+function dcVisible(t){
+  if(!t) return false;
+  if(t.oculto && !soyGM) return false;
+  try{ return typeof tokenVisiblePorNiebla !== 'function' || tokenVisiblePorNiebla(t); }catch(err){ return true; }
+}
+// La vista que pone a esos tokens en el medio de la mitad izquierda del lienzo. → null si no hay a quién mostrar.
+function dcVistaPara(ids, r){
+  const ps = ids.map(id => tokens.get(id)).filter(dcVisible).map(t => hexCentro(t.col, t.fila));
+  if(!ps.length) return null;
+  const xs = ps.map(p => p.x), ys = ps.map(p => p.y);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const lado = HEX * 2;   // que entre el token entero, no solo su centro
+  const w = Math.max(...xs) - Math.min(...xs) + lado * 2.2, h = Math.max(...ys) - Math.min(...ys) + lado * 2.2;
+  const zoom = Math.max(DC_ZOOM_MIN, Math.min(DC_ZOOM_MAX, (r.width / 2) * 0.8 / w, r.height * 0.7 / h));
+  return {zoom, x: r.width / 4 - cx * zoom, y: r.height / 2 - cy * zoom};
+}
+function dcIr(dest){
+  const de = {zoom: vista.zoom, x: vista.x, y: vista.y}, t0 = performance.now(), mia = ++dcAnim;
+  const paso = ahora => {
+    if(mia !== dcAnim) return;
+    const k = Math.min(1, (ahora - t0) / DC_MS), e = k * k * (3 - 2 * k);
+    // El zoom se interpola en escala logarítmica y el punto del medio sigue la misma curva: no «se va» de costado mientras acerca.
+    vista.zoom = de.zoom * Math.pow(dest.zoom / de.zoom, e);
+    vista.x = de.x + (dest.x - de.x) * e; vista.y = de.y + (dest.y - de.y) * e;
+    pedirDibujo();
+    if(k < 1) requestAnimationFrame(paso);
+    else dcPuesta = {zoom: vista.zoom, x: vista.x, y: vista.y};
+  };
+  requestAnimationFrame(paso);
+}
+const dcIgual = (a, b) => a && b && Math.abs(a.zoom - b.zoom) < 1e-3 && Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1;
+function dcRevisar(){
+  if(typeof lienzo === 'undefined' || !lienzo) return;
+  const r = lienzo.getBoundingClientRect();
+  dcAlCostado(document.getElementById('duelo-fondo'), r);
+  dcAlCostado(document.getElementById('duelo-fondo-sale'), r);
+  const d = typeof Duelo !== 'undefined' && Duelo.abiertoDato ? Duelo.abiertoDato() : null;
+  const id = d && Duelo.abiertoId ? Duelo.abiertoId() : null;
+  if(id && id !== dcDuelo && r.width >= DC_ANCHO_MIN){
+    const dest = dcVistaPara([d.atacante && d.atacante.tokenId, d.defensor && d.defensor.tokenId].filter(Boolean), r);
+    if(dest){
+      dcDuelo = id;
+      if(!dcAntes) dcAntes = {zoom: vista.zoom, x: vista.x, y: vista.y};
+      dcIr(dest);
+    }
+  }else if(!id && dcDuelo){
+    dcDuelo = null;
+    // Vuelve a donde estaba, salvo que el que mira haya movido la vista durante el duelo.
+    if(dcAntes && dcIgual(dcPuesta, {zoom: vista.zoom, x: vista.x, y: vista.y})) dcIr(dcAntes);
+    dcAntes = null; dcPuesta = null;
+  }
+}
+(function dcArrancar(){
+  const css = document.createElement('style');
+  css.textContent = `#duelo-fondo.dc-costado,#duelo-fondo-sale.dc-costado{background:rgba(6,8,14,.55);padding:10px;align-items:center}
+#duelo-fondo.dc-costado .duelo-caja,#duelo-fondo-sale.dc-costado .duelo-caja{width:100%;max-height:100%}`;
+  document.head.appendChild(css);
+  let pend = false;
+  const pedir = () => { if(pend) return; pend = true; requestAnimationFrame(() => { pend = false; dcRevisar(); }); };
+  new MutationObserver(pedir).observe(document.body, {childList: true, subtree: false, attributes: true, attributeFilter: ['class'], attributeOldValue: false});
+  // (el fondo cambia de clase al minimizar: se mira el propio fondo también)
+  new MutationObserver(muts => { if(muts.some(m => m.target && /^duelo-fondo/.test(m.target.id || ''))) pedir(); }).observe(document.body, {attributes: true, subtree: true, attributeFilter: ['class']});
+  addEventListener('resize', pedir);
+  setInterval(dcRevisar, 1000);   // (por si el duelo cambia sin tocar el DOM: el documento llega después que el cuadro)
+})();

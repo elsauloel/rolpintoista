@@ -3395,3 +3395,9 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
 - **💧 El Duende aguatero del Summoner: el dibujo** (2026-12-06, dueño; `js/154-duende-aguatero.js`, solo el dibujo y solo local; la habilidad está en
   `docs/lista-de-diseno.md`). Estilo: los goblins de Clash Royale (personaje propio). `duendeAparece(id)` (cae y rebota) y `duendeCura(de, a, n)` (la
   bola de agua en arco y el «+n»; `de === a`: el balde en la cabeza). Se dibuja encima de los tokens (js/05 → `duendeDibujar`), solo lo que se ve.
+- **🎬 El duelo al costado** (2026-12-06, dueño: «reubicar el menú del duelo… a la derecha del mapa, ocupando la mitad, para dejar la otra mitad
+  libre para mostrar los tokens involucrados… si están cuerpo a cuerpo acercar la cámara, si están lejos, alejarla»; para todos los duelos: ataques,
+  habilidades…). `js/155-duelo-al-costado.js`: el cuadro de comun/duelo.js (`#duelo-fondo`, y `#duelo-fondo-sale`) va a la mitad derecha del lienzo
+  (clase `dc-costado`, sin tapar la Mesa; con el lienzo < 900 px, al centro como antes); al abrirse un duelo (`Duelo.abiertoDato`) la cámara encuadra
+  al atacante y al defensor en la mitad izquierda con el zoom que los entra (0,6 a 2,2), sin encuadrar a quien esta pantalla no ve; al cerrarse vuelve
+  a la vista de antes si nadie la movió. La ficha y GM Tools siguen con el cuadro al centro. Probado en «Prueba · General» (GM y J1).

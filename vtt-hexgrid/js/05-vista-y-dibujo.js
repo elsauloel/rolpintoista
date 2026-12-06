@@ -1080,6 +1080,7 @@ function dibujarLienzo(){
   }
 
   if(typeof aguaOndasDibujar === 'function' && aguaOndasDibujar(z)) animando = true;   // 💧 las ondas de los pasos en el agua (js/50)
+  if(typeof raizDibujar === 'function' && raizDibujar(z, 'piso')) animando = true;   // 🌱 la grieta y lo de atrás de la Raíz Tentacular (js/153)
   if(typeof resuFxDibujarPiso === 'function' && resuFxDibujarPiso(z)) animando = true;   // 😇 el círculo del Pacto, en el piso (js/125)
   if(typeof curaDibujarAuras === 'function' && curaDibujarAuras(z)) animando = true;   // ✨ las auras sanadoras, debajo de los tokens (js/70)
   if(typeof estandarteDibujar === 'function' && estandarteDibujar(z)) animando = true;   // 🚩 el aura de un estandarte de guerra (js/73)
@@ -1531,6 +1532,7 @@ function dibujarLienzo(){
   if(typeof reveladoFxDibujar === 'function' && reveladoFxDibujar(z)) animando = true;   // 🥷 el humo que se deshace al revelarse (js/145)
   if(typeof dibujarEfectosBlinkTv === 'function' && dibujarEfectosBlinkTv(z)) animando = true;   // 📺 el Parpadeo como un televisor viejo (js/111)
   if(typeof mosquitosEncima === 'function') mosquitosEncima();   // 🦟 la Nube de mosquitos vuela encima de los tokens (js/152)
+  if(typeof raizDibujar === 'function' && raizDibujar(z, 'aire')) animando = true;   // 🌱 el tentáculo, encima de los tokens (js/153)
   if(typeof dibujarEfectosResu === 'function' && dibujarEfectosResu(z)) animando = true;   // ✨ las animaciones de resurrección: Ankh, Fénix, Revive, Pacto (js/125)
   if(typeof dibujarEfectosLanza === 'function' && dibujarEfectosLanza(z)) animando = true;   // (sigue abajo)
   if(typeof teleFxDibujar === 'function' && teleFxDibujar(z)) animando = true;   // 🔮 el haz de la Telekinesis y el arrebato (js/147)   // ✨ la Lanza arcana (js/120, 2026-11-19)

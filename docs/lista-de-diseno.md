@@ -103,8 +103,8 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     **el Especial del summoner como PdG** contra la Evasión; **daño: peso = 2 × el nivel de la habilidad** (nivel 1 → 2d4; dueño: «dejá anotado que
     es 2 por nivel», se usa con el nivel 2 de las skills) · **Atrapar** = Especial del summoner contra Fuerza → Inmovilizado; para soltarse, como la
     Enredadera (en cada turno suyo, Fuerza contra el Especial; como máximo 2 turnos). El tentáculo **no queda en el mapa**: aparece, pega y se mete;
-    si atrapó, queda agarrando hasta que se suelte. Un solo objetivo: sin fuego amigo. **Falta decidir:** si se le puede pegar al tentáculo para
-    liberar al atrapado. **Animación:** a buscar referencias (sale del piso, se enrosca en el token, se vuelve a meter).
+    si atrapó, queda agarrando hasta que se suelte. Un solo objetivo: sin fuego amigo. **Se le puede pegar al tentáculo para liberar al atrapado**
+    (dueño, 2026-12-06; «todavía no sé bien cómo se resuelve»): al lado de un atrapado, un botón **«Ayudar»** y se resuelve a mano. **Animación hecha** (2026-12-06, `vtt-hexgrid/js/153-raiz-tentacular.js`; referencias: Evard's Black Tentacles, Undertow, Creeping Tendrils, The Forgotten One): brota del piso rajado, azota o se enrosca y se hunde; falta la mecánica.
   Después, las habilidades de a una, empezando por Flor Deku (propuesta de Claude).
 - [ ] **➕ Repensar el menú «Nueva habilidad» (+ Habilidad)** (dueño, 2026-11-30: «este menú tampoco me termina de cerrar, para sumar una
   habilidad; cuando terminemos con este laburo lo elaboraría un poco más»): hoy son tres botones arriba (Habilidad custom / 🧩 Pool custom /

@@ -484,10 +484,15 @@ function calcularDisposicion(){
       res.push({id: o.id, x: c.x + d * Math.cos(ang), y: c.y + d * Math.sin(ang), radio: HEX * (n > 4 ? 0.3 : 0.42)});
     });
   });
-  if(arrastre && tokens.has(arrastre.id)) res.push({id: arrastre.id, x: arrastre.x, y: arrastre.y, radio: HEX * 0.68, solo: true, arrastrado: true});
-  // Esperando confirmación: el token queda en el destino de la ruta.
+  // 🚶 (dueño, 2026-12-06, js/157) Con un recorrido, el token se queda en su casilla mientras se arrastra (al mouse lo sigue una sombra) y camina al soltar.
+  if(arrastre && tokens.has(arrastre.id)){
+    const quieto = typeof caminataSombra === 'function' && !arrastre.libre && !mapaMenosAnim() && arrastre.ruta && arrastre.ruta.length;
+    const c0 = quieto ? hexCentro(arrastre.ruta[0].col, arrastre.ruta[0].fila) : null;
+    res.push({id: arrastre.id, x: quieto ? c0.x : arrastre.x, y: quieto ? c0.y : arrastre.y, radio: HEX * 0.68, solo: true, arrastrado: true});
+  }
+  // Esperando confirmación: el token queda en el destino de la ruta (🚶 si camina, en su casilla hasta que se confirma).
   if(rutaPendiente && tokens.has(rutaPendiente.id)){
-    const fin = rutaPendiente.celdas[rutaPendiente.celdas.length - 1];
+    const fin = typeof caminataSombra === 'function' && !mapaMenosAnim() ? rutaPendiente.celdas[0] : rutaPendiente.celdas[rutaPendiente.celdas.length - 1];
     const c = hexCentro(fin.col, fin.fila);
     res.push({id: rutaPendiente.id, x: c.x, y: c.y, radio: HEX * 0.68, solo: true});
   }
@@ -496,6 +501,11 @@ function calcularDisposicion(){
   if(typeof cambioFxPosToken === 'function') res.forEach(d => {
     const p = cambioFxPosToken(d.id);
     if(p){ d.x = p.x; d.y = p.y; d.radio = HEX * 0.68; d.solo = true; }
+  });
+  // 🚶 Caminando su recorrido (js/157).
+  if(typeof caminataPosToken === 'function') res.forEach(d => {
+    const p = caminataPosToken(d.id);
+    if(p){ d.x = p.x; d.y = p.y; d.radio = HEX * 0.68; d.solo = true; d.gancho = true; }
   });
   if(typeof ganchoFxPosToken === 'function') res.forEach(d => {
     const p = ganchoFxPosToken(d.id);
@@ -930,9 +940,11 @@ function dibujarLienzo(){
   // pagables: casilleros que alcanzan los Nitros; los de más van en magenta (antes en rojo: el rojo ahora es la estela normal,
   // 2026-09-24, para que se destaque sobre la niebla). Cada casillero lleva su numerito: los Nitros que suma hasta ahí
   // (porCasillero × pasos; en modo narrativo o en la estela de otro, solo la cuenta de pasos).
-  const dibujarEstela = (celdas, alfa, pagables = Infinity, porCasillero = 1, ext = 0, miedo = null, quien = null) => {
+  // `desde` (🚶 js/157): mientras el token camina, las casillas que ya pisó no se dibujan (la línea sale de donde va el token).
+  const dibujarEstela = (celdas, alfa, pagables = Infinity, porCasillero = 1, ext = 0, miedo = null, quien = null, desde = 0, tokPos = null) => {
     if(celdas.length < 2) return;
     const acum = porCasillero > 0 ? costoPasos(celdas, porCasillero, 0, 0, 0, ext, 0, miedo, quien) : null;   // con el terreno lento (arena movediza)
+    if(desde > 0 && desde >= celdas.length - 1 && !tokPos) return;
     const ROJO = '255,38,38', IMPAGO = '226,40,214';
     const casillas = (color, lista) => {
       if(!lista.length) return;
@@ -941,11 +953,13 @@ function dibujarLienzo(){
       ctx.fillStyle = `rgba(${color},${0.26 * alfa})`; ctx.fill();
       ctx.strokeStyle = `rgba(${color},${0.95 * alfa})`; ctx.lineWidth = 2.5 / z; ctx.stroke();
     };
-    casillas(ROJO, celdas.slice(1, pagables + 1));
-    casillas(IMPAGO, celdas.slice(pagables + 1));
+    const vivas = (lista, base) => lista.filter((c, j) => base + j > desde);
+    casillas(ROJO, vivas(celdas.slice(1, pagables + 1), 1));
+    casillas(IMPAGO, vivas(celdas.slice(pagables + 1), pagables + 1));
     const trazarLinea = () => {
       ctx.beginPath();
-      celdas.forEach((c, i) => { const p = hexCentro(c.col, c.fila); if(i) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); });
+      if(tokPos) ctx.moveTo(tokPos.x, tokPos.y);
+      celdas.forEach((c, i) => { if(i < desde || (tokPos && i <= desde)) return; const p = hexCentro(c.col, c.fila); if(i > desde || tokPos) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); });
     };
     // Contorno oscuro debajo, para que el rojo se separe de la niebla y de fondos claros.
     trazarLinea(); ctx.strokeStyle = `rgba(15,8,10,${0.7 * alfa})`; ctx.lineWidth = 8 / z; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
@@ -954,6 +968,7 @@ function dibujarLienzo(){
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = `700 ${11 / z}px "Space Mono", monospace`;
     celdas.slice(1).forEach((c, i) => {
+      if(i + 1 <= desde) return;   // 🚶 ya la pisó
       const p = hexCentro(c.col, c.fila);
       const color = i < pagables ? ROJO : IMPAGO;
       const n = acum ? acum[i] : i + 1;
@@ -1017,9 +1032,14 @@ function dibujarLienzo(){
     const tEstela = tokens.get(id);
     if(tEstela && !tokenVisiblePorNiebla(tEstela)) return;   // la estela de lo que no se ve tampoco
     if(!estelaVisibleDe(tEstela)) return;                    // ni la de un oculto ni la de un sigiloso ajeno
+    // 🚶 Mientras camina (js/157), la estela se borra detrás del token; al llegar, ya no queda.
+    const desde = typeof caminataDesde === 'function' ? caminataDesde(id) : -1;
+    if(desde >= 0){ const vt = caminataPosToken(id); dibujarEstela(e.celdas, 1, Infinity, 1, 0, null, null, desde, vt ? {x: vt.x, y: vt.y} : null); animando = true; return; }
+    if(e.camino){ estelas.delete(id); return; }
     dibujarEstela(e.celdas, Math.min(1, resta / 1200));
     animando = true;
   });
+  if(typeof caminataSombra === 'function') caminataSombra(z);
   if(rutaPendiente) dibujarEstela(rutaPendiente.celdas, 1, pasosPagables(rutaPendiente, rutaPendiente.celdas), rutaPendiente.porCasillero || 1, rutaPendiente.ext, rutaPendiente.miedo, rutaPendiente.quien);
   if(arrastre && arrastre.movio) dibujarEstela(arrastre.ruta, 1, pasosPagables(arrastre.costo, arrastre.ruta), arrastre.costo ? arrastre.costo.porCasillero : 1, arrastre.costo ? arrastre.costo.ext : 0, arrastre.costo ? arrastre.costo.miedo : null, arrastre.costo ? arrastre.costo.quien : null);
 

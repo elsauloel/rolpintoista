@@ -160,7 +160,8 @@ function escucharTokens(){
       if(ch.type === 'modified' && ruta.length > 2 && previo && previo.rutaJson !== rutaJson){
         const celdas = [];
         for(let i = 0; i + 1 < ruta.length; i += 2) celdas.push({col: ruta[i], fila: ruta[i + 1]});
-        estelas.set(ch.doc.id, {celdas, hasta: Date.now() + ESTELA_MS});
+        estelas.set(ch.doc.id, {celdas, hasta: Date.now() + ESTELA_MS, camino: typeof caminataEmpezar === 'function' && !mapaMenosAnim()});
+        if(typeof caminataEmpezar === 'function') caminataEmpezar(ch.doc.id, celdas);   // 🚶 lo ven caminar (js/157)
         if(typeof contarCasilleros === 'function') contarCasilleros(ch.doc.id, celdas.length - 1, true);   // lo que se movió (Contra el que corre, js/35; el Paso fantasma lo guarda quien movió)
       }
       // 👻 Cambió de casilla sin camino nuevo (el Salto, el Dash, un empujón, el Mover libre): corta la cadena de pasos seguidos del Paso fantasma (js/07).

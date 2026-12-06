@@ -1444,7 +1444,8 @@ async function moverToken(id, col, fila, celdas, levita){
   const ruta = (celdas || []).slice(-RUTA_MAX_CELDAS).flatMap(c => [c.col, c.fila]);
   if(celdas && celdas.length > 1){
     t.rutaJson = JSON.stringify(ruta);
-    estelas.set(id, {celdas: celdas.slice(), hasta: Date.now() + ESTELA_MS});
+    estelas.set(id, {celdas: celdas.slice(), hasta: Date.now() + ESTELA_MS, camino: typeof caminataEmpezar === 'function' && !mapaMenosAnim()});
+    if(typeof caminataEmpezar === 'function') caminataEmpezar(id, celdas);   // 🚶 camina el recorrido (js/157)
   }
   if(typeof aguaPasos === 'function') aguaPasos(id, celdas && celdas.length > 1 ? celdas : [{col, fila}]);   // 💧 ondas en el agua (js/50)
   // Al caminar, el token queda mirando hacia donde fue (el último paso); girar

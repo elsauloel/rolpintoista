@@ -85,6 +85,13 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     en Heroes of the Storm (raíces que salen en ráfaga y se cierran sobre el blanco) y las raíces animadas de God of War (2018). Idea de dibujo: brotes
     que salen del centro de cada casilla, se enroscan y se tocan con los de la casilla vecina; el atrapado, con raíces subiéndole por el token; al
     irse, se secan (verde → marrón) y se meten en el suelo; con fuego, se queman y quedan brasas.
+  - 🦟 **Nube de mosquitos** (dueño, 2026-12-06): 3 SP; **permanente** (con el SP de mantenimiento, como la Flor y la Wallnut). Ocupa una flor (la
+    casilla y sus 6 vecinas). **Pega como cualquier zona: al empezar el turno del summoner**, a los rivales que están adentro: **el Ef.Esp del
+    summoner contra la Constitución** de cada uno. **Sin fuego amigo.** **Sus propios stats** (propuesta de Claude, aceptada en general; números a
+    confirmar): F 1 · C 4 · D 6 · **A 12** · Especial del summoner → vida 20, No2 12 (vuela rápido y se rompe fácil). **Se destruye** pegándole
+    (tiene vida), con fuego o con viento. Del diagrama queda además el −1 al PdG de los rivales que están adentro (a confirmar).
+    **Falta decidir:** (a) si el «Ef.Esp contra Constitución» es una tirada de duelo (y entonces cuánto daño hace si gana) o el daño fijo del
+    diagrama (Ef.Esp − Constitución); (b) si se mueve en su turno (propuesta de Claude: sí, con sus No2, y arrastra la nube); (c) si sigue el −1 al PdG.
   Después, las habilidades de a una, empezando por Flor Deku (propuesta de Claude).
 - [ ] **➕ Repensar el menú «Nueva habilidad» (+ Habilidad)** (dueño, 2026-11-30: «este menú tampoco me termina de cerrar, para sumar una
   habilidad; cuando terminemos con este laburo lo elaboraría un poco más»): hoy son tres botones arriba (Habilidad custom / 🧩 Pool custom /

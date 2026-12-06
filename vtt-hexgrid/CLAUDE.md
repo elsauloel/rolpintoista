@@ -3375,3 +3375,14 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   pantalla del GM, cada 1,5 s) la borra si una zona de fuego pisa una casilla, con un momento «El fuego quema la enredadera»; js/149 la ve como
   `enredaquema` (`zonaSeVaBajoFuego`) y `enredaderaQuemaDibujar` la recorre desde esa casilla, cada anillo más rápido (`ENR_QUEMA_ACELERA`), con
   brasas y humo. Falta la habilidad (atrapar, los 2 No2 por paso, sin fuego amigo). Videos en «Prueba · General» (GM).
+
+- **🦟 La Nube de mosquitos del Summoner: el dibujo** (2026-12-06, dueño: «una especie de nube que cambia de forma», con las bandadas de estorninos de
+  referencia; `js/152-mosquitos.js`, solo el dibujo: la habilidad está en `docs/lista-de-diseno.md`). `esMosquitos(el)` = una zona con `superficie:
+  'mosquitos'` o que se llama «Nube de mosquitos…» (`nubeColor` la saca de los gases). Cada pantalla simula su bandada (`mosqNubes`, nada en Firebase):
+  320 mosquitos con las reglas de las bandadas (separarse de todos los muy cercanos; ir como y hacia unos 7 vecinos), dos imanes que pasean y giran por
+  la flor, la bandada entera que se busca y una fuerza que la ata a sus casillas. js/50 la llama (`mosquitosSuperficie`: avanza la simulación y pinta la
+  sombra en el piso) y js/05 pinta los mosquitos **encima de los tokens** (`mosquitosEncima`, solo las que se dibujaron en el piso en ese cuadro). Al
+  crearse (menos de 5 s), sale en un chorro desde `zonaEstado.desde` o el token de quien la puso (`zonaCasteadorRef`) y frena en la flor; al moverse
+  (cambia `origen`), la masa sigue sola. `mosquitosPicar(elId, tokenId)` = el puño sobre un token (se le tiran encima, lo rodean y se abren; hoy no lo
+  llama nadie: será al empezar el turno del summoner). Al irse (js/149, tipo 'mosquitos'): `mosquitosSeVaPreparar/SeVaDibujar` la dispersan. Con
+  «Menos animaciones», quieta. Videos en «Prueba · General».

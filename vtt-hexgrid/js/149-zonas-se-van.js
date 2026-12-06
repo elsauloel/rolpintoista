@@ -27,6 +27,7 @@ function zonaSeVaTipo(el){
   const sup = superficieDe(el);
   if(sup === 'hielo') return '';   // ❄ al irse siempre deja su charco (superficieAlIrse) y el derretido ya lo anima js/50
   if(sup === 'agua') return 'agua';
+  if(typeof esMosquitos === 'function' && esMosquitos(el)) return 'mosquitos';   // 🦟 se dispersa (js/152)
   if(typeof esEnredadera === 'function' && esEnredadera(el)) return 'enredadera';   // 🌿 se seca o se quema (js/151)
   if(esFuego(el)) return 'fuego';
   return 'comun';
@@ -74,6 +75,7 @@ function zonaSeVaAgregar(el, celdas){
   const f = {tipo, el: copia, celdas: cs, forma, t0: performance.now(), ms: ZONA_SE_VA_MS[tipo] || 1500, cx, cy, rmax};
   if(tipo === 'enredadera') f.ms = ENR_SE_VA_MS;
   if(tipo === 'enredaquema') enredaderaQuemaPreparar(f);   // el orden del fuego y cuánto tarda
+  if(tipo === 'mosquitos') mosquitosSeVaPreparar(f);   // 🦟 se lleva la bandada y la dispersa
   zonasSeVan.push(f);
   if(zonasSeVan.length > 30) zonasSeVan.shift();
   if(typeof pedirDibujo === 'function') pedirDibujo();
@@ -240,6 +242,7 @@ function zsvDibujarUno(f, k, z){
     }
     case 'enredadera': enredaderaSeVaDibujar(f, k, z); return;   // 🍂 se seca y se mete en el suelo (js/151)
     case 'enredaquema': enredaderaQuemaDibujar(f, k, z); return;   // 🔥 el fuego la recorre, cada vez más rápido (js/151)
+    case 'mosquitos': mosquitosSeVaDibujar(f, k, z); return;   // 💨 se dispersan y se apagan (js/152)
     case 'hielo': {   // ❄ se funde y se desvanece
       zsvEscalado(f, 1 - 0.1 * zsvSuave(k), 1 - zsvSuave(k), () => hieloDibujar(f.celdas));
       zsvMancha(f, 'rgba(120,170,220,1)', 0.3 * Math.sin(Math.PI * k));

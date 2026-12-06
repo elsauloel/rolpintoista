@@ -1,0 +1,220 @@
+/* ---------- 🦟 La Nube de mosquitos del Summoner (2026-12-06, dueño) ----------
+   Solo el dibujo; la habilidad (3 SP, permanente, se mueve con sus No2, pega al empezar el turno del summoner con la diferencia entre su Ef.Esp y la
+   Constitución, −1 al PdG adentro, sin fuego amigo) está en docs/lista-de-diseno.md.
+   Una zona es nube de mosquitos si su estado lleva `superficie: 'mosquitos'` o si se llama «Nube de mosquitos…».
+   Referencia del dueño: las bandadas de estorninos (las «murmuraciones»), una masa que cambia de forma todo el tiempo. Cada mosquito sigue las
+   tres reglas de las bandadas (Reynolds): no chocar con los vecinos, ir hacia donde van y no alejarse del grupo, mirando solo a unos 7 cercanos;
+   además, dos «imanes» que pasean despacio por la flor tiran de la masa (se estira, se dobla, se parte y se vuelve a juntar) y una fuerza suave la
+   ata a sus casillas.
+     🌪 Aparece: sale como un chorro desde quien la lanzó (o desde arriba) y se abre sobre su flor.
+     🚶 Se mueve: las casillas cambian y la masa las sigue: se alarga hacia donde va y la cola llega después (no hace falta nada más).
+     🦟 Pica: `mosquitosPicar(elId, tokenId)` la cierra un instante sobre ese token, como un puño, y la vuelve a abrir.
+     💨 Se va o la queman: se dispersa en todas direcciones y se apaga (js/149).
+   La simulación vive en cada pantalla (nada en Firebase): cada una ve su propia bandada, con la misma forma general. */
+function esMosquitos(el){
+  if(!el || !el.zona) return false;
+  if(typeof superficieDe === 'function' && superficieDe(el) === 'mosquitos') return true;
+  return /^nube de mosquitos/i.test(String(el.zonaNombre || '').trim());
+}
+const MOSQ_N = 320;                     // cuántos mosquitos (por nube)
+const MOSQ_APARECE = 1600;              // ms que dura el chorro del principio
+const MOSQ_PICA = 2200;                 // ms que dura el puño
+const MOSQ_SE_VA_MS = 1800;
+const mosqNubes = new Map();
+const mosqEncima = [];                  // las que se dibujaron en el piso en este cuadro: falta su parte de arriba            // id → {x, y, vx, vy (Float32Array), t, imanes, pica, nace}
+let mosqSemilla = 1;
+const mosqAzar = () => { mosqSemilla = (mosqSemilla * 16807) % 2147483647; return (mosqSemilla - 1) / 2147483646; };
+
+function mosqCentros(celdas){ return celdas.map(c => hexCentro(c.col, c.fila)); }
+function mosqDesde(el, cx, cy){
+  let est = {}; try{ est = JSON.parse(el.zonaEstado || '{}') || {}; }catch(err){}
+  if(est.desde && typeof est.desde.col === 'number') return hexCentro(est.desde.col, est.desde.fila);
+  const ref = el.zonaCasteadorRef || '';
+  if(ref && typeof tokens !== 'undefined'){
+    for(const [id, t] of tokens){ if(id === ref || t.fichaId === ref || t.creepId === ref) return hexCentro(t.col, t.fila); }
+  }
+  return {x: cx, y: cy - HEX * 5};
+}
+function mosqNueva(el, ps, cx, cy, chorro){
+  const N = MOSQ_N, n = {x: new Float32Array(N), y: new Float32Array(N), vx: new Float32Array(N), vy: new Float32Array(N), iman: new Uint8Array(N),
+    fase: new Float32Array(N), t: performance.now(), sem: Math.random() * 1000, pica: null, nace: chorro ? performance.now() : 0};
+  const o = chorro ? mosqDesde(el, cx, cy) : null;
+  for(let i = 0; i < N; i++){
+    const a = mosqAzar() * Math.PI * 2;
+    if(o){   // todos juntos en la mano de quien la lanzó, ya saliendo hacia la flor
+      const r = Math.sqrt(mosqAzar()) * HEX * 0.45, d = Math.atan2(cy - o.y, cx - o.x) + (mosqAzar() - 0.5) * 0.6, v = HEX * (2.5 + mosqAzar() * 2);
+      n.x[i] = o.x + Math.cos(a) * r; n.y[i] = o.y + Math.sin(a) * r; n.vx[i] = Math.cos(d) * v; n.vy[i] = Math.sin(d) * v;
+    } else {
+      const p = ps[Math.floor(mosqAzar() * ps.length)], r = mosqAzar() * HEX * 0.8;
+      n.x[i] = p.x + Math.cos(a) * r; n.y[i] = p.y + Math.sin(a) * r; n.vx[i] = Math.cos(a + 1.6) * HEX; n.vy[i] = Math.sin(a + 1.6) * HEX;
+    }
+    n.iman[i] = i % 2; n.fase[i] = mosqAzar() * 6.28;
+  }
+  return n;
+}
+// Los dos imanes: pasean por la flor en curvas lentas (Lissajous), cada uno con su ritmo.
+function mosqImanes(n, cx, cy, radio, ahora){
+  const t = (ahora + n.sem * 1000) / 1000, r = radio * 0.8;
+  return [   // cada uno da vueltas por la flor a su ritmo, y gira la bandada que arrastra (signo: hacia dónde)
+    {x: cx + Math.sin(t * 0.71) * r, y: cy + Math.cos(t * 0.53 + 1.3) * r * 0.9, giro: 1},
+    {x: cx + Math.sin(t * 0.47 + 2.1) * r * 0.9, y: cy + Math.cos(t * 0.83 + 0.4) * r, giro: -1},
+  ];
+}
+// Un paso de la bandada.
+function mosqPaso(n, ps, cx, cy, radio, dt, ahora){
+  const N = MOSQ_N, H = HEX, vecR = H * 0.75, sepR = H * 0.24, vmax = H * 3.2, vmin = H * 1.1;
+  const im = mosqImanes(n, cx, cy, radio, ahora);
+  // la grilla para buscar vecinos rápido
+  const celda = vecR, g = new Map();
+  for(let i = 0; i < N; i++){ const k = Math.floor(n.x[i] / celda) + ',' + Math.floor(n.y[i] / celda); let l = g.get(k); if(!l) g.set(k, l = []); l.push(i); }
+  let pica = null;
+  if(n.pica){ const k = (ahora - n.pica.t0) / MOSQ_PICA; if(k >= 1) n.pica = null; else pica = {x: n.pica.x, y: n.pica.y, k}; }
+  { let sx = 0, sy = 0; for(let i = 0; i < N; i++){ sx += n.x[i]; sy += n.y[i]; } n.mx = sx / N; n.my = sy / N; }
+  const nace = n.nace ? Math.min(1, (ahora - n.nace) / MOSQ_APARECE) : 1;
+  if(nace >= 1) n.nace = 0;
+  for(let i = 0; i < N; i++){
+    const xi = n.x[i], yi = n.y[i], gx = Math.floor(xi / celda), gy = Math.floor(yi / celda);
+    let cnt = 0, ax = 0, ay = 0, mx = 0, my = 0, sx = 0, sy = 0;
+    for(let a = -1; a <= 1; a++) for(let b = -1; b <= 1; b++){
+      const l = g.get((gx + a) + ',' + (gy + b)); if(!l) continue;
+      for(const j of l){
+        if(j === i) continue;
+        const dx = n.x[j] - xi, dy = n.y[j] - yi, d2 = dx * dx + dy * dy;
+        if(d2 > vecR * vecR) continue;
+        if(d2 < sepR * sepR){ const d = Math.sqrt(d2) || 0.01; sx -= dx / d * (1 - d / sepR); sy -= dy / d * (1 - d / sepR); }   // no chocar: con todos
+        if(cnt < 7){ ax += n.vx[j]; ay += n.vy[j]; mx += n.x[j]; my += n.y[j]; cnt++; }   // como los estorninos: unos 7 vecinos
+      }
+    }
+    let fx = 0, fy = 0;
+    if(cnt){
+      fx += (ax / cnt - n.vx[i]) * 1.6 + (mx / cnt - xi) * 0.5;   // ir como los vecinos, y hacia ellos
+      fy += (ay / cnt - n.vy[i]) * 1.6 + (my / cnt - yi) * 0.5;
+    }
+    fx += sx * H * 14; fy += sy * H * 14;                         // no chocar
+    const m = im[n.iman[i]];                                     // el imán que le toca
+    { const dx = m.x - xi, dy = m.y - yi, d = Math.hypot(dx, dy) || 0.01;
+      fx += dx * 0.55; fy += dy * 0.55;
+      const gi = Math.min(1, d / H) * H * 1.0;
+      fx += -dy / d * m.giro * gi; fy += dx / d * m.giro * gi; }
+    fx += (n.mx - xi) * 0.12; fy += (n.my - yi) * 0.12;   // y toda la bandada se busca: las partes que se separan vuelven   // el remolino: la masa se enrosca y se estira
+    // atada a sus casillas: si se fue de la flor, vuelve a la casilla más cercana
+    let pm = ps[0], dm = Infinity;
+    for(const p of ps){ const d = (p.x - xi) * (p.x - xi) + (p.y - yi) * (p.y - yi); if(d < dm){ dm = d; pm = p; } }
+    dm = Math.sqrt(dm);
+    if(dm > H * 0.7){ const f = (dm - H * 0.7) * 11; fx += (pm.x - xi) / dm * f; fy += (pm.y - yi) / dm * f; }
+    if(pica){   // 🦟 el puño: se cierra sobre el token y se vuelve a abrir
+      const cierra = pica.k < 0.55 ? 1 : 0, dx = pica.x - xi, dy = pica.y - yi, d = Math.hypot(dx, dy) || 0.01;
+      if(cierra){ const q = Math.min(1, pica.k / 0.15); fx = fx * (1 - q * 0.8) + dx * 16 * q - n.vx[i] * 2 * q; fy = fy * (1 - q * 0.8) + dy * 16 * q - n.vy[i] * 2 * q;
+        if(d < H * 0.45){ fx -= dy / d * H * 22; fy += dx / d * H * 22; } }   // se le tiran todos encima y lo rodean
+      else if(pica.k < 0.68 && d < H * 1.2){ fx -= dx / d * H * 24; fy -= dy / d * H * 24; }                   // y se abren de golpe
+    }
+    const sueltos = nace < 0.55 ? 0.15 : 1;   // en el chorro casi no se miran entre ellos: vuelan derecho
+    if(nace < 1){   // el chorro: van hacia la flor y frenan al llegar (sin pasarse de largo)
+      const pd = ps[i % ps.length], dx = pd.x + Math.cos(n.fase[i]) * H * 0.4 - xi, dy = pd.y + Math.sin(n.fase[i]) * H * 0.4 - yi, d = Math.hypot(dx, dy) || 0.01, quiere = Math.min(vmax * 1.8, d * 2.2), w = nace < 0.55 ? 1 : (1 - nace) / 0.45;
+      fx = fx * (1 - w + w * sueltos) + ((dx / d) * quiere - n.vx[i]) * 4 * w; fy = fy * (1 - w + w * sueltos) + ((dy / d) * quiere - n.vy[i]) * 4 * w;
+    }
+    n.vx[i] += fx * dt; n.vy[i] += fy * dt;
+    const v = Math.hypot(n.vx[i], n.vy[i]) || 0.01, tope = pica ? vmax * 2 : (nace < 1 ? vmax * 1.8 : vmax);
+    if(v > tope){ n.vx[i] *= tope / v; n.vy[i] *= tope / v; }
+    else if(v < vmin){ n.vx[i] *= vmin / v; n.vy[i] *= vmin / v; }
+    n.x[i] += n.vx[i] * dt; n.y[i] += n.vy[i] * dt;
+  }
+}
+// Los mosquitos: un trazo cortito en la dirección en que vuelan, con un aleteo (el ala que se ve y no se ve).
+function mosqPintar(xs, ys, vxs, vys, fases, N, z, alfa, ahora, parte){   // parte: 'piso' (la sombra), 'aire' (los mosquitos) o las dos
+  const L = Math.max(3 / z, HEX * 0.058), lw = Math.max(1.5 / z, HEX * 0.026);
+  ctx.save();
+  ctx.lineCap = 'round';
+  if(parte !== 'piso'){
+  // la neblina de la masa: un velo pardo donde hay muchos (se nota la forma aunque el fondo sea oscuro)
+  ctx.fillStyle = `rgba(150,136,104,${(0.03 * alfa).toFixed(3)})`;
+  const rv = HEX * 0.32;
+  for(let i = 0; i < N; i += 2){ ctx.beginPath(); ctx.arc(xs[i], ys[i], rv, 0, 6.2832); ctx.fill(); }
+  }
+  if(parte !== 'aire'){
+  // la sombra en el piso, apenas corrida: le da cuerpo
+  ctx.strokeStyle = `rgba(0,0,0,${(0.22 * alfa).toFixed(3)})`; ctx.lineWidth = lw * 2; ctx.beginPath();
+  for(let i = 0; i < N; i++){ const x = xs[i] + HEX * 0.1, y = ys[i] + HEX * 0.16; ctx.moveTo(x, y); ctx.lineTo(x + 0.01, y); }
+  ctx.stroke();
+  }
+  if(parte === 'piso'){ ctx.restore(); return; }
+  const t = ahora / 1000;
+  for(const ala of [0, 1]){   // el aleteo: la mitad de las veces se ve el ala (más corto y más claro)
+    const seg = [];
+    for(let i = 0; i < N; i++){
+      const aleteo = Math.sin(t * 38 + fases[i]) > 0 ? 1 : 0;
+      if(aleteo !== ala) continue;
+      const v = Math.hypot(vxs[i], vys[i]) || 1, ux = vxs[i] / v, uy = vys[i] / v, l = ala ? L * 0.6 : L;
+      seg.push(xs[i] - ux * l * 0.5, ys[i] - uy * l * 0.5, xs[i] + ux * l * 0.5, ys[i] + uy * l * 0.5);
+    }
+    const trazar = () => { ctx.beginPath(); for(let k = 0; k < seg.length; k += 4){ ctx.moveTo(seg[k], seg[k + 1]); ctx.lineTo(seg[k + 2], seg[k + 3]); } ctx.stroke(); };
+    ctx.strokeStyle = `rgba(214,200,164,${((ala ? 0.3 : 0.22) * alfa).toFixed(3)})`; ctx.lineWidth = lw * 2; trazar();   // el borde claro
+    ctx.strokeStyle = ala ? `rgba(60,52,44,${(0.9 * alfa).toFixed(3)})` : `rgba(14,11,9,${alfa.toFixed(3)})`; ctx.lineWidth = lw; trazar();
+  }
+  ctx.restore();
+}
+function mosquitosSuperficie(el, celdas, z){
+  const id = el.id || el._id || '';
+  if(!id || !celdas.length) return {anima: false, sinBorde: true};
+  const ps = mosqCentros(celdas);
+  const cx = ps.reduce((s, p) => s + p.x, 0) / ps.length, cy = ps.reduce((s, p) => s + p.y, 0) / ps.length;
+  const radio = Math.max(HEX, ...ps.map(p => Math.hypot(p.x - cx, p.y - cy)));
+  const ahora = performance.now();
+  let n = mosqNubes.get(id);
+  if(!n){
+    const creado = el.creado && el.creado.toMillis ? el.creado.toMillis() : Date.now();
+    const chorro = performance.now() > 4000 && Date.now() - creado < 5000 && !zonaQuieta();
+    n = mosqNueva(el, ps, cx, cy, chorro);
+    mosqNubes.set(id, n);
+  }
+  n.ultimo = el;
+  if(zonaQuieta()){   // con «Menos animaciones»: quieta, repartida en la flor
+    mosqPintar(n.x, n.y, n.vx, n.vy, n.fase, MOSQ_N, z, 1, 0, 'piso');
+    mosqEncima.push({n, z, t: 0});
+    return {anima: false, sinBorde: true};
+  }
+  const dt = Math.min(0.05, (ahora - n.t) / 1000); n.t = ahora;
+  if(dt > 0.004) mosqPaso(n, ps, cx, cy, radio, dt, ahora);
+  mosqPintar(n.x, n.y, n.vx, n.vy, n.fase, MOSQ_N, z, 1, ahora, 'piso');   // en el piso, la sombra
+  mosqEncima.push({n, z, t: ahora});                                         // los mosquitos vuelan: van encima de los tokens (mosquitosEncima)
+  return {anima: true, sinBorde: true};
+}
+// 🦟 Los mosquitos, encima de los tokens (js/05 la llama después de dibujarlos): así el puño tapa al que pica, y solo las nubes que esta
+// pantalla dibujó en el piso (lo que no ve, no sale).
+function mosquitosEncima(){
+  if(!mosqEncima.length) return false;
+  mosqEncima.forEach(e => mosqPintar(e.n.x, e.n.y, e.n.vx, e.n.vy, e.n.fase, MOSQ_N, e.z, 1, e.t, 'aire'));
+  mosqEncima.length = 0;
+  return false;
+}
+// 🦟 Pica a un token (lo llamará la habilidad al empezar el turno del summoner; hoy, a mano o desde una prueba).
+function mosquitosPicar(elId, tokenId){
+  const n = mosqNubes.get(elId), t = typeof tokens !== 'undefined' && tokens.get(tokenId);
+  if(!n || !t) return false;
+  const p = hexCentro(t.col, t.fila);
+  n.pica = {x: p.x, y: p.y, t0: performance.now()};
+  if(typeof pedirDibujo === 'function') pedirDibujo();
+  return true;
+}
+// 💨 Al irse (js/149): se lleva la última foto de la bandada y la dispersa.
+function mosquitosSeVaPreparar(f){
+  const id = f.el && (f.el.id || f.el._id), n = id && mosqNubes.get(id);
+  f.ms = MOSQ_SE_VA_MS;
+  if(!n){ f.mosq = null; return; }
+  mosqNubes.delete(id);
+  const N = MOSQ_N, x = Float32Array.from(n.x), y = Float32Array.from(n.y), vx = new Float32Array(N), vy = new Float32Array(N);
+  for(let i = 0; i < N; i++){   // cada uno sigue para donde iba, más hacia afuera, y más rápido
+    const dx = x[i] - f.cx, dy = y[i] - f.cy, d = Math.hypot(dx, dy) || 1, a = Math.atan2(dy, dx) + (mosqAzar() - 0.5) * 1.2, v = HEX * (2.5 + mosqAzar() * 3.5);
+    vx[i] = n.vx[i] * 0.6 + Math.cos(a) * v; vy[i] = n.vy[i] * 0.6 + Math.sin(a) * v;
+  }
+  f.mosq = {x, y, vx, vy, fase: n.fase};
+}
+function mosquitosSeVaDibujar(f, k, z){
+  const m = f.mosq; if(!m) return;
+  const s = (performance.now() - f.t0) / 1000, N = MOSQ_N;
+  const xs = new Float32Array(N), ys = new Float32Array(N);
+  for(let i = 0; i < N; i++){ xs[i] = m.x[i] + m.vx[i] * s * (1 + s * 0.6); ys[i] = m.y[i] + m.vy[i] * s * (1 + s * 0.6); }
+  mosqPintar(xs, ys, m.vx, m.vy, m.fase, N, z, Math.max(0, 1 - k * k), performance.now());
+}
+// Las nubes que ya no están se olvidan (cada 10 s).
+setInterval(() => { mosqNubes.forEach((n, id) => { if(typeof elementos !== 'undefined' && !elementos.has(id)) mosqNubes.delete(id); }); }, 10000);

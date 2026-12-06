@@ -4599,3 +4599,9 @@ explica en ningún lado; en «otros…» el GM marca **«Deja oro»** (`sc.dejaO
 Humanos+ (bandidos, ballesteros, cazadores, tramperos, brujas, druida, arquero silvano, acólitos, sacerdotes, cultista, vigía, guardián de sellos,
 minero poseído, zapador) y Duende ladrón, Hada rencorosa y Reina de las hadas oscuras a feérico. Los chamanes de las galerías y del viento
 siguen humanoides (tribales). Queda abierto solo el nombre definitivo.
+
+### P451 · La Enredadera: ¿atrapa al cruzarla o solo donde termina el movimiento? (Claude, 2026-12-06) — abierta
+Hoy (como las demás zonas con duelo) atrapa a quien **termina** su movimiento adentro viniendo de afuera; si solo la cruza, paga los 2 No2 por paso
+pero no tira. Tampoco cuenta el paso que **entra**: los 2 No2 se cobran por cada paso que **sale** de una casilla de la enredadera (el mismo criterio
+que la arena movediza). Opciones: (a) dejarlo así; (b) que al pisar la primera casilla se frene y tire ahí (más fiel a «atrapa al entrar», pero corta el
+movimiento a la mitad); (c) cobrar también el paso que entra.

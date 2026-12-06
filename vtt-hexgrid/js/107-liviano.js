@@ -115,10 +115,10 @@ function pasoElegirCasilla(tid, modo, quien){
     // 🦎 Escurridizo: el paso de siempre (confirmarRuta: cobra el No2, Lento, Rengo, el Tendón cortado…), sin oportunidad.
     const cm = costoMoverDe(t1);
     if(!cm){ await moverToken(tid, h.col, h.fila, ruta); mesaLinea(`🦎 ${quien} se escurre 1 casilla (sin ataques de oportunidad): cobrale el No2 a mano.`, 'recordatorio'); return; }
-    const costo = costoRuta(ruta, cm.porCasillero, 1, cm.gratis, cm.recargo, cm.levita, cm.ext, cm.sprint, cm.miedo);
+    const costo = costoRuta(ruta, cm.porCasillero, 1, cm.gratis, cm.recargo, cm.levita, cm.ext, cm.sprint, cm.miedo, cm.quien);
     if(costo > Math.max(0, num(cm.disponibles))){ toast(`🦎 No le alcanzan los No2 para escurrirse: el paso cuesta ${fmt(costo)} y ${t1.tipo === 'creep' ? 'le' : 'te'} quedan ${fmt(Math.max(0, num(cm.disponibles)))}`); return; }
     const gratis = Math.min(1, num(cm.gratis));
-    rutaPendiente = {id: tid, celdas: ruta, pasos: 1, porCasillero: cm.porCasillero, ext: cm.ext, miedo: cm.miedo, costo, disponibles: cm.disponibles, oportunidad: [],
+    rutaPendiente = {id: tid, celdas: ruta, pasos: 1, porCasillero: cm.porCasillero, ext: cm.ext, miedo: cm.miedo, quien: cm.quien, costo, disponibles: cm.disponibles, oportunidad: [],
       gratis, sprint: Math.min(Math.max(0, 1 - gratis), num(cm.sprint)), lento: num(cm.recargo) > 0, dodge: false, levita: Math.min(1, num(cm.levita)), avisoFin: `🦎 ${quien} se escurre`};
     await confirmarRuta();
     mesaLinea(`🦎 ${quien} se escurre: 1 casilla sin ataques de oportunidad (pagó su No2).`, 'recordatorio');

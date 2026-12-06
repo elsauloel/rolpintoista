@@ -348,6 +348,9 @@ function zonaLeFalta(el, t){
   const sup = typeof superficieSpec === 'function' ? superficieSpec(el) : null;
   if(sup && sup.superficie && !sup.nombre) return false;
   if(sup && sup.tiraPaso) return true;
+  // 🌿 `reatrapa` (la Enredadera del Summoner, dueño 2026-12-05): vuelve a atrapar a quien entra aunque ya lo haya atrapado antes, salvo que siga
+  // atrapado (con el estado que deja).
+  { const e = zonaSpecDe(el); if(e.reatrapa && e.nombre && el.zonaEstado) return !zonaTieneEstado(t, e.nombre); }
   // 🔥 (P295, 2026-11-25) La de una trampa que pega al empezar el turno y por cada paso (la Mina napalm) cuenta como cualquier zona con daño: no una
   // vez por ronda.
   if(el.trampa && !(zonaSpecDe(el).alEmpezar || zonaSpecDe(el).porPaso)) return !(el.zonaResueltos || []).includes(zonaClave(el, t));

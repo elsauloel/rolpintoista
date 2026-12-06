@@ -85,6 +85,11 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     en Heroes of the Storm (raíces que salen en ráfaga y se cierran sobre el blanco) y las raíces animadas de God of War (2018). Idea de dibujo: brotes
     que salen del centro de cada casilla, se enroscan y se tocan con los de la casilla vecina; el atrapado, con raíces subiéndole por el token; al
     irse, se secan (verde → marrón) y se meten en el suelo; con fuego, se queman y quedan brasas.
+    **Programado** (2026-12-06): `summoner-enredadera` (comun/skills-clase.js). Desde la Botonera, el summoner marca 5 casillas con clics, cada una pegada a
+    alguna de las ya marcadas (`zonaForma: 'mancha'`, la primera dentro de su Rango); crece en ese orden. Duelo por token (Especial contra Fuerza) al aparecer, al
+    entrar (aunque ya la haya atrapado antes) y al empezar su turno adentro sin estar atrapado; Inmovilizado 2 turnos con «¿se suelta?» (con ayuda de aliados) y
+    raíces que le trepan por el token; 2 No2 por cada paso que sale de una casilla de la enredadera, solo a los rivales (no a quien vuela); sin fuego amigo;
+    el fuego la quema (js/151). Probado en el mapa con clics (2026-12-06). Abierto: P451.
   - 🦟 **Nube de mosquitos** (dueño, 2026-12-06): 3 SP; **permanente** (con el SP de mantenimiento, como la Flor y la Wallnut). Ocupa una flor (la
     casilla y sus 6 vecinas). **Pega como cualquier zona: al empezar el turno del summoner**, a los rivales que están adentro: **el Ef.Esp del
     summoner contra la Constitución** de cada uno. **Sin fuego amigo.** **Sus propios stats** (propuesta de Claude, aceptada en general; números a

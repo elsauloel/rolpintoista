@@ -52,7 +52,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
-<script src="combatiente.js?v=20261206raiz"></script>
+<script src="combatiente.js?v=enr1"></script>
 <script src="creep-calculo.js?v=20261204feerico"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261205dado"></script>
@@ -130,7 +130,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261205dado"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261202copias"></script>
-<script src="skills-clase.js?v=20261206raiz"></script>
+<script src="skills-clase.js?v=enr1"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -14475,6 +14475,16 @@ grupo('🧑 La clase del personaje: principal de la lista, desbloqueadas a 2 de 
     igual([ap.duelo.efectos[0].nombre, s.visual, s.stat, s.alEmpezar], ['Inmovilizado', 'raiz', 'fue', true]);
     igual(Combatiente.atrapaDe({nombre: 'Inmovilizado', soltar: {visual: 'raiz'}}), 'raiz');
     igual(Combatiente.habEjecucion(at, at.duelo, {stat: () => 0}).anim, 'raiz');
+  });
+  prueba('🌿 la Enredadera: 5 casillas pegadas, duelo Especial contra Fuerza, Inmovilizado con soltar, 2 No2 por paso solo a rivales (2026-12-06)', () => {
+    const r = CLASES_SKILLS.find(c => c.id === 'summoner').habilidades.find(h => h.id === 'summoner-enredadera');
+    igual([r.costo, r.duelo.objetivo, r.duelo.tira, r.duelo.contra[0], r.duelo.zonaTurnos], ['5', 'zona', 'dmgesp', 'fue', 3]);
+    const m = Combatiente.zonaDeHab(r, r.duelo, {fichaId: 'f1', tipo: 'pj', tiraValor: 9});
+    igual([m.zonaForma, m.zonaLargo, m.zonaDuelo, m.zonaInmediata, m.zonaEnMantenimiento, m.zonaAmiga, m.tiraStat, m.resistStat], ['mancha', 5, true, true, false, false, 'dmgesp', 'fue']);
+    const e = m.zonaEstado;
+    igual([e.nombre, e.turnos, e.soltar.dif, e.soltar.visual, e.lento, e.lentoRival, e.reatrapa, e.atrapaAlEmpezar], ['Inmovilizado', 2, 9, 'enredadera', 2, true, true, true]);
+    cierto(JSON.stringify({duelo: 1, ...e}).length <= 300);   // (el mapa corta el JSON de la zona a 300 letras)
+    igual(Combatiente.atrapaDe({nombre: 'Inmovilizado', soltar: Combatiente.soltarNorm(e.soltar)}), 'enredadera');
   });
   prueba('una ficha de antes con el nombre justo de una clase se reconoce sola; un texto propio, no', () => {
     const a = {clase: ' asalto '}, b = {clase: 'Asalto ligero/Summoner/Support'};

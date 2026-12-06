@@ -646,6 +646,11 @@ function zonaPersistenteDeHabilidad(msg){
     elegirCamino(msg.nombre, msg.zonaLargo, t, celdas => crearElementoZona(celdas[0], {...cfg, celdas}));
     return;
   }
+  if(msg.zonaForma === 'mancha'){
+    const t = [...tokens.values()].find(x => x.fichaId === msg.fichaId && (x.tipo === 'creep') === (msg.casteadorTipo === 'creep'));
+    elegirCamino(msg.nombre, msg.zonaLargo, t, celdas => crearElementoZona(celdas[0], {...cfg, celdas}), true);
+    return;
+  }
   // Dentro del Rango y a la vista de quien la usa (2026-10-19, la Bombucha de talco: `zonaAlcance: 'rango'`, `zonaSoloVisible`): si no, avisa y la vuelve a pedir.
   const dcZ = zonaDondeCae(msg), rangoZ = dcZ.rango, centroOk = dcZ.ok;
   if(rangoZ > 0 || dcZ.ver){
@@ -677,19 +682,24 @@ function elegirCeldasEnLinea(nombre, largo, fin, icono){
 }
 /* Un camino libre (2026-10-08, el chorro de lava): casilla por casilla, cada una pegada a la anterior y sin Sólidos; la primera, a ⅓ de tu Rango o
    menos (si no, avisa y deja seguir). Esc o clic derecho: termina con las que ya marcaste. */
-function elegirCamino(nombre, largo, t, fin){
+/* 🌿 `mancha` (la Enredadera del Summoner, dueño 2026-12-05: «5 casillas pegadas que dibuja el summoner; elige la forma»): cada casilla, pegada a
+   CUALQUIERA de las ya marcadas (no solo a la última); la primera, dentro de tu Rango. El orden de los clics es el del trazo (la Enredadera crece así). */
+function elegirCamino(nombre, largo, t, fin, mancha){
   const n = Math.max(2, Math.min(8, Math.round(num(largo)) || 4)), nom = nombre ? esc(nombre) + ': ' : '', celdas = [];
-  const rg = t && typeof rangoDeToken === 'function' ? rangoDeToken(t) : null, max = rg ? Math.max(1, Math.ceil(num(rg.rng) / 3)) : 0;
+  const rg = t && typeof rangoDeToken === 'function' ? rangoDeToken(t) : null, max = rg ? Math.max(1, mancha ? Math.round(num(rg.rng)) : Math.ceil(num(rg.rng) / 3)) : 0;
+  const pegada = h => mancha ? celdas.some(c => distanciaHex(c, h) === 1) : distanciaHex(celdas[celdas.length - 1], h) === 1;
+  const vecinas = () => { if(!mancha) return vecinosDeCasilla(celdas[celdas.length - 1]); const m = new Map(); celdas.forEach(c => vecinosDeCasilla(c).forEach(v => m.set(v.col + ',' + v.fila, v))); return [...m.values()]; };
+  const ico = mancha ? '🌿' : '🌋', maxTxt = mancha ? 'tu Rango' : '⅓ de tu Rango';
   const terminar = () => { if(celdas.length) fin(celdas.slice()); };
   const pedir = () => elegirDestino(h => {
     if(elementoSolidoEn(h.col, h.fila)){ toast('Ahí hay algo sólido: el camino no pasa'); pedir(); return; }
     if(celdas.some(c => c.col === h.col && c.fila === h.fila)){ toast('Esa casilla ya está en el camino'); pedir(); return; }
-    if(celdas.length && distanciaHex(celdas[celdas.length - 1], h) !== 1){ toast('Tiene que estar pegada a la anterior'); pedir(); return; }
-    if(!celdas.length && t && max && distanciaHex(t, h) > max) toast(`⚠ Empieza a ${distanciaHex(t, h)}: más lejos que ⅓ de tu Rango (${max})`);
+    if(celdas.length && !pegada(h)){ toast(mancha ? 'Tiene que estar pegada a alguna de las que ya marcaste' : 'Tiene que estar pegada a la anterior'); pedir(); return; }
+    if(!celdas.length && t && max && distanciaHex(t, h) > max) toast(`⚠ Empieza a ${distanciaHex(t, h)}: más lejos que ${maxTxt} (${max})`);
     celdas.push(h);
     if(celdas.length < n) pedir(); else fin(celdas.slice());
-  }, `<b>🌋 ${nom}${celdas.length ? `casilla ${celdas.length + 1} de ${n}` : 'marcá dónde empieza'}</b> <span>${celdas.length ? 'pegada a la anterior' : `a ${max || '⅓ de tu Rango'} o menos`} · Esc o clic derecho: ${celdas.length ? 'termina acá' : 'cancela'}</span>`, true, celdas.length ? terminar : null,
-    celdas.length ? {lista: vecinosDeCasilla(celdas[celdas.length - 1]), libre: 'solido', ok: c => !celdas.some(x => x.col === c.col && x.fila === c.fila)}   // 🟦 (js/144)
+  }, `<b>${ico} ${nom}${celdas.length ? `casilla ${celdas.length + 1} de ${n}` : 'marcá dónde empieza'}</b> <span>${celdas.length ? (mancha ? 'pegada a alguna de las marcadas' : 'pegada a la anterior') : `a ${max || maxTxt} o menos`} · Esc o clic derecho: ${celdas.length ? 'termina acá' : 'cancela'}</span>`, true, celdas.length ? terminar : null,
+    celdas.length ? {lista: vecinas(), libre: 'solido', ok: c => !celdas.some(x => x.col === c.col && x.fila === c.fila)}   // 🟦 (js/144)
       : t && max ? {desde: t, rango: max, libre: 'solido'} : null);
   pedir();
 }

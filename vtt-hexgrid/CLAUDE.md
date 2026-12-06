@@ -3376,6 +3376,11 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   `enredaquema` (`zonaSeVaBajoFuego`) y `enredaderaQuemaDibujar` la recorre desde esa casilla, cada anillo más rápido (`ENR_QUEMA_ACELERA`), con
   brasas y humo. Falta la habilidad (atrapar, los 2 No2 por paso, sin fuego amigo). Videos en «Prueba · General» (GM).
 
+- **🌿 La Enredadera del Summoner: la habilidad** (2026-12-06): zona con duelo (`zonaDuelo`, js/112) de forma `mancha` (js/13 `elegirCamino(…, mancha)`:
+  cada casilla pegada a cualquiera de las marcadas). En su `zonaEstado`: `reatrapa` (js/08 `zonaLeFalta`: vuelve a tirar a quien entra si no sigue
+  atrapado), `atrapaAlEmpezar` (js/151 `enredaderaAlEmpezarTurno`, desde js/04 al cambiar el turno: al rival que empieza su turno adentro y sin estar
+  atrapado, su duelo) y `lento: 2` + `lentoRival` (js/04 `lentoEn(col, fila, quien)`: el costo `quien` viaja en `costoMoverDe(t).quien`, así no frena a
+  los aliados). El atrapado: `soltar.visual: 'enredadera'` → js/05 llama `enredaderaAtrapaDibujar` (tallos que le trepan enroscándose).
 - **🦟 La Nube de mosquitos del Summoner: el dibujo** (2026-12-06, dueño: «una especie de nube que cambia de forma», con las bandadas de estorninos de
   referencia; `js/152-mosquitos.js`, solo el dibujo: la habilidad está en `docs/lista-de-diseno.md`). `esMosquitos(el)` = una zona con `superficie:
   'mosquitos'` o que se llama «Nube de mosquitos…» (`nubeColor` la saca de los gases). Cada pantalla simula su bandada (`mosqNubes`, nada en Firebase):

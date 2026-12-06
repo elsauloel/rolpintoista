@@ -429,7 +429,7 @@ lienzo.addEventListener('pointermove', e => {
 // el token se mueve sin costo). Los que siguen se dibujan en rojo.
 function pasosPagables(costo, ruta){
   if(!costo || costo.dodge) return Infinity;   // el dodge roll se hace aunque no alcancen los No2 (queda en negativo, 2026-10-06)
-  if(ruta){ const a = costoPasos(ruta, costo.porCasillero, costo.gratis, costo.recargo, costo.levita, costo.ext, costo.sprint, costo.miedo); let n = 0; while(n < a.length && a[n] <= costo.disponibles) n++; return n; }   // con terreno lento
+  if(ruta){ const a = costoPasos(ruta, costo.porCasillero, costo.gratis, costo.recargo, costo.levita, costo.ext, costo.sprint, costo.miedo, costo.quien); let n = 0; while(n < a.length && a[n] <= costo.disponibles) n++; return n; }   // con terreno lento
   return Math.max(0, Math.floor(costo.disponibles / costo.porCasillero));
 }
 
@@ -731,7 +731,7 @@ function rutaSoltada(a, t){
     // 💨 (2026-11-03, tanda f: si se arrastraba de más y no alcanzaban los No2, el cartel del movimiento libre se cerraba y se perdían los casilleros
     // gratis) — un movimiento libre de N casilleros que no alcanza: no se mueve, el cartel sigue abierto y se puede volver a intentar más corto.
     if(alejarseGratis > 0 && a.costo){
-      const c0 = costoRuta(a.ruta, a.costo.porCasillero, pasos, num(a.costo.gratis) + alejarseGratis, a.costo.recargo, a.costo.levita, a.costo.ext, a.costo.sprint, a.costo.miedo);
+      const c0 = costoRuta(a.ruta, a.costo.porCasillero, pasos, num(a.costo.gratis) + alejarseGratis, a.costo.recargo, a.costo.levita, a.costo.ext, a.costo.sprint, a.costo.miedo, a.costo.quien);
       if(c0 > Math.max(0, num(a.costo.disponibles))){
         visibles.delete(a.id); pedirDibujo();
         toast(`💨 Te pasaste: ${alejarseGratis} casillero${alejarseGratis === 1 ? '' : 's'} son gratis y lo demás cuesta ${fmt(c0)} No2 (tenés ${fmt(Math.max(0, num(a.costo.disponibles)))}). Probá más corto: el cartel sigue abierto.`);
@@ -747,14 +747,14 @@ function rutaSoltada(a, t){
     if(alMoverAntes) setTimeout(alMoverAntes, 450);   // (que el token ya esté en su casilla nueva al elegir el objetivo)
     if(dodgeArco){
       const at = tokens.get(dodgeArco.atacanteId), ini = a.ruta[0], fin = a.ruta[a.ruta.length - 1];
-      const costo0 = a.costo ? costoRuta(a.ruta, a.costo.porCasillero, pasos, a.costo.gratis, a.costo.recargo, a.costo.levita, a.costo.ext, a.costo.sprint, a.costo.miedo) + Combatiente.recargoSobrepeso(sobrepesoDeToken(t)) : 0;   // ⚖ +1 con sobrepeso (2026-11-11)
+      const costo0 = a.costo ? costoRuta(a.ruta, a.costo.porCasillero, pasos, a.costo.gratis, a.costo.recargo, a.costo.levita, a.costo.ext, a.costo.sprint, a.costo.miedo, a.costo.quien) + Combatiente.recargoSobrepeso(sobrepesoDeToken(t)) : 0;   // ⚖ +1 con sobrepeso (2026-11-11)
       if(pasos > 2) toast('El dodge roll es de 1 o 2 casilleros: no habilita el contraataque');
       else if(a.costo && costo0 > num(a.costo.disponibles)) toast('No te alcanzan los No2 para el dodge roll: sin contraataque');
       else if(at && distanciaHex(fin, at) <= distanciaHex(ini, at)) toast('El dodge roll tiene que alejarte del atacante: sin contraataque');
       else Duelo.marcarDodgeArco(dodgeArco.id).then(() => toast('🏹 Dodge roll hecho: ya podés contraatacar')).catch(err => console.error('No se pudo marcar el dodge roll:', err));
     }
     if(a.costo){
-      const costoRutaBase = costoRuta(a.ruta, a.costo.porCasillero, pasos, num(a.costo.gratis) + alejarseGratis, a.costo.recargo, a.costo.levita, a.costo.ext, a.costo.sprint, a.costo.miedo);   // con el terreno lento (arena movediza), los pasos gratis y Lento
+      const costoRutaBase = costoRuta(a.ruta, a.costo.porCasillero, pasos, num(a.costo.gratis) + alejarseGratis, a.costo.recargo, a.costo.levita, a.costo.ext, a.costo.sprint, a.costo.miedo, a.costo.quien);   // con el terreno lento (arena movediza), los pasos gratis y Lento
       // el dodge roll: se hace aunque no alcancen los No2 (queda en negativo, 2026-10-06); el del arco, no. 🐞 (2026-11-03, tanda e: un creep quedó en −37
       // después de la Bomba de humo) un movimiento libre de N casilleros (Hit and run, Bomba de humo, Disparo y repliegue: `alejarse`) NO es un dodge roll:
       // los primeros N son gratis y lo que se pase se paga como cualquier movimiento (si no alcanzan los No2, se pregunta), no se deja ir a negativo.
@@ -765,7 +765,7 @@ function rutaSoltada(a, t){
       if(recargoSob) toast(`⚖ Sobrepeso: el dodge roll cuesta ${fmt(costoTotal)} No2 (${fmt(costoRutaBase)} del movimiento + ${recargoSob} por sobrepeso)`);
       const dodge = dodge0 && !Combatiente.defensaSinNo2(a.costo.disponibles, costoTotal);   // …salvo si ya estaba en negativo (2026-10-23)
       const dodgeRegla = dodge0 && !dodge;   // ⚖ ya en negativo: la regla dice que no; la mesa puede decir «hacerlo igual» (2026-11-03)
-      rutaPendiente = {id: a.id, celdas: a.ruta, pasos, porCasillero: a.costo.porCasillero, ext: a.costo.ext, miedo: a.costo.miedo, costo: costoTotal, disponibles: a.costo.disponibles, oportunidad,
+      rutaPendiente = {id: a.id, celdas: a.ruta, pasos, porCasillero: a.costo.porCasillero, ext: a.costo.ext, miedo: a.costo.miedo, quien: a.costo.quien, costo: costoTotal, disponibles: a.costo.disponibles, oportunidad,
         gratis: Math.min(pasos, num(a.costo.gratis)), sprint: Math.min(Math.max(0, pasos - num(a.costo.gratis)), num(a.costo.sprint)), lento: num(a.costo.recargo) > 0, dodge, levita: Math.min(pasos, num(a.costo.levita)), avisoFin: a.avisoFin || ''};
       // Solo se pregunta si el movimiento se pasa de los No2 que quedan.
       // ⚖ El dodge roll de un área (dueño, 2026-11-14): con los No2 ya en negativo no hay dodge roll — no se mueve y se queda en el área (sin «Hacerlo igual»).

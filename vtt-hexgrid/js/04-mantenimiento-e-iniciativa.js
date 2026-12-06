@@ -261,7 +261,7 @@ function escucharIniciativa(){
     const cambioTurno = iniciativa.turno !== antesTurno || iniciativa.ronda !== antesRonda || (iniciativa.iniciado === true && !antesIniciado);   // (iniciar el combate también anuncia de quién es el turno)
     if(cambioTurno) giroLibre.clear();   // avanzó el turno: acción de otro
     renderIniciativa();
-    if(iniciativaCargada && cambioTurno && iniciativa.orden.length){ anunciarTurnoEnMapa(); if(typeof soltarAlEmpezarRevisar === 'function') soltarAlEmpezarRevisar(); if(typeof zonasAlEmpezarTurno === 'function') zonasAlEmpezarTurno(); }   // 🔓 js/54 · 🔥 el Muro de fuego (js/08)
+    if(iniciativaCargada && cambioTurno && iniciativa.orden.length){ anunciarTurnoEnMapa(); if(typeof enredaderaAlEmpezarTurno === 'function') enredaderaAlEmpezarTurno(); if(typeof soltarAlEmpezarRevisar === 'function') soltarAlEmpezarRevisar(); if(typeof zonasAlEmpezarTurno === 'function') zonasAlEmpezarTurno(); }   // 🔓 js/54 · 🔥 el Muro de fuego (js/08)
     iniciativaCargada = true;
     if(typeof sobrepesoIniRevisar === 'function') sobrepesoIniRevisar();   // ⚖ js/132: ¿alguien cambió de sobrepeso? (el GM acomoda su número)
     if(typeof mareoRevisarLuego === 'function') mareoRevisarLuego();   // 😵 js/135: ¿una mareada salió del orden? (el mareo se va)
@@ -1861,13 +1861,16 @@ async function ataquesACeroAlEmpezar(){
 /* Terreno lento (2026-10-04, dueño: arena movediza): una trampa ya disparada con `lento: N` adentro del JSON de trampaEstado hace que cada
    paso que SALE de una de sus casillas cueste N No2 (o lo de siempre, si es más: Rengo). → el costo acumulado de cada paso de la ruta. */
 // También una zona con `lento` en su zonaEstado (2026-10-07, Varita de arena movediza).
-function lentoEn(col, fila){
+// 🌿 `lentoRival` (la Enredadera del Summoner, dueño 2026-12-05: «sin fuego amigo: no atrapa ni cobra a los aliados»): solo frena a quien la zona
+// le aplica (zonaAplicaA: los rivales de quien la puso) y no a quien vuela. `quien`: el token que se mueve (sin él, frena a todos, como antes).
+function lentoEn(col, fila, quien){
   let n = 0;
   elementos.forEach(el => {
     const json = el.trampa && el.disparada && el.trampaEstado ? el.trampaEstado : el.zona && el.zonaEstado ? el.zonaEstado : '';
     if(!json) return;
     let e = null; try{ e = JSON.parse(json); }catch(x){}
     if(!e || !(num(e.lento) > 0)) return;
+    if(e.lentoRival && quien && el.zona && (!zonaAplicaA(el, quien) || (typeof vuelaToken === 'function' && vuelaToken(quien)))) return;
     if(celdasDeElemento(el).some(c => c.col === col && c.fila === fila)) n = Math.max(n, num(e.lento));
   });
   return n;
@@ -1882,14 +1885,14 @@ function lentoEn(col, fila){
 // lo asustaron (con Pánico, las de todos sus rivales a la vista). Un paso que termina a MIEDO_RADIO (3) o menos de uno de ellos y no se aleja de él
 // (queda a la misma distancia o más cerca) cuesta el doble de lo normal; uno de los pasos gratis cuesta lo que costaría pagado (el doble de 0 sería 0).
 // Alejarse no cuesta extra. (Antes, 2026-10-18: cada paso hacia él, 2 No2.)
-function costoPasos(ruta, porCasillero, gratis, recargo, levita, ext, sprint, miedo){
+function costoPasos(ruta, porCasillero, gratis, recargo, levita, ext, sprint, miedo, quien){
   const acc = [];
   let s = 0, pagados = 0, sp = Math.max(0, num(sprint));
   for(let i = 1; i < (ruta || []).length; i++){
     const asusta = porCasillero > 0 && miedoPasoAsusta(ruta[i - 1], ruta[i], miedo);
     if(i <= num(gratis) && asusta) s += porCasillero;
     if(i > num(gratis)){
-      const lento = porCasillero > 0 && i > num(levita) ? lentoEn(ruta[i - 1].col, ruta[i - 1].fila) : 0;
+      const lento = porCasillero > 0 && i > num(levita) ? lentoEn(ruta[i - 1].col, ruta[i - 1].fila, quien) : 0;
       const paso = porCasillero > 0 ? Math.max(porCasillero, lento) * (asusta ? 2 : 1) : 0;
       s += sp > 0 && porCasillero > 0 ? (sp--, Math.max(0, paso - 1)) : paso;
       if(porCasillero > 0 && ++pagados % 2 === 0) s += Math.max(0, num(ext));
@@ -1899,7 +1902,7 @@ function costoPasos(ruta, porCasillero, gratis, recargo, levita, ext, sprint, mi
   }
   return acc;
 }
-const costoRuta = (ruta, porCasillero, pasos, gratis, recargo, levita, ext, sprint, miedo) => { const a = costoPasos((ruta || []).slice(0, pasos + 1), porCasillero, gratis, recargo, levita, ext, sprint, miedo); return a.length ? a[a.length - 1] : 0; };
+const costoRuta = (ruta, porCasillero, pasos, gratis, recargo, levita, ext, sprint, miedo, quien) => { const a = costoPasos((ruta || []).slice(0, pasos + 1), porCasillero, gratis, recargo, levita, ext, sprint, miedo, quien); return a.length ? a[a.length - 1] : 0; };
 
 /* Quién ya se movió en este turno (2026-10-04, los pies): Lento cobra doble el primer casillero del turno y Pasos de baile suma Evasión si ya se
    movió. Como los Pasos gratis, lo anota esta pantalla (y el navegador, por si se recarga). El duelo lo pregunta con window.mapaSeMovio. */
@@ -1970,7 +1973,9 @@ async function sprintUsar(t, n){
   }catch(err){ console.error('No se pudo descontar el Sprint:', err); }
 }
 
-function costoMoverDe(t){
+// (🌿 `quien`: el token, para el terreno lento que solo frena a los rivales: lentoEn)
+function costoMoverDe(t){ const c = costoMoverDe0(t); if(c) c.quien = t; return c; }
+function costoMoverDe0(t){
   if(modoMapa !== 'combate') return null;  // en modo narrativo se mueve sin contar No2
   if(t && t.tipo === 'creep') return costoMoverCreep(t);
   if(t && t.fichaId && String(t.fichaId).includes(SEP_INVOCACION)) return costoMoverInv(t);

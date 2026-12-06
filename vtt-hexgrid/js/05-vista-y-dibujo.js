@@ -930,9 +930,9 @@ function dibujarLienzo(){
   // pagables: casilleros que alcanzan los Nitros; los de más van en magenta (antes en rojo: el rojo ahora es la estela normal,
   // 2026-09-24, para que se destaque sobre la niebla). Cada casillero lleva su numerito: los Nitros que suma hasta ahí
   // (porCasillero × pasos; en modo narrativo o en la estela de otro, solo la cuenta de pasos).
-  const dibujarEstela = (celdas, alfa, pagables = Infinity, porCasillero = 1, ext = 0, miedo = null) => {
+  const dibujarEstela = (celdas, alfa, pagables = Infinity, porCasillero = 1, ext = 0, miedo = null, quien = null) => {
     if(celdas.length < 2) return;
-    const acum = porCasillero > 0 ? costoPasos(celdas, porCasillero, 0, 0, 0, ext, 0, miedo) : null;   // con el terreno lento (arena movediza)
+    const acum = porCasillero > 0 ? costoPasos(celdas, porCasillero, 0, 0, 0, ext, 0, miedo, quien) : null;   // con el terreno lento (arena movediza)
     const ROJO = '255,38,38', IMPAGO = '226,40,214';
     const casillas = (color, lista) => {
       if(!lista.length) return;
@@ -1020,8 +1020,8 @@ function dibujarLienzo(){
     dibujarEstela(e.celdas, Math.min(1, resta / 1200));
     animando = true;
   });
-  if(rutaPendiente) dibujarEstela(rutaPendiente.celdas, 1, pasosPagables(rutaPendiente, rutaPendiente.celdas), rutaPendiente.porCasillero || 1, rutaPendiente.ext, rutaPendiente.miedo);
-  if(arrastre && arrastre.movio) dibujarEstela(arrastre.ruta, 1, pasosPagables(arrastre.costo, arrastre.ruta), arrastre.costo ? arrastre.costo.porCasillero : 1, arrastre.costo ? arrastre.costo.ext : 0, arrastre.costo ? arrastre.costo.miedo : null);
+  if(rutaPendiente) dibujarEstela(rutaPendiente.celdas, 1, pasosPagables(rutaPendiente, rutaPendiente.celdas), rutaPendiente.porCasillero || 1, rutaPendiente.ext, rutaPendiente.miedo, rutaPendiente.quien);
+  if(arrastre && arrastre.movio) dibujarEstela(arrastre.ruta, 1, pasosPagables(arrastre.costo, arrastre.ruta), arrastre.costo ? arrastre.costo.porCasillero : 1, arrastre.costo ? arrastre.costo.ext : 0, arrastre.costo ? arrastre.costo.miedo : null, arrastre.costo ? arrastre.costo.quien : null);
 
   // 👓 Ver conos: el cono de detección (azul) y la zona de alerta (naranja) de todos los tokens
   // que se ven (los ocultos o en sigilo que no ves, tampoco muestran sus zonas).
@@ -1183,7 +1183,7 @@ function dibujarLienzo(){
       const [fx1, fy1] = puntos[frenteI], [fx2, fy2] = puntos[(frenteI + 1) % 6];
       trazarFrente(fx1, fy1, fx2, fy2, rad, z, x, y);
     }
-    { const at = typeof atrapaDeToken === 'function' ? atrapaDeToken(est) : ''; if(at === 'raiz'){ if(typeof raizAtrapa === 'function') raizAtrapa(d.id); } else if(at){ dibujarAtrapa(at, x, y, rad, z, semillaDe(d.id)); animando = true; } }   // 🌱 la Raíz lo dibuja js/153   // 🕸 atrapado en una telaraña o una red (js/68)
+    { const at = typeof atrapaDeToken === 'function' ? atrapaDeToken(est) : ''; if(at === 'raiz'){ if(typeof raizAtrapa === 'function') raizAtrapa(d.id); } else if(at === 'enredadera'){ if(typeof enredaderaAtrapaDibujar === 'function'){ enredaderaAtrapaDibujar(d.id, x, y, rad, z); animando = true; } } else if(at){ dibujarAtrapa(at, x, y, rad, z, semillaDe(d.id)); animando = true; } }   // 🌱 la Raíz lo dibuja js/153   // 🕸 atrapado en una telaraña o una red (js/68)
     if(typeof curaDibujarDestello === 'function' && curaDibujarDestello(d.id, x, y, rad, z)) animando = true;   // ✨ la cura de un pulso (js/70)
     if(polillaDibujarToken(d.id, est, x, y, rad, z)) animando = true;   // 🦋 la Polilla, revoloteando (y cuando se va volando)
     if(vaquitaDibujarToken(d.id, est, x, y, rad, z)) animando = true;   // 🐞 la Vaquita de San Antonio (y cuando se va volando)
@@ -1549,7 +1549,7 @@ function dibujarLienzo(){
   // Mientras se arrastra un token en combate, una esferita con los Nitros que le quedarían al llegar a donde está el
   // mouse queda pegada al token (verde; en magenta si se pasa) — no depende del anillo del HUD (2026-09-24).
   if(arrastre && arrastre.movio && !arrastre.libre && arrastre.costo && modoMapa === 'combate' && tokens.has(arrastre.id)){
-    const porCas = arrastre.costo.porCasillero, gastado = costoRuta(arrastre.ruta, porCas, Math.max(0, arrastre.ruta.length - 1), arrastre.costo.gratis, arrastre.costo.recargo, arrastre.costo.levita, arrastre.costo.ext, arrastre.costo.sprint, arrastre.costo.miedo);
+    const porCas = arrastre.costo.porCasillero, gastado = costoRuta(arrastre.ruta, porCas, Math.max(0, arrastre.ruta.length - 1), arrastre.costo.gratis, arrastre.costo.recargo, arrastre.costo.levita, arrastre.costo.ext, arrastre.costo.sprint, arrastre.costo.miedo, arrastre.costo.quien);
     const quedan = arrastre.costo.disponibles - gastado;
     const bx = arrastre.x + HEX * 0.75, by = arrastre.y - HEX * 0.75, rad = 17 / z;
     ctx.save();

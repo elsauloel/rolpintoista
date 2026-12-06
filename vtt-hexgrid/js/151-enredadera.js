@@ -259,3 +259,88 @@ async function enredaderaRevisarFuego(){
   }
 }
 setInterval(() => { enredaderaRevisarFuego().catch(err => console.error(err)); }, 1500);
+
+/* ---------- 🌿 La habilidad (2026-12-06): atrapar al empezar el turno y las raíces sobre el atrapado ----------
+   Lo de la zona (comun/skills-clase.js, `summoner-enredadera`): duelo por token (js/112), el Especial del summoner contra la Fuerza; si gana,
+   Inmovilizado hasta 2 turnos con `soltar` (Fuerza contra su Especial al empezar cada turno, js/54) y `visual: 'enredadera'`. Atrapa al aparecer
+   (zonaDueloAlCrear) y al entrar (aunque ya la haya atrapado antes: `reatrapa`, js/08 zonaLeFalta); 2 No2 por paso solo a los rivales
+   (`lento: 2` + `lentoRival`, js/04 lentoEn); sin Mantenimiento.
+   🔁 «A quien empieza su turno adentro» (`atrapaAlEmpezar`): cuando empieza el turno de un rival que está adentro y NO está atrapado en ese momento,
+   la pantalla que lo maneja le pide su duelo. Si empieza atrapado, ese turno es para soltarse (js/54): si zafa, puede salir (pagando los 2 No2 por
+   paso); si se le terminan los 2 turnos sin zafar, ese turno queda libre. Lo llama js/04 al cambiar el turno, antes que el «¿se suelta?». */
+const enrTurnoVisto = new Set();
+function enredaderaAlEmpezarTurno(){
+  if(typeof modoMapa === 'undefined' || modoMapa !== 'combate' || iniciativa.libre) return;
+  const o = iniciativa.orden[iniciativa.turno];
+  if(!o || iniciativa.repite === o.id) return;
+  const k = `${mapaMostrado}:${o.id}@${iniciativa.ronda}:${iniciativa.paso}`;
+  if(enrTurnoVisto.has(k)) return;
+  enrTurnoVisto.add(k);
+  const t = tokens.get(o.id);
+  if(!t || !zonaDueloResuelvoYo(t)) return;
+  const adentro = (el, x) => celdasDeElemento(el).some(c => c.col === x.col && c.fila === x.fila);
+  // (lo que tenía al empezar: se mira ya, antes de que el «¿se suelta?» o el fin de los turnos le saquen el estado)
+  const zonas = [];
+  elementos.forEach(el => {
+    if(!el || !el.zona || !zonaSpecDe(el).atrapaAlEmpezar || !zonaAplicaA(el, t) || !adentro(el, t)) return;
+    if(zonaTieneEstado(t, zonaSpecDe(el).nombre)) return;
+    zonas.push(el.id);
+  });
+  if(!zonas.length) return;
+  setTimeout(() => {
+    const t2 = tokens.get(o.id);
+    if(!t2 || (typeof etereoDe === 'function' && etereoDe(t2)) || tokenFueraDeCombate(o.id)) return;
+    if(typeof vuelaToken === 'function' && vuelaToken(t2)) return;
+    zonas.forEach(id => {
+      const el = elementos.get(id);
+      if(!el || !adentro(el, t2) || zonaDueloEscondido(el, t2) || zonaInvulnerableFrena(el, t2)) return;
+      zonaDueloPedir(el, t2);
+    });
+  }, 1200);
+}
+
+// 🌿 El atrapado: tallos que salen del piso por debajo del token y le trepan enroscándose, con hojas; brotan en ~1 s y quedan apretando, con un
+// leve vaivén. Lo llama js/05 al dibujar el token (atrapa === 'enredadera').
+const enrAtrapaDesde = new Map();   // tokenId → performance.now() de cuando empezó a verse atrapado
+function enredaderaAtrapaDibujar(id, x, y, rad, z){
+  const ahora = performance.now();
+  if(!enrAtrapaDesde.has(id)) enrAtrapaDesde.set(id, ahora);
+  const q = Math.min(1, (ahora - enrAtrapaDesde.get(id)) / 1100), qq = 1 - Math.pow(1 - q, 2);
+  const vaiven = Math.sin(ahora / 520) * 0.04;
+  const lw = Math.max(1.3 / z, rad * 0.075);
+  const N = 5, puntas = [];
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for(const pasada of [0, 1]){
+    for(let i = 0; i < N; i++){
+      const sem = superficieAzar(i * 3 + 1, i * 5 + 2, 901), dir = i % 2 ? 1 : -1;
+      const fase = (i / N) * Math.PI * 2 + sem;
+      const alto = rad * (1.55 + 0.35 * sem), giros = 1.05 + 0.35 * sem;
+      const qi = Math.max(0, Math.min(1, (qq - 0.08 * i) / (1 - 0.08 * (N - 1) / N)));
+      if(qi <= 0) continue;
+      ctx.beginPath();
+      const pasos = 28, hasta = Math.ceil(pasos * qi);
+      let px = 0, py = 0, ang = 0;
+      for(let s = 0; s <= hasta; s++){
+        const u = Math.min(s / pasos, qi);
+        const a = fase + dir * u * giros * Math.PI * 2 + vaiven;
+        const r = rad * (1.02 - 0.18 * u);
+        const xx = x + Math.cos(a) * r, yy = y + rad * 0.95 - alto * u + Math.sin(a) * r * 0.28;
+        if(s) ang = Math.atan2(yy - py, xx - px);
+        if(!s) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+        px = xx; py = yy;
+        if(pasada === 1 && s && s % 7 === 0) puntas.push({x: xx, y: yy, ang, s: rad * 0.26 * Math.min(1, qi * 1.4), lado: (s / 7) % 2 ? 1 : -1});
+      }
+      ctx.strokeStyle = pasada === 0 ? `rgb(${ENR_VERDE_OSC})` : `rgb(${ENR_VERDE})`;
+      ctx.lineWidth = pasada === 0 ? lw * 2 : lw * 1.2;
+      ctx.stroke();
+      if(pasada === 1 && qi > 0.85){ ctx.beginPath(); enrRulo(px, py, ang + dir * 1.2, rad * 0.13, (qi - 0.85) / 0.15); ctx.lineWidth = lw * 0.8; ctx.stroke(); }
+    }
+  }
+  puntas.forEach(p => enrHoja(p.x, p.y, p.ang + p.lado * 0.9, p.s, 'rgba(96,168,64,.95)'));
+  ctx.restore();
+}
+// Al soltarse (o al irse el estado), la próxima vez vuelve a brotar desde cero.
+setInterval(() => {
+  if(typeof tokens === 'undefined') return;
+  enrAtrapaDesde.forEach((_, id) => { const t = tokens.get(id); if(!t || (typeof atrapaDeToken === 'function' && atrapaDeToken(estadoDe(t)) !== 'enredadera')) enrAtrapaDesde.delete(id); });
+}, 800);

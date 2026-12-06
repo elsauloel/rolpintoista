@@ -1043,7 +1043,8 @@ const Combatiente = (() => {
     return {critBono: 1, critpotBono: 2, fijo: 1, pdg: 0};
   }
   const desesperadoTxt = b => [b.pdg ? `+${b.pdg} PdG` : '', `+${b.critBono} Crítico frecuente`, `+${b.critpotBono} Crítico potente`, `+${b.fijo} al daño`].filter(Boolean).join(', ');
-  const ATRAPA_VISUALES = ['telarana', 'red', 'raiz'];   // 🌱 raiz: la Raíz Tentacular del Summoner (vtt js/153 la dibuja enroscada, 2026-12-06)
+  const ATRAPA_VISUALES = ['telarana', 'red', 'raiz', 'enredadera'];   // 🌿 enredadera: la del Summoner (vtt js/151, raíces que le trepan, 2026-12-06)
+  // 🌱 raiz: la Raíz Tentacular del Summoner (vtt js/153 la dibuja enroscada, 2026-12-06)
   const atrapaDeNombre = nombre => { const t = String(nombre || ''); return /telara|tela de ara|nerub/i.test(t) ? 'telarana' : /(^|[^a-záéíóúñ])red(es)?([^a-záéíóúñ]|$)/i.test(t) ? 'red' : ''; };
   const atrapaDe = e => { const v = e && (e.atrapa || (e.soltar && e.soltar.visual)); return ATRAPA_VISUALES.includes(v) ? v : ''; };
   const atrapaPub = e => { const v = atrapaDe(e); return v ? {atrapa: v} : {}; };
@@ -2889,7 +2890,7 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
       ...(c.zonaAlcance === 'rango' ? {zonaAlcance: 'rango'} : {}), ...(c.zonaSoloVisible ? {zonaSoloVisible: true} : {}),   // dónde se puede tirar (la Bombucha de talco)
       // La forma (2026-10-08): 'linea' (muro de fuego: inicio y hacia dónde sigue) o 'camino' (chorro de lava: casilla por casilla, cada una pegada
       // a la anterior, la primera a ⅓ de tu Rango), de `zonaLargo` casillas. Sin forma: la flor de siempre.
-      ...(['linea', 'camino'].includes(c.zonaForma) ? {zonaForma: c.zonaForma, zonaLargo: Math.max(2, Math.min(8, Math.round(nf(c.zonaLargo)) || 3))} : {})};
+      ...(['linea', 'camino', 'mancha'].includes(c.zonaForma) ? {zonaForma: c.zonaForma, zonaLargo: Math.max(2, Math.min(8, Math.round(nf(c.zonaLargo)) || 3))} : {})};
   }
   // El estado que deja la zona. Si se suelta contra un stat de quien la tira (2026-10-07, Varita de arena movediza: Fuerza contra tu Ef.Esp) y es el
   // mismo stat que tira la zona, la dificultad es ese valor al crearla.

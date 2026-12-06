@@ -1080,6 +1080,7 @@ function dibujarLienzo(){
   }
 
   if(typeof aguaOndasDibujar === 'function' && aguaOndasDibujar(z)) animando = true;   // 💧 las ondas de los pasos en el agua (js/50)
+  if(typeof dcDibujar === 'function' && dcDibujar(z)) animando = true;   // ⭕ el aro que late debajo de los del duelo abierto (js/155)
   if(typeof raizDibujar === 'function' && raizDibujar(z, 'piso')) animando = true;   // 🌱 la grieta y lo de atrás de la Raíz Tentacular (js/153)
   if(typeof resuFxDibujarPiso === 'function' && resuFxDibujarPiso(z)) animando = true;   // 😇 el círculo del Pacto, en el piso (js/125)
   if(typeof curaDibujarAuras === 'function' && curaDibujarAuras(z)) animando = true;   // ✨ las auras sanadoras, debajo de los tokens (js/70)
@@ -1533,7 +1534,8 @@ function dibujarLienzo(){
   if(typeof dibujarEfectosBlinkTv === 'function' && dibujarEfectosBlinkTv(z)) animando = true;   // 📺 el Parpadeo como un televisor viejo (js/111)
   if(typeof mosquitosEncima === 'function') mosquitosEncima();   // 🦟 la Nube de mosquitos vuela encima de los tokens (js/152)
   if(typeof raizDibujar === 'function' && raizDibujar(z, 'aire')) animando = true;   // 🌱 el tentáculo, encima de los tokens (js/153)
-  if(typeof duendeDibujar === 'function' && duendeDibujar(z)) animando = true;   // 💧 el Duende aguatero, encima de los tokens (js/154)
+  if(typeof duendeDibujar === 'function' && duendeDibujar(z)) animando = true;
+  if(typeof resDibujar === 'function' && resDibujar(z)) animando = true;   // 💥 «−N» / «+N» / «¡CRÍTICO!» al aplicar (js/156)   // 💧 el Duende aguatero, encima de los tokens (js/154)
   if(typeof dibujarEfectosResu === 'function' && dibujarEfectosResu(z)) animando = true;   // ✨ las animaciones de resurrección: Ankh, Fénix, Revive, Pacto (js/125)
   if(typeof dibujarEfectosLanza === 'function' && dibujarEfectosLanza(z)) animando = true;   // (sigue abajo)
   if(typeof teleFxDibujar === 'function' && teleFxDibujar(z)) animando = true;   // 🔮 el haz de la Telekinesis y el arrebato (js/147)   // ✨ la Lanza arcana (js/120, 2026-11-19)

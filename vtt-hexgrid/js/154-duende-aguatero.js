@@ -37,8 +37,9 @@ function duendeMomento(id, d){
   if(Date.now() - t0 > 20000) return;
   if(d.tipo === 'cura' && dt.duende && dt.duende.de){
     duendeVistos.add(id);
-    // La cura llega cuando el cuadro del duelo todavía tapa el mapa: el agua sale cuando se cierra (como mucho, 25 s después).
-    const tapa = () => [...document.querySelectorAll('.duelo-caja')].some(x => x.getClientRects().length);
+    // La cura llega cuando el cuadro del duelo todavía tapa el mapa: el agua sale cuando se cierra (como mucho, 25 s después). Con el cuadro al
+    // costado (js/155) no tapa: sale al aplicar (dueño, 2026-12-06: «la animación se va a ver en el momento del duelo»).
+    const tapa = () => [...document.querySelectorAll('.duelo-caja')].some(x => x.getClientRects().length && !x.closest('.dc-costado'));
     let k = 0;
     const ir = () => { if(tapa() && ++k < 80) setTimeout(ir, 300); else duendeCura(dt.duende.de, dt.duende.a, dt.duende.n); };
     ir();

@@ -29,8 +29,8 @@ function dcVistaPara(ids, r){
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
   const lado = HEX * 2;   // que entre el token entero, no solo su centro
   const w = Math.max(...xs) - Math.min(...xs) + lado * 2.2, h = Math.max(...ys) - Math.min(...ys) + lado * 2.2;
-  const zoom = Math.max(DC_ZOOM_MIN, Math.min(DC_ZOOM_MAX, (r.width / 2) * 0.8 / w, r.height * 0.7 / h));
-  return {zoom, x: r.width / 4 - cx * zoom, y: r.height / 2 - cy * zoom};
+  const zoom = Math.max(DC_ZOOM_MIN, Math.min(DC_ZOOM_MAX, (r.width / 2) * 0.8 / w, r.height * 0.6 / h));
+  return {zoom, x: r.width / 4 - cx * zoom, y: r.height * 0.56 - cy * zoom};   // (un poco más abajo del medio: arriba quedan el «−N» y el «¡CRÍTICO!», js/156)
 }
 function dcIr(dest){
   const de = {zoom: vista.zoom, x: vista.x, y: vista.y}, t0 = performance.now(), mia = ++dcAnim;
@@ -81,3 +81,31 @@ function dcRevisar(){
   addEventListener('resize', pedir);
   setInterval(dcRevisar, 1000);   // (por si el duelo cambia sin tocar el DOM: el documento llega después que el cuadro)
 })();
+
+/* ---------- ⭕ Quiénes están en el duelo (2026-12-06, dueño) ----------
+   «Los tokens que estén involucrados en el duelo que está sucediendo tengan una pequeña latencia con un circulito alrededor. Porque hay veces que
+   hay 4 tokens y solamente 2 están involucrados.» Mientras el cuadro está abierto en esta pantalla: un aro que late debajo del atacante (naranja) y
+   del defensor (celeste); si es él mismo, uno solo. No delata a quien esta pantalla no ve. Lo llama js/05 antes de los tokens. */
+function dcDibujar(z){
+  const d = typeof Duelo !== 'undefined' && Duelo.abiertoDato ? Duelo.abiertoDato() : null;
+  if(!d) return false;
+  const ids = [[d.atacante && d.atacante.tokenId, '255,170,60'], [d.defensor && d.defensor.tokenId, '110,200,255']];
+  const k = (performance.now() % 1100) / 1100, quieto = typeof zonaQuieta === 'function' && zonaQuieta();
+  const vistos = new Set();
+  let hubo = false;
+  for(const [id, col] of ids){
+    if(!id || vistos.has(id)) continue; vistos.add(id);
+    const t = tokens.get(id); if(!dcVisible(t)) continue;
+    const p = hexCentro(t.col, t.fila), r0 = HEX * 0.98;
+    ctx.save();
+    ctx.lineWidth = Math.max(2 / z, HEX * 0.07); ctx.strokeStyle = `rgba(${col},.9)`;
+    ctx.beginPath(); ctx.arc(p.x, p.y, r0, 0, Math.PI * 2); ctx.stroke();
+    if(!quieto){
+      ctx.lineWidth = Math.max(1.5 / z, HEX * 0.05); ctx.strokeStyle = `rgba(${col},${(0.75 * (1 - k)).toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r0 * (1 + 0.32 * k), 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+    hubo = true;
+  }
+  return hubo && !quieto;
+}

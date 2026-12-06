@@ -198,10 +198,13 @@ function raizVigilar(){
   try{
     const ahora = Date.now();
     if(typeof Duelo !== 'undefined' && Duelo.lista) for(const d of Duelo.lista()){
+      // (2026-12-06, dueño: «que la animación aparezca cuando se pone a aplicar, cuando ya está resuelta toda la acción»: al aplicar el daño o
+      // al terminar el duelo, no al ganar el contacto.)
       if(!d || !d.hab || d.hab.anim !== 'raiz' || raizDuelosVistos.has(d.id) || !d.contacto || !d.contacto.gana) continue;
+      if(!(d.estado === 'resuelto' || (d.dano && d.dano.aplicado))) continue;
       raizDuelosVistos.add(d.id);
       const t0 = d.creado && d.creado.toMillis ? d.creado.toMillis() : ahora;
-      if(ahora - t0 > 60000) continue;
+      if(ahora - t0 > 5 * 60000) continue;
       const atrapa = (d.hab.efectos || []).some(e => e && /Inmovilizado/.test(e.nombre || ''));
       const id = d.defensor && d.defensor.tokenId;
       if(id && !(atrapa && d.contacto.gana === 'atacante')) raizAtaca(id);

@@ -3403,3 +3403,10 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   (clase `dc-costado`, sin tapar la Mesa; con el lienzo < 900 px, al centro como antes); al abrirse un duelo (`Duelo.abiertoDato`) la cámara encuadra
   al atacante y al defensor en la mitad izquierda con el zoom que los entra (0,6 a 2,2), sin encuadrar a quien esta pantalla no ve; al cerrarse vuelve
   a la vista de antes si nadie la movió. La ficha y GM Tools siguen con el cuadro al centro. Probado en «Prueba · General» (GM y J1).
+- **💥 Lo que pasó, al aplicar, y ⭕ quiénes están en el duelo** (2026-12-06, dueño). `js/156-resolucion-fx.js`: cada pantalla mira su lista de
+  duelos (`Duelo.lista()`) y, cuando se aplica el último paso, dibuja sobre el token «−N» en rojo (0 en gris; «INVULNERABLE»), «¡CRÍTICO ×N!»
+  arriba y «RESISTENTE» / «DÉBIL» abajo (sin número, P297; js/13 suma `resiste` / `debil` al daño aplicado), y «+N» en verde para las curas
+  de los efectos, Drena y Luz sanadora (la del Duende ya trae el suyo). `RES_DEMORA_ANIM` lo atrasa hasta que pega la animación (la Raíz,
+  0,95 s). Las animaciones de las habilidades van en ese mismo momento (dueño: «cuando ya está resuelta toda la acción»): la Raíz (js/153)
+  y el Duende, que con el cuadro al costado ya no espera a que se cierre (js/154). En `js/155`, `dcDibujar(z)`: un aro que late debajo del
+  atacante (naranja) y del defensor (celeste) mientras el cuadro está abierto; la cámara deja un poco más de lugar arriba para los carteles.

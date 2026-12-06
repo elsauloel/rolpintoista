@@ -4865,6 +4865,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).
 
+- [ ] **Sacar el «minimizar el duelo para ver la animación»** (dueño, 2026-12-06: «una vez que esté resuelto… probablemente después quitemos los
+  casos que habíamos programado para que el menú se minimizara para mostrar la animación, porque ya no va a ser necesario»): espera a que el
+  dueño termine de afinar cómo se ve el duelo al costado (vtt js/155) y lo pida.
+
 Cada línea nueva que se termine de diseñar se suma al final.
 
 ## Hechas

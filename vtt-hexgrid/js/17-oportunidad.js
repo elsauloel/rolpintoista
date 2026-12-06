@@ -254,12 +254,21 @@ function oporSigueDondeSeFreno(t, resto){
   return !!(t && c) && Math.round(num(t.col)) === Math.round(num(c.col)) && Math.round(num(t.fila)) === Math.round(num(c.fila));
 }
 // Llega o cambia un momento de oportunidad (lo llama momentoRecibido, js/16).
+const oporUltimos = new Map(), oporTrasCaminata = new Set();   // (🚶 la pregunta que espera a que el otro termine de caminar)
 const oporPorMover = new Map();   // 🏃 tokenId → estado de su último momento de oportunidad (lo mira el respaldo de la ronda de «¿Esquiva?», js/118)
 function oporMomento(id, d){
   if(d.tipo !== 'oportunidad') return;
   if(d.datos && d.datos.moverId) oporPorMover.set(String(d.datos.moverId), d.estado);
   // Quien decide: la pregunta al centro.
-  if(d.estado === 'esperando' && oporSoyDecisor(d) && !(oporDecision && oporDecision.id === id)){ oporDecision = {id, d, paso: 'pregunta', armas: null}; renderOporDecision(); }
+  oporUltimos.set(id, d);
+  if(d.estado === 'esperando' && oporSoyDecisor(d) && !(oporDecision && oporDecision.id === id)){
+    // 🚶💢 Si en esta pantalla el que se aleja todavía camina (o amaga, js/157), la pregunta espera a que termine (dueño, 2026-12-06: «vibra un poco y ahí aparece el cartel»).
+    const mv = d.datos && d.datos.moverId ? String(d.datos.moverId) : '';
+    if(mv && typeof caminatas !== 'undefined' && caminatas.has(mv) && typeof caminataEspera === 'function'){
+      if(!oporTrasCaminata.has(id)){ oporTrasCaminata.add(id); caminataEspera(mv).then(() => { oporTrasCaminata.delete(id); const u = oporUltimos.get(id); if(u) oporMomento(id, u); }); }
+    }
+    else{ oporDecision = {id, d, paso: 'pregunta', armas: null}; renderOporDecision(); }
+  }
   if(d.estado !== 'esperando' && oporDecision && oporDecision.id === id && !oporDecision.cerrar){ oporDecision = null; renderOporDecision(); }   // lo contestó otra pantalla
   // Quien se aleja: la respuesta.
   if(d.datos && d.datos.secreto && d.estado === 'si' && d.creadoPor === fbUsuario.uid && !oporSoyDecisor(d) && !oporSecretosVistos.has(id)){   // 🥷 se revela

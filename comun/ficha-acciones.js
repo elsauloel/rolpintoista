@@ -1728,7 +1728,7 @@ const FichaAcciones = (() => {
     const turnos = num(inv.cooldown);
     const ref = ui.yo().ref;
     if(ref && ui.enMapa()){
-      try{ ui.alMapa('invocacion-habilidad', {fichaId: ref, ref: `${ref}~${inv.id}`, nombre: inv.nombre, color: inv.color || '', quien: (S.meta && S.meta.nombre) || 'Personaje', habilidad: h.nombre, turnos}); }
+      try{ ui.alMapa('invocacion-habilidad', {fichaId: ref, ref: `${ref}~${inv.id}`, nombre: inv.nombre, color: inv.color || '', quien: (S.meta && S.meta.nombre) || 'Personaje', habilidad: h.nombre, turnos, ...(inv.anim ? {anim: inv.anim} : {})}); }
       catch(err){ console.error('No se pudo avisar la invocación al mapa:', err); }
     }else ui.toast(`🔮 ${inv.nombre} invocada${turnos ? ` (${fmt(turnos)} turnos)` : ''} — poné su token en el mapa`);
     return inv;

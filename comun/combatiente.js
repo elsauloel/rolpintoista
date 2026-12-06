@@ -2705,7 +2705,8 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
         ...(nf(c.luzSanadora) > 0 ? {luzSanadora: Math.min(100, Math.round(nf(c.luzSanadora)))} : {}),   // ☀ Luz sanadora (2026-10-31): quien pega se cura ese % de lo que le sacó
         ...(c.danoArma && nf(o.armaPerfora) > 0 && tipo === 'fisico' ? {perfora: Math.min(5, Math.round(nf(o.armaPerfora)))} : {}),   // 🗡 la Perfora del arma, con «el daño de tu arma» (2026-10-27: Abanico, Remolino…)
         ...(c.danoDiferencia ? {diferencia: true} : {}), ...(c.drena ? {drena: true, drenaTope: Math.max(0, nf(c.drenaTope)), ...(nf(c.drenaPct) > 0 && nf(c.drenaPct) < 100 ? {drenaPct: Math.round(nf(c.drenaPct))} : {})} : {})} : null,   // drenaPct: cura solo ese % (2026-10-07, la Sanguijuela)
-      efectos: (c.efectos || []).map(e => efectoDeEjecucion(conX && e && e.stacks === 'X' ? {...e, stacks: Math.max(1, Math.round(X))} : e, o.stat)),   // stacks «X» (Apuntar, 2026-10-11)
+      efectos: (c.efectos || []).map(e => efectoDeEjecucion(conX && e && e.stacks === 'X' ? {...e, stacks: Math.max(1, Math.round(X))}
+        : conX && e && /x/i.test(String(e.cura ?? '')) ? {...e, cura: sustituirX(String(e.cura), X)} : e, o.stat)),   // stacks «X» (Apuntar, 2026-10-11); cura «X» (💧 el Duende aguatero, 2026-12-06: 1 vida por No2)
       ...(c.objetivo === 'area' || c.objetivo === 'onda' ? {radio: nf(c.radio)} : {}),
       // El centro del área, a `centroAlcance` casillas o menos de quien la usa (2026-10-13, Golpe al piso del Capataz kobold: «le pega al
       // casillero enfrente suyo y hace daño en flor alrededor de donde golpea»; si golpea a alguien, alrededor de él).

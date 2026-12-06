@@ -874,7 +874,8 @@ function invocacionDeHabilidad(msg){
       if(id) await coleccionTokens().doc(id).update({col: h.col, fila: h.fila, ruta: firebase.firestore.FieldValue.delete()});
       else await crearToken({nombre, color: /^#[0-9a-fA-F]{6}$/.test(msg.color || '') ? msg.color : '#9B7BD4', tipo: 'pj', fichaId: msg.ref, col: h.col, fila: h.fila});
       momentoAbrir({tipo: 'invocacion', icono: '🔮', titulo: `${msg.quien || 'Alguien'} invocó a ${nombre}`,
-        resultado: `con «${msg.habilidad || 'una habilidad'}»${num(msg.turnos) ? ` · dura ${fmt(num(msg.turnos))} turnos` : ''}`, estado: 'listo'});
+        resultado: `con «${msg.habilidad || 'una habilidad'}»${num(msg.turnos) ? ` · dura ${fmt(num(msg.turnos))} turnos` : ''}`, estado: 'listo',
+        ...(msg.anim ? {datos: {ref: msg.ref, anim: String(msg.anim).slice(0, 20)}} : {})});   // 🪂 su dibujo al aparecer (el Duende aguatero: js/154)
     }catch(err){ console.error('No se pudo poner la invocación en el mapa:', err); toast('No se pudo poner la invocación en el mapa — ponela a mano'); }
   }, `<b>🔮 ${esc(nombre)}: elegí dónde aparece</b> <span>${dueno ? `a ${rng} o menos de vos (tu Rango), en una casilla que veas` : 'clic en el mapa'} · Esc o clic derecho cancelan</span>`, true,
   () => toast(`${nombre} quedó invocada sin lugar: poné su token a mano`), dueno ? {desde: dueno, rango: rng, ver: dueno, libre: 'token'} : null);
@@ -3243,12 +3244,15 @@ function dueloCuraMomento(d, t, n, r, mas){
   const pj = t.tipo === 'pj', mismo = d.atacante && d.atacante.tokenId === d.defensor.tokenId;
   const titulo = mismo ? `${quien} se curó` : `${quien} curó a ${a}`;
   const resultado = r.caido ? `No lo levanta: ${a} está caído (hace falta revivirlo)` : r.robada ? r.robada : r.sinCura ? `No se cura: ${a} tiene una herida que no deja curarse` : `+${fmt(n)} de vida${mas ? ` (con +${fmt(mas)} de Manos de curandero)` : ''}${pj ? ` (${fmt(r.previo)} → ${fmt(r.nuevo)})` : ''}`;
+  // 💧 Si cura el Duende aguatero, todas las pantallas lo dibujan tirándole el agua (js/154 duendeMomento).
+  const deId = d.atacante && d.atacante.tokenId, duende = typeof duendeEs === 'function' && duendeEs(deId) && !r.caido && !r.sinCura
+    ? {duende: {de: deId, a: d.defensor.tokenId, n: Math.round(num(n))}} : {};
   momentoAbrir({tipo: 'cura', icono: '💚', titulo, resultado, estado: 'listo',
-    datos: pj && t.duenoUid ? {paraUid: t.duenoUid, aviso: !mismo, boton: '💚 Aceptar',
+    datos: pj && t.duenoUid ? {...duende, paraUid: t.duenoUid, aviso: !mismo, boton: '💚 Aceptar',
       veredicto: r.caido ? {tono: 'neutro', grande: 'Caído', chico: 'Una cura no levanta a un caído: hace falta revivirlo'}
         : r.robada ? {tono: 'neutro', grande: '🪱 Robada', chico: r.robada}
         : r.sinCura ? {tono: 'neutro', grande: 'Sin cura', chico: 'Tenés una Herida sombría: no deja curarse'}
-        : {tono: 'bueno', grande: `+${fmt(n)}`, chico: mismo ? `te curaste ${fmt(n)} de vida (${fmt(r.previo)} → ${fmt(r.nuevo)})` : `${quien} te curó ${fmt(n)} de vida (${fmt(r.previo)} → ${fmt(r.nuevo)})`}} : {}});
+        : {tono: 'bueno', grande: `+${fmt(n)}`, chico: mismo ? `te curaste ${fmt(n)} de vida (${fmt(r.previo)} → ${fmt(r.nuevo)})` : `${quien} te curó ${fmt(n)} de vida (${fmt(r.previo)} → ${fmt(r.nuevo)})`}} : duende});
 }
 /* Un buff que no pasa desapercibido (2026-10-24, dueño: «aunque no se tire nada y se aplique directo, tiene que haber un anuncio: Fulanito te aplicó
    Espejo durante X turnos, y el efecto»). Como la cura: a quien lo recibe (el dueño del personaje o de la invocación; de un creep, el GM, que es quien

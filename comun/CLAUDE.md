@@ -2714,5 +2714,10 @@ versión parecida en más de una, es candidato a juntar.
   invocador»). Sin elegir (el GM por él, o el turno que pasa sin aplicar), mantiene mientras alcance. `no2Invocador: N` → al empezar el turno de la
   criatura, «⚡ ¿La usás este turno?» con dos botones (dueño, 2026-12-06): «⚡ Usarla · N No2» (se le cobran al dueño) o «⏭ Saltear su turno» (no se
   cobra nada y el turno pasa al siguiente: `inicioTurnoAplicar(…, {saltear})` → `finTurnoPedir`, o `iniciativaSiguiente` si lo aplica el GM). Si al
-  dueño no le alcanzan los No2 (o están en negativo), solo queda «Saltear» y se saltea sola a los 2,5 s. Al pasar el turno sin aplicar, tampoco se cobra. Probado con
+  dueño no le alcanzan los No2 (o están en negativo), solo queda «Saltear» y se saltea sola a los 2,5 s. Al pasar el turno sin aplicar, tampoco se cobra.
+  **💧 Duende aguatero** (2026-12-06): plantilla con `noAtaca` y `anim: 'duende'` (lo publica el resumen → vtt js/154 `duendeEs`) y la habilidad
+  «Agua que cura» con **costo X en No2** (`nitrosCosto: "X"`; nuevo para invocaciones: `InvHabilidades.costoX` / `pedirX` —el cartel de Confirmar.texto—
+  y `ejecutar(…, x)`, que cobra X y pasa `X` a la Ejecución; `Combatiente.habEjecucion` cambia `cura: "X"` por el número). Objetivo aliado o él mismo,
+  alcance fijo 2; la cura no levanta caídos (la regla común). El dibujo: el momento `invocacion` lleva `datos.anim` y el de `cura`, `datos.duende`
+  {de, a, n} (js/13); js/16 → `duendeMomento` (el agua espera a que se cierre el cuadro del duelo). Probado con
   clics en «Prueba · General» (Flor Deku y Wallnut: desinvocar la Wallnut, el No2 del turno de la Flor y el fuego del suelo ×2 al pasar de ronda).

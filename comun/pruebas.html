@@ -52,7 +52,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
-<script src="combatiente.js?v=20261206sum2"></script>
+<script src="combatiente.js?v=20261206duende"></script>
 <script src="creep-calculo.js?v=20261204feerico"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261205dado"></script>
@@ -77,15 +77,15 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-habilidades.js?v=20261126tope"></script>
 <script src="ficha-guardado.js"></script>
 <script src="ficha-botonera.js"></script>
-<script src="ficha-resumen.js?v=20261206mant"></script>
+<script src="ficha-resumen.js?v=20261206duende"></script>
 <script src="ficha-sesion.js"></script>
-<script src="inv-calculo.js?v=20261206mant"></script>
+<script src="inv-calculo.js?v=20261206duende"></script>
 <script src="inv-botonera.js?v=20261206sum3"></script>
 <script src="inv-acciones.js"></script>
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261127unico2"></script>
-<script src="ficha-acciones.js?v=20261206sum"></script>
+<script src="ficha-acciones.js?v=20261206duende"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261206sum"></script>
 <script src="estado-preguntas.js"></script>
@@ -130,7 +130,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261205dado"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261202copias"></script>
-<script src="skills-clase.js?v=20261206mant"></script>
+<script src="skills-clase.js?v=20261206duende"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -14450,6 +14450,20 @@ grupo('🧑 La clase del personaje: principal de la lista, desbloqueadas a 2 de 
     igual(InvCalculo.mantenerTxt(r[1], 'Saulo'), '💤 Saulo desinvocó a Wallnut (no le alcanzó el SP)');
     InvCalculo.invocar(b); igual(b.desinvocada, undefined);
     b.hp = 0; igual(InvCalculo.aMantener(S).map(x => x.nombre), ['Flor Deku']);   // caída: no se paga
+  });
+  prueba('💧 el Duende aguatero: X No2 suyos curan X de vida a un aliado a 1 o 2 casillas (2026-12-06)', () => {
+    const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S; S.invocaciones = [];
+    const cl = CLASES_SKILLS.find(c => c.id === 'summoner').habilidades;
+    const d = InvCalculo.plantillaDeHab(S, structuredClone(cl.find(h => h.id === 'summoner-duende-aguatero')));
+    InvCalculo.invocar(d);
+    igual([d.con, d.agl, d.hpMax, d.nitros, d.noAtaca, d.anim], [4, 15, 20, 15, true, 'duende']);
+    const h = d.habilidades[0];
+    igual([InvHabilidades.costoX(h), InvCalculo.costoHabTxt(d, h)], [true, 'X No2 (elegís cuántos)']);
+    igual(InvHabilidades.ejecutar(d, h, [], true, true, S).error, 'Duende aguatero: elegí cuántos No2 usa en Agua que cura');
+    igual(/le quedan 15/.test(InvHabilidades.ejecutar(d, h, [], true, true, S, 16).error || ''), true);
+    const p = InvHabilidades.ejecutar(d, h, [], true, true, S, 4);
+    igual([p.costo, d.nitros, p.hDuelo.efectos[0].cura, p.hDuelo.alcance], [4, 11, 4, 2]);
+    igual(Combatiente.habEjecucion(h, h.duelo, {stat: () => 0, X: 7}).efectos[0].cura, 7);
   });
   prueba('una ficha de antes con el nombre justo de una clase se reconoce sola; un texto propio, no', () => {
     const a = {clase: ' asalto '}, b = {clase: 'Asalto ligero/Summoner/Support'};

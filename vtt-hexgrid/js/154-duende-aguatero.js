@@ -5,7 +5,9 @@
      🪂 duendeAparece(tokenId): cae desde arriba sobre la casilla con su balde, rebota (se aplasta al tocar el piso), levanta polvo y saluda.
      💧 duendeCura(deId, aId, n): asoma sobre su token, toma impulso con el balde y le tira el agua al herido (una bola de agua en arco); salpica,
         suben crucecitas verdes y un «+n». Si deId === aId, se da vuelta el balde en la cabeza.
-   Hoy solo local (lo llamará la habilidad cuando se programe). Se dibuja encima de los tokens (js/05 → duendeDibujar), solo lo que esta pantalla ve. */
+   Se dibuja encima de los tokens (js/05 → duendeDibujar), solo lo que esta pantalla ve. Lo disparan los momentos que ven todas las pantallas
+   (2026-12-06, la habilidad programada): `invocacion` con datos.anim 'duende' (js/13 invocacionDeHabilidad) → duendeAparece; `cura` con
+   datos.duende {de, a, n} (js/13 dueloCuraMomento) → duendeCura. Ver duendeMomento, abajo. */
 const DUENDE_APARECE_MS = 1700, DUENDE_CURA_MS = 2300;
 const duendeFx = [];   // {tipo: 'aparece'|'cura', de, a, n, t0, sem}
 function duendeCentro(id){
@@ -21,6 +23,35 @@ function duendeAgregar(fx){
   return true;
 }
 function duendeAparece(id){ return duendeAgregar({tipo: 'aparece', de: id}); }
+// ¿Este token es un Duende aguatero? (la invocación publica `anim` en su resumen: comun/ficha-resumen.js → js/01 vinculo).
+function duendeEs(id){
+  const t = id && typeof tokens !== 'undefined' && tokens.get(id), v = t && typeof vinculo === 'function' ? vinculo(t) : null;
+  return !!(v && v.resumen && v.resumen.anim === 'duende');
+}
+// Un momento que llegó (js/16 momentoRecibido): si es del Duende, el dibujo. Solo los recientes (al abrir el mapa no se repiten los viejos).
+const duendeVistos = new Set();
+function duendeMomento(id, d){
+  const dt = (d && d.datos) || {};
+  if(duendeVistos.has(id)) return;
+  const t0 = d.creado && d.creado.toMillis ? d.creado.toMillis() : Date.now();
+  if(Date.now() - t0 > 20000) return;
+  if(d.tipo === 'cura' && dt.duende && dt.duende.de){
+    duendeVistos.add(id);
+    // La cura llega cuando el cuadro del duelo todavía tapa el mapa: el agua sale cuando se cierra (como mucho, 25 s después).
+    const tapa = () => [...document.querySelectorAll('.duelo-caja')].some(x => x.getClientRects().length);
+    let k = 0;
+    const ir = () => { if(tapa() && ++k < 80) setTimeout(ir, 300); else duendeCura(dt.duende.de, dt.duende.a, dt.duende.n); };
+    ir();
+    return;
+  }
+  if(d.tipo === 'invocacion' && dt.anim === 'duende' && dt.ref){
+    duendeVistos.add(id);
+    // El token puede llegar un poco después que el momento: se lo busca unos segundos.
+    let k = 0;
+    const buscar = () => { let tid = null; tokens.forEach((t, x) => { if(t.fichaId === dt.ref) tid = x; }); if(tid) duendeAparece(tid); else if(++k < 16) setTimeout(buscar, 250); };
+    buscar();
+  }
+}
 function duendeCura(de, a, n){ return duendeAgregar({tipo: 'cura', de, a: a || de, n: Math.max(0, Math.round(n || 0))}); }
 
 const duendeSuave = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k);

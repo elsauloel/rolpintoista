@@ -45,9 +45,11 @@ const InvHabilidades = (() => {
     return r ? {origen: `${inv.nombre} · ${h.nombre} · Efecto`, r} : {error: 'La fórmula de la habilidad no es válida'};
   }
   function alcanceHab(inv, c, statTira){ return Combatiente.alcanceHab(c, statTira, s => I().statValor(inv, s)); }   // comun/combatiente.js
-  // La Ejecución de una invocación: la misma regla que el personaje y el creep. Las invocaciones no tienen costo variable.
-  function habEjecucion(inv, h){
-    return Combatiente.habEjecucion(h, h && h.duelo, {stat: s => I().statValor(inv, s), etq, armaDano: I().ataqueTxt(inv), armaPerfora: num((Combatiente.armaEnMano(inv) || {}).perfora), nivel: num(inv.nivel) || 1});
+  // La Ejecución de una invocación: la misma regla que el personaje y el creep. Costo variable: solo X en No2 (`costoX`, abajo).
+  // `X` (2026-12-06, el Duende aguatero): el costo variable en No2 que eligió (`nitrosCosto: "X"`); sin X, como siempre.
+  function habEjecucion(inv, h, X){
+    return Combatiente.habEjecucion(h, h && h.duelo, {stat: s => I().statValor(inv, s), etq, armaDano: I().ataqueTxt(inv), armaPerfora: num((Combatiente.armaEnMano(inv) || {}).perfora), nivel: num(inv.nivel) || 1,
+      ...(X !== undefined && X !== null ? {X} : {})});
   }
   // «Ataque con mi arma, con arreglos» de una invocación (P134), con su arma y su alcance (o el que diga la habilidad).
   function ataqueDeHab(inv, h){
@@ -116,7 +118,24 @@ const InvHabilidades = (() => {
     const sil = Combatiente.preguntaSilencio(inv.estados, h, inv.nombre, ref);
     return !sil || !!(await Confirmar.preguntar(sil, {titulo: 'Silencio', icono: '🤐', si: 'Usarla igual'}));
   }
-  function ejecutar(inv, h, presets, dueloDisponible, silencioOk, dueno){   // `dueno`: la ficha del personaje que la invocó (el SP que paga él, 2026-12-06)
+  /* 💧 Costo X en No2 de una invocación (2026-12-06, el Duende aguatero: «1 de vida por cada No2 suyo»): `nitrosCosto: "X"`; la X la elige quien la
+     usa antes de ejecutar (de 1 a sus No2, o a `h.xMax`) y viaja en `ejecutar(…, x)`. → true si la habilidad la pide. */
+  const costoX = h => /x/i.test(String((h && h.nitrosCosto) ?? '')) && String(h.nitrosCosto).trim().toUpperCase() !== 'ATAQUE';
+  // El cartel que pide la X (async) → el número, o null si cancela. Las sugerencias, de 1 a lo que le alcanza.
+  async function pedirX(inv, h){
+    const max = Math.max(0, Math.floor(num(inv.nitros))), tope = num(h.xMax) > 0 ? Math.min(max, num(h.xMax)) : max;
+    if(tope < 1){ await Confirmar.avisar(`${inv.nombre} no tiene No2 para usar ${h.nombre || 'la habilidad'}.`, {titulo: h.nombre || 'Habilidad', icono: '⚡'}); return null; }
+    const sug = [...new Set([1, 2, 3, 5, Math.ceil(tope / 2), tope].filter(n => n >= 1 && n <= tope))].sort((a, b) => a - b).map(String);
+    for(;;){
+      const r = await Confirmar.texto(`${h.xTexto || '¿Cuántos No2 usa? (X)'} Tiene ${fmt(num(inv.nitros))} No2: de 1 a ${fmt(tope)}.`,
+        {titulo: `${inv.nombre} · ${h.nombre || 'Habilidad'}`, icono: '⚡', valor: '1', sugerencias: sug, si: 'Usar', max: 4});
+      if(r === null) return null;
+      const n = Math.round(num(r));
+      if(n >= 1 && n <= tope) return n;
+      await Confirmar.avisar(`Tiene que ser un número de 1 a ${fmt(tope)}.`, {titulo: h.nombre || 'Habilidad', icono: '⚡'});
+    }
+  }
+  function ejecutar(inv, h, presets, dueloDisponible, silencioOk, dueno, x){   // `dueno`: la ficha del personaje que la invocó (el SP que paga él, 2026-12-06)
     const sil = Combatiente.preguntaSilencio(inv.estados, h, inv.nombre);   // Silencio (2026-10-04): avisa y deja seguir
     if(sil && !silencioOk) return {error: `${inv.nombre}: en Silencio, no usó ${h.nombre || 'la habilidad'}`};
     const modo = FichaBotonera.modoHab(h);
@@ -131,7 +150,10 @@ const InvHabilidades = (() => {
       if(disp < spDueno) return {error: `${inv.nombre}: ${h.nombre || 'la habilidad'} cuesta ${fmt(spDueno)} SP de quien la invocó, y le quedan ${fmt(disp)}`};
     }
     // Se cobra lo que la habilidad tenga cargado (P133): No2, cooldown y vida; y si trae una cura del sistema anterior, cura.
-    const costo = I().costoNitrosHab(inv, h), costoHp = num(h.hpCosto), curaHp = num(h.curaHp);
+    const X = costoX(h) ? Math.max(1, Math.round(num(x))) : null;
+    if(X !== null && !(num(x) > 0)) return {error: `${inv.nombre}: elegí cuántos No2 usa en ${h.nombre || 'la habilidad'}`};
+    const costo = X !== null ? Combatiente.conExtenuado(inv.estados, X) : I().costoNitrosHab(inv, h), costoHp = num(h.hpCosto), curaHp = num(h.curaHp);
+    if(X !== null && num(inv.nitros) < costo) return {error: `${inv.nombre}: ${h.nombre || 'la habilidad'} con X = ${fmt(X)} cuesta ${fmt(costo)} No2 y le quedan ${fmt(num(inv.nitros))}`};
     inv.nitros = num(inv.nitros) - costo;
     Combatiente.aplicarTormenta(inv, inv.estados, costo, {motivo: `usar ${h.nombre || 'una habilidad'}`});
     if(I().habAtaque(h)) inv.ataquesTurno = num(inv.ataquesTurno) + 1;
@@ -155,7 +177,7 @@ const InvHabilidades = (() => {
       falta = soloTrampa ? '' : Combatiente.ejecucionNoDisponible(h.duelo, 'inv');
       esArma = !falta && !soloTrampa && Combatiente.tipoEjecucion(h.duelo) === 'arma';   // ataque con arreglos: al duelo como un ataque
       esZona = !falta && !soloTrampa && Combatiente.tipoEjecucion(h.duelo) === 'zona';   // zona persistente (4f): queda puesta en el mapa
-      hab = falta || esArma || esZona || soloTrampa ? null : habEjecucion(inv, h);
+      hab = falta || esArma || esZona || soloTrampa ? null : habEjecucion(inv, h, X);
       if(falta || esArma || esZona || soloTrampa){ /* el aviso va al final, junto con lo que se cobró; el resto, en terminar */ }
       else if(Combatiente.sobreSiSinTiradas(hab)){
         sobreSi = true;
@@ -194,5 +216,5 @@ const InvHabilidades = (() => {
   }
 
   return {tira, anunciar, tiradaPrimera, tiradaSegunda, alcanceHab, habEjecucion, ataqueDeHab, tiradaPdgArreglos, lanzarAtaque,
-    usarFlashFuera, ponerEstado, aplicarSpec, zona, confirmarSilencio, ejecutar, terminar};
+    usarFlashFuera, ponerEstado, aplicarSpec, zona, confirmarSilencio, ejecutar, terminar, costoX, pedirX};
 })();

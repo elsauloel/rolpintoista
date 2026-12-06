@@ -111,7 +111,8 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     máximo. **Se puede curar a sí mismo** (dueño: «o sí se puede curar a sí mismo»). **No levanta a un caído.** **Animación** (referencia del dueño:
     los goblins de Clash Royale; el personaje es propio): `vtt-hexgrid/js/154-duende-aguatero.js` — cae sobre su casilla con el balde, rebota y
     levanta polvo; al curar asoma, toma impulso y tira una bola de agua en arco que salpica con crucecitas verdes y un «+N»; a sí mismo se da vuelta
-    el balde en la cabeza. Falta la mecánica.
+    el balde en la cabeza. **Programado** (2026-12-06): «Agua que cura» con costo X en No2 (el cartel pregunta cuántos), el dibujo al
+    aparecer y al curar (lo ven todos; el agua sale cuando se cierra el cuadro del duelo). Probado con clics en «Prueba · General».
   Después, las habilidades de a una, empezando por Flor Deku (propuesta de Claude).
 - [ ] **➕ Repensar el menú «Nueva habilidad» (+ Habilidad)** (dueño, 2026-11-30: «este menú tampoco me termina de cerrar, para sumar una
   habilidad; cuando terminemos con este laburo lo elaboraría un poco más»): hoy son tres botones arriba (Habilidad custom / 🧩 Pool custom /

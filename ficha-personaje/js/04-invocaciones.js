@@ -656,7 +656,9 @@ async function invEjecutarHab(invId, habId){
   const h = inv && inv.habilidades.find(x => x.id === habId);
   if(!inv || !h) return;
   if(!(await InvHabilidades.confirmarSilencio(inv, h))){ toast(`${inv.nombre}: en Silencio, no usó ${h.nombre || 'la habilidad'}`); return; }   // el cartel del juego
-  const p = InvHabilidades.ejecutar(inv, h, EFECTOS_PRESET, invDueloDisponible(), true, S);   // comun/inv-habilidades.js   // comun/inv-habilidades.js
+  const x = InvHabilidades.costoX(h) ? await InvHabilidades.pedirX(inv, h) : undefined;   // 💧 X en No2 (el Duende aguatero, 2026-12-06)
+  if(x === null) return;
+  const p = InvHabilidades.ejecutar(inv, h, EFECTOS_PRESET, invDueloDisponible(), true, S, x);   // comun/inv-habilidades.js
   if(p.modo === 'manual'){ mesaPublicarHabilidadInv(inv, h.nombre, h.detalle || h.efectoDetalle || ''); toast(`${h.nombre || 'Habilidad'} anunciada`); return; }
   if(p.modo === 'flash'){ usarFlashFueraDelDueloInv(inv, h); return; }
   if(p.error){ toast(p.error); return; }

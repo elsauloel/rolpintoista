@@ -138,6 +138,7 @@ function momentoRecibido(id, d){
   if(d.tipo === 'robo-pedido'){ if(typeof roboMomento === 'function') roboMomento(id, d); return; }
   if(d.tipo === 'robo-huida'){ if(typeof roboHuidaMomento === 'function') roboHuidaMomento(id, d); return; }   // 🫳 la huida de un personaje que robó (js/47, 2026-11-03)
   if(d.tipo === 'estallido' && d.datos && d.datos.explota && typeof explosionEmpezar === 'function') explosionEmpezar(d.datos.explota);
+  if((d.tipo === 'cura' || d.tipo === 'invocacion') && dCompleto.datos && typeof duendeMomento === 'function') duendeMomento(id, dCompleto);   // 💧 el Duende aguatero (js/154)
   if(d.tipo === 'provocado-brillo' && typeof provocadoBrilloRecibido === 'function') provocadoBrilloRecibido(d);   // 😤 (js/77)   // 😤 la bronca que estalla (js/51)
   if(d.tipo === 'fin-combate' && typeof finCombateMomento === 'function') finCombateMomento(id);   // 🏁 lo de fin de combate de cada uno (js/25)
   if(d.tipo === 'inicio-turno' && inicioTurnoMomento(id, d)) return;
@@ -283,7 +284,8 @@ function inicioZonasSumar(tokenId, elIds){
 }
 const inicioFaltan = v => v.zonas.filter(z => z.estado !== 'listo');
 /* 🐝 (P299, dueño, 2026-11-23: «sí») La ventana de una invocación dice de quién es el turno: «▶ Empieza el turno de Abeja de prueba», con un primer
-   renglón que aclara que no es el turno del personaje. → null si es un personaje (sigue «Empieza tu turno»). */
+   renglón que aclara que no es el turno del personaje. → null si es un personaje (sigue «Empieza tu turno»). Ese renglón (`paso`) ya no se muestra
+   (dueño, 2026-12-06: «se entiende perfecto que es el turno de la flor… con el punto 2 ya alcanza»): queda el título. */
 function inicioDeInvocacion(tokenId){
   const t = tokens.get(tokenId);
   if(!t || !String(t.fichaId || '').includes(SEP_INVOCACION)) return null;
@@ -299,7 +301,7 @@ function inicioVentanaDibujar(id){
   const dt = v.d.datos || {}, clave = 'inicio-turno:' + id;
   const iv = inicioDeInvocacion(v.tokenId);
   const mt = dt.invMant && Array.isArray(dt.invMant.lista) && dt.invMant.lista.length && !v.aplicado ? dt.invMant : null;
-  const pasos = [...(iv ? [iv.paso] : []), ...(dt.pasos || []).filter(x => !(mt && x.invMant))];
+  const pasos = [...(dt.pasos || []).filter(x => !(mt && x.invMant))];
   if(mt) inicioMantPasos(id, v, mt).forEach(x => pasos.push(x));
   if(v.aplicado === 'aca' && v.zonas.length) pasos.push({titulo: '✔ Aplicado', texto: 'Los estados, la regeneración, la vida y los No2 quedaron como dice arriba.'});
   v.zonas.forEach((z, k) => {

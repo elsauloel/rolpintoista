@@ -139,6 +139,7 @@ const InvCalculo = (() => {
   function costoHabTxt(inv, h){
     const n = costoNitrosHab(inv, h);
     if(habAtaque(h)) return `${fmt(n)} No2 (como un ataque)`;
+    if(/x/i.test(String((h && h.nitrosCosto) ?? ''))) return 'X No2 (elegís cuántos)';   // 💧 el Duende aguatero (InvHabilidades.costoX)
     return n ? `${fmt(n)} No2` : 'sin costo';
   }
   // ¿Se puede usar ahora? La regla común (P133): cooldown, No2 y vida (una 📣 manual no cobra nada).

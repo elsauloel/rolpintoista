@@ -1161,6 +1161,9 @@ async function inicioTurnoPendiente(tokenId, clave){
       const tt = n => `${fmt(n)} turno${n === 1 ? '' : 's'}`;
       const humo = n => r.rep.some(l => /^Sahumerio/.test(l) && l.endsWith(`se llevó ${n}`));   // 🔮 lo sacó el Sahumerio, no se terminó
       prev = {malviaje: mvE ? {nombre: mvE.nombre, floripondio: true, ...(malviajeDifDe(mvE) ? {efEsp: malviajeDifDe(mvE)} : {})} : null, prov: pv ? {de: String(pv.provocaDe || ''), quien: String(pv.provocaDeNombre || '') || ((String(pv.detalle || '').match(/(?:ira dirigida contra|tiene que atacar a) ([^(.:]+)/) || [])[1] || '').trim()} : null, rep: r.rep, turnos: antes.map(a => { const e = despues.get(a.id); return e ? (num(e.turnos) === a.turnos ? '' : `${a.nombre}: ${tt(a.turnos)} → ${tt(num(e.turnos))}`) : humo(a.nombre) ? `${a.nombre}: se lo llevó el humo` : `${a.nombre}: se termina`; }).filter(Boolean)};   // (2026-11-14, dueño: los estados que no cambian no se muestran)
+      // 💎 Summoner (2026-12-06): las invocaciones que piden mantenimiento (el suyo) / el No2 que le cuesta a su invocador jugar el turno (la de él).
+      if(!invId){ const lm = InvCalculo.aMantener(C); if(lm.length) prev.invMant = {lista: lm, sp: InvCalculo.spLibre(C)}; }
+      else{ const iv = (C.invocaciones || []).find(x => x && x.id === invId); if(iv && num(iv.no2Invocador) > 0) prev.no2Inv = {n: num(iv.no2Invocador), quien: String((C.meta || {}).nombre || 'su invocador'), tiene: num(C.nitros)}; }
       return false;   // solo mirar: no se guarda nada
     });
   }catch(err){ console.error('No se pudo calcular el inicio del turno:', err); return false; }
@@ -1180,6 +1183,9 @@ async function inicioTurnoPendiente(tokenId, clave){
     ...(no2.length ? [{titulo: 'No2', texto: no2.join(' · ')}] : []),
     ...(otros.length ? [{titulo: 'Además', texto: otros.join(' · ')}] : []),
   ];
+  if(prev.no2Inv){ const q = prev.no2Inv; pasos.push({titulo: '⚡ No2 de su invocador', texto: q.tiene >= q.n ? `Jugar su turno le cuesta ${fmt(q.n)} No2 a ${q.quien} (tiene ${fmt(q.tiene)} → le quedan ${fmt(q.tiene - q.n)}).`
+    : `Jugar su turno le cuesta ${fmt(q.n)} No2 a ${q.quien}, que tiene ${fmt(q.tiene)}: se cobra igual (queda en ${fmt(q.tiene - q.n)}). ✋ Si la mesa decide otra cosa, se corrige a mano.`, no2Inv: true}); }
+  if(prev.invMant) pasos.push({titulo: `🐾 Tus invocaciones (${prev.invMant.lista.length})`, texto: prev.invMant.lista.map(x => `${x.nombre} (${fmt(x.sp)} SP)`).join(' · ') + ': mantener o desinvocar', invMant: true});
   if(!pasos.length) pasos.push({titulo: 'Lo que pasa al empezar', texto: 'Nada que cambie.'});
   try{ const mv = prev.malviaje && typeof malviajePasoPrevio === 'function' ? malviajePasoPrevio(t, prev.malviaje) : null; if(mv) pasos.unshift(mv); }catch(err){ console.error('El Malviaje:', err); }   // 🌺 (js/52)
   if(prev.prov){ const q = prev.prov.quien || 'quien te provocó'; pasos.unshift({titulo: `😤 Estás provocado por ${q}`, texto: `${provocadoTexto(q)} ✋ Lo respeta quien juega (no lo frena el mapa).`}); }
@@ -1188,6 +1194,7 @@ async function inicioTurnoPendiente(tokenId, clave){
   const escI = escondidoTurnoDe(tokenId);   // 🙈 un creep escondido: solo los que lo ven; 👑 un personaje, todos (el GM también: js/29, 2026-11-30)
   const momId = await momentoAbrir({tipo: 'inicio-turno', icono: '▶', titulo: `Empieza el turno de ${nombreDe(t)}`, estado: 'esperando',
     resultado: 'Esperando que aplique el inicio de su turno…', datos: {tokenId, clave, paraUid, pasos, ...(escI ? {escondido: escI} : {}), ...(prev.malviaje ? {malviaje: prev.malviaje} : {}),
+      ...(prev.invMant ? {invMant: prev.invMant} : {}), ...(prev.no2Inv ? {no2Inv: prev.no2Inv} : {}),
       ...(prev.prov ? {provocado: true, ...(prev.prov.de ? {provocaDe: prev.prov.de, provocaDeNombre: prev.prov.quien} : {})} : {})}});
   // ⟳ Su jugador no estaba en el último Mantenimiento (P389 A, js/140): si al rato nadie lo aplicó, lo aplica el GM, a su hora.
   if(typeof mantAusenteEs === 'function' && mantAusenteEs(fichaId)) mantAusenteInicioTurno(momId);
@@ -1198,7 +1205,7 @@ async function inicioTurnoPendiente(tokenId, clave){
 // tiene esta pantalla, que puede venir atrasada) si el combate sigue y si el turno sigue siendo suyo; y se «toma» el momento en una transacción
 // (esperando → aplicando): lo aplica una sola pantalla, una sola vez (además de la marca `inicioTurnoClave` de la ficha, la del Mantenimiento).
 const inicioAplicando = new Set();
-async function inicioTurnoAplicar(id, d, porGM){
+async function inicioTurnoAplicar(id, d, porGM, mant){
   const dt = (d && d.datos) || {};
   if(inicioAplicando.has(id) || !dt.tokenId || !dt.clave) return;
   inicioAplicando.add(id);
@@ -1215,10 +1222,12 @@ async function inicioTurnoAplicar(id, d, porGM){
     const tp = tokens.get(dt.tokenId);
     if(dt.provocado && tp) provocadoAvisados.add(`${tp.fichaId}:${Math.round(num(iniciativa.paso))}`);   // 😤 ya estaba en este reporte
     await turnoDeToken(dt.tokenId, dt.clave, true);
+    const cobros = await invTurnoCobros(dt, mant);   // 💎⚡ Summoner (lo de abajo)
     let mv = null;   // 🌺 malviajando (js/52, 2026-11-03): la tirada se presenta en su propio cartel, a él y a los demás (con el estado de antes de aplicar)
     try{ mv = tp && dt.malviaje && typeof malviajeAbrir === 'function' ? await malviajeAbrir(tp, porGM, dt.malviaje, dt.tokenId) : null; }catch(err){ console.error('El Malviaje:', err); }
     if(dt.provocaDe && tp && typeof provocadoBrilloPedir === 'function') provocadoBrilloPedir(dt.provocaDe, dt.provocaDeNombre, nombreDe(tp));
-    const pasos = [...(dt.pasos || []).filter(x => !/^🌺 Estás malviajando/.test(x.titulo || '')), ...(mv ? [{titulo: mv.titulo, texto: mv.texto}] : []),
+    const pasos = [...(dt.pasos || []).filter(x => !/^🌺 Estás malviajando/.test(x.titulo || '') && !(cobros.length && (x.invMant || x.no2Inv))), ...(mv ? [{titulo: mv.titulo, texto: mv.texto}] : []),
+      ...(cobros.length ? [{titulo: dt.invMant ? `🐾 Tus invocaciones (${cobros.length})` : '⚡ No2 de su invocador', texto: cobros.join(' · ')}] : []),
       {titulo: '✔ Aplicado', texto: `Ya se aplicó${porGM ? ' (lo aplicó el GM)' : ''}: los estados, la regeneración, la vida y los No2 quedaron como dice arriba.`}];
     await momentoActualizar(id, {estado: 'listo', resultado: `✔ Se aplicó el inicio de su turno${porGM ? ' (lo aplicó el GM)' : ''}${mv ? ' · ' + mv.resumen : ''}`, 'datos.pasos': pasos});
     tomado = false;
@@ -1270,10 +1279,35 @@ async function inicioTurnoForzar(tokenId, clave){
     const pend = snap.docs.find(x => x.data().estado === 'esperando' && (x.data().datos || {}).tokenId === tokenId);   // el suyo (2026-11-03: antes, cualquiera con esa clave)
     if(!pend || !(await inicioTomarMomento(pend.id))) return;   // (otra pantalla lo está aplicando: lo termina ella)
     await turnoDeToken(tokenId, clave, true);
+    await invTurnoCobros(pend.data().datos || {}, null);   // 💎⚡ (sin elegir: mantiene mientras alcance el SP)
     await momentoActualizar(pend.id, {estado: 'listo', resultado: '✔ Se aplicó solo al pasar el turno (nadie lo había aplicado)'});
   }catch(err){ console.error('No se pudo cerrar el inicio de turno pendiente:', err); }
 }
 const finDeTurno = (tokenId, clave) => turnoDeToken(tokenId, clave, false);
+/* 💎⚡ Lo que cobra el Summoner al empezar un turno (2026-12-06, dueño): en el suyo, mantener o desinvocar cada invocación que pide mantenimiento
+   (`dt.invMant`; `mant` = {invId: 'mantener'|'desinvocar'} lo que eligió en «Empieza tu turno», js/16; sin elegir —el GM por él, o al pasar el turno—,
+   mantiene mientras le alcance el SP: InvCalculo.mantenerAplicar); en el de una invocación con `no2Invocador`, el No2 que le cuesta a su dueño. Lo
+   llaman inicioTurnoAplicar e inicioTurnoForzar, después de aplicar el turno (así cuenta la regeneración de SP). Una desinvocada se duerme y el
+   vigilante de js/54 saca su token. → los renglones para el resumen. */
+async function invTurnoCobros(dt, mant){
+  const lineas = [], t = dt && tokens.get(dt.tokenId);
+  if(!t || !t.fichaId || (!dt.invMant && !dt.no2Inv)) return lineas;
+  const [fichaId, invId] = String(t.fichaId).split(SEP_INVOCACION);
+  try{
+    if(invId && dt.no2Inv){
+      let antes = 0, despues = 0, quien = '';
+      await editarPersonajeMapa(fichaId, S => { antes = num(S.nitros); S.nitros = antes - num(dt.no2Inv.n); despues = S.nitros; quien = String((S.meta || {}).nombre || dt.no2Inv.quien || ''); return true; });
+      const txt = `⚡ ${nombreDe(t)} juega su turno: −${fmt(num(dt.no2Inv.n))} No2 a ${quien} (${fmt(antes)} → ${fmt(despues)})`;
+      lineas.push(txt); mesaLinea(txt, 'recordatorio');
+    }
+    if(!invId && dt.invMant){
+      let res = [];
+      await editarPersonajeMapa(fichaId, S => { res = InvCalculo.mantenerAplicar(S, mant || null, (X, n, m) => FichaAcciones.gastarSp(X, n, null, m)); return res.length > 0; });
+      res.forEach(r => { lineas.push(InvCalculo.mantenerTxt(r)); mesaLinea(InvCalculo.mantenerTxt(r, nombreDe(t)), 'recordatorio'); });
+    }
+  }catch(err){ console.error('Lo de las invocaciones al empezar el turno:', err); toast('No se pudo cobrar lo de las invocaciones — mirá la consola'); }
+  return lineas;
+}
 
 /* ¿Es el turno de este token? true / false; null si no hay orden de turnos o no está en él (2026-10-06, P161). */
 function esSuTurno(tokenId){

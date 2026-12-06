@@ -393,7 +393,7 @@ setInterval(() => {
     temporalesBorrando.add(id);
     const nombre = nombreDe(t), ref = coleccionTokens().doc(id);
     fbDb.runTransaction(async tx => { const d = await tx.get(ref); if(!d.exists) return false; tx.delete(ref); return true; }).then(async borre => {
-      if(borre) mesaLinea(ahora === 'muerta' ? `💀 ${nombre} desaparece: murió` : r.temporal ? `👁 ${nombre} se desvanece: cumplió sus turnos`
+      if(borre) mesaLinea(ahora === 'muerta' ? `💀 ${nombre} desaparece: murió` : r.desinvocada ? `💤 ${nombre} se va: la desinvocó su invocador` : r.temporal ? `👁 ${nombre} se desvanece: cumplió sus turnos`
         : `✨ ${nombre} desaparece: se terminaron sus turnos`, 'recordatorio');
       if(soyGM) await temporalFueraDelOrden(id);   // (solo el GM cambia el largo del orden)
       // Ya se fue: si el mismo token vuelve (lo ponen de nuevo), se lo vigila de cero (cuando llegue, ya no está en `tokens`).

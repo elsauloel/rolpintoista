@@ -203,6 +203,7 @@ const InvCalculo = (() => {
     inv.activa = true;
     inv.cooldownActual = num(inv.cooldown);
     delete inv.turnosAgotados;   // ⏳ (2026-10-30)
+    delete inv.desinvocada;   // 💤 la desinvocó su invocador (el mantenimiento del Summoner)
     delete inv.caida;   // ☠ vuelve de pie: la próxima caída la limpia de nuevo (Combatiente.caerInvLimpio)
     if(num(inv.hpMax) > 0) inv.hp = num(inv.hpMax);
     inv.vidaEst = vidaEstDe(inv);   // ❤ la vida llena ya trae lo de sus estados (P386 la B)
@@ -285,9 +286,53 @@ const InvCalculo = (() => {
     return inv;
   }
 
+
+  /* 💎 El mantenimiento de las criaturas del Summoner (2026-12-06, dueño: «cuando empiece el turno del summoner, en su resumen del inicio de turno…
+     muestre cuántas invocaciones tiene y en cada una que pueda marcar si mantener pagando o desinvocar»). Una invocación con `mantenerSp: N` (lo trae
+     su `invocaPlantilla`) le cuesta N SP a su dueño al empezar el turno de él; si no paga, se desinvoca (se duerme: el mapa saca su token).
+     `aMantener(S)` → [{invId, nombre, sp}] las invocadas y en pie que piden mantenimiento. `spLibre(S)` → el SP que le queda. `mantenerElegir(S, lista,
+     eleccion)` → {invId: 'mantener'|'desinvocar'}: lo elegido y, si no eligió, mantener mientras alcance el SP (en el orden de la lista).
+     `mantenerAplicar(S, eleccion, gastar)` aplica sobre S (gastar(S, n, motivo) = el gasto de SP de siempre) → [{invId, nombre, que, sp}]: si eligió
+     mantener y ya no le alcanza, la desinvoca (`sinSp: true`). */
+  function aMantener(S){
+    return ((S && S.invocaciones) || []).filter(i => i && i.activa !== false && num(i.mantenerSp) > 0 && !(num(i.hpMax) > 0 && num(i.hp) <= 0))
+      .map(i => ({invId: i.id, nombre: String(i.nombre || 'Invocación'), sp: num(i.mantenerSp)}));
+  }
+  function spLibre(S){
+    let v = NaN;
+    try{ if(typeof FichaCalculo !== 'undefined') v = num(FichaCalculo.calcular(S).final.sp) - num(S.spGastado); }catch(e){}
+    return Number.isFinite(v) ? v : 0;
+  }
+  function mantenerElegir(S, lista, eleccion){
+    const out = {}; let libre = spLibre(S);
+    (lista || aMantener(S)).forEach(x => {
+      const q = eleccion && eleccion[x.invId];
+      const que = q === 'mantener' || q === 'desinvocar' ? q : (libre >= x.sp ? 'mantener' : 'desinvocar');
+      if(que === 'mantener') libre -= x.sp;
+      out[x.invId] = que;
+    });
+    return out;
+  }
+  function mantenerAplicar(S, eleccion, gastar){
+    const res = [], lista = aMantener(S), el = mantenerElegir(S, lista, eleccion);
+    lista.forEach(x => {
+      const inv = S.invocaciones.find(i => i && i.id === x.invId);
+      if(!inv) return;
+      let que = el[x.invId], sinSp = false;
+      if(que === 'mantener' && spLibre(S) < x.sp){ que = 'desinvocar'; sinSp = true; }
+      if(que === 'mantener'){ if(gastar) gastar(S, x.sp, `mantener a ${x.nombre}`); else S.spGastado = num(S.spGastado) + x.sp; }
+      else{ inv.activa = false; inv.desinvocada = true; delete inv.turnosAgotados; }
+      res.push({invId: x.invId, nombre: x.nombre, que, sp: x.sp, ...(sinSp ? {sinSp: true} : {})});
+    });
+    return res;
+  }
+  // El renglón de la Mesa / del resumen de cada una.
+  const mantenerTxt = (r, quien) => r.que === 'mantener' ? `💎 ${quien ? quien + ' mantiene a ' : ''}${r.nombre}: −${r.sp} SP`
+    : `💤 ${quien ? quien + ' desinvocó a ' : ''}${r.nombre}${r.sinSp ? ' (no le alcanzó el SP)' : ''}`;
+
   // 💨 Lo fijo que se suma al resultado de la tirada de Iniciativa (la Prisa: +5), con de dónde sale → {val, de} (2026-11-22).
   function iniFijo(inv){ return Combatiente.iniFijoDe(aportesMod(inv, Combatiente.INI_FIJO)); }
-  return {iniFijo, defensas, IT2_INV, ATTR_IDS_INV, INV_STAT_EXCLUIR, INV_DERIVADOS_POR_ATTR, INV_STAT_ATTR, INV_STATS_TIRADA_IDS, INV_STATS_HAB,
+  return {aMantener, spLibre, mantenerElegir, mantenerAplicar, mantenerTxt, iniFijo, defensas, IT2_INV, ATTR_IDS_INV, INV_STAT_EXCLUIR, INV_DERIVADOS_POR_ATTR, INV_STAT_ATTR, INV_STATS_TIRADA_IDS, INV_STATS_HAB,
     fuentesEquipo, modTotal, aportesMod, estadosArmadura, aporteArmadura, defensaEfectiva, critEfectivo, estadoActivo, statValor,
     nitrosMax, habAtaque, pesoArma, defensa, bloqueoValor, parryValor, parryExtra, pdgExtra, famExtra, costoAtaque, costoAtaqueCon, costoNitrosHab, costoHabTxt, bloqueoHab, danoTxt, ataqueTxt, alcance,
     modsAfectanHp, actualizarHpMaxPorCon, vidaEstDe, vidaEstadosAlDia, invocar, migrar, regenPasivas, plantillaDeHab, espDelInvocador};

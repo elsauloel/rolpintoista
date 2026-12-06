@@ -77,9 +77,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-habilidades.js?v=20261126tope"></script>
 <script src="ficha-guardado.js"></script>
 <script src="ficha-botonera.js"></script>
-<script src="ficha-resumen.js?v=20261206sum"></script>
+<script src="ficha-resumen.js?v=20261206mant"></script>
 <script src="ficha-sesion.js"></script>
-<script src="inv-calculo.js?v=20261206sum"></script>
+<script src="inv-calculo.js?v=20261206mant"></script>
 <script src="inv-botonera.js?v=20261206sum3"></script>
 <script src="inv-acciones.js"></script>
 <script src="inv-duelo.js"></script>
@@ -130,7 +130,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261205dado"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261202copias"></script>
-<script src="skills-clase.js?v=20261206sum3"></script>
+<script src="skills-clase.js?v=20261206mant"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -14430,6 +14430,26 @@ grupo('🧑 La clase del personaje: principal de la lista, desbloqueadas a 2 de 
     igual(Combatiente.identidadElemento('fuego', '', est).mult, 2);
     igual(Combatiente.identidadElemento('hielo', '', est), null);
     igual(Combatiente.identidadElemento('fuego', '', [{nombre: 'Planta'}]).mult, 2);   // por el nombre, como lo publica una ficha
+  });
+  prueba('💎 el mantenimiento de las criaturas del Summoner: mantener mientras alcance el SP, desinvocar si no (2026-12-06)', () => {
+    const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S; S.invocaciones = [];
+    const cl = CLASES_SKILLS.find(c => c.id === 'summoner').habilidades;
+    const a = InvCalculo.plantillaDeHab(S, structuredClone(cl.find(h => h.id === 'summoner-flor-deku')));
+    const b = InvCalculo.plantillaDeHab(S, structuredClone(cl.find(h => h.id === 'summoner-wallnut')));
+    igual([a.no2Invocador, a.mantenerSp, b.no2Invocador, b.mantenerSp], [1, 1, 1, 1]);
+    igual(InvCalculo.aMantener(S).length, 0);   // dormidas: nada que mantener
+    InvCalculo.invocar(a); InvCalculo.invocar(b);
+    igual(InvCalculo.aMantener(S).map(x => [x.nombre, x.sp]), [['Flor Deku', 1], ['Wallnut', 1]]);
+    const libre = InvCalculo.spLibre(S); cierto(libre >= 2);
+    S.spGastado = num(S.spGastado) + libre - 1;   // le queda 1 SP: alcanza para una sola
+    igual(InvCalculo.mantenerElegir(S, null, null), {[a.id]: 'mantener', [b.id]: 'desinvocar'});
+    igual(InvCalculo.mantenerElegir(S, null, {[a.id]: 'desinvocar'}), {[a.id]: 'desinvocar', [b.id]: 'mantener'});
+    const r = InvCalculo.mantenerAplicar(S, {[a.id]: 'mantener', [b.id]: 'mantener'});
+    igual(r.map(x => [x.que, !!x.sinSp]), [['mantener', false], ['desinvocar', true]]);   // eligió las dos y no alcanzaba: la segunda se va
+    igual([InvCalculo.spLibre(S), a.activa, b.activa, b.desinvocada], [0, true, false, true]);
+    igual(InvCalculo.mantenerTxt(r[1], 'Saulo'), '💤 Saulo desinvocó a Wallnut (no le alcanzó el SP)');
+    InvCalculo.invocar(b); igual(b.desinvocada, undefined);
+    b.hp = 0; igual(InvCalculo.aMantener(S).map(x => x.nombre), ['Flor Deku']);   // caída: no se paga
   });
   prueba('una ficha de antes con el nombre justo de una clase se reconoce sola; un texto propio, no', () => {
     const a = {clase: ' asalto '}, b = {clase: 'Asalto ligero/Summoner/Support'};

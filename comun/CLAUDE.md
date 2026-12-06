@@ -2704,4 +2704,13 @@ versión parecida en más de una, es candidato a juntar.
   Evasión 1 fija sin tirar (`tirarStat`, `InvDuelo.opcionesDefensa`: «🌱 Evasión · Planta: 1»), no se mueve (`invCostoMover` = 0), inmune a los
   críticos (`blindado`) y el fuego ×2 (`Combatiente.debilA` dentro de `identidadElemento`, con los estados como 3.er argumento). No se va al invocarla,
   caer ni volver (`quedaAlVolver`: `planta` / `natural`). Ícono 🌱 (vtt js/88). Probado con clics en «Prueba · General»: Flor Deku y Wallnut (sumar,
-  invocar desde la Botonera, la defensa de la Planta contra el Hachero, Provocar). Falta: el fuego del terreno (`fuegoAplicarA`) no pasa por el ×2.
+  invocar desde la Botonera, la defensa de la Planta contra el Hachero, Provocar, el Terreno incendiado ×2).
+  **💎 Mantener o desinvocar, y el No2 de su turno** (2026-12-06, dueño: «cuando empiece el turno del summoner, en su resumen del inicio de turno…
+  muestre cuántas invocaciones tiene y en cada una que pueda marcar si mantener pagando o desinvocar»): `mantenerSp: N` en la plantilla → en «▶ Empieza
+  tu turno» del dueño (vtt js/04 `inicioTurnoPendiente` → `datos.invMant` = {lista, sp}; js/16 `inicioMantPasos`) un renglón por invocación con
+  «💎 Mantener · N SP» / «💤 Desinvocar» (arranca manteniendo mientras alcance el SP que queda después de la regeneración); «✔ Aplicar» lo lleva a
+  `invTurnoCobros` (js/04), que cobra con `InvCalculo.mantenerAplicar` (si ya no alcanza, la desinvoca) y deja una línea por cada una en la Mesa. La
+  desinvocada queda `activa: false` + `desinvocada` (lo publica el resumen) y el vigilante de js/54 saca su token («💤 X se va: la desinvocó su
+  invocador»). Sin elegir (el GM por él, o el turno que pasa sin aplicar), mantiene mientras alcance. `no2Invocador: N` → al empezar el turno de la
+  criatura, el renglón «⚡ No2 de su invocador» y se le cobran N No2 al dueño (si no tiene, se cobra igual y lo avisa: ✋ la mesa lo corrige). Probado con
+  clics en «Prueba · General» (Flor Deku y Wallnut: desinvocar la Wallnut, el No2 del turno de la Flor y el fuego del suelo ×2 al pasar de ronda).

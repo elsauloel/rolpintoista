@@ -298,7 +298,9 @@ function inicioVentanaDibujar(id){
   if(!v) return;
   const dt = v.d.datos || {}, clave = 'inicio-turno:' + id;
   const iv = inicioDeInvocacion(v.tokenId);
-  const pasos = [...(iv ? [iv.paso] : []), ...(dt.pasos || [])];
+  const mt = dt.invMant && Array.isArray(dt.invMant.lista) && dt.invMant.lista.length && !v.aplicado ? dt.invMant : null;
+  const pasos = [...(iv ? [iv.paso] : []), ...(dt.pasos || []).filter(x => !(mt && x.invMant))];
+  if(mt) inicioMantPasos(id, v, mt).forEach(x => pasos.push(x));
   if(v.aplicado === 'aca' && v.zonas.length) pasos.push({titulo: '✔ Aplicado', texto: 'Los estados, la regeneración, la vida y los No2 quedaron como dice arriba.'});
   v.zonas.forEach((z, k) => {
     const listo = z.estado === 'listo', tirando = z.estado === 'tirando';
@@ -318,6 +320,22 @@ function inicioVentanaDibujar(id){
   AvisoCombate.mostrar({clave, icono: '▶', titulo: iv ? iv.titulo : 'Empieza tu turno', pasos, texto: '', soloBoton: true, veredicto, botones, sinPie,
     alCerrar: () => { inicioMostrados.delete(id); inicioVentanas.delete(id); inicioCerrados.set(v.tokenId, inicioPasoDe(dt.clave)); }});   // cerrado sin aplicar: el GM lo puede aplicar por él, y al pasar el turno se aplica solo
 }
+/* 💎 Summoner (2026-12-06, dueño: «muestre cuántas invocaciones tiene y en cada una que pueda marcar si mantener pagando o desinvocar»): un renglón
+   por invocación con «💎 Mantener · N SP» y «💤 Desinvocar» (el elegido con ✔). Arranca manteniendo mientras alcance el SP que le queda después de la
+   regeneración (`mt.sp`, de js/04); «Mantener» se apaga si ya no alcanza. Lo elegido viaja en «✔ Aplicar» (v.mant → inicioTurnoAplicar → invTurnoCobros). */
+function inicioMantPasos(id, v, mt){
+  if(!v.mant){ v.mant = {}; let libre = num(mt.sp); mt.lista.forEach(x => { const ok = libre >= num(x.sp); v.mant[x.invId] = ok ? 'mantener' : 'desinvocar'; if(ok) libre -= num(x.sp); }); }
+  const usado = sin => mt.lista.filter(x => x.invId !== sin && v.mant[x.invId] === 'mantener').reduce((a, x) => a + num(x.sp), 0);
+  const total = usado(null), n = mt.lista.length;
+  const out = [{titulo: `🐾 Tus invocaciones (${n})`, texto: `Tenés ${fmt(num(mt.sp))} SP. Mantener cada una cuesta su SP; la que no mantengas se desinvoca (se va del mapa y su ficha queda guardada). Así como está: −${fmt(total)} SP.`}];
+  mt.lista.forEach(x => {
+    const m = v.mant[x.invId] === 'mantener', alcanza = usado(x.invId) + num(x.sp) <= num(mt.sp);
+    out.push({titulo: `${m ? '💎' : '💤'} ${x.nombre}`, texto: m ? `La mantenés: −${fmt(num(x.sp))} SP` : 'Se desinvoca', botones: [
+      {texto: `${m ? '✔ ' : ''}💎 Mantener · ${fmt(num(x.sp))} SP`, sec: !m, deshabilitado: !m && !alcanza, titulo: !m && !alcanza ? 'No te alcanza el SP' : '', alClic: () => { v.mant[x.invId] = 'mantener'; inicioVentanaDibujar(id); }},
+      {texto: `${!m ? '✔ ' : ''}💤 Desinvocar`, sec: m, alClic: () => { v.mant[x.invId] = 'desinvocar'; inicioVentanaDibujar(id); }}]});
+  });
+  return out;
+}
 function inicioAplicarClic(id){
   const v = inicioVentanas.get(id);
   if(!v) return;
@@ -325,7 +343,7 @@ function inicioAplicarClic(id){
   // Sin zonas, se cierra al tocarlo (2026-11-14, dueño: una sola ventana, sin el segundo paso «Ya se aplicó»). Con zonas, queda para tirarlas.
   if(!v.zonas.length) AvisoCombate.cerrar();
   else{ v.aplicado = 'aca'; inicioVentanaDibujar(id); }
-  inicioTurnoAplicar(id, v.d, false);   // (si falla, avisa con un toast)
+  inicioTurnoAplicar(id, v.d, false, v.mant || null);   // (si falla, avisa con un toast; v.mant: 💎 lo que eligió de sus invocaciones)
 }
 // El botón de una zona: la ventana se esconde mientras se resuelve (el cuadro del duelo del daño no queda tapado) y vuelve con el resultado.
 async function inicioZonaIr(id, k){

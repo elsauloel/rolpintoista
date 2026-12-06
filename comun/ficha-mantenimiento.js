@@ -240,6 +240,7 @@ const FichaMantenimiento = (() => {
     if(S.inicioTurnoClave === clave) return null;
     S.inicioTurnoClave = clave; S.finTurnoEn = turno;
     const c = FichaCalculo.calcular(S);
+    (S.invocaciones || []).forEach(inv => InvCalculo.espDelInvocador(S, inv));   // 🐾 las criaturas del Summoner siguen su Especial
     const log = [], rep = [], hpAntes = num(S.hp);
     // 💀 Caído (P257): ni SP, ni vida, ni No2, ni estados, ni cooldowns: solo la cuenta para morir. Sus invocaciones sin turno propio, sí.
     if(Combatiente.estaCaido(S.hp, c.final.hpmax)){

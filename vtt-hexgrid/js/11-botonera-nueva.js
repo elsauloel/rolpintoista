@@ -346,7 +346,7 @@ function bnInvAca(b){
       if(typeof quietoAvisoHab === 'function' && !(await quietoAvisoHab(quietoTokenDeFicha(bn.fichaId + SEP_INVOCACION + inv.id), h))) return;   // 💍 una habilidad que mueve, con el anillo activo (js/126)
       if(typeof barridoAvisoHab === 'function' && !(await barridoAvisoHab(quietoTokenDeFicha(bn.fichaId + SEP_INVOCACION + inv.id), h))) return;   // 🌀 sin nadie a la vista al alcance: ¿igual? (js/108, P405)
       const ui = bnInvHabUi();   // antes de cobrar: así guarda solo lo que cambió
-      const p = InvHabilidades.ejecutar(inv, h, estadosPresetFicha(), ui.dueloDisponible(), true);
+      const p = InvHabilidades.ejecutar(inv, h, estadosPresetFicha(), ui.dueloDisponible(), true, bn.S);
       if(p.modo === 'manual'){ ui.mesaHabilidad(inv, h.nombre, h.detalle || h.efectoDetalle || ''); toast(`${h.nombre || 'Habilidad'} anunciada`); return; }
       if(p.modo === 'flash'){ InvHabilidades.usarFlashFuera(inv, h, ui); return; }
       if(p.error){ toast(p.error); return; }

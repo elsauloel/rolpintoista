@@ -2693,3 +2693,15 @@ versión parecida en más de una, es candidato a juntar.
   `EstadosAplicar.limpiarSpec`) y `ajustarPreset` lo escribe en el `golpe` del estado. Lo usan `FichaAcciones` (ejecutarHabilidad) y
   `CreepAcciones.conVariante`. Se edita en el paso «Ejecución» de la ficha (`ficha-editor.js`, «🎲 Daño que suma cada golpe con el arma encantada») y del
   editor de habilidades de creep (`creep-editor.js`, `data-hc="armadado"`). En `pruebas.html`.
+
+- **🐾 Las criaturas del Summoner, automáticas al sumar la habilidad** (2026-12-06, dueño: «cuando terminemos un skill se cargue para que alguien
+  que entra hoy al juego pueda cargar el skill y ya esté automatizado»). Una habilidad de clase con **`invocaPlantilla`** (comun/skills-clase.js: la
+  criatura con sus stats, su arma, sus estados y sus habilidades) arma la tarjeta de la invocación al sumarla (`InvCalculo.plantillaDeHab(S, h)`, desde
+  `agregarHabClase` de la ficha js/10, y de respaldo en `FichaAcciones.invocarConHab`) y la deja vinculada (`h.invoca`). `espInvocador: true` = su
+  Especial es el del invocador (`InvCalculo.espDelInvocador`, al invocarla y al empezar el turno). `noAtaca` = sin Atacar ni Daño en su Botonera
+  (`comun/inv-botonera.js`; la Wallnut). Una habilidad de la criatura con **`spInvocador: N`** le cobra N SP al dueño (`InvHabilidades.ejecutar(…,
+  dueno)`; el Provocar de la Wallnut). **🌱 La Planta** (`Combatiente.PLANTA_ESTADO`, `Combatiente.planta(estados)`: por `planta: true` o por el nombre):
+  Evasión 1 fija sin tirar (`tirarStat`, `InvDuelo.opcionesDefensa`: «🌱 Evasión · Planta: 1»), no se mueve (`invCostoMover` = 0), inmune a los
+  críticos (`blindado`) y el fuego ×2 (`Combatiente.debilA` dentro de `identidadElemento`, con los estados como 3.er argumento). No se va al invocarla,
+  caer ni volver (`quedaAlVolver`: `planta` / `natural`). Ícono 🌱 (vtt js/88). Probado con clics en «Prueba · General»: Flor Deku y Wallnut (sumar,
+  invocar desde la Botonera, la defensa de la Planta contra el Hachero, Provocar). Falta: el fuego del terreno (`fuegoAplicarA`) no pasa por el ×2.

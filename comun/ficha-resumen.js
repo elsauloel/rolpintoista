@@ -70,7 +70,7 @@ const FichaResumen = (() => {
   // Lo que le cuesta moverse un casillero a una invocación: como a un personaje (Rengo, el doble) y, como a un creep, Inmovilizado no se mueve.
   function invCostoMover(inv){
     const act = (inv.estados || []).filter(e => e && e.activo !== false);
-    if(act.some(e => e.inmovilizado)) return 0;
+    if(act.some(e => e.inmovilizado) || Combatiente.planta(act)) return 0;   // 🌱 una planta no se mueve
     return act.some(e => e.rengo) ? IT2().nitrosMoverRengo : IT2().nitrosMover;
   }
 

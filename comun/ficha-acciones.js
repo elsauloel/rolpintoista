@@ -1687,6 +1687,7 @@ const FichaAcciones = (() => {
       inv.equipo = (inv.equipo || []).map(x => ({...x, id: uid()}));
       lista.splice(lista.indexOf(familia[familia.length - 1]) + 1, 0, inv);
     }
+    InvCalculo.espDelInvocador(S, inv);   // 🐾 con el Especial de hoy del summoner
     InvCalculo.invocar(inv);   // 🐝 aparece nueva: vida y No2 llenos, sus turnos y los cooldowns en cero (lo mismo que el botón «Invocar» de la ficha)
     return inv;
   }
@@ -1716,6 +1717,11 @@ const FichaAcciones = (() => {
   }
   function invocarConHab(S, h, ui){
     if(h && h.invocaTemporal) return invocarTemporal(S, h, ui);   // 👁 una invocación de un rato (el Ojo de Kicillof del Support)
+    if(h && h.invocaPlantilla && !(h.invoca && (S.invocaciones || []).some(i => i && i.id === h.invoca.invId))){   // 🐾 la criatura del Summoner (InvCalculo.plantillaDeHab)
+      const real = (S.habilidades || []).find(x => x && x.id === h.id) || h;
+      InvCalculo.plantillaDeHab(S, real);
+      if(real !== h) h.invoca = real.invoca;
+    }
     const inv = invocacionDeHab(S, h);
     if(!inv) return null;
     if(inv.falta){ ui.toast(`${h.nombre}: la invocación que tenía elegida ya no está en tu ficha — elegí otra en el editor de la habilidad`); return null; }

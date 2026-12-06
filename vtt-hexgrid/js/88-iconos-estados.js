@@ -71,7 +71,7 @@ const ICONOS_ESTADO = {
   // 🫧 Escudos y defensas
   'shield': {ic: '🫧', fondo: '#1C4A66'}, 'escudo especial': {ic: '🫧', fondo: '#1C4A66'},
   'barrera': {ic: '🔷'}, 'armadura arcana': {ic: '🔷'},
-  '__mano': {ic: '✋'}, 'cuero duro': {ic: '🪨', pol: 'buff'}, 'endurecido': {ic: '🪨'}, 'piel de hierro': {ic: '🪨'}, 'blindado': {ic: '🪨'}, 'estoicismo': {ic: '🪨'}, 'inamovible': {ic: '🪨'}, 'aguante': {ic: '🪨'},
+  '__mano': {ic: '✋'}, 'planta': {ic: '🌱'}, 'cuero duro': {ic: '🪨', pol: 'buff'}, 'endurecido': {ic: '🪨'}, 'piel de hierro': {ic: '🪨'}, 'blindado': {ic: '🪨'}, 'estoicismo': {ic: '🪨'}, 'inamovible': {ic: '🪨'}, 'aguante': {ic: '🪨'},
   'al frente': {ic: '🧱'}, 'interpuesto': {ic: '🧱'},
   'invulnerable': {ic: '⭐'}, 'titilando': {ic: '⭐'},
   'inmunidad a cc': {ic: '🧿'}, 'inmunidad mental': {ic: '🧿'}, 'inmune a lo toxico': {ic: '🧿'},
@@ -180,7 +180,7 @@ const ICONOS_GRUPOS = [
     'armadura rota', 'sobrepeso', 'escarcha', 'debilitado', 'cansado', 'extenuado', 'tendon cortado', 'desequilibrado', 'deslumbrado', 'escalofrio', 'mente abierta',
     'coraza maldita', 'sequia', 'mufa', 'mala sombra']},
   {k: 'defensa', ic: '🪨', nombre: 'Defensas', claves: ['invulnerable', 'titilando', 'etereo', 'inmunidad a cc', 'inmunidad mental', 'inmune a lo toxico', 'shield',
-    'escudo especial', 'barrera', 'armadura arcana', 'vida extra', 'llama de fenix', 'piel de hierro', 'blindado', 'endurecido', 'cuero duro', 'muro de escudos',
+    'escudo especial', 'barrera', 'armadura arcana', 'vida extra', 'llama de fenix', 'piel de hierro', 'blindado', 'planta', 'endurecido', 'cuero duro', 'muro de escudos',
     'al frente', 'interpuesto', 'estoicismo', 'inamovible', 'aguante', 'paso atras', 'espinas', 'espejo', 'sangre pura', 'coagulacion', 'escudo igneo',
     'escudo helado', 'escudo electrico', 'escudo acido', 'escudo venenoso', 'escudo luminoso', 'escudo siniestro']},
   {k: 'buff', ic: '💪', nombre: 'Buffs', claves: ['empower', 'hypeado', 'frenetico', 'enfurecido', 'bendecido', 'arrojo', 'desafiante', 'afortunado', 'vigilancia',

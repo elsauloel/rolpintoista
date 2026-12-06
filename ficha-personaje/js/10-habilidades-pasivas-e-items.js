@@ -295,6 +295,8 @@ function agregarHabClase(claseId, habId){
   const nueva = habDeClase(claseId, habId);
   if(typeof ClasesPj !== 'undefined') ClasesPj.congelar(S.meta, [nueva]);   // 💎 queda con lo que costó al comprarla (2026-12-02)
   S.habilidades.push(nueva);
+  const criatura = nueva.invocaPlantilla ? InvCalculo.plantillaDeHab(S, nueva) : null;   // 🐾 la tarjeta de la criatura del Summoner, ya armada
+  if(criatura) renderInvocaciones();
   const job = jobCostoDe(nueva);   // 💼 según la clase del personaje (comun/clases-personaje.js)
   $('#scrim-hab-clase').classList.remove('open');
   renderList('habilidades');

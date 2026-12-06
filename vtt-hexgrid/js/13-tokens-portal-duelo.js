@@ -2313,7 +2313,7 @@ async function dueloAplicarDanoBase(d, o){
   const elHab = d.hab && d.hab.dano && num(dn.crudo) > 0 ? Combatiente.elementoDe(d.hab.dano.tipo) : '';
   const anilloHab = elHab && !suelto && typeof talMasDanoElem === 'function' ? talMasDanoElem(d, elHab, simular) : 0;
   // ☀🌑 La identidad de la luz y de lo siniestro (2026-10-26): ×1,5 la luz a no-muertos y demonios; lo siniestro, nada (Combatiente.identidadElemento).
-  const idHab00 = elHab && t ? Combatiente.identidadElemento(elHab, ((vinculo(t) || {}).tipoCriatura)) : null;
+  const idHab00 = elHab && t ? Combatiente.identidadElemento(elHab, ((vinculo(t) || {}).tipoCriatura), (((vinculo(t) || {}).resumen || {}).estados)) : null;
   // 🪱 `sinIdentidad` (la Sanguijuela, dueño 2026-11-03): el daño sigue siendo siniestro (×0 a no-muertos y demonios) pero no deja Herida sombría.
   const idHab0 = idHab00 && d.hab.dano.sinIdentidad ? {...idHab00, estado: null} : idHab00;
   // 🌑 La Carga siniestra (2026-10-31): su Herida sombría dura 2 turnos (`identidadTurnos`), no 1.
@@ -2475,7 +2475,7 @@ async function dueloAplicarDanoBase(d, o){
         const elMag = String(dn.magico.tipo || '').includes(' y ') ? '' : Combatiente.elementoDe(dn.magico.tipo);
         const resMag = elMag ? (await resistenciasDe(t, elMag, invLeida)).res : 0;
         const anilloMag = elMag && typeof talMasDanoElem === 'function' ? talMasDanoElem(d, elMag, true) : 0;
-        const idMag = elMag ? Combatiente.identidadElemento(elMag, ((vinculo(t) || {}).tipoCriatura)) : null;
+        const idMag = elMag ? Combatiente.identidadElemento(elMag, ((vinculo(t) || {}).tipoCriatura), (((vinculo(t) || {}).resumen || {}).estados)) : null;
         const multMag = (num(dn.magico.mult) > 1 ? num(dn.magico.mult) : 1) * (idMag ? idMag.mult : 1);
         const totMag = Math.ceil((num(dn.magico.total) + (habMagica ? 0 : botella) + anilloMag) * multMag);
         const totMagS = Math.ceil((num(dn.magico.total) + (habMagica ? 0 : botella) + anilloMag) * (salvaje && !habMagica ? salvaje.mult : 1) * multMag);
@@ -2500,7 +2500,7 @@ async function dueloAplicarDanoBase(d, o){
       const elMag = String(dn.magico.tipo || '').includes(' y ') ? '' : Combatiente.elementoDe(dn.magico.tipo);
       const resMag = elMag ? (await resistenciasDe(t, elMag, invLeida)).res : 0;
       const anilloMag = elMag && typeof talMasDanoElem === 'function' ? talMasDanoElem(d, elMag) : 0;   // 💍 el anillo de ese elemento
-      const idMag0 = elMag ? Combatiente.identidadElemento(elMag, ((vinculo(t) || {}).tipoCriatura)) : null;   // ☀🌑 (2026-10-26)
+      const idMag0 = elMag ? Combatiente.identidadElemento(elMag, ((vinculo(t) || {}).tipoCriatura), (((vinculo(t) || {}).resumen || {}).estados)) : null;   // ☀🌑 (2026-10-26)
       // 🌑 El Arma siniestra (2026-10-31): su Herida sombría dura 2 turnos (`identidadTurnos`), no 1.
       const idMag = idMag0 && idMag0.estado && num(dn.magico.identidadTurnos) > 0 ? {...idMag0, estado: {...idMag0.estado, turnos: num(dn.magico.identidadTurnos)}} : idMag0;
       if(elMag && !(d.grupo && d.grupo.oculto) && t.tipo === 'creep' && typeof debilRevelar === 'function' && (resMag || (idMag && idMag.mult === 0))) debilRevelar(t, elMag, {res: resMag, mult: idMag ? idMag.mult : 1}).catch(err => console.error('Revelar débil/resistente:', err));   // 🎯 (js/89)

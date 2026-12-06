@@ -211,6 +211,44 @@ const InvCalculo = (() => {
     return inv;
   }
 
+  /* 🐾 Las criaturas del Summoner (2026-12-06, dueño: «cuando terminemos un skill se cargue para que alguien que entra hoy al juego pueda cargar el
+     skill y ya esté automatizado»). Una habilidad de clase con `invocaPlantilla` (comun/skills-clase.js: la criatura con sus stats, su arma, sus
+     habilidades y sus marcas) trae su invocación: `plantillaDeHab(S, h)` la crea en «Invocaciones» (dormida, `activa: false`) y la une a la habilidad
+     (`h.invoca = {invId}`, el mismo campo de una habilidad que invoca); si ya está, la devuelve. La llaman la ficha al sumar la habilidad y
+     FichaAcciones.invocarConHab al usarla (por si se sumó por otro lado: el asistente de personaje nuevo). Todas usan el Especial del summoner
+     (`espInvocador`: `espDelInvocador`, al crearla, al invocarla y al empezar el turno del dueño). */
+  const idNuevo = () => 'inv-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  function espDelInvocador(S, inv){
+    if(!S || !inv || !inv.espInvocador) return false;
+    let v = NaN;
+    try{ if(typeof FichaCalculo !== 'undefined') v = num(FichaCalculo.calcular(S).final.esp); }catch(e){}
+    if(!Number.isFinite(v)) return false;
+    if(num(inv.esp) === v) return false;
+    inv.esp = v;
+    return true;
+  }
+  function plantillaDeHab(S, h){
+    if(!S || !h || !h.invocaPlantilla) return null;
+    const lista = S.invocaciones = Array.isArray(S.invocaciones) ? S.invocaciones : [];
+    const ya = h.invoca && h.invoca.invId && lista.find(i => i && i.id === h.invoca.invId);
+    if(ya) return ya;
+    const pl = structuredClone(h.invocaPlantilla);
+    const inv = Object.assign({id: idNuevo(), nombre: h.nombre || 'Invocación', imagen: '', color: '#8FB84F', activa: false, cooldown: 0, cooldownActual: 0,
+      hp: 0, hpMax: 0, spd: 0, con: 1, fue: 1, agl: 1, des: 1, esp: 1, ataquesTurno: 0, defensa: 0, equipo: [], crit: [0, 0, 0, 0, 0], habilidades: [],
+      estados: [], notas: ''}, pl, {espInvocador: true, deHabClase: h.habClaseId || h.id || ''});
+    inv.equipo = (inv.equipo || []).map(x => ({...x, id: idNuevo()}));
+    inv.habilidades = (inv.habilidades || []).map(x => ({...x, id: idNuevo()}));
+    inv.estados = (inv.estados || []).map(x => ({...x, id: idNuevo()}));
+    migrar(inv);
+    espDelInvocador(S, inv);
+    actualizarHpMaxPorCon(inv);
+    inv.hp = num(inv.hpMax);
+    inv.nitros = nitrosMax(inv);
+    lista.push(inv);
+    h.invoca = {invId: inv.id};
+    return inv;
+  }
+
   // Rellena campos que invocaciones viejas (guardadas antes de esta
   // actualización) no tienen, para que el resto del código no se tope con
   // undefined. Convierte Acciones/Movimiento (viejo) a No2, igual que ya
@@ -252,5 +290,5 @@ const InvCalculo = (() => {
   return {iniFijo, defensas, IT2_INV, ATTR_IDS_INV, INV_STAT_EXCLUIR, INV_DERIVADOS_POR_ATTR, INV_STAT_ATTR, INV_STATS_TIRADA_IDS, INV_STATS_HAB,
     fuentesEquipo, modTotal, aportesMod, estadosArmadura, aporteArmadura, defensaEfectiva, critEfectivo, estadoActivo, statValor,
     nitrosMax, habAtaque, pesoArma, defensa, bloqueoValor, parryValor, parryExtra, pdgExtra, famExtra, costoAtaque, costoAtaqueCon, costoNitrosHab, costoHabTxt, bloqueoHab, danoTxt, ataqueTxt, alcance,
-    modsAfectanHp, actualizarHpMaxPorCon, vidaEstDe, vidaEstadosAlDia, invocar, migrar, regenPasivas};
+    modsAfectanHp, actualizarHpMaxPorCon, vidaEstDe, vidaEstadosAlDia, invocar, migrar, regenPasivas, plantillaDeHab, espDelInvocador};
 })();

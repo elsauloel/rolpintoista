@@ -52,7 +52,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
-<script src="combatiente.js?v=20261205dado"></script>
+<script src="combatiente.js?v=20261206sum2"></script>
 <script src="creep-calculo.js?v=20261204feerico"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261205dado"></script>
@@ -77,17 +77,17 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-habilidades.js?v=20261126tope"></script>
 <script src="ficha-guardado.js"></script>
 <script src="ficha-botonera.js"></script>
-<script src="ficha-resumen.js?v=20261204botin"></script>
+<script src="ficha-resumen.js?v=20261206sum"></script>
 <script src="ficha-sesion.js"></script>
-<script src="inv-calculo.js?v=20261203p448"></script>
-<script src="inv-botonera.js?v=20261127unico2"></script>
+<script src="inv-calculo.js?v=20261206sum"></script>
+<script src="inv-botonera.js?v=20261206sum3"></script>
 <script src="inv-acciones.js"></script>
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261127unico2"></script>
-<script src="ficha-acciones.js?v=20261205dado"></script>
+<script src="ficha-acciones.js?v=20261206sum"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
-<script src="ficha-mantenimiento.js?v=20261128sinmarca"></script>
+<script src="ficha-mantenimiento.js?v=20261206sum"></script>
 <script src="estado-preguntas.js"></script>
 <script src="asistente-estado.js"></script>
 <script src="asistente-trampa.js"></script>
@@ -130,7 +130,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261205dado"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261202copias"></script>
-<script src="skills-clase.js?v=20261204robo"></script>
+<script src="skills-clase.js?v=20261206sum3"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -14409,8 +14409,27 @@ grupo('🧑 La clase del personaje: principal de la lista, desbloqueadas a 2 de 
   prueba('la lista son las 8 clases (con Summoner, 2026-12-02), sin Misceláneas', () => {
     const l = ClasesPj.lista().map(c => c.id);
     igual(l.length, 8); cierto(!l.includes('miscelaneas') && l.includes('asalto') && l.includes('debuffer') && l.includes('summoner'));
-    const sum = CLASES_SKILLS.find(c => c.id === 'summoner').habilidades;   // (2026-12-02: las 10 del diagrama del dueño, sin auditar: se anuncian y se resuelven a mano)
-    igual([sum.length, sum.every(h => h.automatizada === false && /^\(Sin auditar\)/.test(h.detalle))], [10, true]);
+    const sum = CLASES_SKILLS.find(c => c.id === 'summoner').habilidades;   // (2026-12-02: las 10 del diagrama del dueño; desde el 2026-12-06 se van cargando las cerradas, con su criatura)
+    igual(sum.length, 10);
+    cierto(sum.every(h => h.invocaPlantilla ? h.automatizada !== false && !/^\(Sin auditar\)/.test(h.detalle) : true));
+    cierto(sum.filter(h => h.invocaPlantilla).map(h => h.id).includes('summoner-flor-deku'));
+  });
+  prueba('🐾 la criatura del Summoner: al sumar la habilidad aparece su tarjeta, dormida, con el Especial del summoner (2026-12-06)', () => {
+    const base = CLASES_SKILLS.find(c => c.id === 'summoner').habilidades.find(h => h.id === 'summoner-wallnut');
+    const S = {invocaciones: [], habilidades: [], efectos: [], equipo: [], stats: {}}, h = structuredClone(base);
+    const inv = InvCalculo.plantillaDeHab(S, h);
+    igual([S.invocaciones.length, inv.activa, h.invoca.invId === inv.id, inv.con, inv.hpMax, inv.hp, inv.espInvocador], [1, false, true, 13, 65, 65, true]);
+    igual(InvCalculo.plantillaDeHab(S, h) === inv, true);   // la segunda vez devuelve la misma
+    igual(inv.habilidades[0].nombre, 'Provocar'); cierto(!!inv.habilidades[0].id);
+    cierto(Combatiente.planta(inv.estados));
+  });
+  prueba('🌱 la Planta: Evasión 1 sin tirar, no se mueve, débil al fuego ×2 (2026-12-06)', () => {
+    const est = [structuredClone(Combatiente.PLANTA_ESTADO)];
+    igual(Combatiente.tirarStat(9, est, 'eva').total, 1);
+    igual(FichaResumen.invCostoMover({estados: est}), 0);
+    igual(Combatiente.identidadElemento('fuego', '', est).mult, 2);
+    igual(Combatiente.identidadElemento('hielo', '', est), null);
+    igual(Combatiente.identidadElemento('fuego', '', [{nombre: 'Planta'}]).mult, 2);   // por el nombre, como lo publica una ficha
   });
   prueba('una ficha de antes con el nombre justo de una clase se reconoce sola; un texto propio, no', () => {
     const a = {clase: ' asalto '}, b = {clase: 'Asalto ligero/Summoner/Support'};

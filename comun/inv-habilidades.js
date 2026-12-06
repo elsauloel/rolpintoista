@@ -116,7 +116,7 @@ const InvHabilidades = (() => {
     const sil = Combatiente.preguntaSilencio(inv.estados, h, inv.nombre, ref);
     return !sil || !!(await Confirmar.preguntar(sil, {titulo: 'Silencio', icono: '🤐', si: 'Usarla igual'}));
   }
-  function ejecutar(inv, h, presets, dueloDisponible, silencioOk){
+  function ejecutar(inv, h, presets, dueloDisponible, silencioOk, dueno){   // `dueno`: la ficha del personaje que la invocó (el SP que paga él, 2026-12-06)
     const sil = Combatiente.preguntaSilencio(inv.estados, h, inv.nombre);   // Silencio (2026-10-04): avisa y deja seguir
     if(sil && !silencioOk) return {error: `${inv.nombre}: en Silencio, no usó ${h.nombre || 'la habilidad'}`};
     const modo = FichaBotonera.modoHab(h);
@@ -124,12 +124,19 @@ const InvHabilidades = (() => {
     if(modo === 'auto' && Combatiente.tipoEjecucion(h.duelo) === 'flash') return {modo: 'flash'};   // ⚡ su propia regla de costo (P136)
     const bloqueo = I().bloqueoHab(inv, h);
     if(bloqueo) return {error: `${inv.nombre}: ${h.nombre||'Habilidad'} — ${bloqueo}`};
+    // 🐾 El SP lo pone el summoner (dueño, 2026-12-05): `h.spInvocador` = lo que le cuesta a quien la invocó (el Provocar de la Wallnut).
+    const spDueno = num(h.spInvocador);
+    if(spDueno > 0 && dueno && typeof FichaCalculo !== 'undefined'){
+      const disp = Math.max(0, num(FichaCalculo.calcular(dueno).final.sp) - num(dueno.spGastado));
+      if(disp < spDueno) return {error: `${inv.nombre}: ${h.nombre || 'la habilidad'} cuesta ${fmt(spDueno)} SP de quien la invocó, y le quedan ${fmt(disp)}`};
+    }
     // Se cobra lo que la habilidad tenga cargado (P133): No2, cooldown y vida; y si trae una cura del sistema anterior, cura.
     const costo = I().costoNitrosHab(inv, h), costoHp = num(h.hpCosto), curaHp = num(h.curaHp);
     inv.nitros = num(inv.nitros) - costo;
     Combatiente.aplicarTormenta(inv, inv.estados, costo, {motivo: `usar ${h.nombre || 'una habilidad'}`});
     if(I().habAtaque(h)) inv.ataquesTurno = num(inv.ataquesTurno) + 1;
     if(num(h.cd) > 0) h.cdActual = num(h.cd);
+    if(spDueno > 0 && dueno && typeof FichaAcciones !== 'undefined') FichaAcciones.gastarSp(dueno, spDueno, null, h.nombre);
     if(costoHp > 0) inv.hp = num(inv.hp) - costoHp;
     if(curaHp > 0) inv.hp = Math.min(num(inv.hpMax) > 0 ? num(inv.hpMax) : Infinity, num(inv.hp) + curaHp);
     let efectoTxt = '';
@@ -155,7 +162,7 @@ const InvHabilidades = (() => {
         aplicadoDirecto = hab.efectos.map(ef => aplicarSpec(inv, ef, presets)).join(' · ');
       }else if(dueloDisponible) hDuelo = hab;
     }
-    return {costo, costoHp, curaHp, efectoTxt, falta, esArma, esZona, soloTrampa, sobreSi, hab, aplicadoDirecto, hDuelo};
+    return {spDueno: dueno ? spDueno : 0, costo, costoHp, curaHp, efectoTxt, falta, esArma, esZona, soloTrampa, sobreSi, hab, aplicadoDirecto, hDuelo};
   }
   function terminar(inv, h, p, ui){
     // ↩ Lo que cobró, para el duelo que arme (P233, 2026-10-29): si se cancela y no cuenta, se devuelve (InvDuelo.devolverHab).

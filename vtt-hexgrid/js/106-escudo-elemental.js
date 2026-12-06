@@ -557,7 +557,7 @@ async function escudoQuemarYa(pid, vid, motivo, respaldo){
     const dado = aMano ? Math.max(0, Math.round(num(tir.mano))) : num(tir.total);
     const esInv = v.tipo === 'pj' && String(v.fichaId || '').includes(SEP_INVOCACION);
     const resEl = aMano ? 0 : (await resistenciasDe(v, el)).res;
-    const id0 = Combatiente.identidadElemento(el, ((vinculo(v) || {}).tipoCriatura));
+    const id0 = Combatiente.identidadElemento(el, ((vinculo(v) || {}).tipoCriatura), (((vinculo(v) || {}).resumen || {}).estados));
     const idE = id0 && id0.estado && num(ef.identidadTurnos) > 0 ? {...id0, estado: {...id0.estado, turnos: num(ef.identidadTurnos)}} : id0;
     const mult = aMano ? 1 : (num(ef.mult) > 1 ? num(ef.mult) : 1) * (idE ? idE.mult : 1);
     let monto = Math.ceil(dado * mult);

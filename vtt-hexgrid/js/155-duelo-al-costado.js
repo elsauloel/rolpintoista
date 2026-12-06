@@ -9,7 +9,8 @@
      · al cerrarse, si nadie movió la vista mientras tanto, vuelve a donde estaba.
    No se encuadra a quien esta pantalla no ve (niebla, sigilo, oculto por el GM): no delata dónde está. Con un lienzo angosto (< 900 px), como antes. */
 const DC_ANCHO_MIN = 900, DC_ZOOM_MIN = 0.6, DC_ZOOM_MAX = 2.2, DC_MS = 450;
-let dcDuelo = null, dcAntes = null, dcPuesta = null, dcAnim = 0;
+let dcDuelo = null, dcAntes = null, dcPuesta = null, dcAnim = 0, dcVolver = 0;
+const DC_VOLVER_MS = 3000;
 function dcAlCostado(f, r){
   if(!f) return;
   if(r.width < DC_ANCHO_MIN){ f.classList.remove('dc-costado'); f.style.inset = ''; return; }
@@ -57,15 +58,21 @@ function dcRevisar(){
   if(id && id !== dcDuelo && r.width >= DC_ANCHO_MIN){
     const dest = dcVistaPara([d.atacante && d.atacante.tokenId, d.defensor && d.defensor.tokenId].filter(Boolean), r);
     if(dest){
-      dcDuelo = id;
+      dcDuelo = id; clearTimeout(dcVolver); dcVolver = 0;
       if(!dcAntes) dcAntes = {zoom: vista.zoom, x: vista.x, y: vista.y};
       dcIr(dest);
     }
   }else if(!id && dcDuelo){
     dcDuelo = null;
-    // Vuelve a donde estaba, salvo que el que mira haya movido la vista durante el duelo.
-    if(dcAntes && dcIgual(dcPuesta, {zoom: vista.zoom, x: vista.x, y: vista.y})) dcIr(dcAntes);
-    dcAntes = null; dcPuesta = null;
+    // Vuelve a donde estaba, salvo que el que mira haya movido la vista durante el duelo. Espera un poco: en una cascada (Remolino, Barrido,
+    // un área) el siguiente duelo se abre enseguida y la cámara no tiene que ir y volver entre uno y otro (2026-12-06).
+    clearTimeout(dcVolver);
+    dcVolver = setTimeout(() => {
+      dcVolver = 0;
+      if(dcDuelo) return;
+      if(dcAntes && dcIgual(dcPuesta, {zoom: vista.zoom, x: vista.x, y: vista.y})) dcIr(dcAntes);
+      dcAntes = null; dcPuesta = null;
+    }, DC_VOLVER_MS);
   }
 }
 (function dcArrancar(){

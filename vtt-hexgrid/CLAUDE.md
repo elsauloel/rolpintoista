@@ -3410,3 +3410,7 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   0,95 s). Las animaciones de las habilidades van en ese mismo momento (dueño: «cuando ya está resuelta toda la acción»): la Raíz (js/153)
   y el Duende, que con el cuadro al costado ya no espera a que se cierre (js/154). En `js/155`, `dcDibujar(z)`: un aro que late debajo del
   atacante (naranja) y del defensor (celeste) mientras el cuadro está abierto; la cámara deja un poco más de lugar arriba para los carteles.
+  Probado el mismo día con un escenario armado (warrior con espada ígnea rodeado por tres creeps —resistente, débil y neutro al fuego— y un
+  support a 6): js/13 marca también la parte de fuego del Arma elemental (`magico.resiste` / `magico.debil`, por el signo de la resistencia);
+  el número tiene un tamaño mínimo en pantalla (con la cámara lejos se sigue leyendo); y la cámara espera 3 s antes de volver al cerrarse un
+  duelo (`DC_VOLVER_MS`): en una cascada (Remolino, Barrido) va de un duelo al siguiente sin alejarse entre medio.

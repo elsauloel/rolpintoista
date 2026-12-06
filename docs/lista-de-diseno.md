@@ -178,3 +178,4 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   revisar», «7. Skills de clase» y «8. Crítico y rework del catálogo» (se van pasando acá cuando se retomen).
 
 ## Puntuales
+- 🪤 **Una animación por trampa** (dueño, 2026-12-06): «siempre, en principio, vamos a poner la misma animación genérica y después iré más a detalle a ver si vale la pena distintas animaciones para distintas trampas». Hoy todas las que se pisan muestran el cepo (vtt js/157 `cepoDibujar`; las que explotan, su explosión).

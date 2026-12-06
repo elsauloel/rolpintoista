@@ -1444,6 +1444,9 @@ async function trampaResolver(){
       catch(err){ console.error('Reflejos de mangosta:', err); }
     }
     const zafo = !!esquive && !trampaAfectados(t, p.el, celda0, esquive, p.tokenId).includes(t);
+    // 🪤 El cepo (js/157), ya en esta pantalla: sin esperar al momento (que llega por Firebase; las otras pantallas lo animan ahí, js/19).
+    { let sp = null; try{ sp = p.el.trampaEstado ? JSON.parse(p.el.trampaEstado) : null; }catch(e){}
+      if(!esquive && !(sp && sp.explota) && typeof cepoEmpezar === 'function') cepoEmpezar(p.tokenId); }
     try{ await coleccionElementos().doc(p.id).update({disparada: true}); }
     catch(err){ console.error('No se pudo marcar la trampa como disparada:', err); }
     const nombre = p.el.trampaNombre ? ': ' + p.el.trampaNombre : '';
@@ -1601,6 +1604,7 @@ async function confirmarRuta(){
   // 💍 Con «Puntería certera» / «Foco» activos, en combate: avisa que al moverse los pierde (js/126). Cancelar deja el token donde estaba.
   if(typeof quietoAvisoAntes === 'function' && !(await quietoAvisoAntes(p.id, {dodge: !!p.dodge}))){ cancelarRuta(); return; }
   const origen = p.celdas[0], seq0 = nieblaSeq, pend0 = new Set(nieblaPendientes), rotAntes = num(t.rotacion || 0);
+  if(typeof caminataAnticipar === 'function') caminataAnticipar(p.id, p.celdas, p.rutaVista, p.freno);   // ⏱ 🚶 camina ya, mientras se cobran los No2 (js/157)
   try{
     const esCreep = t.tipo === 'creep';
     const quedan = esCreep ? await gastarNitrosCreep(t.fichaId, costo) : await gastarNitros(t.fichaId, costo);
@@ -1614,7 +1618,7 @@ async function confirmarRuta(){
     marcarMovido(p.id);   // ya se movió en este turno (Lento, Pasos de baile)
     rutaPendiente = null;
     const fin = p.celdas[p.celdas.length - 1];
-    await moverToken(p.id, fin.col, fin.fila, p.celdas, num(p.levita), p.rutaVista);   // (🚶 vuelve cuando el token terminó de caminar: js/157)
+    await moverToken(p.id, fin.col, fin.fila, p.celdas, num(p.levita), p.rutaVista, p.freno);   // (🚶 vuelve cuando el token terminó de caminar: js/157)
     if(trampaPendiente && trampaPendiente.tokenId === p.id) trampaResolver();
     if(percepcionSigiloPendiente && percepcionSigiloPendiente.tokenId === p.id) percepcionSigiloResolver();   // P145 (js/16)
     if(oportunidadPendiente && oportunidadPendiente.tokenId === p.id) oportunidadResolver();   // ataque de oportunidad (js/17)
@@ -1626,6 +1630,7 @@ async function confirmarRuta(){
       : `−${fmt(costo)} No2${p.gratis > 0 ? ` (${p.gratis} casillero${p.gratis === 1 ? '' : 's'} gratis)` : ''}${p.lento ? ' (Lento: el primer casillero, doble)' : ''} · te quedan ${fmt(quedan)}${quedan < 0 ? ' ⚠ te pasaste de tus No2' : ''}`));
   }catch(err){
     console.error('No se pudo mover gastando Nitros:', err);
+    if(typeof caminataCancelar === 'function') caminataCancelar(p.id);   // vuelve a su casilla
     toast(err.code === 'permission-denied' ? 'No podés gastar los Nitros de esa ficha' : 'No se pudo mover — mirá la consola');
     cancelarRuta();
   }

@@ -361,11 +361,23 @@ function dibujarEfectosExplosion(){
 
 // Lo llama momentoRecibido (js/16) con cada cambio de un momento de trampa.
 const trampaUltimo = new Map(), trampaRespaldoTimers = new Map(), trampaVistoAvisado = new Set();
+const cepoVistos = new Set();   // 🪤 los momentos cuyo cepo ya se animó (js/157)
 function trampaMomento(id, d){
   const dt = d.datos || {};
   trampaUltimo.set(id, d);
   if(d.estado !== 'listo' && dt.fase && trampaMeToca(id, dt)) trampaAvisarVisto(id, dt);   // esta pantalla está (aunque la tenga en la fila o cerrada): el GM no salta a tirar por ella
   trampaRespaldoProgramar(id, d);
+  // 🪤 La pisó: primero el cepo que sale del suelo y se cierra sobre el token (todas las pantallas, js/157); el cartel, cuando termina (dueño, 2026-12-06).
+  if(dt.pisador && dt.tokenId && !dt.explota && !cepoVistos.has(id)){
+    cepoVistos.add(id);
+    const edad = d.creado && d.creado.toMillis ? Date.now() - d.creado.toMillis() : 0;   // (al abrir el mapa, las viejas no se animan)
+    const resta = edad < 20000 && typeof cepoEmpezar === 'function' ? cepoEmpezar(dt.tokenId) : 0;
+    if(resta > 0 && !trampaRetenidas.has(id)){
+      trampasDatos.set(id, d); trampaRetenidas.add(id);
+      setTimeout(() => { trampaRetenidas.delete(id); trampaMomento(id, trampasDatos.get(id) || d); }, resta + 50);
+      return;
+    }
+  }
   // 💥 Explota: primero la explosión en el mapa (todas las pantallas); el Anuncio de quien la resuelve, cuando termina.
   if(dt.explota && d.estado !== 'listo'){
     const resta = explosionEmpezar(dt.explota);

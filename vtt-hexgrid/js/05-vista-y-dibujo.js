@@ -1040,7 +1040,8 @@ function dibujarLienzo(){
     animando = true;
   });
   if(typeof caminataSombra === 'function') caminataSombra(z);
-  if(rutaPendiente) dibujarEstela(rutaPendiente.celdas, 1, pasosPagables(rutaPendiente, rutaPendiente.celdas), rutaPendiente.porCasillero || 1, rutaPendiente.ext, rutaPendiente.miedo, rutaPendiente.quien);
+  if(typeof caminataAnima === 'function' && caminataAnima()) animando = true;   // 🚶 el amago, el temblor y el cepo (js/157)
+  if(rutaPendiente && !(typeof caminatas !== 'undefined' && caminatas.has(rutaPendiente.id))) dibujarEstela(rutaPendiente.celdas, 1, pasosPagables(rutaPendiente, rutaPendiente.celdas), rutaPendiente.porCasillero || 1, rutaPendiente.ext, rutaPendiente.miedo, rutaPendiente.quien);
   if(arrastre && arrastre.movio) dibujarEstela(arrastre.ruta, 1, pasosPagables(arrastre.costo, arrastre.ruta), arrastre.costo ? arrastre.costo.porCasillero : 1, arrastre.costo ? arrastre.costo.ext : 0, arrastre.costo ? arrastre.costo.miedo : null, arrastre.costo ? arrastre.costo.quien : null);
 
   // 👓 Ver conos: el cono de detección (azul) y la zona de alerta (naranja) de todos los tokens
@@ -1561,6 +1562,7 @@ function dibujarLienzo(){
   if(typeof teleFxDibujar === 'function' && teleFxDibujar(z)) animando = true;   // 🔮 el haz de la Telekinesis y el arrebato (js/147)   // ✨ la Lanza arcana (js/120, 2026-11-19)
   if(typeof dibujarEfectosCambio === 'function' && dibujarEfectosCambio(z)) animando = true;   // 🔄 Cambiar de lugar (js/107)   // 🪝 la cadena y el gancho de Arrastrar (js/96)
   if(typeof dibujarEfectosExplosion === 'function' && dibujarEfectosExplosion()) animando = true;
+  if(typeof cepoDibujar === 'function' && cepoDibujar(z)) animando = true;   // 🪤 el cepo que sale del suelo y se cierra (js/157)
   if(typeof dibujarEfectosRuleta === 'function' && dibujarEfectosRuleta()) animando = true;
   if(typeof armasTitilan === 'function' && armasTitilan()) animando = true;
   if(typeof teleAnima === 'function' && teleAnima()) animando = true;   // 🔮 el halo de la Telekinesis gira (js/147)   // ✨ lo que se puede levantar titila (js/27, 2026-10-22)   // 🤺 la ruleta del Desarmar (js/62)   // 💥 la trampa que explota (js/19)

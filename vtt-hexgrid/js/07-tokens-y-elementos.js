@@ -1434,7 +1434,7 @@ window.mapaCasillerosUltimoTurno = id => {
   return (casillerosRonda.get(id) || {})[jugo ? r : rondaAnterior(r)] || 0;
 };
 // `vista` (🚶 js/157): la línea que se sigue viendo mientras camina (todo lo que se marcó, aunque una trampa lo corte antes)
-async function moverToken(id, col, fila, celdas, levita, vista){
+async function moverToken(id, col, fila, celdas, levita, vista, freno){   // `freno` (💢 js/157): la casilla que seguía, si algo lo cortó
   if(celdas && celdas.length > 1) embestidaRutas.set(id, {clave: `${id}@${Math.round(num(mantenimientoNumero))}`, celdas: celdas.map(c => ({col: c.col, fila: c.fila}))});
   if(celdas && celdas.length > 1) contarCasilleros(id, celdas.length - 1);
   const t = tokens.get(id);
@@ -1446,7 +1446,7 @@ async function moverToken(id, col, fila, celdas, levita, vista){
   if(celdas && celdas.length > 1){
     t.rutaJson = JSON.stringify(ruta);
     estelas.set(id, {celdas: (vista && vista.length > celdas.length && !mapaMenosAnim() ? vista : celdas).slice(), hasta: Date.now() + ESTELA_MS, camino: typeof caminataEmpezar === 'function' && !mapaMenosAnim()});
-    if(typeof caminataEmpezar === 'function') caminataEmpezar(id, celdas);   // 🚶 camina el recorrido (js/157)
+    if(typeof caminataEmpezar === 'function') caminataEmpezar(id, celdas, freno);   // 🚶 camina el recorrido (js/157)
   }
   if(typeof aguaPasos === 'function') aguaPasos(id, celdas && celdas.length > 1 ? celdas : [{col, fila}]);   // 💧 ondas en el agua (js/50)
   // Al caminar, el token queda mirando hacia donde fue (el último paso); girar

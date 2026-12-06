@@ -12197,6 +12197,39 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     igual([await movido.quietoAvisoAntes('biz'), await r1.quietoAvisoAntes('biz'), await narr.quietoAvisoAntes('biz'), await dodge.quietoAvisoAntes('biz')], [true, true, true, true]);
     igual([movido.preguntas.length, r1.preguntas.length, narr.preguntas.length, dodge.preguntas.length], [0, 0, 0, 0]);
   });
+  prueba('🚶 La caminata (js/157, 2026-12-06): amaga hacia la casilla que seguía y tiembla, espera el cobro en la última casilla y el cepo no se repite', async () => {
+    const src = await (await fetch('../vtt-hexgrid/js/157-caminata.js', {cache: 'no-store'})).text();
+    let ahora = 1000;
+    const f = new Function('performance', 'HEX', 'hexCentro', 'pedirDibujo', 'mapaMenosAnim', 'tokens', 'estelas', 'ESTELA_MS', 'arrastre',
+      src + '\nreturn {caminataEmpezar, caminataAnticipar, caminataCancelar, caminataPosToken, caminataDesde, cepoEmpezar, caminatas, FRENO_MS, CAMINA_PASO_MS, CEPO_MS};');
+    const tokens = new Map([['a', {col: 0, fila: 0}]]), estelas = new Map();
+    const c = f({now: () => ahora}, 60, (col, fila) => ({x: col * 100, y: fila * 100}), () => {}, () => false, tokens, estelas, 5000, null);
+    const ruta = [{col: 0, fila: 0}, {col: 1, fila: 0}, {col: 2, fila: 0}];
+    c.caminataEmpezar('a', ruta, {col: 3, fila: 0});
+    ahora += c.CAMINA_PASO_MS;   // en la casilla 1
+    igual(Math.round(c.caminataPosToken('a').x), 100);
+    ahora += c.CAMINA_PASO_MS + 230;   // llegó y amaga hacia la casilla 3
+    const p = c.caminataPosToken('a');
+    cierto(p.x > 215 && p.x < 260);
+    igual(c.caminataDesde('a'), 2);   // la línea ya pisada, borrada
+    ahora += c.FRENO_MS;
+    igual(c.caminataPosToken('a'), null);   // terminó
+    // ⏱ Anticipada: llega antes del cobro y espera en la última casilla; moverToken la confirma sin volver a empezar.
+    c.caminataAnticipar('a', ruta, null, null);
+    ahora += 5 * c.CAMINA_PASO_MS;
+    igual(c.caminataPosToken('a'), {x: 200, y: 0});
+    c.caminataEmpezar('a', ruta, null);   // (moverToken)
+    igual(c.caminataPosToken('a'), null);
+    // Si el cobro falla, vuelve: sin caminata ni línea.
+    c.caminataAnticipar('a', ruta, null, null); c.caminataCancelar('a');
+    igual([c.caminatas.has('a'), estelas.has('a')], [false, false]);
+    // 🪤 El cepo: el mismo token enseguida no se repite (quien movió ya lo lanzó al llegar); devuelve lo que falta para el cartel.
+    igual(c.cepoEmpezar('a'), c.CEPO_MS);
+    ahora += 500;
+    igual(c.cepoEmpezar('a'), c.CEPO_MS - 500);
+    ahora += 9000;
+    igual(c.cepoEmpezar('a'), c.CEPO_MS);
+  });
   prueba('⚔ P266 (js/17): al alejarse de un rival pegado con el anillo activo, primero «si te movés, lo perdés» y recién si confirma la oportunidad', async () => {
     const src17 = await (await fetch('../vtt-hexgrid/js/17-oportunidad.js', {cache: 'no-store'})).text();
     const ini = src17.indexOf('async function oportunidadTrasAvisoQuieto'), fin = src17.indexOf('/* Retirada limpia', ini);
@@ -12228,7 +12261,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     igual(viejo.pasos, ['oportunidad rata']);
     // El arrastre que se aleja en el primer paso pasa por acá (js/06), no directo a la oportunidad.
     const src06 = await (await fetch('../vtt-hexgrid/js/06-mouse.js', {cache: 'no-store'})).text();
-    cierto(/if\(a\.ruta\.length === 1\)\{ visibles\.delete\(a\.id\); oportunidadTrasAvisoQuieto\(a\.id\); \}/.test(src06));
+    cierto(/if\(a\.ruta\.length === 1\)\{[\s\S]{0,200}visibles\.delete\(a\.id\);[\s\S]{0,300}\.then\(\(\) => oportunidadTrasAvisoQuieto\(a\.id\)\);/.test(src06));   // (💢 después del amago, js/157)
     // Y el aviso de js/126 avisa que preguntó (para dar el bono por perdido).
     const tokens = new Map([['biz', {tipo: 'pj', fichaId: 'f1', duenoUid: 'yo', nombre: 'Bizzante', foco: 2}], ['rata', {tipo: 'creep', fichaId: 'c1', nombre: 'Rata'}]]);
     const m = await mundo({ini: {orden: [{id: 'biz'}, {id: 'rata'}], ronda: 3, movidos: {}}, tokens, responde: true});

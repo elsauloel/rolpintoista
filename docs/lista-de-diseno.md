@@ -98,6 +98,13 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     masa se estira, se dobla y se vuelve a juntar sin salirse mucho; zonas más densas y más ralas que se corren como olas; al moverse la nube, la
     masa se alarga hacia donde va y la cola llega después; al pegar, se cierra un momento sobre cada rival; al aparecer, llega en un chorro desde el
     summoner y se abre; al morir, se dispersa. **Dibujo hecho** (2026-12-06, `vtt-hexgrid/js/152-mosquitos.js`): aparece, cambia de forma, se mueve, el puño y se dispersa; falta la mecánica. Referencias: allaboutbirds.org (murmuraciones), en.wikipedia.org/wiki/Flocking.
+  - 🌱 **Raíz Tentacular** (dueño, 2026-12-06, todo lo propuesto por Claude): 3 SP; no invoca a nadie: un tentáculo sale del piso en **una casilla
+    que el summoner ve, dentro de su Rango**, y **el summoner elige cada vez**: **Ataque** = arma Tipo 4 (crítico de Tipo 4, se puede esquivar) con
+    **el Especial del summoner como PdG** contra la Evasión; **daño: peso = 2 × el nivel de la habilidad** (nivel 1 → 2d4; dueño: «dejá anotado que
+    es 2 por nivel», se usa con el nivel 2 de las skills) · **Atrapar** = Especial del summoner contra Fuerza → Inmovilizado; para soltarse, como la
+    Enredadera (en cada turno suyo, Fuerza contra el Especial; como máximo 2 turnos). El tentáculo **no queda en el mapa**: aparece, pega y se mete;
+    si atrapó, queda agarrando hasta que se suelte. Un solo objetivo: sin fuego amigo. **Falta decidir:** si se le puede pegar al tentáculo para
+    liberar al atrapado. **Animación:** a buscar referencias (sale del piso, se enrosca en el token, se vuelve a meter).
   Después, las habilidades de a una, empezando por Flor Deku (propuesta de Claude).
 - [ ] **➕ Repensar el menú «Nueva habilidad» (+ Habilidad)** (dueño, 2026-11-30: «este menú tampoco me termina de cerrar, para sumar una
   habilidad; cuando terminemos con este laburo lo elaboraría un poco más»): hoy son tres botones arriba (Habilidad custom / 🧩 Pool custom /
@@ -129,7 +136,7 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   Claude: Voluntad de hierro +🌐; Temple mágico 🌐 🛡 (sin Mago); Vuela solo 🌐.
 - [ ] **🧑 Clases / roles de los personajes de los jugadores** — hoy el personaje no dice qué clase es (anotado en la cola como tarea de
   desarrollo para más adelante; el «qué es una clase» es de diseño).
-- [ ] **🆙 Diseñar el nivel 2 de las skills de clase** (dueño, 2026-12-02: «diseñar level 2 de las skills de clase»): una versión de nivel 2 para cada
+- [ ] **🆙 ⏭ PRÓXIMO (dueño, 2026-12-06: «es el próximo, está para encarar pronto») · Diseñar el nivel 2 de las skills de clase** (dueño, 2026-12-02: «diseñar level 2 de las skills de clase»): una versión de nivel 2 para cada
   skill de las clases (comun/skills-clase.js).
 - [ ] **🐾 Las skills de la clase Summoner** (dueño, 2026-12-02: «creá la clase Summoner… todavía no le pongas skills, pero ya tiene que existir la piedra
   Summoner»): la clase y su piedra ya existen. **Cargadas (2026-12-02), sin auditar ni automatizar** (se anuncian y se resuelven a mano), las 10 del

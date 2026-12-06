@@ -168,6 +168,8 @@ function mosquitosSuperficie(el, celdas, z){
     mosqNubes.set(id, n);
   }
   n.ultimo = el;
+  // ⬡ La línea punteada de sus casillas, como las demás zonas (dueño, 2026-12-06: «para entender exactamente dónde afecta»)
+  if(typeof casillasPunteado === 'function') casillasPunteado(celdas, z, Math.max(0.85, Math.min(1.35, Math.sqrt(z))), '#c8b88e');
   if(zonaQuieta()){   // con «Menos animaciones»: quieta, repartida en la flor
     mosqPintar(n.x, n.y, n.vx, n.vy, n.fase, MOSQ_N, z, 1, 0, 'piso');
     mosqEncima.push({n, z, t: 0});

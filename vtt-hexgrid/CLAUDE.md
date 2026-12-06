@@ -3384,5 +3384,5 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   sombra en el piso) y js/05 pinta los mosquitos **encima de los tokens** (`mosquitosEncima`, solo las que se dibujaron en el piso en ese cuadro). Al
   crearse (menos de 5 s), sale en un chorro desde `zonaEstado.desde` o el token de quien la puso (`zonaCasteadorRef`) y frena en la flor; al moverse
   (cambia `origen`), la masa sigue sola. `mosquitosPicar(elId, tokenId)` = el puño sobre un token (se le tiran encima, lo rodean y se abren; hoy no lo
-  llama nadie: será al empezar el turno del summoner). Al irse (js/149, tipo 'mosquitos'): `mosquitosSeVaPreparar/SeVaDibujar` la dispersan. Con
+  llama nadie: será al empezar el turno del summoner). Lleva la línea punteada de sus casillas (`casillasPunteado`, dueño, 2026-12-06). Al irse (js/149, tipo 'mosquitos'): `mosquitosSeVaPreparar/SeVaDibujar` la dispersan. Con
   «Menos animaciones», quieta. Videos en «Prueba · General».

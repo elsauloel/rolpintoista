@@ -90,8 +90,14 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     summoner contra la Constitución** de cada uno. **Sin fuego amigo.** **Sus propios stats** (propuesta de Claude, aceptada en general; números a
     confirmar): F 1 · C 4 · D 6 · **A 12** · Especial del summoner → vida 20, No2 12 (vuela rápido y se rompe fácil). **Se destruye** pegándole
     (tiene vida), con fuego o con viento. Del diagrama queda además el −1 al PdG de los rivales que están adentro (a confirmar).
-    **Falta decidir:** (a) si el «Ef.Esp contra Constitución» es una tirada de duelo (y entonces cuánto daño hace si gana) o el daño fijo del
-    diagrama (Ef.Esp − Constitución); (b) si se mueve en su turno (propuesta de Claude: sí, con sus No2, y arrastra la nube); (c) si sigue el −1 al PdG.
+    **Cerrado (dueño, 2026-12-06):** el daño es **la diferencia entre las tiradas** (Ef.Esp del summoner contra Constitución del rival); **se mueve**:
+    avanza con sus No2 y la nube va con ella; **baja en 1 el PdG** de los rivales adentro: es una zona, pero móvil.
+    **Animación** (dueño, 2026-12-06: «una especie de nube que cambia de forma»; referencia: las bandadas de golondrinas / estorninos, las
+    *murmuraciones*). Propuesta de Claude: cientos de puntitos oscuros que se mueven como una bandada (cada uno sigue a sus ~7 vecinos más cercanos:
+    no se amontona, va hacia donde van los otros y se acerca al grupo — las reglas «boids» de Reynolds), atados a la flor por una fuerza suave, así la
+    masa se estira, se dobla y se vuelve a juntar sin salirse mucho; zonas más densas y más ralas que se corren como olas; al moverse la nube, la
+    masa se alarga hacia donde va y la cola llega después; al pegar, se cierra un momento sobre cada rival; al aparecer, llega en un chorro desde el
+    summoner y se abre; al morir, se dispersa. Referencias: allaboutbirds.org (murmuraciones), en.wikipedia.org/wiki/Flocking.
   Después, las habilidades de a una, empezando por Flor Deku (propuesta de Claude).
 - [ ] **➕ Repensar el menú «Nueva habilidad» (+ Habilidad)** (dueño, 2026-11-30: «este menú tampoco me termina de cerrar, para sumar una
   habilidad; cuando terminemos con este laburo lo elaboraría un poco más»): hoy son tres botones arriba (Habilidad custom / 🧩 Pool custom /

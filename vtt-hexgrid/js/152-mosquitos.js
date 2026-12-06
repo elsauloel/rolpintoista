@@ -190,15 +190,30 @@ function mosqZonaPoner(msg, h){
     alCrear: id => { if(typeof zonaDueloAlCrear === 'function') zonaDueloAlCrear(id); },
   });
 }
-// Quien movió la Nube (js/07 moverToken, ya guardado el movimiento): la zona va a la casilla nueva.
-async function mosqZonaSeguir(tokenId, col, fila, zona){
+/* 🦟 La Nube pica a los que atraviesa (dueño, 2026-12-06: «el mismo efecto, pero a la inversa: cuando la nube tiene un token dentro, se triggerea
+   el daño; y mientras permanece adentro, aunque se mueva, no se vuelve a triggerear»). Al moverse, cada rival que su flor tapó en alguna casilla del
+   camino y que no estaba adentro al salir tiene su duelo, uno por movimiento (como quien entra caminando a una zona quieta). Los que ya estaban adentro
+   y siguen, nada. Lo arma la pantalla que la movió, como la tanda de cuando aparece (zonaDueloLanzar, js/112), al terminar de caminar. */
+function mosqBarridos(el, celdas){
+  if(!el || !el.origen || !Array.isArray(celdas) || celdas.length < 2 || typeof zonaDueloAfectados !== 'function') return [];
+  const en = c => new Set(zonaDueloAfectados({...el, origen: {col: c.col, fila: c.fila}}));
+  const antes = en(celdas[0]), ids = new Set();
+  for(const c of celdas.slice(1)) en(c).forEach(id => { if(!antes.has(id)) ids.add(id); });
+  return [...ids];
+}
+// Quien movió la Nube (js/07 moverToken, ya guardado el movimiento): la zona va a la casilla nueva (y pica a los que atravesó: `celdas`, el camino).
+async function mosqZonaSeguir(tokenId, col, fila, zona, celdas){
   const t = tokenId ? tokens.get(tokenId) : null;
   const el = zona || (t && t.fichaId ? mosqZonaDe(t.fichaId) : null);
   if(!el || !el.origen || (el.origen.col === col && el.origen.fila === fila)) return;
   const antes = {...el.origen};
+  const pica = mosqBarridos(el, Array.isArray(celdas) && celdas.length > 1 ? celdas : [antes, {col, fila}]);
   el.origen = {col, fila}; pedirDibujo();
   try{ await coleccionElementos().doc(el.id).update({origen: {col, fila}}); }
-  catch(err){ el.origen = antes; console.error('🦟 La zona de la Nube no pudo seguirla:', err); toast('🦟 La zona de la Nube de mosquitos no se pudo mover: moverla a mano'); }
+  catch(err){ el.origen = antes; console.error('🦟 La zona de la Nube no pudo seguirla:', err); toast('🦟 La zona de la Nube de mosquitos no se pudo mover: moverla a mano'); return; }
+  if(!pica.length) return;
+  const cam = tokenId && typeof caminatas !== 'undefined' ? caminatas.get(tokenId) : null, falta = cam ? Math.max(0, cam.fin - performance.now()) : 0;
+  setTimeout(() => { const e2 = elementos.get(el.id); if(e2) zonaDueloLanzar(e2, pica.filter(id => tokens.has(id))); }, falta + 400);   // (cuando llegó)
 }
 // Se fue el token (js/09): su zona también (la borra quien la puso o el GM).
 function mosqZonaHuerfana(fichaId){

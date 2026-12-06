@@ -130,7 +130,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261205dado"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261202copias"></script>
-<script src="skills-clase.js?v=nube1"></script>
+<script src="skills-clase.js?v=nube2"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -12204,7 +12204,9 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     cierto(/vuelaToken\(yo\) \|\| nubeLibre\(yo\)\) return s;/.test(mo) && /dueloEsRival\(yo, t\) \|\| nubeLibre\(t\)\) return;/.test(mo));   // no tapa ni la tapan
     cierto(/!etereoDe\(t\) && !nubeLibre\(t\)\)\{/.test(mo) && /tid !== a\.id && x && !nubeLibre\(x\) &&/.test(mo));   // termina encima y la terminan encima
     igual((op.match(/nubeLibre\(/g) || []).length, 4);   // ni da ni recibe oportunidad (ni el aviso de negada)
-    cierto(/mosqZonaSeguir\(id, col, fila\)/.test(tk));
+    cierto(/mosqZonaSeguir\(id, col, fila, null, celdas\)/.test(tk));
+    // 🦟 pica a los que atraviesa, una vez por movimiento; a los que ya estaban adentro, no
+    cierto(/const antes = en\(celdas\[0\]\), ids = new Set\(\);/.test(m) && /if\(!antes\.has\(id\)\) ids\.add\(id\)/.test(m) && /zonaDueloLanzar\(e2, pica/.test(m));
     cierto(/"id": "summoner-nube-mosquitos"/.test(sk) && /"anim": ?"mosquitos"/.test(sk));
   });
   prueba('🚶 La caminata (js/157, 2026-12-06): amaga hacia la casilla que seguía y tiembla, espera el cobro en la última casilla y el cepo no se repite', async () => {

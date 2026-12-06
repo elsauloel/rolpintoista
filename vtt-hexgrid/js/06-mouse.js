@@ -689,7 +689,7 @@ function rutaSoltada(a, t){
       // primero el aviso «si te movés, lo perdés» y recién si confirma se le ofrece al rival la oportunidad (js/17).
       if(a.ruta.length === 1){   // 💢 amaga a irse y vuelve (js/157); después, el aviso
         visibles.delete(a.id);
-        (typeof caminataFrenoSolo === 'function' ? caminataFrenoSolo(a.id, a.ruta[0], rutaEntera[1]) : Promise.resolve()).then(() => oportunidadTrasAvisoQuieto(a.id));
+        (typeof caminataFrenoSolo === 'function' ? (caminataFrenoPublicar(a.id, rutaEntera[1]), caminataFrenoSolo(a.id, a.ruta[0], rutaEntera[1])) : Promise.resolve()).then(() => oportunidadTrasAvisoQuieto(a.id));
       }
     }
     if(indice >= 0){

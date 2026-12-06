@@ -156,6 +156,8 @@ Todo cuelga de `campanas/{idCampana}`, para que cada campaña tenga lo suyo:
 - `campanas/{id}/mensajes_archivo/{uid}` — 📦 **lo que archivó cada uno** (2026-11-29): `{conv: {clave de la conversación: hora del último mensaje
   al archivarla}, cuando}` (hasta 300). Lo lee y escribe solo su dueño; lo borra él o el GM (al borrar la partida). Sin estas reglas, lo archivado
   queda en el navegador (`localStorage` `msjArchivo:<partida>:<uid>`).
+- 📌 **Reglas del 2026-12-06 (hay que pegarlas)**: `freno` en los tokens (`[col, fila, n]`, el 💢 amago de la caminata, vtt js/157); también en lo que el GM
+  le puede cambiar a un token de jugador. Sin pegarlas, el movimiento se guarda sin él (`caminataGuardar`).
 - 📌 **Reglas del 2026-11-29 (hay que pegarlas)**: `mensajes` delete (quien lo mandó), `mensajes_indice` delete (quien borra lo suyo) y create
   (también para `mensajes_chats`), `mensajes_chats`, `mensajes_archivo` y `tiradas` delete (un 📣 lo borra quien lo mandó). Sin pegarlas, lo de antes
   anda igual (mandar, leer, chats de grupo sin nombre, `/r`) y lo nuevo avisa «faltan pegar las reglas nuevas» (`Mensajes.AVISO_NUEVAS`). Probadas

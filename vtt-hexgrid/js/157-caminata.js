@@ -55,6 +55,36 @@ function caminataCancelar(id){
   const c = caminatas.get(id);
   if(c && c.espera){ caminatas.delete(id); estelas.delete(id); pedirDibujo(); }
 }
+// 💢 El amago en todas las pantallas (dueño, 2026-12-06: «hacé los cambios del amago para todos, aunque haya que cambiar las reglas de Firebase»):
+// el token guarda `freno: [col, fila, n]` (la casilla que seguía y un número nuevo cada vez); js/09, al ver un `n` nuevo, amaga igual
+// (con el camino nuevo, al final de la caminata; sin camino —frenado en el primer paso—, ahí nomás).
+function caminataFrenoDato(t, freno){
+  if(!t || !freno || !Number.isFinite(Number(freno.col))) return null;
+  t.frenoN = 1 + Math.floor(Math.random() * 999998);   // (en este mismo token: así la vuelta de Firebase no lo repite acá)
+  return [Math.round(Number(freno.col)), Math.round(Number(freno.fila)), t.frenoN];
+}
+// Guarda el movimiento; si Firebase todavía no acepta `freno` (las reglas sin pegar), lo guarda igual sin él.
+async function caminataGuardar(doc, datos){
+  try{ await doc.update(datos); }
+  catch(err){
+    if(!datos.freno || err.code !== 'permission-denied') throw err;
+    const {freno, ...sin} = datos;
+    console.warn('💢 El amago no se guardó para las otras pantallas (¿faltan pegar las reglas de Firebase?)');
+    await doc.update(sin);
+  }
+}
+// Frenado en el primer paso (no se movió): solo el amago, para los demás.
+function caminataFrenoPublicar(id, freno){
+  const t = tokens.get(id), fd = caminataFrenoDato(t, freno);
+  if(!fd) return;
+  coleccionTokens().doc(id).update({freno: fd}).catch(err => console.warn('💢 El amago no se guardó para las otras pantallas:', err && err.code));
+}
+// js/09: lo que llegó de Firebase. → la casilla del amago si es nuevo, o null.
+function caminataFrenoRecibido(previo, d){
+  const f = Array.isArray(d.freno) && d.freno.length === 3 ? d.freno.map(v => Math.round(Number(v) || 0)) : null;
+  if(!f || !f[2] || (previo && previo.frenoN === f[2])) return null;
+  return {col: f[0], fila: f[1], n: f[2]};
+}
 // 💢 Sacudidas sueltas (el cepo que se cierra, js/19): tokenId → {t0, dur, amp}.
 const sacudidas = new Map();
 function caminataSacudir(id, dur, amp){

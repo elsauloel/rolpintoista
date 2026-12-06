@@ -1466,7 +1466,9 @@ async function moverToken(id, col, fila, celdas, levita, vista, freno){   // `fr
   // 🕳 Bajo tierra (js/46, 2026-10-27): lo que recorre queda como la estela del túnel, a la vista de todos.
   const conTunel = typeof tunelTrasMover === 'function' ? tunelTrasMover(t, celdas) : null;
   try{
-    await doc.update({...(ruta.length > 2 ? {col, fila, ruta, ...conRot} : {col, fila, ...conRot}), ...(conTunel ? {tunel: conTunel} : {})});
+    const datosMov = {...(ruta.length > 2 ? {col, fila, ruta, ...conRot} : {col, fila, ...conRot}), ...(conTunel ? {tunel: conTunel} : {})};
+    if(ruta.length > 2 && typeof caminataFrenoDato === 'function'){ const fd = caminataFrenoDato(t, freno); if(fd) datosMov.freno = fd; }   // 💢 el amago, para las otras pantallas (js/157)
+    await (typeof caminataGuardar === 'function' ? caminataGuardar(doc, datosMov) : doc.update(datosMov));
     sigiloPublicarAvisos(id);
     percepcionPublicarAvisos(id);
     abrirGiroLibre(id, celdas);

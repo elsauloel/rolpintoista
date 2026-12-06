@@ -12201,7 +12201,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const src = await (await fetch('../vtt-hexgrid/js/157-caminata.js', {cache: 'no-store'})).text();
     let ahora = 1000;
     const f = new Function('performance', 'HEX', 'hexCentro', 'pedirDibujo', 'mapaMenosAnim', 'tokens', 'estelas', 'ESTELA_MS', 'arrastre',
-      src + '\nreturn {caminataEmpezar, caminataAnticipar, caminataCancelar, caminataPosToken, caminataDesde, cepoEmpezar, caminatas, FRENO_MS, CAMINA_PASO_MS, CEPO_MS};');
+      src + '\nreturn {caminataEmpezar, caminataAnticipar, caminataCancelar, caminataPosToken, caminataDesde, cepoEmpezar, caminatas, FRENO_MS, CAMINA_PASO_MS, CEPO_MS, caminataFrenoDato, caminataFrenoRecibido, caminataGuardar};');
     const tokens = new Map([['a', {col: 0, fila: 0}]]), estelas = new Map();
     const c = f({now: () => ahora}, 60, (col, fila) => ({x: col * 100, y: fila * 100}), () => {}, () => false, tokens, estelas, 5000, null);
     const ruta = [{col: 0, fila: 0}, {col: 1, fila: 0}, {col: 2, fila: 0}];
@@ -12229,6 +12229,19 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     igual(c.cepoEmpezar('a'), c.CEPO_MS - 500);
     ahora += 9000;
     igual(c.cepoEmpezar('a'), c.CEPO_MS);
+    // 💢 El amago para todos: `freno: [col, fila, n]`; quien lo escribió no lo repite al volver de Firebase, los demás sí (una vez).
+    const yo = {col: 0, fila: 0}, fd = c.caminataFrenoDato(yo, {col: 3, fila: 1});
+    igual([fd[0], fd[1], fd[2] === yo.frenoN, fd[2] > 0], [3, 1, true, true]);
+    igual(c.caminataFrenoRecibido(yo, {freno: fd}), null);
+    igual(c.caminataFrenoRecibido({frenoN: 0}, {freno: fd}), {col: 3, fila: 1, n: fd[2]});
+    igual([c.caminataFrenoDato(yo, null), c.caminataFrenoRecibido({}, {}), c.caminataFrenoRecibido({}, {freno: [1, 2]})], [null, null, null]);
+    // Sin las reglas nuevas pegadas: se guarda igual, sin el amago.
+    const guardados = [];
+    const doc = {update: async x => { if('freno' in x){ const e = new Error('no'); e.code = 'permission-denied'; throw e; } guardados.push(x); }};
+    await c.caminataGuardar(doc, {col: 1, fila: 2, freno: fd});
+    igual(guardados, [{col: 1, fila: 2}]);
+    const src09 = await (await fetch('../vtt-hexgrid/js/09-colocar-y-panel.js', {cache: 'no-store'})).text();
+    cierto(src09.includes('caminataEmpezar(ch.doc.id, celdas, frenoLlega)') && src09.includes('caminataFrenoSolo(ch.doc.id') && src09.includes('rutaJson, frenoN,'));
   });
   prueba('⚔ P266 (js/17): al alejarse de un rival pegado con el anillo activo, primero «si te movés, lo perdés» y recién si confirma la oportunidad', async () => {
     const src17 = await (await fetch('../vtt-hexgrid/js/17-oportunidad.js', {cache: 'no-store'})).text();
@@ -13017,7 +13030,7 @@ grupo('Token suelto paso a paso: iniciativa y vida');
     cierto(/id: 'ini', nombre: 'Iniciativa'/.test(t09) && /id: 'vida', nombre: 'Vida'/.test(t09) && /typeof d\.iniciativa === 'boolean'/.test(t09) && /hpMax: Math\.round\(d\.hpMax\)/.test(t09));
     cierto(/TokensAuto\.sueltoVida\(t\)\) return dueloDanoSuelto/.test(t13) && /function sueltoHooksDuelo/.test(t13) && /sueltoHooksDuelo\(lado\) \|\| zonaGmHooksDuelo/.test(t14));
     cierto(/async function cambiarVidaSuelto/.test(t10) && /TokensAuto\.sueltoRasgos/.test(t10));
-    cierto(/'descripcion', 'iniciativa', 'hp', 'hpMax'\]\)/.test(reglas) && /d\.hp <= d\.hpMax/.test(reglas) && /'townPortal', 'trampaDestino'(, 'relojModo', 'relojDe')?(, 'formaNombre', 'formaDetalle')?\]\)/.test(reglas));
+    cierto(/'descripcion', 'iniciativa', 'hp', 'hpMax'(, 'freno')?\]\)/.test(reglas) && /d\.hp <= d\.hpMax/.test(reglas) && /'townPortal', 'trampaDestino'(, 'relojModo', 'relojDe')?(, 'formaNombre', 'formaDetalle')?\]\)/.test(reglas));
     igual((reglas.match(/hasOnly\(\['nombre', 'descripcion', 'imagen', 'color', 'iniciativa', 'hp', 'hpMax'\]\)/g) || []).length, 2);
   });
   // 📦 (2026-11-25) Sin crítico contra un objeto (P306 b), sin vida no se ataca, y el aviso al romperse (P307 d).

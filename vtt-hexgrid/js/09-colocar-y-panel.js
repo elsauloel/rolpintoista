@@ -157,13 +157,17 @@ function escucharTokens(){
       if(ch.type === 'modified' && previo && (previo.col !== Math.round(num(d.col)) || previo.fila !== Math.round(num(d.fila)))) cerrarGirosLibres(ch.doc.id);   // otro token se movió: acción ajena
       const ruta = Array.isArray(d.ruta) ? d.ruta.map(v => Math.round(num(v))) : [];
       const rutaJson = JSON.stringify(ruta);
+      const frenoLlega = ch.type === 'modified' && previo && typeof caminataFrenoRecibido === 'function' ? caminataFrenoRecibido(previo, d) : null;   // 💢 (js/157)
+      const frenoN = Array.isArray(d.freno) && d.freno.length === 3 ? Math.round(num(d.freno[2])) : 0;
       if(ch.type === 'modified' && ruta.length > 2 && previo && previo.rutaJson !== rutaJson){
         const celdas = [];
         for(let i = 0; i + 1 < ruta.length; i += 2) celdas.push({col: ruta[i], fila: ruta[i + 1]});
         estelas.set(ch.doc.id, {celdas, hasta: Date.now() + ESTELA_MS, camino: typeof caminataEmpezar === 'function' && !mapaMenosAnim()});
-        if(typeof caminataEmpezar === 'function') caminataEmpezar(ch.doc.id, celdas);   // 🚶 lo ven caminar (js/157)
+        if(typeof caminataEmpezar === 'function') caminataEmpezar(ch.doc.id, celdas, frenoLlega);   // 🚶 lo ven caminar (js/157), con el amago si lo frenaron
         if(typeof contarCasilleros === 'function') contarCasilleros(ch.doc.id, celdas.length - 1, true);   // lo que se movió (Contra el que corre, js/35; el Paso fantasma lo guarda quien movió)
       }
+      // 💢 Lo frenaron en el primer paso (no se movió): el amago solo (js/157).
+      else if(frenoLlega && previo.col === Math.round(num(d.col)) && previo.fila === Math.round(num(d.fila)) && typeof caminataFrenoSolo === 'function') caminataFrenoSolo(ch.doc.id, {col: previo.col, fila: previo.fila}, frenoLlega);
       // 👻 Cambió de casilla sin camino nuevo (el Salto, el Dash, un empujón, el Mover libre): corta la cadena de pasos seguidos del Paso fantasma (js/07).
       else if(ch.type === 'modified' && previo && (previo.col !== Math.round(num(d.col)) || previo.fila !== Math.round(num(d.fila))) && typeof pasoFantasmaCortar === 'function') pasoFantasmaCortar(ch.doc.id);
       // 💧 Pasos en el agua (js/50): las ondas por donde pasó (con ruta, el camino; si no, la casilla nueva).
@@ -179,7 +183,7 @@ function escucharTokens(){
         const idRoto = ch.doc.id; setTimeout(() => sueltoRotoAviso(idRoto), 0);
       }
       tokens.set(ch.doc.id, {
-        rutaJson,
+        rutaJson, frenoN,
         nombre: String(d.nombre || '?'),
         color: d.color,
         tipo: d.tipo === 'creep' ? 'creep' : 'pj',

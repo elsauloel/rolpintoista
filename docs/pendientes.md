@@ -821,6 +821,7 @@
 > Una de las **tres listas** (dueño, 2026-11-24): desarrollo → `cola-de-pruebas.md`; compu → acá; diseño → `lista-de-diseno.md`.
 > **Orden (dueño, 2026-11-24): de lo más corto / simple a lo más largo**, para ir de menos a más. Lo hecho (✅), abajo de todo.
 
+- [ ] **📌 Pegar las reglas de Firestore (2026-12-06, `freno` en los tokens)**: el 💢 amago de la caminata (vtt js/157) para todas las pantallas. Sin pegarlas, el movimiento se guarda igual y el amago lo ve solo quien mueve. Después: mover un token que frene un ataque de oportunidad y mirarlo desde otra pantalla (amaga, vuelve y tiembla).
 - [ ] **🎲 Arma elemental con 2d6, en una sesión real** (2026-12-05, para Vicente): en su ficha, ✏ la habilidad → paso «Ejecución» → «🎲 Daño que
   suma cada golpe con el arma encantada» → 2d6 → Guardar; después usarla y pegar con el arma: el duelo y la Mesa tienen que decir +2d6. (Probado con
   pruebas automáticas y con clics hasta el campo; falta verla en una partida.)

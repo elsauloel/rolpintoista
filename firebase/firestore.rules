@@ -684,7 +684,7 @@ service cloud.firestore {
       // campo) y sacar cualquier token. fichaId (opcional): la ficha (pj) o
       // el creep al que está vinculado.
       function tokenValido(d) {
-        return d.keys().hasOnly(['nombre', 'color', 'tipo', 'duenoUid', 'col', 'fila', 'creado', 'fichaId', 'ruta', 'aura', 'barras', 'imagen', 'rotacion', 'oculto', 'revelado', 'bajoTierra', 'tunel', 'pf', 'descripcion', 'iniciativa', 'hp', 'hpMax'])
+        return d.keys().hasOnly(['nombre', 'color', 'tipo', 'duenoUid', 'col', 'fila', 'creado', 'fichaId', 'ruta', 'aura', 'barras', 'imagen', 'rotacion', 'oculto', 'revelado', 'bajoTierra', 'tunel', 'pf', 'descripcion', 'iniciativa', 'hp', 'hpMax', 'freno'])
           // 📦 Token suelto paso a paso (2026-11-23): ¿ocupa lugar en la iniciativa? y su vida (un objeto que se puede atacar), de 0 a hpMax.
           && (!('iniciativa' in d) || d.iniciativa is bool)
           && (!('hpMax' in d) || (d.hpMax is int && d.hpMax >= 1 && d.hpMax <= 9999))
@@ -698,6 +698,8 @@ service cloud.firestore {
           // 🕳 La estela del túnel (2026-10-27, Excavar): [col, fila, col, fila…] de las casillas que recorrió bajo tierra; la ven todos.
           && (!('tunel' in d) || (d.tunel is list && d.tunel.size() <= 200))
           && (!('fichaId' in d) || (d.fichaId is string && d.fichaId.size() <= 64))
+          // 💢 El amago (2026-12-06, mapa js/157): [col, fila, n] = la casilla que seguía cuando algo cortó el movimiento y un número nuevo cada vez.
+          && (!('freno' in d) || (d.freno is list && d.freno.size() <= 3))
           // Ruta del último movimiento, [col, fila, col, fila…], para la estela.
           && (!('ruta' in d) || (d.ruta is list && d.ruta.size() <= 200))
           // Frente del token: 0 (abajo), 60, 120, 180, 240 o 300 grados.
@@ -741,7 +743,7 @@ service cloud.firestore {
             // El GM reasigna el dueño de un PJ, lo lleva a otra casilla
             // (mover libre, sin estela), le cambia el frente o lo oculta.
             || (resource.data.tipo == 'pj' && esGM(c)
-              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['duenoUid', 'col', 'fila', 'ruta', 'rotacion', 'oculto', 'bajoTierra', 'tunel', 'pf']))
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['duenoUid', 'col', 'fila', 'ruta', 'rotacion', 'oculto', 'bajoTierra', 'tunel', 'pf', 'freno']))
             // 🏷 El GM le pone al día el nombre (solo el nombre) a un token de personaje (2026-11-20).
             || (resource.data.tipo == 'pj' && esGM(c)
               && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre']))
@@ -1065,7 +1067,7 @@ service cloud.firestore {
                 && request.resource.data.duenoUid == resource.data.duenoUid)
               || (resource.data.tipo == 'creep' && esGM(c))
               || (resource.data.tipo == 'pj' && esGM(c)
-                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['duenoUid', 'col', 'fila', 'ruta', 'rotacion', 'oculto', 'bajoTierra', 'tunel', 'pf']))
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['duenoUid', 'col', 'fila', 'ruta', 'rotacion', 'oculto', 'bajoTierra', 'tunel', 'pf', 'freno']))
               // 🏷 El GM le pone al día el nombre (solo el nombre) a un token de personaje (2026-11-20).
               || (resource.data.tipo == 'pj' && esGM(c)
                 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre']))

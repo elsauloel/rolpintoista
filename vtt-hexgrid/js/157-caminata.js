@@ -48,3 +48,11 @@ function caminataSombra(z){
   ctx.setLineDash([6 / z, 4 / z]); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 / z; ctx.stroke();
   ctx.restore();
 }
+// ⏳ Lo que pasa al llegar (dueño, 2026-12-06: «que la trampa solo se dispare visualmente cuando el token ocupa el hexágono que la activa, para
+// tener la sensación de iba caminando lo más bien y de pronto caí en una trampa»): las trampas, las zonas de la casilla de llegada, la
+// oportunidad y sus avisos esperan a que el token termine de caminar. → una promesa que se cumple al llegar (enseguida si no camina).
+function caminataEspera(id){
+  const c = caminatas.get(id);
+  if(!c) return Promise.resolve();
+  return new Promise(ok => setTimeout(ok, Math.max(0, c.fin - performance.now()) + 60));
+}

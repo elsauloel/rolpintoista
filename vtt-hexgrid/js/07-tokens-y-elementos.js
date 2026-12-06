@@ -1433,7 +1433,8 @@ window.mapaCasillerosUltimoTurno = id => {
   const jugo = i >= 0 && ((iniciativa.actuaron || []).includes(id) || i < num(iniciativa.turno));
   return (casillerosRonda.get(id) || {})[jugo ? r : rondaAnterior(r)] || 0;
 };
-async function moverToken(id, col, fila, celdas, levita){
+// `vista` (🚶 js/157): la línea que se sigue viendo mientras camina (todo lo que se marcó, aunque una trampa lo corte antes)
+async function moverToken(id, col, fila, celdas, levita, vista){
   if(celdas && celdas.length > 1) embestidaRutas.set(id, {clave: `${id}@${Math.round(num(mantenimientoNumero))}`, celdas: celdas.map(c => ({col: c.col, fila: c.fila}))});
   if(celdas && celdas.length > 1) contarCasilleros(id, celdas.length - 1);
   const t = tokens.get(id);
@@ -1444,7 +1445,7 @@ async function moverToken(id, col, fila, celdas, levita){
   const ruta = (celdas || []).slice(-RUTA_MAX_CELDAS).flatMap(c => [c.col, c.fila]);
   if(celdas && celdas.length > 1){
     t.rutaJson = JSON.stringify(ruta);
-    estelas.set(id, {celdas: celdas.slice(), hasta: Date.now() + ESTELA_MS, camino: typeof caminataEmpezar === 'function' && !mapaMenosAnim()});
+    estelas.set(id, {celdas: (vista && vista.length > celdas.length && !mapaMenosAnim() ? vista : celdas).slice(), hasta: Date.now() + ESTELA_MS, camino: typeof caminataEmpezar === 'function' && !mapaMenosAnim()});
     if(typeof caminataEmpezar === 'function') caminataEmpezar(id, celdas);   // 🚶 camina el recorrido (js/157)
   }
   if(typeof aguaPasos === 'function') aguaPasos(id, celdas && celdas.length > 1 ? celdas : [{col, fila}]);   // 💧 ondas en el agua (js/50)
@@ -1469,6 +1470,7 @@ async function moverToken(id, col, fila, celdas, levita){
     sigiloPublicarAvisos(id);
     percepcionPublicarAvisos(id);
     abrirGiroLibre(id, celdas);
+    if(typeof caminataEspera === 'function') await caminataEspera(id);   // 🚶 lo de la casilla de llegada, recién cuando llega (js/157)
     zonaRevisarEntrada(id, celdas, num(levita));   // las zonas del piso no tocan lo levitado; las del aire, sí (2026-10-07)
     if(typeof aceleradorRevisar === 'function') aceleradorRevisar(id, celdas);   // ⏩ (js/40)
     if(typeof townPortalRevisar === 'function') townPortalRevisar(id, celdas);   // 🌀 (js/84)

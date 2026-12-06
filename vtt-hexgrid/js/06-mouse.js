@@ -689,14 +689,15 @@ function rutaSoltada(a, t){
       if(a.ruta.length === 1){ visibles.delete(a.id); oportunidadTrasAvisoQuieto(a.id); }
     }
     if(indice >= 0){
+      if(corteTrampa && corteTrampa.tipo === 'pisa') a.rutaVista = a.ruta.slice();   // 🚶 la línea sigue entera hasta que cae (js/157): no delata la trampa
       a.ruta = a.ruta.slice(0, indice + 1);
       const fc = a.ruta[a.ruta.length - 1], pc = hexCentro(fc.col, fc.fila);
       a.x = pc.x; a.y = pc.y;
       if(corteSigilo && corteSigilo.tipo === 'percibe') percepcionSigiloPendiente = {tokenId: a.id, ocultoId: corteSigilo.ocultoId, celda: fc};   // P145: se resuelve al llegar (js/16)
       else if(corteSigilo) toast(`🕶 Viste a ${corteSigilo.ocultos.map(o => o.nombre).join(', ')}: el movimiento se corta acá y pierde el sigilo`);
       else{
-        trampaPendiente = {tokenId: a.id, tipo: corteTrampa.tipo, id: corteTrampa.id, el: corteTrampa.el, celda: a.ruta[a.ruta.length - 1], desde: a.ruta[a.ruta.length - 2]};
-        if(corteTrampa.tipo === 'pisa') toast('⚠ Pisaste algo: el movimiento se corta acá');   // 'cerca': lo dice el cartelito, sin nombrar la trampa (P145)
+        trampaPendiente = {tokenId: a.id, tipo: corteTrampa.tipo, id: corteTrampa.id, el: corteTrampa.el, celda: a.ruta[a.ruta.length - 1], desde: a.ruta[a.ruta.length - 2], ...(corteTrampa.tipo === 'pisa' ? {avisoPisa: true} : {})};
+        // ('pisa': el «⚠ Pisaste algo» lo dice trampaResolver al llegar, js/157; 'cerca': lo dice el cartelito, sin nombrar la trampa, P145)
       }
     }
   }
@@ -720,8 +721,7 @@ function rutaSoltada(a, t){
       a.ruta.length = k + 1;
       const fc = a.ruta[k], pc = hexCentro(fc.col, fc.fila);
       a.x = pc.x; a.y = pc.y;
-      a.avisoFin = '🌿 La enredadera lo frena: queda en la primera casilla que pisa';
-      toast(a.avisoFin);
+      a.avisoFin = '🌿 La enredadera lo frena: queda en la primera casilla que pisa';   // (se dice al llegar: el cartel del cobro, o abajo sin cobro)
     }
   }
   const pasos = a.ruta.length - 1;
@@ -777,7 +777,7 @@ function rutaSoltada(a, t){
       if(recargoSob) toast(`⚖ Sobrepeso: el dodge roll cuesta ${fmt(costoTotal)} No2 (${fmt(costoRutaBase)} del movimiento + ${recargoSob} por sobrepeso)`);
       const dodge = dodge0 && !Combatiente.defensaSinNo2(a.costo.disponibles, costoTotal);   // …salvo si ya estaba en negativo (2026-10-23)
       const dodgeRegla = dodge0 && !dodge;   // ⚖ ya en negativo: la regla dice que no; la mesa puede decir «hacerlo igual» (2026-11-03)
-      rutaPendiente = {id: a.id, celdas: a.ruta, pasos, porCasillero: a.costo.porCasillero, ext: a.costo.ext, miedo: a.costo.miedo, quien: a.costo.quien, costo: costoTotal, disponibles: a.costo.disponibles, oportunidad,
+      rutaPendiente = {id: a.id, celdas: a.ruta, pasos, porCasillero: a.costo.porCasillero, ext: a.costo.ext, miedo: a.costo.miedo, quien: a.costo.quien, rutaVista: a.rutaVista, costo: costoTotal, disponibles: a.costo.disponibles, oportunidad,
         gratis: Math.min(pasos, num(a.costo.gratis)), sprint: Math.min(Math.max(0, pasos - num(a.costo.gratis)), num(a.costo.sprint)), lento: num(a.costo.recargo) > 0, dodge, levita: Math.min(pasos, num(a.costo.levita)), avisoFin: a.avisoFin || ''};
       // Solo se pregunta si el movimiento se pasa de los No2 que quedan.
       // ⚖ El dodge roll de un área (dueño, 2026-11-14): con los No2 ya en negativo no hay dodge roll — no se mueve y se queda en el área (sin «Hacerlo igual»).
@@ -799,13 +799,17 @@ function rutaSoltada(a, t){
       else if(costoTotal > Math.max(0, a.costo.disponibles) && !dodge) mostrarConfirmacionRuta();
       else confirmarRuta();
     }else{
-      const fin = a.ruta[pasos];
-      moverToken(a.id, fin.col, fin.fila, a.ruta);
-      if(trampaPendiente) trampaResolver();
-      if(percepcionSigiloPendiente) percepcionSigiloResolver();
-      if(oportunidadPendiente && oportunidadPendiente.tokenId === a.id) oportunidadResolver();
-      oportunidadPublicarAvisos(t, oportunidad);
-      oportunidadSecretasPublicar(a.id);   // 🥷 (js/17)
+      const fin = a.ruta[pasos], avisoFin = a.avisoFin;
+      moverToken(a.id, fin.col, fin.fila, a.ruta, 0, a.rutaVista);
+      // 🚶 Lo de la casilla de llegada, recién cuando el token termina de caminar (js/157).
+      (typeof caminataEspera === 'function' ? caminataEspera(a.id) : Promise.resolve()).then(() => {
+        if(avisoFin && avisoFin.startsWith('🌿')) toast(avisoFin);
+        if(trampaPendiente) trampaResolver();
+        if(percepcionSigiloPendiente) percepcionSigiloResolver();
+        if(oportunidadPendiente && oportunidadPendiente.tokenId === a.id) oportunidadResolver();
+        oportunidadPublicarAvisos(t, oportunidad);
+        oportunidadSecretasPublicar(a.id);   // 🥷 (js/17)
+      });
     }
   }
 }

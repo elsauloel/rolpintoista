@@ -3421,6 +3421,7 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   el número tiene un tamaño mínimo en pantalla (con la cámara lejos se sigue leyendo); y la cámara espera 3 s antes de volver al cerrarse un
   duelo (`DC_VOLVER_MS`): en una cascada (Remolino, Barrido) va de un duelo al siguiente sin alejarse entre medio.
 - **🚶 El token camina su recorrido** (2026-12-06, dueño; `js/157-caminata.js`): al arrastrar con recorrido, el token se queda en su casilla y al mouse lo
+  - **La trampa cae al llegar** (dueño, 2026-12-06): con una trampa en el camino, la línea con numeritos se sigue viendo entera (`rutaVista`, js/06 → `moverToken(..., vista)`), el token camina hasta la casilla de la trampa y recién ahí se corta todo; `caminataEspera(id)` (js/157) hace que `moverToken` espere el fin de la caminata antes de `zonaRevisarEntrada` y de `trampaResolver`, que dice el «⚠ Pisaste algo» (`avisoPisa` en `trampaPendiente`). Igual el «🌿 La enredadera lo frena»: aparece al llegar.
   sigue una sombra (`caminataSombra`); al soltar (o al confirmar el cobro) camina casilla por casilla (`caminataEmpezar`, desde `moverToken` js/07 y, en las
   otras pantallas, desde el cambio con `ruta`, js/09), y la estela con los números se borra detrás de él (js/05 `dibujarEstela(…, desde, tokPos)`,
   `caminataDesde`). La posición la pone `calcularDisposicion` (`caminataPosToken`). Con «Menos animaciones», salta como antes.

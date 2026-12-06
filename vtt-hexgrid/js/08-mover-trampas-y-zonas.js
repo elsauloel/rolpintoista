@@ -1435,6 +1435,7 @@ async function trampaResolver(){
     return;
   }
   if(p.tipo === 'pisa'){
+    if(p.avisoPisa) toast('⚠ Pisaste algo: el movimiento se corta acá');   // 🚶 (js/157) recién al llegar a la casilla, no al soltar
     // Reflejos de mangosta (2026-10-06, P164): antes de que se dispare, la apuesta de tirarse (js/23). Después, la trampa alcanza a quien quede adentro.
     const celda0 = p.celda || {col: t.col, fila: t.fila};
     let esquive = null;
@@ -1613,7 +1614,7 @@ async function confirmarRuta(){
     marcarMovido(p.id);   // ya se movió en este turno (Lento, Pasos de baile)
     rutaPendiente = null;
     const fin = p.celdas[p.celdas.length - 1];
-    await moverToken(p.id, fin.col, fin.fila, p.celdas, num(p.levita));
+    await moverToken(p.id, fin.col, fin.fila, p.celdas, num(p.levita), p.rutaVista);   // (🚶 vuelve cuando el token terminó de caminar: js/157)
     if(trampaPendiente && trampaPendiente.tokenId === p.id) trampaResolver();
     if(percepcionSigiloPendiente && percepcionSigiloPendiente.tokenId === p.id) percepcionSigiloResolver();   // P145 (js/16)
     if(oportunidadPendiente && oportunidadPendiente.tokenId === p.id) oportunidadResolver();   // ataque de oportunidad (js/17)

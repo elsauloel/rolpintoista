@@ -153,10 +153,73 @@ function mosqPintar(xs, ys, vxs, vys, fases, N, z, alfa, ahora, parte){   // par
   }
   ctx.restore();
 }
+/* ---------- 🦟 La Nube como invocación (2026-12-06, dueño: «no se traslada, no se blinkea de spot a spot, sino que se va a ir moviendo como cualquier
+   otro token») ----------
+   La habilidad (comun/skills-clase.js `summoner-nube-mosquitos`) invoca un token propio (vida, No2, Agilidad) y, al aparecer, `mosqZonaPoner` arma su
+   zona: una flor con el duelo de las zonas (js/112: el Especial del summoner —lo tira él cada vez, `tiraSuya`— contra la Constitución; si no
+   resiste, la diferencia como daño), que late al empezar el turno del summoner (`alEmpezar`, P432) y no toca a sus aliados. `nube` en su zonaEstado
+   = el ref de la invocación: así la zona sabe de qué token es.
+   - Se mueve: el token camina como cualquiera (js/157) y la bandada lo sigue paso a paso (`mosqBase`: el centro de la flor es donde se dibuja el
+     token); al terminar, quien lo movió corre la zona a la casilla nueva (`mosqZonaSeguir`, desde js/07 moverToken).
+   - Se va (la matan, la desinvocan): se borra su zona (`mosqZonaHuerfana`, desde js/09) y la bandada se dispersa (js/149). */
+const MOSQ_TURNOS = 99;   // la zona dura lo que dure la Nube (las reglas: hasta 99 turnos; se borra cuando se va el token)
+function mosqRefDe(el){ try{ return String((JSON.parse(el.zonaEstado || '{}') || {}).nube || ''); }catch(err){ return ''; } }
+function mosqTokenDe(el){
+  const ref = mosqRefDe(el);
+  if(!ref) return null;
+  for(const [id, t] of tokens) if(t.fichaId === ref) return id;
+  return null;
+}
+function mosqZonaDe(ref){
+  let z = null;
+  elementos.forEach(el => { if(!z && el && el.zona && esMosquitos(el) && mosqRefDe(el) === ref) z = el; });
+  return z;
+}
+// 🦟 La Nube no ocupa lugar (dueño, 2026-12-06: «algo intermedio entre un token y una zona»): puede quedar encima de otros y los otros encima de
+// ella; pasa entre los rivales y no da ni recibe ataques de oportunidad. Sí se la puede golpear (no es etérea) y la frenan Sólidos y paredes.
+function nubeSinLugar(t){ const v = t && vinculo(t); return !!(t && t.fichaId && ((v && v.resumen && v.resumen.anim === 'mosquitos') || mosqZonaDe(String(t.fichaId)))); }   // (su resumen la nombra: js/154 igual)
+// La invocación recién puesta (js/13 invocacionDeHabilidad): su zona, o la corre si ya tenía (la volvieron a invocar).
+function mosqZonaPoner(msg, h){
+  const ya = mosqZonaDe(String(msg.ref || ''));
+  if(ya){ mosqZonaSeguir(null, h.col, h.fila, ya); return; }
+  crearElementoZona(h, {
+    radio: 1, turnos: MOSQ_TURNOS, nombre: 'Nube de mosquitos', color: '#4A4436', alfa: 0, aviso: '🦟 La Nube de mosquitos se queda hasta que la maten',
+    casteadorRef: msg.fichaId || '', casteadorTipo: 'pj',
+    estado: {duelo: true, alEmpezar: true, tiraSuya: true, nube: String(msg.ref || '').slice(0, 90)},
+    resistStat: 'con', tiraStat: 'dmgesp', tiraValor: 0, danoDif: true, danoTipo: 'físico', directo: true, inmediata: true, altura: 'ambos',
+    alCrear: id => { if(typeof zonaDueloAlCrear === 'function') zonaDueloAlCrear(id); },
+  });
+}
+// Quien movió la Nube (js/07 moverToken, ya guardado el movimiento): la zona va a la casilla nueva.
+async function mosqZonaSeguir(tokenId, col, fila, zona){
+  const t = tokenId ? tokens.get(tokenId) : null;
+  const el = zona || (t && t.fichaId ? mosqZonaDe(t.fichaId) : null);
+  if(!el || !el.origen || (el.origen.col === col && el.origen.fila === fila)) return;
+  const antes = {...el.origen};
+  el.origen = {col, fila}; pedirDibujo();
+  try{ await coleccionElementos().doc(el.id).update({origen: {col, fila}}); }
+  catch(err){ el.origen = antes; console.error('🦟 La zona de la Nube no pudo seguirla:', err); toast('🦟 La zona de la Nube de mosquitos no se pudo mover: moverla a mano'); }
+}
+// Se fue el token (js/09): su zona también (la borra quien la puso o el GM).
+function mosqZonaHuerfana(fichaId){
+  const el = fichaId && mosqZonaDe(String(fichaId));
+  if(!el || !(soyGM || el.duenoUid === fbUsuario.uid)) return;
+  setTimeout(() => {   // (que no sea un token que se rehízo: si volvió, se queda)
+    if([...tokens.values()].some(t => t.fichaId === fichaId) || !elementos.has(el.id)) return;
+    coleccionElementos().doc(el.id).delete().catch(err => console.error('🦟 No se pudo borrar la zona de la Nube:', err));
+  }, 1500);
+}
+// El centro de la bandada: donde se dibuja su token (caminando, js/157), con sus casillas alrededor.
+function mosqBase(el, ps){
+  const tid = mosqTokenDe(el), t = tid && tokens.get(tid);
+  if(!t || !el.origen) return {ps, camina: false};
+  const vt = typeof caminataPosToken === 'function' ? caminataPosToken(tid) : null, b = vt || hexCentro(t.col, t.fila), o = hexCentro(el.origen.col, el.origen.fila);
+  return {ps: ps.map(p => ({x: p.x - o.x + b.x, y: p.y - o.y + b.y})), camina: !!vt || t.col !== el.origen.col || t.fila !== el.origen.fila};
+}
 function mosquitosSuperficie(el, celdas, z){
   const id = el.id || el._id || '';
   if(!id || !celdas.length) return {anima: false, sinBorde: true};
-  const ps = mosqCentros(celdas);
+  const mb = mosqBase(el, mosqCentros(celdas)), ps = mb.ps;
   const cx = ps.reduce((s, p) => s + p.x, 0) / ps.length, cy = ps.reduce((s, p) => s + p.y, 0) / ps.length;
   const radio = Math.max(HEX, ...ps.map(p => Math.hypot(p.x - cx, p.y - cy)));
   const ahora = performance.now();
@@ -168,8 +231,11 @@ function mosquitosSuperficie(el, celdas, z){
     mosqNubes.set(id, n);
   }
   n.ultimo = el;
+  // 🦟 La Nube camina (js/157): la bandada va con ella, corrida entera lo que se corrió el centro (sin quedarse atrás); adentro sigue con lo suyo.
+  if(n.bx !== undefined && (cx !== n.bx || cy !== n.by)){ const dx = cx - n.bx, dy = cy - n.by; for(let i = 0; i < MOSQ_N; i++){ n.x[i] += dx; n.y[i] += dy; } }
+  n.bx = cx; n.by = cy;
   // ⬡ La línea punteada de sus casillas, como las demás zonas (dueño, 2026-12-06: «para entender exactamente dónde afecta»)
-  if(typeof casillasPunteado === 'function') casillasPunteado(celdas, z, Math.max(0.85, Math.min(1.35, Math.sqrt(z))), '#c8b88e');
+  if(typeof casillasPunteado === 'function' && !mb.camina) casillasPunteado(celdas, z, Math.max(0.85, Math.min(1.35, Math.sqrt(z))), '#c8b88e');
   if(zonaQuieta()){   // con «Menos animaciones»: quieta, repartida en la flor
     mosqPintar(n.x, n.y, n.vx, n.vy, n.fase, MOSQ_N, z, 1, 0, 'piso');
     mosqEncima.push({n, z, t: 0});

@@ -98,6 +98,9 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     (tiene vida), con fuego o con viento. Del diagrama queda además el −1 al PdG de los rivales que están adentro (a confirmar).
     **Cerrado (dueño, 2026-12-06):** el daño es **la diferencia entre las tiradas** (Ef.Esp del summoner contra Constitución del rival); **se mueve**:
     avanza con sus No2 y la nube va con ella; **baja en 1 el PdG** de los rivales adentro: es una zona, pero móvil.
+    **No ocupa lugar** (dueño, 2026-12-06: «algo intermedio entre un token y una zona»): puede quedar encima de otros y otros encima de ella,
+    pasa entre los rivales sin ataques de oportunidad. ✅ Programada la etapa 1 (invocarla, moverla caminando con la bandada, no ocupa lugar, el
+    duelo al empezar el turno). Falta: el −1 al PdG adentro y que la rompan el fuego o el viento (hoy ✋ a mano).
     **Animación** (dueño, 2026-12-06: «una especie de nube que cambia de forma»; referencia: las bandadas de golondrinas / estorninos, las
     *murmuraciones*). Propuesta de Claude: cientos de puntitos oscuros que se mueven como una bandada (cada uno sigue a sus ~7 vecinos más cercanos:
     no se amontona, va hacia donde van los otros y se acerca al grupo — las reglas «boids» de Reynolds), atados a la flor por una fuerza suave, así la

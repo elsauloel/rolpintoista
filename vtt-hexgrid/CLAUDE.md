@@ -3392,6 +3392,14 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   (cambia `origen`), la masa sigue sola. `mosquitosPicar(elId, tokenId)` = el puño sobre un token (se le tiran encima, lo rodean y se abren; hoy no lo
   llama nadie: será al empezar el turno del summoner). Lleva la línea punteada de sus casillas (`casillasPunteado`, dueño, 2026-12-06). Al irse (js/149, tipo 'mosquitos'): `mosquitosSeVaPreparar/SeVaDibujar` la dispersan. Con
   «Menos animaciones», quieta. Videos en «Prueba · General».
+- **🦟 La Nube de mosquitos, la habilidad (etapa 1, 2026-12-06)**: una invocación (`comun/skills-clase.js` `summoner-nube-mosquitos`, `anim:
+  'mosquitos'`) con su zona de flor pegada. js/13 `invocacionDeHabilidad` → js/152 `mosqZonaPoner` crea la zona (duelo al empezar el turno del
+  summoner: Ef.Esp contra Constitución, daño = la diferencia, físico directo; `zonaEstado.nube` = el `fichaId` del token; 99 turnos, sin ⏳: dura
+  lo que la Nube). Al mover el token (js/07 `moverToken`) `mosqZonaSeguir` le corre el `origen`; mientras camina (js/157), `mosqBase` dibuja la
+  bandada alrededor del token y la corre entera con él. Si se va el token (js/09), `mosqZonaHuerfana` borra la zona. **No ocupa lugar** (dueño:
+  «algo intermedio entre un token y una zona»): `nubeSinLugar(t)` (js/06 `nubeLibre`) → no tapa ni la tapan, puede terminar encima de otro y
+  otro encima de ella, ni da ni recibe ataques de oportunidad (js/17). **No es etérea**: se la puede golpear, y la frenan Sólidos y paredes.
+  Falta (etapa 2): el −1 al PdG adentro, que la rompan fuego o viento.
 - **🌱 La Raíz Tentacular del Summoner: el dibujo** (2026-12-06, dueño; más grande y más grueso el mismo día, «definitivamente lo quiero más grande y más grueso»; `js/153-raiz-tentacular.js`, solo el dibujo y solo local: la habilidad está en
   `docs/lista-de-diseno.md`). `raizAtaca(tokenId)`: el piso se raja al costado de abajo a la izquierda de la casilla, brota el tentáculo ondulando, se
   arquea hacia atrás, le da un latigazo al token (destello y aro de polvo) y se mete. `raizAtrapa(tokenId)`: brota y se enrosca en espiral (2,4 vueltas,

@@ -779,8 +779,9 @@ function dibujarLienzo(){
     if(sv){ elemSeVaTerminar(sv, z); return; }
     // ⏳ El relojito con los turnos que le quedan (2026-11-28): se junta acá —así vale lo de arriba: solo lo que esta pantalla ve— y se dibuja
     // después de los tokens y las nubes (relojesDibujar), sobre un vértice de la zona sin token (P384).
-    // Sin contador, «⏳ –» solo para quien lo puede configurar (el GM y quien lo puso; 2026-11-28): tocándolo se le pone.
-    if(id !== ID_BORRADOR && mantenimientoNumero !== null && celdas.length && (el.venceMant !== null && el.venceMant !== undefined || (ZonaDetalle.relojSinPuede(el) && puedeManipularElemento(el)))) relojes.push([id, el, celdas]);
+    // Sin contador, «⏳ –» solo para quien lo puede configurar (el GM y quien lo puso; 2026-11-28): tocándolo se le pone. (🦟 La de la Nube de
+    // mosquitos, sin reloj: dura lo que dure la Nube, js/152.)
+    if(id !== ID_BORRADOR && mantenimientoNumero !== null && celdas.length && !(typeof mosqRefDe === 'function' && el.zona && mosqRefDe(el)) && (el.venceMant !== null && el.venceMant !== undefined || (ZonaDetalle.relojSinPuede(el) && puedeManipularElemento(el)))) relojes.push([id, el, celdas]);
     if(id === ID_BORRADOR){
       // Todavía no está creado: contorno blanco punteado.
       ctx.setLineDash([6 / z, 5 / z]);

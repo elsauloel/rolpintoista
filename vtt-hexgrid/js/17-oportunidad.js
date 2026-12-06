@@ -69,11 +69,11 @@ function oportunidadCorte(t, id, ruta){
   if(modoMapa !== 'combate') return null;
   const dop = typeof dodgeOporDe === 'function' ? dodgeOporDe(id) : null;   // 🏃 el dodge roll: no a quien lo originó (js/13, 2026-11-14)
   if(dop && dop.todos) return null;   // 💨 un movimiento libre (Hit and run…): a nadie   // en modo narrativo no hay ataques de oportunidad: se mueve sin frenar
-  if(!t || t.oculto || t.bajoTierra || etereoDe(t) || !ruta || ruta.length < 2) return null;   // (🥷 escondido: por rival, abajo)
+  if(!t || t.oculto || t.bajoTierra || etereoDe(t) || nubeLibre(t) || !ruta || ruta.length < 2) return null;   // (🦟 la Nube tampoco) (🥷 escondido: por rival, abajo)
   if(typeof tokenFueraDeCombate === 'function' && tokenFueraDeCombate(id)) return null;   // 💀 en 0 de vida no da oportunidad (lo arrastren o se mueva; dueño, 2026-11-14)   // (👁 etéreo: tampoco)   // 🕳 por abajo de la tierra no da oportunidad
   const rivales = new Set(rivalesDe(t));
   oportunidadSecretas = [];
-  const ids = [...tokens.entries()].filter(([rid, r]) => rivales.has(r) && !(dop && dop.excluir && rid === dop.excluir) && !r.bajoTierra && !etereoDe(r) && !(typeof tokenFueraDeCombate === 'function' && tokenFueraDeCombate(rid)) && !oporEscondidoPara(t, r) && oporPuede(r)).map(([rid, r]) => ({rid, r, usada: oporUsada(id, rid), escondido: !oporRivalVisible(r)}));
+  const ids = [...tokens.entries()].filter(([rid, r]) => rivales.has(r) && !(dop && dop.excluir && rid === dop.excluir) && !r.bajoTierra && !etereoDe(r) && !nubeLibre(r) && !(typeof tokenFueraDeCombate === 'function' && tokenFueraDeCombate(rid)) && !oporEscondidoPara(t, r) && oporPuede(r)).map(([rid, r]) => ({rid, r, usada: oporUsada(id, rid), escondido: !oporRivalVisible(r)}));
   const vig = typeof vigilantesDe === 'function' ? vigilantesDe(t).filter(o => !oportunidadUsadas.has(vigClave(id, o.rid)) && !oporEscondidoPara(t, o.r)) : [];   // 👁 Vigilancia (js/58)
   if(!ids.length && !vig.length) return null;
   for(let i = 1; i < ruta.length; i++){
@@ -103,11 +103,11 @@ function oportunidadCorte(t, id, ruta){
 function oporNegadaAvisar(t, id, ruta, motivo, excluir, solo){   // `solo`: el único rival a avisar (el dodge roll: a quien lo originó, 2026-11-14)
   try{
     if(modoMapa !== 'combate' || !t || !Array.isArray(ruta) || ruta.length < 2) return [];
-    if(t.oculto || t.bajoTierra || etereoDe(t)) return [];   // ahí tampoco había oportunidad (🥷 escondido: por rival, abajo)
+    if(t.oculto || t.bajoTierra || etereoDe(t) || nubeLibre(t)) return [];   // ahí tampoco había oportunidad (🥷 escondido: por rival, abajo)
     if(typeof tokenFueraDeCombate === 'function' && tokenFueraDeCombate(id)) return [];   // 💀 en 0 de vida tampoco
     const rivales = new Set(rivalesDe(t)), negados = [];
     for(const [rid, r] of tokens){
-      if(rid === id || rid === excluir || (solo && rid !== solo) || !rivales.has(r) || r.oculto || r.bajoTierra || etereoDe(r) || (typeof tokenFueraDeCombate === 'function' && tokenFueraDeCombate(rid)) || !oporRivalVisible(r) || oporEscondidoPara(t, r) || !oporPuede(r)) continue;
+      if(rid === id || rid === excluir || (solo && rid !== solo) || !rivales.has(r) || r.oculto || r.bajoTierra || etereoDe(r) || nubeLibre(r) || (typeof tokenFueraDeCombate === 'function' && tokenFueraDeCombate(rid)) || !oporRivalVisible(r) || oporEscondidoPara(t, r) || !oporPuede(r)) continue;
       if(oportunidadUsadas.has(oporClave(id, rid))) continue;   // ya se le ofreció por esta misma salida y siguen pegados (no es un tope por ronda: el único límite son los No2)
       const c = {col: r.col, fila: r.fila};
       if(ruta.some((b, i) => i > 0 && distanciaHex(ruta[i - 1], c) === 1 && distanciaHex(b, c) !== 1)) negados.push([rid, r]);

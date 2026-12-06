@@ -555,7 +555,7 @@ async function crearElementoZona(centro, cfg){
       toast(`Ojo: faltan publicar las reglas (${sinReglas})`);
       }
     }
-    toast(`🌫 ${cfg.nombre || 'Zona'} colocada: dura ${n} turno${n === 1 ? '' : 's'}`);
+    toast(cfg.aviso || `🌫 ${cfg.nombre || 'Zona'} colocada: dura ${n} turno${n === 1 ? '' : 's'}`);   // (cfg.aviso: la Nube de mosquitos, js/152)
     if(nueva && typeof cfg.alCrear === 'function') try{ cfg.alCrear(nueva.id, {...datos}); }catch(err){ console.error('Zona: alCrear', err); }   // 💨 los Pedos Tóxicos (js/112)
     return true;
   }catch(err){
@@ -883,6 +883,7 @@ function invocacionDeHabilidad(msg){
       tokens.forEach((t, k) => { if(t.fichaId === msg.ref) id = k; });
       if(id) await coleccionTokens().doc(id).update({col: h.col, fila: h.fila, ruta: firebase.firestore.FieldValue.delete()});
       else await crearToken({nombre, color: /^#[0-9a-fA-F]{6}$/.test(msg.color || '') ? msg.color : '#9B7BD4', tipo: 'pj', fichaId: msg.ref, col: h.col, fila: h.fila});
+      if(msg.anim === 'mosquitos' && typeof mosqZonaPoner === 'function') mosqZonaPoner(msg, h);   // 🦟 la zona de la flor, pegada a la Nube (js/152)
       momentoAbrir({tipo: 'invocacion', icono: '🔮', titulo: `${msg.quien || 'Alguien'} invocó a ${nombre}`,
         resultado: `con «${msg.habilidad || 'una habilidad'}»${num(msg.turnos) ? ` · dura ${fmt(num(msg.turnos))} turnos` : ''}`, estado: 'listo',
         ...(msg.anim ? {datos: {ref: msg.ref, anim: String(msg.anim).slice(0, 20)}} : {})});   // 🪂 su dibujo al aparecer (el Duende aguatero: js/154)

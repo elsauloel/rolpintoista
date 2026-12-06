@@ -147,6 +147,7 @@ function escucharTokens(){
         const ido = tokens.get(ch.doc.id);
         if(escucharTokens.listo && soyGM && mapaDeEsteListener === mapaMostrado && ido && String(ido.fichaId || '').includes(SEP_INVOCACION) && typeof temporalFueraDelOrden === 'function'
           && typeof iniciativa !== 'undefined' && iniciativa.orden.some(o => o.id === ch.doc.id)) setTimeout(() => temporalFueraDelOrden(ch.doc.id), 0);
+        if(ido && typeof mosqZonaHuerfana === 'function') mosqZonaHuerfana(ido.fichaId);   // 🦟 se fue la Nube de mosquitos: su zona también (js/152)
         tokens.delete(ch.doc.id); visibles.delete(ch.doc.id);
         if(seleccion === ch.doc.id) seleccion = null;
         return;

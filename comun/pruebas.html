@@ -130,7 +130,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261205dado"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261202copias"></script>
-<script src="skills-clase.js?v=enr2"></script>
+<script src="skills-clase.js?v=nube1"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -12196,6 +12196,16 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const movido = await mundo({ini: {...ini, movidos: {biz: [2]}}, tokens}), r1 = await mundo({ini: {...ini, ronda: 1}, tokens}), narr = await mundo({ini, tokens, modo: 'narrativo'}), dodge = await mundo({ini, tokens, dodge: true});
     igual([await movido.quietoAvisoAntes('biz'), await r1.quietoAvisoAntes('biz'), await narr.quietoAvisoAntes('biz'), await dodge.quietoAvisoAntes('biz')], [true, true, true, true]);
     igual([movido.preguntas.length, r1.preguntas.length, narr.preguntas.length, dodge.preguntas.length], [0, 0, 0, 0]);
+  });
+  prueba('🦟 La Nube de mosquitos no ocupa lugar (js/152 nubeSinLugar, 2026-12-06): ni tapa, ni frena el final, ni da o recibe oportunidad; su zona la sigue', async () => {
+    const txt = async f => (await fetch('../vtt-hexgrid/js/' + f, {cache: 'no-store'})).text();
+    const [m, mo, op, tk, sk] = await Promise.all([txt('152-mosquitos.js'), txt('06-mouse.js'), txt('17-oportunidad.js'), txt('07-tokens-y-elementos.js'), (await fetch('skills-clase.js', {cache: 'no-store'})).text()]);
+    cierto(/function nubeSinLugar\(t\)\{.*resumen\.anim === 'mosquitos'\) \|\| mosqZonaDe\(/.test(m));
+    cierto(/vuelaToken\(yo\) \|\| nubeLibre\(yo\)\) return s;/.test(mo) && /dueloEsRival\(yo, t\) \|\| nubeLibre\(t\)\) return;/.test(mo));   // no tapa ni la tapan
+    cierto(/!etereoDe\(t\) && !nubeLibre\(t\)\)\{/.test(mo) && /tid !== a\.id && x && !nubeLibre\(x\) &&/.test(mo));   // termina encima y la terminan encima
+    igual((op.match(/nubeLibre\(/g) || []).length, 4);   // ni da ni recibe oportunidad (ni el aviso de negada)
+    cierto(/mosqZonaSeguir\(id, col, fila\)/.test(tk));
+    cierto(/"id": "summoner-nube-mosquitos"/.test(sk) && /"anim": ?"mosquitos"/.test(sk));
   });
   prueba('🚶 La caminata (js/157, 2026-12-06): amaga hacia la casilla que seguía y tiembla, espera el cobro en la última casilla y el cepo no se repite', async () => {
     const src = await (await fetch('../vtt-hexgrid/js/157-caminata.js', {cache: 'no-store'})).text();

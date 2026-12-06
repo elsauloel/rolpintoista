@@ -1472,6 +1472,7 @@ async function moverToken(id, col, fila, celdas, levita, vista, freno){   // `fr
     sigiloPublicarAvisos(id);
     percepcionPublicarAvisos(id);
     abrirGiroLibre(id, celdas);
+    if(typeof mosqZonaSeguir === 'function') mosqZonaSeguir(id, col, fila);   // 🦟 la zona de la Nube de mosquitos va con ella (js/152)
     if(typeof caminataEspera === 'function') await caminataEspera(id);   // 🚶 lo de la casilla de llegada, recién cuando llega (js/157)
     zonaRevisarEntrada(id, celdas, num(levita));   // las zonas del piso no tocan lo levitado; las del aire, sí (2026-10-07)
     if(typeof aceleradorRevisar === 'function') aceleradorRevisar(id, celdas);   // ⏩ (js/40)

@@ -314,7 +314,10 @@ function inicioVentanaDibujar(id){
         + (faltan.length ? ` Lo de la zona sigue pendiente: tiralo igual.` : '')}   // (con la zona ya tirada, sin «sigue pendiente»: cola 2026-11-23)
     : (!faltan.length && v.zonas.length === 1 && v.zonas[0].veredicto) ? v.zonas[0].veredicto : null;
   let botones = [], sinPie = false;
-  if(!v.aplicado) botones = [{texto: '✔ Aplicar', id: 'inicio-turno-aplicar', alClic: () => inicioAplicarClic(id)}];
+  const ni = dt.no2Inv && !v.aplicado ? dt.no2Inv : null, alcanza = ni && num(ni.tiene) >= num(ni.n);   // ⚡ la criatura del Summoner: usarla o saltearla
+  if(ni) botones = [...(alcanza ? [{texto: `⚡ Usarla · ${fmt(num(ni.n))} No2`, id: 'inicio-turno-aplicar', alClic: () => inicioAplicarClic(id)}] : []),
+    {texto: '⏭ Saltear su turno', sec: !!alcanza, alClic: () => inicioAplicarClic(id, true)}];
+  else if(!v.aplicado) botones = [{texto: '✔ Aplicar', id: 'inicio-turno-aplicar', alClic: () => inicioAplicarClic(id)}];
   else if(faltan.length) sinPie = true;   // (el botón de cada zona va en su renglón)
   else botones = [{texto: 'Entendido', alClic: () => AvisoCombate.cerrar()}];
   AvisoCombate.mostrar({clave, icono: '▶', titulo: iv ? iv.titulo : 'Empieza tu turno', pasos, texto: '', soloBoton: true, veredicto, botones, sinPie,
@@ -336,14 +339,14 @@ function inicioMantPasos(id, v, mt){
   });
   return out;
 }
-function inicioAplicarClic(id){
+function inicioAplicarClic(id, saltear){
   const v = inicioVentanas.get(id);
   if(!v) return;
   inicioAplicadoAca.add(id);
   // Sin zonas, se cierra al tocarlo (2026-11-14, dueño: una sola ventana, sin el segundo paso «Ya se aplicó»). Con zonas, queda para tirarlas.
   if(!v.zonas.length) AvisoCombate.cerrar();
   else{ v.aplicado = 'aca'; inicioVentanaDibujar(id); }
-  inicioTurnoAplicar(id, v.d, false, v.mant || null);   // (si falla, avisa con un toast; v.mant: 💎 lo que eligió de sus invocaciones)
+  inicioTurnoAplicar(id, v.d, false, v.mant || null, saltear ? {saltear: true} : null);   // (si falla, avisa con un toast; v.mant: 💎 lo que eligió de sus invocaciones)
 }
 // El botón de una zona: la ventana se esconde mientras se resuelve (el cuadro del duelo del daño no queda tapado) y vuelve con el resultado.
 async function inicioZonaIr(id, k){
@@ -399,6 +402,8 @@ function inicioTurnoMomento(id, d){
     inicioCerrados.delete(dt.tokenId);
     inicioZonasDe(v, typeof zonaInicioTomar === 'function' ? zonaInicioTomar(dt.tokenId) : []);   // las zonas que llegaron antes que la ventana
     inicioVentanaDibujar(id);
+    // ⏭ Al Summoner no le alcanzan los No2 para usar a su criatura: se saltea sola (el cartel queda un momento para leerlo).
+    if(dt.no2Inv && num(dt.no2Inv.tiene) < num(dt.no2Inv.n)) setTimeout(() => { const w = inicioVentanas.get(id); if(w && !w.aplicado) inicioAplicarClic(id, true); }, 2500);
     return true;
   }
   const v = inicioVentanas.get(id);

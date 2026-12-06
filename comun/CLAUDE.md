@@ -2712,5 +2712,7 @@ versión parecida en más de una, es candidato a juntar.
   `invTurnoCobros` (js/04), que cobra con `InvCalculo.mantenerAplicar` (si ya no alcanza, la desinvoca) y deja una línea por cada una en la Mesa. La
   desinvocada queda `activa: false` + `desinvocada` (lo publica el resumen) y el vigilante de js/54 saca su token («💤 X se va: la desinvocó su
   invocador»). Sin elegir (el GM por él, o el turno que pasa sin aplicar), mantiene mientras alcance. `no2Invocador: N` → al empezar el turno de la
-  criatura, el renglón «⚡ No2 de su invocador» y se le cobran N No2 al dueño (si no tiene, se cobra igual y lo avisa: ✋ la mesa lo corrige). Probado con
+  criatura, «⚡ ¿La usás este turno?» con dos botones (dueño, 2026-12-06): «⚡ Usarla · N No2» (se le cobran al dueño) o «⏭ Saltear su turno» (no se
+  cobra nada y el turno pasa al siguiente: `inicioTurnoAplicar(…, {saltear})` → `finTurnoPedir`, o `iniciativaSiguiente` si lo aplica el GM). Si al
+  dueño no le alcanzan los No2 (o están en negativo), solo queda «Saltear» y se saltea sola a los 2,5 s. Al pasar el turno sin aplicar, tampoco se cobra. Probado con
   clics en «Prueba · General» (Flor Deku y Wallnut: desinvocar la Wallnut, el No2 del turno de la Flor y el fuego del suelo ×2 al pasar de ronda).

@@ -3381,6 +3381,7 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   atrapado), `atrapaAlEmpezar` (js/151 `enredaderaAlEmpezarTurno`, desde js/04 al cambiar el turno: al rival que empieza su turno adentro y sin estar
   atrapado, su duelo) y `lento: 2` + `lentoRival` (js/04 `lentoEn(col, fila, quien)`: el costo `quien` viaja en `costoMoverDe(t).quien`, así no frena a
   los aliados). El atrapado: `soltar.visual: 'enredadera'` → js/05 llama `enredaderaAtrapaDibujar` (tallos que le trepan enroscándose).
+  `frena` (P451 b): al soltar el arrastre (js/06) `enredaderaCorte(t, ruta, levita)` corta la ruta en la primera casilla de la enredadera que pisa.
 - **🦟 La Nube de mosquitos del Summoner: el dibujo** (2026-12-06, dueño: «una especie de nube que cambia de forma», con las bandadas de estorninos de
   referencia; `js/152-mosquitos.js`, solo el dibujo: la habilidad está en `docs/lista-de-diseno.md`). `esMosquitos(el)` = una zona con `superficie:
   'mosquitos'` o que se llama «Nube de mosquitos…» (`nubeColor` la saca de los gases). Cada pantalla simula su bandada (`mosqNubes`, nada en Firebase):

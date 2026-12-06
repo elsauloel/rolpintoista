@@ -712,6 +712,18 @@ function rutaSoltada(a, t){
       toast(a.avisoFin);   // (si el movimiento cobra No2, el cartel del cobro lo repite adelante: si no, lo tapaba enseguida)
     }
   }
+  // 🌿 La Enredadera frena (dueño, 2026-12-06, P451 b: «que se frene en la primera casilla que pisa y tire ahí»): el movimiento de un rival que entra
+  // queda en esa casilla (y cobra solo hasta ahí); el duelo lo abre la entrada de siempre (js/08 zonaRevisarEntrada).
+  if(!a.libre && a.movio && t && a.ruta.length > 1 && typeof enredaderaCorte === 'function'){
+    const k = enredaderaCorte(t, a.ruta, a.costo ? num(a.costo.levita) : 0);
+    if(k > 0 && k < a.ruta.length - 1){
+      a.ruta.length = k + 1;
+      const fc = a.ruta[k], pc = hexCentro(fc.col, fc.fila);
+      a.x = pc.x; a.y = pc.y;
+      a.avisoFin = '🌿 La enredadera lo frena: queda en la primera casilla que pisa';
+      toast(a.avisoFin);
+    }
+  }
   const pasos = a.ruta.length - 1;
   if(a.libre){
     const fin = mundoAHex(a.x, a.y);

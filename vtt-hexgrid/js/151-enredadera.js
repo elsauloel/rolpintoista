@@ -344,3 +344,20 @@ setInterval(() => {
   if(typeof tokens === 'undefined') return;
   enrAtrapaDesde.forEach((_, id) => { const t = tokens.get(id); if(!t || (typeof atrapaDeToken === 'function' && atrapaDeToken(estadoDe(t)) !== 'enredadera')) enrAtrapaDesde.delete(id); });
 }, 800);
+
+// 🌿 P451 b (dueño, 2026-12-06): ¿en qué paso de la ruta entra por primera vez a una enredadera que lo frena (`frena` en su zonaEstado)? → el índice de
+// esa casilla, o −1. Solo si la zona le aplica (un rival), no vuela ni levita en ese paso, no es etéreo y la ruta empieza afuera de esa enredadera.
+function enredaderaCorte(t, ruta, levita){
+  if(!t || !ruta || ruta.length < 2 || (typeof etereoDe === 'function' && etereoDe(t)) || (typeof vuelaToken === 'function' && vuelaToken(t))) return -1;
+  let corte = -1;
+  elementos.forEach(el => {
+    if(!el || !el.zona || !zonaSpecDe(el).frena || !zonaAplicaA(el, t)) return;
+    const cs = new Set(celdasDeElemento(el).map(enrClave));
+    if(cs.has(enrClave(ruta[0]))) return;
+    for(let i = 1; i < ruta.length; i++){
+      if(i <= num(levita)) continue;
+      if(cs.has(enrClave(ruta[i]))){ if(corte < 0 || i < corte) corte = i; break; }
+    }
+  });
+  return corte;
+}

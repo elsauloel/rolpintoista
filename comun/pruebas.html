@@ -130,7 +130,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261205dado"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261202copias"></script>
-<script src="skills-clase.js?v=enr1"></script>
+<script src="skills-clase.js?v=enr2"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -14482,7 +14482,7 @@ grupo('🧑 La clase del personaje: principal de la lista, desbloqueadas a 2 de 
     const m = Combatiente.zonaDeHab(r, r.duelo, {fichaId: 'f1', tipo: 'pj', tiraValor: 9});
     igual([m.zonaForma, m.zonaLargo, m.zonaDuelo, m.zonaInmediata, m.zonaEnMantenimiento, m.zonaAmiga, m.tiraStat, m.resistStat], ['mancha', 5, true, true, false, false, 'dmgesp', 'fue']);
     const e = m.zonaEstado;
-    igual([e.nombre, e.turnos, e.soltar.dif, e.soltar.visual, e.lento, e.lentoRival, e.reatrapa, e.atrapaAlEmpezar], ['Inmovilizado', 2, 9, 'enredadera', 2, true, true, true]);
+    igual([e.nombre, e.turnos, e.soltar.dif, e.soltar.visual, e.lento, e.lentoRival, e.reatrapa, e.atrapaAlEmpezar, e.frena], ['Inmovilizado', 2, 9, 'enredadera', 2, true, true, true, true]);
     cierto(JSON.stringify({duelo: 1, ...e}).length <= 300);   // (el mapa corta el JSON de la zona a 300 letras)
     igual(Combatiente.atrapaDe({nombre: 'Inmovilizado', soltar: Combatiente.soltarNorm(e.soltar)}), 'enredadera');
   });

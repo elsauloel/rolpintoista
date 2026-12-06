@@ -142,6 +142,8 @@
   «Claude · pruebas 2» y en el clon de El origen cada uno se llama como la parte de su email anterior a la arroba (se cambia en el inicio, «✎ Mis
   nombres»). **Ese nombre no va al repo** (ni en docs, ni en commits, ni en nombres de archivos): acá se sigue diciendo «Jugador 1 / Jugador 2» y
   «GM de pruebas». Las capturas lo muestran: quedan fuera del repo.
+  **Las capturas y videos que se le mandan al dueño no se borronean** (dueño, 2026-12-06: «borronear el nombre de cuenta y el log de la Mesa no es
+  necesario, no me cambia absolutamente nada»): ni la barra de arriba, ni la Mesa, ni el nombre del token. Lo que sigue valiendo: nada de eso al repo.
 - **Dónde se prueba** (2026-11-21, dueño): las pruebas generales van siempre en «Claude · pruebas 2»; el clon de El origen queda solo para
   las pruebas específicas que él pida.
   **Desde el 2026-11-24 arrancan siempre en el mapa «Prueba · General»** de «Claude · pruebas 2» (dueño: un mapa fijo «para no armar y desarmar

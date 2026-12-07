@@ -4629,3 +4629,8 @@ Programado «así, y lo ajusto después» (dueño). Quedaron interpretaciones a 
 5. **La explosión** se resolvió como duelo (Especial × 2 contra la Res.Mt de cada rival, el daño la diferencia), como la Nube de mosquitos, y no
    como una cuenta fija.
 
+
+### ✅ P454 · 🎲 Creep al azar: ¿de qué bolsa sale? (dueño, 2026-12-07)
+Salía de toda la bolsa de nivel 1, y la mitad eran personas (le salió una «Espada de alquiler novata», un mercenario). Opciones: dejarlo, sin
+personas, por zona, por tipo de criatura, zonas parejas. **Decidido (dueño, 2026-12-07): «la 2»** — solo criaturas, sin humanos ni humanoides
+(`creepEsCriatura` en `comun/ficha-acciones.js`). Quedó la idea de sumar después la elección del tipo de criatura (bestia, planta…) pagando algo más.

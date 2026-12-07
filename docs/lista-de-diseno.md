@@ -140,7 +140,8 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   - 🎲 **Creep al azar** (dueño, 2026-12-07: «invocar un creep random del pool de nivel 1»): una habilidad nueva. Sale un creep de **nivel 1 al azar de
     toda la bolsa** (comun/creeps-base.js) y aparece con **sus stats, su equipo y sus habilidades, pero con el Especial del summoner**; jugar su turno,
     1 No2 del summoner; mantenerlo, 1 SP al empezar su turno (como la Wallnut). Si sale uno que ya está en juego, el nuevo sale como copia.
-    **Cuesta 5 SP y 1 No2** (dueño, 2026-12-07, P452 ✅). **Programado** (2026-12-07): `invocaCreep: {nivel: 1, azar: true}`; `elegirCreepBolsa` (sortea, o
+    **Cuesta 5 SP y 1 No2** (dueño, 2026-12-07, P452 ✅). **Solo criaturas** (dueño, 2026-12-07, P454 ✅: «la 2»): sin humanos ni humanoides
+    (goblins, kobolds, hombres cabra, mercenarios, bandidos…); quedan 26 (bestias, plantas, elementales, no muertos, alienígenas, el ídolo, el duende). **Programado** (2026-12-07): `invocaCreep: {nivel: 1, azar: true}`; `elegirCreepBolsa` (sortea, o
     elige en dos pasos sin `azar`), `plantillaDeCreep` y `tarjetaDeCreep` (comun/ficha-acciones.js; la bolsa se carga recién al usarla).
   - 🔥 **Invocar Elemental** (dueño, 2026-12-07): **8 SP y 1 No2**; jugar su turno, 1 No2 del summoner (como las demás); **no cobra SP por
     mantenerlo** (dura 3 turnos). Se elige el elemento (Rayo, Hielo, Fuego, Tierra); **los cuatro como en el diagrama** («así, y lo ajusto después»).

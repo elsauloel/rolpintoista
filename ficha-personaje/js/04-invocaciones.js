@@ -268,6 +268,7 @@ function invCardHtml(inv){
         </div>
       </div>
       <div class="inv-botones-fila">
+        <button type="button" class="btn" data-verinv="${inv.id}" style="flex:1" title="Ver todo: stats, arma, defensa, habilidades, pasivas, estados">👁 Ver</button>
         <button type="button" class="btn" data-editarinv="${inv.id}" style="flex:1">✎ Editar</button>
         <button type="button" class="btn primary" data-usarinv="${inv.id}" style="flex:1" ${dormida?'disabled':''}>▶ Usar</button>
       </div>
@@ -464,6 +465,21 @@ function renderBotoneraInv(){   // el dibujo vive en comun/inv-botonera.js (paso
   $('#botonerainv-badge').textContent = r.badge;
   $('#botonerainv-body').innerHTML = r.html;
 }
+
+/* 👁 Ver una invocación entera (dueño, 2026-12-07): todo el detalle de un vistazo (InvLupa.verInv) y, desde ahí, ✎ Editar (el paso a paso de siempre). */
+let verInvId = null;
+function verInvocacion(invId){
+  const inv = S.invocaciones.find(x => x.id === invId);
+  if(!inv) return;
+  verInvId = invId;
+  const v = InvLupa.verInv(inv);
+  $('#verinv-nombre').textContent = v.titulo;
+  $('#verinv-body').innerHTML = v.html;
+  $('#scrim-verinv').classList.add('open');
+}
+$('#verinv-x').onclick = $('#verinv-cerrar').onclick = () => { $('#scrim-verinv').classList.remove('open'); verInvId = null; };
+$('#scrim-verinv').addEventListener('mousedown', e => { if(e.target.id === 'scrim-verinv'){ $('#scrim-verinv').classList.remove('open'); verInvId = null; } });
+$('#verinv-editar').onclick = () => { const id = verInvId; $('#scrim-verinv').classList.remove('open'); verInvId = null; if(id) abrirEditarInv(id); };
 
 function verHabInv(invId, habId){
   const inv = S.invocaciones.find(x => x.id === invId);

@@ -84,9 +84,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-acciones.js"></script>
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
-<script src="inv-lupa.js?v=20261127unico2"></script>
+<script src="inv-lupa.js?v=20261207ver1"></script>
 <script src="transformacion.js?v=20261207trf1"></script>
-<script src="ficha-acciones.js?v=20261207trf1"></script>
+<script src="ficha-acciones.js?v=20261207ver1"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=fren1"></script>
 <script src="estado-preguntas.js"></script>
@@ -131,7 +131,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261205dado"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261202copias"></script>
-<script src="skills-clase.js?v=20261207trf1"></script>
+<script src="skills-clase.js?v=20261207ver1"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -4671,24 +4671,25 @@ prueba('🎲 Creep al azar (Summoner, 2026-12-07): sale uno de nivel 1 de la bol
   const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
   S.nitros = 10; S.spGastado = 0; S.efectos = []; S.invocaciones = [];
   S.habilidades = [{...structuredClone(hab), id: 'hc'}];
-  const n1 = CREEPS_BASE.filter(c => c.nivel === 1), ix = n1.findIndex(c => /^Goblin lancero/.test(c.nombre)), c0 = n1[ix];
+  const n1 = CREEPS_BASE.filter(c => c.datos && Number(c.nivel) === 1), bolsa = n1.filter(c => !c.etiquetas.some(t => /^(humano|humanoide)$/.test(t))), ix = bolsa.findIndex(c => /^Lobo gris/.test(c.nombre)), c0 = bolsa[ix];
+  igual([bolsa.length, n1.length > bolsa.length], [26, true]);   // solo criaturas (P454)
   const avisos = [], toasts = [], preguntas = [];
   const ui = {toast: t => toasts.push(t), confirmar: async () => true, fijarHp: () => {}, efecto: () => null, colocarTrampa: () => {}, avisarZona: () => {}, cambio: () => {}, terminar: (it, a, x, y) => FichaAcciones.terminarEjecucionHab(S, it, a, x, y, ui), mesaHabilidad: () => {},
     avisarSinNitros: () => {}, flashFuera: () => {}, cerrarCostoX: () => {}, yo: () => ({ref: 'f1'}), enMapa: () => true, alMapa: (t, m) => avisos.push([t, m.nombre]),
-    azar: () => (ix + 0.5) / n1.length, elegir: async () => { preguntas.push(1); return null; }};
+    azar: () => (ix + 0.5) / bolsa.length, elegir: async () => { preguntas.push(1); return null; }};
   await FichaAcciones.ejecutarHabilidad(S, 'hc', undefined, false, ui);
   const inv = S.invocaciones[0];
   igual([preguntas.length, S.nitros, S.invocaciones.length, inv.nombre, inv.activa, inv.deCreep, inv.mantenerSp, inv.no2Invocador, inv.espInvocador, inv.habilidades.map(h => h.nombre)],
-    [0, 9, 1, 'Goblin lancero', true, c0.poolId, 1, 1, true, c0.datos.habilidades.map(h => h.nombre)]);
+    [0, 9, 1, 'Lobo gris', true, c0.poolId, 1, 1, true, c0.datos.habilidades.map(h => h.nombre)]);
   igual([CLASES_SKILLS.find(k => k.id === 'summoner').habilidades.find(h => h.id === 'summoner-creep-al-azar').costo, S.spGastado > 0], ['5', true]);   // cuesta 5 SP (dueño, 2026-12-07, P452)
   cierto(!toasts.some(t => /todavía no tiene armada/.test(t)));
-  cierto(toasts.some(t => /^🎲 Creep al azar: salió Goblin lancero \(Bosque\) — Melee · vida 45/.test(t)));
+  cierto(toasts.some(t => /^🎲 Creep al azar: salió Lobo gris \(Bosque\) — Asalto/.test(t)));
   igual([inv.con, inv.fue, inv.agl, inv.des, inv.hpMax, inv.hp], [c0.datos.con, c0.datos.fue, c0.datos.agl, c0.datos.des, c0.datos.con * 5, c0.datos.con * 5]);
   igual(InvCalculo.defensaEfectiva(inv), c0.datos.defensa);   // la Defensa del equipo no se cuenta dos veces
-  igual(Combatiente.armaEnMano(inv).nombre, c0.datos.equipo.find(x => /^arma_/.test(x.tipoItem)).nombre);
-  igual(avisos, [['invocacion-habilidad', 'Goblin lancero']]);
+  igual(Combatiente.armaEnMano(inv).nombre, (c0.datos.equipo.find(x => /^arma_/.test(x.tipoItem)) || {}).nombre);
+  igual(avisos, [['invocacion-habilidad', 'Lobo gris']]);
   await FichaAcciones.ejecutarHabilidad(S, 'hc', undefined, false, ui);   // otra vez, el mismo: copia
-  igual(S.invocaciones.map(i => [i.nombre, i.activa, !!i.copiaDe]), [['Goblin lancero', true, false], ['Goblin lancero 2', true, true]]);
+  igual(S.invocaciones.map(i => [i.nombre, i.activa, !!i.copiaDe]), [['Lobo gris', true, false], ['Lobo gris 2', true, true]]);
   // (elegido, sin azar: en dos pasos, de dónde y cuál)
   const qs = [], el = await FichaAcciones.elegirCreepBolsa({nombre: 'X', invocaCreep: {nivel: 1}}, {...ui, elegir: async (t, o) => { qs.push(o.opciones.length); return /De dónde/.test(t) ? 'bosque' : c0.poolId; }});
   igual([el && el.poolId, qs], [c0.poolId, [new Set(n1.map(c => c.etiquetas[0])).size, n1.filter(c => c.etiquetas[0] === 'bosque').length]]);
@@ -4721,6 +4722,14 @@ prueba('🌀 Invocar Elemental (Summoner, 2026-12-07): elegís el elemento, su t
   elige = 'fuego'; await FichaAcciones.ejecutarHabilidad(S, 'he', undefined, false, ui);
   igual(S.invocaciones.map(i => [i.nombre, !!i.copiaDe]), [['Elemental de fuego', false], ['Elemental de fuego 2', true], ['Elemental de rayo', false]]);
   igual(S.invocaciones[2].estados.map(e => e.nombre), ['Elemental', 'Arma eléctrica']);
+});
+prueba('👁 Ver una invocación (dueño, 2026-12-07): todo el detalle de un vistazo (vida, atributos, arma, defensa, habilidades, estados, notas)', () => {
+  const inv = InvCalculo.migrar({id: 'v1', nombre: 'Lobito', activa: true, cooldown: 3, cooldownActual: 2, hp: 20, hpMax: 25, con: 5, fue: 4, agl: 6, des: 3, esp: 2, defensa: 2,
+    equipo: [{id: 'a', nombre: 'Colmillos', tipoItem: 'arma_1m', tipoDado: 6, peso: 1, natural: true, equipado: true}],
+    habilidades: [{id: 'h', nombre: 'Mordisco feroz', detalle: 'Muerde fuerte.', nitrosCosto: 2, cd: 2}], estados: [{nombre: 'Veneno', polaridad: 'debuff', turnos: 2, activo: true}], notas: 'Un lobito.'});
+  const v = InvLupa.verInv(inv);
+  igual(v.titulo, 'Lobito');
+  ['20 / 25', 'Colmillos', 'Mordisco feroz', 'Muerde fuerte.', 'Veneno', 'Un lobito.', 'Constitución', 'Defensa especial', 'Res. crít. Tipo 4'].forEach(t => cierto(v.html.includes(t), t));
 });
 prueba('🐺 Transformación (Summoner, 2026-12-07): 10 puntos (peso 3), F/C/D/A 9, el arma natural, sin armas ni armaduras, aviso en las otras habilidades, volver y caer', async () => {
   const hab = CLASES_SKILLS.find(k => k.id === 'summoner').habilidades.find(h => h.id === 'summoner-transformacion');

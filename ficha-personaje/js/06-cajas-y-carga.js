@@ -565,6 +565,7 @@ document.addEventListener('click', async e => {
     if(inv){ inv.imagen = ''; renderInvocaciones(); }
     return;
   }
+  if(b.dataset.verinv){ verInvocacion(b.dataset.verinv); return; }
   if(b.dataset.editarinv){ abrirEditarInv(b.dataset.editarinv); return; }
   if(b.dataset.usarinv){ abrirBotoneraInv(b.dataset.usarinv); return; }
   if(b.dataset.editararmainv){ abrirEditorArmaInv(b.dataset.editararmainv); return; }

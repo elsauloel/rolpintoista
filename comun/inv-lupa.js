@@ -108,5 +108,75 @@ const InvLupa = (() => {
     ${!h.detalle ? '<div>Sin detalle cargado.</div>' : typeof ItemCorto !== 'undefined' ? ItemCorto.verHtml(h, {hab: true}) : `<div>${typeof Glosario !== 'undefined' ? Glosario.marcar(h.detalle) : esc(h.detalle)}</div>`}`};   // lo que hace y lo técnico (⚙ / ✋), aparte (2026-10-15, dueño)
   }
 
-  return {contenido, verHab, stat};
+  /* 👁 El «Ver» de una invocación entera (dueño, 2026-12-07: «un botón de ver donde vea… sus stats, sus habilidades, todo el detalle. Y desde ahí
+     mismo pueda ir a editar o no»). Todo de un vistazo, sin campos para tocar: vida y No2, atributos con sus secundarios, el arma, la Defensa y las
+     resistencias a crítico, las habilidades (con su costo y su detalle), las pasivas, el equipo, los estados y las notas. Solo arma el HTML (con su
+     propio CSS, `ivv-*`, que se inyecta una vez); la ventana y el botón ✎ Editar los pone cada pantalla. verInv(inv) → {titulo, html}. */
+  const VER_CSS = `.ivv-cab{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.ivv-img{width:84px;height:84px;border-radius:10px;object-fit:cover;border:3px solid var(--ivv-c,#888);flex:none;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:30px}
+.ivv-sub{opacity:.8;font-size:13px;margin-top:3px}
+.ivv-cajas{display:grid;gap:6px;margin:6px 0}.ivv-c2{grid-template-columns:repeat(2,1fr)}.ivv-c4{grid-template-columns:repeat(4,1fr)}.ivv-c5{grid-template-columns:repeat(5,1fr)}
+.ivv-caja{border:1px solid var(--line,#444);border-radius:8px;padding:5px 8px;background:rgba(0,0,0,.18);text-align:center}
+.ivv-caja small{display:block;font-size:11px;opacity:.75}.ivv-caja b{font-size:17px}
+.ivv-sec{margin-top:12px}.ivv-sec>h4{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--brass,#c9a24b)}
+.ivv-der{font-size:11.5px;opacity:.85;margin-top:3px;line-height:1.35}
+.ivv-item{border:1px solid var(--line,#444);border-radius:8px;padding:7px 9px;margin-bottom:6px;background:rgba(0,0,0,.12)}
+.ivv-item b{font-size:14px}.ivv-item .ivv-meta{font-size:12px;opacity:.8;margin-top:2px}.ivv-item .ivv-det{font-size:12.5px;margin-top:4px;line-height:1.4}
+.ivv-chips{display:flex;flex-wrap:wrap;gap:5px}.ivv-chip{border:1px solid var(--line,#444);border-radius:999px;padding:2px 9px;font-size:12.5px;cursor:help}
+.ivv-chip.buff{border-color:#4f9d69}.ivv-chip.debuff{border-color:#c0504d}
+.ivv-vacio{font-size:12.5px;opacity:.65}`;
+  function verCss(){
+    if(typeof document === 'undefined' || document.getElementById('ivv-estilos')) return;
+    const st = document.createElement('style'); st.id = 'ivv-estilos'; st.textContent = VER_CSS; document.head.appendChild(st);
+  }
+  const ATTR_TXT = {con: 'Constitución', fue: 'Fuerza', agl: 'Agilidad', des: 'Destreza', esp: 'Especial'};
+  function verInv(inv){
+    verCss();
+    const L = FichaCalculo.STAT_LABEL, sv = id => I.statValor(inv, id);
+    const caja = (lab, val, tip) => `<div class="ivv-caja"${tip ? ` title="${esc(tip)}"` : ''}><small>${esc(lab)}</small><b>${esc(val)}</b></div>`;
+    const sec = (t, html) => `<div class="ivv-sec"><h4>${esc(t)}</h4>${html}</div>`;
+    const vacio = t => `<div class="ivv-vacio">${esc(t)}</div>`;
+    const atributos = I.ATTR_IDS_INV.map(a => {
+      const mod = I.modTotal(inv, a), der = (I.INV_DERIVADOS_POR_ATTR[a] || []).map(d => `${esc(L[d.id] || d.label || d.id)} ${fmt(sv(d.id))}`).join(' · ');
+      return `<div>${caja(ATTR_TXT[a], fmt(num(inv[a]) + mod), mod ? `Base ${fmt(num(inv[a]))}, ${mod > 0 ? '+' : ''}${fmt(mod)} por estados o equipo` : '')}<div class="ivv-der">${der}</div></div>`;
+    }).join('');
+    const arma = Combatiente.armaEnMano(inv);
+    const golpe = arma && (arma.efectosGolpe || []).length && typeof EfectosGolpe !== 'undefined' ? `Al golpear: ${EfectosGolpe.resumenLista(arma.efectosGolpe)}` : '';
+    const armaHtml = arma && !arma.sinArma ? `<div class="ivv-item"><b>${esc(arma.nombre || 'Arma')}</b> · ${esc(I.ataqueTxt(inv))}
+      <div class="ivv-meta">${arma.armaDeRango ? 'Arma de rango' : 'Cuerpo a cuerpo'}${arma.natural ? ' · 🐾 natural' : ''} · Tipo ${fmt(num(arma.tipoDado))} · peso ${fmt(num(arma.peso))}</div>
+      ${[arma.detalle, golpe].filter(Boolean).length ? `<div class="ivv-det">${esc([arma.detalle, golpe].filter(Boolean).join(' · '))}</div>` : ''}</div>` : vacio('Sin arma: pega a mano limpia.');
+    const tipos = ['Tipo 4', 'Tipo 6', 'Tipo 8', 'Tipo 10'];
+    const crit = tipos.map((t, i) => caja(`Res. crít. ${t}`, fmt(I.critEfectivo(inv, i)))).join('');
+    const IC = typeof ItemCorto !== 'undefined' ? ItemCorto : null;
+    const habs = (inv.habilidades || []).map(h => {
+      const desc = IC && IC.descripcion ? IC.descripcion(h) : h.detalle;
+      return `<div class="ivv-item"><b>${esc(h.nombre || 'Sin nombre')}</b>
+        <div class="ivv-meta">${esc(I.costoHabTxt(inv, h))}${num(h.cd) > 0 ? ` · ${fmt(num(h.cd))} turno(s) de cooldown` : ' · sin cooldown'}</div>
+        ${desc ? `<div class="ivv-det">${esc(desc)}</div>` : ''}${IC && IC.detalleHtml ? IC.detalleHtml(h, {plegable: true}) : ''}</div>`;
+    }).join('');
+    const pasivas = (inv.pasivas || []).map(p => `<span class="ivv-chip" title="${esc(p.detalle || '')}">${esc(p.nombre || 'Pasiva')}</span>`).join('');
+    const equipo = (inv.equipo || []).filter(it => it && !it.sinArma && !(arma && ((arma.id && it.id === arma.id) || (!arma.id && it.nombre === arma.nombre)))).map(it => `<span class="ivv-chip" title="${esc(it.detalle || '')}">${esc(it.nombre || 'Ítem')}${num(it.def) ? ` · Def +${fmt(num(it.def))}` : ''}</span>`).join('');
+    const estados = (inv.estados || []).filter(e => e && e.activo !== false && Combatiente.estadoVisible(e)).map(e => {
+      const dura = Combatiente.hastaTxt(e) || (e.permanente ? 'no vence' : num(e.turnos) ? `${fmt(num(e.turnos))} turnos` : '');
+      return `<span class="ivv-chip ${esc(e.polaridad || '')}" title="${esc(e.detalle || '')}">${esc(e.nombre || 'Estado')}${dura ? ` · ${esc(dura)}` : ''}</span>`;
+    }).join('');
+    const dormida = inv.activa === false;
+    const sub = [dormida ? '💤 No invocada (la ficha queda guardada)' : `Invocada · le quedan ${fmt(num(inv.cooldownActual))} de ${fmt(num(inv.cooldown))} turnos`,
+      inv.deCreep ? '🐾 de la bolsa de creeps' : '', num(inv.no2Invocador) ? `jugar su turno: ${fmt(num(inv.no2Invocador))} No2 tuyo` : '', num(inv.mantenerSp) ? `mantenerla: ${fmt(num(inv.mantenerSp))} SP por turno` : ''].filter(Boolean).join(' · ');
+    return {titulo: inv.nombre || 'Invocación', html: `
+      <div class="ivv-cab" style="--ivv-c:${esc(inv.color || '#888')}">
+        ${inv.imagen ? `<img class="ivv-img" src="${esc(inv.imagen)}" alt="">` : `<div class="ivv-img">🐾</div>`}
+        <div style="flex:1"><div style="font-size:19px;font-weight:800">${esc(inv.nombre || 'Invocación')}</div><div class="ivv-sub">${esc(sub)}</div>
+          <div class="ivv-cajas ivv-c2" style="max-width:320px">${caja('Vida', `${fmt(num(inv.hp))} / ${fmt(num(inv.hpMax))}`)}${caja('No2', `${fmt(num(inv.nitros))} / ${fmt(I.nitrosMax(inv))}`)}</div></div>
+      </div>
+      ${sec('Atributos', `<div class="ivv-cajas ivv-c5">${atributos}</div>`)}
+      ${sec('Arma', armaHtml)}
+      ${sec('Defensa', `<div class="ivv-cajas ivv-c2">${caja('Defensa', fmt(I.defensaEfectiva(inv)))}${caja('Defensa especial', fmt(sv('armadmg')))}</div><div class="ivv-cajas ivv-c4">${crit}</div>`)}
+      ${sec('Habilidades', habs || vacio('Sin habilidades.'))}
+      ${sec('Pasivas', pasivas ? `<div class="ivv-chips">${pasivas}</div>` : vacio('Sin pasivas.'))}
+      ${equipo ? sec('Equipo', `<div class="ivv-chips">${equipo}</div>`) : ''}
+      ${sec('Estados alterados', estados ? `<div class="ivv-chips">${estados}</div>` : vacio('Sin estados.'))}
+      ${inv.notas ? sec('Notas', `<div class="ivv-det" style="white-space:pre-wrap">${esc(inv.notas)}</div>`) : ''}`};
+  }
+  return {contenido, verHab, stat, verInv};
 })();

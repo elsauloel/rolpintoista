@@ -749,3 +749,9 @@ elegir otra clase), para no dejarlo pegado la próxima vez que se abre.
 - **💀 «TE RE KBIÓ» sin botón** (2026-12-05, dueño: lo mismo que en el mapa, `vtt-hexgrid/js/148-caida-fx.js`): el cartel `#scrim-muerte` ya no tiene
   «Cerrar»; `muerteAbrir()` (js/11, desde js/02 al caer) lo muestra con una barrita que se vacía (`#muerte-barra`) y `muerteCerrar()` lo cierra solo a
   los `MUERTE_KBIO_MS` (4 s); Enter, Esc o un clic afuera lo adelantan. Probado con clics (J1).
+
+- **👁 Ver una invocación** (dueño, 2026-12-07: «un botón de ver donde vea… sus stats, sus habilidades, todo el detalle. Y desde ahí mismo pueda ir a
+  editar o no»): la tarjeta de cada invocación tiene **👁 Ver** al lado de ✎ Editar (`data-verinv`, js/06). Abre `#scrim-verinv` con
+  `InvLupa.verInv(inv)` (comun/inv-lupa.js: vida y No2, atributos con sus secundarios, arma, Defensa y resistencias, habilidades con costo y detalle,
+  pasivas, equipo, estados y notas, sin campos para tocar) y abajo **✎ Editar** (cierra y abre el paso a paso de siempre, `abrirEditarInv`) o Cerrar
+  (`verInvocacion`, js/04).

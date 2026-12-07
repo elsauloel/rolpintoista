@@ -130,7 +130,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261205dado"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261202copias"></script>
-<script src="skills-clase.js?v=creep3"></script>
+<script src="skills-clase.js?v=20261207creep5"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -4679,6 +4679,7 @@ prueba('🎲 Creep al azar (Summoner, 2026-12-07): sale uno de nivel 1 de la bol
   const inv = S.invocaciones[0];
   igual([preguntas.length, S.nitros, S.invocaciones.length, inv.nombre, inv.activa, inv.deCreep, inv.mantenerSp, inv.no2Invocador, inv.espInvocador, inv.habilidades.map(h => h.nombre)],
     [0, 9, 1, 'Goblin lancero', true, c0.poolId, 1, 1, true, c0.datos.habilidades.map(h => h.nombre)]);
+  igual([CLASES_SKILLS.find(k => k.id === 'summoner').habilidades.find(h => h.id === 'summoner-creep-al-azar').costo, S.spGastado > 0], ['5', true]);   // cuesta 5 SP (dueño, 2026-12-07, P452)
   cierto(!toasts.some(t => /todavía no tiene armada/.test(t)));
   cierto(toasts.some(t => /^🎲 Creep al azar: salió Goblin lancero \(Bosque\) — Melee · vida 45/.test(t)));
   igual([inv.con, inv.fue, inv.agl, inv.des, inv.hpMax, inv.hp], [c0.datos.con, c0.datos.fue, c0.datos.agl, c0.datos.des, c0.datos.con * 5, c0.datos.con * 5]);

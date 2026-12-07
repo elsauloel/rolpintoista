@@ -4608,7 +4608,9 @@ movimiento a la mitad); (c) cobrar también el paso que entra.
 ✅ **Dueño (2026-12-06): la b.** El rival que entra se frena en la primera casilla de la enredadera que pisa (cobra solo hasta ahí) y tira ahí: `frena` en el
 zonaEstado; `enredaderaCorte` (vtt js/151) corta la ruta al soltar el arrastre (js/06). Los 2 No2 siguen siendo por cada paso que sale de una casilla.
 
-### P452 · 🎲 Creep al azar (Summoner): ¿cuánto cuesta? (Claude, 2026-12-07)
+### ✅ P452 · 🎲 Creep al azar (Summoner): ¿cuánto cuesta? (Claude, 2026-12-07)
+**✅ Decidido (dueño, 2026-12-07): 5 SP y 1 No2** («5 CPI y 1 litro», dictado). Aplicado en `comun/skills-clase.js`.
+
 El dueño pidió una habilidad nueva del Summoner que invoca un creep de nivel 1 al azar de toda la bolsa (Invocar Creep queda en pausa). No se dijo el
 costo: quedó **10 SP y 1 No2** (lo de Invocar Creep en el diagrama), y mantenerlo como las otras (1 No2 por su turno, 1 SP al empezar el turno del
 summoner). **Para decidir:** el costo en SP y No2 (al ser al azar, ¿más barato que elegirlo?).

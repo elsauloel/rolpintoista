@@ -140,7 +140,7 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   - 🎲 **Creep al azar** (dueño, 2026-12-07: «invocar un creep random del pool de nivel 1»): una habilidad nueva. Sale un creep de **nivel 1 al azar de
     toda la bolsa** (comun/creeps-base.js) y aparece con **sus stats, su equipo y sus habilidades, pero con el Especial del summoner**; jugar su turno,
     1 No2 del summoner; mantenerlo, 1 SP al empezar su turno (como la Wallnut). Si sale uno que ya está en juego, el nuevo sale como copia.
-    **Costo provisorio: 10 SP y 1 No2 (P452).** **Programado** (2026-12-07): `invocaCreep: {nivel: 1, azar: true}`; `elegirCreepBolsa` (sortea, o
+    **Cuesta 5 SP y 1 No2** (dueño, 2026-12-07, P452 ✅). **Programado** (2026-12-07): `invocaCreep: {nivel: 1, azar: true}`; `elegirCreepBolsa` (sortea, o
     elige en dos pasos sin `azar`), `plantillaDeCreep` y `tarjetaDeCreep` (comun/ficha-acciones.js; la bolsa se carga recién al usarla).
   Después, las habilidades de a una, empezando por Flor Deku (propuesta de Claude).
 - [ ] **➕ Repensar el menú «Nueva habilidad» (+ Habilidad)** (dueño, 2026-11-30: «este menú tampoco me termina de cerrar, para sumar una

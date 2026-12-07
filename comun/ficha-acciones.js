@@ -793,8 +793,8 @@ const FichaAcciones = (() => {
   async function ejecutarHabilidad(S, id, armaId, forzar, ui, vSel){
     let it = S.habilidades.find(h => h.id === id);
     if(!it) return;
-    // 🐺 Transformado (Summoner, 2026-12-07): sus otras habilidades avisan y dejan seguir (la mesa decide).
-    if(!it.transformacion && !forzar && typeof Transformacion !== 'undefined' && Transformacion.activo(S)
+    // 🐺 Transformado (Summoner, 2026-12-07): sus otras habilidades avisan y dejan seguir (la mesa decide); la de la forma (`deForma`), no.
+    if(!it.transformacion && !it.deForma && !forzar && typeof Transformacion !== 'undefined' && Transformacion.activo(S)
       && !(await (ui.confirmar || (txt => Confirmar.preguntar(txt, {titulo: it.nombre, icono: '🐺', si: 'Usarla igual'})))(`Estás transformado: en esta forma no usás tus otras habilidades (sí podés comandar a tus invocaciones). ¿Usar ${it.nombre} igual?`))) return;
     // 📣 Manual: "Anunciar" solo publica la descripción en la Mesa.
     if(FichaBotonera.modoHab(it) === 'manual'){

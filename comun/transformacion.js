@@ -6,7 +6,11 @@
    que da la C 9 y, como con cualquier estado que la sube, la vida sigue al máximo); pelea con lo natural (Combatiente.equipoFueraPorForma: sus
    armas y armaduras no cuentan; lo demás del equipo sí); no puede usar sus otras habilidades (se avisa y se puede seguir: la mesa decide), pero
    sigue comandando a sus invocaciones. Dura hasta que la corta (la misma habilidad, sin costo) o cae (al caer se van los estados: el arma natural
-   se va con él, alDia). Falta (tanda 2): la pasiva y la habilidad de cualquier clase de la forma. */
+   se va con él, alDia).
+   Tanda 2 (dueño, 2026-12-07: «la pasiva es cualquiera; también se puede armar a mano. La habilidad se elige de cualquier clase y cuesta lo mismo.
+   Se eligen una sola vez… tiene que permitir elegir más»): la forma guarda `pasivas` y `habilidades` (listas: en principio una de cada una, se puede
+   sumar más). Al transformarse se copian a la ficha con `deForma: true` y `job: false` (no gastan Job; la habilidad cuesta su SP y No2 de siempre y no
+   avisa «estás transformado»); al volver o caer, se van. */
 const Transformacion = (() => {
   const PUNTOS = 10;
   const COSTO = {peso: 3, def: 1, defEsp: 1, resEsp: 1, crit: 1};
@@ -17,12 +21,14 @@ const Transformacion = (() => {
   const n = v => { const x = Math.round(Number(v)); return Number.isFinite(x) && x > 0 ? x : 0; };
   const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
+  const copias = l => (Array.isArray(l) ? l : []).filter(x => x && typeof x === 'object' && String(x.nombre || '').trim()).slice(0, 6).map(x => JSON.parse(JSON.stringify(x)));
   function normForma(f){
     f = f && typeof f === 'object' ? f : {};
     const crit = (Array.isArray(f.crit) ? f.crit : []).slice(0, 5).map(n);
     while(crit.length < 5) crit.push(0);
     return {nombre: String(f.nombre || '').slice(0, 40), armaNombre: String(f.armaNombre || 'Garras').slice(0, 40),
-      tipoDado: TIPOS.includes(Number(f.tipoDado)) ? Number(f.tipoDado) : 8, peso: n(f.peso), def: n(f.def), defEsp: n(f.defEsp), resEsp: n(f.resEsp), crit};
+      tipoDado: TIPOS.includes(Number(f.tipoDado)) ? Number(f.tipoDado) : 8, peso: n(f.peso), def: n(f.def), defEsp: n(f.defEsp), resEsp: n(f.resEsp), crit,
+      pasivas: copias(f.pasivas), habilidades: copias(f.habilidades)};
   }
   const puntosDe = f => { f = normForma(f); return f.peso * COSTO.peso + f.def * COSTO.def + f.defEsp * COSTO.defEsp + f.resEsp * COSTO.resEsp + f.crit.reduce((a, v) => a + v, 0) * COSTO.crit; };
   const guardada = S => S && S.meta && S.meta.transformacion;
@@ -34,7 +40,85 @@ const Transformacion = (() => {
     f = normForma(f);
     const crit = f.crit.map((v, i) => v ? `${CRIT_TXT[i]} ${v}` : '').filter(Boolean).join(', ');
     return [`${f.armaNombre}: ${dadosArma(f)}d${f.tipoDado} (peso ${f.peso})`, f.def ? `Defensa +${f.def}` : '', f.defEsp ? `Def. especial +${f.defEsp}` : '',
-      f.resEsp ? `Res. especial +${f.resEsp}` : '', crit ? `Res. a crítico: ${crit}` : ''].filter(Boolean).join(' · ');
+      f.resEsp ? `Res. especial +${f.resEsp}` : '', crit ? `Res. a crítico: ${crit}` : '',
+      f.pasivas.length ? `Pasiva: ${f.pasivas.map(x => x.nombre).join(', ')}` : '', f.habilidades.length ? `Habilidad: ${f.habilidades.map(x => x.nombre).join(', ')}` : ''].filter(Boolean).join(' · ');
+  }
+
+  /* 🧬 La pasiva de la forma: del catálogo (comun/pasivas.js, que el mapa no trae: se carga la primera vez, y lo subido a la Biblioteca) o a mano. */
+  const PASIVAS_SRC = '../comun/pasivas.js?v=20261207trf2';
+  let pasivasCargando = null;
+  function cargarPasivas(){
+    if(typeof PASIVAS_BASE !== 'undefined') return Promise.resolve();
+    return pasivasCargando || (pasivasCargando = new Promise(ok => { const sc = document.createElement('script'); sc.src = PASIVAS_SRC; sc.onload = ok; sc.onerror = () => { pasivasCargando = null; ok(); }; document.head.appendChild(sc); }));
+  }
+  const pasivaLimpia = d => ({nombre: String(d.nombre || 'Pasiva').slice(0, 60), detalle: String(d.detalle || ''), ...(d.reglas ? {reglas: String(d.reglas)} : {}),
+    mods: (d.mods || []).filter(m => m && m.stat).map(m => ({stat: m.stat, val: Number(m.val) || 0})), regenHp: Number(d.regenHp) || 0,
+    ...(d.poolId ? {poolId: d.poolId} : {}), ...(Array.isArray(d.estados) && d.estados.length ? {estados: JSON.parse(JSON.stringify(d.estados))} : {}),
+    ...(d.estado ? {estado: JSON.parse(JSON.stringify(d.estado))} : {})});
+  async function elegirPasivaCatalogo(){
+    await cargarPasivas();
+    if(typeof Biblioteca === 'undefined') return null;
+    return new Promise(ok => {
+      let listo = false;
+      Biblioteca.abrir({tipo: 'pasivas', titulo: '🧬 Pasiva de tu forma', base: typeof PASIVAS_BASE !== 'undefined' ? PASIVAS_BASE : [], z: 100040,
+        textoCrearDeCero: '✍ Armarla a mano', alCrearDeCero: async () => { listo = true; ok(await pasivaAMano()); },
+        alElegir: datos => { listo = true; ok(pasivaLimpia(datos || {})); }});
+      // (la Biblioteca no avisa al cerrarse: si se cierra sin elegir, se termina acá)
+      const scrim = document.getElementById('scrim-biblioteca');
+      if(scrim && typeof MutationObserver !== 'undefined'){
+        const mo = new MutationObserver(() => { if(!scrim.classList.contains('open')){ mo.disconnect(); setTimeout(() => { if(!listo){ listo = true; ok(null); } }, 50); } });
+        mo.observe(scrim, {attributes: true, attributeFilter: ['class']});
+      }
+    });
+  }
+  /* ✍ Una pasiva a mano: nombre, qué hace y, si querés, bonos (un stat y cuánto). Sin bonos queda como recordatorio (✋ a mano). */
+  function pasivaAMano(){
+    const stats = typeof FichaCalculo !== 'undefined' ? FichaCalculo.MOD_TARGETS : [];
+    const ops = stats.map(x => `<option value="${esc(x.id)}">${esc((FichaCalculo.STAT_LABEL || {})[x.id] || x.label || x.id)}</option>`).join('');
+    return new Promise(ok => {
+      const fondo = document.createElement('div'); fondo.className = 'trf-fondo'; fondo.style.zIndex = '100050';
+      const filaBono = () => `<div class="trf-fila" data-bono><select data-stat><option value="">— sin bono —</option>${ops}</select><input type="number" data-val value="1" style="width:70px"></div>`;
+      fondo.innerHTML = `<div class="trf-caja"><div class="trf-cab"><span>✍ Pasiva de tu forma, a mano</span><button type="button" data-x>✕</button></div><div class="trf-cuerpo">
+        <div class="trf-fila"><label>Nombre</label><input type="text" data-n maxlength="60" placeholder="Ej.: Olfato de lobo"></div>
+        <div class="trf-fila" style="display:block"><label>Qué hace</label><textarea data-d rows="3" style="width:100%;margin-top:4px;background:#0f1420;color:#e6e9f2;border:1px solid #39435c;border-radius:8px;padding:6px 8px"></textarea></div>
+        <p class="trf-nota" style="margin-top:10px">Si suma a algún número, elegí el stat y cuánto (si no, queda como recordatorio: ✋ a mano).</p>
+        <div data-bonos>${filaBono()}</div><button type="button" data-otro style="margin-top:6px;background:#1f2a40;color:#e6e9f2;border:1px solid #39435c;border-radius:8px;padding:4px 10px;cursor:pointer">＋ Otro bono</button>
+        <div class="trf-pie"><button type="button" data-ok>Usar esta pasiva</button><button type="button" class="sec" data-x>Cancelar</button></div></div></div>`;
+      const fin = v => { fondo.remove(); ok(v); };
+      fondo.addEventListener('click', ev => {
+        const t = ev.target;
+        if(t.closest('[data-x]')) return fin(null);
+        if(t.closest('[data-otro]')){ fondo.querySelector('[data-bonos]').insertAdjacentHTML('beforeend', filaBono()); return; }
+        if(t.closest('[data-ok]')){
+          const nombre = fondo.querySelector('[data-n]').value.trim();
+          if(!nombre){ fondo.querySelector('[data-n]').focus(); return; }
+          const mods = [...fondo.querySelectorAll('[data-bono]')].map(r => ({stat: r.querySelector('[data-stat]').value, val: Number(r.querySelector('[data-val]').value) || 0})).filter(m => m.stat && m.val);
+          const det = fondo.querySelector('[data-d]').value.trim();
+          return fin(pasivaLimpia({nombre, detalle: det + (mods.length ? '' : (det ? ' ' : '') + '✋ A mano.'), mods}));
+        }
+      });
+      document.body.appendChild(fondo);
+      fondo.querySelector('[data-n]').focus();
+    });
+  }
+  /* ✨ La habilidad de la forma: de cualquier clase (CLASES_SKILLS), en dos pasos (la clase y cuál). Cuesta lo mismo que en su clase. */
+  function habDeClaseParaForma(clase, base){
+    const {_bib, para, clase: _c, ...copia} = JSON.parse(JSON.stringify(base));
+    return {...copia, nitrosCosto: base.nitrosCosto ?? 1, automatizada: base.automatizada !== false, habClaseId: base.id, habClase: clase.nombre};
+  }
+  async function elegirHabilidad(ui){
+    const clases = (typeof CLASES_SKILLS !== 'undefined' ? CLASES_SKILLS : []).filter(c => (c.habilidades || []).length);
+    if(!clases.length) return null;
+    const elegir = (ui && ui.elegir) || ((t, op) => Confirmar.elegir(t, op));
+    const cid = await elegir('¿De qué clase es la habilidad de tu forma?', {titulo: '✨ Habilidad de tu forma', icono: '🐺', no: 'Cancelar',
+      opciones: clases.map(c => ({valor: c.id, texto: c.nombre, detalle: `${c.habilidades.length} habilidades`}))});
+    const clase = cid && clases.find(c => c.id === cid);
+    if(!clase) return null;
+    const corto = h => { const d = typeof ItemCorto !== 'undefined' && ItemCorto.descripcion ? ItemCorto.descripcion(h) : h.detalle; return String(d || '').slice(0, 160); };
+    const hid = await elegir(`¿Qué habilidad de ${clase.nombre}?`, {titulo: '✨ Habilidad de tu forma', icono: '🐺', no: 'Cancelar',
+      opciones: clase.habilidades.map(h => ({valor: h.id, texto: h.nombre, detalle: [h.costo ? `${h.costo} SP` : '', h.nitrosCosto ? `${h.nitrosCosto} No2` : '', corto(h)].filter(Boolean).join(' · ')}))});
+    const base = hid && clase.habilidades.find(h => h.id === hid);
+    return base ? habDeClaseParaForma(clase, base) : null;
   }
 
   /* ✏ Armar o editar la forma: una ventanita con el tipo de arma y los puntos (no deja pasar de 10). → la forma guardada, o null si canceló. */
@@ -59,7 +143,11 @@ const Transformacion = (() => {
 .trf-paso b{min-width:22px;text-align:center}
 .trf-quedan{margin:12px 0 0;font-weight:800;text-align:center}.trf-quedan.mal{color:#ff8a8a}
 .trf-pie{display:flex;gap:8px;justify-content:center;margin-top:12px}.trf-pie button{border:none;border-radius:10px;padding:9px 18px;font-weight:700;cursor:pointer;background:#2d6cdf;color:#fff}
-.trf-pie button.sec{background:#2a3348;color:#d6dcea}.trf-pie button:disabled{opacity:.45;cursor:not-allowed}`;
+.trf-pie button.sec{background:#2a3348;color:#d6dcea}.trf-pie button:disabled{opacity:.45;cursor:not-allowed}
+.trf-sec{margin-top:10px;padding:10px 12px;border:1px solid #2a3348;border-radius:10px;background:#171e2c}.trf-sec h4{margin:0 0 6px;font-size:14px}
+.trf-item{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid #222a3c}.trf-item small{display:block;opacity:.75}
+.trf-item button,.trf-add{background:#1f2a40;color:#e6e9f2;border:1px solid #39435c;border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:600}
+.trf-adds{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}`;
       document.head.appendChild(st);
     }
     return new Promise(ok => {
@@ -80,6 +168,7 @@ const Transformacion = (() => {
           ${paso('resEsp', 'Resistencia especial', COSTO.resEsp)}
           ${CRIT_TXT.map((t, i) => paso('crit' + i, `Res. a crítico ${t}`, COSTO.crit)).join('')}
           <p class="trf-quedan" data-quedan></p>
+          <div data-extras style="margin-top:12px"></div>
           <div class="trf-pie"><button type="button" data-ok>${esc(o.si || 'Guardar la forma')}</button><button type="button" class="sec" data-x>Cancelar</button></div>
         </div></div>`;
       const q = s => fondo.querySelector(s);
@@ -94,7 +183,18 @@ const Transformacion = (() => {
         el.textContent = quedan >= 0 ? `Te quedan ${quedan} de ${PUNTOS} puntos` : `Te pasaste por ${-quedan} punto${quedan === -1 ? '' : 's'}`;
         el.classList.toggle('mal', quedan < 0);
         q('[data-ok]').disabled = quedan < 0;
+        const item = (k, x, i, det) => `<div class="trf-item"><span><b>${esc(x.nombre)}</b><small>${esc(det)}</small></span><button type="button" data-quitar="${k}:${i}" title="Sacarla">✕</button></div>`;
+        const descP = x => [String(x.detalle || '').slice(0, 140), (x.mods || []).map(m => `${(typeof FichaCalculo !== 'undefined' && FichaCalculo.STAT_LABEL[m.stat]) || m.stat} ${m.val > 0 ? '+' : ''}${m.val}`).join(', ')].filter(Boolean).join(' · ');
+        const descH = x => [x.habClase || '', x.costo ? `${x.costo} SP` : '', x.nitrosCosto ? `${x.nitrosCosto} No2` : '', String(x.detalle || '').slice(0, 120)].filter(Boolean).join(' · ');
+        const una = (l, que) => l.length ? `<small style="opacity:.7">${l.length > 1 ? `Tiene ${l.length}. ` : ''}En principio, una; si la mesa quiere, se puede sumar ${que}.</small>` : '';
+        q('[data-extras]').innerHTML = `<div class="trf-sec"><h4>🧬 Pasiva de la forma <small style="font-weight:400;opacity:.75">(cualquiera; mientras estés transformado)</small></h4>
+            ${f.pasivas.map((x, i) => item('pasivas', x, i, descP(x))).join('') || '<small style="opacity:.7">Todavía ninguna.</small>'}
+            <div class="trf-adds"><button type="button" class="trf-add" data-pas-cat>＋ Del catálogo</button><button type="button" class="trf-add" data-pas-mano>✍ Armarla a mano</button></div>${una(f.pasivas, 'otra')}</div>
+          <div class="trf-sec"><h4>✨ Habilidad de la forma <small style="font-weight:400;opacity:.75">(de cualquier clase; cuesta lo mismo)</small></h4>
+            ${f.habilidades.map((x, i) => item('habilidades', x, i, descH(x))).join('') || '<small style="opacity:.7">Todavía ninguna.</small>'}
+            <div class="trf-adds"><button type="button" class="trf-add" data-hab-elegir>＋ Elegir una habilidad</button></div>${una(f.habilidades, 'otra')}</div>`;
       };
+      const sumar = async (k, prom) => { const x = await prom; if(x){ f[k].push(x); pintar(); } };
       const fin = v => { fondo.remove(); ok(v); };
       fondo.addEventListener('click', ev => {
         const t = ev.target;
@@ -103,6 +203,10 @@ const Transformacion = (() => {
         const mas = t.closest('[data-mas]'), menos = t.closest('[data-menos]');
         if(mas){ const k = mas.dataset.mas; set(k, get(k) + 1); if(puntosDe(f) > PUNTOS) set(k, get(k) - 1); return pintar(); }
         if(menos){ const k = menos.dataset.menos; set(k, Math.max(0, get(k) - 1)); return pintar(); }
+        if(t.closest('[data-pas-cat]')) return sumar('pasivas', elegirPasivaCatalogo());
+        if(t.closest('[data-pas-mano]')) return sumar('pasivas', pasivaAMano());
+        if(t.closest('[data-hab-elegir]')) return sumar('habilidades', elegirHabilidad(o.ui));
+        const qt = t.closest('[data-quitar]'); if(qt){ const [k, i] = qt.dataset.quitar.split(':'); f[k].splice(Number(i), 1); return pintar(); }
         if(t.closest('[data-ok]')){
           if(puntosDe(f) > PUNTOS) return;
           f.nombre = q('[data-nombre]').value.trim().slice(0, 40); f.armaNombre = q('[data-arma]').value.trim().slice(0, 40) || 'Garras';
@@ -136,20 +240,33 @@ const Transformacion = (() => {
     S.inventario = Array.isArray(S.inventario) ? S.inventario : [];
     S.inventario.push({id: ARMA_ID, nombre: f.armaNombre, tipoItem: 'arma_1m', tipoDado: f.tipoDado, peso: f.peso, danoFijo: 0, danoAmplificado: 0, natural: true,
       equipado: true, transformacion: true, ranuras: 0, mods: [], efectosGolpe: [], detalle: `El arma natural de tu forma: ${dadosArma(f)}d${f.tipoDado}. Se va al volver a tu forma.`});
+    // 🧬✨ La pasiva y la habilidad de la forma, mientras dure (sin Job: son de la forma).
+    const deForma = {deForma: true, job: false, origen: `La Transformación${f.nombre ? ` (${f.nombre})` : ''}`, imagen: ''};
+    S.pasivas = Array.isArray(S.pasivas) ? S.pasivas : [];
+    f.pasivas.forEach((x, i) => S.pasivas.push({...JSON.parse(JSON.stringify(x)), ...deForma, id: `forma-pas-${i}`, compras: 1}));
+    S.habilidades = Array.isArray(S.habilidades) ? S.habilidades : [];
+    f.habilidades.forEach((x, i) => S.habilidades.push({...JSON.parse(JSON.stringify(x)), ...deForma, id: `forma-hab-${i}`, cdActual: 0}));
     return e;
   }
   // Volver a la forma normal: se van el estado y el arma natural. → true si estaba transformado.
   function volver(S){
     if(!S) return false;
-    const antes = (S.efectos || []).length + (S.inventario || []).length;
+    const cuenta = () => ['efectos', 'inventario', 'pasivas', 'habilidades'].reduce((a, k) => a + (Array.isArray(S[k]) ? S[k].length : 0), 0), antes = cuenta();
     if(Array.isArray(S.efectos)) S.efectos = S.efectos.filter(e => !(e && e.transformado));
-    if(Array.isArray(S.inventario)) S.inventario = S.inventario.filter(i => !(i && i.transformacion));
-    return (S.efectos || []).length + (S.inventario || []).length !== antes;
+    sacarDeForma(S);
+    return cuenta() !== antes;
   }
   // Si ya no está transformado (cayó: se le fueron los estados; o le sacaron el estado a mano), el arma natural se va. → true si sacó algo.
+  function sacarDeForma(S){
+    if(Array.isArray(S.inventario)) S.inventario = S.inventario.filter(i => !(i && i.transformacion));
+    if(Array.isArray(S.pasivas)) S.pasivas = S.pasivas.filter(p => !(p && p.deForma));
+    if(Array.isArray(S.habilidades)) S.habilidades = S.habilidades.filter(h => !(h && h.deForma));
+  }
   function alDia(S){
-    if(!S || !Array.isArray(S.inventario) || activo(S) || !S.inventario.some(i => i && i.transformacion)) return false;
-    S.inventario = S.inventario.filter(i => !(i && i.transformacion));
+    if(!S || activo(S)) return false;
+    const hay = ['inventario', 'pasivas', 'habilidades'].some(k => Array.isArray(S[k]) && S[k].some(x => x && (x.transformacion && k === 'inventario' || x.deForma)));
+    if(!hay) return false;
+    sacarDeForma(S);
     return true;
   }
 
@@ -167,7 +284,7 @@ const Transformacion = (() => {
       return null;
     }
     if(!forma(S)){
-      const f = await (ui.editarForma || editar)(S, {si: 'Guardar y transformarme'});
+      const f = await (ui.editarForma || editar)(S, {si: 'Guardar y transformarme', ui});
       if(!f) return null;
       ui.cambio(['meta']);
       return 'transformar';
@@ -175,10 +292,11 @@ const Transformacion = (() => {
     const op = await elegir(`Tu forma: ${resumen(forma(S))}`, {titulo: it.nombre, icono: '🐺', no: 'Cancelar', opciones: [
       {valor: 'transformar', texto: '🐺 Transformarme', detalle: `${it.costo || 0} SP${it.nitrosCosto ? ` y ${it.nitrosCosto} No2` : ''}`},
       {valor: 'editar', texto: '✏ Editar mi forma', detalle: 'El arma natural y los 10 puntos (no cuesta nada)'}]});
-    if(op === 'editar'){ const f = await (ui.editarForma || editar)(S); if(f){ ui.cambio(['meta']); ui.toast('🐺 Tu forma quedó guardada'); } return null; }
+    if(op === 'editar'){ const f = await (ui.editarForma || editar)(S, {ui}); if(f){ ui.cambio(['meta']); ui.toast('🐺 Tu forma quedó guardada'); } return null; }
     return op === 'transformar' ? 'transformar' : null;
   }
 
-  return {PUNTOS, COSTO, ATRIB, TIPOS, ARMA_ID, normForma, puntosDe, forma, activo, resumen, editar, transformar, volver, alDia, antesDeUsar};
+  return {PUNTOS, COSTO, ATRIB, TIPOS, ARMA_ID, normForma, puntosDe, forma, activo, resumen, editar, transformar, volver, alDia, antesDeUsar,
+    elegirHabilidad, elegirPasivaCatalogo, pasivaAMano, pasivaLimpia, habDeClaseParaForma};
 })();
 if(typeof window !== 'undefined') window.Transformacion = Transformacion;

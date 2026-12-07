@@ -85,8 +85,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
-<script src="transformacion.js?v=20261207trf1"></script>
-<script src="ficha-acciones.js?v=20261207ver2"></script>
+<script src="transformacion.js?v=20261207trf2"></script>
+<script src="ficha-acciones.js?v=20261207trf2"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=fren1"></script>
 <script src="estado-preguntas.js"></script>
@@ -131,7 +131,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261205dado"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261202copias"></script>
-<script src="skills-clase.js?v=20261207ver2"></script>
+<script src="skills-clase.js?v=20261207trf2"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -4769,6 +4769,23 @@ prueba('🐺 Transformación (Summoner, 2026-12-07): 10 puntos (peso 3), F/C/D/A
   igual([Transformacion.activo(S), S.inventario.some(i => i.transformacion), !!S.meta.transformacion], [false, false, true]);
   // la forma viaja en la parte «general»
   cierto(/Colmillos/.test(FichaGuardado.partes(S).general));
+  // 🧬✨ tanda 2: la pasiva (a mano, con un bono) y la habilidad de cualquier clase, solo mientras está transformado y sin Job
+  const warrior = CLASES_SKILLS.find(c => c.id === 'warrior'), hw = warrior.habilidades.find(h => h.automatizada !== false) || warrior.habilidades[0];
+  S.meta.transformacion = Transformacion.normForma({...S.meta.transformacion, pasivas: [Transformacion.pasivaLimpia({nombre: 'Olfato', detalle: 'Huele todo.', mods: [{stat: 'percepcion', val: 2}]})],
+    habilidades: [Transformacion.habDeClaseParaForma(warrior, hw)]});
+  S.hp = 30; S.muerto = {activo: false, turnos: 5, definitivo: false}; S.spGastado = 0; S.nitros = 10;
+  const nHabs = S.habilidades.length, nPas = (S.pasivas || []).length;
+  await FichaAcciones.ejecutarHabilidad(S, 'ht', undefined, false, ui);
+  const hf = S.habilidades.find(h => h.deForma), pf = S.pasivas.find(p => p.deForma);
+  const perSin = FichaCalculo.calcular({...S, pasivas: S.pasivas.filter(p => !p.deForma)}).final.percepcion;
+  igual([Transformacion.activo(S), !!hf && hf.nombre, hf && hf.job, hf && hf.costo, !!pf && pf.job, FichaCalculo.calcular(S).final.percepcion - perSin],
+    [true, hw.nombre, false, hw.costo, false, 2]);
+  cierto(/Pasiva: Olfato · Habilidad: /.test(Transformacion.resumen(S.meta.transformacion)));
+  preguntas.length = 0; respuesta = false;
+  await FichaAcciones.ejecutarHabilidad(S, hf.id, undefined, false, ui);   // la de la forma no avisa «estás transformado»
+  cierto(!preguntas.some(t => /Estás transformado/.test(t)));
+  respuesta = true; await FichaAcciones.ejecutarHabilidad(S, 'ht', undefined, false, ui);   // volver
+  igual([S.habilidades.length, S.pasivas.length, S.habilidades.some(h => h.deForma), S.meta.transformacion.habilidades.length], [nHabs, nPas, false, 1]);
 });
 prueba('🔥 Frenesí (Summoner, 2026-12-07): 3 SP +1 por invocación activa y 3 No2, +3 a todo en él y en sus invocaciones en juego, y se va al empezar su próximo turno', async () => {
   const hab = CLASES_SKILLS.find(k => k.id === 'summoner').habilidades.find(h => h.id === 'summoner-frenesi');

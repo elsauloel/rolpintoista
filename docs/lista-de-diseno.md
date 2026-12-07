@@ -163,7 +163,11 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     «⚖ Armamento natural por puntos»: la ventanita para armar la forma (nombre, arma natural, tipo d4–d12 y los 10 puntos), transformarse (8 SP y
     1 No2; el estado «Transformado» lleva F/C/D/A a 9 y suma lo comprado; el arma natural queda en la mano), sin armas ni armaduras (lo demás del
     equipo sí), el aviso al usar otra habilidad (deja seguir), volver con la misma habilidad (sin costo) y volver al caer. Probado en el mapa.
-    **Falta (tanda 2):** la pasiva y la habilidad de cualquier clase de la forma.
+    **✅ Tanda 2 (2026-12-07, dueño: «la pasiva es cualquiera… también se puede armar a mano; la habilidad se elige de cualquier clase y cuesta lo
+    mismo; se eligen una sola vez; en principio una, pero tiene que permitir elegir más»):** en la misma ventanita, 🧬 la pasiva (del catálogo o
+    armada a mano: nombre, qué hace y bonos opcionales) y ✨ la habilidad (primero la clase, después cuál; cuesta lo mismo que en su clase). Se
+    guardan con la forma; transformado se suman a la ficha (sin Job) y al volver se van. La habilidad de la forma no avisa «estás transformado».
+    Una de cada en principio; el botón deja sumar otra. Probado en el mapa (Olfato de lobo +2 Percepción, Aguante de Tanque).
   Después, las habilidades de a una, empezando por Flor Deku (propuesta de Claude).
 - [ ] **➕ Repensar el menú «Nueva habilidad» (+ Habilidad)** (dueño, 2026-11-30: «este menú tampoco me termina de cerrar, para sumar una
   habilidad; cuando terminemos con este laburo lo elaboraría un poco más»): hoy son tres botones arriba (Habilidad custom / 🧩 Pool custom /

@@ -2731,4 +2731,8 @@ versión parecida en más de una, es candidato a juntar.
   con F/C/D/A llevados a 9 y lo comprado, y el arma natural `transformacion: true` equipada), `volver(S)`, `alDia(S)` (sin el estado se va el arma;
   la llaman `FichaAcciones.revisarMuerte` y `revisarArmaDeEstados`) y `antesDeUsar(S, it, ui)` (lo llama `ejecutarHabilidad` con `it.transformacion`).
   Transformado, `Combatiente.equipoFueraPorForma(S, item)` saca armas, escudos y armaduras de los bonos (`FichaCalculo`) y de las armas
-  (`FichaCombate`), y las otras habilidades avisan antes de usarse. Se carga antes de `ficha-acciones.js` (ficha, pruebas, `BN_PIEZAS` del mapa).
+  (`FichaCombate`), y las otras habilidades avisan antes de usarse. **Tanda 2** (2026-12-07): la forma lleva también `pasivas` y `habilidades`
+  (hasta 6; en principio una de cada): `elegirPasivaCatalogo(ui)` (la Biblioteca de pasivas; en el mapa carga `pasivas.js` al vuelo),
+  `pasivaAMano()` (su ventanita: nombre, qué hace, bonos), `elegirHabilidad(ui)` (clase y habilidad con `Confirmar.elegir`) y
+  `habDeClaseParaForma(clase, base)` (mismo costo). `transformar` las copia a `S.pasivas`/`S.habilidades` con `deForma: true`, `job: false`
+  (ids `forma-pas-N`/`forma-hab-N`); `volver`/`alDia` las sacan. Una habilidad `deForma` no pide el aviso. Se carga antes de `ficha-acciones.js` (ficha, pruebas, `BN_PIEZAS` del mapa).

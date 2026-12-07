@@ -2725,3 +2725,10 @@ versión parecida en más de una, es candidato a juntar.
   duelo}] (`ficha-acciones.js` `ejecutarHabilidad` pregunta con `Confirmar.elegir` y sigue con el duelo de la elegida; distinto de `azarElegir`).
   El duelo lleva `anim: 'raiz'` (lo pasa `Combatiente.habEjecucion` y lo guarda `duelo.js` en `hab`; `Duelo.lista()` nuevo) y el Atrapar,
   `soltar.visual: 'raiz'` (`ATRAPA_VISUALES` suma 'raiz') → el mapa lo dibuja (vtt js/153).
+- **`transformacion.js`** (`Transformacion`, 2026-12-07, la Transformación del Summoner) — la forma se guarda en `S.meta.transformacion` (parte
+  «general»): `{nombre, armaNombre, tipoDado, peso, def, defEsp, resEsp, crit[5]}`, 10 puntos con `COSTO` (peso 3, lo demás 1: costos de prueba,
+  docs/lista-de-diseno.md «⚖ Armamento natural por puntos»). `editar(S)` (la ventanita `.trf-*`), `transformar(S)` (el estado `transformado: true`
+  con F/C/D/A llevados a 9 y lo comprado, y el arma natural `transformacion: true` equipada), `volver(S)`, `alDia(S)` (sin el estado se va el arma;
+  la llaman `FichaAcciones.revisarMuerte` y `revisarArmaDeEstados`) y `antesDeUsar(S, it, ui)` (lo llama `ejecutarHabilidad` con `it.transformacion`).
+  Transformado, `Combatiente.equipoFueraPorForma(S, item)` saca armas, escudos y armaduras de los bonos (`FichaCalculo`) y de las armas
+  (`FichaCombate`), y las otras habilidades avisan antes de usarse. Se carga antes de `ficha-acciones.js` (ficha, pruebas, `BN_PIEZAS` del mapa).

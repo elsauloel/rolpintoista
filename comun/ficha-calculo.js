@@ -240,6 +240,7 @@ const FichaCalculo = (() => {
     };
     (S.inventario || []).filter(i=>i.equipado).forEach(i => {
       if(itemRoto(i)) return;   // roto: ocupa el lugar pero no da ningún efecto
+      if(typeof Combatiente !== 'undefined' && Combatiente.equipoFueraPorForma && Combatiente.equipoFueraPorForma(S, i)) return;   // 🐺 transformado: pelea con lo natural
       (i.mods||[]).forEach(m => push(m, i.nombre, 'equipado', i.id));
       // Armadura rota de la pieza (o un escudo abollado, 2026-10-12): cada punto baja 1 su Defensa (sin pasar de lo que la pieza da).
       const ar = pierdeDefPorRotura(i) ? armRotaDe(i) : 0;

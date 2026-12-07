@@ -283,6 +283,7 @@ const FichaAcciones = (() => {
       S.muerto.activo = true;
       S.muerto.turnos = 5;
       const sacados = Combatiente.caerLimpio(S, 'efectos');   // 💀 al caer se van los estados (P257, 2026-11-21)
+      if(typeof Transformacion !== 'undefined') Transformacion.alDia(S);   // 🐺 transformado: al caer vuelve a su forma (se va el arma natural)
       return {vivo: false, cayo: true, sacados};
     }
     return {vivo: false, cayo: false};
@@ -297,6 +298,7 @@ const FichaAcciones = (() => {
   }
   function revisarArmaDeEstados(S){
     if(!S || !Array.isArray(S.efectos) || !Array.isArray(S.inventario)) return [];
+    if(typeof Transformacion !== 'undefined') Transformacion.alDia(S);   // 🐺 sin el estado «Transformado», el arma natural se va
     return Combatiente.quitarEstadosDeArmaFuera(S.efectos, armasEnLaMano(S));
   }
 
@@ -791,6 +793,9 @@ const FichaAcciones = (() => {
   async function ejecutarHabilidad(S, id, armaId, forzar, ui, vSel){
     let it = S.habilidades.find(h => h.id === id);
     if(!it) return;
+    // 🐺 Transformado (Summoner, 2026-12-07): sus otras habilidades avisan y dejan seguir (la mesa decide).
+    if(!it.transformacion && !forzar && typeof Transformacion !== 'undefined' && Transformacion.activo(S)
+      && !(await (ui.confirmar || (txt => Confirmar.preguntar(txt, {titulo: it.nombre, icono: '🐺', si: 'Usarla igual'})))(`Estás transformado: en esta forma no usás tus otras habilidades (sí podés comandar a tus invocaciones). ¿Usar ${it.nombre} igual?`))) return;
     // 📣 Manual: "Anunciar" solo publica la descripción en la Mesa.
     if(FichaBotonera.modoHab(it) === 'manual'){
       ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || '');
@@ -801,6 +806,11 @@ const FichaAcciones = (() => {
     const sil = Combatiente.preguntaSilencio(S.efectos, it, '', ui.yo ? (ui.yo() || {}).ref : '');   // (con la ficha: el Tótem de silencio del mapa)
     if(sil && !(await (ui.confirmar || (txt => Confirmar.preguntar(txt, {titulo: 'Silencio', icono: '🤐', si: 'Usarla igual'})))(sil))) return;
     if(Combatiente.tipoEjecucion(FichaBotonera.dueloDe(it)) === 'flash'){ ui.flashFuera(it); return; }   // ⚡ su propia regla de costo (P136)
+    /* 🐺 La Transformación (Summoner, 2026-12-07): transformado, la misma habilidad vuelve a la forma normal (sin costo); sin forma, se arma primero;
+       con forma, transformarse o editarla (Transformacion.antesDeUsar). Transformado, las otras habilidades avisan y dejan seguir (la mesa decide). */
+    if(it.transformacion && typeof Transformacion !== 'undefined'){
+      if(vSel !== 'transformar'){ const r = await Transformacion.antesDeUsar(S, it, ui); if(r !== 'transformar') return; vSel = 'transformar'; }
+    }
     /* 🎰 Arma elemental del Support (2026-11-01, dueño: «un precio un poquito más barato en SP que te haga elegir el elemento al azar, con el rodillo…
        y 1 SP más para elegir»): antes de cobrar, ¿al azar (su costo) o eligiendo (`azarElegir.sp` de más)? Sigue con una copia: la Ejecución de ese
        elemento y el SP de esa manera. `vSel`: lo ya elegido (si hay que volver a llamar por los No2, no pregunta otra vez). */
@@ -927,8 +937,9 @@ const FichaAcciones = (() => {
     ui.colocarTrampa(it);
     ui.avisarZona(it);
     const invocada = invocarConHab(S, it, ui);
+    const transformo = it.transformacion && typeof Transformacion !== 'undefined' ? !!Transformacion.transformar(S) : false;   // 🐺
     ui.terminar(it, arma, 0, 0);
-    ui.cambio(['habilidades', ...(efecto ? ['efectos'] : []), ...(invocada || (efecto && it.efectoInvocaciones) ? ['invocaciones'] : []), 'nitros', 'vitals']);
+    ui.cambio(['habilidades', ...(efecto || transformo ? ['efectos'] : []), ...(transformo ? ['equipo', 'refresh'] : []), ...(invocada || (efecto && it.efectoInvocaciones) ? ['invocaciones'] : []), 'nitros', 'vitals']);
     const partes = [`ejecutada`];
     if(costoSp) partes.push(`-${fmt(costoSp)} SP`);
     partes.push(costoNitros ? `-${fmt(costoNitros)} No2` : 'sin costo de Nitros');
@@ -1537,6 +1548,7 @@ const FichaAcciones = (() => {
     if(!FichaBotonera.dueloDe(it)){
       if(it.trampaColocar) return;   // una trampa sola: el anuncio y la casilla ya los maneja colocarTrampa
       if(it.portalMapa || it.blink || it.bombaHumo || it.caos || it.aceleradorMapa || it.transfusionMapa || it.cambioGuardiaMapa){ ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); return; }   // los portales, el blink, el caos y el Acelerador: se anuncian y se eligen en el mapa
+      if(it.transformacion){ ui.mesaHabilidad(`${it.nombre}: se transforma`, (typeof Transformacion !== 'undefined' && Transformacion.forma(S) ? `${Transformacion.forma(S).nombre ? Transformacion.forma(S).nombre + '. ' : ''}Fuerza, Constitución, Destreza y Agilidad 9; pelea con lo natural (${Transformacion.resumen(Transformacion.forma(S))}).` : it.detalle || '')); return; }   // 🐺
       if((it.invoca && it.invoca.invId) || it.invocaCreep || (it._variante && it._variante.invocaPlantilla)){ ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); return; }   // solo invoca: se anuncia (la invocación ya la hizo invocarConHab)
       ui.toast(`${it.nombre}: todavía no tiene armada la ejecución paso a paso (✨) — se ejecutó como semiautomática`); anunciarHabilidad(S, it, ui); tirarPrimeraDeHab(S, it, ui); return;
     }

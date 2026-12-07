@@ -52,13 +52,13 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
-<script src="combatiente.js?v=enr1"></script>
+<script src="combatiente.js?v=20261207trf1"></script>
 <script src="creep-calculo.js?v=20261204feerico"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261205dado"></script>
 <script src="creep-duelo.js"></script>
-<script src="ficha-calculo.js?v=20261203p448"></script>
-<script src="ficha-combate.js?v=20261129ataqhab"></script>
+<script src="ficha-calculo.js?v=20261207trf1"></script>
+<script src="ficha-combate.js?v=20261207trf1"></script>
 <script src="estados-presets.js?v=fren1"></script>
 <script src="estados-aplicar.js?v=20261205dado"></script>
 <script src="estado-corto.js?v=20261201h"></script>
@@ -85,7 +85,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261127unico2"></script>
-<script src="ficha-acciones.js?v=20261207elem1"></script>
+<script src="transformacion.js?v=20261207trf1"></script>
+<script src="ficha-acciones.js?v=20261207trf1"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=fren1"></script>
 <script src="estado-preguntas.js"></script>
@@ -130,7 +131,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261205dado"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261202copias"></script>
-<script src="skills-clase.js?v=20261207elem3"></script>
+<script src="skills-clase.js?v=20261207trf1"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -4720,6 +4721,45 @@ prueba('🌀 Invocar Elemental (Summoner, 2026-12-07): elegís el elemento, su t
   elige = 'fuego'; await FichaAcciones.ejecutarHabilidad(S, 'he', undefined, false, ui);
   igual(S.invocaciones.map(i => [i.nombre, !!i.copiaDe]), [['Elemental de fuego', false], ['Elemental de fuego 2', true], ['Elemental de rayo', false]]);
   igual(S.invocaciones[2].estados.map(e => e.nombre), ['Elemental', 'Arma eléctrica']);
+});
+prueba('🐺 Transformación (Summoner, 2026-12-07): 10 puntos (peso 3), F/C/D/A 9, el arma natural, sin armas ni armaduras, aviso en las otras habilidades, volver y caer', async () => {
+  const hab = CLASES_SKILLS.find(k => k.id === 'summoner').habilidades.find(h => h.id === 'summoner-transformacion');
+  igual([hab.costo, hab.nitrosCosto, hab.transformacion], ['8', 1, true]);
+  igual([Transformacion.puntosDe({peso: 2, def: 2, crit: [1, 1]}), Transformacion.puntosDe({peso: 3, def: 1}), Transformacion.normForma({tipoDado: 7}).tipoDado], [10, 10, 8]);
+  const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
+  S.nitros = 10; S.spGastado = 0; S.efectos = []; S.invocaciones = [];
+  S.attrs = {...S.attrs, fue: 3, con: 4, des: 5, agl: 2, esp: 7};
+  S.inventario = [{id: 'esp1', nombre: 'Espada', tipoItem: 'arma_1m', tipoDado: 8, peso: 2, equipado: true, mods: []},
+    {id: 'pec', nombre: 'Peto', tipoItem: 'armadura_media', equipado: true, mods: [{stat: 'def', val: 4}]},
+    {id: 'ani', nombre: 'Anillo', tipoItem: 'anillo', equipado: true, mods: [{stat: 'pdg', val: 1}]}];
+  S.habilidades = [{...structuredClone(hab), id: 'ht'}, {id: 'otra', nombre: 'Otra', modo: 'manual'}];
+  const f0 = FichaCalculo.calcular(S).final;
+  const preguntas = [], toasts = [];
+  let respuesta = true, op = 'transformar';
+  const ui = {toast: t => toasts.push(t), confirmar: async t => { preguntas.push(t); return respuesta; }, fijarHp: () => {}, efecto: () => null, colocarTrampa: () => {}, avisarZona: () => {}, cambio: () => {},
+    terminar: (it, a, x, y) => FichaAcciones.terminarEjecucionHab(S, it, a, x, y, ui), mesaHabilidad: () => {}, avisarSinNitros: () => {}, flashFuera: () => {}, cerrarCostoX: () => {},
+    elegir: async () => op, editarForma: async S2 => { S2.meta.transformacion = Transformacion.normForma({nombre: 'Lobo', armaNombre: 'Colmillos', tipoDado: 10, peso: 2, def: 2, defEsp: 1, crit: [1, 0, 0, 0, 0]}); return S2.meta.transformacion; }};
+  await FichaAcciones.ejecutarHabilidad(S, 'ht', undefined, false, ui);   // sin forma: se arma y se transforma
+  const f = FichaCalculo.calcular(S).final;
+  igual([Transformacion.activo(S), S.nitros, S.spGastado > 0, S.meta.transformacion.armaNombre], [true, 9, true, 'Colmillos']);
+  igual([f.fue, f.con, f.des, f.agl, f.esp], [9, 9, 9, 9, f0.esp]);
+  igual([f.def - f0.def, f.armadmg - f0.armadmg, f.tipo1 - f0.tipo1, f.pdg - f0.pdg >= 1], [2 - 4, 1, 1, true]);   // el Peto no cuenta; el anillo sí
+  const armas = FichaCombate.armasEquipadasConDano(S).map(a => a.item.nombre);
+  igual([armas.includes('Colmillos'), armas.includes('Espada')], [true, false]);
+  // las otras habilidades avisan (y dejan seguir si se dice que sí)
+  respuesta = false; await FichaAcciones.ejecutarHabilidad(S, 'otra', undefined, false, ui);
+  cierto(/Estás transformado/.test(preguntas.pop()));
+  // la misma habilidad: volver (sin costo)
+  respuesta = true; const sp = S.spGastado, no2 = S.nitros;
+  await FichaAcciones.ejecutarHabilidad(S, 'ht', undefined, false, ui);
+  igual([Transformacion.activo(S), S.inventario.some(i => i.transformacion), S.spGastado, S.nitros, FichaCalculo.calcular(S).final.fue], [false, false, sp, no2, f0.fue]);
+  // otra vez transformado y cae: vuelve a su forma
+  await FichaAcciones.ejecutarHabilidad(S, 'ht', undefined, false, ui);
+  cierto(Transformacion.activo(S));
+  S.hp = 0; FichaAcciones.revisarMuerte(S);
+  igual([Transformacion.activo(S), S.inventario.some(i => i.transformacion), !!S.meta.transformacion], [false, false, true]);
+  // la forma viaja en la parte «general»
+  cierto(/Colmillos/.test(FichaGuardado.partes(S).general));
 });
 prueba('🔥 Frenesí (Summoner, 2026-12-07): 3 SP +1 por invocación activa y 3 No2, +3 a todo en él y en sus invocaciones en juego, y se va al empezar su próximo turno', async () => {
   const hab = CLASES_SKILLS.find(k => k.id === 'summoner').habilidades.find(h => h.id === 'summoner-frenesi');

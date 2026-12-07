@@ -158,7 +158,11 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     cae.** **Comparte la vida** (no tiene vida aparte) y su vida máxima es **la que da su C 9**, como siempre (no los 90 del diagrama). **La forma se
     arma una vez** en la ficha y queda guardada (editable): +1 pasiva, **+1 habilidad de cualquier clase** (solo transformado) y +10 de armamento
     natural. **Pelea con lo natural**: sus armas y armaduras no se usan; lo pasivo del equipo sigue valiendo. No puede usar sus otras habilidades,
-    pero sigue comandando a sus invocaciones. **⏸ Espera** al diseño del «⚖ Armamento natural por puntos» (abajo, en la lista).
+    pero sigue comandando a sus invocaciones. **✅ Tanda 1 programada (2026-12-07, `comun/transformacion.js`)**, con los costos de prueba del
+    «⚖ Armamento natural por puntos»: la ventanita para armar la forma (nombre, arma natural, tipo d4–d12 y los 10 puntos), transformarse (8 SP y
+    1 No2; el estado «Transformado» lleva F/C/D/A a 9 y suma lo comprado; el arma natural queda en la mano), sin armas ni armaduras (lo demás del
+    equipo sí), el aviso al usar otra habilidad (deja seguir), volver con la misma habilidad (sin costo) y volver al caer. Probado en el mapa.
+    **Falta (tanda 2):** la pasiva y la habilidad de cualquier clase de la forma.
   Después, las habilidades de a una, empezando por Flor Deku (propuesta de Claude).
 - [ ] **➕ Repensar el menú «Nueva habilidad» (+ Habilidad)** (dueño, 2026-11-30: «este menú tampoco me termina de cerrar, para sumar una
   habilidad; cuando terminemos con este laburo lo elaboraría un poco más»): hoy son tres botones arriba (Habilidad custom / 🧩 Pool custom /
@@ -213,6 +217,9 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   pestaña Summoner (ver «Cargar la clase del Summoner», arriba): cada punto = +1 Defensa, +1 Res. mágica, +1 Res. Crit
   contra un tipo, +1 al arma natural o un arma natural extra de peso 0; 1 de stat = 2 puntos. Sirve también para razas y criaturas (las marcas
   «racial / criatura»). **Lo espera:** la Transformación del Summoner.
+  **🧪 Costos de prueba (dueño, 2026-12-07: «probemos así como sugerís»)**, sobre 10 puntos: el tipo de arma, gratis (se elige primero); +1 de peso
+  del arma natural, **3 puntos**; +1 Defensa, +1 Defensa especial, +1 Resistencia especial y +1 de Resistencia a crítico de un tipo, **1 punto**
+  cada uno. Ya los usa la Transformación (`Transformacion.COSTO`); se ajustan después de jugarla.
 - [ ] **🧬 Razas** (y las marcas de las pasivas «racial / criatura / solo personajes», de abajo).
 - [ ] **👹 Creeps** — los roles y sus ideas: [`diseno-roles-creep.md`](diseno-roles-creep.md); los humanoides nuevos:
   [`creeps-humanoides.md`](creeps-humanoides.md); la auditoría de skills: [`auditoria-skills-creep.md`](auditoria-skills-creep.md).

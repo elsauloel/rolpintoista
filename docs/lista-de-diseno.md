@@ -154,6 +154,11 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     con el centro donde estaba el elemental, lanzada por el summoner: Especial × 2 contra Res.Mt, el daño la diferencia (vtt js/54
     `elementalExplotar`). Probado en el mapa (morir → explota → duelo con el rival de al lado). P453 ✅: la Tierra tiene el **Golpe de tierra** (cono,
     Fuerza contra Agilidad, 2d10 y Sentado, 2 No2 suyos; probado en el mapa).
+  - 🐺 **Transformación** (en diseño, dueño, 2026-12-07): 8 SP; F 9 · C 9 · D 9 · A 9, conserva su Especial, No2 9. **Dura hasta que la corta o
+    cae.** **Comparte la vida** (no tiene vida aparte) y su vida máxima es **la que da su C 9**, como siempre (no los 90 del diagrama). **La forma se
+    arma una vez** en la ficha y queda guardada (editable): +1 pasiva, **+1 habilidad de cualquier clase** (solo transformado) y +10 de armamento
+    natural. **Pelea con lo natural**: sus armas y armaduras no se usan; lo pasivo del equipo sigue valiendo. No puede usar sus otras habilidades,
+    pero sigue comandando a sus invocaciones. **Falta:** cómo se reparten los 10 puntos de armamento natural (el dueño lo explica).
   Después, las habilidades de a una, empezando por Flor Deku (propuesta de Claude).
 - [ ] **➕ Repensar el menú «Nueva habilidad» (+ Habilidad)** (dueño, 2026-11-30: «este menú tampoco me termina de cerrar, para sumar una
   habilidad; cuando terminemos con este laburo lo elaboraría un poco más»): hoy son tres botones arriba (Habilidad custom / 🧩 Pool custom /

@@ -205,9 +205,11 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   con Acciones y Bonos) parecen apuntes del sistema viejo: no se cargaron.
 - [ ] **⚖ Armamento natural por puntos** (dueño, 2026-12-07, con la Transformación del Summoner: «hay que definirlo… es un tema de balance y
   diseño»). Cómo se gastan N puntos de armamento natural (la Transformación trae 10): **primero se elige el tipo de arma**; después se reparten los
-  puntos entre **peso del arma**, **armadura (Defensa)** y **resistencia a críticos** (por tipo), cada cosa con su costo. **Cada punto de peso tiene
+  puntos entre **peso del arma**, **armadura (Defensa)**, **Defensa especial** (dueño, 2026-12-07) y **resistencia a críticos** (por tipo), cada
+  cosa con su costo. **Cada punto de peso tiene
   que costar mucho más que un punto de armadura** («1 punto por punto de peso me parece mucho»). Hay que costear también la resistencia a críticos.
-  Punto de partida, la regla vieja del diagrama (ver «Cargar la clase del Summoner», arriba): cada punto = +1 Defensa, +1 Res. mágica, +1 Res. Crit
+  Referencia (no decidida; el dueño no la reconoce como regla, 2026-12-07): el texto que se leyó el 2026-12-02 en «Clases Sistema 2024.drawio»,
+  pestaña Summoner (ver «Cargar la clase del Summoner», arriba): cada punto = +1 Defensa, +1 Res. mágica, +1 Res. Crit
   contra un tipo, +1 al arma natural o un arma natural extra de peso 0; 1 de stat = 2 puntos. Sirve también para razas y criaturas (las marcas
   «racial / criatura»). **Lo espera:** la Transformación del Summoner.
 - [ ] **🧬 Razas** (y las marcas de las pasivas «racial / criatura / solo personajes», de abajo).

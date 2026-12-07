@@ -129,7 +129,8 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     levanta polvo; al curar asoma, toma impulso y tira una bola de agua en arco que salpica con crucecitas verdes y un «+N»; a sí mismo se da vuelta
     el balde en la cabeza. **Programado** (2026-12-06): «Agua que cura» con costo X en No2 (el cartel pregunta cuántos), el dibujo al
     aparecer y al curar (lo ven todos; el agua sale cuando se cierra el cuadro del duelo). Probado con clics en «Prueba · General».
-  - 🔥 **Frenesí** (dueño, 2026-12-07: «una ronda», «como Blessing, todas»): 7 SP y 5 No2. El summoner y **todas sus invocaciones en juego**
+  - 🔥 **Frenesí** (dueño, 2026-12-07: «una ronda», «como Blessing, todas»): **3 SP + 1 SP por cada invocación activa** (dueño, 2026-12-07; al
+    usarla, cuentan las que están en juego) y 5 No2 (`costoPorInvocacion`, comun/ficha-habilidades.js). El summoner y **todas sus invocaciones en juego**
     quedan en Frenesí: **+3 a las mismas tiradas que Bendecido** (ataque, defensas, daño, resistencias, Percepción, Sigilo, Iniciativa), se suma con
     Bendecido. **Dura una ronda**: se va solo al empezar el próximo turno del summoner, en él y en sus invocaciones. **Programado** (2026-12-07): el
     estado «Frenesí» (comun/estados-presets.js, `frenesi`), la habilidad lo copia a las invocaciones (`efectoInvocaciones`, comun/ficha-acciones.js) y

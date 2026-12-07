@@ -30,7 +30,10 @@ const FichaHabilidades = (() => {
   // mientras no se haya gastado. Así, usarla varias veces seguidas cuesta 1, 2, 3…
   // `costoSubePor` (2026-11-05, el Toque de carga: 3, 5, 7…): cuánto sube por cada stack (si no, 1).
   const spSube = (S, h) => h && h.costoSube && S ? Combatiente.stacksCargaActiva(S.efectos, h.costoSube) * Math.max(1, Math.round(n(h.costoSubePor)) || 1) : 0;
-  const costoSpDe = (S, h) => parseCostoSp(h && h.costo) + spSube(S, h);
+  // 🔥 +N SP por cada invocación activa (el Frenesí del Summoner, dueño 2026-12-07: «3 más 1 por cada invocación activa»): `costoPorInvocacion`.
+  const invocacionesActivas = S => ((S && S.invocaciones) || []).filter(i => i && i.activa !== false && !i.desinvocada && Number(i.hp) > 0).length;
+  const spPorInvocaciones = (S, h) => (h && Number(h.costoPorInvocacion) > 0) ? Number(h.costoPorInvocacion) * invocacionesActivas(S) : 0;
+  const costoSpDe = (S, h) => parseCostoSp(h && h.costo) + spSube(S, h) + spPorInvocaciones(S, h);
   const nitrosAtaque = h => String((h && h.nitrosCosto) ?? '').trim().toUpperCase() === 'ATAQUE';
   const spVariable = h => esCostoVariable(h && h.costo);
   const nitrosVariable = h => esCostoVariable(h && h.nitrosCosto) && !nitrosAtaque(h);
@@ -121,6 +124,6 @@ const FichaHabilidades = (() => {
     return {ok: true, estado: r.estado, disparo: dis, ...(r.tope ? {tope: r.tope} : {})};
   }
 
-  return {parseCostoSp, spSube, costoSpDe, spVariable, nitrosVariable, hpVariable, nitrosAtaque, pegaConArma, habCostoVariable,
+  return {parseCostoSp, spSube, costoSpDe, invocacionesActivas, spPorInvocaciones, spVariable, nitrosVariable, hpVariable, nitrosAtaque, pegaConArma, habCostoVariable,
     presetPorNombre, flagsDePreset, configEfectoDe, estaBloqueadoElDebuff, aplicarEfectoDeConsumo};
 })();

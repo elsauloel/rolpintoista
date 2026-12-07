@@ -132,7 +132,9 @@ const FichaBotonera = (() => {
     const costo = String(h.costo || '').trim();
     const faltaSp = !h._costoExcavarAbajo && sinSpPara(S, h) ? `${fmt(Math.max(0, spLibre(S)))} SP` : '';
     const sube = FichaHabilidades.spSube(S, h);   // Enfocado: cada uso seguido cuesta 1 SP más
-    if(sube) P(`${fmt(FichaHabilidades.costoSpDe(S, h))} SP (+${fmt(sube)} por usarla seguida)`, faltaSp);
+    const porInv = num(h.costoPorInvocacion) > 0 ? FichaHabilidades.invocacionesActivas(S) : -1;   // 🔥 el Frenesí: +1 SP por invocación activa
+    if(porInv >= 0) P(`${fmt(FichaHabilidades.costoSpDe(S, h))} SP (${fmt(parseFloat(costo) || 0)} + ${fmt(num(h.costoPorInvocacion))} por cada invocación activa: ${fmt(porInv)})`, faltaSp);
+    else if(sube) P(`${fmt(FichaHabilidades.costoSpDe(S, h))} SP (+${fmt(sube)} por usarla seguida)`, faltaSp);
     else if(costo) P(/sp|bono/i.test(costo) ? costo : `${costo} SP`, faltaSp);
     if(FichaHabilidades.hpVariable(h)) P('X HP');
     else if(num(h.hpCosto) > 0) P(`${fmt(num(h.hpCosto))} HP`, num(S.hp) <= num(h.hpCosto) ? `${fmt(num(S.hp))} de vida` : '');

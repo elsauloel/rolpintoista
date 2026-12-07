@@ -130,7 +130,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261205dado"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261202copias"></script>
-<script src="skills-clase.js?v=nube3"></script>
+<script src="skills-clase.js?v=nube4"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -12207,6 +12207,8 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     cierto(/mosqZonaSeguir\(id, col, fila, null, celdas\)/.test(tk));
     cierto(/danoDif: true, ignoraDef: true, danoTipo: 'físico', directo: true/.test(m));   // la Defensa no la frena (dueño, 2026-12-07)
     cierto(/const id = tokenEn\(m\.x, m\.y\) \|\| \(!herramientaActiva && !moverLibre && typeof nubeAgarrableEn === 'function' \? nubeAgarrableEn\(m\) : null\);/.test(mo) && /function nubeAgarrableEn\(m\)\{/.test(m));   // se agarra desde su flor (2026-12-07)
+    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text();
+    cierto(/function distanciaAObjetivo\(mio, t\)\{/.test(m) && (t13.match(/distanciaAObjetivo\(mio0?, t\)/g) || []).length === 2 && /const nid = nubeEnFlor\(h\)/.test(t13));   // se le pega desde su flor
     cierto(/'No le hizo daño \(empate: la diferencia es 0\)\.'/.test(await (await fetch('duelo.js', {cache: 'no-store'})).text()));
     // 🦟 pica a los que atraviesa, una vez por movimiento; a los que ya estaban adentro, no
     cierto(/const antes = en\(celdas\[0\]\), ids = new Set\(\);/.test(m) && /if\(!antes\.has\(id\)\) ids\.add\(id\)/.test(m) && /zonaDueloLanzar\(e2, pica/.test(m));

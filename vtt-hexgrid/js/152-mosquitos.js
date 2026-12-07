@@ -191,6 +191,18 @@ function nubeAgarrableEn(m){
   });
   return hit;
 }
+// 🦟 Se le pega desde su flor (dueño, 2026-12-07, la B): la distancia a la Nube es a la casilla más cercana de su flor (adentro, 0), y un clic en
+// cualquier casilla de su flor sin otro token la elige de objetivo (js/13 elegir objetivo y su alcance).
+function nubeFlorDe(t){ const el = t && t.fichaId && nubeSinLugar(t) ? mosqZonaDe(String(t.fichaId)) : null; return el && el.origen ? celdasDeElemento(el) : null; }
+function distanciaAObjetivo(mio, t){
+  const d = distanciaHex({col: mio.col, fila: mio.fila}, {col: t.col, fila: t.fila});
+  const cs = nubeFlorDe(t);
+  return cs ? Math.min(d, ...cs.map(c => distanciaHex({col: mio.col, fila: mio.fila}, c))) : d;
+}
+function nubeEnFlor(h){
+  for(const [id, t] of tokens){ const cs = nubeFlorDe(t); if(cs && cs.some(c => c.col === h.col && c.fila === h.fila)) return id; }
+  return null;
+}
 // La invocación recién puesta (js/13 invocacionDeHabilidad): su zona, o la corre si ya tenía (la volvieron a invocar).
 function mosqZonaPoner(msg, h){
   const ya = mosqZonaDe(String(msg.ref || ''));

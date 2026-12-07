@@ -1009,7 +1009,7 @@ function dueloResaltarObjetivos(propio, alcance, esValido, minimo = 0){
     if(propio(t) || (t.oculto && !soyGM) || t.bajoTierra || etereoDe(t)) return;   // 🕳 bajo tierra / 👁 etéreo: no se lo puede elegir
     if(!areaManejoToken(t) && escondidoParaMi(t)) return;   // 🙈 escondido (en sigilo, invisible, en una nube): no brilla, ni con el 👁 del GM (P322, P391)
     if(esValido && !esValido(t)) return;
-    const d = distanciaHex({col: mio.col, fila: mio.fila}, {col: t.col, fila: t.fila});
+    const d = typeof distanciaAObjetivo === 'function' ? distanciaAObjetivo(mio, t) : distanciaHex({col: mio.col, fila: mio.fila}, {col: t.col, fila: t.fila});   // 🦟 a la Nube, hasta su flor (js/152)
     if(d <= n && d >= minimo) set.add(id);
   });
   objetivosResaltados = set;
@@ -1119,6 +1119,7 @@ function dueloElegirObjetivoMapa(msg){
       // mirar (P322, 2026-11-28; P391: antes, un clic a ciegas en su casilla lo atacaba). Lo propio y lo que maneja esta pantalla, sí.
       const cand = todos.filter(t => t.col === h.col && t.fila === h.fila && (conmigo || !propio(t)) && (!t.oculto || soyGM) && !t.bajoTierra && !etereoDe(t)
         && (msg.barridoOculto || NoVisto.elegible({propio: propio(t), maneja: areaManejoToken(t), escondido: escondidoParaMi(t)})));   // 🥷 el Barrido a un escondido: su duelo aparte (js/108, P394)
+      if(!cand.length && typeof nubeEnFlor === 'function'){ const nid = nubeEnFlor(h), nt = nid && tokens.get(nid); if(nt && (conmigo || !propio({...nt, id: nid}))) cand.push({...nt, id: nid}); }   // 🦟 un clic en la flor de la Nube: la Nube (js/152)
       // 🔮 La Telekinesis también agarra un arma del piso o mueve un objeto (un token suelto): sin duelo (js/147, 2026-12-01).
       if(ataque && ataque.hab && typeof teleEsHab === 'function' && teleEsHab(ataque.hab) && (!cand.length || TokensAuto.esSuelto(cand[0]))){
         const mioT = todos.find(propio) || null;
@@ -1146,7 +1147,7 @@ function dueloElegirObjetivoMapa(msg){
         const alc = ataque && ataque.rango && !ataque.hab ? Combatiente.alcanceMaximo(ataque, ataque.alcance) : ataque && ataque.alcance;
         const n = Math.round(num(alc));
         if(mio0 && !seAcerca && !msg.barridoObjetivo && n > 0 && t !== mio0 && !(t.col === mio0.col && t.fila === mio0.fila)){
-          const dist = distanciaHex({col: mio0.col, fila: mio0.fila}, {col: t.col, fila: t.fila});
+          const dist = typeof distanciaAObjetivo === 'function' ? distanciaAObjetivo(mio0, t) : distanciaHex({col: mio0.col, fila: mio0.fila}, {col: t.col, fila: t.fila});   // 🦟 (js/152)
           if(dist > n){
             const que = ataque.hab ? `de ${ataque.habNombre || ataque.hab.nombre || 'la habilidad'}` : ataque.rango ? 'de tu disparo' : 'de tu ataque';
             const cas = k => `${fmt(k)} casilla${k === 1 ? '' : 's'}`;

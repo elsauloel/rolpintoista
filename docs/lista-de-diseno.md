@@ -129,6 +129,11 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     levanta polvo; al curar asoma, toma impulso y tira una bola de agua en arco que salpica con crucecitas verdes y un «+N»; a sí mismo se da vuelta
     el balde en la cabeza. **Programado** (2026-12-06): «Agua que cura» con costo X en No2 (el cartel pregunta cuántos), el dibujo al
     aparecer y al curar (lo ven todos; el agua sale cuando se cierra el cuadro del duelo). Probado con clics en «Prueba · General».
+  - 🔥 **Frenesí** (dueño, 2026-12-07: «una ronda», «como Blessing, todas»): 7 SP y 5 No2. El summoner y **todas sus invocaciones en juego**
+    quedan en Frenesí: **+3 a las mismas tiradas que Bendecido** (ataque, defensas, daño, resistencias, Percepción, Sigilo, Iniciativa), se suma con
+    Bendecido. **Dura una ronda**: se va solo al empezar el próximo turno del summoner, en él y en sus invocaciones. **Programado** (2026-12-07): el
+    estado «Frenesí» (comun/estados-presets.js, `frenesi`), la habilidad lo copia a las invocaciones (`efectoInvocaciones`, comun/ficha-acciones.js) y
+    el inicio del turno del summoner lo saca (comun/ficha-mantenimiento.js).
   Después, las habilidades de a una, empezando por Flor Deku (propuesta de Claude).
 - [ ] **➕ Repensar el menú «Nueva habilidad» (+ Habilidad)** (dueño, 2026-11-30: «este menú tampoco me termina de cerrar, para sumar una
   habilidad; cuando terminemos con este laburo lo elaboraría un poco más»): hoy son tres botones arriba (Habilidad custom / 🧩 Pool custom /

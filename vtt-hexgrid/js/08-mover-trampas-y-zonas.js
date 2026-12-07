@@ -251,6 +251,7 @@ function trampaCeldasDisparo(el){
 }
 function trampasEvaluarRuta(tokId, t, ruta, levita){   // `levita`: los primeros casilleros no tocan el piso (Levitar)
   if(etereoDe(t)) return null;   // 👁 etéreo: no pisa nada
+  if(typeof nubeSinLugar === 'function' && nubeSinLugar(t)) return null;   // 🦟 la Nube de mosquitos vuela: ni trampas ni portales (dueño, 2026-12-07)
   const caido = tokenFueraDeCombate(tokId);   // ☠ un caído que arrastran no dispara trampas (P387 5, dueño, 2026-11-28); un portal sí lo lleva
   const trampas = [];
   elementos.forEach((el, id) => {

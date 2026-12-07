@@ -985,6 +985,7 @@ const Duelo = (() => {
     // 😱 Miedo / Pánico (2026-10-18; −2 desde el 2026-11-01): quien ataca le tiene miedo al defensor: −N PdG (o PdG.Esp) y −N al daño (común o especial), con arma o con habilidad.
     if(_num(cfg.miedo) > 0) inicial.ataque.miedo = Math.min(3, Math.round(_num(cfg.miedo)));
     if(_num(cfg.miedo) > 0 && cfg.malviaje) inicial.ataque.malviaje = true;   // 🌺 el −N viene del Malviaje de floripondio: «malviajando» (2026-11-03)
+    if(_num(cfg.mosquitos) > 0 && (!hab || (hab.tira && ['pdg', 'pdgmg'].includes(hab.tira.stat)))) inicial.ataque.mosquitos = Math.min(3, Math.round(_num(cfg.mosquitos)));   // 🦟 ataca desde adentro de una Nube de mosquitos rival (2026-12-07): −N al PdG
     if(_num(cfg.presa) > 0) inicial.ataque.presa = Math.min(5, Math.round(_num(cfg.presa)));   // 🎯 el defensor es la Presa (2026-10-21): +2 al daño
     // 🚩 Bajo el estandarte (2026-10-24, el Estandarte de guerra del Support; lo calcula el mapa, vtt-hexgrid/js/73): +N al PdG (o PdG.Esp) y +N al daño.
     if(cfg.estandarte && (_num(cfg.estandarte.pdg) > 0 || _num(cfg.estandarte.dano) > 0)) inicial.ataque.estandarte = {pdg: Math.min(10, Math.max(0, Math.round(_num(cfg.estandarte.pdg)))), dano: Math.min(20, Math.max(0, Math.round(_num(cfg.estandarte.dano))))};
@@ -1040,6 +1041,7 @@ const Duelo = (() => {
     if(d.ataque && _num(d.ataque.carancho) > 0) t.push(`🦅 +${_fmt(d.ataque.carancho)} Ojo de carancho (el rival tiene un estado malo)`);
     if(d.ataque && _num(d.ataque.presa) > 0) t.push(`🎯 contra la presa: +${_fmt(d.ataque.presa)} al daño`);
     if(d.ataque && d.ataque.desarme) t.push(`🤺 ${d.ataque.desarme.quien || ''} intenta desarmar (si gana el Bloqueo, el otro pierde lo que tiene en la mano)`);
+    if(d.ataque && _num(d.ataque.mosquitos) > 0) t.push(`🦟 adentro de la Nube de mosquitos: −${_fmt(d.ataque.mosquitos)} PdG`);
     if(d.ataque && _num(d.ataque.miedo) > 0) t.push(`${d.ataque.malviaje ? '🌺 malviajando' : '😱 con miedo'}: −${_fmt(d.ataque.miedo)} PdG y −${_fmt(d.ataque.miedo)} de daño`);
     if(d.ataque && d.ataque.estandarte) t.push(`🚩 bajo el estandarte: +${_fmt(_num(d.ataque.estandarte.pdg))} ${d.hab ? 'PdG.Esp' : 'PdG'} y +${_fmt(_num(d.ataque.estandarte.dano))} de daño`);
     if(d.ataque && _num(d.ataque.embestida) > 0) t.push(`🐂 embestida: +${_fmt(d.ataque.embestida)} PdG`);
@@ -1471,6 +1473,8 @@ const Duelo = (() => {
       if(enj > 0){ const p0 = m.pdg; m.pdg = {...p0, total: p0.total + enj, mod: p0.mod + enj, formula: `${p0.formula} +${enj} enjambre`.slice(0, 90)}; }
       const qto = campo === 'pdg' && m.ataque ? _num(m.ataque.quieto) : 0;   // Pulso quieto / Foco (anillos)
       if(qto > 0){ const p0 = m.pdg; m.pdg = {...p0, total: p0.total + qto, mod: p0.mod + qto, formula: `${p0.formula} +${qto} quieto`.slice(0, 60)}; }
+      const mosq = campo === 'pdg' && m.ataque ? _num(m.ataque.mosquitos) : 0;   // 🦟 lo pican los mosquitos: −N al PdG
+      if(mosq > 0){ const p0 = m.pdg; m.pdg = {...p0, total: p0.total - mosq, mod: p0.mod - mosq, formula: `${p0.formula} −${mosq} mosquitos`.slice(0, 90)}; }
       const mie = campo === 'pdg' && m.ataque ? _num(m.ataque.miedo) : 0;   // 😱 le tiene miedo al defensor
       if(mie > 0){ const p0 = m.pdg; m.pdg = {...p0, total: Math.max(0, p0.total - mie), mod: p0.mod - mie, formula: `${p0.formula} −${mie} ${m.ataque.malviaje ? 'malviaje' : 'miedo'}`.slice(0, 60)}; }
       const esd = campo === 'pdg' && m.ataque && m.ataque.estandarte ? _num(m.ataque.estandarte.pdg) : 0;   // 🚩 bajo el estandarte

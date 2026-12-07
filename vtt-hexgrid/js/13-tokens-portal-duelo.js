@@ -1286,6 +1286,8 @@ function dueloElegirObjetivoMapa(msg){
       let miedo = 0;
       let malviaje = false;
       try{ miedo = miedoContra(mio, t); malviaje = !!(miedo && miedoEsMalviaje(mio, t)); }catch(err){ console.error('No se pudo ver el miedo:', err); }   // 😱 le tiene miedo (js/52): −2 PdG y −2 al daño · 🌺 malviajando
+      let mosquitos = 0;
+      try{ mosquitos = typeof nubeRestaPdg === 'function' ? nubeRestaPdg(mio) : 0; }catch(err){ console.error('No se pudo ver la Nube de mosquitos:', err); }   // 🦟 adentro de una Nube rival: −1 PdG (js/152)
       let presa = 0;
       try{ presa = presaContra(mio, t); }catch(err){ console.error('No se pudo ver la presa:', err); }   // 🎯 el defensor está señalado: +2 al daño
       let estandarte = null;
@@ -1293,7 +1295,7 @@ function dueloElegirObjetivoMapa(msg){
       // 🔮 La Telekinesis (js/147, 2026-12-01): el haz va del mago al objetivo y lo envuelve; recién ahí se abre el duelo, y al terminar se ve el final.
       let teleClave = null;
       if(typeof teleEsHab === 'function' && ataqueFinal && teleEsHab(ataqueFinal.hab) && mio){ try{ teleClave = await teleAntesDelDuelo(mio.id, t.id); }catch(err){ console.error('Telekinesis: el haz', err); } }
-      Duelo.crear({yo, ataque: ataqueFinal, ...(msg.barridoOculto ? {grupo: msg.barridoOculto} : {}), espalda, espaldaPdg, ...(carancho ? {carancho} : {}), embestida, quieto, ...(quietoNo ? {quietoNo} : {}), primeraSangre, tiro, flecha, miedo, ...(malviaje ? {malviaje} : {}), presa, ...(estandarte ? {estandarte} : {})}, {id: t.id, nombre: nombreDe(t), tipo: t.tipo, fichaId: t.fichaId, duenoUid: t.duenoUid}, mio ? mio.id : '')
+      Duelo.crear({yo, ataque: ataqueFinal, ...(msg.barridoOculto ? {grupo: msg.barridoOculto} : {}), espalda, espaldaPdg, ...(carancho ? {carancho} : {}), embestida, quieto, ...(quietoNo ? {quietoNo} : {}), primeraSangre, tiro, flecha, miedo, ...(malviaje ? {malviaje} : {}), presa, ...(estandarte ? {estandarte} : {}), ...(mosquitos ? {mosquitos} : {})}, {id: t.id, nombre: nombreDe(t), tipo: t.tipo, fichaId: t.fichaId, duenoUid: t.duenoUid}, mio ? mio.id : '')
         .then(id => { if(teleClave && typeof teleVigilar === 'function') teleVigilar(id, teleClave); if(msg.alDuelo) msg.alDuelo(id); })   // 🌀 el Barrido espera que se resuelva para pasar al siguiente (js/108)
         .catch(err => { console.error('No se pudo abrir el duelo:', err); toast(err && err.code === 'permission-denied' ? 'No se pudo: faltan publicar las reglas nuevas de Firestore (duelos)' : 'No se pudo abrir el duelo: ' + String((err && err.message) || err).slice(0, 120)); if(msg.alSaltear) msg.alSaltear(); });
     };
@@ -2823,6 +2825,7 @@ async function despejarEn(celdas, nombre){
   // 💨 (2026-11-01, dueño: «el viento disipa gases y nubes… si cubre media nube, que cambie la forma y borre solamente esos casilleros»):
   // además de la niebla y el fuego, las zonas de gas o nube (todo lo que se dibuja como nube, `nubeColor` de js/50: tóxica, humo, talco,
   // miasma, gas, vapor, esporas, niebla/bruma como zona). Mismo recorte: la zona sigue con las casillas que le quedan (forma libre).
+  if(typeof nubeVientoEn === 'function') nubeVientoEn(celdas, nombre);   // 🦟 el viento en el centro de una Nube de mosquitos la dispersa; en los bordes, nada (js/152)
   const tareas = [];
   const queEs = el => el.niebla ? 'niebla' : (el.fuego || (el.zona && /fuego/i.test(el.zonaDanoTipo || ''))) ? 'fuego'
     : String(el.zonaNombre || 'nube').trim().toLowerCase() || 'nube';

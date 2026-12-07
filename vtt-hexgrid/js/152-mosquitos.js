@@ -207,6 +207,35 @@ function nubeEnFlor(h){
   for(const [id, t] of tokens){ const cs = nubeFlorDe(t); if(cs && cs.some(c => c.col === h.col && c.fila === h.fila)) return id; }
   return null;
 }
+// 🦟 −1 PdG a los rivales adentro (dueño, 2026-12-07): quien ataca desde adentro de la flor de una Nube que le es rival tira el PdG con −1 (una sola, aunque
+// haya dos Nubes encima). Lo suma js/13 al armar el duelo (`mosquitos`, comun/duelo.js).
+function nubeRestaPdg(t){
+  if(!t) return 0;
+  let n = 0;
+  elementos.forEach(el => {
+    if(n || !el || !el.zona || !el.origen || !mosqRefDe(el) || !(typeof zonaAplicaA === 'function' && zonaAplicaA(el, t))) return;
+    if(celdasDeElemento(el).some(c => c.col === t.col && c.fila === t.fila)) n = 1;
+  });
+  return n;
+}
+// 💨 El viento (js/13 despejarEn, el que despeja: vendaval, ráfaga…; dueño, 2026-12-07): si sopla la casilla del centro de la Nube, la dispersa entera
+// (la Nube muere: su vida a 0, y el vigilante de js/54 saca el token y con él la zona); si toca solo los bordes, no le hace nada.
+function nubeVientoEn(celdas, nombre){
+  elementos.forEach(el => {
+    if(!el || !el.zona || !el.origen || !mosqRefDe(el) || !celdas.has(nbPack(el.origen.col, el.origen.fila))) return;
+    nubeDisipar(el, nombre);
+  });
+}
+async function nubeDisipar(el, nombre){
+  const ref = mosqRefDe(el), [fichaId, invId] = ref.split(SEP_INVOCACION), quien = nombre || 'El viento';
+  try{
+    let hizo = false;
+    await editarPersonajeMapa(fichaId, S => { const iv = (S.invocaciones || []).find(i => i.id === invId); if(!iv || num(iv.hp) <= 0) return false; iv.hp = 0; hizo = true; return true; });
+    if(!hizo) return;
+    toast(`💨 ${quien} sopló el centro de la Nube de mosquitos: se dispersó`);
+    try{ mesaLinea(`💨 ${quien} sopló el centro de la Nube de mosquitos: se dispersó`, 'recordatorio'); }catch(err){}
+  }catch(err){ console.error('🦟 No se pudo dispersar la Nube:', err); toast('💨 La Nube de mosquitos se dispersa (le tocó el centro), pero no se pudo hacer solo: bajale la vida a 0 a mano'); }
+}
 // La invocación recién puesta (js/13 invocacionDeHabilidad): su zona, o la corre si ya tenía (la volvieron a invocar).
 function mosqZonaPoner(msg, h){
   const ya = mosqZonaDe(String(msg.ref || ''));

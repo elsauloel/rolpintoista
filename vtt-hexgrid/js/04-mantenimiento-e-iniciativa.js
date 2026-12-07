@@ -2003,7 +2003,8 @@ const levitarRestante = t => Math.max(0, Math.round(statPiesDe(t, 'levitar')) - 
 // 🕊 Vuela (2026-10-16): el estado pone Levitar en VUELA_LEVITAR — nunca toca el piso (no aterriza), pasa por encima de los tokens (js/06
 // celdasQueTapan) y, si cruza a un rival, antes le da su ataque de oportunidad (js/17 oportunidadCorte).
 const VUELA_LEVITAR = 100;
-const vuelaToken = t => statPiesDe(t, 'levitar') >= VUELA_LEVITAR;
+// 🦟 La Nube de mosquitos también vuela (dueño, 2026-12-07: «no toca el suelo»): no pisa trampas ni la tocan las zonas del piso; las del aire, sí (js/152).
+const vuelaToken = t => statPiesDe(t, 'levitar') >= VUELA_LEVITAR || (typeof nubeSinLugar === 'function' && !!t && nubeSinLugar(t));
 const levitarUsar = (id, n) => { if(n > 0){ const k = pasosGratisClave(id); levitarUsados.set(k, num(levitarUsados.get(k)) + n); } };
 async function levitarAterrizar(tokenId){
   const t = tokens.get(tokenId);

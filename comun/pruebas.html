@@ -77,7 +77,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-habilidades.js?v=20261126tope"></script>
 <script src="ficha-guardado.js"></script>
 <script src="ficha-botonera.js"></script>
-<script src="ficha-resumen.js?v=20261206duende"></script>
+<script src="ficha-resumen.js?v=nube11"></script>
 <script src="ficha-sesion.js"></script>
 <script src="inv-calculo.js?v=20261206duende"></script>
 <script src="inv-botonera.js?v=20261206sum3"></script>
@@ -116,7 +116,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js"></script>
-<script src="duelo.js?v=nube1"></script>
+<script src="duelo.js?v=nube5"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=20261130clase5"></script>
@@ -130,7 +130,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261205dado"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261202copias"></script>
-<script src="skills-clase.js?v=nube4"></script>
+<script src="skills-clase.js?v=nube11"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -12210,6 +12210,18 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text();
     cierto(/function distanciaAObjetivo\(mio, t\)\{/.test(m) && (t13.match(/distanciaAObjetivo\(mio0?, t\)/g) || []).length === 2 && /const nid = nubeEnFlor\(h\)/.test(t13));   // se le pega desde su flor
     cierto(/const MOSQ_VIAJE_V = /.test(m) && /n\.viaje = d > HEX \* 0\.25/.test(m) && /mosqPaso\(n, psL, n\.lx, n\.ly/.test(m));   // 🐝 la bandada persigue al token a su paso (2026-12-07)
+    // −1 PdG adentro, fuego ×2, el viento en el centro (2026-12-07)
+    const du = await (await fetch('duelo.js', {cache: 'no-store'})).text();
+    cierto(/function nubeRestaPdg\(t\)\{/.test(m) && /mosquitos = typeof nubeRestaPdg === 'function' \? nubeRestaPdg\(mio\) : 0/.test(t13) && /−\$\{mosq\} mosquitos/.test(du));
+    cierto(/nubeVientoEn\(celdas, nombre\)/.test(t13) && /celdas\.has\(nbPack\(el\.origen\.col, el\.origen\.fila\)\)\) return;\n    nubeDisipar\(el, nombre\)/.test(m));
+    const est = CLASES_SKILLS.flatMap(c => c.habilidades || []).find(x => x && x.id === 'summoner-nube-mosquitos');
+    igual(Combatiente.identidadElemento('fuego', '', est.invocaPlantilla.estados).mult, 2);
+    cierto(((await (await fetch('ficha-resumen.js', {cache: 'no-store'})).text()).match(/\.\.\.\(e\.debilElem \? \{debilElem: /g) || []).length === 2);   // el mapa sabe que es débil
+    { const inv = {hp: 0, hpMax: 20, estados: structuredClone(est.invocaPlantilla.estados)}; Combatiente.caerInvLimpio(inv); igual(inv.estados.map(e => e.nombre), ['Débil al fuego']); }   // no se le va al caer ni al invocarla
+    // 🕊 vuela (dueño, 2026-12-07: «no toca el suelo»): ni trampas ni zonas del piso; las del aire, sí
+    const t04 = await (await fetch('../vtt-hexgrid/js/04-mantenimiento-e-iniciativa.js', {cache: 'no-store'})).text(), t08 = await (await fetch('../vtt-hexgrid/js/08-mover-trampas-y-zonas.js', {cache: 'no-store'})).text();
+    cierto(/const vuelaToken = t => statPiesDe\(t, 'levitar'\) >= VUELA_LEVITAR \|\| \(typeof nubeSinLugar === 'function' && !!t && nubeSinLugar\(t\)\);/.test(t04));
+    cierto(/function trampasEvaluarRuta[^\n]*\n[^\n]*\n  if\(typeof nubeSinLugar === 'function' && nubeSinLugar\(t\)\) return null;/.test(t08));
     cierto(/'No le hizo daño \(empate: la diferencia es 0\)\.'/.test(await (await fetch('duelo.js', {cache: 'no-store'})).text()));
     // 🦟 pica a los que atraviesa, una vez por movimiento; a los que ya estaban adentro, no
     cierto(/const antes = en\(celdas\[0\]\), ids = new Set\(\);/.test(m) && /if\(!antes\.has\(id\)\) ids\.add\(id\)/.test(m) && /zonaDueloLanzar\(e2, pica/.test(m));

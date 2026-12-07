@@ -103,7 +103,7 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     duelo al empezar el turno). **Pica a los que atraviesa al moverse** (dueño, 2026-12-06): una vez por movimiento; a quien ya estaba adentro
     no le vuelve a picar por moverse. **La Defensa no la frena** (dueño, 2026-12-07): el daño es solo la diferencia de tiradas, directo a la vida.
     **Se agarra desde cualquier casilla de su flor** (dueño, 2026-12-07, la B). **Se le pega desde
-    cualquier casilla de su flor o pegada a ella** (la otra mitad de la B). Falta: el −1 al PdG adentro y que la rompan el fuego o el viento (hoy ✋ a mano).
+    cualquier casilla de su flor o pegada a ella** (la otra mitad de la B). ✅ (2026-12-07) **−1 al PdG** de quien ataca desde adentro (arma o habilidad que tira PdG); **el fuego ×2** (estado «Débil al fuego», propio de la criatura: no se le va al caer ni al invocarla); **el viento**: en un borde no le hace nada, en el hexágono del centro la dispersa entera. **Vuela** (dueño: «no toca el suelo»): no dispara trampas ni la tocan las zonas del piso; las del aire, sí.
     **Animación** (dueño, 2026-12-06: «una especie de nube que cambia de forma»; referencia: las bandadas de golondrinas / estorninos, las
     *murmuraciones*). Propuesta de Claude: cientos de puntitos oscuros que se mueven como una bandada (cada uno sigue a sus ~7 vecinos más cercanos:
     no se amontona, va hacia donde van los otros y se acerca al grupo — las reglas «boids» de Reynolds), atados a la flor por una fuerza suave, así la

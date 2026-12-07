@@ -804,8 +804,8 @@ const FichaAcciones = (() => {
     /* 🎰 Arma elemental del Support (2026-11-01, dueño: «un precio un poquito más barato en SP que te haga elegir el elemento al azar, con el rodillo…
        y 1 SP más para elegir»): antes de cobrar, ¿al azar (su costo) o eligiendo (`azarElegir.sp` de más)? Sigue con una copia: la Ejecución de ese
        elemento y el SP de esa manera. `vSel`: lo ya elegido (si hay que volver a llamar por los No2, no pregunta otra vez). */
-    /* 🐾 Invocar Creep del Summoner (dueño, 2026-12-07: «elegís de la bolsa»): antes de cobrar, qué creep de nivel 1 de la bolsa (CREEPS_BASE), en dos
-       pasos (de dónde sale y cuál). Sigue con una copia que lleva el elegido (`_creep`); invocarConHab arma su tarjeta. */
+    /* 🐾 Un creep de la bolsa (Summoner, dueño 2026-12-07): antes de cobrar, qué creep de nivel 1 de la bolsa (CREEPS_BASE): elegido en dos pasos (de
+       dónde sale y cuál) o, con `invocaCreep.azar` (el «Creep al azar»), sorteado. Sigue con una copia que lleva el elegido (`_creep`); invocarConHab arma su tarjeta. */
     if(it.invocaCreep){
       let c = vSel;
       if(!c){ c = await elegirCreepBolsa(it, ui); if(!c) return; }
@@ -1536,7 +1536,7 @@ const FichaAcciones = (() => {
     if(!FichaBotonera.dueloDe(it)){
       if(it.trampaColocar) return;   // una trampa sola: el anuncio y la casilla ya los maneja colocarTrampa
       if(it.portalMapa || it.blink || it.bombaHumo || it.caos || it.aceleradorMapa || it.transfusionMapa || it.cambioGuardiaMapa){ ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); return; }   // los portales, el blink, el caos y el Acelerador: se anuncian y se eligen en el mapa
-      if(it.invoca && it.invoca.invId){ ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); return; }   // solo invoca: se anuncia (la invocación ya la hizo invocarConHab)
+      if((it.invoca && it.invoca.invId) || it.invocaCreep){ ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); return; }   // solo invoca: se anuncia (la invocación ya la hizo invocarConHab)
       ui.toast(`${it.nombre}: todavía no tiene armada la ejecución paso a paso (✨) — se ejecutó como semiautomática`); anunciarHabilidad(S, it, ui); tirarPrimeraDeHab(S, it, ui); return;
     }
     // 💨 El Dash del Asalto (2026-10-26): el camino y el golpe al que atraviesa los hace el mapa (vtt-hexgrid/js/76).
@@ -1766,8 +1766,14 @@ const FichaAcciones = (() => {
     const nivel = Math.max(1, Math.round(num((h.invocaCreep || {}).nivel)) || 1);
     const lista = (await cargarCreepsBase()).filter(c => c && c.datos && num(c.nivel) === nivel);
     if(!lista.length){ ui.toast(`${h.nombre}: no se pudo cargar la bolsa de creeps`); return null; }
-    const elegir = ui.elegir || ((t, op) => Confirmar.elegir(t, op));
     const grupo = c => String(((c.etiquetas || [])[0]) || 'otros');
+    // 🎲 Al azar (dueño, 2026-12-07: «un creep random del pool de nivel 1»): uno de toda la lista, y se avisa cuál salió.
+    if((h.invocaCreep || {}).azar){
+      const c = lista[Math.floor((ui.azar || Math.random)() * lista.length)];
+      ui.toast(`🎲 ${h.nombre}: salió ${nombreCreepBolsa(c)} (${mayus(grupo(c))}) — ${creepBolsaResumen(c)}`);
+      return c;
+    }
+    const elegir = ui.elegir || ((t, op) => Confirmar.elegir(t, op));
     const grupos = [...new Set(lista.map(grupo))];
     const g = await elegir(`¿De dónde sale el creep? (nivel ${nivel}, de la bolsa)`, {titulo: h.nombre, icono: '🐾', no: 'Cancelar',
       opciones: grupos.map(x => ({valor: x, texto: mayus(x), detalle: lista.filter(c => grupo(c) === x).map(nombreCreepBolsa).join(', ')}))});

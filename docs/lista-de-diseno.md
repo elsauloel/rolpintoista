@@ -208,7 +208,8 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   puntos entre **peso del arma**, **armadura (Defensa)**, **Defensa especial** (dueño, 2026-12-07) y **resistencia a críticos** (por tipo), cada
   cosa con su costo. **Cada punto de peso tiene
   que costar mucho más que un punto de armadura** («1 punto por punto de peso me parece mucho»). Hay que costear también la resistencia a críticos.
-  Referencia (no decidida; el dueño no la reconoce como regla, 2026-12-07): el texto que se leyó el 2026-12-02 en «Clases Sistema 2024.drawio»,
+  **Punto de partida** (dueño, 2026-12-07: «sirve como referencia, podemos partir de ahí»; la «Res. mágica» de ese texto es la **Resistencia
+  especial**): el texto que se leyó el 2026-12-02 en «Clases Sistema 2024.drawio»,
   pestaña Summoner (ver «Cargar la clase del Summoner», arriba): cada punto = +1 Defensa, +1 Res. mágica, +1 Res. Crit
   contra un tipo, +1 al arma natural o un arma natural extra de peso 0; 1 de stat = 2 puntos. Sirve también para razas y criaturas (las marcas
   «racial / criatura»). **Lo espera:** la Transformación del Summoner.

@@ -158,7 +158,7 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     cae.** **Comparte la vida** (no tiene vida aparte) y su vida máxima es **la que da su C 9**, como siempre (no los 90 del diagrama). **La forma se
     arma una vez** en la ficha y queda guardada (editable): +1 pasiva, **+1 habilidad de cualquier clase** (solo transformado) y +10 de armamento
     natural. **Pelea con lo natural**: sus armas y armaduras no se usan; lo pasivo del equipo sigue valiendo. No puede usar sus otras habilidades,
-    pero sigue comandando a sus invocaciones. **Falta:** cómo se reparten los 10 puntos de armamento natural (el dueño lo explica).
+    pero sigue comandando a sus invocaciones. **⏸ Espera** al diseño del «⚖ Armamento natural por puntos» (abajo, en la lista).
   Después, las habilidades de a una, empezando por Flor Deku (propuesta de Claude).
 - [ ] **➕ Repensar el menú «Nueva habilidad» (+ Habilidad)** (dueño, 2026-11-30: «este menú tampoco me termina de cerrar, para sumar una
   habilidad; cuando terminemos con este laburo lo elaboraría un poco más»): hoy son tres botones arriba (Habilidad custom / 🧩 Pool custom /
@@ -203,6 +203,13 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   Inteligencia del sistema viejo, que hoy es el Especial (dueño, 2026-12-02): adaptado en los textos, lo que falta decidir en la P443. Duda: las «X»
   de la armadura y el arma natural. La columna de la izquierda del diagrama (Alimaña, Companion, Deidad…,
   con Acciones y Bonos) parecen apuntes del sistema viejo: no se cargaron.
+- [ ] **⚖ Armamento natural por puntos** (dueño, 2026-12-07, con la Transformación del Summoner: «hay que definirlo… es un tema de balance y
+  diseño»). Cómo se gastan N puntos de armamento natural (la Transformación trae 10): **primero se elige el tipo de arma**; después se reparten los
+  puntos entre **peso del arma**, **armadura (Defensa)** y **resistencia a críticos** (por tipo), cada cosa con su costo. **Cada punto de peso tiene
+  que costar mucho más que un punto de armadura** («1 punto por punto de peso me parece mucho»). Hay que costear también la resistencia a críticos.
+  Punto de partida, la regla vieja del diagrama (ver «Cargar la clase del Summoner», arriba): cada punto = +1 Defensa, +1 Res. mágica, +1 Res. Crit
+  contra un tipo, +1 al arma natural o un arma natural extra de peso 0; 1 de stat = 2 puntos. Sirve también para razas y criaturas (las marcas
+  «racial / criatura»). **Lo espera:** la Transformación del Summoner.
 - [ ] **🧬 Razas** (y las marcas de las pasivas «racial / criatura / solo personajes», de abajo).
 - [ ] **👹 Creeps** — los roles y sus ideas: [`diseno-roles-creep.md`](diseno-roles-creep.md); los humanoides nuevos:
   [`creeps-humanoides.md`](creeps-humanoides.md); la auditoría de skills: [`auditoria-skills-creep.md`](auditoria-skills-creep.md).

@@ -344,6 +344,8 @@ const FichaAcciones = (() => {
     if(!r) return null;
     if(!r.ok){ toast(`Inmune ahora mismo${r.motivo === 'inmune' ? '' : ` (${r.motivo})`} — ${r.nombre} no hizo efecto`); return null; }
     if(r.tope && r.tope.recortado) toast(`❤ Vida extra ${Combatiente.vidaExtraTopeTxt(r.tope)}`);   // ❤ el tope (P354)
+    // 🔥 También a sus invocaciones en juego (el Frenesí del Summoner, 2026-12-07: «el summoner y todas sus invocaciones»).
+    if(it && it.efectoInvocaciones) (S.invocaciones || []).forEach(inv => { if(inv && inv.activa !== false && !inv.desinvocada && num(inv.hp) > 0){ inv.estados = Array.isArray(inv.estados) ? inv.estados : []; Combatiente.agregarEstado(inv.estados, {...structuredClone(r.estado), id: Math.random().toString(36).slice(2, 9)}); } });
     return r.estado;
   }
   // Las tiradas propias del ítem (su stat con su bono, y su fórmula), armadas sin publicar: [{origen, r} | {error}].
@@ -917,7 +919,7 @@ const FichaAcciones = (() => {
     ui.avisarZona(it);
     const invocada = invocarConHab(S, it, ui);
     ui.terminar(it, arma, 0, 0);
-    ui.cambio(['habilidades', ...(efecto ? ['efectos'] : []), ...(invocada ? ['invocaciones'] : []), 'nitros', 'vitals']);
+    ui.cambio(['habilidades', ...(efecto ? ['efectos'] : []), ...(invocada || (efecto && it.efectoInvocaciones) ? ['invocaciones'] : []), 'nitros', 'vitals']);
     const partes = [`ejecutada`];
     if(costoSp) partes.push(`-${fmt(costoSp)} SP`);
     partes.push(costoNitros ? `-${fmt(costoNitros)} No2` : 'sin costo de Nitros');
@@ -1095,7 +1097,7 @@ const FichaAcciones = (() => {
     const invocada = invocarConHab(S, it, ui);
     ui.terminar(hpX ? {...it, _xHp: costoHp} : it, arma, sp, nitros);   // la X de vida viaja en la copia (xDeHab)
     ui.cerrarCostoX();
-    ui.cambio(['habilidades', ...(efecto ? ['efectos'] : []), ...(invocada ? ['invocaciones'] : []), 'nitros', 'vitals']);
+    ui.cambio(['habilidades', ...(efecto ? ['efectos'] : []), ...(invocada || (efecto && it.efectoInvocaciones) ? ['invocaciones'] : []), 'nitros', 'vitals']);
     const partes = [`ejecutada`, `-${fmt(sp)} SP`, `-${fmt(nitros)} No2`];
     if(costoHp > 0) partes.push(`-${fmt(costoHp)} HP`);
     if(ataque) partes.push(ataque);

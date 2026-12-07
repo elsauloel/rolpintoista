@@ -239,9 +239,15 @@ const FichaMantenimiento = (() => {
     }
     if(S.inicioTurnoClave === clave) return null;
     S.inicioTurnoClave = clave; S.finTurnoEn = turno;
+    // 🔥 El Frenesí (2026-12-07) dura una ronda: se va al empezar el próximo turno del summoner, de él y de todas sus invocaciones.
+    let frenesiFue = false;
+    { const fr = e => !!(e && e.frenesi); let hubo = (S.efectos || []).some(fr); S.efectos = (S.efectos || []).filter(e => !fr(e));
+      (S.invocaciones || []).forEach(inv => { if(inv && (inv.estados || []).some(fr)){ hubo = true; inv.estados = inv.estados.filter(e => !fr(e)); } });
+      frenesiFue = hubo; }
     const c = FichaCalculo.calcular(S);
     (S.invocaciones || []).forEach(inv => InvCalculo.espDelInvocador(S, inv));   // 🐾 las criaturas del Summoner siguen su Especial
     const log = [], rep = [], hpAntes = num(S.hp);
+    if(frenesiFue) rep.push('🔥 Frenesí: se terminó (también en sus invocaciones)');
     // 💀 Caído (P257): ni SP, ni vida, ni No2, ni estados, ni cooldowns: solo la cuenta para morir. Sus invocaciones sin turno propio, sí.
     if(Combatiente.estaCaido(S.hp, c.final.hpmax)){
       contarMuerte(S, ui, log, rep);

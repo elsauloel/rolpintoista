@@ -193,6 +193,19 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   archivadas; decidir si vuelven al catálogo ampliado (y entonces probarla con clics: misma pieza que la apuntada simple).
 - [ ] **📦 Catálogo y tiers más altos del equipo** — [`hoja-de-ruta-rework-catalogo.md`](hoja-de-ruta-rework-catalogo.md) (fases, lo decidido, lo
   pendiente), [`rework-armas.md`](rework-armas.md), [`rework-anillos.md`](rework-anillos.md), [`talismanes.md`](talismanes.md).
+- [ ] **🎨 Ilustraciones con IA, con un estilo propio** (dueño, 2026-12-07): «una herramienta de IA que genere imágenes a la cual yo pueda entrenar
+  para ilustrar con una identidad… defino el estilo de un ilustrador, y voy afinando el estilo… que ya quede definido… y después integrar el mismo
+  programa para que genere imágenes con esa IA sobre la marcha». **Existe** (se llama entrenar un estilo, *style LoRA*): con 10–30 imágenes
+  parejas en estilo y de temas variados se entrena en minutos (unos pocos dólares), queda guardado con una palabra clave y se afina reentrenando.
+  - **Opciones** (investigado 2026-12-07): **Scenario** (scenario.com: pensado para arte de juegos, se entrena sin programar y tiene API; la más
+    indicada), **fal.ai** / **Runware** (más baratos, más técnicos), **Midjourney** (moodboards para explorar y encontrar el estilo; sin API
+    conocida).
+  - **Primer paso propuesto**: el dueño prueba Scenario sin programar nada (juntar la muestra, entrenar, afinar) hasta que el estilo convenza.
+    La muestra conviene que sea propia (dibujos del grupo o imágenes generadas y elegidas), un estilo *inspirado*, no dibujos de un artista real.
+  - **Integración (después)**: un botón «🎨 Ilustrar» en creeps, ítems y personajes que pide la imagen en el momento. La llave del servicio no puede
+    ir en el código (el sitio es público): hace falta una pieza intermedia (p. ej. una función de Firebase) que la guarde y ponga un tope de gasto.
+  - **A decidir**: si es una excepción a «el catálogo va sin imágenes mientras dura el desarrollo» (2026-09-17) o queda para después; dónde se
+    guardan las imágenes; quién puede pedir ilustraciones y con qué tope.
 - [ ] **📋 Lo de diseño que ya estaba en pendientes** — [`pendientes.md`](pendientes.md), secciones «4. Diseño pendiente», «5. Contenido a
   revisar», «7. Skills de clase» y «8. Crítico y rework del catálogo» (se van pasando acá cuando se retomen).
 

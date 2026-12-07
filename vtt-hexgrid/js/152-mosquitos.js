@@ -64,6 +64,9 @@ function mosqImanes(n, cx, cy, radio, ahora){
 function mosqPaso(n, ps, cx, cy, radio, dt, ahora){
   const N = MOSQ_N, H = HEX, vecR = H * 0.75, sepR = H * 0.24, vmax = H * 3.2, vmin = H * 1.1;
   const im = mosqImanes(n, cx, cy, radio, ahora);
+  const vj = n.viaje;   // 🐝 viajando: los imanes en fila (adelante y atrás) y la atadura a una línea, no a la flor
+  if(vj){ const L = H * 1.1 * vj.k; [[1.0, 0], [-1.2, 1]].forEach(([s, i]) => { im[i].x = im[i].x * (1 - vj.k) + (cx + vj.ux * L * s) * vj.k; im[i].y = im[i].y * (1 - vj.k) + (cy + vj.uy * L * s) * vj.k; im[i].giro *= 1 - vj.k * 0.75; });
+    if(vj.k > 0.45){ const lin = []; for(let s = -2.2; s <= 1.01; s += 0.55) lin.push({x: cx + vj.ux * H * s * vj.k, y: cy + vj.uy * H * s * vj.k}); ps = lin; } }
   // la grilla para buscar vecinos rápido
   const celda = vecR, g = new Map();
   for(let i = 0; i < N; i++){ const k = Math.floor(n.x[i] / celda) + ',' + Math.floor(n.y[i] / celda); let l = g.get(k); if(!l) g.set(k, l = []); l.push(i); }
@@ -162,6 +165,7 @@ function mosqPintar(xs, ys, vxs, vys, fases, N, z, alfa, ahora, parte){   // par
    - Se mueve: el token camina como cualquiera (js/157) y la bandada lo sigue paso a paso (`mosqBase`: el centro de la flor es donde se dibuja el
      token); al terminar, quien lo movió corre la zona a la casilla nueva (`mosqZonaSeguir`, desde js/07 moverToken).
    - Se va (la matan, la desinvocan): se borra su zona (`mosqZonaHuerfana`, desde js/09) y la bandada se dispersa (js/149). */
+const MOSQ_VIAJE_V = 2.4;   // 🐝 la bandada viajando: casi 1,4 casillas por segundo (un token caminando, unas 3,5)
 const MOSQ_TURNOS = 99;   // la zona dura lo que dure la Nube (las reglas: hasta 99 turnos; se borra cuando se va el token)
 function mosqRefDe(el){ try{ return String((JSON.parse(el.zonaEstado || '{}') || {}).nube || ''); }catch(err){ return ''; } }
 function mosqTokenDe(el){
@@ -272,9 +276,9 @@ function mosquitosSuperficie(el, celdas, z){
     mosqNubes.set(id, n);
   }
   n.ultimo = el;
-  // 🦟 La Nube camina (js/157): la bandada va con ella, corrida entera lo que se corrió el centro (sin quedarse atrás); adentro sigue con lo suyo.
-  if(n.bx !== undefined && (cx !== n.bx || cy !== n.by)){ const dx = cx - n.bx, dy = cy - n.by; for(let i = 0; i < MOSQ_N; i++){ n.x[i] += dx; n.y[i] += dy; } }
-  n.bx = cx; n.by = cy;
+  // 🦟 La Nube camina (js/157): con «Menos animaciones», la bandada va corrida entera con ella; si no, la persigue a su propio paso (abajo).
+  if(zonaQuieta() && n.lx !== undefined && (cx !== n.lx || cy !== n.ly)){ const dx = cx - n.lx, dy = cy - n.ly; for(let i = 0; i < MOSQ_N; i++){ n.x[i] += dx; n.y[i] += dy; } }
+  if(zonaQuieta() || n.lx === undefined){ n.lx = cx; n.ly = cy; }
   // ⬡ La línea punteada de sus casillas, como las demás zonas (dueño, 2026-12-06: «para entender exactamente dónde afecta»)
   if(typeof casillasPunteado === 'function' && !mb.camina) casillasPunteado(celdas, z, Math.max(0.85, Math.min(1.35, Math.sqrt(z))), '#c8b88e');
   if(zonaQuieta()){   // con «Menos animaciones»: quieta, repartida en la flor
@@ -283,7 +287,14 @@ function mosquitosSuperficie(el, celdas, z){
     return {anima: false, sinBorde: true};
   }
   const dt = Math.min(0.05, (ahora - n.t) / 1000); n.t = ahora;
-  if(dt > 0.004) mosqPaso(n, ps, cx, cy, radio, dt, ahora);
+  /* 🐝 La bandada persigue al token a su propio paso (dueño, 2026-12-07: «el token avanza a la velocidad normal, pero la nube se queda atrás… la persigue
+     cambiando de forma mientras se desplaza de manera lineal hasta que alcanza al token y se reinstala alrededor»): su centro (n.lx, n.ly) va hacia el
+     del token a MOSQ_VIAJE_V; mientras viaja, la flor se vuelve un chorizo en la dirección en que va (mosqPaso, n.viaje) y al llegar vuelve a girar. */
+  { const dx = cx - n.lx, dy = cy - n.ly, d = Math.hypot(dx, dy), paso = MOSQ_VIAJE_V * HEX * dt;
+    if(d > paso){ n.lx += dx / d * paso; n.ly += dy / d * paso; } else { n.lx = cx; n.ly = cy; }
+    n.viaje = d > HEX * 0.25 ? {ux: dx / d, uy: dy / d, k: Math.min(1, d / (HEX * 1.5))} : null; }
+  const psL = n.lx === cx && n.ly === cy ? ps : ps.map(p => ({x: p.x - cx + n.lx, y: p.y - cy + n.ly}));
+  if(dt > 0.004) mosqPaso(n, psL, n.lx, n.ly, radio, dt, ahora);
   mosqPintar(n.x, n.y, n.vx, n.vy, n.fase, MOSQ_N, z, 1, ahora, 'piso');   // en el piso, la sombra
   mosqEncima.push({n, z, t: ahora});                                         // los mosquitos vuelan: van encima de los tokens (mosquitosEncima)
   return {anima: true, sinBorde: true};

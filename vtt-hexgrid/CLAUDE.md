@@ -3396,7 +3396,8 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   'mosquitos'`) con su zona de flor pegada. js/13 `invocacionDeHabilidad` → js/152 `mosqZonaPoner` crea la zona (duelo al empezar el turno del
   summoner: Ef.Esp contra Constitución, daño = la diferencia, físico directo; `zonaEstado.nube` = el `fichaId` del token; 99 turnos, sin ⏳: dura
   lo que la Nube). Al mover el token (js/07 `moverToken`) `mosqZonaSeguir` le corre el `origen`; mientras camina (js/157), `mosqBase` dibuja la
-  bandada alrededor del token y la corre entera con él. Si se va el token (js/09), `mosqZonaHuerfana` borra la zona. **No ocupa lugar** (dueño:
+  bandada alrededor del token; la bandada **lo persigue a su propio paso** (2026-12-07, dueño: `MOSQ_VIAJE_V`, su centro
+  `n.lx/n.ly`; viajando, `n.viaje` la estira en la dirección en que va y al alcanzarlo vuelve a girar en la flor; con «Menos animaciones», corrida entera). Si se va el token (js/09), `mosqZonaHuerfana` borra la zona. **No ocupa lugar** (dueño:
   «algo intermedio entre un token y una zona»): `nubeSinLugar(t)` (js/06 `nubeLibre`) → no tapa ni la tapan, puede terminar encima de otro y
   otro encima de ella, ni da ni recibe ataques de oportunidad (js/17). **No es etérea**: se la puede golpear, y la frenan Sólidos y paredes.
   **Pica a los que atraviesa** (dueño, 2026-12-06, «el mismo efecto, pero a la inversa»): `mosqBarridos(el, celdas)` = los rivales que la flor tapó

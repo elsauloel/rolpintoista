@@ -12209,6 +12209,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     cierto(/const id = tokenEn\(m\.x, m\.y\) \|\| \(!herramientaActiva && !moverLibre && typeof nubeAgarrableEn === 'function' \? nubeAgarrableEn\(m\) : null\);/.test(mo) && /function nubeAgarrableEn\(m\)\{/.test(m));   // se agarra desde su flor (2026-12-07)
     const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text();
     cierto(/function distanciaAObjetivo\(mio, t\)\{/.test(m) && (t13.match(/distanciaAObjetivo\(mio0?, t\)/g) || []).length === 2 && /const nid = nubeEnFlor\(h\)/.test(t13));   // se le pega desde su flor
+    cierto(/const MOSQ_VIAJE_V = /.test(m) && /n\.viaje = d > HEX \* 0\.25/.test(m) && /mosqPaso\(n, psL, n\.lx, n\.ly/.test(m));   // 🐝 la bandada persigue al token a su paso (2026-12-07)
     cierto(/'No le hizo daño \(empate: la diferencia es 0\)\.'/.test(await (await fetch('duelo.js', {cache: 'no-store'})).text()));
     // 🦟 pica a los que atraviesa, una vez por movimiento; a los que ya estaban adentro, no
     cierto(/const antes = en\(celdas\[0\]\), ids = new Set\(\);/.test(m) && /if\(!antes\.has\(id\)\) ids\.add\(id\)/.test(m) && /zonaDueloLanzar\(e2, pica/.test(m));

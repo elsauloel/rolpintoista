@@ -4632,5 +4632,5 @@ Programado «así, y lo ajusto después» (dueño). Quedaron interpretaciones a 
 
 ### ✅ P454 · 🎲 Creep al azar: ¿de qué bolsa sale? (dueño, 2026-12-07)
 Salía de toda la bolsa de nivel 1, y la mitad eran personas (le salió una «Espada de alquiler novata», un mercenario). Opciones: dejarlo, sin
-personas, por zona, por tipo de criatura, zonas parejas. **Decidido (dueño, 2026-12-07): «la 2»** — solo criaturas, sin humanos ni humanoides
-(`creepEsCriatura` en `comun/ficha-acciones.js`). Quedó la idea de sumar después la elección del tipo de criatura (bestia, planta…) pagando algo más.
+personas, por zona, por tipo de criatura, zonas parejas. **Decidido (dueño, 2026-12-07): «la 2», y enseguida: «yo sumaría también humanoides, solo quitaría
+humanos»** — salen todos menos los de etiqueta `humano` (`creepEsCriatura` en `comun/ficha-acciones.js`): 43 de los 88 de nivel 1. Quedó la idea de sumar después la elección del tipo de criatura (bestia, planta…) pagando algo más.

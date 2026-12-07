@@ -1775,7 +1775,7 @@ const FichaAcciones = (() => {
     return [mayus(rol), `vida ${fmt(num(d.hpMax || d.hp))}`, `F ${fmt(num(d.fue))} · C ${fmt(num(d.con))} · D ${fmt(num(d.des))} · A ${fmt(num(d.agl))}`, arma ? arma.nombre : '',
       ...(d.habilidades || []).map(x => x && x.nombre).filter(Boolean)].filter(Boolean).join(' · ');
   }
-  const creepEsCriatura = c => !((c && c.etiquetas) || []).some(t => /^(humano|humanoide)$/i.test(String(t)));
+  const creepEsCriatura = c => !((c && c.etiquetas) || []).some(t => /^humano$/i.test(String(t)));   // (sin humanos; los humanoides sí, dueño 2026-12-07)
   async function elegirCreepBolsa(h, ui){
     const nivel = Math.max(1, Math.round(num((h.invocaCreep || {}).nivel)) || 1);
     const lista = (await cargarCreepsBase()).filter(c => c && c.datos && num(c.nivel) === nivel);
@@ -1783,7 +1783,7 @@ const FichaAcciones = (() => {
     const grupo = c => String(((c.etiquetas || [])[0]) || 'otros');
     // 🎲 Al azar (dueño, 2026-12-07: «un creep random del pool de nivel 1»): uno de toda la lista, y se avisa cuál salió.
     if((h.invocaCreep || {}).azar){
-      // 🐾 Solo criaturas (dueño, 2026-12-07, P454): sin humanos ni humanoides (goblins, kobolds, hombres cabra, mercenarios…).
+      // 🐾 Sin humanos (dueño, 2026-12-07, P454): los humanoides (goblins, kobolds, hombres cabra) sí; los humanos (mercenarios, bandidos…) no.
       const bolsa = lista.filter(creepEsCriatura);
       const c = bolsa[Math.floor((ui.azar || Math.random)() * bolsa.length)] || lista[0];
       ui.toast(`🎲 ${h.nombre}: salió ${nombreCreepBolsa(c)} (${mayus(grupo(c))}) — ${creepBolsaResumen(c)}`);

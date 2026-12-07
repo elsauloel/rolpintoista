@@ -577,6 +577,7 @@ function vinculo(t){
       nitros: inv.nitros, nitrosMax: inv.nitrosMax, oporCosto: inv.oporCosto, sinOpor: inv.sinOpor === true,
       estados: Array.isArray(inv.estados) ? inv.estados : [],
       ...(num(inv.ojo) > 0 ? {ojo: num(inv.ojo), veoculto: num(inv.veoculto), etereo: true, sinMareo: true, temporal: !!inv.temporal} : {}),   // 👁 el Ojo de Kicillof (js/03)
+      ...(inv.explota ? {explota: inv.explota} : {}),   // 💥 el elemental del Summoner (comun/ficha-resumen.js → js/54, 2026-12-07)
     },
   };
 }

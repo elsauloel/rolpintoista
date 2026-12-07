@@ -823,7 +823,8 @@ const FichaAcciones = (() => {
         v = clave ? it.variantes.find(x => x.clave === clave) : null;
         if(!v) return;
       }
-      it = {...it, nombre: `${it.nombre}: ${v.nombre}`, duelo: JSON.parse(JSON.stringify(v.duelo))};
+      // 🌀 Una variante que invoca (Invocar Elemental, 2026-12-07): sigue con la elegida (`_variante`); invocarConHab arma su tarjeta (tarjetaDeVariante).
+      it = v.invocaPlantilla ? {...it, _variante: v} : {...it, nombre: `${it.nombre}: ${v.nombre}`, duelo: JSON.parse(JSON.stringify(v.duelo || {}))};
       vSel = v;
     }
     if(it.armaElemental || Combatiente.esArmaElementalHab(it) || (Array.isArray(it.variantes) && it.variantes.length && it.azarElegir)){   // (una copia vieja sin la marca, 2026-12-05)
@@ -1536,7 +1537,7 @@ const FichaAcciones = (() => {
     if(!FichaBotonera.dueloDe(it)){
       if(it.trampaColocar) return;   // una trampa sola: el anuncio y la casilla ya los maneja colocarTrampa
       if(it.portalMapa || it.blink || it.bombaHumo || it.caos || it.aceleradorMapa || it.transfusionMapa || it.cambioGuardiaMapa){ ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); return; }   // los portales, el blink, el caos y el Acelerador: se anuncian y se eligen en el mapa
-      if((it.invoca && it.invoca.invId) || it.invocaCreep){ ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); return; }   // solo invoca: se anuncia (la invocación ya la hizo invocarConHab)
+      if((it.invoca && it.invoca.invId) || it.invocaCreep || (it._variante && it._variante.invocaPlantilla)){ ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); return; }   // solo invoca: se anuncia (la invocación ya la hizo invocarConHab)
       ui.toast(`${it.nombre}: todavía no tiene armada la ejecución paso a paso (✨) — se ejecutó como semiautomática`); anunciarHabilidad(S, it, ui); tirarPrimeraDeHab(S, it, ui); return;
     }
     // 💨 El Dash del Asalto (2026-10-26): el camino y el golpe al que atraviesa los hace el mapa (vtt-hexgrid/js/76).
@@ -1799,9 +1800,21 @@ const FichaAcciones = (() => {
     if(ya) return ya;
     return InvCalculo.plantillaDeHab(S, {id: h.id, habClaseId: clase, nombre: nombreCreepBolsa(h._creep), invocaPlantilla: plantillaDeCreep(h._creep)});
   }
+  /* 🌀 Una tarjeta por variante elegida (Invocar Elemental, dueño 2026-12-07): la de ese elemento (`deVariante`), creada de su `invocaPlantilla` la
+     primera vez; si ya está en juego, la próxima sale como copia, igual que las otras. */
+  function tarjetaDeVariante(S, h){
+    const lista = S.invocaciones = Array.isArray(S.invocaciones) ? S.invocaciones : [];
+    const clase = h.habClaseId || h.id, v = h._variante;
+    const ya = lista.find(i => i && !i.copiaDe && i.deVariante === v.clave && i.deHabClase === clase);
+    if(ya) return ya;
+    const inv = InvCalculo.plantillaDeHab(S, {id: h.id, habClaseId: clase, nombre: v.invocaPlantilla.nombre || v.nombre, invocaPlantilla: v.invocaPlantilla});
+    inv.deVariante = v.clave;
+    return inv;
+  }
   function invocarConHab(S, h, ui){
     if(h && h.invocaTemporal) return invocarTemporal(S, h, ui);   // 👁 una invocación de un rato (el Ojo de Kicillof del Support)
     if(h && h.invocaCreep){ if(!h._creep) return null; h = {...h, invoca: {invId: tarjetaDeCreep(S, h).id}}; }   // 🐾 Invocar Creep: la tarjeta del creep elegido
+    if(h && h._variante && h._variante.invocaPlantilla) h = {...h, invoca: {invId: tarjetaDeVariante(S, h).id}};   // 🌀 Invocar Elemental: la tarjeta del elegido
     if(h && h.invocaPlantilla && !(h.invoca && (S.invocaciones || []).some(i => i && i.id === h.invoca.invId))){   // 🐾 la criatura del Summoner (InvCalculo.plantillaDeHab)
       const real = (S.habilidades || []).find(x => x && x.id === h.id) || h;
       InvCalculo.plantillaDeHab(S, real);
@@ -1810,7 +1823,7 @@ const FichaAcciones = (() => {
     const inv = invocacionDeHab(S, h);
     if(!inv) return null;
     if(inv.falta){ ui.toast(`${h.nombre}: la invocación que tenía elegida ya no está en tu ficha — elegí otra en el editor de la habilidad`); return null; }
-    const turnos = num(inv.cooldown);
+    const turnos = Math.max(0, num(inv.cooldown) - (inv.turnosMas1 ? 1 : 0));   // (turnosMas1: la cuenta baja ya al empezar su primer turno, como el Ojo)
     const ref = ui.yo().ref;
     if(ref && ui.enMapa()){
       try{ ui.alMapa('invocacion-habilidad', {fichaId: ref, ref: `${ref}~${inv.id}`, nombre: inv.nombre, color: inv.color || '', quien: (S.meta && S.meta.nombre) || 'Personaje', habilidad: h.nombre, turnos, ...(inv.anim ? {anim: inv.anim} : {})}); }
@@ -1855,7 +1868,7 @@ const FichaAcciones = (() => {
 
   return {tomarAvisoTope, gastarSp, confirmarMaldito, gastoNitrosForzado, tormentaPj, alternarSigilo, levantarse, soltarse, hpRevivir, revivir,
     tirarSocial, colocarTrampaDeItem, itemDeTrampa, ankhAMano,
-    TRAMPA_DANO_RE, avisarZonaAlMapa, colocarTrampaDeHab, colocarZonaDeHab, invocacionDeHab, invocarConHab, cargarCreepsBase, elegirCreepBolsa, plantillaDeCreep, tarjetaDeCreep,
+    TRAMPA_DANO_RE, avisarZonaAlMapa, colocarTrampaDeHab, colocarZonaDeHab, invocacionDeHab, invocarConHab, cargarCreepsBase, elegirCreepBolsa, plantillaDeCreep, tarjetaDeCreep, tarjetaDeVariante,
     durAviso, desgastarItem, rompeArmaduraAlAzar, estadoDeSpec, aplicarEstadoRecibido, noEntroTxt, dueloAplicarEfectoPropio, xDeHab, habDueloDatos,
     ataqueDeHabArma, aplicarHabSobreMiDirecto, terminarEjecucionHab,
     habilidadTira, anunciarHabilidad, tirarPrimeraDeHab, tirarSegundaDeHab, registrarAtaqueDeHabilidad, limiteCostoX,

@@ -4614,3 +4614,14 @@ zonaEstado; `enredaderaCorte` (vtt js/151) corta la ruta al soltar el arrastre (
 El dueño pidió una habilidad nueva del Summoner que invoca un creep de nivel 1 al azar de toda la bolsa (Invocar Creep queda en pausa). No se dijo el
 costo: quedó **10 SP y 1 No2** (lo de Invocar Creep en el diagrama), y mantenerlo como las otras (1 No2 por su turno, 1 SP al empezar el turno del
 summoner). **Para decidir:** el costo en SP y No2 (al ser al azar, ¿más barato que elegirlo?).
+
+### P453 · 🌀 Invocar Elemental: lo que quedó para ajustar (Claude, 2026-12-07)
+Programado «así, y lo ajusto después» (dueño). Quedaron interpretaciones a confirmar:
+1. **La Tierra**: «ataca con daño en área de cono y deja sentado si gana Fuerza / Agilidad» quedó ✋ a mano (sus puños pegan normal). ¿Lo programamos?
+   ¿Cada golpe en cono, o una habilidad aparte?
+2. **«Puño +2 (×2)»**: se tomó como un arma natural de peso 2, del dado de su Tipo del diagrama (Tipo 1 = d4 … Tipo 4 = d10). ¿Qué es el «×2»?
+3. **«Reduce críticos»**: quedó en 1 de resistencia a crítico (Tipo 1–3; la Tierra, todos). ¿Cuánto?
+4. **Res.M 7** del diagrama: no se aplicó (sale de sus stats como en cualquier invocación).
+5. **La explosión** se resolvió como duelo (Especial × 2 contra la Res.Mt de cada rival, el daño la diferencia), como la Nube de mosquitos, y no
+   como una cuenta fija.
+

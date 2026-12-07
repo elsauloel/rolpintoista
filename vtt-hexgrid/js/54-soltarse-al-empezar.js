@@ -393,6 +393,7 @@ setInterval(() => {
     temporalesBorrando.add(id);
     const nombre = nombreDe(t), ref = coleccionTokens().doc(id);
     fbDb.runTransaction(async tx => { const d = await tx.get(ref); if(!d.exists) return false; tx.delete(ref); return true; }).then(async borre => {
+      if(borre && ahora === 'muerta' && r.explota) elementalExplotar(t, r.explota, ficha);   // 💥 el elemental del Summoner explota al morir (2026-12-07)
       if(borre) mesaLinea(ahora === 'muerta' ? `💀 ${nombre} desaparece: murió` : r.desinvocada ? `💤 ${nombre} se va: la desinvocó su invocador` : r.temporal ? `👁 ${nombre} se desvanece: cumplió sus turnos`
         : `✨ ${nombre} desaparece: se terminaron sus turnos`, 'recordatorio');
       if(soyGM) await temporalFueraDelOrden(id);   // (solo el GM cambia el largo del orden)
@@ -401,6 +402,24 @@ setInterval(() => {
     }).catch(err => { console.error('No se pudo sacar la invocación del mapa:', err); temporalesBorrando.delete(id); });
   });
 }, 1500);
+/* 💥 El elemental del Summoner explota (dueño, 2026-12-07: «una flor», «solo a rivales»): al terminar sus 3 turnos o al morir, en su casilla y las 6
+   de alrededor, el Especial × 2 del summoner contra la Res. mental de cada rival; el daño es la diferencia, de su elemento. Es un área con el centro
+   fijo donde estaba el elemental, lanzada por el summoner (así el token del elemental se puede ir enseguida): el duelo de área de siempre (js/13). */
+function elementalExplotar(t, ex, ficha){
+  if(!t || !ex || typeof dueloElegirAreaMapa !== 'function') return;
+  const nom = nombreDe(t), tq = [...tokens.values()].find(x => x && x.tipo === 'pj' && String(x.fichaId) === String(ficha || ''));
+  const quien = String(tq ? nombreDe(tq) : 'El summoner').slice(0, 40);
+  if(typeof formulaParaValor !== 'function') return;
+  const v = Math.max(0, Math.round(num(ex.valor))), fp = formulaParaValor(v), fo = typeof fp === 'string' ? fp : String((fp && fp.formula) || v);
+  const tipo = String(ex.tipo || 'físico');
+  mesaLinea(`💥 ${nom} explota: Especial × 2 (${v}) de ${quien} contra la Res. mental de cada rival alrededor; el daño, la diferencia (${tipo})`, 'recordatorio');
+  const hab = {nombre: `💥 ${nom} explota`.slice(0, 60), objetivo: 'area', radio: Math.max(1, Math.round(num(ex.radio)) || 1), tira: {formula: fo, etq: 'Especial × 2'},
+    contra: [{modo: 'resm', stat: 'resm', etq: 'Res.Mt'}], dano: {formula: '', diferencia: true, tipo, ignoraDef: true}, efectos: [], sinOposicion: false};
+  setTimeout(() => {
+    try{ dueloElegirAreaMapa({yo: {ref: String(ficha || ''), tipo: 'pj', nombre: quien}, ataque: {hab}, centroFijo: {col: t.col, fila: t.fila}}); }
+    catch(err){ console.error('La explosión del elemental:', err); mesaLinea(`💥 ${nom} explota: resolvelo a mano`, 'recordatorio'); }
+  }, 400);
+}
 /* ⏳ Turnos agotados (dueño, 2026-10-30: «que no sea automatizado… aparezca una notificación: los turnos de tu invocación se agotaron. Y borrar
    token, sumar turnos, resolver a mano, que lo decida el propietario»): el Mantenimiento ya no la duerme sola (comun/ficha-mantenimiento.js), la
    marca `turnosAgotados`; acá, en la pantalla de quien la maneja (su dueño, o el GM con 🎮 el control), se pregunta qué hacer. Borrar la duerme
@@ -431,7 +450,9 @@ setInterval(() => {
 }, 1500);
 async function turnosAgotadosPreguntar(t, ficha, invId){   // → true si decidió algo
   const nom = nombreDe(t);
+  const rEx = ((vinculo(t) || {}).resumen || {}).explota;   // 💥 un elemental del Summoner: lo suyo es explotar (con la salida a mano de siempre)
   const op = await Confirmar.elegir(`Los turnos de ${nom} se agotaron. ¿Qué hacés?`, {titulo: 'Turnos agotados', icono: '⏳', no: 'Después', opciones: [
+    ...(rEx ? [{valor: 'explota', texto: '💥 Explota', detalle: 'Explota alrededor (Especial × 2 contra la Res. mental de cada rival) y se va'}] : []),
     {valor: 'borrar', texto: '🗑 Borrar token', detalle: 'Se va del mapa (se puede volver a invocar)'},
     {valor: 'sumar', texto: '➕ Sumar turnos', detalle: 'Sigue invocada: elegís cuántos turnos más'},
     {valor: 'mano', texto: '✋ Resolver a mano', detalle: 'Se queda con 0 turnos y no se vuelve a preguntar'}]});
@@ -446,11 +467,12 @@ async function turnosAgotadosPreguntar(t, ficha, invId){   // → true si decidi
     const inv = (S.invocaciones || []).find(x => x && String(x.id) === String(invId));
     if(!inv) return false;
     delete inv.turnosAgotados;
-    if(op === 'borrar') inv.activa = false;
+    if(op === 'borrar' || op === 'explota') inv.activa = false;
     else if(op === 'sumar') inv.cooldownActual = num(inv.cooldownActual) + n;
     return true;
   });
   if(!ok){ toast(`No se pudo cambiar a ${nom}`); return false; }
+  if(op === 'explota') elementalExplotar(t, rEx, ficha);
   if(op === 'sumar') mesaLinea(`⏳ ${nom}: +${n} turno${n === 1 ? '' : 's'} de invocación`, 'recordatorio');
   else if(op === 'mano') mesaLinea(`✋ ${nom}: se le agotaron los turnos, se resuelve a mano`, 'recordatorio');
   return true;   // (borrar: lo anuncia el vigilante de arriba al sacar el token)

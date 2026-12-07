@@ -142,6 +142,17 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     1 No2 del summoner; mantenerlo, 1 SP al empezar su turno (como la Wallnut). Si sale uno que ya está en juego, el nuevo sale como copia.
     **Cuesta 5 SP y 1 No2** (dueño, 2026-12-07, P452 ✅). **Programado** (2026-12-07): `invocaCreep: {nivel: 1, azar: true}`; `elegirCreepBolsa` (sortea, o
     elige en dos pasos sin `azar`), `plantillaDeCreep` y `tarjetaDeCreep` (comun/ficha-acciones.js; la bolsa se carga recién al usarla).
+  - 🔥 **Invocar Elemental** (dueño, 2026-12-07): **8 SP y 1 No2**; jugar su turno, 1 No2 del summoner (como las demás); **no cobra SP por
+    mantenerlo** (dura 3 turnos). Se elige el elemento (Rayo, Hielo, Fuego, Tierra); **los cuatro como en el diagrama** («así, y lo ajusto después»).
+    Al terminar sus 3 turnos **o al morir, explota en una flor** (su casilla y las 6 de alrededor): Especial del summoner × 2 − Res.M, **solo a
+    rivales** (sin fuego amigo).
+    **Programado** (2026-12-07): `summoner-invocar-elemental` (comun/skills-clase.js), con `variantesElegir` y una `invocaPlantilla` por elemento;
+    `tarjetaDeVariante` (comun/ficha-acciones.js: una tarjeta por elemento, `deVariante`; otra vez el mismo, copia). Vida y No2 del diagrama con el
+    estado «Elemental» (Hp.Max y No2 de más). Los golpes de rayo, hielo y fuego usan los estados del Arma elemental del Support, permanentes
+    (Arma eléctrica / helada / ígnea). 3 turnos (`cooldown: 4`, `turnosMas1`). La explosión (`explota`, publicada por comun/ficha-resumen.js y
+    vtt js/01): al morir, sola; al agotarse los turnos, «💥 Explota» primero en el aviso de turnos agotados (con Sumar turnos y A mano). Es un área
+    con el centro donde estaba el elemental, lanzada por el summoner: Especial × 2 contra Res.Mt, el daño la diferencia (vtt js/54
+    `elementalExplotar`). Probado en el mapa (morir → explota → duelo con el rival de al lado). Lo que falta, en la P453.
   Después, las habilidades de a una, empezando por Flor Deku (propuesta de Claude).
 - [ ] **➕ Repensar el menú «Nueva habilidad» (+ Habilidad)** (dueño, 2026-11-30: «este menú tampoco me termina de cerrar, para sumar una
   habilidad; cuando terminemos con este laburo lo elaboraría un poco más»): hoy son tres botones arriba (Habilidad custom / 🧩 Pool custom /

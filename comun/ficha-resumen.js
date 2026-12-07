@@ -309,7 +309,8 @@ const FichaResumen = (() => {
           activa: inv.activa !== false,
           ...(inv.anim ? {anim: String(inv.anim).slice(0, 20)} : {}),   // 💧 su dibujo en el mapa (el Duende aguatero, 2026-12-06: vtt js/154)
           ...(inv.desinvocada ? {desinvocada: true} : {}),   // 💤 la desinvocó su invocador al empezar su turno (el mantenimiento del Summoner, 2026-12-06)
-          ...(inv.turnosAgotados ? {turnosAgotados: true} : {}),   // ⏳ el aviso al dueño (comun/ficha-mantenimiento.js, 2026-10-30)
+          ...(inv.turnosAgotados ? {turnosAgotados: true} : {}),
+          ...(inv.explota ? {explota: {tipo: String(inv.explota.tipo || '').slice(0, 20), radio: Math.max(1, Math.min(3, Math.round(Number(inv.explota.radio)) || 1)), valor: Math.max(0, Math.round(2 * (Number(inv.esp) || 0)))}} : {}),   // 💥 el elemental del Summoner: al terminar sus turnos o al morir, explota (vtt js/54, 2026-12-07)   // ⏳ el aviso al dueño (comun/ficha-mantenimiento.js, 2026-10-30)
           sinArma: Combatiente.sinArmaEnMano(inv),   // ✋ nada en la mano (paso 5): el mapa lo marca en el token
           miniatura: miniaturaInv(inv.imagen) || (String(inv.miniatura || '').startsWith('data:image/') && inv.miniatura.length < 20000 ? inv.miniatura : ''),   // (una invocación de un pergamino trae la suya: el Ojo de Kicillof)
           estados: (inv.estados || [])

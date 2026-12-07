@@ -116,7 +116,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js"></script>
-<script src="duelo.js?v=20261206raiz"></script>
+<script src="duelo.js?v=nube1"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=20261130clase5"></script>
@@ -130,7 +130,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261205dado"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261202copias"></script>
-<script src="skills-clase.js?v=nube2"></script>
+<script src="skills-clase.js?v=nube3"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -12205,6 +12205,8 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     cierto(/!etereoDe\(t\) && !nubeLibre\(t\)\)\{/.test(mo) && /tid !== a\.id && x && !nubeLibre\(x\) &&/.test(mo));   // termina encima y la terminan encima
     igual((op.match(/nubeLibre\(/g) || []).length, 4);   // ni da ni recibe oportunidad (ni el aviso de negada)
     cierto(/mosqZonaSeguir\(id, col, fila, null, celdas\)/.test(tk));
+    cierto(/danoDif: true, ignoraDef: true, danoTipo: 'físico', directo: true/.test(m));   // la Defensa no la frena (dueño, 2026-12-07)
+    cierto(/'No le hizo daño \(empate: la diferencia es 0\)\.'/.test(await (await fetch('duelo.js', {cache: 'no-store'})).text()));
     // 🦟 pica a los que atraviesa, una vez por movimiento; a los que ya estaban adentro, no
     cierto(/const antes = en\(celdas\[0\]\), ids = new Set\(\);/.test(m) && /if\(!antes\.has\(id\)\) ids\.add\(id\)/.test(m) && /zonaDueloLanzar\(e2, pica/.test(m));
     cierto(/"id": "summoner-nube-mosquitos"/.test(sk) && /"anim": ?"mosquitos"/.test(sk));

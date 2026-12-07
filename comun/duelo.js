@@ -2013,7 +2013,7 @@ const Duelo = (() => {
         else{
           // 🔥 (2026-11-23) lo que lo frenó, de la cuenta del daño («Resistencia al fuego»…): antes decía siempre «la armadura o el escudo».
           const frenos = [...new Set((Array.isArray(dn.cuenta) ? dn.cuenta : []).filter(x => x && x.s === '−' && x.txt).map(x => String(x.txt)))];
-          partes.push(entro > 0 ? `Le bajó ${_fmt(entro)} de vida.` : frenos.length ? `No le hizo daño (lo frenó: ${frenos.join(', ')}).` : 'No le hizo daño (lo frenaron la armadura o el escudo).');
+          partes.push(entro > 0 ? `Le bajó ${_fmt(entro)} de vida.` : frenos.length ? `No le hizo daño (lo frenó: ${frenos.join(', ')}).` : (d.hab && d.hab.dano && d.hab.dano.diferencia && _num(dn.crudo) <= 0) ? 'No le hizo daño (empate: la diferencia es 0).' : 'No le hizo daño (lo frenaron la armadura o el escudo).');   // 🦟 (2026-12-07) el daño «la diferencia» en un empate
           if(_num(hpFin) <= 0 && _num(dn.hpAntes) > 0) partes.push(`${D} ${d.defensor && d.defensor.objeto ? 'se rompió 💥' : 'cayó'}.`);   // 📦 un objeto se rompe (2026-11-25)
         }
       }

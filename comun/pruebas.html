@@ -130,7 +130,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261205dado"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261202copias"></script>
-<script src="skills-clase.js?v=fren2"></script>
+<script src="skills-clase.js?v=fren3"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -4664,7 +4664,7 @@ prueba('sin No2 avisa y no hace nada; "Realizar de cualquier modo" lo hace igual
 grupo('Consumir');
 const uiConsumo = (S, reg, trampaOk) => ({...uiPrueba(reg), fijarHp: v => FichaAcciones.fijarHp(S, v), efecto: it => FichaAcciones.efectoDeConsumo(S, it, estadosPresetFicha(), t => reg.push(t)),
   tirarExtra: it => reg.push('tira ' + it.nombre), colocarTrampa: async () => trampaOk});
-prueba('🔥 Frenesí (Summoner, 2026-12-07): 3 SP +1 por invocación activa y 5 No2, +3 a todo en él y en sus invocaciones en juego, y se va al empezar su próximo turno', async () => {
+prueba('🔥 Frenesí (Summoner, 2026-12-07): 3 SP +1 por invocación activa y 3 No2, +3 a todo en él y en sus invocaciones en juego, y se va al empezar su próximo turno', async () => {
   const hab = CLASES_SKILLS.find(k => k.id === 'summoner').habilidades.find(h => h.id === 'summoner-frenesi');
   const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
   S.nitros = 10; S.spGastado = 0; S.efectos = [];
@@ -4677,7 +4677,7 @@ prueba('🔥 Frenesí (Summoner, 2026-12-07): 3 SP +1 por invocación activa y 5
   const pdg0 = FichaCalculo.calcular(S).final.pdg, eva0 = InvCalculo.statValor(S.invocaciones[0], 'eva');
   await FichaAcciones.ejecutarHabilidad(S, 'hf', undefined, false, ui);
   const est = S.efectos.find(e => e.nombre === 'Frenesí');
-  igual([S.nitros, num(S.spGastado), !!(est && est.frenesi && est.permanente), FichaCalculo.calcular(S).final.pdg - pdg0], [5, Math.min(4, libre), true, 3]);
+  igual([S.nitros, num(S.spGastado), !!(est && est.frenesi && est.permanente), FichaCalculo.calcular(S).final.pdg - pdg0], [7, Math.min(4, libre), true, 3]);
   igual([S.invocaciones[0].estados.map(e => e.nombre), S.invocaciones[1].estados.length, InvCalculo.statValor(S.invocaciones[0], 'eva') - eva0], [['Frenesí'], 0, 3]);
   cierto(cambios.includes('invocaciones') && cambios.includes('efectos'));
   const r = FichaMantenimiento.inicioTurno(S, {fijarHp: v => FichaAcciones.fijarHp(S, v)}, 'kf', '', [], 7);

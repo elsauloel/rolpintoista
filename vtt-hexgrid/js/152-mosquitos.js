@@ -178,6 +178,19 @@ function mosqZonaDe(ref){
 // 🦟 La Nube no ocupa lugar (dueño, 2026-12-06: «algo intermedio entre un token y una zona»): puede quedar encima de otros y los otros encima de
 // ella; pasa entre los rivales y no da ni recibe ataques de oportunidad. Sí se la puede golpear (no es etérea) y la frenan Sólidos y paredes.
 function nubeSinLugar(t){ const v = t && vinculo(t); return !!(t && t.fichaId && ((v && v.resumen && v.resumen.anim === 'mosquitos') || mosqZonaDe(String(t.fichaId)))); }   // (su resumen la nombra: js/154 igual)
+// 🦟 Se la agarra desde cualquier casilla de su flor (dueño, 2026-12-07): el clic en una casilla vacía de la flor de una Nube que esta pantalla mueve
+// es como el clic en su token (js/06): se arrastra la Nube entera, corrida lo mismo que el mouse.
+function nubeAgarrableEn(m){
+  const c = mundoAHex(m.x, m.y);
+  let hit = null;
+  elementos.forEach(el => {
+    if(hit || !el || !el.zona || !el.origen || !mosqRefDe(el)) return;
+    const tid = mosqTokenDe(el), t = tid && tokens.get(tid);
+    if(!t || !(typeof puedoMover === 'function' && puedoMover(t))) return;
+    if(celdasDeElemento(el).some(x => x.col === c.col && x.fila === c.fila)) hit = tid;
+  });
+  return hit;
+}
 // La invocación recién puesta (js/13 invocacionDeHabilidad): su zona, o la corre si ya tenía (la volvieron a invocar).
 function mosqZonaPoner(msg, h){
   const ya = mosqZonaDe(String(msg.ref || ''));

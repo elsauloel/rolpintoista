@@ -12206,6 +12206,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     igual((op.match(/nubeLibre\(/g) || []).length, 4);   // ni da ni recibe oportunidad (ni el aviso de negada)
     cierto(/mosqZonaSeguir\(id, col, fila, null, celdas\)/.test(tk));
     cierto(/danoDif: true, ignoraDef: true, danoTipo: 'físico', directo: true/.test(m));   // la Defensa no la frena (dueño, 2026-12-07)
+    cierto(/const id = tokenEn\(m\.x, m\.y\) \|\| \(!herramientaActiva && !moverLibre && typeof nubeAgarrableEn === 'function' \? nubeAgarrableEn\(m\) : null\);/.test(mo) && /function nubeAgarrableEn\(m\)\{/.test(m));   // se agarra desde su flor (2026-12-07)
     cierto(/'No le hizo daño \(empate: la diferencia es 0\)\.'/.test(await (await fetch('duelo.js', {cache: 'no-store'})).text()));
     // 🦟 pica a los que atraviesa, una vez por movimiento; a los que ya estaban adentro, no
     cierto(/const antes = en\(celdas\[0\]\), ids = new Set\(\);/.test(m) && /if\(!antes\.has\(id\)\) ids\.add\(id\)/.test(m) && /zonaDueloLanzar\(e2, pica/.test(m));

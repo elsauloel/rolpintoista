@@ -3402,6 +3402,9 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   **Pica a los que atraviesa** (dueño, 2026-12-06, «el mismo efecto, pero a la inversa»): `mosqBarridos(el, celdas)` = los rivales que la flor tapó
   en alguna casilla del camino y no estaban adentro al salir; `mosqZonaSeguir` les arma una tanda (`zonaDueloLanzar`) al terminar de caminar. A
   quien ya estaba adentro no le vuelve a picar por moverse.
+  **Se agarra desde cualquier casilla de su flor** (dueño, 2026-12-07): `nubeAgarrableEn(m)` → el id de la Nube que esta pantalla puede mover
+  si el clic cae en una casilla de su flor sin token; js/06 lo usa en el clic (como si fuera su token: se arrastra corrida lo mismo que el mouse) y en
+  el cursor («grab»). El daño de la picadura no lo frena la Defensa (`ignoraDef` + `directo`).
   Falta (etapa 2): el −1 al PdG adentro, que la rompan fuego o viento.
 - **🌱 La Raíz Tentacular del Summoner: el dibujo** (2026-12-06, dueño; más grande y más grueso el mismo día, «definitivamente lo quiero más grande y más grueso»; `js/153-raiz-tentacular.js`, solo el dibujo y solo local: la habilidad está en
   `docs/lista-de-diseno.md`). `raizAtaca(tokenId)`: el piso se raja al costado de abajo a la izquierda de la casilla, brota el tentáculo ondulando, se

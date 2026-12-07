@@ -89,7 +89,7 @@ lienzo.addEventListener('pointerdown', e => {
     else if(botonEl === 'pin') moverElemento(elementoSeleccionado, {fijado: !elementos.get(elementoSeleccionado).fijado});
     return;
   }
-  const id = tokenEn(m.x, m.y);
+  const id = tokenEn(m.x, m.y) || (!herramientaActiva && !moverLibre && typeof nubeAgarrableEn === 'function' ? nubeAgarrableEn(m) : null);   // 🦟 la Nube, desde su flor (js/152)
   lienzo.setPointerCapture(e.pointerId);
   const libre = moverLibre && tokens.get(moverLibre);
   if(libre && !rutaPendiente){
@@ -394,6 +394,7 @@ lienzo.addEventListener('pointermove', e => {
   if(elegirDestinoCb){ lienzo.style.cursor = 'crosshair'; return; }   // sin arrastrar: sigue esperando el clic que elige el destino
   if(moverLibre){ lienzo.style.cursor = id === moverLibre ? 'grab' : 'crosshair'; return; }
   if(!id){
+    if(!herramientaActiva && typeof nubeAgarrableEn === 'function' && nubeAgarrableEn(m)){ lienzo.style.cursor = 'grab'; return; }   // 🦟 la flor de la Nube
     if(trazoSeleccionado && trazos.has(trazoSeleccionado) && !trazos.get(trazoSeleccionado).hex && !trazos.get(trazoSeleccionado).fijado && puedeManipularTrazo(trazos.get(trazoSeleccionado))){
       const h = trazoManijaMundo(trazos.get(trazoSeleccionado));
       if(Math.hypot(m.x - h.x, m.y - h.y) <= 12 / vista.zoom){ lienzo.style.cursor = 'grab'; return; }

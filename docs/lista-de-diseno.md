@@ -102,7 +102,8 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     pasa entre los rivales sin ataques de oportunidad. ✅ Programada la etapa 1 (invocarla, moverla caminando con la bandada, no ocupa lugar, el
     duelo al empezar el turno). **Pica a los que atraviesa al moverse** (dueño, 2026-12-06): una vez por movimiento; a quien ya estaba adentro
     no le vuelve a picar por moverse. **La Defensa no la frena** (dueño, 2026-12-07): el daño es solo la diferencia de tiradas, directo a la vida.
-    Falta: el −1 al PdG adentro y que la rompan el fuego o el viento (hoy ✋ a mano).
+    **Se agarra desde cualquier casilla de su flor** (dueño, 2026-12-07, la B). Falta: pegarle desde la flor o una casilla pegada (la otra
+    mitad de la B), el −1 al PdG adentro y que la rompan el fuego o el viento (hoy ✋ a mano).
     **Animación** (dueño, 2026-12-06: «una especie de nube que cambia de forma»; referencia: las bandadas de golondrinas / estorninos, las
     *murmuraciones*). Propuesta de Claude: cientos de puntitos oscuros que se mueven como una bandada (cada uno sigue a sus ~7 vecinos más cercanos:
     no se amontona, va hacia donde van los otros y se acerca al grupo — las reglas «boids» de Reynolds), atados a la flor por una fuerza suave, así la

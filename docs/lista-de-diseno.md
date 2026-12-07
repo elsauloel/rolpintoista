@@ -152,7 +152,8 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     (Arma eléctrica / helada / ígnea). 3 turnos (`cooldown: 4`, `turnosMas1`). La explosión (`explota`, publicada por comun/ficha-resumen.js y
     vtt js/01): al morir, sola; al agotarse los turnos, «💥 Explota» primero en el aviso de turnos agotados (con Sumar turnos y A mano). Es un área
     con el centro donde estaba el elemental, lanzada por el summoner: Especial × 2 contra Res.Mt, el daño la diferencia (vtt js/54
-    `elementalExplotar`). Probado en el mapa (morir → explota → duelo con el rival de al lado). Lo que falta, en la P453.
+    `elementalExplotar`). Probado en el mapa (morir → explota → duelo con el rival de al lado). P453 ✅: la Tierra tiene el **Golpe de tierra** (cono,
+    Fuerza contra Agilidad, 2d10 y Sentado, 2 No2 suyos; probado en el mapa).
   Después, las habilidades de a una, empezando por Flor Deku (propuesta de Claude).
 - [ ] **➕ Repensar el menú «Nueva habilidad» (+ Habilidad)** (dueño, 2026-11-30: «este menú tampoco me termina de cerrar, para sumar una
   habilidad; cuando terminemos con este laburo lo elaboraría un poco más»): hoy son tres botones arriba (Habilidad custom / 🧩 Pool custom /

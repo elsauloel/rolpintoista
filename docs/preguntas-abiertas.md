@@ -4615,7 +4615,11 @@ El dueño pidió una habilidad nueva del Summoner que invoca un creep de nivel 1
 costo: quedó **10 SP y 1 No2** (lo de Invocar Creep en el diagrama), y mantenerlo como las otras (1 No2 por su turno, 1 SP al empezar el turno del
 summoner). **Para decidir:** el costo en SP y No2 (al ser al azar, ¿más barato que elegirlo?).
 
-### P453 · 🌀 Invocar Elemental: lo que quedó para ajustar (Claude, 2026-12-07)
+### ✅ P453 · 🌀 Invocar Elemental: lo que quedó para ajustar (Claude, 2026-12-07)
+**✅ Respondida (dueño, 2026-12-07):** 1 «dale» → programado el **Golpe de tierra** (habilidad del elemental de tierra: cono al frente, su Fuerza
+contra la Agilidad de cada rival; al que no la iguala, 2d10 —el de su puño— y Sentado; 2 No2 suyos; probado en el mapa). 2 «sí» (el puño de peso 2
+con el dado de su Tipo queda así). 3 y 4 «está bien» (1 de resistencia a crítico; la Res.M sale de sus stats). Lo 5, sin objeción.
+
 Programado «así, y lo ajusto después» (dueño). Quedaron interpretaciones a confirmar:
 1. **La Tierra**: «ataca con daño en área de cono y deja sentado si gana Fuerza / Agilidad» quedó ✋ a mano (sus puños pegan normal). ¿Lo programamos?
    ¿Cada golpe en cono, o una habilidad aparte?

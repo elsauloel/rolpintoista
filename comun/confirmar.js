@@ -25,7 +25,7 @@ const Confirmar = (() => {
 .cfj-pie button.peligro{background:#c0394f}
 .cfj-pie button.sec{background:#2a3348;color:#d6dcea}
 .cfj-pie button:focus-visible{outline:2px solid #ffd25a;outline-offset:2px}
-.cfj-ops{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.cfj-ops{display:flex;flex-direction:column;gap:6px;margin-top:12px;max-height:62vh;overflow:auto}
 .cfj-ops button{border:1px solid #39435c;border-radius:10px;padding:8px 12px;cursor:pointer;background:#1f2a40;color:#e6e9f2;text-align:left;font-size:14.5px;font-weight:700}
 .cfj-ops button:hover,.cfj-ops button:focus-visible{background:#2d6cdf;outline:none}
 .cfj-ops small{display:block;font-weight:400;opacity:.85;font-size:12.5px;margin-top:2px}`;

@@ -135,6 +135,12 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     Bendecido. **Dura una ronda**: se va solo al empezar el próximo turno del summoner, en él y en sus invocaciones. **Programado** (2026-12-07): el
     estado «Frenesí» (comun/estados-presets.js, `frenesi`), la habilidad lo copia a las invocaciones (`efectoInvocaciones`, comun/ficha-acciones.js) y
     el inicio del turno del summoner lo saca (comun/ficha-mantenimiento.js).
+  - 🐾 **Invocar Creep** (dueño, 2026-12-07: «elegís de la bolsa», mantenerlo «como las otras»): 10 SP y 1 No2. Al usarla se elige un creep de
+    **nivel 1 de la bolsa** (comun/creeps-base.js), en dos pasos: de dónde sale (minas, bosque, montañas…) y cuál. Aparece con **sus stats, su equipo y
+    sus habilidades, pero con el Especial del summoner**; jugar su turno, 1 No2 del summoner; mantenerlo, 1 SP al empezar su turno. Si ese creep ya
+    está en juego, el nuevo sale como copia («Goblin lancero 2»). Se descarta el creep fijo del diagrama viejo (7/7/7/7, +1 habilidad, +1 pasiva, +6
+    de armamento natural). **Programado** (2026-12-07): `invocaCreep` en la habilidad; `elegirCreepBolsa`, `plantillaDeCreep` y `tarjetaDeCreep`
+    (comun/ficha-acciones.js; la bolsa se carga recién al usarla).
   Después, las habilidades de a una, empezando por Flor Deku (propuesta de Claude).
 - [ ] **➕ Repensar el menú «Nueva habilidad» (+ Habilidad)** (dueño, 2026-11-30: «este menú tampoco me termina de cerrar, para sumar una
   habilidad; cuando terminemos con este laburo lo elaboraría un poco más»): hoy son tres botones arriba (Habilidad custom / 🧩 Pool custom /

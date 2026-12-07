@@ -804,6 +804,14 @@ const FichaAcciones = (() => {
     /* 🎰 Arma elemental del Support (2026-11-01, dueño: «un precio un poquito más barato en SP que te haga elegir el elemento al azar, con el rodillo…
        y 1 SP más para elegir»): antes de cobrar, ¿al azar (su costo) o eligiendo (`azarElegir.sp` de más)? Sigue con una copia: la Ejecución de ese
        elemento y el SP de esa manera. `vSel`: lo ya elegido (si hay que volver a llamar por los No2, no pregunta otra vez). */
+    /* 🐾 Invocar Creep del Summoner (dueño, 2026-12-07: «elegís de la bolsa»): antes de cobrar, qué creep de nivel 1 de la bolsa (CREEPS_BASE), en dos
+       pasos (de dónde sale y cuál). Sigue con una copia que lleva el elegido (`_creep`); invocarConHab arma su tarjeta. */
+    if(it.invocaCreep){
+      let c = vSel;
+      if(!c){ c = await elegirCreepBolsa(it, ui); if(!c) return; }
+      it = {...it, _creep: c};
+      vSel = c;
+    }
     /* 🌱 Variantes a elegir, sin azar (2026-12-06, la Raíz Tentacular: «el summoner elige cada vez» Ataque o Atrapar): `variantesElegir` + `variantes`
        [{clave, nombre, icono, que, duelo}]; mismo costo. Sigue con una copia con la Ejecución de la elegida. */
     if(Array.isArray(it.variantes) && it.variantes.length && it.variantesElegir && !it.azarElegir){
@@ -1731,8 +1739,63 @@ const FichaAcciones = (() => {
     avisar({ref: `${ref}~${inv.id}`, fichaId: ref, lugar: 'rango', nombre: inv.nombre, color: inv.color, quien: (S.meta && S.meta.nombre) || 'Personaje', habilidad: it.nombre, turnos});
     return inv;
   }
+  /* 🐾 Invocar Creep (Summoner, dueño 2026-12-07: «elegís de la bolsa» y se mantiene «como las otras»): un creep de nivel `invocaCreep.nivel` (1) de
+     la bolsa (comun/creeps-base.js, se carga recién la primera vez) con sus stats, su equipo y sus habilidades, pero con el Especial del summoner;
+     jugar su turno cuesta 1 No2 del summoner y mantenerlo 1 SP al empezar su turno (`no2Invocador`, `mantenerSp`, como la Wallnut). Una tarjeta
+     por creep elegido (`deCreep` = su poolId): si ya está en juego, la próxima sale como copia («Goblin lancero 2»), igual que las otras. */
+  const CREEPS_BASE_SRC = '../comun/creeps-base.js?v=20261204feerico';
+  let creepsBaseCargando = null;
+  function cargarCreepsBase(){
+    if(typeof window === 'undefined') return Promise.resolve([]);
+    if(Array.isArray(window.CREEPS_BASE)) return Promise.resolve(window.CREEPS_BASE);
+    return creepsBaseCargando || (creepsBaseCargando = new Promise(ok => {
+      const s = document.createElement('script'); s.src = CREEPS_BASE_SRC;
+      s.onload = () => ok(window.CREEPS_BASE || []); s.onerror = () => { creepsBaseCargando = null; ok([]); };
+      document.head.appendChild(s);
+    }));
+  }
+  const nombreCreepBolsa = c => String((c && (c.nombre || (c.datos && c.datos.nombre))) || 'Creep').replace(/\s*\(auditar\)\s*$/i, '').trim();
+  const mayus = t => String(t || '').charAt(0).toUpperCase() + String(t || '').slice(1);
+  function creepBolsaResumen(c){
+    const d = (c && c.datos) || {}, arma = (d.equipo || []).find(x => x && /^arma_/.test(String(x.tipoItem || '')));
+    const rol = ((c && c.etiquetas) || []).find(t => /^(melee|tanque|asalto|rango|mágico|apoyo|debuffer)$/i.test(t)) || '';   // (los roles de creeps-base, ROL_TXT)
+    return [mayus(rol), `vida ${fmt(num(d.hpMax || d.hp))}`, `F ${fmt(num(d.fue))} · C ${fmt(num(d.con))} · D ${fmt(num(d.des))} · A ${fmt(num(d.agl))}`, arma ? arma.nombre : '',
+      ...(d.habilidades || []).map(x => x && x.nombre).filter(Boolean)].filter(Boolean).join(' · ');
+  }
+  async function elegirCreepBolsa(h, ui){
+    const nivel = Math.max(1, Math.round(num((h.invocaCreep || {}).nivel)) || 1);
+    const lista = (await cargarCreepsBase()).filter(c => c && c.datos && num(c.nivel) === nivel);
+    if(!lista.length){ ui.toast(`${h.nombre}: no se pudo cargar la bolsa de creeps`); return null; }
+    const elegir = ui.elegir || ((t, op) => Confirmar.elegir(t, op));
+    const grupo = c => String(((c.etiquetas || [])[0]) || 'otros');
+    const grupos = [...new Set(lista.map(grupo))];
+    const g = await elegir(`¿De dónde sale el creep? (nivel ${nivel}, de la bolsa)`, {titulo: h.nombre, icono: '🐾', no: 'Cancelar',
+      opciones: grupos.map(x => ({valor: x, texto: mayus(x), detalle: lista.filter(c => grupo(c) === x).map(nombreCreepBolsa).join(', ')}))});
+    if(!g) return null;
+    const id = await elegir(`¿Qué creep invocás? (${mayus(g)})`, {titulo: h.nombre, icono: '🐾', no: 'Cancelar',
+      opciones: lista.filter(c => grupo(c) === g).map(c => ({valor: c.poolId, texto: nombreCreepBolsa(c), detalle: creepBolsaResumen(c)}))});
+    return id ? lista.find(c => c.poolId === id) || null : null;
+  }
+  // La plantilla de la invocación, desde el creep de la bolsa (sus datos; el Especial lo pone el summoner: InvCalculo.plantillaDeHab).
+  function plantillaDeCreep(c){
+    const d = structuredClone((c && c.datos) || {}), nombre = nombreCreepBolsa(c);
+    return {nombre, color: d.color || '#8FB84F', fue: num(d.fue), con: num(d.con), des: num(d.des), agl: num(d.agl), esp: num(d.esp),
+      defensa: num(d.defensa), crit: Array.isArray(d.crit) ? d.crit : [0, 0, 0, 0, 0], equipo: d.equipo || [],
+      habilidades: (d.habilidades || []).map(x => ({...x, cdActual: 0})), estados: d.estados || [], pasivas: d.pasivas || [],
+      ...(d.tipoCriatura ? {tipoCriatura: d.tipoCriatura} : {}), no2Invocador: 1, mantenerSp: 1, deCreep: c.poolId,
+      notas: `Del Summoner (Invocar Creep): ${nombre}, de la bolsa de creeps. Usa el Especial de quien lo invocó.`};
+  }
+  // La tarjeta (la original) de ese creep en la ficha; si no está, la crea dormida (InvCalculo.plantillaDeHab).
+  function tarjetaDeCreep(S, h){
+    const lista = S.invocaciones = Array.isArray(S.invocaciones) ? S.invocaciones : [];
+    const clase = h.habClaseId || h.id;
+    const ya = lista.find(i => i && !i.copiaDe && i.deCreep === h._creep.poolId && i.deHabClase === clase);
+    if(ya) return ya;
+    return InvCalculo.plantillaDeHab(S, {id: h.id, habClaseId: clase, nombre: nombreCreepBolsa(h._creep), invocaPlantilla: plantillaDeCreep(h._creep)});
+  }
   function invocarConHab(S, h, ui){
     if(h && h.invocaTemporal) return invocarTemporal(S, h, ui);   // 👁 una invocación de un rato (el Ojo de Kicillof del Support)
+    if(h && h.invocaCreep){ if(!h._creep) return null; h = {...h, invoca: {invId: tarjetaDeCreep(S, h).id}}; }   // 🐾 Invocar Creep: la tarjeta del creep elegido
     if(h && h.invocaPlantilla && !(h.invoca && (S.invocaciones || []).some(i => i && i.id === h.invoca.invId))){   // 🐾 la criatura del Summoner (InvCalculo.plantillaDeHab)
       const real = (S.habilidades || []).find(x => x && x.id === h.id) || h;
       InvCalculo.plantillaDeHab(S, real);
@@ -1786,7 +1849,7 @@ const FichaAcciones = (() => {
 
   return {tomarAvisoTope, gastarSp, confirmarMaldito, gastoNitrosForzado, tormentaPj, alternarSigilo, levantarse, soltarse, hpRevivir, revivir,
     tirarSocial, colocarTrampaDeItem, itemDeTrampa, ankhAMano,
-    TRAMPA_DANO_RE, avisarZonaAlMapa, colocarTrampaDeHab, colocarZonaDeHab, invocacionDeHab, invocarConHab,
+    TRAMPA_DANO_RE, avisarZonaAlMapa, colocarTrampaDeHab, colocarZonaDeHab, invocacionDeHab, invocarConHab, cargarCreepsBase, elegirCreepBolsa, plantillaDeCreep, tarjetaDeCreep,
     durAviso, desgastarItem, rompeArmaduraAlAzar, estadoDeSpec, aplicarEstadoRecibido, noEntroTxt, dueloAplicarEfectoPropio, xDeHab, habDueloDatos,
     ataqueDeHabArma, aplicarHabSobreMiDirecto, terminarEjecucionHab,
     habilidadTira, anunciarHabilidad, tirarPrimeraDeHab, tirarSegundaDeHab, registrarAtaqueDeHabilidad, limiteCostoX,

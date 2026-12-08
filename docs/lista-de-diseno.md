@@ -158,7 +158,10 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     se guarda una por rol o una sola.
     - ✅ **🗡 Warrior: Lobo de guerra** (dueño, 2026-12-08: «el lobo está bien»): F/C/D/A 7, el Especial de quien lo invoca, 35 de vida.
       Colmillos 1d8 de peso 1 (cuerpo a cuerpo). Los 6 puntos: peso 1 (2), Defensa +2 (2), Res. a crítico Tipo 6: 1 (1), Def. especial +1 (1).
-      ⚠ Desde que el peso 1 es gratis le sobran 2 puntos: a definir con el dueño.
+      Desde que el peso 1 es gratis, los 2 puntos que sobran van al **peso 2** (dueño, 2026-12-08: «le subiría el peso del arma, definitivamente»):
+      Colmillos 2d8. Atributos propuestos: F 10 · C 7 · D 6 · A 5 (a confirmar: el dueño va a revisar el diagrama de Invocar Creep).
+    - [ ] **🛡 Tanque: Tortuga de piedra** (en diseño): ataca con un **Mordisco d6** (dueño, 2026-12-08), peso 1; Defensa +4, Def. especial +1, Res. a
+      crítico Tipo 8: 1; pasiva Robustez; habilidad Taunt. Atributos propuestos: F 6 · C 11 · D 6 · A 5 (vida 60).
       Pasiva Golpe fuerte (+1 al daño: 1d8 + 8); habilidad Golpe brutal (3 SP, del Warrior).
   - 🎲 **Creep al azar** (dueño, 2026-12-07: «invocar un creep random del pool de nivel 1»): una habilidad nueva. Sale un creep de **nivel 1 al azar de
     toda la bolsa** (comun/creeps-base.js) y aparece con **sus stats, su equipo y sus habilidades, pero con el Especial del summoner**; jugar su turno,

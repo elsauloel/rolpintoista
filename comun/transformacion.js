@@ -47,10 +47,20 @@ const Transformacion = (() => {
     return out;
   }
   /* 🏹 El arma natural a distancia (dueño, 2026-12-08: «que el aguijón lanzado sea lo mismo que un arco básico común… no debería costar punto de
-     arma natural… el rango debería ser el mismo rango de cualquier arma»): gratis; queda como un arco común (armaDeRango + arco: suma la mitad del
-     Dmg, la distancia mínima del arco, las flechas comunes no se gastan) con Rango +3, el de los arcos comunes del catálogo. */
+     arma natural… el rango debería ser el mismo rango de cualquier arma»; y después: «usamos la regla del arco para definir los números, pero no es
+     lo mismo que un arco… no necesita un carcaj»): gratis; los números del arco común (suma la mitad del Dmg: Combatiente.naturalADistancia;
+     Rango +3, el de los arcos comunes del catálogo), pero no es un arco: no pide flechas ni carcaj. */
   const RANGO_ARCO = 3;
-  const armaDistancia = f => f.distancia ? {armaDeRango: true, arco: true} : {};
+  const armaDistancia = f => f.distancia ? {armaDeRango: true} : {};
+  /* 🐝 Rasgos de la criatura (dueño, 2026-12-08: «a la avispa además le vamos a poner como característica que vuela y es débil al fuego, como todos
+     los insectos. No todos los insectos vuelan, pero sí son todos débiles al fuego»): gratis, cada uno con su sí/no. Vuela → la pasiva Vuela (que
+     mantiene puesto el estado Vuela: Combatiente.sincronizarEstadosDePasivas); débil al fuego → el estado «Débil al fuego» (`debilElem`: el fuego
+     le hace el doble, como la Nube de mosquitos). */
+  const PASIVA_VUELA = {id: 'forma-vuela', poolId: 'vuela', nombre: 'Vuela', estado: 'Vuela', mods: [], compras: 1, natural: true,
+    detalle: 'Vuela bajo: nunca toca el piso y pasa por encima de los tokens. No le entran Sentado ni Rengo; −1 a la Evasión contra disparos. ⚙ Automatizado.'};
+  const ESTADO_DEBIL_FUEGO = {nombre: 'Débil al fuego', polaridad: 'otro', permanente: true, turnos: 0, activo: true, stacks: 1, natural: true, debilElem: 'fuego',
+    detalle: 'Es un insecto: el fuego le hace el doble de daño. ⚙ Automatizado.'};
+  const rasgosTxt = f => [f.vuela ? 'vuela' : '', f.debilFuego ? 'débil al fuego' : ''].filter(Boolean).join(', ');
   const bonosUsados = f => Object.values((f && f.bonos) || {}).reduce((a, v) => a + n(v), 0);
   /* Lo que los bonos le ponen al arma: {mods, efectosGolpe, danoFijo, perfora} (la forma ya normalizada). */
   function armaBonos(f){
@@ -78,7 +88,8 @@ const Transformacion = (() => {
     return {nombre: String(f.nombre || '').slice(0, 40), armaNombre: String(f.armaNombre || 'Garras').slice(0, 40),
       tipoDado: TIPOS.includes(Number(f.tipoDado)) ? Number(f.tipoDado) : 8, peso: Math.max(1, n(f.peso)), def: n(f.def), defEsp: n(f.defEsp), resEsp: 0, crit,
       pasivas: copias(f.pasivas), habilidades: copias(f.habilidades), atrib: normAtrib(f.atrib),
-      bonos: normBonos(f.bonos, TIPOS.includes(Number(f.tipoDado)) ? Number(f.tipoDado) : 8), distancia: !!f.distancia};
+      bonos: normBonos(f.bonos, TIPOS.includes(Number(f.tipoDado)) ? Number(f.tipoDado) : 8), distancia: !!f.distancia,
+      vuela: !!f.vuela, debilFuego: !!f.debilFuego};
   }
   /* 🎚 Los atributos de la invocación, repartidos (dueño, 2026-12-08: «el promedio, con la excepción del especial, es 7, pero se pueden
      redistribuir… lo de 7 por stat es un parámetro de cantidad de puntos»): F, C, D y A suman ATRIB_CREEP × 4 (28); cada uno, 1 como mínimo. Sin
@@ -110,9 +121,9 @@ const Transformacion = (() => {
     f = normForma(f);
     const crit = f.crit.map((v, i) => v ? `${CRIT_TXT[i]} ${v}` : '').filter(Boolean).join(', ');
     const repartidos = ATRIB_IDS.some(k => f.atrib[k] !== ATRIB_CREEP) ? `F ${f.atrib.fue} · C ${f.atrib.con} · D ${f.atrib.des} · A ${f.atrib.agl}` : '';
-    return [repartidos, `${f.armaNombre}: ${dadosArma(f)}d${f.tipoDado} (peso ${f.peso}${f.distancia ? `, a distancia como un arco, Rango +${RANGO_ARCO}` : ''})`, f.def ? `Defensa +${f.def}` : '', f.defEsp ? `Def. especial +${f.defEsp}` : '',
+    return [repartidos, `${f.armaNombre}: ${dadosArma(f)}d${f.tipoDado} (peso ${f.peso}${f.distancia ? `, a distancia, Rango +${RANGO_ARCO}` : ''})`, f.def ? `Defensa +${f.def}` : '', f.defEsp ? `Def. especial +${f.defEsp}` : '',
       f.resEsp ? `Res. especial +${f.resEsp}` : '', crit ? `Res. a crítico: ${crit}` : '', bonosTxt(f) ? `Bonos del arma: ${bonosTxt(f)}` : '',
-      f.pasivas.length ? `Pasiva: ${f.pasivas.map(x => x.nombre).join(', ')}` : '', f.habilidades.length ? `Habilidad: ${f.habilidades.map(x => x.nombre).join(', ')}` : ''].filter(Boolean).join(' · ');
+      rasgosTxt(f) ? `Rasgos: ${rasgosTxt(f)}` : '', f.pasivas.length ? `Pasiva: ${f.pasivas.map(x => x.nombre).join(', ')}` : '', f.habilidades.length ? `Habilidad: ${f.habilidades.map(x => x.nombre).join(', ')}` : ''].filter(Boolean).join(' · ');
   }
 
   /* 🧬 La pasiva de la forma: del catálogo (comun/pasivas.js, que el mapa no trae: se carga la primera vez, y lo subido a la Biblioteca) o a mano. */
@@ -237,7 +248,8 @@ const Transformacion = (() => {
             <p class="trf-quedan" data-quedan-a></p></div>` : ''}
           <div class="trf-fila"><label>${esc(C.armaEtq)}</label><input type="text" data-arma maxlength="40" placeholder="Garras, colmillos, cuernos…"></div>
           <div class="trf-fila"><label>Tipo de arma <small>(el dado de daño)</small></label><span class="trf-tipos">${TIPOS.map(t => `<button type="button" data-tipo="${t}">d${t}</button>`).join('')}</span></div>
-          <div class="trf-fila"><label>¿Cómo ataca? <small>(a distancia es gratis: como un arco común, Rango +${RANGO_ARCO}, suma la mitad de la Fuerza)</small></label><span class="trf-tipos"><button type="button" data-distancia="no">Cuerpo a cuerpo</button><button type="button" data-distancia="si">🏹 A distancia</button></span></div>
+          ${C.atrib ? `<div class="trf-fila"><label>Rasgos <small>(gratis)</small></label><span class="trf-tipos"><button type="button" data-rasgo="vuela">🕊 Vuela</button><button type="button" data-rasgo="debilFuego">🔥 Débil al fuego (insecto)</button></span></div>` : ''}
+          <div class="trf-fila"><label>¿Cómo ataca? <small>(a distancia es gratis: con los números del arco común, Rango +${RANGO_ARCO} y la mitad del daño por Fuerza; sin flechas ni carcaj)</small></label><span class="trf-tipos"><button type="button" data-distancia="no">Cuerpo a cuerpo</button><button type="button" data-distancia="si">🏹 A distancia</button></span></div>
           ${paso('peso', 'Peso del arma', COSTO.peso, ' <small>· el peso 1 viene gratis</small> <small data-dados></small>')}
           ${paso('def', 'Defensa', COSTO.def)}
           ${paso('defEsp', 'Defensa especial', COSTO.defEsp)}
@@ -258,6 +270,7 @@ const Transformacion = (() => {
         const caja = q('[data-bonos-arma]'); if(caja.dataset.deTipo !== String(f.tipoDado)){ caja.innerHTML = bonosHtml; caja.dataset.deTipo = String(f.tipoDado); }
         fondo.querySelectorAll('[data-val]').forEach(b => { b.textContent = get(b.dataset.val); });
         fondo.querySelectorAll('[data-tipo]').forEach(b => b.classList.toggle('si', Number(b.dataset.tipo) === f.tipoDado));
+        fondo.querySelectorAll('[data-rasgo]').forEach(b => b.classList.toggle('si', !!f[b.dataset.rasgo]));
         fondo.querySelectorAll('[data-distancia]').forEach(b => b.classList.toggle('si', (b.dataset.distancia === 'si') === !!f.distancia));
         q('[data-dados]').textContent = `→ ${dadosArma(f)}d${f.tipoDado} de daño`;
         const quedan = PUNTOS - puntosDe(f), el = q('[data-quedan]');
@@ -288,6 +301,7 @@ const Transformacion = (() => {
         const t = ev.target;
         if(t.closest('[data-x]') || t === fondo) return fin(null);
         const tipo = t.closest('[data-tipo]'); if(tipo){ f.tipoDado = Number(tipo.dataset.tipo); return pintar(); }
+        const rasgo = t.closest('[data-rasgo]'); if(rasgo){ f[rasgo.dataset.rasgo] = !f[rasgo.dataset.rasgo]; return pintar(); }
         const dist = t.closest('[data-distancia]'); if(dist){ f.distancia = dist.dataset.distancia === 'si'; return pintar(); }
         const mas = t.closest('[data-mas]'), menos = t.closest('[data-menos]');
         if(mas){ const k = mas.dataset.mas; set(k, get(k) + 1); if(/^a-/.test(k) ? atribUsados(f) > ATRIB_TOTAL : (puntosDe(f) > PUNTOS || bonosUsados(f) > BONO_MAX)) set(k, get(k) - 1); return pintar(); }
@@ -402,9 +416,9 @@ const Transformacion = (() => {
       ...f.atrib, defensa: f.def, crit: f.crit.slice(),
       equipo: [{nombre: f.armaNombre, natural: true, tipoItem: 'arma_1m', tipoDado: f.tipoDado, peso: f.peso, danoAmplificado: 0, ...armaDistancia(f), ...(({perfora, ...r}) => ({...r, ...(perfora ? {perfora} : {})}))(armaBonos(f)),
         equipado: true, invocada: true, detalle: `Su arma natural: ${dadosArma(f)}d${f.tipoDado}${bonosTxt(f) ? ' · ' + bonosTxt(f) : ''}.`}],
-      pasivas: [...armadura, ...f.pasivas.map(x => ({...JSON.parse(JSON.stringify(x)), compras: 1}))],
+      pasivas: [...armadura, ...(f.vuela ? [structuredClone(PASIVA_VUELA)] : []), ...f.pasivas.map(x => ({...JSON.parse(JSON.stringify(x)), compras: 1}))],
       habilidades: f.habilidades.map(x => { const h = JSON.parse(JSON.stringify(x)), sp = spDe(h); return {...h, cdActual: 0, ...(sp ? {spInvocador: sp} : {})}; }),
-      estados: [], notas: `Del Summoner (Invocación): ${resumen(f)}. Usa el Especial de quien lo invocó; su vida es la que da su Constitución ${f.atrib.con}.`};
+      estados: f.debilFuego ? [{...structuredClone(ESTADO_DEBIL_FUEGO), id: 'forma-debil-fuego'}] : [], notas: `Del Summoner (Invocación): ${resumen(f)}. Usa el Especial de quien lo invocó; su vida es la que da su Constitución ${f.atrib.con}.`};
   }
   /* Antes de cobrar (FichaAcciones.ejecutarHabilidad, `it.invocaForma`): sin creep armado → se arma primero; con creep → invocarlo o editarlo.
      → 'invocar' (sigue: cobra e invoca) o null. */
@@ -423,7 +437,7 @@ const Transformacion = (() => {
     return op === 'invocar' ? 'invocar' : null;
   }
 
-  return {RANGO_ARCO, BONOS_ARMA, BONO_MAX, bonosDeTipo, armaBonos, ATRIB_TOTAL, normAtrib, CUAL, creep, plantillaCreep, antesDeInvocar, PUNTOS, COSTO, ATRIB, TIPOS, ARMA_ID, normForma, puntosDe, forma, activo, resumen, editar, transformar, volver, alDia, antesDeUsar,
+  return {PASIVA_VUELA, ESTADO_DEBIL_FUEGO, RANGO_ARCO, BONOS_ARMA, BONO_MAX, bonosDeTipo, armaBonos, ATRIB_TOTAL, normAtrib, CUAL, creep, plantillaCreep, antesDeInvocar, PUNTOS, COSTO, ATRIB, TIPOS, ARMA_ID, normForma, puntosDe, forma, activo, resumen, editar, transformar, volver, alDia, antesDeUsar,
     elegirHabilidad, elegirPasivaCatalogo, pasivaAMano, pasivaLimpia, habDeClaseParaForma};
 })();
 if(typeof window !== 'undefined') window.Transformacion = Transformacion;

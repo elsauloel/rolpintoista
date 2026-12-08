@@ -4064,6 +4064,7 @@ una casilla prende el charco entero (queda «Aceite encendido», con los mismos 
 
 ## 🐾 La invocación con arma natural a distancia y bonos del arma (2026-12-08) — lo que falta con clics
 Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en el mapa:
-- [ ] Una invocación «A distancia» dispara como un arco: Rango = su Destreza + 3, la distancia mínima del arco, la mitad de la Fuerza al daño, sin pedir flechas.
+- [ ] Una invocación «A distancia» dispara con los números del arco: Rango = su Destreza + 3, la mitad de la Fuerza al daño, sin pedir flechas ni carcaj.
+- [ ] Una invocación con «🕊 Vuela» vuela en el mapa (pasa por encima, no pisa trampas) y con «🔥 Débil al fuego» recibe el doble de un golpe de fuego.
 - [ ] Un bono con chance (Lisiado, Demora…) se tira en el duelo; Veneno 1 stack sale siempre; Perfora pasa la Defensa.
 - [ ] La Transformación con un bono y a distancia (el arma natural de la forma).

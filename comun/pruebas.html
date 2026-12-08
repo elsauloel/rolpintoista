@@ -52,7 +52,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
-<script src="combatiente.js?v=20261207trf1"></script>
+<script src="combatiente.js?v=20261208o"></script>
 <script src="creep-calculo.js?v=20261204feerico"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261205dado"></script>
@@ -85,7 +85,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
-<script src="transformacion.js?v=20261208n"></script>
+<script src="transformacion.js?v=20261208o"></script>
 <script src="ficha-acciones.js?v=20261208b"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=fren1"></script>
@@ -4697,7 +4697,13 @@ prueba('🐾 Invocación (antes «Invocar Creep», Summoner, 2026-12-08): se arm
   cierto(/Bonos del arma: Sangrado \(3 turnos\) 50 %/.test(T.resumen({...forma, tipoDado: 6, bonos: {sangrado: 2}})));
   // 🏹 A distancia: gratis, como un arco común (Rango +3, arco)
   const plD = T.plantillaCreep({...forma, distancia: true}), aD = plD.equipo[0];
-  igual([aD.armaDeRango, aD.arco, aD.mods.find(m => m.stat === 'rng').val, T.puntosDe({...forma, distancia: true}), Combatiente.dmgDelArma ? Combatiente.dmgDelArma(aD, 6) : 3], [true, true, 3, 3, 3]);
+  // 🐝 Con los números del arco (mitad del Dmg, Rango +3) pero sin ser arco: no pide flechas ni carcaj (2026-12-08)
+  igual([aD.armaDeRango, !!aD.arco, aD.mods.find(m => m.stat === 'rng').val, T.puntosDe({...forma, distancia: true}), Combatiente.dmgDelArma(aD, 6), Combatiente.municionDe(aD), Combatiente.esArco(aD)], [true, false, 3, 3, 3, '', false]);
+  // 🕊🔥 Rasgos gratis: vuela (la pasiva Vuela) y débil al fuego (el estado con debilElem)
+  const plR = T.plantillaCreep({...forma, vuela: true, debilFuego: true});
+  igual([T.puntosDe({...forma, vuela: true, debilFuego: true}), plR.pasivas.some(p => p.estado === 'Vuela'), plR.estados.length, plR.estados[0].debilElem, Combatiente.debilA(plR.estados, 'fuego'), T.plantillaCreep(forma).estados.length, plR.pasivas.length - T.plantillaCreep(forma).pasivas.length],
+    [3, true, 1, 'fuego', true, 0, 1]);
+  cierto(/Rasgos: vuela, débil al fuego/.test(T.resumen({...forma, vuela: true, debilFuego: true})));
   igual([T.normForma({}).distancia, 'armaDeRango' in T.plantillaCreep(forma).equipo[0]], [false, false]);
   const cuales = [], avisos = [];
   const ui = {toast: () => {}, confirmar: async () => true, fijarHp: () => {}, efecto: () => null, colocarTrampa: () => {}, avisarZona: () => {}, cambio: () => {}, terminar: (it, a, x, y) => FichaAcciones.terminarEjecucionHab(S, it, a, x, y, ui), mesaHabilidad: () => {},

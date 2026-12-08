@@ -154,8 +154,12 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     Derribar 25 %; T10 Demora 33 % · Bloqueo +1 · Pajaritos 25 % · Derribar 25 %; cualquiera: +1 al daño, +1 al PdG (cada punto suma lo mismo otra vez).
     Los bonos de la armadura natural: a definir (P455).
     **🏹 Arma natural a distancia** (dueño, 2026-12-08: «que el aguijón lanzado sea lo mismo que un arco básico común… no debería costar punto…
-    el rango debería ser el mismo rango de cualquier arma»; ✅ programado): gratis, «¿Cómo ataca? Cuerpo a cuerpo / A distancia»; queda como un arco
-    común (`armaDeRango` + `arco`: la mitad de la Fuerza al daño, la distancia mínima del arco, flechas comunes sin gastar) con Rango +3.
+    el rango debería ser el mismo rango de cualquier arma»; y: «usamos la regla del arco para definir los números, pero no es lo mismo que un arco… no
+    necesita un carcaj»; ✅ programado): gratis, «¿Cómo ataca? Cuerpo a cuerpo / A distancia»; los números del arco común (la mitad de la Fuerza al
+    daño, Rango +3) pero sin ser arco: no pide flechas ni carcaj (`armaDeRango` + `natural`: `Combatiente.naturalADistancia`).
+    **🕊🔥 Rasgos gratis** (dueño, 2026-12-08: «vuela y es débil al fuego, como todos los insectos. No todos los insectos vuelan, pero sí son todos
+    débiles al fuego»; ✅ programado): «🕊 Vuela» (la pasiva Vuela) y «🔥 Débil al fuego (insecto)» (el estado con `debilElem`, el fuego ×2). Por ahora
+    solo en la invocación (¿la Transformación también? sin decidir).
     **🎚 Los atributos se reparten** (dueño, 2026-12-08: «el promedio, con la excepción del especial, es 7, pero se pueden redistribuir… lo de 7 por
     stat es un parámetro de cantidad de puntos»; ✅ programado): **28 puntos** entre F, C, D y A, 1 como mínimo cada uno (sin moverlos, 7 cada uno;
     `S.meta.creepInvocado.atrib`); la vida sigue a la Constitución (× 5). Solo la Invocación: la Transformación sigue en 9 (a confirmar con el dueño).
@@ -172,8 +176,11 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     - ✅ **🛡 Tanque: Tortuga de piedra** (dueño, 2026-12-08: «me parece bien»): F 6 · C 11 · D 6 · A 5, vida 60 (con Robustez). **Mordisco d6**, peso 1
       (1d6 + 6). Los 6 puntos: Defensa +4, Def. especial +1, Res. a crítico Tipo 8: 1. Pasiva Robustez; habilidad Taunt (1 SP, del Tanque).
       El punto 7 (bonos del arma): **Sangrado 25 %, 3 turnos** (dueño, 2026-12-08).
-    - [ ] **🐍 Asalto ligero: Comadreja sombría** (en repaso): F 6 · C 6 · D 8 · A 8, vida 30. Garras Tipo 4, peso 2 (2d4 + 6). Los 7 puntos: peso 2 (2),
+    - [x] **🐍 Asalto ligero: Comadreja sombría** (✅ aprobada, 2026-12-08): F 6 · C 6 · D 8 · A 8, vida 30. Garras Tipo 4, peso 2 (2d4 + 6). Los 7 puntos: peso 2 (2),
       Defensa +1, Def. especial +1, Res. a crítico Tipo 4: 1 y Tipo 6: 1, **Perfora +1** (dueño, 2026-12-08). Pasiva Pies ligeros; habilidad Lisiar.
+    - [ ] **🏹 Shooter: Avispa arquera** (en repaso): F 5 · C 6 · D 10 · A 7, vida 30. Aguijón lanzado Tipo 4, peso 2, a distancia (2d4 + 3, Rango D + 3).
+      Los 7 puntos: peso 2 (2), Defensa +1, Def. especial +1, Res. a crítico Tipo 4: 1, Veneno 1 stack, y 1 libre (propuesto: Crítico potente +2).
+      Vuela y débil al fuego. Pasiva Puntería; habilidad Marcar.
       Pasiva Golpe fuerte (+1 al daño: 1d8 + 8); habilidad Golpe brutal (3 SP, del Warrior).
   - 🎲 **Creep al azar** (dueño, 2026-12-07: «invocar un creep random del pool de nivel 1»): una habilidad nueva. Sale un creep de **nivel 1 al azar de
     toda la bolsa** (comun/creeps-base.js) y aparece con **sus stats, su equipo y sus habilidades, pero con el Especial del summoner**; jugar su turno,

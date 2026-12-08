@@ -310,6 +310,16 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   bestias y criaturas. **Primer paso**: definir qué criaturas entran (animales, criptozoología, faéricas…) y cómo se reparten por rol, como se hizo
   con la bolsa de invocaciones; después se diseñan de a una línea y se programan como las humanoides.
   **En curso (2026-12-08) → [`bestiario-esencial.md`](bestiario-esencial.md)**: el método y la lista de zonas.
+  **⏸ Pausado (2026-12-08, dueño)** con el Jabalí hecho (1 de 14 del Bosque), para terminar antes el catálogo de Buena calidad (abajo).
+- [ ] **🛒 Catálogo: lo que falta de Buena calidad** (dueño, 2026-12-08: «tanto armas como las equipables en el cuerpo, vamos a avanzar con las de
+  buena calidad»). Relevado el 2026-12-08 en `comun/catalogo.js` (lo activo, sin lo archivado):
+  - Cuerpo a cuerpo Tipo 4/6/8/10: Común 28/25/23/24 · Buena 21/20/18/19 ✅. Armas especiales: 36 / 38 ✅. Escudos 54 / 47 ✅.
+  - Cuerpo (cabeza, torso blando y rígido, manos, piernas, pies, cinturón, mochila): las Buenas cargadas y aprobadas en octubre ✅ (`rework-defensa.md`).
+  - **🎯 Ballestas: 25 Comunes y 1 sola Buena** (la del pialador; las Tipo 6 viejas están archivadas). Lista medida para elegir en
+    [`revision-ballestas.md`](revision-ballestas.md) «Tercera vuelta» (55 candidatas; meta ~19). **← primero.**
+  - **🏹 Arcos: 25 Comunes y 11 Buenas** (meta ~19).
+  - **🪨 Hondas: 5 Comunes y ninguna Buena** (la serie entera falta; `pendientes.md`, «Hondas»).
+  - Anillos: 37 Comunes y 11 Buenos. Carcaj: 1 / 2.
 - [ ] **📋 Lo de diseño que ya estaba en pendientes** — [`pendientes.md`](pendientes.md), secciones «4. Diseño pendiente», «5. Contenido a
   revisar», «7. Skills de clase» y «8. Crítico y rework del catálogo» (se van pasando acá cuando se retomen).
 

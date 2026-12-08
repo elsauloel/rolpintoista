@@ -26,6 +26,8 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 
 ## 🧭 Seguimiento (work in progress del bestiario)
 
+> ⏸ **Pausado el 2026-12-08** (dueño) con el Jabalí hecho, para terminar el catálogo de Buena calidad. Se retoma con el 🐜 Hormiga soldado.
+
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
 | 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 1 de 14 (Jabalí) | 1 (Jabalí) |

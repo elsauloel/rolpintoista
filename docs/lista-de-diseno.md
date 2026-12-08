@@ -194,7 +194,7 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
       debilitante (5 SP, 3 No2: Debilitado 2 turnos, −1 a todas sus tiradas).
     - ✅ **🎒 «Elegir de la bolsa» programado** (2026-12-08, `Transformacion.BOLSA` / `deLaBolsa`): la primera vez que se usa Invocación, antes de la
       ventanita, se elige una de las 7 o «Armarla de cero»; la elegida se abre en la ventanita para retocarla. Con una ya guardada, «🎒 Cambiarla por una de
-      la bolsa». Sigue sin decidir: ¿una invocación guardada por rol o una sola? (hoy, una sola).
+      la bolsa». Decidido (dueño, 2026-12-08): **una sola guardada por esta skill**; si después elige otra, la reemplaza (`meta.creepInvocado`).
       Pasiva Golpe fuerte (+1 al daño: 1d8 + 8); habilidad Golpe brutal (3 SP, del Warrior).
   - 🎲 **Creep al azar** (dueño, 2026-12-07: «invocar un creep random del pool de nivel 1»): una habilidad nueva. Sale un creep de **nivel 1 al azar de
     toda la bolsa** (comun/creeps-base.js) y aparece con **sus stats, su equipo y sus habilidades, pero con el Especial del summoner**; jugar su turno,

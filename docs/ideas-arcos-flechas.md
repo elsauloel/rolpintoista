@@ -378,3 +378,11 @@ Carcaj integrado · Iniciativa +N.
 
 **Elegidos antes y sin programar:** Contra lo que vuela (esperaba el vuelo, que ya existe) · Línea limpia (desde Buena) · Emboscada «−1 No2 al primer
 disparo». **Para Rara** (dueño, 2026-10-11): Tiro rápido, Arco rúnico, Que se calienta, Compuesto.
+
+### 2026-12-08 · Los 20 arcos Buenos (cargados)
+Dueño: «no le pondría rango más X a todos los arcos… con que 1/3 de los arcos de buena calidad tengan algo más de rango está bien»; Remate y Primer
+disparo afuera; Punta de diamante sí, contra Defensa 10 (era 12). Todo arco suma **Rango +3** de base (sin bono). Cargados con la calculadora
+(`$S/arcos_buenos.py` en la sesión): tejo, vigía, cuerno y largo de cazador con Rango +5; halconero, rastreador de bestias y pampero con +4; el resto
++3. Nuevos: carroñero, escolta, porfiado, punta de acero, mira certera (Crítico frecuente +1: «Ignora» se retiró el 2026-11-04), halconero, pampero,
+montonera. Archivado: el de flechas con estopa (Prende fuego). Acumulables con tope: Lectura del viento (+1 por golpe seguido, hasta +2 en Buena) y
+Remachadora (Perfora +1 por golpe seguido, hasta +3); Racha y Encadenar no se acumulan (siempre +1 / −1).

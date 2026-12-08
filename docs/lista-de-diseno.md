@@ -320,7 +320,9 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   - Cuerpo (cabeza, torso blando y rígido, manos, piernas, pies, cinturón, mochila): las Buenas cargadas y aprobadas en octubre ✅ (`rework-defensa.md`).
   - **🎯 Ballestas: 25 Comunes y 19 Buenas ✅** (2026-12-08: cargadas las 18 nuevas, con Recarga 1 «rápida», Doble cuerda 2-2-4-6-8,
     «Dado cargado» y el bono nuevo contra los que están a media vida, «Leña al caído»). **← siguen los arcos.**
-  - **🏹 Arcos: 25 Comunes y 11 Buenas** (meta ~19).
+  - **🏹 Arcos: 25 Comunes y 20 Buenos ✅** (2026-12-08: rearmados con la calculadora al día; 7 con Rango de más, los demás con Rango +3, el
+    normal; Dado cargado, Tiro al vuelo, Leña al caído, Apuntada firme, Tirador de apoyo, Punta de diamante —ahora contra Defensa 10—, Remachadora;
+    afuera la estopa). **← siguen las hondas.**
   - **🪨 Hondas: 5 Comunes y ninguna Buena** (la serie entera falta; `pendientes.md`, «Hondas»).
   - Anillos: 37 Comunes y 11 Buenos. Carcaj: 1 / 2.
 - [ ] **📋 Lo de diseño que ya estaba en pendientes** — [`pendientes.md`](pendientes.md), secciones «4. Diseño pendiente», «5. Contenido a

@@ -25,6 +25,12 @@ creep quedó el estado con 2 turnos y `sinCura`. **Falta:**
   apretarlo ahí no hacía nada (pasó desde la pantalla del GM). Ahora, hasta que termina el daño, dice «⏳ Se aplica cuando termine de aplicarse el
   daño…». Ver que el botón aparezca después y que ande al primer clic.
 
+## 🏹 Los arcos Buenos y Tiro al vuelo (2026-12-08) — falta con clics
+- [ ] **Tiro al vuelo** (arcos de rama, bañado, víbora, cazador de pájaros, cuerno, largo de cazador, halconero): +PdG contra un token que vuela o
+  levita (la Avispa o el Murciélago de la bolsa), y que contra uno que no vuela no aparezca.
+- [ ] La **Punta de diamante** contra Defensa 10 (antes 12).
+- [ ] Un par de los nuevos con clics: carroñero (Leña al caído + Contra el Marcado), escolta (Tirador de apoyo), porfiado (Remachadora).
+
 ## 🎯 Las ballestas Buenas (2026-12-08) — lo que falta con clics
 
 Probado con clics («Prueba · General», Jugador 1): la Ballesta del matarife contra el Warrior · Hachero al 40% de vida → el duelo dice «golpe de

@@ -1088,8 +1088,9 @@ function dueloElegirObjetivoMapa(msg){
   // 💀 A alguien en 0 de vida no se lo ataca (dueño, 2026-11-14): ni brilla ni se puede elegir, salvo lo que es para un aliado (curas, revivir…).
   const atacaCaido = t => !esCura && objetivoTipo !== 'aliado' && typeof tokenFueraDeCombate === 'function' && tokenFueraDeCombate(t.id || idDe(t));
   const esValidoBrillo = t => (!esValido || esValido(t)) && califica(t) && !caido(t) && !atacaCaido(t) && !sueltoNoAtacable(t);   // 📦 sin vida, no (2026-11-25)
-  const conArco = !!(ataque && ataque.arco && !ataque.hab);   // el arco: el objetivo, con al menos 2 casilleros libres en el medio (P183)
+  const conArco = !!(ataque && Combatiente.tieneMinima(ataque) && !ataque.hab);   // el arco: el objetivo, con al menos 1 casillero libre en el medio (P183); 🪨 la honda, 2 (dueño, 2026-12-08)
   const minimo = conArco ? Combatiente.arcoLibres(ataque) + 1 : 0;   // (la Mínima más larga: 2 libres)
+  const elArma = ataque && ataque.honda && !ataque.arco ? 'la honda' : 'el arco', icoArma = ataque && ataque.honda && !ataque.arco ? '🪨' : '🏹';
   // Un disparo (arma de rango): la línea de tiro se dibuja hasta el mouse y brillan en celeste los que están en la distancia ideal (js/32).
   // 🪝 El gancho de Arrastrar también: va como un proyectil (dueño, 2026-10-30; js/78, arrastrarLinea).
   const mioTiro = ataque && ((ataque.rango && !ataque.hab) || num(ataque.arrastra) > 0) ? [...tokens.entries()].map(([id, t]) => ({...t, id})).find(propio) : null;
@@ -1233,10 +1234,10 @@ function dueloElegirObjetivoMapa(msg){
         ataqueCarga = r;
       }
       if(conArco && mio && Combatiente.arcoMuyCerca(ataque, distanciaHex({col: mio.col, fila: mio.fila}, {col: t.col, fila: t.fila}))){   // avisa y deja seguir: lo decide la mesa
-        const si = await AvisoCombate.preguntar(`${nombreDe(t)} está muy cerca para el arco: hace falta al menos ${Combatiente.arcoLibresTxt(ataque)} entre los dos. Con el arco no se pega cuerpo a cuerpo: alejate o cambiá de arma. ¿Disparar igual? (lo decide la mesa)`,
-          {icono: '🏹', titulo: 'Muy cerca para el arco', si: 'Disparar igual', no: 'Elegir otro'});
+        const si = await AvisoCombate.preguntar(`${nombreDe(t)} está muy cerca para ${elArma}: hace falta al menos ${Combatiente.arcoLibresTxt(ataque)} entre los dos. Con ${elArma} no se pega de cerca: alejate o cambiá de arma. ¿Tirar igual? (lo decide la mesa)`,
+          {icono: icoArma, titulo: `Muy cerca para ${elArma}`, si: 'Tirar igual', no: 'Elegir otro'});
         if(!si){ pedir(); return; }
-        mesaLinea(`🏹 ${yo.nombre || 'Alguien'} disparó el arco a ${nombreDe(t)}, que estaba demasiado cerca (lo decidió la mesa)`, 'alerta-roja');
+        mesaLinea(`${icoArma} ${yo.nombre || 'Alguien'} le tiró con ${elArma} a ${nombreDe(t)}, que estaba demasiado cerca (lo decidió la mesa)`, 'alerta-roja');
       }
       let tiro = null;   // la línea de tiro, el tiro alto y la distancia ideal (js/32): avisa y deja seguir
       if(mio && ataque && ataque.rango && !ataque.hab){
@@ -1317,8 +1318,8 @@ function dueloElegirObjetivoMapa(msg){
     }
     elegirDestino(alElegir, `<b>${ataque && ataque.hab ? '✨ ' + esc(ataque.hab.nombre) + ': elegí el objetivo' : '⚔ ' + esc(yo.nombre || 'Atacar') + ': elegí a quién atacás'}</b> <span>clic sobre el token · Esc o clic derecho cancelan${nEnAlcance ? ' · ✨ brillan los que están a tu alcance (' + (minimo ? `de ${minimo} a ` : '') + Math.round(num(ataque.alcance)) + ' casillero' + (Math.round(num(ataque.alcance)) === 1 ? '' : 's') + ')' : conArco ? ` · 🏹 el arco necesita ${Combatiente.arcoLibresTxt(ataque)} en el medio` : ''}${mioTiro ? ' · la línea muestra si el tiro pasa' : ''}${nIdeal ? ' · 💠 en celeste, tu distancia ideal (' + esc(Combatiente.idealTxt(ataque.ideal)) + ')' : ''}</span>`, true, cancelado);
     // Sin nadie a tiro con un arco (2026-10-09): se dice por qué — su alcance no llega a la distancia mínima, o no hay nadie en esa franja.
-    const sinTiro = conArco && !nEnAlcance ? (num(ataque.alcance) < minimo ? `🏹 tu alcance (${Math.round(num(ataque.alcance))}) no llega a los ${minimo} casilleros que necesita el arco: si disparás igual, lo decide la mesa`
-      : `🏹 nadie a tiro: el arco necesita ${Combatiente.arcoLibresTxt(ataque)} en el medio y llega hasta ${Math.round(num(ataque.alcance))}`) : '';
+    const sinTiro = conArco && !nEnAlcance ? (num(ataque.alcance) < minimo ? `${icoArma} tu alcance (${Math.round(num(ataque.alcance))}) no llega a los ${minimo} casilleros que necesita ${elArma}: si tirás igual, lo decide la mesa`
+      : `${icoArma} nadie a tiro: ${elArma} necesita ${Combatiente.arcoLibresTxt(ataque)} en el medio y llega hasta ${Math.round(num(ataque.alcance))}`) : '';
     const extraTiro = mioTiro ? [nEnAlcance ? `✨ brillan los que están a tu alcance (${minimo ? `de ${minimo} a ` : ''}${Math.round(num(ataque.alcance))} casilleros)` : sinTiro, 'la línea muestra si el tiro pasa',
       nIdeal ? `💠 en celeste, tu distancia ideal: ${esc(Combatiente.idealTxt(ataque.ideal).replace(/^Distancia ideal /, ''))}` : '',
       conBono.length ? `🏷 con bono: ${esc(conBono.join(' · '))}` : ''].filter(Boolean).join(' · ') : conBono.length ? `🏷 con bono: ${esc(conBono.join(' · '))}` : '';

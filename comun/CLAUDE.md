@@ -1984,7 +1984,8 @@ versión parecida en más de una, es candidato a juntar.
 - **🪨 La honda** (2026-10-14, dueño): rasgo de arma `honda` (en `RASGOS_ARMA`; un creep o invocación, en `armaRasgos`). `Combatiente.esHonda`
   (nunca a la vez que arco), `dmgDelArma` (la honda, desde 2026-12-08, el Dmg entero; antes la mitad, como el arco), `alcanceArmaRango(arma, rng, fue)` / `alcanceHonda` (desde 2026-12-08, el promedio de Rango y Fuerza; el tiro cuesta como cualquier arma de su Tipo —probó 3, 6, 9 y volvió—: `cobroDe`, `HONDA_COBRO` = 0; antes la mitad del Rango,
   para abajo: `HONDA_RANGO`, provisorio, P198) — lo usan `FichaCombate.alcanceDeArma`, `CreepCalculo.alcance` y las invocaciones —,
-  `sirveDeOportunidad` (no), sin Recarga, sin munición, sin tiro alto. El asistente de ítems pregunta «¿Es una honda?»; `ItemCorto` y el
+  `sirveDeOportunidad` (no), no pega de cerca (dueño, 2026-12-08: 2 casilleros libres, `HONDA_LIBRES`; `arcoLibres` / `arcoMuyCerca` /
+  `tieneMinima` sirven para el arco y la honda, ítem o `ataque` del mapa), sin Recarga, sin munición, sin tiro alto. El asistente de ítems pregunta «¿Es una honda?»; `ItemCorto` y el
   glosario la nombran. Una sola en el catálogo (Honda de piedras); la serie y la auditoría, en `docs/pendientes.md`.
 - **🐾 Equipo natural de un creep** (2026-10-14, dueño: «que los ítems defensivos también puedan marcarse como armadura natural, para darles
   equipos inspirados en el catálogo que no dejen el drop»): una pieza del equipo de un creep con `natural: true` da sus bonos pero no se suelta

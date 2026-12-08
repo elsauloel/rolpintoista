@@ -27,12 +27,12 @@ creep quedó el estado con 2 turnos y `sinCura`. **Falta:**
 
 ## 🪨 Las hondas nuevas (2026-12-08) — lo que falta con clics
 - [x] Con la Honda de tiento, J1 (Rango 6, Fuerza 6): alcance 6 al apuntar (antes, 3) y el duelo «descuenta 3 No2». Visto (2026-12-08).
-- [ ] La honda volvió a costar como cualquier arma de Tipo 10 (dueño, 2026-12-08): el primer tiro descuenta 5 No2, el segundo 10.
+- [x] La honda volvió a costar como cualquier arma de Tipo 10 (dueño, 2026-12-08): el primer tiro descuenta 5 No2, el segundo 10. Visto (2026-12-08): «Honda de tiento: −10 No2 · ataque 3 con esta arma»; el daño, 1d10+6 (el Dmg entero).
 - [x] La honda no pega de cerca (dueño, 2026-12-08): al apuntar, brillan solo los que están a 3 o más; uno a 1 o 2 pregunta «Muy cerca para la honda» (Tirar igual / Elegir otro). Visto con J1 a 2 del Hachero (2026-12-08): el Hachero no brilla, los de 3 a 6 sí, y al elegirlo sale el aviso.
 - [x] Con un creep con honda y con el arco (2026-12-08): el Tirador con la Honda de tiento, a 2 de J2: J2 no brilla («de 3 a 8 casilleros») y al elegirlo sale «Muy cerca para la honda». J1 con el Arco de rama, pegado al Hachero: «de 2 a 10» y al elegirlo sale «Muy cerca para el arco» (antes ese aviso no salía).
 - [ ] Falta ver el segundo tiro del turno (6 No2) y el tercero (9).
-- [ ] «Blanco en movimiento» (Honda del baqueano, Arco de liebrero): el cartel 🏷 sobre el rival que se movió 3 o más en su último turno.
-- [ ] Derribar / Pajaritos / Demora de las hondas, al pegar.
+- [x] «Blanco en movimiento» (Honda del baqueano, Arco de liebrero): el cartel 🏷 sobre el rival que se movió 3 o más en su último turno. Visto (2026-12-08): el Hachero caminó 4 en su turno (GM) y en la pantalla de J1 apareció el cartel y «con bono: Warrior · Hachero (blanco en movimiento)».
+- [x] Derribar de las hondas, al pegar: visto (2026-12-08, Honda de tiento): «Efectos del golpe» tira el d4 (Derribar 25 %, funciona con 4) y queda en la Mesa. Pajaritos y Demora van por el mismo camino (`efectosGolpe`): no se probaron aparte.
 
 ## 🏷 Aviso de bono al elegir a quién atacar (2026-12-08)
 - [x] Con la Ballesta del matarife (Leña al caído) y el Hachero al 40 %: al tocar Atacar, el Hachero muestra un cartel dorado que late

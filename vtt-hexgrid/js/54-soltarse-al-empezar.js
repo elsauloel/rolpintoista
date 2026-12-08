@@ -418,11 +418,13 @@ function elementalExplotar(t, ex, ficha){
      del invocador»): el Especial de quien la invocó contra la Evasión de cada rival alrededor; a quien no esquiva, la vida que tenía la abeja (de su
      elemento) y Armadura rota. */
   if(ex.modo === 'vida'){
-    const dano = Math.max(0, Math.round(num(ex.valor))), pp = formulaParaValor(Math.max(0, Math.round(num(ex.pdg)))), pf = typeof pp === 'string' ? pp : String((pp && pp.formula) || num(ex.pdg));
+    const fDe = v => { const q = formulaParaValor(Math.max(0, Math.round(num(v)))); return typeof q === 'string' ? q : String((q && q.formula) || num(v)); };
+    const conTirada = ex.danoVal !== undefined, danoF = conTirada ? fDe(ex.danoVal) : '';   // 🐝 el daño, una tirada de su Constitución (dueño, 2026-12-08)
+    const dano = conTirada ? num(ex.danoVal) : Math.max(0, Math.round(num(ex.valor))), pp = formulaParaValor(Math.max(0, Math.round(num(ex.pdg)))), pf = typeof pp === 'string' ? pp : String((pp && pp.formula) || num(ex.pdg));
     if(!dano){ mesaLinea(`💥 ${nom} explota sin vida: no hace daño`, 'recordatorio'); return; }
-    mesaLinea(`💥 ${nom} explota: ${ex.pdgEtq ? `su ${ex.pdgEtq} (${num(ex.pdg)})` : `el Especial de ${quien}`} contra la Evasión de cada ${ex.fuegoAmigo ? 'uno' : 'rival'} alrededor${ex.fuegoAmigo ? ' (también los aliados)' : ''}; a quien no esquiva, ${dano} de daño ${tipo}${ex.rompeArmadura ? ' y Armadura rota' : ''}`, 'recordatorio');
+    mesaLinea(`💥 ${nom} explota: ${ex.pdgEtq ? `su ${ex.pdgEtq} (${num(ex.pdg)})` : `el Especial de ${quien}`} contra la Evasión de cada ${ex.fuegoAmigo ? 'uno' : 'rival'} alrededor${ex.fuegoAmigo ? ' (también los aliados)' : ''}; a quien no esquiva, ${conTirada ? `una tirada de su ${ex.danoEtq || 'Constitución'} (${danoF}) de daño` : `${dano} de daño`} ${tipo}${ex.rompeArmadura ? ' y Armadura rota' : ''}`, 'recordatorio');
     const habV = {nombre: `💥 ${nom} explota`.slice(0, 60), objetivo: 'area', radio: Math.max(1, Math.round(num(ex.radio)) || 1), tira: {formula: pf, etq: String(ex.pdgEtq || 'Especial')},
-      contra: [{modo: 'eva', stat: 'eva', etq: 'Evasión'}], dano: {formula: String(dano), tipo, ignoraDef: true}, ...(ex.fuegoAmigo ? {fuegoAmigo: true, incluyePropio: true} : {}),   // 🐝 la abeja: también a los aliados y a quien la invocó (dueño, 2026-12-08)
+      contra: [{modo: 'eva', stat: 'eva', etq: 'Evasión'}], dano: {formula: conTirada ? danoF : String(dano), tipo, ignoraDef: true}, ...(ex.fuegoAmigo ? {fuegoAmigo: true, incluyePropio: true} : {}),   // 🐝 la abeja: también a los aliados y a quien la invocó (dueño, 2026-12-08)
      
       efectos: ex.rompeArmadura ? [{nombre: 'Armadura rota', caras: 1, exitos: 1, spec: {nombre: 'Armadura rota'}}] : [], sinOposicion: false};
     setTimeout(() => {
@@ -472,7 +474,7 @@ async function turnosAgotadosPreguntar(t, ficha, invId){   // → true si decidi
   const nom = nombreDe(t);
   const rEx = ((vinculo(t) || {}).resumen || {}).explota;   // 💥 un elemental del Summoner: lo suyo es explotar (con la salida a mano de siempre)
   const op = await Confirmar.elegir(`Los turnos de ${nom} se agotaron. ¿Qué hacés?`, {titulo: 'Turnos agotados', icono: '⏳', no: 'Después', opciones: [
-    ...(rEx ? [{valor: 'explota', texto: '💥 Explota', detalle: rEx.modo === 'vida' ? `Explota alrededor (${rEx.pdgEtq ? `su ${rEx.pdgEtq}` : 'tu Especial'} contra la Evasión de cada ${rEx.fuegoAmigo ? 'uno, aliados incluidos' : 'rival'}; ${num(rEx.valor)} de daño ${rEx.tipo || ''}${rEx.rompeArmadura ? ' y Armadura rota' : ''}) y se va` : 'Explota alrededor (Especial × 2 contra la Res. mental de cada rival) y se va'}] : []),
+    ...(rEx ? [{valor: 'explota', texto: '💥 Explota', detalle: rEx.modo === 'vida' ? `Explota alrededor (${rEx.pdgEtq ? `su ${rEx.pdgEtq}` : 'tu Especial'} contra la Evasión de cada ${rEx.fuegoAmigo ? 'uno, aliados incluidos' : 'rival'}; ${rEx.danoVal !== undefined ? `una tirada de su ${rEx.danoEtq || 'Constitución'}` : num(rEx.valor)} de daño ${rEx.tipo || ''}${rEx.rompeArmadura ? ' y Armadura rota' : ''}) y se va` : 'Explota alrededor (Especial × 2 contra la Res. mental de cada rival) y se va'}] : []),
     {valor: 'borrar', texto: '🗑 Borrar token', detalle: 'Se va del mapa (se puede volver a invocar)'},
     {valor: 'sumar', texto: '➕ Sumar turnos', detalle: 'Sigue invocada: elegís cuántos turnos más'},
     {valor: 'mano', texto: '✋ Resolver a mano', detalle: 'Se queda con 0 turnos y no se vuelve a preguntar'}]});

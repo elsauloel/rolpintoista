@@ -57,9 +57,9 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   - ✅ **🐝 «Invocar Abeja Mejorada» de Bizzante, a las reglas nuevas** (dueño, 2026-12-08; habilidad custom, solo en su ficha): primero se elige la
     abeja (Diestra, Gorda, Ágil: ese stat = el Especial de quien invoca, los demás 4), después su habilidad (Veneno 2 stacks, +5 Defensa y Res. especial, o
     50 % de Lento); vuela siempre; sin mantenimiento; 3 turnos; al terminar o morir explota: su Constitución contra Evasión, daño ácido = su vida y Armadura
-    rota. **Con fuego amigo** (dueño, 2026-12-08): también a los aliados, las otras invocaciones y quien la invocó. **Definido** (dueño, 2026-12-08): la flor de 7; la tirada, **la Constitución de la abeja** (`explota.pdgStat: 'con'`); el ácido no lo frena la
+    rota. **Con fuego amigo** (dueño, 2026-12-08): también a los aliados, las otras invocaciones y quien la invocó. **Definido** (dueño, 2026-12-08): la flor de 7; el daño, **una tirada de la Constitución de la abeja** (`explota.danoStat: 'con'`; Con 8 → 1d8), viva o muerta (dueño: «independientemente de su vida»); para pegar, el Especial de quien la invocó contra la Evasión de cada uno (por ahora); el ácido no lo frena la
     armadura; «Veneno» = 2 stacks por golpe. **Cargada en la ficha de Bizzante** (partida del grupo, 2026-12-08) como «Invocar Abeja
-    Mejorada (nueva)», con sus abejas «(nueva)», al lado de la anterior, que sigue igual por si algo falla; cuando el jugador la apruebe, se saca la vieja. **A confirmar:** si muere, explota con su vida máxima (muerta tiene 0).
+    Mejorada (nueva)», con sus abejas «(nueva)», al lado de la anterior, que sigue igual por si algo falla; cuando el jugador la apruebe, se saca la vieja.
   - **Al sumar la habilidad aparece sola la tarjeta de la invocación** al final de la ficha (en «Invocaciones»), ya armada y unida a la
     habilidad; ahí se le carga la imagen (la tarjeta ya lo permite) y se puede cambiar lo que se quiera (dueño, 2026-12-05).
   - **P443 resuelta:** los Elementales y la Transformación usan **el Especial del summoner** (la Inteligencia vieja se descarta).

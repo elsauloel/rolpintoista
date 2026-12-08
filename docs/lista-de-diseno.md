@@ -178,9 +178,11 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
       El punto 7 (bonos del arma): **Sangrado 25 %, 3 turnos** (dueño, 2026-12-08).
     - [x] **🐍 Asalto ligero: Comadreja sombría** (✅ aprobada, 2026-12-08): F 6 · C 6 · D 8 · A 8, vida 30. Garras Tipo 4, peso 2 (2d4 + 6). Los 7 puntos: peso 2 (2),
       Defensa +1, Def. especial +1, Res. a crítico Tipo 4: 1 y Tipo 6: 1, **Perfora +1** (dueño, 2026-12-08). Pasiva Pies ligeros; habilidad Lisiar.
-    - [ ] **🏹 Shooter: Avispa arquera** (en repaso): F 5 · C 6 · D 10 · A 7, vida 30. Aguijón lanzado Tipo 4, peso 2, a distancia (2d4 + 3, Rango D + 3).
-      Los 7 puntos: peso 2 (2), Defensa +1, Def. especial +1, Res. a crítico Tipo 4: 1, Veneno 1 stack, y 1 libre (propuesto: Crítico potente +2).
+    - [x] **🏹 Shooter: Avispa arquera** (✅ aprobada, 2026-12-08): F 5 · C 6 · D 10 · A 7, vida 30. Aguijón lanzado Tipo 4, peso 2, a distancia (2d4 + 3, Rango D + 3).
+      Los 7 puntos: peso 2 (2), Defensa +1, Def. especial +1, Res. a crítico Tipo 4: 1, Veneno 1 stack, Crítico potente +2.
       Vuela y débil al fuego. Pasiva Puntería; habilidad Marcar.
+    - [ ] **🔮 Mago: Fuego fatuo** (en repaso): F 4 · C 7 · D 7 · A 10, vida 35. Chispa Tipo 4, peso 1, a distancia (1d4 + 3, Rango D + 3).
+      Los 7 puntos: Defensa +1, Def. especial +3, Res. a crítico Tipo 4: 1, PdG +1, Daño +1. Vuela. Pasiva Puntería arcana (+1 PdG.Esp); habilidad Chispazo (1 SP, 1 No2).
       Pasiva Golpe fuerte (+1 al daño: 1d8 + 8); habilidad Golpe brutal (3 SP, del Warrior).
   - 🎲 **Creep al azar** (dueño, 2026-12-07: «invocar un creep random del pool de nivel 1»): una habilidad nueva. Sale un creep de **nivel 1 al azar de
     toda la bolsa** (comun/creeps-base.js) y aparece con **sus stats, su equipo y sus habilidades, pero con el Especial del summoner**; jugar su turno,

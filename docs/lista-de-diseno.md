@@ -323,7 +323,7 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   - **🏹 Arcos: 25 Comunes y 20 Buenos ✅** (2026-12-08: rearmados con la calculadora al día; 7 con Rango de más, los demás con Rango +3, el
     normal; Dado cargado, Tiro al vuelo, Leña al caído, Apuntada firme, Tirador de apoyo, Punta de diamante —ahora contra Defensa 10—, Remachadora;
     afuera la estopa).
-  - **🪨 Hondas: 13 Comunes y 11 Buenas ✅** (2026-12-08: reglas nuevas —alcance = promedio de Rango y Fuerza, cada tiro 3, 6, 9… No2—; fuera
+  - **🪨 Hondas: 13 Comunes y 11 Buenas ✅** (2026-12-08: reglas nuevas —alcance = promedio de Rango y Fuerza, suma el Dmg entero, cada tiro cuesta como cualquier arma de su Tipo (se probó 3, 6, 9 y se volvió)—; fuera
     las 3 viejas que no eran hondas; la familia: Derribar, Pajaritos, Demora, Tiro al vuelo, más Leña al caído, Blanco en movimiento, Emboscada y
     Matabestias; las Buenas, 1 dado con más porcentaje y Aturdir; las de 2 dados quedaban el doble que cualquier arma de distancia).
     ✅ Revisado (2026-12-08): los arcos Buenos «bajos» a nivel 3 eran culpa del simulador — sus rivales (CURVA de balance_combate.py: Defensa 6/10/14,

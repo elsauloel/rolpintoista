@@ -42,7 +42,6 @@ def disparo(at, arma, d, defensa, frec, potente, pdg_extra):
     return True, max(0, dano - max(0, defensa), perf), False
 
 def costo(arma, h):
-    if arma.get('honda') and not arma.get('recarga'): arma = {**arma, 'recarga': 3}   # la honda: 3, 6, 9… No2 (dueño, 2026-12-08)
     if not arma.get('recarga'):   # un arco (o cualquier arma sin Recarga): Tipo ÷ 2 el primero del turno, el Tipo completo los siguientes
         t = int(arma['tipoDado']); c = math.ceil(t / 2) if h == 0 else t
         return max(0, c - 1) if arma.get('tiroRapido') and h > 0 else c

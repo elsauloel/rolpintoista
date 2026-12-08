@@ -27,6 +27,7 @@ creep quedó el estado con 2 turnos y `sinCura`. **Falta:**
 
 ## 🪨 Las hondas nuevas (2026-12-08) — lo que falta con clics
 - [x] Con la Honda de tiento, J1 (Rango 6, Fuerza 6): alcance 6 al apuntar (antes, 3) y el duelo «descuenta 3 No2». Visto (2026-12-08).
+- [ ] La honda volvió a costar como cualquier arma de Tipo 10 (dueño, 2026-12-08): el primer tiro descuenta 5 No2, el segundo 10.
 - [ ] Falta ver el segundo tiro del turno (6 No2) y el tercero (9).
 - [ ] «Blanco en movimiento» (Honda del baqueano, Arco de liebrero): el cartel 🏷 sobre el rival que se movió 3 o más en su último turno.
 - [ ] Derribar / Pajaritos / Demora de las hondas, al pegar.

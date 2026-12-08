@@ -1326,9 +1326,9 @@ const Combatiente = (() => {
   /* El alcance de la honda (P198, dueño, 2026-12-08: «la mitad de tu destreza más la mitad de tu fuerza… es directamente la fuerza de tu
      brazo»): el promedio de tu Rango (el de la Destreza, con sus bonos) y tu Fuerza, redondeado para arriba. Sin la Fuerza, el Rango. */
   const alcanceHonda = (rng, fue) => Math.max(1, Math.round((n(rng) + (fue === undefined || fue === null || Number.isNaN(Number(fue)) ? n(rng) : n(fue))) * HONDA_RANGO));
-  /* 🪨 Lo que cuesta tirar con la honda (dueño, 2026-12-08): como la Recarga de una ballesta, 3, 6, 9… No2 (antes, como cualquier arma de su
-     Tipo: 5 y 10 con el dado de 10). No es una ballesta: no usa virotes ni dice «Recarga». */
-  const HONDA_COBRO = 3;
+  /* 🪨 Lo que cuesta tirar con la honda: como cualquier arma de su Tipo (5 y 10 con el dado de 10). Probó 3, 6, 9… No2 (dueño, 2026-12-08) y volvió
+     el mismo día, al pasar a sumar el Dmg entero: con las dos cosas quedaba estrictamente mejor que una maza. Queda HONDA_COBRO = 0 por si se vuelve. */
+  const HONDA_COBRO = 0;
   const cobroDe = arma => recargaDe(arma) || (esHonda(arma) ? HONDA_COBRO : 0);
   // El alcance de un arma de rango a partir del Rango de quien la usa (la honda, la mitad).
   const alcanceArmaRango = (arma, rng, fue) => esHonda(arma) ? alcanceHonda(rng, fue) : Math.max(1, Math.round(n(rng)));

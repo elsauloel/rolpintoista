@@ -57,7 +57,7 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   - ✅ **🐝 «Invocar Abeja Mejorada» de Bizzante, a las reglas nuevas** (dueño, 2026-12-08; habilidad custom, solo en su ficha): primero se elige la
     abeja (Diestra, Gorda, Ágil: ese stat = el Especial de quien invoca, los demás 4), después su habilidad (Veneno, +5 Defensa y Res. especial, o
     50 % de Lento); vuela siempre; sin mantenimiento; 3 turnos; al terminar o morir explota: Especial contra Evasión, daño ácido = su vida y Armadura
-    rota. **Supuestos a confirmar:** radio 1 (su casilla y las 6 de alrededor), solo a rivales; si muere, explota con su vida máxima; el ácido no lo
+    rota. **Con fuego amigo** (dueño, 2026-12-08): también a los aliados, las otras invocaciones y quien la invocó. **Supuestos a confirmar:** radio 1 (su casilla y las 6 de alrededor); si muere, explota con su vida máxima; el ácido no lo
     frena la Defensa; «Veneno» = deja Veneno en cada golpe que pega; el PdG de la explosión, «por ahora» el Especial.
   - **Al sumar la habilidad aparece sola la tarjeta de la invocación** al final de la ficha (en «Invocaciones»), ya armada y unida a la
     habilidad; ahí se le carga la imagen (la tarjeta ya lo permite) y se puede cambiar lo que se quiera (dueño, 2026-12-05).

@@ -239,8 +239,8 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   contra un tipo, +1 al arma natural o un arma natural extra de peso 0; 1 de stat = 2 puntos. Sirve también para razas y criaturas (las marcas
   «racial / criatura»). **Lo espera:** la Transformación del Summoner.
   **🧪 Costos de prueba (dueño, 2026-12-07: «probemos así como sugerís»)**, sobre 10 puntos: el tipo de arma, gratis (se elige primero); +1 de peso
-  del arma natural, **3 puntos**; +1 Defensa, +1 Defensa especial, +1 Resistencia especial y +1 de Resistencia a crítico de un tipo, **1 punto**
-  cada uno. Ya los usa la Transformación (`Transformacion.COSTO`); se ajustan después de jugarla.
+  del arma natural, **2 puntos** (eran 3; dueño, 2026-12-08); +1 Defensa, +1 Defensa especial y +1 de Resistencia a crítico de un tipo, **1 punto**
+  cada uno (la Resistencia especial salió el 2026-12-08: la da la Constitución). Ya los usan la Transformación y la Invocación (`Transformacion.COSTO`); se ajustan después de jugarla.
 - [ ] **🧬 Razas** (y las marcas de las pasivas «racial / criatura / solo personajes», de abajo).
 - [ ] **👹 Creeps** — los roles y sus ideas: [`diseno-roles-creep.md`](diseno-roles-creep.md); los humanoides nuevos:
   [`creeps-humanoides.md`](creeps-humanoides.md); la auditoría de skills: [`auditoria-skills-creep.md`](auditoria-skills-creep.md).

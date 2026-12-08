@@ -1,6 +1,6 @@
 /* 🐺 La Transformación del Summoner (dueño, 2026-12-07). La forma se arma UNA vez en la ficha y queda guardada (`S.meta.transformacion`: viaja en la parte «general», editable):
    su arma natural (el tipo primero, después los puntos) y 10 puntos de armamento natural para repartir (docs/lista-de-diseno.md, «⚖ Armamento
-   natural por puntos»: costos de prueba, «probemos así como sugerís»): +1 de peso del arma, 3 puntos; +1 Defensa, +1 Defensa especial
+   natural por puntos»: costos de prueba, «probemos así como sugerís»): +1 de peso del arma, 2 puntos (eran 3; dueño, 2026-12-08: «que subir el peso del arma cueste 2 puntos»); +1 Defensa, +1 Defensa especial
    y +1 de Res. a crítico de un tipo, 1 punto cada uno. (La Resistencia especial ya no se compra con puntos, dueño 2026-12-08: «se la va a dar la
    Constitución como cualquier otra»; `normForma` deja `resEsp` en 0, también en las formas guardadas antes.)
    Transformado (el estado «Transformado», con `transformado: true`): F, C, D y A en 9 (conserva su Especial; la vida la comparte: su máximo es el
@@ -14,7 +14,7 @@
    avisa «estás transformado»); al volver o caer, se van. */
 const Transformacion = (() => {
   const PUNTOS = 10;
-  const COSTO = {peso: 3, def: 1, defEsp: 1, resEsp: 1, crit: 1};
+  const COSTO = {peso: 2, def: 1, defEsp: 1, resEsp: 1, crit: 1};
   const ATRIB = 9;
   const TIPOS = [4, 6, 8, 10, 12];
   const CRIT_TXT = ['Tipo 4', 'Tipo 6', 'Tipo 8', 'Tipo 10', 'Tipo 12'];

@@ -85,7 +85,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
-<script src="transformacion.js?v=20261208h"></script>
+<script src="transformacion.js?v=20261208i"></script>
 <script src="ficha-acciones.js?v=20261208b"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=fren1"></script>
@@ -4674,7 +4674,7 @@ prueba('🐾 Invocación (antes «Invocar Creep», Summoner, 2026-12-08): se arm
   const tanque = CLASES_SKILLS.find(c => c.id === 'tanque'), ag = tanque.habilidades.find(h => h.nombre === 'Aguante');
   const forma = {nombre: 'Sapo guardián', armaNombre: 'Lengua', tipoDado: 6, peso: 1, def: 1, defEsp: 1, resEsp: 0, crit: [1, 0, 0, 0, 0],
     pasivas: [Transformacion.pasivaLimpia({nombre: 'Olfato', mods: [{stat: 'percepcion', val: 2}]})], habilidades: [Transformacion.habDeClaseParaForma(tanque, ag)]};
-  igual(Transformacion.puntosDe(forma), 6);
+  igual(Transformacion.puntosDe(forma), 5);
   const cuales = [], avisos = [];
   const ui = {toast: () => {}, confirmar: async () => true, fijarHp: () => {}, efecto: () => null, colocarTrampa: () => {}, avisarZona: () => {}, cambio: () => {}, terminar: (it, a, x, y) => FichaAcciones.terminarEjecucionHab(S, it, a, x, y, ui), mesaHabilidad: () => {},
     avisarSinNitros: () => {}, flashFuera: () => {}, cerrarCostoX: () => {}, yo: () => ({ref: 'f1'}), enMapa: () => true, alMapa: (t, m) => avisos.push([t, m.nombre]),
@@ -4791,11 +4791,11 @@ prueba('👁 Ver una invocación (dueño, 2026-12-07): todo el detalle de un vis
   igual(v.titulo, 'Lobito');
   ['20 / 25', 'Colmillos', 'Mordisco feroz', 'Muerde fuerte.', 'Veneno', 'Un lobito.', 'Constitución', 'Defensa especial', 'Res. crít. Tipo 4'].forEach(t => cierto(v.html.includes(t), t));
 });
-prueba('🐺 Transformación (Summoner, 2026-12-07): 10 puntos (peso 3), F/C/D/A 9, el arma natural, sin armas ni armaduras, aviso en las otras habilidades, volver y caer', async () => {
+prueba('🐺 Transformación (Summoner, 2026-12-07): 10 puntos (peso 2), F/C/D/A 9, el arma natural, sin armas ni armaduras, aviso en las otras habilidades, volver y caer', async () => {
   const hab = CLASES_SKILLS.find(k => k.id === 'summoner').habilidades.find(h => h.id === 'summoner-transformacion');
   igual([hab.costo, hab.nitrosCosto, hab.transformacion], ['8', 1, true]);
-  igual([Transformacion.normForma({resEsp: 3}).resEsp, Transformacion.puntosDe({peso: 1, resEsp: 3})], [0, 3]);   // Res. especial: ya no se compra (dueño, 2026-12-08)
-  igual([Transformacion.puntosDe({peso: 2, def: 2, crit: [1, 1]}), Transformacion.puntosDe({peso: 3, def: 1}), Transformacion.normForma({tipoDado: 7}).tipoDado], [10, 10, 8]);
+  igual([Transformacion.normForma({resEsp: 3}).resEsp, Transformacion.puntosDe({peso: 1, resEsp: 3})], [0, 2]);   // Res. especial: ya no se compra (dueño, 2026-12-08)
+  igual([Transformacion.puntosDe({peso: 2, def: 2, crit: [1, 1]}), Transformacion.puntosDe({peso: 3, def: 1}), Transformacion.puntosDe({peso: 4, def: 2}), Transformacion.normForma({tipoDado: 7}).tipoDado], [8, 7, 10, 8]);
   const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
   S.nitros = 10; S.spGastado = 0; S.efectos = []; S.invocaciones = [];
   S.attrs = {...S.attrs, fue: 3, con: 4, des: 5, agl: 2, esp: 7};

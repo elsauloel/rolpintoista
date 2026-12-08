@@ -189,11 +189,12 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
       tipo un empower o un blessing»): F 4 · C 7 · D 9 · A 8, vida 35. Sin arma. Los 7 puntos: Defensa +2, Def. especial +2, Res. a crítico Tipo 4, 6 y 8:
       1 cada una. Vuela. Pasiva Marcar el ritmo; **dos habilidades** (dueño, 2026-12-08: «las dos ya que no tiene arma»): Blessing (5 SP, 1 No2:
       Bendecido 2 turnos, +1 a todas las tiradas) y Empower (2 SP: +3 a la próxima tirada de un aliado). Las dos van por el duelo, a un aliado.
-    - [x] **🦇 Debuffer: Murciélago de la peste** (✅ aprobado, 2026-12-08): F 4 · C 6 · D 9 · A 9, vida 30. Sin arma. Los 7 puntos: Defensa +2, Def. especial +2,
-      Res. a crítico Tipo 4, 6 y 8: 1 cada una. Vuela. Pasiva Puntería arcana (+1 PdG.Esp); habilidades Veneno (2 SP, 1 No2: 3 stacks) y Maldición
-      debilitante (5 SP, 3 No2: Debilitado 2 turnos, −1 a todas sus tiradas).
-      - [ ] **Sumarle un mordisco con Herida sombría** (dueño, 2026-12-08: «volver brevemente al murciélago… sumarle un mordisco que tenga herida
-        sombría»). Se retoma apenas se termine el renombre del bono de las ballestas.
+    - [x] **🦇 Debuffer: Murciélago de la peste** (✅ aprobado, 2026-12-08; cambiado el mismo día): F 4 · C 6 · D 9 · A 9, vida 30. **Mordisco** d4, peso 1
+      (gratis), con **Perfora 1** y **Herida sombría** (si hace daño, el mordido no se cura con nada por 2 turnos; dueño: «prefiero que dure 2 turnos»).
+      Los 7 puntos: Defensa +2, Def. especial +2, Res. a crítico Tipo 4: 1, y los 2 bonos del arma (salieron de las Res. a crítico 6 y 8). Vuela.
+      Pasiva Puntería arcana (+1 PdG.Esp); habilidad Maldición debilitante (5 SP, 3 No2: Debilitado 2 turnos, −1 a todas sus tiradas). El Veneno se sacó
+      (dueño, 2026-12-08: «le vamos a reemplazar el veneno por un arma natural»). ✅ Programado: el bono «Herida sombría» (Tipo 4, un punto alcanza) sirve
+      también para cualquier invocación o transformación, y el duelo ya sabe aplicar «Herida sombría» de cualquier arma (`comun/duelo.js`).
     - ✅ **🎒 «Elegir de la bolsa» programado** (2026-12-08, `Transformacion.BOLSA` / `deLaBolsa`): la primera vez que se usa Invocación, antes de la
       ventanita, se elige una de las 7 o «Armarla de cero»; la elegida se abre en la ventanita para retocarla. Con una ya guardada, «🎒 Cambiarla por una de
       la bolsa». Decidido (dueño, 2026-12-08): **una sola guardada por esta skill**; si después elige otra, la reemplaza (`meta.creepInvocado`).

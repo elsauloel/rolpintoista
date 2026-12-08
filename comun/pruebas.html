@@ -85,7 +85,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
-<script src="transformacion.js?v=20261208u"></script>
+<script src="transformacion.js?v=20261208murc"></script>
 <script src="ficha-acciones.js?v=20261208b"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=fren1"></script>
@@ -4695,7 +4695,7 @@ prueba('🐾 Invocación (antes «Invocar Creep», Summoner, 2026-12-08): se arm
   // ⚔ Bonos del arma (dueño, 2026-12-08, P455): 1 punto cada uno, hasta 2 entre todos, se acumulan; por tipo de dado más los generales
   const T = Transformacion;
   igual([T.CUAL.creep.puntos, T.CUAL.forma.puntos, T.BONO_MAX], [7, 11, 2]);
-  igual(T.bonosDeTipo(4).map(x => x.id), ['lisiado', 'critpot', 'veneno', 'pdgopor', 'perfora', 'dano', 'pdg']);
+  igual(T.bonosDeTipo(4).map(x => x.id), ['lisiado', 'critpot', 'veneno', 'pdgopor', 'perfora', 'herida', 'dano', 'pdg']);
   igual(T.normForma({tipoDado: 8, bonos: {rompe: 2, dano: 1, lisiado: 1}}).bonos, {rompe: 2});   // tope 2; el Lisiado no es del tipo 8
   igual(T.puntosDe({tipoDado: 8, bonos: {rompe: 2}}), 2);
   const ab = T.armaBonos(T.normForma({tipoDado: 4, bonos: {lisiado: 1, perfora: 1}}));
@@ -8700,6 +8700,14 @@ prueba('🎒 la bolsa de invocaciones (2026-12-08): las 7, justas en los 28 punt
   igual([av.equipo[0].armaDeRango, av.estados[0].debilElem, av.pasivas.some(p => p.estado === 'Vuela'), fa.noAtaca, fa.habilidades.map(h => h.nombre), fa.habilidades.map(h => h.spInvocador)],
     [true, 'fuego', true, true, ['Chispazo', 'Blink'], [1, 4]]);
   igual([T.puntosDe(await T.deLaBolsa('lobo')), T.puntosDe(await T.deLaBolsa('fatuo')), await T.deLaBolsa('nada')], [7, 6, null]);
+});
+prueba('🦇 el Murciélago de la peste (dueño, 2026-12-08): Mordisco d4, Perfora 1 y Herida sombría 2 turnos si hace daño; solo la Maldición debilitante', async () => {
+  const T = Transformacion, f = await T.deLaBolsa('murcielago'), pl = T.plantillaCreep(f), arma = pl.equipo[0];
+  const ef = arma.efectosGolpe.find(e => e.nombre === 'Herida sombría');
+  igual([T.puntosDe(f), arma.nombre, arma.tipoDado, arma.peso, arma.perfora, !!ef, ef && ef.turnos, pl.habilidades.map(h => h.nombre), !!pl.noAtaca],
+    [7, 'Mordisco', 4, 1, 1, true, 2, ['Maldición debilitante'], false]);
+  // un punto alcanza: aunque pidan 2, queda 1
+  igual(T.armaBonos(T.normForma({...f, bonos: {herida: 2}})).efectosGolpe.length, 1);
 });
 prueba('✨ el Blink de una invocación (el Fuego fatuo, 2026-12-08): cobra el SP al summoner y le pide al mapa el salto; sin mapa, avisa', () => {
   const T = Transformacion, pl = T.plantillaCreep({nombre: 'Fuego fatuo', sinArma: true, habilidades: [structuredClone(T.HAB_BLINK)]});

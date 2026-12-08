@@ -29,6 +29,10 @@ const Transformacion = (() => {
     {id: 'veneno', tipos: [4], nombre: 'Veneno', cada: '1 stack, siempre', ef: n => ({nombre: 'Envenenar', caras: 1, exitos: 1, dado: '', stacks: n, detalle: `Deja Veneno (${n} stack${n > 1 ? 's' : ''}) en cada golpe.`})},
     {id: 'pdgopor', tipos: [4], nombre: 'PdG de oportunidad', cada: '+1', mod: n => ({stat: 'pdgopor', val: n})},
     {id: 'perfora', tipos: [4], nombre: 'Perfora armadura', cada: '+1', perfora: n => n},
+    // 🦇 Herida sombría (dueño, 2026-12-08, el Mordisco del Murciélago): si el golpe hace daño, el golpeado no se cura con nada por 2 turnos. Un punto
+    // alcanza (no se acumula: `max: 1`).
+    {id: 'herida', tipos: [4], nombre: 'Herida sombría', cada: 'siempre, 2 turnos', max: 1, ef: () => ({nombre: 'Herida sombría', caras: 1, exitos: 1, dado: '', turnos: 2,
+      requiereDano: true, detalle: 'Si hace daño, deja Herida sombría 2 turnos: no se cura con nada.'})},
     {id: 'sangrado', tipos: [6], nombre: 'Sangrado (3 turnos)', cada: '25 %', ef: efChance('Sangrado', 4, {turnos: 3}, 'dejar Sangrado 3 turnos')},
     {id: 'crit', tipos: [6], nombre: 'Crítico frecuente', cada: '+1', mod: n => ({stat: 'crit', val: n})},
     {id: 'parry', tipos: [6], nombre: 'Parry', cada: '+1', mod: n => ({stat: 'parry', val: n})},
@@ -43,7 +47,7 @@ const Transformacion = (() => {
   const bonosDeTipo = t => BONOS_ARMA.filter(b => !b.tipos || b.tipos.includes(Number(t)));
   function normBonos(b, tipo){
     const ok = bonosDeTipo(tipo), out = {}; let total = 0;
-    ok.forEach(x => { const v = Math.min(BONO_MAX - total, n(b && b[x.id])); if(v > 0){ out[x.id] = v; total += v; } });
+    ok.forEach(x => { const v = Math.min(BONO_MAX - total, x.max || BONO_MAX, n(b && b[x.id])); if(v > 0){ out[x.id] = v; total += v; } });
     return out;
   }
   /* 🏹 El arma natural a distancia (dueño, 2026-12-08: «que el aguijón lanzado sea lo mismo que un arco básico común… no debería costar punto de
@@ -70,7 +74,7 @@ const Transformacion = (() => {
     return out;
   }
   const bonosTxt = f => BONOS_ARMA.filter(x => n(f.bonos && f.bonos[x.id])).map(x => { const v = f.bonos[x.id];
-    return x.ef ? (x.id === 'veneno' ? `Veneno ${v} stack${v > 1 ? 's' : ''}` : `${x.nombre} ${x.ef(v).detalle.match(/^\d+ %/)[0]}`)
+    return x.ef ? (x.id === 'veneno' ? `Veneno ${v} stack${v > 1 ? 's' : ''}` : x.id === 'herida' ? 'Herida sombría 2 turnos' : `${x.nombre} ${x.ef(v).detalle.match(/^\d+ %/)[0]}`)
       : `${x.nombre} +${x.mod ? x.mod(v).val : v}`; }).join(', ');
   const COSTO = {peso: 2, def: 1, defEsp: 1, resEsp: 1, crit: 1};
   const ATRIB = 9;
@@ -313,7 +317,7 @@ const Transformacion = (() => {
         const rasgo = t.closest('[data-rasgo]'); if(rasgo){ f[rasgo.dataset.rasgo] = !f[rasgo.dataset.rasgo]; return pintar(); }
         const dist = t.closest('[data-distancia]'); if(dist){ f.sinArma = dist.dataset.distancia === 'sin'; f.distancia = dist.dataset.distancia === 'si'; if(f.sinArma){ f.peso = 1; f.bonos = {}; } return pintar(); }
         const mas = t.closest('[data-mas]'), menos = t.closest('[data-menos]');
-        if(mas){ const k = mas.dataset.mas; set(k, get(k) + 1); if(/^a-/.test(k) ? atribUsados(f) > ATRIB_TOTAL : (puntosDe(f) > PUNTOS || bonosUsados(f) > BONO_MAX)) set(k, get(k) - 1); return pintar(); }
+        if(mas){ const k = mas.dataset.mas; set(k, get(k) + 1); if(/^a-/.test(k) ? atribUsados(f) > ATRIB_TOTAL : (puntosDe(f) > PUNTOS || bonosUsados(f) > BONO_MAX || (BONOS_ARMA.find(x => 'b-' + x.id === k) || {}).max < get(k))) set(k, get(k) - 1); return pintar(); }
         if(menos){ const k = menos.dataset.menos; set(k, Math.max(k === 'peso' || /^a-/.test(k) ? 1 : 0, get(k) - 1)); return pintar(); }
         if(t.closest('[data-pas-cat]')) return sumar('pasivas', elegirPasivaCatalogo());
         if(t.closest('[data-pas-mano]')) return sumar('pasivas', pasivaAMano());
@@ -456,8 +460,9 @@ const Transformacion = (() => {
       atrib: {fue: 4, con: 7, des: 7, agl: 10}, pasivas: ['punteria-arcana'], habs: [['mago', 'mago-chispazo'], 'blink']},
     {id: 'hada', icono: '🧚', rol: 'Support', nombre: 'Hada de la suerte', sinArma: true, def: 2, defEsp: 2, crit: [1, 1, 1, 0, 0], vuela: true,
       atrib: {fue: 4, con: 7, des: 9, agl: 8}, pasivas: ['marcar-el-ritmo'], habs: [['support', 'support-blessing'], ['support', 'support-empower']]},
-    {id: 'murcielago', icono: '🦇', rol: 'Debuffer', nombre: 'Murciélago de la peste', sinArma: true, def: 2, defEsp: 2, crit: [1, 1, 1, 0, 0], vuela: true,
-      atrib: {fue: 4, con: 6, des: 9, agl: 9}, pasivas: ['punteria-arcana'], habs: [['debuffer', 'debuffer-veneno'], ['debuffer', 'debuffer-maldicion-debilitante']]},
+    // 🦇 (dueño, 2026-12-08): el Veneno se cambió por un Mordisco d4 con Perfora 1 y Herida sombría 2 turnos; los 2 puntos salen de la Res. a crítico 6 y 8.
+    {id: 'murcielago', icono: '🦇', rol: 'Debuffer', nombre: 'Murciélago de la peste', armaNombre: 'Mordisco', tipoDado: 4, peso: 1, def: 2, defEsp: 2, crit: [1, 0, 0, 0, 0],
+      bonos: {perfora: 1, herida: 1}, vuela: true, atrib: {fue: 4, con: 6, des: 9, agl: 9}, pasivas: ['punteria-arcana'], habs: [['debuffer', 'debuffer-maldicion-debilitante']]},
   ];
   // La forma de una de la bolsa, con sus pasivas y habilidades de verdad (las del catálogo y las clases de hoy). → la forma o null.
   async function deLaBolsa(id){

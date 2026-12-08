@@ -12,6 +12,10 @@
 > invocaciones —la del Jugador 1 vuela—, siete creeps de rol distinto, sólidos y lugar libre) y al terminar se vuelve a su foto con
 > `herramientas/mapa-general/restaurar.js` (ver `docs/memoria-claude.md`, «Dónde se prueba»).
 
+## 🦇 El Mordisco del Murciélago de la peste (2026-12-08) — falta con clics
+- [ ] Invocar el murciélago de la bolsa, morder a un creep: si hace daño, el creep queda con Herida sombría 2 turnos (y no se cura); si la Defensa
+  para el golpe, no la deja. Que la Perfora 1 se vea en el daño.
+
 ## 🎯 Las ballestas Buenas (2026-12-08) — lo que falta con clics
 
 Probado con clics («Prueba · General», Jugador 1): la Ballesta del matarife contra el Warrior · Hachero al 40% de vida → el duelo dice «golpe de

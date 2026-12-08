@@ -1537,7 +1537,7 @@ const Duelo = (() => {
 
   /* ---------- efectos del golpe ---------- */
   // Efectos que SOLO entran si el golpe hizo daño (decidido por el dueño, 2026-09-26). El resto entra aunque la armadura absorba todo. Un efecto puede traer `requiereDano` propio.
-  const EFECTOS_CON_DANO = ['envenenar', 'veneno severo', 'sangrado', 'drena vida', 'lisiado', 'rengo'];
+  const EFECTOS_CON_DANO = ['envenenar', 'veneno severo', 'sangrado', 'drena vida', 'lisiado', 'rengo', 'herida sombría', 'herida sombria'];
   const requiereDanoDe = ef => (typeof ef.requiereDano === 'boolean') ? ef.requiereDano : EFECTOS_CON_DANO.includes(String(ef.nombre || '').trim().toLowerCase());
   const siempreEf = ef => _num(ef.caras) <= 1 || _num(ef.exitos) >= _num(ef.caras);
   const pctEf = ef => Math.round(_num(ef.exitos) / Math.max(1, _num(ef.caras)) * 100);
@@ -1580,6 +1580,7 @@ const Duelo = (() => {
     if(n === 'parálisis' || n === 'paralisis') return {nombre: 'Parálisis', turnos: 1};   // el Arma eléctrica (2026-10-21)
     if(n === 'envenenar' || n === 'veneno severo') return (n === 'veneno severo' || /severo/i.test(ef.detalle || '')) ? {nombre: 'Veneno severo'} : (st ? {nombre: 'Veneno', stacks: st} : {nombre: 'Veneno'});
     if(n === 'lisiado') return {nombre: 'Lisiado'};
+    if(n === 'herida sombría' || n === 'herida sombria') return {nombre: 'Herida sombría', turnos: 2};   // 🦇 el Mordisco del Murciélago (dueño, 2026-12-08): 2 turnos
     if(n === 'expuesto') return {nombre: 'Expuesto', turnos: 1};   // Exponer (arcos, 2026-10-11)
     if(n === 'pajaritos') return {nombre: 'Pajaritos'};
     if(n === 'aturdir') return {nombre: 'Stun'};

@@ -1334,8 +1334,8 @@ const Combatiente = (() => {
   const alcanceArmaRango = (arma, rng, fue) => esHonda(arma) ? alcanceHonda(rng, fue) : Math.max(1, Math.round(n(rng)));
   function dmgDelArma(arma, dmg){
     const v = n(dmg);
-    if(!arma || !arma.armaDeRango) return v;
-    return esArco(arma) || esHonda(arma) || naturalADistancia(arma) ? Math.ceil(v / 2) : 0;
+    if(!arma || !arma.armaDeRango || esHonda(arma)) return v;   // 🪨 la honda, el Dmg entero (dueño, 2026-12-08: «es la fuerza de tu brazo»)
+    return esArco(arma) || naturalADistancia(arma) ? Math.ceil(v / 2) : 0;
   }
   /* 🐝 El arma natural a distancia de una invocación o forma (aguijón lanzado, escupitajo…; dueño, 2026-12-08: «usamos la regla del arco para
      definir los números, pero no es lo mismo que un arco… no necesita un carcaj»): suma la mitad del Dmg, como el arco, sin flechas ni carcaj. */
@@ -1366,7 +1366,7 @@ const Combatiente = (() => {
   }
   const recargaTxt = (r, arma) => esHonda(arma) ? `Honda: ${[0, 1, 2].map(k => recargaCosto(arma, k)).join(', ')}… No2` : `Recarga ${r}${RECARGA_NOMBRE[r] ? ` (${RECARGA_NOMBRE[r]})` : ''}${arma && (arma.tiroRapido || arma.dobleCuerda) ? (arma.tiroRapido ? ', tiro rápido' : ', doble cuerda') : ''}: ${[0, 1, 2].map(k => arma && cobroDe(arma) === r ? recargaCosto(arma, k) : (k + 1) * r).join(', ')}… No2`;
   // El texto de cuánto Dmg suma («arco: la mitad del Dmg» / «de rango: no suma Dmg»; cuerpo a cuerpo, '').
-  const dmgDelArmaTxt = arma => !arma || !arma.armaDeRango ? '' : esArco(arma) ? 'arco: suma la mitad del Dmg' : esHonda(arma) ? 'honda: suma la mitad del Dmg' : naturalADistancia(arma) ? 'natural a distancia: suma la mitad del Dmg' : 'de rango: no suma Dmg';
+  const dmgDelArmaTxt = arma => !arma || !arma.armaDeRango ? '' : esArco(arma) ? 'arco: suma la mitad del Dmg' : esHonda(arma) ? 'honda: suma el Dmg entero' : naturalADistancia(arma) ? 'natural a distancia: suma la mitad del Dmg' : 'de rango: no suma Dmg';
   function rasgosDeItem(it){
     const o = {};
     if(!it) return o;

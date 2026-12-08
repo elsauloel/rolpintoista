@@ -98,6 +98,7 @@ const CreepLupa = (() => {
       if(Combatiente.armaEnMano(sc).danoFijo) h += lupaFila('Daño fijo del arma', lupaSigno(Combatiente.armaEnMano(sc).danoFijo));
       h += !Combatiente.armaEnMano(sc).armaDeRango ? lupaFila('Dmg (de Fuerza)', lupaSigno(dmg))   // un arco suma la mitad (Combatiente.dmgDelArma); otra de rango, nada
         : Combatiente.esArco(sc) ? lupaFila('Dmg <span class="lupa-gris">(arco: la mitad, para arriba)</span>', lupaSigno(Combatiente.dmgDelArma(sc, dmg)))
+        : Combatiente.esHonda(Combatiente.armaEnMano(sc)) ? lupaFila('Dmg <span class="lupa-gris">(honda: entero)</span>', lupaSigno(dmg))   // 🪨 (2026-12-08)
         : lupaFila('Dmg <span class="lupa-gris">(arma de rango: no suma)</span>', '–', 'lupa-tachado');
       h += familia(sc, 'dmgfam').filas;   // ⚔ la maestría de su arma (punzantes)
       h += lupaFila('Daño', esc(K.danoTxt(sc, dmg)), 'lupa-total');

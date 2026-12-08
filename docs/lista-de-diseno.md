@@ -326,7 +326,10 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   - **🪨 Hondas: 13 Comunes y 11 Buenas ✅** (2026-12-08: reglas nuevas —alcance = promedio de Rango y Fuerza, cada tiro 3, 6, 9… No2—; fuera
     las 3 viejas que no eran hondas; la familia: Derribar, Pajaritos, Demora, Tiro al vuelo, más Leña al caído, Blanco en movimiento, Emboscada y
     Matabestias; las Buenas, 1 dado con más porcentaje y Aturdir; las de 2 dados quedaban el doble que cualquier arma de distancia).
-    ⚠ A revisar: en el simulador (combate_ballestas, nivel 3) los arcos Buenos dan bastante más bajo que a nivel 1 y que las ballestas y hondas Buenas.
+    ✅ Revisado (2026-12-08): los arcos Buenos «bajos» a nivel 3 eran culpa del simulador — sus rivales (CURVA de balance_combate.py: Defensa 6/10/14,
+    Res. Tipo 4 de 2-3) son mucho más duros que los creeps reales del Pool esencial (nivel 3: Defensa 1–8, mediana 4; Res. Tipo 4 mediana 1). Con la
+    Defensa real, arcos Buenos ≈ ballestas Buenas ≈ arcos Comunes a nivel 1. Lo que sí salió: las hondas quedaban en la mitad → **la honda suma el
+    Dmg entero** (dueño, 2026-12-08: «es la fuerza de tu brazo»). ⚠ La CURVA del simulador conviene ponerla al día con los creeps reales.
   - Anillos: 37 Comunes y 11 Buenos. Carcaj: 1 / 2.
 - [ ] **📋 Lo de diseño que ya estaba en pendientes** — [`pendientes.md`](pendientes.md), secciones «4. Diseño pendiente», «5. Contenido a
   revisar», «7. Skills de clase» y «8. Crítico y rework del catálogo» (se van pasando acá cuando se retomen).

@@ -31,7 +31,8 @@ def disparo(at, arma, d, defensa, frec, potente, pdg_extra):
     p, e = B.tirar(at['des']) + pdg_extra, max(1, B.tirar(d['eva']))
     if p < e or (p == e and random.random() < .5): return False, 0, False
     dano = sum(random.randint(1, arma['tipoDado']) for _ in range(arma['peso'] + int(arma.get('danoAmplificado') or 0))) + arma.get('danoFijo', 0)
-    if arma.get('arco') or arma.get('honda'): dano += math.ceil(at['fue'] / 2)   # el arco y la honda suman la mitad del Dmg (la ballesta, nada)
+    if arma.get('arco'): dano += math.ceil(at['fue'] / 2)   # el arco suma la mitad del Dmg (la ballesta, nada)
+    elif arma.get('honda'): dano += math.ceil(at['fue'])   # la honda, el Dmg entero (2026-12-08)
     elif not arma.get('armaDeRango'): dano += math.ceil(at['fue'])   # cuerpo a cuerpo (2026-10-11): la Fuerza entera
     res = d['res'].get(arma['tipoDado'], 0)
     niveles = (p - e) // max(2, arma['tipoDado'] - frec) - res

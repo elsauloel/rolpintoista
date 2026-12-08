@@ -423,7 +423,7 @@ const AsistenteItem = (() => {
       if(d.armaDeRango) h += campo('¿Es un arco?', `<div class="aa-opciones">${op('arco', '1', !!d.arco, '🏹 Arco')}${op('arco', '0', !d.arco, 'Otra (ballesta, pistola, lanzallamas…)')}</div>`);
       // La Recarga (2026-10-10, dueño): la ballesta es lenta — cobra N, 2N, 3N… No2 por disparo en el turno.
       if(d.armaDeRango && !d.arco) h += campo('¿Es una honda?', `<div class="aa-opciones">${op('honda', '1', !!d.honda, '🪨 Honda')}${op('honda', '0', !d.honda, 'No')}</div>`,
-        'La honda (2026-10-14): arma de rango contundente, suma la mitad del Dmg, alcance el promedio de Rango y Fuerza, cada tiro 3, 6, 9… No2, le tira también al de al lado y no hace ataques de oportunidad.');
+        'La honda (2026-10-14): arma de rango contundente, suma el Dmg entero, alcance el promedio de Rango y Fuerza, cada tiro 3, 6, 9… No2, le tira también al de al lado y no hace ataques de oportunidad.');
       if(d.armaDeRango && !d.arco && !d.honda) h += campo('Recarga (ballestas)', `<div class="aa-opciones">${op('recarga', '0', !n(d.recarga), 'Sin Recarga')}${op('recarga', '1', n(d.recarga) === 1, '1 · rápida')}${op('recarga', '2', n(d.recarga) === 2, '2 · común')}${op('recarga', '3', n(d.recarga) === 3, '3 · de asedio')}</div>`,
         'Con Recarga N, el primer disparo del turno cuesta N No2, el segundo 2N, el tercero 3N… (en vez de Tipo ÷ 2 y después el Tipo). Pocos tiros y fuertes: así pasa la armadura. La común es la 2.');
       h += efecto(!d.armaDeRango
@@ -431,7 +431,7 @@ const AsistenteItem = (() => {
         : d.arco
         ? `Es un <b>arco</b> (2026-10-09): el daño suma <b>la mitad del Dmg</b> ${e(q.de)}, redondeada para arriba${p ? ` (hoy +${f(Math.ceil(n(p.dmg) / 2))})` : ''}. Dispara con al menos 1 casillero libre entre el arquero y el objetivo (no al de al lado), y con el arco no se pega cuerpo a cuerpo. Su Tipo es su dado: un arco de d4 es Tipo 4, uno de d6, Tipo 6 (para acercarse a un d6 sin cambiar el Tipo, daño fijo: 1d4+1).`
         : d.honda
-        ? `Es una <b>honda</b>: el daño suma <b>la mitad del Dmg</b> ${e(q.de)}, redondeada para arriba${p ? ` (hoy +${f(Math.ceil(n(p.dmg) / 2))})` : ''}; su alcance es el promedio de tu Rango y tu Fuerza (para arriba) y cada tiro del turno cuesta 3, 6, 9… No2; le tira también al de al lado y no hace ataques de oportunidad.`
+        ? `Es una <b>honda</b>: el daño suma <b>el Dmg entero</b> ${e(q.de)}${p ? ` (hoy +${f(n(p.dmg))})` : ''}; su alcance es el promedio de tu Rango y tu Fuerza (para arriba) y cada tiro del turno cuesta 3, 6, 9… No2; le tira también al de al lado y no hace ataques de oportunidad.`
         : `Es <b>de rango</b> (ballesta, pistola, lanzallamas…): tiene su propia mecánica — el daño <b>no suma el Dmg</b>, es solo el del arma${n(d.recarga) ? `, y con <b>Recarga ${f(n(d.recarga))}</b> cada disparo del turno cuesta más (${[1, 2, 3].map(k => f(k * n(d.recarga))).join(', ')}… No2). A diferencia del arco, puede disparar con el rival al lado` : ''}. No confundir con el <b>Alcance</b> de las armas cuerpo a cuerpo: son dos cosas distintas.`);
       // Mismo mod ('rng'), pero se explica distinto: en un arma de rango es su
       // propia distancia de disparo; en una cuerpo a cuerpo es el Alcance

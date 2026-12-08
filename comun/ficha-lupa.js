@@ -201,6 +201,7 @@ const FichaLupa = (() => {
       if(num(arma.danoFijo)) h += lupaFila('Daño fijo del arma', lupaSigno(num(arma.danoFijo)));
       h += !arma.armaDeRango ? lupaFila('Dmg (de Fuerza)', lupaSigno(dmg))   // un arco suma la mitad (Combatiente.dmgDelArma); otra de rango, nada
         : Combatiente.esArco(arma) ? lupaFila('Dmg <span class="lupa-gris">(arco: la mitad, para arriba)</span>', lupaSigno(Combatiente.dmgDelArma(arma, dmg)))
+        : Combatiente.esHonda(arma) ? lupaFila('Dmg <span class="lupa-gris">(honda: entero)</span>', lupaSigno(Combatiente.dmgDelArma(arma, dmg)))   // 🪨 (2026-12-08)
         : lupaFila('Dmg <span class="lupa-gris">(arma de rango: no suma)</span>', '–', 'lupa-tachado');
       h += filasMaestria(S, c, 'dmg', arma, 'con esta arma');
       h += lupaFila('Daño', esc(FichaCombate.armaDanoTxt(arma, dmgCon)), 'lupa-total');

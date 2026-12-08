@@ -178,6 +178,7 @@ function debilDibujar0(id, t, x, y, rad, z, debajo){
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const pulso = 0.5 + 0.5 * Math.sin(performance.now() / 230);
     let yy = y - rad * 1.32 - tam * 0.2;
+    if(typeof objetivosBonos !== 'undefined' && objetivosBonos && objetivosBonos.has(id)) yy = y - rad * 1.55 - 13 / z - tam * 0.8;   // 🏷 arriba del cartel de bonos del arma (js/05), sin taparlo (2026-12-08)
     lista.slice(0, 2).forEach(p => {
       const txt = `${debilIcono(p.clave)} ${p.txt}`;
       const w = ctx.measureText(txt).width + 10 / z, h = tam * 1.6;

@@ -28,7 +28,10 @@ creep quedó el estado con 2 turnos y `sinCura`. **Falta:**
 ## 🏷 Aviso de bono al elegir a quién atacar (2026-12-08)
 - [x] Con la Ballesta del matarife (Leña al caído) y el Hachero al 40 %: al tocar Atacar, el Hachero muestra un cartel dorado que late
   «🏷 Leña al caído» y el aviso dice «🏷 con bono: Warrior · Hachero (leña al caído)». Los demás, sin cartel. Visto en el mapa.
-- [ ] Falta verlo con Tiro al vuelo contra algo que vuela (la Avispa o el Murciélago). Por ahora solo armas a distancia (arcos y ballestas).
+- [x] **Cuerpo a cuerpo también** (dueño, 2026-12-08: «aunque no estén en su rango… el atacante puede cancelar, moverse hasta el que tiene
+  ventaja»): con el Puñal de sombra, J1 en sigilo y el Hachero de espaldas a varios casilleros, el Hachero muestra «🏷 Por la espalda». Visto.
+  (Las armas cuerpo a cuerpo del catálogo hoy solo tienen ese bono contra una condición del rival.)
+- [ ] Falta verlo con Tiro al vuelo contra algo que vuela (la Avispa o el Murciélago).
 
 ## 🏹 Los arcos Buenos y Tiro al vuelo (2026-12-08) — falta con clics
 - [ ] **Tiro al vuelo** (arcos de rama, bañado, víbora, cazador de pájaros, cuerno, largo de cazador, halconero): +PdG contra un token que vuela o

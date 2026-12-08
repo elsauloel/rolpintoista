@@ -26,7 +26,8 @@ creep quedó el estado con 2 turnos y `sinCura`. **Falta:**
   daño…». Ver que el botón aparezca después y que ande al primer clic.
 
 ## 🪨 Las hondas nuevas (2026-12-08) — lo que falta con clics
-- [ ] El alcance = promedio de Rango y Fuerza (para arriba) en la Botonera y al apuntar; el tiro cuesta 3, después 6, después 9 No2.
+- [x] Con la Honda de tiento, J1 (Rango 6, Fuerza 6): alcance 6 al apuntar (antes, 3) y el duelo «descuenta 3 No2». Visto (2026-12-08).
+- [ ] Falta ver el segundo tiro del turno (6 No2) y el tercero (9).
 - [ ] «Blanco en movimiento» (Honda del baqueano, Arco de liebrero): el cartel 🏷 sobre el rival que se movió 3 o más en su último turno.
 - [ ] Derribar / Pajaritos / Demora de las hondas, al pegar.
 

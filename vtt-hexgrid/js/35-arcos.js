@@ -93,6 +93,42 @@ function arcoBonos(mio, t, ataque, tiro){
   }
   return tiro;
 }
+/* 🏷 Los bonos contra ESTE blanco, para mostrarlos al apuntar (dueño, 2026-12-08: «si entre tus múltiples objetivos hay uno que tenga menos de la
+   mitad de la vida, que lata y diga leña al caído… lo mismo con tiro al vuelo»). Las mismas condiciones que arcoBonos, sin tocar nada (no gasta la
+   Emboscada ni cuenta disparos). → los nombres de los bonos que valen contra ese blanco. */
+function arcoBonosContra(mio, t, ataque){
+  const L = [];
+  if(!mio || !t || !ataque || !ataque.rango || ataque.hab) return L;
+  try{
+    if(num(ataque.matabestias) > 0 && arcoEsBestia(t)) L.push('Matabestias');
+    if(num(ataque.contraMarcado) > 0 && marcado(t)) L.push('Contra el Marcado');
+    const es = ataque.espaldaDistancia;
+    if(es && (num(es.pdg) > 0 || num(es.fijo) > 0) && arcoPorLaEspalda(mio, t)) L.push('Por la espalda');
+    if(num(ataque.tiradorApoyo) > 0 && arcoAliadoPegado(mio, t)) L.push('Tirador de apoyo');
+    if(num(ataque.remate) > 0 && arcoQuieto(t)) L.push('Remate');
+    if(num(ataque.golpeGracia) > 0 && typeof remateVida === 'function'){ const v = remateVida(t); if(v !== null && v <= 0.5) L.push('Leña al caído'); }
+    if(num(ataque.tiroVuelo) > 0 && ((typeof vuelaToken === 'function' && vuelaToken(t)) || (typeof statPiesDe === 'function' && statPiesDe(t, 'levitar') > 0))) L.push('Tiro al vuelo');
+    const lec = arcoLectura.get(mio.id);
+    if(ataque.lectura && lec && lec.blanco === t.id && lec.golpes > 0) L.push('Lectura del viento');
+    if(num(ataque.contraCorre) > 0 && typeof window.mapaCasillerosUltimoTurno === 'function' && window.mapaCasillerosUltimoTurno(t.id) >= 3) L.push('Contra el que corre');
+    if(num(ataque.matagente) > 0 && arcoTipoCriatura(t, ['humano', 'humanoide'])) L.push('Contra humanos');
+    if(num(ataque.matasobrenatural) > 0 && arcoTipoCriatura(t, SOBRENATURAL)) L.push('Contra lo sobrenatural');
+  }catch(err){ console.error('Bonos contra el blanco:', err); }
+  return L;
+}
+let objetivosBonos = null;   // tokenId → [nombres de bonos]: se dibujan como etiqueta sobre el token mientras se apunta (js/05)
+function arcoResaltarBonos(mio, ataque, esValido){
+  objetivosBonos = null;
+  if(!mio || !ataque || !ataque.rango || ataque.hab) return [];
+  const m = new Map();
+  tokens.forEach((t, id) => {
+    if(id === mio.id || (typeof tiroTokenVisible === 'function' && !tiroTokenVisible(t)) || (esValido && !esValido(t))) return;
+    const L = arcoBonosContra(mio, {...t, id}, ataque);
+    if(L.length) m.set(id, L);
+  });
+  objetivosBonos = m.size ? m : null;
+  return [...m.entries()].map(([id, L]) => `${(tokens.get(id) || {}).nombre || '?'} (${L.join(', ').toLowerCase()})`);
+}
 /* 🏹 Lo que el arco recuerda entre disparos (2026-10-11, en la pantalla de quien dispara): los disparos de este turno (Respiración, Abanico) y si
    el último fue crítico (Racha); los golpes seguidos al mismo blanco (Lectura del viento); y, para Encadenar, si el último pegó (lo guarda en el
    personaje o el creep: el costo lo cobra su ficha). Lo actualiza arcoResuelto, con cada duelo que termina (hook disparoResuelto de js/14). */

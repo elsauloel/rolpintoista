@@ -1093,12 +1093,13 @@ function dueloElegirObjetivoMapa(msg){
   // Un disparo (arma de rango): la línea de tiro se dibuja hasta el mouse y brillan en celeste los que están en la distancia ideal (js/32).
   // 🪝 El gancho de Arrastrar también: va como un proyectil (dueño, 2026-10-30; js/78, arrastrarLinea).
   const mioTiro = ataque && ((ataque.rango && !ataque.hab) || num(ataque.arrastra) > 0) ? [...tokens.entries()].map(([id, t]) => ({...t, id})).find(propio) : null;
-  let nEnAlcance = 0, nIdeal = 0;
+  let nEnAlcance = 0, nIdeal = 0, conBono = [];
   const resaltar = () => {   // también al volver a elegir (después de «Elegir otro»)
     const alc0 = ataque && ataque.rango && !ataque.hab ? Combatiente.alcanceMaximo(ataque, ataque.alcance) : ataque && ataque.alcance;
     const ciegoYo = cegueraDe([...tokens.values()].find(propio));   // 🙈 ciego: brillan solo los que están a 2 o menos
     nEnAlcance = dueloResaltarObjetivos(propio, ciegoYo ? Math.min(num(alc0) || Combatiente.CEGUERA_VISION, Combatiente.CEGUERA_VISION) : alc0, esValidoBrillo, minimo);   // con Largo alcance, más lejos (js/35)
     nIdeal = mioTiro ? tiroResaltarIdeal(mioTiro, ataque, esValido) : 0;
+    conBono = mioTiro && typeof arcoResaltarBonos === 'function' ? arcoResaltarBonos({...mioTiro}, ataque, esValido) : [];   // 🏷 los bonos contra cada blanco (js/35)
     if(mioTiro) tiroPreview = {desde: {col: mioTiro.col, fila: mioTiro.fila}, mioId: mioTiro.id, ataque};
   };
   // msg.alSuelto / msg.alCancelar: cuando el ataque sale de la Botonera nueva (el mapa mismo, paso 3c-4b) y no del marco.
@@ -1317,7 +1318,8 @@ function dueloElegirObjetivoMapa(msg){
     const sinTiro = conArco && !nEnAlcance ? (num(ataque.alcance) < minimo ? `🏹 tu alcance (${Math.round(num(ataque.alcance))}) no llega a los ${minimo} casilleros que necesita el arco: si disparás igual, lo decide la mesa`
       : `🏹 nadie a tiro: el arco necesita ${Combatiente.arcoLibresTxt(ataque)} en el medio y llega hasta ${Math.round(num(ataque.alcance))}`) : '';
     const extraTiro = mioTiro ? [nEnAlcance ? `✨ brillan los que están a tu alcance (${minimo ? `de ${minimo} a ` : ''}${Math.round(num(ataque.alcance))} casilleros)` : sinTiro, 'la línea muestra si el tiro pasa',
-      nIdeal ? `💠 en celeste, tu distancia ideal: ${esc(Combatiente.idealTxt(ataque.ideal).replace(/^Distancia ideal /, ''))}` : ''].filter(Boolean).join(' · ') : '';
+      nIdeal ? `💠 en celeste, tu distancia ideal: ${esc(Combatiente.idealTxt(ataque.ideal).replace(/^Distancia ideal /, ''))}` : '',
+      conBono.length ? `🏷 con bono: ${esc(conBono.join(' · '))}` : ''].filter(Boolean).join(' · ') : '';
     dueloAvisoObjetivo(yo.nombre, msg.conSuelto, alSuelto, ataque && ataque.hab ? ataque.hab.nombre : '', extraTiro);
   };
   if(typeof apuntarMioId !== 'undefined'){ const me = [...tokens.entries()].find(([, t]) => propio(t)); apuntarMioId = me ? me[0] : null; }   // 🎯 js/48

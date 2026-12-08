@@ -1149,6 +1149,17 @@ function dibujarLienzo(){
       ctx.strokeStyle = `rgba(90,210,255,${0.6 + 0.4 * pulso})`; ctx.lineWidth = (3 + 2 * pulso) / z; ctx.shadowColor = 'rgba(90,210,255,.9)'; ctx.shadowBlur = 14 / z; ctx.stroke();
       ctx.restore(); animando = true;
     }
+    if(typeof objetivosBonos !== 'undefined' && objetivosBonos && objetivosBonos.has(d.id)){   // 🏷 los bonos del arma contra este blanco (js/35, dueño 2026-12-08)
+      const txt = '🏷 ' + objetivosBonos.get(d.id).join(' · '), pulso = 0.5 + 0.5 * Math.sin(performance.now() / 260);
+      ctx.save();
+      ctx.font = `700 ${13 / z}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const w = ctx.measureText(txt).width + 14 / z, h = 22 / z, ly = y - rad * 1.55;
+      ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x - w / 2, ly - h / 2, w, h, 6 / z); else ctx.rect(x - w / 2, ly - h / 2, w, h);
+      ctx.fillStyle = 'rgba(20,14,4,.88)'; ctx.fill();
+      ctx.strokeStyle = `rgba(255,200,60,${0.6 + 0.4 * pulso})`; ctx.lineWidth = (1.5 + 1.5 * pulso) / z; ctx.shadowColor = 'rgba(255,190,60,.9)'; ctx.shadowBlur = 10 / z; ctx.stroke();
+      ctx.shadowBlur = 0; ctx.fillStyle = '#FFD666'; ctx.fillText(txt, x, ly + 0.5 / z);
+      ctx.restore(); animando = true;
+    }
     if(objetivosResaltados && objetivosResaltados.has(d.id)){   // al elegir un objetivo: los que están a tu alcance laten
       const pulso = 0.5 + 0.5 * Math.sin(performance.now() / 230);
       ctx.save();

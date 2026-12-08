@@ -149,4 +149,4 @@ function tiroResaltarIdeal(mio, ataque, esValido){
   objetivosIdeal = set;
   return set.size;
 }
-function tiroTerminar(){ tiroPreview = null; objetivosIdeal = null; pedirDibujo(); }
+function tiroTerminar(){ tiroPreview = null; objetivosIdeal = null; if(typeof objetivosBonos !== 'undefined') objetivosBonos = null; pedirDibujo(); }

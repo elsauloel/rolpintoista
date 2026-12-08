@@ -85,7 +85,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
-<script src="transformacion.js?v=20261208j"></script>
+<script src="transformacion.js?v=20261208k"></script>
 <script src="ficha-acciones.js?v=20261208b"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=fren1"></script>
@@ -4675,6 +4675,13 @@ prueba('🐾 Invocación (antes «Invocar Creep», Summoner, 2026-12-08): se arm
   const forma = {nombre: 'Sapo guardián', armaNombre: 'Lengua', tipoDado: 6, peso: 1, def: 1, defEsp: 1, resEsp: 0, crit: [1, 0, 0, 0, 0],
     pasivas: [Transformacion.pasivaLimpia({nombre: 'Olfato', mods: [{stat: 'percepcion', val: 2}]})], habilidades: [Transformacion.habDeClaseParaForma(tanque, ag)]};
   igual(Transformacion.puntosDe(forma), 3);
+  // 🎚 Los atributos repartidos (dueño, 2026-12-08): 28 entre F, C, D y A; sin repartir, 7 cada uno; 1 como mínimo
+  igual([Transformacion.ATRIB_TOTAL, Transformacion.normForma({}).atrib, Transformacion.normForma({atrib: {fue: 10, con: 9, des: 0, agl: 'x'}}).atrib],
+    [28, {fue: 7, con: 7, des: 7, agl: 7}, {fue: 10, con: 9, des: 7, agl: 7}]);
+  const pl = Transformacion.plantillaCreep({...forma, atrib: {fue: 9, con: 10, des: 5, agl: 4}});
+  igual([pl.fue, pl.con, pl.des, pl.agl], [9, 10, 5, 4]);
+  cierto(/^F 9 · C 10 · D 5 · A 4 · /.test(Transformacion.resumen({...forma, atrib: {fue: 9, con: 10, des: 5, agl: 4}})));
+  cierto(!/F 7/.test(Transformacion.resumen(forma)));
   const cuales = [], avisos = [];
   const ui = {toast: () => {}, confirmar: async () => true, fijarHp: () => {}, efecto: () => null, colocarTrampa: () => {}, avisarZona: () => {}, cambio: () => {}, terminar: (it, a, x, y) => FichaAcciones.terminarEjecucionHab(S, it, a, x, y, ui), mesaHabilidad: () => {},
     avisarSinNitros: () => {}, flashFuera: () => {}, cerrarCostoX: () => {}, yo: () => ({ref: 'f1'}), enMapa: () => true, alMapa: (t, m) => avisos.push([t, m.nombre]),

@@ -148,6 +148,9 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     arma natural (tipo y peso) y **6 puntos** de armamento natural con los mismos costos, **una pasiva** (catálogo o a mano) y **una habilidad de
     cualquier clase** (su SP lo paga el summoner). Cuesta **5 SP y 1 No2**; jugar su turno 1 No2 y mantenerlo 1 SP, como las otras. Si está dormido,
     se rearma con lo editado; si ya está en juego, sale una copia, como las otras. Probado en el mapa (Sapo guardián).
+    **🎚 Los atributos se reparten** (dueño, 2026-12-08: «el promedio, con la excepción del especial, es 7, pero se pueden redistribuir… lo de 7 por
+    stat es un parámetro de cantidad de puntos»; ✅ programado): **28 puntos** entre F, C, D y A, 1 como mínimo cada uno (sin moverlos, 7 cada uno;
+    `S.meta.creepInvocado.atrib`); la vida sigue a la Constitución (× 5). Solo la Invocación: la Transformación sigue en 9 (a confirmar con el dueño).
     **La Resistencia especial ya no se compra con puntos** (dueño, 2026-12-08: «se la va a dar la Constitución como cualquier otra»; vale también
     para la Transformación; ✅ programado). **🎒 La bolsa de invocaciones** (en diseño, 2026-12-08): al usar Invocación por primera vez, antes de la
     ventanita, ofrecer elegir una de la bolsa (una por rol) o armarla de cero; dueño: no usar la palabra «modelo» («algo como elegir de la bolsa»). Se

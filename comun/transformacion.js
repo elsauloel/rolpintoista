@@ -90,7 +90,8 @@ const Transformacion = (() => {
       tipoDado: TIPOS.includes(Number(f.tipoDado)) ? Number(f.tipoDado) : 8, peso: Math.max(1, n(f.peso)), def: n(f.def), defEsp: n(f.defEsp), resEsp: 0, crit,
       pasivas: copias(f.pasivas), habilidades: copias(f.habilidades), atrib: normAtrib(f.atrib),
       bonos: normBonos(f.bonos, TIPOS.includes(Number(f.tipoDado)) ? Number(f.tipoDado) : 8), distancia: !!f.distancia,
-      vuela: !!f.vuela, debilFuego: !!f.debilFuego};
+      vuela: !!f.vuela, debilFuego: !!f.debilFuego, sinArma: !!f.sinArma,
+      ...(f.sinArma ? {peso: 1, bonos: {}, distancia: false} : {})};   // 🚫 sin arma (el Fuego fatuo, 2026-12-08): ni peso, ni bonos, ni distancia
   }
   /* 🎚 Los atributos de la invocación, repartidos (dueño, 2026-12-08: «el promedio, con la excepción del especial, es 7, pero se pueden
      redistribuir… lo de 7 por stat es un parámetro de cantidad de puntos»): F, C, D y A suman ATRIB_CREEP × 4 (28); cada uno, 1 como mínimo. Sin
@@ -122,7 +123,7 @@ const Transformacion = (() => {
     f = normForma(f);
     const crit = f.crit.map((v, i) => v ? `${CRIT_TXT[i]} ${v}` : '').filter(Boolean).join(', ');
     const repartidos = ATRIB_IDS.some(k => f.atrib[k] !== ATRIB_CREEP) ? `F ${f.atrib.fue} · C ${f.atrib.con} · D ${f.atrib.des} · A ${f.atrib.agl}` : '';
-    return [repartidos, `${f.armaNombre}: ${dadosArma(f)}d${f.tipoDado} (peso ${f.peso}${f.distancia ? `, a distancia, Rango +${RANGO_ARCO}` : ''})`, f.def ? `Defensa +${f.def}` : '', f.defEsp ? `Def. especial +${f.defEsp}` : '',
+    return [repartidos, f.sinArma ? 'Sin arma' : `${f.armaNombre}: ${dadosArma(f)}d${f.tipoDado} (peso ${f.peso}${f.distancia ? `, a distancia, Rango +${RANGO_ARCO}` : ''})`, f.def ? `Defensa +${f.def}` : '', f.defEsp ? `Def. especial +${f.defEsp}` : '',
       f.resEsp ? `Res. especial +${f.resEsp}` : '', crit ? `Res. a crítico: ${crit}` : '', bonosTxt(f) ? `Bonos del arma: ${bonosTxt(f)}` : '',
       rasgosTxt(f) ? `Rasgos: ${rasgosTxt(f)}` : '', f.pasivas.length ? `Pasiva: ${f.pasivas.map(x => x.nombre).join(', ')}` : '', f.habilidades.length ? `Habilidad: ${f.habilidades.map(x => x.nombre).join(', ')}` : ''].filter(Boolean).join(' · ');
   }
@@ -247,15 +248,15 @@ const Transformacion = (() => {
           ${C.atrib ? `<div class="trf-sec" style="margin:0 0 10px"><h4>🎚 Atributos <small style="font-weight:400;opacity:.75">(${ATRIB_TOTAL} puntos para repartir; 1 como mínimo cada uno)</small></h4>
             ${ATRIB_IDS.map(k => `<div class="trf-fila"><label>${ATRIB_TXT[k]}${k === 'con' ? ' <small data-vida></small>' : ''}</label><span class="trf-paso"><button type="button" data-menos="a-${k}">−</button><b data-val="a-${k}"></b><button type="button" data-mas="a-${k}">+</button></span></div>`).join('')}
             <p class="trf-quedan" data-quedan-a></p></div>` : ''}
-          <div class="trf-fila"><label>${esc(C.armaEtq)}</label><input type="text" data-arma maxlength="40" placeholder="Garras, colmillos, cuernos…"></div>
-          <div class="trf-fila"><label>Tipo de arma <small>(el dado de daño)</small></label><span class="trf-tipos">${TIPOS.map(t => `<button type="button" data-tipo="${t}">d${t}</button>`).join('')}</span></div>
+          <div class="trf-fila" data-con-arma><label>${esc(C.armaEtq)}</label><input type="text" data-arma maxlength="40" placeholder="Garras, colmillos, cuernos…"></div>
+          <div class="trf-fila" data-con-arma><label>Tipo de arma <small>(el dado de daño)</small></label><span class="trf-tipos">${TIPOS.map(t => `<button type="button" data-tipo="${t}">d${t}</button>`).join('')}</span></div>
           <div class="trf-fila"><label>Rasgos <small>(gratis)</small></label><span class="trf-tipos"><button type="button" data-rasgo="vuela">🕊 Vuela</button>${C.atrib ? `<button type="button" data-rasgo="debilFuego">🔥 Débil al fuego (insecto)</button>` : ''}</span></div>
-          <div class="trf-fila"><label>¿Cómo ataca? <small>(a distancia es gratis: con los números del arco común, Rango +${RANGO_ARCO} y la mitad del daño por Fuerza; sin flechas ni carcaj)</small></label><span class="trf-tipos"><button type="button" data-distancia="no">Cuerpo a cuerpo</button><button type="button" data-distancia="si">🏹 A distancia</button></span></div>
-          ${paso('peso', 'Peso del arma', COSTO.peso, ' <small>· el peso 1 viene gratis</small> <small data-dados></small>')}
+          <div class="trf-fila"><label>¿Cómo ataca? <small>(a distancia es gratis: con los números del arco común, Rango +${RANGO_ARCO} y la mitad del daño por Fuerza; sin flechas ni carcaj)</small></label><span class="trf-tipos"><button type="button" data-distancia="no">Cuerpo a cuerpo</button><button type="button" data-distancia="si">🏹 A distancia</button>${C.atrib ? '<button type="button" data-distancia="sin">🚫 Sin arma</button>' : ''}</span></div>
+          <div data-con-arma>${paso('peso', 'Peso del arma', COSTO.peso, ' <small>· el peso 1 viene gratis</small> <small data-dados></small>')}</div>
           ${paso('def', 'Defensa', COSTO.def)}
           ${paso('defEsp', 'Defensa especial', COSTO.defEsp)}
           ${CRIT_TXT.map((t, i) => paso('crit' + i, `Res. a crítico ${t}`, COSTO.crit)).join('')}
-          <div class="trf-sec"><h4>⚔ Bonos del arma <small style="font-weight:400;opacity:.75">(1 punto cada uno; hasta ${BONO_MAX} entre todos, y se acumulan: 25 % → 50 %)</small></h4><div data-bonos-arma></div></div>
+          <div class="trf-sec" data-con-arma><h4>⚔ Bonos del arma <small style="font-weight:400;opacity:.75">(1 punto cada uno; hasta ${BONO_MAX} entre todos, y se acumulan: 25 % → 50 %)</small></h4><div data-bonos-arma></div></div>
           <p class="trf-quedan" data-quedan></p>
           <div data-extras style="margin-top:12px"></div>
           <div class="trf-pie"><button type="button" data-ok>${esc(o.si || C.si)}</button><button type="button" class="sec" data-x>Cancelar</button></div>
@@ -272,7 +273,8 @@ const Transformacion = (() => {
         fondo.querySelectorAll('[data-val]').forEach(b => { b.textContent = get(b.dataset.val); });
         fondo.querySelectorAll('[data-tipo]').forEach(b => b.classList.toggle('si', Number(b.dataset.tipo) === f.tipoDado));
         fondo.querySelectorAll('[data-rasgo]').forEach(b => b.classList.toggle('si', !!f[b.dataset.rasgo]));
-        fondo.querySelectorAll('[data-distancia]').forEach(b => b.classList.toggle('si', (b.dataset.distancia === 'si') === !!f.distancia));
+        fondo.querySelectorAll('[data-distancia]').forEach(b => b.classList.toggle('si', f.sinArma ? b.dataset.distancia === 'sin' : b.dataset.distancia !== 'sin' && (b.dataset.distancia === 'si') === !!f.distancia));
+        fondo.querySelectorAll('[data-con-arma]').forEach(el => { el.style.display = f.sinArma ? 'none' : ''; });
         q('[data-dados]').textContent = `→ ${dadosArma(f)}d${f.tipoDado} de daño`;
         const quedan = PUNTOS - puntosDe(f), el = q('[data-quedan]');
         el.textContent = quedan >= 0 ? `Te quedan ${quedan} de ${PUNTOS} puntos` : `Te pasaste por ${-quedan} punto${quedan === -1 ? '' : 's'}`;
@@ -303,7 +305,7 @@ const Transformacion = (() => {
         if(t.closest('[data-x]') || t === fondo) return fin(null);
         const tipo = t.closest('[data-tipo]'); if(tipo){ f.tipoDado = Number(tipo.dataset.tipo); return pintar(); }
         const rasgo = t.closest('[data-rasgo]'); if(rasgo){ f[rasgo.dataset.rasgo] = !f[rasgo.dataset.rasgo]; return pintar(); }
-        const dist = t.closest('[data-distancia]'); if(dist){ f.distancia = dist.dataset.distancia === 'si'; return pintar(); }
+        const dist = t.closest('[data-distancia]'); if(dist){ f.sinArma = dist.dataset.distancia === 'sin'; f.distancia = dist.dataset.distancia === 'si'; if(f.sinArma){ f.peso = 1; f.bonos = {}; } return pintar(); }
         const mas = t.closest('[data-mas]'), menos = t.closest('[data-menos]');
         if(mas){ const k = mas.dataset.mas; set(k, get(k) + 1); if(/^a-/.test(k) ? atribUsados(f) > ATRIB_TOTAL : (puntosDe(f) > PUNTOS || bonosUsados(f) > BONO_MAX)) set(k, get(k) - 1); return pintar(); }
         if(menos){ const k = menos.dataset.menos; set(k, Math.max(k === 'peso' || /^a-/.test(k) ? 1 : 0, get(k) - 1)); return pintar(); }
@@ -421,7 +423,10 @@ const Transformacion = (() => {
     const spDe = h => { const v = Number(String(h.costo ?? '').trim()); return Number.isFinite(v) && v > 0 ? v : 0; };
     return {no2Invocador: 1, mantenerSp: 1, deFormaCreep: true, nombre: f.nombre || 'Invocación', color: '#7A6BB0',
       ...f.atrib, defensa: f.def, crit: f.crit.slice(),
-      equipo: [{nombre: f.armaNombre, natural: true, tipoItem: 'arma_1m', tipoDado: f.tipoDado, peso: f.peso, danoAmplificado: 0, ...armaDistancia(f), ...(({perfora, ...r}) => ({...r, ...(perfora ? {perfora} : {})}))(armaBonos(f)),
+      /* 🚫 Sin arma (dueño, 2026-12-08, el Fuego fatuo: «simplemente no le vamos a poner un arma»): no ataca (sin Atacar ni Daño en la Botonera:
+         `noAtaca`, como la Wallnut); pelea con sus habilidades. */
+      ...(f.sinArma ? {noAtaca: true} : {}),
+      equipo: f.sinArma ? [] : [{nombre: f.armaNombre, natural: true, tipoItem: 'arma_1m', tipoDado: f.tipoDado, peso: f.peso, danoAmplificado: 0, ...armaDistancia(f), ...(({perfora, ...r}) => ({...r, ...(perfora ? {perfora} : {})}))(armaBonos(f)),
         equipado: true, invocada: true, detalle: `Su arma natural: ${dadosArma(f)}d${f.tipoDado}${bonosTxt(f) ? ' · ' + bonosTxt(f) : ''}.`}],
       pasivas: [...armadura, ...(f.vuela ? [structuredClone(PASIVA_VUELA)] : []), ...f.pasivas.map(x => ({...JSON.parse(JSON.stringify(x)), compras: 1}))],
       habilidades: f.habilidades.map(x => { const h = JSON.parse(JSON.stringify(x)), sp = spDe(h); return {...h, cdActual: 0, ...(sp ? {spInvocador: sp} : {})}; }),

@@ -4634,3 +4634,15 @@ Programado «así, y lo ajusto después» (dueño). Quedaron interpretaciones a 
 Salía de toda la bolsa de nivel 1, y la mitad eran personas (le salió una «Espada de alquiler novata», un mercenario). Opciones: dejarlo, sin
 personas, por zona, por tipo de criatura, zonas parejas. **Decidido (dueño, 2026-12-07): «la 2», y enseguida: «yo sumaría también humanoides, solo quitaría
 humanos»** — salen todos menos los de etiqueta `humano` (`creepEsCriatura` en `comun/ficha-acciones.js`): 43 de los 88 de nivel 1. Quedó la idea de sumar después la elección del tipo de criatura (bestia, planta…) pagando algo más.
+
+### ⬜ P455 · 🐾 Bonos del armamento natural: del arma y de la armadura (dueño, 2026-12-08)
+Dueño: «que el arma pueda tener un bono… vamos a sumarle un punto de armamento natural y la posibilidad de agregarle un bono por un punto»; y
+«lo mismo bonos de armaduras… resistencia elemental, cosas así». Propuesta (vara: un arma o armadura **común** del catálogo; los números van
+siempre, los controles y lo que se acumula, con chance):
+- **Arma, por tipo:** T4 Lisiado 25 % ✔ · Crítico potente +2 ✔ · Veneno 1 stack siempre · PdG de oportunidad +1. T6 Sangrado 25 % 3 turnos ✔ ·
+  Crítico frecuente +1 ✔ · Parry +1 · Iniciativa +1. T8 Rompe armadura 33 % ✔ · Bloqueo +1 ✔ · Derribar 25 %. T10 Demora 33 % ✔ · Bloqueo +1 ✔ ·
+  Pajaritos 25 % · Derribar 25 % (sin Aturdir: en las armas, desde Buena). Cualquiera: +1 al daño ✔ · +1 al PdG.
+- **Armadura natural:** Res. a un elemento +2 (fuego, hielo, eléctrica, tóxico, ácido, luz o siniestro; las comunes traen +1 junto a otras cosas)
+  · Res. a control +1 · Vida +5 · Regeneración 1 por turno · Res. a crítico de todos los tipos… (ver la respuesta).
+- **Abierto:** qué bonos quedan; uno solo o varios (1 punto cada uno); si la Transformación también suma el punto (10 → 11), el bono y el
+  reparto de atributos (36).

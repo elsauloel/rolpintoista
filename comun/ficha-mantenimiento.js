@@ -294,6 +294,8 @@ const FichaMantenimiento = (() => {
     regenerarSp(S, c, rep);
     // Meditar (pies, 2026-10-06): si no se movió desde que empezó su turno anterior, recupera SP (el mapa anota `movidoPaso` al cobrar el movimiento).
     const paso = Number(String(clave || '').split(':')[1]);
+    // Un combate nuevo vuelve a contar los pasos desde 0: lo anotado en uno anterior (un paso más adelante que este) ya no vale.
+    if(Number.isFinite(paso)) ['inicioPaso', 'movidoPaso', 'hambrePaso'].forEach(k => { if(S[k] !== undefined && S[k] !== null && num(S[k]) > paso) S[k] = null; });
     if(num(c.final.meditar) > 0 && S.inicioPaso !== undefined && !(num(S.movidoPaso) >= num(S.inicioPaso))){
       const m = Math.min(num(c.final.meditar), Math.max(0, num(S.spGastado)));
       if(m){ S.spGastado = num(S.spGastado) - m; rep.push(`SP: +${fmt(m)} (Meditar: no se movió)`); }

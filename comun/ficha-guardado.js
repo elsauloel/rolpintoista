@@ -401,7 +401,9 @@ const FichaGuardado = (() => {
      Imágenes: solo viajan el retrato (parte "retrato") y las de las invocaciones (parte "imgInvocaciones"). La parte
      "control" no es un dato del personaje: es quién lo maneja (el GM con 🎮 Tomar el control). */
   const PARTES = {
-    general: ['meta', 'attrs', 'hp', 'turno', 'spGastado', 'nitros', 'ataquesTurno', 'ataquesArma', 'muerto', 'caps', 'armadura', 'formulas', 'loot'],
+    // inicioPaso / movidoPaso / hambrePaso (2026-12-08): en qué paso del orden empezó su turno, se movió (js/08) o pegó (el Anillo del hambre, js/13);
+    // el mapa los escribe en esta parte. Antes caían en «otros» y un valor viejo de ahí pisaba al nuevo: Meditar y el Caracol no veían que se movió o no.
+    general: ['meta', 'attrs', 'hp', 'turno', 'spGastado', 'nitros', 'ataquesTurno', 'ataquesArma', 'muerto', 'caps', 'armadura', 'formulas', 'loot', 'inicioPaso', 'movidoPaso', 'hambrePaso'],
     notas: ['bitacora', 'bitacoraActiva', 'log'],
     inventario: ['inventario'],
     cinturon: ['cinturon'],
@@ -449,6 +451,8 @@ const FichaGuardado = (() => {
       return {retrato: (datos && datos.imagen) || '', retratoMiniatura: (datos && datos.miniatura) || ''};
     }
     if(parte === 'imgInvocaciones') return {imgInvocaciones: datos && typeof datos === 'object' ? datos : {}};
+    // «otros»: lo que no tiene parte propia. Una clave que hoy sí la tiene (una copia vieja, de antes de sumarla) no pisa a la de su parte.
+    if(parte === 'otros' && datos && typeof datos === 'object') Object.keys(datos).forEach(k => { if(CLAVES_CON_PARTE.has(k)) delete datos[k]; });
     return datos && typeof datos === 'object' ? datos : {};
   }
   // Todas las partes de un personaje ([{id, json}]) juntas: {datos (para normalizar), control, ultimo ({parte: json},

@@ -75,7 +75,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=fren2"></script>
-<script src="ficha-guardado.js"></script>
+<script src="ficha-guardado.js?v=20261208pasos"></script>
 <script src="ficha-botonera.js"></script>
 <script src="ficha-resumen.js?v=20261208anillos"></script>
 <script src="ficha-sesion.js"></script>
@@ -88,7 +88,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="transformacion.js?v=20261208murc"></script>
 <script src="ficha-acciones.js?v=20261208b"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
-<script src="ficha-mantenimiento.js?v=20261208anillos"></script>
+<script src="ficha-mantenimiento.js?v=20261208pasos"></script>
 <script src="estado-preguntas.js"></script>
 <script src="asistente-estado.js"></script>
 <script src="asistente-trampa.js"></script>
@@ -126,7 +126,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-lupa.js?v=20261204humanos"></script>
 <script src="escapados.js"></script>
 <script src="combate-fin.js"></script>
-<script src="grupo-botin.js?v=20261202piedra"></script>
+<script src="grupo-botin.js?v=20261208pasos"></script>
 <script src="aviso-propuestas.js"></script>
 <script src="creep-editor.js?v=20261205dado"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
@@ -2803,6 +2803,16 @@ prueba('💍 Anillos nuevos (dueño, 2026-12-08): caracol, péndulo, hambre, pas
     [FichaTienda.precioDeCompra(st, {precioCompra: 100}), FichaTienda.precioVentaTienda(st, 50), FichaTienda.precioDeCompra(st2, {precioCompra: 100})],
     ['espejocolores', 'transmutacion', 'hambre', 'caracol', 'pendulo', 'pastor', 'regateo'].map(k => FichaCalculo.calcular(conAnillo(nombres.find(n => cat(n).mods[0].stat === k))).final[k] > 0)],
     [nombres.map(() => 'anillos'), [2, 4, 6, 6, 1], [1, 1], [9, 9, 1], [['b'], 0, 1, 1], [90, 55, 100], [true, true, true, true, true, true, true]]);
+});
+prueba('🐌 Los pasos del orden (2026-12-08): inicioPaso, movidoPaso y hambrePaso viajan en «general»; una copia vieja en «otros» no los pisa; los de un combate anterior se olvidan', () => {
+  const S = FichaGuardado.completar(FichaGuardado.normalizar({attrs: {con: 3, fue: 4, agl: 6, des: 5, esp: 4}, hp: 10, efectos: []}).S);
+  S.inicioPaso = 4; S.movidoPaso = 5; S.hambrePaso = 3; S.otraCosa = 1;
+  const p = FichaGuardado.partes(S), g = JSON.parse(p.general), o = JSON.parse(p.otros);
+  const viejo = FichaGuardado.leerParte('otros', JSON.stringify({movidoPaso: 95, otraCosa: 2}));
+  const T = FichaGuardado.completar(FichaGuardado.normalizar({attrs: {con: 3, fue: 4, agl: 6, des: 5, esp: 4}, hp: 10, efectos: []}).S);
+  T.inicioPaso = 40; T.movidoPaso = 95; T.hambrePaso = 2;
+  FichaMantenimiento.inicioTurno(T, {fijarHp: v => FichaAcciones.fijarHp(T, v)}, 'x:7', '', [], 1);
+  igual([[g.inicioPaso, g.movidoPaso, g.hambrePaso], 'movidoPaso' in o, o.otraCosa, viejo, [T.inicioPaso, T.movidoPaso, T.hambrePaso]], [[4, 5, 3], false, 1, {otraCosa: 2}, [7, null, 2]]);
 });
 prueba('🐾 Equipo natural de un creep (2026-10-14): da sus bonos pero no se suelta al morir', () => {
   const sc = A({id: 'n', nombre: 'Coraza', nivel: 2, armaNombre: 'Martillo', equipo: [{id: 'a', nombre: 'Piel de piedra', tipoItem: 'armadura_rigida', def: 3, natural: true}, {id: 'b', nombre: 'Chaleco de cuero', tipoItem: 'armadura_blanda', def: 2}]});

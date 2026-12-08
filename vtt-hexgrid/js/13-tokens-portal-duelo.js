@@ -1099,7 +1099,9 @@ function dueloElegirObjetivoMapa(msg){
     const ciegoYo = cegueraDe([...tokens.values()].find(propio));   // 🙈 ciego: brillan solo los que están a 2 o menos
     nEnAlcance = dueloResaltarObjetivos(propio, ciegoYo ? Math.min(num(alc0) || Combatiente.CEGUERA_VISION, Combatiente.CEGUERA_VISION) : alc0, esValidoBrillo, minimo);   // con Largo alcance, más lejos (js/35)
     nIdeal = mioTiro ? tiroResaltarIdeal(mioTiro, ataque, esValido) : 0;
-    conBono = mioTiro && typeof arcoResaltarBonos === 'function' ? arcoResaltarBonos({...mioTiro}, ataque, esValido) : [];   // 🏷 los bonos contra cada blanco (js/35)
+    // 🏷 los bonos contra cada blanco (js/35), con un arma de rango o de cuerpo a cuerpo: a cualquier distancia, para ir a buscar al que conviene (dueño, 2026-12-08)
+    const mioBono = mioTiro || (ataque && !ataque.hab ? [...tokens.entries()].map(([id, t]) => ({...t, id})).find(propio) : null);
+    conBono = mioBono && typeof arcoResaltarBonos === 'function' ? arcoResaltarBonos({...mioBono}, ataque, esValido) : [];
     if(mioTiro) tiroPreview = {desde: {col: mioTiro.col, fila: mioTiro.fila}, mioId: mioTiro.id, ataque};
   };
   // msg.alSuelto / msg.alCancelar: cuando el ataque sale de la Botonera nueva (el mapa mismo, paso 3c-4b) y no del marco.
@@ -1319,7 +1321,7 @@ function dueloElegirObjetivoMapa(msg){
       : `🏹 nadie a tiro: el arco necesita ${Combatiente.arcoLibresTxt(ataque)} en el medio y llega hasta ${Math.round(num(ataque.alcance))}`) : '';
     const extraTiro = mioTiro ? [nEnAlcance ? `✨ brillan los que están a tu alcance (${minimo ? `de ${minimo} a ` : ''}${Math.round(num(ataque.alcance))} casilleros)` : sinTiro, 'la línea muestra si el tiro pasa',
       nIdeal ? `💠 en celeste, tu distancia ideal: ${esc(Combatiente.idealTxt(ataque.ideal).replace(/^Distancia ideal /, ''))}` : '',
-      conBono.length ? `🏷 con bono: ${esc(conBono.join(' · '))}` : ''].filter(Boolean).join(' · ') : '';
+      conBono.length ? `🏷 con bono: ${esc(conBono.join(' · '))}` : ''].filter(Boolean).join(' · ') : conBono.length ? `🏷 con bono: ${esc(conBono.join(' · '))}` : '';
     dueloAvisoObjetivo(yo.nombre, msg.conSuelto, alSuelto, ataque && ataque.hab ? ataque.hab.nombre : '', extraTiro);
   };
   if(typeof apuntarMioId !== 'undefined'){ const me = [...tokens.entries()].find(([, t]) => propio(t)); apuntarMioId = me ? me[0] : null; }   // 🎯 js/48

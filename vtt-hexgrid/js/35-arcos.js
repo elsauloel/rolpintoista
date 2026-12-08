@@ -98,12 +98,16 @@ function arcoBonos(mio, t, ataque, tiro){
    Emboscada ni cuenta disparos). → los nombres de los bonos que valen contra ese blanco. */
 function arcoBonosContra(mio, t, ataque){
   const L = [];
-  if(!mio || !t || !ataque || !ataque.rango || ataque.hab) return L;
+  if(!mio || !t || !ataque || ataque.hab) return L;
   try{
+    // 🗡 Por la espalda del arma (cuerpo a cuerpo o de rango; dueño, 2026-12-08: «también las de cuerpo a cuerpo, aunque no estén en su rango»):
+    // en sigilo y en la cuña ciega del rival (porLaEspalda, js/13), a cualquier distancia: así se sabe a quién conviene ir a buscar.
+    if(ataque.espalda && typeof porLaEspalda === 'function' && porLaEspalda(mio, t)) L.push('Por la espalda');
+    if(!ataque.rango) return L;   // las demás (las de arco y ballesta) solo vienen en un arma de rango (Combatiente.ataqueDeArma)
     if(num(ataque.matabestias) > 0 && arcoEsBestia(t)) L.push('Matabestias');
     if(num(ataque.contraMarcado) > 0 && marcado(t)) L.push('Contra el Marcado');
     const es = ataque.espaldaDistancia;
-    if(es && (num(es.pdg) > 0 || num(es.fijo) > 0) && arcoPorLaEspalda(mio, t)) L.push('Por la espalda');
+    if(es && (num(es.pdg) > 0 || num(es.fijo) > 0) && arcoPorLaEspalda(mio, t) && !L.includes('Por la espalda')) L.push('Por la espalda');
     if(num(ataque.tiradorApoyo) > 0 && arcoAliadoPegado(mio, t)) L.push('Tirador de apoyo');
     if(num(ataque.remate) > 0 && arcoQuieto(t)) L.push('Remate');
     if(num(ataque.golpeGracia) > 0 && typeof remateVida === 'function'){ const v = remateVida(t); if(v !== null && v <= 0.5) L.push('Leña al caído'); }
@@ -119,7 +123,7 @@ function arcoBonosContra(mio, t, ataque){
 let objetivosBonos = null;   // tokenId → [nombres de bonos]: se dibujan como etiqueta sobre el token mientras se apunta (js/05)
 function arcoResaltarBonos(mio, ataque, esValido){
   objetivosBonos = null;
-  if(!mio || !ataque || !ataque.rango || ataque.hab) return [];
+  if(!mio || !ataque || ataque.hab) return [];
   const m = new Map();
   tokens.forEach((t, id) => {
     if(id === mio.id || (typeof tiroTokenVisible === 'function' && !tiroTokenVisible(t)) || (esValido && !esValido(t))) return;

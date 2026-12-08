@@ -1,5 +1,5 @@
 /* 🐺 La Transformación del Summoner (dueño, 2026-12-07). La forma se arma UNA vez en la ficha y queda guardada (`S.meta.transformacion`: viaja en la parte «general», editable):
-   su arma natural (el tipo primero, después los puntos) y 10 puntos de armamento natural para repartir (docs/lista-de-diseno.md, «⚖ Armamento
+   su arma natural (el tipo primero, después los puntos) y 11 puntos (eran 10) de armamento natural para repartir (docs/lista-de-diseno.md, «⚖ Armamento
    natural por puntos»: costos de prueba, «probemos así como sugerís»): el arma arranca en peso 1 sin pagar nada (no hay peso 0; dueño, 2026-12-08: «recién se invierte en peso a partir del segundo punto») y cada +1
    de peso cuesta 2 puntos (eran 3; dueño, 2026-12-08); +1 Defensa, +1 Defensa especial
    y +1 de Res. a crítico de un tipo, 1 punto cada uno. (La Resistencia especial ya no se compra con puntos, dueño 2026-12-08: «se la va a dar la
@@ -14,7 +14,49 @@
    sumar más). Al transformarse se copian a la ficha con `deForma: true` y `job: false` (no gastan Job; la habilidad cuesta su SP y No2 de siempre y no
    avisa «estás transformado»); al volver o caer, se van. */
 const Transformacion = (() => {
-  const PUNTOS = 10;
+  const PUNTOS = 11;   // (10 + 1 por los bonos del arma, dueño 2026-12-08)
+  /* ⚔ Bonos del arma natural (dueño, 2026-12-08, P455: «la posibilidad de agregarle un bono por un punto»; «hasta 2 puntos en bonos de arma. Y que
+     se puedan acumular… si querés invertir 2 puntos para que tengan 66 %, también se puede»; «un bono que quiero sumar al tipo 4 es perfora armadura»).
+     1 punto cada uno, BONO_MAX como mucho entre todos; cada punto suma lo mismo otra vez (25 % → 50 %, +1 → +2). Por tipo de dado (la casa de cada
+     familia, docs/rework-armas.md) más los generales (`tipos: null`). Vara: un arma común del catálogo; los números van siempre, los controles y lo
+     que se acumula, con chance. */
+  const BONO_MAX = 2;
+  const efChance = (nombre, caras, extra, txt) => n => ({nombre, caras, exitos: Math.min(caras, n), dado: '', ...extra,
+    detalle: `${Math.round(100 * Math.min(caras, n) / caras)} % de ${txt}.`});
+  const BONOS_ARMA = [
+    {id: 'lisiado', tipos: [4], nombre: 'Lisiado', cada: '25 %', ef: efChance('Lisiado', 4, {}, 'dejar Lisiado')},
+    {id: 'critpot', tipos: [4], nombre: 'Crítico potente', cada: '+2', mod: n => ({stat: 'critpot', val: 2 * n})},
+    {id: 'veneno', tipos: [4], nombre: 'Veneno', cada: '1 stack, siempre', ef: n => ({nombre: 'Envenenar', caras: 1, exitos: 1, dado: '', stacks: n, detalle: `Deja Veneno (${n} stack${n > 1 ? 's' : ''}) en cada golpe.`})},
+    {id: 'pdgopor', tipos: [4], nombre: 'PdG de oportunidad', cada: '+1', mod: n => ({stat: 'pdgopor', val: n})},
+    {id: 'perfora', tipos: [4], nombre: 'Perfora armadura', cada: '+1', perfora: n => n},
+    {id: 'sangrado', tipos: [6], nombre: 'Sangrado (3 turnos)', cada: '25 %', ef: efChance('Sangrado', 4, {turnos: 3}, 'dejar Sangrado 3 turnos')},
+    {id: 'crit', tipos: [6], nombre: 'Crítico frecuente', cada: '+1', mod: n => ({stat: 'crit', val: n})},
+    {id: 'parry', tipos: [6], nombre: 'Parry', cada: '+1', mod: n => ({stat: 'parry', val: n})},
+    {id: 'ini', tipos: [6], nombre: 'Iniciativa', cada: '+1', mod: n => ({stat: 'ini', val: n})},
+    {id: 'rompe', tipos: [8], nombre: 'Rompe armadura', cada: '33 %', ef: efChance('Rompe armadura', 3, {}, 'dejar 1 stack de Armadura rota')},
+    {id: 'bloqueo', tipos: [8, 10], nombre: 'Bloqueo', cada: '+1', mod: n => ({stat: 'bloqueo', val: n})},
+    {id: 'derribar', tipos: [8, 10], nombre: 'Derribar', cada: '25 %', ef: efChance('Derribar', 4, {}, 'derribar al golpeado')},
+    {id: 'demora', tipos: [10], nombre: 'Demora', cada: '33 %', ef: efChance('Demora', 3, {}, 'bajar al golpeado 1 lugar en el orden de turnos')},
+    {id: 'pajaritos', tipos: [10], nombre: 'Pajaritos', cada: '25 %', ef: efChance('Pajaritos', 4, {}, 'dejarlo viendo pajaritos')},
+    {id: 'dano', tipos: null, nombre: 'Daño', cada: '+1', fijo: n => n},
+    {id: 'pdg', tipos: null, nombre: 'PdG', cada: '+1', mod: n => ({stat: 'pdg', val: n})}];
+  const bonosDeTipo = t => BONOS_ARMA.filter(b => !b.tipos || b.tipos.includes(Number(t)));
+  function normBonos(b, tipo){
+    const ok = bonosDeTipo(tipo), out = {}; let total = 0;
+    ok.forEach(x => { const v = Math.min(BONO_MAX - total, n(b && b[x.id])); if(v > 0){ out[x.id] = v; total += v; } });
+    return out;
+  }
+  const bonosUsados = f => Object.values((f && f.bonos) || {}).reduce((a, v) => a + n(v), 0);
+  /* Lo que los bonos le ponen al arma: {mods, efectosGolpe, danoFijo, perfora} (la forma ya normalizada). */
+  function armaBonos(f){
+    const out = {mods: [], efectosGolpe: [], danoFijo: 0, perfora: 0};
+    BONOS_ARMA.forEach(x => { const v = n(f.bonos && f.bonos[x.id]); if(!v) return;
+      if(x.mod) out.mods.push(x.mod(v)); if(x.ef) out.efectosGolpe.push(x.ef(v)); if(x.fijo) out.danoFijo += x.fijo(v); if(x.perfora) out.perfora += x.perfora(v); });
+    return out;
+  }
+  const bonosTxt = f => BONOS_ARMA.filter(x => n(f.bonos && f.bonos[x.id])).map(x => { const v = f.bonos[x.id];
+    return x.ef ? (x.id === 'veneno' ? `Veneno ${v} stack${v > 1 ? 's' : ''}` : `${x.nombre} ${x.ef(v).detalle.match(/^\d+ %/)[0]}`)
+      : `${x.nombre} +${x.mod ? x.mod(v).val : v}`; }).join(', ');
   const COSTO = {peso: 2, def: 1, defEsp: 1, resEsp: 1, crit: 1};
   const ATRIB = 9;
   const TIPOS = [4, 6, 8, 10, 12];
@@ -30,7 +72,8 @@ const Transformacion = (() => {
     while(crit.length < 5) crit.push(0);
     return {nombre: String(f.nombre || '').slice(0, 40), armaNombre: String(f.armaNombre || 'Garras').slice(0, 40),
       tipoDado: TIPOS.includes(Number(f.tipoDado)) ? Number(f.tipoDado) : 8, peso: Math.max(1, n(f.peso)), def: n(f.def), defEsp: n(f.defEsp), resEsp: 0, crit,
-      pasivas: copias(f.pasivas), habilidades: copias(f.habilidades), atrib: normAtrib(f.atrib)};
+      pasivas: copias(f.pasivas), habilidades: copias(f.habilidades), atrib: normAtrib(f.atrib),
+      bonos: normBonos(f.bonos, TIPOS.includes(Number(f.tipoDado)) ? Number(f.tipoDado) : 8)};
   }
   /* 🎚 Los atributos de la invocación, repartidos (dueño, 2026-12-08: «el promedio, con la excepción del especial, es 7, pero se pueden
      redistribuir… lo de 7 por stat es un parámetro de cantidad de puntos»): F, C, D y A suman ATRIB_CREEP × 4 (28); cada uno, 1 como mínimo. Sin
@@ -42,14 +85,14 @@ const Transformacion = (() => {
     return Object.fromEntries(ATRIB_IDS.map(k => { const v = Math.round(Number(a[k])); return [k, Number.isFinite(v) && v >= 1 ? v : ATRIB_CREEP]; }));
   }
   const atribUsados = f => ATRIB_IDS.reduce((s, k) => s + normAtrib(f && f.atrib)[k], 0);
-  const puntosDe = f => { f = normForma(f); return (f.peso - 1) * COSTO.peso + f.def * COSTO.def + f.defEsp * COSTO.defEsp + f.resEsp * COSTO.resEsp + f.crit.reduce((a, v) => a + v, 0) * COSTO.crit; };
-  /* 🐾 La misma ventanita sirve para el creep de Invocar Creep (dueño, 2026-12-08): `o.cual` = 'forma' (la Transformación, 10 puntos) o 'creep'
-     (6 puntos, guardado en `S.meta.creepInvocado`). */
+  const puntosDe = f => { f = normForma(f); return (f.peso - 1) * COSTO.peso + f.def * COSTO.def + f.defEsp * COSTO.defEsp + f.resEsp * COSTO.resEsp + f.crit.reduce((a, v) => a + v, 0) * COSTO.crit + bonosUsados(f); };
+  /* 🐾 La misma ventanita sirve para el creep de Invocar Creep (dueño, 2026-12-08): `o.cual` = 'forma' (la Transformación, 11 puntos) o 'creep'
+     (7 puntos, guardado en `S.meta.creepInvocado`). */
   const CUAL = {
     forma: {clave: 'transformacion', puntos: PUNTOS, icono: '🐺', titulo: 'Tu forma transformada', nombreEtq: 'Nombre de la forma', ph: 'Ej.: Lobo de las sombras',
       armaEtq: 'Tu arma natural', de: 'de la forma', pasSub: 'cualquiera; mientras estés transformado', si: 'Guardar la forma',
       nota: p => `Transformado tenés Fuerza, Constitución, Destreza y Agilidad 9 y conservás tu Especial. Peleás con tu arma y tu armadura naturales (lo de tu equipo que no es arma ni armadura sigue valiendo). Primero elegí el tipo de arma; después repartí ${p} puntos.`},
-    creep: {clave: 'creepInvocado', puntos: 6, icono: '🐾', titulo: 'Tu invocación', nombreEtq: 'Nombre de la invocación', ph: 'Ej.: Sapo guardián',
+    creep: {clave: 'creepInvocado', puntos: 7, icono: '🐾', titulo: 'Tu invocación', nombreEtq: 'Nombre de la invocación', ph: 'Ej.: Sapo guardián',
       armaEtq: 'Su arma natural', de: 'de la invocación', pasSub: 'cualquiera', si: 'Guardar la invocación',
       atrib: true, nota: p => `Tu invocación reparte ${ATRIB_TOTAL} puntos entre Fuerza, Constitución, Destreza y Agilidad (7 cada uno, si no los movés) y usa tu Especial; su vida es la que da su Constitución. Pelea con su arma y su armadura naturales. Primero elegí el tipo de arma; después repartí ${p} puntos.`}};
   const cualDe = o => CUAL[(o && o.cual) || 'forma'] || CUAL.forma;
@@ -63,7 +106,7 @@ const Transformacion = (() => {
     const crit = f.crit.map((v, i) => v ? `${CRIT_TXT[i]} ${v}` : '').filter(Boolean).join(', ');
     const repartidos = ATRIB_IDS.some(k => f.atrib[k] !== ATRIB_CREEP) ? `F ${f.atrib.fue} · C ${f.atrib.con} · D ${f.atrib.des} · A ${f.atrib.agl}` : '';
     return [repartidos, `${f.armaNombre}: ${dadosArma(f)}d${f.tipoDado} (peso ${f.peso})`, f.def ? `Defensa +${f.def}` : '', f.defEsp ? `Def. especial +${f.defEsp}` : '',
-      f.resEsp ? `Res. especial +${f.resEsp}` : '', crit ? `Res. a crítico: ${crit}` : '',
+      f.resEsp ? `Res. especial +${f.resEsp}` : '', crit ? `Res. a crítico: ${crit}` : '', bonosTxt(f) ? `Bonos del arma: ${bonosTxt(f)}` : '',
       f.pasivas.length ? `Pasiva: ${f.pasivas.map(x => x.nombre).join(', ')}` : '', f.habilidades.length ? `Habilidad: ${f.habilidades.map(x => x.nombre).join(', ')}` : ''].filter(Boolean).join(' · ');
   }
 
@@ -193,15 +236,20 @@ const Transformacion = (() => {
           ${paso('def', 'Defensa', COSTO.def)}
           ${paso('defEsp', 'Defensa especial', COSTO.defEsp)}
           ${CRIT_TXT.map((t, i) => paso('crit' + i, `Res. a crítico ${t}`, COSTO.crit)).join('')}
+          <div class="trf-sec"><h4>⚔ Bonos del arma <small style="font-weight:400;opacity:.75">(1 punto cada uno; hasta ${BONO_MAX} entre todos, y se acumulan: 25 % → 50 %)</small></h4><div data-bonos-arma></div></div>
           <p class="trf-quedan" data-quedan></p>
           <div data-extras style="margin-top:12px"></div>
           <div class="trf-pie"><button type="button" data-ok>${esc(o.si || C.si)}</button><button type="button" class="sec" data-x>Cancelar</button></div>
         </div></div>`;
       const q = s => fondo.querySelector(s);
       q('[data-nombre]').value = f.nombre; q('[data-arma]').value = f.armaNombre;
-      const get = k => /^a-/.test(k) ? f.atrib[k.slice(2)] : /^crit\d$/.test(k) ? f.crit[Number(k[4])] : f[k];
-      const set = (k, v) => { if(/^a-/.test(k)) f.atrib[k.slice(2)] = v; else if(/^crit\d$/.test(k)) f.crit[Number(k[4])] = v; else f[k] = v; };
+      const get = k => /^b-/.test(k) ? n(f.bonos[k.slice(2)]) : /^a-/.test(k) ? f.atrib[k.slice(2)] : /^crit\d$/.test(k) ? f.crit[Number(k[4])] : f[k];
+      const set = (k, v) => { if(/^b-/.test(k)){ if(v > 0) f.bonos[k.slice(2)] = v; else delete f.bonos[k.slice(2)]; } else if(/^a-/.test(k)) f.atrib[k.slice(2)] = v; else if(/^crit\d$/.test(k)) f.crit[Number(k[4])] = v; else f[k] = v; };
       const pintar = () => {
+        f.bonos = normBonos(f.bonos, f.tipoDado);
+        const bonosHtml = bonosDeTipo(f.tipoDado).map(x => `<div class="trf-fila"><label>${esc(x.nombre)} <small>(${esc(x.cada)} por punto${x.tipos ? '' : '; cualquier tipo'})</small></label>
+          <span class="trf-paso"><button type="button" data-menos="b-${x.id}">−</button><b data-val="b-${x.id}"></b><button type="button" data-mas="b-${x.id}">+</button></span></div>`).join('');
+        const caja = q('[data-bonos-arma]'); if(caja.dataset.deTipo !== String(f.tipoDado)){ caja.innerHTML = bonosHtml; caja.dataset.deTipo = String(f.tipoDado); }
         fondo.querySelectorAll('[data-val]').forEach(b => { b.textContent = get(b.dataset.val); });
         fondo.querySelectorAll('[data-tipo]').forEach(b => b.classList.toggle('si', Number(b.dataset.tipo) === f.tipoDado));
         q('[data-dados]').textContent = `→ ${dadosArma(f)}d${f.tipoDado} de daño`;
@@ -234,7 +282,7 @@ const Transformacion = (() => {
         if(t.closest('[data-x]') || t === fondo) return fin(null);
         const tipo = t.closest('[data-tipo]'); if(tipo){ f.tipoDado = Number(tipo.dataset.tipo); return pintar(); }
         const mas = t.closest('[data-mas]'), menos = t.closest('[data-menos]');
-        if(mas){ const k = mas.dataset.mas; set(k, get(k) + 1); if(/^a-/.test(k) ? atribUsados(f) > ATRIB_TOTAL : puntosDe(f) > PUNTOS) set(k, get(k) - 1); return pintar(); }
+        if(mas){ const k = mas.dataset.mas; set(k, get(k) + 1); if(/^a-/.test(k) ? atribUsados(f) > ATRIB_TOTAL : (puntosDe(f) > PUNTOS || bonosUsados(f) > BONO_MAX)) set(k, get(k) - 1); return pintar(); }
         if(menos){ const k = menos.dataset.menos; set(k, Math.max(k === 'peso' || /^a-/.test(k) ? 1 : 0, get(k) - 1)); return pintar(); }
         if(t.closest('[data-pas-cat]')) return sumar('pasivas', elegirPasivaCatalogo());
         if(t.closest('[data-pas-mano]')) return sumar('pasivas', pasivaAMano());
@@ -271,8 +319,9 @@ const Transformacion = (() => {
     S.efectos = Array.isArray(S.efectos) ? S.efectos : [];
     S.efectos.push(e);
     S.inventario = Array.isArray(S.inventario) ? S.inventario : [];
-    S.inventario.push({id: ARMA_ID, nombre: f.armaNombre, tipoItem: 'arma_1m', tipoDado: f.tipoDado, peso: f.peso, danoFijo: 0, danoAmplificado: 0, natural: true,
-      equipado: true, transformacion: true, ranuras: 0, mods: [], efectosGolpe: [], detalle: `El arma natural de tu forma: ${dadosArma(f)}d${f.tipoDado}. Se va al volver a tu forma.`});
+    const bo = armaBonos(f);
+    S.inventario.push({id: ARMA_ID, nombre: f.armaNombre, tipoItem: 'arma_1m', tipoDado: f.tipoDado, peso: f.peso, danoFijo: bo.danoFijo, danoAmplificado: 0, natural: true,
+      ...(bo.perfora ? {perfora: bo.perfora} : {}), equipado: true, transformacion: true, ranuras: 0, mods: bo.mods, efectosGolpe: bo.efectosGolpe, detalle: `El arma natural de tu forma: ${dadosArma(f)}d${f.tipoDado}${bonosTxt(f) ? ' · ' + bonosTxt(f) : ''}. Se va al volver a tu forma.`});
     // 🧬✨ La pasiva y la habilidad de la forma, mientras dure (sin Job: son de la forma).
     const deForma = {deForma: true, job: false, origen: `La Transformación${f.nombre ? ` (${f.nombre})` : ''}`, imagen: ''};
     S.pasivas = Array.isArray(S.pasivas) ? S.pasivas : [];
@@ -324,7 +373,7 @@ const Transformacion = (() => {
     }
     const op = await elegir(`Tu forma: ${resumen(forma(S))}`, {titulo: it.nombre, icono: '🐺', no: 'Cancelar', opciones: [
       {valor: 'transformar', texto: '🐺 Transformarme', detalle: `${it.costo || 0} SP${it.nitrosCosto ? ` y ${it.nitrosCosto} No2` : ''}`},
-      {valor: 'editar', texto: '✏ Editar mi forma', detalle: 'El arma natural y los 10 puntos (no cuesta nada)'}]});
+      {valor: 'editar', texto: '✏ Editar mi forma', detalle: 'El arma natural y los 11 puntos (no cuesta nada)'}]});
     if(op === 'editar'){ const f = await (ui.editarForma || editar)(S, {ui}); if(f){ ui.cambio(['meta']); ui.toast('🐺 Tu forma quedó guardada'); } return null; }
     return op === 'transformar' ? 'transformar' : null;
   }
@@ -343,8 +392,8 @@ const Transformacion = (() => {
     const spDe = h => { const v = Number(String(h.costo ?? '').trim()); return Number.isFinite(v) && v > 0 ? v : 0; };
     return {no2Invocador: 1, mantenerSp: 1, deFormaCreep: true, nombre: f.nombre || 'Invocación', color: '#7A6BB0',
       ...f.atrib, defensa: f.def, crit: f.crit.slice(),
-      equipo: [{nombre: f.armaNombre, natural: true, tipoItem: 'arma_1m', tipoDado: f.tipoDado, peso: f.peso, danoFijo: 0, danoAmplificado: 0, mods: [], efectosGolpe: [],
-        equipado: true, invocada: true, detalle: `Su arma natural: ${dadosArma(f)}d${f.tipoDado}.`}],
+      equipo: [{nombre: f.armaNombre, natural: true, tipoItem: 'arma_1m', tipoDado: f.tipoDado, peso: f.peso, danoAmplificado: 0, ...(({perfora, ...r}) => ({...r, ...(perfora ? {perfora} : {})}))(armaBonos(f)),
+        equipado: true, invocada: true, detalle: `Su arma natural: ${dadosArma(f)}d${f.tipoDado}${bonosTxt(f) ? ' · ' + bonosTxt(f) : ''}.`}],
       pasivas: [...armadura, ...f.pasivas.map(x => ({...JSON.parse(JSON.stringify(x)), compras: 1}))],
       habilidades: f.habilidades.map(x => { const h = JSON.parse(JSON.stringify(x)), sp = spDe(h); return {...h, cdActual: 0, ...(sp ? {spInvocador: sp} : {})}; }),
       estados: [], notas: `Del Summoner (Invocación): ${resumen(f)}. Usa el Especial de quien lo invocó; su vida es la que da su Constitución ${f.atrib.con}.`};
@@ -361,12 +410,12 @@ const Transformacion = (() => {
     }
     const op = await elegir(`Tu invocación: ${creep(S).nombre ? creep(S).nombre + ' · ' : ''}${resumen(creep(S))}`, {titulo: it.nombre, icono: '🐾', no: 'Cancelar', opciones: [
       {valor: 'invocar', texto: '🐾 Invocarla', detalle: `${it.costo || 0} SP${it.nitrosCosto ? ` y ${it.nitrosCosto} No2` : ''}`},
-      {valor: 'editar', texto: '✏ Editar mi invocación', detalle: 'El arma natural, los 6 puntos, la pasiva y la habilidad (no cuesta nada)'}]});
+      {valor: 'editar', texto: '✏ Editar mi invocación', detalle: 'El arma natural, los 7 puntos, la pasiva y la habilidad (no cuesta nada)'}]});
     if(op === 'editar'){ const f = await (ui.editarForma || editar)(S, {cual: 'creep', ui}); if(f){ ui.cambio(['meta']); ui.toast('🐾 Tu invocación quedó guardada'); } return null; }
     return op === 'invocar' ? 'invocar' : null;
   }
 
-  return {ATRIB_TOTAL, normAtrib, CUAL, creep, plantillaCreep, antesDeInvocar, PUNTOS, COSTO, ATRIB, TIPOS, ARMA_ID, normForma, puntosDe, forma, activo, resumen, editar, transformar, volver, alDia, antesDeUsar,
+  return {BONOS_ARMA, BONO_MAX, bonosDeTipo, armaBonos, ATRIB_TOTAL, normAtrib, CUAL, creep, plantillaCreep, antesDeInvocar, PUNTOS, COSTO, ATRIB, TIPOS, ARMA_ID, normForma, puntosDe, forma, activo, resumen, editar, transformar, volver, alDia, antesDeUsar,
     elegirHabilidad, elegirPasivaCatalogo, pasivaAMano, pasivaLimpia, habDeClaseParaForma};
 })();
 if(typeof window !== 'undefined') window.Transformacion = Transformacion;

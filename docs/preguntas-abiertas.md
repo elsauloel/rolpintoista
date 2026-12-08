@@ -4635,7 +4635,7 @@ Salía de toda la bolsa de nivel 1, y la mitad eran personas (le salió una «Es
 personas, por zona, por tipo de criatura, zonas parejas. **Decidido (dueño, 2026-12-07): «la 2», y enseguida: «yo sumaría también humanoides, solo quitaría
 humanos»** — salen todos menos los de etiqueta `humano` (`creepEsCriatura` en `comun/ficha-acciones.js`): 43 de los 88 de nivel 1. Quedó la idea de sumar después la elección del tipo de criatura (bestia, planta…) pagando algo más.
 
-### ⬜ P455 · 🐾 Bonos del armamento natural: del arma y de la armadura (dueño, 2026-12-08)
+### 🟡 P455 · 🐾 Bonos del armamento natural: del arma y de la armadura (dueño, 2026-12-08)
 Dueño: «que el arma pueda tener un bono… vamos a sumarle un punto de armamento natural y la posibilidad de agregarle un bono por un punto»; y
 «lo mismo bonos de armaduras… resistencia elemental, cosas así». Propuesta (vara: un arma o armadura **común** del catálogo; los números van
 siempre, los controles y lo que se acumula, con chance):
@@ -4644,5 +4644,8 @@ siempre, los controles y lo que se acumula, con chance):
   Pajaritos 25 % · Derribar 25 % (sin Aturdir: en las armas, desde Buena). Cualquiera: +1 al daño ✔ · +1 al PdG.
 - **Armadura natural:** Res. a un elemento +2 (fuego, hielo, eléctrica, tóxico, ácido, luz o siniestro; las comunes traen +1 junto a otras cosas)
   · Res. a control +1 · Vida +5 · Regeneración 1 por turno · Res. a crítico de todos los tipos… (ver la respuesta).
-- **Abierto:** qué bonos quedan; uno solo o varios (1 punto cada uno); si la Transformación también suma el punto (10 → 11), el bono y el
+- **Decidido (dueño, 2026-12-08), lo del arma ✅ programado:** «los bonos que sugerís para cada tipo me gustan. Los que estén disponibles para todos
+  también»; **hasta 2 puntos en bonos de arma, y se acumulan** (33 % → 66 %); al tipo 4 se suma **Perfora armadura** (+1 por punto); la
+  **Transformación también**. +1 punto de armamento: Invocación 7, Transformación 11 (`Transformacion.BONOS_ARMA`, `armaBonos`).
+- **Sigue abierto:** la armadura natural (qué bonos y cuántos puntos; ¿suma otro punto?) y el reparto de atributos de la Transformación (36). Antes: uno solo o varios (1 punto cada uno); si la Transformación también suma el punto (10 → 11), el bono y el
   reparto de atributos (36).

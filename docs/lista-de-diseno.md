@@ -148,6 +148,11 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     arma natural (tipo y peso) y **6 puntos** de armamento natural con los mismos costos, **una pasiva** (catálogo o a mano) y **una habilidad de
     cualquier clase** (su SP lo paga el summoner). Cuesta **5 SP y 1 No2**; jugar su turno 1 No2 y mantenerlo 1 SP, como las otras. Si está dormido,
     se rearma con lo editado; si ya está en juego, sale una copia, como las otras. Probado en el mapa (Sapo guardián).
+    **⚔ Bonos del arma natural** (dueño, 2026-12-08, P455; ✅ programado, también en la Transformación): +1 punto de armamento (Invocación 7,
+    Transformación 11); **hasta 2 puntos en bonos, 1 cada uno, y se acumulan**. T4 Lisiado 25 % · Crítico potente +2 · Veneno 1 stack siempre · PdG de
+    oportunidad +1 · Perfora +1; T6 Sangrado 3 turnos 25 % · Crítico frecuente +1 · Parry +1 · Iniciativa +1; T8 Rompe armadura 33 % · Bloqueo +1 ·
+    Derribar 25 %; T10 Demora 33 % · Bloqueo +1 · Pajaritos 25 % · Derribar 25 %; cualquiera: +1 al daño, +1 al PdG (cada punto suma lo mismo otra vez).
+    Los bonos de la armadura natural: a definir (P455).
     **🎚 Los atributos se reparten** (dueño, 2026-12-08: «el promedio, con la excepción del especial, es 7, pero se pueden redistribuir… lo de 7 por
     stat es un parámetro de cantidad de puntos»; ✅ programado): **28 puntos** entre F, C, D y A, 1 como mínimo cada uno (sin moverlos, 7 cada uno;
     `S.meta.creepInvocado.atrib`); la vida sigue a la Constitución (× 5). Solo la Invocación: la Transformación sigue en 9 (a confirmar con el dueño).

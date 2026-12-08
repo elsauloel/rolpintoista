@@ -85,7 +85,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
-<script src="transformacion.js?v=20261208k"></script>
+<script src="transformacion.js?v=20261208m"></script>
 <script src="ficha-acciones.js?v=20261208b"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=fren1"></script>
@@ -131,7 +131,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261205dado"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261202copias"></script>
-<script src="skills-clase.js?v=20261208inv2"></script>
+<script src="skills-clase.js?v=20261208l"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -4682,6 +4682,19 @@ prueba('🐾 Invocación (antes «Invocar Creep», Summoner, 2026-12-08): se arm
   igual([pl.fue, pl.con, pl.des, pl.agl], [9, 10, 5, 4]);
   cierto(/^F 9 · C 10 · D 5 · A 4 · /.test(Transformacion.resumen({...forma, atrib: {fue: 9, con: 10, des: 5, agl: 4}})));
   cierto(!/F 7/.test(Transformacion.resumen(forma)));
+  // ⚔ Bonos del arma (dueño, 2026-12-08, P455): 1 punto cada uno, hasta 2 entre todos, se acumulan; por tipo de dado más los generales
+  const T = Transformacion;
+  igual([T.CUAL.creep.puntos, T.CUAL.forma.puntos, T.BONO_MAX], [7, 11, 2]);
+  igual(T.bonosDeTipo(4).map(x => x.id), ['lisiado', 'critpot', 'veneno', 'pdgopor', 'perfora', 'dano', 'pdg']);
+  igual(T.normForma({tipoDado: 8, bonos: {rompe: 2, dano: 1, lisiado: 1}}).bonos, {rompe: 2});   // tope 2; el Lisiado no es del tipo 8
+  igual(T.puntosDe({tipoDado: 8, bonos: {rompe: 2}}), 2);
+  const ab = T.armaBonos(T.normForma({tipoDado: 4, bonos: {lisiado: 1, perfora: 1}}));
+  igual([ab.efectosGolpe[0].nombre, ab.efectosGolpe[0].caras, ab.efectosGolpe[0].exitos, ab.perfora], ['Lisiado', 4, 1, 1]);
+  const ab2 = T.armaBonos(T.normForma({tipoDado: 10, bonos: {demora: 2}})), ab3 = T.armaBonos(T.normForma({tipoDado: 6, bonos: {crit: 1, dano: 1}}));
+  igual([ab2.efectosGolpe[0].detalle, ab3.mods, ab3.danoFijo], ['67 % de bajar al golpeado 1 lugar en el orden de turnos.', [{stat: 'crit', val: 1}], 1]);
+  const plB = T.plantillaCreep({...forma, tipoDado: 6, bonos: {sangrado: 2}});
+  igual([plB.equipo[0].efectosGolpe[0].nombre, plB.equipo[0].efectosGolpe[0].exitos, plB.equipo[0].efectosGolpe[0].turnos, 'perfora' in plB.equipo[0]], ['Sangrado', 2, 3, false]);
+  cierto(/Bonos del arma: Sangrado \(3 turnos\) 50 %/.test(T.resumen({...forma, tipoDado: 6, bonos: {sangrado: 2}})));
   const cuales = [], avisos = [];
   const ui = {toast: () => {}, confirmar: async () => true, fijarHp: () => {}, efecto: () => null, colocarTrampa: () => {}, avisarZona: () => {}, cambio: () => {}, terminar: (it, a, x, y) => FichaAcciones.terminarEjecucionHab(S, it, a, x, y, ui), mesaHabilidad: () => {},
     avisarSinNitros: () => {}, flashFuera: () => {}, cerrarCostoX: () => {}, yo: () => ({ref: 'f1'}), enMapa: () => true, alMapa: (t, m) => avisos.push([t, m.nombre]),

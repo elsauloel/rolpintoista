@@ -2561,6 +2561,7 @@ async function dueloAplicarDanoBase(d, o){
       if(botella > 0) await talBotella(d, botella, [...(habMagica ? (dn.rolls || []) : []), ...(dn.magico ? (dn.magico.rolls || []) : [])]).catch(err => console.error('La Botella:', err));
     }
     const perdio = Math.max(0, num(res.previo) - num(res.nuevo));
+    if(!suelto && !res.r.invulnerable) await dueloHambre(d).catch(err => console.error('El Anillo del hambre:', err));   // 🍖
     // Habilidad que drena: todo lo que perdió. Arma que drena (2026-10-03): su % de lo que perdió de verdad (curar redondea para arriba).
     // Una habilidad que drena: lo que perdió, o su % (`drenaPct`, la Sanguijuela: la mitad, para arriba).
     const drena = d.hab && d.hab.dano && d.hab.dano.drena ? await dueloDrenar(d, num(d.hab.dano.drenaPct) > 0 ? Math.ceil(perdio * num(d.hab.dano.drenaPct) / 100) : perdio)
@@ -3166,6 +3167,35 @@ function defensaCreepMapa(sc){ return CreepCalculo.defensa(sc); }   // con qué 
 // Pone el estado de un efecto del golpe sobre el defensor (solo corre en el mapa del GM). Creep: se escribe su estado; personaje: le llega a su ficha (mismo
 // mecanismo que las trampas y las habilidades de creep); invocación o sin estado automático: a mano.
 // Cura de una habilidad sobre el token del objetivo (creep: su HP; personaje: su ficha, como el daño), sin pasar del máximo.
+/* 🍖 El Anillo del hambre (maldito, dueño 2026-12-08): cada golpe que da quien lo lleva lo cura `hambre` (sin pasar su máximo), y queda anotado
+   (`hambrePaso`) que en este turno pegó: si termina su turno sin pegar, pierde esa vida (comun/ficha-mantenimiento.js, hambre). Solo personajes. */
+async function dueloHambre(d){
+  const t = d && d.atacante && tokens.get(d.atacante.tokenId);
+  if(!t || t.tipo !== 'pj' || !t.fichaId || String(t.fichaId).includes(SEP_INVOCACION)) return null;
+  const n = typeof talismanDe === 'function' ? talismanDe(t, 'hambre') : 0;
+  if(!(n > 0)) return null;
+  const base = fbDb.doc(fbRutaCampana(`fichas/${t.fichaId}`));
+  const parteRef = base.collection('partes').doc('general');
+  const ts = firebase.firestore.FieldValue.serverTimestamp();
+  const paso = typeof iniciativa !== 'undefined' && iniciativa ? iniciativa.paso : undefined;
+  const r = await fbDb.runTransaction(async tx => {
+    const [parte, ficha] = await Promise.all([tx.get(parteRef), tx.get(base)]);
+    if(!parte.exists || !ficha.exists) return null;
+    const datos = JSON.parse(parte.data().json || '{}'), rs = ficha.data().resumen || {};
+    const previo = num(datos.hp), tope = num(rs.hpMax) > 0 ? num(rs.hpMax) : previo;
+    const cura = previo > 0 && !Combatiente.sinCura(rs.estados) ? Math.max(0, Math.min(tope, previo + n) - previo) : 0;
+    datos.hp = previo + cura;
+    if(paso !== undefined) datos.hambrePaso = paso;
+    tx.set(parteRef, {json: JSON.stringify(datos), actualizado: ts});
+    if(cura) tx.update(base, {actualizado: ts, 'resumen.hp': datos.hp});
+    return {previo, nuevo: datos.hp, cura};
+  });
+  if(r && r.cura > 0){
+    try{ mesaLinea(`🍖 Anillo del hambre: ${d.atacante.nombre} se cura ${r.cura} al pegar (${fmt(r.previo)} → ${fmt(r.nuevo)})`); }catch(e){}
+    if(typeof curaBurbujas === 'function') try{ curaBurbujas([[d.atacante.tokenId]]); }catch(e){}
+  }
+  return r;
+}
 async function dueloCurar(t, n){
   n = Math.max(0, Math.round(num(n)));
   if(t.tipo === 'pj' && String(t.fichaId).includes(SEP_INVOCACION)) return dueloCurarInv(t, n);
@@ -3412,12 +3442,44 @@ async function empowerAplicar(d, t, n){
     return {nota: `${nom}: +${n} a su próxima tirada (esa tirada lo gasta)`};
   }catch(err){ console.error('Empower: no se pudo dar el estado', err); return {manual: true, nota: `sumale +${n} a mano a la próxima tirada de ${nom}`}; }
 }
+/* 🪞 El Anillo del espejito de colores (dueño, 2026-12-08): con `espejocolores`% de chance, el estado malo que OTRO le pone a quien lo lleva no entra
+   y le rebota a quien se lo puso (una sola vez: lo que rebota no vuelve a rebotar). Solo estados comunes (los que mueven el orden, empujan, agarran,
+   sacan No2 o cooldowns siguen su camino). → la nota del duelo, o null si no rebotó. */
+const ESPEJO_NO_REBOTA = /^(Demora|Al final del orden|Sube en el orden|Toque de carga|Pierde No2|Baja cooldowns|Anulación|Disipar|Purga|Gancho|No se mueve|Curación|Mordido|Agarrado|Sanguijuela)$/;
+function espejoColoresDe(t){
+  if(!t || !t.fichaId) return 0;
+  if(t.tipo === 'creep'){ const sc = typeof creepPrivadoDe === 'function' ? creepPrivadoDe(t.fichaId) : null; return sc && typeof CreepCalculo !== 'undefined' ? num(CreepCalculo.modTotal(sc, 'espejocolores')) : 0; }
+  return typeof talismanDe === 'function' ? talismanDe(t, 'espejocolores') : 0;
+}
+function dueloEspejoColores(d, ef, spec, t){
+  if(!ef || ef._rebote || !spec || spec.caer || ESPEJO_NO_REBOTA.test(String(spec.nombre || '').trim())) return null;
+  if(!d.atacante || !d.atacante.tokenId || d.atacante.tokenId === d.defensor.tokenId) return null;
+  const pct = espejoColoresDe(t);
+  if(!(pct > 0)) return null;
+  let pol = spec.polaridad;
+  try{ if(!pol) pol = EstadosAplicar.componer(spec).polaridad; }catch(e){}
+  if(pol !== 'debuff') return null;
+  const ta = tokens.get(d.atacante.tokenId);
+  if(!ta) return null;
+  const tiro = Math.floor(Math.random() * 100) + 1;
+  if(tiro > pct) return null;
+  const {provocaDe, provocaDeNombre, miedoDe, miedoDeNombre, chupaDe, chupaUid, chupaNombre, ...limpio} = spec;
+  const nom = String(spec.nombre || 'el estado');
+  const txt = `🪞 Anillo del espejito de colores (${pct} %, salió ${tiro}): ${nom} le rebota a ${d.atacante.nombre}`;
+  try{ mesaLinea(`${d.defensor.nombre} · ${txt}`, 'recordatorio'); }catch(e){}
+  const d2 = {...d, atacante: d.defensor, defensor: d.atacante};
+  return dueloAplicarEfectoBase(d2, {...ef, spec: limpio, _rebote: true})
+    .then(r => ({...(r || {}), nota: `🪞 rebotó a ${d.atacante.nombre}${r && r.nota ? ` · ${r.nota}` : ''}`}))
+    .catch(err => { console.error('El espejito de colores:', err); return {manual: true, nota: `🪞 rebotó: ponéselo a mano a ${d.atacante.nombre}`}; });
+}
 async function dueloAplicarEfectoBase(d, ef){
   const spec = Duelo.specDeEfecto(ef);
   if(!spec) return {manual: true, nota: 'a mano'};
   const t = tokens.get(d.defensor.tokenId);
   if(!t) return {manual: true, nota: 'el token ya no está: aplicalo a mano'};
   if(typeof talismanUnaVez === 'function' && !talismanUnaVez(d, ef)) return {nota: 'el talismán ya lo hizo este turno'};   // 🔮 la Cabeza reducida, el Muñeco vudú (js/53)
+  const reb = dueloEspejoColores(d, ef, spec, t);   // 🪞 el Anillo del espejito de colores: el estado malo vuelve a quien lo puso
+  if(reb) return reb;
   if(ef.porTirada && t.tipo === 'creep' && typeof zonaDueloJefe === 'function'){   // 🛡 un jefe: ni muere ni queda con Stun (js/112)
     const j = await zonaDueloJefe(t, ef, spec);
     if(j){

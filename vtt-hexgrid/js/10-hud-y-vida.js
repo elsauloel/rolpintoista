@@ -569,6 +569,13 @@ async function danioPj(t, texto, ignoraDef, restaIgnorando, restaExtra, o){
       datos.ataquesArma._absorbe = 1;
       datos.spGastado = num(datos.spGastado) - absorbe;
     }
+    // ⚗ Anillo de transmutación (dueño, 2026-12-08): el `transmutacion`% del daño especial que le llega a la vida vuelve como SP (mínimo 1), hasta el SP
+    // que le falta. Cada golpe especial, sin límite por turno.
+    let transmuta = 0;
+    if(o && o.magico && r.recibido > 0 && num(rs.transmutacion) > 0 && datos.hp > 0){
+      transmuta = Math.min(Math.max(1, Math.floor(num(r.recibido) * num(rs.transmutacion) / 100)), Math.max(0, num(datos.spGastado)));
+      datos.spGastado = num(datos.spGastado) - transmuta;
+    }
     const desperto = num(r.recibido) > 0 && typeof suenoQuitarDe === 'function' && suenoQuitarDe(efectos);   // 💤 el daño lo despierta (js/87)
     tx.set(parteRef, {json: JSON.stringify(datos), actualizado: ts});
     if(datosEf && JSON.stringify(efectos) !== efectosAntes) tx.set(efectosRef, {json: JSON.stringify(datosEf), actualizado: ts});   // el escudo que bajó, lo que absorbió la Armadura arcana, Titilando
@@ -582,14 +589,14 @@ async function danioPj(t, texto, ignoraDef, restaIgnorando, restaExtra, o){
     const sinIdos = l => idos.size ? l.filter(x => !(x && !x.derivado && !x.anillo && idos.has(String(x.nombre || '').trim()))) : l;
     const titPub = titE ? {nombre: String(titE.nombre).slice(0, 60), turnos: num(titE.turnos), permanente: false, invulnerable: true, polaridad: 'buff', detalle: String(titE.detalle || '').slice(0, 300)}
       : {nombre: 'Titilando', polaridad: 'buff', invulnerable: true};
-    tx.update(base, {actualizado: ts, 'resumen.hp': datos.hp, ...(absorbe ? {'resumen.sp': num(rs.sp) + absorbe} : {}), ...(estPub ? {'resumen.estados': estPub} : {}),
+    tx.update(base, {actualizado: ts, 'resumen.hp': datos.hp, ...(absorbe || transmuta ? {'resumen.sp': num(rs.sp) + absorbe + transmuta} : {}), ...(estPub ? {'resumen.estados': estPub} : {}),
       ...(desperto ? {'resumen.estados': (estPub || rs.estados || []).filter(x => !(x && SUENO_RE.test(String(x.nombre || '').trim())))} : {}), ...(aliento ? {'resumen.ultimoAlientoUsado': true} : {}),
       ...(fenix ? {'resumen.estados': sinIdos(estPub || rs.estados || []).filter(x => !(x && /^llama de f[eé]nix/i.test(String(x.nombre || '')))).concat([titPub])} : {}),
       ...(pacto ? {'resumen.pacto': false, ...(fenix ? {} : {'resumen.estados': sinIdos(estPub || rs.estados || []).concat([titPub])})} : {}),
       ...(caidos.length ? {'resumen.estados': sinIdos(estPub || rs.estados || [])} : {}),
       // ☥ lo que usó sale de la lista de formas de volver del resumen (2026-11-20)
       ...((fenix || pacto) && Array.isArray(rs.volver) ? {'resumen.volver': rs.volver.filter(f => f && f.id !== (fenix ? 'llama' : 'pacto'))} : {})});
-    return {r, previo, nuevo: fenix || pacto ? 0 : datos.hp, absorbe, aliento, fenix, pacto, elige, sacados, caidos, hpFenix: datos.hp, desperto};
+    return {r, previo, nuevo: fenix || pacto ? 0 : datos.hp, absorbe, transmuta, aliento, fenix, pacto, elige, sacados, caidos, hpFenix: datos.hp, desperto};
   });
   if(res && res.simulado) return res;
   if(golpe > 0 && typeof inmuneCartelDano === 'function') inmuneCartelDano(t, res.r);   // 🛡 «INVULNERABLE» flotando sobre el token (js/121, 2026-11-20)
@@ -616,6 +623,7 @@ async function danioPj(t, texto, ignoraDef, restaIgnorando, restaExtra, o){
   }
   if((res.fenix || res.pacto) && typeof resurreccionAnunciar === 'function') resurreccionAnunciar({t, forma: res.fenix ? 'llama' : 'pacto', sacados: res.sacados || []});   // ☥ js/123
   if(res.absorbe) mesaLinea(`🔮 Orbe de absorción: ${nombreDe(t)} recupera ${res.absorbe} SP del daño mágico`);
+  if(res.transmuta) mesaLinea(`⚗ Anillo de transmutación: ${nombreDe(t)} convierte parte del daño especial en ${res.transmuta} SP`);
   if((res.caidos || []).length && typeof caidaAnunciar === 'function') caidaAnunciar({t, sacados: res.caidos, demora: 1200});   // ☠ se le fueron los estados al caer (js/123)
   await mitiMitiCobrar(t, prot, res);
   await cosechaSiMuere(t, res);

@@ -222,6 +222,43 @@ const FichaMantenimiento = (() => {
     rep.push(`Sahumerio de palo santo: 1d${caras} → ${dado}, el humo se llevó ${e.nombre}`);
     return {dado, saco: e.nombre};
   }
+  /* 🕰 El Anillo del péndulo (dueño, 2026-12-08): al empezar su turno, 1d6 — par, PdG +N; impar, Evasión +N — hasta su próximo turno (el de antes se
+     va). Con el azar de la clave: la vista previa y el «Aplicar» dan lo mismo. Es un estado del anillo (`anillo`): se va al terminar el combate. */
+  function pendulo(S, c, rep, azar){
+    S.efectos = (S.efectos || []).filter(e => !(e && e.pendulo));
+    const n = num(c.final.pendulo);
+    if(!(n > 0)) return null;
+    const d = 1 + Math.floor((azar || Math.random)() * 6), par = d % 2 === 0, que = par ? 'PdG' : 'Evasión';
+    S.efectos.push({id: 'pendulo-' + d, nombre: `Péndulo: ${que} +${fmt(n)}`, polaridad: 'buff', activo: true, permanente: true, anillo: true, pendulo: true,
+      mods: [{stat: par ? 'pdg' : 'eva', val: n}], detalle: `Del Anillo del péndulo (salió ${d} en 1d6): ${que} +${fmt(n)} hasta tu próximo turno.`});
+    rep.push(`🕰 Péndulo: 1d6 → ${d}, ${que} +${fmt(n)} hasta su próximo turno`);
+    return {d, par};
+  }
+  /* 🐌 El Anillo del caracol (dueño, 2026-12-08): si en su turno no se movió (el mapa anota `movidoPaso` al cobrar el movimiento, como Meditar), al
+     terminarlo gana un escudo de N, que se acumula hasta 3 × N. Es un estado del anillo: se va al terminar el combate. */
+  function caracol(S, c, rep){
+    const n = num(c.final.caracol);
+    if(!(n > 0) || S.inicioPaso === undefined || num(S.movidoPaso) >= num(S.inicioPaso)) return;
+    S.efectos = S.efectos || [];
+    let e = S.efectos.find(x => x && x.caracol && x.activo !== false);
+    if(!e){ e = {id: 'caracol', nombre: 'Caparazón del caracol', polaridad: 'buff', activo: true, permanente: true, anillo: true, sinRecarga: true, caracol: true, escudoMagico: 0, escudoMagicoActual: 0}; S.efectos.push(e); }
+    const tope = n * 3, antes = Math.max(0, num(e.escudoMagicoActual)), nuevo = Math.min(tope, antes + n);
+    if(nuevo <= antes){ rep.push(`🐌 Caparazón del caracol: no se movió, pero el escudo ya está lleno (${fmt(tope)})`); return; }
+    e.escudoMagicoActual = nuevo; e.escudoMagico = Math.max(num(e.escudoMagico), nuevo);
+    e.detalle = `Del Anillo del caracol: un escudo que crece +${fmt(n)} cada turno que terminás sin moverte (hasta ${fmt(tope)}). Se va al terminar el combate.`;
+    rep.push(`🐌 Caparazón del caracol: no se movió, escudo ${fmt(antes)} → ${fmt(nuevo)}`);
+  }
+  /* 🍖 El Anillo del hambre (maldito, dueño 2026-12-08): cada golpe que saca vida lo cura N (lo hace el mapa al aplicar el daño, y anota `hambrePaso`);
+     si termina su turno sin haber pegado, pierde N de vida (no baja de 1). */
+  function hambre(S, c, ui, rep){
+    const n = num(c.final.hambre);
+    if(!(n > 0) || S.inicioPaso === undefined || num(S.hambrePaso) >= num(S.inicioPaso)) return;
+    const antes = num(S.hp);
+    if(antes <= 1) return;
+    const nuevo = Math.max(1, antes - n);
+    if(ui && ui.fijarHp) ui.fijarHp(nuevo); else S.hp = nuevo;
+    rep.push(`🍖 Hambre: no pegó en su turno, vida ${fmt(antes)} → ${fmt(num(S.hp))}`);
+  }
   // ▶ La vista previa del inicio del turno (ui.simular): no manda nada afuera (la cura robada de una invocación tampoco).
   let simulando = false;
   function inicioTurno(S, ui, clave, invId, conTurno, numero){
@@ -271,6 +308,7 @@ const FichaMantenimiento = (() => {
     aplicarVida(S, ui, d.hp + regenPasivas(S, log, rep), hpAntes, rep);
     contarMuerte(S, ui, log, rep);
     if(d.terminados.length){ const finS = new Set(d.terminados); S.efectos = S.efectos.filter(e => !finS.has(e)); }
+    pendulo(S, c, rep, clave ? azarDeClave(`${clave}|pendulo`) : null);   // 🕰 el Anillo del péndulo (2026-12-08)
     if(ui.limpiarParry) ui.limpiarParry();
     const deudaAntes = num(S.nitros);
     S.nitros = Combatiente.recargarNo2(FichaBotonera.nitrosMaximo(S), S.nitros, S.efectos);   // la deuda de una defensa sin No2 se descuenta acá (y la Parálisis, 1 menos)
@@ -325,6 +363,8 @@ const FichaMantenimiento = (() => {
       const max = FichaBotonera.nitrosMaximo(S), antes = num(S.nitros);
       if(antes < max){ S.nitros = Math.min(max, antes + calma); rep.push(`Calma: no atacó, +${fmt(S.nitros - antes)} No2`); }
     }
+    caracol(S, c, rep);   // 🐌 (2026-12-08)
+    hambre(S, c, ui, rep);   // 🍖 (2026-12-08)
     return {rep, nombre: ((S.meta && S.meta.nombre) || '').trim()};
   }
 
@@ -479,5 +519,5 @@ const FichaMantenimiento = (() => {
     if(caido) lineas.push('sigue caído (descansar no lo levanta)');
     return lineas;
   }
-  return {sahumerio, terminaAlPasarDia, descansar, MAX_SEGUIDOS, aplicar, inicioTurno, finTurno, reclamar, hechoDe, cubrir, AUSENTE_ESPERA_MS, tituloReporte, publicarReporte, publicarRecordatorios, marcaOculta, robosTexto, invInicio};
+  return {sahumerio, pendulo, caracol, hambre, terminaAlPasarDia, descansar, MAX_SEGUIDOS, aplicar, inicioTurno, finTurno, reclamar, hechoDe, cubrir, AUSENTE_ESPERA_MS, tituloReporte, publicarReporte, publicarRecordatorios, marcaOculta, robosTexto, invInicio};
 })();

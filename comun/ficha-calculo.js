@@ -170,6 +170,14 @@ const FichaCalculo = (() => {
     {id:'impulsoesp', label:'Clarividencia', full:'Una vez por combate, +N a tu última tirada de Especial (como la Polilla)'},
     {id:'impulsocon', label:'Piel de Roble', full:'Una vez por combate, +N a tu última tirada de Constitución (como la Polilla)'},
     {id:'polillaanillo', label:'Polilla mística (anillo)', full:'En cada combate empezás con la Polilla mística revoloteando: una vez, +2 a una tirada (el mapa la pone al empezar el combate)'},   // 🦋 (2026-12-02)
+    // 💍 Los anillos del 2026-12-08 (dueño): el mapa y el turno los aplican solos.
+    {id:'caracol', label:'Caparazón del caracol', full:'Si en tu turno no te moviste, al terminarlo ganás un escudo de esta cantidad (se acumula hasta 3 veces eso; se va al terminar el combate)'},
+    {id:'espejocolores', label:'Espejito de colores (%)', full:'Chance (en %) de que un estado malo que te pone otro en un duelo le rebote a quien te lo puso'},
+    {id:'transmutacion', label:'Transmutación (%)', full:'De cada daño especial (mágico o elemental) que te entra, este % vuelve como SP (mínimo 1)'},
+    {id:'pastor', label:'Pastor', full:'Una de tus invocaciones (la primera) cuesta esta cantidad menos de SP para mantenerla y de No2 para jugar su turno'},
+    {id:'pendulo', label:'Péndulo', full:'Al empezar tu turno, 1d6: par, PdG +N; impar, Evasión +N, hasta tu próximo turno'},
+    {id:'regateo', label:'Regateo (%)', full:'En las tiendas pagás este % menos y te pagan este % más cuando vendés'},
+    {id:'hambre', label:'Hambre', full:'Cada golpe que das y que saca vida te cura N; cada turno que terminás sin haber pegado perdés N de vida (no baja de 1)'},
     {id:'vaquita', label:'Vaquita de San Antonio', full:'En cada combate, el primer estado malo que te pone otro se cancela solo (el mapa pone la vaquita al empezar el combate)'},   // 🐞 (2026-11-10)
     {id:'pasodoble', label:'Primer paso doble', full:'El primer casillero que te movés en cada turno cuesta el doble (como Lento): la contra de las piernas pesadas'},
     {id:'guardian', label:'Guardián', full:'Los aliados que están al lado tuyo tienen +N Defensa (el mapa la suma sola al aplicarles el daño; no se acumula con otro guardián)'},

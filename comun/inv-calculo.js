@@ -299,9 +299,23 @@ const InvCalculo = (() => {
      eleccion)` → {invId: 'mantener'|'desinvocar'}: lo elegido y, si no eligió, mantener mientras alcance el SP (en el orden de la lista).
      `mantenerAplicar(S, eleccion, gastar)` aplica sobre S (gastar(S, n, motivo) = el gasto de SP de siempre) → [{invId, nombre, que, sp}]: si eligió
      mantener y ya no le alcanza, la desinvoca (`sinSp: true`). */
+  /* 🐑 El Anillo del pastor (dueño, 2026-12-08: «que mantener una invocación no te cueste nada mientras tengas el anillo; solo una»): la PRIMERA de sus
+     invocaciones en pie que cuesta algo (SP para mantenerla o No2 para jugar su turno) cuesta `pastor` menos de cada cosa. `pastorDe(S)` → {n, invId}. */
+  const enPie = i => i && i.activa !== false && !(num(i.hpMax) > 0 && num(i.hp) <= 0);
+  function pastorDe(S){
+    let n = 0;
+    try{ if(typeof FichaCalculo !== 'undefined') n = Math.max(0, num(FichaCalculo.calcular(S).final.pastor)); }catch(e){}
+    if(!(n > 0)) return {n: 0, invId: ''};
+    const inv = ((S && S.invocaciones) || []).find(i => enPie(i) && (num(i.mantenerSp) > 0 || num(i.no2Invocador) > 0));
+    return {n, invId: inv ? inv.id : ''};
+  }
+  // Lo que cuesta mantenerla / jugar su turno, con el Pastor.
+  const mantenerSpDe = (S, inv, p) => { p = p || pastorDe(S); return Math.max(0, num(inv && inv.mantenerSp) - (inv && p.invId === inv.id ? p.n : 0)); };
+  const no2InvocadorDe = (S, inv, p) => { p = p || pastorDe(S); return Math.max(0, num(inv && inv.no2Invocador) - (inv && p.invId === inv.id ? p.n : 0)); };
   function aMantener(S){
-    return ((S && S.invocaciones) || []).filter(i => i && i.activa !== false && num(i.mantenerSp) > 0 && !(num(i.hpMax) > 0 && num(i.hp) <= 0))
-      .map(i => ({invId: i.id, nombre: String(i.nombre || 'Invocación'), sp: num(i.mantenerSp)}));
+    const p = pastorDe(S);
+    return ((S && S.invocaciones) || []).filter(i => enPie(i) && mantenerSpDe(S, i, p) > 0)
+      .map(i => ({invId: i.id, nombre: String(i.nombre || 'Invocación'), sp: mantenerSpDe(S, i, p)}));
   }
   function spLibre(S){
     let v = NaN;
@@ -337,7 +351,7 @@ const InvCalculo = (() => {
 
   // 💨 Lo fijo que se suma al resultado de la tirada de Iniciativa (la Prisa: +5), con de dónde sale → {val, de} (2026-11-22).
   function iniFijo(inv){ return Combatiente.iniFijoDe(aportesMod(inv, Combatiente.INI_FIJO)); }
-  return {aMantener, spLibre, mantenerElegir, mantenerAplicar, mantenerTxt, iniFijo, defensas, IT2_INV, ATTR_IDS_INV, INV_STAT_EXCLUIR, INV_DERIVADOS_POR_ATTR, INV_STAT_ATTR, INV_STATS_TIRADA_IDS, INV_STATS_HAB,
+  return {pastorDe, mantenerSpDe, no2InvocadorDe, aMantener, spLibre, mantenerElegir, mantenerAplicar, mantenerTxt, iniFijo, defensas, IT2_INV, ATTR_IDS_INV, INV_STAT_EXCLUIR, INV_DERIVADOS_POR_ATTR, INV_STAT_ATTR, INV_STATS_TIRADA_IDS, INV_STATS_HAB,
     fuentesEquipo, modTotal, aportesMod, estadosArmadura, aporteArmadura, defensaEfectiva, critEfectivo, estadoActivo, statValor,
     nitrosMax, habAtaque, pesoArma, defensa, bloqueoValor, parryValor, parryExtra, pdgExtra, famExtra, costoAtaque, costoAtaqueCon, costoNitrosHab, costoHabTxt, bloqueoHab, danoTxt, ataqueTxt, alcance,
     modsAfectanHp, actualizarHpMaxPorCon, vidaEstDe, vidaEstadosAlDia, invocar, migrar, regenPasivas, plantillaDeHab, espDelInvocador};

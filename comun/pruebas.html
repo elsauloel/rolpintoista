@@ -53,11 +53,11 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="combatiente.js?v=20261208minima"></script>
-<script src="creep-calculo.js?v=20261208honda"></script>
+<script src="creep-calculo.js?v=20261208anillos"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261205dado"></script>
 <script src="creep-duelo.js"></script>
-<script src="ficha-calculo.js?v=20261207trf1"></script>
+<script src="ficha-calculo.js?v=20261208anillos"></script>
 <script src="ficha-combate.js?v=20261208honda"></script>
 <script src="estados-presets.js?v=fren1"></script>
 <script src="estados-aplicar.js?v=20261205dado"></script>
@@ -71,15 +71,15 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
 <script src="plantillas.js?v=20261205dado"></script>
-<script src="catalogo.js?v=20261208arcos"></script>
+<script src="catalogo.js?v=20261208anillos"></script>
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=fren2"></script>
 <script src="ficha-guardado.js"></script>
 <script src="ficha-botonera.js"></script>
-<script src="ficha-resumen.js?v=20261208g"></script>
+<script src="ficha-resumen.js?v=20261208anillos"></script>
 <script src="ficha-sesion.js"></script>
-<script src="inv-calculo.js?v=20261208honda"></script>
+<script src="inv-calculo.js?v=20261208anillos"></script>
 <script src="inv-botonera.js?v=20261206sum3"></script>
 <script src="inv-acciones.js"></script>
 <script src="inv-duelo.js"></script>
@@ -88,7 +88,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="transformacion.js?v=20261208murc"></script>
 <script src="ficha-acciones.js?v=20261208b"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
-<script src="ficha-mantenimiento.js?v=fren1"></script>
+<script src="ficha-mantenimiento.js?v=20261208anillos"></script>
 <script src="estado-preguntas.js"></script>
 <script src="asistente-estado.js"></script>
 <script src="asistente-trampa.js"></script>
@@ -108,8 +108,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="glosario.js"></script>
 <script src="item-corto.js"></script>
 <script src="tip-ejecutar.js"></script>
-<script src="filtro-catalogo.js"></script>
-<script src="ficha-tienda.js"></script>
+<script src="filtro-catalogo.js?v=20261208anillos"></script>
+<script src="ficha-tienda.js?v=20261208anillos"></script>
 <script src="intercambio.js"></script>
 <script src="ficha-stats.js"></script>
 <script src="tiradas-propias.js"></script>
@@ -2769,6 +2769,40 @@ prueba('🪨 La honda no pega de cerca (dueño, 2026-12-08): necesita 2 casiller
     [1, 2, 3].map(d => Combatiente.arcoMuyCerca(h, d)), atC.honda, Combatiente.arcoMuyCerca(atC, 2), Combatiente.arcoMuyCerca(atC, 3),
     Combatiente.arcoMuyCerca({armaDeRango: true}, 1), Combatiente.arcoMuyCerca({arco: true}, 1), Combatiente.arcoMuyCerca({arco: true}, 2)],
     [2, true, 2, '2 casilleros libres', [true, true, false, false], [true, true, false], true, true, false, false, true, false]);
+});
+prueba('💍 Anillos nuevos (dueño, 2026-12-08): caracol, péndulo, hambre, pastor y regateo en la ficha; los siete en el catálogo', () => {
+  const cat = n => CATALOGO_BASE.find(i => i.nombre === n);
+  const nombres = ['Anillo del caracol', 'Anillo del péndulo', 'Anillo del regateo', 'Anillo maldito del hambre', 'Anillo del espejito de colores', 'Anillo de transmutación', 'Anillo del pastor'];
+  const conAnillo = (nom, extra) => FichaGuardado.completar(FichaGuardado.normalizar({attrs: {con: 3, fue: 4, agl: 6, des: 5, esp: 4}, hp: 10, spGastado: 4, efectos: [],
+    inventario: [{...structuredClone(cat(nom)), id: 'an', equipado: true}], ...(extra || {})}).S);
+  // 🐌 caracol: quieto, escudo +2 al terminar el turno, hasta 6; si se movió, nada
+  const C = conAnillo('Anillo del caracol'), uiC = {fijarHp: v => FichaAcciones.fijarHp(C, v)};
+  const esc = () => { const e = C.efectos.find(x => x.caracol); return e ? e.escudoMagicoActual : 0; };
+  const cs = [];
+  for(let k = 1; k <= 4; k++){ FichaMantenimiento.inicioTurno(C, uiC, `c:${k * 4}`, '', [], k); FichaMantenimiento.finTurno(C, uiC, `c:${k * 4}`, '', [], k); cs.push(esc()); }
+  FichaMantenimiento.inicioTurno(C, uiC, 'c:20', '', [], 5); C.efectos.find(x => x.caracol).escudoMagicoActual = 1; C.movidoPaso = 21; FichaMantenimiento.finTurno(C, uiC, 'c:20', '', [], 5); cs.push(esc());
+  // 🕰 péndulo: un solo estado, PdG o Evasión +1
+  const P = conAnillo('Anillo del péndulo'), uiP = {fijarHp: v => FichaAcciones.fijarHp(P, v)};
+  FichaMantenimiento.inicioTurno(P, uiP, 'p:3', '', [], 1); FichaMantenimiento.inicioTurno(P, uiP, 'p:7', '', [], 2);
+  const pe = P.efectos.filter(x => x.pendulo), fP = FichaCalculo.calcular(P).final;
+  // 🍖 hambre: sin pegar pierde 1 (no baja de 1); si pegó en el turno, no
+  const H = conAnillo('Anillo maldito del hambre'), uiH = {fijarHp: v => FichaAcciones.fijarHp(H, v)};
+  FichaMantenimiento.inicioTurno(H, uiH, 'h:3', '', [], 1); FichaMantenimiento.finTurno(H, uiH, 'h:3', '', [], 1); const h1 = H.hp;
+  FichaMantenimiento.inicioTurno(H, uiH, 'h:7', '', [], 2); H.hambrePaso = 7; FichaMantenimiento.finTurno(H, uiH, 'h:7', '', [], 2); const h2 = H.hp;
+  H.hp = 1; FichaMantenimiento.inicioTurno(H, uiH, 'h:11', '', [], 3); FichaMantenimiento.finTurno(H, uiH, 'h:11', '', [], 3);
+  // 🐑 pastor: la primera invocación en pie no cuesta SP ni No2; la segunda, sí
+  const inv = (id, extra) => ({id, nombre: id, activa: true, hp: 5, hpMax: 5, mantenerSp: 1, no2Invocador: 1, ...(extra || {})});
+  const Pa = conAnillo('Anillo del pastor', {invocaciones: [inv('caida', {hp: 0}), inv('a'), inv('b')]});
+  const sinP = conAnillo('Anillo del caracol', {invocaciones: [inv('a')]});
+  // 🪙 regateo: -10 % al comprar, +10 % al vender, solo en una tienda
+  const R = conAnillo('Anillo del regateo'), st = {tienda: {ajustePrecio: 0, ajusteVenta: 0}};
+  FichaTienda.fijarRegateo(R, st);
+  const st2 = {tienda: null}; FichaTienda.fijarRegateo(R, st2);
+  igual([nombres.map(n => !!cat(n) && cat(n).tipoItem), cs, [pe.length, fP.pdg + fP.eva - FichaCalculo.calcular({...P, efectos: []}).final.pdg - FichaCalculo.calcular({...P, efectos: []}).final.eva],
+    [h1, h2, H.hp], [InvCalculo.aMantener(Pa).map(x => x.invId), InvCalculo.no2InvocadorDe(Pa, Pa.invocaciones[1]), InvCalculo.no2InvocadorDe(Pa, Pa.invocaciones[2]), InvCalculo.aMantener(sinP).length],
+    [FichaTienda.precioDeCompra(st, {precioCompra: 100}), FichaTienda.precioVentaTienda(st, 50), FichaTienda.precioDeCompra(st2, {precioCompra: 100})],
+    ['espejocolores', 'transmutacion', 'hambre', 'caracol', 'pendulo', 'pastor', 'regateo'].map(k => FichaCalculo.calcular(conAnillo(nombres.find(n => cat(n).mods[0].stat === k))).final[k] > 0)],
+    [nombres.map(() => 'anillos'), [2, 4, 6, 6, 1], [1, 1], [9, 9, 1], [['b'], 0, 1, 1], [90, 55, 100], [true, true, true, true, true, true, true]]);
 });
 prueba('🐾 Equipo natural de un creep (2026-10-14): da sus bonos pero no se suelta al morir', () => {
   const sc = A({id: 'n', nombre: 'Coraza', nivel: 2, armaNombre: 'Martillo', equipo: [{id: 'a', nombre: 'Piel de piedra', tipoItem: 'armadura_rigida', def: 3, natural: true}, {id: 'b', nombre: 'Chaleco de cuero', tipoItem: 'armadura_blanda', def: 2}]});
@@ -6793,7 +6827,7 @@ prueba('anillos Comunes (2026-10-06): los 29 nuevos (la Calma, desde el 2026-10-
     inventario: [{...structuredClone(calma), id: 'a1', equipado: true}]}).S);
   S2.nitros = 2; S2.ataquesTurno = 1;
   FichaMantenimiento.finTurno(S2, {fijarHp: v => FichaAcciones.fijarHp(S2, v)}, 'm:5', '', [], 1);
-  igual([com.length, CATALOGO_BASE.filter(i => i.tipoItem === 'anillos').length, pf, est[0].escudoMagicoActual, conCalma, S2.nitros, fx], [38, 50, [1, 0], 1, 3, 2, ['1d6+1', 0]]);   // (50: + el Anillo de la polilla mística, Buena, 2026-12-02; 49: + el Anillo de la vaquita de San Antonio, Buena, 2026-11-10) 38 Comunes (con la defensa, el madrugador, el escudo de la mañana y el sereno, 2026-10-19); 48 en total
+  igual([com.length, CATALOGO_BASE.filter(i => i.tipoItem === 'anillos').length, pf, est[0].escudoMagicoActual, conCalma, S2.nitros, fx], [42, 57, [1, 0], 1, 3, 2, ['1d6+1', 0]]);   // (57 y 42 Comunes: + caracol, péndulo, regateo y hambre, Comunes, y espejito de colores, transmutación y pastor, Buena, 2026-12-08) (50: + el Anillo de la polilla mística, Buena, 2026-12-02; 49: + el Anillo de la vaquita de San Antonio, Buena, 2026-11-10) 38 Comunes (con la defensa, el madrugador, el escudo de la mañana y el sereno, 2026-10-19); 48 en total
 });
 prueba('Paso fantasma también contra una habilidad que se esquiva con Evasión (2026-11-09, cola de pruebas 22/23: una varita o un hechizo dirigido): solo el +3 fijo, con su texto; sin el anillo o sin la carga, nada', () => {
   const antes = window.mapaPasoFantasma;

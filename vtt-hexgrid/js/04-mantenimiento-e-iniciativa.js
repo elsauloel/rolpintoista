@@ -1163,7 +1163,7 @@ async function inicioTurnoPendiente(tokenId, clave){
       prev = {malviaje: mvE ? {nombre: mvE.nombre, floripondio: true, ...(malviajeDifDe(mvE) ? {efEsp: malviajeDifDe(mvE)} : {})} : null, prov: pv ? {de: String(pv.provocaDe || ''), quien: String(pv.provocaDeNombre || '') || ((String(pv.detalle || '').match(/(?:ira dirigida contra|tiene que atacar a) ([^(.:]+)/) || [])[1] || '').trim()} : null, rep: r.rep, turnos: antes.map(a => { const e = despues.get(a.id); return e ? (num(e.turnos) === a.turnos ? '' : `${a.nombre}: ${tt(a.turnos)} → ${tt(num(e.turnos))}`) : humo(a.nombre) ? `${a.nombre}: se lo llevó el humo` : `${a.nombre}: se termina`; }).filter(Boolean)};   // (2026-11-14, dueño: los estados que no cambian no se muestran)
       // 💎 Summoner (2026-12-06): las invocaciones que piden mantenimiento (el suyo) / el No2 que le cuesta a su invocador jugar el turno (la de él).
       if(!invId){ const lm = InvCalculo.aMantener(C); if(lm.length) prev.invMant = {lista: lm, sp: InvCalculo.spLibre(C)}; }
-      else{ const iv = (C.invocaciones || []).find(x => x && x.id === invId); if(iv && num(iv.no2Invocador) > 0) prev.no2Inv = {n: num(iv.no2Invocador), quien: String((C.meta || {}).nombre || 'su invocador'), tiene: num(C.nitros)}; }
+      else{ const iv = (C.invocaciones || []).find(x => x && x.id === invId); if(iv && InvCalculo.no2InvocadorDe(C, iv) > 0) prev.no2Inv = {n: InvCalculo.no2InvocadorDe(C, iv), quien: String((C.meta || {}).nombre || 'su invocador'), tiene: num(C.nitros)}; }
       return false;   // solo mirar: no se guarda nada
     });
   }catch(err){ console.error('No se pudo calcular el inicio del turno:', err); return false; }

@@ -31,8 +31,18 @@ const Transformacion = (() => {
       pasivas: copias(f.pasivas), habilidades: copias(f.habilidades)};
   }
   const puntosDe = f => { f = normForma(f); return f.peso * COSTO.peso + f.def * COSTO.def + f.defEsp * COSTO.defEsp + f.resEsp * COSTO.resEsp + f.crit.reduce((a, v) => a + v, 0) * COSTO.crit; };
-  const guardada = S => S && S.meta && S.meta.transformacion;
-  const guardar = (S, f) => { S.meta = S.meta && typeof S.meta === 'object' ? S.meta : {}; S.meta.transformacion = f; return f; };
+  /* 🐾 La misma ventanita sirve para el creep de Invocar Creep (dueño, 2026-12-08): `o.cual` = 'forma' (la Transformación, 10 puntos) o 'creep'
+     (6 puntos, guardado en `S.meta.creepInvocado`). */
+  const CUAL = {
+    forma: {clave: 'transformacion', puntos: PUNTOS, icono: '🐺', titulo: 'Tu forma transformada', nombreEtq: 'Nombre de la forma', ph: 'Ej.: Lobo de las sombras',
+      armaEtq: 'Tu arma natural', de: 'de la forma', pasSub: 'cualquiera; mientras estés transformado', si: 'Guardar la forma',
+      nota: p => `Transformado tenés Fuerza, Constitución, Destreza y Agilidad 9 y conservás tu Especial. Peleás con tu arma y tu armadura naturales (lo de tu equipo que no es arma ni armadura sigue valiendo). Primero elegí el tipo de arma; después repartí ${p} puntos.`},
+    creep: {clave: 'creepInvocado', puntos: 6, icono: '🐾', titulo: 'Tu creep', nombreEtq: 'Nombre del creep', ph: 'Ej.: Sapo guardián',
+      armaEtq: 'Su arma natural', de: 'del creep', pasSub: 'cualquiera', si: 'Guardar el creep',
+      nota: p => `Tu creep tiene Fuerza, Constitución, Destreza y Agilidad 7 y usa tu Especial; su vida es la que da su Constitución 7. Pelea con su arma y su armadura naturales. Primero elegí el tipo de arma; después repartí ${p} puntos.`}};
+  const cualDe = o => CUAL[(o && o.cual) || 'forma'] || CUAL.forma;
+  const guardada = (S, c) => S && S.meta && S.meta[(c || CUAL.forma).clave];
+  const guardar = (S, f, c) => { S.meta = S.meta && typeof S.meta === 'object' ? S.meta : {}; S.meta[(c || CUAL.forma).clave] = f; return f; };
   const forma = S => guardada(S) ? normForma(guardada(S)) : null;
   const activo = S => typeof Combatiente !== 'undefined' && Combatiente.transformado ? Combatiente.transformado(S) : false;
   const dadosArma = f => Math.max(1, f.peso);
@@ -124,7 +134,8 @@ const Transformacion = (() => {
   /* ✏ Armar o editar la forma: una ventanita con el tipo de arma y los puntos (no deja pasar de 10). → la forma guardada, o null si canceló. */
   function editar(S, o){
     o = o || {};
-    const f = normForma(guardada(S) || {});
+    const C = cualDe(o), PUNTOS = C.puntos;
+    const f = normForma(guardada(S, C) || {});
     if(typeof document === 'undefined') return Promise.resolve(null);
     if(!document.getElementById('trf-estilos')){
       const st = document.createElement('style'); st.id = 'trf-estilos';
@@ -156,11 +167,11 @@ const Transformacion = (() => {
       const paso = (k, etq, costo, extra) => `<div class="trf-fila"><label>${esc(etq)} <small>(${costo} punto${costo === 1 ? '' : 's'} cada uno)</small>${extra || ''}</label>
         <span class="trf-paso"><button type="button" data-menos="${k}">−</button><b data-val="${k}"></b><button type="button" data-mas="${k}">+</button></span></div>`;
       fondo.innerHTML = `<div class="trf-caja" role="dialog" aria-modal="true">
-        <div class="trf-cab"><span>🐺 Tu forma transformada</span><button type="button" data-x title="Cancelar">✕</button></div>
+        <div class="trf-cab"><span>${C.icono} ${esc(C.titulo)}</span><button type="button" data-x title="Cancelar">✕</button></div>
         <div class="trf-cuerpo">
-          <p class="trf-nota">Transformado tenés Fuerza, Constitución, Destreza y Agilidad 9 y conservás tu Especial. Peleás con tu arma y tu armadura naturales (lo de tu equipo que no es arma ni armadura sigue valiendo). Primero elegí el tipo de arma; después repartí ${PUNTOS} puntos.</p>
-          <div class="trf-fila"><label>Nombre de la forma <small>(opcional)</small></label><input type="text" data-nombre maxlength="40" placeholder="Ej.: Lobo de las sombras"></div>
-          <div class="trf-fila"><label>Tu arma natural</label><input type="text" data-arma maxlength="40" placeholder="Garras, colmillos, cuernos…"></div>
+          <p class="trf-nota">${esc(C.nota(PUNTOS))}</p>
+          <div class="trf-fila"><label>${esc(C.nombreEtq)} <small>(opcional)</small></label><input type="text" data-nombre maxlength="40" placeholder="${esc(C.ph)}"></div>
+          <div class="trf-fila"><label>${esc(C.armaEtq)}</label><input type="text" data-arma maxlength="40" placeholder="Garras, colmillos, cuernos…"></div>
           <div class="trf-fila"><label>Tipo de arma <small>(el dado de daño)</small></label><span class="trf-tipos">${TIPOS.map(t => `<button type="button" data-tipo="${t}">d${t}</button>`).join('')}</span></div>
           ${paso('peso', 'Peso del arma', COSTO.peso, ' <small data-dados></small>')}
           ${paso('def', 'Defensa', COSTO.def)}
@@ -169,7 +180,7 @@ const Transformacion = (() => {
           ${CRIT_TXT.map((t, i) => paso('crit' + i, `Res. a crítico ${t}`, COSTO.crit)).join('')}
           <p class="trf-quedan" data-quedan></p>
           <div data-extras style="margin-top:12px"></div>
-          <div class="trf-pie"><button type="button" data-ok>${esc(o.si || 'Guardar la forma')}</button><button type="button" class="sec" data-x>Cancelar</button></div>
+          <div class="trf-pie"><button type="button" data-ok>${esc(o.si || C.si)}</button><button type="button" class="sec" data-x>Cancelar</button></div>
         </div></div>`;
       const q = s => fondo.querySelector(s);
       q('[data-nombre]').value = f.nombre; q('[data-arma]').value = f.armaNombre;
@@ -187,10 +198,10 @@ const Transformacion = (() => {
         const descP = x => [String(x.detalle || '').slice(0, 140), (x.mods || []).map(m => `${(typeof FichaCalculo !== 'undefined' && FichaCalculo.STAT_LABEL[m.stat]) || m.stat} ${m.val > 0 ? '+' : ''}${m.val}`).join(', ')].filter(Boolean).join(' · ');
         const descH = x => [x.habClase || '', x.costo ? `${x.costo} SP` : '', x.nitrosCosto ? `${x.nitrosCosto} No2` : '', String(x.detalle || '').slice(0, 120)].filter(Boolean).join(' · ');
         const una = (l, que) => l.length ? `<small style="opacity:.7">${l.length > 1 ? `Tiene ${l.length}. ` : ''}En principio, una; si la mesa quiere, se puede sumar ${que}.</small>` : '';
-        q('[data-extras]').innerHTML = `<div class="trf-sec"><h4>🧬 Pasiva de la forma <small style="font-weight:400;opacity:.75">(cualquiera; mientras estés transformado)</small></h4>
+        q('[data-extras]').innerHTML = `<div class="trf-sec"><h4>🧬 Pasiva ${C.de} <small style="font-weight:400;opacity:.75">(${C.pasSub})</small></h4>
             ${f.pasivas.map((x, i) => item('pasivas', x, i, descP(x))).join('') || '<small style="opacity:.7">Todavía ninguna.</small>'}
             <div class="trf-adds"><button type="button" class="trf-add" data-pas-cat>＋ Del catálogo</button><button type="button" class="trf-add" data-pas-mano>✍ Armarla a mano</button></div>${una(f.pasivas, 'otra')}</div>
-          <div class="trf-sec"><h4>✨ Habilidad de la forma <small style="font-weight:400;opacity:.75">(de cualquier clase; cuesta lo mismo)</small></h4>
+          <div class="trf-sec"><h4>✨ Habilidad ${C.de} <small style="font-weight:400;opacity:.75">(de cualquier clase; cuesta lo mismo)</small></h4>
             ${f.habilidades.map((x, i) => item('habilidades', x, i, descH(x))).join('') || '<small style="opacity:.7">Todavía ninguna.</small>'}
             <div class="trf-adds"><button type="button" class="trf-add" data-hab-elegir>＋ Elegir una habilidad</button></div>${una(f.habilidades, 'otra')}</div>`;
       };
@@ -210,7 +221,7 @@ const Transformacion = (() => {
         if(t.closest('[data-ok]')){
           if(puntosDe(f) > PUNTOS) return;
           f.nombre = q('[data-nombre]').value.trim().slice(0, 40); f.armaNombre = q('[data-arma]').value.trim().slice(0, 40) || 'Garras';
-          return fin(guardar(S, normForma(f)));
+          return fin(guardar(S, normForma(f), C));
         }
       });
       document.body.appendChild(fondo);
@@ -296,7 +307,45 @@ const Transformacion = (() => {
     return op === 'transformar' ? 'transformar' : null;
   }
 
-  return {PUNTOS, COSTO, ATRIB, TIPOS, ARMA_ID, normForma, puntosDe, forma, activo, resumen, editar, transformar, volver, alDia, antesDeUsar,
+  /* 🐾 Invocar Creep (Summoner, dueño 2026-12-08: «la vida es la que da la Constitución, el costo de invocarlo es 5 SP»; mover o usarlo 1 No2 y
+     mantenerlo 1 SP, como todas las invocaciones). El creep se arma una vez (la ventanita de arriba con `cual: 'creep'`: arma natural, 6 puntos, una
+     pasiva y una habilidad de cualquier clase) y queda en `S.meta.creepInvocado`. Del diagrama: F 7 · C 7 · D 7 · A 7, el Especial del summoner.
+     `plantillaCreep(f)` → la `invocaPlantilla` (InvCalculo.plantillaDeHab): la Defensa y la Res. a crítico en sus campos, la Def. especial y la Res.
+     especial en una pasiva «Armadura natural», el arma natural en su equipo, y la habilidad con su SP a cargo del summoner (`spInvocador`). */
+  const ATRIB_CREEP = 7;
+  const creep = S => guardada(S, CUAL.creep) ? normForma(guardada(S, CUAL.creep)) : null;
+  function plantillaCreep(f){
+    f = normForma(f);
+    const arm = [f.defEsp ? {stat: 'armadmg', val: f.defEsp} : null, f.resEsp ? {stat: 'resmg', val: f.resEsp} : null].filter(Boolean);
+    const armadura = arm.length ? [{nombre: 'Armadura natural', natural: true, regenHp: 0, compras: 1, mods: arm,
+      detalle: `Su armadura natural: ${[f.defEsp ? `Def. especial +${f.defEsp}` : '', f.resEsp ? `Res. especial +${f.resEsp}` : ''].filter(Boolean).join(' · ')}.`}] : [];
+    const spDe = h => { const v = Number(String(h.costo ?? '').trim()); return Number.isFinite(v) && v > 0 ? v : 0; };
+    return {no2Invocador: 1, mantenerSp: 1, deFormaCreep: true, nombre: f.nombre || 'Creep', color: '#7A6BB0',
+      fue: ATRIB_CREEP, con: ATRIB_CREEP, des: ATRIB_CREEP, agl: ATRIB_CREEP, defensa: f.def, crit: f.crit.slice(),
+      equipo: [{nombre: f.armaNombre, natural: true, tipoItem: 'arma_1m', tipoDado: f.tipoDado, peso: f.peso, danoFijo: 0, danoAmplificado: 0, mods: [], efectosGolpe: [],
+        equipado: true, invocada: true, detalle: `Su arma natural: ${dadosArma(f)}d${f.tipoDado}.`}],
+      pasivas: [...armadura, ...f.pasivas.map(x => ({...JSON.parse(JSON.stringify(x)), compras: 1}))],
+      habilidades: f.habilidades.map(x => { const h = JSON.parse(JSON.stringify(x)), sp = spDe(h); return {...h, cdActual: 0, ...(sp ? {spInvocador: sp} : {})}; }),
+      estados: [], notas: `Del Summoner (Invocar Creep): ${resumen(f)}. Usa el Especial de quien lo invocó; su vida es la que da su Constitución 7.`};
+  }
+  /* Antes de cobrar (FichaAcciones.ejecutarHabilidad, `it.invocaForma`): sin creep armado → se arma primero; con creep → invocarlo o editarlo.
+     → 'invocar' (sigue: cobra e invoca) o null. */
+  async function antesDeInvocar(S, it, ui){
+    const elegir = ui.elegir || ((t, op) => Confirmar.elegir(t, op));
+    if(!creep(S)){
+      const f = await (ui.editarForma || editar)(S, {cual: 'creep', si: 'Guardar e invocarlo', ui});
+      if(!f) return null;
+      ui.cambio(['meta']);
+      return 'invocar';
+    }
+    const op = await elegir(`Tu creep: ${creep(S).nombre ? creep(S).nombre + ' · ' : ''}${resumen(creep(S))}`, {titulo: it.nombre, icono: '🐾', no: 'Cancelar', opciones: [
+      {valor: 'invocar', texto: '🐾 Invocarlo', detalle: `${it.costo || 0} SP${it.nitrosCosto ? ` y ${it.nitrosCosto} No2` : ''}`},
+      {valor: 'editar', texto: '✏ Editar mi creep', detalle: 'El arma natural, los 6 puntos, la pasiva y la habilidad (no cuesta nada)'}]});
+    if(op === 'editar'){ const f = await (ui.editarForma || editar)(S, {cual: 'creep', ui}); if(f){ ui.cambio(['meta']); ui.toast('🐾 Tu creep quedó guardado'); } return null; }
+    return op === 'invocar' ? 'invocar' : null;
+  }
+
+  return {CUAL, creep, plantillaCreep, antesDeInvocar, PUNTOS, COSTO, ATRIB, TIPOS, ARMA_ID, normForma, puntosDe, forma, activo, resumen, editar, transformar, volver, alDia, antesDeUsar,
     elegirHabilidad, elegirPasivaCatalogo, pasivaAMano, pasivaLimpia, habDeClaseParaForma};
 })();
 if(typeof window !== 'undefined') window.Transformacion = Transformacion;

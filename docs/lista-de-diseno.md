@@ -135,8 +135,13 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     Bendecido. **Dura una ronda**: se va solo al empezar el próximo turno del summoner, en él y en sus invocaciones. **Programado** (2026-12-07): el
     estado «Frenesí» (comun/estados-presets.js, `frenesi`), la habilidad lo copia a las invocaciones (`efectoInvocaciones`, comun/ficha-acciones.js) y
     el inicio del turno del summoner lo saca (comun/ficha-mantenimiento.js).
-  - 🐾 **Invocar Creep** — **⏸ en pausa** (dueño, 2026-12-07: «la dejamos en pausa hasta nuevo aviso»): los creeps que invoca son los del draw.io,
-    no la bolsa entera del juego (se había programado eligiendo de la bolsa; se sacó). Queda como estaba, sin auditar, hasta que se retome.
+  - 🐾 **Invocar Creep** — **✅ programado (2026-12-08)**. Dueño: «la vida es la que da la Constitución, el costo de invocarlo es 5 SP», y
+    «un nitro, moverlas o usarlas; un SP, mantenerlas; todas las invocaciones, incluida esta» (se pensó en cobrar 1 SP + 1 No2 por turno a todas y
+    el dueño lo descartó: queda como estaba). El creep del diagrama: **F 7 · C 7 · D 7 · A 7**, el Especial del summoner, su vida la de la C 7 (35).
+    **Se arma una vez** (la misma ventanita de la Transformación, `Transformacion.editar(S, {cual: 'creep'})`, guardado en `S.meta.creepInvocado`):
+    arma natural (tipo y peso) y **6 puntos** de armamento natural con los mismos costos, **una pasiva** (catálogo o a mano) y **una habilidad de
+    cualquier clase** (su SP lo paga el summoner). Cuesta **5 SP y 1 No2**; jugar su turno 1 No2 y mantenerlo 1 SP, como las otras. Si está dormido,
+    se rearma con lo editado; si ya está en juego, sale una copia, como las otras. Probado en el mapa (Sapo guardián).
   - 🎲 **Creep al azar** (dueño, 2026-12-07: «invocar un creep random del pool de nivel 1»): una habilidad nueva. Sale un creep de **nivel 1 al azar de
     toda la bolsa** (comun/creeps-base.js) y aparece con **sus stats, su equipo y sus habilidades, pero con el Especial del summoner**; jugar su turno,
     1 No2 del summoner; mantenerlo, 1 SP al empezar su turno (como la Wallnut). Si sale uno que ya está en juego, el nuevo sale como copia.

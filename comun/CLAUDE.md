@@ -2735,4 +2735,7 @@ versión parecida en más de una, es candidato a juntar.
   (hasta 6; en principio una de cada): `elegirPasivaCatalogo(ui)` (la Biblioteca de pasivas; en el mapa carga `pasivas.js` al vuelo),
   `pasivaAMano()` (su ventanita: nombre, qué hace, bonos), `elegirHabilidad(ui)` (clase y habilidad con `Confirmar.elegir`) y
   `habDeClaseParaForma(clase, base)` (mismo costo). `transformar` las copia a `S.pasivas`/`S.habilidades` con `deForma: true`, `job: false`
-  (ids `forma-pas-N`/`forma-hab-N`); `volver`/`alDia` las sacan. Una habilidad `deForma` no pide el aviso. Se carga antes de `ficha-acciones.js` (ficha, pruebas, `BN_PIEZAS` del mapa).
+  (ids `forma-pas-N`/`forma-hab-N`); `volver`/`alDia` las sacan. Una habilidad `deForma` no pide el aviso. **🐾 Invocar Creep** (2026-12-08): la misma ventanita con `editar(S, {cual: 'creep'})` (`CUAL`: 6 puntos,
+  `S.meta.creepInvocado`), `creep(S)`, `plantillaCreep(f)` (la `invocaPlantilla`: F/C/D/A 7, Defensa y crítico en sus campos, Def. y Res. especial en la
+  pasiva «Armadura natural», el arma natural, la habilidad con `spInvocador`; `no2Invocador` 1 y `mantenerSp` 1) y `antesDeInvocar(S, it, ui)` (lo llama
+  `ejecutarHabilidad` con `it.invocaForma`; la tarjeta, `FichaAcciones.tarjetaDeForma`). Se carga antes de `ficha-acciones.js` (ficha, pruebas, `BN_PIEZAS` del mapa).

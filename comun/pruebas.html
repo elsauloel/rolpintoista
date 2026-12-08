@@ -85,8 +85,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
-<script src="transformacion.js?v=20261207trf2"></script>
-<script src="ficha-acciones.js?v=20261207trf2"></script>
+<script src="transformacion.js?v=20261208ic"></script>
+<script src="ficha-acciones.js?v=20261208ic"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=fren1"></script>
 <script src="estado-preguntas.js"></script>
@@ -131,7 +131,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261205dado"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261202copias"></script>
-<script src="skills-clase.js?v=20261207trf2"></script>
+<script src="skills-clase.js?v=20261208ic"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -4665,9 +4665,41 @@ prueba('sin No2 avisa y no hace nada; "Realizar de cualquier modo" lo hace igual
 grupo('Consumir');
 const uiConsumo = (S, reg, trampaOk) => ({...uiPrueba(reg), fijarHp: v => FichaAcciones.fijarHp(S, v), efecto: it => FichaAcciones.efectoDeConsumo(S, it, estadosPresetFicha(), t => reg.push(t)),
   tirarExtra: it => reg.push('tira ' + it.nombre), colocarTrampa: async () => trampaOk});
-prueba('🎲 Creep al azar (Summoner, 2026-12-07): sale uno de nivel 1 de la bolsa, su tarjeta con sus stats, equipo y habilidades y el Especial del summoner; otra vez el mismo, copia; Invocar Creep en pausa', async () => {
+prueba('🐾 Invocar Creep (Summoner, 2026-12-08): se arma una vez (6 puntos, pasiva y habilidad), F/C/D/A 7 y la vida de su C, 5 SP, 1 No2 por turno y 1 SP de mantenimiento; dormido, se rearma con lo editado', async () => {
+  const hab = CLASES_SKILLS.find(k => k.id === 'summoner').habilidades.find(h => h.id === 'summoner-invocar-creep');
+  igual([hab.costo, hab.nitrosCosto, hab.invocaForma, hab.automatizada !== false], ['5', 1, true, true]);
+  const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
+  S.nitros = 10; S.spGastado = -20;   // (de sobra: el personaje en blanco tiene poco SP) S.efectos = []; S.invocaciones = [];
+  S.habilidades = [{...structuredClone(hab), id: 'ic'}];
+  const tanque = CLASES_SKILLS.find(c => c.id === 'tanque'), ag = tanque.habilidades.find(h => h.nombre === 'Aguante');
+  const forma = {nombre: 'Sapo guardián', armaNombre: 'Lengua', tipoDado: 6, peso: 1, def: 1, defEsp: 1, resEsp: 0, crit: [1, 0, 0, 0, 0],
+    pasivas: [Transformacion.pasivaLimpia({nombre: 'Olfato', mods: [{stat: 'percepcion', val: 2}]})], habilidades: [Transformacion.habDeClaseParaForma(tanque, ag)]};
+  igual(Transformacion.puntosDe(forma), 6);
+  const cuales = [], avisos = [];
+  const ui = {toast: () => {}, confirmar: async () => true, fijarHp: () => {}, efecto: () => null, colocarTrampa: () => {}, avisarZona: () => {}, cambio: () => {}, terminar: (it, a, x, y) => FichaAcciones.terminarEjecucionHab(S, it, a, x, y, ui), mesaHabilidad: () => {},
+    avisarSinNitros: () => {}, flashFuera: () => {}, cerrarCostoX: () => {}, yo: () => ({ref: 'f1'}), enMapa: () => true, alMapa: (t, m) => avisos.push([t, m.nombre]),
+    editarForma: async (X, o) => { cuales.push(o.cual); X.meta.creepInvocado = Transformacion.normForma(forma); return X.meta.creepInvocado; }, elegir: async () => 'invocar'};
+  await FichaAcciones.ejecutarHabilidad(S, 'ic', undefined, false, ui);
+  const inv = S.invocaciones[0];
+  igual([cuales, S.spGastado, S.nitros, S.invocaciones.length, inv.nombre, inv.activa, inv.deFormaCreep, inv.no2Invocador, inv.mantenerSp, inv.espInvocador],
+    [['creep'], -15, 9, 1, 'Sapo guardián', true, true, 1, 1, true]);
+  igual([inv.fue, inv.con, inv.des, inv.agl, inv.hpMax, inv.hp, InvCalculo.defensaEfectiva(inv), InvCalculo.critEfectivo(inv, 0), InvCalculo.statValor(inv, 'armadmg')], [7, 7, 7, 7, 35, 35, 1, 1, 1]);
+  const a = Combatiente.armaEnMano(inv);
+  igual([a.nombre, a.tipoDado, a.peso, a.natural], ['Lengua', 6, 1, true]);
+  igual([inv.pasivas.map(p => p.nombre), inv.habilidades.map(h => [h.nombre, h.spInvocador])], [['Armadura natural', 'Olfato'], [['Aguante', Number(ag.costo)]]]);
+  igual(InvCalculo.statValor(inv, 'percepcion') - InvCalculo.statValor({...inv, pasivas: []}, 'percepcion'), 2);
+  igual(avisos, [['invocacion-habilidad', 'Sapo guardián']]);
+  // la segunda vez ya no se arma: se elige invocarlo; dormido, se rearma con lo editado (mismo id)
+  const id0 = inv.id; inv.activa = false; inv.desinvocada = true;
+  S.meta.creepInvocado = Transformacion.normForma({...forma, nombre: 'Sapo gigante', def: 2, crit: [0, 0, 0, 0, 0]});
+  await FichaAcciones.ejecutarHabilidad(S, 'ic', undefined, false, ui);
+  igual([cuales.length, S.invocaciones.length, S.invocaciones[0].id, S.invocaciones[0].nombre, S.invocaciones[0].activa, InvCalculo.defensaEfectiva(S.invocaciones[0]), S.spGastado], [1, 1, id0, 'Sapo gigante', true, 2, -10]);
+  // editar no cobra
+  await FichaAcciones.ejecutarHabilidad(S, 'ic', undefined, false, {...ui, elegir: async () => 'editar'});
+  igual([cuales, S.spGastado], [['creep', 'creep'], -10]);
+});
+prueba('🎲 Creep al azar (Summoner, 2026-12-07): sale uno de nivel 1 de la bolsa, su tarjeta con sus stats, equipo y habilidades y el Especial del summoner; otra vez el mismo, copia', async () => {
   const habs = CLASES_SKILLS.find(k => k.id === 'summoner').habilidades, hab = habs.find(h => h.id === 'summoner-creep-al-azar');
-  igual([habs.find(h => h.id === 'summoner-invocar-creep').automatizada, /En pausa/.test(habs.find(h => h.id === 'summoner-invocar-creep').detalle)], [false, true]);
   const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
   S.nitros = 10; S.spGastado = 0; S.efectos = []; S.invocaciones = [];
   S.habilidades = [{...structuredClone(hab), id: 'hc'}];

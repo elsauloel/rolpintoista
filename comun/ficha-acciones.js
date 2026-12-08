@@ -816,6 +816,10 @@ const FichaAcciones = (() => {
        elemento y el SP de esa manera. `vSel`: lo ya elegido (si hay que volver a llamar por los No2, no pregunta otra vez). */
     /* 🐾 Un creep de la bolsa (Summoner, dueño 2026-12-07): antes de cobrar, qué creep de nivel 1 de la bolsa (CREEPS_BASE): elegido en dos pasos (de
        dónde sale y cuál) o, con `invocaCreep.azar` (el «Creep al azar»), sorteado. Sigue con una copia que lleva el elegido (`_creep`); invocarConHab arma su tarjeta. */
+    /* 🐾 Invocar Creep (dueño, 2026-12-08): el creep propio, armado una vez (Transformacion.antesDeInvocar: armarlo, invocarlo o editarlo). */
+    if(it.invocaForma && typeof Transformacion !== 'undefined'){
+      if(vSel !== 'invocar'){ const r = await Transformacion.antesDeInvocar(S, it, ui); if(r !== 'invocar') return; vSel = 'invocar'; }
+    }
     if(it.invocaCreep){
       let c = vSel;
       if(!c){ c = await elegirCreepBolsa(it, ui); if(!c) return; }
@@ -1549,7 +1553,7 @@ const FichaAcciones = (() => {
       if(it.trampaColocar) return;   // una trampa sola: el anuncio y la casilla ya los maneja colocarTrampa
       if(it.portalMapa || it.blink || it.bombaHumo || it.caos || it.aceleradorMapa || it.transfusionMapa || it.cambioGuardiaMapa){ ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); return; }   // los portales, el blink, el caos y el Acelerador: se anuncian y se eligen en el mapa
       if(it.transformacion){ ui.mesaHabilidad(`${it.nombre}: se transforma`, (typeof Transformacion !== 'undefined' && Transformacion.forma(S) ? `${Transformacion.forma(S).nombre ? Transformacion.forma(S).nombre + '. ' : ''}Fuerza, Constitución, Destreza y Agilidad 9; pelea con lo natural (${Transformacion.resumen(Transformacion.forma(S))}).` : it.detalle || '')); return; }   // 🐺
-      if((it.invoca && it.invoca.invId) || it.invocaCreep || (it._variante && it._variante.invocaPlantilla)){ ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); return; }   // solo invoca: se anuncia (la invocación ya la hizo invocarConHab)
+      if((it.invoca && it.invoca.invId) || it.invocaCreep || it.invocaForma || (it._variante && it._variante.invocaPlantilla)){ ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); return; }   // solo invoca: se anuncia (la invocación ya la hizo invocarConHab)
       ui.toast(`${it.nombre}: todavía no tiene armada la ejecución paso a paso (✨) — se ejecutó como semiautomática`); anunciarHabilidad(S, it, ui); tirarPrimeraDeHab(S, it, ui); return;
     }
     // 💨 El Dash del Asalto (2026-10-26): el camino y el golpe al que atraviesa los hace el mapa (vtt-hexgrid/js/76).
@@ -1826,8 +1830,21 @@ const FichaAcciones = (() => {
     inv.deVariante = v.clave;
     return inv;
   }
+  /* 🐾 La tarjeta del creep propio (Invocar Creep, 2026-12-08): la original (`deFormaCreep`); si está dormida, se rearma con el creep guardado
+     ahora (por si lo editó), conservando su id. Si ya está en juego, invocacionDeHab saca una copia, como las otras. */
+  function tarjetaDeForma(S, h){
+    const lista = S.invocaciones = Array.isArray(S.invocaciones) ? S.invocaciones : [];
+    const clase = h.habClaseId || h.id, f = Transformacion.creep(S);
+    if(!f) return null;
+    const ya = lista.find(i => i && !i.copiaDe && i.deFormaCreep && i.deHabClase === clase);
+    if(ya && ya.activa !== false && !ya.desinvocada) return ya;
+    const nueva = InvCalculo.plantillaDeHab(S, {id: h.id, habClaseId: clase, nombre: f.nombre || 'Creep', invocaPlantilla: Transformacion.plantillaCreep(f)});
+    if(ya){ lista.splice(lista.indexOf(nueva), 1); nueva.id = ya.id; lista[lista.indexOf(ya)] = nueva; }
+    return nueva;
+  }
   function invocarConHab(S, h, ui){
-    if(h && h.invocaTemporal) return invocarTemporal(S, h, ui);   // 👁 una invocación de un rato (el Ojo de Kicillof del Support)
+    if(h && h.invocaTemporal) return invocarTemporal(S, h, ui);
+    if(h && h.invocaForma){ const t = typeof Transformacion !== 'undefined' ? tarjetaDeForma(S, h) : null; if(!t) return null; h = {...h, invoca: {invId: t.id}}; }   // 🐾 el creep propio   // 👁 una invocación de un rato (el Ojo de Kicillof del Support)
     if(h && h.invocaCreep){ if(!h._creep) return null; h = {...h, invoca: {invId: tarjetaDeCreep(S, h).id}}; }   // 🐾 Invocar Creep: la tarjeta del creep elegido
     if(h && h._variante && h._variante.invocaPlantilla) h = {...h, invoca: {invId: tarjetaDeVariante(S, h).id}};   // 🌀 Invocar Elemental: la tarjeta del elegido
     if(h && h.invocaPlantilla && !(h.invoca && (S.invocaciones || []).some(i => i && i.id === h.invoca.invId))){   // 🐾 la criatura del Summoner (InvCalculo.plantillaDeHab)
@@ -1883,7 +1900,7 @@ const FichaAcciones = (() => {
 
   return {tomarAvisoTope, gastarSp, confirmarMaldito, gastoNitrosForzado, tormentaPj, alternarSigilo, levantarse, soltarse, hpRevivir, revivir,
     tirarSocial, colocarTrampaDeItem, itemDeTrampa, ankhAMano,
-    TRAMPA_DANO_RE, avisarZonaAlMapa, colocarTrampaDeHab, colocarZonaDeHab, invocacionDeHab, invocarConHab, cargarCreepsBase, elegirCreepBolsa, plantillaDeCreep, tarjetaDeCreep, tarjetaDeVariante,
+    TRAMPA_DANO_RE, avisarZonaAlMapa, colocarTrampaDeHab, colocarZonaDeHab, invocacionDeHab, invocarConHab, tarjetaDeForma, cargarCreepsBase, elegirCreepBolsa, plantillaDeCreep, tarjetaDeCreep, tarjetaDeVariante,
     durAviso, desgastarItem, rompeArmaduraAlAzar, estadoDeSpec, aplicarEstadoRecibido, noEntroTxt, dueloAplicarEfectoPropio, xDeHab, habDueloDatos,
     ataqueDeHabArma, aplicarHabSobreMiDirecto, terminarEjecucionHab,
     habilidadTira, anunciarHabilidad, tirarPrimeraDeHab, tirarSegundaDeHab, registrarAtaqueDeHabilidad, limiteCostoX,

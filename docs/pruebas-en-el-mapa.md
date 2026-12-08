@@ -16,8 +16,11 @@
 ✅ Probado en el mapa del GM (2026-12-08, «Prueba · General», llamando a las funciones del mapa con los anillos puestos al Blanco J1): el Hambre lo
 curó 1 al pegar (45 → 46), la Transmutación devolvió 2 SP de 10 de daño especial, y el Espejito de colores (puesto al 100 %) le rebotó el Veneno al
 Warrior · Hachero; las tres líneas salen en la Mesa. Caracol, péndulo, hambre al terminar el turno, pastor y regateo: con las pruebas de la ficha.
-- [ ] En una sesión real, con clics: el Caracol (quedarse quieto dos turnos y ver el escudo), el Péndulo (el estado al empezar el turno), el
-  Pastor (que su invocación juegue sin pedir No2 ni cobrar SP) y el Regateo (los precios en una tienda abierta).
+✅ Con el orden de turnos de verdad (2026-12-08: el GM aprieta ▶ Siguiente, cinco rondas con el Blanco J1, su Abeja y el Warrior): el Caracol
+suma el escudo 0 → 2 → 4 → 6 al terminar cada turno quieto, el Péndulo cambia en cada turno (PdG o Evasión +1) y el Pastor deja jugar a la Abeja
+sin cobrarle No2 ni SP a J1; todo sale en la Mesa. El Regateo, en una tienda de prueba abierta desde el mapa: precio de lista tachado y −10 %.
+Arreglo que salió de acá: los pasos del orden (inicioPaso, movidoPaso) no quedaban bien guardados en la ficha y un valor viejo hacía creer que se
+había movido: el Caracol y también Meditar (las babuchas) no andaban (`FichaGuardado`, parte «general»).
 
 ## 🦇 El Mordisco del Murciélago de la peste (2026-12-08)
 ✅ Probado con clics (2026-12-08, «Prueba · General», GM y Jugador 1): a la Abeja de prueba del J1 se le puso el Mordisco del murciélago (armado con

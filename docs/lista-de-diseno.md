@@ -192,6 +192,8 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     - [x] **🦇 Debuffer: Murciélago de la peste** (✅ aprobado, 2026-12-08): F 4 · C 6 · D 9 · A 9, vida 30. Sin arma. Los 7 puntos: Defensa +2, Def. especial +2,
       Res. a crítico Tipo 4, 6 y 8: 1 cada una. Vuela. Pasiva Puntería arcana (+1 PdG.Esp); habilidades Veneno (2 SP, 1 No2: 3 stacks) y Maldición
       debilitante (5 SP, 3 No2: Debilitado 2 turnos, −1 a todas sus tiradas).
+      - [ ] **Sumarle un mordisco con Herida sombría** (dueño, 2026-12-08: «volver brevemente al murciélago… sumarle un mordisco que tenga herida
+        sombría»). Se retoma apenas se termine el renombre del bono de las ballestas.
     - ✅ **🎒 «Elegir de la bolsa» programado** (2026-12-08, `Transformacion.BOLSA` / `deLaBolsa`): la primera vez que se usa Invocación, antes de la
       ventanita, se elige una de las 7 o «Armarla de cero»; la elegida se abre en la ventanita para retocarla. Con una ya guardada, «🎒 Cambiarla por una de
       la bolsa». Decidido (dueño, 2026-12-08): **una sola guardada por esta skill**; si después elige otra, la reemplaza (`meta.creepInvocado`).

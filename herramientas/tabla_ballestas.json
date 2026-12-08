@@ -1,5 +1,5 @@
 {
-"nota": "Shooter: ballesta ÷ su mejor cuerpo a cuerpo, nivel 1 (1 dado) o 3 (2+ dados); ver tabla_ballestas.py",
+"nota": "Shooter: ballesta ÷ su mejor cuerpo a cuerpo, nivel 1 (1 dado) o 3 (2+ dados); ver tabla_ballestas.py · Recarga 1, Tipo 4, 2 dados, fijo 0–8, Perfora 0–2: medidas el 2026-12-08",
 "bases": {
 "4|1|0|0|2": {
 "medio": 0.293,
@@ -2112,6 +2112,114 @@
 "6|3|10|3|3": {
 "medio": 3.766,
 "pesado": 2.841
+},
+"4|2|0|0|1": {
+"medio": 0.0,
+"pesado": 0.0
+},
+"4|2|0|1|1": {
+"medio": 0.712,
+"pesado": 0.857
+},
+"4|2|0|2|1": {
+"medio": 1.43,
+"pesado": 1.706
+},
+"4|2|1|0|1": {
+"medio": 0.0,
+"pesado": 0.0
+},
+"4|2|1|1|1": {
+"medio": 0.652,
+"pesado": 0.873
+},
+"4|2|1|2|1": {
+"medio": 1.426,
+"pesado": 1.644
+},
+"4|2|2|0|1": {
+"medio": 0.0,
+"pesado": 0.0
+},
+"4|2|2|1|1": {
+"medio": 0.665,
+"pesado": 0.884
+},
+"4|2|2|2|1": {
+"medio": 1.353,
+"pesado": 1.855
+},
+"4|2|3|0|1": {
+"medio": 0.044,
+"pesado": 0.0
+},
+"4|2|3|1|1": {
+"medio": 0.694,
+"pesado": 0.899
+},
+"4|2|3|2|1": {
+"medio": 1.421,
+"pesado": 1.799
+},
+"4|2|4|0|1": {
+"medio": 0.178,
+"pesado": 0.0
+},
+"4|2|4|1|1": {
+"medio": 0.766,
+"pesado": 0.878
+},
+"4|2|4|2|1": {
+"medio": 1.389,
+"pesado": 1.931
+},
+"4|2|5|0|1": {
+"medio": 0.393,
+"pesado": 0.0
+},
+"4|2|5|1|1": {
+"medio": 0.835,
+"pesado": 0.87
+},
+"4|2|5|2|1": {
+"medio": 1.495,
+"pesado": 1.812
+},
+"4|2|6|0|1": {
+"medio": 0.889,
+"pesado": 0.0
+},
+"4|2|6|1|1": {
+"medio": 1.125,
+"pesado": 0.902
+},
+"4|2|6|2|1": {
+"medio": 1.41,
+"pesado": 1.836
+},
+"4|2|7|0|1": {
+"medio": 1.449,
+"pesado": 0.055
+},
+"4|2|7|1|1": {
+"medio": 1.649,
+"pesado": 0.897
+},
+"4|2|7|2|1": {
+"medio": 1.887,
+"pesado": 1.819
+},
+"4|2|8|0|1": {
+"medio": 2.056,
+"pesado": 0.23
+},
+"4|2|8|1|1": {
+"medio": 2.215,
+"pesado": 0.949
+},
+"4|2|8|2|1": {
+"medio": 2.338,
+"pesado": 1.813
 }
 }
 }

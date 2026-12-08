@@ -476,6 +476,7 @@ const AsistenteItem = (() => {
       const arcoCampos = () => { const ed = d.espaldaDistancia || {}, ne = k => `<input data-aa-espd="${k}" type="number" step="1" min="0" value="${n(ed[k]) || 0}" style="max-width:110px">`;
         return `<div class="aa-fila">${campo('Tensar: +PdG pagando 1 No2 más', nc('tensar', 5))}${campo('Largo alcance: −PdG por casillero de más', `<select data-aa-c="largoAlcance">${[0, 1, 2].map(v => `<option value="${v}" ${Math.round(n(d.largoAlcance)) === v ? 'selected' : ''}>${v ? '−' + v + ' PdG por casillero' : 'No'}</option>`).join('')}</select>`)}${campo('Emboscada: Crítico frecuente en el 1.er disparo del combate', nc('emboscada', 3))}</div>
           <div class="aa-fila">${campo('Matabestias: + daño contra bestias', nc('matabestias', 5))}${campo('Contra el Marcado: + PdG', nc('contraMarcado', 5))}</div>
+          <div class="aa-fila">${campo('Golpe de gracia: + daño contra la mitad de la vida o menos', nc('golpeGracia', 5))}</div>
           <div class="aa-fila">${campo('Espalda a distancia: + PdG', ne('pdg'))}${campo('Espalda a distancia: + daño', ne('fijo'))}</div>
           ${chk('afinidad', 'Afinidad elemental: +1 al daño elemental de las flechas especiales')}
           <div class="aa-fila">${campo('Alcance con caída: −daño por casillero de más', `<select data-aa-c="caida">${[0, 1, 2, 3].map(v => `<option value="${v}" ${Math.round(n(d.caida)) === v ? 'selected' : ''}>${v ? '−' + v + ' de daño por casillero' : 'No'}</option>`).join('')}</select>`)}${campo('Apuntada firme: +PdG sin moverse este turno ni el anterior', nc('apuntadaFirme', 5))}</div>
@@ -494,7 +495,7 @@ const AsistenteItem = (() => {
         ${d.armaDeRango && !d.arco ? chk('cargada', 'Llega cargada: el primer disparo del turno es gratis si no disparó con ella el turno anterior') + chk('atraviesaEscudos', 'Atraviesa escudos: si lo paran con un escudo, el escudo se abolla (1 stack de Armadura rota)') + campo('Apuntada: +PdG si no se movió en el turno', `<input data-aa-c="apuntada" type="number" step="1" min="0" max="5" value="${n(d.apuntada) || 0}" style="max-width:110px">`) : ''}
         ${d.armaDeRango ? arcoCampos() : ''}
         <div class="aa-fila">${campo('Primer ataque del turno: No2 de menos', `<input data-aa-c="ahorroNitros" type="number" step="1" min="0" value="${n(d.ahorroNitros) || 0}" style="max-width:110px">`)}
-        ${campo('d20 de más en el crítico', `<input data-aa-c="critD20" type="number" step="1" min="0" value="${n(d.critD20) || 0}" style="max-width:110px">`)}</div></div>`;
+        ${campo('Dado cargado: d20 de más en el crítico', `<input data-aa-c="critD20" type="number" step="1" min="0" value="${n(d.critD20) || 0}" style="max-width:110px">`)}</div></div>`;
       // «Ignora Resistencia a crítico» se sacó (dueño, 2026-11-04: «reemplazar Ignora por Crítico frecuente, así lo mantenemos más simple»): solo aparece,
       // para poder ponerlo en 0, en un arma vieja que todavía lo tenga; lo nuevo va como Crítico frecuente.
       h += `<div class="aa-fila">${n(d.ignoraResistCrit) > 0 ? campo('Ignora Resistencia a crítico (ya no se usa)', `<input data-aa-c="ignoraResistCrit" type="number" step="1" min="0" value="${n(d.ignoraResistCrit) || 0}" style="max-width:110px">`,
@@ -888,7 +889,7 @@ const AsistenteItem = (() => {
 
   // «+2 PdG, +1 de daño» (el bono por la espalda de un arma).
   const espaldaTxt = es => es ? [n(es.pdg) ? `+${f(n(es.pdg))} PdG` : '', n(es.fijo) ? `+${f(n(es.fijo))} de daño` : '', n(es.critpot) ? `+${f(n(es.critpot))} Crítico potente` : ''].filter(Boolean).join(', ') : '';
-  const NUMERICOS = ['peso', 'danoFijo', 'danoAmplificado', 'ignoraResistCrit', 'perfora', 'apuntada', 'tensar', 'largoAlcance', 'emboscada', 'matabestias', 'contraMarcado', 'caida', 'apuntadaFirme', 'tiradorApoyo', 'remate', 'cargador', 'carcajExtra', 'contraCorre', 'matagente', 'matasobrenatural', 'arcoDuro', 'emboscadaPot', 'emboscadaPdg', 'ahorroNitros', 'critD20', 'precioCompra', 'ranuras', 'unidades', 'equipoEstadoHpTurno', 'durExtra', 'durPorPeso', 'lectura'];
+  const NUMERICOS = ['peso', 'danoFijo', 'danoAmplificado', 'ignoraResistCrit', 'perfora', 'apuntada', 'tensar', 'largoAlcance', 'emboscada', 'matabestias', 'contraMarcado', 'caida', 'apuntadaFirme', 'tiradorApoyo', 'remate', 'golpeGracia', 'cargador', 'carcajExtra', 'contraCorre', 'matagente', 'matasobrenatural', 'arcoDuro', 'emboscadaPot', 'emboscadaPdg', 'ahorroNitros', 'critD20', 'precioCompra', 'ranuras', 'unidades', 'equipoEstadoHpTurno', 'durExtra', 'durPorPeso', 'lectura'];
   function alEscribir(ev){
     if(!st) return;
     const t = ev.target, d = st.d;
@@ -999,7 +1000,7 @@ const AsistenteItem = (() => {
       if(d.armaDeRango && d.arco && d.sinTiroAlto) d.sinTiroAlto = true; else delete d.sinTiroAlto;
       if(d.armaDeRango && !d.arco && n(d.recarga) > 0) d.recarga = Math.min(5, Math.round(n(d.recarga))); else delete d.recarga;   // la Recarga: solo de rango, no arco
       // 🏹 Las mecánicas de arco (2026-10-11): solo en un arma de rango, y solo lo que tiene valor.
-      [['tensar', 5], ['largoAlcance', 2], ['emboscada', 3], ['matabestias', 5], ['contraMarcado', 5], ['caida', 3], ['apuntadaFirme', 5], ['tiradorApoyo', 3], ['remate', 3], ['cargador', 5], ['carcajExtra', 10], ['contraCorre', 3], ['lectura', 3], ['matagente', 5], ['matasobrenatural', 5], ['arcoDuro', 15], ['emboscadaPot', 3], ['emboscadaPdg', 3]].forEach(([k, max]) => { if(d.armaDeRango && n(d[k]) > 0) d[k] = Math.min(max, Math.round(n(d[k]))); else delete d[k]; });
+      [['tensar', 5], ['largoAlcance', 2], ['emboscada', 3], ['matabestias', 5], ['contraMarcado', 5], ['caida', 3], ['apuntadaFirme', 5], ['tiradorApoyo', 3], ['remate', 3], ['golpeGracia', 5], ['cargador', 5], ['carcajExtra', 10], ['contraCorre', 3], ['lectura', 3], ['matagente', 5], ['matasobrenatural', 5], ['arcoDuro', 15], ['emboscadaPot', 3], ['emboscadaPdg', 3]].forEach(([k, max]) => { if(d.armaDeRango && n(d[k]) > 0) d[k] = Math.min(max, Math.round(n(d[k]))); else delete d[k]; });
       ['afinidad', 'primerDisparo', 'puntaDiamante', 'remachadora', 'recuperable', 'enCuerda', 'encadenar', 'respiracion', 'racha', 'tiroAltoLimpio', 'abanico', 'minimaLarga'].forEach(k => { if(d.armaDeRango && d[k]) d[k] = true; else delete d[k]; });
       ['dobleCuerda', 'tiroRapido'].forEach(k => { if(d.armaDeRango && !d.arco && d[k]) d[k] = true; else delete d[k]; });   // solo con Recarga (ballestas)
       { const ed = d.espaldaDistancia || {}, eo = {}; ['pdg', 'fijo'].forEach(k => { if(n(ed[k]) > 0) eo[k] = Math.round(n(ed[k])); }); if(d.armaDeRango && Object.keys(eo).length) d.espaldaDistancia = eo; else delete d.espaldaDistancia; }
@@ -1019,7 +1020,7 @@ const AsistenteItem = (() => {
       else { delete d.orbe; delete d.orbeResguardo; delete d.orbeSalvaje; delete d.orbeCustodio; delete d.orbeAbsorcion; }
       delete d.efectosGolpe; delete d.tipoDado; delete d.danoFijo; delete d.danoAmplificado; delete d.armaDeRango; delete d.espalda; delete d.ignoraResistCrit; delete d.sinParry; delete d.oporGratis; delete d.ahorroNitros; delete d.critD20; delete d.arco; delete d.ideal; delete d.tiroAlto; delete d.sinTiroAlto;
       ['tensar', 'largoAlcance', 'emboscada', 'matabestias', 'contraMarcado', 'espaldaDistancia', 'afinidad', 'caida', 'apuntadaFirme', 'tiradorApoyo', 'remate', 'primerDisparo', 'puntaDiamante', 'remachadora', 'recuperable', 'cargador', 'carcajExtra', 'dobleCuerda', 'tiroRapido',
-       'enCuerda', 'encadenar', 'respiracion', 'racha', 'lectura', 'tiroAltoLimpio', 'contraCorre', 'abanico', 'matagente', 'matasobrenatural', 'arcoDuro', 'minimaLarga', 'emboscadaPot', 'emboscadaPdg'].forEach(k => delete d[k]);
+       'enCuerda', 'encadenar', 'respiracion', 'racha', 'lectura', 'tiroAltoLimpio', 'contraCorre', 'abanico', 'matagente', 'matasobrenatural', 'arcoDuro', 'minimaLarga', 'emboscadaPot', 'emboscadaPdg', 'golpeGracia'].forEach(k => delete d[k]);
     }
     // Durabilidad: solo se guarda si no es la de siempre (6 por Peso) y el ítem la tiene.
     // Una pieza vieja con durPorPeso: se pasa a Resistente / Frágil conservando su durabilidad.
@@ -1052,7 +1053,7 @@ const AsistenteItem = (() => {
   const CONTROLADOS = ['consumoAMano', 'especial', 'orbe', 'antebrazo', 'orbeResguardo', 'orbeSalvaje', 'orbeCustodio', 'orbeAbsorcion', 'tipoDado', 'danoFijo', 'danoAmplificado', 'armaDeRango', 'espalda', 'efectosGolpe',
     'ignoraResistCrit', 'sinParry', 'oporGratis', 'ahorroNitros', 'critD20', 'arco', 'ideal', 'tiroAlto', 'sinTiroAlto', 'recarga', 'perfora', 'apuntada', 'cargada', 'atraviesaEscudos', 'durExtra', 'durPorPeso',
     'tensar', 'largoAlcance', 'emboscada', 'matabestias', 'contraMarcado', 'espaldaDistancia', 'afinidad',
-    'caida', 'apuntadaFirme', 'tiradorApoyo', 'remate', 'primerDisparo', 'puntaDiamante', 'remachadora', 'recuperable', 'cargador', 'carcajExtra', 'dobleCuerda', 'tiroRapido',
+    'caida', 'apuntadaFirme', 'tiradorApoyo', 'remate', 'golpeGracia', 'primerDisparo', 'puntaDiamante', 'remachadora', 'recuperable', 'cargador', 'carcajExtra', 'dobleCuerda', 'tiroRapido',
     'enCuerda', 'encadenar', 'respiracion', 'racha', 'lectura', 'tiroAltoLimpio', 'contraCorre', 'abanico', 'matagente', 'matasobrenatural', 'arcoDuro', 'minimaLarga', 'emboscadaPot', 'emboscadaPdg'];
   function fusionar(base, d){
     const o = {...(base || {}), ...(d || {})};

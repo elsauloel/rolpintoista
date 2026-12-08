@@ -195,7 +195,7 @@ const ItemCorto = (() => {
     if(it.armaDeRango && it.ideal && it.ideal.donde) p.push(Combatiente.idealTxt(it.ideal));
     if(Combatiente.arcoRasgosTxt) p.push(...Combatiente.arcoRasgosTxt(it));   // las mecánicas de arco (2026-10-11)
     if(num(it.ahorroNitros)) p.push(`Primer ataque −${num(it.ahorroNitros)} No2`);
-    if(num(it.critD20)) p.push(`+${num(it.critD20)} d20 en el crítico`);
+    if(num(it.critD20)) p.push(`Dado cargado: +${num(it.critD20)} d20 en el crítico (vale el mejor)`);   // el nombre (dueño, 2026-12-08)
     const dx = Math.round(num(it.durExtra));
     if(dx > 0 || num(it.durPorPeso) > 3) p.push(`Resistente${dx > 0 ? ' ×' + dx : ''} (durabilidad ${durMax(it)})`);
     else if(dx < 0 || (num(it.durPorPeso) > 0 && num(it.durPorPeso) < 3)) p.push(`Frágil${dx < 0 ? ' ×' + (-dx) : ''} (durabilidad ${durMax(it)})`);

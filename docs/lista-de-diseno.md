@@ -153,6 +153,9 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     ventanita, ofrecer elegir una de la bolsa (una por rol) o armarla de cero; dueño: no usar la palabra «modelo» («algo como elegir de la bolsa»). Se
     diseña **de a una**, en este orden: Warrior, Tanque, Asalto ligero, Shooter, Mago, Support, Debuffer. Pendiente: el arma a distancia (Shooter) y si
     se guarda una por rol o una sola.
+    - ✅ **🗡 Warrior: Lobo de guerra** (dueño, 2026-12-08: «el lobo está bien»): F/C/D/A 7, el Especial de quien lo invoca, 35 de vida.
+      Colmillos 1d8 de peso 1 (cuerpo a cuerpo). Los 6 puntos: peso 1 (2), Defensa +2 (2), Res. a crítico Tipo 6: 1 (1), Def. especial +1 (1).
+      Pasiva Golpe fuerte (+1 al daño: 1d8 + 8); habilidad Golpe brutal (3 SP, del Warrior).
   - 🎲 **Creep al azar** (dueño, 2026-12-07: «invocar un creep random del pool de nivel 1»): una habilidad nueva. Sale un creep de **nivel 1 al azar de
     toda la bolsa** (comun/creeps-base.js) y aparece con **sus stats, su equipo y sus habilidades, pero con el Especial del summoner**; jugar su turno,
     1 No2 del summoner; mantenerlo, 1 SP al empezar su turno (como la Wallnut). Si sale uno que ya está en juego, el nuevo sale como copia.

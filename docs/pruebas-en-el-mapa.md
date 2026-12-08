@@ -29,7 +29,7 @@ creep quedó el estado con 2 turnos y `sinCura`. **Falta:**
 - [x] Con la Honda de tiento, J1 (Rango 6, Fuerza 6): alcance 6 al apuntar (antes, 3) y el duelo «descuenta 3 No2». Visto (2026-12-08).
 - [ ] La honda volvió a costar como cualquier arma de Tipo 10 (dueño, 2026-12-08): el primer tiro descuenta 5 No2, el segundo 10.
 - [x] La honda no pega de cerca (dueño, 2026-12-08): al apuntar, brillan solo los que están a 3 o más; uno a 1 o 2 pregunta «Muy cerca para la honda» (Tirar igual / Elegir otro). Visto con J1 a 2 del Hachero (2026-12-08): el Hachero no brilla, los de 3 a 6 sí, y al elegirlo sale el aviso.
-- [ ] Probar también con un creep con honda y que el arco siga igual (y ahora también pregunte si se lo elige pegado).
+- [x] Con un creep con honda y con el arco (2026-12-08): el Tirador con la Honda de tiento, a 2 de J2: J2 no brilla («de 3 a 8 casilleros») y al elegirlo sale «Muy cerca para la honda». J1 con el Arco de rama, pegado al Hachero: «de 2 a 10» y al elegirlo sale «Muy cerca para el arco» (antes ese aviso no salía).
 - [ ] Falta ver el segundo tiro del turno (6 No2) y el tercero (9).
 - [ ] «Blanco en movimiento» (Honda del baqueano, Arco de liebrero): el cartel 🏷 sobre el rival que se movió 3 o más en su último turno.
 - [ ] Derribar / Pajaritos / Demora de las hondas, al pegar.

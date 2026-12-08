@@ -37,9 +37,9 @@ const Transformacion = (() => {
     forma: {clave: 'transformacion', puntos: PUNTOS, icono: '🐺', titulo: 'Tu forma transformada', nombreEtq: 'Nombre de la forma', ph: 'Ej.: Lobo de las sombras',
       armaEtq: 'Tu arma natural', de: 'de la forma', pasSub: 'cualquiera; mientras estés transformado', si: 'Guardar la forma',
       nota: p => `Transformado tenés Fuerza, Constitución, Destreza y Agilidad 9 y conservás tu Especial. Peleás con tu arma y tu armadura naturales (lo de tu equipo que no es arma ni armadura sigue valiendo). Primero elegí el tipo de arma; después repartí ${p} puntos.`},
-    creep: {clave: 'creepInvocado', puntos: 6, icono: '🐾', titulo: 'Tu creep', nombreEtq: 'Nombre del creep', ph: 'Ej.: Sapo guardián',
-      armaEtq: 'Su arma natural', de: 'del creep', pasSub: 'cualquiera', si: 'Guardar el creep',
-      nota: p => `Tu creep tiene Fuerza, Constitución, Destreza y Agilidad 7 y usa tu Especial; su vida es la que da su Constitución 7. Pelea con su arma y su armadura naturales. Primero elegí el tipo de arma; después repartí ${p} puntos.`}};
+    creep: {clave: 'creepInvocado', puntos: 6, icono: '🐾', titulo: 'Tu invocación', nombreEtq: 'Nombre de la invocación', ph: 'Ej.: Sapo guardián',
+      armaEtq: 'Su arma natural', de: 'de la invocación', pasSub: 'cualquiera', si: 'Guardar la invocación',
+      nota: p => `Tu invocación tiene Fuerza, Constitución, Destreza y Agilidad 7 y usa tu Especial; su vida es la que da su Constitución 7. Pelea con su arma y su armadura naturales. Primero elegí el tipo de arma; después repartí ${p} puntos.`}};
   const cualDe = o => CUAL[(o && o.cual) || 'forma'] || CUAL.forma;
   const guardada = (S, c) => S && S.meta && S.meta[(c || CUAL.forma).clave];
   const guardar = (S, f, c) => { S.meta = S.meta && typeof S.meta === 'object' ? S.meta : {}; S.meta[(c || CUAL.forma).clave] = f; return f; };
@@ -320,28 +320,28 @@ const Transformacion = (() => {
     const armadura = arm.length ? [{nombre: 'Armadura natural', natural: true, regenHp: 0, compras: 1, mods: arm,
       detalle: `Su armadura natural: ${[f.defEsp ? `Def. especial +${f.defEsp}` : '', f.resEsp ? `Res. especial +${f.resEsp}` : ''].filter(Boolean).join(' · ')}.`}] : [];
     const spDe = h => { const v = Number(String(h.costo ?? '').trim()); return Number.isFinite(v) && v > 0 ? v : 0; };
-    return {no2Invocador: 1, mantenerSp: 1, deFormaCreep: true, nombre: f.nombre || 'Creep', color: '#7A6BB0',
+    return {no2Invocador: 1, mantenerSp: 1, deFormaCreep: true, nombre: f.nombre || 'Invocación', color: '#7A6BB0',
       fue: ATRIB_CREEP, con: ATRIB_CREEP, des: ATRIB_CREEP, agl: ATRIB_CREEP, defensa: f.def, crit: f.crit.slice(),
       equipo: [{nombre: f.armaNombre, natural: true, tipoItem: 'arma_1m', tipoDado: f.tipoDado, peso: f.peso, danoFijo: 0, danoAmplificado: 0, mods: [], efectosGolpe: [],
         equipado: true, invocada: true, detalle: `Su arma natural: ${dadosArma(f)}d${f.tipoDado}.`}],
       pasivas: [...armadura, ...f.pasivas.map(x => ({...JSON.parse(JSON.stringify(x)), compras: 1}))],
       habilidades: f.habilidades.map(x => { const h = JSON.parse(JSON.stringify(x)), sp = spDe(h); return {...h, cdActual: 0, ...(sp ? {spInvocador: sp} : {})}; }),
-      estados: [], notas: `Del Summoner (Invocar Creep): ${resumen(f)}. Usa el Especial de quien lo invocó; su vida es la que da su Constitución 7.`};
+      estados: [], notas: `Del Summoner (Invocación): ${resumen(f)}. Usa el Especial de quien lo invocó; su vida es la que da su Constitución 7.`};
   }
   /* Antes de cobrar (FichaAcciones.ejecutarHabilidad, `it.invocaForma`): sin creep armado → se arma primero; con creep → invocarlo o editarlo.
      → 'invocar' (sigue: cobra e invoca) o null. */
   async function antesDeInvocar(S, it, ui){
     const elegir = ui.elegir || ((t, op) => Confirmar.elegir(t, op));
     if(!creep(S)){
-      const f = await (ui.editarForma || editar)(S, {cual: 'creep', si: 'Guardar e invocarlo', ui});
+      const f = await (ui.editarForma || editar)(S, {cual: 'creep', si: 'Guardar e invocarla', ui});
       if(!f) return null;
       ui.cambio(['meta']);
       return 'invocar';
     }
-    const op = await elegir(`Tu creep: ${creep(S).nombre ? creep(S).nombre + ' · ' : ''}${resumen(creep(S))}`, {titulo: it.nombre, icono: '🐾', no: 'Cancelar', opciones: [
-      {valor: 'invocar', texto: '🐾 Invocarlo', detalle: `${it.costo || 0} SP${it.nitrosCosto ? ` y ${it.nitrosCosto} No2` : ''}`},
-      {valor: 'editar', texto: '✏ Editar mi creep', detalle: 'El arma natural, los 6 puntos, la pasiva y la habilidad (no cuesta nada)'}]});
-    if(op === 'editar'){ const f = await (ui.editarForma || editar)(S, {cual: 'creep', ui}); if(f){ ui.cambio(['meta']); ui.toast('🐾 Tu creep quedó guardado'); } return null; }
+    const op = await elegir(`Tu invocación: ${creep(S).nombre ? creep(S).nombre + ' · ' : ''}${resumen(creep(S))}`, {titulo: it.nombre, icono: '🐾', no: 'Cancelar', opciones: [
+      {valor: 'invocar', texto: '🐾 Invocarla', detalle: `${it.costo || 0} SP${it.nitrosCosto ? ` y ${it.nitrosCosto} No2` : ''}`},
+      {valor: 'editar', texto: '✏ Editar mi invocación', detalle: 'El arma natural, los 6 puntos, la pasiva y la habilidad (no cuesta nada)'}]});
+    if(op === 'editar'){ const f = await (ui.editarForma || editar)(S, {cual: 'creep', ui}); if(f){ ui.cambio(['meta']); ui.toast('🐾 Tu invocación quedó guardada'); } return null; }
     return op === 'invocar' ? 'invocar' : null;
   }
 

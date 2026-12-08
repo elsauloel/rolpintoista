@@ -135,7 +135,7 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     Bendecido. **Dura una ronda**: se va solo al empezar el próximo turno del summoner, en él y en sus invocaciones. **Programado** (2026-12-07): el
     estado «Frenesí» (comun/estados-presets.js, `frenesi`), la habilidad lo copia a las invocaciones (`efectoInvocaciones`, comun/ficha-acciones.js) y
     el inicio del turno del summoner lo saca (comun/ficha-mantenimiento.js).
-  - 🐾 **Invocar Creep** — **✅ programado (2026-12-08)**. Dueño: «la vida es la que da la Constitución, el costo de invocarlo es 5 SP», y
+  - 🐾 **Invocación** (antes «Invocar Creep»; el nombre, dueño 2026-12-08) — **✅ programado (2026-12-08)**. Dueño: «la vida es la que da la Constitución, el costo de invocarlo es 5 SP», y
     «un nitro, moverlas o usarlas; un SP, mantenerlas; todas las invocaciones, incluida esta» (se pensó en cobrar 1 SP + 1 No2 por turno a todas y
     el dueño lo descartó: queda como estaba). El creep del diagrama: **F 7 · C 7 · D 7 · A 7**, el Especial del summoner, su vida la de la C 7 (35).
     **Se arma una vez** (la misma ventanita de la Transformación, `Transformacion.editar(S, {cual: 'creep'})`, guardado en `S.meta.creepInvocado`):

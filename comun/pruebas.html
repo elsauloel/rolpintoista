@@ -85,8 +85,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
-<script src="transformacion.js?v=20261208ic"></script>
-<script src="ficha-acciones.js?v=20261208ic"></script>
+<script src="transformacion.js?v=20261208inv2"></script>
+<script src="ficha-acciones.js?v=20261208inv2"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=fren1"></script>
 <script src="estado-preguntas.js"></script>
@@ -131,7 +131,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261205dado"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261202copias"></script>
-<script src="skills-clase.js?v=20261208ic"></script>
+<script src="skills-clase.js?v=20261208inv2"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -4665,9 +4665,9 @@ prueba('sin No2 avisa y no hace nada; "Realizar de cualquier modo" lo hace igual
 grupo('Consumir');
 const uiConsumo = (S, reg, trampaOk) => ({...uiPrueba(reg), fijarHp: v => FichaAcciones.fijarHp(S, v), efecto: it => FichaAcciones.efectoDeConsumo(S, it, estadosPresetFicha(), t => reg.push(t)),
   tirarExtra: it => reg.push('tira ' + it.nombre), colocarTrampa: async () => trampaOk});
-prueba('🐾 Invocar Creep (Summoner, 2026-12-08): se arma una vez (6 puntos, pasiva y habilidad), F/C/D/A 7 y la vida de su C, 5 SP, 1 No2 por turno y 1 SP de mantenimiento; dormido, se rearma con lo editado', async () => {
+prueba('🐾 Invocación (antes «Invocar Creep», Summoner, 2026-12-08): se arma una vez (6 puntos, pasiva y habilidad), F/C/D/A 7 y la vida de su C, 5 SP, 1 No2 por turno y 1 SP de mantenimiento; dormido, se rearma con lo editado', async () => {
   const hab = CLASES_SKILLS.find(k => k.id === 'summoner').habilidades.find(h => h.id === 'summoner-invocar-creep');
-  igual([hab.costo, hab.nitrosCosto, hab.invocaForma, hab.automatizada !== false], ['5', 1, true, true]);
+  igual([hab.nombre, hab.costo, hab.nitrosCosto, hab.invocaForma, hab.automatizada !== false], ['Invocación', '5', 1, true, true]);
   const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
   S.nitros = 10; S.spGastado = -20;   // (de sobra: el personaje en blanco tiene poco SP) S.efectos = []; S.invocaciones = [];
   S.habilidades = [{...structuredClone(hab), id: 'ic'}];

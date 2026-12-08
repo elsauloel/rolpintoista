@@ -1838,7 +1838,7 @@ const FichaAcciones = (() => {
     if(!f) return null;
     const ya = lista.find(i => i && !i.copiaDe && i.deFormaCreep && i.deHabClase === clase);
     if(ya && ya.activa !== false && !ya.desinvocada) return ya;
-    const nueva = InvCalculo.plantillaDeHab(S, {id: h.id, habClaseId: clase, nombre: f.nombre || 'Creep', invocaPlantilla: Transformacion.plantillaCreep(f)});
+    const nueva = InvCalculo.plantillaDeHab(S, {id: h.id, habClaseId: clase, nombre: f.nombre || 'Invocación', invocaPlantilla: Transformacion.plantillaCreep(f)});
     if(ya){ lista.splice(lista.indexOf(nueva), 1); nueva.id = ya.id; lista[lista.indexOf(ya)] = nueva; }
     return nueva;
   }

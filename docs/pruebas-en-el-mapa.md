@@ -25,6 +25,11 @@ creep quedó el estado con 2 turnos y `sinCura`. **Falta:**
   apretarlo ahí no hacía nada (pasó desde la pantalla del GM). Ahora, hasta que termina el daño, dice «⏳ Se aplica cuando termine de aplicarse el
   daño…». Ver que el botón aparezca después y que ande al primer clic.
 
+## 🏷 Aviso de bono al elegir a quién atacar (2026-12-08)
+- [x] Con la Ballesta del matarife (Leña al caído) y el Hachero al 40 %: al tocar Atacar, el Hachero muestra un cartel dorado que late
+  «🏷 Leña al caído» y el aviso dice «🏷 con bono: Warrior · Hachero (leña al caído)». Los demás, sin cartel. Visto en el mapa.
+- [ ] Falta verlo con Tiro al vuelo contra algo que vuela (la Avispa o el Murciélago). Por ahora solo armas a distancia (arcos y ballestas).
+
 ## 🏹 Los arcos Buenos y Tiro al vuelo (2026-12-08) — falta con clics
 - [ ] **Tiro al vuelo** (arcos de rama, bañado, víbora, cazador de pájaros, cuerno, largo de cazador, halconero): +PdG contra un token que vuela o
   levita (la Avispa o el Murciélago de la bolsa), y que contra uno que no vuela no aparezca.

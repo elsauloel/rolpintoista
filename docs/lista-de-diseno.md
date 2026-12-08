@@ -148,6 +148,11 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     arma natural (tipo y peso) y **6 puntos** de armamento natural con los mismos costos, **una pasiva** (catálogo o a mano) y **una habilidad de
     cualquier clase** (su SP lo paga el summoner). Cuesta **5 SP y 1 No2**; jugar su turno 1 No2 y mantenerlo 1 SP, como las otras. Si está dormido,
     se rearma con lo editado; si ya está en juego, sale una copia, como las otras. Probado en el mapa (Sapo guardián).
+    **La Resistencia especial ya no se compra con puntos** (dueño, 2026-12-08: «se la va a dar la Constitución como cualquier otra»; vale también
+    para la Transformación; ✅ programado). **🎒 La bolsa de invocaciones** (en diseño, 2026-12-08): al usar Invocación por primera vez, antes de la
+    ventanita, ofrecer elegir una de la bolsa (una por rol) o armarla de cero; dueño: no usar la palabra «modelo» («algo como elegir de la bolsa»). Se
+    diseña **de a una**, en este orden: Warrior, Tanque, Asalto ligero, Shooter, Mago, Support, Debuffer. Pendiente: el arma a distancia (Shooter) y si
+    se guarda una por rol o una sola.
   - 🎲 **Creep al azar** (dueño, 2026-12-07: «invocar un creep random del pool de nivel 1»): una habilidad nueva. Sale un creep de **nivel 1 al azar de
     toda la bolsa** (comun/creeps-base.js) y aparece con **sus stats, su equipo y sus habilidades, pero con el Especial del summoner**; jugar su turno,
     1 No2 del summoner; mantenerlo, 1 SP al empezar su turno (como la Wallnut). Si sale uno que ya está en juego, el nuevo sale como copia.

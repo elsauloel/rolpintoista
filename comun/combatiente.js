@@ -1347,13 +1347,14 @@ const Combatiente = (() => {
   const municionDe = arma => esArco(arma) ? 'flecha' : recargaDe(arma) ? 'virote' : '';
   const esVirote = it => !!(it && it.flecha && it.flecha.virote);
   const sirveLaMunicion = (arma, it) => { const m = municionDe(arma); return !!m && !!(it && it.flecha) && (m === 'virote') === esVirote(it); };
-  /* Lo que cuesta el disparo h+1 del turno (h = los ya hechos) con Recarga N: N × (h + 1). Doble cuerda (2026-10-11): el segundo cuesta como el
-     primero (N, N, 3N…). Tiro rápido (2026-10-11): cada disparo más suma 1, no N (N, N+1, N+2…). */
+  /* Lo que cuesta el disparo h+1 del turno (h = los ya hechos) con Recarga N: N × (h + 1). Doble cuerda (2026-10-11; corregida por el dueño el
+     2026-12-08: «2, 2, 4, 6, 8»): el segundo cuesta como el primero y desde ahí sube de a N (N, N, 2N, 3N…). Tiro rápido (2026-10-11): cada
+     disparo más suma 1, no N (N, N+1, N+2…). */
   function recargaCosto(arma, h){
     const rc = recargaDe(arma); if(!rc) return 0;
     const k = Math.max(0, Math.round(n(h))), r = x => arma[x];
     if(r('tiroRapido')) return rc + k;
-    if(r('dobleCuerda') && k === 1) return rc;
+    if(r('dobleCuerda')) return rc * Math.max(1, k);
     return rc * (k + 1);
   }
   const recargaTxt = (r, arma) => `Recarga ${r}${RECARGA_NOMBRE[r] ? ` (${RECARGA_NOMBRE[r]})` : ''}${arma && (arma.tiroRapido || arma.dobleCuerda) ? (arma.tiroRapido ? ', tiro rápido' : ', doble cuerda') : ''}: ${[0, 1, 2].map(k => arma && recargaDe(arma) === r ? recargaCosto(arma, k) : (k + 1) * r).join(', ')}… No2`;

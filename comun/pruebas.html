@@ -52,7 +52,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
-<script src="combatiente.js?v=20261208o"></script>
+<script src="combatiente.js?v=20261208dc"></script>
 <script src="creep-calculo.js?v=20261204feerico"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261205dado"></script>
@@ -2992,7 +2992,7 @@ prueba('las mecánicas de ballesta: doble cuerda, tiro rápido, caída, carcaj i
     Combatiente.caidaDano(caida, 7, 5), Combatiente.caidaDano(caida, 5, 5), Combatiente.alcanceMaximo(caida, 5),
     [at.caida, at.primerDisparo, at.puntaDiamante, at.remachadora, at.recuperable, at.cargador, at.apuntadaFirme], Combatiente.ataqueDeArma(doble).dobleCuerda,
     FichaEquipo.capCarcaj(FichaEquipo.carcajDe(S), S), FichaEquipo.capCarcaj(FichaEquipo.carcajDe(S)), Combatiente.arcoRasgosTxt(doble), Combatiente.arcoRasgosTxt(bal({caida: 2}))],
-    [[2, 4, 6], [2, 2, 6], [2, 3, 4], 2, 2, 2, {extra: 2, fijo: -4}, null, 9,
+    [[2, 4, 6], [2, 2, 4], [2, 3, 4], 2, 2, 2, {extra: 2, fijo: -4}, null, 9,
      [2, true, true, true, true, 2, 3], undefined, 13, 10, ['Doble cuerda'], ['Alcance con caída: −2 de daño por casillero de más']]);
 });
 prueba('el carcaj: ya no viene con el arco (2026-11-20, P250: se compra aparte), guarda las flechas especiales y las gasta; una flecha no se «consume» (2026-10-09)', () => {

@@ -60,7 +60,7 @@ const Glosario = (() => {
     {titulo: 'Virote recuperable', re: 'Virote recuperable', texto: 'Virote recuperable: con esta ballesta, un virote especial que erra no se rompe contra un obstáculo: queda en el piso para levantarlo.'},
     {titulo: 'Cargador', re: 'Cargador \\d', texto: 'Cargador N: los N primeros virotes especiales que disparás en el combate no cobran su No2 de más.'},
     {titulo: 'Carcaj integrado', re: 'Carcaj integrado', texto: 'Carcaj integrado +N: mientras está equipada, tu carcaj guarda N virotes o flechas especiales más.'},
-    {titulo: 'Doble cuerda', re: 'Doble cuerda', texto: 'Doble cuerda: el segundo disparo del turno cuesta como el primero (con Recarga 2: 2, 2, 6…).'},
+    {titulo: 'Doble cuerda', re: 'Doble cuerda', texto: 'Doble cuerda: el segundo disparo del turno cuesta como el primero y después sube de a uno (con Recarga 2: 2, 2, 4, 6, 8…).'},
     {titulo: 'Tiro rápido', re: 'Tiro rápido', texto: 'Tiro rápido: cada disparo más del turno cuesta 1 No2 más que el anterior, no la Recarga entera (con Recarga 2: 2, 3, 4…).'},
     {titulo: 'Tiro alto', re: 'Tiro alto', texto: 'Tiro alto: dispara por encima de los tokens que tapan la línea (no de los Sólidos), con el objetivo a 4 casilleros o más y PdG −2 en ese disparo. Lo tienen todos los arcos. ⚙ El mapa lo ofrece solo.'},
     {titulo: 'Sin tiro alto', re: 'Sin tiro alto', texto: 'Sin tiro alto: a diferencia del resto de los arcos, este no puede tirar por encima de los tokens que tapan la línea.'},

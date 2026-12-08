@@ -4072,6 +4072,9 @@ const Duelo = (() => {
         let acc;
         if(ef.aplicar === 'pedido' || ef.aplicar === 'pedido-gm' || ef.aplicar === 'pedido-mapa' || ef.aplicar === 'pedido-lados' || ef.aplicar === 'en-curso') acc = `<div class="duelo-nota">Aplicando sobre ${_esc(spec && spec.nombre === 'Desafiante' ? d.atacante.nombre : d.defensor.nombre)}…</div>`;
         else if(!puedeAtq) acc = `<div class="duelo-nota">esperando que ${_esc(d.atacante.nombre)} lo aplique…</div>`;
+        // ⏳ Mientras el daño no termina de aplicarse (fase 'dano'), el pedido no entra (marcarEfecto solo lo toma en 'efectos'): antes el botón
+        // ya estaba y apretarlo no hacía nada (2026-12-08, prueba del Mordisco del Murciélago desde la pantalla del GM). Ahora espera al daño.
+        else if(d.fase !== 'efectos') acc = `<div class="duelo-nota">⏳ Se aplica cuando termine de aplicarse el daño…</div>`;
         else if(spec){
           // Los stacks de más que suma quien atacó (Guantes del envenenador, 2026-10-05): el botón ya dice cuántos van a llegar.
           let extra = 0;

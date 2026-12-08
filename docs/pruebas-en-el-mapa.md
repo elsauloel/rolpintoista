@@ -21,6 +21,10 @@ creep quedó el estado con 2 turnos y `sinCura`. **Falta:**
 - [ ] Invocarlo de verdad desde la bolsa (🎒) en lugar de cambiarle el arma a otra invocación, y ver una cura rebotar mientras dura.
 - [ ] Un golpe que la Defensa para entero: que no ofrezca la Herida sombría.
 
+- [ ] **Arreglado sin ver (2026-12-08):** el botón «Aplicar …» de los efectos del golpe aparecía mientras el daño todavía se estaba aplicando, y
+  apretarlo ahí no hacía nada (pasó desde la pantalla del GM). Ahora, hasta que termina el daño, dice «⏳ Se aplica cuando termine de aplicarse el
+  daño…». Ver que el botón aparezca después y que ande al primer clic.
+
 ## 🎯 Las ballestas Buenas (2026-12-08) — lo que falta con clics
 
 Probado con clics («Prueba · General», Jugador 1): la Ballesta del matarife contra el Warrior · Hachero al 40% de vida → el duelo dice «golpe de

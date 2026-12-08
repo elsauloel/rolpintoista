@@ -392,7 +392,10 @@ setInterval(() => {
     if(!soyGM && !(typeof bnManejo === 'function' && bnManejo(ficha))) return;
     temporalesBorrando.add(id);
     const nombre = nombreDe(t), ref = coleccionTokens().doc(id);
-    fbDb.runTransaction(async tx => { const d = await tx.get(ref); if(!d.exists) return false; tx.delete(ref); return true; }).then(async borre => {
+    // 🧪 La abeja que explota con su vida (js/158): primero se hincha, se agrieta y estalla; recién ahí se va el token y arranca el duelo.
+    const acido = ahora === 'muerta' && r.explota && r.explota.modo === 'vida' && typeof acidoFxPublicar === 'function';
+    if(acido) acidoFxPublicar(t, id);
+    new Promise(ok => setTimeout(ok, acido ? acidoEstallaMs() : 0)).then(() => fbDb.runTransaction(async tx => { const d = await tx.get(ref); if(!d.exists) return false; tx.delete(ref); return true; })).then(async borre => {
       if(borre && ahora === 'muerta' && r.explota) elementalExplotar(t, r.explota, ficha);   // 💥 el elemental del Summoner explota al morir (2026-12-07)
       if(borre) mesaLinea(ahora === 'muerta' ? `💀 ${nombre} desaparece: murió` : r.desinvocada ? `💤 ${nombre} se va: la desinvocó su invocador` : r.temporal ? `👁 ${nombre} se desvanece: cumplió sus turnos`
         : `✨ ${nombre} desaparece: se terminaron sus turnos`, 'recordatorio');
@@ -488,7 +491,10 @@ async function turnosAgotadosPreguntar(t, ficha, invId){   // → true si decidi
     return true;
   });
   if(!ok){ toast(`No se pudo cambiar a ${nom}`); return false; }
-  if(op === 'explota') elementalExplotar(t, rEx, ficha);
+  if(op === 'explota'){
+    if(rEx && rEx.modo === 'vida' && typeof acidoFxPublicar === 'function'){ acidoFxPublicar(t, ([...tokens.entries()].find(([, x]) => x && x.fichaId === t.fichaId) || [''])[0]); setTimeout(() => elementalExplotar(t, rEx, ficha), acidoEstallaMs()); }   // 🧪 (js/158)
+    else elementalExplotar(t, rEx, ficha);
+  }
   if(op === 'sumar') mesaLinea(`⏳ ${nom}: +${n} turno${n === 1 ? '' : 's'} de invocación`, 'recordatorio');
   else if(op === 'mano') mesaLinea(`✋ ${nom}: se le agotaron los turnos, se resuelve a mano`, 'recordatorio');
   return true;   // (borrar: lo anuncia el vigilante de arriba al sacar el token)

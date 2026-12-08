@@ -1119,6 +1119,7 @@ function dibujarLienzo(){
   if(typeof dibujarTuneles === 'function' && dibujarTuneles(z)) animando = true;   // 🕳 la estela del túnel, que aparece y se va de a una casilla (js/46)
   if(typeof dibujarPozos === 'function') dibujarPozos(z);   // 🕳 el pozo de los que están bajo tierra (js/46)
   if(typeof zonasSeVanDibujar === 'function' && zonasSeVanDibujar(z)) animando = true;   // 💨 las zonas que se van (líquidos, fuego, lava, hielo, comunes; js/149)
+  if(typeof acidoFxDibujar === 'function' && acidoFxDibujar(z, 'piso')) animando = true;   // 🧪 el charco de ácido, debajo de los tokens (js/158)
   if(typeof nubesFantasmaDibujar === 'function' && nubesFantasmaDibujar(z, false)) animando = true;   // ☁ las nubes que se van disipando, debajo de los tokens (js/91)
   // Tokens.
   disposicion = calcularDisposicion();
@@ -1168,6 +1169,7 @@ function dibujarLienzo(){
     if(tokenTitila(t)){ if(Math.floor(performance.now() / 260) % 2) ctx.globalAlpha *= 0.2; animando = true; }
     if(typeof resuFxAlfa === 'function'){ const ra = resuFxAlfa(d.id); if(ra < 1){ ctx.globalAlpha *= ra; animando = true; } }   // 🔥 el Fénix lo consume y lo devuelve (js/125)
     if(typeof reveladoFxAlfa === 'function'){ const ra = reveladoFxAlfa(d.id); if(ra < 1){ ctx.globalAlpha *= ra; animando = true; } }   // 🥷 aparece al revelarse (js/145)
+    if(typeof acidoFxAlfa === 'function' && acidoFxAlfa(d.id) < 1){ ctx.globalAlpha = 0; animando = true; }   // 🧪 lo reemplaza el blob de ácido (js/158)
 
     trazarPuntos(verticesHex(x + 2 / z, y + 3 / z, rad));
     ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill();
@@ -1269,7 +1271,7 @@ function dibujarLienzo(){
     const bordeV = rad * SQ3 / 2;
     let debajo = y + bordeV + 3 / z;
     // 🫧😱💤 Los íconos de los estados en los vértices del token (js/88, 2026-11-01; agrupados o de lejos, P350): se anotan acá y se pintan después de todos los tokens; si ocupan abajo, las barras bajan.
-    if(typeof iconosEstadosDibujar === 'function' && (est || (modoMapa === 'combate' && tokenSinArma(t)))){   // (✋ nada en la mano también va en la ronda)
+    if(typeof iconosEstadosDibujar === 'function' && (est || (modoMapa === 'combate' && tokenSinArma(t))) && !(typeof acidoFxAlfa === 'function' && acidoFxAlfa(d.id) < 1)){   // (🧪 sin íconos mientras lo reemplaza el blob, js/158)   // (✋ nada en la mano también va en la ronda)
       const ie = iconosEstadosDibujar(d.id, t, est || {estados: []}, x, y, rad, z);
       if(ie.animando) animando = true;
       if(ie.abajo > 0) debajo += ie.abajo;
@@ -1563,6 +1565,7 @@ function dibujarLienzo(){
   if(typeof teleFxDibujar === 'function' && teleFxDibujar(z)) animando = true;   // 🔮 el haz de la Telekinesis y el arrebato (js/147)   // ✨ la Lanza arcana (js/120, 2026-11-19)
   if(typeof dibujarEfectosCambio === 'function' && dibujarEfectosCambio(z)) animando = true;   // 🔄 Cambiar de lugar (js/107)   // 🪝 la cadena y el gancho de Arrastrar (js/96)
   if(typeof dibujarEfectosExplosion === 'function' && dibujarEfectosExplosion()) animando = true;
+  if(typeof acidoFxDibujar === 'function' && acidoFxDibujar(z, 'aire')) animando = true;   // 🧪 el blob, las grietas y el estallido (js/158)
   if(typeof cepoDibujar === 'function' && cepoDibujar(z)) animando = true;   // 🪤 el cepo que sale del suelo y se cierra (js/157)
   if(typeof dibujarEfectosRuleta === 'function' && dibujarEfectosRuleta()) animando = true;
   if(typeof armasTitilan === 'function' && armasTitilan()) animando = true;

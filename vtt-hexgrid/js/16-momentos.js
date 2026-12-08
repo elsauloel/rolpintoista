@@ -167,6 +167,7 @@ function momentoRecibido(id, d){
   if(d.tipo === 'gancho-fx'){ if(typeof ganchoFxRecibido === 'function') ganchoFxRecibido(id, d); return; }
   if(d.tipo === 'gancho-eva'){ if(typeof ganchoEvaRecibido === 'function') ganchoEvaRecibido(id, d); return; }   // 🫨 el «−2 EVA» del arrastrado (js/96): sin tarjeta   // 🪝 la cadena de Arrastrar (js/96): sin tarjeta
   if(d.tipo === 'escudo-golpe'){ if(typeof escudoHumanoGolpeRecibido === 'function') escudoHumanoGolpeRecibido(id, d); return; }   // 🛡 el golpe que se reparte (js/95): sin tarjeta
+  if(d.tipo === 'acido-fx'){ if(typeof acidoFxRecibido === 'function') acidoFxRecibido(id, d); return; }   // 🧪 la explosión ácida (js/158): sin tarjeta
   if(d.tipo === 'onda-golpe'){ if(typeof ondaFxGolpeRecibido === 'function') ondaFxGolpeRecibido(id, d); return; }   // 💫 los pajaritos de quien no la resistió: sin tarjeta   // 🩸 el chorro de sangre (js/92, 2026-11-03)
   if(d.tipo === 'ritmo-elegir' && typeof ritmoElegirMomento === 'function') ritmoElegirMomento(id, d);   // 🥁 Marcar el ritmo con varios aliados pegados (js/102)
   if(d.tipo === 'demora' && d.datos && d.datos.demoraMovio && typeof demoraAnimar === 'function') demoraAnimar(d.datos.demoraToken, id);   // ⏬ la lista de turnos animada (js/100)

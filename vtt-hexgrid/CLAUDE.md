@@ -1397,6 +1397,13 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   abierto en esa pantalla (`zonaCuadroOcupado`, js/08; el resto de los carteles sigue por encima del cuadro, a propósito), y una zona cuya única tirada
   es el daño con dados, sin resistir (el Muro de fuego), va derecho al cuadro sin el «le toca a X» (`zonaDirectoAlCuadro`).
 
+- **🧪 La explosión ácida de la abeja** (2026-12-08, dueño: «que el token se empiece a hinchar… como un blob, primero unas grietas… líquido verde
+  flúo, y ahí explota en un charco de ácido»; `js/158-acido-fx.js`): toda invocación con `explota.modo === 'vida'`. Al morir, el vigilante de js/54
+  publica el momento `acido-fx` (`acidoFxPublicar`: {de, col, fila, color, letra}; sin tarjeta, js/16 → `acidoFxRecibido`) y espera `acidoEstallaMs()`
+  (1,8 s; 0,3 con «reducir movimiento») antes de sacar el token y lanzar el duelo de la explosión; el «💥 Explota» de los turnos agotados, igual. Cada
+  pantalla la arranca una sola vez por token (la publican el GM y el dueño a la vez). Mientras dura, `acidoFxAlfa(id)` esconde el token de verdad (js/05)
+  y lo reemplaza el blob: se hincha y se redondea (con su color y su letra), se agrieta con luz verde flúo que chorrea, estalla (fogonazo y gotas) y
+  queda el charco burbujeando ~5 s (`acidoFxDibujar(z, 'piso')` debajo de los tokens, `'aire'` encima). No escribe nada más en Firebase.
 - **💀 Cuando tu personaje cae** (2026-12-04, dueño; `js/148-caida-fx.js`): solo en la pantalla del jugador dueño. `actualizarMuerteMapa` (js/13), cuando
   la pantalla roja recién aparece, llama a `caidaEntrada` (fogonazo, el contador grande que se asienta arriba, la cámara viaja al token; no al abrir el
   mapa). `resuFxEmpezar` (js/125) suma antes de la animación lo que devuelve `caidaSalvado(t, forma)`: la muerte de mentira (si la roja no estaba) y

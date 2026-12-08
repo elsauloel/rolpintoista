@@ -12,9 +12,14 @@
 > invocaciones —la del Jugador 1 vuela—, siete creeps de rol distinto, sólidos y lugar libre) y al terminar se vuelve a su foto con
 > `herramientas/mapa-general/restaurar.js` (ver `docs/memoria-claude.md`, «Dónde se prueba»).
 
-## 🦇 El Mordisco del Murciélago de la peste (2026-12-08) — falta con clics
-- [ ] Invocar el murciélago de la bolsa, morder a un creep: si hace daño, el creep queda con Herida sombría 2 turnos (y no se cura); si la Defensa
-  para el golpe, no la deja. Que la Perfora 1 se vea en el daño.
+## 🦇 El Mordisco del Murciélago de la peste (2026-12-08)
+✅ Probado con clics (2026-12-08, «Prueba · General», GM y Jugador 1): a la Abeja de prueba del J1 se le puso el Mordisco del murciélago (armado con
+`Transformacion.plantillaCreep`) y mordió al Warrior · Hachero. La declaración dice «perfora 1»; el cuadro del duelo muestra en «Efectos del golpe»
+«Herida sombría · siempre · Si hace daño, deja Herida sombría 2 turnos» y el botón «✔ Aplicar Herida sombría (2 turnos) sobre Warrior · Hachero»;
+entró 1 de daño (6 − Defensa 5), al aplicarla el token mostró 🌑, la Mesa dijo «Le bajó 1 de vida. Quedó con Herida sombría.» y en la ficha del
+creep quedó el estado con 2 turnos y `sinCura`. **Falta:**
+- [ ] Invocarlo de verdad desde la bolsa (🎒) en lugar de cambiarle el arma a otra invocación, y ver una cura rebotar mientras dura.
+- [ ] Un golpe que la Defensa para entero: que no ofrezca la Herida sombría.
 
 ## 🎯 Las ballestas Buenas (2026-12-08) — lo que falta con clics
 

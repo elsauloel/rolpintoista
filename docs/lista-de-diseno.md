@@ -56,9 +56,9 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   - **Sin máximo de criaturas a la vez.**
   - ✅ **🐝 «Invocar Abeja Mejorada» de Bizzante, a las reglas nuevas** (dueño, 2026-12-08; habilidad custom, solo en su ficha): primero se elige la
     abeja (Diestra, Gorda, Ágil: ese stat = el Especial de quien invoca, los demás 4), después su habilidad (Veneno, +5 Defensa y Res. especial, o
-    50 % de Lento); vuela siempre; sin mantenimiento; 3 turnos; al terminar o morir explota: Especial contra Evasión, daño ácido = su vida y Armadura
-    rota. **Con fuego amigo** (dueño, 2026-12-08): también a los aliados, las otras invocaciones y quien la invocó. **Supuestos a confirmar:** radio 1 (su casilla y las 6 de alrededor); si muere, explota con su vida máxima; el ácido no lo
-    frena la Defensa; «Veneno» = deja Veneno en cada golpe que pega; el PdG de la explosión, «por ahora» el Especial.
+    50 % de Lento); vuela siempre; sin mantenimiento; 3 turnos; al terminar o morir explota: su Constitución contra Evasión, daño ácido = su vida y Armadura
+    rota. **Con fuego amigo** (dueño, 2026-12-08): también a los aliados, las otras invocaciones y quien la invocó. **Definido** (dueño, 2026-12-08): la flor de 7; la tirada, **la Constitución de la abeja** (`explota.pdgStat: 'con'`); el ácido no lo frena la
+    armadura; «Veneno» = 3 stacks por golpe. **A confirmar:** si muere, explota con su vida máxima (muerta tiene 0).
   - **Al sumar la habilidad aparece sola la tarjeta de la invocación** al final de la ficha (en «Invocaciones»), ya armada y unida a la
     habilidad; ahí se le carga la imagen (la tarjeta ya lo permite) y se puede cambiar lo que se quiera (dueño, 2026-12-05).
   - **P443 resuelta:** los Elementales y la Transformación usan **el Especial del summoner** (la Inteligencia vieja se descarta).

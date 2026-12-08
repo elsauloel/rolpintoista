@@ -77,7 +77,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-habilidades.js?v=fren2"></script>
 <script src="ficha-guardado.js"></script>
 <script src="ficha-botonera.js"></script>
-<script src="ficha-resumen.js?v=20261208e"></script>
+<script src="ficha-resumen.js?v=20261208f"></script>
 <script src="ficha-sesion.js"></script>
 <script src="inv-calculo.js?v=20261208b"></script>
 <script src="inv-botonera.js?v=20261206sum3"></script>
@@ -4702,7 +4702,7 @@ prueba('🐝 Invocación con variante y opción (las abejas de Bizzante, 2026-12
   const aguijon = {nombre: 'Aguijón', natural: true, tipoItem: 'arma_1m', tipoDado: 4, peso: 1, danoFijo: 0, danoAmplificado: 0, mods: [], efectosGolpe: [], equipado: true, invocada: true};
   const hab = {id: 'ab', nombre: 'Invocar Bicho', costo: '5', nitrosCosto: 1, modo: 'auto', automatizada: true, variantesElegir: true, variantesIcono: '🐝',
     variantes: [{clave: 'gorda', nombre: 'Bicho gordo', invocaPlantilla: {no2Invocador: 1, cooldown: 4, turnosMas1: true, nombre: 'Bicho gordo', fue: 4, con: 4, des: 4, agl: 4, statEspInvocador: 'con',
-      explota: {modo: 'vida', tipo: 'ácido', radio: 1, rompeArmadura: true, fuegoAmigo: true}, equipo: [aguijon]}}],
+      explota: {modo: 'vida', tipo: 'ácido', radio: 1, rompeArmadura: true, fuegoAmigo: true, pdgStat: 'con'}, equipo: [aguijon]}}],
     opcionesInvocacion: {pregunta: '¿Qué trae?', opciones: [
       {clave: 'veneno', nombre: 'Veneno', arma: {efectosGolpe: [{nombre: 'Veneno', caras: 1, exitos: 1, dado: '', detalle: 'Deja Veneno.'}]}},
       {clave: 'coraza', nombre: '+5 Defensa y Res. especial', equipo: [{nombre: 'Armadura de abeja', tipoItem: 'armadura_blanda', def: 5, peso: 0, mods: [{stat: 'resmg', val: 5}], equipado: true}]}]}};
@@ -4721,7 +4721,8 @@ prueba('🐝 Invocación con variante y opción (las abejas de Bizzante, 2026-12
     ['Bicho gordo 2', 'Veneno', 0, ['Veneno'], 5]);
   cierto(armaB && armaB.nombre === 'Aguijón');
   const ex = FichaResumen.resumen(S).invocaciones.find(i => i.nombre === 'Bicho gordo').explota;
-  igual([ex.modo, ex.valor, ex.pdg, ex.rompeArmadura, ex.tipo, ex.fuegoAmigo], ['vida', esp * 5, esp, true, 'ácido', true]);
+  igual([ex.modo, ex.valor, ex.pdg, ex.pdgEtq, ex.rompeArmadura, ex.tipo, ex.fuegoAmigo], ['vida', esp * 5, esp, 'Constitución', true, 'ácido', true]);   // (la Gorda: su Constitución = el Especial)
+  b.con = 4; igual(FichaResumen.resumen(S).invocaciones.find(i => i.nombre === 'Bicho gordo 2').explota.pdg, 4);
   a.hp = 7; igual(FichaResumen.resumen(S).invocaciones.find(i => i.nombre === 'Bicho gordo').explota.valor, 7);
   a.hp = 0; igual(FichaResumen.resumen(S).invocaciones.find(i => i.nombre === 'Bicho gordo').explota.valor, esp * 5);   // murió: su máximo
 });

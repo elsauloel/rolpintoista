@@ -313,7 +313,8 @@ const FichaResumen = (() => {
           ...(inv.explota ? {explota: {tipo: String(inv.explota.tipo || '').slice(0, 20), radio: Math.max(1, Math.min(3, Math.round(Number(inv.explota.radio)) || 1)),
             // 🐝 `modo: 'vida'` (las abejas de Bizzante, 2026-12-08): el daño, la vida que tiene al explotar (si murió, su máximo); la tirada, el Especial
             // de quien la invocó; y rompe la armadura. Si no, el elemental: Especial × 2.
-            ...(inv.explota.modo === 'vida' ? {modo: 'vida', valor: Math.max(0, Math.round(Number(inv.hp) > 0 ? Number(inv.hp) : Number(inv.hpMax) || 0)), pdg: Math.max(0, Math.round(Number(inv.esp) || 0)),
+            ...(inv.explota.modo === 'vida' ? {modo: 'vida', valor: Math.max(0, Math.round(Number(inv.hp) > 0 ? Number(inv.hp) : Number(inv.hpMax) || 0)), pdg: Math.max(0, Math.round(inv.explota.pdgStat && typeof InvCalculo !== 'undefined' ? Number(InvCalculo.statValor(inv, String(inv.explota.pdgStat))) || 0 : Number(inv.esp) || 0)), ...(inv.explota.pdgStat ? {pdgEtq: {con: 'Constitución', fue: 'Fuerza', des: 'Destreza', agl: 'Agilidad'}[inv.explota.pdgStat] || 'Especial'} : {}),   // 🐝 la tirada: su Constitución (dueño, 2026-12-08)
+             
               ...(inv.explota.rompeArmadura ? {rompeArmadura: true} : {}), ...(inv.explota.fuegoAmigo ? {fuegoAmigo: true} : {})} : {valor: Math.max(0, Math.round(2 * (Number(inv.esp) || 0)))})}} : {}),   // 💥 el elemental del Summoner: al terminar sus turnos o al morir, explota (vtt js/54, 2026-12-07)   // ⏳ el aviso al dueño (comun/ficha-mantenimiento.js, 2026-10-30)
           sinArma: Combatiente.sinArmaEnMano(inv),   // ✋ nada en la mano (paso 5): el mapa lo marca en el token
           miniatura: miniaturaInv(inv.imagen) || (String(inv.miniatura || '').startsWith('data:image/') && inv.miniatura.length < 20000 ? inv.miniatura : ''),   // (una invocación de un pergamino trae la suya: el Ojo de Kicillof)

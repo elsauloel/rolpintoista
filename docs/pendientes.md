@@ -822,6 +822,10 @@
 > **Orden (dueño, 2026-11-24): de lo más corto / simple a lo más largo**, para ir de menos a más. Lo hecho (✅), abajo de todo.
 
 - [x] ✅ (pegadas por el dueño el 2026-12-06; probado: el GM ve el amago del jugador) **📌 Pegar las reglas de Firestore (2026-12-06, `freno` en los tokens)**: el 💢 amago de la caminata (vtt js/157) para todas las pantallas. Sin pegarlas, el movimiento se guarda igual y el amago lo ve solo quien mueve. Después: mover un token que frene un ataque de oportunidad y mirarlo desde otra pantalla (amaga, vuelve y tiembla).
+- [ ] **💍 Revisar los anillos y ajustar algunos** (dueño, 2026-12-08: «anotá para ver en la compu, revisar los anillos y ajustar algunos»):
+  mirar la lista completa en el catálogo (41 Comunes, 15 Buenos, 1 Raro) y retocar números, precios o nombres de los que haga falta. De apoyo:
+  el cuadro comparativo Común → Bueno propuesto (artifact del 2026-12-08), `docs/ideas-anillos.md` y los siete nuevos del 2026-12-08 (caracol,
+  péndulo, regateo, hambre —Común y Bueno—, espejito de colores, transmutación, pastor).
 - [ ] **🎲 Arma elemental con 2d6, en una sesión real** (2026-12-05, para Vicente): en su ficha, ✏ la habilidad → paso «Ejecución» → «🎲 Daño que
   suma cada golpe con el arma encantada» → 2d6 → Guardar; después usarla y pegar con el arma: el duelo y la Mesa tienen que decir +2d6. (Probado con
   pruebas automáticas y con clics hasta el campo; falta verla en una partida.)

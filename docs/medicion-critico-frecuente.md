@@ -115,3 +115,10 @@ se quiere un Tipo 10 más claro, se puede **crear** un «Lucero de pinchos» o �
 - Los precios «con los pesos medidos» salen de `herramientas/calculadora_armas.py` cambiando solo el peso del frecuente y del potente.
 - Scripts fuera del repo: `/tmp/claude-0/-home-user/edeb9ab8-ceef-5963-b361-ad76b93d7e79/scratchpad/medicion-frecuente/` (`peso.js`, `peso2.js`,
   `res.js`, `inv.js`).
+
+## 2026-12-08 · La calculadora, al día
+Dueño: «hay que actualizar la calculadora». `PESO_CRITPOT` pasó a ser por Tipo con lo medido acá (Potente +1 = ½ PC en Tipo 4, ⅓ en Tipo 6, ¼ en
+Tipo 8, nada en Tipo 10). Antes cobraba 1,2 PC en todos. Con eso, 10 armas que medían de más vuelven a su calidad (los arcos de pastor y petizo, el
+de puntería, el Tenedor de asado, las espadas de la guardia, larga y del Jefe…). Quedan para revisar con el dueño: Sable fino, Chuza, Ballesta de
+filo fino (Comunes que miden apenas Buena), Daga de duelo y Puñal de sombra (Buenas apenas Raras), Puñal envenenado (Raro, mide Excepcional), y Katana,
+Daga del cirujano y Cimitarra del corsario (Raras que miden Buena).

@@ -309,6 +309,7 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   de humanoides ([`creeps-humanoides.md`](creeps-humanoides.md), `comun/creeps-esenciales.js`: 36 líneas por rol, niveles 1 a 5, 180 creeps), pero con
   bestias y criaturas. **Primer paso**: definir qué criaturas entran (animales, criptozoología, faéricas…) y cómo se reparten por rol, como se hizo
   con la bolsa de invocaciones; después se diseñan de a una línea y se programan como las humanoides.
+  **En curso (2026-12-08) → [`bestiario-esencial.md`](bestiario-esencial.md)**: el método y la lista de zonas.
 - [ ] **📋 Lo de diseño que ya estaba en pendientes** — [`pendientes.md`](pendientes.md), secciones «4. Diseño pendiente», «5. Contenido a
   revisar», «7. Skills de clase» y «8. Crítico y rework del catálogo» (se van pasando acá cuando se retomen).
 

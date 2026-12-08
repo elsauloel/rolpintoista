@@ -12,6 +12,13 @@
 > invocaciones —la del Jugador 1 vuela—, siete creeps de rol distinto, sólidos y lugar libre) y al terminar se vuelve a su foto con
 > `herramientas/mapa-general/restaurar.js` (ver `docs/memoria-claude.md`, «Dónde se prueba»).
 
+## 💍 Los siete anillos nuevos (2026-12-08) — lo que falta con clics
+✅ Probado en el mapa del GM (2026-12-08, «Prueba · General», llamando a las funciones del mapa con los anillos puestos al Blanco J1): el Hambre lo
+curó 1 al pegar (45 → 46), la Transmutación devolvió 2 SP de 10 de daño especial, y el Espejito de colores (puesto al 100 %) le rebotó el Veneno al
+Warrior · Hachero; las tres líneas salen en la Mesa. Caracol, péndulo, hambre al terminar el turno, pastor y regateo: con las pruebas de la ficha.
+- [ ] En una sesión real, con clics: el Caracol (quedarse quieto dos turnos y ver el escudo), el Péndulo (el estado al empezar el turno), el
+  Pastor (que su invocación juegue sin pedir No2 ni cobrar SP) y el Regateo (los precios en una tienda abierta).
+
 ## 🦇 El Mordisco del Murciélago de la peste (2026-12-08)
 ✅ Probado con clics (2026-12-08, «Prueba · General», GM y Jugador 1): a la Abeja de prueba del J1 se le puso el Mordisco del murciélago (armado con
 `Transformacion.plantillaCreep`) y mordió al Warrior · Hachero. La declaración dice «perfora 1»; el cuadro del duelo muestra en «Efectos del golpe»

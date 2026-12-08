@@ -7,6 +7,16 @@
 > Marcas: **⚙** ya se puede armar con lo que existe (un stat o una mecánica que el juego ya hace sola) · **🔧** hay que programar algo ·
 > la calidad es una sugerencia. Los nombres son provisorios (los retoca el dueño).
 
+## ✅ Elegidos por el dueño (2026-12-08) — cargados
+
+En `comun/catalogo.js`, automatizados. Comunes: **Anillo del caracol** (`caracol` 2: quieto, escudo +2 al terminar el turno, hasta 6), **del
+péndulo** (`pendulo` 1: 1d6 al empezar el turno, par PdG +1, impar Evasión +1), **del regateo** (`regateo` 10: −10 % al comprar, +10 % al vender)
+y **maldito del hambre** (`hambre` 1: cada golpe que das te cura 1; terminar el turno sin pegar te saca 1, nunca por debajo de 1). Buena:
+**del espejito de colores** (`espejocolores` 20: 20 % de que un estado malo que te pone otro le rebote), **de transmutación** (`transmutacion` 20:
+el 20 % del daño especial que te entra vuelve como SP, mínimo 1) y **del pastor** (`pastor` 1: tu primera invocación en pie no te cuesta el SP
+de mantenerla ni el No2 de su turno). Dónde: `FichaMantenimiento` (caracol, péndulo, hambre), `InvCalculo.pastorDe`, `FichaTienda.fijarRegateo`,
+`danioPj` (js/10, transmutación), `dueloEspejoColores` y `dueloHambre` (js/13).
+
 ## ✅ Elegidos por el dueño (2026-10-18, «me gusta»)
 
 **Cargados y probados en el mapa (2026-10-18):** los cuatro de abajo, en `comun/catalogo.js` (`anillo-del-pantano`, `anillo-del-ultimo-aliento`, `anillo-del-trebol`, `anillo-del-alquimista`). El del último aliento quedó **Raro, 350** (dueño). Mecánica: el pantano es Envenenador +1 (`venenista`); el último aliento, `ultimoAliento` (`FichaAcciones.fijarHp` y el daño del mapa, `danioPj`; se recarga en `FichaMantenimiento.descansar`); el trébol, `trebol` (el botón 🍀 de js/25 pone un estado con `afortunadoTodo` que gasta la próxima tirada de `tirarValorStat`); el alquimista, `alquimista` (`costoDeSacar`).

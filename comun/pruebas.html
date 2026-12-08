@@ -77,16 +77,16 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-habilidades.js?v=fren2"></script>
 <script src="ficha-guardado.js"></script>
 <script src="ficha-botonera.js"></script>
-<script src="ficha-resumen.js?v=20261207elem1"></script>
+<script src="ficha-resumen.js?v=20261208b"></script>
 <script src="ficha-sesion.js"></script>
-<script src="inv-calculo.js?v=20261206duende"></script>
+<script src="inv-calculo.js?v=20261208b"></script>
 <script src="inv-botonera.js?v=20261206sum3"></script>
 <script src="inv-acciones.js"></script>
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
 <script src="transformacion.js?v=20261208inv2"></script>
-<script src="ficha-acciones.js?v=20261208inv2"></script>
+<script src="ficha-acciones.js?v=20261208b"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=fren1"></script>
 <script src="estado-preguntas.js"></script>
@@ -4697,6 +4697,33 @@ prueba('🐾 Invocación (antes «Invocar Creep», Summoner, 2026-12-08): se arm
   // editar no cobra
   await FichaAcciones.ejecutarHabilidad(S, 'ic', undefined, false, {...ui, elegir: async () => 'editar'});
   igual([cuales, S.spGastado], [['creep', 'creep'], -10]);
+});
+prueba('🐝 Invocación con variante y opción (las abejas de Bizzante, 2026-12-08): un stat = el Especial de quien invoca, la opción elegida (y la copia con otra), sin mantenimiento, y la explosión «con su vida»', async () => {
+  const aguijon = {nombre: 'Aguijón', natural: true, tipoItem: 'arma_1m', tipoDado: 4, peso: 1, danoFijo: 0, danoAmplificado: 0, mods: [], efectosGolpe: [], equipado: true, invocada: true};
+  const hab = {id: 'ab', nombre: 'Invocar Bicho', costo: '5', nitrosCosto: 1, modo: 'auto', automatizada: true, variantesElegir: true, variantesIcono: '🐝',
+    variantes: [{clave: 'gorda', nombre: 'Bicho gordo', invocaPlantilla: {no2Invocador: 1, cooldown: 4, turnosMas1: true, nombre: 'Bicho gordo', fue: 4, con: 4, des: 4, agl: 4, statEspInvocador: 'con',
+      explota: {modo: 'vida', tipo: 'ácido', radio: 1, rompeArmadura: true}, equipo: [aguijon]}}],
+    opcionesInvocacion: {pregunta: '¿Qué trae?', opciones: [
+      {clave: 'veneno', nombre: 'Veneno', arma: {efectosGolpe: [{nombre: 'Veneno', caras: 1, exitos: 1, dado: '', detalle: 'Deja Veneno.'}]}},
+      {clave: 'coraza', nombre: '+5 Defensa y Res. especial', equipo: [{nombre: 'Armadura de abeja', tipoItem: 'armadura_blanda', def: 5, peso: 0, mods: [{stat: 'resmg', val: 5}], equipado: true}]}]}};
+  const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
+  S.nitros = 10; S.spGastado = -20; S.efectos = []; S.invocaciones = []; S.habilidades = [structuredClone(hab)];
+  const esp = FichaCalculo.calcular(S).final.esp, resp = ['gorda', 'coraza', 'gorda', 'veneno'], preguntas = [];
+  const ui = {toast: () => {}, confirmar: async () => true, fijarHp: () => {}, efecto: () => null, colocarTrampa: () => {}, avisarZona: () => {}, cambio: () => {}, terminar: (it, a, x, y) => FichaAcciones.terminarEjecucionHab(S, it, a, x, y, ui), mesaHabilidad: () => {},
+    avisarSinNitros: () => {}, flashFuera: () => {}, cerrarCostoX: () => {}, yo: () => ({ref: 'f1'}), enMapa: () => true, alMapa: () => {}, elegir: async t => { preguntas.push(t); return resp.shift(); }};
+  await FichaAcciones.ejecutarHabilidad(S, 'ab', undefined, false, ui);
+  const a = S.invocaciones[0];
+  igual([preguntas.length, preguntas[1], a.nombre, a.con, a.esp, a.hpMax, a.hp, a.fue, a.opcion, InvCalculo.defensaEfectiva(a), a.no2Invocador, !!a.mantenerSp],
+    [2, '¿Qué trae?', 'Bicho gordo', esp, esp, esp * 5, esp * 5, 4, '+5 Defensa y Res. especial', 5, 1, false]);
+  await FichaAcciones.ejecutarHabilidad(S, 'ab', undefined, false, ui);   // en juego: sale una copia, con la otra opción
+  const b = S.invocaciones[1], armaB = Combatiente.armaEnMano(b);
+  igual([b.nombre, b.opcion, InvCalculo.defensaEfectiva(b), (b.equipo.find(x => x.tipoItem === 'arma_1m').efectosGolpe || []).map(e => e.nombre), InvCalculo.defensaEfectiva(a)],
+    ['Bicho gordo 2', 'Veneno', 0, ['Veneno'], 5]);
+  cierto(armaB && armaB.nombre === 'Aguijón');
+  const ex = FichaResumen.resumen(S).invocaciones.find(i => i.nombre === 'Bicho gordo').explota;
+  igual([ex.modo, ex.valor, ex.pdg, ex.rompeArmadura, ex.tipo], ['vida', esp * 5, esp, true, 'ácido']);
+  a.hp = 7; igual(FichaResumen.resumen(S).invocaciones.find(i => i.nombre === 'Bicho gordo').explota.valor, 7);
+  a.hp = 0; igual(FichaResumen.resumen(S).invocaciones.find(i => i.nombre === 'Bicho gordo').explota.valor, esp * 5);   // murió: su máximo
 });
 prueba('🎲 Creep al azar (Summoner, 2026-12-07): sale uno de nivel 1 de la bolsa, su tarjeta con sus stats, equipo y habilidades y el Especial del summoner; otra vez el mismo, copia', async () => {
   const habs = CLASES_SKILLS.find(k => k.id === 'summoner').habilidades, hab = habs.find(h => h.id === 'summoner-creep-al-azar');

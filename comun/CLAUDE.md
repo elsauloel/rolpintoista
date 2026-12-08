@@ -2725,6 +2725,13 @@ versión parecida en más de una, es candidato a juntar.
   duelo}] (`ficha-acciones.js` `ejecutarHabilidad` pregunta con `Confirmar.elegir` y sigue con el duelo de la elegida; distinto de `azarElegir`).
   El duelo lleva `anim: 'raiz'` (lo pasa `Combatiente.habEjecucion` y lo guarda `duelo.js` en `hab`; `Duelo.lista()` nuevo) y el Atrapar,
   `soltar.visual: 'raiz'` (`ATRAPA_VISUALES` suma 'raiz') → el mapa lo dibuja (vtt js/153).
+  **🐝 Invocación con variante y opción** (2026-12-08, «Invocar Abeja Mejorada» de Bizzante, habilidad custom que vive solo en su ficha): después
+  de elegir la variante, `opcionesInvocacion` (de la variante o de la habilidad) `{pregunta, opciones: [{clave, nombre, icono, que, arma: {efectosGolpe},
+  equipo, estados, pasivas}]}` pregunta otra cosa; viaja como `_variante._op` y `FichaAcciones.aplicarOpcionInv(inv, op)` la aplica sobre la tarjeta
+  (lo suyo marcado `deOpcion`, así cada vez que se invoca se cambia; `inv.opcion` = su nombre). En la plantilla, `statEspInvocador: 'con'|'fue'|'des'|'agl'`
+  = ese stat es el Especial de quien invoca (`InvCalculo.espDelInvocador`, con la vida si es Constitución) y `explota: {modo: 'vida', tipo, radio,
+  rompeArmadura}` = explota con su vida (si murió, su máxima) contra la Evasión con el Especial como PdG (`ficha-resumen.js` publica `valor`/`pdg`,
+  vtt js/54 `elementalExplotar`). La prueba: «🐝 Invocación con variante y opción» (`pruebas.html`).
 - **`transformacion.js`** (`Transformacion`, 2026-12-07, la Transformación del Summoner) — la forma se guarda en `S.meta.transformacion` (parte
   «general»): `{nombre, armaNombre, tipoDado, peso, def, defEsp, resEsp, crit[5]}`, 10 puntos con `COSTO` (peso 3, lo demás 1: costos de prueba,
   docs/lista-de-diseno.md «⚖ Armamento natural por puntos»). `editar(S)` (la ventanita `.trf-*`), `transformar(S)` (el estado `transformado: true`

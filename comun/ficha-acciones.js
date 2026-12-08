@@ -836,6 +836,18 @@ const FichaAcciones = (() => {
           opciones: it.variantes.map(x => ({valor: x.clave, texto: `${x.icono || ''} ${x.nombre}`.trim(), detalle: x.que || ''}))});
         v = clave ? it.variantes.find(x => x.clave === clave) : null;
         if(!v) return;
+        /* 🐝 Después de la variante, una de sus opciones (2026-12-08, las abejas de Bizzante: «primero cuál de las tres y después la habilidad»):
+           `opcionesInvocacion` = {pregunta, opciones: [{clave, nombre, icono, que, arma: {efectosGolpe}, equipo, estados, pasivas}]} (en la
+           habilidad o en la variante). Viaja en la variante elegida (`_op`); invocarConHab la pone en la invocación (aplicarOpcionInv). */
+        const oi = v.opcionesInvocacion || it.opcionesInvocacion;
+        if(oi && Array.isArray(oi.opciones) && oi.opciones.length){
+          const elegir = ui.elegir || ((t, op) => Confirmar.elegir(t, op));
+          const ck = await elegir(oi.pregunta || `¿Qué trae ${v.nombre}?`, {titulo: v.nombre, icono: it.variantesIcono || '✨', no: 'Cancelar',
+            opciones: oi.opciones.map(x => ({valor: x.clave, texto: `${x.icono || ''} ${x.nombre}`.trim(), detalle: x.que || ''}))});
+          const op = ck ? oi.opciones.find(x => x.clave === ck) : null;
+          if(!op) return;
+          v = {...v, _op: op};
+        }
       }
       // 🌀 Una variante que invoca (Invocar Elemental, 2026-12-07): sigue con la elegida (`_variante`); invocarConHab arma su tarjeta (tarjetaDeVariante).
       it = v.invocaPlantilla ? {...it, _variante: v} : {...it, nombre: `${it.nombre}: ${v.nombre}`, duelo: JSON.parse(JSON.stringify(v.duelo || {}))};
@@ -1842,6 +1854,22 @@ const FichaAcciones = (() => {
     if(ya){ lista.splice(lista.indexOf(nueva), 1); nueva.id = ya.id; lista[lista.indexOf(ya)] = nueva; }
     return nueva;
   }
+  /* 🐝 La opción elegida al invocar (2026-12-08): saca la de la vez anterior (todo lo marcado `deOpcion`) y pone esta: efectos al golpear en su
+     arma (`arma.efectosGolpe`), piezas de equipo, estados y pasivas. `inv.opcion` = su nombre (se ve en la tarjeta). */
+  function aplicarOpcionInv(inv, op){
+    const fuera = l => (Array.isArray(l) ? l : []).filter(x => !(x && x.deOpcion));
+    inv.equipo = fuera(inv.equipo); inv.estados = fuera(inv.estados); inv.pasivas = fuera(inv.pasivas);
+    inv.equipo.forEach(x => { if(x && Array.isArray(x.efectosGolpe)) x.efectosGolpe = fuera(x.efectosGolpe); });
+    const marca = x => ({...structuredClone(x), id: uid(), deOpcion: true});
+    const arma = inv.equipo.find(x => x && /^arma_/.test(String(x.tipoItem || '')));
+    if(arma && op.arma && Array.isArray(op.arma.efectosGolpe)) arma.efectosGolpe = [...(arma.efectosGolpe || []), ...op.arma.efectosGolpe.map(x => ({...structuredClone(x), deOpcion: true}))];
+    (op.equipo || []).forEach(x => inv.equipo.push({...marca(x), invocada: true}));
+    (op.estados || []).forEach(x => inv.estados.push(marca(x)));
+    (op.pasivas || []).forEach(x => inv.pasivas.push(marca(x)));
+    inv.opcion = String(op.nombre || '');
+    if(typeof Combatiente !== 'undefined' && Combatiente.sincronizarEstadosDePasivas && typeof estadosPresetFicha === 'function') Combatiente.sincronizarEstadosDePasivas(inv.estados, inv.pasivas, estadosPresetFicha());
+    return inv;
+  }
   function invocarConHab(S, h, ui){
     if(h && h.invocaTemporal) return invocarTemporal(S, h, ui);
     if(h && h.invocaForma){ const t = typeof Transformacion !== 'undefined' ? tarjetaDeForma(S, h) : null; if(!t) return null; h = {...h, invoca: {invId: t.id}}; }   // 🐾 el creep propio   // 👁 una invocación de un rato (el Ojo de Kicillof del Support)
@@ -1854,6 +1882,7 @@ const FichaAcciones = (() => {
     }
     const inv = invocacionDeHab(S, h);
     if(!inv) return null;
+    if(!inv.falta && h._variante && h._variante._op) aplicarOpcionInv(inv, h._variante._op);   // 🐝 la opción elegida (2026-12-08)
     if(inv.falta){ ui.toast(`${h.nombre}: la invocación que tenía elegida ya no está en tu ficha — elegí otra en el editor de la habilidad`); return null; }
     const turnos = Math.max(0, num(inv.cooldown) - (inv.turnosMas1 ? 1 : 0));   // (turnosMas1: la cuenta baja ya al empezar su primer turno, como el Ojo)
     const ref = ui.yo().ref;
@@ -1900,7 +1929,7 @@ const FichaAcciones = (() => {
 
   return {tomarAvisoTope, gastarSp, confirmarMaldito, gastoNitrosForzado, tormentaPj, alternarSigilo, levantarse, soltarse, hpRevivir, revivir,
     tirarSocial, colocarTrampaDeItem, itemDeTrampa, ankhAMano,
-    TRAMPA_DANO_RE, avisarZonaAlMapa, colocarTrampaDeHab, colocarZonaDeHab, invocacionDeHab, invocarConHab, tarjetaDeForma, cargarCreepsBase, elegirCreepBolsa, plantillaDeCreep, tarjetaDeCreep, tarjetaDeVariante,
+    TRAMPA_DANO_RE, avisarZonaAlMapa, colocarTrampaDeHab, colocarZonaDeHab, invocacionDeHab, invocarConHab, aplicarOpcionInv, tarjetaDeForma, cargarCreepsBase, elegirCreepBolsa, plantillaDeCreep, tarjetaDeCreep, tarjetaDeVariante,
     durAviso, desgastarItem, rompeArmaduraAlAzar, estadoDeSpec, aplicarEstadoRecibido, noEntroTxt, dueloAplicarEfectoPropio, xDeHab, habDueloDatos,
     ataqueDeHabArma, aplicarHabSobreMiDirecto, terminarEjecucionHab,
     habilidadTira, anunciarHabilidad, tirarPrimeraDeHab, tirarSegundaDeHab, registrarAtaqueDeHabilidad, limiteCostoX,

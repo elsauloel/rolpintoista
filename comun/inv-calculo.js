@@ -225,8 +225,12 @@ const InvCalculo = (() => {
     let v = NaN;
     try{ if(typeof FichaCalculo !== 'undefined') v = num(FichaCalculo.calcular(S).final.esp); }catch(e){}
     if(!Number.isFinite(v)) return false;
-    if(num(inv.esp) === v) return false;
+    // 🐝 (2026-12-08, las abejas de Bizzante: «el stat pasa a ser igual al Especial de quien lo invoca») `statEspInvocador`: otro atributo que
+    // también toma ese valor (con la Constitución, la vida sigue: actualizarHpMaxPorCon).
+    const st = ['con', 'fue', 'agl', 'des'].includes(inv.statEspInvocador) ? inv.statEspInvocador : '';
+    if(num(inv.esp) === v && (!st || num(inv[st]) === v)) return false;
     inv.esp = v;
+    if(st){ inv[st] = v; if(st === 'con') actualizarHpMaxPorCon(inv); }
     return true;
   }
   function plantillaDeHab(S, h){

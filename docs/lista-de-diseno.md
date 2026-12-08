@@ -304,6 +304,11 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     ir en el código (el sitio es público): hace falta una pieza intermedia (p. ej. una función de Firebase) que la guarde y ponga un tope de gasto.
   - **A decidir**: si es una excepción a «el catálogo va sin imágenes mientras dura el desarrollo» (2026-09-17) o queda para después; dónde se
     guardan las imágenes; quién puede pedir ilustraciones y con qué tope.
+- [ ] **🐉 Bestiario esencial: un pool esencial de creeps NO humanoides** (dueño, 2026-12-08: «crear un bestiario esencial, que va a ser parecido a
+  esto, pero en vez de humanoides, no humanoides… distintos animales y criaturas tipo criptozoología, criaturas faéricas»). Como el ⭐ Pool esencial
+  de humanoides ([`creeps-humanoides.md`](creeps-humanoides.md), `comun/creeps-esenciales.js`: 36 líneas por rol, niveles 1 a 5, 180 creeps), pero con
+  bestias y criaturas. **Primer paso**: definir qué criaturas entran (animales, criptozoología, faéricas…) y cómo se reparten por rol, como se hizo
+  con la bolsa de invocaciones; después se diseñan de a una línea y se programan como las humanoides.
 - [ ] **📋 Lo de diseño que ya estaba en pendientes** — [`pendientes.md`](pendientes.md), secciones «4. Diseño pendiente», «5. Contenido a
   revisar», «7. Skills de clase» y «8. Crítico y rework del catálogo» (se van pasando acá cuando se retomen).
 

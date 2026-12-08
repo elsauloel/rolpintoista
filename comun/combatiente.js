@@ -1654,7 +1654,7 @@ const Combatiente = (() => {
     // 🎯 Las de ballesta (2026-10-11, dueño; docs/ideas-ballestas.md, «Lo que eligió el dueño»), también para cualquier arma de rango:
     // caida N (más allá del alcance, hasta LARGO_ALCANCE_MAX, −N de DAÑO por casillero de más), apuntadaFirme N (+N PdG si no se movió ni este
     // turno ni el anterior), tiradorApoyo N (+N PdG contra un rival pegado a un aliado tuyo), remate N (Crítico frecuente +N contra un Sentado o
-    // Inmovilizado), primerDisparo (el primer disparo del combate, +1 dado), puntaDiamante (contra Defensa 12 o más, Perfora +2), remachadora
+    // Inmovilizado), primerDisparo (el primer disparo del combate, +1 dado), puntaDiamante (contra Defensa 10 o más (era 12 hasta el 2026-12-08, dueño), Perfora +2), remachadora
     // (cada golpe seguido al mismo blanco, Perfora +1, hasta +3; errar lo vuelve a 0), recuperable (el virote especial que erra no se rompe contra
     // un obstáculo) y cargador N (los N primeros virotes especiales del combate no cobran su No2).
     // 🏹 Las de los arcos Comunes (2026-10-11, dueño; docs/ideas-arcos-flechas.md, «Pautas del dueño»): enCuerda (Flecha en la cuerda: si no disparó
@@ -1685,7 +1685,7 @@ const Combatiente = (() => {
     if(!(pen > 0) || extra <= 0 || extra > LARGO_ALCANCE_MAX) return null;
     return {extra, fijo: -pen * extra};
   }
-  const PUNTA_DIAMANTE_DEF = 12, PUNTA_DIAMANTE_PERFORA = 2, REMACHADORA_MAX = 3;
+  const PUNTA_DIAMANTE_DEF = 10, PUNTA_DIAMANTE_PERFORA = 2, REMACHADORA_MAX = 3;
   // Afinidad elemental: los efectos de una flecha especial con su dado de daño elemental +1.
   const afinidadEfectos = efectos => (efectos || []).map(e => e && e.danoMagico && String(e.dado || '').trim() ? {...e, dado: `${String(e.dado).replace(/\s+/g, '')}+1`} : e);
   // El texto corto de las mecánicas de arco de un arma (para ItemCorto).

@@ -2405,7 +2405,7 @@ async function dueloAplicarDanoBase(d, o){
   // 🏹 Perfora N (regla del dueño, 2026-10-10): N puntos del golpe pasan SIEMPRE, sin que los frene la Defensa; el resto va contra la Defensa como
   // siempre. O sea: recibe lo que pase la Defensa, pero nunca menos de N (ni más que el golpe). Con crítico no hace falta: ya ignora la Defensa entera.
   // (Antes, hasta el 2026-10-10, le restaba N a la Defensa: contra un tanque casi no servía.)
-  // 🎯 Punta de diamante (contra Defensa 12 o más, Perfora +2) y Remachadora (golpes seguidos al mismo blanco, js/35), 2026-10-11.
+  // 🎯 Punta de diamante (contra Defensa 10 o más, Perfora +2) y Remachadora (golpes seguidos al mismo blanco, js/35), 2026-10-11.
   const perfExtra = d.ataque && !crit ? (d.ataque.puntaDiamante && def >= Combatiente.PUNTA_DIAMANTE_DEF ? Combatiente.PUNTA_DIAMANTE_PERFORA : 0) + remachadoraPerfora(d) : 0;
   // 🛡 Armas perforantes (2026-10-25, el Support): la Perfora que le da un estado a quien ataca, contra la Defensa y contra la Defensa especial.
   const perfEst = Combatiente.perforaDeEstados((((vinculo(tokens.get(d.atacante && d.atacante.tokenId)) || {}).resumen) || {}).estados);

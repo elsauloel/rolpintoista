@@ -56,7 +56,7 @@ const Glosario = (() => {
     {titulo: 'Tirador de apoyo', re: 'Tirador de apoyo', texto: 'Tirador de apoyo: PdG de más contra un rival que está pegado a un aliado tuyo. ⚙ Lo suma el mapa.'},
     {titulo: 'Remate', re: 'Remate', texto: 'Remate: Crítico frecuente de más contra un objetivo Sentado o Inmovilizado. ⚙ Lo suma el mapa.'},
     {titulo: 'Primer disparo', re: 'Primer disparo: \\+1 dado', texto: 'Primer disparo: el primer disparo del combate (desde que el mapa pasa a combate) tira un dado de daño más. ⚙ Lo suma el mapa.'},
-    {titulo: 'Punta de diamante', re: 'Punta de diamante', texto: 'Punta de diamante: contra un objetivo con Defensa 12 o más, el disparo suma Perfora +2. ⚙ Lo aplica el mapa con el daño.'},
+    {titulo: 'Punta de diamante', re: 'Punta de diamante', texto: 'Punta de diamante: contra un objetivo con Defensa 10 o más, el disparo suma Perfora +2. ⚙ Lo aplica el mapa con el daño.'},
     {titulo: 'Remachadora', re: 'Remachadora', texto: 'Remachadora: cada golpe seguido al mismo blanco suma Perfora +1 (hasta +3). Si errás, si te lo bloquean o si le tirás a otro, vuelve a 0. ⚙ Lo lleva el mapa del GM.'},
     {titulo: 'Virote recuperable', re: 'Virote recuperable', texto: 'Virote recuperable: con esta ballesta, un virote especial que erra no se rompe contra un obstáculo: queda en el piso para levantarlo.'},
     {titulo: 'Cargador', re: 'Cargador \\d', texto: 'Cargador N: los N primeros virotes especiales que disparás en el combate no cobran su No2 de más.'},

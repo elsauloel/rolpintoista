@@ -74,7 +74,7 @@ const Transformacion = (() => {
       : `${x.nombre} +${x.mod ? x.mod(v).val : v}`; }).join(', ');
   const COSTO = {peso: 2, def: 1, defEsp: 1, resEsp: 1, crit: 1};
   const ATRIB = 9;
-  const TIPOS = [4, 6, 8, 10, 12];
+  const TIPOS = [4, 6, 8, 10];   // sin d12 (dueño, 2026-12-08: «vamos a ir con armas de 4 a 10»)
   const CRIT_TXT = ['Tipo 4', 'Tipo 6', 'Tipo 8', 'Tipo 10', 'Tipo 12'];
   const ARMA_ID = 'forma-arma';
   const n = v => { const x = Math.round(Number(v)); return Number.isFinite(x) && x > 0 ? x : 0; };

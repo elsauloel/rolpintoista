@@ -85,7 +85,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
-<script src="transformacion.js?v=20261208o"></script>
+<script src="transformacion.js?v=20261208p"></script>
 <script src="ficha-acciones.js?v=20261208b"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=fren1"></script>
@@ -4703,6 +4703,7 @@ prueba('🐾 Invocación (antes «Invocar Creep», Summoner, 2026-12-08): se arm
   const plR = T.plantillaCreep({...forma, vuela: true, debilFuego: true});
   igual([T.puntosDe({...forma, vuela: true, debilFuego: true}), plR.pasivas.some(p => p.estado === 'Vuela'), plR.estados.length, plR.estados[0].debilElem, Combatiente.debilA(plR.estados, 'fuego'), T.plantillaCreep(forma).estados.length, plR.pasivas.length - T.plantillaCreep(forma).pasivas.length],
     [3, true, 1, 'fuego', true, 0, 1]);
+  igual([T.TIPOS.join(','), T.normForma({tipoDado: 12}).tipoDado], ['4,6,8,10', 8]);   // sin d12 (2026-12-08)
   cierto(/Rasgos: vuela, débil al fuego/.test(T.resumen({...forma, vuela: true, debilFuego: true})));
   igual([T.normForma({}).distancia, 'armaDeRango' in T.plantillaCreep(forma).equipo[0]], [false, false]);
   const cuales = [], avisos = [];

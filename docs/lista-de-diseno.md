@@ -323,9 +323,10 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   - **🏹 Arcos: 25 Comunes y 20 Buenos ✅** (2026-12-08: rearmados con la calculadora al día; 7 con Rango de más, los demás con Rango +3, el
     normal; Dado cargado, Tiro al vuelo, Leña al caído, Apuntada firme, Tirador de apoyo, Punta de diamante —ahora contra Defensa 10—, Remachadora;
     afuera la estopa).
-  - **🪨 Hondas: 13 Comunes ✅ y ninguna Buena** (2026-12-08: reglas nuevas —alcance = promedio de Rango y Fuerza, cada tiro 3, 6, 9… No2—; fuera
+  - **🪨 Hondas: 13 Comunes y 11 Buenas ✅** (2026-12-08: reglas nuevas —alcance = promedio de Rango y Fuerza, cada tiro 3, 6, 9… No2—; fuera
     las 3 viejas que no eran hondas; la familia: Derribar, Pajaritos, Demora, Tiro al vuelo, más Leña al caído, Blanco en movimiento, Emboscada y
-    Matabestias). **← siguen las hondas Buenas.**
+    Matabestias; las Buenas, 1 dado con más porcentaje y Aturdir; las de 2 dados quedaban el doble que cualquier arma de distancia).
+    ⚠ A revisar: en el simulador (combate_ballestas, nivel 3) los arcos Buenos dan bastante más bajo que a nivel 1 y que las ballestas y hondas Buenas.
   - Anillos: 37 Comunes y 11 Buenos. Carcaj: 1 / 2.
 - [ ] **📋 Lo de diseño que ya estaba en pendientes** — [`pendientes.md`](pendientes.md), secciones «4. Diseño pendiente», «5. Contenido a
   revisar», «7. Skills de clase» y «8. Crítico y rework del catálogo» (se van pasando acá cuando se retomen).

@@ -3013,6 +3013,11 @@ prueba('🪨 Hondas Comunes (2026-12-08): 13 activas, Tipo 10, una mano, Detalle
     CATALOGO_BASE.some(i => /^Honda (de cuero|de pastor|del cazador de jabal)/.test(i.nombre))],
     [13, true, [], 2, 3, 2, 2, false]);
 });
+prueba('🪨 Hondas Buenas (2026-12-08): 11 activas, Tipo 10, 1 dado, una mano, Detalle = lo armado de sus datos', () => {
+  const h = CATALOGO_BASE.filter(i => !i.archivo && i.honda && i.tier === 'Buena Calidad');
+  igual([h.length, h.every(i => i.tipoDado === 10 && i.peso === 1 && i.tipoItem === 'arma_1m' && i.armaDeRango), h.filter(i => i.detalle !== ItemCorto.armaEsencial(i)).map(i => i.nombre),
+    Combatiente.ataqueDeArma(CATALOGO_BASE.find(i => i.nombre === 'Honda del perdicero')).tiroVuelo], [11, true, [], 3]);
+});
 prueba('🕊 Tiro al vuelo (2026-12-08): en los arcos de rama y del bañado, viaja al ataque y a los rasgos del ítem', () => {
   const r = CATALOGO_BASE.find(i => i.nombre === 'Arco de rama'), b = CATALOGO_BASE.find(i => i.nombre === 'Arco del bañado');
   igual([r.tiroVuelo, b.tiroVuelo, Combatiente.ataqueDeArma(r).tiroVuelo, Combatiente.arcoRasgosTxt(b).some(t => /^Tiro al vuelo: \+2 PdG/.test(t)),

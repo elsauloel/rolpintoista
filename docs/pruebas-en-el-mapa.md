@@ -12,6 +12,16 @@
 > invocaciones —la del Jugador 1 vuela—, siete creeps de rol distinto, sólidos y lugar libre) y al terminar se vuelve a su foto con
 > `herramientas/mapa-general/restaurar.js` (ver `docs/memoria-claude.md`, «Dónde se prueba»).
 
+## 🎯 Las ballestas Buenas (2026-12-08) — lo que falta con clics
+
+Probado con clics («Prueba · General», Jugador 1): la Ballesta del matarife contra el Warrior · Hachero al 40% de vida → el duelo dice «golpe de
+gracia: +3 de daño» en la declaración. **Falta:**
+- [ ] Ver el daño final con el +3 sumado (la prueba llegó a la declaración del duelo) y que contra un rival con más de media vida no aparezca.
+- [ ] La Recarga 1 «rápida» (Ballesta de palanca): cuánto cobra el segundo y el tercer tiro.
+- [ ] La Doble cuerda (2, 2, 4, 6, 8 No2) y el Tiro rápido.
+- [ ] «Dado cargado» (Ballesta del tirador fino): el d20 de más en el crítico, que se quede con el mejor.
+- [ ] La Ballesta de las brasas: el cargador de 1 y el carcaj integrado +2.
+
 ## ❤🌀🐝😵 Cuatro de la cola (2026-11-30, P430) — lo que falta con clics
 
 Probado con clics en «Prueba · General» (GM y Jugador 1): −5 en la vida de la Abeja de prueba desde la ficha suelta → 0 con el aviso; el Remolino de

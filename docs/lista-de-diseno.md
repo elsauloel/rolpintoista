@@ -315,8 +315,8 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   buena calidad»). Relevado el 2026-12-08 en `comun/catalogo.js` (lo activo, sin lo archivado):
   - Cuerpo a cuerpo Tipo 4/6/8/10: Común 28/25/23/24 · Buena 21/20/18/19 ✅. Armas especiales: 36 / 38 ✅. Escudos 54 / 47 ✅.
   - Cuerpo (cabeza, torso blando y rígido, manos, piernas, pies, cinturón, mochila): las Buenas cargadas y aprobadas en octubre ✅ (`rework-defensa.md`).
-  - **🎯 Ballestas: 25 Comunes y 1 sola Buena** (la del pialador; las Tipo 6 viejas están archivadas). Lista medida para elegir en
-    [`revision-ballestas.md`](revision-ballestas.md) «Tercera vuelta» (55 candidatas; meta ~19). **← primero.**
+  - **🎯 Ballestas: 25 Comunes y 19 Buenas ✅** (2026-12-08: cargadas las 18 nuevas, con Recarga 1 «rápida», Doble cuerda 2-2-4-6-8,
+    «Dado cargado» y el bono nuevo contra los que están a media vida —el nombre «Golpe de gracia» lo cambia el dueño—). **← siguen los arcos.**
   - **🏹 Arcos: 25 Comunes y 11 Buenas** (meta ~19).
   - **🪨 Hondas: 5 Comunes y ninguna Buena** (la serie entera falta; `pendientes.md`, «Hondas»).
   - Anillos: 37 Comunes y 11 Buenos. Carcaj: 1 / 2.

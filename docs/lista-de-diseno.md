@@ -185,8 +185,9 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
       un arma»; la ventanita tiene «🚫 Sin arma»: no ataca, pelea con su habilidad). Los 7 puntos: Defensa +2, Def. especial +3, Res. a crítico Tipo 4: 1,
       y 1 libre. Vuela. Pasiva Puntería arcana (+1 PdG.Esp); **dos habilidades** (dueño, 2026-12-08): Chispazo (1 SP, 1 No2) y **Blink** (el Parpadeo de
       los creeps magos: hasta 3 casillas, sin ataques de oportunidad, 4 SP; se elige entre las del Mago; ✅ programado para invocaciones: `ui.blink`).
-    - [ ] **💚 Support: Hada sanadora** (en repaso): F 4 · C 7 · D 9 · A 8, vida 35. Sin arma. Los 7 puntos: Defensa +2, Def. especial +2, Res. a crítico
-      Tipo 4, 6 y 8: 1 cada una. Vuela. Pasiva Manos de curandero (+5 a cada cura a uno solo); habilidad Heal (2 SP, 1 No2: 1d6 + 4, +5 = 1d6 + 9).
+    - [ ] **🧚 Support: Hada de la suerte** (en repaso; dueño, 2026-12-08: «que no sea sanadora, porque ya existe el duende aguatero… apoyo en combate,
+      tipo un empower o un blessing»): F 4 · C 7 · D 9 · A 8, vida 35. Sin arma. Los 7 puntos: Defensa +2, Def. especial +2, Res. a crítico Tipo 4, 6 y 8:
+      1 cada una. Vuela. Pasiva Marcar el ritmo; habilidad Blessing (5 SP, 1 No2: Bendecido 2 turnos, +1 a todas las tiradas).
       Pasiva Golpe fuerte (+1 al daño: 1d8 + 8); habilidad Golpe brutal (3 SP, del Warrior).
   - 🎲 **Creep al azar** (dueño, 2026-12-07: «invocar un creep random del pool de nivel 1»): una habilidad nueva. Sale un creep de **nivel 1 al azar de
     toda la bolsa** (comun/creeps-base.js) y aparece con **sus stats, su equipo y sus habilidades, pero con el Especial del summoner**; jugar su turno,

@@ -189,9 +189,12 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
       tipo un empower o un blessing»): F 4 · C 7 · D 9 · A 8, vida 35. Sin arma. Los 7 puntos: Defensa +2, Def. especial +2, Res. a crítico Tipo 4, 6 y 8:
       1 cada una. Vuela. Pasiva Marcar el ritmo; **dos habilidades** (dueño, 2026-12-08: «las dos ya que no tiene arma»): Blessing (5 SP, 1 No2:
       Bendecido 2 turnos, +1 a todas las tiradas) y Empower (2 SP: +3 a la próxima tirada de un aliado). Las dos van por el duelo, a un aliado.
-    - [ ] **🦇 Debuffer: Murciélago de la peste** (en repaso): F 4 · C 6 · D 9 · A 9, vida 30. Sin arma. Los 7 puntos: Defensa +2, Def. especial +2,
+    - [x] **🦇 Debuffer: Murciélago de la peste** (✅ aprobado, 2026-12-08): F 4 · C 6 · D 9 · A 9, vida 30. Sin arma. Los 7 puntos: Defensa +2, Def. especial +2,
       Res. a crítico Tipo 4, 6 y 8: 1 cada una. Vuela. Pasiva Puntería arcana (+1 PdG.Esp); habilidades Veneno (2 SP, 1 No2: 3 stacks) y Maldición
       debilitante (5 SP, 3 No2: Debilitado 2 turnos, −1 a todas sus tiradas).
+    - ✅ **🎒 «Elegir de la bolsa» programado** (2026-12-08, `Transformacion.BOLSA` / `deLaBolsa`): la primera vez que se usa Invocación, antes de la
+      ventanita, se elige una de las 7 o «Armarla de cero»; la elegida se abre en la ventanita para retocarla. Con una ya guardada, «🎒 Cambiarla por una de
+      la bolsa». Sigue sin decidir: ¿una invocación guardada por rol o una sola? (hoy, una sola).
       Pasiva Golpe fuerte (+1 al daño: 1d8 + 8); habilidad Golpe brutal (3 SP, del Warrior).
   - 🎲 **Creep al azar** (dueño, 2026-12-07: «invocar un creep random del pool de nivel 1»): una habilidad nueva. Sale un creep de **nivel 1 al azar de
     toda la bolsa** (comun/creeps-base.js) y aparece con **sus stats, su equipo y sus habilidades, pero con el Especial del summoner**; jugar su turno,

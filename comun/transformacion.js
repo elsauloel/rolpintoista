@@ -215,7 +215,7 @@ const Transformacion = (() => {
   function editar(S, o){
     o = o || {};
     const C = cualDe(o), PUNTOS = C.puntos;
-    const f = normForma(guardada(S, C) || {});
+    const f = normForma(o.base || guardada(S, C) || {});   // 🎒 `o.base`: una de la bolsa, para empezar de ahí
     if(typeof document === 'undefined') return Promise.resolve(null);
     if(!document.getElementById('trf-estilos')){
       const st = document.createElement('style'); st.id = 'trf-estilos';
@@ -440,22 +440,73 @@ const Transformacion = (() => {
   }
   /* Antes de cobrar (FichaAcciones.ejecutarHabilidad, `it.invocaForma`): sin creep armado → se arma primero; con creep → invocarlo o editarlo.
      → 'invocar' (sigue: cobra e invoca) o null. */
+  /* 🎒 La bolsa de invocaciones (dueño, 2026-12-08: «antes de la ventanita, ofrecer elegir de la bolsa o armarla de cero»; diseñadas una por rol,
+     docs/lista-de-diseno.md). Cada una entra justa en los 28 puntos de atributos y los 7 de armamento; se abre en la ventanita para retocarla.
+     pasivas: poolId de comun/pasivas.js; habs: [clase, id] de comun/skills-clase.js (o 'blink': HAB_BLINK). */
+  const BOLSA = [
+    {id: 'lobo', icono: '🗡', rol: 'Warrior', nombre: 'Lobo de guerra', armaNombre: 'Colmillos', tipoDado: 8, peso: 2, def: 2, defEsp: 1, crit: [0, 1, 0, 0, 0],
+      bonos: {rompe: 1}, atrib: {fue: 10, con: 7, des: 6, agl: 5}, pasivas: ['golpe-fuerte'], habs: [['warrior', 'warrior-golpe-brutal']]},
+    {id: 'tortuga', icono: '🛡', rol: 'Tanque', nombre: 'Tortuga de piedra', armaNombre: 'Mordisco', tipoDado: 6, peso: 1, def: 4, defEsp: 1, crit: [0, 0, 1, 0, 0],
+      bonos: {sangrado: 1}, atrib: {fue: 6, con: 11, des: 6, agl: 5}, pasivas: ['robustez'], habs: [['tanque', 'tanque-taunt']]},
+    {id: 'comadreja', icono: '🐍', rol: 'Asalto ligero', nombre: 'Comadreja sombría', armaNombre: 'Garras', tipoDado: 4, peso: 2, def: 1, defEsp: 1, crit: [1, 1, 0, 0, 0],
+      bonos: {perfora: 1}, atrib: {fue: 6, con: 6, des: 8, agl: 8}, pasivas: ['pies-ligeros'], habs: [['asalto', 'asalto-lisiar']]},
+    {id: 'avispa', icono: '🏹', rol: 'Shooter', nombre: 'Avispa arquera', armaNombre: 'Aguijón lanzado', tipoDado: 4, peso: 2, distancia: true, def: 1, defEsp: 1,
+      crit: [1, 0, 0, 0, 0], bonos: {veneno: 1, critpot: 1}, vuela: true, debilFuego: true, atrib: {fue: 5, con: 6, des: 10, agl: 7}, pasivas: ['punteria'], habs: [['shooter', 'shooter-marcar']]},
+    {id: 'fatuo', icono: '🔮', rol: 'Mago', nombre: 'Fuego fatuo', sinArma: true, def: 2, defEsp: 3, crit: [1, 0, 0, 0, 0], vuela: true,
+      atrib: {fue: 4, con: 7, des: 7, agl: 10}, pasivas: ['punteria-arcana'], habs: [['mago', 'mago-chispazo'], 'blink']},
+    {id: 'hada', icono: '🧚', rol: 'Support', nombre: 'Hada de la suerte', sinArma: true, def: 2, defEsp: 2, crit: [1, 1, 1, 0, 0], vuela: true,
+      atrib: {fue: 4, con: 7, des: 9, agl: 8}, pasivas: ['marcar-el-ritmo'], habs: [['support', 'support-blessing'], ['support', 'support-empower']]},
+    {id: 'murcielago', icono: '🦇', rol: 'Debuffer', nombre: 'Murciélago de la peste', sinArma: true, def: 2, defEsp: 2, crit: [1, 1, 1, 0, 0], vuela: true,
+      atrib: {fue: 4, con: 6, des: 9, agl: 9}, pasivas: ['punteria-arcana'], habs: [['debuffer', 'debuffer-veneno'], ['debuffer', 'debuffer-maldicion-debilitante']]},
+  ];
+  // La forma de una de la bolsa, con sus pasivas y habilidades de verdad (las del catálogo y las clases de hoy). → la forma o null.
+  async function deLaBolsa(id){
+    const b = BOLSA.find(x => x.id === id);
+    if(!b) return null;
+    await cargarPasivas();
+    const pool = typeof PASIVAS_BASE !== 'undefined' ? PASIVAS_BASE : [], clases = typeof CLASES_SKILLS !== 'undefined' ? CLASES_SKILLS : [];
+    const pasivas = b.pasivas.map(pid => pool.find(p => p.poolId === pid)).filter(Boolean).map(pasivaLimpia);
+    const habilidades = b.habs.map(x => {
+      if(x === 'blink') return {...structuredClone(HAB_BLINK), habClase: 'Mago'};
+      const c = clases.find(k => k.id === x[0]), h = c && (c.habilidades || []).find(k => k.id === x[1]);
+      return h ? habDeClaseParaForma(c, h) : null;
+    }).filter(Boolean);
+    const {id: _i, icono, rol, habs, ...forma} = b;
+    return normForma({...structuredClone(forma), pasivas, habilidades});
+  }
+  // ¿De la bolsa o de cero? → la forma de la bolsa, {} (de cero) o null (canceló).
+  async function elegirBolsa(elegir, titulo){
+    const formas = {};
+    for(const b of BOLSA) formas[b.id] = await deLaBolsa(b.id);
+    const op = await elegir('¿Elegís una de la bolsa o la armás de cero? Igual la podés retocar antes de guardarla.', {titulo, icono: '🎒', no: 'Cancelar', opciones: [
+      ...BOLSA.map(b => ({valor: b.id, texto: `${b.icono} ${b.nombre}`, detalle: `${b.rol} · ${resumen(formas[b.id])}`})),
+      {valor: 'cero', texto: '✍ Armarla de cero', detalle: 'Repartís vos los 28 puntos de atributos y los 7 de armamento'}]});
+    if(!op) return null;
+    return formas[op] || {};
+  }
   async function antesDeInvocar(S, it, ui){
     const elegir = ui.elegir || ((t, op) => Confirmar.elegir(t, op));
     if(!creep(S)){
-      const f = await (ui.editarForma || editar)(S, {cual: 'creep', si: 'Guardar e invocarla', ui});
+      const base = await elegirBolsa(elegir, it.nombre);
+      if(!base) return null;
+      const f = await (ui.editarForma || editar)(S, {cual: 'creep', si: 'Guardar e invocarla', ui, ...(base.nombre !== undefined ? {base} : {})});
       if(!f) return null;
       ui.cambio(['meta']);
       return 'invocar';
     }
     const op = await elegir(`Tu invocación: ${creep(S).nombre ? creep(S).nombre + ' · ' : ''}${resumen(creep(S))}`, {titulo: it.nombre, icono: '🐾', no: 'Cancelar', opciones: [
       {valor: 'invocar', texto: '🐾 Invocarla', detalle: `${it.costo || 0} SP${it.nitrosCosto ? ` y ${it.nitrosCosto} No2` : ''}`},
-      {valor: 'editar', texto: '✏ Editar mi invocación', detalle: 'El arma natural, los 7 puntos, la pasiva y la habilidad (no cuesta nada)'}]});
-    if(op === 'editar'){ const f = await (ui.editarForma || editar)(S, {cual: 'creep', ui}); if(f){ ui.cambio(['meta']); ui.toast('🐾 Tu invocación quedó guardada'); } return null; }
+      {valor: 'editar', texto: '✏ Editar mi invocación', detalle: 'El arma natural, los 7 puntos, la pasiva y la habilidad (no cuesta nada)'},
+      {valor: 'bolsa', texto: '🎒 Cambiarla por una de la bolsa', detalle: 'Elegís otra (o la armás de cero) y la retocás antes de guardarla'}]});
+    if(op === 'editar' || op === 'bolsa'){
+      const base = op === 'bolsa' ? await elegirBolsa(elegir, it.nombre) : null;
+      if(op === 'bolsa' && !base) return null;
+      const f = await (ui.editarForma || editar)(S, {cual: 'creep', ui, ...(base ? {base} : {})}); if(f){ ui.cambio(['meta']); ui.toast('🐾 Tu invocación quedó guardada'); } return null;
+    }
     return op === 'invocar' ? 'invocar' : null;
   }
 
-  return {HAB_BLINK, PASIVA_VUELA, ESTADO_DEBIL_FUEGO, RANGO_ARCO, BONOS_ARMA, BONO_MAX, bonosDeTipo, armaBonos, ATRIB_TOTAL, normAtrib, CUAL, creep, plantillaCreep, antesDeInvocar, PUNTOS, COSTO, ATRIB, TIPOS, ARMA_ID, normForma, puntosDe, forma, activo, resumen, editar, transformar, volver, alDia, antesDeUsar,
+  return {BOLSA, deLaBolsa, HAB_BLINK, PASIVA_VUELA, ESTADO_DEBIL_FUEGO, RANGO_ARCO, BONOS_ARMA, BONO_MAX, bonosDeTipo, armaBonos, ATRIB_TOTAL, normAtrib, CUAL, creep, plantillaCreep, antesDeInvocar, PUNTOS, COSTO, ATRIB, TIPOS, ARMA_ID, normForma, puntosDe, forma, activo, resumen, editar, transformar, volver, alDia, antesDeUsar,
     elegirHabilidad, elegirPasivaCatalogo, pasivaAMano, pasivaLimpia, habDeClaseParaForma};
 })();
 if(typeof window !== 'undefined') window.Transformacion = Transformacion;

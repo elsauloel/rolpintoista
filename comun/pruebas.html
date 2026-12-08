@@ -85,7 +85,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
-<script src="transformacion.js?v=20261208s"></script>
+<script src="transformacion.js?v=20261208u"></script>
 <script src="ficha-acciones.js?v=20261208b"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=fren1"></script>
@@ -8678,6 +8678,19 @@ prueba('habilidades de una invocación: la 💰 cobra No2 y cooldown y tira; en 
     [2, 2, ['texto', 'Lobo · Mordida · Fue', 'cambio', 'aviso'], true, 'manual', 'La fórmula de la habilidad no es válida']);
 });
 
+prueba('🎒 la bolsa de invocaciones (2026-12-08): las 7, justas en los 28 puntos y los 7 de armamento, con su pasiva y sus habilidades de verdad', async () => {
+  const T = Transformacion;
+  igual(T.BOLSA.map(b => b.id), ['lobo', 'tortuga', 'comadreja', 'avispa', 'fatuo', 'hada', 'murcielago']);
+  for(const b of T.BOLSA){
+    const f = await T.deLaBolsa(b.id);
+    const suma = Object.values(f.atrib).reduce((a, v) => a + v, 0);
+    igual([b.id, suma, T.puntosDe(f) <= T.CUAL.creep.puntos, f.pasivas.length, f.habilidades.length], [b.id, 28, true, b.pasivas.length, b.habs.length]);
+  }
+  const av = T.plantillaCreep(await T.deLaBolsa('avispa')), fa = T.plantillaCreep(await T.deLaBolsa('fatuo'));
+  igual([av.equipo[0].armaDeRango, av.estados[0].debilElem, av.pasivas.some(p => p.estado === 'Vuela'), fa.noAtaca, fa.habilidades.map(h => h.nombre), fa.habilidades.map(h => h.spInvocador)],
+    [true, 'fuego', true, true, ['Chispazo', 'Blink'], [1, 4]]);
+  igual([T.puntosDe(await T.deLaBolsa('lobo')), T.puntosDe(await T.deLaBolsa('fatuo')), await T.deLaBolsa('nada')], [7, 6, null]);
+});
 prueba('✨ el Blink de una invocación (el Fuego fatuo, 2026-12-08): cobra el SP al summoner y le pide al mapa el salto; sin mapa, avisa', () => {
   const T = Transformacion, pl = T.plantillaCreep({nombre: 'Fuego fatuo', sinArma: true, habilidades: [structuredClone(T.HAB_BLINK)]});
   const h = pl.habilidades[0];

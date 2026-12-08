@@ -4067,6 +4067,7 @@ Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en
 - [ ] Una invocación «A distancia» dispara con los números del arco: Rango = su Destreza + 3, la mitad de la Fuerza al daño, sin pedir flechas ni carcaj.
 - [ ] El Blink de una invocación (Fuego fatuo): ✨ Ejecutar → marca las casillas a 3, salta con la tele, cobra 4 SP al summoner; Esc devuelve lo cobrado.
 - [ ] Una invocación «🚫 Sin arma» no muestra Atacar ni Daño en la Botonera.
+- [ ] 🎒 La bolsa desde la ficha y desde la Botonera del mapa: la primera Invocación ofrece las 7; elegir una, guardarla e invocarla.
 - [ ] Blessing y Empower usados por una invocación (Hada de la suerte): elegir al aliado en el mapa, le queda Bendecido / Empower, y el SP lo paga el summoner.
 - [ ] Una invocación con «🕊 Vuela» vuela en el mapa (pasa por encima, no pisa trampas) y con «🔥 Débil al fuego» recibe el doble de un golpe de fuego.
 - [ ] Un bono con chance (Lisiado, Demora…) se tira en el duelo; Veneno 1 stack sale siempre; Perfora pasa la Defensa.

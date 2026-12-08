@@ -25,6 +25,11 @@ creep quedó el estado con 2 turnos y `sinCura`. **Falta:**
   apretarlo ahí no hacía nada (pasó desde la pantalla del GM). Ahora, hasta que termina el daño, dice «⏳ Se aplica cuando termine de aplicarse el
   daño…». Ver que el botón aparezca después y que ande al primer clic.
 
+## 🪨 Las hondas nuevas (2026-12-08) — lo que falta con clics
+- [ ] El alcance = promedio de Rango y Fuerza (para arriba) en la Botonera y al apuntar; el tiro cuesta 3, después 6, después 9 No2.
+- [ ] «Blanco en movimiento» (Honda del baqueano, Arco de liebrero): el cartel 🏷 sobre el rival que se movió 3 o más en su último turno.
+- [ ] Derribar / Pajaritos / Demora de las hondas, al pegar.
+
 ## 🏷 Aviso de bono al elegir a quién atacar (2026-12-08)
 - [x] Con la Ballesta del matarife (Leña al caído) y el Hachero al 40 %: al tocar Atacar, el Hachero muestra un cartel dorado que late
   «🏷 Leña al caído» y el aviso dice «🏷 con bono: Warrior · Hachero (leña al caído)». Los demás, sin cartel. Visto en el mapa.

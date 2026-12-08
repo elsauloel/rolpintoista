@@ -322,8 +322,10 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     «Dado cargado» y el bono nuevo contra los que están a media vida, «Leña al caído»). **← siguen los arcos.**
   - **🏹 Arcos: 25 Comunes y 20 Buenos ✅** (2026-12-08: rearmados con la calculadora al día; 7 con Rango de más, los demás con Rango +3, el
     normal; Dado cargado, Tiro al vuelo, Leña al caído, Apuntada firme, Tirador de apoyo, Punta de diamante —ahora contra Defensa 10—, Remachadora;
-    afuera la estopa). **← siguen las hondas.**
-  - **🪨 Hondas: 5 Comunes y ninguna Buena** (la serie entera falta; `pendientes.md`, «Hondas»).
+    afuera la estopa).
+  - **🪨 Hondas: 13 Comunes ✅ y ninguna Buena** (2026-12-08: reglas nuevas —alcance = promedio de Rango y Fuerza, cada tiro 3, 6, 9… No2—; fuera
+    las 3 viejas que no eran hondas; la familia: Derribar, Pajaritos, Demora, Tiro al vuelo, más Leña al caído, Blanco en movimiento, Emboscada y
+    Matabestias). **← siguen las hondas Buenas.**
   - Anillos: 37 Comunes y 11 Buenos. Carcaj: 1 / 2.
 - [ ] **📋 Lo de diseño que ya estaba en pendientes** — [`pendientes.md`](pendientes.md), secciones «4. Diseño pendiente», «5. Contenido a
   revisar», «7. Skills de clase» y «8. Crítico y rework del catálogo» (se van pasando acá cuando se retomen).

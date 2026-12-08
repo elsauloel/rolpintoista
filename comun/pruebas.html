@@ -3006,6 +3006,13 @@ prueba('🏹 Arcos Buenos (2026-12-08): 20 activos, Tipo 4, Detalle = lo armado 
     b.filter(i => rango(i) > 3).length, b.some(i => /estopa/.test(i.nombre)), Combatiente.ataqueDeArma(b.find(i => i.nombre === 'Arco de punta de acero')).puntaDiamante],
     [20, true, [], 7, false, true]);
 });
+prueba('🪨 Hondas Comunes (2026-12-08): 13 activas, Tipo 10, una mano, Detalle = lo armado de sus datos; sus bonos viajan al ataque', () => {
+  const h = CATALOGO_BASE.filter(i => !i.archivo && i.honda && i.tier === 'Común'), x = n => Combatiente.ataqueDeArma(CATALOGO_BASE.find(i => i.nombre === n));
+  igual([h.length, h.every(i => i.tipoDado === 10 && i.tipoItem === 'arma_1m' && i.armaDeRango), h.filter(i => i.detalle !== ItemCorto.armaEsencial(i)).map(i => i.nombre),
+    x('Honda del gurí').tiroVuelo, x('Honda del puestero').golpeGracia, x('Honda del baqueano').contraCorre, x('Honda de bola de piedra').matabestias,
+    CATALOGO_BASE.some(i => /^Honda (de cuero|de pastor|del cazador de jabal)/.test(i.nombre))],
+    [13, true, [], 2, 3, 2, 2, false]);
+});
 prueba('🕊 Tiro al vuelo (2026-12-08): en los arcos de rama y del bañado, viaja al ataque y a los rasgos del ítem', () => {
   const r = CATALOGO_BASE.find(i => i.nombre === 'Arco de rama'), b = CATALOGO_BASE.find(i => i.nombre === 'Arco del bañado');
   igual([r.tiroVuelo, b.tiroVuelo, Combatiente.ataqueDeArma(r).tiroVuelo, Combatiente.arcoRasgosTxt(b).some(t => /^Tiro al vuelo: \+2 PdG/.test(t)),

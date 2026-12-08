@@ -153,6 +153,7 @@ function renderCabeceraTienda(){
   if($('#catalogo-titulo')) $('#catalogo-titulo').textContent = tiendaCargada && !verCatalogoCompleto ? `🏪 ${tiendaCargada.nombre || 'Tienda'}` : '📖 Catálogo del fabricante';
   if(tiendaCargada){
     const cerrada = FichaTienda.cerrada(tiendaSt);   // 🔒 cerrada: se mira, sin Vender, Reparación ni aleatorio (dueño, 2026-10-22)
+    FichaTienda.fijarRegateo(S, tiendaSt);   // 🪙 el Anillo del regateo, antes del cartel
     badge.textContent = FichaTienda.badge(tiendaSt);
     badge.style.cssText = cerrada ? 'color:#F0B860;border-color:#F0B860;font-weight:700' : '';
     if($('#tienda-vender')) $('#tienda-vender').style.display = cerrada ? 'none' : '';

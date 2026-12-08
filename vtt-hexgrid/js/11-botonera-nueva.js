@@ -2306,6 +2306,7 @@ function bnTiendaDibujar(){
   r.querySelector('#bn-tienda-titulo').textContent = `🏪 ${(t && t.nombre) || 'Tienda'}`;   // (2026-10-08: el título, más claro)
   const cerrada = FichaTienda.cerrada(st);   // 🔒 cerrada: se mira, sin Vender, Reparación, carrito ni Comprar (dueño, 2026-10-22)
   const badge = r.querySelector('#bn-tienda-badge');
+  FichaTienda.fijarRegateo(bn.S, st);   // 🪙 el Anillo del regateo, antes del cartel
   badge.textContent = FichaTienda.badge(st);
   badge.style.cssText = cerrada ? 'color:#F0B860;border-color:#F0B860;font-weight:700' : '';
   r.querySelector('[data-bn-ti="vender"]').style.display = cerrada ? 'none' : '';

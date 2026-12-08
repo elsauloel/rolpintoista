@@ -85,7 +85,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
-<script src="transformacion.js?v=20261208inv2"></script>
+<script src="transformacion.js?v=20261208h"></script>
 <script src="ficha-acciones.js?v=20261208b"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=fren1"></script>
@@ -4794,6 +4794,7 @@ prueba('👁 Ver una invocación (dueño, 2026-12-07): todo el detalle de un vis
 prueba('🐺 Transformación (Summoner, 2026-12-07): 10 puntos (peso 3), F/C/D/A 9, el arma natural, sin armas ni armaduras, aviso en las otras habilidades, volver y caer', async () => {
   const hab = CLASES_SKILLS.find(k => k.id === 'summoner').habilidades.find(h => h.id === 'summoner-transformacion');
   igual([hab.costo, hab.nitrosCosto, hab.transformacion], ['8', 1, true]);
+  igual([Transformacion.normForma({resEsp: 3}).resEsp, Transformacion.puntosDe({peso: 1, resEsp: 3})], [0, 3]);   // Res. especial: ya no se compra (dueño, 2026-12-08)
   igual([Transformacion.puntosDe({peso: 2, def: 2, crit: [1, 1]}), Transformacion.puntosDe({peso: 3, def: 1}), Transformacion.normForma({tipoDado: 7}).tipoDado], [10, 10, 8]);
   const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
   S.nitros = 10; S.spGastado = 0; S.efectos = []; S.invocaciones = [];

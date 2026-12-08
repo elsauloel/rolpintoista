@@ -19,6 +19,7 @@ Warrior · Hachero; las tres líneas salen en la Mesa. Caracol, péndulo, hambre
 ✅ Con el orden de turnos de verdad (2026-12-08: el GM aprieta ▶ Siguiente, cinco rondas con el Blanco J1, su Abeja y el Warrior): el Caracol
 suma el escudo 0 → 2 → 4 → 6 al terminar cada turno quieto, el Péndulo cambia en cada turno (PdG o Evasión +1) y el Pastor deja jugar a la Abeja
 sin cobrarle No2 ni SP a J1; todo sale en la Mesa. El Regateo, en una tienda de prueba abierta desde el mapa: precio de lista tachado y −10 %.
+El maldito del hambre Bueno (2026-12-08, cura 3 y saca 2): al pegar, 30 → 33; cada turno que terminó sin pegar, 33 → 31 → 29.
 Arreglo que salió de acá: los pasos del orden (inicioPaso, movidoPaso) no quedaban bien guardados en la ficha y un valor viejo hacía creer que se
 había movido: el Caracol y también Meditar (las babuchas) no andaban (`FichaGuardado`, parte «general»).
 

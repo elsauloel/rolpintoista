@@ -1,6 +1,7 @@
 /* 🐺 La Transformación del Summoner (dueño, 2026-12-07). La forma se arma UNA vez en la ficha y queda guardada (`S.meta.transformacion`: viaja en la parte «general», editable):
    su arma natural (el tipo primero, después los puntos) y 10 puntos de armamento natural para repartir (docs/lista-de-diseno.md, «⚖ Armamento
-   natural por puntos»: costos de prueba, «probemos así como sugerís»): +1 de peso del arma, 2 puntos (eran 3; dueño, 2026-12-08: «que subir el peso del arma cueste 2 puntos»); +1 Defensa, +1 Defensa especial
+   natural por puntos»: costos de prueba, «probemos así como sugerís»): el arma arranca en peso 1 sin pagar nada (no hay peso 0; dueño, 2026-12-08: «recién se invierte en peso a partir del segundo punto») y cada +1
+   de peso cuesta 2 puntos (eran 3; dueño, 2026-12-08); +1 Defensa, +1 Defensa especial
    y +1 de Res. a crítico de un tipo, 1 punto cada uno. (La Resistencia especial ya no se compra con puntos, dueño 2026-12-08: «se la va a dar la
    Constitución como cualquier otra»; `normForma` deja `resEsp` en 0, también en las formas guardadas antes.)
    Transformado (el estado «Transformado», con `transformado: true`): F, C, D y A en 9 (conserva su Especial; la vida la comparte: su máximo es el
@@ -28,10 +29,10 @@ const Transformacion = (() => {
     const crit = (Array.isArray(f.crit) ? f.crit : []).slice(0, 5).map(n);
     while(crit.length < 5) crit.push(0);
     return {nombre: String(f.nombre || '').slice(0, 40), armaNombre: String(f.armaNombre || 'Garras').slice(0, 40),
-      tipoDado: TIPOS.includes(Number(f.tipoDado)) ? Number(f.tipoDado) : 8, peso: n(f.peso), def: n(f.def), defEsp: n(f.defEsp), resEsp: 0, crit,
+      tipoDado: TIPOS.includes(Number(f.tipoDado)) ? Number(f.tipoDado) : 8, peso: Math.max(1, n(f.peso)), def: n(f.def), defEsp: n(f.defEsp), resEsp: 0, crit,
       pasivas: copias(f.pasivas), habilidades: copias(f.habilidades)};
   }
-  const puntosDe = f => { f = normForma(f); return f.peso * COSTO.peso + f.def * COSTO.def + f.defEsp * COSTO.defEsp + f.resEsp * COSTO.resEsp + f.crit.reduce((a, v) => a + v, 0) * COSTO.crit; };
+  const puntosDe = f => { f = normForma(f); return (f.peso - 1) * COSTO.peso + f.def * COSTO.def + f.defEsp * COSTO.defEsp + f.resEsp * COSTO.resEsp + f.crit.reduce((a, v) => a + v, 0) * COSTO.crit; };
   /* 🐾 La misma ventanita sirve para el creep de Invocar Creep (dueño, 2026-12-08): `o.cual` = 'forma' (la Transformación, 10 puntos) o 'creep'
      (6 puntos, guardado en `S.meta.creepInvocado`). */
   const CUAL = {
@@ -174,7 +175,7 @@ const Transformacion = (() => {
           <div class="trf-fila"><label>${esc(C.nombreEtq)} <small>(opcional)</small></label><input type="text" data-nombre maxlength="40" placeholder="${esc(C.ph)}"></div>
           <div class="trf-fila"><label>${esc(C.armaEtq)}</label><input type="text" data-arma maxlength="40" placeholder="Garras, colmillos, cuernos…"></div>
           <div class="trf-fila"><label>Tipo de arma <small>(el dado de daño)</small></label><span class="trf-tipos">${TIPOS.map(t => `<button type="button" data-tipo="${t}">d${t}</button>`).join('')}</span></div>
-          ${paso('peso', 'Peso del arma', COSTO.peso, ' <small data-dados></small>')}
+          ${paso('peso', 'Peso del arma', COSTO.peso, ' <small>· el peso 1 viene gratis</small> <small data-dados></small>')}
           ${paso('def', 'Defensa', COSTO.def)}
           ${paso('defEsp', 'Defensa especial', COSTO.defEsp)}
           ${CRIT_TXT.map((t, i) => paso('crit' + i, `Res. a crítico ${t}`, COSTO.crit)).join('')}
@@ -213,7 +214,7 @@ const Transformacion = (() => {
         const tipo = t.closest('[data-tipo]'); if(tipo){ f.tipoDado = Number(tipo.dataset.tipo); return pintar(); }
         const mas = t.closest('[data-mas]'), menos = t.closest('[data-menos]');
         if(mas){ const k = mas.dataset.mas; set(k, get(k) + 1); if(puntosDe(f) > PUNTOS) set(k, get(k) - 1); return pintar(); }
-        if(menos){ const k = menos.dataset.menos; set(k, Math.max(0, get(k) - 1)); return pintar(); }
+        if(menos){ const k = menos.dataset.menos; set(k, Math.max(k === 'peso' ? 1 : 0, get(k) - 1)); return pintar(); }
         if(t.closest('[data-pas-cat]')) return sumar('pasivas', elegirPasivaCatalogo());
         if(t.closest('[data-pas-mano]')) return sumar('pasivas', pasivaAMano());
         if(t.closest('[data-hab-elegir]')) return sumar('habilidades', elegirHabilidad(o.ui));

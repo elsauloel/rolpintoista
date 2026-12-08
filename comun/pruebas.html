@@ -52,7 +52,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
-<script src="combatiente.js?v=20261208bal"></script>
+<script src="combatiente.js?v=20261208lena"></script>
 <script src="creep-calculo.js?v=20261204feerico"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261205dado"></script>
@@ -67,11 +67,11 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="tokens-auto.js"></script>
 <script src="creeps-mapas.js?v=20261105sync"></script>
 <script src="paso-a-paso.js"></script>
-<script src="asistente-item.js?v=20261208bal"></script>
+<script src="asistente-item.js?v=20261208lena"></script>
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
 <script src="plantillas.js?v=20261205dado"></script>
-<script src="catalogo.js?v=20261208bal"></script>
+<script src="catalogo.js?v=20261208lena"></script>
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=fren2"></script>
@@ -2982,12 +2982,12 @@ prueba('las mecánicas de los arcos Comunes: flecha en la cuerda, encadenar, mí
     [1, 0, 1, 0, 2, 1, true, false, ['Flecha de más', 'Flecha en la cuerda', 'Encadenar', 'Lectura del viento (hasta +3 PdG)', 'Contra el que corre +2 PdG', 'Contra humanos +1 de daño', 'Arco duro (Fuerza 6)', 'Mínima más larga', 'Emboscada: Crítico potente +2'],
      3, 1, 0, ['Lectura del viento (hasta +1 PdG)']]);
 });
-prueba('🎯 Ballestas Buenas (2026-12-08): 19 activas, Tipo 4 de 2 dados, Detalle = lo armado de sus datos; Golpe de gracia y Dado cargado viajan al ataque', () => {
+prueba('🎯 Ballestas Buenas (2026-12-08): 19 activas, Tipo 4 de 2 dados, Detalle = lo armado de sus datos; Leña al caído y Dado cargado viajan al ataque', () => {
   const b = CATALOGO_BASE.filter(i => !i.archivo && i.recarga && !i.arco && i.tier === 'Buena Calidad');
   const at = Combatiente.ataqueDeArma(b.find(i => i.nombre === 'Ballesta del matarife'));
   const pal = b.find(i => i.nombre === 'Ballesta de palanca'), dc = b.find(i => i.nombre === 'Ballesta de doble cuerda reforzada');
   igual([b.length, b.every(i => i.tipoDado === 4 && i.peso === 2 && i.precioCompra >= 120 && i.precioCompra <= 170), b.filter(i => i.detalle !== ItemCorto.armaEsencial(i).replace('Recarga 1 ·', 'Recarga 1 (rápida) ·')).map(i => i.nombre),
-    at.golpeGracia, Combatiente.arcoRasgosTxt(b.find(i => i.nombre === 'Ballesta del matarife')).some(t => /^Golpe de gracia: \+3/.test(t)),
+    at.golpeGracia, Combatiente.arcoRasgosTxt(b.find(i => i.nombre === 'Ballesta del matarife')).some(t => /^Leña al caído: \+3/.test(t)),
     [0, 1, 2].map(h => Combatiente.costoAtaque(4, h, pal)), [0, 1, 2, 3].map(h => Combatiente.costoAtaque(4, h, dc)),
     /Dado cargado/.test(b.find(i => i.nombre === 'Ballesta del tirador fino').detalle), b.find(i => i.nombre === 'Ballesta de mano del capitán').tipoItem],
     [19, true, [], 3, true, [1, 2, 3], [2, 2, 4, 6], true, 'arma_1m']);

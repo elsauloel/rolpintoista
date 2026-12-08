@@ -115,7 +115,7 @@
 
 **Daño y crítico**
 23. ✅ Daño fijo +N · Crítico frecuente +N · Crítico potente +N · ignora N de Res. crítico.
-24. ⚙ Golpe de gracia: +3 de daño contra un blanco con la mitad de la vida o menos.
+24. ⚙ Leña al caído (antes «Golpe de gracia»): +3 de daño contra un blanco con la mitad de la vida o menos.
 25. ⚙ Primer disparo del combate: +1 dado.
 26. ⚙ Virote pesado: +2 de daño pero −1 Rango.
 27. ⚙ Daño elemental de la ballesta (+1d4 fuego / hielo / rayo / ácido), sin virote especial.

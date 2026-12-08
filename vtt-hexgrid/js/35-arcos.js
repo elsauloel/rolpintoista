@@ -63,8 +63,8 @@ function arcoBonos(mio, t, ataque, tiro){
   if(num(ataque.apuntadaFirme) > 0 && (typeof apuntadaFirmeActiva === 'function' ? apuntadaFirmeActiva(mio.id) : !seMovioEsteTurno(mio.id) && !seMovioTurnoAnterior(mio.id))) tiro = arcoSumar(tiro, {pdg: Math.round(num(ataque.apuntadaFirme))}, 'apuntada firme');
   if(num(ataque.tiradorApoyo) > 0 && arcoAliadoPegado(mio, t)) tiro = arcoSumar(tiro, {pdg: Math.round(num(ataque.tiradorApoyo))}, 'tirador de apoyo');
   if(num(ataque.remate) > 0 && arcoQuieto(t)) tiro = arcoSumar(tiro, {crit: Math.round(num(ataque.remate))}, 'remate');
-  // 🎯 Golpe de gracia (2026-12-08): +N de daño contra un objetivo con la mitad de la vida o menos (la vida, como el Remate: js/69).
-  if(num(ataque.golpeGracia) > 0 && typeof remateVida === 'function'){ const v = remateVida(t); if(v !== null && v <= 0.5) tiro = arcoSumar(tiro, {fijo: Math.round(num(ataque.golpeGracia))}, 'golpe de gracia'); }
+  // 🎯 Leña al caído (golpeGracia, 2026-12-08): +N de daño contra un objetivo con la mitad de la vida o menos (la vida, como el Remate: js/69).
+  if(num(ataque.golpeGracia) > 0 && typeof remateVida === 'function'){ const v = remateVida(t); if(v !== null && v <= 0.5) tiro = arcoSumar(tiro, {fijo: Math.round(num(ataque.golpeGracia))}, 'leña al caído'); }
   // 🏹 Las de los arcos Comunes (2026-10-11).
   const emb = modoMapa === 'combate' && !emboscadaUsadas.has(mio.id + '·pot');
   if(emb && (num(ataque.emboscadaPot) > 0 || num(ataque.emboscadaPdg) > 0)){

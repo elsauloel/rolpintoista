@@ -476,7 +476,7 @@ const AsistenteItem = (() => {
       const arcoCampos = () => { const ed = d.espaldaDistancia || {}, ne = k => `<input data-aa-espd="${k}" type="number" step="1" min="0" value="${n(ed[k]) || 0}" style="max-width:110px">`;
         return `<div class="aa-fila">${campo('Tensar: +PdG pagando 1 No2 más', nc('tensar', 5))}${campo('Largo alcance: −PdG por casillero de más', `<select data-aa-c="largoAlcance">${[0, 1, 2].map(v => `<option value="${v}" ${Math.round(n(d.largoAlcance)) === v ? 'selected' : ''}>${v ? '−' + v + ' PdG por casillero' : 'No'}</option>`).join('')}</select>`)}${campo('Emboscada: Crítico frecuente en el 1.er disparo del combate', nc('emboscada', 3))}</div>
           <div class="aa-fila">${campo('Matabestias: + daño contra bestias', nc('matabestias', 5))}${campo('Contra el Marcado: + PdG', nc('contraMarcado', 5))}</div>
-          <div class="aa-fila">${campo('Golpe de gracia: + daño contra la mitad de la vida o menos', nc('golpeGracia', 5))}</div>
+          <div class="aa-fila">${campo('Leña al caído: + daño contra la mitad de la vida o menos', nc('golpeGracia', 5))}</div>
           <div class="aa-fila">${campo('Espalda a distancia: + PdG', ne('pdg'))}${campo('Espalda a distancia: + daño', ne('fijo'))}</div>
           ${chk('afinidad', 'Afinidad elemental: +1 al daño elemental de las flechas especiales')}
           <div class="aa-fila">${campo('Alcance con caída: −daño por casillero de más', `<select data-aa-c="caida">${[0, 1, 2, 3].map(v => `<option value="${v}" ${Math.round(n(d.caida)) === v ? 'selected' : ''}>${v ? '−' + v + ' de daño por casillero' : 'No'}</option>`).join('')}</select>`)}${campo('Apuntada firme: +PdG sin moverse este turno ni el anterior', nc('apuntadaFirme', 5))}</div>

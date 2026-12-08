@@ -1665,7 +1665,7 @@ const Combatiente = (() => {
     // minimaLarga (necesita 2 casilleros libres) y emboscadaPot / emboscadaPdg N (la Emboscada también da Crítico potente o PdG).
     'enCuerda', 'encadenar', 'respiracion', 'racha', 'lectura', 'tiroAltoLimpio', 'contraCorre', 'abanico', 'matagente', 'matasobrenatural', 'arcoDuro', 'minimaLarga', 'emboscadaPot', 'emboscadaPdg',
     'caida', 'apuntadaFirme', 'tiradorApoyo', 'remate', 'primerDisparo', 'puntaDiamante', 'remachadora', 'recuperable', 'cargador',
-    // 🎯 golpeGracia N (dueño, 2026-12-08, ballestas Buenas): +N de daño contra un objetivo con la mitad de la vida o menos (el mapa la mira: js/35).
+    // 🎯 golpeGracia N, «Leña al caído» (dueño, 2026-12-08, ballestas Buenas): +N de daño contra un objetivo con la mitad de la vida o menos (el mapa la mira: js/35).
     'golpeGracia'];
   const LARGO_ALCANCE_MAX = 4, TENSAR_NO2 = 1;
   // Largo alcance: el objetivo más allá del alcance (hasta LARGO_ALCANCE_MAX de más) → {extra, pdg} (pdg negativo); si no corresponde, null.
@@ -1700,7 +1700,7 @@ const Combatiente = (() => {
     if(r('apuntadaFirme') > 0) p.push(`Apuntada firme +${r('apuntadaFirme')}`);
     if(r('tiradorApoyo') > 0) p.push(`Tirador de apoyo +${r('tiradorApoyo')} PdG`);
     if(r('remate') > 0) p.push(`Remate: Crítico frecuente +${r('remate')}`);
-    if(r('golpeGracia') > 0) p.push(`Golpe de gracia: +${r('golpeGracia')} de daño contra la mitad de la vida o menos`);
+    if(r('golpeGracia') > 0) p.push(`Leña al caído: +${r('golpeGracia')} de daño contra la mitad de la vida o menos`);
     if(it.primerDisparo) p.push('Primer disparo: +1 dado');
     if(it.puntaDiamante) p.push('Punta de diamante');
     if(it.remachadora) p.push('Remachadora');

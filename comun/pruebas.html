@@ -85,7 +85,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
-<script src="transformacion.js?v=20261208m"></script>
+<script src="transformacion.js?v=20261208n"></script>
 <script src="ficha-acciones.js?v=20261208b"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=fren1"></script>
@@ -4695,6 +4695,10 @@ prueba('🐾 Invocación (antes «Invocar Creep», Summoner, 2026-12-08): se arm
   const plB = T.plantillaCreep({...forma, tipoDado: 6, bonos: {sangrado: 2}});
   igual([plB.equipo[0].efectosGolpe[0].nombre, plB.equipo[0].efectosGolpe[0].exitos, plB.equipo[0].efectosGolpe[0].turnos, 'perfora' in plB.equipo[0]], ['Sangrado', 2, 3, false]);
   cierto(/Bonos del arma: Sangrado \(3 turnos\) 50 %/.test(T.resumen({...forma, tipoDado: 6, bonos: {sangrado: 2}})));
+  // 🏹 A distancia: gratis, como un arco común (Rango +3, arco)
+  const plD = T.plantillaCreep({...forma, distancia: true}), aD = plD.equipo[0];
+  igual([aD.armaDeRango, aD.arco, aD.mods.find(m => m.stat === 'rng').val, T.puntosDe({...forma, distancia: true}), Combatiente.dmgDelArma ? Combatiente.dmgDelArma(aD, 6) : 3], [true, true, 3, 3, 3]);
+  igual([T.normForma({}).distancia, 'armaDeRango' in T.plantillaCreep(forma).equipo[0]], [false, false]);
   const cuales = [], avisos = [];
   const ui = {toast: () => {}, confirmar: async () => true, fijarHp: () => {}, efecto: () => null, colocarTrampa: () => {}, avisarZona: () => {}, cambio: () => {}, terminar: (it, a, x, y) => FichaAcciones.terminarEjecucionHab(S, it, a, x, y, ui), mesaHabilidad: () => {},
     avisarSinNitros: () => {}, flashFuera: () => {}, cerrarCostoX: () => {}, yo: () => ({ref: 'f1'}), enMapa: () => true, alMapa: (t, m) => avisos.push([t, m.nombre]),

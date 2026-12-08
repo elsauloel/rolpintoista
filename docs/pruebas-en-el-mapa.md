@@ -4061,3 +4061,9 @@ una casilla prende el charco entero (queda «Aceite encendido», con los mismos 
 - ⬜ El aceite encendido **al empezar el turno** de alguien que está adentro, con orden de turnos, y que se vaya cuando se le terminan los turnos.
 - ⬜ La **Bola de fuego** cayendo sobre el aceite: que lo prenda.
 
+
+## 🐾 La invocación con arma natural a distancia y bonos del arma (2026-12-08) — lo que falta con clics
+Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en el mapa:
+- [ ] Una invocación «A distancia» dispara como un arco: Rango = su Destreza + 3, la distancia mínima del arco, la mitad de la Fuerza al daño, sin pedir flechas.
+- [ ] Un bono con chance (Lisiado, Demora…) se tira en el duelo; Veneno 1 stack sale siempre; Perfora pasa la Defensa.
+- [ ] La Transformación con un bono y a distancia (el arma natural de la forma).

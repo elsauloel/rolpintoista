@@ -46,10 +46,15 @@ const Transformacion = (() => {
     ok.forEach(x => { const v = Math.min(BONO_MAX - total, n(b && b[x.id])); if(v > 0){ out[x.id] = v; total += v; } });
     return out;
   }
+  /* 🏹 El arma natural a distancia (dueño, 2026-12-08: «que el aguijón lanzado sea lo mismo que un arco básico común… no debería costar punto de
+     arma natural… el rango debería ser el mismo rango de cualquier arma»): gratis; queda como un arco común (armaDeRango + arco: suma la mitad del
+     Dmg, la distancia mínima del arco, las flechas comunes no se gastan) con Rango +3, el de los arcos comunes del catálogo. */
+  const RANGO_ARCO = 3;
+  const armaDistancia = f => f.distancia ? {armaDeRango: true, arco: true} : {};
   const bonosUsados = f => Object.values((f && f.bonos) || {}).reduce((a, v) => a + n(v), 0);
   /* Lo que los bonos le ponen al arma: {mods, efectosGolpe, danoFijo, perfora} (la forma ya normalizada). */
   function armaBonos(f){
-    const out = {mods: [], efectosGolpe: [], danoFijo: 0, perfora: 0};
+    const out = {mods: f.distancia ? [{stat: 'rng', val: RANGO_ARCO}] : [], efectosGolpe: [], danoFijo: 0, perfora: 0};
     BONOS_ARMA.forEach(x => { const v = n(f.bonos && f.bonos[x.id]); if(!v) return;
       if(x.mod) out.mods.push(x.mod(v)); if(x.ef) out.efectosGolpe.push(x.ef(v)); if(x.fijo) out.danoFijo += x.fijo(v); if(x.perfora) out.perfora += x.perfora(v); });
     return out;
@@ -73,7 +78,7 @@ const Transformacion = (() => {
     return {nombre: String(f.nombre || '').slice(0, 40), armaNombre: String(f.armaNombre || 'Garras').slice(0, 40),
       tipoDado: TIPOS.includes(Number(f.tipoDado)) ? Number(f.tipoDado) : 8, peso: Math.max(1, n(f.peso)), def: n(f.def), defEsp: n(f.defEsp), resEsp: 0, crit,
       pasivas: copias(f.pasivas), habilidades: copias(f.habilidades), atrib: normAtrib(f.atrib),
-      bonos: normBonos(f.bonos, TIPOS.includes(Number(f.tipoDado)) ? Number(f.tipoDado) : 8)};
+      bonos: normBonos(f.bonos, TIPOS.includes(Number(f.tipoDado)) ? Number(f.tipoDado) : 8), distancia: !!f.distancia};
   }
   /* 🎚 Los atributos de la invocación, repartidos (dueño, 2026-12-08: «el promedio, con la excepción del especial, es 7, pero se pueden
      redistribuir… lo de 7 por stat es un parámetro de cantidad de puntos»): F, C, D y A suman ATRIB_CREEP × 4 (28); cada uno, 1 como mínimo. Sin
@@ -105,7 +110,7 @@ const Transformacion = (() => {
     f = normForma(f);
     const crit = f.crit.map((v, i) => v ? `${CRIT_TXT[i]} ${v}` : '').filter(Boolean).join(', ');
     const repartidos = ATRIB_IDS.some(k => f.atrib[k] !== ATRIB_CREEP) ? `F ${f.atrib.fue} · C ${f.atrib.con} · D ${f.atrib.des} · A ${f.atrib.agl}` : '';
-    return [repartidos, `${f.armaNombre}: ${dadosArma(f)}d${f.tipoDado} (peso ${f.peso})`, f.def ? `Defensa +${f.def}` : '', f.defEsp ? `Def. especial +${f.defEsp}` : '',
+    return [repartidos, `${f.armaNombre}: ${dadosArma(f)}d${f.tipoDado} (peso ${f.peso}${f.distancia ? `, a distancia como un arco, Rango +${RANGO_ARCO}` : ''})`, f.def ? `Defensa +${f.def}` : '', f.defEsp ? `Def. especial +${f.defEsp}` : '',
       f.resEsp ? `Res. especial +${f.resEsp}` : '', crit ? `Res. a crítico: ${crit}` : '', bonosTxt(f) ? `Bonos del arma: ${bonosTxt(f)}` : '',
       f.pasivas.length ? `Pasiva: ${f.pasivas.map(x => x.nombre).join(', ')}` : '', f.habilidades.length ? `Habilidad: ${f.habilidades.map(x => x.nombre).join(', ')}` : ''].filter(Boolean).join(' · ');
   }
@@ -232,6 +237,7 @@ const Transformacion = (() => {
             <p class="trf-quedan" data-quedan-a></p></div>` : ''}
           <div class="trf-fila"><label>${esc(C.armaEtq)}</label><input type="text" data-arma maxlength="40" placeholder="Garras, colmillos, cuernos…"></div>
           <div class="trf-fila"><label>Tipo de arma <small>(el dado de daño)</small></label><span class="trf-tipos">${TIPOS.map(t => `<button type="button" data-tipo="${t}">d${t}</button>`).join('')}</span></div>
+          <div class="trf-fila"><label>¿Cómo ataca? <small>(a distancia es gratis: como un arco común, Rango +${RANGO_ARCO}, suma la mitad de la Fuerza)</small></label><span class="trf-tipos"><button type="button" data-distancia="no">Cuerpo a cuerpo</button><button type="button" data-distancia="si">🏹 A distancia</button></span></div>
           ${paso('peso', 'Peso del arma', COSTO.peso, ' <small>· el peso 1 viene gratis</small> <small data-dados></small>')}
           ${paso('def', 'Defensa', COSTO.def)}
           ${paso('defEsp', 'Defensa especial', COSTO.defEsp)}
@@ -252,6 +258,7 @@ const Transformacion = (() => {
         const caja = q('[data-bonos-arma]'); if(caja.dataset.deTipo !== String(f.tipoDado)){ caja.innerHTML = bonosHtml; caja.dataset.deTipo = String(f.tipoDado); }
         fondo.querySelectorAll('[data-val]').forEach(b => { b.textContent = get(b.dataset.val); });
         fondo.querySelectorAll('[data-tipo]').forEach(b => b.classList.toggle('si', Number(b.dataset.tipo) === f.tipoDado));
+        fondo.querySelectorAll('[data-distancia]').forEach(b => b.classList.toggle('si', (b.dataset.distancia === 'si') === !!f.distancia));
         q('[data-dados]').textContent = `→ ${dadosArma(f)}d${f.tipoDado} de daño`;
         const quedan = PUNTOS - puntosDe(f), el = q('[data-quedan]');
         el.textContent = quedan >= 0 ? `Te quedan ${quedan} de ${PUNTOS} puntos` : `Te pasaste por ${-quedan} punto${quedan === -1 ? '' : 's'}`;
@@ -281,6 +288,7 @@ const Transformacion = (() => {
         const t = ev.target;
         if(t.closest('[data-x]') || t === fondo) return fin(null);
         const tipo = t.closest('[data-tipo]'); if(tipo){ f.tipoDado = Number(tipo.dataset.tipo); return pintar(); }
+        const dist = t.closest('[data-distancia]'); if(dist){ f.distancia = dist.dataset.distancia === 'si'; return pintar(); }
         const mas = t.closest('[data-mas]'), menos = t.closest('[data-menos]');
         if(mas){ const k = mas.dataset.mas; set(k, get(k) + 1); if(/^a-/.test(k) ? atribUsados(f) > ATRIB_TOTAL : (puntosDe(f) > PUNTOS || bonosUsados(f) > BONO_MAX)) set(k, get(k) - 1); return pintar(); }
         if(menos){ const k = menos.dataset.menos; set(k, Math.max(k === 'peso' || /^a-/.test(k) ? 1 : 0, get(k) - 1)); return pintar(); }
@@ -320,7 +328,7 @@ const Transformacion = (() => {
     S.efectos.push(e);
     S.inventario = Array.isArray(S.inventario) ? S.inventario : [];
     const bo = armaBonos(f);
-    S.inventario.push({id: ARMA_ID, nombre: f.armaNombre, tipoItem: 'arma_1m', tipoDado: f.tipoDado, peso: f.peso, danoFijo: bo.danoFijo, danoAmplificado: 0, natural: true,
+    S.inventario.push({id: ARMA_ID, nombre: f.armaNombre, tipoItem: 'arma_1m', tipoDado: f.tipoDado, peso: f.peso, danoFijo: bo.danoFijo, danoAmplificado: 0, natural: true, ...armaDistancia(f),
       ...(bo.perfora ? {perfora: bo.perfora} : {}), equipado: true, transformacion: true, ranuras: 0, mods: bo.mods, efectosGolpe: bo.efectosGolpe, detalle: `El arma natural de tu forma: ${dadosArma(f)}d${f.tipoDado}${bonosTxt(f) ? ' · ' + bonosTxt(f) : ''}. Se va al volver a tu forma.`});
     // 🧬✨ La pasiva y la habilidad de la forma, mientras dure (sin Job: son de la forma).
     const deForma = {deForma: true, job: false, origen: `La Transformación${f.nombre ? ` (${f.nombre})` : ''}`, imagen: ''};
@@ -392,7 +400,7 @@ const Transformacion = (() => {
     const spDe = h => { const v = Number(String(h.costo ?? '').trim()); return Number.isFinite(v) && v > 0 ? v : 0; };
     return {no2Invocador: 1, mantenerSp: 1, deFormaCreep: true, nombre: f.nombre || 'Invocación', color: '#7A6BB0',
       ...f.atrib, defensa: f.def, crit: f.crit.slice(),
-      equipo: [{nombre: f.armaNombre, natural: true, tipoItem: 'arma_1m', tipoDado: f.tipoDado, peso: f.peso, danoAmplificado: 0, ...(({perfora, ...r}) => ({...r, ...(perfora ? {perfora} : {})}))(armaBonos(f)),
+      equipo: [{nombre: f.armaNombre, natural: true, tipoItem: 'arma_1m', tipoDado: f.tipoDado, peso: f.peso, danoAmplificado: 0, ...armaDistancia(f), ...(({perfora, ...r}) => ({...r, ...(perfora ? {perfora} : {})}))(armaBonos(f)),
         equipado: true, invocada: true, detalle: `Su arma natural: ${dadosArma(f)}d${f.tipoDado}${bonosTxt(f) ? ' · ' + bonosTxt(f) : ''}.`}],
       pasivas: [...armadura, ...f.pasivas.map(x => ({...JSON.parse(JSON.stringify(x)), compras: 1}))],
       habilidades: f.habilidades.map(x => { const h = JSON.parse(JSON.stringify(x)), sp = spDe(h); return {...h, cdActual: 0, ...(sp ? {spInvocador: sp} : {})}; }),
@@ -415,7 +423,7 @@ const Transformacion = (() => {
     return op === 'invocar' ? 'invocar' : null;
   }
 
-  return {BONOS_ARMA, BONO_MAX, bonosDeTipo, armaBonos, ATRIB_TOTAL, normAtrib, CUAL, creep, plantillaCreep, antesDeInvocar, PUNTOS, COSTO, ATRIB, TIPOS, ARMA_ID, normForma, puntosDe, forma, activo, resumen, editar, transformar, volver, alDia, antesDeUsar,
+  return {RANGO_ARCO, BONOS_ARMA, BONO_MAX, bonosDeTipo, armaBonos, ATRIB_TOTAL, normAtrib, CUAL, creep, plantillaCreep, antesDeInvocar, PUNTOS, COSTO, ATRIB, TIPOS, ARMA_ID, normForma, puntosDe, forma, activo, resumen, editar, transformar, volver, alDia, antesDeUsar,
     elegirHabilidad, elegirPasivaCatalogo, pasivaAMano, pasivaLimpia, habDeClaseParaForma};
 })();
 if(typeof window !== 'undefined') window.Transformacion = Transformacion;

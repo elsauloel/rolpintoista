@@ -153,6 +153,9 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     oportunidad +1 · Perfora +1; T6 Sangrado 3 turnos 25 % · Crítico frecuente +1 · Parry +1 · Iniciativa +1; T8 Rompe armadura 33 % · Bloqueo +1 ·
     Derribar 25 %; T10 Demora 33 % · Bloqueo +1 · Pajaritos 25 % · Derribar 25 %; cualquiera: +1 al daño, +1 al PdG (cada punto suma lo mismo otra vez).
     Los bonos de la armadura natural: a definir (P455).
+    **🏹 Arma natural a distancia** (dueño, 2026-12-08: «que el aguijón lanzado sea lo mismo que un arco básico común… no debería costar punto…
+    el rango debería ser el mismo rango de cualquier arma»; ✅ programado): gratis, «¿Cómo ataca? Cuerpo a cuerpo / A distancia»; queda como un arco
+    común (`armaDeRango` + `arco`: la mitad de la Fuerza al daño, la distancia mínima del arco, flechas comunes sin gastar) con Rango +3.
     **🎚 Los atributos se reparten** (dueño, 2026-12-08: «el promedio, con la excepción del especial, es 7, pero se pueden redistribuir… lo de 7 por
     stat es un parámetro de cantidad de puntos»; ✅ programado): **28 puntos** entre F, C, D y A, 1 como mínimo cada uno (sin moverlos, 7 cada uno;
     `S.meta.creepInvocado.atrib`); la vida sigue a la Constitución (× 5). Solo la Invocación: la Transformación sigue en 9 (a confirmar con el dueño).

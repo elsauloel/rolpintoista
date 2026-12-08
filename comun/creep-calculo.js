@@ -721,7 +721,7 @@ const CreepCalculo = (() => {
   // Alcance de su arma, en casilleros: un arma de rango usa su Rango; una de cuerpo a cuerpo, 1 + lo que le sume a Rango.
   function alcance(sc){
     const a = armaDe(sc);
-    if(a.armaDeRango){ const v = statValor(sc, 'rng'); return Number.isNaN(v) ? 0 : Combatiente.alcanceArmaRango(a, v); }   // la honda, la mitad
+    if(a.armaDeRango){ const v = statValor(sc, 'rng'); return Number.isNaN(v) ? 0 : Combatiente.alcanceArmaRango(a, v, statValor(sc, 'fue')); }   // la honda: el promedio con la Fuerza
     const bono = a.mods.filter(m => m.stat === 'rng').reduce((a, m) => a + num(m.val), 0);
     return 1 + Math.max(0, Math.round(bono));
   }

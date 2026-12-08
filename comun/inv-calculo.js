@@ -145,7 +145,7 @@ const InvCalculo = (() => {
   // ¿Se puede usar ahora? La regla común (P133): cooldown, No2 y vida (una 📣 manual no cobra nada).
   function bloqueoHab(inv, h){ return Combatiente.bloqueoHab(h, {modo: FichaBotonera.modoHab(h), nitros: inv.nitros, costo: costoNitrosHab(inv, h), hp: inv.hp}); }
   // Hasta dónde llega su ataque: cuerpo a cuerpo, 1; con un arma de rango, su alcance (con el Rango de la invocación).
-  const alcance = inv => Combatiente.armaEnMano(inv).armaDeRango ? Combatiente.alcanceArmaRango(Combatiente.armaEnMano(inv), statValor(inv, 'rng')) : 1;
+  const alcance = inv => Combatiente.armaEnMano(inv).armaDeRango ? Combatiente.alcanceArmaRango(Combatiente.armaEnMano(inv), statValor(inv, 'rng'), statValor(inv, 'fue')) : 1;
   function danoTxt(inv, extra){
     const a = armaDe(inv);
     const dados = a.peso + a.danoAmplificado;

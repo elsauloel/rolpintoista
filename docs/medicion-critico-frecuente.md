@@ -121,4 +121,5 @@ Dueño: «hay que actualizar la calculadora». `PESO_CRITPOT` pasó a ser por Ti
 Tipo 8, nada en Tipo 10). Antes cobraba 1,2 PC en todos. Con eso, 10 armas que medían de más vuelven a su calidad (los arcos de pastor y petizo, el
 de puntería, el Tenedor de asado, las espadas de la guardia, larga y del Jefe…). Quedan para revisar con el dueño: Sable fino, Chuza, Ballesta de
 filo fino (Comunes que miden apenas Buena), Daga de duelo y Puñal de sombra (Buenas apenas Raras), Puñal envenenado (Raro, mide Excepcional), y Katana,
-Daga del cirujano y Cimitarra del corsario (Raras que miden Buena).
+Daga del cirujano y Cimitarra del corsario (Raras que miden Buena). **✅ Ajustadas el mismo día** (dueño: «cargalas así»): el potente de cada una
+subido o bajado (y +1 de daño a la Cimitarra); los precios, igual.

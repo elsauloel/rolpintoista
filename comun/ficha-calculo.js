@@ -177,7 +177,8 @@ const FichaCalculo = (() => {
     {id:'pastor', label:'Pastor', full:'Una de tus invocaciones (la primera) cuesta esta cantidad menos de SP para mantenerla y de No2 para jugar su turno'},
     {id:'pendulo', label:'Péndulo', full:'Al empezar tu turno, 1d6: par, PdG +N; impar, Evasión +N, hasta tu próximo turno'},
     {id:'regateo', label:'Regateo (%)', full:'En las tiendas pagás este % menos y te pagan este % más cuando vendés'},
-    {id:'hambre', label:'Hambre', full:'Cada golpe que das y que saca vida te cura N; cada turno que terminás sin haber pegado perdés N de vida (no baja de 1)'},
+    {id:'hambre', label:'Hambre', full:'Cada golpe que das te cura N; cada turno que terminás sin haber pegado perdés vida (lo que diga «Hambre: lo que saca», o N si no dice; no baja de 1)'},
+    {id:'hambrepierde', label:'Hambre: lo que saca', full:'Con el Anillo del hambre: cuánta vida perdés al terminar un turno sin haber pegado'},
     {id:'vaquita', label:'Vaquita de San Antonio', full:'En cada combate, el primer estado malo que te pone otro se cancela solo (el mapa pone la vaquita al empezar el combate)'},   // 🐞 (2026-11-10)
     {id:'pasodoble', label:'Primer paso doble', full:'El primer casillero que te movés en cada turno cuesta el doble (como Lento): la contra de las piernas pesadas'},
     {id:'guardian', label:'Guardián', full:'Los aliados que están al lado tuyo tienen +N Defensa (el mapa la suma sola al aplicarles el daño; no se acumula con otro guardián)'},

@@ -255,7 +255,8 @@ const FichaMantenimiento = (() => {
     if(!(n > 0) || S.inicioPaso === undefined || num(S.hambrePaso) >= num(S.inicioPaso)) return;
     const antes = num(S.hp);
     if(antes <= 1) return;
-    const nuevo = Math.max(1, antes - n);
+    const pierde = num(c.final.hambrepierde) > 0 ? num(c.final.hambrepierde) : n;   // (dueño, 2026-12-08: el Común cura 2 y saca 2; el Bueno cura 3 y saca 2)
+    const nuevo = Math.max(1, antes - pierde);
     if(ui && ui.fijarHp) ui.fijarHp(nuevo); else S.hp = nuevo;
     rep.push(`🍖 Hambre: no pegó en su turno, vida ${fmt(antes)} → ${fmt(num(S.hp))}`);
   }

@@ -11,7 +11,7 @@
 
 En `comun/catalogo.js`, automatizados. Comunes: **Anillo del caracol** (`caracol` 2: quieto, escudo +2 al terminar el turno, hasta 6), **del
 péndulo** (`pendulo` 1: 1d6 al empezar el turno, par PdG +1, impar Evasión +1), **del regateo** (`regateo` 10: −10 % al comprar, +10 % al vender)
-y **maldito del hambre** (`hambre` 1: cada golpe que das te cura 1; terminar el turno sin pegar te saca 1, nunca por debajo de 1). Buena:
+y **maldito del hambre** (`hambre` 2 y `hambrepierde` 2: cada golpe que das te cura 2; terminar el turno sin pegar te saca 2, nunca por debajo de 1; dueño, 2026-12-08). Su Bueno (mismo nombre, Buena, 160): cura 3 y saca 2. Buena:
 **del espejito de colores** (`espejocolores` 20: 20 % de que un estado malo que te pone otro le rebote), **de transmutación** (`transmutacion` 20:
 el 20 % del daño especial que te entra vuelve como SP, mínimo 1) y **del pastor** (`pastor` 1: tu primera invocación en pie no te cuesta el SP
 de mantenerla ni el No2 de su turno). Dónde: `FichaMantenimiento` (caracol, péndulo, hambre), `InvCalculo.pastorDe`, `FichaTienda.fijarRegateo`,

@@ -118,7 +118,7 @@ function abrirBotoneraPrincipal(){
    Las piezas se cargan recién al usarla: con el interruptor apagado no cambia nada. */
 const BN_CLAVE = 'botonera-nueva-prueba';
 const BN_PIEZAS = ['../comun/tiradas-propias.js?v=20261009a', '../comun/ficha-stats.js?v=20261020b', '../comun/ficha-equipo.js?v=20261202encant3', '../comun/ficha-botin.js?v=20261120min1', '../comun/generador-tiendas.js?v=20261204robo', '../comun/filtro-catalogo.js?v=20261111r33', '../comun/ficha-tienda.js?v=20261120carcaj2', '../comun/ficha-mantenimiento.js?v=fren1', '../comun/ficha-calculo.js?v=20261207trf1', '../comun/ficha-combate.js?v=20261207trf1', '../comun/skills-clase.js?v=20261208l', '../comun/ficha-habilidades.js?v=fren2',
-  '../comun/catalogo.js?v=20261204molotov3', '../comun/items-subidos.js?v=20261203director', '../comun/ficha-guardado.js?v=20261202piedra', '../comun/ficha-sesion.js?v=20261201q', '../comun/ficha-botonera.js?v=fren2', '../comun/ficha-resumen.js?v=20261208g', '../comun/inv-calculo.js?v=20261208b', '../comun/inv-botonera.js?v=20261127unico2', '../comun/inv-acciones.js?v=20261129ataqhab', '../comun/inv-duelo.js?v=20261202contra2', '../comun/transformacion.js?v=20261208r', '../comun/ficha-acciones.js?v=20261208b', '../comun/inv-habilidades.js?v=20261206duende', '../comun/inv-lupa.js?v=20261207ver1',
+  '../comun/catalogo.js?v=20261204molotov3', '../comun/items-subidos.js?v=20261203director', '../comun/ficha-guardado.js?v=20261202piedra', '../comun/ficha-sesion.js?v=20261201q', '../comun/ficha-botonera.js?v=fren2', '../comun/ficha-resumen.js?v=20261208g', '../comun/inv-calculo.js?v=20261208b', '../comun/inv-botonera.js?v=20261127unico2', '../comun/inv-acciones.js?v=20261129ataqhab', '../comun/inv-duelo.js?v=20261202contra2', '../comun/transformacion.js?v=20261208s', '../comun/ficha-acciones.js?v=20261208b', '../comun/inv-habilidades.js?v=20261208s', '../comun/inv-lupa.js?v=20261207ver1',
   '../comun/confirmar-turno.js?v=20261011a', '../comun/ficha-duelo.js?v=20261129ataqhab', '../comun/lupa.js?v=20261122prisa5', '../comun/ficha-lupa.js?v=20261130clase5'];
 const BN_FUENTES = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&display=swap';
 /* El panel del costado es angosto (2026-10-02, pedido del dueño: "la botonera nueva se ve muy mal… cada bloque debe estar ubicado debajo del
@@ -405,6 +405,19 @@ function bnInvHabUi(){
     // 4f (P134): zona persistente y trampa, directo (como el personaje de la Botonera nueva, bnAlMapa).
     enMapa: () => true,
     ref: inv => bn.fichaId + SEP_INVOCACION + inv.id,
+    // ✨ El Blink de una invocación (el Fuego fatuo, 2026-12-08): salta ella sola; si cancela, se le devuelve lo cobrado (y el SP al summoner).
+    blink: (inv, h, p) => {
+      const reabrir = () => { if(bn){ bn.host.hidden = false; bnUbicar(); bnDibujar(); } };
+      bn.host.hidden = true;
+      blinkDeHabilidad({fichaId: bn.fichaId + SEP_INVOCACION + inv.id, casteadorTipo: 'pj', soloYo: true, nombre: h.nombre, distancia: num(h.blink && h.blink.distancia) || 3,
+        alTerminar: reabrir, alCancelar: () => {
+          const u2 = bnUi(FichaGuardado.partes(bn.S));
+          const que = InvAcciones.devolverHab(inv, {habId: h.id, no2: num(p.costo), hp: num(p.costoHp), cd: num(h.cd) > 0 ? 0 : -1});
+          if(num(p.spDueno) > 0) bn.S.spGastado = Math.max(0, num(bn.S.spGastado) - num(p.spDueno));
+          u2.cambio();
+          toast(`↩ ${inv.nombre}: canceló ${h.nombre}${que || p.spDueno ? ' — se devolvió lo cobrado' : ''}`);
+        }});
+    },
     colocarZona: msg => { bnAlMapa(msg.tipo, msg); return true; },
     colocarTrampa: (inv, h) => FichaAcciones.colocarTrampaDeHab(bn.S, h, {yo: () => ({ref: bn.fichaId + SEP_INVOCACION + inv.id}), enMapa: () => true, valorStat: st => InvCalculo.statValor(inv, st),
       alMapa: (tipo, msg) => bnAlMapa(tipo, msg), mesaHabilidad: (nombre, detalle) => ui.mesaHabilidad(inv, nombre, detalle), toast: t => toast(t)}),

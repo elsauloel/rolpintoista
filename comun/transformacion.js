@@ -190,6 +190,10 @@ const Transformacion = (() => {
     const {_bib, para, clase: _c, ...copia} = JSON.parse(JSON.stringify(base));
     return {...copia, nitrosCosto: base.nitrosCosto ?? 1, automatizada: base.automatizada !== false, habClaseId: base.id, habClase: clase.nombre};
   }
+  /* ✨ El Blink (dueño, 2026-12-08: «la habilidad de Blink del mago», para el Fuego fatuo): el Parpadeo de los creeps magos (comun/skills-creep-base.js:
+     hasta 3 casillas, a una libre, sin ataques de oportunidad; 4 SP). Se ofrece junto con las del Mago. */
+  const HAB_BLINK = {id: 'forma-blink', nombre: 'Blink', costo: '4', nitrosCosto: 0, modo: 'auto', blink: {distancia: 3, soloYo: true},
+    detalle: 'Se teletransporta hasta 3 casillas, a una casilla libre, sin dar ataques de oportunidad. Cuesta 4 SP. ⚙ Automatizado: elegís la casilla en el mapa.'};
   async function elegirHabilidad(ui){
     const clases = (typeof CLASES_SKILLS !== 'undefined' ? CLASES_SKILLS : []).filter(c => (c.habilidades || []).length);
     if(!clases.length) return null;
@@ -199,8 +203,10 @@ const Transformacion = (() => {
     const clase = cid && clases.find(c => c.id === cid);
     if(!clase) return null;
     const corto = h => { const d = typeof ItemCorto !== 'undefined' && ItemCorto.descripcion ? ItemCorto.descripcion(h) : h.detalle; return String(d || '').slice(0, 160); };
+    const lista = clase.id === 'mago' ? [...clase.habilidades, HAB_BLINK] : clase.habilidades;
     const hid = await elegir(`¿Qué habilidad de ${clase.nombre}?`, {titulo: '✨ Habilidad de tu forma', icono: '🐺', no: 'Cancelar',
-      opciones: clase.habilidades.map(h => ({valor: h.id, texto: h.nombre, detalle: [h.costo ? `${h.costo} SP` : '', h.nitrosCosto ? `${h.nitrosCosto} No2` : '', corto(h)].filter(Boolean).join(' · ')}))});
+      opciones: lista.map(h => ({valor: h.id, texto: h.nombre, detalle: [h.costo ? `${h.costo} SP` : '', h.nitrosCosto ? `${h.nitrosCosto} No2` : '', corto(h)].filter(Boolean).join(' · ')}))});
+    if(hid === HAB_BLINK.id) return {...structuredClone(HAB_BLINK), habClase: clase.nombre};
     const base = hid && clase.habilidades.find(h => h.id === hid);
     return base ? habDeClaseParaForma(clase, base) : null;
   }
@@ -449,7 +455,7 @@ const Transformacion = (() => {
     return op === 'invocar' ? 'invocar' : null;
   }
 
-  return {PASIVA_VUELA, ESTADO_DEBIL_FUEGO, RANGO_ARCO, BONOS_ARMA, BONO_MAX, bonosDeTipo, armaBonos, ATRIB_TOTAL, normAtrib, CUAL, creep, plantillaCreep, antesDeInvocar, PUNTOS, COSTO, ATRIB, TIPOS, ARMA_ID, normForma, puntosDe, forma, activo, resumen, editar, transformar, volver, alDia, antesDeUsar,
+  return {HAB_BLINK, PASIVA_VUELA, ESTADO_DEBIL_FUEGO, RANGO_ARCO, BONOS_ARMA, BONO_MAX, bonosDeTipo, armaBonos, ATRIB_TOTAL, normAtrib, CUAL, creep, plantillaCreep, antesDeInvocar, PUNTOS, COSTO, ATRIB, TIPOS, ARMA_ID, normForma, puntosDe, forma, activo, resumen, editar, transformar, volver, alDia, antesDeUsar,
     elegirHabilidad, elegirPasivaCatalogo, pasivaAMano, pasivaLimpia, habDeClaseParaForma};
 })();
 if(typeof window !== 'undefined') window.Transformacion = Transformacion;

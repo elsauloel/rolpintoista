@@ -183,7 +183,8 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
       Vuela y débil al fuego. Pasiva Puntería; habilidad Marcar.
     - [ ] **🔮 Mago: Fuego fatuo** (en repaso): F 4 · C 7 · D 7 · A 10, vida 35. **Sin arma** (dueño, 2026-12-08: «simplemente no le vamos a poner
       un arma»; la ventanita tiene «🚫 Sin arma»: no ataca, pelea con su habilidad). Los 7 puntos: Defensa +2, Def. especial +3, Res. a crítico Tipo 4: 1,
-      y 1 libre. Vuela. Pasiva Puntería arcana (+1 PdG.Esp); habilidad Chispazo (1 SP, 1 No2).
+      y 1 libre. Vuela. Pasiva Puntería arcana (+1 PdG.Esp); **dos habilidades** (dueño, 2026-12-08): Chispazo (1 SP, 1 No2) y **Blink** (el Parpadeo de
+      los creeps magos: hasta 3 casillas, sin ataques de oportunidad, 4 SP; se elige entre las del Mago; ✅ programado para invocaciones: `ui.blink`).
       Pasiva Golpe fuerte (+1 al daño: 1d8 + 8); habilidad Golpe brutal (3 SP, del Warrior).
   - 🎲 **Creep al azar** (dueño, 2026-12-07: «invocar un creep random del pool de nivel 1»): una habilidad nueva. Sale un creep de **nivel 1 al azar de
     toda la bolsa** (comun/creeps-base.js) y aparece con **sus stats, su equipo y sus habilidades, pero con el Especial del summoner**; jugar su turno,

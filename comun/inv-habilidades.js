@@ -139,8 +139,10 @@ const InvHabilidades = (() => {
     const sil = Combatiente.preguntaSilencio(inv.estados, h, inv.nombre);   // Silencio (2026-10-04): avisa y deja seguir
     if(sil && !silencioOk) return {error: `${inv.nombre}: en Silencio, no usó ${h.nombre || 'la habilidad'}`};
     const modo = FichaBotonera.modoHab(h);
-    if(modo === 'manual') return {modo: 'manual'};
-    if(modo === 'auto' && Combatiente.tipoEjecucion(h.duelo) === 'flash') return {modo: 'flash'};   // ⚡ su propia regla de costo (P136)
+    // ✨ El Blink (dueño, 2026-12-08, el Fuego fatuo): `h.blink` = {distancia}: cobra como siempre y el mapa lo hace saltar (ui.blink, en terminar).
+    const blink = !!(h && h.blink && typeof h.blink === 'object');
+    if(modo === 'manual' && !blink) return {modo: 'manual'};
+    if(!blink && modo === 'auto' && Combatiente.tipoEjecucion(h.duelo) === 'flash') return {modo: 'flash'};   // ⚡ su propia regla de costo (P136)
     const bloqueo = I().bloqueoHab(inv, h);
     if(bloqueo) return {error: `${inv.nombre}: ${h.nombre||'Habilidad'} — ${bloqueo}`};
     // 🐾 El SP lo pone el summoner (dueño, 2026-12-05): `h.spInvocador` = lo que le cuesta a quien la invocó (el Provocar de la Wallnut).
@@ -170,6 +172,7 @@ const InvHabilidades = (() => {
         polaridad: h.efectoPolaridad||'otro', mods: structuredClone(h.efectoMods||[])});
     }
     let hDuelo = null, aplicadoDirecto = '', falta = '', esArma = false, sobreSi = false, hab = null, esZona = false, soloTrampa = false;
+    if(blink) return {spDueno: dueno ? spDueno : 0, costo, costoHp, curaHp, efectoTxt, blink: true};
     if(modo === 'auto'){
       // ✨ que solo coloca una trampa (sin la Ejecución armada): la trampa y su anuncio los hace colocarTrampa, como el personaje.
       soloTrampa = !!h.trampaColocar && !Combatiente.tipoEjecucion(h.duelo);
@@ -189,6 +192,11 @@ const InvHabilidades = (() => {
   function terminar(inv, h, p, ui){
     // ↩ Lo que cobró, para el duelo que arme (P233, 2026-10-29): si se cancela y no cuenta, se devuelve (InvDuelo.devolverHab).
     try{ if(ui.ref && typeof Duelo !== 'undefined' && Duelo.pagoHab) Duelo.pagoHab(ui.ref(inv), {habId: h.id, nombre: h.nombre || '', no2: num(p.costo), hp: num(p.costoHp), cd: num(h.cd) > 0 ? 0 : -1, ...(I().habAtaque(h) ? {ataque: 1} : {})}); }catch(e){}
+    if(p.blink){
+      ui.mesaHabilidad(inv, h.nombre, h.detalle || '');
+      if(ui.blink) ui.blink(inv, h, p); else ui.toast(`${h.nombre}: para saltar hace falta tener el mapa abierto (mové el token a mano)`);
+      return;
+    }
     if(h.trampaColocar && ui.colocarTrampa) ui.colocarTrampa(inv, h);   // 4f: como el personaje, se coloca y la habilidad sigue
     if(p.sobreSi) ui.mesaHabilidad(inv, h.nombre, [h.detalle || '', p.aplicadoDirecto ? '→ ' + p.aplicadoDirecto : '', p.hab.efectoLibre || '', p.hab.efectosNota || ''].filter(Boolean).join(' '));
     if(p.esArma) lanzarAtaque(inv, h, ui);

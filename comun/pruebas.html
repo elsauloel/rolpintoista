@@ -85,7 +85,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
-<script src="transformacion.js?v=20261208r"></script>
+<script src="transformacion.js?v=20261208s"></script>
 <script src="ficha-acciones.js?v=20261208b"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=fren1"></script>
@@ -8676,6 +8676,24 @@ prueba('habilidades de una invocación: la 💰 cobra No2 y cooldown y tira; en 
   const otra = InvHabilidades.ejecutar(inv, inv.habilidades[0], estadosPresetFicha(), false);
   igual([inv.nitros, inv.habilidades[0].cdActual, reg, !!otra.error, InvHabilidades.ejecutar(inv, inv.habilidades[1], [], false).modo, InvHabilidades.tiradaSegunda(inv, inv.habilidades[0]).error],
     [2, 2, ['texto', 'Lobo · Mordida · Fue', 'cambio', 'aviso'], true, 'manual', 'La fórmula de la habilidad no es válida']);
+});
+
+prueba('✨ el Blink de una invocación (el Fuego fatuo, 2026-12-08): cobra el SP al summoner y le pide al mapa el salto; sin mapa, avisa', () => {
+  const T = Transformacion, pl = T.plantillaCreep({nombre: 'Fuego fatuo', sinArma: true, habilidades: [structuredClone(T.HAB_BLINK)]});
+  const h = pl.habilidades[0];
+  igual([pl.noAtaca, pl.equipo.length, h.spInvocador, !!h.blink], [true, 0, 4, true]);
+  const inv = InvCalculo.migrar({id: 'i', nombre: 'Fuego fatuo', con: 7, fue: 4, agl: 10, des: 7, esp: 1, nitros: 4, habilidades: [h]});
+  const dueno = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S; dueno.spGastado = 0; dueno.attrs = {...dueno.attrs, esp: 9};
+  const sp0 = FichaCalculo.calcular(dueno).final.sp;
+  const reg = [], ui = {mesaHabilidad: (i, n) => reg.push('mesa ' + n), toast: () => reg.push('aviso'), blink: (i, hh, p) => reg.push('salta ' + hh.blink.distancia + ' ' + p.spDueno)};
+  const p = InvHabilidades.ejecutar(inv, h, estadosPresetFicha(), false, true, dueno);
+  cierto(sp0 >= 4, 'el summoner de prueba tiene SP: ' + sp0);
+  {
+    InvHabilidades.terminar(inv, h, p, ui);
+    igual([p.blink, dueno.spGastado, reg], [true, 4, ['mesa Blink', 'salta 3 4']]);
+    const reg2 = []; InvHabilidades.terminar(inv, h, p, {mesaHabilidad: () => reg2.push('mesa'), toast: t => reg2.push(/mapa abierto/.test(t))});
+    igual(reg2, ['mesa', true]);
+  }
 });
 
 prueba('la 🔍 y el Ver de una invocación: costo de atacar, cooldown que falta y sin cooldown', () => {

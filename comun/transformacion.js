@@ -75,7 +75,7 @@ const Transformacion = (() => {
   const COSTO = {peso: 2, def: 1, defEsp: 1, resEsp: 1, crit: 1};
   const ATRIB = 9;
   const TIPOS = [4, 6, 8, 10];   // sin d12 (dueño, 2026-12-08: «vamos a ir con armas de 4 a 10»)
-  const CRIT_TXT = ['Tipo 4', 'Tipo 6', 'Tipo 8', 'Tipo 10', 'Tipo 12'];
+  const CRIT_TXT = ['Tipo 4', 'Tipo 6', 'Tipo 8', 'Tipo 10'];   // sin la Res. a crítico Tipo 12 (dueño, 2026-12-08: «hasta ahora no la usamos»; crit[4] queda en 0)
   const ARMA_ID = 'forma-arma';
   const n = v => { const x = Math.round(Number(v)); return Number.isFinite(x) && x > 0 ? x : 0; };
   const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -85,6 +85,7 @@ const Transformacion = (() => {
     f = f && typeof f === 'object' ? f : {};
     const crit = (Array.isArray(f.crit) ? f.crit : []).slice(0, 5).map(n);
     while(crit.length < 5) crit.push(0);
+    crit[4] = 0;
     return {nombre: String(f.nombre || '').slice(0, 40), armaNombre: String(f.armaNombre || 'Garras').slice(0, 40),
       tipoDado: TIPOS.includes(Number(f.tipoDado)) ? Number(f.tipoDado) : 8, peso: Math.max(1, n(f.peso)), def: n(f.def), defEsp: n(f.defEsp), resEsp: 0, crit,
       pasivas: copias(f.pasivas), habilidades: copias(f.habilidades), atrib: normAtrib(f.atrib),
@@ -248,7 +249,7 @@ const Transformacion = (() => {
             <p class="trf-quedan" data-quedan-a></p></div>` : ''}
           <div class="trf-fila"><label>${esc(C.armaEtq)}</label><input type="text" data-arma maxlength="40" placeholder="Garras, colmillos, cuernos…"></div>
           <div class="trf-fila"><label>Tipo de arma <small>(el dado de daño)</small></label><span class="trf-tipos">${TIPOS.map(t => `<button type="button" data-tipo="${t}">d${t}</button>`).join('')}</span></div>
-          ${C.atrib ? `<div class="trf-fila"><label>Rasgos <small>(gratis)</small></label><span class="trf-tipos"><button type="button" data-rasgo="vuela">🕊 Vuela</button><button type="button" data-rasgo="debilFuego">🔥 Débil al fuego (insecto)</button></span></div>` : ''}
+          <div class="trf-fila"><label>Rasgos <small>(gratis)</small></label><span class="trf-tipos"><button type="button" data-rasgo="vuela">🕊 Vuela</button>${C.atrib ? `<button type="button" data-rasgo="debilFuego">🔥 Débil al fuego (insecto)</button>` : ''}</span></div>
           <div class="trf-fila"><label>¿Cómo ataca? <small>(a distancia es gratis: con los números del arco común, Rango +${RANGO_ARCO} y la mitad del daño por Fuerza; sin flechas ni carcaj)</small></label><span class="trf-tipos"><button type="button" data-distancia="no">Cuerpo a cuerpo</button><button type="button" data-distancia="si">🏹 A distancia</button></span></div>
           ${paso('peso', 'Peso del arma', COSTO.peso, ' <small>· el peso 1 viene gratis</small> <small data-dados></small>')}
           ${paso('def', 'Defensa', COSTO.def)}
@@ -348,6 +349,11 @@ const Transformacion = (() => {
     const deForma = {deForma: true, job: false, origen: `La Transformación${f.nombre ? ` (${f.nombre})` : ''}`, imagen: ''};
     S.pasivas = Array.isArray(S.pasivas) ? S.pasivas : [];
     f.pasivas.forEach((x, i) => S.pasivas.push({...JSON.parse(JSON.stringify(x)), ...deForma, id: `forma-pas-${i}`, compras: 1}));
+    // 🕊 Vuela (dueño, 2026-12-08: «la transformación también puede elegir vuela, no débil al fuego»): la pasiva, con su estado puesto ya.
+    if(f.vuela){
+      S.pasivas.push({...structuredClone(PASIVA_VUELA), ...deForma});
+      if(typeof Combatiente !== 'undefined' && Combatiente.sincronizarEstadosDePasivas && typeof estadosPresetFicha === 'function') Combatiente.sincronizarEstadosDePasivas(S.efectos, S.pasivas, estadosPresetFicha());
+    }
     S.habilidades = Array.isArray(S.habilidades) ? S.habilidades : [];
     f.habilidades.forEach((x, i) => S.habilidades.push({...JSON.parse(JSON.stringify(x)), ...deForma, id: `forma-hab-${i}`, cdActual: 0}));
     return e;
@@ -364,6 +370,7 @@ const Transformacion = (() => {
   function sacarDeForma(S){
     if(Array.isArray(S.inventario)) S.inventario = S.inventario.filter(i => !(i && i.transformacion));
     if(Array.isArray(S.pasivas)) S.pasivas = S.pasivas.filter(p => !(p && p.deForma));
+    if(Array.isArray(S.efectos)) S.efectos = S.efectos.filter(e => !(e && e.origenPasiva === PASIVA_VUELA.id));   // el Vuela de la forma se va con ella
     if(Array.isArray(S.habilidades)) S.habilidades = S.habilidades.filter(h => !(h && h.deForma));
   }
   function alDia(S){

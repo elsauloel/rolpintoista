@@ -158,8 +158,8 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     necesita un carcaj»; ✅ programado): gratis, «¿Cómo ataca? Cuerpo a cuerpo / A distancia»; los números del arco común (la mitad de la Fuerza al
     daño, Rango +3) pero sin ser arco: no pide flechas ni carcaj (`armaDeRango` + `natural`: `Combatiente.naturalADistancia`).
     **🕊🔥 Rasgos gratis** (dueño, 2026-12-08: «vuela y es débil al fuego, como todos los insectos. No todos los insectos vuelan, pero sí son todos
-    débiles al fuego»; ✅ programado): «🕊 Vuela» (la pasiva Vuela) y «🔥 Débil al fuego (insecto)» (el estado con `debilElem`, el fuego ×2). Por ahora
-    solo en la invocación (¿la Transformación también? sin decidir).
+    débiles al fuego»; ✅ programado): «🕊 Vuela» (la pasiva Vuela) y «🔥 Débil al fuego (insecto)» (el estado con `debilElem`, el fuego ×2). La Transformación
+    puede elegir Vuela, no Débil al fuego (dueño, 2026-12-08). **Sin d12 ni Res. a crítico Tipo 12** (dueño, 2026-12-08: «vamos a ir con armas de 4 a 10»).
     **🎚 Los atributos se reparten** (dueño, 2026-12-08: «el promedio, con la excepción del especial, es 7, pero se pueden redistribuir… lo de 7 por
     stat es un parámetro de cantidad de puntos»; ✅ programado): **28 puntos** entre F, C, D y A, 1 como mínimo cada uno (sin moverlos, 7 cada uno;
     `S.meta.creepInvocado.atrib`); la vida sigue a la Constitución (× 5). Solo la Invocación: la Transformación sigue en 9 (a confirmar con el dueño).

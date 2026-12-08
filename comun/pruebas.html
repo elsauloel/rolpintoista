@@ -85,7 +85,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
-<script src="transformacion.js?v=20261208p"></script>
+<script src="transformacion.js?v=20261208q"></script>
 <script src="ficha-acciones.js?v=20261208b"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=fren1"></script>
@@ -4878,6 +4878,15 @@ prueba('🐺 Transformación (Summoner, 2026-12-07): 10 puntos (peso 2), F/C/D/A
   cierto(!preguntas.some(t => /Estás transformado/.test(t)));
   respuesta = true; await FichaAcciones.ejecutarHabilidad(S, 'ht', undefined, false, ui);   // volver
   igual([S.habilidades.length, S.pasivas.length, S.habilidades.some(h => h.deForma), S.meta.transformacion.habilidades.length], [nHabs, nPas, false, 1]);
+  // 🕊 Vuela en la Transformación (2026-12-08): la pasiva y su estado mientras dura; al volver se van
+  S.meta.transformacion = Transformacion.normForma({...S.meta.transformacion, vuela: true});
+  S.spGastado = 0; S.nitros = 10;
+  await FichaAcciones.ejecutarHabilidad(S, 'ht', undefined, false, ui);
+  igual([Transformacion.activo(S), S.pasivas.some(p => p.deForma && p.estado === 'Vuela'), S.efectos.some(e => e.volador && e.origenPasiva === 'forma-vuela')], [true, true, true]);
+  Transformacion.volver(S);
+  igual([S.pasivas.some(p => p.estado === 'Vuela'), S.efectos.some(e => e.volador)], [false, false]);
+  // sin la Res. a crítico Tipo 12 (2026-12-08)
+  igual(Transformacion.normForma({crit: [1, 0, 0, 0, 3]}).crit, [1, 0, 0, 0, 0]);
 });
 prueba('🔥 Frenesí (Summoner, 2026-12-07): 3 SP +1 por invocación activa y 3 No2, +3 a todo en él y en sus invocaciones en juego, y se va al empezar su próximo turno', async () => {
   const hab = CLASES_SKILLS.find(k => k.id === 'summoner').habilidades.find(h => h.id === 'summoner-frenesi');

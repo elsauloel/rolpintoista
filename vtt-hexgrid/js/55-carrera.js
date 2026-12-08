@@ -13,7 +13,7 @@
    deja atacar igual. → true para seguir, null para elegir otro. */
 // 💥 `ataque.corre` (2026-10-26, el Takle): no salta, corre — no pasa por encima de paredes ni Sólidos (esas casillas no sirven), y los textos dicen «corre».
 // 🏃 La carrera cuenta como moverse (dueño, 2026-11-09: «la carga y el tackle, sí»; el Salto y el Dash, no): las casillas que corrió suman al Paso
-// fantasma del anillo (y a «Contra el que corre») como al caminar. La ruta va al token (las demás pantallas la cuentan al verla, js/09); en esta se
+// fantasma del anillo (y a «Blanco en movimiento») como al caminar. La ruta va al token (las demás pantallas la cuentan al verla, js/09); en esta se
 // cuenta acá y se marca como ya vista para no contarla dos veces. → la ruta plana para Firestore.
 function carreraRuta(mio, celdas){
   const cs = celdas.filter((c, i) => !i || c.col !== celdas[i - 1].col || c.fila !== celdas[i - 1].fila);

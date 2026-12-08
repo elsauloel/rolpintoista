@@ -1322,7 +1322,7 @@ function trazoEn(x, y){
    línea recta (js/13, embestidaDe). Solo en esta pantalla: la que mueve al token es la que después lo hace atacar. */
 const embestidaRutas = new Map();   // tokenId → {clave: 'id@mantenimiento', celdas}
 // Paso fantasma (anillo, 2026-10-06): cuántos casilleros se movió cada token en esta ronda (de Mantenimiento a Mantenimiento).
-// Desde 2026-10-11 también los de los demás (los cuenta el listener de los tokens, js/09) y las dos últimas rondas: «Contra el que corre» de los arcos
+// Desde 2026-10-11 también los de los demás (los cuenta el listener de los tokens, js/09) y las dos últimas rondas: «Blanco en movimiento» de los arcos
 // mira lo que se movió el blanco en su último turno completo (dueño: «no la ronda, sino el último turno completo del personaje»).
 const casillerosRonda = new Map();   // tokenId → {ronda: casilleros}
 // La ronda: la del orden de turnos si hay (la misma con la que se sabe quién ya jugó; el Mantenimiento llega un instante después); si no, el Mantenimiento.
@@ -1418,7 +1418,7 @@ window.mapaPasoFantasmaGastar = async id => {
   }
   return ok;
 };
-// `ajeno`: la ruta la trajo otra pantalla (js/09): suma a «Contra el que corre», pero el Paso fantasma ya lo guardó la pantalla que movió.
+// `ajeno`: la ruta la trajo otra pantalla (js/09): suma a «Blanco en movimiento», pero el Paso fantasma ya lo guardó la pantalla que movió.
 function contarCasilleros(id, pasos, ajeno){
   if(!(pasos > 0)) return;
   if(!ajeno) pasoFantasmaMovio(id, pasos);

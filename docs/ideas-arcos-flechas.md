@@ -272,7 +272,7 @@ casillero gratis entre dos disparos del mismo turno).
 disparo anterior al mismo blanco en el combate, hasta +3; errar la vuelve a 0: la «remachadora» del arco) · 7 Línea limpia (+1 PdG si la línea de
 tiro está libre: ni tapada ni rozando) · 8 Tiro alto sin castigo (el tiro alto no resta PdG) · 9 Contra lo pesado (+PdG contra un blanco de Defensa
 alta: al arco le cuesta el pesado, así le mete crítico) · 10 Exponer (con crítico, el blanco queda Expuesto un turno).
-**C. Posición y movimiento:** 11 Contra el que corre (+PdG contra un rival que se movió 3 o más casilleros este turno) · 12 Parapeto (+1 Evasión si
+**C. Posición y movimiento:** 11 Blanco en movimiento (+PdG contra un rival que se movió 3 o más casilleros este turno) · 12 Parapeto (+1 Evasión si
 disparás con un Sólido al lado) · 13 Arco de mano (puede disparar pegado al blanco, con −2 PdG; rompe la mínima).
 **D. Varios blancos:** 14 Abanico (si reparte los disparos del turno entre blancos distintos, +1 PdG cada vez que cambia) · 15 Contra el montón (+1 de
 daño por cada rival pegado al blanco).
@@ -298,7 +298,7 @@ crítico multiplica como mucho ×2) · 29 Cuerda floja con lluvia o agua (✋ a 
   cuando exista el vuelo.
 - **De la tercera ronda (para evaluar si entran en Común o Buena):** Flecha en la cuerda (evaluar peso) · Encadenar · Respiración contenida (probar en
   uno o dos) · Racha · Lectura del viento (disparos consecutivos al mismo blanco) · Línea limpia (**desde Buena**) · Tiro alto sin castigo · Exponer
-  (con crítico; un bono leve) · Contra el que corre · Abanico · Lisiado / Sangrado con crítico · Contra adefesios y alienígenas · Contra humanos y
+  (con crítico; un bono leve) · Blanco en movimiento · Abanico · Lisiado / Sangrado con crítico · Contra adefesios y alienígenas · Contra humanos y
   humanoides (el arco del cazador de recompensas) · Flecha de más · Arco duro (−2 PdG con poca Fuerza: fijar el mínimo) · Mínima más larga (2 libres).
   **Ceguera y Demora: para flechas especiales**, no para el arco.
 - **El pesado:** «no debería ser un problema; quizás con las nuevas mecánicas alguno puede entrarle».
@@ -313,7 +313,7 @@ demonios e interdimensionales); en el del forastero, **Stun** con crítico en lu
 1. **Arco corto** — 2d4 · Rango 3 · distancia ideal cerca (a 3 o 4): +1 PdG · $90
 2. **Arco de rama** — 1d4+2 · Rango 4 · Flecha en la cuerda · Veneno 25 % (2) · sin tiro alto · $80
 3. **Arco de pastor** — 1d4+1 · Rango 4 · Crítico potente +1 · Emboscada: Crítico frecuente +1 · $100
-4. **Arco de liebrero** — 1d4+1 · Rango 3 · distancia ideal cerca (a 3 o 4): Crítico potente +2 · Contra el que corre +2 · $95
+4. **Arco de liebrero** — 1d4+1 · Rango 3 · distancia ideal cerca (a 3 o 4): Crítico potente +2 · Blanco en movimiento +2 · $95
 5. **Arco de punta de hueso** — 1d4+1 · Perfora 1 · Rango 3 · $80
 6. **Arco del monte** — 1d4+1 · Rango 4 · Matabestias +2 · Emboscada: Crítico potente +1 · Veneno 25 % (2) · $100
 7. **Arco de batidor** — 1d4+1 · Rango 3 · Largo alcance 2 · distancia ideal lejos: +2 de daño · $100
@@ -369,7 +369,7 @@ potente +2) · tiro alto · un casillero libre de mínima · distancia ideal · 
 
 **Uso en los Comunes:** Emboscada 7 · Veneno 5 (+1 con crítico) · distancia ideal 5 · Crítico potente / frecuente 5 · Perfora 4 · Tensar +1 3 ·
 sin tiro alto 3 · Lisiado 2 · Sangrado 2 · y uno solo de cada uno: Flecha en la cuerda, Encadenar, Racha, Lectura del viento, Respiración contenida,
-Abanico, Contra el que corre, Tiro alto sin castigo, Largo alcance, Espalda a distancia, Matabestias, Contra humanos, Contra lo sobrenatural,
+Abanico, Blanco en movimiento, Tiro alto sin castigo, Largo alcance, Espalda a distancia, Matabestias, Contra humanos, Contra lo sobrenatural,
 Afinidad especial, Flecha de más, Arco duro, Mínima más larga.
 
 **Existentes que ningún arco usa (o solo uno Bueno):** Contra el Marcado (uno Bueno) · Dado cargado · Ignora resistencia a crítico · Apuntada firme ·

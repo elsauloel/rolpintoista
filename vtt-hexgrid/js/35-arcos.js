@@ -79,7 +79,7 @@ function arcoBonos(mio, t, ataque, tiro){
   if(ataque.abanico && enTurno.disparos > 0 && enTurno.blanco && enTurno.blanco !== t.id) tiro = arcoSumar(tiro, {pdg: 1}, 'abanico');
   const lec = arcoLectura.get(mio.id);
   if(ataque.lectura && lec && lec.blanco === t.id && lec.golpes > 0) tiro = arcoSumar(tiro, {pdg: Math.min(Combatiente.lecturaTope(ataque), lec.golpes)}, 'lectura del viento');
-  if(num(ataque.contraCorre) > 0 && typeof window.mapaCasillerosUltimoTurno === 'function' && window.mapaCasillerosUltimoTurno(t.id) >= 3) tiro = arcoSumar(tiro, {pdg: Math.round(num(ataque.contraCorre))}, 'contra el que corre');
+  if(num(ataque.contraCorre) > 0 && typeof window.mapaCasillerosUltimoTurno === 'function' && window.mapaCasillerosUltimoTurno(t.id) >= 3) tiro = arcoSumar(tiro, {pdg: Math.round(num(ataque.contraCorre))}, 'blanco en movimiento');
   if(num(ataque.matagente) > 0 && arcoTipoCriatura(t, ['humano', 'humanoide'])) tiro = arcoSumar(tiro, {fijo: Math.round(num(ataque.matagente))}, 'contra humanos');
   if(num(ataque.matasobrenatural) > 0 && arcoTipoCriatura(t, SOBRENATURAL)) tiro = arcoSumar(tiro, {fijo: Math.round(num(ataque.matasobrenatural))}, 'contra lo sobrenatural');
   if(num(ataque.arcoDuroPdg) < 0) tiro = arcoSumar(tiro, {pdg: num(ataque.arcoDuroPdg)}, 'arco duro (poca Fuerza)');
@@ -114,7 +114,7 @@ function arcoBonosContra(mio, t, ataque){
     if(num(ataque.tiroVuelo) > 0 && ((typeof vuelaToken === 'function' && vuelaToken(t)) || (typeof statPiesDe === 'function' && statPiesDe(t, 'levitar') > 0))) L.push('Tiro al vuelo');
     const lec = arcoLectura.get(mio.id);
     if(ataque.lectura && lec && lec.blanco === t.id && lec.golpes > 0) L.push('Lectura del viento');
-    if(num(ataque.contraCorre) > 0 && typeof window.mapaCasillerosUltimoTurno === 'function' && window.mapaCasillerosUltimoTurno(t.id) >= 3) L.push('Contra el que corre');
+    if(num(ataque.contraCorre) > 0 && typeof window.mapaCasillerosUltimoTurno === 'function' && window.mapaCasillerosUltimoTurno(t.id) >= 3) L.push('Blanco en movimiento');
     if(num(ataque.matagente) > 0 && arcoTipoCriatura(t, ['humano', 'humanoide'])) L.push('Contra humanos');
     if(num(ataque.matasobrenatural) > 0 && arcoTipoCriatura(t, SOBRENATURAL)) L.push('Contra lo sobrenatural');
   }catch(err){ console.error('Bonos contra el blanco:', err); }

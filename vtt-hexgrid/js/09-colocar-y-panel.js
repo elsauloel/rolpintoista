@@ -165,7 +165,7 @@ function escucharTokens(){
         for(let i = 0; i + 1 < ruta.length; i += 2) celdas.push({col: ruta[i], fila: ruta[i + 1]});
         estelas.set(ch.doc.id, {celdas, hasta: Date.now() + ESTELA_MS, camino: typeof caminataEmpezar === 'function' && !mapaMenosAnim()});
         if(typeof caminataEmpezar === 'function') caminataEmpezar(ch.doc.id, celdas, frenoLlega);   // 🚶 lo ven caminar (js/157), con el amago si lo frenaron
-        if(typeof contarCasilleros === 'function') contarCasilleros(ch.doc.id, celdas.length - 1, true);   // lo que se movió (Contra el que corre, js/35; el Paso fantasma lo guarda quien movió)
+        if(typeof contarCasilleros === 'function') contarCasilleros(ch.doc.id, celdas.length - 1, true);   // lo que se movió (Blanco en movimiento, js/35; el Paso fantasma lo guarda quien movió)
       }
       // 💢 Lo frenaron en el primer paso (no se movió): el amago solo (js/157).
       else if(frenoLlega && previo.col === Math.round(num(d.col)) && previo.fila === Math.round(num(d.fila)) && typeof caminataFrenoSolo === 'function') caminataFrenoSolo(ch.doc.id, {col: previo.col, fila: previo.fila}, frenoLlega);

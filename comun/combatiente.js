@@ -1725,7 +1725,7 @@ const Combatiente = (() => {
     if(it.racha) p.push('Racha');
     if(it.lectura) p.push(`Lectura del viento (hasta +${it.lectura === true ? 3 : r('lectura')} PdG)`);
     if(it.tiroAltoLimpio) p.push('Tiro alto sin castigo');
-    if(r('contraCorre') > 0) p.push(`Contra el que corre +${r('contraCorre')} PdG`);
+    if(r('contraCorre') > 0) p.push(`Blanco en movimiento +${r('contraCorre')} PdG`);
     if(it.abanico) p.push('Abanico');
     if(r('matagente') > 0) p.push(`Contra humanos +${r('matagente')} de daño`);
     if(r('matasobrenatural') > 0) p.push(`Contra lo sobrenatural +${r('matasobrenatural')} de daño`);

@@ -313,7 +313,7 @@ El Paso fantasma (Anillo de Paso Fantasma, stat `pasofantasma`) suma su valor fi
 o más, y se gasta al tirarla. **No se acumula**: moverse 6 da lo mismo que moverse 3. **Cuentan** caminar, la **Carga** (Carga que derriba) y el
 **Takle** (dueño: «la carga y el tackle, sí»); **no cuentan** el **Salto** ni el **Dash** («el salto y el dash no deben cargarlo al anillo»). La carrera
 manda su ruta al token (`carreraRuta`, vtt-hexgrid/js/55-carrera.js), como al caminar: la cuentan esta pantalla y las demás (js/09), y también suma a
-«Contra el que corre» de los arcos. El Salto, el Dash y los empujones no mandan ruta.
+«Blanco en movimiento» de los arcos. El Salto, el Dash y los empujones no mandan ruta.
 
 **Una vez por ronda (dueño, 2026-11-09):** «siempre que dé tres pasos consecutivos, obtiene +3 a la evasión para su siguiente tirada. Esto se activa
 una vez por ronda… si empieza su turno con este +3 activo… se desactiva… es una ronda completa desde su turno hasta su siguiente turno».

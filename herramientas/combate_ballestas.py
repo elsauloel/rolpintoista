@@ -52,7 +52,7 @@ def costo(arma, h):
 
 def pelea(arma, clase, nivel, blanco, rondas, sentado=False, bestia=False, caso=False):
     """`caso` (2026-10-11, arcos): el blanco cumple todas las condiciones del arma — Sentado (Remate), bestia (Matabestias), se movió 3 o más
-    (Contra el que corre), humano (Contra humanos), sobrenatural (Contra lo sobrenatural), y el arquero está a su distancia ideal."""
+    (Blanco en movimiento), humano (Contra humanos), sobrenatural (Contra lo sobrenatural), y el arquero está a su distancia ideal."""
     if caso: sentado = bestia = True
     o = BB.opciones()
     d = dict(B.blancos(nivel, o)[blanco])

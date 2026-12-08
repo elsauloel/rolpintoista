@@ -331,7 +331,7 @@ TIRO_RAPIDO_FACTOR = 1.5    # × (Recarga − 1), + 0,5: cada disparo más cuest
 ARCO_PC = {'enCuerda': 0.8, 'encadenar': 1.5, 'respiracion': 0.8, 'racha': 1.0, 'tiroAltoLimpio': 1.0, 'abanico': 0.8, 'minimaLarga': -1.0}
 # La Lectura del viento hasta +N (medida 2026-10-11, revision-arcos.md: con 1d4+1 el Shooter pasa de ~68 % a 97 / 126 / 181 % con tope 1 / 2 / 3).
 LECTURA_PC = {1: 1.8, 2: 3.8, 3: 6.0}
-CORRE_FACTOR = 0.3          # Contra el que corre: PdG solo contra el que se movió 3 o más
+CORRE_FACTOR = 0.3          # Blanco en movimiento: PdG solo contra el que se movió 3 o más
 MATAGENTE_FACTOR = 0.45     # Contra humanos: los humanos y humanoides son muchos de los rivales
 ARCO_DURO_PC = -1.5         # Arco duro: −2 PdG si la Fuerza no llega (pesa en el Shooter, que tiene poca)
 

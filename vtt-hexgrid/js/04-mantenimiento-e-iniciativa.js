@@ -1989,7 +1989,19 @@ function costoMoverDe0(t){
 /* Stats de los pies (2026-10-06) de cualquier token: un personaje o una invocación, de lo que publica la ficha de su dueño; un creep, de sus datos. */
 function statPiesDe(t, st){
   if(!t || !t.fichaId) return 0;
-  if(t.tipo === 'creep'){ const sc = soyGM ? creepPrivadoDe(t.fichaId) : null; return sc ? num(CreepCalculo.modTotal(sc, st)) : 0; }
+  if(t.tipo === 'creep'){
+    const sc = soyGM ? creepPrivadoDe(t.fichaId) : null;
+    if(sc) return num(CreepCalculo.modTotal(sc, st));
+    // 🕊 Lo que se ve de un creep (2026-12-08): que vuela o levita se nota a simple vista. Un jugador no tiene su ficha, así que sale de los estados
+    // que publica (Vuela, Levitando…: los mods del preset con ese nombre). Sin esto, Tiro al vuelo nunca valía desde la pantalla de un jugador.
+    if(st !== 'levitar' || typeof ESTADOS_PRESET === 'undefined') return 0;
+    const v = vinculo(t), est = (v && v.resumen && v.resumen.estados) || [];
+    return est.reduce((m, e) => {
+      const pr = e && e.activo !== false && ESTADOS_PRESET.find(p => p.nombre.toLowerCase() === String(e.nombre || '').trim().toLowerCase());
+      const mo = pr && (pr.mods || []).find(x => x.stat === 'levitar');
+      return Math.max(m, mo ? num(mo.val) : 0);
+    }, 0);
+  }
   const ri = resumenDeInv(t);
   if(ri) return num(ri[st]);
   const f = fichasPub.get(t.fichaId);

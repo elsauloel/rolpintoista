@@ -357,3 +357,24 @@ que entre» / «Vaciar a la mochila». Detalles elegidos mientras tanto: `pregun
 El incluido se llama **«Carcaj básico»** («es el carcaj básico»). El recuadro «🏹 Carcaj» muestra arriba qué carcaj tenés (el básico o el equipado,
 con su descripción, sus lugares y cuántos ocupados) y abajo «✨ Proyectiles especiales» (flechas y virotes): lo de adentro y, aparte, lo de la
 mochila para cargar. Código: `comun/CLAUDE.md` («El recuadro en dos partes»).
+
+## 2026-12-08 · Relevamiento para los arcos Buenos (el mismo proceso que las ballestas)
+
+**Lo que hay:** 25 Comunes y 13 Buenos activos (8 de los Buenos son de antes del rework: de cuerno, largo de tejo, de emboscada, de puntería, de
+tirador fino, de la ciénaga, de flechas con estopa, de vigía; los otros 5 son del 2026-10-11). Meta: ~19 Buenos.
+
+**La casa del arco** (lo que le da identidad): suma la mitad de la Fuerza · Tipo 4 (juega al crítico: la Maestría de arcos da +1 PdG y Crítico
+potente +2) · tiro alto · un casillero libre de mínima · distancia ideal · carcaj y flechas especiales · Tensar · Emboscada · Perfora 1 desde Común,
+2 desde Rara · Rompe armadura y Recarga son de las ballestas.
+
+**Uso en los Comunes:** Emboscada 7 · Veneno 5 (+1 con crítico) · distancia ideal 5 · Crítico potente / frecuente 5 · Perfora 4 · Tensar +1 3 ·
+sin tiro alto 3 · Lisiado 2 · Sangrado 2 · y uno solo de cada uno: Flecha en la cuerda, Encadenar, Racha, Lectura del viento, Respiración contenida,
+Abanico, Contra el que corre, Tiro alto sin castigo, Largo alcance, Espalda a distancia, Matabestias, Contra humanos, Contra lo sobrenatural,
+Afinidad especial, Flecha de más, Arco duro, Mínima más larga.
+
+**Existentes que ningún arco usa (o solo uno Bueno):** Contra el Marcado (uno Bueno) · Dado cargado · Ignora resistencia a crítico · Apuntada firme ·
+Tirador de apoyo · Remate · Leña al caído · Primer disparo (+1 dado) · Punta de diamante · Remachadora · Alcance con caída · Cargador (para flechas) ·
+Carcaj integrado · Iniciativa +N.
+
+**Elegidos antes y sin programar:** Contra lo que vuela (esperaba el vuelo, que ya existe) · Línea limpia (desde Buena) · Emboscada «−1 No2 al primer
+disparo». **Para Rara** (dueño, 2026-10-11): Tiro rápido, Arco rúnico, Que se calienta, Compuesto.

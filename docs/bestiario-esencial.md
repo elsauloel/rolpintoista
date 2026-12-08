@@ -15,6 +15,52 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
    presentación (un arma pasa a ser arma natural: colmillos, garras, aguijón…). Lo que no exista se anota y se programa después.
 5. **Programarla** cuando la zona queda aprobada (como las líneas humanoides, en el pool esencial).
 
+## Decisiones (dueño, 2026-12-08)
+
+- **Solo nivel 1** por ahora: «a partir de ahí para arriba se puede subirle los niveles manualmente hasta que tenga tiempo de ir diseñando los
+  siguientes niveles».
+- **Las zonas y su orden** (las más clásicas y elementales primero; el resto de la lista de abajo queda para después):
+  1. 🌲 Bosque · 2. 🕳 Cuevas · 3. ⛰ Montañas · 4. 🏛 Templos, ruinas y templos antiguos (el dueño nombró «templo» y «ruinas y templos antiguos»:
+  van juntos salvo que diga otra cosa) · 5. ⚰ Cementerios y criptas · 6. 🚰 Alcantarillas y callejones · 7. 🚀 Nave espacial · 8. 🧚 Bosque feérico ·
+  9. 🐸 Pantano, ciénaga y selva (todo junto).
+
+## 🧭 Seguimiento (work in progress del bestiario)
+
+| # | Zona | Abanico | Bestias diseñadas | Programada |
+|---|---|---|---|---|
+| 1 | 🌲 Bosque | 🟡 propuesto (2026-12-08) | 0 | — |
+| 2 | 🕳 Cuevas | — | — | — |
+| 3 | ⛰ Montañas | — | — | — |
+| 4 | 🏛 Templos y ruinas | — | — | — |
+| 5 | ⚰ Cementerios y criptas | — | — | — |
+| 6 | 🚰 Alcantarillas y callejones | — | — | — |
+| 7 | 🚀 Nave espacial | — | — | — |
+| 8 | 🧚 Bosque feérico | — | — | — |
+| 9 | 🐸 Pantano, ciénaga y selva | — | — | — |
+
+## 🌲 1. Bosque — abanico (propuesta, 2026-12-08)
+
+Nivel 1. ♻ = ya existe en el pool de campaña (se audita y se pasa); ✦ = nueva.
+
+| Rol | Bestia | Familia | Idea |
+|---|---|---|---|
+| Warrior | 🐗 Jabalí ✦ | mamífero | embiste y derriba |
+| Warrior | 🐜 Hormiga soldado ♻ | insecto | mandíbulas, pelea en grupo |
+| Tanque | 🐻 Oso pardo joven ✦ | mamífero | mucha vida, zarpazo que aturde |
+| Tanque | 🌿 Musgo carnívoro ♻ | planta | agarra y no se mueve |
+| Híbrido | 🦌 Ciervo astado ✦ | mamífero | cornada con carrera |
+| Liviano | 🐺 Lobo gris ♻ | mamífero | manada: más fuerte junto a otro lobo |
+| Liviano | 🦉 Búho cazador ✦ | ave | vuela, ataca desde el sigilo de noche |
+| Liviano | 🐝 Avispón ✦ | insecto | vuela, aguijón con veneno, débil al fuego |
+| Rango | 🕷 Araña tejedora ✦ | arácnido | telaraña a distancia que atrapa |
+| Mago | ✨ Luciérnaga chispeante ♻ | insecto | chispa de luz, destello que ciega |
+| Support | 🐝 Abeja obrera ♻ | insecto | miel que cura, zumbido que anima |
+| Debuffer | 🐍 Víbora del helecho ✦ | reptil | mordida venenosa |
+| Debuffer | 🍄 Hongo de esporas ✦ | hongo | esporas que adormecen |
+| Debuffer | 🧚 Duende ladrón ♻ | feérico | roba y se escapa |
+
+Quedan para otras zonas: el Sapo venenoso y el Mosquito (pantano), el Escarabajo pelotero y el Grillo (pradera, más adelante).
+
 ## Zonas (propuesta, de lo más clásico a lo menos)
 
 | # | Zona | Qué tipo de bestias |
@@ -43,6 +89,3 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 Ya hay creeps de nivel 1 de algunas zonas en el pool de campaña (minas, bosque, montañas, templo alienígena, volcán, glaciar, tormenta, cripta;
 43 sin humanos, todos «para auditar»): al llegar a cada zona se miran, y los que sirvan se pasan al bestiario.
 
-## Pendiente de decidir
-
-- Si cada bestia es una línea de nivel 1 a 5 (como las humanoides) o primero solo el nivel 1 de toda la zona.

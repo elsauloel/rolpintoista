@@ -65,6 +65,8 @@ function arcoBonos(mio, t, ataque, tiro){
   if(num(ataque.remate) > 0 && arcoQuieto(t)) tiro = arcoSumar(tiro, {crit: Math.round(num(ataque.remate))}, 'remate');
   // 🎯 Leña al caído (golpeGracia, 2026-12-08): +N de daño contra un objetivo con la mitad de la vida o menos (la vida, como el Remate: js/69).
   if(num(ataque.golpeGracia) > 0 && typeof remateVida === 'function'){ const v = remateVida(t); if(v !== null && v <= 0.5) tiro = arcoSumar(tiro, {fijo: Math.round(num(ataque.golpeGracia))}, 'leña al caído'); }
+  // 🕊 Tiro al vuelo (tiroVuelo, 2026-12-08): +N PdG contra lo que vuela o levita.
+  if(num(ataque.tiroVuelo) > 0 && ((typeof vuelaToken === 'function' && vuelaToken(t)) || (typeof statPiesDe === 'function' && statPiesDe(t, 'levitar') > 0))) tiro = arcoSumar(tiro, {pdg: Math.round(num(ataque.tiroVuelo))}, 'tiro al vuelo');
   // 🏹 Las de los arcos Comunes (2026-10-11).
   const emb = modoMapa === 'combate' && !emboscadaUsadas.has(mio.id + '·pot');
   if(emb && (num(ataque.emboscadaPot) > 0 || num(ataque.emboscadaPdg) > 0)){

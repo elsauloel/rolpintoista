@@ -1309,7 +1309,8 @@ const Combatiente = (() => {
   const RASGOS_ARMA = ['espalda', 'ignoraResistCrit', 'sinParry', 'oporGratis', 'ahorroNitros', 'critD20', 'arco', 'honda', 'ideal', 'tiroAlto', 'sinTiroAlto', 'recarga', 'perfora', 'apuntada', 'cargada', 'atraviesaEscudos',
     'tensar', 'largoAlcance', 'emboscada', 'matabestias', 'contraMarcado', 'espaldaDistancia', 'afinidad',   // + las mecánicas de arco (2026-10-11, RASGOS_ARCO)
     'caida', 'apuntadaFirme', 'tiradorApoyo', 'remate', 'primerDisparo', 'puntaDiamante', 'remachadora', 'recuperable', 'cargador', 'dobleCuerda', 'tiroRapido', 'carcajExtra',   // + las de ballesta (2026-10-11)
-    'enCuerda', 'encadenar', 'respiracion', 'racha', 'lectura', 'tiroAltoLimpio', 'contraCorre', 'abanico', 'matagente', 'matasobrenatural', 'arcoDuro', 'minimaLarga', 'emboscadaPot', 'emboscadaPdg'];   // + las de los arcos Comunes (2026-10-11)
+    'enCuerda', 'encadenar', 'respiracion', 'racha', 'lectura', 'tiroAltoLimpio', 'contraCorre', 'abanico', 'matagente', 'matasobrenatural', 'arcoDuro', 'minimaLarga', 'emboscadaPot', 'emboscadaPdg',   // + las de los arcos Comunes (2026-10-11)
+    'golpeGracia', 'tiroVuelo'];   // + Leña al caído y Tiro al vuelo (2026-12-08)
   /* Rasgos de ballesta con el mapa (2026-10-10, dueño; docs/ideas-ballestas.md): **apuntada N** (+N PdG si no te moviste en el turno: el mapa lo
      suma al apuntar), **cargada** (llega cargada: el primer disparo del turno es gratis si no disparaste con ella el turno anterior; ver
      cargadaGratis) y **atraviesaEscudos** (si te paran el disparo con un escudo, el escudo se abolla: 1 stack de Armadura rota; lo hace el mapa). */
@@ -1666,7 +1667,9 @@ const Combatiente = (() => {
     'enCuerda', 'encadenar', 'respiracion', 'racha', 'lectura', 'tiroAltoLimpio', 'contraCorre', 'abanico', 'matagente', 'matasobrenatural', 'arcoDuro', 'minimaLarga', 'emboscadaPot', 'emboscadaPdg',
     'caida', 'apuntadaFirme', 'tiradorApoyo', 'remate', 'primerDisparo', 'puntaDiamante', 'remachadora', 'recuperable', 'cargador',
     // 🎯 golpeGracia N, «Leña al caído» (dueño, 2026-12-08, ballestas Buenas): +N de daño contra un objetivo con la mitad de la vida o menos (el mapa la mira: js/35).
-    'golpeGracia'];
+    'golpeGracia',
+    // 🕊 tiroVuelo N, «Tiro al vuelo» (dueño, 2026-12-08, arcos): +N PdG contra lo que vuela o levita (el mapa la mira: js/35).
+    'tiroVuelo'];
   const LARGO_ALCANCE_MAX = 4, TENSAR_NO2 = 1;
   // Largo alcance: el objetivo más allá del alcance (hasta LARGO_ALCANCE_MAX de más) → {extra, pdg} (pdg negativo); si no corresponde, null.
   function largoAlcance(arma, distancia, alcance){
@@ -1700,6 +1703,7 @@ const Combatiente = (() => {
     if(r('apuntadaFirme') > 0) p.push(`Apuntada firme +${r('apuntadaFirme')}`);
     if(r('tiradorApoyo') > 0) p.push(`Tirador de apoyo +${r('tiradorApoyo')} PdG`);
     if(r('remate') > 0) p.push(`Remate: Crítico frecuente +${r('remate')}`);
+    if(r('tiroVuelo') > 0) p.push(`Tiro al vuelo: +${r('tiroVuelo')} PdG contra lo que vuela o levita`);
     if(r('golpeGracia') > 0) p.push(`Leña al caído: +${r('golpeGracia')} de daño contra la mitad de la vida o menos`);
     if(it.primerDisparo) p.push('Primer disparo: +1 dado');
     if(it.puntaDiamante) p.push('Punta de diamante');

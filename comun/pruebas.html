@@ -52,7 +52,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
-<script src="combatiente.js?v=20261208lena"></script>
+<script src="combatiente.js?v=20261208vuelo"></script>
 <script src="creep-calculo.js?v=20261204feerico"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261205dado"></script>
@@ -67,11 +67,11 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="tokens-auto.js"></script>
 <script src="creeps-mapas.js?v=20261105sync"></script>
 <script src="paso-a-paso.js"></script>
-<script src="asistente-item.js?v=20261208lena"></script>
+<script src="asistente-item.js?v=20261208vuelo"></script>
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
 <script src="plantillas.js?v=20261205dado"></script>
-<script src="catalogo.js?v=20261208lena"></script>
+<script src="catalogo.js?v=20261208vuelo"></script>
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=fren2"></script>
@@ -2991,6 +2991,11 @@ prueba('🎯 Ballestas Buenas (2026-12-08): 19 activas, Tipo 4 de 2 dados, Detal
     [0, 1, 2].map(h => Combatiente.costoAtaque(4, h, pal)), [0, 1, 2, 3].map(h => Combatiente.costoAtaque(4, h, dc)),
     /Dado cargado/.test(b.find(i => i.nombre === 'Ballesta del tirador fino').detalle), b.find(i => i.nombre === 'Ballesta de mano del capitán').tipoItem],
     [19, true, [], 3, true, [1, 2, 3], [2, 2, 4, 6], true, 'arma_1m']);
+});
+prueba('🕊 Tiro al vuelo (2026-12-08): en los arcos de rama y del bañado, viaja al ataque y a los rasgos del ítem', () => {
+  const r = CATALOGO_BASE.find(i => i.nombre === 'Arco de rama'), b = CATALOGO_BASE.find(i => i.nombre === 'Arco del bañado');
+  igual([r.tiroVuelo, b.tiroVuelo, Combatiente.ataqueDeArma(r).tiroVuelo, Combatiente.arcoRasgosTxt(b).some(t => /^Tiro al vuelo: \+2 PdG/.test(t)),
+    Combatiente.RASGOS_ARMA.includes('tiroVuelo'), r.detalle === ItemCorto.armaEsencial(r), r.tier, b.tier], [2, 2, 2, true, true, true, 'Común', 'Común']);
 });
 prueba('las mecánicas de ballesta: doble cuerda, tiro rápido, caída, carcaj integrado y lo que viaja al ataque (2026-10-11)', () => {
   const bal = x => ({armaDeRango: true, recarga: 2, ...x});

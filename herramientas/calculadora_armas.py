@@ -259,6 +259,7 @@ def puntaje(arma):
                + APOYO_FACTOR * float(arma.get('tiradorApoyo') or 0) * TASA_STAT['pdg']
                + REMATE_FACTOR * min(float(arma.get('remate') or 0), max(0, tipo - 2)) * PESO_CRIT * FACTOR_CRIT.get(tipo, 1.0)
                + GOLPE_GRACIA_FACTOR * float(arma.get('golpeGracia') or 0) * factor_plano(tipo)
+               + TIRO_VUELO_FACTOR * float(arma.get('tiroVuelo') or 0) * TASA_STAT['pdg']
                + (PRIMER_DISPARO_FACTOR * (tipo + 1) / 2 * factor_plano(tipo) if arma.get('primerDisparo') else 0)
                + (PUNTA_DIAMANTE_PC if arma.get('puntaDiamante') else 0) + (REMACHADORA_PC if arma.get('remachadora') else 0)
                + (RECUPERABLE_PC if arma.get('recuperable') else 0) + CARGADOR_PC * float(arma.get('cargador') or 0)
@@ -312,6 +313,7 @@ CAIDA_PC = {1: 1.5, 2: 1.0, 3: 0.7}   # Alcance con caída: disparar más lejos 
 APUNTADA_FIRME_PC = 1.0   # por punto: +PdG si no se movió ni este turno ni el anterior (la apuntada común vale 1,75)
 APOYO_FACTOR = 0.4        # Tirador de apoyo: PdG contra un rival pegado a un aliado (pasa seguido)
 REMATE_FACTOR = 0.15      # Remate: Crítico frecuente contra Sentado o Inmovilizado
+TIRO_VUELO_FACTOR = 0.15  # Tiro al vuelo (tiroVuelo, 2026-12-08): PdG solo contra lo que vuela o levita (pocos rivales; «un bono menor», dueño)
 GOLPE_GRACIA_FACTOR = 0.4 # Leña al caído (golpeGracia, 2026-12-08): daño fijo solo contra un blanco con la mitad de la vida o menos (~4 de cada 10 disparos)
 PRIMER_DISPARO_FACTOR = 0.3   # Primer disparo del combate: un dado más, una vez por combate
 PUNTA_DIAMANTE_PC = 1.0   # Perfora +2 contra Defensa 12 o más
@@ -343,7 +345,7 @@ def extras(arma):
     n += 1 if arma.get('armaDeRango') and not arma.get('arco') and arma.get('tiroAlto') else 0
     n += 1 if arma.get('armaDeRango') and (arma.get('ideal') or {}).get('donde') else 0
     n += sum(1 for k in ('tensar', 'largoAlcance', 'emboscada', 'matabestias', 'contraMarcado', 'espaldaDistancia', 'afinidad', 'caida', 'apuntadaFirme', 'tiradorApoyo',
-                         'remate', 'golpeGracia', 'primerDisparo', 'puntaDiamante', 'remachadora', 'recuperable', 'cargador', 'carcajExtra', 'dobleCuerda', 'tiroRapido',
+                         'remate', 'golpeGracia', 'tiroVuelo', 'primerDisparo', 'puntaDiamante', 'remachadora', 'recuperable', 'cargador', 'carcajExtra', 'dobleCuerda', 'tiroRapido',
                          'enCuerda', 'encadenar', 'respiracion', 'racha', 'lectura', 'tiroAltoLimpio', 'contraCorre', 'abanico', 'matagente', 'matasobrenatural', 'emboscadaPot', 'emboscadaPdg') if arma.get('armaDeRango') and arma.get(k))
     return n
 

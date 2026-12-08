@@ -52,6 +52,7 @@ const Glosario = (() => {
     {titulo: 'Flecha de más', re: 'Flecha de más', texto: 'Flecha de más: la primera flecha especial que disparás en el combate no cobra su No2.'},
     {titulo: 'Alcance con caída', re: 'Alcance con caída', texto: 'Alcance con caída: podés disparar hasta 4 casilleros más allá de tu alcance, pero el disparo pierde ese daño por cada casillero de más. ⚙ Lo resta el mapa.'},
     {titulo: 'Apuntada firme', re: 'Apuntada firme', texto: 'Apuntada firme +N: si no te moviste ni en esta ronda ni en la anterior, el disparo suma +N al PdG (desde la ronda 2 del combate). ⚙ Lo suma el mapa, con un cartel cuando se activa y un aviso si te vas a mover.'},
+    {titulo: 'Tiro al vuelo', re: 'Tiro al vuelo', texto: 'Tiro al vuelo: PdG de más contra un blanco que vuela o levita. ⚙ Lo suma el mapa.'},
     {titulo: 'Tirador de apoyo', re: 'Tirador de apoyo', texto: 'Tirador de apoyo: PdG de más contra un rival que está pegado a un aliado tuyo. ⚙ Lo suma el mapa.'},
     {titulo: 'Remate', re: 'Remate', texto: 'Remate: Crítico frecuente de más contra un objetivo Sentado o Inmovilizado. ⚙ Lo suma el mapa.'},
     {titulo: 'Primer disparo', re: 'Primer disparo: \\+1 dado', texto: 'Primer disparo: el primer disparo del combate (desde que el mapa pasa a combate) tira un dado de daño más. ⚙ Lo suma el mapa.'},

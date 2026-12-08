@@ -31,10 +31,12 @@ creep quedó el estado con 2 turnos y `sinCura`. **Falta:**
 - [x] **Cuerpo a cuerpo también** (dueño, 2026-12-08: «aunque no estén en su rango… el atacante puede cancelar, moverse hasta el que tiene
   ventaja»): con el Puñal de sombra, J1 en sigilo y el Hachero de espaldas a varios casilleros, el Hachero muestra «🏷 Por la espalda». Visto.
   (Las armas cuerpo a cuerpo del catálogo hoy solo tienen ese bono contra una condición del rival.)
-- [ ] Falta verlo con Tiro al vuelo contra algo que vuela (la Avispa o el Murciélago).
+- [x] **Tiro al vuelo** (2026-12-08): J1 con el Arco de rama y el Hachero con el estado Vuela → cartel «🏷 Tiro al vuelo» y, en el duelo,
+  «tiro al vuelo: +2 PdG». Visto. Dos arreglos en el camino: un jugador no veía que un creep vuela (solo el GM: ahora sale de sus estados
+  públicos, js/04 statPiesDe) y el cartel «DÉBIL A DISPAROS» tapaba al de bonos (ahora va arriba, js/89).
 
 ## 🏹 Los arcos Buenos y Tiro al vuelo (2026-12-08) — falta con clics
-- [ ] **Tiro al vuelo** (arcos de rama, bañado, víbora, cazador de pájaros, cuerno, largo de cazador, halconero): +PdG contra un token que vuela o
+- [x] **Tiro al vuelo** (visto 2026-12-08, ver arriba; arcos de rama, bañado, víbora, cazador de pájaros, cuerno, largo de cazador, halconero): +PdG contra un token que vuela o
   levita (la Avispa o el Murciélago de la bolsa), y que contra uno que no vuela no aparezca.
 - [ ] La **Punta de diamante** contra Defensa 10 (antes 12).
 - [ ] Un par de los nuevos con clics: carroñero (Leña al caído + Contra el Marcado), escolta (Tirador de apoyo), porfiado (Remachadora).

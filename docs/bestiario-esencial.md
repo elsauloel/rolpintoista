@@ -28,7 +28,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
-| 1 | 🌲 Bosque | 🟡 propuesto (2026-12-08) | 0 | — |
+| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 1 de 14 (Jabalí) | 1 (Jabalí) |
 | 2 | 🕳 Cuevas | — | — | — |
 | 3 | ⛰ Montañas | — | — | — |
 | 4 | 🏛 Templos y ruinas | — | — | — |
@@ -38,13 +38,13 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 | 8 | 🧚 Bosque feérico | — | — | — |
 | 9 | 🐸 Pantano, ciénaga y selva | — | — | — |
 
-## 🌲 1. Bosque — abanico (propuesta, 2026-12-08)
+## 🌲 1. Bosque — abanico (✅ aprobado, 2026-12-08: «vamos con esto y los vamos desarrollando uno por uno»)
 
 Nivel 1. ♻ = ya existe en el pool de campaña (se audita y se pasa); ✦ = nueva.
 
 | Rol | Bestia | Familia | Idea |
 |---|---|---|---|
-| Warrior | 🐗 Jabalí ✦ | mamífero | embiste y derriba |
+| Warrior | 🐗 Jabalí ✦ ✅ | mamífero | embiste y derriba |
 | Warrior | 🐜 Hormiga soldado ♻ | insecto | mandíbulas, pelea en grupo |
 | Tanque | 🐻 Oso pardo joven ✦ | mamífero | mucha vida, zarpazo que aturde |
 | Tanque | 🌿 Musgo carnívoro ♻ | planta | agarra y no se mueve |
@@ -89,3 +89,23 @@ Quedan para otras zonas: el Sapo venenoso y el Mosquito (pantano), el Escarabajo
 Ya hay creeps de nivel 1 de algunas zonas en el pool de campaña (minas, bosque, montañas, templo alienígena, volcán, glaciar, tormenta, cripta;
 43 sin humanos, todos «para auditar»): al llegar a cada zona se miran, y los que sirvan se pasan al bestiario.
 
+
+## 🐗 Jabalí — Warrior, nivel 1 (✅ aprobado y programado, 2026-12-08: «cargalo así»)
+
+La vara: el W1 Hachero (los mismos 33 puntos; su Hacha, su cota y su cofia).
+
+- **Atributos** (Con · Fue · Agi · Des · Esp): 8 · 9 · 7 · 5 · 4. Vida 40. Turnos de espera (no SP).
+- **🦷 Colmillos** (arma natural): Tipo 8, 1 dado, Sangrado 50 %.
+- **🐾 Cuero y cerdas** (armadura natural): Defensa +3 · Defensa especial +1 · Res. crítico Tipo 4 +1.
+- **Pasiva**: Cuero duro (+1 Res. crítico Tipo 6 y Tipo 8). En lugar del consumible de los humanoides.
+- **Habilidades**: 🐗 **Embestida** (= Carga que derriba) y 🦷 **Colmillazo** (= Pegar fuerte), cooldown 2 cada una.
+- **Botín**: sin oro; trofeo **Colmillo de jabalí** (15).
+- **Estrategia**: «Warrior. Toma carrera y embiste: cuanto más lejos arranca, más fuerte pega y puede tumbar. Su punto débil: la magia y los
+  lugares cerrados (sin carrera no hay embestida).»
+
+**Cómo se programó** (sirve para todas las bestias): `bestia({...})` en `comun/creeps-esenciales.js` — arma y armadura naturales (piezas
+`natural: true`), sin equipo del catálogo, sin consumibles ni oro, con trofeo; las habilidades de creep auditadas con otro nombre
+(`[['Embestida', 'Carga que derriba'], …]`, el original queda en `nombreOriginal`). Etiquetas `esencial`, `bestiario` y la zona; `datos.bestiario` = la zona.
+
+**Pendiente**: ¿las bestias del bestiario entran también en el «🎲 Creep al azar» del Summoner? Hoy la ficha carga solo el pool de campaña
+(`creeps-base.js`), así que todavía no salen.

@@ -137,7 +137,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261204feerico"></script>
 <script src="skills-creep-base.js?v=20261204robo2"></script>
-<script src="creeps-esenciales.js?v=20261203p448"></script>
+<script src="creeps-esenciales.js?v=20261208b1"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261205dado"></script>
 <script src="editar-item.js"></script>
@@ -4767,7 +4767,7 @@ prueba('🎲 Creep al azar (Summoner, 2026-12-07): sale uno de nivel 1 de la bol
   S.nitros = 10; S.spGastado = 0; S.efectos = []; S.invocaciones = [];
   S.habilidades = [{...structuredClone(hab), id: 'hc'}];
   const n1 = CREEPS_BASE.filter(c => c.datos && Number(c.nivel) === 1), bolsa = n1.filter(c => !c.etiquetas.some(t => /^humano$/.test(t))), ix = bolsa.findIndex(c => /^Lobo gris/.test(c.nombre)), c0 = bolsa[ix];
-  igual([bolsa.length, n1.length], [43, 88]);   // sin humanos; los humanoides sí (P454)
+  igual([bolsa.length, n1.length], [44, 89]);   // sin humanos; los humanoides sí (P454); + el Jabalí del bestiario (2026-12-08)
   const avisos = [], toasts = [], preguntas = [];
   const ui = {toast: t => toasts.push(t), confirmar: async () => true, fijarHp: () => {}, efecto: () => null, colocarTrampa: () => {}, avisarZona: () => {}, cambio: () => {}, terminar: (it, a, x, y) => FichaAcciones.terminarEjecucionHab(S, it, a, x, y, ui), mesaHabilidad: () => {},
     avisarSinNitros: () => {}, flashFuera: () => {}, cerrarCostoX: () => {}, yo: () => ({ref: 'f1'}), enMapa: () => true, alMapa: (t, m) => avisos.push([t, m.nombre]),
@@ -10144,7 +10144,7 @@ prueba('🛡⏳ Piel de hierro +(3 + nivel) y los misiles lentos de cooldown 4 (
     [4, 4, 6, 8, 1, true, ...Array(7).fill('4,0,false'), true, 5, true, 4, true, false]);
 });
 prueba('⭐ El pool esencial (2026-11-03): los 24 de nivel 1 (7 + la tanda del mismo día + el L4), con su equipo, cinturón y habilidades de fábrica, y la biblioteca los separa', () => {
-  const es = CREEPS_BASE.filter(c => c.pool === 'esencial' && c.nivel === 1);   // (los niveles 2 a 5, aparte: 2026-11-06)
+  const es = CREEPS_BASE.filter(c => c.pool === 'esencial' && c.nivel === 1 && !c.datos.bestiario);   // (los niveles 2 a 5, aparte: 2026-11-06; el bestiario, aparte: 2026-12-08)
   const d = n => es.find(c => c.nombre === n).datos;
   const suma = x => x.con + x.fue + x.agl + x.des + x.esp;
   igual([CREEPS_ESENCIALES_FALTAN.length, es.length, es.every(c => suma(c.datos) === 33 && c.datos.hp === c.datos.con * 5 + CreepCalculo.modTotal(c.datos, 'hpmax') && c.nivel === 1),
@@ -10153,6 +10153,17 @@ prueba('⭐ El pool esencial (2026-11-03): los 24 de nivel 1 (7 + la tanda del m
     CREEPS_BASE.filter(c => c.pool !== 'esencial').length > 100],
     [0, 36, true, 'Hacha de piedra,Escudo de caparazón de tortuga gigante,Peto de hierro,Cofia de anillas sueltas', 'Poción de Cuero Duro,Poción de Piel de Cristal', 9, 6,
       'Lengua de fuego:4,Muro de fuego:3', 4, true]);
+});
+prueba('🐗 Bestiario esencial (2026-12-08): el Jabalí — 33 puntos, arma y armadura naturales, Cuero duro, Embestida y Colmillazo renombradas, trofeo sin oro', () => {
+  const b = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Jabalí' && c.nivel === 1), d = b.datos;
+  const n = CreepCalculo.normalizar(structuredClone(d));
+  const tr = CreepCalculo.trofeo(d);
+  igual([CREEPS_ESENCIALES_FALTAN.length, [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax, d.equipo.map(i => i.nombre + (i.natural ? '*' : '')).join(),
+    d.equipo[0].tipoDado, d.equipo[0].efectosGolpe[0].nombre, CreepCalculo.modTotal(d, 'def'), d.pasivas.map(p => p.nombre).join(),
+    d.habilidades.map(h => h.nombre + '<' + h.nombreOriginal + ':' + h.cd).join(), !!d.habilidades[0].embestida || !!(d.habilidades[0].ataque || {}).embestida || JSON.stringify(d.habilidades[0]).includes('cargaDerriba'),
+    d.oroBase, d.cinturon.length, tr && tr.nombre, tr && tr.precioCompra, b.etiquetas.includes('bestiario') && b.etiquetas.includes('bosque'), d.modoSP === true, n.hpMax],
+    [0, '8,9,7,5,4', 40, 'Colmillos*,Cuero y cerdas*', 8, 'Sangrado', 3, 'Cuero duro', 'Embestida<Carga que derriba:2,Colmillazo<Pegar fuerte:2', true,
+      0, 0, 'Colmillo de jabalí', 15, true, false, 40]);
 });
 prueba('⭐ Pool esencial, niveles 2 a 5 (2026-11-06): W1 Hachero 2–5 y T1 Escudero 2–3, con sus pasivas y la vida del equipo; los números del diseño', () => {
   const C = CreepCalculo, d = (n, nv) => CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === n && c.nivel === nv).datos;
@@ -10482,7 +10493,7 @@ prueba('🔎 Percepción incierta (dueño, 2026-11-11): el pedido nombra solo a 
     [true, 4, true, false, true, 4]);
 });
 prueba('⭐ Pool esencial, la tanda del 2026-11-03: atributos, equipo, habilidades y consumibles de los nuevos', () => {
-  const es = CREEPS_BASE.filter(c => c.pool === 'esencial' && c.nivel === 1);
+  const es = CREEPS_BASE.filter(c => c.pool === 'esencial' && c.nivel === 1 && !c.datos.bestiario);
   const d = n => es.find(c => c.nombre === n).datos;
   const eq = n => d(n).equipo.map(i => i.nombre).join(), hb = n => d(n).habilidades.map(h => h.nombre).join(), cin = n => d(n).cinturon.map(i => i.nombre).join();
   igual([es.map(c => c.datos.linea).sort().join(),

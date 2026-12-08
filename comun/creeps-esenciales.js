@@ -762,6 +762,59 @@
     equipo: ['Hacha del forjador', 'Escudo de escamas', 'Media armadura de escudero', 'Cofia de anillas sueltas', 'Grebas de cuero', 'Botas de estibador'],
     habilidades: ['¡Tu vieeeeja! 😜', 'Piel de hierro', 'Golpe de escudo', 'Aguante', 'Interponerse', 'Escudo humano'], pasivas: ['Guardia firme', 'Devolver gentileza']});
 
+  /* 🐉 EL BESTIARIO ESENCIAL (dueño, 2026-12-08; docs/bestiario-esencial.md): los creeps no humanoides, zona por zona, nivel 1. Como los esenciales
+     humanoides (33 puntos de atributos, la misma vara de poder), pero sin equipo del catálogo: un arma natural y una armadura natural (piezas
+     `natural: true`, que valen como trofeo), sin consumibles ni oro. Las habilidades son las de creep auditadas con nombre de bestia
+     (`habilidades: [['Embestida', 'Carga que derriba'], …]`: el nombre nuevo y el de la habilidad que usa, guardado en `nombreOriginal`). */
+  function renombrada(x, n){
+    const [nuevo, original] = Array.isArray(x) ? x : [x, x];
+    const h = hab(original, n);
+    if(!h) return null;
+    return nuevo === original ? h : {...h, nombre: nuevo, nombreOriginal: original, detalle: `(${original}) ${h.detalle || ''}`.trim()};
+  }
+  function bestia(c){
+    const n = c.nivel, k = slug(c.nombre);
+    const [con, fue, agl, des, esp] = c.atrib;
+    const hp = con * 5;
+    const modoSP = c.modoSP !== undefined ? !!c.modoSP : esp >= Math.max(con, fue, agl, des);
+    const a = c.arma, ar = c.armadura;
+    const arma = {id: 'bes-' + k + '-arma', nombre: a.nombre, natural: true, tipoItem: a.distancia ? 'arma_2m' : 'arma_1m', tipoDado: a.tipoDado, peso: a.peso || 1,
+      danoFijo: a.fijo || 0, danoAmplificado: 0, ...(a.distancia ? {armaDeRango: true} : {}), mods: a.mods || [], efectosGolpe: a.efectosGolpe || [],
+      equipado: true, detalle: a.detalle || ''};
+    const armadura = ar ? [{id: 'bes-' + k + '-armadura', nombre: ar.nombre, natural: true, tipoItem: 'armadura_blanda', peso: 1, mods: ar.mods, equipado: true,
+      detalle: ar.detalle || ''}] : [];
+    const datos = {
+      nombre: c.nombre, nivel: n, color: ROL_COLOR[c.rol] || '#888888', hp, hpMax: hp, spd: 5, ataquesTurno: 0,
+      con, fue, agl, des, esp, defensa: 0, armaduraTipo: '', crit: [0, 0, 0, 0, 0], equipoVivo: 1,
+      equipo: [arma, ...armadura], cinturon: [],
+      habilidades: c.habilidades.map(h => renombrada(h, n)).filter(Boolean),
+      estados: [], pasivas: (c.pasivas || []).map(x => pasiva(x, k)).filter(Boolean), notas: c.estrategia, escalaTipos: 2, imagen: '',
+      tipoCriatura: c.tipo || 'bestia', tipoCriaturaOtro: '', jefe: false, oroBase: 0, armaNatural: true,
+      trofeoEspecial: {nombre: c.trofeo ? c.trofeo.nombre : '', precio: c.trofeo ? c.trofeo.precio || 0 : 0},
+      pool: 'esencial', linea: c.linea, bestiario: c.zona, ...(modoSP ? {modoSP: true} : {}),
+    };
+    datos.hpEquipo = 0;
+    if(typeof CreepCalculo !== 'undefined' && CreepCalculo.vidaAlDia){ CreepCalculo.vidaAlDia(datos); datos.hp = datos.hpMax; }
+    const nombresH = c.habilidades.map(h => Array.isArray(h) ? h[0] : h);
+    window.CREEPS_BASE.push({
+      poolId: 'esencial-' + c.linea.toLowerCase() + '-' + n + '-' + k, nombre: c.nombre, nivel: n, pool: 'esencial',
+      etiquetas: ['esencial', 'bestiario', c.zona, c.rolTxt, 'nivel ' + n, c.tipo || 'bestia'],
+      detalle: `${c.estrategia} Arma natural: ${a.nombre}. Habilidades: ${nombresH.join(' · ')}${modoSP ? ' (con SP)' : ''}.${c.pasivas && c.pasivas.length ? ` Pasivas: ${c.pasivas.join(' · ')}.` : ''}`, datos,
+    });
+  }
+
+  // ---- 🌲 Bosque (docs/bestiario-esencial.md) ----
+  // 🐗 Jabalí (aprobado por el dueño el 2026-12-08: «cargalo así»). La vara: el W1 Hachero (Hacha T8 1 dado; cota y cofia).
+  bestia({linea: 'B-BOS-W1', zona: 'bosque', nombre: 'Jabalí', rol: 'warrior', rolTxt: 'melee', nivel: 1, atrib: [8, 9, 7, 5, 4],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Colmillos', tipoDado: 8, peso: 1,
+      efectosGolpe: [{nombre: 'Sangrado', caras: 6, exitos: 3, dado: '', detalle: '50 % de dejar Sangrado 2 turnos (con crítico, permanente).'}],
+      detalle: 'Tipo 8 · 1 dado · Sangrado 50 % (4–6 en d6)'},
+    armadura: {nombre: 'Cuero y cerdas', mods: [{stat: 'def', val: 3}, {stat: 'armadmg', val: 1}, {stat: 'tipo1', val: 1}],
+      detalle: 'Defensa +3 · Defensa especial +1 · Res. crítico Tipo 4 +1.'},
+    pasivas: ['Cuero duro'], habilidades: [['Embestida', 'Carga que derriba'], ['Colmillazo', 'Pegar fuerte']],
+    trofeo: {nombre: 'Colmillo de jabalí', precio: 15},
+    estrategia: 'Warrior. Toma carrera y embiste: cuanto más lejos arranca, más fuerte pega y puede tumbar. Su punto débil: la magia y los lugares cerrados (sin carrera no hay embestida).'});
+
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;
 })();

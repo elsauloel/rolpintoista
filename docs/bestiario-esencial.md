@@ -36,11 +36,11 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 
 ## 🧭 Seguimiento (work in progress del bestiario)
 
-> ▶ **Retomado el 2026-12-09** (dueño). Hechos la 🐜 Hormiga soldado, el 🐻 Oso pardo joven, el 🌿 Musgo carnívoro y el 🦌 Ciervo astado; sigue el 🐺 Lobo gris.
+> ▶ **Retomado el 2026-12-09** (dueño). Hechos la 🐜 Hormiga soldado, el 🐻 Oso pardo joven, el 🌿 Musgo carnívoro, el 🦌 Ciervo astado y el 🐺 Lobo gris; sigue el 🦉 Búho cazador.
 
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
-| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 5 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado) | 5 |
+| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 6 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris) | 6 |
 | 2 | 🕳 Cuevas | — | — | — |
 | 3 | ⛰ Montañas | — | — | — |
 | 4 | 🏛 Templos y ruinas | — | — | — |
@@ -61,7 +61,7 @@ Nivel 1. ♻ = ya existe en el pool de campaña (se audita y se pasa); ✦ = nue
 | Tanque | 🐻 Oso pardo joven ✦ ✅ | mamífero | mucha vida, zarpazo que aturde |
 | Tanque | 🌿 Musgo carnívoro ♻ ✅ | planta | agarra y no se mueve |
 | Híbrido | 🦌 Ciervo astado ✦ ✅ | mamífero | cornada con carrera |
-| Liviano | 🐺 Lobo gris ♻ | mamífero | manada: más fuerte junto a otro lobo |
+| Liviano | 🐺 Lobo gris ♻ ✅ | mamífero | manada: más fuerte junto a otro lobo |
 | Liviano | 🦉 Búho cazador ✦ | ave | vuela, ataca desde el sigilo de noche |
 | Liviano | 🐝 Avispón ✦ | insecto | vuela, aguijón con veneno, débil al fuego |
 | Rango | 🕷 Araña tejedora ✦ | arácnido | telaraña a distancia que atrapa |
@@ -185,6 +185,20 @@ La vara: el H1 Embestidor.
   aguanta poco si lo agarran o lo encierran.»
 - Probado en el mapa (2026-12-09): el mapa ve las Astas (Tipo 4, Perfora 2) y ataca con ellas («Ciervo astado atacó a Blanco J1 con Astas»; J1 esquivó,
   así que el Perfora no llegó a verse pegando).
+
+## 🐺 Lobo gris — Liviano, nivel 1 (✅ aprobado y programado, 2026-12-09)
+
+Del dueño: «está bien la jauría, pero que no solamente otros lobos le den el bono, sino que cualquier aliado» (ya es así: Jauría cuenta a cualquier aliado
+del mismo bando pegado al objetivo; el del pool viejo pedía otro lobo); «le bajaría un punto de agilidad, le subiría un punto de fuerza». La vara: el L1 Sangrador.
+
+- **Atributos**: Constitución 7 · Fuerza 7 · Agilidad 9 · Destreza 7 · Especial 3. Vida 35. Turnos de espera.
+- **🐺 Colmillos**: Tipo 6, 1 dado. **🩶 Pelaje gris**: Defensa +1 · Res. crítico Tipo 4 +1.
+- **Habilidades** (de bestia, con su nombre): 🐺 **Jauría** (+1 PdG y +1 dado por cada aliado pegado al objetivo; cooldown 3) y 🦶 **Tarascón al
+  tobillo** (si pega, Rengo 2 turnos; cooldown 3).
+- **Botín**: sin oro; trofeo **Colmillo de lobo gris** (15).
+- **Estrategia**: «Liviano. Caza en manada: uno muerde el tobillo para que no escape y los demás —lobos o cualquier aliado— se le tiran encima. Solo
+  es poca cosa. Su punto débil: aguanta poco y, sin compañía, pierde la gracia.»
+- Sin prueba nueva en el mapa: Jauría y Tarascón ya estaban probadas (Jauría contando aliados de otro tipo: la prueba de la Hormiga soldado).
 
 **Pendiente**: ¿las bestias del bestiario entran también en el «🎲 Creep al azar» del Summoner? Hoy la ficha carga solo el pool de campaña
 (`creeps-base.js`), así que todavía no salen.

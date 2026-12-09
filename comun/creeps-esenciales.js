@@ -866,6 +866,15 @@
     trofeo: {nombre: 'Asta de ciervo', precio: 20},
     estrategia: 'Híbrido. Entra de un brinco, embiste con carrera y se va antes de que lo rodeen; sus astas perforan la armadura. Su punto débil: aguanta poco si lo agarran o lo encierran.'});
 
+  // 🐺 Lobo gris (aprobado por el dueño el 2026-12-09: «está bien la jauría, pero que no solamente otros lobos le den el bono, sino que cualquier aliado»
+  // —ya es así: Jauría cuenta a cualquier aliado pegado al objetivo—; «le bajaría un punto de agilidad, le subiría un punto de fuerza»). La vara: el L1 Sangrador.
+  bestia({linea: 'B-BOS-L1', zona: 'bosque', nombre: 'Lobo gris', rol: 'liviano', rolTxt: 'asalto', nivel: 1, atrib: [7, 7, 9, 7, 3],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Colmillos', tipoDado: 6, peso: 1, detalle: 'Tipo 6 · 1 dado'},
+    armadura: {nombre: 'Pelaje gris', mods: [{stat: 'def', val: 1}, {stat: 'tipo1', val: 1}], detalle: 'Defensa +1 · Res. crítico Tipo 4 +1.'},
+    habilidades: ['Jauría', 'Tarascón al tobillo'],
+    trofeo: {nombre: 'Colmillo de lobo gris', precio: 15},
+    estrategia: 'Liviano. Caza en manada: uno muerde el tobillo para que no escape y los demás —lobos o cualquier aliado— se le tiran encima. Solo es poca cosa. Su punto débil: aguanta poco y, sin compañía, pierde la gracia.'});
+
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;
 })();

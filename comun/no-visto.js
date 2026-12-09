@@ -166,6 +166,14 @@ const NoVisto = (() => {
      · '' : nada (quien camina en Sigilo no está a la vista, así que ni entra; quien ya se veía y no se movió —se corrió una pared—, o tiene pasos
        silenciosos, tampoco).
      o = {nuevoEnMapa, estabaALaVista (en la vuelta anterior, para el bando de quien lo recibe), seMovio, pasosSilenciosos} → 'pasos' | 'aparecio' | '' */
+  /* 🥷 Paso ligero (2026-12-09, dueño: «que aparezca un cartel… y en la crónica… y el cartelito flotante que sale del token que aparece, que diga paso
+     ligero y un emoji de un ninja»): un rival con Paso ligero que recién queda pegado a tu espalda (se movió hasta ahí, a la vista, en tu cuña ciega)
+     no te dio tiempo a darte vuelta: se avisa una vez (`yaAvisado`) hasta que deje de estar pegado a tu espalda. o = {pasosSilenciosos, dist, enCuna,
+     seMovio, aLaVista, yaAvisado} → true si hay que avisar. */
+  function pasoLigeroLlega(o){
+    return !!(o && o.pasosSilenciosos && o.dist === 1 && o.enCuna && o.seMovio && o.aLaVista && !o.yaAvisado);
+  }
+  const pasoLigeroTxt = (quien, aQuien) => `${quien} llegó a la espalda de ${aQuien} sin hacer ruido (Paso ligero): no le dio tiempo a darse vuelta.`;
   function espaldaAviso(o){
     if(!o) return '';
     if(o.nuevoEnMapa || !o.estabaALaVista) return 'aparecio';
@@ -329,6 +337,6 @@ const NoVisto = (() => {
   const nombreEnOrden = o => !!o && !o.oculto && (o.tipo === 'creep' ? !!o.conocido : true);
   // 📣 ¿Esta línea de la Mesa es de `nombre` (la escribe o lo nombra)? Para guardar los anuncios de un creep escondido hasta delatarlo (P264).
   const esDe =(nombre, quien, texto) => !!nombre && (String(quien || '').trim() === String(nombre).trim() || nombrados(String(texto || ''), [nombre]).length > 0);
-  return {identidadALaVista, marcaTurno, nombreEnOrden, permitirTurno, ALGUIEN, INCIERTA, hallar, nubeCortaVista, esDe, finTurnoMarca, finTurnoListo, ocultoExplica, FIN_SIN_ORDEN_MS, FIN_TOPE_MS, FIN_LIBRE_TOPE_MS, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, barridoAire, barridoAireCuando, BARRIDO_AIRE_PREGUNTA, barridoAireLinea, golpeRevela, cartelDueloOculto, segTxt, cuentaOcultoTxt, cuentaOcultoChip, escondidoParaRival, espaldaAviso, estadoNube, NUBE_NOMBRE, fueraDeTurnoMover};
+  return {pasoLigeroLlega, pasoLigeroTxt, identidadALaVista, marcaTurno, nombreEnOrden, permitirTurno, ALGUIEN, INCIERTA, hallar, nubeCortaVista, esDe, finTurnoMarca, finTurnoListo, ocultoExplica, FIN_SIN_ORDEN_MS, FIN_TOPE_MS, FIN_LIBRE_TOPE_MS, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, barridoAire, barridoAireCuando, BARRIDO_AIRE_PREGUNTA, barridoAireLinea, golpeRevela, cartelDueloOculto, segTxt, cuentaOcultoTxt, cuentaOcultoChip, escondidoParaRival, espaldaAviso, estadoNube, NUBE_NOMBRE, fueraDeTurnoMover};
 })();
 if(typeof window !== 'undefined') window.NoVisto = NoVisto;

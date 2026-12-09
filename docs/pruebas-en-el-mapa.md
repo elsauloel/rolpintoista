@@ -24,6 +24,10 @@
 - [x] 🦉 **Búho cazador** (un creep convertido, a 3 casillas del Blanco J1): **Silencio nocturno** lo deja con Vuela y Sigilo; para J1 desaparece y
   queda el «?» donde se escondió (entró en sigilo a la vista: «se sabe dónde se escondió»). Falta en una sesión real: la Picada silenciosa por la
   espalda acercándose con Paso ligero (que no lo oigan a 3 casilleros).
+- [x] 🥷 **Paso ligero, el aviso** (2026-12-09, dueño: cartel, Crónica y «🥷 Paso ligero» flotando): en modo combate, un creep con Paso ligero que
+  pasa de 2 a 1 casilla por la espalda del Blanco J1: a J1 le sale el cartel «🥷 Paso ligero — … llegó a la espalda de Blanco J1 sin hacer ruido
+  (Paso ligero): no le dio tiempo a darse vuelta» con «¡Por la espalda!», queda en la Crónica y flota «🥷 Paso ligero» sobre el que llegó; no le
+  ofrece darse vuelta. Falta en una sesión real: el duelo después, que diga «+2 PdG (1 por Paso ligero)».
 
 ## 💍 Los Buenos de los anillos Comunes (2026-12-09)
 ✅ Probado en el mapa (2026-12-09, «Prueba · General», con los anillos puestos al Blanco J1): el resumen publica Puntería Certera (PdG +3, daño +1)

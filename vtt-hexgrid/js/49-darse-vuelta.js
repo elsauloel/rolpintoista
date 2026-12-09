@@ -24,6 +24,7 @@ const vueltaALaVista = {pj: new Set(), creep: new Set()};   // por bando: los ri
 // ¿Se movió desde la vuelta anterior? (o recién llega al mapa)
 const vueltaSeMovio = (rid, r, antes) => !antes.has(rid) || antes.get(rid) !== `${r.col},${r.fila}`;
 const vueltaBando = t => t && t.tipo === 'creep' ? 'creep' : 'pj';
+const pasoLigeroAvisados = new Set();   // 🥷 'idPropio|idRival': ya se avisó que llegó con Paso ligero (hasta que deje de estar pegado a la espalda)
 let vueltaAbierta = false;
 
 // Los tokens que esta pantalla maneja y que pueden darse vuelta.
@@ -82,6 +83,15 @@ function vueltaRevisar(){
       if(aviso) avisos.set(rid, aviso); else ahora.delete(rid);
     });
     vueltaPrevios.set(id, {pos, rivales: ahora});
+    // 🥷 Paso ligero (2026-12-09): el que llega pegado a la espalda sin hacer ruido no da la oportunidad de darse vuelta, pero se avisa.
+    if(prev) tokens.forEach((r, rid) => {
+      const k = id + '|' + rid;
+      if(!dueloEsRival(t, r)) return;
+      const dist = distanciaHex({col: t.col, fila: t.fila}, {col: r.col, fila: r.fila}), enCuna = enCunaCiega(r, t);
+      if(dist !== 1 || !enCuna){ pasoLigeroAvisados.delete(k); return; }
+      if(NoVisto.pasoLigeroLlega({pasosSilenciosos: pasosSilenciosos(r), dist, enCuna, seMovio: vueltaSeMovio(rid, r, posAntes),
+        aLaVista: vueltaRivalPresente(rid, r, bando), yaAvisado: pasoLigeroAvisados.has(k)})){ pasoLigeroAvisados.add(k); pasoLigeroAvisar(id, rid); }
+    });
     if(oferta || !prev || prev.pos !== pos) return;   // la primera vez, o se movió / giró él mismo
     const nuevos = [...avisos.keys()];
     if(!nuevos.length) return;
@@ -121,5 +131,15 @@ async function vueltaOfrecer(id, rid, aviso){
     if(vueltaPublico(t2)) momentoAbrir({tipo: 'darse-vuelta', icono: '↻', titulo: aparecio ? `${nombreDe(t2)} notó a ${nombreDe(r2)} a su espalda y se dio vuelta` : `${nombreDe(t2)} oyó a ${nombreDe(r2)} y se dio vuelta`});
   }catch(err){ console.error('No se pudo ofrecer darse vuelta:', err); }
   finally{ vueltaAbierta = false; }
+}
+// 🥷 El aviso de Paso ligero: el cartel en esta pantalla (la del que lo sufre), la Crónica (si los dos son públicos) y «🥷 Paso ligero» flotando
+// sobre el que llegó (lo publica, para todas las pantallas que lo ven: js/96).
+function pasoLigeroAvisar(id, rid){
+  const t = tokens.get(id), r = tokens.get(rid);
+  if(!t || !r) return;
+  try{ AvisoCombate.mostrar({icono: '🥷', titulo: 'Paso ligero', texto: NoVisto.pasoLigeroTxt(nombreDe(r), nombreDe(t)),
+    veredicto: {tono: 'malo', grande: '¡Por la espalda!', chico: `${nombreDe(r)} le queda por la espalda`}}); }catch(err){ console.error('No se pudo mostrar el Paso ligero:', err); }
+  if(vueltaPublico(t) && vueltaPublico(r)) momentoAbrir({tipo: 'paso-ligero', icono: '🥷', titulo: NoVisto.pasoLigeroTxt(nombreDe(r), nombreDe(t))});
+  if(typeof ganchoEvaPublicar === 'function') ganchoEvaPublicar(rid, '🥷 Paso ligero', {color: 'revelado', dur: 2200});
 }
 setInterval(vueltaRevisar, VUELTA_REVISAR_MS);

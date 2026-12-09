@@ -233,6 +233,8 @@ atrás sin ser detectado, aunque no esté en sigilo». La vara: el L2 de los hum
 - **Estrategia**: «Liviano. Caza de noche: se esconde en las ramas, baja sin hacer ruido por la espalda y clava las garras; si se complica, pasa
   rasante y vuelve a subir. Vuela: no lo tiran al piso ni lo dejan rengo. Su punto débil: aguanta muy poco si lo agarran.»
 - Probado en el mapa: Silencio nocturno lo esconde para los jugadores (ver `pruebas-en-el-mapa.md`).
+- **Paso ligero, con aviso** (dueño, 2026-12-09): cuando llega pegado a la espalda, al que lo sufre le sale un cartel «🥷 Paso ligero» (no le dio
+  tiempo a darse vuelta), queda en la Crónica y flota «🥷 Paso ligero» sobre el búho; el duelo dice «+2 PdG (1 por Paso ligero)». Vale para cualquiera con Paso ligero.
 
 ## ⚖ Comparación con los humanoides esenciales del mismo rol y nivel (2026-12-09)
 

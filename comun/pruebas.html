@@ -117,7 +117,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js?v=20261209buenos"></script>
-<script src="duelo.js?v=20261209buenos"></script>
+<script src="duelo.js?v=20261209ninja"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=20261130clase5"></script>
@@ -143,7 +143,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="editar-item.js"></script>
 <script src="asistente-personaje.js"></script>
 <script src="buscar-estados.js"></script>
-<script src="no-visto.js?v=20261130rev"></script>
+<script src="no-visto.js?v=20261209ninja"></script>
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261203gm"></script>
@@ -3689,8 +3689,10 @@ prueba('👂👀 La espalda: «se oyen pasos» solo caminando a la vista; en Sig
   const presente = (id, r) => !!r && !r.esc;
   const oidos = () => new Set([...tokens].filter(([id, r]) => id !== 'yo' && presente(id, r) && atras.has(`${r.col},${r.fila}`)).map(([id]) => id));
   const correr = new Function('tokens', 'vueltaMios', 'vueltaOidos', 'vueltaOfrecer', 'vueltaRivalPresente', 'pasosSilenciosos', 'NoVisto', 'num', 'distanciaHex', 'modoMapa', 'fbUsuario',
+    'dueloEsRival', 'enCunaCiega', 'pasoLigeroAvisar',
     cab + '\nlet vueltaAbierta = false;\n' + rev + '\nreturn vueltaRevisar;')(tokens, () => [['yo', tokens.get('yo')]], oidos,
-    (id, rid, aviso) => ofertas.push(rid + ':' + aviso), presente, r => !!r.silencioso, NoVisto, Number, (a, b) => Math.abs(a.col - b.col) + Math.abs(a.fila - b.fila), 'combate', {uid: 'gm'});
+    (id, rid, aviso) => ofertas.push(rid + ':' + aviso), presente, r => !!r.silencioso, NoVisto, Number, (a, b) => Math.abs(a.col - b.col) + Math.abs(a.fila - b.fila), 'combate', {uid: 'gm'},
+    (a, b) => a !== b && a.tipo !== b.tipo, r => atras.has(`${r.col},${r.fila}`), (id, rid) => ofertas.push(rid + ':pasoLigero'));
   const pj = tokens.get('pj');
   correr(); correr();
   pj.col = 7; correr();                          // camina a la vista hasta 2 detrás → pasos
@@ -3707,7 +3709,17 @@ prueba('👂👀 La espalda: «se oyen pasos» solo caminando a la vista; en Sig
   const nuevo = ofertas.splice(0);
   pj.col = 9; tokens.delete('nuevo'); correr(); pj.silencioso = true; pj.col = 7; correr();   // pasos silenciosos a la vista → nada
   const silencioso = ofertas.splice(0);
-  igual([aDos, aTres, enSigilo, aparecio, repite, nuevo, silencioso], [['pj:pasos'], [], [], ['pj:aparecio'], [], ['nuevo:aparecio'], []]);
+  pj.col = 6; correr(); correr();                  // 🥷 con Paso ligero queda pegado a la espalda → un solo aviso, sin oferta de darse vuelta
+  const pegado = ofertas.splice(0);
+  pj.col = 7; correr(); pj.col = 6; correr();      // se despega y vuelve a pegarse → otro aviso
+  const otraVez = ofertas.splice(0);
+  igual([aDos, aTres, enSigilo, aparecio, repite, nuevo, silencioso, pegado, otraVez], [['pj:pasos'], [], [], ['pj:aparecio'], [], ['nuevo:aparecio'], [], ['pj:pasoLigero'], ['pj:pasoLigero']]);
+});
+prueba('🥷 Paso ligero (2026-12-09): se avisa una vez cuando el rival recién queda pegado a tu espalda (cartel, Crónica y «🥷 Paso ligero» flotando)', () => {
+  const b = {pasosSilenciosos: true, dist: 1, enCuna: true, seMovio: true, aLaVista: true, yaAvisado: false}, f = o => NoVisto.pasoLigeroLlega({...b, ...o});
+  igual([f({}), f({pasosSilenciosos: false}), f({dist: 2}), f({enCuna: false}), f({seMovio: false}), f({aLaVista: false}), f({yaAvisado: true})],
+    [true, false, false, false, false, false, false]);
+  cierto(/^Búho llegó a la espalda de Juan sin hacer ruido \(Paso ligero\): no le dio tiempo a darse vuelta\.$/.test(NoVisto.pasoLigeroTxt('Búho', 'Juan')));
 });
 prueba('👂👀 NoVisto.espaldaAviso: pasos, apareció o nada', () => {
   const e = o => NoVisto.espaldaAviso(o);

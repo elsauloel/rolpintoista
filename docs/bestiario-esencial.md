@@ -250,7 +250,7 @@ pierde tiene -2 a la probabilidad de golpe». Picar y volar no va.
 - **Débil al fuego** (el estado, como el Musgo: el fuego le hace el doble).
 - **Pasivas**: **Vuela** y **Zumbido** (nueva, abajo).
 - **Habilidad**: 🐝 **Aguijonazo** (la Hoja envenenada: un ataque con Perfora 2; si pega, Veneno 3). Es su único veneno.
-- **Botín**: trofeo **Aguijón de avispón** (180).
+- **Botín**: trofeo **Aguijón de avispón** (el precio, el automático: 215).
 - **Estrategia**: «Liviano. Llega volando, se pega y zumba: al que no aguanta el zumbido le cuesta pegarle. Clava el aguijón (busca el crítico) y,
   cuando puede, el Aguijonazo envenenado. Vuela: no lo tiran al piso ni lo dejan rengo. Su punto débil: el fuego y lo poco que aguanta si lo agarran.»
 
@@ -296,9 +296,11 @@ menos equivalentes». Al humanoide le sumaban los efectos al golpear de sus arma
 
 Las fichas de arriba de cada bestia muestran los números de antes de este ajuste; los que valen son estos.
 
-**💰 Botín (dueño, 2026-12-09: «le subimos el botín»)**: el trofeo vale lo que vale todo el equipo de su humanoide de la misma línea (precio de
-compra), así venderlo rinde lo mismo que vender lo que deja el humanoide: Jabalí 205 (Hachero), Hormiga 230 (Berserker), Oso 310 (Escudero),
-Musgo 270 (Muralla con púas), Ciervo 210 (Embestidor), Lobo 175 (Sangrador), Búho 180 (Envenenador), Avispón 180 (dueño).
+**💰 Botín — el cálculo de siempre (dueño, 2026-12-09: «los trofeos prefiero que se calculen todos con la misma calculadora. Estos no son
+scripts especiales, van a ser bestias comunes»)**: el trofeo conserva su nombre, pero el precio es el automático de cualquier trofeo (lo que vale
+en la tienda su equipo natural, `CreepCalculo.trofeo`): Jabalí 245, Hormiga 230, Oso 275, Musgo 235, Ciervo 245, Lobo 255, Búho 240, Avispón 215.
+Si cambia su arma o su coraza, el trofeo se acomoda solo. (Antes, ese mismo día, se había fijado en lo que vale el equipo de su humanoide:
+Jabalí 205, Hormiga 230, Oso 310, Musgo 270, Ciervo 210, Lobo 175, Búho 180, Avispón 180; ya no.)
 
 **Pendiente**: ¿las bestias del bestiario entran también en el «🎲 Creep al azar» del Summoner? Hoy la ficha carga solo el pool de campaña
 (`creeps-base.js`), así que todavía no salen.

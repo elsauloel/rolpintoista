@@ -138,7 +138,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261209bestiario"></script>
 <script src="skills-creep-base.js?v=20261209avis"></script>
-<script src="creeps-esenciales.js?v=20261209avis"></script>
+<script src="creeps-esenciales.js?v=20261209trof"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261205dado"></script>
 <script src="editar-item.js"></script>
@@ -10338,9 +10338,9 @@ prueba('🐗 Bestiario esencial (2026-12-08): el Jabalí — 33 puntos, arma y a
   igual([CREEPS_ESENCIALES_FALTAN.length, [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax, d.equipo.map(i => i.nombre + (i.natural ? '*' : '')).join(),
     d.equipo[0].tipoDado, d.equipo[0].efectosGolpe[0].nombre, CreepCalculo.modTotal(d, 'def'), d.pasivas.map(p => p.nombre).join(),
     d.habilidades.map(h => h.nombre + '<' + h.nombreOriginal + ':' + h.cd).join(), !!d.habilidades[0].embestida || !!(d.habilidades[0].ataque || {}).embestida || JSON.stringify(d.habilidades[0]).includes('cargaDerriba'),
-    d.oroBase, d.cinturon.length, tr && tr.nombre, tr && tr.precioCompra, b.etiquetas.includes('bestiario') && b.etiquetas.includes('bosque'), d.modoSP === true, n.hpMax],
+    d.oroBase, d.cinturon.length, tr && tr.nombre, tr && tr.precioCompra === CreepCalculo.valorNatural(d) && tr.precioCompra, b.etiquetas.includes('bestiario') && b.etiquetas.includes('bosque'), d.modoSP === true, n.hpMax],
     [0, '8,9,7,5,4', 40, 'Colmillos*,Cuero y cerdas*', 8, 'Sangrado', 4, 'Cuero duro', 'Embestida<Carga que derriba:2,Colmillazo<Pegar fuerte:2', true,
-      0, 0, 'Colmillo de jabalí', 205, true, false, 40]);
+      0, 0, 'Colmillo de jabalí', 245, true, false, 40]);
 });
 prueba('🐜 Bestiario esencial (2026-12-09): la Hormiga soldado — 33 puntos, Mandíbulas T8, Caparazón sin Def.Esp, Táctica de enjambre, Todas a una y Cortar la coraza (cd 3)', () => {
   const b = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Hormiga soldado' && c.nivel === 1), d = b.datos;
@@ -10414,7 +10414,7 @@ prueba('🐝 Bestiario esencial (2026-12-09): el Avispón — Aguijón Tipo 4 + 
     CreepCalculo.modTotal(d, 'def'), CreepCalculo.armadmgEfectiva(d), d.pasivas.map(p => p.nombre).join(), d.estados.map(e => e.nombre + ':' + e.debilElem).join(),
     d.habilidades.map(x => x.nombre + ':' + x.nombreOriginal).join(), /Veneno 3/.test(h('Aguijonazo').detalle), CreepCalculo.trofeo(d).nombre + ':' + CreepCalculo.trofeo(d).precioCompra,
     CreepCalculo.modTotal(d, 'zumbido') > 0, z.mods.map(m => m.stat + m.val).join(), !!FichaCalculo.EXTRA.find(x => x.id === 'zumbido')],
-    ['6,5,10,10,2', 'Aguijón:4:1:0:crit1', 2, 1, 'Vuela,Zumbido', 'Débil al fuego:fuego', 'Aguijonazo:Hoja envenenada', true, 'Aguijón de avispón:180', true, 'zumbido1', true]);
+    ['6,5,10,10,2', 'Aguijón:4:1:0:crit1', 2, 1, 'Vuela,Zumbido', 'Débil al fuego:fuego', 'Aguijonazo:Hoja envenenada', true, 'Aguijón de avispón:215', true, 'zumbido1', true]);
 });
 prueba('⚖ Bestiario esencial (2026-12-09): el equipo natural, emparejado con el de su humanoide — efectos al golpear, daño fijo y Defensa', () => {
   const d = n => CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === n && c.nivel === 1).datos;

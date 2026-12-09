@@ -217,5 +217,23 @@ atrás sin ser detectado, aunque no esté en sigilo». La vara: el L2 de los hum
   rasante y vuelve a subir. Vuela: no lo tiran al piso ni lo dejan rengo. Su punto débil: aguanta muy poco si lo agarran.»
 - Probado en el mapa: Silencio nocturno lo esconde para los jugadores (ver `pruebas-en-el-mapa.md`).
 
+## ⚖ Comparación con los humanoides esenciales del mismo rol y nivel (2026-12-09)
+
+Pedido del dueño: comparar lo cargado con su humanoide de la misma línea, nivel 1 («estas van a ser las bestias esenciales»). Números del juego
+(vida, Defensa, PdG, daño, Evasión), sacados de los creeps cargados:
+
+- 🐗 Jabalí vs W1 Hachero: +5 vida, +2 Evasión; −2 Defensa, −2 PdG; mismo daño (9) y mismo dado (T8).
+- 🐜 Hormiga soldado vs W2 Berserker: −10 vida, −2 PdG (lo recupera en grupo: Táctica de enjambre), +1 daño, +1 Evasión, dado T8 contra T6.
+- 🐻 Oso pardo joven vs T1 Escudero: misma vida (60); +2 daño; −2 PdG, −1 Defensa, −1 de armadura al daño (sin escudo).
+- 🌿 Musgo carnívoro vs T2 Muralla con púas: misma vida (60); −2 Defensa, +2 de armadura al daño, −2 Bloqueo, −1 PdG, +1 daño, dado T6 contra T8;
+  débil al fuego y una habilidad más.
+- 🦌 Ciervo astado vs H1 Embestidor: −10 vida, +2 Evasión; mismo PdG y daño; dado T4 que perfora 2 contra T8.
+- 🐺 Lobo gris vs L1 Sangrador: +5 vida, +1 daño; −1 PdG, −2 Evasión, −1 Defensa.
+- 🦉 Búho cazador vs L2 Envenenador: −5 vida, −2 PdG, −1 Defensa, +1 Evasión, dado T6 contra T4 (que perfora 1); una habilidad más y dos pasivas.
+
+Lo que se repite: las bestias **pegan menos seguido** (PdG −1 a −2 en seis de siete: el humanoide tiene más Destreza y equipo que suma) y **tienen
+menos Defensa** (el pelaje da menos que la cota o el peto, y no hay escudo ni anillo). A cambio traen pasivas propias y, en varias, más vida o
+Evasión. Botín: el humanoide deja su equipo; la bestia, solo un trofeo de 15 o 20.
+
 **Pendiente**: ¿las bestias del bestiario entran también en el «🎲 Creep al azar» del Summoner? Hoy la ficha carga solo el pool de campaña
 (`creeps-base.js`), así que todavía no salen.

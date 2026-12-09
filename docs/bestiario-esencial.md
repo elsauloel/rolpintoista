@@ -350,6 +350,8 @@ rivales cualquier golpe físico. También no esquiva, pero tampoco se le puede h
 - **Habilidad**: 😴 **Esporas somníferas** (el Polen somnífero: Sueño 2 turnos en el área).
 - **Pasiva nueva: 🍄 Esporas de confusión** (en la Biblioteca, costo 2): cada golpe físico que le pega (no los mágicos), le explotan las esporas
   alrededor: su Efecto especial contra la Res.Mt de **cada rival pegado** (el empate lo resiste); si pierde, **Confusión 1 turno**. ⚙ Automatizado en el mapa.
+  Cómo se resuelve (dueño, 2026-12-09): «le pegan, se resuelve todo el duelo y cuando se termina el duelo se activa la habilidad como si fuera un
+  shockwave, digamos, alrededor»: la onda verdosa sale del hongo y cada rival pegado se resiste en la cascada del área, con una sola tirada del hongo.
 - **Botín**: trofeo **Sombrero de hongo**.
 - **Probado en el mapa** (2026-12-09, «Prueba · General», GM y J1): la Bomba de esporas (tóxico y Veneno), Esporas somníferas (Sueño a los dos del área),
   y J1 le pegó con el cuchillo: la Evasión salió «Planta: no esquiva», le bajó 9 y le explotaron las esporas (11 contra 6): Confusión 1 turno.

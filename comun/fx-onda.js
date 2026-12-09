@@ -53,6 +53,8 @@
       casilla: '220,225,245', casillaBorde: '235,240,255', resiste: '190,220,255', piedras: 0, grietas: false, sacudida: 0, golpe: 'corte', giro: true},   // 🌀 Remolino, Barrido
     grito: {fogonazo: '220,190,240', banda: '90,40,110', banda2: '160,90,190', frente: '150,70,180', brillo: '225,190,245',
       casilla: '150,90,180', casillaBorde: '180,120,210', resiste: '200,180,230', piedras: 0, grietas: false, sacudida: 2, golpe: 'miedo', anillos: 3},   // 😱 Grito espeluznante
+    esporas: {fogonazo: '235,245,200', banda: '150,175,90', banda2: '200,215,140', frente: '185,160,220', brillo: '240,250,215',
+      casilla: '170,190,110', casillaBorde: '200,215,150', resiste: '200,230,190', piedras: 22, soloPolvo: true, grietas: false, sacudida: 0, golpe: 'pajaritos'},   // 🍄 Esporas de confusión (2026-12-09): una nube de polvo verdoso; al que no la resiste, las estrellitas de la confusión
   };
   const sinTildes = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   // La variante de una habilidad por su nombre (o `fxOnda` en la habilidad). null = no lleva la animación.

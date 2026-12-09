@@ -264,14 +264,14 @@ zumba (está en el pool de pasivas: Debuffer, cuerpo a cuerpo, control). Program
 mapa con clics (GM y Jugador 1): uno pegado → −2 PdG; dos → −4; se va uno → −2; se van los dos → sin Zumbido. Le toca también a una invocación rival pegada.
 
 
-## 🕷 Araña tejedora — Rango, nivel 1 (✅ programada, 2026-12-09)
+## 🕷 Araña tejedora — Rango, nivel 1 (✅ aprobada y programada, 2026-12-09)
 
 La vara: el R3 Trabador (Ballesta del baqueano: Tipo 4 + 2, Perfora 1; Chaleco de cuero y Botas de cuero de vaca). Del dueño: «quiero que tenga un
 ataque/habilidad especial a distancia, un chorro de ácido que hace daño especial y rompe armadura, con CD 2. Y que tenga un ataque tipo 4 con sus
 mandíbulas, que envenene. También la tela tendida.» (Se cayó la Tela de araña de la primera propuesta.)
 
 - **Atributos**: Constitución 7 · Fuerza 5 · Agilidad 7 · Destreza 8 · Especial 6. Vida 35. Más Especial que el Trabador (Destreza 11, Especial 2)
-  porque el Chorro de ácido tira PdG especial (propuesta de Claude, a confirmar).
+  porque el Chorro de ácido tira PdG especial (propuesta de Claude; dueño: «me cierra así»).
 - **🕷 Mandíbulas** (cuerpo a cuerpo): Tipo 4, 1 dado + 2, Perfora 1, 25 % de Veneno (2 stacks). **Caparazón quitinoso**: Defensa +3 · Res. crítico Tipo 4 +1.
 - **Débil al fuego** (el estado: el fuego le hace el doble).
 - **Habilidades**: 🧪 **Chorro de ácido** (el Escupitajo ácido con cooldown 2 en vez de 3: su PdG especial contra la Evasión, a su Rango; si pega,

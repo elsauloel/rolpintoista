@@ -425,12 +425,14 @@ function acDevolver(dev){
   acCambiarCreep(dev.creepId, c => {
     if(dev.sp > 0) c.sp = Math.min(CreepCalculo.spMax(c), CreepCalculo.spActual(c) + dev.sp);   // (con la barra llena `sp` no está guardado: spActual)
     if(dev.nitros > 0) c.nitros = num(c.nitros) + dev.nitros;
-    const h = (c.habilidades || []).find(x => x.id === dev.habId);
+    if(dev.hp > 0) c.hp = Math.min(num(c.hpMax) || Infinity, num(c.hp) + dev.hp);   // (el báculo de sangre)
+    if(dev.esp) Object.entries(dev.esp).forEach(([m, ks]) => { const o = {...(c[m] || {})}; Object.entries(ks).forEach(([k, v]) => { if(v === null) delete o[k]; else o[k] = v; }); c[m] = o; });   // el uso, el cooldown y la carga del arma especial
+    const h = dev.habId ? (c.habilidades || []).find(x => x.id === dev.habId) : null;
     if(h) h.cdActual = dev.cd;
     return {ok: true, ataque: CreepAcciones.devolverAtaqueDeHab(c, dev)};   // ⚔ la que cuesta «como un ataque»: deja de contar como el ataque del turno (2026-11-29)
   }).then(r => {
     if(!r) return;
-    const que = [dev.cdTxt, dev.sp > 0 ? `${fmt(dev.sp)} SP` : '', dev.nitros > 0 ? `${fmt(dev.nitros)} No2` : '', r.ataque ? 'el ataque del turno' : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' y $1');
+    const que = [dev.cdTxt, dev.sp > 0 ? `${fmt(dev.sp)} SP` : '', dev.nitros > 0 ? `${fmt(dev.nitros)} No2` : '', dev.hp > 0 ? `${fmt(dev.hp)} de vida` : '', dev.esp && dev.esp.esperaEspecial ? 'el cooldown' : '', r.ataque ? 'el ataque del turno' : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' y $1');
     const txt = `↩ ${dev.creep}: canceló ${dev.habNombre}${que ? ` — se le devolvió ${que}` : ''}`;
     toast(txt);
     try{ mesaLinea(txt, 'recordatorio'); }catch(err){}
@@ -674,9 +676,21 @@ async function acFlashFuera(sc, h){
   toast(`${h.nombre}: ⚡ +${fmt(num(f.bono))} (sumalo a mano a la tirada; dentro del duelo se suma solo) · ${ConfirmarTurno.textoCosto(p)}`);
 }
 // ✨ Un arma especial del creep (2026-10-05): cobra (No2 y espera) y sigue por el camino de sus habilidades (CreepAcciones.terminarHab).
+/* ↩ Cancelar el arma especial devuelve lo cobrado (2026-12-09, dueño, visto con la Luciérnaga: «mirá lo de la devolución»): como una habilidad
+   (`ac.devolucion` + Duelo.pagoHab), más el uso de la varita (el No2 sube con cada uso), su cooldown, la carga y la vida del báculo de sangre. Antes un
+   creep que cancelaba al elegir el objetivo o el área perdía todo; el personaje ya lo recuperaba (comun/ficha-acciones.js). */
+const acEspMapas = ['usosEspecial', 'esperaEspecial', 'cargasEsp'];
+function acEspAntes(c){ return {sp: CreepCalculo.spActual(c), nitros: num(c.nitros), hp: num(c.hp), mapas: Object.fromEntries(acEspMapas.map(m => [m, {...(c[m] || {})}]))}; }
+function acEspCambios(antes, c){   // las claves de los mapas de la varita que cambió, con su valor de antes (undefined = no estaba)
+  const r = {};
+  acEspMapas.forEach(m => { const a = antes.mapas[m], d = c[m] || {}; Object.keys(d).forEach(k => { if(a[k] !== d[k]) (r[m] = r[m] || {})[k] = a[k] === undefined ? null : a[k]; }); });
+  return r;
+}
 function acUsarEspecial(sc, itemId){
   const id = sc.id;
+  let antes = null;
   acCambiar(c => {
+    antes = acEspAntes(c);
     const p = CreepAcciones.usarEspecialCreep(c, itemId, estadosPresetCreep());
     if(!p.error) p.creep = c;
     return p;
@@ -684,6 +698,13 @@ function acUsarEspecial(sc, itemId){
     if(!p) return;   // (un error ya lo avisó acCambiar)
     if(p.aviso) toast(p.aviso);
     const sc2 = Object.assign(p.creep, {id}), h2 = CreepAcciones.habEspecialParaTerminar(sc2, itemId, p.doble);
+    if(antes && h2){
+      const c = p.creep, dev = {creepId: id, habId: '', habNombre: h2.nombre || 'el arma especial', creep: sc.nombre || 'El creep', cd: 0, cdTxt: '',
+        sp: CreepCalculo.modoSP(c) ? Math.max(0, antes.sp - CreepCalculo.spActual(c)) : 0, nitros: Math.max(0, antes.nitros - num(c.nitros)),
+        hp: Math.max(0, antes.hp - num(c.hp)), esp: acEspCambios(antes, c)};
+      ac.devolucion = dev;
+      if(typeof Duelo !== 'undefined' && Duelo.pagoHab) Duelo.pagoHab(id, {habId: '', nombre: dev.habNombre, no2: dev.nitros, sp: dev.sp, hp: dev.hp, cd: -1});
+    }
     (p.avisosOrbe || []).forEach(a => acMesaHabilidad(sc2, {nombre: a.split(':')[0]}, a.split(': ').slice(1).join(': ')));
     (p.custodio || []).forEach(c => orbeCustodioMapa({fichaId: id, tipo: 'creep', n: c.n, orbe: c.orbe, quien: sc2.nombre}));   // js/26
     if(h2) CreepAcciones.terminarHab(sc2, h2, p, acHabUi());

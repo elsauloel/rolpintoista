@@ -235,5 +235,21 @@ Lo que se repite: las bestias **pegan menos seguido** (PdG −1 a −2 en seis d
 menos Defensa** (el pelaje da menos que la cota o el peto, y no hay escudo ni anillo). A cambio traen pasivas propias y, en varias, más vida o
 Evasión. Botín: el humanoide deja su equipo; la bestia, solo un trofeo de 15 o 20.
 
+### ⚖ Equipo emparejado (✅ aplicado, 2026-12-09)
+
+Dueño: «el valor absoluto del equipo de los humanoides en cuanto a efecto termina siendo mejor que la de las bestias y tendrían que ser más o
+menos equivalentes». Al humanoide le sumaban los efectos al golpear de sus armas y las piezas extra (escudo, botas, guantes, anillo). Cambios:
+
+- 🐗 Jabalí: Cuero y cerdas, Defensa +4 (antes +3).
+- 🐜 Hormiga soldado: Mandíbulas con Rompe armadura 50 %.
+- 🐻 Oso pardo joven: Garras Tipo 8 + 1 con Derribar 33 %; Pelaje grueso, Defensa +5 y Defensa especial +2.
+- 🌿 Musgo carnívoro: Zarcillos Tipo 8 (antes 6) con Derribar 25 % (te enredan los pies).
+- 🦌 Ciervo astado: Astas con Derribar 50 % (además de Perfora 2).
+- 🐺 Lobo gris: Colmillos Tipo 6 + 2 con Sangrado 25 %; Pelaje gris, Defensa +2, Defensa especial +1, Evasión +1.
+- 🦉 Búho cazador: Garras con Sangrado 25 %; Plumaje, Defensa +2 y PdG +1 (vista nocturna).
+
+Las fichas de arriba de cada bestia muestran los números de antes de este ajuste; los que valen son estos. Queda por ver si conviene subir los
+trofeos, ya que el humanoide deja todo su equipo y la bestia solo el trofeo.
+
 **Pendiente**: ¿las bestias del bestiario entran también en el «🎲 Creep al azar» del Summoner? Hoy la ficha carga solo el pool de campaña
 (`creeps-base.js`), así que todavía no salen.

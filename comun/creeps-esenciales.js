@@ -810,15 +810,15 @@
     arma: {nombre: 'Colmillos', tipoDado: 8, peso: 1,
       efectosGolpe: [{nombre: 'Sangrado', caras: 6, exitos: 3, dado: '', detalle: '50 % de dejar Sangrado 2 turnos (con crítico, permanente).'}],
       detalle: 'Tipo 8 · 1 dado · Sangrado 50 % (4–6 en d6)'},
-    armadura: {nombre: 'Cuero y cerdas', mods: [{stat: 'def', val: 3}, {stat: 'armadmg', val: 1}, {stat: 'tipo1', val: 1}],
-      detalle: 'Defensa +3 · Defensa especial +1 · Res. crítico Tipo 4 +1.'},
+    armadura: {nombre: 'Cuero y cerdas', mods: [{stat: 'def', val: 4}, {stat: 'armadmg', val: 1}, {stat: 'tipo1', val: 1}],
+      detalle: 'Defensa +4 · Defensa especial +1 · Res. crítico Tipo 4 +1.'},
     pasivas: ['Cuero duro'], habilidades: ['Embestida', 'Colmillazo'],
     trofeo: {nombre: 'Colmillo de jabalí', precio: 15},
     estrategia: 'Warrior. Toma carrera y embiste: cuanto más lejos arranca, más fuerte pega y puede tumbar. Su punto débil: la magia y los lugares cerrados (sin carrera no hay embestida).'});
 
   // 🐜 Hormiga soldado (aprobada por el dueño el 2026-12-09). Rehecha desde la del pool de campaña («Cerrar filas» → Táctica de enjambre, que es automática).
   bestia({linea: 'B-BOS-W2', zona: 'bosque', nombre: 'Hormiga soldado', rol: 'warrior', rolTxt: 'melee', nivel: 1, atrib: [7, 9, 7, 6, 4],   // Con Fue Agi Des Esp
-    arma: {nombre: 'Mandíbulas', tipoDado: 8, peso: 1, detalle: 'Tipo 8 · 1 dado'},
+    arma: {nombre: 'Mandíbulas', tipoDado: 8, peso: 1, efectosGolpe: [{nombre: 'Rompe armadura', caras: 6, exitos: 3, dado: '', detalle: '50 % de dejar 1 stack de Armadura rota.'}], detalle: 'Tipo 8 · 1 dado · Rompe armadura 50 %'},
     armadura: {nombre: 'Caparazón', mods: [{stat: 'def', val: 3}, {stat: 'tipo1', val: 1}],
       detalle: 'Defensa +3 · Res. crítico Tipo 4 +1 (sin Defensa especial: la magia le pega de lleno).'},
     pasivas: ['Táctica de enjambre'], habilidades: ['Todas a una', 'Cortar la coraza'],
@@ -839,9 +839,9 @@
     return h;
   };
   bestia({linea: 'B-BOS-T1', zona: 'bosque', nombre: 'Oso pardo joven', rol: 'tanque', rolTxt: 'tanque', nivel: 1, atrib: [12, 7, 5, 5, 4],   // Con Fue Agi Des Esp
-    arma: {nombre: 'Garras', tipoDado: 8, peso: 1, detalle: 'Tipo 8 · 1 dado'},
-    armadura: {nombre: 'Pelaje grueso', mods: [{stat: 'def', val: 4}, {stat: 'armadmg', val: 1}, {stat: 'tipo1', val: 2}],
-      detalle: 'Defensa +4 · Defensa especial +1 · Res. crítico Tipo 4 +2.'},
+    arma: {nombre: 'Garras', tipoDado: 8, peso: 1, fijo: 1, efectosGolpe: [{nombre: 'Derribar', caras: 3, exitos: 1, dado: '', detalle: '33 % de derribar al golpeado (cae al suelo).'}], detalle: 'Tipo 8 · 1 dado + 1 · Derribar 33 %'},
+    armadura: {nombre: 'Pelaje grueso', mods: [{stat: 'def', val: 5}, {stat: 'armadmg', val: 2}, {stat: 'tipo1', val: 2}],
+      detalle: 'Defensa +5 · Defensa especial +2 · Res. crítico Tipo 4 +2.'},
     pasivas: ['Cuero duro'], habilidades: ['Rugido', 'Zarpazo erguido'], ajustar: {'Zarpazo erguido': zarpazoQueSienta},
     trofeo: {nombre: 'Garra de oso', precio: 20},
     estrategia: 'Tanque. Ruge para que lo ataquen a él y aguanta; cuando alguien se queda pegado, se para en dos patas y le cae encima: lo deja sentado. Su punto débil: lo que pega a distancia (es lento) y la magia.'});
@@ -849,7 +849,7 @@
   // 🌿 Musgo carnívoro (aprobado por el dueño el 2026-12-09: se mueve —no es Planta—; los zarcillos «tengan 3 de alcance, como que arroja unas lianas…
   // el arrastrar»; la Fotosíntesis «que se cure 10 y se saca un estado malo. Cooldown 4»; «es débil al fuego, definitivamente»). La vara: el T1 Escudero.
   bestia({linea: 'B-BOS-T2', zona: 'bosque', nombre: 'Musgo carnívoro', rol: 'tanque', rolTxt: 'tanque', nivel: 1, atrib: [12, 8, 4, 5, 4], tipo: 'planta',   // Con Fue Agi Des Esp
-    arma: {nombre: 'Zarcillos', tipoDado: 6, peso: 1, detalle: 'Tipo 6 · 1 dado'},
+    arma: {nombre: 'Zarcillos', tipoDado: 8, peso: 1, efectosGolpe: [{nombre: 'Derribar', caras: 4, exitos: 1, dado: '', detalle: '25 % de derribar al golpeado (cae al suelo).'}], detalle: 'Tipo 8 · 1 dado · Derribar 25 % (te enredan los pies)'},
     armadura: {nombre: 'Alfombra de musgo', mods: [{stat: 'def', val: 3}, {stat: 'armadmg', val: 2}], detalle: 'Defensa +3 · Defensa especial +2.'},
     estados: [{nombre: 'Débil al fuego', polaridad: 'otro', permanente: true, turnos: 0, activo: true, stacks: 1, natural: true, debilElem: 'fuego',
       detalle: 'Es una planta: el fuego le hace el doble de daño. ⚙ Automatizado.'}],
@@ -860,7 +860,7 @@
   // 🦌 Ciervo astado (aprobado por el dueño el 2026-12-09: «las astas deberían ser tipo 4 peso 1 y deben perforar armadura… bajarle 1 constitución y
   // subirle 1 destreza»). La vara: el H1 Embestidor. Perfora 2, como la Daga.
   bestia({linea: 'B-BOS-H1', zona: 'bosque', nombre: 'Ciervo astado', rol: 'hibrido', rolTxt: 'melee', nivel: 1, atrib: [8, 7, 9, 7, 2],   // Con Fue Agi Des Esp
-    arma: {nombre: 'Astas', tipoDado: 4, peso: 1, perfora: 2, detalle: 'Tipo 4 · 1 dado · Perfora 2'},
+    arma: {nombre: 'Astas', tipoDado: 4, peso: 1, perfora: 2, efectosGolpe: [{nombre: 'Derribar', caras: 6, exitos: 3, dado: '', detalle: '50 % de derribar al golpeado (cae al suelo).'}], detalle: 'Tipo 4 · 1 dado · Perfora 2 · Derribar 50 %'},
     armadura: {nombre: 'Pelaje de ciervo', mods: [{stat: 'def', val: 2}, {stat: 'tipo1', val: 1}], detalle: 'Defensa +2 · Res. crítico Tipo 4 +1.'},
     habilidades: ['Cornada', 'Brinco'],
     trofeo: {nombre: 'Asta de ciervo', precio: 20},
@@ -869,17 +869,19 @@
   // 🐺 Lobo gris (aprobado por el dueño el 2026-12-09: «está bien la jauría, pero que no solamente otros lobos le den el bono, sino que cualquier aliado»
   // —ya es así: Jauría cuenta a cualquier aliado pegado al objetivo—; «le bajaría un punto de agilidad, le subiría un punto de fuerza»). La vara: el L1 Sangrador.
   bestia({linea: 'B-BOS-L1', zona: 'bosque', nombre: 'Lobo gris', rol: 'liviano', rolTxt: 'asalto', nivel: 1, atrib: [7, 7, 9, 7, 3],   // Con Fue Agi Des Esp
-    arma: {nombre: 'Colmillos', tipoDado: 6, peso: 1, detalle: 'Tipo 6 · 1 dado'},
-    armadura: {nombre: 'Pelaje gris', mods: [{stat: 'def', val: 1}, {stat: 'tipo1', val: 1}], detalle: 'Defensa +1 · Res. crítico Tipo 4 +1.'},
+    arma: {nombre: 'Colmillos', tipoDado: 6, peso: 1, fijo: 2, efectosGolpe: [{nombre: 'Sangrado', caras: 4, exitos: 1, dado: '', detalle: '25 % de dejar Sangrado 2 turnos (con crítico, permanente).'}], detalle: 'Tipo 6 · 1 dado + 2 · Sangrado 25 %'},
+    armadura: {nombre: 'Pelaje gris', mods: [{stat: 'def', val: 2}, {stat: 'armadmg', val: 1}, {stat: 'eva', val: 1}, {stat: 'tipo1', val: 1}], detalle: 'Defensa +2 · Defensa especial +1 · Evasión +1 · Res. crítico Tipo 4 +1.'},
     habilidades: ['Jauría', 'Tarascón al tobillo'],
     trofeo: {nombre: 'Colmillo de lobo gris', precio: 15},
     estrategia: 'Liviano. Caza en manada: uno muerde el tobillo para que no escape y los demás —lobos o cualquier aliado— se le tiran encima. Solo es poca cosa. Su punto débil: aguanta poco y, sin compañía, pierde la gracia.'});
 
+  // ⚖ Equipo natural emparejado con el de su humanoide esencial (dueño, 2026-12-09: «el valor absoluto del equipo de los humanoides… tendrían que ser
+  // más o menos equivalentes»): efectos al golpear y Defensa como el de su línea (docs/bestiario-esencial.md, «Comparación»).
   // 🦉 Búho cazador (2026-12-09): Liviano del bosque, de noche. Vuela; con Silencio nocturno se esconde y con Paso ligero (dueño: «que se pueda
   // acercar por atrás sin ser detectado, aunque no esté en sigilo») llega a la espalda para la Picada silenciosa; la Pasada rasante pega y se va.
   bestia({linea: 'B-BOS-L2', zona: 'bosque', nombre: 'Búho cazador', rol: 'liviano', rolTxt: 'asalto', nivel: 1, atrib: [6, 5, 10, 9, 3],   // Con Fue Agi Des Esp
-    arma: {nombre: 'Garras', tipoDado: 6, peso: 1, detalle: 'Tipo 6 · 1 dado'},
-    armadura: {nombre: 'Plumaje', mods: [{stat: 'def', val: 1}], detalle: 'Defensa +1.'},
+    arma: {nombre: 'Garras', tipoDado: 6, peso: 1, efectosGolpe: [{nombre: 'Sangrado', caras: 4, exitos: 1, dado: '', detalle: '25 % de dejar Sangrado 2 turnos (con crítico, permanente).'}], detalle: 'Tipo 6 · 1 dado · Sangrado 25 %'},
+    armadura: {nombre: 'Plumaje', mods: [{stat: 'def', val: 2}, {stat: 'pdg', val: 1}], detalle: 'Defensa +2 · PdG +1 (vista nocturna).'},
     pasivas: ['Vuela', 'Paso ligero'], habilidades: ['Silencio nocturno', 'Picada silenciosa', 'Pasada rasante'],
     trofeo: {nombre: 'Pluma de búho', precio: 15},
     estrategia: 'Liviano. Caza de noche: se esconde en las ramas, baja sin hacer ruido por la espalda y clava las garras; si se complica, pasa rasante y vuelve a subir. Vuela: no lo tiran al piso ni lo dejan rengo. Su punto débil: aguanta muy poco si lo agarran.'});

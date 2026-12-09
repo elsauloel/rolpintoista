@@ -137,7 +137,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261209bestiario"></script>
 <script src="skills-creep-base.js?v=20261209buho"></script>
-<script src="creeps-esenciales.js?v=20261209buho"></script>
+<script src="creeps-esenciales.js?v=20261209equipo"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261205dado"></script>
 <script src="editar-item.js"></script>
@@ -10281,7 +10281,7 @@ prueba('🐗 Bestiario esencial (2026-12-08): el Jabalí — 33 puntos, arma y a
     d.equipo[0].tipoDado, d.equipo[0].efectosGolpe[0].nombre, CreepCalculo.modTotal(d, 'def'), d.pasivas.map(p => p.nombre).join(),
     d.habilidades.map(h => h.nombre + '<' + h.nombreOriginal + ':' + h.cd).join(), !!d.habilidades[0].embestida || !!(d.habilidades[0].ataque || {}).embestida || JSON.stringify(d.habilidades[0]).includes('cargaDerriba'),
     d.oroBase, d.cinturon.length, tr && tr.nombre, tr && tr.precioCompra, b.etiquetas.includes('bestiario') && b.etiquetas.includes('bosque'), d.modoSP === true, n.hpMax],
-    [0, '8,9,7,5,4', 40, 'Colmillos*,Cuero y cerdas*', 8, 'Sangrado', 3, 'Cuero duro', 'Embestida<Carga que derriba:2,Colmillazo<Pegar fuerte:2', true,
+    [0, '8,9,7,5,4', 40, 'Colmillos*,Cuero y cerdas*', 8, 'Sangrado', 4, 'Cuero duro', 'Embestida<Carga que derriba:2,Colmillazo<Pegar fuerte:2', true,
       0, 0, 'Colmillo de jabalí', 15, true, false, 40]);
 });
 prueba('🐜 Bestiario esencial (2026-12-09): la Hormiga soldado — 33 puntos, Mandíbulas T8, Caparazón sin Def.Esp, Táctica de enjambre, Todas a una y Cortar la coraza (cd 3)', () => {
@@ -10300,7 +10300,7 @@ prueba('🐻 Bestiario esencial (2026-12-09): el Oso pardo joven — 33 puntos, 
   igual([CREEPS_ESENCIALES_FALTAN.length, [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax, d.equipo.map(i => i.nombre + (i.natural ? '*' : '')).join(),
     CreepCalculo.modTotal(d, 'def'), CreepCalculo.modTotal(d, 'armadmg'), d.pasivas.map(p => p.nombre).join(), d.habilidades.map(h => h.nombre + ':' + h.cd).join(),
     z.golpeAnunciado.duelo.efectos.map(e => e.nombre).join(), /Sentado/.test(z.detalle) && !/empuja/.test(z.detalle), /empuja/.test(JSON.stringify(otro)), CreepCalculo.trofeo(d).nombre],
-    [0, '12,7,5,5,4', 60, 'Garras*,Pelaje grueso*', 4, 1, 'Cuero duro', 'Rugido:2,Zarpazo erguido:3', 'Sentado', true, true, 'Garra de oso']);
+    [0, '12,7,5,5,4', 60, 'Garras*,Pelaje grueso*', 5, 2, 'Cuero duro', 'Rugido:2,Zarpazo erguido:3', 'Sentado', true, true, 'Garra de oso']);
 });
 prueba('🌿 Bestiario esencial (2026-12-09): el Musgo carnívoro — 33 puntos, se mueve, Débil al fuego (×2, también publicado), Lianas (Arrastrar a 3), Abrazo de zarcillos, Fotosíntesis voraz (cura 10, cooldown 4, sin «una vez»)', () => {
   const b = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Musgo carnívoro' && c.nivel === 1), d = b.datos;
@@ -10339,7 +10339,7 @@ prueba('🐺 Bestiario esencial (2026-12-09): el Lobo gris — 33 puntos (Fue 7,
   const b = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Lobo gris' && c.nivel === 1), d = b.datos;
   igual([CREEPS_ESENCIALES_FALTAN.length, [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax, d.equipo.map(i => i.nombre + ':' + (i.tipoDado || '')).join(), CreepCalculo.modTotal(d, 'def'),
     d.habilidades.map(h => h.nombre + ':' + h.cd).join(), !!d.habilidades[0].duelo.manada, CreepCalculo.trofeo(d).nombre],
-    [0, '7,7,9,7,3', 35, 'Colmillos:6,Pelaje gris:', 1, 'Jauría:3,Tarascón al tobillo:3', true, 'Colmillo de lobo gris']);
+    [0, '7,7,9,7,3', 35, 'Colmillos:6,Pelaje gris:', 2, 'Jauría:3,Tarascón al tobillo:3', true, 'Colmillo de lobo gris']);
 });
 prueba('🦉 Bestiario esencial (2026-12-09): el Búho cazador — 33 puntos (Agi 10, Des 9), Vuela y Paso ligero, Silencio nocturno (entra en Sigilo), Picada silenciosa y Pasada rasante', () => {
   const b = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Búho cazador' && c.nivel === 1), d = b.datos, h = n => d.habilidades.find(x => x.nombre === n);
@@ -10347,7 +10347,14 @@ prueba('🦉 Bestiario esencial (2026-12-09): el Búho cazador — 33 puntos (Ag
   igual([CREEPS_ESENCIALES_FALTAN.length, [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax, d.equipo.map(i => i.nombre + ':' + (i.tipoDado || '')).join(), CreepCalculo.modTotal(d, 'def'),
     d.pasivas.map(p => p.nombre).join(), d.habilidades.map(x => x.nombre + ':' + x.cd).join(), h('Silencio nocturno').efectoNombre, h('Picada silenciosa').nombreOriginal,
     h('Pasada rasante').nombreOriginal, ['Silencio nocturno', 'Picada silenciosa', 'Pasada rasante'].map(n => pool(n).etiquetas.includes('bestiario')).join(), CreepCalculo.trofeo(d).nombre],
-    [0, '6,5,10,9,3', 30, 'Garras:6,Plumaje:', 1, 'Vuela,Paso ligero', 'Silencio nocturno:3,Picada silenciosa:3,Pasada rasante:3', 'Sigilo', 'Mordida a traición', 'Hit and run', 'true,true,true', 'Pluma de búho']);
+    [0, '6,5,10,9,3', 30, 'Garras:6,Plumaje:', 2, 'Vuela,Paso ligero', 'Silencio nocturno:3,Picada silenciosa:3,Pasada rasante:3', 'Sigilo', 'Mordida a traición', 'Hit and run', 'true,true,true', 'Pluma de búho']);
+});
+prueba('⚖ Bestiario esencial (2026-12-09): el equipo natural, emparejado con el de su humanoide — efectos al golpear, daño fijo y Defensa', () => {
+  const d = n => CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === n && c.nivel === 1).datos;
+  const arma = n => { const a = d(n).equipo[0]; return [a.tipoDado, a.danoFijo, (a.efectosGolpe || []).map(e => e.nombre + ' ' + e.exitos + '/' + e.caras).join()].join(':'); };
+  igual(['Hormiga soldado', 'Oso pardo joven', 'Musgo carnívoro', 'Ciervo astado', 'Lobo gris', 'Búho cazador'].map(arma),
+    ['8:0:Rompe armadura 3/6', '8:1:Derribar 1/3', '8:0:Derribar 1/4', '4:0:Derribar 3/6', '6:2:Sangrado 1/4', '6:0:Sangrado 1/4']);
+  igual([CreepCalculo.armadmgEfectiva(d('Oso pardo joven')), CreepCalculo.armadmgEfectiva(d('Lobo gris')), CreepCalculo.statValor(d('Búho cazador'), 'pdg'), CreepCalculo.statValor(d('Lobo gris'), 'eva')], [2, 1, 10, 10]);
 });
 prueba('⭐ Pool esencial, niveles 2 a 5 (2026-11-06): W1 Hachero 2–5 y T1 Escudero 2–3, con sus pasivas y la vida del equipo; los números del diseño', () => {
   const C = CreepCalculo, d = (n, nv) => CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === n && c.nivel === nv).datos;

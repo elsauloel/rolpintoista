@@ -54,12 +54,12 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 
 ## 🧭 Seguimiento (work in progress del bestiario)
 
-> ▶ **Retomado el 2026-12-09** (dueño). Hechos la 🐜 Hormiga soldado, el 🐻 Oso pardo joven, el 🌿 Musgo carnívoro, el 🦌 Ciervo astado, el 🐺 Lobo gris, el 🦉 Búho cazador, el 🐝 Avispón (con la pasiva nueva Zumbido), la 🕷 Araña tejedora la ✨ Luciérnaga chispeante y la 🐝 Abeja obrera. Siguen la 🐍 Víbora, el 🍄 Hongo y el 🧚 Duende (Debuffers).
+> ▶ **Retomado el 2026-12-09** (dueño). Hechos la 🐜 Hormiga soldado, el 🐻 Oso pardo joven, el 🌿 Musgo carnívoro, el 🦌 Ciervo astado, el 🐺 Lobo gris, el 🦉 Búho cazador, el 🐝 Avispón (con la pasiva nueva Zumbido), la 🕷 Araña tejedora la ✨ Luciérnaga chispeante, la 🐝 Abeja obrera y la 🐍 Yarará. Siguen el 🍄 Hongo y el 🧚 Duende (Debuffers).
 > **Al terminar el Bosque, las 🕳 Cuevas** (dueño, 2026-12-09: «después que terminemos el Bosque encaremos las Cuevas»).
 
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
-| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 11 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera) | 6 |
+| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 12 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará) | 6 |
 | 2 | 🕳 Cuevas | — | — | — |
 | 3 | ⛰ Montañas | — | — | — |
 | 4 | 🏛 Templos y ruinas | — | — | — |
@@ -86,7 +86,7 @@ Nivel 1. ♻ = ya existe en el pool de campaña (se audita y se pasa); ✦ = nue
 | Rango | 🕷 Araña tejedora ✦ ✅ | arácnido | mandíbulas con veneno, chorro de ácido que rompe armadura, tela tendida |
 | Mago | ✨ Luciérnaga chispeante ♻ ✅ | insecto | arma natural: la Varita del destello; Fogonazo que ciega, Chispazo que paraliza; vuela |
 | Support | 🐝 Abeja obrera ♻ ✅ | insecto | arma natural: la Varita de cura (Gota de miel); Zumbido de la colmena que anima, Feromona de alarma que marca; vuela |
-| Debuffer | 🐍 Víbora del helecho ✦ | reptil | mordida venenosa |
+| Debuffer | 🐍 Yarará ✦ ✅ | reptil | mordida venenosa (Veneno 50 %), Mordida al tobillo que deja rengo, se esconde entre la hojarasca |
 | Debuffer | 🍄 Hongo de esporas ✦ | hongo | esporas que adormecen |
 | Debuffer | 🧚 Duende ladrón ♻ | feérico | roba y se escapa |
 
@@ -320,6 +320,22 @@ Jalea real, el Bálsamo): «le cambiaría el skill o el ataque para que no hagan
   (¡A la carga! 2 turnos al Sanador aliado a 2 casillas) y la Gota de miel (le curó 5 al Sanador).
 - **Estrategia**: «Support. Se queda atrás, volando: le tira miel al herido, con el zumbido hace pegar más a los suyos y con la feromona les marca a
   quién pegarle. Vuela: no la tiran al piso ni la dejan renga. Su punto débil: el fuego y lo poco que aguanta si la alcanzan.»
+
+## 🐍 Yarará — Debuffer, nivel 1 (✅ aprobada y programada, 2026-12-09)
+
+La vara: el D2 Tóxico. Del dueño: «arranquemos pero llamémosla yarará» (era la Víbora del helecho); sobre la primera propuesta (Especial 9, con la
+Maldición de la sequía): «tiene muchísimo especial, ¿y para qué lo usa? Si el principal daño lo va a hacer con los dientes»; «mordida al tobillo para
+la yarará». **Criterio**: el atributo principal de una bestia es el que usan su arma y sus habilidades; no se le deja Especial alto si no tiene en
+qué gastarlo.
+
+- **Atributos**: Constitución 8 · Fuerza 4 · Agilidad 8 · Destreza 10 · Especial 3 (sin SP: turnos de espera). Vida 40.
+- **🐍 Colmillos de yarará**: Tipo 4, 1 dado + 1, Perfora 1, 50 % de Veneno (2 stacks). **Escamas de yarará**: Defensa +2 · Defensa especial +1 · Res. tóxico +1.
+- **Habilidades**: 🦵 **Mordida al tobillo** (el Tarascón al tobillo: un ataque con los colmillos; si pega, Rengo 2 turnos) · 🍂 **Entre la hojarasca**
+  (el Silencio nocturno del Búho: Sigilo hasta que ataque o la descubran).
+- **Botín**: trofeo **Colmillo de yarará** (el precio, el automático).
+- **Probada en el mapa** (2026-12-09, «Prueba · General», GM y J1): los Colmillos, la Mordida al tobillo (crítico ×3, 21 de daño y Rengo) y Entre la hojarasca (Sigilo).
+- **Estrategia**: «Debuffer. Espera escondida entre las hojas y muerde: el veneno se va sumando y, con la mordida al tobillo, el rival queda rengo y no
+  se le escapa. Su punto débil: aguanta poco si la agarran a golpes.»
 
 ## ⚖ Comparación con los humanoides esenciales del mismo rol y nivel (2026-12-09)
 

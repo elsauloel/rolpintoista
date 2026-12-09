@@ -35,7 +35,7 @@ async function curaPulso(titulo, quien, formula, lista, nro, total, mas){   // `
   curaBurbujas(lista);   // 🫧 las burbujitas sobre cada uno que cura (abajo)
   const curados = [];
   for(const [, t] of lista){
-    try{ const res = await dueloCurar(t, r.total + Math.max(0, num(mas))); if(res && !res.caido && res.nuevo > res.previo) curados.push(`${t.oculto ? 'alguien' : nombreDe(t)} +${res.nuevo - res.previo}`); }
+    try{ const res = await dueloCurar(t, r.total + Math.max(0, num(mas))); if(res && !res.caido && res.nuevo > res.previo) curados.push(`${t.oculto ? 'alguien' : nombreDe(t)} +${res.nuevo - res.previo}`); else if(res && res.seca) curados.push(`${t.oculto ? 'alguien' : nombreDe(t)} −${res.previo - res.nuevo} (🏜 Sequía)`); }
     catch(err){ console.error('No se pudo curar:', err); }
   }
   const txt = `💚 ${titulo} (${nro}/${total}): ${r.total + Math.max(0, num(mas))} de vida${num(mas) > 0 ? ` (${r.total} + ${num(mas)} de Manos de curandero)` : ''}${curados.length ? ' → ' + curados.join(', ') : ' (no había aliados heridos adentro)'}`;

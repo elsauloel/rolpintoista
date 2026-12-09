@@ -296,6 +296,11 @@
   su Rango; si gana, el estado nuevo **Sequía** 3 turnos (`Combatiente.sequia`): al empezar el turno no recupera la vida de sus pasivas ni la de su equipo, ni
   su SP Regen (personaje, invocación y creep, también en modo SP); la Regeneración que le da otro, una cura o una zona entran igual. 2 No2 y 3 SP, o cooldown
   3 (como la Maldición de la coraza). **Para probar.**
+  **🏜 Rehecha el 2026-12-09** (dueño: «como maldición en sí es medio floja, que es prácticamente como dejar una herida maldita»; «que durante dos
+  turnos, toda curación y regeneración sea negativa»): **Sequía 2 turnos**: toda cura y regeneración, propia o de otro (pociones, habilidades, la
+  Regeneración de un aliado, zonas, pasivas, equipo), le **saca** esa vida en lugar de dársela, sin bajar de 0 (`Combatiente.curaQueEntra` negativo,
+  `sequiaTxt`), y el SP que recuperaría al empezar el turno lo pierde. No está en el pool de clase de los jugadores; la tiene el D2 Tóxico (nv3–5).
+  Probada en el mapa: la Gota de miel de la Abeja obrera a un Sanador con Sequía le sacó 4 (23 → 19).
 
 - ✅ **Ojo certero** (Support, 2026-10-24, dueño: «+2 al crítico potente, +2 al crítico frecuente durante 2 turnos; hacer el conteo de turnos de manera tal
   que el personaje afectado por el skill inicie y termine 2 turnos completos con ese efecto»): a él o a un aliado en su Rango, sin tirada; el estado nuevo **Ojo

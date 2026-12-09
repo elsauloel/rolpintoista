@@ -349,7 +349,7 @@ const CreepAcciones = (() => {
     const entra = Combatiente.curaQueEntra(antes, m, recibe.estados);
     recibe.hp = Math.min(num(recibe.hpMax) > 0 ? num(recibe.hpMax) : antes + entra, antes + entra);
     const recibio = recibe.hp - antes;
-    return {recibio, robo: null, txt: recibio > 0 ? '' : antes <= 0 ? 'está caído: no se levanta' : `🌑 ${Combatiente.SIN_CURA_TXT}`};
+    return {recibio, robo: null, txt: recibio > 0 ? '' : recibio < 0 ? Combatiente.sequiaTxt(recibio) : antes <= 0 ? 'está caído: no se levanta' : `🌑 ${Combatiente.SIN_CURA_TXT}`};
   }
   async function preguntarPocionSp(sc, it){
     const p = spDeConsumible(sc, it);
@@ -399,7 +399,7 @@ const CreepAcciones = (() => {
       const entra = Combatiente.curaQueEntra(antes, num(it.curahp) + boticario, sc.estados);
       const robo = Combatiente.curaRobada(antes, num(it.curahp) + boticario, sc.estados);   // 🪱 la Sanguijuela se la lleva (2026-11-03)
       sc.hp = Math.max(0, Math.min(tope, antes + entra));   // 🌑 con una herida que no deja curarse, la cura no entra
-      partes.push(robo ? (typeof EstadosAplicar !== 'undefined' && EstadosAplicar.curaRobadaEnviar ? EstadosAplicar.curaRobadaEnviar(robo, sc.nombre) : Combatiente.curaRobadaTxt(robo, sc.nombre)) : num(it.curahp) > 0 && !entra ? `❌ ${antes > 0 ? 'no se cura (Herida sombría)' : 'está caído: una cura no lo levanta'}` : `${num(it.curahp) >= 0 ? '+' : ''}${fmt(num(it.curahp) + boticario)} HP`);
+      partes.push(robo ? (typeof EstadosAplicar !== 'undefined' && EstadosAplicar.curaRobadaEnviar ? EstadosAplicar.curaRobadaEnviar(robo, sc.nombre) : Combatiente.curaRobadaTxt(robo, sc.nombre)) : num(it.curahp) > 0 && entra < 0 ? Combatiente.sequiaTxt(entra) : num(it.curahp) > 0 && !entra ? `❌ ${antes > 0 ? 'no se cura (Herida sombría)' : 'está caído: una cura no lo levanta'}` : `${num(it.curahp) >= 0 ? '+' : ''}${fmt(num(it.curahp) + boticario)} HP`);
     }
     let spTxt = '';   // 💧 la poción de SP (2026-11-03)
     const spc = spDeConsumible(sc, it);
@@ -750,19 +750,20 @@ const CreepAcciones = (() => {
     const rg = Math.max(0, Math.floor(num(C().modTotal(sc, 'hpregen'))));   // Regeneración de vida del equipo (2026-10-07)
     const rp = Math.max(0, Math.floor(num(C().regenPasivas(sc))));   // sus pasivas (2026-10-15)
     const seca = Combatiente.sequia(sc.estados);   // 🏜 la Sequía corta la regeneración propia, de vida y de SP (2026-10-24)
-    if(seca){ if(rg + rp > 0 && num(sc.hp) > 0) rep.push(`🏜 Sequía: no recupera ${rg + rp} de vida propia`); }
+    if(seca){ if(rg + rp > 0 && num(sc.hp) > 0){ d.hp -= rg + rp; rep.push(`🏜 Sequía: su regeneración le saca ${rg + rp} de vida`); } }   // (2026-12-09: negativa)
     else{
       if(rg > 0 && num(sc.hp) > 0){ d.hp += rg; rep.push(`Regeneración de vida: +${rg} HP`); }
       if(rp > 0 && num(sc.hp) > 0){ d.hp += rp; rep.push(`Pasivas: +${rp} HP`); }
     }
     const dh = Combatiente.curaQueEntra(sc.hp, d.hp, sc.estados);
+    if(dh < 0 && d.hp > 0) rep.push(Combatiente.sequiaTxt(dh));
     const robo = Combatiente.curaRobada(sc.hp, d.hp, sc.estados);   // 🪱 la Sanguijuela se la lleva (2026-11-03)
     if(robo) rep.push((typeof EstadosAplicar !== 'undefined' && EstadosAplicar.curaRobadaEnviar ? EstadosAplicar.curaRobadaEnviar(robo, sc.nombre) : Combatiente.curaRobadaTxt(robo, sc.nombre)));
     else if(d.hp > 0 && !dh) rep.push(num(sc.hp) > 0 ? `🌑 ${Combatiente.SIN_CURA_TXT}` : 'Caído: la cura de este turno no lo levanta');
     if(dh){ const antes = num(sc.hp); sc.hp = Math.max(0, Math.min(num(sc.hpMax), antes + dh)); rep.push(`HP total: ${antes} → ${sc.hp}`); }
     if(fenixCreep(sc)){ rep.push(`🔥 Llama de Fénix: revive con ${sc.hp} HP y queda Titilando`); const vta = Combatiente.vueltaTomar(sc); if(vta && vta.sacados.length) rep.push(Combatiente.vueltaTxt(sc.nombre, vta.sacados)); }
     sc.nitros = Combatiente.recargarNo2(C().nitrosMax(sc), sc.nitros, sc.estados);
-    if(C().modoSP(sc) && seca){ if(C().spActual(sc) < C().spMax(sc)) rep.push(`🏜 Sequía: no recupera SP`); }
+    if(C().modoSP(sc) && seca){ const a = C().spActual(sc), b = Math.max(0, a - C().spRegen(sc)); if(b !== a){ sc.sp = b; rep.push(`🏜 Sequía: pierde SP (${fmt(a)} → ${fmt(b)})`); } }   // (2026-12-09)
     else if(C().modoSP(sc)){   // 💧 recarga su SP (mínimo 1 por turno)
       const a = C().spActual(sc), b = Math.min(C().spMax(sc), a + C().spRegen(sc));
       if(b !== a) rep.push(`SP: ${fmt(a)} → ${fmt(b)}`);

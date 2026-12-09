@@ -25,7 +25,11 @@ const FichaMantenimiento = (() => {
   // SP Regen: lo que recupera (sin pasar del máximo). Por defecto la mitad del Especial, más lo que sumen habilidades, equipo o estados.
   function regenerarSp(S, c, rep){
     const spRegen = Math.max(0, Number.isNaN(c.final.spregen) ? 0 : Math.floor(c.final.spregen));
-    if(spRegen > 0 && num(S.spGastado) > 0 && Combatiente.sequia(S.efectos)){ rep.push(`🏜 Sequía: no recupera SP (su SP Regen de ${fmt(spRegen)})`); return {spRegen, spRecuperado: 0}; }   // (2026-10-24)
+    if(spRegen > 0 && Combatiente.sequia(S.efectos)){   // 🏜 la Sequía: el SP que recuperaría lo pierde (2026-12-09)
+      const max = Math.max(0, typeof FichaBotonera !== 'undefined' && FichaBotonera.spMaximo ? num(FichaBotonera.spMaximo(S, c)) : num(c.final.sp)), antes = num(S.spGastado), pierde = Math.max(0, Math.min(spRegen, (max || Infinity) - antes));
+      if(pierde > 0){ S.spGastado = antes + pierde; rep.push(`🏜 Sequía: pierde ${fmt(pierde)} SP (su SP Regen, al revés)`); }
+      return {spRegen, spRecuperado: -pierde};
+    }
     const spRecuperado = Math.min(spRegen, Math.max(0, num(S.spGastado)));
     if(spRecuperado){ S.spGastado = num(S.spGastado) - spRecuperado; rep.push(`SP: +${fmt(spRecuperado)} (SP Regen)`); }
     return {spRegen, spRecuperado};
@@ -35,7 +39,7 @@ const FichaMantenimiento = (() => {
     let hp = 0;
     if(Combatiente.sequia(S.efectos)){   // 🏜 la Sequía corta la regeneración propia (2026-10-24): pasivas y equipo
       const propia = (S.pasivas || []).reduce((a, p) => a + num(p.regenHp) * FichaCalculo.pasivaCompras(p), 0) + Math.max(0, Math.floor(num(FichaCalculo.calcular(S).final.hpregen)));
-      if(propia > 0 && num(S.hp) > 0){ log.push(`<b>Sequía</b>: no recupera ${fmt(propia)} HP`); rep.push(`🏜 Sequía: no recupera ${fmt(propia)} de vida propia`); }
+      if(propia > 0 && num(S.hp) > 0){ log.push(`<b>Sequía</b>: su regeneración le saca ${fmt(propia)} HP`); rep.push(`🏜 Sequía: su regeneración le saca ${fmt(propia)} de vida`); return -propia; }   // (2026-12-09)
       return 0;
     }
     (S.pasivas || []).forEach(p => {
@@ -67,6 +71,7 @@ const FichaMantenimiento = (() => {
         : `🪱 ${fuente.charAt(0).toUpperCase() + fuente.slice(1)} (+${fmt(num(robo.monto))}) no te curó a vos: se la llevó ${de} con su Sanguijuela`);
       return;
     }
+    if(hpDelta > 0 && Combatiente.curaQueEntra(S.hp, hpDelta, S.efectos) < 0){ const q = Combatiente.curaQueEntra(S.hp, hpDelta, S.efectos); rep.push(Combatiente.sequiaTxt(q)); ui.fijarHp(num(S.hp) + q); rep.push(`HP total: ${fmt(hpAntes)} → ${fmt(num(S.hp))}`); return; }   // 🏜 (2026-12-09)
     if(hpDelta > 0 && !Combatiente.curaQueEntra(S.hp, hpDelta, S.efectos)){ rep.push(num(S.hp) > 0 ? `🌑 ${Combatiente.SIN_CURA_TXT}` : `Caído: la cura de este turno no lo levanta (hace falta revivirlo)`); return; }
     if(!hpDelta) return;
     ui.fijarHp(num(S.hp) + hpDelta);
@@ -108,12 +113,13 @@ const FichaMantenimiento = (() => {
     const rep = Combatiente.reporteTurno([...v.eventos, ...d.eventos]);
     const rg = Math.max(0, Math.floor(num(InvCalculo.statValor(inv, 'hpregen'))));   // Regeneración de vida (2026-10-07)
     const rp = Math.max(0, Math.floor(num(InvCalculo.regenPasivas(inv))));   // sus pasivas (2026-10-16, como un creep)
-    if(Combatiente.sequia(inv.estados)){ if(rg + rp > 0 && num(inv.hp) > 0) rep.push(`🏜 Sequía: no recupera ${fmt(rg + rp)} de vida propia`); }   // (2026-10-24)
+    if(Combatiente.sequia(inv.estados)){ if(rg + rp > 0 && num(inv.hp) > 0){ d.hp -= rg + rp; rep.push(`🏜 Sequía: su regeneración le saca ${fmt(rg + rp)} de vida`); } }   // (2026-12-09: negativa)
     else{
       if(rg > 0 && num(inv.hp) > 0){ d.hp += rg; rep.push(`Regeneración de vida: +${fmt(rg)} HP`); }
       if(rp > 0 && num(inv.hp) > 0){ d.hp += rp; rep.push(`Pasivas: +${fmt(rp)} HP`); }
     }
     const dhInv = Combatiente.curaQueEntra(inv.hp, d.hp, inv.estados);
+    if(dhInv < 0 && d.hp > 0) rep.push(Combatiente.sequiaTxt(dhInv));
     const roboInv = Combatiente.curaRobada(inv.hp, d.hp, inv.estados);   // 🪱 (2026-11-03)
     if(roboInv) rep.push((!simulando && typeof EstadosAplicar !== 'undefined' && EstadosAplicar.curaRobadaEnviar ? EstadosAplicar.curaRobadaEnviar(roboInv, inv.nombre) : Combatiente.curaRobadaTxt(roboInv, inv.nombre)));
     else if(d.hp > 0 && !dhInv) rep.push(num(inv.hp) > 0 ? `🌑 ${Combatiente.SIN_CURA_TXT}` : 'Caída: la cura de este turno no la levanta');
@@ -186,7 +192,7 @@ const FichaMantenimiento = (() => {
     });
     if(invocacionesVencidas) log.push(`${invocacionesVencidas} invocación(es) quedaron dormidas al llegar el cooldown a 0.`);
     log.unshift(`<b style="color:var(--brass)">Turno ${S.turno}</b>`);
-    log.push(`Nitros recargados a ${fmt(num(S.nitros))}.` + (spRegen ? ` SP ${spRecuperado ? `<span class="heal">+${fmt(spRecuperado)}</span>` : '+0'} (SP Regen ${fmt(spRegen)}${spRegen && !spRecuperado ? ', ya estaba lleno' : ''}).` : ''));
+    log.push(`Nitros recargados a ${fmt(num(S.nitros))}.` + (spRegen ? ` SP ${spRecuperado < 0 ? `<span class="dmg">${fmt(spRecuperado)}</span> (Sequía)` : spRecuperado ? `<span class="heal">+${fmt(spRecuperado)}</span>` : '+0'} (SP Regen ${fmt(spRegen)}${spRegen && !spRecuperado ? ', ya estaba lleno' : ''}).` : ''));
     S.log = log;
     const avisos = (S.efectos || []).filter(e => e.popup && e.activo !== false);
     const robos = robosNotar(S);   // 🫳 sin orden de turnos, el ⟳ es su «próximo turno»

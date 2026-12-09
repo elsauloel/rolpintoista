@@ -223,8 +223,8 @@ const ESTADOS_PRESET = [
   {nombre:'Sanguijuela', polaridad:'debuff', turnos:4, robaCura:true, mods:[],
     detalle:'Tiene una sanguijuela pegada: mientras esté, toda cura que reciba (poción, cura de un aliado, Regeneración, la de cada turno) no le entra a él: se la lleva quien la lanzó, hasta su vida máxima, y lo que sobra le queda como Vida extra (con su tope: el 50 % de su vida máxima). Dura 4 turnos; al empezar cada turno suyo la sanguijuela muerde (1d6 de daño siniestro directo que tira quien la lanzó, y él se cura la mitad) y después puede arrancársela con Fuerza contra el Efecto especial de quien la lanzó. ⚙ Automatizado.'},
   // Sequía (2026-10-24, dueño: la Maldición de la sequía del Debuffer, «sólo corta las regeneraciones de SP y HP propias, no las externas»).
-  {nombre:'Sequía', polaridad:'debuff', turnos:3, sequia:true,
-    detalle:'Una maldición que lo seca por dentro: mientras dure no recupera vida ni SP por sí mismo al empezar el turno (sus pasivas de regeneración, la Regeneración de vida de su equipo, su SP Regen). Lo que le dan otros (una cura, la Regeneración de un aliado, una zona de curación) entra igual. ⚙ Automatizado.'},
+  {nombre:'Sequía', polaridad:'debuff', turnos:2, sequia:true,   // (2026-12-09, dueño: «toda curación y regeneración sea negativa», 2 turnos)
+    detalle:'Una maldición que lo seca por dentro: durante 2 turnos toda cura y regeneración le saca vida en lugar de dársela (pociones, habilidades, la de un aliado, una zona, sus pasivas, su equipo; nunca baja de 0), y el SP que recuperaría al empezar el turno lo pierde. ⚙ Automatizado.'},
   // Coraza maldita (2026-10-24, dueño: la Maldición de la coraza del Debuffer): −2 a la Defensa y a la Defensa especial; todos le pegan más.
   {nombre:'Coraza maldita', polaridad:'debuff', turnos:3, mods:[{stat:'def', val:-2}, {stat:'armadmg', val:-2}],
     detalle:'Una maldición le ablanda la armadura: −2 a su Defensa y −2 a su Defensa especial durante 3 turnos, contra todos. Si se la vuelven a poner, no se suma: vuelve a durar 3 turnos. ⚙ Automatizado.'},

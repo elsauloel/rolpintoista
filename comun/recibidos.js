@@ -126,7 +126,8 @@ const Recibidos = (() => {
       const robo = d > 0 ? Combatiente.curaRobada(antes, d, inv.estados) : null;
       if(robo) ui.toast(typeof EstadosAplicar !== 'undefined' && EstadosAplicar.curaRobadaEnviar ? EstadosAplicar.curaRobadaEnviar(robo, inv.nombre) : Combatiente.curaRobadaTxt(robo, inv.nombre));
       inv.hp = nuevo;
-      ui.toast(`🩸 ${origen ? origen + ' → ' : ''}${inv.nombre}: ${d < 0 ? 'dio' : 'recibió'} ${fmt(Math.abs(nuevo - antes))} de vida (${fmt(antes)} → ${fmt(nuevo)})`);
+      ui.toast(d > 0 && nuevo < antes ? `🩸 ${origen ? origen + ' → ' : ''}${inv.nombre}: ${Combatiente.sequiaTxt(nuevo - antes)} (${fmt(antes)} → ${fmt(nuevo)})`   // 🏜 (2026-12-09)
+        : `🩸 ${origen ? origen + ' → ' : ''}${inv.nombre}: ${d < 0 ? 'dio' : 'recibió'} ${fmt(Math.abs(nuevo - antes))} de vida (${fmt(antes)} → ${fmt(nuevo)})`);
       return {inv};
     }
     if(sp.nombre === 'Cura robada'){   // 🪱 la Sanguijuela que lanzó la invocación (2026-11-03): hasta su máximo, el resto como Vida extra; caída, se pierde

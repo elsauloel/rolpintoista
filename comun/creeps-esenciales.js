@@ -944,6 +944,17 @@
     trofeo: {nombre: 'Panal de miel'},
     estrategia: 'Support. Se queda atrás, volando: le tira miel al herido, con el zumbido hace pegar más a los suyos y con la feromona les marca a quién pegarle. Vuela: no la tiran al piso ni la dejan renga. Su punto débil: el fuego y lo poco que aguanta si la alcanzan.'});
 
+  // 🐍 Yarará (2026-12-09, dueño: «llamémosla yarará»; «tiene muchísimo especial, ¿y para qué lo usa? Si el principal daño lo va a hacer con los dientes»;
+  // «mordida al tobillo para la yarará»): Debuffer del bosque. La vara: el D2 Tóxico (sus 33 puntos, puestos en morder: sin SP).
+  bestia({linea: 'B-BOS-D2', zona: 'bosque', nombre: 'Yarará', rol: 'debuffer', rolTxt: 'debuffer', nivel: 1, atrib: [8, 4, 8, 10, 3],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Colmillos de yarará', tipoDado: 4, peso: 1, fijo: 1, perfora: 1,
+      efectosGolpe: [{nombre: 'Envenenar', caras: 2, exitos: 1, dado: '', stacks: 2, detalle: '50 % de dejar Veneno (2 stacks).'}],
+      detalle: 'Tipo 4 · 1 dado + 1 · Perfora 1 · Veneno 2 stacks 50 %'},
+    armadura: {nombre: 'Escamas de yarará', mods: [{stat: 'def', val: 2}, {stat: 'armadmg', val: 1}, {stat: 'restoxico', val: 1}], detalle: 'Defensa +2 · Defensa especial +1 · Res. tóxico +1.'},
+    habilidades: ['Mordida al tobillo', 'Entre la hojarasca'],
+    trofeo: {nombre: 'Colmillo de yarará'},
+    estrategia: 'Debuffer. Espera escondida entre las hojas y muerde: el veneno se va sumando y, con la mordida al tobillo, el rival queda rengo y no se le escapa. Su punto débil: aguanta poco si la agarran a golpes.'});
+
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;
 })();

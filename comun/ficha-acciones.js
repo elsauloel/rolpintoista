@@ -478,6 +478,8 @@ const FichaAcciones = (() => {
         const robo = Combatiente.curaRobada(S.hp, num(it.curahp) + boticario, S.efectos);   // 🪱 la Sanguijuela se la lleva (2026-11-03)
         tomarAvisoTope();
         if(entra) ui.fijarHp(num(S.hp) + entra);
+        if(entra < 0) curaNo = Combatiente.sequiaTxt(entra);   // 🏜 (2026-12-09)
+        else if(entra) {}
         else if(robo) curaNo = (typeof EstadosAplicar !== 'undefined' && EstadosAplicar.curaRobadaEnviar ? EstadosAplicar.curaRobadaEnviar(robo, ((S.meta && S.meta.nombre) || '').trim()) : Combatiente.curaRobadaTxt(robo, ((S.meta && S.meta.nombre) || '').trim()));
         else if(num(it.curahp) > 0) curaNo = num(S.hp) > 0 ? 'no se cura (Herida sombría)' : 'está caído: una cura no lo levanta';   // 🌑 Herida sombría
       }
@@ -1382,7 +1384,8 @@ const FichaAcciones = (() => {
       if(robo){ ui.toast((typeof EstadosAplicar !== 'undefined' && EstadosAplicar.curaRobadaEnviar ? EstadosAplicar.curaRobadaEnviar(robo, ((S.meta && S.meta.nombre) || '').trim()) : Combatiente.curaRobadaTxt(robo, ((S.meta && S.meta.nombre) || '').trim()))); return; }
       S.hp = nuevo;
       ui.cambio(['vitals', 'refresh']);
-      ui.toast(`🩸 ${origen ? origen + ': ' : ''}${d < 0 ? 'diste' : 'recibiste'} ${fmt(Math.abs(nuevo - antes))} de vida (${fmt(antes)} → ${fmt(nuevo)})`);
+      ui.toast(d > 0 && nuevo < antes ? `🩸 ${origen ? origen + ': ' : ''}${Combatiente.sequiaTxt(nuevo - antes)} (${fmt(antes)} → ${fmt(nuevo)})`   // 🏜 (2026-12-09)
+        : `🩸 ${origen ? origen + ': ' : ''}${d < 0 ? 'diste' : 'recibiste'} ${fmt(Math.abs(nuevo - antes))} de vida (${fmt(antes)} → ${fmt(nuevo)})`);
       return;
     }
     // 🪱 «Cura robada» (2026-11-03): la cura que se llevó una Sanguijuela que lanzó este personaje — hasta su máximo como cura, el resto como Vida

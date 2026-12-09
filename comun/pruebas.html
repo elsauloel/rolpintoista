@@ -53,17 +53,17 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=20261208minima"></script>
+<script src="combatiente.js?v=20261209seq2"></script>
 <script src="creep-calculo.js?v=20261209des"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
-<script src="creep-acciones.js?v=20261209musgo"></script>
+<script src="creep-acciones.js?v=20261209seq"></script>
 <script src="creep-duelo.js?v=20261209buenos"></script>
 <script src="ficha-calculo.js?v=20261209des"></script>
 <script src="ficha-combate.js?v=20261208honda"></script>
-<script src="estados-presets.js?v=fren1"></script>
+<script src="estados-presets.js?v=20261209seq"></script>
 <script src="estados-aplicar.js?v=20261205dado"></script>
 <script src="estado-corto.js?v=20261201h"></script>
-<script src="recibidos.js?v=20261201ze"></script>
+<script src="recibidos.js?v=20261209seq"></script>
 <script src="dar-jugador.js?v=20261202encant3"></script>
 <script src="tokens-auto.js"></script>
 <script src="creeps-mapas.js?v=20261105sync"></script>
@@ -87,9 +87,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
 <script src="transformacion.js?v=20261208murc"></script>
-<script src="ficha-acciones.js?v=20261208b"></script>
+<script src="ficha-acciones.js?v=20261209seq"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
-<script src="ficha-mantenimiento.js?v=20261208hambre"></script>
+<script src="ficha-mantenimiento.js?v=20261209seq"></script>
 <script src="estado-preguntas.js"></script>
 <script src="asistente-estado.js"></script>
 <script src="asistente-trampa.js"></script>
@@ -137,8 +137,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261209bestiario"></script>
-<script src="skills-creep-base.js?v=20261209abe"></script>
-<script src="creeps-esenciales.js?v=20261209abe"></script>
+<script src="skills-creep-base.js?v=20261209seq"></script>
+<script src="creeps-esenciales.js?v=20261209seq"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261205dado"></script>
 <script src="editar-item.js"></script>
@@ -3635,7 +3635,7 @@ prueba('🔁 Ningún archivo del mapa, la ficha, GM Tools ni el generador de tie
 prueba('🩸 GM Tools: la vida de un creep no baja de 0 (P292, 2026-11-24): «Daño» 999, el recuadro con −50 y un creep guardado en negativo', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js');
-  const ca = await leer('comun/creep-acciones.js?v=20261209musgo'), cd = await leer('comun/creep-duelo.js');
+  const ca = await leer('comun/creep-acciones.js?v=20261209seq'), cd = await leer('comun/creep-duelo.js');
   const trozo = (txt, ini, fin) => txt.slice(txt.indexOf(ini), txt.indexOf(fin, txt.indexOf(ini)));
   // «Daño» (la ficha completa y la tarjeta usan el mismo aplicarDanioCreep)
   const fDano = trozo(g01, 'function aplicarDanioCreep', '\n}\n') + '\n}';
@@ -4931,7 +4931,7 @@ prueba('🎲 Creep al azar (Summoner, 2026-12-07): sale uno de nivel 1 de la bol
   S.nitros = 10; S.spGastado = 0; S.efectos = []; S.invocaciones = [];
   S.habilidades = [{...structuredClone(hab), id: 'hc'}];
   const n1 = CREEPS_BASE.filter(c => c.datos && Number(c.nivel) === 1), bolsa = n1.filter(c => !c.etiquetas.some(t => /^humano$/.test(t))), ix = bolsa.findIndex(c => /^Lobo gris/.test(c.nombre)), c0 = bolsa[ix];
-  igual([bolsa.length, n1.length], [54, 99]);   // sin humanos; los humanoides sí (P454); + el Jabalí (2026-12-08) la Hormiga soldado, el Oso, el Musgo, el Ciervo, el Lobo, el Búho, el Avispón, la Araña tejedora, la Luciérnaga chispeante y la Abeja obrera (2026-12-09) del bestiario
+  igual([bolsa.length, n1.length], [55, 100]);   // sin humanos; los humanoides sí (P454); + el Jabalí (2026-12-08) la Hormiga soldado, el Oso, el Musgo, el Ciervo, el Lobo, el Búho, el Avispón, la Araña tejedora, la Luciérnaga chispeante, la Abeja obrera y la Yarará (2026-12-09) del bestiario
   const avisos = [], toasts = [], preguntas = [];
   const ui = {toast: t => toasts.push(t), confirmar: async () => true, fijarHp: () => {}, efecto: () => null, colocarTrampa: () => {}, avisarZona: () => {}, cambio: () => {}, terminar: (it, a, x, y) => FichaAcciones.terminarEjecucionHab(S, it, a, x, y, ui), mesaHabilidad: () => {},
     avisarSinNitros: () => {}, flashFuera: () => {}, cerrarCostoX: () => {}, yo: () => ({ref: 'f1'}), enMapa: () => true, alMapa: (t, m) => avisos.push([t, m.nombre]),
@@ -9403,7 +9403,7 @@ prueba('🎯 Ojo certero (Support, 2026-10-24): Crítico frecuente +2 y potente 
   igual([h.duelo.objetivo, CreepCalculo.modTotal(sc, 'crit'), CreepCalculo.modTotal(sc, 'critpot'), dura(false), dura(true), e.datos.sp.no2, e.datos.sp.spCosto, e.datos.cd],
     ['aliado', 2, 4, 2, 2, 1, 3, 3]);
 });
-prueba('🏜 Maldición de la sequía (Debuffer, 2026-10-24): Sequía corta la regeneración propia (pasivas, equipo, SP) y no la Regeneración de otro', () => {
+prueba('🏜 Maldición de la sequía (Debuffer, 2026-10-24; rehecha el 2026-12-09): con Sequía, la Regeneración de otro, su pasiva y su SP Regen le sacan en lugar de darle', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Maldición de la sequía'), h = armarHabilidadDeCreep(e.datos, 3);
   const he = Combatiente.habEjecucion(h, h.duelo, {stat: () => 0});
   const seco = {nombre: 'Seco', hp: 10, hpMax: 30, nitros: 2, modoSP: true, sp: 5, esp: 6, habilidades: [], estados: [], pasivas: [{nombre: 'Regen', regenHp: 2}]};
@@ -9412,7 +9412,7 @@ prueba('🏜 Maldición de la sequía (Debuffer, 2026-10-24): Sequía corta la r
   const normal = {nombre: 'Normal', hp: 10, hpMax: 30, nitros: 2, modoSP: true, sp: 5, esp: 6, habilidades: [], estados: [], pasivas: [{nombre: 'Regen', regenHp: 2}]};
   CreepAcciones.inicioTurno(seco, 'p:1', 1); CreepAcciones.inicioTurno(normal, 'p:1', 1);
   igual([he.objetivo, he.tira && he.tira.stat, (he.contra || []).map(c => c.stat || c), Combatiente.sequia(seco.estados), seco.hp, seco.sp, normal.hp, normal.sp > 5],
-    ['enemigo', 'pdgmg', ['resmg'], true, 14, 5, 12, true]);
+    ['enemigo', 'pdgmg', ['resmg'], true, 4, 2, 12, true]);   // (2026-12-09, la Sequía nueva: 10 − 4 de la Regeneración al ponerla; al empezar, 4 − 2 de su pasiva → al revés, −2; el SP Regen de 3, al revés)
 });
 prueba('🧌 Berserker nv4 (W2, dueño 2026-11-07: «la nueva pasiva quiero que sea regeneración»): la pasiva Regeneración del creep esencial le devuelve 3 de vida al empezar su turno', () => {
   const base = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Berserker' && (c.datos || c).nivel === 4);
@@ -10382,7 +10382,7 @@ prueba('🐉 El bestiario en el pool de habilidades de creep (2026-12-09): las d
     t('Embestida').includes('bestia') && !t('Embestida').includes('humanoide'), t('Fotosíntesis voraz').includes('planta'), HABILIDADES_CREEP_CATALOGO.filter(e => e.nombre === 'Embestida').length,
     HABILIDADES_CREEP_CATALOGO.find(e => e.nombre === 'Zarpazo').etiquetas.includes('garras'), HABILIDADES_CREEP_CATALOGO.find(e => e.nombre === 'Cornada').etiquetas.includes('cuernos y astas'),
     !!grupo && grupo.tags.includes('garras') && grupo.tags.includes('zarcillos y raíces'), B.find(e => e.nombre === 'Fotosíntesis voraz').datos.cd],
-    ['Embestida,Colmillazo,Todas a una,Cortar la coraza,Rugido,Lianas,Abrazo de zarcillos,Brinco,Fotosíntesis voraz,Silencio nocturno,Picada silenciosa,Pasada rasante,Aguijonazo,Chorro de ácido,Tela tendida,Resplandor,Fogonazo,Chispazo,Zumbido de la colmena,Feromona de alarma', true, true, true, true, 1, true, true, true, 4]);
+    ['Embestida,Colmillazo,Todas a una,Cortar la coraza,Rugido,Lianas,Abrazo de zarcillos,Brinco,Fotosíntesis voraz,Silencio nocturno,Picada silenciosa,Pasada rasante,Aguijonazo,Chorro de ácido,Tela tendida,Resplandor,Fogonazo,Chispazo,Zumbido de la colmena,Feromona de alarma,Mordida al tobillo,Entre la hojarasca', true, true, true, true, 1, true, true, true, 4]);
   const f = armarHabilidadDeCreep(B.find(e => e.nombre === 'Fotosíntesis voraz').datos, 1);
   igual([f.nombre, f.nombreOriginal, f.curaMasCon, f.curaSinCon, !!f.unaVez, f.cd], ['Fotosíntesis voraz', 'Segundo aliento', 10, true, false, 4]);
 });
@@ -10442,6 +10442,18 @@ prueba('🐝 Bestiario esencial (2026-12-09): la Abeja obrera — arma natural =
     CreepCalculo.modTotal(d, 'def'), CreepCalculo.armadmgEfectiva(d), d.pasivas.map(p => p.nombre).join(), d.estados.map(e => e.nombre + ':' + e.debilElem).join(),
     d.habilidades.map(x => x.nombre + ':' + x.nombreOriginal).join(), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
     ['7,3,7,4,12', 'Gota de miel', true, true, true, 2, 2, 'Vuela', 'Débil al fuego:fuego', 'Zumbido de la colmena:¡A la carga!,Feromona de alarma:Señalar la presa', 'Panal de miel', 0]);
+});
+prueba('🐍 Bestiario esencial (2026-12-09): la Yarará — sin SP, Colmillos con Veneno 50 %, Escamas, Mordida al tobillo (Rengo) y Entre la hojarasca (Sigilo)', () => {
+  const d = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Yarará' && c.nivel === 1).datos, a = d.equipo[0], h = n => d.habilidades.find(x => x.nombre === n);
+  igual([[d.con, d.fue, d.agl, d.des, d.esp].join(), !!d.modoSP, a.nombre + ':' + a.tipoDado + ':' + a.danoFijo + ':' + a.perfora, a.efectosGolpe.map(e => e.nombre + ' ' + e.exitos + '/' + e.caras + ' x' + e.stacks).join(),
+    CreepCalculo.modTotal(d, 'def'), CreepCalculo.armadmgEfectiva(d), CreepCalculo.modTotal(d, 'restoxico'), d.habilidades.map(x => x.nombre + ':' + x.nombreOriginal).join(), (d.estados || []).length, CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
+    ['8,4,8,10,3', false, 'Colmillos de yarará:4:1:1', 'Envenenar 1/2 x2', 2, 1, 1, 'Mordida al tobillo:Tarascón al tobillo,Entre la hojarasca:Silencio nocturno', 0, 'Colmillo de yarará', 0]);
+});
+prueba('🏜 La Sequía da vuelta toda cura y regeneración (dueño, 2026-12-09): 2 turnos; la cura le saca vida, sin bajar de 0', () => {
+  const p = (typeof ESTADOS_PRESET !== 'undefined' ? ESTADOS_PRESET : []).find(e => e.nombre === 'Sequía') || {};
+  igual([p.turnos, Combatiente.curaQueEntra(20, 8, [{nombre: 'Sequía', sequia: true}]), Combatiente.curaQueEntra(5, 8, [{nombre: 'Sequía'}]), Combatiente.curaQueEntra(0, 8, [{nombre: 'Sequía'}]),
+    Combatiente.curaQueEntra(20, -3, [{nombre: 'Sequía'}]), Combatiente.curaQueEntra(20, 8, []), /sacó 8 de vida/.test(Combatiente.sequiaTxt(-8))],
+    [2, -8, -5, 0, -3, 8, true]);
 });
 prueba('⚖ Bestiario esencial (2026-12-09): el equipo natural, emparejado con el de su humanoide — efectos al golpear, daño fijo y Defensa', () => {
   const d = n => CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === n && c.nivel === 1).datos;

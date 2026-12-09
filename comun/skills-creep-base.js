@@ -876,9 +876,10 @@
     no2: 2, spCosto: 3, auditada: true, ataqueTxt: 'su PdG.Esp contra la Res.Esp; si gana, −2 Defensa y −2 Defensa especial 3 turnos',
     duelo: {objetivo: 'enemigo', tira: 'pdgmg', contra: ['resmg'], alcance: 'rango', dano: false, efectos: [{nombre: 'Coraza maldita'}]}});
   // 🏜 Auditada (dueño, 2026-10-24: «una maldición que anule regeneración de HP y SP»; «se resiste con Resistencia Especial; sólo corta las regeneraciones
-  // propias, no las externas»): su PdG.Esp contra la Res.Esp de un rival en su Rango; si gana, Sequía 3 turnos. Costo como la Maldición de la coraza.
-  H('Maldición de la sequía', 'X', '*', 'gx', 3, {detalle: 'Lo seca por dentro: su PdG especial contra la Resistencia especial de un rival dentro de su Rango; si gana, queda con Sequía 3 turnos y no recupera vida ni SP por sí mismo. Cuesta 2 No2 y 3 SP, o cooldown 3.',
-    no2: 2, spCosto: 3, auditada: true, ataqueTxt: 'su PdG.Esp contra la Res.Esp; si gana, Sequía 3 turnos (no recupera vida ni SP propios)',
+  // propias, no las externas»): su PdG.Esp contra la Res.Esp de un rival en su Rango; si gana, Sequía. Costo como la Maldición de la coraza.
+  // 🏜 Rehecha (dueño, 2026-12-09: «como maldición en sí es medio floja»; «que durante dos turnos, toda curación y regeneración sea negativa»): Sequía 2 turnos.
+  H('Maldición de la sequía', 'X', '*', 'gx', 3, {detalle: 'Lo seca por dentro, al revés: su PdG especial contra la Resistencia especial de un rival dentro de su Rango; si gana, queda con Sequía 2 turnos y toda cura y regeneración le saca vida en lugar de dársela. Cuesta 2 No2 y 3 SP, o cooldown 3.',
+    no2: 2, spCosto: 3, auditada: true, ataqueTxt: 'su PdG.Esp contra la Res.Esp; si gana, Sequía 2 turnos (toda cura y regeneración le saca vida)',
     duelo: {objetivo: 'enemigo', tira: 'pdgmg', contra: ['resmg'], alcance: 'rango', dano: false, efectos: [{nombre: 'Sequía'}]}});
   // 🪡 Auditada (dueño, 2026-10-24; el Debuffer, «Exponer», con una vuelta: «un proyectil mágico que si pega deja expuesto; un poquito de daño con un
   // poquito de debuff»; «un dado de 6 de daño directo, se esquiva con evasión»): su PdG.Esp contra la Evasión de un rival en su Rango; si pega, 1d6 arcano
@@ -1802,8 +1803,8 @@
       reglas: ["El daño lo frenan la Defensa especial y la Res. siniestro.", "Los No2 nunca bajan de 0; si se queda sin No2, cae Sentado."]},
     "Maldición de la coraza": {antes: "Le maldice la armadura a un ri", detalle: "Le maldice la armadura a un rival dentro de su Rango: su PdG especial contra la Resistencia especial; si gana, queda con Coraza maldita. Cuesta 2 No2 y 3 SP, o cooldown 3.",
       reglas: ["Coraza maldita: −2 a su Defensa y −2 a su Defensa especial durante 3 turnos, contra todos."]},
-    "Maldición de la sequía": {antes: "Lo seca por dentro: tira su Pr", detalle: "Lo seca por dentro: su PdG especial contra la Resistencia especial de un rival dentro de su Rango; si gana, queda con Sequía 3 turnos y no recupera vida ni SP por sí mismo. Cuesta 2 No2 y 3 SP, o cooldown 3.",
-      reglas: ["Sequía: no recupera vida ni SP por sí mismo al empezar el turno (sus pasivas de regeneración, la de su equipo, su SP Regen).", "Lo que le dan otros (una cura, la Regeneración de un aliado) entra igual."]},
+    "Maldición de la sequía": {antes: ["Lo seca por dentro: tira su Pr", "Lo seca por dentro: su PdG"], detalle: "Lo seca por dentro, al revés: su PdG especial contra la Resistencia especial de un rival dentro de su Rango; si gana, queda con Sequía 2 turnos y toda cura y regeneración le saca vida en lugar de dársela. Cuesta 2 No2 y 3 SP, o cooldown 3.",
+      reglas: ["Sequía, 2 turnos: toda cura y regeneración le saca vida en lugar de dársela (pociones, habilidades, la de un aliado, una zona, sus pasivas y su equipo); nunca baja de 0.", "El SP que recuperaría al empezar el turno lo pierde."]},
     "Aguja del desamparo": {antes: "Le clava una aguja de energía ", detalle: "Le clava una aguja de energía a un rival dentro de su Rango: su PdG especial contra la Evasión; si pega, 1d6 de daño arcano directo y lo deja Expuesto hasta su próximo turno. Cuesta 2 No2 y 5 SP, o cooldown 4.",
       reglas: ["El daño no lo frena la Defensa especial.", "Expuesto, hasta que empiece su próximo turno: su Evasión vale la mitad y no puede reaccionar con nada que cueste No2 (ni Parry, ni Bloqueo, ni ataque de oportunidad, ni dodge roll).", "Abre la puerta para que los demás le peguen."]},
     "Anulación": {antes: "A un solo blanco dentro de su ", detalle: "Deshace la magia de sus rivales sobre un solo blanco dentro de su Rango: un estado bueno mágico de un rival, una invocación, una zona, una trampa mágica o un portal. Cuesta 2 No2 y 5 SP, o cooldown 4.",
@@ -1950,6 +1951,14 @@
   });
   BV('Feromona de alarma', 'Señalar la presa', ['bestia'], [], sp => {
     sp.detalle = sp.detalle.replace('Señala a un rival dentro de su Rango', 'Marca con su olor a un rival dentro de su Rango, como las abejas cuando avisan del peligro');
+  });
+  // 🐍 Yarará (2026-12-09, dueño: «mordida al tobillo para la yarará»; el Especial alto no servía: todo pasa por la boca): el Tarascón al tobillo y el
+  // Silencio nocturno del Búho, pasado al suelo del bosque.
+  BV('Mordida al tobillo', 'Tarascón al tobillo', ['bestia'], ['colmillos y mandíbulas'], sp => {
+    sp.detalle = sp.detalle.replace('Un tarascón al tobillo', 'Le clava los colmillos en el tobillo, que se hincha');
+  });
+  BV('Entre la hojarasca', 'Silencio nocturno', ['bestia'], [], sp => {
+    sp.detalle = sp.detalle.replace('Se queda quieto entre las ramas y se funde con la noche', 'Se queda quieta entre las hojas secas y se funde con el suelo del bosque');
   });
   window.HABS_CREEP_SINTESIS = SINTESIS;
   window.HABILIDADES_CREEP_BASE = lista;

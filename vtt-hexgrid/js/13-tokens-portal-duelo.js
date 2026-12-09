@@ -2171,8 +2171,8 @@ async function dueloDrenarBase(d, monto, opts){
         const robo = Combatiente.curaRobada(num(sc.hp), monto, sc.estados);   // 🪱 con una Sanguijuela, lo drenado se lo lleva quien la lanzó (2026-11-03)
         if(robo) return {previo: num(sc.hp), nuevo: num(sc.hp), robo};
         const previo = num(sc.hp), max = num(sc.hpMax) > 0 ? num(sc.hpMax) : previo + monto;
-        sc.hp = Math.min(max, previo + Combatiente.curaQueEntra(previo, monto, sc.estados));   // 🌑 con una herida que no deja curarse, no se cura (2026-10-26)
-        const sobra = monto - (sc.hp - previo);
+        sc.hp = Math.max(0, Math.min(max, previo + Combatiente.curaQueEntra(previo, monto, sc.estados)));   // 🌑 con una herida que no deja curarse, no se cura (2026-10-26) · 🏜 con Sequía, le saca (2026-12-09)
+        const sobra = sc.hp < previo ? 0 : monto - (sc.hp - previo);
         const veR = sobra > 0 && pct > 0 ? Combatiente.vidaExtraEntra(sc.estados, sobra, max) : null;   // ❤ el tope común del 50 % (P354)
         const exc = veR ? veR.suma : 0;
         if(exc) EstadosAplicar.aplicarACreep(sc, {nombre: 'Vida extra', escudoMagico: exc, fuente: drenaFuente});   // ❤ con su origen (2026-11-26)
@@ -2184,11 +2184,13 @@ async function dueloDrenarBase(d, monto, opts){
     if(String(ta.fichaId).includes(SEP_INVOCACION)){
       const r = await dueloCurarInv(ta, monto);
       if(r.robada) return {quien, monto, hpAntes: num(r.previo), hpDespues: num(r.previo), nota: r.robada};
+      if(r.seca) return {quien, monto, hpAntes: num(r.previo), hpDespues: num(r.nuevo), nota: Combatiente.sequiaTxt(num(r.nuevo) - num(r.previo))};   // 🏜 (2026-12-09)
       const sobra = monto - (num(r.nuevo) - num(r.previo));
       return {quien, monto, hpAntes: num(r.previo), hpDespues: num(r.nuevo), ...(sobra > 0 && pct ? {nota: `lo que pasa del máximo (${sobra}), a mano`} : {})};
     }
     const r = await dueloCurar(ta, monto);
     if(r.robada) return {quien, monto, hpAntes: num(r.previo), hpDespues: num(r.previo), nota: r.robada};
+    if(r.seca) return {quien, monto, hpAntes: num(r.previo), hpDespues: num(r.nuevo), nota: Combatiente.sequiaTxt(num(r.nuevo) - num(r.previo))};   // 🏜 (2026-12-09)
     const sobra = monto - (num(r.nuevo) - num(r.previo));
     const f = fichasPub.get(ta.fichaId), rs = (f && f.resumen) || {};
     const max = num(rs.hpMax) > 0 ? num(rs.hpMax) : num(r.nuevo);
@@ -3201,14 +3203,14 @@ async function dueloCurar(t, n){
   n = Math.max(0, Math.round(num(n)));
   if(t.tipo === 'pj' && String(t.fichaId).includes(SEP_INVOCACION)) return dueloCurarInv(t, n);
   if(t.tipo === 'creep'){
-    const res = await modificarCreep(t.fichaId, sc => { const previo = num(sc.hp); const robo = Combatiente.curaRobada(previo, n, sc.estados); if(robo) return {previo, nuevo: previo, robo}; const tope = num(sc.hpMax) > 0 ? num(sc.hpMax) : previo + n; const sin = n > 0 && previo > 0 && Combatiente.sinCura(sc.estados); const entra = Combatiente.curaQueEntra(previo, n, sc.estados); sc.hp = Math.min(tope, previo + entra);
+    const res = await modificarCreep(t.fichaId, sc => { const previo = num(sc.hp); const robo = Combatiente.curaRobada(previo, n, sc.estados); if(robo) return {previo, nuevo: previo, robo}; const tope = num(sc.hpMax) > 0 ? num(sc.hpMax) : previo + n; const sin = n > 0 && previo > 0 && Combatiente.sinCura(sc.estados); const entra = Combatiente.curaQueEntra(previo, n, sc.estados); sc.hp = Math.max(0, Math.min(tope, previo + entra));
       // 🩸 el Relicario de sangre (2026-10-27): lo que pasa del máximo, Vida extra hasta el fin del combate (+50 % como mucho)
       const veR = entra > 0 && num(sc.hpMax) > 0 && CreepCalculo.talisman(sc, 'relicario') > 0 && previo + entra - tope > 0 ? Combatiente.vidaExtraEntra(sc.estados, previo + entra - tope, tope) : null;   // ❤ con el tope común (P354)
       const exc = veR ? veR.suma : 0;
       if(exc > 0) sc.estados = Combatiente.sumarVidaExtra(sc.estados, exc, {finCombate: true, fuente: ((sc.equipo || []).find(i => i && num(i.relicario) > 0) || {}).nombre || 'Relicario de sangre'});   // ❤ una sola Vida extra (2026-11-03), con su origen (2026-11-26)
-      return {previo, nuevo: sc.hp, sin, exc, veTope: Combatiente.vidaExtraTopeTxt(veR, {su: true})}; });
+      return {previo, nuevo: sc.hp, sin, seca: entra < 0, exc, veTope: Combatiente.vidaExtraTopeTxt(veR, {su: true})}; });
     if(res.robo) return curaRobadaMapa(res, nombreDe(t));
-    return {previo: res.previo, nuevo: res.nuevo, ...(res.exc ? {excedente: res.exc} : {}), ...(res.veTope ? {veTope: res.veTope} : {}), ...(n > 0 && res.previo <= 0 ? {caido: true} : {}), ...(res.sin ? {sinCura: true} : {})};
+    return {previo: res.previo, nuevo: res.nuevo, ...(res.exc ? {excedente: res.exc} : {}), ...(res.veTope ? {veTope: res.veTope} : {}), ...(n > 0 && res.previo <= 0 ? {caido: true} : {}), ...(res.sin ? {sinCura: true} : {}), ...(res.seca ? {seca: true} : {})};
   }
   const base = fbDb.doc(fbRutaCampana(`fichas/${t.fichaId}`));
   const parteRef = base.collection('partes').doc('general');
@@ -3220,16 +3222,17 @@ async function dueloCurar(t, n){
     const rs = ficha.data().resumen || {};
     const previo = num(datos.hp), tope = num(rs.hpMax) > 0 ? num(rs.hpMax) : previo + n;
     if(n > 0 && previo <= 0) return {previo, nuevo: previo, caido: true};   // una cura no levanta a un caído (Combatiente.curaQueEntra)
-    if(n > 0 && Combatiente.sinCura(rs.estados)) return {previo, nuevo: previo, sinCura: true};   // 🌑 Herida sombría (2026-10-26)
-    const robo = Combatiente.curaRobada(previo, n, rs.estados);   // 🪱 la Sanguijuela se la lleva (2026-11-03)
+    const seca = n > 0 && Combatiente.curaQueEntra(previo, n, rs.estados) < 0;   // 🏜 la Sequía: la cura le saca vida (2026-12-09)
+    if(n > 0 && !seca && Combatiente.sinCura(rs.estados)) return {previo, nuevo: previo, sinCura: true};   // 🌑 Herida sombría (2026-10-26)
+    const robo = seca ? null : Combatiente.curaRobada(previo, n, rs.estados);   // 🪱 la Sanguijuela se la lleva (2026-11-03)
     if(robo) return {previo, nuevo: previo, robo};
-    datos.hp = Math.min(tope, previo + n);
+    datos.hp = seca ? Math.max(0, previo + Combatiente.curaQueEntra(previo, n, rs.estados)) : Math.min(tope, previo + n);
     tx.set(parteRef, {json: JSON.stringify(datos), actualizado: ts});
     tx.update(base, {actualizado: ts, 'resumen.hp': datos.hp});
     // 🩸 el Relicario de sangre (2026-10-27): lo que pasa del máximo queda como Vida extra hasta el fin del combate (+50 % como mucho).
-    const veR = num(rs.relicario) > 0 && num(rs.hpMax) > 0 && previo + n - tope > 0 ? Combatiente.vidaExtraEntra(rs.estados, previo + n - tope, tope) : null;   // ❤ con el tope común (P354)
+    const veR = !seca && num(rs.relicario) > 0 && num(rs.hpMax) > 0 && previo + n - tope > 0 ? Combatiente.vidaExtraEntra(rs.estados, previo + n - tope, tope) : null;   // ❤ con el tope común (P354)
     const exc = veR ? veR.suma : 0, veTope = Combatiente.vidaExtraTopeTxt(veR, {su: true});
-    return {previo, nuevo: datos.hp, ...(exc ? {excedente: exc} : {}), ...(veTope ? {veTope} : {})};
+    return {previo, nuevo: datos.hp, ...(seca ? {seca: true} : {}), ...(exc ? {excedente: exc} : {}), ...(veTope ? {veTope} : {})};
   }).then(async r => {
     if(r && r.robo) return curaRobadaMapa(r, nombreDe(t));
     if(r && r.excedente) try{ await EstadosAplicar.encolarPj({fichaId: t.fichaId, duenoUid: t.duenoUid, spec: {nombre: 'Vida extra', escudoMagico: r.excedente, finCombate: true, fuente: 'Relicario de sangre'}, origen: 'Relicario de sangre'}); }catch(err){ console.error('Relicario de sangre:', err); }
@@ -3251,14 +3254,15 @@ async function dueloCurarInv(t, n){
     if(!inv) throw new Error('La invocación ya no existe');
     const previo = num(inv.hp), tope = num(inv.hpMax) > 0 ? num(inv.hpMax) : previo + n;
     if(n > 0 && previo <= 0) return {previo, nuevo: previo, caido: true};   // una cura no levanta a un caído
-    if(n > 0 && Combatiente.sinCura(inv.estados)) return {previo, nuevo: previo, sinCura: true};   // 🌑 (2026-10-26)
-    const robo = Combatiente.curaRobada(previo, n, inv.estados);   // 🪱 la Sanguijuela se la lleva (2026-11-03)
+    const seca = n > 0 && Combatiente.curaQueEntra(previo, n, inv.estados) < 0;   // 🏜 la Sequía (2026-12-09)
+    if(n > 0 && !seca && Combatiente.sinCura(inv.estados)) return {previo, nuevo: previo, sinCura: true};   // 🌑 (2026-10-26)
+    const robo = seca ? null : Combatiente.curaRobada(previo, n, inv.estados);   // 🪱 la Sanguijuela se la lleva (2026-11-03)
     if(robo) return {previo, nuevo: previo, robo};
-    inv.hp = Math.min(tope, previo + n);
+    inv.hp = seca ? Math.max(0, previo + Combatiente.curaQueEntra(previo, n, inv.estados)) : Math.min(tope, previo + n);
     const rs = ficha.data().resumen || {};
     tx.set(parteRef, {json: JSON.stringify(datos), actualizado: ts});
     tx.update(base, {actualizado: ts, 'resumen.invocaciones': (rs.invocaciones || []).map(i => i.id === invId ? {...i, hp: inv.hp} : i)});
-    return {previo, nuevo: inv.hp};
+    return {previo, nuevo: inv.hp, ...(seca ? {seca: true} : {})};
   }).then(r => r && r.robo ? curaRobadaMapa(r, nombreDe(t)) : r);
 }
 /* 🪱 La cura que se llevó una Sanguijuela (2026-11-03): se la manda a quien la lanzó (la cola de estados) y lo deja en la Mesa. → el resultado de
@@ -3294,14 +3298,15 @@ function dueloCuraMomento(d, t, n, r, mas){
   const quien = d.atacante && d.atacante.nombre ? d.atacante.nombre : 'Alguien', a = t.oculto ? 'alguien' : nombreDe(t);
   const pj = t.tipo === 'pj', mismo = d.atacante && d.atacante.tokenId === d.defensor.tokenId;
   const titulo = mismo ? `${quien} se curó` : `${quien} curó a ${a}`;
-  const resultado = r.caido ? `No lo levanta: ${a} está caído (hace falta revivirlo)` : r.robada ? r.robada : r.sinCura ? `No se cura: ${a} tiene una herida que no deja curarse` : `+${fmt(n)} de vida${mas ? ` (con +${fmt(mas)} de Manos de curandero)` : ''}${pj ? ` (${fmt(r.previo)} → ${fmt(r.nuevo)})` : ''}`;
+  const resultado = r.caido ? `No lo levanta: ${a} está caído (hace falta revivirlo)` : r.robada ? r.robada : r.seca ? `🏜 Sequía: en lugar de curarse, ${a} perdió ${fmt(num(r.previo) - num(r.nuevo))} de vida (${fmt(r.previo)} → ${fmt(r.nuevo)})` : r.sinCura ? `No se cura: ${a} tiene una herida que no deja curarse` : `+${fmt(n)} de vida${mas ? ` (con +${fmt(mas)} de Manos de curandero)` : ''}${pj ? ` (${fmt(r.previo)} → ${fmt(r.nuevo)})` : ''}`;
   // 💧 Si cura el Duende aguatero, todas las pantallas lo dibujan tirándole el agua (js/154 duendeMomento).
-  const deId = d.atacante && d.atacante.tokenId, duende = typeof duendeEs === 'function' && duendeEs(deId) && !r.caido && !r.sinCura
+  const deId = d.atacante && d.atacante.tokenId, duende = typeof duendeEs === 'function' && duendeEs(deId) && !r.caido && !r.sinCura && !r.seca
     ? {duende: {de: deId, a: d.defensor.tokenId, n: Math.round(num(n))}} : {};
   momentoAbrir({tipo: 'cura', icono: '💚', titulo, resultado, estado: 'listo',
     datos: pj && t.duenoUid ? {...duende, paraUid: t.duenoUid, aviso: !mismo, boton: '💚 Aceptar',
       veredicto: r.caido ? {tono: 'neutro', grande: 'Caído', chico: 'Una cura no levanta a un caído: hace falta revivirlo'}
         : r.robada ? {tono: 'neutro', grande: '🪱 Robada', chico: r.robada}
+        : r.seca ? {tono: 'malo', grande: `−${fmt(num(r.previo) - num(r.nuevo))}`, chico: `🏜 Sequía: la cura te sacó vida en lugar de dártela (${fmt(r.previo)} → ${fmt(r.nuevo)})`}
         : r.sinCura ? {tono: 'neutro', grande: 'Sin cura', chico: 'Tenés una Herida sombría: no deja curarse'}
         : {tono: 'bueno', grande: `+${fmt(n)}`, chico: mismo ? `te curaste ${fmt(n)} de vida (${fmt(r.previo)} → ${fmt(r.nuevo)})` : `${quien} te curó ${fmt(n)} de vida (${fmt(r.previo)} → ${fmt(r.nuevo)})`}} : duende});
 }
@@ -3667,7 +3672,7 @@ async function dueloAplicarEfectoBase(d, ef){
       const mas = ef && ef.curaExtra !== undefined ? Math.max(0, num(ef.curaExtra)) : curaMasDe(d.atacante && d.atacante.tokenId ? tokens.get(d.atacante.tokenId) : null, dueloEsArea(d)), cura = Math.round(num(spec.cura)) + mas;
       const r = await dueloCurar(t, cura);
       dueloCuraMomento(d, t, cura, r, mas);
-      return {nota: r.caido ? Combatiente.CAIDO_TXT : r.robada ? r.robada : r.sinCura ? Combatiente.SIN_CURA_TXT : `+${cura} HP${mas ? ` (${fmt(spec.cura)} + ${fmt(mas)} de Manos de curandero)` : ''} (${fmt(r.previo)} → ${fmt(r.nuevo)})`};
+      return {nota: r.caido ? Combatiente.CAIDO_TXT : r.robada ? r.robada : r.seca ? `${Combatiente.sequiaTxt(num(r.nuevo) - num(r.previo))} (${fmt(r.previo)} → ${fmt(r.nuevo)})` : r.sinCura ? Combatiente.SIN_CURA_TXT : `+${cura} HP${mas ? ` (${fmt(spec.cura)} + ${fmt(mas)} de Manos de curandero)` : ''} (${fmt(r.previo)} → ${fmt(r.nuevo)})`};
     }
     catch(err){ console.error('No se pudo aplicar la cura del duelo:', err); return {manual: true, nota: 'no se pudo curar solo: aplicalo a mano'}; }
   }

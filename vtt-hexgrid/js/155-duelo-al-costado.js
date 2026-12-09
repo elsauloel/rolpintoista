@@ -7,16 +7,21 @@
      · al abrirse un duelo (uno por vez: Duelo.abiertoDato), la cámara se mueve suave para que el atacante y el defensor queden en el medio de la
        mitad libre, con el zoom que los entra (más cerca si están pegados, más lejos si no);
      · al cerrarse, si nadie movió la vista mientras tanto, vuelve a donde estaba.
-   No se encuadra a quien esta pantalla no ve (niebla, sigilo, oculto por el GM): no delata dónde está. Con un lienzo angosto (< 900 px), como antes. */
-const DC_ANCHO_MIN = 900, DC_ZOOM_MIN = 0.6, DC_ZOOM_MAX = 2.2, DC_MS = 450;
+   No se encuadra a quien esta pantalla no ve (niebla, sigilo, oculto por el GM): no delata dónde está. Con un lienzo angosto (< 640 px), como antes.
+   (2026-12-09, dueño: «el menú del duelo sigue apareciendo en el centro»: con la pantalla de la compu agrandada —el zoom de Windows o del navegador—
+   el lienzo quedaba por debajo de los 900 px y el duelo volvía al centro. Ahora el corte es 640 px y, si la mitad no alcanza para el cuadro, el
+   cuadro toma hasta 600 px desde la derecha y la parte libre del mapa se achica.) */
+const DC_CAJA_MIN = 600;   // lo que necesita el cuadro del duelo para leerse bien
+const DC_ANCHO_MIN = 640, DC_ZOOM_MIN = 0.6, DC_ZOOM_MAX = 2.2, DC_MS = 450;
 let dcDuelo = null, dcAntes = null, dcPuesta = null, dcAnim = 0, dcVolver = 0;
 const DC_VOLVER_MS = 3000;
 function dcAlCostado(f, r){
   if(!f) return;
   if(r.width < DC_ANCHO_MIN){ f.classList.remove('dc-costado'); f.style.inset = ''; return; }
   f.classList.add('dc-costado');
-  f.style.inset = `${Math.round(r.top)}px ${Math.round(innerWidth - r.right)}px ${Math.round(innerHeight - r.bottom)}px ${Math.round(r.left + r.width / 2)}px`;
+  f.style.inset = `${Math.round(r.top)}px ${Math.round(innerWidth - r.right)}px ${Math.round(innerHeight - r.bottom)}px ${Math.round(r.right - dcCaja(r))}px`;
 }
+const dcCaja = r => Math.min(r.width - 200, Math.max(r.width / 2, DC_CAJA_MIN));   // el ancho del cuadro (la mitad, o lo que necesita)
 function dcVisible(t){
   if(!t) return false;
   if(t.oculto && !soyGM) return false;
@@ -30,8 +35,9 @@ function dcVistaPara(ids, r){
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
   const lado = HEX * 2;   // que entre el token entero, no solo su centro
   const w = Math.max(...xs) - Math.min(...xs) + lado * 2.2, h = Math.max(...ys) - Math.min(...ys) + lado * 2.2;
-  const zoom = Math.max(DC_ZOOM_MIN, Math.min(DC_ZOOM_MAX, (r.width / 2) * 0.8 / w, r.height * 0.6 / h));
-  return {zoom, x: r.width / 4 - cx * zoom, y: r.height * 0.56 - cy * zoom};   // (un poco más abajo del medio: arriba quedan el «−N» y el «¡CRÍTICO!», js/156)
+  const libre = r.width - dcCaja(r);
+  const zoom = Math.max(DC_ZOOM_MIN * (libre < r.width / 2 ? 0.6 : 1), Math.min(DC_ZOOM_MAX, libre * 0.8 / w, r.height * 0.6 / h));
+  return {zoom, x: libre / 2 - cx * zoom, y: r.height * 0.56 - cy * zoom};   // (un poco más abajo del medio: arriba quedan el «−N» y el «¡CRÍTICO!», js/156)
 }
 function dcIr(dest){
   const de = {zoom: vista.zoom, x: vista.x, y: vista.y}, t0 = performance.now(), mia = ++dcAnim;

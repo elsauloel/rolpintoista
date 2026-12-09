@@ -36,11 +36,11 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 
 ## 🧭 Seguimiento (work in progress del bestiario)
 
-> ▶ **Retomado el 2026-12-09** (dueño). Hechos la 🐜 Hormiga soldado, el 🐻 Oso pardo joven, el 🌿 Musgo carnívoro, el 🦌 Ciervo astado y el 🐺 Lobo gris; sigue el 🦉 Búho cazador.
+> ▶ **Retomado el 2026-12-09** (dueño). Hechos la 🐜 Hormiga soldado, el 🐻 Oso pardo joven, el 🌿 Musgo carnívoro, el 🦌 Ciervo astado, el 🐺 Lobo gris y el 🦉 Búho cazador; sigue el 🐝 Avispón.
 
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
-| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 6 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris) | 6 |
+| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 7 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador) | 7 |
 | 2 | 🕳 Cuevas | — | — | — |
 | 3 | ⛰ Montañas | — | — | — |
 | 4 | 🏛 Templos y ruinas | — | — | — |
@@ -62,7 +62,7 @@ Nivel 1. ♻ = ya existe en el pool de campaña (se audita y se pasa); ✦ = nue
 | Tanque | 🌿 Musgo carnívoro ♻ ✅ | planta | agarra y no se mueve |
 | Híbrido | 🦌 Ciervo astado ✦ ✅ | mamífero | cornada con carrera |
 | Liviano | 🐺 Lobo gris ♻ ✅ | mamífero | manada: más fuerte junto a otro lobo |
-| Liviano | 🦉 Búho cazador ✦ | ave | vuela, ataca desde el sigilo de noche |
+| Liviano | 🦉 Búho cazador ✦ ✅ | ave | vuela, ataca desde el sigilo de noche |
 | Liviano | 🐝 Avispón ✦ | insecto | vuela, aguijón con veneno, débil al fuego |
 | Rango | 🕷 Araña tejedora ✦ | arácnido | telaraña a distancia que atrapa |
 | Mago | ✨ Luciérnaga chispeante ♻ | insecto | chispa de luz, destello que ciega |
@@ -199,6 +199,23 @@ del mismo bando pegado al objetivo; el del pool viejo pedía otro lobo); «le ba
 - **Estrategia**: «Liviano. Caza en manada: uno muerde el tobillo para que no escape y los demás —lobos o cualquier aliado— se le tiran encima. Solo
   es poca cosa. Su punto débil: aguanta poco y, sin compañía, pierde la gracia.»
 - Sin prueba nueva en el mapa: Jauría y Tarascón ya estaban probadas (Jauría contando aliados de otro tipo: la prueba de la Hormiga soldado).
+
+## 🦉 Búho cazador — Liviano, nivel 1 (✅ programado, 2026-12-09)
+
+Del dueño: «hay que ponerle la habilidad sigilo y listo. Y también hay que ponerle paso silencioso o paso ligero… que hace que se pueda acercar por
+atrás sin ser detectado, aunque no esté en sigilo». La vara: el L2 de los humanoides.
+
+- **Atributos**: Constitución 6 · Fuerza 5 · Agilidad 10 · Destreza 9 · Especial 3. Vida 30.
+- **🦉 Garras**: Tipo 6, 1 dado. **🪶 Plumaje**: Defensa +1.
+- **Pasivas**: **Vuela** (no lo tiran al piso ni lo dejan rengo) y **Paso ligero** (no lo oyen acercarse por la espalda; +1 PdG más por la espalda).
+- **Habilidades**: 🌙 **Silencio nocturno** (nueva y auditada: entra en Sigilo hasta que ataque o lo descubran; 2 No2 y 2 SP, o cooldown 3 — las de
+  sigilo de bestia que había estaban archivadas, sin auditar), 🦉 **Picada silenciosa** (la Mordida a traición: por la espalda, +1 dado y Crítico
+  frecuente +1; cooldown 3) y 🪶 **Pasada rasante** (el Hit and run: pega y se aleja 2 casilleros gratis, sin oportunidad; cooldown 3).
+  Tiene tres habilidades (las otras bestias, dos): el sigilo lo pidió el dueño.
+- **Botín**: sin oro; trofeo **Pluma de búho** (15).
+- **Estrategia**: «Liviano. Caza de noche: se esconde en las ramas, baja sin hacer ruido por la espalda y clava las garras; si se complica, pasa
+  rasante y vuelve a subir. Vuela: no lo tiran al piso ni lo dejan rengo. Su punto débil: aguanta muy poco si lo agarran.»
+- Probado en el mapa: Silencio nocturno lo esconde para los jugadores (ver `pruebas-en-el-mapa.md`).
 
 **Pendiente**: ¿las bestias del bestiario entran también en el «🎲 Creep al azar» del Summoner? Hoy la ficha carga solo el pool de campaña
 (`creeps-base.js`), así que todavía no salen.

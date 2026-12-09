@@ -21,6 +21,9 @@
   de fuego de verdad contra él.
 - [ ] 🐻 **Oso pardo joven**: el Zarpazo erguido (anunciarlo y, al turno siguiente, el golpe) deja Sentado y no empuja. Comprobado en las pruebas
   automáticas (el golpe lleva Sentado, el de las demás bestias sigue empujando); falta verlo en un combate con turnos.
+- [x] 🦉 **Búho cazador** (un creep convertido, a 3 casillas del Blanco J1): **Silencio nocturno** lo deja con Vuela y Sigilo; para J1 desaparece y
+  queda el «?» donde se escondió (entró en sigilo a la vista: «se sabe dónde se escondió»). Falta en una sesión real: la Picada silenciosa por la
+  espalda acercándose con Paso ligero (que no lo oigan a 3 casilleros).
 
 ## 💍 Los Buenos de los anillos Comunes (2026-12-09)
 ✅ Probado en el mapa (2026-12-09, «Prueba · General», con los anillos puestos al Blanco J1): el resumen publica Puntería Certera (PdG +3, daño +1)

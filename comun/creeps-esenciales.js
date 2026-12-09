@@ -875,6 +875,15 @@
     trofeo: {nombre: 'Colmillo de lobo gris', precio: 15},
     estrategia: 'Liviano. Caza en manada: uno muerde el tobillo para que no escape y los demás —lobos o cualquier aliado— se le tiran encima. Solo es poca cosa. Su punto débil: aguanta poco y, sin compañía, pierde la gracia.'});
 
+  // 🦉 Búho cazador (2026-12-09): Liviano del bosque, de noche. Vuela; con Silencio nocturno se esconde y con Paso ligero (dueño: «que se pueda
+  // acercar por atrás sin ser detectado, aunque no esté en sigilo») llega a la espalda para la Picada silenciosa; la Pasada rasante pega y se va.
+  bestia({linea: 'B-BOS-L2', zona: 'bosque', nombre: 'Búho cazador', rol: 'liviano', rolTxt: 'asalto', nivel: 1, atrib: [6, 5, 10, 9, 3],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Garras', tipoDado: 6, peso: 1, detalle: 'Tipo 6 · 1 dado'},
+    armadura: {nombre: 'Plumaje', mods: [{stat: 'def', val: 1}], detalle: 'Defensa +1.'},
+    pasivas: ['Vuela', 'Paso ligero'], habilidades: ['Silencio nocturno', 'Picada silenciosa', 'Pasada rasante'],
+    trofeo: {nombre: 'Pluma de búho', precio: 15},
+    estrategia: 'Liviano. Caza de noche: se esconde en las ramas, baja sin hacer ruido por la espalda y clava las garras; si se complica, pasa rasante y vuelve a subir. Vuela: no lo tiran al piso ni lo dejan rengo. Su punto débil: aguanta muy poco si lo agarran.'});
+
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;
 })();

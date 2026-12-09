@@ -1907,6 +1907,18 @@
     if(sp.reglas) sp.reglas = String(sp.reglas).split('\n').filter(r => !/una vez por combate/i.test(r)).map(r => r.replace(/6 \+ su Constituci[oó]n/g, '10')).join('\n');
     return {cd: 4};
   });
+  // 🦉 Búho cazador (2026-12-09, dueño: «hay que ponerle la habilidad sigilo y listo»): las de sigilo de bestia que había quedaron archivadas
+  // (sin auditar), así que esta es nueva y auditada: entra en Sigilo (el estado de siempre: el mapa lo esconde a los jugadores) hasta que ataque
+  // o lo descubran. A diferencia de la Bomba de humo, no tapa la vista ni lo mueve.
+  H('Silencio nocturno', 'B', 'b', 'e', 3, {...eS('Se queda quieto entre las ramas y se funde con la noche: entra en Sigilo hasta que ataque o lo descubran. Cuesta 2 No2 y 2 SP, o cooldown 3.', 2, 'Sigilo', 'buff', 0),
+    spCosto: 2, auditada: true, ataqueTxt: 'entra en Sigilo (hasta que ataque o lo descubran)'}, 'sigilo,a sí mismo');
+  lista[lista.length - 1].etiquetas.push('bestiario');
+  BV('Picada silenciosa', 'Mordida a traición', ['bestia'], ['garras'], sp => {   // 🦉 Búho cazador
+    sp.detalle = sp.detalle.replace('Muerde desde la espalda del objetivo', 'Cae en picada sobre la espalda del objetivo');
+  });
+  BV('Pasada rasante', 'Hit and run', ['bestia'], ['garras'], sp => {   // 🦉 Búho cazador
+    sp.detalle = sp.detalle.replace('Pica y se aleja', 'Pasa rasante, clava las garras y vuelve a subir');
+  });
   window.HABS_CREEP_SINTESIS = SINTESIS;
   window.HABILIDADES_CREEP_BASE = lista;
   window.HABILIDADES_CREEP_CATALOGO = lista.filter(e => !e.archivada);

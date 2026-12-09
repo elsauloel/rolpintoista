@@ -79,6 +79,10 @@ const PASIVAS_BASE = [
   // el mismo día: «que sea una tirada de destreza contra la tirada de resistencia al control»).
   {poolId: 'zumbido', nombre: 'Zumbido', jobCosto: 2, etiquetas: ['debuffer', 'cuerpo a cuerpo', 'control', 'criatura'],
    detalle: 'Un zumbido que no deja concentrarse: cada rival que queda pegado a vos tira su Res.CC contra tu Destreza (el empate lo resiste); si no la resiste, tiene −2 PdG mientras siga pegado a vos. Dos con Zumbido se suman (−2 por cada uno al que no resistió). ⚙ Automatizado: el mapa abre la tirada al quedar pegado, pone el estado Zumbido y lo saca al despegarse.', mods: [{stat: 'zumbido', val: 1}]},
+  // 🍄 Esporas de confusión (dueño, 2026-12-09, el Hongo de esporas del bestiario: «las esporas de confusión exploten a su alrededor cada vez que le
+  // pegan. Con un golpe físico»; «cada golpe, le llega solo a los rivales, cualquier golpe físico»).
+  {poolId: 'esporas-confusion', nombre: 'Esporas de confusión', jobCosto: 2, etiquetas: ['debuffer', 'cuerpo a cuerpo', 'control', 'criatura'],
+   detalle: 'Cada golpe físico que te pega (de cerca o de lejos) te hace explotar esporas alrededor: tu Ef.Esp contra la Res.Mt de cada rival pegado a vos (el empate lo resiste); el que no la resiste queda Confundido 1 turno. ⚙ Automatizado: el mapa abre las tiradas después del golpe.', mods: [{stat: 'esporas', val: 1}]},
   {poolId: 'impulso', nombre: 'Impulso', jobCosto: 1, etiquetas: ['cualquiera', 'recursos'],
    detalle: '+1 No2 (nitros). ⚠ De las más fuertes para 1 Job: a revisar.', mods: [{stat: 'nitros', val: 1}]},
   // 🔭 La única de +1 Rango (dueño, 2026-11-25): era «Vista de halcón» (el id queda); «Largo alcance arcano» se retiró (Combatiente.pasivasAlDia).

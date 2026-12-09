@@ -786,6 +786,7 @@
     const arma = {id: 'bes-' + k + '-arma', nombre: a.nombre, natural: true, tipoItem: a.distancia ? 'arma_2m' : 'arma_1m', ...(a.tipoDado ? {tipoDado: a.tipoDado} : {}), peso: a.peso || 1,
       danoFijo: a.fijo || 0, danoAmplificado: 0, ...(a.distancia ? {armaDeRango: true} : {}), ...(a.perfora ? {perfora: a.perfora} : {}), mods: a.mods || [], efectosGolpe: a.efectosGolpe || [],   // (perfora: las Astas del ciervo, 2026-12-09)
       equipado: true, detalle: a.detalle || '', ...(vara ? {especial: structuredClone(vara.especial), especialDe: vara.nombre} : {})};
+    if(vara && a.especialAjuste) a.especialAjuste(arma.especial);   // (lo propio de la bestia: la Bomba de esporas es la bola de fuego con esporas, 2026-12-09)
     const armadura = ar ? [{id: 'bes-' + k + '-armadura', nombre: ar.nombre, natural: true, tipoItem: 'armadura_blanda', peso: 1, mods: ar.mods, equipado: true,
       detalle: ar.detalle || ''}] : [];
     const datos = {
@@ -954,6 +955,20 @@
     habilidades: ['Mordida al tobillo', 'Entre la hojarasca'],
     trofeo: {nombre: 'Colmillo de yarará'},
     estrategia: 'Debuffer. Espera escondida entre las hojas y muerde: el veneno se va sumando y, con la mordida al tobillo, el rival queda rengo y no se le escapa. Su punto débil: aguanta poco si la agarran a golpes.'});
+
+  // 🍄 Hongo de esporas (2026-12-09, dueño: «no está mal que no se mueva»; «que tire una bomba de esporas que explota»; «las esporas de confusión
+  // exploten a su alrededor cada vez que le pegan. Con un golpe físico»; «no esquiva, pero tampoco se le puede hacer golpe crítico»). Debuffer del
+  // bosque, Planta (no se mueve, no esquiva, sin críticos, débil al fuego). La vara: el D4 Control mental y ceguera (sus 33 puntos; la Agilidad, que
+  // no usa, a la Constitución). Su arma natural es la Varita de la bola de fuego con esporas: tóxico y 50 % de Veneno, sin el fuego que queda.
+  bestia({linea: 'B-BOS-D4', zona: 'bosque', nombre: 'Hongo de esporas', rol: 'debuffer', rolTxt: 'debuffer', nivel: 1, atrib: [11, 2, 2, 4, 14], tipo: 'planta',   // Con Fue Agi Des Esp
+    arma: {nombre: 'Bomba de esporas', especialDe: 'Varita de la bola de fuego', peso: 1,
+      especialAjuste: e => { const d = e.duelo; d.tipoDano = 'toxico'; delete d.zonaQueda; d.efectos = [{nombre: 'Veneno', stacks: 1, caras: 2, exitos: 1}]; },
+      detalle: 'Tira una bomba de esporas que explota en flor: 1d4 de daño tóxico a cada uno (se esquiva con dodge roll; directo: solo lo frena la Res. tóxico) y 50 % de Veneno. Con SP.'},
+    armadura: {nombre: 'Sombrero de hongo', mods: [{stat: 'def', val: 2}, {stat: 'armadmg', val: 2}], detalle: 'Defensa +2 · Defensa especial +2.'},
+    estados: [{...Combatiente.PLANTA_ESTADO, detalle: 'Es un hongo: no se mueve, no esquiva (si lo atacan, su Evasión es 1, sin tirar), es inmune a los críticos y el fuego le hace el doble de daño. ⚙ Automatizado.'}],
+    pasivas: ['Esporas de confusión'], habilidades: ['Esporas somníferas'],
+    trofeo: {nombre: 'Sombrero de hongo'},
+    estrategia: 'Debuffer. No se mueve: espera que vengan. Tira bombas de esporas que envenenan y duerme a los que se juntan; al que le pega de cerca le explotan esporas que lo confunden. Su punto débil: el fuego, y que no puede escapar.'});
 
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;

@@ -2513,6 +2513,7 @@ async function dueloAplicarDanoBase(d, o){
         ...(magicoP ? {magico: magicoP} : {}), previa: true};
     }
     if((t.tipo === 'creep' || (t.tipo === 'pj' && !esInv)) && typeof aguanteSumar === 'function') aguanteSumar(t);   // 🛡 Aguante (js/56): un golpe más, aunque la armadura lo frene todo (creeps y, desde el 2026-10-23, el Tanque)
+    if(!habMagica && (d.resultado === 'pego' || d.resultado === 'mitad') && typeof esporasAlGolpe === 'function') esporasAlGolpe(d, t);   // 🍄 las esporas de confusión (js/161, 2026-12-09)
     const espinas = res.r.invulnerable ? null : await dueloEspinas(d, golpe, habMagica);   // el daño inflictido (con el multiplicador del crítico), antes de la Defensa; solo el físico
     // Daño elemental del arma o de la flecha (el daño híbrido): aparte, después del golpe — es DIRECTO (dueño, 2026-10-09): no resta la Defensa
     // ni la Defensa especial, solo la resistencia a su elemento; y no se multiplica con el crítico.

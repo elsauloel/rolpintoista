@@ -54,12 +54,12 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 
 ## 🧭 Seguimiento (work in progress del bestiario)
 
-> ▶ **Retomado el 2026-12-09** (dueño). Hechos la 🐜 Hormiga soldado, el 🐻 Oso pardo joven, el 🌿 Musgo carnívoro, el 🦌 Ciervo astado, el 🐺 Lobo gris, el 🦉 Búho cazador, el 🐝 Avispón (con la pasiva nueva Zumbido), la 🕷 Araña tejedora la ✨ Luciérnaga chispeante, la 🐝 Abeja obrera y la 🐍 Yarará. Siguen el 🍄 Hongo y el 🧚 Duende (Debuffers).
+> ▶ **Retomado el 2026-12-09** (dueño). Hechos la 🐜 Hormiga soldado, el 🐻 Oso pardo joven, el 🌿 Musgo carnívoro, el 🦌 Ciervo astado, el 🐺 Lobo gris, el 🦉 Búho cazador, el 🐝 Avispón (con la pasiva nueva Zumbido), la 🕷 Araña tejedora la ✨ Luciérnaga chispeante, la 🐝 Abeja obrera, la 🐍 Yarará y el 🍄 Hongo de esporas (con la pasiva nueva Esporas de confusión). Sigue el 🧚 Duende (Debuffer).
 > **Al terminar el Bosque, las 🕳 Cuevas** (dueño, 2026-12-09: «después que terminemos el Bosque encaremos las Cuevas»).
 
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
-| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 12 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará) | 6 |
+| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 13 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas) | 6 |
 | 2 | 🕳 Cuevas | — | — | — |
 | 3 | ⛰ Montañas | — | — | — |
 | 4 | 🏛 Templos y ruinas | — | — | — |
@@ -87,7 +87,7 @@ Nivel 1. ♻ = ya existe en el pool de campaña (se audita y se pasa); ✦ = nue
 | Mago | ✨ Luciérnaga chispeante ♻ ✅ | insecto | arma natural: la Varita del destello; Fogonazo que ciega, Chispazo que paraliza; vuela |
 | Support | 🐝 Abeja obrera ♻ ✅ | insecto | arma natural: la Varita de cura (Gota de miel); Zumbido de la colmena que anima, Feromona de alarma que marca; vuela |
 | Debuffer | 🐍 Yarará ✦ ✅ | reptil | mordida venenosa (Veneno 50 %), Mordida al tobillo que deja rengo, se esconde entre la hojarasca |
-| Debuffer | 🍄 Hongo de esporas ✦ | hongo | esporas que adormecen |
+| Debuffer | 🍄 Hongo de esporas ✦ ✅ | hongo (planta) | no se mueve; Bomba de esporas (tóxico + Veneno), Esporas somníferas que adormecen y, cada vez que le pegan, le explotan las Esporas de confusión |
 | Debuffer | 🧚 Duende ladrón ♻ | feérico | roba y se escapa |
 
 Quedan para otras zonas: el Sapo venenoso y el Mosquito (pantano), el Escarabajo pelotero y el Grillo (pradera, más adelante).
@@ -336,6 +336,25 @@ qué gastarlo.
 - **Probada en el mapa** (2026-12-09, «Prueba · General», GM y J1): los Colmillos, la Mordida al tobillo (crítico ×3, 21 de daño y Rengo) y Entre la hojarasca (Sigilo).
 - **Estrategia**: «Debuffer. Espera escondida entre las hojas y muerde: el veneno se va sumando y, con la mordida al tobillo, el rival queda rengo y no
   se le escapa. Su punto débil: aguanta poco si la agarran a golpes.»
+
+## 🍄 Hongo de esporas — Debuffer, nivel 1 (✅ aprobado y programado, 2026-12-09)
+
+Del dueño: «no está mal que no se mueva, pero… que tire las esporas, como que tire una bomba de esporas que explota. Pero quiero que, y esto no se ha
+usado nunca, las esporas de confusión exploten a su alrededor cada vez que le pegan. Con un golpe físico»; «está bien cada golpe, le llega solo a los
+rivales cualquier golpe físico. También no esquiva, pero tampoco se le puede hacer golpe crítico».
+
+- **Atributos**: Constitución 11 · Fuerza 2 · Agilidad 2 · Destreza 4 · Especial 14 (con SP). Vida 55.
+- **Es una planta**: no se mueve ni esquiva, **no se le puede hacer crítico**, el fuego le hace el doble.
+- **💣 Bomba de esporas** (su arma): el especial de la Varita de la bola de fuego, pero el daño es **tóxico** y deja **Veneno** (50 %); no queda fuego en el piso.
+  **Sombrero de hongo**: Defensa +2 · Defensa especial +2.
+- **Habilidad**: 😴 **Esporas somníferas** (el Polen somnífero: Sueño 2 turnos en el área).
+- **Pasiva nueva: 🍄 Esporas de confusión** (en la Biblioteca, costo 2): cada golpe físico que le pega (no los mágicos), le explotan las esporas
+  alrededor: su Efecto especial contra la Res.Mt de **cada rival pegado** (el empate lo resiste); si pierde, **Confusión 1 turno**. ⚙ Automatizado en el mapa.
+- **Botín**: trofeo **Sombrero de hongo**.
+- **Probado en el mapa** (2026-12-09, «Prueba · General», GM y J1): la Bomba de esporas (tóxico y Veneno), Esporas somníferas (Sueño a los dos del área),
+  y J1 le pegó con el cuchillo: la Evasión salió «Planta: no esquiva», le bajó 9 y le explotaron las esporas (11 contra 6): Confusión 1 turno.
+- **Estrategia**: «Debuffer. Se planta y no se mueve: tira bombas de esporas que envenenan y duerme a los que se acercan. Pegarle de cerca sale caro:
+  cada golpe le hace largar esporas que confunden. Su punto débil: el fuego y los ataques a distancia.»
 
 ## ⚖ Comparación con los humanoides esenciales del mismo rol y nivel (2026-12-09)
 

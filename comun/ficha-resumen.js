@@ -154,7 +154,8 @@ const FichaResumen = (() => {
       // cartel sale solo ahí (Combatiente.sobrepesoAviso).
       sobre: n(c.sobrecarga), sobreCuenta: cuentaSobrepeso(c), pantalla: pantallaYo(),
       ritmo: n(c.final.ritmo), sedSangre: n(c.final.sedsangre), sedBatalla: n(c.final.sedbatalla), escurridizo: n(c.final.escurridizo), ojoCarancho: n(c.final.ojocarancho), enjambre: n(c.final.enjambre), trinchera: n(c.final.trinchera), curaMas: n(c.final.curamas), curaMasArea: n(c.final.curamasarea),   // 🥁🩸 orden de turnos (2026-11-05, vtt-hexgrid/js/102)
-      zumbido: n(c.final.zumbido),   // 🐝 Zumbido (2026-12-09, js/160 del mapa)
+      zumbido: n(c.final.zumbido),
+      esporas: n(c.final.esporas),   // 🍄 Esporas de confusión (2026-12-09, js/161 del mapa)   // 🐝 Zumbido (2026-12-09, js/160 del mapa)
       pasosSilenciosos: n(c.final.pasossilenciosos),   // 👣 Pasos silenciosos (2026-10-15): el mapa no lo hace oír a 3 y suma +1 PdG por la espalda
       // Resistencias elementales (2026-10-04): el mapa las resta al daño de su elemento.
       resfuego: n(c.final.resfuego), reshielo: n(c.final.reshielo), resrayo: n(c.final.resrayo), restoxico: n(c.final.restoxico), resacido: n(c.final.resacido), resluz: n(c.final.resluz), ressiniestro: n(c.final.ressiniestro),

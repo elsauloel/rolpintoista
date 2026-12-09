@@ -1960,6 +1960,10 @@
   BV('Entre la hojarasca', 'Silencio nocturno', ['bestia'], [], sp => {
     sp.detalle = sp.detalle.replace('Se queda quieto entre las ramas y se funde con la noche', 'Se queda quieta entre las hojas secas y se funde con el suelo del bosque');
   });
+  // 🍄 Hongo de esporas (2026-12-09): el Polen somnífero, con esporas.
+  BV('Esporas somníferas', 'Polen somnífero', ['bestia', 'planta'], ['esporas y polen'], sp => {
+    sp.detalle = sp.detalle.replace('Sacude una nube de polen', 'Suelta una nube de esporas');
+  });
   window.HABS_CREEP_SINTESIS = SINTESIS;
   window.HABILIDADES_CREEP_BASE = lista;
   window.HABILIDADES_CREEP_CATALOGO = lista.filter(e => !e.archivada);

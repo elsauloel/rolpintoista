@@ -137,7 +137,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261209bestiario"></script>
-<script src="skills-creep-base.js?v=20261209ara"></script>
+<script src="skills-creep-base.js?v=20261209res"></script>
 <script src="creeps-esenciales.js?v=20261209ara"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261205dado"></script>
@@ -10382,7 +10382,7 @@ prueba('🐉 El bestiario en el pool de habilidades de creep (2026-12-09): las d
     t('Embestida').includes('bestia') && !t('Embestida').includes('humanoide'), t('Fotosíntesis voraz').includes('planta'), HABILIDADES_CREEP_CATALOGO.filter(e => e.nombre === 'Embestida').length,
     HABILIDADES_CREEP_CATALOGO.find(e => e.nombre === 'Zarpazo').etiquetas.includes('garras'), HABILIDADES_CREEP_CATALOGO.find(e => e.nombre === 'Cornada').etiquetas.includes('cuernos y astas'),
     !!grupo && grupo.tags.includes('garras') && grupo.tags.includes('zarcillos y raíces'), B.find(e => e.nombre === 'Fotosíntesis voraz').datos.cd],
-    ['Embestida,Colmillazo,Todas a una,Cortar la coraza,Rugido,Lianas,Abrazo de zarcillos,Brinco,Fotosíntesis voraz,Silencio nocturno,Picada silenciosa,Pasada rasante,Aguijonazo,Chorro de ácido,Tela tendida', true, true, true, true, 1, true, true, true, 4]);
+    ['Embestida,Colmillazo,Todas a una,Cortar la coraza,Rugido,Lianas,Abrazo de zarcillos,Brinco,Fotosíntesis voraz,Silencio nocturno,Picada silenciosa,Pasada rasante,Aguijonazo,Chorro de ácido,Tela tendida,Resplandor', true, true, true, true, 1, true, true, true, 4]);
   const f = armarHabilidadDeCreep(B.find(e => e.nombre === 'Fotosíntesis voraz').datos, 1);
   igual([f.nombre, f.nombreOriginal, f.curaMasCon, f.curaSinCon, !!f.unaVez, f.cd], ['Fotosíntesis voraz', 'Segundo aliento', 10, true, false, 4]);
 });

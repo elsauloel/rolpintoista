@@ -1932,6 +1932,10 @@
     sp.ataqueTxt = sp.ataqueTxt.replace('una red oculta', 'una tela oculta');
     if(sp.trampaColocar){ sp.trampaColocar.nombre = 'Tela tendida'; sp.trampaColocar.color = '#D8D8D8'; if(sp.trampaColocar.soltar) sp.trampaColocar.soltar.visual = 'telarana'; }
   });
+  // ✨ Al pool de criaturas (2026-12-09, dueño, del Destello revelador: «esto me gusta, al menos ponela en el pool de skills de criaturas»).
+  BV('Resplandor', 'Destello revelador', ['bestia'], [], sp => {
+    sp.detalle = sp.detalle.replace('Un fogonazo de diámetro 5', 'Se enciende entera: un resplandor de diámetro 5');
+  });
   window.HABS_CREEP_SINTESIS = SINTESIS;
   window.HABILIDADES_CREEP_BASE = lista;
   window.HABILIDADES_CREEP_CATALOGO = lista.filter(e => !e.archivada);

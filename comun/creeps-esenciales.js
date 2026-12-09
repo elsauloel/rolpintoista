@@ -780,7 +780,7 @@
     const modoSP = c.modoSP !== undefined ? !!c.modoSP : esp >= Math.max(con, fue, agl, des);
     const a = c.arma, ar = c.armadura;
     const arma = {id: 'bes-' + k + '-arma', nombre: a.nombre, natural: true, tipoItem: a.distancia ? 'arma_2m' : 'arma_1m', tipoDado: a.tipoDado, peso: a.peso || 1,
-      danoFijo: a.fijo || 0, danoAmplificado: 0, ...(a.distancia ? {armaDeRango: true} : {}), mods: a.mods || [], efectosGolpe: a.efectosGolpe || [],
+      danoFijo: a.fijo || 0, danoAmplificado: 0, ...(a.distancia ? {armaDeRango: true} : {}), ...(a.perfora ? {perfora: a.perfora} : {}), mods: a.mods || [], efectosGolpe: a.efectosGolpe || [],   // (perfora: las Astas del ciervo, 2026-12-09)
       equipado: true, detalle: a.detalle || ''};
     const armadura = ar ? [{id: 'bes-' + k + '-armadura', nombre: ar.nombre, natural: true, tipoItem: 'armadura_blanda', peso: 1, mods: ar.mods, equipado: true,
       detalle: ar.detalle || ''}] : [];
@@ -856,6 +856,15 @@
     habilidades: ['Lianas', 'Abrazo de zarcillos', 'Fotosíntesis voraz'],
     trofeo: {nombre: 'Zarcillo de musgo carnívoro', precio: 15},
     estrategia: 'Tanque. Arrastra con las lianas al que está lejos, lo abraza y no lo suelta; cuando está mal, toma sol y se recompone. Su punto débil: el fuego (le hace el doble) y los que se quedan lejos de sus lianas.'});
+
+  // 🦌 Ciervo astado (aprobado por el dueño el 2026-12-09: «las astas deberían ser tipo 4 peso 1 y deben perforar armadura… bajarle 1 constitución y
+  // subirle 1 destreza»). La vara: el H1 Embestidor. Perfora 2, como la Daga.
+  bestia({linea: 'B-BOS-H1', zona: 'bosque', nombre: 'Ciervo astado', rol: 'hibrido', rolTxt: 'melee', nivel: 1, atrib: [8, 7, 9, 7, 2],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Astas', tipoDado: 4, peso: 1, perfora: 2, detalle: 'Tipo 4 · 1 dado · Perfora 2'},
+    armadura: {nombre: 'Pelaje de ciervo', mods: [{stat: 'def', val: 2}, {stat: 'tipo1', val: 1}], detalle: 'Defensa +2 · Res. crítico Tipo 4 +1.'},
+    habilidades: ['Cornada', 'Brinco'],
+    trofeo: {nombre: 'Asta de ciervo', precio: 20},
+    estrategia: 'Híbrido. Entra de un brinco, embiste con carrera y se va antes de que lo rodeen; sus astas perforan la armadura. Su punto débil: aguanta poco si lo agarran o lo encierran.'});
 
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;

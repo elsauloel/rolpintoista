@@ -36,11 +36,11 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 
 ## 🧭 Seguimiento (work in progress del bestiario)
 
-> ▶ **Retomado el 2026-12-09** (dueño). Hechos la 🐜 Hormiga soldado, el 🐻 Oso pardo joven y el 🌿 Musgo carnívoro; sigue el 🦌 Ciervo astado.
+> ▶ **Retomado el 2026-12-09** (dueño). Hechos la 🐜 Hormiga soldado, el 🐻 Oso pardo joven, el 🌿 Musgo carnívoro y el 🦌 Ciervo astado; sigue el 🐺 Lobo gris.
 
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
-| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 4 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro) | 4 |
+| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 5 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado) | 5 |
 | 2 | 🕳 Cuevas | — | — | — |
 | 3 | ⛰ Montañas | — | — | — |
 | 4 | 🏛 Templos y ruinas | — | — | — |
@@ -60,7 +60,7 @@ Nivel 1. ♻ = ya existe en el pool de campaña (se audita y se pasa); ✦ = nue
 | Warrior | 🐜 Hormiga soldado ♻ ✅ | insecto | mandíbulas, pelea en grupo |
 | Tanque | 🐻 Oso pardo joven ✦ ✅ | mamífero | mucha vida, zarpazo que aturde |
 | Tanque | 🌿 Musgo carnívoro ♻ ✅ | planta | agarra y no se mueve |
-| Híbrido | 🦌 Ciervo astado ✦ | mamífero | cornada con carrera |
+| Híbrido | 🦌 Ciervo astado ✦ ✅ | mamífero | cornada con carrera |
 | Liviano | 🐺 Lobo gris ♻ | mamífero | manada: más fuerte junto a otro lobo |
 | Liviano | 🦉 Búho cazador ✦ | ave | vuela, ataca desde el sigilo de noche |
 | Liviano | 🐝 Avispón ✦ | insecto | vuela, aguijón con veneno, débil al fuego |
@@ -171,6 +171,20 @@ Fotosíntesis «que se cure 10 y se saca un estado malo. Cooldown 4» (no una ve
 - **Botín**: sin oro; trofeo **Zarcillo de musgo carnívoro** (15).
 - **Estrategia**: «Tanque. Arrastra con las lianas al que está lejos, lo abraza y no lo suelta; cuando está mal, toma sol y se recompone. Su punto
   débil: el fuego (le hace el doble) y los que se quedan lejos de sus lianas.»
+
+## 🦌 Ciervo astado — Híbrido, nivel 1 (✅ aprobado y programado, 2026-12-09: «las astas deberían ser tipo 4 peso 1 y deben perforar armadura… bajarle 1 constitución y subirle 1 destreza»)
+
+La vara: el H1 Embestidor.
+
+- **Atributos**: Constitución 8 · Fuerza 7 · Agilidad 9 · Destreza 7 · Especial 2. Vida 40. Turnos de espera.
+- **🦌 Astas** (arma natural): Tipo 4, 1 dado, peso 1, **Perfora 2** (como la Daga). **🟫 Pelaje de ciervo**: Defensa +2 · Res. crítico Tipo 4 +1.
+- **Habilidades**: 🦌 **Cornada** (la de bestia, tal cual: carrera, +1 PdG y +1 al daño más 1 de cada por casillero; si pega, empuja 1; cooldown 2) y
+  🦘 **Brinco** (= Salto, al pool del bestiario: salta hasta 3 casillas por encima y, al caer, ataca con +1 PdG y Crítico frecuente +1; cooldown 3).
+- **Botín**: sin oro; trofeo **Asta de ciervo** (20).
+- **Estrategia**: «Híbrido. Entra de un brinco, embiste con carrera y se va antes de que lo rodeen; sus astas perforan la armadura. Su punto débil:
+  aguanta poco si lo agarran o lo encierran.»
+- Probado en el mapa (2026-12-09): el mapa ve las Astas (Tipo 4, Perfora 2) y ataca con ellas («Ciervo astado atacó a Blanco J1 con Astas»; J1 esquivó,
+  así que el Perfora no llegó a verse pegando).
 
 **Pendiente**: ¿las bestias del bestiario entran también en el «🎲 Creep al azar» del Summoner? Hoy la ficha carga solo el pool de campaña
 (`creeps-base.js`), así que todavía no salen.

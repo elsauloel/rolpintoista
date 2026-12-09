@@ -1898,6 +1898,7 @@
   BV('Rugido', '¡Tu vieeeeja! 😜', ['bestia'], ['rugido y chillido']);   // 🐻 Oso pardo joven
   BV('Lianas', 'Arrastrar', ['planta'], ['zarcillos y raíces']);   // 🌿 Musgo carnívoro
   BV('Abrazo de zarcillos', 'Abrazo aplastante', ['planta'], ['zarcillos y raíces']);   // 🌿 Musgo carnívoro
+  BV('Brinco', 'Salto', ['bestia'], ['cuerpo entero']);   // 🦌 Ciervo astado
   // ☀ «que se cure 10 y se saca un estado malo. Cooldown 4» (no una vez por combate): cura fija, sin la Constitución (`curaSinCon`, CreepAcciones).
   BV('Fotosíntesis voraz', 'Segundo aliento', ['planta'], [], sp => {
     Object.assign(sp, {curaMasCon: 10, curaSinCon: true, detalle: 'Toma sol y se recompone: se cura 10 y se saca el estado malo que elija. Cuesta 2 No2 y 3 SP, o cooldown 4.',

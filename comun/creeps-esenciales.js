@@ -815,6 +815,15 @@
     trofeo: {nombre: 'Colmillo de jabalí', precio: 15},
     estrategia: 'Warrior. Toma carrera y embiste: cuanto más lejos arranca, más fuerte pega y puede tumbar. Su punto débil: la magia y los lugares cerrados (sin carrera no hay embestida).'});
 
+  // 🐜 Hormiga soldado (aprobada por el dueño el 2026-12-09). Rehecha desde la del pool de campaña («Cerrar filas» → Táctica de enjambre, que es automática).
+  bestia({linea: 'B-BOS-W2', zona: 'bosque', nombre: 'Hormiga soldado', rol: 'warrior', rolTxt: 'melee', nivel: 1, atrib: [7, 9, 7, 6, 4],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Mandíbulas', tipoDado: 8, peso: 1, detalle: 'Tipo 8 · 1 dado'},
+    armadura: {nombre: 'Caparazón', mods: [{stat: 'def', val: 3}, {stat: 'tipo1', val: 1}],
+      detalle: 'Defensa +3 · Res. crítico Tipo 4 +1 (sin Defensa especial: la magia le pega de lleno).'},
+    pasivas: ['Táctica de enjambre'], habilidades: [['Todas a una', 'Jauría'], ['Cortar la coraza', 'Arrancar la coraza']],
+    trofeo: {nombre: 'Mandíbula de hormiga', precio: 15},
+    estrategia: 'Warrior. Sola es poca cosa; en grupo rodea al más duro, le corta la coraza y lo muerden todas a la vez. Su punto débil: la magia y el fuego en área (vienen amontonadas).'});
+
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;
 })();

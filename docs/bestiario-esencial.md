@@ -29,11 +29,11 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 
 ## 🧭 Seguimiento (work in progress del bestiario)
 
-> ▶ **Retomado el 2026-12-09** (dueño). En curso: 🐜 Hormiga soldado (propuesta mandada, falta el visto bueno).
+> ▶ **Retomado el 2026-12-09** (dueño). Hecha la 🐜 Hormiga soldado; sigue el 🐻 Oso pardo joven.
 
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
-| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 1 de 14 (Jabalí) | 1 (Jabalí) |
+| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 2 de 14 (Jabalí, Hormiga soldado) | 2 |
 | 2 | 🕳 Cuevas | — | — | — |
 | 3 | ⛰ Montañas | — | — | — |
 | 4 | 🏛 Templos y ruinas | — | — | — |
@@ -50,7 +50,7 @@ Nivel 1. ♻ = ya existe en el pool de campaña (se audita y se pasa); ✦ = nue
 | Rol | Bestia | Familia | Idea |
 |---|---|---|---|
 | Warrior | 🐗 Jabalí ✦ ✅ | mamífero | embiste y derriba |
-| Warrior | 🐜 Hormiga soldado ♻ | insecto | mandíbulas, pelea en grupo |
+| Warrior | 🐜 Hormiga soldado ♻ ✅ | insecto | mandíbulas, pelea en grupo |
 | Tanque | 🐻 Oso pardo joven ✦ | mamífero | mucha vida, zarpazo que aturde |
 | Tanque | 🌿 Musgo carnívoro ♻ | planta | agarra y no se mueve |
 | Híbrido | 🦌 Ciervo astado ✦ | mamífero | cornada con carrera |
@@ -111,6 +111,26 @@ La vara: el W1 Hachero (los mismos 33 puntos; su Hacha, su cota y su cofia).
 **Cómo se programó** (sirve para todas las bestias): `bestia({...})` en `comun/creeps-esenciales.js` — arma y armadura naturales (piezas
 `natural: true`), sin equipo del catálogo, sin consumibles ni oro, con trofeo; las habilidades de creep auditadas con otro nombre
 (`[['Embestida', 'Carga que derriba'], …]`, el original queda en `nombreOriginal`). Etiquetas `esencial`, `bestiario` y la zona; `datos.bestiario` = la zona.
+
+## 🐜 Hormiga soldado — Warrior, nivel 1 (✅ aprobada y programada, 2026-12-09: «el resto ok»)
+
+Rehecha desde la del pool de campaña (su «Cerrar filas», +2 de daño a mano para las demás, pasa a ser la Táctica de enjambre, automática).
+
+- **Atributos** (Con · Fue · Agi · Des · Esp): 7 · 9 · 7 · 6 · 4. Vida 35. Turnos de espera.
+- **🦷 Mandíbulas** (arma natural): Tipo 8, 1 dado, sin efecto: lo suyo es pegar en grupo.
+- **🛡 Caparazón** (armadura natural): Defensa +3 · Res. crítico Tipo 4 +1. Sin Defensa especial (la magia le pega de lleno); un poco menos que el
+  Jabalí porque su pasiva vale 2 de Job.
+- **Pasiva**: 🐝 Táctica de enjambre (+1 PdG por cada aliado pegado a ella al atacar).
+- **Habilidades**: 🐜 **Todas a una** (= Jauría: +1 PdG y +1 dado por cada aliado pegado al objetivo) y ✂ **Cortar la coraza** (= Arrancar la
+  coraza: si pega, Armadura rota 1), cooldown 3 cada una.
+- **Botín**: sin oro; trofeo **Mandíbula de hormiga** (15).
+- **Estrategia**: «Warrior. Sola es poca cosa; en grupo rodea al más duro, le corta la coraza y lo muerden todas a la vez. Su punto débil: la magia
+  y el fuego en área (vienen amontonadas).»
+- Quedaron afuera (por ahora): Débil al fuego y una pasiva nueva, «Feromona de alarma» (si golpean a una, las hormigas a 2 casillas o menos ganan +1
+  de daño en su próximo ataque).
+- ✅ **Probada en el mapa** (2026-12-09, «Prueba · General», tres creeps convertidos en hormigas alrededor del Blanco J1): «Todas a una» contó a las
+  otras dos («2 aliados rodean a Blanco J1 → +1 PdG y +2 dados de su arma»), cobró 4 No2 y quedó con cooldown 3; la Táctica de enjambre de una
+  hormiga con otra pegada dio +1.
 
 **Pendiente**: ¿las bestias del bestiario entran también en el «🎲 Creep al azar» del Summoner? Hoy la ficha carga solo el pool de campaña
 (`creeps-base.js`), así que todavía no salen.

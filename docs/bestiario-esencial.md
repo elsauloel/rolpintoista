@@ -224,8 +224,8 @@ Pedido del dueño: comparar lo cargado con su humanoide de la misma línea, nive
 
 - 🐗 Jabalí vs W1 Hachero: +5 vida, +2 Evasión; −2 Defensa, −2 PdG; mismo daño (9) y mismo dado (T8).
 - 🐜 Hormiga soldado vs W2 Berserker: −10 vida, −2 PdG (lo recupera en grupo: Táctica de enjambre), +1 daño, +1 Evasión, dado T8 contra T6.
-- 🐻 Oso pardo joven vs T1 Escudero: misma vida (60); +2 daño; −2 PdG, −1 Defensa, −1 de armadura al daño (sin escudo).
-- 🌿 Musgo carnívoro vs T2 Muralla con púas: misma vida (60); −2 Defensa, +2 de armadura al daño, −2 Bloqueo, −1 PdG, +1 daño, dado T6 contra T8;
+- 🐻 Oso pardo joven vs T1 Escudero: misma vida (60); +2 daño; −2 PdG, −1 Defensa, −1 de Defensa especial (sin escudo).
+- 🌿 Musgo carnívoro vs T2 Muralla con púas: misma vida (60); −2 Defensa, +2 de Defensa especial, −2 Bloqueo, −1 PdG, +1 daño, dado T6 contra T8;
   débil al fuego y una habilidad más.
 - 🦌 Ciervo astado vs H1 Embestidor: −10 vida, +2 Evasión; mismo PdG y daño; dado T4 que perfora 2 contra T8.
 - 🐺 Lobo gris vs L1 Sangrador: +5 vida, +1 daño; −1 PdG, −2 Evasión, −1 Defensa.

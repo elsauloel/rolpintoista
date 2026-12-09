@@ -10432,8 +10432,8 @@ prueba('✨ Bestiario esencial (2026-12-09): la Luciérnaga chispeante — arma 
   igual([[d.con, d.fue, d.agl, d.des, d.esp].join(), a.nombre, a.natural, 'tipoDado' in a, JSON.stringify(a.especial) === JSON.stringify(v.especial), !!d.modoSP,
     CreepCalculo.modTotal(d, 'def'), CreepCalculo.armadmgEfectiva(d), d.pasivas.map(p => p.nombre).join(), d.estados.map(e => e.nombre + ':' + e.debilElem).join(),
     d.habilidades.map(x => x.nombre + ':' + x.nombreOriginal).join(), h('Fogonazo').duelo.tipoDano, /daño de luz/.test(h('Fogonazo').detalle),
-    CreepCalculo.trofeo(d).nombre + ':' + (CreepCalculo.trofeo(d).precioCompra === CreepCalculo.valorNatural(d)), CREEPS_ESENCIALES_FALTAN.length],
-    ['7,2,6,6,12', 'Destello de luciérnaga', true, false, true, true, 3, 1, 'Vuela', 'Débil al fuego:fuego', 'Fogonazo:Cegar,Chispazo:Zap', 'luz', true, 'Luz de luciérnaga:true', 0]);
+    CreepCalculo.trofeo(d).nombre + ':' + (CreepCalculo.trofeo(d).precioCompra === CreepCalculo.valorNatural(d)), CREEPS_ESENCIALES_FALTAN.length, Combatiente.equipoPuesto(d).filter(i => i && i.especial).map(i => i.nombre).join()],
+    ['7,2,6,6,12', 'Destello de luciérnaga', true, false, true, true, 3, 1, 'Vuela', 'Débil al fuego:fuego', 'Fogonazo:Cegar,Chispazo:Zap', 'luz', true, 'Luz de luciérnaga:true', 0, 'Destello de luciérnaga']);
 });
 prueba('⚖ Bestiario esencial (2026-12-09): el equipo natural, emparejado con el de su humanoide — efectos al golpear, daño fijo y Defensa', () => {
   const d = n => CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === n && c.nivel === 1).datos;

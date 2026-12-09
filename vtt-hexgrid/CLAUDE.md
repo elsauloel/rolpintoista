@@ -1422,7 +1422,7 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
 - **🐝 La pasiva Zumbido** (2026-12-09, dueño, el Avispón del bestiario; `js/160-zumbido.js`): quien la tiene (`zumbido` en la tarjeta pública del creep,
   `CreepCalculo`, o en el resumen del personaje, `FichaResumen`; el GM mira también la ficha privada) «zumba». En combate, la pantalla que maneja cada
   token (`zumbManejo`, como js/134) anota cada 700 ms qué rivales que zumban tiene pegados (`zumbPegadosA`: a 1 casilla, en pie, no bajo tierra); uno
-  nuevo encola (`zumbCola`) un `contiendaDuelo` con `pdgCompartido` 10 fijo contra su `rescc`, `empatePierde` (el empate lo resiste). Si no llega,
+  nuevo encola (`zumbCola`) un `contiendaDuelo`: la Destreza del que zumba (`tira: {stat: 'des'}`, la tira quien lo maneja; antes, 10 fijo) contra su `rescc`, `empatePierde` (el empate lo resiste). Si no la resiste,
   `zumbGuardar` le pone (o le suma un stack a) UN estado «Zumbido» (−2 PdG por stack, `permanente`, `hasta` = ZUMB_HASTA, `zumbidoDe` = los tokens a los
   que no resistió; la ficha publica `zumbidoDe`); `zumbLimpiar` le saca los que ya no están pegados o no zumban, y sin ninguno borra el estado. Antes de
   escribir vuelve a mirar los pegados de ahora; reserva por pestaña (`zumbReservar`). Ícono 🐝 (js/88). Inmunidades: `Combatiente.inmunidad`. Si el

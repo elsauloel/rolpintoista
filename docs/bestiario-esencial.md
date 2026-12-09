@@ -255,8 +255,9 @@ pierde tiene -2 a la probabilidad de golpe». Picar y volar no va.
   cuando puede, el Aguijonazo envenenado. Vuela: no lo tiran al piso ni lo dejan rengo. Su punto débil: el fuego y lo poco que aguanta si lo agarran.»
 
 **🐝 Zumbido (pasiva nueva)** — decidido con el dueño: se tira **al quedar pegado**; el −2 dura **mientras siga pegado**; afecta **solo a sus
-rivales**; dos que zumban **se suman** (−2 por cada uno al que no resistió). La tirada va en el cuadro del duelo de siempre: la Res.CC del que quedó
-pegado contra 10 fijo; el empate lo resiste. Si no llega, el estado «Zumbido» (🐝, −2 PdG por stack, «mientras siga pegado al que zumba»); al
+rivales**; dos que zumban **se suman** (−2 por cada uno al que no resistió). La tirada va en el cuadro del duelo de siempre: la **Destreza del que zumba
+contra la Res.CC del que quedó pegado** (dueño, el mismo día: «quiero que sea una tirada de destreza contra la tirada de resistencia al control»;
+antes era Res.CC contra 10 fijo); el empate lo resiste. Si no la resiste, el estado «Zumbido» (🐝, −2 PdG por stack, «mientras siga pegado al que zumba»); al
 despegarse de uno se le va ese stack, y sin ninguno se va el estado. Al volver a pegarse, vuelve a tirar. Cualquier creep o personaje con la pasiva
 zumba (está en el pool de pasivas: Debuffer, cuerpo a cuerpo, control). Programado en el mapa (`vtt-hexgrid/js/160-zumbido.js`). Probado en el
 mapa con clics (GM y Jugador 1): uno pegado → −2 PdG; dos → −4; se va uno → −2; se van los dos → sin Zumbido. Le toca también a una invocación rival pegada.

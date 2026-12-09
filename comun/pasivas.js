@@ -75,9 +75,10 @@ const PASIVAS_BASE = [
   {poolId: 'pasos-silenciosos', nombre: 'Paso ligero', jobCosto: 1, etiquetas: ['asalto', 'cuerpo a cuerpo', 'sigilo', 'ataque'],
    detalle: 'Nadie te oye acercarte por la espalda (no es sigilo: se te ve): se te ve recién al quedar pegado, y no le das tiempo a darse vuelta. Atacar por la espalda te suma +1 PdG más (+2 en total). ⚙ Automatizado: el mapa no te hace oír a 3 casilleros y suma el PdG en el duelo.', mods: [{stat: 'pasossilenciosos', val: 1}]},
   // 🐝 Zumbido (dueño, 2026-12-09, el Avispón del bestiario: «cualquier persona que esté adyacente tiene que tirar su resistencia al crowd control
-  // contra un valor fijo de 10, y si pierde tiene -2 a la probabilidad de golpe»; al quedar pegado, mientras siga pegado, solo a sus rivales, se suma).
+  // contra un valor fijo de 10, y si pierde tiene -2 a la probabilidad de golpe»; al quedar pegado, mientras siga pegado, solo a sus rivales, se suma;
+  // el mismo día: «que sea una tirada de destreza contra la tirada de resistencia al control»).
   {poolId: 'zumbido', nombre: 'Zumbido', jobCosto: 2, etiquetas: ['debuffer', 'cuerpo a cuerpo', 'control', 'criatura'],
-   detalle: 'Un zumbido que no deja concentrarse: cada rival que queda pegado a vos tira su Res.CC contra 10 (el empate lo resiste); si no llega, tiene −2 PdG mientras siga pegado a vos. Dos con Zumbido se suman (−2 por cada uno al que no resistió). ⚙ Automatizado: el mapa abre la tirada al quedar pegado, pone el estado Zumbido y lo saca al despegarse.', mods: [{stat: 'zumbido', val: 1}]},
+   detalle: 'Un zumbido que no deja concentrarse: cada rival que queda pegado a vos tira su Res.CC contra tu Destreza (el empate lo resiste); si no la resiste, tiene −2 PdG mientras siga pegado a vos. Dos con Zumbido se suman (−2 por cada uno al que no resistió). ⚙ Automatizado: el mapa abre la tirada al quedar pegado, pone el estado Zumbido y lo saca al despegarse.', mods: [{stat: 'zumbido', val: 1}]},
   {poolId: 'impulso', nombre: 'Impulso', jobCosto: 1, etiquetas: ['cualquiera', 'recursos'],
    detalle: '+1 No2 (nitros). ⚠ De las más fuertes para 1 Job: a revisar.', mods: [{stat: 'nitros', val: 1}]},
   // 🔭 La única de +1 Rango (dueño, 2026-11-25): era «Vista de halcón» (el id queda); «Largo alcance arcano» se retiró (Combatiente.pasivasAlDia).

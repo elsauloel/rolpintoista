@@ -1,12 +1,13 @@
 // js/160-zumbido.js — 🐝 La pasiva Zumbido (el Avispón del bestiario, 2026-12-09). Dueño: «cualquier persona que esté adyacente tiene que tirar su
-// resistencia al crowd control contra un valor fijo de 10, y si pierde tiene -2 a la probabilidad de golpe». Decidido con el dueño: se tira al quedar
-// pegado; el −2 dura mientras siga pegado; solo a los rivales del que zumba; dos que zumban se suman (−2 por cada uno al que no resistió).
+// resistencia al crowd control contra un valor fijo de 10, y si pierde tiene -2 a la probabilidad de golpe»; el mismo día cambió: «que sea una tirada
+// de destreza contra la tirada de resistencia al control». Decidido con el dueño: se tira al quedar pegado; el −2 dura mientras siga pegado; solo a los rivales del que zumba; dos que zumban se suman (−2 por cada uno al que no resistió).
 /* Cómo anda:
    - Quién zumba: un creep con la pasiva (su tarjeta pública publica `zumbido`, CreepCalculo; el GM lo ve también en la ficha privada) o un personaje
      (su resumen, FichaResumen: `zumbido`). Caído, bajo tierra o inerte, no zumba.
    - En modo combate, cada pantalla mira los tokens que maneja (una sola por token, como el Tótem de silencio, js/134: un creep, el GM; un personaje
      o una invocación, quien lo maneja). Cuando uno queda pegado (a 1 casillero) a un rival que zumba y antes no lo estaba, se abre en el cuadro del
-     duelo de siempre su Res.CC contra 10 fijo (contiendaDuelo, js/78; el empate lo resiste: `empatePierde`). La primera pasada solo anota (al abrir el
+     duelo de siempre la Destreza del que zumba (la tira quien lo maneja: el GM por un creep) contra su Res.CC (contiendaDuelo, js/78; el empate lo
+     resiste: `empatePierde`). La primera pasada solo anota (al abrir el
      mapa no se tira por lo que ya estaba pegado).
    - Si no llega: el estado «Zumbido» (−2 PdG por stack), `permanente` con `hasta` ZUMB_HASTA y `zumbidoDe` = los tokens de los que zumban a los que
      no resistió; un stack por cada uno (se suma). Uno solo por token: un segundo avispón le suma un stack al mismo estado (agregarEstado renovaría
@@ -16,7 +17,6 @@
    - Inmunidades: las de siempre (Combatiente.inmunidad: Invulnerable…). Si el duelo no se pudo abrir, una línea en la Mesa para resolverlo a mano. */
 
 const ZUMB_HASTA = 'mientras siga pegado al que zumba';
-const ZUMB_VALOR = 10;
 const ZUMB_PENA = 2;
 const ZUMB_ESPERA_MS = 6000;
 const zumbPegados = new Map();   // tokenId que maneja esta pantalla → Set de los ids de los que zumban pegados
@@ -112,13 +112,12 @@ async function zumbResolver(id, pid){
   if(!t || !p || !zumbPegadosA(id, t).has(pid)) return;
   const quien = nombreDe(t), de = p.oculto ? 'Alguien' : nombreDe(p);
   if(zumbDe(zumbEstado(t)).includes(String(pid))) return;
-  const aMano = () => { try{ mesaLinea(`🐝 ${quien} quedó pegado a ${de}, que zumba: Res.CC contra ${ZUMB_VALOR}; si no llega, −${ZUMB_PENA} PdG mientras siga pegado (a mano)`, 'recordatorio'); }catch(err){} };
+  const aMano = () => { try{ mesaLinea(`🐝 ${quien} quedó pegado a ${de}, que zumba: su Res.CC contra la Destreza de ${de}; si no la resiste, −${ZUMB_PENA} PdG mientras siga pegado (a mano)`, 'recordatorio'); }catch(err){} };
   if(typeof contiendaDuelo !== 'function'){ aMano(); return; }
-  const c = await contiendaDuelo({yo: {ref: String(p.fichaId || ''), tipo: p.tipo, nombre: nombreDe(p), uid: p.duenoUid || ''}, deTokenId: pid, aTokenId: id, esperar: true,
-    pdgCompartido: {total: ZUMB_VALOR, formula: String(ZUMB_VALOR), rolls: [], mod: 0}, hab: {
+  const c = await contiendaDuelo({yo: {ref: String(p.fichaId || ''), tipo: p.tipo, nombre: nombreDe(p), uid: p.duenoUid || ''}, deTokenId: pid, aTokenId: id, esperar: true, hab: {
       nombre: 'Zumbido', objetivo: 'enemigo',
-      detalle: `${quien} quedó pegado a ${de}, que zumba: su Res.CC contra ${ZUMB_VALOR} fijo (el empate lo resiste). Si no llega, −${ZUMB_PENA} PdG mientras siga pegado a ${de}.`,
-      tira: {formula: String(ZUMB_VALOR), etq: 'Zumbido'}, contra: [{modo: 'rescc', stat: 'rescc', etq: 'Res.CC'}], dano: null, empatePierde: true, efectos: []}});
+      detalle: `${quien} quedó pegado a ${de}, que zumba: la Destreza de ${de} contra la Res.CC de ${quien} (el empate lo resiste). Si no la resiste, −${ZUMB_PENA} PdG mientras siga pegado a ${de}.`,
+      tira: {stat: 'des', etq: 'Destreza'}, contra: [{modo: 'rescc', stat: 'rescc', etq: 'Res.CC'}], dano: null, empatePierde: true, efectos: []}});
   if(c.falla || c.tiempo || c.aMano){ aMano(); return; }
   if(c.cancelado || c.gana !== 'atacante') return;
   const ya = tokens.get(id);

@@ -172,6 +172,7 @@ const Duelo = (() => {
 .duelo-tiro .listo{color:#7fd08c;font-weight:800;font-size:17px}
 .duelo-tiro .num{font-size:64px;font-weight:900;line-height:1}
 .duelo-tiro .det{font-size:12px;color:#aab3ca}
+.duelo-tiro .duelo-espalda{align-self:center;font-size:13px;font-weight:700;color:#ffd9a0;background:rgba(180,90,30,.28);border:1px solid #c9772e;border-radius:8px;padding:3px 10px}
 .duelo-tiro button,.duelo-pie button,.duelo-man button{background:#2d6cdf;color:#fff;border:0;border-radius:10px;padding:11px 14px;font-size:15px;font-weight:700;cursor:pointer}
 .duelo-tiro button:disabled{opacity:.45;cursor:default}
 .duelo-tiro button.sec,.duelo-pie button.sec{background:#2b3347;color:#d5dbec}
@@ -1463,9 +1464,12 @@ const Duelo = (() => {
       // 🗡 Lo sorprendieron por la espalda desde el sigilo (2026-09-26 / 2026-10-30, dueño): su defensa vale 1, tire lo que tire.
       if(campo === 'eva' && m.ataque && m.ataque.sorpresa) m.eva = {...tiro, total: 1, nota: 'lo sorprendieron por la espalda: vale 1'};
       const be = campo === 'pdg' && m.ataque && m.ataque.espalda;   // por la espalda: el PdG del arma o la habilidad
-      if(be && be.pdg) m.pdg = {...tiro, total: tiro.total + be.pdg, mod: tiro.mod + be.pdg, formula: `${tiro.formula} +${be.pdg} espalda`.slice(0, 60)};
+      if(be && be.pdg) m.pdg = {...tiro, total: tiro.total + be.pdg, mod: tiro.mod + be.pdg, formula: `${tiro.formula} +${be.pdg} por la espalda`.slice(0, 90)};
       const bep = campo === 'pdg' && m.ataque ? _num(m.ataque.espaldaPdg) : 0;   // 🗡 ataque por la espalda (la regla general, 2026-10-15)
-      if(bep > 0){ const p0 = m.pdg; m.pdg = {...p0, total: p0.total + bep, mod: p0.mod + bep, formula: `${p0.formula} +${bep} espalda`.slice(0, 60)}; }
+      if(bep > 0){ const p0 = m.pdg; m.pdg = {...p0, total: p0.total + bep, mod: p0.mod + bep, formula: `${p0.formula} +${bep} por la espalda`.slice(0, 90)}; }
+      // 🗡 (2026-12-09, dueño: «que esté de alguna manera resaltado, que diga por la espalda +2 PdG, en el detalle del resultado») lo que sumó, aparte
+      const espT = (be && be.pdg ? _num(be.pdg) : 0) + bep;
+      if(espT > 0) m.pdg = {...m.pdg, espaldaPdg: espT, ...(bep > 0 && m.ataque.pasoLigero ? {pasoLigero: 1} : {})};
       const cca = campo === 'pdg' && m.ataque ? _num(m.ataque.carancho) : 0;   // 🦅 Ojo de carancho: el defensor tiene algún estado malo
       if(cca > 0){ const p0 = m.pdg; m.pdg = {...p0, total: p0.total + cca, mod: p0.mod + cca, formula: `${p0.formula} +${cca} Ojo de carancho`.slice(0, 90)}; }
       const emb = campo === 'pdg' && m.ataque ? _num(m.ataque.embestida) : 0;   // la Embestida de las piernas
@@ -3465,8 +3469,11 @@ const Duelo = (() => {
 
   const nombreDefensa = d => d.hab ? etqContra(d) : d.defensa ? (d.defensa.modo === 'parry' ? 'Parry' + (d.defensa.itemNombre ? ' · ' + d.defensa.itemNombre : '') : d.defensa.modo === 'parrydist' ? '🏹 Parry a distancia' + (d.defensa.itemNombre ? ' · ' + d.defensa.itemNombre : '') : 'Evasión') : 'Defensa';
 
+  // 🗡 «Por la espalda +2 PdG» resaltado debajo de la tirada de PdG (2026-12-09).
+  const espaldaResalteHtml = t => t && _num(t.espaldaPdg) > 0
+    ? `<div class="duelo-espalda">🗡 Por la espalda +${_fmt(t.espaldaPdg)} PdG${_num(t.pasoLigero) ? ' (1 por Paso ligero)' : ''}</div>` : '';
   function numerosHtml(tiro, esNuevo, que, quien){
-    return `<div class="duelo-tiro${esNuevo ? ' nuevo' : ''}"><div class="que">${_esc(que)}${tiro.nota ? ' (' + _esc(tiro.nota) + ')' : ''} · ${_esc(quien)}</div><div class="num">${_fmt(tiro.total)}</div><div class="det">${_esc(tiro.formula || '')}${tiro.rolls && tiro.rolls.length ? ' → ' + tiro.rolls.join(' + ') : ''}${_num(tiro.mod) ? ' ' + (_num(tiro.mod) > 0 ? '+' : '−') + ' ' + Math.abs(_num(tiro.mod)) : ''}</div></div>`;
+    return `<div class="duelo-tiro${esNuevo ? ' nuevo' : ''}"><div class="que">${_esc(que)}${tiro.nota ? ' (' + _esc(tiro.nota) + ')' : ''} · ${_esc(quien)}</div><div class="num">${_fmt(tiro.total)}</div><div class="det">${_esc(tiro.formula || '')}${tiro.rolls && tiro.rolls.length ? ' → ' + tiro.rolls.join(' + ') : ''}${_num(tiro.mod) ? ' ' + (_num(tiro.mod) > 0 ? '+' : '−') + ' ' + Math.abs(_num(tiro.mod)) : ''}</div>${espaldaResalteHtml(tiro)}</div>`;
   }
 
   /* ✍ Elegir manualmente (2026-10-15, dueño: «el duelo termina siendo un poco encorsetado: en cada instancia, además de los botones automatizados,

@@ -27,7 +27,10 @@
 - [x] 🥷 **Paso ligero, el aviso** (2026-12-09, dueño: cartel, Crónica y «🥷 Paso ligero» flotando): en modo combate, un creep con Paso ligero que
   pasa de 2 a 1 casilla por la espalda del Blanco J1: a J1 le sale el cartel «🥷 Paso ligero — … llegó a la espalda de Blanco J1 sin hacer ruido
   (Paso ligero): no le dio tiempo a darse vuelta» con «¡Por la espalda!», queda en la Crónica y flota «🥷 Paso ligero» sobre el que llegó; no le
-  ofrece darse vuelta. Falta en una sesión real: el duelo después, que diga «+2 PdG (1 por Paso ligero)».
+  ofrece darse vuelta. ✔ (mismo día) **Trabado hasta el primer ataque**: J1 no puede girar (el ↻ vuelve atrás con «🥷 … no te da tiempo a darte
+  vuelta. Después de su primer ataque, sí»; el GM sí puede); el búho ataca y en la tirada de PdG sale resaltado **«🗡 Por la espalda +2 PdG (1 por
+  Paso ligero)»** (y la fórmula dice «1d10 +2 por la espalda»); al terminar el duelo a J1 le sale «🥷 Te atacó por la espalda: ahora sí puede darse
+  vuelta» con ↻ Darse vuelta / Seguir así. Falta en una sesión real: el giro a mano trabado (en la prueba se comprobó la traba, no el arrastre del ↻).
 
 ## 💍 Los Buenos de los anillos Comunes (2026-12-09)
 ✅ Probado en el mapa (2026-12-09, «Prueba · General», con los anillos puestos al Blanco J1): el resumen publica Puntería Certera (PdG +3, daño +1)

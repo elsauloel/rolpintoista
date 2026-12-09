@@ -235,6 +235,8 @@ atrás sin ser detectado, aunque no esté en sigilo». La vara: el L2 de los hum
 - Probado en el mapa: Silencio nocturno lo esconde para los jugadores (ver `pruebas-en-el-mapa.md`).
 - **Paso ligero, con aviso** (dueño, 2026-12-09): cuando llega pegado a la espalda, al que lo sufre le sale un cartel «🥷 Paso ligero» (no le dio
   tiempo a darse vuelta), queda en la Crónica y flota «🥷 Paso ligero» sobre el búho; el duelo dice «+2 PdG (1 por Paso ligero)». Vale para cualquiera con Paso ligero.
+  Y (dueño, mismo día) **no se puede dar vuelta hasta el primer ataque**; terminado ese duelo se le ofrece darse vuelta gratis. En la tirada de PdG,
+  «🗡 Por la espalda +2 PdG» va resaltado (para todo ataque por la espalda).
 
 ## ⚖ Comparación con los humanoides esenciales del mismo rol y nivel (2026-12-09)
 

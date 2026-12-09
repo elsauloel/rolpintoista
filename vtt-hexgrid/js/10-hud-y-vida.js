@@ -1613,6 +1613,14 @@ ${e.stacksAMano ? 'Escribí cuántos stacks, +N o -N (0 la saca)' : 'Escribí cu
     rotando = null;
     handleRotar.releasePointerCapture(e.pointerId);
     if(!tok) return;
+    // 🥷 Paso ligero (2026-12-09, dueño): con alguien pegado a la espalda que llegó sin hacer ruido, no se puede dar vuelta hasta que ataque
+    // (el GM sí puede: salida a mano).
+    const traba = !soyGM && modoMapa === 'combate' && typeof pasoLigeroTrabado === 'function' ? pasoLigeroTrabado(id) : null;
+    if(traba && num(tok.rotacion || 0) !== inicial){
+      tok.rotacion = inicial; pedirDibujo();
+      toast(`🥷 ${nombreDe(traba)} llegó a tu espalda con Paso ligero: no te da tiempo a darte vuelta. Después de su primer ataque, sí.`);
+      return;
+    }
     const fin = num(tok.rotacion || 0);
     // Girar cuesta No2 en combate: COSTO_GIRO_NO2 por cada giro de 60° (a debatir, P14)…
     let dif = Math.abs(fin - inicial) % 360;

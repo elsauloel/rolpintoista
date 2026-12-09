@@ -25,6 +25,8 @@ const vueltaALaVista = {pj: new Set(), creep: new Set()};   // por bando: los ri
 const vueltaSeMovio = (rid, r, antes) => !antes.has(rid) || antes.get(rid) !== `${r.col},${r.fila}`;
 const vueltaBando = t => t && t.tipo === 'creep' ? 'creep' : 'pj';
 const pasoLigeroAvisados = new Set();   // 🥷 'idPropio|idRival': ya se avisó que llegó con Paso ligero (hasta que deje de estar pegado a la espalda)
+const pasoLigeroTraba = new Map();      // 🥷 'idPropio|idRival' → ids de duelo que ya había: no se puede dar vuelta hasta que lo ataque (después, se le ofrece)
+const vueltaDuelos = () => typeof Duelo !== 'undefined' && Duelo.lista ? Duelo.lista() : [];
 let vueltaAbierta = false;
 
 // Los tokens que esta pantalla maneja y que pueden darse vuelta.
@@ -88,9 +90,13 @@ function vueltaRevisar(){
       const k = id + '|' + rid;
       if(!dueloEsRival(t, r)) return;
       const dist = distanciaHex({col: t.col, fila: t.fila}, {col: r.col, fila: r.fila}), enCuna = enCunaCiega(r, t);
-      if(dist !== 1 || !enCuna){ pasoLigeroAvisados.delete(k); return; }
+      if(dist !== 1 || !enCuna){ pasoLigeroAvisados.delete(k); pasoLigeroTraba.delete(k); return; }
       if(NoVisto.pasoLigeroLlega({pasosSilenciosos: pasosSilenciosos(r), dist, enCuna, seMovio: vueltaSeMovio(rid, r, posAntes),
-        aLaVista: vueltaRivalPresente(rid, r, bando), yaAvisado: pasoLigeroAvisados.has(k)})){ pasoLigeroAvisados.add(k); pasoLigeroAvisar(id, rid); }
+        aLaVista: vueltaRivalPresente(rid, r, bando), yaAvisado: pasoLigeroAvisados.has(k)})){
+        pasoLigeroAvisados.add(k); pasoLigeroTraba.set(k, new Set(vueltaDuelos().map(d => d.id))); pasoLigeroAvisar(id, rid);
+      } else if(pasoLigeroTraba.has(k) && !oferta && NoVisto.pasoLigeroAtaco(vueltaDuelos(), id, rid, pasoLigeroTraba.get(k))){
+        pasoLigeroTraba.delete(k); oferta = {id, rid, aviso: 'atacado'};   // ya lo atacó: ahora sí, se le ofrece darse vuelta
+      }
     });
     if(oferta || !prev || prev.pos !== pos) return;   // la primera vez, o se movió / giró él mismo
     const nuevos = [...avisos.keys()];
@@ -106,8 +112,8 @@ const vueltaPublico = t => t.tipo !== 'creep' || (!enSigilo(t) && (typeof visibl
 async function vueltaOfrecer(id, rid, aviso){
   const t = tokens.get(id), r = tokens.get(rid);
   if(!t || !r) return;
-  const aparecio = aviso === 'aparecio';
-  const titulo = aparecio ? 'Alguien apareció a tus espaldas' : 'Pasos a tu espalda', icono = aparecio ? '👀' : '👂';
+  const aparecio = aviso === 'aparecio' || aviso === 'atacado', atacado = aviso === 'atacado';
+  const titulo = atacado ? 'Te atacó por la espalda' : aparecio ? 'Alguien apareció a tus espaldas' : 'Pasos a tu espalda', icono = atacado ? '🥷' : aparecio ? '👀' : '👂';
   vueltaAbierta = true;
   try{
     const flanco = vueltaFlanco(t, rid);
@@ -119,7 +125,9 @@ async function vueltaOfrecer(id, rid, aviso){
       if(vueltaPublico(t)) momentoAbrir({tipo: 'flanqueado', icono, titulo: `${nombreDe(t)} está flanqueado: ${nombreDe(r)} ${aparecio ? 'apareció a su espalda' : 'le llega por la espalda'}`});
       return;
     }
-    const si = await Confirmar.preguntar(aparecio
+    const si = await Confirmar.preguntar(atacado
+      ? `${nombreDe(r)} atacó a ${nombreDe(t)} por la espalda: ahora sí puede darse vuelta. ¿Se da vuelta para no darle la espalda? (no cuesta No2)`
+      : aparecio
       ? `${nombreDe(r)} apareció a la espalda de ${nombreDe(t)}. ¿Se da vuelta para no darle la espalda? (no cuesta No2)`
       : `${nombreDe(t)} oye pasos: ${nombreDe(r)} se acerca por la espalda. ¿Se da vuelta para no darle la espalda? (no cuesta No2)`,
       {titulo, icono, si: '↻ Darse vuelta', no: 'Seguir así'});
@@ -131,6 +139,11 @@ async function vueltaOfrecer(id, rid, aviso){
     if(vueltaPublico(t2)) momentoAbrir({tipo: 'darse-vuelta', icono: '↻', titulo: aparecio ? `${nombreDe(t2)} notó a ${nombreDe(r2)} a su espalda y se dio vuelta` : `${nombreDe(t2)} oyó a ${nombreDe(r2)} y se dio vuelta`});
   }catch(err){ console.error('No se pudo ofrecer darse vuelta:', err); }
   finally{ vueltaAbierta = false; }
+}
+// 🥷 ¿Está trabado por un Paso ligero (alguien pegado a su espalda que todavía no lo atacó)? → el que lo traba, o null.
+function pasoLigeroTrabado(id){
+  for(const k of pasoLigeroTraba.keys()){ const [a, rid] = k.split('|'); if(a === id && tokens.get(rid)) return tokens.get(rid); }
+  return null;
 }
 // 🥷 El aviso de Paso ligero: el cartel en esta pantalla (la del que lo sufre), la Crónica (si los dos son públicos) y «🥷 Paso ligero» flotando
 // sobre el que llegó (lo publica, para todas las pantallas que lo ven: js/96).

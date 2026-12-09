@@ -173,6 +173,13 @@ const NoVisto = (() => {
   function pasoLigeroLlega(o){
     return !!(o && o.pasosSilenciosos && o.dist === 1 && o.enCuna && o.seMovio && o.aLaVista && !o.yaAvisado);
   }
+  /* …y después del primer ataque ya se puede dar vuelta (dueño, 2026-12-09: «si alguien se acerca por la espalda con paso ligero, no te permite
+     darte vuelta. Después del primer ataque, ya te podés dar vuelta»). ¿Hay un duelo terminado de `rid` contra `id` que no estaba cuando llegó
+     (`antes`: los ids de duelo que ya había)? */
+  function pasoLigeroAtaco(duelos, id, rid, antes){
+    return (duelos || []).some(d => d && d.estado === 'resuelto' && d.atacante && d.defensor && d.atacante.tokenId === rid && d.defensor.tokenId === id
+      && !(antes && antes.has(d.id)));
+  }
   const pasoLigeroTxt = (quien, aQuien) => `${quien} llegó a la espalda de ${aQuien} sin hacer ruido (Paso ligero): no le dio tiempo a darse vuelta.`;
   function espaldaAviso(o){
     if(!o) return '';
@@ -337,6 +344,6 @@ const NoVisto = (() => {
   const nombreEnOrden = o => !!o && !o.oculto && (o.tipo === 'creep' ? !!o.conocido : true);
   // 📣 ¿Esta línea de la Mesa es de `nombre` (la escribe o lo nombra)? Para guardar los anuncios de un creep escondido hasta delatarlo (P264).
   const esDe =(nombre, quien, texto) => !!nombre && (String(quien || '').trim() === String(nombre).trim() || nombrados(String(texto || ''), [nombre]).length > 0);
-  return {pasoLigeroLlega, pasoLigeroTxt, identidadALaVista, marcaTurno, nombreEnOrden, permitirTurno, ALGUIEN, INCIERTA, hallar, nubeCortaVista, esDe, finTurnoMarca, finTurnoListo, ocultoExplica, FIN_SIN_ORDEN_MS, FIN_TOPE_MS, FIN_LIBRE_TOPE_MS, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, barridoAire, barridoAireCuando, BARRIDO_AIRE_PREGUNTA, barridoAireLinea, golpeRevela, cartelDueloOculto, segTxt, cuentaOcultoTxt, cuentaOcultoChip, escondidoParaRival, espaldaAviso, estadoNube, NUBE_NOMBRE, fueraDeTurnoMover};
+  return {pasoLigeroLlega, pasoLigeroAtaco, pasoLigeroTxt, identidadALaVista, marcaTurno, nombreEnOrden, permitirTurno, ALGUIEN, INCIERTA, hallar, nubeCortaVista, esDe, finTurnoMarca, finTurnoListo, ocultoExplica, FIN_SIN_ORDEN_MS, FIN_TOPE_MS, FIN_LIBRE_TOPE_MS, nombrados, anonimo, decidir, anonimoEn, loVeElEscondido, escondido, tarjetasTurno, conValor, sinOjo, elegible, barridoSeparar, barridoAire, barridoAireCuando, BARRIDO_AIRE_PREGUNTA, barridoAireLinea, golpeRevela, cartelDueloOculto, segTxt, cuentaOcultoTxt, cuentaOcultoChip, escondidoParaRival, espaldaAviso, estadoNube, NUBE_NOMBRE, fueraDeTurnoMover};
 })();
 if(typeof window !== 'undefined') window.NoVisto = NoVisto;

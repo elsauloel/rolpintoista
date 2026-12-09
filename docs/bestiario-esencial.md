@@ -25,6 +25,23 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
    Zarpazo erguido del oso, que sienta en vez de empujar) queda en la bestia (`ajustar`), no en el pool.
 5. **Programarla** cuando la zona queda aprobada (como las líneas humanoides, en el pool esencial).
 
+## 📏 Criterios de diseño (se van sumando a medida que se decide; valen para todas las bestias que siguen)
+
+- **La vara es su humanoide esencial** de la misma línea y nivel (W1 Hachero, T1 Escudero, L1 Sangrador…): mismos **33 puntos** de atributos.
+- **Equipo natural equivalente al del humanoide** (dueño, 2026-12-09: «el valor absoluto del equipo de los humanoides… tendrían que ser más o
+  menos equivalentes»): el arma natural lleva un **efecto al golpear** como el del arma del humanoide (Sangrado, Derribar, Rompe armadura, Veneno…)
+  y su daño fijo; el pelaje / caparazón suma **lo mismo que todas las piezas** del humanoide (Defensa, Defensa especial, Evasión, PdG…), porque la
+  bestia no tiene escudo, botas ni anillo. Se compara pieza por pieza al proponerla.
+- **Botín** (dueño, 2026-12-09: «le subimos el botín»): sin oro; el **trofeo vale lo que vale todo el equipo de su humanoide** (precio de
+  compra), para que venderlo rinda lo mismo.
+- **Dos habilidades**, como las líneas humanoides; una tercera solo si el dueño la pide (el sigilo del Búho) o le da identidad (la cura del Musgo).
+- **Nombres**: la habilidad genérica se renombra con nombre de bestia (Pegar fuerte → Colmillazo); la que ya tiene nombre de bestia (Zarpazo,
+  Coletazo, Mordisco feroz…) lo conserva.
+- **Nada «una vez por combate»** en las bestias: si es fuerte, cooldown alto (dueño, la Fotosíntesis voraz: «a lo sumo que tenga un cooldown alto»).
+- **Rasgos de familia**: lo que vuela lleva la pasiva **Vuela**; las plantas y los bichos que corresponda, **Débil al fuego**.
+- **Al proponerla al dueño**: cada atributo con su número al lado («Constitución 6 · Fuerza 5 · …»), nunca nombres por un lado y números por otro;
+  y los nombres del juego tal cual (Defensa especial, no inventar otros).
+
 ## Decisiones (dueño, 2026-12-08)
 
 - **Solo nivel 1** por ahora: «a partir de ahí para arriba se puede subirle los niveles manualmente hasta que tenga tiempo de ir diseñando los
@@ -36,7 +53,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 
 ## 🧭 Seguimiento (work in progress del bestiario)
 
-> ▶ **Retomado el 2026-12-09** (dueño). Hechos la 🐜 Hormiga soldado, el 🐻 Oso pardo joven, el 🌿 Musgo carnívoro, el 🦌 Ciervo astado, el 🐺 Lobo gris y el 🦉 Búho cazador; sigue el 🐝 Avispón.
+> ▶ **Retomado el 2026-12-09** (dueño). Hechos la 🐜 Hormiga soldado, el 🐻 Oso pardo joven, el 🌿 Musgo carnívoro, el 🦌 Ciervo astado, el 🐺 Lobo gris y el 🦉 Búho cazador; sigue el 🐝 Avispón (propuesto al dueño el 2026-12-09: Constitución 6 · Fuerza 5 · Agilidad 10 · Destreza 10 · Especial 2, Aguijón Tipo 4 + 1 con Veneno 2 al 50 %, Coraza de avispón Defensa +2 y Defensa especial +1, Vuela, Débil al fuego, Aguijonazo ← Hoja envenenada y Picar y volar ← Hit and run —o un Zumbido—, trofeo 180; vara: L3 Asesino de las sombras).
 
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|

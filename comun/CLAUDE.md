@@ -1099,6 +1099,9 @@ versión parecida en más de una, es candidato a juntar.
   Iniciativa: `FichaAcciones.tirarValorStat` y `FichaBotonera.tiradaStat` (ficha y Botonera del mapa), `CreepAcciones.tirada` (Acciones), `InvAcciones.tirada`
   y el mapa (js/04). El resumen publica `iniFijo` (siempre, aunque sea 0) e `iniFijoDe`. La 🔍: `lupaTirada(valor, fijo)` suma «Prisa +5 (al resultado)» y
   «Se tira 1d6 +5 Prisa»; el botón de la Botonera dice «🎲+5» y lo explica en su globo. Dudas: P279.
+- **`fx-ataque.js`** (`FxAtaque`, 2026-12-09) — las animaciones del ataque común, puro: `esComun(d, esDisparo)`, `pasos(d, vistos, esDisparo)` (qué
+  paso del duelo toca animar: pego / esquivo / parry / bloqueado / golpe), `DUR`, `CARTEL` y la geometría (`swing`, `bamboleo`, `sacudida`, `choque`,
+  `tajo`). Lo dibuja el mapa (vtt-hexgrid/js/159); probado en `pruebas.html`.
 - **`fx-revelado.js`** (`FxRevelado`, 2026-11-30, P429) — «👁 ¡Revelado!», puro: `tiempos(poco)`, `alfaToken(ms, poco)` (el token aparece en 0,5 s),
   `manchas(semilla, n)` / `mancha(m, ms, poco)` (el humo que se abre y se va en 0,9 s), `revelados({antes, ahora, escondidoEn, ahoraMs, ventana})` (los
   que se acaban de ver y estaban escondidos para esa pantalla) y `CARTEL_TXT`. Lo dibuja el mapa (vtt-hexgrid/js/145); probado en `pruebas.html`.

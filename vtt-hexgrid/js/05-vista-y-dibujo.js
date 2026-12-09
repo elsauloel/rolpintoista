@@ -521,6 +521,11 @@ function calcularDisposicion(){
     const p = resuFxPosToken(d.id);
     if(p){ d.y += p.dy; d.gancho = true; d.tv = {sx: p.s, sy: p.s}; }
   });
+  // ⚔ El ataque común (js/159): el que esquiva se bambolea al costado y el que recibe el golpe se sacude.
+  if(typeof ataqueFxPosToken === 'function') res.forEach(d => {
+    const p = ataqueFxPosToken(d.id);
+    if(p){ d.x += p.dx; d.y += p.dy; d.gancho = true; }
+  });
   return res;
 }
 
@@ -1570,6 +1575,7 @@ function dibujarLienzo(){
   if(typeof mosquitosEncima === 'function') mosquitosEncima();   // 🦟 la Nube de mosquitos vuela encima de los tokens (js/152)
   if(typeof raizDibujar === 'function' && raizDibujar(z, 'aire')) animando = true;   // 🌱 el tentáculo, encima de los tokens (js/153)
   if(typeof duendeDibujar === 'function' && duendeDibujar(z)) animando = true;
+  if(typeof ataqueFxDibujar === 'function' && ataqueFxDibujar(z)) animando = true;   // ⚔ la espada, el esquive, el parry y el tajo del ataque común (js/159)
   if(typeof resDibujar === 'function' && resDibujar(z)) animando = true;   // 💥 «−N» / «+N» / «¡CRÍTICO!» al aplicar (js/156)   // 💧 el Duende aguatero, encima de los tokens (js/154)
   if(typeof dibujarEfectosResu === 'function' && dibujarEfectosResu(z)) animando = true;   // ✨ las animaciones de resurrección: Ankh, Fénix, Revive, Pacto (js/125)
   if(typeof dibujarEfectosLanza === 'function' && dibujarEfectosLanza(z)) animando = true;   // (sigue abajo)

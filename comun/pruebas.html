@@ -52,6 +52,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
+<script src="fx-ataque.js?v=20261209ataque"></script>
 <script src="combatiente.js?v=20261208minima"></script>
 <script src="creep-calculo.js?v=20261209buenos"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
@@ -3758,6 +3759,36 @@ prueba('🥷 el mapa: js/145 se engancha al dibujo (quién se dibuja, el alfa de
   cierto(/ganchoEvaEmpezar\(\{a: id, texto: FxRevelado\.CARTEL_TXT, color: 'revelado'/.test(t145) && !/ganchoEvaPublicar/.test(t145), 'el cartel no se publica');
   cierto(/reveladoPorOjo\(t\)\)+ return;/.test(t145), 'lo que el GM ve por el ojo no cuenta');
   cierto(/revelado: \{arriba:/.test(t96) && /comun\/fx-revelado\.js\?v=/.test(html) && /js\/145-revelado-fx\.js\?v=/.test(html), 'el color y la carga');
+});
+prueba('⚔ Las animaciones del ataque común: qué paso se anima (FxAtaque.pasos)', () => {
+  const base = {id: 'd1', ataque: {tipo: 'arma'}, atacante: {tokenId: 'a'}, defensor: {tokenId: 'b'}};
+  const tipos = (d, v) => FxAtaque.pasos(d, v || new Set(), () => false).map(p => p.tipo);
+  igual(tipos(base), []);
+  igual(tipos({...base, contacto: {gana: 'atacante'}, resultado: 'pego'}), ['pego']);
+  igual(tipos({...base, contacto: {gana: 'defensor'}, defensa: {modo: 'eva'}, resultado: 'fallo'}), ['esquivo']);
+  igual(tipos({...base, contacto: {gana: 'defensor'}, defensa: {modo: 'parry'}, fase: 'bloqueo'}), ['parry']);
+  igual(tipos({...base, contacto: {gana: 'defensor'}, defensa: {modo: 'parry', escudo: true}, bloq: {gana: 'defensor'}, resultado: 'bloqueado'}, new Set(['d1:contacto'])), ['bloqueado']);
+  igual(FxAtaque.pasos({...base, contacto: {gana: 'defensor'}, defensa: {modo: 'parry', escudo: true}}, new Set(), () => false)[0].escudo, true);
+  igual(tipos({...base, contacto: {gana: 'atacante'}, resultado: 'pego', dano: {aplicado: true}}, new Set(['d1:contacto'])), ['golpe']);
+  igual(tipos({...base, contacto: {gana: 'defensor'}, defensa: {modo: 'parry'}, bloq: {gana: 'atacante'}, resultado: 'mitad', dano: {aplicado: true}}, new Set(['d1:contacto'])), ['golpe']);
+  igual(tipos({...base, hab: {nombre: 'x'}, contacto: {gana: 'atacante'}}), [], 'una habilidad no');
+  igual(FxAtaque.pasos({...base, contacto: {gana: 'atacante'}}, new Set(), () => true), [], 'un disparo no');
+  igual(tipos({...base, contacto: {gana: 'defensor'}, defensa: {modo: 'parrydist'}}), [], 'el parry a distancia no');
+});
+prueba('⚔ Las animaciones del ataque común: la geometría (swing, bamboleo, choque, tajo) y el mapa las carga', async () => {
+  const s0 = FxAtaque.swing(0, true), s1 = FxAtaque.swing(600, true), s2 = FxAtaque.swing(600, false);
+  cierto(s0.ang < -1.5 && Math.abs(s1.ang) < 1e-9 && s2.ang > 0.9, 'la hoja baja hasta el defensor, o pasa de largo');
+  cierto(s1.lejos > s2.lejos, 'si pega llega más lejos');
+  igual(FxAtaque.bamboleo(0), 0); igual(FxAtaque.bamboleo(2000), 0); cierto(FxAtaque.bamboleo(300) > 0.1, 'se corre');
+  igual(FxAtaque.sacudida(100, 200), 0); cierto(Math.abs(FxAtaque.sacudida(230, 200)) > 0, 'se sacude');
+  cierto(FxAtaque.choque(400).chispa >= 0 && FxAtaque.choque(100).chispa < 0, 'las chispas al chocar');
+  cierto(FxAtaque.tajo(0).largo === 0 && FxAtaque.tajo(300).largo === 1, 'el tajo cruza');
+  const [t05, t156, t159, html] = await Promise.all(['js/05-vista-y-dibujo.js', 'js/156-resolucion-fx.js', 'js/159-ataque-fx.js', 'mapa.html']
+    .map(f => fetch('../vtt-hexgrid/' + f, {cache: 'no-store'}).then(r => r.text())));
+  cierto(/ataqueFxPosToken\(d\.id\)/.test(t05) && /ataqueFxDibujar\(z\)/.test(t05), 'los ganchos del dibujo');
+  cierto(/ATAQUE_FX_DEMORA_NUM/.test(t156), 'el número sale después del tajo');
+  cierto(/ataqueTrasDados/.test(t159) && /dcVisible/.test(t159), 'espera los dados y respeta lo que no se ve');
+  cierto(/comun\/fx-ataque\.js\?v=/.test(html) && /js\/159-ataque-fx\.js\?v=/.test(html), 'la carga');
 });
 prueba('🚩 Ni el tótem ni el estandarte entran a un área, onda, cono, línea o zona (2026-11-27, dueño: «el estandarte de guerra no debe tirar resistencia a shockwave»; P372)', async () => {
   const leer = async f => (await fetch('../vtt-hexgrid/js/' + f, {cache: 'no-store'})).text();

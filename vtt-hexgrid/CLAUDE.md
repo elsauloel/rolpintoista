@@ -1404,6 +1404,17 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   pantalla la arranca una sola vez por token (la publican el GM y el dueño a la vez). Mientras dura, `acidoFxAlfa(id)` esconde el token de verdad (js/05)
   y lo reemplaza el blob: se hincha y se redondea (con su color y su letra), se agrieta con luz verde flúo que chorrea, estalla (fogonazo y gotas) y
   queda el charco burbujeando ~5 s (`acidoFxDibujar(z, 'piso')` debajo de los tokens, `'aire'` encima). No escribe nada más en Firebase.
+- **⚔ Las animaciones del ataque común** (2026-12-09, dueño: «después de cada resultado de los pasos del ataque, en los tokens aparezca un mensajito o
+  algún tipo de animación»; `js/159-ataque-fx.js` + lo puro en `comun/fx-ataque.js`): solo ataques con arma cuerpo a cuerpo (no habilidades, ni
+  disparos, ni el parry a distancia: `FxAtaque.esComun`). Un reloj de 250 ms mira `Duelo.lista()` y, con `FxAtaque.pasos(d, vistos)`, dispara cada
+  paso una sola vez (los duelos que ya estaban al abrir el mapa no se animan) y después de que los dados 3D quedan quietos (`ataqueTrasDados`):
+  **contacto ganado** = la espada sale del atacante y hace un swing con chispas y sacudida del defensor (`pego`); **esquivó** = el swing pasa de largo,
+  el defensor se bambolea de costado y «¡ESQUIVÓ!» (`esquivo`); **parry ganado** = dos espadas (o espada contra escudo, `d.defensa.escudo`) que chocan
+  y «¡PARRY!»; **bloqueo ganado** = el mismo choque y «¡BLOQUEADO!»; **al aplicar el daño** (`d.dano.aplicado`, pegó o mitad) = el tajo rojo y blanco
+  sobre el defensor; el número rojo de js/156 sale `ATAQUE_FX_DEMORA_NUM` ms después (`resDano`). El movimiento del token: `ataqueFxPosToken` (gancho en
+  `calcularDisposicion`, js/05); el dibujo: `ataqueFxDibujar` (js/05, antes de `resDibujar`). Solo si esta pantalla ve al defensor (`dcVisible`); sin el
+  atacante a la vista, no hay espada. Con «reducir movimiento», solo los carteles. Local: no escribe nada en Firebase. Probado con clics en «Prueba ·
+  General» (los cuatro casos, con video).
 - **💀 Cuando tu personaje cae** (2026-12-04, dueño; `js/148-caida-fx.js`): solo en la pantalla del jugador dueño. `actualizarMuerteMapa` (js/13), cuando
   la pantalla roja recién aparece, llama a `caidaEntrada` (fogonazo, el contador grande que se asienta arriba, la cámara viaja al token; no al abrir el
   mapa). `resuFxEmpezar` (js/125) suma antes de la animación lo que devuelve `caidaSalvado(t, forma)`: la muerte de mentira (si la roja no estaba) y

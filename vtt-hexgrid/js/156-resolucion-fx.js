@@ -24,7 +24,8 @@ function resDano(d){
   const dn = d.dano, id = d.defensor && d.defensor.tokenId;
   if(!id) return;
   const crit = d.resultado === 'pego' && d.crit && d.crit.critico;
-  const dem = RES_DEMORA_ANIM[(d.hab && d.hab.anim) || ''] || 0;   // que salga cuando la animación pega
+  const dem = (RES_DEMORA_ANIM[(d.hab && d.hab.anim) || ''] || 0)   // que salga cuando la animación pega
+    + (typeof ataqueEsDisparo === 'function' && typeof FxAtaque !== 'undefined' && FxAtaque.esComun(d, ataqueEsDisparo) && !ataquePoco() ? ATAQUE_FX_DEMORA_NUM : 0);   // ⚔ después del tajo (js/159)
   if(dn.invulnerable) resAgregar(id, 'INVULNERABLE', '#BFD8FF', {tam: 0.8, demora: dem});
   else{
     const mg = dn.magico || null;

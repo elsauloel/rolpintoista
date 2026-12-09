@@ -1922,6 +1922,16 @@
   BV('Aguijonazo', 'Hoja envenenada', ['bestia'], ['aguijón'], sp => {   // 🐝 Avispón (el único veneno que tiene: el Aguijón va con crítico)
     sp.detalle = sp.detalle.replace('Una hoja untada en veneno', 'Clava hondo el aguijón cargado de veneno');
   });
+  // 🕷 Araña tejedora (2026-12-09, dueño: «un chorro de ácido que hace daño especial y rompe armadura, con CD 2… también la tela tendida»).
+  BV('Chorro de ácido', 'Escupitajo ácido', ['bestia'], ['escupitajo'], sp => {
+    sp.detalle = sp.detalle.replace('Le escupe ácido', 'Le lanza un chorro de ácido').replace('o cooldown 3', 'o cooldown 2');
+    return {cd: 2};
+  });
+  BV('Tela tendida', 'Red tendida', ['bestia'], ['telaraña'], sp => {
+    sp.detalle = sp.detalle.replace('Tiende una red oculta', 'Teje una tela casi invisible').replace('la red cae sobre todas', 'la tela se cierra sobre todas');
+    sp.ataqueTxt = sp.ataqueTxt.replace('una red oculta', 'una tela oculta');
+    if(sp.trampaColocar){ sp.trampaColocar.nombre = 'Tela tendida'; sp.trampaColocar.color = '#D8D8D8'; if(sp.trampaColocar.soltar) sp.trampaColocar.soltar.visual = 'telarana'; }
+  });
   window.HABS_CREEP_SINTESIS = SINTESIS;
   window.HABILIDADES_CREEP_BASE = lista;
   window.HABILIDADES_CREEP_CATALOGO = lista.filter(e => !e.archivada);

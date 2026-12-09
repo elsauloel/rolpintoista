@@ -900,6 +900,20 @@
     trofeo: {nombre: 'Aguijón de avispón'},
     estrategia: 'Liviano. Llega volando, se pega y zumba: al que no aguanta el zumbido le cuesta pegarle. Clava el aguijón (busca el crítico) y, cuando puede, el Aguijonazo envenenado. Vuela: no lo tiran al piso ni lo dejan rengo. Su punto débil: el fuego y lo poco que aguanta si lo agarran.'});
 
+  // 🕷 Araña tejedora (2026-12-09, dueño: «un chorro de ácido que hace daño especial y rompe armadura, con CD 2. Y un ataque tipo 4 con sus mandíbulas,
+  // que envenene. También la tela tendida»). La vara: el R3 Trabador (Ballesta del baqueano Tipo 4 + 2, Perfora 1; Chaleco de cuero y Botas de cuero
+  // de vaca: Defensa +3 y Res. crítico Tipo 4 +1). Esp más alta que el Trabador: el Chorro de ácido tira PdG.Esp.
+  bestia({linea: 'B-BOS-R3', zona: 'bosque', nombre: 'Araña tejedora', rol: 'rango', rolTxt: 'rango', nivel: 1, atrib: [7, 5, 7, 8, 6], tipo: 'bestia',   // Con Fue Agi Des Esp
+    arma: {nombre: 'Mandíbulas', tipoDado: 4, peso: 1, fijo: 2, perfora: 1,
+      efectosGolpe: [{nombre: 'Envenenar', caras: 4, exitos: 1, dado: '', stacks: 2, detalle: '25 % de dejar Veneno (2 stacks).'}],
+      detalle: 'Tipo 4 · 1 dado + 2 · Perfora 1 · Veneno 2 stacks 25 % (4 en d4)'},
+    armadura: {nombre: 'Caparazón quitinoso', mods: [{stat: 'def', val: 3}, {stat: 'tipo1', val: 1}], detalle: 'Defensa +3 · Res. crítico Tipo 4 +1.'},
+    estados: [{nombre: 'Débil al fuego', polaridad: 'otro', permanente: true, turnos: 0, activo: true, stacks: 1, natural: true, debilElem: 'fuego',
+      detalle: 'Su tela y su cuerpo arden: el fuego le hace el doble de daño. ⚙ Automatizado.'}],
+    habilidades: ['Chorro de ácido', 'Tela tendida'],
+    trofeo: {nombre: 'Glándula de seda'},
+    estrategia: 'Rango. Teje la tela donde va a pasar el rival y le tira el chorro de ácido de lejos, que le come la armadura; al que llega enredado lo muerde con veneno. Su punto débil: el fuego.'});
+
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;
 })();

@@ -58,7 +58,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
-| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 8 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón) | 6 |
+| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 9 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora) | 6 |
 | 2 | 🕳 Cuevas | — | — | — |
 | 3 | ⛰ Montañas | — | — | — |
 | 4 | 🏛 Templos y ruinas | — | — | — |
@@ -82,7 +82,7 @@ Nivel 1. ♻ = ya existe en el pool de campaña (se audita y se pasa); ✦ = nue
 | Liviano | 🐺 Lobo gris ♻ ✅ | mamífero | manada: más fuerte junto a otro lobo |
 | Liviano | 🦉 Búho cazador ✦ ✅ | ave | vuela, ataca desde el sigilo de noche |
 | Liviano | 🐝 Avispón ✦ ✅ | insecto | vuela, zumba, aguijón que busca el crítico y Aguijonazo con veneno, débil al fuego |
-| Rango | 🕷 Araña tejedora ✦ | arácnido | telaraña a distancia que atrapa |
+| Rango | 🕷 Araña tejedora ✦ ✅ | arácnido | mandíbulas con veneno, chorro de ácido que rompe armadura, tela tendida |
 | Mago | ✨ Luciérnaga chispeante ♻ | insecto | chispa de luz, destello que ciega |
 | Support | 🐝 Abeja obrera ♻ | insecto | miel que cura, zumbido que anima |
 | Debuffer | 🐍 Víbora del helecho ✦ | reptil | mordida venenosa |
@@ -262,6 +262,24 @@ antes era Res.CC contra 10 fijo); el empate lo resiste. Si no la resiste, el est
 despegarse de uno se le va ese stack, y sin ninguno se va el estado. Al volver a pegarse, vuelve a tirar. Cualquier creep o personaje con la pasiva
 zumba (está en el pool de pasivas: Debuffer, cuerpo a cuerpo, control). Programado en el mapa (`vtt-hexgrid/js/160-zumbido.js`). Probado en el
 mapa con clics (GM y Jugador 1): uno pegado → −2 PdG; dos → −4; se va uno → −2; se van los dos → sin Zumbido. Le toca también a una invocación rival pegada.
+
+
+## 🕷 Araña tejedora — Rango, nivel 1 (✅ programada, 2026-12-09)
+
+La vara: el R3 Trabador (Ballesta del baqueano: Tipo 4 + 2, Perfora 1; Chaleco de cuero y Botas de cuero de vaca). Del dueño: «quiero que tenga un
+ataque/habilidad especial a distancia, un chorro de ácido que hace daño especial y rompe armadura, con CD 2. Y que tenga un ataque tipo 4 con sus
+mandíbulas, que envenene. También la tela tendida.» (Se cayó la Tela de araña de la primera propuesta.)
+
+- **Atributos**: Constitución 7 · Fuerza 5 · Agilidad 7 · Destreza 8 · Especial 6. Vida 35. Más Especial que el Trabador (Destreza 11, Especial 2)
+  porque el Chorro de ácido tira PdG especial (propuesta de Claude, a confirmar).
+- **🕷 Mandíbulas** (cuerpo a cuerpo): Tipo 4, 1 dado + 2, Perfora 1, 25 % de Veneno (2 stacks). **Caparazón quitinoso**: Defensa +3 · Res. crítico Tipo 4 +1.
+- **Débil al fuego** (el estado: el fuego le hace el doble).
+- **Habilidades**: 🧪 **Chorro de ácido** (el Escupitajo ácido con cooldown 2 en vez de 3: su PdG especial contra la Evasión, a su Rango; si pega,
+  2d6 de ácido y Armadura rota) · 🕸 **Tela tendida** (la Red tendida: una tela oculta en 7 casillas de su Rango; al pisar una se cierra sobre todas,
+  Inmovilizado; se escurre o se suelta con Fuerza contra su Destreza).
+- **Botín**: trofeo **Glándula de seda** (el precio, el automático: 235).
+- **Estrategia**: «Rango. Teje la tela donde va a pasar el rival y le tira el chorro de ácido de lejos, que le come la armadura; al que llega enredado
+  lo muerde con veneno. Su punto débil: el fuego.»
 
 ## ⚖ Comparación con los humanoides esenciales del mismo rol y nivel (2026-12-09)
 

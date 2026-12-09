@@ -53,11 +53,11 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 
 ## 🧭 Seguimiento (work in progress del bestiario)
 
-> ▶ **Retomado el 2026-12-09** (dueño). Hechos la 🐜 Hormiga soldado, el 🐻 Oso pardo joven, el 🌿 Musgo carnívoro, el 🦌 Ciervo astado, el 🐺 Lobo gris y el 🦉 Búho cazador; sigue el 🐝 Avispón (propuesto al dueño el 2026-12-09: Constitución 6 · Fuerza 5 · Agilidad 10 · Destreza 10 · Especial 2, Aguijón Tipo 4 + 1 con Veneno 2 al 50 %, Coraza de avispón Defensa +2 y Defensa especial +1, Vuela, Débil al fuego, Aguijonazo ← Hoja envenenada y Picar y volar ← Hit and run —o un Zumbido—, trofeo 180; vara: L3 Asesino de las sombras).
+> ▶ **Retomado el 2026-12-09** (dueño). Hechos la 🐜 Hormiga soldado, el 🐻 Oso pardo joven, el 🌿 Musgo carnívoro, el 🦌 Ciervo astado, el 🐺 Lobo gris, el 🦉 Búho cazador y el 🐝 Avispón (con la pasiva nueva Zumbido); sigue la 🕷 Araña tejedora (Rango).
 
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
-| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 7 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador) | 7 |
+| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 8 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón) | 6 |
 | 2 | 🕳 Cuevas | — | — | — |
 | 3 | ⛰ Montañas | — | — | — |
 | 4 | 🏛 Templos y ruinas | — | — | — |
@@ -80,7 +80,7 @@ Nivel 1. ♻ = ya existe en el pool de campaña (se audita y se pasa); ✦ = nue
 | Híbrido | 🦌 Ciervo astado ✦ ✅ | mamífero | cornada con carrera |
 | Liviano | 🐺 Lobo gris ♻ ✅ | mamífero | manada: más fuerte junto a otro lobo |
 | Liviano | 🦉 Búho cazador ✦ ✅ | ave | vuela, ataca desde el sigilo de noche |
-| Liviano | 🐝 Avispón ✦ | insecto | vuela, aguijón con veneno, débil al fuego |
+| Liviano | 🐝 Avispón ✦ ✅ | insecto | vuela, zumba, aguijón que busca el crítico y Aguijonazo con veneno, débil al fuego |
 | Rango | 🕷 Araña tejedora ✦ | arácnido | telaraña a distancia que atrapa |
 | Mago | ✨ Luciérnaga chispeante ♻ | insecto | chispa de luz, destello que ciega |
 | Support | 🐝 Abeja obrera ♻ | insecto | miel que cura, zumbido que anima |
@@ -238,6 +238,29 @@ atrás sin ser detectado, aunque no esté en sigilo». La vara: el L2 de los hum
   Y (dueño, mismo día) **no se puede dar vuelta hasta el primer ataque**; terminado ese duelo se le ofrece darse vuelta gratis. En la tirada de PdG,
   «🗡 Por la espalda +2 PdG» va resaltado (para todo ataque por la espalda).
 
+## 🐝 Avispón — Liviano, nivel 1 (✅ programado, 2026-12-09)
+
+La vara: el L3 Asesino de las sombras (su Punzón de hielo: Tipo 4 + 1 con Crítico frecuente +1). Del dueño: «hay una cuestión que es medio
+redundante, el arma que envenena con el skill que envenena… quizás un arma que tenga algún punto en crítico frecuente»; «lo del zumbido igual lo
+vamos a dejar como una pasiva. Cualquier persona que esté adyacente tiene que tirar su resistencia al crowd control contra un valor fijo de 10, y si
+pierde tiene -2 a la probabilidad de golpe». Picar y volar no va.
+
+- **Atributos**: Constitución 6 · Fuerza 5 · Agilidad 10 · Destreza 10 · Especial 2. Vida 30.
+- **🐝 Aguijón**: Tipo 4, 1 dado + 1, Crítico frecuente +1 (sin veneno). **Coraza de avispón**: Defensa +2 · Defensa especial +1.
+- **Débil al fuego** (el estado, como el Musgo: el fuego le hace el doble).
+- **Pasivas**: **Vuela** y **Zumbido** (nueva, abajo).
+- **Habilidad**: 🐝 **Aguijonazo** (la Hoja envenenada: un ataque con Perfora 2; si pega, Veneno 3). Es su único veneno.
+- **Botín**: trofeo **Aguijón de avispón** (180).
+- **Estrategia**: «Liviano. Llega volando, se pega y zumba: al que no aguanta el zumbido le cuesta pegarle. Clava el aguijón (busca el crítico) y,
+  cuando puede, el Aguijonazo envenenado. Vuela: no lo tiran al piso ni lo dejan rengo. Su punto débil: el fuego y lo poco que aguanta si lo agarran.»
+
+**🐝 Zumbido (pasiva nueva)** — decidido con el dueño: se tira **al quedar pegado**; el −2 dura **mientras siga pegado**; afecta **solo a sus
+rivales**; dos que zumban **se suman** (−2 por cada uno al que no resistió). La tirada va en el cuadro del duelo de siempre: la Res.CC del que quedó
+pegado contra 10 fijo; el empate lo resiste. Si no llega, el estado «Zumbido» (🐝, −2 PdG por stack, «mientras siga pegado al que zumba»); al
+despegarse de uno se le va ese stack, y sin ninguno se va el estado. Al volver a pegarse, vuelve a tirar. Cualquier creep o personaje con la pasiva
+zumba (está en el pool de pasivas: Debuffer, cuerpo a cuerpo, control). Programado en el mapa (`vtt-hexgrid/js/160-zumbido.js`). Probado en el
+mapa con clics (GM y Jugador 1): uno pegado → −2 PdG; dos → −4; se va uno → −2; se van los dos → sin Zumbido. Le toca también a una invocación rival pegada.
+
 ## ⚖ Comparación con los humanoides esenciales del mismo rol y nivel (2026-12-09)
 
 Pedido del dueño: comparar lo cargado con su humanoide de la misma línea, nivel 1 («estas van a ser las bestias esenciales»). Números del juego
@@ -251,6 +274,7 @@ Pedido del dueño: comparar lo cargado con su humanoide de la misma línea, nive
 - 🦌 Ciervo astado vs H1 Embestidor: −10 vida, +2 Evasión; mismo PdG y daño; dado T4 que perfora 2 contra T8.
 - 🐺 Lobo gris vs L1 Sangrador: +5 vida, +1 daño; −1 PdG, −2 Evasión, −1 Defensa.
 - 🦉 Búho cazador vs L2 Envenenador: −5 vida, −2 PdG, −1 Defensa, +1 Evasión, dado T6 contra T4 (que perfora 1); una habilidad más y dos pasivas.
+- 🐝 Avispón vs L3 Asesino de las sombras: la misma arma en números (Tipo 4 + 1 con Crítico frecuente +1); una habilidad (el Aguijonazo) y dos pasivas (Vuela y Zumbido); débil al fuego.
 
 Lo que se repite: las bestias **pegan menos seguido** (PdG −1 a −2 en seis de siete: el humanoide tiene más Destreza y equipo que suma) y **tienen
 menos Defensa** (el pelaje da menos que la cota o el peto, y no hay escudo ni anillo). A cambio traen pasivas propias y, en varias, más vida o
@@ -273,7 +297,7 @@ Las fichas de arriba de cada bestia muestran los números de antes de este ajust
 
 **💰 Botín (dueño, 2026-12-09: «le subimos el botín»)**: el trofeo vale lo que vale todo el equipo de su humanoide de la misma línea (precio de
 compra), así venderlo rinde lo mismo que vender lo que deja el humanoide: Jabalí 205 (Hachero), Hormiga 230 (Berserker), Oso 310 (Escudero),
-Musgo 270 (Muralla con púas), Ciervo 210 (Embestidor), Lobo 175 (Sangrador), Búho 180 (Envenenador).
+Musgo 270 (Muralla con púas), Ciervo 210 (Embestidor), Lobo 175 (Sangrador), Búho 180 (Envenenador), Avispón 180 (dueño).
 
 **Pendiente**: ¿las bestias del bestiario entran también en el «🎲 Creep al azar» del Summoner? Hoy la ficha carga solo el pool de campaña
 (`creeps-base.js`), así que todavía no salen.

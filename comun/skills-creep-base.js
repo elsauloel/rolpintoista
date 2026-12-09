@@ -1919,6 +1919,9 @@
   BV('Pasada rasante', 'Hit and run', ['bestia'], ['garras'], sp => {   // 🦉 Búho cazador
     sp.detalle = sp.detalle.replace('Pica y se aleja', 'Pasa rasante, clava las garras y vuelve a subir');
   });
+  BV('Aguijonazo', 'Hoja envenenada', ['bestia'], ['aguijón'], sp => {   // 🐝 Avispón (el único veneno que tiene: el Aguijón va con crítico)
+    sp.detalle = sp.detalle.replace('Una hoja untada en veneno', 'Clava hondo el aguijón cargado de veneno');
+  });
   window.HABS_CREEP_SINTESIS = SINTESIS;
   window.HABILIDADES_CREEP_BASE = lista;
   window.HABILIDADES_CREEP_CATALOGO = lista.filter(e => !e.archivada);

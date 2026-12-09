@@ -333,6 +333,7 @@ function escucharVinculables(){
         o.tipoCriatura = String(d.tipoCriatura || '').trim();   // Matabestias de los arcos (js/35, 2026-10-11)
         o.revelado = d.revelado && typeof d.revelado === 'object' ? {...d.revelado} : {};   // 🎯 lo que los jugadores ya descubrieron (js/89, 2026-11-01)
         o.pasosSilenciosos = d.pasosSilenciosos === true;
+        o.zumbido = d.zumbido === true;   // 🐝 Zumbido (el Avispón, js/160, 2026-12-09)
         o.percepcionAumentada = d.percepcionAumentada === true;   // 👁 sin punto ciego para el sigilo (js/02, 2026-11-09)   // 👣 Pasos silenciosos (js/02, 2026-10-15)
         o.masDanoElem = d.masDanoElem && typeof d.masDanoElem === 'object' ? {...d.masDanoElem} : {};   // 💍 sus anillos elementales (js/53, 2026-11-10)
         o.botella = num(d.botella);   // 😈 su Botella con un diablito (js/53, 2026-11-26)

@@ -31,6 +31,7 @@ const ICONOS_ESTADO = {
   'sueno': {ic: '💤', anim: 'zetas'},
   'paralisis': {ic: '⚡', anim: 'chispa'},
   'miedo': {ic: '😱'},
+  'zumbido': {ic: '🐝', pol: 'debuff'},   // la pasiva del Avispón (js/160, 2026-12-09)
   'panico': {ic: '😱', fondo: '#7A1420'},
   'malviaje de floripondio': {ic: '🌺', fondo: '#5B2A86'},   // (2026-11-01) el Pánico contra todos: flor sobre violeta   // el mismo grito, sobre fondo rojo
   'confusion': {ic: '🌀'},
@@ -177,7 +178,7 @@ const ICONOS_GRUPOS = [
     'tropezado', 'sentado', 'exhausto', 'desarmado', 'lisiado', 'rengo', 'lento', 'agarrando', 'mordiendo']},
   {k: 'dano', ic: '🩸', nombre: 'Daño por turno', claves: ['veneno severo', 'veneno', 'quemadura', 'sangrado', 'sanguijuela', 'atormentado', 'maldito', 'en la zona']},
   {k: 'marcas', ic: '🎯', nombre: 'Marcas y debilidades', claves: ['marcado', 'presa senalada', 'presa', 'punto debil', 'expuesto', 'herida sombria', '__mano', 'sigilo', 'en la nube',
-    'armadura rota', 'sobrepeso', 'escarcha', 'debilitado', 'cansado', 'extenuado', 'tendon cortado', 'desequilibrado', 'deslumbrado', 'escalofrio', 'mente abierta',
+    'armadura rota', 'sobrepeso', 'escarcha', 'debilitado', 'cansado', 'extenuado', 'tendon cortado', 'desequilibrado', 'deslumbrado', 'zumbido', 'escalofrio', 'mente abierta',
     'coraza maldita', 'sequia', 'mufa', 'mala sombra']},
   {k: 'defensa', ic: '🪨', nombre: 'Defensas', claves: ['invulnerable', 'titilando', 'etereo', 'inmunidad a cc', 'inmunidad mental', 'inmune a lo toxico', 'shield',
     'escudo especial', 'barrera', 'armadura arcana', 'vida extra', 'llama de fenix', 'piel de hierro', 'blindado', 'planta', 'endurecido', 'cuero duro', 'muro de escudos',

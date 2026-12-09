@@ -154,6 +154,7 @@ const FichaResumen = (() => {
       // cartel sale solo ahí (Combatiente.sobrepesoAviso).
       sobre: n(c.sobrecarga), sobreCuenta: cuentaSobrepeso(c), pantalla: pantallaYo(),
       ritmo: n(c.final.ritmo), sedSangre: n(c.final.sedsangre), sedBatalla: n(c.final.sedbatalla), escurridizo: n(c.final.escurridizo), ojoCarancho: n(c.final.ojocarancho), enjambre: n(c.final.enjambre), trinchera: n(c.final.trinchera), curaMas: n(c.final.curamas), curaMasArea: n(c.final.curamasarea),   // 🥁🩸 orden de turnos (2026-11-05, vtt-hexgrid/js/102)
+      zumbido: n(c.final.zumbido),   // 🐝 Zumbido (2026-12-09, js/160 del mapa)
       pasosSilenciosos: n(c.final.pasossilenciosos),   // 👣 Pasos silenciosos (2026-10-15): el mapa no lo hace oír a 3 y suma +1 PdG por la espalda
       // Resistencias elementales (2026-10-04): el mapa las resta al daño de su elemento.
       resfuego: n(c.final.resfuego), reshielo: n(c.final.reshielo), resrayo: n(c.final.resrayo), restoxico: n(c.final.restoxico), resacido: n(c.final.resacido), resluz: n(c.final.resluz), ressiniestro: n(c.final.ressiniestro),
@@ -251,7 +252,7 @@ const FichaResumen = (() => {
           ...(e.nombre === Combatiente.APUNTANDO || e.id === 'armadura-rota' ? {stacks: Math.max(1, num(e.stacks) || 1)} : {}),   // Apuntar (Shooter): cuánto apunta · 🛡 la Armadura rota de las piezas: cuántos puntos
           ...(e.protege ? {protege: String(e.protege).slice(0, 80), protegeNombre: String(e.protegeNombre || '').slice(0, 40)} : {}),
           ...(e.marca ? {marca: String(e.marca).slice(0, 80), marcaNombre: String(e.marcaNombre || '').slice(0, 40)} : {}),   // Marcar (Shooter): a quién marcó   // Miti-Miti (Tanque): el mapa reparte el daño del protegido
-          ...(e.miedoDe ? {miedoDe: String(e.miedoDe).slice(0, 80), miedoDeNombre: String(e.miedoDeNombre || '').slice(0, 40)} : {}),   // 😱 Miedo: a quién le tiene miedo (el mapa, js/52)
+          ...(e.miedoDe ? {miedoDe: String(e.miedoDe).slice(0, 80), miedoDeNombre: String(e.miedoDeNombre || '').slice(0, 40)} : {}), ...(Array.isArray(e.zumbidoDe) && e.zumbidoDe.length ? {zumbidoDe: e.zumbidoDe.slice(0, 8).map(x => String(x).slice(0, 80))} : {}),   // 😱 Miedo: a quién le tiene miedo (el mapa, js/52)
           ...(e.provocaDe ? {provocaDe: String(e.provocaDe).slice(0, 80), provocaDeNombre: String(e.provocaDeNombre || '').slice(0, 40)} : {}),   // 😤 por quién está provocado (el Anuncio, vtt-hexgrid/js/77)
           ...(e.escudoElemental ? {escudoElemental: String(e.escudoElemental).slice(0, 20), escudoEsp: Math.round(Number(e.escudoEsp) || 0), escudoDe: String(e.escudoDe || '').slice(0, 80)} : {}),   // 🛡 Escudo elemental (js/106): el Ef.Esp de quien lo tiró
           ...(e.chupaDe ? {chupaDe: String(e.chupaDe).slice(0, 120), chupaUid: String(e.chupaUid || '').slice(0, 80), chupaNombre: String(e.chupaNombre || '').slice(0, 40)} : {}),   // 🪱 quién lanzó la Sanguijuela (la cura se la lleva él)
@@ -332,7 +333,7 @@ const FichaResumen = (() => {
           ...(e.nombre === Combatiente.APUNTANDO ? {stacks: Math.max(1, num(e.stacks) || 1)} : {}),   // Apuntar (Shooter): cuánto apunta
           ...(e.protege ? {protege: String(e.protege).slice(0, 80), protegeNombre: String(e.protegeNombre || '').slice(0, 40)} : {}),
           ...(e.marca ? {marca: String(e.marca).slice(0, 80), marcaNombre: String(e.marcaNombre || '').slice(0, 40)} : {}),   // Marcar (Shooter): a quién marcó   // Miti-Miti (Tanque): el mapa reparte el daño del protegido
-          ...(e.miedoDe ? {miedoDe: String(e.miedoDe).slice(0, 80), miedoDeNombre: String(e.miedoDeNombre || '').slice(0, 40)} : {}),   // 😱 Miedo: a quién le tiene miedo (el mapa, js/52)
+          ...(e.miedoDe ? {miedoDe: String(e.miedoDe).slice(0, 80), miedoDeNombre: String(e.miedoDeNombre || '').slice(0, 40)} : {}), ...(Array.isArray(e.zumbidoDe) && e.zumbidoDe.length ? {zumbidoDe: e.zumbidoDe.slice(0, 8).map(x => String(x).slice(0, 80))} : {}),   // 😱 Miedo: a quién le tiene miedo (el mapa, js/52)
           ...(e.provocaDe ? {provocaDe: String(e.provocaDe).slice(0, 80), provocaDeNombre: String(e.provocaDeNombre || '').slice(0, 40)} : {}),   // 😤 por quién está provocado (el Anuncio, vtt-hexgrid/js/77)
           ...(e.escudoElemental ? {escudoElemental: String(e.escudoElemental).slice(0, 20), escudoEsp: Math.round(Number(e.escudoEsp) || 0), escudoDe: String(e.escudoDe || '').slice(0, 80)} : {}),   // 🛡 Escudo elemental (js/106): el Ef.Esp de quien lo tiró
           ...(e.chupaDe ? {chupaDe: String(e.chupaDe).slice(0, 120), chupaUid: String(e.chupaUid || '').slice(0, 80), chupaNombre: String(e.chupaNombre || '').slice(0, 40)} : {}),   // 🪱 quién lanzó la Sanguijuela (la cura se la lleva él)

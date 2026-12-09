@@ -102,6 +102,7 @@ const FichaCalculo = (() => {
     {id:'rescritmitad', label:'Mañas de sobreviviente', full:'Con la vida a la mitad o menos: + a la Resistencia a crítico contra todos los Tipos (se suma en el duelo)'},
     {id:'rescritcuarto', label:'Contra las cuerdas', full:'Con la vida en menos de un cuarto: + a la Resistencia a crítico contra todos los Tipos (se suma en el duelo)'},
     {id:'pasossilenciosos', label:'Paso ligero', full:'Paso ligero: no te oyen acercarte por la espalda (se te ve recién al quedar pegado, sin darle tiempo a darse vuelta) y atacar por la espalda te suma +1 PdG más'},
+    {id:'zumbido', label:'Zumbido', full:'Zumbido: cada rival que queda pegado tira su Res.CC contra 10; si no llega, −2 PdG mientras siga pegado (el mapa)'},
     {id:'ritmo', label:'Marcar el ritmo', full:'Marcar el ritmo: al empezar la ronda, los aliados pegados a vos suben ese número de lugares en el orden de turnos'},
     {id:'gentileza', label:'Devolver gentileza', full:'Devolver gentileza: si ganás el Parry y el Bloqueo, podés contraatacar (lo de un primer ataque, sin bonus)'},
     {id:'curamas', label:'Manos de curandero', full:'Manos de curandero: cada cura a uno solo que das cura ese número de vida más'},

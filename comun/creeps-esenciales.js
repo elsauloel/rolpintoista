@@ -887,6 +887,18 @@
     trofeo: {nombre: 'Pluma de búho', precio: 180},
     estrategia: 'Liviano. Caza de noche: se esconde en las ramas, baja sin hacer ruido por la espalda y clava las garras; si se complica, pasa rasante y vuelve a subir. Vuela: no lo tiran al piso ni lo dejan rengo. Su punto débil: aguanta muy poco si lo agarran.'});
 
+  // 🐝 Avispón (aprobado por el dueño el 2026-12-09): Liviano del bosque. La vara: el L3 Asesino de las sombras (su Punzón de hielo: Tipo 4 + 1 con
+  // Crítico frecuente +1). Dueño: el veneno del arma y el de la habilidad eran redundantes → el Aguijón va con crítico y el veneno queda solo en el
+  // Aguijonazo; «lo del zumbido… una pasiva» (el mapa, js/160); Picar y volar no va.
+  bestia({linea: 'B-BOS-L3', zona: 'bosque', nombre: 'Avispón', rol: 'liviano', rolTxt: 'asalto', nivel: 1, atrib: [6, 5, 10, 10, 2],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Aguijón', tipoDado: 4, peso: 1, fijo: 1, mods: [{stat: 'crit', val: 1}], detalle: 'Tipo 4 · 1 dado + 1 · Crítico frecuente +1'},
+    armadura: {nombre: 'Coraza de avispón', mods: [{stat: 'def', val: 2}, {stat: 'armadmg', val: 1}], detalle: 'Defensa +2 · Defensa especial +1.'},
+    estados: [{nombre: 'Débil al fuego', polaridad: 'otro', permanente: true, turnos: 0, activo: true, stacks: 1, natural: true, debilElem: 'fuego',
+      detalle: 'Es un insecto: el fuego le hace el doble de daño. ⚙ Automatizado.'}],
+    pasivas: ['Vuela', 'Zumbido'], habilidades: ['Aguijonazo'],
+    trofeo: {nombre: 'Aguijón de avispón', precio: 180},
+    estrategia: 'Liviano. Llega volando, se pega y zumba: al que no aguanta el zumbido le cuesta pegarle. Clava el aguijón (busca el crítico) y, cuando puede, el Aguijonazo envenenado. Vuela: no lo tiran al piso ni lo dejan rengo. Su punto débil: el fuego y lo poco que aguanta si lo agarran.'});
+
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;
 })();

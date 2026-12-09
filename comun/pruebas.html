@@ -137,7 +137,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261209bestiario"></script>
 <script src="skills-creep-base.js?v=20261209buho"></script>
-<script src="creeps-esenciales.js?v=20261209equipo"></script>
+<script src="creeps-esenciales.js?v=20261209botin"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261205dado"></script>
 <script src="editar-item.js"></script>
@@ -10282,7 +10282,7 @@ prueba('🐗 Bestiario esencial (2026-12-08): el Jabalí — 33 puntos, arma y a
     d.habilidades.map(h => h.nombre + '<' + h.nombreOriginal + ':' + h.cd).join(), !!d.habilidades[0].embestida || !!(d.habilidades[0].ataque || {}).embestida || JSON.stringify(d.habilidades[0]).includes('cargaDerriba'),
     d.oroBase, d.cinturon.length, tr && tr.nombre, tr && tr.precioCompra, b.etiquetas.includes('bestiario') && b.etiquetas.includes('bosque'), d.modoSP === true, n.hpMax],
     [0, '8,9,7,5,4', 40, 'Colmillos*,Cuero y cerdas*', 8, 'Sangrado', 4, 'Cuero duro', 'Embestida<Carga que derriba:2,Colmillazo<Pegar fuerte:2', true,
-      0, 0, 'Colmillo de jabalí', 15, true, false, 40]);
+      0, 0, 'Colmillo de jabalí', 205, true, false, 40]);
 });
 prueba('🐜 Bestiario esencial (2026-12-09): la Hormiga soldado — 33 puntos, Mandíbulas T8, Caparazón sin Def.Esp, Táctica de enjambre, Todas a una y Cortar la coraza (cd 3)', () => {
   const b = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Hormiga soldado' && c.nivel === 1), d = b.datos;
@@ -10292,7 +10292,7 @@ prueba('🐜 Bestiario esencial (2026-12-09): la Hormiga soldado — 33 puntos, 
     d.habilidades.map(h => h.nombre + '<' + h.nombreOriginal + ':' + h.cd).join(), !!(d.habilidades[0].duelo || {}).manada, d.linea,
     d.oroBase, tr && tr.nombre, tr && tr.precioCompra, b.etiquetas.includes('bestiario') && b.etiquetas.includes('bosque')],
     [0, '7,9,7,6,4', 35, 'Mandíbulas*,Caparazón*', 8, 3, 0, 'Táctica de enjambre', 1,
-      'Todas a una<Jauría:3,Cortar la coraza<Arrancar la coraza:3', true, 'B-BOS-W2', 0, 'Mandíbula de hormiga', 15, true]);
+      'Todas a una<Jauría:3,Cortar la coraza<Arrancar la coraza:3', true, 'B-BOS-W2', 0, 'Mandíbula de hormiga', 230, true]);
 });
 prueba('🐻 Bestiario esencial (2026-12-09): el Oso pardo joven — 33 puntos, Garras T8, Pelaje grueso, Rugido y un Zarpazo erguido que deja Sentado (no empuja)', () => {
   const b = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Oso pardo joven' && c.nivel === 1), d = b.datos;

@@ -248,8 +248,11 @@ menos equivalentes». Al humanoide le sumaban los efectos al golpear de sus arma
 - 🐺 Lobo gris: Colmillos Tipo 6 + 2 con Sangrado 25 %; Pelaje gris, Defensa +2, Defensa especial +1, Evasión +1.
 - 🦉 Búho cazador: Garras con Sangrado 25 %; Plumaje, Defensa +2 y PdG +1 (vista nocturna).
 
-Las fichas de arriba de cada bestia muestran los números de antes de este ajuste; los que valen son estos. Queda por ver si conviene subir los
-trofeos, ya que el humanoide deja todo su equipo y la bestia solo el trofeo.
+Las fichas de arriba de cada bestia muestran los números de antes de este ajuste; los que valen son estos.
+
+**💰 Botín (dueño, 2026-12-09: «le subimos el botín»)**: el trofeo vale lo que vale todo el equipo de su humanoide de la misma línea (precio de
+compra), así venderlo rinde lo mismo que vender lo que deja el humanoide: Jabalí 205 (Hachero), Hormiga 230 (Berserker), Oso 310 (Escudero),
+Musgo 270 (Muralla con púas), Ciervo 210 (Embestidor), Lobo 175 (Sangrador), Búho 180 (Envenenador).
 
 **Pendiente**: ¿las bestias del bestiario entran también en el «🎲 Creep al azar» del Summoner? Hoy la ficha carga solo el pool de campaña
 (`creeps-base.js`), así que todavía no salen.

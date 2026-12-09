@@ -813,7 +813,7 @@
     armadura: {nombre: 'Cuero y cerdas', mods: [{stat: 'def', val: 4}, {stat: 'armadmg', val: 1}, {stat: 'tipo1', val: 1}],
       detalle: 'Defensa +4 · Defensa especial +1 · Res. crítico Tipo 4 +1.'},
     pasivas: ['Cuero duro'], habilidades: ['Embestida', 'Colmillazo'],
-    trofeo: {nombre: 'Colmillo de jabalí', precio: 15},
+    trofeo: {nombre: 'Colmillo de jabalí', precio: 205},
     estrategia: 'Warrior. Toma carrera y embiste: cuanto más lejos arranca, más fuerte pega y puede tumbar. Su punto débil: la magia y los lugares cerrados (sin carrera no hay embestida).'});
 
   // 🐜 Hormiga soldado (aprobada por el dueño el 2026-12-09). Rehecha desde la del pool de campaña («Cerrar filas» → Táctica de enjambre, que es automática).
@@ -822,7 +822,7 @@
     armadura: {nombre: 'Caparazón', mods: [{stat: 'def', val: 3}, {stat: 'tipo1', val: 1}],
       detalle: 'Defensa +3 · Res. crítico Tipo 4 +1 (sin Defensa especial: la magia le pega de lleno).'},
     pasivas: ['Táctica de enjambre'], habilidades: ['Todas a una', 'Cortar la coraza'],
-    trofeo: {nombre: 'Mandíbula de hormiga', precio: 15},
+    trofeo: {nombre: 'Mandíbula de hormiga', precio: 230},
     estrategia: 'Warrior. Sola es poca cosa; en grupo rodea al más duro, le corta la coraza y lo muerden todas a la vez. Su punto débil: la magia y el fuego en área (vienen amontonadas).'});
 
   // 🐻 Oso pardo joven (aprobado por el dueño el 2026-12-09: «me gusta, aunque me gustaría que el zarpazo erguido lo hiciera dejar asentado al rival»).
@@ -843,7 +843,7 @@
     armadura: {nombre: 'Pelaje grueso', mods: [{stat: 'def', val: 5}, {stat: 'armadmg', val: 2}, {stat: 'tipo1', val: 2}],
       detalle: 'Defensa +5 · Defensa especial +2 · Res. crítico Tipo 4 +2.'},
     pasivas: ['Cuero duro'], habilidades: ['Rugido', 'Zarpazo erguido'], ajustar: {'Zarpazo erguido': zarpazoQueSienta},
-    trofeo: {nombre: 'Garra de oso', precio: 20},
+    trofeo: {nombre: 'Garra de oso', precio: 310},
     estrategia: 'Tanque. Ruge para que lo ataquen a él y aguanta; cuando alguien se queda pegado, se para en dos patas y le cae encima: lo deja sentado. Su punto débil: lo que pega a distancia (es lento) y la magia.'});
 
   // 🌿 Musgo carnívoro (aprobado por el dueño el 2026-12-09: se mueve —no es Planta—; los zarcillos «tengan 3 de alcance, como que arroja unas lianas…
@@ -854,7 +854,7 @@
     estados: [{nombre: 'Débil al fuego', polaridad: 'otro', permanente: true, turnos: 0, activo: true, stacks: 1, natural: true, debilElem: 'fuego',
       detalle: 'Es una planta: el fuego le hace el doble de daño. ⚙ Automatizado.'}],
     habilidades: ['Lianas', 'Abrazo de zarcillos', 'Fotosíntesis voraz'],
-    trofeo: {nombre: 'Zarcillo de musgo carnívoro', precio: 15},
+    trofeo: {nombre: 'Zarcillo de musgo carnívoro', precio: 270},
     estrategia: 'Tanque. Arrastra con las lianas al que está lejos, lo abraza y no lo suelta; cuando está mal, toma sol y se recompone. Su punto débil: el fuego (le hace el doble) y los que se quedan lejos de sus lianas.'});
 
   // 🦌 Ciervo astado (aprobado por el dueño el 2026-12-09: «las astas deberían ser tipo 4 peso 1 y deben perforar armadura… bajarle 1 constitución y
@@ -863,7 +863,7 @@
     arma: {nombre: 'Astas', tipoDado: 4, peso: 1, perfora: 2, efectosGolpe: [{nombre: 'Derribar', caras: 6, exitos: 3, dado: '', detalle: '50 % de derribar al golpeado (cae al suelo).'}], detalle: 'Tipo 4 · 1 dado · Perfora 2 · Derribar 50 %'},
     armadura: {nombre: 'Pelaje de ciervo', mods: [{stat: 'def', val: 2}, {stat: 'tipo1', val: 1}], detalle: 'Defensa +2 · Res. crítico Tipo 4 +1.'},
     habilidades: ['Cornada', 'Brinco'],
-    trofeo: {nombre: 'Asta de ciervo', precio: 20},
+    trofeo: {nombre: 'Asta de ciervo', precio: 210},
     estrategia: 'Híbrido. Entra de un brinco, embiste con carrera y se va antes de que lo rodeen; sus astas perforan la armadura. Su punto débil: aguanta poco si lo agarran o lo encierran.'});
 
   // 🐺 Lobo gris (aprobado por el dueño el 2026-12-09: «está bien la jauría, pero que no solamente otros lobos le den el bono, sino que cualquier aliado»
@@ -872,9 +872,10 @@
     arma: {nombre: 'Colmillos', tipoDado: 6, peso: 1, fijo: 2, efectosGolpe: [{nombre: 'Sangrado', caras: 4, exitos: 1, dado: '', detalle: '25 % de dejar Sangrado 2 turnos (con crítico, permanente).'}], detalle: 'Tipo 6 · 1 dado + 2 · Sangrado 25 %'},
     armadura: {nombre: 'Pelaje gris', mods: [{stat: 'def', val: 2}, {stat: 'armadmg', val: 1}, {stat: 'eva', val: 1}, {stat: 'tipo1', val: 1}], detalle: 'Defensa +2 · Defensa especial +1 · Evasión +1 · Res. crítico Tipo 4 +1.'},
     habilidades: ['Jauría', 'Tarascón al tobillo'],
-    trofeo: {nombre: 'Colmillo de lobo gris', precio: 15},
+    trofeo: {nombre: 'Colmillo de lobo gris', precio: 175},
     estrategia: 'Liviano. Caza en manada: uno muerde el tobillo para que no escape y los demás —lobos o cualquier aliado— se le tiran encima. Solo es poca cosa. Su punto débil: aguanta poco y, sin compañía, pierde la gracia.'});
 
+  // 💰 El trofeo vale lo que vale todo el equipo de su humanoide esencial de la misma línea (dueño, 2026-12-09: «le subimos el botín»).
   // ⚖ Equipo natural emparejado con el de su humanoide esencial (dueño, 2026-12-09: «el valor absoluto del equipo de los humanoides… tendrían que ser
   // más o menos equivalentes»): efectos al golpear y Defensa como el de su línea (docs/bestiario-esencial.md, «Comparación»).
   // 🦉 Búho cazador (2026-12-09): Liviano del bosque, de noche. Vuela; con Silencio nocturno se esconde y con Paso ligero (dueño: «que se pueda
@@ -883,7 +884,7 @@
     arma: {nombre: 'Garras', tipoDado: 6, peso: 1, efectosGolpe: [{nombre: 'Sangrado', caras: 4, exitos: 1, dado: '', detalle: '25 % de dejar Sangrado 2 turnos (con crítico, permanente).'}], detalle: 'Tipo 6 · 1 dado · Sangrado 25 %'},
     armadura: {nombre: 'Plumaje', mods: [{stat: 'def', val: 2}, {stat: 'pdg', val: 1}], detalle: 'Defensa +2 · PdG +1 (vista nocturna).'},
     pasivas: ['Vuela', 'Paso ligero'], habilidades: ['Silencio nocturno', 'Picada silenciosa', 'Pasada rasante'],
-    trofeo: {nombre: 'Pluma de búho', precio: 15},
+    trofeo: {nombre: 'Pluma de búho', precio: 180},
     estrategia: 'Liviano. Caza de noche: se esconde en las ramas, baja sin hacer ruido por la espalda y clava las garras; si se complica, pasa rasante y vuelve a subir. Vuela: no lo tiran al piso ni lo dejan rengo. Su punto débil: aguanta muy poco si lo agarran.'});
 
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));

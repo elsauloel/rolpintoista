@@ -187,7 +187,8 @@ const PASIVAS_BASE = [
    Filtrar: dentro de una familia, cualquiera de las marcadas; entre familias, todas. Una pasiva SIN ninguna etiqueta de una familia cuenta como
    «cualquiera» en esa familia (así «sin estilo» sirve con cualquier estilo, y una pasiva subida antes de esto —sin etiquetas nuevas— nunca queda
    escondida por un filtro: se ve con «🏷 sin etiquetar»). «Sumar las de Cualquiera» (tildado al abrir): con un rol marcado, aparecen también las de
-   🌐 Cualquiera. Las etiquetas sueltas de antes que no son de ninguna familia (racial, criatura) se conservan, pero no son filtro.
+   🌐 Cualquiera. Las etiquetas sueltas de antes que no son de ninguna familia (racial) se conservan, pero no son filtro. Desde el
+   2026-12-09, 🐾 Criatura es una cuarta familia (estricta: marcada, solo las de criaturas y bestias).
    Reemplaza a las 5 categorías del asistente de personaje nuevo (CATEGORIAS_PASIVA / categoriaDePasiva, retiradas). */
 const FiltroPasivas = (() => {
   const GRUPOS = [
@@ -195,9 +196,12 @@ const FiltroPasivas = (() => {
     {id: 'estilo', nombre: '🤺 Estilo', tags: ['cuerpo a cuerpo', 'distancia', 'mágico']},
     {id: 'funcion', nombre: '🧩 Función', tags: ['ataque', 'defensa', 'aguante', 'resistencias', 'curación', 'recursos', 'movilidad', 'turnos',
       'percepción', 'sigilo', 'en grupo', 'carga', 'control']},
+    // 🐾 Criatura (dueño, 2026-12-09: el Zumbido, «ponerlo en la pasiva, pero bajo el filtro de criaturas o bestias»): las pasivas de criaturas y
+    // bestias (Vuela, Zumbido…). Estricta: marcada, muestra solo las que la llevan (en las otras familias, una pasiva sin etiqueta no se esconde).
+    {id: 'criatura', nombre: '🐾 Criatura', tags: ['criatura'], estricto: true},
   ];
   const ROTULO = {warrior: '⚔ Warrior', tanque: '🛡 Tanque', asalto: '🗡 Asalto', shooter: '🏹 Shooter', mago: '✨ Mago', support: '💚 Support',
-    debuffer: '🧿 Debuffer', cualquiera: '🌐 Cualquiera', 'cuerpo a cuerpo': '🤜 Cuerpo a cuerpo', distancia: '🎯 Distancia', 'mágico': '🔮 Mágico',
+    debuffer: '🧿 Debuffer', cualquiera: '🌐 Cualquiera', criatura: '🐾 Criaturas y bestias', 'cuerpo a cuerpo': '🤜 Cuerpo a cuerpo', distancia: '🎯 Distancia', 'mágico': '🔮 Mágico',
     ataque: 'Ataque', defensa: 'Defensa', aguante: 'Aguante', resistencias: 'Resistencias', 'curación': 'Curación', recursos: 'Recursos',
     movilidad: 'Movilidad', turnos: 'Turnos', 'percepción': 'Percepción', sigilo: 'Sigilo', 'en grupo': 'En grupo', carga: 'Carga', control: 'Control'};
   const AYUDA = {ataque: 'Pegar más seguido o más fuerte: PdG, daño, crítico, Perfora, Rango', defensa: 'Que no te peguen o te peguen menos',
@@ -205,7 +209,7 @@ const FiltroPasivas = (() => {
     'curación': 'Curar a otros (o curar mejor)', recursos: 'No2 y SP: más, o que vuelvan', movilidad: 'Moverse mejor o distinto',
     turnos: 'La iniciativa y el orden de turnos', 'percepción': 'Ver, notar, encontrar lo escondido', sigilo: 'Que no te noten',
     'en grupo': 'Depende de los aliados o los ayuda', carga: 'Mochila y cinturón', control: 'Frenar, mover o trabar al rival',
-    cualquiera: 'Le sirve a cualquiera'};
+    cualquiera: 'Le sirve a cualquiera', criatura: 'Pasivas de criaturas y bestias: Vuela, Zumbido…'};
   const TODAS = new Set(GRUPOS.flatMap(g => g.tags));
   const norm = t => String(t == null ? '' : t).trim().toLowerCase();
   const nuevas = et => (Array.isArray(et) ? et : []).map(norm).filter(t => TODAS.has(t));
@@ -217,6 +221,7 @@ const FiltroPasivas = (() => {
     return GRUPOS.every(g => {
       const pedidas = g.tags.filter(t => marcadas.has(t));
       if(!pedidas.length) return true;
+      if(g.estricto) return pedidas.some(t => et.has(t));   // 🐾 Criatura: solo las que la llevan
       if(!g.tags.some(t => et.has(t))) return true;   // sin etiquetas de esta familia: cuenta como cualquiera (nunca se esconde)
       if(pedidas.some(t => et.has(t))) return true;
       return !!(g.comodin && sumar && et.has(g.comodin));

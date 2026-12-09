@@ -337,3 +337,7 @@ Boceto (la ventana de siempre de la Biblioteca, con las familias en filas):
   destildado o algo escrito en el buscador).
 - Pruebas automáticas: 4 nuevas (1167 en verde). Con clics: «+ Pasiva» de un creep (GM), el asistente (Jugador 1, sin crear el personaje) y una
   pasiva de prueba subida, re-etiquetada y borrada (GM).
+- **🐾 Criatura, cuarta familia (2026-12-09, dueño: el Zumbido del Avispón, «ponerlo en la pasiva, pero bajo el filtro de criaturas o bestias o
+  como sea»).** `criatura` deja de ser una marca suelta y pasa a ser filtro: la fila «🐾 Criatura» con el botoncito «🐾 Criaturas y bestias». Es
+  **estricta** (`estricto` en `FiltroPasivas.GRUPOS`): marcada, muestra solo las que la llevan (hoy Vuela y Zumbido); en las otras familias, una
+  pasiva sin etiqueta sigue sin esconderse. Las de criatura conservan su rol (Zumbido: Debuffer; Vuela: Cualquiera), así que también aparecen ahí.

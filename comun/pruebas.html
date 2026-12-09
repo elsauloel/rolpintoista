@@ -131,7 +131,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="aviso-propuestas.js"></script>
 <script src="creep-editor.js?v=20261209bestiario"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
-<script src="pasivas.js?v=20261209des"></script>
+<script src="pasivas.js?v=20261209cria"></script>
 <script src="skills-clase.js?v=20261208l"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
@@ -7601,7 +7601,7 @@ prueba('personaje nuevo: pool custom (2 de Job), una habilidad propia armada en 
   v.ir('Equipo'); const dde300 = v.q('#ap-dde').value; v.escribir('#ap-dde', '450');
   v.ir('Resumen'); v.clic('[data-pap="crear"]'); await new Promise(r => setTimeout(r, 0));
   igual([pedida, trasCrear, armada, conPool, chips.length, recursos, datos && datos.habilidades.map(h => h.nombre + ' ' + h.jobCosto), FiltroPasivas.sugeridas({mods: [{stat: 'resmg', val: 1}]}), FiltroPasivas.sugeridas({regenHp: 2}), dde300, datos && datos.meta.dde],
-    [null, 'Job: 2 de 3 (habilidades + pasivas)', true, 'Job: 4 de 3 (habilidades + pasivas) · 1 de más', 24, ['Reserva de poder', 'Recuperación mental', 'Impulso', 'Sed de batalla', 47], ['Mi grito 2', 'Rayo casero 2'], ['resistencias'], ['aguante'], '300', 450]);
+    [null, 'Job: 2 de 3 (habilidades + pasivas)', true, 'Job: 4 de 3 (habilidades + pasivas) · 1 de más', 25, ['Reserva de poder', 'Recuperación mental', 'Impulso', 'Sed de batalla', 47], ['Mi grito 2', 'Rayo casero 2'], ['resistencias'], ['aguante'], '300', 450]);
 });
 prueba('personaje nuevo (P315): las pasivas abren con el rol de la clase elegida marcado; se saca con un clic, cambiar la clase cambia el rol y «Limpiar» vacía el buscador', () => {
   const asis = AsistentePersonaje.abrir({
@@ -7633,7 +7633,12 @@ prueba('pasivas: las 47 de fábrica con Rol y Función (sin «stat» ni las pala
   const conViejas = PASIVAS_BASE.filter(p => p.etiquetas.some(t => viejas.includes(t))).map(p => p.nombre);
   const raras = PASIVAS_BASE.flatMap(p => p.etiquetas).filter(t => !F.TODAS.has(t));
   igual([PASIVAS_BASE.length, sinRol, sinFuncion, conViejas, [...new Set(raras)].sort(), F.TODAS.has('racial'), typeof categoriaDePasiva],
-    [47, [], [], [], ['criatura', 'racial'], false, 'undefined']);   // (46: Largo alcance arcano se retiró, 2026-11-30; 47: + Zumbido, 2026-12-09)
+    [47, [], [], [], ['racial'], false, 'undefined']);   // (46: Largo alcance arcano se retiró, 2026-11-30; 47: + Zumbido, 2026-12-09; criatura es filtro desde el 2026-12-09)
+});
+prueba('pasivas: 🐾 Criatura (2026-12-09, dueño): la cuarta familia, estricta — marcada, solo las de criaturas y bestias (Vuela, Zumbido); con otro filtro, se combinan', () => {
+  const F = FiltroPasivas, de = (f, o) => PASIVAS_BASE.filter(p => F.pasa(p.etiquetas, f, o)).map(p => p.nombre).sort();
+  igual([F.GRUPOS.map(g => g.nombre), de(['criatura']), de(['criatura', 'debuffer']), de(['criatura', 'movilidad']), F.rotulo('criatura')],
+    [['🎭 Rol', '🤺 Estilo', '🧩 Función', '🐾 Criatura'], ['Vuela', 'Zumbido'], ['Vuela', 'Zumbido'], ['Vuela'], '🐾 Criaturas y bestias']);
 });
 prueba('pasivas: filtrar — mismo grupo = cualquiera, grupos distintos = todos; «sumar las de Cualquiera»; sin estilo cuenta como cualquiera; sin etiquetar nunca se esconde', () => {
   const F = FiltroPasivas, n = (f, o) => PASIVAS_BASE.filter(p => F.pasa(p.etiquetas, f, o)).length;
@@ -8356,7 +8361,7 @@ prueba('pasivas: «+ Pasiva» (la Biblioteca) con las filas por familia, el rol 
   const tramos = [...document.querySelectorAll('#bib-lista .bib-tramo')].map(x => x.textContent.split(' · ')[0]), nFilas = filas().length;
   document.getElementById('bib-x').click();
   igual([familias, marcados, p1, vieja1, tagVieja, p2, p3, p4, p5, f5, conPdg.length > 0 && conPdg.every(n => fPdgLargo.includes(n) && fPdg.includes(n)), tramos, nFilas],
-    [['🎭 Rol', '🤺 Estilo', '🧩 Función'], ['tanque'], '25 coinciden (van primero) · abajo siguen las demás: 48 en total · ✕ Limpiar filtros', true, '🏷 sin etiquetar · stat · ofensiva',
+    [['🎭 Rol', '🤺 Estilo', '🧩 Función', '🐾 Criatura'], ['tanque'], '25 coinciden (van primero) · abajo siguen las demás: 48 en total · ✕ Limpiar filtros', true, '🏷 sin etiquetar · stat · ofensiva',
      '16 coinciden (van primero) · abajo siguen las demás: 48 en total · ✕ Limpiar filtros', '16 coinciden (van primero) · abajo siguen las demás: 48 en total · ✕ Limpiar filtros',
      '48 en total', '1 en total · ✕ Limpiar filtros', ['Aguante de trinchera'], true, ['🎯 Lo que marcaste', '🌐 Le sirven a cualquiera', 'Todas las demás'], 48]);
 }));
@@ -8403,7 +8408,7 @@ prueba('pasivas (P316): «✎ Etiquetas» del dueño usa los botoncitos por fami
   const tags = [...document.querySelectorAll('#bib-lista .bib-fila')].find(f => f.textContent.includes('Prueba de etiquetas')).querySelector('.tags').textContent;
   document.getElementById('bib-x').click();
   igual([abierta, familias, menus, marcados, campo, DB_ETIQ_PASIVA['biblioteca_pasivas/e1'].etiquetas, tags, document.getElementById('scrim-biblioteca-etiquetas').classList.contains('open')],
-    [true, ['🎭 Rol', '🤺 Estilo', '🧩 Función'], 0, ['🛡 Tanque'], 'racial, warrior, aguante', ['racial', 'warrior', 'aguante'], '⚔ Warrior · Aguante · racial', false]);
+    [true, ['🎭 Rol', '🤺 Estilo', '🧩 Función', '🐾 Criatura'], 0, ['🛡 Tanque'], 'racial, warrior, aguante', ['racial', 'warrior', 'aguante'], '⚔ Warrior · Aguante · racial', false]);
 }));
 const DB_SUBIR_PASIVA = {};
 prueba('pasivas: «Subir a la biblioteca» etiqueta con los mismos botoncitos, en fila, con las sugeridas ya marcadas', () => conFbFalso(DB_SUBIR_PASIVA, async () => {

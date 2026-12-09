@@ -129,7 +129,7 @@ La vara: el W1 Hachero (los mismos 33 puntos; su Hacha, su cota y su cofia).
 - **🐾 Cuero y cerdas** (armadura natural): Defensa +3 · Defensa especial +1 · Res. crítico Tipo 4 +1.
 - **Pasiva**: Cuero duro (+1 Res. crítico Tipo 6 y Tipo 8). En lugar del consumible de los humanoides.
 - **Habilidades**: 🐗 **Embestida** (= Carga que derriba) y 🦷 **Colmillazo** (= Pegar fuerte), cooldown 2 cada una.
-- **Botín**: sin oro; trofeo **Colmillo de jabalí** (15).
+- **Botín**: sin oro; trofeo **Colmillo de jabalí** (el precio, el automático: 245).
 - **Estrategia**: «Warrior. Toma carrera y embiste: cuanto más lejos arranca, más fuerte pega y puede tumbar. Su punto débil: la magia y los
   lugares cerrados (sin carrera no hay embestida).»
 
@@ -148,7 +148,7 @@ Rehecha desde la del pool de campaña (su «Cerrar filas», +2 de daño a mano p
 - **Pasiva**: 🐝 Táctica de enjambre (+1 PdG por cada aliado pegado a ella al atacar).
 - **Habilidades**: 🐜 **Todas a una** (= Jauría: +1 PdG y +1 dado por cada aliado pegado al objetivo) y ✂ **Cortar la coraza** (= Arrancar la
   coraza: si pega, Armadura rota 1), cooldown 3 cada una.
-- **Botín**: sin oro; trofeo **Mandíbula de hormiga** (15).
+- **Botín**: sin oro; trofeo **Mandíbula de hormiga** (el precio, el automático: 230).
 - **Estrategia**: «Warrior. Sola es poca cosa; en grupo rodea al más duro, le corta la coraza y lo muerden todas a la vez. Su punto débil: la magia
   y el fuego en área (vienen amontonadas).»
 - Quedaron afuera (por ahora): Débil al fuego y una pasiva nueva, «Feromona de alarma» (si golpean a una, las hormigas a 2 casillas o menos ganan +1
@@ -167,7 +167,7 @@ La vara: el T1 Escudero (sus 33 puntos; el peto y el escudo pasan a ser el pelaj
 - **Pasiva**: Cuero duro.
 - **Habilidades**: 🐻 **Rugido** (= ¡Tu vieeeeja!, provoca; cooldown 2) y 🐾 **Zarpazo erguido** (golpe anunciado: al turno siguiente +3 dados, no se
   puede parrear; **en el oso, si pega, deja Sentado en vez de empujar 2 casillas**; cooldown 3).
-- **Botín**: sin oro; trofeo **Garra de oso** (20).
+- **Botín**: sin oro; trofeo **Garra de oso** (el precio, el automático: 275).
 - **Estrategia**: «Tanque. Ruge para que lo ataquen a él y aguanta; cuando alguien se queda pegado, se para en dos patas y le cae encima: lo deja
   sentado. Su punto débil: lo que pega a distancia (es lento) y la magia.»
 - **Cómo**: `ajustar: {'Zarpazo erguido': …}` en `bestia()` — lo propio de una bestia sobre una habilidad auditada, sin tocar la de las demás.
@@ -186,7 +186,7 @@ Fotosíntesis «que se cure 10 y se saca un estado malo. Cooldown 4» (no una ve
   cooldown 2) · 🌿 **Abrazo de zarcillos** (= Abrazo aplastante: si pega, Agarrado; cooldown 3) · ☀ **Fotosíntesis voraz** (= Segundo aliento
   ajustado: cura 10 fijos —`curaSinCon`, nuevo en CreepAcciones— y se saca un estado malo; cooldown 4, sin «una vez por combate»). Tiene tres
   habilidades (las demás, dos).
-- **Botín**: sin oro; trofeo **Zarcillo de musgo carnívoro** (15).
+- **Botín**: sin oro; trofeo **Zarcillo de musgo carnívoro** (el precio, el automático: 235).
 - **Estrategia**: «Tanque. Arrastra con las lianas al que está lejos, lo abraza y no lo suelta; cuando está mal, toma sol y se recompone. Su punto
   débil: el fuego (le hace el doble) y los que se quedan lejos de sus lianas.»
 
@@ -198,7 +198,7 @@ La vara: el H1 Embestidor.
 - **🦌 Astas** (arma natural): Tipo 4, 1 dado, peso 1, **Perfora 2** (como la Daga). **🟫 Pelaje de ciervo**: Defensa +2 · Res. crítico Tipo 4 +1.
 - **Habilidades**: 🦌 **Cornada** (la de bestia, tal cual: carrera, +1 PdG y +1 al daño más 1 de cada por casillero; si pega, empuja 1; cooldown 2) y
   🦘 **Brinco** (= Salto, al pool del bestiario: salta hasta 3 casillas por encima y, al caer, ataca con +1 PdG y Crítico frecuente +1; cooldown 3).
-- **Botín**: sin oro; trofeo **Asta de ciervo** (20).
+- **Botín**: sin oro; trofeo **Asta de ciervo** (el precio, el automático: 245).
 - **Estrategia**: «Híbrido. Entra de un brinco, embiste con carrera y se va antes de que lo rodeen; sus astas perforan la armadura. Su punto débil:
   aguanta poco si lo agarran o lo encierran.»
 - Probado en el mapa (2026-12-09): el mapa ve las Astas (Tipo 4, Perfora 2) y ataca con ellas («Ciervo astado atacó a Blanco J1 con Astas»; J1 esquivó,
@@ -213,7 +213,7 @@ del mismo bando pegado al objetivo; el del pool viejo pedía otro lobo); «le ba
 - **🐺 Colmillos**: Tipo 6, 1 dado. **🩶 Pelaje gris**: Defensa +1 · Res. crítico Tipo 4 +1.
 - **Habilidades** (de bestia, con su nombre): 🐺 **Jauría** (+1 PdG y +1 dado por cada aliado pegado al objetivo; cooldown 3) y 🦶 **Tarascón al
   tobillo** (si pega, Rengo 2 turnos; cooldown 3).
-- **Botín**: sin oro; trofeo **Colmillo de lobo gris** (15).
+- **Botín**: sin oro; trofeo **Colmillo de lobo gris** (el precio, el automático: 255).
 - **Estrategia**: «Liviano. Caza en manada: uno muerde el tobillo para que no escape y los demás —lobos o cualquier aliado— se le tiran encima. Solo
   es poca cosa. Su punto débil: aguanta poco y, sin compañía, pierde la gracia.»
 - Sin prueba nueva en el mapa: Jauría y Tarascón ya estaban probadas (Jauría contando aliados de otro tipo: la prueba de la Hormiga soldado).
@@ -230,7 +230,7 @@ atrás sin ser detectado, aunque no esté en sigilo». La vara: el L2 de los hum
   sigilo de bestia que había estaban archivadas, sin auditar), 🦉 **Picada silenciosa** (la Mordida a traición: por la espalda, +1 dado y Crítico
   frecuente +1; cooldown 3) y 🪶 **Pasada rasante** (el Hit and run: pega y se aleja 2 casilleros gratis, sin oportunidad; cooldown 3).
   Tiene tres habilidades (las otras bestias, dos): el sigilo lo pidió el dueño.
-- **Botín**: sin oro; trofeo **Pluma de búho** (15).
+- **Botín**: sin oro; trofeo **Pluma de búho** (el precio, el automático: 240).
 - **Estrategia**: «Liviano. Caza de noche: se esconde en las ramas, baja sin hacer ruido por la espalda y clava las garras; si se complica, pasa
   rasante y vuelve a subir. Vuela: no lo tiran al piso ni lo dejan rengo. Su punto débil: aguanta muy poco si lo agarran.»
 - Probado en el mapa: Silencio nocturno lo esconde para los jugadores (ver `pruebas-en-el-mapa.md`).

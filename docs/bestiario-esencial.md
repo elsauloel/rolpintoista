@@ -278,6 +278,8 @@ mandíbulas, que envenene. También la tela tendida.» (Se cayó la Tela de ara�
   2d6 de ácido y Armadura rota) · 🕸 **Tela tendida** (la Red tendida: una tela oculta en 7 casillas de su Rango; al pisar una se cierra sobre todas,
   Inmovilizado; se escurre o se suelta con Fuerza contra su Destreza).
 - **Botín**: trofeo **Glándula de seda** (el precio, el automático: 235).
+- **Probada en el mapa** (2026-12-09, «Prueba · General», GM y J1): el Chorro de ácido (9 de ácido y Armadura rota), la Tela tendida (se pone,
+  se dispara al pisarla, Fuerza para escurrirse, Inmovilizado; atrapa también a la invocación de al lado) y las Mandíbulas (crítico y Veneno ×2).
 - **Estrategia**: «Rango. Teje la tela donde va a pasar el rival y le tira el chorro de ácido de lejos, que le come la armadura; al que llega enredado
   lo muerde con veneno. Su punto débil: el fuego.»
 
@@ -295,6 +297,8 @@ alguna arma especial tipo varita y la adaptamos como natural».
   (Zap: 1d4 eléctrico directo que no se esquiva; Parálisis si gana su PdG especial contra la Res.CC; salta, con 50 % y 25 % de Parálisis).
 - **Al pool de criaturas** (dueño: «esto me gusta, al menos ponela en el pool»): el Destello revelador, como **Resplandor**.
 - **Botín**: trofeo **Luz de luciérnaga** (el precio, el automático: 180).
+- **Probada en el mapa** (2026-12-09, «Prueba · General», GM y J1): el Destello de luciérnaga (la flor de luz a J1 y su Abeja, Marcado, la
+  chance de Ceguera), el Fogonazo (5 de luz y Ceguera) y el Chispazo (daño, Parálisis y el salto).
 - **Estrategia**: «Mago. Revolotea lejos y se enciende: encandila al que más pega con el Fogonazo y chispea con el Chispazo, que salta entre los que
   se juntan. Vuela: no la tiran al piso ni la dejan renga. Su punto débil: aguanta poco y el fuego la quema el doble.»
 

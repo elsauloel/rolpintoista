@@ -53,11 +53,11 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="combatiente.js?v=20261208minima"></script>
-<script src="creep-calculo.js?v=20261208hambre"></script>
+<script src="creep-calculo.js?v=20261209buenos"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
 <script src="creep-acciones.js?v=20261205dado"></script>
-<script src="creep-duelo.js"></script>
-<script src="ficha-calculo.js?v=20261208hambre"></script>
+<script src="creep-duelo.js?v=20261209buenos"></script>
+<script src="ficha-calculo.js?v=20261209buenos"></script>
 <script src="ficha-combate.js?v=20261208honda"></script>
 <script src="estados-presets.js?v=fren1"></script>
 <script src="estados-aplicar.js?v=20261205dado"></script>
@@ -71,18 +71,18 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
 <script src="plantillas.js?v=20261205dado"></script>
-<script src="catalogo.js?v=20261208hambre"></script>
+<script src="catalogo.js?v=20261209buenos"></script>
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=fren2"></script>
 <script src="ficha-guardado.js?v=20261208pasos"></script>
 <script src="ficha-botonera.js"></script>
-<script src="ficha-resumen.js?v=20261208anillos"></script>
+<script src="ficha-resumen.js?v=20261209buenos"></script>
 <script src="ficha-sesion.js"></script>
 <script src="inv-calculo.js?v=20261208anillos"></script>
 <script src="inv-botonera.js?v=20261206sum3"></script>
 <script src="inv-acciones.js"></script>
-<script src="inv-duelo.js"></script>
+<script src="inv-duelo.js?v=20261209buenos"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
 <script src="transformacion.js?v=20261208murc"></script>
@@ -108,7 +108,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="glosario.js"></script>
 <script src="item-corto.js"></script>
 <script src="tip-ejecutar.js"></script>
-<script src="filtro-catalogo.js?v=20261208hambre"></script>
+<script src="filtro-catalogo.js?v=20261209buenos"></script>
 <script src="ficha-tienda.js?v=20261208anillos"></script>
 <script src="intercambio.js"></script>
 <script src="ficha-stats.js"></script>
@@ -116,8 +116,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="mesa-nuevas.js?v=20261126c128"></script>
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
-<script src="ficha-duelo.js"></script>
-<script src="duelo.js?v=nube5"></script>
+<script src="ficha-duelo.js?v=20261209buenos"></script>
+<script src="duelo.js?v=20261209buenos"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=20261130clase5"></script>
@@ -126,7 +126,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-lupa.js?v=20261204humanos"></script>
 <script src="escapados.js"></script>
 <script src="combate-fin.js"></script>
-<script src="grupo-botin.js?v=20261208hambre"></script>
+<script src="grupo-botin.js?v=20261209buenos"></script>
 <script src="aviso-propuestas.js"></script>
 <script src="creep-editor.js?v=20261205dado"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
@@ -2818,6 +2818,18 @@ prueba('🐌 Los pasos del orden (2026-12-08): inicioPaso, movidoPaso y hambrePa
   T.inicioPaso = 40; T.movidoPaso = 95; T.hambrePaso = 2;
   FichaMantenimiento.inicioTurno(T, {fijarHp: v => FichaAcciones.fijarHp(T, v)}, 'x:7', '', [], 1);
   igual([[g.inicioPaso, g.movidoPaso, g.hambrePaso], 'movidoPaso' in o, o.otraCosa, viejo, [T.inicioPaso, T.movidoPaso, T.hambrePaso]], [[4, 5, 3], false, 1, {otraCosa: 2}, [7, null, 2]]);
+});
+prueba('💍 Los Buenos de los anillos Comunes (dueño, 2026-12-09): uno por cada Común, con su mejora; lo nuevo llega a la ficha y al resumen', () => {
+  const an = CATALOGO_BASE.filter(i => i.tipoItem === 'anillos'), com = an.filter(i => i.tier === 'Común'), bue = an.filter(i => /-buena$/.test(i.id));
+  const sinBueno = com.filter(c => !an.some(b => b.tier === 'Buena Calidad' && b.nombre === c.nombre)).map(c => c.nombre);
+  const de = n => bue.find(i => i.nombre === n);
+  const fin = n => { const X = FichaGuardado.completar(FichaGuardado.normalizar({attrs: {con: 3, fue: 4, agl: 6, des: 5, esp: 4}, hp: 10, efectos: [],
+    inventario: [{...structuredClone(de(n)), id: 'an', equipado: true}]}).S); return {f: FichaCalculo.calcular(X).final, r: FichaResumen.resumen(X)}; };
+  const p = fin('Anillo de Puntería Certera'), fo = fin('Anillo de Foco Arcano'), to = fin('Anillo de tormenta'), br = fin('Anillo de brasa');
+  igual([bue.length, sinBueno, [p.f.pulso, p.f.pulsodano, p.r.pulsodano], [fo.f.foco, fo.f.focoefesp, fo.r.focoefesp], [to.r.saltoMas, to.r.saltoDano],
+    [br.f.resfuego, br.r.masDanoElem && br.r.masDanoElem.fuego], de('Anillo de Fuerza del Toro').impulsoUsos, de('Anillo de cuero de troll').cueroTrollPiezas,
+    bue.every(i => i.tier === 'Buena Calidad' && num(i.precioCompra) > num(com.find(c => c.nombre === i.nombre).precioCompra))],
+    [42, [], [3, 1, 1], [3, 1, 1], [2, 1], [1, 3], 2, 2, true]);   // 42: con el del hambre (2026-12-08)
 });
 prueba('🐾 Equipo natural de un creep (2026-10-14): da sus bonos pero no se suelta al morir', () => {
   const sc = A({id: 'n', nombre: 'Coraza', nivel: 2, armaNombre: 'Martillo', equipo: [{id: 'a', nombre: 'Piel de piedra', tipoItem: 'armadura_rigida', def: 3, natural: true}, {id: 'b', nombre: 'Chaleco de cuero', tipoItem: 'armadura_blanda', def: 2}]});
@@ -6842,7 +6854,7 @@ prueba('anillos Comunes (2026-10-06): los 29 nuevos (la Calma, desde el 2026-10-
     inventario: [{...structuredClone(calma), id: 'a1', equipado: true}]}).S);
   S2.nitros = 2; S2.ataquesTurno = 1;
   FichaMantenimiento.finTurno(S2, {fijarHp: v => FichaAcciones.fijarHp(S2, v)}, 'm:5', '', [], 1);
-  igual([com.length, CATALOGO_BASE.filter(i => i.tipoItem === 'anillos').length, pf, est[0].escudoMagicoActual, conCalma, S2.nitros, fx], [42, 58, [1, 0], 1, 3, 2, ['1d6+1', 0]]);   // (58: + el Anillo maldito del hambre Bueno, 2026-12-08) (57 y 42 Comunes: + caracol, péndulo, regateo y hambre, Comunes, y espejito de colores, transmutación y pastor, Buena, 2026-12-08) (50: + el Anillo de la polilla mística, Buena, 2026-12-02; 49: + el Anillo de la vaquita de San Antonio, Buena, 2026-11-10) 38 Comunes (con la defensa, el madrugador, el escudo de la mañana y el sereno, 2026-10-19); 48 en total
+  igual([com.length, CATALOGO_BASE.filter(i => i.tipoItem === 'anillos').length, pf, est[0].escudoMagicoActual, conCalma, S2.nitros, fx], [42, 99, [1, 0], 1, 3, 2, ['1d6+1', 0]]);   // (99: + los 41 Buenos de los Comunes, 2026-12-09) (58: + el Anillo maldito del hambre Bueno, 2026-12-08) (57 y 42 Comunes: + caracol, péndulo, regateo y hambre, Comunes, y espejito de colores, transmutación y pastor, Buena, 2026-12-08) (50: + el Anillo de la polilla mística, Buena, 2026-12-02; 49: + el Anillo de la vaquita de San Antonio, Buena, 2026-11-10) 38 Comunes (con la defensa, el madrugador, el escudo de la mañana y el sereno, 2026-10-19); 48 en total
 });
 prueba('Paso fantasma también contra una habilidad que se esquiva con Evasión (2026-11-09, cola de pruebas 22/23: una varita o un hechizo dirigido): solo el +3 fijo, con su texto; sin el anillo o sin la carga, nada', () => {
   const antes = window.mapaPasoFantasma;
@@ -14691,7 +14703,7 @@ grupo('❤ Sacar un estado desde el token deja el máximo de la ficha y del toke
     cierto(/InvCalculo\.modsAfectanHp\(tocado\.mods\)\) InvCalculo\.actualizarHpMaxPorCon\(inv\)/.test(f));
     cierto(!/cambios\['resumen\.estados'\]/.test(f) && !/cambios\['resumen\.invocaciones'\]/.test(f) && !/runTransaction/.test(f));
     const mapa = await traer('../vtt-hexgrid/mapa.html');
-    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j|20261201k|20261201l|20261201q|20261201r|20261201s|20261201t|20261201u|20261201w|20261201x|20261201y|20261201z|20261201za|20261201zb|20261201zc|20261201zd|20261201ze|20261201zf|20261201zg|20261201zh|20261201zi|20261201zj|20261202wc2|20261204forma|20261204volver|20261208anillos)"/.test(mapa));
+    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j|20261201k|20261201l|20261201q|20261201r|20261201s|20261201t|20261201u|20261201w|20261201x|20261201y|20261201z|20261201za|20261201zb|20261201zc|20261201zd|20261201ze|20261201zf|20261201zg|20261201zh|20261201zi|20261201zj|20261202wc2|20261204forma|20261204volver|20261208anillos|20261209buenos)"/.test(mapa));
   });
 })();
 

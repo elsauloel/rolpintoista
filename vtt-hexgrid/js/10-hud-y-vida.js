@@ -822,6 +822,7 @@ function rayoCadena(idInicial, dano, mas, o){
   const charco = x => mojado(x) && typeof charcoCeldas === 'function' ? charcoCeldas(x) : null;
   const multAgua = typeof AGUA_MULT_RAYO !== 'undefined' ? AGUA_MULT_RAYO : 1.5;
   const cadena = [{id: idInicial, t: t0, dano: Math.max(0, Math.ceil(num(dano)))}];
+  const md = Math.max(0, Math.round(num(o.masDano)));   // 💍 el Anillo de tormenta Bueno (2026-12-09): +N a cada salto (no se arrastra al siguiente)
   // ⚡ (2026-11-18, dueño: «solo salta a rivales»): `o.lanzador` (id del token de quien lo lanzó): nunca a él ni a sus aliados (Combatiente.rayoSaltaA).
   // El agua no cambia: en un charco el salto sigue llegando a todos los que están parados en él.
   const tL = o.lanzador ? tokens.get(String(o.lanzador)) : null;
@@ -845,7 +846,7 @@ function rayoCadena(idInicial, dano, mas, o){
     d = Math.floor(d / 2);
     if(mojado(mejor.x)) d = Math.ceil(d * multAgua);
     usados.add(mejor.id);
-    cadena.push({id: mejor.id, t: mejor.x, dano: d});
+    cadena.push({id: mejor.id, t: mejor.x, dano: d + md, ...(md ? {masDano: md} : {})});
     actual = mejor.x;
   }
   return cadena;
@@ -867,7 +868,7 @@ async function rayoCadenaAplicar(cadena, o){
   const hubo = [], hechos = [], manual = [];
   let prev = Math.max(0, Math.floor(num(cadena[0] && cadena[0].dano)));
   for(const s of cadena.slice(1)){
-    const dano0 = Math.floor(prev / 2);
+    const dano0 = Math.floor(prev / 2) + Math.max(0, num(s.masDano));   // 💍 + el del Anillo de tormenta Bueno
     if(dano0 < 1) break;
     const agua = typeof aguaRayo === 'function' ? aguaRayo(s.t, 'rayo', dano0) : {monto: dano0, txt: ''}, dano = agua.monto;   // 💧 en el agua, ×1,5 (js/50)
     const nombre = s.t.oculto ? 'Alguien' : nombreDe(s.t);
@@ -894,7 +895,7 @@ async function rayoCadenaAplicar(cadena, o){
     if(ok && r0) danoDirectoCuentaYAviso(s.t, dano, r0, {nombre: 'el salto del rayo', titulo: 'El salto del rayo', icono: '⚡', resElem: res0, elZ: 'rayo', mesa: false});
     hubo.push({id: s.id, t: s.t, dano, entro, antes, despues, ...(vidaTxt ? {vidaTxt} : {}), ...(nota ? {nota} : {})});
     (ok ? hechos : manual).push(`${nombre}: ${dano}${Combatiente.resSinNumero(resTxt)}${ok && entro !== dano ? ` → ${entro}` : ''}${nota ? ` (${nota})` : ''}`);
-    prev = dano;   // ⚡ (2026-11-18, dueño: «debería haber saltado a Bizzante y a Larry»): el salto que sigue es la mitad de lo que LLEGABA, no de lo que entró (un invulnerable o una resistencia no cortan la cadena)
+    prev = dano - Math.max(0, num(s.masDano));   // ⚡ (2026-11-18, dueño: «debería haber saltado a Bizzante y a Larry»): el salto que sigue es la mitad de lo que LLEGABA, no de lo que entró (un invulnerable o una resistencia no cortan la cadena)
   }
   if(hubo.length && !o.callado) alertaRojaAnonima('⚡ Relámpago en cadena', `Saltó a ${hubo.length} más (la mitad de lo que le entró al anterior, para abajo; cada uno resta su Res. eléctrica). ${hechos.length ? 'Aplicado solo: ' + hechos.join(' · ') + '. ' : ''}${manual.length ? 'Aplicalo a mano: ' + manual.join(' · ') + ' (directo a la vida).' : ''}`);
   return hubo;

@@ -7,6 +7,13 @@
 > Marcas: **⚙** ya se puede armar con lo que existe (un stat o una mecánica que el juego ya hace sola) · **🔧** hay que programar algo ·
 > la calidad es una sugerencia. Los nombres son provisorios (los retoca el dueño).
 
+## ✅ Los Buenos de cada Común (dueño, 2026-12-09) — cargados
+
+Uno por cada anillo Común, mismo nombre, id `<id del Común>-buena`, Buena Calidad (el cuadro comparativo del 2026-12-08). Casi todos son el mismo
+número más alto; lo nuevo: los elementales suman también +1 a su resistencia; el de tormenta, `saltoDano` (+1 a cada salto del rayo, js/10
+`rayoCadena`); Foco Arcano y Puntería Certera, `focoefesp` / `pulsodano` (con la misma condición de quieto: `ataque.quietoDano` en el duelo);
+los de «una vez por combate», `impulsoUsos: 2` (dos estados con su botón, js/25); el cuero de troll, `cueroTrollPiezas: 2` (pregunta dos piezas).
+
 ## ✅ Elegidos por el dueño (2026-12-08) — cargados
 
 En `comun/catalogo.js`, automatizados. Comunes: **Anillo del caracol** (`caracol` 2: quieto, escudo +2 al terminar el turno, hasta 6), **del

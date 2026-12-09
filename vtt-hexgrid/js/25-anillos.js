@@ -99,8 +99,11 @@ async function anillosEmpezar(id, t, d){
         lineas.push('Polilla mística: +2 a una tirada, una vez'); }
       Object.entries(ANILLO_ATRIB).forEach(([st, a]) => {
         const extra = impulsoAlDia([...(obj.inventario || []), ...(obj.equipo || [])].filter(i => i && i.id === a.cat)), v = d.v(st) + extra;
-        if(v > 0){ lista.push({id: anillosId(), nombre: a.nombre, polaridad: 'buff', activo: true, permanente: true, anillo: true, impulso: a.attr, impulsoVal: v,
-          detalle: `Una vez en este combate, del Anillo de ${a.nombre}: +${v} a una tirada de ${(typeof FichaCalculo !== 'undefined' && FichaCalculo.STAT_LABEL[a.attr]) || a.attr} (el botón ${a.icono}, como la Polilla).`}); lineas.push(`${a.nombre}: +${v} una vez`); }
+        // 💍 El Bueno (2026-12-09, dueño): dos veces por combate (`impulsoUsos` del ítem): un estado por vez, cada uno con su botón.
+        const usos = v > 0 ? Math.max(1, ...[...(obj.inventario || []), ...(obj.equipo || [])].filter(i => i && i.equipado !== false && (i.mods || []).some(m => m && m.stat === st && num(m.val) > 0)).map(i => Math.round(num(i.impulsoUsos)) || 1)) : 0;
+        for(let u = 1; u <= usos; u++) lista.push({id: anillosId(), nombre: usos > 1 ? `${a.nombre} (${u} de ${usos})` : a.nombre, polaridad: 'buff', activo: true, permanente: true, anillo: true, impulso: a.attr, impulsoVal: v,
+          detalle: `${usos > 1 ? `Uno de los ${usos} usos de este combate` : 'Una vez en este combate'}, del Anillo de ${a.nombre}: +${v} a una tirada de ${(typeof FichaCalculo !== 'undefined' && FichaCalculo.STAT_LABEL[a.attr]) || a.attr} (el botón ${a.icono}, como la Polilla).`});
+        if(v > 0){ lineas.push(`${a.nombre}: +${v} ${usos > 1 ? `${usos} veces` : 'una vez'}`); }
       });
       return true;
     });
@@ -489,39 +492,46 @@ async function cueroTrollAlTerminar(){
   for(const [, t] of tokens){
     if(!t || t.tipo !== 'pj' || !t.fichaId || String(t.fichaId).includes(SEP_INVOCACION)) continue;
     if(typeof bnManejo !== 'function' || !bnManejo(t.fichaId)) continue;
-    let piezas = null, n = 0;
+    let piezas = null, n = 0, cuantas = 1;
     try{
       await editarPersonajeMapa(t.fichaId, S => {
         n = (S.inventario || []).filter(i => i && i.equipado && !FichaCalculo.itemRoto(i)).reduce((a, i) => Math.max(a, Math.round(num(i.cueroTroll))), 0);
+        // 💍 El Bueno (2026-12-09, dueño): dos piezas, 1 punto cada una (`cueroTrollPiezas`).
+        cuantas = Math.max(1, (S.inventario || []).filter(i => i && i.equipado && !FichaCalculo.itemRoto(i)).reduce((a, i) => Math.max(a, Math.round(num(i.cueroTrollPiezas))), 0));
         if(n > 0) piezas = (S.inventario || []).filter(it => it && it.equipado && FichaCalculo.durableItem(it) && FichaCalculo.durActual(it) < FichaCalculo.durMax(it))
           .map(it => ({id: it.id, nombre: it.nombre, dur: FichaCalculo.durActual(it), max: FichaCalculo.durMax(it)}));
         return false;   // solo mirar
       });
     }catch(err){ console.error('El Anillo de cuero de troll:', err); continue; }
     if(!(n > 0) || !piezas || !piezas.length) continue;
-    const elegido = await new Promise(res => {
-      let listo = false;
-      const fin = v => { if(listo) return; listo = true; AvisoCombate.cerrar(); res(v); };
-      AvisoCombate.mostrar({clave: 'cuero-troll-' + t.fichaId, icono: '💍', titulo: `${nombreDe(t)}: Anillo de cuero de troll`,
-        pasos: [{titulo: 'Terminó el combate', texto: `Elegí qué pieza de tu equipo recupera ${n} punto${n === 1 ? '' : 's'} de durabilidad.`}],
-        botones: piezas.map(p => ({texto: `${p.nombre} (${p.dur}/${p.max})`, alClic: () => fin(p.id)})), alCerrar: () => fin(null)});
-    });
-    if(!elegido) continue;
-    let linea = '';
-    try{
-      await editarPersonajeMapa(t.fichaId, S => {
-        const it = (S.inventario || []).find(i => i && i.id === elegido);
-        if(!it) return false;
-        const antes = FichaCalculo.durActual(it), max = FichaCalculo.durMax(it);
-        if(antes >= max) return false;
-        it.dur = Math.min(max, antes + n); it.durV = Combatiente.DUR_VERSION;
-        linea = `${it.nombre}: durabilidad ${antes} → ${it.dur}`;
-        return true;
+    const lineas = [];
+    for(let vez = 1; vez <= cuantas && piezas.length; vez++){
+      const elegido = await new Promise(res => {
+        let listo = false;
+        const fin = v => { if(listo) return; listo = true; AvisoCombate.cerrar(); res(v); };
+        AvisoCombate.mostrar({clave: 'cuero-troll-' + t.fichaId + '-' + vez, icono: '💍', titulo: `${nombreDe(t)}: Anillo de cuero de troll`,
+          pasos: [{titulo: 'Terminó el combate', texto: `Elegí qué pieza de tu equipo recupera ${n} punto${n === 1 ? '' : 's'} de durabilidad${cuantas > 1 ? ` (pieza ${vez} de ${cuantas})` : ''}.`}],
+          botones: piezas.map(p => ({texto: `${p.nombre} (${p.dur}/${p.max})`, alClic: () => fin(p.id)})), alCerrar: () => fin(null)});
       });
-    }catch(err){ console.error('El Anillo de cuero de troll:', err); }
-    if(!linea) continue;
-    try{ mesaLinea(`💍 ${nombreDe(t)}: el Anillo de cuero de troll repara ${linea}`, 'recordatorio'); }catch(err){}
-    momentoAbrir({tipo: 'reparacion', icono: '💍', titulo: `${t.oculto ? 'Alguien' : nombreDe(t)}: Anillo de cuero de troll`, estado: 'listo', datos: {lineas: [linea]}});
+      if(!elegido) break;
+      piezas = piezas.filter(p => p.id !== elegido);   // otra pieza la próxima vez
+      let linea = '';
+      try{
+        await editarPersonajeMapa(t.fichaId, S => {
+          const it = (S.inventario || []).find(i => i && i.id === elegido);
+          if(!it) return false;
+          const antes = FichaCalculo.durActual(it), max = FichaCalculo.durMax(it);
+          if(antes >= max) return false;
+          it.dur = Math.min(max, antes + n); it.durV = Combatiente.DUR_VERSION;
+          linea = `${it.nombre}: durabilidad ${antes} → ${it.dur}`;
+          return true;
+        });
+      }catch(err){ console.error('El Anillo de cuero de troll:', err); }
+      if(!linea) continue;
+      lineas.push(linea);
+      try{ mesaLinea(`💍 ${nombreDe(t)}: el Anillo de cuero de troll repara ${linea}`, 'recordatorio'); }catch(err){}
+    }
+    if(lineas.length) momentoAbrir({tipo: 'reparacion', icono: '💍', titulo: `${t.oculto ? 'Alguien' : nombreDe(t)}: Anillo de cuero de troll`, estado: 'listo', datos: {lineas}});
   }
 }
 /* 🏁 Lo de «al terminar el combate» (dueño, 2026-10-19: «que se activen cuando el GM apriete Finalizar combate; a los jugadores primero les

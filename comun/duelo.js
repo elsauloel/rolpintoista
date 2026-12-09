@@ -940,6 +940,7 @@ const Duelo = (() => {
     }
     // Anillos (2026-10-06): Pulso quieto / Foco (`quieto`, al PdG o al PdG.Esp de quien ataca) y Primera sangre (`primeraSangre`, al daño si pega).
     if(_num(cfg.quieto) > 0) inicial.ataque.quieto = Math.min(10, Math.round(_num(cfg.quieto)));
+    if(_num(cfg.quietoDano) > 0) inicial.ataque.quietoDano = Math.min(10, Math.round(_num(cfg.quietoDano)));   // 💍 los Buenos de Puntería Certera (daño) y Foco Arcano (Ef.Esp)
     if(cfg.quietoNo) inicial.ataque.quietoNo = txtCorto(cfg.quietoNo, 200);   // 🎯 lo de «no te moviste» que NO suma y por qué (P271: «es la ronda 1 del combate…»)
     if(_num(cfg.primeraSangre) > 0 && !hab) inicial.ataque.primeraSangre = Math.min(10, Math.round(_num(cfg.primeraSangre)));
     // El bono del tiro (2026-10-09, arcos; docs/rework-armas-rango.md): lo calcula el mapa al elegir el objetivo — la distancia ideal del arco
@@ -1048,7 +1049,7 @@ const Duelo = (() => {
     if(trincheraDueloTxt(d)) t.push(trincheraDueloTxt(d));
     if(d.ataque && d.ataque.maestria) t.push(_esc(String(d.ataque.maestria)));   // ⚔ las maestrías (2026-11-20)
     if(d.ataque && d.ataque.enjambre && _num(d.ataque.enjambre.pdg) > 0) t.push(typeof Combatiente !== 'undefined' && Combatiente.enjambreTxt ? Combatiente.enjambreTxt(d.ataque.enjambre) : `🐝 Táctica de enjambre +${_fmt(d.ataque.enjambre.pdg)}`);
-    if(d.ataque && _num(d.ataque.quieto) > 0) t.push(`💍 ${d.hab ? 'foco' : 'puntería certera'}: +${_fmt(d.ataque.quieto)} ${d.hab ? 'PdG.Esp' : 'PdG'}`);
+    if(d.ataque && _num(d.ataque.quieto) > 0) t.push(`💍 ${d.hab ? 'foco' : 'puntería certera'}: +${_fmt(d.ataque.quieto)} ${d.hab ? 'PdG.Esp' : 'PdG'}${_num(d.ataque.quietoDano) > 0 ? ` y +${_fmt(d.ataque.quietoDano)} ${d.hab ? 'Ef.Esp' : 'de daño'}` : ''}`);
     if(d.ataque && d.ataque.quietoNo) t.push(_esc(String(d.ataque.quietoNo)));   // 🎯 lo que no suma y por qué (lo arma el mapa, vtt-hexgrid/js/126)
     if(d.ataque && _num(d.ataque.primeraSangre) > 0) t.push(`💍 primera sangre: +${_fmt(d.ataque.primeraSangre)} de daño si pega`);
     if(d.ataque && d.ataque.tiro) t.push(`🏹 ${d.ataque.tiro.motivo}: ${tiroTxt(d.ataque.tiro)}`);
@@ -1768,6 +1769,8 @@ const Duelo = (() => {
     if(be && be.fijo) m.dano = {...m.dano, crudo: m.dano.crudo + be.fijo, mod: m.dano.mod + be.fijo, formula: `${m.dano.formula} +${be.fijo} espalda`.slice(0, 60)};
     const ps = m.ataque ? _num(m.ataque.primeraSangre) : 0;   // Primera sangre (anillo): el daño de su primer ataque del combate
     if(ps > 0) m.dano = {...m.dano, crudo: m.dano.crudo + ps, mod: m.dano.mod + ps, formula: `${m.dano.formula} +${ps} primera sangre`.slice(0, 60)};
+    const qd = m.ataque ? _num(m.ataque.quietoDano) : 0;   // 💍 quieto: el daño (Puntería Certera) o el Ef.Esp (Foco Arcano) de los Buenos
+    if(qd > 0) m.dano = {...m.dano, crudo: m.dano.crudo + qd, mod: m.dano.mod + qd, formula: `${m.dano.formula} +${qd} ${m.hab ? 'foco' : 'puntería'}`.slice(0, 60)};
     const mied = m.ataque ? _num(m.ataque.miedo) : 0;   // 😱 le tiene miedo al defensor: −N al daño
     if(mied > 0) m.dano = {...m.dano, crudo: Math.max(0, m.dano.crudo - mied), mod: m.dano.mod - mied, formula: `${m.dano.formula} −${mied} ${m.ataque.malviaje ? 'malviaje' : 'miedo'}`.slice(0, 60)};
     const prs = m.ataque ? _num(m.ataque.presa) : 0;   // 🎯 contra la presa: +2 al daño

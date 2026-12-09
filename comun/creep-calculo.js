@@ -864,12 +864,12 @@ const CreepCalculo = (() => {
     pdgt4:'PdG con punzantes', pdgt6:'PdG con cortantes', pdgt8:'PdG con hachas', pdgt10:'PdG con contundentes', pdgdist:'PdG a distancia', parryt10:'Parry con contundentes', trinchera:'Aguante de trinchera', dmgt4:'Daño con punzantes', oport4:'PdG de oportunidad con punzantes', espaldat4:'PdG por la espalda con punzantes', parryt6:'Parry con cortantes', bloqueot6:'Bloqueo con cortantes', contrat6:'PdG de contraataque con cortantes', ahorrot8:'Hachas: ataques seguidos más baratos', bloqueot8:'Bloqueo con hachas', pdgarco:'PdG con arcos', critpotarco:'Crítico potente con arcos', pdgballesta:'PdG con ballestas', perforaballesta:'Perfora con ballestas', evadisparo:'Evasión contra disparos',
     oporahorro:'Oportunidad: No2 de menos', contraahorro:'Contraataque: No2 de menos', soltarse:'Soltarse', trampaoculta:'Trampas mejor escondidas',
     ahorroespsp:'Primer conjuro: SP de menos', venenista:'Envenenador: stacks de más',
-    caracol:'Caparazón del caracol', espejocolores:'Espejito de colores (%)', transmutacion:'Transmutación (%)', pastor:'Pastor', pendulo:'Péndulo', regateo:'Regateo (%)', hambre:'Hambre', hambrepierde:'Hambre: lo que saca',
+    caracol:'Caparazón del caracol', espejocolores:'Espejito de colores (%)', transmutacion:'Transmutación (%)', pastor:'Pastor', pendulo:'Péndulo', regateo:'Regateo (%)', hambre:'Hambre', hambrepierde:'Hambre: lo que saca', pulsodano:'Puntería certera: daño', focoefesp:'Foco: Ef.Esp',
   };
   // Un ítem del catálogo en la forma del equipo de un creep (antes itemParaCreep de GM Tools, js/01): sin id, la Defensa separada de los
   // otros bonos (`def`), sin los campos que un creep no usa. Es la forma de CATALOGO_EQUIPO (GM Tools) y del catálogo del fin del combate.
   // Lo mágico de un ítem (2026-10-05): el hechizo de un arma especial y lo de un orbe. Va igual en el equipo de un creep que en una ficha.
-  const TALISMAN_CAMPOS = ['talisman', 'auraMiedo', 'espejito', 'relicario', 'alDanoEspecial', 'botella', 'masDanoElem', 'saltoMas', 'estandarte', 'bezoar', 'contrahechizo'];
+  const TALISMAN_CAMPOS = ['talisman', 'auraMiedo', 'espejito', 'relicario', 'alDanoEspecial', 'botella', 'masDanoElem', 'saltoMas', 'saltoDano', 'estandarte', 'bezoar', 'contrahechizo'];
   function magiaDeItem(it){
     const o = {};
     if(it && it.especial) o.especial = structuredClone(it.especial);

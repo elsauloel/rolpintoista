@@ -162,6 +162,8 @@ const FichaCalculo = (() => {
     {id:'calma', label:'Calma', full:'Si no atacaste en tu turno, al terminarlo recuperás esta cantidad de No2'},
     {id:'foco', label:'Foco', full:'PdG.Esp extra si no te moviste ni en esta ronda ni en la anterior'},
     {id:'pulso', label:'Puntería certera', full:'PdG extra si no te moviste ni en esta ronda ni en la anterior'},
+    {id:'pulsodano', label:'Puntería certera: daño', full:'Daño extra con un arma si no te moviste ni en esta ronda ni en la anterior (el Anillo de Puntería Certera Bueno)'},
+    {id:'focoefesp', label:'Foco: Ef.Esp', full:'Ef.Esp extra en una habilidad que tira PdG.Esp si no te moviste ni en esta ronda ni en la anterior (el Anillo de Foco Arcano Bueno)'},
     {id:'pasofantasma', label:'Paso fantasma', full:'Evasión extra en tu próxima Evasión después de moverte 3 casilleros o más seguidos, sin otra acción en el medio, aunque sean varios movimientos: 1 + 2 suman (una sola tirada; una vez por ronda, de tu turno a tu turno siguiente, y si no lo usaste se vence al empezar tu turno; no se acumula: moverte 6 da lo mismo; cuentan caminar, la Carga y el Takle; el Salto y el Dash no cuentan y cortan la cuenta, igual que cualquier otra acción)'},
     {id:'cambiante', label:'Cambiante', full:'Al empezar el combate elegís Res. fuego, hielo o eléctrica: suma esta cantidad'},
     {id:'absorbearmadura', label:'Armadura indestructible', full:'La primera Armadura rota de cada combate se absorbe'},

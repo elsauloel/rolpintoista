@@ -330,7 +330,7 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     Res. Tipo 4 de 2-3) son mucho más duros que los creeps reales del Pool esencial (nivel 3: Defensa 1–8, mediana 4; Res. Tipo 4 mediana 1). Con la
     Defensa real, arcos Buenos ≈ ballestas Buenas ≈ arcos Comunes a nivel 1. Lo que sí salió: las hondas quedaban en la mitad → **la honda suma el
     Dmg entero** (dueño, 2026-12-08: «es la fuerza de tu brazo»). ⚠ La CURVA del simulador conviene ponerla al día con los creeps reales.
-  - Anillos: 41 Comunes y 15 Buenos (+ el maldito del hambre Bueno; 2026-12-08: + caracol, péndulo, regateo y hambre; espejito de colores, transmutación y pastor). Carcaj: 1 / 2.
+  - Anillos: 41 Comunes y 56 Buenos (2026-12-09: + el Bueno de cada Común, aprobados por el dueño del cuadro comparativo; + el maldito del hambre Bueno; 2026-12-08: + caracol, péndulo, regateo y hambre; espejito de colores, transmutación y pastor). Carcaj: 1 / 2.
 - [ ] **📋 Lo de diseño que ya estaba en pendientes** — [`pendientes.md`](pendientes.md), secciones «4. Diseño pendiente», «5. Contenido a
   revisar», «7. Skills de clase» y «8. Crítico y rework del catálogo» (se van pasando acá cuando se retomen).
 

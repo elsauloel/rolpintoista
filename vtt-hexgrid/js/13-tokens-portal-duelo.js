@@ -1259,8 +1259,8 @@ function dueloElegirObjetivoMapa(msg){
       let carancho = 0;
       try{ carancho = caranchoBono(mio, t); }catch(err){ console.error('No se pudo ver el Ojo de carancho:', err); }
       try{ if(!(ataque && ataque.hab)) embestida = embestidaDe(mio, t); }catch(err){ console.error('No se pudo ver la embestida:', err); }
-      let quieto = 0, primeraSangre = 0, quietoNo = '';
-      try{ quieto = quietoDe(mio, ataque); primeraSangre = primeraSangreDe(mio, ataque); }catch(err){ console.error('No se pudieron ver los anillos del ataque:', err); }
+      let quieto = 0, primeraSangre = 0, quietoNo = '', quietoDano = 0;
+      try{ quieto = quietoDe(mio, ataque); quietoDano = quietoDe(mio, ataque, true); primeraSangre = primeraSangreDe(mio, ataque); }catch(err){ console.error('No se pudieron ver los anillos del ataque:', err); }
       // 🎯 Lo que NO suma de «no te moviste» y por qué (P271, 2026-11-23: «es la ronda 1 del combate…»), para que el cuadro lo diga (js/126).
       try{ if(mio && typeof quietoNoSumaTxt === 'function') quietoNo = quietoNoSumaTxt(mio.id, mio, quietoFiltroAtaque(ataque)); }catch(err){ console.error('No se pudo ver por qué no suma:', err); }
       if(ataque && ataque.hab && ataque.hab.reparte){ dueloMisiles(yo, ataque, t, mio); return; }   // Varita de misiles: de a uno
@@ -1299,7 +1299,7 @@ function dueloElegirObjetivoMapa(msg){
       // 🔮 La Telekinesis (js/147, 2026-12-01): el haz va del mago al objetivo y lo envuelve; recién ahí se abre el duelo, y al terminar se ve el final.
       let teleClave = null;
       if(typeof teleEsHab === 'function' && ataqueFinal && teleEsHab(ataqueFinal.hab) && mio){ try{ teleClave = await teleAntesDelDuelo(mio.id, t.id); }catch(err){ console.error('Telekinesis: el haz', err); } }
-      Duelo.crear({yo, ataque: ataqueFinal, ...(msg.barridoOculto ? {grupo: msg.barridoOculto} : {}), espalda, espaldaPdg, ...(carancho ? {carancho} : {}), embestida, quieto, ...(quietoNo ? {quietoNo} : {}), primeraSangre, tiro, flecha, miedo, ...(malviaje ? {malviaje} : {}), presa, ...(estandarte ? {estandarte} : {}), ...(mosquitos ? {mosquitos} : {})}, {id: t.id, nombre: nombreDe(t), tipo: t.tipo, fichaId: t.fichaId, duenoUid: t.duenoUid}, mio ? mio.id : '')
+      Duelo.crear({yo, ataque: ataqueFinal, ...(msg.barridoOculto ? {grupo: msg.barridoOculto} : {}), espalda, espaldaPdg, ...(carancho ? {carancho} : {}), embestida, quieto, ...(quietoDano ? {quietoDano} : {}), ...(quietoNo ? {quietoNo} : {}), primeraSangre, tiro, flecha, miedo, ...(malviaje ? {malviaje} : {}), presa, ...(estandarte ? {estandarte} : {}), ...(mosquitos ? {mosquitos} : {})}, {id: t.id, nombre: nombreDe(t), tipo: t.tipo, fichaId: t.fichaId, duenoUid: t.duenoUid}, mio ? mio.id : '')
         .then(id => { if(teleClave && typeof teleVigilar === 'function') teleVigilar(id, teleClave); if(msg.alDuelo) msg.alDuelo(id); })   // 🌀 el Barrido espera que se resuelva para pasar al siguiente (js/108)
         .catch(err => { console.error('No se pudo abrir el duelo:', err); toast(err && err.code === 'permission-denied' ? 'No se pudo: faltan publicar las reglas nuevas de Firestore (duelos)' : 'No se pudo abrir el duelo: ' + String((err && err.message) || err).slice(0, 120)); if(msg.alSaltear) msg.alSaltear(); });
     };
@@ -1810,18 +1810,19 @@ function conoDeArea(c){ return new Set(zonasSigilo({col: c.col, fila: c.fila, ro
 const embestidaUsadas = new Set();
 /* Anillos Comunes (2026-10-06): **Pulso quieto** (PdG) y **Foco** (PdG.Esp, en una habilidad que tira PdG.Esp): si quien ataca no se movió en este
    turno. **Primera sangre**: daño extra en su primer ataque del combate (se gasta al atacar; se libera al volver a narrativo, js/25). */
-function quietoDe(atq, ataque){
+// `dano` (2026-12-09, los Buenos de Puntería Certera y Foco Arcano): con la misma condición, el daño extra (`pulsodano`) o el Ef.Esp extra (`focoefesp`).
+function quietoDe(atq, ataque, dano){
   // 💍 (2026-11-20) «No se movió ni en esta ronda ni en la anterior» ya no es memoria de esta pantalla: con orden de turnos sale de lo anotado
   // en la partida (js/126 `quietoActivo`, comun/quieto.js), y recién desde la ronda 2. Sin orden de turnos, como antes.
   if(!atq || !atq.id) return 0;
   const activo = typeof quietoActivo === 'function' ? quietoActivo(atq.id) : (!seMovioEsteTurno(atq.id) && !seMovioTurnoAnterior(atq.id));
   if(!activo) return 0;
   const hab = ataque && ataque.hab;
-  if(!hab) return Math.max(0, Math.round(statPiesDe(atq, 'pulso')));   // el Pulso quieto, como el Foco (dueño, 2026-10-19)
+  if(!hab) return Math.max(0, Math.round(statPiesDe(atq, dano ? 'pulsodano' : 'pulso')));   // el Pulso quieto, como el Foco (dueño, 2026-10-19)
   const tira = hab.tira && (hab.tira.stat || hab.tira);
   if(tira !== 'pdgmg') return 0;
   // 💍 El Foco (dueño, 2026-10-19): si no se movió ni en esta ronda ni en la anterior (el Pulso quieto, igual).
-  return Math.max(0, Math.round(statPiesDe(atq, 'foco')));
+  return Math.max(0, Math.round(statPiesDe(atq, dano ? 'focoefesp' : 'foco')));
 }
 const primeraSangreUsadas = new Set();
 function primeraSangreDe(atq, ataque){
@@ -2623,7 +2624,7 @@ async function dueloPorDano(d, entro, p0){
 async function dueloCadena(d, entro, o){   // o.excluir: a quiénes no salta (el Escudo elemental de rayo: los del anillo)
   const id = d.defensor && d.defensor.tokenId;
   if(!id || !tokens.get(id)) return;
-  const c = (d.hab && d.hab.cadena) || {}, cadena0 = rayoCadena(id, entro, typeof talismanDe === 'function' ? talismanDe(tokens.get(d.atacante.tokenId), 'saltoMas') : 0, {excluir: (o && o.excluir) || [], lanzador: d.atacante && d.atacante.tokenId});   // 💍 el Anillo de tormenta · ⚡ solo a rivales de quien lo lanzó
+  const c = (d.hab && d.hab.cadena) || {}, cadena0 = rayoCadena(id, entro, typeof talismanDe === 'function' ? talismanDe(tokens.get(d.atacante.tokenId), 'saltoMas') : 0, {excluir: (o && o.excluir) || [], lanzador: d.atacante && d.atacante.tokenId, masDano: typeof talismanDe === 'function' ? talismanDe(tokens.get(d.atacante.tokenId), 'saltoDano') : 0});   // 💍 el Anillo de tormenta · ⚡ solo a rivales de quien lo lanzó
   if(cadena0.length < 2) return null;
   // ⚡ (2026-11-18, dueño): la secuencia de a uno — el duelo termina, se ve la animación de TODOS los saltos y después el «Aplicar el daño» de cada
   // alcanzado (con su Parálisis, si corresponde), en el cuadro del duelo de siempre. El Escudo elemental (o.sinPublicar) sigue como antes.

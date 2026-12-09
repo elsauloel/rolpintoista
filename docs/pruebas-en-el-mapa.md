@@ -12,6 +12,13 @@
 > invocaciones —la del Jugador 1 vuela—, siete creeps de rol distinto, sólidos y lugar libre) y al terminar se vuelve a su foto con
 > `herramientas/mapa-general/restaurar.js` (ver `docs/memoria-claude.md`, «Dónde se prueba»).
 
+## 💍 Los Buenos de los anillos Comunes (2026-12-09)
+✅ Probado en el mapa (2026-12-09, «Prueba · General», con los anillos puestos al Blanco J1): el resumen publica Puntería Certera (PdG +3, daño +1)
+y la brasa (fuego +3, Res. fuego +1); el salto del rayo con el de tormenta hace 1 más por salto (8 → 5 → 3 → 2; sin él, 8 → 4 → 2 → 1); al
+empezar el combate la Fuerza del Toro da dos usos («1 de 2», «2 de 2»); al terminar, el cuero de troll pregunta dos veces y repara dos piezas
+distintas (4/6 → 5/6 cada una). Los que solo cambian el número usan el mismo código que el Común.
+- [ ] En una sesión real: el +1 de daño de Puntería Certera (y el Ef.Esp de Foco Arcano) en un duelo después de dos rondas quieto.
+
 ## 💍 Los siete anillos nuevos (2026-12-08) — lo que falta con clics
 ✅ Probado en el mapa del GM (2026-12-08, «Prueba · General», llamando a las funciones del mapa con los anillos puestos al Blanco J1): el Hambre lo
 curó 1 al pegar (45 → 46), la Transmutación devolvió 2 SP de 10 de daño especial, y el Espejito de colores (puesto al 100 %) le rebotó el Veneno al

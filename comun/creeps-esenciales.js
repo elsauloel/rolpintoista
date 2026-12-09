@@ -779,9 +779,13 @@
     const hp = con * 5;
     const modoSP = c.modoSP !== undefined ? !!c.modoSP : esp >= Math.max(con, fue, agl, des);
     const a = c.arma, ar = c.armadura;
-    const arma = {id: 'bes-' + k + '-arma', nombre: a.nombre, natural: true, tipoItem: a.distancia ? 'arma_2m' : 'arma_1m', tipoDado: a.tipoDado, peso: a.peso || 1,
+    // ✨ Un arma natural que es una varita adaptada (2026-12-09, dueño: «buscá alguna arma especial tipo varita y la adaptamos como natural»):
+    // `especialDe` = el nombre de la varita del catálogo; se copia su `especial` (el mismo duelo, el mismo costo) con el nombre de la bestia.
+    const vara = a.especialDe ? CAT().find(i => i.nombre === a.especialDe && i.especial) : null;
+    if(a.especialDe && !vara) faltan.push(a.especialDe);
+    const arma = {id: 'bes-' + k + '-arma', nombre: a.nombre, natural: true, tipoItem: a.distancia ? 'arma_2m' : 'arma_1m', ...(a.tipoDado ? {tipoDado: a.tipoDado} : {}), peso: a.peso || 1,
       danoFijo: a.fijo || 0, danoAmplificado: 0, ...(a.distancia ? {armaDeRango: true} : {}), ...(a.perfora ? {perfora: a.perfora} : {}), mods: a.mods || [], efectosGolpe: a.efectosGolpe || [],   // (perfora: las Astas del ciervo, 2026-12-09)
-      equipado: true, detalle: a.detalle || ''};
+      equipado: true, detalle: a.detalle || '', ...(vara ? {especial: structuredClone(vara.especial), especialDe: vara.nombre} : {})};
     const armadura = ar ? [{id: 'bes-' + k + '-armadura', nombre: ar.nombre, natural: true, tipoItem: 'armadura_blanda', peso: 1, mods: ar.mods, equipado: true,
       detalle: ar.detalle || ''}] : [];
     const datos = {
@@ -913,6 +917,20 @@
     habilidades: ['Chorro de ácido', 'Tela tendida'],
     trofeo: {nombre: 'Glándula de seda'},
     estrategia: 'Rango. Teje la tela donde va a pasar el rival y le tira el chorro de ácido de lejos, que le come la armadura; al que llega enredado lo muerde con veneno. Su punto débil: el fuego.'});
+
+  // ✨ Luciérnaga chispeante (2026-12-09, dueño: «vamos cómo sugerís»): Mago del bosque. La vara: el M3 Mago del rayo (Varita de chispa eléctrica;
+  // Escudo de escamas de lagarto y Chaleco de cuero: Defensa +3, Defensa especial +1, Res. eléctrica +1). Su arma natural es la Varita del destello
+  // adaptada (flor de luz, Ceguera 20 %, Luz sanadora 25 %); el Fogonazo (Cegar, con daño de luz) y el Chispazo (Zap).
+  bestia({linea: 'B-BOS-M3', zona: 'bosque', nombre: 'Luciérnaga chispeante', rol: 'mago', rolTxt: 'mágico', nivel: 1, atrib: [7, 2, 6, 6, 12],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Destello de luciérnaga', especialDe: 'Varita del destello', peso: 1,
+      detalle: 'La Varita del destello, natural: flor de luz, 1d4 de luz a cada uno (dodge roll), 20 % de Ceguera 1 turno, Luz sanadora 25 %. Con SP.'},
+    armadura: {nombre: 'Caparazón luminoso', mods: [{stat: 'def', val: 3}, {stat: 'armadmg', val: 1}, {stat: 'resrayo', val: 1}],
+      detalle: 'Defensa +3 · Defensa especial +1 · Res. eléctrica +1.'},
+    estados: [{nombre: 'Débil al fuego', polaridad: 'otro', permanente: true, turnos: 0, activo: true, stacks: 1, natural: true, debilElem: 'fuego',
+      detalle: 'Es un insecto: el fuego le hace el doble de daño. ⚙ Automatizado.'}],
+    pasivas: ['Vuela'], habilidades: ['Fogonazo', 'Chispazo'],
+    trofeo: {nombre: 'Luz de luciérnaga'},
+    estrategia: 'Mago. Revolotea lejos y se enciende: encandila al que más pega con el Fogonazo y chispea con el Chispazo, que salta entre los que se juntan. Vuela: no la tiran al piso ni la dejan renga. Su punto débil: aguanta poco y el fuego la quema el doble.'});
 
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;

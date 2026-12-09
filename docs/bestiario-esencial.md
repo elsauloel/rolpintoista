@@ -58,7 +58,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
-| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 9 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora) | 6 |
+| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 10 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante) | 6 |
 | 2 | 🕳 Cuevas | — | — | — |
 | 3 | ⛰ Montañas | — | — | — |
 | 4 | 🏛 Templos y ruinas | — | — | — |
@@ -83,7 +83,7 @@ Nivel 1. ♻ = ya existe en el pool de campaña (se audita y se pasa); ✦ = nue
 | Liviano | 🦉 Búho cazador ✦ ✅ | ave | vuela, ataca desde el sigilo de noche |
 | Liviano | 🐝 Avispón ✦ ✅ | insecto | vuela, zumba, aguijón que busca el crítico y Aguijonazo con veneno, débil al fuego |
 | Rango | 🕷 Araña tejedora ✦ ✅ | arácnido | mandíbulas con veneno, chorro de ácido que rompe armadura, tela tendida |
-| Mago | ✨ Luciérnaga chispeante ♻ | insecto | chispa de luz, destello que ciega |
+| Mago | ✨ Luciérnaga chispeante ♻ ✅ | insecto | arma natural: la Varita del destello; Fogonazo que ciega, Chispazo que paraliza; vuela |
 | Support | 🐝 Abeja obrera ♻ | insecto | miel que cura, zumbido que anima |
 | Debuffer | 🐍 Víbora del helecho ✦ | reptil | mordida venenosa |
 | Debuffer | 🍄 Hongo de esporas ✦ | hongo | esporas que adormecen |
@@ -280,6 +280,23 @@ mandíbulas, que envenene. También la tela tendida.» (Se cayó la Tela de ara�
 - **Botín**: trofeo **Glándula de seda** (el precio, el automático: 235).
 - **Estrategia**: «Rango. Teje la tela donde va a pasar el rival y le tira el chorro de ácido de lejos, que le come la armadura; al que llega enredado
   lo muerde con veneno. Su punto débil: el fuego.»
+
+## ✨ Luciérnaga chispeante — Mago, nivel 1 (✅ aprobada y programada, 2026-12-09: «vamos cómo sugerís»)
+
+La vara: el M3 Mago del rayo (Varita de chispa eléctrica; Escudo de escamas de lagarto y Chaleco de cuero). Del dueño: «para el arma natural buscá
+alguna arma especial tipo varita y la adaptamos como natural».
+
+- **Atributos**: Constitución 7 · Fuerza 2 · Agilidad 6 · Destreza 6 · Especial 12 (pelea con SP, como los magos). Vida 35.
+- **✨ Destello de luciérnaga** (arma natural): la **Varita del destello** adaptada (`especialDe` en `bestia()`: copia el `especial` de la varita del
+  catálogo): flor de luz, 1d4 de luz a cada uno (dodge roll), 20 % de Ceguera 1 turno, Luz sanadora 25 %; con SP. **Caparazón luminoso**: Defensa +3 ·
+  Defensa especial +1 · Res. eléctrica +1.
+- **Vuela** y **Débil al fuego**.
+- **Habilidades**: ✨ **Fogonazo** (Cegar con daño de luz: su PdG especial contra la Res.Esp; si gana, 2d4 de luz y Ceguera 1 turno) · ⚡ **Chispazo**
+  (Zap: 1d4 eléctrico directo que no se esquiva; Parálisis si gana su PdG especial contra la Res.CC; salta, con 50 % y 25 % de Parálisis).
+- **Al pool de criaturas** (dueño: «esto me gusta, al menos ponela en el pool»): el Destello revelador, como **Resplandor**.
+- **Botín**: trofeo **Luz de luciérnaga** (el precio, el automático: 180).
+- **Estrategia**: «Mago. Revolotea lejos y se enciende: encandila al que más pega con el Fogonazo y chispea con el Chispazo, que salta entre los que
+  se juntan. Vuela: no la tiran al piso ni la dejan renga. Su punto débil: aguanta poco y el fuego la quema el doble.»
 
 ## ⚖ Comparación con los humanoides esenciales del mismo rol y nivel (2026-12-09)
 

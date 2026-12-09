@@ -1936,6 +1936,13 @@
   BV('Resplandor', 'Destello revelador', ['bestia'], [], sp => {
     sp.detalle = sp.detalle.replace('Un fogonazo de diámetro 5', 'Se enciende entera: un resplandor de diámetro 5');
   });
+  // ✨ Luciérnaga chispeante (2026-12-09, dueño: «vamos cómo sugerís»): Cegar con daño de luz y Zap.
+  BV('Fogonazo', 'Cegar', ['bestia'], [], sp => {
+    sp.detalle = sp.detalle.replace('Le tira polvo o un fogonazo a los ojos', 'Se enciende de golpe frente a los ojos').replace('daño arcano', 'daño de luz');
+    sp.ataqueTxt = sp.ataqueTxt.replace('2d4 arcano', '2d4 de luz');
+    sp.duelo.tipoDano = 'luz';
+  });
+  BV('Chispazo', 'Zap', ['bestia'], []);
   window.HABS_CREEP_SINTESIS = SINTESIS;
   window.HABILIDADES_CREEP_BASE = lista;
   window.HABILIDADES_CREEP_CATALOGO = lista.filter(e => !e.archivada);

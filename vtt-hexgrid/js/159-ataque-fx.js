@@ -61,6 +61,25 @@ setInterval(ataqueVigilar, 250);
 
 // 💀 La ✕ de «caído» espera al tajo (2026-12-09, dueño): la vida en 0 suele llegar antes que el «daño aplicado» del duelo; mientras tanto
 // (y la primera mitad del tajo) el token se dibuja todavía en pie. Solo el dibujo, y como mucho 2 s.
+// 💤 El cartel «¡INCONSCIENTE!» (2026-12-09, dueño): cuando un token que esta pantalla ve pasa a caído (por lo que sea), debajo del token; si el
+// tajo de un ataque común todavía no salió, espera a que la ✕ aparezca (ataqueCaidaEspera). Los que ya estaban caídos al abrir el mapa no lo muestran.
+const ATAQUE_INCONSCIENTE_TXT = '¡INCONSCIENTE!';
+let ataqueCaidosPrev = null;
+function ataqueVigilarCaidas(){
+  try{
+    if(typeof tokenFueraDeCombate !== 'function' || typeof tokens === 'undefined') return;
+    const ahora = new Set();
+    tokens.forEach((t, id) => { if(tokenFueraDeCombate(t)) ahora.add(id); });
+    if(ataqueCaidosPrev === null){ ataqueCaidosPrev = ahora; return; }
+    for(const id of ahora){
+      if(ataqueCaidosPrev.has(id)) continue;
+      if(ataqueCaidaEspera(id)){ ahora.delete(id); continue; }   // todavía en pie en el dibujo: se mira en la vuelta siguiente
+      if(ataqueVeo(id) && typeof resAgregar === 'function') resAgregar(id, ATAQUE_INCONSCIENTE_TXT, '#C9B8FF', {tam: 0.72, dy: -1.65, demora: 150});
+    }
+    ataqueCaidosPrev = ahora;
+  }catch(err){ console.error('Cartel de inconsciente:', err); }
+}
+setInterval(ataqueVigilarCaidas, 250);
 const ataqueCaidaDesde = new Map();
 function ataqueCaidaEspera(id){
   if(ataquePoco()) return false;

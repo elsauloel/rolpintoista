@@ -3789,6 +3789,7 @@ prueba('⚔ Las animaciones del ataque común: la geometría (swing, bamboleo, c
   cierto(/ATAQUE_FX_DEMORA_NUM/.test(t156), 'el número sale después del tajo');
   cierto(/ataqueTrasDados/.test(t159) && /dcVisible/.test(t159), 'espera los dados y respeta lo que no se ve');
   cierto(/ataqueCaidaEspera\(d\.id\)/.test(t05) && /est\.muerto && !caidaEspera/.test(t05) && /< 2000/.test(t159), 'la ✕ de caído espera al tajo, como mucho 2 s');
+  cierto(/ATAQUE_INCONSCIENTE_TXT/.test(t159) && /ataqueVigilarCaidas/.test(t159) && /ataqueCaidaEspera\(id\)\)\{ ahora\.delete/.test(t159), 'el cartel ¡INCONSCIENTE! al caer, después del tajo');
   cierto(/comun\/fx-ataque\.js\?v=/.test(html) && /js\/159-ataque-fx\.js\?v=/.test(html), 'la carga');
 });
 prueba('🚩 Ni el tótem ni el estandarte entran a un área, onda, cono, línea o zona (2026-11-27, dueño: «el estandarte de guerra no debe tirar resistencia a shockwave»; P372)', async () => {

@@ -16,6 +16,13 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
    **Y se puede inventar** (dueño, 2026-12-09: «nos vamos a valer de los pools, de los skills esenciales, de los scripts esenciales, pero también
    podemos inventar alguno nuevo o diferente si viniera el caso»): si a una bestia le hace falta algo que no existe y le da identidad, se propone
    nuevo (habilidad, pasiva o rasgo) y se programa.
+   **Al pool de habilidades de creep** (dueño, 2026-12-09: «las habilidades que creemos con nombres característicos, podemos ir poniéndolas en un
+   pool… en el filtro Creep bestia… las de plantas, en el filtro de plantas. Las que son garras, colmillos, que existan esos filtros… para después poder
+   usarlos en una creación rápida»): cada habilidad con nombre de bestia entra al pool (`comun/skills-creep-base.js`, `BV(nuevo, original, razas,
+   armaNatural, ajuste)`), con su raza (bestia / planta) y la etiqueta «bestiario»; el filtro nuevo **«Arma natural»** (garras, colmillos y mandíbulas,
+   cuernos y astas, cola, aguijón, zarcillos y raíces, esporas y polen, escupitajo, telaraña, rugido y chillido, cuerpo entero) también clasifica las
+   auditadas de bestia y planta que ya estaban. Las bestias del bestiario piden las habilidades por ese nombre. Lo propio de una sola bestia (el
+   Zarpazo erguido del oso, que sienta en vez de empujar) queda en la bestia (`ajustar`), no en el pool.
 5. **Programarla** cuando la zona queda aprobada (como las líneas humanoides, en el pool esencial).
 
 ## Decisiones (dueño, 2026-12-08)

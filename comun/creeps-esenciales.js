@@ -765,7 +765,8 @@
   /* 🐉 EL BESTIARIO ESENCIAL (dueño, 2026-12-08; docs/bestiario-esencial.md): los creeps no humanoides, zona por zona, nivel 1. Como los esenciales
      humanoides (33 puntos de atributos, la misma vara de poder), pero sin equipo del catálogo: un arma natural y una armadura natural (piezas
      `natural: true`, que valen como trofeo), sin consumibles ni oro. Las habilidades son las de creep auditadas con nombre de bestia
-     (`habilidades: [['Embestida', 'Carga que derriba'], …]`: el nombre nuevo y el de la habilidad que usa, guardado en `nombreOriginal`). */
+     (desde el 2026-12-09 están en el pool con su nombre de bestia —comun/skills-creep-base.js, BV— y se piden por ese nombre; también vale
+     `[['Nombre nuevo', 'Original'], …]`, que la renombra acá y guarda el original en `nombreOriginal`). */
   function renombrada(x, n){
     const [nuevo, original] = Array.isArray(x) ? x : [x, x];
     const h = hab(original, n);
@@ -787,7 +788,7 @@
       nombre: c.nombre, nivel: n, color: ROL_COLOR[c.rol] || '#888888', hp, hpMax: hp, spd: 5, ataquesTurno: 0,
       con, fue, agl, des, esp, defensa: 0, armaduraTipo: '', crit: [0, 0, 0, 0, 0], equipoVivo: 1,
       equipo: [arma, ...armadura], cinturon: [],
-      habilidades: c.habilidades.map(h => renombrada(h, n)).filter(Boolean).map(h => c.ajustar && c.ajustar[h.nombre] ? c.ajustar[h.nombre](structuredClone(h)) : h),   // (lo propio de la bestia)
+      habilidades: c.habilidades.map(h => renombrada(h, n)).filter(Boolean).map(h => c.ajustar && c.ajustar[h.nombre] ? c.ajustar[h.nombre](structuredClone(h)) : h),   // (lo propio de la bestia; las habilidades con nombre de bestia están en el pool: comun/skills-creep-base.js, BV)
       estados: (c.estados || []).map((e, i) => ({...structuredClone(e), id: 'bes-' + k + '-est' + i})), pasivas: (c.pasivas || []).map(x => pasiva(x, k)).filter(Boolean), notas: c.estrategia, escalaTipos: 2, imagen: '',
       tipoCriatura: c.tipo || 'bestia', tipoCriaturaOtro: '', jefe: false, oroBase: 0, armaNatural: true,
       trofeoEspecial: {nombre: c.trofeo ? c.trofeo.nombre : '', precio: c.trofeo ? c.trofeo.precio || 0 : 0},
@@ -811,7 +812,7 @@
       detalle: 'Tipo 8 · 1 dado · Sangrado 50 % (4–6 en d6)'},
     armadura: {nombre: 'Cuero y cerdas', mods: [{stat: 'def', val: 3}, {stat: 'armadmg', val: 1}, {stat: 'tipo1', val: 1}],
       detalle: 'Defensa +3 · Defensa especial +1 · Res. crítico Tipo 4 +1.'},
-    pasivas: ['Cuero duro'], habilidades: [['Embestida', 'Carga que derriba'], ['Colmillazo', 'Pegar fuerte']],
+    pasivas: ['Cuero duro'], habilidades: ['Embestida', 'Colmillazo'],
     trofeo: {nombre: 'Colmillo de jabalí', precio: 15},
     estrategia: 'Warrior. Toma carrera y embiste: cuanto más lejos arranca, más fuerte pega y puede tumbar. Su punto débil: la magia y los lugares cerrados (sin carrera no hay embestida).'});
 
@@ -820,7 +821,7 @@
     arma: {nombre: 'Mandíbulas', tipoDado: 8, peso: 1, detalle: 'Tipo 8 · 1 dado'},
     armadura: {nombre: 'Caparazón', mods: [{stat: 'def', val: 3}, {stat: 'tipo1', val: 1}],
       detalle: 'Defensa +3 · Res. crítico Tipo 4 +1 (sin Defensa especial: la magia le pega de lleno).'},
-    pasivas: ['Táctica de enjambre'], habilidades: [['Todas a una', 'Jauría'], ['Cortar la coraza', 'Arrancar la coraza']],
+    pasivas: ['Táctica de enjambre'], habilidades: ['Todas a una', 'Cortar la coraza'],
     trofeo: {nombre: 'Mandíbula de hormiga', precio: 15},
     estrategia: 'Warrior. Sola es poca cosa; en grupo rodea al más duro, le corta la coraza y lo muerden todas a la vez. Su punto débil: la magia y el fuego en área (vienen amontonadas).'});
 
@@ -841,27 +842,18 @@
     arma: {nombre: 'Garras', tipoDado: 8, peso: 1, detalle: 'Tipo 8 · 1 dado'},
     armadura: {nombre: 'Pelaje grueso', mods: [{stat: 'def', val: 4}, {stat: 'armadmg', val: 1}, {stat: 'tipo1', val: 2}],
       detalle: 'Defensa +4 · Defensa especial +1 · Res. crítico Tipo 4 +2.'},
-    pasivas: ['Cuero duro'], habilidades: [['Rugido', '¡Tu vieeeeja! 😜'], 'Zarpazo erguido'], ajustar: {'Zarpazo erguido': zarpazoQueSienta},
+    pasivas: ['Cuero duro'], habilidades: ['Rugido', 'Zarpazo erguido'], ajustar: {'Zarpazo erguido': zarpazoQueSienta},
     trofeo: {nombre: 'Garra de oso', precio: 20},
     estrategia: 'Tanque. Ruge para que lo ataquen a él y aguanta; cuando alguien se queda pegado, se para en dos patas y le cae encima: lo deja sentado. Su punto débil: lo que pega a distancia (es lento) y la magia.'});
 
   // 🌿 Musgo carnívoro (aprobado por el dueño el 2026-12-09: se mueve —no es Planta—; los zarcillos «tengan 3 de alcance, como que arroja unas lianas…
   // el arrastrar»; la Fotosíntesis «que se cure 10 y se saca un estado malo. Cooldown 4»; «es débil al fuego, definitivamente»). La vara: el T1 Escudero.
-  const fotosintesis = h => {
-    Object.assign(h, {curaMasCon: 10, curaSinCon: true, cd: 4, cdActual: 0});
-    delete h.unaVez;
-    h.detalle = '(Segundo aliento) Toma sol y se recompone: se cura 10 y se saca el estado malo que elija. Cooldown 4.';
-    h.ataqueTxt = 'se cura 10 y se saca un estado malo a elección';
-    if(h.reglas) h.reglas = String(h.reglas).split('\n').filter(r => !/una vez por combate/i.test(r))
-      .map(r => r.replace(/6 \+ su Constituci[oó]n/g, '10').replace(/cooldown 3/g, 'cooldown 4')).join('\n');
-    return h;
-  };
   bestia({linea: 'B-BOS-T2', zona: 'bosque', nombre: 'Musgo carnívoro', rol: 'tanque', rolTxt: 'tanque', nivel: 1, atrib: [12, 8, 4, 5, 4], tipo: 'planta',   // Con Fue Agi Des Esp
     arma: {nombre: 'Zarcillos', tipoDado: 6, peso: 1, detalle: 'Tipo 6 · 1 dado'},
     armadura: {nombre: 'Alfombra de musgo', mods: [{stat: 'def', val: 3}, {stat: 'armadmg', val: 2}], detalle: 'Defensa +3 · Defensa especial +2.'},
     estados: [{nombre: 'Débil al fuego', polaridad: 'otro', permanente: true, turnos: 0, activo: true, stacks: 1, natural: true, debilElem: 'fuego',
       detalle: 'Es una planta: el fuego le hace el doble de daño. ⚙ Automatizado.'}],
-    habilidades: [['Lianas', 'Arrastrar'], ['Abrazo de zarcillos', 'Abrazo aplastante'], ['Fotosíntesis voraz', 'Segundo aliento']], ajustar: {'Fotosíntesis voraz': fotosintesis},
+    habilidades: ['Lianas', 'Abrazo de zarcillos', 'Fotosíntesis voraz'],
     trofeo: {nombre: 'Zarcillo de musgo carnívoro', precio: 15},
     estrategia: 'Tanque. Arrastra con las lianas al que está lejos, lo abraza y no lo suelta; cuando está mal, toma sol y se recompone. Su punto débil: el fuego (le hace el doble) y los que se quedan lejos de sus lianas.'});
 

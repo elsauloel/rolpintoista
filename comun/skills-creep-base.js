@@ -1862,6 +1862,50 @@
     sp.detalle = s.detalle; e.detalle = s.detalle;
     if(s.reglas.length && !String(sp.reglas || '').trim()) sp.reglas = s.reglas.join('\n');
   });
+  /* 🐉 EL BESTIARIO EN EL POOL (dueño, 2026-12-09: «las habilidades que creemos con nombres característicos, podemos ir poniéndolas en un pool… y en el
+     filtro Creep bestia… las que tengan un nombre vinculado a que son plantas, que aparezcan en el filtro de plantas. Las que son garras, colmillos, que
+     existan esos filtros… para después poder usarlos en una creación rápida»). Dos cosas:
+     1) El grupo de filtro «Arma natural» (comun/creep-editor.js, HABS_CREEP_GRUPOS): con qué parte del cuerpo pega o qué usa. ARMA_NATURAL lo pone en
+        las auditadas de bestia y planta que ya estaban.
+     2) Las habilidades del bestiario esencial (docs/bestiario-esencial.md) con su nombre de bestia: la misma receta auditada que `original`, con otro
+        nombre (`nombreOriginal`), la raza y el arma natural; `ajuste(sp)` cambia lo propio (→ {cd} si cambia el cooldown). Etiqueta «bestiario». */
+  const ARMA_NATURAL_TAGS = ['garras', 'colmillos y mandíbulas', 'cuernos y astas', 'cola', 'aguijón', 'zarcillos y raíces', 'esporas y polen', 'escupitajo', 'telaraña', 'rugido y chillido', 'cuerpo entero'];
+  const ARMA_NATURAL = {'Zarpazo': ['garras'], 'Mordisco feroz': ['colmillos y mandíbulas'], 'Cornada': ['cuernos y astas'], 'Coletazo': ['cola'],
+    'Ir por el herido': ['colmillos y mandíbulas'], 'Mordisco infectado': ['colmillos y mandíbulas'], 'Zarpazo desgarrador': ['garras'], 'Colmillos que perforan': ['colmillos y mandíbulas'],
+    'Morder la herida': ['colmillos y mandíbulas'], 'Jauría': ['colmillos y mandíbulas'], 'Desgarro': ['garras', 'colmillos y mandíbulas'], 'Zarpa certera': ['garras'],
+    'Destripar': ['garras', 'colmillos y mandíbulas'], 'Ráfaga de zarpazos': ['garras'], 'Zarpazo erguido': ['garras'], 'Escupitajo ácido': ['escupitajo'],
+    'Polen somnífero': ['esporas y polen'], 'Arrancar la coraza': ['garras', 'colmillos y mandíbulas'], 'Mandíbula trituradora': ['colmillos y mandíbulas'],
+    'Tela de araña': ['telaraña'], 'Agarrón': ['cuerpo entero'], 'Abrazo aplastante': ['cuerpo entero'], 'Chillido': ['rugido y chillido'],
+    'Mordida a traición': ['colmillos y mandíbulas'], 'Tarascón al tobillo': ['colmillos y mandíbulas'], 'Nube tóxica': ['esporas y polen']};
+  lista.forEach(e => { const t = ARMA_NATURAL[e.nombre]; if(t && !e.archivada) e.etiquetas = [...new Set([...e.etiquetas, ...t])]; });
+  const RAZAS_TXT = Object.values(RZ);
+  function BV(nuevo, original, razas, armaNatural, ajuste){
+    const o = lista.find(e => e.nombre === original && e.datos && e.datos.sp && e.datos.sp.auditada);
+    if(!o){ console.warn('Bestiario: no está la habilidad', original); return; }
+    const sp = {...structuredClone(o.datos.sp), nombre: nuevo, nombreOriginal: original};
+    let cd = o.datos.cd;
+    if(ajuste){ const r = ajuste(sp); if(r && r.cd !== undefined) cd = r.cd; }
+    sp.detalle = `(${original}) ${sp.detalle}`;
+    lista.push({poolId: 'hab-' + slug(nuevo) + '-' + lista.length, nombre: nuevo,
+      etiquetas: [...new Set([...o.etiquetas.filter(t => !RAZAS_TXT.includes(t) && !ARMA_NATURAL_TAGS.includes(t)), ...razas, ...armaNatural, 'bestiario'])],
+      detalle: sp.detalle, datos: {sp, cd, lenta: o.datos.lenta}});
+  }
+  // 🌲 Bosque (2026-12-08/09)
+  BV('Embestida', 'Carga que derriba', ['bestia'], ['cuerpo entero']);   // 🐗 Jabalí (la «Embestida» vieja, a mano, quedó archivada)
+  BV('Colmillazo', 'Pegar fuerte', ['bestia'], ['colmillos y mandíbulas']);   // 🐗 Jabalí
+  BV('Todas a una', 'Jauría', ['bestia'], ['colmillos y mandíbulas']);   // 🐜 Hormiga soldado
+  BV('Cortar la coraza', 'Arrancar la coraza', ['bestia'], ['colmillos y mandíbulas']);   // 🐜 Hormiga soldado
+  BV('Rugido', '¡Tu vieeeeja! 😜', ['bestia'], ['rugido y chillido']);   // 🐻 Oso pardo joven
+  BV('Lianas', 'Arrastrar', ['planta'], ['zarcillos y raíces']);   // 🌿 Musgo carnívoro
+  BV('Abrazo de zarcillos', 'Abrazo aplastante', ['planta'], ['zarcillos y raíces']);   // 🌿 Musgo carnívoro
+  // ☀ «que se cure 10 y se saca un estado malo. Cooldown 4» (no una vez por combate): cura fija, sin la Constitución (`curaSinCon`, CreepAcciones).
+  BV('Fotosíntesis voraz', 'Segundo aliento', ['planta'], [], sp => {
+    Object.assign(sp, {curaMasCon: 10, curaSinCon: true, detalle: 'Toma sol y se recompone: se cura 10 y se saca el estado malo que elija. Cuesta 2 No2 y 3 SP, o cooldown 4.',
+      ataqueTxt: 'se cura 10 y se saca un estado malo a elección'});
+    delete sp.unaVez;
+    if(sp.reglas) sp.reglas = String(sp.reglas).split('\n').filter(r => !/una vez por combate/i.test(r)).map(r => r.replace(/6 \+ su Constituci[oó]n/g, '10')).join('\n');
+    return {cd: 4};
+  });
   window.HABS_CREEP_SINTESIS = SINTESIS;
   window.HABILIDADES_CREEP_BASE = lista;
   window.HABILIDADES_CREEP_CATALOGO = lista.filter(e => !e.archivada);

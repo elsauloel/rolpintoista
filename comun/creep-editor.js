@@ -545,6 +545,7 @@ const CreepEditor = (() => {
     {nombre: 'A quién apunta', tags: ['a sí mismo', 'un enemigo', 'zona o área', 'aliados', 'terreno']},
     {nombre: 'Velocidad', tags: ['rápida', 'lenta']},
     {nombre: 'Rol', tags: ['melee', 'tanque', 'asalto', 'rango', 'mágico', 'apoyo', 'debuffer']},
+    {nombre: 'Arma natural', tags: ['garras', 'colmillos y mandíbulas', 'cuernos y astas', 'cola', 'aguijón', 'zarcillos y raíces', 'esporas y polen', 'escupitajo', 'telaraña', 'rugido y chillido', 'cuerpo entero', 'bestiario']},   // 🐉 (dueño, 2026-12-09)
     {nombre: 'Raza', tags: ['cualquiera', 'humano', 'humanoide', 'feérico', 'bestia', 'planta', 'elemental', 'no-muerto', 'constructo', 'alienígena', 'demonio', 'interdimensional', 'adefesio']},
     {nombre: 'Automatización', tags: ['toda automatizada', 'con parte a mano']},
     {nombre: 'Auditoría', tags: ['auditada', 'sin auditar']},

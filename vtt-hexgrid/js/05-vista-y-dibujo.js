@@ -1206,7 +1206,9 @@ function dibujarLienzo(){
       ctx.drawImage(mini, -rad, -rad, rad * 2, rad * 2);
       ctx.restore();
     }
-    if(est && (est.muerto || est.dormida)){
+    const caidaEspera = !!(est && est.muerto && typeof ataqueCaidaEspera === 'function' && ataqueCaidaEspera(d.id));   // 💀 la ✕ espera al tajo (js/159)
+    if(caidaEspera) animando = true;
+    if(est && ((est.muerto && !caidaEspera) || est.dormida)){
       trazarPuntos(puntos);
       ctx.fillStyle = 'rgba(15,12,14,.62)'; ctx.fill();
     }
@@ -1252,7 +1254,7 @@ function dibujarLienzo(){
       ctx.fillText(inicial(nombre), x, y + rad * 0.05);
       ctx.shadowBlur = 0;
     }
-    if(est && est.muerto){
+    if(est && est.muerto && !caidaEspera){
       ctx.strokeStyle = HP_COLOR; ctx.lineWidth = Math.max(2 / z, rad * 0.14);
       const k = rad * 0.45;
       ctx.beginPath(); ctx.moveTo(x - k, y - k); ctx.lineTo(x + k, y + k); ctx.moveTo(x + k, y - k); ctx.lineTo(x - k, y + k); ctx.stroke();

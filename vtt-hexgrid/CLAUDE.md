@@ -1415,6 +1415,8 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   `calcularDisposicion`, js/05); el dibujo: `ataqueFxDibujar` (js/05, antes de `resDibujar`). Solo si esta pantalla ve al defensor (`dcVisible`); sin el
   atacante a la vista, no hay espada. Con «reducir movimiento», solo los carteles. Local: no escribe nada en Firebase. Probado con clics en «Prueba ·
   General» (los cuatro casos, con video).
+  **💀 La ✕ de «caído» espera al tajo** (mismo día, dueño): la vida en 0 llega antes que el «daño aplicado» del duelo; `ataqueCaidaEspera(id)` (js/159)
+  hace que js/05 lo dibuje en pie mientras el daño de un ataque común contra él está tirado y el tajo no salió (y la primera mitad del tajo), 2 s como mucho.
 - **💀 Cuando tu personaje cae** (2026-12-04, dueño; `js/148-caida-fx.js`): solo en la pantalla del jugador dueño. `actualizarMuerteMapa` (js/13), cuando
   la pantalla roja recién aparece, llama a `caidaEntrada` (fogonazo, el contador grande que se asienta arriba, la cámara viaja al token; no al abrir el
   mapa). `resuFxEmpezar` (js/125) suma antes de la animación lo que devuelve `caidaSalvado(t, forma)`: la muerte de mentira (si la roja no estaba) y

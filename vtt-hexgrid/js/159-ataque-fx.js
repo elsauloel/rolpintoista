@@ -59,6 +59,21 @@ function ataqueVigilar(){
 }
 setInterval(ataqueVigilar, 250);
 
+// 💀 La ✕ de «caído» espera al tajo (2026-12-09, dueño): la vida en 0 suele llegar antes que el «daño aplicado» del duelo; mientras tanto
+// (y la primera mitad del tajo) el token se dibuja todavía en pie. Solo el dibujo, y como mucho 2 s.
+const ataqueCaidaDesde = new Map();
+function ataqueCaidaEspera(id){
+  if(ataquePoco()) return false;
+  const ahora = performance.now();
+  if(ataqueFx.some(f => f.tipo === 'golpe' && f.de === id && ahora - f.t0 < 450)) return true;
+  if(typeof Duelo === 'undefined' || !Duelo.lista || typeof FxAtaque === 'undefined') return false;
+  const pend = Duelo.lista().some(d => d.defensor && d.defensor.tokenId === id && d.dano
+    && FxAtaque.esComun(d, ataqueEsDisparo) && !ataqueVistos.has(d.id + ':golpe'));
+  if(!pend){ ataqueCaidaDesde.delete(id); return false; }
+  if(!ataqueCaidaDesde.has(id)) ataqueCaidaDesde.set(id, ahora);
+  return ahora - ataqueCaidaDesde.get(id) < 2000;
+}
+
 // La geometría de cada token (centro en el mapa, sin el corrimiento de la propia animación).
 function ataqueCentro(id){ const t = tokens.get(id); return t ? hexCentro(t.col, t.fila) : null; }
 function ataqueDir(fx){

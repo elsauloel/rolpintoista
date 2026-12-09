@@ -12,6 +12,12 @@
 > invocaciones —la del Jugador 1 vuela—, siete creeps de rol distinto, sólidos y lugar libre) y al terminar se vuelve a su foto con
 > `herramientas/mapa-general/restaurar.js` (ver `docs/memoria-claude.md`, «Dónde se prueba»).
 
+## 🐉 Bestiario esencial (2026-12-09)
+- [x] 🐜 **Hormiga soldado**: tres creeps del mapa convertidos en hormigas alrededor del Blanco J1: «Todas a una» → «2 aliados rodean a Blanco J1 → +1
+  PdG y +2 dados de su arma», −4 No2, cooldown 3; la Táctica de enjambre de una hormiga con otra pegada, +1.
+- [ ] 🐻 **Oso pardo joven**: el Zarpazo erguido (anunciarlo y, al turno siguiente, el golpe) deja Sentado y no empuja. Comprobado en las pruebas
+  automáticas (el golpe lleva Sentado, el de las demás bestias sigue empujando); falta verlo en un combate con turnos.
+
 ## 💍 Los Buenos de los anillos Comunes (2026-12-09)
 ✅ Probado en el mapa (2026-12-09, «Prueba · General», con los anillos puestos al Blanco J1): el resumen publica Puntería Certera (PdG +3, daño +1)
 y la brasa (fuego +3, Res. fuego +1); el salto del rayo con el de tormenta hace 1 más por salto (8 → 5 → 3 → 2; sin él, 8 → 4 → 2 → 1); al

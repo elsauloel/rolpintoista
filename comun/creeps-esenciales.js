@@ -787,7 +787,7 @@
       nombre: c.nombre, nivel: n, color: ROL_COLOR[c.rol] || '#888888', hp, hpMax: hp, spd: 5, ataquesTurno: 0,
       con, fue, agl, des, esp, defensa: 0, armaduraTipo: '', crit: [0, 0, 0, 0, 0], equipoVivo: 1,
       equipo: [arma, ...armadura], cinturon: [],
-      habilidades: c.habilidades.map(h => renombrada(h, n)).filter(Boolean),
+      habilidades: c.habilidades.map(h => renombrada(h, n)).filter(Boolean).map(h => c.ajustar && c.ajustar[h.nombre] ? c.ajustar[h.nombre](structuredClone(h)) : h),   // (lo propio de la bestia)
       estados: [], pasivas: (c.pasivas || []).map(x => pasiva(x, k)).filter(Boolean), notas: c.estrategia, escalaTipos: 2, imagen: '',
       tipoCriatura: c.tipo || 'bestia', tipoCriaturaOtro: '', jefe: false, oroBase: 0, armaNatural: true,
       trofeoEspecial: {nombre: c.trofeo ? c.trofeo.nombre : '', precio: c.trofeo ? c.trofeo.precio || 0 : 0},
@@ -823,6 +823,27 @@
     pasivas: ['Táctica de enjambre'], habilidades: [['Todas a una', 'Jauría'], ['Cortar la coraza', 'Arrancar la coraza']],
     trofeo: {nombre: 'Mandíbula de hormiga', precio: 15},
     estrategia: 'Warrior. Sola es poca cosa; en grupo rodea al más duro, le corta la coraza y lo muerden todas a la vez. Su punto débil: la magia y el fuego en área (vienen amontonadas).'});
+
+  // 🐻 Oso pardo joven (aprobado por el dueño el 2026-12-09: «me gusta, aunque me gustaría que el zarpazo erguido lo hiciera dejar asentado al rival»).
+  // La vara: el T1 Escudero (sus 33 puntos; peto y escudo → el pelaje). Su Zarpazo erguido, si pega, deja Sentado en vez de empujar.
+  const zarpazoQueSienta = h => {
+    const ga = h.golpeAnunciado;
+    if(ga && ga.duelo){ ga.duelo.efectos = [{nombre: 'Sentado', detalle: 'Le cae encima: queda Sentado.'}];
+      ga.detalleGolpe = 'El golpe anunciado: +3 dados del Tipo de su arma, no se puede parrear y, si pega, lo deja Sentado.'; }
+    const sienta = t => String(t || '').replace(/y, si pega, lo empuja 2 casillas/g, 'y, si pega, lo deja Sentado (le cae encima)')
+      .replace(/y empuja 2 casillas/g, 'y, si pega, lo deja Sentado (le cae encima)').replace(/el empuje es si pega/g, 'lo deja Sentado si pega');
+    h.detalle = sienta(h.detalle);
+    if(h.reglas) h.reglas = Array.isArray(h.reglas) ? h.reglas.map(sienta) : sienta(h.reglas);
+    if(h.ataqueTxt) h.ataqueTxt = String(h.ataqueTxt).replace(/lo empuja 2 casillas|empuja 2/g, 'lo deja Sentado');
+    return h;
+  };
+  bestia({linea: 'B-BOS-T1', zona: 'bosque', nombre: 'Oso pardo joven', rol: 'tanque', rolTxt: 'tanque', nivel: 1, atrib: [12, 7, 5, 5, 4],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Garras', tipoDado: 8, peso: 1, detalle: 'Tipo 8 · 1 dado'},
+    armadura: {nombre: 'Pelaje grueso', mods: [{stat: 'def', val: 4}, {stat: 'armadmg', val: 1}, {stat: 'tipo1', val: 2}],
+      detalle: 'Defensa +4 · Defensa especial +1 · Res. crítico Tipo 4 +2.'},
+    pasivas: ['Cuero duro'], habilidades: [['Rugido', '¡Tu vieeeeja! 😜'], 'Zarpazo erguido'], ajustar: {'Zarpazo erguido': zarpazoQueSienta},
+    trofeo: {nombre: 'Garra de oso', precio: 20},
+    estrategia: 'Tanque. Ruge para que lo ataquen a él y aguanta; cuando alguien se queda pegado, se para en dos patas y le cae encima: lo deja sentado. Su punto débil: lo que pega a distancia (es lento) y la magia.'});
 
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;

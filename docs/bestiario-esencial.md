@@ -29,11 +29,11 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 
 ## 🧭 Seguimiento (work in progress del bestiario)
 
-> ▶ **Retomado el 2026-12-09** (dueño). Hecha la 🐜 Hormiga soldado; sigue el 🐻 Oso pardo joven.
+> ▶ **Retomado el 2026-12-09** (dueño). Hechos la 🐜 Hormiga soldado y el 🐻 Oso pardo joven; sigue el 🌿 Musgo carnívoro.
 
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
-| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 2 de 14 (Jabalí, Hormiga soldado) | 2 |
+| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 3 de 14 (Jabalí, Hormiga soldado, Oso pardo joven) | 3 |
 | 2 | 🕳 Cuevas | — | — | — |
 | 3 | ⛰ Montañas | — | — | — |
 | 4 | 🏛 Templos y ruinas | — | — | — |
@@ -51,7 +51,7 @@ Nivel 1. ♻ = ya existe en el pool de campaña (se audita y se pasa); ✦ = nue
 |---|---|---|---|
 | Warrior | 🐗 Jabalí ✦ ✅ | mamífero | embiste y derriba |
 | Warrior | 🐜 Hormiga soldado ♻ ✅ | insecto | mandíbulas, pelea en grupo |
-| Tanque | 🐻 Oso pardo joven ✦ | mamífero | mucha vida, zarpazo que aturde |
+| Tanque | 🐻 Oso pardo joven ✦ ✅ | mamífero | mucha vida, zarpazo que aturde |
 | Tanque | 🌿 Musgo carnívoro ♻ | planta | agarra y no se mueve |
 | Híbrido | 🦌 Ciervo astado ✦ | mamífero | cornada con carrera |
 | Liviano | 🐺 Lobo gris ♻ | mamífero | manada: más fuerte junto a otro lobo |
@@ -131,6 +131,22 @@ Rehecha desde la del pool de campaña (su «Cerrar filas», +2 de daño a mano p
 - ✅ **Probada en el mapa** (2026-12-09, «Prueba · General», tres creeps convertidos en hormigas alrededor del Blanco J1): «Todas a una» contó a las
   otras dos («2 aliados rodean a Blanco J1 → +1 PdG y +2 dados de su arma»), cobró 4 No2 y quedó con cooldown 3; la Táctica de enjambre de una
   hormiga con otra pegada dio +1.
+
+## 🐻 Oso pardo joven — Tanque, nivel 1 (✅ aprobado y programado, 2026-12-09: «me gusta, aunque me gustaría que el zarpazo erguido lo hiciera dejar asentado al rival»)
+
+La vara: el T1 Escudero (sus 33 puntos; el peto y el escudo pasan a ser el pelaje).
+
+- **Atributos** (Con · Fue · Agi · Des · Esp): 12 · 7 · 5 · 5 · 4. Vida 60. Turnos de espera.
+- **🐾 Garras** (arma natural): Tipo 8, 1 dado.
+- **🧥 Pelaje grueso** (armadura natural): Defensa +4 · Defensa especial +1 · Res. crítico Tipo 4 +2.
+- **Pasiva**: Cuero duro.
+- **Habilidades**: 🐻 **Rugido** (= ¡Tu vieeeeja!, provoca; cooldown 2) y 🐾 **Zarpazo erguido** (golpe anunciado: al turno siguiente +3 dados, no se
+  puede parrear; **en el oso, si pega, deja Sentado en vez de empujar 2 casillas**; cooldown 3).
+- **Botín**: sin oro; trofeo **Garra de oso** (20).
+- **Estrategia**: «Tanque. Ruge para que lo ataquen a él y aguanta; cuando alguien se queda pegado, se para en dos patas y le cae encima: lo deja
+  sentado. Su punto débil: lo que pega a distancia (es lento) y la magia.»
+- **Cómo**: `ajustar: {'Zarpazo erguido': …}` en `bestia()` — lo propio de una bestia sobre una habilidad auditada, sin tocar la de las demás.
+- [ ] Probar en el mapa (en una sesión real): que el golpe anunciado del oso deje Sentado y no empuje.
 
 **Pendiente**: ¿las bestias del bestiario entran también en el «🎲 Creep al azar» del Summoner? Hoy la ficha carga solo el pool de campaña
 (`creeps-base.js`), así que todavía no salen.

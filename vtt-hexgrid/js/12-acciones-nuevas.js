@@ -5,7 +5,7 @@
    salen de la parte privada del creep que el mapa ya escucha (creepsPriv). Por ahora solo dibuja: cada botón se lo pide a GM
    Tools en el marco (mensaje 'acciones-delegar'), que lo toca como siempre; lo que abra (el menú de ataque, Ver, un cartel) sale
    encima, en la capa de siempre. Sin 🔍 todavía (la de los creeps vive en GM Tools: 4c). */
-const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=20261204humanos', '../comun/creep-botonera.js?v=20261127unico2', '../comun/creep-acciones.js?v=20261129nubes', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=20261202contra2'];
+const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=20261204humanos', '../comun/creep-botonera.js?v=20261127unico2', '../comun/creep-acciones.js?v=20261209musgo', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=20261202contra2'];
 var ac = null;          // {creepId, host, raiz}
 var acCss = '';
 var acCargando = null;
@@ -786,7 +786,8 @@ async function acEjecutarHab(sc, habId){
     try{ if(typeof anuncioRetener === 'function' && CreepAcciones.anuncioTrasDelatar(h, p, !!acHabUi().habDuelo(Object.assign({}, p.creep, {id}), h))) anuncioRetener(id, p.creep.nombre || sc.nombre); }catch(err){ console.error('anuncioRetener', err); }
     if(doble) try{ mesaLinea(`⚡ ${p.creep.nombre || 'El creep'}: ${h.nombre || 'la habilidad'} en turno ajeno (Flash) — cuesta más (${CreepCalculo.modoSP(p.creep) ? `${fmt(p.costoSp)} SP, el doble` : `cooldown ${fmt(Combatiente.cdFlash(num(h.cd), false))} en vez de ${fmt(num(h.cd))}`})`, 'recordatorio'); }catch(err){}
     if(p.curaCon !== undefined) try{   // 💨 el Segundo aliento: nunca en silencio
-      const txt = `${p.creep.nombre || 'El creep'} toma un segundo aliento: +${fmt(p.curaCon)} de vida${p.quitado ? ` y se saca ${p.quitado}` : ''} (una vez por combate).`;
+      const sa = !h.nombre || h.nombre === 'Segundo aliento';   // (otro nombre: la Fotosíntesis voraz del Musgo carnívoro, 2026-12-09)
+      const txt = `${p.creep.nombre || 'El creep'} ${sa ? 'toma un segundo aliento' : `usa ${h.nombre}`}: +${fmt(p.curaCon)} de vida${p.quitado ? ` y se saca ${p.quitado}` : ''}${h.unaVez ? ' (una vez por combate)' : ''}.`;
       mesaLinea(`💨 ${txt}`, 'recordatorio');
       momentoAbrir({tipo: 'buff', icono: '💨', titulo: `${p.creep.nombre || 'El creep'}: ${h.nombre || 'Segundo aliento'}`, resultado: txt, estado: 'listo', datos: {chico: true}});
     }catch(err){}

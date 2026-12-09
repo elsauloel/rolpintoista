@@ -106,6 +106,7 @@ function creepPublico(sc, orden){
           ...(es.escudoElemental ? {escudoElemental: String(es.escudoElemental).slice(0, 20), escudoEsp: Math.round(Number(es.escudoEsp) || 0), escudoDe: String(es.escudoDe || '').slice(0, 80)} : {}),   // 🛡 Escudo elemental (vtt-hexgrid/js/106)
           ...Combatiente.atrapaPub(es),   // 🕸 la telaraña o la red, encima del token (el mapa, js/68)
           ...(es.marcado ? {marcado: true} : {}),   // ⚡ brilla y se lo ve en la niebla (el Rayo cargado, 2026-10-24)
+          ...(es.debilElem ? {debilElem: String(es.debilElem).slice(0, 20)} : {}),   // 🔥 débil a un elemento, ×2 (el Musgo carnívoro, 2026-12-09)
           ...(es.protege ? {protege: String(es.protege).slice(0, 80)} : {}),   // 🛡 el Escudo humano: a quién protege (el lazo del mapa, js/95)
           ...(typeof EstadoCorto !== 'undefined' ? EstadoCorto.pub(es, 'hpTurno') : {}),   // 🔘 los números para el globo del token (2026-11-23)
           polaridad: es.polaridad === 'buff' || es.polaridad === 'debuff' ? es.polaridad : '',

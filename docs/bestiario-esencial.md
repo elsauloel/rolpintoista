@@ -29,11 +29,11 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 
 ## 🧭 Seguimiento (work in progress del bestiario)
 
-> ▶ **Retomado el 2026-12-09** (dueño). Hechos la 🐜 Hormiga soldado y el 🐻 Oso pardo joven; sigue el 🌿 Musgo carnívoro.
+> ▶ **Retomado el 2026-12-09** (dueño). Hechos la 🐜 Hormiga soldado, el 🐻 Oso pardo joven y el 🌿 Musgo carnívoro; sigue el 🦌 Ciervo astado.
 
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
-| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 3 de 14 (Jabalí, Hormiga soldado, Oso pardo joven) | 3 |
+| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 4 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro) | 4 |
 | 2 | 🕳 Cuevas | — | — | — |
 | 3 | ⛰ Montañas | — | — | — |
 | 4 | 🏛 Templos y ruinas | — | — | — |
@@ -52,7 +52,7 @@ Nivel 1. ♻ = ya existe en el pool de campaña (se audita y se pasa); ✦ = nue
 | Warrior | 🐗 Jabalí ✦ ✅ | mamífero | embiste y derriba |
 | Warrior | 🐜 Hormiga soldado ♻ ✅ | insecto | mandíbulas, pelea en grupo |
 | Tanque | 🐻 Oso pardo joven ✦ ✅ | mamífero | mucha vida, zarpazo que aturde |
-| Tanque | 🌿 Musgo carnívoro ♻ | planta | agarra y no se mueve |
+| Tanque | 🌿 Musgo carnívoro ♻ ✅ | planta | agarra y no se mueve |
 | Híbrido | 🦌 Ciervo astado ✦ | mamífero | cornada con carrera |
 | Liviano | 🐺 Lobo gris ♻ | mamífero | manada: más fuerte junto a otro lobo |
 | Liviano | 🦉 Búho cazador ✦ | ave | vuela, ataca desde el sigilo de noche |
@@ -147,6 +147,23 @@ La vara: el T1 Escudero (sus 33 puntos; el peto y el escudo pasan a ser el pelaj
   sentado. Su punto débil: lo que pega a distancia (es lento) y la magia.»
 - **Cómo**: `ajustar: {'Zarpazo erguido': …}` en `bestia()` — lo propio de una bestia sobre una habilidad auditada, sin tocar la de las demás.
 - [ ] Probar en el mapa (en una sesión real): que el golpe anunciado del oso deje Sentado y no empuje.
+
+## 🌿 Musgo carnívoro — Tanque, nivel 1 (✅ aprobado y programado, 2026-12-09)
+
+Del dueño: no es Planta («no me gusta que no se mueva»); los zarcillos «tengan 3 de alcance, como que arroja unas lianas… el arrastrar»; la
+Fotosíntesis «que se cure 10 y se saca un estado malo. Cooldown 4» (no una vez por combate); «es débil al fuego, definitivamente».
+
+- **Atributos**: Constitución 12 · Fuerza 8 · Agilidad 4 · Destreza 5 · Especial 4. Vida 60. Turnos de espera. Tipo de criatura: planta.
+- **🌿 Zarcillos** (arma natural): Tipo 6, 1 dado. **🟩 Alfombra de musgo**: Defensa +3 · Defensa especial +2.
+- **🔥 Débil al fuego** (estado permanente, `debilElem: 'fuego'`): el fuego le hace el doble. **Nuevo para creeps**: el estado se publica con
+  `debilElem` (GM Tools js/11 y el mapa js/09) y la marca 🔥 del token lo mira (js/89).
+- **Habilidades**: 🪢 **Lianas** (= Arrastrar: a 3 casillas, si lo engancha lo arrastra hasta dejarlo pegado y queda Desequilibrado; 2 No2,
+  cooldown 2) · 🌿 **Abrazo de zarcillos** (= Abrazo aplastante: si pega, Agarrado; cooldown 3) · ☀ **Fotosíntesis voraz** (= Segundo aliento
+  ajustado: cura 10 fijos —`curaSinCon`, nuevo en CreepAcciones— y se saca un estado malo; cooldown 4, sin «una vez por combate»). Tiene tres
+  habilidades (las demás, dos).
+- **Botín**: sin oro; trofeo **Zarcillo de musgo carnívoro** (15).
+- **Estrategia**: «Tanque. Arrastra con las lianas al que está lejos, lo abraza y no lo suelta; cuando está mal, toma sol y se recompone. Su punto
+  débil: el fuego (le hace el doble) y los que se quedan lejos de sus lianas.»
 
 **Pendiente**: ¿las bestias del bestiario entran también en el «🎲 Creep al azar» del Summoner? Hoy la ficha carga solo el pool de campaña
 (`creeps-base.js`), así que todavía no salen.

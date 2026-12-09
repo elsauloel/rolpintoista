@@ -55,7 +55,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="combatiente.js?v=20261208minima"></script>
 <script src="creep-calculo.js?v=20261209buenos"></script>
 <script src="creep-botonera.js?v=20261127unico2"></script>
-<script src="creep-acciones.js?v=20261205dado"></script>
+<script src="creep-acciones.js?v=20261209musgo"></script>
 <script src="creep-duelo.js?v=20261209buenos"></script>
 <script src="ficha-calculo.js?v=20261209buenos"></script>
 <script src="ficha-combate.js?v=20261208honda"></script>
@@ -137,7 +137,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261204feerico"></script>
 <script src="skills-creep-base.js?v=20261204robo2"></script>
-<script src="creeps-esenciales.js?v=20261209o1"></script>
+<script src="creeps-esenciales.js?v=20261209musgo"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261205dado"></script>
 <script src="editar-item.js"></script>
@@ -3634,7 +3634,7 @@ prueba('🔁 Ningún archivo del mapa, la ficha, GM Tools ni el generador de tie
 prueba('🩸 GM Tools: la vida de un creep no baja de 0 (P292, 2026-11-24): «Daño» 999, el recuadro con −50 y un creep guardado en negativo', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js');
-  const ca = await leer('comun/creep-acciones.js?v=20261205dado'), cd = await leer('comun/creep-duelo.js');
+  const ca = await leer('comun/creep-acciones.js?v=20261209musgo'), cd = await leer('comun/creep-duelo.js');
   const trozo = (txt, ini, fin) => txt.slice(txt.indexOf(ini), txt.indexOf(fin, txt.indexOf(ini)));
   // «Daño» (la ficha completa y la tarjeta usan el mismo aplicarDanioCreep)
   const fDano = trozo(g01, 'function aplicarDanioCreep', '\n}\n') + '\n}';
@@ -4878,7 +4878,7 @@ prueba('🎲 Creep al azar (Summoner, 2026-12-07): sale uno de nivel 1 de la bol
   S.nitros = 10; S.spGastado = 0; S.efectos = []; S.invocaciones = [];
   S.habilidades = [{...structuredClone(hab), id: 'hc'}];
   const n1 = CREEPS_BASE.filter(c => c.datos && Number(c.nivel) === 1), bolsa = n1.filter(c => !c.etiquetas.some(t => /^humano$/.test(t))), ix = bolsa.findIndex(c => /^Lobo gris/.test(c.nombre)), c0 = bolsa[ix];
-  igual([bolsa.length, n1.length], [46, 91]);   // sin humanos; los humanoides sí (P454); + el Jabalí (2026-12-08) la Hormiga soldado y el Oso (2026-12-09) del bestiario
+  igual([bolsa.length, n1.length], [47, 92]);   // sin humanos; los humanoides sí (P454); + el Jabalí (2026-12-08) la Hormiga soldado, el Oso y el Musgo (2026-12-09) del bestiario
   const avisos = [], toasts = [], preguntas = [];
   const ui = {toast: t => toasts.push(t), confirmar: async () => true, fijarHp: () => {}, efecto: () => null, colocarTrampa: () => {}, avisarZona: () => {}, cambio: () => {}, terminar: (it, a, x, y) => FichaAcciones.terminarEjecucionHab(S, it, a, x, y, ui), mesaHabilidad: () => {},
     avisarSinNitros: () => {}, flashFuera: () => {}, cerrarCostoX: () => {}, yo: () => ({ref: 'f1'}), enMapa: () => true, alMapa: (t, m) => avisos.push([t, m.nombre]),
@@ -10302,6 +10302,21 @@ prueba('🐻 Bestiario esencial (2026-12-09): el Oso pardo joven — 33 puntos, 
     z.golpeAnunciado.duelo.efectos.map(e => e.nombre).join(), /Sentado/.test(z.detalle) && !/empuja/.test(z.detalle), /empuja/.test(JSON.stringify(otro)), CreepCalculo.trofeo(d).nombre],
     [0, '12,7,5,5,4', 60, 'Garras*,Pelaje grueso*', 4, 1, 'Cuero duro', 'Rugido:2,Zarpazo erguido:3', 'Sentado', true, true, 'Garra de oso']);
 });
+prueba('🌿 Bestiario esencial (2026-12-09): el Musgo carnívoro — 33 puntos, se mueve, Débil al fuego (×2, también publicado), Lianas (Arrastrar a 3), Abrazo de zarcillos, Fotosíntesis voraz (cura 10, cooldown 4, sin «una vez»)', () => {
+  const b = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Musgo carnívoro' && c.nivel === 1), d = b.datos;
+  const f = d.habilidades.find(h => h.nombre === 'Fotosíntesis voraz');
+  igual([CREEPS_ESENCIALES_FALTAN.length, [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax, d.tipoCriatura, d.equipo.map(i => i.nombre + (i.natural ? '*' : '')).join(),
+    CreepCalculo.modTotal(d, 'def'), CreepCalculo.modTotal(d, 'armadmg'), d.estados.map(e => e.nombre + ':' + e.debilElem).join(), Combatiente.planta(d.estados),
+    Combatiente.identidadElemento('fuego', d.tipoCriatura, d.estados).mult, d.habilidades.map(h => h.nombre + '<' + h.nombreOriginal + ':' + h.cd).join(),
+    [f.curaMasCon, f.curaSinCon, !!f.unaVez, /una vez/i.test(f.detalle + (f.reglas || '')), /6 \+ su Constituci/.test(f.detalle + (f.reglas || ''))].join(), CreepCalculo.trofeo(d).nombre],
+    [0, '12,8,4,5,4', 60, 'planta', 'Zarcillos*,Alfombra de musgo*', 3, 2, 'Débil al fuego:fuego', false, 2,
+      'Lianas<Arrastrar:2,Abrazo de zarcillos<Abrazo aplastante:3,Fotosíntesis voraz<Segundo aliento:4', '10,true,false,false,false', 'Zarcillo de musgo carnívoro']);
+  // la cura: 10 fijos (sin la Constitución), y se puede volver a usar
+  const sc = CreepCalculo.normalizar(structuredClone(d)); sc.hp = 20; sc.nitros = 6;
+  const hh = sc.habilidades.find(h => h.nombre === 'Fotosíntesis voraz');
+  CreepAcciones.ejecutarHab(sc, hh, [], true);
+  igual([sc.hp, !!hh.unaVezUsada], [30, false]);
+});
 prueba('⭐ Pool esencial, niveles 2 a 5 (2026-11-06): W1 Hachero 2–5 y T1 Escudero 2–3, con sus pasivas y la vida del equipo; los números del diseño', () => {
   const C = CreepCalculo, d = (n, nv) => CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === n && c.nivel === nv).datos;
   const w5 = d('Hachero', 5), w4 = d('Hachero', 4), t3 = d('Escudero', 3);
@@ -12577,7 +12592,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const narr = await mundo({ini: {...ini, movidos: {}}, tokens, modo: 'narrativo'});
     igual([await narr.quietoAvisoHab('biz', {nombre: 'Dash', dashMapa: {}}), narr.preguntas.length], [true, 0]);
     // Los tres lugares que lo llaman, antes de cobrar: la Botonera (habilidad y Varita del blink), la invocación y las Acciones del creep.
-    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261203inv', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=20261203escapo', {cache: 'no-store'})).text();
+    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261203inv', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=20261209musgo', {cache: 'no-store'})).text();
     cierto((t11.match(/quietoAvisoHab\(/g) || []).length === 3 && /quietoAvisoHab\(e\[0\], h\)/.test(t12));
   });
   prueba('en el mapa (js/126): deshacer el primer movimiento de la ronda lo desanota; si ya se había movido antes, no', async () => {

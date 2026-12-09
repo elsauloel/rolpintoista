@@ -94,7 +94,7 @@ function debilEvaluar(t, del){
   const s = debilSabido(t), out = [];
   const oscura = ['no-muerto', 'demonio'].includes(s.tipo);
   del.els.forEach(el => {
-    const id = Combatiente.identidadElemento(el, s.tipo);
+    const id = Combatiente.identidadElemento(el, s.tipo, (((typeof vinculo === 'function' && vinculo(t)) || {}).resumen || {}).estados);   // (🔥 un estado Débil al fuego, 2026-12-09)
     if(id && id.mult === 0){ out.push({tipo: 'inmune', clave: el, txt: `INMUNE ${DEBIL_NOMBRE_INM[el].toUpperCase()}`}); return; }
     if(id && id.mult > 1){ out.push({tipo: 'debil', clave: el, txt: `DÉBIL ${DEBIL_NOMBRE[el].toUpperCase()}`}); return; }
     const r = num(s.res[el]);
@@ -113,7 +113,7 @@ function debilMarcas(t){
   if(!t || t.tipo !== 'creep') return [];
   const s = debilSabido(t), out = [];
   DEBIL_ELS.forEach(el => {
-    const id = Combatiente.identidadElemento(el, s.tipo);
+    const id = Combatiente.identidadElemento(el, s.tipo, (((typeof vinculo === 'function' && vinculo(t)) || {}).resumen || {}).estados);   // (🔥 un estado Débil al fuego, 2026-12-09)
     let tipo = id && id.mult === 0 ? 'inmune' : '';
     if(!tipo){ const r = num(s.res[el]); tipo = r >= 99 ? 'inmune' : r < 0 ? 'debil' : r > 0 ? 'resistente' : ''; }
     if(!tipo && id && id.mult > 1) tipo = 'debil';

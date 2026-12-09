@@ -15,6 +15,10 @@
 ## 🐉 Bestiario esencial (2026-12-09)
 - [x] 🐜 **Hormiga soldado**: tres creeps del mapa convertidos en hormigas alrededor del Blanco J1: «Todas a una» → «2 aliados rodean a Blanco J1 → +1
   PdG y +2 dados de su arma», −4 No2, cooldown 3; la Táctica de enjambre de una hormiga con otra pegada, +1.
+- [x] 🌿 **Musgo carnívoro** (un creep convertido, a 3 casillas del Blanco J1): Débil al fuego publicado y visto igual por GM y J1 («débil al fuego
+  ×2», la marca 🔥 en el token); **Lianas**: el cuadro del duelo («PdG contra Evasión», sin Parry), 3 contra 2 → lo arrastró 2 casilleros hasta dejarlo
+  pegado y quedó Desequilibrado. Falta en una sesión real: la Fotosíntesis voraz (cura 10, cooldown 4; probada en las pruebas automáticas) y un golpe
+  de fuego de verdad contra él.
 - [ ] 🐻 **Oso pardo joven**: el Zarpazo erguido (anunciarlo y, al turno siguiente, el golpe) deja Sentado y no empuja. Comprobado en las pruebas
   automáticas (el golpe lleva Sentado, el de las demás bestias sigue empujando); falta verlo en un combate con turnos.
 

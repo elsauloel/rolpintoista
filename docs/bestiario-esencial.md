@@ -343,8 +343,9 @@ Del dueño: «no está mal que no se mueva, pero… que tire las esporas, como q
 usado nunca, las esporas de confusión exploten a su alrededor cada vez que le pegan. Con un golpe físico»; «está bien cada golpe, le llega solo a los
 rivales cualquier golpe físico. También no esquiva, pero tampoco se le puede hacer golpe crítico».
 
-- **Atributos**: Constitución 10 · Fuerza 2 · Agilidad 2 · Destreza 7 · Especial 12 (con SP). Vida 50. Rango 7. (Ajuste del dueño, 2026-12-09:
-  «le bajaría dos puntos de especial y un punto de constitución para sumarse la destreza y que tenga más rango»; antes Con 11 · Des 4 · Esp 14, Rango 4.)
+- **Atributos**: Constitución 11 · Fuerza 1 · Agilidad 1 · Destreza 7 · Especial 13 (con SP). Vida 55. Rango 7. (Ajustes del dueño, 2026-12-09:
+  «le bajaría dos puntos de especial y un punto de constitución para sumarse la destreza y que tenga más rango»; y después «le pondría fuerza uno y
+  agilidad uno. Y le subiría esos 2 puntos, uno a constitución y uno a especial». Al principio era Con 11 · Fue 2 · Agi 2 · Des 4 · Esp 14, Rango 4.)
 - **Es una planta**: no se mueve ni esquiva, **no se le puede hacer crítico**, el fuego le hace el doble.
 - **💣 Bomba de esporas** (su arma): el especial de la Varita de la bola de fuego, pero el daño es **tóxico** y deja **Veneno** (50 %); no queda fuego en el piso.
   **Sombrero de hongo**: Defensa +2 · Defensa especial +2.

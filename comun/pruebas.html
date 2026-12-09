@@ -138,7 +138,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261209bestiario"></script>
 <script src="skills-creep-base.js?v=20261209hon"></script>
-<script src="creeps-esenciales.js?v=20261209hon2"></script>
+<script src="creeps-esenciales.js?v=20261209hon3"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261205dado"></script>
 <script src="editar-item.js"></script>
@@ -10461,7 +10461,7 @@ prueba('🍄 Bestiario esencial (2026-12-09): el Hongo de esporas — Planta, Bo
   igual([[d.con, d.fue, d.agl, d.des, d.esp].join(), !!d.modoSP, a.nombre, du.objetivo, du.tipoDano, 'zonaQueda' in du, JSON.stringify(du.efectos), Combatiente.planta(d.estados), Combatiente.debilA(d.estados, 'fuego'),
     d.pasivas.map(p => p.nombre).join(), num(CreepCalculo.modTotal(d, 'esporas')), d.habilidades.map(x => x.nombre + ':' + x.nombreOriginal).join(), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length,
     CATALOGO_BASE.find(i => i.nombre === 'Varita de la bola de fuego').especial.duelo.tipoDano],
-    ['10,2,2,7,12', true, 'Bomba de esporas', 'area', 'toxico', false, '[{"nombre":"Veneno","stacks":1,"caras":2,"exitos":1}]', true, true,
+    ['11,1,1,7,13', true, 'Bomba de esporas', 'area', 'toxico', false, '[{"nombre":"Veneno","stacks":1,"caras":2,"exitos":1}]', true, true,
      'Esporas de confusión', 1, 'Esporas somníferas:Polen somnífero', 'Sombrero de hongo', 0, 'fuego']);
 });
 prueba('⚖ Bestiario esencial (2026-12-09): el equipo natural, emparejado con el de su humanoide — efectos al golpear, daño fijo y Defensa', () => {

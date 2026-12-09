@@ -960,7 +960,7 @@
   // exploten a su alrededor cada vez que le pegan. Con un golpe físico»; «no esquiva, pero tampoco se le puede hacer golpe crítico»). Debuffer del
   // bosque, Planta (no se mueve, no esquiva, sin críticos, débil al fuego). La vara: el D4 Control mental y ceguera (sus 33 puntos; la Agilidad, que
   // no usa, a la Constitución). Su arma natural es la Varita de la bola de fuego con esporas: tóxico y 50 % de Veneno, sin el fuego que queda.
-  bestia({linea: 'B-BOS-D4', zona: 'bosque', nombre: 'Hongo de esporas', rol: 'debuffer', rolTxt: 'debuffer', nivel: 1, atrib: [10, 2, 2, 7, 12], tipo: 'planta',   // Con Fue Agi Des Esp
+  bestia({linea: 'B-BOS-D4', zona: 'bosque', nombre: 'Hongo de esporas', rol: 'debuffer', rolTxt: 'debuffer', nivel: 1, atrib: [11, 1, 1, 7, 13], tipo: 'planta',   // Con Fue Agi Des Esp
     arma: {nombre: 'Bomba de esporas', especialDe: 'Varita de la bola de fuego', peso: 1,
       especialAjuste: e => { const d = e.duelo; d.tipoDano = 'toxico'; delete d.zonaQueda; d.efectos = [{nombre: 'Veneno', stacks: 1, caras: 2, exitos: 1}]; },
       detalle: 'Tira una bomba de esporas que explota en flor: 1d4 de daño tóxico a cada uno (se esquiva con dodge roll; directo: solo lo frena la Res. tóxico) y 50 % de Veneno. Con SP.'},

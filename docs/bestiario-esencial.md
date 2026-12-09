@@ -32,8 +32,9 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
   menos equivalentes»): el arma natural lleva un **efecto al golpear** como el del arma del humanoide (Sangrado, Derribar, Rompe armadura, Veneno…)
   y su daño fijo; el pelaje / caparazón suma **lo mismo que todas las piezas** del humanoide (Defensa, Defensa especial, Evasión, PdG…), porque la
   bestia no tiene escudo, botas ni anillo. Se compara pieza por pieza al proponerla.
-- **Botín** (dueño, 2026-12-09: «le subimos el botín»): sin oro; el **trofeo vale lo que vale todo el equipo de su humanoide** (precio de
-  compra), para que venderlo rinda lo mismo.
+- **Botín** (dueño, 2026-12-09: «le subimos el botín»; «que se calculen todos con la misma calculadora»): sin oro; el trofeo solo lleva el
+  nombre y su precio sale **del cálculo automático de siempre** (`CreepCalculo.trofeo` → `valorNatural`, lo que valen en la tienda el arma natural y
+  el pelaje / caparazón), como cualquier otro trofeo.
 - **Dos habilidades**, como las líneas humanoides; una tercera solo si el dueño la pide (el sigilo del Búho) o le da identidad (la cura del Musgo).
 - **Nombres**: la habilidad genérica se renombra con nombre de bestia (Pegar fuerte → Colmillazo); la que ya tiene nombre de bestia (Zarpazo,
   Coletazo, Mordisco feroz…) lo conserva.

@@ -54,12 +54,12 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 
 ## 🧭 Seguimiento (work in progress del bestiario)
 
-> ▶ **Retomado el 2026-12-09** (dueño). Hechos la 🐜 Hormiga soldado, el 🐻 Oso pardo joven, el 🌿 Musgo carnívoro, el 🦌 Ciervo astado, el 🐺 Lobo gris, el 🦉 Búho cazador, el 🐝 Avispón (con la pasiva nueva Zumbido), la 🕷 Araña tejedora y la ✨ Luciérnaga chispeante; propuesta la 🐝 Abeja obrera (Support), esperando el visto bueno. Después, la 🐍 Víbora, el 🍄 Hongo y el 🧚 Duende (Debuffers).
+> ▶ **Retomado el 2026-12-09** (dueño). Hechos la 🐜 Hormiga soldado, el 🐻 Oso pardo joven, el 🌿 Musgo carnívoro, el 🦌 Ciervo astado, el 🐺 Lobo gris, el 🦉 Búho cazador, el 🐝 Avispón (con la pasiva nueva Zumbido), la 🕷 Araña tejedora la ✨ Luciérnaga chispeante y la 🐝 Abeja obrera. Siguen la 🐍 Víbora, el 🍄 Hongo y el 🧚 Duende (Debuffers).
 > **Al terminar el Bosque, las 🕳 Cuevas** (dueño, 2026-12-09: «después que terminemos el Bosque encaremos las Cuevas»).
 
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
-| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 10 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante) | 6 |
+| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 11 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera) | 6 |
 | 2 | 🕳 Cuevas | — | — | — |
 | 3 | ⛰ Montañas | — | — | — |
 | 4 | 🏛 Templos y ruinas | — | — | — |
@@ -85,7 +85,7 @@ Nivel 1. ♻ = ya existe en el pool de campaña (se audita y se pasa); ✦ = nue
 | Liviano | 🐝 Avispón ✦ ✅ | insecto | vuela, zumba, aguijón que busca el crítico y Aguijonazo con veneno, débil al fuego |
 | Rango | 🕷 Araña tejedora ✦ ✅ | arácnido | mandíbulas con veneno, chorro de ácido que rompe armadura, tela tendida |
 | Mago | ✨ Luciérnaga chispeante ♻ ✅ | insecto | arma natural: la Varita del destello; Fogonazo que ciega, Chispazo que paraliza; vuela |
-| Support | 🐝 Abeja obrera ♻ | insecto | miel que cura, zumbido que anima |
+| Support | 🐝 Abeja obrera ♻ ✅ | insecto | arma natural: la Varita de cura (Gota de miel); Zumbido de la colmena que anima, Feromona de alarma que marca; vuela |
 | Debuffer | 🐍 Víbora del helecho ✦ | reptil | mordida venenosa |
 | Debuffer | 🍄 Hongo de esporas ✦ | hongo | esporas que adormecen |
 | Debuffer | 🧚 Duende ladrón ♻ | feérico | roba y se escapa |
@@ -302,6 +302,24 @@ alguna arma especial tipo varita y la adaptamos como natural».
   chance de Ceguera), el Fogonazo (5 de luz y Ceguera) y el Chispazo (daño, Parálisis y el salto).
 - **Estrategia**: «Mago. Revolotea lejos y se enciende: encandila al que más pega con el Fogonazo y chispea con el Chispazo, que salta entre los que
   se juntan. Vuela: no la tiran al piso ni la dejan renga. Su punto débil: aguanta poco y el fuego la quema el doble.»
+
+## 🐝 Abeja obrera — Support, nivel 1 (✅ aprobada y programada, 2026-12-09: «va la Feromona de alarma»)
+
+La vara: el S1 Sanador (Varita de cura, Orbe de luz, Peto de cuero de lampalagua, Botas de caña alta). Del dueño, sobre la primera propuesta (con la
+Jalea real, el Bálsamo): «le cambiaría el skill o el ataque para que no hagan lo mismo (2 curas)».
+
+- **Atributos**: Constitución 7 · Fuerza 3 · Agilidad 7 · Destreza 4 · Especial 12 (pelea con SP). Vida 35. Un punto de Constitución del Sanador a Agilidad.
+- **🍯 Gota de miel** (arma natural): la **Varita de cura** adaptada (`especialDe`): cura 1d10 a un aliado dentro del alcance, con SP. **Caparazón de
+  abeja**: Defensa +2 · Defensa especial +2.
+- **Vuela** y **Débil al fuego**.
+- **Habilidades**: 🐝 **Zumbido de la colmena** (el ¡A la carga!: sus aliados a 4 casillas o menos, 2 turnos con +2 a la PdG, a la PdG.Esp, al daño y
+  al Efecto especial) · 🚨 **Feromona de alarma** (el Señalar la presa: su PdG especial contra la Res.Esp de un rival en su Rango; si gana, Presa
+  señalada y Marcado 2 turnos).
+- **Botín**: trofeo **Panal de miel** (el precio, el automático).
+- **Probada en el mapa** (2026-12-09, «Prueba · General», GM y J1): la Feromona de alarma a J1 (Presa señalada y Marcado), el Zumbido de la colmena
+  (¡A la carga! 2 turnos al Sanador aliado a 2 casillas) y la Gota de miel (le curó 5 al Sanador).
+- **Estrategia**: «Support. Se queda atrás, volando: le tira miel al herido, con el zumbido hace pegar más a los suyos y con la feromona les marca a
+  quién pegarle. Vuela: no la tiran al piso ni la dejan renga. Su punto débil: el fuego y lo poco que aguanta si la alcanzan.»
 
 ## ⚖ Comparación con los humanoides esenciales del mismo rol y nivel (2026-12-09)
 

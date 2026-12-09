@@ -137,8 +137,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261209bestiario"></script>
-<script src="skills-creep-base.js?v=20261209luc"></script>
-<script src="creeps-esenciales.js?v=20261209luc"></script>
+<script src="skills-creep-base.js?v=20261209abe"></script>
+<script src="creeps-esenciales.js?v=20261209abe"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261205dado"></script>
 <script src="editar-item.js"></script>
@@ -4931,7 +4931,7 @@ prueba('🎲 Creep al azar (Summoner, 2026-12-07): sale uno de nivel 1 de la bol
   S.nitros = 10; S.spGastado = 0; S.efectos = []; S.invocaciones = [];
   S.habilidades = [{...structuredClone(hab), id: 'hc'}];
   const n1 = CREEPS_BASE.filter(c => c.datos && Number(c.nivel) === 1), bolsa = n1.filter(c => !c.etiquetas.some(t => /^humano$/.test(t))), ix = bolsa.findIndex(c => /^Lobo gris/.test(c.nombre)), c0 = bolsa[ix];
-  igual([bolsa.length, n1.length], [53, 98]);   // sin humanos; los humanoides sí (P454); + el Jabalí (2026-12-08) la Hormiga soldado, el Oso, el Musgo, el Ciervo, el Lobo, el Búho, el Avispón, la Araña tejedora y la Luciérnaga chispeante (2026-12-09) del bestiario
+  igual([bolsa.length, n1.length], [54, 99]);   // sin humanos; los humanoides sí (P454); + el Jabalí (2026-12-08) la Hormiga soldado, el Oso, el Musgo, el Ciervo, el Lobo, el Búho, el Avispón, la Araña tejedora, la Luciérnaga chispeante y la Abeja obrera (2026-12-09) del bestiario
   const avisos = [], toasts = [], preguntas = [];
   const ui = {toast: t => toasts.push(t), confirmar: async () => true, fijarHp: () => {}, efecto: () => null, colocarTrampa: () => {}, avisarZona: () => {}, cambio: () => {}, terminar: (it, a, x, y) => FichaAcciones.terminarEjecucionHab(S, it, a, x, y, ui), mesaHabilidad: () => {},
     avisarSinNitros: () => {}, flashFuera: () => {}, cerrarCostoX: () => {}, yo: () => ({ref: 'f1'}), enMapa: () => true, alMapa: (t, m) => avisos.push([t, m.nombre]),
@@ -10382,7 +10382,7 @@ prueba('🐉 El bestiario en el pool de habilidades de creep (2026-12-09): las d
     t('Embestida').includes('bestia') && !t('Embestida').includes('humanoide'), t('Fotosíntesis voraz').includes('planta'), HABILIDADES_CREEP_CATALOGO.filter(e => e.nombre === 'Embestida').length,
     HABILIDADES_CREEP_CATALOGO.find(e => e.nombre === 'Zarpazo').etiquetas.includes('garras'), HABILIDADES_CREEP_CATALOGO.find(e => e.nombre === 'Cornada').etiquetas.includes('cuernos y astas'),
     !!grupo && grupo.tags.includes('garras') && grupo.tags.includes('zarcillos y raíces'), B.find(e => e.nombre === 'Fotosíntesis voraz').datos.cd],
-    ['Embestida,Colmillazo,Todas a una,Cortar la coraza,Rugido,Lianas,Abrazo de zarcillos,Brinco,Fotosíntesis voraz,Silencio nocturno,Picada silenciosa,Pasada rasante,Aguijonazo,Chorro de ácido,Tela tendida,Resplandor,Fogonazo,Chispazo', true, true, true, true, 1, true, true, true, 4]);
+    ['Embestida,Colmillazo,Todas a una,Cortar la coraza,Rugido,Lianas,Abrazo de zarcillos,Brinco,Fotosíntesis voraz,Silencio nocturno,Picada silenciosa,Pasada rasante,Aguijonazo,Chorro de ácido,Tela tendida,Resplandor,Fogonazo,Chispazo,Zumbido de la colmena,Feromona de alarma', true, true, true, true, 1, true, true, true, 4]);
   const f = armarHabilidadDeCreep(B.find(e => e.nombre === 'Fotosíntesis voraz').datos, 1);
   igual([f.nombre, f.nombreOriginal, f.curaMasCon, f.curaSinCon, !!f.unaVez, f.cd], ['Fotosíntesis voraz', 'Segundo aliento', 10, true, false, 4]);
 });
@@ -10434,6 +10434,14 @@ prueba('✨ Bestiario esencial (2026-12-09): la Luciérnaga chispeante — arma 
     d.habilidades.map(x => x.nombre + ':' + x.nombreOriginal).join(), h('Fogonazo').duelo.tipoDano, /daño de luz/.test(h('Fogonazo').detalle),
     CreepCalculo.trofeo(d).nombre + ':' + (CreepCalculo.trofeo(d).precioCompra === CreepCalculo.valorNatural(d)), CREEPS_ESENCIALES_FALTAN.length, Combatiente.equipoPuesto(d).filter(i => i && i.especial).map(i => i.nombre).join()],
     ['7,2,6,6,12', 'Destello de luciérnaga', true, false, true, true, 3, 1, 'Vuela', 'Débil al fuego:fuego', 'Fogonazo:Cegar,Chispazo:Zap', 'luz', true, 'Luz de luciérnaga:true', 0, 'Destello de luciérnaga']);
+});
+prueba('🐝 Bestiario esencial (2026-12-09): la Abeja obrera — arma natural = la Varita de cura adaptada (Gota de miel), Caparazón de abeja, Vuela, Débil al fuego, Zumbido de la colmena y Feromona de alarma; con SP', () => {
+  const b = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Abeja obrera' && c.nivel === 1), d = b.datos;
+  const a = d.equipo[0], v = CATALOGO_BASE.find(i => i.nombre === 'Varita de cura');
+  igual([[d.con, d.fue, d.agl, d.des, d.esp].join(), a.nombre, a.natural, JSON.stringify(a.especial) === JSON.stringify(v.especial), !!d.modoSP,
+    CreepCalculo.modTotal(d, 'def'), CreepCalculo.armadmgEfectiva(d), d.pasivas.map(p => p.nombre).join(), d.estados.map(e => e.nombre + ':' + e.debilElem).join(),
+    d.habilidades.map(x => x.nombre + ':' + x.nombreOriginal).join(), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
+    ['7,3,7,4,12', 'Gota de miel', true, true, true, 2, 2, 'Vuela', 'Débil al fuego:fuego', 'Zumbido de la colmena:¡A la carga!,Feromona de alarma:Señalar la presa', 'Panal de miel', 0]);
 });
 prueba('⚖ Bestiario esencial (2026-12-09): el equipo natural, emparejado con el de su humanoide — efectos al golpear, daño fijo y Defensa', () => {
   const d = n => CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === n && c.nivel === 1).datos;
@@ -10707,7 +10715,7 @@ prueba('💧 Pool esencial (2026-11-03): los de Especial como atributo principal
   const sp = es.filter(c => CreepCalculo.modoSP(c.datos)).map(c => c.nombre).sort().join();
   const p = es.find(c => c.nombre === 'Piromante').datos;
   igual([sp, CreepCalculo.spMax(p) >= 42, CreepCalculo.modoSP(es.find(c => c.nombre === 'Escudero').datos)],
-    [['Arcano', 'Control mental y ceguera', 'Ladrón de fuerzas', 'Luciérnaga chispeante', 'Mago de escarcha', 'Mago del rayo', 'Maldito', 'Piromante', 'Protector', 'Sanador', 'Tóxico'].sort().join(), true, false]);
+    [['Arcano', 'Control mental y ceguera', 'Abeja obrera', 'Ladrón de fuerzas', 'Luciérnaga chispeante', 'Mago de escarcha', 'Mago del rayo', 'Maldito', 'Piromante', 'Protector', 'Sanador', 'Tóxico'].sort().join(), true, false]);
 });
 prueba('⚔ Dos al hilo, el siguiente del círculo (dueño, 2026-11-10: «no puede ser cualquiera adyacente si hay alguno interpuesto»)', () => {
   const S = Combatiente.dosAlHiloSiguientes, R = id => ({id, rival: true}), A = id => ({id, rival: false});

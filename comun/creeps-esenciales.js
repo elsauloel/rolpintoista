@@ -932,6 +932,18 @@
     trofeo: {nombre: 'Luz de luciérnaga'},
     estrategia: 'Mago. Revolotea lejos y se enciende: encandila al que más pega con el Fogonazo y chispea con el Chispazo, que salta entre los que se juntan. Vuela: no la tiran al piso ni la dejan renga. Su punto débil: aguanta poco y el fuego la quema el doble.'});
 
+  // 🐝 Abeja obrera (2026-12-09, dueño: «va la Feromona de alarma»): Support del bosque. La vara: el S1 Sanador (sus 33 puntos; un punto de Constitución a
+  // Agilidad). Su arma natural es la Varita de cura adaptada (la miel que cura); el Zumbido de la colmena (¡A la carga!) y la Feromona de alarma (Señalar la presa).
+  bestia({linea: 'B-BOS-S1', zona: 'bosque', nombre: 'Abeja obrera', rol: 'support', rolTxt: 'apoyo', nivel: 1, atrib: [7, 3, 7, 4, 12],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Gota de miel', especialDe: 'Varita de cura', peso: 1,
+      detalle: 'La Varita de cura, natural: cura 1d10 de vida a un aliado dentro del alcance. Con SP.'},
+    armadura: {nombre: 'Caparazón de abeja', mods: [{stat: 'def', val: 2}, {stat: 'armadmg', val: 2}], detalle: 'Defensa +2 · Defensa especial +2.'},
+    estados: [{nombre: 'Débil al fuego', polaridad: 'otro', permanente: true, turnos: 0, activo: true, stacks: 1, natural: true, debilElem: 'fuego',
+      detalle: 'Es un insecto: el fuego le hace el doble de daño. ⚙ Automatizado.'}],
+    pasivas: ['Vuela'], habilidades: ['Zumbido de la colmena', 'Feromona de alarma'],
+    trofeo: {nombre: 'Panal de miel'},
+    estrategia: 'Support. Se queda atrás, volando: le tira miel al herido, con el zumbido hace pegar más a los suyos y con la feromona les marca a quién pegarle. Vuela: no la tiran al piso ni la dejan renga. Su punto débil: el fuego y lo poco que aguanta si la alcanzan.'});
+
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;
 })();

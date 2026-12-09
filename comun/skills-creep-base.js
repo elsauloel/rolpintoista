@@ -1943,6 +1943,14 @@
     sp.duelo.tipoDano = 'luz';
   });
   BV('Chispazo', 'Zap', ['bestia'], []);
+  // 🐝 Abeja obrera (2026-12-09, dueño: «le cambiaría el skill o el ataque para que no hagan lo mismo»; «va la Feromona de alarma»): la miel cura (el arma),
+  // el zumbido anima (¡A la carga!) y la feromona marca a quién pegarle (Señalar la presa).
+  BV('Zumbido de la colmena', '¡A la carga!', ['bestia'], ['rugido y chillido'], sp => {
+    sp.detalle = sp.detalle.replace('Un grito que lanza a los suyos al ataque', 'Un zumbido que lanza a los suyos al ataque');
+  });
+  BV('Feromona de alarma', 'Señalar la presa', ['bestia'], [], sp => {
+    sp.detalle = sp.detalle.replace('Señala a un rival dentro de su Rango', 'Marca con su olor a un rival dentro de su Rango, como las abejas cuando avisan del peligro');
+  });
   window.HABS_CREEP_SINTESIS = SINTESIS;
   window.HABILIDADES_CREEP_BASE = lista;
   window.HABILIDADES_CREEP_CATALOGO = lista.filter(e => !e.archivada);

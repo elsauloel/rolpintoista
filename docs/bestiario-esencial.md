@@ -13,6 +13,9 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
    rasgos como Vuela o Débil al fuego); el dueño la ajusta y se pasa a la siguiente.
 4. **Con lo que ya existe**: las habilidades de creep (comun/skills-creep-base.js, las auditadas) se reusan cambiándoles el nombre y la
    presentación (un arma pasa a ser arma natural: colmillos, garras, aguijón…). Lo que no exista se anota y se programa después.
+   **Y se puede inventar** (dueño, 2026-12-09: «nos vamos a valer de los pools, de los skills esenciales, de los scripts esenciales, pero también
+   podemos inventar alguno nuevo o diferente si viniera el caso»): si a una bestia le hace falta algo que no existe y le da identidad, se propone
+   nuevo (habilidad, pasiva o rasgo) y se programa.
 5. **Programarla** cuando la zona queda aprobada (como las líneas humanoides, en el pool esencial).
 
 ## Decisiones (dueño, 2026-12-08)
@@ -26,7 +29,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 
 ## 🧭 Seguimiento (work in progress del bestiario)
 
-> ⏸ **Pausado el 2026-12-08** (dueño) con el Jabalí hecho, para terminar el catálogo de Buena calidad. Se retoma con el 🐜 Hormiga soldado.
+> ▶ **Retomado el 2026-12-09** (dueño). En curso: 🐜 Hormiga soldado (propuesta mandada, falta el visto bueno).
 
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|

@@ -16,6 +16,9 @@
 - **Una skill o un ítem para decidir**: primero el texto original tal cual (con su costo y de qué clase es), una explicación corta de lo que no sea
   obvio y, si sirve, skills parecidas ya auditadas; recién después la pregunta. Si la pregunta va en un cuadro de opciones, repetir la cita adentro
   (el cuadro tapa el texto de antes).
+- **Atributos: cada nombre con su número al lado** (dueño, 2026-12-09: «es muy molesto… tengo que estar como haciendo un paralelismo mental»):
+  «Constitución 13 · Fuerza 8 · Agilidad 3 · Destreza 5 · Especial 4», nunca «(Con · Fue · Agi · Des · Esp): 13 · 8 · 3 · 5 · 4». Lo mismo con
+  cualquier lista de valores: el nombre y el número juntos.
 - **Áreas por diámetro**: «diámetro 3 (7 casillas)», nunca «radio N» ni «flor de N». Las luces de varitas y bengalas: diámetro 3.
 - **Vocabulario**: «cooldown», no «espera». «SP» es siempre Special Power; «Esp/Especial» es el atributo (ex Inteligencia). La clase/rol se llama
   **Asalto** (no «emboscador»); la de hechizos, **Mago** (él a veces dice «caster»). «Equipo/equipado» incluye las armas. La palabra «trampa», solo

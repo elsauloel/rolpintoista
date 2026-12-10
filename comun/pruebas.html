@@ -56,7 +56,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="combatiente.js?v=20261209seq2"></script>
 <script src="creep-calculo.js?v=20261209hon"></script>
 <script src="creep-botonera.js?v=20261210apurar2"></script>
-<script src="creep-acciones.js?v=20261210apurar2"></script>
+<script src="creep-acciones.js?v=20261210apurar3"></script>
 <script src="creep-duelo.js?v=20261209buenos"></script>
 <script src="ficha-calculo.js?v=20261209hon"></script>
 <script src="ficha-combate.js?v=20261208honda"></script>
@@ -3635,7 +3635,7 @@ prueba('🔁 Ningún archivo del mapa, la ficha, GM Tools ni el generador de tie
 prueba('🩸 GM Tools: la vida de un creep no baja de 0 (P292, 2026-11-24): «Daño» 999, el recuadro con −50 y un creep guardado en negativo', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js');
-  const ca = await leer('comun/creep-acciones.js?v=20261210apurar2'), cd = await leer('comun/creep-duelo.js');
+  const ca = await leer('comun/creep-acciones.js?v=20261210apurar3'), cd = await leer('comun/creep-duelo.js');
   const trozo = (txt, ini, fin) => txt.slice(txt.indexOf(ini), txt.indexOf(fin, txt.indexOf(ini)));
   // «Daño» (la ficha completa y la tarjeta usan el mismo aplicarDanioCreep)
   const fDano = trozo(g01, 'function aplicarDanioCreep', '\n}\n') + '\n}';
@@ -10519,7 +10519,7 @@ prueba('🐀 Bestiario esencial (2026-12-10): la Rata de socavón — reemplaza 
 prueba('💧 Apurar con SP (2026-12-10, P456, dueño: «pagar el costo en SP de la habilidad para bajarle en 1 el CD… una vez por turno, un solo punto, al inicio del turno»)', () => {
   const sc = CreepCalculo.normalizar(structuredClone(CREEPS_BASE.find(c => c.nombre === 'Gusano de roca').datos));
   sc.id = 'g1'; sc.habilidades.forEach((h, i) => { h.id = 'h' + i; });
-  const h = sc.habilidades[0], costo = CreepCalculo.costoSpHab(sc, h), max = CreepCalculo.spMax(sc);
+  const h = sc.habilidades[0], costo = 2 * CreepCalculo.costoSpHab(sc, h), max = CreepCalculo.spMax(sc);   // 💧×2: el doble del de modo SP
   const sinEspera = CreepAcciones.cdMod(sc, 'h0', 'sp').error || '';
   h.cdActual = 3;
   const sinTurno = CreepAcciones.cdMod(sc, 'h0', 'sp').error || '', apSin = CreepAcciones.apurables(sc).length;
@@ -10535,6 +10535,7 @@ prueba('💧 Apurar con SP (2026-12-10, P456, dueño: «pagar el costo en SP de 
   const m = structuredClone(sc); m.modoSP = true; m.habilidades[0].cdActual = 1; const enModoSp = CreepAcciones.cdMod(m, 'h0', 'sp').error || '';
   igual([max, /no está en espera/.test(sinEspera), /al empezar su turno/.test(sinTurno), apSin, boton, ap, !!r.apuro, tras, /ya apuró/.test(otraVez), apTras, /no le alcanza/.test(falta), tras_mant === sp0, /juega con SP/.test(enModoSp)],
     [12, true, true, 0, false, 'h0:2:true', true, [1, 12 - costo], true, 0, true, true, true]);
+  igual([costo, CreepAcciones.costoApurar(sc, h)], [4, 4]);
 });
 prueba('⚖ Bestiario esencial (2026-12-09): el equipo natural, emparejado con el de su humanoide — efectos al golpear, daño fijo y Defensa', () => {
   const d = n => CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === n && c.nivel === 1).datos;

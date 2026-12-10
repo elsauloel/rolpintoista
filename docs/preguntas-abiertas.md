@@ -4669,3 +4669,4 @@ Ef.Esp y resistencias. Opciones propuestas (Claude recomienda la A):
   el orden de turnos), si tiene SP y alguna habilidad en espera, al GM le sale el cartel «▶ Empieza el turno de X» con lo que pasó y un botón por
   habilidad («💧 Nombre: espera 2 → 1 · N SP»); se elige una o «No apurar» (`CreepAcciones.apurables`, la marca `apuroClave` = la clave de ese inicio de
   turno; vtt-hexgrid/js/04 `creepApurarOfrecer`). Fuera del orden de turnos no se puede.
+- ✅ **Costo (dueño, 2026-12-10)**: «el valor de SP para acelerar debería ser el doble al valor de SP "normal", el que constaría en el "modo SP"»: apurar cuesta **el doble** del SP de la habilidad (`CreepAcciones.costoApurar`).

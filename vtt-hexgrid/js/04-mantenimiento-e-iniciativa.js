@@ -1067,7 +1067,7 @@ function creepApurarOfrecer(t, nombre, rep, lista, sp){
   let hecho = '';
   const dibujar = () => AvisoCombate.mostrar({icono: '▶', titulo: `Empieza el turno de ${nombre}`,
     pasos: [...(vis.length ? [{titulo: 'Lo que pasó al empezar', texto: vis.join(' · ')}] : []),
-      {titulo: `💧 ¿Apura una habilidad? (tiene ${fmt(sp)} SP)`, texto: hecho || 'Puede pagar el SP de una habilidad en espera para bajarle 1 turno. Una sola, una vez por turno; el SP no se recarga hasta Pasar de día.',
+      {titulo: `💧 ¿Apura una habilidad? (tiene ${fmt(sp)} SP)`, texto: hecho || 'Puede pagar el doble del SP de una habilidad en espera para bajarle 1 turno. Una sola, una vez por turno; el SP no se recarga hasta Pasar de día.',
         botones: hecho ? [] : lista.map(x => ({texto: `💧 ${x.nombre}: espera ${fmt(x.cd)} → ${fmt(x.cd - 1)} · ${fmt(x.costo)} SP`, sec: true, deshabilitado: !x.alcanza,
           titulo: x.alcanza ? '' : `No le alcanza: tiene ${fmt(sp)} SP`, alClic: () => creepApurarElegir(t, x, m => { hecho = m; dibujar(); })}))}],
     botones: hecho ? [{texto: 'Entendido', alClic: () => AvisoCombate.cerrar()}] : [{texto: 'No apurar', sec: true, alClic: () => AvisoCombate.cerrar()}]});

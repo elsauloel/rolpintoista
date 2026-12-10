@@ -645,12 +645,14 @@ const CreepAcciones = (() => {
   function apurables(sc){
     if(!sc || C().modoSP(sc) || !sc.inicioTurnoClave || sc.apuroClave === sc.inicioTurnoClave) return [];
     const sp = C().spActual(sc);
-    return (sc.habilidades || []).filter(h => h && num(h.cdActual) > 0).map(h => { const costo = C().costoSpHab(sc, h);
+    return (sc.habilidades || []).filter(h => h && num(h.cdActual) > 0).map(h => { const costo = costoApurar(sc, h);
       return {id: h.id, nombre: h.nombre, cd: num(h.cdActual), costo, alcanza: sp >= costo}; }).filter(x => x.costo > 0);
   }
+  // 💧×2 (dueño, 2026-12-10: «el valor de SP para acelerar debería ser el doble al valor de SP "normal", el que constaría en el "modo SP"»).
+  const costoApurar = (sc, h) => 2 * num(C().costoSpHab(sc, h));
   function apurarConSp(sc, h){
     if(C().modoSP(sc)) return {error: `${sc.nombre}: juega con SP, no tiene espera que apurar`};
-    const cd = num(h.cdActual), costo = C().costoSpHab(sc, h), sp = C().spActual(sc);
+    const cd = num(h.cdActual), costo = costoApurar(sc, h), sp = C().spActual(sc);
     if(cd <= 0) return {error: `${h.nombre}: no está en espera`};
     if(!sc.inicioTurnoClave) return {error: `${sc.nombre}: se apura solo al empezar su turno`};
     if(sc.apuroClave === sc.inicioTurnoClave) return {error: `${sc.nombre}: ya apuró una habilidad este turno`};
@@ -874,5 +876,5 @@ const CreepAcciones = (() => {
     tirada, usaUnaTirada, gastarUnaTirada, tiradaStat, esquivar, parry, fuerzaGolpe, bloqueo, dano, levantarse, tiradaSoltarse, aplicarSoltarse, pagarParry, pagarAtaque, tiradaAtaque, NOMBRE_ESPECIAL,
     costoAtaqueDe, devolverAtaque, faltanNitros, preguntaSinNitros, alertaSinNitros,
     FLAGS_ESTADO, habEtq, habEjecucion, ataqueDeHab, habTira, efectoDeHab, sobreSi, confirmarSilencio, preguntaVida, ejecutarHab, terminarHab, anuncioTrasDelatar, tiradaPrimeraHab, tiradaSegundaHab,
-    zonaDeHab, cdMod, apurarConSp, apurables, transfusionMax, transfusionDar, transfusionRecibir};
+    zonaDeHab, cdMod, apurarConSp, apurables, costoApurar, transfusionMax, transfusionDar, transfusionRecibir};
 })();

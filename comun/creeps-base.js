@@ -237,7 +237,6 @@
   const TIPOS_NATURALES = new Set(['bestia', 'planta', 'elemental', 'alienígena', 'constructo', 'no-muerto', 'demonio', 'interdimensional', 'adefesio']);
   // Nombre del trofeo de cada creep con arma natural (desde el 2026-10-26 el valor es lo que vale su equipo natural: CreepCalculo.trofeo).
   const TROFEOS = {
-    'Luciérnaga de gas': 'Glándula de metano',
     'Devorador de vetas': 'Diente de diamante', 'Lobo gris': 'Colmillo de lobo gris', 'Jabalí colmilludo': 'Colmillo de jabalí', 'Sapo venenoso': 'Lengua de sapo venenoso',
     'Oso pardo furioso': 'Zarpa de oso pardo', 'Huargo alfa': 'Colmillo de huargo alfa', 'Hidra de zarzas': 'Cabeza espinosa de hidra', 'Cabra montés': 'Cuerno de cabra montés',
     'Águila de risco': 'Garra de águila de risco', 'Yeti joven': 'Garra helada de yeti', 'Arpía de tormenta': 'Garra eléctrica de arpía', 'Wyvern joven': 'Aguijón de wyvern',
@@ -334,10 +333,7 @@
     at('Picada', 'Golpe pesado de pico.', 'M'),
     [bu('Furia del filón', 'Se enfurece: +2 al daño 3 turnos.', 2, {dmg: 2}, 3), 3],
     'Un trabajador que ya no recuerda por qué sigue picando.');
-  cr('minas', 1, 'Luciérnaga de gas', 'rango', 'bestia', 'Chispa de metano',
-    at('Chispa', 'Chispazo de gas a distancia.', 'L'),
-    [ta('Nube de metano', 'Gas en flor de diámetro 3 (7 casillas): los que lo respiran quedan Pajaritos hasta el final de su turno (a mano).', 2), 4],
-    'Insecto que flota entre los túneles y vuelve el aire inflamable.');
+  // 💨 Luciérnaga de gas: pasó al bestiario esencial (comun/creeps-esenciales.js, 2026-12-10).
 
   // 🕳 Topo excavador: pasó al bestiario esencial (comun/creeps-esenciales.js, 2026-12-10).
   cr('minas', 2, 'Kobold dinamitero', 'rango', 'humanoide', 'Cartucho de dinamita',

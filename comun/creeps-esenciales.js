@@ -1055,6 +1055,20 @@
     trofeo: {nombre: 'Cola de escorpión'},
     estrategia: 'Rango. Se queda lejos, atrapa con la red de seda al que viene y le lanza el aguijón envenenado; si se le acercan, lo pica de cerca con el mismo veneno. Su punto débil: aguanta poco.'});
 
+  // 💨 Luciérnaga de gas (2026-12-10, dueño: «que tire una nube de metano que haga daño tóxico y envenene, pero que esta nube explote al contacto con
+  // el fuego»; «va»): Mago de las cuevas. La vara: el M1 Piromante (sus 33 puntos; la Botella con un diablito → Vuela). Su arma natural es la Varita
+  // de la bola de fuego adaptada (el fuego que queda en el piso prende su propia nube); la Nube de metano (Nube tóxica que explota, vtt-hexgrid/js/162)
+  // y la Llamarada de gas (Lengua de fuego).
+  bestia({linea: 'B-CUE-M1', zona: 'minas', nombre: 'Luciérnaga de gas', rol: 'mago', rolTxt: 'mágico', nivel: 1, atrib: [6, 2, 6, 5, 14],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Chispa de metano', especialDe: 'Varita de la bola de fuego', peso: 1,
+      detalle: 'La Varita de la bola de fuego, natural: estalla en flor, 1d4 de fuego a cada uno (dodge roll) y el fuego queda 1 turno en el suelo. Con SP.'},
+    armadura: {nombre: 'Abdomen de gas', mods: [{stat: 'def', val: 1}, {stat: 'armadmg', val: 2}, {stat: 'tipo1', val: 1}, {stat: 'hpmax', val: 5},
+      {stat: 'resfuego', val: 1}, {stat: 'resm', val: 1}],
+      detalle: 'Defensa +1 · Defensa especial +2 · Res. crítico Tipo 4 +1 · Vida +5 · Res. fuego +1 · Res.Mt +1.'},
+    pasivas: ['Vuela'], habilidades: ['Nube de metano', 'Llamarada de gas'],
+    trofeo: {nombre: 'Saco de gas'},
+    estrategia: 'Mago. Larga la nube de metano sobre los rivales y la prende con una chispa: primero los envenena y después los hace volar. Vuela: no la tiran al piso ni la dejan renga. Su punto débil: aguanta poco y no tiene cómo escapar del cuerpo a cuerpo.'});
+
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;
 })();

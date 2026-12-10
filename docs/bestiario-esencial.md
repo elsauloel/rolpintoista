@@ -65,7 +65,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
 | 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | ✅ 14 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas, Duende ladrón) | 6 |
-| 2 | 🕳 Cuevas | 📝 abanico propuesto y revisión de los 7 viejos (2026-12-10) | — | — |
+| 2 | 🕳 Cuevas | 📝 abanico propuesto y revisión de los 7 viejos (2026-12-10) | Escorpión de cavernas, Luciérnaga de gas | ✅ esas dos |
 | 3 | ⛰ Montañas | — | — | — |
 | 4 | 🏛 Templos y ruinas | — | — | — |
 | 5 | ⚰ Cementerios y criptas | — | — | — |
@@ -114,7 +114,7 @@ no van al bestiario, quedan como están.
 | Liviano | 🦇 Murciélago vampiro ✦ | mamífero | vuela, muerde y chupa sangre (se cura con lo que saca), se cuelga del techo en sigilo |
 | Liviano | 🐛 Ciempiés gigante ✦ | insecto | rápido, muchas patas: dos mordidas por turno con veneno |
 | Rango | 🦂 Escorpión de cavernas ♻ (reemplaza a la Araña de cavernas, que era nivel 3) | arácnido | lanza el aguijón envenenado y atrapa con una red de seda; de cerca pica con el mismo aguijón (✅ 2026-12-10) |
-| Mago | 💨 Luciérnaga de gas ♻ | insecto | chispas de metano; Nube de metano que aturde y **explota si le llega fuego** (distinta de la chispeante del bosque, que es de luz) |
+| Mago | 💨 Luciérnaga de gas ♻ ✅ | insecto | chispas de metano; Nube de metano que envenena y **explota si le llega fuego** (distinta de la chispeante del bosque, que es de luz) |
 | Support | ✨ Gusano de luz ✦ | gusano | cuelga hilos brillantes del techo: revela a los escondidos y anima a los suyos; ilumina la cueva |
 | Debuffer | 🍄 Hongo de galería ♻ | hongo (planta) | esporas en la cara que bajan la puntería; moho pegajoso que deja rengos (otro hongo: si no convence, se cambia) |
 | Debuffer | 🐌 Babosa ácida ✦ | molusco | baba que corroe la armadura; deja un rastro resbaloso en el piso |
@@ -219,6 +219,11 @@ aguijón… los escorpiones también tienen seda y son arácnidos». Primero se 
 - En el pool viejo queda el **Escorpión de cola larga** (Bosque, nivel 4, «(auditar)»), hasta que se revise el Bosque.
 
 #### 💨 Luciérnaga de gas — Mago (vara: M1 Piromante)
+
+> ✅ **Aprobada y programada (2026-12-10: «va»)**, con cambios sobre la propuesta de abajo: en vez de la Cortina de metano, la **Nube de metano**
+> (= Nube tóxica: daño tóxico y Veneno) que **explota con el fuego**: 2d6 de fuego a todos los de adentro, amigos y enemigos (también ella). Y de ahí
+> salió la regla general: **toda nube de gas explota con el fuego** (P459). Quedó: Chispa de metano, Abdomen de gas, Vuela, Nube de metano (cd 4),
+> Llamarada de gas (cd 5), trofeo Saco de gas. Estrategia: larga la nube sobre los rivales y la prende con una chispa.
 
 **Hoy**: nivel 1. Chispa a distancia. Nube de metano (Pajaritos en flor, a mano).
 

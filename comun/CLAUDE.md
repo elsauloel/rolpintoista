@@ -2750,3 +2750,5 @@ versión parecida en más de una, es candidato a juntar.
   `S.meta.creepInvocado`), `creep(S)`, `plantillaCreep(f)` (la `invocaPlantilla`: F/C/D/A 7, Defensa y crítico en sus campos, Def. y Res. especial en la
   pasiva «Armadura natural», el arma natural, la habilidad con `spInvocador`; `no2Invocador` 1 y `mantenerSp` 1) y `antesDeInvocar(S, it, ui)` (lo llama
   `ejecutarHabilidad` con `it.invocaForma`; la tarjeta, `FichaAcciones.tarjetaDeForma`). Se carga antes de `ficha-acciones.js` (ficha, pruebas, `BN_PIEZAS` del mapa).
+- **💥 `ZonaDetalle.esGas(nombre)` y `GAS_EXPLOTA_TXT`** (2026-12-10, P459): qué zona es una nube de gas (Nube tóxica, Pedos tóxicos, Nube de metano,
+  Nube de veneno, «gas», miasma; no la niebla, el humo, las esporas…). «Ver detalle» suma la fila «💥 Fuego»; el mapa la hace explotar (vtt-hexgrid/js/162).

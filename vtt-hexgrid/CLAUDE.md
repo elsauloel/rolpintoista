@@ -3473,3 +3473,8 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   sigue una sombra (`caminataSombra`); al soltar (o al confirmar el cobro) camina casilla por casilla (`caminataEmpezar`, desde `moverToken` js/07 y, en las
   otras pantallas, desde el cambio con `ruta`, js/09), y la estela con los números se borra detrás de él (js/05 `dibujarEstela(…, desde, tokPos)`,
   `caminataDesde`). La posición la pone `calcularDisposicion` (`caminataPosToken`). Con «Menos animaciones», salta como antes.
+
+- **💥 Toda nube de gas explota con el fuego** (2026-12-10, dueño, P459; `js/162-gas-explota.js`): la pantalla del GM, cada 1,5 s (`gasRevisarFuego`),
+  busca zonas de gas (`ZonaDetalle.esGas` por `zonaNombre`/`trampaNombre`; una trampa, solo disparada) que toquen una casilla de fuego (`esFuego`, js/50).
+  `gasExplotar`: borra la nube, el momento `estallido` (`explosionEmpezar`), la línea de la Mesa y un área sin tirada con el centro fijo en la nube
+  (`dueloElegirAreaMapa` con `centroFijo`, `sinOposicion`, `fuegoAmigo`, `incluyePropio`): 2d6 de fuego, `ignoraDef`. Probado con clics en «Prueba · General».

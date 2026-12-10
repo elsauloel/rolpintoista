@@ -161,6 +161,14 @@ const ZonaDetalle = (() => {
     return `No hay tirada para esquivarla: le entra ${que}.${tira}`;
   }
 
+  // 💥 (2026-12-10, dueño: «dejaría como regla que cualquier nube de gas explote al contacto con el fuego», P459) ¿Esta zona es una nube de gas?
+  // Por el nombre: la Nube tóxica, los Pedos tóxicos, la Nube de metano, la Nube de veneno, el Gas somnífero / adormecedor (todo lo que diga «gas») y
+  // el miasma. No son gas: la niebla, el humo, las esporas, el polen, los mosquitos, la sílice, la estática, el vapor.
+  const GAS_SI = /\bgas\b|metano|miasma|pedos? t[oó]xicos?|nube (t[oó]xica|de veneno|venenosa)/i;
+  const GAS_NO = /niebla|neblina|humo|espora|polen|mosquito|s[ií]lice|est[aá]tica|vapor|llamarada/i;
+  const esGas = nombre => { const n = String(nombre || '').trim(); return !!n && GAS_SI.test(n) && !GAS_NO.test(n); };
+  const GAS_EXPLOTA_TXT = 'Es gas: si la toca el fuego (una chispa, un Muro de fuego, una molotov, el napalm, el aceite encendido), explota: la nube se va y todos los que estaban adentro, amigos y enemigos (también quien la puso), reciben 2d6 de fuego; lo frenan la Defensa especial y la resistencia al fuego.';
+
   function armarZona(el, ctx){
     const sp = json(el.zonaEstado), filas = [];
     const lbl = id => (typeof ctx.statLabel === 'function' && ctx.statLabel(id)) || id;
@@ -235,6 +243,7 @@ const ZonaDetalle = (() => {
     }
     if(ctx.altura === 'piso') filas.push({k: 'Altura', v: 'Es del piso: a quien vuela o levita no lo toca.'});
     else if(ctx.altura === 'ambos') filas.push({k: 'Altura', v: 'Piso y aire: también le pega a quien vuela o levita.'});
+    if(esGas(nombre)) filas.push({k: '💥 Fuego', v: GAS_EXPLOTA_TXT});
     if(el.zonaNota) filas.push({k: 'Nota de la zona', v: String(el.zonaNota)});
     return {icono, titulo: nombre, esencial, filas, descripcion: filaDescripcion(ctx), descripcionNo: ctx.descripcionNo || ''};
   }
@@ -547,7 +556,7 @@ const ZonaDetalle = (() => {
     return {turnos: t, venceMant: (Math.round(Number(mant)) || 0) + t};
   }
 
-  return {tiene, armar, entraDesdeAfuera, volvieron, soloNegativa, invulnerableTxt, armarInerte, nombreInerte, notasInerte, cuandoEtiqueta, sinTiradaTexto, frenoDe, frenoCorto, html, turnosQuedan, relojTexto, relojLugar, relojVertice, turnosCambio,
+  return {esGas, GAS_EXPLOTA_TXT, tiene, armar, entraDesdeAfuera, volvieron, soloNegativa, invulnerableTxt, armarInerte, nombreInerte, notasInerte, cuandoEtiqueta, sinTiradaTexto, frenoDe, frenoCorto, html, turnosQuedan, relojTexto, relojLugar, relojVertice, turnosCambio,
     relojMuestra, relojQuien, nubeColocador, dondeCae, dondeCaeAviso, relojDeParse, relojDeTxt, turnoBaja, rondaAlDia, RELOJ_SIN, relojSinPuede, relojComoTxt, A_MANO};
 
 })();

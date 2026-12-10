@@ -4682,3 +4682,14 @@ Ef.Esp y resistencias. Opciones propuestas (Claude recomienda la A):
   de antes: el +1 lo pone siempre `armarHab`, así vale para el pool, el bestiario y los creeps viejos de fábrica.
 - Lo que **ya está puesto en una partida** (creeps guardados en Firebase) queda con su cooldown de antes; si se lo quiere al día, se vuelve a cargar
   el creep desde la biblioteca. Excavar (bajo tierra) queda en 4 para los creeps.
+
+## P459 · Toda nube de gas explota con el fuego (dueño, 2026-12-10) ✅
+- ✅ «Dejaría como regla que cualquier nube de gas explote al contacto con el fuego». Empezó con la Nube de metano de la 💨 Luciérnaga de gas. **Programado**
+  en `vtt-hexgrid/js/162-gas-explota.js`: la pantalla del GM mira cada 1,5 s; si una zona de fuego (una chispa, un Muro de fuego, una molotov, el napalm,
+  el aceite encendido) toca una casilla de la nube, la nube se va y todos los que estaban adentro, amigos y enemigos (también quien la puso), reciben
+  **2d6 de fuego** (lo frenan la Defensa especial y la resistencia al fuego), en un área sin tirada con el centro en la nube.
+- **Qué cuenta como gas** (por el nombre, `ZonaDetalle.esGas`): la Nube tóxica, los Pedos tóxicos, la Nube de metano, la Nube de veneno, el Gas
+  somnífero, el Gas adormecedor (todo lo que diga «gas») y el miasma. **No son gas**: la niebla, el humo, las esporas, el polen, los mosquitos, la
+  sílice, la estática y el vapor. Una trampa de gas cuenta recién cuando se disparó y dejó la nube. «Ver detalle» de la zona lo dice («💥 Fuego»).
+- ✋ A mano: un golpe de fuego que no deja fuego en el piso (una espada de fuego, la Llamarada) no la prende solo; lo decide la mesa.
+- Abierto, si se quiere: ¿2d6 para todas, o según el tamaño o el tipo de gas? ¿El Anillo de miasma (un aura que sigue al token) también? Hoy no.

@@ -1987,6 +1987,18 @@
     sp.detalle = sp.detalle.replace('Lanza una red a un rival', 'Le lanza una red de seda a un rival');
     const e = sp.duelo && (sp.duelo.efectos || [])[0]; if(e && e.soltar) e.soltar.visual = 'telarana';
   });
+  // 💨 Luciérnaga de gas (dueño, 2026-12-10: «que tire una nube de metano que haga daño tóxico y envenene, pero que esta nube explote al contacto con
+  // el fuego»; «va»): la Nube tóxica con otro nombre; la explosión la hace el mapa (vtt-hexgrid/js/162-metano.js, que reconoce la zona por el nombre).
+  BV('Nube de metano', 'Nube tóxica', ['bestia'], [], sp => {
+    const ex = 'Como toda nube de gas, si la toca cualquier fuego (una chispa, un Muro de fuego, una molotov, el napalm), explota: la nube se va y todos los que estaban adentro, amigos y enemigos (también quien la puso), reciben 2d6 de fuego; lo frenan la Defensa especial y la resistencia al fuego.';
+    sp.detalle = sp.detalle.replace('Deja una nube tóxica', 'Larga una nube de metano').replace(' Cuesta ', ' ' + ex + ' Cuesta ');
+    if(sp.ataqueTxt) sp.ataqueTxt = sp.ataqueTxt.replace('nube tóxica', 'nube de metano') + '; si la toca el fuego, explota: 2d6 de fuego a todos los de adentro';
+    const r = '💥 ⚙ Automatizado: si una zona de fuego toca la nube, explota sola. ✋ A mano: un golpe de fuego que no deja fuego en el piso (una espada de fuego, la Llamarada) la prende si la mesa lo decide.';
+    sp.reglas = sp.reglas ? String(sp.reglas) + '\n' + r : r;
+  });
+  BV('Llamarada de gas', 'Lengua de fuego', ['bestia'], [], sp => {
+    sp.detalle = sp.detalle.replace('Una lengua de fuego a un rival', 'Escupe una llamarada de gas encendido a un rival');
+  });
   BV('Temblor', 'Barrido', ['bestia'], ['cuerpo entero'], sp => {   // 🪱 Gusano de roca (el Temblor viejo, a mano, se fue con el creep viejo de nivel 4)
     // (dueño, 2026-12-10: «agregaselo», el Derribar: al que le pega lo deja Sentado, como el Coletazo empuja)
     sp.detalle = sp.detalle.replace('Gira con su arma y le pega', 'Sacude el suelo con todo el cuerpo y le pega').replace('uno por uno.', 'uno por uno, y al que le pega lo deja Sentado.');

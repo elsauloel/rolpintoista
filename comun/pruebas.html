@@ -48,7 +48,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="tele-foco.js?v=20261130cuenta"></script>
 <script src="fx-escudo-humano.js?v=20261103eh"></script>
 <script src="hex-info.js?v=20261204forma"></script>
-<script src="zona-detalle.js?v=20261201y"></script>
+<script src="zona-detalle.js?v=20261210gas"></script>
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
@@ -136,9 +136,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
-<script src="creeps-base.js?v=20261210cdmas"></script>
-<script src="skills-creep-base.js?v=20261210cdmas"></script>
-<script src="creeps-esenciales.js?v=20261210escorpion2"></script>
+<script src="creeps-base.js?v=20261210gas"></script>
+<script src="skills-creep-base.js?v=20261210gas"></script>
+<script src="creeps-esenciales.js?v=20261210gas"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
 <script src="editar-item.js"></script>
@@ -10395,7 +10395,7 @@ prueba('🐉 El bestiario en el pool de habilidades de creep (2026-12-09): las d
     t('Embestida').includes('bestia') && !t('Embestida').includes('humanoide'), t('Fotosíntesis voraz').includes('planta'), HABILIDADES_CREEP_CATALOGO.filter(e => e.nombre === 'Embestida').length,
     HABILIDADES_CREEP_CATALOGO.find(e => e.nombre === 'Zarpazo').etiquetas.includes('garras'), HABILIDADES_CREEP_CATALOGO.find(e => e.nombre === 'Cornada').etiquetas.includes('cuernos y astas'),
     !!grupo && grupo.tags.includes('garras') && grupo.tags.includes('zarcillos y raíces'), B.find(e => e.nombre === 'Fotosíntesis voraz').datos.cd],
-    ['Embestida,Colmillazo,Todas a una,Cortar la coraza,Rugido,Lianas,Abrazo de zarcillos,Brinco,Fotosíntesis voraz,Silencio nocturno,Picada silenciosa,Pasada rasante,Aguijonazo,Chorro de ácido,Tela tendida,Resplandor,Fogonazo,Chispazo,Zumbido de la colmena,Feromona de alarma,Mordida al tobillo,Entre la hojarasca,Esporas somníferas,Manos largas,Polvo de hada,Mordisco de roca,Chasquido de mandíbulas,Cerrar el caparazón,Dentellada,Aguijonazo certero,Red de seda,Temblor', true, true, true, true, 1, true, true, true, 4]);
+    ['Embestida,Colmillazo,Todas a una,Cortar la coraza,Rugido,Lianas,Abrazo de zarcillos,Brinco,Fotosíntesis voraz,Silencio nocturno,Picada silenciosa,Pasada rasante,Aguijonazo,Chorro de ácido,Tela tendida,Resplandor,Fogonazo,Chispazo,Zumbido de la colmena,Feromona de alarma,Mordida al tobillo,Entre la hojarasca,Esporas somníferas,Manos largas,Polvo de hada,Mordisco de roca,Chasquido de mandíbulas,Cerrar el caparazón,Dentellada,Aguijonazo certero,Red de seda,Nube de metano,Llamarada de gas,Temblor', true, true, true, true, 1, true, true, true, 4]);
   const f = armarHabilidadDeCreep(B.find(e => e.nombre === 'Fotosíntesis voraz').datos, 1);
   igual([f.nombre, f.nombreOriginal, f.curaMasCon, f.curaSinCon, !!f.unaVez, f.cd], ['Fotosíntesis voraz', 'Segundo aliento', 10, true, false, 5]);
 });
@@ -10526,6 +10526,23 @@ prueba('🦂 Bestiario esencial (2026-12-10): el Escorpión de cavernas — reem
     /aguijón/.test(tc.detalle), /red de seda/.test(tv.detalle), (tv.duelo.efectos[0].soltar || {}).visual, CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
     [1, 0, 'esencial,bestiario,minas,rango,nivel 1,bestia', '7,4,8,11,3', 35, 'Aguijón lanzado:4:0:true:arma_1m:Envenenar 1/1 ×2', 'Aguijón:4:false:arma_1m:Envenenar 1/1 ×2', 2,
       3, 'Aguijonazo certero:Tiro certero,Red de seda:Red', true, true, 'telarana', 'Cola de escorpión', 0]);
+});
+prueba('💥 Toda nube de gas explota con el fuego (P459, 2026-12-10): qué cuenta como gas y el renglón de «Ver detalle»', () => {
+  const si = ['Nube tóxica', 'Pedos tóxicos', 'Nube de metano', 'Nube de veneno', 'Gas somnífero', 'Gas adormecedor', 'Varita de miasma'];
+  const no = ['Niebla', 'Nube de humo', 'Nube de esporas', 'Esporas somníferas', 'Nube de mosquitos', 'Tormenta de sílice', 'Muro de fuego', 'Vapor', ''];
+  const z = ZonaDetalle.armar({zona: true, zonaNombre: 'Nube tóxica', zonaDano: '1', turnos: 3}, {statLabel: () => ''});
+  igual([si.filter(ZonaDetalle.esGas).length, no.filter(ZonaDetalle.esGas).join(), (z.filas.find(f => f.k === '💥 Fuego') || {}).v === ZonaDetalle.GAS_EXPLOTA_TXT],
+    [si.length, '', true]);
+});
+prueba('💨 Bestiario esencial (2026-12-10): la Luciérnaga de gas — reemplaza a la de las minas; vara M1, la chispa de la bola de fuego, Nube de metano (explota con el fuego) y Llamarada de gas', () => {
+  const todos = CREEPS_BASE.filter(c => c.nombre === 'Luciérnaga de gas'), c = todos[0], d = c.datos, a = d.equipo[0], v = CATALOGO_BASE.find(i => i.nombre === 'Varita de la bola de fuego');
+  const nm = d.habilidades.find(x => x.nombre === 'Nube de metano'), ll = d.habilidades.find(x => x.nombre === 'Llamarada de gas');
+  igual([todos.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax, a.nombre, JSON.stringify(a.especial) === JSON.stringify(v.especial), !!d.modoSP,
+    CreepCalculo.defensaEfectiva(d), d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '') + ':' + x.cd).join(),
+    nm.duelo.objetivo + ':' + nm.duelo.zonaEstado.nombre + ':' + nm.duelo.tipoDano, /explota/.test(nm.detalle) && /2d6 de fuego/.test(nm.detalle) && /cooldown 4/.test(nm.detalle), /llamarada de gas/.test(ll.detalle),
+    CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
+    [1, 'esencial,bestiario,minas,mágico,nivel 1,bestia', '6,2,6,5,14', 35, 'Chispa de metano', true, true,
+      1, 'Nube de metano:Nube tóxica:4,Llamarada de gas:Lengua de fuego:5', 'zona:Veneno:toxico', true, true, 'Saco de gas', 0]);
 });
 prueba('💧 Apurar con SP (2026-12-10, P456, dueño: «pagar el costo en SP de la habilidad para bajarle en 1 el CD… una vez por turno, un solo punto, al inicio del turno»)', () => {
   const sc = CreepCalculo.normalizar(structuredClone(CREEPS_BASE.find(c => c.nombre === 'Gusano de roca').datos));
@@ -10820,7 +10837,7 @@ prueba('💧 Pool esencial (2026-11-03): los de Especial como atributo principal
   const sp = es.filter(c => CreepCalculo.modoSP(c.datos)).map(c => c.nombre).sort().join();
   const p = es.find(c => c.nombre === 'Piromante').datos;
   igual([sp, CreepCalculo.spMax(p) >= 42, CreepCalculo.modoSP(es.find(c => c.nombre === 'Escudero').datos)],
-    [['Arcano', 'Control mental y ceguera', 'Abeja obrera', 'Hongo de esporas', 'Ladrón de fuerzas', 'Luciérnaga chispeante', 'Mago de escarcha', 'Mago del rayo', 'Maldito', 'Piromante', 'Protector', 'Sanador', 'Tóxico'].sort().join(), true, false]);
+    [['Arcano', 'Control mental y ceguera', 'Abeja obrera', 'Hongo de esporas', 'Ladrón de fuerzas', 'Luciérnaga chispeante', 'Luciérnaga de gas', 'Mago de escarcha', 'Mago del rayo', 'Maldito', 'Piromante', 'Protector', 'Sanador', 'Tóxico'].sort().join(), true, false]);
 });
 prueba('⚔ Dos al hilo, el siguiente del círculo (dueño, 2026-11-10: «no puede ser cualquiera adyacente si hay alguno interpuesto»)', () => {
   const S = Combatiente.dosAlHiloSiguientes, R = id => ({id, rival: true}), A = id => ({id, rival: false});

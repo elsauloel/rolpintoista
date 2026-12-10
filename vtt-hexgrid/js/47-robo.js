@@ -293,19 +293,38 @@ function roboGMDibujar(id){
     botones: [{texto: `🎲 Tirar por ${s.victima}`, sec: true, alClic: () => roboTirarPercepcion(id, s.victimaId, true)}, {texto: 'Cancelar el robo', sec: true, alClic: () => { momentoActualizar(id, {estado: 'listo', resultado: 'cancelado'}); cerrar(); }}]});
 }
 // La Percepción de la víctima (la tira su jugador o, si no está, el GM por él): la normal, y sale en la Mesa como una Percepción cualquiera.
+// Una sola tirada por robo en cada pantalla (2026-12-10, probando el Duende ladrón: apretar varias veces «🎲 Tirar por…» o «🎲 Tirar Percepción»
+// tiraba otra vez en cada clic y la Mesa se llenaba de Percepciones; el robo se resolvía una sola vez igual).
+const roboPercTirada = new Set();
 async function roboTirarPercepcion(id, victimaId, porGM){
   const t = tokens.get(victimaId);
   if(!t) return;
-  try{ await bnCargarPiezas(); }catch(err){ console.error(err); toast('No se pudo tirar Percepción'); return; }
+  if(roboPercTirada.has(id) || (porGM && roboSecretos.has(id) && roboSecretos.get(id).resuelto)) return;
+  roboPercTirada.add(id);
+  try{ await bnCargarPiezas(); }catch(err){ console.error(err); roboPercTirada.delete(id); toast('No se pudo tirar Percepción'); return; }
   const f = fichasPub.get(t.fichaId);
   const valor = f && f.resumen ? num(f.resumen.percepcion) : 0;
   const r = FichaBotonera.tiradaPercepcionValor(valor, false);
-  if(!r){ toast('Percepción: sin valor para tirar (abrí la ficha una vez para que lo publique)'); return; }
+  if(!r){ roboPercTirada.delete(id); toast('Percepción: sin valor para tirar (abrí la ficha una vez para que lo publique)'); return; }
+  // …y una sola entre las dos pantallas (la víctima y el GM con «Tirar por…» a la vez): la primera que anota su tirada en el momento se la queda;
+  // la otra no la publica (y si es el GM, resuelve con la que ya está).
+  const ref = coleccionMomentos().doc(id);
+  let ya = null;
+  try{
+    ya = await fbDb.runTransaction(async tx => {
+      const doc = await tx.get(ref);
+      const m = doc.exists ? doc.data() : null;
+      if(!m || m.estado === 'listo') return {fin: true};
+      if(m.datos && m.datos.percepcion !== undefined && m.datos.percepcion !== null) return {otra: num(m.datos.percepcion)};
+      tx.update(ref, {estado: 'esperandoGM', datos: {...(m.datos || {}), paraUid: t.duenoUid || '', victimaId, percepcion: r.total}});
+      return null;
+    });
+  }catch(err){ console.error('Robo: no se pudo anotar la Percepción', err); }
+  if(ya){ if(porGM && ya.otra !== undefined && roboSecretos.has(id)) await roboResolver(id, ya.otra); return; }
   const nombre = nombreDe(t);
   try{ mesaPublicar(`${nombre} · Percepción`, {...r, quien: nombre, ficha: t.fichaId}); }catch(err){}
   if(roboVictima && roboVictima.id === id){ roboVictima.total = r.total; roboVictimaDibujar(); }
-  if(porGM && roboSecretos.has(id)){ await roboResolver(id, r.total); return; }
-  await momentoActualizar(id, {estado: 'esperandoGM', datos: {paraUid: t.duenoUid || '', victimaId, percepcion: r.total}});
+  if(porGM && roboSecretos.has(id)) await roboResolver(id, r.total);
 }
 // En la pantalla del GM que lo empezó: compara y hace lo que corresponde. Empate: gana el ladrón (como la detección del sigilo).
 async function roboResolver(id, percepcion){

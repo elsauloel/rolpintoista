@@ -60,7 +60,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
 | 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | ✅ 14 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas, Duende ladrón) | 6 |
-| 2 | 🕳 Cuevas | — | — | — |
+| 2 | 🕳 Cuevas | 📝 abanico propuesto (2026-12-10) | — | — |
 | 3 | ⛰ Montañas | — | — | — |
 | 4 | 🏛 Templos y ruinas | — | — | — |
 | 5 | ⚰ Cementerios y criptas | — | — | — |
@@ -91,6 +91,31 @@ Nivel 1. ♻ = ya existe en el pool de campaña (se audita y se pasa); ✦ = nue
 | Debuffer | 🧚 Duende ladrón ♻ ✅ | feérico | una Daga del catálogo; Polvo de hada para esconderse y Manos largas para vaciarte el cinturón |
 
 Quedan para otras zonas: el Sapo venenoso y el Mosquito (pantano), el Escarabajo pelotero y el Grillo (pradera, más adelante).
+
+## 🕳 2. Cuevas — abanico (propuesta, 2026-12-10, para que el dueño la ajuste)
+
+Nivel 1, el mismo reparto que el Bosque (2 warriors, 2 tanques, 1 híbrido, 3 livianos, 1 rango, 1 mago, 1 support, 3 debuffers). ♻ = ya existe en el
+pool de campaña (zona «minas»: se audita y se pasa, como la Rata de socavón); ✦ = nueva. Los kobolds y el Minero poseído de las minas son humanoides:
+no van al bestiario, quedan como están.
+
+| Rol | Bestia | Familia | Idea |
+|---|---|---|---|
+| Warrior | 🪱 Gusano de roca ♻ (era nivel 4) | gusano | sale de la roca embistiendo, perfora la armadura; Temblor que sienta a los de alrededor |
+| Warrior | 🦂 Escorpión de cueva ✦ | arácnido | agarra con las pinzas y clava el aguijón al que tiene agarrado |
+| Tanque | 🪲 Escarabajo de cobre ♻ (era nivel 2) | insecto | caparazón que se cierra; embestida blindada que empuja |
+| Tanque | 🟢 Limo de cueva ✦ | limo | amorfo: absorbe golpes, el que le pega con un arma se la ensucia de ácido; se divide al recibir mucho daño |
+| Híbrido | 🕳 Topo excavador ♻ (era nivel 2) | mamífero | se hunde en la tierra y sale debajo del rival (el «bajo tierra» que ya existe en el mapa) |
+| Liviano | 🐀 Rata de socavón ♻ | mamífero | manada: mordisco infectado y un chillido que llama a otras ratas |
+| Liviano | 🦇 Murciélago vampiro ✦ | mamífero | vuela, muerde y chupa sangre (se cura con lo que saca), se cuelga del techo en sigilo |
+| Liviano | 🐛 Ciempiés gigante ✦ | insecto | rápido, muchas patas: dos mordidas por turno con veneno |
+| Rango | 🕷 Araña de cavernas ♻ (era nivel 3) | arácnido | escupe seda que inmoviliza desde lejos; picadura que paraliza (distinta de la tejedora del bosque: esa tiende trampas) |
+| Mago | 💨 Luciérnaga de gas ♻ | insecto | chispas de metano; Nube de metano que aturde y **explota si le llega fuego** (distinta de la chispeante del bosque, que es de luz) |
+| Support | ✨ Gusano de luz ✦ | gusano | cuelga hilos brillantes del techo: revela a los escondidos y anima a los suyos; ilumina la cueva |
+| Debuffer | 🍄 Hongo de galería ♻ | hongo (planta) | esporas en la cara que bajan la puntería; moho pegajoso que deja rengos (otro hongo: si no convence, se cambia) |
+| Debuffer | 🐌 Babosa ácida ✦ | molusco | baba que corroe la armadura; deja un rastro resbaloso en el piso |
+| Debuffer | 🦎 Ajolote ciego ✦ | anfibio | escupe una baba que ciega; se regenera |
+
+Ideas que quedan anotadas por si van: la **oscuridad** de la cueva (poca vista sin luz), y que el Gusano de luz y la Luciérnaga de gas iluminen.
 
 ## Zonas (propuesta, de lo más clásico a lo menos)
 

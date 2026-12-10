@@ -1020,15 +1020,17 @@ async function turnoDeToken(tokenId, clave, inicio){
       if(!soyGM) return [];
       await acCargarPiezas();
       let r = null, nombre = '';
-      let expl = [];
+      let expl = [], apura = [], spAhora = 0;
       await modificarCreep(t.fichaId, crudo => {
         const sc = CreepCalculo.normalizar(crudo); nombre = sc.nombre;
         const ant = Combatiente.explosivos(sc.estados);
         r = inicio ? CreepAcciones.inicioTurno(sc, clave, numero) : CreepAcciones.finTurno(sc, clave, numero);
         expl = Combatiente.vencidosExplosivos(ant, sc.estados);
         if(inicio && r) provocadoAvisar(t, sc.estados);
+        if(inicio && r){ apura = CreepAcciones.apurables(sc); spAhora = CreepCalculo.spActual(sc); }
         return r;
       });
+      if(inicio && r && apura.length) creepApurarOfrecer(t, nombre, r.rep, apura, spAhora);   // 💧 (P456, lo de abajo)
       if(r && r.rep.length && typeof historialReporteMantenimiento === 'function') historialReporteMantenimiento(`${nombre} · ${inicio ? 'empieza' : 'termina'} su turno`, r.rep);
       expl.forEach(ex => explotarAlTerminar(t, ex));   // 💥 un estado que explota al terminar (Armadura arcana)
       if(typeof ac !== 'undefined' && ac && !ac.host.hidden) acDibujar();
@@ -1056,6 +1058,30 @@ async function turnoDeToken(tokenId, clave, inicio){
     toast(`No se pudo ${inicio ? 'empezar' : 'terminar'} el turno de ${nombreDe(t)} — mirá la consola`);
     return [];
   }
+}
+/* 💧 Apurar con SP al empezar el turno de un creep (dueño, 2026-12-10, P456: «una vez por turno, un solo punto, en el momento del inicio del turno, en el
+   mismo menú donde se muestra la regeneración»). Solo el GM y solo si hay algo para apurar: el cartel «▶ Empieza el turno de X» con lo que pasó y un
+   botón por habilidad en espera («💧 Nombre: espera 2 → 1 · 2 SP»). Se elige una (CreepAcciones.apurarConSp, que lo marca para este turno) o «No apurar». */
+function creepApurarOfrecer(t, nombre, rep, lista, sp){
+  const vis = (rep || []).filter(x => !/^No2 recargados/.test(x));
+  let hecho = '';
+  const dibujar = () => AvisoCombate.mostrar({icono: '▶', titulo: `Empieza el turno de ${nombre}`,
+    pasos: [...(vis.length ? [{titulo: 'Lo que pasó al empezar', texto: vis.join(' · ')}] : []),
+      {titulo: `💧 ¿Apura una habilidad? (tiene ${fmt(sp)} SP)`, texto: hecho || 'Puede pagar el SP de una habilidad en espera para bajarle 1 turno. Una sola, una vez por turno; el SP no se recarga hasta Pasar de día.',
+        botones: hecho ? [] : lista.map(x => ({texto: `💧 ${x.nombre}: espera ${fmt(x.cd)} → ${fmt(x.cd - 1)} · ${fmt(x.costo)} SP`, sec: true, deshabilitado: !x.alcanza,
+          titulo: x.alcanza ? '' : `No le alcanza: tiene ${fmt(sp)} SP`, alClic: () => creepApurarElegir(t, x, m => { hecho = m; dibujar(); })}))}],
+    botones: hecho ? [{texto: 'Entendido', alClic: () => AvisoCombate.cerrar()}] : [{texto: 'No apurar', sec: true, alClic: () => AvisoCombate.cerrar()}]});
+  dibujar();
+}
+async function creepApurarElegir(t, x, listo){
+  let res = null;
+  try{
+    await modificarCreep(t.fichaId, crudo => { const sc = CreepCalculo.normalizar(crudo); res = CreepAcciones.cdMod(sc, x.id, 'sp'); return !res.error; });
+  }catch(err){ console.error('No se pudo apurar la habilidad:', err); res = {error: 'No se pudo apurar — mirá la consola'}; }
+  if(res && res.error){ toast(res.error); return; }
+  if(res && res.aviso && typeof historialReporteMantenimiento === 'function') historialReporteMantenimiento(`${nombreDe(t)} · empieza su turno`, [res.aviso]);
+  if(typeof ac !== 'undefined' && ac && !ac.host.hidden) acDibujar();
+  listo(res && res.aviso ? res.aviso : '✔ Listo');
 }
 /* Provocado (dueño, 2026-10-08): el efecto es a mano, pero al empezar el turno de alguien provocado, a quien lo maneja le aparece el anuncio
    «Estás Provocado» con qué significa y «Aceptar»; al resto, en la Crónica. Una vez por turno (el aviso se arma al empezar). */

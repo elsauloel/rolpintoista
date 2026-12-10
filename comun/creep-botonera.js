@@ -47,8 +47,6 @@ const CreepBotonera = (() => {
     <span class="cd-val${v > 0 ? ' activo' : ''}">CD ${fmt(v)}</span>
     <button type="button" data-cdmod="${ref}:1" title="Un turno más de cooldown">+</button>
     ${v > 0 ? `<button type="button" data-cdmod="${ref}:reset" title="Resetear el cooldown (queda listo para usarse)">↺</button>` : ''}
-    ${v > 0 && !C().modoSP(sc) ? (() => { const costo = C().costoSpHab(sc, h), sp = C().spActual(sc);   // 💧 apurar con SP (P456, 2026-12-10)
-      return `<button type="button" data-cdmod="${ref}:sp" class="cd-sp${sp < costo ? ' sin' : ''}" title="Apurar con SP: paga ${fmt(costo)} SP y le baja 1 turno de espera (tiene ${fmt(sp)} SP; con cooldown el SP no se recarga por turno)">💧 −1 · ${fmt(costo)} SP</button>`; })() : ''}
   </span>`;
   }
 

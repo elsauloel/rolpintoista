@@ -639,12 +639,24 @@ const CreepAcciones = (() => {
   // 💧 Apurar con SP (dueño, 2026-12-10, P456: «que pueda pagar el costo en SP de la habilidad para bajarle en 1 el valor del CD… que los creeps no
   // regeneren SP»): un creep con turnos de espera paga el SP de la habilidad (el «N SP» de su costo, `costoSpHab`) y le baja 1 turno de espera. Su SP es
   // el de siempre (Especial × 3 + equipo) y con cooldowns no se recarga por turno (solo al descansar, Pasar de día): así el Especial cuenta.
+  // ▶ Una vez por turno, al empezarlo (dueño, 2026-12-10: «que eso se pueda hacer una vez por turno, un solo punto, en el momento del inicio del turno,
+  // en el mismo menú donde se muestra la regeneración»): lo ofrece el cartel «▶ Empieza el turno de…» del GM (vtt-hexgrid/js/04, creepApurarOfrecer).
+  // La marca `apuroClave` = la clave del inicio de turno en que se usó; sin inicio de turno (fuera del orden) no se puede.
+  function apurables(sc){
+    if(!sc || C().modoSP(sc) || !sc.inicioTurnoClave || sc.apuroClave === sc.inicioTurnoClave) return [];
+    const sp = C().spActual(sc);
+    return (sc.habilidades || []).filter(h => h && num(h.cdActual) > 0).map(h => { const costo = C().costoSpHab(sc, h);
+      return {id: h.id, nombre: h.nombre, cd: num(h.cdActual), costo, alcanza: sp >= costo}; }).filter(x => x.costo > 0);
+  }
   function apurarConSp(sc, h){
     if(C().modoSP(sc)) return {error: `${sc.nombre}: juega con SP, no tiene espera que apurar`};
     const cd = num(h.cdActual), costo = C().costoSpHab(sc, h), sp = C().spActual(sc);
     if(cd <= 0) return {error: `${h.nombre}: no está en espera`};
+    if(!sc.inicioTurnoClave) return {error: `${sc.nombre}: se apura solo al empezar su turno`};
+    if(sc.apuroClave === sc.inicioTurnoClave) return {error: `${sc.nombre}: ya apuró una habilidad este turno`};
     if(sp < costo) return {error: `${sc.nombre}: no le alcanza el SP para apurar ${h.nombre} (cuesta ${fmt(costo)}, tiene ${fmt(sp)})`};
     sc.sp = sp - costo;
+    sc.apuroClave = sc.inicioTurnoClave;
     h.cdActual = cd - 1;
     return {aviso: `💧 ${sc.nombre} paga ${fmt(costo)} SP: ${h.nombre} espera ${fmt(cd)} → ${fmt(h.cdActual)} (le quedan ${fmt(sc.sp)} SP)`, apuro: true};
   }
@@ -862,5 +874,5 @@ const CreepAcciones = (() => {
     tirada, usaUnaTirada, gastarUnaTirada, tiradaStat, esquivar, parry, fuerzaGolpe, bloqueo, dano, levantarse, tiradaSoltarse, aplicarSoltarse, pagarParry, pagarAtaque, tiradaAtaque, NOMBRE_ESPECIAL,
     costoAtaqueDe, devolverAtaque, faltanNitros, preguntaSinNitros, alertaSinNitros,
     FLAGS_ESTADO, habEtq, habEjecucion, ataqueDeHab, habTira, efectoDeHab, sobreSi, confirmarSilencio, preguntaVida, ejecutarHab, terminarHab, anuncioTrasDelatar, tiradaPrimeraHab, tiradaSegundaHab,
-    zonaDeHab, cdMod, apurarConSp, transfusionMax, transfusionDar, transfusionRecibir};
+    zonaDeHab, cdMod, apurarConSp, apurables, transfusionMax, transfusionDar, transfusionRecibir};
 })();

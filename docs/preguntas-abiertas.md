@@ -4664,3 +4664,8 @@ Ef.Esp y resistencias. Opciones propuestas (Claude recomienda la A):
   `CreepAcciones.apurarConSp` / `cdMod(…, 'sp')`); el SP del creep (Especial × 3 + equipo) ya no se recarga por turno con cooldowns, solo al Pasar de
   día (descansó); el SP se ve siempre en la cabecera. Los de **modo SP** (magos, supports) **sí** siguen recargando la mitad del Especial por turno
   (dueño: «en modo "sp" sí se regenera por turno»; y sobre el Pasar de día: «igual los creeps aparecen sólo en una pelea, no pasan de día»).
+- ✅ **Ajuste (dueño, 2026-12-10)**: «que eso se pueda hacer una vez por turno, un solo punto, en el momento del inicio del turno, en el mismo menú donde se
+  muestra la regeneración, la baja de CD de estados y eso». **Programado**: se sacó el botón «💧 −1» de las Acciones; al empezar el turno de un creep (en
+  el orden de turnos), si tiene SP y alguna habilidad en espera, al GM le sale el cartel «▶ Empieza el turno de X» con lo que pasó y un botón por
+  habilidad («💧 Nombre: espera 2 → 1 · N SP»); se elige una o «No apurar» (`CreepAcciones.apurables`, la marca `apuroClave` = la clave de ese inicio de
+  turno; vtt-hexgrid/js/04 `creepApurarOfrecer`). Fuera del orden de turnos no se puede.

@@ -20,7 +20,7 @@
   «Constitución 13 · Fuerza 8 · Agilidad 3 · Destreza 5 · Especial 4», nunca «(Con · Fue · Agi · Des · Esp): 13 · 8 · 3 · 5 · 4». Lo mismo con
   cualquier lista de valores: el nombre y el número juntos.
 - **Áreas por diámetro**: «diámetro 3 (7 casillas)», nunca «radio N» ni «flor de N». Las luces de varitas y bengalas: diámetro 3.
-- **Vocabulario**: «cooldown», no «espera». «SP» es siempre Special Power; «Esp/Especial» es el atributo (ex Inteligencia). La clase/rol se llama
+- **Vocabulario**: «cooldown», no «espera». «SP» es siempre Special Power; «Esp/Especial» es el atributo (ex Inteligencia): se escribe **Especial**, nunca «Espíritu» (dueño, 2026-12-10: «no sé en qué momento flasheaste espíritu en lugar de especial»). La clase/rol se llama
   **Asalto** (no «emboscador»); la de hechizos, **Mago** (él a veces dice «caster»). «Equipo/equipado» incluye las armas. La palabra «trampa», solo
   para lo que coloca una trampa real en el mapa. «Rol Pintoísta» = el sistema y el proyecto; «Piratas en el espacio» = la campaña vieja.
 - **Nombres de armas e ítems**: mitad clásico, mitad criollo/rioplatense o fantasía absurda; nada de palabras raras en Argentina (húsar,

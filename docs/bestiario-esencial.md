@@ -65,7 +65,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
 | 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | ✅ 14 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas, Duende ladrón) | 6 |
-| 2 | 🕳 Cuevas | 📝 abanico propuesto y revisión de los 7 viejos (2026-12-10) | Escorpión de cavernas, Luciérnaga de gas, Hongo de galería | ✅ esas tres |
+| 2 | 🕳 Cuevas | 📝 abanico propuesto y revisión de los 7 viejos (2026-12-10) | Escorpión de cavernas, Luciérnaga de gas, Hongo de galería, Cangrejo de cueva | ✅ esas cuatro |
 | 3 | ⛰ Montañas | — | — | — |
 | 4 | 🏛 Templos y ruinas | — | — | — |
 | 5 | ⚰ Cementerios y criptas | — | — | — |
@@ -106,7 +106,7 @@ no van al bestiario, quedan como están.
 | Rol | Bestia | Familia | Idea |
 |---|---|---|---|
 | Warrior | 🪱 Gusano de roca ♻ (era nivel 4) | gusano | sale de la roca embistiendo, perfora la armadura; Temblor que sienta a los de alrededor |
-| Warrior | 🦂 Escorpión de cueva ✦ | arácnido | agarra con las pinzas y clava el aguijón al que tiene agarrado (⚠ ya hay un escorpión de Rango en las cuevas: ver si se cambia por otra bestia) |
+| Warrior | 🦀 Cangrejo de cueva ✦ ✅ (en lugar del «Escorpión de cueva») | crustáceo | vara W3 Martillero (Fue −1, Des +1): Pinza (Tipo 10, Pajaritos 33 %), Abrazo crustáceo (agarra) y Pinzazo (+2 al daño y Demora) (✅ 2026-12-10) |
 | Tanque | 🪲 Escarabajo de cobre ♻ (era nivel 2) | insecto | caparazón que se cierra; embestida blindada que empuja |
 | Tanque | 🟢 Limo de cueva ✦ | limo | amorfo: absorbe golpes, el que le pega con un arma se la ensucia de ácido; se divide al recibir mucho daño |
 | Híbrido | 🕳 Topo excavador ♻ (era nivel 2) | mamífero | se hunde en la tierra y sale debajo del rival (el «bajo tierra» que ya existe en el mapa) |

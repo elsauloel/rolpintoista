@@ -1083,6 +1083,18 @@
     trofeo: {nombre: 'Sombrero de moho'},
     estrategia: 'Debuffer. No se mueve: desde lejos les sopla esporas en la cara para que fallen; al que se le acerca a pegarle le explotan esporas que lo ahogan y le sacan aire (a los suyos también). Su punto débil: el fuego, y que no puede escapar.'});
 
+  // 🦀 Cangrejo de cueva (2026-12-10): el segundo warrior de las cuevas, en lugar del «Escorpión de cueva» (ya estaba el de cavernas). La vara: el W3
+  // Martillero (sus 33 puntos, con un punto de Fuerza a Destreza —dueño: «bajar uno de fuerza y subirle uno de destreza»—; el Martillo → la pinza; el
+  // escudo, el chaleco y las botas → el caparazón). Abrazo crustáceo (Abrazo aplastante: dueño, «lo vamos a llamar abrazo crustáceo») y Pinzazo (Puño de roca).
+  bestia({linea: 'B-CUE-W3', zona: 'minas', nombre: 'Cangrejo de cueva', rol: 'warrior', rolTxt: 'melee', nivel: 1, atrib: [8, 9, 6, 8, 2],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Pinza', tipoDado: 10, peso: 1, efectosGolpe: [{nombre: 'Pajaritos', caras: 6, exitos: 2, dado: '', detalle: '33 % de dejar Pajaritos.'}],
+      detalle: 'Tipo 10 · 1 dado · Pajaritos 33 % (5–6 en d6)'},
+    armadura: {nombre: 'Caparazón de cueva', mods: [{stat: 'def', val: 5}, {stat: 'tipo1', val: 2}],
+      detalle: 'Defensa +5 · Res. crítico Tipo 4 +2 (sin Defensa especial: la magia le pega de lleno).'},
+    habilidades: [['Abrazo crustáceo', 'Abrazo aplastante'], ['Pinzazo', 'Puño de roca']],
+    trofeo: {nombre: 'Pinza de cangrejo'},
+    estrategia: 'Warrior. Agarra al que tiene más cerca y lo aprieta hasta que se suelte; con el pinzazo lo atonta y lo deja último en la ronda. Su punto débil: la magia (no tiene Defensa especial).'});
+
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;
 })();

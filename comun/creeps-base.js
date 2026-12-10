@@ -230,7 +230,7 @@
   // Nombre del trofeo de cada creep con arma natural (desde el 2026-10-26 el valor es lo que vale su equipo natural: CreepCalculo.trofeo).
   const TROFEOS = {
     'Rata de socavón': 'Dientes de rata de socavón', 'Luciérnaga de gas': 'Glándula de metano', 'Topo excavador': 'Garra de topo excavador',
-    'Escarabajo de cobre': 'Mandíbula de escarabajo de cobre', 'Araña de cavernas': 'Colmillo de araña de cavernas', 'Gusano de roca': 'Diente de gusano de roca',
+    'Escarabajo de cobre': 'Mandíbula de escarabajo de cobre', 'Araña de cavernas': 'Colmillo de araña de cavernas',
     'Devorador de vetas': 'Diente de diamante', 'Lobo gris': 'Colmillo de lobo gris', 'Jabalí colmilludo': 'Colmillo de jabalí', 'Sapo venenoso': 'Lengua de sapo venenoso',
     'Oso pardo furioso': 'Zarpa de oso pardo', 'Huargo alfa': 'Colmillo de huargo alfa', 'Hidra de zarzas': 'Cabeza espinosa de hidra', 'Cabra montés': 'Cuerno de cabra montés',
     'Águila de risco': 'Garra de águila de risco', 'Yeti joven': 'Garra helada de yeti', 'Arpía de tormenta': 'Garra eléctrica de arpía', 'Wyvern joven': 'Aguijón de wyvern',
@@ -361,10 +361,7 @@
     [zo('Picadura paralizante', 'Veneno: daño y Stun (sin No2) hasta su próximo turno si falla Res.Mt (a mano).', 3, 'H'), 5],
     'Teje redes en los techos de las cuevas.');
 
-  cr('minas', 4, 'Gusano de roca', 'brutal', 'bestia', 'Boca de piedra',
-    at('Embestida perforante', 'Ignora 2 de Defensa del objetivo (a mano).', 'M'),
-    [zo('Temblor', 'Sacude el suelo: daño en flor de diámetro 5 (19 casillas) y los golpeados quedan Sentados (a mano).', 3, 'H'), 5],
-    'Devora roca y todo lo que hay adentro.');
+  // 🪱 Gusano de roca: pasó al bestiario esencial (comun/creeps-esenciales.js, 2026-12-10; dueño: «reemplazando los que ya están por la versión actualizada»).
   cr('minas', 4, 'Zapador demente', 'rango', 'humano', 'Detonador',
     at('Granada', 'Granada de mano.', 'M'),
     [tr('Campo minado', 'Siembra 3 minas en casillas cercanas: cada una hace {T} a quien la pise.', 4, 'M'), 6],

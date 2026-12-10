@@ -100,7 +100,9 @@ const Biblioteca = (() => {
   function entradasBase(opts){
     const armar = (b, archivado) => ({id: `base-${b.poolId}`, nombre: b.nombre, etiquetas: b.etiquetas || [],
       descripcion: b.detalle || '', nivel: b.nivel !== undefined ? b.nivel : b.jobCosto, autorUid: '', autorNombre: '', datos: b.datos || b, base: true,
-      auditado: true, version: 1, reemplaza: '', pool: b.pool || (opts.pools && sinAuditarDeFabrica(b) ? 'referencia' : 'campaña'), ...(archivado ? {archivado: true} : {})});
+      auditado: true, version: 1, reemplaza: '', pool: b.pool || (opts.pools && sinAuditarDeFabrica(b) ? 'referencia' : 'campaña'), ...(archivado ? {archivado: true} : {}),
+      // 🔁 Sus otros nombres (las habilidades del bestiario, 2026-12-10): la misma, con otro nombre; se buscan y se agregan desde la genérica.
+      ...(b.variantes && b.variantes.length ? {variantes: b.variantes.map(v => ({id: `base-${v.poolId}`, nombre: v.nombre, datos: v.datos || v}))} : {})});
     return [...(opts.base || []).map(b => armar(b, false)), ...(opts.baseArchivo || []).map(b => armar(b, true))];
   }
 
@@ -453,7 +455,7 @@ const Biblioteca = (() => {
   const sinTildes = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   function buscable(e){
     const d = e.datos || {}, stats = typeof FiltroPasivas !== 'undefined' && FiltroPasivas.statsTexto ? FiltroPasivas.statsTexto(d) : '';
-    return sinTildes([e.nombre, e.descripcion, d.reglas, stats].join(' '));
+    return sinTildes([e.nombre, e.descripcion, d.reglas, stats, ...(e.variantes || []).map(v => v.nombre)].join(' '));
   }
   const ordena = st => !!(st.opts.filtro && st.opts.filtro.nivel);
   function filtrada(st){
@@ -478,6 +480,8 @@ const Biblioteca = (() => {
             ${!propuestas && !e.auditado ? '<span class="bib-sinaud" title="Lo subió alguien del grupo y todavía no lo revisó el dueño. Se puede usar igual.">🔶 sin auditar</span>' : ''}
             ${e.version > 1 ? `<span class="bib-ver" title="Veces que se corrigió">v${esc(e.version)}</span>` : ''}</div>
           <div class="tags">${st.opts.filtro && st.opts.filtro.rotular ? esc(st.opts.filtro.rotular(e)) : (e.etiquetas.map(t => esc(rotuloTag(t))).join(' · ') || 'sin etiquetas')}${(propuestas || !e.base) && e.autorNombre ? ` · de ${esc(e.autorNombre)}` : ''}${e.editorNombre ? ` · corregido por ${esc(e.editorNombre)}` : ''}</div>
+          ${e.variantes && e.variantes.length ? `<div class="tags bib-variantes" title="La misma habilidad, con otro nombre">🔁 También como: ${e.variantes.map((v, k) =>
+            `<button type="button" class="bib-chip" data-bibacc="agregar" data-id="${esc(e.id)}" data-var="${k}" title="Agregarla con este nombre">${esc(v.nombre)}</button>`).join(' ')}</div>` : ''}
           ${cuerpoDe(st, e)}
         </div>
         <div class="acc">
@@ -506,7 +510,8 @@ const Biblioteca = (() => {
         st.opts.alVer(structuredClone(ent.datos), ent);
       }else if(acc === 'agregar'){
         // meta: de dónde salió la copia, para el aviso de "hay una versión nueva" (la herramienta la guarda en bibOrigen).
-        st.opts.alElegir(structuredClone(ent.datos), {tipo: tipoAct, id: ent.id, version: ent.version || 1, reemplaza: ent.reemplaza || ''});
+        const vr = b.dataset.var !== undefined && ent.variantes ? ent.variantes[Number(b.dataset.var)] : null;   // 🔁 con otro de sus nombres
+        st.opts.alElegir(structuredClone(vr ? vr.datos : ent.datos), {tipo: tipoAct, id: vr ? vr.id : ent.id, version: ent.version || 1, reemplaza: ent.reemplaza || ''});
         document.getElementById('scrim-biblioteca').classList.remove('open');
       }else if(acc === 'rechazar'){
         if(!(await Confirmar.preguntar(`¿Rechazar la propuesta "${ent.nombre}"? Se borra.`, {titulo: 'Rechazar propuesta', si: 'Rechazar', peligro: true}))) return;

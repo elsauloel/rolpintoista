@@ -581,7 +581,28 @@ const CreepEditor = (() => {
      alVer(datos, ent)?}. */
   // 📦 (2026-10-26) Lo de fábrica: el catálogo (las auditadas) y el archivo; lo subido antes del 2026-10-26 (y la colección vieja) también va al archivo.
   const ARCHIVO_HASTA = new Date(2026, 9, 26).getTime();
-  const catalogoHabs = () => typeof HABILIDADES_CREEP_CATALOGO !== 'undefined' ? HABILIDADES_CREEP_CATALOGO : (typeof HABILIDADES_CREEP_BASE !== 'undefined' ? HABILIDADES_CREEP_BASE : []);
+  const catalogoHabsCrudo = () => typeof HABILIDADES_CREEP_CATALOGO !== 'undefined' ? HABILIDADES_CREEP_CATALOGO : (typeof HABILIDADES_CREEP_BASE !== 'undefined' ? HABILIDADES_CREEP_BASE : []);
+  // 🔁 Una sola vez cada habilidad, con sus otros nombres (dueño, 2026-12-10: «si hay un skill que es el mismo pero con otro nombre, no lo cargaría
+  // varias veces sino que pondría en el buscador de skills el skill con su nombre más genérico y que de alguna manera te muestre sus variantes de
+  // nombre»). Las del bestiario (`nombreOriginal`, comun/skills-creep-base.js → BV) van adentro de la genérica, en `variantes`: el buscador las
+  // encuentra por cualquiera de sus nombres y se puede agregar con el nombre que se quiera. La genérica suma sus etiquetas (raza, arma natural,
+  // «bestiario»), así los filtros la siguen encontrando.
+  function catalogoHabs(){
+    const lista = catalogoHabsCrudo();
+    const orig = new Map(), salida = [];
+    lista.forEach(e => { const o = e.datos && e.datos.sp && e.datos.sp.nombreOriginal; if(!o) orig.set(e.nombre, null); });
+    lista.forEach(e => {
+      const o = e.datos && e.datos.sp && e.datos.sp.nombreOriginal;
+      if(o && orig.has(o)){ const v = orig.get(o) || []; v.push(e); orig.set(o, v); }
+    });
+    lista.forEach(e => {
+      const o = e.datos && e.datos.sp && e.datos.sp.nombreOriginal;
+      if(o && orig.has(o)) return;
+      const v = orig.get(e.nombre);
+      salida.push(v && v.length ? {...e, etiquetas: [...new Set([...(e.etiquetas || []), ...v.flatMap(x => x.etiquetas || [])])], variantes: v} : e);
+    });
+    return salida;
+  }
   const archivoHabs = () => typeof HABILIDADES_CREEP_ARCHIVO !== 'undefined' ? HABILIDADES_CREEP_ARCHIVO : [];
   const subidaArchivada = e => !!(e.legado || (num(e.fecha) > 0 && num(e.fecha) < ARCHIVO_HASTA));
   function elegirDeBiblioteca(sc, op = {}){
@@ -892,5 +913,5 @@ const CreepEditor = (() => {
 
   return {MODOS_HAB_CREEP, PASOS_HAB_CREEP, HC_STATS_SECUNDARIOS, statLabel, opcionesStat, opcionesEstadosHtml, crear,
     textoEstadoAgregado, crearEstado,
-    LEGADO_HABS, paraDeDatos, PARA_TXT, habDeBiblioteca, avisoJugador, metaHab, HABS_CREEP_GRUPOS, subirHab, ponerHab, elegirDeBiblioteca};
+    LEGADO_HABS, paraDeDatos, PARA_TXT, habDeBiblioteca, avisoJugador, metaHab, HABS_CREEP_GRUPOS, subirHab, ponerHab, elegirDeBiblioteca, catalogoHabs};
 })();

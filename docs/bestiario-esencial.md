@@ -40,6 +40,11 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
   Coletazo, Mordisco feroz…) lo conserva.
 - **Nada «una vez por combate»** en las bestias: si es fuerte, cooldown alto (dueño, la Fotosíntesis voraz: «a lo sumo que tenga un cooldown alto»).
 - **Rasgos de familia**: lo que vuela lleva la pasiva **Vuela**; las plantas y los bichos que corresponda, **Débil al fuego**.
+- **Una habilidad, un solo renglón en el buscador** (dueño, 2026-12-10: «si hay un skill que es el mismo pero con otro nombre, no lo cargaría varias
+  veces sino que pondría en el buscador de skills el skill con su nombre más genérico y que de alguna manera te muestre sus variantes de nombre»): las
+  versiones de bestia (Colmillazo = Pegar fuerte…) no aparecen sueltas en la biblioteca de habilidades: van dentro de la genérica, en «🔁 También como:»
+  (cada nombre es un botón que la agrega con ese nombre), y el buscador la encuentra por cualquiera de sus nombres (`CreepEditor.catalogoHabs`,
+  `comun/biblioteca.js`).
 - **Al proponerla al dueño**: cada atributo con su número al lado («Constitución 6 · Fuerza 5 · …»), nunca nombres por un lado y números por otro;
   y los nombres del juego tal cual (Defensa especial, no inventar otros).
 
@@ -131,7 +136,9 @@ Ideas que quedan anotadas por si van: la **oscuridad** de la cueva (poca vista s
 
 ---
 
-#### 🪱 Gusano de roca — Warrior (vara: W1 Hachero)
+#### 🪱 Gusano de roca — Warrior (vara: W1 Hachero) (✅ programado, 2026-12-10: reemplaza al de nivel 4 de las minas; dueño: «iría viendo uno a uno, revisando completos, y reemplazando los que ya están por la versión actualizada y ya cargándolos en el bestiario auditado con sus filtros pertinentes»)
+
+Cómo quedó: `bestia({linea: 'B-CUE-W1', zona: 'minas', …})` (zona «minas» = el filtro Escenario de siempre; etiquetas esencial · bestiario · minas · melee · nivel 1 · bestia). El viejo se sacó de `creeps-base.js`. El Temblor salió sin Derribar (si se quiere, se le suma).
 
 **Hoy**: nivel 4. Embestida perforante (ignora 2 de Defensa, a mano). Temblor (flor de 19 casillas que sienta, a mano).
 

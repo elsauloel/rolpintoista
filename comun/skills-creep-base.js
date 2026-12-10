@@ -1969,6 +1969,11 @@
   BV('Polvo de hada', 'Bomba de humo', ['humanoide'], [], sp => {
     sp.detalle = sp.detalle.replace('Revienta una bomba de humo a sus pies', 'Sacude una nube de polvo de hada a sus pies');
   });
+  // 🕳 Cuevas (2026-12-10)
+  BV('Mordisco de roca', 'Romper armadura', ['bestia'], ['colmillos y mandíbulas'], sp => {   // 🪱 Gusano de roca
+    sp.detalle = sp.detalle.replace('Un golpe a las juntas', 'Muerde las juntas con su boca de piedra'); });
+  BV('Temblor', 'Barrido', ['bestia'], ['cuerpo entero'], sp => {   // 🪱 Gusano de roca (el Temblor viejo, a mano, se fue con el creep viejo de nivel 4)
+    sp.detalle = sp.detalle.replace('Gira con su arma y le pega', 'Sacude el suelo con todo el cuerpo y le pega'); });
   window.HABS_CREEP_SINTESIS = SINTESIS;
   window.HABILIDADES_CREEP_BASE = lista;
   window.HABILIDADES_CREEP_CATALOGO = lista.filter(e => !e.archivada);

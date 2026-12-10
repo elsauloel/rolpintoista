@@ -824,9 +824,10 @@
 - [x] ✅ (pegadas por el dueño el 2026-12-06; probado: el GM ve el amago del jugador) **📌 Pegar las reglas de Firestore (2026-12-06, `freno` en los tokens)**: el 💢 amago de la caminata (vtt js/157) para todas las pantallas. Sin pegarlas, el movimiento se guarda igual y el amago lo ve solo quien mueve. Después: mover un token que frene un ataque de oportunidad y mirarlo desde otra pantalla (amaga, vuelve y tiembla).
 - [ ] **🍄💥 Probar los hongos que tiran esporas al ser golpeados y la explosión de los gases** (dueño, 2026-12-10: «está para testear en la compu»):
   - el **Hongo de esporas** (bosque, ya cargado): pegarle con un golpe físico y ver la onda de las Esporas de confusión sobre los rivales pegados;
-  - el **Hongo de galería** (cuevas, propuesto, todavía sin programar): su pasiva «Esporas que asfixian» (cada golpe físico, flor de diámetro 5,
-    su PdG.Esp contra la Res.Esp de cada rival: 1d6 y pierde 1 No2 + la diferencia). Quedan por decidir: ¿cada golpe o una vez por turno?, ¿solo
-    rivales?, ¿daño tóxico o siniestro, con Veneno?;
+  - el **Hongo de galería** (cuevas, propuesto, todavía sin programar): su pasiva «Esporas que asfixian». Dueño, 2026-12-10: «una flor de
+    diámetro 5 es muy amplio. Vamos a hacerlo solo alrededor. A rivales y a aliados. Y el daño es tóxico»; «reduce un nitro más un nitro por cada
+    5 puntos de diferencia». Queda: cada golpe físico, los pegados (rivales y aliados), su PdG.Esp contra la Res.Esp de cada uno: 1d6 tóxico y
+    pierde 1 No2 + 1 por cada 5 de diferencia;
   - la **explosión de los gases** (P459, `vtt-hexgrid/js/162-gas-explota.js`): una nube de gas (Pedos Tóxicos, Nube tóxica, Nube de metano…) que
     toca un fuego explota, 2d6 de fuego a todos los de adentro (también a quien la creó). Probado en el clon el 2026-12-10 con los Pedos de Larry
     (video mandado): ver cómo queda en la partida, si la animación (la misma de las trampas) alcanza o se quiere una propia.

@@ -1008,8 +1008,12 @@
   // 🕳 Topo excavador (2026-12-10): el de las minas de nivel 2, rehecho. La vara: el H2 Saltador (sus 33 puntos; el Hacha de vikingo → las garras, con
   // Sangrado en vez de Rompe armadura, como el Jabalí; la rodela, el chaleco y las botas → el pelaje). El Salto → Excavar (las dos sirven para entrar y
   // salir; la de bajo tierra que ya existe en el mapa), con su nombre; Pegar fuerte → el Zarpazo del pool (ya es de bestia).
+  // (dueño, 2026-12-10: «puede que esté un poco fuerte… le quitaría el +d6 y además le pondría CD3»): sin el +1d6 al salir y con cooldown 3.
   const excavarConGarras = h => {
-    const g = t => String(t || '').replace(/sale apuñalando/g, 'sale con un zarpazo').replace(/apuñala/g, 'le da un zarpazo');
+    h.cd = 3;
+    if(h.duelo && h.duelo.arma) delete h.duelo.arma.dadoExtra;
+    const g = t => String(t || '').replace(/sale apuñalando/g, 'sale con un zarpazo').replace(/apuñala/g, 'le da un zarpazo')
+      .replace(/, \+1d6 al daño y/g, ' y').replace(/, \+1d6 y/g, ' y').replace(/\+1d6,? ?/g, '').replace(/cooldown 2/g, 'cooldown 3');
     h.detalle = g(h.detalle); if(h.ataqueTxt) h.ataqueTxt = g(h.ataqueTxt); if(h.reglas) h.reglas = Array.isArray(h.reglas) ? h.reglas.map(g) : g(h.reglas);
     return h;
   };

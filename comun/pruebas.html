@@ -138,7 +138,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261210topo"></script>
 <script src="skills-creep-base.js?v=20261210escarabajo"></script>
-<script src="creeps-esenciales.js?v=20261210topo"></script>
+<script src="creeps-esenciales.js?v=20261210topo2"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
 <script src="editar-item.js"></script>
@@ -10506,8 +10506,8 @@ prueba('🕳 Bestiario esencial (2026-12-10): el Topo excavador — reemplaza al
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Topo excavador'), c = todos[0], d = c.datos, ex = d.habilidades.find(h => h.nombre === 'Excavar') || {};
   igual([todos.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax,
     [d.equipo[0].tipoDado, d.equipo[0].danoFijo, (d.equipo[0].efectosGolpe || []).map(e => e.nombre + ' ' + e.exitos + '/' + e.caras).join()].join(':'),
-    d.habilidades.map(x => x.nombre).join(), !!ex.excavar, /zarpazo/.test(ex.detalle || '') && !/apuñal/.test(ex.detalle || ''), CreepCalculo.defensaEfectiva(d), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
-    [1, 'esencial,bestiario,minas,melee,nivel 1,bestia', '9,9,5,8,2', 45, '8:1:Sangrado 3/6', 'Excavar,Zarpazo', true, true, 4, 'Garra de topo', 0]);
+    d.habilidades.map(x => x.nombre).join(), !!ex.excavar, /zarpazo/.test(ex.detalle || '') && !/apuñal|1d6/.test((ex.detalle || '') + (ex.ataqueTxt || '') + (ex.reglas || '')) && /cooldown 3/.test(ex.detalle || ''), [ex.cd, (ex.duelo && ex.duelo.arma || {}).dadoExtra || ''].join(), CreepCalculo.defensaEfectiva(d), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
+    [1, 'esencial,bestiario,minas,melee,nivel 1,bestia', '9,9,5,8,2', 45, '8:1:Sangrado 3/6', 'Excavar,Zarpazo', true, true, '3,', 4, 'Garra de topo', 0]);
 });
 prueba('💧 Apurar con SP (2026-12-10, P456, dueño: «que pueda pagar el costo en SP de la habilidad para bajarle en 1 el valor del CD… que los creeps no regeneren SP»)', () => {
   const sc = CreepCalculo.normalizar(structuredClone(CREEPS_BASE.find(c => c.nombre === 'Gusano de roca').datos));

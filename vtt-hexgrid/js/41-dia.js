@@ -104,7 +104,7 @@ async function diaRevisar(antes){
           await modificarCreep(creepId, s => {
             if(yaEsta(s)) return false;
             if(!manual) s.estados = (s.estados || []).filter(e => !diaTermina(e));
-            if(!manual && s.modoSP) s.sp = CreepCalculo.spMax(s);   // 💧 descansó: SP lleno
+            if(!manual) s.sp = CreepCalculo.spMax(s);   // (también con cooldown: su SP para apurar, P456, 2026-12-10)   // 💧 descansó: SP lleno
             s.diaAplicado = dia;
             return true;
           });

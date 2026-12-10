@@ -636,9 +636,22 @@ const CreepAcciones = (() => {
     return {tirada: null, zona: Combatiente.zonaDeHab(h, c, {fichaId: sc.id, tipo: 'creep', tiraValor: Number.isFinite(v) ? v : undefined})};
   }
   // Cooldown a mano (− / + / ↺).
+  // 💧 Apurar con SP (dueño, 2026-12-10, P456: «que pueda pagar el costo en SP de la habilidad para bajarle en 1 el valor del CD… que los creeps no
+  // regeneren SP»): un creep con turnos de espera paga el SP de la habilidad (el «N SP» de su costo, `costoSpHab`) y le baja 1 turno de espera. Su SP es
+  // el de siempre (Especial × 3 + equipo) y con cooldowns no se recarga por turno (solo al descansar, Pasar de día): así el Especial cuenta.
+  function apurarConSp(sc, h){
+    if(C().modoSP(sc)) return {error: `${sc.nombre}: juega con SP, no tiene espera que apurar`};
+    const cd = num(h.cdActual), costo = C().costoSpHab(sc, h), sp = C().spActual(sc);
+    if(cd <= 0) return {error: `${h.nombre}: no está en espera`};
+    if(sp < costo) return {error: `${sc.nombre}: no le alcanza el SP para apurar ${h.nombre} (cuesta ${fmt(costo)}, tiene ${fmt(sp)})`};
+    sc.sp = sp - costo;
+    h.cdActual = cd - 1;
+    return {aviso: `💧 ${sc.nombre} paga ${fmt(costo)} SP: ${h.nombre} espera ${fmt(cd)} → ${fmt(h.cdActual)} (le quedan ${fmt(sc.sp)} SP)`, apuro: true};
+  }
   function cdMod(sc, habId, accion){
     const h = (sc.habilidades || []).find(x => x.id === habId);
     if(!h) return {error: 'No encontré esa habilidad'};
+    if(accion === 'sp') return apurarConSp(sc, h);
     h.cdActual = accion === 'reset' ? 0 : Math.max(0, Math.min(99, num(h.cdActual) + num(accion)));
     return {aviso: ''};
   }
@@ -849,5 +862,5 @@ const CreepAcciones = (() => {
     tirada, usaUnaTirada, gastarUnaTirada, tiradaStat, esquivar, parry, fuerzaGolpe, bloqueo, dano, levantarse, tiradaSoltarse, aplicarSoltarse, pagarParry, pagarAtaque, tiradaAtaque, NOMBRE_ESPECIAL,
     costoAtaqueDe, devolverAtaque, faltanNitros, preguntaSinNitros, alertaSinNitros,
     FLAGS_ESTADO, habEtq, habEjecucion, ataqueDeHab, habTira, efectoDeHab, sobreSi, confirmarSilencio, preguntaVida, ejecutarHab, terminarHab, anuncioTrasDelatar, tiradaPrimeraHab, tiradaSegundaHab,
-    zonaDeHab, cdMod, transfusionMax, transfusionDar, transfusionRecibir};
+    zonaDeHab, cdMod, apurarConSp, transfusionMax, transfusionDar, transfusionRecibir};
 })();

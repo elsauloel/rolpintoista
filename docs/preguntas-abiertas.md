@@ -4650,7 +4650,7 @@ siempre, los controles y lo que se acumula, con chance):
 - **Sigue abierto:** la armadura natural (qué bonos y cuántos puntos; ¿suma otro punto?) y el reparto de atributos de la Transformación (36). Antes: uno solo o varios (1 punto cada uno); si la Transformación también suma el punto (10 → 11), el bono y el
   reparto de atributos (36).
 
-## P456 · ¿Qué papel juega el Especial en los creeps que usan cooldown? (2026-12-10, abierta)
+## P456 · ¿Qué papel juega el Especial en los creeps que usan cooldown? (2026-12-10) ✅
 
 Dueño: «el CD es para no usar SP, pero un poco inhabilita el efecto del stat especial en creeps… ¿habrá alguna forma de que el stat especial juegue
 algún rol en los cooldowns de los creeps?». Hoy un creep con turnos de espera no usa su SP (Especial × 3) para nada: el Especial solo le da PdG.Esp,
@@ -4659,3 +4659,8 @@ Ef.Esp y resistencias. Opciones propuestas (Claude recomienda la A):
   la espera arranca de nuevo. El SP es el de siempre (Especial × 3, recupera la mitad del Especial por turno). Más Especial = más veces que se saltea la espera.
 - **B. El Especial acorta la espera**: con Especial alto, −1 a todos sus cooldowns (mínimo 1).
 - **C. Tirada en el Mantenimiento**: tira su Especial contra un número; si gana, una habilidad baja 1 turno más de espera.
+- ✅ **Decidido (dueño, 2026-12-10)**: la A, así: «que pueda pagar el costo en SP de la habilidad para bajarle en 1 el valor del CD. También le sumaría
+  que los creeps no regeneren SP». **Programado**: botón «💧 −1 · N SP» al lado del CD de cada habilidad en espera (Acciones del mapa y GM Tools;
+  `CreepAcciones.apurarConSp` / `cdMod(…, 'sp')`); el SP del creep (Especial × 3 + equipo) ya no se recarga por turno con cooldowns, solo al Pasar de
+  día (descansó); el SP se ve siempre en la cabecera. Queda por confirmar: ¿los creeps en modo SP (magos, supports) siguen recargando la mitad del
+  Especial por turno, o tampoco?

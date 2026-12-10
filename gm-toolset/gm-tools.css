@@ -840,3 +840,5 @@ input[type=file]{display:none}
 .btn.mapa-tab-viendo{box-shadow:0 0 0 2px #e0b84a}
 .mapa-fila{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .mapa-estado{font-size:11.5px;color:var(--paper);white-space:nowrap}
+.cd-ctl button.cd-sp{color:#8EC5F0;min-width:auto}   /* 💧 apurar con SP (P456, 2026-12-10) */
+.cd-ctl button.cd-sp.sin{opacity:.5}

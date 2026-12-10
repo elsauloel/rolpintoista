@@ -5,7 +5,7 @@
    salen de la parte privada del creep que el mapa ya escucha (creepsPriv). Por ahora solo dibuja: cada botón se lo pide a GM
    Tools en el marco (mensaje 'acciones-delegar'), que lo toca como siempre; lo que abra (el menú de ataque, Ver, un cartel) sale
    encima, en la capa de siempre. Sin 🔍 todavía (la de los creeps vive en GM Tools: 4c). */
-const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=20261204humanos', '../comun/creep-botonera.js?v=20261127unico2', '../comun/creep-acciones.js?v=20261209seq', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=20261202contra2'];
+const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=20261204humanos', '../comun/creep-botonera.js?v=20261210apurar', '../comun/creep-acciones.js?v=20261210apurar', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=20261202contra2'];
 var ac = null;          // {creepId, host, raiz}
 var acCss = '';
 var acCargando = null;
@@ -15,7 +15,7 @@ function acCargarPiezas(){
       const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = BN_FUENTES; l.dataset.bnFuentes = '1'; document.head.appendChild(l);
     }
     acCargando = cargarPiezas(AC_PIEZAS)
-      .then(() => fetch('../gm-toolset/gm-tools.css?v=20261203escapo').then(r => r.text()))
+      .then(() => fetch('../gm-toolset/gm-tools.css?v=20261210apurar').then(r => r.text()))
       .then(css => { acCss = css.replace(/:root\b/g, ':host'); })
       .catch(err => { acCargando = null; throw err; });
   }
@@ -293,7 +293,7 @@ function acAccionAca(b){
   }
   if(d.cdmod){
     const [, habId, accion] = d.cdmod.split(':');
-    acCambiar(c => CreepAcciones.cdMod(c, habId, accion));
+    acCambiar(c => CreepAcciones.cdMod(c, habId, accion)).then(r => { if(r && r.apuro && r.aviso) toast(r.aviso); });   // 💧 apurar con SP (P456)
     return true;
   }
   if(d.bloqueocreep){

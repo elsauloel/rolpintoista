@@ -470,7 +470,8 @@ document.addEventListener('click', async e => {
     const sc = S.creeps.find(s => s.id === scId);
     const h = sc && sc.habilidades.find(x => x.id === habId);
     if(!sc || !h) return;
-    CreepAcciones.cdMod(sc, habId, accion);   // comun/creep-acciones.js
+    const r = CreepAcciones.cdMod(sc, habId, accion);   // comun/creep-acciones.js
+    if(r && r.error) toast(r.error); else if(r && r.apuro) toast(r.aviso);   // 💧 apurar con SP (P456)
     renderAll();
     return;
   }

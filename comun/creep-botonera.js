@@ -47,6 +47,8 @@ const CreepBotonera = (() => {
     <span class="cd-val${v > 0 ? ' activo' : ''}">CD ${fmt(v)}</span>
     <button type="button" data-cdmod="${ref}:1" title="Un turno más de cooldown">+</button>
     ${v > 0 ? `<button type="button" data-cdmod="${ref}:reset" title="Resetear el cooldown (queda listo para usarse)">↺</button>` : ''}
+    ${v > 0 && !C().modoSP(sc) ? (() => { const costo = C().costoSpHab(sc, h), sp = C().spActual(sc);   // 💧 apurar con SP (P456, 2026-12-10)
+      return `<button type="button" data-cdmod="${ref}:sp" class="cd-sp${sp < costo ? ' sin' : ''}" title="Apurar con SP: paga ${fmt(costo)} SP y le baja 1 turno de espera (tiene ${fmt(sp)} SP; con cooldown el SP no se recarga por turno)">💧 −1 · ${fmt(costo)} SP</button>`; })() : ''}
   </span>`;
   }
 
@@ -204,11 +206,11 @@ const CreepBotonera = (() => {
     </div>
     <div class="botonera-caja">
       <div class="acciones-grupo-label" style="margin-top:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap">Habilidades
-        <button type="button" class="btn chico" data-modosp="${esc(sc.id)}" title="Probar sus habilidades pagando con SP (sin cooldown) o con cooldown, como siempre">${C().modoSP(sc) ? `💧 Con SP · ${fmt(C().spActual(sc))}/${fmt(C().spMax(sc))} (recarga ${fmt(C().spRegen(sc))})` : '⏱ Con cooldown'} ⇄</button></div>
+        <button type="button" class="btn chico" data-modosp="${esc(sc.id)}" title="Probar sus habilidades pagando con SP (sin cooldown) o con cooldown, como siempre">${C().modoSP(sc) ? `💧 Con SP · ${fmt(C().spActual(sc))}/${fmt(C().spMax(sc))} (recarga ${fmt(C().spRegen(sc))})` : `⏱ Con cooldown · SP ${fmt(C().spActual(sc))}/${fmt(C().spMax(sc))} (sin recarga)`} ⇄</button></div>
       <div class="botonera-list-grid">${filasHab.map(filaHab).join('')}</div>
     </div>
     ${cinturonHtml(sc, o)}${at ? `<style>${Atajos.CSS}</style>` : ''}`;
-    return {titulo: sc.nombre, badge: `No2 ${fmt(num(sc.nitros))}/${fmt(nitrosMax(sc))}${C().modoSP(sc) ? ` · SP ${fmt(C().spActual(sc))}/${fmt(C().spMax(sc))}` : ''}`, html: cuerpo + Combatiente.FLASH_CSS};
+    return {titulo: sc.nombre, badge: `No2 ${fmt(num(sc.nitros))}/${fmt(nitrosMax(sc))} · SP ${fmt(C().spActual(sc))}/${fmt(C().spMax(sc))}`, html: cuerpo + Combatiente.FLASH_CSS};
   }
 
   /* El cinturón del creep (2026-10-04): 1 ranura = 1 unidad, base 5; usar uno cuesta 1 No2. opts.consumibles = [{id, nombre, tier}] del

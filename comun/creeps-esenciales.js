@@ -994,6 +994,17 @@
     trofeo: {nombre: 'Diente de piedra'},
     estrategia: 'Warrior. Lento pero durísimo: se mete en el medio, rompe armaduras y sacude el suelo contra todos los que tiene al lado. Su punto débil: la magia y que lo esquiven.'});
 
+  // 🪲 Escarabajo de cobre (2026-12-10): el de las minas de nivel 2, rehecho. La vara: el T1 Escudero (sus 33 puntos; el Hacha de piedra → las mandíbulas;
+  // el escudo, el peto y la cofia → el caparazón; el Bloqueo del escudo, como en el Oso, pasa a Res. crítico: sin arma de verdad no hay Parry ni Bloqueo).
+  bestia({linea: 'B-CUE-T1', zona: 'minas', nombre: 'Escarabajo de cobre', rol: 'tanque', rolTxt: 'tanque', nivel: 1, atrib: [12, 6, 4, 7, 4],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Mandíbulas de cobre', tipoDado: 8, peso: 1, fijo: 1, efectosGolpe: [{nombre: 'Rompe armadura', caras: 3, exitos: 1, dado: '', detalle: '33 % de dejar 1 stack de Armadura rota.'}],
+      detalle: 'Tipo 8 · 1 dado + 1 · Rompe armadura 33 %'},
+    armadura: {nombre: 'Caparazón de cobre', mods: [{stat: 'def', val: 5}, {stat: 'armadmg', val: 2}, {stat: 'tipo1', val: 2}],
+      detalle: 'Defensa +5 · Defensa especial +2 · Res. crítico Tipo 4 +2.'},
+    pasivas: ['Cuero duro'], habilidades: ['Chasquido de mandíbulas', 'Cerrar el caparazón'],
+    trofeo: {nombre: 'Placa de cobre'},
+    estrategia: 'Tanque. Chasquea las mandíbulas para que le peguen a él, se encierra en el caparazón y aguanta mientras los demás pasan. Su punto débil: la magia y que lo ignoren.'});
+
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;
 })();

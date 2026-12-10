@@ -152,7 +152,9 @@ Cómo quedó: `bestia({linea: 'B-CUE-W1', zona: 'minas', …})` (zona «minas» 
 - Trofeo: **Diente de piedra**.
 - Estrategia: «Warrior. Lento pero durísimo: se mete en el medio y rompe armaduras. Su punto débil: la magia y que lo esquiven.»
 
-#### 🪲 Escarabajo de cobre — Tanque (vara: T1 Escudero)
+#### 🪲 Escarabajo de cobre — Tanque (vara: T1 Escudero) (✅ programado, 2026-12-10: reemplaza al de nivel 2 de las minas)
+
+Cómo quedó: como el Oso, el Bloqueo del escudo pasó a Res. crítico (sin arma de verdad no hay Parry ni Bloqueo): Mandíbulas de cobre Tipo 8, 1 dado + 1, Rompe armadura 33 %; Caparazón de cobre Defensa +5 · Defensa especial +2 · Res. crítico Tipo 4 +2; pasiva Cuero duro (en lugar del consumible, como el Jabalí y el Oso).
 
 **Hoy**: nivel 2. Caparazón (+3 Defensa). Embestida blindada (empuja 1, a mano).
 

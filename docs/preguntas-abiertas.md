@@ -4662,5 +4662,5 @@ Ef.Esp y resistencias. Opciones propuestas (Claude recomienda la A):
 - ✅ **Decidido (dueño, 2026-12-10)**: la A, así: «que pueda pagar el costo en SP de la habilidad para bajarle en 1 el valor del CD. También le sumaría
   que los creeps no regeneren SP». **Programado**: botón «💧 −1 · N SP» al lado del CD de cada habilidad en espera (Acciones del mapa y GM Tools;
   `CreepAcciones.apurarConSp` / `cdMod(…, 'sp')`); el SP del creep (Especial × 3 + equipo) ya no se recarga por turno con cooldowns, solo al Pasar de
-  día (descansó); el SP se ve siempre en la cabecera. Queda por confirmar: ¿los creeps en modo SP (magos, supports) siguen recargando la mitad del
-  Especial por turno, o tampoco?
+  día (descansó); el SP se ve siempre en la cabecera. Los de **modo SP** (magos, supports) **sí** siguen recargando la mitad del Especial por turno
+  (dueño: «en modo "sp" sí se regenera por turno»; y sobre el Pasar de día: «igual los creeps aparecen sólo en una pelea, no pasan de día»).

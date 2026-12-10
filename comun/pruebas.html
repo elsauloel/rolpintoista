@@ -136,9 +136,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
-<script src="creeps-base.js?v=20261210gusano"></script>
-<script src="skills-creep-base.js?v=20261210temblor"></script>
-<script src="creeps-esenciales.js?v=20261210gusano"></script>
+<script src="creeps-base.js?v=20261210escarabajo"></script>
+<script src="skills-creep-base.js?v=20261210escarabajo"></script>
+<script src="creeps-esenciales.js?v=20261210escarabajo"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
 <script src="editar-item.js"></script>
@@ -4931,7 +4931,7 @@ prueba('🎲 Creep al azar (Summoner, 2026-12-07): sale uno de nivel 1 de la bol
   S.nitros = 10; S.spGastado = 0; S.efectos = []; S.invocaciones = [];
   S.habilidades = [{...structuredClone(hab), id: 'hc'}];
   const n1 = CREEPS_BASE.filter(c => c.datos && Number(c.nivel) === 1), bolsa = n1.filter(c => !c.etiquetas.some(t => /^humano$/.test(t))), ix = bolsa.findIndex(c => /^Lobo gris/.test(c.nombre)), c0 = bolsa[ix];
-  igual([bolsa.length, n1.length], [58, 103]);   // + el Gusano de roca (2026-12-10, de nivel 4 pasó al bestiario de nivel 1)
+  igual([bolsa.length, n1.length], [59, 104]);   // + el Escarabajo de cobre (2026-12-10)   // + el Gusano de roca (2026-12-10, de nivel 4 pasó al bestiario de nivel 1)
     // sin humanos; los humanoides sí (P454); + el Jabalí (2026-12-08) la Hormiga soldado, el Oso, el Musgo, el Ciervo, el Lobo, el Búho, el Avispón, la Araña tejedora, la Luciérnaga chispeante, el Duende ladrón, la Abeja obrera, la Yarará y el Hongo de esporas (2026-12-09) del bestiario
   const avisos = [], toasts = [], preguntas = [];
   const ui = {toast: t => toasts.push(t), confirmar: async () => true, fijarHp: () => {}, efecto: () => null, colocarTrampa: () => {}, avisarZona: () => {}, cambio: () => {}, terminar: (it, a, x, y) => FichaAcciones.terminarEjecucionHab(S, it, a, x, y, ui), mesaHabilidad: () => {},
@@ -10395,7 +10395,7 @@ prueba('🐉 El bestiario en el pool de habilidades de creep (2026-12-09): las d
     t('Embestida').includes('bestia') && !t('Embestida').includes('humanoide'), t('Fotosíntesis voraz').includes('planta'), HABILIDADES_CREEP_CATALOGO.filter(e => e.nombre === 'Embestida').length,
     HABILIDADES_CREEP_CATALOGO.find(e => e.nombre === 'Zarpazo').etiquetas.includes('garras'), HABILIDADES_CREEP_CATALOGO.find(e => e.nombre === 'Cornada').etiquetas.includes('cuernos y astas'),
     !!grupo && grupo.tags.includes('garras') && grupo.tags.includes('zarcillos y raíces'), B.find(e => e.nombre === 'Fotosíntesis voraz').datos.cd],
-    ['Embestida,Colmillazo,Todas a una,Cortar la coraza,Rugido,Lianas,Abrazo de zarcillos,Brinco,Fotosíntesis voraz,Silencio nocturno,Picada silenciosa,Pasada rasante,Aguijonazo,Chorro de ácido,Tela tendida,Resplandor,Fogonazo,Chispazo,Zumbido de la colmena,Feromona de alarma,Mordida al tobillo,Entre la hojarasca,Esporas somníferas,Manos largas,Polvo de hada,Mordisco de roca,Temblor', true, true, true, true, 1, true, true, true, 4]);
+    ['Embestida,Colmillazo,Todas a una,Cortar la coraza,Rugido,Lianas,Abrazo de zarcillos,Brinco,Fotosíntesis voraz,Silencio nocturno,Picada silenciosa,Pasada rasante,Aguijonazo,Chorro de ácido,Tela tendida,Resplandor,Fogonazo,Chispazo,Zumbido de la colmena,Feromona de alarma,Mordida al tobillo,Entre la hojarasca,Esporas somníferas,Manos largas,Polvo de hada,Mordisco de roca,Chasquido de mandíbulas,Cerrar el caparazón,Temblor', true, true, true, true, 1, true, true, true, 4]);
   const f = armarHabilidadDeCreep(B.find(e => e.nombre === 'Fotosíntesis voraz').datos, 1);
   igual([f.nombre, f.nombreOriginal, f.curaMasCon, f.curaSinCon, !!f.unaVez, f.cd], ['Fotosíntesis voraz', 'Segundo aliento', 10, true, false, 4]);
 });
@@ -10493,6 +10493,14 @@ prueba('🪱 Bestiario esencial (2026-12-10): el Gusano de roca — reemplaza al
     /Sacude el suelo.*Sentado/.test(h('Temblor').detalle || '') && ((h('Temblor').duelo || {}).efectos || []).map(e => e.nombre).join() === 'Sentado' && !!(h('Temblor').duelo || {}).barrido, CreepCalculo.defensaEfectiva(d), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
     [1, 'esencial', 'esencial,bestiario,minas,melee,nivel 1,bestia', '9,10,4,6,4', 'Boca de piedra:natural,Piel de roca:natural', 'Rompe armadura 3/6',
       'Mordisco de roca:Romper armadura,Temblor:Barrido', true, 5, 'Diente de piedra', 0]);
+});
+prueba('🪲 Bestiario esencial (2026-12-10): el Escarabajo de cobre — reemplaza al de las minas de nivel 2; vara T1 Escudero, Chasquido de mandíbulas y Cerrar el caparazón', () => {
+  const todos = CREEPS_BASE.filter(c => c.nombre === 'Escarabajo de cobre'), c = todos[0], d = c.datos;
+  igual([todos.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax, d.equipo.map(e => e.nombre + (e.natural ? ':natural' : '')).join(),
+    [d.equipo[0].tipoDado, d.equipo[0].danoFijo, (d.equipo[0].efectosGolpe || []).map(e => e.nombre + ' ' + e.exitos + '/' + e.caras).join()].join(':'),
+    d.habilidades.map(x => x.nombre + ':' + x.nombreOriginal).join(), CreepCalculo.defensaEfectiva(d), CreepCalculo.armadmgEfectiva(d), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
+    [1, 'esencial,bestiario,minas,tanque,nivel 1,bestia', '12,6,4,7,4', 60, 'Mandíbulas de cobre:natural,Caparazón de cobre:natural', '8:1:Rompe armadura 1/3',
+      'Chasquido de mandíbulas:¡Tu vieeeeja! 😜,Cerrar el caparazón:Piel de hierro', 5, 2, 'Placa de cobre', 0]);
 });
 prueba('💧 Apurar con SP (2026-12-10, P456, dueño: «que pueda pagar el costo en SP de la habilidad para bajarle en 1 el valor del CD… que los creeps no regeneren SP»)', () => {
   const sc = CreepCalculo.normalizar(structuredClone(CREEPS_BASE.find(c => c.nombre === 'Gusano de roca').datos));

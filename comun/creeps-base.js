@@ -230,7 +230,7 @@
   // Nombre del trofeo de cada creep con arma natural (desde el 2026-10-26 el valor es lo que vale su equipo natural: CreepCalculo.trofeo).
   const TROFEOS = {
     'Rata de socavón': 'Dientes de rata de socavón', 'Luciérnaga de gas': 'Glándula de metano', 'Topo excavador': 'Garra de topo excavador',
-    'Escarabajo de cobre': 'Mandíbula de escarabajo de cobre', 'Araña de cavernas': 'Colmillo de araña de cavernas',
+    'Araña de cavernas': 'Colmillo de araña de cavernas',
     'Devorador de vetas': 'Diente de diamante', 'Lobo gris': 'Colmillo de lobo gris', 'Jabalí colmilludo': 'Colmillo de jabalí', 'Sapo venenoso': 'Lengua de sapo venenoso',
     'Oso pardo furioso': 'Zarpa de oso pardo', 'Huargo alfa': 'Colmillo de huargo alfa', 'Hidra de zarzas': 'Cabeza espinosa de hidra', 'Cabra montés': 'Cuerno de cabra montés',
     'Águila de risco': 'Garra de águila de risco', 'Yeti joven': 'Garra helada de yeti', 'Arpía de tormenta': 'Garra eléctrica de arpía', 'Wyvern joven': 'Aguijón de wyvern',
@@ -343,10 +343,7 @@
     at('Cartucho', 'Lanza un cartucho de dinamita.', 'M'),
     [tr('Cartucho enterrado', 'Entierra un cartucho con mecha en una casilla: al pisarlo explota en flor de diámetro 3 (7 casillas) con {T}.', 3, 'H'), 5],
     'Pequeño, cobarde y con demasiada dinamita.');
-  cr('minas', 2, 'Escarabajo de cobre', 'tanque', 'bestia', 'Mandíbulas de cobre',
-    bu('Caparazón', '+3 Defensa hasta el final de su turno.', 1, {def: 3}, 1),
-    [at('Embestida blindada', 'Carga y golpea; el objetivo queda empujado 1 casilla (a mano).', 'M'), 4],
-    'Blindado como una moneda de cobre gigante.');
+  // 🪲 Escarabajo de cobre: pasó al bestiario esencial (comun/creeps-esenciales.js, 2026-12-10).
 
   cr('minas', 3, 'Golem de escoria', 'tanque', 'constructo', 'Puños de escoria',
     bu('Piel de escoria', 'Endurece: +4 Defensa hasta el final de su próximo turno.', 1, {def: 4}, 2),

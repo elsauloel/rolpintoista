@@ -1964,6 +1964,11 @@
   BV('Esporas somníferas', 'Polen somnífero', ['bestia', 'planta'], ['esporas y polen'], sp => {
     sp.detalle = sp.detalle.replace('Sacude una nube de polen', 'Suelta una nube de esporas');
   });
+  // 🧚 Duende ladrón (2026-12-10): el Bolsillo ajeno y la Bomba de humo, con polvo de hada.
+  BV('Manos largas', 'Bolsillo ajeno', ['humanoide'], []);
+  BV('Polvo de hada', 'Bomba de humo', ['humanoide'], [], sp => {
+    sp.detalle = sp.detalle.replace('Revienta una bomba de humo a sus pies', 'Sacude una nube de polvo de hada a sus pies');
+  });
   window.HABS_CREEP_SINTESIS = SINTESIS;
   window.HABILIDADES_CREEP_BASE = lista;
   window.HABILIDADES_CREEP_CATALOGO = lista.filter(e => !e.archivada);

@@ -54,12 +54,12 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 
 ## 🧭 Seguimiento (work in progress del bestiario)
 
-> ▶ **Retomado el 2026-12-09** (dueño). Hechos la 🐜 Hormiga soldado, el 🐻 Oso pardo joven, el 🌿 Musgo carnívoro, el 🦌 Ciervo astado, el 🐺 Lobo gris, el 🦉 Búho cazador, el 🐝 Avispón (con la pasiva nueva Zumbido), la 🕷 Araña tejedora la ✨ Luciérnaga chispeante, la 🐝 Abeja obrera, la 🐍 Yarará y el 🍄 Hongo de esporas (con la pasiva nueva Esporas de confusión). Sigue el 🧚 Duende (Debuffer).
+> ▶ **Retomado el 2026-12-09** (dueño). Hechos la 🐜 Hormiga soldado, el 🐻 Oso pardo joven, el 🌿 Musgo carnívoro, el 🦌 Ciervo astado, el 🐺 Lobo gris, el 🦉 Búho cazador, el 🐝 Avispón (con la pasiva nueva Zumbido), la 🕷 Araña tejedora la ✨ Luciérnaga chispeante, la 🐝 Abeja obrera, la 🐍 Yarará el 🍄 Hongo de esporas (con la pasiva nueva Esporas de confusión) y el 🧚 Duende ladrón: **el Bosque está completo** (2026-12-10). Siguen las 🕳 Cuevas.
 > **Al terminar el Bosque, las 🕳 Cuevas** (dueño, 2026-12-09: «después que terminemos el Bosque encaremos las Cuevas»).
 
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
-| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | 13 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas) | 6 |
+| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | ✅ 14 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas, Duende ladrón) | 6 |
 | 2 | 🕳 Cuevas | — | — | — |
 | 3 | ⛰ Montañas | — | — | — |
 | 4 | 🏛 Templos y ruinas | — | — | — |
@@ -88,7 +88,7 @@ Nivel 1. ♻ = ya existe en el pool de campaña (se audita y se pasa); ✦ = nue
 | Support | 🐝 Abeja obrera ♻ ✅ | insecto | arma natural: la Varita de cura (Gota de miel); Zumbido de la colmena que anima, Feromona de alarma que marca; vuela |
 | Debuffer | 🐍 Yarará ✦ ✅ | reptil | mordida venenosa (Veneno 50 %), Mordida al tobillo que deja rengo, se esconde entre la hojarasca |
 | Debuffer | 🍄 Hongo de esporas ✦ ✅ | hongo (planta) | no se mueve; Bomba de esporas (tóxico + Veneno), Esporas somníferas que adormecen y, cada vez que le pegan, le explotan las Esporas de confusión |
-| Debuffer | 🧚 Duende ladrón ♻ | feérico | roba y se escapa |
+| Debuffer | 🧚 Duende ladrón ♻ ✅ | feérico | una Daga del catálogo; Polvo de hada para esconderse y Manos largas para vaciarte el cinturón |
 
 Quedan para otras zonas: el Sapo venenoso y el Mosquito (pantano), el Escarabajo pelotero y el Grillo (pradera, más adelante).
 
@@ -359,6 +359,24 @@ rivales cualquier golpe físico. También no esquiva, pero tampoco se le puede h
   y J1 le pegó con el cuchillo: la Evasión salió «Planta: no esquiva», le bajó 9 y le explotaron las esporas (11 contra 6): Confusión 1 turno.
 - **Estrategia**: «Debuffer. Se planta y no se mueve: tira bombas de esporas que envenenan y duerme a los que se acercan. Pegarle de cerca sale caro:
   cada golpe le hace largar esporas que confunden. Su punto débil: el fuego y los ataques a distancia.»
+
+## 🧚 Duende ladrón — Debuffer, nivel 1 (✅ aprobado y programado, 2026-12-10)
+
+La vara: el D3 Ladrón de fuerzas. Del dueño: sobre la daga natural, «si puede usar dagas, no es mejor usar una daga de referencia? además técnicamente
+un duende podría usar equipo del fabricante, tiene manos»; sobre la ropita, «esto me gusta, que pase como trofeo»; «le pondría un punto menos de
+constitución, agilidad y destreza para subirle fuerza». **Criterio**: una criatura con manos (feérico, humanoide) puede llevar equipo del catálogo; va
+puesto como en un humanoide (`arma: {catalogo: 'Daga'}` en `bestia()`) y puede caer en el botín.
+
+- **Atributos**: Constitución 6 · Fuerza 5 · Agilidad 8 · Destreza 9 · Especial 5 (sin SP: turnos de espera). Vida 30. No2 8. Sigilo 9 · Percepción 9.
+- **🗡 Daga** (la del catálogo, Común): Tipo 4, 1 dado, Perfora 2. **🍃 Ropita de hojas**: Defensa +2 · Defensa especial +1 · Res. especial +1 · Evasión +1
+  (lo del chaleco, la vincha y el grimorio del D3; lo del grimorio, que no usaría, en Evasión).
+- **Habilidades**: 🤏 **Manos largas** (el Bolsillo ajeno: Sigilo contra Percepción; se lleva una unidad del cinturón, o oro, y se aleja 3 sin
+  oportunidad; en sigilo, en secreto) · ✨ **Polvo de hada** (la Bomba de humo: nube de 7 casillas, Sigilo y 3 casilleros gratis).
+- **Botín**: trofeo **Ropita de hojas**, la Daga y lo que haya robado (va a su cinturón).
+- **Probado en el mapa** (2026-12-10, «Prueba · General», GM y J1): el Polvo de hada (la nube, el Sigilo y «se aleja»; la Mesa dice «usa Polvo de hada»)
+  y Manos largas desde el sigilo: a J1 le apareció «algo le parece inusual… tirá Percepción», perdió y el Duende se llevó una de sus 2 pociones.
+- **Estrategia**: «Debuffer. Se esconde en una nube de polvo de hada, se acerca sin que lo vean y le vacía el cinturón al que tenga pociones; si lo
+  descubren, se escapa. Su punto débil: aguanta muy poco y, si lo agarran, devuelve todo lo que robó.»
 
 ## ⚖ Comparación con los humanoides esenciales del mismo rol y nivel (2026-12-09)
 

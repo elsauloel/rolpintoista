@@ -783,7 +783,9 @@
     // `especialDe` = el nombre de la varita del catálogo; se copia su `especial` (el mismo duelo, el mismo costo) con el nombre de la bestia.
     const vara = a.especialDe ? CAT().find(i => i.nombre === a.especialDe && i.especial) : null;
     if(a.especialDe && !vara) faltan.push(a.especialDe);
-    const arma = {id: 'bes-' + k + '-arma', nombre: a.nombre, natural: true, tipoItem: a.distancia ? 'arma_2m' : 'arma_1m', ...(a.tipoDado ? {tipoDado: a.tipoDado} : {}), peso: a.peso || 1,
+    // 🗡 Un arma del catálogo (2026-12-10, el Duende ladrón; dueño: «si puede usar dagas, no es mejor usar una daga de referencia? además técnicamente
+    // un duende podría usar equipo del fabricante, tiene manos»): `catalogo` = el nombre del ítem; va puesta como en un humanoide (no es natural).
+    const arma = a.catalogo ? pieza(a.catalogo, k) : {id: 'bes-' + k + '-arma', nombre: a.nombre, natural: true, tipoItem: a.distancia ? 'arma_2m' : 'arma_1m', ...(a.tipoDado ? {tipoDado: a.tipoDado} : {}), peso: a.peso || 1,
       danoFijo: a.fijo || 0, danoAmplificado: 0, ...(a.distancia ? {armaDeRango: true} : {}), ...(a.perfora ? {perfora: a.perfora} : {}), mods: a.mods || [], efectosGolpe: a.efectosGolpe || [],   // (perfora: las Astas del ciervo, 2026-12-09)
       equipado: true, detalle: a.detalle || '', ...(vara ? {especial: structuredClone(vara.especial), especialDe: vara.nombre} : {})};
     if(vara && a.especialAjuste) a.especialAjuste(arma.especial);   // (lo propio de la bestia: la Bomba de esporas es la bola de fuego con esporas, 2026-12-09)
@@ -792,10 +794,10 @@
     const datos = {
       nombre: c.nombre, nivel: n, color: ROL_COLOR[c.rol] || '#888888', hp, hpMax: hp, spd: 5, ataquesTurno: 0,
       con, fue, agl, des, esp, defensa: 0, armaduraTipo: '', crit: [0, 0, 0, 0, 0], equipoVivo: 1,
-      equipo: [arma, ...armadura], cinturon: [],
+      equipo: [arma, ...armadura].filter(Boolean), cinturon: [],
       habilidades: c.habilidades.map(h => renombrada(h, n)).filter(Boolean).map(h => c.ajustar && c.ajustar[h.nombre] ? c.ajustar[h.nombre](structuredClone(h)) : h),   // (lo propio de la bestia; las habilidades con nombre de bestia están en el pool: comun/skills-creep-base.js, BV)
       estados: (c.estados || []).map((e, i) => ({...structuredClone(e), id: 'bes-' + k + '-est' + i})), pasivas: (c.pasivas || []).map(x => pasiva(x, k)).filter(Boolean), notas: c.estrategia, escalaTipos: 2, imagen: '',
-      tipoCriatura: c.tipo || 'bestia', tipoCriaturaOtro: '', jefe: false, oroBase: 0, armaNatural: true,
+      tipoCriatura: c.tipo || 'bestia', tipoCriaturaOtro: '', jefe: false, oroBase: 0, armaNatural: !a.catalogo,
       trofeoEspecial: {nombre: c.trofeo ? c.trofeo.nombre : '', precio: 0},   // 💰 el precio, el automático de siempre (lo que vale su equipo natural; dueño, 2026-12-09: «no son scripts especiales, van a ser bestias comunes»)
       pool: 'esencial', linea: c.linea, bestiario: c.zona, ...(modoSP ? {modoSP: true} : {}),
     };
@@ -805,7 +807,7 @@
     window.CREEPS_BASE.push({
       poolId: 'esencial-' + c.linea.toLowerCase() + '-' + n + '-' + k, nombre: c.nombre, nivel: n, pool: 'esencial',
       etiquetas: ['esencial', 'bestiario', c.zona, c.rolTxt, 'nivel ' + n, c.tipo || 'bestia'],
-      detalle: `${c.estrategia} Arma natural: ${a.nombre}. Habilidades: ${nombresH.join(' · ')}${modoSP ? ' (con SP)' : ''}.${c.pasivas && c.pasivas.length ? ` Pasivas: ${c.pasivas.join(' · ')}.` : ''}`, datos,
+      detalle: `${c.estrategia} ${a.catalogo ? 'Arma: ' + a.catalogo : 'Arma natural: ' + a.nombre}. Habilidades: ${nombresH.join(' · ')}${modoSP ? ' (con SP)' : ''}.${c.pasivas && c.pasivas.length ? ` Pasivas: ${c.pasivas.join(' · ')}.` : ''}`, datos,
     });
   }
 
@@ -969,6 +971,16 @@
     pasivas: ['Esporas de confusión'], habilidades: ['Esporas somníferas'],
     trofeo: {nombre: 'Sombrero de hongo'},
     estrategia: 'Debuffer. No se mueve: espera que vengan. Tira bombas de esporas que envenenan y duerme a los que se juntan; al que le pega de cerca le explotan esporas que lo confunden. Su punto débil: el fuego, y que no puede escapar.'});
+
+  // 🧚 Duende ladrón (2026-12-10). La vara: el D3 Ladrón de fuerzas (sus 33 puntos; Varita arcana, Grimorio, Chaleco de cuero, Vincha). Dueño: «roba y
+  // se escapa»; la daga, una del catálogo («tiene manos»); la ropita, de trofeo («esto me gusta, que pase como trofeo»); «un punto menos de constitución,
+  // agilidad y destreza para subirle fuerza». Lo que roba va a su cinturón: si lo matan, vuelve con el botín (js/47).
+  bestia({linea: 'B-BOS-D3', zona: 'bosque', nombre: 'Duende ladrón', rol: 'debuffer', rolTxt: 'debuffer', nivel: 1, atrib: [6, 5, 8, 9, 5], tipo: 'feérico',   // Con Fue Agi Des Esp
+    arma: {catalogo: 'Daga'},
+    armadura: {nombre: 'Ropita de hojas', mods: [{stat: 'def', val: 2}, {stat: 'armadmg', val: 1}, {stat: 'resmg', val: 1}, {stat: 'eva', val: 1}], detalle: 'Defensa +2 · Defensa especial +1 · Res. especial +1 · Evasión +1.'},
+    habilidades: ['Manos largas', 'Polvo de hada'],
+    trofeo: {nombre: 'Ropita de hojas'},
+    estrategia: 'Debuffer. Se esconde en una nube de polvo de hada, se acerca sin que lo vean y le vacía el cinturón al que tenga pociones; si lo descubren, se escapa. Su punto débil: aguanta muy poco y, si lo agarran, devuelve todo lo que robó.'});
 
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;

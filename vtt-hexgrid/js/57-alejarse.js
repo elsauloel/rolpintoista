@@ -48,7 +48,9 @@ async function bombaDeHumo(msg){
   /* El anuncio va ANTES de la nube y del Sigilo (2026-11-20, dueño: «si la rata está a la vista y usa Polvareda, ahí sí aparece el mensaje»;
      si no se la ve, no la nombra: js/29). Cada pantalla decide por lo que ve cuando le llega la línea: si llegara después, la nube ya la
      tapó y a los jugadores no les saldría ni estando a la vista (en una máquina lenta pasan varios segundos entre una cosa y la otra). */
-  const txtDe = sig => `${quien} revienta una bomba de humo (${Combatiente.areaTxt(radio)}, ${turnos} turno${turnos === 1 ? '' : 's'}): ${sig} y puede moverse hasta ${mover} casillero${mover === 1 ? '' : 's'}, gratis y sin ataques de oportunidad.`;
+  // (el Polvo de hada del Duende ladrón, 2026-12-10: la misma nube con su nombre)
+  const como = /^(bomba|bola) de humo$/i.test(nom) ? 'revienta una bomba de humo' : `usa ${nom}, una nube que tapa la vista`;
+  const txtDe = sig => `${quien} ${como} (${Combatiente.areaTxt(radio)}, ${turnos} turno${turnos === 1 ? '' : 's'}): ${sig} y puede moverse hasta ${mover} casillero${mover === 1 ? '' : 's'}, gratis y sin ataques de oportunidad.`;
   const txt = txtDe('entra en Sigilo');
   try{ await mesaLinea(`💨 ${txt}`, 'recordatorio'); }catch(err){}
   try{ await momentoAbrir({tipo: 'humo', icono: '💨', titulo: `${nom}: ${quien} se esfuma`, resultado: txt, estado: 'listo'}); }catch(err){}

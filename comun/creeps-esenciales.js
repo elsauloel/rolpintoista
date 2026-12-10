@@ -1025,8 +1025,8 @@
   // 🐀 Rata de socavón (2026-12-10): la de las minas de nivel 1, rehecha. La vara: el L2 Envenenador (sus 33 puntos; la Daga ritual → los dientes, con el
   // mismo Veneno 2 siempre y Perfora 1; el chaleco y los guantes → el pelaje). Hoja envenenada → el Mordisco infectado del pool (ya es de bestia); Estocada → Dentellada.
   bestia({linea: 'B-CUE-L2', zona: 'minas', nombre: 'Rata de socavón', rol: 'liviano', rolTxt: 'asalto', nivel: 1, atrib: [6, 5, 10, 10, 2],   // Con Fue Agi Des Esp
-    arma: {nombre: 'Dientes de rata', tipoDado: 4, peso: 1, perfora: 1, efectosGolpe: [{nombre: 'Envenenar', caras: 1, exitos: 1, dado: '', stacks: 2, detalle: 'Cada mordida deja Veneno de 2 stacks.'}],
-      detalle: 'Tipo 4 · 1 dado · Veneno 2 (siempre) · Perfora 1'},
+    arma: {nombre: 'Dientes de rata', tipoDado: 4, peso: 1, perfora: 1, efectosGolpe: [{nombre: 'Sangrado', caras: 4, exitos: 1, dado: '', detalle: '25 % de dejar Sangrado (con crítico, permanente).'}],
+      detalle: 'Tipo 4 · 1 dado · Sangrado 25 % (4 en d4) · Perfora 1'},
     armadura: {nombre: 'Pelaje sarnoso', mods: [{stat: 'def', val: 2}, {stat: 'pdg', val: 1}], detalle: 'Defensa +2 · PdG +1.'},
     habilidades: ['Mordisco infectado', 'Dentellada'],
     trofeo: {nombre: 'Cola de rata'},

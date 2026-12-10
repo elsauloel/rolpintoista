@@ -170,7 +170,7 @@ Cómo quedó: como el Oso, el Bloqueo del escudo pasó a Res. crítico (sin arma
 
 #### 🕳 Topo excavador — Híbrido (vara: H2 Saltador) (✅ programado, 2026-12-10: reemplaza al de nivel 2 de las minas)
 
-Cómo quedó: el Zarpazo es el del pool (ya tenía nombre de bestia: Crítico potente +5 y +1 al daño), en vez de renombrar Pegar fuerte. Excavar con su nombre, con «zarpazo» en vez de «apuñala» en el texto. Ajuste (dueño, 2026-12-10: «puede que esté un poco fuerte… le quitaría el +d6 y además le pondría CD3»): al salir, +3 PdG, Crítico frecuente +1, sin Parry y Rengo (sin el +1d6); cooldown 3.
+Cómo quedó: el Zarpazo es el del pool (ya tenía nombre de bestia: Crítico potente +5 y +1 al daño), en vez de renombrar Pegar fuerte. Excavar con su nombre, con «zarpazo» en vez de «apuñala» en el texto. Ajuste (dueño, 2026-12-10: «puede que esté un poco fuerte… le quitaría el +d6 y además le pondría CD3»): al salir, +3 PdG, Crítico frecuente +1, sin Parry y Rengo (sin el +1d6); cooldown 3. Y después: «prefiero que lo cambies para el skill excavar general»: el cambio quedó en la Excavar del pool (creeps) y en la de jugador (sin el +1d6; la de creep, cooldown 3).
 
 **Hoy**: nivel 2. Zarpazo desde el suelo (+2 PdG si sorprende, a mano). Túnel (reaparece a 6 casillas con +3 Evasión).
 

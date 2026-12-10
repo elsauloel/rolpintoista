@@ -132,13 +132,13 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261210gusano"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261209hon"></script>
-<script src="skills-clase.js?v=20261208l"></script>
+<script src="skills-clase.js?v=20261210excavar"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261210topo"></script>
-<script src="skills-creep-base.js?v=20261210escarabajo"></script>
-<script src="creeps-esenciales.js?v=20261210topo2"></script>
+<script src="skills-creep-base.js?v=20261210excavar"></script>
+<script src="creeps-esenciales.js?v=20261210excavar"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
 <script src="editar-item.js"></script>
@@ -10077,7 +10077,7 @@ prueba('🕳 Excavar, una sola habilidad (2026-10-27): meterse (1 No2 y 1 SP) y 
   igual([h.excavar, h.excavarNo2, h.excavarSp, CreepCalculo.costoSpHab(sc, h), h.emerger && h.emerger.distancia, h.emerger && h.emerger.pdg, h.nitrosCosto, h.cd, atq.mods.dadoExtra, atq.mods.critBono,
     atq.efectos.map(e => e.nombre), ((atq.critico && atq.critico.efectos) || []).map(e => e.nombre),
     HABILIDADES_CREEP_CATALOGO.filter(x => x.nombre === 'Excavar').length],
-    [true, 1, 1, 2, undefined, 3, 'ATAQUE', 2, '1d6', 1, ['Rengo'], ['Rengo', 'Lisiado'], 1]);   // meterse: 1 No2 y 1 SP (modo SP); salir atacando: 2 SP (2026-10-29)   // (sin distancia desde el 2026-10-28: sale donde está)
+    [true, 1, 1, 2, undefined, 3, 'ATAQUE', 3, undefined, 1, ['Rengo'], ['Rengo', 'Lisiado'], 1]);   // (2026-12-10: sin el +1d6 y cooldown 3, dueño)   // meterse: 1 No2 y 1 SP (modo SP); salir atacando: 2 SP (2026-10-29)   // (sin distancia desde el 2026-10-28: sale donde está)
 });
 prueba('⚖ Carga que derriba, Arrastrar y Dos al hilo (2026-10-27): lo que lleva el ataque al duelo', () => {
   const sc = creepPrueba();

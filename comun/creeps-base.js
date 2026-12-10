@@ -247,7 +247,7 @@
     'Enjambre de esporas': 'Saco de esporas alienígenas', 'Cría rasgadora': 'Garra quitinosa de cría', 'Pulpo de vacío': 'Tentáculo de pulpo de vacío',
     'Devorador de mentes': 'Tentáculo de devorador de mentes', 'Avatar de la Estrella Negra': 'Fragmento de la Estrella Negra', 'Abominación fusionada': 'Extremidad de abominación',
     'Larva psíquica': 'Mandíbula translúcida de larva', 'Parásito de aura': 'Tentáculo de parásito de aura', 'Ojo flotante del templo': 'Iris del templo', 'Oráculo disonante': 'Eco cristalizado del oráculo',
-    'Golem de escoria': 'Puño de escoria fría', 'Coloso de mineral': 'Fragmento de mineral del coloso', 'Ídolo parpadeante': 'Astilla de ídolo parpadeante', 'Roca viva': 'Trozo de roca viva',
+    'Coloso de mineral': 'Fragmento de mineral del coloso', 'Ídolo parpadeante': 'Astilla de ídolo parpadeante', 'Roca viva': 'Trozo de roca viva',
     'Titán de granito': 'Núcleo de granito del titán', 'Golem de meteorito': 'Puño de meteorito', 'Centinela biomecánico': 'Núcleo de plasma del centinela',
     'Espectro del capataz': 'Jirón helado del capataz', 'Espíritu del bosque podrido': 'Raíz del bosque podrido', 'Wendigo del paso': 'Garra de wendigo',
   };
@@ -342,10 +342,7 @@
     'Pequeño, cobarde y con demasiada dinamita.');
   // 🪲 Escarabajo de cobre: pasó al bestiario esencial (comun/creeps-esenciales.js, 2026-12-10).
 
-  cr('minas', 3, 'Golem de escoria', 'tanque', 'constructo', 'Puños de escoria',
-    bu('Piel de escoria', 'Endurece: +4 Defensa hasta el final de su próximo turno.', 1, {def: 4}, 2),
-    [zo('Estallido de escoria', 'Onda de calor: daño a todos los adyacentes.', 3, 'H'), 5],
-    'Restos de fundición que aprendieron a caminar.');
+  // 🔩 Golem de escoria: lo reemplaza el Golem de chatarra del bestiario esencial (comun/creeps-esenciales.js, 2026-12-10).
   cr('minas', 3, 'Espectro del capataz', 'mago', 'no-muerto', 'Toque helado',
     ta('Silbato del capataz', 'Ordena "¡a trabajar!": un aliado adyacente gana +2 al daño este turno (a mano).', 1),
     [zo('Látigo espectral', 'Latigazo que drena: daño y el objetivo pierde 1 No2 (a mano).', 3, 'M'), 4],

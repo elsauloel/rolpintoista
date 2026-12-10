@@ -1095,6 +1095,21 @@
     trofeo: {nombre: 'Pinza de cangrejo'},
     estrategia: 'Warrior. Agarra al que tiene más cerca y lo aprieta hasta que se suelte; con el pinzazo lo atonta y lo deja último en la ronda. Su punto débil: la magia (no tiene Defensa especial).'});
 
+  // 🔩 Golem de chatarra (2026-12-10): el segundo tanque de las cuevas, en lugar del Limo de cueva (dueño: «un limo con armadura… no me cierra. Buscaría
+  // algo más como un elemental de roca, un golem»; «más que de escoria, de chatarra, que sea inmune a lo tóxico y débil a lo ácido»). Reemplaza al Golem
+  // de escoria de las minas (nivel 3). La vara: el T2 Muralla con púas (sus 33 puntos; el Hacha con garfio → los puños; la puerta y la coraza → el cuerpo,
+  // el Bloqueo a Res. crítico como en el Escarabajo). Esquirlas de chatarra (Coraza de púas) y Plantarse (Aguante).
+  bestia({linea: 'B-CUE-T2', zona: 'minas', nombre: 'Golem de chatarra', rol: 'tanque', rolTxt: 'tanque', nivel: 1, atrib: [12, 7, 5, 6, 3], tipo: 'constructo',   // Con Fue Agi Des Esp
+    arma: {nombre: 'Puños de chatarra', tipoDado: 8, peso: 1, efectosGolpe: [{nombre: 'Derribar', caras: 4, exitos: 1, dado: '', detalle: '25 % de Derribar.'}],
+      detalle: 'Tipo 8 · 1 dado · Derribar 25 % (4 en d4)'},
+    armadura: {nombre: 'Cuerpo de chatarra', mods: [{stat: 'def', val: 5}, {stat: 'tipo1', val: 2}, {stat: 'resfuego', val: 1}, {stat: 'eva', val: -1}],
+      detalle: 'Defensa +5 · Res. crítico Tipo 4 +2 · Res. fuego +1 · Evasión −1 (sin Defensa especial: la magia le pega de lleno).'},
+    estados: [{nombre: 'Débil al ácido', polaridad: 'otro', permanente: true, turnos: 0, activo: true, stacks: 1, natural: true, debilElem: 'acido',
+      detalle: 'Es chatarra: el ácido le hace el doble de daño. ⚙ Automatizado.'}],
+    pasivas: ['Inmunidad tóxica (racial)'], habilidades: [['Esquirlas de chatarra', 'Coraza de púas'], ['Plantarse', 'Aguante']],
+    trofeo: {nombre: 'Engranaje oxidado'},
+    estrategia: 'Tanque. Chatarra de la mina que aprendió a caminar: se planta delante de los suyos, el que le pega se corta con las esquirlas y los venenos no le hacen nada. Su punto débil: el ácido (le hace el doble y le rompe la armadura) y la magia (no tiene Defensa especial).'});
+
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;
 })();

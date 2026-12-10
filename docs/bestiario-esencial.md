@@ -186,13 +186,13 @@ Cómo quedó: el Zarpazo es el del pool (ya tenía nombre de bestia: Crítico po
 
 #### 🐀 Rata de socavón — Liviano (vara: L2 Envenenador) (✅ programada, 2026-12-10: reemplaza a la de las minas)
 
-Cómo quedó: el Mordisco infectado es el del pool (ya tenía nombre de bestia: Perfora 2 y Veneno 3); la Estocada → Dentellada. **Los Dientes de rata pasaron a ser como el Cuchillo dentado** (dueño, 2026-12-10: con Veneno en el arma, el Mordisco infectado quedaba redundante): Tipo 4, Perfora 1, Sangrado 25 %. Así la mordida común desgarra y la infectada envenena. **El chillido (Plaga en la galería, llamar ratas) queda para los niveles más altos**: la idea del dueño es hacer después más niveles de estas criaturas.
+Cómo quedó: el Mordisco infectado es el del pool (ya tenía nombre de bestia: Perfora 2 y Veneno 3); la Estocada → Dentellada. **Los Dientes de rata quedaron simples** (dueño, 2026-12-10: con Veneno en el arma el Mordisco infectado quedaba redundante, y Sangrado se parece mucho a Veneno): Tipo 4, 1 dado + 1, Perfora 1, sin efectos. El veneno lo pone solo el Mordisco infectado. **El chillido (Plaga en la galería, llamar ratas) queda para los niveles más altos**: la idea del dueño es hacer después más niveles de estas criaturas.
 
 **Hoy**: nivel 1. Mordisco infectado (1d4: con 1, Envenenado, a mano). Plaga en la galería (entran 2 ratas, a mano).
 
 **Propuesta**
 - Constitución 6 · Fuerza 5 · Agilidad 10 · Destreza 10 · Especial 2. Vida 30.
-- 🐀 **Dientes de rata** (arma natural, como el Cuchillo dentado): Tipo 4, 1 dado, Perfora 1, Sangrado 25 % (antes: como la Daga ritual, con Veneno 2; se cambió por redundante con el Mordisco infectado).
+- 🐀 **Dientes de rata** (arma natural): Tipo 4, 1 dado + 1, Perfora 1, sin efectos (antes: como la Daga ritual, con Veneno 2; se cambió por redundante con el Mordisco infectado).
 - 🐀 **Pelaje sarnoso** (armadura natural, como el chaleco y los guantes juntos): Defensa +2 · PdG +1.
 - Habilidades:
   - 🦷 **Mordisco infectado** (= Hoja envenenada).

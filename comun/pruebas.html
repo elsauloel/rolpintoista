@@ -138,7 +138,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261210rata"></script>
 <script src="skills-creep-base.js?v=20261210rata"></script>
-<script src="creeps-esenciales.js?v=20261210rata2"></script>
+<script src="creeps-esenciales.js?v=20261210rata3"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
 <script src="editar-item.js"></script>
@@ -10514,7 +10514,7 @@ prueba('🐀 Bestiario esencial (2026-12-10): la Rata de socavón — reemplaza 
   igual([todos.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax,
     [a.tipoDado, a.danoFijo, a.perfora, (a.efectosGolpe || []).map(e => e.nombre + ' ' + e.exitos + '/' + e.caras + ' ×' + e.stacks).join()].join(':'),
     d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '')).join(), CreepCalculo.defensaEfectiva(d), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
-    [1, 'esencial,bestiario,minas,asalto,nivel 1,bestia', '6,5,10,10,2', 30, '4:0:1:Sangrado 1/4 ×undefined', 'Mordisco infectado:,Dentellada:Estocada', 2, 'Cola de rata', 0]);
+    [1, 'esencial,bestiario,minas,asalto,nivel 1,bestia', '6,5,10,10,2', 30, '4:1:1:', 'Mordisco infectado:,Dentellada:Estocada', 2, 'Cola de rata', 0]);
 });
 prueba('💧 Apurar con SP (2026-12-10, P456, dueño: «que pueda pagar el costo en SP de la habilidad para bajarle en 1 el valor del CD… que los creeps no regeneren SP»)', () => {
   const sc = CreepCalculo.normalizar(structuredClone(CREEPS_BASE.find(c => c.nombre === 'Gusano de roca').datos));

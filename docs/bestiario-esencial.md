@@ -60,7 +60,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
 | 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | ✅ 14 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas, Duende ladrón) | 6 |
-| 2 | 🕳 Cuevas | 📝 abanico propuesto (2026-12-10) | — | — |
+| 2 | 🕳 Cuevas | 📝 abanico propuesto y revisión de los 7 viejos (2026-12-10) | — | — |
 | 3 | ⛰ Montañas | — | — | — |
 | 4 | 🏛 Templos y ruinas | — | — | — |
 | 5 | ⚰ Cementerios y criptas | — | — | — |
@@ -116,6 +116,133 @@ no van al bestiario, quedan como están.
 | Debuffer | 🦎 Ajolote ciego ✦ | anfibio | escupe una baba que ciega; se regenera |
 
 Ideas que quedan anotadas por si van: la **oscuridad** de la cueva (poca vista sin luz), y que el Gusano de luz y la Luciérnaga de gas iluminen.
+
+### ♻ Revisión de los 7 que ya existían (propuesta, 2026-12-10; dueño: «estos que ya existen los pasaría por una revisión para ver si aplican el criterio de diseño que estamos usando ahora»)
+
+**Lo que tienen hoy los 7, en común**
+- Todo se resuelve «a mano».
+- No tienen vara: ni los 33 puntos ni el equipo de su humanoide.
+- Sus habilidades son viejas, sin auditar.
+- Están en niveles 1 a 4; en el bestiario van todos a nivel 1.
+
+**Propuesta**
+- Rehacerlos igual que los del bosque.
+- Los viejos se archivan, como pasó con la Embestida vieja del Jabalí.
+
+---
+
+#### 🪱 Gusano de roca — Warrior (vara: W1 Hachero)
+
+**Hoy**: nivel 4. Embestida perforante (ignora 2 de Defensa, a mano). Temblor (flor de 19 casillas que sienta, a mano).
+
+**Propuesta**
+- Constitución 9 · Fuerza 10 · Agilidad 4 · Destreza 6 · Especial 4. Vida 45.
+- 🪨 **Boca de piedra** (arma natural, como el Hacha): Tipo 8, 1 dado, Rompe armadura 50 %.
+- 🪨 **Piel de roca** (armadura natural, como la cota y la cofia juntas): Defensa +5 · Defensa especial +1 · Res. crítico Tipo 4 +1 · Res. crítico Tipo 6 +1 · Evasión −1.
+- Habilidades:
+  - 🪨 **Mordisco de roca** (= Romper armadura).
+  - 🌋 **Temblor** (= Barrido): le pega a todos los que tiene al lado. Si querés que además los siente, se le suma Derribar.
+- Trofeo: **Diente de piedra**.
+- Estrategia: «Warrior. Lento pero durísimo: se mete en el medio y rompe armaduras. Su punto débil: la magia y que lo esquiven.»
+
+#### 🪲 Escarabajo de cobre — Tanque (vara: T1 Escudero)
+
+**Hoy**: nivel 2. Caparazón (+3 Defensa). Embestida blindada (empuja 1, a mano).
+
+**Propuesta**
+- Constitución 12 · Fuerza 6 · Agilidad 4 · Destreza 7 · Especial 4. Vida 60.
+- 🪲 **Mandíbulas de cobre** (arma natural, como el Hacha de piedra): Tipo 8, 1 dado, +1 de daño, Bloqueo +1, Rompe armadura 33 %.
+- 🪙 **Caparazón de cobre** (armadura natural, como el escudo, el peto y la cofia juntos): Defensa +5 · Defensa especial +2 · Bloqueo +1 · Res. crítico Tipo 4 +1.
+- Habilidades:
+  - 🪲 **Chasquido de mandíbulas** (= ¡Tu vieeeeja!): obliga a que le peguen a él.
+  - 🛡 **Cerrar el caparazón** (= Piel de hierro).
+- Trofeo: **Placa de cobre**.
+- Estrategia: «Tanque. Provoca y aguanta para que los demás pasen. Su punto débil: la magia y que lo ignoren.»
+
+#### 🕳 Topo excavador — Híbrido (vara: H2 Saltador)
+
+**Hoy**: nivel 2. Zarpazo desde el suelo (+2 PdG si sorprende, a mano). Túnel (reaparece a 6 casillas con +3 Evasión).
+
+**Propuesta**
+- Constitución 9 · Fuerza 9 · Agilidad 5 · Destreza 8 · Especial 2. Vida 45.
+- 🐾 **Garras de excavación** (arma natural, como el Hacha de vikingo): Tipo 8, 1 dado, +1 de daño, Sangrado 50 %.
+- 🟤 **Pelaje de tierra** (armadura natural, como la rodela, el chaleco y las botas juntos): Defensa +4 · Defensa especial +1 · Res. crítico Tipo 4 +2.
+- Habilidades:
+  - 🕳 **Excavar**, la del pool, con su nombre: se mete bajo tierra y sale apuñalando. Va en lugar del Salto: las dos sirven para entrar y salir.
+  - 🐾 **Zarpazo** (= Pegar fuerte).
+- Trofeo: **Garra de topo**.
+- Estrategia: «Híbrido. Se esconde bajo tierra y sale al lado del más débil. Su punto débil: cuando sale queda expuesto.»
+
+#### 🐀 Rata de socavón — Liviano (vara: L2 Envenenador)
+
+**Hoy**: nivel 1. Mordisco infectado (1d4: con 1, Envenenado, a mano). Plaga en la galería (entran 2 ratas, a mano).
+
+**Propuesta**
+- Constitución 6 · Fuerza 5 · Agilidad 10 · Destreza 10 · Especial 2. Vida 30.
+- 🐀 **Dientes de rata** (arma natural, como la Daga ritual): Tipo 4, 1 dado, Veneno 2 siempre, Perfora 1. Este es el mordisco infectado.
+- 🐀 **Pelaje sarnoso** (armadura natural, como el chaleco y los guantes juntos): Defensa +2 · PdG +1.
+- Habilidades:
+  - 🦷 **Mordisco infectado** (= Hoja envenenada).
+  - 🦷 **Dentellada** (= Estocada).
+- La **Plaga en la galería** (llamar ratas) quedaría afuera. Si la querés como tercera habilidad «de identidad», como la cura del Musgo, hay que auditarla primero.
+- Trofeo: **Cola de rata**.
+- Estrategia: «Liviano. Muerde y se va; el veneno hace el resto. Su punto débil: aguanta poco.»
+
+#### 🕷 Araña de cavernas — Rango (vara: R1 Tirador de precisión)
+
+**Hoy**: nivel 3. Escupitajo de seda (Inmovilizado si falla Fuerza, a mano). Picadura paralizante (Stun, a mano).
+
+**Propuesta**
+- Constitución 7 · Fuerza 4 · Agilidad 8 · Destreza 11 · Especial 3. Vida 35.
+- 🕸 **Escupitajo de seda** (arma natural a distancia, como el Arco de la espera): Tipo 4, 1 dado, +1 de daño, Rango +3, distancia ideal lejos.
+- 🕷 **Quitina** (armadura natural, como el chaleco y las botas juntos): Defensa +3 · Res. crítico Tipo 4 +1.
+- Habilidades:
+  - 🎯 **Escupitajo certero** (= Tiro certero).
+  - 🕸 **Telaraña al vuelo** (= Red): Inmovilizado hasta 3 turnos. Va en lugar del Tiro a la cabeza, para que conserve la idea de inmovilizar desde lejos.
+- La Picadura paralizante queda afuera.
+- La diferencia con la tejedora del bosque: aquella tiende trampas, esta atrapa desde lejos.
+- Trofeo: **Glándula de seda**.
+- Estrategia: «Rango. Se queda lejos, atrapa al que viene y lo pica a distancia. Su punto débil: el cuerpo a cuerpo.»
+
+#### 💨 Luciérnaga de gas — Mago (vara: M1 Piromante)
+
+**Hoy**: nivel 1. Chispa a distancia. Nube de metano (Pajaritos en flor, a mano).
+
+**Propuesta**
+- Constitución 6 · Fuerza 2 · Agilidad 6 · Destreza 5 · Especial 14. Vida 30. Usa SP.
+- 🔥 **Chispa de metano** (arma natural, como la Varita de la bola de fuego): estalla en flor, 1d4 de fuego a cada uno, y el fuego queda 1 turno en el suelo.
+- 💨 **Abdomen de gas** (armadura natural, como la campera y el gorro juntos): Defensa +1 · Defensa especial +2 · Res. crítico Tipo 4 +1 · Vida +5 · Res. fuego +1 · Res.Mt +1.
+- Pasiva **Vuela**: va en lugar de la Botella con un diablito, como en el bosque.
+- Habilidades:
+  - 🔥 **Llamarada de gas** (= Lengua de fuego).
+  - 🔥 **Cortina de metano** (= Muro de fuego).
+- La diferencia con la chispeante del bosque: aquella es de luz y rayo; esta es de fuego.
+- Lo de «la nube explota si le llega fuego» queda anotado como idea para más adelante.
+- Trofeo: **Saco de gas**.
+- Estrategia: «Mago. Llena la cueva de fuego desde arriba. Su punto débil: aguanta poco y no tiene cómo escapar del cuerpo a cuerpo.»
+
+#### 🍄 Hongo de galería — Debuffer (vara: D3 Ladrón de fuerzas)
+
+**Hoy**: nivel 1. Esporas ciegas (−1 PdG si falla Res.Mt, a mano). Moho pegajoso (Rengos en flor, a mano).
+
+**Propuesta**
+- Constitución 10 · Fuerza 2 · Agilidad 3 · Destreza 6 · Especial 12. Vida 50. Usa SP.
+- 🍄 **Esporas ciegas** (arma natural, como la Varita arcana): 1d6 directo, ignora la Defensa especial.
+- 🍄 **Sombrero de moho** (armadura natural, como el grimorio, el chaleco y la vincha juntos): Defensa +2 · Defensa especial +1 · Res.Esp +1 · PdG.Esp +1 · SP máximo +2.
+- Pasivas: **Débil al fuego** y **Planta: no esquiva**, como el Hongo de esporas.
+- Habilidades:
+  - 🍄 **Moho frío** (= Escalofrío).
+  - 🍄 **Esporas que asfixian** (= Robar el aliento): le saca No2.
+- Trofeo: **Sombrero de hongo**.
+- Ojo: ya tenemos un hongo en el bosque. Si te parece que son dos hongos parecidos, lo cambio por otro bicho. Por ejemplo, la Babosa ácida o el Ajolote ciego ya ocupan otros debuffers; podría ser otra cosa.
+
+---
+
+**Para decidir**
+1. ¿Los viejos se archivan, o quedan también en el pool de campaña de las minas?
+2. ¿El Temblor del Gusano lleva Derribar?
+3. ¿La Plaga de la Rata va como tercera habilidad?
+4. ¿El Hongo de galería queda o se cambia?
 
 ## Zonas (propuesta, de lo más clásico a lo menos)
 

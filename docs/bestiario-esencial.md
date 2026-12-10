@@ -209,12 +209,13 @@ aguijón… los escorpiones también tienen seda y son arácnidos». Primero se 
 - Constitución 7 · Fuerza 4 · Agilidad 8 · Destreza 11 · Especial 3. Vida 35.
 - 🦂 **Aguijón lanzado** (arma natural a distancia): Tipo 4, 1 dado, Veneno 2 en cada golpe. En lugar del +1 y el Rango +3 del Arco de la espera, el veneno
   (dueño: «veneno 2 cada golpe»).
-- 🦀 **Pinzas** (segunda arma natural, cuerpo a cuerpo; dueño: «que el escorpión sí pueda atacar cuerpo a cuerpo también… 1d8, con 25 % de romper
-  armadura»): Tipo 8, 1 dado, Rompe armadura 25 %. Es la primera bestia con dos armas naturales (`arma2` en `bestia()`): un «Atacar con…» por arma.
+- 🦂 **Aguijón** (segunda arma natural, cuerpo a cuerpo): igual al lanzado, Tipo 4, 1 dado, Veneno 2 en cada golpe (dueño: «quiero que el escorpión sí pueda
+  atacar cuerpo a cuerpo también»; primero fueron unas Pinzas 1d8 con Rompe armadura 25 %, y el mismo día: «el arma de cuerpo a cuerpo va a ser igual al
+  lanzado, y se va a llamar "aguijón"»). Es la primera bestia con dos armas naturales (`arma2` en `bestia()`): un «Atacar con…» por arma.
 - 🦂 **Quitina** (como el chaleco y las botas juntos): Defensa +3 · Res. crítico Tipo 4 +1.
 - Habilidades: 🎯 **Aguijonazo certero** (= Tiro certero) y 🕸 **Red de seda** (= Red, con el dibujo de telaraña). La Picadura paralizante vieja quedó afuera.
 - Trofeo: **Cola de escorpión**.
-- Estrategia: «Rango. Se queda lejos, atrapa con la red de seda al que viene y le lanza el aguijón envenenado; si se le acercan, lo agarra con las pinzas. Su punto débil: aguanta poco y cuerpo a cuerpo no envenena.»
+- Estrategia: «Rango. Se queda lejos, atrapa con la red de seda al que viene y le lanza el aguijón envenenado; si se le acercan, lo pica de cerca con el mismo veneno. Su punto débil: aguanta poco.»
 - En el pool viejo queda el **Escorpión de cola larga** (Bosque, nivel 4, «(auditar)»), hasta que se revise el Bosque.
 
 #### 💨 Luciérnaga de gas — Mago (vara: M1 Piromante)

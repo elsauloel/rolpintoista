@@ -138,7 +138,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261210escorpion"></script>
 <script src="skills-creep-base.js?v=20261210escorpion"></script>
-<script src="creeps-esenciales.js?v=20261210escorpion"></script>
+<script src="creeps-esenciales.js?v=20261210escorpion2"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
 <script src="editar-item.js"></script>
@@ -10516,7 +10516,7 @@ prueba('🐀 Bestiario esencial (2026-12-10): la Rata de socavón — reemplaza 
     d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '')).join(), CreepCalculo.defensaEfectiva(d), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
     [1, 'esencial,bestiario,minas,asalto,nivel 1,bestia', '6,5,10,10,2', 30, '4:1:1:', 'Mordisco infectado:,Dentellada:Estocada', 2, 'Cola de rata', 0]);
 });
-prueba('🦂 Bestiario esencial (2026-12-10): el Escorpión de cavernas — reemplaza a la Araña de cavernas; vara R1, el aguijón a distancia con Veneno 2 y las Pinzas como segunda arma', () => {
+prueba('🦂 Bestiario esencial (2026-12-10): el Escorpión de cavernas — reemplaza a la Araña de cavernas; vara R1, el aguijón a distancia y de cerca, con Veneno 2', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Escorpión de cavernas'), c = todos[0], d = c.datos, [a, b] = d.equipo;
   const tc = d.habilidades.find(x => x.nombre === 'Aguijonazo certero'), tv = d.habilidades.find(x => x.nombre === 'Red de seda');
   const ef = x => (x.efectosGolpe || []).map(e => e.nombre + ' ' + e.exitos + '/' + e.caras + (e.stacks ? ' ×' + e.stacks : '')).join();
@@ -10524,7 +10524,7 @@ prueba('🦂 Bestiario esencial (2026-12-10): el Escorpión de cavernas — reem
     [a.nombre, a.tipoDado, a.danoFijo, !!a.armaDeRango, a.tipoItem, ef(a)].join(':'), [b.nombre, b.tipoDado, !!b.armaDeRango, b.tipoItem, ef(b)].join(':'), Combatiente.armasDeMano(d).length,
     CreepCalculo.defensaEfectiva(d), d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '')).join(),
     /aguijón/.test(tc.detalle), /red de seda/.test(tv.detalle), (tv.duelo.efectos[0].soltar || {}).visual, CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
-    [1, 0, 'esencial,bestiario,minas,rango,nivel 1,bestia', '7,4,8,11,3', 35, 'Aguijón lanzado:4:0:true:arma_1m:Envenenar 1/1 ×2', 'Pinzas:8:false:arma_1m:Rompe armadura 1/4', 2,
+    [1, 0, 'esencial,bestiario,minas,rango,nivel 1,bestia', '7,4,8,11,3', 35, 'Aguijón lanzado:4:0:true:arma_1m:Envenenar 1/1 ×2', 'Aguijón:4:false:arma_1m:Envenenar 1/1 ×2', 2,
       3, 'Aguijonazo certero:Tiro certero,Red de seda:Red', true, true, 'telarana', 'Cola de escorpión', 0]);
 });
 prueba('💧 Apurar con SP (2026-12-10, P456, dueño: «pagar el costo en SP de la habilidad para bajarle en 1 el CD… una vez por turno, un solo punto, al inicio del turno»)', () => {

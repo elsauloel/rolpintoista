@@ -1041,19 +1041,19 @@
   // 🦂 Escorpión de cavernas (2026-12-10): reemplaza a la Araña de cavernas de las minas (dueño: «la seda no tiene nada que ver con daño T4, que es
   // perforante. La cambiaría por un escorpión que lanza su aguijón… los escorpiones también tienen seda y son arácnidos»). La vara: el R1 Tirador de
   // precisión (sus 33 puntos; el chaleco y las botas → la quitina). El arma a distancia, en lugar del +1 y el Rango +3 del Arco de la espera, lleva Veneno 2
-  // en cada golpe; y pega también cuerpo a cuerpo con las Pinzas (dueño: «1d8, con 25 % de romper armadura»). Tiro certero → Aguijonazo certero; el Tiro a la
+  // en cada golpe; y pega también cuerpo a cuerpo con el Aguijón, igual pero de cerca. Tiro certero → Aguijonazo certero; el Tiro a la
   // cabeza → la Red (Red de seda), para que atrape desde lejos.
   bestia({linea: 'B-CUE-R1', zona: 'minas', nombre: 'Escorpión de cavernas', rol: 'rango', rolTxt: 'rango', nivel: 1, atrib: [7, 4, 8, 11, 3],   // Con Fue Agi Des Esp
     arma: {nombre: 'Aguijón lanzado', tipoDado: 4, peso: 1, distancia: true,
       efectosGolpe: [{nombre: 'Envenenar', caras: 1, exitos: 1, dado: '', stacks: 2, detalle: 'Cada golpe deja Veneno de 2 stacks.'}],
       detalle: 'A distancia · Tipo 4 · 1 dado · Veneno 2 (siempre)'},
-    arma2: {nombre: 'Pinzas', tipoDado: 8, peso: 1,
-      efectosGolpe: [{nombre: 'Rompe armadura', caras: 4, exitos: 1, dado: '', detalle: '25 % de dejar 1 stack de Armadura rota.'}],
-      detalle: 'Cuerpo a cuerpo · Tipo 8 · 1 dado · Rompe armadura 25 % (4 en d4)'},
+    arma2: {nombre: 'Aguijón', tipoDado: 4, peso: 1,   // (dueño, 2026-12-10: «el arma de cuerpo a cuerpo va a ser igual al lanzado, y se va a llamar "aguijón"»; antes, Pinzas)
+      efectosGolpe: [{nombre: 'Envenenar', caras: 1, exitos: 1, dado: '', stacks: 2, detalle: 'Cada golpe deja Veneno de 2 stacks.'}],
+      detalle: 'Cuerpo a cuerpo · Tipo 4 · 1 dado · Veneno 2 (siempre)'},
     armadura: {nombre: 'Quitina', mods: [{stat: 'def', val: 3}, {stat: 'tipo1', val: 1}], detalle: 'Defensa +3 · Res. crítico Tipo 4 +1.'},
     habilidades: ['Aguijonazo certero', 'Red de seda'],
     trofeo: {nombre: 'Cola de escorpión'},
-    estrategia: 'Rango. Se queda lejos, atrapa con la red de seda al que viene y le lanza el aguijón envenenado; si se le acercan, lo agarra con las pinzas. Su punto débil: aguanta poco y cuerpo a cuerpo no envenena.'});
+    estrategia: 'Rango. Se queda lejos, atrapa con la red de seda al que viene y le lanza el aguijón envenenado; si se le acercan, lo pica de cerca con el mismo veneno. Su punto débil: aguanta poco.'});
 
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;

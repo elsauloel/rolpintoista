@@ -3474,6 +3474,11 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   otras pantallas, desde el cambio con `ruta`, js/09), y la estela con los números se borra detrás de él (js/05 `dibujarEstela(…, desde, tokPos)`,
   `caminataDesde`). La posición la pone `calcularDisposicion` (`caminataPosToken`). Con «Menos animaciones», salta como antes.
 
+- **🍄 Las esporas que explotan al pegarle** (2026-12-10; `js/161-esporas.js`, ahora con `ESP_TIPOS`): un mismo mecanismo para las pasivas
+  **Esporas de confusión** (`esporas`: el Hongo de esporas; Ef.Esp contra Res.Mt de cada rival pegado, Confusión 1 turno) y **Esporas que asfixian**
+  (`asfixia`: el Hongo de galería; PdG.Esp contra Res.Esp de cada uno pegado, rivales y aliados, 1d6 tóxico y «Pierde No2» con `no2DifCada: 5` =
+  1 + 1 cada 5 de diferencia, js/13 `dueloAplicarEfecto`). Cada golpe físico que pega (js/13 → `esporasAlGolpe`) encola una explosión por clase;
+  una nueva clase de esporas es un renglón más de `ESP_TIPOS`.
 - **💥 Toda nube de gas explota con el fuego** (2026-12-10, dueño, P459; `js/162-gas-explota.js`): la pantalla del GM, cada 1,5 s (`gasRevisarFuego`),
   busca zonas de gas (`ZonaDetalle.esGas` por `zonaNombre`/`trampaNombre`; una trampa, solo disparada) que toquen una casilla de fuego (`esFuego`, js/50).
   `gasExplotar`: borra la nube, el momento `estallido` (`explosionEmpezar`), la línea de la Mesa y un área sin tirada con el centro fijo en la nube

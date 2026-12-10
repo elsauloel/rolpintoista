@@ -83,6 +83,10 @@ const PASIVAS_BASE = [
   // pegan. Con un golpe físico»; «cada golpe, le llega solo a los rivales, cualquier golpe físico»).
   {poolId: 'esporas-confusion', nombre: 'Esporas de confusión', jobCosto: 2, etiquetas: ['debuffer', 'cuerpo a cuerpo', 'control', 'criatura'],
    detalle: 'Cada golpe físico que te pega (de cerca o de lejos) te hace explotar esporas alrededor: tu Ef.Esp contra la Res.Mt de cada rival pegado a vos (el empate lo resiste); el que no la resiste queda Confundido 1 turno. ⚙ Automatizado: el mapa abre las tiradas después del golpe.', mods: [{stat: 'esporas', val: 1}]},
+  // 🍄 Esporas que asfixian (dueño, 2026-12-10, el Hongo de galería de las cuevas: «quiero que se activen al pegarle»; «solo alrededor. A rivales y a
+  // aliados. Y el daño es tóxico»; «reduce un nitro más un nitro por cada 5 puntos de diferencia en la tirada»).
+  {poolId: 'esporas-asfixian', nombre: 'Esporas que asfixian', jobCosto: 2, etiquetas: ['debuffer', 'cuerpo a cuerpo', 'control', 'criatura'],
+   detalle: 'Cada golpe físico que te pega (de cerca o de lejos) te hace explotar esporas alrededor: tu PdG especial contra la Res. especial de cada uno pegado a vos, rivales y aliados (el empate lo resiste); el que no la resiste recibe 1d6 de daño tóxico y pierde 1 No2 más 1 por cada 5 de diferencia. ⚙ Automatizado: el mapa abre las tiradas después del golpe.', mods: [{stat: 'asfixia', val: 1}]},
   {poolId: 'impulso', nombre: 'Impulso', jobCosto: 1, etiquetas: ['cualquiera', 'recursos'],
    detalle: '+1 No2 (nitros). ⚠ De las más fuertes para 1 Job: a revisar.', mods: [{stat: 'nitros', val: 1}]},
   // 🔭 La única de +1 Rango (dueño, 2026-11-25): era «Vista de halcón» (el id queda); «Largo alcance arcano» se retiró (Combatiente.pasivasAlDia).

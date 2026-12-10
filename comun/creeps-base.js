@@ -241,7 +241,7 @@
     'Oso pardo furioso': 'Zarpa de oso pardo', 'Huargo alfa': 'Colmillo de huargo alfa', 'Hidra de zarzas': 'Cabeza espinosa de hidra', 'Cabra montés': 'Cuerno de cabra montés',
     'Águila de risco': 'Garra de águila de risco', 'Yeti joven': 'Garra helada de yeti', 'Arpía de tormenta': 'Garra eléctrica de arpía', 'Wyvern joven': 'Aguijón de wyvern',
     'Dragón de ceniza joven': 'Escama de ceniza', 'Cuervo de mal agüero': 'Pico de cuervo de mal agüero', 'Arpía cantora': 'Garra de arpía cantora',
-    'Musgo carnívoro': 'Zarcillo de musgo carnívoro', 'Ent joven': 'Astilla de ent joven', 'Ent ancestral': 'Rama de ent ancestral', 'Hongo de galería': 'Sombrero de hongo de galería',
+    'Musgo carnívoro': 'Zarcillo de musgo carnívoro', 'Ent joven': 'Astilla de ent joven', 'Ent ancestral': 'Rama de ent ancestral',
     'Reina de las esporas': 'Corona de micelio', 'Enredadera parasitaria': 'Zarcillo parasitario',
     'Vigía de cristal': 'Esquirla de cristal del vigía', 'Nube de sílice': 'Puñado de sílice', 'Espectro de la ventisca': 'Copo de escarcha eterna',
     'Enjambre de esporas': 'Saco de esporas alienígenas', 'Cría rasgadora': 'Garra quitinosa de cría', 'Pulpo de vacío': 'Tentáculo de pulpo de vacío',
@@ -620,10 +620,7 @@
      Sus maldiciones enfrentan Especial contra Res. Mental del objetivo (a mano, como las de la clase Debuffer).
      Lo que le pasa a otros queda escrito en la descripción; se automatiza lo que le pasa a él mismo. */
   // Minas
-  cr('minas', 1, 'Hongo de galería', 'debuffer', 'planta', 'Sombrero venenoso',
-    ta('Esporas ciegas', 'Esporas en la cara: el objetivo tira con -1 a la PdG hasta el final de su próximo turno si falla Res.Mt (a mano).', 1),
-    [ta('Moho pegajoso', 'Deja el suelo pegajoso en flor de diámetro 3 (7 casillas): los que lo pisen quedan Rengos 2 turnos (a mano).', 2), 3],
-    'Crece donde hay humedad y hace toser a todos los que pasan.');
+  // 🍄 Hongo de galería: pasó al bestiario esencial (comun/creeps-esenciales.js, 2026-12-10).
   cr('minas', 2, 'Kobold maldiciente', 'debuffer', 'humanoide', 'Pico de juguete',
     ta('Maldición del pico roto', 'Especial contra Res.Mt: el objetivo queda Lisiado 2 turnos (a mano).', 1),
     [ta('Mal de mina', 'Especial contra Res.Mt: el objetivo queda Cansado (pierde un tercio de sus No2 máx.) 2 turnos (a mano).', 2), 4],

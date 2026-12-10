@@ -3654,7 +3654,9 @@ async function dueloAplicarEfectoBase(d, ef){
   }
   // «Pierde No2» (2026-10-02, Sonic Boom): cuántos = el número + la diferencia entre las tiradas; en 0, Sentado si corresponde.
   if(spec.nombre === 'Pierde No2'){
-    const n = Math.max(0, Math.round(num(spec.no2))) + (spec.no2Dif ? Math.abs(Math.round(num(d.contacto && d.contacto.dif))) : 0);
+    // (🍄 `no2DifCada`, las Esporas que asfixian; dueño, 2026-12-10: «reduce un nitro más un nitro por cada 5 puntos de diferencia»)
+    const difAbs = Math.abs(Math.round(num(d.contacto && d.contacto.dif))), cada = Math.round(num(spec.no2DifCada));
+    const n = Math.max(0, Math.round(num(spec.no2))) + (spec.no2Dif ? (cada > 1 ? Math.floor(difAbs / cada) : difAbs) : 0);
     if(t.tipo === 'creep'){
       const r = await modificarCreep(t.fichaId, sc => {
         const antes = num(sc.nitros); sc.nitros = Math.max(0, antes - n);

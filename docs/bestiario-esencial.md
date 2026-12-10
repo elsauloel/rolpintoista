@@ -65,7 +65,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
 | 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | ✅ 14 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas, Duende ladrón) | 6 |
-| 2 | 🕳 Cuevas | 📝 abanico propuesto y revisión de los 7 viejos (2026-12-10) | Escorpión de cavernas, Luciérnaga de gas | ✅ esas dos |
+| 2 | 🕳 Cuevas | 📝 abanico propuesto y revisión de los 7 viejos (2026-12-10) | Escorpión de cavernas, Luciérnaga de gas, Hongo de galería | ✅ esas tres |
 | 3 | ⛰ Montañas | — | — | — |
 | 4 | 🏛 Templos y ruinas | — | — | — |
 | 5 | ⚰ Cementerios y criptas | — | — | — |
@@ -241,6 +241,14 @@ aguijón… los escorpiones también tienen seda y son arácnidos». Primero se 
 - Estrategia: «Mago. Llena la cueva de fuego desde arriba. Su punto débil: aguanta poco y no tiene cómo escapar del cuerpo a cuerpo.»
 
 #### 🍄 Hongo de galería — Debuffer (vara: D3 Ladrón de fuerzas)
+
+> ✅ **Aprobado y programado (2026-12-10: «programarlo y cargarlo así»)**, con cambios sobre la propuesta de abajo, espejado con el Hongo de esporas
+> (dueño: «al igual que el otro hongo, una de las dos habilidades, las esporas que asfixian, quiero que se activen al pegarle»; «una flor de diámetro 5
+> es muy amplio. Vamos a hacerlo solo alrededor. A rivales y a aliados. Y el daño es tóxico»; «reduce un nitro más un nitro por cada 5 puntos de
+> diferencia»). Queda: la pasiva **Esporas que asfixian** (cada golpe físico que le pega: su PdG.Esp contra la Res.Esp de cada uno pegado, rivales y
+> aliados; 1d6 tóxico y pierde 1 No2 + 1 por cada 5 de diferencia; `vtt-hexgrid/js/161-esporas.js`) y una sola activa, **Esporas en la cara**
+> (Escalofrío). Vida 50 · SP 38 · No2 3 · Defensa 2 · Def.Esp 1 · PdG.Esp 13. Trofeo: **Sombrero de moho** (el «Sombrero de hongo» ya es del
+> Hongo de esporas). Reemplaza al viejo de las minas. Probado en el mapa (2026-12-10): diferencia 8 → −2 No2.
 
 **Hoy**: nivel 1. Esporas ciegas (−1 PdG si falla Res.Mt, a mano). Moho pegajoso (Rengos en flor, a mano).
 

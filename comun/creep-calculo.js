@@ -699,6 +699,7 @@ const CreepCalculo = (() => {
       tipoCriatura: tipoDe(sc).slice(0, 30),   // el tipo de criatura (Matabestias de los arcos, 2026-10-11)
       pasosSilenciosos: num(modTotal(sc, 'pasossilenciosos')) > 0,
       zumbido: num(modTotal(sc, 'zumbido')) > 0,
+      asfixia: num(modTotal(sc, 'asfixia')) > 0,   // 🍄 Esporas que asfixian (el Hongo de galería, 2026-12-10, js/161)
       esporas: num(modTotal(sc, 'esporas')) > 0,   // 🍄 Esporas de confusión (el Hongo, 2026-12-09): cada golpe físico, confunde a los rivales pegados (js/161)   // 🐝 Zumbido (el Avispón, 2026-12-09): el mapa abre su Destreza contra la Res.CC de quien queda pegado (js/160)
       masDanoElem: masDanoElemTodos(sc),   // 💍 los anillos elementales (2026-11-10): el +N lo cuenta también la pantalla del jugador golpeado
       // 😈 La Botella con un diablito (2026-11-26, cola: el jugador golpeado por una habilidad del creep veía «te va a entrar 14» y le entraban 16):

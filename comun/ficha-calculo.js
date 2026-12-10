@@ -102,6 +102,7 @@ const FichaCalculo = (() => {
     {id:'rescritmitad', label:'Mañas de sobreviviente', full:'Con la vida a la mitad o menos: + a la Resistencia a crítico contra todos los Tipos (se suma en el duelo)'},
     {id:'rescritcuarto', label:'Contra las cuerdas', full:'Con la vida en menos de un cuarto: + a la Resistencia a crítico contra todos los Tipos (se suma en el duelo)'},
     {id:'pasossilenciosos', label:'Paso ligero', full:'Paso ligero: no te oyen acercarte por la espalda (se te ve recién al quedar pegado, sin darle tiempo a darse vuelta) y atacar por la espalda te suma +1 PdG más'},
+    {id:'asfixia', label:'Esporas que asfixian', full:'Esporas que asfixian: cada golpe físico que te pega, tu PdG.Esp contra la Res.Esp de cada uno pegado (rivales y aliados); si no la resiste, 1d6 tóxico y pierde 1 No2 + 1 cada 5 de diferencia (el mapa)'},
     {id:'esporas', label:'Esporas de confusión', full:'Esporas de confusión: cada golpe físico que te pega, tu Ef.Esp contra la Res.Mt de cada rival pegado; si no la resiste, Confusión 1 turno (el mapa)'},
     {id:'zumbido', label:'Zumbido', full:'Zumbido: cada rival que queda pegado tira su Res.CC contra tu Destreza; si no la resiste, −2 PdG mientras siga pegado (el mapa)'},
     {id:'ritmo', label:'Marcar el ritmo', full:'Marcar el ritmo: al empezar la ronda, los aliados pegados a vos suben ese número de lugares en el orden de turnos'},

@@ -1069,6 +1069,20 @@
     trofeo: {nombre: 'Saco de gas'},
     estrategia: 'Mago. Larga la nube de metano sobre los rivales y la prende con una chispa: primero los envenena y después los hace volar. Vuela: no la tiran al piso ni la dejan renga. Su punto débil: aguanta poco y no tiene cómo escapar del cuerpo a cuerpo.'});
 
+  // 🍄 Hongo de galería (2026-12-10): Debuffer de las cuevas, el viejo de las minas rehecho. La vara: el D3 Ladrón de fuerzas (sus 33 puntos; la Varita
+  // arcana → las Esporas ciegas; las piezas de Def.Esp → el Sombrero de moho). Espejado con el Hongo de esporas del bosque (dueño: «al igual que el otro
+  // hongo, una de las dos habilidades, las esporas que asfixian, quiero que se activen al pegarle»; «solo alrededor. A rivales y a aliados. Y el daño es
+  // tóxico»; «un nitro más un nitro por cada 5 puntos de diferencia»): la pasiva Esporas que asfixian (vtt-hexgrid/js/161) y Esporas en la cara (Escalofrío).
+  bestia({linea: 'B-CUE-D3', zona: 'minas', nombre: 'Hongo de galería', rol: 'debuffer', rolTxt: 'debuffer', nivel: 1, atrib: [10, 2, 3, 6, 12], tipo: 'planta',   // Con Fue Agi Des Esp
+    arma: {nombre: 'Esporas ciegas', especialDe: 'Varita arcana', peso: 1,
+      detalle: 'La Varita arcana, natural: le sopla esporas a un rival en su Rango, su PdG.Esp contra la Evasión; 1d6 de daño directo. Con SP.'},
+    armadura: {nombre: 'Sombrero de moho', mods: [{stat: 'def', val: 2}, {stat: 'armadmg', val: 1}, {stat: 'resmg', val: 1}, {stat: 'pdgmg', val: 1}, {stat: 'sp', val: 2}],
+      detalle: 'Defensa +2 · Defensa especial +1 · Res. especial +1 · PdG especial +1 · SP +2.'},
+    estados: [{...Combatiente.PLANTA_ESTADO, detalle: 'Es un hongo: no se mueve, no esquiva (si lo atacan, su Evasión es 1, sin tirar), es inmune a los críticos y el fuego le hace el doble de daño. ⚙ Automatizado.'}],
+    pasivas: ['Esporas que asfixian'], habilidades: [['Esporas en la cara', 'Escalofrío']],
+    trofeo: {nombre: 'Sombrero de moho'},
+    estrategia: 'Debuffer. No se mueve: desde lejos les sopla esporas en la cara para que fallen; al que se le acerca a pegarle le explotan esporas que lo ahogan y le sacan aire (a los suyos también). Su punto débil: el fuego, y que no puede escapar.'});
+
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;
 })();

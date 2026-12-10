@@ -2687,8 +2687,8 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     if(e && nf(e.bajaCd) > 0) return {nombre: 'Baja cooldowns', caras: 1, exitos: 1, spec: null, bajaCd: Math.round(nf(e.bajaCd)),
       ...(nf(e.spRecupera) > 0 ? {spRecupera: Math.round(nf(e.spRecupera))} : {}),   // 🔋 Pila pila (2026-11-01): si trabaja con SP, recupera N SP
       detalle: `Si trabaja con cooldown: −${Math.round(nf(e.bajaCd))} a cada cooldown activo.${nf(e.spRecupera) > 0 ? ` Si trabaja con SP: recupera ${Math.round(nf(e.spRecupera))} SP.` : ''}`};
-    if(e && e.no2 !== undefined) return {nombre: 'Pierde No2', caras: 1, exitos: 1, spec: null, no2: Math.max(0, Math.round(nf(e.no2))), no2Dif: !!e.no2Dif, no2Sentado: !!e.no2Sentado,
-      detalle: `Pierde ${nf(e.no2)}${e.no2Dif ? ' + la diferencia' : ''} No2${e.no2Sentado ? '; si se queda sin No2, queda Sentado' : ''}.`};
+    if(e && e.no2 !== undefined) return {nombre: 'Pierde No2', caras: 1, exitos: 1, spec: null, no2: Math.max(0, Math.round(nf(e.no2))), no2Dif: !!e.no2Dif, no2Sentado: !!e.no2Sentado, ...(Math.round(nf(e.no2DifCada)) > 1 ? {no2DifCada: Math.round(nf(e.no2DifCada))} : {}),
+      detalle: `Pierde ${nf(e.no2)}${e.no2Dif ? (Math.round(nf(e.no2DifCada)) > 1 ? ` + 1 por cada ${Math.round(nf(e.no2DifCada))} de diferencia` : ' + la diferencia') : ''} No2${e.no2Sentado ? '; si se queda sin No2, queda Sentado' : ''}.`};
     // Con probabilidad (2026-10-05, armas especiales): `caras`/`exitos` como los efectos de un arma (33 % = 5 o 6 en d6: el duelo tira un d3 como d6); sin eso, entra siempre.
     const caras = Math.max(1, Math.round(nf(e.caras)) || 1);
     return {nombre: e.nombre || (e.cura ? 'Curación' : ''), caras, exitos: Math.min(caras, Math.max(1, Math.round(nf(e.exitos)) || 1)), ...(e.detalle ? {detalle: String(e.detalle)} : {}),

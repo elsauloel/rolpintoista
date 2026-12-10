@@ -229,7 +229,7 @@
   const TIPOS_NATURALES = new Set(['bestia', 'planta', 'elemental', 'alienígena', 'constructo', 'no-muerto', 'demonio', 'interdimensional', 'adefesio']);
   // Nombre del trofeo de cada creep con arma natural (desde el 2026-10-26 el valor es lo que vale su equipo natural: CreepCalculo.trofeo).
   const TROFEOS = {
-    'Rata de socavón': 'Dientes de rata de socavón', 'Luciérnaga de gas': 'Glándula de metano',
+    'Luciérnaga de gas': 'Glándula de metano',
     'Araña de cavernas': 'Colmillo de araña de cavernas',
     'Devorador de vetas': 'Diente de diamante', 'Lobo gris': 'Colmillo de lobo gris', 'Jabalí colmilludo': 'Colmillo de jabalí', 'Sapo venenoso': 'Lengua de sapo venenoso',
     'Oso pardo furioso': 'Zarpa de oso pardo', 'Huargo alfa': 'Colmillo de huargo alfa', 'Hidra de zarzas': 'Cabeza espinosa de hidra', 'Cabra montés': 'Cuerno de cabra montés',
@@ -322,10 +322,7 @@
   }
 
   /* ================= MINAS ================= */
-  cr('minas', 1, 'Rata de socavón', 'rapido', 'bestia', 'Dientes de rata',
-    at('Mordisco infectado', 'Si golpea, tirá 1d4: con 1 el objetivo queda Envenenado (a mano).', 'L'),
-    [ta('Plaga en la galería', 'Chilla y llama a la manada: entran 2 ratas más este turno (a mano).', 2), 3],
-    'Roedor enorme de las galerías, ataca en manada.');
+  // 🐀 Rata de socavón: pasó al bestiario esencial (comun/creeps-esenciales.js, 2026-12-10).
   cr('minas', 1, 'Minero poseído', 'brutal', 'humano', 'Pico oxidado',
     at('Picada', 'Golpe pesado de pico.', 'M'),
     [bu('Furia del filón', 'Se enfurece: +2 al daño 3 turnos.', 2, {dmg: 2}, 3), 3],

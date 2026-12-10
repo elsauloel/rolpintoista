@@ -1977,6 +1977,8 @@
   BV('Chasquido de mandíbulas', '¡Tu vieeeeja! 😜', ['bestia'], ['colmillos y mandíbulas']);   // 🪲 Escarabajo de cobre
   BV('Cerrar el caparazón', 'Piel de hierro', ['bestia'], [], sp => {   // 🪲 Escarabajo de cobre
     sp.detalle = sp.detalle.replace('Endurece el cuerpo como el hierro', 'Se encierra en su caparazón de cobre'); });
+  BV('Dentellada', 'Estocada', ['bestia'], ['colmillos y mandíbulas'], sp => {   // 🐀 Rata de socavón
+    sp.detalle = sp.detalle.replace('Una punzada directa al punto débil', 'Una mordida directa al punto débil'); });
   BV('Temblor', 'Barrido', ['bestia'], ['cuerpo entero'], sp => {   // 🪱 Gusano de roca (el Temblor viejo, a mano, se fue con el creep viejo de nivel 4)
     // (dueño, 2026-12-10: «agregaselo», el Derribar: al que le pega lo deja Sentado, como el Coletazo empuja)
     sp.detalle = sp.detalle.replace('Gira con su arma y le pega', 'Sacude el suelo con todo el cuerpo y le pega').replace('uno por uno.', 'uno por uno, y al que le pega lo deja Sentado.');

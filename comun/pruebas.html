@@ -136,9 +136,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
-<script src="creeps-base.js?v=20261210topo"></script>
-<script src="skills-creep-base.js?v=20261210excavar"></script>
-<script src="creeps-esenciales.js?v=20261210excavar"></script>
+<script src="creeps-base.js?v=20261210rata"></script>
+<script src="skills-creep-base.js?v=20261210rata"></script>
+<script src="creeps-esenciales.js?v=20261210rata"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
 <script src="editar-item.js"></script>
@@ -4931,7 +4931,7 @@ prueba('🎲 Creep al azar (Summoner, 2026-12-07): sale uno de nivel 1 de la bol
   S.nitros = 10; S.spGastado = 0; S.efectos = []; S.invocaciones = [];
   S.habilidades = [{...structuredClone(hab), id: 'hc'}];
   const n1 = CREEPS_BASE.filter(c => c.datos && Number(c.nivel) === 1), bolsa = n1.filter(c => !c.etiquetas.some(t => /^humano$/.test(t))), ix = bolsa.findIndex(c => /^Lobo gris/.test(c.nombre)), c0 = bolsa[ix];
-  igual([bolsa.length, n1.length], [60, 105]);   // + el Topo excavador (2026-12-10)   // + el Escarabajo de cobre (2026-12-10)   // + el Gusano de roca (2026-12-10, de nivel 4 pasó al bestiario de nivel 1)
+  igual([bolsa.length, n1.length], [60, 105]);   // (2026-12-10: la Rata de socavón ya era de nivel 1: se reemplazó, no se suma)   // + el Topo excavador (2026-12-10)   // + el Escarabajo de cobre (2026-12-10)   // + el Gusano de roca (2026-12-10, de nivel 4 pasó al bestiario de nivel 1)
     // sin humanos; los humanoides sí (P454); + el Jabalí (2026-12-08) la Hormiga soldado, el Oso, el Musgo, el Ciervo, el Lobo, el Búho, el Avispón, la Araña tejedora, la Luciérnaga chispeante, el Duende ladrón, la Abeja obrera, la Yarará y el Hongo de esporas (2026-12-09) del bestiario
   const avisos = [], toasts = [], preguntas = [];
   const ui = {toast: t => toasts.push(t), confirmar: async () => true, fijarHp: () => {}, efecto: () => null, colocarTrampa: () => {}, avisarZona: () => {}, cambio: () => {}, terminar: (it, a, x, y) => FichaAcciones.terminarEjecucionHab(S, it, a, x, y, ui), mesaHabilidad: () => {},
@@ -10395,7 +10395,7 @@ prueba('🐉 El bestiario en el pool de habilidades de creep (2026-12-09): las d
     t('Embestida').includes('bestia') && !t('Embestida').includes('humanoide'), t('Fotosíntesis voraz').includes('planta'), HABILIDADES_CREEP_CATALOGO.filter(e => e.nombre === 'Embestida').length,
     HABILIDADES_CREEP_CATALOGO.find(e => e.nombre === 'Zarpazo').etiquetas.includes('garras'), HABILIDADES_CREEP_CATALOGO.find(e => e.nombre === 'Cornada').etiquetas.includes('cuernos y astas'),
     !!grupo && grupo.tags.includes('garras') && grupo.tags.includes('zarcillos y raíces'), B.find(e => e.nombre === 'Fotosíntesis voraz').datos.cd],
-    ['Embestida,Colmillazo,Todas a una,Cortar la coraza,Rugido,Lianas,Abrazo de zarcillos,Brinco,Fotosíntesis voraz,Silencio nocturno,Picada silenciosa,Pasada rasante,Aguijonazo,Chorro de ácido,Tela tendida,Resplandor,Fogonazo,Chispazo,Zumbido de la colmena,Feromona de alarma,Mordida al tobillo,Entre la hojarasca,Esporas somníferas,Manos largas,Polvo de hada,Mordisco de roca,Chasquido de mandíbulas,Cerrar el caparazón,Temblor', true, true, true, true, 1, true, true, true, 4]);
+    ['Embestida,Colmillazo,Todas a una,Cortar la coraza,Rugido,Lianas,Abrazo de zarcillos,Brinco,Fotosíntesis voraz,Silencio nocturno,Picada silenciosa,Pasada rasante,Aguijonazo,Chorro de ácido,Tela tendida,Resplandor,Fogonazo,Chispazo,Zumbido de la colmena,Feromona de alarma,Mordida al tobillo,Entre la hojarasca,Esporas somníferas,Manos largas,Polvo de hada,Mordisco de roca,Chasquido de mandíbulas,Cerrar el caparazón,Dentellada,Temblor', true, true, true, true, 1, true, true, true, 4]);
   const f = armarHabilidadDeCreep(B.find(e => e.nombre === 'Fotosíntesis voraz').datos, 1);
   igual([f.nombre, f.nombreOriginal, f.curaMasCon, f.curaSinCon, !!f.unaVez, f.cd], ['Fotosíntesis voraz', 'Segundo aliento', 10, true, false, 4]);
 });
@@ -10508,6 +10508,13 @@ prueba('🕳 Bestiario esencial (2026-12-10): el Topo excavador — reemplaza al
     [d.equipo[0].tipoDado, d.equipo[0].danoFijo, (d.equipo[0].efectosGolpe || []).map(e => e.nombre + ' ' + e.exitos + '/' + e.caras).join()].join(':'),
     d.habilidades.map(x => x.nombre).join(), !!ex.excavar, /zarpazo/.test(ex.detalle || '') && !/apuñal|1d6/.test((ex.detalle || '') + (ex.ataqueTxt || '') + (ex.reglas || '')) && /cooldown 3/.test(ex.detalle || ''), [ex.cd, (ex.duelo && ex.duelo.arma || {}).dadoExtra || ''].join(), CreepCalculo.defensaEfectiva(d), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
     [1, 'esencial,bestiario,minas,melee,nivel 1,bestia', '9,9,5,8,2', 45, '8:1:Sangrado 3/6', 'Excavar,Zarpazo', true, true, '3,', 4, 'Garra de topo', 0]);
+});
+prueba('🐀 Bestiario esencial (2026-12-10): la Rata de socavón — reemplaza a la de las minas; vara L2 Envenenador, Mordisco infectado y Dentellada', () => {
+  const todos = CREEPS_BASE.filter(c => c.nombre === 'Rata de socavón'), c = todos[0], d = c.datos, a = d.equipo[0];
+  igual([todos.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax,
+    [a.tipoDado, a.danoFijo, a.perfora, (a.efectosGolpe || []).map(e => e.nombre + ' ' + e.exitos + '/' + e.caras + ' ×' + e.stacks).join()].join(':'),
+    d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '')).join(), CreepCalculo.defensaEfectiva(d), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
+    [1, 'esencial,bestiario,minas,asalto,nivel 1,bestia', '6,5,10,10,2', 30, '4:0:1:Envenenar 1/1 ×2', 'Mordisco infectado:,Dentellada:Estocada', 2, 'Cola de rata', 0]);
 });
 prueba('💧 Apurar con SP (2026-12-10, P456, dueño: «que pueda pagar el costo en SP de la habilidad para bajarle en 1 el valor del CD… que los creeps no regeneren SP»)', () => {
   const sc = CreepCalculo.normalizar(structuredClone(CREEPS_BASE.find(c => c.nombre === 'Gusano de roca').datos));

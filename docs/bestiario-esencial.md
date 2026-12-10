@@ -184,7 +184,9 @@ Cómo quedó: el Zarpazo es el del pool (ya tenía nombre de bestia: Crítico po
 - Trofeo: **Garra de topo**.
 - Estrategia: «Híbrido. Se esconde bajo tierra y sale al lado del más débil. Su punto débil: cuando sale queda expuesto.»
 
-#### 🐀 Rata de socavón — Liviano (vara: L2 Envenenador)
+#### 🐀 Rata de socavón — Liviano (vara: L2 Envenenador) (✅ programada, 2026-12-10: reemplaza a la de las minas)
+
+Cómo quedó: el Mordisco infectado es el del pool (ya tenía nombre de bestia: Perfora 2 y Veneno 3); la Estocada → Dentellada. La Plaga en la galería quedó afuera hasta que el dueño decida.
 
 **Hoy**: nivel 1. Mordisco infectado (1d4: con 1, Envenenado, a mano). Plaga en la galería (entran 2 ratas, a mano).
 

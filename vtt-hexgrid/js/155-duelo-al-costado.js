@@ -39,6 +39,16 @@ function dcVistaPara(ids, r){
   const zoom = Math.max(DC_ZOOM_MIN * (libre < r.width / 2 ? 0.6 : 1), Math.min(DC_ZOOM_MAX, libre * 0.8 / w, r.height * 0.6 / h));
   return {zoom, x: libre / 2 - cx * zoom, y: r.height * 0.56 - cy * zoom};   // (un poco más abajo del medio: arriba quedan el «−N» y el «¡CRÍTICO!», js/156)
 }
+/* 🪟 Al abrirse un duelo en esta pantalla se cierran la Botonera y las Acciones de un creep (dueño, 2026-12-09: «mientras sucede el duelo se vea el
+   mapa… cuando se usa la botonera para un ataque o para un skill… se tiene que cerrar automáticamente»; ya pasaba al elegir el objetivo; esto cubre
+   que estuvieran abiertas por otra cosa, por ejemplo las Acciones del creep al que le pegan; «estaría bien que el mapa también cubra ese caso»).
+   Una tirada libre (Fuerza, Constitución…) no abre duelo: ahí no se cierran. Si se está escribiendo adentro (editar un creep), se dejan. */
+let dcCerro = null;
+function dcCerrarVentanas(){
+  const escribiendo = host => { const a = document.activeElement; return !!(host && a && host.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
+  try{ if(typeof bn !== 'undefined' && bn && bn.host && !bn.host.hidden && !escribiendo(bn.host) && typeof cerrarBotoneraNueva === 'function') cerrarBotoneraNueva(); }catch(err){}
+  try{ if(typeof ac !== 'undefined' && ac && ac.host && !ac.host.hidden && !escribiendo(ac.host) && typeof cerrarAccionesNuevas === 'function') cerrarAccionesNuevas(); }catch(err){}
+}
 function dcIr(dest){
   const de = {zoom: vista.zoom, x: vista.x, y: vista.y}, t0 = performance.now(), mia = ++dcAnim;
   const paso = ahora => {
@@ -61,6 +71,7 @@ function dcRevisar(){
   dcAlCostado(document.getElementById('duelo-fondo-sale'), r);
   const d = typeof Duelo !== 'undefined' && Duelo.abiertoDato ? Duelo.abiertoDato() : null;
   const id = d && Duelo.abiertoId ? Duelo.abiertoId() : null;
+  if(id && id !== dcCerro){ dcCerro = id; dcCerrarVentanas(); }
   if(id && id !== dcDuelo && r.width >= DC_ANCHO_MIN){
     const dest = dcVistaPara([d.atacante && d.atacante.tokenId, d.defensor && d.defensor.tokenId].filter(Boolean), r);
     if(dest){

@@ -3641,6 +3641,12 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
         ['detalle', 'ataqueTxt'].forEach(k => { if(typeof h[k] === 'string') h[k] = h[k].replace('pierde 2 No2 más la diferencia', 'pierde 1 No2 más la diferencia').replace('pierde 2 No2 + la diferencia', 'pierde 1 No2 + la diferencia'); });
         cambio = true;
       }
+      // 😮‍💨 (dueño, 2026-12-10: «1 más la diferencia cada 5») Robar el aliento saca 1 No2 + 1 por cada 5 de diferencia: la guardada se pone al día.
+      if(h && h.nombre === 'Robar el aliento' && h.duelo && typeof h.duelo === 'object' && Array.isArray(h.duelo.efectos) && h.duelo.efectos.some(e => e && e.nombre === 'Pierde No2' && e.no2Dif && !e.no2DifCada)){
+        h.duelo.efectos.forEach(e => { if(e && e.nombre === 'Pierde No2' && e.no2Dif && !e.no2DifCada) e.no2DifCada = 5; });
+        ['detalle', 'ataqueTxt'].forEach(k => { if(typeof h[k] === 'string') h[k] = h[k].replace('pierde 1 No2 más la diferencia', 'pierde 1 No2 más 1 por cada 5 de diferencia').replace('pierde 1 No2 + la diferencia', 'pierde 1 No2 + 1 cada 5 de diferencia'); });
+        cambio = true;
+      }
       // 🪝 Arrastrar engancha con la PdG, no con la Destreza (dueño, 2026-11-04): el texto guardado se pone al día (la tirada la hace el mapa, js/78).
       if(h && h.nombre === 'Arrastrar' && ['detalle', 'ataqueTxt'].some(k => typeof h[k] === 'string' && /Destreza contra (la )?Evasión/.test(h[k]))){
         ['detalle', 'ataqueTxt'].forEach(k => { if(typeof h[k] === 'string') h[k] = h[k].replace('Su Destreza contra la Evasión del rival', 'Su Probabilidad de Golpe contra la Evasión del rival').replace('Destreza contra Evasión', 'PdG contra Evasión'); });

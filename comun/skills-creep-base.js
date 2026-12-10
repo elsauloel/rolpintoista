@@ -866,10 +866,10 @@
   // 😮‍💨 Auditada (dueño, 2026-10-26; Debuffer, «drenar No2», el 20 del rol: «vamos con robar el aliento»; «va sin tope»): su PdG.Esp contra la Res.Esp
   // de un rival en su Rango; 1d6 siniestro y pierde 1 No2 + la diferencia entre las tiradas (era 2 + la diferencia hasta el 2026-11-03, dueño), sin tope (nunca baja de 0); en 0, Sentado (el «Pierde No2»
   // del Sonic Boom, js/13). Costo de Claude: 2 No2 y 3 SP, o cooldown 3.
-  H('Robar el aliento', 'DX', '*', 'x', 3, {detalle: 'Le roba el aliento a un rival dentro de su Rango: su PdG especial contra la Resistencia especial; si gana, 1d6 de daño siniestro y pierde 1 No2 más la diferencia entre las tiradas. Cuesta 2 No2 y 3 SP, o cooldown 3.',
-    no2: 2, spCosto: 3, auditada: true, ataqueTxt: 'su PdG.Esp contra la Res.Esp; 1d6 siniestro y pierde 1 No2 + la diferencia (en 0, Sentado)',
+  H('Robar el aliento', 'DX', '*', 'x', 3, {detalle: 'Le roba el aliento a un rival dentro de su Rango: su PdG especial contra la Resistencia especial; si gana, 1d6 de daño siniestro y pierde 1 No2 más 1 por cada 5 de diferencia entre las tiradas. Cuesta 2 No2 y 3 SP, o cooldown 3.',
+    no2: 2, spCosto: 3, auditada: true, ataqueTxt: 'su PdG.Esp contra la Res.Esp; 1d6 siniestro y pierde 1 No2 + 1 cada 5 de diferencia (en 0, Sentado)',
     duelo: {objetivo: 'enemigo', tira: 'pdgmg', contra: ['resmg'], alcance: 'rango', dano: true, danoFormula: '1d6', tipoDano: 'siniestro',
-      efectos: [{nombre: 'Pierde No2', no2: 1, no2Dif: true, no2Sentado: true}]}});
+      efectos: [{nombre: 'Pierde No2', no2: 1, no2Dif: true, no2DifCada: 5, no2Sentado: true}]}});   // (1 + 1 cada 5 de diferencia: dueño, 2026-12-10, «1 más la diferencia cada 5», como las Esporas que asfixian)
   // 🛡💀 Auditada (dueño, 2026-10-24; el Debuffer, «Maldición de la coraza»): reemplaza a la vieja Maldición (a mano). Su PdG.Esp contra la Res.Esp
   // de un rival en su Rango; si gana, Coraza maldita (−2 Defensa y −2 Defensa especial, 3 turnos): todos le pegan más. 2 No2 y 3 SP, o cooldown 3.
   H('Maldición de la coraza', 'X', '*', 'gx', 3, {detalle: 'Le maldice la armadura a un rival dentro de su Rango: su PdG especial contra la Resistencia especial; si gana, queda con Coraza maldita. Cuesta 2 No2 y 3 SP, o cooldown 3.',
@@ -1801,7 +1801,7 @@
       reglas: ["El daño lo frenan la Defensa especial y la Res. siniestro. Si entra, Herida sombría: no se cura hasta el final de su próximo turno.", "Debilitado: −1 a todas sus tiradas; otra vez, −1 más.", "Lento: el primer casillero que mueve en cada turno le cuesta el doble de No2."]},
     "Maldición tormentosa": {antes: "Le echa una maldición tormento", detalle: "Le echa una maldición tormentosa a un rival dentro de su Rango: su PdG especial contra la Resistencia especial; si gana, 1d6 de daño siniestro y queda Atormentado 3 turnos. Cuesta 2 No2 y 5 SP, o cooldown 3.",
       reglas: ["El daño lo frenan la Defensa especial y la Res. siniestro.", "Atormentado: cada acción que le cuesta No2 le saca vida al pagarla (lo que costó menos 1) y pierde 1 de vida cada 2 casillas que se mueve.", "Acumulable: otra vez, +1 a cada cosa y vuelve a durar 3 turnos."]},
-    "Robar el aliento": {antes: "Le roba el aliento a un rival ", detalle: "Le roba el aliento a un rival dentro de su Rango: su PdG especial contra la Resistencia especial; si gana, 1d6 de daño siniestro y pierde 1 No2 más la diferencia entre las tiradas. Cuesta 2 No2 y 3 SP, o cooldown 3.",
+    "Robar el aliento": {antes: "Le roba el aliento a un rival ", detalle: "Le roba el aliento a un rival dentro de su Rango: su PdG especial contra la Resistencia especial; si gana, 1d6 de daño siniestro y pierde 1 No2 más 1 por cada 5 de diferencia entre las tiradas. Cuesta 2 No2 y 3 SP, o cooldown 3.",
       reglas: ["El daño lo frenan la Defensa especial y la Res. siniestro.", "Los No2 nunca bajan de 0; si se queda sin No2, cae Sentado."]},
     "Maldición de la coraza": {antes: "Le maldice la armadura a un ri", detalle: "Le maldice la armadura a un rival dentro de su Rango: su PdG especial contra la Resistencia especial; si gana, queda con Coraza maldita. Cuesta 2 No2 y 3 SP, o cooldown 3.",
       reglas: ["Coraza maldita: −2 a su Defensa y −2 a su Defensa especial durante 3 turnos, contra todos."]},

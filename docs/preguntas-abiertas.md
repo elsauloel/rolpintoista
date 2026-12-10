@@ -4670,3 +4670,15 @@ Ef.Esp y resistencias. Opciones propuestas (Claude recomienda la A):
   habilidad («💧 Nombre: espera 2 → 1 · N SP»); se elige una o «No apurar» (`CreepAcciones.apurables`, la marca `apuroClave` = la clave de ese inicio de
   turno; vtt-hexgrid/js/04 `creepApurarOfrecer`). Fuera del orden de turnos no se puede.
 - ✅ **Costo (dueño, 2026-12-10)**: «el valor de SP para acelerar debería ser el doble al valor de SP "normal", el que constaría en el "modo SP"»: apurar cuesta **el doble** del SP de la habilidad (`CreepAcciones.costoApurar`).
+
+## P457 · ¿Un creep con arma natural puede hacer Parry? (2026-12-10) ✅
+- ✅ **Dueño, 2026-12-10**: «si se puede o no va a terminar siendo muy circunstancial, así que hay que dejarlo habilitado y que el GM decida en cada caso
+  si se puede o no». El botón de Parry sigue disponible también con armas naturales (aguijón, garras, mandíbulas…); no se bloquea.
+
+## P458 · Todas las habilidades de creep, +1 al cooldown (dueño, 2026-12-10) ✅
+- ✅ «Todas las habilidades de creep que ya están cargadas con su CD, le sumaría en 1 el valor de CD». **Programado**: `armarHab` (comun/creeps-base.js)
+  suma `CD_MAS = 1` a toda habilidad que tenga cooldown (las de 0 siguen en 0) y pone al día los textos («cooldown 3» → «cooldown 4») en el detalle,
+  el resumen del ataque y las reglas; la biblioteca de habilidades de creep (comun/skills-creep-base.js) muestra el número nuevo. Las recetas guardan el
+  de antes: el +1 lo pone siempre `armarHab`, así vale para el pool, el bestiario y los creeps viejos de fábrica.
+- Lo que **ya está puesto en una partida** (creeps guardados en Firebase) queda con su cooldown de antes; si se lo quiere al día, se vuelve a cargar
+  el creep desde la biblioteca. Excavar (bajo tierra) queda en 4 para los creeps.

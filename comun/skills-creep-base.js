@@ -1992,6 +1992,8 @@
     sp.detalle = sp.detalle.replace('Gira con su arma y le pega', 'Sacude el suelo con todo el cuerpo y le pega').replace('uno por uno.', 'uno por uno, y al que le pega lo deja Sentado.');
     sp.ataqueTxt = sp.ataqueTxt + '; al que le pega, lo deja Sentado';
     sp.duelo.efectos = [{nombre: 'Sentado', detalle: 'El temblor lo tira al piso: queda Sentado.'}]; });
+  // ⏱ +1 al cooldown (dueño, 2026-12-10): lo que muestra la biblioteca dice el cooldown nuevo (las recetas guardan el de antes; lo suma armarHab).
+  lista.forEach(e => { e.detalle = U.cdTxtMas(e.detalle); });
   window.HABS_CREEP_SINTESIS = SINTESIS;
   window.HABILIDADES_CREEP_BASE = lista;
   window.HABILIDADES_CREEP_CATALOGO = lista.filter(e => !e.archivada);

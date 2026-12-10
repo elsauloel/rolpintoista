@@ -148,7 +148,15 @@
   // skills de creep); si no, se adivina por palabras del nombre y la descripción. Es solo el punto de partida: se edita.
   const MAGICA_RE = /m[aá]gic|hechiz|arcan|conjur|rel[aá]mpago|rayo|bola de fuego|llamarada|escarcha|hielo|descarga el[eé]ctrica|misil|maldici|sagrad|espectral|ps[ií]quic|[ií]gne|flama|fuego/i;
   const esHabMagica = (nombre, detalle) => MAGICA_RE.test(String(nombre || '') + ' ' + String(detalle || ''));
-  function armarHab(sp, n, cd, lenta){
+  /* ⏱ +1 al cooldown de todas las habilidades de creep (dueño, 2026-12-10: «todas las habilidades de creep que ya están cargadas con su CD, le sumaría en
+     1 el valor de CD»). Se suma acá, al armar la habilidad (el pool, las del bestiario y las de los creeps viejos), y en sus textos («cooldown N»); las
+     recetas guardan el número de antes. Los creeps ya puestos en una partida conservan el suyo. La lista de la biblioteca lo muestra igual
+     (comun/skills-creep-base.js, `cdTxtMas`). */
+  const CD_MAS = 1;
+  const cdTxtMas = t => typeof t === 'string' ? t.replace(/([Cc]ooldown )(\d+)/g, (m, a, k) => a + (Number(k) + CD_MAS)) : t;
+  function armarHab(sp0, n, cd0, lenta){
+    const cd = Math.max(0, Math.round(Number(cd0) || 0)) + (Number(cd0) > 0 ? CD_MAS : 0);
+    const sp = {...sp0, detalle: cdTxtMas(sp0.detalle), ...(sp0.ataqueTxt !== undefined ? {ataqueTxt: cdTxtMas(sp0.ataqueTxt)} : {}), ...(sp0.reglas !== undefined ? {reglas: cdTxtMas(sp0.reglas)} : {})};
     const arranca = lenta && !sp.disponibleAlInicio;   // (2026-10-24, el Estandarte: «cooldown 4, pero disponible desde el inicio del combate»)
     const ad = armarDetalle(sp, n, cd, arranca);
     const h = {nombre: sp.nombre, detalle: ad.descripcion, cd, cdActual: arranca ? cd : 0, costo: '', nitrosCosto: sp.no2};
@@ -1362,7 +1370,7 @@
     const ROL_INV = {melee: 'brutal', tanque: 'tanque', asalto: 'rapido', rango: 'rango', 'mágico': 'mago', apoyo: 'apoyo', debuffer: 'debuffer'}, ESC_INV = {'volcán': 'fuego', glaciar: 'hielo', tormenta: 'rayo', cripta: 'cripta'};
     registrarHab(sp, cd, {nombre: c.nombre.replace(/ \(auditar\)$/, ''), n, rol: ROL_INV[c.etiquetas.find(t => ROL_INV[t])] || '', tipo: c.etiquetas.find(t => ['elemental', 'no-muerto'].includes(t)) || '', esc: ESC_INV[c.etiquetas.find(t => ESC_INV[t])] || ''});
     c.datos.habilidades.push(h);
-    c.detalle = c.detalle.replace(/ Rápida:/, ' Tercera: ' + sp.nombre + ' (CD ' + cd + ').' + ' Rápida:');
+    c.detalle = c.detalle.replace(/ Rápida:/, ' Tercera: ' + sp.nombre + ' (CD ' + (cd + CD_MAS) + ').' + ' Rápida:');
     c.etiquetas = [...new Set([...c.etiquetas, ...mecEtiquetas(sp)])];
   }
   const RASTRO = () => tercera(zo('Rastro de llamas', 'Deja fuego por las casillas por donde pasa: terreno incendiado 3 turnos (a mano, con Terreno y Formas → Fuego). Daña al que entra.', 2, 'M'), 4);
@@ -1696,5 +1704,5 @@
       return {nombre: c.nombre || d.nombre, nivel, suma, meta, hp: Number(d.hp) || 0, hpEsperado: (Number(d.con) || 0) * 5};
     }).filter(x => x.suma !== x.meta || x.hp !== x.hpEsperado);
   }
-  window.CreepsBaseUtil = {habsDeCreeps, verificarPresupuesto, armarHab, armarDetalle, esHabMagica, MANUAL_RE, esTrampa: sp => sp.trampa !== undefined || !!sp.colocar, aplicaDe, hayManual, APLICA};
+  window.CreepsBaseUtil = {CD_MAS, cdTxtMas, habsDeCreeps, verificarPresupuesto, armarHab, armarDetalle, esHabMagica, MANUAL_RE, esTrampa: sp => sp.trampa !== undefined || !!sp.colocar, aplicaDe, hayManual, APLICA};
 })();

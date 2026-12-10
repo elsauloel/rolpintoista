@@ -136,8 +136,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
-<script src="creeps-base.js?v=20261210escorpion"></script>
-<script src="skills-creep-base.js?v=20261210escorpion"></script>
+<script src="creeps-base.js?v=20261210cdmas"></script>
+<script src="skills-creep-base.js?v=20261210cdmas"></script>
 <script src="creeps-esenciales.js?v=20261210escorpion2"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
@@ -1701,13 +1701,13 @@ prueba('🧿 Disipar (2026-10-25): PdG.Esp contra Res.Esp; el efecto «disipar»
   const ej = Combatiente.habEjecucion(h, h.duelo, {stat: () => 3, etq: s => s});
   const limpio = Duelo.limpiarHab(ej);
   igual([ej.efectos[0].disipar, limpio.efectos[0].disipar, Duelo.specDeEfecto(limpio.efectos[0]).disipar, limpio.contra[0].modo, h.cd, h.spCosto, e.etiquetas.includes('auditada')],
-    [true, true, true, 'resmg', 3, 3, true]);
+    [true, true, true, 'resmg', 4, 3, true]);
 });
 prueba('☄ Meteoro (2026-10-24): cooldown 3 que arranca activo, 4d6 físico + 2d6 de fuego', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Meteoro');
   const h = armarHabilidadDeCreep(e.datos, 2);
   igual([h.cd, h.cdActual, h.meteoro.fisico, h.meteoro.fuego, h.meteoro.radio, h.spCosto, e.etiquetas.includes('lenta'), !HABILIDADES_CREEP_BASE.some(x => x.nombre === 'Lluvia de meteoros')],
-    [3, 3, '4d6', '2d6', 2, 5, true, true]);
+    [4, 4, '4d6', '2d6', 2, 5, true, true]);
 });
 prueba('🐂 Cornada (2026-10-21): +1 PdG, +1 al daño, empuja 1 y toma carrera', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Cornada');
@@ -1725,12 +1725,12 @@ prueba('🩸 Las cuatro variantes del Sangrado, humanoide y bestia (2026-10-21)'
 prueba('🩸 La versión fuerte del Sangrado: Tajo de carnicero y Destripar (2026-10-21)', () => {
   const v = n => { const h = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === n).datos, 2); const a = Combatiente.ataqueConArreglos(h, h.duelo, {arma: {}});
     const est = EstadosAplicar.componer(a.efectos[0].spec); return [a.perfora, a.mods.critBono, est.stacks, est.turnos, est.permanente, h.spCosto, h.cd].join('/'); };
-  igual(['Tajo de carnicero', 'Destripar'].map(v), ['1/1/3/3/false/4/4', '1/1/3/3/false/4/4']);
+  igual(['Tajo de carnicero', 'Destripar'].map(v), ['1/1/3/3/false/4/5', '1/1/3/3/false/4/5']);
 });
 prueba('🦵 El Rengo: Golpe a la rodilla, Tarascón al tobillo y Tiro a la rodilla (2026-10-21)', () => {
   const v = n => { const h = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === n).datos, 2); const a = Combatiente.ataqueConArreglos(h, h.duelo, {arma: {}});
     const est = EstadosAplicar.componer(a.efectos[0].spec); return [est.nombre, est.turnos, !!est.rengo, h.spCosto, h.cd].join('/'); };
-  igual(['Golpe a la rodilla', 'Tarascón al tobillo', 'Tiro a la rodilla'].map(v), ['Rengo/2/true/2/3', 'Rengo/2/true/2/3', 'Rengo/2/true/2/3']);
+  igual(['Golpe a la rodilla', 'Tarascón al tobillo', 'Tiro a la rodilla'].map(v), ['Rengo/2/true/2/4', 'Rengo/2/true/2/4', 'Rengo/2/true/2/4']);
 });
 prueba('🕸 Redes y 🤼 agarres de creep (2026-10-21)', () => {
   const h = n => armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === n).datos, 2);
@@ -1756,7 +1756,7 @@ prueba('🛡 Aguante (2026-10-21): +2 Defensa y +2 Def.Esp; los golpes pasan a s
 prueba('💨 Hit and run (2026-10-21): el ataque lleva alejarse 2; etiquetas de rol y mecánica', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Hit and run'), h = armarHabilidadDeCreep(e.datos, 2);
   const a = Combatiente.ataqueConArreglos(h, h.duelo, {arma: {}});
-  igual([a.alejarse, h.spCosto, h.cd, a.mods.dados, e.etiquetas.includes('choque liviano'), e.etiquetas.includes('golpear y alejarse')], [2, 2, 3, 0, true, true]);
+  igual([a.alejarse, h.spCosto, h.cd, a.mods.dados, e.etiquetas.includes('choque liviano'), e.etiquetas.includes('golpear y alejarse')], [2, 2, 4, 0, true, true]);
 });
 prueba('🦘 Salto y Salto aplastante (2026-10-21)', () => {
   const v = n => { const h = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === n).datos, 2); const a = Combatiente.ataqueConArreglos(h, h.duelo, {arma: {}});
@@ -1770,7 +1770,7 @@ prueba('🦘 Salto aplastante: cooldown 4, pero arranca disponible (2026-11-09)'
   CreepCalculo.migrarPielYMisiles(sc);
   const emb = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Embestidor' && (c.datos || c).nivel === 1), d1 = emb.datos || emb;
   igual([h.cd, h.cdActual, !!h.cdArranca, /arranca con el cooldown/.test(h.detalle), e.etiquetas.includes('lenta'), viejo.cdActual, !!viejo.cdArranca, /lenta/.test(viejo.detalle),
-    CreepCalculo.nitrosMax(d1), d1.fue], [4, 0, false, false, false, 0, false, false, 7, 7]);   // y el Embestidor nv1: Fue 7, Agi 7 → 7 No2 (dueño, 2026-11-09)
+    CreepCalculo.nitrosMax(d1), d1.fue], [5, 0, false, false, false, 0, false, false, 7, 7]);   // y el Embestidor nv1: Fue 7, Agi 7 → 7 No2 (dueño, 2026-11-09)
 });
 prueba('👁 Vigilancia (2026-10-21): el estado, la del creep y la del Shooter', () => {
   const h = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Vigilancia').datos, 2);
@@ -1783,18 +1783,18 @@ prueba('🎯 Disparo señalador (2026-10-21): Presa (Evasión −1) y Marcado', 
   const h = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Disparo señalador').datos, 2);
   const a = Combatiente.ataqueConArreglos(h, h.duelo, {});
   const P = estadosPresetCreep().find(p => p.nombre === 'Presa');
-  igual([h.cd, a.efectos.map(e => (e.spec || {}).nombre).join(','), P.turnos, P.presa, JSON.stringify(P.mods)], [3, 'Presa,Marcado', 2, 2, '[{"stat":"eva","val":-1}]']);
+  igual([h.cd, a.efectos.map(e => (e.spec || {}).nombre).join(','), P.turnos, P.presa, JSON.stringify(P.mods)], [4, 'Presa,Marcado', 2, 2, '[{"stat":"eva","val":-1}]']);
 });
 prueba('☠ Hoja envenenada y Mordisco infectado (choque liviano, 2026-10-25): ataque con Perfora 2; si pega, Veneno 3', () => {
   const hs = ['Hoja envenenada', 'Mordisco infectado'].map(n => armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === n).datos, 2));
   igual(hs.map(h => [h.duelo.modo, h.duelo.arma.perfora, h.duelo.efectos[0].nombre, h.duelo.efectos[0].stacks, h.nitrosCosto, h.cd]),
-    [['arma', 2, 'Veneno', 3, 'ATAQUE', 3], ['arma', 2, 'Veneno', 3, 'ATAQUE', 3]]);
+    [['arma', 2, 'Veneno', 3, 'ATAQUE', 4], ['arma', 2, 'Veneno', 3, 'ATAQUE', 4]]);
 });
 prueba('🌀 Portal trampa (Mago, 2026-10-25): la trampa de la varita en un creep (destino fijo a 4, Res.Esp contra su Ef.Esp, llega Expuesto)', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Portal trampa');
   const h = armarHabilidadDeCreep(e.datos, 2);
   const t = Combatiente.trampaDeHab(h, st => st === 'dmgesp' ? 9 : 0);
-  igual([h.modo, !!h.trampaColocar.portal.fijo, h.trampaColocar.portal.rango, t.salvacion.dif, t.salvacion.stat, t.detectar, t.estado.nombre, h.cd], ['auto', true, 4, 9, 'resmg', 9, 'Expuesto', 3]);
+  igual([h.modo, !!h.trampaColocar.portal.fijo, h.trampaColocar.portal.rango, t.salvacion.dif, t.salvacion.stat, t.detectar, t.estado.nombre, h.cd], ['auto', true, 4, 9, 'resmg', 9, 'Expuesto', 4]);
 });
 prueba('🎆 Misiles elementales (Mago, 2026-10-25): uno por elemento y el Misil elemental, que deja elegir (+1 No2, su Especial + 2 SP)', () => {
   const N = ['Misil arcano', 'Lengua de fuego', 'Dardo helado', 'Centella', 'Mancha corrosiva', 'Ponzoña'];
@@ -1814,51 +1814,51 @@ prueba('🪶 Levitar (Support, 2026-10-25): Levitando 2 turnos completos (levita
   const m = Object.fromEntries(P.mods.map(x => [x.stat, x.val]));
   const sc = {nombre: 'Prueba', estados: [{...structuredClone(P), activo: true}], equipo: []};
   igual([h.duelo.objetivo, h.duelo.conmigo, h.duelo.efectos[0].nombre, m.levitar, m.eva, m.pasosgratis, P.turnos, !!P.turnosCompletos, CreepCalculo.modTotal(sc, 'levitar'), h.cd],
-    ['aliado', true, 'Levitando', 100, 3, 1, 2, true, 100, 3]);
+    ['aliado', true, 'Levitando', 100, 3, 1, 2, true, 100, 4]);
 });
 prueba('✨ Purificar (Support, 2026-10-25): Flash; a un aliado, la purga y cura 5', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Purificar');
   const h = armarHabilidadDeCreep(e.datos, 2);
   const ej = Combatiente.habEjecucion(h, h.duelo, {stat: () => 4}) || {};
   const n = Duelo.limpiarHab(ej) || {};
-  igual([h.duelo.objetivo, h.duelo.conmigo, !!(n.efectos || []).find(x => x.purga), ((n.efectos || []).find(x => x.cura) || {}).cura, !!h.flash, h.nitrosCosto, h.cd], ['aliado', true, true, 5, true, 0, 3]);
+  igual([h.duelo.objetivo, h.duelo.conmigo, !!(n.efectos || []).find(x => x.purga), ((n.efectos || []).find(x => x.cura) || {}).cura, !!h.flash, h.nitrosCosto, h.cd], ['aliado', true, true, 5, true, 0, 4]);
 });
 prueba('☀ Smite (Support, 2026-10-26): no se esquiva, 2d4 de luz directo; Marcado si no lo resiste', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Smite'), h = armarHabilidadDeCreep(e.datos, 2);
   igual([h.duelo.tira, h.duelo.contra.join(','), !!h.duelo.danoSiempre, h.duelo.danoFormula, Combatiente.elementoDe(h.duelo.tipoDano), h.nitrosCosto, h.spCosto, h.cd, e.etiquetas.includes('support')],
-    ['dmgesp', 'resmg', true, '2d4', 'luz', 1, 2, 2, true]);
+    ['dmgesp', 'resmg', true, '2d4', 'luz', 1, 2, 3, true]);
 });
 prueba('🎯 Tiro al arma (Rango, 2026-10-26): +2 PdG; si pega, el arma sale volando 2 (Desarmado con vuela)', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Tiro al arma'), h = armarHabilidadDeCreep(e.datos, 2);
   const a = Combatiente.ataqueConArreglos(h, h.duelo, {arma: {}}), ef = (a.efectos || [])[0] || {};
-  igual([h.duelo.arma.pdg, h.duelo.arma.fijo, ef.nombre, ef.vuela, h.spCosto, h.cd, e.etiquetas.includes('rango')], [2, 0, 'Desarmado', 2, 3, 3, true]);
+  igual([h.duelo.arma.pdg, h.duelo.arma.fijo, ef.nombre, ef.vuela, h.spCosto, h.cd, e.etiquetas.includes('rango')], [2, 0, 'Desarmado', 2, 3, 4, true]);
 });
 prueba('🌬 Ráfaga de viento (Mago, 2026-10-26): cono, PdG.Esp contra Evasión, 1d6 arcano, empuja 3 y Sentado', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Ráfaga de viento'), h = armarHabilidadDeCreep(e.datos, 2);
   igual([h.duelo.objetivo, h.duelo.tira, h.duelo.contra.join(','), h.duelo.danoFormula, h.duelo.efectos[0].empuja, h.duelo.efectos[1].nombre, h.cd, e.etiquetas.includes('mago')],
-    ['cono', 'pdgmg', 'eva', '1d6', 3, 'Sentado', 3, true]);
+    ['cono', 'pdgmg', 'eva', '1d6', 3, 'Sentado', 4, true]);
 });
 prueba('💥 Nova arcana (Mago, 2026-10-26): onda alrededor, PdG.Esp contra Evasión, 2d6 arcano y empuja 2', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Nova arcana'), h = armarHabilidadDeCreep(e.datos, 2);
   igual([h.duelo.objetivo, h.duelo.radio, h.duelo.tira, h.duelo.contra.join(','), h.duelo.danoFormula, h.duelo.efectos[0].empuja, !!h.duelo.aliados, h.cd, e.etiquetas.includes('mago')],
-    ['onda', 1, 'pdgmg', 'eva', '2d6', 2, false, 3, true]);
+    ['onda', 1, 'pdgmg', 'eva', '2d6', 2, false, 4, true]);
 });
 prueba('😤 Tirar la bronca (Support, 2026-10-26): un área alrededor de un aliado, Res.Mt contra Ef.Esp, Provocado por ese aliado 2 turnos', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Tirar la bronca'), h = armarHabilidadDeCreep(e.datos, 2);
   const sp = Duelo.limpiarHab ? Duelo.limpiarHab({nombre: 'X', objetivo: 'area', radio: 3, efectos: [{nombre: 'Provocado', spec: {nombre: 'Provocado', turnos: 2, provocaDe: 'tok1', provocaDeNombre: 'Ogro'}}]}) : null;
   const est = EstadosAplicar.aplicarACreep({nombre: 'C', estados: [], equipo: []}, {nombre: 'Provocado', turnos: 2, provocaDe: 'tok1', provocaDeNombre: 'Ogro'});
   igual([h.provocarAliado.radio, h.provocarAliado.turnos, h.duelo.contra.join(','), h.duelo.tira, h.spCosto, h.cd, sp ? sp.efectos[0].spec.provocaDe : 'tok1', est.ok ? est.estado.provocaDeNombre : '', e.etiquetas.includes('support')],
-    [3, 2, 'resm', 'dmgesp', 4, 3, 'tok1', 'Ogro', true]);
+    [3, 2, 'resm', 'dmgesp', 4, 4, 'tok1', 'Ogro', true]);
 });
 prueba('🏹 Tiro que derriba (Rango, 2026-10-26): un ataque normal; si pega, empuja 1 y Sentado', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Tiro que derriba'), h = armarHabilidadDeCreep(e.datos, 2);
   const a = Combatiente.ataqueConArreglos(h, h.duelo, {arma: {}});
   igual([h.duelo.arma.fijo, h.duelo.arma.dados, (a.efectos || []).map(x => x.empuja || x.nombre).join(','), h.nitrosCosto, h.spCosto, h.cd, e.etiquetas.includes('rango')],
-    [0, 0, '1,Sentado', 'ATAQUE', 2, 3, true]);
+    [0, 0, '1,Sentado', 'ATAQUE', 2, 4, true]);
 });
 prueba('✨ Parpadeo (Mago, 2026-10-26; 4 SP desde el 2026-11-03): Flash, se teletransporta hasta 3 casillas (solo él); el guardado con 2 SP se pone al día', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Parpadeo'), h = armarHabilidadDeCreep(e.datos, 2);
-  igual([!!h.flash, h.blink.distancia, !!h.blink.soloYo, h.modo, h.spCosto, h.cd, e.etiquetas.includes('mago')], [true, 3, true, 'auto', 4, 2, true]);
+  igual([!!h.flash, h.blink.distancia, !!h.blink.soloYo, h.modo, h.spCosto, h.cd, e.etiquetas.includes('mago')], [true, 3, true, 'auto', 4, 3, true]);
   const viejo = [{...structuredClone(h), spCosto: 2}]; Combatiente.migrarLuzSanadora(viejo);
   igual(viejo[0].spCosto, 4);
 });
@@ -1867,14 +1867,14 @@ prueba('🎯 Aguja siniestra (Debuffer, 2026-10-26): PdG.Esp contra Evasión, 1d
   const P = estadosPresetCreep().find(p => p.nombre === 'Punto débil');
   const sc = {nombre: 'X', crit: [2, 2, 2, 2, 2], estados: [{...structuredClone(P), id: 'e1', activo: true}], equipo: []};
   igual([h.duelo.tira, h.duelo.contra.join(','), h.duelo.danoFormula, !!h.duelo.danoDirecto, Combatiente.elementoDe(h.duelo.tipoDano), h.duelo.efectos[0].nombre, P.turnos, CreepCalculo.critEfectivo(sc, 0), h.cd, e.etiquetas.includes('debuffer')],
-    ['pdgmg', 'eva', '1d6', true, 'siniestro', 'Punto débil', 2, 1, 2, true]);   // (rápida, cooldown 2, desde el 2026-11-03);
+    ['pdgmg', 'eva', '1d6', true, 'siniestro', 'Punto débil', 2, 1, 3, true]);   // (rápida, cooldown 2, desde el 2026-11-03);
 });
 prueba('💨 Dash (Choque liviano y Asalto, 2026-10-26): el camino lo hace el mapa; el golpe al que atraviesa, +2 PdG y +1 a la Fuerza del golpe', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Dash'), h = armarHabilidadDeCreep(e.datos, 2);
   const cl = CLASES_SKILLS.find(c => c.id === 'asalto').habilidades.find(x => x.id === 'asalto-dash');
   const a = Combatiente.ataqueConArreglos(h, h.duelo, {arma: {}});
   igual([h.dash.casillas, h.duelo.arma.pdg, a.mods.fuerza, !!h.efectoNombre, h.nitrosCosto, h.cd, cl.dashMapa.casillas, cl.duelo.modo, cl.duelo.arma.pdg, cl.duelo.arma.fuerza, !!cl.efectoNombre, cl.nitrosCosto],
-    [3, 2, 1, false, 1, 3, 3, 'arma', 2, 1, false, 1]);
+    [3, 2, 1, false, 1, 4, 3, 'arma', 2, 1, false, 1]);
 });
 prueba('👁 Ojo de asesino (Asalto y Choque liviano, 2026-10-26): un ataque con +1 PdG, +2 al daño y +1 a los dos críticos (no un estado)', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Ojo de asesino'), h = armarHabilidadDeCreep(e.datos, 2);
@@ -1886,54 +1886,54 @@ prueba('👁 Ojo de asesino (Asalto y Choque liviano, 2026-10-26): un ataque con
   igual([h.duelo.modo, h.duelo.arma.pdg, h.duelo.arma.fijo, h.duelo.arma.critBono, h.duelo.arma.critpotBono, h.nitrosCosto, h.spCosto, h.cd, e.etiquetas.includes('choque liviano'),
     clase.duelo.modo, clase.duelo.arma.pdg, clase.duelo.arma.fijo, clase.duelo.arma.critBono, clase.duelo.arma.critpotBono, clase.nitrosCosto,
     m.duelo.modo, m.nitrosCosto, m.modo, estadosPresetFicha().some(p => p.nombre === 'Ojo de asesino')],
-    ['arma', 1, 2, 1, 3, 'ATAQUE', 2, 2, true, 'arma', 1, 2, 1, 3, 'ATAQUE', 'arma', 'ATAQUE', undefined, false]);
+    ['arma', 1, 2, 1, 3, 'ATAQUE', 2, 3, true, 'arma', 1, 2, 1, 3, 'ATAQUE', 'arma', 'ATAQUE', undefined, false]);
 });
 prueba('🦶 Pisotón (Choque pesado, 2026-10-26): Flash, onda de Fuerza contra Res.CC o Evasión; la diferencia de daño físico directo y Pajaritos 2', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Pisotón'), h = armarHabilidadDeCreep(e.datos, 2);
   const hab = Combatiente.habEjecucion(h, h.duelo, {etq: s => s});
   igual([!!hab.dodgeConEva, hab.contra.map(c => c.modo).join(','), !!hab.dano.ignoraDef, !!hab.dano.directo, !!hab.dano.diferencia], [true, 'rescc,eva', true, true, true]);
   igual([!!h.flash, h.duelo.objetivo, h.duelo.tira, h.duelo.contra.join(','), !!h.duelo.dodgeConEva, !!h.duelo.danoDiferencia, h.duelo.tipoDano, h.duelo.efectos[0].nombre, h.duelo.efectos[0].turnos, h.spCosto, h.cd, e.etiquetas.includes('choque pesado')],
-    [true, 'onda', 'fue', 'rescc,eva', true, true, 'fisico', 'Pajaritos', 2, 3, 3, true]);
+    [true, 'onda', 'fue', 'rescc,eva', true, true, 'fisico', 'Pajaritos', 2, 3, 4, true]);
 });
 prueba('🤺 Finta (Choque liviano, 2026-10-26; sin crítico y +2 PdG / +1 al daño desde el 2026-11-09): no se puede parar', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Finta'), h = armarHabilidadDeCreep(e.datos, 2);
   const a = Combatiente.ataqueConArreglos(h, h.duelo, {arma: {}});
   igual([num(h.duelo.arma.pdg), h.duelo.arma.fijo, num(h.duelo.arma.critBono), num(h.duelo.arma.critpotBono), !!a.sinParry, h.nitrosCosto, h.spCosto, h.cd, e.etiquetas.includes('choque liviano')],
-    [2, 1, 0, 0, true, 'ATAQUE', 2, 2, true]);
+    [2, 1, 0, 0, true, 'ATAQUE', 2, 3, true]);
 });
 prueba('🏹 Abanico (Rango, 2026-10-26): cono al frente, su PdG contra la Evasión de cada uno, el daño de su arma; lo de un ataque y 3 SP, o cooldown 3', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Abanico'), h = armarHabilidadDeCreep(e.datos, 2);
   const x = Combatiente.habEjecucion(h, h.duelo, {stat: s => ({pdg: 4})[s] || 0, etq: s => s, armaDano: '1d8+2'});
   igual([x.objetivo, x.tira.stat, x.contra.map(c => c.stat || c).join(','), x.dano.formula, x.dano.tipo, !!x.dano.ignoraDef, !!x.dodge, h.nitrosCosto, h.spCosto, h.cd, e.etiquetas.includes('rango')],
-    ['cono', 'pdg', 'eva', '1d8+2', 'fisico', false, false, 'ATAQUE', 3, 3, true]);
+    ['cono', 'pdg', 'eva', '1d8+2', 'fisico', false, false, 'ATAQUE', 3, 4, true]);
 });
 prueba('🌩 Tormenta arcana (Mago, creep, 2026-10-26): 1d20 proyectiles de 1d4+1 en diámetro 5, aliados incluidos, solo dodge; 5 No2 y 15 SP, cooldown 4', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Tormenta arcana'), h = armarHabilidadDeCreep(e.datos, 2);
   const x = Combatiente.habEjecucion(h, h.duelo, {stat: s => ({esp: 5, rng: 6})[s] || 0, etq: s => s});
   const l = Duelo.limpiarHab(x);
   igual([x.objetivo, x.radio, !!x.fuegoAmigo, !!x.soloDodge, x.tormenta.proyectiles, x.tormenta.cada, l.tormenta.cada, x.tira, x.alcance > 0, h.nitrosCosto, h.spCosto, h.cd, e.etiquetas.includes('mago')],
-    ['area', 2, true, true, '1d20', '1d4+1', '1d4+1', null, true, 5, 15, 4, true]);
+    ['area', 2, true, true, '1d20', '1d4+1', '1d4+1', null, true, 5, 15, 5, true]);
 });
 prueba('🪨 Cascotazo (Mago, 2026-10-26): PdG contra Evasión, 2d6 + Ef.Esp físico que critica como Tipo 10, Demora 2', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Cascotazo'), h = armarHabilidadDeCreep(e.datos, 2);
   const x = Combatiente.habEjecucion(h, h.duelo, {stat: s => ({dmgesp: 3, rng: 5})[s] || 0, etq: s => s});
   const l = Duelo.limpiarHab(x), ef = x.efectos[0];
   igual([x.objetivo, x.tira.stat, x.contra.map(c => c.stat || c).join(','), x.dano.formula, x.dano.tipo, !!x.dano.ignoraDef, x.critTipo, l.critTipo, ef.nombre, ef.spec.stacks, Duelo.specDeEfecto(ef).stacks, h.nitrosCosto, h.spCosto, h.cd, e.etiquetas.includes('mago')],
-    ['enemigo', 'pdg', 'eva', '2d6+3', 'fisico', false, 10, 10, 'Demora', 2, 2, 2, 3, 3, true]);
+    ['enemigo', 'pdg', 'eva', '2d6+3', 'fisico', false, 10, 10, 'Demora', 2, 2, 2, 3, 4, true]);
 });
 prueba('⛈ Maldición tormentosa (Debuffer, creep, 2026-10-26): PdG.Esp contra Res.Esp, 1d6 siniestro y Atormentado 3 turnos; 2 No2 y 5 SP, o cooldown 3', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Maldición tormentosa'), h = armarHabilidadDeCreep(e.datos, 2);
   const x = Combatiente.habEjecucion(h, h.duelo, {stat: s => ({esp: 4, rng: 5})[s] || 0, etq: s => s});
   const sc = {estados: []}; EstadosAplicar.aplicarACreep(sc, x.efectos[0].spec);
   igual([x.tira.stat, x.contra.map(c => c.stat || c).join(','), x.dano.formula, x.dano.tipo, x.efectos[0].nombre, sc.estados[0].turnos, !!sc.estados[0].tormenta, h.nitrosCosto, h.spCosto, h.cd, e.etiquetas.includes('debuffer')],
-    ['pdgmg', 'resmg', '1d6', 'siniestro', 'Atormentado', 3, true, 2, 5, 3, true]);
+    ['pdgmg', 'resmg', '1d6', 'siniestro', 'Atormentado', 3, true, 2, 5, 4, true]);
 });
 prueba('😮‍💨 Robar el aliento (Debuffer, 2026-10-26; 2026-11-03: 1 No2): PdG.Esp contra Res.Esp, 1d6 siniestro y pierde 1 No2 + la diferencia (en 0, Sentado); la guardada con 2 se pone al día', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Robar el aliento'), h = armarHabilidadDeCreep(e.datos, 2);
   const x = Combatiente.habEjecucion(h, h.duelo, {stat: s => ({esp: 4, rng: 5})[s] || 0, etq: s => s});
   const ef = x.efectos[0];
   igual([x.tira.stat, x.contra.map(c => c.stat || c).join(','), x.dano.formula, x.dano.tipo, ef.nombre, ef.no2, ef.no2Dif, ef.no2Sentado, h.nitrosCosto, h.spCosto, h.cd, e.etiquetas.includes('debuffer')],
-    ['pdgmg', 'resmg', '1d6', 'siniestro', 'Pierde No2', 1, true, true, 2, 3, 3, true]);
+    ['pdgmg', 'resmg', '1d6', 'siniestro', 'Pierde No2', 1, true, true, 2, 3, 4, true]);
   const vieja = structuredClone(h); vieja.duelo.efectos[0].no2 = 2; vieja.detalle = vieja.detalle.replace('pierde 1 No2 más', 'pierde 2 No2 más');
   const habs = [vieja]; Combatiente.migrarLuzSanadora(habs);
   igual([habs[0].duelo.efectos[0].no2, /pierde 1 No2 más/.test(habs[0].detalle)], [1, true]);
@@ -1943,20 +1943,20 @@ prueba('😡 Furia (Choque pesado, 2026-10-26): Enfurecido sobre sí —+3 PdG, 
   const x = Combatiente.habEjecucion(h, h.duelo, {stat: () => 0, etq: s => s});
   const sc = {estados: []}; EstadosAplicar.aplicarACreep(sc, x.efectos[0].spec); const est = sc.estados[0], m = k => (est.mods.find(o => o.stat === k) || {}).val;
   igual([Combatiente.sobreSiSinTiradas(x), est.nombre, est.turnos, !!est.turnosCompletos, m('pdg'), m('dmg'), m('eva'), m('def'), h.nitrosCosto, h.spCosto, h.cd, HABILIDADES_CREEP_BASE.filter(y => y.nombre === 'Furia').length],
-    [true, 'Enfurecido', 2, true, 3, 4, -2, -2, 2, 2, 3, 1]);
+    [true, 'Enfurecido', 2, true, 3, 4, -2, -2, 2, 2, 4, 1]);
 });
 prueba('😤 Golpe desesperado (Choque liviano, 2026-10-26): según la vida propia, +1/+1/+1, +2/+2/+3 o además +2 PdG', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Golpe desesperado'), h = armarHabilidadDeCreep(e.datos, 2);
   const a = Combatiente.ataqueConArreglos(h, h.duelo, {arma: {}}), b = f => { const o = Combatiente.desesperadoBonos(f); return [o.critBono, o.critpotBono, o.fijo, o.pdg].join('/'); };
   igual([!!a.desesperado, b(0.9), b(0.5), b(0.3), b(0.25), b(0.1), h.nitrosCosto, h.spCosto, h.cd],
-    [true, '1/2/1/0', '2/4/3/0', '2/4/3/0', '2/4/3/2', '2/4/3/2', 'ATAQUE', 3, 2]);
+    [true, '1/2/1/0', '2/4/3/0', '2/4/3/0', '2/4/3/2', '2/4/3/2', 'ATAQUE', 3, 3]);
 });
 prueba('💥 Takle (Choque pesado, 2026-10-26): Flash, corre hasta 2 (saltoHab + corre), Con +2 contra Con, pierde 3 No2, empujado 2 y al final del orden', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Takle'), h = armarHabilidadDeCreep(e.datos, 2);
   const x = Combatiente.habEjecucion(h, h.duelo, {stat: () => 0, etq: s => s});
   igual([!!h.flash, x.saltoHab, !!x.corre, x.alcance, x.tira.stat, x.tira.bono, x.contra.map(c => c.stat || c).join(','), x.dano, x.efectos.map(f => f.nombre).join(','), x.efectos[0].no2, x.efectos[1].empuja,
     Duelo.specDeEfecto(x.efectos[2]).nombre, h.nitrosCosto, h.spCosto, h.cd, HABILIDADES_CREEP_BASE.some(y => y.nombre === 'Tackle')],
-    [true, 2, true, 3, 'con', 2, 'con', null, 'Pierde No2,Empujón,Al final del orden', 3, 2, 'Al final del orden', 2, 3, 3, false]);
+    [true, 2, true, 3, 'con', 2, 'con', null, 'Pierde No2,Empujón,Al final del orden', 3, 2, 'Al final del orden', 2, 3, 4, false]);
 });
 prueba('💨 Arrojo (ex Envión, Support, 2026-10-26): Flash; a él o a un aliado, un escudo de 10 que se gasta (otro lo renueva, no se suma) y sube 1 lugar', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Arrojo'), h = armarHabilidadDeCreep(e.datos, 2);
@@ -1964,19 +1964,19 @@ prueba('💨 Arrojo (ex Envión, Support, 2026-10-26): Flash; a él o a un aliad
   const sc = {estados: []}; EstadosAplicar.aplicarACreep(sc, x.efectos[0].spec); sc.estados[0].escudoMagicoActual = 3; EstadosAplicar.aplicarACreep(sc, x.efectos[0].spec);
   igual([!!h.flash, x.objetivo, !!x.conmigo, sc.estados.length, sc.estados[0].escudoMagico, sc.estados[0].escudoMagicoActual === undefined ? 10 : sc.estados[0].escudoMagicoActual, !!sc.estados[0].seGasta,
     Duelo.specDeEfecto(x.efectos[1]).nombre, h.spCosto, h.cd],
-    [true, 'aliado', true, 1, 10, 10, true, 'Sube en el orden', 3, 3]);
+    [true, 'aliado', true, 1, 10, 10, true, 'Sube en el orden', 3, 4]);
 });
 prueba('🎯 ¡Al frente! (Support, 2026-10-26): el blink a un aliado, pegado a un rival a 4 o menos; Al frente: +2 PdG y +2 Evasión hasta el final de su próximo turno', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === '¡Al frente!'), h = armarHabilidadDeCreep(e.datos, 2);
   const p = ESTADOS_PRESET.find(x => x.nombre === 'Al frente'), m = k => (p.mods.find(o => o.stat === k) || {}).val;
   igual([h.modo, h.blink.distancia, !!h.blink.alFrente, h.blink.estado, p.turnos, !!p.turnosCompletos, m('pdg'), m('eva'), h.nitrosCosto, h.spCosto, h.cd],
-    ['auto', 4, true, 'Al frente', 1, true, 2, 2, 2, 3, 3]);
+    ['auto', 4, true, 'Al frente', 1, true, 2, 2, 2, 3, 4]);
 });
 prueba('💨 Bomba de humo (Choque liviano y el Asalto, 2026-10-26): humo de diámetro 3, 1 turno, Sigilo y 3 casillas (el Asalto, 2); 3 No2 y 3 SP', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Bomba de humo'), h = armarHabilidadDeCreep(e.datos, 2);
   const c = CLASES_SKILLS.find(k => k.id === 'asalto').habilidades.find(x => x.id === 'asalto-bomba-de-humo');
   igual([h.modo, h.bombaHumo.radio, h.bombaHumo.turnos, h.bombaHumo.mover, h.nitrosCosto, h.spCosto, h.cd, c.modo, c.bombaHumo.mover, c.costo, c.nitrosCosto, FichaBotonera.modoHab(c)],
-    ['auto', 1, 1, 3, 3, 3, 3, 'auto', 2, '3', 3, 'auto']);
+    ['auto', 1, 1, 3, 3, 3, 4, 'auto', 2, '3', 3, 'auto']);
 });
 prueba('📦 Habilidades de creep (2026-10-26): el catálogo son solo las auditadas; las viejas (sin auditar y las de El origen) quedan archivadas', () => {
   const c = HABILIDADES_CREEP_CATALOGO, a = HABILIDADES_CREEP_ARCHIVO;
@@ -1988,7 +1988,7 @@ prueba('🎯 Tiro certero (Rango, 2026-10-26): +1 PdG, Perfora 3 y Crítico frec
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Tiro certero'), h = armarHabilidadDeCreep(e.datos, 2);
   const a = Combatiente.ataqueConArreglos(h, h.duelo, {arma: {perfora: 1}});
   igual([a.mods.pdg, a.perfora, a.mods.ignoraResistCrit, a.mods.critBono, h.nitrosCosto, h.spCosto, h.cd, e.etiquetas.includes('rango'), e.etiquetas.includes('tiro certero')],
-    [1, 4, 0, 2, 'ATAQUE', 2, 2, true, true]);
+    [1, 4, 0, 2, 'ATAQUE', 2, 3, true, true]);
 });
 prueba('«Ignora N de Resistencia a crítico» se reemplazó por Crítico frecuente (dueño, 2026-11-04): ningún ítem del catálogo, habilidad de creep o de clase de fábrica, ni arma natural, lo usa', () => {
   const malo = o => /"ignoraResistCrit":[1-9]|"ignora":[1-9]|Ignora \d+ de Res|ignora \d+ de (la )?Resistencia a crítico/i.test(JSON.stringify(o));
@@ -2003,30 +2003,30 @@ prueba('☀ Destello revelador (antes Luz para los suyos; Support, 2026-10-26, r
   const x = Combatiente.habEjecucion(h, h.duelo, {stat: s => ({rng: 5, dmgesp: 6})[s] || 0, etq: s => s});
   const l = Duelo.limpiarHab(x);
   igual([x.objetivo, x.radio, !!x.sinDodge, x.tira.stat, x.contra.map(c => c.stat || c).join(','), x.dano.formula, x.dano.tipo, !!x.dano.directo, x.destello.nombre, x.destello.turnos, l.destello.nombre, x.alcance > 0, h.cd, e.etiquetas.includes('support')],
-    ['area', 2, true, 'dmgesp', 'resmg', '1d8', 'luz', true, 'Marcado', 2, 'Marcado', true, 3, true]);
+    ['area', 2, true, 'dmgesp', 'resmg', '1d8', 'luz', true, 'Marcado', 2, 'Marcado', true, 4, true]);
 });
 prueba('🧊 Prisión de hielo (Mago, 2026-10-26): PdG.Esp contra Evasión, 2d4 de hielo e Inmovilizado 2 (Fuerza contra su Ef.Esp)', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Prisión de hielo'), h = armarHabilidadDeCreep(e.datos, 2), ef = h.duelo.efectos[0];
   igual([h.duelo.tira, h.duelo.contra.join(','), h.duelo.danoFormula, h.duelo.tipoDano, ef.nombre, ef.turnos, ef.soltar.stat, ef.soltar.difStat, h.cd, e.etiquetas.includes('mago')],
-    ['pdgmg', 'eva', '2d4', 'hielo', 'Inmovilizado', 2, 'fue', 'dmgesp', 3, true]);
+    ['pdgmg', 'eva', '2d4', 'hielo', 'Inmovilizado', 2, 'fue', 'dmgesp', 4, true]);
 });
 prueba('🌑 Maldición debilitante (Debuffer, 2026-10-26): PdG.Esp contra Res.Esp, 1d6 siniestro, Debilitado y Lento 2 turnos (reemplaza a Debilitar)', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Maldición debilitante'), h = armarHabilidadDeCreep(e.datos, 2);
   igual([h.duelo.tira, h.duelo.contra.join(','), h.duelo.danoFormula, h.duelo.efectos.map(x => x.nombre).join(','), h.cd, e.etiquetas.includes('debuffer'), !!HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Debilitar')],
-    ['pdgmg', 'resmg', '1d6', 'Debilitado,Lento', 3, true, false]);
+    ['pdgmg', 'resmg', '1d6', 'Debilitado,Lento', 4, true, false]);
 });
 prueba('📌 Clavar a la pared (Rango, 2026-10-26): +3 PdG; si pega, empuja 3 y, si choca contra algo sólido, Inmovilizado 3 (Fuerza contra el PdG)', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Clavar a la pared'), h = armarHabilidadDeCreep(e.datos, 2);
   const a = Combatiente.ataqueConArreglos(h, h.duelo, {arma: {}});
   const ef = (a.efectos || h.duelo.efectos)[0];
   igual([h.duelo.modo, h.duelo.arma.pdg, h.duelo.arma.fijo, ef.empuja, (ef.clava || {}).turnos, h.nitrosCosto, h.spCosto, h.cd, e.etiquetas.includes('rango')],
-    ['arma', 3, 0, 3, 3, 'ATAQUE', 3, 3, true]);
+    ['arma', 3, 0, 3, 3, 'ATAQUE', 3, 4, true]);
 });
 prueba('🗡 Degollar (Choque liviano, 2026-10-26): +4 PdG, +7 al daño, +1 a los dos críticos; termina el turno y queda Expuesto', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Degollar'), h = armarHabilidadDeCreep(e.datos, 2);
   const a = Combatiente.ataqueConArreglos(h, h.duelo, {arma: {}});
   igual([h.duelo.modo, h.duelo.arma.pdg, h.duelo.arma.fijo, h.duelo.arma.critBono, h.duelo.arma.critpotBono, !!a.terminaTurno, h.efectoNombre, h.nitrosCosto, h.spCosto, h.cd, e.etiquetas.includes('choque liviano')],
-    ['arma', 4, 7, 1, 3, true, 'Expuesto', 'ATAQUE', 4, 4, true]);
+    ['arma', 4, 7, 1, 3, true, 'Expuesto', 'ATAQUE', 4, 5, true]);
 });
 prueba('☀🌑 Luz y siniestro (2026-10-26): los elementos nuevos, su identidad y la cura que no entra', () => {
   const tl = Combatiente.identidadElemento('luz', 'no-muerto'), tl2 = Combatiente.identidadElemento('luz', 'bestia');
@@ -2042,7 +2042,7 @@ prueba('🐛 Sanguijuela (Debuffer, 2026-10-26): PdG.Esp contra Evasión, 2d6 si
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Sanguijuela'), h = armarHabilidadDeCreep(e.datos, 2);
   const ef = h.duelo.efectos[0];
   igual([h.duelo.tira, h.duelo.contra.join(','), h.duelo.danoFormula, h.duelo.tipoDano, !!h.duelo.drena, h.duelo.drenaPct, ef.nombre, ef.turnos, ef.soltar.stat, ef.soltar.difStat, h.cd, e.etiquetas.includes('debuffer')],
-    ['pdgmg', 'eva', '2d6', 'siniestro', true, 50, 'Sanguijuela', 4, 'fue', 'dmgesp', 3, true]);
+    ['pdgmg', 'eva', '2d6', 'siniestro', true, 50, 'Sanguijuela', 4, 'fue', 'dmgesp', 4, true]);
 });
 prueba('🪱 Sanguijuela sin Herida sombría (dueño, 2026-11-03): sigue siendo siniestro, pero el duelo lleva «sin identidad» (creep y clase); la guardada se pone al día', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Sanguijuela'), h = armarHabilidadDeCreep(e.datos, 2);
@@ -2140,7 +2140,7 @@ prueba('💪 Potencia (antes «Empuje»; Support, 2026-10-26): Flash, Empower a 
   const usa = CreepAcciones.usaUnaTirada(sc, r), gasto = CreepAcciones.gastarUnaTirada(sc, r);
   const sc2 = {id: 'c2', estados: []}, r2 = Combatiente.tirarStat(5, [], 'pdg');
   igual([!!h.flash, h.duelo.objetivo, h.duelo.efectos[0].nombre, h.spCosto, h.cd, usa, gasto, sc.estados.length, CreepAcciones.gastarUnaTirada(sc2, r2), e.etiquetas.includes('support')],
-    [true, 'aliado', 'Empower', 2, 2, true, true, 0, false, true]);
+    [true, 'aliado', 'Empower', 2, 3, true, true, 0, false, true]);
   // la guardada con el nombre viejo se renombra; un «Empuje» que no da Empower (empujar) no
   const vieja = structuredClone(h); vieja.nombre = 'Empuje'; vieja.detalle = vieja.detalle.replace('Otra Potencia antes', 'Otro Empuje antes');
   const otra = {nombre: 'Empuje', duelo: {efectos: [{nombre: 'Empujar'}]}};
@@ -2159,14 +2159,14 @@ prueba('🩸 Transfusión sanguínea de creep (Support, 2026-11-03): rápida, 1 
   const chupado = {hp: 10, hpMax: 40, estados: [EstadosAplicar.componer({nombre: 'Sanguijuela', chupaDe: 'creep:c9', chupaUid: '', chupaNombre: 'Ladrón'})]}, rs = CreepAcciones.transfusionRecibir(chupado, 5, 'S');
   igual([e.etiquetas.includes('support'), !!h.transfusion, h.modo, h.cd, h.spCosto, h.nitrosCosto, max1, a.hp, b.hp, r.recibio,
     CreepAcciones.transfusionMax(sc, pobre, b), CreepAcciones.transfusionMax(sc, a, lleno), caido.hp, rc.recibio, herido.hp, rh.recibio, chupado.hp, !!rs.robo, rs.recibio],
-    [true, true, 'auto', 2, 1, 1, 6, 24, 16, 6, 2, 2, 0, 0, 10, 0, 10, true, 0]);
+    [true, true, 'auto', 3, 1, 1, 6, 24, 16, 6, 2, 2, 0, 0, 10, 0, 10, true, 0]);
 });
 prueba('☠ Nube tóxica (Debuffer, 2026-10-26; +1 stack desde el 2026-10-31): zona de diámetro 3, 4 turnos, Ef.Esp contra Res.Esp, 2d4 tóxico directo y Veneno 3 (unaVez + sumaUno)', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Nube tóxica'), h = armarHabilidadDeCreep(e.datos, 2);
   const z = Combatiente.zonaDeHab(h, h.duelo, {fichaId: 'c1', tipo: 'creep', tiraValor: 7});
   const est = typeof z.zonaEstado === 'string' ? JSON.parse(z.zonaEstado) : z.zonaEstado;
   igual([h.duelo.objetivo, z.radio, z.zonaTurnos, z.resistStat, z.tiraStat, z.tiraValor, z.zonaDano, z.zonaDirecto, z.zonaAmiga, est.nombre, est.stacks, !!est.unaVez, !!est.sumaUno, h.nitrosCosto, h.spCosto, h.cd, e.etiquetas.includes('debuffer')],
-    ['zona', 1, 4, 'resmg', 'dmgesp', 7, '2d4', true, false, 'Veneno', 3, true, true, 1, 3, 3, true]);
+    ['zona', 1, 4, 'resmg', 'dmgesp', 7, '2d4', true, false, 'Veneno', 3, true, true, 1, 3, 4, true]);
 });
 // ☠ La regla del 2026-10-31 (dueño): ya envenenado, cada vez que la nube lo afecta le suma 1 stack (el mapa manda {nombre, stacks: 1}, js/08).
 prueba('☠ Nube tóxica: ya envenenado, cada activación suma 1 stack (3 → 4 → 5), en un creep y en la de clase del Debuffer', () => {
@@ -2192,13 +2192,13 @@ prueba('☠ Veneno que resetea (2026-10-26, la Nube tóxica): vuelve a sus stack
 prueba('👁 Cegar (Debuffer, 2026-10-25): PdG.Esp contra Res.Esp, 2d4 arcano y Ceguera 1 turno (reemplaza a la Ceguera a mano)', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Cegar');
   const h = armarHabilidadDeCreep(e.datos, 2);
-  igual([h.duelo.contra.join(','), h.duelo.danoFormula, h.duelo.efectos[0].nombre, h.duelo.efectos[0].turnos, h.cd, !!HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Ceguera')], ['resmg', '2d4', 'Ceguera', 1, 3, false]);
+  igual([h.duelo.contra.join(','), h.duelo.danoFormula, h.duelo.efectos[0].nombre, h.duelo.efectos[0].turnos, h.cd, !!HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Ceguera')], ['resmg', '2d4', 'Ceguera', 1, 4, false]);
 });
 prueba('😱 Grito espeluznante (ex Grito de pánico, 2026-11-01): onda de 3 a los rivales, PdG.Esp contra Res.Mt, 1d6 arcano y Pánico', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Grito espeluznante');
   const h = armarHabilidadDeCreep(e.datos, 2);
   const ej = Combatiente.habEjecucion(h, h.duelo, {stat: () => 4}) || {};
-  igual([h.duelo.objetivo, h.duelo.radio, !!h.duelo.aliados, h.duelo.contra.join(','), (ej.dano || {}).tipo, h.duelo.efectos[0].nombre, h.cd], ['onda', 3, false, 'resm', 'arcano', 'Pánico', 3]);
+  igual([h.duelo.objetivo, h.duelo.radio, !!h.duelo.aliados, h.duelo.contra.join(','), (ej.dano || {}).tipo, h.duelo.efectos[0].nombre, h.cd], ['onda', 3, false, 'resm', 'arcano', 'Pánico', 4]);
 });
 prueba('💤 Pánico y Sueño en cosas (2026-11-01): el Grito viejo se pone al día; Polen somnífero, Flecha somnífera y Polvo de adormidera', () => {
   const viejo = [{nombre: 'Grito de pánico', detalle: 'Un grito que hiela la sangre: …Miedo…', ataqueTxt: 'onda de 3 casillas: …; 1d6 arcano y Miedo', duelo: {objetivo: 'onda', efectos: [{nombre: 'Miedo'}]}}, {nombre: 'Otra'}];
@@ -2210,7 +2210,7 @@ prueba('💤 Pánico y Sueño en cosas (2026-11-01): el Grito viejo se pone al d
       pol.duelo.objetivo, pol.duelo.radio, pol.duelo.contra.join(','), pol.duelo.dano, pol.duelo.efectos[0].nombre, pol.cd,
       fl.flecha.efectosGolpe[0].spec.nombre, fl.tier, po.duelo.contra.join(','), po.duelo.efectos[0].nombre, po.duelo.dano],
     [true, 'Grito espeluznante', true, true, 'Pánico', 'Otra', true,
-      'area', 1, 'resm', false, 'Sueño', 4,
+      'area', 1, 'resm', false, 'Sueño', 5,
       'Sueño', 'Raro', 'resm', 'Sueño', false]);
 });
 prueba('🚫 Anulación (2026-11-01, el Dispel Magic): qué estados son mágicos; la habilidad de creep y el Pergamino de anulación; el efecto viaja por el duelo', () => {
@@ -2226,7 +2226,7 @@ prueba('🚫 Anulación (2026-11-01, el Dispel Magic): qué estados son mágicos
       pg.tier, pg.precioCompra, pg.duelo.radio, pg.duelo.anula, pg.duelo.efectos[0].anula, !!ej.anula, !!lim.anula,
       Duelo.specDeEfecto({anula: true}).anula, Duelo.specDeEfecto(lim.efectos && lim.efectos[0] || {anula: true}).nombre],
     [true, true, true, true, true, false, false, false, false,
-      'area', 0, 'resm', true, 2, 5, 4,
+      'area', 0, 'resm', true, 2, 5, 5,
       'Raro', 90, 2, true, true, true, true, true, 'Anulación']);
   // (2026-11-02, dueño: «no puede cancelar todos los estados, tiene que elegir uno»): los textos dicen uno, que elige quien la usa
   const anTxt = (HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Anulación').datos || {}).ataqueTxt || '';
@@ -2250,13 +2250,13 @@ prueba('🌺 Malviaje de floripondio (2026-11-01): el Pánico contra todos; cont
 prueba('🔁 Ráfaga encadenada (Rango, 2026-10-25): Repitiendo con 3 disparos en un creep, con su marca', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Ráfaga encadenada');
   const h = armarHabilidadDeCreep(e.datos, 2);
-  igual([h.efectoNombre, h.efectoStacks, h.efectoTurnos, CreepAcciones.FLAGS_ESTADO.includes('repetir'), h.nitrosCosto, h.cd], ['Repitiendo', 3, 1, true, 0, 3]);
+  igual([h.efectoNombre, h.efectoStacks, h.efectoTurnos, CreepAcciones.FLAGS_ESTADO.includes('repetir'), h.nitrosCosto, h.cd], ['Repitiendo', 3, 1, true, 0, 4]);
 });
 prueba('💨 Disparo y repliegue (Rango, 2026-10-26; 2026-11-03: primero se mueve): moverse 2 gratis ANTES y después un ataque con +2 al daño; la guardada se pone al día', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Disparo y repliegue'), h = armarHabilidadDeCreep(e.datos, 2);
   const a = Combatiente.ataqueConArreglos(h, h.duelo, {arma: {}});
   igual([h.duelo.modo, h.duelo.arma.fijo, a.moverAntes, a.alejarse, h.nitrosCosto, h.spCosto, h.cd, e.etiquetas.includes('rango'), e.etiquetas.includes('disparar y replegarse'), /^Se reacomoda y dispara/.test(h.detalle)],
-    ['arma', 2, 2, undefined, 'ATAQUE', 2, 3, true, true, true]);
+    ['arma', 2, 2, undefined, 'ATAQUE', 2, 4, true, true, true]);
   const vieja = structuredClone(h); delete vieja.duelo.moverAntes; vieja.duelo.alejarse = 2; vieja.detalle = 'Dispara y se repliega: un ataque con su arma con +2 al daño; pegue o no, después se aleja hasta 2 casilleros, gratis (sin No2) y sin dar ataque de oportunidad.';
   const habs = [vieja]; Combatiente.migrarLuzSanadora(habs);
   const hit = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Hit and run').datos, 2);
@@ -2265,7 +2265,7 @@ prueba('💨 Disparo y repliegue (Rango, 2026-10-26; 2026-11-03: primero se muev
 prueba('🏹 Flecha que atraviesa (Rango, 2026-10-25): un ataque con +2 al daño que sigue al de atrás (perforante)', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Flecha que atraviesa');
   const h = armarHabilidadDeCreep(e.datos, 2);
-  igual([h.duelo.modo, h.duelo.arma.fijo, !!h.duelo.perforante, h.nitrosCosto, h.cd], ['arma', 2, true, 'ATAQUE', 3]);
+  igual([h.duelo.modo, h.duelo.arma.fijo, !!h.duelo.perforante, h.nitrosCosto, h.cd], ['arma', 2, true, 'ATAQUE', 4]);
 });
 prueba('✨ Andanada arcana (Mago, 2026-10-25; recosteada 2026-11-18): 3 misiles de 1d6 + 4 arcano, de a uno, 9 SP fijos', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Andanada arcana');
@@ -2275,7 +2275,7 @@ prueba('✨ Andanada arcana (Mago, 2026-10-25; recosteada 2026-11-18): 3 misiles
   // La Varita de misiles sigue igual (no suma el Ef.Esp).
   const S = FichaGuardado.normalizar({}).S, vm = {...structuredClone(CATALOGO_BASE.find(i => i.id === 'esp-varita-de-misiles')), equipado: true};
   const hv = FichaAcciones.habDeArmaEspecial(S, vm), ev = Combatiente.habEjecucion(hv, hv.duelo, {stat: s => s === 'dmgesp' ? 8 : 5}) || {};
-  igual([ej.reparte.cada, ej.reparte.total, (n.reparte || {}).cada, (n.reparte || {}).total, (ej.dano || {}).tipo, ev.reparte.cada, h.spCosto, h.cd], ['1d6+4', 3, '1d6+4', 3, 'arcano', '1d4', 9, 3]);
+  igual([ej.reparte.cada, ej.reparte.total, (n.reparte || {}).cada, (n.reparte || {}).total, (ej.dano || {}).tipo, ev.reparte.cada, h.spCosto, h.cd], ['1d6+4', 3, '1d6+4', 3, 'arcano', '1d4', 9, 4]);
 });
 prueba('🔥 Frenesí inducido (Support, 2026-10-25): cura 4 por turno y Frenético 2 turnos (+3 PdG, +5 daño, −2 Eva, −2 Def)', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Frenesí inducido');
@@ -2285,18 +2285,18 @@ prueba('🔥 Frenesí inducido (Support, 2026-10-25): cura 4 por turno y Frenét
   const est = [{...structuredClone(P), activo: true}], d = Combatiente.dispararEstados(est, {hp: 'hpTurno', stacks: 'stacksTurno'});   // la cura fija, al dispararse
   const dado = Combatiente.dispararEstados([{nombre: 'X', activo: true, curaDado: '1d6'}], {hp: 'hpTurno'});   // 🎲 `curaDado` sigue disponible para otros estados
   igual([h.duelo.objetivo, h.duelo.conmigo, h.duelo.efectos.length, h.duelo.efectos[0].nombre, P.hpTurno, d.hp, dado.hp >= 1 && dado.hp <= 6 && dado.eventos[0].dado, m.pdg, m.pdgmg, m.dmg, m.eva, m.def, P.turnos, !!P.turnosCompletos, h.cd],
-    ['aliado', true, 1, 'Frenético', 4, 4, '1d6', 3, 3, 5, -2, -2, 2, true, 3]);
+    ['aliado', true, 1, 'Frenético', 4, 4, '1d6', 3, 3, 5, -2, -2, 2, true, 4]);
 });
 prueba('🥵 Extenuar (Debuffer, 2026-10-25): PdG.Esp contra Res.Esp, 2d4 arcano y Extenuado 2 turnos', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Extenuar');
   const h = armarHabilidadDeCreep(e.datos, 2);
-  igual([h.duelo.tira, h.duelo.contra.join(','), h.duelo.danoFormula, h.duelo.tipoDano, h.duelo.efectos[0].nombre, h.duelo.efectos[0].turnos, h.nitrosCosto, h.cd], ['pdgmg', 'resmg', '2d4', 'arcano', 'Extenuado', 2, 1, 3]);
+  igual([h.duelo.tira, h.duelo.contra.join(','), h.duelo.danoFormula, h.duelo.tipoDano, h.duelo.efectos[0].nombre, h.duelo.efectos[0].turnos, h.nitrosCosto, h.cd], ['pdgmg', 'resmg', '2d4', 'arcano', 'Extenuado', 2, 1, 4]);
 });
 prueba('🏹 Mantener a raya (Rango, 2026-10-25): un ataque con +2 al daño; si pega, empuja 2 y Lento 2 turnos', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Mantener a raya');
   const h = armarHabilidadDeCreep(e.datos, 2);
   const ef = h.duelo.efectos;
-  igual([h.duelo.modo, h.duelo.arma.fijo, ef[0].empuja, ef[1].nombre, ef[1].turnos, h.nitrosCosto, h.cd], ['arma', 2, 2, 'Lento', 2, 'ATAQUE', 3]);
+  igual([h.duelo.modo, h.duelo.arma.fijo, ef[0].empuja, ef[1].nombre, ef[1].turnos, h.nitrosCosto, h.cd], ['arma', 2, 2, 'Lento', 2, 'ATAQUE', 4]);
 });
 prueba('🌨 Lluvia de escarcha (Mago, 2026-10-25): área de diámetro 5, 2d4 + ¼ Ef.Esp de hielo, suelo congelado 2 turnos', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Lluvia de escarcha');
@@ -2318,7 +2318,7 @@ prueba('🥁 Redoble de tambores (Support, 2026-10-25): +2 No2 su próximo turno
   const n = Duelo.limpiarHab(ej) || {};
   const baja = (n.efectos || []).find(x => x.bajaCd);
   igual([h.duelo.objetivo, h.duelo.radio, !!h.duelo.aliados, P.mods[0].stat, P.mods[0].val, P.turnos, !!P.turnosCompletos, baja ? baja.bajaCd : 0, baja ? Duelo.specDeEfecto(baja).bajaCd : 0, h.cd],
-    ['onda', 4, true, 'nitros', 2, 1, true, 1, 1, 3]);
+    ['onda', 4, true, 'nitros', 2, 1, true, 1, 1, 4]);
 });
 prueba('🤐 Tótem de silencio (Debuffer, 2026-10-25): el aura avisa solo a los rivales, y con la ficha', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Tótem de silencio');
@@ -2330,14 +2330,14 @@ prueba('🤐 Tótem de silencio (Debuffer, 2026-10-25): el aura avisa solo a los
     /dentro del aura de Tótem de silencio de la Bruja/.test(Combatiente.preguntaSilencio([], rayo, 'Juan', 'juan')),
     Combatiente.preguntaSilencio([], rayo, 'Otro', 'otro'), Combatiente.preguntaSilencio([], gratis, 'Juan', 'juan'), Combatiente.preguntaSilencio([], rayo, 'Juan')];
   if(antes) window.silencioDeLugar = antes; else delete window.silencioDeLugar;
-  igual(r, [true, 3, 10, 4, true, true, '', '', '']);
+  igual(r, [true, 3, 10, 5, true, true, '', '', '']);
 });
 prueba('⚡ Zap (Mago, 2026-10-25): no se esquiva, 1d4 eléctrico directo, Parálisis contra la Res.CC (desde 2026-11-03) y 50 % / 25 % en los saltos', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Zap');
   const h = armarHabilidadDeCreep(e.datos, 2);
   const n = Duelo.limpiarHab(Combatiente.habEjecucion(h, h.duelo, {stat: () => 4})) || {};   // el camino real: la Ejecución → el duelo
   igual([h.duelo.contra.join(','), !!n.danoSiempre, h.duelo.danoFormula, h.duelo.danoDirecto, h.duelo.tipoDano, h.duelo.efectos[0].nombre, h.duelo.efectos[0].caras, h.duelo.cadena.paralisis.join(','), ((n.cadena || {}).paralisis || []).join(','), Combatiente.chanceDado(50).caras, Combatiente.chanceDado(25).caras, h.cd],
-    ['rescc', true, '1d4', true, 'eléctrico', 'Parálisis', undefined, '50,25', '50,25', 6, 4, 3]);
+    ['rescc', true, '1d4', true, 'eléctrico', 'Parálisis', undefined, '50,25', '50,25', 6, 4, 4]);
 });
 prueba('🛡 Armas perforantes (Support, 2026-10-25): 3 turnos, Perfora 3 y 3 contra la Defensa especial', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Armas perforantes');
@@ -2345,7 +2345,7 @@ prueba('🛡 Armas perforantes (Support, 2026-10-25): 3 turnos, Perfora 3 y 3 co
   const P = estadosPresetCreep().find(p => p.nombre === 'Armas perforantes');
   const pe = Combatiente.perforaDeEstados([{nombre: 'Armas perforantes'}, {nombre: 'Otro'}]);
   igual([h.duelo.objetivo, h.duelo.conmigo, h.duelo.efectos[0].nombre, P.turnos, !!P.turnosCompletos, pe.def, pe.esp, Combatiente.perforaPasa(5, 6, 3), h.cd, h.spCosto],
-    ['aliado', true, 'Armas perforantes', 3, true, 3, 3, 3, 3, 3]);
+    ['aliado', true, 'Armas perforantes', 3, true, 3, 3, 3, 4, 3]);
 });
 prueba('🧪 Escupitajo ácido (2026-10-25): la versión bestia de Corroer, con la misma mecánica', () => {
   const c = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Corroer'), e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Escupitajo ácido');
@@ -2359,7 +2359,7 @@ prueba('🧪 Corroer (Debuffer, 2026-10-25): 2d6 ácido y Armadura rota según e
   const ej = Combatiente.habEjecucion(h, h.duelo, {stat: () => 3, etq: s => s});
   const lim = Duelo.limpiarHab(ej);
   igual([lim.dano.formula, Combatiente.elementoDe(lim.dano.tipo), lim.dano.porDano.estado, Combatiente.stacksPorDano(4, lim.dano.porDano), Combatiente.stacksPorDano(11, lim.dano.porDano), lim.contra[0].modo, h.cd, h.spCosto],
-    ['2d6', 'acido', 'Armadura rota', 1, 3, 'eva', 3, 3]);
+    ['2d6', 'acido', 'Armadura rota', 1, 3, 'eva', 4, 3]);
 });
 prueba('🎯 Dos Presas a la vez (2026-10-25): vale solo la más fuerte, también la Evasión', () => {
   const P = estadosPresetFicha(), toma = n => ({...JSON.parse(JSON.stringify(P.find(x => x.nombre === n))), activo: true});
@@ -2376,7 +2376,7 @@ prueba('✨ Lanza arcana (antes Lanza de luz; Mago, 2026-10-25): línea tan larg
   const ej = Combatiente.habEjecucion(h, h.duelo, {stat: s => s === 'rng' ? 7 : 3, etq: s => s});
   const lim = Duelo.limpiarHab(ej), est = EstadosAplicar.componer(ej.efectos[0].spec);
   igual([lim.objetivo, lim.largo, lim.dano.formula, lim.dano.tipo, !!lim.dano.ignoraDef, est.nombre, est.turnos, JSON.stringify(est.mods), h.cd, h.spCosto, h.nitrosCosto],
-    ['linea', 7, '3d6', 'arcano', true, 'Deslumbrado', 2, '[{"stat":"resmg","val":-2}]', 3, 4, 2]);
+    ['linea', 7, '3d6', 'arcano', true, 'Deslumbrado', 2, '[{"stat":"resmg","val":-2}]', 4, 4, 2]);
 });
 prueba('🎯 Señalar la presa (Support, 2026-10-25): Presa señalada, Evasión −2 y +4 al daño', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Señalar la presa');
@@ -2385,13 +2385,13 @@ prueba('🎯 Señalar la presa (Support, 2026-10-25): Presa señalada, Evasión 
   const P = estadosPresetCreep().find(p => p.nombre === 'Presa señalada');
   const est = EstadosAplicar.componer(ej.efectos[0].spec);
   const mar = EstadosAplicar.componer(ej.efectos[1].spec);
-  igual([ej.efectos[0].spec.nombre, ej.contra[0].modo, est.turnos, P.presa, JSON.stringify(P.mods), h.cd, h.spCosto, h.nitrosCosto, mar.nombre, mar.turnos, !!mar.marcado], ['Presa señalada', 'resmg', 2, 4, '[{"stat":"eva","val":-2}]', 3, 2, 1, 'Marcado', 2, true]);
+  igual([ej.efectos[0].spec.nombre, ej.contra[0].modo, est.turnos, P.presa, JSON.stringify(P.mods), h.cd, h.spCosto, h.nitrosCosto, mar.nombre, mar.turnos, !!mar.marcado], ['Presa señalada', 'resmg', 2, 4, '[{"stat":"eva","val":-2}]', 4, 2, 1, 'Marcado', 2, true]);
 });
 prueba('🗡 Ráfaga de cortes (2026-10-21): +2 dados, la ráfaga viaja al ataque', () => {
   const ar = n => armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === n).datos, 2);
   const h = ar('Ráfaga de cortes'), z = ar('Ráfaga de zarpazos');
   const a = Combatiente.ataqueConArreglos(h, h.duelo, {arma: {perfora: 1, tipoDado: 6}}), b = Combatiente.ataqueConArreglos(z, z.duelo, {});
-  igual([h.cd, (a.mods || {}).dados, a.rafaga, a.perfora, b.rafaga], [3, 2, 3, 1, 3]);
+  igual([h.cd, (a.mods || {}).dados, a.rafaga, a.perfora, b.rafaga], [4, 2, 3, 1, 3]);
 });
 prueba('🔨 Romper armadura (2026-10-21): las cuatro dejan Armadura rota (1 o doble) y la fuerte suma un dado', () => {
   const ar = n => armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === n).datos, 2);
@@ -2400,21 +2400,21 @@ prueba('🔨 Romper armadura (2026-10-21): las cuatro dejan Armadura rota (1 o d
   const ef = x => ((x.efectos || [])[0] || {}), st = x => Math.max(1, (ef(x).spec || {}).stacks || 1);
   // (2026-11-05, dueño: el Golpe demoledor pasa a 3 turnos de espera y arranca el combate esperando)
   igual([ar('Romper armadura').cd, ar('Golpe demoledor').cd, ar('Golpe demoledor').cdActual, ef(r).nombre, st(r), st(b), st(g), st(m), (g.mods || {}).dados, (r.mods || {}).dados || 0],
-    [3, 3, 3, 'Armadura rota', 1, 1, 2, 2, 1, 0]);
+    [4, 4, 4, 'Armadura rota', 1, 1, 2, 2, 1, 0]);
 });
 prueba('⚡ Cadena de rayos de creep (2026-10-21): 2d4 eléctrico que salta y 20 % de Parálisis', () => {
   const h = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Cadena de rayos').datos, 2);
   const hab = Combatiente.habEjecucion(h, h.duelo, {stat: () => 0, etq: s => s});
   const e = hab.efectos[0] || {};
   igual([h.cd, hab.objetivo, hab.dano && hab.dano.formula, hab.dano && hab.dano.tipo, hab.cadena && hab.cadena.rango, hab.cadena && hab.cadena.saltos, e.nombre, e.caras, e.exitos],
-    [3, 'enemigo', '2d4', 'eléctrico', 4, 99, 'Parálisis', 10, 2]);
+    [4, 'enemigo', '2d4', 'eléctrico', 4, 99, 'Parálisis', 10, 2]);
 });
 prueba('🎯 Tiro a la cabeza (2026-10-21): el estado propio con su bono y que se pierde con daño', () => {
   const h = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Tiro a la cabeza').datos, 2);
   const sc = {nombre: 'Arquero', nivel: 2, con: 3, esp: 2, nitros: 5, sp: 6, modoSP: true, estados: [], habilidades: [h], cooldowns: {}};
   const p = CreepAcciones.ejecutarHab(sc, h, estadosPresetCreep(), true);
   const e = sc.estados.find(x => x.nombre === 'Apuntando a la cabeza') || {};
-  igual([h.cd, h.cuentaComoAtaque, h.anuncio, !p.error, JSON.stringify(e.apunta), e.pierdeAlDano, e.permanente], [3, true, '{nombre} apunta con calma…', true, '{"pdg":2,"crit":1,"critpot":3}', true, true]);
+  igual([h.cd, h.cuentaComoAtaque, h.anuncio, !p.error, JSON.stringify(e.apunta), e.pierdeAlDano, e.permanente], [4, true, '{nombre} apunta con calma…', true, '{"pdg":2,"crit":1,"critpot":3}', true, true]);
 });
 prueba('🗡 Puñaladas (2026-10-21): un ataque con su arma que lleva la puñalada; Paso ligero', () => {
   const ar = n => armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === n).datos, 2);
@@ -2422,7 +2422,7 @@ prueba('🗡 Puñaladas (2026-10-21): un ataque con su arma que lleva la puñala
   const sc = A({nombre: 'Kobold', armaTipo: 6, armaPeso: 1, estados: [], habilidades: [p, m, t]});
   const ap = Combatiente.ataqueConArreglos(p, p.duelo, {}), at = Combatiente.ataqueConArreglos(t, t.duelo, {});
   const pl = PASIVAS_BASE.find(x => x.poolId === 'pasos-silenciosos');
-  igual([p.cd, m.cd, t.cd, ap.punalada, at.punalada, (ap.mods || {}).dados || 0, pl.nombre, FichaCalculo.STAT_LABEL.pasossilenciosos], [3, 3, 4, 'espalda', 'trapera', 0, 'Paso ligero', 'Paso ligero']);
+  igual([p.cd, m.cd, t.cd, ap.punalada, at.punalada, (ap.mods || {}).dados || 0, pl.nombre, FichaCalculo.STAT_LABEL.pasossilenciosos], [4, 4, 5, 'espalda', 'trapera', 0, 'Paso ligero', 'Paso ligero']);
 });
 prueba('🌀 Barrido y Coletazo (2026-11-08, dueño: un ataque común por cada rival al lado, uno por uno): ataque con el arma marcado `barrido`; el Coletazo empuja 1', () => {
   const ar = n => armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === n && x.datos.sp && x.datos.sp.auditada).datos, 2);
@@ -2430,20 +2430,20 @@ prueba('🌀 Barrido y Coletazo (2026-11-08, dueño: un ataque común por cada r
   const sc = A({nombre: 'Saltador', armaNombre: 'Hacha', armaTipo: 8, modoSP: true, esp: 3, estados: [], habilidades: [b, c]});
   const ab = CreepAcciones.ataqueDeHab(sc, b), ac = CreepAcciones.ataqueDeHab(sc, c);
   igual([b.cd, c.cd, b.duelo.modo, ab.tipo, ab.barrido, !!ab.barridoPaso, ac.barrido, (ac.efectos[0] || {}).empuja, CreepCalculo.costoSpHab(sc, b), Combatiente.esGiro({nombre: 'Barrido'})],
-    [3, 3, 'arma', 'habilidad-arma', true, false, true, 1, 2, true]);
+    [4, 4, 'arma', 'habilidad-arma', true, false, true, 1, 2, true]);
 });
 prueba('👊 Patotear / Jauría (2026-10-21): el ataque lleva el tope de la patota (3) y cuesta 2 SP', () => {
   const h = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Patotear').datos, 2);
   const hb = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Jauría').datos, 2);
   const sc = A({nombre: 'Rata', armaNombre: 'Dientes', armaTipo: 6, modoSP: true, esp: 3, estados: [], habilidades: [h]});
-  igual([CreepAcciones.ataqueDeHab(sc, h).manada, CreepAcciones.ataqueDeHab(sc, hb).manada, CreepCalculo.costoSpHab(sc, h), h.cd], [3, 3, 2, 3]);
+  igual([CreepAcciones.ataqueDeHab(sc, h).manada, CreepAcciones.ataqueDeHab(sc, hb).manada, CreepCalculo.costoSpHab(sc, h), h.cd], [3, 3, 2, 4]);
 });
 prueba('🩸 Sal en la herida / Morder la herida (2026-10-21): el ataque lleva la marca, 2 SP y deja Sangrado', () => {
   const h = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Sal en la herida').datos, 2);
   const hb = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Morder la herida').datos, 2);
   const sc = A({nombre: 'Rata', armaNombre: 'Dientes', armaTipo: 6, modoSP: true, esp: 3, estados: [], habilidades: [h]});
   const atq = CreepAcciones.ataqueDeHab(sc, h);
-  igual([atq.abrirHerida, (atq.efectos || []).some(e => e.nombre === 'Sangrado'), CreepCalculo.costoSpHab(sc, h), h.cd, !!CreepAcciones.ataqueDeHab(sc, hb).abrirHerida], [true, true, 2, 3, true]);
+  igual([atq.abrirHerida, (atq.efectos || []).some(e => e.nombre === 'Sangrado'), CreepCalculo.costoSpHab(sc, h), h.cd, !!CreepAcciones.ataqueDeHab(sc, hb).abrirHerida], [true, true, 2, 4, true]);
 });
 prueba('🪓 El que avisa no traiciona / Zarpazo erguido (2026-10-21): carga el estado, el turno siguiente queda listo y el golpe sale sin Parry y con empujón', () => {
   const h = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'El que avisa no traiciona').datos, 2);
@@ -2463,7 +2463,7 @@ prueba('🤺 Desarmar del Warrior (2026-10-21): la skill de clase, 3 SP (6 en tu
 prueba('🤺 Desarmar (2026-10-21): la marca del botón, 3 SP sin No2, Duelo.marcarDesarme existe', () => {
   const h = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Desarmar').datos, 2);
   const sc = {nombre: 'Oso hormiguero', esp: 3, modoSP: true, estados: [], habilidades: [h]};
-  igual([h.desarmar, h.cd, CreepCalculo.costoSpHab(sc, h), typeof Duelo.marcarDesarme], [true, 3, 3, 'function']);
+  igual([h.desarmar, h.cd, CreepCalculo.costoSpHab(sc, h), typeof Duelo.marcarDesarme], [true, 4, 3, 'function']);
 });
 prueba('⚡ Botones Flash (2026-10-21): el resumen publica Blindaje y Shield con su SP y el de turno ajeno', () => {
   const pool = Object.values(CLASES_SKILLS).flatMap(c => c.skills || c.habilidades || []);
@@ -2477,7 +2477,7 @@ prueba('🧿 Mal de ojo (2026-10-21): la marca del botón, 5 SP sin No2, PdG.Esp
   const hab = Combatiente.habEjecucion(h, h.duelo, {stat: () => 0, etq: s => s});
   const sc = {nombre: 'Bruja', esp: 4, modoSP: true, estados: [], habilidades: [h]};
   igual([h.malDeOjo, h.cd, CreepCalculo.costoSpHab(sc, h), hab.tira && hab.tira.stat, hab.contra.map(c => c.modo).join(), (hab.efectos[0] || {}).nombre],
-    [true, 3, 5, 'pdgmg', 'resmg', 'Mal de ojo']);
+    [true, 4, 5, 'pdgmg', 'resmg', 'Mal de ojo']);
 });
 prueba('✍ El PdG a mano paga como el botón (2026-10-21): No2, el conteo y el golpe del Arma elemental, sin tirar', async () => {
   let sc = A({id: 'c1', nombre: 'Kobold', armaTipo: 4, nitros: 6, ataquesTurno: 0, des: 3, fue: 3, estados: [{...structuredClone(estadosPresetCreep().find(p => p.nombre === 'Arma eléctrica')), id: 'ae', activo: true}]});
@@ -2500,7 +2500,7 @@ prueba('🔥 Arma elemental (2026-10-21): el estado suma a cada golpe por turnos
   const hel = EfectosGolpe.normalizar(pre('Arma helada').golpe.efectos[0]);
   igual([h.cd, h.no2 ?? h.nitrosCosto, h.cuentaComoAtaque, hab.objetivo, hab.conmigo, (hab.efectos[0] || {}).nombre, est.map(e => e.nombre).join(','), est[0].turnos,
     !!g1.carga, !!g2.carga, ef[0].danoMagico, ef[0].cadena, ef[1].nombre, Duelo.specDeEfecto(ef[1]).nombre, hel.porDano.estado, hel.porDano.mas1, EfectosGolpe.normalizar(pre('Arma ígnea').golpe.efectos[0]).mult],
-    [3, 2, true, 'aliado', true, 'Arma eléctrica', 'Arma eléctrica', 3, true, true, true, true, 'Parálisis', 'Parálisis', 'Escarcha', true, 1.5]);
+    [4, 2, true, 'aliado', true, 'Arma eléctrica', 'Arma eléctrica', 3, true, true, true, true, 'Parálisis', 'Parálisis', 'Escarcha', true, 1.5]);
 });
 prueba('🔥 Arma elemental, una sola (2026-10-31): siete elementos, +1d6, tóxico mínimo 2, luz y siniestro, y los creeps viejos migran', () => {
   const datos = n => HABILIDADES_CREEP_BASE.filter(x => x.nombre === n);
@@ -2518,7 +2518,7 @@ prueba('🔥 Arma elemental, una sola (2026-10-31): siete elementos, +1d6, tóxi
       Combatiente.elementoDe(luz.nombre), Combatiente.elementoDe(sin.nombre), sin.identidadTurnos, sin.porDano.estado, sin.porDano.turnos, Combatiente.stacksPorDano(7, sin.porDano),
       sc.habilidades.map(x => x.nombre).join(), sc.habilidades[0].id, sc.habilidades[0].cdActual, sc.habilidades[0].variantes.length,
       CreepAcciones.conVariante(h, h.variantes.find(v => v.clave === 'siniestro')).duelo.efectos[0].nombre],
-    [1, '0,0,0,0,0', 'fuego,hielo,rayo,acido,toxico,luz,siniestro', 3, 2, true, 'Arma ígnea',
+    [1, '0,0,0,0,0', 'fuego,hielo,rayo,acido,toxico,luz,siniestro', 4, 2, true, 'Arma ígnea',
       '1d6', 2, 3, 'Veneno: 1 stack cada 3 de daño (mínimo 2)',
       'luz', 'siniestro', 2, 'Punto débil', 2, 1,
       'Arma elemental,Golpe', 'x1', 2, 7,
@@ -2531,7 +2531,7 @@ prueba('🎰 Arma elemental al azar o eligiendo (2026-11-01): creep 1 SP / 2 SP 
   const vs = Combatiente.armaElementalVariantes(), idx = new Set(Array.from({length: 200}, () => Combatiente.varianteAlAzar(vs)));
   igual([h.spCosto, h.cd, JSON.stringify(h.azarElegir), sc.habilidades[0].spCosto, JSON.stringify(sc.habilidades[0].azarElegir), /al azar/.test(txtHab(sc.habilidades[0])),
       !!sup, sup && sup.costo, sup && sup.nitrosCosto, sup && sup.armaElemental, sup && sup.azarElegir.sp, Math.min(...idx), Math.max(...idx), Combatiente.varianteAlAzar([])],
-    [1, 3, '{"sp":1,"cd":1}', 1, '{"sp":1,"cd":1}', true,
+    [1, 4, '{"sp":1,"cd":1}', 1, '{"sp":1,"cd":1}', true,
       true, '2', 1, true, 1, 0, 6, -1]);
 });
 prueba('🎲 El dado del Arma elemental se edita (2026-12-05): 2d6 viaja de la habilidad al estado, en creeps y personajes, y los textos lo dicen', () => {
@@ -2665,13 +2665,13 @@ prueba('🔥 Bola de fuego de creep (2026-10-21): ¼ del Ef.Esp, cuesta su Espec
   const h = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Bola de fuego').datos, 2);
   const sc = {nombre: 'Sacerdote', esp: 15, estados: [], habilidades: [h]};
   const hab = Combatiente.habEjecucion(h, h.duelo, {stat: s => s === 'dmgesp' ? 15 : 0, etq: s => s});
-  igual([CreepCalculo.costoSpHab(sc, h), h.cd, h.nitrosCosto ?? h.no2 ?? null, hab.objetivo, hab.radio, hab.dano && hab.dano.formula, hab.dano && hab.dano.tipo, (hab.efectos[0] || {}).nombre], [15, 2, hab ? (h.nitrosCosto ?? h.no2 ?? null) : null, 'area', 1, '2d6+3', 'fuego', 'Quemadura']);
+  igual([CreepCalculo.costoSpHab(sc, h), h.cd, h.nitrosCosto ?? h.no2 ?? null, hab.objetivo, hab.radio, hab.dano && hab.dano.formula, hab.dano && hab.dano.tipo, (hab.efectos[0] || {}).nombre], [15, 3, hab ? (h.nitrosCosto ?? h.no2 ?? null) : null, 'area', 1, '2d6+3', 'fuego', 'Quemadura']);
 });
 prueba('😵 Confusión de creep (2026-10-21): PdG.Esp contra Res.Mt, Confusión 1 turno', () => {
   const h = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Confusión').datos, 2);
   const hab = Combatiente.habEjecucion(h, h.duelo, {stat: () => 10, etq: s => s});
   const est = EstadosAplicar.componer(hab.efectos[0].spec);
-  igual([h.spCosto, h.cd, hab.tira && (hab.tira.stat || hab.tira), hab.contra.map(c => c.stat || c), est.nombre, est.turnos, !!est.confusion], [3, 4, 'pdgmg', ['resm'], 'Confusión', 1, true]);
+  igual([h.spCosto, h.cd, hab.tira && (hab.tira.stat || hab.tira), hab.contra.map(c => c.stat || c), est.nombre, est.turnos, !!est.confusion], [3, 5, 'pdgmg', ['resm'], 'Confusión', 1, true]);
 });
 prueba('👊 Puño de roca (2026-10-21): +2 al daño y Demora', () => {
   const h = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Puño de roca').datos, 2);
@@ -9461,7 +9461,7 @@ prueba('🔥 Muro de fuego (Mago, 2026-10-24): zona en línea de largo a elegir 
   igual([h.largoVariable && h.largoVariable.min, h.largoVariable && h.largoVariable.max, z.zonaForma, z.zonaLargo, z.zonaDano || z.dano, !!z.zonaDirecto, Combatiente.elementoDe(h.duelo.tipoDano),
     h.duelo.zonaEstado.nombre, !!h.duelo.zonaCadaPaso, sc.nitros, sc.sp, sc2.nitros, sc2.habilidades[0].cdActual,
     HABILIDADES_CREEP_BASE.filter(x => /Una lengua de fuego en línea \(a mano\)/.test(x.detalle || '')).length],
-    [4, 8, 'linea', 5, '3d4', true, 'fuego', 'Quemadura', true, 4, 15, 4, 4, 0]);
+    [4, 8, 'linea', 5, '3d4', true, 'fuego', 'Quemadura', true, 4, 15, 4, 5, 0]);
 });
 prueba('✨ Bendecir el arma (Support, 2026-10-24): Flash, Arma bendecida = la carga del próximo ataque, +1 dado; en turno ajeno, el cooldown un 50 % más (2026-11-03)', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Bendecir el arma'), h = armarHabilidadDeCreep(e.datos, 3);
@@ -9473,7 +9473,7 @@ prueba('✨ Bendecir el arma (Support, 2026-10-24): Flash, Arma bendecida = la c
   CreepAcciones.ejecutarHab(sc2, sc2.habilidades[0], estadosPresetCreep(), true, {doble: true});
   igual([Combatiente.esFlash(h), h.duelo.objetivo, est.nombre, cargas0, est.turnos, !!g.cambio, cg && cg.dados, sc1.nitros, sc1.habilidades[0].cdActual, sc2.habilidades[0].cdActual,
     e.datos.sp.spCosto, e.datos.cd],
-    [true, 'aliado', 'Arma bendecida', 1, 2, true, 1, 4, 2, 3, 2, 2]);
+    [true, 'aliado', 'Arma bendecida', 1, 2, true, 1, 4, 3, 4, 2, 2]);
 });
 prueba('🛡💀 Maldición de la coraza (Debuffer, 2026-10-24): PdG.Esp contra Res.Esp, Coraza maldita −2 Defensa y −2 Def.Esp 3 turnos; reemplaza a la Maldición vieja', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Maldición de la coraza'), h = armarHabilidadDeCreep(e.datos, 3);
@@ -10077,7 +10077,7 @@ prueba('🕳 Excavar, una sola habilidad (2026-10-27): meterse (1 No2 y 1 SP) y 
   igual([h.excavar, h.excavarNo2, h.excavarSp, CreepCalculo.costoSpHab(sc, h), h.emerger && h.emerger.distancia, h.emerger && h.emerger.pdg, h.nitrosCosto, h.cd, atq.mods.dadoExtra, atq.mods.critBono,
     atq.efectos.map(e => e.nombre), ((atq.critico && atq.critico.efectos) || []).map(e => e.nombre),
     HABILIDADES_CREEP_CATALOGO.filter(x => x.nombre === 'Excavar').length],
-    [true, 1, 1, 2, undefined, 3, 'ATAQUE', 3, undefined, 1, ['Rengo'], ['Rengo', 'Lisiado'], 1]);   // (2026-12-10: sin el +1d6 y cooldown 3, dueño)   // meterse: 1 No2 y 1 SP (modo SP); salir atacando: 2 SP (2026-10-29)   // (sin distancia desde el 2026-10-28: sale donde está)
+    [true, 1, 1, 2, undefined, 3, 'ATAQUE', 4, undefined, 1, ['Rengo'], ['Rengo', 'Lisiado'], 1]);   // (2026-12-10: sin el +1d6 y cooldown 3, dueño)   // meterse: 1 No2 y 1 SP (modo SP); salir atacando: 2 SP (2026-10-29)   // (sin distancia desde el 2026-10-28: sale donde está)
 });
 prueba('⚖ Carga que derriba, Arrastrar y Dos al hilo (2026-10-27): lo que lleva el ataque al duelo', () => {
   const sc = creepPrueba();
@@ -10173,7 +10173,7 @@ prueba('🛡 Escudo elemental (2026-11-06): 7 elementos en paralelo con el Arma 
   igual([E.length, fuego && fuego.clave, acido.resiste, E.filter(x => x.resiste).length, E.every(x => !!EstadosAplicar.presetPorNombre(x.estado) && !!EstadosAplicar.presetPorNombre(x.arma)),
     !!h, h && h.datos.sp.auditada, a && a.spCosto, a && a.cd, h && h.datos.sp.variantes.length, h && h.datos.sp.azarElegir.sp,
     estados.filter(x => x.escudoElemental).map(x => x.nombre + ':' + x.escudoEsp + ':' + x.turnos).join()],
-    [7, 'fuego', false, 6, true, true, true, 4, 3, 7, 1, 'Escudo ígneo:15:2']);
+    [7, 'fuego', false, 6, true, true, true, 4, 4, 7, 1, 'Escudo ígneo:15:2']);
   // La geometría del giro: la misma semilla da lo mismo; cambia con el tiempo; las gotas que salpican se alejan.
   const F = FxEscudoElemental, c = {x: 0, y: 0}, s = F.semillaDe('tokenX');
   const p1 = F.chorros(c, 50, 1000, s), p2 = F.chorros(c, 50, 1000, s), p3 = F.chorros(c, 50, 1600, s);
@@ -10192,7 +10192,7 @@ prueba('🔄 Cambio de guardia de creep (2026-11-07): en el pool, auditada, 1 No
   const h = armarHabilidadDeCreep(e.datos, 4);
   const s4 = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Sanador' && c.nivel === 4).datos;
   igual([!!e, h.cd, h.spCosto, !!h.cambioGuardia, h.modo, s4.habilidades.map(x => x.nombre).includes('Cambio de guardia'), CreepCalculo.defensaEfectiva(s4), s4.hpMax],
-    [true, 3, 4, true, 'auto', true, 4, 60]);
+    [true, 4, 4, true, 'auto', true, 4, 60]);
 });
 prueba('❄ Escudo helado (2026-11-06, dueño): el daño entra, la Escarcha se resiste (si resiste, nada de Escarcha); el ácido no se resiste', () => {
   const E = n => Combatiente.ESCUDOS_ELEMENTALES.find(x => x.clave === n);
@@ -10216,7 +10216,7 @@ prueba('✨ Milagro (2026-11-07, dueño; 3d8 desde el 2026-11-08, una tirada par
   const s5 = CREEPS_BASE.find(x => x.pool === 'esencial' && x.nombre === 'Sanador' && x.nivel === 5).datos;
   igual([e.datos.lenta, h.cd, h.spCosto, h.duelo.radio, h.duelo.aliados, JSON.stringify(h.duelo.efectos), !!(c && c.unaVez), c && c.costo, c && c.duelo.radio,
     s5.habilidades.map(x => x.nombre).includes('Círculo de sanación'), s5.habilidades.map(x => x.nombre).includes('Milagro'), CreepCalculo.spMax(s5) > 54],
-    [true, 5, 10, 2, true, '[{"purga":true},{"cura":"3d8"}]', true, '10', 2, true, false, true]);
+    [true, 6, 10, 2, true, '[{"purga":true},{"cura":"3d8"}]', true, '10', 2, true, false, true]);
   igual([JSON.stringify(c.duelo.efectos), /3d8/.test(c.detalle + ' ' + (c.reglas || '')) && /una sola tirada para todos/i.test(c.detalle + ' ' + (c.reglas || '')), /una sola tirada para todos/.test(JSON.stringify(e.datos))],
     ['[{"purga":true},{"cura":"3d8"}]', true, true]);
 });
@@ -10234,11 +10234,11 @@ prueba('🦵🩸 La tanda del choque liviano (2026-11-07): el Tajo al tendón y 
   const tt = at('Tajo al tendón'), ca = at('Corte en la arteria');
   const tend = EstadosAplicar.componer(tt.efectos[1].spec);
   igual([tt.efectos.map(e => e.spec.nombre).join('+') + (tt.efectos[1].requiereDano ? ' (con daño)' : ''), tend.tendonCortado, tend.permanente, h('Tajo al tendón').spCosto, h('Tajo al tendón').cd, nom('Tajo al tendón').etiquetas.includes('auditada')],
-    ['Sangrado+Tendón cortado (con daño)', true, true, 2, 3, true]);
+    ['Sangrado+Tendón cortado (con daño)', true, true, 2, 4, true]);
   // Corte en la arteria: la marca viaja en el ataque; contra uno que sangra, Crítico frecuente +2 y el Sangrado pasa a «solo con crítico»
   const art = Combatiente.arteriaAtaque(ca);
   igual([ca.arteria, ca.efectos[0].spec.nombre, h('Corte en la arteria').spCosto, h('Corte en la arteria').cd, art.mods.critBono, art.efectos.length, art.critico.efectos[0].spec.nombre, ca.efectos.length],
-    [true, 'Sangrado', 2, 3, 2, 0, 'Sangrado', 1]);
+    [true, 'Sangrado', 2, 4, 2, 0, 'Sangrado', 1]);
   const sc = {nombre: 'Ladrón', armaNombre: 'Daga', armaTipo: 4, modoSP: true, esp: 3, estados: [], habilidades: [h('Corte en la arteria'), h('Cambiar de lugar')], equipo: []};
   igual([!!CreepAcciones.ataqueDeHab(sc, sc.habilidades[0]).arteria, !!CreepAcciones.ataqueDeHab(sc, sc.habilidades[1]).cambiaLugar], [true, true]);
 });
@@ -10260,7 +10260,7 @@ prueba('👣 Paso atrás (2026-11-07): Flash sobre sí, +2 a la próxima Evasió
   const usaE = CreepAcciones.usaUnaTirada(sc, re), gastaE = CreepAcciones.gastarUnaTirada(sc, re);
   igual([!!h.flash, h.duelo.objetivo, h.duelo.efectos[0].nombre, h.spCosto, h.cd, P.mods[0].stat, P.mods[0].val, P.unaEvasion, usaP, gastaP, quedan,
     re.estados.some(x => x.n === 'Paso atrás'), re.mod - rp.mod >= 0, usaE, gastaE, sc.estados.length, e.etiquetas.includes('auditada')],
-    [true, 'uno mismo', 'Paso atrás', 2, 2, 'eva', 2, true, false, false, 1, true, true, true, true, 0, true]);
+    [true, 'uno mismo', 'Paso atrás', 2, 3, 'eva', 2, true, false, false, 1, true, true, true, true, 0, true]);
   // con Empower y Paso atrás, una Evasión gasta los dos
   const E = estadosPresetCreep().find(p => p.nombre === 'Empower');
   const sc2 = {id: 'c2', estados: [{...structuredClone(P), id: 'a', activo: true}, {...structuredClone(E), id: 'b', activo: true}]};
@@ -10276,7 +10276,7 @@ prueba('🦎 Escurridizo (2026-11-07): la pasiva está en el pool, para jugadore
 prueba('🔄 Cambiar de lugar (2026-11-07): un ataque con su arma que lleva la marca del cambio, 2 SP, cooldown 3', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Cambiar de lugar'), h = armarHabilidadDeCreep(e.datos, 2);
   const a = Combatiente.ataqueConArreglos(h, h.duelo, {arma: {}});
-  igual([a.cambiaLugar, h.spCosto, h.cd, /Inamovible/.test(txtHab(h)), e.etiquetas.includes('auditada'), e.etiquetas.includes('reposicionar')], [true, 2, 3, true, true, true]);
+  igual([a.cambiaLugar, h.spCosto, h.cd, /Inamovible/.test(txtHab(h)), e.etiquetas.includes('auditada'), e.etiquetas.includes('reposicionar')], [true, 2, 4, true, true, true]);
 });
 prueba('🔥🐝 Arma elemental a una invocación (2026-11-18): «🔥 Arma ígnea» sin arma elegida llega con su golpe (+1d6) y suma al atacar', () => {
   const P = estadosPresetFicha();
@@ -10293,7 +10293,7 @@ prueba('🔀 Intercambio arcano (Mago, 2026-11-18): a cualquiera en su Rango; un
   const sinMarca = Duelo.limpiarHab({...ej, intercambia: false}) || {};
   igual([n.objetivo, n.aliadoDirecto, n.intercambia, n.sinOposicion, n.tira && n.tira.stat, (n.contra || []).map(c => c.stat).join(), !!n.dano, (n.efectos || []).length, !!sinMarca.intercambia,
     h.spCosto, h.nitrosCosto, h.cd, e.etiquetas.includes('auditada'), e.etiquetas.includes('reposicionar'), /oportunidad/.test(txtHab(h))],
-    ['cualquiera', true, true, false, 'pdgmg', 'resmg', false, 0, false, 5, 2, 3, true, true, true]);
+    ['cualquiera', true, true, false, 'pdgmg', 'resmg', false, 0, false, 5, 2, 4, true, true, true]);
 });
 prueba('🥁🩸🌑 Las pasivas y la Mala sombra (2026-11-05, ex Mufa): Marcar el ritmo y Sed de sangre suman su stat; la Mala sombra a un aliado entra sin tirar', () => {
   const P = n => PASIVAS_BASE.find(x => x.nombre === n);
@@ -10319,7 +10319,7 @@ prueba('🛡 Blindaje, Piel de hierro, Escudo humano, Interponerse y Arte de la 
     ESTADOS_PRESET.find(p => p.nombre === 'Interpuesto').unGolpe],
     [true, 12, 4, 4, 1, 5, 3, 'Escudo humano', 2, true, 2, true, true, 3, true]);   // (Piel de hierro de nivel 1: +4 desde el 2026-11-03)
 });
-prueba('🛡⏳ Piel de hierro +(3 + nivel) y los misiles lentos de cooldown 4 (2026-11-03); un creep guardado se pone al día', () => {
+prueba('🛡⏳ Piel de hierro +(3 + nivel) y los misiles lentos de cooldown 4 (2026-11-03; 5 desde el CD+1 del 2026-12-10); un creep guardado se pone al día', () => {
   const ph = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Piel de hierro');
   const val = (n, st) => armarHabilidadDeCreep(ph.datos, n).efectoMods.find(m => m.stat === st).val;
   const mis = ['Misil arcano', 'Lengua de fuego', 'Dardo helado', 'Centella', 'Mancha corrosiva', 'Ponzoña', 'Misil elemental'].map(nm => {
@@ -10331,7 +10331,7 @@ prueba('🛡⏳ Piel de hierro +(3 + nivel) y los misiles lentos de cooldown 4 (
   const c1 = CreepCalculo.migrarPielYMisiles(sc), c2 = CreepCalculo.migrarPielYMisiles(sc);
   igual([val(1, 'def'), val(1, 'armadmg'), val(3, 'def'), val(5, 'armadmg'), val(1, 'tipo3'), /\+4 a la Defensa/.test(armarHabilidadDeCreep(ph.datos, 1).detalle),
     ...mis.map(m => m.join()), c1, sc.habilidades[0].efectoMods.find(m => m.stat === 'def').val, /\+5 a la Defensa/.test(sc.habilidades[0].efectoDetalle), sc.habilidades[1].cd, /cooldown 4/.test(sc.habilidades[1].reglas), c2],
-    [4, 4, 6, 8, 1, true, ...Array(7).fill('4,0,false'), true, 5, true, 4, true, false]);
+    [4, 4, 6, 8, 1, true, ...Array(7).fill('5,0,false'), true, 5, true, 4, true, false]);
 });
 prueba('⭐ El pool esencial (2026-11-03): los 24 de nivel 1 (7 + la tanda del mismo día + el L4), con su equipo, cinturón y habilidades de fábrica, y la biblioteca los separa', () => {
   const es = CREEPS_BASE.filter(c => c.pool === 'esencial' && c.nivel === 1 && !c.datos.bestiario);   // (los niveles 2 a 5, aparte: 2026-11-06; el bestiario, aparte: 2026-12-08)
@@ -10342,7 +10342,7 @@ prueba('⭐ El pool esencial (2026-11-03): los 24 de nivel 1 (7 + la tanda del m
     d('Piromante').habilidades.map(h => h.nombre + ':' + h.cd).join(), d('Escudero').habilidades[1].efectoMods.find(m => m.stat === 'def').val,
     CREEPS_BASE.filter(c => c.pool !== 'esencial').length > 100],
     [0, 36, true, 'Hacha de piedra,Escudo de caparazón de tortuga gigante,Peto de hierro,Cofia de anillas sueltas', 'Poción de Cuero Duro,Poción de Piel de Cristal', 9, 6,
-      'Lengua de fuego:4,Muro de fuego:3', 4, true]);
+      'Lengua de fuego:5,Muro de fuego:4', 4, true]);
 });
 prueba('🐗 Bestiario esencial (2026-12-08): el Jabalí — 33 puntos, arma y armadura naturales, Cuero duro, Embestida y Colmillazo renombradas, trofeo sin oro', () => {
   const b = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Jabalí' && c.nivel === 1), d = b.datos;
@@ -10352,7 +10352,7 @@ prueba('🐗 Bestiario esencial (2026-12-08): el Jabalí — 33 puntos, arma y a
     d.equipo[0].tipoDado, d.equipo[0].efectosGolpe[0].nombre, CreepCalculo.modTotal(d, 'def'), d.pasivas.map(p => p.nombre).join(),
     d.habilidades.map(h => h.nombre + '<' + h.nombreOriginal + ':' + h.cd).join(), !!d.habilidades[0].embestida || !!(d.habilidades[0].ataque || {}).embestida || JSON.stringify(d.habilidades[0]).includes('cargaDerriba'),
     d.oroBase, d.cinturon.length, tr && tr.nombre, tr && tr.precioCompra === CreepCalculo.valorNatural(d) && tr.precioCompra, b.etiquetas.includes('bestiario') && b.etiquetas.includes('bosque'), d.modoSP === true, n.hpMax],
-    [0, '8,9,7,5,4', 40, 'Colmillos*,Cuero y cerdas*', 8, 'Sangrado', 4, 'Cuero duro', 'Embestida<Carga que derriba:2,Colmillazo<Pegar fuerte:2', true,
+    [0, '8,9,7,5,4', 40, 'Colmillos*,Cuero y cerdas*', 8, 'Sangrado', 4, 'Cuero duro', 'Embestida<Carga que derriba:3,Colmillazo<Pegar fuerte:3', true,
       0, 0, 'Colmillo de jabalí', 245, true, false, 40]);
 });
 prueba('🐜 Bestiario esencial (2026-12-09): la Hormiga soldado — 33 puntos, Mandíbulas T8, Caparazón sin Def.Esp, Táctica de enjambre, Todas a una y Cortar la coraza (cd 3)', () => {
@@ -10363,7 +10363,7 @@ prueba('🐜 Bestiario esencial (2026-12-09): la Hormiga soldado — 33 puntos, 
     d.habilidades.map(h => h.nombre + '<' + h.nombreOriginal + ':' + h.cd).join(), !!(d.habilidades[0].duelo || {}).manada, d.linea,
     d.oroBase, tr && tr.nombre, tr && tr.precioCompra, b.etiquetas.includes('bestiario') && b.etiquetas.includes('bosque')],
     [0, '7,9,7,6,4', 35, 'Mandíbulas*,Caparazón*', 8, 3, 0, 'Táctica de enjambre', 1,
-      'Todas a una<Jauría:3,Cortar la coraza<Arrancar la coraza:3', true, 'B-BOS-W2', 0, 'Mandíbula de hormiga', 230, true]);
+      'Todas a una<Jauría:4,Cortar la coraza<Arrancar la coraza:4', true, 'B-BOS-W2', 0, 'Mandíbula de hormiga', 230, true]);
 });
 prueba('🐻 Bestiario esencial (2026-12-09): el Oso pardo joven — 33 puntos, Garras T8, Pelaje grueso, Rugido y un Zarpazo erguido que deja Sentado (no empuja)', () => {
   const b = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Oso pardo joven' && c.nivel === 1), d = b.datos;
@@ -10371,7 +10371,7 @@ prueba('🐻 Bestiario esencial (2026-12-09): el Oso pardo joven — 33 puntos, 
   igual([CREEPS_ESENCIALES_FALTAN.length, [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax, d.equipo.map(i => i.nombre + (i.natural ? '*' : '')).join(),
     CreepCalculo.modTotal(d, 'def'), CreepCalculo.modTotal(d, 'armadmg'), d.pasivas.map(p => p.nombre).join(), d.habilidades.map(h => h.nombre + ':' + h.cd).join(),
     z.golpeAnunciado.duelo.efectos.map(e => e.nombre).join(), /Sentado/.test(z.detalle) && !/empuja/.test(z.detalle), /empuja/.test(JSON.stringify(otro)), CreepCalculo.trofeo(d).nombre],
-    [0, '12,7,5,5,4', 60, 'Garras*,Pelaje grueso*', 5, 2, 'Cuero duro', 'Rugido:2,Zarpazo erguido:3', 'Sentado', true, true, 'Garra de oso']);
+    [0, '12,7,5,5,4', 60, 'Garras*,Pelaje grueso*', 5, 2, 'Cuero duro', 'Rugido:3,Zarpazo erguido:4', 'Sentado', true, true, 'Garra de oso']);
 });
 prueba('🌿 Bestiario esencial (2026-12-09): el Musgo carnívoro — 33 puntos, se mueve, Débil al fuego (×2, también publicado), Lianas (Arrastrar a 3), Abrazo de zarcillos, Fotosíntesis voraz (cura 10, cooldown 4, sin «una vez»)', () => {
   const b = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Musgo carnívoro' && c.nivel === 1), d = b.datos;
@@ -10381,7 +10381,7 @@ prueba('🌿 Bestiario esencial (2026-12-09): el Musgo carnívoro — 33 puntos,
     Combatiente.identidadElemento('fuego', d.tipoCriatura, d.estados).mult, d.habilidades.map(h => h.nombre + '<' + h.nombreOriginal + ':' + h.cd).join(),
     [f.curaMasCon, f.curaSinCon, !!f.unaVez, /una vez/i.test(f.detalle + (f.reglas || '')), /6 \+ su Constituci/.test(f.detalle + (f.reglas || ''))].join(), CreepCalculo.trofeo(d).nombre],
     [0, '12,8,4,5,4', 60, 'planta', 'Zarcillos*,Alfombra de musgo*', 3, 2, 'Débil al fuego:fuego', false, 2,
-      'Lianas<Arrastrar:2,Abrazo de zarcillos<Abrazo aplastante:3,Fotosíntesis voraz<Segundo aliento:4', '10,true,false,false,false', 'Zarcillo de musgo carnívoro']);
+      'Lianas<Arrastrar:3,Abrazo de zarcillos<Abrazo aplastante:4,Fotosíntesis voraz<Segundo aliento:5', '10,true,false,false,false', 'Zarcillo de musgo carnívoro']);
   // la cura: 10 fijos (sin la Constitución), y se puede volver a usar
   const sc = CreepCalculo.normalizar(structuredClone(d)); sc.hp = 20; sc.nitros = 6;
   const hh = sc.habilidades.find(h => h.nombre === 'Fotosíntesis voraz');
@@ -10397,20 +10397,20 @@ prueba('🐉 El bestiario en el pool de habilidades de creep (2026-12-09): las d
     !!grupo && grupo.tags.includes('garras') && grupo.tags.includes('zarcillos y raíces'), B.find(e => e.nombre === 'Fotosíntesis voraz').datos.cd],
     ['Embestida,Colmillazo,Todas a una,Cortar la coraza,Rugido,Lianas,Abrazo de zarcillos,Brinco,Fotosíntesis voraz,Silencio nocturno,Picada silenciosa,Pasada rasante,Aguijonazo,Chorro de ácido,Tela tendida,Resplandor,Fogonazo,Chispazo,Zumbido de la colmena,Feromona de alarma,Mordida al tobillo,Entre la hojarasca,Esporas somníferas,Manos largas,Polvo de hada,Mordisco de roca,Chasquido de mandíbulas,Cerrar el caparazón,Dentellada,Aguijonazo certero,Red de seda,Temblor', true, true, true, true, 1, true, true, true, 4]);
   const f = armarHabilidadDeCreep(B.find(e => e.nombre === 'Fotosíntesis voraz').datos, 1);
-  igual([f.nombre, f.nombreOriginal, f.curaMasCon, f.curaSinCon, !!f.unaVez, f.cd], ['Fotosíntesis voraz', 'Segundo aliento', 10, true, false, 4]);
+  igual([f.nombre, f.nombreOriginal, f.curaMasCon, f.curaSinCon, !!f.unaVez, f.cd], ['Fotosíntesis voraz', 'Segundo aliento', 10, true, false, 5]);
 });
 prueba('🦌 Bestiario esencial (2026-12-09): el Ciervo astado — 33 puntos (Con 8, Des 7), Astas Tipo 4 peso 1 con Perfora 2, Cornada y Brinco', () => {
   const b = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Ciervo astado' && c.nivel === 1), d = b.datos;
   const arma = d.equipo.find(i => i.nombre === 'Astas');
   igual([CREEPS_ESENCIALES_FALTAN.length, [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax, [arma.tipoDado, arma.peso, arma.perfora].join(), CreepCalculo.modTotal(d, 'def'),
     d.habilidades.map(h => h.nombre + (h.nombreOriginal ? '<' + h.nombreOriginal : '') + ':' + h.cd).join(), CreepCalculo.trofeo(d).nombre],
-    [0, '8,7,9,7,2', 40, '4,1,2', 2, 'Cornada:2,Brinco<Salto:3', 'Asta de ciervo']);
+    [0, '8,7,9,7,2', 40, '4,1,2', 2, 'Cornada:3,Brinco<Salto:4', 'Asta de ciervo']);
 });
 prueba('🐺 Bestiario esencial (2026-12-09): el Lobo gris — 33 puntos (Fue 7, Agi 9), Colmillos T6, Jauría (cuenta a cualquier aliado) y Tarascón al tobillo', () => {
   const b = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Lobo gris' && c.nivel === 1), d = b.datos;
   igual([CREEPS_ESENCIALES_FALTAN.length, [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax, d.equipo.map(i => i.nombre + ':' + (i.tipoDado || '')).join(), CreepCalculo.modTotal(d, 'def'),
     d.habilidades.map(h => h.nombre + ':' + h.cd).join(), !!d.habilidades[0].duelo.manada, CreepCalculo.trofeo(d).nombre],
-    [0, '7,7,9,7,3', 35, 'Colmillos:6,Pelaje gris:', 2, 'Jauría:3,Tarascón al tobillo:3', true, 'Colmillo de lobo gris']);
+    [0, '7,7,9,7,3', 35, 'Colmillos:6,Pelaje gris:', 2, 'Jauría:4,Tarascón al tobillo:4', true, 'Colmillo de lobo gris']);
 });
 prueba('🦉 Bestiario esencial (2026-12-09): el Búho cazador — 33 puntos (Agi 10, Des 9), Vuela y Paso ligero, Silencio nocturno (entra en Sigilo), Picada silenciosa y Pasada rasante', () => {
   const b = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Búho cazador' && c.nivel === 1), d = b.datos, h = n => d.habilidades.find(x => x.nombre === n);
@@ -10418,7 +10418,7 @@ prueba('🦉 Bestiario esencial (2026-12-09): el Búho cazador — 33 puntos (Ag
   igual([CREEPS_ESENCIALES_FALTAN.length, [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax, d.equipo.map(i => i.nombre + ':' + (i.tipoDado || '')).join(), CreepCalculo.modTotal(d, 'def'),
     d.pasivas.map(p => p.nombre).join(), d.habilidades.map(x => x.nombre + ':' + x.cd).join(), h('Silencio nocturno').efectoNombre, h('Picada silenciosa').nombreOriginal,
     h('Pasada rasante').nombreOriginal, ['Silencio nocturno', 'Picada silenciosa', 'Pasada rasante'].map(n => pool(n).etiquetas.includes('bestiario')).join(), CreepCalculo.trofeo(d).nombre],
-    [0, '6,5,10,9,3', 30, 'Garras:6,Plumaje:', 2, 'Vuela,Paso ligero', 'Silencio nocturno:3,Picada silenciosa:3,Pasada rasante:3', 'Sigilo', 'Mordida a traición', 'Hit and run', 'true,true,true', 'Pluma de búho']);
+    [0, '6,5,10,9,3', 30, 'Garras:6,Plumaje:', 2, 'Vuela,Paso ligero', 'Silencio nocturno:4,Picada silenciosa:4,Pasada rasante:4', 'Sigilo', 'Mordida a traición', 'Hit and run', 'true,true,true', 'Pluma de búho']);
 });
 prueba('🐝 Bestiario esencial (2026-12-09): el Avispón — Aguijón Tipo 4 + 1 con Crítico frecuente +1 (sin veneno), Coraza Defensa +2 y Def. especial +1, Vuela y Zumbido, Débil al fuego, Aguijonazo (el único veneno)', () => {
   const b = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Avispón' && c.nivel === 1), d = b.datos, h = n => d.habilidades.find(x => x.nombre === n);
@@ -10429,14 +10429,14 @@ prueba('🐝 Bestiario esencial (2026-12-09): el Avispón — Aguijón Tipo 4 + 
     CreepCalculo.modTotal(d, 'zumbido') > 0, z.mods.map(m => m.stat + m.val).join(), !!FichaCalculo.EXTRA.find(x => x.id === 'zumbido')],
     ['6,5,10,10,2', 'Aguijón:4:1:0:crit1', 2, 1, 'Vuela,Zumbido', 'Débil al fuego:fuego', 'Aguijonazo:Hoja envenenada', true, 'Aguijón de avispón:215', true, 'zumbido1', true]);
 });
-prueba('🕷 Bestiario esencial (2026-12-09): la Araña tejedora — Mandíbulas Tipo 4 + 2 con Veneno, Caparazón Defensa +3, Débil al fuego, Chorro de ácido (cooldown 2) y Tela tendida', () => {
+prueba('🕷 Bestiario esencial (2026-12-09): la Araña tejedora — Mandíbulas Tipo 4 + 2 con Veneno, Caparazón Defensa +3, Débil al fuego, Chorro de ácido (cooldown 3) y Tela tendida', () => {
   const b = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Araña tejedora' && c.nivel === 1), d = b.datos, h = n => d.habilidades.find(x => x.nombre === n);
   const a = d.equipo[0], ch = h('Chorro de ácido'), tt = h('Tela tendida');
   igual([[d.con, d.fue, d.agl, d.des, d.esp].join(), [a.nombre, a.tipoDado, a.danoFijo, a.perfora, !!a.armaDeRango, (a.efectosGolpe || []).map(e => e.nombre + e.exitos + '/' + e.caras + 'x' + e.stacks).join()].join(':'),
     CreepCalculo.modTotal(d, 'def'), d.estados.map(e => e.nombre + ':' + e.debilElem).join(), d.habilidades.map(x => x.nombre + ':' + x.nombreOriginal + ':' + x.cd).join(),
-    /cooldown 2/.test(ch.detalle), ch.duelo.tira + ':' + ch.duelo.danoFormula + ':' + ch.duelo.porDano.estado, tt.trampaColocar.nombre + ':' + tt.trampaColocar.soltar.visual,
+    /cooldown 3/.test(ch.detalle), ch.duelo.tira + ':' + ch.duelo.danoFormula + ':' + ch.duelo.porDano.estado, tt.trampaColocar.nombre + ':' + tt.trampaColocar.soltar.visual,
     CreepCalculo.trofeo(d).nombre + ':' + (CreepCalculo.trofeo(d).precioCompra === CreepCalculo.valorNatural(d))],
-    ['7,5,7,8,6', 'Mandíbulas:4:2:1:false:Envenenar1/4x2', 3, 'Débil al fuego:fuego', 'Chorro de ácido:Escupitajo ácido:2,Tela tendida:Red tendida:3', true, 'pdgmg:2d6:Armadura rota',
+    ['7,5,7,8,6', 'Mandíbulas:4:2:1:false:Envenenar1/4x2', 3, 'Débil al fuego:fuego', 'Chorro de ácido:Escupitajo ácido:3,Tela tendida:Red tendida:4', true, 'pdgmg:2d6:Armadura rota',
      'Tela tendida:telarana', 'Glándula de seda:true']);
 });
 prueba('✨ Bestiario esencial (2026-12-09): la Luciérnaga chispeante — arma natural = la Varita del destello adaptada, Caparazón luminoso, Vuela, Débil al fuego, Fogonazo (luz) y Chispazo; con SP', () => {
@@ -10506,8 +10506,8 @@ prueba('🕳 Bestiario esencial (2026-12-10): el Topo excavador — reemplaza al
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Topo excavador'), c = todos[0], d = c.datos, ex = d.habilidades.find(h => h.nombre === 'Excavar') || {};
   igual([todos.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax,
     [d.equipo[0].tipoDado, d.equipo[0].danoFijo, (d.equipo[0].efectosGolpe || []).map(e => e.nombre + ' ' + e.exitos + '/' + e.caras).join()].join(':'),
-    d.habilidades.map(x => x.nombre).join(), !!ex.excavar, /zarpazo/.test(ex.detalle || '') && !/apuñal|1d6/.test((ex.detalle || '') + (ex.ataqueTxt || '') + (ex.reglas || '')) && /cooldown 3/.test(ex.detalle || ''), [ex.cd, (ex.duelo && ex.duelo.arma || {}).dadoExtra || ''].join(), CreepCalculo.defensaEfectiva(d), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
-    [1, 'esencial,bestiario,minas,melee,nivel 1,bestia', '9,9,5,8,2', 45, '8:1:Sangrado 3/6', 'Excavar,Zarpazo', true, true, '3,', 4, 'Garra de topo', 0]);
+    d.habilidades.map(x => x.nombre).join(), !!ex.excavar, /zarpazo/.test(ex.detalle || '') && !/apuñal|1d6/.test((ex.detalle || '') + (ex.ataqueTxt || '') + (ex.reglas || '')) && /cooldown 4/.test(ex.detalle || ''), [ex.cd, (ex.duelo && ex.duelo.arma || {}).dadoExtra || ''].join(), CreepCalculo.defensaEfectiva(d), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
+    [1, 'esencial,bestiario,minas,melee,nivel 1,bestia', '9,9,5,8,2', 45, '8:1:Sangrado 3/6', 'Excavar,Zarpazo', true, true, '4,', 4, 'Garra de topo', 0]);
 });
 prueba('🐀 Bestiario esencial (2026-12-10): la Rata de socavón — reemplaza a la de las minas; vara L2 Envenenador, Mordisco infectado y Dentellada', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Rata de socavón'), c = todos[0], d = c.datos, a = d.equipo[0];
@@ -10564,7 +10564,7 @@ prueba('⭐ Pool esencial, niveles 2 a 5 (2026-11-06): W1 Hachero 2–5 y T1 Esc
     C.defensaEfectiva(t3), C.statValor(t3, 'bloqueo'), t3.pasivas.map(p => p.nombre).join(), t3.habilidades.find(h => h.nombre === 'Golpe demoledor') === undefined,
     d('Hachero', 3).habilidades.find(h => h.nombre === 'Golpe demoledor').cdActual],
     [0, 'M12,M13,M14,M15,L12,L13,L14,L15,S12,S13,S14,S15,D12,D13,D14,D15,R12,R13,R14,R15,T22,T23,T24,T25,M22,M23,M24,M25,M32,M33,M34,M35,M42,M43,M44,M45,H12,H13,H14,H15,H22,H23,H24,H25,W22,W23,W24,W25,L22,L23,L24,L25,L32,L33,L34,L35,L42,L43,L44,L45,R22,R23,R24,R25,S22,S23,S24,S25,S32,S33,S34,S35,S42,S43,S44,S45,D22,D23,D24,D25,D32,D33,D34,D35,D42,D43,D44,D45,T32,T33,T34,T35,L52,L53,L54,L55,W32,W33,W34,W35,R32,R33,R34,R35,H32,H33,H34,H35,L62,L63,L64,L65,T42,T43,T44,T45,W42,W43,W44,W45,R42,R43,R44,R45,H42,H43,H44,H45,L72,L73,L74,L75,L82,L83,L84,L85,W12,W13,W14,W15,T12,T13,T14,T15', 65, 11, 9, 14, 12, 0, 'Pegar fuerte,Romper armadura,Barrido,Golpe demoledor,Arte de la guerra,Remate',
-      'Golpe fuerte,Piel curtida', 13, 55, 8, 10, 'Guardia firme', true, 3]);
+      'Golpe fuerte,Piel curtida', 13, 55, 8, 10, 'Guardia firme', true, 4]);
   const t4 = d('Escudero', 4);   // (aprobado 2026-11-06)
   igual([t4.hpMax, C.defensaEfectiva(t4), C.statValor(t4, 'bloqueo'), C.statValor(t4, 'rescc'), t4.pasivas.map(p => p.nombre).join(), t4.habilidades.map(h => h.nombre).join()],
     [80, 10, 12, 16, 'Guardia firme,Devolver gentileza', '¡Tu vieeeeja! 😜,Piel de hierro,Golpe de escudo,Aguante,Interponerse']);
@@ -11377,7 +11377,7 @@ prueba('🫳 Bolsillo ajeno (2026-11-03): de fábrica en Choque liviano, Sigilo 
   igual([e.length, e[0].etiquetas.includes('choque liviano'), e[0].etiquetas.includes('robar'), x.tira.stat, x.contra.map(c => c.stat || c).join(), x.efectos[0].nombre, h.cd, num(h.cdActual) > 0 || !!h.arrancaEnCooldown,
     Combatiente.roboOro(1, () => 0), Combatiente.roboOro(3, () => 0.99), Combatiente.roboOro(2, () => 0.5),
     Combatiente.oroConRobos(10, {oroRobado: 6}), Combatiente.oroConRobos(10, {oroPerdido: 15}), Combatiente.oroConRobos(10, {})],
-    [1, true, true, 'sigilo', 'percepcion', 'Robo', 3, true, 1, 18, 8, 16, 0, 10]);
+    [1, true, true, 'sigilo', 'percepcion', 'Robo', 4, true, 1, 18, 8, 16, 0, 10]);
 });
 prueba('🫳 Bolsillo ajeno de jugador (2026-12-04): el oro a un creep humano 1d12 × nivel y a un humanoide 1d6 × nivel', () => {
   igual([Combatiente.ROBO_ORO_CARAS.humano, Combatiente.ROBO_ORO_CARAS.humanoide, Combatiente.ROBO_ORO_CARAS.bestia,
@@ -11400,7 +11400,7 @@ prueba('🏹 El Tirador de precisión al pool esencial y el Hachero con sus atri
   const t = d('Tirador de precisión'), h = d('Hachero');
   igual([t.des, t.agl, t.con, t.fue, t.esp, t.hp, t.equipo.map(i => i.nombre).join(), t.habilidades.map(x => x.nombre + ':' + x.cd).join(), t.cinturon.map(i => i.nombre).join(),
     [h.fue, h.con, h.agl, h.des, h.esp, h.hp].join()],
-    [11, 7, 7, 5, 3, 35, 'Arco de la espera,Chaleco de cuero,Botas de cuero de vaca', 'Tiro certero:2,Tiro a la cabeza:3', 'Flecha perforante', '9,7,6,7,4,35']);
+    [11, 7, 7, 5, 3, 35, 'Arco de la espera,Chaleco de cuero,Botas de cuero de vaca', 'Tiro certero:3,Tiro a la cabeza:4', 'Flecha perforante', '9,7,6,7,4,35']);
 });
 prueba('🎲 Contiendas en el cuadro del duelo (dueño, 2026-11-10: «¿por qué no usás el menú del duelo habitual?»): Golpe en la sien / Carga / Salto con empatePierde y el bono; Tolerar con empateGana', () => {
   const sien = Duelo.limpiarHab({nombre: 'Golpe en la sien: aturdido', objetivo: 'enemigo', tira: {stat: 'fue', etq: 'Fuerza'}, contra: [{modo: 'rescc', stat: 'rescc', etq: 'Res.CC'}], dano: null, empatePierde: true,
@@ -11426,8 +11426,8 @@ prueba('⚡🥶🧪 Debuffer (2026-11-03): la Aguja siniestra rápida (y los gua
     es.cd, es.nitrosCosto, es.duelo.contra.join(), es.duelo.tipoDano, !!es.duelo.danoDirecto, es.duelo.efectos[0].nombre, pre.mods[0].stat + pre.mods[0].val, !!pre.turnosCompletos,
     ep.cd, ep.duelo.contra.join(), ep.duelo.tipoDano, !!ep.duelo.danoDirecto, ef.spec.nombre, ef.spec.stacks, JSON.stringify(ef.tolera), mald.cd,
     H('Escalofrío').etiquetas.includes('rápida'), H('Espina tóxica').etiquetas.includes('auditada')],
-    [2, 1, 2, false, true, 2, 2, 1, 2, true, false, 2, 1, 'resm', 'siniestro', true, 'Escalofrío', 'pdg-2', true,
-      2, 'eva', 'toxico', true, 'Veneno', 2, '{"stat":"resmg","contra":"dmgesp","valor":9}', 2, true, true]);
+    [3, 1, 2, false, true, 2, 2, 1, 2, true, false, 3, 1, 'resm', 'siniestro', true, 'Escalofrío', 'pdg-2', true,
+      3, 'eva', 'toxico', true, 'Veneno', 2, '{"stat":"resmg","contra":"dmgesp","valor":9}', 3, true, true]);
 });
 prueba('🧠 Punzada mental (Debuffer, 2026-11-03): rápida, PdG.Esp contra Res.Mt, 1d4 arcano directo y Mente abierta (−2 Res.Mt, hasta el final de su próximo turno)', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Punzada mental'), h = armarHabilidadDeCreep(e.datos, 1);
@@ -11435,7 +11435,7 @@ prueba('🧠 Punzada mental (Debuffer, 2026-11-03): rápida, PdG.Esp contra Res.
   igual([h.duelo.tira, h.duelo.contra.join(), h.duelo.danoFormula, h.duelo.tipoDano, !!h.duelo.danoDirecto, h.duelo.efectos[0].nombre,
     pre.polaridad, pre.mods[0].stat + pre.mods[0].val, !!pre.turnosCompletos, h.cd, h.nitrosCosto, h.spCosto,
     e.etiquetas.includes('debuffer'), e.etiquetas.includes('rápida'), e.etiquetas.includes('auditada')],
-    ['pdgmg', 'resm', '1d4', 'arcano', true, 'Mente abierta', 'debuff', 'resm-2', true, 2, 1, 1, true, true, true]);
+    ['pdgmg', 'resm', '1d4', 'arcano', true, 'Mente abierta', 'debuff', 'resm-2', true, 3, 1, 1, true, true, true]);
 });
 prueba('🔄 Las habilidades de clase siguen a su clase (P222, 2026-10-27): una copia vieja toma la versión nueva; una editada a mano después, no', () => {
   const base = CLASES_SKILLS.find(c => c.id === 'warrior').habilidades.find(x => x.id === 'warrior-contraataque');
@@ -11657,8 +11657,8 @@ prueba('💉 Adrenalina y 🔋 Pila pila (dueño, 2026-11-01): se acumula, la vi
       adc.duelo.efectos[0].nombre, adc.spCosto, adc.cd, HABILIDADES_CREEP_BASE.filter(x => x.nombre === 'Adrenalina').length],
     [true, true, 'des1,fue1,agl1', 'acumulado', 2, '5', 0, 'Adrenalina', false,
       true, undefined, 'Adrenalina', 4, 4, 5,
-      true, 'pdg2,pdgmg2', true, 2, 1, 3, 2, 4,
-      'Adrenalina', 5, 4, 1]);
+      true, 'pdg2,pdgmg2', true, 2, 1, 4, 2, 4,
+      'Adrenalina', 5, 5, 1]);
 });
 prueba('💤 Sueño (dueño, 2026-11-01): un Stun mental que lo cura el Té de tilo y lo frena la Inmunidad mental', () => {
   const su = ESTADOS_PRESET.find(p => p.nombre === 'Sueño');
@@ -13286,7 +13286,7 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
     const N = Combatiente.NUBE_TOXICA_CREEP;
     // 🧹 (2026-12-01) La del catálogo va con la descripción corta (SINTESIS); N.detalle, el texto largo, queda para poner al día las copias viejas.
     const SN = HABS_CREEP_SINTESIS['Nube tóxica'];
-    ok(e.datos.sp.detalle === SN.detalle && N.detalle.startsWith(SN.antes) && e.datos.sp.ataqueTxt === N.ataqueTxt && h.detalle.startsWith(SN.detalle) && h.reglas.includes(N.ataqueTxt) && !/pasar de ronda/.test(h.detalle + h.reglas));   // (la línea ⚙, en el detalle: P361)
+    ok(e.datos.sp.detalle === SN.detalle && N.detalle.startsWith(SN.antes) && e.datos.sp.ataqueTxt === N.ataqueTxt && h.detalle.startsWith(CreepsBaseUtil.cdTxtMas(SN.detalle)) && h.reglas.includes(N.ataqueTxt) && !/pasar de ronda/.test(h.detalle + h.reglas));   // (la línea ⚙, en el detalle: P361)
     // La copia guardada en un creep (el texto de la habilidad + «⚙ Automatizado: cuesta…» con su resumen) se pone al día (una vez).
     const juntos = N.detalle + ' ⚙ Automatizado: ' + N.ataqueTxt + '.';   // (una copia de antes de P361 y de la síntesis: el texto largo con la línea ⚙ pegada)
     const vieja = {nombre: 'Nube tóxica', detalle: juntos.replace(N.detalle, N.detalleViejo).replace(N.ataqueTxt, N.ataqueViejo),

@@ -44,7 +44,9 @@ async function gasExplotar(id, el, cs){
   const ref = String(el.zonaCasteadorRef || ''), tipo = el.zonaCasteadorTipo === 'creep' ? 'creep' : 'pj';
   const sc = tipo === 'creep' && typeof creepPrivadoDe === 'function' ? creepPrivadoDe(ref) : null;
   const nom = gasNombre(el) || 'La nube de gas';
-  const quien = (sc && sc.nombre) || nom;
+  // Quien la creó, por su nombre (un personaje: el de su token; 2026-12-10, en el clon el área de los Pedos de Larry decía «Pedos Tóxicos»).
+  const tokQuien = ref ? [...tokens.values()].find(t => t.fichaId === ref && t.tipo === tipo) : null;
+  const quien = (sc && sc.nombre) || (tokQuien && typeof nombreDe === 'function' ? nombreDe(tokQuien) : '') || nom;
   await borrarElemento(id);
   const explota = {clave: 'gas:' + id + ':' + Date.now(), celdas: cs.flatMap(c => [c.col, c.fila])};
   const txt = `${GAS_DANO} de fuego a todos los que estaban adentro, amigos y enemigos (lo frenan la Defensa especial y la resistencia al fuego).`;

@@ -168,7 +168,9 @@ Cómo quedó: como el Oso, el Bloqueo del escudo pasó a Res. crítico (sin arma
 - Trofeo: **Placa de cobre**.
 - Estrategia: «Tanque. Provoca y aguanta para que los demás pasen. Su punto débil: la magia y que lo ignoren.»
 
-#### 🕳 Topo excavador — Híbrido (vara: H2 Saltador)
+#### 🕳 Topo excavador — Híbrido (vara: H2 Saltador) (✅ programado, 2026-12-10: reemplaza al de nivel 2 de las minas)
+
+Cómo quedó: el Zarpazo es el del pool (ya tenía nombre de bestia: Crítico potente +5 y +1 al daño), en vez de renombrar Pegar fuerte. Excavar con su nombre, con «zarpazo» en vez de «apuñala» en el texto.
 
 **Hoy**: nivel 2. Zarpazo desde el suelo (+2 PdG si sorprende, a mano). Túnel (reaparece a 6 casillas con +3 Evasión).
 

@@ -1005,6 +1005,23 @@
     trofeo: {nombre: 'Placa de cobre'},
     estrategia: 'Tanque. Chasquea las mandíbulas para que le peguen a él, se encierra en el caparazón y aguanta mientras los demás pasan. Su punto débil: la magia y que lo ignoren.'});
 
+  // 🕳 Topo excavador (2026-12-10): el de las minas de nivel 2, rehecho. La vara: el H2 Saltador (sus 33 puntos; el Hacha de vikingo → las garras, con
+  // Sangrado en vez de Rompe armadura, como el Jabalí; la rodela, el chaleco y las botas → el pelaje). El Salto → Excavar (las dos sirven para entrar y
+  // salir; la de bajo tierra que ya existe en el mapa), con su nombre; Pegar fuerte → el Zarpazo del pool (ya es de bestia).
+  const excavarConGarras = h => {
+    const g = t => String(t || '').replace(/sale apuñalando/g, 'sale con un zarpazo').replace(/apuñala/g, 'le da un zarpazo');
+    h.detalle = g(h.detalle); if(h.ataqueTxt) h.ataqueTxt = g(h.ataqueTxt); if(h.reglas) h.reglas = Array.isArray(h.reglas) ? h.reglas.map(g) : g(h.reglas);
+    return h;
+  };
+  bestia({linea: 'B-CUE-H2', zona: 'minas', nombre: 'Topo excavador', rol: 'hibrido', rolTxt: 'melee', nivel: 1, atrib: [9, 9, 5, 8, 2],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Garras de excavación', tipoDado: 8, peso: 1, fijo: 1, efectosGolpe: [{nombre: 'Sangrado', caras: 6, exitos: 3, dado: '', detalle: '50 % de dejar Sangrado 2 turnos (con crítico, permanente).'}],
+      detalle: 'Tipo 8 · 1 dado + 1 · Sangrado 50 % (4–6 en d6)'},
+    armadura: {nombre: 'Pelaje de tierra', mods: [{stat: 'def', val: 4}, {stat: 'armadmg', val: 1}, {stat: 'tipo1', val: 2}],
+      detalle: 'Defensa +4 · Defensa especial +1 · Res. crítico Tipo 4 +2.'},
+    habilidades: ['Excavar', 'Zarpazo'], ajustar: {'Excavar': excavarConGarras},
+    trofeo: {nombre: 'Garra de topo'},
+    estrategia: 'Híbrido. Se mete bajo tierra, donde nadie lo puede elegir de objetivo, y sale al lado del más débil con un zarpazo que lo deja rengo. Su punto débil: cuando sale queda a la vista y aguanta poco la magia.'});
+
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;
 })();

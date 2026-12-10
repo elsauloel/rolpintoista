@@ -229,7 +229,7 @@
   const TIPOS_NATURALES = new Set(['bestia', 'planta', 'elemental', 'alienígena', 'constructo', 'no-muerto', 'demonio', 'interdimensional', 'adefesio']);
   // Nombre del trofeo de cada creep con arma natural (desde el 2026-10-26 el valor es lo que vale su equipo natural: CreepCalculo.trofeo).
   const TROFEOS = {
-    'Rata de socavón': 'Dientes de rata de socavón', 'Luciérnaga de gas': 'Glándula de metano', 'Topo excavador': 'Garra de topo excavador',
+    'Rata de socavón': 'Dientes de rata de socavón', 'Luciérnaga de gas': 'Glándula de metano',
     'Araña de cavernas': 'Colmillo de araña de cavernas',
     'Devorador de vetas': 'Diente de diamante', 'Lobo gris': 'Colmillo de lobo gris', 'Jabalí colmilludo': 'Colmillo de jabalí', 'Sapo venenoso': 'Lengua de sapo venenoso',
     'Oso pardo furioso': 'Zarpa de oso pardo', 'Huargo alfa': 'Colmillo de huargo alfa', 'Hidra de zarzas': 'Cabeza espinosa de hidra', 'Cabra montés': 'Cuerno de cabra montés',
@@ -335,10 +335,7 @@
     [ta('Nube de metano', 'Gas en flor de diámetro 3 (7 casillas): los que lo respiran quedan Pajaritos hasta el final de su turno (a mano).', 2), 4],
     'Insecto que flota entre los túneles y vuelve el aire inflamable.');
 
-  cr('minas', 2, 'Topo excavador', 'rapido', 'bestia', 'Garras de excavación',
-    at('Zarpazo desde el suelo', 'Emboscada: si el objetivo no lo vio venir, +2 al PdG (a mano).', 'M'),
-    [bu('Túnel', 'Se hunde y reaparece a hasta 6 casillas; +3 Evasión hasta su siguiente turno.', 2, {eva: 3}, 1), 4],
-    'Sale del suelo cuando menos se lo espera.');
+  // 🕳 Topo excavador: pasó al bestiario esencial (comun/creeps-esenciales.js, 2026-12-10).
   cr('minas', 2, 'Kobold dinamitero', 'rango', 'humanoide', 'Cartucho de dinamita',
     at('Cartucho', 'Lanza un cartucho de dinamita.', 'M'),
     [tr('Cartucho enterrado', 'Entierra un cartucho con mecha en una casilla: al pisarlo explota en flor de diámetro 3 (7 casillas) con {T}.', 3, 'H'), 5],

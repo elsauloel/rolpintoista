@@ -789,12 +789,18 @@
       danoFijo: a.fijo || 0, danoAmplificado: 0, ...(a.distancia ? {armaDeRango: true} : {}), ...(a.perfora ? {perfora: a.perfora} : {}), mods: a.mods || [], efectosGolpe: a.efectosGolpe || [],   // (perfora: las Astas del ciervo, 2026-12-09)
       equipado: true, detalle: a.detalle || '', ...(vara ? {especial: structuredClone(vara.especial), especialDe: vara.nombre} : {})};
     if(vara && a.especialAjuste) a.especialAjuste(arma.especial);   // (lo propio de la bestia: la Bomba de esporas es la bola de fuego con esporas, 2026-12-09)
+    // 🦂 Una segunda arma natural (2026-12-10, el Escorpión de cavernas; dueño: «quiero que el escorpión sí pueda atacar cuerpo a cuerpo también… pinzas como
+    // segunda arma»): `arma2`, con los mismos campos; va en la otra mano (las dos armas de los creeps: un «Atacar con…» por arma).
+    const a2 = c.arma2, arma2 = a2 ? {id: 'bes-' + k + '-arma2', nombre: a2.nombre, natural: true, tipoItem: 'arma_1m', ...(a2.tipoDado ? {tipoDado: a2.tipoDado} : {}), peso: a2.peso || 1,
+      danoFijo: a2.fijo || 0, danoAmplificado: 0, ...(a2.distancia ? {armaDeRango: true} : {}), ...(a2.perfora ? {perfora: a2.perfora} : {}), mods: a2.mods || [], efectosGolpe: a2.efectosGolpe || [],
+      equipado: true, detalle: a2.detalle || ''} : null;
+    if(arma2 && !a.catalogo) arma.tipoItem = 'arma_1m';   // (dos armas: una por mano)
     const armadura = ar ? [{id: 'bes-' + k + '-armadura', nombre: ar.nombre, natural: true, tipoItem: 'armadura_blanda', peso: 1, mods: ar.mods, equipado: true,
       detalle: ar.detalle || ''}] : [];
     const datos = {
       nombre: c.nombre, nivel: n, color: ROL_COLOR[c.rol] || '#888888', hp, hpMax: hp, spd: 5, ataquesTurno: 0,
       con, fue, agl, des, esp, defensa: 0, armaduraTipo: '', crit: [0, 0, 0, 0, 0], equipoVivo: 1,
-      equipo: [arma, ...armadura].filter(Boolean), cinturon: [],
+      equipo: [arma, arma2, ...armadura].filter(Boolean), cinturon: [],
       habilidades: c.habilidades.map(h => renombrada(h, n)).filter(Boolean).map(h => c.ajustar && c.ajustar[h.nombre] ? c.ajustar[h.nombre](structuredClone(h)) : h),   // (lo propio de la bestia; las habilidades con nombre de bestia están en el pool: comun/skills-creep-base.js, BV)
       estados: (c.estados || []).map((e, i) => ({...structuredClone(e), id: 'bes-' + k + '-est' + i})), pasivas: (c.pasivas || []).map(x => pasiva(x, k)).filter(Boolean), notas: c.estrategia, escalaTipos: 2, imagen: '',
       tipoCriatura: c.tipo || 'bestia', tipoCriaturaOtro: '', jefe: false, oroBase: 0, armaNatural: !a.catalogo,
@@ -1032,16 +1038,22 @@
     trofeo: {nombre: 'Cola de rata'},
     estrategia: 'Liviano. Muerde y se mueve: cada mordida deja veneno y entre varias lo acumulan rápido. Su punto débil: aguanta poco.'});
 
-  // 🕷 Araña de cavernas (2026-12-10): la de las minas de nivel 3, rehecha de nivel 1. La vara: el R1 Tirador de precisión (sus 33 puntos; el Arco de la
-  // espera → el Escupitajo de seda, Tipo 4 + 1 y Rango +3; el chaleco y las botas → la quitina). Tiro certero → Escupitajo certero; el Tiro a la cabeza →
-  // la Red (Telaraña al vuelo), para que atrape desde lejos. La Picadura paralizante vieja quedó afuera. La diferencia con la tejedora: aquella tiende trampas.
-  bestia({linea: 'B-CUE-R1', zona: 'minas', nombre: 'Araña de cavernas', rol: 'rango', rolTxt: 'rango', nivel: 1, atrib: [7, 4, 8, 11, 3],   // Con Fue Agi Des Esp
-    arma: {nombre: 'Escupitajo de seda', tipoDado: 4, peso: 1, fijo: 1, distancia: true, mods: [{stat: 'rng', val: 3}],
-      detalle: 'A distancia · Tipo 4 · 1 dado + 1 · Rango +3'},
+  // 🦂 Escorpión de cavernas (2026-12-10): reemplaza a la Araña de cavernas de las minas (dueño: «la seda no tiene nada que ver con daño T4, que es
+  // perforante. La cambiaría por un escorpión que lanza su aguijón… los escorpiones también tienen seda y son arácnidos»). La vara: el R1 Tirador de
+  // precisión (sus 33 puntos; el chaleco y las botas → la quitina). El arma a distancia, en lugar del +1 y el Rango +3 del Arco de la espera, lleva Veneno 2
+  // en cada golpe; y pega también cuerpo a cuerpo con las Pinzas (dueño: «1d8, con 25 % de romper armadura»). Tiro certero → Aguijonazo certero; el Tiro a la
+  // cabeza → la Red (Red de seda), para que atrape desde lejos.
+  bestia({linea: 'B-CUE-R1', zona: 'minas', nombre: 'Escorpión de cavernas', rol: 'rango', rolTxt: 'rango', nivel: 1, atrib: [7, 4, 8, 11, 3],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Aguijón lanzado', tipoDado: 4, peso: 1, distancia: true,
+      efectosGolpe: [{nombre: 'Envenenar', caras: 1, exitos: 1, dado: '', stacks: 2, detalle: 'Cada golpe deja Veneno de 2 stacks.'}],
+      detalle: 'A distancia · Tipo 4 · 1 dado · Veneno 2 (siempre)'},
+    arma2: {nombre: 'Pinzas', tipoDado: 8, peso: 1,
+      efectosGolpe: [{nombre: 'Rompe armadura', caras: 4, exitos: 1, dado: '', detalle: '25 % de dejar 1 stack de Armadura rota.'}],
+      detalle: 'Cuerpo a cuerpo · Tipo 8 · 1 dado · Rompe armadura 25 % (4 en d4)'},
     armadura: {nombre: 'Quitina', mods: [{stat: 'def', val: 3}, {stat: 'tipo1', val: 1}], detalle: 'Defensa +3 · Res. crítico Tipo 4 +1.'},
-    habilidades: ['Escupitajo certero', 'Telaraña al vuelo'],
-    trofeo: {nombre: 'Saco de seda'},
-    estrategia: 'Rango. Se queda lejos, atrapa con la telaraña al que viene y le escupe seda desde lejos, buscando el hueco de la armadura. Su punto débil: el cuerpo a cuerpo.'});
+    habilidades: ['Aguijonazo certero', 'Red de seda'],
+    trofeo: {nombre: 'Cola de escorpión'},
+    estrategia: 'Rango. Se queda lejos, atrapa con la red de seda al que viene y le lanza el aguijón envenenado; si se le acercan, lo agarra con las pinzas. Su punto débil: aguanta poco y cuerpo a cuerpo no envenena.'});
 
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;

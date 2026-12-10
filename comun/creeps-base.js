@@ -346,7 +346,7 @@
     ta('Silbato del capataz', 'Ordena "¡a trabajar!": un aliado adyacente gana +2 al daño este turno (a mano).', 1),
     [zo('Látigo espectral', 'Latigazo que drena: daño y el objetivo pierde 1 No2 (a mano).', 3, 'M'), 4],
     'Sigue dando órdenes mucho después de morir.');
-  // 🕷 Araña de cavernas: pasó al bestiario esencial (comun/creeps-esenciales.js, 2026-12-10).
+  // 🕷 Araña de cavernas: la reemplaza el Escorpión de cavernas del bestiario esencial (comun/creeps-esenciales.js, 2026-12-10).
 
   // 🪱 Gusano de roca: pasó al bestiario esencial (comun/creeps-esenciales.js, 2026-12-10; dueño: «reemplazando los que ya están por la versión actualizada»).
   cr('minas', 4, 'Zapador demente', 'rango', 'humano', 'Detonador',

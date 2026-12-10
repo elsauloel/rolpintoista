@@ -1979,12 +1979,12 @@
     sp.detalle = sp.detalle.replace('Endurece el cuerpo como el hierro', 'Se encierra en su caparazón de cobre'); });
   BV('Dentellada', 'Estocada', ['bestia'], ['colmillos y mandíbulas'], sp => {   // 🐀 Rata de socavón
     sp.detalle = sp.detalle.replace('Una punzada directa al punto débil', 'Una mordida directa al punto débil'); });
-  // 🕷 Araña de cavernas (2026-12-10): la vara es el R1 Tirador de precisión (Tiro certero y, en lugar del Tiro a la cabeza, la Red: atrapa desde lejos).
-  BV('Escupitajo certero', 'Tiro certero', ['bestia'], ['escupitajo'], sp => {
-    sp.detalle = sp.detalle.replace('Un disparo que busca el hueco de la armadura', 'Un escupitajo de seda que busca el hueco de la armadura');
+  // 🦂 Escorpión de cavernas (2026-12-10): la vara es el R1 Tirador de precisión (Tiro certero y, en lugar del Tiro a la cabeza, la Red: atrapa desde lejos).
+  BV('Aguijonazo certero', 'Tiro certero', ['bestia'], ['aguijón'], sp => {
+    sp.detalle = sp.detalle.replace('Un disparo que busca el hueco de la armadura', 'Lanza el aguijón buscando el hueco de la armadura');
   });
-  BV('Telaraña al vuelo', 'Red', ['bestia'], ['telaraña'], sp => {
-    sp.detalle = sp.detalle.replace('Lanza una red a un rival', 'Le escupe una telaraña a un rival');
+  BV('Red de seda', 'Red', ['bestia'], ['telaraña'], sp => {
+    sp.detalle = sp.detalle.replace('Lanza una red a un rival', 'Le lanza una red de seda a un rival');
     const e = sp.duelo && (sp.duelo.efectos || [])[0]; if(e && e.soltar) e.soltar.visual = 'telarana';
   });
   BV('Temblor', 'Barrido', ['bestia'], ['cuerpo entero'], sp => {   // 🪱 Gusano de roca (el Temblor viejo, a mano, se fue con el creep viejo de nivel 4)

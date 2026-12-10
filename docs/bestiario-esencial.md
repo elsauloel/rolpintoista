@@ -201,23 +201,21 @@ Cómo quedó: el Mordisco infectado es el del pool (ya tenía nombre de bestia: 
 - Trofeo: **Cola de rata**.
 - Estrategia: «Liviano. Muerde y se va; el veneno hace el resto. Su punto débil: aguanta poco.»
 
-#### 🕷 Araña de cavernas — Rango (vara: R1 Tirador de precisión) (✅ programada, 2026-12-10: reemplaza a la de las minas, que era de nivel 3)
+#### 🦂 Escorpión de cavernas — Rango (vara: R1 Tirador de precisión) (✅ programado, 2026-12-10: reemplaza a la Araña de cavernas de las minas, que era de nivel 3)
 
-Cómo quedó: como la propuesta. El Tiro certero → Escupitajo certero; la Red → Telaraña al vuelo (con el dibujo de telaraña). El trofeo se llama **Saco de seda** porque la Glándula de seda ya es de la tejedora.
+Por qué un escorpión (dueño, 2026-12-10): «la seda no tiene nada que ver con daño T4, que es perforante. La cambiaría por un escorpión que lanza su
+aguijón… los escorpiones también tienen seda y son arácnidos». Primero se programó como Araña (Escupitajo de seda) y se cambió el mismo día.
 
-**Hoy**: nivel 3. Escupitajo de seda (Inmovilizado si falla Fuerza, a mano). Picadura paralizante (Stun, a mano).
-
-**Propuesta**
 - Constitución 7 · Fuerza 4 · Agilidad 8 · Destreza 11 · Especial 3. Vida 35.
-- 🕸 **Escupitajo de seda** (arma natural a distancia, como el Arco de la espera): Tipo 4, 1 dado, +1 de daño, Rango +3, distancia ideal lejos.
-- 🕷 **Quitina** (armadura natural, como el chaleco y las botas juntos): Defensa +3 · Res. crítico Tipo 4 +1.
-- Habilidades:
-  - 🎯 **Escupitajo certero** (= Tiro certero).
-  - 🕸 **Telaraña al vuelo** (= Red): Inmovilizado hasta 3 turnos. Va en lugar del Tiro a la cabeza, para que conserve la idea de inmovilizar desde lejos.
-- La Picadura paralizante queda afuera.
-- La diferencia con la tejedora del bosque: aquella tiende trampas, esta atrapa desde lejos.
-- Trofeo: **Saco de seda**.
-- Estrategia: «Rango. Se queda lejos, atrapa al que viene y lo pica a distancia. Su punto débil: el cuerpo a cuerpo.»
+- 🦂 **Aguijón lanzado** (arma natural a distancia): Tipo 4, 1 dado, Veneno 2 en cada golpe. En lugar del +1 y el Rango +3 del Arco de la espera, el veneno
+  (dueño: «veneno 2 cada golpe»).
+- 🦀 **Pinzas** (segunda arma natural, cuerpo a cuerpo; dueño: «que el escorpión sí pueda atacar cuerpo a cuerpo también… 1d8, con 25 % de romper
+  armadura»): Tipo 8, 1 dado, Rompe armadura 25 %. Es la primera bestia con dos armas naturales (`arma2` en `bestia()`): un «Atacar con…» por arma.
+- 🦂 **Quitina** (como el chaleco y las botas juntos): Defensa +3 · Res. crítico Tipo 4 +1.
+- Habilidades: 🎯 **Aguijonazo certero** (= Tiro certero) y 🕸 **Red de seda** (= Red, con el dibujo de telaraña). La Picadura paralizante vieja quedó afuera.
+- Trofeo: **Cola de escorpión**.
+- Estrategia: «Rango. Se queda lejos, atrapa con la red de seda al que viene y le lanza el aguijón envenenado; si se le acercan, lo agarra con las pinzas. Su punto débil: aguanta poco y cuerpo a cuerpo no envenena.»
+- En el pool viejo queda el **Escorpión de cola larga** (Bosque, nivel 4, «(auditar)»), hasta que se revise el Bosque.
 
 #### 💨 Luciérnaga de gas — Mago (vara: M1 Piromante)
 

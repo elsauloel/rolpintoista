@@ -1577,7 +1577,7 @@ function dueloGrupoResuelto(d){
       const dc = {crudo: Math.max(0, Math.round(num(tb.total))), formula: `${String(tb.formula || '').slice(0, 40)} (una tirada para todos)`, rolls: (tb.rolls || []).map(num),
         ...(mg && a.hab.dano && a.hab.dano.extra ? {extra: {total: Math.max(0, Math.round(num(mg.total))), formula: String(mg.formula || ''), rolls: (mg.rolls || []).map(num)}} : {})};
       cambios['hab.danoCompartido'] = dc;
-      if(siguiente < total) try{ mesaLinea(`💥 ${(a.hab && a.hab.nombre) || 'El área'}: el daño (${dc.crudo}${dc.extra ? ` + ${dc.extra.total} de ${a.hab.dano.extra.tipo}` : ''}) es el mismo para todos los que alcanza`, 'recordatorio'); }catch(e){}
+      if(siguiente < total) try{ mesaLinea(`💥 ${String((a.hab && a.hab.nombre) || 'El área').replace(/^💥\s*/, '')}: el daño (${dc.crudo}${dc.extra ? ` + ${dc.extra.total} de ${a.hab.dano.extra.tipo}` : ''}) es el mismo para todos los que alcanza`, 'recordatorio'); }catch(e){}
     }   // (💨 una zona con duelo: tira de nuevo contra cada uno, js/112)   // (cada misil, con su propia tirada)
     return coleccionAreas().doc(areaId).update(cambios);
   }).catch(err => console.error('No se pudo avanzar la cascada del área:', err));

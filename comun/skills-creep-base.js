@@ -1973,7 +1973,10 @@
   BV('Mordisco de roca', 'Romper armadura', ['bestia'], ['colmillos y mandíbulas'], sp => {   // 🪱 Gusano de roca
     sp.detalle = sp.detalle.replace('Un golpe a las juntas', 'Muerde las juntas con su boca de piedra'); });
   BV('Temblor', 'Barrido', ['bestia'], ['cuerpo entero'], sp => {   // 🪱 Gusano de roca (el Temblor viejo, a mano, se fue con el creep viejo de nivel 4)
-    sp.detalle = sp.detalle.replace('Gira con su arma y le pega', 'Sacude el suelo con todo el cuerpo y le pega'); });
+    // (dueño, 2026-12-10: «agregaselo», el Derribar: al que le pega lo deja Sentado, como el Coletazo empuja)
+    sp.detalle = sp.detalle.replace('Gira con su arma y le pega', 'Sacude el suelo con todo el cuerpo y le pega').replace('uno por uno.', 'uno por uno, y al que le pega lo deja Sentado.');
+    sp.ataqueTxt = sp.ataqueTxt + '; al que le pega, lo deja Sentado';
+    sp.duelo.efectos = [{nombre: 'Sentado', detalle: 'El temblor lo tira al piso: queda Sentado.'}]; });
   window.HABS_CREEP_SINTESIS = SINTESIS;
   window.HABILIDADES_CREEP_BASE = lista;
   window.HABILIDADES_CREEP_CATALOGO = lista.filter(e => !e.archivada);

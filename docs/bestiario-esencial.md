@@ -138,7 +138,7 @@ Ideas que quedan anotadas por si van: la **oscuridad** de la cueva (poca vista s
 
 #### 🪱 Gusano de roca — Warrior (vara: W1 Hachero) (✅ programado, 2026-12-10: reemplaza al de nivel 4 de las minas; dueño: «iría viendo uno a uno, revisando completos, y reemplazando los que ya están por la versión actualizada y ya cargándolos en el bestiario auditado con sus filtros pertinentes»)
 
-Cómo quedó: `bestia({linea: 'B-CUE-W1', zona: 'minas', …})` (zona «minas» = el filtro Escenario de siempre; etiquetas esencial · bestiario · minas · melee · nivel 1 · bestia). El viejo se sacó de `creeps-base.js`. El Temblor salió sin Derribar (si se quiere, se le suma).
+Cómo quedó: `bestia({linea: 'B-CUE-W1', zona: 'minas', …})` (zona «minas» = el filtro Escenario de siempre; etiquetas esencial · bestiario · minas · melee · nivel 1 · bestia). El viejo se sacó de `creeps-base.js`. El Temblor deja Sentado al que golpea (dueño, 2026-12-10: «agregaselo»).
 
 **Hoy**: nivel 4. Embestida perforante (ignora 2 de Defensa, a mano). Temblor (flor de 19 casillas que sienta, a mano).
 

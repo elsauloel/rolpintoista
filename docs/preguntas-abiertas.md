@@ -4649,3 +4649,13 @@ siempre, los controles y lo que se acumula, con chance):
   **Transformación también**. +1 punto de armamento: Invocación 7, Transformación 11 (`Transformacion.BONOS_ARMA`, `armaBonos`).
 - **Sigue abierto:** la armadura natural (qué bonos y cuántos puntos; ¿suma otro punto?) y el reparto de atributos de la Transformación (36). Antes: uno solo o varios (1 punto cada uno); si la Transformación también suma el punto (10 → 11), el bono y el
   reparto de atributos (36).
+
+## P456 · ¿Qué papel juega el Especial en los creeps que usan cooldown? (2026-12-10, abierta)
+
+Dueño: «el CD es para no usar SP, pero un poco inhabilita el efecto del stat especial en creeps… ¿habrá alguna forma de que el stat especial juegue
+algún rol en los cooldowns de los creeps?». Hoy un creep con turnos de espera no usa su SP (Especial × 3) para nada: el Especial solo le da PdG.Esp,
+Ef.Esp y resistencias. Opciones propuestas (Claude recomienda la A):
+- **A. Apurar con SP**: cuando una habilidad está en espera, el creep puede pagar su costo en SP (el «2 SP» que ya dice cada habilidad) y usarla igual;
+  la espera arranca de nuevo. El SP es el de siempre (Especial × 3, recupera la mitad del Especial por turno). Más Especial = más veces que se saltea la espera.
+- **B. El Especial acorta la espera**: con Especial alto, −1 a todos sus cooldowns (mínimo 1).
+- **C. Tirada en el Mantenimiento**: tira su Especial contra un número; si gana, una habilidad baja 1 turno más de espera.

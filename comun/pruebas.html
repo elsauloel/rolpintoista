@@ -137,7 +137,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261210gusano"></script>
-<script src="skills-creep-base.js?v=20261210gusano"></script>
+<script src="skills-creep-base.js?v=20261210temblor"></script>
 <script src="creeps-esenciales.js?v=20261210gusano"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
@@ -10490,7 +10490,7 @@ prueba('🪱 Bestiario esencial (2026-12-10): el Gusano de roca — reemplaza al
   const h = n => d.habilidades.find(x => x.nombre === n) || {};
   igual([todos.length, c.pool, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), d.equipo.map(e => e.nombre + (e.natural ? ':natural' : '')).join(),
     (d.equipo[0].efectosGolpe || []).map(e => e.nombre + ' ' + e.exitos + '/' + e.caras).join(), d.habilidades.map(x => x.nombre + ':' + x.nombreOriginal).join(),
-    !!h('Temblor').barrido || !!(h('Temblor').duelo || {}).barrido || /Sacude el suelo/.test(h('Temblor').detalle || ''), CreepCalculo.defensaEfectiva(d), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
+    /Sacude el suelo.*Sentado/.test(h('Temblor').detalle || '') && ((h('Temblor').duelo || {}).efectos || []).map(e => e.nombre).join() === 'Sentado' && !!(h('Temblor').duelo || {}).barrido, CreepCalculo.defensaEfectiva(d), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
     [1, 'esencial', 'esencial,bestiario,minas,melee,nivel 1,bestia', '9,10,4,6,4', 'Boca de piedra:natural,Piel de roca:natural', 'Rompe armadura 3/6',
       'Mordisco de roca:Romper armadura,Temblor:Barrido', true, 5, 'Diente de piedra', 0]);
 });

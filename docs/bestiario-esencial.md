@@ -201,7 +201,9 @@ Cómo quedó: el Mordisco infectado es el del pool (ya tenía nombre de bestia: 
 - Trofeo: **Cola de rata**.
 - Estrategia: «Liviano. Muerde y se va; el veneno hace el resto. Su punto débil: aguanta poco.»
 
-#### 🕷 Araña de cavernas — Rango (vara: R1 Tirador de precisión)
+#### 🕷 Araña de cavernas — Rango (vara: R1 Tirador de precisión) (✅ programada, 2026-12-10: reemplaza a la de las minas, que era de nivel 3)
+
+Cómo quedó: como la propuesta. El Tiro certero → Escupitajo certero; la Red → Telaraña al vuelo (con el dibujo de telaraña). El trofeo se llama **Saco de seda** porque la Glándula de seda ya es de la tejedora.
 
 **Hoy**: nivel 3. Escupitajo de seda (Inmovilizado si falla Fuerza, a mano). Picadura paralizante (Stun, a mano).
 
@@ -214,7 +216,7 @@ Cómo quedó: el Mordisco infectado es el del pool (ya tenía nombre de bestia: 
   - 🕸 **Telaraña al vuelo** (= Red): Inmovilizado hasta 3 turnos. Va en lugar del Tiro a la cabeza, para que conserve la idea de inmovilizar desde lejos.
 - La Picadura paralizante queda afuera.
 - La diferencia con la tejedora del bosque: aquella tiende trampas, esta atrapa desde lejos.
-- Trofeo: **Glándula de seda**.
+- Trofeo: **Saco de seda**.
 - Estrategia: «Rango. Se queda lejos, atrapa al que viene y lo pica a distancia. Su punto débil: el cuerpo a cuerpo.»
 
 #### 💨 Luciérnaga de gas — Mago (vara: M1 Piromante)

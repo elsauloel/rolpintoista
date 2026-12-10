@@ -230,7 +230,6 @@
   // Nombre del trofeo de cada creep con arma natural (desde el 2026-10-26 el valor es lo que vale su equipo natural: CreepCalculo.trofeo).
   const TROFEOS = {
     'Luciérnaga de gas': 'Glándula de metano',
-    'Araña de cavernas': 'Colmillo de araña de cavernas',
     'Devorador de vetas': 'Diente de diamante', 'Lobo gris': 'Colmillo de lobo gris', 'Jabalí colmilludo': 'Colmillo de jabalí', 'Sapo venenoso': 'Lengua de sapo venenoso',
     'Oso pardo furioso': 'Zarpa de oso pardo', 'Huargo alfa': 'Colmillo de huargo alfa', 'Hidra de zarzas': 'Cabeza espinosa de hidra', 'Cabra montés': 'Cuerno de cabra montés',
     'Águila de risco': 'Garra de águila de risco', 'Yeti joven': 'Garra helada de yeti', 'Arpía de tormenta': 'Garra eléctrica de arpía', 'Wyvern joven': 'Aguijón de wyvern',
@@ -347,10 +346,7 @@
     ta('Silbato del capataz', 'Ordena "¡a trabajar!": un aliado adyacente gana +2 al daño este turno (a mano).', 1),
     [zo('Látigo espectral', 'Latigazo que drena: daño y el objetivo pierde 1 No2 (a mano).', 3, 'M'), 4],
     'Sigue dando órdenes mucho después de morir.');
-  cr('minas', 3, 'Araña de cavernas', 'rango', 'bestia', 'Colmillos',
-    at('Escupitajo de seda', 'Ataque a distancia; el objetivo queda Inmovilizado 1 turno si falla Fuerza (a mano).', 'M'),
-    [zo('Picadura paralizante', 'Veneno: daño y Stun (sin No2) hasta su próximo turno si falla Res.Mt (a mano).', 3, 'H'), 5],
-    'Teje redes en los techos de las cuevas.');
+  // 🕷 Araña de cavernas: pasó al bestiario esencial (comun/creeps-esenciales.js, 2026-12-10).
 
   // 🪱 Gusano de roca: pasó al bestiario esencial (comun/creeps-esenciales.js, 2026-12-10; dueño: «reemplazando los que ya están por la versión actualizada»).
   cr('minas', 4, 'Zapador demente', 'rango', 'humano', 'Detonador',

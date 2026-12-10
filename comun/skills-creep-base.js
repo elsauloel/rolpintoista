@@ -1979,6 +1979,14 @@
     sp.detalle = sp.detalle.replace('Endurece el cuerpo como el hierro', 'Se encierra en su caparazón de cobre'); });
   BV('Dentellada', 'Estocada', ['bestia'], ['colmillos y mandíbulas'], sp => {   // 🐀 Rata de socavón
     sp.detalle = sp.detalle.replace('Una punzada directa al punto débil', 'Una mordida directa al punto débil'); });
+  // 🕷 Araña de cavernas (2026-12-10): la vara es el R1 Tirador de precisión (Tiro certero y, en lugar del Tiro a la cabeza, la Red: atrapa desde lejos).
+  BV('Escupitajo certero', 'Tiro certero', ['bestia'], ['escupitajo'], sp => {
+    sp.detalle = sp.detalle.replace('Un disparo que busca el hueco de la armadura', 'Un escupitajo de seda que busca el hueco de la armadura');
+  });
+  BV('Telaraña al vuelo', 'Red', ['bestia'], ['telaraña'], sp => {
+    sp.detalle = sp.detalle.replace('Lanza una red a un rival', 'Le escupe una telaraña a un rival');
+    const e = sp.duelo && (sp.duelo.efectos || [])[0]; if(e && e.soltar) e.soltar.visual = 'telarana';
+  });
   BV('Temblor', 'Barrido', ['bestia'], ['cuerpo entero'], sp => {   // 🪱 Gusano de roca (el Temblor viejo, a mano, se fue con el creep viejo de nivel 4)
     // (dueño, 2026-12-10: «agregaselo», el Derribar: al que le pega lo deja Sentado, como el Coletazo empuja)
     sp.detalle = sp.detalle.replace('Gira con su arma y le pega', 'Sacude el suelo con todo el cuerpo y le pega').replace('uno por uno.', 'uno por uno, y al que le pega lo deja Sentado.');

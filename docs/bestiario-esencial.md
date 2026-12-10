@@ -106,14 +106,14 @@ no van al bestiario, quedan como están.
 | Rol | Bestia | Familia | Idea |
 |---|---|---|---|
 | Warrior | 🪱 Gusano de roca ♻ (era nivel 4) | gusano | sale de la roca embistiendo, perfora la armadura; Temblor que sienta a los de alrededor |
-| Warrior | 🦂 Escorpión de cueva ✦ | arácnido | agarra con las pinzas y clava el aguijón al que tiene agarrado |
+| Warrior | 🦂 Escorpión de cueva ✦ | arácnido | agarra con las pinzas y clava el aguijón al que tiene agarrado (⚠ ya hay un escorpión de Rango en las cuevas: ver si se cambia por otra bestia) |
 | Tanque | 🪲 Escarabajo de cobre ♻ (era nivel 2) | insecto | caparazón que se cierra; embestida blindada que empuja |
 | Tanque | 🟢 Limo de cueva ✦ | limo | amorfo: absorbe golpes, el que le pega con un arma se la ensucia de ácido; se divide al recibir mucho daño |
 | Híbrido | 🕳 Topo excavador ♻ (era nivel 2) | mamífero | se hunde en la tierra y sale debajo del rival (el «bajo tierra» que ya existe en el mapa) |
 | Liviano | 🐀 Rata de socavón ♻ | mamífero | manada: mordisco infectado y un chillido que llama a otras ratas |
 | Liviano | 🦇 Murciélago vampiro ✦ | mamífero | vuela, muerde y chupa sangre (se cura con lo que saca), se cuelga del techo en sigilo |
 | Liviano | 🐛 Ciempiés gigante ✦ | insecto | rápido, muchas patas: dos mordidas por turno con veneno |
-| Rango | 🕷 Araña de cavernas ♻ (era nivel 3) | arácnido | escupe seda que inmoviliza desde lejos; picadura que paraliza (distinta de la tejedora del bosque: esa tiende trampas) |
+| Rango | 🦂 Escorpión de cavernas ♻ (reemplaza a la Araña de cavernas, que era nivel 3) | arácnido | lanza el aguijón envenenado y atrapa con una red de seda; de cerca pica con el mismo aguijón (✅ 2026-12-10) |
 | Mago | 💨 Luciérnaga de gas ♻ | insecto | chispas de metano; Nube de metano que aturde y **explota si le llega fuego** (distinta de la chispeante del bosque, que es de luz) |
 | Support | ✨ Gusano de luz ✦ | gusano | cuelga hilos brillantes del techo: revela a los escondidos y anima a los suyos; ilumina la cueva |
 | Debuffer | 🍄 Hongo de galería ♻ | hongo (planta) | esporas en la cara que bajan la puntería; moho pegajoso que deja rengos (otro hongo: si no convence, se cambia) |

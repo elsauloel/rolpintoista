@@ -149,6 +149,8 @@
   necesario, no me cambia absolutamente nada»): ni la barra de arriba, ni la Mesa, ni el nombre del token. Lo que sigue valiendo: nada de eso al repo.
 - **Dónde se prueba** (2026-11-21, dueño): las pruebas generales van siempre en «Claude · pruebas 2»; el clon de El origen queda solo para
   las pruebas específicas que él pida.
+  (2026-12-10, dueño: «quitemos esa regla de que no se puede usar el clon… usemos por default clon pruebas pero de vez en cuando te voy a pedir
+  pruebas en el clon»): el clon se abre sin problema cuando lo pide; la original, nunca.
   **Desde el 2026-11-24 arrancan siempre en el mapa «Prueba · General»** de «Claude · pruebas 2» (dueño: un mapa fijo «para no armar y desarmar
   cada vez»), y **al terminar se corre la vuelta**: cerrar el mapa, las fichas y GM Tools de la partida y `node herramientas/mapa-general/restaurar.js`
   (con `MAPA_FOTO_DIR` = la carpeta de la foto, fuera del repo; leer su `LEEME.md`): deja el mapa, las fichas y los creeps como en la foto y dice si

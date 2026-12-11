@@ -137,7 +137,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=sub1211"></script>
-<script src="skills-creep-base.js?v=sp1211b"></script>
+<script src="skills-creep-base.js?v=trap1211"></script>
 <script src="creeps-esenciales.js?v=rata1211"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
@@ -10582,6 +10582,12 @@ prueba('🕳 Bestiario esencial (2026-12-10): el Topo excavador — reemplaza al
     d.habilidades.map(x => [x.cd, x.spCosto, x.piezaDe || ''].join(':')).join(' '), /zarpazo a un rival/.test(d.habilidades[1].detalle), /Golpea el suelo con las garras/.test(d.habilidades[3].detalle)],
     [1, 'esencial,bestiario,cuevas y minas,pradera,bosque,melee,nivel 1,bestia', '9,8,6,8,2', 45, '8:1:Sangrado 3/6', 'Excavar,Zarpazo subterráneo,Temblor subterráneo,Temblor', true, true, '1,', 4, 'Garra de topo', 0,
      '1:1: 3:2:Excavar 3:2:Excavar 4:3:', true, true]);   // (2026-12-11: Fuerza 8 y Agilidad 6; Excavar por piezas; el Temblor de arriba es el Pisotón)
+});
+prueba('🐀 Rata de socavón (2026-12-11): Polvareda con espera 3; Mordisco al talón con espera 4, 3 SP y disponible desde el inicio', () => {
+  const d = CREEPS_BASE.find(c => c.nombre === 'Rata de socavón').datos, hb = n => d.habilidades.find(x => x.nombre === n);
+  const po = hb('Polvareda'), mo = hb('Mordisco al talón');
+  igual([po.cd, po.spCosto, /o cooldown 3\.$/.test(po.detalle), mo.cd, mo.spCosto, !!mo.cdArranca, num(mo.cdActual), /y 3 SP, o cooldown 4\.$/.test(mo.detalle), /más el dado de la espalda/.test(mo.detalle)],
+    [3, 3, true, 4, 3, false, 0, true, true]);
 });
 prueba('🐀 Bestiario esencial (2026-12-10; rehecha 2026-12-11): la Rata de socavón — vara L2 Envenenador; dientes con 50 % de Veneno 2, Polvareda, Mordisco al talón y Chillido', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Rata de socavón'), c = todos[0], d = c.datos, a = d.equipo[0];

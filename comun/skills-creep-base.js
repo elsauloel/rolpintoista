@@ -152,8 +152,8 @@
     H(nombre, 'D', razas, 'me', 3, aA(`${como}: un ataque con su arma. Si el objetivo tiene la mitad de la vida o menos, suma +2 dados del Tipo de su arma; si tiene un cuarto o menos, +3. Si está más sano, va como un ataque común.`,
       {}, 'va al duelo como un ataque: +2 dados si el objetivo tiene la mitad de la vida o menos, +3 si tiene un cuarto o menos', 2, [], {remate: true})));
   // 🗡 Auditada (dueño, 2026-10-21; choque liviano, «por la espalda»): la versión fuerte de la Puñalada por la espalda.
-  H('Puñalada trapera', 'D', 'hd', 'e', 4, aA('Un ataque con su arma desde la espalda del objetivo, con +1 dado de su arma al daño y Crítico frecuente +1; si además viene en sigilo, el daño de su arma se duplica. Cuesta lo de un ataque y 4 SP, o cooldown 4.',
-    {}, 'un ataque con su arma; por la espalda +1 dado y Crítico frecuente +1; en sigilo, el doble de dados', 4, [], {punalada: 'trapera'}));
+  H('Puñalada trapera', 'D', 'hd', 'e', 4, aA('Un ataque con su arma desde la espalda del objetivo, con +1 dado de su arma al daño y Crítico frecuente +1; si además viene en sigilo, el doble de dados de su arma, más el dado de la espalda. Cuesta lo de un ataque y 4 SP, o cooldown 4.',
+    {}, 'un ataque con su arma; por la espalda +1 dado y Crítico frecuente +1; en sigilo, el doble de dados del arma y el +1 dado', 4, [], {punalada: 'trapera'}));
   // 🩸 Las cuatro variantes del Sangrado (dueño, 2026-10-21: «un golpe simple que solamente añade sangrado; uno que añade perfora y sangrado; uno que
   // añade daño y sangrado; uno que añade crítico frecuente y sangrado»), cada una en versión de humanoide y de bestia («hacé todas»).
   // ☠ Auditadas (dueño, 2026-10-25; choque liviano, «veneno»: la propuesta de Claude con «2 perfora en vez de +1 dado»): un ataque con su arma con
@@ -1593,8 +1593,8 @@
     "Contraataque": {antes: ["⚡ Flash. Si gana la Evasión o ", "FLASH (en el turno de otro: cue", "FLASH (en turno ajeno cuesta m"], v: 2, detalle: "⚡ Flash. Si gana la Evasión o el Parry contra un ataque cuerpo a cuerpo, contraataca con +2 a la Probabilidad de Golpe. Paga los No2 de su primer ataque del turno.",
       reglas: ["Con un arma cuerpo a cuerpo: con un arma de rango o una varita no; si tiene una cuerpo a cuerpo en la otra mano, contraataca con esa.", "Tras un Parry ganado, se decide antes del Bloqueo: si contraataca, no se tira el Bloqueo y el golpe queda parado del todo, sin daño; si no, sigue el Bloqueo de siempre.", "En turno ajeno cuesta más, como todo Flash: con SP, el doble de SP; con turnos de espera, un 50 % más de espera (mínimo +1) y además paga su SP.", "No cuenta como su ataque del turno.", "⚙ Automatizado: el duelo lo pregunta solo («¿Contraataca?»), tras un Parry antes del Bloqueo; contra un ataque a distancia o sin un arma cuerpo a cuerpo, no lo ofrece."]},
     // 🗡 Choque liviano
-    "Puñalada trapera": {antes: "Un ataque con su arma desde el", detalle: "Un ataque con su arma desde la espalda del objetivo, con +1 dado de su arma al daño y Crítico frecuente +1; si además viene en sigilo, el daño de su arma se duplica. Cuesta lo de un ataque y 4 SP, o cooldown 4.",
-      reglas: ["Suma además el +1 a la Probabilidad de Golpe de todo ataque por la espalda.", "En sigilo (el objetivo no lo vio venir): el doble de dados de su arma, en lugar del +1 dado.", "Si no está en la espalda, avisa y deja atacar igual, sin el bono."]},
+    "Puñalada trapera": {antes: "Un ataque con su arma desde el", v: 2, detalle: "Un ataque con su arma desde la espalda del objetivo, con +1 dado de su arma al daño y Crítico frecuente +1; si además viene en sigilo, el doble de dados de su arma, más el dado de la espalda. Cuesta lo de un ataque y 4 SP, o cooldown 4.",
+      reglas: ["Suma además el +1 a la Probabilidad de Golpe de todo ataque por la espalda.", "En sigilo (el objetivo no lo vio venir): el doble de dados de su arma, y además el +1 dado de la espalda (dueño, 2026-12-11: con un arma de 1 dado, duplicar solo daba lo mismo que el +1).", "Si no está en la espalda, avisa y deja atacar igual, sin el bono."]},
     "Hoja envenenada": {antes: "Una hoja untada en veneno: un ", detalle: "Una hoja untada en veneno: un ataque con su arma con Perfora 2; si pega, deja Veneno 3. Cuesta lo de un ataque y 2 SP, o cooldown 3.",
       reglas: ["Perfora 2: 2 puntos del daño pasan siempre la Defensa.", "Veneno 3: al empezar cada uno de sus turnos, 1 de daño por stack, y baja un stack (3, 2 y 1)."]},
     "Mordisco infectado": {antes: "Una mordida con los dientes su", detalle: "Una mordida con los dientes sucios: un ataque con su arma con Perfora 2; si pega, deja Veneno 3. Cuesta lo de un ataque y 2 SP, o cooldown 3.",
@@ -1907,12 +1907,12 @@
     const o = lista.find(e => e.nombre === original && e.datos && e.datos.sp && e.datos.sp.auditada);
     if(!o){ console.warn('Bestiario: no está la habilidad', original); return; }
     const sp = {...structuredClone(o.datos.sp), nombre: nuevo, nombreOriginal: original};
-    let cd = o.datos.cd;
-    if(ajuste){ const r = ajuste(sp); if(r && r.cd !== undefined) cd = r.cd; }
+    let cd = o.datos.cd, lenta = o.datos.lenta;
+    if(ajuste){ const r = ajuste(sp); if(r && r.cd !== undefined) cd = r.cd; if(r && r.lenta !== undefined) lenta = r.lenta; }
     sp.detalle = `(${original}) ${sp.detalle}`;
     lista.push({poolId: 'hab-' + slug(nuevo) + '-' + lista.length, nombre: nuevo,
       etiquetas: [...new Set([...o.etiquetas.filter(t => !RAZAS_TXT.includes(t) && !ARMA_NATURAL_TAGS.includes(t)), ...razas, ...armaNatural, 'bestiario'])],
-      detalle: sp.detalle, datos: {sp, cd, lenta: o.datos.lenta}});
+      detalle: sp.detalle, datos: {sp, cd, lenta}});
   }
   // 🌲 Bosque (2026-12-08/09)
   BV('Embestida', 'Carga que derriba', ['bestia'], ['cuerpo entero']);   // 🐗 Jabalí (la «Embestida» vieja, a mano, quedó archivada)
@@ -2003,9 +2003,13 @@
   // 🐀 Rata de socavón rehecha (dueño, 2026-12-11: «siendo tan flancito… lo ideal va a ser apostar al crítico»; «vamos con la de la emboscada»): se esconde
   // en la Polvareda (la Bomba de humo; el mapa reconoce la nube por el nombre, docs/nubes-que-tapan.md) y muerde por la espalda (la Puñalada trapera).
   BV('Polvareda', 'Bomba de humo', ['bestia'], ['cuerpo entero'], sp => {
-    sp.detalle = sp.detalle.replace('Revienta una bomba de humo a sus pies', 'Escarba y levanta una polvareda a sus pies'); });
+    sp.detalle = sp.detalle.replace('Revienta una bomba de humo a sus pies', 'Escarba y levanta una polvareda a sus pies').replace('o cooldown 3.', 'o cooldown 2.');
+    return {cd: 2}; });   // (dueño, 2026-12-11: «a la polvareda le vamos a poner una espera de 3»: 2 + el +1 de siempre)
   BV('Mordisco al talón', 'Puñalada trapera', ['bestia'], ['colmillos y mandíbulas'], sp => {
-    sp.detalle = sp.detalle.replace('Un ataque con su arma desde la espalda del objetivo', 'Se escurre a la espalda y le muerde el talón: un ataque con su arma desde la espalda del objetivo'); });
+    sp.detalle = sp.detalle.replace('Un ataque con su arma desde la espalda del objetivo', 'Se escurre a la espalda y le muerde el talón: un ataque con su arma desde la espalda del objetivo')
+      .replace('y 4 SP, o cooldown 4.', 'y 3 SP, o cooldown 3.');
+    sp.spCosto = 3;
+    return {cd: 3, lenta: false}; });   // (dueño, 2026-12-11: «una espera de 4 y un costo en SP de 3»; arranca disponible)
   // 🦂 Escorpión de cavernas (2026-12-10): la vara es el R1 Tirador de precisión (Tiro certero y, en lugar del Tiro a la cabeza, la Red: atrapa desde lejos).
   BV('Aguijonazo certero', 'Tiro certero', ['bestia'], ['aguijón'], sp => {
     sp.detalle = sp.detalle.replace('Un disparo que busca el hueco de la armadura', 'Lanza el aguijón buscando el hueco de la armadura');

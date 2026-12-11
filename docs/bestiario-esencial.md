@@ -195,11 +195,11 @@ perfora 1… y que sus skills apunten a ser crítico… el otro skill puede ser 
 dos propuestas eligió «la de la emboscada». Quedó (probada en el mapa el 2026-12-11: Polvareda → Sigilo → Mordisco al talón por la espalda, crítico y Veneno):
 - 🦷 **Dientes de rata**: Tipo 4, 1 dado + 1, Perfora 1, 50 % de dejar Veneno 2 (como la Yarará). Sin Crítico frecuente en el arma: el crítico lo buscan las habilidades.
 - 🐀 **Pelaje sarnoso**: Defensa +2 · PdG +1 (sin cambios).
-- 💨 **Polvareda** (= Bomba de humo): nube de 7 casillas, Sigilo y hasta 3 casillas gratis. 3 No2 y 3 SP, o cooldown 4.
-- 🦷 **Mordisco al talón** (= Puñalada trapera): desde la espalda, +1 dado y Crítico frecuente +1; en Sigilo, el doble de dados del arma. 4 SP, o cooldown 5.
+- 💨 **Polvareda** (= Bomba de humo): nube de 7 casillas, Sigilo y hasta 3 casillas gratis. 3 No2 y 3 SP, o cooldown 3 (dueño, 2026-12-11).
+- 🦷 **Mordisco al talón** (= Puñalada trapera): desde la espalda, +1 dado y Crítico frecuente +1; en Sigilo, el doble de dados del arma y además el +1 (3d4 + 6). 3 SP, o cooldown 4, disponible desde el inicio (dueño, 2026-12-11).
 - 📣 **Chillido**: mal herida (mitad de la vida o menos), aparece otra rata con la vida llena; una vez por combate; 2 No2.
 - Salen el Mordisco infectado y la Dentellada. Estrategia: «Levanta una polvareda, se esconde y da la vuelta para morder por la espalda, donde busca el crítico…».
-- Abierto (2026-12-11): con un arma de 1 dado, «el doble de dados» en Sigilo da lo mismo que el +1 de la espalda (2d4 en los dos casos).
+- Resuelto (2026-12-11): con un arma de 1 dado, «el doble de dados» en Sigilo daba lo mismo que el +1 de la espalda; el dueño eligió la A: en Sigilo, el doble de dados **y además** el +1, para todas las Puñaladas traperas (vtt-hexgrid/js/59-punalada.js). Probado en el mapa: 1d4 + 2d4 + 6.
 
 Lo de antes:
 

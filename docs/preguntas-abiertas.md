@@ -4731,3 +4731,11 @@ con emoji compartido (escudos, ondas, repetir tirada, potenciar…) y, pasado un
 la lista. Tope de 6 botones arriba del mapa: si se pasa, las familias y el ✨ de los creeps se juntan en un solo ⚡ con todas. Los que modifican
 tiradas (💪 Empower, 🐈‍⬛ Enyetar, 🧚 Golpe de suerte, 🧿 Mal de ojo, 🃏 Wildcard) no se agrupan: siguen sueltos y en el cuadro del duelo. Temblor
 subterráneo sigue en la Botonera (necesita estar bajo tierra) y las reacciones del duelo (Contraataque, Desarmar, Parry a distancia…) siguen ahí.
+
+## P462 · Cuánto cuesta apurar una habilidad de creep en modo espera (dueño, 2026-12-11) ✅
+- Duda del dueño: la recarga de SP de un creep es la mitad de su Especial (y su máximo, Especial × 3); con Especial 10 recarga 5, y apurar una habilidad
+  de 3 SP todos los turnos no se le terminaba nunca. Se ofrecieron: el doble del SP de la habilidad, recargar un cuarto del Especial, o dejarlo así.
+- ✅ **Dueño, 2026-12-11**: «acelerar siempre cuesta un valor igual a tu especial. Para todas las skills, siempre… va a ser siempre proporcional al
+  especial. En modo espera». Programado: `CreepCalculo.costoApurar(sc)` = el Especial (mínimo 1), lo usan `CreepAcciones.costoApurar`/`apurarConSp` y la
+  tarjeta («· apurar N SP», `costoHabTxt`). Sigue igual: −1 de espera por habilidad, una vez por turno, al empezar el turno. Con Especial 10: recarga 5,
+  apurar cuesta 10 cada una (máximo 30 SP). El SP de cada habilidad en modo SP no cambia.

@@ -54,9 +54,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
 <script src="combatiente.js?v=ciem1211"></script>
-<script src="creep-calculo.js?v=sp1211b"></script>
+<script src="creep-calculo.js?v=apuresp1"></script>
 <script src="creep-botonera.js?v=piezas1211"></script>
-<script src="creep-acciones.js?v=flash1211b"></script>
+<script src="creep-acciones.js?v=apuresp1"></script>
 <script src="creep-duelo.js?v=flash1211b"></script>
 <script src="ficha-calculo.js?v=20261210hongo"></script>
 <script src="ficha-combate.js?v=20261208honda"></script>
@@ -3649,7 +3649,7 @@ prueba('🔁 Ningún archivo del mapa, la ficha, GM Tools ni el generador de tie
 prueba('🩸 GM Tools: la vida de un creep no baja de 0 (P292, 2026-11-24): «Daño» 999, el recuadro con −50 y un creep guardado en negativo', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js');
-  const ca = await leer('comun/creep-acciones.js?v=flash1211b'), cd = await leer('comun/creep-duelo.js');
+  const ca = await leer('comun/creep-acciones.js?v=apuresp1'), cd = await leer('comun/creep-duelo.js');
   const trozo = (txt, ini, fin) => txt.slice(txt.indexOf(ini), txt.indexOf(fin, txt.indexOf(ini)));
   // «Daño» (la ficha completa y la tarjeta usan el mismo aplicarDanioCreep)
   const fDano = trozo(g01, 'function aplicarDanioCreep', '\n}\n') + '\n}';
@@ -10688,7 +10688,7 @@ prueba('🍄 «Pierde No2» con `no2DifCada` (las Esporas que asfixian, 2026-12-
 prueba('💧 Apurar con SP (2026-12-10, P456, dueño: «pagar el costo en SP de la habilidad para bajarle en 1 el CD… una vez por turno, un solo punto, al inicio del turno»)', () => {
   const sc = CreepCalculo.normalizar(structuredClone(CREEPS_BASE.find(c => c.nombre === 'Gusano de roca').datos));
   sc.id = 'g1'; sc.habilidades.forEach((h, i) => { h.id = 'h' + i; });
-  const h = sc.habilidades[0], costo = CreepCalculo.costoSpHab(sc, h), max = CreepCalculo.spMax(sc);   // 💧 (2026-12-11) el mismo SP que en modo SP (antes, el doble)
+  const h = sc.habilidades[0], costo = CreepAcciones.costoApurar(sc, h), max = CreepCalculo.spMax(sc);   // 💧 (2026-12-11, P462) apurar cuesta su Especial
   const sinEspera = CreepAcciones.cdMod(sc, 'h0', 'sp').error || '';
   h.cdActual = 3;
   const sinTurno = CreepAcciones.cdMod(sc, 'h0', 'sp').error || '', apSin = CreepAcciones.apurables(sc).length;
@@ -10704,7 +10704,7 @@ prueba('💧 Apurar con SP (2026-12-10, P456, dueño: «pagar el costo en SP de 
   const m = structuredClone(sc); m.modoSP = true; m.habilidades[0].cdActual = 1; const enModoSp = CreepAcciones.cdMod(m, 'h0', 'sp').error || '';
   igual([max, /no está en espera/.test(sinEspera), /al empezar su turno/.test(sinTurno), apSin, boton, ap, !!r.apuro, tras, /ya apuró/.test(otraVez), apTras, /no le alcanza/.test(falta), tras_mant === Math.min(max, sp0 + CreepCalculo.spRegen(sc)) && tras_mant > sp0, /juega con SP/.test(enModoSp)],
     [12, true, true, 0, false, 'h0:2:true', true, [1, 12 - costo], true, 0, true, true, true]);
-  igual([costo, CreepAcciones.costoApurar(sc, h)], [2, 2]);
+  igual([costo, CreepCalculo.costoApurar(sc), CreepCalculo.costoApurar(structuredClone(sc)), CreepCalculo.costoHabTxt(sc, h).includes('apurar 4 SP')], [4, 4, 4, true]);   // Especial 4
   // ✏ (dueño, 2026-12-11): varias habilidades en el mismo turno, cada una una sola vez.
   const v = CreepCalculo.normalizar(structuredClone(CREEPS_BASE.find(c => c.nombre === 'Gusano de roca').datos));
   v.id = 'g2'; v.habilidades.forEach((x, i) => { x.id = 'h' + i; x.cdActual = 3; }); v.sp = 99;

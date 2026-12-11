@@ -659,9 +659,9 @@ const CreepAcciones = (() => {
     return (sc.habilidades || []).filter(h => h && num(h.cdActual) > 0 && h.apuroClave !== sc.inicioTurnoClave).map(h => { const costo = costoApurar(sc, h);
       return {id: h.id, nombre: h.nombre, cd: num(h.cdActual), costo, alcanza: sp >= costo}; }).filter(x => x.costo > 0);
   }
-  // 💧 Apurar cuesta el SP de la habilidad (dueño, 2026-12-11: «todas las habilidades de creep tienen un costo en cooldown y SP, y el costo de SP es el
-  // costo de aceleración… en modo cooldown cuesta tanto SP acelerarlo y cooldown tanto»). Antes (2026-12-10), el doble.
-  const costoApurar = (sc, h) => num(C().costoSpHab(sc, h));
+  // 💧 Apurar cuesta tanto SP como el Especial del creep, para todas las habilidades (dueño, 2026-12-11, P462; `CreepCalculo.costoApurar`).
+  // Antes: el SP de la habilidad (2026-12-11) y el doble de ese SP (2026-12-10).
+  const costoApurar = (sc, h) => num(C().costoApurar(sc));
   function apurarConSp(sc, h){
     if(C().modoSP(sc)) return {error: `${sc.nombre}: juega con SP, no tiene espera que apurar`};
     const cd = num(h.cdActual), costo = costoApurar(sc, h), sp = C().spActual(sc);

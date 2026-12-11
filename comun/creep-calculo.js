@@ -601,8 +601,9 @@ const CreepCalculo = (() => {
   }
   function costoHabTxt(sc, h){
     const n = costoNitrosHab(sc, h), sp = modoSP(sc) ? `${fmt(costoSpHab(sc, h))} SP · ` : '';   // 💧 en modo SP, también su SP
-    // 💧 En modo cooldown, su SP es lo que cuesta apurarla (dueño, 2026-12-11: «hay que ponerle el costo de SP también en modo cooldown»).
-    const ap = !modoSP(sc) && num(h && h.cd) > 0 && num(costoSpHab(sc, h)) > 0 ? ` · apurar ${fmt(costoSpHab(sc, h))} SP` : '';
+    // 💧 En modo cooldown se muestra lo que cuesta apurarla (dueño, 2026-12-11: «hay que ponerle el costo de SP también en modo cooldown»):
+    // su Especial, igual para todas (`costoApurar`, P462).
+    const ap = !modoSP(sc) && num(h && h.cd) > 0 ? ` · apurar ${fmt(costoApurar(sc))} SP` : '';
     if(habAtaque(h)) return `${sp}${fmt(n)} No2 (como un ataque)${ap}`;
     return (n ? `${sp}${fmt(n)} No2` : sp ? sp.replace(/ · $/, '') : "sin costo") + ap;
   }
@@ -786,6 +787,9 @@ const CreepCalculo = (() => {
   // 💧 La barra de SP del token (dueño, 2026-10-29: «cuando un creep tenga modo SP se le vea la barra de SP»): solo el porcentaje, como la vida; null sin modo SP.
   function spPct(sc){ const mx = spMax(sc); return modoSP(sc) && mx > 0 ? Math.round(Math.max(0, Math.min(1, spActual(sc) / mx)) * 100) : null; }
   function spActual(sc){ return sc && sc.sp !== undefined && sc.sp !== null && sc.sp !== '' ? Math.max(0, num(sc.sp)) : spMax(sc); }
+  // 💧 Apurar una habilidad en modo cooldown cuesta tanto SP como su Especial, cualquiera sea la habilidad (dueño, 2026-12-11, P462: «acelerar siempre
+  // cuesta un valor igual a tu especial. Para todas las skills, siempre… va a ser siempre proporcional al especial»). Mínimo 1.
+  function costoApurar(sc){ return Math.max(1, Math.round(num(statValor(sc, 'esp')))); }
   function costoSpHab(sc, h){
     if(h && h.spCosto === 'esp') return Math.max(1, Math.round(num(statValor(sc, 'esp'))));   // cuesta tanto SP como su Especial (2026-10-21, la Bola de fuego; P216)
     { const m = /^esp\+(\d+)$/.exec(String((h && h.spCosto) || '')); if(m) return Math.max(1, Math.round(num(statValor(sc, 'esp')))) + Number(m[1]); }   // su Especial + N (el Misil elemental, 2026-10-25)
@@ -1058,7 +1062,7 @@ const CreepCalculo = (() => {
 
   // 💨 Lo fijo que se suma al resultado de la tirada de Iniciativa (la Prisa: +5), con de dónde sale → {val, de} (2026-11-22).
   function iniFijo(sc){ return Combatiente.iniFijoDe(aportesMod(sc, Combatiente.INI_FIJO)); }
-  return {iniFijo, defensas, migrarPielYMisiles, modoSP, spPct, spMax, spRegen, spActual, costoSpHab, especialesEnMano, especialDanoTxt, sinNadaEnMano, talisman, auraMiedo, estandartes, estandarteMods, enLasManos, regenPasivas, masDanoElem, masDanoElemTodos, pasivaComprasCreep, BASE_CINTURON, cinturonUsado, capCinturon, cinturonLibre, cuantasEntran, opcionesCinturon, IT2_CREEP, DADOS_ARMA, ESCALA_TIPOS, DERIVED_STATS, STATS_TIRADA_IDS, STAT_LOOKUP, DERIVADOS_POR_ATTR, ATTR_NOMBRE, SLOT_MAP,
+  return {iniFijo, defensas, migrarPielYMisiles, modoSP, spPct, spMax, spRegen, spActual, costoSpHab, costoApurar, especialesEnMano, especialDanoTxt, sinNadaEnMano, talisman, auraMiedo, estandartes, estandarteMods, enLasManos, regenPasivas, masDanoElem, masDanoElemTodos, pasivaComprasCreep, BASE_CINTURON, cinturonUsado, capCinturon, cinturonLibre, cuantasEntran, opcionesCinturon, IT2_CREEP, DADOS_ARMA, ESCALA_TIPOS, DERIVED_STATS, STATS_TIRADA_IDS, STAT_LOOKUP, DERIVADOS_POR_ATTR, ATTR_NOMBRE, SLOT_MAP,
     ARQUETIPOS, arquetiposAuto, arquetiposManual, arquetipos, arquetiposTxt, TIPOS_CRIATURA, TIPO_NOMBRE, TIPO_AYUDA, tipoNombre, tipoAyuda, tipoOro, TIPOS_CON_ARMA_NATURAL, TIPOITEM_LABEL, STAT_LABEL, itemParaCreep, magiaDeItem, vaAlEquipo, nombreLimpio, tipoDe, oroSugerido, valorNatural,
     trofeo, despojosDePrecio, dropsResumen, dropsFijos,
     correrTiposTexto, migrarObjTipos, migrarCreepTipos, migrarObjEspecial, migrarHabPdg, migrarCreepEspecial, slotDe,

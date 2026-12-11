@@ -121,8 +121,8 @@ const CreepCalculo = (() => {
       if(h.nombre === 'Aguja siniestra' && !h.agujaRapida){
         if(num(h.cd) === 3){ h.cd = 2; if(num(h.cdActual) > 2) h.cdActual = 2; }
         if(num(h.nitrosCosto) === 2) h.nitrosCosto = 1;
-        if(num(h.spCosto) === 3) h.spCosto = 2;
-        ['detalle', 'reglas'].forEach(k => { if(typeof h[k] === 'string') h[k] = h[k].replace(/cuesta 2 No2/g, 'cuesta 1 No2').replace(/cooldown 3 \(con SP: 3 SP\)/g, 'cooldown 2 (con SP: 2 SP)'); });   // (lo técnico, en la descripción o en el detalle: P361)
+        // (el SP queda en 3 desde el 2026-12-11, P460: lo que usa el Especial cuesta como mínimo 3 SP)
+        ['detalle', 'reglas'].forEach(k => { if(typeof h[k] === 'string') h[k] = h[k].replace(/cuesta 2 No2/g, 'cuesta 1 No2').replace(/cooldown 3 \(con SP: 3 SP\)/g, 'cooldown 2 (con SP: 3 SP)'); });   // (lo técnico, en la descripción o en el detalle: P361)
         h.agujaRapida = true; cambio = true;
       }
       // 🦘 El Salto aplastante arranca disponible (dueño, 2026-11-09: «que tenga cooldown 4, pero que empiece disponible»). Una vez (`saltoApDisp`).

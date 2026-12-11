@@ -4712,6 +4712,12 @@ es su Especial × 3). Relevamiento (2026-12-11, las 214 auditadas): las 67 que u
 que no, 2,5 (la mayoría, 2). Doce de Especial cuestan 1 o 2: Escalofrío, Espina tóxica, Punzada mental, Transfusión sanguínea (1); Aguja siniestra,
 Descarga arcana, Feromona de alarma, Señalar la presa, Smite, Chasquido de mandíbulas, Rugido, ¡Tu vieeeja! (2). Propuesto: (A) piso de 3 SP para
 las de Especial (cambian esas doce) o (B) +1 SP a todas las de Especial. Falta que el dueño elija.
+**Decidido en parte (dueño, 2026-12-11)**: «lo del mínimo de 3 SP me gusta», con excepción para las que usan creeps que no se valen del Especial en
+su build. Aplicado (3 SP): Escalofrío, Espina tóxica, Punzada mental, Transfusión sanguínea, Aguja siniestra, Descarga arcana y Smite (las usan el
+Maldito, el Ladrón de fuerzas, el Tóxico, Control mental, el Mago del rayo y el Sanador: Especial 12 a 19). Las copias guardadas en una partida conservan
+su costo. **Falta revisar** (el dueño, una por una): ¡Tu vieeeja! (Escudero, Muralla con púas, Guardaespaldas… Especial 3–4), Rugido (Oso pardo joven,
+Especial 4), Chasquido de mandíbulas (Escarabajo de cobre, Especial 4) y Señalar la presa (ningún creep; su versión de bestia, la Feromona de alarma,
+la usa la Abeja obrera, Especial 12).
 
 ## P461 · Los botones de Flash arriba del mapa: cuántos y con qué emoji (dueño, 2026-12-11) — abierta
 «Si son tantas y cada una tiene su propio botón… tiene una proyección al infinito… mostrar n cantidad de botones… y después agruparlas… puede que

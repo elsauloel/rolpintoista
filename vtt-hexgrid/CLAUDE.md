@@ -2402,6 +2402,7 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
 - **🪪 La tarjeta del creep, a medias** (2026-10-13): `hudDatos` (js/10) le da al GM los nombres de la ficha privada y a los jugadores lo publicado
   (de un creep vivo, solo qué es cada pieza, `CreepCalculo.tarjetaPublica`), con la nota «Se ve qué lleva; cómo es, recién al derrotarlo».
 - **🕳 Bajo tierra: Excavar y Emerger** (2026-10-13, dueño, el Kobold tunelero; `js/46-bajo-tierra.js`): una habilidad con `excavar: true` (✨, sobre
+  - **La tierra removida cuesta** (dueño, 2026-12-11): cada casilla de la estela del túnel (`t.tunel`) y la del montículo (el token bajo tierra) cuesta 2 No2 atravesarla (`tunelCostoEn` en js/46, que suma `lentoEn` de js/04: como la arena movediza, se cobra el paso que sale de ella). No paga quien está bajo tierra ni quien vuela. El montículo no tapa el paso (`celdasQueTapan`, js/06) pero en combate no se puede terminar encima («🚧 No se puede terminar encima del montículo de tierra»).
   sí, sin tiradas) le pide al mapa `ui.excavar` (`CreepAcciones.terminarHab` → `excavarToken`): el token guarda `bajoTierra: true` (reglas:
   `tokenValido`). Los jugadores no lo tienen en `calcularDisposicion` y ven el pozo (`dibujarPozos`, js/05); el GM lo ve transparente encima. No se lo
   elige de objetivo (`dueloResaltarObjetivos`, el clic, el área, la línea, los misiles, js/13), no le llega el salto eléctrico (`rayoCadena`, js/10) y

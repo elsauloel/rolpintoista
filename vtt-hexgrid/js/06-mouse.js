@@ -451,6 +451,7 @@ function celdasQueTapan(id){
   if(!yo || modoMapa !== 'combate' || vuelaToken(yo) || nubeLibre(yo)) return s;   // 🕊 el que vuela pasa por encima (js/04; antes, la oportunidad: js/17)
   tokens.forEach((t, tid) => {
     if(tid === id || !t || !dueloEsRival(yo, t) || nubeLibre(t)) return;   // 🦟 la Nube no tapa (js/152)
+    if(t.bajoTierra) return;   // 🕳 el montículo de uno bajo tierra se atraviesa (cuesta 2 No2, js/46; no se termina encima: más abajo) (2026-12-11)
     if((t.oculto && !soyGM) || sinOjo(() => !tokenVisiblePorNiebla(t) || ocultoPorSigiloParaMi(t))) return;   // 👁 sin el ojo del GM (P322)
     s.add(nbPack(t.col, t.fila));
   });
@@ -716,13 +717,13 @@ function rutaSoltada(a, t){
   frenoDe();
   // No se termina encima de nadie (dueño, 2026-10-12): en combate, si la última casilla tiene otro token a la vista, el movimiento queda antes.
   if(!a.libre && a.movio && t && modoMapa === 'combate' && a.ruta.length > 1 && !etereoDe(t) && !nubeLibre(t)){   // (👁 un etéreo puede quedar encima de otro; 🦟 la Nube también, y otros encima de ella)
-    const ocupada = c => [...tokens.entries()].find(([tid, x]) => tid !== a.id && x && !nubeLibre(x) && x.col === c.col && x.fila === c.fila && !(x.oculto && !soyGM) && sinOjo(() => tokenVisiblePorNiebla(x) && !ocultoPorSigiloParaMi(x)));   // 👁 sin el ojo del GM (P322)
+    const ocupada = c => [...tokens.entries()].find(([tid, x]) => tid !== a.id && x && !nubeLibre(x) && x.col === c.col && x.fila === c.fila && (x.bajoTierra || (!(x.oculto && !soyGM) && sinOjo(() => tokenVisiblePorNiebla(x) && !ocultoPorSigiloParaMi(x)))));   // 🕳 el montículo (un token bajo tierra) tampoco: se ve siempre (2026-12-11)   // 👁 sin el ojo del GM (P322)
     const quien = ocupada(a.ruta[a.ruta.length - 1]);
     if(quien){
       while(a.ruta.length > 1 && ocupada(a.ruta[a.ruta.length - 1])) a.ruta.pop();
       const fc = a.ruta[a.ruta.length - 1], pc = hexCentro(fc.col, fc.fila);
       a.x = pc.x; a.y = pc.y;
-      a.avisoFin = `🚧 No se puede terminar en la casilla de ${nombreDe(quien[1])}: queda en la de antes`;
+      a.avisoFin = quien[1].bajoTierra ? '🚧 No se puede terminar encima del montículo de tierra: queda en la de antes' : `🚧 No se puede terminar en la casilla de ${nombreDe(quien[1])}: queda en la de antes`;
       toast(a.avisoFin);   // (si el movimiento cobra No2, el cartel del cobro lo repite adelante: si no, lo tapaba enseguida)
     }
   }

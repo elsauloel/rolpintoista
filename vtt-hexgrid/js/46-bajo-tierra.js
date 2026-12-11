@@ -144,6 +144,21 @@ function tunelTrasMover(t, celdas){
   if(!t || !t.bajoTierra || !celdas || celdas.length < 1) return null;
   return tunelSumar(t, celdas);
 }
+/* 🕳 La tierra removida cuesta (dueño, 2026-12-11: «que esa tierra removida cueste 2 nitros ser atravesada. El montículo se puede atravesar, pero no
+   se puede parar encima. Y atravesarlo cuesta 2»): cada casilla de una estela del túnel (`t.tunel`) y la del montículo (un token bajo tierra) es
+   terreno lento de TUNEL_NO2 (como la arena movediza: lentoEn, js/04, cobra el paso que sale de ella). No paga quien se mueve bajo tierra ni quien
+   vuela (ni los casilleros levitando ni los gratis, como todo terreno lento). Terminar encima del montículo no se puede (js/06). */
+const TUNEL_NO2 = 2;
+function tunelCostoEn(col, fila, quien){
+  if(quien && (quien.bajoTierra || (typeof vuelaToken === 'function' && vuelaToken(quien)))) return 0;
+  for(const t of tokens.values()){
+    if(!t || t === quien) continue;
+    if(t.bajoTierra && t.col === col && t.fila === fila) return TUNEL_NO2;
+    const tu = Array.isArray(t.tunel) ? t.tunel : null;
+    if(tu) for(let i = 0; i + 1 < tu.length; i += 2) if(num(tu[i]) === col && num(tu[i + 1]) === fila) return TUNEL_NO2;
+  }
+  return 0;
+}
 // El GM borra la estela (empieza su turno, o la ronda sin orden de turnos).
 function tunelBorrar(id){
   const t = tokens.get(id);

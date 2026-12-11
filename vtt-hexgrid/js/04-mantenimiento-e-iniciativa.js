@@ -1901,6 +1901,7 @@ function lentoEn(col, fila, quien){
     if(e.lentoRival && quien && el.zona && (!zonaAplicaA(el, quien) || (typeof vuelaToken === 'function' && vuelaToken(quien)))) return;
     if(celdasDeElemento(el).some(c => c.col === col && c.fila === fila)) n = Math.max(n, num(e.lento));
   });
+  if(typeof tunelCostoEn === 'function') n = Math.max(n, tunelCostoEn(col, fila, quien));   // 🕳 la tierra removida y el montículo (js/46, 2026-12-11)
   return n;
 }
 // `gratis` (2026-10-04, Pasos gratis): los primeros casilleros de la ruta no cuestan (los que le quedan a ese token en este turno).

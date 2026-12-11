@@ -2132,6 +2132,14 @@ prueba('🩸 Transfusión con una invocación (2026-12-01, dueño: «no permiti�
   const t45 = await (await fetch('../vtt-hexgrid/js/45-transfusion.js?t=' + Date.now())).text();
   cierto(!/la Transfusión entre invocaciones va a mano/.test(t45) && /const vidaDe = t =>/.test(t45));
 });
+prueba('🕳 Tierra removida (2026-12-11): la estela del túnel y el montículo cuestan 2 No2 al atravesarlos; no paga quien está bajo tierra ni quien vuela; no se puede terminar encima del montículo', async () => {
+  const [t46, t04, t06] = await Promise.all(['../vtt-hexgrid/js/46-bajo-tierra.js', '../vtt-hexgrid/js/04-mantenimiento-e-iniciativa.js', '../vtt-hexgrid/js/06-mouse.js'].map(u => fetch(u + '?t=' + Date.now(), {cache: 'no-store'}).then(r => r.text())));
+  const i = t46.indexOf('const TUNEL_NO2'), f = t46.indexOf('\n}\n', i) + 3;
+  const topo = {col: 5, fila: 5, bajoTierra: true, tunel: [3, 5, 4, 5]}, pj = {col: 0, fila: 0}, pajaro = {col: 1, fila: 1, vuela: true};
+  const costo = new Function('tokens', 'num', 'vuelaToken', t46.slice(i, f) + '; return tunelCostoEn;')(new Map([['t', topo], ['p', pj], ['b', pajaro]]), Number, t => !!t.vuela);
+  igual([costo(5, 5, pj), costo(4, 5, pj), costo(3, 5, pj), costo(2, 5, pj), costo(4, 5, topo), costo(5, 5, pajaro), costo(4, 5, null)], [2, 2, 2, 0, 0, 0, 2]);
+  cierto(/tunelCostoEn\(col, fila, quien\)/.test(t04) && /x\.bajoTierra \|\| \(!\(x\.oculto/.test(t06) && /encima del montículo/.test(t06) && /if\(t\.bajoTierra\) return;/.test(t06));
+});
 prueba('💪 Potencia (antes «Empuje»; Support, 2026-10-26): Flash, Empower a un aliado; la tirada del creep que lo suma lo gasta', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Potencia'), h = armarHabilidadDeCreep(e.datos, 2);
   const P = estadosPresetCreep().find(p => p.nombre === 'Empower');

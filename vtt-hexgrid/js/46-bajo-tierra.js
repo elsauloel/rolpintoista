@@ -48,6 +48,19 @@ async function emergerToken(id, o){
   excavarEsperaAlSalir(t);
   if(o.alSalir) o.alSalir();
 }
+/* 🕳 Una zona sobre alguien bajo tierra (dueño, 2026-12-11: «más que hacer una programación específica, es que si una zona afecta a alguien bajo
+   tierra, tiene que aparecer un cartel diciendo lo afecta a la zona, si no, resolver a mano»; «el cartel lo ven el GM y el dueño del token»): la zona no le
+   hace nada sola (zonaEncolar, js/08, lo manda acá); sale el cartel en la pantalla que la resuelve (el GM para un creep; el dueño, y el GM si lo mueve,
+   para un personaje), una vez por zona, token y ronda. */
+const bajoTierraZonaVistos = new Set();
+function bajoTierraZonaAviso(el, t){
+  const id = zonaIdDe(t), k = `${el.id}|${id}|${Math.round(num(mantenimientoNumero))}`;
+  if(bajoTierraZonaVistos.has(k)) return;
+  bajoTierraZonaVistos.add(k);
+  const zona = el.zonaNombre || el.nombre || 'una zona';
+  AvisoCombate.mostrar({icono: '🕳', titulo: `${nombreDe(t)} está bajo tierra`,
+    texto: `${nombreDe(t)} está bajo tierra dentro de ${zona}. La zona no le hace nada sola: si lo afecta, resolvelo a mano.`});
+}
 /* 🕳 El cooldown de Excavar arranca al salir (dueño, 2026-12-11: «tiene cooldown 1, pero el cooldown se activa al salir de excavar. Entonces vos excavás,
    salís, se activa el cooldown 1, entonces no podés volver a entrar hasta el turno siguiente»): atacando o con ⬆ Salir, también en modo SP (CreepCalculo.bloqueoHab
    no se lo saca). Un creep (lo escribe el GM); `vuelve` (canceló el ataque y vuelve abajo, js/12) lo devuelve a 0 para que pueda salir atacando. */

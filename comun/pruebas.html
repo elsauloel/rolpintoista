@@ -10510,6 +10510,11 @@ prueba('🪲 Bestiario esencial (2026-12-10): el Escarabajo de cobre — reempla
     [1, 'esencial,bestiario,minas,tanque,nivel 1,bestia', '12,6,4,7,4', 60, 'Mandíbulas de cobre:natural,Caparazón de cobre:natural', '8:1:Rompe armadura 1/3',
       'Chasquido de mandíbulas:¡Tu vieeeeja! 😜,Cerrar el caparazón:Piel de hierro', 5, 2, 'Placa de cobre', 0]);
 });
+prueba('🕳 Zonas y bajo tierra (2026-12-11): una zona no le hace nada sola a quien está bajo tierra; sale el cartel para resolverlo a mano', async () => {
+  const [t08, t46] = await Promise.all(['../vtt-hexgrid/js/08-mover-trampas-y-zonas.js', '../vtt-hexgrid/js/46-bajo-tierra.js'].map(u => fetch(u + '?t=' + Date.now(), {cache: 'no-store'}).then(r => r.text())));
+  cierto(/function zonaEncolar\(el, t, pasos, pisa\)\{\n  if\(t && t\.bajoTierra && typeof bajoTierraZonaAviso === 'function'\)\{ bajoTierraZonaAviso\(el, t\); return; \}/.test(t08)
+    && /function bajoTierraZonaAviso\(el, t\)/.test(t46) && /resolvelo a mano/.test(t46));
+});
 prueba('🕳 Excavar de jugador (2026-12-11): la descripción dice que no se vuelve a meter hasta el inicio de su próximo turno; la copia de antes la suma', async () => {
   const base = CLASES_SKILLS.find(c => c.id === 'miscelaneas').habilidades.find(x => x.id === 'miscelaneas-excavar');
   const src = await (await fetch('ficha-guardado.js?t=' + Date.now(), {cache: 'no-store'})).text();

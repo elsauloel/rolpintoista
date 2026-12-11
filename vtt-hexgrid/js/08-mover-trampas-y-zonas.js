@@ -405,6 +405,7 @@ let zonaBanner = null;  // {elId, tokenId, el, t, resultado} el que se está mos
 // `pasos` (el hielo, 2026-10-17): cuántos pasos dio sobre la zona en este movimiento = cuántas tiradas (se suman si ya esperaba).
 // `pisa` (el hielo): las casillas de esos pasos, en orden, con cuántos pasos dio después (`resto`): si se resbala, queda ahí.
 function zonaEncolar(el, t, pasos, pisa){
+  if(t && t.bajoTierra && typeof bajoTierraZonaAviso === 'function'){ bajoTierraZonaAviso(el, t); return; }   // 🕳 bajo tierra: nada automático, el cartel (js/46, 2026-12-11)
   if(zonaJuntar){ zonaJuntar.push(el.id); return; }   // ▶ al empezar el turno: va a la ventana «Empieza tu turno» (zonaInicioOfrecer)
   if(zonaInvulnerableFrena(el, t)) return;   // 🛡 un invulnerable (Titilando) en una zona que solo hace daño o pone algo malo: el cartel y nada más (P401)
   if(typeof zonaEsDueloPara === 'function' && zonaEsDueloPara(el, t)){ zonaDueloPedir(el, t); return; }   // 💨 con duelo por token (los Pedos Tóxicos, js/112): sin cartel

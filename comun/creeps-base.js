@@ -155,8 +155,10 @@
   const CD_MAS = 1;
   const cdTxtMas = t => typeof t === 'string' ? t.replace(/([Cc]ooldown )(\d+)/g, (m, a, k) => a + (Number(k) + CD_MAS)) : t;
   function armarHab(sp0, n, cd0, lenta){
-    const cd = Math.max(0, Math.round(Number(cd0) || 0)) + (Number(cd0) > 0 ? CD_MAS : 0);
-    const sp = {...sp0, detalle: cdTxtMas(sp0.detalle), ...(sp0.ataqueTxt !== undefined ? {ataqueTxt: cdTxtMas(sp0.ataqueTxt)} : {}), ...(sp0.reglas !== undefined ? {reglas: cdTxtMas(sp0.reglas)} : {})};
+    // `cdExacto` (🕳 Excavar, dueño, 2026-12-11: «tiene cooldown 1… al turno siguiente ya se va a transformar en 0»): el cooldown va tal cual, sin el +1.
+    const mas = sp0.cdExacto ? (t => t) : cdTxtMas;
+    const cd = Math.max(0, Math.round(Number(cd0) || 0)) + (Number(cd0) > 0 && !sp0.cdExacto ? CD_MAS : 0);
+    const sp = {...sp0, detalle: mas(sp0.detalle), ...(sp0.ataqueTxt !== undefined ? {ataqueTxt: mas(sp0.ataqueTxt)} : {}), ...(sp0.reglas !== undefined ? {reglas: mas(sp0.reglas)} : {})};
     const arranca = lenta && !sp.disponibleAlInicio;   // (2026-10-24, el Estandarte: «cooldown 4, pero disponible desde el inicio del combate»)
     const ad = armarDetalle(sp, n, cd, arranca);
     const h = {nombre: sp.nombre, detalle: ad.descripcion, cd, cdActual: arranca ? cd : 0, costo: '', nitrosCosto: sp.no2};

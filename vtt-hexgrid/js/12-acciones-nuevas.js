@@ -446,8 +446,8 @@ async function acPreguntarVolverAbajo(em){
   if(!t || t.bajoTierra) return;
   const r = await Confirmar.elegir(`${nombreDe(t)} no atacó. ¿Vuelve bajo tierra o queda afuera?`, {titulo: 'Excavar', icono: '🕳',
     opciones: [{valor: 'abajo', texto: '🕳 Vuelve bajo tierra', detalle: 'como estaba, sin costo'}], no: '⬆ Queda afuera'});
-  if(r === 'abajo'){ if(await excavarToken(em.tokenId)) mesaLinea(`🕳 ${nombreDe(t)} no atacó y volvió bajo tierra`, 'recordatorio'); }
-  else mesaLinea(`🕳 ${nombreDe(t)} salió de abajo de la tierra sin atacar`, 'recordatorio');
+  if(r === 'abajo'){ if(await excavarToken(em.tokenId)){ excavarEsperaAlSalir(t, true); mesaLinea(`🕳 ${nombreDe(t)} no atacó y volvió bajo tierra`, 'recordatorio'); } }
+  else{ excavarEsperaAlSalir(t); mesaLinea(`🕳 ${nombreDe(t)} salió de abajo de la tierra sin atacar`, 'recordatorio'); }
 }
 function acElegirObjetivo(sc, ataque, suelto, alDisparar){
   const id = ac.creepId;
@@ -973,7 +973,7 @@ function cerrarAccionesNuevas(){
    estados para la Ejecución, con el selector común (los "Mis presets" del GM no están en la partida: ver pendientes 7b). */
 const ACE_PIEZAS = ['../comun/creep-editor.js?v=20261210gusano', '../comun/asistente-duelo-hab.js?v=20261127unico2'];
 // Las recetas de habilidades de fábrica (para ↻ Reemplazar y ⬆ Subir): pesadas, recién cuando hacen falta.
-const ACE_BASE = ['../comun/creeps-base.js?v=20261210golem', '../comun/skills-creep-base.js?v=ciem1211'];
+const ACE_BASE = ['../comun/creeps-base.js?v=excav1211', '../comun/skills-creep-base.js?v=excav1211'];
 async function acCargarEditor(){ await acCargarPiezas(); await cargarPiezas(SE_PIEZAS); await cargarPiezas(ACE_PIEZAS); }
 // ⬆ Subir una habilidad del creep a la biblioteca compartida (corrección o algo nuevo); su `bibOrigen` nuevo se guarda en el creep.
 async function acSubirHab(creepId, habId){

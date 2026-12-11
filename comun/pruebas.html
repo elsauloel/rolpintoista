@@ -54,7 +54,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
 <script src="combatiente.js?v=ciem1211"></script>
-<script src="creep-calculo.js?v=20261210hongo"></script>
+<script src="creep-calculo.js?v=excav1211"></script>
 <script src="creep-botonera.js?v=apurar1211"></script>
 <script src="creep-acciones.js?v=apurar1211"></script>
 <script src="creep-duelo.js?v=20261209buenos"></script>
@@ -136,8 +136,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
-<script src="creeps-base.js?v=20261210golem"></script>
-<script src="skills-creep-base.js?v=ciem1211"></script>
+<script src="creeps-base.js?v=excav1211"></script>
+<script src="skills-creep-base.js?v=excav1211"></script>
 <script src="creeps-esenciales.js?v=burbuja1211"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
@@ -10085,7 +10085,7 @@ prueba('🕳 Excavar, una sola habilidad (2026-10-27): meterse (1 No2 y 1 SP) y 
   igual([h.excavar, h.excavarNo2, h.excavarSp, CreepCalculo.costoSpHab(sc, h), h.emerger && h.emerger.distancia, h.emerger && h.emerger.pdg, h.nitrosCosto, h.cd, atq.mods.dadoExtra, atq.mods.critBono,
     atq.efectos.map(e => e.nombre), ((atq.critico && atq.critico.efectos) || []).map(e => e.nombre),
     HABILIDADES_CREEP_CATALOGO.filter(x => x.nombre === 'Excavar').length],
-    [true, 1, 1, 2, undefined, 3, 'ATAQUE', 4, undefined, 1, ['Rengo'], ['Rengo', 'Lisiado'], 1]);   // (2026-12-10: sin el +1d6 y cooldown 3, dueño)   // meterse: 1 No2 y 1 SP (modo SP); salir atacando: 2 SP (2026-10-29)   // (sin distancia desde el 2026-10-28: sale donde está)
+    [true, 1, 1, 2, undefined, 3, 'ATAQUE', 1, undefined, 1, ['Rengo'], ['Rengo', 'Lisiado'], 1]);   // (2026-12-11: cooldown 1, que arranca al salir)   // (2026-12-10: sin el +1d6 y cooldown 3, dueño)   // meterse: 1 No2 y 1 SP (modo SP); salir atacando: 2 SP (2026-10-29)   // (sin distancia desde el 2026-10-28: sale donde está)
 });
 prueba('⚖ Carga que derriba, Arrastrar y Dos al hilo (2026-10-27): lo que lleva el ataque al duelo', () => {
   const sc = creepPrueba();
@@ -10510,12 +10510,25 @@ prueba('🪲 Bestiario esencial (2026-12-10): el Escarabajo de cobre — reempla
     [1, 'esencial,bestiario,minas,tanque,nivel 1,bestia', '12,6,4,7,4', 60, 'Mandíbulas de cobre:natural,Caparazón de cobre:natural', '8:1:Rompe armadura 1/3',
       'Chasquido de mandíbulas:¡Tu vieeeeja! 😜,Cerrar el caparazón:Piel de hierro', 5, 2, 'Placa de cobre', 0]);
 });
+prueba('🕳 Excavar, cooldown 1 al salir (2026-12-11): tal cual (sin el +1), arranca al salir atacando o no, también en modo SP; la guardada antes se pone al día', async () => {
+  const h = chp('Excavar'), sc = creepPrueba();
+  const spMode = {...sc, modoSP: true, nitros: 9, sp: 20};
+  const enEspera = {...h, cdActual: 1}, otra = {...chp('Red'), cdActual: 2};
+  const vieja = {nombre: 'Excavar', excavar: true, emerger: {pdg: 3}, cd: 4, cdActual: 3, detalle: 'Se mete… salir atacando, lo de un ataque (en modo SP, 2 SP), cooldown 4.', reglas: 'El cooldown arranca al salir.\n⚙ Automatizado: cooldown 4 (con SP: 2 SP); arriba'};
+  const n = CreepCalculo.normalizar({nombre: 'Viejo', habilidades: [vieja]}).habilidades[0];
+  const [t46, t12] = await Promise.all(['../vtt-hexgrid/js/46-bajo-tierra.js', '../vtt-hexgrid/js/12-acciones-nuevas.js'].map(u => fetch(u + '?t=' + Date.now(), {cache: 'no-store'}).then(r => r.text())));
+  igual([h.cd, /cooldown 1:/.test(h.detalle), /cooldown 2/.test(h.detalle + h.reglas), !!CreepCalculo.bloqueoHab(spMode, enEspera), !!CreepCalculo.bloqueoHab(spMode, otra),
+    n.cd, n.cdActual, /cooldown 1: no se puede volver/.test(n.detalle), /cooldown 1 arranca al salir/.test(n.reglas) && /cooldown 1 \(con SP/.test(n.reglas),
+    /excavarEsperaAlSalir\(t\);\n  if\(o\.alSalir\)/.test(t46), /excavarEsperaAlSalir\(t, true\)/.test(t12) && /else\{ excavarEsperaAlSalir\(t\);/.test(t12),
+    /cooldown 1:/.test((HABILIDADES_CREEP_CATALOGO.find(x => x.nombre === 'Excavar') || {}).detalle || '')],
+    [1, true, false, true, false, 1, 1, true, true, true, true, true]);
+});
 prueba('🕳 Bestiario esencial (2026-12-10): el Topo excavador — reemplaza al de las minas de nivel 2; vara H2 Saltador, Excavar (bajo tierra) y Zarpazo', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Topo excavador'), c = todos[0], d = c.datos, ex = d.habilidades.find(h => h.nombre === 'Excavar') || {};
   igual([todos.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax,
     [d.equipo[0].tipoDado, d.equipo[0].danoFijo, (d.equipo[0].efectosGolpe || []).map(e => e.nombre + ' ' + e.exitos + '/' + e.caras).join()].join(':'),
-    d.habilidades.map(x => x.nombre).join(), !!ex.excavar, /zarpazo/.test(ex.detalle || '') && !/apuñal|1d6/.test((ex.detalle || '') + (ex.ataqueTxt || '') + (ex.reglas || '')) && /cooldown 4/.test(ex.detalle || ''), [ex.cd, (ex.duelo && ex.duelo.arma || {}).dadoExtra || ''].join(), CreepCalculo.defensaEfectiva(d), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
-    [1, 'esencial,bestiario,minas,melee,nivel 1,bestia', '9,9,5,8,2', 45, '8:1:Sangrado 3/6', 'Excavar,Zarpazo', true, true, '4,', 4, 'Garra de topo', 0]);
+    d.habilidades.map(x => x.nombre).join(), !!ex.excavar, /zarpazo/.test(ex.detalle || '') && !/apuñal|1d6/.test((ex.detalle || '') + (ex.ataqueTxt || '') + (ex.reglas || '')) && /cooldown 1:/.test(ex.detalle || ''), [ex.cd, (ex.duelo && ex.duelo.arma || {}).dadoExtra || ''].join(), CreepCalculo.defensaEfectiva(d), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
+    [1, 'esencial,bestiario,minas,melee,nivel 1,bestia', '9,9,5,8,2', 45, '8:1:Sangrado 3/6', 'Excavar,Zarpazo', true, true, '1,', 4, 'Garra de topo', 0]);   // (2026-12-11: Excavar con cooldown 1)
 });
 prueba('🐀 Bestiario esencial (2026-12-10): la Rata de socavón — reemplaza a la de las minas; vara L2 Envenenador, Mordisco infectado y Dentellada', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Rata de socavón'), c = todos[0], d = c.datos, a = d.equipo[0];
@@ -12923,7 +12936,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const narr = await mundo({ini: {...ini, movidos: {}}, tokens, modo: 'narrativo'});
     igual([await narr.quietoAvisoHab('biz', {nombre: 'Dash', dashMapa: {}}), narr.preguntas.length], [true, 0]);
     // Los tres lugares que lo llaman, antes de cobrar: la Botonera (habilidad y Varita del blink), la invocación y las Acciones del creep.
-    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261203inv', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=20261210apurar', {cache: 'no-store'})).text();
+    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261203inv', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=excav1211', {cache: 'no-store'})).text();
     cierto((t11.match(/quietoAvisoHab\(/g) || []).length === 3 && /quietoAvisoHab\(e\[0\], h\)/.test(t12));
   });
   prueba('en el mapa (js/126): deshacer el primer movimiento de la ronda lo desanota; si ya se había movido antes, no', async () => {

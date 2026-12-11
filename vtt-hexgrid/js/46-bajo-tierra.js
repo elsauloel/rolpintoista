@@ -45,7 +45,19 @@ async function emergerToken(id, o){
     return;
   }
   emergerPolvo(h, h);
+  excavarEsperaAlSalir(t);
   if(o.alSalir) o.alSalir();
+}
+/* 🕳 El cooldown de Excavar arranca al salir (dueño, 2026-12-11: «tiene cooldown 1, pero el cooldown se activa al salir de excavar. Entonces vos excavás,
+   salís, se activa el cooldown 1, entonces no podés volver a entrar hasta el turno siguiente»): atacando o con ⬆ Salir, también en modo SP (CreepCalculo.bloqueoHab
+   no se lo saca). Un creep (lo escribe el GM); `vuelve` (canceló el ataque y vuelve abajo, js/12) lo devuelve a 0 para que pueda salir atacando. */
+function excavarEsperaAlSalir(t, vuelve){
+  if(!t || t.tipo !== 'creep' || !soyGM || typeof modificarCreep !== 'function') return;
+  modificarCreep(String(t.fichaId), sc => {
+    const h = (sc.habilidades || []).find(x => x && x.excavar && x.emerger);
+    if(!h) return false;
+    h.cdActual = vuelve ? 0 : Math.max(num(h.cdActual), num(h.cd) || 1);
+  }).catch(err => console.error('Excavar: no se pudo poner el cooldown', err));
 }
 
 /* 🕳 El montículo (dueño, 2026-10-29: «aunque esté quieto tres turnos y esté bajo tierra, tiene que haber un montículo de tierra donde está parado… en

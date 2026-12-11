@@ -1696,7 +1696,7 @@ versión parecida en más de una, es candidato a juntar.
   el mapa; no hay que llamar nada. Caso que lo motivó: en la ficha, «Vender a la tienda» quedaba detrás de la tienda.
 - **✨ Armas especiales de un creep** (2026-10-05, `comun/creep-acciones.js`): `especialesCreep(sc)` (las de su equipo), `costoEspecialCreep`, `habDeEspecialCreep`
   (la misma habilidad que arma la ficha) y `usarEspecialCreep` (cobra y sigue por `ejecutarHab`/`terminarHab`, con sus orbes y su `estadoPropio`). No2 como un
-  personaje; el SP se paga con ESPERA (`ESPERA_POR_SP`: SP 1–2 → 1 turno, 3+ → 2; provisorio hasta pasar los creeps a SP). La espera y los usos viven en el
+  personaje; el SP se paga con SP, también en modo cooldown (desde el 2026-12-11, P456; antes con ESPERA, `ESPERA_POR_SP`, que quedó sin uso). La espera y los usos viven en el
   creep (`sc.esperaEspecial`, `sc.usosEspecial`), no en la varita: si la saquea un jugador, vuelve a costar SP. Botón `data-especialcreep` (Botonera del creep;
   mapa js/12 `acUsarEspecial`, GM Tools js/06).
 - **Asistente de ítems: armas especiales y orbes** (2026-10-05): `asistente-item.js` pregunta «⚔ Física / ✨ Especial» (un arma) y «🛡 Escudo / 🔮

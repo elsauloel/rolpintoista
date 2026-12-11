@@ -95,11 +95,11 @@ const CreepBotonera = (() => {
     ];
     // Atacar es siempre un ataque normal (dueño, 2026-10-06): la oportunidad y el contraataque los ofrece el mapa solo; esto, a mano.
     combate.push({nombre: '↪ Oportunidad o contraataque, a mano', dado: '', soloTexto: true, motivo: 'A mano, por si el mapa no lo detectó: el ataque de oportunidad se ofrece solo cuando un rival se aleja, y el contraataque después de ganar el Parry y el Bloqueo. Atacar es siempre un ataque normal.', attr: `data-otroataquecreep="${sc.id}"`});
-    // ✨ Sus armas especiales (2026-10-05): un «Atacar» más cada una, con su costo (No2) y su espera (el SP de un creep, ver CreepAcciones).
+    // ✨ Sus armas especiales (2026-10-05): un «Atacar» más cada una, con su costo: No2 y SP (desde el 2026-12-11 pagan SP también en modo cooldown, sin espera).
     if(typeof CreepAcciones !== 'undefined' && CreepAcciones.especialesCreep) CreepAcciones.especialesCreep(sc).forEach(it => {
       const c = CreepAcciones.costoEspecialCreep(sc, it), e = it.especial || {}, sinNitros = num(sc.nitros) < c.no2;
-      combate.push({nombre: `✨ Atacar · ${e.nombre || it.nombre} · ${fmt(c.no2)} No2${c.enEspera ? ` · en espera ${fmt(c.enEspera)}` : ''}`, dado: e.dano ? `${e.dano}${e.sumaEspecial ? (e.sumaEspecial === true ? ' + Ef.Esp' : num(e.sumaEspecial) === 0.25 ? ' + ¼ Ef.Esp' : ' + ½ Ef.Esp') : ''}` : '✨',
-        sinNitros: sinNitros || c.enEspera > 0, motivo: `${c.enEspera ? `En espera ${fmt(c.enEspera)} turno(s) · ` : sinNitros ? 'Sin No2 · ' : ''}Cuesta ${fmt(c.no2)} No2 y deja ${fmt(c.espera)} turno(s) de espera (su SP ${fmt(num(e.sp))}) · ${String(it.detalle || '').split(' ⚙')[0]}`,
+      combate.push({nombre: `✨ Atacar · ${e.nombre || it.nombre} · ${fmt(c.no2)} No2${c.sp ? ` · ${fmt(c.sp)} SP` : ''}`, dado: e.dano ? `${e.dano}${e.sumaEspecial ? (e.sumaEspecial === true ? ' + Ef.Esp' : num(e.sumaEspecial) === 0.25 ? ' + ¼ Ef.Esp' : ' + ½ Ef.Esp') : ''}` : '✨',
+        sinNitros: sinNitros || c.enEspera > 0, motivo: `${c.enEspera ? `En espera ${fmt(c.enEspera)} turno(s) · ` : sinNitros ? 'Sin No2 · ' : ''}Cuesta ${fmt(c.no2)} No2${c.sp ? ` y ${fmt(c.sp)} SP (tiene ${fmt(CreepCalculo.spActual(sc))})` : ''} · ${String(it.detalle || '').split(' ⚙')[0]}`,
         attr: `data-especialcreep="${sc.id}:${it.id}"`});
     });
     // Sentado: levantarse cuesta 1 No2 y saca el estado (ver data-levantarcreep).

@@ -55,8 +55,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-ataque.js?v=20261209ataque"></script>
 <script src="combatiente.js?v=ciem1211"></script>
 <script src="creep-calculo.js?v=20261210hongo"></script>
-<script src="creep-botonera.js?v=20261210apurar2"></script>
-<script src="creep-acciones.js?v=20261210apurar3"></script>
+<script src="creep-botonera.js?v=apurar1211"></script>
+<script src="creep-acciones.js?v=apurar1211"></script>
 <script src="creep-duelo.js?v=20261209buenos"></script>
 <script src="ficha-calculo.js?v=20261210hongo"></script>
 <script src="ficha-combate.js?v=20261208honda"></script>
@@ -68,7 +68,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="tokens-auto.js"></script>
 <script src="creeps-mapas.js?v=20261105sync"></script>
 <script src="paso-a-paso.js"></script>
-<script src="asistente-item.js?v=20261208minima"></script>
+<script src="asistente-item.js?v=apurar1211"></script>
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
 <script src="plantillas.js?v=20261205dado"></script>
@@ -3635,7 +3635,7 @@ prueba('🔁 Ningún archivo del mapa, la ficha, GM Tools ni el generador de tie
 prueba('🩸 GM Tools: la vida de un creep no baja de 0 (P292, 2026-11-24): «Daño» 999, el recuadro con −50 y un creep guardado en negativo', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js');
-  const ca = await leer('comun/creep-acciones.js?v=20261210apurar3'), cd = await leer('comun/creep-duelo.js');
+  const ca = await leer('comun/creep-acciones.js?v=apurar1211'), cd = await leer('comun/creep-duelo.js');
   const trozo = (txt, ini, fin) => txt.slice(txt.indexOf(ini), txt.indexOf(fin, txt.indexOf(ini)));
   // «Daño» (la ficha completa y la tarjeta usan el mismo aplicarDanioCreep)
   const fDano = trozo(g01, 'function aplicarDanioCreep', '\n}\n') + '\n}';
@@ -6588,7 +6588,7 @@ prueba('guantes de Buena calidad: PdG con una familia y a distancia, oportunidad
     Combatiente.pdgExtraArma(st => CreepCalculo.modTotal(sc, st), {tipoDado: 8})],
     [1, 0, 1, 1, 0, 1, 1]);
 });
-prueba('guantes de Buena calidad: el primer conjuro (−1 SP, solo el primer uso del turno; en un creep, menos espera) y las trampas mejor escondidas', () => {
+prueba('guantes de Buena calidad: el primer conjuro (−1 SP, solo el primer uso del turno; también en un creep) y las trampas mejor escondidas', () => {
   const {S} = FichaGuardado.normalizar({}, {mezclarCatalogo: false});
   const varita = {...structuredClone(CATALOGO_BASE.find(x => x.id === 'esp-varita-de-chispa-electrica')), id: 'v1', equipado: true};
   S.inventario = [varita, {id: 'm', nombre: 'Mitones', tipoItem: 'manos', equipado: true, mods: [{stat: 'ahorroespsp', val: 1}]}];
@@ -6596,9 +6596,9 @@ prueba('guantes de Buena calidad: el primer conjuro (−1 SP, solo el primer uso
   S.ataquesArma = {'esp:v1': 1};
   const segundo = FichaAcciones.costoEspecial(S, varita).sp;
   const sc = creepPrueba({equipo: [{id: 'v', nombre: 'Varita', tipoItem: 'arma_1m', especial: {sp: 3}}, {nombre: 'Mitones', tipoItem: 'manos', mods: [{stat: 'ahorroespsp', val: 1}]}]});
-  const esp = CreepAcciones.costoEspecialCreep(sc, sc.equipo[0]).espera;
+  const esp = CreepAcciones.costoEspecialCreep(sc, sc.equipo[0]).sp;   // (2026-12-11: un creep paga la varita con SP, sin espera)
   const t = Combatiente.trampaDeHab({nombre: 'Cepo', trampaColocar: {nombre: 'Cepo'}}, st => st === 'des' ? 5 : st === 'trampaoculta' ? 2 : 0);
-  igual([primero, segundo, esp, t.detectar], [2, 3, 1, 7]);
+  igual([primero, segundo, esp, t.detectar], [2, 3, 2, 7]);
 });
 prueba('armas especiales de Buena (2026-10-07): 38 (primera tanda + la Varita de la anulación, 2026-11-02, la Varita del caos Buena, grupo 1 sin el Manotazo y las tandas 1 a 4 del 2026-10-08), con su SP; la Bola de fuego mayor agarra aliados, la Sanguijuela drena la mitad, el báculo suma ¼ del Ef.Esp', () => {
   const buenas = CATALOGO_BASE.filter(i => String(i.id).startsWith('esp-buena-'));
@@ -7241,9 +7241,9 @@ prueba('↩ P233 (2026-10-29): una habilidad de creep cancelada que no cuenta de
   const txt = CreepAcciones.devolverHab(sc, {habId: 'h1', no2: 4, sp: 2, hp: 0, cd: 0});
   igual([num(sc.nitros), CreepCalculo.spActual(sc), sc.habilidades[0].cdActual, /4 No2/.test(txt) && /2 SP/.test(txt) && /cooldown/.test(txt)], [5, 5, 0, true]);
 });
-prueba('↩ (2026-11-03) un creep con turnos de espera que cancela una habilidad: no se le «devuelve SP» (no juega con SP), sí los No2 y la espera', () => {
+prueba('↩ (2026-11-03) un creep con turnos de espera que cancela una habilidad: no pagó SP (no se le devuelve), sí los No2 y la espera', () => {
   const sc = creepPrueba({nivel: 2, nitros: 1, habilidades: [{id: 'h1', nombre: 'Takle', cd: 3, cdActual: 4}]});
-  const txt = CreepAcciones.devolverHab(sc, {habId: 'h1', no2: 2, sp: 6, hp: 0, cd: 0});
+  const txt = CreepAcciones.devolverHab(sc, {habId: 'h1', no2: 2, sp: 0, hp: 0, cd: 0});   // (2026-12-11: si pagó SP —una varita—, sí se le devuelve)
   igual([num(sc.nitros), sc.sp === undefined, sc.habilidades[0].cdActual, /SP/.test(txt), /2 No2/.test(txt)], [3, true, 0, false, true]);
 });
 prueba('💧 Sin SP suficiente (2026-10-29): la habilidad del personaje se marca (pero se deja usar)', () => {
@@ -8121,18 +8121,18 @@ prueba('Botonera (dueño, 2026-10-05): «Tiradas de stats» muestra solo lo que 
   igual([caja && [...caja.querySelectorAll('.bt-label')].map(x => x.textContent.trim()), FichaBotonera.statsConTirada().some(s => /^(res(fuego|hielo|rayo|toxico|acido)|ranura|pasamanos|alforja|retirada)/.test(s.id))],
     [['Con', 'Res.Esp', 'Res.CC', 'Fue', 'Agi', 'Iniciativa', 'Des', 'Percep.', 'Sigilo', 'Esp', 'PdG.Esp', 'Ef.Esp', 'Res.Mt'], false]);
 });
-prueba('✨ armas especiales de un creep (2026-10-05): No2 como un personaje, el SP se paga con espera (SP 1–2 → 1, 3+ → 2) y la varita no cambia', () => {
+prueba('✨ armas especiales de un creep (2026-10-05): No2 como un personaje; desde el 2026-12-11 el SP se paga con SP (sin espera, también en modo cooldown) y la varita no cambia', () => {
   const cat = id => ({...structuredClone(CATALOGO_BASE.find(i => i.id === id)), id: id});
   const sc = creepPrueba({id: 'cr', nitros: 6, equipo: [cat('esp-varita-del-rastreador'), cat('esp-orbe-de-resguardo')]});
-  const varita = sc.equipo[0], antes = JSON.stringify(varita);
+  const varita = sc.equipo[0], antes = JSON.stringify(varita), spVar = num(varita.especial.sp);
   const h = CreepAcciones.habDeEspecialCreep(sc, varita);
+  const sp0 = CreepCalculo.spActual(sc);
   const p1 = CreepAcciones.usarEspecialCreep(sc, varita.id, ESTADOS_PRESET);
-  const p2 = CreepAcciones.usarEspecialCreep(sc, varita.id, ESTADOS_PRESET);   // en espera: no se puede
+  const sp1 = CreepCalculo.spActual(sc);
+  const p2 = CreepAcciones.usarEspecialCreep(sc, varita.id, ESTADOS_PRESET);   // otra vez: no hay espera
   const escudo = sc.estados.find(e => e.nombre === 'Vida extra');
-  const r = CreepAcciones.mantenimiento(sc), espera1 = (sc.esperaEspecial || {})[varita.id];
-  CreepAcciones.mantenimiento(sc);
-  igual([h.tiradaExtra, h.duelo.objetivo, !!p1.error, sc.nitros < 6, /cooldown/.test(p2.error || ''), !!escudo, espera1, (sc.esperaEspecial || {})[varita.id], JSON.stringify(varita) === antes, CreepAcciones.ESPERA_POR_SP(1), CreepAcciones.ESPERA_POR_SP(4)],
-    ['1d4', 'enemigo', false, true, true, false, 1, undefined, true, 1, 2]);   // !!escudo: el resguardo ya no va al usar la varita (2026-10-18)
+  igual([h.tiradaExtra, h.duelo.objetivo, !!p1.error, sc.nitros < 6, !!p2.error, !!escudo, spVar > 0, sp0 - sp1, CreepCalculo.spActual(sc), (sc.esperaEspecial || {})[varita.id], JSON.stringify(varita) === antes, CreepAcciones.costoEspecialCreep(sc, varita).espera],
+    ['1d4', 'enemigo', false, true, false, false, true, spVar, Math.max(0, sp0 - 2 * spVar), undefined, true, 0]);   // !!escudo: el resguardo ya no va al usar la varita (2026-10-18)
 });
 prueba('✨ armas especiales Comunes (2026-10-05): 36 armas y 3 orbes; cada una automatiza algo o aclara lo que queda a mano', () => {
   const L = CATALOGO_BASE.filter(i => String(i.id).startsWith('esp-') && i.tier === 'Común');   // (las de Buena y Raro, en sus pruebas)
@@ -10614,11 +10614,18 @@ prueba('💧 Apurar con SP (2026-12-10, P456, dueño: «pagar el costo en SP de 
   const otraVez = CreepAcciones.cdMod(sc, 'h0', 'sp').error || '', apTras = CreepAcciones.apurables(sc).length;
   h.cdActual = 3; CreepAcciones.inicioTurno(sc, 'm:2', 2);
   sc.sp = costo - 1; const falta = CreepAcciones.cdMod(sc, 'h0', 'sp').error || '';
-  const sp0 = CreepCalculo.spActual(sc); CreepAcciones.mantenimiento(sc); const tras_mant = CreepCalculo.spActual(sc);
+  const sp0 = CreepCalculo.spActual(sc); CreepAcciones.mantenimiento(sc); const tras_mant = CreepCalculo.spActual(sc);   // (2026-12-11: recarga SP también con cooldowns)
   const m = structuredClone(sc); m.modoSP = true; m.habilidades[0].cdActual = 1; const enModoSp = CreepAcciones.cdMod(m, 'h0', 'sp').error || '';
-  igual([max, /no está en espera/.test(sinEspera), /al empezar su turno/.test(sinTurno), apSin, boton, ap, !!r.apuro, tras, /ya apuró/.test(otraVez), apTras, /no le alcanza/.test(falta), tras_mant === sp0, /juega con SP/.test(enModoSp)],
+  igual([max, /no está en espera/.test(sinEspera), /al empezar su turno/.test(sinTurno), apSin, boton, ap, !!r.apuro, tras, /ya apuró/.test(otraVez), apTras, /no le alcanza/.test(falta), tras_mant === Math.min(max, sp0 + CreepCalculo.spRegen(sc)) && tras_mant > sp0, /juega con SP/.test(enModoSp)],
     [12, true, true, 0, false, 'h0:2:true', true, [1, 12 - costo], true, 0, true, true, true]);
   igual([costo, CreepAcciones.costoApurar(sc, h)], [4, 4]);
+  // ✏ (dueño, 2026-12-11): varias habilidades en el mismo turno, cada una una sola vez.
+  const v = CreepCalculo.normalizar(structuredClone(CREEPS_BASE.find(c => c.nombre === 'Gusano de roca').datos));
+  v.id = 'g2'; v.habilidades.forEach((x, i) => { x.id = 'h' + i; x.cdActual = 3; }); v.sp = 99;
+  CreepAcciones.inicioTurno(v, 'm:1', 1);
+  const n0 = CreepAcciones.apurables(v).length, a0 = !!CreepAcciones.cdMod(v, 'h0', 'sp').apuro, a1 = !!CreepAcciones.cdMod(v, 'h1', 'sp').apuro;
+  const de_nuevo = CreepAcciones.cdMod(v, 'h0', 'sp').error || '';
+  igual([v.habilidades.length >= 2, n0 === v.habilidades.length, a0, a1, /ya apuró/.test(de_nuevo), v.habilidades[0].cdActual, CreepAcciones.apurables(v).length], [true, true, true, true, true, 1, v.habilidades.length - 2]);
 });
 prueba('⚖ Bestiario esencial (2026-12-09): el equipo natural, emparejado con el de su humanoide — efectos al golpear, daño fijo y Defensa', () => {
   const d = n => CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === n && c.nivel === 1).datos;

@@ -159,8 +159,7 @@ const AsistenteItem = (() => {
     const sp = Math.max(0, Math.round(n(es.sp))), no2 = Math.max(0, Math.round(n(es.no2 ?? 1))), sube = Math.max(0, Math.round(n(es.sube ?? 1)));
     return `${no2} No2${sp ? ` + ${sp} SP (sin SP: ${no2 + sp} No2)` : ''}${sube ? `; el No2 sube ${sube} por cada uso más en el turno` : ''}`;
   };
-  const esperaCreep = es => (typeof CreepAcciones !== 'undefined' && CreepAcciones.ESPERA_POR_SP) ? CreepAcciones.ESPERA_POR_SP(n(es.sp)) : (n(es.sp) <= 0 ? 0 : n(es.sp) <= 2 ? 1 : 2);
-  const espCostoHtml = es => `Cuesta <b>${e(costoEspTxt(es))}</b>. Un creep no tiene SP: la paga con <b>${esperaCreep(es)} turno(s) de espera</b> (provisorio).`;
+  const espCostoHtml = es => `Cuesta <b>${e(costoEspTxt(es))}</b>. Un creep la paga igual, con su SP (sin espera).`;   // (2026-12-11)
 
   let st = null;  // {cfg, d, destino, estadoAbierto, api (la ventana común), inicial}
   let cssPuesto = false;

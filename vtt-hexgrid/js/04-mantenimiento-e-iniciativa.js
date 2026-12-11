@@ -1062,15 +1062,17 @@ async function turnoDeToken(tokenId, clave, inicio){
 /* 💧 Apurar con SP al empezar el turno de un creep (dueño, 2026-12-10, P456: «una vez por turno, un solo punto, en el momento del inicio del turno, en el
    mismo menú donde se muestra la regeneración»). Solo el GM y solo si hay algo para apurar: el cartel «▶ Empieza el turno de X» con lo que pasó y un
    botón por habilidad en espera («💧 Nombre: espera 2 → 1 · 2 SP»). Se elige una (CreepAcciones.apurarConSp, que lo marca para este turno) o «No apurar». */
+// ✏ (dueño, 2026-12-11): todas las habilidades que quiera, cada una una sola vez (−1) por turno; el SP se recarga por turno.
 function creepApurarOfrecer(t, nombre, rep, lista, sp){
   const vis = (rep || []).filter(x => !/^No2 recargados/.test(x));
-  let hecho = '';
+  const hechos = [];
+  let quedan = [...lista];
   const dibujar = () => AvisoCombate.mostrar({icono: '▶', titulo: `Empieza el turno de ${nombre}`,
     pasos: [...(vis.length ? [{titulo: 'Lo que pasó al empezar', texto: vis.join(' · ')}] : []),
-      {titulo: `💧 ¿Apura una habilidad? (tiene ${fmt(sp)} SP)`, texto: hecho || 'Puede pagar el doble del SP de una habilidad en espera para bajarle 1 turno. Una sola, una vez por turno; el SP no se recarga hasta Pasar de día.',
-        botones: hecho ? [] : lista.map(x => ({texto: `💧 ${x.nombre}: espera ${fmt(x.cd)} → ${fmt(x.cd - 1)} · ${fmt(x.costo)} SP`, sec: true, deshabilitado: !x.alcanza,
-          titulo: x.alcanza ? '' : `No le alcanza: tiene ${fmt(sp)} SP`, alClic: () => creepApurarElegir(t, x, m => { hecho = m; dibujar(); })}))}],
-    botones: hecho ? [{texto: 'Entendido', alClic: () => AvisoCombate.cerrar()}] : [{texto: 'No apurar', sec: true, alClic: () => AvisoCombate.cerrar()}]});
+      {titulo: `💧 ¿Apura habilidades? (tiene ${fmt(sp)} SP)`, texto: [...hechos, quedan.length ? 'Puede pagar el doble del SP de una habilidad en espera para bajarle 1 turno. Todas las que quiera, pero cada una una sola vez por turno.' : ''].filter(Boolean).join(' · '),
+        botones: quedan.map(x => { const alcanza = sp >= x.costo; return {texto: `💧 ${x.nombre}: espera ${fmt(x.cd)} → ${fmt(x.cd - 1)} · ${fmt(x.costo)} SP`, sec: true, deshabilitado: !alcanza,
+          titulo: alcanza ? '' : `No le alcanza: tiene ${fmt(sp)} SP`, alClic: () => creepApurarElegir(t, x, m => { if(m){ hechos.push(m); sp -= x.costo; quedan = quedan.filter(y => y.id !== x.id); } dibujar(); })}; })}],
+    botones: [{texto: hechos.length ? 'Listo' : 'No apurar', sec: !hechos.length, alClic: () => AvisoCombate.cerrar()}]});
   dibujar();
 }
 async function creepApurarElegir(t, x, listo){
@@ -1078,7 +1080,7 @@ async function creepApurarElegir(t, x, listo){
   try{
     await modificarCreep(t.fichaId, crudo => { const sc = CreepCalculo.normalizar(crudo); res = CreepAcciones.cdMod(sc, x.id, 'sp'); return !res.error; });
   }catch(err){ console.error('No se pudo apurar la habilidad:', err); res = {error: 'No se pudo apurar — mirá la consola'}; }
-  if(res && res.error){ toast(res.error); return; }
+  if(res && res.error){ toast(res.error); listo(''); return; }
   if(res && res.aviso && typeof historialReporteMantenimiento === 'function') historialReporteMantenimiento(`${nombreDe(t)} · empieza su turno`, [res.aviso]);
   if(typeof ac !== 'undefined' && ac && !ac.host.hidden) acDibujar();
   listo(res && res.aviso ? res.aviso : '✔ Listo');

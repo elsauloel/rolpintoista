@@ -4670,6 +4670,12 @@ Ef.Esp y resistencias. Opciones propuestas (Claude recomienda la A):
   habilidad («💧 Nombre: espera 2 → 1 · N SP»); se elige una o «No apurar» (`CreepAcciones.apurables`, la marca `apuroClave` = la clave de ese inicio de
   turno; vtt-hexgrid/js/04 `creepApurarOfrecer`). Fuera del orden de turnos no se puede.
 - ✅ **Costo (dueño, 2026-12-10)**: «el valor de SP para acelerar debería ser el doble al valor de SP "normal", el que constaría en el "modo SP"»: apurar cuesta **el doble** del SP de la habilidad (`CreepAcciones.costoApurar`).
+- ✅ **Ajuste (dueño, 2026-12-11)**: «que sí se regenere SP… que no sea solamente una habilidad por turno, sino a cualquier cantidad de habilidades,
+  pero solamente una vez por turno. A la misma habilidad no se le puede acelerar 3 puntos. Y que las varitas que cuestan SP no tengan cooldown, que se
+  paguen con SP». **Programado**: (1) los creeps con cooldowns también recargan la mitad de su Especial en SP al empezar cada turno (`mantenimiento`);
+  (2) al empezar el turno se pueden apurar **todas** las habilidades en espera que quiera, **−1 cada una, una sola vez por turno** (la marca
+  `apuroClave` pasó a cada habilidad; el cartel deja elegir una tras otra y cierra con «Listo»); (3) las **varitas** (armas especiales) de un creep
+  en modo cooldown se pagan con **SP**, sin espera (`pagaConSp` en comun/creep-acciones.js; `ESPERA_POR_SP` queda sin uso).
 
 ## P457 · ¿Un creep con arma natural puede hacer Parry? (2026-12-10) ✅
 - ✅ **Dueño, 2026-12-10**: «si se puede o no va a terminar siendo muy circunstancial, así que hay que dejarlo habilitado y que el GM decida en cada caso

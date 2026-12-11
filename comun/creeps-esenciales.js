@@ -1165,7 +1165,7 @@
   bestia({linea: 'B-CUE-D2', zona: 'minas', nombre: 'Babosa ácida', rol: 'debuffer', rolTxt: 'debuffer', nivel: 1, atrib: [10, 2, 4, 5, 12],   // Con Fue Agi Des Esp
     arma: {nombre: 'Escupitajo de baba', especialDe: 'Varita del aceite', peso: 1,
       detalle: 'Escupe baba en una flor de diámetro 3 dentro de su alcance, por 2 turnos: quien entra o sigue adentro tira Agilidad contra su Ef.Esp; si pierde, se resbala y queda Sentado. La baba no se prende fuego. ⚙ Automatizado. Con SP.'},
-    armadura: {nombre: 'Piel babosa', mods: [{stat: 'def', val: 1}, {stat: 'armadmg', val: 2}, {stat: 'resacido', val: 3}], detalle: 'Defensa +1 · Defensa especial +2 · Res. ácido +3.'},
+    armadura: {nombre: 'Piel babosa', mods: [{stat: 'def', val: 1}, {stat: 'armadmg', val: 2}, {stat: 'resacido', val: 3}, {stat: 'restoxico', val: 3}], detalle: 'Defensa +1 · Defensa especial +2 · Res. ácido +3 · Res. tóxico +3.'},   // (Res. tóxico: dueño, 2026-12-11)
     habilidades: [['Chorro de ácido', 'Escupitajo ácido'], ['Moco pegajoso', 'Extenuar', {tipoDano: 'tóxico'}]],   // (el moco, tóxico: dueño, 2026-12-11)
     trofeo: {nombre: 'Frasco de baba'},
     estrategia: 'Debuffer. Se queda atrás: llena el piso de baba para que los rivales se caigan, les come la armadura con ácido y los cansa con moco. Su punto débil: es muy lenta y casi no esquiva.'});

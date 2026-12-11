@@ -138,7 +138,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261210golem"></script>
 <script src="skills-creep-base.js?v=ciem1211"></script>
-<script src="creeps-esenciales.js?v=moco1211"></script>
+<script src="creeps-esenciales.js?v=babosa1211b"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
 <script src="editar-item.js"></script>
@@ -10590,9 +10590,9 @@ prueba('✨ Bestiario esencial (2026-12-11): el Gusano de luz — vara S1, Hilo 
 });
 prueba('🐌 Bestiario esencial (2026-12-11): la Babosa ácida — vara D2, Escupitajo de baba (la flor del aceite, que no se prende), Piel babosa con Res. ácido, Chorro de ácido y Moco pegajoso', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Babosa ácida'), c = todos[0], d = c.datos, a = d.equipo[0];
-  igual([todos.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax, a.nombre, a.especialDe, /aceite/i.test(a.nombre), CreepCalculo.resElemental(d, 'acido'),
+  igual([todos.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax, a.nombre, a.especialDe, /aceite/i.test(a.nombre), CreepCalculo.resElemental(d, 'acido'), CreepCalculo.resElemental(d, 'toxico'),
     d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '')).join(), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length, (() => { const m = d.habilidades.find(x => x.nombre === 'Moco pegajoso'); return [m.duelo.tipoDano, /2d4 de daño tóxico/.test(m.detalle), /arcano/.test(m.detalle + m.ataqueTxt)].join(); })()],
-    [1, 'esencial,bestiario,minas,debuffer,nivel 1,bestia', '10,2,4,5,12', 50, 'Escupitajo de baba', 'Varita del aceite', false, 3, 'Chorro de ácido:Escupitajo ácido,Moco pegajoso:Extenuar', 'Frasco de baba', 0, 'tóxico,true,false']);
+    [1, 'esencial,bestiario,minas,debuffer,nivel 1,bestia', '10,2,4,5,12', 50, 'Escupitajo de baba', 'Varita del aceite', false, 3, 3, 'Chorro de ácido:Escupitajo ácido,Moco pegajoso:Extenuar', 'Frasco de baba', 0, 'tóxico,true,false']);
 });
 prueba('🍄 «Pierde No2» con `no2DifCada` (las Esporas que asfixian, 2026-12-10, dueño: «un nitro más un nitro por cada 5 puntos de diferencia»): pasa por el efecto y lo dice', () => {
   const e = Combatiente.efectoDeEjecucion({no2: 1, no2Dif: true, no2DifCada: 5});

@@ -157,6 +157,11 @@ const CreepCalculo = (() => {
         cambio = true;
       }
     }
+    // ⚡ El Temblor subterráneo guardado con 1 No2 (dueño, 2026-12-11: «si tiene flash nunca cuesta nitros»): sin No2.
+    (sc.habilidades || []).forEach(h => {
+      if(!h || !h.temblorAbajo || !(num(h.nitrosCosto) > 0)) return;
+      h.nitrosCosto = 0; if(typeof h.detalle === 'string') h.detalle = h.detalle.replace('Cuesta 1 No2 y 2 SP', 'Cuesta 2 SP'); cambio = true;
+    });
     // 🕳 «Desde abajo» → «subterráneo» (dueño, 2026-12-11: «en vez de bajo tierra le ponemos subterráneo»): las piezas guardadas con el nombre de antes.
     (sc.habilidades || []).forEach(h => {
       if(!h || !h.piezaDe || !/ desde abajo$/.test(String(h.nombre || ''))) return;

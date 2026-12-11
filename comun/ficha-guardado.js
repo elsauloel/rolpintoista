@@ -294,7 +294,7 @@ const FichaGuardado = (() => {
     const base = typeof CLASES_SKILLS !== 'undefined' ? CLASES_SKILLS.flatMap(c => c.habilidades || []).find(x => x.id === 'miscelaneas-excavar') : null;
     (S.habilidades || []).forEach(h => {
       if(!h || h.habClaseId !== 'miscelaneas-excavar') return;
-      if(base && base.temblorAbajo && (!h.temblorAbajo || h.temblorAbajo.nombre !== base.temblorAbajo.nombre || !h.temblorAbajo.flash)){ h.temblorAbajo = JSON.parse(JSON.stringify(base.temblorAbajo)); h.detalle = base.detalle; h.reglas = base.reglas; return; }   // (también la de «desde abajo», sin Flash: 2026-12-11)
+      if(base && base.temblorAbajo && (!h.temblorAbajo || h.temblorAbajo.nombre !== base.temblorAbajo.nombre || !h.temblorAbajo.flash || num(h.temblorAbajo.nitrosCosto) > 0)){ h.temblorAbajo = JSON.parse(JSON.stringify(base.temblorAbajo)); h.detalle = base.detalle; h.reglas = base.reglas; return; }   // (también la de «desde abajo», sin Flash: 2026-12-11)
       if(typeof h.detalle !== 'string' || /próximo turno/.test(h.detalle)) return;
       h.detalle = h.detalle.replace(/\s*$/, ' Una vez que salís, no podés volver a meterte hasta el inicio de tu próximo turno.');
     });

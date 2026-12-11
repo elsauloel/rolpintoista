@@ -54,7 +54,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
 <script src="combatiente.js?v=ciem1211"></script>
-<script src="creep-calculo.js?v=sub1211"></script>
+<script src="creep-calculo.js?v=sinno2_1211"></script>
 <script src="creep-botonera.js?v=piezas1211"></script>
 <script src="creep-acciones.js?v=apurar1211b"></script>
 <script src="creep-duelo.js?v=20261209buenos"></script>
@@ -76,7 +76,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=fren2"></script>
-<script src="ficha-guardado.js?v=sub1211"></script>
+<script src="ficha-guardado.js?v=sinno2_1211"></script>
 <script src="ficha-botonera.js"></script>
 <script src="ficha-resumen.js?v=20261210hongo"></script>
 <script src="ficha-sesion.js"></script>
@@ -87,7 +87,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
 <script src="transformacion.js?v=20261208murc"></script>
-<script src="ficha-acciones.js?v=sub1211"></script>
+<script src="ficha-acciones.js?v=sinno2_1211"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261209seq"></script>
 <script src="estado-preguntas.js"></script>
@@ -132,12 +132,12 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261210gusano"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261210hongo"></script>
-<script src="skills-clase.js?v=sub1211"></script>
+<script src="skills-clase.js?v=sinno2_1211"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=sub1211"></script>
-<script src="skills-creep-base.js?v=sub1211"></script>
+<script src="skills-creep-base.js?v=sinno2_1211"></script>
 <script src="creeps-esenciales.js?v=sub1211"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
@@ -10084,7 +10084,7 @@ prueba('🧩 Excavar por piezas (2026-12-11): la base mete y saca (cooldown 1 al
   const atq = CreepAcciones.ataqueDeHab(sc, g);
   igual([b.excavar, !!b.emerger, b.excavarNo2, b.excavarSp, b.cd, g.emerger && g.emerger.pdg, g.nitrosCosto, g.cd, g.spCosto, g.piezaDe, atq.mods.critBono, atq.efectos.map(e => e.nombre).join(), ((atq.critico && atq.critico.efectos) || []).map(e => e.nombre).join(),
     !!t.flash, t.temblorAbajo, t.cd, t.nitrosCosto, t.spCosto, t.piezaDe, t.duelo.objetivo, t.duelo.tira, t.duelo.contra.join(), !!t.duelo.dano, t.duelo.efectos.map(e => e.nombre).join()],
-    [true, false, 1, 1, 1, 3, 'ATAQUE', 3, 2, 'Excavar', 1, 'Rengo', 'Rengo,Lisiado', true, true, 3, 1, 2, 'Excavar', 'onda', 'fue', 'rescc,eva', false, 'Sentado']);
+    [true, false, 1, 1, 1, 3, 'ATAQUE', 3, 2, 'Excavar', 1, 'Rengo', 'Rengo,Lisiado', true, true, 3, 0, 2, 'Excavar', 'onda', 'fue', 'rescc,eva', false, 'Sentado']);
   // La tarjeta: las piezas van debajo de Excavar (aunque estén guardadas en otro orden), corridas
   const c = creepPrueba({id: 'k', nitros: 6, habilidades: [{...t, id: 't'}, {id: 'o', nombre: 'Otra', cd: 2}, {...b, id: 'b'}, {...g, id: 'g'}]});
   const html = CreepBotonera.html(c, {lupa: false}).html, pos = id => html.indexOf(`data-ejecutar="k:${id}"`);
@@ -10545,7 +10545,7 @@ prueba('🌋 Excavar de jugador con el Temblor subterráneo (2026-12-11): 1 No2 
   const [fa, j11, j13] = await Promise.all(['ficha-acciones.js', '../vtt-hexgrid/js/11-botonera-nueva.js', '../vtt-hexgrid/js/13-tokens-portal-duelo.js'].map(u => fetch(u + '?t=' + Date.now(), {cache: 'no-store'}).then(r => r.text())));
   igual([tb.costo, tb.nitrosCosto, tb.duelo.objetivo, tb.duelo.tira, tb.duelo.contra.join(), !!tb.duelo.dano, tb.duelo.efectos.map(e => e.nombre).join(), !!(h.temblorAbajo && h.temblorAbajo.duelo), /temblar el suelo/.test(h.detalle),
     /¿Qué hacés desde abajo\?/.test(fa), /_temblorAbajo && ui\.temblorSalida \? \{alLanzar/.test(fa), /ui\.recienSalido\(\)\)\{   \/\/ 🧩/.test(fa), /recienSalido: \(\) =>/.test(j11), /cfg\.alLanzar \? \{alLanzar: cfg\.alLanzar\}/.test(j11), /if\(msg\.alLanzar\)/.test(j13)],
-    ['2', 1, 'onda', 'fue', 'rescc,eva', false, 'Sentado', true, true, true, true, true, true, true, true]);
+    ['2', 0, 'onda', 'fue', 'rescc,eva', false, 'Sentado', true, true, true, true, true, true, true, true]);
 });
 prueba('🕳 Excavar, cooldown 1 al salir (2026-12-11): tal cual (sin el +1), arranca al salir atacando o no, también en modo SP; la guardada antes se pone al día', async () => {
   const h = chp('Excavar'), sc = creepPrueba();

@@ -45,6 +45,10 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
   versiones de bestia (Colmillazo = Pegar fuerte…) no aparecen sueltas en la biblioteca de habilidades: van dentro de la genérica, en «🔁 También como:»
   (cada nombre es un botón que la agrega con ese nombre), y el buscador la encuentra por cualquiera de sus nombres (`CreepEditor.catalogoHabs`,
   `comun/biblioteca.js`).
+- **Se puede inventar** (dueño, 2026-12-11: «no está mal tampoco inventar algún skill, si viene al caso de acuerdo a la particularidad de la
+  criatura»; «en general vamos a usar las mecánicas que ya existen, pero si hace falta modificarlas un poquito, el espacio de diseño sigue en
+  expansión»): la base son las habilidades del pool y las mecánicas que ya andan; si la criatura tiene algo propio que ninguna cubre (o una bestia
+  vieja del pool de referencia trae una idea que no existe), se inventa la habilidad o se estira un poco la mecánica.
 - **Al proponerla al dueño**: cada atributo con su número al lado («Constitución 6 · Fuerza 5 · …»), nunca nombres por un lado y números por otro;
   y los nombres del juego tal cual (Defensa especial, no inventar otros).
 

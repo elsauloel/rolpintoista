@@ -4163,3 +4163,7 @@ Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en
   dibuja como zona común, no como mancha de aceite). En la prueba con clics, al Blanco J1 que ya estaba adentro cuando apareció **no le salió la
   tirada de Agilidad**. Falta ver: si tira al entrar o al moverse adentro, al pasar la ronda adentro, y si la Varita del aceite original hace lo
   mismo con quien ya está adentro (si el aceite sí tira y la baba no, es por el nombre: revisar `esAceite`, vtt-hexgrid/js/50).
+
+- ⬜ **💧 Apurar con SP, ajuste (2026-12-11, P456)**: con orden de turnos, al empezar el turno de un creep con dos habilidades en espera, el cartel
+  «▶ Empieza el turno de…» deja apurar una y después la otra (−1 cada una, se van del cartel al usarlas) y cierra con «Listo»; el SP baja el doble
+  de cada una y al turno siguiente se recarga. Y una varita de un creep en modo cooldown: cobra su SP y se puede volver a usar sin espera.

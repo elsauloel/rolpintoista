@@ -4158,3 +4158,8 @@ Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en
 - [ ] Una invocación con «🕊 Vuela» vuela en el mapa (pasa por encima, no pisa trampas) y con «🔥 Débil al fuego» recibe el doble de un golpe de fuego.
 - [ ] Un bono con chance (Lisiado, Demora…) se tira en el duelo; Veneno 1 stack sale siempre; Perfora pasa la Defensa.
 - [ ] La Transformación con un bono y a distancia (el arma natural de la forma).
+
+- ⬜ **🐌 Escupitajo de baba de la Babosa ácida (2026-12-11)**: la flor de baba aparece bien (2 turnos, no es aceite: el fuego no la prende y se
+  dibuja como zona común, no como mancha de aceite). En la prueba con clics, al Blanco J1 que ya estaba adentro cuando apareció **no le salió la
+  tirada de Agilidad**. Falta ver: si tira al entrar o al moverse adentro, al pasar la ronda adentro, y si la Varita del aceite original hace lo
+  mismo con quien ya está adentro (si el aceite sí tira y la baba no, es por el nombre: revisar `esAceite`, vtt-hexgrid/js/50).

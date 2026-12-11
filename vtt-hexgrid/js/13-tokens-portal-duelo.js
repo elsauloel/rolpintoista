@@ -1987,6 +1987,7 @@ function dueloElegirAreaMapa(msg){
         creadoPor: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp(),
       });
       avisarObjetos({areas: [refArea.id]});   // 🚩 el cartel, cuando termine la cascada de esta área
+      if(msg.alLanzar){ try{ msg.alLanzar(); }catch(err){ console.error('Después de lanzar el área:', err); } }   // 🌋 el d10 del Temblor desde abajo de un personaje (js/11)
       if(ocultosArea.length) await areaLanzarOcultos({hab, casteador, h, radio, ocultos: ocultosArea, deArea: refArea.id});
     }catch(err){
       avisarObjetos();   // (no se pudo lanzar el área: que el cartel no se pierda)

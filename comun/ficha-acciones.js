@@ -876,7 +876,20 @@ const FichaAcciones = (() => {
        ui.bajoTierra() (true / false; null sin token), ui.excavar() (→ true si se metió) y ui.emerger(seguir) (vtt-hexgrid/js/11 y 46). */
     const abajo = it.excavar && it.emerger && ui.bajoTierra ? ui.bajoTierra() : undefined;
     if(abajo === null){ ui.toast(`${it.nombre}: tu personaje no tiene token en este mapa`); return; }
-    if(abajo === false){
+    // 🧩 Recién salido (dueño, 2026-12-11): salió con ⬆ Salir y no se movió (misma casilla y ronda): el botón da el golpe con su bono, sin volver a meterse.
+    const recien = abajo === false && !!(ui.recienSalido && ui.recienSalido());
+    // 🌋 Desde abajo, el Temblor (dueño, 2026-12-11: «a los jugadores con excavar… con el temblor y todo»): se elige entre salir golpeando y el temblor;
+    // el temblor sigue el camino de una habilidad común (una onda de Fuerza, Sentado sin daño) y, al lanzarse, el d10 del mapa (ui.temblorSalida).
+    if(abajo === true && it.temblorAbajo && it.temblorAbajo.duelo){
+      const tb = it.temblorAbajo, spG = FichaHabilidades.parseCostoSp(it.costo);
+      const que = await (ui.elegir || ((t, op) => Confirmar.elegir(t, op)))('¿Qué hacés desde abajo?', {titulo: it.nombre, icono: '🕳', no: 'Cancelar', opciones: [
+        {valor: 'golpe', texto: '🗡 Salir apuñalando', detalle: `${fmt(num(spG))} SP y lo de un ataque: +3 PdG y Crítico frecuente +1, deja Rengo`},
+        {valor: 'temblor', texto: `🌋 ${tb.nombre || 'Temblor desde abajo'}`, detalle: `${fmt(num(tb.nitrosCosto))} No2 y ${fmt(num(tb.costo))} SP: Sentado a los pegados, sin daño; d10 de 1 a 4, salís`}]});
+      if(!que) return;
+      if(que === 'temblor') it = {...it, nombre: `${it.nombre}: ${tb.nombre || 'Temblor desde abajo'}`, detalle: tb.detalle || it.detalle, costo: String(tb.costo), nitrosCosto: num(tb.nitrosCosto),
+        tiradaStat: 'fue', duelo: JSON.parse(JSON.stringify(tb.duelo)), excavar: false, emerger: null, temblorAbajo: null, _temblorAbajo: true};
+    }
+    if(abajo === false && !recien){
       // Meterse (dueño, 2026-10-28): 1 No2 y 1 SP (`excavarNo2`, `excavarSp`); salir atacando, lo de la habilidad (2 SP y los No2 del ataque).
       const costoE = Math.max(0, Math.round(num(it.excavarNo2 !== undefined ? it.excavarNo2 : 1)));
       const spE = Math.max(0, Math.round(num(it.excavarSp)));
@@ -1575,6 +1588,14 @@ const FichaAcciones = (() => {
     if(it.dashMapa && ui.dash){ ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); ui.dash(it, arma); return; }
     const aArma = ataqueDeHabArma(S, it, arma, xSp, xNitros, ui);
     // 🕳 Excavar desde abajo (2026-10-28): primero sale en su casilla (el mapa), con +`emerger.pdg` a la Probabilidad de Golpe, y recién ahí elige a quién.
+    if(aArma && it.emerger && ui.recienSalido && ui.bajoTierra && ui.bajoTierra() === false && ui.recienSalido()){   // 🧩 recién salido: el golpe, ya afuera
+      const bono = Math.round(num(it.emerger.pdg));
+      if(bono && aArma.mods) aArma.mods.pdg = num(aArma.mods.pdg) + bono;
+      ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || '');
+      if(ui.usarSalida) ui.usarSalida();
+      ui.elegirObjetivo({yo: ui.yo(), ataque: aArma, suelto: () => tirarPrimeraDeHab(S, it, ui)});
+      return;
+    }
     if(aArma && it.emerger && ui.emerger && ui.bajoTierra && ui.bajoTierra() === true){
       const bono = Math.round(num(it.emerger.pdg));
       if(bono && aArma.mods) aArma.mods.pdg = num(aArma.mods.pdg) + bono;
@@ -1606,7 +1627,8 @@ const FichaAcciones = (() => {
   function lanzarDirigida(S, it, arma, xSp, xNitros, ui){
     const hDuelo = ui.dueloDisponible() ? habDueloDatos(S, it, xSp, xNitros, arma) : null;   // habilidad dirigida (duelo): se anuncia sin tirada y la contienda va en el cuadro
     if(hDuelo) ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); else anunciarHabilidad(S, it, ui);
-    if(hDuelo) ui.elegirObjetivo({yo: ui.yo(), ataque: {tipo: 'habilidad', hab: hDuelo, alcance: hDuelo.alcance}, suelto: () => tirarPrimeraDeHab(S, it, ui)});
+    if(hDuelo) ui.elegirObjetivo({yo: ui.yo(), ataque: {tipo: 'habilidad', hab: hDuelo, alcance: hDuelo.alcance}, suelto: () => tirarPrimeraDeHab(S, it, ui),
+      ...(it._temblorAbajo && ui.temblorSalida ? {alLanzar: () => ui.temblorSalida()} : {})});   // 🌋 el d10 del Temblor desde abajo, al lanzarse la onda
     else tirarPrimeraDeHab(S, it, ui);
   }
 

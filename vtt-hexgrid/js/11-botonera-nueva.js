@@ -117,8 +117,8 @@ function abrirBotoneraPrincipal(){
    FichaDuelo, FichaLupa); solo el Editar del Ver le pide el editor a la ficha, que se carga escondida recién ahí (bnAlMarco).
    Las piezas se cargan recién al usarla: con el interruptor apagado no cambia nada. */
 const BN_CLAVE = 'botonera-nueva-prueba';
-const BN_PIEZAS = ['../comun/tiradas-propias.js?v=20261009a', '../comun/ficha-stats.js?v=20261020b', '../comun/ficha-equipo.js?v=20261202encant3', '../comun/ficha-botin.js?v=20261120min1', '../comun/generador-tiendas.js?v=20261204robo', '../comun/filtro-catalogo.js?v=20261111r33', '../comun/ficha-tienda.js?v=20261208anillos', '../comun/ficha-mantenimiento.js?v=20261209seq', '../comun/ficha-calculo.js?v=20261210hongo', '../comun/ficha-combate.js?v=20261207trf1', '../comun/skills-clase.js?v=excav1211b', '../comun/ficha-habilidades.js?v=fren2',
-  '../comun/catalogo.js?v=20261209buenos', '../comun/items-subidos.js?v=20261203director', '../comun/ficha-guardado.js?v=excav1211b', '../comun/ficha-sesion.js?v=20261201q', '../comun/ficha-botonera.js?v=fren2', '../comun/ficha-resumen.js?v=20261210hongo', '../comun/inv-calculo.js?v=20261208anillos', '../comun/inv-botonera.js?v=20261127unico2', '../comun/inv-acciones.js?v=20261129ataqhab', '../comun/inv-duelo.js?v=20261202contra2', '../comun/transformacion.js?v=20261208u', '../comun/ficha-acciones.js?v=20261209seq', '../comun/inv-habilidades.js?v=20261208s', '../comun/inv-lupa.js?v=20261207ver1',
+const BN_PIEZAS = ['../comun/tiradas-propias.js?v=20261009a', '../comun/ficha-stats.js?v=20261020b', '../comun/ficha-equipo.js?v=20261202encant3', '../comun/ficha-botin.js?v=20261120min1', '../comun/generador-tiendas.js?v=20261204robo', '../comun/filtro-catalogo.js?v=20261111r33', '../comun/ficha-tienda.js?v=20261208anillos', '../comun/ficha-mantenimiento.js?v=20261209seq', '../comun/ficha-calculo.js?v=20261210hongo', '../comun/ficha-combate.js?v=20261207trf1', '../comun/skills-clase.js?v=temblorj1211', '../comun/ficha-habilidades.js?v=fren2',
+  '../comun/catalogo.js?v=20261209buenos', '../comun/items-subidos.js?v=20261203director', '../comun/ficha-guardado.js?v=temblorj1211', '../comun/ficha-sesion.js?v=20261201q', '../comun/ficha-botonera.js?v=fren2', '../comun/ficha-resumen.js?v=20261210hongo', '../comun/inv-calculo.js?v=20261208anillos', '../comun/inv-botonera.js?v=20261127unico2', '../comun/inv-acciones.js?v=20261129ataqhab', '../comun/inv-duelo.js?v=20261202contra2', '../comun/transformacion.js?v=20261208u', '../comun/ficha-acciones.js?v=temblorj1211', '../comun/inv-habilidades.js?v=20261208s', '../comun/inv-lupa.js?v=20261207ver1',
   '../comun/confirmar-turno.js?v=20261011a', '../comun/ficha-duelo.js?v=20261129ataqhab', '../comun/lupa.js?v=20261122prisa5', '../comun/ficha-lupa.js?v=20261130clase5'];
 const BN_FUENTES = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&display=swap';
 /* El panel del costado es angosto (2026-10-02, pedido del dueño: "la botonera nueva se ve muy mal… cada bloque debe estar ubicado debajo del
@@ -839,7 +839,7 @@ function bnElegirObjetivo(cfg, flechaId){
   bn.objetivoFijo = null;
   dueloElegirObjetivoMapa({yo: cfg.yo, ataque: fl ? {...atq, flecha: fl} : atq, objetivoFijo, conSuelto: !!cfg.suelto, alSuelto: () => { reabrir(); if(cfg.suelto) cfg.suelto(); },
     alCancelar: () => { bnDevolverSiCancelo(cfg); if(em && typeof acPreguntarVolverAbajo === 'function') acPreguntarVolverAbajo(em); }, alSoloSalto: () => reabrir(),   // 🦘 saltó y no atacó (js/105)
-    ...(fl ? {alDisparar: () => bnDispararFlecha(fl.id, arma)} : {})});
+    ...(fl ? {alDisparar: () => bnDispararFlecha(fl.id, arma)} : {}), ...(cfg.alLanzar ? {alLanzar: cfg.alLanzar} : {})});
 }
 /* ↩ Se canceló la elección del objetivo de una habilidad ya cobrada (2026-11-04, el Arma elemental: «cobra antes de elegir a quién y al cancelar no
    devuelve»): se le devuelve lo que pagó (lo anotado en Duelo.pagoHab), con el aviso. El nombre se compara sin la variante («Arma elemental: Arma ígnea»). */
@@ -920,6 +920,10 @@ function bnHabUi(){
       if(ok) mesaLinea(`🕳 ${nombreDe(tk[1])} se mete bajo tierra`, 'recordatorio');
       return ok;
     },
+    // 🧩 recién salido con ⬆ Salir (el golpe con su bono) y 🌋 el d10 del Temblor desde abajo (js/46, 2026-12-11)
+    recienSalido: () => { const tk = bnTokenDelPj(); return !!(tk && bajoTierraRecienSalido(tk[0])); },
+    usarSalida: () => { const tk = bnTokenDelPj(); if(tk) bajoTierraUsarSalida(tk[0]); },
+    temblorSalida: () => { const tk = bnTokenDelPj(); if(tk) temblorAbajoSalida(tk[0], nombreDe(tk[1])); },
     emerger: seguir => {
       const tk = bnTokenDelPj(), fichaId = bn.fichaId;
       if(!tk){ seguir(); return; }

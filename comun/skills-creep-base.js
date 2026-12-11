@@ -1032,9 +1032,9 @@
     {critBono: 1}, 'sale (o recién salió) y le pega a un rival pegado con +3 PdG y Crítico frecuente +1, sin Parry; Rengo (crítico: Rengo 2 y Lisiado 1)', 2,
     [{nombre: 'Rengo', turnos: 1}], {critico: {efectos: [{nombre: 'Rengo', turnos: 2}, {nombre: 'Lisiado', turnos: 1}]}}), emerger: {pdg: 3}, cdExacto: true, piezaDe: 'Excavar',
     reglas: 'Solo al salir del pozo: si después de salir se mueve, lo pierde.\nEl golpe se puede esquivar pero no parrear.\nSi pega, Rengo 1 turno (con un golpe crítico, Rengo 2 turnos y Lisiado 1).'});
-  H('Temblor desde abajo', 'DAK', 'hd', 'mt', 3, {detalle: '⚡ Flash. Pieza de Excavar. Desde abajo de la tierra sacude el suelo: su Fuerza contra cada rival pegado al montículo; al que no se salva lo deja Sentado, sin daño. Después tira un d10: con 1 a 4 el temblor lo saca del pozo (sin el bono del golpe). Cuesta 2 SP, o cooldown 3.',
-    no2: 0, spCosto: 2, flash: true, auditada: true, cdExacto: true, piezaDe: 'Excavar', temblorAbajo: true,
-    ataqueTxt: 'Flash, desde abajo: onda alrededor; su Fuerza contra la Res.CC o la Evasión de cada rival pegado; Sentado, sin daño; d10: con 1 a 4 sale',
+  H('Temblor desde abajo', 'DAK', 'hd', 'mt', 3, {detalle: 'Pieza de Excavar. Desde abajo de la tierra sacude el suelo: su Fuerza contra cada rival pegado al montículo; al que no se salva lo deja Sentado, sin daño. Después tira un d10: con 1 a 4 el temblor lo saca del pozo (sin el bono del golpe). Cuesta 1 No2 y 2 SP, o cooldown 3.',
+    no2: 1, spCosto: 2, auditada: true, cdExacto: true, piezaDe: 'Excavar', temblorAbajo: true,   // (dueño, 2026-12-11: «cuesta un nitro ejecutarlo»: sin Flash, que no cobra No2)
+    ataqueTxt: 'Desde abajo: onda alrededor; su Fuerza contra la Res.CC o la Evasión de cada rival pegado; Sentado, sin daño; d10: con 1 a 4 sale',
     reglas: 'Solo desde abajo de la tierra.\nCada rival elige cómo defenderse: con su Resistencia al control (si gana, no le pasa nada) o con su Evasión (si gana, se aleja con el dodge roll).\nSi el temblor lo saca, arranca el cooldown 1 de Excavar y sigue su turno normal, pero sin el bono del Golpe desde abajo.',
     duelo: {objetivo: 'onda', radio: 1, tira: 'fue', contra: ['rescc', 'eva'], dodgeConEva: true, dano: false, efectos: [{nombre: 'Sentado', detalle: 'El temblor lo tira al piso: queda Sentado.'}]}});
   H('Trepar', 'M', 'bp', 'e', 2, tA('Sube por una pared o un árbol sin costo extra (a mano).', 1));

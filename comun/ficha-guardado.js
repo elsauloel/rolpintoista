@@ -288,9 +288,14 @@ const FichaGuardado = (() => {
   }
   // 🕳 Excavar de jugador (dueño, 2026-12-11: «pone en la descripción de excavar de los jugadores que una vez que sale no puede volver a meterse
   // hasta el inicio de su próximo turno»): la copia de antes suma la frase (a mano: los jugadores no tienen cooldown).
+  // 🌋 (dueño, 2026-12-11: «a los jugadores con excavar le vamos a dejar la misma habilidad, pero para jugadores con el temblor y todo»): la copia de
+  // antes toma del pool el Temblor desde abajo (`temblorAbajo`), la descripción y las reglas nuevas.
   function migrarExcavarJugador(S){
+    const base = typeof CLASES_SKILLS !== 'undefined' ? CLASES_SKILLS.flatMap(c => c.habilidades || []).find(x => x.id === 'miscelaneas-excavar') : null;
     (S.habilidades || []).forEach(h => {
-      if(!h || h.habClaseId !== 'miscelaneas-excavar' || typeof h.detalle !== 'string' || /próximo turno/.test(h.detalle)) return;
+      if(!h || h.habClaseId !== 'miscelaneas-excavar') return;
+      if(base && base.temblorAbajo && !h.temblorAbajo){ h.temblorAbajo = JSON.parse(JSON.stringify(base.temblorAbajo)); h.detalle = base.detalle; h.reglas = base.reglas; return; }
+      if(typeof h.detalle !== 'string' || /próximo turno/.test(h.detalle)) return;
       h.detalle = h.detalle.replace(/\s*$/, ' Una vez que salís, no podés volver a meterte hasta el inicio de tu próximo turno.');
     });
   }

@@ -568,7 +568,8 @@ const CreepCalculo = (() => {
   // Nitros de una habilidad: un número, o "ATAQUE" = lo que le cuesta un
   // ataque con su arma (Tipo ÷ 2 el primero del turno) y cuenta como ese ataque.
   function habAtaque(h){ return String((h && h.nitrosCosto) ?? "").trim().toUpperCase() === "ATAQUE"; }
-  function costoNitrosHab(sc, h){ const c = Combatiente.costoNitrosHab(h, () => costoAtaque(sc), IT2_CREEP.nitrosHabilidad); return habAtaque(h) ? c : Combatiente.conExtenuado(sc.estados, c); }   // + Extenuado   // comun/combatiente.js
+  function costoNitrosHab(sc, h){ if(Combatiente.esFlash(h)) return 0;   // ⚡ un Flash nunca cuesta No2 (P136; dueño, 2026-12-11: «si tiene flash nunca cuesta nitros, por regla general»)
+    const c = Combatiente.costoNitrosHab(h, () => costoAtaque(sc), IT2_CREEP.nitrosHabilidad); return habAtaque(h) ? c : Combatiente.conExtenuado(sc.estados, c); }   // + Extenuado   // comun/combatiente.js
   /* La descripción de las habilidades del catálogo termina con un aviso para el GM: "⚙ Automatizado: … ✋ A mano: …".
      Eso es cosa de la herramienta (se ve en Ver y en la tarjeta), no de la mesa: a la Mesa, que lee todo el mundo,
      va solo lo que hace la habilidad (la descripción más lo que se resuelve a mano, que también es lo que hace). */

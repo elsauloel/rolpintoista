@@ -33,13 +33,15 @@ const CreepDuelo = (() => {
     if(motivo && !/No2/.test(motivo)){ ui.toast(`${sc.nombre}: ${h.nombre || 'Habilidad'} no se puede usar — ${motivo}`); return null; }   // (un Flash no gasta No2)
     const sp = C().modoSP(sc);
     if(sp && C().spActual(sc) < C().costoSpHab(sc, h)){ ui.toast(`${sc.nombre}: no le alcanza el SP para ${h.nombre || 'el Flash'} (cuesta ${fmt(C().costoSpHab(sc, h))}, tiene ${fmt(C().spActual(sc))})`); return null; }
-    const p = await ConfirmarTurno.flash(`⚡ ${h.nombre || 'Flash'}`, costoFlashDe(sc, h), {quien: sc.nombre, ident: {nombre: sc.nombre, ref: sc.id}});
+    // ⚡ Con cooldown, en turno ajeno además paga su SP (dueño, 2026-12-11): `spAjeno` (en su turno, sin SP).
+    const p = await ConfirmarTurno.flash(`⚡ ${h.nombre || 'Flash'}`, costoFlashDe(sc, h), {quien: sc.nombre, ident: {nombre: sc.nombre, ref: sc.id}, ...(sp ? {} : {spAjeno: C().costoSpHab(sc, h)})});
     if(!p) return null;
+    if(!sp && num(p.sp) > C().spActual(sc) && !(await (typeof Confirmar !== 'undefined' ? Confirmar.preguntar(`${sc.nombre} tiene ${fmt(C().spActual(sc))} de SP y el ⚡ Flash en turno ajeno cuesta ${fmt(num(p.sp))}. ¿Usarlo igual? (queda en 0)`, {titulo: 'No le alcanza el SP', icono: '💧', si: 'Usarlo igual', no: 'No'}) : Promise.resolve(true)))) return null;
     return ui.cambiar(ref, c => {
       const hh = (c.habilidades || []).find(x => x.id === habId);
       if(p.hp > 0 && num(c.hp) <= p.hp) return {error: `${c.nombre}: no le alcanza la vida para ${h.nombre} (${fmt(p.hp)} HP)`};
       if(sp){ if(C().spActual(c) < num(p.sp)) return {error: `${c.nombre}: no le alcanza el SP para ${h.nombre} (cuesta ${fmt(num(p.sp))})`}; c.sp = Math.max(0, C().spActual(c) - num(p.sp)); }
-      else if(hh) hh.cdActual = p.cd;
+      else{ if(hh) hh.cdActual = p.cd; if(num(p.sp) > 0) c.sp = Math.max(0, C().spActual(c) - num(p.sp)); }   // ⚡ y su SP, en turno ajeno (2026-12-11)
       if(p.hp > 0) c.hp = Math.max(0, num(c.hp) - p.hp);   // 🩸 no baja de 0 (P292)
       return p;
     });

@@ -503,9 +503,10 @@ const CreepAcciones = (() => {
   // 💧 Pagan con SP: todo en modo SP y, en modo cooldown, las varitas (dueño, 2026-12-11: «que las varitas que cuestan SP no tengan cooldown, que se
   // paguen con SP»; `deItem` = la habilidad de un arma especial, habDeEspecialCreep).
   const pagaConSp = (sc, h) => C().modoSP(sc) || !!(h && h.deItem);
-  async function confirmarSP(sc, h){
-    if(!pagaConSp(sc, h)) return true;
-    const cuesta = C().costoSpHab(sc, h), tiene = C().spActual(sc);
+  // ⚡ `flashAjeno` (dueño, 2026-12-11): un Flash en turno ajeno también paga su SP con cooldown (y con SP, el doble).
+  async function confirmarSP(sc, h, flashAjeno){
+    if(!pagaConSp(sc, h) && !flashAjeno) return true;
+    const cuesta = C().costoSpHab(sc, h) * (flashAjeno && pagaConSp(sc, h) ? 2 : 1), tiene = C().spActual(sc);
     if(tiene >= cuesta) return true;
     const t = `${sc.nombre} tiene ${fmt(tiene)} de SP y ${h.nombre || 'la habilidad'} cuesta ${fmt(cuesta)}. ¿Usarla igual? (queda en 0)`;
     return typeof Confirmar !== 'undefined' ? Confirmar.preguntar(t, {titulo: 'No le alcanza el SP', icono: '💧', si: 'Usarla igual', no: 'No'}) : confirm(t);
@@ -518,7 +519,7 @@ const CreepAcciones = (() => {
     const bloqueo = C().bloqueoHab(sc, h);
     if(bloqueo) return {error: `${sc.nombre}: ${h.nombre || 'Habilidad'} no se puede usar — ${bloqueo}`};
     // Se cobra lo que la habilidad tenga cargado (P133): No2, cooldown y vida; y la cura del sistema anterior, si la trae.
-    const costo = C().costoNitrosHab(sc, h), costoHp = num(h.hpCosto);
+    const costo = Combatiente.esFlash(h) ? 0 : C().costoNitrosHab(sc, h), costoHp = num(h.hpCosto);   // ⚡ un Flash nunca cuesta No2 (P136; dueño, 2026-12-11)
     sc.nitros = num(sc.nitros) - costo;
     Combatiente.aplicarTormenta(sc, sc.estados, costo, {motivo: `usar ${h.nombre || 'una habilidad'}`});
     // 💧 En modo SP (2026-10-20): paga su SP y no queda en cooldown. Sin SP suficiente, la pantalla ya preguntó (confirmarSP): queda en 0.
@@ -526,7 +527,11 @@ const CreepAcciones = (() => {
     const veces = o.doble ? 2 : 1, ex = o.extra || {};   // `o.extra` (2026-10-24, el largo del Muro de fuego): {sp, no2, cd} de más
     if(num(ex.no2) > 0) sc.nitros = num(sc.nitros) - num(ex.no2);
     if(pagaConSp(sc, h)){ costoSp = C().costoSpHab(sc, h) * veces + Math.max(0, num(ex.sp)); sc.sp = Math.max(0, C().spActual(sc) - costoSp); }
-    else h.cdActual = (o.doble ? Combatiente.cdFlash(num(h.cd), false) : num(h.cd)) + Math.max(0, num(ex.cd));   // ⏳ en turno ajeno, un 50 % más (mínimo +1; 2026-11-03)
+    else{
+      h.cdActual = (o.doble ? Combatiente.cdFlash(num(h.cd), false) : num(h.cd)) + Math.max(0, num(ex.cd));   // ⏳ en turno ajeno, un 50 % más (mínimo +1; 2026-11-03)
+      // ⚡ Y paga su SP (dueño, 2026-12-11: «el aumento del cooldown es el mismo, pero además se paga el SP… cuando la jugás con flash, se paga el costo en SP»).
+      if(o.doble){ costoSp = C().costoSpHab(sc, h); sc.sp = Math.max(0, C().spActual(sc) - costoSp); }
+    }
     const malditoDano = malditoCreep(sc, h);   // 🩸 Maldito: su cooldown en vida (2026-10-18)
     if(C().habAtaque(h)) sc.ataquesTurno = num(sc.ataquesTurno) + 1;  // cuenta como su ataque
     if(costoHp > 0) sc.hp = Math.max(0, num(sc.hp) - costoHp);   // 🩸 no baja de 0 (P292)

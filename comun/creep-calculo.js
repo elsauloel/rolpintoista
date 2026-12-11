@@ -567,8 +567,10 @@ const CreepCalculo = (() => {
   }
   function costoHabTxt(sc, h){
     const n = costoNitrosHab(sc, h), sp = modoSP(sc) ? `${fmt(costoSpHab(sc, h))} SP · ` : '';   // 💧 en modo SP, también su SP
-    if(habAtaque(h)) return `${sp}${fmt(n)} No2 (como un ataque)`;
-    return n ? `${sp}${fmt(n)} No2` : sp ? sp.replace(/ · $/, '') : "sin costo";
+    // 💧 En modo cooldown, su SP es lo que cuesta apurarla (dueño, 2026-12-11: «hay que ponerle el costo de SP también en modo cooldown»).
+    const ap = !modoSP(sc) && num(h && h.cd) > 0 && num(costoSpHab(sc, h)) > 0 ? ` · apurar ${fmt(costoSpHab(sc, h))} SP` : '';
+    if(habAtaque(h)) return `${sp}${fmt(n)} No2 (como un ataque)${ap}`;
+    return (n ? `${sp}${fmt(n)} No2` : sp ? sp.replace(/ · $/, '') : "sin costo") + ap;
   }
   // Parry y Bloqueo de un creep (2026-09-24, pedido del dueño; igual que en la ficha): el Parry cuesta 1 No2 (2026-09-26; antes el Peso de su arma);
   // el Bloqueo suma su Bloqueo + el Peso del arma y ESA SUMA es el dado.

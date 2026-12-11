@@ -4676,6 +4676,7 @@ Ef.Esp y resistencias. Opciones propuestas (Claude recomienda la A):
   (2) al empezar el turno se pueden apurar **todas** las habilidades en espera que quiera, **−1 cada una, una sola vez por turno** (la marca
   `apuroClave` pasó a cada habilidad; el cartel deja elegir una tras otra y cierra con «Listo»); (3) las **varitas** (armas especiales) de un creep
   en modo cooldown se pagan con **SP**, sin espera (`pagaConSp` en comun/creep-acciones.js; `ESPERA_POR_SP` queda sin uso).
+- ✅ **Costo, corregido (dueño, 2026-12-11)**: «todas las habilidades de script tienen un costo en cooldown y SP, y el costo de SP es el costo de aceleración… en modo cooldown cuesta tanto SP acelerarlo y cooldown tanto»: apurar cuesta **el mismo SP** de la habilidad (ya no el doble; `CreepAcciones.costoApurar`), y en modo cooldown la tarjeta lo muestra («· apurar N SP», `CreepCalculo.costoHabTxt`). Los costos de cada habilidad no cambian.
 
 ## P457 · ¿Un creep con arma natural puede hacer Parry? (2026-12-10) ✅
 - ✅ **Dueño, 2026-12-10**: «si se puede o no va a terminar siendo muy circunstancial, así que hay que dejarlo habilitado y que el GM decida en cada caso

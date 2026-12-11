@@ -350,10 +350,14 @@ function dibujarTuneles(z){
     if(t && t.oculto && !soyGM) return;   // un token oculto no delata su túnel
     // Las vecinas del recorrido que se tocan (una casilla de distancia); la siguiente, recién cuando ya apareció (la zanja crece de a una).
     const pegada = (a, b) => a && b && distanciaHex(a, b) === 1;
+    // 🕳 Que la estela llegue al montículo (dueño, 2026-12-11: «los 8 casilleros tienen que ser toda una línea de tierra que terminan en contacto con
+    // el montículo»): la última casilla sigue hasta la del token (si está pegada) y la del token lleva su medio tramo, debajo del montículo.
+    const fin = v.celdas.length ? v.celdas[v.celdas.length - 1] : null;
+    const casaTok = t && fin && fin.seVa === null && ahora >= fin.aparece && pegada(fin, t) ? {col: t.col, fila: t.fila} : null;
     v.celdas.forEach((c, i) => {
       if(ahora < c.aparece){ anima = true; return; }
       const ant = pegada(v.celdas[i - 1], c) ? v.celdas[i - 1] : null;
-      const sig = pegada(c, v.celdas[i + 1]) && ahora >= v.celdas[i + 1].aparece ? v.celdas[i + 1] : null;
+      const sig = i === v.celdas.length - 1 && casaTok ? casaTok : pegada(c, v.celdas[i + 1]) && ahora >= v.celdas[i + 1].aparece ? v.celdas[i + 1] : null;
       if(nieblaAplica() && !nieblaVista.has(nbPack(c.col, c.fila))) return;   // en la niebla no se ve
       let alfa = Math.min(1, (ahora - c.aparece) / 280);
       if(alfa < 1) anima = true;
@@ -363,6 +367,7 @@ function dibujarTuneles(z){
       }
       if(alfa > 0) tramos.push([c, ant, sig, r, alfa]);
     });
+    if(casaTok && !(nieblaAplica() && !nieblaVista.has(nbPack(casaTok.col, casaTok.fila)))) tramos.push([casaTok, fin, null, r, 1]);
   });
   ['borde', 'tierra', 'detalle'].forEach(f => tramos.forEach(x => tunelTramo(...x, f)));
   return anima;

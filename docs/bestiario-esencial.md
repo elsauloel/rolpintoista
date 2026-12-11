@@ -69,7 +69,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
 | 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | ✅ 14 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas, Duende ladrón) | 6 |
-| 2 | 🕳 Cuevas | 📝 abanico propuesto y revisión de los 7 viejos (2026-12-10) | Escorpión de cavernas, Luciérnaga de gas, Hongo de galería, Cangrejo de cueva, Golem de chatarra, Murciélago vampiro, Ciempiés gigante, Gusano de luz, Babosa ácida | ✅ esas nueve |
+| 2 | 🕳 Cuevas | 📝 abanico propuesto y revisión de los 7 viejos (2026-12-10) | Escorpión de cavernas, Luciérnaga de gas, Hongo de galería, Cangrejo de cueva, Golem de chatarra, Murciélago vampiro, Ciempiés gigante, Gusano de luz, Babosa ácida, Ajolote de las grietas | ✅ las diez |
 | 3 | ⛰ Montañas | — | — | — |
 | 4 | 🏛 Templos y ruinas | — | — | — |
 | 5 | ⚰ Cementerios y criptas | — | — | — |
@@ -122,7 +122,7 @@ no van al bestiario, quedan como están.
 | Support | ✨ Gusano de luz ✅ | larva de bicho | vara S1: Hilo de luz (Varita arcana), Cuerpo luminoso (ilumina), Resplandor (Destello revelador) y Brillo que anima (Arenga), Débil al fuego (✅ 2026-12-11) |
 | Debuffer | 🍄 Hongo de galería ♻ | hongo (planta) | esporas en la cara que bajan la puntería; moho pegajoso que deja rengos (otro hongo: si no convence, se cambia) |
 | Debuffer | 🐌 Babosa ácida ✅ | molusco | vara D2: Escupitajo de baba (la flor resbalosa de la Varita del aceite, que no se prende fuego), Piel babosa (Res. ácido +3 y Res. tóxico +3), Chorro de ácido (Escupitajo ácido) y Moco pegajoso (Extenuar, con daño tóxico) (✅ 2026-12-11) |
-| Debuffer | 🦎 Ajolote ciego ✦ | anfibio | escupe una baba que ciega; se regenera |
+| Debuffer | 🦎 Ajolote de las grietas ✅ (en lugar del Ajolote ciego: «cegar como identidad me parece poco atractivo») | anfibio | vara D4 con más Destreza (rango): Agua turbia (Varita de niebla), Regeneración, Parásito (Sanguijuela) y Mal de las grietas (Maldición debilitante) (✅ 2026-12-11) |
 
 Ideas que quedan anotadas por si van: la **oscuridad** de la cueva (poca vista sin luz), y que el Gusano de luz y la Luciérnaga de gas iluminen.
 

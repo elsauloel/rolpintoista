@@ -1170,6 +1170,18 @@
     trofeo: {nombre: 'Frasco de baba'},
     estrategia: 'Debuffer. Se queda atrás: llena el piso de baba para que los rivales se caigan, les come la armadura con ácido y los cansa con moco. Su punto débil: es muy lenta y casi no esquiva.'});
 
+  // 🦎 Ajolote de las grietas (2026-12-11, dueño: «me gusta el ajolote de las grietas… que arroje un parásito que sea igual que la sanguijuela… algo que
+  // haga daño… le quitaría un punto en constitución y uno en especial para que tenga más destreza, es decir, rango»): debuffer de las cuevas (en
+  // lugar del Ajolote ciego: «cegar como identidad me parece poco atractivo»). La vara: el D4 (33 puntos). Se cura solo (Regeneración) mientras le
+  // prende el Parásito (Sanguijuela) y lo maldice (Mal de las grietas = Maldición debilitante). La Varita de niebla → el Agua turbia.
+  bestia({linea: 'B-CUE-D4', zona: 'minas', nombre: 'Ajolote de las grietas', rol: 'debuffer', rolTxt: 'debuffer', nivel: 1, atrib: [9, 2, 5, 6, 11],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Agua turbia', especialDe: 'Varita de niebla', peso: 1,
+      detalle: 'Enturbia el agua: una nube de diámetro 3 dentro de su Rango por 3 turnos; a quien está adentro no se lo ve ni se lo puede elegir de objetivo desde afuera (salvo a los Marcados). ⚙ Automatizado. Con SP.'},
+    armadura: {nombre: 'Piel viscosa', mods: [{stat: 'def', val: 1}, {stat: 'armadmg', val: 2}], detalle: 'Defensa +1 · Defensa especial +2.'},
+    pasivas: ['Regeneración'], habilidades: [['Parásito', 'Sanguijuela'], ['Mal de las grietas', 'Maldición debilitante']],
+    trofeo: {nombre: 'Branquia de ajolote'},
+    estrategia: 'Debuffer. Se esconde en el agua turbia, le prende el parásito al rival y lo maldice: mientras el otro se debilita, él se cura todos los turnos. Su punto débil: esquiva poco y casi no pega cuerpo a cuerpo.'});
+
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;
 })();

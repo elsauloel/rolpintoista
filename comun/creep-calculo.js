@@ -182,10 +182,18 @@ const CreepCalculo = (() => {
         h.sintesis = ver; cambio = true;
         const receta = (window.HABILIDADES_CREEP_BASE.find(e => e.nombre === h.nombre) || {}).datos;
         if(receta && receta.sp && [].concat(s0.antes).some(p => String(h.detalle || '').startsWith(p))){
-          const ad = window.CreepsBaseUtil.armarDetalle(receta.sp, nivel, num(h.cd) || num(receta.cd), !!h.cdArranca);
+          // (2026-12-11) El texto de la receta lleva el cooldown «de base»: se le suma el +1 de siempre (cdTxtMas), como al armarla (armarHab).
+          const U = window.CreepsBaseUtil, mas = receta.sp.cdExacto || !U.cdTxtMas ? (t => t) : U.cdTxtMas;
+          const spTxt = {...receta.sp, detalle: mas(receta.sp.detalle), ...(receta.sp.ataqueTxt !== undefined ? {ataqueTxt: mas(receta.sp.ataqueTxt)} : {}), ...(receta.sp.reglas !== undefined ? {reglas: mas(receta.sp.reglas)} : {})};
+          const ad = U.armarDetalle(spTxt, nivel, num(h.cd) || num(receta.cd), !!h.cdArranca);
           h.detalle = ad.descripcion;
-          h.reglas = [...(receta.sp.reglas ? [String(receta.sp.reglas)] : []), ...ad.tecnico].join('\n');
+          h.reglas = [...(spTxt.reglas ? [String(spTxt.reglas)] : []), ...ad.tecnico].join('\n');
         }
+      }
+      // 🔧 (2026-12-11) Las copias que ya se pusieron al día con el cooldown de base en el texto («o cooldown 3» con cooldown 4): el texto dice el de verdad.
+      if(s0 && num(h.cd) > 0 && typeof h.detalle === 'string'){
+        const m = h.detalle.match(/o cooldown (\d+)\.$/);
+        if(m && num(m[1]) === num(h.cd) - 1){ h.detalle = h.detalle.replace(/o cooldown \d+\.$/, `o cooldown ${num(h.cd)}.`); cambio = true; }
       }
     });
     return cambio;

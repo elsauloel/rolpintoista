@@ -160,12 +160,12 @@
   // Perfora 2; si pega, Veneno 3 stacks (1 de daño por stack al empezar cada turno, y baja uno: 3 + 2 + 1). Humanoide y bestia, como el Sangrado.
   // Costo de Claude: el ataque y 2 SP, o cooldown 3. (El viejo Golpe envenenado, a mano, queda como estaba.)
   const VN = [{nombre: 'Veneno', stacks: 3, detalle: 'Veneno 3: al empezar cada uno de sus turnos, 1 de daño por stack, y baja un stack (3 + 2 + 1).'}];
-  H('Hoja envenenada', 'DX', 'hd', 'me', 3, aA('Una hoja untada en veneno: un ataque con su arma con Perfora 2; si pega, deja Veneno 3. Cuesta lo de un ataque y 2 SP, o cooldown 4.',
+  H('Hoja envenenada', 'DX', 'hd', 'me', 3, aA('Una hoja untada en veneno: un ataque con su arma con Perfora 2; si pega, deja Veneno 3. Cuesta lo de un ataque y 2 SP, o cooldown 3.',
     {perfora: 2}, 'va al duelo como un ataque con Perfora 2; si pega, Veneno 3', 2, VN));
   // 🐀 La de las bestias (dueño, 2026-10-25: el Colmillo venenoso y el Mordisco infectado de la Rata eran «muy parecidos para que haya cargadas dos»;
   // y después: «quise decir de los dos el más poderoso, y de nombre Mordisco infectado»): queda la versión fuerte (la que era el Colmillo venenoso: la
   // pareja de la Hoja) con el nombre de la Rata; sale de la lista de «El origen» y en la partida las ratas pasan a tenerla.
-  H('Mordisco infectado', 'DX', 'b', 'me', 3, aA('Una mordida con los dientes sucios: un ataque con su arma con Perfora 2; si pega, deja Veneno 3. Cuesta lo de un ataque y 2 SP, o cooldown 4.',
+  H('Mordisco infectado', 'DX', 'b', 'me', 3, aA('Una mordida con los dientes sucios: un ataque con su arma con Perfora 2; si pega, deja Veneno 3. Cuesta lo de un ataque y 2 SP, o cooldown 3.',
     {perfora: 2}, 'va al duelo como un ataque con Perfora 2; si pega, Veneno 3', 2, VN));
   // 🩸 La tanda del choque liviano (dueño, 2026-11-07: «me gusta atajo al tendón y me gusta corte en la arteria. Al corte profundo simplemente la
   // quitaría»): el Tajo al tendón reemplaza al Tajo brutal y el Corte en la arteria al Corte certero; el Corte profundo sale del pool (los creeps
@@ -1081,8 +1081,9 @@
   // «no es un estado… es algo que se le suma a un ataque»): un ataque con su arma con +1 PdG, +2 al daño, Crítico frecuente +1 y potente +1. Costo el de la
   // clase: el ataque y 2 SP, o cooldown 2.
   // ✔ Crítico potente revisado (dueño, 2026-11-05: «La revisión de crítico potente en skills. Sugerencias me parecen bien»): Potente +1 → +3.
-  H('Ojo de asesino', 'D', '*', 'e', 2, aA('Fija la mirada en el punto débil y pega: un ataque con su arma con +1 a la Probabilidad de Golpe, +2 al daño, Crítico frecuente +1 y Crítico potente +3. Cuesta lo de un ataque y 2 SP, o cooldown 2.',
-    {pdg: 1, fijo: 2, critBono: 1, critpotBono: 3}, 'va al duelo como un ataque con +1 PdG, +2 al daño y Crítico frecuente +1 y potente +3', 2, []));
+  // (dueño, 2026-12-11: «el Ojo de asesino y todas sus variantes tiene que costar un SP más y una espera más»: 3 SP y cooldown 3 → 4 en el juego.)
+  H('Ojo de asesino', 'D', '*', 'e', 3, aA('Fija la mirada en el punto débil y pega: un ataque con su arma con +1 a la Probabilidad de Golpe, +2 al daño, Crítico frecuente +1 y Crítico potente +3. Cuesta lo de un ataque y 3 SP, o cooldown 3.',
+    {pdg: 1, fijo: 2, critBono: 1, critpotBono: 3}, 'va al duelo como un ataque con +1 PdG, +2 al daño y Crítico frecuente +1 y potente +3', 3, []));
   // 💨 Auditada (dueño, 2026-10-26; Choque liviano, «desaparecer en la pelea»: «me gusta mucho al punto de que la pondría en la clase también. Que se mueva
   // hasta 3 casillas gratis»; «3 SP y 3 nitros»): la niebla a sus pies (diámetro 3, 1 turno), Sigilo aunque lo vean y hasta 3 casillas gratis sin
   // oportunidad (vtt-hexgrid/js/57 bombaDeHumo). Cooldown 3.
@@ -1593,9 +1594,9 @@
     // 🗡 Choque liviano
     "Puñalada trapera": {antes: "Un ataque con su arma desde el", detalle: "Un ataque con su arma desde la espalda del objetivo, con +1 dado de su arma al daño y Crítico frecuente +1; si además viene en sigilo, el daño de su arma se duplica. Cuesta lo de un ataque y 4 SP, o cooldown 4.",
       reglas: ["Suma además el +1 a la Probabilidad de Golpe de todo ataque por la espalda.", "En sigilo (el objetivo no lo vio venir): el doble de dados de su arma, en lugar del +1 dado.", "Si no está en la espalda, avisa y deja atacar igual, sin el bono."]},
-    "Hoja envenenada": {antes: "Una hoja untada en veneno: un ", detalle: "Una hoja untada en veneno: un ataque con su arma con Perfora 2; si pega, deja Veneno 3. Cuesta lo de un ataque y 2 SP, o cooldown 4.",
+    "Hoja envenenada": {antes: "Una hoja untada en veneno: un ", detalle: "Una hoja untada en veneno: un ataque con su arma con Perfora 2; si pega, deja Veneno 3. Cuesta lo de un ataque y 2 SP, o cooldown 3.",
       reglas: ["Perfora 2: 2 puntos del daño pasan siempre la Defensa.", "Veneno 3: al empezar cada uno de sus turnos, 1 de daño por stack, y baja un stack (3, 2 y 1)."]},
-    "Mordisco infectado": {antes: "Una mordida con los dientes su", detalle: "Una mordida con los dientes sucios: un ataque con su arma con Perfora 2; si pega, deja Veneno 3. Cuesta lo de un ataque y 2 SP, o cooldown 4.",
+    "Mordisco infectado": {antes: "Una mordida con los dientes su", detalle: "Una mordida con los dientes sucios: un ataque con su arma con Perfora 2; si pega, deja Veneno 3. Cuesta lo de un ataque y 2 SP, o cooldown 3.",
       reglas: ["Perfora 2: 2 puntos del daño pasan siempre la Defensa.", "Veneno 3: al empezar cada uno de sus turnos, 1 de daño por stack, y baja un stack (3, 2 y 1)."]},
     "Tajo al tendón": {antes: "Un tajo bajo, a la parte de at", detalle: "Un tajo bajo, a la parte de atrás de la pierna: un ataque con su arma; si pega, deja Sangrado y el tendón cortado. Cuesta lo de un ataque y 2 SP, o cooldown 3.",
       reglas: ["Sangrado: 2 de daño por turno durante 2 turnos; se acumula y, con un golpe crítico, queda permanente.", "Tendón cortado: mientras sangre, cada casilla que se mueva le cuesta 1 de vida (daño directo).", "⚙ El mapa le cobra la vida al moverse."]},
@@ -1867,7 +1868,7 @@
       reglas: ["Sobre alguien caído no hace nada."]},
     "Hit and run": {antes: "Pica y se aleja: un ataque con", detalle: "Pica y se aleja: un ataque con su arma; pegue o no, después se aleja hasta 2 casilleros, gratis (sin No2) y sin dar ataque de oportunidad. Cuesta lo de un ataque y 2 SP, o cooldown 3.",
       reglas: []},
-    "Ojo de asesino": {antes: "Fija la mirada en el punto déb", detalle: "Fija la mirada en el punto débil y pega: un ataque con su arma con +1 a la Probabilidad de Golpe, +2 al daño, Crítico frecuente +1 y Crítico potente +3. Cuesta lo de un ataque y 2 SP, o cooldown 2.",
+    "Ojo de asesino": {antes: "Fija la mirada en el punto déb", detalle: "Fija la mirada en el punto débil y pega: un ataque con su arma con +1 a la Probabilidad de Golpe, +2 al daño, Crítico frecuente +1 y Crítico potente +3. Cuesta lo de un ataque y 3 SP, o cooldown 3.",
       reglas: []},
     "Golpe a la rodilla": {antes: "Un golpe seco a la rodilla: un", detalle: "Un golpe seco a la rodilla: un ataque con su arma; si pega, queda Rengo 2 turnos (moverse le cuesta 2 No2 por casillero). Cuesta lo de un ataque y 2 SP, o cooldown 3.",
       reglas: []},

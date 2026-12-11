@@ -160,12 +160,12 @@
   // Perfora 2; si pega, Veneno 3 stacks (1 de daño por stack al empezar cada turno, y baja uno: 3 + 2 + 1). Humanoide y bestia, como el Sangrado.
   // Costo de Claude: el ataque y 2 SP, o cooldown 3. (El viejo Golpe envenenado, a mano, queda como estaba.)
   const VN = [{nombre: 'Veneno', stacks: 3, detalle: 'Veneno 3: al empezar cada uno de sus turnos, 1 de daño por stack, y baja un stack (3 + 2 + 1).'}];
-  H('Hoja envenenada', 'DX', 'hd', 'me', 3, aA('Una hoja untada en veneno: un ataque con su arma con Perfora 2; si pega, deja Veneno 3. Cuesta lo de un ataque y 2 SP, o cooldown 3.',
+  H('Hoja envenenada', 'DX', 'hd', 'me', 3, aA('Una hoja untada en veneno: un ataque con su arma con Perfora 2; si pega, deja Veneno 3. Cuesta lo de un ataque y 2 SP, o cooldown 4.',
     {perfora: 2}, 'va al duelo como un ataque con Perfora 2; si pega, Veneno 3', 2, VN));
   // 🐀 La de las bestias (dueño, 2026-10-25: el Colmillo venenoso y el Mordisco infectado de la Rata eran «muy parecidos para que haya cargadas dos»;
   // y después: «quise decir de los dos el más poderoso, y de nombre Mordisco infectado»): queda la versión fuerte (la que era el Colmillo venenoso: la
   // pareja de la Hoja) con el nombre de la Rata; sale de la lista de «El origen» y en la partida las ratas pasan a tenerla.
-  H('Mordisco infectado', 'DX', 'b', 'me', 3, aA('Una mordida con los dientes sucios: un ataque con su arma con Perfora 2; si pega, deja Veneno 3. Cuesta lo de un ataque y 2 SP, o cooldown 3.',
+  H('Mordisco infectado', 'DX', 'b', 'me', 3, aA('Una mordida con los dientes sucios: un ataque con su arma con Perfora 2; si pega, deja Veneno 3. Cuesta lo de un ataque y 2 SP, o cooldown 4.',
     {perfora: 2}, 'va al duelo como un ataque con Perfora 2; si pega, Veneno 3', 2, VN));
   // 🩸 La tanda del choque liviano (dueño, 2026-11-07: «me gusta atajo al tendón y me gusta corte en la arteria. Al corte profundo simplemente la
   // quitaría»): el Tajo al tendón reemplaza al Tajo brutal y el Corte en la arteria al Corte certero; el Corte profundo sale del pool (los creeps
@@ -1593,9 +1593,9 @@
     // 🗡 Choque liviano
     "Puñalada trapera": {antes: "Un ataque con su arma desde el", detalle: "Un ataque con su arma desde la espalda del objetivo, con +1 dado de su arma al daño y Crítico frecuente +1; si además viene en sigilo, el daño de su arma se duplica. Cuesta lo de un ataque y 4 SP, o cooldown 4.",
       reglas: ["Suma además el +1 a la Probabilidad de Golpe de todo ataque por la espalda.", "En sigilo (el objetivo no lo vio venir): el doble de dados de su arma, en lugar del +1 dado.", "Si no está en la espalda, avisa y deja atacar igual, sin el bono."]},
-    "Hoja envenenada": {antes: "Una hoja untada en veneno: un ", detalle: "Una hoja untada en veneno: un ataque con su arma con Perfora 2; si pega, deja Veneno 3. Cuesta lo de un ataque y 2 SP, o cooldown 3.",
+    "Hoja envenenada": {antes: "Una hoja untada en veneno: un ", detalle: "Una hoja untada en veneno: un ataque con su arma con Perfora 2; si pega, deja Veneno 3. Cuesta lo de un ataque y 2 SP, o cooldown 4.",
       reglas: ["Perfora 2: 2 puntos del daño pasan siempre la Defensa.", "Veneno 3: al empezar cada uno de sus turnos, 1 de daño por stack, y baja un stack (3, 2 y 1)."]},
-    "Mordisco infectado": {antes: "Una mordida con los dientes su", detalle: "Una mordida con los dientes sucios: un ataque con su arma con Perfora 2; si pega, deja Veneno 3. Cuesta lo de un ataque y 2 SP, o cooldown 3.",
+    "Mordisco infectado": {antes: "Una mordida con los dientes su", detalle: "Una mordida con los dientes sucios: un ataque con su arma con Perfora 2; si pega, deja Veneno 3. Cuesta lo de un ataque y 2 SP, o cooldown 4.",
       reglas: ["Perfora 2: 2 puntos del daño pasan siempre la Defensa.", "Veneno 3: al empezar cada uno de sus turnos, 1 de daño por stack, y baja un stack (3, 2 y 1)."]},
     "Tajo al tendón": {antes: "Un tajo bajo, a la parte de at", detalle: "Un tajo bajo, a la parte de atrás de la pierna: un ataque con su arma; si pega, deja Sangrado y el tendón cortado. Cuesta lo de un ataque y 2 SP, o cooldown 3.",
       reglas: ["Sangrado: 2 de daño por turno durante 2 turnos; se acumula y, con un golpe crítico, queda permanente.", "Tendón cortado: mientras sangre, cada casilla que se mueva le cuesta 1 de vida (daño directo).", "⚙ El mapa le cobra la vida al moverse."]},

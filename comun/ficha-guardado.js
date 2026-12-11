@@ -286,6 +286,14 @@ const FichaGuardado = (() => {
       if(base && /^FLASH\./.test(String(base.detalle || ''))) h.detalle = base.detalle;
     });
   }
+  // 🕳 Excavar de jugador (dueño, 2026-12-11: «pone en la descripción de excavar de los jugadores que una vez que sale no puede volver a meterse
+  // hasta el inicio de su próximo turno»): la copia de antes suma la frase (a mano: los jugadores no tienen cooldown).
+  function migrarExcavarJugador(S){
+    (S.habilidades || []).forEach(h => {
+      if(!h || h.habClaseId !== 'miscelaneas-excavar' || typeof h.detalle !== 'string' || /próximo turno/.test(h.detalle)) return;
+      h.detalle = h.detalle.replace(/\s*$/, ' Una vez que salís, no podés volver a meterte hasta el inicio de tu próximo turno.');
+    });
+  }
   // 💨 El Dash del Asalto (2026-10-26): la copia de antes (el movimiento a mano) toma la versión nueva del pool (el camino y el golpe en el mapa).
   function migrarDash(S){
     if(typeof CLASES_SKILLS === 'undefined') return;
@@ -377,6 +385,7 @@ const FichaGuardado = (() => {
     migrarEstadoEspecial(S);
     migrarTextosFlash(S);
     migrarDash(S);
+    migrarExcavarJugador(S);
     migrarOjoDeAsesino(S);
     migrarHabsDeClase(S);
     // 💨 Prisa (2026-11-20, dueño): la copia vieja (ir primero) pasa sola a la nueva (+5 a Iniciativa), en el personaje y en sus invocaciones.

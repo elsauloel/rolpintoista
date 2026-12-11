@@ -138,7 +138,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=20261210golem"></script>
 <script src="skills-creep-base.js?v=ciem1211"></script>
-<script src="creeps-esenciales.js?v=ciem1211"></script>
+<script src="creeps-esenciales.js?v=ciem1211c"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
 <script src="editar-item.js"></script>
@@ -10579,8 +10579,8 @@ prueba('🐛 Bestiario esencial (2026-12-11): el Ciempiés gigante — vara L5, 
   const sc = CreepCalculo.normalizar(structuredClone(d)), h = sc.habilidades.find(x => x.nombre === 'Doble mordida');
   const atq = CreepAcciones.ataqueDeHab(sc, h), seg = CreepAcciones.ataqueDeHab(sc, {...h, duelo: {...h.duelo, arma: {}, repite: false}});
   igual([todos.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax, a.nombre, a.efectosGolpe.map(e => e.nombre + ':' + e.caras).join(),
-    d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '')).join(), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length, !!atq.repite, !!seg.repite, h.cd],
-    [1, 'esencial,bestiario,minas,asalto,nivel 1,bestia', '7,5,8,11,2', 35, 'Mandíbulas', 'Envenenar:3', 'Doble mordida:,Patas que traban:Golpe a la rodilla', 'Mandíbula de ciempiés', 0, true, false, 3]);
+    d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '')).join(), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length, !!atq.repite, !!seg.repite, h.cd, (d.estados || []).map(e => e.nombre + ':' + e.debilElem).join()],
+    [1, 'esencial,bestiario,minas,asalto,nivel 1,bestia', '7,5,8,11,2', 35, 'Mandíbulas', 'Envenenar:3', 'Doble mordida:,Patas que traban:Golpe a la rodilla', 'Mandíbula de ciempiés', 0, true, false, 3, 'Débil al fuego:fuego']);
 });
 prueba('🍄 «Pierde No2» con `no2DifCada` (las Esporas que asfixian, 2026-12-10, dueño: «un nitro más un nitro por cada 5 puntos de diferencia»): pasa por el efecto y lo dice', () => {
   const e = Combatiente.efectoDeEjecucion({no2: 1, no2Dif: true, no2DifCada: 5});

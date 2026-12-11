@@ -1130,9 +1130,11 @@
       efectosGolpe: [{nombre: 'Envenenar', caras: 3, exitos: 1, dado: '', stacks: 1, detalle: '33 % de dejar Veneno.'}],
       detalle: 'Tipo 6 · 1 dado · 33 % de dejar Veneno'},
     armadura: {nombre: 'Segmentos de quitina', mods: [{stat: 'def', val: 3}, {stat: 'tipo1', val: 1}, {stat: 'eva', val: 1}], detalle: 'Defensa +3 · Daño tipo 1 −1 · Evasión +1 (sin Defensa especial).'},
+    estados: [{nombre: 'Débil al fuego', polaridad: 'otro', permanente: true, turnos: 0, activo: true, stacks: 1, natural: true, debilElem: 'fuego',
+      detalle: 'Es un bicho: el fuego le hace el doble de daño. ⚙ Automatizado.'}],   // (dueño, 2026-12-11: «como todo insecto o casi todo, es débil al fuego»)
     habilidades: ['Doble mordida', ['Patas que traban', 'Golpe a la rodilla']],
     trofeo: {nombre: 'Mandíbula de ciempiés'},
-    estrategia: 'Liviano. Sale de una grieta, muerde dos veces seguidas y deja veneno; con las patas le traba las piernas al que quiere escapar. Su punto débil: aguanta poco y la magia (no tiene Defensa especial).'});
+    estrategia: 'Liviano. Sale de una grieta, muerde dos veces seguidas y deja veneno; con las patas le traba las piernas al que quiere escapar. Su punto débil: aguanta poco, la magia (no tiene Defensa especial) y el fuego.'});
 
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;

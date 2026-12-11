@@ -116,7 +116,7 @@ no van al bestiario, quedan como están.
 | Híbrido | 🕳 Topo excavador ♻ (era nivel 2) | mamífero | se hunde en la tierra y sale debajo del rival (el «bajo tierra» que ya existe en el mapa) |
 | Liviano | 🐀 Rata de socavón ♻ | mamífero | manada: mordisco infectado y un chillido que llama a otras ratas |
 | Liviano | 🦇 Murciélago vampiro ✅ | mamífero | vara L4: colmillos que drenan la mitad, Vuela y Paso ligero, Picada (Hit and run) y Mordida rápida (Tajo veloz) (✅ 2026-12-10; colgarse del techo en sigilo, idea para después) |
-| Liviano | 🐛 Ciempiés gigante ✅ | insecto | vara L5: Mandíbulas con 33 % de Veneno, **Doble mordida** (inventada: si pega, vuelve a morder al mismo rival; vtt-hexgrid/js/78 `dobleMordidaResuelto`) y Patas que traban (Golpe a la rodilla) (✅ 2026-12-11) |
+| Liviano | 🐛 Ciempiés gigante ✅ | insecto | vara L5: Mandíbulas con 33 % de Veneno, **Doble mordida** (inventada: si pega, vuelve a morder al mismo rival; vtt-hexgrid/js/78 `dobleMordidaResuelto`) y Patas que traban (Golpe a la rodilla) (✅ 2026-12-11; Débil al fuego, como casi todo bicho) |
 | Rango | 🦂 Escorpión de cavernas ♻ (reemplaza a la Araña de cavernas, que era nivel 3) | arácnido | lanza el aguijón envenenado y atrapa con una red de seda; de cerca pica con el mismo aguijón (✅ 2026-12-10) |
 | Mago | 💨 Luciérnaga de gas ♻ ✅ | insecto | chispas de metano; Nube de metano que envenena y **explota si le llega fuego** (distinta de la chispeante del bosque, que es de luz) |
 | Support | ✨ Gusano de luz ✦ | gusano | cuelga hilos brillantes del techo: revela a los escondidos y anima a los suyos; ilumina la cueva |

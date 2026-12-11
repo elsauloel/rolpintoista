@@ -1150,6 +1150,18 @@
     trofeo: {nombre: 'Farolito de gusano'},
     estrategia: 'Support. Se queda atrás, colgado del techo: destapa a los que se esconden y les da ánimo a los suyos. Su punto débil: aguanta poco de cerca, esquiva poco y el fuego.'});
 
+  // 🐌 Babosa ácida (2026-12-11, dueño: «más que rastro de baba le pondría escupitajo… al skill le pondría chorro de ácido… moco pegajoso… la baba no
+  // debería prenderse fuego»): debuffer de las cuevas. La vara: el D2 Tóxico (sus 33 puntos; Agilidad pasada a Constitución: lenta y aguantadora).
+  // La Varita del aceite → el Escupitajo de baba (la misma flor resbalosa, pero no es aceite: el nombre no dice «aceite», así que el fuego no la prende,
+  // vtt-hexgrid/js/50 esAceite). Chorro de ácido (Escupitajo ácido) y Moco pegajoso (Extenuar).
+  bestia({linea: 'B-CUE-D2', zona: 'minas', nombre: 'Babosa ácida', rol: 'debuffer', rolTxt: 'debuffer', nivel: 1, atrib: [10, 2, 4, 5, 12],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Escupitajo de baba', especialDe: 'Varita del aceite', peso: 1,
+      detalle: 'Escupe baba en una flor de diámetro 3 dentro de su alcance, por 2 turnos: quien entra o sigue adentro tira Agilidad contra su Ef.Esp; si pierde, se resbala y queda Sentado. La baba no se prende fuego. ⚙ Automatizado. Con SP.'},
+    armadura: {nombre: 'Piel babosa', mods: [{stat: 'def', val: 1}, {stat: 'armadmg', val: 2}, {stat: 'resacido', val: 3}], detalle: 'Defensa +1 · Defensa especial +2 · Res. ácido +3.'},
+    habilidades: [['Chorro de ácido', 'Escupitajo ácido'], ['Moco pegajoso', 'Extenuar']],
+    trofeo: {nombre: 'Frasco de baba'},
+    estrategia: 'Debuffer. Se queda atrás: llena el piso de baba para que los rivales se caigan, les come la armadura con ácido y los cansa con moco. Su punto débil: es muy lenta y casi no esquiva.'});
+
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;
 })();

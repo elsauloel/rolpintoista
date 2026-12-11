@@ -184,6 +184,64 @@ function tunelCostoEn(col, fila, quien){
   }
   return 0;
 }
+/* 🕳 Que se vea lo que cuesta (dueño, 2026-12-11: «ese casillero, antes de soltar, tiene que tener alguna especie de latencia roja y un cartelito que
+   diga 2 nitros. Y lo mismo durante la trayectoria… un numerito flotante en rojo que diga 2 nitros»; «lo que cuesta 2 nitros es salir de un terreno
+   excavado»): mientras se arrastra o espera confirmación, cada casilla de la ruta de la que SALE por tierra removida (también la de partida; no la
+   de llegada) late en rojo con un cartelito «2 No2» arriba. Y al caminar (js/157), al dejar cada una, flota un «2 No2» rojo. Solo en combate y para
+   quien paga No2 (las mismas excepciones del costo: bajo tierra, volando, levitando). */
+function tunelMarcarRuta(celdas, quien, z, levita){
+  if(modoMapa !== 'combate' || !Array.isArray(celdas) || celdas.length < 2) return false;
+  const q = quien && quien.id ? tokens.get(quien.id) || quien : quien;
+  const marcar = [];
+  for(let k = 0; k < celdas.length - 1; k++){ if(k + 1 <= num(levita)) continue; const c = celdas[k]; if(tunelCostoEn(c.col, c.fila, q) > 0) marcar.push(c); }
+  if(!marcar.length) return false;
+  const late = 0.5 + 0.5 * Math.sin(performance.now() / 170);
+  ctx.save();
+  marcar.forEach(c => {
+    const p = hexCentro(c.col, c.fila);
+    ctx.beginPath(); trazarHex(p.x, p.y);
+    ctx.fillStyle = `rgba(255,30,30,${0.18 + 0.3 * late})`; ctx.fill();
+    ctx.shadowColor = 'rgba(255,40,40,.9)'; ctx.shadowBlur = (8 + 10 * late) / z;
+    ctx.strokeStyle = `rgba(255,70,70,${0.6 + 0.4 * late})`; ctx.lineWidth = 3.5 / z; ctx.stroke();
+    ctx.shadowBlur = 0;
+    tunelCartel(p.x, p.y - HEX * 0.62, `${TUNEL_NO2} No2`, z, 1);
+  });
+  ctx.restore();
+  return true;
+}
+function tunelCartel(x, y, txt, z, alfa){
+  ctx.save();
+  ctx.font = `700 ${12 / z}px "Space Mono", monospace`;
+  const w = ctx.measureText(txt).width + 10 / z, h = 17 / z;
+  ctx.globalAlpha = alfa;
+  ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x - w / 2, y - h / 2, w, h, 5 / z); else ctx.rect(x - w / 2, y - h / 2, w, h);
+  ctx.fillStyle = 'rgba(150,0,0,.95)'; ctx.fill();
+  ctx.strokeStyle = '#ff8a80'; ctx.lineWidth = 1.5 / z; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(txt, x, y + 0.5 / z);
+  ctx.restore();
+}
+const tunelFlotantes = [];   // {col, fila, t}: cuándo deja la casilla (performance.now)
+const TUNEL_FLOTA_MS = 1100;
+// Lo anota js/157 al empezar a caminar: las casillas de tierra removida de las que sale (la de llegada no).
+function tunelFlotantesAnotar(tokenId, celdas, t0, pasoMs){
+  if(modoMapa !== 'combate' || !Array.isArray(celdas)) return;
+  const q = tokens.get(tokenId);
+  if(!q || !(q.tipo === 'pj' || q.tipo === 'creep')) return;
+  for(let k = 0; k < celdas.length - 1; k++){ const c = celdas[k]; if(tunelCostoEn(c.col, c.fila, q) > 0) tunelFlotantes.push({col: c.col, fila: c.fila, t: t0 + (k + 0.45) * pasoMs}); }
+}
+function tunelFlotantesDibujar(z){
+  if(!tunelFlotantes.length) return false;
+  const ahora = performance.now();
+  for(let i = tunelFlotantes.length - 1; i >= 0; i--) if(ahora - tunelFlotantes[i].t > TUNEL_FLOTA_MS) tunelFlotantes.splice(i, 1);
+  tunelFlotantes.forEach(f => {
+    const u = (ahora - f.t) / TUNEL_FLOTA_MS;
+    if(u < 0) return;
+    const p = hexCentro(f.col, f.fila);
+    tunelCartel(p.x, p.y - HEX * 0.3 - u * HEX * 0.9, `−${TUNEL_NO2} No2`, z, u < 0.7 ? 1 : (1 - u) / 0.3);
+  });
+  return tunelFlotantes.length > 0;
+}
 // El GM borra la estela (empieza su turno, o la ronda sin orden de turnos).
 function tunelBorrar(id){
   const t = tokens.get(id);

@@ -10524,6 +10524,11 @@ prueba('🕳 Excavar de jugador (2026-12-11): la descripción dice que no se vue
   const src = await (await fetch('ficha-guardado.js?t=' + Date.now(), {cache: 'no-store'})).text();
   cierto(/hasta el inicio de tu próximo turno\.$/.test(base.detalle) && /migrarDash\(S\);\n    migrarExcavarJugador\(S\);/.test(src) && /h\.habClaseId !== 'miscelaneas-excavar'/.test(src));
 });
+prueba('🕳 La tierra removida se ve (2026-12-11): antes de soltar, las casillas de las que sale pagando 2 No2 laten con «2 No2»; al caminar flota «−2 No2»', async () => {
+  const [j05, j46, j157] = await Promise.all(['../vtt-hexgrid/js/05-vista-y-dibujo.js', '../vtt-hexgrid/js/46-bajo-tierra.js', '../vtt-hexgrid/js/157-caminata.js'].map(u => fetch(u + '?t=' + Date.now(), {cache: 'no-store'}).then(r => r.text())));
+  cierto(/tunelMarcarRuta\(arrastre\.ruta/.test(j05) && /tunelFlotantesDibujar\(z\)/.test(j05) && /function tunelMarcarRuta\(celdas, quien, z, levita\)/.test(j46)
+    && /for\(let k = 0; k < celdas\.length - 1; k\+\+\)/.test(j46) && /tunelFlotantesAnotar\(id, cs, t0, CAMINA_PASO_MS\)/.test(j157));
+});
 prueba('🌋 Excavar de jugador con el Temblor desde abajo (2026-12-11): 1 No2 y 2 SP, onda de Fuerza, Sentado sin daño; la copia de antes lo toma; el botón elige, recién salido pega, y el d10 va al lanzar', async () => {
   const base = CLASES_SKILLS.find(c => c.id === 'miscelaneas').habilidades.find(x => x.id === 'miscelaneas-excavar'), tb = base.temblorAbajo;
   const S = structuredClone(FichaGuardado.DEFAULT); S.habilidades = [{id: 'h1', nombre: 'Excavar', habClaseId: 'miscelaneas-excavar', detalle: 'Te metés en la tierra.', excavar: true, emerger: {pdg: 3}}];

@@ -20,6 +20,7 @@ function caminataEmpezar(id, celdas, freno){
   const t0 = performance.now(), llega = t0 + (cs.length - 1) * CAMINA_PASO_MS;
   const fr = freno && Number.isFinite(Number(freno.col)) ? {col: Number(freno.col), fila: Number(freno.fila)} : null;
   caminatas.set(id, {celdas: cs, t0, llega, fin: llega + (fr ? FRENO_MS : 0), freno: fr});
+  if(typeof tunelFlotantesAnotar === 'function') tunelFlotantesAnotar(id, cs, t0, CAMINA_PASO_MS);   // 🕳 el «−2 No2» al dejar la tierra removida (js/46)
   pedirDibujo();
 }
 // El amago sin caminar (lo frenan en el primer paso: queda en su casilla). → promesa que se cumple al terminar.

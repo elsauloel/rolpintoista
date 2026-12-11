@@ -1049,6 +1049,12 @@ function dibujarLienzo(){
   if(typeof caminataAnima === 'function' && caminataAnima()) animando = true;   // 🚶 el amago, el temblor y el cepo (js/157)
   if(rutaPendiente && !(typeof caminatas !== 'undefined' && caminatas.has(rutaPendiente.id))) dibujarEstela(rutaPendiente.celdas, 1, pasosPagables(rutaPendiente, rutaPendiente.celdas), rutaPendiente.porCasillero || 1, rutaPendiente.ext, rutaPendiente.miedo, rutaPendiente.quien);
   if(arrastre && arrastre.movio) dibujarEstela(arrastre.ruta, 1, pasosPagables(arrastre.costo, arrastre.ruta), arrastre.costo ? arrastre.costo.porCasillero : 1, arrastre.costo ? arrastre.costo.ext : 0, arrastre.costo ? arrastre.costo.miedo : null, arrastre.costo ? arrastre.costo.quien : null);
+  // 🕳 La tierra removida en la ruta (dueño, 2026-12-11): las casillas de las que sale pagando 2 No2 laten en rojo con su «2 No2» (js/46).
+  if(typeof tunelMarcarRuta === 'function'){
+    if(rutaPendiente && !(typeof caminatas !== 'undefined' && caminatas.has(rutaPendiente.id)) && num(rutaPendiente.porCasillero) > 0 && tunelMarcarRuta(rutaPendiente.celdas, rutaPendiente.quien, z)) animando = true;
+    if(arrastre && arrastre.movio && !arrastre.libre && arrastre.costo && num(arrastre.costo.porCasillero) > 0 && tunelMarcarRuta(arrastre.ruta, arrastre.costo.quien, z, arrastre.costo.levita)) animando = true;
+  }
+  if(typeof tunelFlotantesDibujar === 'function' && tunelFlotantesDibujar(z)) animando = true;   // 🕳 el «2 No2» que flota al pasar (js/46)
 
   // 👓 Ver conos: el cono de detección (azul) y la zona de alerta (naranja) de todos los tokens
   // que se ven (los ocultos o en sigilo que no ves, tampoco muestran sus zonas).

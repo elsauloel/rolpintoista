@@ -4705,7 +4705,7 @@ Ef.Esp y resistencias. Opciones propuestas (Claude recomienda la A):
 - ✋ A mano: un golpe de fuego que no deja fuego en el piso (una espada de fuego, la Llamarada) no la prende solo; lo decide la mesa.
 - Abierto, si se quiere: ¿2d6 para todas, o según el tamaño o el tipo de gas? ¿El Anillo de miasma (un aura que sigue al token) también? Hoy no.
 
-## P460 · Las habilidades de creep que usan el Especial cuestan más SP (dueño, 2026-12-11) — abierta
+## P460 · Las habilidades de creep que usan el Especial cuestan más SP (dueño, 2026-12-11) ✅
 «Todas las habilidades que tengan el stat especial y sus derivados como parte de su potencia o de su probabilidad de golpe tengan un coste de SP más
 alto que los skills que no se valen del mismo. Porque los skills que se valen de especial van a tener más disponibilidad de maná» (el SP de un creep
 es su Especial × 3). Relevamiento (2026-12-11, las 214 auditadas): las 67 que usan PdG.Esp, Ef.Esp o el Especial cuestan 3,4 SP de promedio; las 147
@@ -4715,7 +4715,7 @@ las de Especial (cambian esas doce) o (B) +1 SP a todas las de Especial. Falta q
 **Decidido en parte (dueño, 2026-12-11)**: «lo del mínimo de 3 SP me gusta», con excepción para las que usan creeps que no se valen del Especial en
 su build. Aplicado (3 SP): Escalofrío, Espina tóxica, Punzada mental, Transfusión sanguínea, Aguja siniestra, Descarga arcana y Smite (las usan el
 Maldito, el Ladrón de fuerzas, el Tóxico, Control mental, el Mago del rayo y el Sanador: Especial 12 a 19). Las copias guardadas en una partida conservan
-su costo. **Falta revisar** (el dueño, una por una): ¡Tu vieeeja! (Escudero, Muralla con púas, Guardaespaldas… Especial 3–4), Rugido (Oso pardo joven,
+su costo. **Cerrado (dueño, 2026-12-11: «me cerrás por ahora tu propuesta»)**: ¡Tu vieeeja!, Rugido y Chasquido de mandíbulas quedan en 2 SP como excepción (provocar es el trabajo del tanque, de poco Especial); Señalar la presa y la Feromona de alarma suben a 3 SP. Lo que se había listado para revisar: ¡Tu vieeeja! (Escudero, Muralla con púas, Guardaespaldas… Especial 3–4), Rugido (Oso pardo joven,
 Especial 4), Chasquido de mandíbulas (Escarabajo de cobre, Especial 4) y Señalar la presa (ningún creep; su versión de bestia, la Feromona de alarma,
 la usa la Abeja obrera, Especial 12).
 

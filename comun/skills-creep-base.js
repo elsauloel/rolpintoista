@@ -780,8 +780,9 @@
   // Rango; si gana, Presa señalada 2 turnos (−2 Evasión; todo el que lo ataca le hace +4 de daño: js/13 presaContra). La versión del Support del Disparo
   // señalador, sin disparo. Y Marcado los mismos 2 turnos (dueño, el mismo día: «que quede como marca visible, que no se pueda ocultar y que se vea a
   // pesar de la niebla de guerra»). 1 No2 y 2 SP, o cooldown 3 (costo propuesto por Claude).
-  H('Señalar la presa', 'X', '*', 'a', 3, {detalle: 'Señala a un rival dentro de su Rango: su PdG especial contra la Resistencia especial; si gana, queda como Presa señalada y Marcado 2 turnos. Cuesta 1 No2 y 2 SP, o cooldown 3.',
-    no2: 1, spCosto: 2, auditada: true, ataqueTxt: 'su PdG.Esp contra la Res.Esp; si gana, Presa señalada y Marcado 2 turnos (−2 Evasión, +4 al daño de todos, no se esconde)',
+  // (dueño, 2026-12-11, P460: usa el Especial → 3 SP; también la Feromona de alarma de la Abeja obrera, que sale de esta)
+  H('Señalar la presa', 'X', '*', 'a', 3, {detalle: 'Señala a un rival dentro de su Rango: su PdG especial contra la Resistencia especial; si gana, queda como Presa señalada y Marcado 2 turnos. Cuesta 1 No2 y 3 SP, o cooldown 3.',
+    no2: 1, spCosto: 3, auditada: true, ataqueTxt: 'su PdG.Esp contra la Res.Esp; si gana, Presa señalada y Marcado 2 turnos (−2 Evasión, +4 al daño de todos, no se esconde)',
     duelo: {objetivo: 'enemigo', tira: 'pdgmg', contra: ['resmg'], alcance: 'rango', dano: false, efectos: [{nombre: 'Presa señalada'}, {nombre: 'Marcado', turnos: 2}]}});
   // 🛡 Auditada (dueño, 2026-10-25; el Support, «Armas perforantes»: «un skill de support trabaja sobre aliados: que le otorgue a un aliado un estado que le hace
   // perforar 3 de defensa y 3 de defensa especial durante X»): a él o a un aliado en su Rango, Armas perforantes 3 turnos completos (dueño, el mismo día:
@@ -1791,7 +1792,7 @@
       reglas: ["El cuarto se cuenta antes de la Defensa, redondeado para arriba, y va directo a la vida.", "Solo un golpe directo: un área, un veneno, una trampa o cualquier daño indirecto no se devuelve."]},
     "Velo espejado": {antes: "Envuelve a un aliado (o a sí m", detalle: "Envuelve a un aliado (o a sí mismo) dentro de su Rango en un velo que refleja la magia 3 turnos: cada ataque de daño especial que recibe le devuelve un cuarto al que lo tiró (Espejo). Cuesta 1 No2 y 2 SP, o cooldown 3.",
       reglas: ["Daño especial: varita, báculo, habilidad o el daño elemental de un arma, a cualquier distancia.", "El cuarto se redondea para arriba y va directo a la vida.", "Solo un ataque directo a él: un área, un veneno, una trampa o cualquier daño indirecto no se devuelve."]},
-    "Señalar la presa": {antes: "Señala a un rival dentro de su", detalle: "Señala a un rival dentro de su Rango: su PdG especial contra la Resistencia especial; si gana, queda como Presa señalada y Marcado 2 turnos. Cuesta 1 No2 y 2 SP, o cooldown 3.",
+    "Señalar la presa": {antes: "Señala a un rival dentro de su", detalle: "Señala a un rival dentro de su Rango: su PdG especial contra la Resistencia especial; si gana, queda como Presa señalada y Marcado 2 turnos. Cuesta 1 No2 y 3 SP, o cooldown 3.",
       reglas: ["Presa señalada: su Evasión baja 2 y todo el que lo ataca le hace +4 de daño.", "Marcado: brilla, se lo ve aunque vuelva la niebla y no puede esconderse (si estaba en sigilo, sale)."]},
     "Armas perforantes": {antes: "Le enseña a un aliado (o a sí ", detalle: "A un aliado (o a sí mismo) dentro de su Rango, 3 turnos: en cada golpe que da, 3 puntos de daño pasan siempre la Defensa y 3 su Defensa especial. Cuesta 1 No2 y 3 SP, o cooldown 3.",
       reglas: ["Dura sus próximos 3 turnos completos: el turno en que se lo da no cuenta."]},

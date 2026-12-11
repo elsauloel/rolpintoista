@@ -137,7 +137,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=sub1211"></script>
-<script src="skills-creep-base.js?v=trap1211"></script>
+<script src="skills-creep-base.js?v=sp1211c"></script>
 <script src="creeps-esenciales.js?v=rata1211"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
@@ -2399,7 +2399,7 @@ prueba('🎯 Señalar la presa (Support, 2026-10-25): Presa señalada, Evasión 
   const P = estadosPresetCreep().find(p => p.nombre === 'Presa señalada');
   const est = EstadosAplicar.componer(ej.efectos[0].spec);
   const mar = EstadosAplicar.componer(ej.efectos[1].spec);
-  igual([ej.efectos[0].spec.nombre, ej.contra[0].modo, est.turnos, P.presa, JSON.stringify(P.mods), h.cd, h.spCosto, h.nitrosCosto, mar.nombre, mar.turnos, !!mar.marcado], ['Presa señalada', 'resmg', 2, 4, '[{"stat":"eva","val":-2}]', 4, 2, 1, 'Marcado', 2, true]);
+  igual([ej.efectos[0].spec.nombre, ej.contra[0].modo, est.turnos, P.presa, JSON.stringify(P.mods), h.cd, h.spCosto, h.nitrosCosto, mar.nombre, mar.turnos, !!mar.marcado], ['Presa señalada', 'resmg', 2, 4, '[{"stat":"eva","val":-2}]', 4, 3, 1, 'Marcado', 2, true]);
 });
 prueba('🗡 Ráfaga de cortes (2026-10-21): +2 dados, la ráfaga viaja al ataque', () => {
   const ar = n => armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === n).datos, 2);

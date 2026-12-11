@@ -1136,6 +1136,20 @@
     trofeo: {nombre: 'Mandíbula de ciempiés'},
     estrategia: 'Liviano. Sale de una grieta, muerde dos veces seguidas y deja veneno; con las patas le traba las piernas al que quiere escapar. Su punto débil: aguanta poco, la magia (no tiene Defensa especial) y el fuego.'});
 
+  // ✨ Gusano de luz (2026-12-11, dueño: «va»): support de las cuevas. La vara: el S1 Sanador (sus 33 puntos, uno de Agilidad pasado a Constitución);
+  // no cura: ilumina. La Varita arcana → el Hilo de luz; el orbe y el peto → el Cuerpo luminoso (luz portada y visión, como el Orbe de luz).
+  // Resplandor (Destello revelador) y Brillo que anima (Arenga). Débil al fuego: es la larva de un bicho.
+  bestia({linea: 'B-CUE-S1', zona: 'minas', nombre: 'Gusano de luz', rol: 'support', rolTxt: 'apoyo', nivel: 1, atrib: [9, 3, 5, 4, 12],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Hilo de luz', especialDe: 'Varita arcana', peso: 1,
+      detalle: 'La Varita arcana, natural: deja caer un hilo brillante que hace 1d6 de daño arcano a un rival dentro del alcance. Con SP.'},
+    armadura: {nombre: 'Cuerpo luminoso', mods: [{stat: 'def', val: 1}, {stat: 'armadmg', val: 2}, {stat: 'luz', val: 1}, {stat: 'vision', val: 1}],
+      detalle: 'Defensa +1 · Defensa especial +2 · Luz portada +1 (ilumina 1 casilla a su alrededor) · Campo de visión +1. ✋ A mano: el mapa todavía no dibuja la luz de los creeps.'},
+    estados: [{nombre: 'Débil al fuego', polaridad: 'otro', permanente: true, turnos: 0, activo: true, stacks: 1, natural: true, debilElem: 'fuego',
+      detalle: 'Es la larva de un bicho: el fuego le hace el doble de daño. ⚙ Automatizado.'}],
+    habilidades: [['Resplandor', 'Destello revelador'], ['Brillo que anima', 'Arenga']],
+    trofeo: {nombre: 'Farolito de gusano'},
+    estrategia: 'Support. Se queda atrás, colgado del techo: destapa a los que se esconden y les da ánimo a los suyos. Su punto débil: aguanta poco de cerca, esquiva poco y el fuego.'});
+
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;
 })();

@@ -19,6 +19,12 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 > **Cómo se avanza (dueño, 2026-11-22):** una tarea por vez y **solo cuando el dueño dice «avanzá»**. Al terminarla se le pasan los
 > resultados y se espera; sus comentarios que correspondan se agregan al final de esta cola. Ya no se encadena sola (ver `memoria-claude.md`).
 
+### ✨ La luz de los creeps en el mapa (anotado 2026-12-11, al cargar el Gusano de luz)
+
+- [ ] **Luz portada en los creeps**: hoy el mapa solo dibuja la luz que llevan los personajes (`statPjDe`, `vtt-hexgrid/js/03`). El Gusano de luz
+  (Cuerpo luminoso, Luz portada +1) no ilumina nada todavía; su armadura lo aclara con «✋ A mano». Decidir con el dueño si un creep que brilla
+  ilumina para todos (y se deja ver en la oscuridad) antes de programarlo.
+
 ### 📝 Notas de la sesión con los jugadores en «El origen» (dueño, 2026-11-27: «anotalas primeras en la cola… de a una»)
 
 - **✅ hecho (2026-11-27) — 😈 Enyetar C: elegir CUALQUIER tirada del último duelo (también el daño y los d20 del crítico), y

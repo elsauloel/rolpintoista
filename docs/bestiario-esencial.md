@@ -122,7 +122,7 @@ no van al bestiario, quedan como están.
 | Support | ✨ Gusano de luz ✅ | larva de bicho | vara S1: Hilo de luz (Varita arcana), Cuerpo luminoso (ilumina), Resplandor (Destello revelador) y Brillo que anima (Arenga), Débil al fuego (✅ 2026-12-11) |
 | Debuffer | 🍄 Hongo de galería ♻ | hongo (planta) | esporas en la cara que bajan la puntería; moho pegajoso que deja rengos (otro hongo: si no convence, se cambia) |
 | Debuffer | 🐌 Babosa ácida ✅ | molusco | vara D2: Escupitajo de baba (la flor resbalosa de la Varita del aceite, que no se prende fuego), Piel babosa (Res. ácido +3 y Res. tóxico +3), Chorro de ácido (Escupitajo ácido) y Moco pegajoso (Extenuar, con daño tóxico) (✅ 2026-12-11) |
-| Debuffer | 🦎 Ajolote de las grietas ✅ (en lugar del Ajolote ciego: «cegar como identidad me parece poco atractivo») | anfibio | vara D4 con más Destreza (rango): Agua turbia (Varita de niebla), Regeneración, Parásito (Sanguijuela) y Mal de las grietas (Maldición debilitante) (✅ 2026-12-11) |
+| Debuffer | 🦎 Ajolote de las grietas ✅ (en lugar del Ajolote ciego: «cegar como identidad me parece poco atractivo») | anfibio | vara D4 con más Destreza (rango): Burbuja (Varita arcana), Regeneración, Parásito (Sanguijuela) y Mal de las grietas (Maldición debilitante) (✅ 2026-12-11) |
 
 Ideas que quedan anotadas por si van: la **oscuridad** de la cueva (poca vista sin luz), y que el Gusano de luz y la Luciérnaga de gas iluminen.
 

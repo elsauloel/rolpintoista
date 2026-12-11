@@ -132,13 +132,13 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261210gusano"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261210hongo"></script>
-<script src="skills-clase.js?v=sinno2_1211"></script>
+<script src="skills-clase.js?v=rata1211"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=sub1211"></script>
-<script src="skills-creep-base.js?v=ojo1211b"></script>
-<script src="creeps-esenciales.js?v=sub1211"></script>
+<script src="skills-creep-base.js?v=rata1211"></script>
+<script src="creeps-esenciales.js?v=rata1211"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
 <script src="editar-item.js"></script>
@@ -1876,7 +1876,7 @@ prueba('💨 Dash (Choque liviano y Asalto, 2026-10-26): el camino lo hace el ma
   igual([h.dash.casillas, h.duelo.arma.pdg, a.mods.fuerza, !!h.efectoNombre, h.nitrosCosto, h.cd, cl.dashMapa.casillas, cl.duelo.modo, cl.duelo.arma.pdg, cl.duelo.arma.fuerza, !!cl.efectoNombre, cl.nitrosCosto],
     [3, 2, 1, false, 1, 4, 3, 'arma', 2, 1, false, 1]);
 });
-prueba('👁 Ojo de asesino (Asalto y Choque liviano, 2026-10-26; 3 SP y cooldown 4 desde el 2026-12-11): un ataque con +1 PdG, +2 al daño y +1 a los dos críticos (no un estado)', () => {
+prueba('👁 Ojo de asesino (Asalto y Choque liviano, 2026-10-26; 3 SP desde el 2026-12-11): un ataque con +1 PdG, +2 al daño y +1 a los dos críticos (no un estado)', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Ojo de asesino'), h = armarHabilidadDeCreep(e.datos, 2);
   const clase = CLASES_SKILLS.find(x => x.id === 'asalto').habilidades.find(x => x.id === 'asalto-ojo-de-asesino');
   const {S} = FichaGuardado.normalizar({attrs: {con: 3, fue: 3, agl: 3, des: 3, esp: 3}, habilidades: [{id: 'oj', nombre: 'Ojo de asesino', habClaseId: 'asalto-ojo-de-asesino',
@@ -1886,7 +1886,7 @@ prueba('👁 Ojo de asesino (Asalto y Choque liviano, 2026-10-26; 3 SP y cooldow
   igual([h.duelo.modo, h.duelo.arma.pdg, h.duelo.arma.fijo, h.duelo.arma.critBono, h.duelo.arma.critpotBono, h.nitrosCosto, h.spCosto, h.cd, e.etiquetas.includes('choque liviano'),
     clase.duelo.modo, clase.duelo.arma.pdg, clase.duelo.arma.fijo, clase.duelo.arma.critBono, clase.duelo.arma.critpotBono, clase.nitrosCosto,
     m.duelo.modo, m.nitrosCosto, m.modo, estadosPresetFicha().some(p => p.nombre === 'Ojo de asesino')],
-    ['arma', 1, 2, 1, 3, 'ATAQUE', 3, 4, true, 'arma', 1, 2, 1, 3, 'ATAQUE', 'arma', 'ATAQUE', undefined, false]);
+    ['arma', 1, 2, 1, 3, 'ATAQUE', 3, 3, true, 'arma', 1, 2, 1, 3, 'ATAQUE', 'arma', 'ATAQUE', undefined, false]);
 });
 prueba('🔧 El texto de la espera de un creep (2026-12-11): la copia puesta al día dice el cooldown de verdad, no el de base', () => {
   const v = d => { const sc = {nombre: 'x', nivel: 1, con: 6, fue: 5, agl: 10, des: 10, esp: 2, habilidades: [{id: 'm', nombre: 'Mordisco infectado', cd: 4, sintesis: 1, detalle: d}]}; CreepCalculo.normalizar(sc); return sc.habilidades[0].detalle.slice(-13); };
@@ -10421,7 +10421,7 @@ prueba('🐉 El bestiario en el pool de habilidades de creep (2026-12-09): las d
     t('Embestida').includes('bestia') && !t('Embestida').includes('humanoide'), t('Fotosíntesis voraz').includes('planta'), HABILIDADES_CREEP_CATALOGO.filter(e => e.nombre === 'Embestida').length,
     HABILIDADES_CREEP_CATALOGO.find(e => e.nombre === 'Zarpazo').etiquetas.includes('garras'), HABILIDADES_CREEP_CATALOGO.find(e => e.nombre === 'Cornada').etiquetas.includes('cuernos y astas'),
     !!grupo && grupo.tags.includes('garras') && grupo.tags.includes('zarcillos y raíces'), B.find(e => e.nombre === 'Fotosíntesis voraz').datos.cd],
-    ['Embestida,Colmillazo,Todas a una,Cortar la coraza,Rugido,Lianas,Abrazo de zarcillos,Brinco,Fotosíntesis voraz,Silencio nocturno,Picada silenciosa,Pasada rasante,Aguijonazo,Chorro de ácido,Tela tendida,Resplandor,Fogonazo,Chispazo,Zumbido de la colmena,Feromona de alarma,Mordida al tobillo,Entre la hojarasca,Esporas somníferas,Manos largas,Polvo de hada,Mordisco de roca,Chasquido de mandíbulas,Cerrar el caparazón,Dentellada,Aguijonazo certero,Red de seda,Nube de metano,Llamarada de gas,Temblor', true, true, true, true, 1, true, true, true, 4]);
+    ['Embestida,Colmillazo,Todas a una,Cortar la coraza,Rugido,Lianas,Abrazo de zarcillos,Brinco,Fotosíntesis voraz,Silencio nocturno,Picada silenciosa,Pasada rasante,Aguijonazo,Chorro de ácido,Tela tendida,Resplandor,Fogonazo,Chispazo,Zumbido de la colmena,Feromona de alarma,Mordida al tobillo,Entre la hojarasca,Esporas somníferas,Manos largas,Polvo de hada,Mordisco de roca,Chasquido de mandíbulas,Cerrar el caparazón,Dentellada,Polvareda,Mordisco al talón,Aguijonazo certero,Red de seda,Nube de metano,Llamarada de gas,Temblor', true, true, true, true, 1, true, true, true, 4]);
   const f = armarHabilidadDeCreep(B.find(e => e.nombre === 'Fotosíntesis voraz').datos, 1);
   igual([f.nombre, f.nombreOriginal, f.curaMasCon, f.curaSinCon, !!f.unaVez, f.cd], ['Fotosíntesis voraz', 'Segundo aliento', 10, true, false, 5]);
 });
@@ -10583,12 +10583,12 @@ prueba('🕳 Bestiario esencial (2026-12-10): el Topo excavador — reemplaza al
     [1, 'esencial,bestiario,cuevas y minas,pradera,bosque,melee,nivel 1,bestia', '9,8,6,8,2', 45, '8:1:Sangrado 3/6', 'Excavar,Zarpazo subterráneo,Temblor subterráneo,Temblor', true, true, '1,', 4, 'Garra de topo', 0,
      '1:1: 3:2:Excavar 3:2:Excavar 4:3:', true, true]);   // (2026-12-11: Fuerza 8 y Agilidad 6; Excavar por piezas; el Temblor de arriba es el Pisotón)
 });
-prueba('🐀 Bestiario esencial (2026-12-10): la Rata de socavón — reemplaza a la de las minas; vara L2 Envenenador, Mordisco infectado y Dentellada', () => {
+prueba('🐀 Bestiario esencial (2026-12-10; rehecha 2026-12-11): la Rata de socavón — vara L2 Envenenador; dientes con 50 % de Veneno 2, Polvareda, Mordisco al talón y Chillido', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Rata de socavón'), c = todos[0], d = c.datos, a = d.equipo[0];
   igual([todos.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax,
     [a.tipoDado, a.danoFijo, a.perfora, (a.efectosGolpe || []).map(e => e.nombre + ' ' + e.exitos + '/' + e.caras + ' ×' + e.stacks).join()].join(':'),
     d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '')).join(), CreepCalculo.defensaEfectiva(d), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
-    [1, 'esencial,bestiario,cuevas y minas,alcantarillas,ciudad,asalto,nivel 1,bestia', '6,5,10,10,2', 30, '4:1:1:', 'Mordisco infectado:,Dentellada:Estocada', 2, 'Cola de rata', 0]);
+    [1, 'esencial,bestiario,cuevas y minas,alcantarillas,ciudad,asalto,nivel 1,bestia', '6,5,10,10,2', 30, '4:1:1:Envenenar 1/2 ×2', 'Polvareda:Bomba de humo,Mordisco al talón:Puñalada trapera,Chillido:', 2, 'Cola de rata', 0]);
 });
 prueba('🦂 Bestiario esencial (2026-12-10): el Escorpión de cavernas — reemplaza a la Araña de cavernas; vara R1, el aguijón a distancia y de cerca, con Veneno 2', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Escorpión de cavernas'), c = todos[0], d = c.datos, [a, b] = d.equipo;

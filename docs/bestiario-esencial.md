@@ -114,7 +114,7 @@ no van al bestiario, quedan como están.
 | Tanque | 🪲 Escarabajo de cobre ♻ (era nivel 2) | insecto | caparazón que se cierra; embestida blindada que empuja |
 | Tanque | 🔩 Golem de chatarra ✅ (en lugar del Limo de cueva; reemplaza al Golem de escoria de nivel 3) | constructo | vara T2: Puños de chatarra (Derribar 25 %), inmune a lo tóxico, débil al ácido, Esquirlas de chatarra y Plantarse (✅ 2026-12-10) |
 | Híbrido | 🕳 Topo excavador ♻ ✅ (era nivel 2) | mamífero | vara H2: Garras de excavación (Sangrado 50 %), Pelaje de tierra, Excavar por piezas: Zarpazo subterráneo y Temblor subterráneo (✅ 2026-12-11), y el Temblor de arriba |
-| Liviano | 🐀 Rata de socavón ♻ ✅ | mamífero | vara L2: Dientes de rata (Perfora 1), Pelaje sarnoso, Mordisco infectado y Dentellada (✅ 2026-12-10; el chillido que llama a otras ratas, sin poner) |
+| Liviano | 🐀 Rata de socavón ♻ ✅ | mamífero | vara L2: Dientes de rata (Perfora 1, 50 % de Veneno 2), Pelaje sarnoso, Polvareda, Mordisco al talón y Chillido (✅ rehecha 2026-12-11: apuesta al crítico) |
 | Liviano | 🦇 Murciélago vampiro ✅ | mamífero | vara L4: colmillos que drenan la mitad, Vuela y Paso ligero, Picada (Hit and run) y Mordida rápida (Tajo veloz) (✅ 2026-12-10; colgarse del techo en sigilo, idea para después) |
 | Liviano | 🐛 Ciempiés gigante ✅ | insecto | vara L5: Mandíbulas con 33 % de Veneno, **Doble mordida** (inventada: si pega, vuelve a morder al mismo rival; vtt-hexgrid/js/78 `dobleMordidaResuelto`) y Patas que traban (Golpe a la rodilla) (✅ 2026-12-11; Débil al fuego, como casi todo bicho) |
 | Rango | 🦂 Escorpión de cavernas ♻ (reemplaza a la Araña de cavernas, que era nivel 3) | arácnido | lanza el aguijón envenenado y atrapa con una red de seda; de cerca pica con el mismo aguijón (✅ 2026-12-10) |
@@ -189,6 +189,19 @@ Cómo quedó: el Zarpazo es el del pool (ya tenía nombre de bestia: Crítico po
 - Estrategia: «Híbrido. Se esconde bajo tierra y sale al lado del más débil. Su punto débil: cuando sale queda expuesto.»
 
 #### 🐀 Rata de socavón — Liviano (vara: L2 Envenenador) (✅ programada, 2026-12-10: reemplaza a la de las minas)
+
+**Rehecha (dueño, 2026-12-11)**: «siendo tan flancito… lo ideal va a ser apostar al crítico… que el mordisco sí tenga un 50 % de dejar veneno y
+perfora 1… y que sus skills apunten a ser crítico… el otro skill puede ser un hit and run o la polvareda… y también le vamos a poner chillido»; de las
+dos propuestas eligió «la de la emboscada». Quedó (probada en el mapa el 2026-12-11: Polvareda → Sigilo → Mordisco al talón por la espalda, crítico y Veneno):
+- 🦷 **Dientes de rata**: Tipo 4, 1 dado + 1, Perfora 1, 50 % de dejar Veneno 2 (como la Yarará). Sin Crítico frecuente en el arma: el crítico lo buscan las habilidades.
+- 🐀 **Pelaje sarnoso**: Defensa +2 · PdG +1 (sin cambios).
+- 💨 **Polvareda** (= Bomba de humo): nube de 7 casillas, Sigilo y hasta 3 casillas gratis. 3 No2 y 3 SP, o cooldown 4.
+- 🦷 **Mordisco al talón** (= Puñalada trapera): desde la espalda, +1 dado y Crítico frecuente +1; en Sigilo, el doble de dados del arma. 4 SP, o cooldown 5.
+- 📣 **Chillido**: mal herida (mitad de la vida o menos), aparece otra rata con la vida llena; una vez por combate; 2 No2.
+- Salen el Mordisco infectado y la Dentellada. Estrategia: «Levanta una polvareda, se esconde y da la vuelta para morder por la espalda, donde busca el crítico…».
+- Abierto (2026-12-11): con un arma de 1 dado, «el doble de dados» en Sigilo da lo mismo que el +1 de la espalda (2d4 en los dos casos).
+
+Lo de antes:
 
 Cómo quedó: el Mordisco infectado es el del pool (ya tenía nombre de bestia: Perfora 2 y Veneno 3); la Estocada → Dentellada. **Los Dientes de rata quedaron simples** (dueño, 2026-12-10: con Veneno en el arma el Mordisco infectado quedaba redundante, y Sangrado se parece mucho a Veneno): Tipo 4, 1 dado + 1, Perfora 1, sin efectos. El veneno lo pone solo el Mordisco infectado. **El chillido (Plaga en la galería, llamar ratas) queda para los niveles más altos**: la idea del dueño es hacer después más niveles de estas criaturas.
 

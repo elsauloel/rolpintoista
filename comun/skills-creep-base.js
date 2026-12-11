@@ -1081,8 +1081,8 @@
   // «no es un estado… es algo que se le suma a un ataque»): un ataque con su arma con +1 PdG, +2 al daño, Crítico frecuente +1 y potente +1. Costo el de la
   // clase: el ataque y 2 SP, o cooldown 2.
   // ✔ Crítico potente revisado (dueño, 2026-11-05: «La revisión de crítico potente en skills. Sugerencias me parecen bien»): Potente +1 → +3.
-  // (dueño, 2026-12-11: «el Ojo de asesino y todas sus variantes tiene que costar un SP más y una espera más»: 3 SP y cooldown 3 → 4 en el juego.)
-  H('Ojo de asesino', 'D', '*', 'e', 3, aA('Fija la mirada en el punto débil y pega: un ataque con su arma con +1 a la Probabilidad de Golpe, +2 al daño, Crítico frecuente +1 y Crítico potente +3. Cuesta lo de un ataque y 3 SP, o cooldown 3.',
+  // (dueño, 2026-12-11: «es bastante fuerte… les vamos a subir a 3 SP… y le vamos a poner 3 de cooldown»: 3 SP y cooldown 3 en el juego.)
+  H('Ojo de asesino', 'D', '*', 'e', 2, aA('Fija la mirada en el punto débil y pega: un ataque con su arma con +1 a la Probabilidad de Golpe, +2 al daño, Crítico frecuente +1 y Crítico potente +3. Cuesta lo de un ataque y 3 SP, o cooldown 2.',
     {pdg: 1, fijo: 2, critBono: 1, critpotBono: 3}, 'va al duelo como un ataque con +1 PdG, +2 al daño y Crítico frecuente +1 y potente +3', 3, []));
   // 💨 Auditada (dueño, 2026-10-26; Choque liviano, «desaparecer en la pelea»: «me gusta mucho al punto de que la pondría en la clase también. Que se mueva
   // hasta 3 casillas gratis»; «3 SP y 3 nitros»): la niebla a sus pies (diámetro 3, 1 turno), Sigilo aunque lo vean y hasta 3 casillas gratis sin
@@ -1868,7 +1868,7 @@
       reglas: ["Sobre alguien caído no hace nada."]},
     "Hit and run": {antes: "Pica y se aleja: un ataque con", detalle: "Pica y se aleja: un ataque con su arma; pegue o no, después se aleja hasta 2 casilleros, gratis (sin No2) y sin dar ataque de oportunidad. Cuesta lo de un ataque y 2 SP, o cooldown 3.",
       reglas: []},
-    "Ojo de asesino": {antes: "Fija la mirada en el punto déb", detalle: "Fija la mirada en el punto débil y pega: un ataque con su arma con +1 a la Probabilidad de Golpe, +2 al daño, Crítico frecuente +1 y Crítico potente +3. Cuesta lo de un ataque y 3 SP, o cooldown 3.",
+    "Ojo de asesino": {antes: "Fija la mirada en el punto déb", detalle: "Fija la mirada en el punto débil y pega: un ataque con su arma con +1 a la Probabilidad de Golpe, +2 al daño, Crítico frecuente +1 y Crítico potente +3. Cuesta lo de un ataque y 3 SP, o cooldown 2.",
       reglas: []},
     "Golpe a la rodilla": {antes: "Un golpe seco a la rodilla: un", detalle: "Un golpe seco a la rodilla: un ataque con su arma; si pega, queda Rengo 2 turnos (moverse le cuesta 2 No2 por casillero). Cuesta lo de un ataque y 2 SP, o cooldown 3.",
       reglas: []},
@@ -1999,6 +1999,12 @@
     sp.detalle = sp.detalle.replace('Endurece el cuerpo como el hierro', 'Se encierra en su caparazón de cobre'); });
   BV('Dentellada', 'Estocada', ['bestia'], ['colmillos y mandíbulas'], sp => {   // 🐀 Rata de socavón
     sp.detalle = sp.detalle.replace('Una punzada directa al punto débil', 'Una mordida directa al punto débil'); });
+  // 🐀 Rata de socavón rehecha (dueño, 2026-12-11: «siendo tan flancito… lo ideal va a ser apostar al crítico»; «vamos con la de la emboscada»): se esconde
+  // en la Polvareda (la Bomba de humo; el mapa reconoce la nube por el nombre, docs/nubes-que-tapan.md) y muerde por la espalda (la Puñalada trapera).
+  BV('Polvareda', 'Bomba de humo', ['bestia'], ['cuerpo entero'], sp => {
+    sp.detalle = sp.detalle.replace('Revienta una bomba de humo a sus pies', 'Escarba y levanta una polvareda a sus pies'); });
+  BV('Mordisco al talón', 'Puñalada trapera', ['bestia'], ['colmillos y mandíbulas'], sp => {
+    sp.detalle = sp.detalle.replace('Un ataque con su arma desde la espalda del objetivo', 'Se escurre a la espalda y le muerde el talón: un ataque con su arma desde la espalda del objetivo'); });
   // 🦂 Escorpión de cavernas (2026-12-10): la vara es el R1 Tirador de precisión (Tiro certero y, en lugar del Tiro a la cabeza, la Red: atrapa desde lejos).
   BV('Aguijonazo certero', 'Tiro certero', ['bestia'], ['aguijón'], sp => {
     sp.detalle = sp.detalle.replace('Un disparo que busca el hueco de la armadura', 'Lanza el aguijón buscando el hueco de la armadura');

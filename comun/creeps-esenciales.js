@@ -1049,15 +1049,17 @@
     trofeo: {nombre: 'Garra de topo'},
     estrategia: 'Híbrido. Se mete bajo tierra, donde nadie lo puede elegir de objetivo. Desde abajo hace temblar el suelo para dejar sentados a los que lo rodean, a riesgo de que el temblor lo saque. Después sale con un zarpazo al lado del más débil y lo deja rengo. Su punto débil: aguanta muy poco la presión mental (Res.Mt 2) y tiene poco SP.'});
 
-  // 🐀 Rata de socavón (2026-12-10): la de las minas de nivel 1, rehecha. La vara: el L2 Envenenador (sus 33 puntos; la Daga ritual → los dientes, con el
-  // mismo Veneno 2 siempre y Perfora 1; el chaleco y los guantes → el pelaje). Hoja envenenada → el Mordisco infectado del pool (ya es de bestia); Estocada → Dentellada.
+  // 🐀 Rata de socavón (2026-12-10): la de las minas de nivel 1, rehecha. La vara: el L2 Envenenador (sus 33 puntos; el chaleco y los guantes → el pelaje).
+  // Rehecha otra vez (dueño, 2026-12-11: «siendo tan flancito… lo ideal va a ser apostar al crítico»; «vamos con la de la emboscada»): los dientes con
+  // 50 % de Veneno 2 (como la Yarará), la Polvareda (Bomba de humo) para entrar en sigilo, el Mordisco al talón (Puñalada trapera) y el Chillido.
   bestia({linea: 'B-CUE-L2', zona: 'cuevas y minas', nombre: 'Rata de socavón', rol: 'liviano', rolTxt: 'asalto', nivel: 1, atrib: [6, 5, 10, 10, 2],   // Con Fue Agi Des Esp
     arma: {nombre: 'Dientes de rata', tipoDado: 4, peso: 1, fijo: 1, perfora: 1,
-      detalle: 'Tipo 4 · 1 dado + 1 · Perfora 1'},
+      efectosGolpe: [{nombre: 'Envenenar', caras: 2, exitos: 1, dado: '', stacks: 2, detalle: '50 % de dejar Veneno (2 stacks).'}],
+      detalle: 'Tipo 4 · 1 dado + 1 · Perfora 1 · Veneno 2 stacks 50 %'},
     armadura: {nombre: 'Pelaje sarnoso', mods: [{stat: 'def', val: 2}, {stat: 'pdg', val: 1}], detalle: 'Defensa +2 · PdG +1.'},
-    habilidades: ['Mordisco infectado', 'Dentellada'],
+    habilidades: ['Polvareda', 'Mordisco al talón', 'Chillido'],
     trofeo: {nombre: 'Cola de rata'},
-    estrategia: 'Liviano. Muerde y se mueve: cada mordida deja veneno y entre varias lo acumulan rápido. Su punto débil: aguanta poco.'});
+    estrategia: 'Liviano. Levanta una polvareda, se esconde y da la vuelta para morder por la espalda, donde busca el crítico; cada mordida puede dejar veneno. Mal herida, chilla y llama a otra. Su punto débil: aguanta poco.'});
 
   // 🦂 Escorpión de cavernas (2026-12-10): reemplaza a la Araña de cavernas de las minas (dueño: «la seda no tiene nada que ver con daño T4, que es
   // perforante. La cambiaría por un escorpión que lanza su aguijón… los escorpiones también tienen seda y son arácnidos»). La vara: el R1 Tirador de

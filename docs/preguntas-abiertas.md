@@ -4704,3 +4704,19 @@ Ef.Esp y resistencias. Opciones propuestas (Claude recomienda la A):
   sílice, la estática y el vapor. Una trampa de gas cuenta recién cuando se disparó y dejó la nube. «Ver detalle» de la zona lo dice («💥 Fuego»).
 - ✋ A mano: un golpe de fuego que no deja fuego en el piso (una espada de fuego, la Llamarada) no la prende solo; lo decide la mesa.
 - Abierto, si se quiere: ¿2d6 para todas, o según el tamaño o el tipo de gas? ¿El Anillo de miasma (un aura que sigue al token) también? Hoy no.
+
+## P460 · Las habilidades de creep que usan el Especial cuestan más SP (dueño, 2026-12-11) — abierta
+«Todas las habilidades que tengan el stat especial y sus derivados como parte de su potencia o de su probabilidad de golpe tengan un coste de SP más
+alto que los skills que no se valen del mismo. Porque los skills que se valen de especial van a tener más disponibilidad de maná» (el SP de un creep
+es su Especial × 3). Relevamiento (2026-12-11, las 214 auditadas): las 67 que usan PdG.Esp, Ef.Esp o el Especial cuestan 3,4 SP de promedio; las 147
+que no, 2,5 (la mayoría, 2). Doce de Especial cuestan 1 o 2: Escalofrío, Espina tóxica, Punzada mental, Transfusión sanguínea (1); Aguja siniestra,
+Descarga arcana, Feromona de alarma, Señalar la presa, Smite, Chasquido de mandíbulas, Rugido, ¡Tu vieeeja! (2). Propuesto: (A) piso de 3 SP para
+las de Especial (cambian esas doce) o (B) +1 SP a todas las de Especial. Falta que el dueño elija.
+
+## P461 · Los botones de Flash arriba del mapa: cuántos y con qué emoji (dueño, 2026-12-11) — abierta
+«Si son tantas y cada una tiene su propio botón… tiene una proyección al infinito… mostrar n cantidad de botones… y después agruparlas… puede que
+tengamos que repetir emojis… para habilidades que tengan efectos dentro de un mismo universo conceptual.» Hoy: los creeps ya van agrupados (un solo ✨
+«Flash de creep» que abre la lista, más 🧿 Mal de ojo y 🤺 Desarmar aparte, vtt-hexgrid/js/71, 60, 62); los personajes tienen un botón por habilidad
+solo para cuatro (🛡️ Blindaje, 🫧 Shield, 🗿 Estoicismo, 💥 Shockwave, js/61) y las otras Flash (Sonic Boom, Temblor subterráneo) se usan desde la
+Botonera; aparte, los de repetir o sumar a una tirada (💪 Empower, 🐈‍⬛ Enyetar, 🧚 Golpe de suerte, 🃏 Wildcard). Propuesto: un botón por familia
+con emoji compartido (escudos, ondas, repetir tirada, potenciar…) y, pasado un tope, un solo ⚡ que abre la lista. Falta que el dueño elija.

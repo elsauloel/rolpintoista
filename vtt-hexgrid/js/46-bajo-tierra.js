@@ -67,7 +67,7 @@ function bajoTierraZonaAviso(el, t){
 function excavarEsperaAlSalir(t, vuelve){
   if(!t || t.tipo !== 'creep' || !soyGM || typeof modificarCreep !== 'function') return;
   modificarCreep(String(t.fichaId), sc => {
-    const h = (sc.habilidades || []).find(x => x && x.excavar && x.emerger);
+    const h = (sc.habilidades || []).find(x => x && x.excavar);
     if(!h) return false;
     h.cdActual = vuelve ? 0 : Math.max(num(h.cdActual), num(h.cd) || 1);
   }).catch(err => console.error('Excavar: no se pudo poner el cooldown', err));
@@ -359,7 +359,29 @@ setInterval(() => { try{ renderBajoTierraBotones(); }catch(e){} }, 700);
 function bajoTierraSalir(id){
   const t = tokens.get(id);
   if(!t || !t.bajoTierra) return;
-  emergerToken(id, {nombre: 'Salir', alSalir: () => { mesaLinea(`🕳 ${nombreDe(t)} sale de abajo de la tierra (sin atacar)`, 'recordatorio'); renderBajoTierraBotones(); }});
+  emergerToken(id, {nombre: 'Salir', alSalir: () => { bajoTierraMarcarSalida(id); mesaLinea(`🕳 ${nombreDe(t)} sale de abajo de la tierra (sin atacar)`, 'recordatorio'); renderBajoTierraBotones(); }});
+}
+/* 🧩 Recién salido (dueño, 2026-12-11: «el golpe solo lo puede hacer después de salir. O sea, si se sale del pozo, se mueve, ya pierde el bono del golpe»):
+   quien sale con ⬆ Salir (o con el botón de Excavar, abajo) puede pegar el Golpe desde abajo con su bono mientras no se mueva y en la misma ronda. El
+   Temblor que lo saca no cuenta: sale sin el bono. Lo anota esta pantalla (la que lo sacó). */
+const bajoTierraSalidos = new Map();   // tokenId → {col, fila, m}
+function bajoTierraMarcarSalida(id){ const t = tokens.get(id); if(t) bajoTierraSalidos.set(id, {col: t.col, fila: t.fila, m: Math.round(num(mantenimientoNumero))}); }
+function bajoTierraRecienSalido(id){
+  const x = bajoTierraSalidos.get(id), t = tokens.get(id);
+  if(!x || !t || t.bajoTierra) return false;
+  if(t.col !== x.col || t.fila !== x.fila || x.m !== Math.round(num(mantenimientoNumero))){ bajoTierraSalidos.delete(id); return false; }
+  return true;
+}
+function bajoTierraUsarSalida(id){ bajoTierraSalidos.delete(id); }
+/* 🌋 El Temblor desde abajo (dueño, 2026-12-11: «tiene un 40 % de salir»; «si saca de 1 a 4 sale, si saca de 5 a 10 no sale»; «el riesgo de salir del
+   pozo sin el bono»): después de lanzar la onda, un d10. Con 1 a 4 sale (arranca el cooldown 1 de Excavar, emergerToken) y sigue su turno, sin el bono. */
+function temblorAbajoSalida(tokenId, nombre){
+  const t = tokens.get(tokenId);
+  if(!t || !t.bajoTierra) return null;
+  const d = 1 + Math.floor(Math.random() * 10), sale = d <= 4;
+  mesaLinea(`🌋 ${nombre || nombreDe(t)}: d10 = ${d} → ${sale ? 'el temblor lo saca del pozo (sin el bono del golpe)' : 'sigue bajo tierra'}`, 'recordatorio');
+  if(sale) emergerToken(tokenId, {nombre: 'Temblor', alSalir: () => { bajoTierraSalidos.delete(tokenId); renderBajoTierraBotones(); }});
+  return d;
 }
 // La habilidad que lo saca atacando: la de Excavar (`excavar` + `emerger`) o, si no, la que tenga `emerger`.
 const habEmerger = lista => (lista || []).find(h => h && h.excavar && h.emerger) || (lista || []).find(h => h && h.emerger) || null;

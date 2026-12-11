@@ -188,6 +188,8 @@
     // 🕳 Excavar (2026-10-27): meterse bajo tierra y, con el mismo botón, salir apuñalando (vtt-hexgrid/js/12 y js/46).
     if(sp.excavar){ h.excavar = true; h.modo = 'auto'; if(sp.excavarNo2 !== undefined) h.excavarNo2 = sp.excavarNo2; if(sp.excavarSp !== undefined) h.excavarSp = sp.excavarSp; }
     if(sp.emerger) h.emerger = {...sp.emerger};
+    if(sp.piezaDe) h.piezaDe = sp.piezaDe;   // 🧩 pieza de otra habilidad (Excavar, 2026-12-11): la tarjeta de esa la muestra adentro
+    if(sp.temblorAbajo) h.temblorAbajo = true;   // 🌋 el Temblor desde abajo (vtt-hexgrid/js/46: el d10 de salir)
     if(sp.trampaColocar){ h.trampaColocar = JSON.parse(JSON.stringify(sp.trampaColocar)); h.modo = 'auto'; }   // 🌀 la trampa entera, como la de una varita (el Portal trampa, 2026-10-25): la coloca el mapa (trampaDeHabilidad)
     if(Array.isArray(sp.variantes)) h.variantes = JSON.parse(JSON.stringify(sp.variantes));   // ✨ el elemento a elegir al lanzarla (el Misil elemental, 2026-10-25, vtt-hexgrid/js/12)
     if(sp.azarElegir) h.azarElegir = {...sp.azarElegir};   // 🎰 al azar (su costo) o eligiendo (esto de más): el Arma elemental (2026-11-01, Combatiente.elegirVarianteAzar)

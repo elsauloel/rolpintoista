@@ -5,7 +5,7 @@
    salen de la parte privada del creep que el mapa ya escucha (creepsPriv). Por ahora solo dibuja: cada botón se lo pide a GM
    Tools en el marco (mensaje 'acciones-delegar'), que lo toca como siempre; lo que abra (el menú de ataque, Ver, un cartel) sale
    encima, en la capa de siempre. Sin 🔍 todavía (la de los creeps vive en GM Tools: 4c). */
-const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=20261204humanos', '../comun/creep-botonera.js?v=apurar1211', '../comun/creep-acciones.js?v=apurar1211b', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=20261202contra2'];
+const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=20261204humanos', '../comun/creep-botonera.js?v=piezas1211', '../comun/creep-acciones.js?v=apurar1211b', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=20261202contra2'];
 var ac = null;          // {creepId, host, raiz}
 var acCss = '';
 var acCargando = null;
@@ -507,6 +507,8 @@ function acLanzarAtaqueDeHab(sc, h, emergio){
     return;
   }
   // Saliendo de abajo, el golpe no se puede parrear: se puede esquivar (dueño, 2026-10-29: «se puede esquivar, pero no parrear»).
+  // (2026-12-11) Recién salido con ⬆ Salir y sin moverse: el golpe lleva el bono, como si saliera golpeando.
+  if(!emergio && pozo && !pozo[1].bajoTierra && armaSalida && typeof bajoTierraRecienSalido === 'function' && bajoTierraRecienSalido(pozo[0])){ emergio = true; bajoTierraUsarSalida(pozo[0]); }
   const atq = CreepAcciones.ataqueDeHab(sc, h, emergio && armaSalida ? {arma: {...armaSalida, sinParry: true}} : undefined);
   if(atq && atq.escudoGolpe && !atq.escudoGolpe.nombre) toast(`🛡 ${sc.nombre} no tiene un escudo puesto: ${h.nombre || 'el golpe'} pega con 1d10 + su Dmg`);   // (avisa y deja seguir)
   const bonoSalida = emergio && atq && atq.mods ? Math.round(num(h.emerger && h.emerger.pdg)) : 0;
@@ -746,10 +748,22 @@ async function acEjecutarHab(sc, habId){
   if(modo === 'auto' && Combatiente.tipoEjecucion(h.duelo) === 'flash'){ acFlashFuera(sc, h); return; }   // ⚡ sin No2, cooldown según el turno
   if(!(await CreepAcciones.confirmarSilencio(sc, h))){ toast(`${sc.nombre}: no usó ${h.nombre || 'la habilidad'}`); return; }   // el cartel del juego, antes de cobrar
   // 🕳 Excavar (2026-10-27, una sola habilidad): arriba, se mete en la tierra (su No2, sin cooldown ni SP); abajo, sigue como un ataque que sale apuñalando.
-  if(h.excavar && h.emerger){
+  // 🧩 (2026-12-11, Excavar por piezas) La base sola (sin `emerger`): arriba se mete; abajo sale, sin costo (como ⬆ Salir: el golpe es otra pieza).
+  if(h.excavar){
     const e = tokenEntradaCreep(sc.id);
     if(!e){ toast(`${sc.nombre} no tiene token en este mapa: ${h.nombre || 'Excavar'} necesita el token`); return; }
-    if(!e[1].bajoTierra){ await acExcavarMeterse(sc, h, e[0]); return; }
+    if(!e[1].bajoTierra){
+      if(num(h.cdActual) > 0 && !(await Confirmar.preguntar(`${sc.nombre} salió hace poco: no se puede volver a meter hasta su próximo turno (cooldown ${fmt(num(h.cdActual))}). ¿Meterse igual?`,
+        {titulo: h.nombre || 'Excavar', icono: '🕳', si: 'Meterse igual'}))) return;
+      await acExcavarMeterse(sc, h, e[0]); return;
+    }
+    if(!h.emerger){ bajoTierraSalir(e[0]); return; }
+  }
+  // 🌋 El Temblor desde abajo (2026-12-11): solo bajo tierra (avisa y deja seguir; afuera no hay d10).
+  if(h.temblorAbajo){
+    const e = tokenEntradaCreep(sc.id);
+    if(e && !e[1].bajoTierra && !(await Confirmar.preguntar(`${h.nombre || 'Temblor desde abajo'} se usa desde abajo de la tierra, y ${sc.nombre} está afuera. ¿Usarlo igual?`,
+      {titulo: h.nombre || 'Temblor desde abajo', icono: '🌋', si: 'Usarlo igual'}))){ toast(`${sc.nombre}: no usó ${h.nombre || 'la habilidad'}`); return; }
   }
   if(!(await CreepAcciones.confirmarSP(sc, h))){ toast(`${sc.nombre}: no usó ${h.nombre || 'la habilidad'}`); return; }   // 💧 modo SP: no le alcanza
   // 💍 Una habilidad que mueve (Dash, Salto, Takle, Carga, Parpadeo) con Puntería certera / Foco activos: el aviso antes de cobrar (js/126, 2026-11-21).
@@ -762,12 +776,12 @@ async function acEjecutarHab(sc, habId){
     if(n !== null && n < 2 && !(await Confirmar.preguntar(`${h.nombre || 'Dos al hilo'} necesita al menos dos rivales pegados a ${sc.nombre} (tiene ${n}). ¿Usarla igual?`,
       {titulo: h.nombre || 'Dos al hilo', icono: '⚔', si: 'Usarla igual'}))){ toast(`${sc.nombre}: no usó ${h.nombre || 'la habilidad'}`); return; }
   }
-  if((h.excavar || h.emerger) && !(h.excavar && h.emerger)){   // 🕳 Bajo tierra (js/46): hace falta el token; avisa y deja seguir
+  if(h.emerger && !h.excavar){   // 🕳 El golpe al salir (js/46): hace falta el token; avisa y deja seguir
     const e = tokenEntradaCreep(sc.id);
     if(!e){ toast(`${sc.nombre} no tiene token en este mapa: ${h.nombre || 'la habilidad'} necesita el token`); return; }
-    if(h.excavar && e[1].bajoTierra){ toast(`${sc.nombre} ya está bajo tierra`); return; }
-    if(h.emerger && !e[1].bajoTierra && !(await Confirmar.preguntar(`${sc.nombre} no está bajo tierra (le falta Excavar). ¿Usar ${h.nombre || 'la habilidad'} igual, como un ataque común, sin salir de un pozo?`,
-      {titulo: 'No está bajo tierra', icono: '🕳', si: 'Usarla igual'}))) return;
+    // (2026-12-11) Recién salido con ⬆ Salir, sin moverse: lleva el bono. Si no, solo como un ataque común.
+    if(!e[1].bajoTierra && !(typeof bajoTierraRecienSalido === 'function' && bajoTierraRecienSalido(e[0])) && !(await Confirmar.preguntar(`${h.nombre || 'El golpe desde abajo'} es al salir del pozo, y ${sc.nombre} no está bajo tierra ni acaba de salir. ¿Usarlo igual, como un ataque común, sin el bono?`,
+      {titulo: 'No está saliendo del pozo', icono: '🕳', si: 'Usarlo igual'}))) return;
   }
   // 🔥 El largo a elegir (Muro de fuego, 2026-10-24): de qué largo, el costo y recién ahí se cobra y se ejecuta.
   const largo = h.largoVariable ? await muroLargo(sc, h) : null;
@@ -822,6 +836,7 @@ async function acEjecutarHab(sc, habId){
     if(typeof vigilanciaActivada === 'function') vigilanciaActivada(sc2, h2);   // 👁 es su ataque del turno (js/58)
     if(typeof golpeAnunciadoActivado === 'function') golpeAnunciadoActivado(sc2, h2);   // 🪓 a quién apunta y el anuncio (js/63)
     CreepAcciones.terminarHab(sc2, h2, p, acHabUi());
+    if(h2 && h2.temblorAbajo && typeof temblorAbajoSalida === 'function'){ const e = tokenEntradaCreep(id); if(e) temblorAbajoSalida(e[0], sc2.nombre); }   // 🌋 el d10 de salir (js/46)
     acDibujar();
   });
 }
@@ -973,7 +988,7 @@ function cerrarAccionesNuevas(){
    estados para la Ejecución, con el selector común (los "Mis presets" del GM no están en la partida: ver pendientes 7b). */
 const ACE_PIEZAS = ['../comun/creep-editor.js?v=20261210gusano', '../comun/asistente-duelo-hab.js?v=20261127unico2'];
 // Las recetas de habilidades de fábrica (para ↻ Reemplazar y ⬆ Subir): pesadas, recién cuando hacen falta.
-const ACE_BASE = ['../comun/creeps-base.js?v=excav1211', '../comun/skills-creep-base.js?v=excav1211'];
+const ACE_BASE = ['../comun/creeps-base.js?v=piezas1211', '../comun/skills-creep-base.js?v=piezas1211'];
 async function acCargarEditor(){ await acCargarPiezas(); await cargarPiezas(SE_PIEZAS); await cargarPiezas(ACE_PIEZAS); }
 // ⬆ Subir una habilidad del creep a la biblioteca compartida (corrección o algo nuevo); su `bibOrigen` nuevo se guarda en el creep.
 async function acSubirHab(creepId, habId){

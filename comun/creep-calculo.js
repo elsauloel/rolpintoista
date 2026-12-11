@@ -131,19 +131,32 @@ const CreepCalculo = (() => {
         ['detalle', 'reglas'].forEach(k => { if(typeof h[k] === 'string') h[k] = h[k].replace(/ \(habilidad lenta: el combate arranca con el cooldown activo\)/g, ''); });
         h.saltoApDisp = true; cambio = true;
       }
-      // 🕳 Excavar, cooldown 1 al salir (dueño, 2026-12-11): la guardada antes tenía cooldown 4 (o 3) al salir atacando. Una vez (`excavarCd1`).
-      if(h.excavar && h.emerger && !h.excavarCd1){
-        h.cd = 1; if(num(h.cdActual) > 1) h.cdActual = 1;
-        if(typeof h.detalle === 'string') h.detalle = h.detalle.replace(/, cooldown \d+\.\s*$/, '. Al salir, atacando o no, arranca un cooldown 1: no se puede volver a meter hasta su próximo turno.');
-        if(typeof h.reglas === 'string') h.reglas = h.reglas.replace(/El cooldown arranca al salir\./, 'El cooldown 1 arranca al salir, atacando o no (también en modo SP): recién en su próximo turno se puede volver a meter.').replace(/cooldown \d+ \(con SP/g, 'cooldown 1 (con SP');
-        h.excavarCd1 = true; cambio = true;
-      }
       if(MISILES_LENTOS.includes(h.nombre) && num(h.cd) === 2){
         h.cd = 4; if(num(h.cdActual) > 4) h.cdActual = 4;
         ['detalle', 'reglas'].forEach(k => { if(typeof h[k] === 'string') h[k] = h[k].replace(/cooldown 2\b/g, 'cooldown 4'); });
         cambio = true;
       }
     });
+    /* 🧩 Excavar por piezas (dueño, 2026-12-11): la guardada antes (meterse y salir golpeando, todo en una: `excavar` + `emerger`) se parte en la base
+       (meterse y salir, cooldown 1 al salir) y la pieza Golpe desde abajo (el golpe, cooldown 3 y 2 SP), con los textos de las recetas. Una vez. */
+    {
+      const hs = sc.habilidades || [], rec = n => { try{ const e = (window.HABILIDADES_CREEP_BASE || []).find(x => x.nombre === n); return e ? armarHabilidadDeCreep(e.datos, nivel) : null; }catch(err){ return null; } };
+      for(let k = hs.length - 1; k >= 0; k--){
+        const h = hs[k];
+        if(!h || !h.excavar || !h.emerger) continue;
+        const rb = rec('Excavar'), rg = rec('Golpe desde abajo');
+        const golpe = {...JSON.parse(JSON.stringify(h)), id: (h.id || 'h') + '-golpe', nombre: 'Golpe desde abajo', cd: 3, cdActual: 0, piezaDe: 'Excavar', spCosto: 2};
+        ['excavar', 'excavarNo2', 'excavarSp', 'excavarCd1', 'apuroClave'].forEach(x => delete golpe[x]);
+        if(rg){ golpe.detalle = rg.detalle; golpe.reglas = rg.reglas; if(rg.ataqueTxt) golpe.ataqueTxt = rg.ataqueTxt; }
+        if(/zarpazo/i.test(String(h.detalle || ''))) golpe.nombre = 'Zarpazo desde abajo';   // (el Topo excavador)
+        delete h.emerger; delete h.excavarCd1;
+        Object.assign(h, {cd: 1, nitrosCosto: 1, spCosto: 1, modo: 'auto', duelo: {objetivo: 'uno mismo', tira: '', contra: [], efectos: []}, cdActual: Math.min(1, num(h.cdActual))});
+        delete h.tiradaStat; delete h.tiradaExtra;
+        if(rb){ h.detalle = rb.detalle; h.reglas = rb.reglas; if(rb.ataqueTxt) h.ataqueTxt = rb.ataqueTxt; }
+        hs.splice(k + 1, 0, golpe);
+        cambio = true;
+      }
+    }
     // (al final, después de las demás puestas al día: así el texto sale con el cooldown y los costos ya corregidos)
     (sc.habilidades || []).forEach(h => {
       if(!h) return;
@@ -741,7 +754,7 @@ const CreepCalculo = (() => {
   /* ---------- Habilidades: modo y si se pueden usar ---------- */
   function modoHab(h){ return Combatiente.modoHab(h, h && h.duelo && typeof h.duelo === 'object' ? h.duelo : null); }   // la regla común
   // ¿Se puede usar ahora? La regla común (P133): cooldown, No2 y vida (una 📣 manual no cobra nada).
-  function bloqueoHab(sc, h){ return Combatiente.bloqueoHab(modoSP(sc) && !(h && h.excavar && h.emerger) ? {...h, cdActual: 0} : h, {modo: modoHab(h), nitros: sc.nitros, costo: costoNitrosHab(sc, h), hp: sc.hp}); }   // (en modo SP no hay cooldown; 🕳 salvo el de Excavar, que es «hasta su próximo turno», 2026-12-11)
+  function bloqueoHab(sc, h){ return Combatiente.bloqueoHab(modoSP(sc) && !(h && h.excavar) ? {...h, cdActual: 0} : h, {modo: modoHab(h), nitros: sc.nitros, costo: costoNitrosHab(sc, h), hp: sc.hp}); }   // (en modo SP no hay cooldown; 🕳 salvo el de Excavar, que es «hasta su próximo turno», 2026-12-11)
   /* 💧 SP para creeps (dueño, 2026-10-20: «que las skills puedan usar SP en vez de cooldown, con un switch, para probar las dos en simultáneo»).
      `sc.modoSP`: sus habilidades cuestan SP (además de sus No2) y no tienen cooldown. Máximo como un personaje: Especial × 3 (+ lo que sume el
      equipo o un estado al stat `sp`); recarga al empezar su turno la mitad del Especial, **nunca menos de 1** (dueño). El SP de una habilidad:

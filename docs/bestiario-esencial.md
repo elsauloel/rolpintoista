@@ -113,7 +113,7 @@ no van al bestiario, quedan como están.
 | Warrior | 🦀 Cangrejo de cueva ✦ ✅ (en lugar del «Escorpión de cueva») | crustáceo | vara W3 Martillero (Fue −1, Des +1): Pinza (Tipo 10, Pajaritos 33 %), Abrazo crustáceo (agarra) y Pinzazo (+2 al daño y Demora) (✅ 2026-12-10) |
 | Tanque | 🪲 Escarabajo de cobre ♻ (era nivel 2) | insecto | caparazón que se cierra; embestida blindada que empuja |
 | Tanque | 🔩 Golem de chatarra ✅ (en lugar del Limo de cueva; reemplaza al Golem de escoria de nivel 3) | constructo | vara T2: Puños de chatarra (Derribar 25 %), inmune a lo tóxico, débil al ácido, Esquirlas de chatarra y Plantarse (✅ 2026-12-10) |
-| Híbrido | 🕳 Topo excavador ♻ ✅ (era nivel 2) | mamífero | vara H2: Garras de excavación (Sangrado 50 %), Pelaje de tierra, Excavar (el «bajo tierra» del mapa) y Zarpazo (✅ 2026-12-10) |
+| Híbrido | 🕳 Topo excavador ♻ ✅ (era nivel 2) | mamífero | vara H2: Garras de excavación (Sangrado 50 %), Pelaje de tierra, Excavar por piezas: Zarpazo desde abajo y Temblor desde abajo (✅ 2026-12-11), y el Temblor de arriba |
 | Liviano | 🐀 Rata de socavón ♻ ✅ | mamífero | vara L2: Dientes de rata (Perfora 1), Pelaje sarnoso, Mordisco infectado y Dentellada (✅ 2026-12-10; el chillido que llama a otras ratas, sin poner) |
 | Liviano | 🦇 Murciélago vampiro ✅ | mamífero | vara L4: colmillos que drenan la mitad, Vuela y Paso ligero, Picada (Hit and run) y Mordida rápida (Tajo veloz) (✅ 2026-12-10; colgarse del techo en sigilo, idea para después) |
 | Liviano | 🐛 Ciempiés gigante ✅ | insecto | vara L5: Mandíbulas con 33 % de Veneno, **Doble mordida** (inventada: si pega, vuelve a morder al mismo rival; vtt-hexgrid/js/78 `dobleMordidaResuelto`) y Patas que traban (Golpe a la rodilla) (✅ 2026-12-11; Débil al fuego, como casi todo bicho) |

@@ -1022,19 +1022,17 @@
   // 🕳 Topo excavador (2026-12-10): el de las minas de nivel 2, rehecho. La vara: el H2 Saltador (sus 33 puntos; el Hacha de vikingo → las garras, con
   // Sangrado en vez de Rompe armadura, como el Jabalí; la rodela, el chaleco y las botas → el pelaje). El Salto → Excavar (las dos sirven para entrar y
   // salir; la de bajo tierra que ya existe en el mapa), con su nombre; Pegar fuerte → el Zarpazo del pool (ya es de bestia).
-  const excavarConGarras = h => {
-    const g = t => String(t || '').replace(/sale apuñalando/g, 'sale con un zarpazo').replace(/apuñala/g, 'le da un zarpazo');
-    h.detalle = g(h.detalle); if(h.ataqueTxt) h.ataqueTxt = g(h.ataqueTxt); if(h.reglas) h.reglas = Array.isArray(h.reglas) ? h.reglas.map(g) : g(h.reglas);
-    return h;
-  };
-  bestia({linea: 'B-CUE-H2', zona: 'minas', nombre: 'Topo excavador', rol: 'hibrido', rolTxt: 'melee', nivel: 1, atrib: [9, 9, 5, 8, 2],   // Con Fue Agi Des Esp
+  // (dueño, 2026-12-11: «bajale un punto de Fuerza y subile uno de Agilidad»; el Zarpazo de antes se va; «al topo le vamos a dejar el temblor, el de
+  // arriba también»; Excavar por piezas: el zarpazo al salir y el Temblor desde abajo).
+  const temblorDeTopo = h => { h.detalle = String(h.detalle || '').replace('Pisa tan fuerte que sacude el suelo', 'Golpea el suelo con las garras y lo hace temblar'); return h; };
+  bestia({linea: 'B-CUE-H2', zona: 'minas', nombre: 'Topo excavador', rol: 'hibrido', rolTxt: 'melee', nivel: 1, atrib: [9, 8, 6, 8, 2],   // Con Fue Agi Des Esp
     arma: {nombre: 'Garras de excavación', tipoDado: 8, peso: 1, fijo: 1, efectosGolpe: [{nombre: 'Sangrado', caras: 6, exitos: 3, dado: '', detalle: '50 % de dejar Sangrado 2 turnos (con crítico, permanente).'}],
       detalle: 'Tipo 8 · 1 dado + 1 · Sangrado 50 % (4–6 en d6)'},
     armadura: {nombre: 'Pelaje de tierra', mods: [{stat: 'def', val: 4}, {stat: 'armadmg', val: 1}, {stat: 'tipo1', val: 2}],
       detalle: 'Defensa +4 · Defensa especial +1 · Res. crítico Tipo 4 +2.'},
-    habilidades: ['Excavar', 'Zarpazo'], ajustar: {'Excavar': excavarConGarras},
+    habilidades: ['Excavar', ['Zarpazo desde abajo', 'Golpe desde abajo'], 'Temblor desde abajo', ['Temblor', 'Pisotón']], ajustar: {'Temblor': temblorDeTopo, 'Zarpazo desde abajo': h => { h.detalle = String(h.detalle || '').replace('le pega a un rival pegado', 'le da un zarpazo a un rival pegado'); return h; }},
     trofeo: {nombre: 'Garra de topo'},
-    estrategia: 'Híbrido. Se mete bajo tierra, donde nadie lo puede elegir de objetivo, y sale al lado del más débil con un zarpazo que lo deja rengo. Su punto débil: cuando sale queda a la vista y aguanta poco la magia.'});
+    estrategia: 'Híbrido. Se mete bajo tierra, donde nadie lo puede elegir de objetivo. Desde abajo hace temblar el suelo para dejar sentados a los que lo rodean, a riesgo de que el temblor lo saque. Después sale con un zarpazo al lado del más débil y lo deja rengo. Su punto débil: aguanta muy poco la presión mental (Res.Mt 2) y tiene poco SP.'});
 
   // 🐀 Rata de socavón (2026-12-10): la de las minas de nivel 1, rehecha. La vara: el L2 Envenenador (sus 33 puntos; la Daga ritual → los dientes, con el
   // mismo Veneno 2 siempre y Perfora 1; el chaleco y los guantes → el pelaje). Hoja envenenada → el Mordisco infectado del pool (ya es de bestia); Estocada → Dentellada.

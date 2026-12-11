@@ -65,7 +65,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
 | 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | ✅ 14 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas, Duende ladrón) | 6 |
-| 2 | 🕳 Cuevas | 📝 abanico propuesto y revisión de los 7 viejos (2026-12-10) | Escorpión de cavernas, Luciérnaga de gas, Hongo de galería, Cangrejo de cueva, Golem de chatarra | ✅ esas cinco |
+| 2 | 🕳 Cuevas | 📝 abanico propuesto y revisión de los 7 viejos (2026-12-10) | Escorpión de cavernas, Luciérnaga de gas, Hongo de galería, Cangrejo de cueva, Golem de chatarra, Murciélago vampiro | ✅ esas seis |
 | 3 | ⛰ Montañas | — | — | — |
 | 4 | 🏛 Templos y ruinas | — | — | — |
 | 5 | ⚰ Cementerios y criptas | — | — | — |
@@ -111,7 +111,7 @@ no van al bestiario, quedan como están.
 | Tanque | 🔩 Golem de chatarra ✅ (en lugar del Limo de cueva; reemplaza al Golem de escoria de nivel 3) | constructo | vara T2: Puños de chatarra (Derribar 25 %), inmune a lo tóxico, débil al ácido, Esquirlas de chatarra y Plantarse (✅ 2026-12-10) |
 | Híbrido | 🕳 Topo excavador ♻ (era nivel 2) | mamífero | se hunde en la tierra y sale debajo del rival (el «bajo tierra» que ya existe en el mapa) |
 | Liviano | 🐀 Rata de socavón ♻ | mamífero | manada: mordisco infectado y un chillido que llama a otras ratas |
-| Liviano | 🦇 Murciélago vampiro ✦ | mamífero | vuela, muerde y chupa sangre (se cura con lo que saca), se cuelga del techo en sigilo |
+| Liviano | 🦇 Murciélago vampiro ✅ | mamífero | vara L4: colmillos que drenan la mitad, Vuela y Paso ligero, Picada (Hit and run) y Mordida rápida (Tajo veloz) (✅ 2026-12-10; colgarse del techo en sigilo, idea para después) |
 | Liviano | 🐛 Ciempiés gigante ✦ | insecto | rápido, muchas patas: dos mordidas por turno con veneno |
 | Rango | 🦂 Escorpión de cavernas ♻ (reemplaza a la Araña de cavernas, que era nivel 3) | arácnido | lanza el aguijón envenenado y atrapa con una red de seda; de cerca pica con el mismo aguijón (✅ 2026-12-10) |
 | Mago | 💨 Luciérnaga de gas ♻ ✅ | insecto | chispas de metano; Nube de metano que envenena y **explota si le llega fuego** (distinta de la chispeante del bosque, que es de luz) |

@@ -1110,6 +1110,18 @@
     trofeo: {nombre: 'Engranaje oxidado'},
     estrategia: 'Tanque. Chatarra de la mina que aprendió a caminar: se planta delante de los suyos, el que le pega se corta con las esquirlas y los venenos no le hacen nada. Su punto débil: el ácido (le hace el doble y le rompe la armadura) y la magia (no tiene Defensa especial).'});
 
+  // 🦇 Murciélago vampiro (2026-12-10, dueño: «así me gusta. Ponele como un bonus porque pinta, paso ligero también»): liviano de las cuevas. La vara: el
+  // L4 Hostigador (sus 33 puntos; el Cortaplumas → los colmillos, que además drenan la mitad de lo que entra; el chaleco y las calzas → las alas).
+  // Picada (Hit and run) y Mordida rápida (Tajo veloz); Vuela y Paso ligero.
+  bestia({linea: 'B-CUE-L4', zona: 'minas', nombre: 'Murciélago vampiro', rol: 'liviano', rolTxt: 'asalto', nivel: 1, atrib: [7, 6, 8, 10, 2],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Colmillos de murciélago', tipoDado: 4, fijo: 1, peso: 1, mods: [{stat: 'ini', val: 2}],
+      efectosGolpe: [{nombre: 'Drena vida', caras: 1, exitos: 1, dado: '', drenaPct: 50, detalle: 'Le chupa la sangre: se cura la mitad del daño que entró.'}],
+      detalle: 'Tipo 4 · 1 dado + 1 · Iniciativa +2 · Drena vida (se cura la mitad de lo que entra)'},
+    armadura: {nombre: 'Alas de cuero', mods: [{stat: 'def', val: 2}, {stat: 'eva', val: 1}], detalle: 'Defensa +2 · Evasión +1 (sin Defensa especial).'},
+    pasivas: ['Vuela', 'Paso ligero'], habilidades: [['Picada', 'Hit and run'], ['Mordida rápida', 'Tajo veloz']],
+    trofeo: {nombre: 'Ala de murciélago'},
+    estrategia: 'Liviano. Baja en picada sin que lo oigan, muerde, se cura con la sangre y vuelve a subir. Su punto débil: aguanta poco y la magia (no tiene Defensa especial).'});
+
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;
 })();

@@ -884,10 +884,11 @@ const FichaAcciones = (() => {
       const tb = it.temblorAbajo, spG = FichaHabilidades.parseCostoSp(it.costo);
       const que = await (ui.elegir || ((t, op) => Confirmar.elegir(t, op)))('¿Qué hacés desde abajo?', {titulo: it.nombre, icono: '🕳', no: 'Cancelar', opciones: [
         {valor: 'golpe', texto: '🗡 Salir apuñalando', detalle: `${fmt(num(spG))} SP y lo de un ataque: +3 PdG y Crítico frecuente +1, deja Rengo`},
-        {valor: 'temblor', texto: `🌋 ${tb.nombre || 'Temblor desde abajo'}`, detalle: `${fmt(num(tb.nitrosCosto))} No2 y ${fmt(num(tb.costo))} SP: Sentado a los pegados, sin daño; d10 de 1 a 4, salís`}]});
+        {valor: 'temblor', texto: `🌋 ${tb.nombre || 'Temblor subterráneo'}`, detalle: `${fmt(num(tb.nitrosCosto))} No2 y ${fmt(num(tb.costo))} SP: Sentado a los pegados, sin daño; d10 de 1 a 4, salís`}]});
       if(!que) return;
-      if(que === 'temblor') it = {...it, nombre: `${it.nombre}: ${tb.nombre || 'Temblor desde abajo'}`, detalle: tb.detalle || it.detalle, costo: String(tb.costo), nitrosCosto: num(tb.nitrosCosto),
-        tiradaStat: 'fue', duelo: JSON.parse(JSON.stringify(tb.duelo)), excavar: false, emerger: null, temblorAbajo: null, _temblorAbajo: true};
+      if(que === 'temblor') it = {...it, nombre: `${it.nombre}: ${tb.nombre || 'Temblor subterráneo'}`, detalle: tb.detalle || it.detalle, costo: String(tb.costo), nitrosCosto: num(tb.nitrosCosto),
+        tiradaStat: 'fue', duelo: JSON.parse(JSON.stringify(tb.duelo)), excavar: false, emerger: null, temblorAbajo: null, _temblorAbajo: true,
+        ...(tb.flash ? {flash: true, turnoAjenoSp: String(tb.turnoAjenoSp || num(tb.costo) * 2)} : {})};   // ⚡ Flash (dueño, 2026-12-11): en turno ajeno, el doble de SP y sin No2
     }
     if(abajo === false && !recien){
       // Meterse (dueño, 2026-10-28): 1 No2 y 1 SP (`excavarNo2`, `excavarSp`); salir atacando, lo de la habilidad (2 SP y los No2 del ataque).
@@ -931,8 +932,8 @@ const FichaAcciones = (() => {
     }
     const armaPendiente = FichaHabilidades.nitrosAtaque(it) ? arma : undefined;
     if(FichaHabilidades.habCostoVariable(it)){ ui.pedirCostoX(it, armaPendiente); return; }
-    const costoNitros = FichaBotonera.costoNitrosHab(S, it, arma);
-    if(costoNitros > num(S.nitros) && !forzar){
+    let costoNitros = FichaBotonera.costoNitrosHab(S, it, arma);
+    if(costoNitros > num(S.nitros) && !forzar && !(it._temblorAbajo && it.flash)){   // (⚡ el Temblor subterráneo en turno ajeno no cobra No2: se ve abajo)
       ui.avisarSinNitros(costoNitros, `usar ${it.nombre}${FichaHabilidades.nitrosAtaque(it) ? ` (ataque con ${arma ? arma.nombre : 'sin arma'})` : ''}`, () => ejecutarHabilidad(S, id, armaId, true, ui, vSel));
       return;
     }
@@ -941,6 +942,8 @@ const FichaAcciones = (() => {
     if(String(it.turnoAjenoSp || '').trim() && !FichaHabilidades.spVariable(it)){
       const elegido = await ConfirmarTurno.pedir(it.nombre, costoSp, num(it.turnoAjenoSp), {ident: {nombre: ((S.meta && S.meta.nombre) || '').trim(), ref: ui.yo ? (ui.yo() || {}).ref : ''}});
       if(elegido === null) return;   // canceló: no se cobra ni se ejecuta nada
+      if(it._temblorAbajo && it.flash && elegido !== costoSp) costoNitros = 0;   // ⚡ un Flash en turno ajeno no cobra No2 (P136)
+      else if(it._temblorAbajo && costoNitros > num(S.nitros) && !forzar){ ui.avisarSinNitros(costoNitros, `usar ${it.nombre}`, () => ejecutarHabilidad(S, id, armaId, true, ui, vSel)); return; }
       costoSp = elegido;
     }
     // 💧 Sin SP suficiente (dueño, 2026-10-29): avisa antes y deja usarla igual; gasta el SP que tenga y queda en 0 (como un creep en modo SP).
@@ -1628,7 +1631,7 @@ const FichaAcciones = (() => {
     const hDuelo = ui.dueloDisponible() ? habDueloDatos(S, it, xSp, xNitros, arma) : null;   // habilidad dirigida (duelo): se anuncia sin tirada y la contienda va en el cuadro
     if(hDuelo) ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); else anunciarHabilidad(S, it, ui);
     if(hDuelo) ui.elegirObjetivo({yo: ui.yo(), ataque: {tipo: 'habilidad', hab: hDuelo, alcance: hDuelo.alcance}, suelto: () => tirarPrimeraDeHab(S, it, ui),
-      ...(it._temblorAbajo && ui.temblorSalida ? {alLanzar: () => ui.temblorSalida()} : {})});   // 🌋 el d10 del Temblor desde abajo, al lanzarse la onda
+      ...(it._temblorAbajo && ui.temblorSalida ? {alLanzar: () => ui.temblorSalida()} : {})});   // 🌋 el d10 del Temblor subterráneo, al lanzarse la onda
     else tirarPrimeraDeHab(S, it, ui);
   }
 
@@ -1797,7 +1800,7 @@ const FichaAcciones = (() => {
      la bolsa (comun/creeps-base.js, se carga recién la primera vez) con sus stats, su equipo y sus habilidades, pero con el Especial del summoner;
      jugar su turno cuesta 1 No2 del summoner y mantenerlo 1 SP al empezar su turno (`no2Invocador`, `mantenerSp`, como la Wallnut). Una tarjeta
      por creep elegido (`deCreep` = su poolId): si ya está en juego, la próxima sale como copia («Goblin lancero 2»), igual que las otras. */
-  const CREEPS_BASE_SRC = '../comun/creeps-base.js?v=piezas1211';
+  const CREEPS_BASE_SRC = '../comun/creeps-base.js?v=sub1211';
   let creepsBaseCargando = null;
   function cargarCreepsBase(){
     if(typeof window === 'undefined') return Promise.resolve([]);

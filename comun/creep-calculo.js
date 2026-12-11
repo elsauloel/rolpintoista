@@ -138,17 +138,17 @@ const CreepCalculo = (() => {
       }
     });
     /* 🧩 Excavar por piezas (dueño, 2026-12-11): la guardada antes (meterse y salir golpeando, todo en una: `excavar` + `emerger`) se parte en la base
-       (meterse y salir, cooldown 1 al salir) y la pieza Golpe desde abajo (el golpe, cooldown 3 y 2 SP), con los textos de las recetas. Una vez. */
+       (meterse y salir, cooldown 1 al salir) y la pieza Golpe subterráneo (el golpe, cooldown 3 y 2 SP), con los textos de las recetas. Una vez. */
     {
       const hs = sc.habilidades || [], rec = n => { try{ const e = (window.HABILIDADES_CREEP_BASE || []).find(x => x.nombre === n); return e ? armarHabilidadDeCreep(e.datos, nivel) : null; }catch(err){ return null; } };
       for(let k = hs.length - 1; k >= 0; k--){
         const h = hs[k];
         if(!h || !h.excavar || !h.emerger) continue;
-        const rb = rec('Excavar'), rg = rec('Golpe desde abajo');
-        const golpe = {...JSON.parse(JSON.stringify(h)), id: (h.id || 'h') + '-golpe', nombre: 'Golpe desde abajo', cd: 3, cdActual: 0, piezaDe: 'Excavar', spCosto: 2};
+        const rb = rec('Excavar'), rg = rec('Golpe subterráneo');
+        const golpe = {...JSON.parse(JSON.stringify(h)), id: (h.id || 'h') + '-golpe', nombre: 'Golpe subterráneo', cd: 3, cdActual: 0, piezaDe: 'Excavar', spCosto: 2};
         ['excavar', 'excavarNo2', 'excavarSp', 'excavarCd1', 'apuroClave'].forEach(x => delete golpe[x]);
         if(rg){ golpe.detalle = rg.detalle; golpe.reglas = rg.reglas; if(rg.ataqueTxt) golpe.ataqueTxt = rg.ataqueTxt; }
-        if(/zarpazo/i.test(String(h.detalle || ''))) golpe.nombre = 'Zarpazo desde abajo';   // (el Topo excavador)
+        if(/zarpazo/i.test(String(h.detalle || ''))) golpe.nombre = 'Zarpazo subterráneo';   // (el Topo excavador)
         delete h.emerger; delete h.excavarCd1;
         Object.assign(h, {cd: 1, nitrosCosto: 1, spCosto: 1, modo: 'auto', duelo: {objetivo: 'uno mismo', tira: '', contra: [], efectos: []}, cdActual: Math.min(1, num(h.cdActual))});
         delete h.tiradaStat; delete h.tiradaExtra;
@@ -157,6 +157,13 @@ const CreepCalculo = (() => {
         cambio = true;
       }
     }
+    // 🕳 «Desde abajo» → «subterráneo» (dueño, 2026-12-11: «en vez de bajo tierra le ponemos subterráneo»): las piezas guardadas con el nombre de antes.
+    (sc.habilidades || []).forEach(h => {
+      if(!h || !h.piezaDe || !/ desde abajo$/.test(String(h.nombre || ''))) return;
+      h.nombre = String(h.nombre).replace(/ desde abajo$/, ' subterráneo');
+      ['detalle', 'reglas', 'ataqueTxt'].forEach(x => { if(typeof h[x] === 'string') h[x] = h[x].replace(/(Golpe|Temblor|Zarpazo) desde abajo/g, '$1 subterráneo'); });
+      cambio = true;
+    });
     // (al final, después de las demás puestas al día: así el texto sale con el cooldown y los costos ya corregidos)
     (sc.habilidades || []).forEach(h => {
       if(!h) return;

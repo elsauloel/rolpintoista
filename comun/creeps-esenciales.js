@@ -781,8 +781,23 @@
     const h = conTipoDano(h0, cambios && cambios.tipoDano);
     return nuevo === original ? h : {...h, nombre: nuevo, nombreOriginal: original, detalle: `(${original}) ${h.detalle || ''}`.trim()};
   }
+  /* 🗺 Los hábitats (dueño, 2026-12-11: «va a haber más de una criatura que va a estar disponible para distintos paisajes… un lobo puede estar en un
+     bosque y en una montaña. Un topo puede estar en una cueva o en una pradera»; aprobados ese día): además de su zona (`zona`, la primera), los otros
+     paisajes donde tiene sentido. Cada uno es una etiqueta más (el filtro «Escenario» de la biblioteca). */
+  const HABITATS = {
+    'Jabalí': ['pradera', 'selva'], 'Hormiga soldado': ['pradera', 'selva', 'desierto'], 'Oso pardo joven': ['montañas'], 'Musgo carnívoro': ['pantano', 'cuevas y minas'],
+    'Ciervo astado': ['pradera', 'montañas'], 'Lobo gris': ['montañas', 'tundra'], 'Búho cazador': ['ruinas'], 'Avispón': ['pradera', 'selva'],
+    'Araña tejedora': ['cuevas y minas', 'ruinas', 'selva'], 'Luciérnaga chispeante': ['pantano', 'bosque feérico'], 'Abeja obrera': ['pradera'],
+    'Yarará': ['pradera', 'selva', 'pantano'], 'Hongo de esporas': ['pantano', 'cuevas y minas'], 'Duende ladrón': ['bosque feérico', 'ciudad'],
+    'Gusano de roca': ['montañas', 'desierto'], 'Escarabajo de cobre': ['desierto'], 'Topo excavador': ['pradera', 'bosque'], 'Rata de socavón': ['alcantarillas', 'ciudad'],
+    'Escorpión de cavernas': ['desierto'], 'Luciérnaga de gas': ['pantano'], 'Hongo de galería': ['alcantarillas'], 'Cangrejo de cueva': ['costa', 'ríos y lagos'],
+    'Golem de chatarra': ['ruinas', 'ciudad'], 'Murciélago vampiro': ['cripta', 'ruinas'], 'Ciempiés gigante': ['selva', 'alcantarillas'], 'Gusano de luz': ['pantano'],
+    'Babosa ácida': ['alcantarillas', 'pantano'], 'Ajolote de las grietas': ['ríos y lagos'],
+  };
+  window.CREEPS_HABITATS = HABITATS;
   function bestia(c){
     const n = c.nivel, k = slug(c.nombre);
+    const zonas = [c.zona, ...(HABITATS[c.nombre] || [])];
     const [con, fue, agl, des, esp] = c.atrib;
     const hp = con * 5;
     const modoSP = c.modoSP !== undefined ? !!c.modoSP : esp >= Math.max(con, fue, agl, des);
@@ -813,14 +828,14 @@
       estados: (c.estados || []).map((e, i) => ({...structuredClone(e), id: 'bes-' + k + '-est' + i})), pasivas: (c.pasivas || []).map(x => pasiva(x, k)).filter(Boolean), notas: c.estrategia, escalaTipos: 2, imagen: '',
       tipoCriatura: c.tipo || 'bestia', tipoCriaturaOtro: '', jefe: false, oroBase: 0, armaNatural: !a.catalogo,
       trofeoEspecial: {nombre: c.trofeo ? c.trofeo.nombre : '', precio: 0},   // 💰 el precio, el automático de siempre (lo que vale su equipo natural; dueño, 2026-12-09: «no son scripts especiales, van a ser bestias comunes»)
-      pool: 'esencial', linea: c.linea, bestiario: c.zona, ...(modoSP ? {modoSP: true} : {}),
+      pool: 'esencial', linea: c.linea, bestiario: c.zona, habitats: zonas, ...(modoSP ? {modoSP: true} : {}),
     };
     datos.hpEquipo = 0;
     if(typeof CreepCalculo !== 'undefined' && CreepCalculo.vidaAlDia){ CreepCalculo.vidaAlDia(datos); datos.hp = datos.hpMax; }
     const nombresH = c.habilidades.map(h => Array.isArray(h) ? h[0] : h);
     window.CREEPS_BASE.push({
       poolId: 'esencial-' + c.linea.toLowerCase() + '-' + n + '-' + k, nombre: c.nombre, nivel: n, pool: 'esencial',
-      etiquetas: ['esencial', 'bestiario', c.zona, c.rolTxt, 'nivel ' + n, c.tipo || 'bestia'],
+      etiquetas: ['esencial', 'bestiario', ...zonas, c.rolTxt, 'nivel ' + n, c.tipo || 'bestia'],
       detalle: `${c.estrategia} ${a.catalogo ? 'Arma: ' + a.catalogo : 'Arma natural: ' + a.nombre}. Habilidades: ${nombresH.join(' · ')}${modoSP ? ' (con SP)' : ''}.${c.pasivas && c.pasivas.length ? ` Pasivas: ${c.pasivas.join(' · ')}.` : ''}`, datos,
     });
   }
@@ -999,7 +1014,7 @@
   // ---- 🕳 Cuevas (docs/bestiario-esencial.md; zona «minas», el escenario de siempre) ----
   // 🪱 Gusano de roca (2026-12-10): el de las minas de nivel 4, rehecho con el criterio de ahora (dueño: «iría viendo uno a uno… reemplazando los que ya
   // están por la versión actualizada»). La vara: el W1 Hachero (sus 33 puntos; el Hacha → la boca; la cota y la cofia → la piel).
-  bestia({linea: 'B-CUE-W1', zona: 'minas', nombre: 'Gusano de roca', rol: 'warrior', rolTxt: 'melee', nivel: 1, atrib: [9, 10, 4, 6, 4],   // Con Fue Agi Des Esp
+  bestia({linea: 'B-CUE-W1', zona: 'cuevas y minas', nombre: 'Gusano de roca', rol: 'warrior', rolTxt: 'melee', nivel: 1, atrib: [9, 10, 4, 6, 4],   // Con Fue Agi Des Esp
     arma: {nombre: 'Boca de piedra', tipoDado: 8, peso: 1, efectosGolpe: [{nombre: 'Rompe armadura', caras: 6, exitos: 3, dado: '', detalle: '50 % de dejar 1 stack de Armadura rota.'}],
       detalle: 'Tipo 8 · 1 dado · Rompe armadura 50 % (4–6 en d6)'},
     armadura: {nombre: 'Piel de roca', mods: [{stat: 'def', val: 5}, {stat: 'armadmg', val: 1}, {stat: 'tipo1', val: 1}, {stat: 'tipo2', val: 1}, {stat: 'eva', val: -1}],
@@ -1010,7 +1025,7 @@
 
   // 🪲 Escarabajo de cobre (2026-12-10): el de las minas de nivel 2, rehecho. La vara: el T1 Escudero (sus 33 puntos; el Hacha de piedra → las mandíbulas;
   // el escudo, el peto y la cofia → el caparazón; el Bloqueo del escudo, como en el Oso, pasa a Res. crítico: sin arma de verdad no hay Parry ni Bloqueo).
-  bestia({linea: 'B-CUE-T1', zona: 'minas', nombre: 'Escarabajo de cobre', rol: 'tanque', rolTxt: 'tanque', nivel: 1, atrib: [12, 6, 4, 7, 4],   // Con Fue Agi Des Esp
+  bestia({linea: 'B-CUE-T1', zona: 'cuevas y minas', nombre: 'Escarabajo de cobre', rol: 'tanque', rolTxt: 'tanque', nivel: 1, atrib: [12, 6, 4, 7, 4],   // Con Fue Agi Des Esp
     arma: {nombre: 'Mandíbulas de cobre', tipoDado: 8, peso: 1, fijo: 1, efectosGolpe: [{nombre: 'Rompe armadura', caras: 3, exitos: 1, dado: '', detalle: '33 % de dejar 1 stack de Armadura rota.'}],
       detalle: 'Tipo 8 · 1 dado + 1 · Rompe armadura 33 %'},
     armadura: {nombre: 'Caparazón de cobre', mods: [{stat: 'def', val: 5}, {stat: 'armadmg', val: 2}, {stat: 'tipo1', val: 2}],
@@ -1023,20 +1038,20 @@
   // Sangrado en vez de Rompe armadura, como el Jabalí; la rodela, el chaleco y las botas → el pelaje). El Salto → Excavar (las dos sirven para entrar y
   // salir; la de bajo tierra que ya existe en el mapa), con su nombre; Pegar fuerte → el Zarpazo del pool (ya es de bestia).
   // (dueño, 2026-12-11: «bajale un punto de Fuerza y subile uno de Agilidad»; el Zarpazo de antes se va; «al topo le vamos a dejar el temblor, el de
-  // arriba también»; Excavar por piezas: el zarpazo al salir y el Temblor desde abajo).
+  // arriba también»; Excavar por piezas: el zarpazo al salir y el Temblor subterráneo).
   const temblorDeTopo = h => { h.detalle = String(h.detalle || '').replace('Pisa tan fuerte que sacude el suelo', 'Golpea el suelo con las garras y lo hace temblar'); return h; };
-  bestia({linea: 'B-CUE-H2', zona: 'minas', nombre: 'Topo excavador', rol: 'hibrido', rolTxt: 'melee', nivel: 1, atrib: [9, 8, 6, 8, 2],   // Con Fue Agi Des Esp
+  bestia({linea: 'B-CUE-H2', zona: 'cuevas y minas', nombre: 'Topo excavador', rol: 'hibrido', rolTxt: 'melee', nivel: 1, atrib: [9, 8, 6, 8, 2],   // Con Fue Agi Des Esp
     arma: {nombre: 'Garras de excavación', tipoDado: 8, peso: 1, fijo: 1, efectosGolpe: [{nombre: 'Sangrado', caras: 6, exitos: 3, dado: '', detalle: '50 % de dejar Sangrado 2 turnos (con crítico, permanente).'}],
       detalle: 'Tipo 8 · 1 dado + 1 · Sangrado 50 % (4–6 en d6)'},
     armadura: {nombre: 'Pelaje de tierra', mods: [{stat: 'def', val: 4}, {stat: 'armadmg', val: 1}, {stat: 'tipo1', val: 2}],
       detalle: 'Defensa +4 · Defensa especial +1 · Res. crítico Tipo 4 +2.'},
-    habilidades: ['Excavar', ['Zarpazo desde abajo', 'Golpe desde abajo'], 'Temblor desde abajo', ['Temblor', 'Pisotón']], ajustar: {'Temblor': temblorDeTopo, 'Zarpazo desde abajo': h => { h.detalle = String(h.detalle || '').replace('le pega a un rival pegado', 'le da un zarpazo a un rival pegado'); return h; }},
+    habilidades: ['Excavar', ['Zarpazo subterráneo', 'Golpe subterráneo'], 'Temblor subterráneo', ['Temblor', 'Pisotón']], ajustar: {'Temblor': temblorDeTopo, 'Zarpazo subterráneo': h => { h.detalle = String(h.detalle || '').replace('le pega a un rival pegado', 'le da un zarpazo a un rival pegado'); return h; }},
     trofeo: {nombre: 'Garra de topo'},
     estrategia: 'Híbrido. Se mete bajo tierra, donde nadie lo puede elegir de objetivo. Desde abajo hace temblar el suelo para dejar sentados a los que lo rodean, a riesgo de que el temblor lo saque. Después sale con un zarpazo al lado del más débil y lo deja rengo. Su punto débil: aguanta muy poco la presión mental (Res.Mt 2) y tiene poco SP.'});
 
   // 🐀 Rata de socavón (2026-12-10): la de las minas de nivel 1, rehecha. La vara: el L2 Envenenador (sus 33 puntos; la Daga ritual → los dientes, con el
   // mismo Veneno 2 siempre y Perfora 1; el chaleco y los guantes → el pelaje). Hoja envenenada → el Mordisco infectado del pool (ya es de bestia); Estocada → Dentellada.
-  bestia({linea: 'B-CUE-L2', zona: 'minas', nombre: 'Rata de socavón', rol: 'liviano', rolTxt: 'asalto', nivel: 1, atrib: [6, 5, 10, 10, 2],   // Con Fue Agi Des Esp
+  bestia({linea: 'B-CUE-L2', zona: 'cuevas y minas', nombre: 'Rata de socavón', rol: 'liviano', rolTxt: 'asalto', nivel: 1, atrib: [6, 5, 10, 10, 2],   // Con Fue Agi Des Esp
     arma: {nombre: 'Dientes de rata', tipoDado: 4, peso: 1, fijo: 1, perfora: 1,
       detalle: 'Tipo 4 · 1 dado + 1 · Perfora 1'},
     armadura: {nombre: 'Pelaje sarnoso', mods: [{stat: 'def', val: 2}, {stat: 'pdg', val: 1}], detalle: 'Defensa +2 · PdG +1.'},
@@ -1049,7 +1064,7 @@
   // precisión (sus 33 puntos; el chaleco y las botas → la quitina). El arma a distancia, en lugar del +1 y el Rango +3 del Arco de la espera, lleva Veneno 2
   // en cada golpe; y pega también cuerpo a cuerpo con el Aguijón, igual pero de cerca. Tiro certero → Aguijonazo certero; el Tiro a la
   // cabeza → la Red (Red de seda), para que atrape desde lejos.
-  bestia({linea: 'B-CUE-R1', zona: 'minas', nombre: 'Escorpión de cavernas', rol: 'rango', rolTxt: 'rango', nivel: 1, atrib: [7, 4, 8, 11, 3],   // Con Fue Agi Des Esp
+  bestia({linea: 'B-CUE-R1', zona: 'cuevas y minas', nombre: 'Escorpión de cavernas', rol: 'rango', rolTxt: 'rango', nivel: 1, atrib: [7, 4, 8, 11, 3],   // Con Fue Agi Des Esp
     arma: {nombre: 'Aguijón lanzado', tipoDado: 4, peso: 1, distancia: true,
       efectosGolpe: [{nombre: 'Envenenar', caras: 1, exitos: 1, dado: '', stacks: 2, detalle: 'Cada golpe deja Veneno de 2 stacks.'}],
       detalle: 'A distancia · Tipo 4 · 1 dado · Veneno 2 (siempre)'},
@@ -1065,7 +1080,7 @@
   // el fuego»; «va»): Mago de las cuevas. La vara: el M1 Piromante (sus 33 puntos; la Botella con un diablito → Vuela). Su arma natural es la Varita
   // de la bola de fuego adaptada (el fuego que queda en el piso prende su propia nube); la Nube de metano (Nube tóxica que explota, vtt-hexgrid/js/162)
   // y la Llamarada de gas (Lengua de fuego).
-  bestia({linea: 'B-CUE-M1', zona: 'minas', nombre: 'Luciérnaga de gas', rol: 'mago', rolTxt: 'mágico', nivel: 1, atrib: [6, 2, 6, 5, 14],   // Con Fue Agi Des Esp
+  bestia({linea: 'B-CUE-M1', zona: 'cuevas y minas', nombre: 'Luciérnaga de gas', rol: 'mago', rolTxt: 'mágico', nivel: 1, atrib: [6, 2, 6, 5, 14],   // Con Fue Agi Des Esp
     arma: {nombre: 'Chispa de metano', especialDe: 'Varita de la bola de fuego', peso: 1,
       detalle: 'La Varita de la bola de fuego, natural: estalla en flor, 1d4 de fuego a cada uno (dodge roll) y el fuego queda 1 turno en el suelo. Con SP.'},
     armadura: {nombre: 'Abdomen de gas', mods: [{stat: 'def', val: 1}, {stat: 'armadmg', val: 2}, {stat: 'tipo1', val: 1}, {stat: 'hpmax', val: 5},
@@ -1079,7 +1094,7 @@
   // arcana → las Esporas ciegas; las piezas de Def.Esp → el Sombrero de moho). Espejado con el Hongo de esporas del bosque (dueño: «al igual que el otro
   // hongo, una de las dos habilidades, las esporas que asfixian, quiero que se activen al pegarle»; «solo alrededor. A rivales y a aliados. Y el daño es
   // tóxico»; «un nitro más un nitro por cada 5 puntos de diferencia»): la pasiva Esporas que asfixian (vtt-hexgrid/js/161) y Esporas en la cara (Escalofrío).
-  bestia({linea: 'B-CUE-D3', zona: 'minas', nombre: 'Hongo de galería', rol: 'debuffer', rolTxt: 'debuffer', nivel: 1, atrib: [10, 2, 3, 6, 12], tipo: 'planta',   // Con Fue Agi Des Esp
+  bestia({linea: 'B-CUE-D3', zona: 'cuevas y minas', nombre: 'Hongo de galería', rol: 'debuffer', rolTxt: 'debuffer', nivel: 1, atrib: [10, 2, 3, 6, 12], tipo: 'planta',   // Con Fue Agi Des Esp
     arma: {nombre: 'Esporas ciegas', especialDe: 'Varita arcana', peso: 1,
       detalle: 'La Varita arcana, natural: le sopla esporas a un rival en su Rango, su PdG.Esp contra la Evasión; 1d6 de daño directo. Con SP.'},
     armadura: {nombre: 'Sombrero de moho', mods: [{stat: 'def', val: 2}, {stat: 'armadmg', val: 1}, {stat: 'resmg', val: 1}, {stat: 'pdgmg', val: 1}, {stat: 'sp', val: 2}],
@@ -1092,7 +1107,7 @@
   // 🦀 Cangrejo de cueva (2026-12-10): el segundo warrior de las cuevas, en lugar del «Escorpión de cueva» (ya estaba el de cavernas). La vara: el W3
   // Martillero (sus 33 puntos, con un punto de Fuerza a Destreza —dueño: «bajar uno de fuerza y subirle uno de destreza»—; el Martillo → la pinza; el
   // escudo, el chaleco y las botas → el caparazón). Abrazo crustáceo (Abrazo aplastante: dueño, «lo vamos a llamar abrazo crustáceo») y Pinzazo (Puño de roca).
-  bestia({linea: 'B-CUE-W3', zona: 'minas', nombre: 'Cangrejo de cueva', rol: 'warrior', rolTxt: 'melee', nivel: 1, atrib: [8, 9, 6, 8, 2],   // Con Fue Agi Des Esp
+  bestia({linea: 'B-CUE-W3', zona: 'cuevas y minas', nombre: 'Cangrejo de cueva', rol: 'warrior', rolTxt: 'melee', nivel: 1, atrib: [8, 9, 6, 8, 2],   // Con Fue Agi Des Esp
     arma: {nombre: 'Pinza', tipoDado: 10, peso: 1, efectosGolpe: [{nombre: 'Pajaritos', caras: 6, exitos: 2, dado: '', detalle: '33 % de dejar Pajaritos.'}],
       detalle: 'Tipo 10 · 1 dado · Pajaritos 33 % (5–6 en d6)'},
     armadura: {nombre: 'Caparazón de cueva', mods: [{stat: 'def', val: 5}, {stat: 'tipo1', val: 2}],
@@ -1105,7 +1120,7 @@
   // algo más como un elemental de roca, un golem»; «más que de escoria, de chatarra, que sea inmune a lo tóxico y débil a lo ácido»). Reemplaza al Golem
   // de escoria de las minas (nivel 3). La vara: el T2 Muralla con púas (sus 33 puntos; el Hacha con garfio → los puños; la puerta y la coraza → el cuerpo,
   // el Bloqueo a Res. crítico como en el Escarabajo). Esquirlas de chatarra (Coraza de púas) y Plantarse (Aguante).
-  bestia({linea: 'B-CUE-T2', zona: 'minas', nombre: 'Golem de chatarra', rol: 'tanque', rolTxt: 'tanque', nivel: 1, atrib: [12, 7, 5, 6, 3], tipo: 'constructo',   // Con Fue Agi Des Esp
+  bestia({linea: 'B-CUE-T2', zona: 'cuevas y minas', nombre: 'Golem de chatarra', rol: 'tanque', rolTxt: 'tanque', nivel: 1, atrib: [12, 7, 5, 6, 3], tipo: 'constructo',   // Con Fue Agi Des Esp
     arma: {nombre: 'Puños de chatarra', tipoDado: 8, peso: 1, efectosGolpe: [{nombre: 'Derribar', caras: 4, exitos: 1, dado: '', detalle: '25 % de Derribar.'}],
       detalle: 'Tipo 8 · 1 dado · Derribar 25 % (4 en d4)'},
     armadura: {nombre: 'Cuerpo de chatarra', mods: [{stat: 'def', val: 5}, {stat: 'tipo1', val: 2}, {stat: 'resfuego', val: 1}, {stat: 'eva', val: -1}],
@@ -1119,7 +1134,7 @@
   // 🦇 Murciélago vampiro (2026-12-10, dueño: «así me gusta. Ponele como un bonus porque pinta, paso ligero también»): liviano de las cuevas. La vara: el
   // L4 Hostigador (sus 33 puntos; el Cortaplumas → los colmillos, que además drenan la mitad de lo que entra; el chaleco y las calzas → las alas).
   // Picada (Hit and run) y Mordida rápida (Tajo veloz); Vuela y Paso ligero.
-  bestia({linea: 'B-CUE-L4', zona: 'minas', nombre: 'Murciélago vampiro', rol: 'liviano', rolTxt: 'asalto', nivel: 1, atrib: [7, 6, 8, 10, 2],   // Con Fue Agi Des Esp
+  bestia({linea: 'B-CUE-L4', zona: 'cuevas y minas', nombre: 'Murciélago vampiro', rol: 'liviano', rolTxt: 'asalto', nivel: 1, atrib: [7, 6, 8, 10, 2],   // Con Fue Agi Des Esp
     arma: {nombre: 'Colmillos de murciélago', tipoDado: 4, fijo: 1, peso: 1, mods: [{stat: 'ini', val: 2}],
       efectosGolpe: [{nombre: 'Drena vida', caras: 1, exitos: 1, dado: '', drenaPct: 50, detalle: 'Le chupa la sangre: se cura la mitad del daño que entró.'}],
       detalle: 'Tipo 4 · 1 dado + 1 · Iniciativa +2 · Drena vida (se cura la mitad de lo que entra)'},
@@ -1131,7 +1146,7 @@
   // 🐛 Ciempiés gigante (2026-12-11, dueño: «me gusta inventar la habilidad. Dale para adelante. Igual no le pondría forcípulas… ponele mandíbulas»):
   // liviano de las cuevas. La vara: el L5 Duelista (sus 33 puntos; la daga → las mandíbulas, con 33 % de Veneno; la armadura → los segmentos).
   // Doble mordida (inventada para él: si pega, vuelve a morder al mismo rival) y Patas que traban (Golpe a la rodilla).
-  bestia({linea: 'B-CUE-L5', zona: 'minas', nombre: 'Ciempiés gigante', rol: 'liviano', rolTxt: 'asalto', nivel: 1, atrib: [7, 5, 8, 11, 2],   // Con Fue Agi Des Esp
+  bestia({linea: 'B-CUE-L5', zona: 'cuevas y minas', nombre: 'Ciempiés gigante', rol: 'liviano', rolTxt: 'asalto', nivel: 1, atrib: [7, 5, 8, 11, 2],   // Con Fue Agi Des Esp
     arma: {nombre: 'Mandíbulas', tipoDado: 6, peso: 1,
       efectosGolpe: [{nombre: 'Envenenar', caras: 3, exitos: 1, dado: '', stacks: 1, detalle: '33 % de dejar Veneno.'}],
       detalle: 'Tipo 6 · 1 dado · 33 % de dejar Veneno'},
@@ -1145,7 +1160,7 @@
   // ✨ Gusano de luz (2026-12-11, dueño: «va»): support de las cuevas. La vara: el S1 Sanador (sus 33 puntos, uno de Agilidad pasado a Constitución);
   // no cura: ilumina. La Varita arcana → el Hilo de luz; el orbe y el peto → el Cuerpo luminoso (luz portada y visión, como el Orbe de luz).
   // Resplandor (Destello revelador) y Brillo que anima (Arenga). Débil al fuego: es la larva de un bicho.
-  bestia({linea: 'B-CUE-S1', zona: 'minas', nombre: 'Gusano de luz', rol: 'support', rolTxt: 'apoyo', nivel: 1, atrib: [9, 3, 5, 4, 12],   // Con Fue Agi Des Esp
+  bestia({linea: 'B-CUE-S1', zona: 'cuevas y minas', nombre: 'Gusano de luz', rol: 'support', rolTxt: 'apoyo', nivel: 1, atrib: [9, 3, 5, 4, 12],   // Con Fue Agi Des Esp
     arma: {nombre: 'Hilo de luz', especialDe: 'Varita arcana', peso: 1,
       detalle: 'La Varita arcana, natural: deja caer un hilo brillante que hace 1d6 de daño arcano a un rival dentro del alcance. Con SP.'},
     armadura: {nombre: 'Cuerpo luminoso', mods: [{stat: 'def', val: 1}, {stat: 'armadmg', val: 2}, {stat: 'luz', val: 1}, {stat: 'vision', val: 1}],
@@ -1160,7 +1175,7 @@
   // debería prenderse fuego»): debuffer de las cuevas. La vara: el D2 Tóxico (sus 33 puntos; Agilidad pasada a Constitución: lenta y aguantadora).
   // La Varita del aceite → el Escupitajo de baba (la misma flor resbalosa, pero no es aceite: el nombre no dice «aceite», así que el fuego no la prende,
   // vtt-hexgrid/js/50 esAceite). Chorro de ácido (Escupitajo ácido) y Moco pegajoso (Extenuar).
-  bestia({linea: 'B-CUE-D2', zona: 'minas', nombre: 'Babosa ácida', rol: 'debuffer', rolTxt: 'debuffer', nivel: 1, atrib: [10, 2, 4, 5, 12],   // Con Fue Agi Des Esp
+  bestia({linea: 'B-CUE-D2', zona: 'cuevas y minas', nombre: 'Babosa ácida', rol: 'debuffer', rolTxt: 'debuffer', nivel: 1, atrib: [10, 2, 4, 5, 12],   // Con Fue Agi Des Esp
     arma: {nombre: 'Escupitajo de baba', especialDe: 'Varita del aceite', peso: 1,
       detalle: 'Escupe baba en una flor de diámetro 3 dentro de su alcance, por 2 turnos: quien entra o sigue adentro tira Agilidad contra su Ef.Esp; si pierde, se resbala y queda Sentado. La baba no se prende fuego. ⚙ Automatizado. Con SP.'},
     armadura: {nombre: 'Piel babosa', mods: [{stat: 'def', val: 1}, {stat: 'armadmg', val: 2}, {stat: 'resacido', val: 3}, {stat: 'restoxico', val: 3}], detalle: 'Defensa +1 · Defensa especial +2 · Res. ácido +3 · Res. tóxico +3.'},   // (Res. tóxico: dueño, 2026-12-11)
@@ -1172,7 +1187,7 @@
   // haga daño… le quitaría un punto en constitución y uno en especial para que tenga más destreza, es decir, rango»): debuffer de las cuevas (en
   // lugar del Ajolote ciego: «cegar como identidad me parece poco atractivo»). La vara: el D4 (33 puntos). Se cura solo (Regeneración) mientras le
   // prende el Parásito (Sanguijuela) y lo maldice (Mal de las grietas = Maldición debilitante). La Varita arcana → la Burbuja.
-  bestia({linea: 'B-CUE-D4', zona: 'minas', nombre: 'Ajolote de las grietas', rol: 'debuffer', rolTxt: 'debuffer', nivel: 1, atrib: [9, 2, 5, 6, 11],   // Con Fue Agi Des Esp
+  bestia({linea: 'B-CUE-D4', zona: 'cuevas y minas', nombre: 'Ajolote de las grietas', rol: 'debuffer', rolTxt: 'debuffer', nivel: 1, atrib: [9, 2, 5, 6, 11],   // Con Fue Agi Des Esp
     arma: {nombre: 'Burbuja', especialDe: 'Varita arcana', peso: 1,   // (dueño, 2026-12-11: «Burbuja», en lugar del Agua turbia)
       detalle: 'Escupe una burbuja que revienta en la cara: 1d6 de daño arcano a un rival dentro de su Rango (PdG.Esp contra la Evasión; ignora la Defensa especial). ⚙ Automatizado. Con SP.'},
     armadura: {nombre: 'Piel viscosa', mods: [{stat: 'def', val: 1}, {stat: 'armadmg', val: 2}], detalle: 'Defensa +1 · Defensa especial +2.'},

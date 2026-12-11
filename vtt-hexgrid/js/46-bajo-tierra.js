@@ -425,7 +425,7 @@ function bajoTierraSalir(id){
   emergerToken(id, {nombre: 'Salir', alSalir: () => { bajoTierraMarcarSalida(id); mesaLinea(`🕳 ${nombreDe(t)} sale de abajo de la tierra (sin atacar)`, 'recordatorio'); renderBajoTierraBotones(); }});
 }
 /* 🧩 Recién salido (dueño, 2026-12-11: «el golpe solo lo puede hacer después de salir. O sea, si se sale del pozo, se mueve, ya pierde el bono del golpe»):
-   quien sale con ⬆ Salir (o con el botón de Excavar, abajo) puede pegar el Golpe desde abajo con su bono mientras no se mueva y en la misma ronda. El
+   quien sale con ⬆ Salir (o con el botón de Excavar, abajo) puede pegar el Golpe subterráneo con su bono mientras no se mueva y en la misma ronda. El
    Temblor que lo saca no cuenta: sale sin el bono. Lo anota esta pantalla (la que lo sacó). */
 const bajoTierraSalidos = new Map();   // tokenId → {col, fila, m}
 function bajoTierraMarcarSalida(id){ const t = tokens.get(id); if(t) bajoTierraSalidos.set(id, {col: t.col, fila: t.fila, m: Math.round(num(mantenimientoNumero))}); }
@@ -436,7 +436,7 @@ function bajoTierraRecienSalido(id){
   return true;
 }
 function bajoTierraUsarSalida(id){ bajoTierraSalidos.delete(id); }
-/* 🌋 El Temblor desde abajo (dueño, 2026-12-11: «tiene un 40 % de salir»; «si saca de 1 a 4 sale, si saca de 5 a 10 no sale»; «el riesgo de salir del
+/* 🌋 El Temblor subterráneo (dueño, 2026-12-11: «tiene un 40 % de salir»; «si saca de 1 a 4 sale, si saca de 5 a 10 no sale»; «el riesgo de salir del
    pozo sin el bono»): después de lanzar la onda, un d10. Con 1 a 4 sale (arranca el cooldown 1 de Excavar, emergerToken) y sigue su turno, sin el bono. */
 function temblorAbajoSalida(tokenId, nombre){
   const t = tokens.get(tokenId);

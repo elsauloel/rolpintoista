@@ -759,11 +759,11 @@ async function acEjecutarHab(sc, habId){
     }
     if(!h.emerger){ bajoTierraSalir(e[0]); return; }
   }
-  // 🌋 El Temblor desde abajo (2026-12-11): solo bajo tierra (avisa y deja seguir; afuera no hay d10).
+  // 🌋 El Temblor subterráneo (2026-12-11): solo bajo tierra (avisa y deja seguir; afuera no hay d10).
   if(h.temblorAbajo){
     const e = tokenEntradaCreep(sc.id);
-    if(e && !e[1].bajoTierra && !(await Confirmar.preguntar(`${h.nombre || 'Temblor desde abajo'} se usa desde abajo de la tierra, y ${sc.nombre} está afuera. ¿Usarlo igual?`,
-      {titulo: h.nombre || 'Temblor desde abajo', icono: '🌋', si: 'Usarlo igual'}))){ toast(`${sc.nombre}: no usó ${h.nombre || 'la habilidad'}`); return; }
+    if(e && !e[1].bajoTierra && !(await Confirmar.preguntar(`${h.nombre || 'Temblor subterráneo'} se usa desde abajo de la tierra, y ${sc.nombre} está afuera. ¿Usarlo igual?`,
+      {titulo: h.nombre || 'Temblor subterráneo', icono: '🌋', si: 'Usarlo igual'}))){ toast(`${sc.nombre}: no usó ${h.nombre || 'la habilidad'}`); return; }
   }
   if(!(await CreepAcciones.confirmarSP(sc, h))){ toast(`${sc.nombre}: no usó ${h.nombre || 'la habilidad'}`); return; }   // 💧 modo SP: no le alcanza
   // 💍 Una habilidad que mueve (Dash, Salto, Takle, Carga, Parpadeo) con Puntería certera / Foco activos: el aviso antes de cobrar (js/126, 2026-11-21).
@@ -988,7 +988,7 @@ function cerrarAccionesNuevas(){
    estados para la Ejecución, con el selector común (los "Mis presets" del GM no están en la partida: ver pendientes 7b). */
 const ACE_PIEZAS = ['../comun/creep-editor.js?v=20261210gusano', '../comun/asistente-duelo-hab.js?v=20261127unico2'];
 // Las recetas de habilidades de fábrica (para ↻ Reemplazar y ⬆ Subir): pesadas, recién cuando hacen falta.
-const ACE_BASE = ['../comun/creeps-base.js?v=piezas1211', '../comun/skills-creep-base.js?v=monti1211'];
+const ACE_BASE = ['../comun/creeps-base.js?v=sub1211', '../comun/skills-creep-base.js?v=sub1211'];
 async function acCargarEditor(){ await acCargarPiezas(); await cargarPiezas(SE_PIEZAS); await cargarPiezas(ACE_PIEZAS); }
 // ⬆ Subir una habilidad del creep a la biblioteca compartida (corrección o algo nuevo); su `bibOrigen` nuevo se guarda en el creep.
 async function acSubirHab(creepId, habId){

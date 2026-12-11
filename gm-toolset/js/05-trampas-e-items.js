@@ -108,7 +108,7 @@ function abrirCatalogoHabilidades(scId, reemplazarId){
 const HABS_CREEP_GRUPOS = CreepEditor.HABS_CREEP_GRUPOS;
 // Ídem para los creeps.
 const CREEPS_GRUPOS = [
-  {nombre: 'Escenario', tags: ['minas', 'bosque', 'montañas', 'templo alienígena']},
+  {nombre: 'Escenario', tags: ['cuevas y minas', 'bosque', 'pradera', 'montañas', 'selva', 'desierto', 'pantano', 'tundra', 'ríos y lagos', 'costa', 'ciudad', 'alcantarillas', 'cripta', 'ruinas', 'bosque feérico', 'templo alienígena']},   // 🗺 los hábitats (dueño, 2026-12-11; «minas» → «cuevas y minas»)
   {nombre: 'Nivel', tags: ['nivel 1', 'nivel 2', 'nivel 3', 'nivel 4', 'nivel 5']},
   {nombre: 'Rol', tags: ['melee', 'tanque', 'asalto', 'rango', 'mágico', 'apoyo', 'debuffer']},
   {nombre: 'Tipo', tags: ['humano', 'humanoide', 'feérico', 'bestia', 'constructo', 'planta', 'no-muerto', 'elemental', 'alienígena', 'demonio', 'interdimensional', 'adefesio']},

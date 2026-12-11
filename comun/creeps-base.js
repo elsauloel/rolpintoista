@@ -14,7 +14,7 @@
 (function(){
   const COLOR = {minas: '#B87333', bosque: '#3E9B5B', montañas: '#6F8FAF', templo: '#9B5FD0',
     bandidos: '#8B5A2B', 'bárbaros': '#B34A3A', 'guardia de la ciudad': '#5B7FA6', 'piratas espaciales': '#2E8B8B', cultistas: '#7A3E9D', mercenarios: '#A08A45'};
-  const ESCENARIO_TXT = {minas: 'minas', bosque: 'bosque', montañas: 'montañas', templo: 'templo alienígena'};
+  const ESCENARIO_TXT = {minas: 'cuevas y minas', bosque: 'bosque', montañas: 'montañas', templo: 'templo alienígena'};
   // Reparto de atributos por rol: [Con, Fue, Agi, Des, Esp]
   const PESOS = {
     brutal: [.26, .30, .14, .16, .14], tanque: [.36, .26, .10, .12, .16], rapido: [.16, .18, .30, .24, .12],
@@ -189,7 +189,7 @@
     if(sp.excavar){ h.excavar = true; h.modo = 'auto'; if(sp.excavarNo2 !== undefined) h.excavarNo2 = sp.excavarNo2; if(sp.excavarSp !== undefined) h.excavarSp = sp.excavarSp; }
     if(sp.emerger) h.emerger = {...sp.emerger};
     if(sp.piezaDe) h.piezaDe = sp.piezaDe;   // 🧩 pieza de otra habilidad (Excavar, 2026-12-11): la tarjeta de esa la muestra adentro
-    if(sp.temblorAbajo) h.temblorAbajo = true;   // 🌋 el Temblor desde abajo (vtt-hexgrid/js/46: el d10 de salir)
+    if(sp.temblorAbajo) h.temblorAbajo = true;   // 🌋 el Temblor subterráneo (vtt-hexgrid/js/46: el d10 de salir)
     if(sp.trampaColocar){ h.trampaColocar = JSON.parse(JSON.stringify(sp.trampaColocar)); h.modo = 'auto'; }   // 🌀 la trampa entera, como la de una varita (el Portal trampa, 2026-10-25): la coloca el mapa (trampaDeHabilidad)
     if(Array.isArray(sp.variantes)) h.variantes = JSON.parse(JSON.stringify(sp.variantes));   // ✨ el elemento a elegir al lanzarla (el Misil elemental, 2026-10-25, vtt-hexgrid/js/12)
     if(sp.azarElegir) h.azarElegir = {...sp.azarElegir};   // 🎰 al azar (su costo) o eligiendo (esto de más): el Arma elemental (2026-11-01, Combatiente.elegirVarianteAzar)

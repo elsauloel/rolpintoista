@@ -54,7 +54,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
 <script src="combatiente.js?v=ciem1211"></script>
-<script src="creep-calculo.js?v=piezas1211"></script>
+<script src="creep-calculo.js?v=sub1211"></script>
 <script src="creep-botonera.js?v=piezas1211"></script>
 <script src="creep-acciones.js?v=apurar1211b"></script>
 <script src="creep-duelo.js?v=20261209buenos"></script>
@@ -76,7 +76,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=fren2"></script>
-<script src="ficha-guardado.js?v=temblorj1211"></script>
+<script src="ficha-guardado.js?v=sub1211"></script>
 <script src="ficha-botonera.js"></script>
 <script src="ficha-resumen.js?v=20261210hongo"></script>
 <script src="ficha-sesion.js"></script>
@@ -87,7 +87,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
 <script src="transformacion.js?v=20261208murc"></script>
-<script src="ficha-acciones.js?v=temblorj1211"></script>
+<script src="ficha-acciones.js?v=sub1211"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261209seq"></script>
 <script src="estado-preguntas.js"></script>
@@ -132,13 +132,13 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261210gusano"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261210hongo"></script>
-<script src="skills-clase.js?v=temblorj1211"></script>
+<script src="skills-clase.js?v=sub1211"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
-<script src="creeps-base.js?v=piezas1211"></script>
-<script src="skills-creep-base.js?v=monti1211"></script>
-<script src="creeps-esenciales.js?v=piezas1211"></script>
+<script src="creeps-base.js?v=sub1211"></script>
+<script src="skills-creep-base.js?v=sub1211"></script>
+<script src="creeps-esenciales.js?v=sub1211"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
 <script src="editar-item.js"></script>
@@ -3522,7 +3522,7 @@ prueba('💀 Un creep que cae por cualquier camino (P270, 2026-11-23): Combatien
 prueba('💀 GM Tools, el mapa, la ficha suelta y la Botonera nueva usan el mismo corte al caer (P270, 2026-11-23)', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js'), m09 = await leer('vtt-hexgrid/js/09-colocar-y-panel.js');
-  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=temblorj1211');
+  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=sub1211');
   cierto(/function renderAll\(\)\{\s*if\(typeof gmCaidasRevisar === 'function'\) gmCaidasRevisar\(\);/.test(g01), 'renderAll de GM Tools mira las caídas');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', antes\)/.test(g11) && /gmCaidasRevisar\(\);   \/\/ 💀 por si/.test(g11) && /mesaLinea\(txt, 'recordatorio'\)/.test(g11), 'GM Tools: el corte común, en el guardado y con la línea de la Mesa');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', hpAntes\)/.test(m09), 'modificarCreep del mapa');
@@ -10079,8 +10079,8 @@ prueba('🛡 Golpe de escudo (2026-10-27; daño del 2026-11-10): pega con el esc
     atq.efectos.map(e => `${e.nombre}${e.requiereDano ? '*' : ''}`), sinEscudo.escudoGolpe.peso],
     ['Rodela de tablas', 3, 10, true, 'Rodela de tablas', true, '1d10 + 4 + 6', '1d10 + 6', ['Sentado*', 'Demora*'], 0]);
 });
-prueba('🧩 Excavar por piezas (2026-12-11): la base mete y saca (cooldown 1 al salir); el Golpe desde abajo (un ataque, 2 SP, cooldown 3, +3 PdG y Crítico frecuente +1, Rengo) y el Temblor desde abajo (Flash, 2 SP, cooldown 3, onda de Fuerza, Sentado sin daño) son piezas aparte, que la tarjeta muestra adentro de la de Excavar', () => {
-  const b = chp('Excavar'), g = chp('Golpe desde abajo'), t = chp('Temblor desde abajo'), sc = creepPrueba({habilidades: []});
+prueba('🧩 Excavar por piezas (2026-12-11): la base mete y saca (cooldown 1 al salir); el Golpe subterráneo (un ataque, 2 SP, cooldown 3, +3 PdG y Crítico frecuente +1, Rengo) y el Temblor subterráneo (Flash, 2 SP, cooldown 3, onda de Fuerza, Sentado sin daño) son piezas aparte, que la tarjeta muestra adentro de la de Excavar', () => {
+  const b = chp('Excavar'), g = chp('Golpe subterráneo'), t = chp('Temblor subterráneo'), sc = creepPrueba({habilidades: []});
   const atq = CreepAcciones.ataqueDeHab(sc, g);
   igual([b.excavar, !!b.emerger, b.excavarNo2, b.excavarSp, b.cd, g.emerger && g.emerger.pdg, g.nitrosCosto, g.cd, g.spCosto, g.piezaDe, atq.mods.critBono, atq.efectos.map(e => e.nombre).join(), ((atq.critico && atq.critico.efectos) || []).map(e => e.nombre).join(),
     !!t.flash, t.temblorAbajo, t.cd, t.nitrosCosto, t.spCosto, t.piezaDe, t.duelo.objetivo, t.duelo.tira, t.duelo.contra.join(), !!t.duelo.dano, t.duelo.efectos.map(e => e.nombre).join()],
@@ -10503,7 +10503,7 @@ prueba('🪱 Bestiario esencial (2026-12-10): el Gusano de roca — reemplaza al
   igual([todos.length, c.pool, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), d.equipo.map(e => e.nombre + (e.natural ? ':natural' : '')).join(),
     (d.equipo[0].efectosGolpe || []).map(e => e.nombre + ' ' + e.exitos + '/' + e.caras).join(), d.habilidades.map(x => x.nombre + ':' + x.nombreOriginal).join(),
     /Sacude el suelo.*Sentado/.test(h('Temblor').detalle || '') && ((h('Temblor').duelo || {}).efectos || []).map(e => e.nombre).join() === 'Sentado' && !!(h('Temblor').duelo || {}).barrido, CreepCalculo.defensaEfectiva(d), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
-    [1, 'esencial', 'esencial,bestiario,minas,melee,nivel 1,bestia', '9,10,4,6,4', 'Boca de piedra:natural,Piel de roca:natural', 'Rompe armadura 3/6',
+    [1, 'esencial', 'esencial,bestiario,cuevas y minas,montañas,desierto,melee,nivel 1,bestia', '9,10,4,6,4', 'Boca de piedra:natural,Piel de roca:natural', 'Rompe armadura 3/6',
       'Mordisco de roca:Romper armadura,Temblor:Barrido', true, 5, 'Diente de piedra', 0]);
 });
 prueba('🪲 Bestiario esencial (2026-12-10): el Escarabajo de cobre — reemplaza al de las minas de nivel 2; vara T1 Escudero, Chasquido de mandíbulas y Cerrar el caparazón', () => {
@@ -10511,7 +10511,7 @@ prueba('🪲 Bestiario esencial (2026-12-10): el Escarabajo de cobre — reempla
   igual([todos.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax, d.equipo.map(e => e.nombre + (e.natural ? ':natural' : '')).join(),
     [d.equipo[0].tipoDado, d.equipo[0].danoFijo, (d.equipo[0].efectosGolpe || []).map(e => e.nombre + ' ' + e.exitos + '/' + e.caras).join()].join(':'),
     d.habilidades.map(x => x.nombre + ':' + x.nombreOriginal).join(), CreepCalculo.defensaEfectiva(d), CreepCalculo.armadmgEfectiva(d), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
-    [1, 'esencial,bestiario,minas,tanque,nivel 1,bestia', '12,6,4,7,4', 60, 'Mandíbulas de cobre:natural,Caparazón de cobre:natural', '8:1:Rompe armadura 1/3',
+    [1, 'esencial,bestiario,cuevas y minas,desierto,tanque,nivel 1,bestia', '12,6,4,7,4', 60, 'Mandíbulas de cobre:natural,Caparazón de cobre:natural', '8:1:Rompe armadura 1/3',
       'Chasquido de mandíbulas:¡Tu vieeeeja! 😜,Cerrar el caparazón:Piel de hierro', 5, 2, 'Placa de cobre', 0]);
 });
 prueba('🕳 Zonas y bajo tierra (2026-12-11): una zona no le hace nada sola a quien está bajo tierra; sale el cartel para resolverlo a mano', async () => {
@@ -10529,7 +10529,16 @@ prueba('🕳 La tierra removida se ve (2026-12-11): antes de soltar, las casilla
   cierto(/tunelMarcarRuta\(arrastre\.ruta/.test(j05) && /tunelFlotantesDibujar\(z\)/.test(j05) && /function tunelMarcarRuta\(celdas, quien, z, levita\)/.test(j46)
     && /for\(let k = 0; k < celdas\.length - 1; k\+\+\)/.test(j46) && /tunelFlotantesAnotar\(id, cs, t0, CAMINA_PASO_MS\)/.test(j157));
 });
-prueba('🌋 Excavar de jugador con el Temblor desde abajo (2026-12-11): 1 No2 y 2 SP, onda de Fuerza, Sentado sin daño; la copia de antes lo toma; el botón elige, recién salido pega, y el d10 va al lanzar', async () => {
+prueba('🗺 Hábitats y «subterráneo» (2026-12-11): cada bestia suma sus otros paisajes como etiquetas («minas» → «cuevas y minas»); las piezas «desde abajo» guardadas pasan a «subterráneo»; el Temblor subterráneo de jugador es Flash (4 SP en turno ajeno, sin No2)', async () => {
+  const lobo = CREEPS_BASE.find(c => c.nombre === 'Lobo gris' && c.pool === 'esencial'), topo = CREEPS_BASE.find(c => c.nombre === 'Topo excavador' && c.pool === 'esencial');
+  const sc = CreepCalculo.normalizar({...creepPrueba(), habilidades: [{id: 'g', nombre: 'Zarpazo desde abajo', piezaDe: 'Excavar', detalle: '(Golpe desde abajo) Pieza'}, {id: 't', nombre: 'Temblor desde abajo', piezaDe: 'Excavar', detalle: 'x'}]});
+  const tb = CLASES_SKILLS.find(c => c.id === 'miscelaneas').habilidades.find(x => x.id === 'miscelaneas-excavar').temblorAbajo;
+  const fa = await (await fetch('ficha-acciones.js?t=' + Date.now(), {cache: 'no-store'})).text();
+  igual([lobo.etiquetas.includes('montañas'), lobo.etiquetas.includes('tundra'), topo.etiquetas.slice(2, 5).join(), topo.datos.habitats.join(), sc.habilidades.map(h => h.nombre).join(), sc.habilidades[0].detalle,
+    tb.nombre, tb.flash, tb.turnoAjenoSp, /it\._temblorAbajo && it\.flash && elegido !== costoSp\) costoNitros = 0/.test(fa)],
+    [true, true, 'cuevas y minas,pradera,bosque', 'cuevas y minas,pradera,bosque', 'Zarpazo subterráneo,Temblor subterráneo', '(Golpe subterráneo) Pieza', 'Temblor subterráneo', true, '4', true]);
+});
+prueba('🌋 Excavar de jugador con el Temblor subterráneo (2026-12-11): 1 No2 y 2 SP, onda de Fuerza, Sentado sin daño; la copia de antes lo toma; el botón elige, recién salido pega, y el d10 va al lanzar', async () => {
   const base = CLASES_SKILLS.find(c => c.id === 'miscelaneas').habilidades.find(x => x.id === 'miscelaneas-excavar'), tb = base.temblorAbajo;
   const S = structuredClone(FichaGuardado.DEFAULT); S.habilidades = [{id: 'h1', nombre: 'Excavar', habClaseId: 'miscelaneas-excavar', detalle: 'Te metés en la tierra.', excavar: true, emerger: {pdg: 3}}];
   FichaGuardado.completar(S); const h = S.habilidades.find(x => x.id === 'h1');
@@ -10557,7 +10566,7 @@ prueba('🕳 Bestiario esencial (2026-12-10): el Topo excavador — reemplaza al
     [d.equipo[0].tipoDado, d.equipo[0].danoFijo, (d.equipo[0].efectosGolpe || []).map(e => e.nombre + ' ' + e.exitos + '/' + e.caras).join()].join(':'),
     d.habilidades.map(x => x.nombre).join(), !!ex.excavar, /cooldown 1:/.test(ex.detalle || ''), [ex.cd, (ex.duelo && ex.duelo.arma || {}).dadoExtra || ''].join(), CreepCalculo.defensaEfectiva(d), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length,
     d.habilidades.map(x => [x.cd, x.spCosto, x.piezaDe || ''].join(':')).join(' '), /zarpazo a un rival/.test(d.habilidades[1].detalle), /Golpea el suelo con las garras/.test(d.habilidades[3].detalle)],
-    [1, 'esencial,bestiario,minas,melee,nivel 1,bestia', '9,8,6,8,2', 45, '8:1:Sangrado 3/6', 'Excavar,Zarpazo desde abajo,Temblor desde abajo,Temblor', true, true, '1,', 4, 'Garra de topo', 0,
+    [1, 'esencial,bestiario,cuevas y minas,pradera,bosque,melee,nivel 1,bestia', '9,8,6,8,2', 45, '8:1:Sangrado 3/6', 'Excavar,Zarpazo subterráneo,Temblor subterráneo,Temblor', true, true, '1,', 4, 'Garra de topo', 0,
      '1:1: 3:2:Excavar 3:2:Excavar 4:3:', true, true]);   // (2026-12-11: Fuerza 8 y Agilidad 6; Excavar por piezas; el Temblor de arriba es el Pisotón)
 });
 prueba('🐀 Bestiario esencial (2026-12-10): la Rata de socavón — reemplaza a la de las minas; vara L2 Envenenador, Mordisco infectado y Dentellada', () => {
@@ -10565,7 +10574,7 @@ prueba('🐀 Bestiario esencial (2026-12-10): la Rata de socavón — reemplaza 
   igual([todos.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax,
     [a.tipoDado, a.danoFijo, a.perfora, (a.efectosGolpe || []).map(e => e.nombre + ' ' + e.exitos + '/' + e.caras + ' ×' + e.stacks).join()].join(':'),
     d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '')).join(), CreepCalculo.defensaEfectiva(d), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
-    [1, 'esencial,bestiario,minas,asalto,nivel 1,bestia', '6,5,10,10,2', 30, '4:1:1:', 'Mordisco infectado:,Dentellada:Estocada', 2, 'Cola de rata', 0]);
+    [1, 'esencial,bestiario,cuevas y minas,alcantarillas,ciudad,asalto,nivel 1,bestia', '6,5,10,10,2', 30, '4:1:1:', 'Mordisco infectado:,Dentellada:Estocada', 2, 'Cola de rata', 0]);
 });
 prueba('🦂 Bestiario esencial (2026-12-10): el Escorpión de cavernas — reemplaza a la Araña de cavernas; vara R1, el aguijón a distancia y de cerca, con Veneno 2', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Escorpión de cavernas'), c = todos[0], d = c.datos, [a, b] = d.equipo;
@@ -10575,7 +10584,7 @@ prueba('🦂 Bestiario esencial (2026-12-10): el Escorpión de cavernas — reem
     [a.nombre, a.tipoDado, a.danoFijo, !!a.armaDeRango, a.tipoItem, ef(a)].join(':'), [b.nombre, b.tipoDado, !!b.armaDeRango, b.tipoItem, ef(b)].join(':'), Combatiente.armasDeMano(d).length,
     CreepCalculo.defensaEfectiva(d), d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '')).join(),
     /aguijón/.test(tc.detalle), /red de seda/.test(tv.detalle), (tv.duelo.efectos[0].soltar || {}).visual, CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
-    [1, 0, 'esencial,bestiario,minas,rango,nivel 1,bestia', '7,4,8,11,3', 35, 'Aguijón lanzado:4:0:true:arma_1m:Envenenar 1/1 ×2', 'Aguijón:4:false:arma_1m:Envenenar 1/1 ×2', 2,
+    [1, 0, 'esencial,bestiario,cuevas y minas,desierto,rango,nivel 1,bestia', '7,4,8,11,3', 35, 'Aguijón lanzado:4:0:true:arma_1m:Envenenar 1/1 ×2', 'Aguijón:4:false:arma_1m:Envenenar 1/1 ×2', 2,
       3, 'Aguijonazo certero:Tiro certero,Red de seda:Red', true, true, 'telarana', 'Cola de escorpión', 0]);
 });
 prueba('💥 Toda nube de gas explota con el fuego (P459, 2026-12-10): qué cuenta como gas y el renglón de «Ver detalle»', () => {
@@ -10592,7 +10601,7 @@ prueba('💨 Bestiario esencial (2026-12-10): la Luciérnaga de gas — reemplaz
     CreepCalculo.defensaEfectiva(d), d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '') + ':' + x.cd).join(),
     nm.duelo.objetivo + ':' + nm.duelo.zonaEstado.nombre + ':' + nm.duelo.tipoDano, /explota/.test(nm.detalle) && /2d6 de fuego/.test(nm.detalle) && /cooldown 4/.test(nm.detalle), /llamarada de gas/.test(ll.detalle),
     CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
-    [1, 'esencial,bestiario,minas,mágico,nivel 1,bestia', '6,2,6,5,14', 35, 'Chispa de metano', true, true,
+    [1, 'esencial,bestiario,cuevas y minas,pantano,mágico,nivel 1,bestia', '6,2,6,5,14', 35, 'Chispa de metano', true, true,
       1, 'Nube de metano:Nube tóxica:4,Llamarada de gas:Lengua de fuego:5', 'zona:Veneno:toxico', true, true, 'Saco de gas', 0]);
 });
 prueba('🍄 Bestiario esencial (2026-12-10): el Hongo de galería — reemplaza al de las minas; vara D3, Esporas ciegas (la Varita arcana), Planta, Esporas que asfixian (pasiva, al pegarle) y Esporas en la cara', () => {
@@ -10602,28 +10611,28 @@ prueba('🍄 Bestiario esencial (2026-12-10): el Hongo de galería — reemplaza
     CreepCalculo.defensaEfectiva(d), CreepCalculo.armadmgEfectiva(d), CreepCalculo.statValor(d, 'pdgmg'), CreepCalculo.spMax(d), CreepCalculo.nitrosMax(d),
     d.estados.map(e => e.nombre).join(), d.pasivas.map(p => p.nombre).join(), CreepCalculo.modTotal(d, 'asfixia'), d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '') + ':' + x.cd).join(),
     CreepCalculo.trofeo(d).nombre, pas.etiquetas.includes('criatura'), /1 por cada 5 de diferencia/.test(pas.detalle), CREEPS_ESENCIALES_FALTAN.length],
-    [1, 'esencial,bestiario,minas,debuffer,nivel 1,planta', '10,2,3,6,12', 50, 'Esporas ciegas', true, true,
+    [1, 'esencial,bestiario,cuevas y minas,alcantarillas,debuffer,nivel 1,planta', '10,2,3,6,12', 50, 'Esporas ciegas', true, true,
       2, 1, 13, 38, 3, 'Planta', 'Esporas que asfixian', 1, 'Esporas en la cara:Escalofrío:3', 'Sombrero de moho', true, true, 0]);
 });
 prueba('🦀 Bestiario esencial (2026-12-10): el Cangrejo de cueva — vara W3 (Fue −1, Des +1), Pinza con Pajaritos, Caparazón, Abrazo crustáceo y Pinzazo', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Cangrejo de cueva'), c = todos[0], d = c.datos, a = d.equipo[0];
   igual([todos.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), [d.con, d.fue, d.agl, d.des, d.esp].reduce((x, y) => x + y), d.hpMax, a.nombre, a.tipoDado, a.efectosGolpe[0].nombre,
     CreepCalculo.defensaEfectiva(d), CreepCalculo.armadmgEfectiva(d), d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '') + ':' + x.cd).join(), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
-    [1, 'esencial,bestiario,minas,melee,nivel 1,bestia', '8,9,6,8,2', 33, 40, 'Pinza', 10, 'Pajaritos', 5, 0, 'Abrazo crustáceo:Abrazo aplastante:4,Pinzazo:Puño de roca:3', 'Pinza de cangrejo', 0]);
+    [1, 'esencial,bestiario,cuevas y minas,costa,ríos y lagos,melee,nivel 1,bestia', '8,9,6,8,2', 33, 40, 'Pinza', 10, 'Pajaritos', 5, 0, 'Abrazo crustáceo:Abrazo aplastante:4,Pinzazo:Puño de roca:3', 'Pinza de cangrejo', 0]);
 });
 prueba('🔩 Bestiario esencial (2026-12-10): el Golem de chatarra — vara T2, inmune a lo tóxico, débil al ácido (el doble), Esquirlas de chatarra y Plantarse; reemplaza al Golem de escoria', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Golem de chatarra'), c = todos[0], d = c.datos;
   igual([todos.length, CREEPS_BASE.filter(c => c.nombre === 'Golem de escoria').length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax, d.equipo[0].nombre,
     CreepCalculo.defensaEfectiva(d), d.pasivas.map(p => p.nombre).join(), Combatiente.debilA(d.estados, 'acido'), Combatiente.debilA(d.estados, 'fuego'),
     d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '')).join(), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
-    [1, 0, 'esencial,bestiario,minas,tanque,nivel 1,constructo', '12,7,5,6,3', 60, 'Puños de chatarra', 5, 'Inmunidad tóxica (racial)', true, false,
+    [1, 0, 'esencial,bestiario,cuevas y minas,ruinas,ciudad,tanque,nivel 1,constructo', '12,7,5,6,3', 60, 'Puños de chatarra', 5, 'Inmunidad tóxica (racial)', true, false,
       'Esquirlas de chatarra:Coraza de púas,Plantarse:Aguante', 'Engranaje oxidado', 0]);
 });
 prueba('🦇 Bestiario esencial (2026-12-10): el Murciélago vampiro — vara L4, colmillos que drenan la mitad, Vuela y Paso ligero, Picada y Mordida rápida', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Murciélago vampiro'), c = todos[0], d = c.datos, a = d.equipo[0];
   igual([todos.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax, a.nombre, a.efectosGolpe.map(e => e.nombre + ':' + e.drenaPct).join(),
     d.pasivas.map(p => p.nombre).join(), d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '')).join(), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
-    [1, 'esencial,bestiario,minas,asalto,nivel 1,bestia', '7,6,8,10,2', 35, 'Colmillos de murciélago', 'Drena vida:50', 'Vuela,Paso ligero', 'Picada:Hit and run,Mordida rápida:Tajo veloz', 'Ala de murciélago', 0]);
+    [1, 'esencial,bestiario,cuevas y minas,cripta,ruinas,asalto,nivel 1,bestia', '7,6,8,10,2', 35, 'Colmillos de murciélago', 'Drena vida:50', 'Vuela,Paso ligero', 'Picada:Hit and run,Mordida rápida:Tajo veloz', 'Ala de murciélago', 0]);
 });
 prueba('🐛 Bestiario esencial (2026-12-11): el Ciempiés gigante — vara L5, Mandíbulas con 33 % de Veneno, Doble mordida (inventada: lleva `repite` al duelo) y Patas que traban', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Ciempiés gigante'), c = todos[0], d = c.datos, a = d.equipo[0];
@@ -10631,25 +10640,25 @@ prueba('🐛 Bestiario esencial (2026-12-11): el Ciempiés gigante — vara L5, 
   const atq = CreepAcciones.ataqueDeHab(sc, h), seg = CreepAcciones.ataqueDeHab(sc, {...h, duelo: {...h.duelo, arma: {}, repite: false}});
   igual([todos.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax, a.nombre, a.efectosGolpe.map(e => e.nombre + ':' + e.caras).join(),
     d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '')).join(), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length, !!atq.repite, !!seg.repite, h.cd, (d.estados || []).map(e => e.nombre + ':' + e.debilElem).join()],
-    [1, 'esencial,bestiario,minas,asalto,nivel 1,bestia', '7,5,8,11,2', 35, 'Mandíbulas', 'Envenenar:3', 'Doble mordida:,Patas que traban:Golpe a la rodilla', 'Mandíbula de ciempiés', 0, true, false, 3, 'Débil al fuego:fuego']);
+    [1, 'esencial,bestiario,cuevas y minas,selva,alcantarillas,asalto,nivel 1,bestia', '7,5,8,11,2', 35, 'Mandíbulas', 'Envenenar:3', 'Doble mordida:,Patas que traban:Golpe a la rodilla', 'Mandíbula de ciempiés', 0, true, false, 3, 'Débil al fuego:fuego']);
 });
 prueba('✨ Bestiario esencial (2026-12-11): el Gusano de luz — vara S1, Hilo de luz (Varita arcana), Cuerpo luminoso con luz, Resplandor y Brillo que anima, Débil al fuego', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Gusano de luz'), c = todos[0], d = c.datos, a = d.equipo[0];
   igual([todos.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax, a.nombre, !!a.especial, (d.equipo[1].mods || []).filter(m => m.stat === 'luz').map(m => m.val).join(),
     d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '')).join(), CreepCalculo.trofeo(d).nombre, (d.estados || []).map(e => e.nombre + ':' + e.debilElem).join(), CREEPS_ESENCIALES_FALTAN.length],
-    [1, 'esencial,bestiario,minas,apoyo,nivel 1,bestia', '9,3,5,4,12', 45, 'Hilo de luz', true, '1', 'Resplandor:Destello revelador,Brillo que anima:Arenga', 'Farolito de gusano', 'Débil al fuego:fuego', 0]);
+    [1, 'esencial,bestiario,cuevas y minas,pantano,apoyo,nivel 1,bestia', '9,3,5,4,12', 45, 'Hilo de luz', true, '1', 'Resplandor:Destello revelador,Brillo que anima:Arenga', 'Farolito de gusano', 'Débil al fuego:fuego', 0]);
 });
 prueba('🐌 Bestiario esencial (2026-12-11): la Babosa ácida — vara D2, Escupitajo de baba (la flor del aceite, que no se prende), Piel babosa con Res. ácido, Chorro de ácido y Moco pegajoso', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Babosa ácida'), c = todos[0], d = c.datos, a = d.equipo[0];
   igual([todos.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax, a.nombre, a.especialDe, /aceite/i.test(a.nombre), CreepCalculo.resElemental(d, 'acido'), CreepCalculo.resElemental(d, 'toxico'),
     d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '')).join(), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length, (() => { const m = d.habilidades.find(x => x.nombre === 'Moco pegajoso'); return [m.duelo.tipoDano, /2d4 de daño tóxico/.test(m.detalle), /arcano/.test(m.detalle + m.ataqueTxt)].join(); })()],
-    [1, 'esencial,bestiario,minas,debuffer,nivel 1,bestia', '10,2,4,5,12', 50, 'Escupitajo de baba', 'Varita del aceite', false, 3, 3, 'Chorro de ácido:Escupitajo ácido,Moco pegajoso:Extenuar', 'Frasco de baba', 0, 'tóxico,true,false']);
+    [1, 'esencial,bestiario,cuevas y minas,alcantarillas,pantano,debuffer,nivel 1,bestia', '10,2,4,5,12', 50, 'Escupitajo de baba', 'Varita del aceite', false, 3, 3, 'Chorro de ácido:Escupitajo ácido,Moco pegajoso:Extenuar', 'Frasco de baba', 0, 'tóxico,true,false']);
 });
 prueba('🦎 Bestiario esencial (2026-12-11): el Ajolote de las grietas — Burbuja (Varita arcana), Regeneración, Parásito (Sanguijuela) y Mal de las grietas (Maldición debilitante)', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Ajolote de las grietas'), c = todos[0], d = c.datos, a = d.equipo[0];
   igual([todos.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), d.hpMax, a.nombre, a.especialDe, d.pasivas.map(p => p.nombre).join(), CreepCalculo.statValor(d, 'rng'),
     d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '')).join(), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
-    [1, 'esencial,bestiario,minas,debuffer,nivel 1,bestia', '9,2,5,6,11', 45, 'Burbuja', 'Varita arcana', 'Regeneración', 6, 'Parásito:Sanguijuela,Mal de las grietas:Maldición debilitante', 'Branquia de ajolote', 0]);
+    [1, 'esencial,bestiario,cuevas y minas,ríos y lagos,debuffer,nivel 1,bestia', '9,2,5,6,11', 45, 'Burbuja', 'Varita arcana', 'Regeneración', 6, 'Parásito:Sanguijuela,Mal de las grietas:Maldición debilitante', 'Branquia de ajolote', 0]);
 });
 prueba('🍄 «Pierde No2» con `no2DifCada` (las Esporas que asfixian, 2026-12-10, dueño: «un nitro más un nitro por cada 5 puntos de diferencia»): pasa por el efecto y lo dice', () => {
   const e = Combatiente.efectoDeEjecucion({no2: 1, no2Dif: true, no2DifCada: 5});
@@ -12966,7 +12975,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const narr = await mundo({ini: {...ini, movidos: {}}, tokens, modo: 'narrativo'});
     igual([await narr.quietoAvisoHab('biz', {nombre: 'Dash', dashMapa: {}}), narr.preguntas.length], [true, 0]);
     // Los tres lugares que lo llaman, antes de cobrar: la Botonera (habilidad y Varita del blink), la invocación y las Acciones del creep.
-    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=temblorj1211', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=piezas1211', {cache: 'no-store'})).text();
+    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=sub1211', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=sub1211', {cache: 'no-store'})).text();
     cierto((t11.match(/quietoAvisoHab\(/g) || []).length === 3 && /quietoAvisoHab\(e\[0\], h\)/.test(t12));
   });
   prueba('en el mapa (js/126): deshacer el primer movimiento de la ronda lo desanota; si ya se había movido antes, no', async () => {
@@ -13166,7 +13175,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     ini.movidos.j1 = [2];
     igual(m.quietoNoSumaTxt('j1', tokens.get('j1'), m.quietoFiltroAtaque(ballesta)), '🎯 Puntería certera +2: no suma — se movió en esta ronda · 🎯 Apuntada +2: no suma — se movió en esta ronda');
     // Lo usan js/13 (el cuadro) y js/11 (la 🔍); el cuadro del duelo lo muestra (comun/duelo.js).
-    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=temblorj1211', {cache: 'no-store'})).text();
+    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=sub1211', {cache: 'no-store'})).text();
     cierto(/quietoNoSumaTxt\(mio\.id, mio, quietoFiltroAtaque\(ataque\)\)/.test(t13) && /quietoLupaHtml\(id/.test(t11));
   });
 })();

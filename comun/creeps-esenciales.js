@@ -767,10 +767,18 @@
      `natural: true`, que valen como trofeo), sin consumibles ni oro. Las habilidades son las de creep auditadas con nombre de bestia
      (desde el 2026-12-09 están en el pool con su nombre de bestia —comun/skills-creep-base.js, BV— y se piden por ese nombre; también vale
      `[['Nombre nuevo', 'Original'], …]`, que la renombra acá y guarda el original en `nombreOriginal`). */
+  // Un tercer dato opcional, `{tipoDano}` (2026-12-11, el Moco pegajoso: «lo vamos a dejar con daño tóxico»): cambia el tipo de daño del duelo y los textos.
+  const TIPO_TXT = {'arcano': 'arcano', 'tóxico': 'tóxico', 'ácido': 'ácido', 'fuego': 'de fuego', 'hielo': 'de hielo', 'eléctrico': 'eléctrico', 'luz': 'de luz', 'siniestro': 'siniestro'};
+  function conTipoDano(h, tipo){
+    if(!h || !tipo || !h.duelo || !h.duelo.tipoDano) return h;
+    const viejo = h.duelo.tipoDano, a = TIPO_TXT[viejo] || viejo, b = TIPO_TXT[tipo] || tipo, cambia = t => typeof t === 'string' ? t.split(a).join(b) : t;
+    return {...h, duelo: {...h.duelo, tipoDano: tipo}, detalle: cambia(h.detalle), ataqueTxt: cambia(h.ataqueTxt), resumen: cambia(h.resumen)};
+  }
   function renombrada(x, n){
-    const [nuevo, original] = Array.isArray(x) ? x : [x, x];
-    const h = hab(original, n);
-    if(!h) return null;
+    const [nuevo, original, cambios] = Array.isArray(x) ? x : [x, x];
+    const h0 = hab(original, n);
+    if(!h0) return null;
+    const h = conTipoDano(h0, cambios && cambios.tipoDano);
     return nuevo === original ? h : {...h, nombre: nuevo, nombreOriginal: original, detalle: `(${original}) ${h.detalle || ''}`.trim()};
   }
   function bestia(c){
@@ -1158,7 +1166,7 @@
     arma: {nombre: 'Escupitajo de baba', especialDe: 'Varita del aceite', peso: 1,
       detalle: 'Escupe baba en una flor de diámetro 3 dentro de su alcance, por 2 turnos: quien entra o sigue adentro tira Agilidad contra su Ef.Esp; si pierde, se resbala y queda Sentado. La baba no se prende fuego. ⚙ Automatizado. Con SP.'},
     armadura: {nombre: 'Piel babosa', mods: [{stat: 'def', val: 1}, {stat: 'armadmg', val: 2}, {stat: 'resacido', val: 3}], detalle: 'Defensa +1 · Defensa especial +2 · Res. ácido +3.'},
-    habilidades: [['Chorro de ácido', 'Escupitajo ácido'], ['Moco pegajoso', 'Extenuar']],
+    habilidades: [['Chorro de ácido', 'Escupitajo ácido'], ['Moco pegajoso', 'Extenuar', {tipoDano: 'tóxico'}]],   // (el moco, tóxico: dueño, 2026-12-11)
     trofeo: {nombre: 'Frasco de baba'},
     estrategia: 'Debuffer. Se queda atrás: llena el piso de baba para que los rivales se caigan, les come la armadura con ácido y los cansa con moco. Su punto débil: es muy lenta y casi no esquiva.'});
 

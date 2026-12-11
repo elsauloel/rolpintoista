@@ -4719,10 +4719,15 @@ su costo. **Cerrado (dueño, 2026-12-11: «me cerrás por ahora tu propuesta»)*
 Especial 4), Chasquido de mandíbulas (Escarabajo de cobre, Especial 4) y Señalar la presa (ningún creep; su versión de bestia, la Feromona de alarma,
 la usa la Abeja obrera, Especial 12).
 
-## P461 · Los botones de Flash arriba del mapa: cuántos y con qué emoji (dueño, 2026-12-11) — abierta
+## P461 · Los botones de Flash arriba del mapa: cuántos y con qué emoji (dueño, 2026-12-11) — ✅ decidida y hecha (2026-12-11)
 «Si son tantas y cada una tiene su propio botón… tiene una proyección al infinito… mostrar n cantidad de botones… y después agruparlas… puede que
 tengamos que repetir emojis… para habilidades que tengan efectos dentro de un mismo universo conceptual.» Hoy: los creeps ya van agrupados (un solo ✨
 «Flash de creep» que abre la lista, más 🧿 Mal de ojo y 🤺 Desarmar aparte, vtt-hexgrid/js/71, 60, 62); los personajes tienen un botón por habilidad
 solo para cuatro (🛡️ Blindaje, 🫧 Shield, 🗿 Estoicismo, 💥 Shockwave, js/61) y las otras Flash (Sonic Boom, Temblor subterráneo) se usan desde la
 Botonera; aparte, los de repetir o sumar a una tirada (💪 Empower, 🐈‍⬛ Enyetar, 🧚 Golpe de suerte, 🃏 Wildcard). Propuesto: un botón por familia
-con emoji compartido (escudos, ondas, repetir tirada, potenciar…) y, pasado un tope, un solo ⚡ que abre la lista. Falta que el dueño elija.
+con emoji compartido (escudos, ondas, repetir tirada, potenciar…) y, pasado un tope, un solo ⚡ que abre la lista.
+**✅ Decidido (dueño, 2026-12-11): «familia y un tope».** Hecho en `vtt-hexgrid/js/61-botones-flash.js`: un botón por familia —🛡️ Protección
+(Blindaje, Shield, Estoicismo), 💥 Onda (Shockwave, Sonic Boom), 🐂 Arremetida (Takle)—; con una sola habilidad lista la usa directo, con más abre
+la lista. Tope de 6 botones arriba del mapa: si se pasa, las familias y el ✨ de los creeps se juntan en un solo ⚡ con todas. Los que modifican
+tiradas (💪 Empower, 🐈‍⬛ Enyetar, 🧚 Golpe de suerte, 🧿 Mal de ojo, 🃏 Wildcard) no se agrupan: siguen sueltos y en el cuadro del duelo. Temblor
+subterráneo sigue en la Botonera (necesita estar bajo tierra) y las reacciones del duelo (Contraataque, Desarmar, Parry a distancia…) siguen ahí.

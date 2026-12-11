@@ -2642,6 +2642,9 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
 - **⚡ Botones Flash** (2026-10-21, `js/61-botones-flash.js`): Blindaje, Shield, Estoicismo y Shockwave tienen su botón fijo, como el 💪 de Empower
   (`FLASH_BOTONES`, `resumen.flashBotones` de la ficha, `Flotantes.blindaje/shield/estoicismo/shockwave`); aparece si le alcanza el SP (el de turno ajeno
   si no es su turno) y `flashBotonUsar` ejecuta la habilidad como desde la Botonera.
+  **Por familias (2026-12-11, P461)**: `FLASH_FAMILIAS` (🛡️ proteccion, 💥 onda, 🐂 arremetida) → `Flotantes.flashFamilia(fam)`; con una lista la usa
+  directo, con más abre `flashElegir`. Si los botones visibles de `Flotantes.ORDEN` pasarían de `FLASH_TOPE` (6), `flashAgrupado` = true: se esconden las
+  familias y el ✨ de creeps (js/71) y queda `Flotantes.flashTodo` ⚡ con todo. Los ids viejos blindaje/shield/estoico/shock de `flotantes.js` quedan sin uso.
 - **🧿 Mal de ojo** (2026-10-21, `js/60-mal-de-ojo.js`): el Enyetar (js/38) para creeps. Un creep con una habilidad `malDeOjo` → el botón fijo del GM
   (`Flotantes.malDeOjo`, `renderMalDeOjoBoton`); `abrirMalDeOjo` lista las tiradas recientes de los personajes (`enyetarCandidatos`) y `malDeOjoUsar` ejecuta la
   habilidad sin marcar (`ac.objetivoFijo`, js/12); en turno ajeno cobra el doble. El efecto «Mal de ojo» → `enyetarAplicar` (js/13).

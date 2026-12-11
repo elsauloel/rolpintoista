@@ -232,7 +232,8 @@ const FichaResumen = (() => {
       empower: (S.habilidades || []).some(h => h && h.empower),
       enyetar: (S.habilidades || []).some(h => h && h.enyetar),
       // ⚡ Las habilidades Flash con botón en el mapa (2026-10-21: Blindaje, Shield, Estoicismo, Shockwave; vtt-hexgrid/js/61): su SP y el de turno ajeno.
-      flashBotones: (S.habilidades || []).filter(h => h && ['tanque-blindaje', 'support-shield', 'warrior-estoicismo', 'tanque-shockwave'].includes(h.habClaseId))
+      // (2026-12-11, por familias: también Sonic Boom y Takle — P461)
+      flashBotones: (S.habilidades || []).filter(h => h && ['tanque-blindaje', 'support-shield', 'warrior-estoicismo', 'tanque-shockwave', 'tanque-sonic-boom', 'tanque-takle'].includes(h.habClaseId))
         .map(h => ({clave: h.habClaseId, id: String(h.id), sp: num(h.costo) || 0, spAjeno: num(h.turnoAjenoSp) || 0})),
       // 🤺 Desarmar (Warrior, 2026-10-21): el botón instantáneo del mapa en el paso del Bloqueo (vtt-hexgrid/js/62), con su SP y el de turno ajeno.
       desarmar: (h => h ? {id: String(h.id), sp: num(h.costo) || 0, spAjeno: num(h.turnoAjenoSp) || 0} : null)((S.habilidades || []).find(h => h && h.desarmar)),

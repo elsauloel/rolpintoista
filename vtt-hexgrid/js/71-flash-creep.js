@@ -24,6 +24,7 @@ function flashCreepListos(){
 }
 function renderFlashCreepBoton(){
   if(typeof Flotantes === 'undefined' || !Flotantes.bendecir) return;
+  if(typeof flashAgrupado !== 'undefined' && flashAgrupado){ Flotantes.bendecir(null); return; }   // ⚡ todo junto en un botón (js/61, P461)
   const l = flashCreepListos();
   if(!l.length){ Flotantes.bendecir(null); return; }
   Flotantes.bendecir({mostrar: true, sub: l.length === 1 ? `${nombreDe(l[0].t)}: ${l[0].h.nombre}` : `${l.length} habilidades Flash de creeps`, alClic: () => abrirFlashCreep()});

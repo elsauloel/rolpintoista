@@ -68,7 +68,7 @@
     'Interponerse': ['choque pesado', 'interponerse'], 'Golpe de escudo': ['choque pesado', 'derribar'], 'Carga que derriba': ['choque pesado', 'carga que derriba'],
     'Sonic Boom': ['choque pesado', 'sonic boom'], 'Arrastrar': ['choque pesado', 'arrastrar'],
     'Red': ['hunter', 'trabar'], 'Tela de araña': ['hunter', 'trabar'],
-    'Hit and run': ['choque liviano', 'golpear y alejarse'], 'Excavar': ['misceláneas', 'bajo tierra'],   // (dueño, 2026-10-27: «yo lo pondría en habilidades misceláneas»)
+    'Doble mordida': ['choque liviano', 'golpe que repite'], 'Hit and run': ['choque liviano', 'golpear y alejarse'], 'Excavar': ['misceláneas', 'bajo tierra'],   // (dueño, 2026-10-27: «yo lo pondría en habilidades misceláneas»)
     'Salto': ['choque liviano', 'salto'], 'Salto aplastante': ['choque pesado', 'salto'], 'Vigilancia': ['rango', 'vigilancia'], 'Bola de fuego': ['mago', 'daño en área'], 'Confusión': ['debuffer', 'control mental'],
     'Arma elemental': ['support', 'arma elemental'], 'Adrenalina': ['support', 'empujón'], 'Pila pila': ['support', 'empujón'], '¡A la carga!': ['support', 'grito de guerra'], 'Arenga': ['support', 'grito de guerra'], 'Sanar': ['support', 'curar'], 'Oleada sanadora': ['support', 'curar'], 'Bálsamo': ['support', 'curar'], 'Círculo de sanación': ['support', 'curar'], 'Aura sanadora': ['support', 'curar'],
     'Barrido': ['choque pesado', 'barrido'], 'Coletazo': ['choque pesado', 'barrido'],
@@ -243,6 +243,10 @@
   // círculo (dueño, 2026-11-10: «como si estuviera girando el ataque. No puede ser cualquiera adyacente si hay alguno interpuesto»): js/78, Combatiente.dosAlHiloSiguientes.
   H('Dos al hilo', 'D', '*', 'm', 2, aA('Un golpe doble: un ataque con su arma con +2 al daño y, si pega, ataca enseguida al siguiente rival pegado a él. Cuesta lo de un ataque y 2 SP, o cooldown 2.',
     {fijo: 2}, 'va al duelo como un ataque con +2 al daño; si pega, el cuadro se repliega y se elige en el mapa al siguiente rival del círculo, para un lado o el otro (brillan; quien esté en el medio, un Sólido o una pared tapan ese lado; a mano, cualquiera pegado), sin No2 de más (toda la habilidad cuesta lo de un solo ataque); necesita dos rivales pegados', 2, [], {sigue: true}));
+  // 🐛 Doble mordida ✦ (2026-12-11, inventada para el Ciempiés gigante; dueño: «me gusta inventar la habilidad. Dale para adelante»): como el Dos al hilo,
+  // pero si pega vuelve a morder al MISMO rival (vtt-hexgrid/js/78 dobleMordidaResuelto), con los efectos del arma otra vez; lo de un solo ataque.
+  H('Doble mordida', 'D', 'b', 'me', 2, aA('Dos mordidas seguidas: un ataque con su arma y, si pega, muerde enseguida otra vez al mismo rival (otro duelo, con los efectos de su arma de nuevo), sin No2 de más. Cuesta lo de un ataque y 2 SP, o cooldown 2.',
+    {}, 'va al duelo como un ataque; si pega, el cuadro se repliega y se arma enseguida la segunda mordida contra el mismo rival (si sigue pegado y en pie), sin No2 de más; la segunda no repite', 2, [], {repite: true}));
   // 🛡 Provocar (2026-11-03, dueño: «para que pegue, lo que tiene que tirar es efecto especial más 2 como parte de la habilidad»: Ef.Esp + 2, ya no PdG.Esp + nivel;
   // los guardados se ponen al día con Combatiente.migrarLuzSanadora). (El Taunt, un escalón arriba; dueño: «PdG especial más nivel contra resistencia mental… el de creep además suma 2 de defensa y 2 de defensa
   // especial»): el Provocado de Tirar la bronca (con quién provoca, vtt-hexgrid/js/13) y Desafiante para él (js/13: el efecto va a quien provoca).

@@ -80,6 +80,7 @@ function choquePesadoResuelto(d){
   if(num(d.ataque.derriba) > 0) cargaDerribaResuelto(d).catch(err => console.error('Carga que derriba:', err));
   if(d.ataque.sien) golpeSienResuelto(d).catch(err => console.error('Golpe en la sien:', err));
   if(d.ataque.sigue) golpeQueSigueResuelto(d).catch(err => console.error('Dos al hilo:', err));
+  if(d.ataque.repite) dobleMordidaResuelto(d).catch(err => console.error('Doble mordida:', err));
 }
 const choquePesadoHechos = new Set();
 // Lo que pregunta algo espera a que el cuadro del duelo se cierre o se minimice (hasta 2 minutos), para no salirle encima.
@@ -198,6 +199,24 @@ async function golpeQueSigueResuelto(d){
   const r = await barridoUnGolpe({yo: {ref: sc.id, tipo: 'creep', nombre: sc.nombre}}, atq, elegido);
   if(r === 'cancelado') mesaLinea(`✖ Se canceló el segundo golpe de Dos al hilo`, 'recordatorio');
   // El último, como el del Barrido: queda a la vista con su resultado y se repliega a su token al cerrarlo («Terminar duelo»).
+}
+
+// 🐛 Doble mordida (2026-12-11, el Ciempiés gigante; dueño: «me gusta inventar la habilidad. Dale para adelante»): como el Dos al hilo, pero el segundo
+// golpe es al MISMO rival (si sigue pegado y en pie): un duelo nuevo con su arma, con sus efectos (el Veneno de nuevo), sin No2 de más y sin volver a repetir.
+async function dobleMordidaResuelto(d){
+  if(!choquePesadoUnaVez(d, 'repite')) return;
+  const ta0 = tokens.get(d.atacante.tokenId), sc = ta0 ? creepPrivadoDe(ta0.fichaId) : null;
+  if(!ta0 || !sc || num(sc.hp) <= 0) return;
+  const nom = sc.nombre || nombreDe(ta0), id = d.defensor.tokenId, t = tokens.get(id), quien = d.defensor.nombre;
+  if(!t || tokenFueraDeCombate(id) || distanciaHex(ta0, t) !== 1){ mesaLinea(`🐛 ${nom} le pegó a ${quien}, pero ya no lo tiene pegado (o cayó): no hay segunda mordida`, 'recordatorio'); return; }
+  await new Promise(r => setTimeout(r, typeof BARRIDO_PAUSA_MS === 'number' ? BARRIDO_PAUSA_MS : 1400));
+  try{ if(typeof Duelo !== 'undefined' && Duelo.apartar && !Duelo.apartar(d.id) && Duelo.abiertoId && Duelo.abiertoId() === d.id) Duelo.minimizar(); }catch(e){}
+  const h = (sc.habilidades || []).find(x => x && x.duelo && x.duelo.repite);
+  mesaLinea(`🐛 ${nom} le pegó a ${quien} y lo vuelve a morder (${h ? h.nombre : 'Doble mordida'}: sin No2 de más)`, 'recordatorio');
+  const atq = h ? CreepAcciones.ataqueDeHab(sc, {...h, nombre: `${h.nombre} (la segunda)`, duelo: {...h.duelo, arma: {}, repite: false}}) : Combatiente.ataqueConSuArma(sc, 'normal', CreepCalculo.alcance(sc), st => CreepCalculo.modTotal(sc, st));
+  if(atq && atq.repite) delete atq.repite;
+  const r = await barridoUnGolpe({yo: {ref: sc.id, tipo: 'creep', nombre: sc.nombre}}, atq, id);
+  if(r === 'cancelado') mesaLinea(`✖ Se canceló la segunda mordida`, 'recordatorio');
 }
 
 // 🪝 El gancho va como un proyectil (dueño, 2026-10-30: «tiene que haber un camino libre. Si hay cualquier obstáculo entre medio, no se puede tirar

@@ -172,7 +172,7 @@ ataque (3 SP, 3 No2) · Bolsillo ajeno: +2 a la tirada, 2 unidades y el doble de
     **hasta 3 casillas gratis** (2 hasta el 2026-12-12), sin ataques de oportunidad. ⚙ Automatizado. *(Skill nueva, 2026-10-26: la Bomba de humo de los creeps, que el dueño
     quiso también para el Asalto; la de clase, 2 casillas en vez de 3.)*
 
-## Tanque ⏳
+## Tanque ✅ auditado entero (2026-12-12)
 
 Estados que define la clase:
 - **Pajaritos**: reduce a la mitad todas las tiradas de DES, ESP y AGI.
@@ -219,6 +219,10 @@ Estados que define la clase:
     **Actualización (dueño, 2026-11-05):** sin golpe incluido ni +2 PdG; al llegar, el arrastrado queda **Desequilibrado: −2 a la Evasión hasta el
     final del turno de quien lo arrastró** («que dure solamente hasta el final del turno de la persona que ejecutó arrastrar»), con un «−2 EVA» que
     flota sobre su token. Costo de hoy: 2 SP y 2 No2 fijos.
+13. ❌ **Temple** — retirada (dueño, 2026-12-12: «le dejaría piel resistente, simplemente quitaría temple»): se superponía con
+    Piel resistente (+1 a las resistencias a crítico de todo Tipo, 2 turnos, 2 SP y 1 No2).
+
+**Nivel 2**: propuesta en `docs/preguntas-abiertas.md` P467 (esperando al dueño).
 
 ## Mago ⏳
 

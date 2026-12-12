@@ -4817,3 +4817,20 @@ Propuesta de Claude (una mejora que se note en cada una; costo ajustado donde ha
 Programado: `nv2` en `comun/skills-clase.js`; el Dash atraviesa hasta 2 (`dashMapa.rivales`, vtt-hexgrid/js/76); el robo de 2 unidades
 (`veces`, vtt-hexgrid/js/47, con un cartel «¡Robaste!» por cosa y una sola huida); el dodge roll del Tronco de 3 (`flash.dodgeN`); `ajustarPreset`
 acepta `sprint`, `cargas` y `golpe`; la Bomba manda `estado` al mapa (js/57). Prueba: «⬆ Nivel 2 del Asalto» en comun/pruebas.html.
+
+## P467 · Nivel 2 del Tanque (2026-12-12, P463) — ⏳ esperando al dueño
+Temple se retiró (dueño, 2026-12-12: se superponía con Piel resistente). Propuesta de Claude para las 12 que quedan
+(una mejora que se note en cada una; costo ajustado donde hace falta):
+1. **Blindaje**: absorbe 14 en vez de 8. 2 SP (4 en turno ajeno), sin No2.
+2. **Shockwave**: +2 a tu Fuerza y Pajaritos por 3 turnos. Mismo costo: 3 SP (6 en turno ajeno).
+3. **Aura de espinas**: devuelve la mitad del daño crudo en vez de un cuarto. Mismo costo: 1 SP y 1 No2.
+4. **Recuperación**: cura 15 en vez de 9. 2 SP y 2 No2.
+5. **Sonic Boom**: +2 a tu Fuerza y el que pierde pierde 2 + la diferencia en No2. Mismo costo: 2 SP (4 en turno ajeno).
+6. **Piel resistente**: Defensa +7, Res. Mágica +7 y +2 a las resistencias a crítico, 2 turnos. Mismo costo: 5 SP y 1 No2.
+7. **Daño en área**: +2 a la PdG y +4 al daño. Mismo costo: 2 SP y lo de un ataque.
+8. **Takle**: hasta 3 casillas, +2 PdG y lo empujás 3. Mismo costo: 3 SP (6 en turno ajeno).
+9. **Arrastrar**: alcance 5 casillas y Desequilibrado −3 a la Evasión. Mismo costo: 2 SP y 2 No2.
+10. **Taunt**: +2 a tu tirada y Provocado 3 turnos. Mismo costo: 1 SP y 1 No2.
+11. **Miti-Miti**: hasta 2 protegidos a la vez. Mismo costo: 2 SP y 1 No2.
+12. **Aguante**: +3 a la Defensa y a la Defensa especial, y hasta nivel + 2 dados en la revancha. Mismo costo: 1 SP y 1 No2.
+

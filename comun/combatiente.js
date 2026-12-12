@@ -3185,7 +3185,8 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     // `o.armaItem`: el ítem entero, cuando `o.arma` viene recortado (la ficha).
     const delArma = (() => { const it = o.armaItem || arma; if(!it || !it.armaDeRango) return {}; const r = ataqueDeArma(it); ['espalda', 'sinParry', 'armaDetalle', 'perfora'].forEach(k => delete r[k]); return r; })();
     return {...delArma, tipo: 'habilidad-arma', habNombre: h.nombre, ...(h.detalle ? {habDetalle: String(h.detalle).slice(0, 600)} : {}), armaId: arma.id || '', armaNombre: arma.nombre || '', tipoDado: arma.tipoDado, rango: !!arma.rango,
-      alcance: o.alcance, sinParry: !!a.sinParry || !!arma.sinParry, ...(Object.keys(esp).length ? {espalda: esp} : {}), ...(perfora > 0 ? {perfora} : {}),
+      alcance: o.alcance, sinParry: !!a.sinParry || !!arma.sinParry, ...(a.soloEspalda ? {soloEspalda: true} : {}),   // 🗡 Backstab (P465): el mapa avisa si no está a la espalda
+      ...(Object.keys(esp).length ? {espalda: esp} : {}), ...(perfora > 0 ? {perfora} : {}),
       ...(extraFamilia(o.valorDe, 'espalda', armaM) > 0 ? {espaldaMas: Math.min(3, extraFamilia(o.valorDe, 'espalda', armaM))} : {}), ...(maestriaTxt(o.valorDe, armaM, 'normal') ? {maestria: maestriaTxt(o.valorDe, armaM, 'normal')} : {}),
       mods: {pdg: nf(a.pdg) + nf(a.pdgPorX) * X, fuerza: nf(a.fuerza), dados: nf(a.dados) + nf(a.dadosPorX) * X,   // `dados`: fijos, del Tipo del arma (2026-10-20, Golpe fuerte de creep)
         fijo: nf(a.fijo) + nf(a.fijoPorX) * X, ignoraResistCrit: nf(a.ignoraResistCrit), critBono: nf(a.critBono), critpotBono: nf(a.critpotBono),

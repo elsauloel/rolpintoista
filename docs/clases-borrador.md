@@ -106,7 +106,7 @@ cuesta 1 por defecto (`jobBudget`, 3 puntos + 3 por nivel).
    esquivar (mide la distancia al elegir la Evasión), cobra y abre el duelo nuevo. *(Auditada 2026-10-13 con el dueño; original:
    «Contraataque [2] — Permite realizar un ataque de oportunidad después de esquivar un ataque.»)*
 
-## Asalto ⏳
+## Asalto ✅ (auditado entero, 2026-12-12, P465: falta su nivel 2 y el nombre de la pasiva que reemplaza a Robar SP)
 
 1. ✅ **Dash** — SP 3, No2 1 (fijo: cubre todo el desplazamiento, no por
    casillero — la gracia de la skill, confirmado por el dueño 2026-09-27).
@@ -119,7 +119,7 @@ cuesta 1 por defecto (`jobBudget`, 3 puntos + 3 por nivel).
    del ataque van separados, "más los del ataque" — no están incluidos en
    el 1 No2 de la skill); se cancela si pierde una tirada de Parry o
    Bloqueo en el camino.
-2. **Lisiar** [2] — Ataque con +1 al crítico. Causa lesión de -1 de PG al
+2. ✅ **Lisiar** — **SP:** 2 y lo de un ataque. Crítico frecuente +1 y Crítico potente +4; Lesión −1 PdG 2 turnos (con crítico, −2). *(Cerrada tal cual, dueño 2026-12-12, P465.)* Original: [2] — Ataque con +1 al crítico. Causa lesión de -1 de PG al
    objetivo durante 2 turnos. *Critical Matters:* si es crítico, cambia
    el efecto a -2 fijo a la PG por 2 turnos.
 3. ✅ **Tajear** — **No2:** ataque. **SP:** 3. Ataque con tu arma con +1 al
@@ -129,10 +129,8 @@ cuesta 1 por defecto (`jobBudget`, 3 puntos + 3 por nivel).
    *(Auditada 2026-10-10 con el dueño: las «heridas» son Sangrado; números
    del original; Perfora 1 para que el Sangrado entre siempre (con la regla de la Perfora del mismo día: 1 punto del golpe pasa siempre la Defensa). De paso: un efecto de Critical Matters con el mismo nombre
    que uno de siempre lo reemplaza — antes se sumaban.)*
-4. ⏸ **Invi** — **EN PAUSA (P197, 2026-10-13: el dueño lo debate con el grupo; queda como «anunciar»).** [5] — Invi × 2 turnos. Se detecta con Percepción (DES). El
-   rango para esta tirada depende de a qué velocidad se mueva: a
-   velocidad normal (1 No2 por casillero) el rango es una flor de 3; a
-   velocidad lenta (2 No2 por casillero), una flor de 2.
+4. ❌ **Invi** — **retirada** (dueño, 2026-12-12, P465): en su lugar, la **Bomba de humo** (11), que pasa a mover 3 casillas como la de los creeps.
+   Original: «Invi [5] — Invi × 2 turnos. Se detecta con Percepción…».
 5. ✅ **Envenenar arma** — **SP:** 2. **No2:** 0. Tus próximos 2 ataques con
    arma (peguen o no) suman +3 de daño y Veneno ×3 (entra si el golpe hace
    daño). Cada ataque gasta una carga; usarla de nuevo vuelve a 2 cargas.
@@ -140,8 +138,8 @@ cuesta 1 por defecto (`jobBudget`, 3 puntos + 3 por nivel).
    un poco arriba de Tajear (~7, 3 SP); la otra opción, +1 No2 y Perfora 1 con
    cargas que se gastan solo al pegar, daba ~23 y se descartó. Primera skill
    con «cargas», la mecánica que usan también los óleos.)*
-6. **Backstab** [2] — Únicamente por la espalda. +5 daño fijo. Ignora 1
-   de resistencia a crítico.
+6. ✅ **Backstab** — **SP:** 2 y lo de un ataque. Solo desde la espalda del rival (con o sin Sigilo; si no, el mapa avisa y deja seguir): +5 al daño y
+   Crítico frecuente +1, más el bono de siempre por la espalda. *(Auditada 2026-12-12, P465; original: «+5 daño fijo, ignora 1 de Resistencia a crítico».)*
 7. ✅ **Degollar** — **SP:** 7. **No2:** los de un ataque. Ataque con tu arma con
    +4 PdG, +7 de daño, +1 al Crítico frecuente y +1 al Crítico potente (solo
    en este golpe). Al resolverse, se termina tu turno y pasás al final del
@@ -161,10 +159,10 @@ cuesta 1 por defecto (`jobBudget`, 3 puntos + 3 por nivel).
    roll: hasta 2 casilleros pagando sus No2, sin ataque de oportunidad, aunque
    el ataque no lo dé (golpe directo, cono, onda). *(Auditada 2026-10-10 con el
    dueño: el «giro» es el dodge roll.)*
-10. **Robar SP** [1] — Gana 2 SP por cada crítico obtenido.
+10. ❌ **Robar SP** — sale del Asalto (dueño, 2026-12-12, P465): pasa a ser una **pasiva para todos**, con otro nombre (a elegir). Original: «[1] — Gana 2 SP por cada crítico obtenido».
 11. ✅ **Bomba de humo** — **SP:** 3. **No2:** 3. Reventás una bomba a tus pies: una nube de humo de diámetro 3 (7 casillas) por 1 turno, que tapa la vista
     desde afuera; entrás en **Sigilo** aunque te estén mirando (el que está pegado a vos, adentro del humo, te sigue viendo y te descubre); y te movés
-    **hasta 2 casillas gratis**, sin ataques de oportunidad. ⚙ Automatizado. *(Skill nueva, 2026-10-26: la Bomba de humo de los creeps, que el dueño
+    **hasta 3 casillas gratis** (2 hasta el 2026-12-12), sin ataques de oportunidad. ⚙ Automatizado. *(Skill nueva, 2026-10-26: la Bomba de humo de los creeps, que el dueño
     quiso también para el Asalto; la de clase, 2 casillas en vez de 3.)*
 
 ## Tanque ⏳

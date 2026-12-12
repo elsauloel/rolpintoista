@@ -4169,3 +4169,4 @@ Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en
   de cada una y al turno siguiente se recarga. Y una varita de un creep en modo cooldown: cobra su SP y se puede volver a usar sin espera.
 
 - ⬆ Nivel 2 de habilidades (2026-12-12, P463): ver en la ficha el botón «⬆ Nivel 2», la ventana con el antes y el después, el Job descontado y «⬇ Nv 1». También, en una partida, el Remolino, el Golpe brutal, el Sacadito, el Estoicismo y el Contraataque de nivel 2 (las pruebas automáticas los cubren; en el mapa solo se probó la Carga).
+- 🗡 Backstab (2026-12-12, P465): falta verlo atacando de verdad desde la espalda (con y sin Sigilo): no tiene que avisar y suma el bono de siempre. De frente ya se probó (avisa y deja seguir).

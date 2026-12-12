@@ -1010,7 +1010,7 @@ tira el dado estándar más chico que alcance, repitiendo lo que se pase; movimi
   personajes (antes no hacía nada: la rotura va a las piezas). Mientras se revisa, el anillo está **archivado** (`archivo: true` en
   `comun/catalogo.js`): no sale en las tiendas ni en el catálogo para comprar; quien ya lo tenga, lo conserva y le sigue funcionando. Falta decidir:
   ¿se baja (una sola vez por día, solo una pieza, Raro en vez de Común, más caro) o se saca?
-- ❓ **P197. Invi (Asalto): ¿qué es frente al Sigilo? — 2026-10-13, EN PAUSA (dueño: «la dejamos como está, como anunciar, hasta que la debata
+- ✅ **P197. Invi (Asalto): ¿qué es frente al Sigilo? — 2026-10-13, EN PAUSA (dueño: «la dejamos como está, como anunciar, hasta que la debata
   con mis colegas»).** Original: «Invi [5] — Invi × 2 turnos. Se detecta con Percepción (DES). El rango para esta tirada depende de a qué velocidad
   se mueva: a velocidad normal (1 No2 por casillero) el rango es una flor de 3; a velocidad lenta (2 No2 por casillero), una flor de 2» (el pool
   decía «(ESP)»). Preguntas: (1) ¿un Sigilo mejorado (estado Invisible 2 turnos que no rompe el cono; solo lo descubre la Percepción de un rival
@@ -1018,6 +1018,7 @@ tira el dado estándar más chico que alcance, repitiendo lo que se pase; movimi
   Sigilo (Destreza) o contra su Especial?; (3) ¿se tira a cada paso dentro de la flor o una vez por turno?; (4) ¿la rompe una acción hostil (como
   el Sigilo) o solo el tiempo / ser descubierto?; (5) ¿5 SP + el No2 de entrar en sigilo (1)? Propuesta de Claude: la primera opción de cada una.
   Mientras tanto queda en el pool como «(Sin auditar)»: solo se anuncia.
+  **Cerrada (dueño, 2026-12-12, P465): Invi se retira; la reemplaza la Bomba de humo con 3 casillas.**
 - ✅ **P198. La honda: ¿cuánto alcanza? — 2026-10-14.** **Decidido (dueño, 2026-12-08):** «la mitad de tu destreza más la mitad de tu fuerza… es directamente la fuerza de tu brazo» → el promedio de Rango y Fuerza, para arriba (`Combatiente.alcanceHonda`). Suma el Dmg entero («la fuerza de tu brazo») y el tiro cuesta como cualquier arma de su Tipo (5 y 10): se probó 3, 6, 9 y se volvió el mismo día, porque con el Dmg entero quedaba estrictamente mejor que una maza. El +2 de daño propuesto, no. Y no pega de cerca: necesita 2 casilleros libres, pega desde el tercer anillo (dueño, 2026-12-08: `HONDA_LIBRES`), así no gana sin más contra una maza. Planteo original: El dueño creó la categoría «honda» (arma de rango contundente: suma la mitad del
   Dmg, le tira al de al lado, sin tiro alto ni flechas, sin oportunidad) y pidió que el alcance no sea fijo sino «el rango con alguna
   penalidad». Idea del dueño: que la penalidad salga de la diferencia entre Fuerza y Destreza (pero, si la Fuerza es menor, el alcance
@@ -4774,7 +4775,7 @@ Sueltas del Warrior: Arte de la guerra ¿una vez por turno o sin límite? (P437 
   Contraataque +2 al daño · Desarmar 2 SP (4 en turno ajeno) · Golpe brutal Crítico potente +4 y +3 al daño (sigue −2 a la Evasión). Probado en el mapa:
   la Carga de nivel 2 empujó al rival 1 casilla y lo dejó Sentado.
 
-## P465 · Auditoría del Asalto antes de su nivel 2 (2026-12-12, P463) — ❓ abierta
+## P465 · Auditoría del Asalto antes de su nivel 2 (2026-12-12, P463) — ✅ decidida (falta el nombre de la pasiva)
 Auditadas 7 de 11 (Dash, Tajear, Envenenar arma, Degollar, Sprint, Tronco de huída, Bomba de humo; Ojo de asesino y Bolsillo ajeno son nuevas y ya
 están cerradas). Faltan:
 1. **Lisiar** (automatizada pero nunca cerrada): 2 SP y lo de un ataque; Crítico frecuente +1, Crítico potente +4; Lesión −1 PdG 2 turnos (con crítico,
@@ -4786,3 +4787,6 @@ están cerradas). Faltan:
    al golpeado, si tiene (sin pasar de tu máximo).
 4. **Invi** (en pausa, P197): propuesta de entonces: Sigilo mejorado por 2 turnos, que no rompe el cono de visión; solo te descubre la Percepción de
    un rival cerca (3 casillas caminando normal, 2 caminando lento) contra tu Sigilo, una vez por turno de cada uno; atacar la rompe; 5 SP y 1 No2.
+- ✅ **Dueño, 2026-12-12**: Lisiar y Backstab, tal cual la propuesta. **Robar SP** sale del Asalto: pasiva para todos, con un nombre más creativo (a
+  elegir). **Invi** se retira: en su lugar, la Bomba de humo, igual a la de los creeps (Sigilo aunque te vean, humo y hasta 3 casillas gratis; la del
+  Asalto ya existía con 2: pasa a 3). Programado: Backstab (`soloEspalda`: el mapa avisa si no está a la espalda), Bomba de humo a 3, sin Invi ni Robar SP.

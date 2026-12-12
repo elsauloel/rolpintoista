@@ -1256,6 +1256,8 @@ function dueloElegirObjetivoMapa(msg){
       try{ tiro = marcaBonos(mio, t, ataque, tiro); }catch(err){ console.error('No se pudo sumar la marca:', err); }   // 🎯 Marcar (js/36)
       let espalda = false, embestida = 0, espaldaPdg = 0;
       try{ espalda = porLaEspalda(mio, t); espaldaPdg = espalda ? 0 : espaldaBono(mio, t, ataque); }catch(err){ console.error('No se pudo ver si es por la espalda:', err); }   // nunca traba el ataque
+      // 🗡 Backstab (P465, dueño 2026-12-12): solo desde la espalda; si no lo está, avisa y deja seguir (las herramientas avisan, no prohíben).
+      try{ if(ataque && ataque.soloEspalda && mio && t && !espalda && !enCunaCiega(mio, t)) toast(`🗡 ${ataque.habNombre || 'Esta habilidad'} es solo desde la espalda del rival, y no estás a su espalda: sigue igual (lo decide la mesa).`); }catch(err){}
       let carancho = 0;
       try{ carancho = caranchoBono(mio, t); }catch(err){ console.error('No se pudo ver el Ojo de carancho:', err); }
       try{ if(!(ataque && ataque.hab)) embestida = embestidaDe(mio, t); }catch(err){ console.error('No se pudo ver la embestida:', err); }

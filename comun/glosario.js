@@ -70,7 +70,7 @@ const Glosario = (() => {
     {titulo: 'Daño directo', re: '[Dd]año [a-záéíóú ]{0,20}directo|directo a la vida', texto: 'Daño directo: va derecho a la vida. No lo frenan la Defensa ni la Defensa especial; solo la resistencia a su elemento (fuego, hielo, rayo, tóxico, ácido), si tiene uno. No hace crítico. Es el daño de las varitas y los proyectiles mágicos chicos.'},
     {titulo: 'Perfora', re: 'Perfora \\d+|perfora \\d+|Perfora', texto: 'Perfora N: N puntos del golpe pasan siempre, aunque la Defensa de quien lo recibe frene el resto. El daño nunca es menos de N (ni más que el golpe). Con un crítico no hace falta: el crítico ya ignora la Defensa entera.'},
     {titulo: 'Crítico frecuente', texto: 'Crítico frecuente (Crít.Frec.): achica el rango del crítico (críticos más seguidos). El rango no baja de 2: en un Tipo 4 sirve hasta +2.'},
-    {titulo: 'Crítico potente', texto: 'Crítico potente (Crít.Pot.): hace más fuerte el crítico (baja lo que hay que sacar en el d20 para ×2, ×3 y ×4), no lo hace más seguido.'},
+    {titulo: 'Crítico potente', texto: 'Crítico potente (Crít.Pot.): hace más fuerte el crítico, no lo hace más seguido. Sin él, el d20 del crítico da ×2 con 7 o más, ×3 con 17 o más y ×4 con un 20. Cada punto baja 1 el ×2; cada 2 puntos, 1 el ×3; cada 3 puntos, 1 el ×4.'},
     {titulo: 'PdG en oportunidad', texto: 'PdG en oportunidad: solo se suma en un ataque de oportunidad (cuando un rival se aleja de tu lado).'},
     {titulo: 'PdG en contraataque', texto: 'PdG en contraataque: solo se suma en un contraataque (después de ganar un Parry y un Bloqueo).'},
     {titulo: 'Res. crítico', re: 'Res\\. crítico|Resistencia a crítico', texto: 'Resistencia a crítico (Res. crítico): sube en ese número la diferencia que hace falta para el crítico de un arma de ese Tipo, en cada nivel (Tipo 4 con Res. ×1: 5, 10, 15…). El Crítico frecuente la compensa punto por punto.'},
@@ -223,6 +223,26 @@ padding:9px 12px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 8px 28px rgba(
     const titulo = String(marcado || d.titulo).trim();
     return `<b>${esc(cap(titulo))}</b>${esc(cap(d.texto))}`;
   }
+  // 💥 Crítico potente con su número (2026-12-12, dueño: «que poniendo el mouse ya te muestre exactamente cómo modifica los umbrales del d20
+  // con ese valor»). Los umbrales son los de comun/critico.js (Critico.umbrales; copia de la cuenta por si la página no lo carga).
+  const umbralesPot = P => (typeof Critico !== 'undefined' && Critico.umbrales) ? Critico.umbrales(P)
+    : {doble: Math.max(1, 7 - P), triple: Math.max(1, 17 - Math.floor(P / 2)), cuadruple: Math.max(1, 20 - Math.floor(P / 3))};
+  function textoPotente(P){
+    P = Math.max(0, Math.round(Number(P) || 0));
+    const u = umbralesPot(P);
+    const con = (n, base) => (n <= 1 ? 'con cualquier número' : n >= 20 ? 'con un 20' : `con ${n} o más`) + (n !== base ? ` (sin él, ${base >= 20 ? '20' : base + ' o más'})` : ' (igual que sin él)');
+    return `Crítico potente +${P}: el d20 del crítico da\n• doble daño (×2) ${con(u.doble, 7)}\n• triple daño (×3) ${con(u.triple, 17)}\n• cuádruple daño (×4) ${con(u.cuadruple, 20)}\n`
+      + 'No hace el crítico más seguido (eso es el Crítico frecuente). Si se suma con otro Crítico potente, vale el total.';
+  }
+  // El número escrito al lado del término: «Crítico potente +4», «Crít.Pot. 2», «+2 Crít.Pot.», «suma +3 a tu Crítico potente». null si no hay.
+  function numeroAlLado(el){
+    const txt = n => n ? (n.nodeType === 3 ? n.nodeValue : n.textContent) || '' : '';
+    const sig = /^\s*[+×x]?\s*(\d+)(?![\d.,]?\d)/.exec(txt(el.nextSibling));
+    if(sig) return Number(sig[1]);
+    const ant = /\+\s*(\d+)\s*(?:a (?:tu|su|el) |al |de )?$/.exec(txt(el.previousSibling));
+    return ant ? Number(ant[1]) : null;
+  }
+  const esPotente = d => /^crít(?:ico|\.)\s*pot/i.test(String(d && d.titulo || ''));
   let globo = null, actual = null;
   function iniciar(){
     if(globo || typeof document === 'undefined' || !document.body) return;
@@ -247,8 +267,9 @@ padding:9px 12px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 8px 28px rgba(
         globo.style.left = x + 'px'; globo.style.top = y + 'px';
         return;
       }
-      const d = def(el.dataset.glo);
+      let d = def(el.dataset.glo);
       if(!d){ esconder(); return; }
+      if(esPotente(d)){ const P = numeroAlLado(el); if(P !== null) d = {titulo: 'Crítico potente', texto: textoPotente(P)}; }
       actual = el;
       globo.innerHTML = htmlGlobo(d, el.textContent);
       globo.style.display = 'block';
@@ -280,5 +301,5 @@ padding:9px 12px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 8px 28px rgba(
   if(typeof document !== 'undefined'){
     if(document.body) iniciar(); else document.addEventListener('DOMContentLoaded', iniciar);
   }
-  return {MECANICAS, marcar, def, lista, CSS, iniciar, htmlGlobo};
+  return {MECANICAS, marcar, def, lista, CSS, iniciar, htmlGlobo, textoPotente, numeroAlLado};
 })();

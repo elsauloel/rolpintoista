@@ -9687,6 +9687,15 @@ prueba('el glosario: marca los términos (la primera vez), no los básicos; «De
     !!Glosario.def('Parálisis'), /Tiro alto:/.test(tec), /Línea de tiro/.test(tec), Glosario.marcar('<b>') === '&lt;b&gt;'],
     [3, true, false, true, true, false, true, true]);
 });
+prueba('💥 el glosario del Crítico potente muestra los umbrales del d20 con su número (2026-12-12)', () => {
+  const div = document.createElement('div');
+  div.innerHTML = ['Golpe brutal: Crítico potente +4 y', '+2 Crít.Pot. de la espada', 'suma +3 a tu Crítico potente', 'Crítico potente (sin número)'].map(t => `<p>${Glosario.marcar(t)}</p>`).join('');
+  const g = [...div.querySelectorAll('.glo')].filter(e => /pot/i.test(e.dataset.glo));
+  const t4 = Glosario.textoPotente(4), t7 = Glosario.textoPotente(7);
+  igual([g.map(e => Glosario.numeroAlLado(e)), /\(×2\) con 3 o más/.test(t4), /\(×3\) con 15 o más/.test(t4), /\(×4\) con 19 o más/.test(t4), /\(×2\) con cualquier número/.test(t7),
+    /Cada punto baja 1 el ×2/.test(Glosario.def('Crítico potente').texto)],
+    [[4, 2, 3, null], true, true, true, true, true]);
+});
 prueba('cómo se ve un arma: en la grilla lo esencial (= el Detalle de las T4 Comunes, armado de sus datos); en «Ver», «Detalles técnicos» explica cada mecánica', () => {
   const t4 = CATALOGO_BASE.filter(i => /^arma_/.test(i.tipoItem) && !i.armaDeRango && ((i.tipoDado === 4 && ['Común', 'Buena Calidad', 'Raro', 'Excepcional'].includes(i.tier)) || (i.tipoDado === 6 && ['Común', 'Buena Calidad', 'Raro'].includes(i.tier)) || (i.tipoDado === 8 && ['Común', 'Buena Calidad', 'Raro'].includes(i.tier) && i.nombre !== 'Hacha arrojadiza') || (i.tipoDado === 10 && ['Común', 'Buena Calidad', 'Raro'].includes(i.tier))));   // las armas ya rehechas (la arrojadiza va con las de rango)
   const distintos = t4.filter(i => i.detalle !== ItemCorto.armaEsencial(i)).map(i => i.nombre);

@@ -657,11 +657,13 @@ async function teleObjetivoObjeto(yo, mio, h, t){
 // la Botonera cobró los 10 de la habilidad; se le devuelven 5.
 const TELE_SP_HAB = 10, TELE_SP_SUELTO = 5;
 async function teleDevolverSuelto(mio){
-  const sp = TELE_SP_HAB - TELE_SP_SUELTO;
+  const cobrado = teleSpCobrado > 0 ? teleSpCobrado : TELE_SP_HAB, suelto = Math.ceil(cobrado * TELE_SP_SUELTO / TELE_SP_HAB), sp = cobrado - suelto;
   if(!sp) return '';
-  return (await teleCobrar(mio, 0, -sp)) !== null ? ` (cuesta ${TELE_SP_SUELTO} SP: se le devolvieron ${sp})` : ` (✋ devolvele ${sp} SP a mano: sobre algo suelto cuesta ${TELE_SP_SUELTO})`;
+  return (await teleCobrar(mio, 0, -sp)) !== null ? ` (cuesta ${suelto} SP: se le devolvieron ${sp})` : ` (✋ devolvele ${sp} SP a mano: sobre algo suelto cuesta ${suelto})`;
 }
-const telePagoListo = yo => { try{ if(yo && yo.ref && typeof Duelo !== 'undefined' && Duelo.pagoHab) Duelo.pagoHab(yo.ref, null); }catch(e){} };   // ya se usó: no queda para devolver
+// ⬆ (P468, 2026-12-12) El nivel 2 cuesta 8 (4 sobre algo suelto): se devuelve la mitad de lo que se cobró (`Duelo.pagoHabTomar`); sin ese dato, 10 → 5.
+let teleSpCobrado = 0;
+const telePagoListo = yo => { teleSpCobrado = 0; try{ if(yo && yo.ref && typeof Duelo !== 'undefined'){ const p = Duelo.pagoHabTomar ? Duelo.pagoHabTomar(yo.ref) : null; if(p && Number(p.sp) > 0) teleSpCobrado = Number(p.sp); if(Duelo.pagoHab) Duelo.pagoHab(yo.ref, null); } }catch(e){} };   // ya se usó: no queda para devolver
 async function teleAgarrarArma(yo, mio, elId){
   const el = elementos.get(elId);
   if(!el) return;

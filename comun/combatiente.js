@@ -2453,6 +2453,7 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     if(s.golpe && typeof s.golpe === 'object' && base.golpe) base.golpe = JSON.parse(JSON.stringify(s.golpe));
     // (el Tanque de nivel 2, P467): el Aura de espinas que devuelve la mitad y el Aguante con tope de nivel + 2 dados.
     if(s.devuelveMitad && base.espinas) base.devuelveMitad = true;
+    if(n(s.absorbeMax) > 0 && base.absorbeMax !== undefined) base.absorbeMax = Math.round(n(s.absorbeMax));   // la Armadura arcana de nivel 2: hasta 18 (P468)
     if(n(s.aguanteMas) > 1 && base.aguante) base.aguanteMas = Math.min(4, Math.round(n(s.aguanteMas)));
     if(n(s.stacks) && base.repetir) base.stacks = Math.max(1, Math.min(3, n(s.stacks)));   // Repitiendo (2026-10-13): cuántos disparos encadena
     if(s.detalle) base.detalle = s.detalle;

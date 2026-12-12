@@ -236,7 +236,11 @@ Estados que define la clase:
 - Miti-Miti: 2 protegidos a la vez (`protegeMax`). 2 SP y 1 No2.
 - Aguante: +3 a la Defensa y a la Defensa especial, hasta nivel + 2 dados (`aguanteMas`). 1 SP y 1 No2.
 
-## Mago ⏳ (en auditoría, 2026-12-12: P468)
+## Mago ✅ casi entero (2026-12-12, P468: falta el portal de nivel 2 y Control Mental nivel 2)
+
+**Cambios de nivel 1 (dueño, 2026-12-12)**: Invocar portal, 3 turnos fijos · Rayo Mágico, X hasta tu Especial (la Botonera lo limita) · Toque mágico cuesta la mitad de tu Especial en SP (para arriba) · Control Mental auditada: semiautomática (costo 7 SP y 3 No2 y tu tirada de Especial; contra la Res.Mt, el control y lo que pagás por sus No2, a mano).
+
+**Nivel 2** (P468): Portal 5 turnos y 2 No2 (+ lo de atravesarlo, a confirmar) · Chispazo 1d10, 2 SP · Rayo 1d4 + 3X · Orbe flor de 19, 6 SP · Tormenta 1d6 por proyectil · Ráfaga 3d4 · Toque 4d6 + Ef.Esp · Carga un tercio · Armadura arcana hasta 18 · Telekinesis +3 al arrebatar, 8 SP (4 suelto).
 
 Salvo Carga Elemental, todas son **Hechizo (PG: Esp · Daño: Esp)**.
 

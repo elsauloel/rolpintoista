@@ -53,7 +53,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=20261212tq2"></script>
+<script src="combatiente.js?v=20261212mg1"></script>
 <script src="creep-calculo.js?v=apuresp1"></script>
 <script src="creep-botonera.js?v=piezas1211"></script>
 <script src="creep-acciones.js?v=apuresp1"></script>
@@ -75,7 +75,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="catalogo.js?v=20261209buenos"></script>
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
-<script src="ficha-habilidades.js?v=20261212tq2"></script>
+<script src="ficha-habilidades.js?v=20261212mg1"></script>
 <script src="ficha-guardado.js?v=20261212nv2"></script>
 <script src="ficha-botonera.js"></script>
 <script src="ficha-resumen.js?v=20261212tq2"></script>
@@ -87,7 +87,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
 <script src="transformacion.js?v=20261208murc"></script>
-<script src="ficha-acciones.js?v=20261212tq2"></script>
+<script src="ficha-acciones.js?v=20261212mg1"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261212tq2"></script>
 <script src="estado-preguntas.js"></script>
@@ -132,7 +132,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261210gusano"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261212dren"></script>
-<script src="skills-clase.js?v=20261212tq2"></script>
+<script src="skills-clase.js?v=20261212mg1"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -1091,6 +1091,26 @@ prueba('⬆ Nivel 2 del Tanque (P467, 2026-12-12): las 12 mejoras, Sonic Boom co
     ['2', 5, 3],
     ['a,c', 'b'],
     [2, 'def3 armadmg3', true]]);
+});
+prueba('⬆ Mago (P468, 2026-12-12): Toque mágico a la mitad del Especial, Rayo hasta el Especial, Control Mental semiautomático y el nivel 2 de las 10', () => {
+  const presets = estadosPresetFicha();
+  const copia = id => ({...structuredClone(FichaGuardado.baseDeClase(id).copia), id: 'x-' + id, job: true, jobCosto: 1, habClaseId: id, habClase: 'Mago'});
+  const M = CLASES_SKILLS.find(k => k.id === 'mago').habilidades;
+  const N = id => FichaGuardado.habEnNivel(copia(id), 2, 1);
+  const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
+  const esp = FichaCalculo.calcular(S).final.esp;
+  const toque = copia('mago-toque-magico'), cm = copia('mago-control-mental'), arm = FichaAcciones.estadoDeSpec(N('mago-armadura-arcana').duelo.efectos[0].spec, presets);
+  igual([M.filter(h => h.id !== 'mago-control-mental').every(h => FichaGuardado.tieneNivel2(copia(h.id))),
+    [FichaHabilidades.costoSpDe(S, toque) === Math.max(1, Math.ceil(esp / 2)), FichaHabilidades.parseCostoSp(toque.costo), N('mago-toque-magico').tiradaExtra, N('mago-toque-magico').costoMitadStat],
+    [copia('mago-rayo-magico').xMax, N('mago-rayo-magico').duelo.danoFijoPorX],
+    [cm.modo, cm.costo, cm.nitrosCosto, cm.tiradaStat, Combatiente.modoHab(cm, null)],
+    [N('mago-invocar-portal').portalMapa.turnos, N('mago-invocar-portal').nitrosCosto, copia('mago-invocar-portal').portalMapa.turnos],
+    [N('mago-chispazo').costo, N('mago-chispazo').tiradaExtra],
+    [N('mago-orbe-arcano').costo, N('mago-orbe-arcano').duelo.radio],
+    [N('mago-tormenta-arcana').duelo.tormenta.cada, N('mago-tormenta-arcana').duelo.tormenta.proyectiles],
+    N('mago-rafaga-arcana').tiradaExtra, N('mago-carga-elemental').cargaDivisor, [arm.absorbeMax, arm.absorbePct],
+    [N('mago-telekinesis').costo, N('mago-telekinesis').duelo.tiraBono]],
+    [true, [true, 0, '4d6', 'esp'], ['esp', 3], ['semi', '7', 3, 'esp', 'semi'], [5, 2, 3], ['2', '1d10'], ['6', 2], ['1d6', '1d20'], '3d4', 3, [18, 50], ['8', 3]]);
 });
 prueba('🔥 Sacadito (Warrior, 2026-12-12, P464): 4 SP, una vez por turno; 10 No2 solo para atacar con la misma arma; lo que sobra se va al terminar el turno; y los topes de X', () => {
   const W = CLASES_SKILLS.find(k => k.id === 'warrior').habilidades, hab = W.find(h => h.id === 'warrior-sacadito');
@@ -7458,7 +7478,7 @@ prueba('Toque mágico (2026-10-10): 3d6 + el Ef.Esp, al lado, solo Evasión (sin
   const h14 = Combatiente.habEjecucion(tq, tq.duelo, {stat: st(14), etq: s => s}), h7 = Combatiente.habEjecucion(tq, tq.duelo, {stat: st(7), etq: s => s});
   const sinEsp = Combatiente.habEjecucion(tq, {...tq.duelo, danoSumaEsp: undefined}, {stat: st(14), etq: s => s}), mitad = Combatiente.habEjecucion(tq, {...tq.duelo, danoSumaEsp: 0.5}, {stat: st(7), etq: s => s});
   igual([tq.costo, tq.nitrosCosto, h14.dano.formula, h7.dano.formula, mitad.dano.formula, sinEsp.dano.formula, h14.alcance, h14.contra.map(c => c.stat), h14.dano.ignoraDef, !!h14.dano.directo],
-    ['3', 4, '3d6+14', '3d6+7', '3d6+3', '3d6', 1, ['eva'], true, false]);
+    ['½ Especial', 4, '3d6+14', '3d6+7', '3d6+3', '3d6', 1, ['eva'], true, false]);
 });
 prueba('Tajear (2026-10-10): Sangrado 3 por 3 turnos; con crítico, el de ⚡ Critical Matters (Sangrado 5) REEMPLAZA al de siempre', () => {
   const taj = CLASES_SKILLS.find(x => x.id === 'asalto').habilidades.find(x => x.id === 'asalto-tajear');

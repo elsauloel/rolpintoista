@@ -1574,12 +1574,13 @@ const FichaAcciones = (() => {
     if(!(S.habilidades || []).some(h => h && h.cargaElemental)) return it;
     const c = FichaBotonera.dueloDe(it);
     if(!Combatiente.cargable(it, c)) return it;
-    const sp = FichaHabilidades.spVariable(it) ? num(xSp) : num(it.costo);
-    const costo = Math.max(1, Math.ceil(sp / 2));
+    const sp = FichaHabilidades.spVariable(it) ? num(xSp) : num(FichaHabilidades.costoSpDe(S, it));   // (el Toque mágico: la mitad de tu Especial)
+    const ce = (S.habilidades || []).find(h => h && h.cargaElemental), div = Math.max(2, Math.round(num(ce && ce.cargaDivisor)) || 2);   // ⬆ nivel 2: un tercio (P468)
+    const costo = Math.max(1, Math.ceil(sp / div));
     const tengo = Math.max(0, FichaBotonera.spMaximo(S, FichaCalculo.calcular(S)) - num(S.spGastado));
     if(tengo < costo){ ui.toast(`✨ Carga Elemental: te falta SP (cuesta ${fmt(costo)}, tenés ${fmt(tengo)}) — ${it.nombre} sale sin carga`); return it; }
     const elegir = ui.elegir || ((t, o) => Confirmar.elegir(t, o));
-    const clave = await elegir(`¿Le ponés un elemento a ${it.nombre}? Cuesta ${fmt(costo)} SP (la mitad de la skill).`, {titulo: 'Carga Elemental', icono: '✨',
+    const clave = await elegir(`¿Le ponés un elemento a ${it.nombre}? Cuesta ${fmt(costo)} SP (${div === 3 ? 'un tercio' : 'la mitad'} de la skill).`, {titulo: 'Carga Elemental', icono: '✨',
       opciones: Object.entries(Combatiente.CARGAS).map(([k, x]) => ({valor: k, texto: `${x.icono} ${x.nombre}`, detalle: x.que})), no: 'Sin carga'});
     if(!clave || !Combatiente.CARGAS[clave]) return it;
     if(Combatiente.sangraPorSp(S.efectos) && !(await confirmarMaldito(S, costo, ui, 'la Carga Elemental'))) return it;   // 🩸 Maldito

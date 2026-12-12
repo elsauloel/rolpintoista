@@ -4186,3 +4186,10 @@ Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en
   falta dos aliados con token), el Aguante con +3 y el tope de nivel + 2, el Blindaje de 14, Shockwave con Pajaritos 3 turnos, Recuperación 15,
   Piel resistente +7, Daño en área +2/+4, Takle 4 SP y Taunt con +2 y nivel. Las automáticas (comun/pruebas.html) ya los cubren.
 
+## 🔮 Mago (P468, 2026-12-12) — en parte probado en «Prueba · General», con capturas
+- ✅ Toque mágico: la Botonera dice «4 SP (la mitad de tu Especial)» con Especial 8 y cobró 4 al tocar al creep.
+- ✅ Control Mental (semiautomático): −7 SP, −3 No2 y la tirada de Especial en la Mesa con la descripción.
+- ✅ Rayo Mágico: el cartel del costo dice «X: de 1 a 8 (tu Especial)».
+- ⏳ Falta ver en el mapa el nivel 2: portales de 5 turnos, Orbe en flor de 19, Tormenta 1d6, Armadura arcana hasta 18, Telekinesis +3 y la
+  devolución de 4 sobre algo suelto, la Carga a un tercio.
+

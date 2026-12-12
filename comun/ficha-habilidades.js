@@ -33,7 +33,14 @@ const FichaHabilidades = (() => {
   // 🔥 +N SP por cada invocación activa (el Frenesí del Summoner, dueño 2026-12-07: «3 más 1 por cada invocación activa»): `costoPorInvocacion`.
   const invocacionesActivas = S => ((S && S.invocaciones) || []).filter(i => i && i.activa !== false && !i.desinvocada && Number(i.hp) > 0).length;
   const spPorInvocaciones = (S, h) => (h && Number(h.costoPorInvocacion) > 0) ? Number(h.costoPorInvocacion) * invocacionesActivas(S) : 0;
-  const costoSpDe = (S, h) => parseCostoSp(h && h.costo) + spSube(S, h) + spPorInvocaciones(S, h);
+  // 🔮 El SP que sale de un atributo (el Toque mágico, dueño 2026-12-12: «el costo sea la mitad del valor de tu especial»): `costoMitadStat` = 'esp' →
+  // la mitad de tu Especial, para arriba (mínimo 1). Sin ficha calculable, 0 (lo que diga `costo`).
+  const spDeStat = (S, h) => {
+    const st = h && h.costoMitadStat;
+    if(!st || !S || typeof FichaCalculo === 'undefined') return 0;
+    try{ return Math.max(1, Math.ceil(n(FichaCalculo.calcular(S).final[st]) / 2)); }catch(e){ return 0; }
+  };
+  const costoSpDe = (S, h) => parseCostoSp(h && h.costo) + spSube(S, h) + spPorInvocaciones(S, h) + spDeStat(S, h);
   const nitrosAtaque = h => String((h && h.nitrosCosto) ?? '').trim().toUpperCase() === 'ATAQUE';
   const spVariable = h => esCostoVariable(h && h.costo);
   const nitrosVariable = h => esCostoVariable(h && h.nitrosCosto) && !nitrosAtaque(h);
@@ -124,6 +131,6 @@ const FichaHabilidades = (() => {
     return {ok: true, estado: r.estado, disparo: dis, ...(r.tope ? {tope: r.tope} : {})};
   }
 
-  return {parseCostoSp, spSube, costoSpDe, invocacionesActivas, spPorInvocaciones, spVariable, nitrosVariable, hpVariable, nitrosAtaque, pegaConArma, habCostoVariable,
+  return {parseCostoSp, spSube, spDeStat, costoSpDe, invocacionesActivas, spPorInvocaciones, spVariable, nitrosVariable, hpVariable, nitrosAtaque, pegaConArma, habCostoVariable,
     presetPorNombre, flagsDePreset, configEfectoDe, estaBloqueadoElDebuff, aplicarEfectoDeConsumo};
 })();

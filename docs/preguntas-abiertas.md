@@ -4844,7 +4844,7 @@ Programado: `nv2` en las 12; `devuelveMitad` (Espinas a la mitad: `Combatiente.f
 Desequilibrado, vtt-hexgrid/js/78); `protegeMax` (Miti-Miti de a 2: `Combatiente.agregarEstado`); `aguanteMas` (el tope del Aguante, js/56).
 Prueba: «⬆ Nivel 2 del Tanque» en comun/pruebas.html. En el mapa: Sonic Boom de nivel 1 y 2 y Arrastrar de nivel 2 (ver docs/pruebas-en-el-mapa.md).
 
-## P468 · Auditoría y nivel 2 del Mago (2026-12-12, P463) — ⏳ esperando al dueño
+## P468 · Auditoría y nivel 2 del Mago (2026-12-12, P463) — ✅ casi todo decidido y programado (2026-12-12); falta el portal de nivel 2 y Control Mental nivel 2
 Se le pasaron al dueño las 11 del Mago en nivel 1 (con su costo) y la propuesta de Claude para el nivel 2:
 1. **Invocar portal** (6 SP, 3 No2; duran 3 turnos): duran 5 turnos y cuesta 2 No2.
 2. **Chispazo** (1 SP, 1 No2; 1d6 directo): 1d10. Mismo costo.
@@ -4858,4 +4858,14 @@ Se le pasaron al dueño las 11 del Mago en nivel 1 (con su costo) y la propuesta
 10. **Telekinesis** (10 SP / 5 SP, 3 No2): +3 a la tirada para arrebatar y cuesta 8 SP (4 si nadie lo tiene agarrado).
 11. **Control Mental**: está sin auditar (SP 7, No2 3 del original); primero hay que decidir el nivel 1.
 Preguntas de nivel 1: Invocar portal «3 turnos (X, a definir en mesa)»: ¿quedan 3 fijos? · Rayo Mágico: ¿se limita solo que X no pase tu Especial? · Control Mental entero.
+**✅ Respuesta del dueño (2026-12-12)**: el nivel 2 tal cual, salvo:
+- **Invocar portal**: nivel 1 con **3 turnos fijos**. Nivel 2: 5 turnos y 2 No2, y además «atravesar el portal te carga 3 SP y un nitro»
+  (⏳ falta confirmar si los da o los cobra, y si es una vez por turno; todavía no programado).
+- **Chispazo** nivel 2: **2 SP**.
+- **Toque mágico** (nivel 1 y 2): cuesta **la mitad de tu Especial** en SP, para arriba (`costoMitadStat: 'esp'`, FichaHabilidades.spDeStat).
+- **Control Mental**: queda como el original, **semiautomático**: el costo y la tirada de Especial; lo demás a mano (`modo: 'semi'`). Su nivel 2, sin decidir.
+- **Rayo Mágico**: la Botonera limita X a tu Especial (`xMax: 'esp'`).
+Programado: `nv2` en 10; la Carga a un tercio (`cargaDivisor`); la Armadura arcana hasta 18 (`absorbeMax` en `ajustarPreset`); la Telekinesis
+devuelve la mitad de lo que cobró sobre algo suelto (vtt-hexgrid/js/147). Prueba: «⬆ Mago» en comun/pruebas.html. Mapa: el costo del Toque
+(Especial 8 → 4 SP), el Control Mental (−7 SP, −3 No2 y la tirada) y el tope de X del Rayo («de 1 a 8 (tu Especial)»).
 

@@ -1659,7 +1659,7 @@ const FichaAcciones = (() => {
     // Invocar portal: le pide al mapa que deje elegir los dos puntos (dentro del Rango) y cree los portales.
     if(h.portalMapa){
       // `distancia` (2026-10-07, Varita del portal aliado): el segundo, a esa distancia o menos del primero. Los turnos son los de quien los abre.
-      try{ ui.alMapa('portal-habilidad', {fichaId: ui.yo().ref, casteadorTipo: 'pj', turnos: Math.max(1, num(h.portalMapa.turnos) || 3), distancia: Math.max(0, num(h.portalMapa.distancia) || 0), nombre: h.nombre}); }
+      try{ ui.alMapa('portal-habilidad', {fichaId: ui.yo().ref, casteadorTipo: 'pj', turnos: Math.max(1, num(h.portalMapa.turnos) || 3), distancia: Math.max(0, num(h.portalMapa.distancia) || 0), nombre: h.nombre, ...(h.portalMapa.recarga ? {recarga: {sp: Math.max(0, num(h.portalMapa.recarga.sp)), no2: Math.max(0, num(h.portalMapa.recarga.no2))}} : {})}); }   // ⬆ la recarga al cruzarlo (P468, nivel 2)
       catch(err){ console.error('No se pudo avisar el portal al mapa:', err); }
       return;
     }

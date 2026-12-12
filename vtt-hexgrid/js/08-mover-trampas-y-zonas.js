@@ -1434,6 +1434,7 @@ async function trampaResolver(){
   if(p.tipo === 'portal'){   // pisó un portal aliado: pasa al otro, gratis y sin alertas
     await trampaTeleportar(p.tokenId, t, {trampaDestino: p.el.portalDestino}, false);
     try{ await coleccionElementos().doc(p.id).update({usoEn: Date.now()}); }catch(err){ console.error('No se pudo marcar el uso del portal (solo para pantallas viejas: los pulsos van con la tele, P323):', err); }
+    if(typeof portalRecargar === 'function') await portalRecargar(t, p.el);   // ⬆ Invocar portal nivel 2: +3 SP y +1 No2, la primera vez en el turno (P468)
     return;
   }
   if(p.tipo === 'pisa'){

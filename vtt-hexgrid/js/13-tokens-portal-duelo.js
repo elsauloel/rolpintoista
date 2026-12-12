@@ -230,7 +230,7 @@ async function portalDeHabilidad(msg){
     if(puntos.some(p => p.col === h.col && p.fila === h.fila)){ toast('Elegí otra casilla: los dos portales no pueden estar en el mismo punto'); pedir(); return; }
     puntos.push(h);
     if(puntos.length < 2){ toast('Primer portal marcado: elegí el segundo'); pedir(); return; }
-    portalesCrear(puntos, msg.turnos, msg.nombre, msg.casteadorTipo ? {ref: msg.fichaId, tipo: msg.casteadorTipo} : null);
+    portalesCrear(puntos, msg.turnos, msg.nombre, msg.casteadorTipo ? {ref: msg.fichaId, tipo: msg.casteadorTipo} : null, msg.recarga);
   }, `<b>🌀 ${esc(msg.nombre || 'Invocar portal')}: elegí el portal ${puntos.length + 1} de 2</b> <span>clic en una casilla transitable a pie ${puntos.length && num(msg.distancia) > 0 ? `a ${Math.round(num(msg.distancia))} o menos del primero` : `dentro de tu Rango (${alcance})`} · Esc o clic derecho cancelan</span>`, false, null,
   puntos.length && num(msg.distancia) > 0 ? {desde: puntos[0], rango: Math.round(num(msg.distancia)), libre: 'solido'}   // 🟦 dónde puede ir (js/144)
     : {desde: t, rango: alcance, libre: 'solido', conDesde: true, ok: c => !puntos.some(p => p.col === c.col && p.fila === c.fila)});
@@ -455,13 +455,50 @@ async function caosAplicar(tokenId, spec, origen, deId){
   }catch(err){ console.error('No se pudo aplicar el estado del caos:', err); nota = ' ✋ Aplicalo a mano.'; }
   return nota;
 }
-async function portalesCrear(puntos, turnos, nombre, de){
+/* ⬆ La recarga del portal (P468, Invocar portal nivel 2; dueño, 2026-12-12: «atravesar el portal te carga 3 SP y un nitro … se puede usar todas las
+   veces que quiera, pero la recarga te la da solamente la primera vez que lo uses» en el turno). Va en `zonaNota` del portal (un campo que las
+   reglas ya aceptan: no hace falta pegar reglas nuevas), con un texto que se lee en el 🔍 y que portalRecargaDe vuelve a leer. */
+const portalRecargaNota = r => `Cruzarlo carga +${r.sp} SP y +${r.no2} No2, la primera vez en el turno de cada uno`;
+function portalRecargaDe(el){
+  const m = el && el.portal && /^Cruzarlo carga \+(\d+) SP y \+(\d+) No2/.exec(String(el.zonaNota || ''));
+  return m ? {sp: +m[1], no2: +m[2]} : null;
+}
+// Se la da a quien cruzó (un personaje: su ficha, en una transacción; la marca `ataquesArma['portal-recarga']` se borra al empezar su turno, como
+// la de toda «una vez por turno»). Una invocación o un creep: a mano, con un aviso.
+async function portalRecargar(t, el){
+  const r = portalRecargaDe(el);
+  if(!r || !t || (!r.sp && !r.no2)) return;
+  const quien = nombreDe(t), txt = [r.sp ? `+${r.sp} SP` : '', r.no2 ? `+${r.no2} No2` : ''].filter(Boolean).join(' y ');
+  if(t.tipo === 'creep' || String(t.fichaId).includes(SEP_INVOCACION)){ toast(`🌀 ${quien} cruzó el portal: ✋ si es la primera vez en su turno, ${txt} a mano`); return; }
+  try{
+    const base = fbDb.doc(fbRutaCampana(`fichas/${t.fichaId}`)), parteRef = base.collection('partes').doc('general');
+    const ts = firebase.firestore.FieldValue.serverTimestamp();
+    const dio = await fbDb.runTransaction(async tx => {
+      const [parte, ficha] = await Promise.all([tx.get(parteRef), tx.get(base)]);
+      if(!parte.exists || !ficha.exists) throw new Error('La ficha todavía no se guardó en la mesa');
+      const datos = JSON.parse(parte.data().json || '{}'), res = ficha.data().resumen || {};
+      if(num((datos.ataquesArma || {})['portal-recarga']) > 0) return false;   // ya la recibió este turno
+      datos.ataquesArma = {...(datos.ataquesArma || {}), 'portal-recarga': 1};
+      const no2 = (datos.nitros === null || datos.nitros === undefined ? num(res.nitros) : num(datos.nitros)) + r.no2;
+      datos.nitros = no2;
+      const gastado = Math.max(0, num(datos.spGastado)), devuelto = Math.min(r.sp, gastado);   // el SP no pasa del máximo
+      datos.spGastado = gastado - devuelto;
+      const sp = num(res.sp) + devuelto;
+      tx.set(parteRef, {json: JSON.stringify(datos), actualizado: ts});
+      tx.update(base, {actualizado: ts, 'resumen.nitros': no2, 'resumen.sp': sp});
+      return true;
+    });
+    if(dio){ toast(`🌀 ${quien} cruzó el portal: ${txt}`); try{ mesaLinea(`🌀 ${quien} cruza el portal y se carga: ${txt} (la primera vez en este turno)`, 'recordatorio'); }catch(e){} }
+  }catch(err){ console.error('No se pudo dar la recarga del portal:', err); toast(`🌀 No se pudo dar la recarga del portal: ✋ ${txt} a mano, si es la primera vez en el turno`); }
+}
+async function portalesCrear(puntos, turnos, nombre, de, recarga){
   const n = Math.max(1, Math.round(num(turnos)) || 3), vence = Math.round(num(mantenimientoNumero)) + n;   // (⏳ 2026-11-28: con quien los abrió en el orden, cuentan sus turnos; sin respaldo de una ronda más)
   try{
     await Promise.all(puntos.map((p, i) => coleccionElementos().add({
       tipo: 'flor', origen: {col: p.col, fila: p.fila}, celdas: [0, 0], rotacion: 0, color: '#9B5FD0', alfa: 45, solido: false, invisible: false,
       imagen: '', imgZoom: 1, imgDX: 0, imgDY: 0, fijado: true, turnos: n, venceMant: vence,
       portal: true, portalDestino: puntos[1 - i].col + ',' + puntos[1 - i].fila,
+      ...(recarga && (num(recarga.sp) > 0 || num(recarga.no2) > 0) ? {zonaNota: portalRecargaNota({sp: Math.round(num(recarga.sp)), no2: Math.round(num(recarga.no2))})} : {}),
       ...(de && de.ref ? {zonaCasteadorRef: String(de.ref).slice(0, 64), zonaCasteadorTipo: de.tipo === 'creep' ? 'creep' : 'pj'} : {}),
       duenoUid: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp(),
     })));

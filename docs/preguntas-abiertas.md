@@ -4793,3 +4793,17 @@ están cerradas). Faltan:
 - ✅ **Dueño, 2026-12-12**: la pasiva se llama **Drenar esencia** y los 2 SP se los robás al golpeado. Programada (`comun/pasivas.js`, stat
   `drenaesencia`; el mapa: `drenarEsencia`, vtt-hexgrid/js/102, la llama el daño del duelo cuando entra un crítico). 1 de Job. Probada en el mapa: un
   crítico de J1 le sacó 2 SP al creep (10 → 8) y J1 los ganó (19 → 21), con el aviso.
+
+## P466 · Nivel 2 del Asalto (2026-12-12, P463) — ❓ propuesta, esperando al dueño
+Propuesta de Claude (una mejora que se note en cada una; costo ajustado donde hace falta):
+1. **Dash**: 4 casillas en vez de 3 y podés atravesar hasta 2 enemigos (le pegás a cada uno). 4 SP y 1 No2 (+ lo de cada ataque).
+2. **Lisiar**: la Lesión pasa a −2 a la PdG por 3 turnos (con crítico, −4). 3 SP y lo de un ataque.
+3. **Tajear**: Sangrado de 4 por turno 3 turnos (con crítico, 6 hasta que lo curen) y Perfora 2. Mismo costo: 3 SP y lo de un ataque.
+4. **Envenenar arma**: 3 cargas en vez de 2 y Veneno ×4. 3 SP, sin No2.
+5. **Backstab**: +8 al daño, Crítico frecuente +1 y Crítico potente +2. 3 SP y lo de un ataque.
+6. **Degollar**: ya no quedás Expuesto (sigue terminando el turno). Mismo costo: 7 SP y lo de un ataque.
+7. **Sprint**: 5 casilleros pagos en vez de 3. Mismo costo: 1 SP y 2 No2, una vez por turno.
+8. **Tronco de huída**: +3 y el dodge roll hasta 3 casillas. Mismo costo: 2 SP (también en turno ajeno).
+9. **Ojo de asesino**: +2 PdG, +4 al daño, Crítico frecuente +1 y Crítico potente +4. 4 SP y lo de un ataque.
+10. **Bomba de humo**: la nube de diámetro 5 (19 casillas) y dura 2 turnos. Mismo costo: 3 SP y 3 No2.
+11. **Bolsillo ajeno**: +2 a tu tirada y te llevás 2 unidades en vez de 1. Mismo costo: 3 SP y 2 No2.

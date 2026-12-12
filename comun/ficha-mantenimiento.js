@@ -335,6 +335,7 @@ const FichaMantenimiento = (() => {
   function aguanteAlEmpezar(S, rep){
     const ag = (S.efectos || []).find(e => e && e.activo !== false && e.aguante);
     S.aguanteListo = ag ? Math.max(0, Math.round(num(ag.golpes))) : 0;
+    if(ag && num(ag.aguanteMas) > 1) S.aguanteMas = Math.round(num(ag.aguanteMas)); else delete S.aguanteMas;   // ⬆ el tope de nivel + 2 (Aguante de nivel 2, P467)
     if(ag) rep.push(S.aguanteListo ? `🛡 Aguante: recibió ${S.aguanteListo} golpe${S.aguanteListo === 1 ? '' : 's'} — su primer ataque de este turno suma dados` : '🛡 Aguante: no recibió golpes');
     return !!ag;
   }

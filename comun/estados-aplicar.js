@@ -54,7 +54,7 @@ const EstadosAplicar = (() => {
     if(s.pct) out.pct = Math.max(1, Math.min(100, Math.round(Number(s.pct) || 0)));   // «Revivir» (el consumible Revive): con qué % de la vida
     if(s.estado) out.estado = String(s.estado).slice(0, 40);   // «Acortar estado» (Recuperarse rápido, 2026-10-04): a cuál le saca turnos   // «Pierde No2» (Sonic Boom): si llega a 0, queda Sentado
     if(s.soltar && Combatiente.soltarNorm(s.soltar)) out.soltar = Combatiente.soltarNorm(s.soltar);   // cómo se suelta (trampas de Atrapar)
-    if(s.protege){ out.protege = String(s.protege).slice(0, 80); out.protegeNombre = String(s.protegeNombre || '').slice(0, 40); }   // Miti-Miti (Tanque, 2026-10-11): a quién protege
+    if(s.protege){ out.protege = String(s.protege).slice(0, 80); out.protegeNombre = String(s.protegeNombre || '').slice(0, 40); if(Math.round(Number(s.protegeMax)) > 1) out.protegeMax = Math.min(4, Math.round(Number(s.protegeMax))); }   // (protegeMax: el Miti-Miti de nivel 2, 2 a la vez; P467)   // Miti-Miti (Tanque, 2026-10-11): a quién protege
     if(s.permanente === true) out.permanente = true;   // «no vence» (Marcar, 2026-10-12: la marca dura hasta que ataque a otro)
     if(s.permanente === true && s.hasta) out.hasta = String(s.hasta).slice(0, 80);   // ⏳ se va solo cuando pasa eso: es lo que se muestra en vez de «no vence» (Combatiente.hastaTxt, 2026-11-20)
     if(s.marcadoPor){ out.marcadoPor = String(s.marcadoPor).slice(0, 80); out.marcadoToken = String(s.marcadoToken || '').slice(0, 80); }   // Marcar (Shooter, 2026-10-12): quién lo marcó
@@ -86,7 +86,7 @@ const EstadosAplicar = (() => {
     }
     // ❤ La Vida extra con su origen (2026-11-26): el ítem o la habilidad que trae la spec (`fuente`); sin él, queda «cargado a mano».
     return conFuente(s, {id: id(), activo: true, stacks: 1, hpTurno: 0, stacksTurno: 0, permanente: false, escudoMagico: 0, forzarNitros: '', mods: [], ...base, ...(s.soltar ? {soltar: s.soltar} : {}),
-      ...(s.protege ? {protege: s.protege, protegeNombre: s.protegeNombre} : {}),
+      ...(s.protege ? {protege: s.protege, protegeNombre: s.protegeNombre, ...(Math.round(Number(s.protegeMax)) > 1 ? {protegeMax: Math.round(Number(s.protegeMax))} : {})} : {}),
       ...(s.permanente ? {permanente: true, ...(s.hasta ? {hasta: s.hasta} : {})} : {}), ...(s.marcadoPor ? {marcadoPor: s.marcadoPor, marcadoToken: s.marcadoToken} : {}), ...(s.marca ? {marca: s.marca, marcaNombre: s.marcaNombre} : {}),
       ...(s.miedoDe ? {miedoDe: s.miedoDe, miedoDeNombre: s.miedoDeNombre} : {}),
       ...(s.provocaDe ? {provocaDe: s.provocaDe, provocaDeNombre: s.provocaDeNombre} : {}),

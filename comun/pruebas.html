@@ -53,7 +53,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=20261212as4"></script>
+<script src="combatiente.js?v=20261212tq2"></script>
 <script src="creep-calculo.js?v=apuresp1"></script>
 <script src="creep-botonera.js?v=piezas1211"></script>
 <script src="creep-acciones.js?v=apuresp1"></script>
@@ -61,7 +61,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-calculo.js?v=20261212dren"></script>
 <script src="ficha-combate.js?v=sacadito1"></script>
 <script src="estados-presets.js?v=20261212as2"></script>
-<script src="estados-aplicar.js?v=20261205dado"></script>
+<script src="estados-aplicar.js?v=20261212tq2"></script>
 <script src="estado-corto.js?v=20261201h"></script>
 <script src="recibidos.js?v=20261209seq"></script>
 <script src="dar-jugador.js?v=20261202encant3"></script>
@@ -75,10 +75,10 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="catalogo.js?v=20261209buenos"></script>
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
-<script src="ficha-habilidades.js?v=fren2"></script>
+<script src="ficha-habilidades.js?v=20261212tq2"></script>
 <script src="ficha-guardado.js?v=20261212nv2"></script>
 <script src="ficha-botonera.js"></script>
-<script src="ficha-resumen.js?v=20261212dren"></script>
+<script src="ficha-resumen.js?v=20261212tq2"></script>
 <script src="ficha-sesion.js"></script>
 <script src="inv-calculo.js?v=20261208anillos"></script>
 <script src="inv-botonera.js?v=20261206sum3"></script>
@@ -87,9 +87,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
 <script src="transformacion.js?v=20261208murc"></script>
-<script src="ficha-acciones.js?v=20261212as2"></script>
+<script src="ficha-acciones.js?v=20261212tq2"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
-<script src="ficha-mantenimiento.js?v=20261209seq"></script>
+<script src="ficha-mantenimiento.js?v=20261212tq2"></script>
 <script src="estado-preguntas.js"></script>
 <script src="asistente-estado.js"></script>
 <script src="asistente-trampa.js"></script>
@@ -118,7 +118,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js?v=20261212as2"></script>
-<script src="duelo.js?v=20261212as4"></script>
+<script src="duelo.js?v=20261212tq2"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=20261212nv2"></script>
@@ -132,7 +132,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261210gusano"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261212dren"></script>
-<script src="skills-clase.js?v=20261212tq1"></script>
+<script src="skills-clase.js?v=20261212tq2"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -1049,6 +1049,48 @@ prueba('⬆ Nivel 2 del Asalto (P466, 2026-12-12): las 11 mejoras, los estados c
     ['4', 2, 4, 1, 4],
     ['3', 4, 1, 'Desde el humo', 1, 2, true],
     ['3', 2, 2, 2, 'sigilo', 2, 2, 2]]);
+});
+prueba('⬆ Nivel 2 del Tanque (P467, 2026-12-12): las 12 mejoras, Sonic Boom contra Res.CC con 1 + 1 cada 2, Espinas a la mitad, Miti-Miti de a 2, Aguante + 2 y el −3 del Arrastrar', () => {
+  const presets = estadosPresetFicha();
+  const copia = id => ({...structuredClone(FichaGuardado.baseDeClase(id).copia), id: 'x-' + id, job: true, jobCosto: 1, habClaseId: id, habClase: 'Tanque'});
+  const T = CLASES_SKILLS.find(k => k.id === 'tanque').habilidades;
+  const todas = T.every(h => FichaGuardado.tieneNivel2(copia(h.id)));
+  const N = id => FichaGuardado.habEnNivel(copia(id), 2, 1);
+  const esp = FichaAcciones.estadoDeSpec(N('tanque-aura-de-espinas').duelo.efectos[0].spec, presets);
+  const ag = FichaAcciones.estadoDeSpec(N('tanque-aguante').duelo.efectos[0].spec, presets);
+  const sb1 = copia('tanque-sonic-boom').duelo, sb2 = N('tanque-sonic-boom');
+  const taunt = N('tanque-taunt'), ejT = Combatiente.habEjecucion(taunt, taunt.duelo, {stat: () => 5, etq: s => s, X: 0, nivel: 3});
+  const area = N('tanque-dano-en-area'), ejA = Combatiente.habEjecucion(area, area.duelo, {stat: () => 5, etq: s => s, X: 0, armaDano: '1d8'});
+  const est = [];
+  [['a', 'A'], ['b', 'B'], ['a', 'A'], ['c', 'C']].forEach(([id, nom]) => Combatiente.agregarEstado(est, {nombre: 'Miti-Miti', turnos: 1, polaridad: 'buff', protege: id, protegeNombre: nom, protegeMax: 2}));
+  const est1 = [];
+  ['a', 'b'].forEach(id => Combatiente.agregarEstado(est1, {nombre: 'Miti-Miti', turnos: 1, polaridad: 'buff', protege: id}));
+  igual([todas, T.length, T.some(h => h.id === 'tanque-temple'),
+    [N('tanque-blindaje').costo, N('tanque-blindaje').turnoAjenoSp, N('tanque-blindaje').duelo.efectos[0].escudo],
+    [N('tanque-shockwave').costo, N('tanque-shockwave').duelo.tiraBono, N('tanque-shockwave').duelo.efectos[0].turnos, N('tanque-shockwave').duelo.contra.join()],
+    [N('tanque-aura-de-espinas').costo, esp.espinas, esp.devuelveMitad, Combatiente.fraccionDevuelta([esp], 'espinas', 'Espinas'), Combatiente.montoDevuelto(13, 2), Combatiente.montoDevuelto(13)],
+    [N('tanque-recuperacion').costo, N('tanque-recuperacion').duelo.efectos[0].cura],
+    [sb1.contra.join(), sb1.efectos[0].no2, sb1.efectos[0].no2DifCada, sb2.costo, sb2.turnoAjenoSp, sb2.duelo.tiraBono, sb2.duelo.efectos[0].no2, sb2.duelo.efectos[0].no2DifCada, sb2.duelo.contra.join()],
+    N('tanque-piel-resistente').duelo.efectos[0].mods.map(m => m.stat + m.val).join(' '),
+    [area.costo, ejA.tira.bono, area.duelo.danoMas],
+    [N('tanque-takle').costo, N('tanque-takle').turnoAjenoSp, N('tanque-takle').duelo.arma.pdg, N('tanque-takle').duelo.arma.sinParry],
+    [N('tanque-arrastrar').costo, N('tanque-arrastrar').duelo.alcanceN, N('tanque-arrastrar').duelo.arrastra, N('tanque-arrastrar').duelo.deseq, Combatiente.ataqueConArreglos ? 'ok' : ''],
+    [taunt.costo, ejT.tira.bono, taunt.duelo.efectos[0].turnos],
+    [est.map(e => e.protege).join(), est1.map(e => e.protege).join()],
+    [ag.aguanteMas, ag.mods.map(m => m.stat + m.val).join(' '), ag.aguante]],
+    [true, 12, false,
+    ['2', '4', 14],
+    ['3', 2, 3, 'rescc'],
+    ['2', true, true, 2, 7, 4],
+    ['2', 15],
+    ['rescc', 1, 2, '3', '6', 2, 2, 2, 'rescc'],
+    'def7 resmg7 tipo12 tipo22 tipo32 tipo42 tipo52',
+    ['2', 2, '4'],
+    ['4', '8', 2, true],
+    ['3', 5, 5, 3, 'ok'],
+    ['2', 5, 3],
+    ['a,c', 'b'],
+    [2, 'def3 armadmg3', true]]);
 });
 prueba('🔥 Sacadito (Warrior, 2026-12-12, P464): 4 SP, una vez por turno; 10 No2 solo para atacar con la misma arma; lo que sobra se va al terminar el turno; y los topes de X', () => {
   const W = CLASES_SKILLS.find(k => k.id === 'warrior').habilidades, hab = W.find(h => h.id === 'warrior-sacadito');

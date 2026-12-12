@@ -74,12 +74,12 @@ async function aguanteAtacarPj(arma){
   const S = bn.S, golpes = Math.round(num(S.aguanteListo));
   if(!(golpes > 0)) return false;
   const nombre = ((S.meta && S.meta.nombre) || 'Personaje').trim();
-  const tope = Math.max(1, Math.round(num(S.meta && S.meta.nivel)) + 1), conTope = Math.min(golpes, tope);
+  const mas = Math.max(1, Math.round(num(S.aguanteMas)) || 1), tope = Math.max(1, Math.round(num(S.meta && S.meta.nivel)) + mas), conTope = Math.min(golpes, tope);   // (+2 con el Aguante de nivel 2, P467)
   const spLibre = Math.max(0, Math.floor(FichaBotonera.spMaximo(S, FichaCalculo.calcular(S)) - num(S.spGastado)));
   const dados = Math.min(conTope, spLibre), tipoD = FichaCombate.tipoAtaque(arma);
   const costo = FichaCombate.costoAtaque(S, arma);
   const texto = `${nombre} está en modo aguante: recibió ${golpes} golpe${golpes === 1 ? '' : 's'}, así que este ataque suma +${dados}d${tipoD}`
-    + `${conTope < golpes ? ` (el tope es tu nivel + 1: ${tope})` : ''}${dados < conTope ? ` (el SP te alcanza para ${dados})` : ''}. Cuesta ${dados} SP, más los ${fmt(costo)} No2 del ataque.`;
+    + `${conTope < golpes ? ` (el tope es tu nivel + ${mas}: ${tope})` : ''}${dados < conTope ? ` (el SP te alcanza para ${dados})` : ''}. Cuesta ${dados} SP, más los ${fmt(costo)} No2 del ataque.`;
   if(!(await AvisoCombate.preguntar(texto, {icono: '🛡', titulo: 'Modo aguante', si: 'Atacar', no: 'Cancelar'}))) return true;   // (como los creeps)
   const qs = Combatiente.preguntaSentado(S.efectos, nombre);
   if(qs && !(await AvisoCombate.preguntar(qs, {icono: '⚔', titulo: 'Atacar igual', si: 'Sí, atacar'}))) return true;
@@ -134,7 +134,7 @@ function aguanteSumarDados(atq, dados, tipoD){
 }
 function aguanteCartelHab(quien, nombreHab, golpes, dados, tope, conTope, tipoD, costo, barrido, spCorto){
   return `${quien} está en modo aguante: recibió ${golpes} golpe${golpes === 1 ? '' : 's'}, así que ${nombreHab} suma +${dados}d${tipoD}`
-    + `${barrido ? ' (en el giro, solo al primer rival)' : ''}${conTope < golpes ? ` (el tope es su nivel + 1: ${tope})` : ''}${dados < conTope ? ` (${spCorto} alcanza para ${dados})` : ''}.`
+    + `${barrido ? ' (en el giro, solo al primer rival)' : ''}${conTope < golpes ? ` (el tope es ${tope})` : ''}${dados < conTope ? ` (${spCorto} alcanza para ${dados})` : ''}.`
     + ` Cuesta ${costo}, además de lo que cuesta la habilidad.`;
 }
 function aguanteCancelarHab(msg){
@@ -166,7 +166,7 @@ async function aguanteHabCreep(msg, sc){
 async function aguanteHabPj(msg){
   const S = bn.S, atq = msg.ataque, golpes = Math.round(num(S.aguanteListo));
   const nombre = ((S.meta && S.meta.nombre) || 'Personaje').trim();
-  const tope = Math.max(1, Math.round(num(S.meta && S.meta.nivel)) + 1), conTope = Math.min(golpes, tope);
+  const mas = Math.max(1, Math.round(num(S.aguanteMas)) || 1), tope = Math.max(1, Math.round(num(S.meta && S.meta.nivel)) + mas), conTope = Math.min(golpes, tope);   // (+2 con el Aguante de nivel 2, P467)
   const spLibre = Math.max(0, Math.floor(FichaBotonera.spMaximo(S, FichaCalculo.calcular(S)) - num(S.spGastado)));
   const dados = Math.min(conTope, spLibre), tipoD = num(atq.tipoDado) || 6;
   const nombreHab = atq.habNombre || 'la habilidad';

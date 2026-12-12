@@ -4177,3 +4177,12 @@ Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en
 - [x] **Bomba de humo nivel 2**: el cartel de moverse dice 4 casilleros y al personaje le quedó «Desde el humo» con 1 carga; la Mesa lo anuncia.
 - [x] **Bolsillo ajeno nivel 2**: a un creep con dos cosas en el cinturón le sacó las dos y el oro una sola vez, el doble (en la Mesa: «10 DDE (1d12 × nivel 1 × 2)»). Se corrigió que a veces volviera a elegir la misma (el cinturón leído todavía la mostraba).
 - [ ] Falta con clics: el segundo cartel «¡Robaste!» (después de guardar la primera cosa) y que las dos lleguen a la ficha; el +2 de «Desde el humo» en el ataque siguiente; Degollar «Al descubierto» (−3); Envenenar de 3 cargas y Sprint de 5 (la lógica ya existía y está en las pruebas automáticas).
+
+## ⬆ Tanque: Sonic Boom nuevo y nivel 2 (P467, 2026-12-12) — en parte probado en «Prueba · General», con capturas
+- ✅ **Sonic Boom nivel 1**: Fuerza contra Res.CC; 7 contra 1 (diferencia 6) → el creep perdió 1 + 3 = 4 No2 (12 → 8).
+- ✅ **Sonic Boom nivel 2**: «Fuerza +2»; 18 contra 2 (diferencia 16) → perdió 2 + 8 = 10 No2 (12 → 2).
+- ✅ **Arrastrar nivel 2**: el gancho a 5 casillas, lo trajo 4 casilleros hasta pegado y quedó Desequilibrado −3 a la Evasión (cartel y Mesa con −3).
+- ⏳ Falta ver en el mapa: el Aura de espinas devolviendo la mitad (un creep que le pega cuerpo a cuerpo), el Miti-Miti con 2 protegidos (hacen
+  falta dos aliados con token), el Aguante con +3 y el tope de nivel + 2, el Blindaje de 14, Shockwave con Pajaritos 3 turnos, Recuperación 15,
+  Piel resistente +7, Daño en área +2/+4, Takle 4 SP y Taunt con +2 y nivel. Las automáticas (comun/pruebas.html) ya los cubren.
+

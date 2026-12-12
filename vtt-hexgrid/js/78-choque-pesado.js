@@ -256,9 +256,9 @@ async function arrastrarDueloGancho(yo, mio, t, ataque){
   await fx('sale');
   const gancho = {
     nombre: `${hab}: el gancho`.slice(0, 60), objetivo: 'enemigo',
-    detalle: `${nom} le tira el gancho a ${obj}: su Probabilidad de Golpe contra la Evasión de ${obj} (empate: no lo engancha). Si lo engancha, lo arrastra hasta dejarlo pegado (no camina: sin No2 ni ataques de oportunidad; las trampas y zonas del camino sí lo tocan) y ${obj} queda Desequilibrado: −2 a la Evasión hasta el final del turno de ${nom}.`,
+    detalle: `${nom} le tira el gancho a ${obj}: su Probabilidad de Golpe contra la Evasión de ${obj} (empate: no lo engancha). Si lo engancha, lo arrastra hasta dejarlo pegado (no camina: sin No2 ni ataques de oportunidad; las trampas y zonas del camino sí lo tocan) y ${obj} queda Desequilibrado: −${Math.max(1, Math.round(num(ataque.deseq)) || 2)} a la Evasión hasta el final del turno de ${nom}.`,
     tira: {stat: 'pdg', etq: 'PdG'}, contra: [{modo: 'eva', stat: 'eva', etq: 'Evasión'}], dano: null, empatePierde: true,
-    efectos: [{nombre: 'Gancho', trae: Math.max(1, Math.round(num(ataque.arrastra)) || 3), detalle: 'Lo arrastra hasta dejarlo pegado (lo mueve la pantalla del GM)'}],
+    efectos: [{nombre: 'Gancho', trae: Math.max(1, Math.round(num(ataque.arrastra)) || 3), ...(num(ataque.deseq) > 0 ? {deseq: Math.round(num(ataque.deseq))} : {}), detalle: 'Lo arrastra hasta dejarlo pegado (lo mueve la pantalla del GM)'}],
   };
   let id = null;
   try{
@@ -293,15 +293,16 @@ async function arrastrarDueloGancho(yo, mio, t, ataque){
   return false;
 }
 // El efecto «🪝 Gancho» (`ef.trae`), en la pantalla del GM (aplicaSolo, js/14): el arrastre con su animación. → {nota} | {nota, sinEfecto}.
-async function dueloGanchoTraer(d){
+async function dueloGanchoTraer(d, ef){
+  const dq = Math.max(1, Math.round(num(ef && ef.deseq)) || 2);   // 🫨 −2 a la Evasión (nivel 2 de Arrastrar: −3, P467)
   const ta = d.atacante && tokens.get(d.atacante.tokenId), td = tokens.get(d.defensor.tokenId);
   if(!ta || !td) return {manual: true, nota: 'uno de los dos ya no está en el mapa: traelo a mano'};
   const hab = String((d.hab && d.hab.nombre) || 'Arrastrar').replace(/: el gancho$/, '');
   const out = {};
   const fin = await arrastrarTraer(d.defensor.tokenId, d.atacante.tokenId, hab, nombreDe(ta), d.id, out);
   // 🫨 Al llegar (o si ya estaba pegado o no había por dónde): Desequilibrado. Un Inamovible no se tambalea.
-  if(!out.inamovible) await desequilibradoPoner(d.atacante.tokenId, d.defensor.tokenId, hab).catch(err => console.error('Arrastrar: el Desequilibrado', err));
-  return {nota: fin ? 'lo arrastra hasta dejarlo pegado: queda Desequilibrado (−2 Evasión)' : out.inamovible ? 'lo engancha, pero es Inamovible: no se mueve' : 'lo engancha, pero no se mueve (ya estaba pegado o no hay por dónde): queda Desequilibrado (−2 Evasión)'};
+  if(!out.inamovible) await desequilibradoPoner(d.atacante.tokenId, d.defensor.tokenId, hab, dq).catch(err => console.error('Arrastrar: el Desequilibrado', err));
+  return {nota: fin ? `lo arrastra hasta dejarlo pegado: queda Desequilibrado (−${dq} Evasión)` : out.inamovible ? 'lo engancha, pero es Inamovible: no se mueve' : `lo engancha, pero no se mueve (ya estaba pegado o no hay por dónde): queda Desequilibrado (−${dq} Evasión)`};
 }
 /* 🫨 Desequilibrado (dueño, 2026-11-05: «le da −2 a la Evasión a la persona arrastrada, pero que sea un efecto que dure solamente hasta el final del
    turno de la persona que ejecutó arrastrar; y que cuando se aplique… aparezca una animación sobre el token, un −2 EVA»). Reemplaza al +2 PdG de antes.
@@ -311,7 +312,8 @@ async function dueloGanchoTraer(d){
 const DESEQ_CLAVE = () => `desequilibrados:${typeof FB_CAMPANA !== 'undefined' ? FB_CAMPANA : ''}`;
 function desequilibradosLeer(){ try{ return JSON.parse(localStorage.getItem(DESEQ_CLAVE()) || '{}') || {}; }catch(e){ return {}; } }
 function desequilibradosGuardar(m){ try{ localStorage.setItem(DESEQ_CLAVE(), JSON.stringify(m)); }catch(e){} }
-async function desequilibradoPoner(atkId, defId, hab){
+async function desequilibradoPoner(atkId, defId, hab, cuanto){
+  const dq = Math.max(1, Math.round(num(cuanto)) || 2);
   const t = tokens.get(defId);
   if(!t || !t.fichaId) return;
   // Con quien arrastró en el orden de turnos, no vence solo: lo saca el fin de SU turno (antes, con «1 turno», se iba en el Mantenimiento del arrastrado
@@ -320,15 +322,15 @@ async function desequilibradoPoner(atkId, defId, hab){
   // ⏳ `hasta` (2026-11-20, dueño: «cuando me fijé cuánto duraba, parecía como que no tenía fin»): es lo que se muestra en vez de «no vence / ∞»
   // (Combatiente.hastaTxt). No cambia cuándo se va.
   const quienArrastra = nombreDe(tokens.get(atkId)) || 'quien lo arrastró';
-  const spec = {nombre: 'Desequilibrado', ...(enOrden ? {permanente: true, hasta: `el fin del turno de ${quienArrastra}`} : {turnos: 1}), polaridad: 'debuff', mods: [{stat: 'eva', val: -2}],
-    detalle: `Lo arrastró ${nombreDe(tokens.get(atkId)) || 'alguien'} con ${hab || 'Arrastrar'}: −2 a la Evasión hasta el final de su turno.`};
+  const spec = {nombre: 'Desequilibrado', ...(enOrden ? {permanente: true, hasta: `el fin del turno de ${quienArrastra}`} : {turnos: 1}), polaridad: 'debuff', mods: [{stat: 'eva', val: -dq}],
+    detalle: `Lo arrastró ${nombreDe(tokens.get(atkId)) || 'alguien'} con ${hab || 'Arrastrar'}: −${dq} a la Evasión hasta el final de su turno.`};
   if(t.tipo === 'creep') await modificarCreep(t.fichaId, sc => EstadosAplicar.aplicarACreep(sc, spec));
   else await EstadosAplicar.encolarPj({fichaId: t.fichaId, duenoUid: t.duenoUid, spec, origen: hab || 'Arrastrar'});
   const m = desequilibradosLeer();
   m[atkId] = [...new Set([...(m[atkId] || []), defId])];
   desequilibradosGuardar(m);
-  if(typeof ganchoEvaPublicar === 'function') ganchoEvaPublicar(defId, '−2 EVA');   // el «−2 EVA» flotando sobre el token, en todas las pantallas (js/96)
-  mesaLinea(`🫨 ${nombreDe(t)} queda Desequilibrado: −2 a la Evasión hasta el final del turno de ${nombreDe(tokens.get(atkId))}.`, 'recordatorio');
+  if(typeof ganchoEvaPublicar === 'function') ganchoEvaPublicar(defId, `−${dq} EVA`);   // el «−2 EVA» flotando sobre el token, en todas las pantallas (js/96)
+  mesaLinea(`🫨 ${nombreDe(t)} queda Desequilibrado: −${dq} a la Evasión hasta el final del turno de ${nombreDe(tokens.get(atkId))}.`, 'recordatorio');
 }
 // Al terminar el turno de `atkId` (js/04, iniciativaSiguiente, la pantalla del GM): se le saca el Desequilibrado a los que arrastró. → líneas para la Crónica.
 async function desequilibradosFinTurno(atkId){
@@ -347,7 +349,7 @@ async function desequilibradosFinTurno(atkId){
         const [fichaId, invId] = String(t.fichaId).split(SEP_INVOCACION);
         await editarPersonajeMapa(fichaId, S => { saco = sacar(invId ? ((S.invocaciones || []).find(x => x && x.id === invId) || {}).estados : S.efectos); return saco; });
       }
-      if(saco && !t.oculto && !enSigilo(t)) lineas.push(`${nombreDe(t)} recupera el equilibrio (se va el −2 a la Evasión).`);
+      if(saco && !t.oculto && !enSigilo(t)) lineas.push(`${nombreDe(t)} recupera el equilibrio (se va el −N a la Evasión).`);
     }catch(err){ console.error('No se pudo sacar el Desequilibrado:', err); }
   }
   return lineas;

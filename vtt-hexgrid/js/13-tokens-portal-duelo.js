@@ -2108,24 +2108,27 @@ async function dueloTieneEstado(d, flag, nombre){
   const td = tokens.get(d.defensor.tokenId);
   if(!td) return false;
   // 🌵 Una sola vez aunque haya varias fuentes (dueño, 2026-11-08: «las espinas no se suman»): Combatiente.devuelveDano solo dice sí o no.
-  const con = (l, eq) => Combatiente.devuelveDano(l, eq, flag, nombre);
-  if(td.tipo === 'creep'){ const sc = creepPrivadoDe(td.fichaId); return !!(sc && con(sc.estados, sc.equipo)); }   // el creep: también la pieza puesta (Escudo de pinchos…)
+  // → 0 si no lo tiene; si lo tiene, la fracción que devuelve (4 = un cuarto; 2 = la mitad, el Aura de espinas de nivel 2, P467).
+  const con = (l, eq) => Combatiente.devuelveDano(l, eq, flag, nombre) ? Combatiente.fraccionDevuelta(l, flag, nombre) : 0;
+  if(td.tipo === 'creep'){ const sc = creepPrivadoDe(td.fichaId); return sc ? con(sc.estados, sc.equipo) : 0; }   // el creep: también la pieza puesta (Escudo de pinchos…)
   // Una invocación (2026-10-02, paso 4 etapa 4e): sus estados, de la parte `invocaciones` de su dueño.
-  if(String(td.fichaId).includes(SEP_INVOCACION)){ const inv = await invDeToken(td); return !!(inv && con(inv.estados, inv.equipo)); }
+  if(String(td.fichaId).includes(SEP_INVOCACION)){ const inv = await invDeToken(td); return inv ? con(inv.estados, inv.equipo) : 0; }
   const f = fichasPub.get(td.fichaId);
-  return !!(f && f.resumen && con(f.resumen.estados));   // la ficha ya trae el estado de la pieza en sus estados
+  return f && f.resumen ? con(f.resumen.estados) : 0;   // la ficha ya trae el estado de la pieza en sus estados
 }
 async function dueloDevolverDano(d, base, flag, nombre){
-  const monto = Combatiente.montoDevuelto(base);   // 1/4, una vez
+  let monto = Combatiente.montoDevuelto(base);   // 1/4, una vez
   try{
-    if(!(await dueloTieneEstado(d, flag, nombre))) return null;
+    const frac = await dueloTieneEstado(d, flag, nombre);
+    if(!frac) return null;
+    monto = Combatiente.montoDevuelto(base, frac);   // (la mitad con el Aura de espinas de nivel 2)
     const ta = tokens.get(d.atacante.tokenId);
     const quien = d.atacante.nombre;
     if(!ta) return {quien, monto, manual: true, motivo: 'el token del atacante ya no está en el mapa'};
     // Directo a la vida (no se resta la Defensa); a una invocación, en la parte `invocaciones` de su dueño (danioInv, 2026-10-02).
     const res = ta.tipo === 'pj' && String(ta.fichaId).includes(SEP_INVOCACION) ? await danioInv(ta, String(monto), true)
       : ta.tipo === 'creep' ? await danioCreep(ta, String(monto), true) : await danioPj(ta, String(monto), true);
-    return {quien, monto, recibido: num(res.r.recibido), hpAntes: num(res.previo), hpDespues: num(res.nuevo)};
+    return {quien, monto, recibido: num(res.r.recibido), hpAntes: num(res.previo), hpDespues: num(res.nuevo), ...(frac === 2 ? {frac} : {})};
   }catch(err){
     console.error(`No se pudo aplicar ${nombre === 'Espejo' ? 'el Espejo' : 'las Espinas'}:`, err);
     return {quien: d.atacante.nombre, monto, manual: true, motivo: 'falló la escritura'};
@@ -3413,7 +3416,7 @@ async function dueloTolera(d, ef){
 async function dueloAplicarEfecto(d, ef){
   if(typeof deshacerFoto === 'function') await deshacerFoto(d).catch(err => console.error('Deshacer: la foto de antes', err));   // ↩ (js/138)
   if(ef && ef.firme) return {nota: 'no se mueve'};   // 🦶 Inamovible (js/21, 2026-11-12): no pone ningún estado; lo lee quien lo empuja
-  if(num(ef && ef.trae) > 0 && typeof dueloGanchoTraer === 'function') return dueloGanchoTraer(d);   // 🪝 el gancho de Arrastrar (js/78, 2026-11-04)
+  if(num(ef && ef.trae) > 0 && typeof dueloGanchoTraer === 'function') return dueloGanchoTraer(d, ef);   // 🪝 el gancho de Arrastrar (js/78, 2026-11-04)
   if(num(ef && ef.empuja) > 0) return dueloEmpujar(d, num(ef.empuja), ef.clava);
   if(ef && ef.tolera){ const tl = await dueloTolera(d, ef); if(tl && tl.sinEfecto) return tl; }   // el empujón no es un estado (2026-10-08)   // 📌 clava: si choca contra algo sólido (2026-10-26)
   const r = await dueloAplicarEfectoBase(d, ef);
@@ -3552,7 +3555,7 @@ async function dueloAplicarEfectoBase(d, ef){
     if(ta.fichaId === t.fichaId) return {manual: true, nota: 'Miti-Miti es para un aliado, no para vos'};
     const nom = nombreDe(t);
     await EstadosAplicar.encolarPj({fichaId: ta.fichaId, duenoUid: ta.duenoUid, origen: `${d.atacante.nombre} · Miti-Miti`,
-      spec: {nombre: 'Miti-Miti', turnos: 1, polaridad: 'buff', protege: t.fichaId, protegeNombre: nom,
+      spec: {nombre: 'Miti-Miti', turnos: 1, polaridad: 'buff', protege: t.fichaId, protegeNombre: nom, ...(num(spec.protegeMax) > 1 ? {protegeMax: Math.round(num(spec.protegeMax))} : {}),
         detalle: `Protege a ${nom}: de cada golpe o área que lo daña se lleva la mitad (para arriba), directo a la vida, hasta su próximo turno.`}});
     return {nota: `${nom} queda protegido: ${d.atacante.nombre} se lleva la mitad del daño hasta su próximo turno`};
   }

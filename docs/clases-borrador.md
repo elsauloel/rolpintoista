@@ -193,11 +193,11 @@ Estados que define la clase:
    a mano.)*
 3. ✅ **Aura de espinas** — SP 1, No2 1 (regla general: sin dato, 1). Deja sobre uno mismo el estado **Espinas** por 1 turno (hasta el comienzo del próximo turno). Espinas (2026-09-24): devuelve al atacante **1/4 (25 %) del daño CRUDO** del golpe (antes de Defensa y escudos), **solo cuerpo a cuerpo**, **redondeado hacia arriba**, como daño directo (true damage); aplicarlo es **a mano**. Reemplaza al 50 % que tenía el estado.
 4. ✅ **Recuperación** — SP 1, No2 2. Cura **9 HP fijos** sobre uno mismo, sin pasar el HP máximo; se puede usar con el HP lleno (gasta igual). Automatizada con el campo `curaHp` de la habilidad (2026-09-20).
-5. ✅ **Sonic Boom** — SP 2, No2 0 (Flash: SP x 2 = el doble, 4 SP en turno ajeno, a mano; ¿tiene sentido en turno ajeno? → pregunta P109). Golpea el piso: al ejecutar tira **Fuerza** (automático) y el mapa **dibuja 3 segundos el cono al frente** (el mismo de 16 casillas de la detección del sigilo, `zonaMapa: 'cono'`). Cada **enemigo** del cono tira **Constitución** (a mano); si el atacante gana, el defensor pierde **1 + la diferencia** en No2 (a mano) y, si se queda sin No2, queda **Sentado**. Empate o pérdida: no pasa nada. (2026-09-24)
+5. ✅ **Sonic Boom** — SP 2, No2 0 (Flash: SP x 2 = el doble, 4 SP en turno ajeno, a mano; ¿tiene sentido en turno ajeno? → pregunta P109). Golpea el piso: al ejecutar tira **Fuerza** (automático) y el mapa **dibuja 3 segundos el cono al frente** (el mismo de 16 casillas de la detección del sigilo, `zonaMapa: 'cono'`). Cada **enemigo** del cono tira **Constitución** (a mano); si el atacante gana, el defensor pierde **1 + la diferencia** en No2 (a mano) y, si se queda sin No2, queda **Sentado**. Empate o pérdida: no pasa nada. (2026-09-24) **Actualización (dueño, 2026-12-12):** tira **Fuerza contra la Res.CC** (no Constitución) y el que pierde pierde **1 No2 + 1 por cada 2 de diferencia** (`no2DifCada: 2`). ⚙ Todo automatizado en el duelo.
 6. ✅ **Piel resistente** — SP 5, No2 1 (regla general). Estado de 2 turnos sobre uno mismo: Defensa +5, Res. Mágica +5 y +1 a cada resistencia a crítico (Tipo 4 a 12). Confirmado por el dueño el 2026-09-24 (el +1 a los críticos y los 2 turnos).
 7. ✅ **Daño en área** — SP 2, No2 = **un ataque** (`ATAQUE`, cuenta como ese ataque). Ataque con el arma que golpea a **todos los enemigos adyacentes al tanque** (flor de radio 1 centrada en quien la ejecuta; el ejecutor no se afecta; solo enemigos). Automático: costo, tirada de PdG y el mapa dibuja la flor 3 segundos (`zonaMapa: 'flor'`, `zonaRadio: 1`); el daño va con el 🎲 (a mano). Los afectados pueden **esquivar con dodge roll** (a mano). ¿Se esquiva normal o exige dodge roll? ¿Se puede parrear? → P110. (2026-09-24)
 8. ✅ **Takle** — SP 3, No2 0 en el ataque (Flash; el desplazamiento **sí gasta** los No2 normales: 1 por casillero, hasta 2). Automático: cobra el SP y tira **PdG +1** (`tiradaStat: 'pdg'`, `tiradaBono: 1`). Ataque normal: el objetivo puede **esquivar pero no parrear**. Si conecta y el tanque gana **Constitución vs Constitución** (a mano): el objetivo pierde 2 No2 y es empujado 2 casillas; si Takle se usó **durante el turno del enemigo**, además se interrumpe su turno y pasa al final de la iniciativa (si ya era el último, lo pierde). Lo demás, a mano. (2026-09-24; el 'si conecta' es interpretación, confirmar)
-9. ✅ **Taunt** — SP 1, No2 1 (dueño, 2026-09-27: cuesta un Nitro). Duelo de habilidad (`comun/skills-clase.js`, `duelo: {objetivo:'enemigo', tira:'pdgmg', contra:['resmg'], alcance:'rango'}`): tira **PdG.Esp +1** contra el **Res.Esp** del objetivo (cambiado el mismo día de Especial vs Especial a PdG.Esp vs Res.Esp), dentro de su **Rango** (Destreza — no cuerpo a cuerpo). Empate: la regla general del juego. Si gana, aplica el estado **Provocado** (2 turnos, control — lo reducen Resistencia a CC e Inmunidad a CC): mientras dure, si el objetivo ataca, tiene que elegir a quien lo provocó, si puede llegar (✋ a mano — es conceptual, no se automatiza). Se juega igual que un ataque: cuadro del duelo visible para toda la mesa, con su botón «Aplicar» en el paso de efectos. **PdG.Esp / Res.Esp** son los nombres nuevos (2026-09-27) de **PdG.Mg / Res.Mg** — los ids no cambiaron (`pdgmg`, `resmg`).
+9. ✅ **Taunt** — SP 1, No2 1 (dueño, 2026-09-27: cuesta un Nitro). Duelo de habilidad (`comun/skills-clase.js`, `duelo: {objetivo:'enemigo', tira:'pdgmg', contra:['resmg'], alcance:'rango'}`): tira **PdG.Esp +1** contra el **Res.Esp** del objetivo (cambiado el mismo día de Especial vs Especial a PdG.Esp vs Res.Esp), dentro de su **Rango** (Destreza — no cuerpo a cuerpo). Empate: la regla general del juego. Si gana, aplica el estado **Provocado** (2 turnos, control — lo reducen Resistencia a CC e Inmunidad a CC): mientras dure, si el objetivo ataca, tiene que elegir a quien lo provocó, si puede llegar (✋ a mano — es conceptual, no se automatiza). Se juega igual que un ataque: cuadro del duelo visible para toda la mesa, con su botón «Aplicar» en el paso de efectos. **PdG.Esp / Res.Esp** son los nombres nuevos (2026-09-27) de **PdG.Mg / Res.Mg** — los ids no cambiaron (`pdgmg`, `resmg`). **Hoy (dueño, 2026-12-12):** tira **PdG.Esp + su nivel** contra la Res.Mt (`tiraBonoNivel`).
 10. ✅ **Miti-Miti** — **SP:** 2. **No2:** 1. Marcás a un aliado **a la vista** (dentro de tu Rango): hasta que **empieza tu próximo
     turno**, de cada **golpe o área** que lo daña te llevás **la mitad, redondeada para arriba, directo a tu vida** (no pasa por tu Defensa:
     ya pasó la de él). **Un protegido por vez** (marcar a otro saca la marca anterior). **Los estados** (Veneno, Sangrado…) los sigue
@@ -222,7 +222,19 @@ Estados que define la clase:
 13. ❌ **Temple** — retirada (dueño, 2026-12-12: «le dejaría piel resistente, simplemente quitaría temple»): se superponía con
     Piel resistente (+1 a las resistencias a crítico de todo Tipo, 2 turnos, 2 SP y 1 No2).
 
-**Nivel 2**: propuesta en `docs/preguntas-abiertas.md` P467 (esperando al dueño).
+**Nivel 2** (P467, dueño, 2026-12-12; programado: `nv2` en `comun/skills-clase.js`):
+- Blindaje: absorbe 14. 2 SP (4 en turno ajeno).
+- Shockwave: Fuerza +2 y Pajaritos 3 turnos. 3 SP (6).
+- Aura de espinas: devuelve la mitad (`devuelveMitad`). 2 SP y 1 No2.
+- Recuperación: cura 15. 2 SP y 2 No2.
+- Sonic Boom: Fuerza +2; pierde 2 No2 + 1 por cada 2 de diferencia. 3 SP (6).
+- Piel resistente: Defensa +7, Res. Mágica +7, +2 a las resistencias a crítico. 5 SP y 1 No2.
+- Daño en área: PdG +2 y +4 al daño. 2 SP y lo de un ataque.
+- Takle: hasta 3 casillas, PdG +2, empuja 3. 4 SP (8).
+- Arrastrar: a 5 casillas, Desequilibrado −3 (`deseq`). 3 SP y 2 No2.
+- Taunt: PdG.Esp + nivel + 2, Provocado 3 turnos. 2 SP y 1 No2.
+- Miti-Miti: 2 protegidos a la vez (`protegeMax`). 2 SP y 1 No2.
+- Aguante: +3 a la Defensa y a la Defensa especial, hasta nivel + 2 dados (`aguanteMas`). 1 SP y 1 No2.
 
 ## Mago ⏳
 

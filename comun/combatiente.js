@@ -2408,6 +2408,15 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
       nuevo.stacks = Math.max(1, n(nuevo.stacks) || 1);
       nuevo.golpe = golpeDeStacks(nuevo);
     }
+    // 🛡 Varios protegidos a la vez (el Miti-Miti de nivel 2, P467, 2026-12-12: `protegeMax` 2): al mismo protegido se le renueva la marca; a otro,
+    // se suma una marca nueva mientras haya lugar; sin lugar, sale la más vieja.
+    if(nuevo.protege && Math.round(n(nuevo.protegeMax)) > 1 && nuevo.activo !== false){
+      const marcas = estados.filter(e => e && e.nombre === nuevo.nombre && e.protege && !e.origenItem && !e.derivado);
+      const mismo = marcas.find(e => e.protege === nuevo.protege);
+      if(!mismo && marcas.length < Math.round(n(nuevo.protegeMax))){ estados.push(nuevo); return {ok: true, que: 'nuevo', estado: nuevo}; }
+      const viejo = mismo || marcas[0];   // (la lista queda ordenada por la última vez que se marcó: la renovada o la nueva van al final)
+      if(viejo){ const id = viejo.id; estados.splice(estados.indexOf(viejo), 1); if(mismo && id !== undefined) nuevo.id = id; estados.push(nuevo); return {ok: true, que: mismo ? 'renovado' : 'nuevo', estado: nuevo}; }
+    }
     const igual = estados.find(e => e && e.nombre === nuevo.nombre && !e.origenItem && !e.derivado);
     if(igual){
       const id = igual.id;
@@ -2442,6 +2451,9 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     if(n(s.sprint) > 0 && base.sprint !== undefined) base.sprint = Math.round(n(s.sprint));
     if(n(s.cargas) > 0 && base.cargas !== undefined) base.cargas = Math.round(n(s.cargas));
     if(s.golpe && typeof s.golpe === 'object' && base.golpe) base.golpe = JSON.parse(JSON.stringify(s.golpe));
+    // (el Tanque de nivel 2, P467): el Aura de espinas que devuelve la mitad y el Aguante con tope de nivel + 2 dados.
+    if(s.devuelveMitad && base.espinas) base.devuelveMitad = true;
+    if(n(s.aguanteMas) > 1 && base.aguante) base.aguanteMas = Math.min(4, Math.round(n(s.aguanteMas)));
     if(n(s.stacks) && base.repetir) base.stacks = Math.max(1, Math.min(3, n(s.stacks)));   // Repitiendo (2026-10-13): cuántos disparos encadena
     if(s.detalle) base.detalle = s.detalle;
     // 🎲 El dado del Arma elemental (2026-12-05): el golpe del estado y su descripción con el dado de la habilidad.
@@ -3217,7 +3229,7 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
       // (Golpe de escudo: pega con el escudo como un arma de Tipo 10, tantos d10 como su peso + el Dmg).
       ...(c.sien ? {sien: true} : {}),   // 🔨 Golpe en la sien (2026-11-10): si pega, Fuerza contra Res.CC → Stun 1 turno (vtt-hexgrid/js/78)
       ...(c.repite ? {repite: true} : {}),   // 🐛 Doble mordida (2026-12-11, el Ciempiés gigante): si pega, otra vez al mismo (vtt-hexgrid/js/78)
-      ...(c.sigue ? {sigue: true} : {}), ...(nf(c.arrastra) > 0 ? {arrastra: Math.min(5, Math.round(nf(c.arrastra)))} : {}),
+      ...(c.sigue ? {sigue: true} : {}), ...(nf(c.arrastra) > 0 ? {arrastra: Math.min(5, Math.round(nf(c.arrastra)))} : {}), ...(nf(c.deseq) > 0 ? {deseq: Math.min(6, Math.round(nf(c.deseq)))} : {}),   // 🫨 el −N a la Evasión del Desequilibrado (nivel 2: 3; P467)
       ...(nf(c.cargaDerriba) > 0 ? {cargaDerriba: Math.min(6, Math.round(nf(c.cargaDerriba)))} : {}), ...(c.escudoGolpe ? {escudoGolpe: true} : {}),
       ...(c.terminaTurno ? {terminaTurno: true} : {}), ...(c.soloCritico ? {soloCritico: true} : {}), ...(c.perforante ? {perforante: true} : {})};   // Proyectil perforante (2026-10-13): sigue al de atrás   // Headshot (2026-10-12): si no es crítico, falla   // Degollar (2026-10-10): al resolverse, termina el turno y pasa al final del orden
   }
@@ -4095,7 +4107,9 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     const enEquipo = (equipo || []).some(i => i && i.equipado !== false && (i.equipoEstadoPreset === nombre || String(i.equipoEstadoNombre || '').trim() === nombre));
     return enEstados || enEquipo;
   }
-  const montoDevuelto = base => Math.ceil(nf(base) / DEVUELVE_FRACCION);
+  const montoDevuelto = (base, frac) => Math.ceil(nf(base) / (nf(frac) > 0 ? nf(frac) : DEVUELVE_FRACCION));
+  // ⬆ El Aura de espinas de nivel 2 (P467, 2026-12-12): un estado con `devuelveMitad` devuelve la mitad en vez de un cuarto. → 2 | 4.
+  const fraccionDevuelta = (estados, flag, nombre) => (estados || []).some(e => e && e.activo !== false && (e[flag] || e.nombre === nombre) && e.devuelveMitad) ? 2 : DEVUELVE_FRACCION;
   /* 🌵🪞 Solo el golpe directo se devuelve (dueño, 2026-11-08: «a un daño de área o un daño de veneno no lo afectan las espinas. Las espinas lo afectan los
      golpes directos, un ataque con el daño del arma. Todo lo que es daño indirecto, venenos o efectos de área o lo que sea, eso no se devuelve ni con
      espinas ni con espejos»). `d`: el duelo. No: un sub-duelo de un área (onda, flor, cono, línea, la Tormenta: `d.grupo`) —salvo los misiles que se
@@ -4268,6 +4282,6 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     escudoParsear, acumularVeneno, acumularSangrado, agregarEstado, ajustarPreset, efectoPermanente, inmunidad, cartelInmune, avisoInmune, sincronizarEstadosDePasivas, sangraPorSp,
     marcadoEn, resElementalTxt, resElementalNombre, resElementalCuenta, verResDe, resSinNumero, modoHab, tipoEjecucion, sustituirX, esCostoAtaque, costoNitrosHab, bloqueoHab, alcanceHab, efectoDeEjecucion, habEjecucion, sobreSiSinTiradas, ejecucionNoDisponible,
     formulaDanoHab, zonaDeHab, trampaDeHab, ataqueConArreglos, esFlash, FLASH_CSS, flashPara, cdFlash, costoFlash,
-    porTiradaNorm, efectoPorTirada, porTiradaFilaTxt, porTiradaTxt, DEVUELVE_FRACCION, devuelveDano, montoDevuelto, devuelveElGolpe, esGiro, GIROS,
+    porTiradaNorm, efectoPorTirada, porTiradaFilaTxt, porTiradaTxt, DEVUELVE_FRACCION, devuelveDano, montoDevuelto, fraccionDevuelta, devuelveElGolpe, esGiro, GIROS,
     VAQUITA_NOMBRE, esVaquita, vaquitaEspanta, rayoSaltaA, vidaConExtra, vidaCambioTxt, danoAVida, vidaExtraDe};
 })();

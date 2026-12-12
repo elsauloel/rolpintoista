@@ -879,7 +879,7 @@ const Duelo = (() => {
           // ⚔🛡 El Choque pesado (2026-10-27, vtt-hexgrid/js/78): lo que hace el mapa al resolverse (el Dos al hilo, Arrastrar, el derribo de la Carga) y el escudo con que pega.
           ...(cfg.ataque.sien ? {sien: true} : {}),   // 🔨 Golpe en la sien (2026-11-10, vtt-hexgrid/js/78)
           ...(cfg.ataque.repite ? {repite: true} : {}),   // 🐛 Doble mordida (2026-12-11, vtt-hexgrid/js/78)
-          ...(cfg.ataque.sigue ? {sigue: true} : {}), ...(_num(cfg.ataque.arrastra) > 0 ? {arrastra: Math.min(5, Math.round(_num(cfg.ataque.arrastra)))} : {}),
+          ...(cfg.ataque.sigue ? {sigue: true} : {}), ...(_num(cfg.ataque.arrastra) > 0 ? {arrastra: Math.min(5, Math.round(_num(cfg.ataque.arrastra)))} : {}), ...(_num(cfg.ataque.deseq) > 0 ? {deseq: Math.min(6, Math.round(_num(cfg.ataque.deseq)))} : {}),
           ...(_num(cfg.ataque.derriba) > 0 ? {derriba: Math.min(8, Math.round(_num(cfg.ataque.derriba)))} : {}),
           ...(cfg.ataque.escudoGolpe ? {escudoGolpe: {nombre: txtCorto(cfg.ataque.escudoGolpe.nombre, 60), peso: Math.max(0, Math.min(20, Math.round(_num(cfg.ataque.escudoGolpe.peso))))}} : {}),
           // Proyectil perforante (2026-10-13): `perforante` = al terminar, el mapa de quien disparó sigue al que está detrás (js/42);
@@ -1108,7 +1108,7 @@ const Duelo = (() => {
       ...(_num(e.empuja) > 0 ? {empuja: Math.min(6, Math.round(_num(e.empuja)))} : {}),   // lo empuja N casillas (2026-10-08)
       ...(_num(e.veces) > 1 ? {veces: Math.min(5, Math.round(_num(e.veces)))} : {}),   // 🫳 el Bolsillo ajeno de nivel 2 (P466)
       ...(_num(e.oroX) > 1 ? {oroX: Math.min(5, Math.round(_num(e.oroX)))} : {}),
-      ...(_num(e.trae) > 0 ? {trae: Math.min(6, Math.round(_num(e.trae)))} : {}),   // 🪝 el gancho de Arrastrar: lo trae hasta pegado (2026-11-04)
+      ...(_num(e.trae) > 0 ? {trae: Math.min(6, Math.round(_num(e.trae)))} : {}), ...(_num(e.deseq) > 0 ? {deseq: Math.min(6, Math.round(_num(e.deseq)))} : {}),   // 🪝 el gancho de Arrastrar: lo trae hasta pegado (2026-11-04)
       ...(e.clava ? {clava: {turnos: Math.min(6, Math.max(1, Math.round(_num(e.clava.turnos)) || 3))}} : {}),   // 📌 Clavar a la pared (2026-10-26)
       ...(typeof e.requiereDano === 'boolean' ? {requiereDano: e.requiereDano} : {}),   // 🛡 solo si el golpe hizo daño (el Golpe de escudo, 2026-10-27)
       ...(porTiradaDe(e) ? {porTirada: porTiradaDe(e)} : {}),   // 💨 el 1d20 de los Pedos Tóxicos (2026-11-09): lo que deja según lo que salga
@@ -1561,7 +1561,7 @@ const Duelo = (() => {
     if(ef.anula) return {nombre: 'Anulación', anula: true};   // 🚫 Anulación (2026-11-01; 2026-11-02: UNO, el que elige quien la usa)
     if(ef.disipar) return {nombre: 'Disipar', disipar: true};   // 🧿 Disipar (2026-10-25): quien lo usa elige qué estado bueno le saca
     if(ef.purga) return {nombre: 'Purga', purga: true};   // la purga (2026-10-07): el mapa saca el estado malo más reciente
-    if(_num(ef.trae) > 0) return {nombre: 'Gancho', trae: Math.round(_num(ef.trae))};   // 🪝 Arrastrar (2026-11-04): el mapa del GM lo arrastra
+    if(_num(ef.trae) > 0) return {nombre: 'Gancho', trae: Math.round(_num(ef.trae)), ...(_num(ef.deseq) > 0 ? {deseq: Math.round(_num(ef.deseq))} : {})};   // 🪝 Arrastrar (2026-11-04): el mapa del GM lo arrastra
     const n = String(ef.nombre || '').trim().toLowerCase();
     const st = Math.max(0, Math.round(_num(ef.stacks)));
     const tu = Math.max(0, Math.round(_num(ef.turnos)));   // turnos puestos en el efecto del arma (ej. Sangrado 2 turnos); 0 = los del estado
@@ -1627,7 +1627,8 @@ const Duelo = (() => {
       if(_num(e.empuja) > 0) o.empuja = Math.min(6, Math.round(_num(e.empuja)));   // lo empuja N casillas (2026-10-08)
       if(_num(e.veces) > 1) o.veces = Math.min(5, Math.round(_num(e.veces)));   // 🫳 el Bolsillo ajeno de nivel 2 (P466): roba N unidades
       if(_num(e.oroX) > 1) o.oroX = Math.min(5, Math.round(_num(e.oroX)));   // 💰 y el oro por N
-      if(_num(e.trae) > 0) o.trae = Math.min(6, Math.round(_num(e.trae)));   // 🪝 el gancho de Arrastrar (2026-11-04): entra siempre y lo aplica solo la pantalla del GM, sin botón
+      if(_num(e.trae) > 0) o.trae = Math.min(6, Math.round(_num(e.trae)));
+      if(_num(e.deseq) > 0) o.deseq = Math.min(6, Math.round(_num(e.deseq)));   // 🫨 el Desequilibrado de Arrastrar de nivel 2 (−3; P467)   // 🪝 el gancho de Arrastrar (2026-11-04): entra siempre y lo aplica solo la pantalla del GM, sin botón
       if(e.clava) o.clava = {turnos: Math.min(6, Math.max(1, Math.round(_num(e.clava.turnos)) || 3))};   // 📌 Clavar a la pared (2026-10-26)
       if(e.seguroCritico && caras > 1) o.seguroCritico = true;
       if(porTiradaDe(e)) o.porTirada = porTiradaDe(e);   // 💨 (2026-11-09)
@@ -4241,7 +4242,7 @@ const Duelo = (() => {
         const vida = dn.hpAntes !== undefined && dn.hpAntes !== null && dn.hpDespues !== undefined && dn.hpDespues !== null
           ? conCuenta ? `<div class="duelo-mini">${_esc(d.defensor.nombre)}: vida <b>${vidaAntesDn(dn)}</b> → <b>${vidaFinDn(dn)}</b></div>`
           : `<div class="duelo-mini">${_esc(d.defensor.nombre)}: vida <b>${vidaAntesDn(dn)}</b> → <b>${vidaFinDn(dn)}</b>${_num(dn.absorbido) - _num(dn.vidaAbs) > 0 ? ` · el escudo absorbió ${_fmt(_num(dn.absorbido) - _num(dn.vidaAbs))}` : ''}${_num(dn.mitiMiti) > 0 ? ` · 🛡 ${_esc(dn.mitiMitiNombre || 'su protector')} se llevó ${_fmt(dn.mitiMiti)} (${_esc(dn.mitiMitiTxt || 'Miti-Miti')})` : ''}</div>` : '';
-        const esp = dn.espinas ? `<div class="duelo-mini" style="color:#8fe3a9">🌵 Espinas: ${_esc(dn.espinas.quien || d.atacante.nombre)} recibe <b>${_fmt(dn.espinas.monto)}</b> de daño devuelto (1/4 del daño del golpe, directo a la vida)${dn.espinas.manual ? ' — <b>aplicalo a mano</b>' + (dn.espinas.motivo ? ' (' + _esc(dn.espinas.motivo) + ')' : '') : (dn.espinas.hpAntes !== undefined && dn.espinas.hpAntes !== null ? ` · ${_fmt(dn.espinas.hpAntes)} → ${_fmt(dn.espinas.hpDespues)} HP` : '')}</div>` : '';
+        const esp = dn.espinas ? `<div class="duelo-mini" style="color:#8fe3a9">🌵 Espinas: ${_esc(dn.espinas.quien || d.atacante.nombre)} recibe <b>${_fmt(dn.espinas.monto)}</b> de daño devuelto (${dn.espinas.frac === 2 ? 'la mitad' : '1/4'} del daño del golpe, directo a la vida)${dn.espinas.manual ? ' — <b>aplicalo a mano</b>' + (dn.espinas.motivo ? ' (' + _esc(dn.espinas.motivo) + ')' : '') : (dn.espinas.hpAntes !== undefined && dn.espinas.hpAntes !== null ? ` · ${_fmt(dn.espinas.hpAntes)} → ${_fmt(dn.espinas.hpDespues)} HP` : '')}</div>` : '';
         const ej = dn.espejo ? `<div class="duelo-mini" style="color:#c9b8ff">🪞 Espejo: ${_esc(dn.espejo.quien || d.atacante.nombre)} recibe <b>${_fmt(dn.espejo.monto)}</b> de daño devuelto (1/4 del daño especial, directo a la vida)${dn.espejo.manual ? ' — <b>aplicalo a mano</b>' + (dn.espejo.motivo ? ' (' + _esc(dn.espejo.motivo) + ')' : '') : (dn.espejo.hpAntes !== undefined && dn.espejo.hpAntes !== null ? ` · ${_fmt(dn.espejo.hpAntes)} → ${_fmt(dn.espejo.hpDespues)} HP` : '')}</div>` : '';
         const ls = dn.luzSanadora ? `<div class="duelo-mini" style="color:#8fe3a9">☀ Luz sanadora (${_fmt(dn.luzSanadora.pct)} %): ${_esc(dn.luzSanadora.quien || d.atacante.nombre)} se cura <b>${_fmt(dn.luzSanadora.monto)}</b>${dn.luzSanadora.manual ? ' — <b>aplicalo a mano</b>' + (dn.luzSanadora.motivo ? ' (' + _esc(dn.luzSanadora.motivo) + ')' : '') : (dn.luzSanadora.hpAntes !== undefined && dn.luzSanadora.hpAntes !== null ? ` · ${_fmt(dn.luzSanadora.hpAntes)} → ${_fmt(dn.luzSanadora.hpDespues)} HP` : '')}</div>` : '';
         const dr = dn.drena ? `<div class="duelo-mini" style="color:#8fe3a9">🩸 Drena: ${_esc(dn.drena.quien || d.atacante.nombre)} se cura <b>${_fmt(dn.drena.monto)}</b>${dn.drena.manual ? ' — <b>aplicalo a mano</b>' + (dn.drena.motivo ? ' (' + _esc(dn.drena.motivo) + ')' : '') : `${dn.drena.hpAntes !== undefined && dn.drena.hpAntes !== null ? ` · ${_fmt(dn.drena.hpAntes)} → ${_fmt(dn.drena.hpDespues)} HP` : ''}${_num(dn.drena.excedente) ? ` · Vida extra ${_fmt(dn.drena.excedente)}` : ''}${dn.drena.nota ? ' · ' + _esc(dn.drena.nota) : ''}`}</div>` : '';

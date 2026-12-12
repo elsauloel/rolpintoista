@@ -4818,7 +4818,7 @@ Programado: `nv2` en `comun/skills-clase.js`; el Dash atraviesa hasta 2 (`dashMa
 (`veces`, vtt-hexgrid/js/47, con un cartel «¡Robaste!» por cosa y una sola huida); el dodge roll del Tronco de 3 (`flash.dodgeN`); `ajustarPreset`
 acepta `sprint`, `cargas` y `golpe`; la Bomba manda `estado` al mapa (js/57). Prueba: «⬆ Nivel 2 del Asalto» en comun/pruebas.html.
 
-## P467 · Nivel 2 del Tanque (2026-12-12, P463) — ⏳ esperando al dueño
+## P467 · Nivel 2 del Tanque (2026-12-12, P463) — ✅ decidida y programada (2026-12-12)
 Temple se retiró (dueño, 2026-12-12: se superponía con Piel resistente). Propuesta de Claude para las 12 que quedan
 (una mejora que se note en cada una; costo ajustado donde hace falta):
 1. **Blindaje**: absorbe 14 en vez de 8. 2 SP (4 en turno ajeno), sin No2.
@@ -4833,4 +4833,14 @@ Temple se retiró (dueño, 2026-12-12: se superponía con Piel resistente). Prop
 10. **Taunt**: +2 a tu tirada y Provocado 3 turnos. Mismo costo: 1 SP y 1 No2.
 11. **Miti-Miti**: hasta 2 protegidos a la vez. Mismo costo: 2 SP y 1 No2.
 12. **Aguante**: +3 a la Defensa y a la Defensa especial, y hasta nivel + 2 dados en la revancha. Mismo costo: 1 SP y 1 No2.
+**✅ Respuesta del dueño (2026-12-12)**: todo tal cual, salvo:
+- **Aura de espinas**: en nivel 2 cuesta **2 SP** (y 1 No2).
+- **Sonic Boom, desde el nivel 1**: Fuerza contra la **Res.CC** (no Constitución); el que pierde pierde **1 No2 + 1 por cada 2 de diferencia**.
+  Nivel 2: lo propuesto (Fuerza +2; 2 No2 + 1 por cada 2 de diferencia) y **1 SP más: 3 SP** (6 en turno ajeno).
+- **Takle** nivel 2: **4 SP** (8 en turno ajeno). **Arrastrar** nivel 2: **3 SP**.
+- **Taunt**: en nivel 1 tira **PdG.Esp + su nivel** (ya era así en el juego); nivel 2 como se propuso, a **2 SP**.
+- **Shockwave**: se defiende con **Res.CC** (como ya estaba).
+Programado: `nv2` en las 12; `devuelveMitad` (Espinas a la mitad: `Combatiente.fraccionDevuelta`, vtt-hexgrid/js/13); `deseq` (el −N del
+Desequilibrado, vtt-hexgrid/js/78); `protegeMax` (Miti-Miti de a 2: `Combatiente.agregarEstado`); `aguanteMas` (el tope del Aguante, js/56).
+Prueba: «⬆ Nivel 2 del Tanque» en comun/pruebas.html. En el mapa: Sonic Boom de nivel 1 y 2 y Arrastrar de nivel 2 (ver docs/pruebas-en-el-mapa.md).
 

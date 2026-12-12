@@ -1299,7 +1299,7 @@ const FichaAcciones = (() => {
     draft.activo = true;
     if(!draft.polaridad) draft.polaridad = 'debuff';
     if(spec.soltar && Combatiente.soltarNorm(spec.soltar)) draft.soltar = Combatiente.soltarNorm(spec.soltar);   // cómo se suelta (trampas de Atrapar)
-    if(spec.protege){ draft.protege = spec.protege; draft.protegeNombre = spec.protegeNombre || ''; }   // Miti-Miti (Tanque, 2026-10-11): a quién protege
+    if(spec.protege){ draft.protege = spec.protege; draft.protegeNombre = spec.protegeNombre || ''; if(Math.round(Number(spec.protegeMax)) > 1) draft.protegeMax = Math.round(Number(spec.protegeMax)); }   // (2 a la vez: el Miti-Miti de nivel 2, P467)   // Miti-Miti (Tanque, 2026-10-11): a quién protege
     if(spec.permanente === true) draft.permanente = true;   // «no vence» (Marcar, 2026-10-12)
     if(spec.permanente === true && spec.hasta) draft.hasta = String(spec.hasta).slice(0, 80);   // ⏳ lo que se muestra en vez de «no vence» (Combatiente.hastaTxt, 2026-11-20)
     if(spec.marca){ draft.marca = spec.marca; draft.marcaNombre = spec.marcaNombre || ''; }   // Marcar (Shooter, 2026-10-12): a quién marcó

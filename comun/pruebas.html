@@ -53,7 +53,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=sacadito1"></script>
+<script src="combatiente.js?v=20261212nv2"></script>
 <script src="creep-calculo.js?v=apuresp1"></script>
 <script src="creep-botonera.js?v=piezas1211"></script>
 <script src="creep-acciones.js?v=apuresp1"></script>
@@ -76,7 +76,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=fren2"></script>
-<script src="ficha-guardado.js?v=sinno2_1211"></script>
+<script src="ficha-guardado.js?v=20261212nv2"></script>
 <script src="ficha-botonera.js"></script>
 <script src="ficha-resumen.js?v=flashfam1"></script>
 <script src="ficha-sesion.js"></script>
@@ -117,11 +117,11 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="mesa-nuevas.js?v=20261126c128"></script>
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
-<script src="ficha-duelo.js?v=20261209buenos"></script>
+<script src="ficha-duelo.js?v=20261212nv2"></script>
 <script src="duelo.js?v=ciem1211"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
-<script src="ficha-lupa.js?v=20261130clase5"></script>
+<script src="ficha-lupa.js?v=20261212nv2"></script>
 <script src="ficha-editor.js?v=20261205dado"></script>
 <script src="capas.js"></script>
 <script src="creep-lupa.js?v=20261204humanos"></script>
@@ -132,7 +132,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261210gusano"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261210hongo"></script>
-<script src="skills-clase.js?v=sacadito1"></script>
+<script src="skills-clase.js?v=20261212nv2"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -978,6 +978,32 @@ prueba('Empower (Support, 2026-10-12): 2 SP (4 en turno ajeno, turnoAjenoSp) (4 
   igual([hab.costo, hab.nitrosCosto, hab.turnoAjenoSp, hab.empower, ej.objetivo, ej.conmigo, ej.contra.length, (ej.efectos || []).map(e => e.nombre), /Sin auditar/.test(hab.detalle), /Empower \[2\]/.test(hab.original),
     sin, FichaResumen.resumen(S).empower, ts && ts.campo, ts && ts.empowers],
     ['2', 0, '4', 3, 'aliado', true, 0, ['Empower'], false, true, false, true, 'pdg', 2]);
+});
+prueba('⬆ Nivel 2 de las habilidades del Warrior (P463, 2026-12-12): subir copia la versión de nivel 2, cobra su Job, sigue a su clase y se puede bajar', () => {
+  const presets = estadosPresetFicha();
+  const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
+  S.meta.claseId = 'warrior';
+  const copia = id => ({...structuredClone(FichaGuardado.baseDeClase(id).copia), id: 'x-' + id, job: true, jobCosto: 1, habClaseId: id, habClase: 'Warrior'});
+  const ids = ['warrior-arte-de-la-guerra', 'warrior-amplificar-dano', 'warrior-sacadito', 'warrior-canon-vasco', 'warrior-carga', 'warrior-estoicismo', 'warrior-remolino', 'warrior-contraataque', 'warrior-desarmar', 'warrior-golpe-brutal'];
+  const todas = ids.every(id => FichaGuardado.tieneNivel2(copia(id)));
+  const sac1 = copia('warrior-sacadito'); sac1.imagen = 'mia';
+  const job1 = FichaLupa.jobCostoDe(sac1, S.meta);
+  const sac2 = FichaGuardado.habEnNivel(sac1, 2, 1);
+  S.habilidades = [sac2];
+  const migradas = FichaGuardado.migrarHabsDeClase(S);   // ya está al día en nivel 2: no la toca
+  const est = FichaAcciones.estadoDeSpec(sac2.duelo.efectos[0].spec, presets);
+  const N = id => FichaGuardado.habEnNivel(copia(id), 2, 1);
+  const arte = N('warrior-arte-de-la-guerra'), gb = N('warrior-golpe-brutal'), rem = N('warrior-remolino'), carga = N('warrior-carga'), esto = N('warrior-estoicismo');
+  const estoEst = FichaAcciones.estadoDeSpec(esto.duelo.efectos[0].spec, presets);
+  const vuelta = FichaGuardado.habEnNivel(sac2, 1);
+  igual([todas, FichaGuardado.tieneNivel2({nombre: 'propia'}), job1, sac2.nivel, sac2.costo, sac2.imagen, FichaLupa.jobCostoDe(sac2, S.meta), migradas.length, S.habilidades[0].nivel, est.sacadito, /15 No2/.test(est.detalle),
+    arte.duelo.flash.en.includes('eva'), arte.duelo.flash.bono, arte.costo, [gb.duelo.arma.critBono, gb.duelo.arma.critpotBono, gb.duelo.arma.fijo], [rem.duelo.arma.dados, rem.duelo.barrido, rem.costo],
+    carga.duelo.efectos.map(e => e.nombre), carga.duelo.modo, carga.xMax, [estoEst.estoico, esto.costo, esto.turnoAjenoSp], N('warrior-contraataque').contraFijo, N('warrior-desarmar').costo, N('warrior-amplificar-dano').xMax,
+    vuelta.nivel, vuelta.costo, vuelta.jobNivel2, vuelta.imagen, FichaLupa.jobCostoDe(vuelta, S.meta)],
+    [true, false, 1, 2, '6', 'mia', 2, 0, 2, 15, true,
+    true, 3, '3', [1, 4, 3], [1, true, '4'],
+    ['Empujón', 'Sentado'], 'arma', 'agl', [3, '3', '6'], 2, '2', 4,
+    undefined, '4', undefined, 'mia', 1]);
 });
 prueba('🔥 Sacadito (Warrior, 2026-12-12, P464): 4 SP, una vez por turno; 10 No2 solo para atacar con la misma arma; lo que sobra se va al terminar el turno; y los topes de X', () => {
   const W = CLASES_SKILLS.find(k => k.id === 'warrior').habilidades, hab = W.find(h => h.id === 'warrior-sacadito');

@@ -4752,6 +4752,11 @@ Hoy una habilidad de jugador no tiene nivel (solo la Raíz Tentacular del Summon
 - ✅ **Dueño, 2026-12-12**: «me parece bárbaro el método, pero lo primero que hay que hacer es agarrar una clase, fijarse si están auditadas,
   auditar las que falten y recién ahí avanzar con este procedimiento». Orden por clase: 1) auditar las que falten; 2) el nivel 2 de toda la clase.
 
+- ✅ **Programado (2026-12-12)**: cada habilidad de clase trae `nv2` (solo lo que cambia) en `comun/skills-clase.js`. En la ficha, «⬆ Nivel 2» (cuesta lo
+  mismo que comprarla, avisa si el personaje es de nivel menor a 3 o si queda debiendo Job) y «⬇ Nv 1» (devuelve ese Job). La copia de nivel 2 sigue a su
+  clase igual que la de nivel 1 (`FichaGuardado.habEnNivel`, `migrarHabsDeClase`); el Job de la subida queda en `jobNivel2` (`FichaLupa.jobCostoDe`).
+  Primera clase con nivel 2: el Warrior (P464).
+
 ## P464 · Auditoría del Warrior antes de su nivel 2 (2026-12-12, P463) — ✅ decidida y programada
 Auditadas 9 de 10. Falta **Sacadito** (en pausa desde el borrador: «SP 3. Recibe 10 Nitros que puede usar en ataques consecutivos iguales»). Propuesta:
 - **A, fiel al original**: 3 SP, 10 No2 extra solo para atacar con la misma arma este turno; lo que sobra se pierde al terminar el turno.
@@ -4763,3 +4768,8 @@ Sueltas del Warrior: Arte de la guerra ¿una vez por turno o sin límite? (P437 
   misma tirada) · Carga: X hasta tu Agilidad · Amplificar daño: X de 1 a 3, automático. **Programado**: Sacadito (`warrior-sacadito`, estado
   «Sacadito» con la bolsa de 10 No2, `Combatiente.sacaditoCubre/Gastar/Devolver`, `FichaCombate.costoAtaque`); `xMax` acepta un número o un atributo
   («agl»: `FichaAcciones.xMaxDe/xMaxTxt`). Probado en el mapa: tres ataques con el mismo cuchillo pagados de la bolsa (2, 4 y 4), el cuarto a 4 No2.
+- ✅ **Nivel 2 del Warrior (dueño, 2026-12-12)**, programado: Arte de la guerra +3 y también en la Evasión, 3 SP · Amplificar daño X de 1 a 4 ·
+  Sacadito 15 No2, 6 SP · Cañón Vasco la onda deja Sentados (a mano), 3 + X SP · Carga: si pega, lo empuja 1 casilla (con daño de colisión si choca) y
+  queda Sentado · Estoicismo +3 a la Defensa por enemigo pegado, 3 SP (6 en turno ajeno) · Remolino +1 dado de daño del arma en cada golpe, 4 SP ·
+  Contraataque +2 al daño · Desarmar 2 SP (4 en turno ajeno) · Golpe brutal Crítico potente +4 y +3 al daño (sigue −2 a la Evasión). Probado en el mapa:
+  la Carga de nivel 2 empujó al rival 1 casilla y lo dejó Sentado.

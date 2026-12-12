@@ -327,6 +327,7 @@ const FichaGuardado = (() => {
   // subida de la biblioteca (`bibOrigen`) sigue con su 🔔 de versión nueva.
   const HAB_PROPIOS = new Set(['id', 'job', 'jobCosto', 'jobCompra', 'origen', 'imagen', 'habClaseId', 'habClase', 'bibOrigen', 'bibIgnorada', 'claseHuella',
     'para', 'cdActual', 'cdRestante', 'cargaActual', 'usadaEsteTurno', 'unaVezUsada', 'activo',
+    'nivel', 'jobNivel2',   // ⬆ el nivel de la habilidad y lo que costó subirla (P463, 2026-12-12)
     'automatizada']);   // (`automatizada` ya no decide nada —lo hace `modo`— y muchas copias no lo traen: no cuenta como diferencia)
   // La habilidad de clase como queda en una copia (lo mismo que suma «+ Habilidad → De clase»).
   function habDeClaseComoCopia(base){
@@ -350,19 +351,45 @@ const FichaGuardado = (() => {
       basesDeClase = new Map();
       const pools = [...(typeof CLASES_SKILLS !== 'undefined' ? CLASES_SKILLS.flatMap(c => c.habilidades || []) : []),
         ...(typeof SKILLS_CUSTOM !== 'undefined' ? SKILLS_CUSTOM : [])];
-      pools.forEach(b => { if(b && b.id && !basesDeClase.has(b.id)) basesDeClase.set(b.id, {copia: habDeClaseComoCopia(b), huella: null}); });
+      pools.forEach(b => {
+        if(!b || !b.id || basesDeClase.has(b.id)) return;
+        const copia = habDeClaseComoCopia(b);
+        basesDeClase.set(b.id, {copia, huella: null, copia2: conNivel2(copia), huella2: null});
+      });
     }
     const b = basesDeClase.get(id);
-    if(b && b.huella === null) b.huella = huellaHab(b.copia);
+    if(b && b.huella === null){ b.huella = huellaHab(b.copia); if(b.copia2) b.huella2 = huellaHab(b.copia2); }
     return b || null;
+  }
+  /* ⬆ Nivel 2 de una habilidad de clase (P463, dueño 2026-12-12). La de clase trae `nv2`: solo lo que cambia (detalle, costo, xMax, duelo…; los
+     objetos se mezclan, las listas y los números se reemplazan). La copia de nivel 2 = la de nivel 1 con eso encima; guarda `nivel: 2` y lo que costó
+     subirla (`jobNivel2`, lo que cuesta comprarla, congelado). Sigue a su clase igual que la de nivel 1 (migrarHabsDeClase), con su propia huella. */
+  function conNivel2(copia){
+    if(!copia || !copia.nv2 || typeof copia.nv2 !== 'object') return null;
+    const {nv2, ...resto} = copia;
+    return {...mergeDeep(resto, nv2), nv2: structuredClone(nv2)};
+  }
+  const tieneNivel2 = h => !!(h && h.habClaseId && !h.bibOrigen && (baseDeClase(h.habClaseId) || {}).copia2);
+  // La copia de la habilidad `h` del personaje en el nivel `n` (1 o 2), con lo propio conservado. null si no se puede (sin nivel 2, o no es de clase).
+  function habEnNivel(h, n, jobNivel2){
+    const b = h && h.habClaseId && !h.bibOrigen ? baseDeClase(h.habClaseId) : null;
+    if(!b || !b.copia2) return null;
+    const dos = n >= 2, nueva = structuredClone(dos ? b.copia2 : b.copia);
+    Object.keys(h).forEach(k => { if(HAB_PROPIOS.has(k)) nueva[k] = h[k]; });
+    nueva.claseHuella = dos ? b.huella2 : b.huella;
+    if(dos){ nueva.nivel = 2; nueva.jobNivel2 = Math.max(0, Math.round(Number(jobNivel2 ?? h.jobNivel2) || 0)); }
+    else { delete nueva.nivel; delete nueva.jobNivel2; }
+    return nueva;
   }
   // Devuelve los nombres de las que se pusieron al día.
   function migrarHabsDeClase(S){
     const cambiadas = [];
     (S.habilidades || []).forEach((h, i) => {
       if(!h || !h.habClaseId || h.bibOrigen || String(h.habClaseId).startsWith('bib-')) return;
-      const b = baseDeClase(h.habClaseId);
-      if(!b) return;
+      const b0 = baseDeClase(h.habClaseId);
+      if(!b0) return;
+      const dos = Number(h.nivel) >= 2 && b0.copia2;                           // ⬆ una de nivel 2 sigue a la versión de nivel 2 de su clase
+      const b = dos ? {copia: b0.copia2, huella: b0.huella2} : b0;
       if(h.claseHuella === b.huella) return;                                   // ya está al día
       const propia = huellaHab(h);
       if(h.claseHuella && propia !== h.claseHuella) return;                    // editada a mano desde la última vez: se respeta
@@ -533,7 +560,7 @@ const FichaGuardado = (() => {
   return {vidaEstadosIniciar, ESCALA_TIPOS, DEFAULT, CATALOGO_IDS, PARTES, CLAVES_CON_PARTE,
     migrarModsIt2, migrarObjIt2, migrarEstadoIt2, migrarObjEspecial, migrarEstadoEspecial,
     correrTiposTexto, migrarObjTipos, migrarEstadoTipos, mergeDeep,
-    normalizar, completar, migrarDurabilidad, migrarHabsDeClase, huellaHab, baseDeClase,
+    normalizar, completar, migrarDurabilidad, migrarHabsDeClase, huellaHab, baseDeClase, conNivel2, tieneNivel2, habEnNivel,
     serializar, imagenesInvocaciones, ponerImagenesInvocaciones, partes, leerParte, armarDatos, aplicarParte,
     leer, cargar};
 })();

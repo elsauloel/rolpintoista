@@ -2435,6 +2435,9 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     if(n(s.stacks) && (base.esSangrado || base.esQuemadura)) base.stacks = n(s.stacks);   // un arma que deja Sangrado con más stacks (2026-10-03)
     if(n(s.stacks) && (base.esEscarcha || base.armaduraRota)) base.stacks = Math.max(1, Math.round(n(s.stacks)));   // la Carga Elemental (Escarcha ×N, Armadura rota ×N) y la Armadura rota doble de un arma en un creep (2026-10-13)
     if(n(s.escudoMagico)) base.escudoMagico = n(s.escudoMagico);
+    // ⬆ El número de la habilidad en nivel 2 (P463, 2026-12-12): el Sacadito con 15 No2, el Estoicismo con +3 por enemigo.
+    if(n(s.sacadito) > 0 && base.sacadito !== undefined) base.sacadito = Math.round(n(s.sacadito));
+    if(n(s.estoico) > 0 && base.estoico !== undefined) base.estoico = Math.round(n(s.estoico));
     if(n(s.stacks) && base.repetir) base.stacks = Math.max(1, Math.min(3, n(s.stacks)));   // Repitiendo (2026-10-13): cuántos disparos encadena
     if(s.detalle) base.detalle = s.detalle;
     // 🎲 El dado del Arma elemental (2026-12-05): el golpe del estado y su descripción con el dado de la habilidad.

@@ -67,7 +67,7 @@ cuesta 1 por defecto (`jobBudget`, 3 puntos + 3 por nivel).
 - Sin mecánica hoy: Lento, Acumulable, crítico mejorado, true damage,
   holy, dodge roll, cooldown del arma, Percepción, stacks de veneno.
 
-## Warrior ✅ (auditado entero, 2026-12-12: falta su nivel 2)
+## Warrior ✅ (auditado entero, 2026-12-12; nivel 2 decidido y programado, P464 — el detalle de cada una, en `nv2` de comun/skills-clase.js)
 
 1. ✅ **Arte de la guerra** — **Flash (a confirmar).** **SP:** 2. +2 a una
    sola tirada de PdG, Parry, Bloqueo o Daño. No se puede usar más de una

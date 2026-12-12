@@ -103,6 +103,8 @@ const FichaDuelo = (() => {
         if(m.dadoExtra) formula += ` + ${m.dadoExtra}`;
         if(num(m.fijo)) formula += ` ${num(m.fijo) > 0 ? '+' : '−'} ${fmt(Math.abs(num(m.fijo)))}`.replace('−', '-');
       }
+      // ⚔ El Contraataque en nivel 2 (P463, 2026-12-12): +2 al daño del contraataque (`contraFijo` de la habilidad).
+      if(d.ataque.tipo === 'contra' && d.ataque.contraHab){ const ch = (getS().habilidades || []).find(h => h && h.contraEsquiva); if(ch && num(ch.contraFijo)) formula += ` + ${fmt(num(ch.contraFijo))}`; }
       const cg = Combatiente.cargaDeDuelo(getS().efectos, d.id);   // lo que suma un arma envenenada / un óleo en este golpe
       if(cg && cg.dados > 0) formula += ` + ${cg.dados}d${arma ? FichaCombate.tipoAtaque(arma) : 4}`;   // ✨ Arma bendecida (2026-10-24); sin arma, d4
       if(cg && cg.fijo) formula += ` + ${cg.fijo}`;

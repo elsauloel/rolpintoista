@@ -391,6 +391,8 @@ document.addEventListener('click', async e => {
     return;
   }
   if(b.dataset.subirhab){ const it = S.habilidades.find(x => x.id === b.dataset.subirhab); if(it) subirHabilidad(it); return; }
+  if(b.dataset.nivel2hab){ const it = S.habilidades.find(x => x.id === b.dataset.nivel2hab); if(it) subirNivelHab(it); return; }   // ⬆ (P463)
+  if(b.dataset.nivel1hab){ const it = S.habilidades.find(x => x.id === b.dataset.nivel1hab); if(it) bajarNivelHab(it); return; }
   if(b.dataset.versionhab){ const it = S.habilidades.find(x => x.id === b.dataset.versionhab); if(it) abrirVersionNuevaHab(it); return; }
   if(b.dataset.duelohab){   // 🎯 cómo se juega la habilidad en el duelo (comun/asistente-duelo-hab.js)
     const it = S.habilidades.find(x => x.id === b.dataset.duelohab);

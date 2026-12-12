@@ -101,6 +101,37 @@ function abrirVersionNuevaHab(it){
     alActualizar: () => { actualizarHabDesdeBib(it, e); toast(`${it.nombre} actualizada a la versión ${fmt(e.version || 1)}`); renderList('habilidades'); refresh(); },
     alDejar: () => { it.bibIgnorada = e.id + ':' + (e.version || 1); renderList('habilidades'); refresh(); }});
 }
+/* ⬆ Nivel 2 de una habilidad de clase (P463, dueño 2026-12-12): cuesta lo mismo que comprarla (1 de Job si es de tu clase o desbloqueada, 2 si es
+   de otra). No hay requisito que bloquee: de referencia, desde el nivel 3 del personaje (avisa, no prohíbe). La copia toma la versión de nivel 2 de su
+   clase (FichaGuardado.habEnNivel). Volver a nivel 1 devuelve el Job que costó subirla (salida a mano). */
+const puedeNivel2 = h => typeof FichaGuardado !== 'undefined' && FichaGuardado.tieneNivel2 && FichaGuardado.tieneNivel2(h);
+async function subirNivelHab(it){
+  if(!it || !puedeNivel2(it)) return;
+  const costo = typeof ClasesPj !== 'undefined' ? ClasesPj.jobHab(S.meta, it).costo : 1;
+  const nueva = FichaGuardado.habEnNivel(it, 2, costo);
+  if(!nueva) return;
+  const resto = jobBudget().resto - costo;
+  const avisos = [num(S.meta.nivel) < 3 ? `De referencia, el nivel 2 de una habilidad es desde el nivel 3 del personaje (estás en el ${fmt(num(S.meta.nivel) || 1)}).` : '',
+    resto < 0 ? `Te faltan ${fmt(-resto)} de Job: quedarías debiendo.` : ''].filter(Boolean);
+  const txt = `Nivel 1: ${it.detalle || ''}\n\nNivel 2: ${nueva.detalle || ''}\n\nCuesta ${fmt(costo)} de Job (te quedarían ${fmt(resto)}).` + (avisos.length ? '\n\n⚠ ' + avisos.join('\n⚠ ') : '');
+  if(!(await Confirmar.preguntar(txt, {titulo: `Subir ${it.nombre} a nivel 2`, icono: '⬆', si: `Subir (${fmt(costo)} de Job)`}))) return;
+  const i = S.habilidades.indexOf(it);
+  if(i < 0) return;
+  S.habilidades[i] = nueva;
+  renderList('habilidades'); refresh();
+  toast(`⬆ ${it.nombre} subió a nivel 2 (${fmt(costo)} de Job)`);
+}
+async function bajarNivelHab(it){
+  if(!it || num(it.nivel) < 2) return;
+  const nueva = FichaGuardado.habEnNivel(it, 1);
+  if(!nueva) return;
+  if(!(await Confirmar.preguntar(`${it.nombre} vuelve a nivel 1 y se te devuelven los ${fmt(num(it.jobNivel2))} de Job que costó subirla.`, {titulo: 'Volver a nivel 1', icono: '⬇', si: 'Volver a nivel 1'}))) return;
+  const i = S.habilidades.indexOf(it);
+  if(i < 0) return;
+  S.habilidades[i] = nueva;
+  renderList('habilidades'); refresh();
+  toast(`⬇ ${it.nombre} volvió a nivel 1`);
+}
 // '_custom' es un id de pseudo-clase (no está en CLASES_SKILLS) para el pool SKILLS_CUSTOM (2026-09-29, pedido del
 // dueño): mismo menú y mismo mecanismo de "Agregar" que una clase real, pero cuesta 2 de Job (HAB_JOB_CUSTOM, lo
 // mismo que armar una habilidad custom de cero) en vez de 1 — es una skill sin auditar del todo por la mesa, no

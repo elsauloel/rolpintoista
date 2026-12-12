@@ -315,9 +315,11 @@ const FichaLupa = (() => {
   const jobCostoUno = x => (!x || x.job === false) ? 0 : (x.jobCosto === undefined || x.jobCosto === null || x.jobCosto === "" ? 1 : Math.max(0, num(x.jobCosto)));
   const jobCostoCopia = (x, n) => (!x || x.job === false) ? 0 : jobCostoUno(x) + Math.max(0, Math.round(num(n)) - 1);
   // `meta` (el del personaje): una habilidad de una clase cuesta según la clase del personaje (comun/clases-personaje.js, 2026-11-30).
+  // ⬆ Una habilidad en nivel 2 suma lo que costó subirla (`jobNivel2`, P463: lo mismo que comprarla, congelado al subir).
+  const jobNivel2De = x => (x && num(x.nivel) >= 2) ? Math.max(0, num(x.jobNivel2)) : 0;
   function jobCostoDe(x, meta){
-    if(!x || x.job === false) return 0;
-    if(meta && typeof ClasesPj !== 'undefined' && !x.compras && ClasesPj.claseDeHab(x)) return ClasesPj.jobHab(meta, x).costo;
+    if(!x || x.job === false) return jobNivel2De(x);
+    if(meta && typeof ClasesPj !== 'undefined' && !x.compras && ClasesPj.claseDeHab(x)) return ClasesPj.jobHab(meta, x).costo + jobNivel2De(x);
     const k = FichaCalculo.pasivaCompras(x), uno = jobCostoUno(x);
     return uno * k + (k * (k - 1)) / 2;
   }
@@ -375,6 +377,7 @@ const FichaLupa = (() => {
       const costoTxt = typeof FichaBotonera !== 'undefined' && FichaBotonera.costoHabilidadTxt ? FichaBotonera.costoHabilidadTxt(S, it) : '';
       if(costoTxt || it.costo) L.push(linea('Costo', costoTxt || (/sp/i.test(String(it.costo)) ? it.costo : `${it.costo} SP`)));
       if(it.job !== false) L.push(linea('Job', conClases ? ClasesPj.jobHabTxt(S.meta, it).texto : `${fmt(jobCostoDe(it, S.meta))} punto${jobCostoDe(it, S.meta) === 1 ? '' : 's'}`));
+      if(num(it.nivel) >= 2) L.push(linea('Nivel', `2 (subirla costó ${fmt(jobNivel2De(it))} de Job más)`));
     }
 
     if(key === 'pasivas'){

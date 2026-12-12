@@ -4167,3 +4167,5 @@ Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en
 - ⬜ **💧 Apurar con SP, ajuste (2026-12-11, P456)**: con orden de turnos, al empezar el turno de un creep con dos habilidades en espera, el cartel
   «▶ Empieza el turno de…» deja apurar una y después la otra (−1 cada una, se van del cartel al usarlas) y cierra con «Listo»; el SP baja el doble
   de cada una y al turno siguiente se recarga. Y una varita de un creep en modo cooldown: cobra su SP y se puede volver a usar sin espera.
+
+- ⬆ Nivel 2 de habilidades (2026-12-12, P463): ver en la ficha el botón «⬆ Nivel 2», la ventana con el antes y el después, el Job descontado y «⬇ Nv 1». También, en una partida, el Remolino, el Golpe brutal, el Sacadito, el Estoicismo y el Contraataque de nivel 2 (las pruebas automáticas los cubren; en el mapa solo se probó la Carga).

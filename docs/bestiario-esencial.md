@@ -144,6 +144,8 @@ Ideas que quedan anotadas por si van: la **oscuridad** de la cueva (poca vista s
 
 Cómo quedó: `bestia({linea: 'B-CUE-W1', zona: 'minas', …})` (zona «minas» = el filtro Escenario de siempre; etiquetas esencial · bestiario · minas · melee · nivel 1 · bestia). El viejo se sacó de `creeps-base.js`. El Temblor deja Sentado al que golpea (dueño, 2026-12-10: «agregaselo»).
 
+**Ajuste (dueño, 2026-12-12)**: «le bajaría uno de fuerza y le subiría uno de destreza. Es muy frustrante no poder hacer nada» → Constitución 9 · Fuerza 9 · Agilidad 4 · Destreza 7 · Especial 4. El Mordisco de roca queda aunque se superponga con la boca: siempre deja Armadura rota 1 y, la mitad de las veces, la boca suma otra (doble).
+
 **Hoy**: nivel 4. Embestida perforante (ignora 2 de Defensa, a mano). Temblor (flor de 19 casillas que sienta, a mano).
 
 **Propuesta**

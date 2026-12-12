@@ -1014,7 +1014,9 @@
   // ---- 🕳 Cuevas (docs/bestiario-esencial.md; zona «minas», el escenario de siempre) ----
   // 🪱 Gusano de roca (2026-12-10): el de las minas de nivel 4, rehecho con el criterio de ahora (dueño: «iría viendo uno a uno… reemplazando los que ya
   // están por la versión actualizada»). La vara: el W1 Hachero (sus 33 puntos; el Hacha → la boca; la cota y la cofia → la piel).
-  bestia({linea: 'B-CUE-W1', zona: 'cuevas y minas', nombre: 'Gusano de roca', rol: 'warrior', rolTxt: 'melee', nivel: 1, atrib: [9, 10, 4, 6, 4],   // Con Fue Agi Des Esp
+  // (dueño, 2026-12-12: «le bajaría uno de fuerza y le subiría uno de destreza. Es muy frustrante no poder hacer nada»; el Mordisco queda: con la boca,
+  // 50 % de que la Armadura rota sea doble)
+  bestia({linea: 'B-CUE-W1', zona: 'cuevas y minas', nombre: 'Gusano de roca', rol: 'warrior', rolTxt: 'melee', nivel: 1, atrib: [9, 9, 4, 7, 4],   // Con Fue Agi Des Esp
     arma: {nombre: 'Boca de piedra', tipoDado: 8, peso: 1, efectosGolpe: [{nombre: 'Rompe armadura', caras: 6, exitos: 3, dado: '', detalle: '50 % de dejar 1 stack de Armadura rota.'}],
       detalle: 'Tipo 8 · 1 dado · Rompe armadura 50 % (4–6 en d6)'},
     armadura: {nombre: 'Piel de roca', mods: [{stat: 'def', val: 5}, {stat: 'armadmg', val: 1}, {stat: 'tipo1', val: 1}, {stat: 'tipo2', val: 1}, {stat: 'eva', val: -1}],

@@ -4773,3 +4773,16 @@ Sueltas del Warrior: Arte de la guerra ¿una vez por turno o sin límite? (P437 
   queda Sentado · Estoicismo +3 a la Defensa por enemigo pegado, 3 SP (6 en turno ajeno) · Remolino +1 dado de daño del arma en cada golpe, 4 SP ·
   Contraataque +2 al daño · Desarmar 2 SP (4 en turno ajeno) · Golpe brutal Crítico potente +4 y +3 al daño (sigue −2 a la Evasión). Probado en el mapa:
   la Carga de nivel 2 empujó al rival 1 casilla y lo dejó Sentado.
+
+## P465 · Auditoría del Asalto antes de su nivel 2 (2026-12-12, P463) — ❓ abierta
+Auditadas 7 de 11 (Dash, Tajear, Envenenar arma, Degollar, Sprint, Tronco de huída, Bomba de humo; Ojo de asesino y Bolsillo ajeno son nuevas y ya
+están cerradas). Faltan:
+1. **Lisiar** (automatizada pero nunca cerrada): 2 SP y lo de un ataque; Crítico frecuente +1, Crítico potente +4; Lesión −1 PdG 2 turnos (con crítico,
+   −2). Propuesta: confirmarla tal cual y prolijar el texto.
+2. **Backstab** (sin auditar): original «+5 daño fijo, ignora 1 de Resistencia a crítico»; el pool decía «Crítico frecuente +1». Propuesta: 2 SP y lo de
+   un ataque, solo desde la espalda del rival (la cuña ciega que ya calcula el mapa, con o sin Sigilo; si no, avisa y deja seguir), +5 al daño y
+   Crítico frecuente +1; se suma al bono de siempre por la espalda.
+3. **Robar SP** (sin auditar): «gana 2 SP por cada crítico». Propuesta: 1 SP; hasta el final de tu turno, cada crítico tuyo te da 2 SP y se los saca
+   al golpeado, si tiene (sin pasar de tu máximo).
+4. **Invi** (en pausa, P197): propuesta de entonces: Sigilo mejorado por 2 turnos, que no rompe el cono de visión; solo te descubre la Percepción de
+   un rival cerca (3 casillas caminando normal, 2 caminando lento) contra tu Sigilo, una vez por turno de cada uno; atacar la rompe; 5 SP y 1 No2.

@@ -67,7 +67,7 @@ cuesta 1 por defecto (`jobBudget`, 3 puntos + 3 por nivel).
 - Sin mecánica hoy: Lento, Acumulable, crítico mejorado, true damage,
   holy, dodge roll, cooldown del arma, Percepción, stacks de veneno.
 
-## Warrior ⏳
+## Warrior ✅ (auditado entero, 2026-12-12: falta su nivel 2)
 
 1. ✅ **Arte de la guerra** — **Flash (a confirmar).** **SP:** 2. +2 a una
    sola tirada de PdG, Parry, Bloqueo o Daño. No se puede usar más de una
@@ -76,13 +76,9 @@ cuesta 1 por defecto (`jobBudget`, 3 puntos + 3 por nivel).
    dentro del mismo turno, o una sola vez por turno?
 2. ✅ **Amplificar daño** — **No2:** ataque. **SP:** X (máx. 3).
    **Espameable.** Ataque con +X dados de daño del Tipo del arma.
-3. ⏸ **Sacadito** [3] **(a definir)** — Recibe 10 Nitros que puede
-   utilizar en ataques consecutivos iguales. Acumulable con otros skills
-   con la condición de que todos los ataques sean idénticos.
-   Dudas abiertas: ¿los Nitros que sobran se pierden al terminar el turno
-   o al hacer algo que no sea atacar? ¿"Iguales" = misma arma, mismo
-   objetivo o ambas? Combinado con otra skill (ej. Amplificar daño), ¿todos
-   los ataques la llevan y el SP se paga por ataque o una vez?
+3. ✅ **Sacadito** — **SP:** 4, sin No2, una vez por turno (dueño, 2026-12-12, P464: «Sacadito A, con coste 4»). Este turno, 10 No2 de más que
+   solo pagan ataques con la misma arma (la primera con la que ataque); lo que sobra se pierde al terminar el turno. ⚙ Automatizado (estado
+   «Sacadito»). Original: «Recibe 10 Nitros que puede utilizar en ataques consecutivos iguales…».
 4. ✅ **Cañón Vasco** — **No2:** 1 (salto y onda). **SP:** 2 + X (X hasta
    Fue). Salta X casillas; si cae sobre un enemigo, lo empuja 1 casillero.
    Al caer, los enemigos adyacentes (flor de 1, no afecta aliados) reciben

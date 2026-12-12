@@ -4409,7 +4409,7 @@ ronda) se resiste con **Res.CC** contra el mismo número. Parece un error de cua
 
 ### ⬜ P437 — ⚖ Lo que estaba anotado «a definir en mesa» adentro de las descripciones (2026-12-01, Claude, al limpiar las notas de desarrollo)
 Estas dudas estaban escritas en la descripción que ven los jugadores; se sacaron de ahí (limpieza de la cola) y quedan acá:
-1. **Arte de la guerra** (Warrior): ¿se puede usar todas las veces que quieras en el turno, o una sola por turno? (hoy: no más de una vez sobre la misma tirada).
+1. ✅ **Arte de la guerra** (Warrior): sin límite por turno, no dos veces sobre la misma tirada (dueño, 2026-12-12, P464).
 2. **Invocar portal** (Mago): los costos (SP 6, No2 3) y la duración.
 3. **Temple** (Tanque), **Marca del cazador** (Support) y **Punto débil** (Debuffer): «propuesta a auditar con el grupo» — los críticos nuevos (Crítico frecuente
    baja el rango del crítico, mínimo 2; Crítico potente baja los umbrales del d20).
@@ -4752,10 +4752,14 @@ Hoy una habilidad de jugador no tiene nivel (solo la Raíz Tentacular del Summon
 - ✅ **Dueño, 2026-12-12**: «me parece bárbaro el método, pero lo primero que hay que hacer es agarrar una clase, fijarse si están auditadas,
   auditar las que falten y recién ahí avanzar con este procedimiento». Orden por clase: 1) auditar las que falten; 2) el nivel 2 de toda la clase.
 
-## P464 · Auditoría del Warrior antes de su nivel 2 (2026-12-12, P463) — abierta
+## P464 · Auditoría del Warrior antes de su nivel 2 (2026-12-12, P463) — ✅ decidida y programada
 Auditadas 9 de 10. Falta **Sacadito** (en pausa desde el borrador: «SP 3. Recibe 10 Nitros que puede usar en ataques consecutivos iguales»). Propuesta:
 - **A, fiel al original**: 3 SP, 10 No2 extra solo para atacar con la misma arma este turno; lo que sobra se pierde al terminar el turno.
 - **B, recomendada**: 4 SP; 6 No2 extra solo para ataques con la misma arma (a quien sea) este turno; lo que sobra se pierde al terminar el turno o al hacer
   otra cosa; si un ataque usa una habilidad, esa habilidad paga su SP cada vez; al turno siguiente queda **Cansado** (No2 máximos a 2/3) — se «saca» y
   después se baja.
 Sueltas del Warrior: Arte de la guerra ¿una vez por turno o sin límite? (P437 1) · Carga: ¿tope de X? (P25) · Amplificar daño: que la ficha frene X en 3 (hoy a mano).
+- ✅ **Dueño, 2026-12-12**: «Sacadito A, con coste 4. Se puede usar una vez por turno» · Arte de la guerra: sin límite por turno (no dos veces sobre la
+  misma tirada) · Carga: X hasta tu Agilidad · Amplificar daño: X de 1 a 3, automático. **Programado**: Sacadito (`warrior-sacadito`, estado
+  «Sacadito» con la bolsa de 10 No2, `Combatiente.sacaditoCubre/Gastar/Devolver`, `FichaCombate.costoAtaque`); `xMax` acepta un número o un atributo
+  («agl»: `FichaAcciones.xMaxDe/xMaxTxt`). Probado en el mapa: tres ataques con el mismo cuchillo pagados de la bolsa (2, 4 y 4), el cuarto a 4 No2.

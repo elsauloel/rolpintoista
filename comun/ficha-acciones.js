@@ -789,8 +789,20 @@ const FichaAcciones = (() => {
   function limiteCostoX(S, cual, it){
     if(cual === 'hp') return Math.max(0, Math.floor(num(FichaCalculo.calcular(S).final.esp)));   // la vida en X: como mucho tu Especial (Balas de sangre)
     const f = cual === 'sp' ? IT2().limiteXSp : IT2().limiteXNitros;
-    const base = typeof f === 'function' ? f(FichaCalculo.calcular(S)) : null, xm = it && num(it.xMax) > 0 ? num(it.xMax) : null;
+    const base = typeof f === 'function' ? f(FichaCalculo.calcular(S)) : null, xm = xMaxDe(S, it);
     return base === null ? xm : xm === null ? base : Math.min(base, xm);
+  }
+  // El tope propio de la habilidad: un número (Apuntar, Amplificar daño: 3) o un atributo («agl»: la Carga, hasta tu Agilidad, 2026-12-12). → número o null.
+  const XMAX_STAT = {con: 'Constitución', fue: 'Fuerza', agl: 'Agilidad', des: 'Destreza', esp: 'Especial'};
+  function xMaxDe(S, it){
+    const v = it && it.xMax;
+    if(XMAX_STAT[v]) return Math.max(1, Math.floor(num(FichaCalculo.calcular(S).final[v])));
+    return num(v) > 0 ? num(v) : null;
+  }
+  // El texto del tope: «X: de 1 a 3.» o «X: de 1 a 7 (tu Agilidad).»; '' sin tope propio.
+  function xMaxTxt(S, it){
+    const m = xMaxDe(S, it);
+    return m === null ? '' : `X: de 1 a ${fmt(m)}${XMAX_STAT[it.xMax] ? ` (tu ${XMAX_STAT[it.xMax]})` : ''}.`;
   }
   async function ejecutarHabilidad(S, id, armaId, forzar, ui, vSel){
     let it = S.habilidades.find(h => h.id === id);
@@ -1960,7 +1972,7 @@ const FichaAcciones = (() => {
     TRAMPA_DANO_RE, avisarZonaAlMapa, colocarTrampaDeHab, colocarZonaDeHab, invocacionDeHab, invocarConHab, aplicarOpcionInv, tarjetaDeForma, cargarCreepsBase, elegirCreepBolsa, plantillaDeCreep, tarjetaDeCreep, tarjetaDeVariante,
     durAviso, desgastarItem, rompeArmaduraAlAzar, estadoDeSpec, aplicarEstadoRecibido, noEntroTxt, dueloAplicarEfectoPropio, xDeHab, habDueloDatos,
     ataqueDeHabArma, aplicarHabSobreMiDirecto, terminarEjecucionHab,
-    habilidadTira, anunciarHabilidad, tirarPrimeraDeHab, tirarSegundaDeHab, registrarAtaqueDeHabilidad, limiteCostoX,
+    habilidadTira, anunciarHabilidad, tirarPrimeraDeHab, tirarSegundaDeHab, registrarAtaqueDeHabilidad, limiteCostoX, xMaxDe, xMaxTxt,
     ejecutarHabilidad, confirmarCostoVariable, armasEspeciales, costoEspecial, costoEspecialTxt, habDeArmaEspecial, usarArmaEspecial, ataqueEspecialMenu,
     atacarConArma, ataqueEspecialConArma, NOMBRE_ATAQUE_ESPECIAL,
     tirarValorStat, gastarUnaTirada, sobrepesoPagar, parryConArma, bloqueoConArma, fuerzaGolpeValorConArma, fuerzaGolpeConArma, elegirArmaDefensa, armaElegida, tirarDanoDeArma, pedirArmaYTirar,

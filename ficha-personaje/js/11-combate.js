@@ -250,7 +250,7 @@ const habUi = {...combateUi,
     if(hpX){ $('#f-costox-hp').value = 1; $('#f-costox-hp').max = FichaAcciones.limiteCostoX(S, 'hp', it); setTimeout(() => $('#f-costox-hp').select(), 50); }
     $('#costox-disponibles').textContent = `${fmt(num(S.nitros))} No2, ${fmt(spMaximo() - num(S.spGastado))} SP${hpX ? ` y ${fmt(num(S.hp))} de vida` : ''}`;
     const limN = limiteCostoX('nitros', it), limS = limiteCostoX('sp', it);
-    $('#costox-limite').innerHTML = hpX ? `Vida: de 1 a ${fmt(FichaAcciones.limiteCostoX(S, 'hp', it))} (tu Especial), y tiene que sobrarte vida.` : num(it.xMax) > 0 ? `X: de 1 a ${fmt(num(it.xMax))}.` : (limN === null || limS === null)
+    $('#costox-limite').innerHTML = hpX ? `Vida: de 1 a ${fmt(FichaAcciones.limiteCostoX(S, 'hp', it))} (tu Especial), y tiene que sobrarte vida.` : FichaAcciones.xMaxTxt(S, it) ? FichaAcciones.xMaxTxt(S, it) : (limN === null || limS === null)
       ? `${IT2_PENDIENTE('el tope de X todavía no está confirmado')} Tope de X sin definir: por ahora solo te frena lo que tengas.`
       : '';
     $('#scrim-costox').classList.add('open');

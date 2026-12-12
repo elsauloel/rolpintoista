@@ -124,6 +124,9 @@ const ESTADOS_PRESET = [
   // crítico contra los cinco Tipos. 2 turnos; otra vez renueva (no se apila).
   {nombre:'Endurecido', polaridad:'buff', turnos:2, mods:[{stat:'def', val:3}, {stat:'armadmg', val:3}, {stat:'tipo1', val:1}, {stat:'tipo2', val:1}, {stat:'tipo3', val:1}, {stat:'tipo4', val:1}, {stat:'tipo5', val:1}],
     detalle:'Una armadura temporal: +3 de Defensa, +3 de Defensa especial y +1 a la resistencia a crítico contra todos los Tipos (4 a 12). Dura 2 turnos; otra vez vuelve a durar 2 turnos (no se suma). ⚙ Automatizado.'},
+  // 🔥 Sacadito (Warrior, dueño, 2026-12-12, P464): una bolsa de 10 No2 solo para atacar con la misma arma este turno (Combatiente.sacaditoCubre).
+  {nombre:'Sacadito', polaridad:'buff', turnos:1, sacadito:10, alTerminarTurno:true,
+    detalle:'Tiene 10 No2 de más para atacar con la misma arma este turno (la primera con la que ataque); lo que sobre se pierde al terminarlo. ⚙ Automatizado.'},
   {nombre:'Acelerado', polaridad:'buff', turnos:1, stacks:1, apila:true, acelera:true, alTerminarTurno:true,
     detalle:'Su próximo ataque con un arma a distancia de este turno cuesta 1 No2 menos por stack (mínimo 0). Lo gasta ese disparo; si termina el turno sin disparar, se pierde. ⚙ Automatizado.'},
   {nombre:'Extenuado', polaridad:'debuff', turnos:1, stacks:1, apila:true, extenuante:true,

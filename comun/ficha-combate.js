@@ -116,7 +116,9 @@ const FichaCombate = (() => {
   const danoSinArmaTxt = dmg => `1d${TIPO_SIN_ARMA}${num(dmg) ? ` + ${fmt(num(dmg))}` : ''}`;
   const ataquesConArma = (S, arma) => num((S.ataquesArma || {})[claveAtaque(arma)]);
   // Llega cargada (2026-10-10): el primer disparo del turno es gratis si con esa arma no disparó el turno anterior (S.descargadas, ficha-mantenimiento).
-  const costoAtaque = (S, arma) => Math.max(0, Combatiente.conExtenuado(S.efectos, costoAtaque0(S, arma)) - (arma && arma.armaDeRango ? Combatiente.acelerado(S.efectos) : 0));   // + Extenuado, − Acelerado (2026-10-12)
+  const costoAtaqueSinSac = (S, arma) => Math.max(0, Combatiente.conExtenuado(S.efectos, costoAtaque0(S, arma)) - (arma && arma.armaDeRango ? Combatiente.acelerado(S.efectos) : 0));   // + Extenuado, − Acelerado (2026-10-12)
+  // 🔥 − lo que paga la bolsa de Sacadito (Warrior, 2026-12-12), si es con la misma arma.
+  const costoAtaque = (S, arma) => { const b = costoAtaqueSinSac(S, arma); return b - Combatiente.sacaditoCubre(S.efectos, claveAtaque(arma), b); };
   const costoAtaque0 = (S, arma) => Combatiente.cargadaGratis(arma, ataquesConArma(S, arma), arma && (S.descargadas || {})[claveAtaque(arma)]) ? 0 : Math.max(0, Combatiente.costoConAhorro(Combatiente.costoAtaque(tipoAtaque(arma), ataquesConArma(S, arma), arma), arma, ataquesConArma(S, arma), st => calc(S).final[st])   // − ahorroNitros del arma en el primero
     - Combatiente.ahorroArco(arma, ataquesConArma(S, arma), arma && (S.descargadas || {})[claveAtaque(arma)], arma && (S.ataquesArma || {})['pego:' + claveAtaque(arma)]));   // Flecha en la cuerda / Encadenar (2026-10-11)
   // Ataque de oportunidad y contraataque: siempre lo de un primer ataque, y no cuentan como ataque del turno (oportunidad: gratis si el arma es oporGratis).
@@ -125,6 +127,7 @@ const FichaCombate = (() => {
   // Cuenta un ataque con esa arma (el próximo ya paga el Tipo completo). Devuelve si era el primero con ella.
   function registrarAtaque(S, arma){
     const primero = ataquesConArma(S, arma) === 0;
+    Combatiente.sacaditoGastar(S.efectos, claveAtaque(arma), costoAtaqueSinSac(S, arma), arma ? arma.nombre : 'sin arma');   // 🔥 Sacadito (antes de contarlo)
     S.ataquesTurno = num(S.ataquesTurno) + 1;
     S.ataquesArma = {...(S.ataquesArma || {}), [claveAtaque(arma)]: ataquesConArma(S, arma) + 1};
     if(arma && arma.armaDeRango) Combatiente.gastarAcelerado(S.efectos);   // Acelerado: lo gasta este disparo
@@ -135,6 +138,7 @@ const FichaCombate = (() => {
   function desregistrarAtaque(S, arma){
     S.ataquesTurno = Math.max(0, num(S.ataquesTurno) - 1);
     const k = claveAtaque(arma), n = Math.max(0, ataquesConArma(S, arma) - 1);
+    Combatiente.sacaditoDevolver(S.efectos, k);   // 🔥 Sacadito: vuelve a la bolsa lo que había pagado
     S.ataquesArma = {...(S.ataquesArma || {})};
     if(n) S.ataquesArma[k] = n; else delete S.ataquesArma[k];
   }

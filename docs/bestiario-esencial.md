@@ -632,7 +632,8 @@ Inmune (hoy, la Inmunidad tóxica), Vuela (débil a disparos). Los jugadores las
 4. **No todas necesitan algo**: los mamíferos comunes quedan neutros; el contraste es lo que hace interesante descubrir.
 5. **Variar los elementos por zona**, para que no gane siempre el mismo (en el bosque ya hay 7 de 14 débiles al fuego: no sumar más ahí).
 
-Propuesta de Claude (2026-12-12), **esperando que el dueño apruebe una por una**: Hormiga soldado Res. ácido 1 · Oso pardo joven Res. hielo 1 ·
+✅ **Programado (dueño, 2026-12-12: «Ok», todas)**: las resistencias van en la armadura natural de cada una; las debilidades, como estado `debilElem`
+(el cartel dice «débil a lo eléctrico ×2», «al ácido», «a la luz»…, `Combatiente.identidadElemento`). Las once: Hormiga soldado Res. ácido 1 · Oso pardo joven Res. hielo 1 ·
 Hongo de esporas Res. tóxico 2 · Gusano de roca Res. fuego 1 · Escarabajo de cobre débil a lo eléctrico · Cangrejo de cueva débil a lo eléctrico ·
 Rata de socavón Res. tóxico 1 · Escorpión de cavernas Res. tóxico 1 · Hongo de galería Res. tóxico 2 · Ajolote de las grietas débil al fuego ·
 Murciélago vampiro débil a la luz (opcional).

@@ -53,7 +53,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=ciem1211"></script>
+<script src="combatiente.js?v=resbest1212"></script>
 <script src="creep-calculo.js?v=apuresp1"></script>
 <script src="creep-botonera.js?v=piezas1211"></script>
 <script src="creep-acciones.js?v=apuresp1"></script>
@@ -138,7 +138,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=sub1211"></script>
 <script src="skills-creep-base.js?v=remolino1212"></script>
-<script src="creeps-esenciales.js?v=remolino1212"></script>
+<script src="creeps-esenciales.js?v=resbest1212"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
 <script src="editar-item.js"></script>
@@ -10389,7 +10389,7 @@ prueba('🐜 Bestiario esencial (2026-12-09): la Hormiga soldado — 33 puntos, 
     d.habilidades.map(h => h.nombre + '<' + h.nombreOriginal + ':' + h.cd).join(), !!(d.habilidades[0].duelo || {}).manada, d.linea,
     d.oroBase, tr && tr.nombre, tr && tr.precioCompra, b.etiquetas.includes('bestiario') && b.etiquetas.includes('bosque')],
     [0, '7,9,7,6,4', 35, 'Mandíbulas*,Caparazón*', 8, 3, 0, 'Táctica de enjambre', 1,
-      'Todas a una<Jauría:4,Cortar la coraza<Arrancar la coraza:4', true, 'B-BOS-W2', 0, 'Mandíbula de hormiga', 230, true]);
+      'Todas a una<Jauría:4,Cortar la coraza<Arrancar la coraza:4', true, 'B-BOS-W2', 0, 'Mandíbula de hormiga', 235, true]);
 });
 prueba('🐻 Bestiario esencial (2026-12-09): el Oso pardo joven — 33 puntos, Garras T8, Pelaje grueso, Rugido y un Zarpazo erguido que deja Sentado (no empuja)', () => {
   const b = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Oso pardo joven' && c.nivel === 1), d = b.datos;
@@ -10510,6 +10510,15 @@ prueba('🧚 Bestiario esencial (2026-12-10): el Duende ladrón — feérico, la
     d.habilidades.map(x => x.nombre + ':' + x.nombreOriginal).join(), (h('Manos largas').efectos || h('Manos largas').duelo || {}) !== null, /polvo de hada/.test(h('Polvo de hada').detalle || ''),
     CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length, CreepCalculo.statValor(d, 'sigilo'), CreepCalculo.nitrosMax(d)],
     ['6,5,8,9,5', false, 'feérico', 'Daga,Ropita de hojas:natural', false, 'Manos largas:Bolsillo ajeno,Polvo de hada:Bomba de humo', true, true, 'Ropita de hojas', 0, 9, 8]);
+});
+prueba('🛡 Resistencias y debilidades de las bestias (dueño, 2026-12-12): las resistencias en la piel y las debilidades ×2, con su nombre', () => {
+  const sc = n => CreepCalculo.normalizar(structuredClone(CREEPS_BASE.find(c => c.nombre === n).datos));
+  const res = [['Hormiga soldado', 'acido'], ['Oso pardo joven', 'hielo'], ['Hongo de esporas', 'toxico'], ['Gusano de roca', 'fuego'], ['Rata de socavón', 'toxico'],
+    ['Escorpión de cavernas', 'toxico'], ['Hongo de galería', 'toxico']].map(([n, el]) => CreepCalculo.resElemental(sc(n), el));
+  const deb = [['Escarabajo de cobre', 'rayo'], ['Cangrejo de cueva', 'rayo'], ['Ajolote de las grietas', 'fuego'], ['Murciélago vampiro', 'luz']]
+    .map(([n, el]) => { const r = Combatiente.identidadElemento(el, 'bestia', sc(n).estados); return r ? r.mult + ' ' + r.txt : '-'; });
+  igual([res, deb, Combatiente.identidadElemento('rayo', 'bestia', sc('Lobo gris').estados)],
+    [[1, 1, 2, 1, 1, 1, 2], ['2 débil a lo eléctrico ×2', '2 débil a lo eléctrico ×2', '2 débil al fuego ×2', '2 débil a la luz ×2'], null]);
 });
 prueba('🪱 Bestiario esencial (2026-12-10): el Gusano de roca — reemplaza al de las minas de nivel 4; vara W1 Hachero, Boca de piedra con Rompe armadura, Mordisco de roca y Remolino', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Gusano de roca'), c = todos[0], d = c.datos;

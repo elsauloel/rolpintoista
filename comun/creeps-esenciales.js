@@ -855,8 +855,8 @@
   // 🐜 Hormiga soldado (aprobada por el dueño el 2026-12-09). Rehecha desde la del pool de campaña («Cerrar filas» → Táctica de enjambre, que es automática).
   bestia({linea: 'B-BOS-W2', zona: 'bosque', nombre: 'Hormiga soldado', rol: 'warrior', rolTxt: 'melee', nivel: 1, atrib: [7, 9, 7, 6, 4],   // Con Fue Agi Des Esp
     arma: {nombre: 'Mandíbulas', tipoDado: 8, peso: 1, efectosGolpe: [{nombre: 'Rompe armadura', caras: 6, exitos: 3, dado: '', detalle: '50 % de dejar 1 stack de Armadura rota.'}], detalle: 'Tipo 8 · 1 dado · Rompe armadura 50 %'},
-    armadura: {nombre: 'Caparazón', mods: [{stat: 'def', val: 3}, {stat: 'tipo1', val: 1}],
-      detalle: 'Defensa +3 · Res. crítico Tipo 4 +1 (sin Defensa especial: la magia le pega de lleno).'},
+    armadura: {nombre: 'Caparazón', mods: [{stat: 'def', val: 3}, {stat: 'tipo1', val: 1}, {stat: 'resacido', val: 1}],
+      detalle: 'Defensa +3 · Res. crítico Tipo 4 +1 · Res. ácido +1 (sin Defensa especial: la magia le pega de lleno).'},   // 🛡 (dueño, 2026-12-12: resistencias y debilidades de las bestias, docs/bestiario-esencial.md) Res. ácido 1: vive con su propio ácido
     pasivas: ['Táctica de enjambre'], habilidades: ['Todas a una', 'Cortar la coraza'],
     trofeo: {nombre: 'Mandíbula de hormiga'},
     estrategia: 'Warrior. Sola es poca cosa; en grupo rodea al más duro, le corta la coraza y lo muerden todas a la vez. Su punto débil: la magia y el fuego en área (vienen amontonadas).'});
@@ -876,8 +876,8 @@
   };
   bestia({linea: 'B-BOS-T1', zona: 'bosque', nombre: 'Oso pardo joven', rol: 'tanque', rolTxt: 'tanque', nivel: 1, atrib: [12, 7, 5, 5, 4],   // Con Fue Agi Des Esp
     arma: {nombre: 'Garras', tipoDado: 8, peso: 1, fijo: 1, efectosGolpe: [{nombre: 'Derribar', caras: 3, exitos: 1, dado: '', detalle: '33 % de derribar al golpeado (cae al suelo).'}], detalle: 'Tipo 8 · 1 dado + 1 · Derribar 33 %'},
-    armadura: {nombre: 'Pelaje grueso', mods: [{stat: 'def', val: 5}, {stat: 'armadmg', val: 2}, {stat: 'tipo1', val: 2}],
-      detalle: 'Defensa +5 · Defensa especial +2 · Res. crítico Tipo 4 +2.'},
+    armadura: {nombre: 'Pelaje grueso', mods: [{stat: 'def', val: 5}, {stat: 'armadmg', val: 2}, {stat: 'tipo1', val: 2}, {stat: 'reshielo', val: 1}],
+      detalle: 'Defensa +5 · Defensa especial +2 · Res. crítico Tipo 4 +2 · Res. hielo +1.'},   // 🛡 (dueño, 2026-12-12: resistencias y debilidades de las bestias, docs/bestiario-esencial.md) Res. hielo 1: el pelaje grueso
     pasivas: ['Cuero duro'], habilidades: ['Rugido', 'Zarpazo erguido'], ajustar: {'Zarpazo erguido': zarpazoQueSienta},
     trofeo: {nombre: 'Garra de oso'},
     estrategia: 'Tanque. Ruge para que lo ataquen a él y aguanta; cuando alguien se queda pegado, se para en dos patas y le cae encima: lo deja sentado. Su punto débil: lo que pega a distancia (es lento) y la magia.'});
@@ -995,7 +995,7 @@
     arma: {nombre: 'Bomba de esporas', especialDe: 'Varita de la bola de fuego', peso: 1,
       especialAjuste: e => { const d = e.duelo; d.tipoDano = 'toxico'; delete d.zonaQueda; d.efectos = [{nombre: 'Veneno', stacks: 1, caras: 2, exitos: 1}]; },
       detalle: 'Tira una bomba de esporas que explota en flor: 1d4 de daño tóxico a cada uno (se esquiva con dodge roll; directo: solo lo frena la Res. tóxico) y 50 % de Veneno. Con SP.'},
-    armadura: {nombre: 'Sombrero de hongo', mods: [{stat: 'def', val: 2}, {stat: 'armadmg', val: 2}], detalle: 'Defensa +2 · Defensa especial +2.'},
+    armadura: {nombre: 'Sombrero de hongo', mods: [{stat: 'def', val: 2}, {stat: 'armadmg', val: 2}, {stat: 'restoxico', val: 2}], detalle: 'Defensa +2 · Defensa especial +2 · Res. tóxico +2.'},   // 🛡 (dueño, 2026-12-12: resistencias y debilidades de las bestias, docs/bestiario-esencial.md) Res. tóxico 2: sus propias esporas
     estados: [{...Combatiente.PLANTA_ESTADO, detalle: 'Es un hongo: no se mueve, no esquiva (si lo atacan, su Evasión es 1, sin tirar), es inmune a los críticos y el fuego le hace el doble de daño. ⚙ Automatizado.'}],
     pasivas: ['Esporas de confusión'], habilidades: ['Esporas somníferas'],
     trofeo: {nombre: 'Sombrero de hongo'},
@@ -1019,8 +1019,8 @@
   bestia({linea: 'B-CUE-W1', zona: 'cuevas y minas', nombre: 'Gusano de roca', rol: 'warrior', rolTxt: 'melee', nivel: 1, atrib: [9, 9, 4, 7, 4],   // Con Fue Agi Des Esp
     arma: {nombre: 'Boca de piedra', tipoDado: 8, peso: 1, efectosGolpe: [{nombre: 'Rompe armadura', caras: 6, exitos: 3, dado: '', detalle: '50 % de dejar 1 stack de Armadura rota.'}],
       detalle: 'Tipo 8 · 1 dado · Rompe armadura 50 % (4–6 en d6)'},
-    armadura: {nombre: 'Piel de roca', mods: [{stat: 'def', val: 5}, {stat: 'armadmg', val: 1}, {stat: 'tipo1', val: 1}, {stat: 'tipo2', val: 1}, {stat: 'eva', val: -1}],
-      detalle: 'Defensa +5 · Defensa especial +1 · Res. crítico Tipo 4 +1 · Res. crítico Tipo 6 +1 · Evasión −1.'},
+    armadura: {nombre: 'Piel de roca', mods: [{stat: 'def', val: 5}, {stat: 'armadmg', val: 1}, {stat: 'tipo1', val: 1}, {stat: 'tipo2', val: 1}, {stat: 'eva', val: -1}, {stat: 'resfuego', val: 1}],
+      detalle: 'Defensa +5 · Defensa especial +1 · Res. crítico Tipo 4 +1 · Res. crítico Tipo 6 +1 · Evasión −1 · Res. fuego +1.'},   // 🛡 (dueño, 2026-12-12: resistencias y debilidades de las bestias, docs/bestiario-esencial.md) Res. fuego 1: es de piedra
     habilidades: ['Mordisco de roca', 'Remolino'],
     trofeo: {nombre: 'Diente de piedra'},
     estrategia: 'Warrior. Lento pero durísimo: se mete en el medio, rompe armaduras y se enrosca en un remolino contra todos los que tiene al lado. Su punto débil: la magia y que lo esquiven.'});
@@ -1032,6 +1032,8 @@
       detalle: 'Tipo 8 · 1 dado + 1 · Rompe armadura 33 %'},
     armadura: {nombre: 'Caparazón de cobre', mods: [{stat: 'def', val: 5}, {stat: 'armadmg', val: 2}, {stat: 'tipo1', val: 2}],
       detalle: 'Defensa +5 · Defensa especial +2 · Res. crítico Tipo 4 +2.'},
+    estados: [{nombre: 'Débil a lo eléctrico', polaridad: 'otro', permanente: true, turnos: 0, activo: true, stacks: 1, natural: true, debilElem: 'rayo',
+      detalle: 'Es de cobre y el cobre conduce: lo eléctrico le hace el doble de daño. ⚙ Automatizado.'}],   // 🛡 (dueño, 2026-12-12: resistencias y debilidades de las bestias, docs/bestiario-esencial.md)
     pasivas: ['Cuero duro'], habilidades: ['Chasquido de mandíbulas', 'Cerrar el caparazón'],
     trofeo: {nombre: 'Placa de cobre'},
     estrategia: 'Tanque. Chasquea las mandíbulas para que le peguen a él, se encierra en el caparazón y aguanta mientras los demás pasan. Su punto débil: la magia y que lo ignoren.'});
@@ -1058,7 +1060,7 @@
     arma: {nombre: 'Dientes de rata', tipoDado: 4, peso: 1, fijo: 1, perfora: 1,
       efectosGolpe: [{nombre: 'Envenenar', caras: 2, exitos: 1, dado: '', stacks: 2, detalle: '50 % de dejar Veneno (2 stacks).'}],
       detalle: 'Tipo 4 · 1 dado + 1 · Perfora 1 · Veneno 2 stacks 50 %'},
-    armadura: {nombre: 'Pelaje sarnoso', mods: [{stat: 'def', val: 2}, {stat: 'pdg', val: 1}], detalle: 'Defensa +2 · PdG +1.'},
+    armadura: {nombre: 'Pelaje sarnoso', mods: [{stat: 'def', val: 2}, {stat: 'pdg', val: 1}, {stat: 'restoxico', val: 1}], detalle: 'Defensa +2 · PdG +1 · Res. tóxico +1.'},   // 🛡 (dueño, 2026-12-12: resistencias y debilidades de las bestias, docs/bestiario-esencial.md) Res. tóxico 1: vive entre la basura
     habilidades: ['Polvareda', 'Mordisco al talón', 'Chillido'],
     trofeo: {nombre: 'Cola de rata'},
     estrategia: 'Liviano. Levanta una polvareda, se esconde y da la vuelta para morder por la espalda, donde busca el crítico; cada mordida puede dejar veneno. Mal herida, chilla y llama a otra. Su punto débil: aguanta poco.'});
@@ -1075,7 +1077,7 @@
     arma2: {nombre: 'Aguijón', tipoDado: 4, peso: 1,   // (dueño, 2026-12-10: «el arma de cuerpo a cuerpo va a ser igual al lanzado, y se va a llamar "aguijón"»; antes, Pinzas)
       efectosGolpe: [{nombre: 'Envenenar', caras: 1, exitos: 1, dado: '', stacks: 2, detalle: 'Cada golpe deja Veneno de 2 stacks.'}],
       detalle: 'Cuerpo a cuerpo · Tipo 4 · 1 dado · Veneno 2 (siempre)'},
-    armadura: {nombre: 'Quitina', mods: [{stat: 'def', val: 3}, {stat: 'tipo1', val: 1}], detalle: 'Defensa +3 · Res. crítico Tipo 4 +1.'},
+    armadura: {nombre: 'Quitina', mods: [{stat: 'def', val: 3}, {stat: 'tipo1', val: 1}, {stat: 'restoxico', val: 1}], detalle: 'Defensa +3 · Res. crítico Tipo 4 +1 · Res. tóxico +1.'},   // 🛡 (dueño, 2026-12-12: resistencias y debilidades de las bestias, docs/bestiario-esencial.md) Res. tóxico 1: su propio veneno
     habilidades: ['Aguijonazo certero', 'Red de seda'],
     trofeo: {nombre: 'Cola de escorpión'},
     estrategia: 'Rango. Se queda lejos, atrapa con la red de seda al que viene y le lanza el aguijón envenenado; si se le acercan, lo pica de cerca con el mismo veneno. Su punto débil: aguanta poco.'});
@@ -1101,8 +1103,8 @@
   bestia({linea: 'B-CUE-D3', zona: 'cuevas y minas', nombre: 'Hongo de galería', rol: 'debuffer', rolTxt: 'debuffer', nivel: 1, atrib: [10, 2, 3, 6, 12], tipo: 'planta',   // Con Fue Agi Des Esp
     arma: {nombre: 'Esporas ciegas', especialDe: 'Varita arcana', peso: 1,
       detalle: 'La Varita arcana, natural: le sopla esporas a un rival en su Rango, su PdG.Esp contra la Evasión; 1d6 de daño directo. Con SP.'},
-    armadura: {nombre: 'Sombrero de moho', mods: [{stat: 'def', val: 2}, {stat: 'armadmg', val: 1}, {stat: 'resmg', val: 1}, {stat: 'pdgmg', val: 1}, {stat: 'sp', val: 2}],
-      detalle: 'Defensa +2 · Defensa especial +1 · Res. especial +1 · PdG especial +1 · SP +2.'},
+    armadura: {nombre: 'Sombrero de moho', mods: [{stat: 'def', val: 2}, {stat: 'armadmg', val: 1}, {stat: 'resmg', val: 1}, {stat: 'pdgmg', val: 1}, {stat: 'sp', val: 2}, {stat: 'restoxico', val: 2}],
+      detalle: 'Defensa +2 · Defensa especial +1 · Res. especial +1 · PdG especial +1 · SP +2 · Res. tóxico +2.'},   // 🛡 (dueño, 2026-12-12: resistencias y debilidades de las bestias, docs/bestiario-esencial.md) Res. tóxico 2: sus propias esporas
     estados: [{...Combatiente.PLANTA_ESTADO, detalle: 'Es un hongo: no se mueve, no esquiva (si lo atacan, su Evasión es 1, sin tirar), es inmune a los críticos y el fuego le hace el doble de daño. ⚙ Automatizado.'}],
     pasivas: ['Esporas que asfixian'], habilidades: [['Esporas en la cara', 'Escalofrío']],
     trofeo: {nombre: 'Sombrero de moho'},
@@ -1116,6 +1118,8 @@
       detalle: 'Tipo 10 · 1 dado · Pajaritos 33 % (5–6 en d6)'},
     armadura: {nombre: 'Caparazón de cueva', mods: [{stat: 'def', val: 5}, {stat: 'tipo1', val: 2}],
       detalle: 'Defensa +5 · Res. crítico Tipo 4 +2 (sin Defensa especial: la magia le pega de lleno).'},
+    estados: [{nombre: 'Débil a lo eléctrico', polaridad: 'otro', permanente: true, turnos: 0, activo: true, stacks: 1, natural: true, debilElem: 'rayo',
+      detalle: 'Vive mojado: lo eléctrico le hace el doble de daño. ⚙ Automatizado.'}],   // 🛡 (dueño, 2026-12-12: resistencias y debilidades de las bestias, docs/bestiario-esencial.md)
     habilidades: [['Abrazo crustáceo', 'Abrazo aplastante'], ['Pinzazo', 'Puño de roca']],
     trofeo: {nombre: 'Pinza de cangrejo'},
     estrategia: 'Warrior. Agarra al que tiene más cerca y lo aprieta hasta que se suelte; con el pinzazo lo atonta y lo deja último en la ronda. Su punto débil: la magia (no tiene Defensa especial).'});
@@ -1143,6 +1147,8 @@
       efectosGolpe: [{nombre: 'Drena vida', caras: 1, exitos: 1, dado: '', drenaPct: 50, detalle: 'Le chupa la sangre: se cura la mitad del daño que entró.'}],
       detalle: 'Tipo 4 · 1 dado + 1 · Iniciativa +2 · Drena vida (se cura la mitad de lo que entra)'},
     armadura: {nombre: 'Alas de cuero', mods: [{stat: 'def', val: 2}, {stat: 'eva', val: 1}], detalle: 'Defensa +2 · Evasión +1 (sin Defensa especial).'},
+    estados: [{nombre: 'Débil a la luz', polaridad: 'otro', permanente: true, turnos: 0, activo: true, stacks: 1, natural: true, debilElem: 'luz',
+      detalle: 'Vive en la oscuridad: la luz le hace el doble de daño. ⚙ Automatizado.'}],   // 🛡 (dueño, 2026-12-12: resistencias y debilidades de las bestias, docs/bestiario-esencial.md)
     pasivas: ['Vuela', 'Paso ligero'], habilidades: [['Picada', 'Hit and run'], ['Mordida rápida', 'Tajo veloz']],
     trofeo: {nombre: 'Ala de murciélago'},
     estrategia: 'Liviano. Baja en picada sin que lo oigan, muerde, se cura con la sangre y vuelve a subir. Su punto débil: aguanta poco y la magia (no tiene Defensa especial).'});
@@ -1195,6 +1201,8 @@
     arma: {nombre: 'Burbuja', especialDe: 'Varita arcana', peso: 1,   // (dueño, 2026-12-11: «Burbuja», en lugar del Agua turbia)
       detalle: 'Escupe una burbuja que revienta en la cara: 1d6 de daño arcano a un rival dentro de su Rango (PdG.Esp contra la Evasión; ignora la Defensa especial). ⚙ Automatizado. Con SP.'},
     armadura: {nombre: 'Piel viscosa', mods: [{stat: 'def', val: 1}, {stat: 'armadmg', val: 2}], detalle: 'Defensa +1 · Defensa especial +2.'},
+    estados: [{nombre: 'Débil al fuego', polaridad: 'otro', permanente: true, turnos: 0, activo: true, stacks: 1, natural: true, debilElem: 'fuego',
+      detalle: 'Se reseca: el fuego le hace el doble de daño. ⚙ Automatizado.'}],   // 🛡 (dueño, 2026-12-12: resistencias y debilidades de las bestias, docs/bestiario-esencial.md)
     pasivas: ['Regeneración'], habilidades: [['Parásito', 'Sanguijuela'], ['Mal de las grietas', 'Maldición debilitante']],
     trofeo: {nombre: 'Branquia de ajolote'},
     estrategia: 'Debuffer. Desde lejos le prende el parásito al rival y lo maldice: mientras el otro se debilita, él se cura todos los turnos. Su punto débil: esquiva poco y casi no pega cuerpo a cuerpo.'});

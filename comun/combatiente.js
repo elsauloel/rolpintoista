@@ -3782,10 +3782,11 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     return ESTADOS_MAGICOS.includes(n) || ARMAS_ELEMENTALES.some(a => a.estado === n);
   }
   const CRIATURAS_OSCURAS = ['no-muerto', 'demonio'];
+  const DEBIL_A = {fuego: 'al fuego', hielo: 'al hielo', rayo: 'a lo eléctrico', toxico: 'a lo tóxico', acido: 'al ácido', luz: 'a la luz', siniestro: 'a lo siniestro'};
   function identidadElemento(el, tipoCriatura, estados){
     const r = identidadElemento0(el, tipoCriatura);
     if(!debilA(estados, el)) return r;   // 🌱 débil ×2 (la Planta al fuego, 2026-12-06)
-    const txt = `débil ${el === 'fuego' ? 'al fuego' : 'a ' + el} ×2`;
+    const txt = `débil ${DEBIL_A[el] || 'a ' + el} ×2`;   // (2026-12-12: «a lo eléctrico», «al ácido»… en vez de «a rayo»)
     return {mult: (r ? r.mult : 1) * 2, txt: r && r.txt ? `${r.txt} · ${txt}` : txt, estado: r ? r.estado : null};
   }
   function identidadElemento0(el, tipoCriatura){

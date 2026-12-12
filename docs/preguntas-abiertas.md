@@ -4844,7 +4844,7 @@ Programado: `nv2` en las 12; `devuelveMitad` (Espinas a la mitad: `Combatiente.f
 Desequilibrado, vtt-hexgrid/js/78); `protegeMax` (Miti-Miti de a 2: `Combatiente.agregarEstado`); `aguanteMas` (el tope del Aguante, js/56).
 Prueba: «⬆ Nivel 2 del Tanque» en comun/pruebas.html. En el mapa: Sonic Boom de nivel 1 y 2 y Arrastrar de nivel 2 (ver docs/pruebas-en-el-mapa.md).
 
-## P468 · Auditoría y nivel 2 del Mago (2026-12-12, P463) — ✅ casi todo decidido y programado (2026-12-12); falta Control Mental nivel 2
+## P468 · Auditoría y nivel 2 del Mago (2026-12-12, P463) — ✅ decidido y programado (2026-12-12)
 Se le pasaron al dueño las 11 del Mago en nivel 1 (con su costo) y la propuesta de Claude para el nivel 2:
 1. **Invocar portal** (6 SP, 3 No2; duran 3 turnos): duran 5 turnos y cuesta 2 No2.
 2. **Chispazo** (1 SP, 1 No2; 1d6 directo): 1d10. Mismo costo.
@@ -4875,4 +4875,22 @@ no va). Programado: `portalMapa: {turnos, cantidad, aliadoSp, rivalSp}`; las reg
 Firestore); los portales se apuntan en ronda (A→B→C→A) y, con más de un destino, quien cruza elige (`portalCruzarA`, Confirmar.elegir); el SP lo
 mueve `portalSpCambiar` (personaje o creep; una invocación, a mano). La Varita del portal aliado sigue igual (solo aliados, sin SP). Probado en el
 mapa: nivel 1, J1 +2 SP y un creep rival −2 SP que recupera J1; nivel 2, tres portales, la ventana con los dos destinos y +3 SP.
+**✅ Cierre (dueño, 2026-12-12)**: el portal de nivel 2 ya no da No2 («está bien»); un rival con menos SP que lo que cobra el portal pierde lo
+que tenga y eso se lleva quien lo abrió («también está bien»). **Control Mental queda sin nivel 2 por ahora**: «supongo que el espacio que hay de
+diseño es mejores tiradas para mantener el control mental… cuando lo terminemos de trabajar… después hacemos todo junto». Ese trabajo (que un
+jugador maneje al creep controlado desde su Botonera) queda en la cola de programación, para después de las clases.
+
+## P469 · Auditoría y nivel 2 del Shooter (2026-12-12, P463) — ⏳ esperando al dueño
+
+Se le pasó cada habilidad de nivel 1 completa, con su costo, y la propuesta del nivel 2 (las dos sin auditar, Disparo múltiple y Tiro con
+comba, también con una propuesta de nivel 1). Propuesta de nivel 2:
+- Apuntar: X hasta 4. · Vigilancia: +3 PdG y hasta 2 disparos (a dos rivales distintos), 3 SP y 1 No2.
+- Acelerado: arranca en 1 SP (1, 2, 3…). · Enfocado: +3 de daño por uso.
+- Parry a distancia: +2 a tu Evasión al interceptar. · Headshot: +3 PdG y +7 de daño.
+- Proyectil perforante: sigue hasta un tercero. · Marcar: +2 PdG, +2 de daño, Crítico frecuente +1 y Crítico potente +3; 2 SP.
+- Repetición: X hasta 4 (el 4.º, +3 PdG y +3 dados).
+- Disparo múltiple (nivel 1 propuesto): un disparo a X rivales más (1 o 2) dentro de un cono, una tirada de PdG contra cada uno; 2X SP + el No2
+  del disparo. Nivel 2: hasta 3 más.
+- Tiro con comba (nivel 1 propuesto): 1 SP; el disparo esquiva un obstáculo, con un desvío de hasta 2 casillas (cada una, +1 de distancia).
+  Nivel 2: desvío de 3 y sin sumar distancia.
 

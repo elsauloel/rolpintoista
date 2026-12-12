@@ -19,6 +19,14 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 > **Cómo se avanza (dueño, 2026-11-22):** una tarea por vez y **solo cuando el dueño dice «avanzá»**. Al terminarla se le pasan los
 > resultados y se espera; sus comentarios que correspondan se agregan al final de esta cola. Ya no se encadena sola (ver `memoria-claude.md`).
 
+### 🧠 Control Mental: que el jugador maneje al creep controlado (dueño, 2026-12-12: «para después de las clases»)
+
+- [ ] Que el Mago que gana el Control Mental maneje al creep desde una Botonera del creep en su pantalla (Atacar y Ejecutar habilidad, con su
+  detalle; sin abrir su ficha). Los datos del creep son solo del GM (reglas de Firestore), así que la pantalla del GM hace de puente: le publica
+  al jugador una copia de lo que necesita para pelear y ejecuta lo que él pide con el código de los creeps; se cobra solo lo del Mago (1 SP y 1
+  No2 por cada No2 que gaste el creep). Decidir antes: qué pasa con las habilidades del creep sobre sí mismo, y el nivel 2 de Control Mental
+  («mejores tiradas para mantener el control»; P468), que se hace junto con esto.
+
 ### ✨ La luz de los creeps en el mapa (anotado 2026-12-11, al cargar el Gusano de luz)
 
 - [ ] **Luz portada en los creeps**: hoy el mapa solo dibuja la luz que llevan los personajes (`statPjDe`, `vtt-hexgrid/js/03`). El Gusano de luz

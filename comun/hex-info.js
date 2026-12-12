@@ -24,7 +24,7 @@ const HexInfo = (() => {
     if(el.colision) out.push(item('bloqueo', '🧱', 'Pared del mapa', 'Colisión: no se puede pasar ni quedarse acá.'));
     if(el.arma) out.push(item('objeto', '🗡', el.armaNombre || 'Arma en el piso', 'La levanta cualquiera que esté encima o al lado, por 1 No2.'));
     if(el.townPortal) out.push(item('portal', '🌀', 'Town portal', 'Un portal de regreso: al pisarlo, lleva al pueblo.'));
-    else if(el.portal) out.push(item('portal', '🌀', 'Portal', 'Lo usan los aliados de quien lo abrió: lleva al otro portal.'));
+    else if(el.portal) out.push(item('portal', '🌀', 'Portal', el.zonaNota ? `Lleva a otro portal. ${el.zonaNota}` : 'Lo usan los aliados de quien lo abrió: lleva al otro portal.'));   // (P468: con reglas de SP, las dice)
     if(el.acelerador) out.push(item('objeto', '⏩', 'Acelerador', `Quien empieza el turno acá recibe ${Math.round(el.acelerador)} No2 extra.`));
     if(el.trampa){
       if(el.disparada) out.push(item('trampa', '💥', `Trampa detonada · ${el.trampaNombre || 'sin nombre'}`, 'Ya se disparó.'));

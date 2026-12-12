@@ -257,7 +257,8 @@ function trampasEvaluarRuta(tokId, t, ruta, levita){   // `levita`: los primeros
   elementos.forEach((el, id) => {
     if(el.trampa && !el.disparada && !caido && trampaDispara(t, el)) trampas.push({id, el, set: new Set(trampaCeldasDisparo(el).map(c => nbPack(c.col, c.fila)))});   // 🎯 el centro o todas
     // Portal (Invocar portal): lo usan solo los ALIADOS de quien lo invocó (los rivales pasan de largo); no se "dispara", queda hasta que venza.
-    else if(el.portal && destinoParsear(el.portalDestino) && !trampaEsRival(t, el)) trampas.push({id, el, portal: true, set: new Set(celdasDeElemento(el).map(c => nbPack(c.col, c.fila)))});
+    // (P468, 2026-12-12) Los del Mago con reglas de SP los usan también los rivales (pierden SP y se lo lleva quien los abrió).
+    else if(el.portal && destinoParsear(el.portalDestino) && (!trampaEsRival(t, el) || (typeof portalUsanRivales === 'function' && portalUsanRivales(el)))) trampas.push({id, el, portal: true, set: new Set(celdasDeElemento(el).map(c => nbPack(c.col, c.fila)))});
   });
   if(!trampas.length) return null;
   const atento = tokenPercepcionAumentada(t) || tokenPisadaAtenta(t);   // Percepción aumentada o Pisada atenta (las trampas)
@@ -1432,9 +1433,11 @@ async function trampaResolver(){
   const t = tokens.get(p.tokenId);
   if(!t) return;
   if(p.tipo === 'portal'){   // pisó un portal aliado: pasa al otro, gratis y sin alertas
-    await trampaTeleportar(p.tokenId, t, {trampaDestino: p.el.portalDestino}, false);
+    let destino = p.el.portalDestino;   // 🌀 con tres portales (Invocar portal nivel 2), quien lo cruza elige a cuál va
+    if(typeof portalCruzarA === 'function'){ try{ destino = (await portalCruzarA(t, p.id, p.el)) || destino; }catch(err){ console.error('Portal: no se pudo elegir el destino', err); } }
+    await trampaTeleportar(p.tokenId, t, {trampaDestino: destino}, false);
     try{ await coleccionElementos().doc(p.id).update({usoEn: Date.now()}); }catch(err){ console.error('No se pudo marcar el uso del portal (solo para pantallas viejas: los pulsos van con la tele, P323):', err); }
-    if(typeof portalRecargar === 'function') await portalRecargar(t, p.el);   // ⬆ Invocar portal nivel 2: +3 SP y +1 No2, la primera vez en el turno (P468)
+    if(typeof portalSpAlCruzar === 'function') await portalSpAlCruzar(tokens.get(p.tokenId) || t, p.el);   // 🌀 el SP: el aliado recupera, el rival pierde (P468)
     return;
   }
   if(p.tipo === 'pisa'){

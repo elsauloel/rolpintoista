@@ -47,8 +47,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-onda.js?v=20261209onda"></script>
 <script src="tele-foco.js?v=20261130cuenta"></script>
 <script src="fx-escudo-humano.js?v=20261103eh"></script>
-<script src="hex-info.js?v=20261204forma"></script>
-<script src="zona-detalle.js?v=20261210gas"></script>
+<script src="hex-info.js?v=20261212pt1"></script>
+<script src="zona-detalle.js?v=20261212pt1"></script>
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
@@ -87,7 +87,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
 <script src="transformacion.js?v=20261208murc"></script>
-<script src="ficha-acciones.js?v=20261212mg2"></script>
+<script src="ficha-acciones.js?v=20261212pt1"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261212tq2"></script>
 <script src="estado-preguntas.js"></script>
@@ -132,7 +132,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261210gusano"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261212dren"></script>
-<script src="skills-clase.js?v=20261212mg2"></script>
+<script src="skills-clase.js?v=20261212pt1"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -1104,13 +1104,13 @@ prueba('⬆ Mago (P468, 2026-12-12): Toque mágico a la mitad del Especial, Rayo
     [FichaHabilidades.costoSpDe(S, toque) === Math.max(1, Math.ceil(esp / 2)), FichaHabilidades.parseCostoSp(toque.costo), N('mago-toque-magico').tiradaExtra, N('mago-toque-magico').costoMitadStat],
     [copia('mago-rayo-magico').xMax, N('mago-rayo-magico').duelo.danoFijoPorX],
     [cm.modo, cm.costo, cm.nitrosCosto, cm.tiradaStat, Combatiente.modoHab(cm, null)],
-    [N('mago-invocar-portal').portalMapa.turnos, N('mago-invocar-portal').nitrosCosto, copia('mago-invocar-portal').portalMapa.turnos, JSON.stringify(N('mago-invocar-portal').portalMapa.recarga), !!copia('mago-invocar-portal').portalMapa.recarga],
+    [N('mago-invocar-portal').portalMapa.turnos, N('mago-invocar-portal').nitrosCosto, copia('mago-invocar-portal').portalMapa.turnos, N('mago-invocar-portal').portalMapa.cantidad, N('mago-invocar-portal').portalMapa.aliadoSp, N('mago-invocar-portal').portalMapa.rivalSp, copia('mago-invocar-portal').portalMapa.cantidad || 2, copia('mago-invocar-portal').portalMapa.aliadoSp, copia('mago-invocar-portal').portalMapa.rivalSp],
     [N('mago-chispazo').costo, N('mago-chispazo').tiradaExtra],
     [N('mago-orbe-arcano').costo, N('mago-orbe-arcano').duelo.radio],
     [N('mago-tormenta-arcana').duelo.tormenta.cada, N('mago-tormenta-arcana').duelo.tormenta.proyectiles],
     N('mago-rafaga-arcana').tiradaExtra, N('mago-carga-elemental').cargaDivisor, [arm.absorbeMax, arm.absorbePct],
     [N('mago-telekinesis').costo, N('mago-telekinesis').duelo.tiraBono]],
-    [true, [true, 0, '4d6', 'esp'], ['esp', 3], ['semi', '7', 3, 'esp', 'semi'], [5, 2, 3, '{"sp":3,"no2":1}', false], ['2', '1d10'], ['6', 2], ['1d6', '1d20'], '3d4', 3, [18, 50], ['8', 3]]);
+    [true, [true, 0, '4d6', 'esp'], ['esp', 3], ['semi', '7', 3, 'esp', 'semi'], [5, 2, 3, 3, 3, 3, 2, 2, 2], ['2', '1d10'], ['6', 2], ['1d6', '1d20'], '3d4', 3, [18, 50], ['8', 3]]);
 });
 prueba('🔥 Sacadito (Warrior, 2026-12-12, P464): 4 SP, una vez por turno; 10 No2 solo para atacar con la misma arma; lo que sobra se va al terminar el turno; y los topes de X', () => {
   const W = CLASES_SKILLS.find(k => k.id === 'warrior').habilidades, hab = W.find(h => h.id === 'warrior-sacadito');
@@ -15311,7 +15311,7 @@ grupo('❤ Sacar un estado desde el token deja el máximo de la ficha y del toke
     cierto(/InvCalculo\.modsAfectanHp\(tocado\.mods\)\) InvCalculo\.actualizarHpMaxPorCon\(inv\)/.test(f));
     cierto(!/cambios\['resumen\.estados'\]/.test(f) && !/cambios\['resumen\.invocaciones'\]/.test(f) && !/runTransaction/.test(f));
     const mapa = await traer('../vtt-hexgrid/mapa.html');
-    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j|20261201k|20261201l|20261201q|20261201r|20261201s|20261201t|20261201u|20261201w|20261201x|20261201y|20261201z|20261201za|20261201zb|20261201zc|20261201zd|20261201ze|20261201zf|20261201zg|20261201zh|20261201zi|20261201zj|20261202wc2|20261204forma|20261204volver|20261208anillos|20261209buenos|20261209espalda)"/.test(mapa));
+    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j|20261201k|20261201l|20261201q|20261201r|20261201s|20261201t|20261201u|20261201w|20261201x|20261201y|20261201z|20261201za|20261201zb|20261201zc|20261201zd|20261201ze|20261201zf|20261201zg|20261201zh|20261201zi|20261201zj|20261202wc2|20261204forma|20261204volver|20261208anillos|20261209buenos|20261209espalda|20261212pt1)"/.test(mapa));
   });
 })();
 

@@ -313,7 +313,7 @@ const ZonaDetalle = (() => {
     if(el.portal || el.townPortal){
       filas.push({k: 'Fuego amigo', v: 'No aplica: no hace daño.'});
       filaAutor(el, ctx, filas); filaQueda(el, ctx, filas);
-      return {icono: '🌀', titulo: el.townPortal ? 'Town portal' : 'Portal', esencial: el.townPortal ? 'No hace daño: al pisarlo, lleva al pueblo.' : 'No hace daño: a los aliados de quien lo abrió, al pisarlo, los pasa al otro portal (gratis). Los rivales pasan de largo.', filas, descripcion: '', descripcionNo: ''};
+      return {icono: '🌀', titulo: el.townPortal ? 'Town portal' : 'Portal', esencial: el.townPortal ? 'No hace daño: al pisarlo, lleva al pueblo.' : (el.zonaNota ? `No hace daño: al pisarlo, te pasa a otro portal (gratis). ${el.zonaNota}` : 'No hace daño: a los aliados de quien lo abrió, al pisarlo, los pasa al otro portal (gratis). Los rivales pasan de largo.'), filas, descripcion: '', descripcionNo: ''};
     }
     if(el.acelerador){
       filaAutor(el, ctx, filas); filaQueda(el, ctx, filas);

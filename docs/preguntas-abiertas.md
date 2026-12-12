@@ -4868,4 +4868,11 @@ Preguntas de nivel 1: Invocar portal «3 turnos (X, a definir en mesa)»: ¿qued
 Programado: `nv2` en 10; la Carga a un tercio (`cargaDivisor`); la Armadura arcana hasta 18 (`absorbeMax` en `ajustarPreset`); la Telekinesis
 devuelve la mitad de lo que cobró sobre algo suelto (vtt-hexgrid/js/147). Prueba: «⬆ Mago» en comun/pruebas.html. Mapa: el costo del Toque
 (Especial 8 → 4 SP), el Control Mental (−7 SP, −3 No2 y la tirada) y el tope de X del Rayo («de 1 a 8 (tu Especial)»).
+**✅ Portales, rediseño (dueño, 2026-12-12)**: «el portal nivel 1, siempre que un aliado lo active por primera vez, recupera 2 SP. Y los rivales
+también pueden usar el portal, pero siempre que un rival usa el portal, pierde 2 SP y los recupera el caster … en nivel 2 te permite sumar un
+tercer portal que vos al activarlo te permite elegir a cuál destino ir … y el valor de 2 sube a 3». Reemplaza lo de «3 SP y un nitro» (el No2 ya
+no va). Programado: `portalMapa: {turnos, cantidad, aliadoSp, rivalSp}`; las reglas viajan en `zonaNota` del portal (sin reglas nuevas de
+Firestore); los portales se apuntan en ronda (A→B→C→A) y, con más de un destino, quien cruza elige (`portalCruzarA`, Confirmar.elegir); el SP lo
+mueve `portalSpCambiar` (personaje o creep; una invocación, a mano). La Varita del portal aliado sigue igual (solo aliados, sin SP). Probado en el
+mapa: nivel 1, J1 +2 SP y un creep rival −2 SP que recupera J1; nivel 2, tres portales, la ventana con los dos destinos y +3 SP.
 

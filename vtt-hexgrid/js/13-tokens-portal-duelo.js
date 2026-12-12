@@ -213,25 +213,26 @@ function cerrarBotonera(){
 // Una habilidad con zona (Sonic Boom: 'cono') le pide al mapa que la dibuje: el MISMO cono de 16 casillas de la detección del
 // sigilo, delante del token, como un trazo por casilleros temporal (lo ven todos y se borra solo a los 3 segundos).
 /* ---------- Invocar portal (Mago, 2026-09-25) ----------
-   La habilidad le avisa al mapa (`portal-habilidad`): se piden DOS clics (dentro del Rango del token, en casillas transitables a pie)
-   y se crean dos elementos `portal` que se apuntan entre sí (`portalDestino`), con turnos (se van solos al vencer). Solo los ALIADOS los usan. */
+   La habilidad le avisa al mapa (`portal-habilidad`): se piden DOS clics (TRES en el nivel 2: `cantidad`) dentro del Rango del token, en casillas
+   transitables a pie, y se crean los elementos `portal`, cada uno apuntando al siguiente en ronda (`portalDestino`: A→B→A, o A→B→C→A), con turnos
+   (se van solos al vencer). Sin reglas de SP (la Varita del portal aliado), solo los usan los ALIADOS; con ellas (P468), también los rivales. */
 async function portalDeHabilidad(msg){
   const t = [...tokens.values()].find(x => x.fichaId === msg.fichaId);
   if(!t){ toast(`${msg.nombre || 'Invocar portal'}: tu personaje no tiene token en el mapa, no se pueden colocar los portales`); return; }
   const rg = rangoDeToken(t), alcance = rg ? Math.floor(num(rg.rng)) : 0;   // el Rango (Destreza): ya no hay Rango de casteo (2026-10-07)
   if(alcance < 1){ toast('Tu Rango es 0: los portales no alcanzan a ningún punto (abrí la ficha una vez para que se publique)'); return; }
   if(!$('#botonera-capa').hidden) escapeABotonera();
-  const puntos = [];
+  const puntos = [], cant = Math.min(3, Math.max(2, Math.round(num(msg.cantidad)) || 2));
   const pedir = () => elegirDestino(h => {
     const yo = {col: t.col, fila: t.fila}, dist = Math.round(num(msg.distancia));
     // Con `distancia` (2026-10-07, Varita del portal aliado): el primero, dentro del Rango; el segundo, a esa distancia o menos del primero.
     if(dist > 0 && puntos.length){ if(distanciaHex(h, puntos[0]) > dist){ toast(`El segundo portal tiene que estar a ${dist} casillas o menos del primero`); pedir(); return; } }
     else if(distanciaHex(h, yo) > alcance){ toast(`Ese punto queda a más de ${alcance} casilleros (tu Rango)`); pedir(); return; }
-    if(puntos.some(p => p.col === h.col && p.fila === h.fila)){ toast('Elegí otra casilla: los dos portales no pueden estar en el mismo punto'); pedir(); return; }
+    if(puntos.some(p => p.col === h.col && p.fila === h.fila)){ toast('Elegí otra casilla: dos portales no pueden estar en el mismo punto'); pedir(); return; }
     puntos.push(h);
-    if(puntos.length < 2){ toast('Primer portal marcado: elegí el segundo'); pedir(); return; }
-    portalesCrear(puntos, msg.turnos, msg.nombre, msg.casteadorTipo ? {ref: msg.fichaId, tipo: msg.casteadorTipo} : null, msg.recarga);
-  }, `<b>🌀 ${esc(msg.nombre || 'Invocar portal')}: elegí el portal ${puntos.length + 1} de 2</b> <span>clic en una casilla transitable a pie ${puntos.length && num(msg.distancia) > 0 ? `a ${Math.round(num(msg.distancia))} o menos del primero` : `dentro de tu Rango (${alcance})`} · Esc o clic derecho cancelan</span>`, false, null,
+    if(puntos.length < cant){ toast(`Portal ${puntos.length} marcado: elegí el ${puntos.length + 1}`); pedir(); return; }
+    portalesCrear(puntos, msg.turnos, msg.nombre, msg.casteadorTipo ? {ref: msg.fichaId, tipo: msg.casteadorTipo} : null, {aliadoSp: msg.aliadoSp, rivalSp: msg.rivalSp});
+  }, `<b>🌀 ${esc(msg.nombre || 'Invocar portal')}: elegí el portal ${puntos.length + 1} de ${cant}</b> <span>clic en una casilla transitable a pie ${puntos.length && num(msg.distancia) > 0 ? `a ${Math.round(num(msg.distancia))} o menos del primero` : `dentro de tu Rango (${alcance})`} · Esc o clic derecho cancelan</span>`, false, null,
   puntos.length && num(msg.distancia) > 0 ? {desde: puntos[0], rango: Math.round(num(msg.distancia)), libre: 'solido'}   // 🟦 dónde puede ir (js/144)
     : {desde: t, rango: alcance, libre: 'solido', conDesde: true, ok: c => !puntos.some(p => p.col === c.col && p.fila === c.fila)});
   pedir();
@@ -455,54 +456,111 @@ async function caosAplicar(tokenId, spec, origen, deId){
   }catch(err){ console.error('No se pudo aplicar el estado del caos:', err); nota = ' ✋ Aplicalo a mano.'; }
   return nota;
 }
-/* ⬆ La recarga del portal (P468, Invocar portal nivel 2; dueño, 2026-12-12: «atravesar el portal te carga 3 SP y un nitro … se puede usar todas las
-   veces que quiera, pero la recarga te la da solamente la primera vez que lo uses» en el turno). Va en `zonaNota` del portal (un campo que las
-   reglas ya aceptan: no hace falta pegar reglas nuevas), con un texto que se lee en el 🔍 y que portalRecargaDe vuelve a leer. */
-const portalRecargaNota = r => `Cruzarlo carga +${r.sp} SP y +${r.no2} No2, la primera vez en el turno de cada uno`;
-function portalRecargaDe(el){
-  const m = el && el.portal && /^Cruzarlo carga \+(\d+) SP y \+(\d+) No2/.exec(String(el.zonaNota || ''));
-  return m ? {sp: +m[1], no2: +m[2]} : null;
+/* 🌀 El SP de los portales del Mago (P468; dueño, 2026-12-12: «el portal nivel 1, siempre que un aliado lo active por primera vez, recupera 2 SP.
+   Y los rivales también pueden usar el portal, pero siempre que un rival usa el portal, pierde 2 SP y los recupera el caster … en nivel 2 te
+   permite sumar un tercer portal que vos al activarlo te permite elegir a cuál destino ir … y el valor de 2 sube a 3»).
+   Las reglas van en `zonaNota` del portal (un campo que Firestore ya acepta: no hace falta pegar reglas nuevas), con un texto que se lee en el 🔍
+   y que portalReglasDe vuelve a leer. Sin ese texto (la Varita del portal aliado), lo de siempre: solo aliados y sin SP. */
+const portalReglasNota = r => `Aliados: +${r.aliado} SP la primera vez en su turno. Rivales: pierden ${r.rival} SP cada vez, para quien lo abrió.`;
+function portalReglasDe(el){
+  if(!el || !el.portal) return null;
+  const n = String(el.zonaNota || ''), a = /Aliados: \+(\d+) SP/.exec(n), r = /Rivales: pierden (\d+) SP/.exec(n);
+  return a || r ? {aliado: a ? +a[1] : 0, rival: r ? +r[1] : 0} : null;
 }
-// Se la da a quien cruzó (un personaje: su ficha, en una transacción; la marca `ataquesArma['portal-recarga']` se borra al empezar su turno, como
-// la de toda «una vez por turno»). Una invocación o un creep: a mano, con un aviso.
-async function portalRecargar(t, el){
-  const r = portalRecargaDe(el);
-  if(!r || !t || (!r.sp && !r.no2)) return;
-  const quien = nombreDe(t), txt = [r.sp ? `+${r.sp} SP` : '', r.no2 ? `+${r.no2} No2` : ''].filter(Boolean).join(' y ');
-  if(t.tipo === 'creep' || String(t.fichaId).includes(SEP_INVOCACION)){ toast(`🌀 ${quien} cruzó el portal: ✋ si es la primera vez en su turno, ${txt} a mano`); return; }
-  try{
-    const base = fbDb.doc(fbRutaCampana(`fichas/${t.fichaId}`)), parteRef = base.collection('partes').doc('general');
-    const ts = firebase.firestore.FieldValue.serverTimestamp();
-    const dio = await fbDb.runTransaction(async tx => {
-      const [parte, ficha] = await Promise.all([tx.get(parteRef), tx.get(base)]);
-      if(!parte.exists || !ficha.exists) throw new Error('La ficha todavía no se guardó en la mesa');
-      const datos = JSON.parse(parte.data().json || '{}'), res = ficha.data().resumen || {};
-      if(num((datos.ataquesArma || {})['portal-recarga']) > 0) return false;   // ya la recibió este turno
-      datos.ataquesArma = {...(datos.ataquesArma || {}), 'portal-recarga': 1};
-      const no2 = (datos.nitros === null || datos.nitros === undefined ? num(res.nitros) : num(datos.nitros)) + r.no2;
-      datos.nitros = no2;
-      const gastado = Math.max(0, num(datos.spGastado)), devuelto = Math.min(r.sp, gastado);   // el SP no pasa del máximo
-      datos.spGastado = gastado - devuelto;
-      const sp = num(res.sp) + devuelto;
-      tx.set(parteRef, {json: JSON.stringify(datos), actualizado: ts});
-      tx.update(base, {actualizado: ts, 'resumen.nitros': no2, 'resumen.sp': sp});
-      return true;
-    });
-    if(dio){ toast(`🌀 ${quien} cruzó el portal: ${txt}`); try{ mesaLinea(`🌀 ${quien} cruza el portal y se carga: ${txt} (la primera vez en este turno)`, 'recordatorio'); }catch(e){} }
-  }catch(err){ console.error('No se pudo dar la recarga del portal:', err); toast(`🌀 No se pudo dar la recarga del portal: ✋ ${txt} a mano, si es la primera vez en el turno`); }
+const portalUsanRivales = el => { const r = portalReglasDe(el); return !!r && r.rival > 0; };
+// Los otros portales del mismo grupo: se sigue la ronda de `portalDestino` (A→B→A, o A→B→C→A) entre los portales de quien los abrió.
+function portalDestinos(id, el){
+  const out = [], vistos = new Set([id]);
+  let cur = el;
+  for(let k = 0; k < 6 && cur; k++){
+    const d = destinoParsear(cur.portalDestino);
+    if(!d) break;
+    const sig = [...elementos.entries()].find(([i, e]) => e.portal && !e.townPortal && e.origen && e.origen.col === d.col && e.origen.fila === d.fila && (e.zonaCasteadorRef || '') === (el.zonaCasteadorRef || ''));
+    if(!sig){ if(!out.length) out.push({id: '', col: d.col, fila: d.fila}); break; }
+    if(vistos.has(sig[0])) break;
+    vistos.add(sig[0]); out.push({id: sig[0], col: d.col, fila: d.fila});
+    cur = sig[1];
+  }
+  return out;
 }
-async function portalesCrear(puntos, turnos, nombre, de, recarga){
+// Hacia dónde queda (para el que elige destino, sin coordenadas).
+function portalHacia(desde, a){
+  const p = hexCentro(desde.col, desde.fila), q = hexCentro(a.col, a.fila), dx = q.x - p.x, dy = q.y - p.y;
+  const v = Math.abs(dy) > Math.abs(dx) / 2 ? (dy < 0 ? 'arriba' : 'abajo') : '', hz = Math.abs(dx) > Math.abs(dy) / 2 ? (dx < 0 ? 'a la izquierda' : 'a la derecha') : '';
+  return [v, hz].filter(Boolean).join(' ') || 'acá cerca';
+}
+// Con más de un destino, quien lo cruza elige (Esc: el primero de la ronda).
+async function portalCruzarA(t, id, el){   // (no «portalElegirDestino»: ese nombre ya es el de la Varita del portal, más abajo)
+  const ds = portalDestinos(id, el);
+  if(ds.length < 2) return ds[0] ? ds[0].col + ',' + ds[0].fila : el.portalDestino;
+  const yo = {col: t.col, fila: t.fila};
+  const v = await Confirmar.elegir(`🌀 ${nombreDe(t)} pisa el portal: ¿a cuál de los otros ${ds.length} va?`, {titulo: 'Portal', icono: '🌀', no: 'Al primero',
+    opciones: ds.map((d, i) => ({valor: String(i), texto: `Portal ${portalHacia(yo, d)}`, detalle: `a ${distanciaHex(yo, d)} casillas de acá`}))});
+  const d = ds[v === null || v === undefined ? 0 : Math.max(0, Math.min(ds.length - 1, Math.round(num(v))))];
+  return d.col + ',' + d.fila;
+}
+// Cambia el SP de un personaje (`delta` > 0: recupera, sin pasar del máximo; < 0: pierde, sin bajar de 0) o de un creep. Con `marca`, solo si no
+// tiene esa marca en `ataquesArma` (se borra al empezar su turno, como toda «una vez por turno»), y se la pone. → lo que cambió de verdad, o
+// null si no se pudo (una invocación, o sin permiso): a mano.
+async function portalSpCambiar(ref, delta, marca){
+  if(!ref || !ref.fichaId || String(ref.fichaId).includes(SEP_INVOCACION)) return null;
+  if(ref.tipo === 'creep'){
+    if(marca) return null;
+    let hecho = 0;
+    await modificarCreep(ref.fichaId, sc => { const act = CreepCalculo.spActual(sc), max = CreepCalculo.spMax(sc), nuevo = delta > 0 ? Math.max(act, Math.min(max, act + delta)) : Math.max(0, act + delta); hecho = nuevo - act; sc.sp = nuevo; });
+    return hecho;
+  }
+  const base = fbDb.doc(fbRutaCampana(`fichas/${ref.fichaId}`)), parteRef = base.collection('partes').doc('general');
+  const ts = firebase.firestore.FieldValue.serverTimestamp();
+  return fbDb.runTransaction(async tx => {
+    const [parte, ficha] = await Promise.all([tx.get(parteRef), tx.get(base)]);
+    if(!parte.exists || !ficha.exists) throw new Error('La ficha todavía no se guardó en la mesa');
+    const datos = JSON.parse(parte.data().json || '{}'), res = ficha.data().resumen || {};
+    if(marca){ if(num((datos.ataquesArma || {})[marca]) > 0) return 0; datos.ataquesArma = {...(datos.ataquesArma || {}), [marca]: 1}; }
+    const gastado = Math.max(0, num(datos.spGastado)), sp = num(res.sp);
+    const hecho = delta > 0 ? Math.min(delta, gastado) : -Math.min(-delta, Math.max(0, sp));
+    datos.spGastado = gastado - hecho;
+    tx.set(parteRef, {json: JSON.stringify(datos), actualizado: ts});
+    tx.update(base, {actualizado: ts, 'resumen.sp': sp + hecho});
+    return hecho;
+  });
+}
+// Después de cruzar: un aliado recupera SP (la primera vez en su turno); un rival pierde SP y se lo lleva quien abrió el portal.
+async function portalSpAlCruzar(t, el){
+  const r = portalReglasDe(el);
+  if(!r || !t) return;
+  const quien = nombreDe(t), refT = {fichaId: t.fichaId, tipo: t.tipo === 'creep' ? 'creep' : 'pj'};
+  const caster = el.zonaCasteadorRef ? {fichaId: el.zonaCasteadorRef, tipo: el.zonaCasteadorTipo === 'creep' ? 'creep' : 'pj'} : null;
+  const casterNom = (() => { const c = caster && [...tokens.values()].find(x => x.fichaId === caster.fichaId); return c ? nombreDe(c) : 'quien lo abrió'; })();
+  const linea = txt => { toast(txt); try{ mesaLinea(txt, 'recordatorio'); }catch(e){} };
+  if(trampaEsRival(t, el)){
+    if(!r.rival) return;
+    let quito = null, dio = null;
+    try{ quito = await portalSpCambiar(refT, -r.rival); }catch(err){ console.error('Portal: no se pudo sacar el SP', err); }
+    if(quito === null){ linea(`🌀 ${quien} (rival) cruza el portal: ✋ a mano, pierde ${r.rival} SP y se los lleva ${casterNom}`); return; }
+    const n = -quito;
+    if(n > 0 && caster){ try{ dio = await portalSpCambiar(caster, n); }catch(err){ console.error('Portal: no se pudo dar el SP a quien lo abrió', err); } }
+    linea(`🌀 ${quien} (rival) cruza el portal y pierde ${n} SP${n ? (dio === null ? ` — ✋ dale ${n} SP a mano a ${casterNom}` : ` — ${casterNom} recupera ${dio}`) : ' (no le quedaba)'}`);
+    return;
+  }
+  if(!r.aliado) return;
+  let dio = null;
+  try{ dio = await portalSpCambiar(refT, r.aliado, 'portal-recarga'); }catch(err){ console.error('Portal: no se pudo dar el SP', err); }
+  if(dio === null){ toast(`🌀 ${quien} cruzó el portal: ✋ si es la primera vez en su turno, +${r.aliado} SP a mano`); return; }
+  if(dio > 0) linea(`🌀 ${quien} cruza el portal y recupera ${dio} SP (la primera vez en este turno)`);
+}
+async function portalesCrear(puntos, turnos, nombre, de, reglas){
   const n = Math.max(1, Math.round(num(turnos)) || 3), vence = Math.round(num(mantenimientoNumero)) + n;   // (⏳ 2026-11-28: con quien los abrió en el orden, cuentan sus turnos; sin respaldo de una ronda más)
   try{
     await Promise.all(puntos.map((p, i) => coleccionElementos().add({
       tipo: 'flor', origen: {col: p.col, fila: p.fila}, celdas: [0, 0], rotacion: 0, color: '#9B5FD0', alfa: 45, solido: false, invisible: false,
       imagen: '', imgZoom: 1, imgDX: 0, imgDY: 0, fijado: true, turnos: n, venceMant: vence,
-      portal: true, portalDestino: puntos[1 - i].col + ',' + puntos[1 - i].fila,
-      ...(recarga && (num(recarga.sp) > 0 || num(recarga.no2) > 0) ? {zonaNota: portalRecargaNota({sp: Math.round(num(recarga.sp)), no2: Math.round(num(recarga.no2))})} : {}),
+      portal: true, portalDestino: puntos[(i + 1) % puntos.length].col + ',' + puntos[(i + 1) % puntos.length].fila,
+      ...(reglas && (num(reglas.aliadoSp) > 0 || num(reglas.rivalSp) > 0) ? {zonaNota: portalReglasNota({aliado: Math.round(num(reglas.aliadoSp)), rival: Math.round(num(reglas.rivalSp))})} : {}),
       ...(de && de.ref ? {zonaCasteadorRef: String(de.ref).slice(0, 64), zonaCasteadorTipo: de.tipo === 'creep' ? 'creep' : 'pj'} : {}),
       duenoUid: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp(),
     })));
-    toast(`🌀 ${nombre || 'Portales'} listos: ${de && n === 1 ? 'duran hasta tu próximo turno' : `duran ${n} turno${n === 1 ? '' : 's'}`} y solo los usan tus aliados`);
+    toast(`🌀 ${nombre || 'Portales'} listos: ${de && n === 1 ? 'duran hasta tu próximo turno' : `duran ${n} turno${n === 1 ? '' : 's'}`} ${reglas && num(reglas.rivalSp) > 0 ? '' : ' y solo los usan tus aliados'}`);
   }catch(err){
     console.error('No se pudieron crear los portales:', err);
     toast(err.code === 'permission-denied' ? 'No se pudo: faltan publicar las reglas nuevas de Firestore' : 'No se pudieron crear los portales');

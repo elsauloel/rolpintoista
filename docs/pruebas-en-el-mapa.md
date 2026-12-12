@@ -4190,7 +4190,8 @@ Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en
 - ✅ Toque mágico: la Botonera dice «4 SP (la mitad de tu Especial)» con Especial 8 y cobró 4 al tocar al creep.
 - ✅ Control Mental (semiautomático): −7 SP, −3 No2 y la tirada de Especial en la Mesa con la descripción.
 - ✅ Rayo Mágico: el cartel del costo dice «X: de 1 a 8 (tu Especial)».
-- ✅ Portal nivel 2: 5 turnos; la 1.ª vez que J1 lo cruza, +3 SP y +1 No2 (cartel y Mesa); la 2.ª, cruza sin recarga.
+- ✅ Portal (rediseño 2026-12-12): nivel 1, J1 cruza y recupera 2 SP; un creep rival cruza, pierde 2 SP y J1 los recupera. Nivel 2: tres portales en ronda, la ventana «¿a cuál va?» con los dos destinos, y +3 SP.
+- ⏳ Falta ver: que la 2.ª vez en el mismo turno un aliado no recupere (con el rediseño), y un rival que es un personaje (contra un creep que abrió portales).
 - ⏳ Falta ver en el mapa el nivel 2: Orbe en flor de 19, Tormenta 1d6, Armadura arcana hasta 18, Telekinesis +3 y la
   devolución de 4 sobre algo suelto, la Carga a un tercio.
 

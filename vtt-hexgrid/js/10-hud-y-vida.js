@@ -1274,7 +1274,7 @@ function elementoQueEs(e){
     // (P259 (3), 2026-11-22: la nube guarda quién la puso; si esta pantalla no lo ve, tampoco se dice desde qué cuenta se puso — js/127)
     let quien = de; try{ if(typeof zonaDetalleAutor === 'function' && e.zonaCasteadorRef){ const a = zonaDetalleAutor(e).autor || {}; quien = a.escondido ? '(alguien)' : a.nombre ? esc(`(${a.nombre})`) : de; } }catch(err){}
     return `<b>☁ NUBE${e.zonaNombre && quien !== '(alguien)' ? ' · ' + esc(e.zonaNombre) : ''}</b> <span>${quien}</span>${t ? ` · <span>queda${t === 1 ? '' : 'n'} ${t} turno${t === 1 ? '' : 's'}</span>` : ''} · <span class="es-libre">tapa la vista: quien está adentro no se ve desde afuera</span>`; }
-  if(e.portal) return `<b>🌀 PORTAL</b> <span>${de}</span> · <span class="es-libre">lo usan los aliados de quien lo abrió: lleva al otro portal</span>`;
+  if(e.portal) return `<b>🌀 PORTAL</b> <span>${de}</span> · <span class="es-libre">${e.zonaNota ? esc(e.zonaNota) : 'lo usan los aliados de quien lo abrió: lleva al otro portal'}</span>`;   // (con reglas de SP, P468: las dice)
   if(e.trampa){
     // Quién la dispara y a quién alcanza (dueño, 2026-10-19: «al seleccionar una trampa, arriba a la derecha, también se debe aclarar esto»).
     const mag = trampaEsMagica(e), ef = trampaEfectoDe(e), sola = (ef ? ef.area : (celdasDeElemento(e).length > 1 ? 'trampa' : 'pisador')) === 'pisador';

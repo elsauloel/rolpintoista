@@ -236,7 +236,7 @@ Estados que define la clase:
 - Miti-Miti: 2 protegidos a la vez (`protegeMax`). 2 SP y 1 No2.
 - Aguante: +3 a la Defensa y a la Defensa especial, hasta nivel + 2 dados (`aguanteMas`). 1 SP y 1 No2.
 
-## Mago ⏳
+## Mago ⏳ (en auditoría, 2026-12-12: P468)
 
 Salvo Carga Elemental, todas son **Hechizo (PG: Esp · Daño: Esp)**.
 

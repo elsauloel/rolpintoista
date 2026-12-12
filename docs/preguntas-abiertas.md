@@ -4844,3 +4844,18 @@ Programado: `nv2` en las 12; `devuelveMitad` (Espinas a la mitad: `Combatiente.f
 Desequilibrado, vtt-hexgrid/js/78); `protegeMax` (Miti-Miti de a 2: `Combatiente.agregarEstado`); `aguanteMas` (el tope del Aguante, js/56).
 Prueba: «⬆ Nivel 2 del Tanque» en comun/pruebas.html. En el mapa: Sonic Boom de nivel 1 y 2 y Arrastrar de nivel 2 (ver docs/pruebas-en-el-mapa.md).
 
+## P468 · Auditoría y nivel 2 del Mago (2026-12-12, P463) — ⏳ esperando al dueño
+Se le pasaron al dueño las 11 del Mago en nivel 1 (con su costo) y la propuesta de Claude para el nivel 2:
+1. **Invocar portal** (6 SP, 3 No2; duran 3 turnos): duran 5 turnos y cuesta 2 No2.
+2. **Chispazo** (1 SP, 1 No2; 1d6 directo): 1d10. Mismo costo.
+3. **Rayo Mágico** (X SP, 5 No2; 1d4 + 2X): 1d4 + 3X. Mismo costo.
+4. **Orbe arcano** (4 SP, 5 No2; 1d12+4 en flor de 3): flor de diámetro 5 (19 casillas). 6 SP y 5 No2.
+5. **Tormenta arcana** (15 SP, 5 No2; 1d20 proyectiles de 1d4): 1d6 por proyectil. Mismo costo.
+6. **Ráfaga arcana** (2 SP, 3 No2; 2d4 en cono): 3d4. Mismo costo.
+7. **Toque mágico** (3 SP, 4 No2; 3d6 + Efecto especial): 4d6 + Efecto especial. Mismo costo.
+8. **Carga Elemental** (la mitad del SP de la habilidad): un tercio del SP (para arriba, mínimo 1).
+9. **Armadura arcana** (5 SP, 3 No2; absorbe la mitad hasta 10): hasta 18. Mismo costo.
+10. **Telekinesis** (10 SP / 5 SP, 3 No2): +3 a la tirada para arrebatar y cuesta 8 SP (4 si nadie lo tiene agarrado).
+11. **Control Mental**: está sin auditar (SP 7, No2 3 del original); primero hay que decidir el nivel 1.
+Preguntas de nivel 1: Invocar portal «3 turnos (X, a definir en mesa)»: ¿quedan 3 fijos? · Rayo Mágico: ¿se limita solo que X no pase tu Especial? · Control Mental entero.
+

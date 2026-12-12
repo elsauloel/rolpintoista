@@ -133,7 +133,7 @@ const Transformacion = (() => {
   }
 
   /* 🧬 La pasiva de la forma: del catálogo (comun/pasivas.js, que el mapa no trae: se carga la primera vez, y lo subido a la Biblioteca) o a mano. */
-  const PASIVAS_SRC = '../comun/pasivas.js?v=20261210hongo';
+  const PASIVAS_SRC = '../comun/pasivas.js?v=20261212dren';
   let pasivasCargando = null;
   function cargarPasivas(){
     if(typeof PASIVAS_BASE !== 'undefined') return Promise.resolve();

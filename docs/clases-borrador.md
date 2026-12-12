@@ -106,7 +106,7 @@ cuesta 1 por defecto (`jobBudget`, 3 puntos + 3 por nivel).
    esquivar (mide la distancia al elegir la Evasión), cobra y abre el duelo nuevo. *(Auditada 2026-10-13 con el dueño; original:
    «Contraataque [2] — Permite realizar un ataque de oportunidad después de esquivar un ataque.»)*
 
-## Asalto ✅ (auditado entero, 2026-12-12, P465: falta su nivel 2 y el nombre de la pasiva que reemplaza a Robar SP)
+## Asalto ✅ (auditado entero, 2026-12-12, P465: falta su nivel 2)
 
 1. ✅ **Dash** — SP 3, No2 1 (fijo: cubre todo el desplazamiento, no por
    casillero — la gracia de la skill, confirmado por el dueño 2026-09-27).
@@ -159,7 +159,7 @@ cuesta 1 por defecto (`jobBudget`, 3 puntos + 3 por nivel).
    roll: hasta 2 casilleros pagando sus No2, sin ataque de oportunidad, aunque
    el ataque no lo dé (golpe directo, cono, onda). *(Auditada 2026-10-10 con el
    dueño: el «giro» es el dodge roll.)*
-10. ❌ **Robar SP** — sale del Asalto (dueño, 2026-12-12, P465): pasa a ser una **pasiva para todos**, con otro nombre (a elegir). Original: «[1] — Gana 2 SP por cada crítico obtenido».
+10. ❌ **Robar SP** — sale del Asalto (dueño, 2026-12-12, P465): pasa a ser la pasiva para todos **Drenar esencia** (cada crítico tuyo le roba 2 SP al golpeado y te los pasa; 1 de Job). Original: «[1] — Gana 2 SP por cada crítico obtenido».
 11. ✅ **Bomba de humo** — **SP:** 3. **No2:** 3. Reventás una bomba a tus pies: una nube de humo de diámetro 3 (7 casillas) por 1 turno, que tapa la vista
     desde afuera; entrás en **Sigilo** aunque te estén mirando (el que está pegado a vos, adentro del humo, te sigue viendo y te descubre); y te movés
     **hasta 3 casillas gratis** (2 hasta el 2026-12-12), sin ataques de oportunidad. ⚙ Automatizado. *(Skill nueva, 2026-10-26: la Bomba de humo de los creeps, que el dueño

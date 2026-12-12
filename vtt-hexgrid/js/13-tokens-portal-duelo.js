@@ -2376,6 +2376,7 @@ async function dueloAplicarDanoBase(d, o){
       if(idHab && idHab.estado && entro > 0 && !(d.contacto && d.contacto.resistioEstado)) await dueloIdentidadEstado(d, elHab, idHab).catch(err => console.error('La identidad del elemento:', err));
       if(N > 1 && ((d.hab && d.hab.cadena) || (!d.hab && dn.magico && dn.magico.cadena))) await dueloCadena(d, N, {golpe: {id: d.defensor.tokenId, entro: entro, antes: num(res.previo), despues: num(res.nuevo)}}).catch(err => console.error('No se pudo hacer saltar el rayo:', err));
       if(!suelto && num(res.previo) > 0 && num(res.nuevo) <= 0 && typeof ordenSedDeSangre === 'function') ordenSedDeSangre(d).catch(err => console.error('Sed de sangre:', err));
+      if(!suelto && !inv && d.crit && d.crit.critico && typeof drenarEsencia === 'function') drenarEsencia(d).catch(err => console.error('Drenar esencia:', err));   // 🩸 (P465)
       const cuenta = [{s: '', txt: 'El duelo sugería', v: sug}, inv ? {s: '', txt: 'Invulnerable: el golpe no hace nada'} : {s: '=', txt: '✍ se aplicó a mano: entra a la vida', v: entro, f: 1}];
       return {...base, cuenta, aMano: {valor: N, sugerido: sug}, defensa: 0, recibido: entro, absorbido: 0, invulnerable: inv, hpAntes: num(res.previo), hpDespues: num(res.nuevo),
         ...(espinas ? {espinas} : {}), ...(espejo ? {espejo} : {}), ...(drena ? {drena} : {}), ...(luzSanadora ? {luzSanadora} : {}), ...(porDano ? {porDano} : {})};
@@ -2598,6 +2599,8 @@ async function dueloAplicarDanoBase(d, o){
     // 🩸 Sed de sangre (2026-11-05, js/102): si el golpe dejó al rival en 0, quien pegó sube en el orden de turnos.
     if(!suelto && ((num(res.previo) > 0 && num(res.nuevo) <= 0) || (magico && num(magico.hpAntes) > 0 && num(magico.hpDespues) <= 0)))
       if(typeof ordenSedDeSangre === 'function') ordenSedDeSangre(d).catch(err => console.error('Sed de sangre:', err));
+    // 🩸 Drenar esencia (P465, js/102): el golpe crítico que entra le roba SP al golpeado.
+    if(!suelto && d.crit && d.crit.critico && !res.r.invulnerable && typeof drenarEsencia === 'function') drenarEsencia(d).catch(err => console.error('Drenar esencia:', err));
     const cuenta = armarCuenta(res);
     // `perfora`: solo si la Perfora mandó (pasaron esos N, la Defensa frenaba más): el duelo lo cuenta así.
     return {...base, desgaste, ...(desgasteDur ? {desgasteDur} : {}), cuenta, defensa: crit ? (perfEsp ? perfEsp.def : restaIgnorando) : def, ...(perfora ? {perfora} : {}), ...(freno ? {freno} : {}), recibido: num(res.r.recibido), absorbido: num(res.r.absorbido), ...(num(res.r.vida) > 0 ? {vidaAbs: num(res.r.vida)} : {}), ...vidaCampos(res.r), invulnerable: !!res.r.invulnerable, ...(num(res.r.mitiMiti) > 0 ? {mitiMiti: num(res.r.mitiMiti), mitiMitiNombre: String(res.r.mitiMitiNombre || '').slice(0, 40), mitiMitiTxt: String(res.r.mitiMitiTxt || 'Miti-Miti').slice(0, 20)} : {}), hpAntes: num(res.previo), hpDespues: num(res.nuevo), ...(resElem > 0 ? {resiste: true} : {}), ...(resElem < 0 || (idHab && num(idHab.mult) > 1) ? {debil: true} : {}), ...(espinas ? {espinas} : {}), ...(espejo ? {espejo} : {}), ...(drena ? {drena} : {}), ...(luzSanadora ? {luzSanadora} : {}), ...(magico ? {magico} : {}), ...(porDano ? {porDano} : {})};

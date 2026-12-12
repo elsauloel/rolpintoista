@@ -133,6 +133,13 @@ const PASIVAS_BASE = [
      '⚙ Automatizado: el duelo te pregunta «¿Contraatacás?».'].join('\n'), mods: [{stat: 'gentileza', val: 1}]},
   {poolId: 'sed-de-sangre', nombre: 'Sed de sangre', jobCosto: 1, etiquetas: ['warrior', 'asalto', 'turnos'],
    detalle: 'Cuando un rival cae por tu golpe, el subidón te pone primero en la fila: subís 2 lugares en el orden de turnos (si ya jugaste esta ronda, al empezar la próxima). ⚙ Automatizado: lo hace el mapa del GM cuando el golpe del duelo lo deja en 0.', mods: [{stat: 'sedsangre', val: 2}]},
+  // 🩸 Drenar esencia (dueño, 2026-12-12, P465: «Robar SP» del Asalto pasa a ser una pasiva para todos, «algo como drenar esencia, y los 2 SP se los
+  // robás al otro»).
+  {poolId: 'drenar-esencia', nombre: 'Drenar esencia', jobCosto: 1, etiquetas: ['asalto', 'recursos', 'ataque'],
+   detalle: 'Cada crítico tuyo le roba 2 SP al golpeado y te los pasa.',
+   reglas: ['Si tiene menos de 2 SP, te llevás lo que tenga; si no tiene, nada.', 'No te pasa de tu SP máximo (lo que sobra, igual se lo sacás).',
+     'Con cualquier golpe crítico: un ataque con tu arma o una habilidad.', '⚙ Automatizado: lo hace el mapa cuando el golpe crítico entra, y les avisa a los dos.'].join('\n'),
+   mods: [{stat: 'drenaesencia', val: 2}]},
   // ⚔ Sed de batalla (dueño, 2026-11-05, del boceto del W1 Hachero: «sumamos Sed de batalla como pasiva, que la puedan elegir los jugadores también»).
   {poolId: 'sed-de-batalla', nombre: 'Sed de batalla', jobCosto: 1, etiquetas: ['warrior', 'asalto', 'recursos'],
    detalle: 'Cuando un rival cae por tu golpe, el envión te devuelve el aire: ganás 3 No2, aunque pases de tu máximo.',
@@ -247,7 +254,7 @@ const FiltroPasivas = (() => {
     ataque: ['pdg', 'dmg', 'crit', 'critpot', 'rng', 'pdgmg', 'dmgesp', 'ojocarancho', 'enjambre', 'sedsangre', 'gentileza', 'pdgopor', 'pdgcontra'],
     defensa: ['def', 'eva', 'parry', 'bloqueo', 'tipo1', 'tipo2', 'tipo3', 'tipo4', 'tipo5', 'trinchera', 'rescritmitad', 'rescritcuarto', 'escurridizo', 'armadmg'],
     aguante: ['hpmax'], resistencias: ['resmg', 'resm', 'rescc', 'restoxico', 'resfuego', 'reshielo', 'reselectrico', 'resacido', 'resluz', 'ressiniestro'],
-    recursos: ['sp', 'spregen', 'nitros', 'sedbatalla'], 'curación': ['curamas', 'curamasarea'], turnos: ['ini', 'inifijo', 'ritmo'],
+    recursos: ['sp', 'spregen', 'nitros', 'sedbatalla', 'drenaesencia'], 'curación': ['curamas', 'curamasarea'], turnos: ['ini', 'inifijo', 'ritmo'],
     'percepción': ['vision', 'percepcion'], sigilo: ['sigilo', 'pasossilenciosos'], carga: ['crgmax', 'capcinturon'], 'en grupo': ['enjambre', 'ritmo'],
   };
   const MAGICOS = ['pdgmg', 'dmgesp', 'sp', 'spregen'];

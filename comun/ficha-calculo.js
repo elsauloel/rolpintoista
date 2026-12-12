@@ -114,6 +114,7 @@ const FichaCalculo = (() => {
     {id:'enjambre', label:'Táctica de enjambre', full:'Táctica de enjambre: + ese número a la Probabilidad de Golpe por cada aliado pegado a vos al atacar con tu arma (lo suma el mapa)'},
     {id:'trinchera', label:'Aguante de trinchera', full:'Aguante de trinchera: + ese número a la Defensa y a la Defensa especial por cada enemigo pegado a vos cuando te llega el golpe (lo suma el mapa)'},
     {id:'sedbatalla', label:'Sed de batalla', full:'Sed de batalla: cuando un rival cae por tu golpe, ganás ese número de No2 (aunque pases de tu máximo)'},
+    {id:'drenaesencia', label:'Drenar esencia', full:'Drenar esencia: cada crítico tuyo le roba al golpeado ese número de SP (si los tiene) y te los pasa (sin pasar de tu máximo)'},
     {id:'sedsangre', label:'Sed de sangre', full:'Sed de sangre: cuando un rival cae por tu golpe, subís ese número de lugares en el orden de turnos'},
     {id:'prisa', label:'Prisa (versión vieja)', full:'Prisa, versión vieja: ya no hace nada. Desde el 2026-11-22 la pasiva Prisa da +5 fijo al resultado de la Iniciativa (la copia vieja se convierte sola)'},
     // 💨 Iniciativa fija (2026-11-22, dueño: la Prisa «+5 al resultado de la tirada. Fijo»): se suma al RESULTADO de la tirada de Iniciativa, no al número

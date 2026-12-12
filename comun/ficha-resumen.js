@@ -153,7 +153,7 @@ const FichaResumen = (() => {
       // (P313) `sobreCuenta` va siempre (el cartel «ya no tenés sobrepeso» cuenta el antes y el ahora) y `pantalla` dice qué pantalla lo guardó: el
       // cartel sale solo ahí (Combatiente.sobrepesoAviso).
       sobre: n(c.sobrecarga), sobreCuenta: cuentaSobrepeso(c), pantalla: pantallaYo(),
-      ritmo: n(c.final.ritmo), sedSangre: n(c.final.sedsangre), sedBatalla: n(c.final.sedbatalla), escurridizo: n(c.final.escurridizo), ojoCarancho: n(c.final.ojocarancho), enjambre: n(c.final.enjambre), trinchera: n(c.final.trinchera), curaMas: n(c.final.curamas), curaMasArea: n(c.final.curamasarea),   // 🥁🩸 orden de turnos (2026-11-05, vtt-hexgrid/js/102)
+      ritmo: n(c.final.ritmo), sedSangre: n(c.final.sedsangre), sedBatalla: n(c.final.sedbatalla), drenaEsencia: n(c.final.drenaesencia), escurridizo: n(c.final.escurridizo), ojoCarancho: n(c.final.ojocarancho), enjambre: n(c.final.enjambre), trinchera: n(c.final.trinchera), curaMas: n(c.final.curamas), curaMasArea: n(c.final.curamasarea),   // 🥁🩸 orden de turnos (2026-11-05, vtt-hexgrid/js/102)
       zumbido: n(c.final.zumbido),
       asfixia: n(c.final.asfixia),   // 🍄 Esporas que asfixian (2026-12-10, js/161 del mapa)
       esporas: n(c.final.esporas),   // 🍄 Esporas de confusión (2026-12-09, js/161 del mapa)   // 🐝 Zumbido (2026-12-09, js/160 del mapa)

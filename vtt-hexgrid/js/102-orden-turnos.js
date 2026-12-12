@@ -184,6 +184,39 @@ async function sedDeBatalla(atk, ta, def){
   }catch(err){ console.error('Sed de batalla: el aviso', err); toast(txt); }
 }
 
+// ---------- 🩸 Drenar esencia (pasiva, P465, 2026-12-12): un golpe crítico le roba N SP (2) al golpeado y se los pasa a quien pegó ----------
+// La llama dueloAplicarDano (js/13) cuando el golpe crítico entra. Se lleva lo que el otro tenga (hasta N); a quien pegó, sin pasar de su máximo.
+async function drenarEsencia(d){
+  const atk = d.atacante && d.atacante.tokenId, def = d.defensor && d.defensor.tokenId;
+  const ta = atk ? tokens.get(atk) : null, td = def ? tokens.get(def) : null;
+  if(!ta || !td || !dueloEsRival(ta, td)) return;
+  const n = ordenPasiva(ta, 'drenaEsencia', 'drenaesencia');
+  if(!(n > 0)) return;
+  const esInv = t => String(t.fichaId || '').includes(SEP_INVOCACION);
+  let robado = 0;
+  if(td.tipo === 'creep' && typeof acCambiarCreep === 'function')
+    await acCambiarCreep(td.fichaId, c => { robado = Math.min(n, Math.max(0, num(c.sp))); c.sp = num(c.sp) - robado; return {ok: true}; });
+  else if(td.tipo === 'pj' && !esInv(td) && typeof editarPersonajeMapa === 'function'){
+    const r = (fichasPub.get(td.fichaId) || {}).resumen || {};
+    await editarPersonajeMapa(String(td.fichaId), S => { const tiene = Math.max(0, num(r.spMax) - num(S.spGastado)); robado = Math.min(n, tiene); S.spGastado = num(S.spGastado) + robado; return robado > 0; });
+  }
+  const quien = ordenNombre(atk), rival = ordenNombre(def);
+  if(!(robado > 0)){ try{ mesaLinea(`🩸 Drenar esencia: ${quien} hizo crítico, pero ${rival} no tenía SP para robarle`, 'recordatorio'); }catch(err){} return; }
+  let gano = 0;
+  if(ta.tipo === 'creep' && typeof acCambiarCreep === 'function')
+    await acCambiarCreep(ta.fichaId, c => { const max = CreepCalculo.spMax(c); gano = Math.max(0, Math.min(robado, max - num(c.sp))); c.sp = num(c.sp) + gano; return {ok: true}; });
+  else if(ta.tipo === 'pj' && !esInv(ta) && typeof editarPersonajeMapa === 'function')
+    await editarPersonajeMapa(String(ta.fichaId), S => { gano = Math.min(robado, Math.max(0, num(S.spGastado))); S.spGastado = num(S.spGastado) - gano; return true; });
+  const txt = `🩸 Drenar esencia: ${quien} le robó ${fmt(robado)} SP a ${rival} con el crítico` + (gano < robado ? ` (gana ${fmt(gano)}: ya estaba al máximo)` : '');
+  try{ mesaLinea(txt, 'recordatorio'); }catch(err){}
+  if(typeof momentoAbrir !== 'function'){ toast(txt); return; }
+  const para = ta.tipo === 'creep' ? '' : ((fichasPub.get(ta.fichaId) || {}).resumen || {}).control || ta.duenoUid || '';
+  try{
+    await momentoAbrir({tipo: 'buff', icono: '🩸', titulo: `Drenar esencia · ${quien}`, resultado: `Con el crítico le robó ${fmt(robado)} SP a ${rival}.`, estado: 'listo',
+      datos: para ? {paraUid: para, aviso: true, boton: 'Entendido', veredicto: {tono: 'bueno', grande: `+${fmt(gano)} SP`, chico: `🩸 Drenar esencia: le robaste ${fmt(robado)} SP a ${rival}`}} : {chico: true}});
+  }catch(err){ console.error('Drenar esencia: el aviso', err); toast(txt); }
+}
+
 /* ---------- al empezar la ronda (js/04 iniciativaSiguiente, la pantalla del GM, antes de guardar la ronda nueva) ----------
    `ordenIds` = el orden ya cerrado (con la Demora aplicada). → {ordenIds, lineas, cambios, usados, pendientes: [], mufas} o null si no hay nada. */
 async function ordenInicioRonda(ordenIds){

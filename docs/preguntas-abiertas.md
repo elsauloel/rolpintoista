@@ -4775,7 +4775,7 @@ Sueltas del Warrior: Arte de la guerra ¿una vez por turno o sin límite? (P437 
   Contraataque +2 al daño · Desarmar 2 SP (4 en turno ajeno) · Golpe brutal Crítico potente +4 y +3 al daño (sigue −2 a la Evasión). Probado en el mapa:
   la Carga de nivel 2 empujó al rival 1 casilla y lo dejó Sentado.
 
-## P465 · Auditoría del Asalto antes de su nivel 2 (2026-12-12, P463) — ✅ decidida (falta el nombre de la pasiva)
+## P465 · Auditoría del Asalto antes de su nivel 2 (2026-12-12, P463) — ✅ decidida y programada
 Auditadas 7 de 11 (Dash, Tajear, Envenenar arma, Degollar, Sprint, Tronco de huída, Bomba de humo; Ojo de asesino y Bolsillo ajeno son nuevas y ya
 están cerradas). Faltan:
 1. **Lisiar** (automatizada pero nunca cerrada): 2 SP y lo de un ataque; Crítico frecuente +1, Crítico potente +4; Lesión −1 PdG 2 turnos (con crítico,
@@ -4790,3 +4790,6 @@ están cerradas). Faltan:
 - ✅ **Dueño, 2026-12-12**: Lisiar y Backstab, tal cual la propuesta. **Robar SP** sale del Asalto: pasiva para todos, con un nombre más creativo (a
   elegir). **Invi** se retira: en su lugar, la Bomba de humo, igual a la de los creeps (Sigilo aunque te vean, humo y hasta 3 casillas gratis; la del
   Asalto ya existía con 2: pasa a 3). Programado: Backstab (`soloEspalda`: el mapa avisa si no está a la espalda), Bomba de humo a 3, sin Invi ni Robar SP.
+- ✅ **Dueño, 2026-12-12**: la pasiva se llama **Drenar esencia** y los 2 SP se los robás al golpeado. Programada (`comun/pasivas.js`, stat
+  `drenaesencia`; el mapa: `drenarEsencia`, vtt-hexgrid/js/102, la llama el daño del duelo cuando entra un crítico). 1 de Job. Probada en el mapa: un
+  crítico de J1 le sacó 2 SP al creep (10 → 8) y J1 los ganó (19 → 21), con el aviso.

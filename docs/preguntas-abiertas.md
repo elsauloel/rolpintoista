@@ -4812,6 +4812,7 @@ Propuesta de Claude (una mejora que se note en cada una; costo ajustado donde ha
 - **Degollar**: ya no quedás Expuesto, pero hasta tu próximo turno **−3 a la Evasión, el Parry y el Bloqueo** (estado «Al descubierto»).
 - **Sprint, desde el nivel 1**: **2 SP y 1 No2**, 3 casilleros pagos. Nivel 2: **3 SP y 2 No2, 5 casilleros**.
 - **Tronco de huída**: en nivel 2, **3 SP** (también en turno ajeno).
+- **Bolsillo ajeno** (dueño, 2026-12-12, después): en nivel 2 también **el doble de oro** cuando el robo lleva oro (a un creep humano o humanoide, siempre; a otro personaje, con el cinturón vacío). `oroX` en el efecto Robo.
 - **Bomba de humo**: la misma nube; te movés **4 casillas** y tu **próximo ataque tiene +2 a la PdG**, sin vencer con los turnos (estado «Desde el humo», una carga).
 Programado: `nv2` en `comun/skills-clase.js`; el Dash atraviesa hasta 2 (`dashMapa.rivales`, vtt-hexgrid/js/76); el robo de 2 unidades
 (`veces`, vtt-hexgrid/js/47, con un cartel «¡Robaste!» por cosa y una sola huida); el dodge roll del Tronco de 3 (`flash.dodgeN`); `ajustarPreset`

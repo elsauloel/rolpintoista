@@ -113,7 +113,7 @@ Dash 4 casillas y atraviesa hasta 2 enemigos (4 SP, 1 No2) · Lisiar: Lesión �
 6 con crítico, Perfora 2 (4 SP) · Envenenar arma: 3 cargas y Veneno ×4 (3 SP) · Backstab: +8, Crítico frecuente +1, Crítico potente +2 (3 SP) ·
 Degollar: sin Expuesto, −3 a Evasión, Parry y Bloqueo hasta tu turno (7 SP) · Sprint: 5 casilleros (3 SP, 2 No2) · Tronco de huída: +3 y dodge roll
 de 3 (3 SP) · Ojo de asesino: +2 PdG, +4 daño, Crítico frecuente +1, Crítico potente +4 (4 SP) · Bomba de humo: mueve 4 y +2 a la PdG del próximo
-ataque (3 SP, 3 No2) · Bolsillo ajeno: +2 a la tirada y 2 unidades (3 SP, 2 No2).
+ataque (3 SP, 3 No2) · Bolsillo ajeno: +2 a la tirada, 2 unidades y el doble de oro cuando hay oro (3 SP, 2 No2).
 
 1. ✅ **Dash** — SP 3, No2 1 (fijo: cubre todo el desplazamiento, no por
    casillero — la gracia de la skill, confirmado por el dueño 2026-09-27).

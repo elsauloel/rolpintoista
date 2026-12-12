@@ -90,13 +90,13 @@ async function roboPasar(atacante, t, nombre, secreto, oro){
 // El robo a la vista: el efecto «Robo» del duelo, aplicado por el GM (dueloAplicarEfecto, js/13).
 // ⬆ `veces` (el Bolsillo ajeno de nivel 2, P466, 2026-12-12): se lleva esa cantidad de unidades; el oro, una sola vez; una sola huida, y el cartel
 // «¡Robaste!» muestra una cosa detrás de la otra (`botin.mas`).
-async function roboAplicar(d, t, veces){
-  const n = Math.max(1, Math.min(5, Math.round(num(veces)) || 1));
-  if(n === 1) return roboAplicarUno(d, t, {});
+async function roboAplicar(d, t, veces, oroX){   // `oroX` (nivel 2, dueño 2026-12-12): el oro que se lleva, por N
+  const n = Math.max(1, Math.min(5, Math.round(num(veces)) || 1)), ox = Math.max(1, Math.min(5, Math.round(num(oroX)) || 1));
+  if(n === 1) return roboAplicarUno(d, t, {oroX: ox});
   const juntar = [], notas = [], tomados = [];
   let r = null;
   for(let i = 0; i < n; i++){
-    r = await roboAplicarUno(d, t, {juntar, sinOro: i > 0, tomados});
+    r = await roboAplicarUno(d, t, {juntar, sinOro: i > 0, tomados, oroX: ox});
     if(r && r.nota && !(i > 0 && r.sinEfecto)) notas.push(r.nota);
     if(r && (r.manual || r.sinEfecto)) break;
   }
@@ -118,12 +118,12 @@ async function roboAplicarUno(d, t, o){
   if(e.nada){
     if(o.sinOro) return {nota: 'no le quedaba nada más en el cinturón', sinEfecto: true};
     // 💰 Con el cinturón vacío se lleva oro (2026-11-03, dueño: «si el cinturón está vacío, se lleva oro, 1d6 por nivel»).
-    const n = roboOroCuanto(d.atacante);
+    const n = roboOroCuanto(d.atacante) * (o.oroX || 1);
     const mal = await roboOro(d.atacante, t, n, false);
     if(mal) return mal;
     momentoAbrir({tipo: 'robo', icono: '🫳', titulo: `${d.atacante.nombre} le robó a ${nombreDe(t)}`, resultado: `Se llevó: oro (hasta ${n} DDE). Si lo atrapan, lo recuperan.`, estado: 'listo'});
     huir(null);
-    return {nota: `le robó oro (1d6 × nivel: ${n} DDE)`};
+    return {nota: `le robó oro (1d6 × nivel${(o.oroX || 1) > 1 ? ' × ' + o.oroX : ''}: ${n} DDE)`};
   }
   const mal = t.tipo === 'creep' ? await roboDeCreep(d.atacante, t, e) : await roboPasar(d.atacante, t, e.nombre, false);
   if(mal) return mal;
@@ -161,6 +161,7 @@ async function roboPjACreep(d, t, e, o){
     botin.item = e.nombre; if(cat){ botin.itemId = cat.id; botin.tier = cat.tier || 'Común'; }
   }
   const oro = o.sinOro ? {n: 0} : roboOroDeCreep(d.atacante, t);
+  if(oro.n > 0 && num(o.oroX) > 1){ oro.n *= Math.round(num(o.oroX)); oro.txt += ` × ${Math.round(num(o.oroX))}`; }   // 💰 nivel 2: el doble
   if(oro.n > 0){
     try{ await modificarCreep(t.fichaId, sc => { sc.oroPerdido = Math.max(0, num(sc.oroPerdido)) + oro.n; return {}; }); botin.oro = oro.n; botin.oroTxt = oro.txt; }
     catch(err){ console.error('No se pudo descontar el oro robado:', err); }

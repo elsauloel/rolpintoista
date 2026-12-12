@@ -3648,7 +3648,7 @@ async function dueloAplicarEfectoBase(d, ef){
       detalle: `Marcado por ${quien}: brilla y no puede entrar en sigilo; ${quien} le pega mejor (+1 PdG, +1 de daño, +1 a los dos críticos). Dura hasta que ${quien} ataque a otro.`});
   }
   // 💪 Empower (Support; rehecho el 2026-10-22): +3 a la próxima tirada de quien lo recibe (vos o un aliado a la vista), con el estado Empower.
-  if(/^robo$/i.test(String(spec.nombre || '').trim()) && typeof roboAplicar === 'function') return roboAplicar(d, t, num(ef && ef.veces));   // 🫳 Robar (js/47)
+  if(/^robo$/i.test(String(spec.nombre || '').trim()) && typeof roboAplicar === 'function') return roboAplicar(d, t, num(ef && ef.veces), num(ef && ef.oroX));   // 🫳 Robar (js/47)
   if(spec.nombre === 'Empower') return empowerAplicar(d, t, Math.round(num(ef.suma)) || 3);
   if((spec.nombre === 'Enyetar' || spec.nombre === 'Mal de ojo') && typeof enyetarAplicar === 'function') return enyetarAplicar(d, t);   // 🧿 el de los creeps (js/60)   // 🐈‍⬛ Enyetar (Debuffer, 2026-10-12, js/38)
   // La cosecha (2026-10-07, Varita de la cosecha): la marca lleva el nombre de quien la puso («Cosecha de juan»); si muere marcado, ese

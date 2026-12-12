@@ -53,7 +53,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=20261212as2"></script>
+<script src="combatiente.js?v=20261212as4"></script>
 <script src="creep-calculo.js?v=apuresp1"></script>
 <script src="creep-botonera.js?v=piezas1211"></script>
 <script src="creep-acciones.js?v=apuresp1"></script>
@@ -118,7 +118,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js?v=20261212as2"></script>
-<script src="duelo.js?v=20261212as2"></script>
+<script src="duelo.js?v=20261212as4"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=20261212nv2"></script>
@@ -132,7 +132,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261210gusano"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261212dren"></script>
-<script src="skills-clase.js?v=20261212as2"></script>
+<script src="skills-clase.js?v=20261212as4"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -1036,7 +1036,7 @@ prueba('⬆ Nivel 2 del Asalto (P466, 2026-12-12): las 11 mejoras, los estados c
     [tron.costo, tron.turnoAjenoSp, tron.duelo.flash.bono, tron.duelo.flash.dodgeN, tron.duelo.flash.en.join(), tron.duelo.flash.dodge],
     [N('asalto-ojo-de-asesino').costo, N('asalto-ojo-de-asesino').duelo.arma.pdg, N('asalto-ojo-de-asesino').duelo.arma.fijo, N('asalto-ojo-de-asesino').duelo.arma.critBono, N('asalto-ojo-de-asesino').duelo.arma.critpotBono],
     [bomba.costo, bomba.bombaHumo.mover, bomba.bombaHumo.radio, bomba.bombaHumo.estado, humo.cargas, humo.golpe.pdg, humo.permanente],
-    [bol.costo, bol.nitrosCosto, bol.duelo.tiraBono, bol.duelo.efectos[0].veces, bol.duelo.tira, ej.efectos[0].veces, ej.tira.bono]],
+    [bol.costo, bol.nitrosCosto, bol.duelo.tiraBono, bol.duelo.efectos[0].veces, bol.duelo.tira, ej.efectos[0].veces, ej.tira.bono, ej.efectos[0].oroX]],
     [true, 11,
     [4, 2, '4', 1],
     ['3', -2, 3, -4],
@@ -1048,7 +1048,7 @@ prueba('⬆ Nivel 2 del Asalto (P466, 2026-12-12): las 11 mejoras, los estados c
     ['3', '3', 3, 3, 'eva', true],
     ['4', 2, 4, 1, 4],
     ['3', 4, 1, 'Desde el humo', 1, 2, true],
-    ['3', 2, 2, 2, 'sigilo', 2, 2]]);
+    ['3', 2, 2, 2, 'sigilo', 2, 2, 2]]);
 });
 prueba('🔥 Sacadito (Warrior, 2026-12-12, P464): 4 SP, una vez por turno; 10 No2 solo para atacar con la misma arma; lo que sobra se va al terminar el turno; y los topes de X', () => {
   const W = CLASES_SKILLS.find(k => k.id === 'warrior').habilidades, hab = W.find(h => h.id === 'warrior-sacadito');

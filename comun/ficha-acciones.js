@@ -1690,7 +1690,7 @@ const FichaAcciones = (() => {
     }
     // 💨 La Bomba de humo (2026-10-26, el Asalto): la niebla a sus pies, Sigilo y el movimiento libre (vtt-hexgrid/js/57).
     if(h.bombaHumo){
-      try{ ui.alMapa('bomba-humo-habilidad', {fichaId: ui.yo().ref, casteadorTipo: 'pj', nombre: h.nombre, radio: num(h.bombaHumo.radio) || 1, turnos: num(h.bombaHumo.turnos) || 1, mover: num(h.bombaHumo.mover) || 2}); }
+      try{ ui.alMapa('bomba-humo-habilidad', {fichaId: ui.yo().ref, casteadorTipo: 'pj', nombre: h.nombre, radio: num(h.bombaHumo.radio) || 1, turnos: num(h.bombaHumo.turnos) || 1, mover: num(h.bombaHumo.mover) || 2, ...(h.bombaHumo.estado ? {estado: String(h.bombaHumo.estado)} : {})}); }   // `estado` (⬆ nivel 2: Desde el humo)
       catch(err){ console.error('No se pudo avisar la Bomba de humo al mapa:', err); }
       return;
     }

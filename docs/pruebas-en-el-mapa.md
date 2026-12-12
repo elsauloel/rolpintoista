@@ -4170,3 +4170,10 @@ Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en
 
 - ⬆ Nivel 2 de habilidades (2026-12-12, P463): ver en la ficha el botón «⬆ Nivel 2», la ventana con el antes y el después, el Job descontado y «⬇ Nv 1». También, en una partida, el Remolino, el Golpe brutal, el Sacadito, el Estoicismo y el Contraataque de nivel 2 (las pruebas automáticas los cubren; en el mapa solo se probó la Carga).
 - 🗡 Backstab (2026-12-12, P465): falta verlo atacando de verdad desde la espalda (con y sin Sigilo): no tiene que avisar y suma el bono de siempre. De frente ya se probó (avisa y deja seguir).
+
+## ⬆ Nivel 2 del Asalto (P466, 2026-12-12) — probado en «Prueba · General», con capturas
+- [x] **Dash nivel 2**: el personaje atravesó a dos creeps en línea (con una casilla libre entre ellos), le pegó a cada uno al pasar y terminó detrás del segundo, en la casilla esperada.
+- [x] **Tronco de huída nivel 2**: atacado por un creep, el botón ⚡ «Tronco de huída +3» aparece en el momento de elegir la defensa (junto a Evasión y Parry; la duda del dueño). Al usarlo en turno ajeno pregunta «¿es tu turno?» y cobra 3 SP; ganó la Evasión y el cartel dijo «hasta 3 casilleros».
+- [x] **Bomba de humo nivel 2**: el cartel de moverse dice 4 casilleros y al personaje le quedó «Desde el humo» con 1 carga; la Mesa lo anuncia.
+- [x] **Bolsillo ajeno nivel 2**: a un creep con dos cosas en el cinturón le sacó las dos (y el oro una sola vez). Se corrigió que a veces volviera a elegir la misma (el cinturón leído todavía la mostraba).
+- [ ] Falta con clics: el segundo cartel «¡Robaste!» (después de guardar la primera cosa) y que las dos lleguen a la ficha; el +2 de «Desde el humo» en el ataque siguiente; Degollar «Al descubierto» (−3); Envenenar de 3 cargas y Sprint de 5 (la lógica ya existía y está en las pruebas automáticas).

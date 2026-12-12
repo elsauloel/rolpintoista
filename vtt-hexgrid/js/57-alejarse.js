@@ -67,6 +67,14 @@ async function bombaDeHumo(msg){
     toast(`💨 ${aviso}`);
     try{ mesaLinea(`💨 ${nom}: ${aviso}`, 'recordatorio'); }catch(err){}
   }
+  // ⬆ `estado` (la Bomba de humo de nivel 2, P466): el que le queda al salir del humo (Desde el humo: +2 a la PdG de su próximo ataque).
+  if(msg.estado){
+    try{
+      if(creep){ if(soyGM) await modificarCreep(t.fichaId, sc => EstadosAplicar.aplicarACreep(sc, {nombre: String(msg.estado)})); }
+      else await EstadosAplicar.encolarPj({fichaId: t.fichaId, duenoUid: t.duenoUid, spec: {nombre: String(msg.estado)}, origen: nom});
+      try{ mesaLinea(`💨 ${quien} queda ${/^desde el humo$/i.test(msg.estado) ? 'con +2 a la Probabilidad de Golpe de su próximo ataque (Desde el humo)' : 'con ' + msg.estado}.`, 'recordatorio'); }catch(err){}
+    }catch(err){ console.error('Bomba de humo: el estado', err); toast(`💨 ${quien}: ${msg.estado}, a mano`); }
+  }
   if(mover > 0){
     seleccionar(tid);
     dodgeBanner = {id: 'humo-' + Date.now(), tokenId: tid, nombre: quien, libre: true, alejarse: mover, motivo: nom};

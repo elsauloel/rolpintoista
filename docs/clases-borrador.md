@@ -106,7 +106,14 @@ cuesta 1 por defecto (`jobBudget`, 3 puntos + 3 por nivel).
    esquivar (mide la distancia al elegir la Evasión), cobra y abre el duelo nuevo. *(Auditada 2026-10-13 con el dueño; original:
    «Contraataque [2] — Permite realizar un ataque de oportunidad después de esquivar un ataque.»)*
 
-## Asalto ✅ (auditado entero, 2026-12-12, P465: falta su nivel 2)
+## Asalto ✅ (auditado entero, 2026-12-12, P465; nivel 2 hecho, P466)
+
+**Nivel 2 (P466, 2026-12-12)** — se sube desde la ficha («⬆ Nivel 2»):
+Dash 4 casillas y atraviesa hasta 2 enemigos (4 SP, 1 No2) · Lisiar: Lesión −2 por 3 turnos, −4 con crítico (3 SP) · Tajear: Sangrado 4 ×3 turnos,
+6 con crítico, Perfora 2 (4 SP) · Envenenar arma: 3 cargas y Veneno ×4 (3 SP) · Backstab: +8, Crítico frecuente +1, Crítico potente +2 (3 SP) ·
+Degollar: sin Expuesto, −3 a Evasión, Parry y Bloqueo hasta tu turno (7 SP) · Sprint: 5 casilleros (3 SP, 2 No2) · Tronco de huída: +3 y dodge roll
+de 3 (3 SP) · Ojo de asesino: +2 PdG, +4 daño, Crítico frecuente +1, Crítico potente +4 (4 SP) · Bomba de humo: mueve 4 y +2 a la PdG del próximo
+ataque (3 SP, 3 No2) · Bolsillo ajeno: +2 a la tirada y 2 unidades (3 SP, 2 No2).
 
 1. ✅ **Dash** — SP 3, No2 1 (fijo: cubre todo el desplazamiento, no por
    casillero — la gracia de la skill, confirmado por el dueño 2026-09-27).
@@ -150,7 +157,7 @@ cuesta 1 por defecto (`jobBudget`, 3 puntos + 3 por nivel).
    números vienen del sistema anterior y se dejaron, abiertos a revisarse;
    regla nueva del orden de turnos: quien ya jugó la ronda no repite aunque
    algo lo mueva más abajo.)*
-8. ✅ **Sprint** — **SP:** 1. **No2:** 2. Los **próximos 3 casilleros** que camines en este turno **ya están pagos** (arrastrás el token como
+8. ✅ **Sprint** — **SP:** 2. **No2:** 1 (desde el 2026-12-12, P466; antes 1 SP y 2 No2). Los **próximos 3 casilleros** que camines en este turno **ya están pagos** (arrastrás el token como
    siempre, por donde quieras). Solo pagás lo que sumen **Rengo o el terreno lento**, y alejarte de un rival **le da su ataque de oportunidad**.
    **Una vez por turno** (si la usás otra vez, avisa y deja seguir). ⚙ Automatizado: el estado Sprint y el mapa descuenta los casilleros.
    *(Auditada 2026-10-13 con el dueño; original: «Sprint [1] — 2 No2: avanza 3 casillas.»)*

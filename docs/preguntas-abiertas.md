@@ -4794,7 +4794,7 @@ están cerradas). Faltan:
   `drenaesencia`; el mapa: `drenarEsencia`, vtt-hexgrid/js/102, la llama el daño del duelo cuando entra un crítico). 1 de Job. Probada en el mapa: un
   crítico de J1 le sacó 2 SP al creep (10 → 8) y J1 los ganó (19 → 21), con el aviso.
 
-## P466 · Nivel 2 del Asalto (2026-12-12, P463) — ❓ propuesta, esperando al dueño
+## P466 · Nivel 2 del Asalto (2026-12-12, P463) — ✅ decidida y programada (2026-12-12)
 Propuesta de Claude (una mejora que se note en cada una; costo ajustado donde hace falta):
 1. **Dash**: 4 casillas en vez de 3 y podés atravesar hasta 2 enemigos (le pegás a cada uno). 4 SP y 1 No2 (+ lo de cada ataque).
 2. **Lisiar**: la Lesión pasa a −2 a la PdG por 3 turnos (con crítico, −4). 3 SP y lo de un ataque.
@@ -4807,3 +4807,12 @@ Propuesta de Claude (una mejora que se note en cada una; costo ajustado donde ha
 9. **Ojo de asesino**: +2 PdG, +4 al daño, Crítico frecuente +1 y Crítico potente +4. 4 SP y lo de un ataque.
 10. **Bomba de humo**: la nube de diámetro 5 (19 casillas) y dura 2 turnos. Mismo costo: 3 SP y 3 No2.
 11. **Bolsillo ajeno**: +2 a tu tirada y te llevás 2 unidades en vez de 1. Mismo costo: 3 SP y 2 No2.
+**✅ Respuesta del dueño (2026-12-12)**: todo tal cual, salvo:
+- **Tajear**: 1 SP más en nivel 2 → **4 SP** y lo de un ataque.
+- **Degollar**: ya no quedás Expuesto, pero hasta tu próximo turno **−3 a la Evasión, el Parry y el Bloqueo** (estado «Al descubierto»).
+- **Sprint, desde el nivel 1**: **2 SP y 1 No2**, 3 casilleros pagos. Nivel 2: **3 SP y 2 No2, 5 casilleros**.
+- **Tronco de huída**: en nivel 2, **3 SP** (también en turno ajeno).
+- **Bomba de humo**: la misma nube; te movés **4 casillas** y tu **próximo ataque tiene +2 a la PdG**, sin vencer con los turnos (estado «Desde el humo», una carga).
+Programado: `nv2` en `comun/skills-clase.js`; el Dash atraviesa hasta 2 (`dashMapa.rivales`, vtt-hexgrid/js/76); el robo de 2 unidades
+(`veces`, vtt-hexgrid/js/47, con un cartel «¡Robaste!» por cosa y una sola huida); el dodge roll del Tronco de 3 (`flash.dodgeN`); `ajustarPreset`
+acepta `sprint`, `cargas` y `golpe`; la Bomba manda `estado` al mapa (js/57). Prueba: «⬆ Nivel 2 del Asalto» en comun/pruebas.html.

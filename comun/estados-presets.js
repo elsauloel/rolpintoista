@@ -352,6 +352,10 @@ const ESTADOS_PRESET = [
   // Evasión contra disparos (`evadisparo`). También es una pasiva (comun/pasivas.js, `estado: 'Vuela'`).
   {nombre:'Vuela', polaridad:'buff', permanente:true, turnos:0, volador:true, mods:[{stat:'levitar', val:100}, {stat:'evadisparo', val:-1}],
     detalle:'Vuela bajo: nunca toca el piso. No lo frena el terreno lento, no pisa ni detecta trampas y no lo tocan las zonas del piso (las del aire, como gas o humo, sí). Pasa por encima de los tokens (no de paredes ni Sólidos), pero no puede terminar encima de nadie; si cruza por encima de un rival, antes ese rival tiene su ataque de oportunidad. No le entran Sentado ni Rengo. Cuerpo a cuerpo se le pega normal, y a los disparos (arco, ballesta, honda, arrojadiza) se expone más: −1 a la Evasión contra ellos. ⚙ Automatizado.'},
+  // 💨 Desde el humo (dueño, 2026-12-12: la Bomba de humo del Asalto en nivel 2, P466): +2 a la Probabilidad de Golpe de su próximo ataque. No vence con
+  // los turnos: es una carga (Combatiente.gastarCarga), como el Arma envenenada; se gasta en el próximo ataque, pegue o no.
+  {nombre:'Desde el humo', polaridad:'buff', permanente:true, cargas:1, golpe:{pdg:2},
+    detalle:'Salió del humo con ventaja: +2 a la Probabilidad de Golpe de su próximo ataque. No vence con los turnos: se gasta en ese ataque, pegue o no. ⚙ Automatizado.'},
   // Arma envenenada (2026-10-10, dueño: Envenenar arma del Asalto): un estado con CARGAS (Combatiente.gastarCarga): cada ataque con arma, pegue o
   // no, gasta una y suma su `golpe` (+3 de daño y Veneno ×3) a ese golpe. Sin cargas, se va. Volver a ponerlo lo deja otra vez en 2.
   {nombre:'Arma envenenada', polaridad:'buff', permanente:true, cargas:2, golpe:{fijo:3, efectos:[{nombre:'Envenenar', stacks:3}]},

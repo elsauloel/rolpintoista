@@ -1106,6 +1106,7 @@ const Duelo = (() => {
       ...(_num(e.vuela) > 0 ? {vuela: Math.min(6, Math.round(_num(e.vuela)))} : {}),   // el arma vuela N casillas (la Varita del desarme)
       ...(e.tele ? {tele: true} : {}),   // 🔮 Telekinesis (P438): el arma queda flotando bajo el control de quien la lanzó (vtt-hexgrid/js/147)
       ...(_num(e.empuja) > 0 ? {empuja: Math.min(6, Math.round(_num(e.empuja)))} : {}),   // lo empuja N casillas (2026-10-08)
+      ...(_num(e.veces) > 1 ? {veces: Math.min(5, Math.round(_num(e.veces)))} : {}),   // 🫳 el Bolsillo ajeno de nivel 2 (P466)
       ...(_num(e.trae) > 0 ? {trae: Math.min(6, Math.round(_num(e.trae)))} : {}),   // 🪝 el gancho de Arrastrar: lo trae hasta pegado (2026-11-04)
       ...(e.clava ? {clava: {turnos: Math.min(6, Math.max(1, Math.round(_num(e.clava.turnos)) || 3))}} : {}),   // 📌 Clavar a la pared (2026-10-26)
       ...(typeof e.requiereDano === 'boolean' ? {requiereDano: e.requiereDano} : {}),   // 🛡 solo si el golpe hizo daño (el Golpe de escudo, 2026-10-27)
@@ -1303,7 +1304,7 @@ const Duelo = (() => {
       else if(m.grupo && m.hab.objetivo !== 'enemigo' && !m.hab.sinDodge && ((m.hab.objetivo !== 'onda' && m.hab.objetivo !== 'cono') || m.hab.dodge || tronco || (m.hab.dodgeConEva && m.defensa && m.defensa.modo === 'eva'))){   // (dos misiles repartidos: sin dodge)   // (una onda solo si deja dodge: `hab.dodge`, Daño en área)   // hechizo de área (Paso 4 del casteo): ganar la Evasión no termina el duelo, gana el DERECHO a un dodge roll (la onda alrededor de quien la usa no da dodge: no hay a dónde salir)
         m.fase = 'dodge'; m.estado = 'esperando';
       }
-      else{ m.resultado = 'fallo'; m.fase = 'fin'; m.estado = 'resuelto'; if(tronco) m.contacto.dodgeLibre = true; }
+      else{ m.resultado = 'fallo'; m.fase = 'fin'; m.estado = 'resuelto'; if(tronco){ m.contacto.dodgeLibre = true; if(_num(m.eva.dodgeN) > 0) m.contacto.dodgeN = _num(m.eva.dodgeN); } }
       return;
     }
     if(par === 'contacto'){
@@ -1320,7 +1321,7 @@ const Duelo = (() => {
         if(m.defensa.contraEsquiva && m.defensa.contraAlcanza !== false) m.defensa = {...m.defensa, contraPre: 'pregunta'};
       }
       else if(r.gana === 'atacante'){ m.resultado = 'pego'; entrarCritico(m); }   // el golpe pega: ¿es crítico?
-      else{ m.resultado = 'fallo'; m.fase = 'fin'; m.estado = 'resuelto'; if(tronco) m.contacto.dodgeLibre = true; }
+      else{ m.resultado = 'fallo'; m.fase = 'fin'; m.estado = 'resuelto'; if(tronco){ m.contacto.dodgeLibre = true; if(_num(m.eva.dodgeN) > 0) m.contacto.dodgeN = _num(m.eva.dodgeN); } }
     }else{
       m.bloq = info;
       // 🤺 Desarmar (2026-10-21): si gana quien lo activó, el otro pierde lo que tenía en la mano (lo hace el mapa del GM, gancho `desarmado`) y
@@ -1450,7 +1451,7 @@ const Duelo = (() => {
   // Anota la tirada de `campo` ('pdg'|'eva'|'fuerza'|'bloqueo'); si ya está el otro del par, lo resuelve en la misma transacción.
   async function guardarTiro(id, campo, r, defensa, extra){
     const tiro = {total: campo === 'eva' ? Math.max(1, Math.round(_num(r.total))) : Math.round(_num(r.total)), formula: String(r.formula || '').slice(0, 60), rolls: (r.rolls || []).slice(0, 20).map(_num), mod: _num(r.mod),
-      ...(r.nota ? {nota: String(r.nota).slice(0, 60)} : {}), ...(r.dodge ? {dodge: true} : {}), ...(r.paso ? {paso: true} : {}), ...(r.base && tieneDados(r.base) ? {base: String(r.base).slice(0, 40)} : {})};   // (dodge: un Flash con dodge roll, Tronco de huída) · lo que se sumó a la tirada (2026-10-04: «+2 contra oportunidad»): se ve en el cuadro y en la Mesa
+      ...(r.nota ? {nota: String(r.nota).slice(0, 60)} : {}), ...(r.dodge ? {dodge: true, ...(_num(r.dodgeN) > 0 ? {dodgeN: Math.round(_num(r.dodgeN))} : {})} : {}), ...(r.paso ? {paso: true} : {}), ...(r.base && tieneDados(r.base) ? {base: String(r.base).slice(0, 40)} : {})};   // (dodge: un Flash con dodge roll, Tronco de huída) · lo que se sumó a la tirada (2026-10-04: «+2 contra oportunidad»): se ve en el cuadro y en la Mesa
     const fase = (campo === 'pdg' || campo === 'eva') ? 'contacto' : 'bloqueo';
     const ref = col().doc(id);
     let anuncio = '', par = null;
@@ -1623,6 +1624,7 @@ const Duelo = (() => {
       if(_num(e.vuela) > 0) o.vuela = Math.min(6, Math.round(_num(e.vuela)));   // el arma vuela N casillas (la Expelliarmus, 2026-10-07)
       if(e.tele) o.tele = true;   // 🔮 Telekinesis (P438)
       if(_num(e.empuja) > 0) o.empuja = Math.min(6, Math.round(_num(e.empuja)));   // lo empuja N casillas (2026-10-08)
+      if(_num(e.veces) > 1) o.veces = Math.min(5, Math.round(_num(e.veces)));   // 🫳 el Bolsillo ajeno de nivel 2 (P466): roba N unidades
       if(_num(e.trae) > 0) o.trae = Math.min(6, Math.round(_num(e.trae)));   // 🪝 el gancho de Arrastrar (2026-11-04): entra siempre y lo aplica solo la pantalla del GM, sin botón
       if(e.clava) o.clava = {turnos: Math.min(6, Math.max(1, Math.round(_num(e.clava.turnos)) || 3))};   // 📌 Clavar a la pared (2026-10-26)
       if(e.seguroCritico && caras > 1) o.seguroCritico = true;
@@ -3655,7 +3657,7 @@ const Duelo = (() => {
     if(!flash || !_num(flash.bono)){ if(!flash) _toast('No se usó el Flash: se anota la tirada sin él'); return r; }
     anunciarMesa(`⚡ ${flash.etq || 'Flash'}: +${_num(flash.bono)} a ${ETQ_FLASH[campo === 'eva' ? 'eva' : campo] || 'la tirada'} (${flash.quien || 'un jugador'})`);
     return {...r, mod: _num(r.mod) + _num(flash.bono), total: _num(r.total) + _num(flash.bono), formula: String(r.formula || '') + ` +${_num(flash.bono)} ⚡`,
-      ...(flash.dodge && campo === 'eva' ? {dodge: true} : {})};
+      ...(flash.dodge && campo === 'eva' ? {dodge: true, ...(_num(flash.dodgeN) > 0 ? {dodgeN: Math.round(_num(flash.dodgeN))} : {})} : {})};
   }
 
   // El «?» que explica Esquivar, Parry y Bloqueo (comun/modificadores-tirada.js; si la página no lo carga, no aparece).
@@ -5055,7 +5057,7 @@ const Duelo = (() => {
     if(campo === 'eva' && (r.estados || []).some(e => e && e.n === 'Paso atrás')) rr = {...rr, paso: true};
     if(flash && _num(flash.bono)){   // el Flash suma un «+» fijo a la tirada (y cuenta como tal en el desempate)
       rr = {...r, mod: _num(r.mod) + _num(flash.bono), total: _num(r.total) + _num(flash.bono), formula: String(r.formula || '') + ` +${_num(flash.bono)} ⚡`,
-        ...(flash.dodge && campo === 'eva' ? {dodge: true} : {})};   // Tronco de huída (2026-10-10): si gana la Evasión, dodge roll
+        ...(flash.dodge && campo === 'eva' ? {dodge: true, ...(_num(flash.dodgeN) > 0 ? {dodgeN: Math.round(_num(flash.dodgeN))} : {})} : {})};   // Tronco de huída (2026-10-10): si gana la Evasión, dodge roll
       anunciarMesa(`⚡ ${flash.etq || 'Flash'}: +${_num(flash.bono)} a ${ETQ_FLASH[campo === 'eva' ? 'eva' : campo] || 'la tirada'} (${flash.quien || 'un jugador'})`);
     }
     (campo === 'dano' ? guardarDano(id, rr, extra && extra.efectos) : guardarTiro(id, campo, rr, defensa, extra)).catch(err => { console.error('Duelo: no se pudo guardar la tirada', err); _toast('No se pudo anotar la tirada en el duelo'); })

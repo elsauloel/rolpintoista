@@ -2438,6 +2438,10 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     // ⬆ El número de la habilidad en nivel 2 (P463, 2026-12-12): el Sacadito con 15 No2, el Estoicismo con +3 por enemigo.
     if(n(s.sacadito) > 0 && base.sacadito !== undefined) base.sacadito = Math.round(n(s.sacadito));
     if(n(s.estoico) > 0 && base.estoico !== undefined) base.estoico = Math.round(n(s.estoico));
+    // (el Asalto de nivel 2, P466): el Sprint de 5 casilleros, el Arma envenenada de 3 cargas y Veneno ×4.
+    if(n(s.sprint) > 0 && base.sprint !== undefined) base.sprint = Math.round(n(s.sprint));
+    if(n(s.cargas) > 0 && base.cargas !== undefined) base.cargas = Math.round(n(s.cargas));
+    if(s.golpe && typeof s.golpe === 'object' && base.golpe) base.golpe = JSON.parse(JSON.stringify(s.golpe));
     if(n(s.stacks) && base.repetir) base.stacks = Math.max(1, Math.min(3, n(s.stacks)));   // Repitiendo (2026-10-13): cuántos disparos encadena
     if(s.detalle) base.detalle = s.detalle;
     // 🎲 El dado del Arma elemental (2026-12-05): el golpe del estado y su descripción con el dado de la habilidad.
@@ -2727,6 +2731,7 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
         valor: typeof valorDe === 'function' && Number.isFinite(Number(valorDe(e.tolera.contra || 'dmgesp'))) ? Math.round(Number(valorDe(e.tolera.contra || 'dmgesp'))) : Math.round(nf(e.tolera.valor))}} : {}),
       ...(e.clava ? {clava: {turnos: Math.min(6, Math.max(1, Math.round(nf(e.clava.turnos)) || 3))}} : {}),   // 📌 Clavar a la pared (2026-10-26): si choca contra algo sólido, Inmovilizado (vtt-hexgrid/js/13 dueloEmpujar)
       ...(nf(e.empuja) > 0 ? {empuja: Math.round(nf(e.empuja))} : {}),   // lo empuja N casillas, lejos de quien la usa (2026-10-08, ráfaga helada, vendaval)   // el arma vuela N casillas (el Desarmado de la Varita del desarme, 2026-10-07)
+      ...(nf(e.veces) > 1 ? {veces: Math.round(nf(e.veces))} : {}),   // 🫳 el Bolsillo ajeno de nivel 2 (P466): roba N unidades
       spec: e.cura ? null : {nombre: e.nombre, turnos: e.turnos, mods: e.stat ? [{stat: e.stat, val: nf(e.val)}] : e.mods,
         polaridad: e.polaridad === 'buff' || e.polaridad === 'debuff' ? e.polaridad : e.stat ? (nf(e.val) >= 0 ? 'buff' : 'debuff') : (e.escudo ? 'buff' : undefined), hp: e.hp, stacks: e.stacks, escudoMagico: e.escudo,
         ...(e.golpeDado && armaDadoNorm(e.golpeDado) ? {golpeDado: armaDadoNorm(e.golpeDado)} : {}),   // 🎲 el dado del Arma elemental (2026-12-05)   // (la polaridad que trae, 2026-10-24: ¡A la carga! quedaba como debuff)
@@ -3168,6 +3173,7 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
       ...(e.clava ? {clava: {turnos: Math.min(6, Math.max(1, Math.round(nf(e.clava.turnos)) || 3))}} : {}),   // 📌 Clavar a la pared (2026-10-26): si choca contra algo sólido, Inmovilizado (vtt-hexgrid/js/13 dueloEmpujar)
       ...(nf(e.vuela) > 0 ? {vuela: Math.round(nf(e.vuela))} : {}),   // 🎯 el arma vuela N casillas también en un ataque con el arma (el Tiro al arma, 2026-10-26)
       ...(nf(e.empuja) > 0 ? {empuja: Math.round(nf(e.empuja))} : {}),   // el empujón (2026-10-21, la Cornada): no es un estado, lo hace el mapa
+      ...(nf(e.veces) > 1 ? {veces: Math.round(nf(e.veces))} : {}),   // 🫳 el Bolsillo ajeno de nivel 2 (P466): roba N unidades
       ...(typeof e.requiereDano === 'boolean' ? {requiereDano: e.requiereDano} : {}),   // 🛡 solo si el golpe hizo daño (el Golpe de escudo, 2026-10-27)
       cura: nf(e.cura), detalle: e.detalle || ''});
     const critico = c.critico ? {

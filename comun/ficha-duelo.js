@@ -271,7 +271,7 @@ const FichaDuelo = (() => {
         const S = getS();
         const sp = FichaBotonera.spMaximo(S) - num(S.spGastado);
         return S.habilidades.filter(h => Combatiente.flashPara(FichaBotonera.dueloDe(h), campo))   // regla común (comun/combatiente.js)
-          .map(h => { const c = FichaBotonera.dueloDe(h).flash, costo = FichaHabilidades.parseCostoSp(h.costo); return {habId: h.id, nombre: h.nombre, bono: num(c.bono), en: c.en || [], ...(c.dodge ? {dodge: true} : {}), costoSp: costo,
+          .map(h => { const c = FichaBotonera.dueloDe(h).flash, costo = FichaHabilidades.parseCostoSp(h.costo); return {habId: h.id, nombre: h.nombre, bono: num(c.bono), en: c.en || [], ...(c.dodge ? {dodge: true, ...(num(c.dodgeN) > 0 ? {dodgeN: num(c.dodgeN)} : {})} : {}), costoSp: costo,
             costoTxt: ConfirmarTurno.textoFlash(costoFlashDe(h), {spAjeno: h.turnoAjenoSp}), motivoNo: costo > sp ? 'no te alcanzan los SP' : ''}; });
       },
       // Usarlo: «¿es tu turno?» — en turno ajeno cuesta el doble (P136); se cobra al contestar y el duelo suma el bono.
@@ -280,7 +280,7 @@ const FichaDuelo = (() => {
         const h = S.habilidades.find(x => x.id === habId), c = h && FichaBotonera.dueloDe(h);
         if(!c || c.modo !== 'flash' || !c.flash) return null;
         if(!Combatiente.flashPara(c, campo, modo)){ ui.toast(`${h.nombre} no vale para esta tirada (${modo === 'parry' ? 'Parry' : campo})`); return null; }
-        return pagarFlash(S, h, ui).then(p => p ? {bono: num(c.flash.bono), etq: h.nombre, quien: (S.meta && S.meta.nombre) || 'Personaje', ...(c.flash.dodge ? {dodge: true} : {})} : null);
+        return pagarFlash(S, h, ui).then(p => p ? {bono: num(c.flash.bono), etq: h.nombre, quien: (S.meta && S.meta.nombre) || 'Personaje', ...(c.flash.dodge ? {dodge: true, ...(num(c.flash.dodgeN) > 0 ? {dodgeN: num(c.flash.dodgeN)} : {})} : {})} : null);
       },
       // Habilidades dirigidas: la tirada de quien la usa (quien = 'atacante') o la de quien se resiste (quien = 'defensor', modo = el stat que eligió).
       habTirar: (d, quien, modo) => {

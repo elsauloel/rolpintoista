@@ -2031,11 +2031,12 @@
   BV('Llamarada de gas', 'Lengua de fuego', ['bestia'], [], sp => {
     sp.detalle = sp.detalle.replace('Una lengua de fuego a un rival', 'Escupe una llamarada de gas encendido a un rival');
   });
-  BV('Temblor', 'Barrido', ['bestia'], ['cuerpo entero'], sp => {   // 🪱 Gusano de roca (el Temblor viejo, a mano, se fue con el creep viejo de nivel 4)
-    // (dueño, 2026-12-10: «agregaselo», el Derribar: al que le pega lo deja Sentado, como el Coletazo empuja)
-    sp.detalle = sp.detalle.replace('Gira con su arma y le pega', 'Sacude el suelo con todo el cuerpo y le pega').replace('uno por uno.', 'uno por uno, y al que le pega lo deja Sentado.');
+  BV('Remolino', 'Barrido', ['bestia'], ['cuerpo entero'], sp => {   // 🪱 Gusano de roca (el Temblor viejo, a mano, se fue con el creep viejo de nivel 4)
+    // (dueño, 2026-12-10: «agregaselo», el Derribar: al que le pega lo deja Sentado, como el Coletazo empuja) · (dueño, 2026-12-12: «Remolino para el
+    // gusano»; antes se llamaba Temblor y se confundía con el Temblor subterráneo del Topo)
+    sp.detalle = sp.detalle.replace('Gira con su arma y le pega', 'Se enrosca y gira con todo su cuerpo de piedra: le pega').replace('uno por uno.', 'uno por uno, y al que le pega lo deja Sentado.');
     sp.ataqueTxt = sp.ataqueTxt + '; al que le pega, lo deja Sentado';
-    sp.duelo.efectos = [{nombre: 'Sentado', detalle: 'El temblor lo tira al piso: queda Sentado.'}]; });
+    sp.duelo.efectos = [{nombre: 'Sentado', detalle: 'El remolino de piedra lo tira al piso: queda Sentado.'}]; });
   // ⏱ +1 al cooldown (dueño, 2026-12-10): lo que muestra la biblioteca dice el cooldown nuevo (las recetas guardan el de antes; lo suma armarHab).
   lista.forEach(e => { if(!(e.datos && e.datos.sp && e.datos.sp.cdExacto)) e.detalle = U.cdTxtMas(e.detalle); });   // (🕳 Excavar: tal cual)
   window.HABS_CREEP_SINTESIS = SINTESIS;

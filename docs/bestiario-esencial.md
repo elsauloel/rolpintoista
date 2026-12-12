@@ -109,7 +109,7 @@ no van al bestiario, quedan como están.
 
 | Rol | Bestia | Familia | Idea |
 |---|---|---|---|
-| Warrior | 🪱 Gusano de roca ♻ (era nivel 4) | gusano | sale de la roca embistiendo, perfora la armadura; Temblor que sienta a los de alrededor |
+| Warrior | 🪱 Gusano de roca ♻ (era nivel 4) | gusano | sale de la roca embistiendo, perfora la armadura; Remolino (antes Temblor) que sienta a los de alrededor |
 | Warrior | 🦀 Cangrejo de cueva ✦ ✅ (en lugar del «Escorpión de cueva») | crustáceo | vara W3 Martillero (Fue −1, Des +1): Pinza (Tipo 10, Pajaritos 33 %), Abrazo crustáceo (agarra) y Pinzazo (+2 al daño y Demora) (✅ 2026-12-10) |
 | Tanque | 🪲 Escarabajo de cobre ♻ (era nivel 2) | insecto | caparazón que se cierra; embestida blindada que empuja |
 | Tanque | 🔩 Golem de chatarra ✅ (en lugar del Limo de cueva; reemplaza al Golem de escoria de nivel 3) | constructo | vara T2: Puños de chatarra (Derribar 25 %), inmune a lo tóxico, débil al ácido, Esquirlas de chatarra y Plantarse (✅ 2026-12-10) |
@@ -154,7 +154,7 @@ Cómo quedó: `bestia({linea: 'B-CUE-W1', zona: 'minas', …})` (zona «minas» 
 - 🪨 **Piel de roca** (armadura natural, como la cota y la cofia juntas): Defensa +5 · Defensa especial +1 · Res. crítico Tipo 4 +1 · Res. crítico Tipo 6 +1 · Evasión −1.
 - Habilidades:
   - 🪨 **Mordisco de roca** (= Romper armadura).
-  - 🌋 **Temblor** (= Barrido): le pega a todos los que tiene al lado. Si querés que además los siente, se le suma Derribar.
+  - 🌀 **Remolino** (= Barrido; se llamó Temblor hasta el 2026-12-12, dueño: «Remolino para el gusano»): le pega a todos los que tiene al lado. Si querés que además los siente, se le suma Derribar.
 - Trofeo: **Diente de piedra**.
 - Estrategia: «Warrior. Lento pero durísimo: se mete en el medio y rompe armaduras. Su punto débil: la magia y que lo esquiven.»
 
@@ -622,3 +622,17 @@ Jabalí 205, Hormiga 230, Oso 310, Musgo 270, Ciervo 210, Lobo 175, Búho 180, A
 
 **Pendiente**: ¿las bestias del bestiario entran también en el «🎲 Creep al azar» del Summoner? Hoy la ficha carga solo el pool de campaña
 (`creeps-base.js`), así que todavía no salen.
+
+## 🛡 Resistencias y debilidades de las bestias (criterio aprobado por el dueño, 2026-12-12: «el criterio me sirve»)
+Herramientas: Débil a un elemento (×2, estado con `debilElem`), Res. elemental (resta N a cada golpe de ese elemento; negativa = vulnerable),
+Inmune (hoy, la Inmunidad tóxica), Vuela (débil a disparos). Los jugadores las descubren pegando (vtt-hexgrid/js/89-debil.js); el GM las ve siempre.
+1. **Debilidad** solo cuando salta a la vista por lo que es la criatura; una sola por bestia.
+2. **Resistencia chica (1–2)** cuando viene de su cuerpo o de su propio elemento (el que usa veneno resiste el veneno).
+3. **Inmunidad**, muy de vez en cuando, cuando lo contrario sería absurdo.
+4. **No todas necesitan algo**: los mamíferos comunes quedan neutros; el contraste es lo que hace interesante descubrir.
+5. **Variar los elementos por zona**, para que no gane siempre el mismo (en el bosque ya hay 7 de 14 débiles al fuego: no sumar más ahí).
+
+Propuesta de Claude (2026-12-12), **esperando que el dueño apruebe una por una**: Hormiga soldado Res. ácido 1 · Oso pardo joven Res. hielo 1 ·
+Hongo de esporas Res. tóxico 2 · Gusano de roca Res. fuego 1 · Escarabajo de cobre débil a lo eléctrico · Cangrejo de cueva débil a lo eléctrico ·
+Rata de socavón Res. tóxico 1 · Escorpión de cavernas Res. tóxico 1 · Hongo de galería Res. tóxico 2 · Ajolote de las grietas débil al fuego ·
+Murciélago vampiro débil a la luz (opcional).

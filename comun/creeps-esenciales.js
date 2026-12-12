@@ -1021,9 +1021,9 @@
       detalle: 'Tipo 8 · 1 dado · Rompe armadura 50 % (4–6 en d6)'},
     armadura: {nombre: 'Piel de roca', mods: [{stat: 'def', val: 5}, {stat: 'armadmg', val: 1}, {stat: 'tipo1', val: 1}, {stat: 'tipo2', val: 1}, {stat: 'eva', val: -1}],
       detalle: 'Defensa +5 · Defensa especial +1 · Res. crítico Tipo 4 +1 · Res. crítico Tipo 6 +1 · Evasión −1.'},
-    habilidades: ['Mordisco de roca', 'Temblor'],
+    habilidades: ['Mordisco de roca', 'Remolino'],
     trofeo: {nombre: 'Diente de piedra'},
-    estrategia: 'Warrior. Lento pero durísimo: se mete en el medio, rompe armaduras y sacude el suelo contra todos los que tiene al lado. Su punto débil: la magia y que lo esquiven.'});
+    estrategia: 'Warrior. Lento pero durísimo: se mete en el medio, rompe armaduras y se enrosca en un remolino contra todos los que tiene al lado. Su punto débil: la magia y que lo esquiven.'});
 
   // 🪲 Escarabajo de cobre (2026-12-10): el de las minas de nivel 2, rehecho. La vara: el T1 Escudero (sus 33 puntos; el Hacha de piedra → las mandíbulas;
   // el escudo, el peto y la cofia → el caparazón; el Bloqueo del escudo, como en el Oso, pasa a Res. crítico: sin arma de verdad no hay Parry ni Bloqueo).

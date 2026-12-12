@@ -4739,3 +4739,13 @@ subterráneo sigue en la Botonera (necesita estar bajo tierra) y las reacciones 
   especial. En modo espera». Programado: `CreepCalculo.costoApurar(sc)` = el Especial (mínimo 1), lo usan `CreepAcciones.costoApurar`/`apurarConSp` y la
   tarjeta («· apurar N SP», `costoHabTxt`). Sigue igual: −1 de espera por habilidad, una vez por turno, al empezar el turno. Con Especial 10: recarga 5,
   apurar cuesta 10 cada una (máximo 30 SP). El SP de cada habilidad en modo SP no cambia.
+
+## P463 · El nivel 2 de las skills de clase: cómo funciona (dueño, 2026-12-12: «vamos con el nivel 2 de las skills») — abierta
+Hoy una habilidad de jugador no tiene nivel (solo la Raíz Tentacular del Summoner ya prevé «peso = 2 × el nivel del skill»). El diagrama
+«Clases Sistema 2024» no trae nada de nivel 2. Son 100 skills de clase (10 sin auditar). Antes de diseñar cada una, el marco. Propuesta de Claude:
+1. **Cuánto cuesta subirla**: lo mismo que comprarla (1 Job de tu clase o desbloqueada, 2 de otra).
+2. **Requisito**: ninguno que bloquee; de referencia, desde el nivel 3 del personaje, con aviso (como el resto: avisar, no prohibir).
+3. **Qué da**: una sola mejora que se note, elegida para cada skill: más potencia, más alcance o área, menos costo (SP, No2 o espera) o un
+   efecto extra. No una suma chica de números.
+4. **Cómo se trabaja**: de a una clase, las propuestas de toda la clase juntas para aprobar, después se programan.
+5. **¿Solo nivel 2 o se piensa ya una escalera (3, 4…)?** Propuesta: solo el 2 por ahora.

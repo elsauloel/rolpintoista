@@ -69,7 +69,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
 | 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | ✅ 14 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas, Duende ladrón) | 6 |
-| 2 | 🕳 Cuevas | 📝 abanico propuesto y revisión de los 7 viejos (2026-12-10) | Escorpión de cavernas, Luciérnaga de gas, Hongo de galería, Cangrejo de cueva, Golem de chatarra, Murciélago vampiro, Ciempiés gigante, Gusano de luz, Babosa ácida, Ajolote de las grietas | ✅ las diez |
+| 2 | 🕳 Cuevas | ✅ cerrada (2026-12-12: las 14 aprobadas por el dueño; el Topo, la Rata y el Gusano revisados de nuevo el 2026-12-11/12) | Escorpión de cavernas, Luciérnaga de gas, Hongo de galería, Cangrejo de cueva, Golem de chatarra, Murciélago vampiro, Ciempiés gigante, Gusano de luz, Babosa ácida, Ajolote de las grietas | ✅ las diez |
 | 3 | ⛰ Montañas | — | — | — |
 | 4 | 🏛 Templos y ruinas | — | — | — |
 | 5 | ⚰ Cementerios y criptas | — | — | — |

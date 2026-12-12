@@ -4740,7 +4740,7 @@ subterráneo sigue en la Botonera (necesita estar bajo tierra) y las reacciones 
   tarjeta («· apurar N SP», `costoHabTxt`). Sigue igual: −1 de espera por habilidad, una vez por turno, al empezar el turno. Con Especial 10: recarga 5,
   apurar cuesta 10 cada una (máximo 30 SP). El SP de cada habilidad en modo SP no cambia.
 
-## P463 · El nivel 2 de las skills de clase: cómo funciona (dueño, 2026-12-12: «vamos con el nivel 2 de las skills») — abierta
+## P463 · El nivel 2 de las skills de clase: cómo funciona (dueño, 2026-12-12: «vamos con el nivel 2 de las skills») — ✅ método aprobado
 Hoy una habilidad de jugador no tiene nivel (solo la Raíz Tentacular del Summoner ya prevé «peso = 2 × el nivel del skill»). El diagrama
 «Clases Sistema 2024» no trae nada de nivel 2. Son 100 skills de clase (10 sin auditar). Antes de diseñar cada una, el marco. Propuesta de Claude:
 1. **Cuánto cuesta subirla**: lo mismo que comprarla (1 Job de tu clase o desbloqueada, 2 de otra).
@@ -4749,3 +4749,13 @@ Hoy una habilidad de jugador no tiene nivel (solo la Raíz Tentacular del Summon
    efecto extra. No una suma chica de números.
 4. **Cómo se trabaja**: de a una clase, las propuestas de toda la clase juntas para aprobar, después se programan.
 5. **¿Solo nivel 2 o se piensa ya una escalera (3, 4…)?** Propuesta: solo el 2 por ahora.
+- ✅ **Dueño, 2026-12-12**: «me parece bárbaro el método, pero lo primero que hay que hacer es agarrar una clase, fijarse si están auditadas,
+  auditar las que falten y recién ahí avanzar con este procedimiento». Orden por clase: 1) auditar las que falten; 2) el nivel 2 de toda la clase.
+
+## P464 · Auditoría del Warrior antes de su nivel 2 (2026-12-12, P463) — abierta
+Auditadas 9 de 10. Falta **Sacadito** (en pausa desde el borrador: «SP 3. Recibe 10 Nitros que puede usar en ataques consecutivos iguales»). Propuesta:
+- **A, fiel al original**: 3 SP, 10 No2 extra solo para atacar con la misma arma este turno; lo que sobra se pierde al terminar el turno.
+- **B, recomendada**: 4 SP; 6 No2 extra solo para ataques con la misma arma (a quien sea) este turno; lo que sobra se pierde al terminar el turno o al hacer
+  otra cosa; si un ataque usa una habilidad, esa habilidad paga su SP cada vez; al turno siguiente queda **Cansado** (No2 máximos a 2/3) — se «saca» y
+  después se baja.
+Sueltas del Warrior: Arte de la guerra ¿una vez por turno o sin límite? (P437 1) · Carga: ¿tope de X? (P25) · Amplificar daño: que la ficha frene X en 3 (hoy a mano).

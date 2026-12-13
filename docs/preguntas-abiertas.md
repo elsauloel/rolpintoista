@@ -4880,7 +4880,7 @@ que tenga y eso se lleva quien lo abrió («también está bien»). **Control Me
 diseño es mejores tiradas para mantener el control mental… cuando lo terminemos de trabajar… después hacemos todo junto». Ese trabajo (que un
 jugador maneje al creep controlado desde su Botonera) queda en la cola de programación, para después de las clases.
 
-## P469 · Auditoría y nivel 2 del Shooter (2026-12-12, P463) — ✅ auditoría y nivel 2 programados (2026-12-13); falta probar parte en el mapa
+## P469 · Auditoría y nivel 2 del Shooter (2026-12-12, P463) — ✅ auditoría y nivel 2 programados y probados en el mapa (2026-12-13)
 
 **Auditoría del nivel 1 (dueño, 2026-12-13), aplicada:** Parry a distancia trae su propio contraataque, con un disparo (solo el No2 del
 disparo; avisa y deja seguir si faltan SP o No2) — probado en el mapa. Vigilancia, solo con un arma a distancia en la mano. Proyectil

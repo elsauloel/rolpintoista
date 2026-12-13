@@ -4207,10 +4207,11 @@ Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en
   dos más; salieron tres duelos de a uno (cada uno con su tirada) y se cobraron 4 SP (2 de la habilidad + 2 por el segundo rival de más).
 - [x] **🌀 Tiro con comba (P469)** (2026-12-13, en el mapa): J1 eligió a un creep tapado por otro; salió «Tiro con comba: lo define la mesa» y,
   con «Disparar con comba», el duelo.
-- [ ] **Shooter nivel 2 (P469), sin probar en el mapa**: Marcar con tirada (PdG contra Evasión; si no entra, no marca) y Marcar de nivel 2
-  (+2/+2/+1/+3); el Proyectil perforante de nivel 2 llegando al tercero (−1 SP solo);
-  la Vigilancia de nivel 2 (+3 PdG, el primer disparo no se la saca, el segundo sí); el Parry a distancia de nivel 2 (+2 a la Evasión);
-  Apuntar con X = 4.
+- [x] **Shooter nivel 2 (P469), lo que faltaba** (2026-12-13, en el mapa): Marcar de nivel 2 (la tirada PdG contra Evasión entró, «Marcando» con
+  +2/+2/+1/+3 y el creep Marcado, 3 SP; arreglado de paso: el nivel 2 no llegaba al efecto, `comun/duelo.js` normalizarEfectos); el Perforante de
+  nivel 2 (tres duelos en línea y 3 SP en total); la Vigilancia de nivel 2 (dos creeps distintos, los dos disparos con +3 PdG, la vigilancia se fue
+  recién después del segundo); el Parry a distancia de nivel 2 («Evasión … (con +2 del nivel 2)» y el contraataque cobró 3 No2 una vez); Apuntar con
+  X = 4 (+4 PdG, Crítico potente +8).
 - [ ] **Shooter (P469), lo que falta ver**: la Vigilancia sin arma a distancia (avisa y no deja), Repetición con X mínimo 2, el aviso del
   Headshot contra un objeto o un Blindado, que al cancelar un disparo con Acelerado se devuelva el descuento, y Tensar en el disparo de la
   Vigilancia (con un arco que tense).

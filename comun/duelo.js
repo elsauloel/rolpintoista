@@ -1629,6 +1629,7 @@ const Duelo = (() => {
       if(_num(e.empuja) > 0) o.empuja = Math.min(6, Math.round(_num(e.empuja)));   // lo empuja N casillas (2026-10-08)
       if(_num(e.veces) > 1) o.veces = Math.min(5, Math.round(_num(e.veces)));   // 🫳 el Bolsillo ajeno de nivel 2 (P466): roba N unidades
       if(_num(e.oroX) > 1) o.oroX = Math.min(5, Math.round(_num(e.oroX)));   // 💰 y el oro por N
+      if(_num(e.marcaNivel) > 1) o.marcaNivel = Math.min(2, Math.round(_num(e.marcaNivel)));   // 🎯 Marcar de nivel 2 (P469)
       if(_num(e.trae) > 0) o.trae = Math.min(6, Math.round(_num(e.trae)));
       if(_num(e.deseq) > 0) o.deseq = Math.min(6, Math.round(_num(e.deseq)));   // 🫨 el Desequilibrado de Arrastrar de nivel 2 (−3; P467)   // 🪝 el gancho de Arrastrar (2026-11-04): entra siempre y lo aplica solo la pantalla del GM, sin botón
       if(e.clava) o.clava = {turnos: Math.min(6, Math.max(1, Math.round(_num(e.clava.turnos)) || 3))};   // 📌 Clavar a la pared (2026-10-26)

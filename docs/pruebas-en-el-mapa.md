@@ -4198,5 +4198,11 @@ Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en
 - [x] **🏹 Parry a distancia con contraataque propio (Shooter, P469)** (2026-12-13, en el mapa): un creep le pegó a J1 (con Ballesta de mano);
   J1 eligió «Parry a distancia» (3 No2 del disparo + 2 SP), ganó 17 a 2 («¡Interceptado!») y le apareció «¿le disparás…? Sí, disparar»;
   se abrió el Contraataque con la ballesta y el creep eligió su defensa. El segundo disparo pagó más No2 por la Recarga (es el mismo turno).
+- [x] **👁 El disparo de la Vigilancia suma Apuntar y Marcar (P469)** (2026-12-13, en el mapa): J1 vigilando con Apuntando 2 y Marcando al creep;
+  el GM lo movió a la mira, J1 disparó: +5 PdG (2 vigilancia, 2 apuntando, 1 marca), Crítico frecuente +1, Crítico potente +6, +1 de daño;
+  Apuntando se gastó y la marca siguió.
+- [x] **🖱 Doble toque en «Pagar y tirar PdG»** (2026-12-13): el contraataque del Parry a distancia cobraba dos veces (dos toques mientras ruedan
+  los dados). Con la traba de `comun/duelo.js`, en dos pruebas cobró una sola vez (−3 No2).
 - [ ] **Shooter (P469), lo que falta ver**: la Vigilancia sin arma a distancia (avisa y no deja), Repetición con X mínimo 2, el aviso del
-  Headshot contra un objeto o un Blindado, y que al cancelar un disparo con Acelerado se devuelva el descuento.
+  Headshot contra un objeto o un Blindado, que al cancelar un disparo con Acelerado se devuelva el descuento, y Tensar en el disparo de la
+  Vigilancia (con un arco que tense).

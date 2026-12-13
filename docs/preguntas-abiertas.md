@@ -4887,7 +4887,8 @@ disparo; avisa y deja seguir si faltan SP o No2) — probado en el mapa. Vigilan
 perforante: opción A (al primero le puede tocar un crítico). Repetición: X de 2 a 3. Arreglos de texto sin preguntar: Apuntar (Crítico
 potente +2X), Headshot (+4), Marcar (+2 y su costo), estados Marcando/Marcado. Con Acelerado, si se cancela el disparo se devuelve el
 descuento. El Headshot avisa (y deja seguir) contra un objeto o un blanco Blindado, que nunca reciben crítico.
-**Falta responder:** ¿el disparo de la Vigilancia suma Apuntar, Marcar y Tensar, como un disparo normal?
+✅ El disparo de la Vigilancia suma Apuntar, Marcar y Tensar como un disparo normal (dueño, 2026-12-13). ✅ El contraataque del Parry a
+distancia paga solo el No2 normal (dueño): el «de más» de la prueba era un cobro repetido por dos toques al botón, arreglado en `comun/duelo.js`.
 
 
 Se le pasó cada habilidad de nivel 1 completa, con su costo, y la propuesta del nivel 2 (las dos sin auditar, Disparo múltiple y Tiro con

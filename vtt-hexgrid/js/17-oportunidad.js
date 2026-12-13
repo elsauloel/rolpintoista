@@ -396,7 +396,15 @@ async function oporAtacar(a){
     let miedo = 0;
     let malviaje = false;
     try{ miedo = r ? miedoContra(r, m) : 0; malviaje = !!(miedo && miedoEsMalviaje(r, m)); }catch(err){ console.error('No se pudo ver el miedo:', err); }   // 😱 (js/52) · 🌺 malviajando
-    const tiro = dt.vigilancia ? {pdg: VIGILANCIA_PDG, motivo: 'desde la vigilancia'} : null;   // 👁 el disparo de la vigilancia: +2 PdG (dueño, 2026-10-21)
+    let tiro = dt.vigilancia ? {pdg: VIGILANCIA_PDG, motivo: 'desde la vigilancia'} : null;   // 👁 el disparo de la vigilancia: +2 PdG (dueño, 2026-10-21)
+    // 👁 Y suma lo de un disparo normal (P469, dueño 2026-12-13): Apuntar (que se gasta), las mecánicas del arco con Tensar, y Marcar (js/35, js/36).
+    if(dt.vigilancia && r && a.ataque && a.ataque.rango){
+      const fichaPj = r.tipo === 'pj' && !String(r.fichaId).includes(SEP_INVOCACION) ? r.fichaId : '';
+      const msgV = fichaPj ? {alTensar: c => editarPersonajeMapa(fichaPj, S => { S.nitros = num(S.nitros) - c; return true; })
+        .catch(err => { console.error('No se pudo cobrar el Tensar:', err); mesaLinea(`🏹 ${nombreDe(r)}: descontale ${c} No2 a mano (tensó el arco)`); })} : null;
+      try{ tiro = arcoBonos(r, m, a.ataque, tiro); tiro = await arcoTensar(a.ataque, msgV, tiro); arcoApuntarGastar(r, a.ataque); }catch(err){ console.error('No se pudieron sumar las mecánicas del arco a la vigilancia:', err); }
+      try{ tiro = marcaBonos(r, m, a.ataque, tiro); }catch(err){ console.error('No se pudo sumar la marca a la vigilancia:', err); }
+    }
     let estandarte = null;
     try{ estandarte = r && typeof estandarteBonus === 'function' ? estandarteBonus(r, a.yo) : null; }catch(err){ console.error('No se pudo ver el estandarte:', err); }   // 🚩 (js/73)
     let carancho = 0;

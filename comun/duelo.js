@@ -84,6 +84,7 @@ const Duelo = (() => {
   let escuchando = null;
   let cfgEscuchar = {};
   let esperaTiro = null;     // {id, campo, re, defensa}
+  const tirosPedidos = new Map(), tirosSalidos = new Map();   // 🖱 'duelo:campo' → cuándo se pidió / cuándo salió la tirada (contra el doble toque, 2026-12-13)
   let pendienteSuelto = null;
   let opciones = {};         // id → opciones de defensa del defensor (las pide al iframe o a los hooks)
   let opcionesPedidas = new Set();
@@ -4989,6 +4990,12 @@ const Duelo = (() => {
       const fase = (campo === 'pdg' || campo === 'eva') ? 'contacto' : campo === 'dano' ? 'dano' : 'bloqueo';
       if(!h.soy || !h.soy(lado) || d[campo] || d.estado !== 'esperando' || d.fase !== fase) return;
       if((campo === 'fuerza' || campo === 'bloqueo') && contraPrePendiente(d)) return;   // ⚔ primero se responde «¿contraatacás?» (2026-11-11)
+      // 🖱 Dos toques seguidos al mismo botón (2026-12-13): mientras los dados ruedan el duelo todavía no anotó la primera tirada y la segunda
+      // cobraba de nuevo (un contraataque pagó dos veces sus No2). La misma tirada del mismo duelo no se pide otra vez mientras se espera esa
+      // tirada (hasta 8 s, por si se canceló a medias) ni hasta que el duelo anote la que ya salió (hasta 20 s).
+      const claveTiro = d.id + ':' + campo, desde = Date.now() - (tirosPedidos.get(claveTiro) || 0), salio = Date.now() - (tirosSalidos.get(claveTiro) || 0);
+      if(desde < 3000 || salio < 20000 || (desde < 8000 && esperaTiro && esperaTiro.id === d.id && esperaTiro.campo === campo)) return;
+      tirosPedidos.set(claveTiro, Date.now());
       if(!hk) document.querySelectorAll('.scrim.open').forEach(s => s.classList.remove('open'));   // sin la Botonera abierta debajo
       let defensa = null;
       if(campo === 'eva'){
@@ -5040,6 +5047,7 @@ const Duelo = (() => {
       setTimeout(avisarMapaUi, 350);
     }catch(err){
       console.error('Duelo: no se pudo ejecutar el pedido', err);
+      tirosPedidos.clear();   // que se pueda volver a intentar
       esperaTiro = null;
       retener(false);
       _toast('No se pudo tirar: ' + (err.message || err));
@@ -5053,6 +5061,7 @@ const Duelo = (() => {
     if(!esperaTiro.re.test(String(det.origen || ''))) return;
     const {id, campo, defensa, extra, flash} = esperaTiro;
     esperaTiro = null;
+    tirosSalidos.set(id + ':' + campo, Date.now());   // 🖱 hasta que el duelo la anote, otro toque no cobra de nuevo
     retener(false);
     let rr = r;
     // Una Evasión contra oportunidad / contra contraataque (2026-10-04): la página la etiqueta «Evasión (+2 contra oportunidad)»; el duelo guarda esa nota.
@@ -5065,7 +5074,7 @@ const Duelo = (() => {
         ...(flash.dodge && campo === 'eva' ? {dodge: true, ...(_num(flash.dodgeN) > 0 ? {dodgeN: Math.round(_num(flash.dodgeN))} : {})} : {})};   // Tronco de huída (2026-10-10): si gana la Evasión, dodge roll
       anunciarMesa(`⚡ ${flash.etq || 'Flash'}: +${_num(flash.bono)} a ${ETQ_FLASH[campo === 'eva' ? 'eva' : campo] || 'la tirada'} (${flash.quien || 'un jugador'})`);
     }
-    (campo === 'dano' ? guardarDano(id, rr, extra && extra.efectos) : guardarTiro(id, campo, rr, defensa, extra)).catch(err => { console.error('Duelo: no se pudo guardar la tirada', err); _toast('No se pudo anotar la tirada en el duelo'); })
+    (campo === 'dano' ? guardarDano(id, rr, extra && extra.efectos) : guardarTiro(id, campo, rr, defensa, extra)).catch(err => { console.error('Duelo: no se pudo guardar la tirada', err); tirosSalidos.delete(id + ':' + campo); _toast('No se pudo anotar la tirada en el duelo'); })
       .then(() => avisarMapaUi());
   });
 

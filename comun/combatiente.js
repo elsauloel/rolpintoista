@@ -2405,7 +2405,7 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     // Un estado que se apila (Debilitado, 2026-10-11): otra vez = un stack más y la duración vuelve a la del nuevo.
     if(nuevo.apila){
       const ya = estados.find(e => e && e.nombre === nuevo.nombre && e.apila && e.activo !== false);
-      if(ya){ ya.stacks = Math.max(1, n(ya.stacks) || 1) + 1; ya.turnos = n(nuevo.turnos); return {ok: true, que: 'acumulado', estado: ya}; }
+      if(ya){ ya.stacks = Math.max(1, n(ya.stacks) || 1) + Math.max(1, Math.round(n(nuevo.stacks)) || 1); ya.turnos = n(nuevo.turnos); return {ok: true, que: 'acumulado', estado: ya}; }   // (de a los stacks que trae: la Tormentosa de nivel 2 entra con 2, P472)
     }
     // Una carga que se apila (Enfocado, 2026-10-11): si todavía no se gastó, suma un stack y su golpe crece (`golpePorStack` × stacks).
     if(nuevo.golpePorStack){
@@ -2465,6 +2465,7 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     if(s.devuelveMitad && base.espinas) base.devuelveMitad = true;
     if(n(s.absorbeMax) > 0 && base.absorbeMax !== undefined) base.absorbeMax = Math.round(n(s.absorbeMax));   // la Armadura arcana de nivel 2: hasta 18 (P468)
     if(n(s.aguanteMas) > 1 && base.aguante) base.aguanteMas = Math.min(4, Math.round(n(s.aguanteMas)));
+    if(n(s.stacks) && base.apila && !base.esVeneno) base.stacks = Math.max(1, Math.round(n(s.stacks)));   // uno que se apila, con más stacks de entrada (la Maldición tormentosa de nivel 2: 2, P472)
     if(n(s.stacks) && base.repetir) base.stacks = Math.max(1, Math.min(3, n(s.stacks)));   // Repitiendo (2026-10-13): cuántos disparos encadena
     if(s.detalle) base.detalle = s.detalle;
     // 🎲 El dado del Arma elemental (2026-12-05): el golpe del estado y su descripción con el dado de la habilidad.

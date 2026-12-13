@@ -25,7 +25,7 @@ const Plantillas = (() => {
   const HAB = ['id', 'nombre', 'detalle', 'reglas', 'original', 'automatizada', 'modo', 'etiquetas', 'costo', 'nitrosCosto', 'hpCosto', 'turnoAjenoSp', 'xMax', 'xMin', 'costoSube', 'costoSubePor', 'cambioGuardiaMapa',
     'tiradaStat', 'tiradaBono', 'tiradaExtra', 'curaHp',
     'efectoNombre', 'efectoTurnos', 'efectoHpTurno', 'efectoEscudo', 'efectoStacks', 'efectoPermanente', 'efectoMods', 'efectoDetalle',
-    'zonaMapa', 'zonaRadio', 'portalMapa', 'aceleradorMapa', 'transfusionMapa', 'transferirSpMapa', 'empower', 'enyetar', 'reroll', 'rerollBono', 'parryDistancia', 'parryDistEva', 'vigilanciaPdg', 'vigilanciaDisparos', 'contraEsquiva', 'cargaElemental', 'armaElemental', 'armaDado', 'azarElegir', 'soloRango', 'unaVezPorTurno', 'conArmaRango', 'trampaColocar', 'duelo',
+    'zonaMapa', 'zonaRadio', 'portalMapa', 'aceleradorMapa', 'transfusionMapa', 'transferirSpMapa', 'empower', 'enyetar', 'reroll', 'rerollBono', 'enyetarCastigo', 'sanguijuelaMordida', 'parryDistancia', 'parryDistEva', 'vigilanciaPdg', 'vigilanciaDisparos', 'contraEsquiva', 'cargaElemental', 'armaElemental', 'armaDado', 'azarElegir', 'soloRango', 'unaVezPorTurno', 'conArmaRango', 'trampaColocar', 'duelo',
     'excavar', 'excavarNo2', 'excavarSp', 'emerger', 'piezaDe', 'temblorAbajo',   // 🕳 Excavar (2026-10-28: también de jugador)
     // Solo en lo subido a la biblioteca (el archivo de fábrica no los lleva): para quién es (P122: 'jugador' paga con
     // SP, 'creep' con cooldown) y en qué lista de "+ Habilidad" aparece (id de clase o '_custom').

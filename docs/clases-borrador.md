@@ -446,6 +446,9 @@ verifica con 1d20: hasta DES×2 → 7+; hasta DES×3 → 17+; más de DES×3 →
 
 ## Debuffer ⏳
 
+- **Nivel 2 (2026-12-13, P472)** ✅ programado: Enyetar −1 a la peor; Confusión 3 turnos; Debilitante −2 (7 SP); Extenuante 2 turnos (4 SP);
+  Tormentosa con 2 stacks; Drenar X+2dX (3 No2); Balas X d6 (2 SP); Transfusión hasta 2× Especial; Mala sombra 3 turnos; Veneno 5 stacks;
+  Nube diámetro 5 (5 SP); Anulación diámetro 5 (9 SP); Sanguijuela 3d6 y mordida 1d8 (4 SP); Punto débil −2 (4 SP).
 - **Auditoría del nivel 1 (2026-12-13, P471)**: Maldición debilitante 2 No2; Extenuante: cada 2 casillas, 1 No2 más (ninguna gratis); Drenar vida
   con el tope de X automático; Veneno y Sanguijuela con la descripción completa; Anulación en flor de diámetro 3, 7 SP, anula todo lo que toca.
 

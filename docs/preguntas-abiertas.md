@@ -4952,3 +4952,13 @@ Respuestas del dueño (2026-12-13):
   el Ojo, cada zona (una tirada por zona; antes se elegía una) y a cada rival un estado bueno mágico (`anulaTodas`).
   - ✅ (dueño, 2026-12-13) A cada rival de adentro le saca **un solo** estado bueno mágico (el que elegís), como ya hacía.
   - ✅ (dueño, 2026-12-13) La Varita de la anulación sigue a un solo blanco. La Anulación de los creeps queda como está (un solo blanco) mientras no se diga otra cosa.
+
+## P472 · Nivel 2 del Debuffer (2026-12-13) — ✅ decidido y programado
+
+Propuesta de Claude con los costos del dueño («las que no comento están ok»):
+- Enyetar: a la que queda (la peor) se le resta 1 (`enyetarCastigo`, el mapa lo pasa a `Duelo.enyetarTirada` como `castigo`). 5 SP (10 fuera de turno).
+- Confusión: 3 turnos. Maldición debilitante: −2 por stack, **7 SP**. Maldición extenuante: 2 turnos, **4 SP**.
+- Maldición tormentosa: entra con 2 stacks (cada acción le saca lo que costó; al moverse, 2 de vida cada 2 casillas).
+- Drenar vida: X + 2dX, **3 No2**. Balas de sangre: X d6, **2 SP**. Transfusión sanguínea: hasta el doble de tu Especial (`transfusionMapa.veces`).
+- Mala sombra: 3 turnos. Veneno: 5 stacks. Nube tóxica: diámetro 5, 5 SP.
+- Anulación: diámetro 5, **9 SP**. Sanguijuela: 3d6 al lanzarla y la mordida 1d8 (`sanguijuelaMordida`), **4 SP**. Punto débil: −2, 4 SP.

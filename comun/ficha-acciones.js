@@ -1680,7 +1680,7 @@ const FichaAcciones = (() => {
     // El tope es el Especial de quien la usa (dueño, 2026-10-14: «el ESP del caster en lugar de 20»), aunque la copia de la habilidad diga otro número.
     if(h.transfusionMapa){
       const esp = Math.round(num(FichaCalculo.calcular(S).final.esp));
-      try{ ui.alMapa('transfusion-habilidad', {fichaId: ui.yo().ref, nombre: h.nombre, max: Math.max(1, esp || num(h.transfusionMapa.max) || 20)}); }
+      try{ ui.alMapa('transfusion-habilidad', {fichaId: ui.yo().ref, nombre: h.nombre, max: Math.max(1, (esp * Math.max(1, Math.round(num(h.transfusionMapa.veces)) || 1)) || num(h.transfusionMapa.max) || 20)}); }   // (veces: 2 en el nivel 2, P472: el doble de tu Especial)
       catch(err){ console.error('No se pudo avisar la Transfusión al mapa:', err); }
       return;
     }

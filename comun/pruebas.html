@@ -53,7 +53,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=20261213db1"></script>
+<script src="combatiente.js?v=20261213db3"></script>
 <script src="creep-calculo.js?v=apuresp1"></script>
 <script src="creep-botonera.js?v=piezas1211"></script>
 <script src="creep-acciones.js?v=apuresp1"></script>
@@ -71,14 +71,14 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-item.js?v=apurar1211"></script>
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
-<script src="plantillas.js?v=20261213sp3"></script>
+<script src="plantillas.js?v=20261213db3"></script>
 <script src="catalogo.js?v=20261209buenos"></script>
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=20261212mg1"></script>
 <script src="ficha-guardado.js?v=20261212nv2"></script>
 <script src="ficha-botonera.js"></script>
-<script src="ficha-resumen.js?v=20261213sp3"></script>
+<script src="ficha-resumen.js?v=20261213db3"></script>
 <script src="ficha-sesion.js"></script>
 <script src="inv-calculo.js?v=20261208anillos"></script>
 <script src="inv-botonera.js?v=20261206sum3"></script>
@@ -87,7 +87,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
 <script src="transformacion.js?v=20261208murc"></script>
-<script src="ficha-acciones.js?v=20261213ts1"></script>
+<script src="ficha-acciones.js?v=20261213db3"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261212tq2"></script>
 <script src="estado-preguntas.js"></script>
@@ -118,7 +118,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js?v=20261213sh4"></script>
-<script src="duelo.js?v=20261213db1"></script>
+<script src="duelo.js?v=20261213db3"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=20261212nv2"></script>
@@ -132,7 +132,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261210gusano"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261212dren"></script>
-<script src="skills-clase.js?v=20261213db1"></script>
+<script src="skills-clase.js?v=20261213db3"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -1238,7 +1238,7 @@ prueba('😈 Enyetar parte A: qué hace la pantalla del GM con una pausa, según
 });
 prueba('😈 Enyetar parte A en el código: la lista, la pausa antes de ejecutar, la tirada exacta y «Seguir sin la yeta» (js/38, comun/duelo.js)', async () => {
   const [t38, du, t60] = await Promise.all(['../vtt-hexgrid/js/38-enyetar.js', 'duelo.js', '../vtt-hexgrid/js/60-mal-de-ojo.js'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
-  igual([/Duelo\.tiradasEnyetables\(/.test(t38), /Duelo\.yetaPausar\(o\.dueloId/.test(t38), /enyetarTirada\(doc\.id, y\.lado, 'peor', \{campo: y\.campo, yeta: true, hijo: d\.id\}\)/.test(t38),
+  igual([/Duelo\.tiradasEnyetables\(/.test(t38), /Duelo\.yetaPausar\(o\.dueloId/.test(t38), /enyetarTirada\(doc\.id, y\.lado, 'peor', \{campo: y\.campo, yeta: true, hijo: d\.id[,}]/.test(t38),
     /x\.hab \|\| !enyetarReciente/.test(t38), /data-yeta-seguir/.test(du), /todosH\.forEach\(publicarResumenSiCorresponde\)/.test(du), /dt\.campo \? \{campo: dt\.campo, yeta: true, tipo: 'maldeojo'\}/.test(t60)],
     [true, true, true, false, true, true, true]);
 });
@@ -3233,6 +3233,20 @@ prueba('⬆ Support (P470, 2026-12-13): el nivel 2 de las dieciséis con sus cos
     [true, ['7', '3', '14', '3', '3', '2', '3', '4'], ['4', '8', 1, '6'], [true, 13, true, 2, 4, 4, 1, 20, 3],
      ['2d6+4', 2, '3d8+3', '2d4', '2d6', '2d6+2', 3, 5, 3, 10, 2, 4]]);
 });
+prueba('🕷 Debuffer nivel 2 (P472, 2026-12-13): las catorce con sus costos; Debilitado −2, Punto débil −2, Confusión 3 turnos, Extenuado 2, Atormentado 2 stacks, Veneno 5', () => {
+  const copia = id => ({...structuredClone(FichaGuardado.baseDeClase(id).copia), id: 'x-' + id, job: true, jobCosto: 1, habClaseId: id, habClase: 'Debuffer'});
+  const H = CLASES_SKILLS.find(k => k.id === 'debuffer').habilidades;
+  const N = id => FichaGuardado.habEnNivel(copia('debuffer-' + id), 2, 1);
+  const estado = (id, i) => { const h = N(id), ej = Combatiente.habEjecucion(h, h.duelo, {stat: () => 5, etq: s => s, X: 3}), ef = ej.efectos[i || 0];
+    return FichaAcciones.estadoDeSpec(EstadosAplicar.limpiarSpec(Duelo.specDeEfecto(ef)), estadosPresetFicha()); };
+  const deb = estado('maldicion-debilitante'), pd = estado('punto-debil'), co = estado('confusion'), ex = estado('maldicion-extenuante'), at = estado('maldicion-tormentosa'), ms = estado('echar-la-mufa');
+  igual([H.every(h => FichaGuardado.tieneNivel2(copia(h.id))),
+    ['maldicion-debilitante', 'maldicion-extenuante', 'balas-de-sangre', 'nube-toxica', 'anulacion', 'sanguijuela', 'punto-debil', 'enyetar', 'confusion'].map(id => N(id).costo),
+    [N('drenar-vida').nitrosCosto, N('drenar-vida').duelo.tiraFormula, N('drenar-vida').xMax, N('balas-de-sangre').tiradaExtra, N('transfusion-sanguinea').transfusionMapa.veces, N('nube-toxica').duelo.radio, N('anulacion').duelo.radio, N('anulacion').duelo.anulaTodas,
+     N('sanguijuela').duelo.danoFormula, N('sanguijuela').sanguijuelaMordida, N('enyetar').enyetarCastigo, N('veneno').duelo.efectos[0].stacks],
+    [deb.mods.every(m => m.val === -2), /^⬆/.test(deb.detalle), pd.mods.every(m => m.val === -2), co.turnos, ex.turnos, at.stacks, ms.turnos]],
+    [true, ['7', '4', '2', '5', '9', '4', '4', '5', '5'], [3, 'X+2dX', 'esp', 'Xd6', 2, 2, 2, true, '3d6', '1d8', 1, 5], [true, true, true, 3, 2, 2, 3]]);
+});
 prueba('Heal (Support, 2026-10-11): 1d6+4 a un aliado o a uno mismo, y «conmigo» llega al duelo', () => {
   const hab = CLASES_SKILLS.find(k => k.id === 'support').habilidades.find(h => h.id === 'support-heal');
   const ej = Combatiente.habEjecucion(hab, hab.duelo, {stat: () => 5, etq: s => s, X: 0});
@@ -3747,7 +3761,7 @@ prueba('💀 Un creep que cae por cualquier camino (P270, 2026-11-23): Combatien
 prueba('💀 GM Tools, el mapa, la ficha suelta y la Botonera nueva usan el mismo corte al caer (P270, 2026-11-23)', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js'), m09 = await leer('vtt-hexgrid/js/09-colocar-y-panel.js');
-  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=20261213sp3');
+  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=20261213db3');
   cierto(/function renderAll\(\)\{\s*if\(typeof gmCaidasRevisar === 'function'\) gmCaidasRevisar\(\);/.test(g01), 'renderAll de GM Tools mira las caídas');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', antes\)/.test(g11) && /gmCaidasRevisar\(\);   \/\/ 💀 por si/.test(g11) && /mesaLinea\(txt, 'recordatorio'\)/.test(g11), 'GM Tools: el corte común, en el guardado y con la línea de la Mesa');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', hpAntes\)/.test(m09), 'modificarCreep del mapa');
@@ -13232,7 +13246,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const narr = await mundo({ini: {...ini, movidos: {}}, tokens, modo: 'narrativo'});
     igual([await narr.quietoAvisoHab('biz', {nombre: 'Dash', dashMapa: {}}), narr.preguntas.length], [true, 0]);
     // Los tres lugares que lo llaman, antes de cobrar: la Botonera (habilidad y Varita del blink), la invocación y las Acciones del creep.
-    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261213sp3', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=sp1211b', {cache: 'no-store'})).text();
+    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261213db3', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=sp1211b', {cache: 'no-store'})).text();
     cierto((t11.match(/quietoAvisoHab\(/g) || []).length === 3 && /quietoAvisoHab\(e\[0\], h\)/.test(t12));
   });
   prueba('en el mapa (js/126): deshacer el primer movimiento de la ronda lo desanota; si ya se había movido antes, no', async () => {
@@ -13432,7 +13446,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     ini.movidos.j1 = [2];
     igual(m.quietoNoSumaTxt('j1', tokens.get('j1'), m.quietoFiltroAtaque(ballesta)), '🎯 Puntería certera +2: no suma — se movió en esta ronda · 🎯 Apuntada +2: no suma — se movió en esta ronda');
     // Lo usan js/13 (el cuadro) y js/11 (la 🔍); el cuadro del duelo lo muestra (comun/duelo.js).
-    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261213sp3', {cache: 'no-store'})).text();
+    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261213db3', {cache: 'no-store'})).text();
     cierto(/quietoNoSumaTxt\(mio\.id, mio, quietoFiltroAtaque\(ataque\)\)/.test(t13) && /quietoLupaHtml\(id/.test(t11));
   });
 })();

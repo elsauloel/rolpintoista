@@ -3214,7 +3214,9 @@ const Duelo = (() => {
     o = o || {};
     const mejor = modo === 'mejor', marca = mejor ? '🍀' : '🐈';
     // ⬆ Golpe de suerte de nivel 2 (P470, 2026-12-13): a la que queda (la mejor) le suma `o.bono` (+1). En las tiradas del contacto y del Bloqueo, y en el daño.
-    const bono = mejor ? Math.max(0, Math.min(5, Math.round(_num(o.bono)))) : 0;
+    // 🐈‍⬛ Enyetar de nivel 2 (P472, 2026-12-13): a la que queda (la peor) le resta `o.castigo` (−1).
+    const bono = mejor ? Math.max(0, Math.min(5, Math.round(_num(o.bono)))) : -Math.max(0, Math.min(5, Math.round(_num(o.castigo))));
+    const bonoTxt = bono > 0 ? ` +${bono}` : bono < 0 ? ` −${-bono}` : '';
     const ref = col().doc(id);
     let res = null, anuncio = '', tiro = null;
     await fbDb.runTransaction(async tx => {
@@ -3298,8 +3300,8 @@ const Duelo = (() => {
         let fo = String(dn.formula || '');
         if(queda && tiro.nExtra) fo = fo.replace(`+${m.ataque.tiro.dado} (${suma(extraAntes)})`, `+${m.ataque.tiro.dado} (${suma(extraNuevo)})`);   // 🏹 el dado de más, con lo nuevo
         m.dano = {...dn, ...(queda ? {crudo: nueva, rolls: [...tiro.rolls, ...(dn.rolls || []).slice(nb)].slice(0, 20).map(_num), tiroBase: {...tb, total: base, rolls: rollsBase}} : {}),
-          formula: `${fo} ${marca}${bono ? ` +${bono}` : ''}`.slice(0, 60)};
-        if(bono) m.dano.crudo = _num(m.dano.crudo) + bono;
+          formula: `${fo} ${marca}${bonoTxt}`.slice(0, 60)};
+        if(bono) m.dano.crudo = Math.max(0, _num(m.dano.crudo) + bono);
         ahora = _num(m.dano.crudo);
         m.fase = 'dano'; m.estado = 'esperando';
       }else{
@@ -3307,7 +3309,7 @@ const Duelo = (() => {
         queda = mejor ? nueva > _num(t0.total) : nueva < _num(t0.total);
         const conBase = queda && tiro.formulaBase;   // (a mano con un número: si queda la nueva, quedan los dados de la estadística)
         m[campo] = {...t0, ...(queda ? {total: nueva, rolls: tiro.rolls} : {}), ...(conBase ? {mod: nueva - tiro.rolls.reduce((a, b) => a + b, 0)} : {}),
-          formula: `${conBase ? tiro.formulaBase : t0.formula || ''} ${marca}${bono ? ` +${bono}` : ''}`.slice(0, 60)};
+          formula: `${conBase ? tiro.formulaBase : t0.formula || ''} ${marca}${bonoTxt}`.slice(0, 60)};
         if(bono) m[campo] = {...m[campo], total: _num(m[campo].total) + bono, mod: _num(m[campo].mod) + bono};
         ahora = _num(m[campo].total);
         reabrirPaso(m, campo);

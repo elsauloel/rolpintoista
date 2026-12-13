@@ -238,6 +238,8 @@ const FichaResumen = (() => {
       // 🤺 Desarmar (Warrior, 2026-10-21): el botón instantáneo del mapa en el paso del Bloqueo (vtt-hexgrid/js/62), con su SP y el de turno ajeno.
       desarmar: (h => h ? {id: String(h.id), sp: num(h.costo) || 0, spAjeno: num(h.turnoAjenoSp) || 0} : null)((S.habilidades || []).find(h => h && h.desarmar)),
       reroll: (S.habilidades || []).some(h => h && (h.reroll || h.suerte)),
+      sanguijuelaMordida: (S.habilidades || []).map(h => h && h.sanguijuelaMordida && String(h.sanguijuelaMordida)).filter(Boolean)[0] || '',   // 🪱 Sanguijuela de nivel 2 (P472): 1d8
+      enyetarCastigo: (S.habilidades || []).reduce((m, h) => h && h.enyetar ? Math.max(m, Math.round(num(h.enyetarCastigo))) : m, 0),   // 🐈‍⬛ Enyetar de nivel 2 (P472): −1 a la que queda
       rerollBono: (S.habilidades || []).reduce((m, h) => h && h.reroll ? Math.max(m, Math.round(num(h.rerollBono))) : m, 0),   // ⬆ Golpe de suerte de nivel 2 (P470): +1 a la que queda   // 🧚 Golpe de suerte (antes Re-roll): su botón fijo (una copia vieja de Afortunado, `suerte`, cuenta igual)   // 🧚 Afortunado (2026-10-12): su botón fijo   // 🐈‍⬛ Enyetar (2026-10-12): también con su botón fijo   // 💪 Empower (2026-10-12): el mapa le pone el botón fijo   // Extenuado (2026-10-12): el mapa cobra 1 No2 más cada 2 casillas por stack
       muerto: !!(S.muerto && S.muerto.activo),
       muertoDef: !!(S.muerto && S.muerto.definitivo),   // muerto de verdad (el GM lo usa al repartir la experiencia)

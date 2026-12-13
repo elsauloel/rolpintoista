@@ -121,14 +121,16 @@ async function enyetarAplicar(d, t){
     if(doc){
       const x = {id: doc.id, ...doc.data()}, y = x.ataque.yeta;
       // ↩ Parte B: sobre el último duelo terminado, primero se deshace lo que dejó (js/138) y después se vuelve a esa tirada.
-      const r = y.deshacer ? await deshacerYReabrir(doc.id, x, y, d.id) : await Duelo.enyetarTirada(doc.id, y.lado, 'peor', {campo: y.campo, yeta: true, hijo: d.id});   // (hijo: la maldición, que se vio adentro de este duelo, A3)
+      // 🐈‍⬛ nivel 2 (P472): −1 a la que queda (resumen.enyetarCastigo de quien la echó)
+      const tq = tokens.get(d.atacante.tokenId), castigo = tq && tq.tipo === 'pj' ? Math.round(num((((fichasPub.get(tq.fichaId) || {}).resumen) || {}).enyetarCastigo)) : 0;
+      const r = y.deshacer ? await deshacerYReabrir(doc.id, x, y, d.id) : await Duelo.enyetarTirada(doc.id, y.lado, 'peor', {campo: y.campo, yeta: true, hijo: d.id, ...(castigo > 0 ? {castigo} : {})});   // (hijo: la maldición, que se vio adentro de este duelo, A3)
       if(!r){
         await Duelo.yetaSeguir(doc.id, 'la tirada ya no se podía cambiar');
         return {manual: true, nota: `${nom}: esa tirada ya no se podía cambiar: ✋ que la repita y se quede con la peor, a mano`};
       }
       const otro = (y.lado === 'atacante' ? x.defensor : x.atacante) || {};
       await publicarRepeticion(nom, r, 'peor', t.tipo === 'creep' ? 'gm' : 'mapa');
-      return {nota: `${nom} repite su ${r.etq}: ${fmt(r.antes)} y ${fmt(r.nueva)} → queda ${fmt(r.ahora)}${r.contra !== null ? ` contra ${fmt(r.contra)}` : ''}; el duelo contra ${otro.nombre || 'el otro'} sigue desde ahí`};
+      return {nota: `${nom} repite su ${r.etq}: ${fmt(r.antes)} y ${fmt(r.nueva)} → queda ${fmt(r.ahora)}${castigo > 0 ? ` (con el −${castigo} del nivel 2)` : ''}${r.contra !== null ? ` contra ${fmt(r.contra)}` : ''}; el duelo contra ${otro.nombre || 'el otro'} sigue desde ahí`};
     }
   }catch(err){ console.error('Enyetar: no se pudo ver el duelo', err); }
   return {manual: true, nota: `${nom}: no se encontró la tirada elegida (el duelo ya no estaba en pausa): ✋ que la repita y se quede con la peor, a mano`};

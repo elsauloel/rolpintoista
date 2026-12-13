@@ -47,10 +47,12 @@ async function sanguijuelaMorder(victimaId, nombre, est, paso){
   }
   // La Crónica para los demás (en esta pantalla no: la mordida se ve directo en el cuadro del duelo — 2026-11-14, dueño: «la mordida va directo al
   // cuadro del duelo, sin aviso chico antes»; antes salían un aviso al centro «tenés una sanguijuela» y la tarjeta).
+  // 🪱 La mordida: 1d6; la de nivel 2 del Debuffer de jugador (P472, 2026-12-13), 1d8 (resumen.sanguijuelaMordida de quien la lanzó).
+  const mord = (() => { const m = lz.t && lz.t.tipo === 'pj' ? String((((fichasPub.get(lz.t.fichaId) || {}).resumen) || {}).sanguijuelaMordida || '') : ''; return /^\d+d\d+$/.test(m) ? m : '1d6'; })();
   try{ momentoAbrir({tipo: 'sanguijuela', icono: '🪱', titulo: `La Sanguijuela de ${quien} muerde a ${nombre}`, estado: 'listo',
-    resultado: `Empieza su turno con la sanguijuela pegada: ${quien} tira 1d6 de daño siniestro directo y se cura la mitad de lo que entre.`, datos: {centro: true}}); }catch(e){}
+    resultado: `Empieza su turno con la sanguijuela pegada: ${quien} tira ${mord} de daño siniestro directo y se cura la mitad de lo que entre.`, datos: {centro: true}}); }catch(e){}
   sanguijuelaLatido(victimaId);
-  const r = await danoDuelo({yo: {...yoDeToken(lz.id), nombre: quien}, deTokenId: lz.id, aTokenId: victimaId, nombre: `🪱 La sanguijuela muerde a ${nombre}`.slice(0, 60), formula: '1d6',
+  const r = await danoDuelo({yo: {...yoDeToken(lz.id), nombre: quien}, deTokenId: lz.id, aTokenId: victimaId, nombre: `🪱 La sanguijuela muerde a ${nombre}`.slice(0, 60), formula: mord,
     tipo: 'siniestro', directo: true, esperar: true, danoExtra: {sinIdentidad: true, drena: true, drenaPct: 50}}).catch(err => { console.error('Sanguijuela: no se pudo abrir la mordida', err); return null; });
   // El «¿se suelta?» (js/54) recién cuando se cierra el cuadro de la mordida (2026-11-14, dueño: salía encima del cuadro todavía abierto).
   await sanguijuelaEsperarAviso(180000, true);

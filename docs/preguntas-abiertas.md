@@ -4951,7 +4951,7 @@ Respuestas del dueño (2026-12-13):
   están ocultas): todo lo de los rivales que toca se anula — sus trampas mágicas y portales, sus invocaciones (si el invocador no resiste),
   el Ojo, cada zona (una tirada por zona; antes se elegía una) y a cada rival un estado bueno mágico (`anulaTodas`).
   - ✅ (dueño, 2026-12-13) A cada rival de adentro le saca **un solo** estado bueno mágico (el que elegís), como ya hacía.
-  - ✅ (dueño, 2026-12-13) La Varita de la anulación sigue a un solo blanco. La Anulación de los creeps queda como está (un solo blanco) mientras no se diga otra cosa.
+  - ✅ (dueño, 2026-12-13) La Varita de la anulación sigue a un solo blanco. La Anulación de los creeps sigue a un solo blanco (dueño, 2026-12-13: «la de los creeps sigue igual»).
 
 ## P472 · Nivel 2 del Debuffer (2026-12-13) — ✅ decidido y programado
 

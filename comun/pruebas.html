@@ -53,7 +53,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=20261213sp3"></script>
+<script src="combatiente.js?v=20261213sp4"></script>
 <script src="creep-calculo.js?v=apuresp1"></script>
 <script src="creep-botonera.js?v=piezas1211"></script>
 <script src="creep-acciones.js?v=apuresp1"></script>
@@ -118,7 +118,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js?v=20261213sh4"></script>
-<script src="duelo.js?v=20261213sp3"></script>
+<script src="duelo.js?v=20261213sp4"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=20261212nv2"></script>
@@ -132,7 +132,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261210gusano"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261212dren"></script>
-<script src="skills-clase.js?v=20261213sp3"></script>
+<script src="skills-clase.js?v=20261213sp4"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -3220,7 +3220,7 @@ prueba('⬆ Support (P470, 2026-12-13): el nivel 2 de las dieciséis con sus cos
     ['blessing', 'heal', 'milagro', 'shield', 'arma-elemental', 'smite', 'cambio-de-guardia', 'marca-del-cazador'].map(id => N(id).costo),
     [rr.costo, rr.turnoAjenoSp, N('reroll').rerollBono, N('shield').turnoAjenoSp],
     [ben.mods.every(m => m.val === 2), ben.mods.length, /^⬆/.test(ben.detalle), cf.mods[0].val, en.mods.find(m => m.stat === 'def').val, en.mods.find(m => m.stat === 'armadmg').val, en.mods.find(m => m.stat === 'tipo1').val, sh.escudoMagico, ad.turnos],
-    [N('heal').duelo.efectos[0].cura, N('milagro').duelo.efectos.filter(e => e.purga).length, N('milagro').duelo.efectos[2].cura, N('smite').tiradaExtra, N('arma-elemental').armaDado, N('transferir-sp').transferirSpMapa.formula,
+    [N('heal').duelo.efectos[0].cura, N('milagro').duelo.efectos[0].purgaN, N('milagro').duelo.efectos[1].cura, N('smite').tiradaExtra, N('arma-elemental').armaDado, N('transferir-sp').transferirSpMapa.formula,
      N('ojo-de-kicillof').invocaTemporal.turnos, N('ojo-de-kicillof').invocaTemporal.mov, N('acelerador').aceleradorMapa.no2, N('acelerador').aceleradorMapa.turnos, N('toque-de-carga').duelo.efectos[0].stacks, N('empower').empower]],
     [true, ['7', '3', '14', '3', '3', '2', '3', '4'], ['4', '8', 1, '6'], [true, 13, true, 2, 4, 4, 1, 20, 3],
      ['2d6+4', 2, '3d8+3', '2d4', '2d6', '2d6+2', 3, 5, 3, 10, 2, 4]]);

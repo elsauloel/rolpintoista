@@ -3670,13 +3670,19 @@ async function dueloAplicarEfectoBase(d, ef){
   }
   // La purga (2026-10-07, Varita de la purga): el estado malo más reciente (el último de la lista; no los que salen solos del equipo o las pasivas).
   if(spec.purga){
-    const lista = ((vinculo(t) || {}).resumen || {}).estados || [];
-    let idx = -1;
-    for(let i = lista.length - 1; i >= 0; i--){ const e = lista[i]; if(e && e.polaridad === 'debuff' && !e.derivado && e.activo !== false){ idx = i; break; } }
-    if(idx < 0) return {nota: 'no tenía ningún estado malo'};
-    const nom = lista[idx].nombre;
-    try{ await hudEstadoCambiar(t, idx, 'quitar'); return {nota: `le sacó ${nom}`}; }
-    catch(err){ console.error('No se pudo aplicar la purga:', err); return {manual: true, nota: `sacale ${nom} a mano`}; }
+    // ⬆ `purgaN` (el Milagro de nivel 2, P470): los N más recientes, de a uno y en orden (dos purgas a la vez chocaban sobre la misma ficha).
+    const n = Math.max(1, Math.min(5, Math.round(num(spec.purgaN)) || 1)), sacados = [];
+    for(let k = 0; k < n; k++){
+      const lista = ((vinculo(t) || {}).resumen || {}).estados || [];
+      let idx = -1;
+      for(let i = lista.length - 1; i >= 0; i--){ const e = lista[i]; if(e && e.polaridad === 'debuff' && !e.derivado && e.activo !== false && !sacados.includes(e.nombre)){ idx = i; break; } }
+      if(idx < 0) break;
+      const nom = lista[idx].nombre;
+      try{ await hudEstadoCambiar(t, idx, 'quitar'); sacados.push(nom); }
+      catch(err){ console.error('No se pudo aplicar la purga:', err); return {manual: true, nota: `${sacados.length ? `le sacó ${sacados.join(' y ')}; ` : ''}sacale ${nom} a mano`}; }
+      if(k < n - 1) await new Promise(r => setTimeout(r, 1200));   // que el resumen se ponga al día antes del siguiente
+    }
+    return sacados.length ? {nota: `le sacó ${sacados.join(' y ')}`} : {nota: 'no tenía ningún estado malo'};
   }
   // 🥁 Baja cooldowns (2026-10-25, el Support, Redoble de tambores; dueño: «si tiene algún aliado alrededor que trabaje con cooldown en lugar de SP, que le
   // reduzca en uno el valor de todos los cooldowns que estén activos»): solo creeps en modo cooldown; lo aplica la pantalla del GM.

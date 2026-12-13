@@ -1099,7 +1099,7 @@ const Duelo = (() => {
       nombre: txtCorto(e.nombre, 40), caras: Math.max(1, Math.round(_num(e.caras)) || 1), exitos: Math.max(1, Math.round(_num(e.exitos)) || 1), dado: txtCorto(e.dado, 20),
       detalle: txtCorto(e.detalle, 200), stacks: Math.max(0, Math.round(_num(e.stacks))), spec: limpiarSpec(e.spec), cura: Math.max(0, Math.round(_num(e.cura))),
       ...(e.no2 !== undefined ? {no2: Math.max(0, Math.round(_num(e.no2))), no2Dif: !!e.no2Dif, no2Sentado: !!e.no2Sentado, ...(Math.round(_num(e.no2DifCada)) > 1 ? {no2DifCada: Math.round(_num(e.no2DifCada))} : {})} : {}),
-      ...(e.purga ? {purga: true} : {}),   // la purga (2026-10-07)
+      ...(e.purga ? {purga: true, ...(_num(e.purgaN) > 1 ? {purgaN: Math.min(5, Math.round(_num(e.purgaN)))} : {})} : {}),   // la purga (2026-10-07)
       ...(e.disipar ? {disipar: true} : {}),   // 🧿 Disipar (2026-10-25)
       ...(e.anula ? {anula: true} : {}),   // 🚫 Anulación (2026-11-01)
       ...(e.firme ? {firme: true} : {}),   // 🦶 Inamovible (2026-11-12): si entra, no lo mueven (lo lee quien lo empuja; no pone ningún estado)
@@ -1564,7 +1564,7 @@ const Duelo = (() => {
     if(ef.firme) return {nombre: 'No se mueve', firme: true};   // 🦶 Inamovible (2026-11-12): el «Aplicar» solo lo confirma; lo lee quien lo empuja (js/21)
     if(ef.anula) return {nombre: 'Anulación', anula: true};   // 🚫 Anulación (2026-11-01; 2026-11-02: UNO, el que elige quien la usa)
     if(ef.disipar) return {nombre: 'Disipar', disipar: true};   // 🧿 Disipar (2026-10-25): quien lo usa elige qué estado bueno le saca
-    if(ef.purga) return {nombre: 'Purga', purga: true};   // la purga (2026-10-07): el mapa saca el estado malo más reciente
+    if(ef.purga) return {nombre: 'Purga', purga: true, ...(_num(ef.purgaN) > 1 ? {purgaN: Math.min(5, Math.round(_num(ef.purgaN)))} : {})};   // la purga (2026-10-07): el mapa saca el estado malo más reciente
     if(_num(ef.trae) > 0) return {nombre: 'Gancho', trae: Math.round(_num(ef.trae)), ...(_num(ef.deseq) > 0 ? {deseq: Math.round(_num(ef.deseq))} : {})};   // 🪝 Arrastrar (2026-11-04): el mapa del GM lo arrastra
     const n = String(ef.nombre || '').trim().toLowerCase();
     const st = Math.max(0, Math.round(_num(ef.stacks)));
@@ -1619,7 +1619,7 @@ const Duelo = (() => {
       if(e.spec && e.spec.nombre) o.spec = e.spec;
       if(_num(e.cura) > 0) o.cura = Math.round(_num(e.cura));
       if(e.no2 !== undefined){ o.no2 = Math.max(0, Math.round(_num(e.no2))); o.no2Dif = !!e.no2Dif; o.no2Sentado = !!e.no2Sentado; if(Math.round(_num(e.no2DifCada)) > 1) o.no2DifCada = Math.round(_num(e.no2DifCada)); }
-      if(e.purga) o.purga = true;   // la purga (2026-10-07)
+      if(e.purga){ o.purga = true; if(_num(e.purgaN) > 1) o.purgaN = Math.min(5, Math.round(_num(e.purgaN))); }   // la purga (2026-10-07); ⬆ cuántos estados (P470)
       if(e.disipar) o.disipar = true;   // 🧿 Disipar (2026-10-25)
       if(e.anula) o.anula = true;   // 🚫 Anulación (2026-11-01)
       if(e.firme) o.firme = true;   // 🦶 Inamovible (2026-11-12)

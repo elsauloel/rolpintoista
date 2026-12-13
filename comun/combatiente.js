@@ -2732,7 +2732,7 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
   function efectoDeEjecucion(e, valorDe){
     // «Pierde No2» (2026-10-02, Sonic Boom): el objetivo pierde `no2` (+ la diferencia entre las tiradas) No2; en 0, Sentado.
     // La purga (2026-10-07, Varita de la purga): le saca el estado malo más reciente (el mapa elige cuál: js/13 dueloAplicarEfecto).
-    if(e && e.purga) return {nombre: 'Purga', caras: 1, exitos: 1, spec: null, purga: true, detalle: 'Le saca el estado malo más reciente.'};
+    if(e && e.purga) return {nombre: 'Purga', caras: 1, exitos: 1, spec: null, purga: true, ...(nf(e.purgaN) > 1 ? {purgaN: Math.min(5, Math.round(nf(e.purgaN))), detalle: `Le saca los ${Math.min(5, Math.round(nf(e.purgaN)))} estados malos más recientes.`} : {detalle: 'Le saca el estado malo más reciente.'})};   // ⬆ purgaN: el Milagro de nivel 2 (P470) saca dos, en una sola purga
     // 🧿 Disipar (2026-10-25, el Debuffer; dueño: «el usuario de disipar elige cuál quitar»): le saca uno de sus estados buenos; cuál, lo elige quien lo usa (js/13).
     if(e && e.disipar) return {nombre: 'Disipar', caras: 1, exitos: 1, spec: null, disipar: true, detalle: 'Le saca uno de sus estados buenos: lo elige quien lo usa.'};
     // 🚫 Anulación (2026-11-01, dueño: el «Dispel Magic»): le saca UNO de sus estados buenos mágicos, el que elige quien la usa (2026-11-02, dueño: «no puede

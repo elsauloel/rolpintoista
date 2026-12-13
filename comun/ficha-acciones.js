@@ -1389,6 +1389,15 @@ const FichaAcciones = (() => {
       ui.toast(`${origen ? origen + ': ' : ''}−${fmt(n)} SP (${fmt(antes)} → ${fmt(antes - n)})`);
       return;
     }
+    // 🔋 «Transferir SP» (2026-12-13, Support): `sp` negativo = da (no baja de 0); positivo = recibe (sin pasar su máximo).
+    if(spec.nombre === 'Transferir SP'){
+      const max = num(FichaCalculo.calcular(S).final.sp), antes = Math.max(0, max - num(S.spGastado)), d = Math.round(num(spec.sp));
+      const nuevo = d < 0 ? Math.max(0, antes + d) : Math.max(antes, Math.min(max, antes + d));
+      S.spGastado = Math.max(0, max - nuevo);
+      ui.cambio(['vitals', 'refresh']);
+      ui.toast(`🔋 ${origen ? origen + ': ' : ''}${d < 0 ? 'diste' : 'recibiste'} ${fmt(Math.abs(nuevo - antes))} SP (${fmt(antes)} → ${fmt(nuevo)})`);
+      return;
+    }
     // «Quitar estado» (2026-10-18, los Estandartes: el aliado se alejó): saca ese estado entero, sin aviso si ya no estaba.
     if(spec.nombre === 'Quitar estado'){
       const antes = (S.efectos || []).length;
@@ -1599,7 +1608,7 @@ const FichaAcciones = (() => {
     if(FichaBotonera.modoHab(it) !== 'auto'){ anunciarHabilidad(S, it, ui); tirarPrimeraDeHab(S, it, ui); return; }
     if(!FichaBotonera.dueloDe(it)){
       if(it.trampaColocar) return;   // una trampa sola: el anuncio y la casilla ya los maneja colocarTrampa
-      if(it.portalMapa || it.blink || it.bombaHumo || it.caos || it.aceleradorMapa || it.transfusionMapa || it.cambioGuardiaMapa){ ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); return; }   // los portales, el blink, el caos y el Acelerador: se anuncian y se eligen en el mapa
+      if(it.portalMapa || it.blink || it.bombaHumo || it.caos || it.aceleradorMapa || it.transfusionMapa || it.transferirSpMapa || it.cambioGuardiaMapa){ ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); return; }   // los portales, el blink, el caos y el Acelerador: se anuncian y se eligen en el mapa
       if(it.transformacion){ ui.mesaHabilidad(`${it.nombre}: se transforma`, (typeof Transformacion !== 'undefined' && Transformacion.forma(S) ? `${Transformacion.forma(S).nombre ? Transformacion.forma(S).nombre + '. ' : ''}Fuerza, Constitución, Destreza y Agilidad 9; pelea con lo natural (${Transformacion.resumen(Transformacion.forma(S))}).` : it.detalle || '')); return; }   // 🐺
       if((it.invoca && it.invoca.invId) || it.invocaCreep || it.invocaForma || (it._variante && it._variante.invocaPlantilla)){ ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); return; }   // solo invoca: se anuncia (la invocación ya la hizo invocarConHab)
       ui.toast(`${it.nombre}: todavía no tiene armada la ejecución paso a paso (✨) — se ejecutó como semiautomática`); anunciarHabilidad(S, it, ui); tirarPrimeraDeHab(S, it, ui); return;
@@ -1673,6 +1682,12 @@ const FichaAcciones = (() => {
       const esp = Math.round(num(FichaCalculo.calcular(S).final.esp));
       try{ ui.alMapa('transfusion-habilidad', {fichaId: ui.yo().ref, nombre: h.nombre, max: Math.max(1, esp || num(h.transfusionMapa.max) || 20)}); }
       catch(err){ console.error('No se pudo avisar la Transfusión al mapa:', err); }
+      return;
+    }
+    // 🔋 Transferir SP (2026-12-13, Support): se eligen en el mapa el aliado y para qué lado van; el mapa tira 1d6+2 y aplica los dos lados (vtt-hexgrid/js/45).
+    if(h.transferirSpMapa){
+      try{ ui.alMapa('transferir-sp-habilidad', {fichaId: ui.yo().ref, nombre: h.nombre, formula: String(h.transferirSpMapa.formula || '1d6+2')}); }
+      catch(err){ console.error('No se pudo avisar Transferir SP al mapa:', err); }
       return;
     }
     // 🔄 Cambio de guardia (2026-11-05, Support): se eligen en el mapa los dos aliados que cambian de lugar en el orden de turnos (vtt-hexgrid/js/102).

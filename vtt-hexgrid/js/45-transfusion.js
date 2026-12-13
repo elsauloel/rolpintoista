@@ -111,3 +111,46 @@ async function transfusionCreepAplicar(sc, h, da, recibe, n){
   if(typeof transfusionFxPublicar === 'function') transfusionFxPublicar(da.id, recibe.id, `${nombreDe(da.t)} le pasa vida a ${nombreDe(recibe.t)}`, `${h.nombre}: ${fmt(dio)} de vida`);   // 🩸 la animación (js/92)
 }
 
+
+/* 🔋 TRANSFERIR SP (Support, auditoría 2026-12-13, dueño: «1d6+2»; 1 SP y 1 No2; se elige el aliado y para qué lado van). Después de cobrar, se
+   toca un personaje aliado dentro del Rango (si no, avisa y deja seguir) y se elige «Darle SP» o «Sacarle SP»; el mapa tira la fórmula y pasa lo
+   que sale, sin que quien da baje de 0 ni quien recibe pase su máximo. Como la Transfusión, va como un aviso «Transferir SP» a cada ficha. */
+async function transferirSpDeHabilidad(msg){
+  const yo = [...tokens.entries()].find(([, t]) => t.fichaId === msg.fichaId && t.tipo === 'pj');
+  if(!yo){ toast(`${msg.nombre}: tu token no está en el mapa — pasá los SP a mano`); return; }
+  let rango = 0;
+  try{ rango = Math.round(num(rangoDeToken(yo[1]).rng)) || 0; }catch(e){}
+  const cancelar = motivo => mesaLinea(`🔋 ${msg.nombre}: ${motivo} (el costo ya se pagó)`, 'recordatorio');
+  const pedir = async () => {
+    const c = await transfusionElegir(`<b>🔋 ${esc(msg.nombre)}: ¿con quién?</b> <span>clic sobre un personaje aliado a ${rango} casilleros o menos · Esc cancela</span>`);
+    if(!c) return null;
+    const x = transfusionToken(c);
+    if(!x){ toast('Ahí no hay un personaje: elegí uno de tu equipo'); return pedir(); }
+    if(x.id === yo[0]){ toast('Elegí a otro personaje: los SP van entre vos y un aliado'); return pedir(); }
+    if(rango && distanciaHex(yo[1], x.t) > rango) toast(`${nombreDe(x.t)} está fuera de tu Rango (${rango}): va igual, lo decide la mesa`);
+    return x;
+  };
+  const otro = await pedir();
+  if(!otro) return cancelar('se canceló');
+  const spDe = t => { const r = (fichasPub.get(String(t.fichaId || '')) || {}).resumen || {}; return {sp: Math.max(0, num(r.sp)), max: Math.max(0, num(r.spMax))}; };
+  const mi = spDe(yo[1]), su = spDe(otro.t), nom = nombreDe(otro.t);
+  const lado = await Confirmar.elegir(`🔋 ¿Para qué lado van los SP? Se tira ${esc(msg.formula || '1d6+2')}. Vos: ${fmt(mi.sp)} de ${fmt(mi.max)} · ${esc(nom)}: ${fmt(su.sp)} de ${fmt(su.max)}.`,
+    {titulo: msg.nombre, icono: '🔋', no: 'Cancelar', opciones: [
+      {valor: 'dar', texto: `Darle SP a ${nom}`, detalle: 'salen de los tuyos'},
+      {valor: 'sacar', texto: `Sacarle SP a ${nom}`, detalle: 'vienen para vos'}]});
+  if(lado !== 'dar' && lado !== 'sacar') return cancelar('se canceló');
+  const r = tirarDados(msg.formula || '1d6+2') || {formula: '1d6+2', rolls: [], total: 0};
+  const da = lado === 'dar' ? {id: yo[0], t: yo[1], s: mi} : {id: otro.id, t: otro.t, s: su};
+  const recibe = lado === 'dar' ? {id: otro.id, t: otro.t, s: su} : {id: yo[0], t: yo[1], s: mi};
+  const n = Combatiente.transferirSpCantidad(r.total, da.s.sp, recibe.s.sp, recibe.s.max);
+  const tiradaTxt = `${r.formula} = ${r.rolls.length ? '[' + r.rolls.join('+') + ']' + (r.mod ? (r.mod > 0 ? '+' : '') + r.mod : '') + ' = ' : ''}${r.total}`;
+  if(n <= 0){ mesaLinea(`🔋 ${msg.nombre} (${tiradaTxt}): ${da.s.sp <= 0 ? nombreDe(da.t) + ' no tiene SP para dar' : nombreDe(recibe.t) + ' ya tiene los SP llenos'}`, 'recordatorio'); return; }
+  try{
+    await EstadosAplicar.encolarPj({fichaId: da.t.fichaId, duenoUid: da.t.duenoUid, spec: {nombre: 'Transferir SP', sp: -n, polaridad: 'debuff', detalle: `Dio ${n} SP (${msg.nombre}).`}, origen: msg.nombre});
+    await EstadosAplicar.encolarPj({fichaId: recibe.t.fichaId, duenoUid: recibe.t.duenoUid, spec: {nombre: 'Transferir SP', sp: n, polaridad: 'buff', detalle: `Recibió ${n} SP (${msg.nombre}).`}, origen: msg.nombre});
+    mesaLinea(`🔋 ${msg.nombre} (${tiradaTxt}): ${nombreDe(da.t)} le pasa ${n} SP a ${nombreDe(recibe.t)}${n < r.total ? ` (salió ${r.total}; ${da.s.sp < r.total ? 'no tenía más' : 'no le entraban más'})` : ''}`, 'recordatorio');
+  }catch(err){
+    console.error('No se pudo hacer Transferir SP:', err);
+    mesaLinea(`🔋 ${msg.nombre}: no se pudo aplicar — a mano: ${nombreDe(da.t)} −${n} SP, ${nombreDe(recibe.t)} +${n} SP`, 'alerta-roja');
+  }
+}

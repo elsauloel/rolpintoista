@@ -1041,6 +1041,7 @@ window.addEventListener('message', e => {
   if(e.data.tipo === 'portal-habilidad') portalDeHabilidad(e.data);
   if(e.data.tipo === 'acelerador-habilidad' && typeof aceleradorDeHabilidad === 'function') aceleradorDeHabilidad(e.data);
   if(e.data.tipo === 'transfusion-habilidad' && typeof transfusionDeHabilidad === 'function') transfusionDeHabilidad(e.data);
+  if(e.data.tipo === 'transferir-sp-habilidad' && typeof transferirSpDeHabilidad === 'function') transferirSpDeHabilidad(e.data);   // 🔋 (js/45)
   if(e.data.tipo === 'cambio-guardia-habilidad' && typeof cambioGuardiaDeHabilidad === 'function') cambioGuardiaDeHabilidad(e.data);   // 🔄 (js/102)
   if(e.data.tipo === 'blink-habilidad') blinkDeHabilidad(e.data);
   if(e.data.tipo === 'bomba-humo-habilidad') bombaDeHumo(e.data);   // 💨 (js/57)

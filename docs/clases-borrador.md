@@ -416,9 +416,14 @@ verifica con 1d20: hasta DES×2 → 7+; hasta DES×3 → 17+; más de DES×3 →
 8. ✅ **Smite** — **SP:** 1. **No2:** 1. Un rayo sagrado a un enemigo dentro de tu Rango: **sin tirada** (no se esquiva ni se resiste), **1d4
    directo a la vida** (ni Defensa ni Defensa especial); **contra un no-muerto o un demonio, 2d4** (por el tipo de criatura del creep). ⚙ Automatizado.
    *(Auditada 2026-10-13 con el dueño; original: «Smite [1] — NO2: (1). Rayo de daño holy inesquivable que causa 1d4 de daño.»)*
-9. **Transferir SP** [1] — Transfiere 1d6 SP entre sí mismo y un aliado.
-10. **Adrenalina** [5] — Otorga +1 a Destreza, Fuerza y Agilidad durante 2
-    turnos. Acumulable. Lento.
+9. ✅ **Transferir SP** — **SP:** 1. **No2:** 1. Tocás un personaje aliado dentro de tu Rango y elegís para qué lado van: **le das o le sacás
+   1d6+2 SP**. Quien da no baja de 0 y quien recibe no pasa su máximo. ⚙ Automatizado en el mapa (la tirada y los SP de los dos, vtt-hexgrid/js/45).
+   *(Auditada 2026-12-13 con el dueño: «1d6+2»; original: «Transferir SP [1] — Transfiere 1d6 SP entre sí mismo y un aliado.»)*
+10. ✅ **Adrenalina** [5] — Otorga +1 a Destreza, Fuerza y Agilidad durante 2
+    turnos. Acumulable. Lento. *(Auditada 2026-12-13: queda como está, 5 SP y 0 No2.)*
+- ✅ **Smite** queda como está (2026-12-13). ✅ **Arma elemental** (2026-11-01): auditada el 2026-12-13, ok el costo (1 No2 + 2 SP al azar, o 3 SP eligiéndolo).
+- ✅ **Marca del cazador** — **SP:** 3. **No2:** 1. A vos o a un aliado a la vista dentro de tu Rango: **Crítico frecuente** 2 turnos (baja 1 el rango
+  de sus críticos; mínimo 2). ⚙ Automatizado (auditada 2026-12-13; antes iba a mano).
 ~~11. **Afortunado**~~ (nueva el 2026-10-12 y retirada el mismo día: se juntó con Re-roll, ver el 7).
 12. ✅ **Ojo de Kicillof** — **SP:** 5. **No2:** 1. Invocás un ojo volador etéreo que movés vos: Movimiento 5, dura 2 turnos (entra al orden
     sin mareo) y al cumplirlos desaparece. Ve en una flor de diámetro 5 para todos lados, sin que nada le tape la vista: despeja la niebla y revela lo

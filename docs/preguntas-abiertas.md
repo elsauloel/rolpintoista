@@ -4914,3 +4914,12 @@ comba, también con una propuesta de nivel 1). Propuesta de nivel 2:
   comba / Elegir otro), con la nota en la Mesa. Probado en el mapa.
 - ✅ Parry a distancia: sigue con la Evasión (la tirada de Agilidad, como dice el original); el dueño: «lo dejamos así».
 
+## P470 · Auditoría del Support, nivel 1 (2026-12-13) — ✅ decidido y programado; falta la propuesta del nivel 2
+
+Respuestas del dueño (2026-12-13: «1, queda como está. 2, idem 3, ok 4, 1d6+2 5, ok»):
+- Smite: queda como está (Marcado y Luz sanadora).
+- Adrenalina: queda como está (5 SP, 0 No2).
+- Arma elemental: ok el costo (1 No2 + 2 SP al azar, o 3 SP eligiéndolo); marcada como auditada.
+- Transferir SP: 1d6+2, 1 SP y 1 No2; se elige el aliado y la dirección (darle o sacarle); quien da no baja de 0 y quien recibe no pasa su máximo.
+  Automática en el mapa (`support-transferir-sp`, vtt-hexgrid/js/45). Probada en el mapa.
+- Marca del cazador: automatizada como el Blessing (el estado Crítico frecuente, 2 turnos; 3 SP y 1 No2). Probada en el mapa.

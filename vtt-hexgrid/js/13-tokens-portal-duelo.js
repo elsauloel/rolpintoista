@@ -3126,8 +3126,16 @@ async function anularEn(celdas, yo, hab, rivales){
   // Res.Mt (un jugador), lo resuelve la pantalla del GM (momento `anula-zona`, js/16).
   if(zonasCand.length){
     const enArea = el => celdasDeElemento(el).filter(c => celdas.has(nbPack(c.col, c.fila))).length;
-    let elegida = zonasCand[0];
-    if(zonasCand.length > 1){
+    // 🚫 Todas (2026-12-13, dueño, la Anulación del Debuffer de jugador: «todo lo afectado que cumpla con las características se anula»): una tirada por zona.
+    if(hab && hab.anulaTodas){
+      for(const z of zonasCand){
+        const r = await anulaZona(z.id, z.el, celdas, efEsp, nombre, undefined, dirigida, yo);
+        if(r.parte) partes.push(r.parte);
+        if(r.aMano) aMano.push(r.aMano);
+      }
+    }
+    let elegida = hab && hab.anulaTodas ? null : zonasCand[0];
+    if(!(hab && hab.anulaTodas) && zonasCand.length > 1){
       const id = await Confirmar.elegir(`${nombre}: hay más de una zona en el área. ¿Contra cuál se tira?`, {titulo: 'Anulación', icono: '🚫', no: 'Ninguna',
         opciones: zonasCand.map(z => { const c = anulaCreador(z.el); return {valor: z.id, texto: z.el.zonaNombre || z.el.nombre || 'Zona', detalle: `${enArea(z.el)} casilla${enArea(z.el) === 1 ? '' : 's'} en el área · ${c ? 'la creó ' + c.nombre : 'sin creador'}`}; })});
       elegida = id ? zonasCand.find(z => z.id === id) : null;

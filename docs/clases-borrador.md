@@ -446,6 +446,9 @@ verifica con 1d20: hasta DES×2 → 7+; hasta DES×3 → 17+; más de DES×3 →
 
 ## Debuffer ⏳
 
+- **Auditoría del nivel 1 (2026-12-13, P471)**: Maldición debilitante 2 No2; Extenuante: cada 2 casillas, 1 No2 más (ninguna gratis); Drenar vida
+  con el tope de X automático; Veneno y Sanguijuela con la descripción completa; Anulación en flor de diámetro 3, 7 SP, anula todo lo que toca.
+
 - **🐈‍⬛ Echar la mufa** (2026-11-05, dueño: «se pueda colocar tanto sobre aliados como sobre rivales, pero que los rivales tiran resistencia mental… **(Desde el 2026-11-05 se llama «Mala sombra», la habilidad y el estado; dueño: «le echás un estado a un aliado, pero la sombra es lo que hace mal». Lo guardado como «Mufa» se sigue leyendo.)**
   al empezar la ronda, quienes están afectados por la mufa deben tirar resistencia mental contra el efecto especial del debuffer»): 5 SP, 1 No2; a un
   aliado entra directo, un rival se resiste (PdG.Esp contra Res.Mt). Estado Mufa 2 turnos: al empezar cada ronda, los rivales de quien la lleva que

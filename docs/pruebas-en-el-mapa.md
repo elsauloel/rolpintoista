@@ -4228,3 +4228,9 @@ Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en
 - ⏳ Falta ver en una sesión real (necesitan un duelo con armas): Golpe de suerte de nivel 2 (la mejor +1) y Arma elemental +2d6.
   También queda suelto un aviso «No se pudo cambiar el estado: no se pudo guardar el personaje» que salió una vez en la purga
   (js/13, hudEstadoCambiar); no volvió a salir con el arreglo.
+
+## 🕷 Debuffer: auditoría del nivel 1 (P471, 2026-12-13)
+- ✅ Anulación nueva en el mapa: la flor de diámetro 3 se marca dentro del Rango, cobra 7 SP y 1 No2, y el creep de adentro tira su Res.Mt en el
+  cuadro del duelo (esa vez la resistió). Quitar un estado bueno al que no resiste es el mismo camino que el Pergamino de anulación (ya probado).
+- ⏳ Falta ver: dos zonas de rivales dentro de la flor (ahora se tira contra cada una, sin elegir), el Ojo y una trampa mágica oculta en la flor;
+  Drenar vida con X mayor que el Especial (tiene que avisar «Como mucho N SP en X»); la Maldición extenuante moviéndose (2.ª y 4.ª casilla, +1 No2).

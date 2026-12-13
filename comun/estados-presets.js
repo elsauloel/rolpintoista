@@ -130,7 +130,7 @@ const ESTADOS_PRESET = [
   {nombre:'Acelerado', polaridad:'buff', turnos:1, stacks:1, apila:true, acelera:true, alTerminarTurno:true,
     detalle:'Su próximo ataque con un arma a distancia de este turno cuesta 1 No2 menos por stack (mínimo 0). Lo gasta ese disparo; si termina el turno sin disparar, se pierde. ⚙ Automatizado.'},
   {nombre:'Extenuado', polaridad:'debuff', turnos:1, stacks:1, apila:true, extenuante:true,
-    detalle:'+1 No2 por stack a todo lo que cuesta No2 (atacar, habilidades, Parry, consumir, equipar, levantarse, el sigilo…) y, al moverse, 1 No2 más cada 2 casillas por stack. Dura 1 turno; otra vez es +1 más y vuelve a durar 1 turno. ⚙ Automatizado.'},
+    detalle:'+1 No2 por stack a todo lo que cuesta No2 (atacar, habilidades, Parry, consumir, equipar, levantarse, el sigilo…) y, al moverse, además de lo que le cuesta siempre, 1 No2 más cada 2 casillas (la 2.ª, la 4.ª…) por stack. Dura 1 turno; otra vez es +1 más y vuelve a durar 1 turno. ⚙ Automatizado.'},
   // Atormentado (2026-10-12, dueño: Maldición tormentosa del Debuffer): cada acción que cuesta No2 le saca vida (lo que costó − 1, +1 por stack de
   // más) y moverse, 1 de vida por stack cada 2 casillas. Directo a la vida. 3 turnos; se apila y vuelve a durar 3. Combatiente.cobroTormenta.
   {nombre:'Atormentado', polaridad:'debuff', turnos:3, stacks:1, apila:true, tormenta:true,

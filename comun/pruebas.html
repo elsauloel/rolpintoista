@@ -53,14 +53,14 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=20261213sp4"></script>
+<script src="combatiente.js?v=20261213db1"></script>
 <script src="creep-calculo.js?v=apuresp1"></script>
 <script src="creep-botonera.js?v=piezas1211"></script>
 <script src="creep-acciones.js?v=apuresp1"></script>
 <script src="creep-duelo.js?v=flash1211b"></script>
 <script src="ficha-calculo.js?v=20261212dren"></script>
 <script src="ficha-combate.js?v=20261213sh1"></script>
-<script src="estados-presets.js?v=20261212as2"></script>
+<script src="estados-presets.js?v=20261213db1"></script>
 <script src="estados-aplicar.js?v=20261213sp3"></script>
 <script src="estado-corto.js?v=20261201h"></script>
 <script src="recibidos.js?v=20261209seq"></script>
@@ -118,7 +118,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js?v=20261213sh4"></script>
-<script src="duelo.js?v=20261213sp4"></script>
+<script src="duelo.js?v=20261213db1"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=20261212nv2"></script>
@@ -132,12 +132,12 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261210gusano"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261212dren"></script>
-<script src="skills-clase.js?v=20261213sp4"></script>
+<script src="skills-clase.js?v=20261213db1"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=sub1211"></script>
-<script src="skills-creep-base.js?v=remolino1212"></script>
+<script src="skills-creep-base.js?v=20261213db1"></script>
 <script src="creeps-esenciales.js?v=resbest1212"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
@@ -868,7 +868,7 @@ prueba('Maldición debilitante (Debuffer, 2026-10-11): PdG.Esp contra Res.Esp, D
   const sc = {estados: [{...lista[0]}]};
   igual([hab.costo, hab.nitrosCosto, ej.tira.stat, ej.contra.map(c => c.stat), lista.length, lista[0].stacks, lista[0].turnos,
     CreepCalculo.modTotal(sc, 'pdg'), CreepCalculo.modTotal(sc, 'eva'), CreepCalculo.modTotal(sc, 'dmg'), /Sin auditar/.test(hab.detalle)],
-    ['5', 3, 'pdgmg', ['resmg'], 1, 2, 2, -2, -2, -2, false]);
+    ['5', 2, 'pdgmg', ['resmg'], 1, 2, 2, -2, -2, -2, false]);   // 2 No2 desde el 2026-12-13 (P471)
 });
 prueba('Blessing (Support, 2026-10-11): a un aliado o a uno mismo, Bendecido +1 a todas las tiradas 2 turnos, y otra vez renueva sin sumar', () => {
   const hab = CLASES_SKILLS.find(k => k.id === 'support').habilidades.find(h => h.id === 'support-blessing');
@@ -2415,11 +2415,19 @@ prueba('🚫 Anulación (2026-11-01, el Dispel Magic): qué estados son mágicos
   const sj = CLASES_SKILLS.flatMap(c => c.habilidades || []).find(x => x.id === 'debuffer-anulacion');
   const va = CATALOGO_BASE.find(x => x.id === 'esp-buena-varita-de-la-anulacion');
   const ejj = Duelo.limpiarHab(Combatiente.habEjecucion(sj, sj.duelo, {stat: () => 0, etq: s => s}));
-  igual([sj.nitrosCosto, sj.costo, sj.duelo.radio, !!ejj.anula, !!ejj.anulaDirigida, va.tier, va.especial.sp, va.especial.duelo.radio, va.especial.duelo.anula, va.especial.duelo.anulaDirigida,
-      /zona/.test(pg.detalle) && /cre[oó]/.test(pg.detalle), !!pg.duelo.anulaDirigida, an.duelo.anulaDirigida, /entera/.test(an.detalle + ' ' + (an.reglas || '')), /entera/.test(sj.detalle + ' ' + (sj.reglas || ''))],
-    [1, '5', 0, true, true, 'Buena Calidad', 2, 0, true, true, true, false, true, true, true]);
+  // (2026-12-13, dueño): la del Debuffer de jugador pasó a una flor de diámetro 3 que anula todo lo que toca (todas las zonas), 7 SP
+  igual([sj.nitrosCosto, sj.costo, sj.duelo.radio, !!ejj.anula, !!ejj.anulaDirigida, !!ejj.anulaTodas, va.tier, va.especial.sp, va.especial.duelo.radio, va.especial.duelo.anula, va.especial.duelo.anulaDirigida,
+      /zona/.test(pg.detalle) && /cre[oó]/.test(pg.detalle), !!pg.duelo.anulaDirigida, an.duelo.anulaDirigida, /entera/.test(an.detalle + ' ' + (an.reglas || '')), /diámetro 3/.test(sj.detalle), /Cada zona/.test(sj.reglas)],
+    [1, '7', 1, true, false, true, 'Buena Calidad', 2, 0, true, true, true, false, true, true, true, true]);
   // (2026-11-02, dueño): se resiste con la Res.Mt en los cuatro
   igual([an.duelo.contra.join(), sj.duelo.contra.join(), va.especial.duelo.contra.join(), pg.duelo.contra.join(), /Resistencia especial/.test(pg.detalle + sj.detalle + va.detalle + an.detalle)], ['resm', 'resm', 'resm', 'resm', false]);
+});
+prueba('🕷 Debuffer, auditoría del dueño (2026-12-13): Maldición debilitante 2 No2, Extenuante sin casillas gratis, tope de X en Drenar vida, costos en Veneno y Sanguijuela', () => {
+  const H = id => CLASES_SKILLS.flatMap(c => c.habilidades || []).find(x => x.id === id);
+  const md = H('debuffer-maldicion-debilitante'), me = H('debuffer-maldicion-extenuante'), dv = H('debuffer-drenar-vida'), ve = H('debuffer-veneno'), sg = H('debuffer-sanguijuela');
+  const pre = ESTADOS_PRESET.find(x => x.nombre === 'Extenuado');
+  igual([md.nitrosCosto, /2 No2/.test(md.detalle), /gratis/.test(me.reglas), /la 2\.ª, la 4\.ª/.test(pre.detalle), dv.xMax, /A mano/.test(dv.reglas), /Cuesta 2 SP y 1 No2/.test(ve.detalle), /1d6/.test(sg.detalle) && /mitad/.test(sg.detalle)],
+    [2, true, true, true, 'esp', false, true, true]);
 });
 prueba('🌺 Malviaje de floripondio (2026-11-01): el Pánico contra todos; control mental; jefe inmune; lo cura el Té de tilo', () => {
   const e = ESTADOS_PRESET.find(x => x.nombre === 'Malviaje de floripondio');

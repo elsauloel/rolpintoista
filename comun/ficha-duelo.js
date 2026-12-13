@@ -351,14 +351,15 @@ const FichaDuelo = (() => {
         const hp = (S.habilidades || []).find(x => x && x.parryDistancia);
         if(hp) FichaCombate.armasEquipadasConDano(S).map(a => a.item).filter(it => it && it.armaDeRango).forEach(it => {
           const no2 = FichaCombate.costoAtaque(S, it), sp = Math.max(0, FichaBotonera.spMaximo(S, c) - num(S.spGastado)), arco = Combatiente.esArco(it);
-          ops.push({modo: 'parrydist', itemId: it.id, itemNombre: it.nombre, etiqueta: `🏹 Parry a distancia · ${it.nombre}`, costo: no2, arco,
-            motivoNo: no2 > num(S.nitros) ? `te faltan No2 (cuesta ${fmt(no2)})` : sp < 2 ? 'te falta SP (cuesta 2)' : '',
-            info: [`Evasión 🎲 ${Combatiente.conFijo(fx(evaV, 'eva', estEva), ee)}${evaInfo}`, `${fmt(no2)} No2 del disparo + 2 SP`,
-              arco ? 'si ganás, cuenta como Parry: para contraatacar, antes el dodge roll (alejarte 1 casillero, pagando sus No2)' : 'si ganás, cuenta como Parry: podés contraatacar']});
+          ops.push({modo: 'parrydist', itemId: it.id, itemNombre: it.nombre, etiqueta: `🏹 Parry a distancia · ${it.nombre}`, costo: no2, arco, contraEsquiva: true, contraTiro: true,   // 🏹 su contraataque propio: un disparo (P469)
+            // (P469, 2026-12-13) Ya no se apaga: una defensa se hace aunque falten No2 (queda en negativo, como toda defensa; en negativo lo frena
+            // sinReaccionesNo2, con el «Hacerlo igual»), y sin SP avisa y deja seguir (la mesa decide).
+            info: [...(sp < 2 ? [`⚠ te falta SP (cuesta 2, tenés ${fmt(sp)}): igual podés, lo decide la mesa`] : []), ...(no2 > num(S.nitros) && num(S.nitros) >= 0 ? [`⚠ te faltan No2 (cuesta ${fmt(no2)}): quedás en negativo, como en cualquier defensa`] : []), `Evasión 🎲 ${Combatiente.conFijo(fx(evaV, 'eva', estEva), ee)}${evaInfo}`, `${fmt(no2)} No2 del disparo + 2 SP`,
+              arco ? 'si ganás, podés contraatacarle con un disparo (su No2): antes, el dodge roll (alejarte 1 casillero, pagando sus No2)' : 'si ganás, podés contraatacarle con un disparo (su No2)']});
         });
         // ⚔ Contraataque (Warrior, 2026-10-13): con la habilidad, si esquiva con la Evasión puede contraatacar (2 SP + un primer ataque).
         const sinContra = Combatiente.motivoSinContra(d, H.armaContra(d));   // ⚔ solo cuerpo a cuerpo (2026-11-27)
-        if((S.habilidades || []).some(x => x && x.contraEsquiva)) ops.filter(o => o.modo === 'evasion' || o.modo === 'parry' || o.modo === 'parrydist').forEach(o => { o.contraEsquiva = true; o.info = [...o.info, sinContra ? `⚔ Contraataque: ahora no (${sinContra})` : `⚔ si ganás ${o.modo === 'evasion' ? 'la Evasión' : 'el Parry'}, podés contraatacar con +2 PdG (Contraataque: 2 SP + un primer ataque), si lo alcanzás`]; });
+        if((S.habilidades || []).some(x => x && x.contraEsquiva)) ops.filter(o => o.modo === 'evasion' || o.modo === 'parry').forEach(o => { o.contraEsquiva = true; o.info = [...o.info, sinContra ? `⚔ Contraataque: ahora no (${sinContra})` : `⚔ si ganás ${o.modo === 'evasion' ? 'la Evasión' : 'el Parry'}, podés contraatacar con +2 PdG (Contraataque: 2 SP + un primer ataque), si lo alcanzás`]; });
         if(num(compute().final.gentileza) > 0) ops.filter(o => o.modo === 'parry').forEach(o => { o.info = [...o.info, sinContra ? `⚔ Devolver gentileza: ahora no (${sinContra})` : '⚔ si ganás el Parry y el Bloqueo, podés contraatacar (Devolver gentileza)']; });
         // Stun (2026-10-06): no puede hacer nada; si lo atacan, su Evasión es 1 (sin Parry ni pagar el sobrepeso).
         if(Combatiente.stuneado(S.efectos)) return [{modo: 'evasion', itemId: '', etiqueta: '🏃 Evasión · Stun: 1', motivoNo: '', info: ['⚡ Stun: no puede hacer nada; su Evasión es 1']}];
@@ -411,6 +412,10 @@ const FichaDuelo = (() => {
       armaContra: d => {
         const S = getS();
         const usada = d.defensa && d.defensa.itemId ? S.inventario.find(x => x.id === d.defensa.itemId) : null;
+        // 🏹 El contraataque del Parry a distancia (dueño, 2026-12-13: «específicamente le dé un contraataque y es parte del skill»): un disparo con el
+        // arma con la que interceptó, contra cualquier ataque (`tiro`: no pide cuerpo a cuerpo; Combatiente.motivoSinContra).
+        if(d.defensa && d.defensa.modo === 'parrydist' && usada && usada.armaDeRango)
+          return {armaId: usada.id, armaNombre: usada.nombre, tipoDado: FichaCombate.tipoAtaque(usada), alcance: FichaCombate.alcanceDeArma(S, usada), tiro: true, maestria: Combatiente.maestriaTxt(st => compute().final[st], usada, 'contra')};
         const todas = FichaCombate.armasEquipadasConDano(S);
         // ⚔ Solo con un arma cuerpo a cuerpo (dueño, 2026-11-27): un arco, una ballesta o una varita no sirven; si hay una cuerpo a cuerpo en la otra
         // mano, con esa. Con las manos vacías, a puño (como siempre). Con solo armas de rango: `sinCuerpo` (no se ofrece).
@@ -425,6 +430,12 @@ const FichaDuelo = (() => {
       contraPasiva: () => num(compute().final.gentileza) > 0,   // ⚔ Devolver gentileza (2026-11-05)
       contraEsquivaPagar: (d, armaC) => {
         const S = getS(), c = compute();
+        // 🏹 El del Parry a distancia ya está pago (los 2 SP de la habilidad): solo el No2 del disparo, que cobra el duelo nuevo al tirar el PdG.
+        if(d.defensa && d.defensa.contraTiro){
+          const arma = armaDelInv(armaC && armaC.armaId), no2 = FichaCombate.costoAtaqueEspecial(arma, 'contra', S);
+          if(no2 > num(S.nitros)) return `te faltan No2 (el disparo cuesta ${fmt(no2)}, tenés ${fmt(num(S.nitros))})`;
+          return '';
+        }
         if(!(S.habilidades || []).some(x => x && x.contraEsquiva)) return 'no tenés la habilidad Contraataque';
         const sp = Math.max(0, FichaBotonera.spMaximo(S, c) - num(S.spGastado));
         const arma = armaDelInv(armaC && armaC.armaId);

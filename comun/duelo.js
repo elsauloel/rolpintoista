@@ -646,8 +646,8 @@ const Duelo = (() => {
     const m = motivoContra(d, (h.armaContra && h.armaContra(d)) || {});
     return m ? {contraPasivaNo: m} : {contraPasiva: true};
   }
-  async function alcanceContra(d, h){
-    const arma = (h.armaContra && h.armaContra(d)) || {};
+  async function alcanceContra(d, h, defensa){   // `defensa`: la que se está eligiendo (el arma del Parry a distancia sale de ahí)
+    const arma = (h.armaContra && h.armaContra(defensa ? {...d, defensa} : d)) || {};
     const motivo = motivoContra(d, arma);
     if(motivo) return {contraAlcanza: false, contraMotivo: motivo};
     const alcance = Math.max(1, _num(arma.alcance) || 1);
@@ -3574,7 +3574,7 @@ const Duelo = (() => {
       if(!h && H && H.soy && H.soy(d.defensor)) h = H;
       const op = h && h.opcionesDefensa ? (h.opcionesDefensa(d) || []).find(o => o.modo === defensa.modo && o.contraEsquiva) : null;
       const conPas = pasivaContra(d, h);   // ⚔ Devolver gentileza, solo cuerpo a cuerpo (2026-11-27)
-      return op ? {...defensa, contraEsquiva: true, ...(await alcanceContra(d, h)), ...conPas} : {...defensa, ...conPas};
+      return op ? {...defensa, contraEsquiva: true, ...(op.contraTiro ? {contraTiro: true} : {}), ...(await alcanceContra(d, h, op.contraTiro ? defensa : null)), ...conPas} : {...defensa, ...conPas};
     }catch(err){ console.error('Duelo: el contraataque de una defensa a mano', err); return defensa; }
   }
   // Los dados que tiraría el botón de ese paso (la 🔍 que mandó la página del que tira): «1d8+1», «1d6+2 ÷2»; '' si no se sabe.
@@ -3891,7 +3891,9 @@ const Duelo = (() => {
       const propio = esMio(d.defensor);
       if(!d.defensa.contraAlcanza && d.defensa.contraMotivo) contra = `<div class="duelo-mini">⚔ ${_esc(d.defensor.nombre)} no puede contraatacar: ${_esc(d.defensa.contraMotivo)}</div>`;
       else if(!d.defensa.contraAlcanza) contra = `<div class="duelo-mini">⚔ ${_esc(d.defensor.nombre)} esquivó, pero no alcanza a ${_esc(d.atacante.nombre)} para contraatacar (distancia ${_fmt(d.defensa.contraDist)}, su alcance ${_fmt(d.defensa.contraAlcance)})</div>`;
-      else if(propio || soyGM()) contra = `<div class="duelo-contra"><div class="duelo-nota" style="margin-bottom:8px">⚔ ${d.resultado === 'mitad' ? _esc(d.defensor.nombre) + ' ganó el Parry' : propio ? 'Esquivaste' : _esc(d.defensor.nombre) + ' esquivó'}: <b>¿${propio ? 'contraatacás' : 'contraataca'} a ${_esc(d.atacante.nombre)}?</b> (Contraataque)<br><span style="opacity:.8">${d.defensor.tipo === 'creep' ? 'Cuesta su Contraataque (Flash: en turno ajeno, con SP el doble de SP; con turnos de espera, un 50 % más de espera)' : String(d.defensor.ref || '').includes('~') ? 'Cuesta su Contraataque (Flash en turno ajeno: con turnos de espera, un 50 % más de espera)' : 'Cuesta 2 SP'} y lo de un primer ataque con su arma; se abre un duelo nuevo con los papeles al revés.</span></div>`
+      else if(propio || soyGM()) contra = d.defensa.contraTiro ? `<div class="duelo-contra"><div class="duelo-nota" style="margin-bottom:8px">🏹 ${propio ? 'Interceptaste' : _esc(d.defensor.nombre) + ' interceptó'} el golpe: <b>¿${propio ? 'le disparás' : 'le dispara'} a ${_esc(d.atacante.nombre)}?</b> (Parry a distancia)<br><span style="opacity:.8">Ya está pago con la habilidad: solo el No2 de un disparo con ${_esc(d.defensa.itemNombre || 'su arma')}; se abre un duelo nuevo con los papeles al revés.</span></div>`
+          + `<button type="button" data-contra>Sí, disparar${propio ? '' : ' (por ' + _esc(d.defensor.nombre) + ')'}</button> <button type="button" class="sec" data-contra-no>No</button></div>`
+        : `<div class="duelo-contra"><div class="duelo-nota" style="margin-bottom:8px">⚔ ${d.resultado === 'mitad' ? _esc(d.defensor.nombre) + ' ganó el Parry' : propio ? 'Esquivaste' : _esc(d.defensor.nombre) + ' esquivó'}: <b>¿${propio ? 'contraatacás' : 'contraataca'} a ${_esc(d.atacante.nombre)}?</b> (Contraataque)<br><span style="opacity:.8">${d.defensor.tipo === 'creep' ? 'Cuesta su Contraataque (Flash: en turno ajeno, con SP el doble de SP; con turnos de espera, un 50 % más de espera)' : String(d.defensor.ref || '').includes('~') ? 'Cuesta su Contraataque (Flash en turno ajeno: con turnos de espera, un 50 % más de espera)' : 'Cuesta 2 SP'} y lo de un primer ataque con su arma; se abre un duelo nuevo con los papeles al revés.</span></div>`
         + `<button type="button" data-contra>Sí, contraatacar${propio ? '' : ' (por ' + _esc(d.defensor.nombre) + ')'}</button> <button type="button" class="sec" data-contra-no>No</button></div>`;
       else contra = `<div class="duelo-mini">⚔ ${_esc(d.defensor.nombre)} puede contraatacar: está decidiendo…</div>`;
     }
@@ -4961,7 +4963,7 @@ const Duelo = (() => {
         if(h.contraPreparar) await h.contraPreparar(d, arma);   // ⚔ un creep con la otra arma: esa queda en la mano (2026-11-27)
         const tok = {id: d.atacante.tokenId, nombre: d.atacante.nombre, tipo: d.atacante.tipo, fichaId: d.atacante.ref, duenoUid: d.atacante.uid};
         await col().doc(d.id).update({'defensa.contraPre': 'si', resultado: 'fallo', fase: 'fin', estado: 'resuelto'});
-        const nid = await crear({yo: {ref: d.defensor.ref, tipo: d.defensor.tipo, nombre: d.defensor.nombre}, ataque: {tipo: 'contra', armaId: arma.armaId || '', armaNombre: arma.armaNombre || '', tipoDado: arma.tipoDado || 8, contraHab: true, ...(arma.armaCreepId ? {armaCreepId: arma.armaCreepId} : {}), ...(arma.maestria ? {maestria: arma.maestria} : {})}}, tok, d.defensor.tokenId, d.id);
+        const nid = await crear({yo: {ref: d.defensor.ref, tipo: d.defensor.tipo, nombre: d.defensor.nombre}, ataque: {tipo: 'contra', armaId: arma.armaId || '', armaNombre: arma.armaNombre || '', tipoDado: arma.tipoDado || 8, ...(arma.tiro ? {rango: true} : {contraHab: true}), ...(arma.armaCreepId ? {armaCreepId: arma.armaCreepId} : {}), ...(arma.maestria ? {maestria: arma.maestria} : {})}}, tok, d.defensor.tokenId, d.id);
         if(nid) await col().doc(d.id).update({contra: nid});
         return;
       }
@@ -4977,7 +4979,7 @@ const Duelo = (() => {
         }
         if(h.contraPreparar) await h.contraPreparar(d, arma);   // ⚔ un creep con la otra arma: esa queda en la mano (2026-11-27)
         const tok = {id: d.atacante.tokenId, nombre: d.atacante.nombre, tipo: d.atacante.tipo, fichaId: d.atacante.ref, duenoUid: d.atacante.uid};
-        const nid = await crear({yo: {ref: d.defensor.ref, tipo: d.defensor.tipo, nombre: d.defensor.nombre}, ataque: {tipo: 'contra', armaId: arma.armaId || '', armaNombre: arma.armaNombre || '', tipoDado: arma.tipoDado || 8, ...(arma.armaCreepId ? {armaCreepId: arma.armaCreepId} : {}), ...(alEsquivar ? {contraHab: true} : {}), ...(arma.maestria ? {maestria: arma.maestria} : {})}}, tok, d.defensor.tokenId, d.id);
+        const nid = await crear({yo: {ref: d.defensor.ref, tipo: d.defensor.tipo, nombre: d.defensor.nombre}, ataque: {tipo: 'contra', armaId: arma.armaId || '', armaNombre: arma.armaNombre || '', tipoDado: arma.tipoDado || 8, ...(arma.armaCreepId ? {armaCreepId: arma.armaCreepId} : {}), ...(alEsquivar && !arma.tiro ? {contraHab: true} : {}), ...(arma.tiro ? {rango: true} : {}), ...(arma.maestria ? {maestria: arma.maestria} : {})}}, tok, d.defensor.tokenId, d.id);
         await col().doc(d.id).update({contra: nid});
         return;
       }
@@ -4994,7 +4996,7 @@ const Duelo = (() => {
         const op = (d.hab ? opcionesHab(d, h) : (h.opcionesDefensa ? h.opcionesDefensa(d) : [])).find(o => o.modo === m.modo && (o.itemId || '') === (m.itemId || ''));
         if(!op || op.motivoNo || (op.reglaNo2 && !m.forzarNo2)) return;
         defensa = {modo: op.modo, itemId: op.itemId || '', itemNombre: op.itemNombre || '', costo: _num(op.costo), ...(op.arco ? {arco: true} : {}), ...(op.escudo ? {escudo: true} : {}), ...(op.natural ? {natural: true} : {})};   // (escudo, natural: para Desarmar, 2026-10-22)
-        if(op.contraEsquiva && !d.hab) defensa = {...defensa, contraEsquiva: true, ...(await alcanceContra(d, h))};   // ⚔ Contraataque (Warrior)
+        if(op.contraEsquiva && !d.hab) defensa = {...defensa, contraEsquiva: true, ...(op.contraTiro ? {contraTiro: true} : {}), ...(await alcanceContra(d, h, op.contraTiro ? defensa : null))};   // ⚔ Contraataque (Warrior) · 🏹 el disparo del Parry a distancia
         if(!d.hab) defensa = {...defensa, ...pasivaContra(d, h)};   // ⚔ Devolver gentileza (2026-11-05; solo cuerpo a cuerpo, 2026-11-27)
       }
       let extra = null;

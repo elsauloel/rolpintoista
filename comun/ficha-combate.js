@@ -139,6 +139,7 @@ const FichaCombate = (() => {
     S.ataquesTurno = Math.max(0, num(S.ataquesTurno) - 1);
     const k = claveAtaque(arma), n = Math.max(0, ataquesConArma(S, arma) - 1);
     Combatiente.sacaditoDevolver(S.efectos, k);   // 🔥 Sacadito: vuelve a la bolsa lo que había pagado
+    if(arma && arma.armaDeRango && Combatiente.devolverAcelerado) Combatiente.devolverAcelerado(S.efectos);   // ⏩ Acelerado: vuelve (P469, 2026-12-13)
     S.ataquesArma = {...(S.ataquesArma || {})};
     if(n) S.ataquesArma[k] = n; else delete S.ataquesArma[k];
   }

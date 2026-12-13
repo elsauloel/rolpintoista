@@ -4880,7 +4880,15 @@ que tenga y eso se lleva quien lo abrió («también está bien»). **Control Me
 diseño es mejores tiradas para mantener el control mental… cuando lo terminemos de trabajar… después hacemos todo junto». Ese trabajo (que un
 jugador maneje al creep controlado desde su Botonera) queda en la cola de programación, para después de las clases.
 
-## P469 · Auditoría y nivel 2 del Shooter (2026-12-12, P463) — ⏳ esperando al dueño
+## P469 · Auditoría y nivel 2 del Shooter (2026-12-12, P463) — ⏳ auditoría hecha; falta el nivel 2
+
+**Auditoría del nivel 1 (dueño, 2026-12-13), aplicada:** Parry a distancia trae su propio contraataque, con un disparo (solo el No2 del
+disparo; avisa y deja seguir si faltan SP o No2) — probado en el mapa. Vigilancia, solo con un arma a distancia en la mano. Proyectil
+perforante: opción A (al primero le puede tocar un crítico). Repetición: X de 2 a 3. Arreglos de texto sin preguntar: Apuntar (Crítico
+potente +2X), Headshot (+4), Marcar (+2 y su costo), estados Marcando/Marcado. Con Acelerado, si se cancela el disparo se devuelve el
+descuento. El Headshot avisa (y deja seguir) contra un objeto o un blanco Blindado, que nunca reciben crítico.
+**Falta responder:** ¿el disparo de la Vigilancia suma Apuntar, Marcar y Tensar, como un disparo normal?
+
 
 Se le pasó cada habilidad de nivel 1 completa, con su costo, y la propuesta del nivel 2 (las dos sin auditar, Disparo múltiple y Tiro con
 comba, también con una propuesta de nivel 1). Propuesta de nivel 2:

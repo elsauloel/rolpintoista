@@ -1211,6 +1211,7 @@ function dueloElegirObjetivoMapa(msg){
   let autoUsado = false;   // 🌀 un golpe del Barrido: el objetivo ya viene elegido (msg.barridoObjetivo); si algo pide «elegir otro», se saltea
   const pedir = () => {
     if(!msg.barridoObjetivo) resaltar();
+    let pedirObjetivo = null;   // (P469) volver a pedir el objetivo (el Headshot contra algo que no recibe críticos: «Elegir otro»)
     const alElegir = async h => {
       const todos = [...tokens.entries()].map(([id, t]) => ({...t, id}));   // los tokens del mapa no traen su id adentro: es la clave del Map
       const conmigo = !!(ataque && ataque.hab && (ataque.hab.objetivo === 'aliado' || ataque.hab.objetivo === 'cualquiera') && ataque.hab.conmigo);   // «un aliado o vos mismo» (Heal, 2026-10-11; el Escudo elemental, «cualquiera», 2026-11-09: también a sí mismo)
@@ -1396,6 +1397,14 @@ function dueloElegirObjetivoMapa(msg){
       // 🔮 La Telekinesis (js/147, 2026-12-01): el haz va del mago al objetivo y lo envuelve; recién ahí se abre el duelo, y al terminar se ve el final.
       let teleClave = null;
       if(typeof teleEsHab === 'function' && ataqueFinal && teleEsHab(ataqueFinal.hab) && mio){ try{ teleClave = await teleAntesDelDuelo(mio.id, t.id); }catch(err){ console.error('Telekinesis: el haz', err); } }
+      // 🎯 Todo o nada (el Headshot: `soloCritico`) contra algo que no puede recibir críticos —un objeto, o con Blindado a la vista—: no va a hacer
+      // nada aunque pegue. Avisa y deja seguir (P469, 2026-12-13); «Elegir otro» vuelve a pedir el objetivo (Esc ahí, como siempre, devuelve lo cobrado).
+      if(ataqueFinal && ataqueFinal.soloCritico){
+        const v = vinculo(t), est = (v && v.resumen && v.resumen.estados) || [];
+        const porque = TokensAuto.sueltoVida(t) ? 'es un objeto' : est.some(e => e && e.activo !== false && (e.blindado || /^Blindado\b/i.test(String(e.nombre || '')))) ? 'tiene Blindado' : '';
+        if(porque && !(await Confirmar.preguntar(`${nombreDe(t)} ${porque}: no puede recibir críticos, así que ${(ataque.hab && ataque.hab.nombre) || 'este disparo'} no va a hacer nada aunque pegue (todo o nada). ¿Disparar igual?`,
+          {titulo: 'Sin crítico posible', icono: '🎯', si: 'Disparar igual', no: 'Elegir otro'}))){ if(pedirObjetivo) pedirObjetivo(); return; }
+      }
       Duelo.crear({yo, ataque: ataqueFinal, ...(msg.barridoOculto ? {grupo: msg.barridoOculto} : {}), espalda, espaldaPdg, ...(espaldaPdg > 0 && pasosSilenciosos(mio) ? {pasoLigero: true} : {}), ...(carancho ? {carancho} : {}), embestida, quieto, ...(quietoDano ? {quietoDano} : {}), ...(quietoNo ? {quietoNo} : {}), primeraSangre, tiro, flecha, miedo, ...(malviaje ? {malviaje} : {}), presa, ...(estandarte ? {estandarte} : {}), ...(mosquitos ? {mosquitos} : {})}, {id: t.id, nombre: nombreDe(t), tipo: t.tipo, fichaId: t.fichaId, duenoUid: t.duenoUid}, mio ? mio.id : '')
         .then(id => { if(teleClave && typeof teleVigilar === 'function') teleVigilar(id, teleClave); if(msg.alDuelo) msg.alDuelo(id); })   // 🌀 el Barrido espera que se resuelva para pasar al siguiente (js/108)
         .catch(err => { console.error('No se pudo abrir el duelo:', err); toast(err && err.code === 'permission-denied' ? 'No se pudo: faltan publicar las reglas nuevas de Firestore (duelos)' : 'No se pudo abrir el duelo: ' + String((err && err.message) || err).slice(0, 120)); if(msg.alSaltear) msg.alSaltear(); });
@@ -1413,7 +1422,8 @@ function dueloElegirObjetivoMapa(msg){
       alElegir({col: tt.col, fila: tt.fila}).catch(err => { console.error('No se pudo abrir el duelo:', err); toast('No se pudo abrir el duelo: ' + String((err && err.message) || err)); });
       return;
     }
-    elegirDestino(alElegir, `<b>${ataque && ataque.hab ? '✨ ' + esc(ataque.hab.nombre) + ': elegí el objetivo' : '⚔ ' + esc(yo.nombre || 'Atacar') + ': elegí a quién atacás'}</b> <span>clic sobre el token · Esc o clic derecho cancelan${nEnAlcance ? ' · ✨ brillan los que están a tu alcance (' + (minimo ? `de ${minimo} a ` : '') + Math.round(num(ataque.alcance)) + ' casillero' + (Math.round(num(ataque.alcance)) === 1 ? '' : 's') + ')' : conArco ? ` · 🏹 el arco necesita ${Combatiente.arcoLibresTxt(ataque)} en el medio` : ''}${mioTiro ? ' · la línea muestra si el tiro pasa' : ''}${nIdeal ? ' · 💠 en celeste, tu distancia ideal (' + esc(Combatiente.idealTxt(ataque.ideal)) + ')' : ''}</span>`, true, cancelado);
+    pedirObjetivo = () => elegirDestino(alElegir, `<b>${ataque && ataque.hab ? '✨ ' + esc(ataque.hab.nombre) + ': elegí el objetivo' : '⚔ ' + esc(yo.nombre || 'Atacar') + ': elegí a quién atacás'}</b> <span>clic sobre el token · Esc o clic derecho cancelan${nEnAlcance ? ' · ✨ brillan los que están a tu alcance (' + (minimo ? `de ${minimo} a ` : '') + Math.round(num(ataque.alcance)) + ' casillero' + (Math.round(num(ataque.alcance)) === 1 ? '' : 's') + ')' : conArco ? ` · 🏹 el arco necesita ${Combatiente.arcoLibresTxt(ataque)} en el medio` : ''}${mioTiro ? ' · la línea muestra si el tiro pasa' : ''}${nIdeal ? ' · 💠 en celeste, tu distancia ideal (' + esc(Combatiente.idealTxt(ataque.ideal)) + ')' : ''}</span>`, true, cancelado);
+    pedirObjetivo();
     // Sin nadie a tiro con un arco (2026-10-09): se dice por qué — su alcance no llega a la distancia mínima, o no hay nadie en esa franja.
     const sinTiro = conArco && !nEnAlcance ? (num(ataque.alcance) < minimo ? `${icoArma} tu alcance (${Math.round(num(ataque.alcance))}) no llega a los ${minimo} casilleros que necesita ${elArma}: si tirás igual, lo decide la mesa`
       : `${icoArma} nadie a tiro: ${elArma} necesita ${Combatiente.arcoLibresTxt(ataque)} en el medio y llega hasta ${Math.round(num(ataque.alcance))}`) : '';
@@ -3741,9 +3751,9 @@ async function dueloAplicarEfectoBase(d, ef){
     if(!ta || ta.tipo !== 'pj') return {manual: true, nota: 'Marcar la usa un personaje: aplicalo a mano'};
     await EstadosAplicar.encolarPj({fichaId: ta.fichaId, duenoUid: ta.duenoUid, origen: `${quien} · Marcar`,
       spec: {nombre: 'Marcando', turnos: 0, permanente: true, polaridad: 'buff', marca: d.defensor.tokenId, marcaNombre: nom,
-        detalle: `Marcaste a ${nom}: contra él, +1 PdG, +1 de daño, Crítico frecuente +1 y Crítico potente +1. Dura hasta que ataques a otro.`}});
+        detalle: `Marcaste a ${nom}: contra él, +1 PdG, +1 de daño, Crítico frecuente +1 y Crítico potente +2. Dura hasta que ataques a otro.`}});
     Object.assign(spec, {nombre: 'Marcado', turnos: 0, permanente: true, polaridad: 'debuff', marcadoPor: d.atacante.tokenId, marcadoToken: d.defensor.tokenId,
-      detalle: `Marcado por ${quien}: brilla y no puede entrar en sigilo; ${quien} le pega mejor (+1 PdG, +1 de daño, +1 a los dos críticos). Dura hasta que ${quien} ataque a otro.`});
+      detalle: `Marcado por ${quien}: brilla y no puede entrar en sigilo; ${quien} le pega mejor (+1 PdG, +1 de daño, Crítico frecuente +1 y Crítico potente +2). Dura hasta que ${quien} ataque a otro.`});
   }
   // 💪 Empower (Support; rehecho el 2026-10-22): +3 a la próxima tirada de quien lo recibe (vos o un aliado a la vista), con el estado Empower.
   if(/^robo$/i.test(String(spec.nombre || '').trim()) && typeof roboAplicar === 'function') return roboAplicar(d, t, num(ef && ef.veces), num(ef && ef.oroX));   // 🫳 Robar (js/47)

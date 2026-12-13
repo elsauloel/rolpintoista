@@ -22,10 +22,10 @@ const Plantillas = (() => {
      En este orden. Lo vacío se omite (salvo id/nombre/detalle/nitrosCosto: nitrosCosto ausente vale lo de siempre al
      cargarla en la ficha, no 0); los efecto* solo si hay efectoNombre; `automatizada` solo cuando es false.
      `original` (2026-10-11, dueño): el texto del borrador de clases del que se adaptó una skill auditada; se ve en «Detalles técnicos». */
-  const HAB = ['id', 'nombre', 'detalle', 'reglas', 'original', 'automatizada', 'modo', 'etiquetas', 'costo', 'nitrosCosto', 'hpCosto', 'turnoAjenoSp', 'xMax', 'costoSube', 'costoSubePor', 'cambioGuardiaMapa',
+  const HAB = ['id', 'nombre', 'detalle', 'reglas', 'original', 'automatizada', 'modo', 'etiquetas', 'costo', 'nitrosCosto', 'hpCosto', 'turnoAjenoSp', 'xMax', 'xMin', 'costoSube', 'costoSubePor', 'cambioGuardiaMapa',
     'tiradaStat', 'tiradaBono', 'tiradaExtra', 'curaHp',
     'efectoNombre', 'efectoTurnos', 'efectoHpTurno', 'efectoEscudo', 'efectoStacks', 'efectoPermanente', 'efectoMods', 'efectoDetalle',
-    'zonaMapa', 'zonaRadio', 'portalMapa', 'aceleradorMapa', 'transfusionMapa', 'empower', 'enyetar', 'reroll', 'parryDistancia', 'contraEsquiva', 'cargaElemental', 'armaElemental', 'armaDado', 'azarElegir', 'soloRango', 'unaVezPorTurno', 'trampaColocar', 'duelo',
+    'zonaMapa', 'zonaRadio', 'portalMapa', 'aceleradorMapa', 'transfusionMapa', 'empower', 'enyetar', 'reroll', 'parryDistancia', 'contraEsquiva', 'cargaElemental', 'armaElemental', 'armaDado', 'azarElegir', 'soloRango', 'unaVezPorTurno', 'conArmaRango', 'trampaColocar', 'duelo',
     'excavar', 'excavarNo2', 'excavarSp', 'emerger', 'piezaDe', 'temblorAbajo',   // 🕳 Excavar (2026-10-28: también de jugador)
     // Solo en lo subido a la biblioteca (el archivo de fábrica no los lleva): para quién es (P122: 'jugador' paga con
     // SP, 'creep' con cooldown) y en qué lista de "+ Habilidad" aparece (id de clase o '_custom').

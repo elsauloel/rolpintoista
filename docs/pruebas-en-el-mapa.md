@@ -4195,3 +4195,8 @@ Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en
 - ⏳ Falta ver en el mapa el nivel 2: Orbe en flor de 19, Tormenta 1d6, Armadura arcana hasta 18, Telekinesis +3 y la
   devolución de 4 sobre algo suelto, la Carga a un tercio.
 
+- [x] **🏹 Parry a distancia con contraataque propio (Shooter, P469)** (2026-12-13, en el mapa): un creep le pegó a J1 (con Ballesta de mano);
+  J1 eligió «Parry a distancia» (3 No2 del disparo + 2 SP), ganó 17 a 2 («¡Interceptado!») y le apareció «¿le disparás…? Sí, disparar»;
+  se abrió el Contraataque con la ballesta y el creep eligió su defensa. El segundo disparo pagó más No2 por la Recarga (es el mismo turno).
+- [ ] **Shooter (P469), lo que falta ver**: la Vigilancia sin arma a distancia (avisa y no deja), Repetición con X mínimo 2, el aviso del
+  Headshot contra un objeto o un Blindado, y que al cancelar un disparo con Acelerado se devuelva el descuento.

@@ -802,7 +802,7 @@ const FichaAcciones = (() => {
   // El texto del tope: «X: de 1 a 3.» o «X: de 1 a 7 (tu Agilidad).»; '' sin tope propio.
   function xMaxTxt(S, it){
     const m = xMaxDe(S, it);
-    return m === null ? '' : `X: de 1 a ${fmt(m)}${XMAX_STAT[it.xMax] ? ` (tu ${XMAX_STAT[it.xMax]})` : ''}.`;
+    return m === null ? '' : `X: de ${fmt(Math.max(1, Math.round(num(it.xMin)) || 1))} a ${fmt(m)}${XMAX_STAT[it.xMax] ? ` (tu ${XMAX_STAT[it.xMax]})` : ''}.`;
   }
   async function ejecutarHabilidad(S, id, armaId, forzar, ui, vSel){
     let it = S.habilidades.find(h => h.id === id);
@@ -916,6 +916,8 @@ const FichaAcciones = (() => {
       ui.toast(`🕳 ${it.nombre}: te metiste bajo tierra${costoE ? ` · −${fmt(costoE)} No2` : ''}${spE ? ` · −${fmt(spE)} SP` : ''} — con ${it.nombre} otra vez salís atacando; para salir sin atacar, ⬆ Salir`);
       return;
     }
+    // 🏹 Solo con un arma a distancia en la mano (P469, dueño, 2026-12-13, la Vigilancia: «solamente se puede usar con armas a distancia»).
+    if(it.conArmaRango && !FichaCombate.armasEquipadasConDano(S).some(a => a.item && a.item.armaDeRango)){ ui.toast(`${it.nombre} se usa con un arma a distancia en la mano`); return; }
     // Una vez por turno (2026-10-13, Sprint): avisa y deja seguir (lo decide la mesa). El conteo vive en S.ataquesArma, que vacía el turno.
     if(it.unaVezPorTurno && !forzar && num((S.ataquesArma || {})['hab:' + it.id]) > 0
       && !(await (ui.confirmar || (txt => Confirmar.preguntar(txt, {titulo: it.nombre})))(`${it.nombre} se usa una vez por turno, y ya la usaste en este. ¿Usarla igual?`))) return;
@@ -1139,6 +1141,8 @@ const FichaAcciones = (() => {
     const limN = limiteCostoX(S, 'nitros', it), limS = limiteCostoX(S, 'sp', it);
     if(limN !== null && FichaHabilidades.nitrosVariable(it) && nitros > limN){ ui.toast(`Como mucho ${fmt(limN)} Nitros en X`); return false; }
     if(limS !== null && FichaHabilidades.spVariable(it) && sp > limS){ ui.toast(`Como mucho ${fmt(limS)} SP en X`); return false; }
+    const xMin = Math.round(num(it.xMin));   // el mínimo de X (P469, 2026-12-13, Repetición: «que X vaya de 2 a 3»)
+    if(xMin > 1 && ((FichaHabilidades.spVariable(it) && sp < xMin) || (FichaHabilidades.nitrosVariable(it) && nitros < xMin))){ ui.toast(`X: como mínimo ${fmt(xMin)}`); return false; }
     if(hpX){   // la vida en X (Balas de sangre): de 1 a tu Especial, y tiene que sobrarte vida
       const limH = limiteCostoX(S, 'hp', it);
       if(num(hp) < 1){ ui.toast('Elegí cuánta vida gastás (al menos 1)'); return false; }

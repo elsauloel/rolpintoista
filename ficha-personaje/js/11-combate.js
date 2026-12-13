@@ -238,7 +238,7 @@ const habUi = {...combateUi,
     $("#costox-nombre").textContent = it.nombre + (nitrosAtaque(it) ? ` · con ${arma ? arma.nombre : 'sin arma'}` : '');
     // Lo que es X se elige; lo fijo se muestra y no se puede cambiar.
     const campoSp = $("#f-costox-sp"), campoNitros = $("#f-costox-nitros");
-    campoSp.value = spVariable(it) ? 0 : parseCostoSp(it.costo);
+    campoSp.value = spVariable(it) ? Math.max(0, Math.round(num(it.xMin)) || 0) : parseCostoSp(it.costo);   // (P469: arranca en el mínimo de X)
     campoSp.disabled = !spVariable(it);
     campoNitros.value = nitrosVariable(it) ? Math.min(num(S.nitros), 1) : costoNitrosHab(it, arma);
     campoNitros.disabled = !nitrosVariable(it);

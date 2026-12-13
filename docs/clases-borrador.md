@@ -309,7 +309,7 @@ Salvo Carga Elemental, todas son **Hechizo (PG: Esp · Daño: Esp)**.
 ## Shooter ⏳
 
 1. ✅ **Apuntar** — **SP:** X. **No2:** X (X de 1 a 3, la misma). Quedás **Apuntando**: tu **próximo disparo con un arma a distancia** suma **+X PdG
-   y Crítico potente +X**, **aunque sea en otro turno** (no vence: se gasta al disparar). **Se suma con Tensar.** ⚙ Automatizado: el estado (con X stacks) y
+   y Crítico potente +2X** (con X = 3, +6), **aunque sea en otro turno** (no vence: se gasta al disparar). **Se suma con Tensar.** ⚙ Automatizado: el estado (con X stacks) y
    el bono del disparo, en el mapa. *(Auditada 2026-10-11 con el dueño; original: «Apuntar [X] — X No2: +X a la PG y al crítico en el próximo ataque a
    distancia (X ≤ 3).» El «crítico» pasó a ser Crítico potente: el frecuente en un Tipo 4 vale demasiado.)*
 2. ✅ **Acelerado** — **SP:** 2, y **+1 por cada uso seguido** (2, 3, 4…). **No2:** 0. Quedás **Acelerado**: tu **próximo ataque con un arma a
@@ -324,26 +324,27 @@ Salvo Carga Elemental, todas son **Hechizo (PG: Esp · Daño: Esp)**.
    para cualquier ataque o solo a distancia; por ahora, cualquier ataque con arma —los hechizos no lo gastan—.)*
 4. ✅ **Parry a distancia** — **SP:** 2, **siempre** (se usa en turno ajeno: no es un Flash que cuesta el doble; dueño, 2026-10-12) **+ el No2 de un disparo**. Una defensa más, **contra cualquier ataque**,
    con un arma a distancia en mano: **Evasión contra el PdG** del atacante; si gana, el golpe queda anulado y **cuenta como un Parry ganado**
-   (puede contraatacar, sin Bloqueo). **Con arco**, para contraatacar, antes el **dodge roll**: alejarse 1 casillero pagando sus No2 (si no
+   (puede contraatacar, sin Bloqueo). **Desde el 2026-12-13 (P469) el contraataque es parte de la habilidad**: si gana, puede
+   contraatacar **con un disparo** de esa arma, pagando solo su No2 (sin SP extra); si le faltan SP o No2, avisa y deja seguir. **Con arco**, para contraatacar, antes el **dodge roll**: alejarse 1 casillero pagando sus No2 (si no
    alcanzan, no hay contraataque); con ballesta no hace falta. La parte de «disparo instantáneo en turno ajeno» queda como el disparo de siempre.
    ⚙ Automatizado. *(Auditada 2026-10-12 con el dueño; original: «Parry a distancia [2] — Flash. Realiza un ataque de rango como instantáneo. Si
    se hace como respuesta a un ataque, tira Agilidad para cancelarlo.»)*
 5. ✅ **Headshot** — **SP:** 4. **No2:** el del disparo. Un disparo **con un arma a distancia**: **+2 PdG, +5 de daño, Crítico frecuente +1 y Crítico
-   potente +1**. **Todo o nada: si no es crítico, no hace nada** (aunque pegue). ⚙ Automatizado en el duelo. *(Auditada 2026-10-12 con el dueño;
+   potente +4**. **Todo o nada: si no es crítico, no hace nada** (aunque pegue). ⚙ Automatizado en el duelo. *(Auditada 2026-10-12 con el dueño;
    original: «Headshot [4] — Ataque con +1 al crítico y crítico mejorado. Daño +5. +2 fijo a PG. Falla si no es crítico.»)*
-6. ✅ **Proyectil perforante** — **SP:** 2. **No2:** el del disparo. Un disparo **con un arma a distancia** que atraviesa: **pegue o no al
+6. ✅ **Proyectil perforante** — **SP:** 2. **No2:** el del disparo. Un disparo **con un arma a distancia** que atraviesa (al primero también le puede tocar un crítico, con los bonos de PdG de siempre —P469, opción A—): **pegue o no al
    primero**, sigue derecho por la misma línea y le pega al **primer token que haya detrás** (**aliado incluido**), dentro de tu Rango; un
    Sólido o una pared lo frenan (un caído no). El segundo se defiende contra la **misma tirada de PdG** y recibe el **daño entero** (se tira de
    nuevo), **sin los efectos especiales** (los del arma, la flecha y el crítico solo le llegan al primero). ⚙ Automatizado en el mapa.
    *(Auditada 2026-10-13 con el dueño; original: «Proyectil perforante [2] — Ataque que continúa hasta alcanzar un segundo objetivo. Todos los
    efectos especiales se pierden después del primer objetivo.»)*
 7. ✅ **Marcar** — **SP:** 3. **No2:** 1. Sin tirada: marcás a un **enemigo dentro de tu Rango**. Queda **Marcado** (el de siempre: brilla y no
-   puede entrar en sigilo) y, **solo para vos**, contra él sumás **+1 PdG, +1 de daño, Crítico frecuente +1 y Crítico potente +1**. **Dura hasta que
+   puede entrar en sigilo) y, **solo para vos**, contra él sumás **+1 PdG, +1 de daño, Crítico frecuente +1 y Crítico potente +2**. **Dura hasta que
    ataques a otro** (o marques a otro). ⚙ Automatizado: quien marca queda «Marcando» (con a quién), el bono en sus ataques, y al atacar a otro la
    marca se termina (el mapa del GM le saca el Marcado al blanco). *(Auditada 2026-10-12 con el dueño; original: «Marcar [3] — Designa un objetivo
    como marcado; sigue marcado hasta que ataque a un objetivo diferente. Obtiene +1 PG, +1 Daño y +1 Crítico contra el objetivo marcado.» El «+1
    Crítico» es los dos críticos, decisión del dueño.)*
-8. ✅ **Repetición** — **SP:** X (de 1 a 3). **No2:** ninguno (cada disparo paga los suyos). Quedás **Repitiendo**: encadenás X disparos con un
+8. ✅ **Repetición** — **SP:** X (**de 2 a 3**, P469: con 1 no hay cadena). **No2:** ninguno (cada disparo paga los suyos). Quedás **Repitiendo**: encadenás X disparos con un
    arma a distancia, **misma arma y mismo blanco**. El 2.º suma **+1 PdG y +1 dado** del Tipo del arma, el 3.º **+2 y +2**. Cambiar de arma o de
    blanco **corta la cadena**; lo que no uses se pierde al empezar tu próximo turno. ⚙ Automatizado en el mapa. *(Auditada 2026-10-13 con el dueño;
    original: «Repetición [X] — Realiza X ataques consecutivos idénticos entre sí (los ataques gastan No2 normalmente). Por cada ataque adicional al
@@ -357,7 +358,7 @@ Salvo Carga Elemental, todas son **Hechizo (PG: Esp · Daño: Esp)**.
     distancia.
 11. ✅ **Vigilancia** — **SP:** 2. **No2:** 1. Hasta que empiece tu próximo turno, el primer rival que se mueva dentro del alcance de tu arma a
     distancia, a la vista y con línea de tiro libre, se frena ahí y podés dispararle con **+2 a la Probabilidad de Golpe** (un duelo normal, que paga los No2 de un ataque). Quien ya estaba
-    adentro, solo si se mueve. Un solo disparo; si lo dejás pasar, seguís vigilando. ⚙ Automatizado en el mapa. *(Nueva, 2026-10-21: la Vigilancia
+    adentro, solo si se mueve. Un solo disparo; si lo dejás pasar, seguís vigilando. **Solo con un arma a distancia en la mano** (P469). ⚙ Automatizado en el mapa. *(Nueva, 2026-10-21: la Vigilancia
     de los creeps, sumada al Shooter a pedido del dueño.)*
 
 **Reglas del tiro** (no es skill, va al manual): el ataque a distancia

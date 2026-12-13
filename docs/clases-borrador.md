@@ -355,8 +355,8 @@ Salvo Carga Elemental, todas son **Hechizo (PG: Esp · Daño: Esp)**.
    original: «Disparo múltiple [X] — Ataca simultáneamente a múltiples objetivos en línea directa en un área de cono ancho. X es igual al doble
    del número de objetivos adicionales.»)*
 10. ✅ **Tiro con comba** — **SP:** 1. **No2:** el de un disparo. El disparo esquiva un obstáculo: desvío de **hasta 2 casillas**, cada una
-    **+1 de distancia**. ✋ Semiautomático: si la línea de tiro está tapada, el mapa ofrece «🌀 Con comba» y deja la nota en la Mesa; el desvío lo
-    cuenta la mesa. *(Auditada 2026-12-13, P469; original: «Tiro con comba [1] — Altera la trayectoria de un ataque de rango para esquivar
+    **+1 de distancia**. ✋ Semiautomático: podés elegir un objetivo con algo en el medio; el mapa avisa «🌀 Tiro con comba: lo define la mesa»
+    (Disparar con comba / Elegir otro) y deja la nota en la Mesa; si el desvío alcanza, lo define la mesa (dueño, 2026-12-13). *(Auditada 2026-12-13, P469; original: «Tiro con comba [1] — Altera la trayectoria de un ataque de rango para esquivar
     obstáculos entre el tirador y el objetivo. Desvío máximo: 2 casillas en una dirección. Cada casilla de desvío cuenta como +1 de distancia.»)*
 11. ✅ **Vigilancia** — **SP:** 2. **No2:** 1. Hasta que empiece tu próximo turno, el primer rival que se mueva dentro del alcance de tu arma a
     distancia, a la vista y con línea de tiro libre, se frena ahí y podés dispararle con **+2 a la Probabilidad de Golpe** (un duelo normal, que paga los No2 de un ataque). Quien ya estaba

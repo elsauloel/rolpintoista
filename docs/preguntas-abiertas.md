@@ -4910,7 +4910,7 @@ comba, también con una propuesta de nivel 1). Propuesta de nivel 2:
 - Proyectil perforante nivel 2: si llega al tercero, 1 SP más (2 SP si atraviesa a uno, 3 si atraviesa a dos); se descuenta solo.
 - Marcar: nivel 1, 2 SP; nivel 2, 3 SP. **Ahora tiene tirada**: «una flecha que no hace daño», tu PdG contra su Evasión; si no entra, no queda marcado.
 - Disparo múltiple: programado (`vtt-hexgrid/js/163-disparo-multiple.js`), nivel 2 con el mismo costo (2 SP por rival de más y el No2 de un disparo).
-- Tiro con comba: semiautomático (la línea de tiro tapada ofrece «🌀 Con comba» y deja la nota en la Mesa; el desvío lo cuenta la mesa).
-- ❓ Parry a distancia: el dueño pregunta si no debería tirar Destreza en vez de Evasión. El original dice «tira Agilidad para cancelarlo», y la
-  Evasión del juego es la tirada de Agilidad: quedó igual hasta que el dueño decida.
+- Tiro con comba: semiautomático. Deja elegir un objetivo con algo en el medio y avisa «🌀 Tiro con comba: lo define la mesa» (Disparar con
+  comba / Elegir otro), con la nota en la Mesa. Probado en el mapa.
+- ✅ Parry a distancia: sigue con la Evasión (la tirada de Agilidad, como dice el original); el dueño: «lo dejamos así».
 

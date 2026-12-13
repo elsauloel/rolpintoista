@@ -107,7 +107,17 @@ async function tiroRevisar(mio, t, ataque, yo){
   const d = distanciaHex({col: mio.col, fila: mio.fila}, {col: t.col, fila: t.fila});
   const lt = lineaDeTiro(mio, t, new Set([mio.id, t.id]));
   let alto = false;
-  if(lt.estado !== 'libre'){
+  // 🌀 Tiro con comba (P469, dueño 2026-12-13: «te deja elegir un objetivo con obstáculos en el medio y te advierte; lo define la mesa»).
+  if(lt.estado !== 'libre' && num(ataque.comba) > 0){
+    const tapa = tiroTapanTxt(lt.tapan), n = Math.round(num(ataque.comba)), quien = (yo && yo.nombre) || nombreDe(mio);
+    const desvio = `desvío de hasta ${n} casillas${ataque.combaSinDistancia ? ', sin sumar distancia' : '; cada casilla de desvío, +1 a la distancia'}`;
+    const r = await tiroPreguntar({icono: '🌀', titulo: 'Tiro con comba: lo define la mesa',
+      texto: `Entre vos y ${nombreDe(t)} ${lt.estado === 'roza' ? 'roza' : 'está'} ${tapa}. El disparo dobla en el aire (${desvio}): si alcanza para esquivarlo, lo define la mesa.`,
+      opciones: [{valor: 'comba', texto: '🌀 Disparar con comba'}, {valor: 'otro', texto: 'Elegir otro', sec: true}]});
+    if(r !== 'comba') return {seguir: false, tiro: null};
+    mesaLinea(`🌀 ${quien} le tiró con comba a ${nombreDe(t)}, esquivando ${tapa} (${desvio}): lo define la mesa`, 'alerta-roja');
+  }
+  else if(lt.estado !== 'libre'){
     const puedeAlto = !!ataque.tiroAlto && lt.soloTokens && d >= Combatiente.TIRO_ALTO_MIN;
     const tapa = tiroTapanTxt(lt.tapan);
     const r = await tiroPreguntar({
@@ -116,14 +126,12 @@ async function tiroRevisar(mio, t, ataque, yo){
         ? `La línea hacia ${nombreDe(t)} pasa justo por el borde de ${tapa}. ¿Pasa o no? Lo decide la mesa.`
         : `Entre vos y ${nombreDe(t)} está ${tapa}: los tokens y los obstáculos tapan el disparo.`,
       opciones: [
-        ...(num(ataque.comba) > 0 ? [{valor: 'comba', texto: `🌀 Con comba (desvío de hasta ${Math.round(num(ataque.comba))} casillas)`, detalle: ataque.combaSinDistancia ? 'esquiva el obstáculo, sin sumar distancia: la mesa ve si el desvío alcanza' : 'esquiva el obstáculo; cada casilla de desvío suma +1 a la distancia: la mesa ve si alcanza'}] : []),
         ...(puedeAlto ? [{valor: 'alto', texto: `🏹 Tiro alto, por encima${ataque.tiroAltoLimpio ? ' (sin castigo)' : ` (PdG ${Combatiente.TIRO_ALTO_PDG})`}`, detalle: 'tu arma lo permite: pasa por encima de los tokens'}] : []),
-        {valor: 'igual', texto: 'Ignorar obstáculo', detalle: 'lo decide la mesa', sec: puedeAlto || num(ataque.comba) > 0},   // (dueño, 2026-10-09: «que diga ignorar obstáculo»)
+        {valor: 'igual', texto: 'Ignorar obstáculo', detalle: 'lo decide la mesa', sec: puedeAlto},   // (dueño, 2026-10-09: «que diga ignorar obstáculo»)
         {valor: 'otro', texto: 'Elegir otro', sec: true},
       ]});
     if(r === 'otro') return {seguir: false, tiro: null};
     if(r === 'alto') alto = true;
-    else if(r === 'comba') mesaLinea(`🌀 ${(yo && yo.nombre) || nombreDe(mio)} le tiró con comba a ${nombreDe(t)}, esquivando ${tapa} (desvío de hasta ${Math.round(num(ataque.comba))} casillas${ataque.combaSinDistancia ? ', sin sumar distancia' : '; cada casilla de desvío, +1 a la distancia'}: lo ve la mesa)`, 'recordatorio');
     else mesaLinea(`🏹 ${(yo && yo.nombre) || nombreDe(mio)} disparó a ${nombreDe(t)} con la línea ${lt.estado === 'roza' ? 'rozando' : 'tapada por'} ${tapa} (lo decidió la mesa)`, 'alerta-roja');
   }
   const ideal = Combatiente.bonoIdeal(ataque, d, ataque.alcance);

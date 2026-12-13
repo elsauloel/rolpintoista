@@ -4234,3 +4234,10 @@ Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en
   cuadro del duelo (esa vez la resistió). Quitar un estado bueno al que no resiste es el mismo camino que el Pergamino de anulación (ya probado).
 - ⏳ Falta ver: dos zonas de rivales dentro de la flor (ahora se tira contra cada una, sin elegir), el Ojo y una trampa mágica oculta en la flor;
   Drenar vida con X mayor que el Especial (tiene que avisar «Como mucho N SP en X»); la Maldición extenuante moviéndose (2.ª y 4.ª casilla, +1 No2).
+
+## 🕷 Debuffer nivel 2 (P472, 2026-12-13) — en parte probado en «Prueba · General»
+- ✅ Maldición debilitante de nivel 2: cobró 7 SP y 2 No2; el creep quedó Debilitado 2 turnos con −2 en todo.
+- ✅ Sanguijuela de nivel 2: cobró 4 SP; 3d6 = 12 al lanzarla (40 → 32) y quedó pegada 4 turnos.
+- ⏳ Falta ver: la mordida de 1d8 al empezar el turno de la víctima (hace falta el orden de turnos), Enyetar con el −1 en un duelo real,
+  la Tormentosa entrando con 2 stacks, Drenar X+2dX, Balas X d6, Transfusión hasta 2× Especial, la Nube y la Anulación de diámetro 5.
+  Las pruebas automáticas ya cubren sus números.

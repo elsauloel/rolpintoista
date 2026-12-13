@@ -354,7 +354,7 @@ const FichaDuelo = (() => {
           ops.push({modo: 'parrydist', itemId: it.id, itemNombre: it.nombre, etiqueta: `🏹 Parry a distancia · ${it.nombre}`, costo: no2, arco, contraEsquiva: true, contraTiro: true,   // 🏹 su contraataque propio: un disparo (P469)
             // (P469, 2026-12-13) Ya no se apaga: una defensa se hace aunque falten No2 (queda en negativo, como toda defensa; en negativo lo frena
             // sinReaccionesNo2, con el «Hacerlo igual»), y sin SP avisa y deja seguir (la mesa decide).
-            info: [...(sp < 2 ? [`⚠ te falta SP (cuesta 2, tenés ${fmt(sp)}): igual podés, lo decide la mesa`] : []), ...(no2 > num(S.nitros) && num(S.nitros) >= 0 ? [`⚠ te faltan No2 (cuesta ${fmt(no2)}): quedás en negativo, como en cualquier defensa`] : []), `Evasión 🎲 ${Combatiente.conFijo(fx(evaV, 'eva', estEva), ee)}${evaInfo}`, `${fmt(no2)} No2 del disparo + 2 SP`,
+            info: [...(sp < 2 ? [`⚠ te falta SP (cuesta 2, tenés ${fmt(sp)}): igual podés, lo decide la mesa`] : []), ...(no2 > num(S.nitros) && num(S.nitros) >= 0 ? [`⚠ te faltan No2 (cuesta ${fmt(no2)}): quedás en negativo, como en cualquier defensa`] : []), `Evasión 🎲 ${Combatiente.conFijo(fx(evaV + num(hp.parryDistEva), 'eva', estEva), ee)}${num(hp.parryDistEva) ? ` (con +${fmt(num(hp.parryDistEva))} del nivel 2)` : ''}${evaInfo}`, `${fmt(no2)} No2 del disparo + 2 SP`,
               arco ? 'si ganás, podés contraatacarle con un disparo (su No2): antes, el dodge roll (alejarte 1 casillero, pagando sus No2)' : 'si ganás, podés contraatacarle con un disparo (su No2)']});
         });
         // ⚔ Contraataque (Warrior, 2026-10-13): con la habilidad, si esquiva con la Evasión puede contraatacar (2 SP + un primer ataque).
@@ -385,7 +385,8 @@ const FichaDuelo = (() => {
           S.nitros = num(S.nitros) - pagoDist;
           FichaAcciones.tormentaPj(S, pagoDist, 'el Parry a distancia', ui);
           ui.cambio(['nitros', 'vitals']);
-          tirarValorStat(`Evasión (Parry a distancia${it ? ' · ' + it.nombre : ''}${ee.txt ? ', ' + ee.txt : ''})`, num(compute().final.eva) + ee.val, 'eva', ee.fijo);
+          const pdMas = num(((S.habilidades || []).find(x => x && x.parryDistancia) || {}).parryDistEva);   // ⬆ nivel 2 (P469): Evasión +2
+          tirarValorStat(`Evasión (Parry a distancia${it ? ' · ' + it.nombre : ''}${pdMas ? ', +' + pdMas + ' del nivel 2' : ''}${ee.txt ? ', ' + ee.txt : ''})`, num(compute().final.eva) + ee.val + pdMas, 'eva', ee.fijo);
           Combatiente.gastarPasoFantasma(d, ee);
         }
         else if(itemId === 'pagado' || itemId === 'penal'){   // Evasión con sobrepeso: la elección ya se hizo en el cuadro del duelo

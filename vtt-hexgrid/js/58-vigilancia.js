@@ -44,10 +44,25 @@ async function vigilanciaArmasDe(r){
   const S = c.S, calc = FichaCalculo.calcular(S);
   const disponibles = S.nitros === null || S.nitros === undefined ? num(calc.final.nitros) : num(S.nitros);
   const armas = FichaCombate.armasEquipadasConDano(S).map(x => x.item).filter(a => a && a.armaDeRango);
+  const nv = vigilanciaNivelDe(S);   // ⬆ el nivel 2 (P469): +3 PdG y dos disparos
   return armas.map(arma => ({arma, costo: FichaCombate.costoAtaque(arma, S)})).filter(x => x.costo <= disponibles)
-    .map(({arma, costo}) => ({nombre: arma.nombre, costo, yo: {ref: fichaId, tipo: 'pj', nombre},
+    .map(({arma, costo}) => ({nombre: arma.nombre, costo, yo: {ref: fichaId, tipo: 'pj', nombre}, vigPdg: nv.pdg, vigDisparos: nv.disparos, vigTiros: nv.tiros,
       detalle: [`Daño ${FichaCombate.armaDanoTxt(arma, FichaCombate.dmgParaArma(S, arma, calc))}`, typeof ItemCorto !== 'undefined' ? ItemCorto.armaEsencial(arma) : ''].filter(Boolean).join(' · '),
       ataque: {tipo: 'normal', armaId: arma.id, armaNombre: arma.nombre, tipoDado: FichaCombate.tipoAtaque(arma), rango: true, alcance: FichaCombate.alcanceDeArma(S, arma), ...Combatiente.ataqueDeArma(arma, st => calc.final[st], 'normal')}}));
+}
+// ⬆ Vigilancia de nivel 2 (P469, dueño 2026-12-13): la habilidad trae `vigilanciaPdg` y `vigilanciaDisparos`; el estado anota los que ya hizo (`vigTiros`).
+function vigilanciaNivelDe(S){
+  const h = (S.habilidades || []).find(x => x && num(x.vigilanciaDisparos) > 0);
+  const e = (S.efectos || []).find(x => x && x.nombre === 'Vigilancia');
+  return {pdg: h && num(h.vigilanciaPdg) > 0 ? num(h.vigilanciaPdg) : VIGILANCIA_PDG, disparos: h ? Math.max(1, Math.round(num(h.vigilanciaDisparos))) : 1, tiros: e ? Math.round(num(e.vigTiros)) : 0};
+}
+// Disparó: con dos disparos, el primero solo se anota (sigue en vigilancia); el último se la saca.
+async function vigilanciaDisparo(r, a){
+  const disp = Math.round(num(a && a.vigDisparos)) || 1, hechos = Math.round(num(a && a.vigTiros)) + 1;
+  if(r.tipo !== 'pj' || disp <= 1 || hechos >= disp) return vigilanciaQuitar(r);
+  try{ await editarPersonajeMapa(String(r.fichaId).split(SEP_INVOCACION)[0], S => { const e = (S.efectos || []).find(x => x && x.nombre === 'Vigilancia'); if(!e) return false; e.vigTiros = hechos; return true; }); }
+  catch(err){ console.error('Vigilancia: no se pudo anotar el disparo', err); }
+  oporMesa(`👁 ${nombreDe(r)} sigue en vigilancia: le queda ${disp - hechos === 1 ? 'un disparo' : (disp - hechos) + ' disparos'} (a otro rival)`);
 }
 // Se le va la vigilancia (disparó): un creep directo; un personaje, por aviso a su pantalla.
 async function vigilanciaQuitar(r){

@@ -53,7 +53,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=20261213sh1"></script>
+<script src="combatiente.js?v=20261213sh4"></script>
 <script src="creep-calculo.js?v=apuresp1"></script>
 <script src="creep-botonera.js?v=piezas1211"></script>
 <script src="creep-acciones.js?v=apuresp1"></script>
@@ -71,7 +71,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-item.js?v=apurar1211"></script>
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
-<script src="plantillas.js?v=20261213sh1"></script>
+<script src="plantillas.js?v=20261213sh4"></script>
 <script src="catalogo.js?v=20261209buenos"></script>
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
@@ -117,8 +117,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="mesa-nuevas.js?v=20261126c128"></script>
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
-<script src="ficha-duelo.js?v=20261213sh1"></script>
-<script src="duelo.js?v=20261213sh3"></script>
+<script src="ficha-duelo.js?v=20261213sh4"></script>
+<script src="duelo.js?v=20261213sh4"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=20261212nv2"></script>
@@ -132,7 +132,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261210gusano"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261212dren"></script>
-<script src="skills-clase.js?v=20261213sh2"></script>
+<script src="skills-clase.js?v=20261213sh4"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -1100,7 +1100,7 @@ prueba('🏹 Shooter (P469, 2026-12-13): Parry a distancia con su disparo, Vigil
   const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
   const rep = {...structuredClone(H('shooter-repeticion')), id: 'r'};
   igual([Combatiente.motivoSinContra(d, {tiro: true}), !!Combatiente.motivoSinContra(d, {}), H('shooter-vigilancia').conArmaRango, rep.xMin, FichaAcciones.xMaxTxt(S, rep),
-    gasto, sinAcel, volvio, est.length, /Cuesta 3 SP y 1 No2/.test(H('shooter-marcar').detalle), /contraatacarle con un disparo/.test(H('shooter-parry-distancia').detalle), /le puede tocar un crítico/.test(H('shooter-proyectil-perforante').reglas)],
+    gasto, sinAcel, volvio, est.length, /Cuesta 2 SP y 1 No2/.test(H('shooter-marcar').detalle), /contraatacarle con un disparo/.test(H('shooter-parry-distancia').detalle), /le puede tocar un crítico/.test(H('shooter-proyectil-perforante').reglas)],
     ['', true, true, 2, 'X: de 2 a 3.', true, 1, true, 2, true, true, true]);
 });
 prueba('⬆ Mago (P468, 2026-12-12): Toque mágico a la mitad del Especial, Rayo hasta el Especial, Control Mental semiautomático y el nivel 2 de las 10', () => {
@@ -1474,7 +1474,7 @@ prueba('Proyectil perforante (Shooter, 2026-10-13): 2 SP + el disparo, solo a di
   const arco = {id: 'arco1', nombre: 'Arco', armaDeRango: true, tipoDado: 6, equipado: true};
   const a = Combatiente.ataqueConArreglos(hab, hab.duelo, {arma: arco, alcance: 10, X: 0});
   igual([hab.costo, hab.nitrosCosto, hab.soloRango, a.perforante, a.mods.pdg, a.mods.fijo, !!a.soloCritico, /Sin auditar/.test(hab.detalle), !!hab.original],
-    ['2', 'ATAQUE', true, true, 0, 0, false, false, true]);
+    ['2', 'ATAQUE', true, 1, 0, 0, false, false, true]);
 });
 prueba('🏹 Un disparo con habilidad lleva las mecánicas del arco (2026-11-10, cola 35: Emboscada y Espalda a distancia del Arco de la sombra)', () => {
   const sombra = CATALOGO_BASE.find(i => i.id === 'cat-arco-de-la-sombra');
@@ -3149,14 +3149,14 @@ prueba('Un stat en 0 o negativo se tira igual: da el valor sin dados (el duelo n
   const t = FichaBotonera.tiradaStat(S, 'pdg'), v = FichaCalculo.calcular(S).final.pdg;
   igual([!!t.r, t.error, t.r && t.r.total === Math.round(v), v <= 0], [true, undefined, true, true]);
 });
-prueba('Marcar (Shooter, 2026-10-12): 3 SP y 1 No2 sin tirada; la marca guarda quién marcó (creep) y a quién (personaje)', () => {
+prueba('Marcar (Shooter, 2026-10-12; P469 2026-12-13: 2 SP y PdG contra Evasión); la marca guarda quién marcó (creep) y a quién (personaje)', () => {
   const hab = CLASES_SKILLS.find(k => k.id === 'shooter').habilidades.find(h => h.id === 'shooter-marcar');
   const ej = Combatiente.habEjecucion(hab, hab.duelo, {stat: () => 5, etq: s => s, X: 0});
   const c = EstadosAplicar.componer({nombre: 'Marcado', turnos: 0, permanente: true, marcadoPor: 'tokJuan', marcadoToken: 'tokColoso'});
   const f = FichaAcciones.estadoDeSpec(EstadosAplicar.limpiarSpec({nombre: 'Marcando', turnos: 0, permanente: true, polaridad: 'buff', marca: 'tokColoso', marcaNombre: 'Coloso'}), []);
-  igual([hab.costo, hab.nitrosCosto, ej.objetivo, ej.tira, ej.contra.length, ej.efectos[0].spec.nombre, c.marcado, c.marcadoPor, c.marcadoToken, c.turnos,
+  igual([hab.costo, hab.nitrosCosto, ej.objetivo, ej.tira && ej.tira.stat, ej.contra.length, ej.efectos[0].spec.nombre, c.marcado, c.marcadoPor, c.marcadoToken, c.turnos,
     Combatiente.contarEstados([c]).quedan.length, f.marca, f.marcaNombre, f.turnos, Combatiente.contarEstados([f]).quedan.length, /Sin auditar/.test(hab.detalle)],
-    ['3', 1, 'enemigo', null, 0, 'Marcar', true, 'tokJuan', 'tokColoso', 0, 1, 'tokColoso', 'Coloso', 0, 1, false]);
+    ['2', 1, 'enemigo', 'pdg', 1, 'Marcar', true, 'tokJuan', 'tokColoso', 0, 1, 'tokColoso', 'Coloso', 0, 1, false]);
 });
 prueba('Skills auditadas: el texto original del borrador se guarda, pero ya no se muestra (nota de desarrollo, dueño 2026-11-30), ni la fecha de «Auditada»', () => {
   const hab = CLASES_SKILLS.find(k => k.id === 'support').habilidades.find(h => h.id === 'support-heal');
@@ -3177,7 +3177,22 @@ prueba('Apuntar (Shooter, 2026-10-11): la X llega a los stacks de «Apuntando» 
   const ej = Combatiente.habEjecucion(hab, hab.duelo, {stat: () => 5, etq: s => s, X: 2});
   const ef = ej.efectos[0];
   igual([hab.costo, hab.nitrosCosto, ef.spec.nombre, ef.spec.stacks, Combatiente.apuntandoX([{nombre: 'Apuntando', stacks: 2}]), Combatiente.apuntandoX([{nombre: 'Apuntando', stacks: 9}]), Combatiente.apuntandoX([]),
-    FichaAcciones.estadoDeSpec(EstadosAplicar.limpiarSpec(ef.spec), []).turnos, FichaAcciones.estadoDeSpec(EstadosAplicar.limpiarSpec(ef.spec), []).stacks], ['X', 'X', 'Apuntando', 2, 2, 3, 0, 0, 2]);
+    FichaAcciones.estadoDeSpec(EstadosAplicar.limpiarSpec(ef.spec), []).turnos, FichaAcciones.estadoDeSpec(EstadosAplicar.limpiarSpec(ef.spec), []).stacks], ['X', 'X', 'Apuntando', 2, 2, 4, 0, 0, 2]);
+});
+prueba('⬆ Shooter (P469, 2026-12-13): el nivel 2 de las once, Marcar de nivel 2 llega al efecto, Disparo múltiple y Tiro con comba viajan al ataque', () => {
+  const copia = id => ({...structuredClone(FichaGuardado.baseDeClase(id).copia), id: 'x-' + id, job: true, jobCosto: 1, habClaseId: id, habClase: 'Shooter'});
+  const H = CLASES_SKILLS.find(k => k.id === 'shooter').habilidades;
+  const N = id => FichaGuardado.habEnNivel(copia(id), 2, 1);
+  const arco = {id: 'arco1', nombre: 'Arco', armaDeRango: true, tipoDado: 6, equipado: true};
+  const mult = N('shooter-disparo-multiple'), comba = N('shooter-tiro-con-comba'), perf = N('shooter-proyectil-perforante'), marca = N('shooter-marcar');
+  const aM = Combatiente.ataqueConArreglos(mult, mult.duelo, {arma: arco, alcance: 10, X: 0}), aC = Combatiente.ataqueConArreglos(comba, comba.duelo, {arma: arco, alcance: 10, X: 0});
+  const aP = Combatiente.ataqueConArreglos(perf, perf.duelo, {arma: arco, alcance: 10, X: 0});
+  const ejM = Combatiente.habEjecucion(marca, marca.duelo, {stat: () => 5, etq: s => s, X: 0});
+  igual([H.every(h => FichaGuardado.tieneNivel2(copia(h.id))),
+    [N('shooter-vigilancia').vigilanciaPdg, N('shooter-vigilancia').vigilanciaDisparos, N('shooter-vigilancia').costo], N('shooter-apuntar').xMax, N('shooter-parry-distancia').parryDistEva,
+    [N('shooter-headshot').costo, N('shooter-headshot').duelo.arma.fijo], [aP.perforante, aM.multiple, copia('shooter-disparo-multiple').costo, mult.costo, aC.comba, !!aC.combaSinDistancia],
+    [copia('shooter-marcar').costo, marca.costo, Duelo.limpiarEfectos ? Duelo.limpiarEfectos(ejM.efectos)[0].marcaNivel : ejM.efectos[0].marcaNivel], N('shooter-repeticion').xMax],
+    [true, [3, 2, '3'], 4, 2, ['5', 7], [2, 3, '2', '2', 3, true], ['2', '3', 2], 4]);
 });
 prueba('Heal (Support, 2026-10-11): 1d6+4 a un aliado o a uno mismo, y «conmigo» llega al duelo', () => {
   const hab = CLASES_SKILLS.find(k => k.id === 'support').habilidades.find(h => h.id === 'support-heal');

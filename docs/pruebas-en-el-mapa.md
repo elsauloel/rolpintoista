@@ -4203,6 +4203,12 @@ Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en
   Apuntando se gastó y la marca siguió.
 - [x] **🖱 Doble toque en «Pagar y tirar PdG»** (2026-12-13): el contraataque del Parry a distancia cobraba dos veces (dos toques mientras ruedan
   los dados). Con la traba de `comun/duelo.js`, en dos pruebas cobró una sola vez (−3 No2).
+- [x] **🏹 Disparo múltiple de nivel 2 (Shooter, P469)** (2026-12-13, en el mapa): J1 con la Ballesta de mano eligió a un creep y, en el cono, a
+  dos más; salieron tres duelos de a uno (cada uno con su tirada) y se cobraron 4 SP (2 de la habilidad + 2 por el segundo rival de más).
+- [ ] **Shooter nivel 2 (P469), sin probar en el mapa**: Marcar con tirada (PdG contra Evasión; si no entra, no marca) y Marcar de nivel 2
+  (+2/+2/+1/+3); el Proyectil perforante de nivel 2 llegando al tercero (−1 SP solo); el Tiro con comba con la línea tapada («🌀 Con comba»);
+  la Vigilancia de nivel 2 (+3 PdG, el primer disparo no se la saca, el segundo sí); el Parry a distancia de nivel 2 (+2 a la Evasión);
+  Apuntar con X = 4.
 - [ ] **Shooter (P469), lo que falta ver**: la Vigilancia sin arma a distancia (avisa y no deja), Repetición con X mínimo 2, el aviso del
   Headshot contra un objeto o un Blindado, que al cancelar un disparo con Acelerado se devuelva el descuento, y Tensar en el disparo de la
   Vigilancia (con un arco que tense).

@@ -19,7 +19,7 @@ function marcaBonos(mio, t, ataque, tiro){
   const idMio = mio.id || [...tokens.entries()].find(([, x]) => x === mio)?.[0], idT = t.id || [...tokens.entries()].find(([, x]) => x === t)?.[0];
   if(m.marca === idT){
     if(ataque.hab && !['enemigo', 'area', 'cono', 'linea', 'onda'].includes(ataque.hab.objetivo)) return tiro;   // una cura o un buff no cuenta
-    return arcoSumar(tiro, {pdg: 1, fijo: 1, crit: 1, critpot: 2}, `contra su marca`);
+    return Math.round(num(m.stacks)) >= 2 ? arcoSumar(tiro, {pdg: 2, fijo: 2, crit: 1, critpot: 3}, `contra su marca`) : arcoSumar(tiro, {pdg: 1, fijo: 1, crit: 1, critpot: 2}, `contra su marca`);   // ⬆ nivel 2 (P469)
   }
   // Atacó a otro: la marca se termina (dueño: «sigue marcado hasta que ataque a un objetivo diferente»).
   const hostil = !ataque.hab || ['enemigo', 'area', 'cono', 'linea', 'onda'].includes(ataque.hab.objetivo);

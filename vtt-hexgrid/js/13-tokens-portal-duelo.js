@@ -1145,6 +1145,8 @@ function dueloElegirObjetivoMapa(msg){
   if(ataque && ataque.tipo === 'habilidad-arma' && !msg.aguanteHecho && typeof aguanteParaHabilidad === 'function' && aguanteParaHabilidad(msg)) return;
   // 🌀 El Barrido / Coletazo (dueño, 2026-11-08): se elige el primer rival y sigue un ataque por cada uno al lado, en el sentido del giro (js/108).
   if(ataque && ataque.barrido && !msg.barridoObjetivo && typeof barridoIniciar === 'function'){ barridoIniciar(msg); return; }
+  // 🏹 Disparo múltiple (P469, 2026-12-13): el primero, los de más en un cono y un disparo común a cada uno (js/163).
+  if(ataque && num(ataque.multiple) > 0 && !msg.barridoObjetivo && typeof multipleIniciar === 'function'){ multipleIniciar(msg); return; }
   if(ataque && ataque.hab && (ataque.hab.objetivo === 'area' || ataque.hab.objetivo === 'onda' || ataque.hab.objetivo === 'cono' || ataque.hab.objetivo === 'linea')){ dueloElegirAreaMapa(msg); return; }   // hechizo de área: otro flujo (Paso 4/7)
   // 💨 Disparo y repliegue (2026-11-03, dueño: «primero se mueve y después dispara»): antes de elegir el objetivo, el cartel del movimiento libre (js/57).
   const nAntes = Math.round(num(ataque && (ataque.moverAntes || (ataque.hab && ataque.hab.moverAntes))));
@@ -3749,11 +3751,13 @@ async function dueloAplicarEfectoBase(d, ef){
   if(spec.nombre === 'Marcar'){
     const ta = tokens.get(d.atacante.tokenId), nom = nombreDe(t), quien = d.atacante.nombre || 'Alguien';
     if(!ta || ta.tipo !== 'pj') return {manual: true, nota: 'Marcar la usa un personaje: aplicalo a mano'};
+    // ⬆ Nivel 2 (P469): +2 PdG, +2 de daño, Crítico potente +3; viaja en los stacks de «Marcando» (marcaBonos, js/36).
+    const nv2m = Math.round(num(ef && ef.marcaNivel)) >= 2, bonoTxt = nv2m ? '+2 PdG, +2 de daño, Crítico frecuente +1 y Crítico potente +3' : '+1 PdG, +1 de daño, Crítico frecuente +1 y Crítico potente +2';
     await EstadosAplicar.encolarPj({fichaId: ta.fichaId, duenoUid: ta.duenoUid, origen: `${quien} · Marcar`,
-      spec: {nombre: 'Marcando', turnos: 0, permanente: true, polaridad: 'buff', marca: d.defensor.tokenId, marcaNombre: nom,
-        detalle: `Marcaste a ${nom}: contra él, +1 PdG, +1 de daño, Crítico frecuente +1 y Crítico potente +2. Dura hasta que ataques a otro.`}});
+      spec: {nombre: 'Marcando', turnos: 0, permanente: true, polaridad: 'buff', marca: d.defensor.tokenId, marcaNombre: nom, stacks: nv2m ? 2 : 1,
+        detalle: `Marcaste a ${nom}: contra él, ${bonoTxt}. Dura hasta que ataques a otro.`}});
     Object.assign(spec, {nombre: 'Marcado', turnos: 0, permanente: true, polaridad: 'debuff', marcadoPor: d.atacante.tokenId, marcadoToken: d.defensor.tokenId,
-      detalle: `Marcado por ${quien}: brilla y no puede entrar en sigilo; ${quien} le pega mejor (+1 PdG, +1 de daño, Crítico frecuente +1 y Crítico potente +2). Dura hasta que ${quien} ataque a otro.`});
+      detalle: `Marcado por ${quien}: brilla y no puede entrar en sigilo; ${quien} le pega mejor (${bonoTxt}). Dura hasta que ${quien} ataque a otro.`});
   }
   // 💪 Empower (Support; rehecho el 2026-10-22): +3 a la próxima tirada de quien lo recibe (vos o un aliado a la vista), con el estado Empower.
   if(/^robo$/i.test(String(spec.nombre || '').trim()) && typeof roboAplicar === 'function') return roboAplicar(d, t, num(ef && ef.veces), num(ef && ef.oroX));   // 🫳 Robar (js/47)

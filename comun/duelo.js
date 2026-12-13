@@ -885,7 +885,7 @@ const Duelo = (() => {
           ...(cfg.ataque.escudoGolpe ? {escudoGolpe: {nombre: txtCorto(cfg.ataque.escudoGolpe.nombre, 60), peso: Math.max(0, Math.min(20, Math.round(_num(cfg.ataque.escudoGolpe.peso))))}} : {}),
           // Proyectil perforante (2026-10-13): `perforante` = al terminar, el mapa de quien disparó sigue al que está detrás (js/42);
           // `sinEfectos` = ese segundo golpe, sin los efectos especiales (ni del arma, ni de la flecha, ni del crítico).
-          ...(cfg.ataque.perforante ? {perforante: true} : {}), ...(cfg.ataque.sinEfectos ? {sinEfectos: true} : {}),
+          ...(cfg.ataque.perforante ? {perforante: Math.max(1, Math.round(_num(cfg.ataque.perforante)) || 1)} : {}), ...(cfg.ataque.perfVia ? {perfVia: cfg.ataque.perfVia, habPerfNombre: String(cfg.ataque.habPerfNombre || '')} : {}), ...(cfg.ataque.sinEfectos ? {sinEfectos: true} : {}),
           ...(cfg.ataque.secundario ? {secundario: true} : {}),   // 🌵🪞 el rebote o el que siguió de largo: ni Espinas ni Espejo (dueño, 2026-11-08)
           ...(cfg.ataque.armaCreepId ? {armaCreepId: String(cfg.ataque.armaCreepId).slice(0, 80)} : {}),   // ⚔⚔ con cuál de sus dos armas ataca el creep (2026-11-03)
           ...(_num(cfg.ataque.rafaga) > 1 ? {rafaga: Math.min(3, Math.round(_num(cfg.ataque.rafaga)))} : {}),   // 🗡 Ráfaga de cortes (2026-10-21)
@@ -1108,6 +1108,7 @@ const Duelo = (() => {
       ...(e.tele ? {tele: true} : {}),   // 🔮 Telekinesis (P438): el arma queda flotando bajo el control de quien la lanzó (vtt-hexgrid/js/147)
       ...(_num(e.empuja) > 0 ? {empuja: Math.min(6, Math.round(_num(e.empuja)))} : {}),   // lo empuja N casillas (2026-10-08)
       ...(_num(e.veces) > 1 ? {veces: Math.min(5, Math.round(_num(e.veces)))} : {}),   // 🫳 el Bolsillo ajeno de nivel 2 (P466)
+      ...(_num(e.marcaNivel) > 1 ? {marcaNivel: Math.min(2, Math.round(_num(e.marcaNivel)))} : {}),   // 🎯 Marcar de nivel 2 (P469)
       ...(_num(e.oroX) > 1 ? {oroX: Math.min(5, Math.round(_num(e.oroX)))} : {}),
       ...(_num(e.trae) > 0 ? {trae: Math.min(6, Math.round(_num(e.trae)))} : {}), ...(_num(e.deseq) > 0 ? {deseq: Math.min(6, Math.round(_num(e.deseq)))} : {}),   // 🪝 el gancho de Arrastrar: lo trae hasta pegado (2026-11-04)
       ...(e.clava ? {clava: {turnos: Math.min(6, Math.max(1, Math.round(_num(e.clava.turnos)) || 3))}} : {}),   // 📌 Clavar a la pared (2026-10-26)

@@ -306,7 +306,7 @@ Salvo Carga Elemental, todas son **Hechizo (PG: Esp · Daño: Esp)**.
     por cada No2 que gaste el personaje controlado. El efecto concluye
     inmediatamente.
 
-## Shooter ⏳
+## Shooter ✅
 
 1. ✅ **Apuntar** — **SP:** X. **No2:** X (X de 1 a 3, la misma). Quedás **Apuntando**: tu **próximo disparo con un arma a distancia** suma **+X PdG
    y Crítico potente +2X** (con X = 3, +6), **aunque sea en otro turno** (no vence: se gasta al disparar). **Se suma con Tensar.** ⚙ Automatizado: el estado (con X stacks) y
@@ -338,29 +338,41 @@ Salvo Carga Elemental, todas son **Hechizo (PG: Esp · Daño: Esp)**.
    nuevo), **sin los efectos especiales** (los del arma, la flecha y el crítico solo le llegan al primero). ⚙ Automatizado en el mapa.
    *(Auditada 2026-10-13 con el dueño; original: «Proyectil perforante [2] — Ataque que continúa hasta alcanzar un segundo objetivo. Todos los
    efectos especiales se pierden después del primer objetivo.»)*
-7. ✅ **Marcar** — **SP:** 3. **No2:** 1. Sin tirada: marcás a un **enemigo dentro de tu Rango**. Queda **Marcado** (el de siempre: brilla y no
-   puede entrar en sigilo) y, **solo para vos**, contra él sumás **+1 PdG, +1 de daño, Crítico frecuente +1 y Crítico potente +2**. **Dura hasta que
-   ataques a otro** (o marques a otro). ⚙ Automatizado: quien marca queda «Marcando» (con a quién), el bono en sus ataques, y al atacar a otro la
-   marca se termina (el mapa del GM le saca el Marcado al blanco). *(Auditada 2026-10-12 con el dueño; original: «Marcar [3] — Designa un objetivo
-   como marcado; sigue marcado hasta que ataque a un objetivo diferente. Obtiene +1 PG, +1 Daño y +1 Crítico contra el objetivo marcado.» El «+1
-   Crítico» es los dos críticos, decisión del dueño.)*
+7. ✅ **Marcar** — **SP:** 2 (P469). **No2:** 1. **Con tirada** (P469, dueño 2026-12-13: «una flecha que no hace daño»): **tu PdG contra su
+   Evasión**, a un **enemigo dentro de tu Rango**. Si entra, queda **Marcado** (brilla y no puede entrar en sigilo) y, **solo para vos**, contra él
+   sumás **+1 PdG, +1 de daño, Crítico frecuente +1 y Crítico potente +2**. **Dura hasta que ataques a otro** (o marques a otro). ⚙ Automatizado: la
+   tirada, «Marcando» (con a quién), el bono en sus ataques y el fin de la marca. *(Auditada 2026-10-12 con el dueño; original: «Marcar [3] — Designa
+   un objetivo como marcado; sigue marcado hasta que ataque a un objetivo diferente. Obtiene +1 PG, +1 Daño y +1 Crítico contra el objetivo
+   marcado.»)*
 8. ✅ **Repetición** — **SP:** X (**de 2 a 3**, P469: con 1 no hay cadena). **No2:** ninguno (cada disparo paga los suyos). Quedás **Repitiendo**: encadenás X disparos con un
    arma a distancia, **misma arma y mismo blanco**. El 2.º suma **+1 PdG y +1 dado** del Tipo del arma, el 3.º **+2 y +2**. Cambiar de arma o de
    blanco **corta la cadena**; lo que no uses se pierde al empezar tu próximo turno. ⚙ Automatizado en el mapa. *(Auditada 2026-10-13 con el dueño;
    original: «Repetición [X] — Realiza X ataques consecutivos idénticos entre sí (los ataques gastan No2 normalmente). Por cada ataque adicional al
    primero suma +1 a la PG y amplifica +1 el daño.»)*
-9. **Disparo múltiple** [X] — Ataca simultáneamente a múltiples objetivos
-   en línea directa en un área de cono ancho. X es igual al doble del
-   número de objetivos adicionales.
-10. **Tiro con comba** [1] — Altera la trayectoria de un ataque de rango
-    para esquivar obstáculos entre el tirador y el objetivo. Desvío máximo:
-    2 casillas en una dirección. Cada casilla de desvío cuenta como +1 de
-    distancia.
+9. ✅ **Disparo múltiple** — **SP:** 2 por cada rival de más (2 o 4). **No2:** el de un disparo. Con un arma a distancia: elegís al primer
+   rival dentro del alcance y, en un **cono** hacia él (60° para cada lado), **hasta 2 rivales más**. Cada uno es un disparo común, con su propia
+   tirada de PdG y su defensa, de a uno. ⚙ Automatizado en el mapa (`vtt-hexgrid/js/163-disparo-multiple.js`). *(Auditada 2026-12-13, P469;
+   original: «Disparo múltiple [X] — Ataca simultáneamente a múltiples objetivos en línea directa en un área de cono ancho. X es igual al doble
+   del número de objetivos adicionales.»)*
+10. ✅ **Tiro con comba** — **SP:** 1. **No2:** el de un disparo. El disparo esquiva un obstáculo: desvío de **hasta 2 casillas**, cada una
+    **+1 de distancia**. ✋ Semiautomático: si la línea de tiro está tapada, el mapa ofrece «🌀 Con comba» y deja la nota en la Mesa; el desvío lo
+    cuenta la mesa. *(Auditada 2026-12-13, P469; original: «Tiro con comba [1] — Altera la trayectoria de un ataque de rango para esquivar
+    obstáculos entre el tirador y el objetivo. Desvío máximo: 2 casillas en una dirección. Cada casilla de desvío cuenta como +1 de distancia.»)*
 11. ✅ **Vigilancia** — **SP:** 2. **No2:** 1. Hasta que empiece tu próximo turno, el primer rival que se mueva dentro del alcance de tu arma a
     distancia, a la vista y con línea de tiro libre, se frena ahí y podés dispararle con **+2 a la Probabilidad de Golpe** (un duelo normal, que paga los No2 de un ataque). Quien ya estaba
-    adentro, solo si se mueve. Un solo disparo; si lo dejás pasar, seguís vigilando. **Solo con un arma a distancia en la mano** (P469). El disparo **suma
-    Apuntar, Marcar y Tensar** como cualquier otro (P469). ⚙ Automatizado en el mapa. *(Nueva, 2026-10-21: la Vigilancia
+    adentro, solo si se mueve. Un solo disparo; si lo dejás pasar, seguís vigilando. **Solo con un arma a distancia en la mano** (P469). ⚙ Automatizado en el mapa. *(Nueva, 2026-10-21: la Vigilancia
     de los creeps, sumada al Shooter a pedido del dueño.)*
+
+**⬆ Nivel 2 del Shooter (P469, dueño 2026-12-13; en `comun/skills-clase.js`, campo `nv2`):**
+- Apuntar: X hasta 4 (Crítico potente hasta +8). · Acelerado: arranca en 1 SP (1, 2, 3…).
+- Enfocado: +3 de daño por uso; el costo arranca en 2 (2, 3, 4…).
+- Vigilancia: 3 SP y 1 No2; +3 PdG y dos disparos (el segundo, a otro rival).
+- Parry a distancia: +2 a tu Evasión. · Headshot: 5 SP, +3 PdG y +7 de daño.
+- Proyectil perforante: sigue hasta un tercero; si llega, 1 SP más (en total, 3 SP), descontado solo.
+- Marcar: 3 SP; +2 PdG, +2 de daño, Crítico frecuente +1 y Crítico potente +3.
+- Repetición: X hasta 4 (el 4.º, +3 PdG y +3 dados).
+- Disparo múltiple: hasta 3 rivales más, mismo costo (2 SP por rival de más: 2, 4 o 6).
+- Tiro con comba: desvío de hasta 3 casillas, sin sumar distancia.
 
 **Reglas del tiro** (no es skill, va al manual): el ataque a distancia
 funciona igual a un ataque normal. Con mecanismos, la FUE del ataque la da

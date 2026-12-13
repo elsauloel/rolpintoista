@@ -298,7 +298,7 @@ function renderOporDecision(){
     AvisoCombate.cartel('opor-decision', {icono: dt.vigilancia ? '👁' : '⚔', titulo: `¿Con qué arma ${dt.vigilancia ? 'dispara' : 'ataca'} ${nomR}?`, texto: dt.vigilancia ? 'Disparo desde la vigilancia: cuesta lo de un ataque.' : 'Ataque de oportunidad: cuesta lo de un primer ataque y no cuenta como ataque del turno.',
       botones: [...oporDecision.armas.map(a => ({texto: `${a.nombre} — ${a.costo} No2`, detalle: a.detalle || '', alClic: () => oporAtacar(a)})), {texto: 'Mejor no', sec: true, alClic: () => oporResponder(false)}]});
   }else{
-    AvisoCombate.cartel('opor-decision', dt.vigilancia ? {icono: '👁', titulo: `${nomM} se mueve en la mira de ${nomR}`, texto: `${nomR} está en vigilancia. ¿Dispara? (un solo disparo: después se le va la vigilancia)`,
+    AvisoCombate.cartel('opor-decision', dt.vigilancia ? {icono: '👁', titulo: `${nomM} se mueve en la mira de ${nomR}`, texto: `${nomR} está en vigilancia. ¿Dispara? (después del disparo se le va la vigilancia; con el nivel 2, después del segundo, a otro rival)`,
       botones: [{texto: 'Sí, disparar', alClic: () => oporResponder(true)}, {texto: 'Dejarlo pasar', sec: true, alClic: () => oporResponder(false)}]}
     : {icono: '⚔', titulo: `${nomM} ${dt.cruza ? 'pasa por encima de' : 'se aleja de'} ${nomR}`, texto: dt.secreto ? `¿Ataque de oportunidad? (${nomM} no ve a ${nomR}: si lo dejás pasar, no se entera de nada)` : '¿Ataque de oportunidad?',
       botones: [{texto: 'Sí, atacar', alClic: () => oporResponder(true)}, {texto: 'No, dejarlo pasar', sec: true, alClic: () => oporResponder(false)}]});
@@ -388,7 +388,7 @@ async function oporAtacar(a){
   const conArma = a.nombre && a.nombre !== 'sin arma' && a.nombre !== 'su arma' ? ` con ${a.nombre}` : '';
   await momentoActualizar(od.id, {estado: 'si', resultado: dt.vigilancia ? `…y ${r ? nombreDe(r) : 'su rival'} le dispara desde la vigilancia${conArma}.` : `…y ${r ? nombreDe(r) : 'su rival'} lo ataca de oportunidad${conArma}.`});
   oporMesa(dt.vigilancia ? `👁 ${r ? nombreDe(r) : 'El rival'} le dispara a ${nombreDe(m)} desde la vigilancia${conArma}` : `${r ? nombreDe(r) : 'El rival'} ataca de oportunidad a ${nombreDe(m)}${conArma}`);
-  if(dt.vigilancia && r && typeof vigilanciaQuitar === 'function') vigilanciaQuitar(r);   // un solo disparo
+  if(dt.vigilancia && r && typeof vigilanciaDisparo === 'function') vigilanciaDisparo(r, a);   // un solo disparo (dos con el nivel 2, P469)
   if(typeof a.alUsar === 'function') a.alUsar();   // 🪓 el golpe anunciado se gasta (js/63)
   try{
     let espaldaPdg = 0, espalda = false;   // 🗡 quien se aleja dándole la espalda (js/13): +1 PdG, o desde el sigilo su defensa vale 1
@@ -396,7 +396,7 @@ async function oporAtacar(a){
     let miedo = 0;
     let malviaje = false;
     try{ miedo = r ? miedoContra(r, m) : 0; malviaje = !!(miedo && miedoEsMalviaje(r, m)); }catch(err){ console.error('No se pudo ver el miedo:', err); }   // 😱 (js/52) · 🌺 malviajando
-    let tiro = dt.vigilancia ? {pdg: VIGILANCIA_PDG, motivo: 'desde la vigilancia'} : null;   // 👁 el disparo de la vigilancia: +2 PdG (dueño, 2026-10-21)
+    let tiro = dt.vigilancia ? {pdg: num(a.vigPdg) > 0 ? num(a.vigPdg) : VIGILANCIA_PDG, motivo: 'desde la vigilancia'} : null;   // 👁 el disparo de la vigilancia: +2 PdG (dueño, 2026-10-21)
     // 👁 Y suma lo de un disparo normal (P469, dueño 2026-12-13): Apuntar (que se gasta), las mecánicas del arco con Tensar, y Marcar (js/35, js/36).
     if(dt.vigilancia && r && a.ataque && a.ataque.rango){
       const fichaPj = r.tipo === 'pj' && !String(r.fichaId).includes(SEP_INVOCACION) ? r.fichaId : '';

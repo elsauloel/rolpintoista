@@ -1747,7 +1747,7 @@ const Combatiente = (() => {
   /* Apuntar (Shooter, 2026-10-11, decisiones del dueño): el estado «Apuntando» con X stacks (X SP y X No2, X ≤ 3) le suma al PRÓXIMO disparo con un
      arma a distancia +X PdG y Crítico potente +2X (2026-11-05; tope +6), aunque sea en otro turno (no vence: se gasta al disparar); se suma con Tensar. Lo hace el mapa (js/35). */
   const APUNTANDO = 'Apuntando';
-  const apuntandoX = estados => { const e = (estados || []).find(x => x && x.activo !== false && x.nombre === APUNTANDO); return e ? Math.max(1, Math.min(3, Math.round(n(e.stacks)) || 1)) : 0; };
+  const apuntandoX = estados => { const e = (estados || []).find(x => x && x.activo !== false && x.nombre === APUNTANDO); return e ? Math.max(1, Math.min(4, Math.round(n(e.stacks)) || 1)) : 0; };   // hasta 4 con el nivel 2 (P469)
   const lecturaTope = arma => !arma || !arma.lectura ? 0 : arma.lectura === true ? 3 : Math.max(0, Math.round(n(arma.lectura)));   // Lectura del viento: hasta +N
   /* La distancia ideal de un arma de rango (sweet spot, 2026-10-09, dueño): `ideal = {donde: 'cerca' | 'medio' | 'lejos' | 'franja', ancho,
      desde, hasta, pdg, crit, critpot, fijo, ignora}`. «Cerca» = justo después de la distancia mínima; «medio» = la mitad del alcance; «lejos» = las
@@ -2750,6 +2750,7 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
       ...(nf(e.empuja) > 0 ? {empuja: Math.round(nf(e.empuja))} : {}),   // lo empuja N casillas, lejos de quien la usa (2026-10-08, ráfaga helada, vendaval)   // el arma vuela N casillas (el Desarmado de la Varita del desarme, 2026-10-07)
       ...(nf(e.veces) > 1 ? {veces: Math.round(nf(e.veces))} : {}),   // 🫳 el Bolsillo ajeno de nivel 2 (P466): roba N unidades
       ...(nf(e.oroX) > 1 ? {oroX: Math.round(nf(e.oroX))} : {}),   // 💰 y el oro por N
+      ...(nf(e.marcaNivel) > 1 ? {marcaNivel: Math.round(nf(e.marcaNivel))} : {}),   // 🎯 Marcar de nivel 2 (P469)
       spec: e.cura ? null : {nombre: e.nombre, turnos: e.turnos, mods: e.stat ? [{stat: e.stat, val: nf(e.val)}] : e.mods,
         polaridad: e.polaridad === 'buff' || e.polaridad === 'debuff' ? e.polaridad : e.stat ? (nf(e.val) >= 0 ? 'buff' : 'debuff') : (e.escudo ? 'buff' : undefined), hp: e.hp, stacks: e.stacks, escudoMagico: e.escudo,
         ...(e.golpeDado && armaDadoNorm(e.golpeDado) ? {golpeDado: armaDadoNorm(e.golpeDado)} : {}),   // 🎲 el dado del Arma elemental (2026-12-05)   // (la polaridad que trae, 2026-10-24: ¡A la carga! quedaba como debuff)
@@ -3193,6 +3194,7 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
       ...(nf(e.empuja) > 0 ? {empuja: Math.round(nf(e.empuja))} : {}),   // el empujón (2026-10-21, la Cornada): no es un estado, lo hace el mapa
       ...(nf(e.veces) > 1 ? {veces: Math.round(nf(e.veces))} : {}),   // 🫳 el Bolsillo ajeno de nivel 2 (P466): roba N unidades
       ...(nf(e.oroX) > 1 ? {oroX: Math.round(nf(e.oroX))} : {}),   // 💰 y el oro por N
+      ...(nf(e.marcaNivel) > 1 ? {marcaNivel: Math.round(nf(e.marcaNivel))} : {}),   // 🎯 Marcar de nivel 2 (P469)
       ...(typeof e.requiereDano === 'boolean' ? {requiereDano: e.requiereDano} : {}),   // 🛡 solo si el golpe hizo daño (el Golpe de escudo, 2026-10-27)
       cura: nf(e.cura), detalle: e.detalle || ''});
     const critico = c.critico ? {
@@ -3236,7 +3238,9 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
       ...(c.repite ? {repite: true} : {}),   // 🐛 Doble mordida (2026-12-11, el Ciempiés gigante): si pega, otra vez al mismo (vtt-hexgrid/js/78)
       ...(c.sigue ? {sigue: true} : {}), ...(nf(c.arrastra) > 0 ? {arrastra: Math.min(5, Math.round(nf(c.arrastra)))} : {}), ...(nf(c.deseq) > 0 ? {deseq: Math.min(6, Math.round(nf(c.deseq)))} : {}),   // 🫨 el −N a la Evasión del Desequilibrado (nivel 2: 3; P467)
       ...(nf(c.cargaDerriba) > 0 ? {cargaDerriba: Math.min(6, Math.round(nf(c.cargaDerriba)))} : {}), ...(c.escudoGolpe ? {escudoGolpe: true} : {}),
-      ...(c.terminaTurno ? {terminaTurno: true} : {}), ...(c.soloCritico ? {soloCritico: true} : {}), ...(c.perforante ? {perforante: true} : {})};   // Proyectil perforante (2026-10-13): sigue al de atrás   // Headshot (2026-10-12): si no es crítico, falla   // Degollar (2026-10-10): al resolverse, termina el turno y pasa al final del orden
+      ...(c.terminaTurno ? {terminaTurno: true} : {}), ...(c.soloCritico ? {soloCritico: true} : {}), ...(c.perforante ? {perforante: Math.max(1, Math.round(n(c.perforante)) || 1)} : {}),
+      ...(nf(c.multiple) > 0 ? {multiple: Math.min(5, Math.round(nf(c.multiple)))} : {}),   // 🏹 Disparo múltiple (P469, 2026-12-13): hasta N rivales más en un cono (vtt-hexgrid/js/163)
+      ...(nf(c.comba) > 0 ? {comba: Math.min(5, Math.round(nf(c.comba))), ...(c.combaSinDistancia ? {combaSinDistancia: true} : {})} : {})};   // 🌀 Tiro con comba (P469): semiautomático (vtt-hexgrid/js/32)   // Proyectil perforante (2026-10-13): sigue al de atrás   // Headshot (2026-10-12): si no es crítico, falla   // Degollar (2026-10-10): al resolverse, termina el turno y pasa al final del orden
   }
   /* ⚡ Flash (P136, regla del dueño 2026-09-30): en el propio turno cuesta lo que dice la habilidad; en turno ajeno, EL DOBLE —
      SP (personaje) y vida; el cooldown de un creep, un 50 % más (mínimo +1; 2026-11-03), se use dentro del duelo o con el botón. `costo` = {sp, cd, hp};

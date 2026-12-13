@@ -4880,7 +4880,7 @@ que tenga y eso se lleva quien lo abrió («también está bien»). **Control Me
 diseño es mejores tiradas para mantener el control mental… cuando lo terminemos de trabajar… después hacemos todo junto». Ese trabajo (que un
 jugador maneje al creep controlado desde su Botonera) queda en la cola de programación, para después de las clases.
 
-## P469 · Auditoría y nivel 2 del Shooter (2026-12-12, P463) — ⏳ auditoría hecha; falta el nivel 2
+## P469 · Auditoría y nivel 2 del Shooter (2026-12-12, P463) — ✅ auditoría y nivel 2 programados (2026-12-13); falta probar parte en el mapa
 
 **Auditoría del nivel 1 (dueño, 2026-12-13), aplicada:** Parry a distancia trae su propio contraataque, con un disparo (solo el No2 del
 disparo; avisa y deja seguir si faltan SP o No2) — probado en el mapa. Vigilancia, solo con un arma a distancia en la mano. Proyectil
@@ -4902,4 +4902,15 @@ comba, también con una propuesta de nivel 1). Propuesta de nivel 2:
   del disparo. Nivel 2: hasta 3 más.
 - Tiro con comba (nivel 1 propuesto): 1 SP; el disparo esquiva un obstáculo, con un desvío de hasta 2 casillas (cada una, +1 de distancia).
   Nivel 2: desvío de 3 y sin sumar distancia.
+
+**Decisiones del dueño (2026-12-13), aplicadas:** la propuesta del nivel 2 queda, con estos cambios:
+- Vigilancia: del texto se saca «suma Apuntar, Marcar y Tensar» (sigue andando así; es la regla de siempre, no hace falta decirlo).
+- Enfocado nivel 2: +3 de daño por uso, y el costo arranca en 2 (2, 3, 4…).
+- Headshot nivel 2: 1 SP más (5 SP).
+- Proyectil perforante nivel 2: si llega al tercero, 1 SP más (2 SP si atraviesa a uno, 3 si atraviesa a dos); se descuenta solo.
+- Marcar: nivel 1, 2 SP; nivel 2, 3 SP. **Ahora tiene tirada**: «una flecha que no hace daño», tu PdG contra su Evasión; si no entra, no queda marcado.
+- Disparo múltiple: programado (`vtt-hexgrid/js/163-disparo-multiple.js`), nivel 2 con el mismo costo (2 SP por rival de más y el No2 de un disparo).
+- Tiro con comba: semiautomático (la línea de tiro tapada ofrece «🌀 Con comba» y deja la nota en la Mesa; el desvío lo cuenta la mesa).
+- ❓ Parry a distancia: el dueño pregunta si no debería tirar Destreza en vez de Evasión. El original dice «tira Agilidad para cancelarlo», y la
+  Evasión del juego es la tirada de Agilidad: quedó igual hasta que el dueño decida.
 

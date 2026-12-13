@@ -229,7 +229,7 @@ const FichaResumen = (() => {
       sinArma: FichaCombate.armasEquipadasConDano(S).length === 0 && !(S.inventario || []).some(i => i && i.equipado && i.especial),   // ✋ nada en la mano (paso 5): el mapa lo marca en el token (con una varita u otra arma especial, no: 2026-11-01, Larry con la Varita de granizo; igual que los creeps, CreepCalculo)
       costoMover: IT2().inmovilizadoBloqueaMover && estadoActivo(S, 'inmovilizado') ? 0 : costoMoverCasillero(S),
       extenuado: Combatiente.extenuado(S.efectos), tormenta: Combatiente.tormenta(S.efectos),   // ⛈ Atormentado: el mapa cobra la vida al moverse
-      empower: (S.habilidades || []).some(h => h && h.empower),
+      empower: (S.habilidades || []).reduce((m, h) => h && h.empower ? Math.max(m, num(h.empower) > 1 ? Math.round(num(h.empower)) : 3) : m, 0),   // ⬆ lo que suma: 3, o 4 en nivel 2 (P470); 0 = no la tiene
       enyetar: (S.habilidades || []).some(h => h && h.enyetar),
       // ⚡ Las habilidades Flash con botón en el mapa (2026-10-21: Blindaje, Shield, Estoicismo, Shockwave; vtt-hexgrid/js/61): su SP y el de turno ajeno.
       // (2026-12-11, por familias: también Sonic Boom y Takle — P461)
@@ -237,7 +237,8 @@ const FichaResumen = (() => {
         .map(h => ({clave: h.habClaseId, id: String(h.id), sp: num(h.costo) || 0, spAjeno: num(h.turnoAjenoSp) || 0})),
       // 🤺 Desarmar (Warrior, 2026-10-21): el botón instantáneo del mapa en el paso del Bloqueo (vtt-hexgrid/js/62), con su SP y el de turno ajeno.
       desarmar: (h => h ? {id: String(h.id), sp: num(h.costo) || 0, spAjeno: num(h.turnoAjenoSp) || 0} : null)((S.habilidades || []).find(h => h && h.desarmar)),
-      reroll: (S.habilidades || []).some(h => h && (h.reroll || h.suerte)),   // 🧚 Golpe de suerte (antes Re-roll): su botón fijo (una copia vieja de Afortunado, `suerte`, cuenta igual)   // 🧚 Afortunado (2026-10-12): su botón fijo   // 🐈‍⬛ Enyetar (2026-10-12): también con su botón fijo   // 💪 Empower (2026-10-12): el mapa le pone el botón fijo   // Extenuado (2026-10-12): el mapa cobra 1 No2 más cada 2 casillas por stack
+      reroll: (S.habilidades || []).some(h => h && (h.reroll || h.suerte)),
+      rerollBono: (S.habilidades || []).reduce((m, h) => h && h.reroll ? Math.max(m, Math.round(num(h.rerollBono))) : m, 0),   // ⬆ Golpe de suerte de nivel 2 (P470): +1 a la que queda   // 🧚 Golpe de suerte (antes Re-roll): su botón fijo (una copia vieja de Afortunado, `suerte`, cuenta igual)   // 🧚 Afortunado (2026-10-12): su botón fijo   // 🐈‍⬛ Enyetar (2026-10-12): también con su botón fijo   // 💪 Empower (2026-10-12): el mapa le pone el botón fijo   // Extenuado (2026-10-12): el mapa cobra 1 No2 más cada 2 casillas por stack
       muerto: !!(S.muerto && S.muerto.activo),
       muertoDef: !!(S.muerto && S.muerto.definitivo),   // muerto de verdad (el GM lo usa al repartir la experiencia)
       // 🎮 Si el GM tiene el control, su uid: el mapa le deja usar este token como si fuera suyo (Botonera, moverlo pagando No2).

@@ -380,7 +380,12 @@ el ítem. Distancia máxima de tiro certero = DES. Más allá puede fallar, se
 verifica con 1d20: hasta DES×2 → 7+; hasta DES×3 → 17+; más de DES×3 → 20.
 *(Hoy la ficha tiene el stat Rng.)*
 
-## Support ⏳
+## Support ✅ (nivel 1 auditado y nivel 2, P470, 2026-12-13)
+
+- **Nivel 2** (P470): Empower +4 · Blessing +2 (7 SP) · Heal 2d6+4 (3 SP) · Milagro 3d8+3 y dos estados (14 SP) · Shield 20 (3 SP) ·
+  Acelerador +3 No2 · Endurecimiento +4/+4 · Golpe de suerte la mejor +1 (y el nivel 1 cuesta 4 SP, 8 en turno ajeno) · Arma elemental +2d6
+  (3 SP al azar) · Smite 2d4 (2 SP) · Ojo de Kicillof 3 turnos · Transferir SP 2d6+2 · Adrenalina 3 turnos · Toque de carga 2 lugares ·
+  Cambio de guardia 3 SP · Marca del cazador +2 (4 SP).
 
 1. ✅ **Empower** — **SP:** 2 (⚡ Flash: el doble, 4, en turno ajeno). **No2:** 0. **Antes de la tirada** (dueño, 2026-10-22: «se aprieta y la
    siguiente tirada le suma el valor del empower… es sólo para la siguiente tirada después de activarlo»; antes se usaba después de ver la

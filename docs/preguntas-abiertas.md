@@ -4914,7 +4914,7 @@ comba, también con una propuesta de nivel 1). Propuesta de nivel 2:
   comba / Elegir otro), con la nota en la Mesa. Probado en el mapa.
 - ✅ Parry a distancia: sigue con la Evasión (la tirada de Agilidad, como dice el original); el dueño: «lo dejamos así».
 
-## P470 · Auditoría del Support, nivel 1 (2026-12-13) — ✅ decidido y programado; falta la propuesta del nivel 2
+## P470 · Auditoría y nivel 2 del Support (2026-12-13) — ✅ nivel 1 y nivel 2 decididos y programados
 
 Respuestas del dueño (2026-12-13: «1, queda como está. 2, idem 3, ok 4, 1d6+2 5, ok»):
 - Smite: queda como está (Marcado y Luz sanadora).
@@ -4923,3 +4923,14 @@ Respuestas del dueño (2026-12-13: «1, queda como está. 2, idem 3, ok 4, 1d6+2
 - Transferir SP: 1d6+2, 1 SP y 1 No2; se elige el aliado y la dirección (darle o sacarle); quien da no baja de 0 y quien recibe no pasa su máximo.
   Automática en el mapa (`support-transferir-sp`, vtt-hexgrid/js/45). Probada en el mapa.
 - Marca del cazador: automatizada como el Blessing (el estado Crítico frecuente, 2 turnos; 3 SP y 1 No2). Probada en el mapa.
+
+Nivel 2 (dueño, 2026-12-13; lo que no nombró quedó como se propuso). Se sube igual que las otras clases (`nv2` en comun/skills-clase.js):
+- Empower: +4 (2 SP). Blessing: +2 a todo, 7 SP. Heal: 2d6+4, 3 SP. Milagro: 3d8+3 y saca los dos estados malos más recientes, 14 SP.
+- Shield: escudo de 20, 3 SP (6 en turno ajeno). Acelerador: +3 No2. Endurecimiento: +4 Defensa y +4 Def. especial (Res. a crítico sigue +1).
+- Golpe de suerte: **el nivel 1 pasa a costar 4 SP (8 en turno ajeno)**; nivel 2, la mejor +1 (en las tiradas del contacto, del Bloqueo y en el daño;
+  sobre un duelo ya terminado, el +1 va a mano).
+- Arma elemental: +2d6 por golpe, 1 No2 + 3 SP al azar (4 eligiéndolo). Smite: 2d4 (4d4 contra no-muertos y demonios), 2 SP.
+- Ojo de Kicillof: 3 turnos. Transferir SP: 2d6+2. Adrenalina: 3 turnos. Toque de carga: sube 2 lugares. Cambio de guardia: 3 SP.
+  Marca del cazador: Crítico frecuente +2, 4 SP.
+- Mecánica nueva: `modsVal` en un efecto (y en la spec del estado) pone ese número en cada bono del estado; un `estadoDetalle` que empieza con «⬆»
+  reemplaza la descripción del estado (Combatiente.ajustarPreset).

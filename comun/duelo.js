@@ -1080,6 +1080,8 @@ const Duelo = (() => {
     if(s.provocaDe){ o.provocaDe = txtCorto(s.provocaDe, 80); o.provocaDeNombre = txtCorto(s.provocaDeNombre, 40); }   // 😤 Provocado por quién (Tirar la bronca, 2026-10-26)
     if(s.miedoDe){ o.miedoDe = txtCorto(s.miedoDe, 80); o.miedoDeNombre = txtCorto(s.miedoDeNombre, 40); }   // 😱 Miedo de quién (el aura espeluznante en el cuadro del duelo, 2026-11-10)
     if(s.golpeDado && typeof Combatiente !== 'undefined' && Combatiente.armaDadoNorm && Combatiente.armaDadoNorm(s.golpeDado)) o.golpeDado = Combatiente.armaDadoNorm(s.golpeDado);   // 🎲 el dado del Arma elemental (2026-12-05)
+    if(_num(s.modsVal) > 0) o.modsVal = Math.min(20, Math.round(_num(s.modsVal)));   // ⬆ nivel 2 del Support (P470): el número de cada bono
+    if(typeof s.detalle === 'string' && /^⬆/.test(s.detalle)) o.detalle = txtCorto(s.detalle, 200);
     if(s.item) o.item = txtCorto(s.item, 64);   // 🛡 la pieza puntual de una Armadura rota (el escudo que paró el disparo; tanda 3 de docs/auditoria-tiradas.md, 2026-11-10)
     return o;
   }
@@ -3211,6 +3213,8 @@ const Duelo = (() => {
   async function enyetarTirada(id, lado, modo, o){
     o = o || {};
     const mejor = modo === 'mejor', marca = mejor ? '🍀' : '🐈';
+    // ⬆ Golpe de suerte de nivel 2 (P470, 2026-12-13): a la que queda (la mejor) le suma `o.bono` (+1). En las tiradas del contacto y del Bloqueo, y en el daño.
+    const bono = mejor ? Math.max(0, Math.min(5, Math.round(_num(o.bono)))) : 0;
     const ref = col().doc(id);
     let res = null, anuncio = '', tiro = null;
     await fbDb.runTransaction(async tx => {
@@ -3294,7 +3298,8 @@ const Duelo = (() => {
         let fo = String(dn.formula || '');
         if(queda && tiro.nExtra) fo = fo.replace(`+${m.ataque.tiro.dado} (${suma(extraAntes)})`, `+${m.ataque.tiro.dado} (${suma(extraNuevo)})`);   // 🏹 el dado de más, con lo nuevo
         m.dano = {...dn, ...(queda ? {crudo: nueva, rolls: [...tiro.rolls, ...(dn.rolls || []).slice(nb)].slice(0, 20).map(_num), tiroBase: {...tb, total: base, rolls: rollsBase}} : {}),
-          formula: `${fo} ${marca}`.slice(0, 60)};
+          formula: `${fo} ${marca}${bono ? ` +${bono}` : ''}`.slice(0, 60)};
+        if(bono) m.dano.crudo = _num(m.dano.crudo) + bono;
         ahora = _num(m.dano.crudo);
         m.fase = 'dano'; m.estado = 'esperando';
       }else{
@@ -3302,7 +3307,8 @@ const Duelo = (() => {
         queda = mejor ? nueva > _num(t0.total) : nueva < _num(t0.total);
         const conBase = queda && tiro.formulaBase;   // (a mano con un número: si queda la nueva, quedan los dados de la estadística)
         m[campo] = {...t0, ...(queda ? {total: nueva, rolls: tiro.rolls} : {}), ...(conBase ? {mod: nueva - tiro.rolls.reduce((a, b) => a + b, 0)} : {}),
-          formula: `${conBase ? tiro.formulaBase : t0.formula || ''} ${marca}`.slice(0, 60)};
+          formula: `${conBase ? tiro.formulaBase : t0.formula || ''} ${marca}${bono ? ` +${bono}` : ''}`.slice(0, 60)};
+        if(bono) m[campo] = {...m[campo], total: _num(m[campo].total) + bono, mod: _num(m[campo].mod) + bono};
         ahora = _num(m[campo].total);
         reabrirPaso(m, campo);
         anuncio = avanzar(m) || '';

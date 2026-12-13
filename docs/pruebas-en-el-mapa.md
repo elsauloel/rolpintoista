@@ -4215,3 +4215,11 @@ Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en
 - [ ] **Shooter (P469), lo que falta ver**: la Vigilancia sin arma a distancia (avisa y no deja), Repetición con X mínimo 2, el aviso del
   Headshot contra un objeto o un Blindado, que al cancelar un disparo con Acelerado se devuelva el descuento, y Tensar en el disparo de la
   Vigilancia (con un arco que tense).
+
+## ⬆ Support: nivel 1 auditado y nivel 2 (P470, 2026-12-13) — en parte probado en «Prueba · General», con capturas
+- ✅ Transferir SP (nivel 1): elegir aliado → «Darle / Sacarle SP» → 1d6+2 (salió 8), los SP de los dos bien. ✅ Marca del cazador automática.
+- ✅ Nivel 2 probado: Blessing (7 SP, Bendecido +2), Marca del cazador (4 SP, Crítico frecuente +2), Endurecimiento (+4/+4), Shield (3 SP; 6 en
+  turno ajeno; escudo 20), Adrenalina (3 turnos).
+- ⏳ Falta ver: Golpe de suerte de nivel 2 (la mejor +1 dentro de un duelo; el nivel 1 ya cuesta 4/8), Empower +4 (botón 💪), Heal 2d6+4,
+  Milagro (dos estados y 3d8+3), Toque de carga (2 lugares, lo mueve la pantalla del GM), Arma elemental +2d6, Smite 2d4, Ojo 3 turnos,
+  Transferir SP 2d6+2, Acelerador +3 No2. Las pruebas automáticas ya cubren sus números.

@@ -33,6 +33,7 @@ const EstadosAplicar = (() => {
     if(Array.isArray(s.mods)) out.mods = s.mods.filter(m => m && m.stat).map(m => ({stat: String(m.stat), val: Number(m.val) || 0})).slice(0, 8);
     if(s.hp) out.hp = Math.round(Number(s.hp) || 0);
     if(s.vida) out.vida = Math.max(-99, Math.min(99, Math.round(Number(s.vida) || 0)));   // «Transfusión» (2026-10-13): la vida que da (−) o recibe (+); no `hp`, que una pantalla vieja tomaría como «por turno»
+    if(Number(s.modsVal) > 0) out.modsVal = Math.min(20, Math.round(Number(s.modsVal)));   // ⬆ nivel 2 del Support (P470): el número de cada bono
     if(s.sp) out.sp = Math.max(-99, Math.min(99, Math.round(Number(s.sp) || 0)));   // 🔋 «Transferir SP» (2026-12-13): los SP que da (−) o recibe (+)
     if(s.detalle) out.detalle = String(s.detalle).slice(0, 200);
     if(s.polaridad) out.polaridad = s.polaridad;
@@ -199,7 +200,8 @@ const EstadosAplicar = (() => {
     const turnos = stacks && p && p.esVeneno ? 0 : s.turnos !== undefined ? s.turnos : (p ? p.turnos : 0);
     // Con el nombre del stat que ve la mesa («Defensa», «Res.Esp», «Tipo 4»), no su id interno (2026-10-02).
     const etq = id => (typeof FichaCalculo !== 'undefined' && FichaCalculo.STAT_LABEL && FichaCalculo.STAT_LABEL[id]) || id;
-    const mods = (s.mods || (p && p.mods) || []).map(m => `${m.val > 0 ? '+' : '−'}${Math.abs(m.val)} ${etq(m.stat)}`);
+    const mv = Number(s.modsVal) > 0 ? Math.round(Number(s.modsVal)) : 0;   // ⬆ nivel 2 del Support (P470): cada bono con ese número
+    const mods = (s.mods || (p && p.mods) || []).map(m => { const v = mv ? Math.sign(Number(m.val) || 1) * mv : m.val; return `${v > 0 ? '+' : '−'}${Math.abs(v)} ${etq(m.stat)}`; });
     const escudo = s.escudoMagico !== undefined ? s.escudoMagico : (p ? p.escudoMagico : 0);
     const extra = [turnos ? `${turnos} turno${turnos === 1 ? '' : 's'}` : '', ...mods, s.hp ? `${s.hp > 0 ? '+' : '−'}${Math.abs(s.hp)} HP por turno` : '', escudo ? `🛡${escudo}` : ''].filter(Boolean);
     return s.nombre + (stacks ? ` ×${stacks}` : '') + (extra.length ? ` (${extra.join(', ')})` : '');

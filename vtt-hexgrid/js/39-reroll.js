@@ -7,7 +7,7 @@
    En combate, quien la tiene ve el botón fijo 🧚 (Flotantes.reroll); el Ejecutar de su Botonera abre lo mismo (js/11).
    Usa Duelo.enyetarTirada(id, lado, 'mejor') y publicarRepeticion (js/38: los dos juegos de dados ruedan y brilla el que queda).
    ========================================================= */
-const REROLL = {sp: 2, spAjeno: 4, no2: 0};
+const REROLL = {sp: 4, spAjeno: 8, no2: 0};   // (2026-12-13, dueño: «cuesta 4 en lv1, 8 con flash»; antes 2 y 4)
 const rerollCosto = `${REROLL.sp} SP (turno ajeno ${REROLL.spAjeno})${REROLL.no2 ? ` + ${REROLL.no2} No2` : ''}`;
 // ¿Tiene Golpe de suerte? (un personaje que todavía tenga la copia de Afortunado cuenta igual: `suerte`).
 function rerollToken(){
@@ -80,7 +80,7 @@ async function rerollUsar(yo, o){
   // ↩ Sobre el último duelo terminado (Enyetar C): pagado, queda listo para que la pantalla del GM deshaga lo que dejó el duelo y repita la tirada (js/138).
   if(o.deshacer){
     const listo = await Duelo.yetaMarcar(o.id, {listo: true}).catch(err => { console.error('Golpe de suerte: no se pudo avisar', err); return false; });
-    const texto = listo ? `${nomYo} le dio un Golpe de suerte a ${o.nombre} sobre el duelo que ya terminó: se deshace lo que dejó y ${o.nombre} repite su ${o.etq} y se queda con la mejor.`
+    const texto = listo ? `${nomYo} le dio un Golpe de suerte a ${o.nombre} sobre el duelo que ya terminó: se deshace lo que dejó y ${o.nombre} repite su ${o.etq} y se queda con la mejor.${num(r0.rerollBono) > 0 ? ` ✋ El +${fmt(num(r0.rerollBono))} del nivel 2, a mano.` : ''}`
       : `El duelo ya no esperaba el Golpe de suerte: ✋ que ${o.nombre} repita su ${o.etq} y se quede con la mejor, a mano.`;
     try{
       await fbDb.collection(fbRutaCampana('tiradas')).add({uid: fbUsuario.uid, jugador: fbMiembro.nombre, quien: nomYo, origen: `🧚 ${nomYo} usó Golpe de suerte (−${fmt(pago.sp)} SP${no2 ? ` · −${fmt(no2)} No2` : ''})`,
@@ -89,12 +89,13 @@ async function rerollUsar(yo, o){
     if(!listo) toast(texto);
     return true;
   }
-  const r = await Duelo.enyetarTirada(o.id, o.lado, 'mejor', o.campo ? {campo: o.campo, yeta: true, tipo: 'reroll'} : undefined);
+  const bono = Math.max(0, Math.round(num(r0.rerollBono)));   // ⬆ nivel 2: +1 a la que queda
+  const r = await Duelo.enyetarTirada(o.id, o.lado, 'mejor', {...(o.campo ? {campo: o.campo, yeta: true, tipo: 'reroll'} : {}), ...(bono ? {bono} : {})});
   let texto;
   if(!r) texto = `La tirada de ${o.nombre} ya no se puede cambiar (el duelo siguió): ✋ que la repita y se quede con la mejor, a mano.`;
   else{
     await publicarRepeticion(o.nombre, r, 'mejor', 'mapa');
-    texto = `${nomYo} le dio un Golpe de suerte a ${o.nombre}: repite su ${r.etq}, ${fmt(r.antes)} y ${fmt(r.nueva)} → queda ${fmt(r.ahora)}${r.contra !== null ? ` contra ${fmt(r.contra)}` : ''}. El duelo contra ${o.contra} se volvió a resolver.`;
+    texto = `${nomYo} le dio un Golpe de suerte a ${o.nombre}: repite su ${r.etq}, ${fmt(r.antes)} y ${fmt(r.nueva)} → queda ${fmt(r.ahora)}${bono ? ` (con el +${bono} del nivel 2)` : ''}${r.contra !== null ? ` contra ${fmt(r.contra)}` : ''}. El duelo contra ${o.contra} se volvió a resolver.`;
   }
   try{
     await fbDb.collection(fbRutaCampana('tiradas')).add({uid: fbUsuario.uid, jugador: fbMiembro.nombre, quien: nomYo, origen: `🧚 ${nomYo} usó Golpe de suerte (−${fmt(pago.sp)} SP${no2 ? ` · −${fmt(no2)} No2` : ''})`,

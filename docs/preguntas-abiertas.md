@@ -4935,7 +4935,7 @@ Nivel 2 (dueño, 2026-12-13; lo que no nombró quedó como se propuso). Se sube 
 - Mecánica nueva: `modsVal` en un efecto (y en la spec del estado) pone ese número en cada bono del estado; un `estadoDetalle` que empieza con «⬆»
   reemplaza la descripción del estado (Combatiente.ajustarPreset).
 
-## P471 · Auditoría del Debuffer, nivel 1 (2026-12-13) — ✅ decidida y programada (quedan dos detalles de la Anulación)
+## P471 · Auditoría del Debuffer, nivel 1 (2026-12-13) — ✅ decidida y programada
 
 Respuestas del dueño (2026-12-13):
 - Confusión: queda como está (con 1 decide el GM, con 2 pierde el turno, con 3 objetivo al azar, con 4 actúa normal).
@@ -4950,5 +4950,5 @@ Respuestas del dueño (2026-12-13):
 - Anulación: pasa a una flor de diámetro 3 dentro de tu Rango, 7 SP y 1 No2 (al Ojo de Kicillof no se lo puede elegir y las trampas mágicas
   están ocultas): todo lo de los rivales que toca se anula — sus trampas mágicas y portales, sus invocaciones (si el invocador no resiste),
   el Ojo, cada zona (una tirada por zona; antes se elegía una) y a cada rival un estado bueno mágico (`anulaTodas`).
-  - ❓ A cada rival de adentro, ¿le saca **uno** de sus estados buenos mágicos (el que elegís, como hoy) o **todos**?
-  - ❓ La Anulación de los creeps (y la varita) siguen a un solo blanco: ¿pasan también a la flor?
+  - ✅ (dueño, 2026-12-13) A cada rival de adentro le saca **un solo** estado bueno mágico (el que elegís), como ya hacía.
+  - ✅ (dueño, 2026-12-13) La Varita de la anulación sigue a un solo blanco. La Anulación de los creeps queda como está (un solo blanco) mientras no se diga otra cosa.

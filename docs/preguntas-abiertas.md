@@ -5001,4 +5001,6 @@ Respuestas del dueño (2026-12-14, segunda tanda), programadas:
   Nuevos: ☠ tóxico (envenena), 🌑 siniestro (Herida sombría, dueño: «mejor que deje herida siniestra»), ☀ luz (25 %, Encandilado: −2 a la PdG)
   y 🧪 ácido (Armadura rota).
 
-Abierto: el nivel 2 del Elemental.
+Tercera tanda (dueño, 2026-12-14), programada: los elementales reparten 28 puntos en nivel 1 (antes 24; los 4 de más, sobre todo a la
+Constitución); nivel 2, 3 más (Fuerza, Constitución y Agilidad +1) y su golpe de elemento suma 1d8 en vez de 1d6. Encandilar del de luz: 50 %.
+Golpe de tierra: Fuerza contra Evasión, 2 No2 y 3 SP del summoner. Raíz: Fuerza 7 y Destreza 9; Atrapar, 2 No2 y 2 SP del summoner.

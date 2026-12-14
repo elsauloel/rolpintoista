@@ -23,6 +23,10 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
    cuernos y astas, cola, aguijón, zarcillos y raíces, esporas y polen, escupitajo, telaraña, rugido y chillido, cuerpo entero) también clasifica las
    auditadas de bestia y planta que ya estaban. Las bestias del bestiario piden las habilidades por ese nombre. Lo propio de una sola bestia (el
    Zarpazo erguido del oso, que sienta en vez de empujar) queda en la bestia (`ajustar`), no en el pool.
+6. **Desde Montañas, la propuesta de cada bestia** (dueño, 2026-12-14: «vamos a hacer eso como método de ahora en más»): primero la idea
+   conceptual, sin tanto número (rol, vara, arma natural y pelaje en una línea), con **3 habilidades** (dos del pool, diciendo cuál es y con el
+   nombre sugerido, y una inventada o variante que tenga que ver con la bestia) y **2 pasivas** (una del pool y otra nueva o modificada para el
+   caso). El dueño elige **2 habilidades** y las pasivas que van; recién ahí se arma completa (atributos y números) y se programa.
 5. **Programarla** cuando la zona queda aprobada (como las líneas humanoides, en el pool esencial).
 
 ## 📏 Criterios de diseño (se van sumando a medida que se decide; valen para todas las bestias que siguen)

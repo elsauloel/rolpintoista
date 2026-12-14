@@ -4972,7 +4972,7 @@ Respuestas del dueño (2026-12-14):
 - Frenesí: solo a las invocaciones; el invocador no tiene el bono (`efectoSoloInvocaciones`). Costo igual (3 SP + 1 por invocación, 3 No2).
 - Transformación: queda como está (11 puntos, vida de la Constitución 9, 8 SP); se arregló el texto de las reglas, que decía 10 puntos.
 
-## P474 · Summoner, nivel 2 (2026-12-14) — 🟡 en parte decidida y programada
+## P474 · Summoner, nivel 2 (2026-12-14) — ✅ decidida y programada (falta probarla en el mapa)
 
 Respuestas del dueño a la propuesta (2026-12-14), ya programadas (`comun/skills-clase.js`, campo `nv2`):
 - **Invocación**: 7 SP (antes 5); nivel 2, 9 SP con 32 puntos de atributos y 9 de armamento natural (`formaPuntos`, `formaAtribTotal`;
@@ -5003,4 +5003,4 @@ Respuestas del dueño (2026-12-14, segunda tanda), programadas:
 
 Tercera tanda (dueño, 2026-12-14), programada: los elementales reparten 28 puntos en nivel 1 (antes 24; los 4 de más, sobre todo a la
 Constitución); nivel 2, 3 más (Fuerza, Constitución y Agilidad +1) y su golpe de elemento suma 1d8 en vez de 1d6. Encandilar del de luz: 50 %.
-Golpe de tierra: Fuerza contra Evasión, 2 No2 y 3 SP del summoner. Raíz: Fuerza 7 y Destreza 9; Atrapar, 2 No2 y 2 SP del summoner.
+Golpe de tierra: Fuerza contra Evasión, 2 No2 y 3 SP del summoner. Raíz: Fuerza 7 y Destreza 9; Atrapar, 2 No2 y 2 SP del summoner. Tierra nivel 2: el Golpe de tierra hace 3d10 (dueño: «1 dado más»). Reparto de los 28 y los 3 de nivel 2: aprobados.

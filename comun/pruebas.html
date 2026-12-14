@@ -132,7 +132,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261210gusano"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261212dren"></script>
-<script src="skills-clase.js?v=20261214su6"></script>
+<script src="skills-clase.js?v=20261214su7"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -3260,7 +3260,7 @@ prueba('🐾 Summoner nivel 2 (P474, 2026-12-14): costos, Wallnut 16, Enredadera
   const el = B('invocar-elemental').variantes;
   igual([el.map(v => v.clave).join(), el.every(v => !(v.invocaPlantilla.estados[0].mods || []).length), el.find(v => v.clave === 'luz').invocaPlantilla.estados[1].golpe.efectos[1].nombre, el.map(v => { const p = v.invocaPlantilla; return p.fue + p.con + p.des + p.agl; }).every(x => x === 28),
     el.find(v => v.clave === 'luz').invocaPlantilla.estados[1].golpe.efectos[1].caras, (fe => [fe.fue + fe.con + fe.des + fe.agl, fe.estados[1].golpe.efectos[0].dado])(N('invocar-elemental').variantes.find(v => v.clave === 'fuego').invocaPlantilla),
-    !!estadosPresetFicha().find(e => e.nombre === 'Encandilado')], ['rayo,hielo,fuego,tierra,toxico,siniestro,luz,acido', true, 'Encandilado', true, 2, [31, '1d8'], true]);
+    !!estadosPresetFicha().find(e => e.nombre === 'Encandilado'), N('invocar-elemental').variantes.find(v => v.clave === 'tierra').invocaPlantilla.habilidades[0].duelo.danoFormula], ['rayo,hielo,fuego,tierra,toxico,siniestro,luz,acido', true, 'Encandilado', true, 2, [31, '1d8'], true, '3d10']);
   const rz = B('raiz-tentacular'), rz2 = N('raiz-tentacular');
   const invR = {...structuredClone(rz.invocaPlantilla), equipo: rz.invocaPlantilla.equipo.map(x => ({...x, id: 'a'}))};
   igual([!!rz.variantes, rz.invocaPlantilla.estados.find(e => e.acecho).acecho, InvCalculo.alcance(invR), rz2.invocaPlantilla.equipo[0].peso, rz2.invocaPlantilla.habilidades[0].duelo.efectos[0].turnos, N('creep-al-azar').invocaCreep],

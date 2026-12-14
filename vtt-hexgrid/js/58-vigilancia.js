@@ -9,7 +9,7 @@ const VIGILANCIA_PDG = 2;   // el disparo sale con +2 PdG (dueño, 2026-10-21: �
 function vigilantesDe(t){
   const rivales = new Set(rivalesDe(t));
   return [...tokens.entries()].filter(([rid, r]) => rivales.has(r) && !r.bajoTierra && !etereoDe(r) && !tokenFueraDeCombate(rid))   // (con el id: con el token nunca daba caído, 2026-10-26)
-    .map(([rid, r]) => { const e = (((vinculo(r) || {}).resumen || {}).estados || []).find(x => x && num(x.vigilancia) > 0); return e ? {rid, r, alcance: num(e.vigilancia)} : null; })
+    .map(([rid, r]) => { const e = (((vinculo(r) || {}).resumen || {}).estados || []).find(x => x && num(x.vigilancia) > 0); return e ? {rid, r, alcance: num(e.vigilancia), ...(e.acecho ? {acecho: true} : {})} : null; })
     .filter(Boolean);
 }
 // ¿Lo tiene en la mira en esa casilla? Dentro del alcance y con la línea libre (Sólidos y paredes).

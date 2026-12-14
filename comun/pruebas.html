@@ -60,7 +60,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-duelo.js?v=flash1211b"></script>
 <script src="ficha-calculo.js?v=20261212dren"></script>
 <script src="ficha-combate.js?v=20261213sh1"></script>
-<script src="estados-presets.js?v=20261213db1"></script>
+<script src="estados-presets.js?v=20261214su4"></script>
 <script src="estados-aplicar.js?v=20261213sp3"></script>
 <script src="estado-corto.js?v=20261201h"></script>
 <script src="recibidos.js?v=20261209seq"></script>
@@ -78,16 +78,16 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-habilidades.js?v=20261212mg1"></script>
 <script src="ficha-guardado.js?v=20261212nv2"></script>
 <script src="ficha-botonera.js"></script>
-<script src="ficha-resumen.js?v=20261214su3"></script>
+<script src="ficha-resumen.js?v=20261214su4"></script>
 <script src="ficha-sesion.js"></script>
-<script src="inv-calculo.js?v=20261214su3"></script>
+<script src="inv-calculo.js?v=20261214su4"></script>
 <script src="inv-botonera.js?v=20261206sum3"></script>
 <script src="inv-acciones.js"></script>
 <script src="inv-duelo.js?v=20261209buenos"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
 <script src="transformacion.js?v=20261214su3"></script>
-<script src="ficha-acciones.js?v=20261214su3"></script>
+<script src="ficha-acciones.js?v=20261214su4"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261212tq2"></script>
 <script src="estado-preguntas.js"></script>
@@ -132,7 +132,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261210gusano"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261212dren"></script>
-<script src="skills-clase.js?v=20261214su3"></script>
+<script src="skills-clase.js?v=20261214su4"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -3252,10 +3252,18 @@ prueba('🐾 Summoner nivel 2 (P474, 2026-12-14): costos, Wallnut 16, Enredadera
   const B = id => copia('summoner-' + id), N = id => FichaGuardado.habEnNivel(B(id), 2, 1);
   igual([['invocar-creep', 'nube-mosquitos', 'raiz-tentacular', 'frenesi'].map(id => [B(id).costo, N(id).costo]),
     N('wallnut').invocaPlantilla.con, N('enredadera').duelo.zonaLargo, N('duende-aguatero').invocaPlantilla.agl, [N('flor-deku').invocaPlantilla.des, N('flor-deku').invocaPlantilla.con],
-    N('nube-mosquitos').invocaPlantilla.picaBono, N('raiz-tentacular').variantes.map(v => v.duelo.danoFormula || v.duelo.efectos[0].turnos), N('frenesi').efectoMods.every(m => m.val === 4),
+    N('nube-mosquitos').invocaPlantilla.picaBono, [N('raiz-tentacular').invocaPlantilla.equipo[0].peso, N('raiz-tentacular').invocaPlantilla.habilidades[0].duelo.efectos[0].turnos], N('frenesi').efectoMods.every(m => m.val === 4),
     [N('invocar-creep').formaPuntos, N('invocar-creep').formaAtribTotal, N('transformacion').formaPuntos, N('transformacion').formaAtribTotal],
     [/\(vos no\)|Bendecido/.test(B('frenesi').detalle), /su vida es la que da/.test(B('invocar-creep').detalle), /Humanos\+/.test(B('creep-al-azar').detalle), /Res\. especial/.test(B('invocar-elemental').detalle), /Efecto especial contra/.test(B('wallnut').detalle)]],
-    [[['7', '9'], ['5', '7'], ['4', '5'], ['3', '4']], 16, 7, 18, [16, 5], 3, ['4d4', 3], true, [9, 32, 13, 40], [false, false, true, true, true]]);
+    [[['7', '9'], ['5', '7'], ['4', '5'], ['3', '4']], 16, 7, 18, [16, 5], 3, [4, 3], true, [9, 32, 13, 40], [false, false, true, true, true]]);
+  // 🌀 los ocho elementales, con la vida de su Constitución; 🌱 la Raíz, invocación que llega a 2 y está al acecho; ⬆ el Creep al azar, 3 puntos
+  const el = B('invocar-elemental').variantes;
+  igual([el.map(v => v.clave).join(), el.every(v => !(v.invocaPlantilla.estados[0].mods || []).length), el.find(v => v.clave === 'luz').invocaPlantilla.estados[1].golpe.efectos[1].nombre,
+    !!estadosPresetFicha().find(e => e.nombre === 'Encandilado')], ['rayo,hielo,fuego,tierra,toxico,siniestro,luz,acido', true, 'Encandilado', true]);
+  const rz = B('raiz-tentacular'), rz2 = N('raiz-tentacular');
+  const invR = {...structuredClone(rz.invocaPlantilla), equipo: rz.invocaPlantilla.equipo.map(x => ({...x, id: 'a'}))};
+  igual([!!rz.variantes, rz.invocaPlantilla.estados.find(e => e.acecho).acecho, InvCalculo.alcance(invR), rz2.invocaPlantilla.equipo[0].peso, rz2.invocaPlantilla.habilidades[0].duelo.efectos[0].turnos, N('creep-al-azar').invocaCreep],
+    [false, 2, 2, 4, 3, {nivel: 1, azar: true, masPuntos: 3}]);
   // 🩸 la Nube: la zona drena la mitad a quien la invocó, y el +3 a su tirada (vtt-hexgrid/js/112, js/152)
   // 🐾 subir la Wallnut a nivel 2: su tarjeta toma la Constitución 16 (vida 80)
   const S0 = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
@@ -5234,7 +5242,7 @@ prueba('🎲 Creep al azar (Summoner, 2026-12-07): sale uno de nivel 1 de la bol
 });
 prueba('🌀 Invocar Elemental (Summoner, 2026-12-07): elegís el elemento, su tarjeta (vida, No2, Defensa, sus puños y el arma de su elemento), 3 turnos, 1 No2 por turno sin SP de mantenimiento, y publica su explosión', async () => {
   const hab = CLASES_SKILLS.find(k => k.id === 'summoner').habilidades.find(h => h.id === 'summoner-invocar-elemental');
-  igual([hab.costo, hab.nitrosCosto, hab.variantes.map(v => v.clave)], ['8', 1, ['rayo', 'hielo', 'fuego', 'tierra']]);
+  igual([hab.costo, hab.nitrosCosto, hab.variantes.map(v => v.clave)], ['8', 1, ['rayo', 'hielo', 'fuego', 'tierra', 'toxico', 'siniestro', 'luz', 'acido']]);
   const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
   S.nitros = 10; S.spGastado = 0; S.efectos = []; S.invocaciones = [];
   S.habilidades = [{...structuredClone(hab), id: 'he'}];
@@ -5245,10 +5253,10 @@ prueba('🌀 Invocar Elemental (Summoner, 2026-12-07): elegís el elemento, su t
     elegir: async (t, o) => { preguntas.push(o.opciones.map(x => x.valor)); return elige; }};
   await FichaAcciones.ejecutarHabilidad(S, 'he', undefined, false, ui);
   const inv = S.invocaciones[0];
-  igual(preguntas, [['rayo', 'hielo', 'fuego', 'tierra']]);
+  igual(preguntas, [['rayo', 'hielo', 'fuego', 'tierra', 'toxico', 'siniestro', 'luz', 'acido']]);
   igual([S.nitros, S.spGastado > 0, inv.nombre, inv.activa, inv.deVariante, inv.no2Invocador, num(inv.mantenerSp), inv.espInvocador, inv.cooldownActual],
     [9, true, 'Elemental de fuego', true, 'fuego', 1, 0, true, 4]);
-  igual([inv.fue, inv.con, inv.des, inv.agl, inv.hpMax, inv.hp, InvCalculo.nitrosMax(inv), InvCalculo.defensaEfectiva(inv)], [6, 5, 8, 5, 50, 50, 9, 3]);
+  igual([inv.fue, inv.con, inv.des, inv.agl, inv.hpMax, inv.hp, InvCalculo.nitrosMax(inv), InvCalculo.defensaEfectiva(inv)], [6, 5, 8, 5, 25, 25, 5, 3]);   // (la vida, de su Constitución; los No2, de su Agilidad: P474)
   igual([Combatiente.armaEnMano(inv).nombre, inv.estados.map(e => e.nombre)], ['Puño de fuego', ['Elemental', 'Arma ígnea']]);
   igual(avisos, [['invocacion-habilidad', 'Elemental de fuego', 3]]);
   cierto(!toasts.some(t => /todavía no tiene armada/.test(t)));
@@ -15669,16 +15677,18 @@ grupo('🧑 La clase del personaje: principal de la lista, desbloqueadas a 2 de 
     igual([p.costo, d.nitros, p.hDuelo.efectos[0].cura, p.hDuelo.alcance], [4, 11, 4, 2]);
     igual(Combatiente.habEjecucion(h, h.duelo, {stat: () => 0, X: 7}).efectos[0].cura, 7);
   });
-  prueba('🌱 la Raíz Tentacular: elegís Ataque (2d4, crítico 4) o Atrapar (Inmovilizado con raíz) (2026-12-06)', () => {
-    const cl = CLASES_SKILLS.find(c => c.id === 'summoner').habilidades;
-    const r = cl.find(h => h.id === 'summoner-raiz-tentacular');
-    igual([r.variantesElegir, r.variantes.length, r.costo, r.nitrosCosto], [true, 2, '4', 1]);
-    const [at, ap] = r.variantes;
-    igual([at.duelo.critTipo, at.duelo.anim, at.duelo.danoFormula, at.duelo.contra[0]], [4, 'raiz', '2d4', 'eva']);
-    const s = ap.duelo.efectos[0].soltar;
-    igual([ap.duelo.efectos[0].nombre, s.visual, s.stat, s.alEmpezar], ['Inmovilizado', 'raiz', 'fue', true]);
+  prueba('🌱 la Raíz Tentacular: una invocación que no se mueve, golpea y atrapa a 2 casillas y está al acecho (P474, dueño 2026-12-14)', () => {
+    const r = CLASES_SKILLS.find(c => c.id === 'summoner').habilidades.find(h => h.id === 'summoner-raiz-tentacular');
+    const pl = r.invocaPlantilla, at = pl.habilidades[0], s = at.duelo.efectos[0].soltar;
+    igual([r.costo, r.nitrosCosto, pl.fue + pl.con + pl.des + pl.agl, pl.equipo[0].tipoDado, pl.equipo[0].peso, at.duelo.alcanceN, at.duelo.tira, at.duelo.contra[0]], ['4', 1, 28, 4, 2, 2, 'dmgesp', 'fue']);
+    igual([at.duelo.efectos[0].nombre, s.visual, s.stat, s.alEmpezar, Combatiente.planta(pl.estados)], ['Inmovilizado', 'raiz', 'fue', true, true]);
     igual(Combatiente.atrapaDe({nombre: 'Inmovilizado', soltar: {visual: 'raiz'}}), 'raiz');
-    igual(Combatiente.habEjecucion(at, at.duelo, {stat: () => 0}).anim, 'raiz');
+    // el resumen publica el acecho (el mapa lo toma como una vigilancia que ataca de oportunidad: js/58, js/17)
+    const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S; S.invocaciones = [];
+    const h = structuredClone(r); S.habilidades = [h];
+    const inv = InvCalculo.plantillaDeHab(S, h); inv.activa = true;
+    const e = FichaResumen.resumen(S).invocaciones[0].estados.find(x => x.acecho);
+    igual([e && e.vigilancia, inv.hpMax, InvCalculo.nitrosMax(inv), InvCalculo.alcance(inv)], [2, 35, 5, 2]);
   });
   prueba('🌿 la Enredadera: 5 casillas pegadas, duelo Especial contra Fuerza, Inmovilizado con soltar, 2 No2 por paso solo a rivales (2026-12-06)', () => {
     const r = CLASES_SKILLS.find(c => c.id === 'summoner').habilidades.find(h => h.id === 'summoner-enredadera');

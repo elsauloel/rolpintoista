@@ -78,7 +78,7 @@ function oportunidadCorte(t, id, ruta){
   if(!ids.length && !vig.length) return null;
   for(let i = 1; i < ruta.length; i++){
     const antes = ruta[i - 1], despues = ruta[i];
-    for(const o of vig) if(vigilanciaLoVe(o, despues)) return {indice: i, rivalId: o.rid, vigilancia: true};   // se mueve en la mira: se frena ahí
+    for(const o of vig) if(vigilanciaLoVe(o, despues)) return {indice: i, rivalId: o.rid, vigilancia: true, ...(o.acecho ? {acecho: true} : {})};   // (🌱 Al acecho: un ataque de oportunidad)   // se mueve en la mira: se frena ahí
     for(const o of ids){
       const c = {col: o.r.col, fila: o.r.fila};
       // 🕊 Vuela (2026-10-16, dueño): el que cruza por encima de un rival, antes de pasar le da su oportunidad (se frena al lado).
@@ -137,21 +137,24 @@ const oporSoyDecisor = d => !!(d && d.datos) && (d.datos.decide === 'gm' ? soyGM
 
 // En la pantalla de quien se aleja, al llegar al casillero donde se frenó.
 async function oportunidadResolver(){
-  const p = oportunidadPendiente;
+  let p = oportunidadPendiente;
   oportunidadPendiente = null;
   if(!p) return;
   const t = tokens.get(p.tokenId), r = tokens.get(p.rivalId);
   if(!t || !r) return;
-  if(p.vigilancia) oportunidadUsadas.add(vigClave(p.tokenId, p.rivalId));   // 👁 la vigilancia: una vez por camino (si lo deja pasar, no vuelve a frenarlo en este turno)
+  /* 🌱 Al acecho (la Raíz Tentacular, P474, dueño 2026-12-14: «si alguien pasa dentro de esa área, tiene un ataque de oportunidad»): se frena como en la
+     vigilancia (una vez por turno a cada uno) y sigue como un ataque de oportunidad común, con su arma, sin que se le vaya nada. */
+  if(p.vigilancia && p.acecho){ oportunidadUsadas.add(vigClave(p.tokenId, p.rivalId)); p = {...p, vigilancia: false}; }
+  else if(p.vigilancia) oportunidadUsadas.add(vigClave(p.tokenId, p.rivalId));   // 👁 la vigilancia: una vez por camino (si lo deja pasar, no vuelve a frenarlo en este turno)
   else oporMarcar(p.tokenId, p.rivalId);
-  if(!p.vigilancia && await oporRetirada(t, r, p)) return;   // Retirada limpia: se fue sin darle la oportunidad
+  if(!p.vigilancia && !p.acecho && await oporRetirada(t, r, p)) return;   // Retirada limpia: se fue sin darle la oportunidad
   const decide = oporDecide(r);
   oporEspera = {...p, momentoId: null, resultado: null};
   const e = oporEspera;
-  oporMesa(p.vigilancia ? `👁 ${nombreDe(t)} se mueve en la mira de ${nombreDe(r)}, que está en vigilancia` : `${nombreDe(t)} ${p.cruza ? 'pasa por encima de' : 'se alejó de'} ${nombreDe(r)}: posible ataque de oportunidad`, 'alerta-roja');
+  oporMesa(p.vigilancia ? `👁 ${nombreDe(t)} se mueve en la mira de ${nombreDe(r)}, que está en vigilancia` : `${nombreDe(t)} ${p.acecho ? 'pasa al alcance de' : p.cruza ? 'pasa por encima de' : 'se alejó de'} ${nombreDe(r)}: posible ataque de oportunidad`, 'alerta-roja');
   renderOporEspera();
-  e.momentoId = await momentoAbrir({tipo: 'oportunidad', icono: p.vigilancia ? '👁' : '⚔', titulo: p.vigilancia ? `${nombreDe(t)} se mueve en la mira de ${nombreDe(r)}…` : `${nombreDe(t)} ${p.cruza ? 'pasa por encima de' : 'se aleja de'} ${nombreDe(r)}…`, estado: 'esperando', resuelve: decide,
-    datos: {centro: true, moverId: p.tokenId, rivalId: p.rivalId, decide, ...(p.cruza ? {cruza: true} : {}), ...(p.vigilancia ? {vigilancia: true} : {})}});   // 🕊 cruza: el que vuela pasa por encima
+  e.momentoId = await momentoAbrir({tipo: 'oportunidad', icono: p.vigilancia ? '👁' : '⚔', titulo: p.vigilancia ? `${nombreDe(t)} se mueve en la mira de ${nombreDe(r)}…` : `${nombreDe(t)} ${p.acecho ? 'pasa al alcance de' : p.cruza ? 'pasa por encima de' : 'se aleja de'} ${nombreDe(r)}…`, estado: 'esperando', resuelve: decide,
+    datos: {centro: true, moverId: p.tokenId, rivalId: p.rivalId, decide, ...(p.cruza ? {cruza: true} : {}), ...(p.acecho ? {acecho: true} : {}), ...(p.vigilancia ? {vigilancia: true} : {})}});   // 🕊 cruza: el que vuela pasa por encima
   if(!e.momentoId && oporEspera === e){ oporEspera = null; renderOporEspera(); oporContinuar(e); }   // sin reglas publicadas: sigue como antes
 }
 /* 💍 P266 (dueño, 2026-11-23: «el aviso del anillo sale primero»): quien se frena en el primer paso (se aleja de un rival pegado) con Puntería
@@ -212,7 +215,7 @@ function renderOporEspera(){
       botones: [{texto: 'Entendido', id: 'opor-espera-ok', alClic: () => { oporEspera = null; renderOporEspera(); }}]});
     return;
   }
-  AvisoCombate.cartel('opor-espera', {icono: oporEspera.vigilancia ? '👁' : '⚔', titulo: oporEspera.vigilancia ? `Te movés en la mira de ${nomR}` : `${oporEspera.cruza ? 'Pasás por encima de' : 'Te alejás de'} ${nomR}`, texto: oporEspera.vigilancia ? 'Está en vigilancia: esperando a ver si te dispara…' : 'Esperando a ver si aprovecha el ataque de oportunidad…',
+  AvisoCombate.cartel('opor-espera', {icono: oporEspera.vigilancia ? '👁' : '⚔', titulo: oporEspera.vigilancia ? `Te movés en la mira de ${nomR}` : `${oporEspera.acecho ? 'Pasás al alcance de' : oporEspera.cruza ? 'Pasás por encima de' : 'Te alejás de'} ${nomR}`, texto: oporEspera.vigilancia ? 'Está en vigilancia: esperando a ver si te dispara…' : 'Esperando a ver si aprovecha el ataque de oportunidad…',
     botones: [{texto: 'Seguir sin esperar', sec: true, id: 'opor-espera-seguir', titulo: 'Si nadie contesta: seguís tu camino como lo marcaste', alClic: () => {
       const e = oporEspera; oporEspera = null; renderOporEspera();
       if(e.momentoId) momentoActualizar(e.momentoId, {estado: 'no', resultado: '…nadie contestó: sigue su camino.'});
@@ -300,7 +303,7 @@ function renderOporDecision(){
   }else{
     AvisoCombate.cartel('opor-decision', dt.vigilancia ? {icono: '👁', titulo: `${nomM} se mueve en la mira de ${nomR}`, texto: `${nomR} está en vigilancia. ¿Dispara? (después del disparo se le va la vigilancia; con el nivel 2, después del segundo, a otro rival)`,
       botones: [{texto: 'Sí, disparar', alClic: () => oporResponder(true)}, {texto: 'Dejarlo pasar', sec: true, alClic: () => oporResponder(false)}]}
-    : {icono: '⚔', titulo: `${nomM} ${dt.cruza ? 'pasa por encima de' : 'se aleja de'} ${nomR}`, texto: dt.secreto ? `¿Ataque de oportunidad? (${nomM} no ve a ${nomR}: si lo dejás pasar, no se entera de nada)` : '¿Ataque de oportunidad?',
+    : {icono: '⚔', titulo: `${nomM} ${dt.acecho ? 'pasa al alcance de' : dt.cruza ? 'pasa por encima de' : 'se aleja de'} ${nomR}`, texto: dt.secreto ? `¿Ataque de oportunidad? (${nomM} no ve a ${nomR}: si lo dejás pasar, no se entera de nada)` : '¿Ataque de oportunidad?',
       botones: [{texto: 'Sí, atacar', alClic: () => oporResponder(true)}, {texto: 'No, dejarlo pasar', sec: true, alClic: () => oporResponder(false)}]});
   }
 }

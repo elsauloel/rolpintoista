@@ -682,7 +682,7 @@ function rutaSoltada(a, t){
     // casillero al lado de ese rival y espera la decisión; el resto del camino queda guardado.
     const opor = typeof sueltoNoAtacable === 'function' && sueltoNoAtacable(t) ? null : oportunidadCorte(t, a.id, a.ruta);   // 📦 un objeto sin vida no da oportunidad (2026-11-25)
     if(opor && (indice < 0 || opor.indice < indice)){
-      oportunidadPendiente = {tokenId: a.id, rivalId: opor.rivalId, resto: a.ruta.slice(opor.indice), ...(opor.cruza ? {cruza: true} : {}), ...(opor.vigilancia ? {vigilancia: true} : {})};
+      oportunidadPendiente = {tokenId: a.id, rivalId: opor.rivalId, resto: a.ruta.slice(opor.indice), ...(opor.cruza ? {cruza: true} : {}), ...(opor.vigilancia ? {vigilancia: true} : {}), ...(opor.acecho ? {acecho: true} : {})};
       { const dop = typeof dodgeOporDe === 'function' ? dodgeOporDe(a.id) : null; if(dop && !dop.todos) dodgeFrenado.add(a.id); }   // 🏃 un dodge roll frenado: no se revisa si salió hasta que siga (js/13)   // 🕊 cruza: pasa por encima (js/17)   // 👁 en la mira de quien vigila (js/58)
       a.ruta = a.ruta.slice(0, opor.indice + 1);
       const fc = a.ruta[a.ruta.length - 1], pc = hexCentro(fc.col, fc.fila);

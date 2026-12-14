@@ -336,6 +336,7 @@ const FichaResumen = (() => {
           ...(num(e.absorbePct) > 0 ? {absorbePct: num(e.absorbePct), absorbeMax: num(e.absorbeMax), absorbido: num(e.absorbido)} : {}),   // Armadura arcana (la vista previa del mapa)
           ...(e.expuesto ? {expuesto: true} : {}),   // Expuesto (Degollar): el mapa no le ofrece oportunidad ni dodge roll
           ...(e.debilElem ? {debilElem: String(e.debilElem).slice(0, 20)} : {}),   // 🔥 débil a un elemento, ×2 (la Nube de mosquitos al fuego, 2026-12-07)
+          ...(Number(e.acecho) > 0 ? {vigilancia: Math.round(Number(e.acecho)), acecho: true} : {}),   // 🌱 Al acecho (la Raíz Tentacular, P474): ataca de oportunidad a quien se mueve a su alcance (el mapa, js/58)
           ...(e.nombre === Combatiente.APUNTANDO ? {stacks: Math.max(1, num(e.stacks) || 1)} : {}),   // Apuntar (Shooter): cuánto apunta
           ...(e.protege ? {protege: String(e.protege).slice(0, 80), protegeNombre: String(e.protegeNombre || '').slice(0, 40)} : {}),
           ...(e.marca ? {marca: String(e.marca).slice(0, 80), marcaNombre: String(e.marcaNombre || '').slice(0, 40)} : {}),   // Marcar (Shooter): a quién marcó   // Miti-Miti (Tanque): el mapa reparte el daño del protegido

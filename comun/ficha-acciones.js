@@ -842,7 +842,11 @@ const FichaAcciones = (() => {
     if(it.invocaCreep){
       let c = vSel;
       if(!c){ c = await elegirCreepBolsa(it, ui); if(!c) return; }
-      it = {...it, _creep: c};
+      // ⬆ Nivel 2 (P474, dueño 2026-12-14: «en principio los elige el jugador»): el creep de nivel 1 con `masPuntos` de atributos de más, repartidos acá.
+      const mas = Math.round(num(it.invocaCreep.masPuntos));
+      let extra = it._extra || null;
+      if(mas > 0 && !extra){ extra = await repartirPuntosCreep(c, mas, it, ui); if(!extra) return; }
+      it = {...it, _creep: c, ...(extra ? {_extra: extra} : {})};
       vSel = c;
     }
     /* 🌱 Variantes a elegir, sin azar (2026-12-06, la Raíz Tentacular: «el summoner elige cada vez» Ataque o Atrapar): `variantesElegir` + `variantes`
@@ -1888,13 +1892,34 @@ const FichaAcciones = (() => {
       ...(d.tipoCriatura ? {tipoCriatura: d.tipoCriatura} : {}), no2Invocador: 1, mantenerSp: 1, deCreep: c.poolId,
       notas: `Del Summoner (Invocar Creep): ${nombre}, de la bolsa de creeps. Usa el Especial de quien lo invocó.`};
   }
-  // La tarjeta (la original) de ese creep en la ficha; si no está, la crea dormida (InvCalculo.plantillaDeHab).
+  // ⬆ Los puntos de más del Creep al azar de nivel 2: uno por uno, a Fuerza, Constitución, Destreza o Agilidad. → {fue, con, des, agl} | null (canceló).
+  const ATRIB_CREEP = [['fue', 'Fuerza'], ['con', 'Constitución'], ['des', 'Destreza'], ['agl', 'Agilidad']];
+  async function repartirPuntosCreep(c, mas, h, ui){
+    const elegir = ui.elegir || ((t, o) => Confirmar.elegir(t, o));
+    const d = (c && c.datos) || {}, ex = {fue: 0, con: 0, des: 0, agl: 0};
+    for(let i = 0; i < mas; i++){
+      const k = await elegir(`${nombreCreepBolsa(c)} es de nivel 2: ¿a qué atributo va el punto ${i + 1} de ${mas}?`, {titulo: h.nombre, icono: '⬆', no: 'Cancelar',
+        opciones: ATRIB_CREEP.map(([id, txt]) => ({valor: id, texto: `${txt} ${num(d[id]) + ex[id]} → ${num(d[id]) + ex[id] + 1}`}))});
+      if(!k || !(k in ex)) return null;
+      ex[k]++;
+    }
+    return ex;
+  }
+  // La tarjeta (la original) de ese creep en la ficha; si no está, la crea dormida (InvCalculo.plantillaDeHab). Con `_extra` (nivel 2), sus atributos
+  // son los del creep más lo repartido esta vez.
   function tarjetaDeCreep(S, h){
     const lista = S.invocaciones = Array.isArray(S.invocaciones) ? S.invocaciones : [];
     const clase = h.habClaseId || h.id;
     const ya = lista.find(i => i && !i.copiaDe && i.deCreep === h._creep.poolId && i.deHabClase === clase);
-    if(ya) return ya;
-    return InvCalculo.plantillaDeHab(S, {id: h.id, habClaseId: clase, nombre: nombreCreepBolsa(h._creep), invocaPlantilla: plantillaDeCreep(h._creep)});
+    const pl = plantillaDeCreep(h._creep), ex = h._extra || {};
+    ATRIB_CREEP.forEach(([k]) => { pl[k] = num(pl[k]) + num(ex[k]); });
+    if(ya){
+      if(ya.activa) return ya;   // (ya en juego: sale como copia, con lo suyo)
+      ATRIB_CREEP.forEach(([k]) => { ya[k] = pl[k]; });
+      InvCalculo.actualizarHpMaxPorCon(ya); ya.hp = num(ya.hpMax);
+      return ya;
+    }
+    return InvCalculo.plantillaDeHab(S, {id: h.id, habClaseId: clase, nombre: nombreCreepBolsa(h._creep), invocaPlantilla: pl});
   }
   /* 🌀 Una tarjeta por variante elegida (Invocar Elemental, dueño 2026-12-07): la de ese elemento (`deVariante`), creada de su `invocaPlantilla` la
      primera vez; si ya está en juego, la próxima sale como copia, igual que las otras. */

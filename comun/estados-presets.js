@@ -215,6 +215,9 @@ const ESTADOS_PRESET = [
   {nombre:'Herida sombría', polaridad:'debuff', turnos:1, turnosCompletos:true, sinCura:true, mods:[],
     detalle:'Una herida de sombra que no cierra: no se cura con nada (pociones, habilidades, Regeneración, lo que cura cada turno) hasta el final de su próximo turno. La deja el daño siniestro. ⚙ Automatizado.'},
   // 🥶 Escalofrío (2026-11-03, dueño: la rápida siniestra del Debuffer): −2 a su PdG hasta el final de su próximo turno.
+  // ☀ Encandilado (P474, 2026-12-14: el golpe del Elemental de luz, «puede encandilar al rival»): −2 a su Probabilidad de Golpe, la común y la especial.
+  {nombre:'Encandilado', polaridad:'debuff', turnos:1, turnosCompletos:true, mods:[{stat:'pdg', val:-2}, {stat:'pdgmg', val:-2}],
+    detalle:'La luz lo encandiló: −2 a su Probabilidad de Golpe (y a la especial) hasta el final de su próximo turno. ⚙ Automatizado.'},
   {nombre:'Escalofrío', polaridad:'debuff', turnos:1, turnosCompletos:true, mods:[{stat:'pdg', val:-2}],
     detalle:'Un frío de sombra que le mete miedo en el cuerpo: −2 a su Probabilidad de Golpe hasta el final de su próximo turno. ⚙ Automatizado.'},
   // 🧠 Mente abierta (2026-11-03, dueño: la Punzada mental del Debuffer): −2 a la Res.Mt hasta el final de su próximo turno.

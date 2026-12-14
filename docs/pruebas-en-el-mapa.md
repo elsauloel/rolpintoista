@@ -4247,3 +4247,6 @@ Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en
 - La Transformación con los atributos repartidos (por ejemplo F 12 · C 9 · D 9 · A 6) y su vida máxima.
 - La Invocación de nivel 2: pide repartir los 4 puntos de más antes de invocarla.
 - Subir la Wallnut a nivel 2: su tarjeta pasa a Constitución 16 (vida 80).
+- La Raíz Tentacular nueva: invocarla, su golpe a 2 casillas, Atrapar, y el ataque de oportunidad a quien se mueve cerca.
+- Los elementales nuevos (tóxico, siniestro, luz, ácido): su golpe y su explosión.
+- El Creep al azar de nivel 2: repartir los 3 puntos.

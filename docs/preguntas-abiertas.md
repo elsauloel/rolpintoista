@@ -4990,7 +4990,15 @@ Respuestas del dueño a la propuesta (2026-12-14), ya programadas (`comun/skills
 - **Transformación**: los 36 puntos (9 cada uno) se reparten entre Fuerza, Constitución, Destreza y Agilidad (dueño: «que los 9 en cada uno de
   los otros stats se puedan distribuir entre sí»; `atribForma`); nivel 2, 40 puntos y 13 de armamento natural.
 
-Abiertas:
-1. Creep al azar de nivel 2 («nivel 1 y 3 puntos de stat más»): ¿los 3 puntos los reparte el jugador o van fijos?
-2. Raíz Tentacular nueva: vida y atributos del tentáculo, mantenimiento y acciones por turno.
-3. Elementales: los atributos claros de los cuatro y los nuevos (tóxico, siniestro, luz, ácido); después, su nivel 2.
+Respuestas del dueño (2026-12-14, segunda tanda), programadas:
+- **Creep al azar** nivel 2: «en principio los elige el jugador» — 3 puntos de atributos, uno por uno, cada vez que lo invoca
+  (`invocaCreep.masPuntos`, `comun/ficha-acciones.js`). Cuando haya creeps de nivel 2 en la bolsa, se reemplaza.
+- **Raíz Tentacular**: una invocación como las otras (vida de su Constitución, No2 de su Agilidad, 1 No2 por turno y 1 SP de mantenimiento).
+  Atributos sugeridos: F 8 · C 7 · D 8 · A 5. No se mueve (raíz: no esquiva, el fuego le hace el doble); su Tentáculo (2d4, Tipo 4) llega a 2
+  casillas; Atrapar (tu Efecto especial contra la Fuerza, Inmovilizado 2 turnos, 2 No2); Al acecho: ataque de oportunidad a quien se mueve a 2
+  casillas o menos, una vez por turno a cada uno (`acecho` → `vigilancia` en su resumen; `vtt-hexgrid/js/58` y `js/17`). Nivel 2: 4d4 y 3 turnos.
+- **Elementales**: los atributos propuestos y aprobados; vida de su Constitución y No2 de su Agilidad (se sacaron los bonos de vida y No2).
+  Nuevos: ☠ tóxico (envenena), 🌑 siniestro (Herida sombría, dueño: «mejor que deje herida siniestra»), ☀ luz (25 %, Encandilado: −2 a la PdG)
+  y 🧪 ácido (Armadura rota).
+
+Abierto: el nivel 2 del Elemental.

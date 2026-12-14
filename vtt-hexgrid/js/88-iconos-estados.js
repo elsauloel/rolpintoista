@@ -91,6 +91,7 @@ const ICONOS_ESTADO = {
   // ⏩ Movimiento
   'acelerado': {ic: '⏩'}, 'sprint': {ic: '⏩'},
   'vuela': {ic: '🪶'}, 'levitando': {ic: '🪶'},
+  'transformado': {ic: '🐺', pol: 'buff'},   // 🐺 la Transformación del Summoner (dueño, 2026-12-14: «el emoji de un lobo, o un oso, o un animal»)
   'sigilo': {ic: '🕶'},
   'en la nube': {ic: '☁️'},   // (2026-11-29, P398) derivado: parado adentro de una nube que oculta (js/103 `nubeComoEstado`)
   // 💥 Puntería y críticos (distintos del 🎯 del Marcado)
@@ -187,7 +188,7 @@ const ICONOS_GRUPOS = [
   {k: 'buff', ic: '💪', nombre: 'Buffs', claves: ['empower', 'hypeado', 'frenetico', 'enfurecido', 'bendecido', 'arrojo', 'desafiante', 'afortunado', 'vigilancia',
     'enfocado', 'apuntando a la cabeza', 'golpe anunciado', 'carga arcana', 'ojo certero', 'critico frecuente', 'critico potente', 'armas perforantes', 'perforante',
     'arma ignea', 'arma helada', 'arma electrica', 'arma acida', 'arma venenosa', 'arma luminosa', 'arma siniestra', 'arma bendecida', 'arma envenenada',
-    'oleo venenoso', 'oleo venenoso concentrado', 'acelerado', 'sprint', 'redoble', 'adrenalina', 'pila pila', 'repitiendo', 'regeneracion', 'vuela', 'levitando',
+    'oleo venenoso', 'oleo venenoso concentrado', 'acelerado', 'sprint', 'redoble', 'adrenalina', 'pila pila', 'repitiendo', 'regeneracion', 'vuela', 'levitando', 'transformado',
     'bajo el estandarte', 'en el aura sanadora', 'vaquita de san antonio', 'toques de carga']},
   {k: 'otro', ic: '◇', nombre: 'Otros', claves: []},
 ];

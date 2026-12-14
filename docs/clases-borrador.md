@@ -444,7 +444,7 @@ verifica con 1d20: hasta DES×2 → 7+; hasta DES×3 → 17+; más de DES×3 →
   y por ronda (`comun/orden-turnos.js`, vtt-hexgrid/js/102). Pasivas de cualquier clase: **Marcar el ritmo** (UN aliado pegado sube 1 al empezar la ronda; con varios, elige el dueño de la pasiva —el GM si es un creep o si en 30 s nadie eligió—; dueño 2026-11-05: «vos elegís a cuál»; al empezar la
   ronda) y **Sed de sangre** (bloodlust: voltear a un rival te sube 2). La pasiva «Mala sombra» se descartó (dueño: «muy poderosa»).
 
-## Debuffer ⏳
+## Debuffer ✅ (nivel 1 auditado, P471; nivel 2, P472 — 2026-12-13)
 
 - **Nivel 2 (2026-12-13, P472)** ✅ programado: Enyetar −1 a la peor; Confusión 3 turnos; Debilitante −2 (7 SP); Extenuante 2 turnos (4 SP);
   Tormentosa con 2 stacks; Drenar X+2dX (3 No2); Balas X d6 (2 SP); Transfusión hasta 2× Especial; Mala sombra 3 turnos; Veneno 5 stacks;

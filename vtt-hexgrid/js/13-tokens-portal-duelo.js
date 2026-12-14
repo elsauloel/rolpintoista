@@ -615,6 +615,10 @@ async function crearElementoZona(centro, cfg){
   if(cfg.amiga) datos.zonaAmiga = true;
   // 🔥 También le pega a quien la puso (el Muro de fuego, dueño 2026-12-01): va adentro de zonaEstado (`autor`), un campo que las reglas ya permiten.
   if(cfg.autor) cfg = {...cfg, estado: {...(cfg.estado || {}), autor: true}};
+  if(cfg.estado && typeof aceiteResbalaEstado === 'function') cfg = {...cfg, estado: aceiteResbalaEstado(cfg.nombre, cfg.estado)};   // 🛢 resbala en cada paso (js/08)
+  // 🧠 La zona de un creep bajo Control Mental es del bando de quien lo controla, aunque dure más que el control (dueño, 2026-12-14): se guarda en
+  // zonaEstado (`bando`), si la zona ya lleva uno; si no, cuenta mientras siga el control (zonaBandoDe, js/08).
+  if(cfg.casteadorTipo === 'creep' && cfg.casteadorRef && cfg.estado && typeof controlDeCreep === 'function' && controlDeCreep(String(cfg.casteadorRef))) cfg = {...cfg, estado: {...cfg.estado, bando: 'pj'}};
   if(cfg.dano){ datos.zonaDano = String(cfg.dano).slice(0, 12); if(cfg.ignoraDef) datos.zonaIgnoraDef = true; }
   if(cfg.estado && (cfg.estado.nombre || cfg.estado.revela || cfg.estado.porTirada || cfg.estado.cura || cfg.estado.duelo || cfg.estado.alEmpezar || cfg.estado.porPaso || cfg.estado.autor)) datos.zonaEstado = JSON.stringify(cfg.estado).slice(0, 300);   // (o solo revela: la Bombucha de talco, 2026-10-19; o solo la tabla «según la tirada», 2026-10-22; o solo «al empezar su turno»: la Varita del muro de fuego, P272, 2026-11-23)
   if(cfg.resistStat && Number.isFinite(cfg.resistValor)){ datos.zonaResistStat = String(cfg.resistStat).slice(0, 12); datos.zonaResistValor = Math.round(num(cfg.resistValor)); }
@@ -1093,7 +1097,18 @@ function dueloAvisoObjetivo(nombre, conSuelto, alSuelto, hab, extra){
 let objetivosResaltados = null;
 // ¿"t" es rival de quien castea (yo)? Mismo criterio que ya usaban los hechizos de área (dueloElegirAreaMapa,
 // 2026-09-27): los personajes atacan creeps y los creeps atacan personajes — no depende de quién mira el mapa.
-function dueloEsRival(yo, t){ return yo.tipo === 'creep' ? t.tipo === 'pj' : t.tipo === 'creep'; }
+// 🧠 Control Mental (dueño, 2026-12-14: «mientras está controlado, cuenta como del bando de quien lo controla»): un creep bajo control (js/164) es del
+// bando de los personajes mientras dure; sus áreas les pegan a los creeps y no a los personajes.
+function bandoDeToken(x){
+  if(!x) return '';
+  const ref = x.fichaId || x.ref;
+  if(x.tipo === 'creep') return ref && typeof controlDeCreep === 'function' && controlDeCreep(ref) ? 'pj' : 'creep';
+  return 'pj';
+}
+function dueloEsRival(yo, t){
+  if(!t || (t.tipo !== 'pj' && t.tipo !== 'creep')) return false;
+  return bandoDeToken(yo) !== bandoDeToken(t);
+}
 // `minimo` (2026-10-09, el arco): brillan solo los que están a esa distancia o más.
 function dueloResaltarObjetivos(propio, alcance, esValido, minimo = 0){
   objetivosResaltados = null;

@@ -89,6 +89,9 @@ const ZonaDetalle = (() => {
         largo: [el.zonaInmediata ? 'Al aparecer (a los que ya estaban adentro)' : '', 'En cada paso que se da adentro (entrando o caminando por ella): una vez por paso',
           turno ? 'Una vez por ronda, al empezar el turno de quien la puso: a todos los que sigan adentro (sin orden de turnos, o si quien la puso ya no juega, cada vez que se pasa de ronda)' : mant ? 'Mientras se siga adentro, cada vez que se pasa de ronda (el Mantenimiento)' : 'Quedarse quieto adentro NO la vuelve a disparar'].filter(Boolean).join('. ') + '.'};
     }
+    if(paso && sp.quieto) return {corto: 'en cada paso que dan adentro y, mientras sigan adentro, cada vez que se pasa de ronda',   // 🛢 el aceite (2026-12-14)
+      largo: [el.zonaInmediata ? 'Al aparecer (a los que ya estaban adentro)' : '', 'En cada paso que se da adentro (entrando o caminando por ella): una tirada por paso; a la primera que se pierde, se termina',
+        'Mientras se siga adentro, cada vez que se pasa de ronda (el Mantenimiento)', sp.nombre ? `Quien ya tiene ${sp.nombre} no vuelve a tirar` : ''].filter(Boolean).join('. ') + '.'};
     if(paso) return {corto: 'en cada paso que dan adentro', largo: 'En cada paso que se da adentro (entrando o caminando por ella). Quedarse quieto no la dispara.'};
     const entra = el.zonaCadaPaso || el.trampa ? 'al entrar o cruzarla' : 'al entrar';
     const mant = el.zonaEnMantenimiento !== false;
@@ -116,7 +119,7 @@ const ZonaDetalle = (() => {
     if(el.zonaLuz && !sp.nombre && !el.zonaDano && !el.zonaDanoDif) return 'ilumina: deja ver lo que hay adentro';
     // Lo demás sale de la MISMA cuenta que la tarjeta (cuandoZona): así el cartel y «Ver detalle» no pueden decir cosas distintas.
     const c = cuandoZona(el, sp, ctx).corto;
-    return `se dispara ${c}${sp.tiraPaso ? ' (quedarse quieto no la dispara)' : el.zonaEnMantenimiento === false ? ' (quedarse quieto adentro no la vuelve a disparar)' : ''}`;
+    return `se dispara ${c}${sp.tiraPaso && !sp.quieto ? ' (quedarse quieto no la dispara)' : el.zonaEnMantenimiento === false ? ' (quedarse quieto adentro no la vuelve a disparar)' : ''}`;
   }
 
   // `quien`: cómo se nombra a quien lo puso ('quien la puso' en una zona; 'quien lo clavó' en un tótem o un estandarte).

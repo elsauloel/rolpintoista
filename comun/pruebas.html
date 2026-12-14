@@ -48,7 +48,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="tele-foco.js?v=20261130cuenta"></script>
 <script src="fx-escudo-humano.js?v=20261103eh"></script>
 <script src="hex-info.js?v=20261212pt1"></script>
-<script src="zona-detalle.js?v=20261212pt1"></script>
+<script src="zona-detalle.js?v=20261214cm6"></script>
 <script src="revelar.js?v=20261120rev2"></script>
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
@@ -86,7 +86,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js?v=20261209buenos"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
-<script src="transformacion.js?v=20261214su3"></script>
+<script src="transformacion.js?v=20261214cm5"></script>
 <script src="ficha-acciones.js?v=20261214ex1"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261212tq2"></script>
@@ -5144,8 +5144,10 @@ prueba('🐾 Invocación (antes «Invocar Creep», Summoner, 2026-12-08): se arm
   // ⚔ Bonos del arma (dueño, 2026-12-08, P455): 1 punto cada uno, hasta 2 entre todos, se acumulan; por tipo de dado más los generales
   const T = Transformacion;
   igual([T.CUAL.creep.puntos, T.CUAL.forma.puntos, T.BONO_MAX], [7, 11, 2]);
-  igual(T.bonosDeTipo(4).map(x => x.id), ['lisiado', 'critpot', 'veneno', 'pdgopor', 'perfora', 'herida', 'dano', 'pdg']);
-  igual(T.normForma({tipoDado: 8, bonos: {rompe: 2, dano: 1, lisiado: 1}}).bonos, {rompe: 2});   // tope 2; el Lisiado no es del tipo 8
+  // (2026-12-14) todos para cualquier arma: los de su familia primero, después los generales, al final los de las otras familias
+  igual(T.bonosDeTipo(4).map(x => x.id), ['lisiado', 'critpot', 'veneno', 'pdgopor', 'perfora', 'herida', 'dano', 'pdg', 'sangrado', 'crit', 'parry', 'ini', 'rompe', 'bloqueo', 'derribar', 'demora', 'pajaritos']);
+  igual(T.normForma({tipoDado: 8, bonos: {rompe: 2, dano: 1, lisiado: 1}}).bonos, {rompe: 2});   // tope 2 (primero los de su familia)
+  igual(T.normForma({tipoDado: 8, bonos: {lisiado: 1, sangrado: 1}}).bonos, {lisiado: 1, sangrado: 1});   // un bono de otra familia también vale
   igual(T.puntosDe({tipoDado: 8, bonos: {rompe: 2}}), 2);
   const ab = T.armaBonos(T.normForma({tipoDado: 4, bonos: {lisiado: 1, perfora: 1}}));
   igual([ab.efectosGolpe[0].nombre, ab.efectosGolpe[0].caras, ab.efectosGolpe[0].exitos, ab.perfora], ['Lisiado', 4, 1, 1]);

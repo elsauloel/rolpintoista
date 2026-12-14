@@ -187,7 +187,7 @@ function objetoZonaLeToca(el, t){
   const sup = typeof superficieSpec === 'function' ? superficieSpec(el) : null;
   if(sup && sup.superficie && !sup.nombre) return false;
   if(t.fichaId && t.fichaId === el.zonaCasteadorRef && t.tipo === el.zonaCasteadorTipo) return false;
-  return !!el.zonaAmiga || (el.zonaCasteadorTipo === 'creep' ? t.tipo === 'pj' : t.tipo === 'creep');
+  return !!el.zonaAmiga || zonaEsRival(el, t);   // (🧠 con el bando del Control Mental, js/08)
 }
 function objetoZonaRevisar(){
   if(!soyGM || !fbUsuario || typeof elementos === 'undefined' || typeof momentoAbrir !== 'function') return;

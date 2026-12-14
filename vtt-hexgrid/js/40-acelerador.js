@@ -67,8 +67,8 @@ async function aceleradorRevisar(tokenId, celdas){
     if(!el || !el.acelerador) continue;
     const c = celdasDeElemento(el)[0];
     if(!c || !pisadas.has(nbPack(c.col, c.fila))) continue;
-    const bando = el.zonaCasteadorTipo === 'creep' ? 'creep' : 'pj';
-    if((t.tipo === 'creep' ? 'creep' : 'pj') !== bando) continue;   // solo a su equipo
+    const bando = typeof zonaBandoDe === 'function' ? zonaBandoDe(el) : (el.zonaCasteadorTipo === 'creep' ? 'creep' : 'pj');   // (🧠 Control Mental)
+    if((typeof bandoDeToken === 'function' ? bandoDeToken(t) : (t.tipo === 'creep' ? 'creep' : 'pj')) !== bando) continue;   // solo a su equipo
     const clave = `${id}|${tokenId}|${Math.round(num(mantenimientoNumero))}`;
     if(aceleradorUsos.has(clave)) continue;
     aceleradorUsos.add(clave);

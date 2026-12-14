@@ -44,7 +44,10 @@ const Transformacion = (() => {
     {id: 'pajaritos', tipos: [10], nombre: 'Pajaritos', cada: '25 %', ef: efChance('Pajaritos', 4, {}, 'dejarlo viendo pajaritos')},
     {id: 'dano', tipos: null, nombre: 'Daño', cada: '+1', fijo: n => n},
     {id: 'pdg', tipos: null, nombre: 'PdG', cada: '+1', mod: n => ({stat: 'pdg', val: n})}];
-  const bonosDeTipo = t => BONOS_ARMA.filter(b => !b.tipos || b.tipos.includes(Number(t)));
+  /* Todos los bonos sirven para cualquier arma (dueño, 2026-12-14: «me parece bien»): primero los de la familia de su Tipo de dado (marcados),
+     después los generales y al final los de las otras familias. El orden también decide cuáles entran si se pasan del tope. */
+  const deLaFamilia = (b, t) => !!(b.tipos && b.tipos.includes(Number(t)));
+  const bonosDeTipo = t => [...BONOS_ARMA.filter(b => deLaFamilia(b, t)), ...BONOS_ARMA.filter(b => !b.tipos), ...BONOS_ARMA.filter(b => b.tipos && !deLaFamilia(b, t))];
   function normBonos(b, tipo){
     const ok = bonosDeTipo(tipo), out = {}; let total = 0;
     ok.forEach(x => { const v = Math.min(BONO_MAX - total, x.max || BONO_MAX, n(b && b[x.id])); if(v > 0){ out[x.id] = v; total += v; } });
@@ -280,7 +283,7 @@ const Transformacion = (() => {
       const set = (k, v) => { if(/^b-/.test(k)){ if(v > 0) f.bonos[k.slice(2)] = v; else delete f.bonos[k.slice(2)]; } else if(/^a-/.test(k)) f[AK][k.slice(2)] = v; else if(/^crit\d$/.test(k)) f.crit[Number(k[4])] = v; else f[k] = v; };
       const pintar = () => {
         f.bonos = normBonos(f.bonos, f.tipoDado);
-        const bonosHtml = bonosDeTipo(f.tipoDado).map(x => `<div class="trf-fila"><label>${esc(x.nombre)} <small>(${esc(x.cada)} por punto${x.tipos ? '' : '; cualquier tipo'})</small></label>
+        const bonosHtml = bonosDeTipo(f.tipoDado).map(x => `<div class="trf-fila"><label>${deLaFamilia(x, f.tipoDado) ? '★ ' : ''}${esc(x.nombre)} <small>(${esc(x.cada)} por punto${deLaFamilia(x, f.tipoDado) ? `; de su familia, d${f.tipoDado}` : x.tipos ? `; de la familia de los ${x.tipos.map(t => 'd' + t).join(' y ')}` : '; general'})</small></label>
           <span class="trf-paso"><button type="button" data-menos="b-${x.id}">−</button><b data-val="b-${x.id}"></b><button type="button" data-mas="b-${x.id}">+</button></span></div>`).join('');
         const caja = q('[data-bonos-arma]'); if(caja.dataset.deTipo !== String(f.tipoDado)){ caja.innerHTML = bonosHtml; caja.dataset.deTipo = String(f.tipoDado); }
         fondo.querySelectorAll('[data-val]').forEach(b => { b.textContent = get(b.dataset.val); });
@@ -525,7 +528,7 @@ const Transformacion = (() => {
     return op === 'invocar' ? 'invocar' : null;
   }
 
-  return {BOLSA, atribUsados, deLaBolsa, HAB_BLINK, PASIVA_VUELA, ESTADO_DEBIL_FUEGO, RANGO_ARCO, BONOS_ARMA, BONO_MAX, bonosDeTipo, armaBonos, ATRIB_TOTAL, normAtrib, CUAL, creep, plantillaCreep, antesDeInvocar, PUNTOS, COSTO, ATRIB, TIPOS, ARMA_ID, normForma, puntosDe, forma, activo, resumen, editar, transformar, volver, alDia, antesDeUsar,
+  return {BOLSA, atribUsados, deLaBolsa, HAB_BLINK, PASIVA_VUELA, ESTADO_DEBIL_FUEGO, RANGO_ARCO, BONOS_ARMA, BONO_MAX, bonosDeTipo, deLaFamilia, armaBonos, ATRIB_TOTAL, normAtrib, CUAL, creep, plantillaCreep, antesDeInvocar, PUNTOS, COSTO, ATRIB, TIPOS, ARMA_ID, normForma, puntosDe, forma, activo, resumen, editar, transformar, volver, alDia, antesDeUsar,
     elegirHabilidad, elegirPasivaCatalogo, pasivaAMano, pasivaLimpia, habDeClaseParaForma};
 })();
 if(typeof window !== 'undefined') window.Transformacion = Transformacion;

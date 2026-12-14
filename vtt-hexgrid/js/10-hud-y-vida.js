@@ -51,6 +51,45 @@ function hudDatos(t){
   };
 }
 
+// 💨 Desinvocar desde el token: pregunta y marca la invocación dormida y desinvocada (lo mismo que InvCalculo.mantenerAplicar cuando no se mantiene).
+async function hudDesinvocar(t){
+  const [fichaId, invId] = String(t.fichaId || '').split(SEP_INVOCACION);
+  if(!fichaId || !invId) return;
+  const nombre = nombreDe(t);
+  if(!await AvisoCombate.preguntar(`¿Desinvocar a ${nombre}? Se va del mapa y queda dormida en la ficha (se puede volver a invocar).`, {icono: '💨', titulo: 'Desinvocar', si: 'Desinvocar', no: 'Cancelar'})) return;
+  try{
+    let ok = false;
+    await editarPersonajeMapa(fichaId, S => {
+      const inv = (S.invocaciones || []).find(i => i && i.id === invId);
+      if(!inv || inv.activa === false) return false;
+      inv.activa = false; inv.desinvocada = true; delete inv.turnosAgotados; ok = true;
+      return true;
+    });
+    if(!ok) toast(`${nombre} ya no estaba invocada`);
+  }catch(err){
+    console.error('No se pudo desinvocar:', err);
+    toast(err && err.code === 'permission-denied' ? 'No podés desinvocarla' : 'No se pudo desinvocar: ' + ((err && err.message) || err));
+  }
+}
+// 🧍 ¿Está Sentado? (los estados del token, como el 💤: confusionEstadosDe, js/20)
+function hudSentado(t){
+  try{ return (typeof confusionEstadosDe === 'function' ? confusionEstadosDe(t) : []).some(e => e && e.activo !== false && (e.sentado || /^sentado$/i.test(String(e.nombre || '').trim()))); }catch(e){ return false; }
+}
+// Abre la Botonera (o las Acciones del creep) y toca su «🧍 Levantarse»: así cobra y saca el estado con las mismas reglas.
+function hudLevantarse(t){
+  const fichaDeToken = t.tipo === 'pj' && t.fichaId ? t.fichaId.split(SEP_INVOCACION)[0] : '';
+  const invDeToken = t.tipo === 'pj' && t.fichaId && t.fichaId.includes(SEP_INVOCACION) ? t.fichaId.split(SEP_INVOCACION)[1] : '';
+  if(fichaDeToken) abrirBotonera(fichaDeToken, undefined, invDeToken); else abrirAcciones(t.fichaId);
+  const sel = invDeToken ? `[data-invlevantarse="${invDeToken}"]` : fichaDeToken ? '[data-levantarse]' : `[data-levantarcreep]`;
+  let n = 0;
+  const buscar = () => {
+    const raices = [document, ...['botonera-nueva', 'acciones-nuevas'].map(i => { const h = document.getElementById(i); return h && !h.hidden && h.shadowRoot; }).filter(Boolean)];   // (la Botonera y las Acciones viven en un shadow root)
+    const b = raices.flatMap(r => [...r.querySelectorAll(sel)]).find(x => x.getClientRects().length);
+    if(b){ b.click(); return; }
+    if(++n < 100) setTimeout(buscar, 100); else toast('Tocá «🧍 Levantarse» en la Botonera');
+  };
+  setTimeout(buscar, 80);
+}
 function hudHtml(t){
   const d = hudDatos(t);
   const puede = puedoCambiarVida(t);
@@ -145,6 +184,12 @@ function hudHtml(t){
     (!pausaSoloMirar() && typeof tokenCaido === 'function' && typeof puedeRevivirToken === 'function' && puedeRevivirToken(t) && tokenCaido(t) ? icono('revivir', '✚', soyGM ? 'Revivirlo (el GM): elegís con cuánta vida vuelve; queda Titilando hasta su próximo turno' : 'Revivir: elegís con cuánta vida vuelve; queda Titilando hasta su próximo turno') : '') +
     // ☥ ¿Con qué vuelve? (2026-11-20): caído y con más de una forma de volver (Pacto, Ankh en el cinturón, Llama): elige su jugador o el GM (js/98).
     (!pausaSoloMirar() && typeof volverPuede === 'function' && volverPuede(t) ? icono('volver', '☥', soyGM ? 'Tiene más de una forma de volver (Pacto, Ankh, Llama): elegí con cuál vuelve' : 'Tenés más de una forma de volver (Pacto, Ankh, Llama): elegí con cuál') : '') +
+    // 🧍 Levantarse (dueño, 2026-12-14: «no está muy claro cómo pararse, salvo manualmente quitándose el estado y restándose el nitro»): Sentado y
+    // es mío → a la vista, al lado del ⚡. Hace lo mismo que el botón de la Botonera (el costo, Extenuado…): la abre y lo toca (hudLevantarse).
+    // 💨 Desinvocar (dueño, 2026-12-14: «que las invocaciones, en el menú inicial de botones redondos alrededor del token, tengan un botón para
+    // desinvocar»): su dueño (o quien tiene el control) o el GM. La invocación se duerme y el token se va (js/54), como al no mantenerla.
+    (!pausaSoloMirar() && esTokenInv(t) && (propio || soyGM) && !(typeof tokenCaido === 'function' && tokenCaido(t)) ? icono('desinvocar', '💨', 'Desinvocar: se va del mapa (queda dormida en la ficha)') : '') +
+    (conRayo && !pausaSoloMirar() && hudSentado(t) ? icono('levantarse', '🧍', 'Levantarse: está Sentado; cuesta 1 No2 (lo mismo que en la Botonera)') : '') +
     (conRayo ? icono('rayo', '⚡', propio ? 'Abrir la Botonera (atajo: B, la de tu personaje principal)' : 'Abrir las Acciones del creep') : '') +
     // 🛡 Equipo y mochila (dueño, 2026-12-01: «que los jugadores puedan abrir su equipo+mochila de manera más directa… al menú inicial»): antes, en el ⋯.
     (propio && !t.fichaId.includes(SEP_INVOCACION) ? icono('equipo', '🛡️', 'Equipo y mochila: ver lo que llevás puesto y cambiarlo (atajo: I)') : '') +
@@ -1490,6 +1535,8 @@ function hudConectar(t){
     if(clave === 'wc'){ if(typeof wildcardGmAbrir === 'function') wildcardGmAbrir(t); return; }   // 🃏 (js/02)   // 🤝 (js/128)
     if(clave === 'orden-sumar'){ if(typeof ordenSumarAMano === 'function') ordenSumarAMano(seleccion); return; }   // ➕ (js/136)
     if(clave === 'despertar'){ if(typeof suenoSacudir === 'function') suenoSacudir(t); return; }   // 💤 (js/87)   // 🤝 de mano a mano (js/11)
+    if(clave === 'levantarse'){ hudLevantarse(t); return; }   // 🧍
+    if(clave === 'desinvocar'){ hudDesinvocar(t); return; }   // 💨
     if(clave === 'rayo'){
       const fichaDeToken = t.tipo === 'pj' && t.fichaId ? t.fichaId.split(SEP_INVOCACION)[0] : '';
       const invDeToken = t.tipo === 'pj' && t.fichaId && t.fichaId.includes(SEP_INVOCACION) ? t.fichaId.split(SEP_INVOCACION)[1] : '';
@@ -1795,6 +1842,27 @@ async function cambiarNitros(t, texto){
       const nuevo = leerValorVital(texto, num(sc.nitros));
       if(nuevo === null) throw new Error(ERROR_TIPEO);
       sc.nitros = Math.max(0, nuevo);
+    });
+    return;
+  }
+  // 🧚 Una invocación (dueño, 2026-12-14: el elemental de tierra decía «la ficha todavía no se guardó en la mesa»: buscaba una ficha «fichaId~invId»):
+  // sus No2 viven en la parte `invocaciones` de su personaje y en el resumen público, como su vida (danioInv).
+  if(String(t.fichaId || '').includes(SEP_INVOCACION)){
+    const [fichaId, invId] = String(t.fichaId).split(SEP_INVOCACION);
+    const base = fbDb.doc(fbRutaCampana(`fichas/${fichaId}`)), parteRef = base.collection('partes').doc('invocaciones');
+    const ts = firebase.firestore.FieldValue.serverTimestamp();
+    await fbDb.runTransaction(async tx => {
+      const [parte, ficha] = await Promise.all([tx.get(parteRef), tx.get(base)]);
+      if(!parte.exists || !ficha.exists) throw new Error('La ficha todavía no se guardó en la mesa');
+      const datos = JSON.parse(parte.data().json || '{}');
+      const inv = (datos.invocaciones || []).find(i => i && i.id === invId);
+      if(!inv) throw new Error('La invocación ya no existe');
+      const nuevo = leerValorVital(texto, num(inv.nitros));
+      if(nuevo === null) throw new Error(ERROR_TIPEO);
+      inv.nitros = Math.max(0, nuevo);
+      const rs = ficha.data().resumen || {};
+      tx.set(parteRef, {json: JSON.stringify(datos), actualizado: ts});
+      tx.update(base, {actualizado: ts, 'resumen.invocaciones': (rs.invocaciones || []).map(i => i.id === invId ? {...i, nitros: inv.nitros} : i)});
     });
     return;
   }

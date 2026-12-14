@@ -271,25 +271,30 @@ function controlHazDibujar(z){
     ctx.lineCap = 'round';
     const grad = (al1, al2) => { const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
       g.addColorStop(0, `rgba(90,210,255,${al1})`); g.addColorStop(0.5, `rgba(150,140,255,${al2})`); g.addColorStop(1, `rgba(190,100,255,${al1})`); return g; };
+    // El haz no va recto (dueño, 2026-12-14: «que tenga algún tipo de ondulación»): una curva que serpentea entre los dos, quieta en las puntas.
+    // Con «reducir movimiento», la misma curva quieta.
+    const T = poco ? 0 : ahora, ondas = Math.max(1, Math.round(largo / (HEX * 3.6))) * 2 * Math.PI;
+    const desv = u => Math.sin(Math.PI * u) * HEX * (0.42 * Math.sin(u * ondas - T * 1.6) + 0.05 * Math.sin(u * ondas * 0.5 + T * 1.1));
+    const pasos = Math.max(24, Math.round(largo / (HEX * 0.08)));
+    const trazo = (extra) => {
+      ctx.beginPath();
+      for(let i = 0; i <= pasos; i++){
+        const u = i / pasos, o = desv(u) + (extra ? extra(u) : 0);
+        const x = a.x + (b.x - a.x) * u + nx * o, y = a.y + (b.y - a.y) * u + ny * o;
+        if(i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+      }
+      ctx.stroke();
+    };
+    ctx.lineJoin = 'round';
     // 1) El resplandor ancho y el núcleo.
-    ctx.strokeStyle = grad((0.22 * late).toFixed(3), (0.28 * late).toFixed(3)); ctx.lineWidth = HEX * 0.6;
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-    ctx.strokeStyle = grad((0.45 * late).toFixed(3), (0.55 * late).toFixed(3)); ctx.lineWidth = HEX * 0.22;
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-    ctx.strokeStyle = `rgba(235,240,255,${(0.75 * late).toFixed(3)})`; ctx.lineWidth = Math.max(2 / z, HEX * 0.05);
-    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-    // 2) Dos hebras que ondulan alrededor del núcleo (quietas con «reducir movimiento»).
+    ctx.strokeStyle = grad((0.22 * late).toFixed(3), (0.28 * late).toFixed(3)); ctx.lineWidth = HEX * 0.6; trazo();
+    ctx.strokeStyle = grad((0.45 * late).toFixed(3), (0.55 * late).toFixed(3)); ctx.lineWidth = HEX * 0.22; trazo();
+    ctx.strokeStyle = `rgba(235,240,255,${(0.75 * late).toFixed(3)})`; ctx.lineWidth = Math.max(2 / z, HEX * 0.05); trazo();
+    // 2) Dos hebras que se enroscan alrededor del núcleo (quietas con «reducir movimiento»).
     if(!poco){
       [[0, 'rgba(110,220,255,0.55)'], [Math.PI, 'rgba(200,120,255,0.55)']].forEach(([fase, color]) => {
         ctx.strokeStyle = color; ctx.lineWidth = Math.max(1.5 / z, HEX * 0.03);
-        ctx.beginPath();
-        const pasos = Math.max(12, Math.round(largo / (HEX * 0.15)));
-        for(let i = 0; i <= pasos; i++){
-          const u = i / pasos, env = Math.sin(Math.PI * u), off = Math.sin(u * largo / (HEX * 0.5) - ahora * 4 + fase) * HEX * 0.17 * env;
-          const x = a.x + (b.x - a.x) * u + nx * off, y = a.y + (b.y - a.y) * u + ny * off;
-          if(i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
-        }
-        ctx.stroke();
+        trazo(u => Math.sin(u * largo / (HEX * 0.7) - ahora * 3 + fase) * HEX * 0.12 * Math.sin(Math.PI * u));
       });
     }
     // 3) El brillo en las dos puntas.
@@ -307,7 +312,7 @@ function controlHazDibujar(z){
         const u = ((sem + dir * ahora * vel) % 1 + 1) % 1;
         const vuelo = Math.sin(ahora * (2 + (k % 5) * 0.6) + k * 1.7) * HEX * (0.18 + 0.32 * ((k * 0.53) % 1));
         const sube = Math.cos(ahora * (1.5 + (k % 4) * 0.5) + k) * HEX * 0.05;
-        const x = a.x + (b.x - a.x) * u + nx * vuelo + ux * sube, y = a.y + (b.y - a.y) * u + ny * vuelo + uy * sube;
+        const x = a.x + (b.x - a.x) * u + nx * (vuelo + desv(u)) + ux * sube, y = a.y + (b.y - a.y) * u + ny * (vuelo + desv(u)) + uy * sube;
         const brillo = (0.45 + 0.55 * Math.abs(Math.sin(ahora * 3 + k * 2.3))) * Math.sin(Math.PI * u);
         const rgb = k % 2 ? '120,225,255' : '205,140,255', r = Math.max(1.2 / z, HEX * (0.03 + 0.025 * ((k * 0.71) % 1)));
         const g = ctx.createRadialGradient(x, y, 0, x, y, r * 3);

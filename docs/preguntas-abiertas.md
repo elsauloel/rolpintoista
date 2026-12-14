@@ -4652,6 +4652,8 @@ siempre, los controles y lo que se acumula, con chance):
 - **Decidido (dueño, 2026-12-08), lo del arma ✅ programado:** «los bonos que sugerís para cada tipo me gustan. Los que estén disponibles para todos
   también»; **hasta 2 puntos en bonos de arma, y se acumulan** (33 % → 66 %); al tipo 4 se suma **Perfora armadura** (+1 por punto); la
   **Transformación también**. +1 punto de armamento: Invocación 7, Transformación 11 (`Transformacion.BONOS_ARMA`, `armaBonos`).
+  ✅ (dueño, 2026-12-14: «me parece bien») **Todos los bonos sirven para cualquier arma**: primero los de la familia de su Tipo de dado (con ★), después
+  los generales y al final los de las otras familias (`Transformacion.bonosDeTipo`, `deLaFamilia`).
 - **Sigue abierto:** la armadura natural (qué bonos y cuántos puntos; ¿suma otro punto?) y el reparto de atributos de la Transformación (36). Antes: uno solo o varios (1 punto cada uno); si la Transformación también suma el punto (10 → 11), el bono y el
   reparto de atributos (36).
 
@@ -5031,4 +5033,10 @@ tirada que requiera, evasión, resistencia, la va a hacer el controlador origina
 - Hace falta la pantalla del GM abierta en el mapa (es la que guarda lo del creep).
 - **Supuestos de Claude, a confirmar**: (a) las habilidades sobre sí mismo valen; (b) puede atacar a otros creeps; (c) las que cuestan vida no
   aparecen. Limitación: las áreas que lance el creep controlado las sigue resolviendo la pantalla del GM.
+- ✅ **Bando** (dueño, 2026-12-14: A): mientras está controlado, el creep es del bando de quien lo controla: sus áreas y sus zonas (muros, nubes)
+  les pegan a los creeps y no a los personajes (`bandoDeToken`/`dueloEsRival`, js/13; `zonaBandoDe`, js/08). Una zona que lleva estado guarda
+  `bando` en su zonaEstado y sigue así aunque el control termine; una sin estado, mientras dure el control. Las zonas con «fuego amigo» (el Muro de
+  fuego) ya les pegaban a todos: lo que no se ve es que el cartel del daño de un creep le sale a la pantalla del GM, y el muro pega al cruzarlo o al
+  empezar el turno de quien lo puso, no al aparecer.
+- ✅ **El haz** ondula (dueño, 2026-12-14: «que no sea tan recto»): una curva que serpentea entre los dos (js/164, `controlHazDibujar`).
 - ✅ **Nivel 2** (dueño, 2026-12-14: «A y B»): +3 a la tirada de Especial y el creep arranca con 2 No2 de más (`controlNo2Mas` en el efecto, `datos.no2Mas` del momento de control, vtt-hexgrid/js/164). Los supuestos (sobre sí mismo sí, atacar a otros creeps con aviso, las que cuestan vida no aparecen): confirmados («está bien»).

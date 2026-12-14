@@ -81,7 +81,7 @@ function zonaTurnosQuedan(el){
 function zonaDetalleCtx(elId, el){
   const a = zonaDetalleAutor(el), ctx = {autor: a.autor};
   ctx.statLabel = id => (typeof ZONA_STAT_LABEL !== 'undefined' && ZONA_STAT_LABEL[id]) || '';
-  ctx.estadoTexto = sp => { try{ const {duelo, porTirada, pct, unaVez, sumaUno, resetea, renuevaPaso, superficie, tiraPaso, salva, efecto, magica, elemento, alEmpezar, porPaso, ...limpio} = sp; return EstadosAplicar.texto(limpio); }catch(e){ return sp.nombre; } };
+  ctx.estadoTexto = sp => { try{ const {duelo, porTirada, pct, unaVez, sumaUno, resetea, renuevaPaso, superficie, tiraPaso, quieto, salva, efecto, magica, elemento, alEmpezar, porPaso, ...limpio} = sp; return EstadosAplicar.texto(limpio); }catch(e){ return sp.nombre; } };
   // Cuánto le queda: la misma cuenta que el ⏳ del lienzo (js/05) y el cartel de la casilla (js/104).
   const q = zonaTurnosQuedan(el);
   if(q){
@@ -99,7 +99,7 @@ function zonaDetalleCtx(elId, el){
   if(sp.porTirada && Combatiente.porTiradaNorm && Combatiente.porTiradaTxt){ try{ ctx.porTiradaTxt = Combatiente.porTiradaTxt(Combatiente.porTiradaNorm(sp.porTirada)); }catch(e){} }
   if(el.zona && !el.trampa){
     const quien = a.autor.escondido ? 'quien la puso' : (a.nombre || '');
-    const bando = el.zonaCasteadorTipo === 'creep' ? 'los personajes y sus invocaciones' : 'los creeps';
+    const bando = (typeof zonaBandoDe === 'function' ? zonaBandoDe(el) === 'creep' : el.zonaCasteadorTipo === 'creep') ? 'los personajes y sus invocaciones' : 'los creeps';   // (🧠 la de un creep controlado: la de quien lo controla)
     ctx.rivalesTxt = quien ? `los rivales de ${quien} (${bando})` : bando;
     ctx.habilidad = a.c ? (el.zonaNombre || '') : 'Puesta a mano desde el mapa (Zonas con efectos persistentes), no con una habilidad.';
   }

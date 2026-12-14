@@ -326,7 +326,22 @@ function zonaResuelvoYo(t){
   return fbUsuario.uid === (r.control || t.duenoUid || '');
 }
 // ¿t es rival de quien creó la zona? (mismo sentido que dueloEsRival, con el casteador guardado en el propio elemento).
-function zonaEsRival(el, t){ return el.zonaCasteadorTipo === 'creep' ? t.tipo === 'pj' : t.tipo === 'creep'; }
+function zonaEsRival(el, t){ return (t.tipo === 'pj' || t.tipo === 'creep') && zonaBandoDe(el) !== (typeof bandoDeToken === 'function' ? bandoDeToken(t) : t.tipo); }
+// 🧠 El bando de la zona: el de quien la creó; la de un creep bajo Control Mental, el de quien lo controla (`bando` en zonaEstado, o mientras siga el control).
+function zonaBandoDe(el){
+  if(!el) return '';
+  try{ const b = (JSON.parse(el.zonaEstado || '{}') || {}).bando; if(b === 'pj' || b === 'creep') return b; }catch(e){}
+  if(el.zonaCasteadorTipo !== 'creep') return 'pj';
+  return el.zonaCasteadorRef && typeof controlDeCreep === 'function' && controlDeCreep(el.zonaCasteadorRef) ? 'pj' : 'creep';
+}
+/* 🛢 El aceite resbala en cada paso (dueño, 2026-12-14: «probé de mover al mago entre un casillero y otro de la mancha de aceite. Se tendría que haber
+   vuelto a tirar para no quedar sentado y no pasó»): como el hielo, `tiraPaso` (cada casilla que pisa adentro es una tirada de Agilidad; a la primera
+   que pierde, Sentado), y además `quieto`: quien sigue adentro vuelve a tirar en cada Mantenimiento, como siempre. Quien ya está Sentado no tira más.
+   Se marca al crear la zona (la de la Varita del aceite, la Varita gemela o la trampa Aceite resbaladizo). */
+function aceiteResbalaEstado(nombre, est){
+  if(!est || typeof est !== 'object' || est.tiraPaso || !/^sentado$/i.test(String(est.nombre || '').trim()) || !/aceite/i.test(String(nombre || ''))) return est;
+  return {...est, tiraPaso: true, quieto: true};
+}
 function zonaAplicaA(el, t){
   if(!t.fichaId) return false;
   if(t.fichaId === el.zonaCasteadorRef && t.tipo === el.zonaCasteadorTipo) { try{ return !!(JSON.parse(el.zonaEstado || '{}') || {}).autor; }catch(e){ return false; } }   // no afecta a quien la creó (salvo el Muro de fuego: «que también se queme el que lo puso», dueño 2026-12-01)
@@ -349,7 +364,7 @@ function zonaLeFalta(el, t){
   // 🧊 Superficies (js/50): el agua no tiene efecto propio (nada que resolver); el hielo, cada vez que alguien pisa (no se anota resuelto).
   const sup = typeof superficieSpec === 'function' ? superficieSpec(el) : null;
   if(sup && sup.superficie && !sup.nombre) return false;
-  if(sup && sup.tiraPaso) return true;
+  if(sup && sup.tiraPaso) return !(sup.quieto && sup.nombre && zonaTieneEstado(t, sup.nombre));   // (🛢 el aceite: quien ya está Sentado no vuelve a tirar)
   // 🌿 `reatrapa` (la Enredadera del Summoner, dueño 2026-12-05): vuelve a atrapar a quien entra aunque ya lo haya atrapado antes, salvo que siga
   // atrapado (con el estado que deja).
   { const e = zonaSpecDe(el); if(e.reatrapa && e.nombre && el.zonaEstado) return !zonaTieneEstado(t, e.nombre); }
@@ -518,7 +533,7 @@ function zonaRevisarToken(t, desdeMantenimiento, flotando, soloPiso, desde, solo
   elementos.forEach(el => {
     if(!el.zona || !zonaAplicaA(el, t)) return;
     const sup = typeof superficieSpec === 'function' ? superficieSpec(el) : null;
-    if(sup && sup.tiraPaso) return;   // el hielo: al aparecer y por cada paso (zonaRevisarEntrada), no por estar parado
+    if(sup && sup.tiraPaso && !sup.quieto) return;   // el hielo: al aparecer y por cada paso (zonaRevisarEntrada), no por estar parado (🛢 el aceite, también parado)
     if(soloAlEmpezar ? !(zonaAlEmpezar(el) && (!soloDe || soloDe.has(el.id))) : (desdeMantenimiento && zonaAlEmpezar(el) && zonaLatePorTurno(el))) return;   // 🔥 P432: late en el turno de quien la puso
     if(soloAlEmpezar && zonaTiradaYa(el.id, zonaIdDe(t))) return;   // 🔁 ya se tiró en esta ronda (una recarga no la vuelve a ofrecer)
     if(desdeMantenimiento && el.zonaEnMantenimiento === false) return;
@@ -1484,6 +1499,7 @@ async function trampaResolver(){
       // frena la Suela gruesa»): `zm` = {altura, alEmpezar, porPaso} de la trampa (trampaDatos.zonaModo, comun/tokens-auto.js) va al JSON de la zona.
       const zm = ej.zm && typeof ej.zm === 'object' ? ej.zm : null;
       if(zm) zj = {...(zj || {}), ...(['piso', 'aire', 'ambos'].includes(zm.altura) ? {altura: zm.altura} : {}), ...(zm.alEmpezar ? {alEmpezar: true} : {}), ...(zm.porPaso ? {porPaso: true} : {}), ...(zm.sumaUno ? {sumaUno: true} : {})};   // ☠ (P295, 2026-12-04) la Nube de veneno
+      if(zj) zj = aceiteResbalaEstado(p.el.trampaNombre, zj);   // 🛢
       if(zj && Object.keys(zj).length) cambios.zonaEstado = JSON.stringify(zj).slice(0, 300);
       if(p.el.zonaResistStat && Number.isFinite(p.el.zonaResistValor)){ cambios.zonaResistStat = p.el.zonaResistStat; cambios.zonaResistValor = p.el.zonaResistValor; }
       // La nube ocupa la superficie del efecto (2026-10-04, dueño): si es una flor, la flor alrededor del centro (aunque se dispare en menos casillas).

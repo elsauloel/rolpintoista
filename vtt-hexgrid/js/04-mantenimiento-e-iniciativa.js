@@ -2072,7 +2072,7 @@ function costoMoverInv(t){
 // Mismas reglas que la ficha publica en resumen.costoMover: 1 por
 // casillero, 2 con Rengo, 0 (no se mueve) con Inmovilizado.
 function costoMoverCreep(t){
-  if(!soyGM || !t.fichaId) return null;
+  if(!t.fichaId || (!soyGM && !(typeof controloCreepYo === 'function' && controloCreepYo(t.fichaId)))) return null;   // 🧠 (js/164)
   const sc = creepPrivadoDe(t.fichaId);
   if(!sc || sc.nitros === undefined || sc.nitros === null) return null;
   const activos = (Array.isArray(sc.estados) ? sc.estados : []).filter(e => e && e.activo !== false);
@@ -2101,7 +2101,7 @@ function controlAjeno(fichaId){
 const pausaSoloMirar = () => typeof Pausa !== 'undefined' && Pausa.activa() && !soyGM;
 function puedoMover(t){
   if(!t || !fbUsuario || pausaSoloMirar()) return false;
-  return t.tipo === 'creep' ? soyGM : ((t.duenoUid === fbUsuario.uid && !controlAjeno(t.fichaId)) || controloFicha(t.fichaId));
+  return t.tipo === 'creep' ? (soyGM || controloCreepYo(t.fichaId)) : ((t.duenoUid === fbUsuario.uid && !controlAjeno(t.fichaId)) || controloFicha(t.fichaId));
 }
 function puedoMoverLibre(t){
   if(!t || !fbUsuario || pausaSoloMirar()) return false;

@@ -166,6 +166,7 @@ document.addEventListener('mousedown', e => { if(!$('#tokens-menu').hidden && !e
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('#tokens-menu').hidden) abrirTokensMenu(false); });
 
 function abrirAcciones(creepId, mensaje, sinNueva){
+  if(controloCreepYo(creepId)){ abrirAccionesNuevas(creepId); return; }   // 🧠 el creep que controla un jugador (js/164): solo la Botonera reducida
   if(!mensaje && !sinNueva && soyGM && bnActiva()){ abrirAccionesNuevas(creepId); return; }   // ⚗ prueba (paso 4, etapa 4b)
   const capa = $('#botonera-capa');
   const marco = $('#botonera-marco');
@@ -3531,6 +3532,7 @@ async function dueloTolera(d, ef){
 }
 async function dueloAplicarEfecto(d, ef){
   if(typeof deshacerFoto === 'function') await deshacerFoto(d).catch(err => console.error('Deshacer: la foto de antes', err));   // ↩ (js/138)
+  if(ef && (ef.controlMental || (ef.spec && ef.spec.controlMental)) && typeof controlMentalEmpezar === 'function') return controlMentalEmpezar(d);   // 🧠 Control Mental (js/164, P476)
   if(ef && ef.firme) return {nota: 'no se mueve'};   // 🦶 Inamovible (js/21, 2026-11-12): no pone ningún estado; lo lee quien lo empuja
   if(num(ef && ef.trae) > 0 && typeof dueloGanchoTraer === 'function') return dueloGanchoTraer(d, ef);   // 🪝 el gancho de Arrastrar (js/78, 2026-11-04)
   if(num(ef && ef.empuja) > 0) return dueloEmpujar(d, num(ef.empuja), ef.clava);

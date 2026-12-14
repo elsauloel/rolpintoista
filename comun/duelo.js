@@ -852,6 +852,7 @@ const Duelo = (() => {
     _num(p.cd) >= 0 ? 'su cooldown' : '', _num(p.ataque) > 0 ? 'su ataque del turno' : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' y $1');   // ⚔ (2026-11-29) la que cuesta «como un ataque»
   // tokDef = un token del mapa ({id, nombre, tipo, fichaId, duenoUid}); miTokenId = el token del atacante (o ''); contraDe = id del duelo que se contraataca.
   async function crear(cfg, tokDef, miTokenId, contraDe){
+    const ctlYo = cfg.yo.control || (cfg.yo.tipo === 'creep' && cfgEscuchar.creepControl ? cfgEscuchar.creepControl(cfg.yo.ref) : '');   // 🧠 Control Mental (P476)
     // 📦 Un token suelto (un objeto, 2026-11-25): sin vida no se lo puede atacar (la última puerta: los caminos que eligen objetivo ya no lo ofrecen);
     // con vida, el duelo lo lleva marcado (`defensor.objeto`): contra un objeto no hay crítico (P306 b). El mapa da el token completo
     // (`window.dueloTokenDe`, vtt-hexgrid/js/13); fuera del mapa, `tokDef` ya es el documento entero (tokensDelMapa).
@@ -867,7 +868,7 @@ const Duelo = (() => {
     const textoAtq = txtCorto((hab && hab.detalle) || cfg.ataque.habDetalle || cfg.ataque.armaDetalle || '', 600);   // 📜 el recuadro de la izquierda (2026-10-15)
     const inicial = {
       estado: 'esperando', fase: 'contacto',
-      atacante: {ref: String(cfg.yo.ref), tipo: cfg.yo.tipo, nombre: String(cfg.yo.nombre || '').slice(0, 40), uid: cfg.yo.uid || yo(), tokenId: miTokenId || ''},
+      atacante: {ref: String(cfg.yo.ref), tipo: cfg.yo.tipo, nombre: String(cfg.yo.nombre || '').slice(0, 40), uid: cfg.yo.uid || yo(), tokenId: miTokenId || '', ...(ctlYo ? {control: String(ctlYo).slice(0, 80)} : {})},   // 🧠 un creep con Control Mental: su lado lo maneja quien lo controla (P476)
       defensor: {ref: String(tokDef.fichaId || ''), tipo: tokDef.tipo, nombre: String(tokDef.nombre || '').slice(0, 40), uid: String(tokDef.duenoUid || ''), tokenId: tokDef.id, ...(esObjeto ? {objeto: true} : {}), ...(invDe ? {invDe} : {})},   // 🐝 «invocación de …» (tipoTxt)
       ataque: hab ? {tipo: 'habilidad', armaId: '', armaNombre: hab.nombre, tipoDado: _num(hab.critTipo), rango: true,
           ...(cfg.ataque.secundario ? {secundario: true} : {}),   // 🌵🪞 ni Espinas ni Espejo (un daño que no es un golpe: tanda 2 de docs/auditoria-tiradas.md)
@@ -1102,6 +1103,7 @@ const Duelo = (() => {
       ...(e.purga ? {purga: true, ...(_num(e.purgaN) > 1 ? {purgaN: Math.min(5, Math.round(_num(e.purgaN)))} : {})} : {}),   // la purga (2026-10-07)
       ...(e.disipar ? {disipar: true} : {}),   // 🧿 Disipar (2026-10-25)
       ...(e.anula ? {anula: true} : {}),   // 🚫 Anulación (2026-11-01)
+      ...(e.controlMental ? {controlMental: true} : {}),   // 🧠 Control Mental (P476): si entra, quien lo lanzó maneja al creep (vtt-hexgrid/js/164)
       ...(e.firme ? {firme: true} : {}),   // 🦶 Inamovible (2026-11-12): si entra, no lo mueven (lo lee quien lo empuja; no pone ningún estado)
       ...(e.tolera && e.tolera.stat ? {tolera: {stat: txtCorto(e.tolera.stat, 20), contra: txtCorto(e.tolera.contra || 'dmgesp', 20), valor: Math.round(_num(e.tolera.valor))}} : {}),   // 🧪 lo tolera con un stat (la Espina tóxica, 2026-11-03)
       ...(_num(e.bajaCd) > 0 ? {bajaCd: Math.min(6, Math.round(_num(e.bajaCd)))} : {}),   // 🥁 Redoble de tambores (2026-10-25)
@@ -1561,7 +1563,8 @@ const Duelo = (() => {
     if(_num(ef.cura) > 0) return {nombre: 'Curación', cura: Math.round(_num(ef.cura))};   // habilidades: cura sobre el objetivo
     if(ef.no2 !== undefined) return {nombre: 'Pierde No2', no2: Math.max(0, Math.round(_num(ef.no2))), no2Dif: !!ef.no2Dif, no2Sentado: !!ef.no2Sentado, ...(Math.round(_num(ef.no2DifCada)) > 1 ? {no2DifCada: Math.round(_num(ef.no2DifCada))} : {})};   // Sonic Boom
     if(_num(ef.bajaCd) > 0) return {nombre: 'Baja cooldowns', bajaCd: Math.round(_num(ef.bajaCd)), ...(_num(ef.spRecupera) > 0 ? {spRecupera: Math.round(_num(ef.spRecupera))} : {})};   // 🥁 Redoble de tambores (2026-10-25): el mapa le baja los cooldowns
-    if(ef.firme) return {nombre: 'No se mueve', firme: true};   // 🦶 Inamovible (2026-11-12): el «Aplicar» solo lo confirma; lo lee quien lo empuja (js/21)
+    if(ef.firme) return {nombre: 'No se mueve', firme: true};
+    if(ef.controlMental) return {nombre: 'Control mental', controlMental: true};   // 🧠 (P476): no es un estado; el mapa arranca el control (vtt-hexgrid/js/164)   // 🦶 Inamovible (2026-11-12): el «Aplicar» solo lo confirma; lo lee quien lo empuja (js/21)
     if(ef.anula) return {nombre: 'Anulación', anula: true};   // 🚫 Anulación (2026-11-01; 2026-11-02: UNO, el que elige quien la usa)
     if(ef.disipar) return {nombre: 'Disipar', disipar: true};   // 🧿 Disipar (2026-10-25): quien lo usa elige qué estado bueno le saca
     if(ef.purga) return {nombre: 'Purga', purga: true, ...(_num(ef.purgaN) > 1 ? {purgaN: Math.min(5, Math.round(_num(ef.purgaN)))} : {})};   // la purga (2026-10-07): el mapa saca el estado malo más reciente
@@ -1622,6 +1625,7 @@ const Duelo = (() => {
       if(e.purga){ o.purga = true; if(_num(e.purgaN) > 1) o.purgaN = Math.min(5, Math.round(_num(e.purgaN))); }   // la purga (2026-10-07); ⬆ cuántos estados (P470)
       if(e.disipar) o.disipar = true;   // 🧿 Disipar (2026-10-25)
       if(e.anula) o.anula = true;   // 🚫 Anulación (2026-11-01)
+      if(e.controlMental) o.controlMental = true;   // 🧠 Control Mental (P476, vtt-hexgrid/js/164)
       if(e.firme) o.firme = true;   // 🦶 Inamovible (2026-11-12)
       if(e.tolera && e.tolera.stat) o.tolera = {stat: String(e.tolera.stat).slice(0, 20), contra: String(e.tolera.contra || 'dmgesp').slice(0, 20), valor: Math.round(_num(e.tolera.valor))};   // 🧪 lo tolera con un stat (la Espina tóxica, 2026-11-03)
       if(_num(e.bajaCd) > 0) o.bajaCd = Math.min(6, Math.round(_num(e.bajaCd)));   // 🥁 Redoble de tambores (2026-10-25)
@@ -4023,7 +4027,7 @@ const Duelo = (() => {
      duelo de la maldición (no tiene cuadro propio). Una vez por duelo; si esta pantalla no es la de quien la echó, no hace nada. */
   const yetaAplicando = new Set();
   function yetaAplicarHijo(h){
-    if(!h || h.fase !== 'efectos' || yetaAplicando.has(h.id) || !(esMio(h.atacante) || (soyGM() && h.atacante.tipo === 'creep'))) return;
+    if(!h || h.fase !== 'efectos' || yetaAplicando.has(h.id) || !(esMio(h.atacante) || (soyGM() && h.atacante.tipo === 'creep' && !h.atacante.control))) return;
     const i = (h.efectos || []).findIndex(e => e && /^(enyetar|mal de ojo)$/i.test(String(e.nombre || '').trim()) && !e.aplicado && !e.aplicar && (siempreEf(e) || (e.res && e.res.exito)));
     if(i < 0) return;
     yetaAplicando.add(h.id);
@@ -5548,7 +5552,7 @@ const Duelo = (() => {
         todosH.forEach(d => {
           if(!d.contacto || d.contacto.gana !== 'atacante' || !d.hab || !d.hab.tira || d.hab.tira.stat !== 'pdgmg' || pdgEspAvisado.has(d.id)) return;
           pdgEspAvisado.add(d.id);
-          if(!pdgEspPrimera && (esMio(d.atacante) || (soyGM() && d.atacante && d.atacante.tipo === 'creep'))) try{ cfgEscuchar.pdgEspGanado(d); }catch(err){ console.error('Duelo: pdgEspGanado', err); }
+          if(!pdgEspPrimera && (esMio(d.atacante) || (soyGM() && d.atacante && d.atacante.tipo === 'creep' && !d.atacante.control))) try{ cfgEscuchar.pdgEspGanado(d); }catch(err){ console.error('Duelo: pdgEspGanado', err); }
         });
         pdgEspPrimera = false;
       }
@@ -5564,7 +5568,7 @@ const Duelo = (() => {
         listaH.forEach(d => {
           if(d.estado !== 'resuelto' || !d.ataque || d.hab || disparoAvisado.has(d.id)) return;
           disparoAvisado.add(d.id);
-          if(!disparoPrimera && (esMio(d.atacante) || (soyGM() && d.atacante && d.atacante.tipo === 'creep'))) try{ cfgEscuchar.disparoResuelto(d); }catch(err){ console.error('Duelo: disparoResuelto', err); }
+          if(!disparoPrimera && (esMio(d.atacante) || (soyGM() && d.atacante && d.atacante.tipo === 'creep' && !d.atacante.control))) try{ cfgEscuchar.disparoResuelto(d); }catch(err){ console.error('Duelo: disparoResuelto', err); }
         });
         disparoPrimera = false;
       }

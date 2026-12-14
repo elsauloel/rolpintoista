@@ -3495,3 +3495,14 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   busca zonas de gas (`ZonaDetalle.esGas` por `zonaNombre`/`trampaNombre`; una trampa, solo disparada) que toquen una casilla de fuego (`esFuego`, js/50).
   `gasExplotar`: borra la nube, el momento `estallido` (`explosionEmpezar`), la línea de la Mesa y un área sin tirada con el centro fijo en la nube
   (`dueloElegirAreaMapa` con `centroFijo`, `sinOposicion`, `fuegoAmigo`, `incluyePropio`): 2d6 de fuego, `ignoraDef`. Probado con clics en «Prueba · General».
+
+- **🧠 Control Mental: el jugador maneja al creep** (2026-12-14, dueño, P476; `js/164-control-mental.js`): el hechizo es un duelo (Especial contra
+  Res.Mt, efecto `controlMental`, que no es un estado: `dueloAplicarEfecto` js/13 → `controlMentalEmpezar`). Contra un creep, un momento `control`
+  (estado pidiendo → activo → listo; no va a la Crónica, js/16) hace de puente: la pantalla del GM le llena los No2 (como si empezara su turno) y
+  publica la copia del creep (`datos.copia`, solo cuando cambia en su pantalla); en la de quien controla, la copia entra en `creepsPriv` (con
+  `control: true`, que `actualizarEscuchasCreeps` no toca) y todo el código del creep anda igual: `modificarCreep` (js/09) → `controlModificar`
+  (aplica en la copia, pide los cambios `p_<id>` y cobra los SP a quien controla: durante el cambio el creep «tiene» 9999 SP) y `moverToken`
+  (js/07) → `controlMover`; el GM toma cada pedido con una transacción. `controloCreepYo(id)` abre el token (`puedoMover` js/04, `costoMoverCreep`,
+  el HUD con solo 🧠 js/10, la Botonera js/11/13) y la Botonera reducida (`CreepBotonera.html(sc, {control})`: Atacar y las habilidades, sin las que
+  cuestan vida, y «🧠 Finalizar control»); el duelo que abre lleva `atacante.control` (sus tiradas, de él; las defensas del creep, del GM). Sin No2,
+  avisa y ofrece terminar. Contra un personaje: a mano. Limitación: las áreas del creep controlado las resuelve la pantalla del GM.

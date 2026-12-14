@@ -506,6 +506,7 @@ const CreepAcciones = (() => {
   // ⚡ `flashAjeno` (dueño, 2026-12-11): un Flash en turno ajeno también paga su SP con cooldown (y con SP, el doble).
   async function confirmarSP(sc, h, flashAjeno){
     if(!pagaConSp(sc, h) && !flashAjeno) return true;
+    if(sc && sc._controlMental) return true;   // 🧠 controlado (vtt-hexgrid/js/164): los SP los paga quien lo controla, no el creep
     const cuesta = C().costoSpHab(sc, h) * (flashAjeno && pagaConSp(sc, h) ? 2 : 1), tiene = C().spActual(sc);
     if(tiene >= cuesta) return true;
     const t = `${sc.nombre} tiene ${fmt(tiene)} de SP y ${h.nombre || 'la habilidad'} cuesta ${fmt(cuesta)}. ¿Usarla igual? (queda en 0)`;
@@ -595,7 +596,8 @@ const CreepAcciones = (() => {
     if(costoHp > 0) partes.push(`−${fmt(costoHp)} HP`);
     if(num(h.curaHp) > 0) partes.push(`+${fmt(num(h.curaHp))} HP`);
     if(falta) partes.push(`⚠ ${falta}: se ejecutó como semiautomática`);
-    if(p.costoSp) partes.push(`−${fmt(p.costoSp)} SP (quedan ${fmt(C().spActual(sc))})`);   // 💧 modo SP
+    if(p.costoSp && sc._controlMental) partes.push(`−${fmt(p.costoSp)} SP (los pagás vos)`);   // 🧠 controlado (vtt-hexgrid/js/164)
+    else if(p.costoSp) partes.push(`−${fmt(p.costoSp)} SP (quedan ${fmt(C().spActual(sc))})`);   // 💧 modo SP
     else if(h.cd > 0) partes.push(`cooldown ${fmt(Math.max(num(h.cd), num(h.cdActual)))} turno(s)`);   // (el de más de elegir el elemento, 2026-11-01)
     if(efecto) partes.push(efecto.permanente || !num(efecto.turnos) ? `${efecto.nombre} (sin límite)` : `${efecto.nombre} (${fmt(efecto.turnos)}t)`);   // (2026-10-24: Carga arcana decía «0t»)
     ui.toast(`${h.nombre||'Habilidad'} ${partes.join(' · ')}`);

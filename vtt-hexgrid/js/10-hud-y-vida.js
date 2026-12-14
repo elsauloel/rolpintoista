@@ -76,6 +76,8 @@ function hudHtml(t){
   const icono = (clave, simbolo, titulo, activo) =>
     `<button type="button" class="hud-circulo icono${activo ? ' abierto' : ''}" data-hud-boton="${clave}" title="${titulo}">${simbolo}</button>`;
 
+  // 🧠 El creep que controla este jugador (P476, dueño: «alrededor del token solamente va a haber el botón de la botonera y nada más»).
+  if(t.tipo === 'creep' && !soyGM && controloCreepYo(t.fichaId)) return '<div class="hud-anillo">' + icono('rayo', '🧠', 'Abrir la Botonera del creep que controlás (atajo: B)') + '</div>';
   const fichaDeToken = t.tipo === 'pj' && t.fichaId ? t.fichaId.split(SEP_INVOCACION)[0] : '';
   // Una invocación la maneja el mismo dueño que su personaje: mismo ⚡
   // (Botonera propia) que un PJ, ya no queda afuera.

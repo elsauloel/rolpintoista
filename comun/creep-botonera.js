@@ -173,6 +173,39 @@ const CreepBotonera = (() => {
       ${f.cdHtml || ''}
     </div>`;
 
+    // 🧠 Control Mental (P476, 2026-12-14, dueño: «en la botonera solamente va a haber los botones de atacar, probabilidad de golpe y los botones de los
+    // skills, con su descripción, su costo, el botón de ejecutar»): lo que ve quien lo controla. Sin Ver, sin 🔍, sin cooldown a mano, sin defensas.
+    if(o.control){
+      const ataques = combate.filter(f => /data-(atacarcreep|especialcreep)=/.test(f.attr || ''));
+      const filaCtl = f => `
+      <div class="accion-row" style="display:block${f.pieza ? ';margin-left:22px;border-left:2px solid #7a5532;padding-left:8px' : ''}">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div class="accion-nombre">${f.pieza ? '↳ ' : ''}${esc(f.nombre)}</div>
+          <span class="hab-estado ${f.disabled ? 'cd' : 'ok'}">${esc(String(f.motivo || '').replace(/^Sin SP · /, '').replace(/(\d+) SP/, '$1 SP (los pagás vos)'))}</span>
+          <button class="hab-ejecutar${f.flash ? ' bt-flash' : ''}" ${f.attr} ${f.disabled ? 'disabled' : ''}>${esc(f.boton)}</button>
+          ${f.segunda || ''}
+        </div>
+        ${f.detalle ? `<div class="hint" style="margin-top:4px;white-space:pre-line">${esc(f.detalle)}</div>` : ''}
+      </div>`;
+      const cuerpoCtl = `
+    <div class="botonera-caja">
+      <div class="hint" style="margin-bottom:8px">🧠 Lo controlás hasta que se le acaben los No2 o toques «Finalizar control». Los SP de sus habilidades los pagás vos.</div>
+      <button type="button" class="btn" data-control-fin="${esc(sc.id)}" style="background:#5a2d82;color:#fff;font-weight:700">🧠 Finalizar control</button>
+    </div>
+    <div class="botonera-caja">
+      <div class="acciones-grupo-label" style="margin-top:0">Atacar</div>
+      <div class="botonera-combate-grid">${ataques.map(f => `
+        <button type="button" class="botonera-tile${f.sinNitros ? ' bt-sin-nitros' : ''}${f.mt.clase}" ${f.attr} title="${esc(f.motivo + f.mt.titulo)}">
+          <span class="bt-label">${esc(f.nombre)}</span><span class="bt-value bt-value-formula">🎲${f.dado ? ` ${esc(f.dado)}` : ''}</span>${f.mt.html}
+        </button>`).join('') || '<div class="hint">No tiene con qué atacar.</div>'}</div>
+    </div>
+    <div class="botonera-caja">
+      <div class="acciones-grupo-label" style="margin-top:0">Habilidades</div>
+      <div class="botonera-list-grid">${filasHab.filter(f => !(num(f.hab && f.hab.hpCosto) > 0)).map(filaCtl).join('') || '<div class="hint">No tiene habilidades.</div>'}</div>
+    </div>`;
+      return {titulo: sc.nombre, badge: `🧠 Controlado · No2 ${fmt(num(sc.nitros))}/${fmt(nitrosMax(sc))}`, html: cuerpoCtl + Combatiente.FLASH_CSS};
+    }
+
     const cuerpo = `
     <div class="botonera-grid botonera-grid-even">
       <div class="botonera-caja">

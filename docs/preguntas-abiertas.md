@@ -5016,3 +5016,19 @@ Respuestas del dueño a la auditoría de Misceláneas (2026-12-14), programadas 
 - **Nivel 2**: entrar con 1 No2, sin SP; salir apuñalando con +4 a la Probabilidad de Golpe y Crítico frecuente +2; Rengo 2 turnos (con crítico,
   Rengo 3 y Lisiado 2); el temblor te saca solo con 1 o 2 (20 %).
 - **Pedos Tóxicos**: se deja como está.
+
+## P476 · Control Mental: el jugador maneja al creep (2026-12-14) — ✅ decidida y programada (falta probarla en una sesión real)
+
+Dueño (2026-12-14): «al hacer control mental, es como si empezara el turno del creep. El creep dispone de sus nitros, completos, y vas a poder
+controlarlo hasta que se le acaben. El SP que gastes del creep lo usa la persona que controla… cuando terminás las acciones, ponés Finalizar
+control y se devuelve. El controlador puede seleccionar el token. Alrededor del token solamente va a haber el botón de la botonera… en la botonera
+solamente los botones de atacar, probabilidad de golpe y los de los skills, con su descripción, su costo, el botón de ejecutar. Cualquier otra
+tirada que requiera, evasión, resistencia, la va a hacer el controlador original».
+
+- Hecho: el hechizo es un duelo (Especial contra Res.Mt); al entrar contra un creep, la pantalla del GM le llena los No2 y le pasa al jugador una
+  copia (momento `control`, `vtt-hexgrid/js/164-control-mental.js`); el jugador lo mueve y usa la Botonera reducida (`CreepBotonera.html` con
+  `control`), lo que cambia lo guarda el GM; los SP los paga el jugador; sin No2, avisa y ofrece «🧠 Finalizar control». Contra un personaje: a mano.
+- Hace falta la pantalla del GM abierta en el mapa (es la que guarda lo del creep).
+- **Supuestos de Claude, a confirmar**: (a) las habilidades sobre sí mismo valen; (b) puede atacar a otros creeps; (c) las que cuestan vida no
+  aparecen. Limitación: las áreas que lance el creep controlado las sigue resolviendo la pantalla del GM.
+- **Abierto**: el nivel 2 del Control Mental con esta mecánica (propuesta anterior: +3 a la tirada y volver a tirar por 2 SP para seguir).

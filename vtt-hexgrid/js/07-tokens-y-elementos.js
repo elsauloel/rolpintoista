@@ -1439,6 +1439,7 @@ async function moverToken(id, col, fila, celdas, levita, vista, freno){   // `fr
   if(celdas && celdas.length > 1) contarCasilleros(id, celdas.length - 1);
   const t = tokens.get(id);
   if(!t) return;
+  if(t.tipo === 'creep' && !soyGM && controloCreepYo(t.fichaId)) return controlMover(id, col, fila, celdas, levita);   // 🧠 lo mueve la pantalla del GM (js/164)
   giroLibre.clear();   // moverse es una acción: cierra los giros gratis de antes (el de este se abre al guardar)
   // Se mueve ya en pantalla; si Firebase lo rechaza, vuelve solo a su lugar.
   t.col = col; t.fila = fila;

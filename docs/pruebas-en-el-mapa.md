@@ -4256,3 +4256,11 @@ Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en
 ### Excavar (P475, 2026-12-14) — ⏳ falta ver en el mapa
 - Empezar el turno bajo tierra cobra 1 SP (y el renglón «🕳 Bajo tierra» en el cartel del inicio del turno y en la Mesa).
 - Nivel 2: entrar sin SP, el golpe con +4 y Crítico +2, Rengo 2 turnos; el d10 del temblor saca solo con 1 o 2.
+
+### 🧠 Control Mental: el jugador maneja al creep (P476, 2026-12-14) — ✅ probado con clics (GM y Jugador 1, «Prueba · General»)
+
+- Probado: el duelo (Especial contra Res.Mt) y el control al ganarlo; la Botonera reducida (Atacar, habilidades, «Finalizar control», «Controlado ·
+  No2»); moverlo (cobra el No2 y la pantalla del GM lo guarda); un ataque del creep controlado (la tirada la hace el jugador, la defensa el GM);
+  los SP los paga el jugador (línea «paga N SP»); Finalizar control (vuelve al GM).
+- Falta ver en una sesión real: una habilidad de área del creep controlado (la resuelve la pantalla del GM), qué pasa si el GM cierra el mapa
+  en medio, y contra un personaje (queda a mano).

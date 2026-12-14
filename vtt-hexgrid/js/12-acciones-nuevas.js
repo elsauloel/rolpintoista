@@ -5,7 +5,7 @@
    salen de la parte privada del creep que el mapa ya escucha (creepsPriv). Por ahora solo dibuja: cada botón se lo pide a GM
    Tools en el marco (mensaje 'acciones-delegar'), que lo toca como siempre; lo que abra (el menú de ataque, Ver, un cartel) sale
    encima, en la capa de siempre. Sin 🔍 todavía (la de los creeps vive en GM Tools: 4c). */
-const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=20261204humanos', '../comun/creep-botonera.js?v=piezas1211', '../comun/creep-acciones.js?v=apuresp1', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=flash1211b'];
+const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=20261204humanos', '../comun/creep-botonera.js?v=20261214cm2', '../comun/creep-acciones.js?v=20261214cm2', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=flash1211b'];
 var ac = null;          // {creepId, host, raiz}
 var acCss = '';
 var acCargando = null;
@@ -39,7 +39,7 @@ function acDibujar(){
   // El catálogo para cargarle consumibles al cinturón (2026-10-04): llega con las piezas de la Botonera nueva.
   const consumibles = typeof CATALOGO_BASE !== 'undefined' ? CreepAcciones.consumiblesDe(CATALOGO_BASE) : null;
   if(!consumibles && typeof bnCargarPiezas === 'function' && !ac.cargandoCatalogo){ ac.cargandoCatalogo = true; bnCargarPiezas().then(() => acDibujar()).catch(() => {}); }
-  const r = CreepBotonera.html(sc, {atajos: true, parryPendiente: acParry.has(ac.creepId), consumibles, cinSel: ac.cinSel, ...(typeof armasOpciones === 'function' ? armasOpciones(tokenDeCreep(ac.creepId)) : {}), ...(typeof atrapadosOpciones === 'function' ? atrapadosOpciones(tokenDeCreep(ac.creepId)) : {})});
+  const r = CreepBotonera.html(sc, {control: controloCreepYo(ac.creepId), atajos: true, parryPendiente: acParry.has(ac.creepId), consumibles, cinSel: ac.cinSel, ...(typeof armasOpciones === 'function' ? armasOpciones(tokenDeCreep(ac.creepId)) : {}), ...(typeof atrapadosOpciones === 'function' ? atrapadosOpciones(tokenDeCreep(ac.creepId)) : {})});
   const scroll = ac.host.scrollTop;
   cuerpo.innerHTML = `<div class="modal acciones-modal">
     <header>
@@ -317,12 +317,12 @@ function acDueloUi(){
     publicar: (sc, t) => acPublicar(sc, t),
     toast: t => toast(t),
     confirmar: t => AvisoCombate.preguntar(t, {icono: '⚔', titulo: '¿Atacar igual?', si: 'Atacar igual', no: 'No'}),   // el cartel del juego (un confirm() nativo congelaba la pestaña)
-    soy: lado => !!(lado && lado.tipo === 'creep' && soyGM && creepPrivadoDe(lado.ref)),
+    soy: lado => !!(lado && lado.tipo === 'creep' && (soyGM || controloCreepYo(lado.ref)) && creepPrivadoDe(lado.ref)),   // 🧠 o quien lo controla (js/164)
     borrarParry: ref => acParry.delete(ref),
   };
 }
 function acHooksDuelo(lado){
-  if(!lado || lado.tipo !== 'creep' || !soyGM || !bnActiva() || typeof CreepDuelo === 'undefined' || !creepPrivadoDe(lado.ref)) return null;
+  if(!lado || lado.tipo !== 'creep' || !(soyGM || controloCreepYo(lado.ref)) || !bnActiva() || typeof CreepDuelo === 'undefined' || !creepPrivadoDe(lado.ref)) return null;
   return CreepDuelo.hooks(acDueloUi());
 }
 
@@ -923,6 +923,7 @@ function acCrear(){
     const b = e.target.closest('button');
     if(!b || !ac) return;
     if(b.dataset.acCerrar !== undefined){ cerrarAccionesNuevas(); return; }
+    if(b.dataset.controlFin !== undefined){ controlFinalizar(b.dataset.controlFin); return; }   // 🧠 Finalizar control (js/164)
     if(b.dataset.acObj){
       raiz.querySelector('#ac-objetivo').classList.remove('open');
       const pend = acObjetivoPendiente;

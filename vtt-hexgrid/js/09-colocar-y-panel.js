@@ -690,6 +690,7 @@ function hashGm(s){
 // Cambia el creep completo (parte privada) en una transacción y pone al día
 // su resumen público y la firma. Devuelve lo que devuelva cambiar(sc).
 async function modificarCreep(creepId, cambiar){
+  if(!soyGM && controloCreepYo(creepId)) return controlModificar(creepId, cambiar);   // 🧠 el creep que controla este jugador: lo guarda la pantalla del GM (js/164)
   const base = fbDb.doc(fbRutaCampana(`creeps/${creepId}`));
   const privRef = base.collection('privado').doc('ficha');
   return fbDb.runTransaction(async tx => {
@@ -836,7 +837,7 @@ function actualizarEscuchasCreeps(){
     ? [...tokens.values()].filter(t => t.tipo === 'creep' && t.fichaId).map(t => t.fichaId)
     : []);
   creepsPriv.forEach((e, id) => {
-    if(queridos.has(id)) return;
+    if(queridos.has(id) || (e && e.control)) return;   // 🧠 la copia del creep que controla este jugador (js/164) no se toca
     e.cortar();
     creepsPriv.delete(id);
   });

@@ -2738,6 +2738,8 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     if(e && e.disipar) return {nombre: 'Disipar', caras: 1, exitos: 1, spec: null, disipar: true, detalle: 'Le saca uno de sus estados buenos: lo elige quien lo usa.'};
     // 🚫 Anulación (2026-11-01, dueño: el «Dispel Magic»): le saca UNO de sus estados buenos mágicos, el que elige quien la usa (2026-11-02, dueño: «no puede
     // cancelar todos los estados, tiene que elegir uno»; Combatiente.esEstadoMagico); a una invocación, la hace desaparecer (js/13).
+    // 🧠 Control Mental (P476): no es un estado; si entra, el mapa arranca el control (vtt-hexgrid/js/164).
+    if(e && e.controlMental) return {nombre: 'Control mental', caras: 1, exitos: 1, spec: null, controlMental: true, detalle: String(e.detalle || 'Si entra, quien lo lanzó maneja al creep hasta que se le acaben los No2.').slice(0, 200)};
     if(e && e.anula) return {nombre: 'Anulación', caras: 1, exitos: 1, spec: null, anula: true, detalle: 'Le saca uno de sus estados buenos mágicos, el que elija quien la usa; una invocación desaparece.'};
     // 🥁 Baja cooldowns (2026-10-25, el Support, Redoble de tambores): a un creep que trabaja con cooldown, −`bajaCd` a cada cooldown activo (js/13).
     if(e && nf(e.bajaCd) > 0) return {nombre: 'Baja cooldowns', caras: 1, exitos: 1, spec: null, bajaCd: Math.round(nf(e.bajaCd)),

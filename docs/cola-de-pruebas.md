@@ -21,11 +21,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 
 ### 🧠 Control Mental: que el jugador maneje al creep controlado (dueño, 2026-12-12: «para después de las clases»)
 
-- [ ] Que el Mago que gana el Control Mental maneje al creep desde una Botonera del creep en su pantalla (Atacar y Ejecutar habilidad, con su
-  detalle; sin abrir su ficha). Los datos del creep son solo del GM (reglas de Firestore), así que la pantalla del GM hace de puente: le publica
-  al jugador una copia de lo que necesita para pelear y ejecuta lo que él pide con el código de los creeps; se cobra solo lo del Mago (1 SP y 1
-  No2 por cada No2 que gaste el creep). Decidir antes: qué pasa con las habilidades del creep sobre sí mismo, y el nivel 2 de Control Mental
-  («mejores tiradas para mantener el control»; P468), que se hace junto con esto.
+- [x] Hecho y probado con clics (2026-12-14, P476, `vtt-hexgrid/js/164-control-mental.js`): el duelo Especial contra Res.Mt; al ganarlo el creep
+  empieza su turno con todos sus No2 y el Mago lo mueve, ataca y usa sus habilidades desde la Botonera reducida (los SP los paga él); «🧠 Finalizar
+  control» lo devuelve. La pantalla del GM hace de puente (tiene que estar abierta). Falta: el nivel 2 y confirmar los supuestos (P476).
 
 ### ✨ La luz de los creeps en el mapa (anotado 2026-12-11, al cargar el Gusano de luz)
 

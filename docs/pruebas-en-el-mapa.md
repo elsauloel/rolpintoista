@@ -4241,3 +4241,9 @@ Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en
 - ⏳ Falta ver: la mordida de 1d8 al empezar el turno de la víctima (hace falta el orden de turnos), Enyetar con el −1 en un duelo real,
   la Tormentosa entrando con 2 stacks, Drenar X+2dX, Balas X d6, Transfusión hasta 2× Especial, la Nube y la Anulación de diámetro 5.
   Las pruebas automáticas ya cubren sus números.
+
+### Summoner nivel 2 (P474, 2026-12-14) — ⏳ falta ver en el mapa
+- La Nube de mosquitos: al picar, la mitad del daño cura al summoner (y en nivel 2, +3 a su tirada).
+- La Transformación con los atributos repartidos (por ejemplo F 12 · C 9 · D 9 · A 6) y su vida máxima.
+- La Invocación de nivel 2: pide repartir los 4 puntos de más antes de invocarla.
+- Subir la Wallnut a nivel 2: su tarjeta pasa a Constitución 16 (vida 80).

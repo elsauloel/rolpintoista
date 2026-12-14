@@ -161,10 +161,11 @@ function zonaDueloHab(el){
   const valor = Number.isFinite(el.zonaTiraValor) ? el.zonaTiraValor : Math.round(num(el.zonaResistValor));
   const f = typeof formulaParaValor === 'function' ? formulaParaValor(valor) : null;
   const tipo = Combatiente.elementoDe(el.zonaDanoTipo) || 'arcano';
-  const dano = el.zonaDanoDif ? {formula: '', diferencia: true, tipo, ignoraDef: !!el.zonaIgnoraDef, ...(el.zonaDirecto ? {directo: true} : {})}
+  const drena = num(e.drenaPct) > 0 ? {drena: true, drenaPct: Math.min(100, Math.round(num(e.drenaPct)))} : {};   // 🩸 la Nube de mosquitos: la mitad, a quien la invocó (P474)
+  const dano = el.zonaDanoDif ? {formula: '', diferencia: true, tipo, ignoraDef: !!el.zonaIgnoraDef, ...(el.zonaDirecto ? {directo: true} : {}), ...drena}
     : el.zonaDano ? {formula: el.zonaDano, tipo, ignoraDef: !!el.zonaIgnoraDef, ...(el.zonaDirecto ? {directo: true} : {})} : null;
   const efectos = [];
-  if(e.nombre){ const {duelo, porTirada, alEmpezar, tiraSuya, altura, ...spec} = e; efectos.push({nombre: e.nombre, caras: 1, exitos: 1, spec}); }
+  if(e.nombre){ const {duelo, porTirada, alEmpezar, tiraSuya, altura, drenaPct, tiraBono, ...spec} = e; efectos.push({nombre: e.nombre, caras: 1, exitos: 1, spec}); }
   const tabla = Combatiente.porTiradaNorm(e.porTirada), m = String(el.zonaTiraExtra || '').match(/d(\d+)/i);
   if(tabla.length && m && dano){
     const caras = Math.max(2, Math.min(100, num(m[1]))), desde = Math.min(...tabla.map(x => x.desde));
@@ -175,7 +176,7 @@ function zonaDueloHab(el){
   // 🎲 `tiraSuya` (P295, dueño, 2026-11-25, la Nube tóxica de la clase: «el dueño tira su Especial cada vez»): quien la creó tira su stat de verdad (el de
   // ahora, con su botón), en cada tanda; no el valor de cuando la tiró ni la tirada de una tanda anterior (zonaDueloTiraSuya, js/13).
   return {nombre: el.zonaNombre || 'Zona', objetivo: 'area', radio: 2,
-    tira: f && !e.tiraSuya ? {formula: f.formula, etq: etqTira} : {stat: tiraStat, etq: etqTira},
+    tira: f && !e.tiraSuya ? {formula: f.formula, etq: etqTira} : {stat: tiraStat, etq: etqTira, ...(num(e.tiraBono) ? {bono: num(e.tiraBono)} : {})},
     contra: [{modo: resStat, stat: resStat, etq: etqRes}], dano, efectos, sinDodge: true, zonaId: el.id, detalle: detalle.slice(0, 600)};
 }
 // Ordena los tokens en sentido horario alrededor del centro, empezando por el más cercano.

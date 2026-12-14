@@ -45,6 +45,7 @@ const Glosario = (() => {
     {titulo: 'Tiro alto sin castigo', re: 'Tiro alto sin castigo', texto: 'Tiro alto sin castigo: el tiro alto (por encima de los tokens) no te resta PdG.'},
     {titulo: 'Blanco en movimiento', re: 'Blanco en movimiento|Contra el que corre', texto: 'Blanco en movimiento: PdG de más contra un rival que se movió 3 casilleros o más en su último turno completo (en la primera ronda, si todavía no jugó, no cuenta).'},
     {titulo: 'Abanico', re: 'Abanico', texto: 'Abanico: si en el mismo turno le disparás a un blanco distinto del anterior, ese disparo suma +1 PdG.'},
+    {titulo: 'Humanos+', re: 'Humanos\\+', texto: 'Humanos+: humanos, elfos, enanos y otras especies civilizadas (un tipo de criatura de los creeps).'},
     {titulo: 'Contra humanos', re: 'Contra humanos', texto: 'Contra humanos: daño de más contra un creep Humanos+ o humanoide (el arco del cazador de recompensas).'},
     {titulo: 'Contra lo sobrenatural', re: 'Contra lo sobrenatural', texto: 'Contra lo sobrenatural: daño de más contra un creep no-muerto, demonio, interdimensional o adefesio. ⚙ Lo suma el mapa según el tipo de criatura del creep.'},
     {titulo: 'Arco duro', re: 'Arco duro', texto: 'Arco duro: si tu Fuerza es menor que la que dice, tus disparos con este arco tienen −2 PdG.'},

@@ -255,6 +255,22 @@ const InvCalculo = (() => {
     return inv;
   }
 
+  /* ⬆ La habilidad subió (o bajó) de nivel (P474, 2026-12-14): la tarjeta que ya tenía toma los números de la plantilla nueva (atributos, Defensa,
+     crítico, el bono de las picaduras); lo demás de la tarjeta (su vida actual, su equipo, sus estados) queda. → la tarjeta, o null. */
+  function plantillaAlDia(S, h, viejo){
+    if(S && h && !h.invoca && viejo && viejo.invoca) h.invoca = structuredClone(viejo.invoca);   // (la copia del otro nivel no trae el vínculo)
+    if(!S || !h || !h.invocaPlantilla || !h.invoca || !h.invoca.invId) return null;
+    const inv = (S.invocaciones || []).find(i => i && i.id === h.invoca.invId);
+    if(!inv) return null;
+    const pl = h.invocaPlantilla;
+    ['fue', 'con', 'des', 'agl', 'defensa', 'picaBono'].forEach(k => { if(pl[k] !== undefined) inv[k] = pl[k]; else if(k === 'picaBono') delete inv[k]; });
+    if(Array.isArray(pl.crit)) inv.crit = pl.crit.slice(0, 5);
+    migrar(inv);
+    actualizarHpMaxPorCon(inv);
+    inv.nitros = Math.min(num(inv.nitros), nitrosMax(inv));
+    return inv;
+  }
+
   // Rellena campos que invocaciones viejas (guardadas antes de esta
   // actualización) no tienen, para que el resto del código no se tope con
   // undefined. Convierte Acciones/Movimiento (viejo) a No2, igual que ya
@@ -354,5 +370,5 @@ const InvCalculo = (() => {
   return {pastorDe, mantenerSpDe, no2InvocadorDe, aMantener, spLibre, mantenerElegir, mantenerAplicar, mantenerTxt, iniFijo, defensas, IT2_INV, ATTR_IDS_INV, INV_STAT_EXCLUIR, INV_DERIVADOS_POR_ATTR, INV_STAT_ATTR, INV_STATS_TIRADA_IDS, INV_STATS_HAB,
     fuentesEquipo, modTotal, aportesMod, estadosArmadura, aporteArmadura, defensaEfectiva, critEfectivo, estadoActivo, statValor,
     nitrosMax, habAtaque, pesoArma, defensa, bloqueoValor, parryValor, parryExtra, pdgExtra, famExtra, costoAtaque, costoAtaqueCon, costoNitrosHab, costoHabTxt, bloqueoHab, danoTxt, ataqueTxt, alcance,
-    modsAfectanHp, actualizarHpMaxPorCon, vidaEstDe, vidaEstadosAlDia, invocar, migrar, regenPasivas, plantillaDeHab, espDelInvocador};
+    modsAfectanHp, actualizarHpMaxPorCon, vidaEstDe, vidaEstadosAlDia, invocar, migrar, regenPasivas, plantillaDeHab, plantillaAlDia, espDelInvocador};
 })();

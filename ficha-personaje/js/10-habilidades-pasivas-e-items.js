@@ -118,6 +118,7 @@ async function subirNivelHab(it){
   const i = S.habilidades.indexOf(it);
   if(i < 0) return;
   S.habilidades[i] = nueva;
+  if(typeof InvCalculo !== 'undefined' && InvCalculo.plantillaAlDia) InvCalculo.plantillaAlDia(S, nueva, it);   // 🐾 la tarjeta de su invocación, con los números nuevos
   renderList('habilidades'); refresh();
   toast(`⬆ ${it.nombre} subió a nivel 2 (${fmt(costo)} de Job)`);
 }
@@ -129,6 +130,7 @@ async function bajarNivelHab(it){
   const i = S.habilidades.indexOf(it);
   if(i < 0) return;
   S.habilidades[i] = nueva;
+  if(typeof InvCalculo !== 'undefined' && InvCalculo.plantillaAlDia) InvCalculo.plantillaAlDia(S, nueva, it);
   renderList('habilidades'); refresh();
   toast(`⬇ ${it.nombre} volvió a nivel 1`);
 }

@@ -4971,3 +4971,26 @@ Respuestas del dueño (2026-12-14):
 - Wallnut, Nube de mosquitos y Flor Deku: quedan como están hoy (vida de su Constitución; la Flor Deku escupe con su Destreza).
 - Frenesí: solo a las invocaciones; el invocador no tiene el bono (`efectoSoloInvocaciones`). Costo igual (3 SP + 1 por invocación, 3 No2).
 - Transformación: queda como está (11 puntos, vida de la Constitución 9, 8 SP); se arregló el texto de las reglas, que decía 10 puntos.
+
+## P474 · Summoner, nivel 2 (2026-12-14) — 🟡 en parte decidida y programada
+
+Respuestas del dueño a la propuesta (2026-12-14), ya programadas (`comun/skills-clase.js`, campo `nv2`):
+- **Invocación**: 7 SP (antes 5); nivel 2, 9 SP con 32 puntos de atributos y 9 de armamento natural (`formaPuntos`, `formaAtribTotal`;
+  `comun/transformacion.js` reparte los que falten antes de invocarla). Se sacó «su vida es la que da su Constitución» del texto.
+- **Creep al azar**: «sin Humanos+» (sin la lista); «Humanos+» entra al glosario (`comun/glosario.js`).
+- **«Especial» → «Efecto especial»** en las tiradas de la Wallnut, la Enredadera, la Raíz y la Nube; el **Elemental** explota con el Efecto
+  especial × 2 contra la **Res. especial** (`comun/ficha-resumen.js`, `vtt-hexgrid/js/54`).
+- **Nube de mosquitos**: 5 SP (nivel 2, 7 SP y +3 a su tirada: `picaBono`); la mitad del daño que hace cura al summoner (`drenaPct` 50 en su
+  zona, `vtt-hexgrid/js/112` y `js/152`).
+- **Wallnut** nv2 Constitución 16; **Enredadera** nv2 7 casillas; **Duende** nv2 Agilidad 18; **Flor Deku** nv2 Destreza 16 y Constitución 5
+  (el texto de sus semillas, simplificado: un d4). Al subir de nivel, la tarjeta de la invocación toma los números nuevos (`InvCalculo.plantillaAlDia`).
+- **Raíz Tentacular**: 4 SP (nivel 2, 5 SP, 4d4 y hasta 3 turnos). ⏳ El rework (tentáculo que queda en el mapa, flor de alcance 2, ataque de
+  oportunidad, dura hasta que lo maten) espera: vida y atributos, si se mantiene con SP y cuántas acciones por turno.
+- **Frenesí**: sin «(vos no)» ni «Se suma con Bendecido»; nivel 2, +4 y 4 SP.
+- **Transformación**: los 36 puntos (9 cada uno) se reparten entre Fuerza, Constitución, Destreza y Agilidad (dueño: «que los 9 en cada uno de
+  los otros stats se puedan distribuir entre sí»; `atribForma`); nivel 2, 40 puntos y 13 de armamento natural.
+
+Abiertas:
+1. Creep al azar de nivel 2 («nivel 1 y 3 puntos de stat más»): ¿los 3 puntos los reparte el jugador o van fijos?
+2. Raíz Tentacular nueva: vida y atributos del tentáculo, mantenimiento y acciones por turno.
+3. Elementales: los atributos claros de los cuatro y los nuevos (tóxico, siniestro, luz, ácido); después, su nivel 2.

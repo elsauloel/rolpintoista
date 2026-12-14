@@ -434,9 +434,9 @@ function elementalExplotar(t, ex, ficha){
     return;
   }
   const v = Math.max(0, Math.round(num(ex.valor))), fp = formulaParaValor(v), fo = typeof fp === 'string' ? fp : String((fp && fp.formula) || v);
-  mesaLinea(`💥 ${nom} explota: Especial × 2 (${v}) de ${quien} contra la Res. mental de cada rival alrededor; el daño, la diferencia (${tipo})`, 'recordatorio');
-  const hab = {nombre: `💥 ${nom} explota`.slice(0, 60), objetivo: 'area', radio: Math.max(1, Math.round(num(ex.radio)) || 1), tira: {formula: fo, etq: 'Especial × 2'},
-    contra: [{modo: 'resm', stat: 'resm', etq: 'Res.Mt'}], dano: {formula: '', diferencia: true, tipo, ignoraDef: true}, efectos: [], sinOposicion: false};
+  mesaLinea(`💥 ${nom} explota: Efecto especial × 2 (${v}) de ${quien} contra la Res. especial de cada rival alrededor; el daño, la diferencia (${tipo})`, 'recordatorio');
+  const hab = {nombre: `💥 ${nom} explota`.slice(0, 60), objetivo: 'area', radio: Math.max(1, Math.round(num(ex.radio)) || 1), tira: {formula: fo, etq: 'Ef.Esp × 2'},
+    contra: [{modo: 'resmg', stat: 'resmg', etq: 'Res.Esp'}], dano: {formula: '', diferencia: true, tipo, ignoraDef: true}, efectos: [], sinOposicion: false};
   setTimeout(() => {
     try{ dueloElegirAreaMapa({yo: {ref: String(ficha || ''), tipo: 'pj', nombre: quien}, ataque: {hab}, centroFijo: {col: t.col, fila: t.fila}}); }
     catch(err){ console.error('La explosión del elemental:', err); mesaLinea(`💥 ${nom} explota: resolvelo a mano`, 'recordatorio'); }

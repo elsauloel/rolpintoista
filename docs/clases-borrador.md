@@ -525,3 +525,14 @@ ya tenían este mismo formato (número azul, Maldición Esp / Res.M):
     contra la Evasión** de un enemigo dentro de tu Rango; si pega, 2d6 de daño siniestro y te curás la mitad de lo que entró. Le queda pegada 4
     turnos: **toda cura que reciba se la lleva quien la lanzó** (hasta su vida máxima; lo que sobra, Vida extra; caído, se pierde). Se la arranca al
     empezar su turno con Fuerza contra tu Ef.Esp. *(`comun/skills-clase.js`, `debuffer-sanguijuela`.)*
+
+## Summoner 🟡 (nivel 1 auditado, P473; nivel 2 casi entero, P474 — 2026-12-14)
+
+El detalle de cada una, en `comun/skills-clase.js` (`summoner-…`, con su `nv2`). Lo que cambió:
+- **Invocación** 7 SP (nivel 2: 9 SP, 32 puntos de atributos y 9 de armamento). **Creep al azar**: sin Humanos+.
+- **Wallnut** (nv2 C 16), **Enredadera** (nv2 7 casillas), **Duende** (nv2 A 18), **Flor Deku** (nv2 D 16, C 5): sus tiradas, con el Efecto especial.
+- **Nube de mosquitos** 5 SP; la mitad del daño cura al summoner (nv2: 7 SP y +3).
+- **Raíz Tentacular** 4 SP (nv2: 5 SP, 4d4, hasta 3 turnos). ⏳ Rework a tentáculo que queda en el mapa: falta definirlo.
+- **Frenesí**: solo las invocaciones (nv2: +4, 4 SP). **Transformación**: 36 puntos repartibles (nv2: 40 y 13 de armamento).
+- ⏳ **Invocar Elemental**: explota con Efecto especial × 2 contra la Res. especial; faltan los atributos claros, los elementos nuevos
+  (tóxico, siniestro, luz, ácido) y su nivel 2. ⏳ **Creep al azar** nivel 2 (los 3 puntos de stat).

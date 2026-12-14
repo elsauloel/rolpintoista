@@ -243,7 +243,8 @@ function mosqZonaPoner(msg, h){
   crearElementoZona(h, {
     radio: 1, turnos: MOSQ_TURNOS, nombre: 'Nube de mosquitos', color: '#4A4436', alfa: 0, aviso: '🦟 La Nube de mosquitos se queda hasta que la maten',
     casteadorRef: msg.fichaId || '', casteadorTipo: 'pj',
-    estado: {duelo: true, alEmpezar: true, tiraSuya: true, nube: String(msg.ref || '').slice(0, 90)},
+    estado: {duelo: true, alEmpezar: true, tiraSuya: true, nube: String(msg.ref || '').slice(0, 90), drenaPct: 50,   // 🩸 la mitad del daño, al summoner (P474)
+      ...(num(msg.picaBono) ? {tiraBono: Math.min(9, Math.round(num(msg.picaBono)))} : {})},   // ⬆ nivel 2: +3 a la tirada
     resistStat: 'con', tiraStat: 'dmgesp', tiraValor: 0, danoDif: true, ignoraDef: true, danoTipo: 'físico', directo: true,   // (dueño, 2026-12-07: «la defensa normal no para a los mosquitos, solamente la diferencia de tirada»)
     inmediata: true, altura: 'ambos',
     alCrear: id => { if(typeof zonaDueloAlCrear === 'function') zonaDueloAlCrear(id); },

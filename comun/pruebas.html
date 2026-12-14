@@ -71,23 +71,23 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-item.js?v=apurar1211"></script>
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
-<script src="plantillas.js?v=20261213db3"></script>
+<script src="plantillas.js?v=20261214su3"></script>
 <script src="catalogo.js?v=20261209buenos"></script>
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=20261212mg1"></script>
 <script src="ficha-guardado.js?v=20261212nv2"></script>
 <script src="ficha-botonera.js"></script>
-<script src="ficha-resumen.js?v=20261213db3"></script>
+<script src="ficha-resumen.js?v=20261214su3"></script>
 <script src="ficha-sesion.js"></script>
-<script src="inv-calculo.js?v=20261208anillos"></script>
+<script src="inv-calculo.js?v=20261214su3"></script>
 <script src="inv-botonera.js?v=20261206sum3"></script>
 <script src="inv-acciones.js"></script>
 <script src="inv-duelo.js?v=20261209buenos"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
-<script src="transformacion.js?v=20261208murc"></script>
-<script src="ficha-acciones.js?v=20261214su1"></script>
+<script src="transformacion.js?v=20261214su3"></script>
+<script src="ficha-acciones.js?v=20261214su3"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261212tq2"></script>
 <script src="estado-preguntas.js"></script>
@@ -132,7 +132,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261210gusano"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261212dren"></script>
-<script src="skills-clase.js?v=20261214su1"></script>
+<script src="skills-clase.js?v=20261214su3"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -3247,6 +3247,37 @@ prueba('🕷 Debuffer nivel 2 (P472, 2026-12-13): las catorce con sus costos; De
     [deb.mods.every(m => m.val === -2), /^⬆/.test(deb.detalle), pd.mods.every(m => m.val === -2), co.turnos, ex.turnos, at.stacks, ms.turnos]],
     [true, ['7', '4', '2', '5', '9', '4', '4', '5', '5'], [3, 'X+2dX', 'esp', 'Xd6', 2, 2, 2, true, '3d6', '1d8', 1, 5], [true, true, true, 3, 2, 2, 3]]);
 });
+prueba('🐾 Summoner nivel 2 (P474, 2026-12-14): costos, Wallnut 16, Enredadera 7, Duende 18, Deku 16/5, Nube +3 y cura, Raíz 4d4, Frenesí +4, Transformación repartida (36 → 40)', async () => {
+  const copia = id => ({...structuredClone(FichaGuardado.baseDeClase(id).copia), id: 'x-' + id, job: true, jobCosto: 1, habClaseId: id, habClase: 'Summoner'});
+  const B = id => copia('summoner-' + id), N = id => FichaGuardado.habEnNivel(B(id), 2, 1);
+  igual([['invocar-creep', 'nube-mosquitos', 'raiz-tentacular', 'frenesi'].map(id => [B(id).costo, N(id).costo]),
+    N('wallnut').invocaPlantilla.con, N('enredadera').duelo.zonaLargo, N('duende-aguatero').invocaPlantilla.agl, [N('flor-deku').invocaPlantilla.des, N('flor-deku').invocaPlantilla.con],
+    N('nube-mosquitos').invocaPlantilla.picaBono, N('raiz-tentacular').variantes.map(v => v.duelo.danoFormula || v.duelo.efectos[0].turnos), N('frenesi').efectoMods.every(m => m.val === 4),
+    [N('invocar-creep').formaPuntos, N('invocar-creep').formaAtribTotal, N('transformacion').formaPuntos, N('transformacion').formaAtribTotal],
+    [/\(vos no\)|Bendecido/.test(B('frenesi').detalle), /su vida es la que da/.test(B('invocar-creep').detalle), /Humanos\+/.test(B('creep-al-azar').detalle), /Res\. especial/.test(B('invocar-elemental').detalle), /Efecto especial contra/.test(B('wallnut').detalle)]],
+    [[['7', '9'], ['5', '7'], ['4', '5'], ['3', '4']], 16, 7, 18, [16, 5], 3, ['4d4', 3], true, [9, 32, 13, 40], [false, false, true, true, true]]);
+  // 🩸 la Nube: la zona drena la mitad a quien la invocó, y el +3 a su tirada (vtt-hexgrid/js/112, js/152)
+  // 🐾 subir la Wallnut a nivel 2: su tarjeta toma la Constitución 16 (vida 80)
+  const S0 = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
+  S0.invocaciones = []; const w = B('wallnut'); S0.habilidades = [w];
+  const tw = InvCalculo.plantillaDeHab(S0, w);
+  const w2 = FichaGuardado.habEnNivel(w, 2, 1); S0.habilidades = [w2];
+  InvCalculo.plantillaAlDia(S0, w2, w);
+  igual([w2.invoca && w2.invoca.invId === tw.id, tw.con, tw.hpMax], [true, 16, 80]);
+  // 🐺 la Transformación reparte sus 36 (dueño, 2026-12-14); en nivel 2, los 4 de más van de a uno
+  const T = Transformacion;
+  igual([T.normForma({}).atribForma, T.atribUsados({atribForma: {fue: 12, con: 9, des: 9, agl: 6}}, 'atribForma'), T.CUAL.forma.atribTotal], [{fue: 9, con: 9, des: 9, agl: 9}, 36, 36]);
+  const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
+  S.efectos = []; S.inventario = []; S.attrs = {...S.attrs, fue: 3, con: 4, des: 5, agl: 2, esp: 7};
+  S.meta.transformacion = T.normForma({nombre: 'Oso', atribForma: {fue: 12, con: 9, des: 9, agl: 6}});
+  T.transformar(S, B('transformacion'));
+  const f1 = FichaCalculo.calcular(S).final;
+  T.volver(S);
+  const e2 = T.transformar(S, N('transformacion'));
+  const f2 = FichaCalculo.calcular(S).final;
+  igual([[f1.fue, f1.con, f1.des, f1.agl], [f2.fue, f2.con, f2.des, f2.agl], /Fuerza 13, Constitución 10, Destreza 10 y Agilidad 7/.test(e2.detalle), /F 12 · C 9 · D 9 · A 6/.test(T.resumen(S.meta.transformacion))],
+    [[12, 9, 9, 6], [13, 10, 10, 7], true, true]);
+});
 prueba('Heal (Support, 2026-10-11): 1d6+4 a un aliado o a uno mismo, y «conmigo» llega al duelo', () => {
   const hab = CLASES_SKILLS.find(k => k.id === 'support').habilidades.find(h => h.id === 'support-heal');
   const ej = Combatiente.habEjecucion(hab, hab.duelo, {stat: () => 5, etq: s => s, X: 0});
@@ -3761,7 +3792,7 @@ prueba('💀 Un creep que cae por cualquier camino (P270, 2026-11-23): Combatien
 prueba('💀 GM Tools, el mapa, la ficha suelta y la Botonera nueva usan el mismo corte al caer (P270, 2026-11-23)', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js'), m09 = await leer('vtt-hexgrid/js/09-colocar-y-panel.js');
-  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=20261213db3');
+  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=20261214su3');
   cierto(/function renderAll\(\)\{\s*if\(typeof gmCaidasRevisar === 'function'\) gmCaidasRevisar\(\);/.test(g01), 'renderAll de GM Tools mira las caídas');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', antes\)/.test(g11) && /gmCaidasRevisar\(\);   \/\/ 💀 por si/.test(g11) && /mesaLinea\(txt, 'recordatorio'\)/.test(g11), 'GM Tools: el corte común, en el guardado y con la línea de la Mesa');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', hpAntes\)/.test(m09), 'modificarCreep del mapa');
@@ -5078,7 +5109,7 @@ const uiConsumo = (S, reg, trampaOk) => ({...uiPrueba(reg), fijarHp: v => FichaA
   tirarExtra: it => reg.push('tira ' + it.nombre), colocarTrampa: async () => trampaOk});
 prueba('🐾 Invocación (antes «Invocar Creep», Summoner, 2026-12-08): se arma una vez (6 puntos, pasiva y habilidad), F/C/D/A 7 y la vida de su C, 5 SP, 1 No2 por turno y 1 SP de mantenimiento; dormido, se rearma con lo editado', async () => {
   const hab = CLASES_SKILLS.find(k => k.id === 'summoner').habilidades.find(h => h.id === 'summoner-invocar-creep');
-  igual([hab.nombre, hab.costo, hab.nitrosCosto, hab.invocaForma, hab.automatizada !== false], ['Invocación', '5', 1, true, true]);
+  igual([hab.nombre, hab.costo, hab.nitrosCosto, hab.invocaForma, hab.automatizada !== false], ['Invocación', '7', 1, true, true]);
   const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
   S.nitros = 10; S.spGastado = -20;   // (de sobra: el personaje en blanco tiene poco SP) S.efectos = []; S.invocaciones = [];
   S.habilidades = [{...structuredClone(hab), id: 'ic'}];
@@ -5128,7 +5159,7 @@ prueba('🐾 Invocación (antes «Invocar Creep», Summoner, 2026-12-08): se arm
   await FichaAcciones.ejecutarHabilidad(S, 'ic', undefined, false, ui);
   const inv = S.invocaciones[0];
   igual([cuales, S.spGastado, S.nitros, S.invocaciones.length, inv.nombre, inv.activa, inv.deFormaCreep, inv.no2Invocador, inv.mantenerSp, inv.espInvocador],
-    [['creep'], -15, 9, 1, 'Sapo guardián', true, true, 1, 1, true]);
+    [['creep'], -13, 9, 1, 'Sapo guardián', true, true, 1, 1, true]);
   igual([inv.fue, inv.con, inv.des, inv.agl, inv.hpMax, inv.hp, InvCalculo.defensaEfectiva(inv), InvCalculo.critEfectivo(inv, 0), InvCalculo.statValor(inv, 'armadmg')], [7, 7, 7, 7, 35, 35, 1, 1, 1]);
   const a = Combatiente.armaEnMano(inv);
   igual([a.nombre, a.tipoDado, a.peso, a.natural], ['Lengua', 6, 1, true]);
@@ -5139,10 +5170,10 @@ prueba('🐾 Invocación (antes «Invocar Creep», Summoner, 2026-12-08): se arm
   const id0 = inv.id; inv.activa = false; inv.desinvocada = true;
   S.meta.creepInvocado = Transformacion.normForma({...forma, nombre: 'Sapo gigante', def: 2, crit: [0, 0, 0, 0, 0]});
   await FichaAcciones.ejecutarHabilidad(S, 'ic', undefined, false, ui);
-  igual([cuales.length, S.invocaciones.length, S.invocaciones[0].id, S.invocaciones[0].nombre, S.invocaciones[0].activa, InvCalculo.defensaEfectiva(S.invocaciones[0]), S.spGastado], [1, 1, id0, 'Sapo gigante', true, 2, -10]);
+  igual([cuales.length, S.invocaciones.length, S.invocaciones[0].id, S.invocaciones[0].nombre, S.invocaciones[0].activa, InvCalculo.defensaEfectiva(S.invocaciones[0]), S.spGastado], [1, 1, id0, 'Sapo gigante', true, 2, -6]);
   // editar no cobra
   await FichaAcciones.ejecutarHabilidad(S, 'ic', undefined, false, {...ui, elegir: async () => 'editar'});
-  igual([cuales, S.spGastado], [['creep', 'creep'], -10]);
+  igual([cuales, S.spGastado], [['creep', 'creep'], -6]);
 });
 prueba('🐝 Invocación con variante y opción (las abejas de Bizzante, 2026-12-08): un stat = el Especial de quien invoca, la opción elegida (y la copia con otra), sin mantenimiento, y la explosión (el daño, una tirada de su Constitución)', async () => {
   const aguijon = {nombre: 'Aguijón', natural: true, tipoItem: 'arma_1m', tipoDado: 4, peso: 1, danoFijo: 0, danoAmplificado: 0, mods: [], efectosGolpe: [], equipado: true, invocada: true};
@@ -13247,7 +13278,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const narr = await mundo({ini: {...ini, movidos: {}}, tokens, modo: 'narrativo'});
     igual([await narr.quietoAvisoHab('biz', {nombre: 'Dash', dashMapa: {}}), narr.preguntas.length], [true, 0]);
     // Los tres lugares que lo llaman, antes de cobrar: la Botonera (habilidad y Varita del blink), la invocación y las Acciones del creep.
-    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261213db3', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=sp1211b', {cache: 'no-store'})).text();
+    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261214su3', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=sp1211b', {cache: 'no-store'})).text();
     cierto((t11.match(/quietoAvisoHab\(/g) || []).length === 3 && /quietoAvisoHab\(e\[0\], h\)/.test(t12));
   });
   prueba('en el mapa (js/126): deshacer el primer movimiento de la ronda lo desanota; si ya se había movido antes, no', async () => {
@@ -13447,7 +13478,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     ini.movidos.j1 = [2];
     igual(m.quietoNoSumaTxt('j1', tokens.get('j1'), m.quietoFiltroAtaque(ballesta)), '🎯 Puntería certera +2: no suma — se movió en esta ronda · 🎯 Apuntada +2: no suma — se movió en esta ronda');
     // Lo usan js/13 (el cuadro) y js/11 (la 🔍); el cuadro del duelo lo muestra (comun/duelo.js).
-    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261213db3', {cache: 'no-store'})).text();
+    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=20261214su3', {cache: 'no-store'})).text();
     cierto(/quietoNoSumaTxt\(mio\.id, mio, quietoFiltroAtaque\(ataque\)\)/.test(t13) && /quietoLupaHtml\(id/.test(t11));
   });
 })();
@@ -13731,7 +13762,7 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
     const [t08, t112, t13] = await Promise.all(['../vtt-hexgrid/js/08-mover-trampas-y-zonas.js', '../vtt-hexgrid/js/112-zona-duelo.js', '../vtt-hexgrid/js/13-tokens-portal-duelo.js'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
     ok(/if\(el\.zona && el\.trampa\)\{ const a = zonaSpecDe\(el\)\.altura;/.test(t08) && /if\(el\.trampa && !\(zonaSpecDe\(el\)\.alEmpezar \|\| zonaSpecDe\(el\)\.porPaso\)\)/.test(t08));
     ok(/const zm = ej\.zm && typeof ej\.zm === 'object' \? ej\.zm : null;/.test(t08) && /delete e\.zm;/.test(t08));
-    ok(/tira: f && !e\.tiraSuya \? \{formula: f\.formula, etq: etqTira\} : \{stat: tiraStat, etq: etqTira\}/.test(t112) && /const zonaDueloTiraSuya = zonaId =>/.test(t112));
+    ok(/tira: f && !e\.tiraSuya \? \{formula: f\.formula, etq: etqTira\} : \{stat: tiraStat, etq: etqTira,/.test(t112) && /const zonaDueloTiraSuya = zonaId =>/.test(t112));
     ok(/!\(typeof zonaDueloTiraSuya === 'function' && zonaDueloTiraSuya\(a\.hab\.zonaId\)\) \? await zonaDueloTiradaGuardada/.test(t13));
     // ☠ Al empezar el turno, el que ya está envenenado: un renglón de «Empieza tu turno» que suma el stack (no otro cartel encima, ni un duelo).
     ok(/if\(zonaJuntar\)\{ zonaJuntar\.push\(el\.id\); return; \}   \/\/ ▶ \(P295/.test(t08) && /if\(zonaSoloSuma\(el, tk\)\) zonaRenovarEstado/.test(t08) && /boton: `☠ Sumar 1 stack de \$\{nom\}`/.test(t08));
@@ -15641,7 +15672,7 @@ grupo('🧑 La clase del personaje: principal de la lista, desbloqueadas a 2 de 
   prueba('🌱 la Raíz Tentacular: elegís Ataque (2d4, crítico 4) o Atrapar (Inmovilizado con raíz) (2026-12-06)', () => {
     const cl = CLASES_SKILLS.find(c => c.id === 'summoner').habilidades;
     const r = cl.find(h => h.id === 'summoner-raiz-tentacular');
-    igual([r.variantesElegir, r.variantes.length, r.costo, r.nitrosCosto], [true, 2, '3', 1]);
+    igual([r.variantesElegir, r.variantes.length, r.costo, r.nitrosCosto], [true, 2, '4', 1]);
     const [at, ap] = r.variantes;
     igual([at.duelo.critTipo, at.duelo.anim, at.duelo.danoFormula, at.duelo.contra[0]], [4, 'raiz', '2d4', 'eva']);
     const s = ap.duelo.efectos[0].soltar;

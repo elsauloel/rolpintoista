@@ -27,6 +27,8 @@
   matarife, alfanje). El renombrado de lo viejo está en pausa.
 - **«Botón instantáneo»** = los botones flotantes de `comun/flotantes.js` (Empower, Golpe de suerte —el ex «Re-roll» del Support—, Flash…), que se mudan a «Podés usar» del duelo.
 
+- **Las propuestas de las bestias van en el texto del mensaje, no en un archivo .md** (dueño, 2026-12-14: «no me lo pases en archivo MD, pásamelo así en texto»).
+
 ## Cómo trabajar
 
 - **Subir sin pedir permiso**: apenas algo queda probado (al menos sin errores), commit + push a `nueva-version` y avisar. Cada push se publica

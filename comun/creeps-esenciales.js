@@ -43,9 +43,12 @@
   }
   // Una pasiva del pool (comun/pasivas.js, por nombre), como las lleva un creep (`sc.pasivas`, CreepCalculo las suma una vez).
   function pasiva(texto, k){   // «Golpe fuerte» o «Golpe fuerte ×2» (dos compras: el tope es la mitad del nivel)
-    const m = String(texto).match(/^(.*?)\s*×\s*(\d+)$/), nombre = m ? m[1] : texto, compras = m ? Math.max(1, +m[2]) : 1;
+    // 🐏 Con otro nombre (2026-12-14, el Carnero de risco: «Cabeza dura» = el Callo de batalla): ['Nombre nuevo', 'Pasiva del pool'].
+    const [nuevo, orig] = Array.isArray(texto) ? texto : [null, texto];
+    const m = String(orig).match(/^(.*?)\s*×\s*(\d+)$/), nombre = m ? m[1] : orig, compras = m ? Math.max(1, +m[2]) : 1;
     const p = (typeof PASIVAS_BASE !== 'undefined' ? PASIVAS_BASE : []).find(x => x && x.nombre === nombre);
     if(!p){ faltan.push('pasiva: ' + nombre); return null; }
+    if(nuevo) return {...structuredClone(p), nombre: nuevo, nombreOriginal: nombre, detalle: `(${nombre}) ${p.detalle || ''}`.trim(), id: 'ese-' + k + '-' + slug(nuevo), compras};
     return {...structuredClone(p), id: 'ese-' + k + '-' + slug(nombre), compras};
   }
   const ROL_COLOR = {rango: '#3E8E7E', tanque: '#5B7FA6', warrior: '#B34A3A', hibrido: '#A0522D', liviano: '#8B5A2B', mago: '#D9662B', support: '#4CB86A', debuffer: '#7A3E9D'};
@@ -793,6 +796,7 @@
     'Escorpión de cavernas': ['desierto'], 'Luciérnaga de gas': ['pantano'], 'Hongo de galería': ['alcantarillas'], 'Cangrejo de cueva': ['costa', 'ríos y lagos'],
     'Golem de chatarra': ['ruinas', 'ciudad'], 'Murciélago vampiro': ['cripta', 'ruinas'], 'Ciempiés gigante': ['selva', 'alcantarillas'], 'Gusano de luz': ['pantano'],
     'Babosa ácida': ['alcantarillas', 'pantano'], 'Ajolote de las grietas': ['ríos y lagos'],
+    'Carnero de risco': ['pradera', 'tundra'],
   };
   window.CREEPS_HABITATS = HABITATS;
   function bestia(c){
@@ -1206,6 +1210,19 @@
     pasivas: ['Regeneración'], habilidades: [['Parásito', 'Sanguijuela'], ['Mal de las grietas', 'Maldición debilitante']],
     trofeo: {nombre: 'Branquia de ajolote'},
     estrategia: 'Debuffer. Desde lejos le prende el parásito al rival y lo maldice: mientras el otro se debilita, él se cura todos los turnos. Su punto débil: esquiva poco y casi no pega cuerpo a cuerpo.'});
+
+  // ---- ⛰ Montañas (docs/bestiario-esencial.md) ----
+  // 🐏 Carnero de risco (2026-12-14, aprobado: «bájale 1 de fuerza, subile 1 de destreza. El tipo de arma tiene que ser tipo 10… el resto está ok»).
+  // La vara: el W2 Berserker (sus 33 puntos; el sable y el facón → los cuernos; el chaleco y las botas → la lana). Contra la roca (la Cornada que empuja 2
+  // y, al chocar, Pajaritos) y Salto de risco (el Salto aplastante); la pasiva, Cabeza dura (el Callo de batalla).
+  bestia({linea: 'B-MON-W2', zona: 'montañas', nombre: 'Carnero de risco', rol: 'warrior', rolTxt: 'melee', nivel: 1, atrib: [9, 8, 7, 7, 2],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Cuernos enroscados', tipoDado: 10, peso: 1, fijo: 1, efectosGolpe: [{nombre: 'Pajaritos', caras: 6, exitos: 2, dado: '', detalle: '33 % de dejar Pajaritos.'}],
+      detalle: 'Tipo 10 · 1 dado + 1 · Pajaritos 33 % (5–6 en d6)'},
+    armadura: {nombre: 'Lana de montaña', mods: [{stat: 'def', val: 3}, {stat: 'tipo1', val: 1}, {stat: 'reshielo', val: 1}],
+      detalle: 'Defensa +3 · Res. crítico Tipo 4 +1 · Res. hielo +1.'},
+    pasivas: [['Cabeza dura', 'Callo de batalla']], habilidades: ['Contra la roca', 'Salto de risco'],
+    trofeo: {nombre: 'Cuerno de carnero'},
+    estrategia: 'Warrior. Cae desde las rocas, embiste y te estrola contra la pared o contra tus compañeros. Su punto débil: la magia, y que lo agarren sin lugar para tomar carrera.'});
 
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;

@@ -2925,7 +2925,15 @@ async function dueloClavar(d, clava){
   try{ mesaLinea(texto, 'recordatorio'); }catch(err){}
   return r && r.manual ? `${texto} (aplicalo a mano)` : texto;
 }
-async function dueloEmpujar(d, n, clava){
+/* 🐏 Al chocar (2026-12-14, el Carnero de risco, Contra la roca; dueño: «en la colisión dejan pajaritos un turno al que choca»): si el empujón se frena
+   contra algo (un Sólido, una pared, el borde u otro token), además del daño de colisión, el empujado queda con ese estado. */
+async function dueloAlChocar(d, ac){
+  const r = await dueloAplicarEfectoBase(d, {nombre: ac.nombre, turnos: ac.turnos || 1});
+  const texto = `💫 ${d.defensor.nombre} se dio contra eso: ${ac.nombre} ${ac.turnos || 1} turno${(ac.turnos || 1) === 1 ? '' : 's'}.`;
+  try{ mesaLinea(texto, 'recordatorio'); }catch(err){}
+  return r && r.manual ? `${texto} (aplicalo a mano)` : texto;
+}
+async function dueloEmpujar(d, n, clava, alChocar){
   const t = tokens.get(d.defensor.tokenId), ta = d.atacante && tokens.get(d.atacante.tokenId);
   if(!t) return {manual: true, nota: 'el token ya no está: empujalo a mano'};
   if(!ta) return {manual: true, nota: `empujalo ${n} casillas a mano`};
@@ -2950,7 +2958,7 @@ async function dueloEmpujar(d, n, clava){
   }
   // Contra qué chocó (2026-10-08, dueño: el aviso del daño de colisión, a todos los involucrados): el token que tapa el paso o algo sólido.
   const contraQue = () => { const sig = adelante(c); return [...tokens.values()].find(y => y !== t && sig.some(v => v.col === y.col && v.fila === y.fila)) || null; };
-  if(!pasos){ const contra = contraQue(); momentoAbrir({tipo: 'empujon', icono: '💨', titulo, resultado: `No hay lugar para empujarlo: choca${contra ? ` contra ${nombreDe(contra)}` : ''} y queda donde está.`, estado: 'listo'}); const cl = await avisoColision(t, contra, n); const cv = clava && !contra ? await dueloClavar(d, clava) : ''; return {nota: `chocó sin moverse${cl ? ' · ' + cl : ''}${cv ? ' · ' + cv : ''}`}; }
+  if(!pasos){ const contra = contraQue(); momentoAbrir({tipo: 'empujon', icono: '💨', titulo, resultado: `No hay lugar para empujarlo: choca${contra ? ` contra ${nombreDe(contra)}` : ''} y queda donde está.`, estado: 'listo'}); const cl = await avisoColision(t, contra, n); const cv = clava && !contra ? await dueloClavar(d, clava) : ''; const ch = alChocar ? await dueloAlChocar(d, alChocar) : ''; return {nota: `chocó sin moverse${ch ? ' · ' + ch : ''}${cl ? ' · ' + cl : ''}${cv ? ' · ' + cv : ''}`}; }
   try{ await coleccionTokens().doc(d.defensor.tokenId).update({col: c.col, fila: c.fila, ruta: firebase.firestore.FieldValue.delete()}); }
   catch(err){ console.error('No se pudo empujar:', err); return {manual: true, nota: `empujalo ${pasos} casillas a mano`}; }
   // Si chocó antes de recorrer todo (un Sólido, un token o el borde): el daño de colisión (P178, 2026-10-21: Constitución por casillero que le faltó).
@@ -2958,8 +2966,9 @@ async function dueloEmpujar(d, n, clava){
   const choco = pasos < n ? ` Chocó contra ${contra ? nombreDe(contra) : 'algo sólido'}.` : '';
   const cl = pasos < n ? await avisoColision(t, contra, n - pasos) : '';
   const cv = clava && pasos < n && !contra ? await dueloClavar(d, clava) : '';   // 📌 contra algo sólido: clavado
-  momentoAbrir({tipo: 'empujon', icono: '💨', titulo, resultado: `Sale despedido ${pasos} casillero${pasos === 1 ? '' : 's'} lejos de ${d.atacante.nombre || 'quien lo tiró'}.${choco}${cv ? ' ' + cv.replace(/^📌 /, '') : ''}`, estado: 'listo'});
-  return {nota: `lo empujó ${pasos} casillero${pasos === 1 ? '' : 's'}${choco ? ` y chocó${cl ? ': ' + cl : ''}` : ''}${cv ? ' · ' + cv : ''}`};
+  const ch = alChocar && pasos < n ? await dueloAlChocar(d, alChocar) : '';   // 🐏 contra algo o alguien: el estado (Contra la roca)
+  momentoAbrir({tipo: 'empujon', icono: '💨', titulo, resultado: `Sale despedido ${pasos} casillero${pasos === 1 ? '' : 's'} lejos de ${d.atacante.nombre || 'quien lo tiró'}.${choco}${cv ? ' ' + cv.replace(/^📌 /, '') : ''}${ch ? ' ' + ch.replace(/^💫 /, '') : ''}`, estado: 'listo'});
+  return {nota: `lo empujó ${pasos} casillero${pasos === 1 ? '' : 's'}${choco ? ` y chocó${cl ? ': ' + cl : ''}` : ''}${cv ? ' · ' + cv : ''}${ch ? ' · ' + ch : ''}`};
 }
 // El viento que despeja (2026-10-08, vendaval): borra la niebla y el fuego (terreno incendiado o zona de fuego) que tocan esas casillas.
 // (dueño, 2026-10-08): despeja SOLO las casillas que toca — una niebla o un fuego de varias casillas pierde esas y el resto queda (pasa a forma
@@ -3550,7 +3559,7 @@ async function dueloAplicarEfecto(d, ef){
   if(ef && (ef.controlMental || (ef.spec && ef.spec.controlMental)) && typeof controlMentalEmpezar === 'function') return controlMentalEmpezar(d, ef);   // 🧠 Control Mental (js/164, P476)
   if(ef && ef.firme) return {nota: 'no se mueve'};   // 🦶 Inamovible (js/21, 2026-11-12): no pone ningún estado; lo lee quien lo empuja
   if(num(ef && ef.trae) > 0 && typeof dueloGanchoTraer === 'function') return dueloGanchoTraer(d, ef);   // 🪝 el gancho de Arrastrar (js/78, 2026-11-04)
-  if(num(ef && ef.empuja) > 0) return dueloEmpujar(d, num(ef.empuja), ef.clava);
+  if(num(ef && ef.empuja) > 0) return dueloEmpujar(d, num(ef.empuja), ef.clava, ef.alChocar);
   if(ef && ef.tolera){ const tl = await dueloTolera(d, ef); if(tl && tl.sinEfecto) return tl; }   // el empujón no es un estado (2026-10-08)   // 📌 clava: si choca contra algo sólido (2026-10-26)
   const r = await dueloAplicarEfectoBase(d, ef);
   try{

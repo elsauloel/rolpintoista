@@ -74,7 +74,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 |---|---|---|---|---|
 | 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | ✅ 14 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas, Duende ladrón) | ✅ las 14 |
 | 2 | 🕳 Cuevas | ✅ cerrada (2026-12-12: las 14 aprobadas por el dueño; el Topo, la Rata y el Gusano revisados de nuevo el 2026-12-11/12) | Escorpión de cavernas, Luciérnaga de gas, Hongo de galería, Cangrejo de cueva, Golem de chatarra, Murciélago vampiro, Ciempiés gigante, Gusano de luz, Babosa ácida, Ajolote de las grietas | ✅ las diez |
-| 3 | ⛰ Montañas | boceto (2026-12-14), para que el dueño lo ajuste | — | — |
+| 3 | ⛰ Montañas | boceto (2026-12-14), aprobado «a grandes rasgos»; el rango (Águila o Quebrantahuesos) y el mago (Zorro o Arpía) se deciden al llegar | Carnero de risco | ✅ el Carnero |
 | 4 | 🏛 Templos y ruinas | — | — | — |
 | 5 | ⚰ Cementerios y criptas | — | — | — |
 | 6 | 🚰 Alcantarillas y callejones | — | — | — |
@@ -318,6 +318,14 @@ Los kobolds, los hombres cabra y los bandidos son humanoides: no van al bestiari
 
 **🐏 Carnero de risco ✦** — mamífero · vara W2 Berserker
 Baja la cabeza y embiste con los cuernos enroscados. Empuja y, si el rival choca contra una roca o contra otro, le pega más fuerte.
+
+> ✅ **Aprobado y programado (2026-12-14)**. Con 9 · Fue 8 · Agi 7 · Des 7 · Esp 2 (dueño: «bájale 1 de fuerza, subile 1 de destreza»). **Cuernos
+> enroscados** Tipo 10 (dueño: «tiene que ser tipo 10») · 1 dado + 1 · Pajaritos 33 %. **Lana de montaña**: Defensa +3 · Res. crítico Tipo 4 +1 ·
+> Res. hielo +1. Habilidades (dueño: «contra la roca y salto de risco»): **Contra la roca** (la Cornada, con su carrera, que empuja 2; si choca contra algo
+> o alguien, el daño de colisión de siempre —no un d6— y Pajaritos 1 turno: `alChocar`, vtt-hexgrid/js/13 `dueloAlChocar`; 3 SP, espera 3) y **Salto de
+> risco** (el Salto aplastante). Pasiva: solo **Cabeza dura** (el Callo de batalla; las pasivas con otro nombre: `['Cabeza dura', 'Callo de batalla']`).
+> Trofeo: Cuerno de carnero. Hábitats: pradera y tundra. Descartadas: el Topetazo (= Cornada, redundante), el Berrinche de carnero (= Furia) y la pasiva
+> Pezuñas de risco. Probado en el mapa (2026-12-14): el empujado chocó y quedó con Pajaritos 1 turno y el daño de colisión.
 
 **🦍 Yeti joven ♻** (era nivel 2) — mamífero · vara W4 Verdugo
 Puños de hielo que entumecen, porque le sacan No2. Remata al que ya está herido. Lleva la Avalancha: nieve en flor que deja Sentados.

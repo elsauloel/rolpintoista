@@ -2037,6 +2037,20 @@
     sp.detalle = sp.detalle.replace('Gira con su arma y le pega', 'Se enrosca y gira con todo su cuerpo de piedra: le pega').replace('uno por uno.', 'uno por uno, y al que le pega lo deja Sentado.');
     sp.ataqueTxt = sp.ataqueTxt + '; al que le pega, lo deja Sentado';
     sp.duelo.efectos = [{nombre: 'Sentado', detalle: 'El remolino de piedra lo tira al piso: queda Sentado.'}]; });
+  // ⛰ Montañas (2026-12-14)
+  // 🐏 Carnero de risco (dueño, 2026-12-14: «contra la roca y salto de risco»; «contra la roca no hace un dado de 6, sino que hace daño de colisión…
+  // en la colisión dejan pajaritos un turno al que choca, sí»): la Cornada (con su carrera) que empuja 2 y, si choca contra algo o alguien, además del
+  // daño de colisión de siempre, Pajaritos 1 turno (`alChocar`, vtt-hexgrid/js/13 dueloEmpujar). 3 SP; espera 3 (2 + el +1 de siempre).
+  BV('Contra la roca', 'Cornada', ['bestia'], ['cuernos y astas'], sp => {
+    sp.detalle = sp.detalle.replace('Embiste con los cuernos', 'Toma carrera y embiste con los cuernos para estrolarlo contra algo')
+      .replace('si pega, lo empuja 1 casilla.', 'si pega, lo empuja 2 casillas; si choca contra algo (una roca, una pared, el borde u otro), además del daño de colisión de siempre queda en Pajaritos 1 turno.')
+      .replace('y 2 SP,', 'y 3 SP,');
+    sp.spCosto = 3;
+    sp.ataqueTxt = 'va al duelo como un ataque con +1 PdG y +1 al daño (más 1 de cada por casillero de carrera); si pega, lo empuja 2 y, si choca, Pajaritos 1 turno';
+    sp.duelo.efectos = [{nombre: 'Empujón', empuja: 2, alChocar: {nombre: 'Pajaritos', turnos: 1}, detalle: 'Lo empuja 2 casillas, lejos de la bestia; si choca contra algo o alguien, el daño de colisión y Pajaritos 1 turno.'}];
+  });
+  BV('Salto de risco', 'Salto aplastante', ['bestia'], ['cuerpo entero'], sp => {   // 🐏 Carnero de risco
+    sp.detalle = sp.detalle.replace('Salta hasta 3 casillas', 'Salta de roca en roca hasta 3 casillas'); });
   // ⏱ +1 al cooldown (dueño, 2026-12-10): lo que muestra la biblioteca dice el cooldown nuevo (las recetas guardan el de antes; lo suma armarHab).
   lista.forEach(e => { if(!(e.datos && e.datos.sp && e.datos.sp.cdExacto)) e.detalle = U.cdTxtMas(e.detalle); });   // (🕳 Excavar: tal cual)
   window.HABS_CREEP_SINTESIS = SINTESIS;

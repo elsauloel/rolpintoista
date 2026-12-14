@@ -4242,11 +4242,13 @@ Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en
   la Tormentosa entrando con 2 stacks, Drenar X+2dX, Balas X d6, Transfusión hasta 2× Especial, la Nube y la Anulación de diámetro 5.
   Las pruebas automáticas ya cubren sus números.
 
-### Summoner nivel 2 (P474, 2026-12-14) — ⏳ falta ver en el mapa
-- La Nube de mosquitos: al picar, la mitad del daño cura al summoner (y en nivel 2, +3 a su tirada).
+### Summoner nivel 2 (P474, 2026-12-14) — en parte probado en «Prueba · General»
+- ✅ La Nube de mosquitos cura: J1 con 25/50 la invocó pegada a un creep; picó 1 (35 → 34) y J1 subió a 26 (la mitad, para arriba), con la
+  animación de la Transfusión. Con empate (diferencia 0) no hay daño ni cura, como corresponde. Falta ver el +3 de nivel 2.
 - La Transformación con los atributos repartidos (por ejemplo F 12 · C 9 · D 9 · A 6) y su vida máxima.
 - La Invocación de nivel 2: pide repartir los 4 puntos de más antes de invocarla.
 - Subir la Wallnut a nivel 2: su tarjeta pasa a Constitución 16 (vida 80).
-- La Raíz Tentacular nueva: invocarla, su golpe a 2 casillas, Atrapar, y el ataque de oportunidad a quien se mueve cerca.
+- ✅ La Raíz Tentacular nueva: se invocó con 4 SP y 1 No2 (vida 35, 5 No2); un creep que llegó a 2 casillas hizo saltar en J1 el cartel
+  «pasa al alcance de Raíz Tentacular · ¿Ataque de oportunidad?» y el duelo salió con el Tentáculo. Falta ver Atrapar.
 - Los elementales nuevos (tóxico, siniestro, luz, ácido): su golpe y su explosión.
 - El Creep al azar de nivel 2: repartir los 3 puntos.

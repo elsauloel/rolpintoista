@@ -328,6 +328,7 @@ const FichaGuardado = (() => {
   const HAB_PROPIOS = new Set(['id', 'job', 'jobCosto', 'jobCompra', 'origen', 'imagen', 'habClaseId', 'habClase', 'bibOrigen', 'bibIgnorada', 'claseHuella',
     'para', 'cdActual', 'cdRestante', 'cargaActual', 'usadaEsteTurno', 'unaVezUsada', 'activo',
     'nivel', 'jobNivel2',   // ⬆ el nivel de la habilidad y lo que costó subirla (P463, 2026-12-12)
+    'deForma',   // 🐺 la habilidad de la forma de la Transformación (2026-12-14: al ponerse al día con su clase perdía la marca y quedaba como una más)
     'automatizada']);   // (`automatizada` ya no decide nada —lo hace `modo`— y muchas copias no lo traen: no cuenta como diferencia)
   // La habilidad de clase como queda en una copia (lo mismo que suma «+ Habilidad → De clase»).
   function habDeClaseComoCopia(base){

@@ -214,6 +214,23 @@ const FichaBotonera = (() => {
     const caras = dadoCarasSocial(i);
     return `Tira ${caras ? `1d${caras} + ` : ''}Inteligencia sin invertir (${fmt(inteligenciaBudget(S).resto)})`;
   }
+  /* 🐺 Transformado (dueño, 2026-12-14: «primero debe aparecer "transformar", con el botón que en vez de decir "ejecutar" diga "volver a la normalidad";
+     de esa habilidad se debe desprender como ramificada la skill que viene asociada a la transformación. El resto de habilidades deben aparecer como
+     opacas, dando a entender que no están habilitadas»). Opacas pero tocables: siguen avisando y dejando seguir (FichaAcciones, la mesa decide). */
+  const transformadoYa = S => typeof Transformacion !== 'undefined' && !!Transformacion.activo && Transformacion.activo(S);
+  function habsEnOrden(S){
+    const habs = S.habilidades || [];
+    if(!transformadoYa(S)) return habs;
+    const tr = habs.filter(h => h && h.transformacion), deF = h => !!(h && (h.deForma || (Transformacion.esDeForma && Transformacion.esDeForma(h)))), forma = habs.filter(h => deF(h) && !h.transformacion);
+    return [...tr, ...forma, ...habs.filter(h => h && !h.transformacion && !deF(h))];
+  }
+  function formaFila(S, i){
+    const nada = {estilo: '', titulo: '', rama: '', volver: false};
+    if(!i || !transformadoYa(S)) return nada;
+    if(i.transformacion) return {...nada, volver: true};
+    if(i.deForma || (Transformacion.esDeForma && Transformacion.esDeForma(i))) return {...nada, estilo: ' style="margin-left:22px;border-left:2px solid rgba(201,162,39,.55)"', rama: '<span style="opacity:.7">↳ </span>'};
+    return {...nada, estilo: ' style="opacity:.42"', titulo: ' title="Estás transformado: en esta forma no usás tus otras habilidades (si la tocás, te avisa y la mesa decide)"'};
+  }
   // Fila de una habilidad social en la Botonera: nivel/dado a la izquierda, Ejecutar (con su 🔍) a la derecha.
   function filaSocialBotonera(S, i, lupa){
     return `<div class="cat-row bot-fila">
@@ -502,17 +519,18 @@ const FichaBotonera = (() => {
     <div class="botonera-caja">
       <div class="cat-grouphead botonera-caja-head" style="margin-top:0"><button type="button" class="colapsar-btn" data-colapsar="botonera-habilidades" title="Contraer/expandir">👁</button><span>Habilidades</span></div>
       <div class="botonera-list-grid">
-        ${S.habilidades.length ? S.habilidades.map(i => {
+        ${S.habilidades.length ? habsEnOrden(S).map(i => {
           const sinNitros = sinNitrosPara(S, i), sinSp = !sinNitros && sinSpPara(S, i);
+          const fm = formaFila(S, i);
           // Nombre y costo a la izquierda; Ver y Ejecutar siempre juntos a la derecha.
-          return `<div class="cat-row bot-fila">
+          return `<div class="cat-row bot-fila"${fm.estilo}${fm.titulo}>
             ${cuadro('hab', i.id)}<div class="bot-fila-info">
-              <div class="cat-nombre">${esc(i.nombre)}</div>
+              <div class="cat-nombre">${fm.rama}${esc(i.nombre)}</div>
               ${costoHabilidadTxt(S, i) ? `<div class="bot-fila-costo${sinSp ? ' sin-sp' : ''}" title="${esc(costoHabilidadFalta(S, i) || 'Lo que cuesta ejecutarla')}${sinSp ? ' — te avisa antes y la podés usar igual' : ''}">${costoHabilidadHtml(S, i)}</div>` : ''}
             </div>
             <div class="bot-fila-btns">
               <button class="mini" data-view="habilidades:${i.id}">Ver</button>
-              <button class="ejecutar-btn${habAutomatizada(i) ? ' con-lupa' : ''}${sinNitros?" sin-recursos":sinSp?" sin-sp":""}${Combatiente.esFlash(i) ? ' bt-flash' : ''}" data-ejecutar="${i.id}" ${typeof TipEjecutar !== 'undefined' ? TipEjecutar.attrs(i.nombre, detalleVigente(i), i) : ''} ${sinNitros?`aria-disabled="true" title="${esc(costoHabilidadFalta(S, i) || 'No te alcanzan los recursos')}"`:sinSp?'title="No te alcanza el SP: te avisa antes y la podés usar igual"':Combatiente.esFlash(i) ? 'title="⚡ Flash: se puede usar en turno ajeno (cuesta el doble)"' : ''}>${habAutomatizada(i) ? 'Ejecutar' + lupaBotonHtml(`habx:${i.id}`, "en-boton") : 'Anunciar'}</button>
+              <button class="ejecutar-btn${habAutomatizada(i) ? ' con-lupa' : ''}${sinNitros?" sin-recursos":sinSp?" sin-sp":""}${Combatiente.esFlash(i) ? ' bt-flash' : ''}" data-ejecutar="${i.id}" ${typeof TipEjecutar !== 'undefined' ? TipEjecutar.attrs(i.nombre, detalleVigente(i), i) : ''} ${sinNitros?`aria-disabled="true" title="${esc(costoHabilidadFalta(S, i) || 'No te alcanzan los recursos')}"`:sinSp?'title="No te alcanza el SP: te avisa antes y la podés usar igual"':Combatiente.esFlash(i) ? 'title="⚡ Flash: se puede usar en turno ajeno (cuesta el doble)"' : ''}>${fm.volver ? '🐺 Volver a la normalidad' : habAutomatizada(i) ? 'Ejecutar' + lupaBotonHtml(`habx:${i.id}`, "en-boton") : 'Anunciar'}</button>
               ${botonSegundaHab(i)}
             </div>
           </div>`;

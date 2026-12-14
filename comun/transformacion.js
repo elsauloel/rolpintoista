@@ -392,11 +392,13 @@ const Transformacion = (() => {
     if(Array.isArray(S.inventario)) S.inventario = S.inventario.filter(i => !(i && i.transformacion));
     if(Array.isArray(S.pasivas)) S.pasivas = S.pasivas.filter(p => !(p && p.deForma));
     if(Array.isArray(S.efectos)) S.efectos = S.efectos.filter(e => !(e && e.origenPasiva === PASIVA_VUELA.id));   // el Vuela de la forma se va con ella
-    if(Array.isArray(S.habilidades)) S.habilidades = S.habilidades.filter(h => !(h && h.deForma));
+    if(Array.isArray(S.habilidades)) S.habilidades = S.habilidades.filter(h => !esDeForma(h));
   }
+  // (2026-12-14) Una de la forma que perdió la marca al ponerse al día con su clase (antes de que `deForma` se respetara): se reconoce por su id.
+  const esDeForma = h => !!(h && (h.deForma || /^forma-hab-\d+$/.test(String(h.id || ''))));
   function alDia(S){
     if(!S || activo(S)) return false;
-    const hay = ['inventario', 'pasivas', 'habilidades'].some(k => Array.isArray(S[k]) && S[k].some(x => x && (x.transformacion && k === 'inventario' || x.deForma)));
+    const hay = ['inventario', 'pasivas', 'habilidades'].some(k => Array.isArray(S[k]) && S[k].some(x => x && (x.transformacion && k === 'inventario' || x.deForma || (k === 'habilidades' && esDeForma(x)))));
     if(!hay) return false;
     sacarDeForma(S);
     return true;
@@ -528,7 +530,7 @@ const Transformacion = (() => {
     return op === 'invocar' ? 'invocar' : null;
   }
 
-  return {BOLSA, atribUsados, deLaBolsa, HAB_BLINK, PASIVA_VUELA, ESTADO_DEBIL_FUEGO, RANGO_ARCO, BONOS_ARMA, BONO_MAX, bonosDeTipo, deLaFamilia, armaBonos, ATRIB_TOTAL, normAtrib, CUAL, creep, plantillaCreep, antesDeInvocar, PUNTOS, COSTO, ATRIB, TIPOS, ARMA_ID, normForma, puntosDe, forma, activo, resumen, editar, transformar, volver, alDia, antesDeUsar,
+  return {BOLSA, atribUsados, deLaBolsa, HAB_BLINK, PASIVA_VUELA, ESTADO_DEBIL_FUEGO, RANGO_ARCO, BONOS_ARMA, BONO_MAX, bonosDeTipo, deLaFamilia, armaBonos, ATRIB_TOTAL, normAtrib, CUAL, creep, plantillaCreep, antesDeInvocar, PUNTOS, COSTO, ATRIB, TIPOS, ARMA_ID, normForma, puntosDe, forma, activo, esDeForma, resumen, editar, transformar, volver, alDia, antesDeUsar,
     elegirHabilidad, elegirPasivaCatalogo, pasivaAMano, pasivaLimpia, habDeClaseParaForma};
 })();
 if(typeof window !== 'undefined') window.Transformacion = Transformacion;

@@ -904,11 +904,11 @@ const FichaAcciones = (() => {
     if(abajo === true && it.temblorAbajo && it.temblorAbajo.duelo){
       const tb = it.temblorAbajo, spG = FichaHabilidades.parseCostoSp(it.costo);
       const que = await (ui.elegir || ((t, op) => Confirmar.elegir(t, op)))('¿Qué hacés desde abajo?', {titulo: it.nombre, icono: '🕳', no: 'Cancelar', opciones: [
-        {valor: 'golpe', texto: '🗡 Salir apuñalando', detalle: `${fmt(num(spG))} SP y lo de un ataque: +3 PdG y Crítico frecuente +1, deja Rengo`},
-        {valor: 'temblor', texto: `🌋 ${tb.nombre || 'Temblor subterráneo'}`, detalle: `${num(tb.nitrosCosto) ? fmt(num(tb.nitrosCosto)) + ' No2 y ' : ''}${fmt(num(tb.costo))} SP${tb.flash ? ' (⚡ Flash)' : ''}: Sentado a los pegados, sin daño; d10 de 1 a 4, salís`}]});
+        {valor: 'golpe', texto: '🗡 Salir apuñalando', detalle: `${fmt(num(spG))} SP y lo de un ataque: +${fmt(num((it.emerger || {}).pdg))} PdG y Crítico frecuente +${fmt(num(((it.duelo || {}).arma || {}).critBono))}, deja Rengo`},
+        {valor: 'temblor', texto: `🌋 ${tb.nombre || 'Temblor subterráneo'}`, detalle: `${num(tb.nitrosCosto) ? fmt(num(tb.nitrosCosto)) + ' No2 y ' : ''}${fmt(num(tb.costo))} SP${tb.flash ? ' (⚡ Flash)' : ''}: Sentado a los pegados, sin daño; d10 de 1 a ${fmt(num(tb.sale) || 4)}, salís`}]});
       if(!que) return;
       if(que === 'temblor') it = {...it, nombre: `${it.nombre}: ${tb.nombre || 'Temblor subterráneo'}`, detalle: tb.detalle || it.detalle, costo: String(tb.costo), nitrosCosto: num(tb.nitrosCosto),
-        tiradaStat: 'fue', duelo: JSON.parse(JSON.stringify(tb.duelo)), excavar: false, emerger: null, temblorAbajo: null, _temblorAbajo: true,
+        tiradaStat: 'fue', duelo: JSON.parse(JSON.stringify(tb.duelo)), excavar: false, emerger: null, temblorAbajo: null, _temblorAbajo: true, _temblorSale: num(tb.sale) || 4,
         ...(tb.flash ? {flash: true, turnoAjenoSp: String(tb.turnoAjenoSp || num(tb.costo) * 2)} : {})};   // ⚡ Flash (dueño, 2026-12-11): en turno ajeno, el doble de SP y sin No2
     }
     if(abajo === false && !recien){
@@ -1666,7 +1666,7 @@ const FichaAcciones = (() => {
     const hDuelo = ui.dueloDisponible() ? habDueloDatos(S, it, xSp, xNitros, arma) : null;   // habilidad dirigida (duelo): se anuncia sin tirada y la contienda va en el cuadro
     if(hDuelo) ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); else anunciarHabilidad(S, it, ui);
     if(hDuelo) ui.elegirObjetivo({yo: ui.yo(), ataque: {tipo: 'habilidad', hab: hDuelo, alcance: hDuelo.alcance}, suelto: () => tirarPrimeraDeHab(S, it, ui),
-      ...(it._temblorAbajo && ui.temblorSalida ? {alLanzar: () => ui.temblorSalida()} : {})});   // 🌋 el d10 del Temblor subterráneo, al lanzarse la onda
+      ...(it._temblorAbajo && ui.temblorSalida ? {alLanzar: () => ui.temblorSalida(it._temblorSale)} : {})});   // 🌋 el d10 del Temblor subterráneo, al lanzarse la onda
     else tirarPrimeraDeHab(S, it, ui);
   }
 

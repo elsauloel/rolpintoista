@@ -5004,3 +5004,15 @@ Respuestas del dueño (2026-12-14, segunda tanda), programadas:
 Tercera tanda (dueño, 2026-12-14), programada: los elementales reparten 28 puntos en nivel 1 (antes 24; los 4 de más, sobre todo a la
 Constitución); nivel 2, 3 más (Fuerza, Constitución y Agilidad +1) y su golpe de elemento suma 1d8 en vez de 1d6. Encandilar del de luz: 50 %.
 Golpe de tierra: Fuerza contra Evasión, 2 No2 y 3 SP del summoner. Raíz: Fuerza 7 y Destreza 9; Atrapar, 2 No2 y 2 SP del summoner. Tierra nivel 2: el Golpe de tierra hace 3d10 (dueño: «1 dado más»). Reparto de los 28 y los 3 de nivel 2: aprobados.
+
+## P475 · Misceláneas: Excavar, auditoría y nivel 2 (2026-12-14) — ✅ decidida y programada (falta probarla en el mapa)
+
+Respuestas del dueño a la auditoría de Misceláneas (2026-12-14), programadas en `comun/skills-clase.js`:
+- **Quedarse abajo cuesta 1 SP por turno** (`excavarSpTurno`): al aplicar el inicio de su turno bajo tierra, el mapa le cobra 1 SP al
+  personaje (`excavarCobroTurno`, `vtt-hexgrid/js/46`, llamado desde `js/04`). Si no le alcanza, lo paga igual y queda en negativo con el aviso
+  en la Mesa: la mesa decide si lo saca. Solo personajes (los creeps con Excavar, sin cambios).
+- **El arma tiene que ser cuerpo a cuerpo de Tipo 4 a 10**: sí, como estaba.
+- **El temblor te saca con 1 a 4 en un d10 (40 %)**: sí, como estaba (ahora es un dato de la habilidad: `temblorAbajo.sale`).
+- **Nivel 2**: entrar con 1 No2, sin SP; salir apuñalando con +4 a la Probabilidad de Golpe y Crítico frecuente +2; Rengo 2 turnos (con crítico,
+  Rengo 3 y Lisiado 2); el temblor te saca solo con 1 o 2 (20 %).
+- **Pedos Tóxicos**: se deja como está.

@@ -4252,3 +4252,7 @@ Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en
   «pasa al alcance de Raíz Tentacular · ¿Ataque de oportunidad?» y el duelo salió con el Tentáculo. Falta ver Atrapar.
 - Los elementales nuevos (tóxico, siniestro, luz, ácido): su golpe y su explosión.
 - El Creep al azar de nivel 2: repartir los 3 puntos.
+
+### Excavar (P475, 2026-12-14) — ⏳ falta ver en el mapa
+- Empezar el turno bajo tierra cobra 1 SP (y el renglón «🕳 Bajo tierra» en el cartel del inicio del turno y en la Mesa).
+- Nivel 2: entrar sin SP, el golpe con +4 y Crítico +2, Rengo 2 turnos; el d10 del temblor saca solo con 1 o 2.

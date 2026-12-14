@@ -438,10 +438,11 @@ function bajoTierraRecienSalido(id){
 function bajoTierraUsarSalida(id){ bajoTierraSalidos.delete(id); }
 /* 🌋 El Temblor subterráneo (dueño, 2026-12-11: «tiene un 40 % de salir»; «si saca de 1 a 4 sale, si saca de 5 a 10 no sale»; «el riesgo de salir del
    pozo sin el bono»): después de lanzar la onda, un d10. Con 1 a 4 sale (arranca el cooldown 1 de Excavar, emergerToken) y sigue su turno, sin el bono. */
-function temblorAbajoSalida(tokenId, nombre){
+// (P474b, 2026-12-14) `hasta`: el número más alto que lo saca (4; con Excavar de nivel 2, 2: `temblorAbajo.sale`).
+function temblorAbajoSalida(tokenId, nombre, hasta){
   const t = tokens.get(tokenId);
   if(!t || !t.bajoTierra) return null;
-  const d = 1 + Math.floor(Math.random() * 10), sale = d <= 4;
+  const d = 1 + Math.floor(Math.random() * 10), sale = d <= (num(hasta) > 0 ? num(hasta) : 4);
   mesaLinea(`🌋 ${nombre || nombreDe(t)}: d10 = ${d} → ${sale ? 'el temblor lo saca del pozo (sin el bono del golpe)' : 'sigue bajo tierra'}`, 'recordatorio');
   if(sale) emergerToken(tokenId, {nombre: 'Temblor', alSalir: () => { bajoTierraSalidos.delete(tokenId); renderBajoTierraBotones(); }});
   return d;
@@ -466,4 +467,29 @@ async function bajoTierraAtacar(id){
   const h = habEmerger(bn.S.habilidades);
   if(!h){ toast(`${nombreDe(t)} no tiene Excavar: usá ⬆ Salir`); return; }
   FichaAcciones.ejecutarHabilidad(bn.S, h.id, undefined, false, bnHabUi());
+}
+
+/* 🕳 Quedarse abajo cuesta (dueño, 2026-12-14, P475): un personaje con Excavar que empieza su turno bajo tierra paga `excavarSpTurno` SP (1).
+   Si no le alcanza, el aviso y lo paga igual (queda en negativo, como cualquier costo forzado): la mesa decide si lo saca. Lo llama js/04 al aplicar
+   el inicio de su turno, en la pantalla que lo aplica. → las líneas para el reporte. */
+async function excavarCobroTurno(dt){
+  const t = dt && tokens.get(dt.tokenId);
+  if(!t || !t.bajoTierra || t.tipo === 'creep' || !t.fichaId || String(t.fichaId).includes(SEP_INVOCACION)) return [];
+  let n = 0, antes = 0, despues = 0, nombreHab = 'Excavar';
+  try{
+    await editarPersonajeMapa(t.fichaId, S => {
+      const h = (S.habilidades || []).find(x => x && x.excavar && x.emerger);
+      n = h ? Math.max(0, Math.round(num(h.excavarSpTurno))) : 0;
+      if(!n) return false;
+      nombreHab = h.nombre || nombreHab;
+      antes = typeof FichaBotonera !== 'undefined' && FichaBotonera.spLibre ? num(FichaBotonera.spLibre(S)) : NaN;
+      FichaAcciones.gastarSp(S, n, null, `${nombreHab}: quedarse abajo`);
+      despues = Number.isFinite(antes) ? antes - n : NaN;
+      return true;
+    });
+  }catch(err){ console.error('Excavar: no se pudo cobrar el turno abajo', err); toast('🕳 No se pudo cobrar el SP de quedarse bajo tierra: cobralo a mano'); return []; }
+  if(!n) return [];
+  const txt = `🕳 ${nombreDe(t)} sigue bajo tierra: −${fmt(n)} SP (${nombreHab})${Number.isFinite(antes) ? ` (${fmt(antes)} → ${fmt(despues)})` : ''}${Number.isFinite(despues) && despues < 0 ? ' · no le alcanzaba: queda en negativo' : ''}`;
+  mesaLinea(txt, 'recordatorio');
+  return [txt];
 }

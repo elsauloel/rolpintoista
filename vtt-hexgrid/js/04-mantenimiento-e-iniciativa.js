@@ -1253,11 +1253,13 @@ async function inicioTurnoAplicar(id, d, porGM, mant, o){
     // ⏭ La criatura del Summoner sin No2 que le alcancen (o «Saltear su turno»): no se cobra y el turno pasa al siguiente (dueño, 2026-12-06).
     const saltea = !!(o && o.saltear) || !!(dt.no2Inv && num(dt.no2Inv.tiene) < num(dt.no2Inv.n));
     const cobros = await invTurnoCobros(dt, mant, saltea);   // 💎⚡ Summoner (lo de abajo)
+    const excavo = typeof excavarCobroTurno === 'function' ? await excavarCobroTurno(dt) : [];   // 🕳 quedarse bajo tierra cuesta 1 SP por turno (js/46, P475)
     let mv = null;   // 🌺 malviajando (js/52, 2026-11-03): la tirada se presenta en su propio cartel, a él y a los demás (con el estado de antes de aplicar)
     try{ mv = tp && dt.malviaje && typeof malviajeAbrir === 'function' ? await malviajeAbrir(tp, porGM, dt.malviaje, dt.tokenId) : null; }catch(err){ console.error('El Malviaje:', err); }
     if(dt.provocaDe && tp && typeof provocadoBrilloPedir === 'function') provocadoBrilloPedir(dt.provocaDe, dt.provocaDeNombre, nombreDe(tp));
     const pasos = [...(dt.pasos || []).filter(x => !/^🌺 Estás malviajando/.test(x.titulo || '') && !(cobros.length && (x.invMant || x.no2Inv))), ...(mv ? [{titulo: mv.titulo, texto: mv.texto}] : []),
       ...(cobros.length ? [{titulo: dt.invMant ? `🐾 Tus invocaciones (${cobros.length})` : '⚡ No2 de su invocador', texto: cobros.join(' · ')}] : []),
+      ...(excavo.length ? [{titulo: '🕳 Bajo tierra', texto: excavo.join(' · ')}] : []),
       {titulo: '✔ Aplicado', texto: `Ya se aplicó${porGM ? ' (lo aplicó el GM)' : ''}: los estados, la regeneración, la vida y los No2 quedaron como dice arriba.`}];
     await momentoActualizar(id, {estado: 'listo', resultado: `✔ Se aplicó el inicio de su turno${porGM ? ' (lo aplicó el GM)' : ''}${mv ? ' · ' + mv.resumen : ''}`, 'datos.pasos': pasos});
     tomado = false;

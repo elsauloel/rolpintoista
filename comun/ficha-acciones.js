@@ -348,6 +348,11 @@ const FichaAcciones = (() => {
     if(r.tope && r.tope.recortado) toast(`❤ Vida extra ${Combatiente.vidaExtraTopeTxt(r.tope)}`);   // ❤ el tope (P354)
     // 🔥 También a sus invocaciones en juego (el Frenesí del Summoner, 2026-12-07: «el summoner y todas sus invocaciones»).
     if(it && it.efectoInvocaciones) (S.invocaciones || []).forEach(inv => { if(inv && inv.activa !== false && !inv.desinvocada && num(inv.hp) > 0){ inv.estados = Array.isArray(inv.estados) ? inv.estados : []; Combatiente.agregarEstado(inv.estados, {...structuredClone(r.estado), id: Math.random().toString(36).slice(2, 9)}); } });
+    // 🔥 Solo a las invocaciones (dueño, 2026-12-14, P473: «el mismo invocador no tiene el bono del frenesí»): se le saca al que la usó.
+    if(it && it.efectoSoloInvocaciones){
+      S.efectos = (S.efectos || []).filter(e => e !== r.estado && !(e && r.estado && e.id === r.estado.id));
+      if(!FichaHabilidades.invocacionesActivas(S).length) toast(`${it.nombre}: no tenés invocaciones en juego, no le llega a nadie`);
+    }
     return r.estado;
   }
   // Las tiradas propias del ítem (su stat con su bono, y su fórmula), armadas sin publicar: [{origen, r} | {error}].

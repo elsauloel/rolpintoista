@@ -87,7 +87,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
 <script src="transformacion.js?v=20261208murc"></script>
-<script src="ficha-acciones.js?v=20261213db3"></script>
+<script src="ficha-acciones.js?v=20261214su1"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261212tq2"></script>
 <script src="estado-preguntas.js"></script>
@@ -132,7 +132,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261210gusano"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261212dren"></script>
-<script src="skills-clase.js?v=20261213db3"></script>
+<script src="skills-clase.js?v=20261214su1"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -5304,7 +5304,7 @@ prueba('🐺 Transformación (Summoner, 2026-12-07): 10 puntos (peso 2), F/C/D/A
   // sin la Res. a crítico Tipo 12 (2026-12-08)
   igual(Transformacion.normForma({crit: [1, 0, 0, 0, 3]}).crit, [1, 0, 0, 0, 0]);
 });
-prueba('🔥 Frenesí (Summoner, 2026-12-07): 3 SP +1 por invocación activa y 3 No2, +3 a todo en él y en sus invocaciones en juego, y se va al empezar su próximo turno', async () => {
+prueba('🔥 Frenesí (Summoner, 2026-12-07; solo las invocaciones desde 2026-12-14): 3 SP +1 por invocación activa y 3 No2, +3 a todo en sus invocaciones en juego (no en él), y se va al empezar su próximo turno', async () => {
   const hab = CLASES_SKILLS.find(k => k.id === 'summoner').habilidades.find(h => h.id === 'summoner-frenesi');
   const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
   S.nitros = 10; S.spGastado = 0; S.efectos = [];
@@ -5317,7 +5317,8 @@ prueba('🔥 Frenesí (Summoner, 2026-12-07): 3 SP +1 por invocación activa y 3
   const pdg0 = FichaCalculo.calcular(S).final.pdg, eva0 = InvCalculo.statValor(S.invocaciones[0], 'eva');
   await FichaAcciones.ejecutarHabilidad(S, 'hf', undefined, false, ui);
   const est = S.efectos.find(e => e.nombre === 'Frenesí');
-  igual([S.nitros, num(S.spGastado), !!(est && est.frenesi && est.permanente), FichaCalculo.calcular(S).final.pdg - pdg0], [7, Math.min(4, libre), true, 3]);
+  const ei = S.invocaciones[0].estados.find(e => e.nombre === 'Frenesí');   // (2026-12-14, P473: el invocador no se lo queda; solo sus invocaciones)
+  igual([S.nitros, num(S.spGastado), !!est, !!(ei && ei.frenesi && ei.permanente), FichaCalculo.calcular(S).final.pdg - pdg0], [7, Math.min(4, libre), false, true, 0]);
   igual([S.invocaciones[0].estados.map(e => e.nombre), S.invocaciones[1].estados.length, InvCalculo.statValor(S.invocaciones[0], 'eva') - eva0], [['Frenesí'], 0, 3]);
   cierto(cambios.includes('invocaciones') && cambios.includes('efectos'));
   const r = FichaMantenimiento.inicioTurno(S, {fijarHp: v => FichaAcciones.fijarHp(S, v)}, 'kf', '', [], 7);

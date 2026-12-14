@@ -4962,3 +4962,12 @@ Propuesta de Claude con los costos del dueño («las que no comento están ok»)
 - Drenar vida: X + 2dX, **3 No2**. Balas de sangre: X d6, **2 SP**. Transfusión sanguínea: hasta el doble de tu Especial (`transfusionMapa.veces`).
 - Mala sombra: 3 turnos. Veneno: 5 stacks. Nube tóxica: diámetro 5, 5 SP.
 - Anulación: diámetro 5, **9 SP**. Sanguijuela: 3d6 al lanzarla y la mordida 1d8 (`sanguijuelaMordida`), **4 SP**. Punto débil: −2, 4 SP.
+
+## P473 · Auditoría del Summoner, nivel 1 (2026-12-14) — ✅ decidida y programada
+
+Respuestas del dueño (2026-12-14):
+- Invocación: los 28 puntos de atributos se reparten y el armamento natural es de 7 puntos (como ya hacía la ventanita); se arregló el texto de
+  las reglas, que decía 6 puntos y «F, C, D y A 7».
+- Wallnut, Nube de mosquitos y Flor Deku: quedan como están hoy (vida de su Constitución; la Flor Deku escupe con su Destreza).
+- Frenesí: solo a las invocaciones; el invocador no tiene el bono (`efectoSoloInvocaciones`). Costo igual (3 SP + 1 por invocación, 3 No2).
+- Transformación: queda como está (11 puntos, vida de la Constitución 9, 8 SP); se arregló el texto de las reglas, que decía 10 puntos.

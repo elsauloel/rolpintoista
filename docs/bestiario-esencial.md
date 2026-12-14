@@ -68,9 +68,9 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 
 | # | Zona | Abanico | Bestias diseñadas | Programada |
 |---|---|---|---|---|
-| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | ✅ 14 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas, Duende ladrón) | 6 |
+| 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | ✅ 14 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas, Duende ladrón) | ✅ las 14 |
 | 2 | 🕳 Cuevas | ✅ cerrada (2026-12-12: las 14 aprobadas por el dueño; el Topo, la Rata y el Gusano revisados de nuevo el 2026-12-11/12) | Escorpión de cavernas, Luciérnaga de gas, Hongo de galería, Cangrejo de cueva, Golem de chatarra, Murciélago vampiro, Ciempiés gigante, Gusano de luz, Babosa ácida, Ajolote de las grietas | ✅ las diez |
-| 3 | ⛰ Montañas | — | — | — |
+| 3 | ⛰ Montañas | boceto (2026-12-14), para que el dueño lo ajuste | — | — |
 | 4 | 🏛 Templos y ruinas | — | — | — |
 | 5 | ⚰ Cementerios y criptas | — | — | — |
 | 6 | 🚰 Alcantarillas y callejones | — | — | — |
@@ -284,11 +284,100 @@ aguijón… los escorpiones también tienen seda y son arácnidos». Primero se 
 
 ---
 
-**Para decidir**
-1. ¿Los viejos se archivan, o quedan también en el pool de campaña de las minas?
-2. ¿El Temblor del Gusano lleva Derribar?
-3. ¿La Plaga de la Rata va como tercera habilidad?
-4. ¿El Hongo de galería queda o se cambia?
+**Decidido** (dueño, 2026-12-14)
+1. ✅ Los viejos se archivan (ya se habían sacado de `creeps-base.js` al programar cada una). Vale para las zonas que siguen.
+2. ✅ El Remolino (antes Temblor) del Gusano lleva Derribar: al que le pega lo deja Sentado (ya programado el 2026-12-10).
+3. ✅ La Plaga de la Rata se suspende: la Rata nueva ya tiene el Chillido.
+4. ✅ El Hongo de galería quedó (programado el 2026-12-10).
+
+## ⛰ 3. Montañas — boceto del abanico (2026-12-14, para que el dueño lo ajuste)
+
+Mismo reparto que el Bosque y las Cuevas:
+- 2 warriors
+- 2 tanques
+- 1 híbrido
+- 3 livianos
+- 1 de rango
+- 1 mago
+- 1 support
+- 3 debuffers
+
+Las marcas:
+- ♻ = ya existe en el pool de campaña de montañas. Se rehace con el criterio de ahora y el viejo se archiva.
+- ✦ = nueva.
+
+Ya aparecen en Montañas por su hábitat, así que no se repiten: 🐻 Oso pardo joven, 🦌 Ciervo astado, 🐺 Lobo gris y 🪱 Gusano de roca.
+
+Los kobolds, los hombres cabra y los bandidos son humanoides: no van al bestiario.
+
+### ⚔ Warriors
+
+**🐏 Carnero de risco ✦** — mamífero · vara W2 Berserker
+Baja la cabeza y embiste con los cuernos enroscados. Empuja y, si el rival choca contra una roca o contra otro, le pega más fuerte.
+
+**🦍 Yeti joven ♻** (era nivel 2) — mamífero · vara W4 Verdugo
+Puños de hielo que entumecen, porque le sacan No2. Remata al que ya está herido. Lleva la Avalancha: nieve en flor que deja Sentados.
+
+### 🛡 Tanques
+
+**🪨 Roca viva ♻** (era nivel 2) — constructo · vara T3 Guardaespaldas
+Se planta delante de los suyos y los tapa. Endurece la piel de piedra. Es inmune a lo tóxico, como el Golem.
+
+**🐂 Yak lanudo ✦** — mamífero · vara T4 Peleador de control
+Pelaje grueso contra el frío y el golpe. Empuja y traba: con él cerca, cuesta moverse.
+
+### ⚖ Híbrido
+
+**🐆 Leopardo de las nieves ✦** — felino · vara H2 Saltador
+Salta desde lo alto de las rocas sobre el rival y vuelve a esconderse en la nieve.
+
+### 🗡 Livianos
+
+**🐐 Cabra montés ♻** — mamífero · vara L8 Acróbata
+Salta de roca en roca: mucha Evasión. Su Cornada empuja.
+
+**🦡 Glotón ✦** — mamífero · vara L7 Degollador
+Chiquito y feroz: muerde y desgarra (Sangrado). Cuanto más herido está el rival, más se ensaña.
+
+**🐾 Armiño de las nieves ✦** — mamífero · vara L3 Asesino de las sombras
+Blanco sobre la nieve: se camufla (sigilo) y muerde por la espalda.
+
+### 🏹 Rango
+
+**🦅 Águila de risco ♻** — ave · vara R2 Hostigador a distancia
+Vuela. Baja en picada, pega y vuelve a subir. Su Chillido deja Pajaritos.
+Alternativa: un 🦴 Quebrantahuesos que suelta piedras desde el aire.
+
+### 🔮 Mago
+
+**🦊 Zorro de escarcha ✦** — mamífero mágico · vara M2 Mago de escarcha
+Aliento helado que congela y ralentiza. Es débil al fuego.
+Alternativa: la ⚡ Arpía de tormenta ♻ (era nivel 3), con vara M3 Mago del rayo. Es medio humanoide, por eso la dejé como segunda opción.
+
+### ✚ Support
+
+**🐿 Marmota centinela ✦** — mamífero · vara S2 Abanderado
+Se para en dos patas y silba: avisa a los suyos (iniciativa, No2) y los anima.
+
+### ☠ Debuffers
+
+**🐦‍⬛ Cuervo de mal agüero ♻** — ave · vara D1 Maldito
+Vuela. Graznido que baja la puntería y Presagio que marca a un rival.
+
+**🦙 Guanaco escupidor ✦** — mamífero · vara D2 Tóxico
+Escupitajo asqueroso: tóxico, y además baja la puntería del que lo recibe.
+
+**🦅 Cóndor carroñero ✦** — ave · vara D3 Ladrón de fuerzas
+Vuela en círculos sobre el más débil, lo marca y le roba las fuerzas.
+
+---
+
+### Para decidir
+
+1. ¿Te gusta el abanico así, o cambiás alguna bestia?
+2. ¿Rango: el Águila de risco o el Quebrantahuesos?
+3. ¿Mago: el Zorro de escarcha o la Arpía de tormenta?
+4. ¿Por cuál arrancamos el diseño completo? Yo empezaría por el Carnero de risco.
 
 ## 🗺 Hábitats (dueño, 2026-12-11: «va a haber más de una criatura que va a estar disponible para distintos paisajes… un lobo puede estar en un bosque y en una montaña»; aprobados ese día)
 

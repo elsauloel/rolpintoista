@@ -3641,6 +3641,13 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
         if(typeof h.ataqueTxt === 'string') h.ataqueTxt = h.ataqueTxt.replace('a quien lo cruza o se queda', 'a quien lo cruza o sigue adentro (una vez por ronda)').replace('a quien lo cruza o empieza su turno adentro', 'a quien lo cruza o sigue adentro (una vez por ronda)');   // (P432, 2026-11-30)
         cambio = true;
       }
+      // 🔥 El Muro de fuego quema también al aparecer, a los que ya están adentro (dueño, 2026-12-14: «también debe llegar al momento de invocar el muro,
+      // a quienes estén dentro de su area»): la copia guardada en un creep se pone al día (`zonaInmediata`).
+      if(h && h.nombre === 'Muro de fuego' && h.duelo && typeof h.duelo === 'object' && h.duelo.objetivo === 'zona' && !h.duelo.zonaInmediata){
+        h.duelo.zonaInmediata = true;
+        ['detalle', 'ataqueTxt'].forEach(k => { if(typeof h[k] === 'string') h[k] = h[k].replace('quien lo cruza o sigue adentro recibe', 'quien está adentro cuando aparece, lo cruza o sigue adentro recibe').replace('a quien lo cruza o sigue adentro (una vez por ronda)', 'a quien está adentro cuando aparece, lo cruza o sigue adentro (una vez por ronda)'); });
+        cambio = true;
+      }
       // 💨 La Ráfaga de viento despeja nubes y gases (dueño, 2026-11-01): la que ya estaba guardada en un creep se pone al día.
       if(h && h.nombre === 'Ráfaga de viento' && h.duelo && typeof h.duelo === 'object' && h.duelo.objetivo === 'cono' && !h.duelo.despeja){
         h.duelo.despeja = true;
@@ -3780,7 +3787,7 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     // 🔥 (P296, dueño, 2026-11-23: «debería ser daño directo»): y su daño es directo (no lo frenan la Defensa ni la Defensa especial; sí la resistencia al fuego).
     {id: 'esp-buena-varita-del-muro-de-fuego', nombre: 'Varita del muro de fuego', claves: ['especial', 'detalle'],
       vieja: it => { const d = it.especial && it.especial.duelo; return !!(d && d.objetivo === 'zona' && (!(d.zonaEstado && d.zonaEstado.alEmpezar) || !d.danoDirecto
-        || (typeof it.detalle === 'string' && /y la Suela gruesa\)/.test(it.detalle)) || (it.especial && it.especial.dano === '1d4') || !d.zonaAmiga || !d.zonaAutor)); }},   // 👟 (2026-11-25) la Suela gruesa ya no lo frena: es de piso y aire
+        || (typeof it.detalle === 'string' && /y la Suela gruesa\)/.test(it.detalle)) || (it.especial && it.especial.dano === '1d4') || !d.zonaAmiga || !d.zonaAutor || !d.zonaInmediata)); }},   // 🔥 (2026-12-14) también al aparecer · 👟 (2026-11-25) la Suela gruesa ya no lo frena: es de piso y aire
     // 🔥 (dueño, 2026-11-23: «la varita pasa a 2d4… un d4 sin quemadura ni nada me parece muy poco»): las que tienen 1d4, a 2d4 con el texto nuevo.
     // 🔥 (P295, dueño, 2026-11-25): la Varita de la fogata pega al empezar el turno de quien está adentro (no al pasar de ronda); la del chorro de
     // lava, igual, y además por cada paso que se da adentro (`porPaso`).

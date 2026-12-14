@@ -53,7 +53,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=20261214cm3"></script>
+<script src="combatiente.js?v=muro1214"></script>
 <script src="creep-calculo.js?v=apuresp1"></script>
 <script src="creep-botonera.js?v=20261214cm2"></script>
 <script src="creep-acciones.js?v=20261214cm2"></script>
@@ -72,7 +72,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
 <script src="plantillas.js?v=20261214su3"></script>
-<script src="catalogo.js?v=20261209buenos"></script>
+<script src="catalogo.js?v=muro1214"></script>
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=20261212mg1"></script>
@@ -109,7 +109,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="glosario.js"></script>
 <script src="item-corto.js"></script>
 <script src="tip-ejecutar.js"></script>
-<script src="filtro-catalogo.js?v=20261209buenos"></script>
+<script src="filtro-catalogo.js?v=muro1214"></script>
 <script src="ficha-tienda.js?v=20261208anillos"></script>
 <script src="intercambio.js"></script>
 <script src="ficha-stats.js"></script>
@@ -137,7 +137,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=sub1211"></script>
-<script src="skills-creep-base.js?v=carnero1214"></script>
+<script src="skills-creep-base.js?v=muro1214"></script>
 <script src="creeps-esenciales.js?v=carnero1214"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
@@ -13587,7 +13587,7 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
     ok(hb.duelo.zonaEstado.alEmpezar === true && /una vez por ronda quien siga adentro/.test(txtHab(hb)) && /sigue adentro \(una vez por ronda\)/.test(hb.ataqueTxt));
     const vieja = [{nombre: 'Muro de fuego', ataqueTxt: '… a quien lo cruza o se queda', duelo: {objetivo: 'zona', zonaEstado: {nombre: 'Quemadura'}}}];
     Combatiente.migrarLuzSanadora(vieja);
-    igual([vieja[0].duelo.zonaEstado, vieja[0].ataqueTxt], [{nombre: 'Quemadura', alEmpezar: true}, '… a quien lo cruza o sigue adentro (una vez por ronda)']);
+    igual([vieja[0].duelo.zonaEstado, vieja[0].ataqueTxt], [{nombre: 'Quemadura', alEmpezar: true}, '… a quien está adentro cuando aparece, lo cruza o sigue adentro (una vez por ronda)']);
     const t08 = await (await fetch('../vtt-hexgrid/js/08-mover-trampas-y-zonas.js', {cache: 'no-store'})).text(), t04 = await (await fetch('../vtt-hexgrid/js/04-mantenimiento-e-iniciativa.js', {cache: 'no-store'})).text();
     ok(/function zonasAlEmpezarTurno\(\)/.test(t08) && /desdeMantenimiento && zonaAlEmpezar\(el\) && zonaLatePorTurno\(el\)/.test(t08) && /zonasAlEmpezarTurno\(\); \}/.test(t04));
   });

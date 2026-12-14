@@ -53,7 +53,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=20261214cm2"></script>
+<script src="combatiente.js?v=20261214cm3"></script>
 <script src="creep-calculo.js?v=apuresp1"></script>
 <script src="creep-botonera.js?v=20261214cm2"></script>
 <script src="creep-acciones.js?v=20261214cm2"></script>
@@ -118,7 +118,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js?v=20261213sh4"></script>
-<script src="duelo.js?v=20261214cm2"></script>
+<script src="duelo.js?v=20261214cm3"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=20261212nv2"></script>
@@ -132,7 +132,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=20261210gusano"></script>
 <script src="ficha-lite.js?v=20261125sil"></script>
 <script src="pasivas.js?v=20261212dren"></script>
-<script src="skills-clase.js?v=20261214cm2"></script>
+<script src="skills-clase.js?v=20261214cm3"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -1103,7 +1103,7 @@ prueba('🏹 Shooter (P469, 2026-12-13): Parry a distancia con su disparo, Vigil
     gasto, sinAcel, volvio, est.length, /Cuesta 2 SP y 1 No2/.test(H('shooter-marcar').detalle), /contraatacarle con un disparo/.test(H('shooter-parry-distancia').detalle), /le puede tocar un crítico/.test(H('shooter-proyectil-perforante').reglas)],
     ['', true, true, 2, 'X: de 2 a 3.', true, 1, true, 2, true, true, true]);
 });
-prueba('⬆ Mago (P468, 2026-12-12): Toque mágico a la mitad del Especial, Rayo hasta el Especial, Control Mental por duelo (P476) y el nivel 2 de las 10', () => {
+prueba('⬆ Mago (P468, 2026-12-12): Toque mágico a la mitad del Especial, Rayo hasta el Especial, Control Mental por duelo (P476) y el nivel 2 de las 11', () => {
   const presets = estadosPresetFicha();
   const copia = id => ({...structuredClone(FichaGuardado.baseDeClase(id).copia), id: 'x-' + id, job: true, jobCosto: 1, habClaseId: id, habClase: 'Mago'});
   const M = CLASES_SKILLS.find(k => k.id === 'mago').habilidades;
@@ -1111,17 +1111,18 @@ prueba('⬆ Mago (P468, 2026-12-12): Toque mágico a la mitad del Especial, Rayo
   const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
   const esp = FichaCalculo.calcular(S).final.esp;
   const toque = copia('mago-toque-magico'), cm = copia('mago-control-mental'), arm = FichaAcciones.estadoDeSpec(N('mago-armadura-arcana').duelo.efectos[0].spec, presets);
-  igual([M.filter(h => h.id !== 'mago-control-mental').every(h => FichaGuardado.tieneNivel2(copia(h.id))),
+  igual([M.every(h => FichaGuardado.tieneNivel2(copia(h.id))),
     [FichaHabilidades.costoSpDe(S, toque) === Math.max(1, Math.ceil(esp / 2)), FichaHabilidades.parseCostoSp(toque.costo), N('mago-toque-magico').tiradaExtra, N('mago-toque-magico').costoMitadStat],
     [copia('mago-rayo-magico').xMax, N('mago-rayo-magico').duelo.danoFijoPorX],
     [cm.modo || null, cm.costo, cm.nitrosCosto, cm.duelo.tira, cm.duelo.contra.join(), !!cm.duelo.efectos[0].controlMental],
+    [N('mago-control-mental').duelo.tiraBono, N('mago-control-mental').duelo.efectos[0].controlNo2Mas, Combatiente.efectoDeEjecucion ? (Combatiente.efectoDeEjecucion(N('mago-control-mental').duelo.efectos[0]) || {}).controlNo2Mas : 2],
     [N('mago-invocar-portal').portalMapa.turnos, N('mago-invocar-portal').nitrosCosto, copia('mago-invocar-portal').portalMapa.turnos, N('mago-invocar-portal').portalMapa.cantidad, N('mago-invocar-portal').portalMapa.aliadoSp, N('mago-invocar-portal').portalMapa.rivalSp, copia('mago-invocar-portal').portalMapa.cantidad || 2, copia('mago-invocar-portal').portalMapa.aliadoSp, copia('mago-invocar-portal').portalMapa.rivalSp],
     [N('mago-chispazo').costo, N('mago-chispazo').tiradaExtra],
     [N('mago-orbe-arcano').costo, N('mago-orbe-arcano').duelo.radio],
     [N('mago-tormenta-arcana').duelo.tormenta.cada, N('mago-tormenta-arcana').duelo.tormenta.proyectiles],
     N('mago-rafaga-arcana').tiradaExtra, N('mago-carga-elemental').cargaDivisor, [arm.absorbeMax, arm.absorbePct],
     [N('mago-telekinesis').costo, N('mago-telekinesis').duelo.tiraBono]],
-    [true, [true, 0, '4d6', 'esp'], ['esp', 3], [null, '7', 3, 'esp', 'resm', true], [5, 2, 3, 3, 3, 3, 2, 2, 2], ['2', '1d10'], ['6', 2], ['1d6', '1d20'], '3d4', 3, [18, 50], ['8', 3]]);
+    [true, [true, 0, '4d6', 'esp'], ['esp', 3], [null, '7', 3, 'esp', 'resm', true], [3, 2, 2], [5, 2, 3, 3, 3, 3, 2, 2, 2], ['2', '1d10'], ['6', 2], ['1d6', '1d20'], '3d4', 3, [18, 50], ['8', 3]]);
 });
 prueba('🔥 Sacadito (Warrior, 2026-12-12, P464): 4 SP, una vez por turno; 10 No2 solo para atacar con la misma arma; lo que sobra se va al terminar el turno; y los topes de X', () => {
   const W = CLASES_SKILLS.find(k => k.id === 'warrior').habilidades, hab = W.find(h => h.id === 'warrior-sacadito');

@@ -5031,4 +5031,4 @@ tirada que requiera, evasión, resistencia, la va a hacer el controlador origina
 - Hace falta la pantalla del GM abierta en el mapa (es la que guarda lo del creep).
 - **Supuestos de Claude, a confirmar**: (a) las habilidades sobre sí mismo valen; (b) puede atacar a otros creeps; (c) las que cuestan vida no
   aparecen. Limitación: las áreas que lance el creep controlado las sigue resolviendo la pantalla del GM.
-- **Abierto**: el nivel 2 del Control Mental con esta mecánica (propuesta anterior: +3 a la tirada y volver a tirar por 2 SP para seguir).
+- ✅ **Nivel 2** (dueño, 2026-12-14: «A y B»): +3 a la tirada de Especial y el creep arranca con 2 No2 de más (`controlNo2Mas` en el efecto, `datos.no2Mas` del momento de control, vtt-hexgrid/js/164). Los supuestos (sobre sí mismo sí, atacar a otros creeps con aviso, las que cuestan vida no aparecen): confirmados («está bien»).

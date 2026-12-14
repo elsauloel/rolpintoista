@@ -33,7 +33,8 @@ function controloCreepYo(creepId){
 function controlUidDeCreep(creepId){ return controloCreepYo(creepId) ? fbUsuario.uid : ''; }
 
 /* ---------- El duelo ganado (js/13, dueloAplicarEfecto) ---------- */
-async function controlMentalEmpezar(d){
+async function controlMentalEmpezar(d, ef){
+  const mas = Math.max(0, Math.round(num(ef && (ef.controlNo2Mas || (ef.spec && ef.spec.controlNo2Mas)))));   // el nivel 2: arranca con N No2 de más
   const t = tokens.get(d.defensor.tokenId), ta = d.atacante && d.atacante.tokenId ? tokens.get(d.atacante.tokenId) : null;
   if(!t) return {manual: true, nota: 'el token ya no está en el mapa'};
   if(t.tipo !== 'creep' || !t.fichaId) return {manual: true, nota: `${d.defensor.nombre} queda bajo el Control Mental de ${d.atacante.nombre}: qué hace lo decide la mesa`};
@@ -42,7 +43,7 @@ async function controlMentalEmpezar(d){
   try{
     await coleccionMomentos().doc(id).set({tipo: 'control', icono: '🧠', titulo: `${d.atacante.nombre} controla a ${d.defensor.nombre}`.slice(0, 200), estado: 'pidiendo', resuelve: '',
       datos: {tokenId: d.defensor.tokenId, creepId: t.fichaId, uid: String(d.atacante.uid || (ta && ta.duenoUid) || ''), fichaId: String((ta && ta.fichaId) || d.atacante.ref || ''),
-        quien: String(d.atacante.nombre || '').slice(0, 40), creep: String(d.defensor.nombre || '').slice(0, 40)},
+        quien: String(d.atacante.nombre || '').slice(0, 40), ...(mas ? {no2Mas: mas} : {}), creep: String(d.defensor.nombre || '').slice(0, 40)},
       creadoPor: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp()});
   }catch(err){
     if(err && err.code === 'permission-denied') return {nota: `🧠 ${d.atacante.nombre} controla a ${d.defensor.nombre}`};   // (otra pantalla ya lo pidió: el momento existe)
@@ -96,7 +97,7 @@ async function controlGm(s){
     if(s.estado === 'pidiendo'){
       // «Es como si empezara el turno del controlado»: todos sus No2 y sin ataques en el turno.
       let copia = '', n = 0;
-      await modificarCreep(s.creepId, sc => { sc.nitros = CreepCalculo.nitrosMax(sc); Combatiente.ataquesACeroCreep(sc); sc.ataquesTurno = 0; n = sc.nitros; copia = JSON.stringify(sc); return {}; });
+      await modificarCreep(s.creepId, sc => { sc.nitros = CreepCalculo.nitrosMax(sc) + Math.max(0, num(s.no2Mas)); Combatiente.ataquesACeroCreep(sc); sc.ataquesTurno = 0; n = sc.nitros; copia = JSON.stringify(sc); return {}; });
       await coleccionMomentos().doc(s.id).update({estado: 'activo', 'datos.copia': copia});
       controlPublicado.set(s.id, copia);
       { const sc = creepPrivadoDe(s.creepId); controlVisto.set(s.id, sc ? JSON.stringify(sc) : ''); }   // (todavía sin el cambio: no se publica)

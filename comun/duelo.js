@@ -1103,7 +1103,7 @@ const Duelo = (() => {
       ...(e.purga ? {purga: true, ...(_num(e.purgaN) > 1 ? {purgaN: Math.min(5, Math.round(_num(e.purgaN)))} : {})} : {}),   // la purga (2026-10-07)
       ...(e.disipar ? {disipar: true} : {}),   // 🧿 Disipar (2026-10-25)
       ...(e.anula ? {anula: true} : {}),   // 🚫 Anulación (2026-11-01)
-      ...(e.controlMental ? {controlMental: true} : {}),   // 🧠 Control Mental (P476): si entra, quien lo lanzó maneja al creep (vtt-hexgrid/js/164)
+      ...(e.controlMental ? {controlMental: true, ...(_num(e.controlNo2Mas) > 0 ? {controlNo2Mas: Math.min(9, Math.round(_num(e.controlNo2Mas)))} : {})} : {}),   // 🧠 Control Mental (P476): si entra, quien lo lanzó maneja al creep (vtt-hexgrid/js/164)
       ...(e.firme ? {firme: true} : {}),   // 🦶 Inamovible (2026-11-12): si entra, no lo mueven (lo lee quien lo empuja; no pone ningún estado)
       ...(e.tolera && e.tolera.stat ? {tolera: {stat: txtCorto(e.tolera.stat, 20), contra: txtCorto(e.tolera.contra || 'dmgesp', 20), valor: Math.round(_num(e.tolera.valor))}} : {}),   // 🧪 lo tolera con un stat (la Espina tóxica, 2026-11-03)
       ...(_num(e.bajaCd) > 0 ? {bajaCd: Math.min(6, Math.round(_num(e.bajaCd)))} : {}),   // 🥁 Redoble de tambores (2026-10-25)
@@ -1564,7 +1564,7 @@ const Duelo = (() => {
     if(ef.no2 !== undefined) return {nombre: 'Pierde No2', no2: Math.max(0, Math.round(_num(ef.no2))), no2Dif: !!ef.no2Dif, no2Sentado: !!ef.no2Sentado, ...(Math.round(_num(ef.no2DifCada)) > 1 ? {no2DifCada: Math.round(_num(ef.no2DifCada))} : {})};   // Sonic Boom
     if(_num(ef.bajaCd) > 0) return {nombre: 'Baja cooldowns', bajaCd: Math.round(_num(ef.bajaCd)), ...(_num(ef.spRecupera) > 0 ? {spRecupera: Math.round(_num(ef.spRecupera))} : {})};   // 🥁 Redoble de tambores (2026-10-25): el mapa le baja los cooldowns
     if(ef.firme) return {nombre: 'No se mueve', firme: true};
-    if(ef.controlMental) return {nombre: 'Control mental', controlMental: true};   // 🧠 (P476): no es un estado; el mapa arranca el control (vtt-hexgrid/js/164)   // 🦶 Inamovible (2026-11-12): el «Aplicar» solo lo confirma; lo lee quien lo empuja (js/21)
+    if(ef.controlMental) return {nombre: 'Control mental', controlMental: true, ...(_num(ef.controlNo2Mas) > 0 ? {controlNo2Mas: Math.round(_num(ef.controlNo2Mas))} : {})};   // 🧠 (P476): no es un estado; el mapa arranca el control (vtt-hexgrid/js/164)   // 🦶 Inamovible (2026-11-12): el «Aplicar» solo lo confirma; lo lee quien lo empuja (js/21)
     if(ef.anula) return {nombre: 'Anulación', anula: true};   // 🚫 Anulación (2026-11-01; 2026-11-02: UNO, el que elige quien la usa)
     if(ef.disipar) return {nombre: 'Disipar', disipar: true};   // 🧿 Disipar (2026-10-25): quien lo usa elige qué estado bueno le saca
     if(ef.purga) return {nombre: 'Purga', purga: true, ...(_num(ef.purgaN) > 1 ? {purgaN: Math.min(5, Math.round(_num(ef.purgaN)))} : {})};   // la purga (2026-10-07): el mapa saca el estado malo más reciente
@@ -1625,7 +1625,7 @@ const Duelo = (() => {
       if(e.purga){ o.purga = true; if(_num(e.purgaN) > 1) o.purgaN = Math.min(5, Math.round(_num(e.purgaN))); }   // la purga (2026-10-07); ⬆ cuántos estados (P470)
       if(e.disipar) o.disipar = true;   // 🧿 Disipar (2026-10-25)
       if(e.anula) o.anula = true;   // 🚫 Anulación (2026-11-01)
-      if(e.controlMental) o.controlMental = true;   // 🧠 Control Mental (P476, vtt-hexgrid/js/164)
+      if(e.controlMental){ o.controlMental = true; if(_num(e.controlNo2Mas) > 0) o.controlNo2Mas = Math.min(9, Math.round(_num(e.controlNo2Mas))); }   // (+N No2 al empezar: el nivel 2)   // 🧠 Control Mental (P476, vtt-hexgrid/js/164)
       if(e.firme) o.firme = true;   // 🦶 Inamovible (2026-11-12)
       if(e.tolera && e.tolera.stat) o.tolera = {stat: String(e.tolera.stat).slice(0, 20), contra: String(e.tolera.contra || 'dmgesp').slice(0, 20), valor: Math.round(_num(e.tolera.valor))};   // 🧪 lo tolera con un stat (la Espina tóxica, 2026-11-03)
       if(_num(e.bajaCd) > 0) o.bajaCd = Math.min(6, Math.round(_num(e.bajaCd)));   // 🥁 Redoble de tambores (2026-10-25)

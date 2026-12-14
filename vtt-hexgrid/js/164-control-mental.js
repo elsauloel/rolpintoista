@@ -238,3 +238,84 @@ async function controlFinalizar(creepId){
     mesaLinea(`🧠 ${s.quien} termina el control de ${s.creep}`, 'recordatorio');
   }catch(err){ console.error('Control Mental: no se pudo terminar', err); toast('No se pudo terminar el control — mirá la consola'); }
 }
+
+/* ---------- 🧠 El haz del control (dueño, 2026-12-14: «mientras un personaje está controlando a otro, quiero que haya un haz de luz celeste-violáceo
+   que una los dos tokens… con algunas partículas que revoloteen alrededor») ----------
+   Lo dibuja cada pantalla, desde js/05 (encima de los tokens), mientras dure un control activo y esta pantalla vea los DOS tokens. Con «reducir
+   movimiento», el haz quieto y sin partículas. */
+function controlHazTokens(s){
+  if(!tokens.has(s.tokenId) || !s.fichaId) return null;
+  for(const [id, t] of tokens) if(t && t.fichaId === s.fichaId) return [id, s.tokenId];   // [quien controla, el creep] (ids de token)
+  return null;
+}
+function controlHazDibujar(z){
+  if(!controlSesiones.size) return false;
+  let hubo = false;
+  const dibujados = new Set((typeof disposicion !== 'undefined' && disposicion || []).map(d => d.id));
+  const poco = (() => { try{ return typeof menosAnimaciones === 'function' && menosAnimaciones(); }catch(e){ return false; } })();
+  const ahora = performance.now() / 1000;
+  for(const s of controlSesiones.values()){
+    if(s.estado !== 'activo') continue;
+    const par = controlHazTokens(s);
+    if(!par || !dibujados.has(par[0]) || !dibujados.has(par[1])) continue;
+    const pa = visibles.get(par[0]), pb = visibles.get(par[1]);
+    if(!pa || !pb) continue;
+    const dx = pb.x - pa.x, dy = pb.y - pa.y, largo = Math.hypot(dx, dy);
+    if(largo < 1) continue;
+    hubo = true;
+    const ux = dx / largo, uy = dy / largo, nx = -uy, ny = ux, borde = Math.min(HEX * 0.55, largo / 3);
+    const a = {x: pa.x + ux * borde, y: pa.y + uy * borde}, b = {x: pb.x - ux * borde, y: pb.y - uy * borde};
+    const late = poco ? 1 : 0.8 + 0.2 * Math.sin(ahora * 3.1);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    const grad = (al1, al2) => { const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+      g.addColorStop(0, `rgba(90,210,255,${al1})`); g.addColorStop(0.5, `rgba(150,140,255,${al2})`); g.addColorStop(1, `rgba(190,100,255,${al1})`); return g; };
+    // 1) El resplandor ancho y el núcleo.
+    ctx.strokeStyle = grad((0.22 * late).toFixed(3), (0.28 * late).toFixed(3)); ctx.lineWidth = HEX * 0.6;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.strokeStyle = grad((0.45 * late).toFixed(3), (0.55 * late).toFixed(3)); ctx.lineWidth = HEX * 0.22;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.strokeStyle = `rgba(235,240,255,${(0.75 * late).toFixed(3)})`; ctx.lineWidth = Math.max(2 / z, HEX * 0.05);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    // 2) Dos hebras que ondulan alrededor del núcleo (quietas con «reducir movimiento»).
+    if(!poco){
+      [[0, 'rgba(110,220,255,0.55)'], [Math.PI, 'rgba(200,120,255,0.55)']].forEach(([fase, color]) => {
+        ctx.strokeStyle = color; ctx.lineWidth = Math.max(1.5 / z, HEX * 0.03);
+        ctx.beginPath();
+        const pasos = Math.max(12, Math.round(largo / (HEX * 0.15)));
+        for(let i = 0; i <= pasos; i++){
+          const u = i / pasos, env = Math.sin(Math.PI * u), off = Math.sin(u * largo / (HEX * 0.5) - ahora * 4 + fase) * HEX * 0.17 * env;
+          const x = a.x + (b.x - a.x) * u + nx * off, y = a.y + (b.y - a.y) * u + ny * off;
+          if(i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+        }
+        ctx.stroke();
+      });
+    }
+    // 3) El brillo en las dos puntas.
+    [[a, '90,210,255'], [b, '190,100,255']].forEach(([p, rgb]) => {
+      const r = HEX * 0.3 * (poco ? 1 : 0.9 + 0.15 * Math.sin(ahora * 4.3));
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+      g.addColorStop(0, `rgba(240,245,255,${(0.6 * late).toFixed(3)})`); g.addColorStop(0.4, `rgba(${rgb},${(0.4 * late).toFixed(3)})`); g.addColorStop(1, `rgba(${rgb},0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 2 * Math.PI); ctx.fill();
+    });
+    // 4) Las partículas que revolotean a lo largo del haz.
+    if(!poco){
+      const cant = Math.min(40, 10 + Math.round(largo / (HEX * 0.4)));
+      for(let k = 0; k < cant; k++){
+        const sem = (k * 0.6180339887) % 1, vel = 0.12 + 0.1 * ((k * 0.37) % 1), dir = k % 3 === 0 ? -1 : 1;
+        const u = ((sem + dir * ahora * vel) % 1 + 1) % 1;
+        const vuelo = Math.sin(ahora * (2 + (k % 5) * 0.6) + k * 1.7) * HEX * (0.18 + 0.32 * ((k * 0.53) % 1));
+        const sube = Math.cos(ahora * (1.5 + (k % 4) * 0.5) + k) * HEX * 0.05;
+        const x = a.x + (b.x - a.x) * u + nx * vuelo + ux * sube, y = a.y + (b.y - a.y) * u + ny * vuelo + uy * sube;
+        const brillo = (0.45 + 0.55 * Math.abs(Math.sin(ahora * 3 + k * 2.3))) * Math.sin(Math.PI * u);
+        const rgb = k % 2 ? '120,225,255' : '205,140,255', r = Math.max(1.2 / z, HEX * (0.03 + 0.025 * ((k * 0.71) % 1)));
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r * 3);
+        g.addColorStop(0, `rgba(255,255,255,${(0.9 * brillo).toFixed(3)})`); g.addColorStop(0.35, `rgba(${rgb},${(0.7 * brillo).toFixed(3)})`); g.addColorStop(1, `rgba(${rgb},0)`);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 3, 0, 2 * Math.PI); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+  return hubo && !poco;
+}

@@ -1586,6 +1586,7 @@ function dibujarLienzo(){
   if(typeof ataqueFxDibujar === 'function' && ataqueFxDibujar(z)) animando = true;   // ⚔ la espada, el esquive, el parry y el tajo del ataque común (js/159)
   if(typeof resDibujar === 'function' && resDibujar(z)) animando = true;   // 💥 «−N» / «+N» / «¡CRÍTICO!» al aplicar (js/156)   // 💧 el Duende aguatero, encima de los tokens (js/154)
   if(typeof dibujarEfectosResu === 'function' && dibujarEfectosResu(z)) animando = true;   // ✨ las animaciones de resurrección: Ankh, Fénix, Revive, Pacto (js/125)
+  if(typeof controlHazDibujar === 'function' && controlHazDibujar(z)) animando = true;   // 🧠 el haz del Control Mental (js/164)
   if(typeof dibujarEfectosLanza === 'function' && dibujarEfectosLanza(z)) animando = true;   // (sigue abajo)
   if(typeof teleFxDibujar === 'function' && teleFxDibujar(z)) animando = true;   // 🔮 el haz de la Telekinesis y el arrebato (js/147)   // ✨ la Lanza arcana (js/120, 2026-11-19)
   if(typeof dibujarEfectosCambio === 'function' && dibujarEfectosCambio(z)) animando = true;   // 🔄 Cambiar de lugar (js/107)   // 🪝 la cadena y el gancho de Arrastrar (js/96)

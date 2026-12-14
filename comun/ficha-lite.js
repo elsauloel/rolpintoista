@@ -109,6 +109,21 @@ const FichaLite = (() => {
       return {nombre: e.nombre || '(sin nombre)', datos: datos.filter(Boolean).join(' '), pol: e.polaridad === 'buff' ? 'buff' : e.polaridad === 'debuff' ? 'debuff' : '', lineas};
     });
   }
+  /* 📜 Las habilidades, a la vista (2026-12-14, dueño: «en la ficha que se ve desde el mapa deben verse claramente los skills»): el nombre y el
+     costo en el chip; la descripción entera al pasar el mouse. Las pasivas, marcadas. */
+  function habsLista(habs, costoDe, pasivas){
+    const fila = (h, pas) => {
+      let costo = '';
+      if(!pas){ try{ costo = String(costoDe ? costoDe(h) : '').trim(); }catch(e){ costo = ''; } }
+      const lineas = [];
+      if(h.detalle || h.descripcion) lineas.push({txt: String(h.detalle || h.descripcion)});
+      if(costo) lineas.push({txt: 'Cuesta: ' + costo});
+      if(!pas && num(h.cd) > 0) lineas.push({txt: `Espera ${fmt(num(h.cd))} turno${num(h.cd) === 1 ? '' : 's'} después de usarla`});
+      if(pas) lineas.push({txt: 'Pasiva: siempre activa'});
+      return {nombre: h.nombre || '(sin nombre)', costo: pas ? 'pasiva' : costo, pas: !!pas, lineas};
+    };
+    return [...(habs || []).filter(h => h && h.nombre && !h.piezaDe).map(h => fila(h, false)), ...(pasivas || []).filter(p => p && p.nombre).map(p => fila(p, true))];
+  }
   function personaje(S){
     const c = FichaCalculo.calcular(S);
     const dmg = Number.isNaN(c.final.dmg) ? 0 : c.final.dmg;
@@ -138,6 +153,7 @@ const FichaLite = (() => {
         return x; }),
       equipo,
       estados: estadosLista(typeof FichaResumen !== 'undefined' ? FichaResumen.estadosTodos(S) : S.efectos),
+      habilidades: habsLista(S.habilidades, h => typeof FichaBotonera !== 'undefined' && FichaBotonera.costoHabilidadTxt ? FichaBotonera.costoHabilidadTxt(S, h) : (h.costo ? `${h.costo} SP` : ''), S.pasivas),
       extras: [
         {etq: 'DDE', valor: fmt(num(meta.dde)), lineas: [{txt: 'Tu dinero: para comprar en las tiendas; es lo que cobrás al vender.'}]},
         {etq: 'Despojos', valor: `${fmt(num(S.loot && S.loot.normal))} · ${fmt(num(S.loot && S.loot.magico))} · ${fmt(esp)}`,
@@ -228,6 +244,7 @@ const FichaLite = (() => {
       crit: [0, 1, 2, 3].map(i => lineasGuardadas(sc, C.critEfectivo(sc, i), (sc.crit || [])[i], modDe('tipo' + (i + 1)), () => 0)),
       equipo: equipoGuardado(sc, C.slotDe),
       estados: estadosLista(sc.estados),
+      habilidades: habsLista(sc.habilidades, h => C.costoHabTxt ? C.costoHabTxt(sc, h) : '', sc.pasivas),
       extras: [{etq: ETQ_EXTRA.sigilo, valor: fmt(C.statValor(sc, 'sigilo')), lineas: []},
         {etq: ETQ_EXTRA.armadmg, valor: fmt(C.armadmgEfectiva(sc)), lineas: []},
         ...Object.keys(ELEM).filter(el => C.resElemental && C.resElemental(sc, ELEM[el]) > 0).map(el => ({etq: ETQ_EXTRA[el], valor: fmt(C.resElemental(sc, ELEM[el])), lineas: []}))],
@@ -246,6 +263,7 @@ const FichaLite = (() => {
       crit: [0, 1, 2, 3].map(i => lineasGuardadas(inv, I.critEfectivo(inv, i), (inv.crit || [])[i], modDe('tipo' + (i + 1)), () => 0)),
       equipo: equipoGuardado(inv, slotDe),
       estados: estadosLista(inv.estados),
+      habilidades: habsLista(inv.habilidades, h => I.costoHabTxt ? I.costoHabTxt(inv, h) : '', inv.pasivas),
       extras: [{etq: ETQ_EXTRA.sigilo, valor: fmt(I.statValor(inv, 'sigilo')), lineas: []},
         ...['armadmg', ...Object.keys(ELEM)].filter(id => id === 'armadmg' || num(I.statValor(inv, id)) > 0).map(id => ({etq: ETQ_EXTRA[id], valor: fmt(num(I.statValor(inv, id))), lineas: []}))],
     };
@@ -281,12 +299,16 @@ const FichaLite = (() => {
     const estados = m.estados.length
       ? m.estados.map(e => `<span class="fl-chip fl-estado ${e.pol}">${esc(e.nombre)}${e.datos ? ` <i>${esc(e.datos)}</i>` : ''}${tip(e.nombre, e.lineas)}</span>`).join('')
       : '<span class="fl-gris">Ninguno.</span>';
+    const habs = (m.habilidades || []).length
+      ? m.habilidades.map(h => `<span class="fl-chip fl-hab${h.pas ? ' pas' : ''}">${esc(h.nombre)}${h.costo ? ` <i>${esc(h.costo)}</i>` : ''}${tip(h.nombre, h.lineas)}</span>`).join('')
+      : '<span class="fl-gris">Ninguna.</span>';
     const extras = (m.extras || []).map(x => `<span class="fl-chip fl-extra"><i>${esc(x.etq)}</i> <b>${esc(x.valor)}</b>${tip(x.etq, x.lineas)}</span>`).join('');
     const bots = (botones || []).map(b => `<button type="button" class="fl-btn" data-fl="${esc(b.id)}" title="${esc(b.tip || '')}">${b.txt}</button>`).join('');
     return `<div class="fl-ventana" role="dialog" aria-label="Ficha lite de ${esc(m.titulo)}">
       <header><div><h3>${esc(m.titulo)}</h3><div class="fl-subtit">${esc(m.subtitulo || '')}</div></div>
         <button type="button" class="fl-cerrar" data-fl="cerrar" title="Cerrar (F o Esc)">✕</button></header>
       <div class="fl-franja">${franja}</div>
+      <div class="fl-bloque"><div class="fl-bloque-tit">Habilidades <span class="fl-gris">(pasá el mouse para leerlas)</span></div><div class="fl-chips">${habs}</div></div>
       <div class="fl-bloque"><div class="fl-bloque-tit">Equipo puesto</div><div class="fl-chips">${equipo}</div></div>
       <div class="fl-bloque"><div class="fl-bloque-tit">Estados alterados</div><div class="fl-chips">${estados}</div></div>
       ${extras ? `<div class="fl-bloque"><div class="fl-chips">${extras}</div></div>` : ''}
@@ -330,6 +352,8 @@ h3{margin:0;font-family:Fraunces,Georgia,serif;font-size:19px;color:var(--brass)
 .fl-chip:hover{border-color:var(--copper)}
 .fl-chip i{font-style:normal;color:var(--muted);font-size:11px}
 .fl-chip.roto{color:var(--malo)}
+.fl-hab{border-color:rgba(201,133,69,.55);font-weight:600}
+.fl-hab.pas{border-style:dashed;font-weight:400}
 .fl-estado.buff{border-color:rgba(168,194,86,.55)}
 .fl-estado.debuff{border-color:rgba(212,87,78,.6)}
 .fl-extra b{font-size:13px}
@@ -340,6 +364,7 @@ h3{margin:0;font-family:Fraunces,Georgia,serif;font-size:19px;color:var(--brass)
 .fl-celda:hover>.fl-tip,.fl-chip:hover>.fl-tip{display:block}
 .fl-crit .fl-celda:nth-last-child(-n+3)>.fl-tip{left:auto;right:0}
 .fl-chip>.fl-tip{top:auto;bottom:calc(100% + 6px)}
+.fl-hab>.fl-tip{width:340px}
 .fl-tip-tit{font-weight:700;color:var(--brass);margin-bottom:4px}
 .fl-tip-fila{display:flex;justify-content:space-between;gap:10px;padding:1px 0}
 .fl-tip-fila i{color:var(--muted)}

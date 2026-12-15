@@ -29,6 +29,10 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
    caso). El dueño elige **2 habilidades** y las pasivas que van; recién ahí se arma completa (atributos y números) y se programa.
    **Las pasivas van con su nombre del pool** (dueño, 2026-12-15: «los jugadores no ven las habilidades pasivas de los creeps»); las ya
    renombradas (Cabeza dura, Corpachón, Pellejo grueso) quedan como están.
+   **Desde el 2026-12-15** (dueño: «me gusta que me mandes 4 opciones de habilidades y 3 opciones de pasivas, y yo elijo de ahí 2 y 1 o más»):
+   **4 opciones de habilidades** (pool, variantes o nuevas) y **3 de pasivas**; el dueño elige **2 habilidades y 1 pasiva** (a veces más). La
+   propuesta completa lleva el **costo de cada habilidad** (No2, SP y cooldown/espera). Lo nuevo que le guste y no se elija puede quedar para el
+   pool (la **Estela helada**, del Zorro de escarcha: definirla y sumarla al pool al terminar el zorro).
 5. **Programarla** cuando la zona queda aprobada (como las líneas humanoides, en el pool esencial).
 
 ## 📏 Criterios de diseño (se van sumando a medida que se decide; valen para todas las bestias que siguen)

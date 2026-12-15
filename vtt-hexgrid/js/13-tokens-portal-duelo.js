@@ -2474,12 +2474,14 @@ async function dueloAplicarDanoBase(d, o){
   // 🪨 Débil a un Tipo de arma (la Roca viva a las contundentes, Tipo 10: ×1,5; dueño, 2026-12-15): el golpe del arma, no el daño especial de una habilidad.
   const debT = !magico && !suelto && t ? Combatiente.debilTipoArma(num(d.ataque && d.ataque.tipoDado), (((vinculo(t) || {}).resumen || {}).estados)) : null;
   const idHab = debT ? {mult: (idHab1 ? idHab1.mult : 1) * debT.mult, txt: idHab1 && idHab1.txt ? `${idHab1.txt} · ${debT.txt}` : debT.txt, estado: idHab1 ? idHab1.estado : null} : idHab1, multId = idHab ? idHab.mult : 1;
-  const mult = critReal ? d.crit.mult : 1, crudo = Math.ceil(Math.max(0, num(dn.crudo) - menosDist + (magico ? botella : 0) + anilloHab) * multHab * multId), golpe = crudo * mult;
+  // 🦡 Ensañamiento (2026-12-15, js/65): +2 al daño si el golpeado tiene algún debuff. Se suma a lo tirado, como los anillos.
+  const ensana = !suelto && num(dn.crudo) > 0 && ta0 && t && typeof ensanaBono === 'function' ? ensanaBono(ta0, t) : 0;
+  const mult = critReal ? d.crit.mult : 1, crudo = Math.ceil(Math.max(0, num(dn.crudo) - menosDist + (magico ? botella : 0) + anilloHab + ensana) * multHab * multId), golpe = crudo * mult;
   // (☀🌑 el ×1,5 de la luz o el ×0 de lo siniestro van con lo que multiplica, no con lo que frena — 2026-10-26: decía «9 − la luz le pega ×1,5 = 9»)
-  const sinId = Math.ceil(Math.max(0, num(dn.crudo) - menosDist + (magico ? botella : 0) + anilloHab) * multHab);
+  const sinId = Math.ceil(Math.max(0, num(dn.crudo) - menosDist + (magico ? botella : 0) + anilloHab + ensana) * multHab);
   const multEtq = [multCarga > 1 ? `${d.hab.dano.carga || 'Carga'} +${Math.round((multCarga - 1) * 100)} %` : '', salvaje && salvaje.mult > 1 && magico ? `🔮 ${salvaje.nombre} ×${salvaje.mult}` : ''].filter(Boolean).join(' · ');   // (el Orbe ya no se lee como «Carga», 2026-11-04)
   const multTxt = [multHab > 1 ? `${multEtq}: ${fmt(Math.max(0, num(dn.crudo) - menosDist))} → ${fmt(sinId)}` : '', idHab && idHab.txt && multId !== 1 ? `${idHab.txt}: ${fmt(sinId)} → ${fmt(crudo)}` : ''].filter(Boolean).join(' · ');
-  const base = {crudo, mult, golpe, ignoraDef: crit, mitad: d.resultado === 'mitad', ...(multTxt ? {cargaMult: multTxt} : {})};
+  const base = {crudo, mult, golpe, ignoraDef: crit, mitad: d.resultado === 'mitad', ...(multTxt ? {cargaMult: multTxt} : {}), ...(ensana ? {ensana} : {})};
   if(!t) return {...base, manual: true, motivoManual: 'el token ya no está en el mapa'};
   if(TokensAuto.sueltoVida(t)) return dueloDanoSuelto(d, t, base, simular);   // 📦 un token suelto con vida: un objeto, sin Defensa (2026-11-23)
   const esInv = t.tipo === 'pj' && String(t.fichaId).includes(SEP_INVOCACION);

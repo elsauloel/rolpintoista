@@ -32,6 +32,10 @@ const PASIVAS_BASE = [
   {poolId: 'cuerpo-de-piedra', nombre: 'Cuerpo de piedra', jobCosto: 0, etiquetas: ['tanque', 'resistencias', 'racial', 'criatura'], estado: 'Cuerpo de piedra',
    mods: [{stat: 'restoxico', val: 99}],
    detalle: 'Racial. Es de piedra: no le entran el Sangrado ni el Veneno y lo tóxico no le hace daño (Res. tóxico 99). El fuego le hace la mitad; el ácido, 50 % más, y las armas contundentes (Tipo 10), 50 % más. ⚙ Automatizado: todo.'},
+  // 🦡 Ensañamiento (2026-12-15, dueño, el Tejón de las cumbres: «+2 al daño contra cualquiera que tenga un estado alterado negativo, un debuff»).
+  {poolId: 'ensanamiento', nombre: 'Ensañamiento', jobCosto: 1, etiquetas: ['asalto', 'warrior', 'cuerpo a cuerpo', 'ataque'],
+   mods: [{stat: 'ensana', val: 2}],
+   detalle: '+2 al daño contra cualquiera que tenga un estado alterado negativo (un debuff). ⚙ Automatizado en el mapa: al aplicar el daño mira los estados del golpeado.'},
   // 🕊 Vuela (2026-10-16, dueño: «Vuela debería ser una habilidad pasiva también… en la abeja»): da el estado Vuela, permanente.
   // Un personaje también la puede elegir, justificándola con el GM (dueño, 2026-10-17, P202); jobCosto 3 provisorio.
   {poolId: 'vuela', nombre: 'Vuela', jobCosto: 3, etiquetas: ['asalto', 'cualquiera', 'movilidad', 'criatura'], estado: 'Vuela', mods: [],

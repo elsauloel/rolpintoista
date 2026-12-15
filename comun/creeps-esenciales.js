@@ -802,6 +802,7 @@
     'Toro de las cumbres': ['tundra'],
     'Leopardo de las nieves': ['tundra'],
     'Cabra montés': ['pradera'],
+    'Tejón de las cumbres': ['tundra', 'bosque'],
   };
   window.CREEPS_HABITATS = HABITATS;
   function bestia(c){
@@ -1280,6 +1281,15 @@
     pasivas: ['Escurridizo'], habilidades: ['Carrera de ladera', 'Topetazo de costado'],
     trofeo: {nombre: 'Cuerno de cabra montés'},
     estrategia: 'Liviano. Baja la ladera a la carrera atravesando a los de adelante, topa de costado al que se descuida y, si le pegan, se escurre. Su punto débil: poca vida y poca Defensa; un golpe que entra le duele.'});
+
+  // 🦡 Tejón de las cumbres (dueño, 2026-12-15; en el boceto, «Glotón»: «vamos a ponerle tejón de las cumbres… el resto está bien»).
+  bestia({linea: 'B-MON-L7', zona: 'montañas', nombre: 'Tejón de las cumbres', rol: 'liviano', rolTxt: 'asalto', nivel: 1, atrib: [8, 6, 9, 8, 2],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Dientes y garras', tipoDado: 4, peso: 1, efectosGolpe: [{nombre: 'Sangrado', caras: 6, exitos: 3, dado: '', detalle: '50 % de dejar Sangrado 2 turnos (con crítico, permanente).'}],
+      detalle: 'Tipo 4 · 1 dado · Sangrado 50 % (4–6 en d6)'},   // (como el Facón de paisano de su vara)
+    armadura: {nombre: 'Pelaje oscuro y duro', mods: [{stat: 'def', val: 2}, {stat: 'eva', val: 1}], detalle: 'Defensa +2 · Evasión +1.'},
+    pasivas: ['Ensañamiento'], habilidades: ['Morder la herida', 'Oler la sangre'],
+    trofeo: {nombre: 'Garra de tejón de las cumbres'},
+    estrategia: 'Liviano. Va por el que ya está golpeado: lo hace sangrar, se ensaña con el que está mal y lo remata. Su punto débil: poca vida; si lo encaran entre varios, no aguanta.'});
 
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;

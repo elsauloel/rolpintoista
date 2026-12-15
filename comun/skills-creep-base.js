@@ -2086,6 +2086,9 @@
     sp.detalle = sp.detalle.replace('Avanza 3 casillas en línea recta', 'Baja la ladera a la carrera: avanza 3 casillas en línea recta'); });
   BV('Topetazo de costado', 'Finta', ['bestia'], ['cuernos y astas'], sp => {
     sp.detalle = sp.detalle.replace('Amaga para un lado y pega por el otro', 'Amaga para un lado y topa de costado por el otro'); });
+  // 🦡 Tejón de las cumbres (dueño, 2026-12-15: «morder la herida e ir por el herido… a ir por el herido le vamos a poner oler la sangre»)
+  BV('Oler la sangre', 'Ir por el herido', ['bestia'], ['colmillos y mandíbulas'], sp => {
+    sp.detalle = sp.detalle.replace('Huele la debilidad y va por ella', 'Huele la sangre y va por el que está peor'); });
   // ⏱ +1 al cooldown (dueño, 2026-12-10): lo que muestra la biblioteca dice el cooldown nuevo (las recetas guardan el de antes; lo suma armarHab).
   lista.forEach(e => { if(!(e.datos && e.datos.sp && e.datos.sp.cdExacto)) e.detalle = U.cdTxtMas(e.detalle); });   // (🕳 Excavar: tal cual)
   window.HABS_CREEP_SINTESIS = SINTESIS;

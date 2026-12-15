@@ -21,15 +21,24 @@ function patotaAliadosAlLado(mio, centro, sin){
    Duelo.crear (comun/duelo.js) con el token de quien ataca en todo ataque con arma (el normal, el de una habilidad «con tu arma», el contraataque
    y el de oportunidad) → {pdg, n} o null. La pasiva: un personaje y una invocación la publican en su resumen; la de un creep la ve la pantalla
    del GM en su ficha privada (que es la que arma sus ataques). */
-function enjambreValor(t){
+function enjambreValor(t, stat){
+  stat = stat || 'enjambre';
   if(!t || !t.fichaId) return 0;
-  if(t.tipo === 'creep'){ const sc = typeof creepPrivadoDe === 'function' ? creepPrivadoDe(t.fichaId) : null; return sc ? num(CreepCalculo.modTotal(sc, 'enjambre')) : 0; }
+  if(t.tipo === 'creep'){ const sc = typeof creepPrivadoDe === 'function' ? creepPrivadoDe(t.fichaId) : null; return sc ? num(CreepCalculo.modTotal(sc, stat)) : 0; }
   const [fichaId, invId] = String(t.fichaId).split(SEP_INVOCACION);
   const f = fichasPub.get(fichaId), r = f && f.resumen;
   if(!r) return 0;
-  if(!invId) return num(r.enjambre);
+  if(!invId) return num(r[stat]);
   const inv = (r.invocaciones || []).find(i => i && i.id === invId);
-  return inv ? num(inv.enjambre) : 0;
+  return inv ? num(inv[stat]) : 0;
+}
+/* 🦡 Ensañamiento (dueño, 2026-12-15, el Tejón de las cumbres: «+2 al daño contra cualquiera que tenga un estado alterado negativo, un debuff»):
+   pasiva con stat `ensana` (el bono). → el bono si quien ataca la tiene y el golpeado tiene algún debuff activo; si no, 0. */
+function ensanaBono(ta, t){
+  const val = enjambreValor(ta, 'ensana');
+  if(!(val > 0) || !t) return 0;
+  const es = ((vinculo(t) || {}).resumen || {}).estados || [];
+  return es.some(e => e && e.activo !== false && e.polaridad === 'debuff') ? Math.round(val) : 0;
 }
 function enjambreDeToken(tokenId){
   const t = tokens.get(tokenId);

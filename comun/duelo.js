@@ -2193,6 +2193,7 @@ const Duelo = (() => {
         : dn.ignoraDef ? `⚔ ${m.atacante.nombre} → ${m.defensor.nombre}: ${dn.crudo}${dn.cargaMult ? ` (${dn.cargaMult})` : ''}${dn.freno ? ` − ${dn.freno}` : ''} = ${entroDn(dn)} de daño, directo a la vida (vida ${vidaCambioDn(dn)})`
         : `⚔ ${m.atacante.nombre} → ${m.defensor.nombre}: ${dn.crudo} − ${defTxt(dn)}${dn.freno ? ` − ${dn.freno}` : ''} = ${entroDn(dn)} de daño (vida ${vidaCambioDn(dn)})`;
       if(m.crit && m.crit.objeto) anuncio += ' · 📦 contra un objeto no hay crítico';   // (P306 b, 2026-11-25)
+      if(_num(dn.ensana) > 0 && !dn.manual && !dn.aMano) anuncio += ` · 🦡 Ensañamiento: +${_num(dn.ensana)} al daño (tiene un estado negativo)`;   // (el Tejón de las cumbres, 2026-12-15; js/65)
       if(magJunto(dn) && !dn.manual && !dn.invulnerable && !dn.aMano) anuncio += ` · ${magIcono(dn.magico.tipo)} + ${dn.magico.recibido} de ${String(dn.magico.tipo).toLowerCase()} directo = ${_fmt(entroDn(dn) + entroDn(dn.magico))} en total (vida ${vidaCambioDn(dn)})`;   // 🔥 el elemental del arma en la misma cuenta (2026-11-04)
       if(_num(dn.mitiMiti) > 0 && !dn.manual && !tieneCuenta(dn)) anuncio += ` · 🛡 ${dn.mitiMitiNombre || 'su protector'} se llevó ${_num(dn.mitiMiti)} (${dn.mitiMitiTxt || 'Miti-Miti'})`;   // Miti-Miti (Tanque, 2026-10-11): lo que se llevó el protector
     });

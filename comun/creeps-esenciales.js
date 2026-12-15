@@ -804,6 +804,7 @@
     'Cabra montés': ['pradera'],
     'Tejón de las cumbres': ['tundra', 'bosque'],
     'Hurón de la montaña': ['pradera', 'cuevas y minas'],
+    'Puercoespín de las rocas': ['bosque'],
   };
   window.CREEPS_HABITATS = HABITATS;
   function bestia(c){
@@ -1300,6 +1301,16 @@
     pasivas: ['Ojo crítico'], habilidades: ['Excavar', 'Mordida al tendón'],
     trofeo: {nombre: 'Cola de hurón'},
     estrategia: 'Liviano asesino. Se mete bajo tierra, sale al lado del que está más débil y le muerde el tendón buscando el crítico. Su punto débil: muy poca vida; si lo pescan arriba, cae rápido.'});
+
+  // 🦔 Puercoespín de las rocas (dueño, 2026-12-15: «va así todo como me decís»): el de rango que frena y clava (vara R3 Trabador), sin ser un pájaro.
+  bestia({linea: 'B-MON-R3', zona: 'montañas', nombre: 'Puercoespín de las rocas', rol: 'rango', rolTxt: 'rango', nivel: 1, atrib: [8, 6, 6, 11, 2],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Púas lanzadas', tipoDado: 4, peso: 1, fijo: 2, distancia: true,
+      efectosGolpe: [{nombre: 'Sangrado', caras: 6, exitos: 3, dado: '', detalle: '50 % de dejar Sangrado 2 turnos (con crítico, permanente).'}],
+      detalle: 'Tipo 4 · a distancia · 1 dado + 2 · Sangrado 50 % (como la Ballesta del baqueano del Trabador, sin recarga ni Perfora)'},
+    armadura: {nombre: 'Pelaje de púas', mods: [{stat: 'def', val: 3}, {stat: 'tipo1', val: 1}], detalle: 'Defensa +3 · Res. crítico Tipo 4 +1.'},
+    pasivas: ['Púas'], habilidades: ['Púa en la pata', 'Sacudón de púas'],
+    trofeo: {nombre: 'Puñado de púas'},
+    estrategia: 'Rango. Se queda quieto entre las rocas y deja rengo al que se acerca; al que llega igual, lo recibe con el Sacudón, y el que le pega se pincha. Su punto débil: lo que lo ataca de lejos (otro de rango o la magia) no se pincha.'});
 
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;

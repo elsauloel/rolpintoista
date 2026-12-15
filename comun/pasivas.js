@@ -32,6 +32,9 @@ const PASIVAS_BASE = [
   {poolId: 'cuerpo-de-piedra', nombre: 'Cuerpo de piedra', jobCosto: 0, etiquetas: ['tanque', 'resistencias', 'racial', 'criatura'], estado: 'Cuerpo de piedra',
    mods: [{stat: 'restoxico', val: 99}],
    detalle: 'Racial. Es de piedra: no le entran el Sangrado ni el Veneno y lo tóxico no le hace daño (Res. tóxico 99). El fuego le hace la mitad; el ácido, 50 % más, y las armas contundentes (Tipo 10), 50 % más. ⚙ Automatizado: todo.'},
+  // 🦔 Púas (2026-12-15, dueño, el Puercoespín de las rocas: «de pasiva, definitivamente púas»): las Espinas, siempre puestas.
+  {poolId: 'puas', nombre: 'Púas', jobCosto: 2, etiquetas: ['tanque', 'defensa', 'cuerpo a cuerpo', 'criatura'], estado: 'Púas', mods: [],
+   detalle: 'El cuerpo lleno de púas: cada ataque cuerpo a cuerpo que recibe le devuelve al atacante 1/4 del daño del golpe, directo a la vida (las Espinas, siempre puestas). ⚙ Automatizado en el duelo.'},
   // 🦡 Ensañamiento (2026-12-15, dueño, el Tejón de las cumbres: «+2 al daño contra cualquiera que tenga un estado alterado negativo, un debuff»).
   {poolId: 'ensanamiento', nombre: 'Ensañamiento', jobCosto: 1, etiquetas: ['asalto', 'warrior', 'cuerpo a cuerpo', 'ataque'],
    mods: [{stat: 'ensana', val: 2}],

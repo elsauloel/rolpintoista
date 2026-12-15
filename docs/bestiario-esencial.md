@@ -76,7 +76,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 |---|---|---|---|---|
 | 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | ✅ 14 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas, Duende ladrón) | ✅ las 14 |
 | 2 | 🕳 Cuevas | ✅ cerrada (2026-12-12: las 14 aprobadas por el dueño; el Topo, la Rata y el Gusano revisados de nuevo el 2026-12-11/12) | Escorpión de cavernas, Luciérnaga de gas, Hongo de galería, Cangrejo de cueva, Golem de chatarra, Murciélago vampiro, Ciempiés gigante, Gusano de luz, Babosa ácida, Ajolote de las grietas | ✅ las diez |
-| 3 | ⛰ Montañas | boceto (2026-12-14), aprobado «a grandes rasgos»; de rango, el Puercoespín y la Arpía arquera; de magos, el Zorro de escarcha y la Arpía de tormenta (2026-12-15: «pongamos todas en la lista») | Carnero de risco, Yeti joven, Roca viva, Toro de las cumbres, Leopardo de las nieves, Cabra montés, Tejón de las cumbres, Hurón de la montaña | ✅ el Carnero, el Yeti, la Roca, el Toro, el Leopardo, la Cabra, el Tejón y el Hurón |
+| 3 | ⛰ Montañas | boceto (2026-12-14), aprobado «a grandes rasgos»; de rango, el Puercoespín y la Arpía arquera; de magos, el Zorro de escarcha y la Arpía de tormenta (2026-12-15: «pongamos todas en la lista») | Carnero de risco, Yeti joven, Roca viva, Toro de las cumbres, Leopardo de las nieves, Cabra montés, Tejón de las cumbres, Hurón de la montaña, Puercoespín de las rocas | ✅ el Carnero, el Yeti, la Roca, el Toro, el Leopardo, la Cabra, el Tejón, el Hurón y el Puercoespín |
 | 4 | 🏛 Templos y ruinas | — | — | — |
 | 5 | ⚰ Cementerios y criptas | — | — | — |
 | 6 | 🚰 Alcantarillas y callejones | — | — | — |
@@ -382,6 +382,8 @@ Se mete bajo tierra, sale al lado del más débil y le muerde el tendón.
 
 **🦔 Puercoespín de las rocas ✦** — mamífero · rango
 Lanza púas a distancia, de a una o en ráfaga corta; la púa clavada hace sangrar. De cerca también es incómodo: al que le pega, se le clavan.
+
+> ✅ **Aprobado y programado (2026-12-15: «va así todo como me decís»)**, línea B-MON-R3 (vara R3 Trabador). Con 8 · Fue 6 · Agi 6 · Des 11 · Esp 2. **Púas lanzadas** Tipo 4 a distancia, 1 dado +2, Sangrado 50 % (la Ballesta del baqueano, sin recarga ni Perfora). **Pelaje de púas**: Defensa +3, Res. crítico Tipo 4 +1. **Púa en la pata** (Tiro a la rodilla: un ataque; si pega, Rengo 2 turnos; lo de un ataque y 2 SP, o cooldown 3 → espera 4) y **Sacudón de púas** (nueva, el Coletazo con púas: un ataque contra cada rival pegado, uno por uno; al que le pega, Sangrado 2 turnos; lo de un ataque y 2 SP, o cooldown 3 → espera 4). Pasiva nueva **Púas** (las Espinas siempre puestas: devuelve 1/4 del golpe cuerpo a cuerpo). Trofeo: Puñado de púas. Hábitats: montañas y bosque. Probado en el mapa: el Sacudón le pegó a J1 y lo dejó con Sangrado. Para revisar después: Clavar contra la roca («es muy condicional»).
 
 **🪶 Arpía arquera ✦** — criatura (mitad ave) · rango
 Tira con arco desde una saliente y se aleja volando. La arpía es una especie con variantes: esta es la de rango; la de tormenta, la maga.

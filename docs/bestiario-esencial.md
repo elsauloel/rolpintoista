@@ -373,7 +373,7 @@ Chiquito y feroz: muerde y desgarra (Sangrado). Cuanto más herido está el riva
 **🐾 Hurón de la montaña ✦** (era «Armiño de las nieves») — mamífero · vara L3 Asesino de las sombras
 Se mete bajo tierra, sale al lado del más débil y le muerde el tendón.
 
-> ✅ **Aprobado y programado (2026-12-15: «así está bien, ponele de la montaña»)** (era «Armiño de las nieves»: «armiño es una palabra que acá no usamos»). Con 7 · Fue 5 · Agi 9 · Des 10 · Esp 2. **Dientes finos** Tipo 4 +1, Crítico frecuente +1 (como el Punzón de hielo de su vara). **Pelaje de invierno**: Defensa +2, Defensa especial +1, Sigilo +1. **Excavar** (solo, sin piezas) y **Mordida al tendón** (Ojo de asesino); pasiva **Ojo crítico**. Trofeo: Cola de hurón. Hábitats: montañas, pradera, cuevas y minas.
+> ✅ **Aprobado y programado (2026-12-15: «así está bien, ponele de la montaña»)** (era «Armiño de las nieves»: «armiño es una palabra que acá no usamos»). Con 7 · Fue 5 · Agi 9 · Des 10 · Esp 2. **Dientes finos** Tipo 4 +1, Crítico frecuente +1 (como el Punzón de hielo de su vara). **Pelaje de invierno**: Defensa +2, Defensa especial +1, Sigilo +1. **Excavar** con el **Golpe subterráneo** (dueño, después: «en el excavar del hurón le vamos a poner el que tiene un bono al salir») y **Mordida al tendón** (Ojo de asesino); pasiva **Ojo crítico**. Trofeo: Cola de hurón. Hábitats: montañas, pradera, cuevas y minas.
 
 ### 🏹 Rango
 

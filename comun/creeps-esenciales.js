@@ -1298,7 +1298,7 @@
   bestia({linea: 'B-MON-L3', zona: 'montañas', nombre: 'Hurón de la montaña', rol: 'liviano', rolTxt: 'asalto', nivel: 1, atrib: [7, 5, 9, 10, 2],   // Con Fue Agi Des Esp
     arma: {nombre: 'Dientes finos', tipoDado: 4, peso: 1, fijo: 1, mods: [{stat: 'crit', val: 1}], detalle: 'Tipo 4 · 1 dado + 1 · Crítico frecuente +1'},   // (como el Punzón de hielo de su vara)
     armadura: {nombre: 'Pelaje de invierno', mods: [{stat: 'def', val: 2}, {stat: 'armadmg', val: 1}, {stat: 'sigilo', val: 1}], detalle: 'Defensa +2 · Defensa especial +1 · Sigilo +1.'},
-    pasivas: ['Ojo crítico'], habilidades: ['Excavar', 'Mordida al tendón'],
+    pasivas: ['Ojo crítico'], habilidades: ['Excavar', 'Golpe subterráneo', 'Mordida al tendón'],   // (dueño, 2026-12-15: «en el excavar del hurón le vamos a poner el que tiene un bono al salir»)
     trofeo: {nombre: 'Cola de hurón'},
     estrategia: 'Liviano asesino. Se mete bajo tierra, sale al lado del que está más débil y le muerde el tendón buscando el crítico. Su punto débil: muy poca vida; si lo pescan arriba, cae rápido.'});
 

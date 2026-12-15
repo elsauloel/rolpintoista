@@ -100,7 +100,7 @@ const ClasesPj = (() => {
     const clase = claseDeHab(h);
     if(h.jobCostoAMano) return {costo: guardado(h), motivo: 'a-mano', clase};
     if(!clase) return {costo: guardado(h), motivo: 'propia', clase};
-    if(clase === 'miscelaneas') return {costo: COSTO_OTRA, motivo: 'miscelaneas', clase};
+    if(clase === 'miscelaneas') return {costo: COSTO_OTRA + (typeof Combatiente !== 'undefined' && Combatiente.excavarPiezasJob ? Combatiente.excavarPiezasJob(h) : 0), motivo: 'miscelaneas', clase};   // 🧩 Excavar: +1 por pieza (2026-12-15)
     if(!principal(meta)) return {costo: COSTO_OTRA, motivo: 'sin-clase', clase};   // (dueño, 2026-11-30: «hasta que alguien seleccione su clase, todos los skills cuestan 2»)
     if(principal(meta) === clase) return {costo: 1, motivo: 'tuya', clase};
     if(extras(meta).includes(clase)) return {costo: 1, motivo: 'desbloqueada', clase};

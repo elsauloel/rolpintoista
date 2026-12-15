@@ -448,7 +448,7 @@ function temblorAbajoSalida(tokenId, nombre, hasta){
   return d;
 }
 // La habilidad que lo saca atacando: la de Excavar (`excavar` + `emerger`) o, si no, la que tenga `emerger`.
-const habEmerger = lista => (lista || []).find(h => h && h.excavar && h.emerger) || (lista || []).find(h => h && h.emerger) || null;
+const habEmerger = lista => (lista || []).find(h => h && h.excavar && h.emerger && Combatiente.excavarPiezas(h).golpe) || (lista || []).find(h => h && h.emerger && !h.excavar) || null;   // 🧩 sin el golpe elegido, no sale atacando (2026-12-15)
 async function bajoTierraAtacar(id){
   const t = tokens.get(id);
   if(!t || !t.bajoTierra) return;

@@ -317,15 +317,31 @@ function habDeClase(claseId, habId){
     ...(para === 'creep' ? {para: 'creep'} : {}),   // queda la marca 🐾 a la vista en la ficha
     ...(_bib ? {bibOrigen: {tipo: 'skills', id: _bib.id, version: _bib.version}} : {}),
     ...(_bib && _bib.subida ? {duelo: copia.duelo || null} : {}),
+    ...(base.id === 'miscelaneas-excavar' ? {excavarPiezas: {golpe: true, temblor: true}} : {}),   // 🧩 (la ficha pregunta cuáles; el asistente, las dos)
   };
 }
-function agregarHabClase(claseId, habId){
+/* 🧩 Excavar a elección (dueño, 2026-12-15: «quiero que excavar de los jugadores también se pueda elegir de forma modular»; «excavar solo 2 de Job,
+   cada pieza +1»; 2026-12-15, después: «que venga con uno de los dos incluido, y para comprar el segundo gastás un punto»): con el golpe al salir
+   o con el temblor (2 de Job), o con los dos (3). → {golpe, temblor} o null (canceló). */
+function elegirPiezasExcavar(nombre){
+  return Confirmar.elegir(`¿Con qué piezas querés ${nombre}? Lo que no elijas no se ofrece al usarla.`, {titulo: nombre, icono: '🧩', opciones: [
+    {valor: {golpe: true, temblor: false}, texto: '🕳 Con el golpe al salir · 2 de Job', detalle: 'al salir apuñalando: más PdG, sin Parry; deja Rengo'},
+    {valor: {golpe: false, temblor: true}, texto: '🕳 Con el temblor · 2 de Job', detalle: 'desde abajo: Sentado a los pegados; con 1 a 4 en un d10 salís'},
+    {valor: {golpe: true, temblor: true}, texto: '🕳 Con el golpe y el temblor · 3 de Job', detalle: 'las dos piezas: la segunda cuesta 1 punto más'}]});
+}
+async function agregarHabClase(claseId, habId){
   const deCreep = claseId === '_creep';
   const esCustomPool = claseId === '_custom' || deCreep;
   const base = habsDelPool(claseId).find(h => h.id === habId);
   if(!base) return;
   if(S.habilidades.some(x => claveHabClase(x) === base.id)){ toast(`${base.nombre} ya está en tu pool`); return; }
   const nueva = habDeClase(claseId, habId);
+  if(nueva.habClaseId === 'miscelaneas-excavar'){
+    const pz = await elegirPiezasExcavar(nueva.nombre);
+    if(!pz) return;
+    nueva.excavarPiezas = pz;
+    Combatiente.excavarConPiezas(nueva);
+  }
   if(typeof ClasesPj !== 'undefined') ClasesPj.congelar(S.meta, [nueva]);   // 💎 queda con lo que costó al comprarla (2026-12-02)
   S.habilidades.push(nueva);
   const criatura = nueva.invocaPlantilla ? InvCalculo.plantillaDeHab(S, nueva) : null;   // 🐾 la tarjeta de la criatura del Summoner, ya armada

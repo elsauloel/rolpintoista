@@ -294,7 +294,7 @@ const FichaGuardado = (() => {
     const base = typeof CLASES_SKILLS !== 'undefined' ? CLASES_SKILLS.flatMap(c => c.habilidades || []).find(x => x.id === 'miscelaneas-excavar') : null;
     (S.habilidades || []).forEach(h => {
       if(!h || h.habClaseId !== 'miscelaneas-excavar') return;
-      if(base && base.temblorAbajo && (!h.temblorAbajo || h.temblorAbajo.nombre !== base.temblorAbajo.nombre || !h.temblorAbajo.flash || num(h.temblorAbajo.nitrosCosto) > 0)){ h.temblorAbajo = JSON.parse(JSON.stringify(base.temblorAbajo)); h.detalle = base.detalle; h.reglas = base.reglas; return; }   // (también la de «desde abajo», sin Flash: 2026-12-11)
+      if(base && base.temblorAbajo && (!h.temblorAbajo || h.temblorAbajo.nombre !== base.temblorAbajo.nombre || !h.temblorAbajo.flash || num(h.temblorAbajo.nitrosCosto) > 0)){ h.temblorAbajo = JSON.parse(JSON.stringify(base.temblorAbajo)); h.detalle = base.detalle; h.reglas = base.reglas; if(typeof Combatiente !== 'undefined' && Combatiente.excavarConPiezas) Combatiente.excavarConPiezas(h); return; }   // (también la de «desde abajo», sin Flash: 2026-12-11)
       if(typeof h.detalle !== 'string' || /próximo turno/.test(h.detalle)) return;
       h.detalle = h.detalle.replace(/\s*$/, ' Una vez que salís, no podés volver a meterte hasta el inicio de tu próximo turno.');
     });
@@ -329,6 +329,7 @@ const FichaGuardado = (() => {
     'para', 'cdActual', 'cdRestante', 'cargaActual', 'usadaEsteTurno', 'unaVezUsada', 'activo',
     'nivel', 'jobNivel2',   // ⬆ el nivel de la habilidad y lo que costó subirla (P463, 2026-12-12)
     'deForma',   // 🐺 la habilidad de la forma de la Transformación (2026-12-14: al ponerse al día con su clase perdía la marca y quedaba como una más)
+    'excavarPiezas',   // 🧩 las piezas de Excavar que eligió (2026-12-15)
     'automatizada']);   // (`automatizada` ya no decide nada —lo hace `modo`— y muchas copias no lo traen: no cuenta como diferencia)
   // La habilidad de clase como queda en una copia (lo mismo que suma «+ Habilidad → De clase»).
   function habDeClaseComoCopia(base){
@@ -343,6 +344,7 @@ const FichaGuardado = (() => {
   function huellaHab(h){
     const o = {};
     Object.keys(h || {}).filter(k => !HAB_PROPIOS.has(k) && h[k] !== undefined && h[k] !== null && h[k] !== '').sort().forEach(k => { o[k] = h[k]; });
+    if(o.detalle && h.excavarPiezas && typeof Combatiente !== 'undefined' && Combatiente.excavarSinPrefijo) o.detalle = Combatiente.excavarSinPrefijo(o.detalle);   // 🧩 (la frase de las piezas no cuenta)
     return JSON.stringify(o);
   }
   let basesDeClase = null;
@@ -380,6 +382,7 @@ const FichaGuardado = (() => {
     nueva.claseHuella = dos ? b.huella2 : b.huella;
     if(dos){ nueva.nivel = 2; nueva.jobNivel2 = Math.max(0, Math.round(Number(jobNivel2 ?? h.jobNivel2) || 0)); }
     else { delete nueva.nivel; delete nueva.jobNivel2; }
+    if(typeof Combatiente !== 'undefined' && Combatiente.excavarConPiezas) Combatiente.excavarConPiezas(nueva);   // 🧩
     return nueva;
   }
   // Devuelve los nombres de las que se pusieron al día.
@@ -398,6 +401,7 @@ const FichaGuardado = (() => {
       const nueva = structuredClone(b.copia);
       Object.keys(h).forEach(k => { if(HAB_PROPIOS.has(k)) nueva[k] = h[k]; });
       nueva.claseHuella = b.huella;
+      if(typeof Combatiente !== 'undefined' && Combatiente.excavarConPiezas) Combatiente.excavarConPiezas(nueva);   // 🧩
       S.habilidades[i] = nueva;
       cambiadas.push(nueva.nombre || h.nombre || h.habClaseId);
     });

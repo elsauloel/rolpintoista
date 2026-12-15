@@ -580,14 +580,15 @@ const CreepEditor = (() => {
      excavar con temblor; puede ser solo excavar con una de las dos o excavar con las dos»): al agregarlo desde la biblioteca, una ventanita
      ofrece las piezas que el creep todavía no tiene (Golpe subterráneo, Temblor subterráneo). Devuelve las piezas elegidas (ya calculadas con
      el nivel del creep), [] si va solo, o null si se canceló. */
-  const PIEZAS_EXCAVAR = [{nombre: 'Golpe subterráneo', es: x => !!x.emerger, txt: 'con el golpe al salir', det: '+3 PdG y Crítico frecuente +1, sin Parry; Rengo'},
+  const PIEZAS_EXCAVAR = [{nombre: 'Golpe subterráneo', es: x => !!x.emerger, txt: 'con el golpe al salir', det: 'al salir: más PdG, sin Parry; Rengo'},
     {nombre: 'Temblor subterráneo', es: x => !!x.temblorAbajo, txt: 'con el temblor', det: 'desde abajo: Sentado a los pegados; con 1 a 4 en un d10 sale'}];
   async function piezasExcavar(sc, h, viejaId){
     if(!h || !h.excavar || h.piezaDe || h.para === 'jugador') return [];
     const ya = (sc.habilidades || []).filter(x => x && x.piezaDe && x.id !== viejaId);
     const faltan = PIEZAS_EXCAVAR.filter(p => !ya.some(p.es)).map(p => ({...p, ent: catalogoHabsCrudo().find(e => e.nombre === p.nombre && e.datos)})).filter(p => p.ent);
     if(!faltan.length || typeof Confirmar === 'undefined' || !Confirmar.elegir) return [];
-    const ops = [{valor: [], texto: '🕳 Excavar solo', detalle: 'se mete y sale, nada más'},
+    // (dueño, 2026-12-15, después: «que el excavar venga con uno de los dos incluido»): sin «solo», salvo que ya tenga una de las piezas
+    const ops = [...(faltan.length < PIEZAS_EXCAVAR.length ? [{valor: [], texto: '🕳 Excavar con lo que ya tiene', detalle: 'no le suma otra pieza'}] : []),
       ...faltan.map(p => ({valor: [p], texto: `🕳 Excavar ${p.txt}`, detalle: p.det}))];
     if(faltan.length > 1) ops.push({valor: faltan, texto: '🕳 Excavar con el golpe y el temblor', detalle: 'las dos piezas'});
     const elegidas = await Confirmar.elegir(`¿Con qué piezas va Excavar en ${sc.nombre || 'el creep'}? Cada pieza es una habilidad aparte, con su costo y su cooldown, que aparece adentro de la tarjeta de Excavar.`,

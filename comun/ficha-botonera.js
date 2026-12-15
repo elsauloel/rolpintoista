@@ -120,7 +120,9 @@ const FichaBotonera = (() => {
     if(h.excavar && h.emerger && !h._costoExcavarAbajo){   // 🕳 los dos tiempos (2026-10-28)
       const arriba = [num(h.excavarNo2 !== undefined ? h.excavarNo2 : 1) ? `${fmt(num(h.excavarNo2 !== undefined ? h.excavarNo2 : 1))} No2` : '', num(h.excavarSp) ? `${fmt(num(h.excavarSp))} SP` : ''].filter(Boolean).join(' y ');
       const fNo2 = num(S.nitros) < num(h.excavarNo2 !== undefined ? h.excavarNo2 : 1) ? `${fmt(num(S.nitros))} No2` : '';
-      return [{txt: `meterse: ${arriba || 'sin costo'}`, falta: fNo2}, {txt: `salir atacando: ${costoHabilidadTxt(S, {...h, _costoExcavarAbajo: true})}`}];
+      const pz = Combatiente.excavarPiezas(h), tb = h.temblorAbajo;   // 🧩 solo lo que eligió (2026-12-15)
+      return [{txt: `meterse: ${arriba || 'sin costo'}`, falta: fNo2}, ...(pz.golpe ? [{txt: `salir atacando: ${costoHabilidadTxt(S, {...h, _costoExcavarAbajo: true})}`}] : []),
+        ...(!pz.golpe && pz.temblor && tb ? [{txt: `temblor: ${fmt(num(tb.costo))} SP${tb.flash ? ' (⚡ Flash)' : ''}`}] : []), ...(!pz.golpe ? [{txt: 'salir: sin costo'}] : [])];
     }
     const partes = [], P = (txt, falta) => partes.push({txt, falta: falta || ''});
     const nitros = costoNitrosHab(S, h), tieneNo2 = num(S.nitros);
@@ -558,7 +560,7 @@ const FichaBotonera = (() => {
     return {html, nitros: badgeNitros, sp: badgeSp, def: badgeDef};
   }
 
-  return {detalleVigente, HAB_POR_NOMBRE, STATS_CON_TIRADA_IDS, TIPOS_IDS, PERCEPCION_DADO_SUBE, sinSpPara, spLibre, html, tiradaStat, tiradaPercepcion, tiradaPercepcionValor,
+  return {costoHabilidadPartes, detalleVigente, HAB_POR_NOMBRE, STATS_CON_TIRADA_IDS, TIPOS_IDS, PERCEPCION_DADO_SUBE, sinSpPara, spLibre, html, tiradaStat, tiradaPercepcion, tiradaPercepcionValor,
     spMaximo, nitrosMaximo, tienePercepcionAumentada, tieneSigilo, efectoSigilo, efectoSentado,
     statsConTirada, habStatTirable, habTieneSegundaTirada, botonSegundaHab, dueloDe, modoHab, habAutomatizada,
     armasParaHabilidad, costoAtaqueMinimo, costoAtaqueHabTxt, costoNitrosHab, sinNitrosPara, costoHabilidadTxt, costoHabilidadHtml, costoHabilidadFalta,

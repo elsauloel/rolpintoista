@@ -898,15 +898,20 @@ const FichaAcciones = (() => {
     const abajo = it.excavar && it.emerger && ui.bajoTierra ? ui.bajoTierra() : undefined;
     if(abajo === null){ ui.toast(`${it.nombre}: tu personaje no tiene token en este mapa`); return; }
     // 🧩 Recién salido (dueño, 2026-12-11): salió con ⬆ Salir y no se movió (misma casilla y ronda): el botón da el golpe con su bono, sin volver a meterse.
-    const recien = abajo === false && !!(ui.recienSalido && ui.recienSalido());
+    const pz = Combatiente.excavarPiezas(it);   // 🧩 las piezas que eligió (2026-12-15): sin el golpe, no hay «recién salido» ni salir apuñalando
+    const recien = abajo === false && pz.golpe && !!(ui.recienSalido && ui.recienSalido());
     // 🌋 Desde abajo, el Temblor (dueño, 2026-12-11: «a los jugadores con excavar… con el temblor y todo»): se elige entre salir golpeando y el temblor;
     // el temblor sigue el camino de una habilidad común (una onda de Fuerza, Sentado sin daño) y, al lanzarse, el d10 del mapa (ui.temblorSalida).
-    if(abajo === true && it.temblorAbajo && it.temblorAbajo.duelo){
-      const tb = it.temblorAbajo, spG = FichaHabilidades.parseCostoSp(it.costo);
-      const que = await (ui.elegir || ((t, op) => Confirmar.elegir(t, op)))('¿Qué hacés desde abajo?', {titulo: it.nombre, icono: '🕳', no: 'Cancelar', opciones: [
-        {valor: 'golpe', texto: '🗡 Salir apuñalando', detalle: `${fmt(num(spG))} SP y lo de un ataque: +${fmt(num((it.emerger || {}).pdg))} PdG y Crítico frecuente +${fmt(num(((it.duelo || {}).arma || {}).critBono))}, deja Rengo`},
-        {valor: 'temblor', texto: `🌋 ${tb.nombre || 'Temblor subterráneo'}`, detalle: `${num(tb.nitrosCosto) ? fmt(num(tb.nitrosCosto)) + ' No2 y ' : ''}${fmt(num(tb.costo))} SP${tb.flash ? ' (⚡ Flash)' : ''}: Sentado a los pegados, sin daño; d10 de 1 a ${fmt(num(tb.sale) || 4)}, salís`}]});
+    const conTemblor = !!(it.temblorAbajo && it.temblorAbajo.duelo && pz.temblor);
+    if(abajo === true && (conTemblor || !pz.golpe)){
+      const tb = it.temblorAbajo || {}, spG = FichaHabilidades.parseCostoSp(it.costo);
+      const ops = [
+        ...(pz.golpe ? [{valor: 'golpe', texto: '🗡 Salir apuñalando', detalle: `${fmt(num(spG))} SP y lo de un ataque: +${fmt(num((it.emerger || {}).pdg))} PdG y Crítico frecuente +${fmt(num(((it.duelo || {}).arma || {}).critBono))}, deja Rengo`}] : []),
+        ...(conTemblor ? [{valor: 'temblor', texto: `🌋 ${tb.nombre || 'Temblor subterráneo'}`, detalle: `${num(tb.nitrosCosto) ? fmt(num(tb.nitrosCosto)) + ' No2 y ' : ''}${fmt(num(tb.costo))} SP${tb.flash ? ' (⚡ Flash)' : ''}: Sentado a los pegados, sin daño; d10 de 1 a ${fmt(num(tb.sale) || 4)}, salís`}] : []),
+        ...(!pz.golpe ? [{valor: 'salir', texto: '⬆ Salir', detalle: 'salís en tu casilla, sin atacar'}] : [])];
+      const que = ops.length === 1 ? ops[0].valor : await (ui.elegir || ((t, op) => Confirmar.elegir(t, op)))('¿Qué hacés desde abajo?', {titulo: it.nombre, icono: '🕳', no: 'Cancelar', opciones: ops});
       if(!que) return;
+      if(que === 'salir'){ if(ui.salirSinAtacar) ui.salirSinAtacar(); else ui.toast('Para salir, ⬆ Salir (abajo, sobre el mapa)'); return; }
       if(que === 'temblor') it = {...it, nombre: `${it.nombre}: ${tb.nombre || 'Temblor subterráneo'}`, detalle: tb.detalle || it.detalle, costo: String(tb.costo), nitrosCosto: num(tb.nitrosCosto),
         tiradaStat: 'fue', duelo: JSON.parse(JSON.stringify(tb.duelo)), excavar: false, emerger: null, temblorAbajo: null, _temblorAbajo: true, _temblorSale: num(tb.sale) || 4,
         ...(tb.flash ? {flash: true, turnoAjenoSp: String(tb.turnoAjenoSp || num(tb.costo) * 2)} : {})};   // ⚡ Flash (dueño, 2026-12-11): en turno ajeno, el doble de SP y sin No2

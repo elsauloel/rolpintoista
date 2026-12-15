@@ -131,20 +131,25 @@ function estelaHieloDibujar(el, celdas, z){
 }
 
 /* ❄→💧 El charco de la estela se derrite en el orden del recorrido: primero la casilla más lejana (la primera que pisó). Lo llama js/50 con el charco
-   recién creado (`enOrden`). → true si lo dibujó. */
+   recién creado (`enOrden`). El agua es UNA sola mancha que crece casilla por casilla (dueño, 2026-12-15: «partes de agua… como superpuestas»), con
+   `otras` = las casillas del agua de al lado que ya estaba (el grupo de js/50), así se ve un solo charco; encima, el hielo que falta se agrieta y se va.
+   → true si lo dibujó. */
 const ESTELA_DERRITE_PASO = 420, ESTELA_DERRITE_MS = 1300;   // (más lento que el derretido de la varita: que se note el orden)
-function estelaDerriteDibujar(el, celdas, z){
+function estelaDerriteDibujar(el, celdas, z, otras){
   const total = ESTELA_DERRITE_MS + Math.max(0, celdas.length - 1) * ESTELA_DERRITE_PASO;
   const ap = zonaApareceK(el, celdas, total);
   if(!ap) return false;
   zonaDerritiendo.set(zonaClaveCeldas(celdas), performance.now());   // el hielo de verdad (que todavía no se borró) no se dibuja
-  const pasado = ap.k * total, hechas = [], quietas = [], medio = [];
+  const pasado = ap.k * total, agua = (otras || []).slice(), hielo = [], medio = [];
   celdas.forEach((c, i) => {
     const ki = (pasado - i * ESTELA_DERRITE_PASO) / ESTELA_DERRITE_MS;
-    if(ki >= 1) hechas.push(c); else if(ki <= 0) quietas.push(c); else medio.push({c, ki});
+    if(ki >= 0.3) agua.push(c);   // el agua aparece abajo apenas el hielo se agrieta
+    if(ki <= 0) hielo.push(c); else if(ki < 1) medio.push({c, ki});
   });
-  if(hechas.length) aguaDibujar(hechas, z);
-  if(quietas.length) hieloDibujar(quietas);
-  medio.forEach(({c, ki}) => zonaApareceDerrite({k: ki}, [c], z));
+  if(agua.length) aguaDibujar(agua, z);
+  if(hielo.length) hieloDibujar(hielo);
+  medio.forEach(({c, ki}) => {
+    ctx.save(); ctx.globalAlpha = Math.max(0, 1 - Math.max(0, ki - 0.3) / 0.7); hieloDibujar([c]); hieloGrietas([c], Math.min(1, ki / 0.3), z); ctx.restore();
+  });
   return true;
 }

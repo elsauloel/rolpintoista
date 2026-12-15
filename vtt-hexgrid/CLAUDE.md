@@ -1000,6 +1000,11 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   dos copias. Duración: un charco no vence, así que el junto tampoco (si todos tuvieran turnos, el que dura más). El hielo y la lava no se juntan.
   Probado en «Claude · pruebas» / «Prueba · Escudo de rayo» (dos que se pisan, un tercero pegado, uno suelto que queda aparte).
 
+  **🫧 Las superficies que se tocan se ven como una sola** (2026-12-15, dueño: «si hay superficies de agua que se tocan, quiero que se
+  presionen como si fuera un solo charco. Lo mismo con la mayoría de los elementos»): solo el dibujo (los datos siguen aparte, salvo el agua, que
+  además se fusiona). `superficieClase(el)` (js/50: napalm, aceite, hielo, agua, lava, nube de un color, fuego); `superficieGrupoDe(el)` junta las de la
+  misma clase que comparten casilla o son vecinas y la líder dibuja la unión; las demás no se dibujan (`superficieDibujar`). No se juntan mientras
+  aparecen o se derriten. El derretido de la Estela helada sale como un solo charco que crece (`estelaDerriteDibujar`, js/171).
 - **🌩☄ La Tormenta arcana y el Meteoro, de a uno** (2026-11-13, dueño; `js/118-secuencia-area.js`): `dueloElegirAreaMapa` (js/13) los manda a
   `secuenciaArea`, que lleva la pantalla que la lanzó: un área con estado `secuencia-mapa` (la ven todos; la cascada de js/13 no la toca, solo la
   cierra si queda 40 min) → la Tormenta: el d20 en el cuadro del duelo (`hab.soloTirada` en comun/duelo.js: «🎲 Tirar proyectiles · 1d20», termina sin

@@ -71,8 +71,79 @@ function hieloDibujar(celdas){
   ctx.fillStyle = g; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
   ctx.restore();
 }
+/* 🫧 Las superficies que se tocan se ven como una sola (2026-12-15, dueño: «si hay superficies de agua que se tocan, quiero que se… como si fuera
+   un solo charco. Lo mismo con la mayoría de los elementos»). Solo dibujo, en cada pantalla: las zonas de la misma clase (agua, hielo, aceite, napalm,
+   lava, fuego, una nube del mismo color) que comparten una casilla o están pegadas forman un grupo; la primera lo dibuja entero, con todas las casillas
+   juntas (una sola orilla), y las demás no dibujan nada. Las que se están animando (aparecen, se derriten, se prenden) se dibujan solas hasta que
+   terminan; el charco de la Estela helada que se derrite en orden sí encabeza su grupo (js/171: el agua de al lado se le suma). Los datos no cambian
+   (el agua además se junta de verdad: aguaRevisarFusion). */
+function superficieClase(el){
+  if(!el || !el.zona || el.imagen || !el.id) return '';
+  if(typeof esEnredadera === 'function' && esEnredadera(el)) return '';
+  if(typeof esMosquitos === 'function' && esMosquitos(el)) return '';
+  if(typeof zonaCuraDe === 'function' && zonaCuraDe(el)) return '';
+  if(esNapalm(el)) return 'napalm';
+  if(esAceite(el)) return 'aceite';
+  const sup = superficieDe(el);
+  if(sup === 'hielo' || sup === 'agua') return sup;
+  if(esLava(el)) return 'lava';
+  const n = nubeColor(el);
+  if(n) return 'nube:' + n;
+  if(esFuego(el)) return 'fuego';
+  return '';
+}
+// ¿Se puede juntar ahora? → 0 no (se anima solo), 1 sí, 2 sí y encabeza (el charco de la estela que se derrite).
+function superficieJuntable(el){
+  const id = el.id;
+  const enOrden = superficieDe(el) === 'agua' && (superficieSpec(el) || {}).enOrden;
+  if(zonaAparecen.has(id)) return enOrden ? 2 : 0;
+  if(!zonaApareceVisto.has(id)) return 0;   // todavía no se dibujó: que decida si se anima
+  if(typeof aceitePrende !== 'undefined' && aceitePrende.has(id)) return 0;
+  if(typeof esEstelaHielo === 'function' && esEstelaHielo(el)){ const c = el.creado && el.creado.toMillis ? el.creado.toMillis() : Date.now(); if(Date.now() - c < 6000) return 0; }
+  if(superficieDe(el) === 'hielo' && hieloTapadoPorDerretir(celdasDeElemento(el))) return 0;
+  return 1;
+}
+let supGrupos = {t: -1, clave: '', mapa: new Map()};
+function superficieGrupoDe(el){
+  if(!el || !el.id) return null;
+  const ahora = performance.now();
+  if(ahora - supGrupos.t > 30){
+    const lista = [];
+    elementos.forEach((x, id) => {
+      if(id[0] === '~' || (typeof puedeVerElemento === 'function' && !puedeVerElemento(x))) return;
+      const cl = superficieClase(x); if(!cl) return;
+      const j = superficieJuntable(x); if(!j) return;
+      lista.push({id, x, cl, j});
+    });
+    const clave = lista.map(o => o.id + ':' + o.j + ':' + o.x.origen.col + ',' + o.x.origen.fila + ',' + o.x.rotacion + ',' + o.x.celdas.length).join('|');
+    supGrupos.t = ahora;
+    if(clave !== supGrupos.clave){
+      supGrupos.clave = clave; supGrupos.mapa = new Map();
+      const k = c => c.col + ',' + c.fila;
+      lista.forEach(o => { o.cs = celdasDeElemento(o.x); o.set = new Set(o.cs.map(k)); o.borde = new Set(o.set); o.cs.forEach(c => vecinosDeCasilla(c).forEach(v => o.borde.add(k(v)))); });
+      const padre = lista.map((_, i) => i), raiz = i => padre[i] === i ? i : (padre[i] = raiz(padre[i]));
+      for(let i = 0; i < lista.length; i++) for(let j = i + 1; j < lista.length; j++){
+        if(lista[i].cl === lista[j].cl && [...lista[j].set].some(c => lista[i].borde.has(c))) padre[raiz(j)] = raiz(i);
+      }
+      const grupos = new Map();
+      lista.forEach((o, i) => { const r = raiz(i); if(!grupos.has(r)) grupos.set(r, []); grupos.get(r).push(o); });
+      grupos.forEach(g => {
+        if(g.length < 2) return;
+        g.sort((a, b) => (b.j - a.j) || (a.id < b.id ? -1 : 1));
+        const lider = g[0], todas = [], vistas = new Set();
+        g.forEach(o => o.cs.forEach(c => { if(!vistas.has(k(c))){ vistas.add(k(c)); todas.push(c); } }));
+        const otras = todas.filter(c => !lider.set.has(k(c)));
+        g.forEach(o => supGrupos.mapa.set(o.id, o === lider ? {lider: true, celdas: todas, otras} : {lider: false}));
+      });
+    }
+  }
+  return supGrupos.mapa.get(el.id) || null;
+}
 /* El dibujo (lo llama js/05 por cada elemento): → null si no es una superficie (se dibuja como siempre), o {anima, sinBorde}. */
-function superficieDibujar(el, celdas, z){
+function superficieDibujar(el, celdas0, z){
+  const gr = el && el.zona ? superficieGrupoDe(el) : null;
+  if(gr && !gr.lider) return {anima: false, sinBorde: true, fuego: /^(fuego|napalm|lava)$/.test(superficieClase(el))};   // 🫧 lo dibuja la primera del grupo, con todas las casillas
+  const celdas = gr ? gr.celdas : celdas0;
   if(el && el.niebla) return {anima: false, sinBorde: true};   // la niebla de una varita la dibuja dibujarNieblaVarita (js/05), encima de los tokens
   const sup = superficieDe(el);
   if(sup === 'hielo'){
@@ -85,7 +156,7 @@ function superficieDibujar(el, celdas, z){
   }
   if(sup === 'agua'){
     const derrite = /^charco de agua$/i.test(String(el.zonaNombre || '').trim());   // el que deja el hielo al irse
-    if(derrite && typeof estelaDerriteDibujar === 'function' && (superficieSpec(el) || {}).enOrden && estelaDerriteDibujar(el, celdas, z)) return {anima: true, sinBorde: true};   // ❄→💧 la estela, de lo más lejano a lo más cercano (js/171)
+    if(derrite && typeof estelaDerriteDibujar === 'function' && (superficieSpec(el) || {}).enOrden && estelaDerriteDibujar(el, celdas0, z, gr ? gr.otras : [])) return {anima: true, sinBorde: true};   // ❄→💧 la estela, de lo más lejano a lo más cercano (js/171)
     const ap = zonaApareceK(el, celdas, derrite ? 1700 : 0);   // ✨💧 recién creado: se derrama y hace ondas
     if(ap && derrite){ zonaApareceDerrite(ap, celdas, z); return {anima: true, sinBorde: true}; }   // ❄→💧 el hielo que se derrite
     if(ap){ zonaApareceDerrame(ap); aguaDibujar(celdas, z); ctx.restore(); zonaApareceOndas(ap, celdas, z); return {anima: true, sinBorde: true}; }

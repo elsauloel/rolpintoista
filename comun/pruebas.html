@@ -138,7 +138,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=cabra1215"></script>
 <script src="skills-creep-base.js?v=zorro1215"></script>
-<script src="creeps-esenciales.js?v=estela1215"></script>
+<script src="creeps-esenciales.js?v=estela1215b"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
 <script src="editar-item.js"></script>
@@ -11085,7 +11085,7 @@ prueba('🐆 Bestiario esencial (2026-12-15): el Leopardo de las nieves — H2, 
   igual([todos.length, CREEPS_ESENCIALES_FALTAN.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), [a.nombre, a.tipoDado, a.danoFijo, (a.efectosGolpe || []).map(e => e.nombre).join()].join(':'),
     CreepCalculo.modTotal(d, 'def'), CreepCalculo.modTotal(d, 'eva'), d.pasivas.map(p => p.nombre + '<' + (p.nombreOriginal || '')).join(),
     d.habilidades.map(x => x.nombre + ':' + x.nombreOriginal + ':' + x.cd).join(), CreepCalculo.trofeo(d).nombre, d.linea],
-    [1, 0, 'esencial,bestiario,montañas,tundra,melee,nivel 1,bestia', '8,8,8,7,2', 'Garras de las nieves:6:1:Sangrado', 3, 1, 'Paso ligero<',
+    [1, 0, 'esencial,bestiario,montañas,tundra,melee,nivel 1,bestia', '8,8,8,7,2', 'Garras de las nieves:6:1:Sangrado', 3, 1, 'Paso ligero<,Estela helada<',
       'Caída desde la roca:Salto:4,Zarpa a la garganta:Zarpa certera:4', 'Piel de leopardo de las nieves', 'B-MON-H2']);
 });
 prueba('🐂 Bestiario esencial (2026-12-15): el Toro de las cumbres — T4, Cuernos anchos T8, Lana espesa, Pellejo grueso (Cuero duro), Estampida (Takle) y Pisar la pata (Golpe a la rodilla)', () => {

@@ -1272,7 +1272,7 @@
       detalle: 'Tipo 6 · 1 dado + 1 · Sangrado 50 % (4–6 en d6)'},   // (dueño, 2026-12-15: como el Hacha de vikingo de su vara, pero Sangrado)
     armadura: {nombre: 'Pelaje de las nieves', mods: [{stat: 'def', val: 3}, {stat: 'eva', val: 1}, {stat: 'tipo1', val: 1}, {stat: 'reshielo', val: 1}],
       detalle: 'Defensa +3 · Evasión +1 · Res. crítico Tipo 4 +1 · Res. hielo +1.'},
-    pasivas: ['Paso ligero'], habilidades: ['Caída desde la roca', 'Zarpa a la garganta'],
+    pasivas: ['Paso ligero', 'Estela helada'], habilidades: ['Caída desde la roca', 'Zarpa a la garganta'],
     trofeo: {nombre: 'Piel de leopardo de las nieves'},
     estrategia: 'Híbrido. Cae desde las rocas sobre el que quedó solo o atrás, le abre la garganta y se va saltando. Su punto débil: tiene poca vida y, si lo rodean, no aguanta.'});
 

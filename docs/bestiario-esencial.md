@@ -74,7 +74,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 |---|---|---|---|---|
 | 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | ✅ 14 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas, Duende ladrón) | ✅ las 14 |
 | 2 | 🕳 Cuevas | ✅ cerrada (2026-12-12: las 14 aprobadas por el dueño; el Topo, la Rata y el Gusano revisados de nuevo el 2026-12-11/12) | Escorpión de cavernas, Luciérnaga de gas, Hongo de galería, Cangrejo de cueva, Golem de chatarra, Murciélago vampiro, Ciempiés gigante, Gusano de luz, Babosa ácida, Ajolote de las grietas | ✅ las diez |
-| 3 | ⛰ Montañas | boceto (2026-12-14), aprobado «a grandes rasgos»; el rango (Águila o Quebrantahuesos) y el mago (Zorro o Arpía) se deciden al llegar | Carnero de risco, Yeti joven | ✅ el Carnero y el Yeti |
+| 3 | ⛰ Montañas | boceto (2026-12-14), aprobado «a grandes rasgos»; el rango (Águila o Quebrantahuesos) y el mago (Zorro o Arpía) se deciden al llegar | Carnero de risco, Yeti joven, Roca viva | ✅ el Carnero, el Yeti y la Roca |
 | 4 | 🏛 Templos y ruinas | — | — | — |
 | 5 | ⚰ Cementerios y criptas | — | — | — |
 | 6 | 🚰 Alcantarillas y callejones | — | — | — |
@@ -341,6 +341,8 @@ Puños de hielo que entumecen, porque le sacan No2. Remata al que ya está herid
 
 **🪨 Roca viva ♻** (era nivel 2) — constructo · vara T3 Guardaespaldas
 Se planta delante de los suyos y los tapa. Endurece la piel de piedra. Es inmune a lo tóxico, como el Golem.
+
+> ✅ **Aprobado y programado (2026-12-15)**; reemplaza a la de nivel 2 (archivada). Con 11 · Fue 6 · Agi 6 · Des 7 · Esp 3 (el dueño bajó 2 de Constitución y subió 2 de Agilidad: con 4 de Agilidad y un arma Tipo 10 no llegaba a atacar). **Puño de piedra** Tipo 10, +3 PdG al contraatacar. **Corteza de roca**: Defensa +5, Defensa especial +1, Res.Esp +1, Res. crítico Tipo 4 +2. **Rodar al frente** (Interponerse) y **Desprendimiento** (el Pisotón con su Constitución, y 1 de Demora). Pasiva nueva **Cuerpo de piedra** (racial): no le entran Sangrado ni Veneno, lo tóxico no le hace daño, el fuego le hace la mitad, el ácido y las armas contundentes (Tipo 10) 50 % más; lo eléctrico, normal. Trofeo: Trozo de roca viva. Hábitats: montañas, cuevas y minas, ruinas.
 
 **🐂 Yak lanudo ✦** — mamífero · vara T4 Peleador de control
 Pelaje grueso contra el frío y el golpe. Empuja y traba: con él cerca, cuesta moverse.

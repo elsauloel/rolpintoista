@@ -97,6 +97,7 @@ function debilEvaluar(t, del){
     const id = Combatiente.identidadElemento(el, s.tipo, (((typeof vinculo === 'function' && vinculo(t)) || {}).resumen || {}).estados);   // (🔥 un estado Débil al fuego, 2026-12-09)
     if(id && id.mult === 0){ out.push({tipo: 'inmune', clave: el, txt: `INMUNE ${DEBIL_NOMBRE_INM[el].toUpperCase()}`}); return; }
     if(id && id.mult > 1){ out.push({tipo: 'debil', clave: el, txt: `DÉBIL ${DEBIL_NOMBRE[el].toUpperCase()}`}); return; }
+    if(id && id.mult > 0 && id.mult < 1){ out.push({tipo: 'resistente', clave: el, txt: `RESISTENTE ${DEBIL_NOMBRE[el].toUpperCase()}`}); return; }   // 🪨 el Cuerpo de piedra al fuego
     const r = num(s.res[el]);
     if(r >= 99) out.push({tipo: 'inmune', clave: el, txt: `INMUNE ${DEBIL_NOMBRE_INM[el].toUpperCase()}`});
     else if(r < 0) out.push({tipo: 'debil', clave: el, txt: `DÉBIL ${DEBIL_NOMBRE[el].toUpperCase()}`});
@@ -117,6 +118,7 @@ function debilMarcas(t){
     let tipo = id && id.mult === 0 ? 'inmune' : '';
     if(!tipo){ const r = num(s.res[el]); tipo = r >= 99 ? 'inmune' : r < 0 ? 'debil' : r > 0 ? 'resistente' : ''; }
     if(!tipo && id && id.mult > 1) tipo = 'debil';
+    if(!tipo && id && id.mult > 0 && id.mult < 1) tipo = 'resistente';   // 🪨 el Cuerpo de piedra al fuego (multElem, 2026-12-15)
     if(!tipo) return;
     const sabido = !s.todo || !!s.revelado[el] || !!(id && id.mult !== 1);   // lo de su tipo de criatura está a la vista
     out.push({el, tipo, sabido});

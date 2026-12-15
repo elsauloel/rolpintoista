@@ -320,6 +320,9 @@ const ESTADOS_PRESET = [
     detalle:'Pasiva: en cada golpe que da, 2 puntos de daño pasan siempre la Defensa del rival (el resto va contra ella como siempre; con crítico no hace falta, ya la ignora). Se suma a la Perfora del arma. ⚙ Automatizado en el mapa.'},
   {nombre:'Inmune a lo tóxico', polaridad:'buff', permanente:true, sangrePura:true,
     detalle:'Lo tóxico no le hace nada: no se le puede aplicar Veneno y el que tuviera no le hace daño. (Con la pasiva racial, además, el daño tóxico no entra.)'},
+  // 🪨 Cuerpo de piedra (2026-12-15, la Roca viva): lo deja la pasiva racial del mismo nombre (comun/pasivas.js). `multElem` y `debilTipo`: Combatiente.identidadElemento / debilTipoArma.
+  {nombre:'Cuerpo de piedra', polaridad:'otro', permanente:true, sangrePura:true, coagulacionExtrema:true, multElem:'fuego:0.5,acido:1.5', debilTipo:10,
+    detalle:'Es de piedra: no se le pueden aplicar Sangrado ni Veneno. El fuego le hace la mitad; el ácido y las armas contundentes (Tipo 10), 50 % más.'},
   // Coagulación (2026-10-08, dueño: antes «Coagulación extrema»; la marca interna sigue siendo coagulacionExtrema).
   {nombre:'Coagulación', alias:['Coagulación extrema'], polaridad:'buff', turnos:3, coagulacionExtrema:true,
     detalle:'Inmune a Sangrado: no se le puede aplicar y el que ya tenga puesto no le hace daño mientras dure.'},

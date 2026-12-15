@@ -798,6 +798,7 @@
     'Babosa ácida': ['alcantarillas', 'pantano'], 'Ajolote de las grietas': ['ríos y lagos'],
     'Carnero de risco': ['pradera', 'tundra'],
     'Yeti joven': ['tundra'],
+    'Roca viva': ['cuevas y minas', 'ruinas'],
   };
   window.CREEPS_HABITATS = HABITATS;
   function bestia(c){
@@ -1236,6 +1237,16 @@
     pasivas: [['Corpachón', 'Robustez']], habilidades: ['Golpearse el pecho', 'Avalancha'],
     trofeo: {nombre: 'Garra helada de yeti'},
     estrategia: 'Warrior. Se golpea el pecho para avisar a quién va a aplastar, y cuando lo rodean hace caer la nieve y deja a todos en el piso sobre el hielo. Su punto débil: es lento, y la magia.'});
+
+  // 🪨 Roca viva (dueño, 2026-12-15): tanque; «Rodar al frente y desprendimiento»; la pasiva, «definitivamente cuerpo de piedra»; «le bajaría 2 puntos
+  // de constitución, le subiría 2 puntos de agilidad» (con 4 de Agilidad y un arma Tipo 10 no llegaba nunca a atacar).
+  bestia({linea: 'B-MON-T3', zona: 'montañas', nombre: 'Roca viva', rol: 'tanque', rolTxt: 'tanque', nivel: 1, atrib: [11, 6, 6, 7, 3], tipo: 'constructo',   // Con Fue Agi Des Esp
+    arma: {nombre: 'Puño de piedra', tipoDado: 10, peso: 1, mods: [{stat: 'pdgcontra', val: 3}], detalle: 'Tipo 10 · 1 dado · +3 PdG al contraatacar'},
+    armadura: {nombre: 'Corteza de roca', mods: [{stat: 'def', val: 5}, {stat: 'armadmg', val: 1}, {stat: 'resmg', val: 1}, {stat: 'tipo1', val: 2}],
+      detalle: 'Defensa +5 · Defensa especial +1 · Res.Esp +1 · Res. crítico Tipo 4 +2.'},
+    pasivas: ['Cuerpo de piedra'], habilidades: ['Rodar al frente', 'Desprendimiento'],
+    trofeo: {nombre: 'Trozo de roca viva'},
+    estrategia: 'Tanque. Rueda delante del que van a golpear y se come el golpe; al que se le pega, le caen piedras encima. Su punto débil: los martillos y mazas, y el ácido.'});
 
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;

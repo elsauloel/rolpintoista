@@ -27,6 +27,11 @@ const PASIVAS_BASE = [
   {poolId: 'inmunidad-toxica', nombre: 'Inmunidad tóxica (racial)', jobCosto: 0, etiquetas: ['cualquiera', 'resistencias', 'racial'], estado: 'Inmune a lo tóxico',
    mods: [{stat: 'restoxico', val: 99}],
    detalle: 'Racial. Lo tóxico no le hace nada: el daño tóxico no entra (Res. tóxico 99) y no se le puede aplicar Veneno. ⚙ Automatizado: las dos cosas.'},
+  // 🪨 Cuerpo de piedra (2026-12-15, dueño, la Roca viva: «no le entra el sangrado ni el veneno… lo tóxico no le hace daño… el fuego le hace la mitad…
+  // el ácido le hace el 50 % más… y 50 % más las armas contundentes, que son tipo 10»; eléctrico, normal). Racial, como la Inmunidad tóxica.
+  {poolId: 'cuerpo-de-piedra', nombre: 'Cuerpo de piedra', jobCosto: 0, etiquetas: ['tanque', 'resistencias', 'racial', 'criatura'], estado: 'Cuerpo de piedra',
+   mods: [{stat: 'restoxico', val: 99}],
+   detalle: 'Racial. Es de piedra: no le entran el Sangrado ni el Veneno y lo tóxico no le hace daño (Res. tóxico 99). El fuego le hace la mitad; el ácido, 50 % más, y las armas contundentes (Tipo 10), 50 % más. ⚙ Automatizado: todo.'},
   // 🕊 Vuela (2026-10-16, dueño: «Vuela debería ser una habilidad pasiva también… en la abeja»): da el estado Vuela, permanente.
   // Un personaje también la puede elegir, justificándola con el GM (dueño, 2026-10-17, P202); jobCosto 3 provisorio.
   {poolId: 'vuela', nombre: 'Vuela', jobCosto: 3, etiquetas: ['asalto', 'cualquiera', 'movilidad', 'criatura'], estado: 'Vuela', mods: [],

@@ -2470,7 +2470,10 @@ async function dueloAplicarDanoBase(d, o){
   // 🪱 `sinIdentidad` (la Sanguijuela, dueño 2026-11-03): el daño sigue siendo siniestro (×0 a no-muertos y demonios) pero no deja Herida sombría.
   const idHab0 = idHab00 && d.hab.dano.sinIdentidad ? {...idHab00, estado: null} : idHab00;
   // 🌑 La Carga siniestra (2026-10-31): su Herida sombría dura 2 turnos (`identidadTurnos`), no 1.
-  const idHab = idHab0 && idHab0.estado && num(d.hab.dano.identidadTurnos) > 0 ? {...idHab0, estado: {...idHab0.estado, turnos: num(d.hab.dano.identidadTurnos)}} : idHab0, multId = idHab ? idHab.mult : 1;
+  const idHab1 = idHab0 && idHab0.estado && num(d.hab.dano.identidadTurnos) > 0 ? {...idHab0, estado: {...idHab0.estado, turnos: num(d.hab.dano.identidadTurnos)}} : idHab0;
+  // 🪨 Débil a un Tipo de arma (la Roca viva a las contundentes, Tipo 10: ×1,5; dueño, 2026-12-15): el golpe del arma, no el daño especial de una habilidad.
+  const debT = !magico && !suelto && t ? Combatiente.debilTipoArma(num(d.ataque && d.ataque.tipoDado), (((vinculo(t) || {}).resumen || {}).estados)) : null;
+  const idHab = debT ? {mult: (idHab1 ? idHab1.mult : 1) * debT.mult, txt: idHab1 && idHab1.txt ? `${idHab1.txt} · ${debT.txt}` : debT.txt, estado: idHab1 ? idHab1.estado : null} : idHab1, multId = idHab ? idHab.mult : 1;
   const mult = critReal ? d.crit.mult : 1, crudo = Math.ceil(Math.max(0, num(dn.crudo) - menosDist + (magico ? botella : 0) + anilloHab) * multHab * multId), golpe = crudo * mult;
   // (☀🌑 el ×1,5 de la luz o el ×0 de lo siniestro van con lo que multiplica, no con lo que frena — 2026-10-26: decía «9 − la luz le pega ×1,5 = 9»)
   const sinId = Math.ceil(Math.max(0, num(dn.crudo) - menosDist + (magico ? botella : 0) + anilloHab) * multHab);

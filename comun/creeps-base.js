@@ -504,10 +504,7 @@
     at('Virote pesado', 'Daño de rango.', 'M'),
     [at('Tiro de gracia', 'Ignora armadura ligera; +3 al daño si el objetivo tiene menos de la mitad de su HP (a mano).', 'H'), 5],
     'Guarda una torre de peaje y dispara antes de preguntar.');
-  cr('montañas', 2, 'Roca viva', 'tanque', 'constructo', 'Puño de piedra',
-    bu('Endurecer', '+4 Defensa hasta su siguiente turno.', 1, {def: 4}, 1),
-    [zo('Desprendimiento', 'Suelta piedras: daño a los adyacentes.', 3, 'H'), 5],
-    'Una roca que decidió que ya era hora de moverse.');
+  // 🪨 Roca viva: pasó al bestiario esencial (comun/creeps-esenciales.js, 2026-12-15).
 
   cr('montañas', 3, 'Troll de la nieve', 'brutal', 'humanoide', 'Garrote de hielo',
     at('Garrotazo', 'Golpe pesado.', 'M'),

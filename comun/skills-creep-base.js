@@ -2064,6 +2064,14 @@
     Object.assign(sp.duelo, {radio: 2, efectos: [{nombre: 'Sentado'}],
       zonaQueda: {turnos: 2, nombre: 'suelo congelado', estado: {nombre: 'Sentado', tiraPaso: true, superficie: 'hielo'}, contra: 'agl', tira: 'fue', color: '#9FD3E8', altura: 'piso', enMantenimiento: false}});
     return {cd: 3}; });
+  // 🪨 Roca viva (dueño, 2026-12-15: «Rodar al frente y desprendimiento»; el Desprendimiento «como un pisotón y el daño… que dependa de su constitución»)
+  BV('Rodar al frente', 'Interponerse', ['bestia', 'constructo'], ['cuerpo entero'], sp => {
+    sp.detalle = sp.detalle.replace('salta a su lado', 'rueda hasta su lado');
+    sp.ataqueTxt = 'Flash: rueda al lado de un aliado atacado (a 2 o menos) y se come el golpe, con +2 a la Defensa'; });
+  BV('Desprendimiento', 'Pisotón', ['bestia', 'constructo'], ['cuerpo entero'], sp => {
+    sp.detalle = '⚡ Flash. Se sacude y le caen piedras encima a los de al lado: su Constitución contra cada rival pegado; al que no se salva le hace daño y le deja 1 de Demora. Cuesta 3 SP, o cooldown 3.';
+    sp.ataqueTxt = 'Flash: onda alrededor; su Constitución contra la Res.CC o la Evasión de cada rival pegado; la diferencia de daño (directo) y 1 de Demora';
+    Object.assign(sp.duelo, {tira: 'con', efectos: [{nombre: 'Demora', stacks: 1, detalle: 'Baja 1 lugar en el orden de turnos.'}]}); });
   // ⏱ +1 al cooldown (dueño, 2026-12-10): lo que muestra la biblioteca dice el cooldown nuevo (las recetas guardan el de antes; lo suma armarHab).
   lista.forEach(e => { if(!(e.datos && e.datos.sp && e.datos.sp.cdExacto)) e.detalle = U.cdTxtMas(e.detalle); });   // (🕳 Excavar: tal cual)
   window.HABS_CREEP_SINTESIS = SINTESIS;

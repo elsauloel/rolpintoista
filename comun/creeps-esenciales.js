@@ -1312,6 +1312,14 @@
     trofeo: {nombre: 'Puñado de púas'},
     estrategia: 'Rango. Se queda quieto entre las rocas y deja rengo al que se acerca; al que llega igual, lo recibe con el Sacudón, y el que le pega se pincha. Su punto débil: lo que lo ataca de lejos (otro de rango o la magia) no se pincha.'});
 
+  // 🪶 Arpía arquera (dueño, 2026-12-15: «va así»): la de rango con arco (vara R2 Hostigador a distancia); la primera arpía (después, la de tormenta).
+  bestia({linea: 'B-MON-R2', zona: 'montañas', nombre: 'Arpía arquera', rol: 'rango', rolTxt: 'rango', nivel: 1, atrib: [7, 5, 9, 10, 2],   // Con Fue Agi Des Esp
+    arma: {catalogo: 'Arco de tiro ligero'},
+    armadura: {nombre: 'Plumaje de arpía', mods: [{stat: 'def', val: 2}, {stat: 'eva', val: 1}], detalle: 'Defensa +2 · Evasión +1.'},
+    pasivas: ['Vuela', 'Puntería'], habilidades: ['Tiro certero', 'Chillido de arpía'],
+    trofeo: {nombre: 'Pluma de arpía'},
+    estrategia: 'Rango. Vuela lejos y le busca el hueco de la armadura al más acorazado con el Tiro certero; si la alcanzan, chilla, los asusta y se aleja volando. Su punto débil: poca vida y, por volar, los disparos le entran más fácil.'});
+
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;
 })();

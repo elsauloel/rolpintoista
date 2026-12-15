@@ -76,7 +76,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 |---|---|---|---|---|
 | 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | ✅ 14 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas, Duende ladrón) | ✅ las 14 |
 | 2 | 🕳 Cuevas | ✅ cerrada (2026-12-12: las 14 aprobadas por el dueño; el Topo, la Rata y el Gusano revisados de nuevo el 2026-12-11/12) | Escorpión de cavernas, Luciérnaga de gas, Hongo de galería, Cangrejo de cueva, Golem de chatarra, Murciélago vampiro, Ciempiés gigante, Gusano de luz, Babosa ácida, Ajolote de las grietas | ✅ las diez |
-| 3 | ⛰ Montañas | boceto (2026-12-14), aprobado «a grandes rasgos»; de rango, el Puercoespín y la Arpía arquera; de magos, el Zorro de escarcha y la Arpía de tormenta (2026-12-15: «pongamos todas en la lista») | Carnero de risco, Yeti joven, Roca viva, Toro de las cumbres, Leopardo de las nieves, Cabra montés, Tejón de las cumbres, Hurón de la montaña, Puercoespín de las rocas | ✅ el Carnero, el Yeti, la Roca, el Toro, el Leopardo, la Cabra, el Tejón, el Hurón y el Puercoespín |
+| 3 | ⛰ Montañas | boceto (2026-12-14), aprobado «a grandes rasgos»; de rango, el Puercoespín y la Arpía arquera; de magos, el Zorro de escarcha y la Arpía de tormenta (2026-12-15: «pongamos todas en la lista») | Carnero de risco, Yeti joven, Roca viva, Toro de las cumbres, Leopardo de las nieves, Cabra montés, Tejón de las cumbres, Hurón de la montaña, Puercoespín de las rocas, Arpía arquera | ✅ el Carnero, el Yeti, la Roca, el Toro, el Leopardo, la Cabra, el Tejón, el Hurón, el Puercoespín y la Arpía arquera |
 | 4 | 🏛 Templos y ruinas | — | — | — |
 | 5 | ⚰ Cementerios y criptas | — | — | — |
 | 6 | 🚰 Alcantarillas y callejones | — | — | — |
@@ -387,6 +387,8 @@ Lanza púas a distancia, de a una o en ráfaga corta; la púa clavada hace sangr
 
 **🪶 Arpía arquera ✦** — criatura (mitad ave) · rango
 Tira con arco desde una saliente y se aleja volando. La arpía es una especie con variantes: esta es la de rango; la de tormenta, la maga.
+
+> ✅ **Aprobada y programada (2026-12-15: «va así»)**, línea B-MON-R2 (vara R2 Hostigador a distancia). Con 7 · Fue 5 · Agi 9 · Des 10 · Esp 2. El **Arco de tiro ligero** del catálogo (Tipo 4, 1 dado +1, Rango +4). **Plumaje de arpía**: Defensa +2, Evasión +1. Pasivas **Vuela** y **Puntería**. **Tiro certero** (+1 PdG, Perfora 3, Crítico frecuente +2; lo de un ataque y 2 SP, o cooldown 2 → espera 3) y **Chillido de arpía** (nueva: flor de distancia 2, 19 casillas, solo rivales; su Constitución —su Especial es 2— contra la Res.Mt de cada uno; Miedo de ella hasta su próximo turno, sin daño; 1 No2 y 2 SP, o cooldown 3 → espera 4). Trofeo: Pluma de arpía. Hábitat: montañas. Probado en el mapa: J1 lo resistió y la Abeja de prueba quedó con Miedo.
 
 *Para más adelante (no de rango)*: el 🦅 Águila de risco ♻ y el 🦴 Quebrantahuesos, los dos atacando en picada («me gusta mucho la idea de un
 quebrantahuesos que ataque en picada, pero no como criatura de rango»).

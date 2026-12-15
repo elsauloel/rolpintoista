@@ -4281,3 +4281,11 @@ Falta ver en una sesión real:
 - ⚡ El salto del daño a otro rival cerca y por el agua; la Parálisis del 25 %.
 - 🪨 Los 2 No2 por paso al salir de los escombros; ☠ el gas (la tirada y los 2 de Veneno); ☀ el Marcado y lo oculto revelado; 🧪 la Armadura rota.
 - 🔥 Que la estela de fuego seque un charco y prenda el aceite.
+
+## ⚡ Arpía de tormenta: Llamar al rayo y Aletazo de vendaval (2026-12-15) — probado con clics en «Prueba · General»
+
+Probado (GM y J1): marcar el centro (el área celeste sigue al mouse), el nubarrón y el cartel «Un nubarrón se arremolina arriba tuyo» a J1; la caída
+(llamada directa a `meteoroCaer`, sin esperar el turno): «⚡ ¡CAE EL RAYO!» con ¿esquivás?, 2d6 eléctrico (10 a Blanco J1 y a la Abeja de prueba) y la
+chance de Parálisis a la vista (no salió); el Aletazo empujó 2 casillas a la Abeja (el cono va hacia donde mira la arpía). Restaurado.
+Falta: que caiga solo al empezar el turno de la arpía (con el orden de turnos), que se disipe si la arpía cae antes, una Parálisis que entre, esquivar
+de verdad (salir del área) y que un creep adentro no reciba nada.

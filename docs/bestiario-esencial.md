@@ -80,7 +80,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 |---|---|---|---|---|
 | 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | ✅ 14 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas, Duende ladrón) | ✅ las 14 |
 | 2 | 🕳 Cuevas | ✅ cerrada (2026-12-12: las 14 aprobadas por el dueño; el Topo, la Rata y el Gusano revisados de nuevo el 2026-12-11/12) | Escorpión de cavernas, Luciérnaga de gas, Hongo de galería, Cangrejo de cueva, Golem de chatarra, Murciélago vampiro, Ciempiés gigante, Gusano de luz, Babosa ácida, Ajolote de las grietas | ✅ las diez |
-| 3 | ⛰ Montañas | boceto (2026-12-14), aprobado «a grandes rasgos»; de rango, el Puercoespín y la Arpía arquera; de magos, el Zorro de escarcha y la Arpía de tormenta (2026-12-15: «pongamos todas en la lista») | Carnero de risco, Yeti joven, Roca viva, Toro de las cumbres, Leopardo de las nieves, Cabra montés, Tejón de las cumbres, Hurón de la montaña, Puercoespín de las rocas, Arpía arquera, Zorro de escarcha | ✅ el Carnero, el Yeti, la Roca, el Toro, el Leopardo, la Cabra, el Tejón, el Hurón, el Puercoespín, la Arpía arquera y el Zorro |
+| 3 | ⛰ Montañas | boceto (2026-12-14), aprobado «a grandes rasgos»; de rango, el Puercoespín y la Arpía arquera; de magos, el Zorro de escarcha y la Arpía de tormenta (2026-12-15: «pongamos todas en la lista») | Carnero de risco, Yeti joven, Roca viva, Toro de las cumbres, Leopardo de las nieves, Cabra montés, Tejón de las cumbres, Hurón de la montaña, Puercoespín de las rocas, Arpía arquera, Zorro de escarcha | ✅ el Carnero, el Yeti, la Roca, el Toro, el Leopardo, la Cabra, el Tejón, el Hurón, el Puercoespín, la Arpía arquera, el Zorro y la Arpía de tormenta |
 | 4 | 🏛 Templos y ruinas | — | — | — |
 | 5 | ⚰ Cementerios y criptas | — | — | — |
 | 6 | 🚰 Alcantarillas y callejones | — | — | — |
@@ -408,6 +408,16 @@ Aliento helado que congela y ralentiza. Es débil al fuego.
 
 **⚡ Arpía de tormenta ♻** (era nivel 3) — criatura (mitad ave) · vara M3 Mago del rayo
 La variante maga de la arpía: llama al rayo desde el aire. (dueño, 2026-12-15: «para el mago haría los dos»)
+
+> ✅ **Aprobada y programada (2026-12-15: «va así, programala con Llamar al rayo»)**, línea B-MON-M3. Con 8 · Fue 2 · Agi 5 · Des 6 · Esp 12 (arranca en
+> modo SP). **Chispa de tormenta**: la Varita de chispa eléctrica, natural, con daño 1d4. **Plumaje de tormenta**: Defensa +3, Defensa especial +1,
+> Res. eléctrica +2. Pasivas: **Vuela** y **Potencia especial**. Trofeo: Pluma de tormenta.
+> - **Centella de tormenta** (la Centella): 1d6 + ¼ del Ef.Esp eléctrico; la Parálisis (50 %) solo al primero, los saltos no paralizan (salvo por el agua).
+> - **Aletazo de vendaval** (nueva en el pool, 2026-12-15): cono al frente, su PdG especial contra la Res. especial de cada rival; al que no la resiste lo
+>   empuja 2 casillas. Apaga el fuego y despeja la niebla y los gases que toca. 2 No2 + 3 SP o cooldown 3. Solo a los rivales (la varita afecta a todos).
+> - **Llamar al rayo** (nueva en el pool, 2026-12-15): marca una casilla dentro de su Rango; un nubarrón sobre ella y las 6 de alrededor y, al empezar su
+>   próximo turno, cae el rayo: 2d6 eléctrico (lo frenan la Defensa especial y la resistencia eléctrica) y 20 % de Parálisis 1 turno, solo a los rivales
+>   que sigan adentro (cada uno elige si esquiva, dodge roll). 2 No2 + 4 SP o cooldown 4; arranca en cooldown. Si la arpía cae antes, se disipa.
 
 ### ✚ Support
 

@@ -1020,6 +1020,12 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   ☠ Especial contra Res. especial, 2 de Veneno · 🌑 una niebla oscura (`niebla` con `color: NIEBLA_OSCURA_COLOR`; js/05 la dibuja negra) · ☀ `zonaLuz`
   con Marcado 1 turno y `revela` · 🧪 Armadura rota. El dibujo del rayo, los escombros, la luz y el ácido: `estelaOtraDibujar` (gancho en
   `superficieDibujar`, js/50). Probado con clics en «Prueba · General» (las 8 creadas y alargadas, las sombras que esconden, el daño eléctrico de J1).
+- **⚡ Llamar al rayo** (2026-12-15, dueño; la Arpía de tormenta): un Meteoro con `meteoro.rayo = {dano, paralisis}` (js/74). `marcarMeteoro` guarda
+  `sc.meteoro.rayo`; lo público lleva `meteoroRayo` (CreepCalculo, js/09) y js/74 dibuja un **nubarrón** (`nubarronDibujar`: nube gris azulada, un
+  relámpago cada ~2,3 s, borde celeste) en vez de la sombra; el aviso «Un nubarrón se arremolina arriba tuyo» va solo a los rivales (`rayoDe`). Al caer
+  (`meteoroCaer`), la explosión con `tono: 'rayo'` (js/19: azul, rayos que bajan con `lluviaRayo`) y el área de siempre (js/118) con daño eléctrico que
+  ignora la Defensa (la frena la Defensa especial), la Parálisis con chance y **sin fuego amigo**; textos ⚡ en el duelo (comun/duelo.js, `hab.rayo`) y
+  en el dodge (js/13). Si el creep cae antes, el nubarrón se disipa.
 - **🌩☄ La Tormenta arcana y el Meteoro, de a uno** (2026-11-13, dueño; `js/118-secuencia-area.js`): `dueloElegirAreaMapa` (js/13) los manda a
   `secuenciaArea`, que lleva la pantalla que la lanzó: un área con estado `secuencia-mapa` (la ven todos; la cascada de js/13 no la toca, solo la
   cierra si queda 40 min) → la Tormenta: el d20 en el cuadro del duelo (`hab.soloTirada` en comun/duelo.js: «🎲 Tirar proyectiles · 1d20», termina sin

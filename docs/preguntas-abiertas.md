@@ -4742,6 +4742,9 @@ subterráneo sigue en la Botonera (necesita estar bajo tierra) y las reacciones 
   especial. En modo espera». Programado: `CreepCalculo.costoApurar(sc)` = el Especial (mínimo 1), lo usan `CreepAcciones.costoApurar`/`apurarConSp` y la
   tarjeta («· apurar N SP», `costoHabTxt`). Sigue igual: −1 de espera por habilidad, una vez por turno, al empezar el turno. Con Especial 10: recarga 5,
   apurar cuesta 10 cada una (máximo 30 SP). El SP de cada habilidad en modo SP no cambia.
+- ✅ **Dueño, 2026-12-15**: «vamos a jugar todos con cooldown y usar el SP para acelerar siempre a partir de ahora. Lo vamos a probar así». Los creeps del
+  pool esencial (humanoides y bestias) ya no arrancan en modo SP (`comun/creeps-esenciales.js`: solo con `modoSP: true` a propósito). El interruptor
+  💧 de cada creep sigue (GM Tools y Acciones), y los creeps ya guardados en una partida conservan su modo.
 
 ## P463 · El nivel 2 de las skills de clase: cómo funciona (dueño, 2026-12-12: «vamos con el nivel 2 de las skills») — ✅ método aprobado
 Hoy una habilidad de jugador no tiene nivel (solo la Raíz Tentacular del Summoner ya prevé «peso = 2 × el nivel del skill»). El diagrama

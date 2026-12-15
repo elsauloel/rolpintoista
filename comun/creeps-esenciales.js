@@ -61,7 +61,7 @@
     const hp = con * 5;
     // 💧 Modo SP (dueño, 2026-11-03: «todos los que son con énfasis en especial van a trabajar con SP en vez de con cooldown»): el Especial es su
     // atributo más alto (magos, debuffers, el Sanador). Los demás, con turnos de espera. `c.modoSP` lo fuerza para un lado o el otro.
-    const modoSP = c.modoSP !== undefined ? !!c.modoSP : esp >= Math.max(con, fue, agl, des);
+    const modoSP = c.modoSP === true;   // ⏳ todos arrancan con cooldown y el SP es para acelerar (dueño, 2026-12-15: «lo vamos a probar así»); antes, con SP si el Especial era el más alto
     const datos = {
       nombre: c.nombre, nivel: n, color: ROL_COLOR[c.rol] || '#888888', hp, hpMax: hp, spd: 5, ataquesTurno: 0,
       con, fue, agl, des, esp, defensa: 0, armaduraTipo: '', crit: [0, 0, 0, 0, 0], equipoVivo: 1,
@@ -814,7 +814,7 @@
     const zonas = [c.zona, ...(HABITATS[c.nombre] || [])];
     const [con, fue, agl, des, esp] = c.atrib;
     const hp = con * 5;
-    const modoSP = c.modoSP !== undefined ? !!c.modoSP : esp >= Math.max(con, fue, agl, des);
+    const modoSP = c.modoSP === true;   // ⏳ todos arrancan con cooldown y el SP es para acelerar (dueño, 2026-12-15: «lo vamos a probar así»); antes, con SP si el Especial era el más alto
     const a = c.arma, ar = c.armadura;
     // ✨ Un arma natural que es una varita adaptada (2026-12-09, dueño: «buscá alguna arma especial tipo varita y la adaptamos como natural»):
     // `especialDe` = el nombre de la varita del catálogo; se copia su `especial` (el mismo duelo, el mismo costo) con el nombre de la bestia.

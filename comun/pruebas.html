@@ -138,7 +138,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=cabra1215"></script>
 <script src="skills-creep-base.js?v=arpia1215"></script>
-<script src="creeps-esenciales.js?v=marmota1215"></script>
+<script src="creeps-esenciales.js?v=cd1215"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
 <script src="editar-item.js"></script>
@@ -10806,7 +10806,7 @@ prueba('✨ Bestiario esencial (2026-12-09): la Luciérnaga chispeante — arma 
     CreepCalculo.modTotal(d, 'def'), CreepCalculo.armadmgEfectiva(d), d.pasivas.map(p => p.nombre).join(), d.estados.map(e => e.nombre + ':' + e.debilElem).join(),
     d.habilidades.map(x => x.nombre + ':' + x.nombreOriginal).join(), h('Fogonazo').duelo.tipoDano, /daño de luz/.test(h('Fogonazo').detalle),
     CreepCalculo.trofeo(d).nombre + ':' + (CreepCalculo.trofeo(d).precioCompra === CreepCalculo.valorNatural(d)), CREEPS_ESENCIALES_FALTAN.length, Combatiente.equipoPuesto(d).filter(i => i && i.especial).map(i => i.nombre).join()],
-    ['7,2,6,6,12', 'Destello de luciérnaga', true, false, true, true, 3, 1, 'Vuela', 'Débil al fuego:fuego', 'Fogonazo:Cegar,Chispazo:Zap', 'luz', true, 'Luz de luciérnaga:true', 0, 'Destello de luciérnaga']);
+    ['7,2,6,6,12', 'Destello de luciérnaga', true, false, true, false, 3, 1, 'Vuela', 'Débil al fuego:fuego', 'Fogonazo:Cegar,Chispazo:Zap', 'luz', true, 'Luz de luciérnaga:true', 0, 'Destello de luciérnaga']);
 });
 prueba('🐝 Bestiario esencial (2026-12-09): la Abeja obrera — arma natural = la Varita de cura adaptada (Gota de miel), Caparazón de abeja, Vuela, Débil al fuego, Zumbido de la colmena y Feromona de alarma; con SP', () => {
   const b = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Abeja obrera' && c.nivel === 1), d = b.datos;
@@ -10814,7 +10814,7 @@ prueba('🐝 Bestiario esencial (2026-12-09): la Abeja obrera — arma natural =
   igual([[d.con, d.fue, d.agl, d.des, d.esp].join(), a.nombre, a.natural, JSON.stringify(a.especial) === JSON.stringify(v.especial), !!d.modoSP,
     CreepCalculo.modTotal(d, 'def'), CreepCalculo.armadmgEfectiva(d), d.pasivas.map(p => p.nombre).join(), d.estados.map(e => e.nombre + ':' + e.debilElem).join(),
     d.habilidades.map(x => x.nombre + ':' + x.nombreOriginal).join(), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
-    ['7,3,7,4,12', 'Gota de miel', true, true, true, 2, 2, 'Vuela', 'Débil al fuego:fuego', 'Zumbido de la colmena:¡A la carga!,Feromona de alarma:Señalar la presa', 'Panal de miel', 0]);
+    ['7,3,7,4,12', 'Gota de miel', true, true, false, 2, 2, 'Vuela', 'Débil al fuego:fuego', 'Zumbido de la colmena:¡A la carga!,Feromona de alarma:Señalar la presa', 'Panal de miel', 0]);
 });
 prueba('🐍 Bestiario esencial (2026-12-09): la Yarará — sin SP, Colmillos con Veneno 50 %, Escamas, Mordida al tobillo (Rengo) y Entre la hojarasca (Sigilo)', () => {
   const d = CREEPS_BASE.find(c => c.pool === 'esencial' && c.nombre === 'Yarará' && c.nivel === 1).datos, a = d.equipo[0], h = n => d.habilidades.find(x => x.nombre === n);
@@ -10834,7 +10834,7 @@ prueba('🍄 Bestiario esencial (2026-12-09): el Hongo de esporas — Planta, Bo
   igual([[d.con, d.fue, d.agl, d.des, d.esp].join(), !!d.modoSP, a.nombre, du.objetivo, du.tipoDano, 'zonaQueda' in du, JSON.stringify(du.efectos), Combatiente.planta(d.estados), Combatiente.debilA(d.estados, 'fuego'),
     d.pasivas.map(p => p.nombre).join(), num(CreepCalculo.modTotal(d, 'esporas')), d.habilidades.map(x => x.nombre + ':' + x.nombreOriginal).join(), CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length,
     CATALOGO_BASE.find(i => i.nombre === 'Varita de la bola de fuego').especial.duelo.tipoDano],
-    ['11,1,1,7,13', true, 'Bomba de esporas', 'area', 'toxico', false, '[{"nombre":"Veneno","stacks":1,"caras":2,"exitos":1}]', true, true,
+    ['11,1,1,7,13', false, 'Bomba de esporas', 'area', 'toxico', false, '[{"nombre":"Veneno","stacks":1,"caras":2,"exitos":1}]', true, true,
      'Esporas de confusión', 1, 'Esporas somníferas:Polen somnífero', 'Sombrero de hongo', 0, 'fuego']);
 });
 prueba('🧚 Bestiario esencial (2026-12-10): el Duende ladrón — feérico, la Daga del catálogo (no natural), la Ropita de hojas de trofeo, Manos largas y Polvo de hada', () => {
@@ -10964,7 +10964,7 @@ prueba('💨 Bestiario esencial (2026-12-10): la Luciérnaga de gas — reemplaz
     CreepCalculo.defensaEfectiva(d), d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '') + ':' + x.cd).join(),
     nm.duelo.objetivo + ':' + nm.duelo.zonaEstado.nombre + ':' + nm.duelo.tipoDano, /explota/.test(nm.detalle) && /2d6 de fuego/.test(nm.detalle) && /cooldown 4/.test(nm.detalle), /llamarada de gas/.test(ll.detalle),
     CreepCalculo.trofeo(d).nombre, CREEPS_ESENCIALES_FALTAN.length],
-    [1, 'esencial,bestiario,cuevas y minas,pantano,mágico,nivel 1,bestia', '6,2,6,5,14', 35, 'Chispa de metano', true, true,
+    [1, 'esencial,bestiario,cuevas y minas,pantano,mágico,nivel 1,bestia', '6,2,6,5,14', 35, 'Chispa de metano', true, false,
       1, 'Nube de metano:Nube tóxica:4,Llamarada de gas:Lengua de fuego:5', 'zona:Veneno:toxico', true, true, 'Saco de gas', 0]);
 });
 prueba('🍄 Bestiario esencial (2026-12-10): el Hongo de galería — reemplaza al de las minas; vara D3, Esporas ciegas (la Varita arcana), Planta, Esporas que asfixian (pasiva, al pegarle) y Esporas en la cara', () => {
@@ -10974,7 +10974,7 @@ prueba('🍄 Bestiario esencial (2026-12-10): el Hongo de galería — reemplaza
     CreepCalculo.defensaEfectiva(d), CreepCalculo.armadmgEfectiva(d), CreepCalculo.statValor(d, 'pdgmg'), CreepCalculo.spMax(d), CreepCalculo.nitrosMax(d),
     d.estados.map(e => e.nombre).join(), d.pasivas.map(p => p.nombre).join(), CreepCalculo.modTotal(d, 'asfixia'), d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '') + ':' + x.cd).join(),
     CreepCalculo.trofeo(d).nombre, pas.etiquetas.includes('criatura'), /1 por cada 5 de diferencia/.test(pas.detalle), CREEPS_ESENCIALES_FALTAN.length],
-    [1, 'esencial,bestiario,cuevas y minas,alcantarillas,debuffer,nivel 1,planta', '10,2,3,6,12', 50, 'Esporas ciegas', true, true,
+    [1, 'esencial,bestiario,cuevas y minas,alcantarillas,debuffer,nivel 1,planta', '10,2,3,6,12', 50, 'Esporas ciegas', true, false,
       2, 1, 13, 38, 3, 'Planta', 'Esporas que asfixian', 1, 'Esporas en la cara:Escalofrío:3', 'Sombrero de moho', true, true, 0]);
 });
 prueba('🦀 Bestiario esencial (2026-12-10): el Cangrejo de cueva — vara W3 (Fue −1, Des +1), Pinza con Pajaritos, Caparazón, Abrazo crustáceo y Pinzazo', () => {
@@ -11258,7 +11258,7 @@ prueba('⭐ Pool esencial, niveles 2 a 5 (2026-11-06): W1 Hachero 2–5 y T1 Esc
   igual([h15.hpMax, C.nitrosMax(h15), C.defensaEfectiva(h15), C.statValor(h15, 'rescc'), h15.habilidades.length], [90, 9, 6, 15, 6]);
   const m32 = d('Mago del rayo', 2);   // (M3 nv2, 2026-11-12: Parpadeo, Potencia especial)
   igual([m32.hpMax, CreepCalculo.modoSP(m32), C.defensaEfectiva(m32), C.armadmgEfectiva(m32), C.statValor(m32, 'dmgesp'), m32.habilidades.map(h => h.nombre).join()],
-    [45, true, 3, 3, 15, 'Centella,Zap,Parpadeo']);
+    [45, false, 3, 3, 15, 'Centella,Zap,Parpadeo']);
   const m33 = d('Mago del rayo', 3);   // (M3 nv3, 2026-11-12: Cadena de rayos, Varita del relámpago)
   igual([m33.hpMax, C.nitrosMax(m33), C.statValor(m33, 'pdgmg'), C.statValor(m33, 'dmgesp'), m33.equipo[0].nombre, m33.habilidades.length], [45, 6, 16, 17, 'Varita del relámpago', 4]);
   const m34 = d('Mago del rayo', 4);   // (M3 nv4, 2026-11-12: Descarga arcana, Temple mágico, Escudo de lenga)
@@ -11273,7 +11273,7 @@ prueba('⭐ Pool esencial, niveles 2 a 5 (2026-11-06): W1 Hachero 2–5 y T1 Esc
     [70, 8, 9, 3, 12, 'Bendecir el arma,Arma elemental,Armas perforantes,Ojo certero,Potencia,Abrojos']);
   const d32 = d('Ladrón de fuerzas', 2), d33 = d('Ladrón de fuerzas', 3), d35 = d('Ladrón de fuerzas', 5);
   igual([d32.hpMax, CreepCalculo.modoSP(d32), C.statValor(d32, 'pdgmg'), d32.habilidades.length, d33.equipo[0].nombre, C.statValor(d33, 'pdgmg'), C.statValor(d('Ladrón de fuerzas', 4), 'pdgmg')],
-    [45, true, 16, 3, 'Varita chupasangre', 17, 19]);
+    [45, false, 16, 3, 'Varita chupasangre', 17, 19]);
   igual([d35.hpMax, C.nitrosMax(d35), C.defensaEfectiva(d35), C.statValor(d35, 'pdgmg'), C.statValor(d35, 'eva'), d35.equipo[1].nombre, d35.habilidades.length], [50, 9, 3, 20, 9, 'Muñeco vudú', 6]);
   const w42 = d('Verdugo', 2), w45 = d('Verdugo', 5);
   igual([w42.hpMax, C.statValor(w42, 'pdg'), w42.pasivas.map(p => p.nombre).join(), C.statValor(d('Verdugo', 3), 'dmg'), d('Verdugo', 4).hpMax, C.statValor(d('Verdugo', 4), 'parry')], [45, 9, 'Ojo de carancho', 12, 60, 10]);
@@ -11310,11 +11310,11 @@ prueba('⭐ Pool esencial, niveles 2 a 5 (2026-11-06): W1 Hachero 2–5 y T1 Esc
   const m42 = d('Arcano', 2), m43 = d('Arcano', 3);   // (M4 nv2–3, aprobados y cargados 2026-11-18)
   igual([m42.hpMax, C.nitrosMax(m42), CreepCalculo.modoSP(m42), C.statValor(m42, 'rng'), C.defensaEfectiva(m42), C.armadmgEfectiva(m42), C.statValor(m42, 'pdgmg'), m42.pasivas.map(p => p.nombre).join(), m42.habilidades.map(h => h.nombre).join(),
     m43.hpMax, C.nitrosMax(m43), C.statValor(m43, 'rng'), C.statValor(m43, 'pdgmg'), C.statValor(m43, 'dmgesp'), m43.equipo[1].nombre, m43.habilidades.map(h => h.nombre + ':' + h.spCosto).join()],
-    [45, 6, true, 6, 3, 2, 14, 'Rango amplificado', 'Parpadeo,Nova arcana,Lanza arcana', 45, 7, 7, 15, 16, 'Cabeza reducida de jíbaro', 'Parpadeo:4,Nova arcana:3,Lanza arcana:4,Portal trampa:3']);
+    [45, 6, false, 6, 3, 2, 14, 'Rango amplificado', 'Parpadeo,Nova arcana,Lanza arcana', 45, 7, 7, 15, 16, 'Cabeza reducida de jíbaro', 'Parpadeo:4,Nova arcana:3,Lanza arcana:4,Portal trampa:3']);
   const m44 = d('Arcano', 4), m45 = d('Arcano', 5);   // (M4 nv4–5, aprobados 2026-11-18; cargados 2026-11-18 con el Intercambio arcano)
   igual([m44.hpMax, C.nitrosMax(m44), CreepCalculo.modoSP(m44), C.statValor(m44, 'rng'), C.defensaEfectiva(m44), C.armadmgEfectiva(m44), C.statValor(m44, 'pdgmg'), C.statValor(m44, 'dmgesp'), C.statValor(m44, 'eva'), m44.equipo[2].nombre, m44.pasivas.map(p => p.nombre).join(), m44.habilidades.map(h => h.nombre + ':' + h.spCosto).join(),
     m45.hpMax, C.nitrosMax(m45), C.statValor(m45, 'rng'), C.defensaEfectiva(m45), C.armadmgEfectiva(m45), C.statValor(m45, 'pdgmg'), C.statValor(m45, 'dmgesp'), C.statValor(m45, 'eva'), C.statValor(m45, 'ini'), m45.equipo[3].nombre, m45.habilidades.map(h => h.nombre).join()],
-    [50, 7, true, 7, 1, 4, 18, 18, 8, 'Túnica del archivista', 'Rango amplificado,Puntería arcana', 'Parpadeo:4,Nova arcana:3,Lanza arcana:4,Portal trampa:3,Andanada arcana:9',
+    [50, 7, false, 7, 1, 4, 18, 18, 8, 'Túnica del archivista', 'Rango amplificado,Puntería arcana', 'Parpadeo:4,Nova arcana:3,Lanza arcana:4,Portal trampa:3,Andanada arcana:9',
       50, 8, 8, 1, 3, 19, 19, 8, 8, 'Botas de mensajero', 'Parpadeo,Nova arcana,Lanza arcana,Portal trampa,Andanada arcana,Intercambio arcano']);
   const ap = CreepCalculo.aportesMod(d('Hunter', 4), 'pdg');   // 🔍 la Puntería sale en «De dónde sale» (2026-11-18: decía «Sin modificadores»)
   igual([ap.map(a => a.nombre + ':' + a.val + ':' + a.tipo).join(), CreepCalculo.aportesMod(d('Hunter', 3), 'pdg').length, C.statValor(d('Hunter', 4), 'pdg') - d('Hunter', 4).des], ['Puntería:1:pasiva', 0, 1]);
@@ -11323,22 +11323,22 @@ prueba('⭐ Pool esencial, niveles 2 a 5 (2026-11-06): W1 Hachero 2–5 y T1 Esc
     C.statValor(x, 'parry'), C.statValor(x, 'bloqueo'), C.statValor(x, 'ini'), C.statValor(x, 'mov'), C.statValor(x, 'rng'), C.statValor(x, 'percepcion'), C.statValor(x, 'rescc'), C.statValor(x, 'resmg'), C.statValor(x, 'resm'),
     CreepCalculo.modTotal(x, 'guardian'), CreepCalculo.modoSP(x), x.pasivas.map(p => p.nombre).join(), x.habilidades.map(h => h.nombre + ':' + h.spCosto + '/' + (h.nitrosCosto || 0)).join()];
   igual([sS4(s42), sS4(s43)],
-    [[50, 6, 39, 7, 4, 2, 13, 13, 6, 5, 2, 6, 6, 6, 5, 11, 10, 13, 0, true, 'Rango amplificado', 'Potencia:2/0,Arrojo:3/0,Coraza de púas:2/1'],
-     [50, 7, 45, 8, 5, 1, 15, 15, 7, 5, 3, 7, 7, 6, 5, 11, 10, 15, 1, true, 'Rango amplificado', 'Potencia:2/0,Arrojo:3/0,Coraza de púas:2/1,Velo espejado:2/1']]);
+    [[50, 6, 39, 7, 4, 2, 13, 13, 6, 5, 2, 6, 6, 6, 5, 11, 10, 13, 0, false, 'Rango amplificado', 'Potencia:2/0,Arrojo:3/0,Coraza de púas:2/1'],
+     [50, 7, 45, 8, 5, 1, 15, 15, 7, 5, 3, 7, 7, 6, 5, 11, 10, 15, 1, false, 'Rango amplificado', 'Potencia:2/0,Arrojo:3/0,Coraza de púas:2/1,Velo espejado:2/1']]);
   igual([sS4(s44), sS4(s45), s43.equipo[1].nombre, s44.equipo[4].nombre, s45.equipo[2].nombre],
-    [[55, 7, 48, 10, 5, 2, 16, 16, 7, 6, 3, 7, 7, 7, 7, 12, 11, 16, 1, true, 'Rango amplificado,Recuperación mental', 'Potencia:2/0,Arrojo:3/0,Coraza de púas:2/1,Velo espejado:2/1,Purificar:2/0'],
-     [65, 8, 54, 11, 5, 4, 18, 18, 8, 6, 3, 8, 8, 7, 7, 12, 11, 18, 1, true, 'Rango amplificado,Recuperación mental', 'Potencia:2/0,Arrojo:3/0,Coraza de púas:2/1,Velo espejado:2/1,Purificar:2/0,Tirar la bronca:4/2'],
+    [[55, 7, 48, 10, 5, 2, 16, 16, 7, 6, 3, 7, 7, 7, 7, 12, 11, 16, 1, false, 'Rango amplificado,Recuperación mental', 'Potencia:2/0,Arrojo:3/0,Coraza de púas:2/1,Velo espejado:2/1,Purificar:2/0'],
+     [65, 8, 54, 11, 5, 4, 18, 18, 8, 6, 3, 8, 8, 7, 7, 12, 11, 18, 1, false, 'Rango amplificado,Recuperación mental', 'Potencia:2/0,Arrojo:3/0,Coraza de púas:2/1,Velo espejado:2/1,Purificar:2/0,Tirar la bronca:4/2'],
      'Escudo de la guardia', 'Sombrero humectante bordado', 'Jubón de cuero tachonado']);
   const d42 = d('Control mental y ceguera', 2), d43 = d('Control mental y ceguera', 3), d44 = d('Control mental y ceguera', 4), d45 = d('Control mental y ceguera', 5);   // (D4 nv2–5, aprobados y cargados 2026-11-19)
   const sD4 = x => [x.hpMax, C.nitrosMax(x), CreepCalculo.spMax(x), CreepCalculo.spRegen(x), C.defensaEfectiva(x), C.armadmgEfectiva(x), C.statValor(x, 'pdgmg'), C.statValor(x, 'dmgesp'), C.statValor(x, 'eva'),
     C.statValor(x, 'parry'), C.statValor(x, 'ini'), C.statValor(x, 'mov'), C.statValor(x, 'rng'), C.statValor(x, 'percepcion'), C.statValor(x, 'rescc'), C.statValor(x, 'resmg'), C.statValor(x, 'resm'),
     CreepCalculo.modoSP(x), x.pasivas.map(p => p.nombre).join(), x.habilidades.map(h => h.nombre + ':' + h.spCosto + '/' + (h.nitrosCosto || 0)).join()];
   igual([sD4(d42), sD4(d43)],
-    [[45, 7, 42, 7, 3, 2, 15, 14, 7, 4, 7, 7, 4, 4, 10, 10, 14, true, 'Puntería arcana', 'Punzada mental:3/1,Cegar:3/2,Confusión:3/2'],
-     [50, 7, 45, 7, 3, 2, 16, 15, 7, 5, 7, 7, 5, 5, 11, 11, 15, true, 'Puntería arcana', 'Punzada mental:3/1,Cegar:3/2,Confusión:3/2,Grito espeluznante:4/2']]);
+    [[45, 7, 42, 7, 3, 2, 15, 14, 7, 4, 7, 7, 4, 4, 10, 10, 14, false, 'Puntería arcana', 'Punzada mental:3/1,Cegar:3/2,Confusión:3/2'],
+     [50, 7, 45, 7, 3, 2, 16, 15, 7, 5, 7, 7, 5, 5, 11, 11, 15, false, 'Puntería arcana', 'Punzada mental:3/1,Cegar:3/2,Confusión:3/2,Grito espeluznante:4/2']]);
   igual([sD4(d44), sD4(d45), d43.equipo[0].nombre, d44.equipo[3].nombre, d45.equipo[2].nombre, d45.habilidades[3].nombre === Combatiente.GRITO_ESPELUZNANTE.nombre],
-    [[50, 8, 51, 8, 3, 2, 18, 18, 8, 5, 8, 8, 5, 6, 11, 11, 19, true, 'Puntería arcana,Potencia especial', 'Punzada mental:3/1,Cegar:3/2,Confusión:3/2,Grito espeluznante:4/2,Tótem de silencio:4/2'],
-     [65, 8, 54, 9, 2, 4, 19, 19, 8, 6, 8, 8, 6, 7, 12, 12, 20, true, 'Puntería arcana,Potencia especial', 'Punzada mental:3/1,Cegar:3/2,Confusión:3/2,Grito espeluznante:4/2,Tótem de silencio:4/2,Polen somnífero:4/2'],
+    [[50, 8, 51, 8, 3, 2, 18, 18, 8, 5, 8, 8, 5, 6, 11, 11, 19, false, 'Puntería arcana,Potencia especial', 'Punzada mental:3/1,Cegar:3/2,Confusión:3/2,Grito espeluznante:4/2,Tótem de silencio:4/2'],
+     [65, 8, 54, 9, 2, 4, 19, 19, 8, 6, 8, 8, 6, 7, 12, 12, 20, false, 'Puntería arcana,Potencia especial', 'Punzada mental:3/1,Cegar:3/2,Confusión:3/2,Grito espeluznante:4/2,Tótem de silencio:4/2,Polen somnífero:4/2'],
      'Varita del eclipse', 'Corona de laureles dorada', 'Poncho de espejitos', true]);
   const w35 = d('Martillero', 5);   // (W3 nv5, 2026-11-10: Golpe demoledor; Coraza de bronce con runas)
   igual([w35.hpMax, C.nitrosMax(w35), C.defensaEfectiva(w35), C.armadmgEfectiva(w35), C.statValor(w35, 'dmg'), C.statValor(w35, 'bloqueo'), C.statValor(w35, 'parry'), C.statValor(w35, 'rescc'), w35.habilidades.length, w35.equipo.length],
@@ -11349,7 +11349,7 @@ prueba('⭐ Pool esencial, niveles 2 a 5 (2026-11-06): W1 Hachero 2–5 y T1 Esc
   igual([d('Tirador de precisión', 5).hpMax, C.defensaEfectiva(d('Tirador de precisión', 5)), C.armadmgEfectiva(d('Tirador de precisión', 5)), C.statValor(d('Tirador de precisión', 5), 'pdg')], [55, 5, 2, 17]);   // (R1 nv5, 2026-11-07)
   igual([d('Piromante', 5).hpMax, C.defensaEfectiva(d('Piromante', 5)), C.critEfectivo(d('Piromante', 5), 0), d('Piromante', 5).habilidades.length], [65, 5, 2, 6]);   // (M1 nv5, 2026-11-06)
   igual([d('Piromante', 4).hpMax, C.defensaEfectiva(d('Piromante', 4)), C.statValor(d('Piromante', 4), 'pdgmg'), C.statValor(d('Piromante', 4), 'eva')], [55, 3, 18, 8]);   // (M1 nv4, 2026-11-06)
-  igual([d('Piromante', 2).hpMax, CreepCalculo.modoSP(d('Piromante', 2)), C.statValor(d('Piromante', 2), 'dmgesp'), C.armadmgEfectiva(d('Piromante', 2))], [45, true, 16, 3]);   // (M1 nv2, 2026-11-06)
+  igual([d('Piromante', 2).hpMax, CreepCalculo.modoSP(d('Piromante', 2)), C.statValor(d('Piromante', 2), 'dmgesp'), C.armadmgEfectiva(d('Piromante', 2))], [45, false, 16, 3]);   // (M1 nv2, 2026-11-06)
   igual([d('Embestidor', 4).hpMax, C.nitrosMax(d('Embestidor', 4)), C.armadmgEfectiva(d('Embestidor', 4))], [80, 9, 3]);   // (nv4, 2026-11-06: jubón +10, Robustez +5)
   igual([h2.hpMax, C.nitrosMax(h2), C.defensaEfectiva(h2), C.armadmgEfectiva(h2), h2.habilidades.map(h => h.nombre).join()], [55, 8, 4, 1, 'Carga que derriba,Takle,Pegar fuerte']);
 });
@@ -11434,12 +11434,11 @@ prueba('⭐ Pool esencial, la tanda del 2026-11-05: los 7 nuevos de nivel 1 (L6,
     /Probabilidad de Golpe/.test(pat) && /sin tope/.test(pat) && !/hasta \+3/.test(pat)],
     [true, true, false, 'El que avisa no traiciona,Pegar fuerte', true]);
 });
-prueba('💧 Pool esencial (2026-11-03): los de Especial como atributo principal arrancan en modo SP; los demás, con turnos de espera', () => {
-  const es = CREEPS_BASE.filter(c => c.pool === 'esencial' && c.nivel === 1);   // (los de nivel 1; los niveles 2+ van aparte)
-  const sp = es.filter(c => CreepCalculo.modoSP(c.datos)).map(c => c.nombre).sort().join();
-  const p = es.find(c => c.nombre === 'Piromante').datos;
-  igual([sp, CreepCalculo.spMax(p) >= 42, CreepCalculo.modoSP(es.find(c => c.nombre === 'Escudero').datos)],
-    [['Ajolote de las grietas', 'Arcano', 'Arpía de tormenta', 'Babosa ácida', 'Control mental y ceguera', 'Abeja obrera', 'Gusano de luz', 'Hongo de esporas', 'Hongo de galería', 'Ladrón de fuerzas', 'Luciérnaga chispeante', 'Luciérnaga de gas', 'Mago de escarcha', 'Mago del rayo', 'Maldito', 'Piromante', 'Protector', 'Sanador', 'Tóxico', 'Zorro de escarcha'].sort().join(), true, false]);
+prueba('⏳ Pool esencial (2026-12-15, dueño: «vamos a jugar todos con cooldown y usar el SP para acelerar»): todos arrancan con turnos de espera', () => {
+  const es = CREEPS_BASE.filter(c => c.pool === 'esencial');
+  const sp = es.filter(c => CreepCalculo.modoSP(c.datos)).map(c => c.nombre);
+  const p = es.find(c => c.nombre === 'Piromante' && c.nivel === 1).datos;
+  igual([sp.join(), CreepCalculo.spMax(p) >= 42, CreepCalculo.costoApurar(p) === CreepCalculo.statValor(p, 'esp')], ['', true, true]);
 });
 prueba('⚔ Dos al hilo, el siguiente del círculo (dueño, 2026-11-10: «no puede ser cualquiera adyacente si hay alguno interpuesto»)', () => {
   const S = Combatiente.dosAlHiloSiguientes, R = id => ({id, rival: true}), A = id => ({id, rival: false});

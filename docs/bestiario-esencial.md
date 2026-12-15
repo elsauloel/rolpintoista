@@ -76,7 +76,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 |---|---|---|---|---|
 | 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | ✅ 14 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas, Duende ladrón) | ✅ las 14 |
 | 2 | 🕳 Cuevas | ✅ cerrada (2026-12-12: las 14 aprobadas por el dueño; el Topo, la Rata y el Gusano revisados de nuevo el 2026-12-11/12) | Escorpión de cavernas, Luciérnaga de gas, Hongo de galería, Cangrejo de cueva, Golem de chatarra, Murciélago vampiro, Ciempiés gigante, Gusano de luz, Babosa ácida, Ajolote de las grietas | ✅ las diez |
-| 3 | ⛰ Montañas | boceto (2026-12-14), aprobado «a grandes rasgos»; el rango (Águila o Quebrantahuesos) y el mago (Zorro o Arpía) se deciden al llegar | Carnero de risco, Yeti joven, Roca viva, Toro de las cumbres, Leopardo de las nieves | ✅ el Carnero, el Yeti, la Roca, el Toro y el Leopardo |
+| 3 | ⛰ Montañas | boceto (2026-12-14), aprobado «a grandes rasgos»; el rango (Águila o Quebrantahuesos) y el mago (Zorro o Arpía) se deciden al llegar | Carnero de risco, Yeti joven, Roca viva, Toro de las cumbres, Leopardo de las nieves, Cabra montés | ✅ el Carnero, el Yeti, la Roca, el Toro, el Leopardo y la Cabra |
 | 4 | 🏛 Templos y ruinas | — | — | — |
 | 5 | ⚰ Cementerios y criptas | — | — | — |
 | 6 | 🚰 Alcantarillas y callejones | — | — | — |
@@ -362,6 +362,8 @@ Salta desde lo alto de las rocas sobre el rival y vuelve a esconderse en la niev
 
 **🐐 Cabra montés ♻** — mamífero · vara L8 Acróbata
 Salta de roca en roca: mucha Evasión. Su Cornada empuja.
+
+> ✅ **Aprobado y programado (2026-12-15: «la cabra así está bien»)**; reemplaza a la vieja de nivel 1 (archivada). Con 7 · Fue 6 · Agi 10 · Des 8 · Esp 2. **Cuernos cortos** Tipo 4 +1 (como el Sable del tahúr, sin efecto). **Pelaje corto de montaña**: Defensa +2, Evasión +1, Res. hielo +1. **Carrera de ladera** (Dash) y **Topetazo de costado** (Finta). Pasiva **Escurridizo**. Trofeo: Cuerno de cabra montés. Hábitats: montañas y pradera.
 
 **🦡 Glotón ✦** — mamífero · vara L7 Degollador
 Chiquito y feroz: muerde y desgarra (Sangrado). Cuanto más herido está el rival, más se ensaña.

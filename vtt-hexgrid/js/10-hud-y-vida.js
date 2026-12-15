@@ -1431,7 +1431,10 @@ function hudAcomodarAnillo(radioToken){
   if(bLev){
     if(!cartel){ cartel = document.createElement('div'); cartel.className = 'hud-sentado-cartel'; cartel.textContent = 'SENTADO'; hud.appendChild(cartel); }
     const i = botones.indexOf(bLev), ang = (-90 - ARCO / 2 + paso * i) * Math.PI / 180, rm = (radioToken + 2 + r - 20) / 2;
+    // (dueño, 2026-12-15: «como si estuviera escrito sobre la línea»): girado como la línea, apoyado arriba de ella y siempre al derecho.
+    let gr = ang * 180 / Math.PI; if(gr > 90) gr -= 180; if(gr < -90) gr += 180;
     cartel.style.left = Math.round(Math.cos(ang) * rm) + 'px'; cartel.style.top = Math.round(Math.sin(ang) * rm) + 'px';
+    cartel.style.transform = `translate(-50%, -50%) rotate(${gr.toFixed(1)}deg) translateY(-9px)`;
   }else if(cartel) cartel.remove();
   const globos = hud.querySelector('.hud-globos');
   if(globos) hudAcomodarGlobo(globos, r);

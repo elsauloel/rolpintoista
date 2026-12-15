@@ -801,6 +801,7 @@
     'Roca viva': ['cuevas y minas', 'ruinas'],
     'Toro de las cumbres': ['tundra'],
     'Leopardo de las nieves': ['tundra'],
+    'Cabra montés': ['pradera'],
   };
   window.CREEPS_HABITATS = HABITATS;
   function bestia(c){
@@ -1270,6 +1271,15 @@
     pasivas: ['Paso ligero'], habilidades: ['Caída desde la roca', 'Zarpa a la garganta'],
     trofeo: {nombre: 'Piel de leopardo de las nieves'},
     estrategia: 'Híbrido. Cae desde las rocas sobre el que quedó solo o atrás, le abre la garganta y se va saltando. Su punto débil: tiene poca vida y, si lo rodean, no aguanta.'});
+
+  // 🐐 Cabra montés (dueño, 2026-12-15: «la cabra así está bien»): la liviana acróbata; reemplaza a la vieja de nivel 1.
+  bestia({linea: 'B-MON-L8', zona: 'montañas', nombre: 'Cabra montés', rol: 'liviano', rolTxt: 'asalto', nivel: 1, atrib: [7, 6, 10, 8, 2],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Cuernos cortos', tipoDado: 4, peso: 1, fijo: 1, detalle: 'Tipo 4 · 1 dado + 1'},   // (como el Sable del tahúr de su vara: +1, sin efecto)
+    armadura: {nombre: 'Pelaje corto de montaña', mods: [{stat: 'def', val: 2}, {stat: 'eva', val: 1}, {stat: 'reshielo', val: 1}],
+      detalle: 'Defensa +2 · Evasión +1 · Res. hielo +1.'},
+    pasivas: ['Escurridizo'], habilidades: ['Carrera de ladera', 'Topetazo de costado'],
+    trofeo: {nombre: 'Cuerno de cabra montés'},
+    estrategia: 'Liviano. Baja la ladera a la carrera atravesando a los de adelante, topa de costado al que se descuida y, si le pegan, se escurre. Su punto débil: poca vida y poca Defensa; un golpe que entra le duele.'});
 
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;

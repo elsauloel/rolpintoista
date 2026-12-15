@@ -2081,6 +2081,11 @@
   BV('Caída desde la roca', 'Salto', ['bestia'], ['cuerpo entero'], sp => {
     sp.detalle = sp.detalle.replace('Salta hasta 3 casillas por encima de lo que haya', 'Se deja caer desde lo alto: salta hasta 3 casillas por encima de lo que haya'); });
   BV('Zarpa a la garganta', 'Zarpa certera', ['bestia'], ['garras']);
+  // 🐐 Cabra montés (dueño, 2026-12-15: «el brinco y el topetazo, pero al brinco le buscaría otro nombre… ponele carrera»; «la cabra así está bien»)
+  BV('Carrera de ladera', 'Dash', ['bestia'], ['cuerpo entero'], sp => {
+    sp.detalle = sp.detalle.replace('Avanza 3 casillas en línea recta', 'Baja la ladera a la carrera: avanza 3 casillas en línea recta'); });
+  BV('Topetazo de costado', 'Finta', ['bestia'], ['cuernos y astas'], sp => {
+    sp.detalle = sp.detalle.replace('Amaga para un lado y pega por el otro', 'Amaga para un lado y topa de costado por el otro'); });
   // ⏱ +1 al cooldown (dueño, 2026-12-10): lo que muestra la biblioteca dice el cooldown nuevo (las recetas guardan el de antes; lo suma armarHab).
   lista.forEach(e => { if(!(e.datos && e.datos.sp && e.datos.sp.cdExacto)) e.detalle = U.cdTxtMas(e.detalle); });   // (🕳 Excavar: tal cual)
   window.HABS_CREEP_SINTESIS = SINTESIS;

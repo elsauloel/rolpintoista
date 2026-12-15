@@ -486,10 +486,7 @@
     'El goblin más viejo del bosque y el que más sabe.', TG);
 
   /* ================= MONTAÑAS ================= */
-  cr('montañas', 1, 'Cabra montés', 'rapido', 'bestia', 'Cuernos',
-    at('Cornada', 'Empuja 1 casilla al objetivo (a mano).', 'L'),
-    [bu('Salto de risco', 'Salta 4 casillas sobre obstáculos: +3 Evasión 1 turno.', 2, {eva: 3}, 1), 4],
-    'Salta de roca en roca sin mirar dónde cae.');
+  // 🐐 Cabra montés: pasó al bestiario esencial (comun/creeps-esenciales.js, 2026-12-15).
   cr('montañas', 1, 'Bandido de paso', 'brutal', 'humano', 'Espada de mercenario',
     at('Tajo', 'Golpe de espada.', 'L'),
     [ta('¡La bolsa o la vida!', 'Intimida: un objetivo pierde 1 No2 si falla Res.Mt (a mano).', 2), 4],

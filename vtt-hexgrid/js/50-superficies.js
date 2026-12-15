@@ -76,7 +76,7 @@ function hieloDibujar(celdas){
    lava, fuego, una nube del mismo color) que comparten una casilla o están pegadas forman un grupo; la primera lo dibuja entero, con todas las casillas
    juntas (una sola orilla), y las demás no dibujan nada. Las que se están animando (aparecen, se derriten, se prenden) se dibujan solas hasta que
    terminan; el charco de la Estela helada que se derrite en orden sí encabeza su grupo (js/171: el agua de al lado se le suma). Los datos no cambian
-   (el agua además se junta de verdad: aguaRevisarFusion). */
+   (2026-12-15, dueño: «que sean áreas separadas también el agua»: cada charco con su duración; el rayo corre por todos los que se tocan, charcoCeldas). */
 function superficieClase(el){
   if(!el || !el.zona || el.imagen || !el.id) return '';
   if(typeof esEnredadera === 'function' && esEnredadera(el)) return '';
@@ -1831,8 +1831,9 @@ function elementoComoDatos(el){
 const aguaFusionando = new Set();
 const aguaHash = txt => { let h1 = 0x811c9dc5, h2 = 0x1b873593; for(let i = 0; i < txt.length; i++){ const c = txt.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619) >>> 0; h2 = Math.imul(h2 ^ c, 2246822519) >>> 0; } return h1.toString(36) + h2.toString(36); };
 let aguaFusionCorriendo = false;
+const AGUA_FUSIONAR = false;   // 2026-12-15, dueño: los charcos ya no se juntan en los datos (cada uno con su duración); solo se VEN juntos
 async function aguaRevisarFusion(){
-  if(!soyGM || !elementos || elementos.size < 2 || aguaFusionCorriendo) return;
+  if(!AGUA_FUSIONAR || !soyGM || !elementos || elementos.size < 2 || aguaFusionCorriendo) return;
   aguaFusionCorriendo = true;
   try{ await aguaFusionar(); }finally{ aguaFusionCorriendo = false; }
 }
@@ -1879,10 +1880,20 @@ setInterval(() => { aguaRevisarFuego().then(() => aceiteRevisarFuego()).then(() 
 function charcoCeldas(t){
   const out = new Set();
   if(!t) return out;
-  for(const el of elementos.values()){
-    if(!esAgua(el)) continue;
-    const cs = celdasDeElemento(el);
-    if(cs.some(c => c.col === t.col && c.fila === t.fila)) cs.forEach(c => out.add(c.col + ',' + c.fila));
+  // Todos los charcos que se tocan (comparten casilla o están pegados) cuentan como una sola agua (2026-12-15: ya no se juntan en los datos).
+  const k = c => c.col + ',' + c.fila;
+  const resto = [];
+  for(const el of elementos.values()) if(esAgua(el)) resto.push(celdasDeElemento(el));
+  let borde = new Set([k(t)]), crecio = true, primero = true;
+  while(crecio){
+    crecio = false;
+    for(let i = resto.length - 1; i >= 0; i--){
+      const cs = resto[i];
+      if(!cs.some(c => primero ? (c.col === t.col && c.fila === t.fila) : borde.has(k(c)))) continue;
+      resto.splice(i, 1); crecio = true;
+      cs.forEach(c => { out.add(k(c)); borde.add(k(c)); vecinosDeCasilla(c).forEach(v => borde.add(k(v))); });
+    }
+    if(primero){ primero = false; crecio = out.size > 0; }
   }
   return out;
 }

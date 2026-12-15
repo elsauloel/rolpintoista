@@ -1005,6 +1005,9 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   además se fusiona). `superficieClase(el)` (js/50: napalm, aceite, hielo, agua, lava, nube de un color, fuego); `superficieGrupoDe(el)` junta las de la
   misma clase que comparten casilla o son vecinas y la líder dibuja la unión; las demás no se dibujan (`superficieDibujar`). No se juntan mientras
   aparecen o se derriten. El derretido de la Estela helada sale como un solo charco que crece (`estelaDerriteDibujar`, js/171).
+  **El agua ya no se junta en los datos** (2026-12-15, dueño: «si un charco se evapora más temprano que otro, ¿cómo se decide cuál es la duración?…
+  que sean áreas separadas también el agua»): `AGUA_FUSIONAR = false` apaga `aguaRevisarFusion` (lo de arriba queda como historia); cada charco
+  conserva su reloj. El rayo sigue corriendo por todos los charcos que se tocan: `charcoCeldas` junta los que comparten casilla o están pegados.
 - **🌩☄ La Tormenta arcana y el Meteoro, de a uno** (2026-11-13, dueño; `js/118-secuencia-area.js`): `dueloElegirAreaMapa` (js/13) los manda a
   `secuenciaArea`, que lleva la pantalla que la lanzó: un área con estado `secuencia-mapa` (la ven todos; la cascada de js/13 no la toca, solo la
   cierra si queda 40 min) → la Tormenta: el d20 en el cuadro del duelo (`hab.soloTirada` en comun/duelo.js: «🎲 Tirar proyectiles · 1d20», termina sin

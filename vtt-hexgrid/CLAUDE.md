@@ -1015,7 +1015,7 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   orden; dura hasta que empieza su próximo turno y se alarga si camina otra vez. **Fuego amigo** (dueño, 2026-12-15): con Invocar Elemental en
   nivel 1 afecta a todos menos al elemental (`zonaAmiga`; los escombros sin `lentoRival`; el rayo salta también a aliados); en nivel 2, solo a los rivales
   (`resumen.nivel2` de la invocación, comun/ficha-resumen.js; `estelaConFuegoAmigo`). La del creep de hielo, a todos. 🔥 1d6 de
-  fuego por paso (seca charcos, prende aceite) · ❄ la Estela helada · ⚡ 1d4 eléctrico directo por paso, 25 % de Parálisis, y el daño salta
+  fuego por paso (seca charcos, prende aceite) · ❄ la Estela helada · ⚡ 1d4 eléctrico directo por paso, 20 % de Parálisis (la chance sale sola), y el daño salta
   (`salta` en zonaEstado → `estelaRayoSalta`, llamado desde el cartel de la zona en js/08: `rayoCadena` desde quien lo recibió) · 🪨 `lento: 2` ·
   ☠ Especial contra Res. especial, 2 de Veneno · 🌑 una niebla oscura (`niebla` con `color: NIEBLA_OSCURA_COLOR`; js/05 la dibuja negra) · ☀ `zonaLuz`
   con Marcado 1 turno y `revela` · 🧪 Armadura rota. El dibujo del rayo, los escombros, la luz y el ácido: `estelaOtraDibujar` (gancho en

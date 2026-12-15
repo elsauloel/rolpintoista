@@ -52,7 +52,7 @@ function estelaHieloDe(ref, tipo){
    afectan a los rivales de quien la deja (como su explosión) y el elemental nunca sufre la suya (es quien la puso: zonaAplicaA).
    🔥 suelo en llamas: 1d6 de fuego por cada paso adentro (seca los charcos, prende el aceite: esFuego, js/50).
    ❄ la Estela helada.
-   ⚡ suelo electrizado: 1d4 eléctrico directo por paso, 25 % de Parálisis, y el daño salta (rayoCadena, js/10; por el agua también): `salta`.
+   ⚡ suelo electrizado: 1d4 eléctrico directo por paso, 20 % de Parálisis (la chance sale sola, a la vista), y el daño salta (rayoCadena, js/10; por el agua también): `salta`.
    🪨 escombros: cada paso que sale de una casilla cuesta 2 No2 (lento, js/04) a los rivales.
    ☠ gas tóxico: su Especial contra la Res. especial; si no resiste, 2 de Veneno.
    🌑 sombras: una neblina oscura (un elemento `niebla`, js/13 crearNiebla): adentro no se lo ve; parado al lado de alguien, aparece (tapadoPorNiebla).
@@ -63,7 +63,7 @@ const ESTELA_TIPOS = {
   hielo: {nombre: 'Estela helada', color: ESTELA_HIELO_COLOR, alfa: 40, estado: {nombre: 'Sentado', tiraPaso: true, superficie: 'hielo', estela: true}, resiste: ['agl', 'dmgesp']},
   fuego: {nombre: 'Estela de fuego', color: '#E0612A', alfa: 45, dano: '1d6', danoTipo: 'fuego', cadaPaso: true, estado: {altura: 'piso', porPaso: true}},
   rayo: {nombre: 'Estela eléctrica', color: '#E4D04B', alfa: 40, dano: '1d4', danoTipo: 'eléctrico', ignoraDef: true, directo: true, cadaPaso: true,
-    estado: {nombre: 'Parálisis', pct: 25, altura: 'piso', porPaso: true, salta: true}},
+    estado: {nombre: 'Parálisis', pct: 20, altura: 'piso', porPaso: true, salta: true}},
   tierra: {nombre: 'Escombros', color: '#8A6E48', alfa: 45, estado: {lento: 2, lentoRival: true}},
   toxico: {nombre: 'Gas tóxico', color: '#5FD38A', alfa: 40, estado: {nombre: 'Veneno', stacks: 2}, resiste: ['resmg', 'dmgesp']},
   siniestro: {nombre: 'Sombras', niebla: true},

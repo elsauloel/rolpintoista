@@ -138,7 +138,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=roca1215"></script>
 <script src="skills-creep-base.js?v=leo1215"></script>
-<script src="creeps-esenciales.js?v=leo1215"></script>
+<script src="creeps-esenciales.js?v=armas1215"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
 <script src="editar-item.js"></script>
@@ -10998,18 +10998,18 @@ prueba('🐏 Bestiario esencial (2026-12-14): el Carnero de risco — vara W2 (F
 });
 prueba('🐆 Bestiario esencial (2026-12-15): el Leopardo de las nieves — H2, Garras T6, Pelaje de las nieves, Paso ligero (con su nombre), Caída desde la roca (Salto) y Zarpa a la garganta (Zarpa certera)', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Leopardo de las nieves'), c = todos[0], d = c.datos, a = d.equipo[0];
-  igual([todos.length, CREEPS_ESENCIALES_FALTAN.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), [a.nombre, a.tipoDado].join(':'),
+  igual([todos.length, CREEPS_ESENCIALES_FALTAN.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), [a.nombre, a.tipoDado, a.danoFijo, (a.efectosGolpe || []).map(e => e.nombre).join()].join(':'),
     CreepCalculo.modTotal(d, 'def'), CreepCalculo.modTotal(d, 'eva'), d.pasivas.map(p => p.nombre + '<' + (p.nombreOriginal || '')).join(),
     d.habilidades.map(x => x.nombre + ':' + x.nombreOriginal + ':' + x.cd).join(), CreepCalculo.trofeo(d).nombre, d.linea],
-    [1, 0, 'esencial,bestiario,montañas,tundra,melee,nivel 1,bestia', '8,8,8,7,2', 'Garras de las nieves:6', 3, 1, 'Paso ligero<',
+    [1, 0, 'esencial,bestiario,montañas,tundra,melee,nivel 1,bestia', '8,8,8,7,2', 'Garras de las nieves:6:1:Sangrado', 3, 1, 'Paso ligero<',
       'Caída desde la roca:Salto:4,Zarpa a la garganta:Zarpa certera:4', 'Piel de leopardo de las nieves', 'B-MON-H2']);
 });
 prueba('🐂 Bestiario esencial (2026-12-15): el Toro de las cumbres — T4, Cuernos anchos T8, Lana espesa, Pellejo grueso (Cuero duro), Estampida (Takle) y Pisar la pata (Golpe a la rodilla)', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Toro de las cumbres'), c = todos[0], d = c.datos, a = d.equipo[0];
-  igual([todos.length, CREEPS_ESENCIALES_FALTAN.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), [a.nombre, a.tipoDado].join(':'),
+  igual([todos.length, CREEPS_ESENCIALES_FALTAN.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), [a.nombre, a.tipoDado, a.danoFijo, (a.efectosGolpe || []).map(e => e.nombre).join()].join(':'),
     CreepCalculo.modTotal(d, 'def'), CreepCalculo.modTotal(d, 'reshielo'), d.pasivas.map(p => p.nombre + '<' + p.nombreOriginal).join(),
     d.habilidades.map(x => x.nombre + ':' + x.nombreOriginal + ':' + x.cd).join(), CreepCalculo.trofeo(d).nombre, d.linea],
-    [1, 0, 'esencial,bestiario,montañas,tundra,tanque,nivel 1,bestia', '11,8,6,6,2', 'Cuernos anchos:8', 4, 1, 'Pellejo grueso<Cuero duro',
+    [1, 0, 'esencial,bestiario,montañas,tundra,tanque,nivel 1,bestia', '11,8,6,6,2', 'Cuernos anchos:8:1:Derribar', 4, 1, 'Pellejo grueso<Cuero duro',
       'Estampida:Takle:4,Pisar la pata:Golpe a la rodilla:4', 'Mechón de lana de las cumbres', 'B-MON-T4']);
 });
 prueba('🪨 Bestiario esencial (2026-12-15): la Roca viva — reemplaza a la de nivel 2; T3, constructo, Puño de piedra T10, Cuerpo de piedra (sin Sangrado ni Veneno, tóxico 99, fuego ×0,5, ácido ×1,5, contundentes ×1,5), Rodar al frente y Desprendimiento (Constitución, Demora)', () => {

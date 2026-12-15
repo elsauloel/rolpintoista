@@ -349,14 +349,14 @@ Se planta delante de los suyos y los tapa. Endurece la piel de piedra. Es inmune
 **🐂 Toro de las cumbres ✦** (era «Yak lanudo») — mamífero · vara T4 Peleador de control
 Pelaje grueso contra el frío y el golpe. Empuja y traba: con él cerca, cuesta moverse.
 
-> ✅ **Aprobado y programado (2026-12-15) como «Toro de las cumbres»** (el dueño cambió el nombre: «yak» sonaba raro). Con 11 · Fue 8 · Agi 6 · Des 6 · Esp 2. **Cuernos anchos** Tipo 8. **Lana espesa**: Defensa +4, Defensa especial +1, Res. crítico Tipo 4 +1, Res. hielo +1. **Estampida** (Takle) y **Pisar la pata** (Golpe a la rodilla). Pasiva **Pellejo grueso** (Cuero duro). Trofeo: Mechón de lana de las cumbres. Hábitats: montañas y tundra.
+> ✅ **Aprobado y programado (2026-12-15) como «Toro de las cumbres»** (el dueño cambió el nombre: «yak» sonaba raro). Con 11 · Fue 8 · Agi 6 · Des 6 · Esp 2. **Cuernos anchos** Tipo 8, +1 fijo, Derribar 33 % (dueño: como el Mazo de carnicero de su vara, pero Derribar). **Lana espesa**: Defensa +4, Defensa especial +1, Res. crítico Tipo 4 +1, Res. hielo +1. **Estampida** (Takle) y **Pisar la pata** (Golpe a la rodilla). Pasiva **Pellejo grueso** (Cuero duro). Trofeo: Mechón de lana de las cumbres. Hábitats: montañas y tundra.
 
 ### ⚖ Híbrido
 
 **🐆 Leopardo de las nieves ✦** — felino · vara H2 Saltador
 Salta desde lo alto de las rocas sobre el rival y vuelve a esconderse en la nieve.
 
-> ✅ **Aprobado y programado (2026-12-15: «el gato está bien»)**. Con 8 · Fue 8 · Agi 8 · Des 7 · Esp 2. **Garras de las nieves** Tipo 6. **Pelaje de las nieves**: Defensa +3, Evasión +1, Res. crítico Tipo 4 +1, Res. hielo +1. **Caída desde la roca** (Salto) y **Zarpa a la garganta** (Zarpa certera). Pasiva **Paso ligero**, con su nombre. Trofeo: Piel de leopardo de las nieves. Hábitats: montañas y tundra.
+> ✅ **Aprobado y programado (2026-12-15: «el gato está bien»)**. Con 8 · Fue 8 · Agi 8 · Des 7 · Esp 2. **Garras de las nieves** Tipo 6, +1 fijo, Sangrado 50 % (dueño: como el Hacha de vikingo de su vara, pero Sangrado). **Pelaje de las nieves**: Defensa +3, Evasión +1, Res. crítico Tipo 4 +1, Res. hielo +1. **Caída desde la roca** (Salto) y **Zarpa a la garganta** (Zarpa certera). Pasiva **Paso ligero**, con su nombre. Trofeo: Piel de leopardo de las nieves. Hábitats: montañas y tundra.
 
 ### 🗡 Livianos
 

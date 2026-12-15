@@ -1252,7 +1252,8 @@
 
   // 🐂 Toro de las cumbres (dueño, 2026-12-15; en el boceto, «Yak lanudo»: «vamos con toro de las cumbres… el resto está ok»)
   bestia({linea: 'B-MON-T4', zona: 'montañas', nombre: 'Toro de las cumbres', rol: 'tanque', rolTxt: 'tanque', nivel: 1, atrib: [11, 8, 6, 6, 2],   // Con Fue Agi Des Esp
-    arma: {nombre: 'Cuernos anchos', tipoDado: 8, peso: 1, detalle: 'Tipo 8 · 1 dado'},
+    arma: {nombre: 'Cuernos anchos', tipoDado: 8, peso: 1, fijo: 1, efectosGolpe: [{nombre: 'Derribar', caras: 3, exitos: 1, dado: '', detalle: '33 % de derribar al golpeado (cae al suelo).'}],
+      detalle: 'Tipo 8 · 1 dado + 1 · Derribar 33 % (3 en d3)'},   // (dueño, 2026-12-15: como el Mazo de carnicero de su vara, pero Derribar)
     armadura: {nombre: 'Lana espesa', mods: [{stat: 'def', val: 4}, {stat: 'armadmg', val: 1}, {stat: 'tipo1', val: 1}, {stat: 'reshielo', val: 1}],
       detalle: 'Defensa +4 · Defensa especial +1 · Res. crítico Tipo 4 +1 · Res. hielo +1.'},
     pasivas: [['Pellejo grueso', 'Cuero duro']], habilidades: ['Estampida', 'Pisar la pata'],
@@ -1262,7 +1263,8 @@
   // 🐆 Leopardo de las nieves (dueño, 2026-12-15: «caída desde la roca y zarpa a la garganta; también paso ligero… el gato está bien»).
   // Desde acá las pasivas van con su nombre del pool («los jugadores no ven las pasivas de los creeps»).
   bestia({linea: 'B-MON-H2', zona: 'montañas', nombre: 'Leopardo de las nieves', rol: 'hibrido', rolTxt: 'melee', nivel: 1, atrib: [8, 8, 8, 7, 2],   // Con Fue Agi Des Esp
-    arma: {nombre: 'Garras de las nieves', tipoDado: 6, peso: 1, detalle: 'Tipo 6 · 1 dado'},
+    arma: {nombre: 'Garras de las nieves', tipoDado: 6, peso: 1, fijo: 1, efectosGolpe: [{nombre: 'Sangrado', caras: 6, exitos: 3, dado: '', detalle: '50 % de dejar Sangrado 2 turnos (con crítico, permanente).'}],
+      detalle: 'Tipo 6 · 1 dado + 1 · Sangrado 50 % (4–6 en d6)'},   // (dueño, 2026-12-15: como el Hacha de vikingo de su vara, pero Sangrado)
     armadura: {nombre: 'Pelaje de las nieves', mods: [{stat: 'def', val: 3}, {stat: 'eva', val: 1}, {stat: 'tipo1', val: 1}, {stat: 'reshielo', val: 1}],
       detalle: 'Defensa +3 · Evasión +1 · Res. crítico Tipo 4 +1 · Res. hielo +1.'},
     pasivas: ['Paso ligero'], habilidades: ['Caída desde la roca', 'Zarpa a la garganta'],

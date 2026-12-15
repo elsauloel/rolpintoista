@@ -78,7 +78,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-habilidades.js?v=20261212mg1"></script>
 <script src="ficha-guardado.js?v=excj1215"></script>
 <script src="ficha-botonera.js"></script>
-<script src="ficha-resumen.js?v=tejon1215"></script>
+<script src="ficha-resumen.js?v=estelas1215"></script>
 <script src="ficha-sesion.js"></script>
 <script src="inv-calculo.js?v=20261214su4"></script>
 <script src="inv-botonera.js?v=20261206sum3"></script>
@@ -758,6 +758,11 @@ prueba('⚖ la cuenta, el cartel y la Iniciativa con sobrepeso (2026-11-23, P312
   const res = FichaResumen.resumen(S), est = FichaResumen.estadoSobrepeso(S)[0];
   igual([res.sobre, res.sobreCuenta, est.sobrepeso, /5 \+ 2 ranuras de más/.test(est.detalle), /Iniciativa −1/.test(est.detalle) && est.detalle.length <= 160, FichaResumen.resumen(fichaDePrueba()).sobre],
     [1, {peso: 5, ranuras: 2, crg: 6}, 1, true, true, 0]);   // (el detalle, corto: es el globo del ⚖ alrededor del token)
+});
+prueba('🌀 La estela del elemental: el resumen dice si Invocar Elemental está en nivel 2 (sin fuego amigo)', () => {
+  const inv = {id: 'iz', nombre: 'Elemental de rayo', deHabClase: 'summoner-invocar-elemental', explota: {tipo: 'rayo', radio: 1}, estados: [], equipo: [], habilidades: []};
+  const de = nv => (FichaResumen.resumen(fichaDePrueba({habilidades: [{id: 'h1', habClaseId: 'summoner-invocar-elemental', nombre: 'Invocar Elemental', nivel: nv}], invocaciones: [structuredClone(inv)]})).invocaciones || []).find(i => i.id === 'iz');
+  igual([!!(de(1) || {}).nivel2, !!(de(2) || {}).nivel2, !!de(1)], [false, true, true]);
 });
 prueba('No2 máximo con un tope forzado (regla común) y Job por nivel', () => {
   const c = FichaCalculo.calcular(fichaDePrueba({efectos: [{nombre: 'Stun', activo: true, forzarNitros: 2}]}));

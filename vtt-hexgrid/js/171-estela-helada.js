@@ -82,6 +82,12 @@ function estelaTipoDe(t){
   }
   return estelaHeladaDe(t) ? 'hielo' : '';
 }
+// ¿La estela afecta también a los aliados? La del creep de hielo, sí; la del elemental, en nivel 1 sí y en nivel 2 no.
+function estelaConFuegoAmigo(t, clase){
+  if(!t) return false;
+  if(t.tipo === 'pj' && String(t.fichaId).includes(SEP_INVOCACION)) return !(((vinculo(t) || {}).resumen || {}).nivel2);
+  return clase === 'hielo';
+}
 // La estela de qué elemento es un elemento del mapa ('' si no es una estela).
 function estelaDeElemento(el){
   if(!el || !el.zonaEstado) return '';
@@ -141,7 +147,10 @@ async function estelaHeladaTrasMover(id, celdas, levita){
     else{
       datos = {...base, color: spec.color, alfa: spec.alfa, zona: true, zonaResueltos: [], zonaEnMantenimiento: false, zonaCadaPaso: !!spec.cadaPaso, zonaAltura: 'piso',
         zonaEstado: JSON.stringify({...spec.estado, estela: clase === 'hielo' ? true : clase})};
-      if(clase === 'hielo' && tipo === 'creep') datos.zonaAmiga = true;   // la del creep (el Zorro, el Yeti…): resbala cualquiera que no la tenga
+      // 🔥 Fuego amigo (dueño, 2026-12-15: «en nivel 1 la estela tiene friendly fire, en nivel 2 no»): la del elemental con Invocar Elemental en nivel 1
+      // afecta a todos (menos a él); en nivel 2 (`resumen.nivel2`), solo a los rivales. La del creep (el Zorro, el Yeti…): resbala cualquiera que no la tenga.
+      const amiga = estelaConFuegoAmigo(t, clase);
+      if(amiga){ datos.zonaAmiga = true; if(datos.zonaEstado.includes('"lentoRival"')) datos.zonaEstado = JSON.stringify({...JSON.parse(datos.zonaEstado), lentoRival: false}); }
       if(spec.dano){ datos.zonaDano = spec.dano; datos.zonaDanoTipo = spec.danoTipo; if(spec.ignoraDef) datos.zonaIgnoraDef = true; if(spec.directo) datos.zonaDirecto = true; }
       if(spec.resiste){ datos.zonaResistStat = spec.resiste[0]; datos.zonaTiraStat = spec.resiste[1]; datos.zonaTiraValor = efEsp; }
       if(spec.luz){ datos.zonaLuz = true; datos.zonaInmediata = true; }
@@ -159,7 +168,7 @@ async function estelaRayoSalta(tokenId, el, dano){
   if(typeof rayoCadena !== 'function' || typeof rayoCadenaAplicar !== 'function') return '';
   let lanzador = '';
   tokens.forEach((x, id) => { if(!lanzador && String(x.fichaId) === String(el.zonaCasteadorRef) && (x.tipo === 'creep') === (el.zonaCasteadorTipo === 'creep')) lanzador = id; });
-  const cadena = rayoCadena(tokenId, dano, 0, lanzador ? {lanzador} : {});
+  const cadena = rayoCadena(tokenId, dano, 0, lanzador && !el.zonaAmiga ? {lanzador} : {});   // (con fuego amigo, también a los aliados)
   if(cadena.length < 2) return '';
   const hubo = await rayoCadenaAplicar(cadena, {callado: true});
   if(!hubo.length) return '';

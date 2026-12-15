@@ -800,6 +800,7 @@
     'Yeti joven': ['tundra'],
     'Roca viva': ['cuevas y minas', 'ruinas'],
     'Toro de las cumbres': ['tundra'],
+    'Marmota centinela': ['pradera', 'tundra'],
     'Leopardo de las nieves': ['tundra'],
     'Cabra montés': ['pradera'],
     'Tejón de las cumbres': ['tundra', 'bosque'],
@@ -1346,6 +1347,15 @@
     pasivas: ['Vuela', 'Potencia especial'], habilidades: [['Centella de tormenta', 'Centella'], 'Aletazo de vendaval', 'Llamar al rayo'],
     trofeo: {nombre: 'Pluma de tormenta'},
     estrategia: 'Mago. Se queda volando lejos: llama al rayo donde se juntan, abre con la Centella que salta de uno a otro y, al que se le acerca, se lo saca de encima con el Aletazo. Su punto débil: poca vida y, por volar, los disparos le entran más fácil.'});
+
+  // 🐿 Marmota centinela (dueño, 2026-12-15: «vamos con silbido de alerta y centinela… chillido de ánimo… marcar el ritmo… el mordisco, sí»; «+1 a
+  // crítico frecuente»; Fuerza y Agilidad −1, Especial +2). Vara S2 Abanderado; el Rango de las habilidades es la Destreza, como siempre.
+  bestia({linea: 'B-MON-S2', zona: 'montañas', nombre: 'Marmota centinela', rol: 'support', rolTxt: 'apoyo', nivel: 1, atrib: [9, 5, 7, 7, 5],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Incisivos', tipoDado: 4, peso: 1, fijo: 1, mods: [{stat: 'crit', val: 1}], detalle: 'Tipo 4 · 1 dado + 1 · Crítico frecuente +1'},   // (como la Lanza corta de su vara, sin Alcance)
+    armadura: {nombre: 'Pelaje de marmota', mods: [{stat: 'def', val: 3}, {stat: 'armadmg', val: 1}], detalle: 'Defensa +3 · Defensa especial +1.'},
+    pasivas: ['Marcar el ritmo'], habilidades: [['Silbido de alerta', 'Arrojo'], ['Chillido de ánimo', 'Potencia']],
+    trofeo: {nombre: 'Pelaje de marmota'},
+    estrategia: 'Support. Se queda atrás, parada sobre una roca: con el Silbido de alerta protege al que va adelante y lo hace actuar antes, y con el Chillido de ánimo le afina la próxima tirada. Marca el ritmo del que tiene al lado. Su punto débil: muerde poco y, si la agarran sola, no aguanta.'});
 
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;

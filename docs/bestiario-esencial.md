@@ -80,7 +80,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 |---|---|---|---|---|
 | 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | ✅ 14 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas, Duende ladrón) | ✅ las 14 |
 | 2 | 🕳 Cuevas | ✅ cerrada (2026-12-12: las 14 aprobadas por el dueño; el Topo, la Rata y el Gusano revisados de nuevo el 2026-12-11/12) | Escorpión de cavernas, Luciérnaga de gas, Hongo de galería, Cangrejo de cueva, Golem de chatarra, Murciélago vampiro, Ciempiés gigante, Gusano de luz, Babosa ácida, Ajolote de las grietas | ✅ las diez |
-| 3 | ⛰ Montañas | boceto (2026-12-14), aprobado «a grandes rasgos»; de rango, el Puercoespín y la Arpía arquera; de magos, el Zorro de escarcha y la Arpía de tormenta (2026-12-15: «pongamos todas en la lista») | Carnero de risco, Yeti joven, Roca viva, Toro de las cumbres, Leopardo de las nieves, Cabra montés, Tejón de las cumbres, Hurón de la montaña, Puercoespín de las rocas, Arpía arquera, Zorro de escarcha | ✅ el Carnero, el Yeti, la Roca, el Toro, el Leopardo, la Cabra, el Tejón, el Hurón, el Puercoespín, la Arpía arquera, el Zorro y la Arpía de tormenta |
+| 3 | ⛰ Montañas | boceto (2026-12-14), aprobado «a grandes rasgos»; de rango, el Puercoespín y la Arpía arquera; de magos, el Zorro de escarcha y la Arpía de tormenta (2026-12-15: «pongamos todas en la lista») | Carnero de risco, Yeti joven, Roca viva, Toro de las cumbres, Leopardo de las nieves, Cabra montés, Tejón de las cumbres, Hurón de la montaña, Puercoespín de las rocas, Arpía arquera, Zorro de escarcha | ✅ el Carnero, el Yeti, la Roca, el Toro, el Leopardo, la Cabra, el Tejón, el Hurón, el Puercoespín, la Arpía arquera, el Zorro, la Arpía de tormenta y la Marmota |
 | 4 | 🏛 Templos y ruinas | — | — | — |
 | 5 | ⚰ Cementerios y criptas | — | — | — |
 | 6 | 🚰 Alcantarillas y callejones | — | — | — |
@@ -423,6 +423,12 @@ La variante maga de la arpía: llama al rayo desde el aire. (dueño, 2026-12-15:
 
 **🐿 Marmota centinela ✦** — mamífero · vara S2 Abanderado
 Se para en dos patas y silba: avisa a los suyos (iniciativa, No2) y los anima.
+
+> ✅ **Aprobada y programada (2026-12-15)**, línea B-MON-S2 (vara S2 Abanderado). Con 9 · Fue 5 · Agi 7 · Des 7 · Esp 5 (dueño: Fuerza −1 y Agilidad
+> −1, Especial +2), vida 45, con turnos de espera. **Incisivos**: Tipo 4 · 1 dado + 1 · Crítico frecuente +1 (dueño: «le buscaría algún efecto a su
+> arma»). **Pelaje de marmota**: Defensa +3 · Defensa especial +1. Pasiva: **Marcar el ritmo**. Habilidades: **Silbido de alerta** (Arrojo: ⚡ Flash,
+> escudo de 10 y sube 1 lugar en el orden; cooldown 3) y **Chillido de ánimo** (Potencia / Empower: ⚡ Flash, +3 a la próxima tirada; cooldown 2), a
+> un aliado o a sí misma dentro de su Rango (el Rango es su Destreza). Trofeo: Pelaje de marmota. Hábitats: montañas, pradera y tundra.
 
 ### ☠ Debuffers
 

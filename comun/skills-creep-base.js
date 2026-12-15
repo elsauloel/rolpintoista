@@ -2104,6 +2104,9 @@
   // 🦔 Puercoespín de las rocas (dueño, 2026-12-15: «sacudón de púas y púa en la pata»)
   BV('Púa en la pata', 'Tiro a la rodilla', ['bestia'], ['cuerpo entero'], sp => {
     sp.detalle = sp.detalle.replace('Un tiro bajo, a la rodilla', 'Una púa a la pata'); });
+  // 🦊 Zorro de escarcha (dueño, 2026-12-15: «aliento helado y prisión de hielo»; «va así, programalo»)
+  BV('Aliento helado', 'Hálito polar', ['bestia'], ['cuerpo entero'], sp => {
+    sp.detalle = sp.detalle.replace('Exhala un aliento helado en cono al frente', 'Abre el hocico y exhala un aliento helado en cono al frente'); });
   // ⏱ +1 al cooldown (dueño, 2026-12-10): lo que muestra la biblioteca dice el cooldown nuevo (las recetas guardan el de antes; lo suma armarHab).
   lista.forEach(e => { if(!(e.datos && e.datos.sp && e.datos.sp.cdExacto)) e.detalle = U.cdTxtMas(e.detalle); });   // (🕳 Excavar: tal cual)
   window.HABS_CREEP_SINTESIS = SINTESIS;

@@ -804,6 +804,7 @@
     'Cabra montés': ['pradera'],
     'Tejón de las cumbres': ['tundra', 'bosque'],
     'Hurón de la montaña': ['pradera', 'cuevas y minas'],
+    'Zorro de escarcha': ['tundra'],
     'Puercoespín de las rocas': ['bosque'],
   };
   window.CREEPS_HABITATS = HABITATS;
@@ -1319,6 +1320,19 @@
     pasivas: ['Vuela', 'Puntería'], habilidades: ['Tiro certero', 'Chillido de arpía'],
     trofeo: {nombre: 'Pluma de arpía'},
     estrategia: 'Rango. Vuela lejos y le busca el hueco de la armadura al más acorazado con el Tiro certero; si la alcanzan, chilla, los asusta y se aleja volando. Su punto débil: poca vida y, por volar, los disparos le entran más fácil.'});
+
+  // 🦊 Zorro de escarcha (dueño, 2026-12-15: «va así, programalo»): el mago de las Montañas (vara M2 Mago de escarcha: «no quema: frena»). Su arma natural
+  // es la Varita de la ventisca adaptada (flor de ventisca y suelo congelado); el pelaje, el escudo y la capa del mago (Def +2, Def.Esp +1, Res.Esp +1, Res. hielo +2).
+  bestia({linea: 'B-MON-M2', zona: 'montañas', nombre: 'Zorro de escarcha', rol: 'mago', rolTxt: 'mágico', nivel: 1, atrib: [8, 2, 5, 6, 12],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Aliento de escarcha', especialDe: 'Varita de la ventisca', peso: 1,
+      detalle: 'La Varita de la ventisca, natural: flor de ventisca, 2d4 de hielo a cada uno (dodge roll) y el suelo congelado 1 turno. Con SP.'},
+    armadura: {nombre: 'Pelaje blanco de invierno', mods: [{stat: 'def', val: 2}, {stat: 'armadmg', val: 1}, {stat: 'resmg', val: 1}, {stat: 'reshielo', val: 2}],
+      detalle: 'Defensa +2 · Defensa especial +1 · Res. especial +1 · Res. hielo +2.'},
+    estados: [{nombre: 'Débil al fuego', polaridad: 'otro', permanente: true, turnos: 0, activo: true, stacks: 1, natural: true, debilElem: 'fuego',
+      detalle: 'Es de la nieve: el fuego le hace el doble de daño. ⚙ Automatizado.'}],
+    pasivas: ['Potencia especial'], habilidades: ['Aliento helado', 'Prisión de hielo'],
+    trofeo: {nombre: 'Cola de zorro blanco'},
+    estrategia: 'Mago de control. Encierra en hielo al que viene, congela el piso con su aliento y les tira el cono a los que se juntan. Su punto débil: el fuego y la poca Defensa.'});
 
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;

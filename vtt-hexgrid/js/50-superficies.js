@@ -163,7 +163,8 @@ function superficieDibujar(el, celdas0, z){
     aguaDibujar(celdas, z); return {anima: true, sinBorde: true};
   }
   if(typeof esEnredadera === 'function' && esEnredadera(el)) return enredaderaSuperficie(el, celdas, z);   // 🌿 la Enredadera del Summoner (js/151)
-  if(typeof esMosquitos === 'function' && esMosquitos(el)) return mosquitosSuperficie(el, celdas, z);   // 🦟 la Nube de mosquitos del Summoner (js/152)
+  if(typeof esMosquitos === 'function' && esMosquitos(el)) return mosquitosSuperficie(el, celdas, z);
+  if(typeof estelaOtraDibujar === 'function'){ const r = estelaOtraDibujar(el, celdas, z); if(r) return r; }   // ⚡🪨☀🧪 las estelas de los elementales (js/171)   // 🦟 la Nube de mosquitos del Summoner (js/152)
   // ☁ Las nubes (dueño, 2026-10-17: «para nubes y para niebla, un borde irregular difuminado: verde para nubes tóxicas, o violeta, y gris para
   // neblina»): una zona que es un gas (tóxica, o por su nombre: gas, nube, humo, miasma, pedos, esporas, vapor) se dibuja como una mancha con el
   // borde desparejo y borroso, en vez de hexágonos.

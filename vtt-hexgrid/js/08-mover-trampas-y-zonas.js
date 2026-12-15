@@ -1212,6 +1212,11 @@ async function zonaResolverBannerBase(){
     }else if(monto === 0) partes.push('sin daño');
     if(golpes > 1 && partes.length > n0) partes[n0] = `paso ${golpe}: ${partes[n0]}`;
   }
+  // ⚡ El daño eléctrico de la estela del elemental de rayo salta (js/171, 2026-12-15): a los rivales cerca y por el agua.
+  if(danoHecho > 0 && specZ && specZ.salta && typeof estelaRayoSalta === 'function'){
+    const txt = await estelaRayoSalta(tokenId, el, danoHecho).catch(err => { console.error('El salto del rayo de la estela:', err); return ''; });
+    if(txt) partes.push(txt);
+  }
   // Si el daño entró: la tirada extra (ej. 1d20) con el texto de qué significa cada resultado, en la Mesa y en el cartelito. Aplicar lo que
   // salga queda a mano.
   // 🎲 La de un personaje la tira quien la creó, en su pantalla (2026-10-22, dueño: js/66); las demás, como siempre.

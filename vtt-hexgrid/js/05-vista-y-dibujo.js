@@ -400,19 +400,27 @@ function dibujarNieblaVarita(z){
       fija = quietas;
     }
   }
+  // 🌑 La neblina oscura (las Sombras del elemental siniestro, js/171, 2026-12-15): la misma niebla, en negro violáceo. Una casilla con las dos, clara.
+  const esOscura = el => typeof NIEBLA_OSCURA_COLOR !== 'undefined' && String(el.color || '').toLowerCase() === NIEBLA_OSCURA_COLOR.toLowerCase();
+  const claras = new Set();
+  elementos.forEach(el => { if(el.niebla && !esOscura(el)) celdasDeElemento(el).forEach(c => claras.add(nbPack(c.col, c.fila))); });
+  const NUBE_OSCURA = 'rgba(30,22,44,.82)';
   ctx.save();
-  crece.forEach(c => zonaDueloExpansionDibujar(c.el, c.celdas, NUBE_GRIS, z, c.k, {gris: true}));
-  if(typeof nubeDibujar === 'function'){ if(fija.size) nubeDibujar([...fija].map(nbUnpack), NUBE_GRIS, z, {guardada: true}); }   // ☁ con el borde desparejo y borroso (js/50, 2026-10-17)
-  else{
-    ctx.beginPath();
-    fija.forEach(k => { const c = nbUnpack(k), h = hexCentro(c.col, c.fila); trazarHex(h.x, h.y); });
-    ctx.fillStyle = 'rgba(200,205,216,.62)'; ctx.fill();
-  }
-  fija.forEach(k => {
-    const c = nbUnpack(k), h = hexCentro(c.col, c.fila), f = (Math.sin(s * 0.7 + c.col * 1.3 + c.fila * 0.7) + 1) / 2;
-    ctx.beginPath();
-    ctx.arc(h.x + Math.cos(s * 0.5 + c.fila) * HEX * 0.25, h.y + Math.sin(s * 0.4 + c.col) * HEX * 0.2, HEX * (0.45 + 0.2 * f), 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(236,239,246,${0.16 + 0.14 * f})`; ctx.fill();
+  crece.forEach(c => zonaDueloExpansionDibujar(c.el, c.celdas, esOscura(c.el) ? NUBE_OSCURA : NUBE_GRIS, z, c.k, {gris: true}));
+  [[[...fija].filter(k => claras.has(k)), NUBE_GRIS, 'rgba(200,205,216,.62)', '236,239,246'], [[...fija].filter(k => !claras.has(k)), NUBE_OSCURA, NUBE_OSCURA, '70,52,96']].forEach(([ks, nube, plano, voluta]) => {
+    if(!ks.length) return;
+    if(typeof nubeDibujar === 'function') nubeDibujar(ks.map(nbUnpack), nube, z, {guardada: true});   // ☁ con el borde desparejo y borroso (js/50, 2026-10-17)
+    else{
+      ctx.beginPath();
+      ks.forEach(k => { const c = nbUnpack(k), h = hexCentro(c.col, c.fila); trazarHex(h.x, h.y); });
+      ctx.fillStyle = plano; ctx.fill();
+    }
+    ks.forEach(k => {
+      const c = nbUnpack(k), h = hexCentro(c.col, c.fila), f = (Math.sin(s * 0.7 + c.col * 1.3 + c.fila * 0.7) + 1) / 2;
+      ctx.beginPath();
+      ctx.arc(h.x + Math.cos(s * 0.5 + c.fila) * HEX * 0.25, h.y + Math.sin(s * 0.4 + c.col) * HEX * 0.2, HEX * (0.45 + 0.2 * f), 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${voluta},${0.16 + 0.14 * f})`; ctx.fill();
+    });
   });
   ctx.restore();
   (disposicion || []).forEach(d => {

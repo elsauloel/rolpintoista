@@ -1008,6 +1008,16 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   **El agua ya no se junta en los datos** (2026-12-15, dueño: «si un charco se evapora más temprano que otro, ¿cómo se decide cuál es la duración?…
   que sean áreas separadas también el agua»): `AGUA_FUSIONAR = false` apaga `aguaRevisarFusion` (lo de arriba queda como historia); cada charco
   conserva su reloj. El rayo sigue corriendo por todos los charcos que se tocan: `charcoCeldas` junta los que comparten casilla o están pegados.
+
+- **🌀 Las estelas de los elementales del Summoner** (2026-12-15, dueño: «incluidas en cada elemental, programalas»; js/171): el mismo mecanismo de
+  la Estela helada, para los 8 (`ESTELA_TIPOS`; de qué elemento es: `estelaTipoDe`, por la explosión publicada de la invocación o la Estela helada de
+  un creep). La crea la pantalla que mueve el token (el GM un creep; el dueño o quien la controla, una invocación), solo en combate y con él en el
+  orden; dura hasta que empieza su próximo turno y se alarga si camina otra vez. Solo afecta a los rivales (la del creep de hielo, a todos). 🔥 1d6 de
+  fuego por paso (seca charcos, prende aceite) · ❄ la Estela helada · ⚡ 1d4 eléctrico directo por paso, 25 % de Parálisis, y el daño salta
+  (`salta` en zonaEstado → `estelaRayoSalta`, llamado desde el cartel de la zona en js/08: `rayoCadena` desde quien lo recibió) · 🪨 `lento: 2` ·
+  ☠ Especial contra Res. especial, 2 de Veneno · 🌑 una niebla oscura (`niebla` con `color: NIEBLA_OSCURA_COLOR`; js/05 la dibuja negra) · ☀ `zonaLuz`
+  con Marcado 1 turno y `revela` · 🧪 Armadura rota. El dibujo del rayo, los escombros, la luz y el ácido: `estelaOtraDibujar` (gancho en
+  `superficieDibujar`, js/50). Probado con clics en «Prueba · General» (las 8 creadas y alargadas, las sombras que esconden, el daño eléctrico de J1).
 - **🌩☄ La Tormenta arcana y el Meteoro, de a uno** (2026-11-13, dueño; `js/118-secuencia-area.js`): `dueloElegirAreaMapa` (js/13) los manda a
   `secuenciaArea`, que lleva la pantalla que la lanzó: un área con estado `secuencia-mapa` (la ven todos; la cascada de js/13 no la toca, solo la
   cierra si queda 40 min) → la Tormenta: el d20 en el cuadro del duelo (`hab.soloTirada` en comun/duelo.js: «🎲 Tirar proyectiles · 1d20», termina sin

@@ -4271,3 +4271,13 @@ Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en
 - Falta ver en una sesión real: que se derrita sola al empezar el turno del creep (el reloj de las zonas), que el charco se evapore a los 3 turnos,
   y cómo se ve la estela apareciendo detrás del token en la pantalla de un jugador.
 
+
+## 🌀 Las estelas de los elementales del Summoner (2026-12-15)
+Probado con clics en «Prueba · General», con un creep haciendo de elemental (`estelaTipoDe` forzado): las 8 se crean, se alargan al caminar otra vez
+y se dibujan; las Sombras esconden al creep para J1 (el GM lo ve); J1 cruzó la estela eléctrica y el daño salió en el cuadro del duelo.
+Falta ver en una sesión real:
+- Con un elemental invocado de verdad, que su jugador lo mueve (la estela la crea su pantalla).
+- Que la estela se vaya al empezar el próximo turno del elemental (y el charco del hielo).
+- ⚡ El salto del daño a otro rival cerca y por el agua; la Parálisis del 25 %.
+- 🪨 Los 2 No2 por paso al salir de los escombros; ☠ el gas (la tirada y los 2 de Veneno); ☀ el Marcado y lo oculto revelado; 🧪 la Armadura rota.
+- 🔥 Que la estela de fuego seque un charco y prenda el aceite.

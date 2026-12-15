@@ -2077,6 +2077,10 @@
     sp.detalle = sp.detalle.replace('se le tira encima a un rival', 'se le viene encima a un rival con la cabeza gacha'); });
   BV('Pisar la pata', 'Golpe a la rodilla', ['bestia'], ['cuerpo entero'], sp => {
     sp.detalle = sp.detalle.replace('Un golpe seco a la rodilla: un ataque con su arma', 'Le pisa la pata con la pezuña: un ataque con su arma'); });
+  // 🐆 Leopardo de las nieves (dueño, 2026-12-15: «caída desde la roca y zarpa a la garganta»)
+  BV('Caída desde la roca', 'Salto', ['bestia'], ['cuerpo entero'], sp => {
+    sp.detalle = sp.detalle.replace('Salta hasta 3 casillas por encima de lo que haya', 'Se deja caer desde lo alto: salta hasta 3 casillas por encima de lo que haya'); });
+  BV('Zarpa a la garganta', 'Zarpa certera', ['bestia'], ['garras']);
   // ⏱ +1 al cooldown (dueño, 2026-12-10): lo que muestra la biblioteca dice el cooldown nuevo (las recetas guardan el de antes; lo suma armarHab).
   lista.forEach(e => { if(!(e.datos && e.datos.sp && e.datos.sp.cdExacto)) e.detalle = U.cdTxtMas(e.detalle); });   // (🕳 Excavar: tal cual)
   window.HABS_CREEP_SINTESIS = SINTESIS;

@@ -27,6 +27,8 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
    conceptual, sin tanto número (rol, vara, arma natural y pelaje en una línea), con **3 habilidades** (dos del pool, diciendo cuál es y con el
    nombre sugerido, y una inventada o variante que tenga que ver con la bestia) y **2 pasivas** (una del pool y otra nueva o modificada para el
    caso). El dueño elige **2 habilidades** y las pasivas que van; recién ahí se arma completa (atributos y números) y se programa.
+   **Las pasivas van con su nombre del pool** (dueño, 2026-12-15: «los jugadores no ven las habilidades pasivas de los creeps»); las ya
+   renombradas (Cabeza dura, Corpachón, Pellejo grueso) quedan como están.
 5. **Programarla** cuando la zona queda aprobada (como las líneas humanoides, en el pool esencial).
 
 ## 📏 Criterios de diseño (se van sumando a medida que se decide; valen para todas las bestias que siguen)
@@ -74,7 +76,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 |---|---|---|---|---|
 | 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | ✅ 14 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas, Duende ladrón) | ✅ las 14 |
 | 2 | 🕳 Cuevas | ✅ cerrada (2026-12-12: las 14 aprobadas por el dueño; el Topo, la Rata y el Gusano revisados de nuevo el 2026-12-11/12) | Escorpión de cavernas, Luciérnaga de gas, Hongo de galería, Cangrejo de cueva, Golem de chatarra, Murciélago vampiro, Ciempiés gigante, Gusano de luz, Babosa ácida, Ajolote de las grietas | ✅ las diez |
-| 3 | ⛰ Montañas | boceto (2026-12-14), aprobado «a grandes rasgos»; el rango (Águila o Quebrantahuesos) y el mago (Zorro o Arpía) se deciden al llegar | Carnero de risco, Yeti joven, Roca viva, Toro de las cumbres | ✅ el Carnero, el Yeti, la Roca y el Toro |
+| 3 | ⛰ Montañas | boceto (2026-12-14), aprobado «a grandes rasgos»; el rango (Águila o Quebrantahuesos) y el mago (Zorro o Arpía) se deciden al llegar | Carnero de risco, Yeti joven, Roca viva, Toro de las cumbres, Leopardo de las nieves | ✅ el Carnero, el Yeti, la Roca, el Toro y el Leopardo |
 | 4 | 🏛 Templos y ruinas | — | — | — |
 | 5 | ⚰ Cementerios y criptas | — | — | — |
 | 6 | 🚰 Alcantarillas y callejones | — | — | — |
@@ -353,6 +355,8 @@ Pelaje grueso contra el frío y el golpe. Empuja y traba: con él cerca, cuesta 
 
 **🐆 Leopardo de las nieves ✦** — felino · vara H2 Saltador
 Salta desde lo alto de las rocas sobre el rival y vuelve a esconderse en la nieve.
+
+> ✅ **Aprobado y programado (2026-12-15: «el gato está bien»)**. Con 8 · Fue 8 · Agi 8 · Des 7 · Esp 2. **Garras de las nieves** Tipo 6. **Pelaje de las nieves**: Defensa +3, Evasión +1, Res. crítico Tipo 4 +1, Res. hielo +1. **Caída desde la roca** (Salto) y **Zarpa a la garganta** (Zarpa certera). Pasiva **Paso ligero**, con su nombre. Trofeo: Piel de leopardo de las nieves. Hábitats: montañas y tundra.
 
 ### 🗡 Livianos
 

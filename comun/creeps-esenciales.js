@@ -800,6 +800,7 @@
     'Yeti joven': ['tundra'],
     'Roca viva': ['cuevas y minas', 'ruinas'],
     'Toro de las cumbres': ['tundra'],
+    'Leopardo de las nieves': ['tundra'],
   };
   window.CREEPS_HABITATS = HABITATS;
   function bestia(c){
@@ -1257,6 +1258,16 @@
     pasivas: [['Pellejo grueso', 'Cuero duro']], habilidades: ['Estampida', 'Pisar la pata'],
     trofeo: {nombre: 'Mechón de lana de las cumbres'},
     estrategia: 'Tanque. Atropella al que se adelanta y le corta el turno; al que intenta escaparse le pisa la pata y lo deja rengo. Su punto débil: es lento, y la magia y el fuego le entran de lleno.'});
+
+  // 🐆 Leopardo de las nieves (dueño, 2026-12-15: «caída desde la roca y zarpa a la garganta; también paso ligero… el gato está bien»).
+  // Desde acá las pasivas van con su nombre del pool («los jugadores no ven las pasivas de los creeps»).
+  bestia({linea: 'B-MON-H2', zona: 'montañas', nombre: 'Leopardo de las nieves', rol: 'hibrido', rolTxt: 'melee', nivel: 1, atrib: [8, 8, 8, 7, 2],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Garras de las nieves', tipoDado: 6, peso: 1, detalle: 'Tipo 6 · 1 dado'},
+    armadura: {nombre: 'Pelaje de las nieves', mods: [{stat: 'def', val: 3}, {stat: 'eva', val: 1}, {stat: 'tipo1', val: 1}, {stat: 'reshielo', val: 1}],
+      detalle: 'Defensa +3 · Evasión +1 · Res. crítico Tipo 4 +1 · Res. hielo +1.'},
+    pasivas: ['Paso ligero'], habilidades: ['Caída desde la roca', 'Zarpa a la garganta'],
+    trofeo: {nombre: 'Piel de leopardo de las nieves'},
+    estrategia: 'Híbrido. Cae desde las rocas sobre el que quedó solo o atrás, le abre la garganta y se va saltando. Su punto débil: tiene poca vida y, si lo rodean, no aguanta.'});
 
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;

@@ -2051,6 +2051,19 @@
   });
   BV('Salto de risco', 'Salto aplastante', ['bestia'], ['cuerpo entero'], sp => {   // 🐏 Carnero de risco
     sp.detalle = sp.detalle.replace('Salta hasta 3 casillas', 'Salta de roca en roca hasta 3 casillas'); });
+  // 🦍 Yeti joven (dueño, 2026-12-14/15: «golpearse el pecho… va esta»; la Avalancha «va esta, pero deja el suelo congelado»; «está bien»)
+  BV('Golpearse el pecho', 'Zarpazo erguido', ['bestia'], ['cuerpo entero'], sp => {
+    sp.detalle = sp.detalle.replace('Se para en dos patas con la garra en alto mirando a un rival', 'Se golpea el pecho mirando a un rival');
+    if(sp.golpeAnunciado) sp.golpeAnunciado.verbo = 'se golpea el pecho'; });
+  // La Avalancha: el Pisotón más grande (a 2 casillas), que deja Sentado en vez de Pajaritos y el suelo congelado 2 turnos (el de la Lluvia de escarcha:
+  // al pisarlo, Agilidad contra su Fuerza o Sentado; después el charco). No es Flash. 4 SP; espera 4 (3 + el +1 de siempre).
+  BV('Avalancha', 'Pisotón', ['bestia'], ['cuerpo entero'], sp => {
+    sp.detalle = 'Pisa tan fuerte que hace caer la nieve: su Fuerza contra cada rival a 2 casillas o menos; al que no se salva le hace daño y lo deja Sentado, y el suelo queda congelado 2 turnos (quien lo pisa tira Agilidad o queda Sentado; después queda el charco). Cuesta 4 SP, o cooldown 3.';
+    sp.spCosto = 4; delete sp.flash;
+    sp.ataqueTxt = 'onda a 2 casillas; su Fuerza contra la Res.CC o la Evasión de cada rival; la diferencia de daño (directo) y Sentado; suelo congelado 2 turnos y después charco';
+    Object.assign(sp.duelo, {radio: 2, efectos: [{nombre: 'Sentado'}],
+      zonaQueda: {turnos: 2, nombre: 'suelo congelado', estado: {nombre: 'Sentado', tiraPaso: true, superficie: 'hielo'}, contra: 'agl', tira: 'fue', color: '#9FD3E8', altura: 'piso', enMantenimiento: false}});
+    return {cd: 3}; });
   // ⏱ +1 al cooldown (dueño, 2026-12-10): lo que muestra la biblioteca dice el cooldown nuevo (las recetas guardan el de antes; lo suma armarHab).
   lista.forEach(e => { if(!(e.datos && e.datos.sp && e.datos.sp.cdExacto)) e.detalle = U.cdTxtMas(e.detalle); });   // (🕳 Excavar: tal cual)
   window.HABS_CREEP_SINTESIS = SINTESIS;

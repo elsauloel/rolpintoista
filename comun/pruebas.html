@@ -136,9 +136,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
-<script src="creeps-base.js?v=sub1211"></script>
-<script src="skills-creep-base.js?v=muro1214"></script>
-<script src="creeps-esenciales.js?v=carnero1214"></script>
+<script src="creeps-base.js?v=yeti1215"></script>
+<script src="skills-creep-base.js?v=yeti1215"></script>
+<script src="creeps-esenciales.js?v=yeti1215"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
 <script src="editar-item.js"></script>
@@ -5228,7 +5228,7 @@ prueba('🎲 Creep al azar (Summoner, 2026-12-07): sale uno de nivel 1 de la bol
   S.nitros = 10; S.spGastado = 0; S.efectos = []; S.invocaciones = [];
   S.habilidades = [{...structuredClone(hab), id: 'hc'}];
   const n1 = CREEPS_BASE.filter(c => c.datos && Number(c.nivel) === 1), bolsa = n1.filter(c => !c.etiquetas.some(t => /^humano$/.test(t))), ix = bolsa.findIndex(c => /^Lobo gris/.test(c.nombre)), c0 = bolsa[ix];
-  igual([bolsa.length, n1.length], [69, 114]);   // + el Carnero de risco (2026-12-14)   // + el Ajolote de las grietas (2026-12-11)   // + la Babosa ácida (2026-12-11)   // + el Gusano de luz (2026-12-11)   // + el Ciempiés gigante (2026-12-11)   // + el Murciélago vampiro (2026-12-10)   // + el Golem de chatarra (2026-12-10)   // + el Cangrejo de cueva (2026-12-10)   // + el Escorpión de cavernas (2026-12-10: reemplaza a la Araña de cavernas de nivel 3)   // (2026-12-10: la Rata de socavón ya era de nivel 1: se reemplazó, no se suma)   // + el Topo excavador (2026-12-10)   // + el Escarabajo de cobre (2026-12-10)   // + el Gusano de roca (2026-12-10, de nivel 4 pasó al bestiario de nivel 1)
+  igual([bolsa.length, n1.length], [70, 115]);   // + el Carnero de risco (2026-12-14)   // + el Yeti joven (2026-12-15)   // + el Ajolote de las grietas (2026-12-11)   // + la Babosa ácida (2026-12-11)   // + el Gusano de luz (2026-12-11)   // + el Ciempiés gigante (2026-12-11)   // + el Murciélago vampiro (2026-12-10)   // + el Golem de chatarra (2026-12-10)   // + el Cangrejo de cueva (2026-12-10)   // + el Escorpión de cavernas (2026-12-10: reemplaza a la Araña de cavernas de nivel 3)   // (2026-12-10: la Rata de socavón ya era de nivel 1: se reemplazó, no se suma)   // + el Topo excavador (2026-12-10)   // + el Escarabajo de cobre (2026-12-10)   // + el Gusano de roca (2026-12-10, de nivel 4 pasó al bestiario de nivel 1)
     // sin humanos; los humanoides sí (P454); + el Jabalí (2026-12-08) la Hormiga soldado, el Oso, el Musgo, el Ciervo, el Lobo, el Búho, el Avispón, la Araña tejedora, la Luciérnaga chispeante, el Duende ladrón, la Abeja obrera, la Yarará y el Hongo de esporas (2026-12-09) del bestiario
   const avisos = [], toasts = [], preguntas = [];
   const ui = {toast: t => toasts.push(t), confirmar: async () => true, fijarHp: () => {}, efecto: () => null, colocarTrampa: () => {}, avisarZona: () => {}, cambio: () => {}, terminar: (it, a, x, y) => FichaAcciones.terminarEjecucionHab(S, it, a, x, y, ui), mesaHabilidad: () => {},
@@ -10723,7 +10723,7 @@ prueba('🐉 El bestiario en el pool de habilidades de creep (2026-12-09): las d
     t('Embestida').includes('bestia') && !t('Embestida').includes('humanoide'), t('Fotosíntesis voraz').includes('planta'), HABILIDADES_CREEP_CATALOGO.filter(e => e.nombre === 'Embestida').length,
     HABILIDADES_CREEP_CATALOGO.find(e => e.nombre === 'Zarpazo').etiquetas.includes('garras'), HABILIDADES_CREEP_CATALOGO.find(e => e.nombre === 'Cornada').etiquetas.includes('cuernos y astas'),
     !!grupo && grupo.tags.includes('garras') && grupo.tags.includes('zarcillos y raíces'), B.find(e => e.nombre === 'Fotosíntesis voraz').datos.cd],
-    ['Embestida,Colmillazo,Todas a una,Cortar la coraza,Rugido,Lianas,Abrazo de zarcillos,Brinco,Fotosíntesis voraz,Silencio nocturno,Picada silenciosa,Pasada rasante,Aguijonazo,Chorro de ácido,Tela tendida,Resplandor,Fogonazo,Chispazo,Zumbido de la colmena,Feromona de alarma,Mordida al tobillo,Entre la hojarasca,Esporas somníferas,Manos largas,Polvo de hada,Mordisco de roca,Chasquido de mandíbulas,Cerrar el caparazón,Dentellada,Polvareda,Mordisco al talón,Aguijonazo certero,Red de seda,Nube de metano,Llamarada de gas,Remolino,Contra la roca,Salto de risco', true, true, true, true, 1, true, true, true, 4]);
+    ['Embestida,Colmillazo,Todas a una,Cortar la coraza,Rugido,Lianas,Abrazo de zarcillos,Brinco,Fotosíntesis voraz,Silencio nocturno,Picada silenciosa,Pasada rasante,Aguijonazo,Chorro de ácido,Tela tendida,Resplandor,Fogonazo,Chispazo,Zumbido de la colmena,Feromona de alarma,Mordida al tobillo,Entre la hojarasca,Esporas somníferas,Manos largas,Polvo de hada,Mordisco de roca,Chasquido de mandíbulas,Cerrar el caparazón,Dentellada,Polvareda,Mordisco al talón,Aguijonazo certero,Red de seda,Nube de metano,Llamarada de gas,Remolino,Contra la roca,Salto de risco,Golpearse el pecho,Avalancha', true, true, true, true, 1, true, true, true, 4]);
   const f = armarHabilidadDeCreep(B.find(e => e.nombre === 'Fotosíntesis voraz').datos, 1);
   igual([f.nombre, f.nombreOriginal, f.curaMasCon, f.curaSinCon, !!f.unaVez, f.cd], ['Fotosíntesis voraz', 'Segundo aliento', 10, true, false, 5]);
 });
@@ -10995,6 +10995,17 @@ prueba('🐏 Bestiario esencial (2026-12-14): el Carnero de risco — vara W2 (F
     CreepCalculo.trofeo(d).nombre, d.linea],
     [1, 0, 'esencial,bestiario,montañas,pradera,tundra,melee,nivel 1,bestia', '9,8,7,7,2', 33, 'Cuernos enroscados:10:1:Pajaritos:2', 3, 2, 1,
       'Cabeza dura<Callo de batalla', 'Contra la roca:Cornada:3,Salto de risco:Salto aplastante:5', 'Empujón:2:Pajaritos:1', 3, true, true, 'Cuerno de carnero', 'B-MON-W2']);
+});
+prueba('🦍 Bestiario esencial (2026-12-15): el Yeti joven — reemplaza al de nivel 2; vara W4 (Agi −1, Con +1), Puños helados T8 con Derribar, Corpachón, Golpearse el pecho y Avalancha (a 2, Sentado y el suelo congelado; sin Flash)', () => {
+  const todos = CREEPS_BASE.filter(c => c.nombre === 'Yeti joven'), c = todos[0], d = c.datos, a = d.equipo[0], h = n => d.habilidades.find(x => x.nombre === n);
+  const gp = h('Golpearse el pecho'), av = h('Avalancha'), du = av.duelo || {};
+  igual([todos.length, CREEPS_ESENCIALES_FALTAN.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), [a.nombre, a.tipoDado, a.efectosGolpe[0].nombre].join(':'),
+    CreepCalculo.modTotal(d, 'def'), CreepCalculo.modTotal(d, 'reshielo'), d.pasivas.map(p => p.nombre + '<' + p.nombreOriginal).join(), d.hpMax,
+    d.habilidades.map(x => x.nombre + ':' + x.nombreOriginal + ':' + x.cd).join(), /Se golpea el pecho/.test(gp.detalle), (gp.golpeAnunciado || {}).verbo,
+    [du.objetivo, du.radio, du.tira, (du.efectos || []).map(e => e.nombre).join(), (du.zonaQueda || {}).nombre, ((du.zonaQueda || {}).estado || {}).superficie, (du.zonaQueda || {}).tira].join(':'), !!av.flash, av.spCosto,
+    CreepCalculo.trofeo(d).nombre, d.linea],
+    [1, 0, 'esencial,bestiario,montañas,tundra,melee,nivel 1,bestia', '9,10,5,7,2', 'Puños helados:8:Derribar', 4, 1, 'Corpachón<Robustez', 50,
+      'Golpearse el pecho:Zarpazo erguido:4,Avalancha:Pisotón:4', true, 'se golpea el pecho', 'onda:2:fue:Sentado:suelo congelado:hielo:fue', false, 4, 'Garra helada de yeti', 'B-MON-W4']);
 });
 prueba('🦎 Bestiario esencial (2026-12-11): el Ajolote de las grietas — Burbuja (Varita arcana), Regeneración, Parásito (Sanguijuela) y Mal de las grietas (Maldición debilitante)', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Ajolote de las grietas'), c = todos[0], d = c.datos, a = d.equipo[0];

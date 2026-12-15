@@ -499,10 +499,7 @@
     [ta('Chillido ensordecedor', 'Chillido en flor de diámetro 3 (7 casillas): los golpeados quedan Pajaritos 1 turno (a mano).', 2), 4],
     'Vigila los desfiladeros desde las corrientes de aire.');
 
-  cr('montañas', 2, 'Yeti joven', 'brutal', 'bestia', 'Puños de hielo',
-    at('Puñetazo helado', 'Ralentiza: el objetivo pierde 1 No2 (a mano).', 'M'),
-    [zo('Avalancha', 'Arroja nieve en flor de diámetro 3 (7 casillas): daño y Sentados si fallan Fuerza (a mano).', 3, 'H'), 5],
-    'Todavía no sabe cuánta fuerza tiene.');
+  // 🦍 Yeti joven: pasó al bestiario esencial (comun/creeps-esenciales.js, 2026-12-15).
   cr('montañas', 2, 'Ballestero de ruta', 'rango', 'humano', 'Ballesta pesada',
     at('Virote pesado', 'Daño de rango.', 'M'),
     [at('Tiro de gracia', 'Ignora armadura ligera; +3 al daño si el objetivo tiene menos de la mitad de su HP (a mano).', 'H'), 5],

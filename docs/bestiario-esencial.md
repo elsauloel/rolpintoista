@@ -74,7 +74,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 |---|---|---|---|---|
 | 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | ✅ 14 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas, Duende ladrón) | ✅ las 14 |
 | 2 | 🕳 Cuevas | ✅ cerrada (2026-12-12: las 14 aprobadas por el dueño; el Topo, la Rata y el Gusano revisados de nuevo el 2026-12-11/12) | Escorpión de cavernas, Luciérnaga de gas, Hongo de galería, Cangrejo de cueva, Golem de chatarra, Murciélago vampiro, Ciempiés gigante, Gusano de luz, Babosa ácida, Ajolote de las grietas | ✅ las diez |
-| 3 | ⛰ Montañas | boceto (2026-12-14), aprobado «a grandes rasgos»; el rango (Águila o Quebrantahuesos) y el mago (Zorro o Arpía) se deciden al llegar | Carnero de risco | ✅ el Carnero |
+| 3 | ⛰ Montañas | boceto (2026-12-14), aprobado «a grandes rasgos»; el rango (Águila o Quebrantahuesos) y el mago (Zorro o Arpía) se deciden al llegar | Carnero de risco, Yeti joven | ✅ el Carnero y el Yeti |
 | 4 | 🏛 Templos y ruinas | — | — | — |
 | 5 | ⚰ Cementerios y criptas | — | — | — |
 | 6 | 🚰 Alcantarillas y callejones | — | — | — |
@@ -329,6 +329,13 @@ Baja la cabeza y embiste con los cuernos enroscados. Empuja y, si el rival choca
 
 **🦍 Yeti joven ♻** (era nivel 2) — mamífero · vara W4 Verdugo
 Puños de hielo que entumecen, porque le sacan No2. Remata al que ya está herido. Lleva la Avalancha: nieve en flor que deja Sentados.
+
+> ✅ **Aprobado y programado (2026-12-15: «está bien»)**; reemplaza al de nivel 2 (archivado). Con 9 · Fue 10 · Agi 5 · Des 7 · Esp 2. **Puños helados**
+> Tipo 8 · Derribar 50 %. **Pelaje de las cumbres**: Defensa +4 · Res. crítico Tipo 4 +1 · Res. hielo +1. Habilidades: **Golpearse el pecho** (el Zarpazo
+> erguido = El que avisa no traiciona) y **Avalancha** (el Pisotón a 2 casillas, no es Flash: Fuerza contra Res.CC o Evasión, la diferencia de daño y
+> Sentado; el suelo queda congelado 2 turnos —dueño: «deja el suelo congelado»—: al pisarlo Agilidad contra su Fuerza o Sentado, después el charco; 4 SP,
+> espera 4). Pasiva: **Corpachón** (la Robustez). Trofeo: Garra helada de yeti. Hábitat: tundra. Descartados: Abrazo de yeti y la pasiva Hijo de la nieve.
+> Probado en el mapa (2026-12-15): la onda a 2, la tirada de Res.CC del rival y el suelo congelado alrededor.
 
 ### 🛡 Tanques
 

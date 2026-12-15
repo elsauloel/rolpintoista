@@ -797,6 +797,7 @@
     'Golem de chatarra': ['ruinas', 'ciudad'], 'Murciélago vampiro': ['cripta', 'ruinas'], 'Ciempiés gigante': ['selva', 'alcantarillas'], 'Gusano de luz': ['pantano'],
     'Babosa ácida': ['alcantarillas', 'pantano'], 'Ajolote de las grietas': ['ríos y lagos'],
     'Carnero de risco': ['pradera', 'tundra'],
+    'Yeti joven': ['tundra'],
   };
   window.CREEPS_HABITATS = HABITATS;
   function bestia(c){
@@ -1223,6 +1224,18 @@
     pasivas: [['Cabeza dura', 'Callo de batalla']], habilidades: ['Contra la roca', 'Salto de risco'],
     trofeo: {nombre: 'Cuerno de carnero'},
     estrategia: 'Warrior. Cae desde las rocas, embiste y te estrola contra la pared o contra tus compañeros. Su punto débil: la magia, y que lo agarren sin lugar para tomar carrera.'});
+
+  // 🦍 Yeti joven (2026-12-15, aprobado: «está bien»): el de las montañas de nivel 2, rehecho. La vara: el W4 Verdugo (sus 33 puntos, con 1 de Agilidad a
+  // Constitución; el hacha → los puños, con su Derribar; el peto y el casco → el pelaje). Golpearse el pecho (el Zarpazo erguido = El que avisa no traiciona)
+  // y Avalancha (el Pisotón a 2, Sentado y el suelo congelado); la pasiva, Corpachón (la Robustez).
+  bestia({linea: 'B-MON-W4', zona: 'montañas', nombre: 'Yeti joven', rol: 'warrior', rolTxt: 'melee', nivel: 1, atrib: [9, 10, 5, 7, 2],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Puños helados', tipoDado: 8, peso: 1, efectosGolpe: [{nombre: 'Derribar', caras: 6, exitos: 3, dado: '', detalle: '50 % de derribar al golpeado (cae al suelo).'}],
+      detalle: 'Tipo 8 · 1 dado · Derribar 50 % (4–6 en d6)'},
+    armadura: {nombre: 'Pelaje de las cumbres', mods: [{stat: 'def', val: 4}, {stat: 'tipo1', val: 1}, {stat: 'reshielo', val: 1}],
+      detalle: 'Defensa +4 · Res. crítico Tipo 4 +1 · Res. hielo +1.'},
+    pasivas: [['Corpachón', 'Robustez']], habilidades: ['Golpearse el pecho', 'Avalancha'],
+    trofeo: {nombre: 'Garra helada de yeti'},
+    estrategia: 'Warrior. Se golpea el pecho para avisar a quién va a aplastar, y cuando lo rodean hace caer la nieve y deja a todos en el piso sobre el hielo. Su punto débil: es lento, y la magia.'});
 
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;

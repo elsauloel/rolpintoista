@@ -935,3 +935,8 @@ body.con-ruta .toast{bottom:auto;top:74px}
 /* ✨ 🧍 Levantarse (dueño, 2026-12-15: «que al seleccionar el token ese botón destaque con algún brillo»): late en dorado mientras está Sentado. */
 .hud-circulo.hud-brilla{border-color:#FFD54A !important;background:#3a2f0c !important;animation:hudBrilla 1.1s ease-in-out infinite;z-index:3}
 @keyframes hudBrilla{0%,100%{box-shadow:0 0 4px 1px rgba(255,213,74,.55)}50%{box-shadow:0 0 16px 6px rgba(255,213,74,.95)}}
+/* 🧍 «SENTADO» sobre la línea del Levantarse (dueño, 2026-12-15): como los carteles flotantes (DÉBIL, RESISTENTE…, js/89), en rojo. */
+#hud .hud-sentado-cartel{position:absolute;transform:translate(-50%,-50%);pointer-events:none;z-index:2;white-space:nowrap;
+  font:800 12px/1 "Space Grotesk",system-ui,sans-serif;letter-spacing:.03em;color:#fff;background:#D64545;border:1.5px solid rgba(15,12,14,.9);
+  border-radius:4px;padding:4px 6px;box-shadow:0 2px 8px rgba(0,0,0,.5);animation:hudSentadoLate 1.1s ease-in-out infinite}
+@keyframes hudSentadoLate{0%,100%{opacity:.85}50%{opacity:1}}

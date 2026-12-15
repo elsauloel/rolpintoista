@@ -1424,6 +1424,15 @@ function hudAcomodarAnillo(radioToken){
     }
   });
   if(lineas.innerHTML !== trazos) lineas.innerHTML = trazos;
+  // 🧍 «SENTADO» sobre la línea del Levantarse (dueño, 2026-12-15: «sobre esa línea aparezca la palabra sentado en rojo, con la misma tipografía de
+  // los carteles flotantes»), a mitad de camino entre el token y el botón.
+  const bLev = botones.find(b => b.dataset && b.dataset.hudBoton === 'levantarse');
+  let cartel = hud.querySelector('.hud-sentado-cartel');
+  if(bLev){
+    if(!cartel){ cartel = document.createElement('div'); cartel.className = 'hud-sentado-cartel'; cartel.textContent = 'SENTADO'; hud.appendChild(cartel); }
+    const i = botones.indexOf(bLev), ang = (-90 - ARCO / 2 + paso * i) * Math.PI / 180, rm = (radioToken + 2 + r - 20) / 2;
+    cartel.style.left = Math.round(Math.cos(ang) * rm) + 'px'; cartel.style.top = Math.round(Math.sin(ang) * rm) + 'px';
+  }else if(cartel) cartel.remove();
   const globos = hud.querySelector('.hud-globos');
   if(globos) hudAcomodarGlobo(globos, r);
 }

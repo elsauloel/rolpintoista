@@ -763,6 +763,7 @@ const CreepCalculo = (() => {
       estandarteCon: sc.estandarte ? String(sc.estandarte.con || '').slice(0, 60) : '',   // 🤐 un Tótem de silencio (2026-10-25): silencia a los rivales del aura
       // ☄ La sombra de el Meteoro que está por caer (2026-10-24, vtt-hexgrid/js/74): dónde y de qué tamaño (radio 0 = ninguna).
       meteoroCol: sc.meteoro ? Math.round(num(sc.meteoro.col)) : 0, meteoroFila: sc.meteoro ? Math.round(num(sc.meteoro.fila)) : 0, meteoroRadio: sc.meteoro ? Math.max(0, Math.round(num(sc.meteoro.radio))) : 0,
+      meteoroRayo: sc.meteoro && sc.meteoro.rayo ? 1 : 0,   // ⚡ Llamar al rayo (2026-12-15): un nubarrón en vez de la sombra
     };
   }
   // Alcance de su arma, en casilleros: un arma de rango usa su Rango; una de cuerpo a cuerpo, 1 + lo que le sume a Rango.

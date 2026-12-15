@@ -1771,7 +1771,7 @@ function dueloDodgeEmpieza(d){
   Duelo.abrir(d.id);
   Duelo.minimizar();
   seleccionar(d.defensor.tokenId);
-  dodgeBanner = {id: d.id, tokenId: d.defensor.tokenId, nombre: d.defensor.nombre, grupoId: d.grupo && d.grupo.id, atacanteId: (d.atacante && d.atacante.tokenId) || '', ...(d.hab && d.hab.soloDodge ? {tormenta: (d.hab.dano && d.hab.dano.formula) || '?'} : {}), ...(d.hab && d.hab.meteoro ? {meteoro: `${(d.hab.dano && d.hab.dano.formula) || '?'} físico${d.hab.dano && d.hab.dano.extra ? ` + ${d.hab.dano.extra.formula} de ${d.hab.dano.extra.tipo}` : ''}`} : {})};   // (la Tormenta arcana: sin tirada · ☄ el Meteoro)
+  dodgeBanner = {id: d.id, tokenId: d.defensor.tokenId, nombre: d.defensor.nombre, grupoId: d.grupo && d.grupo.id, atacanteId: (d.atacante && d.atacante.tokenId) || '', ...(d.hab && d.hab.soloDodge ? {tormenta: (d.hab.dano && d.hab.dano.formula) || '?'} : {}), ...(d.hab && d.hab.meteoro ? {...(d.hab.rayo ? {rayo: true} : {}), meteoro: `${(d.hab.dano && d.hab.dano.formula) || '?'} ${d.hab.rayo ? 'eléctrico' : 'físico'}${d.hab.dano && d.hab.dano.extra ? ` + ${d.hab.dano.extra.formula} de ${d.hab.dano.extra.tipo}` : ''}`} : {})};   // (la Tormenta arcana: sin tirada · ☄ el Meteoro)
   renderDodgeBanner();
 }
 // 🌩 «Sí, esquiva» (comun/duelo.js, el cuadro ya se apartó): el token seleccionado y el cartel para arrastrarlo.
@@ -1858,7 +1858,7 @@ function renderDodgeBanner(){
     if(el) el.style.zIndex = '99500';
     return;
   }
-  AvisoCombate.cartel('dodge', {icono: dodgeBanner.meteoro ? '☄' : dodgeBanner.tormenta ? '🌩' : '🏃', titulo: dodgeBanner.meteoro ? `Le cae el meteoro a ${dodgeBanner.nombre} (${dodgeBanner.meteoro})` : dodgeBanner.tormenta ? `Le cae la tormenta a ${dodgeBanner.nombre} (${dodgeBanner.tormenta})` : `${dodgeBanner.nombre} ganó la Evasión`, posicion: 'abajo',
+  AvisoCombate.cartel('dodge', {icono: dodgeBanner.rayo ? '⚡' : dodgeBanner.meteoro ? '☄' : dodgeBanner.tormenta ? '🌩' : '🏃', titulo: dodgeBanner.rayo ? `Le cae el rayo a ${dodgeBanner.nombre} (${dodgeBanner.meteoro})` : dodgeBanner.meteoro ? `Le cae el meteoro a ${dodgeBanner.nombre} (${dodgeBanner.meteoro})` : dodgeBanner.tormenta ? `Le cae la tormenta a ${dodgeBanner.nombre} (${dodgeBanner.tormenta})` : `${dodgeBanner.nombre} ganó la Evasión`, posicion: 'abajo',
     texto: 'Arrastrá el token hasta 2 casilleros para intentar salir del área: al soltarlo se revisa solo si salió.',
     botones: [{texto: '🔎 Ver el duelo', sec: true, alClic: () => Duelo.abrir(dodgeBanner.id)}, {texto: '✋ No me quiero mover', alClic: () => dodgeDeclinar()}]});
 }

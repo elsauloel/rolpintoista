@@ -1198,6 +1198,7 @@ const Duelo = (() => {
       ...(h.zonaId && Number.isFinite(Number(h.mant)) && Number(h.mant) > 0 ? {mant: Math.round(Number(h.mant))} : {}),   // 💨 (P295, 2026-11-25) la tanda del Mantenimiento N (los Pedos): una tirada nueva de quien la creó, para todos
       ...(h.dadosEstilo && /^[a-z_]{1,20}$/.test(String(h.dadosEstilo)) ? {dadosEstilo: String(h.dadosEstilo)} : {}),   // 🔥 los dados 3D de esta tirada con un estilo fijo (el fuego del Meteoro: 'fire', 2026-11-18)
       ...(h.meteoro ? {meteoro: true} : {}),   // ☄ el Meteoro (2026-10-24): cae del cielo, solo se esquiva con el dodge roll
+      ...(h.meteoro && h.rayo ? {rayo: true} : {}),   // ⚡ Llamar al rayo (2026-12-15): el Meteoro, pero un rayo
       // 🌩 La ronda de a uno (2026-11-13, dueño; vtt-hexgrid/js/118): `soloTirada` = una tirada de quien la usa que no es daño (los proyectiles de la
       // Tormenta: «🎲 Tirar los proyectiles · 1d20»; queda en `dano.crudo` y el duelo termina ahí, sin aplicar nada); `esquiva` = el «¿Esquiva?» de un
       // objetivo (directo a la fase dodge, con Sí / No; sin daño: el daño viene después, de a uno).
@@ -1543,7 +1544,7 @@ const Duelo = (() => {
       if(m.estado !== 'esperando' || m.fase !== 'dodge') return;
       if(caido){ m.resultado = 'fallo'; m.fase = 'fin'; m.estado = 'resuelto'; m.contacto = {...(m.contacto || {}), caido: true}; anuncio = `💀 ${m.defensor.nombre} está caído: no esquiva y ${m.hab && m.hab.nombre ? m.hab.nombre : 'el área'} no lo alcanza`; }
       else if(logroSalir){ m.resultado = 'fallo'; m.fase = 'fin'; m.estado = 'resuelto'; anuncio = `🏃 ${m.defensor.nombre} logró salir del área de ${m.hab.nombre}: esquivó`; }
-      else{ m.resultado = 'pego'; entrarHab(m); anuncio = m.hab && m.hab.esquiva ? `${m.hab.meteoro ? '☄' : '🌩'} ${m.defensor.nombre} sigue adentro del área de ${m.hab.nombre}` : `🏃 ${m.defensor.nombre} no logró salir del área de ${m.hab.nombre}: efecto completo`; }
+      else{ m.resultado = 'pego'; entrarHab(m); anuncio = m.hab && m.hab.esquiva ? `${m.hab.rayo ? '⚡' : m.hab.meteoro ? '☄' : '🌩'} ${m.defensor.nombre} sigue adentro del área de ${m.hab.nombre}` : `🏃 ${m.defensor.nombre} no logró salir del área de ${m.hab.nombre}: efecto completo`; }
       tx.update(ref, cambiosDe(m));
     });
     anunciarMesa(anuncio, id);
@@ -3850,9 +3851,9 @@ const Duelo = (() => {
     let caja;
     if(d.contacto && d.contacto.caido) caja = `<div class="duelo-veredicto fallo${nuevo}"><div class="grande">💀 CAÍDO</div><div class="chico">${_esc(d.defensor.nombre)} está caído: no esquiva y ${_esc((d.hab && d.hab.nombre) || 'el área')} no lo alcanza</div></div>`;   // 😵 (2026-11-14)
     else if(d.hab && d.hab.esquiva) caja = d.resultado === 'fallo' ? `<div class="duelo-veredicto fallo${nuevo}"><div class="grande">🏃 SALIÓ DEL ÁREA</div><div class="chico">${_esc(d.defensor.nombre)} esquivó: ${_esc(d.hab.nombre)} no le llega</div></div>`
-      : `<div class="duelo-veredicto pego${nuevo}"><div class="grande">${d.hab.meteoro ? '☄' : '🌩'} SIGUE ADENTRO</div><div class="chico">${_esc(d.defensor.nombre)} queda en el área de ${_esc(d.hab.nombre)}</div></div>`;
+      : `<div class="duelo-veredicto pego${nuevo}"><div class="grande">${d.hab.rayo ? '⚡' : d.hab.meteoro ? '☄' : '🌩'} SIGUE ADENTRO</div><div class="chico">${_esc(d.defensor.nombre)} queda en el área de ${_esc(d.hab.nombre)}</div></div>`;
     else if(d.hab && d.hab.soloTirada && !d.dano) caja = '';
-    else if(d.hab && d.hab.soloTirada) caja = `<div class="duelo-veredicto pego${nuevo}"><div class="grande">${d.hab.dadosEstilo === 'fire' ? '🔥' : d.hab.meteoro ? '☄' : '🌩'} ${_fmt(d.dano.crudo)} ${_esc(String(d.hab.soloTirada.etq || '').toUpperCase())}</div><div class="chico">${_esc(d.hab.nombre)} de ${_esc(d.atacante.nombre)}</div></div>`;
+    else if(d.hab && d.hab.soloTirada) caja = `<div class="duelo-veredicto pego${nuevo}"><div class="grande">${d.hab.dadosEstilo === 'fire' ? '🔥' : d.hab.rayo ? '⚡' : d.hab.meteoro ? '☄' : '🌩'} ${_fmt(d.dano.crudo)} ${_esc(String(d.hab.soloTirada.etq || '').toUpperCase())}</div><div class="chico">${_esc(d.hab.nombre)} de ${_esc(d.atacante.nombre)}</div></div>`;
     else if(d.hab && d.resultado === 'pego' && d.hab.sinOposicion) caja = `<div class="duelo-veredicto pego${nuevo}"><div class="grande">✨ ${_esc(d.hab.nombre.toUpperCase())}</div><div class="chico">${_esc(d.atacante.nombre)} → ${_esc(d.defensor.nombre)} · ${d.hab.dano ? 'no se puede esquivar: el daño entra (si tiene resistencia, ya está restada)' : 'sin tirada de por medio: se aplica'}</div>${efectoLibre}</div>`;   // (cola 2026-11-23: decía «no hay nada que resistir» aunque la cuenta restaba la resistencia al fuego)
     else if(d.hab && d.resultado === 'pego' && d.contacto && d.contacto.resistioEstado) caja = `<div class="duelo-veredicto pego${nuevo}"><div class="grande">⚡ EL DAÑO ENTRA</div><div class="chico">${_esc(d.defensor.nombre)} resistió los estados de ${_esc(d.hab.nombre)} (${_esc(etqContra(d))}), pero no se esquiva: el daño pasa igual</div>${mot}${efectoLibre}</div>`;
     else if(d.hab && d.resultado === 'pego') caja = `<div class="duelo-veredicto pego${nuevo}"><div class="grande">✨ ¡FUNCIONÓ!</div><div class="chico">${_esc(d.hab.nombre)} de ${_esc(d.atacante.nombre)} venció la ${_esc(etqContra(d))} de ${_esc(d.defensor.nombre)}</div>${mot}${efectoLibre}</div>`;
@@ -4296,11 +4297,11 @@ const Duelo = (() => {
     // 🌩 «¿Esquiva?» de a uno (2026-11-13, dueño: «la ronda de "¿esquiva?" sí/no, uno por uno a los afectados»; vtt-hexgrid/js/118). Sí = el dodge
     // roll de siempre (se arrastra el token, paga sus No2; al soltarlo se revisa si salió); No = se queda adentro.
     if(d.hab && d.hab.esquiva){
-      const que = d.hab.meteoro ? '☄ ¡CAE EL METEORO!' : d.hab.tormenta ? '🌩 ¡SE VIENE LA TORMENTA!' : `🏃 ${_esc(String(d.hab.nombre || '').toUpperCase())}`;
+      const que = d.hab.rayo ? '⚡ ¡CAE EL RAYO!' : d.hab.meteoro ? '☄ ¡CAE EL METEORO!' : d.hab.tormenta ? '🌩 ¡SE VIENE LA TORMENTA!' : `🏃 ${_esc(String(d.hab.nombre || '').toUpperCase())}`;
       const suyo = esMio(d.defensor);
       return `<div class="duelo-veredicto pego${nuevo ? ' nuevo' : ''}">
         <div class="grande">${que}</div>
-        <div class="chico">${suyo ? '¿Esquivás?' : `¿${_esc(d.defensor.nombre)} esquiva?`} Esquivar es el <b>dodge roll</b>: hasta 2 casilleros, arrastrando el token (paga sus No2). Si sale del área, no le cae nada; si sigue adentro, ${d.hab.meteoro ? 'le cae el meteoro' : 'puede tocarle algún proyectil'}.</div>
+        <div class="chico">${suyo ? '¿Esquivás?' : `¿${_esc(d.defensor.nombre)} esquiva?`} Esquivar es el <b>dodge roll</b>: hasta 2 casilleros, arrastrando el token (paga sus No2). Si sale del área, no le cae nada; si sigue adentro, ${d.hab.rayo ? 'le cae el rayo' : d.hab.meteoro ? 'le cae el meteoro' : 'puede tocarle algún proyectil'}.</div>
         ${puedeAMano ? `<div class="duelo-pie" style="justify-content:center;margin-top:10px"><button type="button" data-dodge-si>🏃 Sí, esquiva${suyo ? '' : ` (por ${_esc(d.defensor.nombre)})`}</button><button type="button" class="sec" data-dodge-manual="0">✋ No, se queda</button></div>
           ${soyGM() && !suyo ? '<div class="duelo-pie" style="justify-content:center;margin-top:4px"><button type="button" class="sec" data-dodge-manual="1">✔ A mano: ya salió</button></div>' : ''}`
           : `<div class="espera duelo-nota" style="text-align:center">esperando que ${_esc(d.defensor.nombre)} decida…</div>`}
@@ -4309,8 +4310,9 @@ const Duelo = (() => {
     const tormenta = d.hab && d.hab.soloDodge;   // Tormenta arcana: no hubo tirada, el dodge roll es la única salida
     const meteoro = tormenta && d.hab.meteoro;   // ☄ el Meteoro
     return `<div class="duelo-veredicto pego${nuevo ? ' nuevo' : ''}">
-      <div class="grande">${meteoro ? '☄ ¡CAE EL METEORO!' : tormenta ? '🌩 ¡CAE LA TORMENTA!' : '🏃 ¡GANÓ LA EVASIÓN!'}</div>
-      ${meteoro && d.hab.dano ? `<div class="chico">Si ${_esc(d.defensor.nombre)} sigue adentro le tocan <b>${_esc(d.hab.dano.formula)}</b> de daño físico (lo frena la Defensa)${d.hab.dano.extra ? ` y <b>${_esc(d.hab.dano.extra.formula)}</b> de ${_esc(d.hab.dano.extra.tipo)} (directo, menos su resistencia)` : ''}.</div>`
+      <div class="grande">${meteoro && d.hab.rayo ? '⚡ ¡CAE EL RAYO!' : meteoro ? '☄ ¡CAE EL METEORO!' : tormenta ? '🌩 ¡CAE LA TORMENTA!' : '🏃 ¡GANÓ LA EVASIÓN!'}</div>
+      ${meteoro && d.hab.rayo && d.hab.dano ? `<div class="chico">Si ${_esc(d.defensor.nombre)} sigue adentro le tocan <b>${_esc(d.hab.dano.formula)}</b> de daño eléctrico (lo frenan la Defensa especial y su resistencia eléctrica) y puede quedar paralizado.</div>`
+        : meteoro && d.hab.dano ? `<div class="chico">Si ${_esc(d.defensor.nombre)} sigue adentro le tocan <b>${_esc(d.hab.dano.formula)}</b> de daño físico (lo frena la Defensa)${d.hab.dano.extra ? ` y <b>${_esc(d.hab.dano.extra.formula)}</b> de ${_esc(d.hab.dano.extra.tipo)} (directo, menos su resistencia)` : ''}.</div>`
         : tormenta && d.hab.dano ? `<div class="chico">A ${_esc(d.defensor.nombre)} le tocan <b>${_esc(d.hab.dano.formula)}</b> de daño arcano, directo a la vida, si sigue adentro.</div>` : ''}
       <div class="chico">${_esc(d.defensor.nombre)} tiene derecho a un <b>dodge roll</b>: hasta 2 casilleros, arrastrando el token en el mapa (ya cuesta No2 solo, con Rengo/Inmovilizado de siempre). Si logra salir del área, no recibe nada; si sigue adentro por cualquier motivo, recibe el efecto completo — no hay término medio.</div>
       ${puedeMapa ? '<div class="duelo-contra" style="text-align:center;margin-top:10px"><button type="button" data-dodge-resolver>▶ Ya se movió (o decidió no hacerlo): revisar</button></div>' : ''}
@@ -5258,7 +5260,7 @@ const Duelo = (() => {
     mostrar.forEach((d, id) => {
       const ult = pasosRevelados(d).filter(p => p.clave !== 'fin').pop();   // en qué va (lo ya revelado en esta pantalla)
       const txt = d.estado === 'resuelto'
-        ? (d.hab && d.hab.soloTirada && d.dano ? `${d.hab.meteoro ? '☄' : '🌩'} ${d.hab.nombre}: ${_fmt(d.dano.crudo)} ${String(d.hab.soloTirada.etq || '').toLowerCase()} · ver`
+        ? (d.hab && d.hab.soloTirada && d.dano ? `${d.hab.rayo ? '⚡' : d.hab.meteoro ? '☄' : '🌩'} ${d.hab.nombre}: ${_fmt(d.dano.crudo)} ${String(d.hab.soloTirada.etq || '').toLowerCase()} · ver`
           : d.contacto && d.contacto.caido ? `💀 ${d.defensor.nombre}: caído, el área no lo alcanza · ver`
           : d.hab && d.hab.esquiva ? `${d.resultado === 'fallo' ? '🏃' : '🌩'} ${d.defensor.nombre}: ${d.resultado === 'fallo' ? 'salió del área' : 'sigue adentro'} · ver`
           : d.hab && d.hab.sinOposicion && d.resultado === 'pego' ? `✨ ${d.atacante.nombre} le dio ${d.hab.nombre} a ${d.defensor.nombre} · ver`   // un buff o una cura (2026-10-25: decía «Pegó»)

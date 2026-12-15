@@ -313,7 +313,7 @@ function explosionEmpezar(ex){
     if(cs.length){
       const cx = cs.reduce((a, p) => a + p.x, 0) / cs.length, cy = cs.reduce((a, p) => a + p.y, 0) / cs.length;
       const r = Math.max(HEX, ...cs.map(p => Math.hypot(p.x - cx, p.y - cy) + HEX));
-      efectosExplosion.push({cs, cx, cy, r, desde: Date.now(), luz: ex.tono === 'luz', chispas: Array.from({length: 26}, () => ({ang: Math.random() * 2 * Math.PI, vel: 0.5 + Math.random() * 0.8}))});
+      efectosExplosion.push({cs, cx, cy, r, desde: Date.now(), luz: ex.tono === 'luz', rayo: ex.tono === 'rayo', chispas: Array.from({length: 26}, () => ({ang: Math.random() * 2 * Math.PI, vel: 0.5 + Math.random() * 0.8}))});
       pedirDibujo();
     }
     explosionCongelar(EXPLOSION_MS);
@@ -338,7 +338,8 @@ function dibujarEfectosExplosion(){
     ctx.save();
     // Las casillas: un fogonazo blanco-amarillo que pasa a naranja y se apaga.
     // ☀ El destello (fx.luz, 2026-10-26): blanco que pasa a dorado claro y se apaga, sin el naranja del fuego.
-    const col = fx.luz ? (t < 0.2 ? `rgba(255,255,245,${0.95 * apagar})` : `rgba(255,238,160,${(0.75 - 0.4 * t) * apagar})`)
+    // ⚡ El rayo (fx.rayo, 2026-12-15, Llamar al rayo): blanco azulado que pasa a celeste y se apaga; y los rayos que bajan (js/118 lluviaRayo).
+    const col = fx.rayo ? (t < 0.18 ? `rgba(240,248,255,${0.95 * apagar})` : `rgba(120,170,255,${(0.7 - 0.4 * t) * apagar})`) : fx.luz ? (t < 0.2 ? `rgba(255,255,245,${0.95 * apagar})` : `rgba(255,238,160,${(0.75 - 0.4 * t) * apagar})`)
       : t < 0.15 ? `rgba(255,248,210,${0.85 * apagar})` : t < 0.45 ? `rgba(255,170,40,${0.7 * apagar})` : `rgba(200,60,20,${0.55 * apagar})`;
     fx.cs.forEach(p => { ctx.beginPath(); trazarHex(p.x, p.y); ctx.fillStyle = col; ctx.fill(); });
     // La onda: dos anillos que se agrandan desde el centro.
@@ -346,13 +347,18 @@ function dibujarEfectosExplosion(){
       const u = Math.max(0, Math.min(1, (t - retraso) / 0.55));
       if(u <= 0 || u >= 1) return;
       ctx.beginPath(); ctx.arc(fx.cx, fx.cy, fx.r * (0.2 + 1.1 * u), 0, 2 * Math.PI);
-      ctx.strokeStyle = fx.luz ? `rgba(255,250,${Math.round(220 - 60 * u)},${(1 - u) * apagar})` : `rgba(255,${Math.round(220 - 120 * u)},60,${(1 - u) * apagar})`; ctx.lineWidth = ancho / vista.zoom; ctx.stroke();
+      ctx.strokeStyle = fx.rayo ? `rgba(${Math.round(200 - 80 * u)},220,255,${(1 - u) * apagar})` : fx.luz ? `rgba(255,250,${Math.round(220 - 60 * u)},${(1 - u) * apagar})` : `rgba(255,${Math.round(220 - 120 * u)},60,${(1 - u) * apagar})`; ctx.lineWidth = ancho / vista.zoom; ctx.stroke();
     });
     // Las chispas: salen disparadas y se apagan.
     fx.chispas.forEach(c => {
       const d = fx.r * c.vel * Math.min(1, t * 1.6), x = fx.cx + Math.cos(c.ang) * d, y = fx.cy + Math.sin(c.ang) * d;
-      ctx.beginPath(); ctx.arc(x, y, (3 + 3 * (1 - t)) / vista.zoom, 0, 2 * Math.PI); ctx.fillStyle = fx.luz ? `rgba(255,252,${Math.round(230 - 80 * t)},${apagar})` : `rgba(255,${Math.round(200 - 100 * t)},70,${apagar})`; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, (3 + 3 * (1 - t)) / vista.zoom, 0, 2 * Math.PI); ctx.fillStyle = fx.rayo ? `rgba(200,225,255,${apagar})` : fx.luz ? `rgba(255,252,${Math.round(230 - 80 * t)},${apagar})` : `rgba(255,${Math.round(200 - 100 * t)},70,${apagar})`; ctx.fill();
     });
+    if(fx.rayo && t < 0.55 && typeof lluviaRayo === 'function'){   // los rayos: uno al centro y otros en las casillas de afuera, titilando
+      const a = (1 - t / 0.55) * (0.6 + 0.4 * Math.sin(edad / 35));
+      lluviaRayo(fx.cx, fx.cy, HEX * 8, 4242, a, vista.zoom);
+      fx.cs.forEach((p, k) => { if(k % 2 === 0 && Math.hypot(p.x - fx.cx, p.y - fx.cy) > 1) lluviaRayo(p.x, p.y, HEX * 7, 900 + k * 53 + Math.floor(edad / 120), a * 0.7, vista.zoom); });
+    }
     ctx.restore();
     activo = true;
   }

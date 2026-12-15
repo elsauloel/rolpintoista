@@ -1334,6 +1334,19 @@
     trofeo: {nombre: 'Cola de zorro blanco'},
     estrategia: 'Mago de control. Encierra en hielo al que viene, congela el piso con su aliento y les tira el cono a los que se juntan. Su punto débil: el fuego y la poca Defensa.'});
 
+  // 🌩 Arpía de tormenta (dueño, 2026-12-15: «de habilidades me gusta aletazo de vendaval y centella de tormenta… De pasiva, potencia especial»; «sí, va así,
+  // programala con Llamar al rayo»): el mago del rayo de las Montañas (vara M3 Mago del rayo). Su arma natural es la Varita de chispa eléctrica adaptada,
+  // con 1d4 (salta, 20 % de Parálisis en cada uno); el plumaje, el escudo, el chaleco y el anillo del mago (Def +3, Def.Esp +1, Res. eléctrica +2).
+  // La Centella de tormenta es la Centella (50 % de Parálisis solo al primero); el Aletazo de vendaval y Llamar al rayo, nuevas en el pool.
+  bestia({linea: 'B-MON-M3', zona: 'montañas', nombre: 'Arpía de tormenta', rol: 'mago', rolTxt: 'mágico', nivel: 1, atrib: [8, 2, 5, 6, 12],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Chispa de tormenta', especialDe: 'Varita de chispa eléctrica', peso: 1, especialAjuste: e => { e.dano = '1d4'; },
+      detalle: 'La Varita de chispa eléctrica, natural: 1d4 eléctrico directo que salta al más cercano (la mitad cada vez), 20 % de Parálisis a cada uno. Con SP.'},
+    armadura: {nombre: 'Plumaje de tormenta', mods: [{stat: 'def', val: 3}, {stat: 'armadmg', val: 1}, {stat: 'resrayo', val: 2}],
+      detalle: 'Defensa +3 · Defensa especial +1 · Res. eléctrica +2.'},
+    pasivas: ['Vuela', 'Potencia especial'], habilidades: [['Centella de tormenta', 'Centella'], 'Aletazo de vendaval', 'Llamar al rayo'],
+    trofeo: {nombre: 'Pluma de tormenta'},
+    estrategia: 'Mago. Se queda volando lejos: llama al rayo donde se juntan, abre con la Centella que salta de uno a otro y, al que se le acerca, se lo saca de encima con el Aletazo. Su punto débil: poca vida y, por volar, los disparos le entran más fácil.'});
+
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;
 })();

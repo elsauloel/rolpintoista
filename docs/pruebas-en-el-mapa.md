@@ -4264,3 +4264,10 @@ Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en
   los SP los paga el jugador (línea «paga N SP»); Finalizar control (vuelve al GM).
 - Falta ver en una sesión real: una habilidad de área del creep controlado (la resuelve la pantalla del GM), qué pasa si el GM cierra el mapa
   en medio, y contra un personaje (queda a mano).
+
+## ❄ Estela helada (2026-12-15)
+- Probado con clics en «Prueba · General» (GM y J1): el creep con la pasiva camina y deja el hielo (⏳ 1); un segundo movimiento suma las casillas a
+  la misma estela; J1 la cruza, tira y queda Sentado; el creep es inmune; al irse el hielo queda el charco (⏳ 3) y se derrite en orden.
+- Falta ver en una sesión real: que se derrita sola al empezar el turno del creep (el reloj de las zonas), que el charco se evapore a los 3 turnos,
+  y cómo se ve la estela apareciendo detrás del token en la pantalla de un jugador.
+

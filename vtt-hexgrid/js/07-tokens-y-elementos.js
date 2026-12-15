@@ -1470,6 +1470,7 @@ async function moverToken(id, col, fila, celdas, levita, vista, freno){   // `fr
     const datosMov = {...(ruta.length > 2 ? {col, fila, ruta, ...conRot} : {col, fila, ...conRot}), ...(conTunel ? {tunel: conTunel} : {})};
     if(ruta.length > 2 && typeof caminataFrenoDato === 'function'){ const fd = caminataFrenoDato(t, freno); if(fd) datosMov.freno = fd; }   // 💢 el amago, para las otras pantallas (js/157)
     await (typeof caminataGuardar === 'function' ? caminataGuardar(doc, datosMov) : doc.update(datosMov));
+    if(typeof estelaHeladaTrasMover === 'function') estelaHeladaTrasMover(id, celdas, num(levita));   // ❄ la Estela helada: el hielo que deja al caminar (js/171)
     sigiloPublicarAvisos(id);
     percepcionPublicarAvisos(id);
     abrirGiroLibre(id, celdas);

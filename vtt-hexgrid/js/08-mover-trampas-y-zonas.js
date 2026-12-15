@@ -344,6 +344,7 @@ function aceiteResbalaEstado(nombre, est){
 }
 function zonaAplicaA(el, t){
   if(!t.fichaId) return false;
+  if(typeof estelaHeladaInmune === 'function' && estelaHeladaInmune(el, t)) return false;   // ❄ con Estela helada nunca se resbala en el hielo (js/171)
   if(t.fichaId === el.zonaCasteadorRef && t.tipo === el.zonaCasteadorTipo) { try{ return !!(JSON.parse(el.zonaEstado || '{}') || {}).autor; }catch(e){ return false; } }   // no afecta a quien la creó (salvo el Muro de fuego: «que también se queme el que lo puso», dueño 2026-12-01)
   if(typeof esInerte === 'function' && esInerte(t)) return false;   // 🪵 ni a un tótem o un estandarte: no son rivales que se resistan (2026-11-27, dueño, P372)
   if(tokenFueraDeCombate(t)) return false;   // 💀 ni a un caído: es un cuerpo, ninguna zona ni nube le hace nada (P225; ☠ P387 5, dueño, 2026-11-28: el criterio único, js/98)

@@ -3506,3 +3506,12 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   el HUD con solo 🧠 js/10, la Botonera js/11/13) y la Botonera reducida (`CreepBotonera.html(sc, {control})`: Atacar y las habilidades, sin las que
   cuestan vida, y «🧠 Finalizar control»); el duelo que abre lleva `atacante.control` (sus tiradas, de él; las defensas del creep, del GM). Sin No2,
   avisa y ofrece terminar. Contra un personaje: a mano. Limitación: las áreas del creep controlado las resuelve la pantalla del GM.
+
+- **❄ La Estela helada** (2026-12-15, dueño; `js/171-estela-helada.js`): pasiva de creep (estado «Estela helada», `estelaHelada` en el preset). Al
+  caminar (`moverToken` js/07 → `estelaHeladaTrasMover`, la pantalla del GM, solo en combate con el creep en el orden, no volando) deja una zona de
+  hielo (`superficie: 'hielo'`, `tiraPaso`, `estela: true`, Agilidad contra su Ef.Esp, `turnos: 1`): un movimiento más la reemplaza por una con todas
+  las casillas en el orden en que las pisó (las reglas no dejan cambiar `celdas`). Se dibuja casilla por casilla (`estelaHieloDibujar`). Al vencer
+  (empieza su turno) `superficieAlIrse` (js/50) deja el charco con `enOrden`, que se derrite de lo más lejano a lo más cercano (`estelaDerriteDibujar`).
+  Quien la tiene nunca resbala en el hielo (`estelaHeladaInmune` en `zonaAplicaA`, js/08). **Todo charco que deja el hielo dura `CHARCO_TURNOS` = 3**
+  (antes no vencía); el que rehace el fuego conserva su reloj y uno recién hecho no se junta con otro por 12 s (que termine de derretirse).
+

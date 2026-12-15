@@ -1241,7 +1241,7 @@
       detalle: 'Tipo 8 · 1 dado · Derribar 50 % (4–6 en d6)'},
     armadura: {nombre: 'Pelaje de las cumbres', mods: [{stat: 'def', val: 4}, {stat: 'tipo1', val: 1}, {stat: 'reshielo', val: 1}],
       detalle: 'Defensa +4 · Res. crítico Tipo 4 +1 · Res. hielo +1.'},
-    pasivas: [['Corpachón', 'Robustez']], habilidades: ['Golpearse el pecho', 'Avalancha'],
+    pasivas: [['Corpachón', 'Robustez'], 'Estela helada'], habilidades: ['Golpearse el pecho', 'Avalancha'],
     trofeo: {nombre: 'Garra helada de yeti'},
     estrategia: 'Warrior. Se golpea el pecho para avisar a quién va a aplastar, y cuando lo rodean hace caer la nieve y deja a todos en el piso sobre el hielo. Su punto débil: es lento, y la magia.'});
 
@@ -1330,7 +1330,7 @@
       detalle: 'Defensa +2 · Defensa especial +1 · Res. especial +1 · Res. hielo +2.'},
     estados: [{nombre: 'Débil al fuego', polaridad: 'otro', permanente: true, turnos: 0, activo: true, stacks: 1, natural: true, debilElem: 'fuego',
       detalle: 'Es de la nieve: el fuego le hace el doble de daño. ⚙ Automatizado.'}],
-    pasivas: ['Potencia especial'], habilidades: ['Aliento helado', 'Prisión de hielo'],
+    pasivas: ['Potencia especial', 'Estela helada'], habilidades: ['Aliento helado', 'Prisión de hielo'],
     trofeo: {nombre: 'Cola de zorro blanco'},
     estrategia: 'Mago de control. Encierra en hielo al que viene, congela el piso con su aliento y les tira el cono a los que se juntan. Su punto débil: el fuego y la poca Defensa.'});
 

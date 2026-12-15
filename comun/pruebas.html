@@ -60,7 +60,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-duelo.js?v=flash1211b"></script>
 <script src="ficha-calculo.js?v=tejon1215"></script>
 <script src="ficha-combate.js?v=20261213sh1"></script>
-<script src="estados-presets.js?v=puas1215"></script>
+<script src="estados-presets.js?v=estela1215"></script>
 <script src="estados-aplicar.js?v=20261213sp3"></script>
 <script src="estado-corto.js?v=20261201h"></script>
 <script src="recibidos.js?v=20261209seq"></script>
@@ -131,14 +131,14 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="aviso-propuestas.js"></script>
 <script src="creep-editor.js?v=golpe1215"></script>
 <script src="ficha-lite.js?v=20261214hab1"></script>
-<script src="pasivas.js?v=puas1215"></script>
+<script src="pasivas.js?v=estela1215"></script>
 <script src="skills-clase.js?v=golpe1215"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=excj1215"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=cabra1215"></script>
 <script src="skills-creep-base.js?v=zorro1215"></script>
-<script src="creeps-esenciales.js?v=zorro1215"></script>
+<script src="creeps-esenciales.js?v=estela1215"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
 <script src="editar-item.js"></script>
@@ -7924,7 +7924,7 @@ prueba('personaje nuevo: pool custom (2 de Job), una habilidad propia armada en 
   v.ir('Equipo'); const dde300 = v.q('#ap-dde').value; v.escribir('#ap-dde', '450');
   v.ir('Resumen'); v.clic('[data-pap="crear"]'); await new Promise(r => setTimeout(r, 0));
   igual([pedida, trasCrear, armada, conPool, chips.length, recursos, datos && datos.habilidades.map(h => h.nombre + ' ' + h.jobCosto), FiltroPasivas.sugeridas({mods: [{stat: 'resmg', val: 1}]}), FiltroPasivas.sugeridas({regenHp: 2}), dde300, datos && datos.meta.dde],
-    [null, 'Job: 2 de 3 (habilidades + pasivas)', true, 'Job: 4 de 3 (habilidades + pasivas) · 1 de más', 25, ['Reserva de poder', 'Recuperación mental', 'Impulso', 'Drenar esencia', 53], ['Mi grito 2', 'Rayo casero 2'], ['resistencias'], ['aguante'], '300', 450]);
+    [null, 'Job: 2 de 3 (habilidades + pasivas)', true, 'Job: 4 de 3 (habilidades + pasivas) · 1 de más', 25, ['Reserva de poder', 'Recuperación mental', 'Impulso', 'Drenar esencia', 54], ['Mi grito 2', 'Rayo casero 2'], ['resistencias'], ['aguante'], '300', 450]);
 });
 prueba('personaje nuevo (P315): las pasivas abren con el rol de la clase elegida marcado; se saca con un clic, cambiar la clase cambia el rol y «Limpiar» vacía el buscador', () => {
   const asis = AsistentePersonaje.abrir({
@@ -7945,7 +7945,7 @@ prueba('personaje nuevo (P315): las pasivas abren con el rol de la clase elegida
   v.escribir('#ap-busca-pasiva', 'zzz'); v.clic('[data-fp-limpiar]');
   const limpio = [marcados(), v.q('#ap-busca-pasiva').value, v.q('[data-fp-cualquiera]').textContent.trim().slice(0, 1)];
   asis.cerrar();   // (sin el cartel de «¿Cancelar?»: no se cruza con las otras pruebas)
-  igual([sinClase, conTanque, /^\d+ coinciden \(van primero\) · abajo siguen las demás: 53 en total · ✕ Limpiar filtros$/.test(pieT), vuelve, sacado, conMago, limpio],
+  igual([sinClase, conTanque, /^\d+ coinciden \(van primero\) · abajo siguen las demás: 54 en total · ✕ Limpiar filtros$/.test(pieT), vuelve, sacado, conMago, limpio],
     [[], ['tanque'], true, ['tanque', 'aguante'], ['aguante'], ['mago', 'aguante'], [[], '', '☑']]);
 });
 /* ---------- 🏷 Etiquetas y filtros de las pasivas (2026-11-24, dueño; docs/etiquetas-pasivas.md) ---------- */
@@ -7956,12 +7956,12 @@ prueba('pasivas: las 47 de fábrica con Rol y Función (sin «stat» ni las pala
   const conViejas = PASIVAS_BASE.filter(p => p.etiquetas.some(t => viejas.includes(t))).map(p => p.nombre);
   const raras = PASIVAS_BASE.flatMap(p => p.etiquetas).filter(t => !F.TODAS.has(t));
   igual([PASIVAS_BASE.length, sinRol, sinFuncion, conViejas, [...new Set(raras)].sort(), F.TODAS.has('racial'), typeof categoriaDePasiva],
-    [53, [], [], [], ['racial'], false, 'undefined']);   // (53: + Púas, 2026-12-15)   // (52: + Ensañamiento, 2026-12-15)   // (51: + Cuerpo de piedra, 2026-12-15)   // (49: + Esporas que asfixian, 2026-12-10)   // (46: Largo alcance arcano se retiró, 2026-11-30; 47: + Zumbido, 2026-12-09; 48: + Esporas de confusión; criatura es filtro desde el 2026-12-09)
+    [54, [], [], [], ['racial'], false, 'undefined']);   // (54: + Estela helada, 2026-12-15)   // (53: + Púas, 2026-12-15)   // (52: + Ensañamiento, 2026-12-15)   // (51: + Cuerpo de piedra, 2026-12-15)   // (49: + Esporas que asfixian, 2026-12-10)   // (46: Largo alcance arcano se retiró, 2026-11-30; 47: + Zumbido, 2026-12-09; 48: + Esporas de confusión; criatura es filtro desde el 2026-12-09)
 });
 prueba('pasivas: 🐾 Criatura (2026-12-09, dueño): la cuarta familia, estricta — marcada, solo las de criaturas y bestias (Vuela, Zumbido); con otro filtro, se combinan', () => {
   const F = FiltroPasivas, de = (f, o) => PASIVAS_BASE.filter(p => F.pasa(p.etiquetas, f, o)).map(p => p.nombre).sort();
   igual([F.GRUPOS.map(g => g.nombre), de(['criatura']), de(['criatura', 'debuffer']), de(['criatura', 'movilidad']), F.rotulo('criatura')],
-    [['🎭 Rol', '🤺 Estilo', '🧩 Función', '🐾 Criatura'], ['Cuerpo de piedra', 'Esporas de confusión', 'Esporas que asfixian', 'Púas', 'Vuela', 'Zumbido'], ['Esporas de confusión', 'Esporas que asfixian', 'Vuela', 'Zumbido'], ['Vuela'], '🐾 Criaturas y bestias']);
+    [['🎭 Rol', '🤺 Estilo', '🧩 Función', '🐾 Criatura'], ['Cuerpo de piedra', 'Esporas de confusión', 'Esporas que asfixian', 'Estela helada', 'Púas', 'Vuela', 'Zumbido'], ['Esporas de confusión', 'Esporas que asfixian', 'Estela helada', 'Vuela', 'Zumbido'], ['Estela helada', 'Vuela'], '🐾 Criaturas y bestias']);
 });
 prueba('pasivas: filtrar — mismo grupo = cualquiera, grupos distintos = todos; «sumar las de Cualquiera»; sin estilo cuenta como cualquiera; sin etiquetar nunca se esconde', () => {
   const F = FiltroPasivas, n = (f, o) => PASIVAS_BASE.filter(p => F.pasa(p.etiquetas, f, o)).length;
@@ -7970,7 +7970,7 @@ prueba('pasivas: filtrar — mismo grupo = cualquiera, grupos distintos = todos;
     nombres(['sigilo']), F.pasa(['tanque', 'defensa'], ['distancia']), F.pasa(['tanque', 'cuerpo a cuerpo'], ['distancia']),
     F.pasa(['stat', 'ofensiva'], ['mago', 'mágico', 'curación']), F.pasa([], ['warrior']), F.pasa(['cualquiera', 'carga'], ['shooter']),
     F.pasa(['cualquiera', 'carga'], ['shooter'], {cualquiera: false}), F.pasa(['mago', 'ataque'], ['cualquiera'])],
-    [53, 26, 17, 22, 26, ['Paso ligero'], true, false, true, true, true, false, false]);
+    [54, 27, 17, 22, 27, ['Paso ligero'], true, false, true, true, true, false, false]);
 });
 prueba('pasivas: rótulos de una fila, etiquetas sugeridas al subir y el rol de un creep (de la biblioteca de la que salió; el Híbrido = warrior y tanque)', () => {
   const F = FiltroPasivas, base = [{poolId: 'esencial-m1-1-piromante', etiquetas: ['esencial', 'mágico', 'nivel 1']}, {poolId: 'b2', etiquetas: ['bosque', 'apoyo']}];
@@ -8684,9 +8684,9 @@ prueba('pasivas: «+ Pasiva» (la Biblioteca) con las filas por familia, el rol 
   const tramos = [...document.querySelectorAll('#bib-lista .bib-tramo')].map(x => x.textContent.split(' · ')[0]), nFilas = filas().length;
   document.getElementById('bib-x').click();
   igual([familias, marcados, p1, vieja1, tagVieja, p2, p3, p4, p5, f5, conPdg.length > 0 && conPdg.every(n => fPdgLargo.includes(n) && fPdg.includes(n)), tramos, nFilas],
-    [['🎭 Rol', '🤺 Estilo', '🧩 Función', '🐾 Criatura'], ['tanque'], '27 coinciden (van primero) · abajo siguen las demás: 54 en total · ✕ Limpiar filtros', true, '🏷 sin etiquetar · stat · ofensiva',
-     '18 coinciden (van primero) · abajo siguen las demás: 54 en total · ✕ Limpiar filtros', '18 coinciden (van primero) · abajo siguen las demás: 54 en total · ✕ Limpiar filtros',
-     '54 en total', '1 en total · ✕ Limpiar filtros', ['Aguante de trinchera'], true, ['🎯 Lo que marcaste', '🌐 Le sirven a cualquiera', 'Todas las demás'], 54]);
+    [['🎭 Rol', '🤺 Estilo', '🧩 Función', '🐾 Criatura'], ['tanque'], '28 coinciden (van primero) · abajo siguen las demás: 55 en total · ✕ Limpiar filtros', true, '🏷 sin etiquetar · stat · ofensiva',
+     '18 coinciden (van primero) · abajo siguen las demás: 55 en total · ✕ Limpiar filtros', '18 coinciden (van primero) · abajo siguen las demás: 55 en total · ✕ Limpiar filtros',
+     '55 en total', '1 en total · ✕ Limpiar filtros', ['Aguante de trinchera'], true, ['🎯 Lo que marcaste', '🌐 Le sirven a cualquiera', 'Todas las demás'], 55]);
 }));
 prueba('🔁 habilidades de creep (2026-12-10, dueño: «no lo cargaría varias veces… el skill con su nombre más genérico y que te muestre sus variantes»): una sola fila, el buscador encuentra por cualquier nombre y se agrega con el que se elija', () => conFbFalso({}, async () => {
   const cat = CreepEditor.catalogoHabs(), pf = cat.find(e => e.nombre === 'Pegar fuerte');
@@ -8711,7 +8711,7 @@ prueba('pasivas (P358): «✕ Limpiar filtros» deja todo como al abrir: sin bot
   clic('[data-fp-limpiar]');
   const marcados = [...document.querySelectorAll('#bib-chips .bib-chip.on[data-fp-tag]')].length, despues = [pie(), sumar(), b.value];
   document.getElementById('bib-x').click();
-  igual([sinRolSinSumar, marcados, despues], [['53 en total · ✕ Limpiar filtros', '☐'], 0, ['53 en total', '☑', '']]);
+  igual([sinRolSinSumar, marcados, despues], [['54 en total · ✕ Limpiar filtros', '☐'], 0, ['54 en total', '☑', '']]);
 }));
 prueba('pasivas (P358): FiltroPasivas.clic devuelve «limpiar» y vuelve a tildar «sumar las de Cualquiera»; hayAlgo y rolDeClase (P315)', () => {
   const F = FiltroPasivas, st = F.inicial(['mago']);
@@ -11028,7 +11028,7 @@ prueba('🦊 Bestiario esencial (2026-12-15): el Zorro de escarcha — M2, Alien
   igual([todos.length, CREEPS_ESENCIALES_FALTAN.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), [a.nombre, a.especialDe, !!a.especial, a.natural].join(':'),
     CreepCalculo.modTotal(d, 'def'), CreepCalculo.modTotal(d, 'reshielo'), (d.estados || []).map(e => e.nombre + ':' + e.debilElem).join(), d.pasivas.map(p => p.nombre).join(),
     d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '')).join(), CreepCalculo.trofeo(d).nombre, d.linea],
-    [1, 0, 'esencial,bestiario,montañas,tundra,mágico,nivel 1,bestia', '8,2,5,6,12', 'Aliento de escarcha:Varita de la ventisca:true:true', 2, 2, 'Débil al fuego:fuego', 'Potencia especial',
+    [1, 0, 'esencial,bestiario,montañas,tundra,mágico,nivel 1,bestia', '8,2,5,6,12', 'Aliento de escarcha:Varita de la ventisca:true:true', 2, 2, 'Débil al fuego:fuego', 'Potencia especial,Estela helada',
       'Aliento helado:Hálito polar,Prisión de hielo:', 'Cola de zorro blanco', 'B-MON-M2']);
 });
 prueba('🪶 Bestiario esencial (2026-12-15): la Arpía arquera — R2, el Arco de tiro ligero, Plumaje de arpía, Vuela y Puntería, Tiro certero y Chillido de arpía (flor de distancia 2, Constitución contra Res.Mt, Miedo)', () => {
@@ -11048,6 +11048,13 @@ prueba('🦔 Bestiario esencial (2026-12-15): el Puercoespín de las rocas — R
     !!est.espinas, !!est.permanente, sac.nitrosCosto, !!(sac.duelo && sac.duelo.barrido), (sac.duelo && sac.duelo.efectos || []).map(e => e.nombre + e.turnos).join(), CreepCalculo.trofeo(d).nombre, d.linea],
     [1, 0, 'esencial,bestiario,montañas,bosque,rango,nivel 1,bestia', '8,6,6,11,2', 'Púas lanzadas:4:2:true', 3, 'Púas', 'Púa en la pata:Tiro a la rodilla,Sacudón de púas:',
       true, true, 'ATAQUE', true, 'Sangrado2', 'Puñado de púas', 'B-MON-R3']);
+});
+prueba('❄ Estela helada (2026-12-15, dueño): pasiva de criatura (2 de Job) que deja el estado del mismo nombre (`estelaHelada`, permanente); la llevan el Zorro de escarcha y el Yeti joven', () => {
+  const p = PASIVAS_BASE.find(x => x.nombre === 'Estela helada') || {}, pre = ESTADOS_PRESET.find(x => x.nombre === 'Estela helada') || {};
+  const zorro = CREEPS_BASE.find(c => c.nombre === 'Zorro de escarcha').datos, est = (CreepCalculo.normalizar(structuredClone(zorro)).estados || []).find(e => e.nombre === 'Estela helada') || {};
+  const yeti = CREEPS_BASE.find(c => c.nombre === 'Yeti joven').datos;
+  igual([p.jobCosto, p.estado, p.etiquetas.includes('criatura'), !!pre.estelaHelada, !!pre.permanente, !!est.estelaHelada || !!est.nombre, yeti.pasivas.some(x => x.nombre === 'Estela helada')],
+    [2, 'Estela helada', true, true, true, true, true]);
 });
 prueba('🐾 Bestiario esencial (2026-12-15): el Hurón de la montaña — L3, Dientes finos T4 +1 con Crítico frecuente +1, Pelaje de invierno, Ojo crítico, Excavar y Mordida al tendón (Ojo de asesino)', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Hurón de la montaña'), c = todos[0], d = c.datos, a = d.equipo[0];
@@ -11113,7 +11120,7 @@ prueba('🦍 Bestiario esencial (2026-12-15): el Yeti joven — reemplaza al de 
     d.habilidades.map(x => x.nombre + ':' + x.nombreOriginal + ':' + x.cd).join(), /Se golpea el pecho/.test(gp.detalle), (gp.golpeAnunciado || {}).verbo,
     [du.objetivo, du.radio, du.tira, (du.efectos || []).map(e => e.nombre).join(), (du.zonaQueda || {}).nombre, ((du.zonaQueda || {}).estado || {}).superficie, (du.zonaQueda || {}).tira].join(':'), !!av.flash, av.spCosto,
     CreepCalculo.trofeo(d).nombre, d.linea],
-    [1, 0, 'esencial,bestiario,montañas,tundra,melee,nivel 1,bestia', '9,10,5,7,2', 'Puños helados:8:Derribar', 4, 1, 'Corpachón<Robustez', 50,
+    [1, 0, 'esencial,bestiario,montañas,tundra,melee,nivel 1,bestia', '9,10,5,7,2', 'Puños helados:8:Derribar', 4, 1, 'Corpachón<Robustez,Estela helada<undefined', 50,
       'Golpearse el pecho:Zarpazo erguido:4,Avalancha:Pisotón:4', true, 'se golpea el pecho', 'onda:2:fue:Sentado:suelo congelado:hielo:fue', false, 4, 'Garra helada de yeti', 'B-MON-W4']);
 });
 prueba('🦎 Bestiario esencial (2026-12-11): el Ajolote de las grietas — Burbuja (Varita arcana), Regeneración, Parásito (Sanguijuela) y Mal de las grietas (Maldición debilitante)', () => {

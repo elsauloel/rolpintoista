@@ -35,6 +35,10 @@ const PASIVAS_BASE = [
   // 🦔 Púas (2026-12-15, dueño, el Puercoespín de las rocas: «de pasiva, definitivamente púas»): las Espinas, siempre puestas.
   {poolId: 'puas', nombre: 'Púas', jobCosto: 2, etiquetas: ['tanque', 'defensa', 'cuerpo a cuerpo', 'criatura'], estado: 'Púas', mods: [],
    detalle: 'El cuerpo lleno de púas: cada ataque cuerpo a cuerpo que recibe le devuelve al atacante 1/4 del daño del golpe, directo a la vida (las Espinas, siempre puestas). ⚙ Automatizado en el duelo.'},
+  // ❄ Estela helada (2026-12-15, dueño, el Zorro de escarcha: «camina y deja una estela congelada… cuando empieza el próximo turno se borra… y va dejando
+  // un charco de agua»; «las criaturas con estela helada no se resbalan con piso congelado nunca»). Lo hace el mapa (js/171).
+  {poolId: 'estela-helada', nombre: 'Estela helada', jobCosto: 2, etiquetas: ['cualquiera', 'control', 'movilidad', 'criatura'], estado: 'Estela helada', mods: [],
+   detalle: 'Cada casilla que pisa al caminar queda congelada hasta que empieza su próximo turno: quien la pisa tira Agilidad contra su Ef.Esp o resbala y queda Sentado. Al empezar su turno la estela se derrite, de la casilla más lejana a la más cercana, y deja un charco de agua (3 turnos). Él nunca se resbala en el hielo, tampoco en el de otros. ⚙ Automatizado en el mapa (volando no deja estela).'},
   // 🦡 Ensañamiento (2026-12-15, dueño, el Tejón de las cumbres: «+2 al daño contra cualquiera que tenga un estado alterado negativo, un debuff»).
   {poolId: 'ensanamiento', nombre: 'Ensañamiento', jobCosto: 1, etiquetas: ['asalto', 'warrior', 'cuerpo a cuerpo', 'ataque'],
    mods: [{stat: 'ensana', val: 2}],

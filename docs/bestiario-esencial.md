@@ -32,7 +32,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
    **Desde el 2026-12-15** (dueño: «me gusta que me mandes 4 opciones de habilidades y 3 opciones de pasivas, y yo elijo de ahí 2 y 1 o más»):
    **4 opciones de habilidades** (pool, variantes o nuevas) y **3 de pasivas**; el dueño elige **2 habilidades y 1 pasiva** (a veces más). La
    propuesta completa lleva el **costo de cada habilidad** (No2, SP y cooldown/espera). Lo nuevo que le guste y no se elija puede quedar para el
-   pool (la **Estela helada**, del Zorro de escarcha: definirla y sumarla al pool al terminar el zorro).
+   pool (la **Estela helada**, del Zorro de escarcha: ✅ hecha el 2026-12-15, pasiva de criatura).
 5. **Programarla** cuando la zona queda aprobada (como las líneas humanoides, en el pool esencial).
 
 ## 📏 Criterios de diseño (se van sumando a medida que se decide; valen para todas las bestias que siguen)
@@ -402,7 +402,9 @@ quebrantahuesos que ataque en picada, pero no como criatura de rango»).
 **🦊 Zorro de escarcha ✦** — mamífero mágico · vara M2 Mago de escarcha
 Aliento helado que congela y ralentiza. Es débil al fuego.
 
-> ✅ **Aprobado y programado (2026-12-15: «va así, programalo»)**, línea B-MON-M2 (vara M2 Mago de escarcha). Con 8 · Fue 2 · Agi 5 · Des 6 · Esp 12 (arranca en modo SP). **Aliento de escarcha**: la Varita de la ventisca, natural (flor de 2d4 de hielo, suelo congelado 1 turno; 1 No2 y 4 SP). **Pelaje blanco de invierno**: Defensa +2, Defensa especial +1, Res. especial +1, Res. hielo +2. **Débil al fuego**. Pasiva **Potencia especial**. **Aliento helado** (Hálito polar: cono, 2d4 + ¼ Ef.Esp de hielo y Escarcha; 3 No2 y SP como su Especial, o cooldown 3) y **Prisión de hielo** (2d4 de hielo e Inmovilizado hasta 2 turnos; 2 No2 y 3 SP, o cooldown 3). Trofeo: Cola de zorro blanco. Hábitats: montañas y tundra. Probado en el mapa: la Prisión dejó a J1 Inmovilizado. Queda para el pool: la **Estela helada** (definirla).
+> ✅ **Aprobado y programado (2026-12-15: «va así, programalo»)**, línea B-MON-M2 (vara M2 Mago de escarcha). Con 8 · Fue 2 · Agi 5 · Des 6 · Esp 12 (arranca en modo SP). **Aliento de escarcha**: la Varita de la ventisca, natural (flor de 2d4 de hielo, suelo congelado 1 turno; 1 No2 y 4 SP). **Pelaje blanco de invierno**: Defensa +2, Defensa especial +1, Res. especial +1, Res. hielo +2. **Débil al fuego**. Pasiva **Potencia especial**. **Aliento helado** (Hálito polar: cono, 2d4 + ¼ Ef.Esp de hielo y Escarcha; 3 No2 y SP como su Especial, o cooldown 3) y **Prisión de hielo** (2d4 de hielo e Inmovilizado hasta 2 turnos; 2 No2 y 3 SP, o cooldown 3). Trofeo: Cola de zorro blanco. Hábitats: montañas y tundra. Probado en el mapa: la Prisión dejó a J1 Inmovilizado. Queda para el pool: la **Estela helada** (definirla). ✅ (2026-12-15) **Estela helada**, pasiva de criatura (2 de Job), también al **Yeti joven** («ponerle estela helada… a otras criaturas de hielo»): ver abajo.
+>
+> ❄ **Estela helada** (2026-12-15, dueño): cada casilla que pisa al caminar queda congelada hasta que empieza su próximo turno (como el suelo congelado: Agilidad contra su Ef.Esp o Sentado, por cada paso); al empezar su turno se derrite de la casilla más lejana a la más cercana y deja un charco de agua. Nunca se resbala en el hielo (el suyo ni el de otros). Solo en combate, con el creep en el orden; volando no deja nada. El mapa: `vtt-hexgrid/js/171-estela-helada.js`. **El charco de agua ahora se evapora a los 3 turnos** (cualquiera que deje el hielo, también el de la Varita de la ventisca; antes no vencía).
 
 **⚡ Arpía de tormenta ♻** (era nivel 3) — criatura (mitad ave) · vara M3 Mago del rayo
 La variante maga de la arpía: llama al rayo desde el aire. (dueño, 2026-12-15: «para el mago haría los dos»)

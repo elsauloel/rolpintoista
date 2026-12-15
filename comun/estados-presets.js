@@ -323,6 +323,9 @@ const ESTADOS_PRESET = [
   // 🦔 Púas (2026-12-15, el Puercoespín de las rocas): las Espinas permanentes; lo deja la pasiva del mismo nombre (comun/pasivas.js).
   {nombre:'Púas', polaridad:'buff', permanente:true, turnos:0, espinas:true,
     detalle:'El cuerpo lleno de púas: cada ataque cuerpo a cuerpo que recibe le devuelve al atacante 1/4 (25 %) del daño del golpe (con el crítico, antes de la Defensa), redondeado hacia arriba, directo a la vida. Solo un golpe directo: un área, un veneno o una trampa no se devuelven. ⚙ Automatizado en el duelo.'},
+  // ❄ Estela helada (2026-12-15): lo deja la pasiva del mismo nombre (comun/pasivas.js); lo lee el mapa (js/171, `estelaHelada`).
+  {nombre:'Estela helada', polaridad:'buff', permanente:true, turnos:0, estelaHelada:true,
+    detalle:'Deja una estela de hielo por donde camina (dura hasta su próximo turno; al derretirse queda un charco). Nunca se resbala en el hielo.'},
   // 🪨 Cuerpo de piedra (2026-12-15, la Roca viva): lo deja la pasiva racial del mismo nombre (comun/pasivas.js). `multElem` y `debilTipo`: Combatiente.identidadElemento / debilTipoArma.
   {nombre:'Cuerpo de piedra', polaridad:'otro', permanente:true, sangrePura:true, coagulacionExtrema:true, multElem:'fuego:0.5,acido:1.5', debilTipo:10,
     detalle:'Es de piedra: no se le pueden aplicar Sangrado ni Veneno. El fuego le hace la mitad; el ácido y las armas contundentes (Tipo 10), 50 % más.'},

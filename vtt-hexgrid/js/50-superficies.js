@@ -4,8 +4,8 @@
    (zonaRevisarEntrada, js/08): Agilidad contra el Ef.Esp de quien la puso; a la primera que falla, queda Sentado. Se ve celeste, con una franja
    más clara que la cruza (como el brillo de la moneda del Re-roll).
    Al irse el hielo queda un **charco de agua** en las mismas casillas (`superficie: 'agua'`, sin estado: el motor de zonas no lo resuelve), con
-   forma de charco y no de hexágonos, y queda para siempre (hasta que el GM lo borre o lo seque el fuego). Lo crea el GM, que es quien borra
-   las zonas vencidas (js/07).
+   forma de charco y no de hexágonos, y **se evapora a los 3 turnos** (CHARCO_TURNOS, dueño, 2026-12-15; antes quedaba para siempre) — antes, si el GM
+   lo borra o lo seca el fuego. Lo crea el GM, que es quien borra las zonas vencidas (js/07).
    **El agua y el rayo** (dueño, 2026-10-17: «que esa probabilidad aumente y que el daño también aumente, todo en un 50 % o el doble»; vale para
    cualquiera —personajes, invocaciones, creeps— salvo que levite o vuele): quien está parado en el agua recibe el daño eléctrico ×1,5 (para
    arriba: `aguaRayo`, en cada lugar donde el mapa aplica daño de rayo) y la Parálisis le entra con el doble de chance (comun/duelo.js,
@@ -77,6 +77,7 @@ function superficieDibujar(el, celdas, z){
   const sup = superficieDe(el);
   if(sup === 'hielo'){
     if(hieloTapadoPorDerretir(celdas)) return {anima: false, sinBorde: true};   // ❄→💧 lo dibuja la animación del charco
+    if(typeof esEstelaHielo === 'function' && esEstelaHielo(el)) return estelaHieloDibujar(el, celdas, z);   // ❄ la Estela helada: casilla por casilla (js/171)
     const ap = zonaApareceK(el, celdas);   // ✨❄ recién creado: la escarcha avanza desde el centro
     if(ap){ zonaApareceClip(ap, zonaApareceSuave(ap.k)); hieloDibujar(celdas); ctx.restore(); zonaApareceEscarcha(ap, celdas, z); return {anima: true, sinBorde: true}; }
     hieloDibujar(celdas);
@@ -84,6 +85,7 @@ function superficieDibujar(el, celdas, z){
   }
   if(sup === 'agua'){
     const derrite = /^charco de agua$/i.test(String(el.zonaNombre || '').trim());   // el que deja el hielo al irse
+    if(derrite && typeof estelaDerriteDibujar === 'function' && (superficieSpec(el) || {}).enOrden && estelaDerriteDibujar(el, celdas, z)) return {anima: true, sinBorde: true};   // ❄→💧 la estela, de lo más lejano a lo más cercano (js/171)
     const ap = zonaApareceK(el, celdas, derrite ? 1700 : 0);   // ✨💧 recién creado: se derrama y hace ondas
     if(ap && derrite){ zonaApareceDerrite(ap, celdas, z); return {anima: true, sinBorde: true}; }   // ❄→💧 el hielo que se derrite
     if(ap){ zonaApareceDerrame(ap); aguaDibujar(celdas, z); ctx.restore(); zonaApareceOndas(ap, celdas, z); return {anima: true, sinBorde: true}; }
@@ -1326,14 +1328,18 @@ function nubeDibujar(celdas, color, z, o){
   // 2026-10-26: la mancha se puede salir un poco sin que quede en duda qué casillas toca).
   return nubeContorno(celdas, color, z, o);
 }
-/* Al irse el hielo (lo borra el GM: js/07), queda el charco en las mismas casillas. **No vence** (dueño, 2026-10-17): queda hasta que el GM lo
-   borre. */
+/* Al irse el hielo (lo borra el GM: js/07), queda el charco en las mismas casillas. Se evapora a los CHARCO_TURNOS turnos (dueño, 2026-12-15: «no está mal
+   que se evapore en algún momento»; antes no vencía): los turnos de quien puso el hielo si está en el orden, si no las rondas (el reloj de las zonas,
+   js/07), y al irse lo anima js/149 (el suelo lo absorbe). El de la Estela helada (js/171) lleva `enOrden`: se derrite casilla por casilla, en el orden en
+   que las pisó, y no abre el aviso (pasa en cada turno). */
+const CHARCO_TURNOS = 3;
 async function superficieAlIrse(el){
   if(!soyGM || !esHielo(el)) return;
   const celdas = celdasDeElemento(el);
   if(!celdas.length) return;
   const c0 = celdas[0], k0 = hexACubo(c0);
   const ref = String(el.zonaCasteadorRef || ''), tipo = el.zonaCasteadorTipo === 'creep' ? 'creep' : 'pj';
+  const estela = typeof esEstelaHielo === 'function' && esEstelaHielo(el);
   try{
     await coleccionElementos().add({
       tipo: 'libre', origen: {col: c0.col, fila: c0.fila}, rotacion: 0,
@@ -1341,11 +1347,13 @@ async function superficieAlIrse(el){
       color: '#3476B2', alfa: 48, solido: false, invisible: false, imagen: '', imgZoom: 1, imgDX: 0, imgDY: 0, fijado: true,
       zona: true, zonaNombre: 'Charco de agua', zonaCasteadorRef: ref.slice(0, 64), zonaCasteadorTipo: tipo,
       zonaResueltos: [], zonaEnMantenimiento: false, zonaCadaPaso: false, zonaAltura: 'piso',
-      zonaEstado: JSON.stringify({superficie: 'agua'}),
+      zonaEstado: JSON.stringify(estela ? {superficie: 'agua', enOrden: true} : {superficie: 'agua'}),
+      turnos: CHARCO_TURNOS, venceMant: Math.round(num(mantenimientoNumero)) + CHARCO_TURNOS,
       duenoUid: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp(),
     });
+    if(estela) return;
     momentoAbrir({tipo: 'zona-renueva', icono: '💧', titulo: 'El hielo se derrite', estado: 'listo',
-      resultado: 'Queda un charco de agua: a quien esté parado en el agua, el rayo le pega ×1,5.', datos: {}});   // (2026-11-10: nombraba una constante que ya no existe y el aviso no salía)
+      resultado: `Queda un charco de agua por ${CHARCO_TURNOS} turnos: a quien esté parado en el agua, el rayo le pega ×1,5.`, datos: {}});   // (2026-11-10: nombraba una constante que ya no existe y el aviso no salía)
   }catch(err){ console.error('No se pudo dejar el charco de agua:', err); }
 }
 // El daño de rayo a quien está en el agua: ×1,5, para arriba. → {monto, txt}
@@ -1726,7 +1734,9 @@ async function aguaRevisarFuego(){
     try{
       if(quedan.length){
         const c0 = quedan[0], k0 = hexACubo(c0);
-        await coleccionElementos().add({...elementoComoDatos(el), origen: {col: c0.col, fila: c0.fila}, rotacion: 0,
+        const reloj = {};   // (los turnos que le quedaban: el charco se evapora igual, 2026-12-15)
+        ['turnos', 'venceMant', 'relojModo', 'relojDe'].forEach(k => { if(el[k] !== undefined && el[k] !== null) reloj[k] = el[k]; });
+        await coleccionElementos().add({...elementoComoDatos(el), ...reloj, origen: {col: c0.col, fila: c0.fila}, rotacion: 0,
           celdas: quedan.flatMap(c => { const k = hexACubo(c); return [k.q - k0.q, k.r - k0.r]; }), creado: firebase.firestore.FieldValue.serverTimestamp()});
       }
       await borrarElemento(id);
@@ -1745,9 +1755,8 @@ function elementoComoDatos(el){
 }
 /* 💧💧 Dos charcos que se tocan son uno (2026-11-10, dueño: «cuando dos charcos se superponen, se deberían fusionar»). Lo hace el GM, como el
    secado: los charcos que comparten una casilla o están pegados (casillas vecinas) se juntan en uno solo —un charco nuevo con todas las casillas
-   (y el color del más grande) reemplaza a los de antes—, así se dibuja una sola orilla y el rayo corre por todo el agua junta (charcoCeldas). La duración: un charco
-   no vence (queda hasta que lo borre el GM o lo seque el fuego), así que el junto tampoco; si alguno tuviera turnos puestos a mano, queda el
-   que dura más, y si uno no vence, el junto no vence. */
+   (y el color del más grande) reemplaza a los de antes—, así se dibuja una sola orilla y el rayo corre por todo el agua junta (charcoCeldas). La duración:
+   la del que dura más (desde el 2026-12-15 el charco se evapora a los CHARCO_TURNOS); si uno no vence (uno de antes, o puesto a mano), el junto no vence. */
 const aguaFusionando = new Set();
 const aguaHash = txt => { let h1 = 0x811c9dc5, h2 = 0x1b873593; for(let i = 0; i < txt.length; i++){ const c = txt.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619) >>> 0; h2 = Math.imul(h2 ^ c, 2246822519) >>> 0; } return h1.toString(36) + h2.toString(36); };
 let aguaFusionCorriendo = false;
@@ -1757,7 +1766,9 @@ async function aguaRevisarFusion(){
   try{ await aguaFusionar(); }finally{ aguaFusionCorriendo = false; }
 }
 async function aguaFusionar(){
-  const ch = [...elementos.entries()].filter(([id, el]) => esAgua(el) && !aguaSecando.has(id) && !aguaFusionando.has(id))
+  // (2026-12-15) Uno recién hecho espera 12 s: que termine de derretirse (la Estela helada, casilla por casilla) antes de juntarse con otro.
+  const recien = el => { const c = el.creado && el.creado.toMillis ? el.creado.toMillis() : 0; return !c || Date.now() - c < 12000; };
+  const ch = [...elementos.entries()].filter(([id, el]) => esAgua(el) && !aguaSecando.has(id) && !aguaFusionando.has(id) && !recien(el))
     .map(([id, el]) => ({id, el, cs: celdasDeElemento(el)})).filter(x => x.cs.length);
   if(ch.length < 2) return;
   ch.forEach(x => { x.set = new Set(x.cs.map(c => c.col + ',' + c.fila)); x.borde = new Set(x.set); x.cs.forEach(c => vecinosDeCasilla(c).forEach(v => x.borde.add(v.col + ',' + v.fila))); });

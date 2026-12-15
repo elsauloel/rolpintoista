@@ -56,6 +56,8 @@
 >
 > **Pruebas pendientes en el mapa → [`docs/pruebas-en-el-mapa.md`](docs/pruebas-en-el-mapa.md)** (protocolo del dueño, 2026-10-09): lo que hay que ver en el mapa, si no se puede (Chrome desconectado, falta una cuenta), no se prueba «por detrás»: se anota ahí y se prueba apenas se pueda, con capturas.
 >
+> **Tres listas (dueño, 2026-11-24)**: desarrollo → la cola, [`docs/cola-de-pruebas.md`](docs/cola-de-pruebas.md) («🛠 Cola de programación»); para ver en la compu → [`docs/pendientes.md`](docs/pendientes.md) «🖥»; diseño (catálogo, tiers altos, razas, creeps…) → [`docs/lista-de-diseno.md`](docs/lista-de-diseno.md).
+>
 > **Tareas pendientes → [`docs/pendientes.md`](docs/pendientes.md)** (lista viva para ir tachando; las decisiones de diseño
 > siguen en `preguntas-abiertas.md`). Al terminar o descubrir una tarea, actualizarla ahí.
 >
@@ -212,11 +214,17 @@ Esquema del catálogo y del respaldo local: [`datos/esquema.md`](datos/esquema.m
   partida), `menu-sitio.js` (☰), `mesa.js` (Mesa de tiradas),
   `tiradas.js` (fórmulas de dados), `lupa.js` (cuadro 🔍),
   `mesa-historial.js`, `grilla-dados.js`, `dados3d.js`, `respaldo.js`,
-  `efectos-golpe.js`, `asistente-item.js`. Si algo se repite en dos
+  `efectos-golpe.js`, `asistente-item.js`, `mensajes.js` (🕊️ mensajes secretos). Si algo se repite en dos
   herramientas, va ahí — ver [`comun/CLAUDE.md`](comun/CLAUDE.md).
-- Crear o editar ítems (menos consumibles) en la ficha, gm-tools, el
-  generador de tiendas y el editor de catálogo pasa por un solo asistente
-  paso a paso compartido: `comun/asistente-item.js`.
+- Crear o editar ítems en la ficha, gm-tools, el generador de tiendas y el
+  editor de catálogo pasa por un solo asistente paso a paso compartido:
+  `comun/asistente-item.js`. Desde el 2026-11-22 incluye los **consumibles
+  propios, a mano** (`consumoAMano`: sin efectos automáticos, la mesa lo
+  resuelve); los consumibles de fábrica con efectos siguen en el formulario.
+  **Los consumibles a mano son de la partida: no van al catálogo** (P317,
+  2026-11-24): sin «⬆ Subir al catálogo» (`Combatiente.noVaAlCatalogo`;
+  un botón del asistente con `alCatalogo` se esconde) y el editor del
+  catálogo de fábrica no los ofrece (`sinAMano`).
 - Los efectos de arma que se aplican al personaje **golpeado** (Rompe
   armadura, Envenenar, Sangrado…) van en `efectosGolpe` del arma: al tirar
   el Daño se **recuerdan** resaltados en la Mesa y, si tienen porcentaje,

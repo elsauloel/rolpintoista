@@ -22,6 +22,7 @@
 const MESA_MAX = 30;
 
 let mesaIdsVistos = null;
+let mesaNuevasEst = MesaNuevas.nuevo();   // qué llegó después de abrir la pantalla (comun/mesa-nuevas.js): solo eso se anima y se avisa
 let mesaAnimadas = new Set();   // tiradas cuyo dado 3D ya se lanzó (la Mesa espera a que queden quietos antes de mostrar el resultado)
 let mesaRetenida = null;         // {snap, fin}: la última lista de tiradas, esperando a los dados
 // La tirada REAL (no una línea de sistema) más reciente del usuario actual, entre las que trae
@@ -42,9 +43,11 @@ let mesaTextoPendiente = '';
 async function mesaLinea(texto, desde, quien){
   if(typeof fbDb === 'undefined' || !fbDb || !fbUsuario || !fbMiembro) return;
   mesaAntes(`${quien || ''} ${texto || ''}`);
+  // 🙈 (P320, 2026-11-24) mientras el mapa aplica lo de un golpe a alguien escondido, la línea va marcada como las de su duelo (vtt-hexgrid/js/130).
+  const marca = typeof window !== 'undefined' && typeof window.mesaLineaMarca === 'function' ? window.mesaLineaMarca(desde || 'recordatorio') : null;
   try{
     await fbDb.collection(fbRutaCampana('tiradas')).add({uid: fbUsuario.uid, jugador: fbMiembro.nombre, quien: String(quien || '').slice(0, 60), origen: String(texto || '').slice(0, 400),
-      formula: '', rolls: [], mod: 0, total: 0, desde: desde || 'recordatorio', cuando: firebase.firestore.FieldValue.serverTimestamp()});
+      formula: '', rolls: [], mod: 0, total: 0, desde: marca ? marca.desde : (desde || 'recordatorio'), ...(marca && marca.ficha ? {ficha: marca.ficha} : {}), cuando: firebase.firestore.FieldValue.serverTimestamp()});
   }catch(err){ console.error('No se pudo anotar en la Mesa:', err); }
 }
 function mesaConTexto(detalle){ mesaTextoPendiente = String(detalle || '').slice(0, 300); }
@@ -66,6 +69,11 @@ async function mesaPublicar(origen, r){
     return;
   }
   mesaAntes(`${r.quien || ''} ${origen || ''}`);
+  // 🙈 (P320) lo mismo que `mesaLinea`: una tirada que sale mientras el mapa aplica lo de un golpe a alguien escondido, marcada.
+  if(!/^(sin)?oculta-/.test(String(r.desde || '')) && typeof window.mesaLineaMarca === 'function'){
+    const marca = window.mesaLineaMarca(r.desde === 'gm' ? 'gm' : 'mapa');
+    if(marca) r = {...r, desde: marca.desde, ficha: marca.ficha};
+  }
   const texto = mesaTextoPendiente;
   mesaTextoPendiente = '';
   const quien = String(r.quien || mesaQuien(origen) || '');
@@ -82,11 +90,12 @@ async function mesaPublicar(origen, r){
     mod: num(r.mod),
     total: num(r.total),
     // r.desde = 'gm': la tirada de un creep que publica el mapa (Acciones nuevas, paso 4 etapa 4c): se pinta como las de GM Tools.
-    desde: r.desde === 'gm' ? 'gm' : MESA_DESDE,
+    desde: r.desde === 'gm' ? 'gm' : /^(sin)?oculta-(pj|creep):[a-z-]{1,20}$/.test(String(r.desde || '')) ? r.desde : MESA_DESDE,   // 🙈 (P263) una línea de un duelo oculto
     cuando: firebase.firestore.FieldValue.serverTimestamp(),
   };
   // Estilo de dados de quien tira (comun/dados3d.js): los demás lo ven con su color.
-  const estilo = typeof dadosEstiloTxt === 'function' ? dadosEstiloTxt() : '';
+  // r.estiloDados (2026-11-18, el Meteoro: «a los dados del daño de fuego, algún efecto ígneo»): un estilo fijo para esta tirada ({c:'fire'}…), en vez del de quien tira.
+  const estilo = r.estiloDados ? String(r.estiloDados).slice(0, 300) : (typeof dadosEstiloTxt === 'function' ? dadosEstiloTxt() : '');
   // Estados que afectaron esta tirada (r.estados = [{n, p:'buff'|'debuff'}], lo arma cada herramienta al tirar):
   // se pintan en la Mesa, verde los buffs y rojo los debuffs (mesaFilaContenido).
   const estados = Array.isArray(r.estados) && r.estados.length
@@ -224,7 +233,7 @@ function mesaPonerTurno(n){
 
 // Líneas del sistema: no son una tirada real (ni la propia ni la de nadie), así que no cuentan
 // como "la última tirada" para el resaltado verde ni para mesaMiUltima (Polilla mística).
-const MESA_DESDE_SISTEMA = ["mantenimiento", "recordatorio", "habilidad", "efecto", "efecto-gm", "alerta", "alerta-roja", "recompensa", "reporte", "incierta", "incierta-pj", "incierta-creep"];
+const MESA_DESDE_SISTEMA = ["mantenimiento", "recordatorio", "habilidad", "efecto", "efecto-gm", "alerta", "alerta-roja", "recompensa", "reporte", "incierta", "incierta-pj", "incierta-creep", "mensaje", "publico"];
 
 // 🔍 El recuadro con el detalle de un duelo (2026-11-03, dueño): título, la frase y el paso a paso; se cierra con Aceptar, la ✕, Esc o un clic afuera.
 function mesaDueloDetalle(origen, frase, lineas){
@@ -242,11 +251,18 @@ function mesaDueloDetalle(origen, frase, lineas){
   document.body.appendChild(pop);
   const ok = pop.querySelector('.ok'); if(ok) ok.focus();
 }
+// ¿Esta línea llegó después de abrir la pantalla? (MesaNuevas, con lo que trajo Firebase antes del filtro de cada pantalla). Un mensaje
+// secreto (no viene de las tiradas) sigue con el criterio de siempre: no estaba en lo que ya se dibujó.
+function mesaEsNueva(d){
+  if(mesaIdsVistos !== null && mesaIdsVistos.has(d.id)) return false;
+  if(d._mensaje && !mesaNuevasEst.conocidos.has(d.id)) return mesaIdsVistos !== null;
+  return MesaNuevas.esNueva(mesaNuevasEst, d.id, Date.now());
+}
 function mesaRender(docs){
   mesaAlertaEstilos();
   const cuerpo = $('#mesa-cuerpo');
   const primeraVez = mesaIdsVistos === null;
-  const nuevasIds = new Set(primeraVez ? [] : docs.map(d => d.id).filter(id => !mesaIdsVistos.has(id)));
+  const nuevasIds = new Set(docs.filter(mesaEsNueva).map(d => d.id));
   // La última tirada (no las líneas del sistema) va con fondo verde.
   const ultima = docs.find(d => !MESA_DESDE_SISTEMA.includes(d.data().desde));
   const ultimaId = ultima ? ultima.id : null;
@@ -270,8 +286,24 @@ function mesaRender(docs){
   cuerpo.innerHTML = docs.length ? '' : '<div class="mesa-vacia">Todavía nadie tiró.</div>';
   docs.forEach(d => {
     const t = d.data({serverTimestamps: 'estimate'});
-    const nueva = !primeraVez && !mesaIdsVistos.has(d.id);
+    const nueva = nuevasIds.has(d.id);
     if(nueva && fbUsuario && t.uid !== fbUsuario.uid) hayAjena = true;
+    // 🕊️ Un mensaje secreto que ME llegó (comun/mensajes.js, 2026-11-22): solo en mi Mesa, con su color y su brillo; tocarlo abre la conversación.
+    // Desde el 2026-11-24 (P285) también los que mandé yo (otro tono, sin brillo) y los 📣 a todo el grupo (los ven todos; vienen entre las tiradas).
+    if(t.desde === 'mensaje' || t.desde === 'publico'){
+      const yoUid = fbUsuario ? fbUsuario.uid : '';
+      const mio = t.desde === 'publico' ? t.uid === yoUid : t.de === yoUid;
+      if(nueva && !mio) hayAjena = true;
+      const div = document.createElement('div');
+      div.className = 'mesa-tirada mesa-sistema ' + (t.desde === 'publico' ? 'mesa-publico' : 'mesa-mensaje' + (mio ? ' mesa-mensaje-mio' : '')) + (nueva ? ' nueva' : '');
+      div.title = t.desde === 'publico' ? 'Mensaje a todo el grupo: tocá para abrir la conversación del grupo' : 'Mensaje secreto: tocá para abrir la conversación y responder';
+      div.innerHTML = t.desde === 'publico' ? Mensajes.publicoHtml(t, yoUid) : Mensajes.mesaHtml(t, yoUid);
+      // 👥 La conversación del mensaje (de a dos o el chat de grupo, 2026-11-29: Mensajes.claveDe).
+      div.addEventListener('click', () => Mensajes.abrirConversacion(t.desde === 'publico' ? Mensajes.GRUPO : (Mensajes.claveDe(t, yoUid) || (mio ? (t.para || [])[0] : t.de))));
+      if(nueva) setTimeout(() => div.classList.remove('nueva'), 1500);
+      cuerpo.appendChild(div);
+      return;
+    }
     // Efectos al golpear de un arma: línea resaltada (comun/efectos-golpe.js).
     if(EfectosGolpe.esLineaMesa(t)){
       const div = document.createElement('div');
@@ -328,7 +360,9 @@ function mesaRender(docs){
       // ⚔ El final de un duelo (2026-10-28, dueño): la frase de lo que pasó a la vista y el paso a paso plegado, con «🔍 Ver detalle del duelo».
       if(t.texto && /^⚔ Resumen del duelo/.test(String(t.origen || ''))){
         div.classList.add('mesa-duelo-fin');
-        div.innerHTML = `<div class="mesa-duelo-frase">⚔ ${esc(t.texto)}</div>` +
+        // ↩ (Enyetar parte B, 2026-11-27): un resultado deshecho queda tachado, con el motivo («↩ cambiado por 😈 Enyetar de X»).
+        div.innerHTML = (t.deshecha ? `<div class="mesa-duelo-frase" style="text-decoration:line-through;opacity:.6">⚔ ${esc(t.texto)}</div><div class="mesa-detalle" style="color:#c9a5ff">${esc(t.deshecha)}</div>`
+          : `<div class="mesa-duelo-frase">⚔ ${esc(t.texto)}</div>`) +
           `<button type="button" class="mesa-duelo-btn">🔍 Ver detalle del duelo</button>`;
         // 🔍 El detalle se abre en un recuadro (dueño, 2026-11-03: «que se abra como un recuadro… que no quede ahí en la Mesa, queda muy poco claro»).
         div.querySelector('.mesa-duelo-btn').addEventListener('click', ev => { ev.stopPropagation(); mesaDueloDetalle(String(t.origen || ''), String(t.texto || ''), lineas); });
@@ -357,25 +391,26 @@ function mesaRender(docs){
     }
     const div = document.createElement('div');
     div.className = 'mesa-tirada' + (d.id === ultimaId ? ' ultima' : '') + (nueva ? ' nueva' : '');
-    div.innerHTML = mesaFilaContenido(t);
+    div.innerHTML = t.deshecha ? `<div style="text-decoration:line-through;opacity:.6">${mesaFilaContenido(t)}</div><div class="mesa-detalle" style="color:#c9a5ff">${esc(t.deshecha)}</div>` : mesaFilaContenido(t);
     if(nueva) setTimeout(() => div.classList.remove('nueva'), 1500);
     cuerpo.appendChild(div);
   });
   mesaIdsVistos = new Set(docs.map(d => d.id));
+  docs.forEach(d => MesaNuevas.mostrada(mesaNuevasEst, d.id));
   // Aviso opcional a la herramienta de que llegaron tiradas nuevas (el mapa lo
   // usa para cerrar el "giro gratis" cuando alguien hace algo).
   if(!primeraVez && typeof mesaAlAccionNueva === 'function'){
-    const nuevas = docs.filter(d => nuevasIds.has(d.id));
+    const nuevas = docs.filter(d => nuevasIds.has(d.id) && !d._mensaje);   // 🕊️ un mensaje secreto no es una acción
     if(nuevas.length) mesaAlAccionNueva(nuevas);
   }
   // Lo que llegó de esta misma pantalla (2026-10-24: el mapa suelta ahí el aviso «fuera de turno» de una acción que escribió en la Mesa por su cuenta).
   if(!primeraVez && typeof window !== 'undefined' && typeof window.mesaLlegaronMias === 'function' && fbUsuario){
-    const mias = docs.filter(d => nuevasIds.has(d.id) && d.data().uid === fbUsuario.uid).map(d => d.data());
+    const mias = docs.filter(d => nuevasIds.has(d.id) && !d._mensaje && d.data().uid === fbUsuario.uid).map(d => d.data());
     if(mias.length){ try{ window.mesaLlegaronMias(mias); }catch(e){ console.error(e); } }
   }
   // Dados 3D para las tiradas nuevas, de la más vieja a la más nueva.
   if(!primeraVez && typeof dadosAnimarTirada === 'function'){
-    docs.filter(d => nuevasIds.has(d.id) && !mesaAnimadas.has(d.id)).reverse().forEach(d => dadosAnimarTirada(d.data()));
+    docs.filter(d => nuevasIds.has(d.id) && !d._mensaje && !mesaAnimadas.has(d.id)).reverse().forEach(d => dadosAnimarTirada(d.data()));
   }
   // Cajita flotante achicada: avisa que llegó una tirada de otro.
   const mesa = document.getElementById('mesa');
@@ -385,14 +420,38 @@ function mesaRender(docs){
 /* Primero los dados, después el resultado (dueño, 2026-09-26, para todo el juego): cuando llega una tirada que se va a animar en 3D, la Mesa lanza los dados
    enseguida pero NO muestra la línea hasta que quedan quietos (máximo 7 segundos; sin espera si las animaciones están apagadas o la pestaña está oculta). */
 let mesaUltimoSnap = null;
+/* 🙈 Las líneas de un duelo oculto (comun/duelo.js, P263, 2026-11-22): `desde = 'oculta-<pj|creep>:<desde de siempre>'` y `ficha` = el escondido.
+   Las ve solo su bando (el mapa lo decide mejor: vtt-hexgrid/js/29 mesaFiltrar, mirando si esta pantalla lo ve); sin mapa, un personaje escondido
+   solo lo ven los jugadores y un creep escondido solo el GM. `mesaOcultaParte(t)` → {tipo, desde} o null; `mesaOcultaDoc(d, desde)` = la línea con su desde. */
+/* 🙈 `sinoculta-<pj|creep>:<desde>` (P311, 2026-11-26) es la otra cara, como `datos.sinEscondido` de los momentos: la versión para los que NO lo
+   ven («Alguien clava un tótem…»); quien lo ve lee la marcada `oculta-…`, con el nombre. `mesaOcultaParte` → {tipo, desde, sin: true}. */
+function mesaOcultaParte(t){
+  const m = /^(sin)?oculta-(pj|creep):(.+)$/.exec(String((t && t.desde) || ''));
+  return m ? (m[1] ? {tipo: m[2], desde: m[3], sin: true} : {tipo: m[2], desde: m[3]}) : null;
+}
+function mesaOcultaDoc(d, desde){
+  const t = d.data({serverTimestamps: 'estimate'}), x = {...t, desde};
+  return {id: d.id, data: () => x};
+}
+function mesaOcultaSinMapa(d){
+  const o = mesaOcultaParte(d.data());
+  if(!o) return d;
+  const gm = typeof fbMiembro !== 'undefined' && fbMiembro && fbMiembro.gm === true;
+  const suyo = (o.tipo === 'creep') === gm;
+  return (o.sin ? !suyo : suyo) ? mesaOcultaDoc(d, o.desde) : null;
+}
 function mesaProcesar(snap){
   mesaUltimoSnap = snap;
+  MesaNuevas.pasar(mesaNuevasEst, MesaNuevas.docsDe(snap), !!(snap.metadata && snap.metadata.fromCache), Date.now());   // antes del filtro
   // 🎭 El mapa filtra lo que cada uno no tiene que ver (vtt-hexgrid/js/29: creeps sin revelar, acciones inciertas).
   if(typeof mesaFiltrar === 'function') snap = {docs: mesaFiltrar(snap.docs)};
+  else snap = {docs: snap.docs.map(mesaOcultaSinMapa).filter(Boolean)};   // 🙈 la ficha suelta y GM Tools: lo de un duelo oculto, solo su bando
+  // 🕊️ Los mensajes secretos que me llegaron, mezclados por hora (comun/mensajes.js; no pasan por el filtro ni se animan).
+  if(typeof Mensajes !== 'undefined') snap = {docs: Mensajes.mesa(snap.docs, MESA_MAX)};
   const docs = snap.docs;
   const primeraVez = mesaIdsVistos === null;
   const puedeEsperar = !primeraVez && typeof dadosAnimarTirada === 'function' && typeof dadosAnimara === 'function';
-  const nuevas = puedeEsperar ? docs.filter(d => !mesaIdsVistos.has(d.id) && !mesaAnimadas.has(d.id)) : [];
+  const nuevas = puedeEsperar ? docs.filter(d => !d._mensaje && mesaEsNueva(d) && !mesaAnimadas.has(d.id)) : [];
   const animables = nuevas.filter(d => { try{ return dadosAnimara(d.data()); }catch(e){ return false; } });
   if(!animables.length && !mesaRetenida){ mesaRender(docs); return; }
   const lanzar = () => animables.reverse().forEach(d => { mesaAnimadas.add(d.id); dadosAnimarTirada(d.data()); });
@@ -420,11 +479,14 @@ function mesaProcesar(snap){
 function mesaRefiltrar(){ if(mesaUltimoSnap && !mesaRetenida) mesaProcesar(mesaUltimoSnap); }
 
 function mesaEscuchar(){
+  if(typeof Mensajes !== 'undefined') Mensajes.iniciar();   // 🕊️ mensajes secretos (comun/mensajes.js): el 🕊️ de la Mesa, el comando /m y el 🕊️ flotante
   $('#mesa-cuerpo').innerHTML = '<div class="mesa-vacia">Cargando tiradas…</div>';
   fbDb.collection(fbRutaCampana('tiradas'))
     .orderBy('cuando', 'desc').limit(MESA_MAX)
-    .onSnapshot(snap => {
+    // Con los cambios de «metadata» para enterarse de cuándo deja de ser la copia local (fromCache): lo de antes no se anima.
+    .onSnapshot({includeMetadataChanges: true}, snap => {
       mesaEstado(`${fbPartida.nombre} · ${fbMiembro.nombre} · ${fbMiembro.gm ? "GM" : "jugador"}`);
+      if(mesaNuevasEst.listo && !snap.docChanges().length){ mesaUltimoSnap = snap; return; }   // solo cambió la metadata
       mesaProcesar(snap);
     }, err => {
       console.error('Error escuchando la mesa:', err);

@@ -46,7 +46,7 @@ const FichaDuelo = (() => {
   }
   // Tira la moneda: par se conserva, impar se rompe.
   function tirarMonedaReroll(S, m, ui){
-    const r = tirarDados('1d2');   // 2 = par (se conserva) · 1 = impar (se rompe)
+    const r = tirarDados('1d6');   // par (2, 4, 6) se conserva · impar (1, 3, 5) se rompe (2026-11-12: con d6, la moneda 3D mostraba la cara equivocada)
     const par = r.total % 2 === 0;
     ui.registrarTirada(`🪙 Moneda Re-Roll · ${par ? 'par: se conserva' : 'impar: se rompe'}`, r);
     if(!par){
@@ -96,13 +96,15 @@ const FichaDuelo = (() => {
     const evaEsp = d => { const c = compute(); return Combatiente.evaExtraDuelo(d, st => num(c.final[st])); };
     // La fórmula del daño del ataque (la que tira el gancho `dano` y la que muestra el botón).
     function formulaDano(d, arma){
-      let formula = arma ? FichaCombate.armaDanoTxt(arma, compute().final.dmg) : FichaCombate.danoSinArmaTxt(compute().final.dmg);
+      let formula = arma ? FichaCombate.armaDanoTxt(arma, FichaCombate.dmgParaArma(getS(), arma)) : FichaCombate.danoSinArmaTxt(FichaCombate.dmgParaArma(getS(), null));   // (el puño: con la maestría de su Tipo, P260 (4); antes final.dmg, sin ella)
       const m = d.ataque.tipo === 'habilidad-arma' ? (d.ataque.mods || {}) : null;   // lo que le suma la habilidad: dados del Tipo del arma y daño fijo
       if(m){
         if(num(m.dados) > 0) formula += ` + ${Math.round(num(m.dados))}d${FichaCombate.tipoAtaque(arma)}`;
         if(m.dadoExtra) formula += ` + ${m.dadoExtra}`;
         if(num(m.fijo)) formula += ` ${num(m.fijo) > 0 ? '+' : '−'} ${fmt(Math.abs(num(m.fijo)))}`.replace('−', '-');
       }
+      // ⚔ El Contraataque en nivel 2 (P463, 2026-12-12): +2 al daño del contraataque (`contraFijo` de la habilidad).
+      if(d.ataque.tipo === 'contra' && d.ataque.contraHab){ const ch = (getS().habilidades || []).find(h => h && h.contraEsquiva); if(ch && num(ch.contraFijo)) formula += ` + ${fmt(num(ch.contraFijo))}`; }
       const cg = Combatiente.cargaDeDuelo(getS().efectos, d.id);   // lo que suma un arma envenenada / un óleo en este golpe
       if(cg && cg.dados > 0) formula += ` + ${cg.dados}d${arma ? FichaCombate.tipoAtaque(arma) : 4}`;   // ✨ Arma bendecida (2026-10-24); sin arma, d4
       if(cg && cg.fijo) formula += ` + ${cg.fijo}`;
@@ -122,7 +124,7 @@ const FichaDuelo = (() => {
           if(t.formula) return {formula: t.formula, titulo: t.etq || '', html: ''};
           return t.stat ? {formula: f(num(c.final[t.stat]) + num(t.bono), t.stat), ...L('stat:' + t.stat)} : null;
         }
-        if(campo === 'contra') return modo ? {formula: f(num(c.final[modo]), modo, modo === 'eva' ? ciegoEva : null), ...L('stat:' + modo)} : null;
+        if(campo === 'contra') return modo ? {formula: modo === 'eva' ? Combatiente.conFijo(f(num(c.final[modo]), modo, ciegoEva), Combatiente.fantasmaEvaHab(d, st => num(c.final[st]))) : f(num(c.final[modo]), modo, null), ...L('stat:' + modo)} : null;   // 👻 + el Paso fantasma
         if(campo === 'eva'){ const ee = evaEsp(d); return {formula: Combatiente.conFijo(f(num(c.final.eva) + ee.val, 'eva', ciegoEva), ee), ...L('stat:eva')}; }
         if(campo === 'parry'){ const it = modo ? S.inventario.find(x => x.id === modo) : null; return {formula: f(statParaArma('parry', it), 'parry'), ...L('stat:parry')}; }
         if(campo === 'pdg'){
@@ -130,7 +132,7 @@ const FichaDuelo = (() => {
           const extra = tipo === 'habilidad-arma' ? num(d.ataque.mods && d.ataque.mods.pdg) : tipo === 'contra' ? statParaArma('pdgcontra', arma) + (d.ataque.contraHab ? 2 : 0) : tipo === 'oportunidad' ? statParaArma('pdgopor', arma) : 0;
           const costo = tipo === 'oportunidad' || tipo === 'contra' ? FichaCombate.costoAtaqueEspecial(arma, tipo, S) : FichaCombate.costoAtaque(S, arma);
           return {formula: f(FichaCombate.pdgParaArma(S, arma).valor + (Number.isNaN(extra) ? 0 : extra), 'pdg'), ...L('atacar:' + (arma ? arma.id : '')),
-            costo: Combatiente.costoAtaqueLineas({tipoArma: FichaCombate.tipoAtaque(arma), arma, hechos: FichaCombate.ataquesConArma(S, arma), costo, tiene: num(S.nitros), ataque: tipo, porArma: true})};
+            costo: Combatiente.costoAtaqueLineas({tipoArma: FichaCombate.tipoAtaque(arma), arma, hechos: FichaCombate.ataquesConArma(S, arma), costo, tiene: num(S.nitros), ataque: tipo, porArma: true, valorDe: st => c.final[st]})};
         }
         if(campo === 'fuerza'){
           const l = L('stat:fue');
@@ -146,7 +148,7 @@ const FichaDuelo = (() => {
         if(campo === 'dano'){
           const a = arma || (FichaCombate.armasEquipadasConDano(S)[0] || {}).item || null;
           const ae = Combatiente.armaElementalDelGolpe(S.efectos, d.id, a ? {id: a.id, nombre: a.nombre} : null);   // 🔥 (2026-11-04): que se vea antes de tirar
-          return {formula: formulaDano(d, a) + (ae ? ` + ${ae.txt}` : ''), ...(a ? L('danio:' + a.id) : {titulo: 'Daño sin arma', html: ''})};
+          return {formula: formulaDano(d, a), ...(a ? L('danio:' + a.id) : {titulo: 'Daño sin arma', html: ''})};
         }
         return null;
       },
@@ -186,6 +188,7 @@ const FichaDuelo = (() => {
         if(num(p.hp) > 0){ if(ui.fijarHp) ui.fijarHp(num(S.hp) + num(p.hp)); else S.hp = num(S.hp) + num(p.hp); hechos.push(`${fmt(num(p.hp))} de vida`); }
         const k = 'hab:' + p.habId;
         if(p.habId && S.ataquesArma && num(S.ataquesArma[k]) > 0) S.ataquesArma = {...S.ataquesArma, [k]: num(S.ataquesArma[k]) - 1};   // (una vez por turno)
+        if(FichaCombate.devolverAtaqueDeHab(S, p)) hechos.push('el ataque del turno');   // ⚔ la que cuesta «como un ataque» (2026-11-29)
         ui.cambio(['nitros', 'vitals', 'refresh']);
         return hechos.join(', ');
       },
@@ -268,7 +271,7 @@ const FichaDuelo = (() => {
         const S = getS();
         const sp = FichaBotonera.spMaximo(S) - num(S.spGastado);
         return S.habilidades.filter(h => Combatiente.flashPara(FichaBotonera.dueloDe(h), campo))   // regla común (comun/combatiente.js)
-          .map(h => { const c = FichaBotonera.dueloDe(h).flash, costo = FichaHabilidades.parseCostoSp(h.costo); return {habId: h.id, nombre: h.nombre, bono: num(c.bono), en: c.en || [], ...(c.dodge ? {dodge: true} : {}), costoSp: costo,
+          .map(h => { const c = FichaBotonera.dueloDe(h).flash, costo = FichaHabilidades.parseCostoSp(h.costo); return {habId: h.id, nombre: h.nombre, bono: num(c.bono), en: c.en || [], ...(c.dodge ? {dodge: true, ...(num(c.dodgeN) > 0 ? {dodgeN: num(c.dodgeN)} : {})} : {}), costoSp: costo,
             costoTxt: ConfirmarTurno.textoFlash(costoFlashDe(h), {spAjeno: h.turnoAjenoSp}), motivoNo: costo > sp ? 'no te alcanzan los SP' : ''}; });
       },
       // Usarlo: «¿es tu turno?» — en turno ajeno cuesta el doble (P136); se cobra al contestar y el duelo suma el bono.
@@ -277,7 +280,7 @@ const FichaDuelo = (() => {
         const h = S.habilidades.find(x => x.id === habId), c = h && FichaBotonera.dueloDe(h);
         if(!c || c.modo !== 'flash' || !c.flash) return null;
         if(!Combatiente.flashPara(c, campo, modo)){ ui.toast(`${h.nombre} no vale para esta tirada (${modo === 'parry' ? 'Parry' : campo})`); return null; }
-        return pagarFlash(S, h, ui).then(p => p ? {bono: num(c.flash.bono), etq: h.nombre, quien: (S.meta && S.meta.nombre) || 'Personaje', ...(c.flash.dodge ? {dodge: true} : {})} : null);
+        return pagarFlash(S, h, ui).then(p => p ? {bono: num(c.flash.bono), etq: h.nombre, quien: (S.meta && S.meta.nombre) || 'Personaje', ...(c.flash.dodge ? {dodge: true, ...(num(c.flash.dodgeN) > 0 ? {dodgeN: num(c.flash.dodgeN)} : {})} : {})} : null);
       },
       // Habilidades dirigidas: la tirada de quien la usa (quien = 'atacante') o la de quien se resiste (quien = 'defensor', modo = el stat que eligió).
       habTirar: (d, quien, modo) => {
@@ -290,15 +293,19 @@ const FichaDuelo = (() => {
         const v = Math.max(num(compute().final[c.stat]), num(c.min));   // 📜 el mínimo de calidad de un pergamino (2026-10-23)
         // 🙈 Ciego contra un hechizo dirigido de lejos (2026-10-20): su Evasión, a la mitad.
         const S = getS(), conCiego = quien !== 'atacante' && c.stat === 'eva' ? Combatiente.ciegoContraDistancia(d, S.efectos) : S.efectos;
-        if(conCiego !== S.efectos){ const orig = S.efectos; S.efectos = conCiego; try{ tirarValorStat(nombre, num(v) + num(c.bono), c.stat); }finally{ S.efectos = orig; } return; }
-        tirarValorStat(nombre, num(v) + num(c.bono), c.stat);
+        const pf = quien !== 'atacante' && c.stat === 'eva' ? Combatiente.fantasmaEvaHab(d, st => num(compute().final[st])) : {};   // 👻 el Paso fantasma
+        const nom = pf.txt ? `${nombre} (${pf.txt})` : nombre;
+        if(conCiego !== S.efectos){ const orig = S.efectos; S.efectos = conCiego; try{ tirarValorStat(nom, num(v) + num(c.bono), c.stat, pf.fijo); }finally{ S.efectos = orig; } Combatiente.gastarPasoFantasma(d, pf); return; }
+        tirarValorStat(nom, num(v) + num(c.bono), c.stat, pf.fijo);
+        Combatiente.gastarPasoFantasma(d, pf);
       },
       // «Cuánto tirarías»: la fórmula de dados de ese stat (para el botón de defensa).
       habValor: (d, quien, stat) => {
         const t = quien === 'atacante' && d.hab && d.hab.tira, v = Math.max(num(compute().final[stat]), t && t.stat === stat ? num(t.min) : 0);
         const f = formulaParaValor(num(v));
         const est = quien !== 'atacante' ? Combatiente.ciegoContraDistancia(d, getS().efectos) : getS().efectos;   // las mitades (Pajaritos, 🙈 ciego de lejos…)
-        return f ? f.formula + ' ÷2'.repeat(Combatiente.mitadesDeTirada(est, stat)) : fmt(num(v));
+        const pf = quien !== 'atacante' && stat === 'eva' ? Combatiente.fantasmaEvaHab(d, st => num(compute().final[st])) : {};   // 👻 «1d4+1» → «1d4+1+3»
+        return f ? Combatiente.conFijo(f.formula, pf) + ' ÷2'.repeat(Combatiente.mitadesDeTirada(est, stat)) : fmt(num(v));
       },
       // ¿El objetivo de una habilidad dirigida puede parriar ahora? (sin arma ni escudo equipado, no hay Parry.)
       puedeParry: d => armasYEscudosParaParry().length > 0 && !Combatiente.expuesto(getS().efectos),   // Expuesto (Degollar): sin Parry
@@ -311,11 +318,16 @@ const FichaDuelo = (() => {
         const fx = (v, statId, estados) => { const f = formulaParaValor(v); if(!f) return fmt(num(v)); const mit = statId ? Combatiente.mitadesDeTirada(estados, statId) : 0; return f.formula + ' ÷2'.repeat(mit); };
         const c = compute();
         const sobre = c.sobrecarga;
+        // 🔎 Cada penalidad dice de dónde sale (2026-11-11, dueño: «si la penalidad de −5 es por sobrepeso, debe ser claro; si es por otra razón,
+        // también»): el sobrepeso con su cuenta (lo que pesa tu equipo y tu Carga máxima) y los estados que tocan la tirada (ModTirada.porQue).
+        const porQue = (est, st) => typeof ModTirada !== 'undefined' && ModTirada.porQue ? ModTirada.porQue(est, st) : '';
+        const sobreCuenta = sobre > 0 ? `sobrepeso: ${Combatiente.sobrepesoCuentaTxt({peso: c.pesoEquipado, ranuras: c.ranurasDeMas, crg: num(c.final.crgmax)})} (te pasás ${fmt(sobre)})` : '';   // ⚖ con las ranuras de más (P312)
+        const modEva = porQue(estEva, 'eva');
         // Con sobrepeso la Evasión pide elegir: pagar 1 No2 para tirar sin penalidad o tirar con −N. Se elige acá, en el cuadro del duelo.
         const ops = sobre > 0
-          ? [{modo: 'evasion', itemId: 'pagado', etiqueta: '🏃 Evasión · pagando 1 No2', costo: 1, reglaNo2: Combatiente.defensaSinNo2(S.nitros, 1) ? {nombre: ((S.meta && S.meta.nombre) || 'Tu personaje').trim(), nitros: num(S.nitros), accion: 'Evasión pagando el sobrepeso'} : null, info: [`Evasión 🎲 ${Combatiente.conFijo(fx(evaV, 'eva', estEva), ee)}${evaInfo}`, `sin la penalidad de sobrepeso (−${fmt(sobre)})`, ...(num(S.nitros) < 1 && num(S.nitros) >= 0 ? ['⚠ sin No2: quedás en negativo (se descuenta al recargar)'] : [])]},
-             {modo: 'evasion', itemId: 'penal', etiqueta: `🏃 Evasión · con penalidad −${fmt(sobre)}`, motivoNo: '', info: [`Evasión 🎲 ${Combatiente.conFijo(fx(evaV, 'eva', estEva), ee)} −${fmt(sobre)}${evaInfo}`, 'no gastás No2']}]
-          : [{modo: 'evasion', itemId: '', etiqueta: '🏃 Evasión', motivoNo: '', info: [`Evasión 🎲 ${Combatiente.conFijo(fx(evaV, 'eva', estEva), ee)}${evaInfo}`]}];
+          ? [{modo: 'evasion', itemId: 'pagado', etiqueta: `🏃 Evasión · pagando 1 No2 para evitar la penalidad de sobrepeso (−${fmt(sobre)})`, costo: 1, costoTxt: '1 No2 (para evitar el sobrepeso)', reglaNo2: Combatiente.defensaSinNo2(S.nitros, 1) ? {nombre: ((S.meta && S.meta.nombre) || 'Tu personaje').trim(), nitros: num(S.nitros), accion: 'Evasión pagando el sobrepeso'} : null, info: [`Evasión 🎲 ${Combatiente.conFijo(fx(evaV, 'eva', estEva), ee)}${evaInfo}`, `sin la penalidad de sobrepeso (−${fmt(sobre)})`, sobreCuenta, ...(modEva ? [modEva] : []), ...(num(S.nitros) < 1 && num(S.nitros) >= 0 ? ['⚠ sin No2: quedás en negativo (se descuenta al recargar)'] : [])]},
+             {modo: 'evasion', itemId: 'penal', etiqueta: `🏃 Evasión · con la penalidad de sobrepeso −${fmt(sobre)}`, motivoNo: '', info: [`Evasión 🎲 ${Combatiente.conFijo(fx(evaV, 'eva', estEva), ee)} −${fmt(sobre)} (sobrepeso)${evaInfo}`, sobreCuenta, ...(modEva ? [modEva] : []), 'no gastás No2']}]
+          : [{modo: 'evasion', itemId: '', etiqueta: '🏃 Evasión', motivoNo: '', info: [`Evasión 🎲 ${Combatiente.conFijo(fx(evaV, 'eva', estEva), ee)}${evaInfo}`, ...(modEva ? [modEva] : [])]}];
         // Sin arma ni escudo equipado no se puede parriar (regla del dueño, 2026-09-28).
         const gratis = Combatiente.parryGratis(st => c.final[st], num((S.ataquesArma || {})._parry));   // Parada fácil (2026-10-06)
         const disparo = Combatiente.contraDisparo(d);   // contra un disparo, Parry solo con escudo (2026-10-09)
@@ -323,9 +335,15 @@ const FichaDuelo = (() => {
         if(disparo) armasYEscudosParaParry().filter(a => !Combatiente.sirveParaParry(a.item, true) && Combatiente.sirveParaParry(a.item, false)).forEach(a =>
           ops.push(Combatiente.parryApagado({modo: 'parry', itemId: a.item.id, itemNombre: a.item.nombre, etiqueta: `🗡 Parry · ${a.item.nombre}`, costo: 0, info: []}, 'contra un disparo solo se parrea con escudo')));
         armasYEscudosParaParry().filter(a => Combatiente.sirveParaParry(a.item, disparo)).forEach(a => {
-          const costo = gratis ? 0 : Combatiente.costoParry();
-          ops.push({modo: 'parry', itemId: a.item.id, itemNombre: a.item.nombre, escudo: String(a.item.tipoItem).startsWith('escudo'), etiqueta: `${String(a.item.tipoItem).startsWith('escudo') ? '🛡' : '🗡'} Parry · ${a.item.nombre}${gratis ? ' · gratis (Parada fácil)' : ''}`, costo, reglaNo2: Combatiente.defensaSinNo2(S.nitros, costo) ? {nombre: ((S.meta && S.meta.nombre) || 'Tu personaje').trim(), nitros: num(S.nitros), accion: 'Parry'} : null,
-            info: [`Parry 🎲 ${fx(statParaArma('parry', a.item), 'parry', S.efectos)}`, disparo ? 'si ganás, el disparo queda parado (sin Bloqueo)' : `si ganás, Bloqueo 🎲 ${fx(FichaCombate.bloqueoValor(S, a.item))}`, ...(costo > num(S.nitros) && num(S.nitros) >= 0 ? ['⚠ sin No2: quedás en negativo (se descuenta al recargar)'] : [])]});
+          // ⚖ Con sobrepeso, +1 No2 (2026-11-11): el Parry y el «Poner escudo» cuestan 2; con Parada fácil, 1. Lo mismo que cobra parryConArma.
+          const exP = num(Combatiente.extenuado(S.efectos));
+          const costo = Combatiente.conExtenuado(S.efectos, Combatiente.costoParrySobrepeso(gratis, sobre));
+          const costoTxt = Combatiente.costoParryTxt(gratis, sobre, costo > 0 ? exP : 0);
+          // 🛡 Contra un disparo, el escudo que lo para se gasta (2026-11-11, dueño: «la flecha queda clavada en el escudo y se pierde 1 punto de
+          // durabilidad»): se avisa en el botón, antes de elegir, con lo que le queda.
+          const clava = disparo ? Combatiente.disparoClavadoTxt(a.item, FichaCalculo.durableItem(a.item) ? FichaCalculo.durActual(a.item) : null) : '';
+          ops.push({modo: 'parry', itemId: a.item.id, itemNombre: a.item.nombre, escudo: String(a.item.tipoItem).startsWith('escudo'), etiqueta: `${String(a.item.tipoItem).startsWith('escudo') ? '🛡' : '🗡'} Parry · ${a.item.nombre}${!costo ? ' · gratis (Parada fácil)' : ''}${clava ? ' · −1 durabilidad' : ''}`, costo, costoTxt, reglaNo2: Combatiente.defensaSinNo2(S.nitros, costo) ? {nombre: ((S.meta && S.meta.nombre) || 'Tu personaje').trim(), nitros: num(S.nitros), accion: 'Parry'} : null,
+            info: [`Parry 🎲 ${fx(statParaArma('parry', a.item), 'parry', S.efectos)}`, disparo ? 'si ganás, el disparo queda parado (sin Bloqueo)' : `si ganás, Bloqueo 🎲 ${fx(FichaCombate.bloqueoValor(S, a.item))}`, ...(clava ? [clava] : []), ...(Combatiente.recargoSobrepeso(sobre) ? [`+1 No2 por sobrepeso (${sobreCuenta.replace(/^sobrepeso: /, '')})`] : []), ...(porQue(S.efectos, 'parry') ? [porQue(S.efectos, 'parry')] : []), ...(costo > num(S.nitros) && num(S.nitros) >= 0 ? ['⚠ sin No2: quedás en negativo (se descuenta al recargar)'] : [])]});
         });
         // 🏹 Parry a distancia (Shooter, 2026-10-12): con la habilidad y un arma a distancia en mano, contra cualquier ataque: Evasión contra el PdG,
         // siempre 2 SP (dueño: se usa en turno ajeno, así que no es un Flash que cuesta el doble) + el No2 de un disparo; si gana, cuenta como un Parry
@@ -333,14 +351,16 @@ const FichaDuelo = (() => {
         const hp = (S.habilidades || []).find(x => x && x.parryDistancia);
         if(hp) FichaCombate.armasEquipadasConDano(S).map(a => a.item).filter(it => it && it.armaDeRango).forEach(it => {
           const no2 = FichaCombate.costoAtaque(S, it), sp = Math.max(0, FichaBotonera.spMaximo(S, c) - num(S.spGastado)), arco = Combatiente.esArco(it);
-          ops.push({modo: 'parrydist', itemId: it.id, itemNombre: it.nombre, etiqueta: `🏹 Parry a distancia · ${it.nombre}`, costo: no2, arco,
-            motivoNo: no2 > num(S.nitros) ? `te faltan No2 (cuesta ${fmt(no2)})` : sp < 2 ? 'te falta SP (cuesta 2)' : '',
-            info: [`Evasión 🎲 ${Combatiente.conFijo(fx(evaV, 'eva', estEva), ee)}${evaInfo}`, `${fmt(no2)} No2 del disparo + 2 SP`,
-              arco ? 'si ganás, cuenta como Parry: para contraatacar, antes el dodge roll (alejarte 1 casillero, pagando sus No2)' : 'si ganás, cuenta como Parry: podés contraatacar']});
+          ops.push({modo: 'parrydist', itemId: it.id, itemNombre: it.nombre, etiqueta: `🏹 Parry a distancia · ${it.nombre}`, costo: no2, arco, contraEsquiva: true, contraTiro: true,   // 🏹 su contraataque propio: un disparo (P469)
+            // (P469, 2026-12-13) Ya no se apaga: una defensa se hace aunque falten No2 (queda en negativo, como toda defensa; en negativo lo frena
+            // sinReaccionesNo2, con el «Hacerlo igual»), y sin SP avisa y deja seguir (la mesa decide).
+            info: [...(sp < 2 ? [`⚠ te falta SP (cuesta 2, tenés ${fmt(sp)}): igual podés, lo decide la mesa`] : []), ...(no2 > num(S.nitros) && num(S.nitros) >= 0 ? [`⚠ te faltan No2 (cuesta ${fmt(no2)}): quedás en negativo, como en cualquier defensa`] : []), `Evasión 🎲 ${Combatiente.conFijo(fx(evaV + num(hp.parryDistEva), 'eva', estEva), ee)}${num(hp.parryDistEva) ? ` (con +${fmt(num(hp.parryDistEva))} del nivel 2)` : ''}${evaInfo}`, `${fmt(no2)} No2 del disparo + 2 SP`,
+              arco ? 'si ganás, podés contraatacarle con un disparo (su No2): antes, el dodge roll (alejarte 1 casillero, pagando sus No2)' : 'si ganás, podés contraatacarle con un disparo (su No2)']});
         });
         // ⚔ Contraataque (Warrior, 2026-10-13): con la habilidad, si esquiva con la Evasión puede contraatacar (2 SP + un primer ataque).
-        if((S.habilidades || []).some(x => x && x.contraEsquiva)) ops.filter(o => o.modo === 'evasion' || o.modo === 'parry' || o.modo === 'parrydist').forEach(o => { o.contraEsquiva = true; o.info = [...o.info, `⚔ si ganás ${o.modo === 'evasion' ? 'la Evasión' : 'el Parry'}, podés contraatacar con +2 PdG (Contraataque: 2 SP + un primer ataque), si lo alcanzás`]; });
-        if(num(compute().final.gentileza) > 0) ops.filter(o => o.modo === 'parry').forEach(o => { o.info = [...o.info, '⚔ si ganás el Parry y el Bloqueo, podés contraatacar (Devolver gentileza)']; });
+        const sinContra = Combatiente.motivoSinContra(d, H.armaContra(d));   // ⚔ solo cuerpo a cuerpo (2026-11-27)
+        if((S.habilidades || []).some(x => x && x.contraEsquiva)) ops.filter(o => o.modo === 'evasion' || o.modo === 'parry').forEach(o => { o.contraEsquiva = true; o.info = [...o.info, sinContra ? `⚔ Contraataque: ahora no (${sinContra})` : `⚔ si ganás ${o.modo === 'evasion' ? 'la Evasión' : 'el Parry'}, podés contraatacar con +2 PdG (Contraataque: 2 SP + un primer ataque), si lo alcanzás`]; });
+        if(num(compute().final.gentileza) > 0) ops.filter(o => o.modo === 'parry').forEach(o => { o.info = [...o.info, sinContra ? `⚔ Devolver gentileza: ahora no (${sinContra})` : '⚔ si ganás el Parry y el Bloqueo, podés contraatacar (Devolver gentileza)']; });
         // Stun (2026-10-06): no puede hacer nada; si lo atacan, su Evasión es 1 (sin Parry ni pagar el sobrepeso).
         if(Combatiente.stuneado(S.efectos)) return [{modo: 'evasion', itemId: '', etiqueta: '🏃 Evasión · Stun: 1', motivoNo: '', info: ['⚡ Stun: no puede hacer nada; su Evasión es 1']}];
         return Combatiente.sinReaccionesNo2(ops, S.efectos);   // Expuesto (Degollar): sin Parry
@@ -357,7 +377,7 @@ const FichaDuelo = (() => {
       },
       _defender: (d, modo, itemId) => {
         const S = getS();
-        if(modo === 'parry') FichaAcciones.parryConArma(S, itemId ? S.inventario.find(x => x.id === itemId) || null : null, undefined, ui);
+        if(modo === 'parry') FichaAcciones.parryConArma(S, itemId ? S.inventario.find(x => x.id === itemId) || null : null, undefined, ui, {disparo: Combatiente.contraDisparo(d)});
         else if(modo === 'parrydist'){   // 🏹 Parry a distancia: cobra (2 SP siempre, y el No2 del disparo) y tira la Evasión
           const it = S.inventario.find(x => x.id === itemId) || null, ee = evaEsp(d);
           FichaAcciones.gastarSp(S, 2, ui, 'Parry a distancia');   // 🩸 Maldito
@@ -365,7 +385,8 @@ const FichaDuelo = (() => {
           S.nitros = num(S.nitros) - pagoDist;
           FichaAcciones.tormentaPj(S, pagoDist, 'el Parry a distancia', ui);
           ui.cambio(['nitros', 'vitals']);
-          tirarValorStat(`Evasión (Parry a distancia${it ? ' · ' + it.nombre : ''}${ee.txt ? ', ' + ee.txt : ''})`, num(compute().final.eva) + ee.val, 'eva', ee.fijo);
+          const pdMas = num(((S.habilidades || []).find(x => x && x.parryDistancia) || {}).parryDistEva);   // ⬆ nivel 2 (P469): Evasión +2
+          tirarValorStat(`Evasión (Parry a distancia${it ? ' · ' + it.nombre : ''}${pdMas ? ', +' + pdMas + ' del nivel 2' : ''}${ee.txt ? ', ' + ee.txt : ''})`, num(compute().final.eva) + ee.val + pdMas, 'eva', ee.fijo);
           Combatiente.gastarPasoFantasma(d, ee);
         }
         else if(itemId === 'pagado' || itemId === 'penal'){   // Evasión con sobrepeso: la elección ya se hizo en el cuadro del duelo
@@ -392,15 +413,30 @@ const FichaDuelo = (() => {
       armaContra: d => {
         const S = getS();
         const usada = d.defensa && d.defensa.itemId ? S.inventario.find(x => x.id === d.defensa.itemId) : null;
-        const conDano = FichaCombate.armasEquipadasConDano(S);
+        // 🏹 El contraataque del Parry a distancia (dueño, 2026-12-13: «específicamente le dé un contraataque y es parte del skill»): un disparo con el
+        // arma con la que interceptó, contra cualquier ataque (`tiro`: no pide cuerpo a cuerpo; Combatiente.motivoSinContra).
+        if(d.defensa && d.defensa.modo === 'parrydist' && usada && usada.armaDeRango)
+          return {armaId: usada.id, armaNombre: usada.nombre, tipoDado: FichaCombate.tipoAtaque(usada), alcance: FichaCombate.alcanceDeArma(S, usada), tiro: true, maestria: Combatiente.maestriaTxt(st => compute().final[st], usada, 'contra')};
+        const todas = FichaCombate.armasEquipadasConDano(S);
+        // ⚔ Solo con un arma cuerpo a cuerpo (dueño, 2026-11-27): un arco, una ballesta o una varita no sirven; si hay una cuerpo a cuerpo en la otra
+        // mano, con esa. Con las manos vacías, a puño (como siempre). Con solo armas de rango: `sinCuerpo` (no se ofrece).
+        const conDano = todas.filter(a => Combatiente.sirveParaContra(a.item));
+        const enMano = (S.inventario || []).filter(i => i && i.equipado && !FichaCalculo.itemRoto(i) && FichaCombate.esMano(i.tipoItem) && FichaCombate.esArma(i.tipoItem));   // (una varita no tiene daño: también cuenta)
+        if(!conDano.length && enMano.length && !enMano.some(i => Combatiente.sirveParaContra(i))) return {armaId: '', armaNombre: '', tipoDado: 0, alcance: 1, sinCuerpo: true};
         const it = (usada && conDano.some(a => a.item.id === usada.id)) ? usada : (conDano.length ? conDano[0].item : null);
-        return {armaId: it ? it.id : '', armaNombre: it ? it.nombre : '', tipoDado: FichaCombate.tipoAtaque(it), alcance: FichaCombate.alcanceDeArma(S, it)};
+        return {armaId: it ? it.id : '', armaNombre: it ? it.nombre : '', tipoDado: FichaCombate.tipoAtaque(it), alcance: FichaCombate.alcanceDeArma(S, it), maestria: Combatiente.maestriaTxt(st => compute().final[st], it, 'contra')};   // ⚔ lo de las maestrías, para el cuadro (2026-11-20)
       },
       // ⚔ Contraataque (Warrior, 2026-10-13, dueño): al esquivar, 2 SP (siempre: es en turno ajeno) — el No2 de un primer ataque lo cobra el
       // duelo nuevo al tirar el PdG. Sin límite, mientras alcancen los recursos: si falta SP o No2, no se contraataca. '' = cobrado.
       contraPasiva: () => num(compute().final.gentileza) > 0,   // ⚔ Devolver gentileza (2026-11-05)
       contraEsquivaPagar: (d, armaC) => {
         const S = getS(), c = compute();
+        // 🏹 El del Parry a distancia ya está pago (los 2 SP de la habilidad): solo el No2 del disparo, que cobra el duelo nuevo al tirar el PdG.
+        if(d.defensa && d.defensa.contraTiro){
+          const arma = armaDelInv(armaC && armaC.armaId), no2 = FichaCombate.costoAtaqueEspecial(arma, 'contra', S);
+          if(no2 > num(S.nitros)) return `te faltan No2 (el disparo cuesta ${fmt(no2)}, tenés ${fmt(num(S.nitros))})`;
+          return '';
+        }
         if(!(S.habilidades || []).some(x => x && x.contraEsquiva)) return 'no tenés la habilidad Contraataque';
         const sp = Math.max(0, FichaBotonera.spMaximo(S, c) - num(S.spGastado));
         const arma = armaDelInv(armaC && armaC.armaId);

@@ -24,12 +24,9 @@ function hexInfoDatos(celda){
   const igual = c => c.col === celda.col && c.fila === celda.fila;
   elementos.forEach((el, id) => {
     if(id === ID_BORRADOR || !puedeVerElemento(el) || !celdasDeElemento(el).some(igual)) return;
-    let quedan;
-    if(el.venceMant !== null && el.venceMant !== undefined && mantenimientoNumero !== null){
-      const porTurnos = Math.round(num(el.turnos)) > 0 && colocadorEnOrden(colocadorDe(el));
-      quedan = porTurnos ? Math.round(num(el.turnos)) : Math.max(0, el.venceMant - mantenimientoNumero);
-    }
-    items.push(...HexInfo.describir(el, {quedan, oculto: !!el.invisible || (el.trampa && !el.disparada && soyGM && !el.descubierta)}));
+    const q = elementoTurnosQuedan(el), quedan = q ? q.quedan : undefined;   // ⏳ la misma cuenta que el relojito (js/07)
+    const porOjo = typeof elementoReveladoPorOjo === 'function' && elementoReveladoPorOjo(el);   // 👁 la trampa de un jugador, solo por Revelar lo oculto
+    items.push(...HexInfo.describir(el, {quedan, oculto: !!el.invisible || (el.trampa && !el.disparada && soyGM && !el.descubierta && trampaEsDelGM(el))}).map(x => ({...x, elId: id, ...(porOjo ? {porOjo: true} : {})})));   // (elId: para «👁 Revelar», js/122)
   });
   // Las auras de los tokens que se ven (un estandarte oculto o tapado por la niebla no se delata).
   const seVe = x => !(x.oculto && !soyGM) && !x.bajoTierra && (typeof tokenVisiblePorNiebla !== 'function' || tokenVisiblePorNiebla(x));
@@ -62,7 +59,7 @@ try { hexInfoAbierto = localStorage.getItem('hex-info-abierto') === '1'; } catch
 const hexInfoVacio = d => d.items.length === 1 && d.items[0].titulo === 'Nada la afecta';
 function hexInfoLista(d){
   const fila = x => `<li class="hi-${esc(x.clase || 'otro')}${x.oculto ? ' hi-oculto' : ''}"><span class="hi-ico">${esc(x.icono)}</span>` +
-    `<span class="hi-txt"><b>${esc(x.titulo)}</b>${x.oculto ? ' <em>👁 los jugadores no lo ven</em>' : ''}${x.detalle ? `<small>${esc(x.detalle)}</small>` : ''}</span></li>`;
+    `<span class="hi-txt"><b>${esc(x.titulo)}</b>${x.oculto ? ' <em>👁 los jugadores no lo ven</em>' : ''}${x.porOjo ? ' <em class="hi-por-ojo">👁 la ves porque estás revelando lo oculto</em>' : ''}${x.detalle ? `<small>${esc(x.detalle)}</small>` : ''}</span></li>`;
   return `<ul>${d.items.map(fila).join('')}</ul>`;
 }
 function hexInfoHtml(d, celda){
@@ -70,8 +67,9 @@ function hexInfoHtml(d, celda){
   const extra = vacio ? '<span class="hi-cuenta">Nada la afecta</span>'
     : `<span class="hi-cuenta">${n} cosa${n === 1 ? '' : 's'}</span><button type="button" class="hi-toggle" aria-expanded="${hexInfoAbierto}" ` +
       `title="${hexInfoAbierto ? 'Plegar' : 'Ver la descripción'}" aria-label="${hexInfoAbierto ? 'Plegar' : 'Ver la descripción'}">${hexInfoAbierto ? '▾' : '▸'}</button>`;
-  return `<div class="hi-cab"><b>⬡ ${esc(d.titulo)}</b>${extra}<span class="hi-coord">${celda.col} · ${celda.fila}</span>` +
-    `<button type="button" class="hi-cerrar" title="Cerrar (Esc)" aria-label="Cerrar">✕</button></div>${!vacio && hexInfoAbierto ? hexInfoLista(d) : ''}`;
+  return `<div class="hi-cab"><b>⬡ ${esc(d.titulo)}</b>${extra}<span class="hi-coord" title="Columna ${celda.col}, fila ${celda.fila}. El 📜 Historial nombra las casillas así.">casilla ${celda.col}·${celda.fila}</span>` +
+    `<button type="button" class="hi-cerrar" title="Cerrar (Esc)" aria-label="Cerrar">✕</button></div>` +
+    `${typeof revelarBotonesHex === 'function' ? revelarBotonesHex(d.items) : ''}${!vacio && hexInfoAbierto ? hexInfoLista(d) : ''}`;   // 👁 Revelar / 🙈 Volver a ocultar (js/122): se ven también con el cartel plegado
 }
 
 // El globo: pasando el mouse por la casilla marcada sale la descripción completa al lado del cursor.
@@ -130,6 +128,7 @@ setInterval(() => { if(hexInfoCelda) hexInfoRefrescar(); }, 500);
 
 // El borde de la casilla elegida, en el lienzo (lo llama js/05).
 function hexInfoDibujar(z){
+  if(typeof revelarCirculoUbicar === 'function') revelarCirculoUbicar();   // 👁 el circulito que sale de la trampa (js/122)
   if(!hexInfoCelda) return;
   const c = hexCentro(hexInfoCelda.col, hexInfoCelda.fila);
   ctx.save();
@@ -144,6 +143,7 @@ lienzo.addEventListener('pointerdown', e => {
   if(e.button !== 0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !hexInfoGestoLibre()) { if(e.button === 0) hexInfoCerrar(); return; }
   const {px, py} = posEvento(e), w = pantallaAMundo(px, py);
   if(tokenEn(w.x, w.y)){ hexInfoCerrar(); return; }
+  if(typeof elementoBotonEn === 'function' && elementoBotonEn(w)) return;   // ⚙📌🔁 un botón de la forma seleccionada: no es tocar la casilla (2026-12-03)
   hexInfoClic = {px, py, w};
 }, true);
 lienzo.addEventListener('pointerup', e => {
@@ -161,6 +161,7 @@ document.addEventListener('pointerdown', e => {
   const caja = $('#hex-info');
   if(caja && caja.contains(e.target)){
     if(e.target.closest('.hi-cerrar')) hexInfoCerrar();
+    else if(e.target.closest('[data-revelar-el]')){ if(typeof revelarElementoAplicar === 'function') revelarElementoAplicar(e.target.closest('[data-revelar-el]').dataset.revelarEl); }
     else if(e.target.closest('.hi-toggle')){
       hexInfoAbierto = !hexInfoAbierto;
       try { localStorage.setItem('hex-info-abierto', hexInfoAbierto ? '1' : '0'); } catch(_){}
@@ -168,6 +169,7 @@ document.addEventListener('pointerdown', e => {
     }
     return;
   }
+  if(e.target.closest && e.target.closest('#revelar-hud')) return;   // 👁 el circulito de la trampa (js/122): no cierra el cartel
   if(e.target !== lienzo) hexInfoCerrar();
 }, true);
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && hexInfoCelda) hexInfoCerrar(); });

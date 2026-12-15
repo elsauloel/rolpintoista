@@ -25,8 +25,26 @@ versión parecida en más de una, es candidato a juntar.
   titulo, alElegir, alCrearDeCero})` y `Biblioteca.guardar({tipo, datos,
   nombre, nivel})`; `Biblioteca.abrir` acepta `base` (entradas del código que siempre están, aunque Firebase falle) y `subtitulo(entrada)`. Crea su propio HTML. Depende de `sesion.js`. La usan `ficha.html` (pasivas) y
   `gm-tools.html` (creeps).
+  **`opts.filtro`** (2026-11-24, las pasivas): un filtro a medida `{inicial(), html(fp, {n, total}), pasa(e, fp), clic(el, fp), rotular?(e)}` en vez de los
+  chips sueltos; el conteo «Mostrando N de M» va en su pie. `guardar` acepta `etiquetas` (las que vienen marcadas), `gruposEnFila` (cada familia en su
+  renglón, sin «Otros») y `rotulos`.
+  **«✎ Etiquetas» con botoncitos** (2026-11-27, P316): `editarEtiquetas(st, ent)` abre su propia ventana (`#scrim-biblioteca-etiquetas`) con los mismos
+  botoncitos que «Subir» (`pintarTags(T)`, compartido): con `opts.filtro.grupos`/`rotulos` (las pasivas) cada familia en su renglón; si no, los menús
+  de `opts.grupos`. Un clic de `opts.filtro.clic` que devuelve `'limpiar'` también vacía el buscador (P358).
+- **`director.js`** (`Director`, 2026-12-03, dueño) — 👑 quién es el director del proyecto (el dueño de la Biblioteca), **sin su email escrito en el
+  código** (el repo es público): `director/actual` = {uid} en Firebase, que solo puede leer esa cuenta. `Director.soy()` (lo último que se sabe) y
+  `Director.revisar(u?)` (Promise). Lo usan `biblioteca.js`, `aviso-propuestas.js`, `items-subidos.js` y `datos/auditoria.html`; las reglas
+  (`esDuenoProyecto`) leen el mismo documento. Se carga antes que ellos (inicio, mapa, ficha, GM Tools, tiendas, auditoría).
 - **`creeps-base.js`** — `CREEPS_BASE`: 173 creeps (60 por escenario + 20 goblins + 14 kobolds + 15 hombres cabra + 20 debuffers + 30 humanos + tramperos/sigilosos, a auditar), en la biblioteca de creeps de gm-tools.
 - **`pasivas.js`** — `PASIVAS_BASE`: catálogo base de pasivas de Job (bonos a stats con escalones y regeneración de HP). La ficha lo ofrece en "+ Pasiva → catálogo"; se suma a las aprobadas desde Firebase (`biblioteca_pasivas`).
+  **🏷 Etiquetas y filtros** (2026-11-24, `docs/etiquetas-pasivas.md`): `FiltroPasivas` — tres familias (`GRUPOS`: 🎭 Rol = las 7 clases + `cualquiera`,
+  🤺 Estilo, 🧩 Función) en la lista `etiquetas` de cada pasiva; `pasa(etiquetas, filtros, {cualquiera})` (mismo grupo = o, grupos distintos = y;
+  sin etiqueta de una familia = cualquiera en esa familia; «sumar las de Cualquiera»), `rotular` («🏷 sin etiquetar» si no tiene ninguna nueva),
+  `sugeridas(datos)`/`paraSubir(datos)` (por lo que suma), `rolesDeCreep(sc, {base, subidos})` (por su `bibOrigen`; el Híbrido esencial = warrior y
+  tanque), `filasHtml`/`clic`/`inicial` (las filas de botoncitos, también en el asistente de personaje nuevo) y `paraBiblioteca(roles)` (el
+  `opts.filtro` de `Biblioteca.abrir`). Retira `CATEGORIAS_PASIVA`/`categoriaDePasiva`. `racial` y `criatura` quedan como etiquetas sueltas, sin filtro. (2026-11-27) `clic` devuelve `'limpiar'` en «✕ Limpiar
+  filtros» y vuelve a tildar «sumar las de Cualquiera» (P358; el buscador lo vacía quien lo tiene); `hayAlgo(st, {hayTexto})` (¿se muestra Limpiar?);
+  `rolDeClase(claseId)` (P315: el asistente de personaje nuevo abre con el rol de la clase marcado); `paraBiblioteca` suma `grupos()` y `rotulos` (P316).
 - **`sesion.js`** — configuración de Firebase, la cuenta (`fbUsuario`), la
   partida elegida (`FB_CAMPANA`, `localStorage`) y el miembro/partida
   actuales (`fbMiembro`, `fbPartida`). `fbEntrarAPartida()` es lo que cada
@@ -78,7 +96,88 @@ versión parecida en más de una, es candidato a juntar.
 - **`mesa-historial.js`** — el GM ve 🗑 en la cabecera de la Mesa para
   borrar todo el historial de tiradas; además, cada vez que el GM entra a
   una herramienta se borran solas las de más de 48 h (como mucho una vez
-  por hora por navegador). Nadie más puede borrar.
+  por hora por navegador). Nadie más puede borrar. El 🗑 borra también los
+  mensajes secretos (`Mensajes.borrar(null)`).
+- **`mensajes.js`** (`Mensajes`, 2026-11-22; ajustes P285 el 2026-11-24) — 🕊️ **mensajes secretos entre usuarios** (persona a persona, por uid) y
+  📣 **mensajes a todo el grupo**. Lo arranca `mesaEscuchar` (en los iframes del mapa no hace nada). **La paloma** (`#msj-flotante`, siempre a la
+  vista; en el mapa dentro de `#lienzo-caja`, en la ficha y GM Tools fijo y corrido a la izquierda de la Mesa si la tapa) es la ruta principal:
+  con algo sin leer (globito rojo: secretos + públicos) abre esa conversación (`abrirDesdePaloma`); si no, la ventana de conversaciones con
+  «🕊️ Mensaje secreto» / «📣 Mensaje a todo el grupo». La ventana (`abrirConversacion(uid | Mensajes.GRUPO)`) tiene arriba «📣 Todo el grupo»
+  y una conversación por persona; marca leído (secretos: `arrayUnion` en `leidoPor`; públicos: por navegador, `localStorage`
+  `msjPublicoVisto:<partida>`, con el evento `storage` para las otras pestañas). Mandar: la ventanita (`abrirMandar({para, publico})`: la casilla
+  «📣 Todo el grupo» o una por persona), **texto común en la caja de la Mesa + Enter = 📣 a todo el grupo** (2026-11-29, ver abajo), `/m Nombre texto` y
+  **`/r texto` = responder al último que me mandó un secreto** (`ultimoQueMeEscribio`; sin texto abre esa conversación; P318.4: si después de
+  `/r` viene el nombre de alguien —`calzar`, lo mismo que `/m`—, el nombre sale del texto y se le responde a esa persona). Autocompletado solo
+  con `/m` (`sugerencias(pers, frag, max, {grupo: true})`). **El público no tiene colección propia**: es una línea de la Mesa (`tiradas`,
+  `desde: 'publico'`, el texto en `texto`; `armarPublico`), así que lo ven todos y se borra como las tiradas; `escucharPublicos` lo escucha
+  aparte (`where desde == 'publico'`) para la conversación del grupo y el aviso. **En la Mesa** (`Mensajes.mesa(docs, tope)` en `mesaProcesar`):
+  los secretos que me llegaron (fucsia con brillo), los que mandé yo (`mesa-mensaje-mio`, sin brillo, borde punteado) y los públicos
+  (`mesa-publico`, dorado; `publicoHtml`); todos `_mensaje: true` (no son acción, tirada ni dado 3D) y sin duplicarse. El GM no ve lo de dos
+  jugadores (las reglas). **Al llegar uno** (secreto o público de otro): la paloma vibra (`msj-vibra`, ~1,4 s; con «reducir movimiento», un
+  contorno en vez de la animación) y sale un aviso flotante encima de ella (`#msj-avisos`, «🕊️ Te llegó un mensaje de X» / «📣 X le escribió a
+  todo el grupo», con el principio del texto; tocarlo abre la conversación; se va solo a los 7 s; como mucho 3). Además, un secreto llama a
+  `window.mensajesCronica(m)` si la página la define (el mapa, js/16: tarjeta `cronicaHtml`, con el texto entero desde P318.2). `borrar(antesDe|null)` (solo GM, por
+  `mensajes_indice`, sin leer) lo llaman el 🗑 de la Mesa y `Registro.nuevo`. Sin las reglas pegadas: `faltanReglas()` y `AVISO_REGLAS`.
+  `_cargar(lista, {nuevos, publicos})` carga mensajes en memoria para pruebas y capturas (no escribe). Lo puro (`personas`, `parsear`,
+  `armarDoc`, `armarPublico`, `ultimoQueMeEscribio`, `publicosNoLeidos`, `conversaciones`, `mezclarEnMesa`…) probado en `pruebas.html`. El mapa
+  no esconde nombres en una línea `publico` (js/29). Colecciones y reglas: `docs/workflow-firebase.md`. Sin sonido (queda para la música). Dudas:
+  P285 (aplicada), P318, P419.
+  **👥 Varias conversaciones a la vez** (2026-11-29, la cola; P419): **una conversación = las personas que leen el mensaje** (`participantes(m)` =
+  `lectores`): de a dos, la clave es el uid del otro (como antes); de tres o más, un **chat de grupo** con clave `'g:' + uids ordenados`
+  (`claveDe(m, yo)`, `claveGrupo`, `esClaveGrupo`, `uidsDeClave`). Responder en un chat (la caja del hilo o `/r` sin nombre:
+  `ultimaConversacion`) manda a todos los demás del chat. `abrirConversacion(clave)` acepta las tres (uid, `g:…`, `GRUPO`); la Mesa (`mesa.js`, con
+  `Mensajes.claveDe`) y la Crónica (`cronicaHtml(…, yoUid)` → `data-mensaje-abrir` = la clave) abren la del mensaje. **Nombre opcional**
+  (`mensajes_chats/<idChat(clave)>`, `{miembros, nombre, por, cuando}`, lo escucha `escucharChats`; `ponerNombre(clave, nombre)`; `nombreChatDe`,
+  `nombreChatLimpio`; sin nombre: «A, B y vos», `yVos`): «✎ Ponerle nombre» en la cabecera del chat y el campo «Nombre del chat» de la ventanita
+  de mandar cuando se marcan dos o más. `conversaciones(lista, yo, pers, chats)` → `{clave, tipo: 'dos'|'grupo', otros, integrantes, nombreChat,
+  nombre, msgs, noLeidos, ultima, ultimo}`; `convVacia`. **La lista de la paloma** (`dibujarConv`): arriba «📣 Todo el grupo» (`convGrupo()`),
+  después «👥 Chats de grupo» y «🔒 De a dos» (`partes(convs, archivo)`), cada fila con su numerito y una línea con lo último (`ultimaLinea`), lo
+  más reciente arriba; botón «＋ Nuevo». **📦 Archivar** (cada uno para sí; también el 📣): `archivo` = {clave: hora del último mensaje al
+  archivarla}; `archivada(c, archivo)` la esconde hasta que llega algo más nuevo; abajo «▸ Archivadas (N)». Se guarda en `mensajes_archivo/<uid>`
+  (`escucharArchivo`/`guardarArchivo`, `archivoPoner` poda a 300); sin las reglas, en `localStorage`. **🗑 Borrar** (`borrarMensaje`; el tacho
+  aparece al pasar el mouse por la burbuja): lo propio (`puedeBorrar`), secreto (mensaje + índice) o 📣 (la línea de `tiradas`); el GM, cualquiera
+  que vea. **Sin las reglas nuevas**: lo de antes anda igual (los chats de grupo, sin nombre) y lo nuevo avisa (`AVISO_NUEVAS`, `faltanNuevas()`;
+  el cartel rojo de la ventana sale recién cuando se intentó algo nuevo). `_chats(lista)` y `_archivo(a)` cargan en memoria para pruebas. Al borrar
+  la partida, `index.html` borra también `mensajes_chats` (por las líneas `chat-…` del índice) y `mensajes_archivo` de cada miembro.
+  **💬 Ayuda de comandos** (2026-11-29, P399): al tocar la caja vacía de la Mesa (`#mesa-formula`, en las tres herramientas) se abre hacia arriba
+  `.msj-ayuda` («Qué podés escribir acá»: arriba «✍ Escribí y apretá Enter: mensaje a todo el grupo» —una línea sin `partes`, solo texto—, después dados, `/m`, `/r`). Lo puro: `AYUDA` (cada línea con `clave`, `partes` {ver, ins} y `txt`) y
+  `ayudaLineas(texto)` (todas con la caja vacía, solo los comandos con «/», «/m», «/r»; ninguna con otra cosa), probadas en `pruebas.html` (también
+  que cada ejemplo lo entienda `parseDados` o `comando`). Tocar un ejemplo (`elegirAyuda`) deja su `ins` en la caja y llama a `mostrarSug` (con
+  `/m ` manda el autocompletado; con él abierto la ayuda no se muestra). Se cierra al escribir otra cosa, al salir de la caja, con Esc o al mandar;
+  ↑↓ + Enter/Tab eligen. Si se suma un comando nuevo, sumarlo a `AYUDA`.
+  **💬 Texto común = mensaje a todos** (2026-11-29, dueño; P400): al mandar lo escrito en la caja (Enter o «Tirar»), `queHacer(texto, parseDados)` (pura)
+  decide: `'tirada'` (una fórmula válida: **tiene prioridad**, la tira cada herramienta como siempre, aunque fuera «1d20» con intención de mensaje),
+  `'comando'` (`/m`, `/r`), `'barra'` (otro «/…»: avisa que ese comando no existe, no manda nada), `'vacio'` (nada) o `'publico'` (cualquier otro
+  texto → `enviarPublico`, el mismo 📣 de la paloma: línea `desde: 'publico'` de la Mesa, conversación «Todo el grupo», globito rojo y aviso).
+  **`/m Todos` y `/m Todo el grupo` ya no existen** (no están en `candidatos`, ni en el autocompletado, ni en la ayuda); si alguien los escribe,
+  `todosViejo(resto)` los reconoce: la caja avisa «Para escribirle a todos, escribí el mensaje directo, sin /m» y deja escrito solo el mensaje.
+  **El botón cuadrado 🕊️ al lado de «Tirar» se sacó** (lo reemplaza la paloma redonda fucsia); el placeholder es «Mensaje a todos o 2d6+3».
+  **Cómo se nombra a cada uno** (P392, 2026-11-29): `rotulo(persona)` → «Personaje (usuario)» (el primer personaje), «GM (usuario)» para el GM, el
+  usuario solo sin personaje; `nombreDe(uid, pers, guardado)` lo arma para un uid (si ya no está en la partida, el nombre guardado en el mensaje);
+  `otrosPersonajes` los que no entran en el rótulo. Lo usan todos los lugares (conversación, lista, ventana de mandar, aviso, Mesa, Crónica,
+  sugerencias de `/m`). `mesaHtml`/`publicoHtml`/`cronicaHtml` aceptan `pers` al final (sin él, las personas de la partida); al cambiar un nombre
+  (miembros o fichas) se redibuja la Mesa.
+- **`mesa-nuevas.js`** (`MesaNuevas`, 2026-11-26) — **qué líneas de la Mesa llegaron después de abrir la pantalla**: solo esas se animan en 3D, se
+  resaltan y avisan (giro libre, el ojo). Se decide con lo que trae Firebase ANTES del filtro de cada pantalla (el mapa de un jugador muestra la Mesa
+  vacía hasta tener los tokens y, sin esto, al llegar animaba las 30 viejas juntas): la primera carga y la copia local (`fromCache`) son viejas; una
+  que entra «por abajo» (más vieja que la más vieja de antes) también; lo nuevo que el filtro escondió un rato sigue nuevo hasta mostrarse
+  (`VIGENCIA_MS`). Puras: `nuevo()`, `pasar(est, docs, desdeCache, ahora)`, `esNueva`, `mostrada`, `docsDe(snap)`; probadas en `pruebas.html`.
+  `mesa.js` la usa (`mesaNuevasEst`, `mesaEsNueva(d)`) y escucha con `includeMetadataChanges` (un cambio solo de metadata, ya cargada, no redibuja).
+  Se carga **antes** de `mesa.js` en el mapa, la ficha y GM Tools.
+- **`tele-foco.js`** (`TeleFoco`, 2026-11-29) — las cuentas de la cámara durante la tele de un teletransporte, puras: `vistaPara({puntos, ancho, alto,
+  vista, margen?, zoomMin?})` (centrada entre la salida y la llegada, con el mismo zoom si entran; si no, se aleja lo justo), `casiIgual`, `interpolar`
+  (el viaje de una vista a otra) y `suave`. Lo usa el mapa (vtt-hexgrid/js/141); probado en `pruebas.html`.
+  (2026-11-30, P323) `pulsos({veoSale, veoLlega, poco})` → null | {sale, llega, hilo, corto, ms}: qué se dibuja de los pulsos de un portal (vtt-hexgrid/js/111).
+- **`escapados.js`** (`Escapados`, 2026-11-29, P418) — el creep que se va del mapa por un portal en combate: `gm/escapados` = {ids (Sí), pend
+  [{id, nombre, portal}], no (No)}. Puras (probadas en `pruebas.html`): `norm`, `anotar`, `responder` (null si ya se contestó), `quitar`, `pregunta`,
+  `enCombate(modo, iniciativa)`; con Firestore (solo el GM, transacciones): `anotarFS`, `responderFS`, `quitarFS`, `leer` y `resolverPendientes()`
+  (pregunta con Confirmar lo pendiente; devuelve los ids del «Sí»: una lectura justo después puede venir de la copia local). Lo usan el mapa (js/84,
+  js/143) y `combate-fin.js` (`creepsEnMapa`). Se carga antes de `combate-fin.js` en GM Tools y en `pruebas.html`, y en el mapa. **`CombateFin.yaCobrado(sc)`**
+  (mismo día): la marca `recompensado` solo saca a un creep del reporte mientras siga caído; en pie, vuelve a contar (P418 3).
+- **`zona-detalle.js`, volver y el invulnerable** (2026-11-29, P401): `ZonaDetalle.volvieron(antes, ahora)` (los ids que estaban fuera de combate y ya
+  no; lo recién visto no cuenta), `soloNegativa({dano, duelo, estado: ''|'debuff'|'buff'|otro, cura, luz, superficie})` (¿la zona solo hace cosas
+  malas?) e `invulnerableTxt(zona, quien, titila)`. Los usa el mapa (vtt-hexgrid/js/142 y js/08). Lo positivo (curas, buffs, Vida extra, Regeneración)
+  no mira la invulnerabilidad: `Combatiente.inmunidad` frena solo los `debuff` y la vida por turno negativa (probado en `pruebas.html`).
 - **`grilla-dados.js`** — la grilla de dados estilo Roll20 (D4…D100 × 1–6)
   que se abre al costado del botón "🎲 Dados"; cada clic es una tirada
   libre que se publica en la Mesa.
@@ -98,7 +197,13 @@ versión parecida en más de una, es candidato a juntar.
   rival sigue siendo manual a propósito — la herramienta solo recuerda y
   tira, no toca el estado del objetivo.
 - **`asistente-item.js`** (`AsistenteItem`) — crear o editar un ítem de
-  equipo (no consumibles) paso a paso: categoría y descripción → lo
+  equipo paso a paso (los consumibles, solo los propios «a mano»: ver abajo, 2026-11-22; **no van al catálogo**, P317, 2026-11-24:
+  un botón de `cfg.botones` con `alCatalogo: true` no se muestra mientras se arma un consumible, y `cfg.sinAMano` —el editor del catálogo
+  de fábrica— manda Consumible directo a `cfg.onConsumible`; la regla es `Combatiente.noVaAlCatalogo(item)` / `CONSUMO_A_MANO_NO_SUBE`, y la
+  respetan `FichaEditor.subirAlCatalogo`, `EditarItem.subir`/`abrir`, `publicarEnCatalogoGM` y, como última puerta, `Biblioteca.guardar`
+  con `tipo: 'items'`; `paso-a-paso.js` acepta `extras[].visible(api)`; 🎲 desde el 2026-11-24, P284: «Tirada al consumirlo» opcional en el paso
+  Unidades, en `tiradaExtra`, validada con `Combatiente.consumoTiradaValida`; la tiran sola los caminos de Consumir y `consumoAManoMesa(it, r)` la suma
+  a la línea ✋ — `ui.tirarExtra` devuelve `{formula: r}` —; el Ver: `consumoTiradaTxt`): categoría y descripción → lo
   práctico según la categoría (armas: Tipo, empuñadura, peso/daño, bonos,
   efectos al golpear; defensa: Defensa y resistencias a crítico; el resto:
   bonos) → estado al equipar, precio/lugar → resumen. Lo usan
@@ -144,6 +249,8 @@ versión parecida en más de una, es candidato a juntar.
   un HTML que se muestra debajo de la grilla (el mapa pone ahí el link
   "Personalización 🎲" a `prueba-dados.html`); sin `pie` no aparece nada.
 
+- **`nombre-repetido.js`** — `NombreRepetido` (2026-11-30): los nombres de la partida (personajes, sus invocaciones, creeps y, en el mapa, los tokens); `libre(base, n)` para nombrar una copia sin repetir y `vigilar([[selector, el → id propio]])` para avisar (sin bloquear) si alguien escribe un nombre que ya tiene otro. Lo usan la ficha, GM Tools, el personaje nuevo y la habilidad que invoca.
+- **`clases-personaje.js`** — `ClasesPj` (2026-11-30): la clase del personaje (`meta.claseId` de la lista u `_otra`, `meta.clase` el nombre que se muestra, `meta.subclase` el nombre libre, `meta.clasesExtra` las desbloqueadas a 2 de Job). Lo usa `ficha-personaje/js/15-clases.js`; diseño en `docs/lista-de-diseno.md`.
 - **`skills-clase.js`** — `CLASES_SKILLS`: el pool de habilidades de las 7 clases (las auditadas van automatizadas; el resto, con `skillSA`, solo se anuncia y su descripción empieza con "(Sin auditar)")
   ya cerradas (las 7 clases, la mayoría todavía vacía). La ficha lo ofrece en
   "+ Habilidad → De clase" (`abrirHabClase`/`agregarHabClase`) y copia la skill
@@ -202,6 +309,30 @@ versión parecida en más de una, es candidato a juntar.
 - **Polilla mística: botón flotante siempre visible** (2026-09-27, pedido del dueño): el consumible ya creaba, al usarlo, el estado permanente «Polilla revoloteando» (`efectoNombre` del ítem). Ahora, mientras ese estado esté activo, un botón flotante 🦋 (`renderPolillaBoton`, esquina inferior izquierda, z-index por encima de cualquier ventana o del duelo) queda siempre visible; al tocarlo (`usarPolilla`) suma **+2 a la última tirada propia del log** (no vuelve a tirar nada — la Mesa ya publicada no se reescribe, se anuncia con `publicarRecordatorios`) y el estado se saca solo. Sin ninguna tirada en el log, no hace nada y avisa. Vale solo en `ficha-personaje/ficha.html` (personaje, no invocaciones ni creeps).
 - **PdG.Mg → PdG.Esp, Res.Mg → Res.Esp** (2026-09-27, pedido del dueño): son los mismos dos stats de siempre (PdG y resistencia derivados del atributo **Especial**), solo cambió la **etiqueta** — los ids **no cambiaron** (`pdgmg`, `resmg`). Se renombró en las tres herramientas (`STAT_LABEL`/`CREEP_DERIVED_STATS`), en `datos/catalogo.json` (texto de ítems), en `comun/creeps-base.js`/`skills-creep-base.js`/`pasivas.js`/`duelo.js`/`asistente-duelo-hab.js`/`asistente-trampa.js`/`trampas-base.js`, en `datos/catalogo-editor.html`/`auditoria-creeps.html`/`auditoria-defensa.html` y en el manual (`manual-usuario/notas/`, recompilado). Las entradas históricas fechadas (preguntas-abiertas.md, CLAUDE.md de otras carpetas) **no** se reescribieron a propósito — un "PdG.Mg" en una nota vieja es el "PdG.Esp" de hoy. Motivo: **Taunt** (Tanque) pasó de tirar Especial puro a tirar **PdG.Esp** contra el **Res.Esp** del objetivo, y "mágico" ya no describía bien un efecto que no siempre es magia.
 
+- **⏱ `duelo.js`, la cuenta del duelo aparte de un escondido** (2026-11-30, P421 ✅, P423): `ocultoCartelHtml` suma `[data-solo-cuenta]` con
+  `NoVisto.cuentaOcultoTxt` («⏱ Si no tirás, en N s se tira solo por vos» / «⏸ Esperando: terminá el otro duelo…»), y el botón del duelo minimizado
+  `NoVisto.cuentaOcultoChip` («· ⏱ 25 s» / «· ⏸ esperando: terminá el otro duelo»; `el._txtBase`). `ocultoCuentaTick` (cada 1 s, todas las pantallas)
+  los pone al día. La cuenta: `ocultoCuentaDe(d, ahora)` con `ocultoQueda(o)` (pura, exportada: lo que falta según `ocultoPlazo`, y lo que falta para
+  el tope) sobre un reloj propio (`cuentaVisto`, con `ocultoReloj`/`firmaOculto`; lo «ocupado» con `ocultoOcupado`, solo con `cfg.veOculto`); en la
+  pantalla del GM, su `ocultoVisto` (el que decide). Probado con clics (cola192).
+- **🗕 Ajuste (2026-12-04, dueño: «que tarde 5 o 10 segundos… una animación suave, lenta… si alguien cae, que se minimice de inmediato»)**:
+  `MIN_TRAS_MS` = 8 s (0,4 s con `cayoEnDano`); `bajarALaTira(id, rapido)` (exportada) achica el cuadro despacio (1,5 s; 0,65 s si cayó) hacia la tira y la
+  tira entra y brilla dos veces; los 30 s cuentan desde que llegó a la tira (`autoCierreEnTira`, `a.enTira`). Antes, el cuadro dice «Se minimiza en N s».
+  `RESUELTO_VISIBLE_MS` = 42 s. El mapa (js/148) baja el duelo abierto en cuanto cae el personaje (`caidaEntrada`, `caidaSalvado`).
+- **🗕 `duelo.js`, el duelo terminado se minimiza solo** (2026-12-04, dueño; reemplaza los 20 s de abajo): `AUTOCIERRE_MS` = 30 s y
+  `RESUELTO_VISIBLE_MS` = 32 s. `autoCierreContar` programa `a.minTimer`: a `MIN_TRAS_MS` (1,6 s), si no espera nada (`motivoEspera`), no está quieto y
+  sigue abierto, `apartar(a.id)` lo baja a la tira; el chip dice «… · duelo resuelto: clic para ver el detalle» y el `tic` le suma «· se cierra en N s»
+  (`_txtBase`). Abrirlo desde la tira (`abrir`) lo deja quieto (`autoCierreQuieto`: sin cuenta). Con algo de la fila para usar, queda abierto como antes.
+- **⏳ `duelo.js`, el cierre solo del duelo terminado espera** (2026-11-28, dueño, la B; P383): `AUTOCIERRE_MS` y `RESUELTO_VISIBLE_MS` = 20 s. Al dibujar,
+  `autoCierreArmar(d, terminado, motivoEspera(filaOpciones(d)))`: si la fila «⚡ Entre tiradas» de esta pantalla ofrece algo que cambia ese duelo
+  (`motivoEspera(ops)`, pura, exportada: Enyetar, Golpe de suerte, Moneda / WC, Polilla, Mal de ojo; no el Empower), la cuenta queda parada y el pie dice
+  «⏳ Esperando: podés usar …» con «Dejar pasar» (`data-dejar-pasar`), y la fila va abierta aunque el duelo sea ajeno. Usar algo de la fila o Dejar pasar
+  lo anota en `usoFila`: ya no espera y, al volver a resolverse, cuenta 20 s aunque haya pasado el tope de 15 s. `revisarPasos` borra `resueltoDesde`
+  mientras el duelo no está resuelto o está en pausa por la yeta (`enYeta`), así todas las pantallas vuelven a contar desde la nueva resolución.
+  **⏳ Tope de 90 s** (2026-11-28, dueño, P383 ✅): `ESPERA_TOPE_MS` = 90 s. La espera cuenta desde `resueltoDesde` (la nueva resolución, si hubo yeta;
+  en pausa no cuenta: `esperaBase(a)` → null); `esperaContar(a)` pone al día el cartel cada medio segundo (`[data-espera-txt]`) y a 0 cierra el cuadro,
+  abierto o minimizado. Puras, exportadas y probadas: `esperaQueda(desde, ahora, tope?)` (ms que quedan, null en pausa) y `esperaTxt(motivo, quedaMs)`
+  («⏳ Esperando: podés usar 😈 Enyetar (arriba, en «⚡ Entre tiradas») · se cierra en 45 s»).
 - **`duelo.js`, hook opcional `dueloParesActivos`** (2026-09-27, pedido del dueño): cada vez que `dibujarChips()` recalcula qué duelos quedan minimizados/de fondo para esta pantalla (no el que está con el cuadro grande abierto acá mismo), llama a `dueloParesActivos([{id, atacanteTokenId, defensorTokenId}, …])` si esa función existe (`typeof === 'function'`) — no rompe ficha ni gm-tools, que no la definen. La usa `vtt-hexgrid/mapa.html` para hacer latir en el lienzo a los dos tokens involucrados (ver su `CLAUDE.md`), así se entiende entre quiénes hay acción sin reabrir el cuadro.
 
 - **`asistente-duelo-hab.js`, "Ignora la Defensa" independiente del tipo** (2026-09-27, Paso 6 de las reglas de casteo — el tipo de daño de una habilidad ya lo cubría este asistente, construido el mismo día): antes, el tipo (Arcano/Fuego/Hielo/Rayo/Físico) ataba siempre "ignora armadura" (mágico = sí, físico = no), lo que contradice el Paso 1 de `docs/reglas-casteo.md` (lo que ignora la armadura es cómo se narra, no el elemento — una "aguja de hielo" física no ignora, aunque sea "Hielo"). Ahora hay un tilde aparte, **"Ignora la Defensa"**, que arranca según el tipo elegido pero se puede destildar a mano para esa excepción (`st.ignoraDano`, se resetea al cambiar el tipo). `habDueloDe` (ficha) y `habDueloCreep` (gm-tools) leen `c.ignoraDano` si está definido; si una habilidad vieja no lo tiene, siguen infiriéndolo del tipo como antes (compatible hacia atrás).
@@ -909,7 +1040,7 @@ versión parecida en más de una, es candidato a juntar.
   está lista; la usan el reenvío del duelo (si no, la Botonera o las Acciones aparecían encima del duelo) y
   `precargarMarco()` del mapa (6 s después de entrar carga la ficha propia o GM Tools para que la primera apertura no espere).
 - **Durabilidad, variable de diseño** (2026-09-30, dueño): `Combatiente.durMax(item)` / `durPorPeso` / `durTexto` /
-  `esDurable` — 3 puntos por punto de Peso salvo que el ítem traiga `durPorPeso` (4–5 = más resistente, 2 = frágil), mínimo
+  `esDurable` — (desde el 2026-11-11: **6 por punto de Peso, mínimo 6**; `migrarDurItem`/`marcarDur`, `durV: 2`) antes: 3 puntos por punto de Peso salvo que el ítem traiga `durPorPeso` (4–5 = más resistente, 2 = frágil), mínimo
   3. `asistente-item.js` lo pregunta (paso Peso y daño / Peso-Precio) y lo muestra en el resumen; los "Ver" de ficha, GM Tools,
   tienda y editor del catálogo muestran «Durabilidad N (X por punto de Peso)». `Plantillas.limpiar('items')` ya no sube `dur`
   ni `armRota` (desgaste de la copia). El motor ahora también se carga en `vendor-generator.html` y `catalogo-editor.html`.
@@ -924,9 +1055,143 @@ versión parecida en más de una, es candidato a juntar.
 
 - **`ficha-habilidades.js`** (`FichaHabilidades`, 2026-10-01, paso 5 nivel B área 3) — el costo en SP/No2 de una habilidad de personaje (fijo, "X", "como un ataque") y el estado "del sistema anterior" que una habilidad o un ítem pone al ejecutarse/consumirse (`aplicarEfectoDeConsumo(S, it, presets)`, con `configEfectoDe` y `flagsDePreset`). gm-tools e invocaciones tienen su propia versión, con diferencias de verdad (P137).
 - **`ficha-guardado.js`** (`FichaGuardado`, 2026-10-01, paso 5 nivel B área 4) — **la forma de un personaje y cómo se guarda y se lee de Firebase**, sin la ficha: `DEFAULT` (el personaje en blanco), las migraciones de fichas viejas, `normalizar(datos, {mezclarCatalogo})` (mezcla con el personaje en blanco; devuelve `{S, tiposMigrados}`), `completar(S)` (migraciones repetibles y No2 llenos; usa `FichaCalculo`), las partes (`PARTES`, `partes(S)`, `leerParte`, `armarDatos(docs)`, `aplicarParte(S, parte, datos, o)`) y **`leer(db, ruta)` / `cargar(db, ruta)`**: traen un personaje UNA vez (`ruta` = `fbRutaCampana('fichas/<id>')`), con `cargar` devolviendo además `S` listo para `FichaCalculo`/`FichaCombate`/`FichaHabilidades` — así el mapa puede leer un personaje sin cargar la ficha. Necesita `catalogo.js` antes; `completar`/`cargar`, `ficha-calculo.js`.
-- **`ficha-sesion.js`** (`FichaSesion`, 2026-10-01, paso 4 etapa 3a, `../docs/plan-paso4-etapa3.md`) — **tener abierto un personaje en vivo**, para cualquier pantalla: `nueva(id, duenoUid, cargada, soloLectura)` (el objeto de la sesión: `fichaVivo` en la ficha), `escuchar(f, o)` (lo arma la primera vez y aplica lo que cambia desde otra ventana; `o` trae qué hacer en cada momento: `alDoc`, `alCargar` —que tiene que poner `f.cargada = true`—, `alControl`, `aplicarParte`, `alCambiar`, `alErrorPartes`, y `vigente()`), `guardar(f, forzar, o)` (solo las partes que cambiaron, cuando quedan quietas 1,2 s o cada 5 s; reintenta a los 8 s y avisa solo la primera vez: `o.alError(err, primeraVez)`), `pendiente(f, partes)` y `cortar(f)`. Dos pantallas con el mismo personaje se comportan como dos ventanas de la ficha (en cada parte gana la última que guarda). La ficha (`js/12`) lo usa con sus carteles; el mapa lo va a usar para la Botonera nueva. Necesita `ficha-guardado.js`.
+- **`ficha-sesion.js`** (`FichaSesion`, 2026-10-01, paso 4 etapa 3a, `../docs/plan-paso4-etapa3.md`) — **tener abierto un personaje en vivo**, para cualquier pantalla: `nueva(id, duenoUid, cargada, soloLectura)` (el objeto de la sesión: `fichaVivo` en la ficha), `escuchar(f, o)` (lo arma la primera vez y aplica lo que cambia desde otra ventana; `o` trae qué hacer en cada momento: `alDoc`, `alCargar` —que tiene que poner `f.cargada = true`—, `alControl`, `aplicarParte`, `alCambiar`, `alErrorPartes`, y `vigente()`), `guardar(f, forzar, o)` (solo las partes que cambiaron, cuando quedan quietas 1,2 s o cada 5 s; reintenta a los 8 s y avisa solo la primera vez: `o.alError(err, primeraVez)`), `pendiente(f, partes)` y `cortar(f)`. Dos pantallas con el mismo personaje se comportan como dos ventanas de la ficha. La ficha (`js/12`) lo usa con sus carteles; el mapa, para la Botonera nueva, el Mantenimiento y `editarPersonajeMapa`. Necesita `ficha-guardado.js`.
+  **💾 No se pisan (2026-11-27, P370, la A):** `guardar` escribe en una **transacción**: lee el documento principal y cada parte que va a escribir; si la
+  parte cambió en Firebase desde la última que leyó esta pantalla (`f.ultimo`), no la pisa: escribe `mezclar(parte, base, mio, servidor)` (pura,
+  exportada; probada en `pruebas.html`): lo que esta pantalla no tocó queda como en Firebase, lo que solo cambió ella se escribe, los contadores de
+  `CONTADORES` (`general`: `hp`, `spGastado`, `nitros` —puede quedar negativo; en `null` = llenos, el menor—, `ataquesTurno`, `ataquesArma`, con la
+  marca `_golpe` como máximo) suman la diferencia, y si las dos cambiaron la misma lista o texto gana esta, solo ahí (`choques`, aviso en la consola;
+  P371). Si el resumen de Firebase no es el último que vio (`f.ultimoResumen`), la pantalla está atrasada: lee también las otras partes y se pone al
+  día. Lo que se juntó vuelve a la pantalla con `f.aplicarDeAfuera(lista)` (lo arma `escuchar`: `aplicarParte` + `alCambiar`), sumado a lo que se
+  haya cambiado mientras tanto; en ese caso el resumen público no se escribe en esa vuelta sino en la siguiente (`f.otraVez`), ya con todo. Mientras
+  una parte se escribe, lo que llega de afuera para ella no se aplica (`f.llegoDurante`): al terminar, si no estaba en lo leído, se relee del servidor
+  y se suma. Una transacción no anda sin conexión: falla, avisa (`alError`, la primera vez) y reintenta a los 8 s (`f.reintentarDesde`). Sin reglas nuevas.
 - **`ficha-botonera.js`** (`FichaBotonera`, 2026-10-01, paso 4 etapa 3b) — **el dibujo de la Botonera de un personaje**: `html(S, {modoMapa, parryArmaPendiente, lupa})` → `{html, nitros, sp, def}` y sus ayudantes (`costoHabilidadTxt`, `sinNitrosPara`, `costoNitrosHab`, `consumeButton`, `habAutomatizada`/`modoHab`/`dueloDe`, Inteligencia y Talentos, sigilo/sentado, Percepción aumentada…), todos con `S` como parámetro. Lo usan la ficha (`renderBotonera` y los mismos nombres como atajos) y el mapa (⚗ Botonera nueva). Desde la 3c también arma tiradas sin publicarlas: `tiradaStat(S, statId)` y `tiradaPercepcion(S, azar)` → `{origen, r}` o `{error}` (la ficha usa la de Percepción; el mapa, las dos).
 - **`ficha-resumen.js`** (`FichaResumen`, 2026-10-01, paso 4 etapa 3c) — **el resumen público de un personaje** (lo que leen los tokens del mapa, el Tablero, la Calculadora de crítico, el historial): `resumen(S, {control, miniaturaInv})`, más los estados derivados (`estadosDePasivas`, `estadoSobrepeso`, `estadosTodos`), `estadoActivo`/`costoMoverCasillero` y el No2 máximo de una invocación (`invNitrosMax`, `invModTotal`, `invFuentesEquipo`). La ficha lo usa con sus nombres de siempre (`fichaResumen`…); el mapa lo va a usar para guardar un personaje desde la Botonera nueva. **Un dato nuevo que tenga que ver el mapa va acá.** Necesita ficha-calculo, ficha-combate, ficha-botonera y combatiente antes.
+- **🥷 `Combatiente.sigiloAguanta(saco, valor)` / `sigiloAguantaTxt(saco, valor, {creep, nombre})`** (2026-11-24): ¿el daño le sacó vida sin pasar su
+  Sigilo? y el cartel «🥷 Te hicieron N de daño, pero no alcanzó tu Sigilo (S): seguís escondido.» (un creep, en tercera persona para el GM). Lo usa
+  el mapa (vtt-hexgrid/js/03, `sigiloAguantaAvisar`).
+- **⏳ `Combatiente.hastaTxt` con «mientras…»** (2026-11-24): un `hasta` que empieza con «mientras» se muestra tal cual (sin anteponer «hasta»): el
+  Silencio del Tótem dice «mientras esté en el aura del tótem» (vtt-hexgrid/js/134).
+- **☥ Con qué vuelve un personaje caído** (2026-11-20, dueño; `ficha-acciones.js` + `combatiente.js`): `FichaAcciones.formasDeVolver(S)` → [{id: 'llama' |
+  'pacto' | 'ankh', hp, u}] (la Llama de Fénix, el Pacto, un Ankh de Reencarnación en el cinturón), sin tocar nada; `revisarAnkh(S)` sigue sincrónica y
+  devuelve el nombre, pero **solo revive si hay UNA sola forma**: con más de una devuelve null y el personaje queda caído hasta que quien lo maneja elija
+  (`volverPendiente(S)` → las opciones si está en 0 con dos o más; `volverCon(S, id)` aplica solo esa y no gasta las otras). El cartel y los textos:
+  `Combatiente.volverOpciones(nombre, formas, porGM)` (→ `{texto, o}` para `Confirmar.elegir`), `volverTxt`, `volverIcono`, `volverPendienteTxt`. El
+  resumen público lleva `volver` (lo usa el mapa, js/98). Quien llame a `revisarAnkh` no tiene que cambiar nada.
+- **☥ Al volver de la muerte se van los estados** (2026-11-20, dueño: «al resucitar se le borran todos los estados alterados… tanto los buenos como los
+  malos»; `combatiente.js`): **el punto común de toda vuelta a la vida es `Combatiente.volverLimpio(quien, campo, forma)`** (`quien` = el personaje `S`
+  con `'efectos'`, o un creep / una invocación con `'estados'`; `forma` = 'llama' | 'pacto' | 'ankh' | 'revive'). Saca los estados y anota la vuelta;
+  la pantalla la cuenta con `vueltaTomar(quien)` → `{forma, sacados}` (una sola vez) y los textos `vueltaTxt(nombre, sacados)` («☥ X volvió: se le
+  fueron N estados (…)»), `vueltaAviso(sacados)`, `vueltaIcono(forma)`. Lo llaman `FichaAcciones.volverCon` (Llama, Pacto), `aplicarRevivirConAnkh`
+  (Ankh del cinturón o a mano) y `revisarMuerte` cuando deja de estar caído (✚ Revivir, el consumible Revive, la vida subida a mano); el creep con la
+  Llama en su Mantenimiento (`CreepAcciones.fenixCreep`); GM Tools al revivir un creep; y el mapa (ver vtt-hexgrid/CLAUDE.md). **Una forma nueva de
+  volver tiene que llamar a `volverLimpio`.** Qué queda (`quedaAlVolver(e)`; `alVolver(estados)` es la versión pura → `{quedan, sacados}`): lo apagado,
+  lo `derivado` (pasivas, sobrepeso, Armadura rota de las piezas), lo del equipo (`origenItem`, `anillo`, «Inmune a X»), Titilando, la Llama de Fénix
+  sin usar, Vuela, Armadura rota, Desarmado, Bronca y Toques de carga. Todo lo demás se va (con o sin turnos). Al caer también se van, con el mismo criterio (ver «☠ Al caer se van los estados», más abajo).
+  Lo dudoso: P256. La ficha lo cuenta en `renderVitals` (js/02): toast y línea en la Mesa.
+- **💨 La Prisa: +5 FIJO al resultado de la Iniciativa** (2026-11-22, dueño: «la Prisa quiero que sea +5 al resultado de la tirada. Fijo»; reemplaza lo del
+  2026-11-20, que sumaba 5 al número de Iniciativa = el tamaño del dado). Stat nuevo **`inifijo`** («Iniciativa fija», en `FichaCalculo.EXTRA`): se suma
+  al RESULTADO, no cambia el dado. La pasiva da `{stat: 'inifijo', val: 5}`; las dos copias viejas (`prisa` y `ini` +5, con poolId o nombre «Prisa») las
+  convierte `Combatiente.pasivasAlDia` (ahora también `renderAll` de la ficha) y `modsPasiva` las lee ya convertidas. `Combatiente.iniFijoDe(fuentes)` →
+  `{val, de}`, `conIniFijo(r, fijo)` (la tirada con «1d6 +5 Prisa», el total, la ventaja y el estado «Prisa +5» para la Mesa) e `iniFijoDeResumen(r)`;
+  cada quien da su fijo con `FichaCalculo.iniFijo(S, c)`, `CreepCalculo.iniFijo(sc)` e `InvCalculo.iniFijo(inv)`. Lo aplican todas las tiradas de
+  Iniciativa: `FichaAcciones.tirarValorStat` y `FichaBotonera.tiradaStat` (ficha y Botonera del mapa), `CreepAcciones.tirada` (Acciones), `InvAcciones.tirada`
+  y el mapa (js/04). El resumen publica `iniFijo` (siempre, aunque sea 0) e `iniFijoDe`. La 🔍: `lupaTirada(valor, fijo)` suma «Prisa +5 (al resultado)» y
+  «Se tira 1d6 +5 Prisa»; el botón de la Botonera dice «🎲+5» y lo explica en su globo. Dudas: P279.
+- **`fx-ataque.js`** (`FxAtaque`, 2026-12-09) — las animaciones del ataque común, puro: `esComun(d, esDisparo)`, `pasos(d, vistos, esDisparo)` (qué
+  paso del duelo toca animar: pego / esquivo / parry / bloqueado / golpe), `DUR`, `CARTEL` y la geometría (`swing`, `bamboleo`, `sacudida`, `choque`,
+  `tajo`). Lo dibuja el mapa (vtt-hexgrid/js/159); probado en `pruebas.html`.
+- **`fx-revelado.js`** (`FxRevelado`, 2026-11-30, P429) — «👁 ¡Revelado!», puro: `tiempos(poco)`, `alfaToken(ms, poco)` (el token aparece en 0,5 s),
+  `manchas(semilla, n)` / `mancha(m, ms, poco)` (el humo que se abre y se va en 0,9 s), `revelados({antes, ahora, escondidoEn, ahoraMs, ventana})` (los
+  que se acaban de ver y estaban escondidos para esa pantalla) y `CARTEL_TXT`. Lo dibuja el mapa (vtt-hexgrid/js/145); probado en `pruebas.html`.
+- **👂👀 `NoVisto.espaldaAviso({nuevoEnMapa, estabaALaVista, seMovio, pasosSilenciosos})`** (2026-11-30, P429) → `'pasos'` | `'aparecio'` | `''`: qué
+  aviso da un rival que entra a la espalda de alguien (vtt-hexgrid/js/49). En Sigilo no está a la vista, así que no da pasos.
+- **`orden-turnos.js`, guardar sin pisar** (2026-11-29): `OrdenTurnos.mezclarGuardado(base, mio, serv, {claves})` → `{datos, choques}`: lo que esta
+  pantalla no tocó queda como en Firebase; los objetos clave por clave; `orden` fila por fila (por id; sumadas y sacadas de las dos); `turno` por
+  QUIÉN lo tiene. Base null = solo cuentan `claves`. `OrdenTurnos.estable(v)` (JSON con las claves ordenadas). Lo usa `guardarIniciativa` (js/04).
+- **`orden-turnos.js`, `mismoPaso(serv, paso)`** (2026-11-30): ¿el orden guardado en Firebase sigue en el paso del que partió esta pasada? (true sin
+  orden guardado). Lo usa ▶ Siguiente (vtt-hexgrid/js/04) como `si` de `guardarIniciativa`: dos pasadas desde el mismo paso pasan el turno una sola vez.
+- **`orden-turnos.js`, de quién es el turno** (2026-11-30, P425): `OrdenTurnos.turnoComo({tipo, conocido, ocultoGM})` → 'nombre' | 'gm' (cómo se le
+  dice a quien NO lo ve) y `turnoTexto({como, nombre})` → «Es el turno de X» / «Es el turno del GM» (`TURNO_GM`). **El único texto del turno** para la
+  Crónica, la Mesa y la tabla (vtt-hexgrid/js/04). En `no-visto.js`, `NoVisto.permitirTurno(ctx, texto)`: un creep conocido nombrado tras «Es el turno
+  de » cuenta como visible para ese texto (js/29). **Desde el 2026-11-30 (P426) un personaje escondido se nombra siempre** (se fue «de alguien
+  escondido» y `TURNO_ESCONDIDO`).
+- **👑 `no-visto.js`, el GM sabe quiénes son los jugadores** (2026-11-30, cola, P426; dueño: «esconderlos de la tabla de turnos es solamente creeps para
+  jugadores»): el criterio común es **la identidad sí, la posición solo si lo ve**. `NoVisto.identidadALaVista({tipo, soyGM})` (el GM, de todos; un
+  jugador, de los personajes), `marcaTurno(esc)` (lo del turno de un escondido va marcado solo si es un creep; de un personaje, sin marca: lo ven todos)
+  y `nombreEnOrden({tipo, oculto, conocido})` (¿se lo nombra en lo del orden de turnos?). Lo de dónde está y a quién le pegó sigue con
+  `loVeElEscondido`. Los usa el mapa (vtt-hexgrid/js/29 `escondidoTurnoDe` / `nombreEnOrden`, js/04, js/13, js/102, js/136). Probado en `pruebas.html`.
+- **`orden-turnos.js`, ▶ Iniciar combate** (2026-11-20): `OrdenTurnos.enCurso(ini, modo)`, `marcasAlOrdenar(ini, modo)` (lo que guarda Ordenar),
+  `porIniciar(ini)` (¿se muestra el botón?), `primero(orden, fuera)` (el primero que puede jugar) y `SIN_INICIAR`. Lo usa el mapa (js/04, js/86).
+- **`tokens-auto.js`, token suelto paso a paso** (2026-11-23): `sueltoNorm` devuelve además `{iniciativa, conVida, hpMax}`; `sueltoCampos(n, t0)` →
+  `{poner, quitar}` (la vida llena al crear, conservada al editar), `sueltoVida(t)` → `{hp, max}` o null, `sueltoGolpe(t, monto)` (entra entero, no baja
+  de 0), `sueltoVidaAMano(t, texto)` y `sueltoRasgos(t, {veVida})` (los renglones de la tarjeta). `VIDA_MAX` = 9999. Lo usa el mapa (vtt-hexgrid/CLAUDE.md).
+  (2026-11-25) `sueltoSinVida(t)` (no se lo puede atacar) con `SIN_VIDA_TXT(nombre)`, y `sueltoSeRompio(antes, ahora)` (de más de 0 a 0) con
+  `SE_ROMPIO_TXT(nombre)`. **`duelo.js`**: `crear` marca `defensor.objeto` y frena a un suelto sin vida (el mapa le da el token entero con
+  `window.dueloTokenDe`); contra un objeto no hay crítico (`entrarCritico`, `crit.objeto`) ni estados (`objetoSinEstados`).
+  **🚩 Un objeto dentro de un área** (2026-11-27, P372 ✅): `objetoConVida(t, {inerte, enPie})` (¿hay que preguntar?), `objetoQuienDecide(t, {inerte,
+  gmUids, miembros})` (el jugador que lo puso, si sigue en la partida, y los GM; un inerte o un objeto del GM, solo los GM), `OBJETO_AREA_TXT` /
+  `OBJETO_AREA_SI_TXT` (la pregunta y la línea de la Mesa) y `objetoZonaClave(elId, tokenId)`. Los usa el mapa (vtt-hexgrid/js/139).
+  (2026-11-28, P375) `objetoAreaEspera({espera, creadoMs, ahora, areaEstado, dueloAVista, tope})` → '' (que salga) o por qué espera ('seq' |
+  'area' | 'duelo'); pasado `OBJETO_ESPERA_TOPE_MS` (5,5 min) sale igual.
+- **`orden-turnos.js`, ¿ocupa lugar en la iniciativa?** (2026-11-23): `OrdenTurnos.ocupaLugar(t, pub)` — el tótem y el estandarte no (`pub.estandarteRadio`),
+  una trampa no, el campo `t.iniciativa` (true/false) manda; lo demás sí. La regla de todos los caminos que arman el orden de turnos (vtt-hexgrid/js/04, 86, 31).
+- **⚖ El sobrepeso con la mochila** (2026-11-23, dueño, P312 (a)): `FichaCalculo.calcular` suma a lo equipado **1 por cada ranura de más de la mochila**
+  (`ranurasDeMas`, `pesoTotal`; las cuentas de ranuras viven ahí: `ranurasItem`, `mochilaUsadaDe`, `capMochilaDe`, `ranurasDeMasDe`, y `FichaEquipo`
+  las usa). `FichaEquipo.siRecibe(S, items)` → cómo quedaría (lo usa `intercambio.js`: aceptar de otro jugador y sacar del baúl ya no se frenan,
+  preguntan «… igual» con la cuenta). `Combatiente.sobrepesoCuentaTxt/sobrepesoCartel/conSobrepesoIni` (la cuenta, el cartel «⚖ Tenés sobrepeso» y la
+  tirada de Iniciativa con −N: regla nueva, cada punto resta 1). El resumen publica `sobre`, `sobreCuenta` y `pantalla` ({id, uid}: qué pantalla lo guardó,
+  `FichaResumen.pantallaYo`, `window.FICHA_PANTALLA`; la ficha en un marco del mapa usa el del mapa). `Combatiente.sobrepesoAviso(antes, ahora, {yo, dueno,
+  deOtro, nombre})` decide el cartel (subió / bajó / «Ya no tenés sobrepeso») y si le toca a esta pantalla (P313). `OrdenTurnos.cambiarValor` (en combate
+  cambia solo el número; `cambiaLugar`) y `reubicarAlEmpezar` (al empezar la ronda siguiente, P313).
+- **`estado-corto.js`** (`EstadoCorto`, 2026-11-23, dueño: «que solamente diga… el efecto») — un estado en corto y en detalle, puro (📜 2026-11-26: `detalle` marca `cortada` la descripción que llegó cortada, salvo que la complete la lista común, y `entera(e, guardados)` la busca entera entre los estados guardados): `globo(e, o)` →
+  {titulo «Sobrepeso 2», efecto, dura «quedan 3 turnos»}, `texto(e, o)` (en una línea), `efecto`, `numero`, `dura`, `limpiar` (la primera frase sin ⚙/✋/Ej./
+  «Viene de») y `CORTO` (lo que hace cada estado de la lista en una línea; al sumar un estado largo a `estados-presets.js`, sumarlo acá), y `detalle(e, o)` →
+  {descripcion, origen: [renglones]} (la cuenta del sobrepeso y lo que el estado guarda de quién: protege, marca, miedo, provocado, sanguijuela, escudo
+  elemental, arma). `o = {sobre, sobreCuenta, nombreDe(id), oculto(id)}`. `pub(e, campoHp)` (2026-11-23): los números de un estado para el resumen público (`vidaTurno` ya
+  por los stacks, `stacks`, `curaDado`, `mods`, `sobrepeso`); lo usan `ficha-resumen.js`, GM Tools (`creepPublico`) y el mapa (`modificarCreep`), así que
+  se carga también en la ficha, GM Tools y el simulador de encuentros. Lo usa el mapa (js/30 y js/10); lo que no se guarda (quién puso cada estado): P314.
+  ❤ **Los escudos solo físicos o especiales no son Vida extra** (2026-11-28, el «52/25» de Larry: 25 + 12 de Vida extra + 15 del Cuero duro):
+  `Combatiente.vidaExtraDe` (el número «vida + Vida extra» de la ficha, el token, los Tableros, GM Tools) ya no suma los estados con `soloFisico` /
+  `soloEspecial` (el Cuero duro, los escudos de los anillos), como el tope (P357); siguen en su chip. `FichaResumen.resumen` publica esas dos marcas en
+  `resumen.estados` (personaje e invocaciones): antes no iban, y Drenar vida (`dueloDrenarBase`, que mira el resumen) contaba el Cuero duro para el tope
+  y no daba Vida extra. Un resumen viejo (sin las marcas) se arregla la próxima vez que se guarda la ficha.
+  ❤ **La vida sigue a los estados de vida máxima** (2026-11-29, P386 la B, P404): lo que un estado le suma al máximo (Hp.Max o Con) se lo suma a la
+  vida al llegar y se lo saca al irse (mínimo 1; un caído no se toca). Puras en `Combatiente`: `cuentaParaVida(e)` (no lo del equipo —`origenItem`,
+  `anillo`—, lo derivado ni lo apagado), `vidaPorEstados(hp, delta)`, `vidaTrasMax(hp, maxAntes, dEst, dOtro)` (con máximo guardado: lo demás, como
+  siempre) y `vidaEstadosOlvidar(quien)` (la llaman `caerLimpio` y `volverLimpio`: queda en null). **Un solo lugar por cada uno**: el personaje,
+  `FichaCalculo.vidaEstadosAlDia(S)` (con `vidaDeEstados(S)`: el cálculo con y sin esos estados), que llama el guardado (`FichaSesion.guardar` con
+  `o.vidaAlDia`, solo si esta pantalla cambió la parte `efectos` o `invocaciones`; la ficha y el mapa lo pasan) y que anota `S.vidaEstados` (en
+  la parte `efectos`, viaja con los estados; `FichaGuardado.vidaEstadosIniciar` lo anota al cargar si falta); las invocaciones,
+  `InvCalculo.actualizarHpMaxPorCon` / `vidaEstadosAlDia` con `inv.vidaEst` = {con, hp} (`invocar` lo anota); los creeps, `CreepCalculo.vidaAlDia` /
+  `actualizarHpMaxPorCon` con `sc.vidaEst` (un estado de Con que cambia recalcula el máximo entero). `danioPj` (vtt-hexgrid/js/10), al quitar los
+  estados en el golpe (caer, la Llama, el Pacto), vuelve con el máximo sin ellos y deja `vidaEstados` en null. La Ankh y el Pacto de
+  `FichaAcciones` miden el máximo después de sacar los estados. Pruebas en `pruebas.html`.
+  **«Pasar un personaje a otro jugador»** (index.html, `pasarPersonaje`, 2026-11-28): cambia el dueño de sus tokens en el primer mapa y en todos los
+  mapas guardados (`mapas/<id>/tokens`, salteando `_principal`); antes solo el primero, y lo que una habilidad le dejaba (la Vida extra de Drenar vida,
+  `encolarPj` con el `duenoUid` del token) le llegaba al dueño de antes y quedaba sin aplicar.
+  ❤ **La Vida extra** (2026-11-26, dueño: «está innecesariamente larga… que diga el origen»): en corto «+N de vida por encima de tu máximo» y en `detalle`
+  solo su origen (`Combatiente.vidaExtraOrigenTxt`): el estado guarda `fuentes` (nombres del ítem o la habilidad) y `aMano`; sin `fuentes` = «Cargado a
+  mano». Cada fuente la pone al crearla (`sumarVidaExtra(…, {fuente})`, la spec `{fuente}` de `EstadosAplicar`/`encolarPj`, `vidaExtraConFuente`);
+  `fundirVidaExtra` junta los orígenes; `pub` los publica.
+  ❤ **El tope del 50 %** (2026-11-26, P354, dueño: «que la vida extra siempre tenga el tope de 50%»): toda Vida extra común, venga de donde venga, hasta el
+  50 % de la vida máxima (para abajo), contando la que ya tiene: `Combatiente.VIDA_EXTRA_TOPE`, `topeVidaExtra`, `vidaExtraEntra(estados, monto, máx)` →
+  {pedido, suma, antes, tope, queda, recortado, sinTope}, `vidaExtraTopeTxt(r, {su})` (el aviso), `sumarVidaExtraTope`, `vidaExtraAMano`/`vidaExtraAManoTxt`
+  (lo escrito a mano). `agregarEstado(…, {hpMax})` lo aplica y devuelve `tope` (un creep pasa `sc`); `sumarVidaExtra(…, {hpMax})` también;
+  `EstadosAplicar.aplicarACreep`, `FichaHabilidades.aplicarEfectoDeConsumo` y `SelectorEstados.textoAgregado` lo pasan o lo dicen;
+  `FichaAcciones.tomarAvisoTope()` (el del Relicario en `fijarHp`). **Una fuente nueva de Vida extra tiene que pasar el máximo.** Los escudos de los
+  anillos (`soloFisico`/`soloEspecial`) quedan fuera (P357); cuando baja el máximo no se recorta lo que ya tenía (P355).
+- **`orden-turnos.js`, entrar con una tirada** (2026-11-23, P275): `OrdenTurnos.entrarConTirada(ini, {id, valor}, {enCurso, alFinal})` → `{orden, turno, actuaron, lugar,
+  yaPaso, finRonda, reubicar}`: antes del primero que sacó menos (empates: después), el turno sigue con quien lo tenía y, si su lugar ya pasó en la ronda,
+  va al final de esta ronda (`finRonda`; varios así, por su tirada) y a `reubicar` (al pasar de ronda va a su lugar) (P301 b, 2026-11-26). Los que entran
+  en su lugar no se meten en esa cola del final. La usa el mapa para las invocaciones (js/04 `invocacionAlOrden`), los refuerzos (js/31) y el ➕ (js/136).
+- **`orden-turnos.js`, el Mareo de invocación** (2026-11-24, P327: pierde solo su primer turno): `OrdenTurnos.mareoHasta()` (el `hasta` del estado:
+  «que termine su primer turno»), `esMareoHasta(e)` (el mareo nuevo, por `mareoDe` o por ese `hasta`, que viaja en el resumen público) y
+  `mareoSeVa({yo, invocador}, {empieza, termina, enOrden})` → 'termino' | 'empieza' | 'fuera' | ''. Lo usa el mapa (vtt-hexgrid/js/135).
+- **`orden-turnos.js`, sumar o sacar a mano** (2026-11-24, P291): `OrdenTurnos.campoAlSumar(t, pub)` (true = hay que marcar el token con `iniciativa: true`
+  para que la regla lo deje adentro), `campoAlSacar(t)` (false = tenía la marca: vuelve a quedar afuera) y `numeroAMano(texto)`. Lo usa el mapa (vtt-hexgrid/js/136). `sacado(ini, id)`, `conSacado`, `sinSacado`
+  (P328: `ini.sacados`, lo que el GM sacó con la ✕ de la tabla; Traer tokens no lo trae).
 - **`ficha-acciones.js`** (`FichaAcciones`, 2026-10-01, paso 4 etapa 3c) — **los botones de la Botonera que cambian al personaje**, para la ficha y el mapa: `alternarSigilo(S, forzar, ui)`, `levantarse(S, forzar, ui)` y `gastoNitrosForzado(S, costo, hizo)` (la línea roja de la Mesa). `ui = {presets, toast, avisarSinNitros(costo, accion, continuar), cambio(lista)}`: lo que se ve lo pone cada pantalla. Los próximos botones que se muden (atacar…) van acá. Desde el paso 3: `consumir(S, id, forzar, ui)` (ui suma `fijarHp`, `efecto`, `tirarExtra`, `colocarTrampa`) y la vida (`fijarHp`, `revisarAnkh`, `revisarMuerte`, `aplicarRevivirConAnkh`), con `purgarSiAgotado`, `restaurarSpDeConsumo`, `repararArmadura`, `efectoDeConsumo` y `tiradasDeItem`. Desde el paso 4a: el combate suelto — `tirarValorStat` (con el cartel de sobrepeso de la Evasión), `sobrepesoPagar`, `parryConArma`, `bloqueoConArma`, `fuerzaGolpeConArma`, `elegirArmaDefensa`/`armaElegida`, `tirarDanoDeArma`, `pedirArmaYTirar` (ui suma `registrarTirada`, `preguntarSobrepeso`, `getParry`/`setParry`, `elegirArma`, `efectosAlPegar`). Desde el 4b: `atacarConArma` y `ataqueEspecialConArma` (oportunidad / contraataque, `NOMBRE_ATAQUE_ESPECIAL`). Desde el 5a
   (habilidades): `ejecutarHabilidad(S, id, armaId, forzar, ui)`, `confirmarCostoVariable(S, it, sp, nitros, arma, ui)`,
   `anunciarHabilidad`, `habilidadTira`, `tirarPrimeraDeHab`, `tirarSegundaDeHab`, `registrarAtaqueDeHabilidad` y `limiteCostoX`
@@ -979,12 +1244,18 @@ versión parecida en más de una, es candidato a juntar.
   turnos de muerte, No2, invocaciones; deja `S.turno` y `S.log`; devuelve `{rep, avisos}`), `reclamar(db, rutaFicha, objetivo, marca)`
   (la transacción de `partes/mantenimiento`: cuántos turnos aplicar), `publicarReporte` y `publicarRecordatorios`. Lo usan la ficha
   (`js/11`, `js/14`) y el mapa (`mantenimientoPersonajes`). Necesita combatiente, ficha-calculo, ficha-botonera e inv-calculo.
+  **⟳ Si el jugador no está** (2026-11-28, P389 A): `hechoDe(datos)` (la marca de `partes/mantenimiento`), `cubrir({maneja, inactivo, hecho, numero})`
+  → 'nada' | 'aplicar' | 'saltar', `AUSENTE_ESPERA_MS` (6 s) y `tituloReporte(turno, porGM)` («Turno N · ⟳ lo pasó el GM»); los usa
+  `vtt-hexgrid/js/140-mant-ausentes.js`. Probadas en `pruebas.html` (también `reclamar` con dos a la vez: aplica uno solo).
 - **`ficha-equipo.js`** (`FichaEquipo`, 2026-10-02, hoja de ruta A4) — **Equipo y mochila de un personaje**: `SLOT_DEFS`, `slots(S)`,
   `slotOcupado(S, item)`, `defValor`, `statsComparables`, `TIER_COLOR`; `equipar(S, id, ui)` (el botón Equipar/Sacar: mesa común,
   trofeo, consumible al cinturón, slot lleno → `ui.slotLleno(it)`, costo en combate), `reemplazar(S, eqId, nuevoId, ui)`, `conCosto(…)`
   (el cobro de equipar en combate); y el dibujo: `html(S, {lupa})`, `slotLlenoHtml(S, it)`, `compararHtml(S, item, equipadoId,
   {precioHtml})`. `ui = {toast, avisarSinNitros, modoCombate(), alPagar?(), slotLleno(it), cambio(partes, o)}`. Lo usan la ficha (sus
   nombres de siempre son atajos) y el mapa (`abrirEquipoMapa`). Necesita ficha-calculo, ficha-combate y ficha-acciones.
+- **🙈 `mesa.js`, la otra cara de una línea oculta** (2026-11-26, P311): además de `oculta-<pj|creep>:<desde>` (la ve el bando del escondido), una línea
+  `sinoculta-<pj|creep>:<desde>` la ven justo los demás (como `datos.sinEscondido` de la Crónica): `mesaOcultaParte` → `{tipo, desde, sin: true}`;
+  `mesaOcultaSinMapa` y el mapa (vtt-hexgrid/js/29 `mesaOcultaVer`) la reparten al revés. La usa el tótem o el estandarte de un creep escondido (js/73).
 - **🎭 Acción incierta en la Mesa** (2026-10-09): `mesa.js` pasa los documentos por `mesaFiltrar(docs)` si la página lo define (el mapa,
   `vtt-hexgrid/js/29-accion-incierta.js`) y dibuja las líneas `desde: 'incierta' | 'incierta-pj' | 'incierta-creep'` en violeta;
   `mesaRefiltrar()` vuelve a pasar lo último; `mesaLinea(texto, desde, quien)` acepta de quién es. `TokensAuto.colocarTrampas` anuncia cada
@@ -1015,6 +1286,30 @@ versión parecida en más de una, es candidato a juntar.
   `item: 'escudo'` = el escudo que tiene puesto (el Parry elegido a mano no dice con cuál paró). En 🛡 Equipo, debajo de las defensas,
   `FichaEquipo.estadoEquipoHtml(S, equipados)`: «✔ todo entero» o «🛠 Estado del equipo» pieza por pieza. Un disparo con Romper armadura parado con
   Parry de escudo va al escudo (`Combatiente.ataqueDeArma` → `ataque.rompeEscudo`; lo aplica el mapa, `dueloRompeEscudo` en `vtt-hexgrid/js/26`).
+- **🧍 `ficha-equipo.js`, el Equipo en una silueta** (2026-11-25, dueño; boceto en `../docs/bocetos/equipo-silueta.*`): en `html(S, o)`, «Equipado» es
+  `siluetaHtml(S, equipados)` (un contorno propio en SVG, `SIL_SVG`, y cada lugar encima; el CSS va adentro del HTML, `SIL_CSS`, así vale también en
+  el shadow DOM del mapa). `manosDeSilueta(equipados)` → `{m1, m2, dos, antebrazo, cats}` (como `FichaCombate.asignarManos`, sin los escudos atados al
+  antebrazo). Hover: `.sil-tip` (lo de la fila: `statTxt`, `modTags`, `durHtml`, el detalle en corto); clic: `<details class="sil-it">` con los
+  botones de siempre (`data-view`, `data-edit`, `data-toggle`), que atiende cada pantalla. Arrastrar: las filas de la mochila llevan `draggable`,
+  `data-sil-arrastra` y `data-sil-tipo`; cada lugar `data-sil-slot` y `data-sil-cats`; las escuchas van en el documento (una vez,
+  `window.__silEscuchas`, con `composedPath`) y al soltar donde entra aprietan el «Equipar» de la fila; donde no, `toast`. Los títulos: `SLOT_DEFS`
+  `manos` = «Manos (guantes / defensa)», `manos_arma` = «Manos (armas, escudos y otros)» (también `CATEGORIAS`, `FichaCalculo.SLOT_LABEL`, el
+  asistente de ítems, `FichaLupa`, `CreepCalculo`, la ficha lite y el Ver de un creep). Dudas: P340.
+  **🩹 Grietas y lo básico** (2026-11-25, dueño): el estado de un lugar es `silEstado(items)` ('roto' | 'casi' | ''): sobre el recuadro va
+  `grietasSvg(estado, clave)` (SVG estirado, `GRIETAS` con tres dibujos por estado; la `clave` = el lugar y lo puesto elige el dibujo y lo da vuelta)
+  y `silIconoHtml` (💔 / ⚠ arriba a la derecha, con `.sil-tip` = `estadoPieza(it).lin`, los mismos renglones de «🛠 Estado del equipo»). El texto
+  queda arriba de las grietas con `position:relative` y un halo. La Mochila, el Cinturón y el Carcaj sin nada equipado muestran lo básico
+  (`silSlotHtml({basico: true, contenido, titleBasico})`, clase `.basico`): «Mochila básica · N ranuras» (`capMochila(S)`), «Cinturón básico · N
+  ranuras» (`capCinturon(S)`) y el «Carcaj básico» (con arco o ballesta, `carcajDe(S).incluido`); lo equipado lleva sus ranuras de insignia.
+  **🔥 El arma encantada** (2026-11-28, P376): `Combatiente.cargasElementalesDelArma(estados, arma)` → las Armas elementales atadas a esa arma
+  (`armaDe`, por id: de dos Dagas, solo la encantada) con `{clave, icono, color, estado, que, dura, txt}` (`ARMAS_ELEMENTALES` lleva `color`). En la
+  silueta, `silSlotHtml({cargas})` (las manos y el antebrazo): clase `.encantado` + `--sil-elem` (contorno con brillo, `::before`), el circulito
+  `silElemIconoHtml` (`.sil-ico-elem`, arriba a la IZQUIERDA; el 💔 / ⚠ sigue a la derecha) con su `.sil-tip`, y la línea `.sil-tip-elem` en el detalle
+  del arma; la leyenda suma «encantada 🔥» si hay alguna. Las cargas para cualquier arma (Arma envenenada) no van.
+- **🗡🎒 La vaina y las correas en la silueta** (2026-12-01, dueño): si lo puesto da `vainas` (cinturones como el Tahalí) o `correas` (mochilas como la
+  de soldado veterano), la silueta suma «🗡 Vaina n/N» (al lado del cinturón) y «🎒 Correas n/N» (al lado de la mochila) con lo que está a mano
+  (`aManoReparto(S)`: la misma cuenta que `aManoEntra`); cada pieza con `silItemHtml(…, aMano)`: «Equipar» (`data-toggle`, sin No2 en combate) y «A la
+  mochila» (`data-amano`).
 - **`ficha-equipo.js`, Comparar lo que no se compara con números** (2026-10-22, dueño: «una varita con una espada, un talismán con una espada»):
   `slotOcupado(S, item).equipados` = lo equipado en el mismo LUGAR (primero el mismo tipo, después el resto: una varita de una mano contra la espada de
   dos manos puesta); `compararHtml` suma debajo de la tabla «Lo que hace cada uno» (`queHaceHtml`: `ItemCorto.grillaHtml` de los dos, lado a lado) y
@@ -1157,6 +1452,10 @@ versión parecida en más de una, es candidato a juntar.
   (`detectar`, trampa común 8), en una habilidad de qué stat sale (`detectarStat: 'des' | 'dmgesp'`). `Combatiente.trampaDeHab(h, valorDe)`
   calcula `detectar` con el stat de quien la coloca; `TokensAuto.colocarTrampas` lo escribe como `trampaDetectar`. `Plantillas.TRAMPA` suma
   `detectar` y `detectarStat`. `FichaBotonera.tiradaPercepcionValor(valor, aumentada, azar)`: la tirada de Percepción a partir del valor.
+- **🎲 La salvación «contra el Ef.Esp de quien la puso» es una tirada** (2026-11-29, cola «🌀 Ajustes del Portal cósmico», P422): `Combatiente.trampaDeHab`
+  le suma a `salvacion` (con `difStat: 'dmgesp'`) `tira = {v: su Ef.Esp, min: el mínimo de la calidad (o `difMin`), mas?: + N}`; `dif` queda de respaldo.
+  `TokensAuto.salvaNorm` la conserva; `estadoJson` ya no guarda `difStat`/`difMin` de un `soltar` que trae su `dif` (así entra en las 300 letras). Al
+  dispararse, el mapa (vtt-hexgrid/js/19, paso `dif`) la hace tirar a quien la puso y la dificultad es max(min, tirada + mas). Soltarse sigue fijo.
 - **Hoja de ruta A6a: las ventanas sueltas, comunes** (2026-10-02):
   - **`ficha-stats.js`** (`FichaStats`) — **📊 Stats de un personaje**: `presupuesto(S)`, `puntosHtml(S)`, `statTile`, `desglose`,
     `atributosHtml(S, abierto)` (los atributos con sus derivados; `abierto` = el stat con el desglose a la vista), `cambiarAtributo(S, attr,
@@ -1238,8 +1537,8 @@ versión parecida en más de una, es candidato a juntar.
   escribe nada: `ctx = {base, clases, pool, habilidad, editarHabilidad, pasivas, pasiva, tienda, ddeInicial, imagen, alCrear, toast}` (la ficha:
   `abrirPersonajeNuevo`, js/12). Pedidos del dueño del mismo día: en Habilidades, «＋ Crear una habilidad nueva» (abre el paso a paso de
   habilidades de `ficha-editor.js` sobre el personaje en armado: `editarHabilidad(S, id, alCambiar)`; queda en `S.habilidades`, con Editar/Quitar) y
-  el 🧩 Pool custom (2 de Job); en Pasivas, categorías con filtro (`CATEGORIAS_PASIVA` y `categoriaDePasiva(p)` en `pasivas.js`: Ofensivas,
-  Defensivas, Recuperación, Recursos, Utilidad — salen de las etiquetas y de lo que suma); en Equipo, el DDE inicial en una caja editable (300 o el
+  el 🧩 Pool custom (2 de Job); en Pasivas, desde el 2026-11-24 los mismos filtros que «+ Pasiva» (`FiltroPasivas`: Rol, Estilo y Función,
+  sin rol marcado, P315) y un buscador (`#ap-busca-pasiva`; la elegida no se esconde); en Equipo, el DDE inicial en una caja editable (300 o el
   del GM; el texto invita a preguntarle al GM). `Combatiente.ROLES`/`PESOS_ROL`/`ROL_DE_CLASE`/`repartirAtributos(total, pesos, minimo)`: los repartos sugeridos (los usa también el asistente
   de creeps de GM Tools).
 - **`item-corto.js`** (`ItemCorto`, 2026-10-02, pedido del dueño) — **cómo se ve un ítem o una trampa en una grilla para elegir**: solo lo que hace
@@ -1279,7 +1578,7 @@ versión parecida en más de una, es candidato a juntar.
 - **Sentado no puede atacar, para todos** (dueño, 2026-10-03: «las reglas de combate aplican a creeps, personajes e invocaciones por igual»): `Combatiente.preguntaSentado(estados, nombre)` → la pregunta «… está Sentado y no puede atacar. ¿Atacar igual?» (sin nombre, «Estás Sentado: no podés atacar…») o . Se pregunta **al pagar** cualquier ataque (normal, oportunidad, contraataque), suelto o en el duelo: `FichaAcciones.atacarConArma` / `ataqueEspecialConArma` (personaje, ficha y mapa; `ui.confirmar` o `confirm`), `InvDuelo` y los ataques sueltos de la invocación (ficha js/04, mapa js/11), `CreepDuelo.atacarCon`, las Acciones del mapa (js/12) y GM Tools (js/01). Antes: el creep solo en el ataque normal, la ficha suelta antes del menú y el mapa nunca.
 - **El dado al lado del porcentaje** (dueño, 2026-10-03: «17 % (6 en d6)», bien sintético): `ItemCorto` (texto corto de las armas: `dadoEf`/`pctTxt`) y la tarjeta del efecto en el duelo muestran qué se tira: «Aturdir 17 % (6 en d6)», «Lisiado 75 % (2–4 en d4)». Las 240 armas ya rehechas tienen el Detalle actualizado.
 - **Soltarse** (2026-10-03, trampas de Atrapar): un estado puede traer `soltar: {stat, etq, dif, no2}` (lo deja la trampa: `trampaDatos.soltar` → `TokensAuto.colocarTrampas` → el JSON de `trampaEstado` → `EstadosAplicar.limpiarSpec/componer` y `FichaAcciones.estadoDeSpec` lo conservan). `Combatiente.soltarNorm`, `estadoSoltable`, `textoSoltarse` («🔓 Soltarse · Fuerza contra 6 · 2 No2»: el botón dice qué tira y cuánto cuesta) y `tiradaSoltarse`. Se paga se suelte o no; si llega, se saca el estado. Personaje: `FichaAcciones.soltarse` (ficha y mapa); creep: `CreepAcciones.tiradaSoltarse`/`aplicarSoltarse` (GM Tools y el mapa: la tirada afuera de la transacción); invocación: `InvAcciones.tiradaSoltarse`/`aplicarSoltarse` y, de paso, `InvAcciones.levantarse` (le faltaba).
-- **`aviso-combate.js`** (`AvisoCombate`, 2026-10-03, pedido del dueño: «todos los pop-ups de anuncio de efectos de combate, a quien lo afecta, con la estética del duelo; empezar a unificar estéticas y menúes») — `mostrar({icono, titulo, pasos: [{titulo, texto}], veredicto: {tono: malo|bueno|neutro, grande, chico}, texto, aMano, boton, alCerrar})` / `cerrar()`: usa los estilos del cuadro del duelo (`Duelo.estilos()`): cabecera, una tarjeta por paso, el cartel grande del resultado (rojo/verde/azul) y «Entendido». Lo usa el Aviso del mapa (`momentoAvisoCentro`, js/16; las trampas mandan `datos.pasos` y `datos.veredicto`). Al resto de la mesa, la Crónica. Próximo: pasar a esta pieza los otros carteles del centro (zonas, percepción, oportunidad).
+- **`aviso-combate.js`** (`AvisoCombate`, 2026-10-03, pedido del dueño: «todos los pop-ups de anuncio de efectos de combate, a quien lo afecta, con la estética del duelo; empezar a unificar estéticas y menúes») — `mostrar({icono, titulo, pasos: [{titulo, texto}], veredicto: {tono: malo|bueno|neutro, grande, chico}, texto, aMano, boton, alCerrar})` / `cerrar()`: usa los estilos del cuadro del duelo (`Duelo.estilos()`): cabecera, una tarjeta por paso, el cartel grande del resultado (rojo/verde/azul) y «Entendido». Lo usa el Aviso del mapa (`momentoAvisoCentro`, js/16; las trampas mandan `datos.pasos` y `datos.veredicto`). Al resto de la mesa, la Crónica. Próximo: pasar a esta pieza los otros carteles del centro (zonas, percepción, oportunidad). **Desde el 2026-11-13 los carteles (`cartel`, centro y abajo) van por encima del cuadro del duelo** (z-index 99500; el duelo, 99000): el dueño vio el del dodge roll tapado por el duelo. **2026-11-22** («▶ Empieza tu turno» con la zona adentro, vtt-hexgrid/js/16): un paso puede llevar sus propios botones (`pasos: [{titulo, texto, botones: [{texto, alClic, deshabilitado, titulo}]}]`, `data-aviso-pb`), `sinPie: true` saca la fila de abajo, los botones de `mostrar` aceptan `id`, y `esconder(clave, si)` / `escondida(clave)` apartan la ventana sin cerrarla (escondida, `abierto()` da false y Escape no la toca; redibujarla con la misma clave la deja escondida).
 - **`AvisoCombate.cartel(clave, o | null)`** (2026-10-03): los carteles que piden algo (tirar, decidir, esperar), con el mismo marco del duelo pero sin oscurecer el mapa; se redibujan por clave y se apilan; `posicion: "abajo"` para el dodge roll. Los usan las zonas (js/08), «Algo está fuera de lugar» y la detección del GM (js/16), el ataque de oportunidad (js/17) y el dodge roll (js/13). Se sacó `momentoEstiloCentro`.
 - **`AvisoCombate.mostrar`, paso a paso** (2026-10-04, trampas): acepta `botones: [{texto, alClic, sec, deshabilitado}]` (la tirada que toca, en vez de «Entendido»), pasos con `espera: true` (el que falta, punteado) y `clave` (volver a llamar con la misma clave redibuja la ventana abierta sin cerrarla ni llamar a `alCerrar`); `abiertoClave()`. `Duelo.esperarDados(cb)` quedó exportado (espera a que los dados 3D queden quietos): lo usa el paso a paso de las trampas del mapa (`vtt-hexgrid/js/19`).
 - **💰 Botín estimado de un mapa** (2026-10-04, pedido del dueño): `CombateFin.estimar(creeps, cat)` → `{filas, oro, venta, drop, xp, total}` (si derrotan a
@@ -1333,7 +1632,7 @@ versión parecida en más de una, es candidato a juntar.
   arriba de la mochila (`FichaEquipo.html(S, {fichaId})`): fuera de combate «🤝 Pasar · ♻», en combate «🤝 Pasar a un aliado · ♻» (desde la regla
   nueva del mismo día aparece siempre: ver «de mano a mano» abajo). Un caído (0 de vida) da y recibe igual (su token sigue en el mapa).
 - **`intercambio.js`, 🤝 de mano a mano y 💸 ambos pagan** (2026-11-01, dueño). **Ruta nueva:** el token de OTRO personaje pegado al mío (caído o no)
-  muestra 🤝 entre sus botones flotantes (`manosMiPersonaje(t)` en vtt-hexgrid/js/11) → `Intercambio.abrirManos(miFicha, aliadoId)`: «🎁 Darle un
+  muestra 🤝 entre sus botones flotantes (`manosMiPersonaje(t)` en vtt-hexgrid/js/11) → `Intercambio.abrirManos(miFicha, aliadoId)`: «🤝 Darle un
   ítem» (= `ofrecer` con el aliado ya elegido) o «🙋 Pedirle un ítem» (lee su ficha; `pedirMano`: paquete `tipo: 'pedido'` con `despojo: 'mano'` y
   `despojoNombre: '<origen>><destino>'` — sin campos nuevos, así no cambian las reglas de Firestore). El dueño del ítem ve el cartel «🤝 Te piden
   algo» (el mismo de las ofertas, `mostrarPendientes`) y acepta (`aceptarPedido`: lo saca, lo manda en `json`) o rechaza; quien pidió lo recibe en
@@ -1397,7 +1696,7 @@ versión parecida en más de una, es candidato a juntar.
   el mapa; no hay que llamar nada. Caso que lo motivó: en la ficha, «Vender a la tienda» quedaba detrás de la tienda.
 - **✨ Armas especiales de un creep** (2026-10-05, `comun/creep-acciones.js`): `especialesCreep(sc)` (las de su equipo), `costoEspecialCreep`, `habDeEspecialCreep`
   (la misma habilidad que arma la ficha) y `usarEspecialCreep` (cobra y sigue por `ejecutarHab`/`terminarHab`, con sus orbes y su `estadoPropio`). No2 como un
-  personaje; el SP se paga con ESPERA (`ESPERA_POR_SP`: SP 1–2 → 1 turno, 3+ → 2; provisorio hasta pasar los creeps a SP). La espera y los usos viven en el
+  personaje; el SP se paga con SP, también en modo cooldown (desde el 2026-12-11, P456; antes con ESPERA, `ESPERA_POR_SP`, que quedó sin uso). La espera y los usos viven en el
   creep (`sc.esperaEspecial`, `sc.usosEspecial`), no en la varita: si la saquea un jugador, vuelve a costar SP. Botón `data-especialcreep` (Botonera del creep;
   mapa js/12 `acUsarEspecial`, GM Tools js/06).
 - **Asistente de ítems: armas especiales y orbes** (2026-10-05): `asistente-item.js` pregunta «⚔ Física / ✨ Especial» (un arma) y «🛡 Escudo / 🔮
@@ -1554,13 +1853,33 @@ versión parecida en más de una, es candidato a juntar.
   `remachadora` (`Duelo.crear` los guarda en el ataque; el mapa del GM los suma a la Perfora; hook `remachadoraErro` de `Duelo.escuchar`),
   `recuperable` y `cargador`; además `dobleCuerda` / `tiroRapido` (`Combatiente.recargaCosto(arma, h)`: el costo del disparo h+1 con Recarga) y
   `carcajExtra` (`FichaEquipo.capCarcaj(c, S)`). Una flecha o virote con `flecha.sinDano` pega sin daño (el Virote de red).
+- **🏹 El carcaj incluido (a la vista: «Carcaj básico»)** (2026-11-20, dueño; `ficha-equipo.js`): con un arco o una ballesta equipados (`Combatiente.municionDe`) y SIN carcaj
+  puesto, `FichaEquipo.carcajDe(S)` devuelve un carcaj que no es un ítem (`incluido: true`, «Carcaj incluido», 5 lugares + `carcajExtra`, sin peso ni
+  lugar); sus flechas viven en `S.carcajIncluido` (viaja en la parte «otros», sin reglas nuevas; `c.flechas` es un getter/setter: para agregar una pila
+  hay que **asignar** `c.flechas = [...]`, no hacer `push`). Con uno de verdad (`carcajReal`) vale ese. `acomodarCarcaj(S)` (lo llaman `equipar` y
+  `reemplazar`) pasa las del incluido al de verdad o a la mochila y devuelve el aviso; `carcajHuerfano` = quedaron flechas sin arco (se ven en Equipo).
+  Cargar y descargar: cada pila con «→ Carcaj (N)» / «→ Mochila (N)» y, con más de una, «Cargar todo lo que entre» / «Vaciar a la mochila»
+  (`alCarcaj(S, '*')` / `delCarcaj(S, '*')`: una acción de equipar por pila en combate). Solo personajes. Dudas: P250.
+  **Un solo recuadro y el costo a la vista** (dueño, 2026-11-20: «se ve duplicado el carcaj… que los botones te digan cuántos No2 va a costar»):
+  `FichaEquipo.html` ya no dibuja el lugar «Carcaj» con los demás: lo dibuja `carcajHtml(S, o)` (`.equipo-carcaj`), que muestra el incluido, o el
+  equipado con su fila y su «Sacar», o «Vacío» y cómo conseguir uno. Cada botón lleva su precio (`costoCarcaj(S, pilas, enCombate)`: el mismo número
+  que cobra `conCosto`, 1 No2 de equipar por pila + Extenuado; «· gratis» fuera de combate, `o.enCombate`); `pilasQueEntran(S, c)` son las pilas que
+  pasa (y cobra) «Cargar todo lo que entre». La ficha y el mapa redibujan el Equipo abierto cuando cambia el modo.
+  **El recuadro en dos partes, y el incluido se llama «Carcaj básico»** (dueño, 2026-11-20: «un recuadro donde diga Carcaj y una descripción de qué
+  carcaj tenés equipado con sus características y cuántos slots tiene ocupados, y dentro de ese mismo recuadro abajo que diga Proyectiles especiales,
+  que valga tanto para virotes como para flechas»; «es el carcaj básico»). `carcajHtml`: título «🏹 Carcaj» y «N / capacidad»; **arriba**, el carcaj
+  como una pieza — el **Carcaj básico** (`CARCAJ_BASICO_NOMBRE`; «5 lugares · no pesa ni ocupa lugar», «Viene con tu arco o tu ballesta…») o el
+  equipado con su fila (Ver, Editar, Sacar), su `detalle` y «N lugares (… del carcaj + … de tu arma) · N / cap ocupados» (`.carcaj-desc`,
+  `.carcaj-carac`); **abajo**, «✨ Proyectiles especiales» (`.carcaj-proyectiles`): «🏹 Adentro del carcaj» («→ Mochila», «Vaciar a la mochila») y,
+  separado por una línea punteada, «🎒 En la mochila, para cargar» («→ Carcaj», «Cargar todo lo que entre»). Los textos visibles ya no dicen «carcaj
+  incluido» (avisos, «¿Qué flecha?» del mapa, el detalle del Carcaj de cuero); por dentro siguen `incluido: true` y `S.carcajIncluido`.
 - **🏹 Flechas especiales y el carcaj** (2026-10-09, dueño; `../docs/ideas-arcos-flechas.md`): las flechas comunes son ilimitadas; las
   **especiales** son consumibles con `flecha = {no2, pdg, crit, critpot, ignora, perfora, efectosGolpe}` (21 en `catalogo.js`, ids `flecha-*`; sus
   efectos son **siempre**, sin %: lo fuerte se paga con No2 y oro) y se venden en la góndola de la Talabartería (`GeneradorTiendas.gondolaDe`). El
   **carcaj** es una pieza propia (`tipoItem: 'carcaj'`, lugar «Carcaj» en `FichaEquipo.SLOT_DEFS`, `capFlechas`; 4 en el catálogo, `carcaj-*`) que
   guarda las flechas adentro (`carcaj.flechas`): `FichaEquipo.carcajDe`, `capCarcaj`, `carcajUsado`, `flechasDelCarcaj`, `alCarcaj` / `delCarcaj`
-  (gratis fuera de combate; en combate como equipar), `gastarFlecha`, `flechaTxt` y `carcajHtml` (en «Equipo y mochila»). **Todo arco viene con el
-  Carcaj de cuero (10)** si no tenía ninguno (`FichaTienda.crearItems`). Una flecha no se «consume» (`FichaAcciones.consumir` la rechaza; la
+  (gratis fuera de combate; en combate como equipar), `gastarFlecha`, `flechaTxt` y `carcajHtml` (en «Equipo y mochila»). **El Carcaj de cuero (10) ya no se regala
+  con cada arco** (dueño, 2026-11-20, P250): se compra aparte; todo arco o ballesta trae el carcaj incluido de 5. Una flecha no se «consume» (`FichaAcciones.consumir` la rechaza; la
   Botonera no la lista). Al disparar con un arco desde el mapa: «¿Qué flecha?» (js/11 `bnElegirFlecha`), se gasta y cobra su No2 al crear el duelo
   (`bnDispararFlecha`; un carcaj veloz, `saqueRapido` = N: las primeras N flechas del turno que cuestan No2 tiran una moneda, 2 = gratis), sus bonos van al `tiro` y sus efectos y su Perfora al duelo
   (`cfg.flecha` → `ataque.flecha`: `guardarDano` suma los efectos; el mapa resta la Perfora de la Defensa). Si erra: hook `flechaErrada` del duelo
@@ -1570,7 +1889,10 @@ versión parecida en más de una, es candidato a juntar.
   los estados (`ESTADOS_PRESET`, su `detalle` sin las notas ⚙/✋), los bonos de las piezas (`FichaCalculo`: el `full` de cada stat) y las mecánicas
   de armas y flechas (`MECANICAS`: Tipo, Perfora, tiro alto, distancia ideal, Crítico frecuente/potente, daño elemental, salto, carcaj…).
   `marcar(texto)` → HTML con cada término (la primera vez que aparece; no los básicos: PdG, Evasión, Defensa…) en `<span class="glo">`; el globo
-  lo arma este archivo solo, en cualquier pantalla (también en los recuadros aislados del mapa: `composedPath`). `def(termino)`, `CSS` (va dentro de
+  lo arma este archivo solo, en cualquier pantalla (también en los recuadros aislados del mapa: `composedPath`). **El globo nombra el término una sola
+  vez** (2026-11-28, `htmlGlobo(def, marcado)`): «**Probabilidad de Golpe (PdG):** es lo que tira…» — los textos con sigla se escriben «Nombre completo
+  (Sigla): …» (los stats de `FichaCalculo` con sigla, como «Res. fuego» o «Hp.Max», se arman así en `conSigla`, sin tocar su `full`); si el texto no
+  arranca con el nombre («Arde: …», de Quemadura), va el nombre arriba y el texto debajo. `def(termino)`, `CSS` (va dentro de
   `ItemCorto.CSS`). Lo usa `item-corto.js` en la grilla, el «Ver» y las filas de una trampa; se carga **antes** de `item-corto.js` (ficha, GM Tools,
   generador de tiendas, editor del catálogo, mapa). **«Detalles técnicos» de un arma ya no repite lo que explica un globo**: queda el Peso, el
   Alcance/Rango, la línea de tiro, cómo se tiran los efectos y la durabilidad, en una lista corta. **Un término nuevo**: sumarlo en `MECANICAS`, o
@@ -1593,6 +1915,33 @@ versión parecida en más de una, es candidato a juntar.
   comparten la ficha y GM Tools (salieron de `ficha.css`). Cada página pone sus botones.
 - **`combate-fin.js`, quién cuenta** (2026-10-12): `fuera()` / `fueraCambiar(id, afuera)` — los personajes que el GM deja afuera de los cálculos
   (`gm/personajes`); `jugadores()` los arranca destildados.
+- **`combate-fin.js`, 🔮 Simular** (2026-11-20, dueño): `elegirModo()` (el cartel ▶ Avanzar / 🔮 Simular de «Finalizar combate», mapa js/18 y GM Tools
+  js/06) y `rep.simulacion`: `vista` suma el cartel «Simulación: no se guarda nada» con «▶ Pasar a Avanzar» (`data-rep-avanzar`, lo maneja `clic`) y
+  esconde Publicar; `publicar` se niega. `cambio`/`clic` no escriben nada (quién cobra queda en `rep.jugadores`, no pasa por `fueraCambiar`).
+  **☠ Quién cae** (2026-11-27, dueño): en una simulación, `vista` suma la lista de los creeps presentes (`simListaHtml`: casillas `data-rep-sim-cae`,
+  botones `data-rep-sim-todos` / `data-rep-sim-real`, el total `.rep-sim-total`). `rep.simCae = {creepId: true|false}` pisa la vida en 0 solo para la
+  cuenta (`CombateFin.cae(rep, sc)`, que usa `generar`; las filas traen además `deVerdad`, `simulado` y `oculto`); fuera de una simulación no cuenta,
+  y «Pasar a Avanzar» la vacía. `creepsEnMapa()` suma `.ocultos` (los tokens `oculto`). El oro y los consumibles al azar de un creep marcado salen de
+  la tirada de siempre (una vez, en `rep.oro` / `rep.drops`): «estimado» (P359). GM Tools vacía `simCae` al abrir el reporte (js/08).
+- **`combate-fin.js` + `tokens-auto.js`, 🌿 al terminar el combate el mapa vuelve a narrativo** (2026-11-20, dueño: «al poner finalizar combate y
+  terminar con todo ese proceso, el mapa automáticamente se vuelva a poner en modo narrativo»): `TokensAuto.rutaModo(mapaId)` / `ponerModo(mapaId, modo)`
+  es **la única escritura del modo de un mapa** (la usa el interruptor del mapa, js/04) y `TokensAuto.volverANarrativo()` pasa el mapa **publicado** a
+  narrativo solo si estaba en combate (→ `true` si lo cambió). `CombateFin.despojar` (al cerrar el botín) y `CombateFin.publicar` cuando no hay ítems
+  (el combate queda `cerrado` ahí mismo) lo llaman al final y devuelven `narrativo`; el aviso es `CombateFin.AVISO_NARRATIVO` («🌿 El mapa volvió a modo
+  narrativo»), que va en el toast del GM (el mapa y GM Tools). Una simulación no llega (publicar se niega antes). Si esa escritura falla, el combate
+  queda cerrado igual y el GM usa el interruptor. Lo demás que arrastra el cambio (liberar lo «una vez por combate», js/25) lo hace cada mapa abierto
+  cuando le llega el modo nuevo, como con el interruptor. El orden de turnos no se toca (el interruptor tampoco lo limpia).
+  **El aviso, bien a la vista** (2026-11-20, dueño: «quiero que lo pongas integrado al mismo mensaje de cómo quedó el grupo, porque el cartelito
+  verde ese pasa bastante desapercibido»): con `res.narrativo` el mapa le pone una franja verde arriba al cartel «🩺 Cómo quedó el grupo»
+  (`vtt-hexgrid/js/81`; texto de referencia en `CombateFin.AVISO_NARRATIVO_FIN`). **Para los jugadores**: las recompensas que pagan `despojar` y
+  `publicar` sin ítems llevan `narrativo: true` cuando el mapa publicado está en combate en ese momento (`TokensAuto.publicadoEnCombate()` →
+  `{mapaId, combate}`, se lee ANTES de escribirlas), y el cartel «🎁 Botín concluido» de cada jugador suma el renglón «🌿 Modo narrativo»
+  (`recompensaAnuncio`, `vtt-hexgrid/js/11`; solo si la recompensa es de hace menos de 10 minutos). El toast del GM sigue igual (es lo único que
+  ve quien cierra el combate desde GM Tools). No hizo falta tocar los permisos de Firebase (las recompensas las crea el GM con los campos que quiera).
+- **`combate-fin.js`, ⭐ la XP de cada personaje en el reporte** (2026-11-20, dueño): `jugadores()` lee además la parte `general` de cada ficha
+  (solo lectura; `xp: {nivel, exp}` o `null`), y en el paso de la experiencia `vista` muestra, debajo de cada nombre, «Nv · XP / la que pide · le
+  faltan» y lo que pasa con lo que cobra («sube a nivel N» / «le quedan faltando N»); en Publicar, «⬆ sube a nivel N». `progresoXp(xp, cobra)` /
+  `progresoXpTexto(g)` hacen la cuenta con `Recibidos.aplicarExp` / `expParaNivel` (por eso GM Tools carga ahora `recibidos.js`).
 - **La Defensa especial va siempre con la Defensa** (dueño, 2026-10-12): «Def. especial» (antes «Armad. mágica») en las botoneras de
   personaje, invocación y creep, debajo de la Defensa en Equipo y mochila, en la cabecera de la Botonera («Def 2 · Def.Esp 0») y siempre en
   la ficha lite.
@@ -1636,9 +1985,10 @@ versión parecida en más de una, es candidato a juntar.
   la usa: ¡A laburar!). Los pasa `Combatiente.habEjecucion`; los mira el mapa (`dueloElegirAreaMapa`, js/13). Todavía no están en el asistente
   de la Ejecución (si se reedita la habilidad con el asistente, se pierden: volver a ponerlos).
 - **🪨 La honda** (2026-10-14, dueño): rasgo de arma `honda` (en `RASGOS_ARMA`; un creep o invocación, en `armaRasgos`). `Combatiente.esHonda`
-  (nunca a la vez que arco), `dmgDelArma` (la mitad del Dmg, como el arco), `alcanceArmaRango(arma, rng)` / `alcanceHonda` (la mitad del Rango,
+  (nunca a la vez que arco), `dmgDelArma` (la honda, desde 2026-12-08, el Dmg entero; antes la mitad, como el arco), `alcanceArmaRango(arma, rng, fue)` / `alcanceHonda` (desde 2026-12-08, el promedio de Rango y Fuerza; el tiro cuesta como cualquier arma de su Tipo —probó 3, 6, 9 y volvió—: `cobroDe`, `HONDA_COBRO` = 0; antes la mitad del Rango,
   para abajo: `HONDA_RANGO`, provisorio, P198) — lo usan `FichaCombate.alcanceDeArma`, `CreepCalculo.alcance` y las invocaciones —,
-  `sirveDeOportunidad` (no), sin Recarga, sin munición, sin tiro alto. El asistente de ítems pregunta «¿Es una honda?»; `ItemCorto` y el
+  `sirveDeOportunidad` (no), no pega de cerca (dueño, 2026-12-08: 2 casilleros libres, `HONDA_LIBRES`; `arcoLibres` / `arcoMuyCerca` /
+  `tieneMinima` sirven para el arco y la honda, ítem o `ataque` del mapa), sin Recarga, sin munición, sin tiro alto. El asistente de ítems pregunta «¿Es una honda?»; `ItemCorto` y el
   glosario la nombran. Una sola en el catálogo (Honda de piedras); la serie y la auditoría, en `docs/pendientes.md`.
 - **🐾 Equipo natural de un creep** (2026-10-14, dueño: «que los ítems defensivos también puedan marcarse como armadura natural, para darles
   equipos inspirados en el catálogo que no dejen el drop»): una pieza del equipo de un creep con `natural: true` da sus bonos pero no se suelta
@@ -1667,6 +2017,12 @@ versión parecida en más de una, es candidato a juntar.
   (el defensor no es un creep) → el GM no reclama ni aplica el daño hasta que `dano.aceptado` (`aceptarDano`, el botón `[data-dano-aceptar]`
   del paso 5: «💔 Aplicar el daño» para el dueño o quien tiene 🎮 el control, «💔 Aplicar por …» para el GM). En las trampas, el paso
   `dano-aplicar` (vtt-hexgrid/js/19).
+  **✍ Otro valor** (2026-11-06, dueño: «la opción de aplicar a mano un valor diferente al que te sugiere el duelo»): al lado de «💔 Aplicar…» un botón
+  chico abre un campo con lo que sugiere el duelo (la vista previa; si no hay, el total). «Aplicar este valor» → `aceptarDano(id, valor, sugerido)` guarda
+  `dano.aMano = {valor, sugerido}`; el mapa del GM (`dueloAplicarDano`, js/13) lo aplica TAL CUAL, directo a la vida (`danio*` con `o.directoVida`:
+  sin Defensa, Armadura arcana ni escudos; Invulnerable sigue mandando; el elemental del arma no se suma aparte) y con ese número calcula Espinas,
+  Espejo, Drena, Luz sanadora, el estado por daño, el salto del rayo, la identidad del elemento y Sed de sangre. Cuadro y Mesa: «✍ se aplicó a mano: N
+  (el duelo sugería S)». Probado con clics en «Claude · pruebas» (J1 a su personaje, el GM por un creep).
 
 - **El Ef.Esp de un arma especial, para arriba** (2026-10-17, dueño, con el Báculo de escarcha): `Combatiente.sumaEspecialDe(dmgesp, sumaEspecial)`
   (true = entero, 0.5 = la mitad, 0.25 = un cuarto: los seis báculos) redondea **para arriba** y lo usan personajes y creeps; `sumaEspecialTxt`.
@@ -1783,7 +2139,7 @@ versión parecida en más de una, es candidato a juntar.
   `bomba-humo-habilidad`, registrado en `mensajes-mapa.js`). Efectos que aplica el mapa por nombre: «Al final del orden», «Sube en el orden» y la Demora
   con `stacks` = cuántos lugares.
 - **⚔🛡 La tanda del Choque pesado** (2026-10-27, dueño: 10 warrior · 10 tanque · 10 ambiguas; `docs/diseno-roles-creep.md`): 14 de creep nuevas en
-  `skills-creep-base.js` (Golpe brutal, Arte de la guerra, Contraataque, Golpe que sigue, Provocar, Piel de hierro, Blindaje, Segundo aliento, Escudo humano,
+  `skills-creep-base.js` (Golpe brutal, Arte de la guerra, Contraataque, Dos al hilo, Provocar, Piel de hierro, Blindaje, Segundo aliento, Escudo humano,
   Interponerse, Golpe de escudo, Carga que derriba, Sonic Boom, Arrastrar; reemplazan a las viejas del mismo nombre) y tres de clase cambiadas (Taunt:
   PdG.Esp + nivel; Golpe brutal: +1/+1 críticos y +2 al daño; Contraataque: Flash, 1 SP). Piezas nuevas: `tiraBonoNivel` en una Ejecución (`habEjecucion`
   suma `o.nivel`: lo pasan la ficha, el creep y la invocación); `requiereDano` en los efectos de un ataque con arreglos (`ataqueConArreglos` y
@@ -1878,7 +2234,8 @@ versión parecida en más de una, es candidato a juntar.
   fábrica cambia de mecánica, la copia vieja se pone al día con `Combatiente.ponerAlDiaItemsFabrica(lista)` (la ficha en `renderAll` y
   `FichaGuardado.completar`; el creep en `CreepCalculo.normalizar`). Cada ítem va en `ITEMS_AL_DIA` con `vieja(it)` (cómo reconocer la copia de antes:
   si no coincide —la editaron a mano—, no se toca) y las `claves` que se copian del catálogo. Primero: la Varita del destello (luz en vez de arcano,
-  Ceguera 20 % en vez de Pajaritos, Luz sanadora 25 %).
+  Ceguera 20 % en vez de Pajaritos, Luz sanadora 25 %). También la Varita del muro de fuego (2026-11-23, P272: `zonaEstado.alEmpezar` y `zonaCadaPaso`);
+  el toast de la ficha ya no nombra un ítem puntual («se pusieron al día ítems del catálogo que cambiaron»).
 
 - **💉 Adrenalina y 🔋 Pila pila** (2026-11-01, dueño). Adrenalina: la del Support de jugador (`support-adrenalina`, auditada: a vos o a un aliado
   en tu Rango, el estado Adrenalina —`apila`: +1 Des, Fue y Agi por stack, 2 turnos que se renuevan—; 5 SP, 0 No2; «Lento» = solo en tu turno, no es
@@ -1944,6 +2301,12 @@ versión parecida en más de una, es candidato a juntar.
   no cuenta; últimas 10 y «y N más». «✔ Ya lo vi» guarda «visto hasta» **en este navegador** (localStorage `aviso-propuestas-visto`: sin reglas nuevas).
   `armar(entradas, {duenoUid, vistoHasta, max})` es puro (en `pruebas.html`).
 - **`fx-transfusion.js`** (`FxTransfusion`, 2026-11-03) — la geometría de la animación de la Transfusión sanguínea, sin dibujar: `curva(a, b, ms, semilla, n)` (de A a B, arqueada y ondulante, que se mueve con el tiempo y vale 0 en las puntas), `ventana(p)` (qué tramo está en el aire), `grosor`, `gotitas(semilla, n)`, `puntoEn(pts, u)` y `rand(semilla)` (repetible: misma semilla, misma animación en todas las pantallas). La dibuja el mapa (`vtt-hexgrid/js/92-transfusion-fx.js`); probada en `pruebas.html`.
+- **`fx-escudo-elemental.js`** (`FxEscudoElemental`, 2026-11-06) — la geometría del anillo del Escudo elemental, sin dibujar y repetible por
+  semilla: `chorros` (líquido que gira y salpica afuera, para ácido y tóxico), `grosor`, `gotas`/`posGota`, `orbitas`/`posOrbita`, `semillaDe`, `rand`.
+  La dibuja `vtt-hexgrid/js/106-escudo-elemental.js`; probada en `pruebas.html`. Los datos del Escudo viven en `combatiente.js`
+  (`ESCUDOS_ELEMENTALES` con `resiste` por elemento, `ESCUDO_ELEMENTAL`, `escudoElementalDuelo`, `escudoElementalVariantes`, `escudoElementalDe`;
+  `agregarEstado` reemplaza un escudo por otro); los estados, en `estados-presets.js` (`escudoElemental: <clave>`); `escudoDe`/`escudoEsp` (quién lo
+  puso y su Ef.Esp) pasan por `estados-aplicar.js` y `ficha-acciones.js` y salen en los resúmenes públicos (para que todos vean el anillo de un creep).
 
 - **`registro.js`** (`Registro`, 2026-11-04, dueño: «mantener un historial sin que se acumule al infinito»; «que siempre exista el botón empezar
   registro nuevo, y un recordatorio al empezar un combate») — **el registro del combate**: `ajustes/registro = {desde, anteriorDesde, gmNombre,
@@ -1952,3 +2315,440 @@ versión parecida en más de una, es candidato a juntar.
   (lo llama el mapa al pasar a ⚔ combate, js/04). El historial suma los tipos `mov` y `foto` (los anota el mapa del GM, `vtt-hexgrid/js/99-registro.js`),
   los botoncitos Todo / 🦶 Movimientos / ❤ Vida y estados / 📸 Fotos y la raya «el combate anterior». Se carga antes de `mesa-historial.js`. Reglas nuevas.
 - **`hex-info.js`** (`HexInfo`, 2026-11-05) — **⬡ qué afecta a una casilla del mapa**, los textos: `describir(el, {quedan, oculto})` → las líneas `{icono, titulo, detalle, clase, orden}` de un elemento (zona y su estado/daño, hielo, agua, luz, trampa, fuego, Sólido, pared, portal, nube, arma en el piso, Acelerador) y `armar({items, sinExplorar, recordada})` → `{titulo, items}` (ordenado, sin repetidos). Qué se ve lo decide el mapa (`vtt-hexgrid/js/104-hex-info.js`). Pruebas en `pruebas.html`.
+
+- **❤ La vida del equipo en los creeps** (2026-11-06, dueño: «la vida que dan los ítems tiene que aplicar a los creeps del mismo modo que a los
+  jugadores y a las invocaciones»): `CreepCalculo.vidaAlDia(sc)` — `hpMax` sigue siendo la vida máxima guardada (la que el GM puede escribir a mano) y
+  `hpEquipo` anota cuánto de Vida +N (equipo, estados, pasivas como Robustez) ya trae sumado; si cambia, corrige la diferencia (lleno sigue lleno; si
+  no, solo recorta). La primera vez: si el máximo es exactamente Con × 5 + lo del equipo, lo traía; si no, se lo suma. La llaman `normalizar` (o sea
+  GM Tools en cada dibujo y el mapa al leer un creep), `modificarCreep` del mapa después de cada cambio, y `actualizarHpMaxPorCon` deja `hpEquipo` al
+  día. Los esenciales arrancan con Con × 5 y `vidaAlDia` les suma el equipo en todos los niveles.
+
+- **🐞 Vaquita de San Antonio** (2026-11-10, dueño: «mientras lo tengas activo, el primer debuff que te entre se cancela automáticamente»): el
+  consumible (Raro, 60, `legacy` —va en toda góndola, como la Polilla— y en `GeneradorTiendas.CONSUMIBLES_ESENCIALES`) pone el estado permanente
+  «Vaquita de San Antonio» (preset con `vaquita`); el **Anillo de la vaquita de San Antonio** (Buena, 160, mod `vaquita`) pone al empezar cada combate
+  «Vaquita de San Antonio (anillo)» (`vaquitaAnillo`, `anillo`: se va al terminar el combate; `vtt-hexgrid/js/25-anillos.js`). La regla:
+  `Combatiente.vaquitaEspanta(estados, est, o)` — un estado malo (`polaridad: 'debuff'`) que llega con `agregarEstado(…, {vaquita: true})` no entra y
+  la vaquita se saca (primero la del anillo); va después de las inmunidades (si ya era inmune, la vaquita sigue). **Solo lo que viene de otro** la
+  gasta: piden `{vaquita: true}` `EstadosAplicar.aplicarACreep` (salvo `{propio: true}`: lo que se pone el creep a sí mismo), `FichaAcciones.
+  aplicarEstadoRecibido` (salvo `{propio: true}`: la Ejecución propia sobre uno; también frena la Armadura rota antes de tocar las piezas) e
+  `InvHabilidades.ponerEstado(inv, d, {deAfuera: true})` (lo recibido, `recibidos.js`). El editor, el «+ Estado» a mano y lo que se pone uno mismo
+  (habilidades, consumibles, Guardia baja) no la gastan. Avisa con `window.avisoVaquita(info)` si la pantalla lo define (el mapa: Mesa + Crónica,
+  js/25) o con una línea en la Mesa; el mapa la dibuja revoloteando (más sinuosa y pausada que la Polilla) y volándose cuando el estado se va (js/05).
+- **🔀 `intercambia` en una habilidad del duelo** (2026-11-18, el Intercambio arcano del M4 Arcano): `limpiarHab` lo conserva (`objetivo` enemigo, aliado
+  o cualquiera) y `Duelo.escuchar` avisa, solo en la pantalla del GM, `cfgEscuchar.intercambioListo(d)` cuando ese duelo queda `resultado: 'pego'` (un
+  aliado con `aliadoDirecto`, sin tirada; un rival que perdió la contienda). El mapa lo resuelve con `cambiarLugarResuelto` (vtt-hexgrid/js/107), el
+  mismo cambio y la misma animación que Cambiar de lugar; un aliado no tira Inamovible (P243).
+- **🐞 Un aviso tomado ya no se pierde, y el guardado de la sesión no deja cambios afuera** (2026-11-20, dueño: «murió y quedó invulnerable por el
+  pacto pero dejó de recibir los debuffs aún después de terminado invulnerable»). `ficha-sesion.js`: `guardar` ya no descarta un cambio que llega
+  mientras otro se está escribiendo (`f.otraVez`: lo guarda apenas termina), no queda trabado si falla al armar lo que escribe (todo va adentro del
+  try; al resumen se le sacan los `undefined`, que Firestore rechaza) y devuelve true / false; `marcar(f, antes, despues)` (lo que cambió una acción
+  queda como **deuda** en `f.debe` hasta que se escribe o llega esa parte de afuera; lo que no cambió y solo difiere por cómo se armó se da por
+  guardado, salvo que sea deuda), `debe(f)` y `asentar(f, o, intentos, pausaMs)` (guardar YA y esperar a que quede escrito → true / false). El mapa
+  usa `marcar` después de cada cambio (antes marcaba como «ya guardada» toda parte que la acción no tocó, también la que otro cambio había dejado sin
+  escribir). `recibidos.js`: `devolver(doc)` (un aviso tomado vuelve a la cola como uno nuevo igual: las reglas no dejan «des-tomarlo» y cualquier
+  miembro puede dejar uno), `noAplicados(docs, quien, motivo, {toast, mesa})` (lo devuelve hasta `MAX_REINTENTOS` = 3 por pantalla y avisa en la Mesa
+  con una línea roja; después le pide al GM que lo aplique a mano), `intentos`, `hecho`, `nombreDe(doc)` («Miedo (Blanco creep · Grito)»).
+  `ficha-acciones.js`: cuando una inmunidad frena un estado que llega de afuera (`aplicarEstadoRecibido`: Invulnerable / Titilando, Inmunidad a CC…;
+  también la Armadura rota), además del toast a quien lo recibe deja una línea en la Mesa con el motivo por `ui.recordatorios`
+  (`FichaAcciones.noEntroTxt(quien, estado, motivo, origen)` → «🛡 Blanco J1: Miedo no le hizo nada (Invulnerable) · Blanco creep · Grito»).
+- **🛡 El cartel flotante de lo que no entra por una inmunidad** (2026-11-20, dueño: «que también salte el cartel flotante desde el token, en un
+  azul-plateado que diga "INVULNERABLE"… o también "INMUNE A TÓXICO"»). `combatiente.js`: `cartelInmune(motivo, que)` → «INVULNERABLE» (Invulnerable /
+  Titilando), «INMUNE A <QUE>» (cualquier otra inmunidad; `que` = el estado que no entró) o '' si el motivo no es una inmunidad (Marcado, la Vaquita,
+  la Piedra bezoar, sin armadura); y `avisoInmune(info)`: cada vez que `agregarEstado` frena un estado por una inmunidad le avisa a la pantalla
+  (`window.avisoInmune`, como `avisoVaquita` / `avisoJefe`: fuera de la transacción y una vez aunque se repita en 1,5 s) con {motivo, estado, quien,
+  id (el creep: viene en `o`), ref («fichaId» o «fichaId~invId»), texto}. La Protección de jefe no pasa por ahí (su cartel sale cuando el GM aplica la
+  regla, `avisoJefe`). Para saber de quién es, `recibidos.js` pasa `{ref}` a `FichaAcciones.aplicarEstadoRecibido(S, spec, origen, ui, o)` y a
+  `InvHabilidades.ponerEstado(inv, d, o)` (que lo llevan a `agregarEstado`); la Armadura rota frenada avisa igual. Lo dibuja el mapa
+  (`vtt-hexgrid/js/121-cartel-inmune.js`); la ficha suelta publica el mismo momento para que lo dibujen los mapas abiertos (ficha `js/12-en-vivo.js`).
+- **⏳ `hasta` en un estado y ⚔ las cuentas por turno a cero** (2026-11-20, `combatiente.js`). `hastaTxt(e)` → 'hasta el fin del turno de Fulano' si el
+  estado es `permanente` y lleva `hasta` (si no, ''); `hastaPub(e)` → `{hasta}` para los resúmenes públicos (`ficha-resumen.js`, los del mapa y GM
+  Tools). Es para los estados que se guardan «no vence» pero el sistema saca solos (el Desequilibrado de Arrastrar): cada pantalla muestra eso en vez
+  de «∞ / no vence» (`ficha-lite.js`, `ficha-lupa.js`, la ficha, GM Tools, el mapa). El dato viaja en el spec: `EstadosAplicar.limpiarSpec / componer`
+  y `FichaAcciones.estadoDeSpec`, o va en la definición del estado en `estados-presets.js` (**Vigilancia y Aguante**, 2026-11-20: `hasta: 'que empiece su
+  próximo turno'`; son los únicos dos presets que lo llevan). `ataquesACeroPj(S)` (con sus invocaciones), `ataquesACeroInv(inv)` y `ataquesACeroCreep(sc)`: vacían la cuenta de
+  ataques y las marcas «una vez por turno» que viven con ella (no No2, vida, estados, cooldowns ni `pagosDuelo`); devuelven si cambió algo. Las usa el
+  mapa al empezar un combate (`vtt-hexgrid/js/04`, `ataquesACeroAlEmpezar`).
+- **`revelar.js`** (`Revelar`, 2026-11-20) — **👁 revelar a mano lo oculto**, lo puro: `elemento(el, {gm, mio})` → null o `{accion: 'revelar' |
+  'ocultar', que: 'trampa' | 'invisible', texto, titulo, cambios}` (el GM con cualquiera, un jugador con lo suyo; «volver a ocultar» solo el GM),
+  `token({oculto, sigilo}, {gm, mio})` (el de un token oculto por el GM lleva `enMenu`: va adentro del «⋯» del token, no a la vista), `linea(op, {gm, quien, nombre})` (la línea de la Mesa; null si no se anuncia) y `aMano(detectada, {detector,
+  nombre})` (los textos de «✋ Resolver a mano» al detectar una trampa). Qué se ve lo decide el mapa (`vtt-hexgrid/js/122-revelar.js`). Pruebas en
+  `pruebas.html`.
+- **`no-visto.js`** (`NoVisto`, 2026-11-20) — **🙈 «lo que hace alguien que no se ve, no lo nombra»**, las cuentas con textos: `hallar(texto,
+  nombres)` / `nombrados` (los nombres como palabra entera, sin importar mayúsculas, los más largos primero: «Rata 2 (copia)» no cuenta como
+  «Rata 2»), `anonimo(texto, todos, esconder)` («Alguien» en su lugar), `anonimoEn(obj, campos, dec)` y `decidir(texto, {escondidos: [{nombre,
+  conocido}], visibles, mantenimiento})` → `{modo: 'ver' | 'anon' | 'incierta' | 'nada', esconder, todos}`; `INCIERTA` = el texto de la acción
+  incierta, sin nombre. Quién está escondido para cada pantalla lo decide el mapa (`vtt-hexgrid/js/29-accion-incierta.js`, que lo usa para la Mesa,
+  la Crónica y los Avisos). Pruebas en `pruebas.html`. La ficha suelta y GM Tools no filtran.
+  **👁 El ojo es solo para mirar** (2026-11-28, P322): `conValor(leer, poner, valor, f)` / `sinOjo(leer, poner, f)` (corre `f`, sincrónica, con la
+  bandera apagada y la vuelve a dejar, aunque falle) y `elegible({propio, maneja, escondido})` (¿se lo puede elegir de objetivo con un clic?, P391).
+  El mapa las usa con su `ojoRevelando` (vtt-hexgrid/js/03, `sinOjo`/`escondidoParaMi`).
+  **`escondidoParaRival(o)`** (2026-11-29, P395; P396 la A): ¿escondido para el bando de un rival? `{sigilo, invisible, tapado, delatado, revelado}`;
+  **delatado gana sobre todo** (también sobre la nube: atacar desde una nube te delata, como en la niebla de guerra). Lo usa el mapa (`escondidoParaBando`, js/03).
+  **`estadoNube(o)`** (2026-11-29, P398): el estado derivado «☁ En la nube» `{nombre, polaridad, detalle}` o null; `o = {enNube, suBando, marcado,
+  delatado, rivalPegado}`. La primera frase del detalle es la del globo del iconito (≤ 110 letras). Lo arma el mapa (`nubeComoEstado`, js/103).
+  **`NoVisto.fueraDeTurnoMover({nombre, libre, escondido, creep, ficha})`** (2026-11-30, P424) → las líneas de la Mesa de un token que se mueve fuera
+  de su turno: a la vista, la de siempre (con Mover libre, ninguna); un personaje escondido, `oculta-pj` (la de siempre) + `sinoculta-pj` (con
+  «(escondido)», para el GM sin el ojo), nunca con la casilla; un creep escondido, ninguna. La usa el mapa (vtt-hexgrid/js/04).
+- **`zonas-riesgo.js`** (`ZonasRiesgo`, 2026-11-20) — **🕵 las cuentas de las «Zonas de riesgo» de quien está en sigilo** (sin mapa ni Firebase, con
+  pruebas): `unir([{cono, alerta}])` → `{cono, alerta}` (el cono de un rival le gana a la alerta de otro), `estado(union, clave)` → 'riesgo' | 'alerta'
+  | 'libre', `referencia(seleccion, candidatos)` (de quién se muestran), `camino(union, claves)` → `{corte, alerta}` (como al soltar el token) y
+  `leyenda(nombre, cuantos, soyGM)` (el cartel). Las zonas de cada rival y qué rivales cuentan los pone el mapa (`vtt-hexgrid/js/124-zonas-riesgo.js`).
+- **`ficha-botin.js`, 🎁 minimizar y «cerrarlo no lo pierde»** (2026-11-20, dueño: «un jugador… dijo: tengo miedo de cerrar el botín y después no
+  poder volver a abrirlo… se tiene que poder minimizar y, si un jugador aprieta cerrar botín, le tiene que aparecer una notificación»): la misma
+  pieza para el mapa y la ficha. `NOTA` (la línea fija, que `html` pone arriba de la ventana mientras el botín está publicado), `CARTEL` (los
+  textos APROBADOS por el dueño: no cambiarlos sin preguntarle), `PASTILLA`; `pedirCerrar({combate, cerrar, minimizar})` (con el botín publicado,
+  la primera vez en cada combate —`avisoToca(combate, visto)`, recordado por navegador— muestra el cartel con [Entendido, cerrar] · [Mejor
+  minimizar]; después, o con el botín cerrado, cierra directo); `pastilla(visible, alAbrir)` (la pastilla fija abajo al centro);
+  `minimizar(combate, alAbrir)`, `minimizado(combate)` y `restaurado()` (recuerda por navegador y por combate que quedó minimizado: al recargar,
+  la pastilla vuelve). El cartel y la pastilla van en el `<body>` con sus estilos propios (`estilos()`), así sirven aunque la ventana esté en el
+  recuadro aislado de la Botonera del mapa. Nada de esto toca el botín: solo lo que se ve en esa pantalla. Pruebas en `pruebas.html`.
+- **`zona-detalle.js`** (`ZonaDetalle`, 2026-11-20) — **🔍 la tarjeta «Ver detalle» de lo que está puesto en el mapa**, armada desde los datos del
+  elemento (sin mapa ni Firebase, con pruebas): `tiene(el)` (zona, trampa, terreno en llamas, nube, portal, Acelerador) y `armar(el, ctx)` →
+  `{icono, titulo, esencial, filas: [{k, v, aMano}], descripcion, descripcionNo}`. `esencial` es la frase de arriba (cuánto daño o qué efecto, a
+  quién y cuándo); las filas van en orden fijo: Fuego amigo, De quién es, Con qué se puso, Cuánto le queda, Cuándo se dispara, Tirada para
+  evitarla, Estado que deja, Qué frena el daño, Altura. Lo que el elemento no trae dice «a mano» (`A_MANO`). `ctx` lo arma el mapa
+  (`vtt-hexgrid/js/127-zona-detalle.js`: quién la puso y si se lo nombra, turnos que quedan, la descripción). **Un campo nuevo de las zonas que
+  cambie lo que hacen se cuenta acá** (y en `HexInfo.describir`, el cartel de la casilla).
+  **📖 Con glosario** (2026-11-22, dueño: «le agregaría el glosario con hover»): `ZonaDetalle.html(m, {glosario, cargando})` arma la tarjeta en HTML
+  (la usa js/127 para zonas, trampas y tótems/estandartes) con `Glosario.marcar(t, {usados, basicos: true})`: un término se marca **una vez en toda la
+  tarjeta** (primero lo destacado, después las filas —también su título, como «Fuego amigo»— y la descripción); las filas «De quién es» y «Con qué se
+  puso» no se marcan (son nombres: «Tótem de silencio» no es el estado Silencio). Sin `glosario`, texto escapado. Dudas: P286.
+  **🔥 Qué frena el daño** (2026-11-23, dueño: «si bien no se resiste, el daño sí lo frena la resistencia al fuego»): `frenoDe(el, {elemento, altura})`
+  → `{defensa: 'Defensa' | 'Defensa especial' | '', directo, elemento, res: 'resistencia al fuego', suela}` (la MISMA cuenta que hace el mapa al
+  aplicarlo: vtt-hexgrid/js/08 `zonaResolverBanner` → js/13 `dueloAplicarDano`) y `frenoCorto(el, {elemento, res, suela})` → «lo frena su
+  resistencia al fuego 2» / «lo frenan su Defensa especial y su resistencia al fuego» / «es inmune al fuego: su resistencia al fuego es 99». Lo usan
+  `sinTiradaTexto` (el cartel de una zona sin tirada y su renglón de «Empieza tu turno»: «No hay tirada para esquivarla: le entra … (lo frena …)»;
+  `o.elemento`, `o.res`, `o.suela` los pone js/08 `zonaCartelAntes`) y la fila «Qué frena el daño» (con la Suela gruesa también en «piso y aire»).
+  `Combatiente.resElementalNombre(el)` («Resistencia al fuego», «Resistencia eléctrica») y `resElementalCuenta(el, n)` («resistencia al fuego 2»):
+  la fila de la cuenta del cuadro del duelo y la de `zonaDanoCuenta`. `Duelo.fraseResumen`: «No le hizo daño (lo frenó: Resistencia al fuego)», de las
+  filas «−» de `dano.cuenta` (antes, siempre «la armadura o el escudo»). Dudas: P296, P297.
+  **🔥 El número de la resistencia, solo para su bando** (P297, dueño, 2026-11-23): `frenoCorto(el, {…, sinNumero})` → «lo frena su resistencia al
+  fuego (es resistente)», «es inmune al fuego», «(es vulnerable: le entra de más)», sin cuánto. `Combatiente.verResDe(gm, tipo)` (¿esta pantalla ve el
+  número de alguien de ese tipo? el GM, el de los creeps; un jugador, el de los personajes) y `Combatiente.resSinNumero(texto)` (saca el número de
+  «Res. fuego 2», «resistencia al fuego −2 (vulnerable)», «… es 99»). `Duelo.danoSinRes(dn)`: la copia del daño sin ese número (el renglón con `res`
+  o que empieza con «Resistencia…» queda sin `v`, con `oculto`, `neg` si era negativa y la nota «cuánto, lo ve su bando»; `freno` y `magico.resEl`
+  sin el número): la usan el cuadro (`danoHtml` y la vista previa, si `resTapar(d)`: la pantalla es del bando rival del defensor) y la Mesa
+  (`lineasResumen` y el anuncio del daño: siempre). `Duelo.cuentaTxt` / `cuentaHtml` se exportan para las pruebas. Dudas: P298.
+- **`glosario.js`: `marcar(texto, {usados, basicos})`** (2026-11-22): `usados` = un `Set` compartido entre varios textos (un término marcado en uno no se
+  vuelve a marcar en otro); `basicos: true` suma PdG (y «Probabilidad de Golpe»), Defensa y Evasión (`BASICOS_TXT`; en el resto del juego siguen sin
+  marcarse). `def()` también los encuentra. Entradas nuevas en `MECANICAS`: Res.Esp, Res.CC, Res.Mt, Fuego amigo, Mantenimiento, y Ef.Esp, PdG.Esp,
+  Defensa especial, Resistencia elemental, Suela gruesa (estas, porque el mapa no carga `ficha-calculo.js` de entrada y sus globos no aparecían).
+  Un texto que empieza con «Término: …» pierde ese «Término:» en el cuerpo del globo (el título ya lo dice).
+- **`tokens-auto.js`, 🏷 los tokens se llaman como su ficha** (2026-11-20): `TokensAuto.nombresCambios(docs, fichaId, nombre)` (qué tokens hay que
+  renombrar: los `pj` de esa ficha con otro nombre; no invocaciones) y `nombresPonerAlDia({fichaId, nombre})` (recorre el primer mapa y los guardados
+  y los renombra; una vez por nombre y por pantalla; si no puede, calla). Lo llama la pantalla del jugador dueño: el mapa (js/09), la ficha al
+  abrirse (js/12) y `FichaSesion.guardar` cuando guarda un nombre nuevo. Regla nueva: el GM puede cambiar solo el `nombre` de un token de personaje.
+
+
+- **`quieto.js`** (`Quieto`, 2026-11-20) — **las cuentas de los anillos de «no te moviste»** (Puntería certera = `pulso`, PdG; Foco arcano =
+  `foco`, PdG.Esp): `movio(movidos, id, ronda)`, `activo(movidos, id, ronda)` (ni en esta ronda ni en la anterior, y recién desde la ronda 2),
+  `marcar(lista, ronda)`, `podar(movidos, ronda, hayOrden)` (lo que se guarda: esta ronda y la anterior), `unir(a, b)`, `ANILLOS`, `bonos({pulso,
+  foco})`, `cartel(b)` («🎯 Puntería certera») y `aviso(lista, nombre, propio)` («Tenés … activa (+2 a PdG). Si te movés, la perdés.»). Sin pantalla
+  ni Firebase. Lo usa el mapa (`vtt-hexgrid/js/126-quieto.js`, js/04) y las pruebas automáticas.
+
+- **🐝 `InvCalculo.invocar(inv)`** (2026-11-20, dueño: las abejas de Bizzante «aparecían con menos HP que el máximo, algo así como el 75 %»): **el
+  lugar común para que una invocación entre al juego** — `activa`, sus turnos (`cooldownActual = cooldown`), sin `turnosAgotados`, **la vida
+  llena** (`hp = hpMax`), los No2 llenos y los cooldowns de sus habilidades en cero; los estados no se tocan. Lo usan el botón «Invocar» de la
+  ficha (`ficha-personaje/js/06`, que antes no tocaba la vida: volvía con la que le había quedado) y `FichaAcciones.invocacionDeHab` (la habilidad
+  con `invoca`). Una forma nueva de invocar pasa por acá.
+- **⚔ Las maestrías por familia de arma** (2026-11-20, dueño; `combatiente.js` + `pasivas.js`): cinco pasivas nuevas de 1 Job (punzantes, cortantes,
+  hachas, arcos, ballestas), al lado de «Maestría en armas pesadas». **Un solo lugar dice qué arma es de qué familia y qué stat da cada bono**:
+  `Combatiente.familiaDeArma(pieza)` ('punzante' = Tipo 4 cuerpo a cuerpo, 'cortante' = Tipo 6 c. a c., 'hacha' = Tipo 8 c. a c., 'contundente',
+  'arco', 'ballesta' = de rango con Recarga, o '': escudos, orbes, varitas, lo natural, el puño, la honda) y `MAESTRIA_STATS` (`dmgt4`, `oport4`,
+  `espaldat4`, `parryt6`, `bloqueot6`, `contrat6`, `ahorrot8`, `bloqueot8`, `pdgarco`, `critpotarco`, `pdgballesta`, `perforaballesta`).
+  `extraFamilia(valorDe, cual, pieza)` → lo que suma (`cual`: 'dmg', 'pdgopor', 'pdgcontra', 'espalda', 'bloqueo', 'ahorro', 'pdg', 'critpot',
+  'perfora'); el Parry sigue por `parryExtraArma` y el PdG por `pdgExtraArma` (que ya suma arco / ballesta). Dónde entra cada uno: personaje,
+  `FichaCombate.statParaArma` (daño, Bloqueo, Crítico potente, PdG de oportunidad / contraataque) y `costoAtaque`; creep e invocación,
+  `CreepCalculo` / `InvCalculo.famExtra` (en `danoTxt`, `bloqueoValor`, `costoAtaque0`, `bonoEspecial` y `statsCritico` del duelo);
+  `costoConAhorro(costo, arma, previos, valorDe)` rebaja el hacha desde el segundo ataque y `costoAtaqueLineas({…, valorDe})` lo explica;
+  `ataqueDeArma(arma, valorDe, tipo)` / `ataqueConSuArma(x, tipo, alcance, valorDe)` / `ataqueConArreglos(…, {valorDe})` llevan al duelo la Perfora
+  de la ballesta (`ataque.perfora`), el +PdG por la espalda (`espaldaMas`, lo suma `espaldaBono` del mapa) y el texto `ataque.maestria` («⚔ Maestría
+  en …», `maestriaTxt`; lo muestra el cuadro del duelo). Las 🔍: `ficha-lupa.js` (`filasMaestria`, `lupaMaestria`, `lupaParryPorArma(S, c, 'bloqueo')`),
+  `creep-lupa.js` e `inv-lupa.js` (`familia(x, 'maestria' | 'dmgfam' | 'bloqueo')`). **Una maestría nueva = un renglón en `MAESTRIA_STATS`, su stat
+  en `ficha-calculo.js` / `creep-calculo.js` y la pasiva.** Lo provisorio: P260.
+- **🛡 Aguante de trinchera** (2026-11-20, dueño; pasiva de 2 Job, stat `trinchera`): +1 a la Defensa y a la Defensa especial por cada enemigo pegado,
+  el espejo de la Táctica de enjambre del lado de quien defiende. Acá vive solo lo puro: `Combatiente.trincheraBono(val, rivales)` → `{def, n}` o
+  null, `trincheraTxt(b)` y `rivalesPegados(…)` (para las pruebas). El resumen público lleva `trinchera` (personaje e invocaciones); la cuenta y la
+  suma las hace el mapa (ver vtt-hexgrid/CLAUDE.md). `Duelo.crear` anota `ataque.trinchera` solo para decirlo en la declaración (`trincheraDueloTxt`).
+  **2026-11-22 (con cualquier daño):** `trincheraDelGolpe(val, rivales, {ignoraDef, frenaEsp})` → `{trin, def, esp}` es la regla única de a dónde
+  va (sin ignorar la Defensa → a la Defensa; ignorándola y frenado por la Defensa especial → a esa; si no → a nada); `trincheraEnPartes(defPartes)` →
+  `{v, esp}` lee lo que sumó en un golpe y `trincheraCorto(v)` lo dice («+2 de Aguante de trinchera»).
+- **💨 Prisa = +5 a la tirada de Iniciativa** (2026-11-20, dueño; antes ponía primero en el orden de turnos): la pasiva de `pasivas.js` da
+  `{stat: 'ini', val: 5}`. La copia vieja (`mods: [{stat: 'prisa', val: 1}]`) se convierte sola: `Combatiente.pasivasAlDia(lista)` (la llaman
+  `FichaGuardado.completar` —personaje e invocaciones—, `CreepCalculo.normalizar` e `InvCalculo.migrar`) y `Combatiente.modsPasiva(p)` da los bonos ya
+  convertidos para las cuentas que leen algo tal como está guardado (`CreepCalculo.modTotal`, `FichaResumen.invModTotal`, `FichaCalculo`). El texto
+  nuevo está también en `Combatiente.PRISA_DETALLE` (el mapa no carga `pasivas.js`). El stat `prisa` quedó sin efecto («versión vieja») y el resumen
+  público ya no lo lleva. **Una pasiva que cambie de efecto se convierte en `pasivasAlDia`**, por su `poolId`.
+
+- **`dar-jugador.js`** (`DarJugador`, 2026-11-21, dueño: «que el GM pueda darle un ítem del catálogo muy fácilmente a un jugador… tanto desde el mapa
+  como desde GM Tools… directo a la mochila, pero que sí le aparezca una notificación, que uno ponga aceptar») — **🤝 Dar a un jugador** (🎁 hasta el 2026-11-23, P278), UNA ventana para
+  el mapa y GM Tools: `abrir({catalogo(), marcados: [fichaId], item, toast, verItem})` (a quién: los personajes de la partida con casillas; qué:
+  ítems del catálogo con `FiltroCatalogo`, «Ver» y cuántos —hasta `MAX_UNIDADES`—, DDE, despojos normales / mágicos / especiales con nombre, o un
+  ítem nuevo con `AsistenteItem`, sin consumibles). **Sin colección ni reglas nuevas:** `enviar(fichas, que)` deja un aviso por personaje en
+  `recompensas` (el camino del fin del combate) marcado `regalo: true` (`aviso(ficha, que, de)`: `items` = una plantilla por unidad, como el botín;
+  `despojosMagicos`, `despojosEsp: [{nombre, cantidad}]`) y escribe la línea de la Mesa (`mesaTexto`). Quien maneja al personaje lo aplica una sola
+  vez con lo de siempre (`Recibidos.tomar` → `Recibidos.recompensa`, que para un regalo llama a `DarJugador.recibir(S, r)` y lo devuelve en
+  `r.regalo` = `{partes, lineas, items, pasada, de}`): los consumibles se apilan, lo demás entra de a uno con `catId`; si la mochila queda pasada de
+  ranuras se da igual y `pasada = {usada, cap}`. El mapa (js/11, `recibidosAplicar`) y la ficha (js/02) muestran `DarJugador.cartel({nombre, de,
+  lineas, pasada})` (al centro, con «✔ Aceptar» que solo lo cierra; si llega otro con el cartel abierto, se suma abajo) y, si quedó pasada, una
+  línea en la Mesa. **Se carga con la página en el mapa, la ficha y GM Tools** (el que recibe lo necesita siempre). Lo que no está decidido: P262.
+- **`dar-jugador.js`, 🤝 la puerta del menú de la izquierda** (2026-11-22, dueño, opción A): `DarJugador.puerta({gm, propios: [{id, nombre}],
+  abrirGM(), abrirPasar(id), toast, sinNada})` — un solo camino, lo abre directo; varios, un cartelito (`.dj-puerta`) con «🤝 Dar como GM» y «🤝 Pasar
+  algo de la mochila de X»; ninguno, el toast `sinNada`. `puertaOpciones(o)` da la lista (pruebas). La usan el mapa (js/128), la ficha (js/08) y GM
+  Tools (js/04, solo el GM).
+- **`intercambio.js`, ⚔ no está al lado** (2026-11-22, dueño: «que si está en modo combate y no está adyacente te advierta que la regla no lo permite
+  en modo combate (con opción de dar igual)»): `avisoNoAlLado(nombre)` → `{texto, opciones}` para `Confirmar.preguntar` («Dar igual» / «Cancelar»;
+  reemplaza al «El aliado no está adyacente. ¿Dar igual?»). `host.adyacentes(id)` puede devolver **null** = no se sabe (no se pregunta);
+  `host.prepararAdyacentes?(id)` (promesa) los relee al abrir «Pasar» y antes de ofrecer en combate. Para la ficha: `adyacentesPublicado(fichaId)` (los
+  personajes pegados a su token en el mapa **publicado**, `mapa/activo` + `TokensAuto.rutaTokens`), con `adyacentesDe(tokens, id)` y `distHex(a, b)`
+  (la misma cuenta que `distanciaHex` del mapa; sin las invocaciones ni los creeps).
+- **☠ Al caer se van los estados, y lo cuenta un solo lugar** (2026-11-28, dueño: «que cuando mueran se le borren los estados alterados»; P387):
+  `caerLimpio` anota lo que sacó y `Combatiente.caidaTomar(quien)` lo devuelve una sola vez (como `vueltaTomar`); la pantalla lo cuenta (en el mapa,
+  `caidaAnunciar`, vtt-hexgrid/js/123). **Invocaciones**: `caerInvLimpio(inv)` (con la marca `inv.caida`, idempotente: la borran estar de pie,
+  `volverLimpio` e `InvCalculo.invocar`) y `caidasInvocaciones(lista)`; `FichaAcciones.revisarMuerte` las revisa todas. `caidaAviso(sacados, esInv)`: el
+  texto del aviso al dueño. La ficha suelta cuenta las invocaciones con `caidaInvocacionesContar` (js/02). **Un camino nuevo que deje a alguien en 0**:
+  personaje → `revisarMuerte`; invocación → `caerInvLimpio`; creep → `caerSiCayo` (o `modificarCreep`); y que la pantalla lo cuente.
+- **☠ `Combatiente.fueraDeCombate({hp, hpMax, muerto, dormida})`** (2026-11-28, P387 5, P388; dueño: «a un caído no lo afectan las áreas, las zonas,
+  nada»): el criterio único de «está caído» (muerto, o la vida en 0 con vida máxima; sin vida conocida, no; una invocación dormida, no). Lo usa el mapa
+  (`tokenFueraDeCombate`, vtt-hexgrid/js/98) para dejarlo afuera de áreas, zonas, trampas y auras. Prueba en `pruebas.html`.
+- **💀 Caídos** (P257, 2026-11-21): `Combatiente.caerLimpio(quien, campo)` (al caer se van los estados, con el criterio de `quedaAlVolver`, sin anotar
+  una vuelta), `caidaTxt(nombre, sacados)` y `estaCaido(hp, hpMax)`. `FichaAcciones.revisarMuerte` devuelve `sacados` al caer. Un caído no recarga ni
+  regenera nada: `FichaMantenimiento.inicioTurno` / `finTurno` / `aplicar` (solo `contarMuerte`; sus invocaciones de pie siguen) e `invInicio` (una
+  invocación caída, nada); `CreepAcciones` `inicioCreep` / `finCreep` / `mantenimiento` (salvo la Llama de Fénix). `OrdenTurnos.pendientesRonda(ini,
+  fuera)` (⏭ Pasar de ronda: quiénes faltan en la ronda).
+- **🎯 `Quieto.apuntada(movidos, id, ronda)` y `Quieto.apuntadaFirme`** (2026-11-21, `comun/quieto.js`): las Apuntadas de las ballestas con lo anotado
+  en la partida (la primera, no se movió en esta ronda; la firme, la misma regla que el anillo). Las usa el mapa (js/126).
+  **Con la pieza del anillo** (2026-11-23, P271): `Quieto.APUNTADAS` (🎯 Apuntada / Apuntada firme, `regla` 'apuntada' | 'firme'; los anillos llevan
+  'anillo') entran en `Quieto.bonos({pulso, foco, apuntada, apuntadaFirme})`, así el cartel y el aviso son los mismos; `activoSegun(regla, …)`;
+  `porque(regla, {movidos, id, ronda, hayOrden, movioAhora, movioAntes})` → `{suma, por}` (la 🔍 y el cuadro del duelo); `deArmas(armas)` → las
+  Apuntadas de las armas de rango en la mano (lo publica `FichaResumen`: `apuntada` / `apuntadaFirme` del personaje y de cada invocación; por eso
+  `ficha.html` y el simulador cargan ahora `quieto.js`). **Ninguna vale en la ronda 1**: `apuntada` exige ronda ≥ 2, como el anillo. `comun/duelo.js`
+  muestra `ataque.quietoNo` (lo que no suma y por qué, lo arma el mapa).
+
+- **📋 Respuestas a P252, P256, P259, P260 y P262** (2026-11-22, cola): `TokensAuto.volverANarrativo` (el fin del combate) también vacía el orden de turnos
+  del mapa publicado (`limpiarIniciativa`, `rutaIniciativa`; el interruptor a mano, `ponerModo`, no). `Combatiente.resucitarAManoTxt` y `Revivir.texto(…,
+  {aMano})`: el cartel y la línea de la vida subida a mano a un caído (el mapa, js/10 y js/98). `Combatiente.familiaDeArma`: **lo natural y el puño cuentan
+  por su Tipo** (garras de Tipo 4 → punzantes; sin arma, el puño, Tipo 4: `ataqueDeArma` y `FichaCombate.statParaArma` lo usan cuando no hay arma).
+  `FichaLupa.jobCostoDe`: con k compras de una pasiva de costo c, c + (c+1) + … + (c+k−1); `jobCostoCopia(x, n)`, `jobCostoProxima(x)` (la ficha lo muestra
+  en la pasiva y en el subtítulo del catálogo). `ZonaDetalle.armarInerte(e, ctx)`: la tarjeta de «Ver detalle» de un tótem o un estandarte (y
+  `ctx.habilidadOculta`: «No se sabe» en «Con qué se puso»; quien la puso escondido = «Alguien»). `ZonaDetalle.nombreInerte(silencio, habilidad, actual?, deNombre?)` y `notasInerte(silencio, radio, actual?, deNombre?)` (P281, 2026-11-23): el nombre y la nota del token sin «de <creep>»; con `actual`, pasan los viejos al nuevo. `CreepCalculo.tarjetaPublica` suma `estandarteDe`,
+  `estandarteDeId` y `estandarteCon`. `DarJugador.mochilaTrasDar(S, que)` (prueba en una copia cómo queda la mochila) y `mochilaAvisoTxt`: la ventana
+  lee las fichas marcadas (`FichaGuardado.cargar`; si faltan las piezas, las carga sola) y avisa / pregunta «¿Dar igual?» antes de dar.
+
+- **✋ Consumibles propios, a mano** (2026-11-22, dueño: «que +ítem te deje crear ítems consumibles, pero sin automatización… que los efectos de los
+  consumibles custom se resuelvan a mano»): en `asistente-item.js` la categoría Consumible ya no sale al formulario de cada herramienta: va por un camino
+  corto (Qué es —la descripción es obligatoria— · Unidades · Precio/Peso · Listo) y guarda `consumible: true`, `consumoAMano: true`, `unidades`, sin
+  bonos ni estado al equipar, con «✋ A mano: el efecto lo resuelve la mesa.» al final del Detalle (al editar, la nota no se ve en la caja; se vuelve a
+  poner al guardar; pasarlo a otra categoría saca la marca). `cfg.onConsumible`, si está, es el botón «⚙ Con efectos automáticos: formulario completo»
+  del resumen; `cfg.unidadesNota` cambia la ayuda de Unidades. Las piezas en `combatiente.js`: `CONSUMO_A_MANO`, `consumoAMano(it)`,
+  `consumoAManoQueHace(it)`, `consumoAManoDetalle(texto)` y `consumoAManoMesa(it)` (lo que se suma a la Mesa en `FichaAcciones.consumir`). La 🔍
+  (`ficha-lupa.js`, `cons:`) y el Ver lo dicen. `ficha-editor.js` y `editar-item.js` mandan al asistente los consumibles con la marca; `dar-jugador.js`
+  da las unidades elegidas (n en la lista). Dudas: P284.
+- **🙈 El duelo de un escondido** (2026-11-22, P263; `duelo.js`): un sub-duelo con `grupo.oculto` (lo arma el mapa, vtt-hexgrid/js/130) solo
+  existe para las pantallas que lo ven: `veoOculto(d)` (es mío, o `cfg.veOculto(d)`; sin mapa, el GM si es un creep). `listaDuelos` ya viene sin
+  los que no se ven (no se abren, no dan botón ni Crónica, ni `dodgeEmpieza`); `todosDuelos` los tiene a todos para lo que corre por detrás (el
+  resumen, `grupoResuelto`, aplicar el daño y los efectos). Lo que esta pantalla no vio mientras pasaba no lo ve después (`ocultoNoVisto`). `crear`
+  no lo abre en la pantalla del GM que lo crea si no lo ve. Quien maneja al escondido hace también lo del atacante (`porOcultoAtq`: «Tirar a mano»
+  y los efectos). Todas las líneas de la Mesa de ese duelo van marcadas: `conOculta(id, r)` / `anunciarMesa(texto, id)` / el resumen →
+  `desde = 'oculta-<pj|creep>:<desde>'` y `ficha` = el escondido (`mesa.js` lo deja pasar en `mesaPublicar`; sin `mesaFiltrar`, la ficha suelta y
+  GM Tools lo muestran solo a su bando, `mesaOcultaSinMapa`). **Si el golpe lo delata** (2026-11-24), el mapa lo deja en `dano.delatado` (js/13 `dueloAplicarDano`) y lo que sigue de ese duelo (la cuenta del daño, el resumen) va sin marca: a la vista también en la ficha suelta y GM Tools (`delatadoEn`, `ocultaMesa`). **No frena a nadie:** `revisarOcultos` (cada 5 s, en la pantalla del GM) resuelve lo
+  que quedó quieto `OCULTO_MS` (40 s): la resistencia con `cfg.valorOculto(d, lado, stat)` (`tiroDeValor`), el empate, el dodge roll (no se mueve),
+  acepta el daño y tira/pide los efectos. Dudas: P287.
+- **💀 `Combatiente.caerSiCayo(quien, campo, hpAntes)`** (2026-11-23, P270): el corte común de «un creep cayó»: si tenía vida (`hpAntes > 0`) y ahora
+  está caído (`estaCaido`, con vida máxima), `caerLimpio` → los sacados; si no, []. Lo usan `modificarCreep` del mapa (js/09) y GM Tools
+  (`gmCaidasRevisar`, js/11). La ficha suelta ahora cuenta la caída de un personaje (toast y Mesa con `caidaTxt`, solo la pantalla que puede guardarlo;
+  ficha js/02) y el mapa también en la Botonera nueva y en el pase de turno (`caidaContarPj`, vtt-hexgrid/js/11).
+- **🔥 `asistente-zona.js` y `zona-detalle.js`, al empezar el turno** (P295, dueño, 2026-11-25): el paso «Cuándo afecta» del asistente de zonas dice
+  «Sí, al empezar su turno» (ya no «en cada Mantenimiento»); «¿Dónde está?» va antes y, si es **solo del piso**, en lugar de la pregunta de cruzarla dice
+  que pega una vez por cada paso y la frena la Suela gruesa (el resumen igual). Lo arma el mapa (`zonaModoAsistente`, vtt-hexgrid/js/13).
+  `ZonaDetalle.armar` y `HexInfo.describir` cuentan el terreno incendiado (`fuego`, aunque el mapa le sume los campos de una zona) primero: «al entrar y
+  al empezar el turno de quien la puso (P432, 2026-11-30; antes, el de cada uno de adentro)», de piso y aire, sin Suela. Levitar (`ficha-calculo.js`) y las dos zapatillas (`catalogo.js`, `ITEMS_AL_DIA`) ya no dicen
+  que no te quema.
+- **🔄 Los ítems de fábrica que cambian, también en el cinturón** (2026-11-25, P295: el Gas adormecedor y el somnífero): `Combatiente.ponerAlDiaItemsFabrica`
+  (la lista `ITEMS_AL_DIA`) ahora se aplica también al cinturón de un personaje (`FichaGuardado.completar` y la ficha, js/05) y al de un creep
+  (`CreepCalculo.normalizar`), no solo a la mochila y al equipo: los consumibles (las trampas) se llevan ahí.
+- **⚔ El contraataque, solo cuerpo a cuerpo** (2026-11-27, dueño): `Combatiente.sirveParaContra(item)` (no de rango, ni varita, ni orbe),
+  `ataqueCuerpoACuerpo(d)`, `motivoSinContra(d, arma)` ('' = se puede) y `contraArmaDe(x)` (creeps e invocaciones: la de la mano, la otra cuerpo a cuerpo
+  con `otra`, o null). El gancho `armaContra` devuelve `sinCuerpo` si solo hay armas de rango; `duelo.js` lo mira en `alcanceContra` (`contraMotivo`) y
+  en `pasivaContra` (Devolver gentileza: `contraPasiva` o `contraPasivaNo`), y antes de abrir el contraataque; `contraPreparar(d, arma)` (creep) pone en la
+  mano la otra arma (`ataque.armaCreepId`). Duda: P360 (Parry a distancia).
+- **📋 El detalle de una habilidad o pasiva: UN SOLO CUADRO** (2026-11-27, dueño: «que la descripción de la habilidad sea bien sintética y clara… los
+  detalles mecánicos y de reglas y excepciones que estén en un cuadro aparte»; P361: un solo cuadro). Campo **`reglas`** (texto, un renglón por cosa) en
+  las habilidades de personaje, invocación y creep, y en las pasivas; `detalle` queda corto («Qué hace»). **La pieza común es `ItemCorto`**:
+  `descripcion(h)` (la descripción sin las notas), `detalleLista(h)` (los renglones del cuadro: primero `reglasLista(h)` —las reglas escritas—, después lo
+  técnico: las notas ⚙/✋ que hayan quedado pegadas a la descripción, separadas solas al mostrarlas; «📜 Adaptada del borrador de clases» (`originalDe`); el
+  aviso de auditar; sin repetir un renglón), `detalleHtml(h, {plegable})` (el cuadro «📋 Detalle»; `reglasHtml` es el mismo), `verHabHtml(h)` (el «Ver»:
+  «Qué hace» + el cuadro abierto; `verHtml(h, {hab: true})` o un ítem con `reglas` caen ahí; los ítems siguen con «Detalles técnicos», P362),
+  `separarParaEditar(h)` → `{detalle, reglas}` (los editores: lo técnico pegado pasa al campo del detalle) y `detalleAlGuardar(antes, sep, v)` (abrir y
+  guardar sin tocar el texto lo deja como estaba guardado: no cuenta como «editada a mano» para las copias de clase). `partes(texto)` / `notas(texto)`:
+  una nota empieza en una ⚙ o ✋ al principio o después de un punto, o seguida de «Automati… / A mano»; una en medio de una frase es un ícono («con el ⚙
+  del token», «o ✋ eligiéndolo») y no corta. **Dónde se ve igual**: el Ver de personaje, invocación y creep (`ficha-lupa.js`, `inv-lupa.js`,
+  `creep-lupa.js`, la ventana «Ver» de la biblioteca de GM Tools, js/05), las tarjetas de las listas plegado (ficha js/04 y js/10, GM Tools js/05), el globo
+  de «Ejecutar» (`TipEjecutar.attrs(nombre, detalle, hab)`: con la habilidad entera), las bibliotecas (`biblioteca.js cuerpoDe`, tipos skills / habs_creep /
+  pasivas) y los editores (`ficha-editor.js`, `creep-editor.js`, ficha js/04 `#hi-reglas`: un solo campo de detalle; el resumen muestra el cuadro).
+  **Al lado del duelo, solo la descripción** (`duelo.js`, y lo mismo en `asistente-duelo-hab.js`). **Las habilidades de creep de fábrica**
+  (`creeps-base.js armarHab`): `detalle` = la descripción y `reglas` = las reglas de la receta (`sp.reglas`) + «⚙ Automatizado: …» + «✋ A mano: …»
+  (`armarDetalle` devuelve `{descripcion, tecnico}`); las ya guardadas con la línea pegada no se reescriben (se separan al mostrarlas). Quien lea esa línea
+  mira las dos: `CreepCalculo.habPartes` (la Mesa: descripción + lo de «a mano»), `migrarHabPdg` y las migraciones de cooldown de `creep-calculo.js`.
+  Viaja en `Plantillas.HAB` y `Plantillas.pasiva`. Modelo: el Contraataque y Devolver gentileza. Dudas: P362.
+- **😈 `duelo.js`, la pausa de Enyetar** (2026-11-27, P363 parte A): un duelo con `ataque.yeta` = {por, porNombre, a, aNombre, lado, campo, etq, uid,
+  desde (hora del servidor)} está en pausa (`Duelo.enYeta`). Sin regla nueva: vive adentro de `ataque` (como `ataque.desarme`). `yetaFrena(m, que)`
+  ('critico' | 'dano' | 'efectos' | 'desempate', y 'fuerza'/'bloqueo' si la yeta es sobre el contacto) la respetan las transacciones (`tirarCritico`,
+  `guardarDano`, `guardarMagico`, `aceptarDano`, `reclamarAplicacion`, `tirarEfecto(s)`, `marcarEfecto` con `aplicar`, `reclamarEfecto`,
+  `terminarEfectos`, `elegirParidad`, `elegirPpt`, `guardarTiro` del Bloqueo); el cuadro muestra `yetaHtml` (violeta, «▶ Seguir sin la yeta» para el GM
+  y quien la echó) en lugar del crítico, el daño, los efectos y el veredicto; en `escuchar`, los avisos de «se resolvió» (resumen, cascada del área,
+  termina el turno, dodge libre…) usan `listaH`/`todosH` (sin los que están en pausa) y `revisarOcultos` los saltea. La levantan
+  `enyetarTirada(id, lado, modo, {campo, yeta: true})` (repite EXACTAMENTE ese `campo`, si `puedeReabrir`) y `yetaSeguir(id, motivo, resultado)`; la
+  pantalla del GM (`yetaRevisarTodos`, cada 3 s y con cada cambio) mira la maldición con `dueloDeLaYeta` / `yetaQueHacer` (puras): perdió → sigue;
+  cancelada o nunca creada en 60 s → sigue; ganó y su efecto quedó a mano → sigue a los 5 s. Cada fin queda en `ataque.yetaHist` (para la parte B).
+  `tiradasEnyetables(duelos, {esRival, alcanza, nombreDe, reciente, incluirCerrados})` es la lista del 🐈‍⬛ y del 🧿 (pura). Dudas: P364.
+
+- **⚡ `duelo.js`, la fila entre tiradas y la pausa para todos** (2026-11-27, Enyetar A2 y A3): `ataque.yeta` ahora lleva `tipo` (`PAUSA_TIPOS`:
+  'enyetar' —sin tipo, como en A—, 'maldeojo', 'reroll', 'moneda', 'polilla', 'empower'; `yetaTipo(m)`, `pausaInfo(y)`). `yetaPausar(id, {tipo, lado,
+  campo, por, porNombre, a, aNombre})` (la moneda pide `puedeReabrir`; el Empower va sin campo y frena también el Bloqueo). **Congelada:**
+  `puedeReabrir(m, campo, tipo)`, `campoPolilla(m, lado, tipo)` y `tiradaSumable(m, lado, tipo)` dan no mientras hay una pausa de otro tipo; lo que
+  la levanta en la misma escritura: `reabrir` (la moneda), `sumarATirada(…, usa, {pausa})` (la Polilla), `enyetarTirada(…, {campo, yeta: true, tipo,
+  hijo})` (Enyetar, Mal de ojo, Re-roll). `yetaSeguir` (motivo; con resultado 'gano' no deja línea), `yetaMarcar(id, {echado})` (el Mal de ojo ya echado
+  espera sin límite). `yetaQueHacer`: lo que no es Enyetar sigue a los 60 s con `resultado: 'tiempo'`. **La fila** (`filaHtml`, `filaOpciones(d)`):
+  después del contacto/Bloqueo y antes del crítico, un botón por opción de `cfg.opcionesFila(d)` (la pantalla) más «🪙 Re-roll (WC-Moneda)» (`filaMoneda`,
+  con `rerollInfo`; con WildCard y Moneda, `Confirmar.elegir`); solo con el par tirado (`parListo`), sin pausa y sin daño. Propia (`esPropio`) abierta;
+  ajena, plegada «⚡ Tenés algo para usar acá» (`filaAbierta`). Al tocar: `filaUsarMoneda` o `cfg.usarFila(d, o)`. Reemplaza al 🪙/🃏 flotante del
+  cuadro (`rerollBtnHtml`, retirado). **A3, la maldición adentro**: `yetaHijoDe(d)` / `yetaPadreDe(h)` / `esHijoDeYeta`; `yetaSubHtml` dibuja el
+  contacto del duelo de la maldición en el cartel de la pausa (los botones renombrados `data-y…`, `renombrarSub`; `yetaSubConectar`; `usarManual` y
+  `tirarPorAusente` aceptan una raíz); el duelo de la maldición no abre cuadro (`abrir` y `crear` mandan al de la pausa) ni botón (`dibujarChips`, también
+  los ya terminados por `yetaHist[].hijo`); `yetaAplicarHijo` pide el efecto solo en la pantalla de quien la echó. **El aviso**: `yetaAvisoHtml` /
+  `yetaAvisoTxt(h)` (90 s después de cada fin). `flotantes.js`: `EN_FILA` (🐈‍⬛ 🧚 🧿 💪 🦋 🃏 🪙) se esconden con el cuadro abierto (`.flot-en-fila`).
+  Dudas: P365.
+- **↩ `duelo.js`, Enyetar parte B: deshacer el último duelo terminado** (2026-11-27, P363 B; dudas P366). Puras: `ultimoTerminado(duelos)` (el
+  terminado más nuevo por `creado`, sin la maldición ni `soloTirada`/`esquiva`; `ultimoTerminadoAhora()` con los duelos de esta pantalla),
+  `tiradasEnyetables(…, {incluirCerrados})` (ahora solo las del último terminado, `cerrado: true`), `deshacerPlan(d, {hayDefensor})` → {puede, motivo,
+  auto, mano, cayo} (los renglones del cartel), `vidaPerdida(dn)`, `deshacerVida({antes, final, actual, max})` (por diferencia; si cayó y volvió, la de
+  antes), `deshacerAtacante(dn)` (Espinas, Espejo, Drena, Luz sanadora), `deshacerEstados(previos, actuales, aplicados)`, `estadosDelDuelo(d)` y
+  `generacion(d)`. En el duelo: `ataque.previo` (cómo estaba quien recibe antes del primer daño o efecto; lo anota el mapa), `ataque.deshechos`
+  ([{por, campo, modo, antes, ahora, cuando}]) y `ataque.resumenMesa` (el id de la línea del resumen, para tacharla). `yetaPausar` acepta
+  `deshacer: {modo: 'auto'|'mano', mano}` sobre un duelo `resuelto`; `enyetarTirada(…, {deshacer: true})` borra lo de después de esa tirada
+  (`deshacerLimpiar`: daño, crítico, efectos y, si es el contacto, el Bloqueo) y la vuelve a resolver. Las claves de `aplicando` (daño, efectos,
+  resumen) llevan la generación: un duelo deshecho se vuelve a aplicar. `filaOpciones` deja la fila en el último terminado (solo Enyetar);
+  `yetaHtml`/`yetaAvisoTxt` lo dicen. **`mesa.js`**: una línea con `deshecha` se dibuja tachada con el motivo (regla nueva de `tiradas`: solo sumar
+  `deshecha`, ≤ 200; hay que pegarla).
+- **😈 `duelo.js`, Enyetar C: cualquier tirada, y la Moneda / el Golpe de suerte que deshacen** (2026-11-27, dudas P368). Puras: `tiroDe(m, campo)`
+  ({total, formula, rolls, mod}; `'critico'` = los d20, `'dano'` = el daño con lo de este objetivo, sin la cuenta de proyectiles ni el compartido de un
+  área), `tiradasDeLado(m, lado)` (atacante: pdg, fuerza, critico, dano; defensor: eva, bloqueo), `puedeCambiar(m, campo, tipo)` (el daño: tirado y sin
+  aplicar ni tomado; los d20: sin daño aplicado), `repetirTotal(t0, rolls, campo)` (el «÷2» —antes de la Polilla/Empower—, la Evasión ≥ 1, el daño ≥ 0;
+  antes la repetición se los salteaba), `danoBase(dn)` (el daño sin lo que anotó la aplicación) y `efectosReset(efs)`, `etqCampo`. `tiradasEnyetables(…,
+  {todas, marca, soloDeshacer, sinUsadas})`: con `todas`, cada tirada que se puede cambiar y, del último terminado, todas (`cerrado`); sin `todas`, como
+  antes (el Mal de ojo). `enyetarTirada` acepta `campo` 'dano' (repite con los dados de `tiroBase` y conserva lo sumado) y 'critico' (`Critico.resultadoD20`;
+  `crit.marca`); en curso, el daño vuelve a pedir el «💔 Aplicar» (`danoSinAceptar`); con `deshacer` vale también para el Golpe de suerte (tipo 'reroll').
+  `deshacerLimpiar(m, 'dano'|'critico')` deja el contacto y el crítico, el daño sin aplicar y los efectos sin tirar. `yetaPausar` con `deshacer` acepta
+  'enyetar', 'reroll' y 'moneda'; sin deshacer, Enyetar y el Golpe de suerte usan `puedeCambiar`. **La moneda sobre el último duelo:** `filaMonedaDeshacer`
+  (la fila, «↩ Re-roll (WC-Moneda) y deshacer»), `monedaDeshacer(d, o)` (con cuál, la pausa, `duelo-reroll`), `reabrir` con `monedaDeshace` → solo
+  `ataque.yeta.listo` (la página cobra) y `reabrirDeshecho(id, campo)` (la pantalla del GM, después de devolver: borra esa tirada, `limpiarParaReabrir`).
+  **La pantalla del GM:** `yetaQueHacer` → 'deshacer' con `yeta.listo === true`; `yetaRevisarTodos` llama a `cfg.deshacerPausa(d)` (js/138), que toma la
+  pausa con `yetaReclamar`. `filaOpciones`: lo que cierra la fila es el daño aplicado (no el tirado).
+
+
+
+- **🔥 El Arma elemental va con el arma** (2026-11-28, P374; dueño: «la cambió y no se le fue el estado»): un estado con `armaDe` solo vale mientras esa
+  arma esté en la mano. `Combatiente.esLaMismaArma(de, a)` (con los dos ids manda el id: dos Dagas son dos armas; si falta alguno, el nombre; también la usa
+  `estadoAplicaAlArma`), `estadosDeArmaFuera(estados, armas)`, `quitarEstadosDeArmaFuera(estados, armas)` → [{nombre, arma}], `armaFueraTxt(quien,
+  sacados)` (el aviso), `armasDeManoRef(x)` y `apagarArmasFuera(x)` (creep o invocación). `ponerPieza` / `guardarPieza` devuelven además `apagados`, y
+  `ponerArma` también limpia. Personaje: `FichaAcciones.armasEnLaMano(S)` (equipadas, de mano, no rotas) y `revisarArmaDeEstados(S)`; la ficha lo corre en
+  `refresh()` (js/05 `revisarArmaElementalFicha`) y el mapa en `bnRevisarVida` / `editarPersonajeMapa` / `modificarCreep` / el arma que se cae
+  (vtt-hexgrid/js/97). Si vuelve a la mano, no vuelve. Las cargas (Arma envenenada) no son de un arma: no cambian.
+- **💨 `ZonaDetalle.entraDesdeAfuera(celdas, desde)`** (2026-11-28, P381): ¿un movimiento que termina adentro de una zona cuenta como entrar? (no si
+  arrancó en una casilla de la zona; sin `desde`, sí). Lo usa el motor de zonas del mapa (vtt-hexgrid/js/08) para las zonas con duelo por token.
+
+- **⏳ `zona-detalle.js`, el relojito sin cero y quién lo cuenta** (2026-11-28, P385): `turnosQuedan` ya no hace el mínimo con `venceMant` (con quien
+  cuenta en el orden: solo sus turnos); `relojMuestra(q)` (con 0 no se dibuja), `relojQuien(el, porDefecto)` / `relojDeParse` / `relojDeTxt` (campos
+  `relojModo` 'ronda'|'turno' y `relojDe` "fichaId|pj|creep" del elemento), `turnoBaja(el, {mant, esperaEfecto})`, `rondaAlDia(el, mant)`, `RELOJ_SIN`
+  («⏳ –»), `relojSinPuede(el)` y `relojComoTxt(el, {quien, tuyo})`. Puras, en `pruebas.html`. `hex-info.js`: con 0, «⏳ Se está yendo.». Lo usa el mapa
+  (vtt-hexgrid/CLAUDE.md, «El relojito cuenta por los turnos…»).
+
+- **⚔ Cancelar una habilidad «como un ataque» devuelve también el ataque del turno** (2026-11-29, cola; P406): lo cobrado que anota quien ejecuta
+  (`Duelo.pagoHab(ref, {…})`) lleva `ataque: 1` (y en un personaje `armaId`, '' = sin arma) si la habilidad cuesta «ATAQUE»: `FichaAcciones.ejecutarHabilidad`,
+  `InvHabilidades.terminar` y el mapa para los creeps (js/12). `Duelo.crear` lo guarda en `ataque.pagoHab`, `pagoHabTxt` dice «su ataque del turno» y,
+  si se cancela con «No cuenta», el gancho `devolverHab` lo descuenta junto con lo demás. Las piezas, puras y probadas en `pruebas.html`:
+  `CreepAcciones.devolverAtaqueDeHab(c, p)` (dentro de `devolverHab`), `InvAcciones.devolverAtaqueDeHab` / `InvAcciones.devolverHab(inv, p)` (lo que
+  antes estaba suelto en `InvDuelo.devolverHab`) y `FichaCombate.devolverAtaqueDeHab(S, p)` (sobre `desregistrarAtaque`). Una forma nueva de devolver lo
+  cobrado por una habilidad tiene que pasar por estas.
+
+- **☁ Nubes que tapan (2026-11-29, P408 / P409 / P412 / P414 / P415 / P264)**: `ZonaDetalle.nubeColocador(el)` (quién puso la nube: su reloj cuenta sus
+  turnos), `ZonaDetalle.dondeCae(msg)` → {rango, ver} y `dondeCaeAviso({distancia, rango, ve, pideVer})` (dónde se puede tirar una zona: la Bombucha
+  de talco y toda nube que tapa); `NoVisto.nubeCortaVista(linea, nube)` (la nube corta el cono del Sigilo; lo pegado se ve) y `NoVisto.esDe(nombre,
+  quien, texto)` (¿la línea de la Mesa es de ese creep?); `CreepAcciones.anuncioTrasDelatar(h, p, hayDuelo)` (¿su anuncio espera a que quede
+  delatado?: zona, ataque con el arma, habilidad dirigida). Puras, en `pruebas.html`. El consumible «Bomba de humo» se llama **«Bola de humo»**
+  (mismo id `cat-bomba-de-humo`); `ITEMS_AL_DIA` (combatiente.js) renombra las copias y pone al día la Varita de niebla y el Virote de humo.
+- **`no-visto.js`, lo de quien atacó a un escondido al final del turno** (2026-11-29, P420): `NoVisto.finTurnoMarca(ini, enCurso)` ({paso} o
+  {sinOrden}), `finTurnoListo(marca, {enCurso, paso}, {libre, esperaMs, desdeFinMs})` (con orden: cambió el turno y la pantalla está libre, o 90 s
+  después del fin; sin orden: libre y 3 s; tope 30 min) y `ocultoExplica(que, {n, quien, creep, orbe, txt, hab, notas})` (que = 'diablito' | 'espejito' |
+  'salvaje' | 'relicario' | 'cruz'; «Había alguien oculto y tu ataque lo alcanzó…», sin nombrar al escondido). Las usa el mapa (vtt-hexgrid/js/130);
+  probadas en `pruebas.html`.
+- **🐝 `Duelo.tipoTxt(o, dueno?)`** (2026-11-30, cola): lo que dice debajo del nombre en el cuadro del duelo y en «¿A quién atacás?»: «📦 objeto», «creep»,
+  «invocación de <dueño>» (ref `fichaId~invId`; el duelo guarda `defensor.invDe` al crearse, del mapa con `window.dueloDuenoInv` o de la lista de
+  tokens) o «personaje». **❤ `Combatiente.vidaNoBajaDe0(nombre, previo, val)`** → {val, aviso}: la vida escrita a mano no baja de 0, con el mismo
+  aviso en GM Tools (creep) y en la ficha suelta (invocación, P329).
+
+- **🐢 Menos animaciones** (2026-12-04): `menosAnimaciones()` vive en `menu-sitio.js` (interruptor del ☰, guardado en esta compu como `rolMenosAnimaciones`, o «reducir movimiento» de la compu). Todo lo que hoy mire `prefers-reduced-motion` desde JS usa esa función, no `matchMedia`; las reglas `@media (prefers-reduced-motion: reduce)` de CSS se copian solas cuando está prendido. El mapa, además, redibuja lo que se mueve solo cada 120 ms (`MENOS_ANIM_MS`, vtt-hexgrid/js/05).
+
+- **🎲 El dado del Arma elemental se edita** (2026-12-05, dueño: un jugador quiso subirla de nivel y no había ruta): campo `armaDado` de la habilidad
+  (p. ej. '2d6'; sin campo = `Combatiente.ARMA_DADO_BASE` '1d6'). `combatiente.js`: `armaDadoNorm(v)` (NdK±F, o '' si no vale), `armaDadoDe(h)`,
+  `esArmaElementalHab(h)` (jugador o creep), `conArmaDado(duelo, dado)` (pone `golpeDado` en los efectos de arma elemental del duelo de la variante),
+  `conDadoTxt(txt, dado)` (cambia el «+1d6 …» del texto). El `golpeDado` viaja en el spec (`efectoDeEjecucion`, `Duelo.limpiarSpec`,
+  `EstadosAplicar.limpiarSpec`) y `ajustarPreset` lo escribe en el `golpe` del estado. Lo usan `FichaAcciones` (ejecutarHabilidad) y
+  `CreepAcciones.conVariante`. Se edita en el paso «Ejecución» de la ficha (`ficha-editor.js`, «🎲 Daño que suma cada golpe con el arma encantada») y del
+  editor de habilidades de creep (`creep-editor.js`, `data-hc="armadado"`). En `pruebas.html`.
+
+- **🐾 Las criaturas del Summoner, automáticas al sumar la habilidad** (2026-12-06, dueño: «cuando terminemos un skill se cargue para que alguien
+  que entra hoy al juego pueda cargar el skill y ya esté automatizado»). Una habilidad de clase con **`invocaPlantilla`** (comun/skills-clase.js: la
+  criatura con sus stats, su arma, sus estados y sus habilidades) arma la tarjeta de la invocación al sumarla (`InvCalculo.plantillaDeHab(S, h)`, desde
+  `agregarHabClase` de la ficha js/10, y de respaldo en `FichaAcciones.invocarConHab`) y la deja vinculada (`h.invoca`). `espInvocador: true` = su
+  Especial es el del invocador (`InvCalculo.espDelInvocador`, al invocarla y al empezar el turno). `noAtaca` = sin Atacar ni Daño en su Botonera
+  (`comun/inv-botonera.js`; la Wallnut). Una habilidad de la criatura con **`spInvocador: N`** le cobra N SP al dueño (`InvHabilidades.ejecutar(…,
+  dueno)`; el Provocar de la Wallnut). **🌱 La Planta** (`Combatiente.PLANTA_ESTADO`, `Combatiente.planta(estados)`: por `planta: true` o por el nombre):
+  Evasión 1 fija sin tirar (`tirarStat`, `InvDuelo.opcionesDefensa`: «🌱 Evasión · Planta: 1»), no se mueve (`invCostoMover` = 0), inmune a los
+  críticos (`blindado`) y el fuego ×2 (`Combatiente.debilA` dentro de `identidadElemento`, con los estados como 3.er argumento). No se va al invocarla,
+  caer ni volver (`quedaAlVolver`: `planta` / `natural`). Ícono 🌱 (vtt js/88). Probado con clics en «Prueba · General»: Flor Deku y Wallnut (sumar,
+  invocar desde la Botonera, la defensa de la Planta contra el Hachero, Provocar, el Terreno incendiado ×2).
+  **💎 Mantener o desinvocar, y el No2 de su turno** (2026-12-06, dueño: «cuando empiece el turno del summoner, en su resumen del inicio de turno…
+  muestre cuántas invocaciones tiene y en cada una que pueda marcar si mantener pagando o desinvocar»): `mantenerSp: N` en la plantilla → en «▶ Empieza
+  tu turno» del dueño (vtt js/04 `inicioTurnoPendiente` → `datos.invMant` = {lista, sp}; js/16 `inicioMantPasos`) un renglón por invocación con
+  «💎 Mantener · N SP» / «💤 Desinvocar» (arranca manteniendo mientras alcance el SP que queda después de la regeneración); «✔ Aplicar» lo lleva a
+  `invTurnoCobros` (js/04), que cobra con `InvCalculo.mantenerAplicar` (si ya no alcanza, la desinvoca) y deja una línea por cada una en la Mesa. La
+  desinvocada queda `activa: false` + `desinvocada` (lo publica el resumen) y el vigilante de js/54 saca su token («💤 X se va: la desinvocó su
+  invocador»). Sin elegir (el GM por él, o el turno que pasa sin aplicar), mantiene mientras alcance. `no2Invocador: N` → al empezar el turno de la
+  criatura, «⚡ ¿La usás este turno?» con dos botones (dueño, 2026-12-06): «⚡ Usarla · N No2» (se le cobran al dueño) o «⏭ Saltear su turno» (no se
+  cobra nada y el turno pasa al siguiente: `inicioTurnoAplicar(…, {saltear})` → `finTurnoPedir`, o `iniciativaSiguiente` si lo aplica el GM). Si al
+  dueño no le alcanzan los No2 (o están en negativo), solo queda «Saltear» y se saltea sola a los 2,5 s. Al pasar el turno sin aplicar, tampoco se cobra.
+  **💧 Duende aguatero** (2026-12-06): plantilla con `noAtaca` y `anim: 'duende'` (lo publica el resumen → vtt js/154 `duendeEs`) y la habilidad
+  «Agua que cura» con **costo X en No2** (`nitrosCosto: "X"`; nuevo para invocaciones: `InvHabilidades.costoX` / `pedirX` —el cartel de Confirmar.texto—
+  y `ejecutar(…, x)`, que cobra X y pasa `X` a la Ejecución; `Combatiente.habEjecucion` cambia `cura: "X"` por el número). Objetivo aliado o él mismo,
+  alcance fijo 2; la cura no levanta caídos (la regla común). El dibujo: el momento `invocacion` lleva `datos.anim` y el de `cura`, `datos.duende`
+  {de, a, n} (js/13); js/16 → `duendeMomento` (el agua espera a que se cierre el cuadro del duelo). Probado con
+  clics en «Prueba · General» (Flor Deku y Wallnut: desinvocar la Wallnut, el No2 del turno de la Flor y el fuego del suelo ×2 al pasar de ronda).
+  **🌱 Raíz Tentacular** (2026-12-06): habilidad de clase sin invocación, con `variantesElegir: true` + `variantes` [{clave, nombre, icono, que,
+  duelo}] (`ficha-acciones.js` `ejecutarHabilidad` pregunta con `Confirmar.elegir` y sigue con el duelo de la elegida; distinto de `azarElegir`).
+  El duelo lleva `anim: 'raiz'` (lo pasa `Combatiente.habEjecucion` y lo guarda `duelo.js` en `hab`; `Duelo.lista()` nuevo) y el Atrapar,
+  `soltar.visual: 'raiz'` (`ATRAPA_VISUALES` suma 'raiz') → el mapa lo dibuja (vtt js/153).
+  **🐝 Invocación con variante y opción** (2026-12-08, «Invocar Abeja Mejorada» de Bizzante, habilidad custom que vive solo en su ficha): después
+  de elegir la variante, `opcionesInvocacion` (de la variante o de la habilidad) `{pregunta, opciones: [{clave, nombre, icono, que, arma: {efectosGolpe},
+  equipo, estados, pasivas}]}` pregunta otra cosa; viaja como `_variante._op` y `FichaAcciones.aplicarOpcionInv(inv, op)` la aplica sobre la tarjeta
+  (lo suyo marcado `deOpcion`, así cada vez que se invoca se cambia; `inv.opcion` = su nombre). En la plantilla, `statEspInvocador: 'con'|'fue'|'des'|'agl'`
+  = ese stat es el Especial de quien invoca (`InvCalculo.espDelInvocador`, con la vida si es Constitución) y `explota: {modo: 'vida', tipo, radio,
+  rompeArmadura, fuegoAmigo, pdgStat, danoStat}` (`danoStat`: el daño es una tirada de ese stat de la invocación —publicado como `danoVal` y `danoEtq`, js/54 lo pasa con `formulaParaValor`—, esté viva o muerta; sin él, su vida) (`pdgStat`: la tirada es ese stat de la invocación, publicado como `pdg` y `pdgEtq`; sin él, su Especial) (`fuegoAmigo`: el área lleva `fuegoAmigo` e `incluyePropio`, nuevo en js/13: también a quien la invocó) = explota con su vida (si murió, su máxima) contra la Evasión con el Especial como PdG (`ficha-resumen.js` publica `valor`/`pdg`,
+  vtt js/54 `elementalExplotar`). La prueba: «🐝 Invocación con variante y opción» (`pruebas.html`).
+- **`transformacion.js`** (`Transformacion`, 2026-12-07, la Transformación del Summoner) — la forma se guarda en `S.meta.transformacion` (parte
+  «general»): `{nombre, armaNombre, tipoDado, peso, def, defEsp, resEsp, crit[5]}`, 10 puntos con `COSTO` (peso 3, lo demás 1: costos de prueba,
+  docs/lista-de-diseno.md «⚖ Armamento natural por puntos»). `editar(S)` (la ventanita `.trf-*`), `transformar(S)` (el estado `transformado: true`
+  con F/C/D/A llevados a 9 y lo comprado, y el arma natural `transformacion: true` equipada), `volver(S)`, `alDia(S)` (sin el estado se va el arma;
+  la llaman `FichaAcciones.revisarMuerte` y `revisarArmaDeEstados`) y `antesDeUsar(S, it, ui)` (lo llama `ejecutarHabilidad` con `it.transformacion`).
+  Transformado, `Combatiente.equipoFueraPorForma(S, item)` saca armas, escudos y armaduras de los bonos (`FichaCalculo`) y de las armas
+  (`FichaCombate`), y las otras habilidades avisan antes de usarse. **Tanda 2** (2026-12-07): la forma lleva también `pasivas` y `habilidades`
+  (hasta 6; en principio una de cada): `elegirPasivaCatalogo(ui)` (la Biblioteca de pasivas; en el mapa carga `pasivas.js` al vuelo),
+  `pasivaAMano()` (su ventanita: nombre, qué hace, bonos), `elegirHabilidad(ui)` (clase y habilidad con `Confirmar.elegir`) y
+  `habDeClaseParaForma(clase, base)` (mismo costo). `transformar` las copia a `S.pasivas`/`S.habilidades` con `deForma: true`, `job: false`
+  (ids `forma-pas-N`/`forma-hab-N`); `volver`/`alDia` las sacan. Una habilidad `deForma` no pide el aviso. **🐾 Invocar Creep** (2026-12-08): la misma ventanita con `editar(S, {cual: 'creep'})` (`CUAL`: 6 puntos,
+  `S.meta.creepInvocado`), `creep(S)`, `plantillaCreep(f)` (la `invocaPlantilla`: F/C/D/A 7, Defensa y crítico en sus campos, Def. y Res. especial en la
+  pasiva «Armadura natural», el arma natural, la habilidad con `spInvocador`; `no2Invocador` 1 y `mantenerSp` 1) y `antesDeInvocar(S, it, ui)` (lo llama
+  `ejecutarHabilidad` con `it.invocaForma`; la tarjeta, `FichaAcciones.tarjetaDeForma`). Se carga antes de `ficha-acciones.js` (ficha, pruebas, `BN_PIEZAS` del mapa).
+- **💥 `ZonaDetalle.esGas(nombre)` y `GAS_EXPLOTA_TXT`** (2026-12-10, P459): qué zona es una nube de gas (Nube tóxica, Pedos tóxicos, Nube de metano,
+  Nube de veneno, «gas», miasma; no la niebla, el humo, las esporas…). «Ver detalle» suma la fila «💥 Fuego»; el mapa la hace explotar (vtt-hexgrid/js/162).

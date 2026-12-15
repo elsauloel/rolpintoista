@@ -32,6 +32,16 @@ const InvDuelo = (() => {
     return p;
   }
 
+  // ⚔ El Contraataque de una invocación (2026-12-02, cola «Las invocaciones no contraatacan nunca»: las reglas de combate son las mismas para personajes,
+  // creeps e invocaciones): la habilidad con `contraEsquiva`, como la de un creep; se paga con su cooldown como un Flash en turno ajeno (un 50 % más,
+  // mínimo +1: Combatiente.costoFlash; las invocaciones no usan SP).
+  const contraHab = inv => inv && (inv.habilidades || []).find(h => h && h.contraEsquiva) || null;
+  function contraListo(inv){
+    const h = contraHab(inv);
+    if(!h) return {h: null, motivo: 'no tiene la habilidad Contraataque'};
+    return {h, motivo: num(h.cdActual) > 0 ? `${h.nombre} está en cooldown (${fmt(num(h.cdActual))})` : ''};
+  }
+
   function hooks(ui){
     // Evasión contra oportunidad / contra contraataque (2026-10-04): lo que suma a la Evasión contra el ataque de este duelo.
     const evaEsp = (inv, d) => inv ? Combatiente.evaExtraDuelo(d, st => num(I().modTotal(inv, st))) : {val: 0, txt: ''};
@@ -55,7 +65,8 @@ const InvDuelo = (() => {
     // tipo: 'normal', 'oportunidad' o 'contra' (los dos últimos, como los creeps: lo de un primer ataque y el PdG especial de su arma).
     // `ui.confirmar` puede devolver una promesa (el mapa: el cartel del juego; un confirm() nativo congela la pestaña).
     // `sinTirada` (2026-10-21): el PdG elegido a mano — paga y gasta lo mismo, sin tirar. → true si pagó.
-    async function atacarSuelto(inv, tipo, dueloId, sinTirada, bonoHab){
+    async function atacarSuelto(inv, tipo, dueloId, sinTirada, bonoHab, armaId){
+      if(armaId) A().ponerArma(inv, armaId);   // ⚔⚔ con cuál de sus dos armas (el ataque del duelo lo trae, 2026-11-07)
       const qs = Combatiente.preguntaSentado(inv.estados, inv.nombre);   // Sentado no puede atacar: avisa y deja seguir
       if(qs && !(await (ui.confirmar || (t => Confirmar.preguntar(t, {titulo: /Desarmad/.test(t) ? 'Desarmado' : 'Sentado', si: 'Atacar igual'})))(qs))) return false;
       const forzar = A().faltanNitros(inv, tipo);
@@ -92,19 +103,19 @@ const InvDuelo = (() => {
           if(t.formula) return {formula: t.formula, titulo: t.etq || '', html: ''};
           return t.stat ? {formula: F(num(I().statValor(inv, t.stat)) + num(t.bono), t.stat), ...L('stat:' + t.stat)} : null;
         }
-        if(campo === 'contra') return modo ? {formula: F(num(I().statValor(inv, modo)), modo, modo === 'eva'), ...L('stat:' + modo)} : null;
+        if(campo === 'contra') return modo ? {formula: modo === 'eva' ? Combatiente.conFijo(F(num(I().statValor(inv, modo)), modo, true), Combatiente.fantasmaEvaHab(d, st => num(I().modTotal(inv, st)))) : F(num(I().statValor(inv, modo)), modo, false), ...L('stat:' + modo)} : null;   // 👻 + el Paso fantasma
         if(campo === 'eva'){ const ee = evaEsp(inv, d); return {formula: Combatiente.conFijo(F(I().statValor(inv, 'eva') + ee.val, 'eva', true), ee), ...L('stat:eva')}; }
-        if(campo === 'parry') return {formula: F(I().statValor(inv, 'parry'), 'parry'), ...L('stat:parry')};
+        if(campo === 'parry') return {formula: F(I().parryValor(inv, modo || ''), 'parry'), ...L('stat:parry')};   // modo = la pieza (itemId), 2026-11-07
         if(campo === 'pdg'){
           const t = d.ataque.tipo === 'habilidad-arma'
-            ? A().tirada(inv, 'PdG', I().statValor(inv, 'pdg') + num(d.ataque.mods && d.ataque.mods.pdg) + Combatiente.pdgExtraArma(st => I().modTotal(inv, st), {tipoDado: Combatiente.armaEnMano(inv).tipoDado, armaDeRango: Combatiente.armaEnMano(inv).armaDeRango}), 'pdg')
+            ? A().tirada(inv, 'PdG', I().statValor(inv, 'pdg') + num(d.ataque.mods && d.ataque.mods.pdg) + Combatiente.pdgExtraArma(st => I().modTotal(inv, st), Combatiente.armaEnMano(inv)), 'pdg')
             : A().tiradaAtaque(inv, d.ataque.tipo === 'normal' ? 'normal' : d.ataque.tipo, d.ataque.contraHab ? 2 : 0);
           const tipo = d.ataque.tipo;
-          return {formula: t && t.r ? t.r.formula : '', ...L('atacar:'), costo: Combatiente.costoAtaqueLineas({tipoArma: Combatiente.armaEnMano(inv).tipoDado, arma: Combatiente.armaDeCombatiente(inv), hechos: num(inv.ataquesTurno),
+          return {formula: t && t.r ? t.r.formula : '', ...L('atacar:'), costo: Combatiente.costoAtaqueLineas({tipoArma: Combatiente.armaEnMano(inv).tipoDado, arma: Combatiente.armaDeCombatiente(inv), hechos: Combatiente.ataquesConArmaCreep(inv), valorDe: st => I().modTotal(inv, st), ...(Combatiente.armasDeMano(inv).length > 1 ? {porArma: true} : {}),
             costo: tipo === 'habilidad-arma' ? 0 : A().costoAtaqueDe(inv, tipo === 'normal' ? undefined : tipo), tiene: num(inv.nitros), ataque: tipo})};
         }
         if(campo === 'fuerza') return {formula: F(I().statValor(inv, 'fue') + I().pesoArma(inv), 'fue'), ...L('stat:fue'), titulo: `${inv.nombre} · Fuerza del golpe`};
-        if(campo === 'bloqueo') return {formula: F(I().bloqueoValor(inv), 'bloqueo'), ...L('stat:bloqueo'), titulo: `${inv.nombre} · Bloqueo`};
+        if(campo === 'bloqueo') return {formula: F(I().bloqueoValor(inv, d.defensa && d.defensa.itemNombre || ''), 'bloqueo'), ...L('stat:bloqueo'), titulo: `${inv.nombre} · Bloqueo`};
         if(campo === 'dano'){ const t = A().dano(inv, d.ataque.tipo === 'habilidad-arma' ? (d.ataque.mods || {}) : null); return {formula: t && t.r ? t.r.formula : '', ...L('danio:')}; }
         return null;
       },
@@ -119,8 +130,8 @@ const InvDuelo = (() => {
           ui.cambiar(() => { gc = Combatiente.gastarCarga(inv.estados, d.id, (x => { const a = Combatiente.armaPrincipal(x); return a ? {id: a.id, nombre: a.nombre} : null; })(inv)); });
           if(gc && gc.carga) ui.toast(`${inv.nombre} · ${Combatiente.cargaTxt(gc.carga)}`);
         }
-        if(d.ataque.tipo === 'habilidad-arma') publicar(A().tirada(inv, 'Atacar (PdG)', I().statValor(inv, 'pdg') + num(d.ataque && d.ataque.mods && d.ataque.mods.pdg) + Combatiente.pdgExtraArma(st => I().modTotal(inv, st), {tipoDado: Combatiente.armaEnMano(inv).tipoDado, armaDeRango: Combatiente.armaEnMano(inv).armaDeRango}), 'pdg'));
-        else return atacarSuelto(inv, d.ataque.tipo, d.id, false, d.ataque.contraHab ? 2 : 0);
+        if(d.ataque.tipo === 'habilidad-arma') publicar(A().tirada(inv, 'Atacar (PdG)', I().statValor(inv, 'pdg') + num(d.ataque && d.ataque.mods && d.ataque.mods.pdg) + Combatiente.pdgExtraArma(st => I().modTotal(inv, st), Combatiente.armaEnMano(inv)), 'pdg'));
+        else return atacarSuelto(inv, d.ataque.tipo, d.id, false, d.ataque.contraHab ? 2 : 0, d.ataque.armaCreepId);
       },
       // ✍ El PdG elegido a mano (2026-10-21): paga y gasta lo que suma al golpe, sin tirar. → false si se canceló.
       pagarManual: async d => {
@@ -130,26 +141,22 @@ const InvDuelo = (() => {
           if((inv.estados || []).some(e => e && e.golpe)){ let gc = null; ui.cambiar(() => { gc = Combatiente.gastarCarga(inv.estados, d.id, (x => { const a = Combatiente.armaPrincipal(x); return a ? {id: a.id, nombre: a.nombre} : null; })(inv)); }); if(gc && gc.carga) ui.toast(`${inv.nombre} · ${Combatiente.cargaTxt(gc.carga)}`); }
           return true;
         }
-        return !!(await atacarSuelto(inv, d.ataque.tipo, d.id, true));
+        return !!(await atacarSuelto(inv, d.ataque.tipo, d.id, true, 0, d.ataque.armaCreepId));
       },
       // Un duelo cancelado que no cuenta como ataque (2026-10-15): el conteo y los No2, de vuelta. → los No2 devueltos.
       // ↩ Una habilidad cancelada que no cuenta (P233, 2026-10-29): los No2, la vida y el cooldown. → qué se devolvió.
       devolverHab: d => {
-        const inv = ui.inv(d.atacante), p = (d.ataque && d.ataque.pagoHab) || {}, hechos = [];
+        const inv = ui.inv(d.atacante), p = (d.ataque && d.ataque.pagoHab) || {};
         if(!inv) return '';
-        ui.cambiar(() => {
-          if(num(p.no2) > 0){ inv.nitros = num(inv.nitros) + num(p.no2); hechos.push(`${fmt(num(p.no2))} No2`); }
-          if(num(p.hp) > 0){ inv.hp = num(inv.hp) + num(p.hp); hechos.push(`${fmt(num(p.hp))} de vida`); }
-          const h = (inv.habilidades || []).find(x => x && x.id === p.habId);
-          if(h && num(p.cd) >= 0 && num(h.cdActual) !== num(p.cd)){ h.cdActual = num(p.cd); hechos.push('el cooldown'); }
-        });
-        return hechos.join(', ');
+        let que = '';
+        ui.cambiar(() => { que = InvAcciones.devolverHab(inv, p); });   // (con el ataque del turno, 2026-11-29)
+        return que;
       },
       devolverAtaque: d => {
         const inv = ui.inv(d.atacante);
         if(!inv || !d.ataque || d.ataque.tipo === 'habilidad-arma') return 0;
         let costo = 0;
-        ui.cambiar(() => { costo = InvAcciones.devolverAtaque(inv, d.ataque.tipo, Combatiente.pagoDeDuelo(inv, d.id)); });
+        ui.cambiar(() => { costo = InvAcciones.devolverAtaque(inv, d.ataque.tipo, Combatiente.pagoDeDuelo(inv, d.id), d.ataque.armaCreepId); });
         return costo;
       },
       // Las invocaciones siguen las mismas reglas que los creeps.
@@ -157,10 +164,10 @@ const InvDuelo = (() => {
         const inv = ui.inv(d.atacante);
         const f = I().statValor(inv, 'crit'), p = I().statValor(inv, 'critpot');
         const cc = Combatiente.cargaCritico(inv.estados, d.id, (x => { const a = Combatiente.armaPrincipal(x); return a ? {id: a.id, nombre: a.nombre} : null; })(inv));   // Ojo de asesino: el crítico de una carga
-        return {frecuente: (Number.isNaN(f) ? 0 : Math.max(0, Math.round(f))) + cc.crit, potente: (Number.isNaN(p) ? 0 : Math.max(0, Math.round(p))) + cc.critpot, cargaPdg: cc.pdg, cargaPdgNombre: cc.nombre,
+        return {frecuente: (Number.isNaN(f) ? 0 : Math.max(0, Math.round(f))) + cc.crit, potente: (Number.isNaN(p) ? 0 : Math.max(0, Math.round(p))) + I().famExtra(inv, 'critpot') + cc.critpot,   /* + Maestría en arcos */ cargaPdg: cc.pdg, cargaPdgNombre: cc.nombre,
           ignora: Combatiente.ignoraResistCritArma(Combatiente.armaDeCombatiente(inv)), d20: Math.max(0, Math.round(num(Combatiente.armaDeCombatiente(inv).critD20)))};
       },
-      blindado: d => { const inv = ui.inv(d.defensor); return !!(inv && (inv.estados || []).some(e => e && e.activo !== false && e.blindado)); },   // 🛡 (2026-10-20)
+      blindado: d => { const inv = ui.inv(d.defensor); return !!(inv && ((inv.estados || []).some(e => e && e.activo !== false && e.blindado) || Combatiente.planta(inv.estados))); },   // 🌱 la Planta también   // 🛡 (2026-10-20)
       resistenciaCritico: d => {
         const i = [4, 6, 8, 10, 12].indexOf(num(d.ataque.tipoDado));
         if(i < 0) return 0;
@@ -205,14 +212,17 @@ const InvDuelo = (() => {
         // Tirada personalizada: la fórmula ya viene resuelta; acá solo se tira y se anuncia.
         if(c.formula){ const r = tirarDados(c.formula); if(r) ui.registrar(nombre, r); else ui.toast(`No se pudo tirar «${c.etq}»: la fórmula «${c.formula}» no es válida (revisá la habilidad)`); return; }
         if(!c.stat) return;
-        publicar(A().tirada(quien !== 'atacante' && c.stat === 'eva' ? {...inv, estados: Combatiente.ciegoContraDistancia(d, inv.estados)} : inv, nombre, num(I().statValor(inv, c.stat)) + num(c.bono), c.stat));   // 🙈
+        const pf = quien !== 'atacante' && c.stat === 'eva' ? Combatiente.fantasmaEvaHab(d, st => num(I().modTotal(inv, st))) : {};   // 👻 el Paso fantasma
+        publicar(A().tirada(quien !== 'atacante' && c.stat === 'eva' ? {...inv, estados: Combatiente.ciegoContraDistancia(d, inv.estados)} : inv, pf.txt ? `${nombre} (${pf.txt})` : nombre, num(I().statValor(inv, c.stat)) + num(c.bono), c.stat, pf.fijo));   // 🙈
+        Combatiente.gastarPasoFantasma(d, pf);
       },
       habValor: (d, quien, stat) => {
         const inv = ui.inv(quien === 'atacante' ? d.atacante : d.defensor);
         const v = I().statValor(inv, stat);
         const f = formulaParaValor(num(v));
         const est = inv && quien !== 'atacante' ? Combatiente.ciegoContraDistancia(d, inv.estados) : (inv && inv.estados);   // las mitades (🙈 ciego de lejos…)
-        return f ? f.formula + ' ÷2'.repeat(Combatiente.mitadesDeTirada(est, stat)) : fmt(num(v));
+        const pf = inv && quien !== 'atacante' && stat === 'eva' ? Combatiente.fantasmaEvaHab(d, st => num(I().modTotal(inv, st))) : {};   // 👻 el Paso fantasma
+        return f ? Combatiente.conFijo(f.formula, pf) + ' ÷2'.repeat(Combatiente.mitadesDeTirada(est, stat)) : fmt(num(v));
       },
       puedeParry: d => { const inv = ui.inv(d.defensor); return !!I().defensa(inv) && !Combatiente.expuesto(inv && inv.estados); },   // arma de verdad o escudo (2026-09-30)
       // Cómo puede defenderse (elige a ciegas): Evasión, o Parry con su arma o un escudo (siempre 1 No2).
@@ -226,15 +236,25 @@ const InvDuelo = (() => {
         // Parry con un arma o un escudo (regla del dueño, 2026-09-30); desde el 2026-10-21 también con un arma natural (va última).
         const disparo = Combatiente.contraDisparo(d), def = I().defensa(inv, {soloEscudo: disparo});   // contra un disparo, Parry solo con escudo
         if(Combatiente.stuneado(inv.estados)) return [{modo: 'evasion', etiqueta: '🏃 Evasión · Stun: 1', info: ['⚡ Stun: no puede hacer nada; su Evasión es 1']}];   // Stun (2026-10-06)
+        if(Combatiente.planta(inv.estados) && !def) return [{modo: 'evasion', etiqueta: '🌱 Evasión · Planta: 1', info: ['🌱 Es una planta: no esquiva; su Evasión es 1']}];   // 2026-12-06
+        if(Combatiente.planta(inv.estados)) ops[0] = {modo: 'evasion', etiqueta: '🌱 Evasión · Planta: 1', info: ['🌱 Es una planta: no esquiva; su Evasión es 1']};
         if(!def && disparo && I().defensa(inv)) ops.push(Combatiente.parryApagado({modo: 'parry', itemId: '', itemNombre: I().defensa(inv).nombre, etiqueta: `🗡 Parry · ${I().defensa(inv).nombre}`, costo: 0, info: []}, 'contra un disparo solo se parrea con escudo'));   // 🚫 (2026-10-29)
-        if(def) I().defensas(inv, {soloEscudo: disparo}).forEach(def => ops.push({modo: 'parry', itemId: def.id || def.nombre, itemNombre: def.nombre, escudo: def.nombre !== Combatiente.armaEnMano(inv).nombre, natural: def.nombre === Combatiente.armaEnMano(inv).nombre ? Combatiente.armaEnMano(inv).natural : !!def.natural, etiqueta: `${def.nombre === Combatiente.armaEnMano(inv).nombre ? '🗡' : '🛡'} Parry · ${def.nombre}${gratis ? ' · gratis (Parada fácil)' : ''}`, costo: c, reglaNo2: Combatiente.defensaSinNo2(inv.nitros, c) ? {nombre: inv.nombre, nitros: num(inv.nitros), accion: 'Parry'} : null,
-          info: [`Parry 🎲 ${fx(I().statValor(inv, 'parry'), 'parry', inv.estados)}`, disparo ? 'si gana, el disparo queda parado (sin Bloqueo)' : `si ganás, Bloqueo 🎲 ${fx(I().bloqueoValor(inv, def.nombre))}`, ...(c > num(inv.nitros) && num(inv.nitros) >= 0 ? ['⚠ sin No2: queda en negativo (se descuenta al recargar)'] : [])]}));   // 🛡 una por arma y por escudo (2026-11-03)
+        const esArmaInv = x => !x.escudo && Combatiente.armasDeMano(inv).some(a => a.nombre === x.nombre);   // ⚔⚔ la segunda arma también es arma (2026-11-07)
+        if(def) I().defensas(inv, {soloEscudo: disparo}).forEach(def => ops.push({modo: 'parry', itemId: def.id || def.nombre, itemNombre: def.nombre, escudo: !esArmaInv(def), natural: !!def.natural || (esArmaInv(def) && !!(Combatiente.armasDeMano(inv).find(a => a.nombre === def.nombre) || {}).natural), etiqueta: `${esArmaInv(def) ? '🗡' : '🛡'} Parry · ${def.nombre}${gratis ? ' · gratis (Parada fácil)' : ''}`, costo: c, reglaNo2: Combatiente.defensaSinNo2(inv.nitros, c) ? {nombre: inv.nombre, nitros: num(inv.nitros), accion: 'Parry'} : null,
+          info: [`Parry 🎲 ${fx(I().parryValor(inv, def.id || def.nombre), 'parry', inv.estados)}`, disparo ? 'si gana, el disparo queda parado (sin Bloqueo)' : `si ganás, Bloqueo 🎲 ${fx(I().bloqueoValor(inv, def.nombre))}`, ...(c > num(inv.nitros) && num(inv.nitros) >= 0 ? ['⚠ sin No2: queda en negativo (se descuenta al recargar)'] : [])]}));   // 🛡 una por arma y por escudo (2026-11-03)
+        // ⚔ Con el Contraataque (2026-12-02, como un creep): si gana la Evasión o el Parry, puede contestar (el duelo pregunta «¿Contraataca?»).
+        const ct = contraListo(inv), sinContra = Combatiente.motivoSinContra(d, Combatiente.contraArmaDe(inv) ? null : {sinCuerpo: true});
+        if(ct.h && !d.hab) ops.forEach(o => { o.contraEsquiva = true; o.info = [...(o.info || []), (ct.motivo || sinContra) ? `⚔ ${ct.h.nombre}: ahora no (${ct.motivo || sinContra})` : `⚔ si gana, puede contraatacar (${ct.h.nombre}: cooldown ${fmt(Combatiente.costoFlash({cd: ct.h.cd}, false).cd)} + un primer ataque)`]; });
+        // 🔎 De dónde sale cada modificador (2026-11-11, dueño): «Modificado por: Pajaritos ÷2 · …» debajo de la Evasión y el Parry.
+        if(typeof ModTirada !== 'undefined' && ModTirada.porQue) ops.forEach(o => { if(!o || o.motivoNo || !['evasion', 'parry'].includes(o.modo)) return;
+          const t = ModTirada.porQue(o.modo === 'evasion' ? Combatiente.ciegoContraDistancia(d, inv.estados) : inv.estados, o.modo === 'evasion' ? 'eva' : 'parry');
+          if(t) o.info = [...(o.info || []), t]; });
         return Combatiente.sinReaccionesNo2(ops, inv.estados);   // Expuesto (Degollar): sin Parry
       },
-      defender: (d, modo) => {
+      defender: (d, modo, itemId) => {
         const inv = ui.inv(d.defensor);
         if(!inv) return;
-        if(modo === 'parry') tirarStat(inv, 'parry');
+        if(modo === 'parry') tirarStat(inv, 'parry', {con: itemId || ''});   // 🛡 con la que eligió (2026-11-07)
         else { const ee = evaEsp(inv, d); publicar(A().tirada({...inv, estados: Combatiente.ciegoContraDistancia(d, inv.estados)}, ee.txt ? `Evasión (${ee.txt})` : 'Evasión', I().statValor(inv, 'eva') + ee.val, 'eva', ee.fijo)); Combatiente.gastarPasoFantasma(d, ee); }   // 🙈 ciego contra un ataque a distancia: la mitad
       },
       // La Fuerza del golpe del atacante contra el Bloqueo del defensor (Fue + peso de su arma).
@@ -247,10 +267,27 @@ const InvDuelo = (() => {
         const inv = ui.inv(d.defensor);
         if(inv) tirarStat(inv, 'bloqueo', {trasParry: true, con: d.defensa && d.defensa.itemNombre || ''});   // 🛡 con lo que paró (2026-11-03)
       },
+      // ⚔ Solo con un arma cuerpo a cuerpo (como un creep, 2026-12-02): la de la mano si sirve; si no, la otra que tenga en la mano (`armaCreepId`:
+      // el ataque la usa); con solo un arco, una ballesta o una varita, `sinCuerpo` (el duelo no lo ofrece).
       armaContra: d => {
         const inv = ui.inv(d.defensor);
-        const a = Combatiente.ataqueConSuArma(inv);
-        return {armaId: '', armaNombre: a.armaNombre, tipoDado: a.tipoDado};
+        const x = Combatiente.contraArmaDe(inv);
+        if(!x) return {armaId: '', armaNombre: '', tipoDado: 0, sinCuerpo: true};
+        const a = Combatiente.ataqueConSuArma(x.sc, 'contra', undefined, st => I().modTotal(x.sc, st));
+        return {armaId: '', armaNombre: a.armaNombre, tipoDado: a.tipoDado, ...(x.otra ? {armaCreepId: x.otra} : {}), ...(a.maestria ? {maestria: a.maestria} : {})};
+      },
+      // ⚔ Devolver gentileza (la pasiva): contraatacar tras ganar el Parry y el Bloqueo.
+      contraPasiva: d => { const inv = ui.inv(d.defensor); return !!inv && num(I().modTotal(inv, 'gentileza')) > 0; },
+      // ⚔ Cobrar el Contraataque al elegir «Sí»: su cooldown, como un Flash en turno ajeno. '' = cobrado.
+      contraEsquivaPagar: async d => {
+        const inv = ui.inv(d.defensor);
+        if(!inv) return 'no se encontró la invocación';
+        const ct = contraListo(inv);
+        if(!ct.h || ct.motivo) return ct.motivo || 'no tiene la habilidad Contraataque';
+        const cd = Combatiente.costoFlash({cd: ct.h.cd}, false).cd;   // (Flash en turno ajeno: el cooldown, un 50 % más, mínimo +1)
+        ui.cambiar(() => { ct.h.cdActual = cd; });
+        ui.toast(`⚔ ${inv.nombre}: ${ct.h.nombre} (Flash en turno ajeno: cooldown ${fmt(cd)})`);
+        return '';
       },
     };
   }

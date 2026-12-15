@@ -17,17 +17,26 @@ const CreepAcciones = (() => {
   // La tirada de un stat del creep es la misma que la de un personaje o una invocación (comun/combatiente.js): Afortunado
   // (dos veces, queda la mejor), mitades y Evasión mínimo 1.
   function tirada(nombre, valor, sc, statId, extra){   // extra: un fijo que se suma después del dado (el Paso fantasma)
-    const r = Combatiente.tirarStat(valor, sc ? sc.estados : [], statId, extra ? {extra} : undefined);
+    let r = Combatiente.tirarStat(valor, sc ? sc.estados : [], statId, extra ? {extra} : undefined);
     if(!r) return {error: `${nombre}: ${fmt(num(valor))} no se puede tirar con dados reales`};
+    if(sc && statId === 'ini') r = Combatiente.conIniFijo(r, C().iniFijo(sc));   // 💨 la Prisa: +5 fijo al resultado (2026-11-22)
     return {origen: nombre, r};
   }
   // 💪 Lo que dura una sola tirada (Empower, `unaTirada`; la Potencia del Support —antes «Empuje»—, 2026-10-26): la tirada que lo sumó lo gasta, como en un personaje
   // (FichaAcciones.gastarUnaTirada). `r.estados` dice qué estados entraron en esa tirada. → true si lo gastó (cambia `sc`; guardarlo es de cada pantalla).
-  function usaUnaTirada(sc, r){
-    const emp = sc && Combatiente.unaTiradaDe(sc.estados);
-    return !!(emp && r && (r.estados || []).some(e => e && emp.nombres.includes(e.n)));
-  }
-  const gastarUnaTirada = (sc, r) => usaUnaTirada(sc, r) && Combatiente.gastarUnaTirada(sc.estados);
+  // 👣 (2026-11-07) Lo mismo con lo que dura una sola Evasión (`unaEvasion`, el Paso atrás): la tirada que lo sumó (su +2 va en los mods de 'eva') lo gasta.
+  const nombresDe = r => (r && r.estados || []).map(e => e && e.n).filter(Boolean);
+  const usaEmpower = (sc, r) => { const emp = sc && Combatiente.unaTiradaDe(sc.estados), ns = nombresDe(r); return !!(emp && emp.nombres.some(n => ns.includes(n))); };
+  const usaEvasion = (sc, r) => { const ns = nombresDe(r); return !!(sc && Combatiente.unaEvasionDe(sc.estados).some(e => ns.includes(e.nombre))); };
+  function usaUnaTirada(sc, r){ return !!(r && (usaEmpower(sc, r) || usaEvasion(sc, r))); }
+  const gastarUnaTirada = (sc, r) => {
+    if(!usaUnaTirada(sc, r)) return false;
+    const emp = usaEmpower(sc, r), eva = usaEvasion(sc, r);
+    let hubo = false;
+    if(emp) hubo = Combatiente.gastarUnaTirada(sc.estados) || hubo;
+    if(eva) hubo = Combatiente.gastarUnaEvasion(sc.estados) || hubo;
+    return hubo;
+  };
   // Una de las Tiradas de stats de las Acciones (null si el stat no existe).
   function tiradaStat(sc, statId){
     const d = C().STAT_LOOKUP[statId];
@@ -46,7 +55,7 @@ const CreepAcciones = (() => {
     if(v !== null) PARRY_CON.set(sc.id, v);
     return v;
   }
-  const parry = sc => { const con = PARRY_CON.get(sc.id) || ''; return tirada(`${sc.nombre} · Parry${con ? ` · ${con}` : ''}`, C().statValor(sc, 'parry'), sc, 'parry'); };
+  const parry = sc => { const con = PARRY_CON.get(sc.id) || ''; return tirada(`${sc.nombre} · Parry${con ? ` · ${con}` : ''}`, C().parryValor(sc, con), sc, 'parry'); };   // los bonos de Parry de esa pieza (2026-11-07)
   const fuerzaGolpe = sc => tirada(`${sc.nombre} · Fuerza del golpe`, C().fuerzaGolpeValor(sc));
   // El Bloqueo solo después de un Parry (regla del dueño, 2026-09-30), con el arma o el escudo con que para.
   // Bloqueo firme (escudos de Buena calidad, 2026-10-06): +N contra el primer golpe que recibe en el turno (la marca `_golpe` la pone el daño).
@@ -120,7 +129,7 @@ const CreepAcciones = (() => {
   // PdG en contraataque (o en oportunidad): la regla universal (Combatiente.statAtaqueEspecial), venga de su arma, su equipo o sus estados.
   // ⚔ El Contraataque del creep (2026-10-27, dueño: «+1 PdG»): con la habilidad, su contraataque suma +1 más.
   const contraHab = sc => (sc.habilidades || []).some(h => h && h.contraEsquiva);
-  const bonoEspecial = (sc, tipo) => { const st = Combatiente.statAtaqueEspecial(tipo); return st ? C().modTotal(sc, st) : 0; };   // (el +2 del Contraataque va en el duelo: `ataque.contraHab`, 2026-11-05)
+  const bonoEspecial = (sc, tipo) => { const st = Combatiente.statAtaqueEspecial(tipo); return st ? C().modTotal(sc, st) + C().famExtra(sc, st) : 0; };   // + la maestría de su arma (punzantes en oportunidad, cortantes en contraataque; 2026-11-20)   // (el +2 del Contraataque va en el duelo: `ataque.contraHab`, 2026-11-05)
   const costoAtaqueDe = (sc, tipo) => tipo === 'normal' ? C().costoAtaque(sc) : tipo === 'oportunidad' ? C().costoOportunidad(sc) : C().costoContraataque(sc);
   // 💸 (2026-11-01, dueño): el ataque de oportunidad y el contraataque, sin No2, se hacen igual y dejan en negativo (como una defensa): no se pregunta.
   // Ya en negativo no se pregunta tampoco: pagarAtaque lo frena con el aviso.
@@ -181,7 +190,7 @@ const CreepAcciones = (() => {
       cuando: firebase.firestore.FieldValue.serverTimestamp(),
     }).catch(err => console.error('No se pudo publicar la alerta de No2:', err));
   }
-  const pdgExtraCreep = sc => Combatiente.pdgExtraArma(st => C().modTotal(sc, st), {tipoDado: Combatiente.armaEnMano(sc).tipoDado, armaDeRango: Combatiente.armaEnMano(sc).armaDeRango});
+  const pdgExtraCreep = sc => Combatiente.pdgExtraArma(st => C().modTotal(sc, st), Combatiente.armaEnMano(sc));
   function tiradaAtaque(sc, tipo, bonoHab){
     const extra = pdgExtraCreep(sc) + (Number(bonoHab) || 0);   // guantes: PdG con esa familia de armas o a distancia (2026-10-05)
     if(tipo === 'normal') return tirada(`${sc.nombre} · PdG`, C().statValor(sc, 'pdg') + extra, sc, 'pdg');
@@ -219,7 +228,7 @@ const CreepAcciones = (() => {
     return atq;
   }
   function ataqueDeHabBase(sc, h, c, o){
-    return Combatiente.ataqueConArreglos(h, c, {arma: (o && o.arma) || Combatiente.armaParaArreglos(sc),
+    return Combatiente.ataqueConArreglos(h, c, {arma: (o && o.arma) || Combatiente.armaParaArreglos(sc), valorDe: st => C().modTotal(sc, st),
       // (con otra arma —🕳 la de salir de abajo, cuerpo a cuerpo—: 1 más su +Rng, no el alcance del arco que tenga en la mano)
       alcance: c && c.alcance !== undefined && c.alcance !== 'auto' ? Combatiente.alcanceHab(c, 'pdg', s => C().statValor(sc, s))
         : o && o.arma ? 1 + Math.max(0, Math.round((o.arma.mods || []).filter(m => m && m.stat === 'rng').reduce((a, m) => a + num(m.val), 0))) : C().alcance(sc),
@@ -239,7 +248,7 @@ const CreepAcciones = (() => {
     const preset = (presets || []).find(p => p.nombre === nombre || (p.alias || []).includes(nombre));
     const turnos = num(h.efectoTurnos);
     const stacks = Math.max(1, num(h.efectoStacks) || 1);
-    const hpTurno = num(h.efectoHpTurno);
+    const hpTurno = num(h.efectoHpTurno) + (num(h.efectoHpTurno) > 0 ? Math.max(0, num(C().modTotal(sc, 'curamasarea'))) : 0);   // 💚 Manos de curandero: +2 por turno a una regeneración suya (2026-11-06)
     const polaridad = h.efectoPolaridad || (preset ? preset.polaridad : 'otro');
     const detalle = h.efectoDetalle || '';
     const mods = structuredClone(h.efectoMods || []);
@@ -256,6 +265,7 @@ const CreepAcciones = (() => {
       // P137: la Vida extra nuevo reemplaza al que tenía (antes se sumaba), igual que en personajes e invocaciones.
       nuevo.escudoMagico = num(h.efectoEscudo); nuevo.escudoMagicoActual = num(h.efectoEscudo);
     }
+    if(nuevo.excedenteVida) Combatiente.vidaExtraConFuente(nuevo, h.nombre);   // ❤ la Vida extra dice de qué habilidad (o consumible) viene (2026-11-26)
     // 🧪 Los escudos de poción (2026-11-03, como en los personajes: ficha-habilidades.js): solo contra lo físico o lo especial, se van al
     // gastarse, al pasar el día o al terminar el combate. Antes un creep los recibía sin esas marcas (Cuero duro paraba también la magia).
     if(h.efectoSoloFisico) nuevo.soloFisico = true;
@@ -339,7 +349,7 @@ const CreepAcciones = (() => {
     const entra = Combatiente.curaQueEntra(antes, m, recibe.estados);
     recibe.hp = Math.min(num(recibe.hpMax) > 0 ? num(recibe.hpMax) : antes + entra, antes + entra);
     const recibio = recibe.hp - antes;
-    return {recibio, robo: null, txt: recibio > 0 ? '' : antes <= 0 ? 'está caído: no se levanta' : `🌑 ${Combatiente.SIN_CURA_TXT}`};
+    return {recibio, robo: null, txt: recibio > 0 ? '' : recibio < 0 ? Combatiente.sequiaTxt(recibio) : antes <= 0 ? 'está caído: no se levanta' : `🌑 ${Combatiente.SIN_CURA_TXT}`};
   }
   async function preguntarPocionSp(sc, it){
     const p = spDeConsumible(sc, it);
@@ -384,12 +394,12 @@ const CreepAcciones = (() => {
     if(num(it.unidades) <= 0) sc.cinturon = sc.cinturon.filter(x => x !== it);
     const partes = [];
     if(num(it.curahp)){
-      const boticario = num(it.curahp) > 0 ? num(C().modTotal(sc, 'boticario')) : 0;   // Mano de boticario (2026-10-05)
+      const boticario = num(it.curahp) > 0 ? num(C().modTotal(sc, 'boticario')) + Math.max(0, num(C().modTotal(sc, 'curamas'))) : 0;   // Mano de boticario (2026-10-05) · 💚 Manos de curandero, +5 a la poción (2026-11-06)
       const tope = num(sc.hpMax) > 0 ? num(sc.hpMax) : Infinity, antes = num(sc.hp);
       const entra = Combatiente.curaQueEntra(antes, num(it.curahp) + boticario, sc.estados);
       const robo = Combatiente.curaRobada(antes, num(it.curahp) + boticario, sc.estados);   // 🪱 la Sanguijuela se la lleva (2026-11-03)
       sc.hp = Math.max(0, Math.min(tope, antes + entra));   // 🌑 con una herida que no deja curarse, la cura no entra
-      partes.push(robo ? (typeof EstadosAplicar !== 'undefined' && EstadosAplicar.curaRobadaEnviar ? EstadosAplicar.curaRobadaEnviar(robo, sc.nombre) : Combatiente.curaRobadaTxt(robo, sc.nombre)) : num(it.curahp) > 0 && !entra ? `❌ ${antes > 0 ? 'no se cura (Herida sombría)' : 'está caído: una cura no lo levanta'}` : `${num(it.curahp) >= 0 ? '+' : ''}${fmt(num(it.curahp) + boticario)} HP`);
+      partes.push(robo ? (typeof EstadosAplicar !== 'undefined' && EstadosAplicar.curaRobadaEnviar ? EstadosAplicar.curaRobadaEnviar(robo, sc.nombre) : Combatiente.curaRobadaTxt(robo, sc.nombre)) : num(it.curahp) > 0 && entra < 0 ? Combatiente.sequiaTxt(entra) : num(it.curahp) > 0 && !entra ? `❌ ${antes > 0 ? 'no se cura (Herida sombría)' : 'está caído: una cura no lo levanta'}` : `${num(it.curahp) >= 0 ? '+' : ''}${fmt(num(it.curahp) + boticario)} HP`);
     }
     let spTxt = '';   // 💧 la poción de SP (2026-11-03)
     const spc = spDeConsumible(sc, it);
@@ -434,7 +444,7 @@ const CreepAcciones = (() => {
     if(!Combatiente.sobreSiSinTiradas(hab)) return null;
     const hechos = hab.efectos.map(ef => {
       if(!ef.spec){ sc.hp = Math.min(num(sc.hpMax) > 0 ? num(sc.hpMax) : Infinity, num(sc.hp) + num(ef.cura)); return `+${fmt(num(ef.cura))} HP`; }
-      const r = EstadosAplicar.aplicarACreep(sc, ef.spec);
+      const r = EstadosAplicar.aplicarACreep(sc, ef.spec, {propio: true});
       if(!r.ok) return `${ef.nombre}: no le hizo efecto (${r.motivo})`;
       if(C().modsAfectanHp(r.estado.mods)) C().actualizarHpMaxPorCon(sc);
       return r.que === 'renovado' ? `${r.estado.nombre} renovado` : EstadosAplicar.texto(ef.spec);
@@ -487,12 +497,17 @@ const CreepAcciones = (() => {
       opciones: h.variantes.map(v => ({valor: v.clave, texto: `${v.icono || ''} ${v.nombre}`.trim(), detalle: v.que || ''}))});
     return clave ? h.variantes.find(v => v.clave === clave) || null : null;
   }
-  const conVariante = (h, v) => v && h ? {...h, nombre: `${h.nombre}: ${v.nombre}`, duelo: JSON.parse(JSON.stringify(v.duelo))} : h;
+  const conVariante = (h, v) => v && h ? {...h, nombre: `${h.nombre}: ${v.nombre}`, duelo: Combatiente.conArmaDado(JSON.parse(JSON.stringify(v.duelo)), h.armaDado)} : h;   // 🎲 su dado (2026-12-05)
   const varianteTxt = (sc, h, v) => `${v.icono || '✨'} ${sc.nombre}: ${h.nombre}, de ${v.nombre}${v._modo === 'azar' ? ' (🎰 al azar)' : v._modo === 'elegir' ? ' (✋ elegido)' : ''} (${v.que})`;
   // 💧 Modo SP (2026-10-20): si no le alcanza el SP, pregunta y deja seguir (queda en 0). → Promise<bool>.
-  async function confirmarSP(sc, h){
-    if(!C().modoSP(sc)) return true;
-    const cuesta = C().costoSpHab(sc, h), tiene = C().spActual(sc);
+  // 💧 Pagan con SP: todo en modo SP y, en modo cooldown, las varitas (dueño, 2026-12-11: «que las varitas que cuestan SP no tengan cooldown, que se
+  // paguen con SP»; `deItem` = la habilidad de un arma especial, habDeEspecialCreep).
+  const pagaConSp = (sc, h) => C().modoSP(sc) || !!(h && h.deItem);
+  // ⚡ `flashAjeno` (dueño, 2026-12-11): un Flash en turno ajeno también paga su SP con cooldown (y con SP, el doble).
+  async function confirmarSP(sc, h, flashAjeno){
+    if(!pagaConSp(sc, h) && !flashAjeno) return true;
+    if(sc && sc._controlMental) return true;   // 🧠 controlado (vtt-hexgrid/js/164): los SP los paga quien lo controla, no el creep
+    const cuesta = C().costoSpHab(sc, h) * (flashAjeno && pagaConSp(sc, h) ? 2 : 1), tiene = C().spActual(sc);
     if(tiene >= cuesta) return true;
     const t = `${sc.nombre} tiene ${fmt(tiene)} de SP y ${h.nombre || 'la habilidad'} cuesta ${fmt(cuesta)}. ¿Usarla igual? (queda en 0)`;
     return typeof Confirmar !== 'undefined' ? Confirmar.preguntar(t, {titulo: 'No le alcanza el SP', icono: '💧', si: 'Usarla igual', no: 'No'}) : confirm(t);
@@ -505,34 +520,40 @@ const CreepAcciones = (() => {
     const bloqueo = C().bloqueoHab(sc, h);
     if(bloqueo) return {error: `${sc.nombre}: ${h.nombre || 'Habilidad'} no se puede usar — ${bloqueo}`};
     // Se cobra lo que la habilidad tenga cargado (P133): No2, cooldown y vida; y la cura del sistema anterior, si la trae.
-    const costo = C().costoNitrosHab(sc, h), costoHp = num(h.hpCosto);
+    const costo = Combatiente.esFlash(h) ? 0 : C().costoNitrosHab(sc, h), costoHp = num(h.hpCosto);   // ⚡ un Flash nunca cuesta No2 (P136; dueño, 2026-12-11)
     sc.nitros = num(sc.nitros) - costo;
     Combatiente.aplicarTormenta(sc, sc.estados, costo, {motivo: `usar ${h.nombre || 'una habilidad'}`});
     // 💧 En modo SP (2026-10-20): paga su SP y no queda en cooldown. Sin SP suficiente, la pantalla ya preguntó (confirmarSP): queda en 0.
     let costoSp = 0;
     const veces = o.doble ? 2 : 1, ex = o.extra || {};   // `o.extra` (2026-10-24, el largo del Muro de fuego): {sp, no2, cd} de más
     if(num(ex.no2) > 0) sc.nitros = num(sc.nitros) - num(ex.no2);
-    if(C().modoSP(sc)){ costoSp = C().costoSpHab(sc, h) * veces + Math.max(0, num(ex.sp)); sc.sp = Math.max(0, C().spActual(sc) - costoSp); }
-    else h.cdActual = (o.doble ? Combatiente.cdFlash(num(h.cd), false) : num(h.cd)) + Math.max(0, num(ex.cd));   // ⏳ en turno ajeno, un 50 % más (mínimo +1; 2026-11-03)
+    if(pagaConSp(sc, h)){ costoSp = C().costoSpHab(sc, h) * veces + Math.max(0, num(ex.sp)); sc.sp = Math.max(0, C().spActual(sc) - costoSp); }
+    else{
+      h.cdActual = (o.doble ? Combatiente.cdFlash(num(h.cd), false) : num(h.cd)) + Math.max(0, num(ex.cd));   // ⏳ en turno ajeno, un 50 % más (mínimo +1; 2026-11-03)
+      // ⚡ Y paga su SP (dueño, 2026-12-11: «el aumento del cooldown es el mismo, pero además se paga el SP… cuando la jugás con flash, se paga el costo en SP»).
+      if(o.doble){ costoSp = C().costoSpHab(sc, h); sc.sp = Math.max(0, C().spActual(sc) - costoSp); }
+    }
     const malditoDano = malditoCreep(sc, h);   // 🩸 Maldito: su cooldown en vida (2026-10-18)
     if(C().habAtaque(h)) sc.ataquesTurno = num(sc.ataquesTurno) + 1;  // cuenta como su ataque
-    if(costoHp > 0) sc.hp = num(sc.hp) - costoHp;
-    if(num(h.curaHp) > 0) sc.hp = Math.min(num(sc.hpMax) > 0 ? num(sc.hpMax) : Infinity, num(sc.hp) + num(h.curaHp));   // cura sobre sí mismo
+    if(costoHp > 0) sc.hp = Math.max(0, num(sc.hp) - costoHp);   // 🩸 no baja de 0 (P292)
+    const curaMas = Math.max(0, num(C().modTotal(sc, 'curamas')));   // 💚 Manos de curandero (2026-11-06): +5 a cada cura que da, también sobre sí mismo
+    if(num(h.curaHp) > 0) sc.hp = Math.min(num(sc.hpMax) > 0 ? num(sc.hpMax) : Infinity, num(sc.hp) + num(h.curaHp) + curaMas);   // cura sobre sí mismo
     // 💨 El Segundo aliento (2026-10-27, dueño: «que quite cualquier debuff»): se cura N + su Constitución, le saca el debuff que se eligió antes de cobrar
-    // (`o.quitar`, el nombre; lo pregunta el mapa) y queda usada para este combate (`unaVez`).
+    // (`o.quitar`, el nombre; lo pregunta el mapa) y queda usada para este combate (`unaVez`). `curaSinCon` (2026-12-09, la Fotosíntesis voraz del Musgo
+    // carnívoro: «que se cure 10»): cura N fijo, sin sumar la Constitución.
     let curaCon = 0, quitado = '';
-    if(num(h.curaMasCon) > 0){ const antes = num(sc.hp); sc.hp = Math.min(num(sc.hpMax) > 0 ? num(sc.hpMax) : Infinity, antes + num(h.curaMasCon) + Math.max(0, num(C().statValor(sc, 'con')))); curaCon = sc.hp - antes; }
+    if(num(h.curaMasCon) > 0){ const antes = num(sc.hp); sc.hp = Math.min(num(sc.hpMax) > 0 ? num(sc.hpMax) : Infinity, antes + num(h.curaMasCon) + (h.curaSinCon ? 0 : Math.max(0, num(C().statValor(sc, 'con')))) + curaMas); curaCon = sc.hp - antes; }
     if(h.quitaDebuff && o.quitar){ const i = (sc.estados || []).findIndex(e => e && e.nombre === o.quitar && e.polaridad === 'debuff'); if(i >= 0){ quitado = sc.estados[i].nombre; sc.estados.splice(i, 1); } }
     if(h.unaVez) h.unaVezUsada = true;
     const ef = efectoDeHab(sc, h, presets);
     const efecto = ef.estado;
     if(efecto && C().modsAfectanHp(efecto.mods)) C().actualizarHpMaxPorCon(sc);
     // Lo que todavía no anda para creeps o una ✨ sin la Ejecución armada: avisa y va como 💰.
-    const falta = modo === 'auto' && !h.trampaColocar && !h.refuerzos && !h.estandarte && !h.meteoro && !h.dash && !h.blink && !h.bombaHumo && !h.cebo && !h.provocarAliado && !h.transfusion ? Combatiente.ejecucionNoDisponible(h.duelo, 'creep') : '';   // 📣 refuerzos y 🚩 el estandarte: no llevan Ejecución
+    const falta = modo === 'auto' && !h.trampaColocar && !h.refuerzos && !h.estandarte && !h.meteoro && !h.dash && !h.blink && !h.bombaHumo && !h.cebo && !h.provocarAliado && !h.transfusion && !h.cambioGuardia ? Combatiente.ejecucionNoDisponible(h.duelo, 'creep') : '';   // 📣 refuerzos y 🚩 el estandarte: no llevan Ejecución
     const auto = modo === 'auto' && !falta;
     const esZona = auto && h.duelo && typeof h.duelo === 'object' && h.duelo.objetivo === 'zona';
     // ✨ Solo sobre el creep y sin nada que tirar: se aplica directo, sin abrir el cuadro.
-    const directo = auto && !h.trampaColocar && !h.refuerzos && !h.estandarte && !h.meteoro && !h.dash && !h.blink && !h.bombaHumo && !h.cebo && !h.provocarAliado && !h.transfusion ? sobreSi(sc, h) : null;
+    const directo = auto && !h.trampaColocar && !h.refuerzos && !h.estandarte && !h.meteoro && !h.dash && !h.blink && !h.bombaHumo && !h.cebo && !h.provocarAliado && !h.transfusion && !h.cambioGuardia ? sobreSi(sc, h) : null;
     return {costo: costo + Math.max(0, num(ex.no2)), costoSp, costoHp, efecto, aviso: [ef.aviso || '', malditoDano ? `🩸 Maldito: usar ${h.nombre || 'la habilidad'} le saca ${fmt(malditoDano)} de vida` : ''].filter(Boolean).join(' · '), falta, auto, esZona, directo, nitros: sc.nitros, malditoDano,
       ...(num(h.curaMasCon) > 0 ? {curaCon, hpAhora: sc.hp} : {}), ...(quitado ? {quitado} : {})};
   }
@@ -547,13 +568,14 @@ const CreepAcciones = (() => {
     if(h.excavar && !h.emerger && ui.excavar) ui.excavar(sc, h);   // 🕳 Bajo tierra (2026-10-13): el mapa mete el token bajo tierra (vtt-hexgrid/js/46); con `emerger` (la Excavar única, 2026-10-27) meterse lo resuelve el mapa antes de cobrar
     if(directo){ ui.mesaHabilidad(sc, h, directo.nota); ui.toast(`${h.nombre || 'Habilidad'} ejecutada sobre ${sc.nombre}${directo.hechos.length ? ' → ' + directo.hechos.join(' · ') : ''}${costoHp > 0 ? ` · −${fmt(costoHp)} HP` : ''}`); return; }
     // Una trampa se coloca en secreto: la habilidad no se anuncia en la Mesa (los jugadores no deben enterarse).
-    const hDuelo = (!auto || h.trampaColocar || esZona || h.refuerzos || h.estandarte || h.meteoro || h.dash || h.blink || h.bombaHumo || h.cebo || h.provocarAliado || h.transfusion) ? null : ui.habDuelo(sc, h);   // habilidad dirigida: la contienda va en el cuadro del duelo
+    const hDuelo = (!auto || h.trampaColocar || esZona || h.refuerzos || h.estandarte || h.meteoro || h.dash || h.blink || h.bombaHumo || h.cebo || h.provocarAliado || h.transfusion || h.cambioGuardia) ? null : ui.habDuelo(sc, h);   // habilidad dirigida: la contienda va en el cuadro del duelo
     const esArma = auto && !h.trampaColocar && !h.dash && Combatiente.tipoEjecucion(h.duelo) === 'arma';   // ataque con arreglos: al duelo como un ataque
     if(esArma) ui.lanzarAtaque(sc, h);
     else if(h.trampaColocar) ui.colocarTrampa(sc, h, auto);
     else if(h.caos){ ui.mesaHabilidad(sc, h); if(ui.caos) ui.caos(sc, h); else ui.toast(`${h.nombre}: el objetivo se elige en el mapa (⚔ Acciones)`); }   // 🎲 la Varita del caos (2026-10-18)
     else if(auto && h.refuerzos){ ui.mesaHabilidad(sc, h); if(ui.refuerzos) ui.refuerzos(sc, h); else ui.toast(`${h.nombre}: los refuerzos se eligen desde el mapa (⚔ Acciones)`); }
     else if(auto && h.transfusion){ ui.mesaHabilidad(sc, h); if(ui.transfusion) ui.transfusion(sc, h); else ui.toast(`${h.nombre}: quién da y quién recibe se eligen desde el mapa (⚔ Acciones)`); }   // 🩸 (2026-11-03, vtt-hexgrid/js/45)
+    else if(auto && h.cambioGuardia){ ui.mesaHabilidad(sc, h); if(ui.cambioGuardia) ui.cambioGuardia(sc, h); else ui.toast(`${h.nombre}: los dos se eligen desde el mapa (⚔ Acciones)`); }   // 🔄 (2026-11-07, vtt-hexgrid/js/102)
     else if(auto && h.provocarAliado){ ui.mesaHabilidad(sc, h); if(ui.provocarAliado) ui.provocarAliado(sc, h); else ui.toast(`${h.nombre}: el aliado se elige desde el mapa (⚔ Acciones)`); }   // 😤 Tirar la bronca (2026-10-26, vtt-hexgrid/js/77)
     else if(auto && h.blink){ ui.mesaHabilidad(sc, h); if(ui.blink) ui.blink(sc, h); else ui.toast(`${h.nombre}: el salto se hace desde el mapa (⚔ Acciones)`); }
     else if(auto && h.bombaHumo){ ui.mesaHabilidad(sc, h); if(ui.bombaHumo) ui.bombaHumo(sc, h); else ui.toast(`${h.nombre}: el humo se hace desde el mapa (⚔ Acciones)`); }   // 💨 la Bomba de humo (vtt-hexgrid/js/57)   // ✨ el Parpadeo (2026-10-26, vtt-hexgrid/js/13 blinkDeHabilidad)
@@ -574,10 +596,23 @@ const CreepAcciones = (() => {
     if(costoHp > 0) partes.push(`−${fmt(costoHp)} HP`);
     if(num(h.curaHp) > 0) partes.push(`+${fmt(num(h.curaHp))} HP`);
     if(falta) partes.push(`⚠ ${falta}: se ejecutó como semiautomática`);
-    if(p.costoSp) partes.push(`−${fmt(p.costoSp)} SP (quedan ${fmt(C().spActual(sc))})`);   // 💧 modo SP
+    if(p.costoSp && sc._controlMental) partes.push(`−${fmt(p.costoSp)} SP (los pagás vos)`);   // 🧠 controlado (vtt-hexgrid/js/164)
+    else if(p.costoSp) partes.push(`−${fmt(p.costoSp)} SP (quedan ${fmt(C().spActual(sc))})`);   // 💧 modo SP
     else if(h.cd > 0) partes.push(`cooldown ${fmt(Math.max(num(h.cd), num(h.cdActual)))} turno(s)`);   // (el de más de elegir el elemento, 2026-11-01)
     if(efecto) partes.push(efecto.permanente || !num(efecto.turnos) ? `${efecto.nombre} (sin límite)` : `${efecto.nombre} (${fmt(efecto.turnos)}t)`);   // (2026-10-24: Carga arcana decía «0t»)
     ui.toast(`${h.nombre||'Habilidad'} ${partes.join(' · ')}`);
+  }
+  /* 📣 ¿El anuncio de esta habilidad espera a que el creep quede delatado? (P264, dueño, 2026-11-29: «hacé lo que sugerís»: el anuncio sale después de
+     delatarlo, así lo nombra igual en todas las pantallas). Solo lo que delata (vtt-hexgrid/js/82): una zona que deja en el piso, un ataque con su arma o
+     una habilidad dirigida con su duelo. Lo que no delata (una trampa, el Cebo, la Bomba de humo, moverse, sobre sí mismo…) se anuncia como siempre.
+     h = la habilidad; p = lo que devolvió ejecutarHab; hayDuelo = si tiene duelo dirigido (habEjecucion: lo sabe quien llama). */
+  function anuncioTrasDelatar(h, p, hayDuelo){
+    if(!h || !p || !p.auto || p.directo) return false;
+    if(h.trampaColocar || h.cebo || h.bombaHumo || h.dash || h.blink || h.refuerzos || h.estandarte || h.meteoro || h.transfusion || h.cambioGuardia
+      || h.provocarAliado || h.caos || h.excavar || h.emerger) return false;
+    if(p.esZona) return true;
+    if(typeof Combatiente !== 'undefined' && Combatiente.tipoEjecucion && Combatiente.tipoEjecucion(h.duelo) === 'arma') return true;
+    return !!hayDuelo;
   }
   // 🫳 ¿Es un robo (efecto «Robo» en su Ejecución) y el creep está en sigilo? Entonces es secreto: ni la Mesa ni el duelo a la vista.
   function roboEnSigilo(sc, h){
@@ -611,9 +646,40 @@ const CreepAcciones = (() => {
     return {tirada: null, zona: Combatiente.zonaDeHab(h, c, {fichaId: sc.id, tipo: 'creep', tiraValor: Number.isFinite(v) ? v : undefined})};
   }
   // Cooldown a mano (− / + / ↺).
+  // 💧 Apurar con SP (dueño, 2026-12-10, P456: «que pueda pagar el costo en SP de la habilidad para bajarle en 1 el valor del CD… que los creeps no
+  // regeneren SP»): un creep con turnos de espera paga el SP de la habilidad (el «N SP» de su costo, `costoSpHab`) y le baja 1 turno de espera. Su SP es
+  // el de siempre (Especial × 3 + equipo) y con cooldowns no se recarga por turno (solo al descansar, Pasar de día): así el Especial cuenta.
+  // ▶ Una vez por turno, al empezarlo (dueño, 2026-12-10: «que eso se pueda hacer una vez por turno, un solo punto, en el momento del inicio del turno,
+  // en el mismo menú donde se muestra la regeneración»): lo ofrece el cartel «▶ Empieza el turno de…» del GM (vtt-hexgrid/js/04, creepApurarOfrecer).
+  // La marca `apuroClave` = la clave del inicio de turno en que se usó; sin inicio de turno (fuera del orden) no se puede.
+  // ✏ Ajuste (dueño, 2026-12-11: «que no sea solamente una habilidad por turno, sino a cualquier cantidad de habilidades, pero solamente una vez por
+  // turno. A la misma habilidad no se le puede acelerar 3 puntos»): la marca va en cada habilidad (`h.apuroClave`): todas las que quiera, −1 cada una.
+  // Y el SP se recarga por turno también en modo cooldown (mantenimiento).
+  function apurables(sc){
+    if(!sc || C().modoSP(sc) || !sc.inicioTurnoClave) return [];
+    const sp = C().spActual(sc);
+    return (sc.habilidades || []).filter(h => h && num(h.cdActual) > 0 && h.apuroClave !== sc.inicioTurnoClave).map(h => { const costo = costoApurar(sc, h);
+      return {id: h.id, nombre: h.nombre, cd: num(h.cdActual), costo, alcanza: sp >= costo}; }).filter(x => x.costo > 0);
+  }
+  // 💧 Apurar cuesta tanto SP como el Especial del creep, para todas las habilidades (dueño, 2026-12-11, P462; `CreepCalculo.costoApurar`).
+  // Antes: el SP de la habilidad (2026-12-11) y el doble de ese SP (2026-12-10).
+  const costoApurar = (sc, h) => num(C().costoApurar(sc));
+  function apurarConSp(sc, h){
+    if(C().modoSP(sc)) return {error: `${sc.nombre}: juega con SP, no tiene espera que apurar`};
+    const cd = num(h.cdActual), costo = costoApurar(sc, h), sp = C().spActual(sc);
+    if(cd <= 0) return {error: `${h.nombre}: no está en espera`};
+    if(!sc.inicioTurnoClave) return {error: `${sc.nombre}: se apura solo al empezar su turno`};
+    if(h.apuroClave === sc.inicioTurnoClave) return {error: `${sc.nombre}: ya apuró ${h.nombre} este turno (una vez por habilidad)`};
+    if(sp < costo) return {error: `${sc.nombre}: no le alcanza el SP para apurar ${h.nombre} (cuesta ${fmt(costo)}, tiene ${fmt(sp)})`};
+    sc.sp = sp - costo;
+    h.apuroClave = sc.inicioTurnoClave;
+    h.cdActual = cd - 1;
+    return {aviso: `💧 ${sc.nombre} paga ${fmt(costo)} SP: ${h.nombre} espera ${fmt(cd)} → ${fmt(h.cdActual)} (le quedan ${fmt(sc.sp)} SP)`, apuro: true};
+  }
   function cdMod(sc, habId, accion){
     const h = (sc.habilidades || []).find(x => x.id === habId);
     if(!h) return {error: 'No encontré esa habilidad'};
+    if(accion === 'sp') return apurarConSp(sc, h);
     h.cdActual = accion === 'reset' ? 0 : Math.max(0, Math.min(99, num(h.cdActual) + num(accion)));
     return {aviso: ''};
   }
@@ -640,7 +706,7 @@ const CreepAcciones = (() => {
     // Las cargas (2026-10-08): mientras le queden, no hay espera (el SP de un creep).
     const cargas = Math.max(0, Math.round(num(e.cargas))), conCarga = cargas > 0 && num((sc.cargasEsp || {})[k]) < cargas;
     const sp = conCarga || num(e.spVidaPct) > 0 ? 0 : Math.max(0, num(e.sp) - ahorro);   // 💧 su SP de verdad (modo SP)
-    return {sp, no2: Combatiente.conExtenuado(sc.estados, Math.max(0, num(e.no2 ?? 1)) + usos * Math.max(0, num(e.sube ?? 1))), espera: C().modoSP(sc) ? 0 : conCarga ? 0 : ESPERA_POR_SP(Math.max(0, num(e.sp) - ahorro)), usos, enEspera: num((sc.esperaEspecial || {})[k]),
+    return {sp, no2: Combatiente.conExtenuado(sc.estados, Math.max(0, num(e.no2 ?? 1)) + usos * Math.max(0, num(e.sube ?? 1))), espera: 0, usos, enEspera: 0,
       ...(cargas ? {cargas, cargaUsadas: num((sc.cargasEsp || {})[k])} : {})};
   }
   // 🔮 Los talismanes de su equipo que le suman algo a cada varita (la Cabeza reducida, el Muñeco vudú).
@@ -662,19 +728,18 @@ const CreepAcciones = (() => {
     const it = especialesCreep(sc).find(x => x.id === itemId);
     if(!it) return {error: `${sc.nombre}: esa arma especial ya no está en su equipo`};
     const c = costoEspecialCreep(sc, it);
-    if(c.enEspera > 0 && !C().modoSP(sc)) return {error: `${sc.nombre}: ${it.nombre} está en cooldown ${fmt(c.enEspera)} turno${c.enEspera === 1 ? '' : 's'} (en modo cooldown, un creep paga el SP con cooldown)`};
     const h = habDeEspecialCreep(sc, it);
     const p = ejecutarHab(sc, h, presets, silencioOk);
     if(p.error) return p;
     const kEsp = claveEspCreep(it);
-    if(!C().modoSP(sc)) sc.esperaEspecial = {...(sc.esperaEspecial || {}), [kEsp]: c.espera};   // (en modo SP, pagó su SP: sin espera)   // en el creep: la varita queda igual (si la saquean, vuelve a costar SP)
+    if(sc.esperaEspecial && sc.esperaEspecial[kEsp]) delete sc.esperaEspecial[kEsp];   // (2026-12-11: las varitas ya no dejan espera; la de antes se borra)   // (en modo SP, pagó su SP: sin espera)   // en el creep: la varita queda igual (si la saquean, vuelve a costar SP)
     sc.usosEspecial = {...(sc.usosEspecial || {}), [kEsp]: c.usos + 1};
     if(c.cargas && c.cargaUsadas < c.cargas) sc.cargasEsp = {...(sc.cargasEsp || {}), [kEsp]: c.cargaUsadas + 1};   // una carga menos
     // El báculo de sangre (2026-10-08): el % de su vida máxima en vez de SP (y sin espera).
     const vida = num(it.especial.spVidaPct) > 0 ? Math.max(1, Math.ceil(num(sc.hpMax) * num(it.especial.spVidaPct) / 100)) : 0;
     if(vida) sc.hp = Math.max(0, num(sc.hp) - vida);
     const propio = it.especial.estadoPropio;   // lo que se pone quien la usa (la luz)
-    if(propio && propio.nombre) EstadosAplicar.aplicarACreep(sc, structuredClone(propio));
+    if(propio && propio.nombre) EstadosAplicar.aplicarACreep(sc, structuredClone(propio), {propio: true});
     const avisos = [];
     Combatiente.equipoPuesto(sc).filter(o => o && o.orbe).forEach(o => {
       // El Orbe salvaje, el del custodio y el de resguardo (2026-10-18): ya no al usar la varita — el mapa (vtt-hexgrid/js/53), con el daño
@@ -700,7 +765,11 @@ const CreepAcciones = (() => {
   }
   // Lo de un creep al empezar su vuelta: ataques, armas especiales y su espera, Saque rápido, cooldowns, lo que se dispara y No2 al máximo.
   // `mant` = el ⟳ Mantenimiento de la ronda: solo dispara (el fin cuenta), como antes. Sin él, el turno propio (P177: cuenta y dispara).
+  // 💀 Derrotado (la vida en 0, P257, dueño, 2026-11-21: «un caído queda como estaba al caer… no hay recarga ni regeneración de nada»): no recarga No2 ni
+  // SP, no bajan cooldowns ni estados, no regenera. Solo la Llama de Fénix (que lo revive al empezar su turno) sigue andando.
+  const caidoSinFenix = sc => Combatiente.estaCaido(sc.hp, sc.hpMax) && !Combatiente.fenixActivo(sc.estados);
   function inicioCreep(sc, mant){
+    if(caidoSinFenix(sc)) return {rep: [], enCooldown: 0, hpAplicado: 0, caido: true};
     sc.descargada = num(sc.ataquesTurno) > 0;   // llega cargada (2026-10-10): si disparó este turno, el próximo no es gratis
     sc.ataquesTurno = 0;
     sc.ataquesArma = {}; delete sc.armaActiva;   // ⚔⚔ dos armas: cada una vuelve a su primer ataque, y en la mano, la primera (2026-11-03)
@@ -721,20 +790,21 @@ const CreepAcciones = (() => {
     const rg = Math.max(0, Math.floor(num(C().modTotal(sc, 'hpregen'))));   // Regeneración de vida del equipo (2026-10-07)
     const rp = Math.max(0, Math.floor(num(C().regenPasivas(sc))));   // sus pasivas (2026-10-15)
     const seca = Combatiente.sequia(sc.estados);   // 🏜 la Sequía corta la regeneración propia, de vida y de SP (2026-10-24)
-    if(seca){ if(rg + rp > 0 && num(sc.hp) > 0) rep.push(`🏜 Sequía: no recupera ${rg + rp} de vida propia`); }
+    if(seca){ if(rg + rp > 0 && num(sc.hp) > 0){ d.hp -= rg + rp; rep.push(`🏜 Sequía: su regeneración le saca ${rg + rp} de vida`); } }   // (2026-12-09: negativa)
     else{
       if(rg > 0 && num(sc.hp) > 0){ d.hp += rg; rep.push(`Regeneración de vida: +${rg} HP`); }
       if(rp > 0 && num(sc.hp) > 0){ d.hp += rp; rep.push(`Pasivas: +${rp} HP`); }
     }
     const dh = Combatiente.curaQueEntra(sc.hp, d.hp, sc.estados);
+    if(dh < 0 && d.hp > 0) rep.push(Combatiente.sequiaTxt(dh));
     const robo = Combatiente.curaRobada(sc.hp, d.hp, sc.estados);   // 🪱 la Sanguijuela se la lleva (2026-11-03)
     if(robo) rep.push((typeof EstadosAplicar !== 'undefined' && EstadosAplicar.curaRobadaEnviar ? EstadosAplicar.curaRobadaEnviar(robo, sc.nombre) : Combatiente.curaRobadaTxt(robo, sc.nombre)));
     else if(d.hp > 0 && !dh) rep.push(num(sc.hp) > 0 ? `🌑 ${Combatiente.SIN_CURA_TXT}` : 'Caído: la cura de este turno no lo levanta');
     if(dh){ const antes = num(sc.hp); sc.hp = Math.max(0, Math.min(num(sc.hpMax), antes + dh)); rep.push(`HP total: ${antes} → ${sc.hp}`); }
-    if(fenixCreep(sc)) rep.push(`🔥 Llama de Fénix: revive con ${sc.hp} HP y queda Titilando`);
+    if(fenixCreep(sc)){ rep.push(`🔥 Llama de Fénix: revive con ${sc.hp} HP y queda Titilando`); const vta = Combatiente.vueltaTomar(sc); if(vta && vta.sacados.length) rep.push(Combatiente.vueltaTxt(sc.nombre, vta.sacados)); }
     sc.nitros = Combatiente.recargarNo2(C().nitrosMax(sc), sc.nitros, sc.estados);
-    if(C().modoSP(sc) && seca){ if(C().spActual(sc) < C().spMax(sc)) rep.push(`🏜 Sequía: no recupera SP`); }
-    else if(C().modoSP(sc)){   // 💧 recarga su SP (mínimo 1 por turno)
+    if(seca){ const a = C().spActual(sc), b = Math.max(0, a - C().spRegen(sc)); if(b !== a){ sc.sp = b; rep.push(`🏜 Sequía: pierde SP (${fmt(a)} → ${fmt(b)})`); } }   // (2026-12-09)
+    else {   // 💧 recarga su SP (mínimo 1 por turno; desde el 2026-12-11 también en modo cooldown, dueño: «que sí se regenere SP»)
       const a = C().spActual(sc), b = Math.min(C().spMax(sc), a + C().spRegen(sc));
       if(b !== a) rep.push(`SP: ${fmt(a)} → ${fmt(b)}`);
       sc.sp = b;
@@ -747,10 +817,12 @@ const CreepAcciones = (() => {
     const q = Combatiente.revivirFenix(sc.estados, typeof estadosPresetCreep === 'function' ? estadosPresetCreep() : []);
     if(!q) return false;
     sc.estados = q;
+    Combatiente.volverLimpio(sc, 'estados', 'llama');   // ☥ al volver se van los estados
     sc.hp = Math.max(1, num(sc.hpMax));
     return true;
   }
   function finCreep(sc, mant){
+    if(Combatiente.estaCaido(sc.hp, sc.hpMax)) return {rep: [], vencidos: 0};   // 💀 derrotado: nada al terminar (P257)
     if(!mant) sc.aguanteListo = 0;   // 🛡 si no atacó en su turno, perdió el aguante
     if(!mant) sc.golpeListo = null;   // 🪓 lo mismo con el golpe anunciado
     const k = mant ? Combatiente.contarEstados(sc.estados, {hp: 'hpTurno', stacks: 'stacksTurno'}) : Combatiente.terminarTurnoEstados(sc.estados);
@@ -764,10 +836,11 @@ const CreepAcciones = (() => {
   // ⟳ Mantenimiento de la ronda (fuera de combate, o si no está en el orden de turnos). Con turno propio reciente no hace nada (lo hace su turno).
   function mantenimiento(sc, numero){   // `numero` = el de ese Mantenimiento (sin él, se aplica siempre, como antes)
     if(numero !== undefined && !Combatiente.estadosEnMantenimiento(sc.finTurnoEn, numero)) return {rep: [], enCooldown: 0, hpAplicado: 0, vencidos: 0, enTurno: true};
+    if(caidoSinFenix(sc)) return {rep: [], enCooldown: 0, hpAplicado: 0, vencidos: 0, caido: true};   // 💀 derrotado: queda como cayó (P257)
     // Lo que se dispara va antes de recargar No2 (un Stun que vence ya no los topea): dispara, cuenta y recién ahí No2.
-    const deuda = Math.min(0, num(sc.nitros));
-    const a = inicioCreep(sc, true), b = finCreep(sc, true);
-    sc.nitros = Combatiente.recargarNo2(C().nitrosMax(sc), deuda, sc.estados);
+    const previo = num(sc.nitros), deuda = Math.min(0, previo);
+    const a = inicioCreep(sc, true), b = finCreep(sc, true), max = C().nitrosMax(sc);
+    sc.nitros = Combatiente.recargarNo2(max, previo > max ? previo : deuda, sc.estados);   // (2026-11-06) los de más de su máximo no se bajan
     return {rep: [...a.rep, ...b.rep], enCooldown: a.enCooldown, hpAplicado: a.hpAplicado, vencidos: b.vencidos};
   }
   // El turno propio de un creep en el orden de turnos (2026-10-06, P161). `clave` = «mapa:paso:…»; si ya se aplicó → null. `numero` = el
@@ -797,15 +870,24 @@ const CreepAcciones = (() => {
     if(!c || !p) return '';
     const hechos = [];
     if(num(p.no2) > 0){ c.nitros = num(c.nitros) + num(p.no2); hechos.push(`${fmt(num(p.no2))} No2`); }
-    if(num(p.sp) > 0 && C().modoSP(c)){ c.sp = Math.min(C().spMax(c), C().spActual(c) + num(p.sp)); hechos.push(`${fmt(num(p.sp))} SP`); }   // (con turnos de espera no hay SP que devolver: 2026-11-03)
+    if(num(p.sp) > 0){ c.sp = Math.min(C().spMax(c), C().spActual(c) + num(p.sp)); hechos.push(`${fmt(num(p.sp))} SP`); }   // (con turnos de espera no hay SP que devolver: 2026-11-03)
     if(num(p.hp) > 0){ c.hp = num(c.hp) + num(p.hp); hechos.push(`${fmt(num(p.hp))} de vida`); }
     const h = (c.habilidades || []).find(x => x && x.id === p.habId);
     if(h && num(p.cd) >= 0 && num(h.cdActual) !== num(p.cd)){ h.cdActual = num(p.cd); hechos.push('el cooldown'); }
+    if(devolverAtaqueDeHab(c, p)) hechos.push('el ataque del turno');
     return hechos.join(', ');
   }
-  return {elegirVariante, conVariante, varianteTxt, devolverHab, confirmarSP,fenixCreep, bloqueoFirmeCreep, ESPERA_POR_SP, especialesCreep, costoEspecialCreep, habDeEspecialCreep, usarEspecialCreep, habEspecialParaTerminar, mantenimiento, inicioTurno, finTurno, reclamarMantenimiento, elegirParryCon, alCinturon, quitarDelCinturon, consumir, spDeConsumible, preguntarPocionSp, faltanNitrosConsumir, costoConsumir, colocarTrampaDeItem, consumiblesDe,
+  /* ⚔ Una habilidad «como un ataque» (`nitrosCosto: 'ATAQUE'`) cuenta como el ataque del turno al cobrarse (ejecutarHab). Si se cancela y no cuenta
+     (2026-11-29, cola: «queda con el ataque del turno contado»), también se descuenta: `p.ataque` lo anota quien la ejecuta (Duelo.pagoHab, o la
+     devolución de js/12). Va junto con lo demás que se devuelve: si la mesa dice que cuenta, no se toca. → si lo descontó. Sirve para creeps e invocaciones. */
+  function devolverAtaqueDeHab(c, p){
+    if(!c || !p || !(num(p.ataque) > 0) || !(num(c.ataquesTurno) > 0)) return false;
+    c.ataquesTurno = Math.max(0, num(c.ataquesTurno) - 1);
+    return true;
+  }
+  return {elegirVariante, conVariante, varianteTxt, devolverHab, devolverAtaqueDeHab, confirmarSP,fenixCreep, bloqueoFirmeCreep, ESPERA_POR_SP, especialesCreep, costoEspecialCreep, habDeEspecialCreep, usarEspecialCreep, habEspecialParaTerminar, mantenimiento, inicioTurno, finTurno, reclamarMantenimiento, elegirParryCon, alCinturon, quitarDelCinturon, consumir, spDeConsumible, preguntarPocionSp, faltanNitrosConsumir, costoConsumir, colocarTrampaDeItem, consumiblesDe,
     tirada, usaUnaTirada, gastarUnaTirada, tiradaStat, esquivar, parry, fuerzaGolpe, bloqueo, dano, levantarse, tiradaSoltarse, aplicarSoltarse, pagarParry, pagarAtaque, tiradaAtaque, NOMBRE_ESPECIAL,
     costoAtaqueDe, devolverAtaque, faltanNitros, preguntaSinNitros, alertaSinNitros,
-    FLAGS_ESTADO, habEtq, habEjecucion, ataqueDeHab, habTira, efectoDeHab, sobreSi, confirmarSilencio, preguntaVida, ejecutarHab, terminarHab, tiradaPrimeraHab, tiradaSegundaHab,
-    zonaDeHab, cdMod, transfusionMax, transfusionDar, transfusionRecibir};
+    FLAGS_ESTADO, habEtq, habEjecucion, ataqueDeHab, habTira, efectoDeHab, sobreSi, confirmarSilencio, preguntaVida, ejecutarHab, terminarHab, anuncioTrasDelatar, tiradaPrimeraHab, tiradaSegundaHab,
+    zonaDeHab, cdMod, apurarConSp, apurables, costoApurar, transfusionMax, transfusionDar, transfusionRecibir};
 })();

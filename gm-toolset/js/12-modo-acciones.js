@@ -144,3 +144,10 @@ setInterval(() => {
 }, 1000);
 
 mesaIniciar(gmAlEntrar);
+
+// 🏷 Nombre repetido (dueño, 2026-11-30): al terminar de escribir el nombre de un creep (en su tarjeta o en el asistente), si ya hay otro token o
+// ficha con ese nombre en la partida, avisa (no bloquea). comun/nombre-repetido.js.
+if(typeof NombreRepetido !== 'undefined') NombreRepetido.vigilar([
+  ['[data-f="nombre"]', el => el.dataset.id || ''],
+  ['[data-ac-campo="nombre"]', () => { try{ const sc = creepAsist(); return (sc && sc.id) || ''; }catch(e){ return ''; } }],
+]);

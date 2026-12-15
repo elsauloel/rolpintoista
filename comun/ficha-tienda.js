@@ -43,9 +43,18 @@ const FichaTienda = (() => {
 
   /* ---------- Precios y búsqueda ---------- */
   // El vendedor puede tener un descuento o recargo para toda la tienda: se aplica al vuelo sobre el precio de catálogo.
+  /* 🪙 Anillo del regateo (dueño, 2026-12-08): en una tienda, `regateo`% menos al comprar y `regateo`% más al vender. Se lee de la ficha cada vez que
+     se arma la tienda (base, carrito, comprar, vender) y queda en `st.regateo`. */
+  function fijarRegateo(S, st){
+    let n = 0;
+    try{ if(S && typeof FichaCalculo !== 'undefined') n = Math.max(0, num(FichaCalculo.calcular(S).final.regateo)); }catch(e){}
+    st.regateo = n;
+    return n;
+  }
+  const regateoDe = st => st && st.tienda ? Math.max(0, num(st.regateo)) : 0;
   function precioDeCompra(st, item){
     const base = num(item.precioCompra);
-    const pct = st.tienda ? (Number(st.tienda.ajustePrecio) || 0) : 0;
+    const pct = st.tienda ? (Number(st.tienda.ajustePrecio) || 0) - regateoDe(st) : 0;
     if(!pct) return base;
     return Math.max(1, Math.round(base * (1 + pct / 100)));
   }
@@ -117,6 +126,7 @@ const FichaTienda = (() => {
   // Cambiar de pestaña: el filtro de «qué es» de una no sirve en la otra, se saca (la búsqueda y lo demás quedan).
   function elegirSeccion(st, k){ st.seccion = k; if(st.filtro) st.filtro.parte = ''; }
   function base(S, st){
+    fijarRegateo(S, st);
     if(st.tienda && !st.verCompleto){
       const todo = todoTienda(S, st), act = seccionActual(S, st);
       return act ? todo.filter(it => G().seccionDe(it) === act) : todo;
@@ -217,11 +227,12 @@ const FichaTienda = (() => {
     const extra = pct ? ` · ${pct < 0 ? '-' : '+'}${Math.abs(pct)}%` : '';
     const pv = Number(t.ajusteVenta) || 0;
     const sk = t.tamano === 'inicio' ? ' · 🎒 nada se agota: cada uno compra lo suyo' : conStockActivo(st) && t.stock ? ` · piezas únicas: lo que se compra se repone (quedan ${Math.max(0, t.stock.reserva - t.stock.reposiciones)} reposiciones)` : '';
-    return `Tienda · ${t.tamanoLabel || 'vendedor'}${extra}${pv ? ` · venta ${pv < 0 ? '-' : '+'}${Math.abs(pv)}%` : ''}${sk}`;
+    return `Tienda · ${t.tamanoLabel || 'vendedor'}${extra}${pv ? ` · venta ${pv < 0 ? '-' : '+'}${Math.abs(pv)}%` : ''}${regateoDe(st) ? ` · 🪙 regateo: -${regateoDe(st)}% al comprar, +${regateoDe(st)}% al vender` : ''}${sk}`;
   }
 
   /* ---------- Carrito y compra ---------- */
   function carrito(S, st){
+    fijarRegateo(S, st);
     if(!st.carrito.length && cerrada(st)) return {html: `<div class="carrito-vacio">🔒 La tienda está cerrada: podés mirar, pero no comprar.</div>`, total: 0, puede: false, falta: 0};   // (dueño, 2026-11-01)
     if(!st.carrito.length) return {html: `<div class="carrito-vacio">Carrito vacío — usá "+ Carrito" en los ítems que quieras comprar.</div>`, total: 0, puede: false, falta: 0};
     let total = 0;
@@ -283,19 +294,10 @@ const FichaTienda = (() => {
       restante -= enEsteStack;
     }
   }
-  // 🏹 Todo arco viene con un carcaj de 10 lugares (dueño, 2026-10-09): si el personaje no tiene ninguno, se suma el Carcaj de cuero del catálogo.
-  // Una ballesta también (2026-10-10): los virotes van en el mismo carcaj.
-  const CARCAJ_DEL_ARCO = 'carcaj-de-cuero';
-  function carcajConElArco(S, item){
-    if(!(typeof Combatiente !== 'undefined' && Combatiente.municionDe && Combatiente.municionDe(item))) return;   // un arco o una ballesta (2026-10-10)
-    if((S.inventario || []).some(x => x.tipoItem === 'carcaj')) return;
-    const cat = (S.catalogo || []).find(x => x.id === CARCAJ_DEL_ARCO) || (typeof CATALOGO_BASE !== 'undefined' ? CATALOGO_BASE.find(x => x.id === CARCAJ_DEL_ARCO) : null);
-    if(!cat) return;
-    S.inventario.push({...structuredClone(cat), catId: cat.id, id: uid(), equipado: false, unidades: 1, ranuras: cat.ranuras ?? 1, flechas: []});
-  }
+  // 🏹 El Carcaj de cuero ya NO se regala con cada arco o ballesta (dueño, 2026-11-20, P250: «NO»): todo arco o ballesta trae su carcaj incluido
+  // de 5 lugares (comun/ficha-equipo.js); el de cuero (10) se compra aparte. Quien ya tenía uno regalado lo conserva.
   function crearItems(S, item, cantidad){
     if(item.consumible){ agregarConsumible(S, item, cantidad); return; }
-    carcajConElArco(S, item);
     for(let i=0; i<cantidad; i++){
       const nuevo = structuredClone(item);
       nuevo.catId = item.id;   // de qué ítem del catálogo salió (↻ Actualizar desde el catálogo, 2026-10-07)
@@ -318,6 +320,7 @@ const FichaTienda = (() => {
     ui.toast(`${item.nombre} ×${cantidad} agregado a la mochila (gratis)`);
   }
   async function comprar(S, st, ui){
+    fijarRegateo(S, st);
     if(cerrada(st)){ ui.toast(CERRADA_MSG); return; }
     if(!st.carrito.length) return;
     let total = 0;
@@ -421,9 +424,10 @@ const FichaTienda = (() => {
   /* ---------- Vender (solo en una tienda) ----------
      Lo equipado no se vende. Cada tienda compra de todo: ítems de la mochila y del cinturón, y despojos (1 DDE cada uno). El "ajuste al
      vender" de la tienda sube o baja lo que se cobra, también en los despojos. */
-  const ajusteVenta = st => st.tienda ? (Number(st.tienda.ajusteVenta) || 0) : 0;
+  const ajusteVenta = st => st.tienda ? (Number(st.tienda.ajusteVenta) || 0) + regateoDe(st) : 0;
   const precioVentaTienda = (st, base) => Math.max(0, Math.round(num(base) * (1 + ajusteVenta(st) / 100) * 100) / 100);
   function vendibles(S, st){
+    fijarRegateo(S, st);
     const out = [];
     ['inventario', 'cinturon'].forEach(key => (S[key] || []).forEach(it => {
       if(it.equipado || it.reservado || it.enMesa) return;   // lo ofrecido a otro (🤝) no se vende
@@ -439,9 +443,9 @@ const FichaTienda = (() => {
     return Math.round(t * 100) / 100;
   }
   function venderHtml(S, st){
-    const lista = vendibles(S, st);
+    const lista = vendibles(S, st);   // (fija también el regateo)
     const desp = Math.max(0, Math.floor(num(S.loot && S.loot.normal)));
-    const ajuste = ajusteVenta(st);
+    const ajuste = ajusteVenta(st), reg = regateoDe(st);
     const fila = (clave, nombre, max, unit, extra) => `<div class="vender-fila" style="display:grid;grid-template-columns:24px 1fr auto 74px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line-soft)">
       <input type="checkbox" data-vender-chk="${esc(clave)}"${st.venderSel[clave] ? ' checked' : ''}>
       <span>${esc(nombre)}${extra || ''}</span>
@@ -449,7 +453,7 @@ const FichaTienda = (() => {
       ${max > 1 ? `<input type="number" min="1" max="${max}" data-vender-cant="${esc(clave)}" value="${st.venderSel[clave] || max}" style="width:70px">` : `<span class="hint">×1</span>`}
     </div>`;
     return `
-    <p class="hint" style="margin:0 0 8px">${ajuste ? `Esta tienda paga con un ajuste de ${ajuste > 0 ? '+' : ''}${ajuste}%. ` : ''}Lo que tenés equipado no se puede vender: sacalo antes.</p>
+    <p class="hint" style="margin:0 0 8px">${ajuste ? `Esta tienda paga con un ajuste de ${ajuste > 0 ? '+' : ''}${ajuste}%${reg ? ` (con tu 🪙 Anillo del regateo, +${reg}%)` : ''}. ` : ''}Lo que tenés equipado no se puede vender: sacalo antes.</p>
     ${desp > 0 ? fila('despojos', 'Despojos', desp, precioVentaTienda(st, 1)) : ''}
     ${lista.map(v => fila(v.clave, v.it.nombre || '(sin nombre)', v.unidades, v.unit, v.unidades > 1 ? ` <span class="hint">(tenés ${fmt(v.unidades)})</span>` : '')).join('')}
     ${!lista.length && !desp ? '<div class="hint">No tenés nada para vender.</div>' : ''}`;
@@ -528,7 +532,7 @@ const FichaTienda = (() => {
       const q = Math.min(n, Math.max(0, C().durMax(it) - C().durActual(it)));
       if(q <= 0) return;
       if(C().itemRoto(it)) it.reparoRoto = true;
-      it.dur = C().durActual(it) + q;
+      it.dur = C().durActual(it) + q; it.durV = Combatiente.DUR_VERSION;
       if(it.dur >= C().durMax(it)) delete it.reparoRoto;
       it.armRota = Math.max(0, C().armRotaDe(it) - q);
     });
@@ -557,6 +561,6 @@ const FichaTienda = (() => {
   return {cerrada, CERRADA_MSG, GRUPO_COMPRA_MAP, GRUPO_COMPRA_LABEL, GRUPO_COMPRA_ORDEN, grupoCompraDe, TIERS_ORDEN, TIERS_OCULTOS, STACK_MAX, stackMaxDe, nueva,
     precioDeCompra, precioVenta, precioHtml, normalizarBusqueda, textoBusqueda, itemCatalogo, danoDe, libre, ctxFiltro, base, conStockYLegacyPrimero,
     visibles, rowHtml, catalogoHtml, badge, carrito, secciones, seccionActual, seccionesHtml, elegirSeccion, agregarAlCarrito, quitarDelCarrito, agregarConsumible,
-    crearItems, agregarGratis, comprar, aleatorio, ajusteVenta, precioVentaTienda, vendibles, totalVenta, venderHtml, venderCambio, vender,
+    fijarRegateo, crearItems, agregarGratis, comprar, aleatorio, ajusteVenta, precioVentaTienda, vendibles, totalVenta, venderHtml, venderCambio, vender,
     precioReparacion, costoReparar: costoDe, RECARGO_ROTO, aReparar, repararHtml, reparar, desdeDoc, conStock, leerStock, escucharStock, limitado};
 })();

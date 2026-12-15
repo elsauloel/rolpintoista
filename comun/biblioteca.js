@@ -5,7 +5,7 @@
 
    Firestore (fuera de las campañas):
    - biblioteca_<tipo>/{id}  → la oficial. La lee cualquier cuenta
-     confirmada; solo el dueño del proyecto (BIBLIOTECA_DUENO_EMAIL)
+     confirmada; solo el dueño del proyecto (el director: comun/director.js)
      escribe.
    - propuestas_<tipo>/{id}  → el camino VIEJO (hasta 2026-09-29): lo que
      mandaba un no-dueño quedaba ahí hasta que el dueño lo aprobaba. Se sigue
@@ -34,7 +34,7 @@
    Reglas: firebase/firestore.rules. Ver docs/workflow-firebase.md.
    ========================================================= */
 
-const BIBLIOTECA_DUENO_EMAIL = 'rolpintoista@gmail.com';
+// 👑 El dueño del proyecto (el director): comun/director.js (2026-12-03: ya no por su email escrito acá).
 
 const Biblioteca = (() => {
   const esc = s => String(s ?? '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
@@ -43,16 +43,22 @@ const Biblioteca = (() => {
   // Etiquetas sugeridas al guardar (cada uno puede escribir las suyas).
   const SUGERENCIAS = {
     trampas: ['foso', 'veneno', 'explosiva', 'alarma', 'mágica', 'mecánica', 'atrapa', 'fuego amigo'],
-    pasivas: ['stat', 'regeneración', 'resistencia', 'defensiva', 'ofensiva', 'utilidad', 'visión', 'situacional'],
+    pasivas: [],   // (2026-11-24: las pasivas se etiquetan con las familias de comun/pasivas.js, FiltroPasivas; ya no con estas sueltas)
     habs_creep: ['daño', 'defensa', 'buff', 'debuff', 'curación', 'control', 'movilidad', 'área', 'rápida', 'lenta', 'sigilo', 'trampas'],
     creeps: ['bandidos', 'bosque', 'cavernas', 'infierno', 'pantano', 'montaña', 'desierto', 'ciudad', 'mar',
       'bestia', 'no-muerto', 'demonio', 'humanoide', 'elemental', 'jefe',
       'melee', 'rango', 'mágico', 'tanque', 'apoyo', 'asalto', 'debuffer'],
   };
 
+  // 🧝 Humanos+ (P450, 2026-12-04): la etiqueta `humano` se muestra «Humanos+», con su explicación al pasar el mouse (comun/creep-calculo.js).
+  const K = () => typeof CreepCalculo !== 'undefined' && CreepCalculo.tipoNombre ? CreepCalculo : null;
+  const rotuloTag = t => (K() ? K().tipoNombre(t) : t);
+  const tipTag = t => { const a = K() ? K().tipoAyuda(t) : ''; return a ? ` title="${esc(a)}"` : ''; };
+
   const estado = {};   // tipo -> {oficial, propuestas, vista, filtros:Set, texto, opts}
 
-  const esDueno = () => !!(fbUsuario && fbUsuario.email === BIBLIOTECA_DUENO_EMAIL && fbUsuario.emailVerified);
+  const esDueno = () => typeof Director !== 'undefined' && Director.soy();
+  const revisarDueno = () => typeof Director !== 'undefined' ? Director.revisar() : Promise.resolve(false);
   const hayMesa = () => !!(fbDb && fbUsuario);
 
   function limpiarEtiquetas(txt){
@@ -94,7 +100,9 @@ const Biblioteca = (() => {
   function entradasBase(opts){
     const armar = (b, archivado) => ({id: `base-${b.poolId}`, nombre: b.nombre, etiquetas: b.etiquetas || [],
       descripcion: b.detalle || '', nivel: b.nivel !== undefined ? b.nivel : b.jobCosto, autorUid: '', autorNombre: '', datos: b.datos || b, base: true,
-      auditado: true, version: 1, reemplaza: '', pool: b.pool || (opts.pools && sinAuditarDeFabrica(b) ? 'referencia' : 'campaña'), ...(archivado ? {archivado: true} : {})});
+      auditado: true, version: 1, reemplaza: '', pool: b.pool || (opts.pools && sinAuditarDeFabrica(b) ? 'referencia' : 'campaña'), ...(archivado ? {archivado: true} : {}),
+      // 🔁 Sus otros nombres (las habilidades del bestiario, 2026-12-10): la misma, con otro nombre; se buscan y se agregan desde la genérica.
+      ...(b.variantes && b.variantes.length ? {variantes: b.variantes.map(v => ({id: `base-${v.poolId}`, nombre: v.nombre, datos: v.datos || v}))} : {})});
     return [...(opts.base || []).map(b => armar(b, false)), ...(opts.baseArchivo || []).map(b => armar(b, true))];
   }
 
@@ -113,6 +121,7 @@ const Biblioteca = (() => {
   async function cargar(tipo, forzar){
     const st = estado[tipo];
     if(!forzar && st.oficial) return;
+    await revisarDueno();   // 👑 (comun/director.js)
     const base = entradasBase(st.opts);
     if(!hayMesa()){ st.oficial = base; st.propuestas = []; return; }
     try{
@@ -137,6 +146,7 @@ const Biblioteca = (() => {
     const estilos = document.createElement('style');
     estilos.textContent = `
       .bib-chips{display:flex;flex-wrap:wrap;gap:6px}
+      .bib-tramo{margin:14px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line,#5b4a3a);font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--brass,#e0a458)}
       .bib-chip{border:1px solid var(--line,#5b4a3a);background:transparent;color:inherit;border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer}
       .bib-chip.on{background:var(--copper,#c98545);color:#180F08;border-color:var(--copper,#c98545)}
       .bib-lista{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto}
@@ -193,6 +203,20 @@ const Biblioteca = (() => {
           <button class="btn primary" id="bibg-ok">⬆ Subir</button>
         </footer>
       </div>
+    </div>
+    <div class="scrim" id="scrim-biblioteca-etiquetas">
+      <div class="modal" style="max-width:520px">
+        <header><h3 id="bibe-titulo">🏷 Etiquetas</h3><button class="iconbtn" id="bibe-x">Cerrar</button></header>
+        <div class="body" style="display:flex;flex-direction:column;gap:10px">
+          <div class="hint" id="bibe-aviso"></div>
+          <div class="bib-grupos" id="bibe-tags"></div>
+          <input id="bibe-etiquetas" placeholder="Las que elijas arriba aparecen acá; podés escribir otras, separadas por coma">
+        </div>
+        <footer>
+          <button class="btn ghost" id="bibe-cancel">Cancelar</button>
+          <button class="btn primary" id="bibe-ok">Guardar</button>
+        </footer>
+      </div>
     </div>`;
     document.body.append(...cont.children);
 
@@ -206,6 +230,12 @@ const Biblioteca = (() => {
       pintarLista();
     });
     q('bib-chips').addEventListener('click', e => {
+      const stF = estado[actual];
+      const fpClic = stF && stF.opts.filtro && stF.opts.filtro.clic(e.target, stF.fp);
+      if(fpClic){
+        if(fpClic === 'limpiar'){ stF.texto = ''; q('bib-buscar').value = ''; }   // P358: «✕ Limpiar filtros» deja todo como al abrir (también el buscador)
+        pintarChips(); pintarLista(); return;
+      }
       const g = e.target.closest('[data-bibgrupo]');
       if(g){
         const st = estado[actual];
@@ -234,33 +264,75 @@ const Biblioteca = (() => {
     });
     q('bib-lista').addEventListener('click', accionFila);
 
-    // Selector de etiquetas de "Guardar en la biblioteca": el campo de texto es la fuente de verdad, los chips lo escriben.
-    q('bibg-tags').addEventListener('click', e => {
-      const g = e.target.closest('[data-bibggrupo]');
-      if(g){ tagsGuardar.abierto = tagsGuardar.abierto === g.dataset.bibggrupo ? null : g.dataset.bibggrupo; pintarTagsGuardar(); return; }
-      const b = e.target.closest('[data-bibgtag]'); if(!b) return;
-      const sel = limpiarEtiquetas(q('bibg-etiquetas').value);
-      const t = b.dataset.bibgtag.toLowerCase().slice(0, 30);
-      q('bibg-etiquetas').value = (sel.includes(t) ? sel.filter(x => x !== t) : [...sel, t]).join(', ');
-      pintarTagsGuardar();
-    });
-    q('bibg-etiquetas').addEventListener('input', pintarTagsGuardar);
-    q('scrim-biblioteca-guardar').addEventListener('mousedown', e => {
-      if(tagsGuardar.abierto && !e.target.closest('.bib-grupo')){ tagsGuardar.abierto = null; pintarTagsGuardar(); }
+    // Selector de etiquetas de "Guardar en la biblioteca" y de «✎ Etiquetas» (P316, 2026-11-27: los mismos botoncitos):
+    // el campo de texto es la fuente de verdad, los chips lo escriben.
+    [[tagsGuardar, 'scrim-biblioteca-guardar'], [tagsEditar, 'scrim-biblioteca-etiquetas']].forEach(([T, scrim]) => {
+      q(T.cont).addEventListener('click', e => {
+        const g = e.target.closest('[data-bibggrupo]');
+        if(g){ T.abierto = T.abierto === g.dataset.bibggrupo ? null : g.dataset.bibggrupo; pintarTags(T); return; }
+        const b = e.target.closest('[data-bibgtag]'); if(!b) return;
+        const sel = limpiarEtiquetas(q(T.input).value);
+        const t = b.dataset.bibgtag.toLowerCase().slice(0, 30);
+        q(T.input).value = (sel.includes(t) ? sel.filter(x => x !== t) : [...sel, t]).join(', ');
+        pintarTags(T);
+      });
+      q(T.input).addEventListener('input', () => pintarTags(T));
+      q(scrim).addEventListener('mousedown', e => {
+        if(T.abierto && !e.target.closest('.bib-grupo')){ T.abierto = null; pintarTags(T); }
+      });
     });
   }
 
-  const tagsGuardar = {grupos: [], abierto: null};
-  function pintarTagsGuardar(){
-    const sel = new Set(limpiarEtiquetas(document.getElementById('bibg-etiquetas').value));
-    const chip = t => `<button type="button" class="bib-chip${sel.has(t.toLowerCase()) ? ' on' : ''}" data-bibgtag="${esc(t)}">${esc(t)}</button>`;
-    document.getElementById('bibg-tags').innerHTML = tagsGuardar.grupos.map(g => {
+  const tagsGuardar = {cont: 'bibg-tags', input: 'bibg-etiquetas', grupos: [], abierto: null, enFila: false, rotulos: null};
+  const tagsEditar = {cont: 'bibe-tags', input: 'bibe-etiquetas', grupos: [], abierto: null, enFila: false, rotulos: null};
+  const pintarTagsGuardar = () => pintarTags(tagsGuardar);
+  function pintarTags(T){
+    const sel = new Set(limpiarEtiquetas(document.getElementById(T.input).value));
+    const chip = t => `<button type="button" class="bib-chip${sel.has(t.toLowerCase()) ? ' on' : ''}" data-bibgtag="${esc(t)}"${tipTag(t)}>${esc((T.rotulos && T.rotulos[t]) || rotuloTag(t))}</button>`;
+    // `enFila` (las pasivas, 2026-11-24): cada familia en su renglón, con los botoncitos a la vista (sin menú desplegable).
+    if(T.enFila){
+      document.getElementById(T.cont).innerHTML = `<div style="display:flex;flex-direction:column;gap:5px;width:100%">${T.grupos.filter(g => g.nombre !== 'Otros').map(g =>   // (las sueltas de antes no se ofrecen; se pueden escribir igual)
+        `<div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center"><span style="font-size:12px;font-weight:700;min-width:84px;opacity:.85">${esc(g.nombre)}</span>${g.tags.map(chip).join('')}</div>`).join('')}</div>`;
+      return;
+    }
+    document.getElementById(T.cont).innerHTML = T.grupos.map(g => {
       const n = g.tags.filter(t => sel.has(t.toLowerCase())).length;
-      return `<div class="bib-grupo${tagsGuardar.abierto === g.nombre ? ' abierto' : ''}">
+      return `<div class="bib-grupo${T.abierto === g.nombre ? ' abierto' : ''}">
         <button type="button" class="btn${n ? ' primary' : ''}" data-bibggrupo="${esc(g.nombre)}">${esc(g.nombre)}${n ? ` <span class="n">${n}</span>` : ''} ▾</button>
         <div class="bib-pop"><div class="bib-chips">${g.tags.map(chip).join('')}</div></div></div>`;
     }).join('');
   }
+  // «✎ Etiquetas» del dueño (P316, 2026-11-27): los mismos botoncitos que «⬆ Subir» (las pasivas: cada familia en su renglón, con su rótulo;
+  // lo demás: los menús por grupo), arrancando con las que ya tiene. Devuelve la lista nueva, o null si se cancela.
+  function editarEtiquetas(st, ent){
+    asegurarVentana();
+    const q = id => document.getElementById(id);
+    const F = st.opts && st.opts.filtro;
+    const conocidas = new Set(SUGERENCIAS[actual] || []);
+    [...(st.oficial || []), ...(st.propuestas || [])].forEach(e => (e.etiquetas || []).forEach(t => conocidas.add(t)));
+    if(F && F.grupos){
+      tagsEditar.grupos = F.grupos(); tagsEditar.enFila = true; tagsEditar.rotulos = F.rotulos || null;
+    }else{
+      (st.opts && st.opts.grupos || []).forEach(g => g.tags.forEach(t => conocidas.add(t)));
+      tagsEditar.grupos = armarGruposTags(st.opts && st.opts.grupos, conocidas); tagsEditar.enFila = false; tagsEditar.rotulos = null;
+    }
+    tagsEditar.abierto = null;
+    q('bibe-titulo').textContent = `🏷 Etiquetas · ${ent.nombre}`;
+    q('bibe-aviso').textContent = tagsEditar.enFila
+      ? 'Marcá las que correspondan en cada familia (una familia sin ninguna cuenta como «cualquiera»). Podés escribir otras abajo, separadas por coma.'
+      : 'Elegí las etiquetas en los menús, o escribilas abajo separadas por coma.';
+    q('bibe-etiquetas').value = (ent.etiquetas || []).join(', ');
+    pintarTags(tagsEditar);
+    // Encima de la Biblioteca (que puede estar arriba de otra ventana, `opts.z`); comun/capas.js la sube más si hiciera falta.
+    q('scrim-biblioteca-etiquetas').style.zIndex = String((parseInt(getComputedStyle(q('scrim-biblioteca')).zIndex, 10) || 50) + 1);
+    q('scrim-biblioteca-etiquetas').classList.add('open');
+    return new Promise(res => {
+      const fin = v => { q('scrim-biblioteca-etiquetas').classList.remove('open'); q('bibe-ok').onclick = q('bibe-x').onclick = q('bibe-cancel').onclick = null; res(v); };
+      q('bibe-x').onclick = q('bibe-cancel').onclick = () => fin(null);
+      q('bibe-ok').onclick = () => fin(limpiarEtiquetas(q('bibe-etiquetas').value));
+    });
+  }
+
   // Todas las etiquetas disponibles: las de los grupos definidos + las que ya usan las entradas de la biblioteca + las sugeridas del tipo.
   function armarGruposTags(defGrupos, tags){
     const usadas = new Set();
@@ -277,13 +349,14 @@ const Biblioteca = (() => {
 
   // ⭐🗺 Los dos pools de los creeps (dueño, 2026-11-02): el **esencial** (los genéricos humanoides, docs/creeps-humanoides.md) y el **de campaña**
   // (lo demás: goblins, mineros, el culto, los escenarios viejos y lo que sube el grupo). `opts.pools`: la ventana los separa en dos pestañas.
-  const POOLS = [{id: 'esencial', txt: '⭐ Pool esencial', tit: 'Los genéricos humanoides, por rol y nivel: para armar una pelea rápido y cambiarles el nombre'},
+  const POOLS = [{id: 'esencial', txt: '⭐ Pool esencial', tit: 'Los genéricos Humanos+, por rol y nivel: para armar una pelea rápido y cambiarles el nombre'},
     {id: 'campaña', txt: '🗺 Pool de campaña', tit: 'Los que van saliendo al jugar (goblins, mineros, el culto…) y lo que sube el grupo'},
     {id: 'referencia', txt: '🗄 Referencia (sin auditar)', tit: 'Los creeps viejos de fábrica, sin auditar: para tomar ideas; no forman parte del pool'}];
   const enPool = (st, l) => st.opts && st.opts.pools ? l.filter(e => (e.pool || 'campaña') === (st.pool || 'esencial')) : l;
   function listaVista(st){ return enPool(st, listaVistaTodo(st)); }
   function listaVistaTodo(st){
-    if(st.vista === 'propuestas') return st.propuestas;
+    if(st.vista === 'propuestas') return st.propuestas || [];
+    if(!st.oficial) return [];   // todavía cargando (se escribió en el buscador antes de que llegue)
     if(st.vista === 'archivo') return st.oficial.filter(e => e.archivado);
     if(st.vista === 'sinauditar') return st.oficial.filter(e => !e.auditado && !e.archivado);
     return st.oficial.filter(e => !e.archivado);
@@ -291,6 +364,7 @@ const Biblioteca = (() => {
 
   function pintar(){
     const st = estado[actual];
+    if(!st.oficial) return;   // todavía cargando
     const q = id => document.getElementById(id);
     const sinAud = st.oficial.filter(e => !e.auditado && !e.archivado).length, nArch = st.oficial.filter(e => e.archivado).length;
     // Pestañas: todo / lo que falta auditar (la ven todos) / lo archivado / las propuestas del camino viejo (solo el dueño, si quedan).
@@ -311,10 +385,18 @@ const Biblioteca = (() => {
 
   function pintarChips(){
     const st = estado[actual];
+    if(st.opts.filtro){   // 🏷 un filtro a medida (las pasivas: filas por familia, comun/pasivas.js); el conteo va en su pie
+      const cont = document.getElementById('bib-chips');
+      cont.className = '';
+      const f = filtrada(st), orden = ordena(st);
+      const n = orden ? f.filter(e => st.opts.filtro.nivel(e, st.fp) < 2).length : f.length;
+      cont.innerHTML = st.opts.filtro.html(st.fp, {n, total: orden ? f.length : listaVista(st).length, hayTexto: !!st.texto, orden});
+      return;
+    }
     const cuenta = {};
     listaVista(st).forEach(e => e.etiquetas.forEach(t => { cuenta[t] = (cuenta[t] || 0) + 1; }));
     const tags = Object.keys(cuenta).sort((a, b) => a.localeCompare(b, 'es'));
-    const chip = t => `<button class="bib-chip${st.filtros.has(t) ? ' on' : ''}" data-bibtag="${esc(t)}">${esc(t)} · ${cuenta[t]}</button>`;
+    const chip = t => `<button class="bib-chip${st.filtros.has(t) ? ' on' : ''}" data-bibtag="${esc(t)}"${tipTag(t)}>${esc(rotuloTag(t))} · ${cuenta[t]}</button>`;
     const cont = document.getElementById('bib-chips');
     if(!st.opts.grupos){ cont.className = 'bib-chips'; cont.innerHTML = tags.map(chip).join(''); return; }
     // Filtros agrupados por criterio, cada grupo en un menú desplegable.
@@ -326,7 +408,7 @@ const Biblioteca = (() => {
         <button class="btn${sel ? ' primary' : ''}" data-bibgrupo="${esc(g.nombre)}">${esc(g.nombre)}${sel ? ` <span class="n">${sel}</span>` : ''} ▾</button>
         <div class="bib-pop"><div class="bib-chips">${g.tags.map(chip).join('')}</div></div></div>`;
     }).join('') + (st.filtros.size ? `<div class="bib-activos"><span class="hint">Filtrando:</span>${[...st.filtros].map(t =>
-      `<button class="bib-chip on" data-bibtag="${esc(t)}">${esc(t)} ✕</button>`).join('')}<button class="btn ghost" data-bibgrupo="__limpiar">Limpiar filtros</button></div>` : '');
+      `<button class="bib-chip on" data-bibtag="${esc(t)}">${esc(rotuloTag(t))} ✕</button>`).join('')}<button class="btn ghost" data-bibgrupo="__limpiar">Limpiar filtros</button></div>` : '');
   }
   // opts.grupos = [{nombre, tags:[...]}]; lo que no está en ningún grupo va a "Otros".
   function agruparEtiquetas(st, tags){
@@ -342,6 +424,7 @@ const Biblioteca = (() => {
   }
   // Con grupos: dentro de un grupo alcanza con una de las etiquetas elegidas (o); entre grupos deben cumplirse todos (y).
   function pasaFiltros(st, e){
+    if(st.opts.filtro) return st.opts.filtro.pasa(e, st.fp);
     if(!st.opts.grupos) return [...st.filtros].every(t => e.etiquetas.includes(t));
     const porGrupo = {};
     agruparEtiquetas(st, [...new Set(listaVista(st).flatMap(x => x.etiquetas))]).forEach(g => g.tags.forEach(t => { porGrupo[t] = g.nombre; }));
@@ -354,24 +437,51 @@ const Biblioteca = (() => {
   function cuerpoDe(st, e){
     const conCorto = typeof ItemCorto !== 'undefined';
     const cuerpo = st.opts.cuerpo || (actual === 'trampas' && conCorto && e.datos ? (x => ItemCorto.trampaHtml(x.datos)) : null);
-    if(!cuerpo) return e.descripcion ? `<div class="desc">${esc(e.descripcion)}</div>` : '';
+    // 📋 Una habilidad o una pasiva: la descripción y el cuadro único de detalle, plegado (P361): sus reglas escritas (`reglas`; una habilidad de
+    // creep de fábrica las trae en su receta, `sp`) y lo técnico (las notas ⚙ / ✋ que hayan quedado en la descripción, el borrador de clases).
+    const hab = e.datos ? (e.datos.habilidad || e.datos) : null;
+    const reglasDe = hab ? (hab.reglas || (hab.sp && hab.sp.reglas) || '') : '';
+    const esHab = conCorto && ItemCorto.detalleHtml && ['skills', 'habs_creep', 'pasivas'].includes(actual);
+    const fuente = {detalle: e.descripcion || '', reglas: reglasDe, ...(hab && hab.original ? {original: hab.original} : {})};
+    const reg = esHab ? ItemCorto.detalleHtml(fuente, {plegable: true}) : conCorto && ItemCorto.reglasHtml && reglasDe ? ItemCorto.reglasHtml({reglas: reglasDe}, {plegable: true}) : '';
+    const desc = esHab ? ItemCorto.descripcion(fuente) : e.descripcion;
+    if(!cuerpo) return (desc ? `<div class="desc">${esc(desc)}</div>` : '') + reg;
     const tec = st.opts.tecnico ? st.opts.tecnico(e) : conCorto ? ItemCorto.tecnicoHtml(e.descripcion || '') : '';
-    return `<div class="desc">${cuerpo(e)}</div>${tec ? `<details class="bib-tec"><summary>Ver detalles técnicos</summary>${tec}</details>` : ''}`;
+    return `<div class="desc">${cuerpo(e)}</div>${reg}${tec ? `<details class="bib-tec"><summary>Ver detalles técnicos</summary>${tec}</details>` : ''}`;
+  }
+  // Lo que queda a la vista con los filtros y el buscador.
+  // 🔎 Lo que encuentra el buscador: el nombre, la descripción y, si suma algo, el nombre corto y el largo de lo que suma («PdG», «Probabilidad de
+  // golpe»; dueño, 2026-11-30: «escriba PDG o probabilidad de golpe y te aparezcan todas las pasivas que modifiquen ese valor»).
+  const sinTildes = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  function buscable(e){
+    const d = e.datos || {}, stats = typeof FiltroPasivas !== 'undefined' && FiltroPasivas.statsTexto ? FiltroPasivas.statsTexto(d) : '';
+    return sinTildes([e.nombre, e.descripcion, d.reglas, stats, ...(e.variantes || []).map(v => v.nombre)].join(' '));
+  }
+  const ordena = st => !!(st.opts.filtro && st.opts.filtro.nivel);
+  function filtrada(st){
+    return listaVista(st).filter(e => (ordena(st) || pasaFiltros(st, e)) && (!st.texto || buscable(e).includes(st.texto)));
   }
   function pintarLista(){
     const st = estado[actual];
     const propuestas = st.vista === 'propuestas';
-    const f = listaVista(st).filter(e =>
-      pasaFiltros(st, e)
-      && (!st.texto || (e.nombre + ' ' + e.descripcion).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(st.texto)));
-    document.getElementById('bib-cuenta').textContent = `${f.length} de ${listaVista(st).length}`;
-    document.getElementById('bib-lista').innerHTML = f.length ? f.map(e => `
+    let f = filtrada(st);
+    // 🔽 Con un filtro que ordena (las pasivas): primero lo que coincide, después lo de 🌐 Cualquiera y abajo el resto, con un rótulo en cada tramo.
+    const niv = ordena(st) ? new Map(f.map(e => [e, st.opts.filtro.nivel(e, st.fp)])) : null;
+    if(niv) f = [...f].sort((a, b) => niv.get(a) - niv.get(b));
+    const TRAMO = ['🎯 Lo que marcaste', '🌐 Le sirven a cualquiera', 'Todas las demás'];
+    const conTramos = niv && st.fp && st.fp.filtros && st.fp.filtros.size;
+    const tramoN = k => f.filter(e => niv.get(e) === k).length;
+    document.getElementById('bib-cuenta').textContent = st.opts.filtro ? '' : `${f.length} de ${listaVista(st).length}`;
+    if(st.opts.filtro) pintarChips();   // (el «Mostrando N de M» cambia con el buscador)
+    document.getElementById('bib-lista').innerHTML = f.length ? f.map((e, i) => `${conTramos && (i === 0 || niv.get(f[i - 1]) !== niv.get(e)) ? `<div class="bib-tramo">${TRAMO[niv.get(e)]} · ${tramoN(niv.get(e))}</div>` : ''}
       <div class="bib-fila">
         <div class="info">
           <div class="tit">${esc(e.nombre)}${st.opts.subtitulo ? esc(st.opts.subtitulo(e)) : (e.nivel !== undefined && e.nivel !== null ? ` · Lv ${esc(e.nivel)}` : '')}
             ${!propuestas && !e.auditado ? '<span class="bib-sinaud" title="Lo subió alguien del grupo y todavía no lo revisó el dueño. Se puede usar igual.">🔶 sin auditar</span>' : ''}
             ${e.version > 1 ? `<span class="bib-ver" title="Veces que se corrigió">v${esc(e.version)}</span>` : ''}</div>
-          <div class="tags">${e.etiquetas.map(esc).join(' · ') || 'sin etiquetas'}${(propuestas || !e.base) && e.autorNombre ? ` · de ${esc(e.autorNombre)}` : ''}${e.editorNombre ? ` · corregido por ${esc(e.editorNombre)}` : ''}</div>
+          <div class="tags">${st.opts.filtro && st.opts.filtro.rotular ? esc(st.opts.filtro.rotular(e)) : (e.etiquetas.map(t => esc(rotuloTag(t))).join(' · ') || 'sin etiquetas')}${(propuestas || !e.base) && e.autorNombre ? ` · de ${esc(e.autorNombre)}` : ''}${e.editorNombre ? ` · corregido por ${esc(e.editorNombre)}` : ''}</div>
+          ${e.variantes && e.variantes.length ? `<div class="tags bib-variantes" title="La misma habilidad, con otro nombre">🔁 También como: ${e.variantes.map((v, k) =>
+            `<button type="button" class="bib-chip" data-bibacc="agregar" data-id="${esc(e.id)}" data-var="${k}" title="Agregarla con este nombre">${esc(v.nombre)}</button>`).join(' ')}</div>` : ''}
           ${cuerpoDe(st, e)}
         </div>
         <div class="acc">
@@ -400,7 +510,8 @@ const Biblioteca = (() => {
         st.opts.alVer(structuredClone(ent.datos), ent);
       }else if(acc === 'agregar'){
         // meta: de dónde salió la copia, para el aviso de "hay una versión nueva" (la herramienta la guarda en bibOrigen).
-        st.opts.alElegir(structuredClone(ent.datos), {tipo: tipoAct, id: ent.id, version: ent.version || 1, reemplaza: ent.reemplaza || ''});
+        const vr = b.dataset.var !== undefined && ent.variantes ? ent.variantes[Number(b.dataset.var)] : null;   // 🔁 con otro de sus nombres
+        st.opts.alElegir(structuredClone(vr ? vr.datos : ent.datos), {tipo: tipoAct, id: vr ? vr.id : ent.id, version: ent.version || 1, reemplaza: ent.reemplaza || ''});
         document.getElementById('scrim-biblioteca').classList.remove('open');
       }else if(acc === 'rechazar'){
         if(!(await Confirmar.preguntar(`¿Rechazar la propuesta "${ent.nombre}"? Se borra.`, {titulo: 'Rechazar propuesta', si: 'Rechazar', peligro: true}))) return;
@@ -418,9 +529,9 @@ const Biblioteca = (() => {
         aviso(`"${ent.nombre}" quedó auditado`);
         pintar();
       }else if(acc === 'etiquetas'){
-        const txt = await Confirmar.texto('Etiquetas (separadas por coma):', {titulo: 'Etiquetas', icono: '🏷', valor: ent.etiquetas.join(', '), si: 'Guardar', max: 300});
-        if(txt === null) return;
-        ent.etiquetas = limpiarEtiquetas(txt);
+        const nuevas = await editarEtiquetas(st, ent);
+        if(nuevas === null) return;
+        ent.etiquetas = nuevas;
         await fbDb.collection(coleccion).doc(ent.id).update({etiquetas: ent.etiquetas});
         pintar();
       }else if(acc === 'aprobar'){
@@ -455,9 +566,12 @@ const Biblioteca = (() => {
     estado[tipo] = estado[tipo] || {oficial: null, propuestas: [], vista: 'oficial', filtros: new Set(), texto: ''};
     const st = estado[tipo];
     st.opts = opts; st.vista = 'oficial'; st.filtros.clear(); st.texto = ''; st.grupoAbierto = null; if(opts.pools && !st.pool) st.pool = 'esencial';
+    // `opts.filtro` (2026-11-24, las pasivas): un filtro a medida {inicial(), html(fp, {n, total}), pasa(e, fp), clic(el, fp), rotular?(e)}.
+    st.fp = opts.filtro ? opts.filtro.inicial() : null;
     const q = id => document.getElementById(id);
     q('bib-titulo').textContent = `📚 ${opts.titulo || 'Biblioteca'}`;
     q('bib-buscar').value = '';
+    q('bib-buscar').placeholder = opts.filtro ? 'Buscar por nombre, descripción o lo que suma (PdG, Evasión, SP…)' : 'Buscar por nombre o descripción…';
     const cero = q('bib-cero');
     // (2026-10-30, dueño: «borrá el botón crear de cero» del Creep nuevo: con solo `alAsistente`, queda «Crear paso a paso» solo)
     if(opts.alCrearDeCero || opts.alAsistente){
@@ -496,6 +610,8 @@ const Biblioteca = (() => {
    */
   function guardar(opts){
     if(!hayMesa()){ aviso('Entrá primero a una partida para usar la biblioteca.'); return; }
+    // 🚫 Un consumible propio a mano es de la partida: no va al catálogo (P317). La última puerta, por si algún camino lo intenta igual.
+    if(opts.tipo === 'items'){ const d = opts.datosPara ? opts.datosPara('nuevo') : opts.datos; if(d && d.consumoAMano){ aviso('Los consumibles a mano son de la partida: no van al catálogo'); return; } }
     asegurarVentana();
     const tipo = opts.tipo;
     const q = id => document.getElementById(id);
@@ -522,7 +638,7 @@ const Biblioteca = (() => {
       + (dueno ? ' Como sos el dueño, entra ya auditado.' : ' Queda marcado 🔶 sin auditar hasta que lo revise el dueño.');
     q('bibg-aviso').textContent = avisoTxt();
     q('bibg-nombre').value = opts.nombre || '';
-    q('bibg-etiquetas').value = '';
+    q('bibg-etiquetas').value = (opts.etiquetas || []).join(', ');   // `opts.etiquetas`: las que vienen marcadas (las pasivas: sugeridas)
     q('bibg-desc').value = '';
     q('bibg-cual').onclick = e => {
       const b = e.target.closest('[data-bibgcual]'); if(!b) return;
@@ -543,7 +659,7 @@ const Biblioteca = (() => {
     const conocidas = new Set(SUGERENCIAS[tipo] || []);
     (defGrupos || []).forEach(g => g.tags.forEach(t => conocidas.add(t)));
     tagsGuardar.grupos = armarGruposTags(defGrupos, conocidas);
-    tagsGuardar.abierto = null;
+    tagsGuardar.abierto = null; tagsGuardar.enFila = !!opts.gruposEnFila; tagsGuardar.rotulos = opts.rotulos || null;
     pintarTagsGuardar();
     cargar(tipo, false).then(() => {
       [...(st.oficial || []), ...(st.propuestas || [])].forEach(e => e.etiquetas.forEach(t => conocidas.add(t)));
@@ -713,7 +829,7 @@ const Biblioteca = (() => {
     });
   }
   // Las propuestas del camino viejo (propuestas_<tipo>), que solo ve el dueño.
-  async function propuestasViejas(tipo){ return esDueno() ? leer(`propuestas_${tipo}`).catch(() => []) : []; }
+  async function propuestasViejas(tipo){ await revisarDueno(); return esDueno() ? leer(`propuestas_${tipo}`).catch(() => []) : []; }
   async function aprobarPropuesta(tipo, ent){
     const batch = fbDb.batch();
     batch.set(fbDb.collection(`biblioteca_${tipo}`).doc(ent.id), {

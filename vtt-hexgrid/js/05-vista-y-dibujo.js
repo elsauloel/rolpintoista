@@ -69,12 +69,25 @@ function ajustarTamano(){
 /* ---------- Dibujo ---------- */
 
 let dibujoPedido = false;
+// ⚡ Animación decorativa a ~30 cuadros por segundo (2026-11-06: el Escudo elemental): lo que solo adorna llama a `pedirAnimacionLenta()` en vez
+// de devolver true; si nada más se está animando, el próximo cuadro se pide a los 33 ms (en vez del siguiente cuadro de la pantalla, ~16 ms).
+let animarLento = false, animarLentoTimer = 0;
+// 🐢 Menos animaciones (☰, comun/menu-sitio.js; 2026-12-04): lo que se mueve solo se redibuja ~8 veces por segundo en vez de 60 (alivia una compu
+// lenta); lo que pide el GM o el jugador (mover la vista, arrastrar, un clic) se dibuja enseguida como siempre.
+let animarMenosTimer = 0;
+const MENOS_ANIM_MS = 120;
+const mapaMenosAnim = () => typeof menosAnimaciones === 'function' && menosAnimaciones();
+function pedirAnimacionLenta(){ animarLento = true; }
 function pedirDibujo(){
   if(dibujoPedido) return;
   dibujoPedido = true;
   requestAnimationFrame(() => {
     dibujoPedido = false;
-    if(dibujar()) pedirDibujo();
+    animarLento = false;
+    const sigue = dibujar();
+    if(sigue && !mapaMenosAnim()) pedirDibujo();
+    else if((sigue || animarLento) && mapaMenosAnim()){ if(!animarMenosTimer) animarMenosTimer = setTimeout(() => { animarMenosTimer = 0; pedirDibujo(); }, MENOS_ANIM_MS); }
+    else if(animarLento && !animarLentoTimer) animarLentoTimer = setTimeout(() => { animarLentoTimer = 0; pedirDibujo(); }, 33);
   });
 }
 
@@ -174,13 +187,188 @@ function polillaRevolotea(est){
   return !!(est && est.estados.some(e => e && e.activo !== false && /^Polilla revoloteando/i.test(String(e.nombre || ''))));
 }
 const semillaDe = id => [...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % 13;
-function dibujarPolillita(x, y, rad, z, semilla){
-  const s = performance.now() / 1000 + semilla;
-  const pos = k => {
-    const u = s - k, a = u * 1.7, r = rad * (1.08 + 0.16 * Math.sin(u * 2.3));
-    return [x + Math.cos(a) * r, y + Math.sin(a) * r * 0.85 + Math.sin(u * 5.1) * rad * 0.06];
-  };
+// 🐞 La Vaquita de San Antonio (2026-11-10): el mismo revoloteo que la Polilla, en rojo con pintitas (el consumible o la del anillo). Cuando espanta un
+// estado (o se la sacan) el estado desaparece y se va volando: `vaquitaVuelos` recuerda desde cuándo, ~1,6 s.
+function vaquitaRevolotea(est){
+  return !!(est && Array.isArray(est.estados) && est.estados.some(e => Combatiente.esVaquita(e)));
+}
+/* 🦋🐞 Cuando la Polilla o la Vaquita se van (dueño, 2026-12-02: «que vuele suavemente a través del mapa y se vaya por el borde… lo mismo para la
+   polilla»): desde donde estaba, vuela ondulando, sin apuro, hasta el borde más cercano de la pantalla y sale. Cada pantalla arma su propio camino
+   (con su vista). `bichoVuelos`: clave `polilla:<token>` / `vaquita:<token>` → el camino y desde cuándo.
+   Las dos se dibujan ENCIMA DE TODO (dueño, 2026-12-02: «que tapen los iconos de los estados»): el recorrido de los tokens las anota en
+   `bichosPendientes` y se pintan al final (`bichosPintar`, después de los íconos y la niebla). */
+const bichoVuelos = new Map(), bichosPendientes = [];
+function bichosPintar(){ bichosPendientes.splice(0).forEach(f => { try{ f(); }catch(err){ console.error('Bichos:', err); } }); }
+function bichoVueloEmpezar(clave, x0, y0, rad, semilla){
+  const r = lienzo.getBoundingClientRect(), z = vista.zoom || 1, m = rad * 1.5;
+  const izq = -vista.x / z, der = (r.width - vista.x) / z, arr = -vista.y / z, aba = (r.height - vista.y) / z;
+  const azar = ((semilla * 7919 + Date.now()) % 1000) / 1000 - 0.5;   // (un poco distinto cada vez)
+  const bordes = [{d: x0 - izq, f: () => [izq - m, y0 + azar * (aba - arr) * 0.5]}, {d: der - x0, f: () => [der + m, y0 + azar * (aba - arr) * 0.5]},
+    {d: y0 - arr, f: () => [x0 + azar * (der - izq) * 0.5, arr - m]}, {d: aba - y0, f: () => [x0 + azar * (der - izq) * 0.5, aba + m]}];
+  const [fx, fy] = bordes.reduce((a, b) => b.d < a.d ? b : a).f();
+  const dx = fx - x0, dy = fy - y0, dist = Math.hypot(dx, dy) || 1, nx = -dy / dist, ny = dx / dist, lado = azar < 0 ? -1 : 1;
+  // Una curva suave: primero se aparta hacia un costado (como despegando) y después se endereza hacia el borde.
+  const c1 = [x0 + dx * 0.2 + nx * dist * 0.35 * lado, y0 + dy * 0.2 + ny * dist * 0.35 * lado - rad * 0.8];
+  const c2 = [x0 + dx * 0.65 - nx * dist * 0.2 * lado, y0 + dy * 0.65 - ny * dist * 0.2 * lado];
+  const dur = Math.max(3500, Math.min(9000, dist / (rad * 2.4) * 1000));   // despacio: ~2,4 radios por segundo
+  bichoVuelos.set(clave, {t0: performance.now(), p0: [x0, y0], c1, c2, fin: [fx, fy], n: [nx, ny], dur, rad});
+}
+// Dónde va el bicho a los `ms` de empezar el vuelo.
+function bichoVueloPos(v, ms){
+  const t = Math.max(0, Math.min(1, ms / v.dur)), k = t - 0.25 * Math.sin(2 * Math.PI * t) / (2 * Math.PI) * (t < 0.5 ? 1 : 0);   // arranca suave
+  const u = 1 - k, b = (i) => u * u * u * v.p0[i] + 3 * u * u * k * v.c1[i] + 3 * u * k * k * v.c2[i] + k * k * k * v.fin[i];
+  const ond = Math.sin(ms / 1000 * 3.1) * v.rad * 0.35 * Math.min(1, ms / 600);   // ondula a los costados (desde que despega)
+  return [b(0) + v.n[0] * ond, b(1) + v.n[1] * ond];
+}
+// → true si sigue volando (hay que seguir animando). `dibujar(camino, alfa, ms)`; camino(lag en s) → [x, y].
+function bichoVueloDibujar(clave, dibujar){
+  const v = bichoVuelos.get(clave);
+  if(!v) return false;
+  const ms = performance.now() - v.t0;
+  if(ms >= v.dur + 1300){ bichoVuelos.delete(clave); return false; }   // (+ lo que tarda en apagarse la estela de la polilla)
+  bichosPendientes.push(() => dibujar(lag => bichoVueloPos(v, Math.min(v.dur, ms) - lag * 1000), ms >= v.dur ? 0 : ms / v.dur > 0.92 ? (1 - ms / v.dur) / 0.08 : 1, ms, v));
+  return true;
+}
+const vaquitaVista = new Map(), polillaVista = new Map(), vaquitaSalidas = new Map();
+/* 🐞 La Vaquita, vista desde arriba (dueño, 2026-12-02: «mientras esté activa, no esté volando, sino caminando por encima y alrededor del token… solo
+   vuela para irse… primero se queda quieta, despliega las alas, empiezan a vibrar despacio, después vibran rápido y ahí despega y se va»).
+   o: {patas: 0..1 (cuánto camina), abre: 0..1 (los élitros abiertos), vibra: Hz de las alas, sube: 0..1 (despegada: más grande y con sombra)}. */
+function dibujarVaquitaBicho(px, py, ang, rad, z, o){
+  const t = rad * 0.19 * (1 + 0.18 * (o.sube || 0)), ahora = performance.now() / 1000, abre = o.abre || 0;
   ctx.save();
+  ctx.globalAlpha = o.alfa === undefined ? 1 : Math.max(0, o.alfa);
+  if(o.sube){ ctx.fillStyle = `rgba(0,0,0,${0.25 * o.sube})`; ctx.beginPath(); ctx.ellipse(px + t * 0.5 * o.sube, py + t * 0.9 * o.sube, t * 1.1, t * 0.8, ang, 0, Math.PI * 2); ctx.fill(); }   // la sombra en el piso
+  ctx.translate(px, py); ctx.rotate(ang);
+  // Las patitas (3 por lado), que se mueven alternadas mientras camina; con las alas abiertas, quietas y recogidas.
+  const fp = o.patas ? ahora * 16 : 0;
+  ctx.strokeStyle = '#140c0c'; ctx.lineWidth = Math.max(0.5 / z, t * 0.11); ctx.lineCap = 'round';
+  if(!o.sube) [-0.45, 0.05, 0.5].forEach((bx, i) => [-1, 1].forEach(l => {
+    const sw = Math.sin(fp + i * 2.1 + (l > 0 ? Math.PI : 0)) * 0.35 * (o.patas || 0);
+    ctx.beginPath(); ctx.moveTo(bx * t, l * t * 0.55); ctx.lineTo((bx + 0.25 * Math.cos(sw * 2) + sw * 0.4) * t, l * t * 1.12); ctx.stroke();
+  }));
+  // Las alas de verdad (transparentes), debajo de los élitros: se ven al abrirlos y vibran.
+  if(abre > 0){
+    const vib = o.vibra ? Math.sin(ahora * 2 * Math.PI * o.vibra) : 0;
+    ctx.fillStyle = `rgba(240,235,255,${0.35 * abre})`; ctx.strokeStyle = `rgba(255,255,255,${0.4 * abre})`; ctx.lineWidth = 0.6 / z;
+    // (hacia afuera: la punta de atrás de cada ala se aleja del medio)
+    [-1, 1].forEach(l => { ctx.save(); ctx.rotate(-l * (0.9 * abre + 0.22 * vib * abre)); ctx.beginPath(); ctx.ellipse(-t * 0.75, l * t * 0.15, t * 1.25 * abre, t * 0.42, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore(); });
+  }
+  // Los élitros (el caparazón rojo con pintitas), en dos mitades que se abren hacia los costados desde adelante.
+  [-1, 1].forEach(l => {
+    ctx.save(); ctx.translate(t * 0.45, 0); ctx.rotate(-l * 0.55 * abre); ctx.translate(-t * 0.45, 0);   // (se abren hacia los costados, sin cruzarse)
+    ctx.beginPath(); ctx.ellipse(-t * 0.05, 0, t, t * 0.82, 0, l > 0 ? 0 : Math.PI, l > 0 ? Math.PI : 2 * Math.PI); ctx.closePath();
+    ctx.fillStyle = '#d8231b'; ctx.fill();
+    ctx.strokeStyle = '#151010'; ctx.lineWidth = Math.max(0.5 / z, t * 0.07); ctx.stroke();
+    ctx.fillStyle = '#151010';
+    [[-0.5, 0.42], [0.15, 0.5], [-0.15, 0.18]].forEach(([a, b]) => { ctx.beginPath(); ctx.arc(a * t, l * b * t, t * 0.15, 0, Math.PI * 2); ctx.fill(); });
+    ctx.restore();
+  });
+  // La cabecita negra con dos manchitas blancas.
+  ctx.fillStyle = '#151010'; ctx.beginPath(); ctx.ellipse(t * 0.88, 0, t * 0.36, t * 0.46, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#f3eee6'; [-1, 1].forEach(l => { ctx.beginPath(); ctx.arc(t * 0.98, l * t * 0.22, t * 0.09, 0, Math.PI * 2); ctx.fill(); });
+  ctx.restore();
+}
+// Por dónde camina: por encima del token y alrededor, despacio, frenando cada tanto (el tiempo «se frena» cerca de cada entero de `fase`).
+function vaquitaCamino(x, y, rad, u){
+  const w = u * 0.22, fase = w - 0.85 * Math.sin(2 * Math.PI * w) / (2 * Math.PI);
+  const a = fase * 2.3 + Math.sin(fase * 1.3) * 0.8, r = rad * (0.62 + 0.42 * Math.sin(fase * 1.7 + 1));
+  return [x + Math.cos(a) * r, y + Math.sin(a) * r * 0.9];
+}
+/* Mientras protege (dueño, 2026-12-02: «camina un poquito, frena, sacude las alas, camina un poco más… de vez en cuando muestra las alas sin volar»):
+   en una de cada dos paradas abre un poco los élitros, sacude las alas ~1 s y los vuelve a cerrar. */
+function vaquitaCaminando(x, y, rad, semilla){
+  const u = performance.now() / 1000 + semilla * 3.7;
+  const [px, py] = vaquitaCamino(x, y, rad, u), [ax, ay] = vaquitaCamino(x, y, rad, u - 0.35), [bx, by] = vaquitaCamino(x, y, rad, u + 0.35);
+  const vel = Math.hypot(bx - ax, by - ay) / rad;
+  const k = u * 0.22 + 0.12, f = k - Math.floor(k), sacude = f < 0.24 && Math.floor(k) % 2 === 0 ? Math.min(1, 1.6 * Math.sin(Math.PI * f / 0.24)) : 0;
+  return {px, py, ang: Math.atan2(by - ay, bx - ax), patas: Math.min(1, vel * 4) * (sacude ? 0.2 : 1), abre: 0.85 * sacude, vibra: sacude ? 14 : 0};
+}
+const VAQUITA_ABRE_MS = 500, VAQUITA_LENTO_MS = 1500, VAQUITA_RAPIDO_MS = 2300;
+// Dibuja la vaquita de un token (caminando, despegando o yéndose). → true si hay que seguir animando.
+function vaquitaDibujarToken(id, est, x, y, rad, z){
+  if(!est) return false;
+  const tiene = vaquitaRevolotea(est), antes = vaquitaVista.get(id), clave = 'vaquita:' + id;
+  if(antes && !tiene){ const c = vaquitaCaminando(x, y, rad, semillaDe(id)); vaquitaSalidas.set(id, {t0: performance.now(), px: c.px, py: c.py, ang: c.ang}); }
+  vaquitaVista.set(id, tiene);
+  if(tiene){
+    bichoVuelos.delete(clave); vaquitaSalidas.delete(id);
+    const c = vaquitaCaminando(x, y, rad, semillaDe(id));
+    bichosPendientes.push(() => dibujarVaquitaBicho(c.px, c.py, c.ang, rad, z, {patas: c.patas, abre: c.abre, vibra: c.vibra}));
+    return true;
+  }
+  const sal = vaquitaSalidas.get(id);
+  if(sal){
+    const ms = performance.now() - sal.t0;
+    if(ms < VAQUITA_RAPIDO_MS){   // quieta: abre los élitros, las alas vibran despacio y después rápido
+      const abre = Math.min(1, ms / VAQUITA_ABRE_MS), vibra = ms < VAQUITA_ABRE_MS ? 0 : ms < VAQUITA_LENTO_MS ? 3 : 22;
+      const sube = ms > VAQUITA_LENTO_MS ? (ms - VAQUITA_LENTO_MS) / (VAQUITA_RAPIDO_MS - VAQUITA_LENTO_MS) * 0.6 : 0;
+      bichosPendientes.push(() => dibujarVaquitaBicho(sal.px, sal.py, sal.ang, rad, z, {abre, vibra, sube}));
+      return true;
+    }
+    vaquitaSalidas.delete(id);
+    bichoVueloEmpezar(clave, sal.px, sal.py, rad, semillaDe(id));   // ¡despega!
+  }
+  return bichoVueloDibujar(clave, (camino, alfa) => {
+    if(alfa <= 0) return;
+    const [px, py] = camino(0), [qx, qy] = camino(0.06);
+    dibujarVaquitaBicho(px, py, Math.atan2(py - qy, px - qx), rad, z, {abre: 1, vibra: 26, sube: 1, alfa});
+  });
+}
+// 🦋 La Polilla: revoloteando, o yéndose por el borde cuando se usa (o se va al terminar el combate), con su estela de polvo y chispitas.
+function polillaDibujarToken(id, est, x, y, rad, z){
+  if(!est) return false;
+  const tiene = polillaRevolotea(est), antes = polillaVista.get(id), clave = 'polilla:' + id;
+  if(antes && !tiene){ const [px, py] = polillaPos(x, y, rad, performance.now() / 1000 + semillaDe(id)); bichoVueloEmpezar(clave, px, py, rad, semillaDe(id)); }
+  polillaVista.set(id, tiene);
+  if(tiene){
+    bichoVuelos.delete(clave);
+    const sem = semillaDe(id);
+    bichosPendientes.push(() => {
+      // ✨ mientras revolotea, también deja su polvito (dueño, 2026-12-02): más liviano que al irse (menos partículas, sin brillo)
+      polvoDibujar(ms => polillaPos(x, y, rad, ms / 1000 + sem), performance.now(), 90, 900, -Infinity, Infinity, rad, z, true);
+      dibujarPolillita(x, y, rad, z, sem);
+    });
+    return true;
+  }
+  return bichoVueloDibujar(clave, (camino, alfa, ms, v) => {
+    polillaEstela(v, ms, rad, z);
+    if(alfa > 0) dibujarPolillita(x, y, rad, z, semillaDe(id), camino, alfa);
+  });
+}
+const polillaPos = (x, y, rad, u) => { const a = u * 1.7, r = rad * (1.08 + 0.16 * Math.sin(u * 2.3)); return [x + Math.cos(a) * r, y + Math.sin(a) * r * 0.85 + Math.sin(u * 5.1) * rad * 0.06]; };
+/* ✨ La estela de la Polilla cuando se va (dueño, 2026-12-02: «que detrás deje una pequeña estela de polvo y chispitas mágicas mientras vuela»): cada
+   ~45 ms suelta una partícula donde está; la partícula se queda en el aire, cae un poquito, se corre hacia un costado y se apaga en ~1,2 s. Dos de
+   cada tres son polvo celeste; la tercera, una chispita de cuatro puntas que titila. */
+function polillaEstela(v, ms, rad, z){
+  polvoDibujar(e => bichoVueloPos(v, e), Math.min(ms, v.dur + 1200), 45, 1200, 0, v.dur, rad, z, false);
+}
+// Las partículas: `posEn(ms)` = dónde estaba la polilla en ese momento; una cada `PASO` ms, que viven `VIDA` ms (entre `desde` y `hasta`). `liviano`: sin brillo.
+function polvoDibujar(posEn, ahora, PASO, VIDA, desde, hasta, rad, z, liviano){
+  ctx.save();
+  for(let e = Math.max(desde, Math.ceil((ahora - VIDA) / PASO) * PASO); e <= Math.min(ahora, hasta); e += PASO){
+    const k = Math.round(e / PASO), edad = (ahora - e) / VIDA, h = Math.sin(k * 12.9898) * 43758.5453, rnd = h - Math.floor(h), rnd2 = (h * 7.13) - Math.floor(h * 7.13);
+    const [ex, ey] = posEn(e);
+    const px = ex + (rnd - 0.5) * rad * 0.5 * edad, py = ey + (rnd2 - 0.3) * rad * 0.35 * edad + edad * edad * rad * 0.35;
+    const alfa = (1 - edad) * (1 - edad);
+    if(k % 3 === 0){   // chispita
+      const tw = 0.55 + 0.45 * Math.sin(performance.now() / 70 + k), r = rad * 0.075 * (1 - edad * 0.5) * tw;
+      ctx.fillStyle = `rgba(255,248,215,${alfa})`; if(!liviano){ ctx.shadowColor = 'rgba(190,225,255,.95)'; ctx.shadowBlur = 8 / z; }
+      ctx.beginPath();
+      for(let i = 0; i < 8; i++){ const a = i * Math.PI / 4, rr = i % 2 ? r * 0.28 : r; ctx.lineTo(px + Math.cos(a) * rr, py + Math.sin(a) * rr); }
+      ctx.closePath(); ctx.fill();
+    }else{   // polvito
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = `rgba(175,215,255,${alfa * 0.7})`;
+      ctx.beginPath(); ctx.arc(px, py, rad * (0.018 + 0.02 * rnd) + 0.4 / z, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+function dibujarPolillita(x, y, rad, z, semilla, camino, alfaVuelo){
+  const s = performance.now() / 1000 + semilla;
+  const pos = camino || (k => polillaPos(x, y, rad, s - k));
+  ctx.save();
+  if(camino) ctx.globalAlpha = Math.max(0, alfaVuelo);
   for(let i = 3; i >= 1; i--){   // la estela
     const [px, py] = pos(i * 0.09);
     ctx.beginPath(); ctx.arc(px, py, rad * 0.03 * (4 - i) / 3 + 0.6 / z, 0, Math.PI * 2);
@@ -201,18 +389,38 @@ function dibujarNieblaVarita(z){
   const nb = nieblaSet();
   if(!nb.size) return false;
   const s = performance.now() / 1000;
-  ctx.save();
-  if(typeof nubeDibujar === 'function') nubeDibujar([...nb].map(nbUnpack), NUBE_GRIS, z);   // ☁ con el borde desparejo y borroso (js/50, 2026-10-17)
-  else{
-    ctx.beginPath();
-    nb.forEach(k => { const c = nbUnpack(k), h = hexCentro(c.col, c.fila); trazarHex(h.x, h.y); });
-    ctx.fillStyle = 'rgba(200,205,216,.62)'; ctx.fill();
+  // ☁ La niebla recién puesta se expande desde el centro, como las demás nubes (2026-11-09, js/112): sus casillas salen del dibujo quieto hasta
+  // que termina (si otra niebla ya las tapaba, quedan tapadas).
+  let fija = nb, crece = [];
+  if(typeof zonaDueloExpandiendo === 'function'){
+    elementos.forEach(el => { if(el.niebla){ const k = zonaDueloExpandiendo(el); if(k !== null) crece.push({el, k, celdas: celdasDeElemento(el)}); } });
+    if(crece.length){
+      const quietas = new Set();
+      elementos.forEach(el => { if(el.niebla && !crece.some(c => c.el === el)) celdasDeElemento(el).forEach(c => quietas.add(nbPack(c.col, c.fila))); });
+      fija = quietas;
+    }
   }
-  nb.forEach(k => {
-    const c = nbUnpack(k), h = hexCentro(c.col, c.fila), f = (Math.sin(s * 0.7 + c.col * 1.3 + c.fila * 0.7) + 1) / 2;
-    ctx.beginPath();
-    ctx.arc(h.x + Math.cos(s * 0.5 + c.fila) * HEX * 0.25, h.y + Math.sin(s * 0.4 + c.col) * HEX * 0.2, HEX * (0.45 + 0.2 * f), 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(236,239,246,${0.16 + 0.14 * f})`; ctx.fill();
+  // 🌑 La neblina oscura (las Sombras del elemental siniestro, js/171, 2026-12-15): la misma niebla, en negro violáceo. Una casilla con las dos, clara.
+  const esOscura = el => typeof NIEBLA_OSCURA_COLOR !== 'undefined' && String(el.color || '').toLowerCase() === NIEBLA_OSCURA_COLOR.toLowerCase();
+  const claras = new Set();
+  elementos.forEach(el => { if(el.niebla && !esOscura(el)) celdasDeElemento(el).forEach(c => claras.add(nbPack(c.col, c.fila))); });
+  const NUBE_OSCURA = 'rgba(30,22,44,.82)';
+  ctx.save();
+  crece.forEach(c => zonaDueloExpansionDibujar(c.el, c.celdas, esOscura(c.el) ? NUBE_OSCURA : NUBE_GRIS, z, c.k, {gris: true}));
+  [[[...fija].filter(k => claras.has(k)), NUBE_GRIS, 'rgba(200,205,216,.62)', '236,239,246'], [[...fija].filter(k => !claras.has(k)), NUBE_OSCURA, NUBE_OSCURA, '70,52,96']].forEach(([ks, nube, plano, voluta]) => {
+    if(!ks.length) return;
+    if(typeof nubeDibujar === 'function') nubeDibujar(ks.map(nbUnpack), nube, z, {guardada: true});   // ☁ con el borde desparejo y borroso (js/50, 2026-10-17)
+    else{
+      ctx.beginPath();
+      ks.forEach(k => { const c = nbUnpack(k), h = hexCentro(c.col, c.fila); trazarHex(h.x, h.y); });
+      ctx.fillStyle = plano; ctx.fill();
+    }
+    ks.forEach(k => {
+      const c = nbUnpack(k), h = hexCentro(c.col, c.fila), f = (Math.sin(s * 0.7 + c.col * 1.3 + c.fila * 0.7) + 1) / 2;
+      ctx.beginPath();
+      ctx.arc(h.x + Math.cos(s * 0.5 + c.fila) * HEX * 0.25, h.y + Math.sin(s * 0.4 + c.col) * HEX * 0.2, HEX * (0.45 + 0.2 * f), 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${voluta},${0.16 + 0.14 * f})`; ctx.fill();
+    });
   });
   ctx.restore();
   (disposicion || []).forEach(d => {
@@ -241,6 +449,19 @@ function trazarPuntos(pts){
   ctx.closePath();
 }
 
+// 👁 Lo que el GM ve solo por «Revelar lo oculto» (2026-11-24): contorno rojo punteado y un 👁 en un circulito (la trampa de un jugador).
+function ojoMarcaCeldas(celdas, p, z, borde){
+  ctx.save();
+  borde(celdas);
+  ctx.setLineDash([7 / z, 5 / z]); ctx.strokeStyle = 'rgba(232,90,80,1)'; ctx.lineWidth = 3 / z; ctx.stroke(); ctx.setLineDash([]);
+  const r = Math.max(6 / z, HEX * 0.22), mx = p.x - HEX * 0.42, my = p.y - HEX * 0.42;
+  ctx.beginPath(); ctx.arc(mx, my, r, 0, 2 * Math.PI); ctx.fillStyle = 'rgba(142,35,35,.95)'; ctx.fill();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
+  ctx.font = `${r * 1.35}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`;
+  ctx.fillText('👁', mx, my + r * 0.08);
+  ctx.restore();
+}
+
 // Dónde va cada token: si varios comparten casilla, se acomodan en ronda.
 function calcularDisposicion(){
   // Tokens ocultos (solo el GM los prepara y los muestra cuando corresponde):
@@ -251,6 +472,7 @@ function calcularDisposicion(){
     .filter(([, t]) => (soyGM || !t.oculto) && (soyGM || !t.bajoTierra || puedoMover(t)) && tokenVisiblePorNiebla(t))
     .map(([id, t]) => ({id, t}))
     .sort((a, b) => (a.t.creadoMs - b.t.creadoMs) || (a.id < b.id ? -1 : 1));
+  if(typeof reveladoFxRevisar === 'function') reveladoFxRevisar(orden.map(o => o.id));   // 🥷 quien se acaba de revelar en esta pantalla (js/145)
   const grupos = new Map();
   orden.forEach(o => {
     if(arrastre && arrastre.id === o.id) return;
@@ -270,17 +492,47 @@ function calcularDisposicion(){
       res.push({id: o.id, x: c.x + d * Math.cos(ang), y: c.y + d * Math.sin(ang), radio: HEX * (n > 4 ? 0.3 : 0.42)});
     });
   });
-  if(arrastre && tokens.has(arrastre.id)) res.push({id: arrastre.id, x: arrastre.x, y: arrastre.y, radio: HEX * 0.68, solo: true, arrastrado: true});
-  // Esperando confirmación: el token queda en el destino de la ruta.
+  // 🚶 (dueño, 2026-12-06, js/157) Con un recorrido, el token se queda en su casilla mientras se arrastra (al mouse lo sigue una sombra) y camina al soltar.
+  if(arrastre && tokens.has(arrastre.id)){
+    const quieto = typeof caminataSombra === 'function' && !arrastre.libre && !mapaMenosAnim() && arrastre.ruta && arrastre.ruta.length;
+    const c0 = quieto ? hexCentro(arrastre.ruta[0].col, arrastre.ruta[0].fila) : null;
+    res.push({id: arrastre.id, x: quieto ? c0.x : arrastre.x, y: quieto ? c0.y : arrastre.y, radio: HEX * 0.68, solo: true, arrastrado: true});
+  }
+  // Esperando confirmación: el token queda en el destino de la ruta (🚶 si camina, en su casilla hasta que se confirma).
   if(rutaPendiente && tokens.has(rutaPendiente.id)){
-    const fin = rutaPendiente.celdas[rutaPendiente.celdas.length - 1];
+    const fin = typeof caminataSombra === 'function' && !mapaMenosAnim() ? rutaPendiente.celdas[0] : rutaPendiente.celdas[rutaPendiente.celdas.length - 1];
     const c = hexCentro(fin.col, fin.fila);
     res.push({id: rutaPendiente.id, x: c.x, y: c.y, radio: HEX * 0.68, solo: true});
   }
   // 🪝 Arrastrar (js/96): mientras la cadena lo trae, el token arrastrado se dibuja donde va la animación, no en su casilla nueva.
+  // 🔄 Cambiar de lugar (js/107): mientras se cruzan, cada uno se dibuja sobre su arco.
+  if(typeof cambioFxPosToken === 'function') res.forEach(d => {
+    const p = cambioFxPosToken(d.id);
+    if(p){ d.x = p.x; d.y = p.y; d.radio = HEX * 0.68; d.solo = true; }
+  });
+  // 🚶 Caminando su recorrido (js/157).
+  if(typeof caminataPosToken === 'function') res.forEach(d => {
+    const p = caminataPosToken(d.id);
+    if(p){ d.x = p.x; d.y = p.y; d.radio = HEX * 0.68; d.solo = true; d.gancho = true; }
+  });
   if(typeof ganchoFxPosToken === 'function') res.forEach(d => {
     const p = ganchoFxPosToken(d.id);
     if(p){ d.x = p.x; d.y = p.y; d.radio = HEX * 0.68; d.solo = true; d.gancho = true; }
+  });
+  // 📺 El Parpadeo (js/111): mientras se apaga y se prende, el token se dibuja en la casilla que toca, aplastado como un televisor viejo.
+  if(typeof blinkTvPosToken === 'function') res.forEach(d => {
+    const p = blinkTvPosToken(d.id);
+    if(p){ d.x = p.x; d.y = p.y; d.radio = HEX * 0.68; d.solo = true; d.gancho = true; d.tv = {sx: p.sx, sy: p.sy}; }
+  });
+  // ✨ Las animaciones de resurrección (js/125): el Revive hace latir al token y el Pacto lo levanta un poco.
+  if(typeof resuFxPosToken === 'function') res.forEach(d => {
+    const p = resuFxPosToken(d.id);
+    if(p){ d.y += p.dy; d.gancho = true; d.tv = {sx: p.s, sy: p.s}; }
+  });
+  // ⚔ El ataque común (js/159): el que esquiva se bambolea al costado y el que recibe el golpe se sacude.
+  if(typeof ataqueFxPosToken === 'function') res.forEach(d => {
+    const p = ataqueFxPosToken(d.id);
+    if(p){ d.x += p.dx; d.y += p.dy; d.gancho = true; }
   });
   return res;
 }
@@ -365,7 +617,7 @@ function dibujarLienzo(){
   // el resto de lo que se eligió en el panel, para ver cómo va a quedar.
   const listaElementos = [...elementos.entries()];
   const origenBorrador = dibujandoElemento || borradorElemento;
-  if(origenBorrador && herramientaActiva === 'elemento' && fbUsuario){
+  if(origenBorrador && dibujaElemento() && fbUsuario){
     listaElementos.push([ID_BORRADOR, {
       tipo: origenBorrador.tipo, origen: origenBorrador.origen, celdas: [...origenBorrador.celdas.values()], rotacion: 0,
       color: elemColor, alfa: elemAlfa, solido: elemSolido, invisible: !!(soyGM && elemInvisible), verEntero: !!(elemSolido && elemVerEntero),
@@ -373,6 +625,7 @@ function dibujarLienzo(){
       imagen: elemImagen, imgZoom: 1, imgDX: 0, imgDY: 0, fijado: true, duenoUid: fbUsuario.uid,
     }]);
   }
+  if(typeof elemSeVanLista === 'function') elemSeVanLista().forEach(x => listaElementos.push(x));   // 🧱🪤🌀 las formas, trampas y portales que se van (js/149)
   // Colisión: un solo contorno alrededor de todas las casillas pegadas (fusionadas), visible para todos.
   const colI = colisionInfo();
   if(colI.celdas.length){
@@ -390,16 +643,20 @@ function dibujarLienzo(){
     ctx.fillStyle = pintandoColision.borrar ? 'rgba(237,227,210,.35)' : 'rgba(255,92,72,.35)'; ctx.fill();
     ctx.strokeStyle = pintandoColision.borrar ? 'rgba(237,227,210,.95)' : 'rgba(255,92,72,1)'; ctx.lineWidth = 2 / z; ctx.stroke();
   }
+  const relojes = [];   // ⏳ los elementos con turnos que se ven (relojesDibujar)
   listaElementos.forEach(([id, el]) => {
     if(!puedeVerElemento(el)) return;  // invisible: solo el GM y su creador
-    if(el.arma){ if(typeof armaDibujar === 'function') armaDibujar(el, z); return; }   // 🗡 el arma en el piso: solo su ficha redonda (js/27)
+    if(el.arma){ if(typeof armaDibujar === 'function') armaDibujar(el, z, id === elementoSeleccionado); return; }
+    if(el.armaItem && typeof teleObjDe === 'function' && teleObjDe(el)) return;   // 🔮 un objeto agarrado con Telekinesis: no es una casilla (el halo va en js/147)   // 🗡 el arma en el piso: solo su ficha redonda (js/27)
+    const sv = id[0] === '~' && typeof elemSeVaEmpezar === 'function' ? elemSeVaEmpezar(id, z) : null;   // 🧱🪤🌀 un fantasma que se va (js/149)
+    if(sv === false) return;
     const celdas = celdasDeElemento(el);
     if(el.acelerador && typeof aceleradorDibujar === 'function') aceleradorDibujar(el, z);   // ⏩ un círculo con flechitas, no la casilla (js/40)
     if(el.townPortal && typeof townPortalDibujar === 'function') townPortalDibujar(el, z);   // 🌀 la espiral azul que gira (js/84)
     const esColision = !!el.colision || !!el.acelerador || !!el.townPortal;   // su relleno y su contorno ya se dibujaron arriba, todos juntos (el Acelerador, en js/40)
     if(!esColision){
     const img = el.imagen ? imagenLista(el.imagen) : null;
-    const sup = !img ? (typeof zonaCuraDe === 'function' && zonaCuraDe(el) ? curaDibujarZona(el, celdas, z) : typeof superficieDibujar === 'function' ? superficieDibujar(el, celdas, z) : null) : null;   // ✨ la zona de curación (js/70), como una superficie
+    let sup = !img ? (typeof zonaCuraDe === 'function' && zonaCuraDe(el) ? curaDibujarZona(el, celdas, z) : typeof superficieDibujar === 'function' ? superficieDibujar(el, celdas, z) : null) : null;   // ✨ la zona de curación (js/70), como una superficie
     if(img){
       ctx.save();
       trazarCeldas(celdas); ctx.clip();
@@ -417,9 +674,17 @@ function dibujarLienzo(){
     }else if(sup){
       if(sup.anima) superficiesAnimando = true;   // 🧊 hielo / 💧 agua: su propio dibujo (js/50)
     }else{
+      const conContorno = typeof zonaConContorno === 'function' && zonaConContorno(el) && id !== ID_BORRADOR;
+      // ✨ (2026-12-04) Una zona común recién creada se enciende desde el centro, de a un anillo de casillas (js/50).
+      const ap = el.zona && !el.trampa && id !== ID_BORRADOR && typeof zonaApareceK === 'function' ? zonaApareceK(el, celdas) : null;
+      if(ap) zonaApareceCorre(ap, celdas, false);
       trazarCeldas(celdas);
-      ctx.fillStyle = colorConAlfa(el.color, (el.invisible ? el.alfa / 100 * 0.35 : el.alfa / 100 * 0.7));
+      // 🔥☁ (2026-11-28, dueño: «subirle el brillo y ponerle una línea/contorno») Una zona persistente común (no una forma libre ni una trampa)
+      // se rellena un poco más fuerte y lleva el contorno de toda la zona (zonaContorno, js/50), del color de la zona y más claro.
+      ctx.fillStyle = colorConAlfa(el.color, (el.invisible ? el.alfa / 100 * 0.35 : el.alfa / 100 * (conContorno ? 0.85 : 0.7)));
       ctx.fill();
+      if(conContorno){ zonaContorno(celdas, z, el.color); sup = {sinBorde: true}; }
+      if(ap){ ctx.restore(); zonaApareceEnciende(ap, celdas, el.color); superficiesAnimando = true; sup = {sinBorde: true}; }
     }
     if(!(sup && sup.sinBorde)){   // el charco no lleva el borde de los hexágonos
     bordeCeldas(celdas);
@@ -482,6 +747,11 @@ function dibujarLienzo(){
       // Su ficha redonda con un cepo (dueño, 2026-10-08), como el arma en el piso: la ve quien ve la trampa.
       const cT = typeof trampaCentro === 'function' ? trampaCentro(el) : celdas[0];
       trampaFichaDibujar(hexCentro(cT.col, cT.fila), z, disp);
+      if(typeof elementoReveladoPorOjo === 'function' && elementoReveladoPorOjo(el)) ojoMarcaCeldas(celdas, hexCentro(cT.col, cT.fila), z, bordeCeldas);   // 👁 la ve solo por Revelar lo oculto
+      // 🎯 Se dispara solo en el centro (2026-11-10): esa casilla con un borde dorado punteado, para quien ve la trampa sin disparar.
+      if(!disp && celdas.length > 1 && typeof trampaDisparoCentro === 'function' && trampaDisparoCentro(el)){
+        trazarCeldas([cT]); ctx.setLineDash([7 / z, 5 / z]); ctx.strokeStyle = 'rgba(255,210,90,.95)'; ctx.lineWidth = 3 / z; ctx.stroke(); ctx.setLineDash([]);
+      }
       if(typeof atrapaDibujarSuelo === 'function' && atrapaDibujarSuelo(el, celdas, z)) superficiesAnimando = true;   // 🕸 la telaraña o la red, encima de la ficha: se lee qué trampa es (js/68)
       if(typeof cordonDibujarSuelo === 'function' && cordonDibujarSuelo(el, celdas, z, bordeCeldas)) superficiesAnimando = true;   // 🪢 el Cordón oculto (js/79)
       const dst = destinoParsear(el.trampaDestino) || portalFijoDe(el);   // también el portal de la Varita del portal
@@ -519,22 +789,12 @@ function dibujarLienzo(){
       ctx.restore();
     }
     }   // fin de lo que no es Colisión
-    if(id !== ID_BORRADOR && el.venceMant !== null && el.venceMant !== undefined && mantenimientoNumero !== null && celdas.length){
-      // Contador de turnos que le quedan a la forma (se elimina sola al llegar a 0). Si cuenta los turnos de quien la puso (zonas, P172, y trampas,
-      // 2026-10-07), esos; si no, los Mantenimientos.
-      const porTurnos = Math.round(num(el.turnos)) > 0 && colocadorEnOrden(colocadorDe(el));
-      const quedan = porTurnos ? Math.round(num(el.turnos)) : Math.max(0, el.venceMant - mantenimientoNumero);
-      const cm = celdas[Math.floor(celdas.length / 2)], pm0 = hexCentro(cm.col, cm.fila), pm = el.acelerador ? {x: pm0.x, y: pm0.y + HEX * 0.9} : pm0;   // el Acelerador: debajo del círculo, para no tapar las flechitas
-      ctx.save();
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.font = `700 ${12 / z}px "Space Mono", monospace`;
-      const txt = `⏳${quedan}`, w = ctx.measureText(txt).width + 10 / z, h = 17 / z;
-      ctx.fillStyle = 'rgba(15,12,14,.85)';
-      ctx.beginPath(); ctx.rect(pm.x - w / 2, pm.y - h / 2, w, h); ctx.fill();
-      ctx.strokeStyle = 'rgba(237,227,210,.9)'; ctx.lineWidth = 1.2 / z; ctx.stroke();
-      ctx.fillStyle = '#EDE3D2'; ctx.fillText(txt, pm.x, pm.y + 0.5 / z);
-      ctx.restore();
-    }
+    if(sv){ elemSeVaTerminar(sv, z); return; }
+    // ⏳ El relojito con los turnos que le quedan (2026-11-28): se junta acá —así vale lo de arriba: solo lo que esta pantalla ve— y se dibuja
+    // después de los tokens y las nubes (relojesDibujar), sobre un vértice de la zona sin token (P384).
+    // Sin contador, «⏳ –» solo para quien lo puede configurar (el GM y quien lo puso; 2026-11-28): tocándolo se le pone. (🦟 La de la Nube de
+    // mosquitos, sin reloj: dura lo que dure la Nube, js/152.)
+    if(id !== ID_BORRADOR && mantenimientoNumero !== null && celdas.length && !(typeof mosqRefDe === 'function' && el.zona && mosqRefDe(el)) && (el.venceMant !== null && el.venceMant !== undefined || (ZonaDetalle.relojSinPuede(el) && puedeManipularElemento(el)))) relojes.push([id, el, celdas]);
     if(id === ID_BORRADOR){
       // Todavía no está creado: contorno blanco punteado.
       ctx.setLineDash([6 / z, 5 / z]);
@@ -584,6 +844,19 @@ function dibujarLienzo(){
         ctx.fillStyle = '#fff';
         ctx.fillText('⚙️', g.x, g.y + 0.5 / z);
         ctx.restore();
+        // 🔁 Una trampa disparada: el botón de rearmarla (js/07 trampaRearmar), más grande y naranja para que se note.
+        if(typeof trampaRearmable === 'function' && trampaRearmable(el)){
+          const q = elementoRearmarMundo(el);
+          ctx.beginPath(); ctx.arc(q.x, q.y, 12 / z, 0, 2 * Math.PI);
+          ctx.fillStyle = '#E08A2E'; ctx.fill();
+          ctx.strokeStyle = 'rgba(15,12,14,.7)'; ctx.lineWidth = 2 / z; ctx.stroke();
+          ctx.save();
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = `${14 / z}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", system-ui, sans-serif`;
+          ctx.fillStyle = '#fff';
+          ctx.fillText('🔁', q.x, q.y + 0.5 / z);
+          ctx.restore();
+        }
       }
     }
   });
@@ -602,6 +875,16 @@ function dibujarLienzo(){
     nieblaDescubierta.forEach(k => { if(nieblaVista.has(k) || nieblaEnteros.has(k)) return; const c = nbUnpack(k); if(dentro(c)) grises.push(c); });
     nieblaVista.forEach(k => { const c = nbUnpack(k); if(dentro(c)) abiertas.push(c); });
     nieblaEnteros.forEach(k => { const c = nbUnpack(k); if(dentro(c)) abiertas.push(c); });   // 👁 un Sólido que se ve entero
+    // 🌫 Lo que se está tapando de a poco todavía es un agujero en la negra; encima se pinta la mezcla de gris a negro (js/150).
+    const nsFx = typeof nieblaSuaveRevisar === 'function' ? nieblaSuaveRevisar() : null;
+    const cerrando = [], abriendo = [];
+    if(nsFx){ const ahora = performance.now(); nsFx.forEach((f, k) => {
+      if(nieblaVista.has(k) || nieblaEnteros.has(k)) return;
+      const c = nbUnpack(k); if(!dentro(c)) return;
+      const kk = nieblaSuaveK(k, f, ahora);
+      if(f.abre){ if(kk < 1) abriendo.push([c, kk]); }
+      else if(!nieblaDescubierta.has(k)){ cerrando.push([c, kk]); grises.push(c); }
+    }); }
     const trazarLista = lista => lista.forEach(c => { const p = hexCentro(c.col, c.fila); trazarHex(p.x, p.y); });
     // Negra: todo el cuadro menos las casillas descubiertas o a la vista.
     ctx.beginPath();
@@ -610,14 +893,28 @@ function dibujarLienzo(){
     ctx.globalAlpha = alfaNegra;
     ctx.fillStyle = '#000';
     ctx.fill('evenodd');
-    // Gris: lo ya descubierto que ahora no se ve.
-    if(grises.length){
+    // Gris: lo ya descubierto que ahora no se ve (lo que se está cerrando, con su propia mezcla abajo).
+    const cerr = new Set(cerrando.map(([c]) => c));
+    const grisesQuietos = cerrando.length ? grises.filter(c => !cerr.has(c)) : grises;
+    if(grisesQuietos.length){
       ctx.beginPath();
-      trazarLista(grises);
+      trazarLista(grisesQuietos);
       ctx.globalAlpha = alfaGris;
       ctx.fillStyle = 'rgb(58,60,70)';
       ctx.fill();
     }
+    // 🌫 Las que se cierran: del gris al negro. Las que se abren: el negro que se va disipando (js/150).
+    cerrando.forEach(([c, kk]) => {
+      const p = hexCentro(c.col, c.fila);
+      ctx.beginPath(); trazarHex(p.x, p.y);
+      ctx.globalAlpha = alfaGris * (1 - kk); ctx.fillStyle = 'rgb(58,60,70)'; ctx.fill();
+      ctx.globalAlpha = alfaNegra * kk; ctx.fillStyle = '#000'; ctx.fill();
+    });
+    abriendo.forEach(([c, kk]) => {
+      const p = hexCentro(c.col, c.fila);
+      ctx.beginPath(); trazarHex(p.x, p.y);
+      ctx.globalAlpha = alfaNegra * (1 - kk); ctx.fillStyle = '#000'; ctx.fill();
+    });
     ctx.globalAlpha = 1;
   };
   if(nieblaActiva && !nieblaAplica()) pintarNiebla();
@@ -657,9 +954,11 @@ function dibujarLienzo(){
   // pagables: casilleros que alcanzan los Nitros; los de más van en magenta (antes en rojo: el rojo ahora es la estela normal,
   // 2026-09-24, para que se destaque sobre la niebla). Cada casillero lleva su numerito: los Nitros que suma hasta ahí
   // (porCasillero × pasos; en modo narrativo o en la estela de otro, solo la cuenta de pasos).
-  const dibujarEstela = (celdas, alfa, pagables = Infinity, porCasillero = 1, ext = 0, miedo = null) => {
+  // `desde` (🚶 js/157): mientras el token camina, las casillas que ya pisó no se dibujan (la línea sale de donde va el token).
+  const dibujarEstela = (celdas, alfa, pagables = Infinity, porCasillero = 1, ext = 0, miedo = null, quien = null, desde = 0, tokPos = null) => {
     if(celdas.length < 2) return;
-    const acum = porCasillero > 0 ? costoPasos(celdas, porCasillero, 0, 0, 0, ext, 0, miedo) : null;   // con el terreno lento (arena movediza)
+    const acum = porCasillero > 0 ? costoPasos(celdas, porCasillero, 0, 0, 0, ext, 0, miedo, quien) : null;   // con el terreno lento (arena movediza)
+    if(desde > 0 && desde >= celdas.length - 1 && !tokPos) return;
     const ROJO = '255,38,38', IMPAGO = '226,40,214';
     const casillas = (color, lista) => {
       if(!lista.length) return;
@@ -668,11 +967,13 @@ function dibujarLienzo(){
       ctx.fillStyle = `rgba(${color},${0.26 * alfa})`; ctx.fill();
       ctx.strokeStyle = `rgba(${color},${0.95 * alfa})`; ctx.lineWidth = 2.5 / z; ctx.stroke();
     };
-    casillas(ROJO, celdas.slice(1, pagables + 1));
-    casillas(IMPAGO, celdas.slice(pagables + 1));
+    const vivas = (lista, base) => lista.filter((c, j) => base + j > desde);
+    casillas(ROJO, vivas(celdas.slice(1, pagables + 1), 1));
+    casillas(IMPAGO, vivas(celdas.slice(pagables + 1), pagables + 1));
     const trazarLinea = () => {
       ctx.beginPath();
-      celdas.forEach((c, i) => { const p = hexCentro(c.col, c.fila); if(i) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); });
+      if(tokPos) ctx.moveTo(tokPos.x, tokPos.y);
+      celdas.forEach((c, i) => { if(i < desde || (tokPos && i <= desde)) return; const p = hexCentro(c.col, c.fila); if(i > desde || tokPos) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); });
     };
     // Contorno oscuro debajo, para que el rojo se separe de la niebla y de fondos claros.
     trazarLinea(); ctx.strokeStyle = `rgba(15,8,10,${0.7 * alfa})`; ctx.lineWidth = 8 / z; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
@@ -681,6 +982,7 @@ function dibujarLienzo(){
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = `700 ${11 / z}px "Space Mono", monospace`;
     celdas.slice(1).forEach((c, i) => {
+      if(i + 1 <= desde) return;   // 🚶 ya la pisó
       const p = hexCentro(c.col, c.fila);
       const color = i < pagables ? ROJO : IMPAGO;
       const n = acum ? acum[i] : i + 1;
@@ -744,15 +1046,29 @@ function dibujarLienzo(){
     const tEstela = tokens.get(id);
     if(tEstela && !tokenVisiblePorNiebla(tEstela)) return;   // la estela de lo que no se ve tampoco
     if(!estelaVisibleDe(tEstela)) return;                    // ni la de un oculto ni la de un sigiloso ajeno
+    // 🚶 Mientras camina (js/157), la estela se borra detrás del token; al llegar, ya no queda.
+    const desde = typeof caminataDesde === 'function' ? caminataDesde(id) : -1;
+    if(desde >= 0){ const vt = caminataPosToken(id); dibujarEstela(e.celdas, 1, Infinity, 1, 0, null, null, desde, vt ? {x: vt.x, y: vt.y} : null); animando = true; return; }
+    if(e.camino){ estelas.delete(id); return; }
     dibujarEstela(e.celdas, Math.min(1, resta / 1200));
     animando = true;
   });
-  if(rutaPendiente) dibujarEstela(rutaPendiente.celdas, 1, pasosPagables(rutaPendiente, rutaPendiente.celdas), rutaPendiente.porCasillero || 1, rutaPendiente.ext, rutaPendiente.miedo);
-  if(arrastre && arrastre.movio) dibujarEstela(arrastre.ruta, 1, pasosPagables(arrastre.costo, arrastre.ruta), arrastre.costo ? arrastre.costo.porCasillero : 1, arrastre.costo ? arrastre.costo.ext : 0, arrastre.costo ? arrastre.costo.miedo : null);
+  if(typeof caminataSombra === 'function') caminataSombra(z);
+  if(typeof caminataAnima === 'function' && caminataAnima()) animando = true;   // 🚶 el amago, el temblor y el cepo (js/157)
+  if(rutaPendiente && !(typeof caminatas !== 'undefined' && caminatas.has(rutaPendiente.id))) dibujarEstela(rutaPendiente.celdas, 1, pasosPagables(rutaPendiente, rutaPendiente.celdas), rutaPendiente.porCasillero || 1, rutaPendiente.ext, rutaPendiente.miedo, rutaPendiente.quien);
+  if(arrastre && arrastre.movio) dibujarEstela(arrastre.ruta, 1, pasosPagables(arrastre.costo, arrastre.ruta), arrastre.costo ? arrastre.costo.porCasillero : 1, arrastre.costo ? arrastre.costo.ext : 0, arrastre.costo ? arrastre.costo.miedo : null, arrastre.costo ? arrastre.costo.quien : null);
+  // 🕳 La tierra removida en la ruta (dueño, 2026-12-11): las casillas de las que sale pagando 2 No2 laten en rojo con su «2 No2» (js/46).
+  if(typeof tunelMarcarRuta === 'function'){
+    if(rutaPendiente && !(typeof caminatas !== 'undefined' && caminatas.has(rutaPendiente.id)) && num(rutaPendiente.porCasillero) > 0 && tunelMarcarRuta(rutaPendiente.celdas, rutaPendiente.quien, z)) animando = true;
+    if(arrastre && arrastre.movio && !arrastre.libre && arrastre.costo && num(arrastre.costo.porCasillero) > 0 && tunelMarcarRuta(arrastre.ruta, arrastre.costo.quien, z, arrastre.costo.levita)) animando = true;
+  }
+  if(typeof tunelFlotantesDibujar === 'function' && tunelFlotantesDibujar(z)) animando = true;   // 🕳 el «2 No2» que flota al pasar (js/46)
 
   // 👓 Ver conos: el cono de detección (azul) y la zona de alerta (naranja) de todos los tokens
   // que se ven (los ocultos o en sigilo que no ves, tampoco muestran sus zonas).
-  if(verZonas){
+  // 🕵 Con las «Zonas de riesgo» prendidas (js/124) los lentes no se dibujan: solo lo que miran los rivales, sin el cono propio.
+  const riesgoOn = typeof zonasRiesgoPrendidas === 'function' && zonasRiesgoPrendidas();
+  if(verZonas && !riesgoOn){
     const pintarZona = (lista, relleno, borde) => {
       if(!lista.length) return;
       ctx.beginPath();
@@ -772,6 +1088,7 @@ function dibujarLienzo(){
     });
   }
 
+  if(typeof zonasRiesgoDibujar === 'function') zonasRiesgoDibujar(z);   // 🕵 en sigilo: solo las zonas de los rivales (js/124)
   if(typeof trampaConosDibujar === 'function') trampaConosDibujar(z);   // 🪤👁 los conos de los rivales mientras se elige dónde va una trampa (js/79)
   if(typeof ceboDibujar === 'function' && ceboDibujar(z)) animando = true;   // 💎 el brillo del cebo (js/80)
   if(typeof vigilanciaDibujar === 'function') vigilanciaDibujar(z);   // 👁 el alcance de quien está en vigilancia (js/58)
@@ -804,16 +1121,24 @@ function dibujarLienzo(){
   }
 
   if(typeof aguaOndasDibujar === 'function' && aguaOndasDibujar(z)) animando = true;   // 💧 las ondas de los pasos en el agua (js/50)
+  if(typeof dcDibujar === 'function' && dcDibujar(z)) animando = true;   // ⭕ el aro que late debajo de los del duelo abierto (js/155)
+  if(typeof raizDibujar === 'function' && raizDibujar(z, 'piso')) animando = true;   // 🌱 la grieta y lo de atrás de la Raíz Tentacular (js/153)
+  if(typeof resuFxDibujarPiso === 'function' && resuFxDibujarPiso(z)) animando = true;   // 😇 el círculo del Pacto, en el piso (js/125)
   if(typeof curaDibujarAuras === 'function' && curaDibujarAuras(z)) animando = true;   // ✨ las auras sanadoras, debajo de los tokens (js/70)
   if(typeof estandarteDibujar === 'function' && estandarteDibujar(z)) animando = true;   // 🚩 el aura de un estandarte de guerra (js/73)
+  if(typeof escudoElementalDibujar === 'function' && escudoElementalDibujar(z)) animando = true;   // 🛡 el anillo del Escudo elemental, que sigue al token (js/106)
   if(typeof hexInfoDibujar === 'function') hexInfoDibujar(z);
+  if(typeof casillasMarcaDibujar === 'function' && casillasMarcaDibujar(z)) animando = true;   // 🟦 las casillas que se pueden elegir (js/144)
   if(typeof saltoCasillaDibujar === 'function' && saltoCasillaDibujar(z)) animando = true;   // 🦘 dónde puede caer el Salto (js/105)   // ⬡ la casilla elegida para ver qué la afecta (js/104)
   if(typeof meteoroDibujar === 'function' && meteoroDibujar(z)) animando = true;   // ☄ la sombra de un meteoro por caer (js/74)
   if(typeof flechitasRevisar === 'function') flechitasRevisar();   // ⬆⬇ los estados nuevos de cada token, para las flechitas (js/75)
   if(typeof iconosLimpiar === 'function') iconosLimpiar();   // 🫧 el orden de los íconos de estados de los tokens que ya no están (js/88)
   if(typeof estoicoRevisar === 'function') estoicoRevisar();   // 🗿 Estoicismo: cuántos enemigos pegados tiene cada uno (js/85)
+  if(typeof trincheraRevisar === 'function') trincheraRevisar();   // 🛡 Aguante de trinchera: la Defensa «de ahora» de la Botonera abierta (js/65)
   if(typeof dibujarTuneles === 'function' && dibujarTuneles(z)) animando = true;   // 🕳 la estela del túnel, que aparece y se va de a una casilla (js/46)
   if(typeof dibujarPozos === 'function') dibujarPozos(z);   // 🕳 el pozo de los que están bajo tierra (js/46)
+  if(typeof zonasSeVanDibujar === 'function' && zonasSeVanDibujar(z)) animando = true;   // 💨 las zonas que se van (líquidos, fuego, lava, hielo, comunes; js/149)
+  if(typeof acidoFxDibujar === 'function' && acidoFxDibujar(z, 'piso')) animando = true;   // 🧪 el charco de ácido, debajo de los tokens (js/158)
   if(typeof nubesFantasmaDibujar === 'function' && nubesFantasmaDibujar(z, false)) animando = true;   // ☁ las nubes que se van disipando, debajo de los tokens (js/91)
   // Tokens.
   disposicion = calcularDisposicion();
@@ -822,17 +1147,18 @@ function dibujarLienzo(){
     const sel = seleccion;
     setTimeout(() => { if(seleccion === sel) seleccionar(null); }, 0);
   }
-  const etiquetas = HEX * z >= 22;
+  const etiquetas = HEX * z >= 22, sinDeslizar = mapaMenosAnim();   // 🐢 con «Menos animaciones» el token salta a su casilla
   disposicion.forEach(d => {
     const t = tokens.get(d.id);
     let v = visibles.get(d.id);
-    if(!v || d.arrastrado || d.gancho){ v = {x: d.x, y: d.y}; visibles.set(d.id, v); }
+    if(!v || d.arrastrado || d.gancho || sinDeslizar){ v = {x: d.x, y: d.y}; visibles.set(d.id, v); }
     else{
       const dx = d.x - v.x, dy = d.y - v.y;
       if(Math.abs(dx) + Math.abs(dy) > 0.5){ v.x += dx * 0.25; v.y += dy * 0.25; animando = true; }
       else{ v.x = d.x; v.y = d.y; }
     }
     const x = v.x, y = v.y, rad = d.radio;
+    if(d.tv){ ctx.save(); ctx.translate(x, y); ctx.scale(d.tv.sx, d.tv.sy); ctx.translate(-x, -y); animando = true; }   // 📺 el Parpadeo (js/111)
     // Hexágono del token: mismo tamaño y orientación que la casilla de la
     // grilla (fijo — no rota con el frente), para que calce con el mapa.
     const puntos = verticesHex(x, y, rad);
@@ -840,6 +1166,17 @@ function dibujarLienzo(){
       const pulso = 0.5 + 0.5 * Math.sin(performance.now() / 300);
       ctx.save(); trazarPuntos(verticesHex(x, y, rad * (1.30 + 0.10 * pulso)));
       ctx.strokeStyle = `rgba(90,210,255,${0.6 + 0.4 * pulso})`; ctx.lineWidth = (3 + 2 * pulso) / z; ctx.shadowColor = 'rgba(90,210,255,.9)'; ctx.shadowBlur = 14 / z; ctx.stroke();
+      ctx.restore(); animando = true;
+    }
+    if(typeof objetivosBonos !== 'undefined' && objetivosBonos && objetivosBonos.has(d.id)){   // 🏷 los bonos del arma contra este blanco (js/35, dueño 2026-12-08)
+      const txt = '🏷 ' + objetivosBonos.get(d.id).join(' · '), pulso = 0.5 + 0.5 * Math.sin(performance.now() / 260);
+      ctx.save();
+      ctx.font = `700 ${13 / z}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const w = ctx.measureText(txt).width + 14 / z, h = 22 / z, ly = y - rad * 1.55;
+      ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x - w / 2, ly - h / 2, w, h, 6 / z); else ctx.rect(x - w / 2, ly - h / 2, w, h);
+      ctx.fillStyle = 'rgba(20,14,4,.88)'; ctx.fill();
+      ctx.strokeStyle = `rgba(255,200,60,${0.6 + 0.4 * pulso})`; ctx.lineWidth = (1.5 + 1.5 * pulso) / z; ctx.shadowColor = 'rgba(255,190,60,.9)'; ctx.shadowBlur = 10 / z; ctx.stroke();
+      ctx.shadowBlur = 0; ctx.fillStyle = '#FFD666'; ctx.fillText(txt, x, ly + 0.5 / z);
       ctx.restore(); animando = true;
     }
     if(objetivosResaltados && objetivosResaltados.has(d.id)){   // al elegir un objetivo: los que están a tu alcance laten
@@ -860,6 +1197,9 @@ function dibujarLienzo(){
     if(etereoDe(t)) ctx.globalAlpha = Math.min(ctx.globalAlpha, 0.55);   // 👁 etéreo: se ve, transparente
     // Titila (2026-10-06, dueño: «como en el Contra»): con cualquier estado que lo hace invulnerable, prende y apaga rápido.
     if(tokenTitila(t)){ if(Math.floor(performance.now() / 260) % 2) ctx.globalAlpha *= 0.2; animando = true; }
+    if(typeof resuFxAlfa === 'function'){ const ra = resuFxAlfa(d.id); if(ra < 1){ ctx.globalAlpha *= ra; animando = true; } }   // 🔥 el Fénix lo consume y lo devuelve (js/125)
+    if(typeof reveladoFxAlfa === 'function'){ const ra = reveladoFxAlfa(d.id); if(ra < 1){ ctx.globalAlpha *= ra; animando = true; } }   // 🥷 aparece al revelarse (js/145)
+    if(typeof acidoFxAlfa === 'function' && acidoFxAlfa(d.id) < 1){ ctx.globalAlpha = 0; animando = true; }   // 🧪 lo reemplaza el blob de ácido (js/158)
 
     trazarPuntos(verticesHex(x + 2 / z, y + 3 / z, rad));
     ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill();
@@ -880,7 +1220,9 @@ function dibujarLienzo(){
       ctx.drawImage(mini, -rad, -rad, rad * 2, rad * 2);
       ctx.restore();
     }
-    if(est && (est.muerto || est.dormida)){
+    const caidaEspera = !!(est && est.muerto && typeof ataqueCaidaEspera === 'function' && ataqueCaidaEspera(d.id));   // 💀 la ✕ espera al tajo (js/159)
+    if(caidaEspera) animando = true;
+    if(est && ((est.muerto && !caidaEspera) || est.dormida)){
       trazarPuntos(puntos);
       ctx.fillStyle = 'rgba(15,12,14,.62)'; ctx.fill();
     }
@@ -897,13 +1239,22 @@ function dibujarLienzo(){
       const [fx1, fy1] = puntos[frenteI], [fx2, fy2] = puntos[(frenteI + 1) % 6];
       trazarFrente(fx1, fy1, fx2, fy2, rad, z, x, y);
     }
-    { const at = typeof atrapaDeToken === 'function' ? atrapaDeToken(est) : ''; if(at){ dibujarAtrapa(at, x, y, rad, z, semillaDe(d.id)); animando = true; } }   // 🕸 atrapado en una telaraña o una red (js/68)
+    { const at = typeof atrapaDeToken === 'function' ? atrapaDeToken(est) : ''; if(at === 'raiz'){ if(typeof raizAtrapa === 'function') raizAtrapa(d.id); } else if(at === 'enredadera'){ if(typeof enredaderaAtrapaDibujar === 'function'){ enredaderaAtrapaDibujar(d.id, x, y, rad, z); animando = true; } } else if(at){ dibujarAtrapa(at, x, y, rad, z, semillaDe(d.id)); animando = true; } }   // 🌱 la Raíz lo dibuja js/153   // 🕸 atrapado en una telaraña o una red (js/68)
     if(typeof curaDibujarDestello === 'function' && curaDibujarDestello(d.id, x, y, rad, z)) animando = true;   // ✨ la cura de un pulso (js/70)
-    if(polillaRevolotea(est)){ dibujarPolillita(x, y, rad, z, semillaDe(d.id)); animando = true; }   // 🦋 la Polilla, revoloteando
+    if(polillaDibujarToken(d.id, est, x, y, rad, z)) animando = true;   // 🦋 la Polilla, revoloteando (y cuando se va volando)
+    if(vaquitaDibujarToken(d.id, est, x, y, rad, z)) animando = true;   // 🐞 la Vaquita de San Antonio (y cuando se va volando)
+    if(typeof sanguijuelaDibujarToken === 'function' && sanguijuelaDibujarToken(d.id, est, x, y, rad, z)) animando = true;   // 🪱 la Sanguijuela pegada (y cuando cae, js/119)
     if(typeof flechitasDibujar === 'function' && flechitasDibujar(d.id, x, y, rad, z)) animando = true;
     if(typeof estoicoDibujar === 'function' && estoicoDibujar(d.id, x, y, rad, z)) animando = true;   // 🗿 el ±2 🛡 del Estoicismo (js/85)
     if(typeof provocadoDibujar === 'function' && provocadoDibujar(d.id, x, y, rad, z)) animando = true;   // 😤 contra quién va un provocado (js/77)   // ⬆⬇ recibió un buff o un debuff (js/75)
 
+    const porOjo = reveladoPorOjo(t);   // 👁 (2026-11-24) lo ve solo porque el GM está revelando lo oculto: contorno rojo punteado y un 👁
+    if(porOjo){
+      const ga = ctx.globalAlpha; ctx.globalAlpha = 1;
+      trazarPuntos(verticesHex(x, y, rad + 9 / z));
+      ctx.setLineDash([7 / z, 5 / z]); ctx.strokeStyle = 'rgba(232,90,80,1)'; ctx.lineWidth = 3 / z; ctx.stroke(); ctx.setLineDash([]);
+      ctx.globalAlpha = ga;
+    }
     if(seleccion === d.id){
       trazarPuntos(verticesHex(x, y, rad + 5 / z));
       ctx.strokeStyle = '#EDE3D2'; ctx.lineWidth = 2.5 / z; ctx.stroke();
@@ -917,7 +1268,7 @@ function dibujarLienzo(){
       ctx.fillText(inicial(nombre), x, y + rad * 0.05);
       ctx.shadowBlur = 0;
     }
-    if(est && est.muerto){
+    if(est && est.muerto && !caidaEspera){
       ctx.strokeStyle = HP_COLOR; ctx.lineWidth = Math.max(2 / z, rad * 0.14);
       const k = rad * 0.45;
       ctx.beginPath(); ctx.moveTo(x - k, y - k); ctx.lineTo(x + k, y + k); ctx.moveTo(x + k, y - k); ctx.lineTo(x - k, y + k); ctx.stroke();
@@ -928,6 +1279,7 @@ function dibujarLienzo(){
     {
       const marcas = [];
       if(t.oculto) marcas.push('🙈');
+      if(porOjo) marcas.push('👁');
       if(enSigilo(t) && typeof iconosEstadosDibujar !== 'function') marcas.push('🥷');   // (con los íconos de estados, el Sigilo va en la ronda: 🕶, js/88)
       if(modoMapa === 'combate' && tokenSinArma(t) && typeof iconosEstadosDibujar !== 'function') marcas.push('✋');   // ✋ nada en la mano (paso 5): pega sin arma (con js/88, va en la ronda de los estados: 2026-11-01)
       if(marcas.length){
@@ -950,8 +1302,8 @@ function dibujarLienzo(){
     // (rad*sqrt3/2: el hexágono de lado arriba no llega a "rad" de alto.)
     const bordeV = rad * SQ3 / 2;
     let debajo = y + bordeV + 3 / z;
-    // 🫧😱💤 Los íconos de los estados en los vértices y los lados del token (js/88, 2026-11-01); si ocupan abajo, las barras bajan.
-    if(typeof iconosEstadosDibujar === 'function' && (est || (modoMapa === 'combate' && tokenSinArma(t)))){   // (✋ nada en la mano también va en la ronda)
+    // 🫧😱💤 Los íconos de los estados en los vértices del token (js/88, 2026-11-01; agrupados o de lejos, P350): se anotan acá y se pintan después de todos los tokens; si ocupan abajo, las barras bajan.
+    if(typeof iconosEstadosDibujar === 'function' && (est || (modoMapa === 'combate' && tokenSinArma(t))) && !(typeof acidoFxAlfa === 'function' && acidoFxAlfa(d.id) < 1)){   // (🧪 sin íconos mientras lo reemplaza el blob, js/158)   // (✋ nada en la mano también va en la ronda)
       const ie = iconosEstadosDibujar(d.id, t, est || {estados: []}, x, y, rad, z);
       if(ie.animando) animando = true;
       if(ie.abajo > 0) debajo += ie.abajo;
@@ -1007,9 +1359,14 @@ function dibujarLienzo(){
       ctx.fillText(texto, x, ty);
     }
     ctx.globalAlpha = 1;
+    if(d.tv) ctx.restore();
   });
+  // 🔘 Los iconitos de estado, encima de todos los tokens (P350, 2026-11-26): la barra de vida de un token de arriba ya no tapa los del de abajo (js/88).
+  if(typeof iconosPintarPendientes === 'function') iconosPintarPendientes();
   if(dibujarNieblaVarita(z)) animando = true;   // la niebla de una varita, encima de los tokens (2026-10-05)
   if(typeof nubesFantasmaDibujar === 'function' && nubesFantasmaDibujar(z, true)) animando = true;   // ☁ la niebla que se va disipando (js/91)
+  bichosPintar();   // 🦋🐞 la Polilla y la Vaquita, encima de todo (también de los íconos de los estados)
+  relojesDibujar(relojes, z);   // ⏳ los turnos que les quedan a las zonas, encima de todo eso (debajo de la niebla de guerra)
 
   // Trazos del lápiz: los temporales se ven un rato y se desvanecen sobre
   // el final (los borra el que los ve, por eso conviene que se note antes
@@ -1206,13 +1563,16 @@ function dibujarLienzo(){
   // TODOS los conectados (no solo el GM) mientras dura la cascada — ver escucharAreas().
   areasActivas.forEach(a => {
     if(typeof areaDeOtroMapa === 'function' && areaDeOtroMapa(a)) return;   // 🗺 un área de otro mapa no se dibuja acá
-    if(!(a.centro && (a.centro.cono || Array.isArray(a.centro.linea)))){ dibujarAuraHex(a.centro, {radio: a.radio, color: '#9B7BD4'}, z); return; }
+    if(a.hab && a.hab.zonaId) return;   // 💨 la tanda de duelos de una zona (js/112): ya se ve la nube
+    if(a.hab && a.hab.oculta && typeof areaOcultaLaVeo === 'function' && !areaOcultaLaVeo(a)) return;   // 🙈 el área contra alguien escondido (P263): solo quien lo ve
+    const porOjo = !!(a.hab && a.hab.oculta && typeof areaOcultaPorOjo === 'function' && areaOcultaPorOjo(a));   // 👁 solo por Revelar lo oculto: en rojo
+    if(!(a.centro && (a.centro.cono || Array.isArray(a.centro.linea)))){ dibujarAuraHex(a.centro, {radio: a.radio, color: porOjo ? '#D8524B' : '#9B7BD4'}, z); return; }
     // El cono de una habilidad (Sonic Boom) o su línea recta (Varita láser): sus casillas, en el mismo violeta.
-    const celdas = Array.isArray(a.centro.linea) ? a.centro.linea.map(k => nbUnpack(k)) : zonasSigilo({col: a.centro.col, fila: a.centro.fila, rotacion: num(a.centro.rot)}).cono;
+    const celdas = Array.isArray(a.centro.linea) ? a.centro.linea.map(k => nbUnpack(k)) : zonasSigilo({col: a.centro.col, fila: a.centro.fila, rotacion: num(a.centro.rot)}, {area: true}).cono;
     ctx.beginPath();
     celdas.forEach(c => { const p = hexCentro(c.col, c.fila); trazarHex(p.x, p.y); });
-    ctx.fillStyle = 'rgba(155,123,212,.28)'; ctx.fill();
-    ctx.strokeStyle = 'rgba(155,123,212,.9)'; ctx.lineWidth = 2 / z; ctx.stroke();
+    ctx.fillStyle = porOjo ? 'rgba(216,82,75,.22)' : 'rgba(155,123,212,.28)'; ctx.fill();
+    ctx.strokeStyle = porOjo ? 'rgba(216,82,75,.9)' : 'rgba(155,123,212,.9)'; ctx.lineWidth = 2 / z; ctx.stroke();
   });
 
   if(typeof lineaPreview !== 'undefined' && lineaPreview) dibujarLineaPreview(z);   // la línea recta que se está apuntando
@@ -1222,17 +1582,34 @@ function dibujarLienzo(){
   if(typeof dibujarEfectosRayo === 'function' && dibujarEfectosRayo()) animando = true;
   if(typeof dibujarEfectosOnda === 'function' && dibujarEfectosOnda(z)) animando = true;   // 💥 la onda del Shockwave (js/94)
   if(typeof dibujarEfectosEscudoHumano === 'function' && dibujarEfectosEscudoHumano(z)) animando = true;   // 🛡 el lazo y el golpe repartido del Escudo humano (js/95)
-  if(typeof dibujarEfectosTransfusion === 'function' && dibujarEfectosTransfusion(z)) animando = true;   // 🩸 el chorro de la Transfusión (js/92)   // la Descarga que salta (js/19)
-  if(typeof dibujarEfectosGancho === 'function' && dibujarEfectosGancho(z)) animando = true;   // 🪝 la cadena y el gancho de Arrastrar (js/96)
+  if(typeof dibujarEfectosTransfusion === 'function' && dibujarEfectosTransfusion(z)) animando = true;
+  if(typeof lluviaDibujar === 'function' && lluviaDibujar(z)) animando = true;   // 🌩 la lluvia de la Tormenta con su contador (js/118)
+  if(typeof areaPreviaDibujar === 'function') areaPreviaDibujar(z);   // 👁 el área siguiendo al mouse mientras se marca el centro (js/118)   // 🩸 el chorro de la Transfusión (js/92)   // la Descarga que salta (js/19)
+  if(typeof dibujarEfectosGancho === 'function' && dibujarEfectosGancho(z)) animando = true;
+  if(typeof reveladoFxDibujar === 'function' && reveladoFxDibujar(z)) animando = true;   // 🥷 el humo que se deshace al revelarse (js/145)
+  if(typeof dibujarEfectosBlinkTv === 'function' && dibujarEfectosBlinkTv(z)) animando = true;   // 📺 el Parpadeo como un televisor viejo (js/111)
+  if(typeof mosquitosEncima === 'function') mosquitosEncima();   // 🦟 la Nube de mosquitos vuela encima de los tokens (js/152)
+  if(typeof raizDibujar === 'function' && raizDibujar(z, 'aire')) animando = true;   // 🌱 el tentáculo, encima de los tokens (js/153)
+  if(typeof duendeDibujar === 'function' && duendeDibujar(z)) animando = true;
+  if(typeof ataqueFxDibujar === 'function' && ataqueFxDibujar(z)) animando = true;   // ⚔ la espada, el esquive, el parry y el tajo del ataque común (js/159)
+  if(typeof resDibujar === 'function' && resDibujar(z)) animando = true;   // 💥 «−N» / «+N» / «¡CRÍTICO!» al aplicar (js/156)   // 💧 el Duende aguatero, encima de los tokens (js/154)
+  if(typeof dibujarEfectosResu === 'function' && dibujarEfectosResu(z)) animando = true;   // ✨ las animaciones de resurrección: Ankh, Fénix, Revive, Pacto (js/125)
+  if(typeof controlHazDibujar === 'function' && controlHazDibujar(z)) animando = true;   // 🧠 el haz del Control Mental (js/164)
+  if(typeof dibujarEfectosLanza === 'function' && dibujarEfectosLanza(z)) animando = true;   // (sigue abajo)
+  if(typeof teleFxDibujar === 'function' && teleFxDibujar(z)) animando = true;   // 🔮 el haz de la Telekinesis y el arrebato (js/147)   // ✨ la Lanza arcana (js/120, 2026-11-19)
+  if(typeof dibujarEfectosCambio === 'function' && dibujarEfectosCambio(z)) animando = true;   // 🔄 Cambiar de lugar (js/107)   // 🪝 la cadena y el gancho de Arrastrar (js/96)
   if(typeof dibujarEfectosExplosion === 'function' && dibujarEfectosExplosion()) animando = true;
+  if(typeof acidoFxDibujar === 'function' && acidoFxDibujar(z, 'aire')) animando = true;   // 🧪 el blob, las grietas y el estallido (js/158)
+  if(typeof cepoDibujar === 'function' && cepoDibujar(z)) animando = true;   // 🪤 el cepo que sale del suelo y se cierra (js/157)
   if(typeof dibujarEfectosRuleta === 'function' && dibujarEfectosRuleta()) animando = true;
-  if(typeof armasTitilan === 'function' && armasTitilan()) animando = true;   // ✨ lo que se puede levantar titila (js/27, 2026-10-22)   // 🤺 la ruleta del Desarmar (js/62)   // 💥 la trampa que explota (js/19)
+  if(typeof armasTitilan === 'function' && armasTitilan()) animando = true;
+  if(typeof teleAnima === 'function' && teleAnima()) animando = true;   // 🔮 el halo de la Telekinesis gira (js/147)   // ✨ lo que se puede levantar titila (js/27, 2026-10-22)   // 🤺 la ruleta del Desarmar (js/62)   // 💥 la trampa que explota (js/19)
   if(typeof dibujarConfusionNumeros === 'function') dibujarConfusionNumeros();   // el objetivo al azar de la Confusión (js/20)
 
   // Mientras se arrastra un token en combate, una esferita con los Nitros que le quedarían al llegar a donde está el
   // mouse queda pegada al token (verde; en magenta si se pasa) — no depende del anillo del HUD (2026-09-24).
   if(arrastre && arrastre.movio && !arrastre.libre && arrastre.costo && modoMapa === 'combate' && tokens.has(arrastre.id)){
-    const porCas = arrastre.costo.porCasillero, gastado = costoRuta(arrastre.ruta, porCas, Math.max(0, arrastre.ruta.length - 1), arrastre.costo.gratis, arrastre.costo.recargo, arrastre.costo.levita, arrastre.costo.ext, arrastre.costo.sprint, arrastre.costo.miedo);
+    const porCas = arrastre.costo.porCasillero, gastado = costoRuta(arrastre.ruta, porCas, Math.max(0, arrastre.ruta.length - 1), arrastre.costo.gratis, arrastre.costo.recargo, arrastre.costo.levita, arrastre.costo.ext, arrastre.costo.sprint, arrastre.costo.miedo, arrastre.costo.quien);
     const quedan = arrastre.costo.disponibles - gastado;
     const bx = arrastre.x + HEX * 0.75, by = arrastre.y - HEX * 0.75, rad = 17 / z;
     ctx.save();
@@ -1260,6 +1637,86 @@ function dibujarLienzo(){
   return animando;
 }
 
+/* ⏳ El relojito de las zonas con duración (2026-11-28, dueño: «que las zonas que están en el mapa por un tiempo determinado muestren un iconito con
+   un reloj de arena que muestre cuántos turnos les queda»). «⏳ N» con la cuenta de elementoTurnosQuedan (js/07, la misma con la que se borra), sobre
+   un VÉRTICE de la zona (ZonaDetalle.relojVertice, P384: del borde si hay uno libre, si no uno de adentro; sin token en sus tres casillas, arriba si
+   se puede, y se queda donde estaba mientras siga libre). Del tamaño de la pantalla (entre 11 y 16 px según el zoom), así se lee de cerca y de lejos.
+   Lo que no cambia no se recalcula: el lugar se guarda por elemento con una firma (sus casillas, los tokens a la vista y sus casillas) y el ancho del
+   texto, por texto y tamaño. */
+const relojCache = new Map(), relojAnchos = new Map();
+function relojOcupadas(){
+  // Las casillas con un token que esta pantalla ve (los ocultos o tapados por la niebla no cuentan: no se delatan).
+  const set = new Set();
+  (disposicion || []).forEach(d => { const t = tokens.get(d.id); if(t) set.add(t.col + ',' + t.fila); });
+  return set;
+}
+function relojIcono(el, celdas){
+  // La casilla con el dibujo propio del elemento (la ficha de la trampa, el 🌀, el número del fuego): mejor no taparla.
+  if(el.trampa && typeof trampaCentro === 'function'){ const c = trampaCentro(el); return c ? c.col + ',' + c.fila : ''; }
+  if(el.portal) return celdas[0].col + ',' + celdas[0].fila;
+  if(el.fuego){ const c = celdas[Math.floor(celdas.length / 2)]; return c.col + ',' + c.fila; }
+  return '';
+}
+const relojEsquinas = c => { const p = hexCentro(c.col, c.fila); return ESQUINAS.map(([dx, dy]) => ({x: p.x + dx, y: p.y + dy})); };
+function relojesDibujar(lista, z){
+  if(!lista.length){ if(relojCache.size) relojCache.clear(); return; }
+  const ocup = relojOcupadas(), firmaOcup = [...ocup].join(';'), vivos = new Set();
+  const px = Math.max(11, Math.min(16, HEX * z * 0.3)), font = `700 ${px / z}px "Space Mono", monospace`;
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = font;
+  const firmaOrden = (iniciativa.orden || []).map(o => o.id).join(',');
+  lista.forEach(([id, el, celdas]) => {
+    vivos.add(id);
+    let c = relojCache.get(id);
+    // Los turnos y el texto: solo cuando cambia algo de lo que entra en la cuenta (sus turnos, el Mantenimiento, quién la puso, el orden de turnos).
+    const fq = `${el.venceMant}|${el.turnos}|${mantenimientoNumero}|${el.zonaCasteadorRef || ''}|${el.trampaEstado || ''}|${el.relojModo || ''}|${el.relojDe || ''}|${firmaOrden}`;
+    if(!c || c.fq !== fq){
+      const q = elementoTurnosQuedan(el), sin = !q && ZonaDetalle.relojSinPuede(el);
+      // Sin cero (2026-11-28): con 0 se está yendo y no se dibuja; sin contador, «⏳ –».
+      c = {...(c || {}), fq, q, sin, txt: ZonaDetalle.relojMuestra(q) ? ZonaDetalle.relojTexto(q.quedan) : sin ? ZonaDetalle.RELOJ_SIN : ''};
+      relojCache.set(id, c);
+    }
+    const q = c.q;
+    c.caja = null;
+    if(!c.txt) return;
+    const icono = relojIcono(el, celdas);
+    const firma = `${el.origen.col},${el.origen.fila},${el.rotacion || 0},${celdas.length},${celdas[0].col},${celdas[0].fila}|${icono}|${firmaOcup}`;
+    if(c.firma !== firma){
+      if(el.acelerador){ const m = celdas[Math.floor(celdas.length / 2)], p0 = hexCentro(m.col, m.fila); c.lugar = {x: p0.x, y: p0.y + HEX * 0.9}; }   // el Acelerador: debajo del círculo, para no tapar las flechitas
+      else{
+        const obst = [...ocup].map(k => { const [col, fila] = k.split(',').map(Number); return hexCentro(col, fila); });
+        if(icono){ const [col, fila] = icono.split(',').map(Number); obst.push(hexCentro(col, fila)); }
+        c.lugar = ZonaDetalle.relojVertice(celdas, {esquinas: relojEsquinas, obstaculos: obst, radio: HEX, previo: c.lugar || null});
+      }
+      c.firma = firma;
+    }
+    if(!c.lugar) return;
+    const txt = c.txt, kw = txt + '|' + px;
+    let w0 = relojAnchos.get(kw);
+    if(w0 === undefined){ w0 = ctx.measureText(txt).width * z; relojAnchos.set(kw, w0); }   // (el ancho en píxeles de pantalla)
+    const x = c.lugar.x, y = c.lugar.y;
+    const w = (w0 + 10) / z, h = (px + 6) / z, r = 4 / z;
+    // ⏳ Es un botón para quien lo puede configurar (el GM y quien lo puso): relojEn (js/06) mira esta caja.
+    c.caja = puedeManipularElemento(el) ? {x0: x - w / 2, y0: y - h / 2, x1: x + w / 2, y1: y + h / 2} : null;
+    const rojo = !c.sin && q && q.quedan <= 1;
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(x - w / 2, y - h / 2, w, h, r); else ctx.rect(x - w / 2, y - h / 2, w, h);
+    ctx.fillStyle = c.sin ? 'rgba(15,12,14,.62)' : rojo ? 'rgba(70,22,18,.92)' : 'rgba(15,12,14,.88)'; ctx.fill();
+    if(c.sin) ctx.setLineDash([3 / z, 2 / z]);
+    ctx.strokeStyle = c.sin ? 'rgba(237,227,210,.6)' : rojo ? 'rgba(255,170,120,.95)' : 'rgba(237,227,210,.9)'; ctx.lineWidth = 1.2 / z; ctx.stroke();
+    if(c.sin) ctx.setLineDash([]);
+    ctx.fillStyle = c.sin ? 'rgba(237,227,210,.75)' : rojo ? '#FFD2B0' : '#EDE3D2'; ctx.fillText(txt, x, y + 0.5 / z);
+  });
+  ctx.restore();
+  if(relojCache.size > vivos.size) [...relojCache.keys()].forEach(k => { if(!vivos.has(k)) relojCache.delete(k); });
+  if(relojAnchos.size > 200) relojAnchos.clear();
+}
+// ⏳ ¿Hay un relojito-botón en ese punto del mundo? (2026-11-28) → el id del elemento, o null. Solo los que esta pantalla puede configurar.
+function relojEn(x, y){
+  let hit = null;
+  relojCache.forEach((c, id) => { const b = c.caja; if(b && x >= b.x0 - 2 && x <= b.x1 + 2 && y >= b.y0 - 2 && y <= b.y1 + 2 && elementos.has(id)) hit = id; });
+  return hit;
+}
 function tokenEn(x, y){
   for(let i = disposicion.length - 1; i >= 0; i--){
     const d = disposicion[i];

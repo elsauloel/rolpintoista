@@ -33,14 +33,16 @@ const CreepDuelo = (() => {
     if(motivo && !/No2/.test(motivo)){ ui.toast(`${sc.nombre}: ${h.nombre || 'Habilidad'} no se puede usar — ${motivo}`); return null; }   // (un Flash no gasta No2)
     const sp = C().modoSP(sc);
     if(sp && C().spActual(sc) < C().costoSpHab(sc, h)){ ui.toast(`${sc.nombre}: no le alcanza el SP para ${h.nombre || 'el Flash'} (cuesta ${fmt(C().costoSpHab(sc, h))}, tiene ${fmt(C().spActual(sc))})`); return null; }
-    const p = await ConfirmarTurno.flash(`⚡ ${h.nombre || 'Flash'}`, costoFlashDe(sc, h), {quien: sc.nombre, ident: {nombre: sc.nombre, ref: sc.id}});
+    // ⚡ Con cooldown, en turno ajeno además paga su SP (dueño, 2026-12-11): `spAjeno` (en su turno, sin SP).
+    const p = await ConfirmarTurno.flash(`⚡ ${h.nombre || 'Flash'}`, costoFlashDe(sc, h), {quien: sc.nombre, ident: {nombre: sc.nombre, ref: sc.id}, ...(sp ? {} : {spAjeno: C().costoSpHab(sc, h)})});
     if(!p) return null;
+    if(!sp && num(p.sp) > C().spActual(sc) && !(await (typeof Confirmar !== 'undefined' ? Confirmar.preguntar(`${sc.nombre} tiene ${fmt(C().spActual(sc))} de SP y el ⚡ Flash en turno ajeno cuesta ${fmt(num(p.sp))}. ¿Usarlo igual? (queda en 0)`, {titulo: 'No le alcanza el SP', icono: '💧', si: 'Usarlo igual', no: 'No'}) : Promise.resolve(true)))) return null;
     return ui.cambiar(ref, c => {
       const hh = (c.habilidades || []).find(x => x.id === habId);
       if(p.hp > 0 && num(c.hp) <= p.hp) return {error: `${c.nombre}: no le alcanza la vida para ${h.nombre} (${fmt(p.hp)} HP)`};
       if(sp){ if(C().spActual(c) < num(p.sp)) return {error: `${c.nombre}: no le alcanza el SP para ${h.nombre} (cuesta ${fmt(num(p.sp))})`}; c.sp = Math.max(0, C().spActual(c) - num(p.sp)); }
-      else if(hh) hh.cdActual = p.cd;
-      if(p.hp > 0) c.hp = num(c.hp) - p.hp;
+      else{ if(hh) hh.cdActual = p.cd; if(num(p.sp) > 0) c.sp = Math.max(0, C().spActual(c) - num(p.sp)); }   // ⚡ y su SP, en turno ajeno (2026-12-11)
+      if(p.hp > 0) c.hp = Math.max(0, num(c.hp) - p.hp);   // 🩸 no baja de 0 (P292)
       return p;
     });
   }
@@ -86,7 +88,7 @@ const CreepDuelo = (() => {
   }
   // El PdG del ataque con arreglos, con lo que le suma la habilidad (los No2 ya los cobró la habilidad).
   function pdgDeArreglos(sc, atq){
-    return A().tirada(`${sc.nombre} · PdG`, C().statValor(sc, 'pdg') + num(atq && atq.mods && atq.mods.pdg) + Combatiente.pdgExtraArma(st => C().modTotal(sc, st), {tipoDado: Combatiente.armaEnMano(sc).tipoDado, armaDeRango: Combatiente.armaEnMano(sc).armaDeRango}), sc, 'pdg');
+    return A().tirada(`${sc.nombre} · PdG`, C().statValor(sc, 'pdg') + num(atq && atq.mods && atq.mods.pdg) + Combatiente.pdgExtraArma(st => C().modTotal(sc, st), Combatiente.armaEnMano(sc)), sc, 'pdg');
   }
 
   function hooks(ui){
@@ -96,9 +98,10 @@ const CreepDuelo = (() => {
     // La fórmula del daño del arma del creep (la del gancho `dano` y la que muestra el botón).
     function formulaDano(sc, d){
       // 🛡 El Golpe de escudo (2026-10-27, dueño: «usa el escudo como si fuera un arma de tipo 10… si es un escudo que pesa 3, tira 3 de 10 y daño»):
-      // el escudo, no el arma: tantos d10 como su peso (mínimo 1) + el Dmg.
+      // el escudo, no el arma. Desde el 2026-11-10 (dueño, «la 2 me parece correcta»): 1d10 + el peso del escudo (fijo) + el Dmg
+      // (antes, tantos d10 como el peso: con escudos pesados pegaba más que un warrior). Nunca es crítico (comun/duelo.js entrarCritico).
       const eg = d.ataque.tipo === 'habilidad-arma' && d.ataque.escudoGolpe ? d.ataque.escudoGolpe : null;
-      let formula = eg ? `${Math.max(1, Math.round(num(eg.peso)))}d10 + ${fmt(Math.max(0, num(C().statValor(sc, 'dmg'))))}` : C().danoTxt(sc, C().statValor(sc, 'dmg'));
+      let formula = eg ? Combatiente.golpeEscudoFormula(eg.peso, C().statValor(sc, 'dmg')) : C().danoTxt(sc, C().statValor(sc, 'dmg'));
       const m = d.ataque.tipo === 'habilidad-arma' ? (d.ataque.mods || {}) : null;   // lo que le suma la habilidad: dados del Tipo del arma y daño fijo
       if(m){
         if(num(m.dados) > 0) formula += ` + ${Math.round(num(m.dados))}d${eg ? 10 : Combatiente.armaEnMano(sc).tipoDado}`;
@@ -124,17 +127,17 @@ const CreepDuelo = (() => {
           return t.stat ? {formula: formulaDe(A().tirada('', habStat(sc, t.stat) + num(t.bono), sc, t.stat)), ...L('stat|' + t.stat)} : null;
         }
         const scEva = {...sc, estados: Combatiente.ciegoContraDistancia(d, sc.estados)};   // 🙈 ciego contra un ataque a distancia
-        if(campo === 'contra') return modo ? {formula: formulaDe(A().tirada('', habStat(sc, modo), modo === 'eva' ? scEva : sc, modo)), ...L('stat|' + modo)} : null;
+        if(campo === 'contra') return modo ? {formula: modo === 'eva' ? Combatiente.conFijo(formulaDe(A().tirada('', habStat(sc, modo), scEva, modo)), Combatiente.fantasmaEvaHab(d, st => num(C().modTotal(sc, st)))) : formulaDe(A().tirada('', habStat(sc, modo), sc, modo)), ...L('stat|' + modo)} : null;   // 👻 + el Paso fantasma
         if(campo === 'eva'){ const ee = evaEsp(sc, d); return {formula: formulaDe(A().tirada('', C().statValor(sc, 'eva') + ee.val, scEva, 'eva', ee.fijo)), ...L('stat|eva')}; }
-        if(campo === 'parry') return {formula: formulaDe(A().tirada('', C().statValor(sc, 'parry'), sc, 'parry')), ...L('stat|parry')};
+        if(campo === 'parry') return {formula: formulaDe(A().tirada('', C().parryValor(sc, modo || ''), sc, 'parry')), ...L('stat|parry')};   // modo = la pieza (itemId), 2026-11-07
         if(campo === 'pdg'){
           const t = d.ataque.tipo === 'habilidad-arma' ? pdgDeArreglos(sc, d.ataque) : A().tiradaAtaque(sc, d.ataque.tipo === 'normal' ? 'normal' : d.ataque.tipo, d.ataque.contraHab ? 2 : 0);
           const tipo = d.ataque.tipo, costo = tipo === 'oportunidad' ? C().costoOportunidad(sc) : tipo === 'contra' ? C().costoContraataque(sc) : C().costoAtaque(sc);
-          return {formula: formulaDe(t), ...L('atacar|'), costo: Combatiente.costoAtaqueLineas({tipoArma: Combatiente.armaEnMano(sc).tipoDado, arma: Combatiente.armaDeCombatiente(sc), hechos: Combatiente.ataquesConArmaCreep(sc), ...(Combatiente.armasDeMano(sc).length > 1 ? {porArma: true} : {}), costo, tiene: num(sc.nitros), ataque: tipo})};
+          return {formula: formulaDe(t), ...L('atacar|'), costo: Combatiente.costoAtaqueLineas({tipoArma: Combatiente.armaEnMano(sc).tipoDado, arma: Combatiente.armaDeCombatiente(sc), hechos: Combatiente.ataquesConArmaCreep(sc), ...(Combatiente.armasDeMano(sc).length > 1 ? {porArma: true} : {}), costo, tiene: num(sc.nitros), ataque: tipo, valorDe: st => C().modTotal(sc, st)})};
         }
         if(campo === 'fuerza') return {formula: formulaDe(A().tirada('', C().fuerzaGolpeValor(sc))), ...L('stat|fue'), titulo: `${sc.nombre} · Fuerza del golpe`};
-        if(campo === 'bloqueo') return {formula: formulaDe(A().tirada('', C().bloqueoValor(sc) + A().bloqueoFirmeCreep(sc), sc, 'bloqueo')), ...L('stat|bloqueo'), titulo: `${sc.nombre} · Bloqueo`};
-        if(campo === 'dano'){ const ae = Combatiente.armaElementalDelGolpe(sc.estados, d.id, (cc => { const a = Combatiente.armaPrincipal(cc); return a ? {id: a.id, nombre: a.nombre} : null; })(sc)); return {formula: formulaDano(sc, d) + (ae ? ` + ${ae.txt}` : ''), ...L('danio|')}; }   // 🔥 (2026-11-04)
+        if(campo === 'bloqueo') return {formula: formulaDe(A().tirada('', C().bloqueoValor(sc, d.defensa && d.defensa.itemNombre || '') + A().bloqueoFirmeCreep(sc), sc, 'bloqueo')), ...L('stat|bloqueo'), titulo: `${sc.nombre} · Bloqueo`};
+        if(campo === 'dano'){ const ae = Combatiente.armaElementalDelGolpe(sc.estados, d.id, (cc => { const a = Combatiente.armaPrincipal(cc); return a ? {id: a.id, nombre: a.nombre} : null; })(sc)); return {formula: formulaDano(sc, d), ...L('danio|')}; }   // 🔥 (2026-11-04)
         return null;
       },
       // El daño de una habilidad dirigida (duelo.js, tirarDanoHab) se publica a nombre del creep (2026-10-05: en el mapa no había cómo y se quedaba callado).
@@ -185,7 +188,7 @@ const CreepDuelo = (() => {
       statsCritico: d => {
         const sc = deLado(d.atacante);
         const cc = sc ? Combatiente.cargaCritico(sc.estados, d.id, (cc => { const a = Combatiente.armaPrincipal(cc); return a ? {id: a.id, nombre: a.nombre} : null; })(sc)) : {crit: 0, critpot: 0};   // Ojo de asesino: el crítico de una carga
-        return sc ? {frecuente: Math.max(0, Math.round(C().modTotal(sc, 'crit'))) + cc.crit, potente: Math.max(0, Math.round(C().modTotal(sc, 'critpot'))) + cc.critpot, cargaPdg: cc.pdg, cargaPdgNombre: cc.nombre,
+        return sc ? {frecuente: Math.max(0, Math.round(C().modTotal(sc, 'crit'))) + cc.crit, potente: Math.max(0, Math.round(C().modTotal(sc, 'critpot'))) + C().famExtra(sc, 'critpot') + cc.critpot,   /* + Maestría en arcos */ cargaPdg: cc.pdg, cargaPdgNombre: cc.nombre,
           ignora: Combatiente.ignoraResistCritArma(Combatiente.armaDeCombatiente(sc)), d20: Math.max(0, Math.round(num(Combatiente.armaDeCombatiente(sc).critD20)))} : {frecuente: 0, potente: 0};
       },
       blindado: d => { const sc = deLado(d.defensor); return !!(sc && (sc.estados || []).some(e => e && e.activo !== false && e.blindado)); },   // 🛡 (2026-10-20)
@@ -237,14 +240,17 @@ const CreepDuelo = (() => {
         // Tirada personalizada (la fórmula llega lista desde habEjecucion): se tira y se anuncia, como en la ficha.
         if(c.formula){ const r = tirarDados(c.formula); if(r) ui.publicar(sc, {origen: nombre, r}); else ui.toast(`No se pudo tirar «${c.etq}»: la fórmula «${c.formula}» no es válida (revisá la habilidad)`); return; }
         if(!c.stat) return;
-        ui.publicar(sc, A().tirada(nombre, habStat(sc, c.stat) + num(c.bono), quien !== 'atacante' && c.stat === 'eva' ? {...sc, estados: Combatiente.ciegoContraDistancia(d, sc.estados)} : sc, c.stat));   // 🙈
+        const pf = quien !== 'atacante' && c.stat === 'eva' ? Combatiente.fantasmaEvaHab(d, st => num(C().modTotal(sc, st))) : {};   // 👻 el Paso fantasma
+        ui.publicar(sc, A().tirada(pf.txt ? `${nombre} (${pf.txt})` : nombre, habStat(sc, c.stat) + num(c.bono), quien !== 'atacante' && c.stat === 'eva' ? {...sc, estados: Combatiente.ciegoContraDistancia(d, sc.estados)} : sc, c.stat, pf.fijo));   // 🙈
+        Combatiente.gastarPasoFantasma(d, pf);
       },
       habValor: (d, quien, stat) => {
         const sc = deLado(quien === 'atacante' ? d.atacante : d.defensor);
         if(!sc) return '';
         const v = habStat(sc, stat), f = formulaParaValor(v);
         const est = quien !== 'atacante' ? Combatiente.ciegoContraDistancia(d, sc.estados) : sc.estados;   // las mitades (🙈 ciego de lejos…)
-        return f ? f.formula + ' ÷2'.repeat(Combatiente.mitadesDeTirada(est, stat)) : fmt(num(v));
+        const pf = quien !== 'atacante' && stat === 'eva' ? Combatiente.fantasmaEvaHab(d, st => num(C().modTotal(sc, st))) : {};   // 👻 el Paso fantasma
+        return f ? Combatiente.conFijo(f.formula, pf) + ' ÷2'.repeat(Combatiente.mitadesDeTirada(est, stat)) : fmt(num(v));
       },
       // ¿El creep objetivo de una habilidad dirigida puede parriar ahora? (2026-09-29, misma regla que un ataque
       // normal, P121: sin arma no hay Parry.)
@@ -263,14 +269,18 @@ const CreepDuelo = (() => {
         const disparo = Combatiente.contraDisparo(d), def = C().defensa(sc, {soloEscudo: disparo});   // contra un disparo, Parry solo con escudo
         if(Combatiente.stuneado(sc.estados)) return [{modo: 'evasion', etiqueta: '🏃 Evasión · Stun: 1', info: ['⚡ Stun: no puede hacer nada; su Evasión es 1']}];   // Stun (2026-10-06)
         if(def) C().defensas(sc, {soloEscudo: disparo}).forEach(x => {   // 🛡 una opción por arma y por escudo (2026-11-03: las mismas reglas que un personaje)
-          const esArma = x.nombre === Combatiente.armaEnMano(sc).nombre;
-          ops.push({modo: 'parry', itemId: x.id || x.nombre, itemNombre: x.nombre, escudo: !esArma, natural: esArma ? Combatiente.armaEnMano(sc).natural : !!x.natural, etiqueta: `${esArma ? '🗡' : '🛡'} Parry · ${x.nombre}${gratis ? ' · gratis (Parada fácil)' : ''}`, costo: c, reglaNo2: Combatiente.defensaSinNo2(sc.nitros, c) ? {nombre: sc.nombre, nitros: num(sc.nitros), accion: 'Parry'} : null,
-            info: [`Parry 🎲 ${fx(C().statValor(sc, 'parry'), 'parry')}`, disparo ? 'si gana, el disparo queda parado (sin Bloqueo)' : `si gana, Bloqueo 🎲 ${fx(C().bloqueoValor(sc, x.nombre))}`, ...(c > num(sc.nitros) && num(sc.nitros) >= 0 ? ['⚠ sin No2: queda en negativo (se descuenta al recargar)'] : [])]});
+          const esArma = !x.escudo && Combatiente.armasDeMano(sc).some(a => a.nombre === x.nombre);   // ⚔⚔ la segunda arma también es arma, no escudo (2026-11-07)
+          ops.push({modo: 'parry', itemId: x.id || x.nombre, itemNombre: x.nombre, escudo: !esArma, natural: !!x.natural || (esArma && !!(Combatiente.armasDeMano(sc).find(a => a.nombre === x.nombre) || {}).natural), etiqueta: `${esArma ? '🗡' : '🛡'} Parry · ${x.nombre}${gratis ? ' · gratis (Parada fácil)' : ''}`, costo: c, reglaNo2: Combatiente.defensaSinNo2(sc.nitros, c) ? {nombre: sc.nombre, nitros: num(sc.nitros), accion: 'Parry'} : null,
+            info: [`Parry 🎲 ${fx(C().parryValor(sc, x.id || x.nombre), 'parry')}`, disparo ? 'si gana, el disparo queda parado (sin Bloqueo)' : `si gana, Bloqueo 🎲 ${fx(C().bloqueoValor(sc, x.nombre))}`, ...(c > num(sc.nitros) && num(sc.nitros) >= 0 ? ['⚠ sin No2: queda en negativo (se descuenta al recargar)'] : [])]});
         });
         else if(disparo && C().defensa(sc)) ops.push(Combatiente.parryApagado({modo: 'parry', itemId: '', itemNombre: C().defensa(sc).nombre, etiqueta: `🗡 Parry · ${C().defensa(sc).nombre}`, costo: 0, info: []}, 'contra un disparo solo se parrea con escudo'));   // 🚫 (2026-10-29)
         // ⚔ Con el Contraataque (2026-10-27): si gana la Evasión o el Parry, puede contestar (el duelo pregunta «¿Contraataca?»).
-        const ct = contraListo(sc);
-        if(ct.h && !d.hab) ops.forEach(o => { o.contraEsquiva = true; o.info = [...(o.info || []), ct.motivo ? `⚔ ${ct.h.nombre}: ahora no (${ct.motivo})` : `⚔ si gana, puede contraatacar (${ct.h.nombre}: ${C().modoSP(sc) ? `${fmt(C().costoSpHab(sc, ct.h) * 2)} SP` : `cooldown ${fmt(num(ct.h.cd) * 2)}`} + un primer ataque)`]; });
+        const ct = contraListo(sc), sinContra = Combatiente.motivoSinContra(d, Combatiente.contraArmaDe(sc) ? null : {sinCuerpo: true});   // ⚔ solo cuerpo a cuerpo (2026-11-27)
+        if(ct.h && !d.hab) ops.forEach(o => { o.contraEsquiva = true; o.info = [...(o.info || []), (ct.motivo || sinContra) ? `⚔ ${ct.h.nombre}: ahora no (${ct.motivo || sinContra})` : `⚔ si gana, puede contraatacar (${ct.h.nombre}: ${C().modoSP(sc) ? `${fmt(C().costoSpHab(sc, ct.h) * 2)} SP` : `cooldown ${fmt(Combatiente.costoFlash({cd: ct.h.cd}, false).cd)}`} + un primer ataque)`]; });
+        // 🔎 De dónde sale cada modificador (2026-11-11, dueño): «Modificado por: Pajaritos ÷2 · …» debajo de la Evasión y el Parry.
+        if(typeof ModTirada !== 'undefined' && ModTirada.porQue) ops.forEach(o => { if(!o || o.motivoNo || !['evasion', 'parry'].includes(o.modo)) return;
+          const t = ModTirada.porQue(o.modo === 'evasion' ? Combatiente.ciegoContraDistancia(d, sc.estados) : sc.estados, o.modo === 'evasion' ? 'eva' : 'parry');
+          if(t) o.info = [...(o.info || []), t]; });
         return Combatiente.sinReaccionesNo2(ops, sc.estados);   // Expuesto (Degollar): sin Parry
       },
       // ⚔ Cobrar el Contraataque al elegir «Sí» (su SP o su cooldown, al doble: es en turno ajeno). '' = cobrado.
@@ -285,14 +295,14 @@ const CreepDuelo = (() => {
           const h = contraHab(c);
           if(!h) return {error: 'no tiene la habilidad Contraataque'};
           if(C().modoSP(c)) c.sp = Math.max(0, C().spActual(c) - C().costoSpHab(c, h) * 2);
-          else h.cdActual = num(h.cd) * 2;
+          else h.cdActual = Combatiente.costoFlash({cd: h.cd}, false).cd;   // (Flash en turno ajeno: el cooldown, un 50 % más, mínimo +1; 2026-12-02: antes, el doble)
           return {ok: true};
         });
         if(!r || r.error) return (r && r.error) || 'no se pudo cobrar';
-        ui.toast(`⚔ ${sc.nombre}: ${ct.h.nombre} (Flash en turno ajeno: ${C().modoSP(sc) ? `−${fmt(C().costoSpHab(sc, ct.h) * 2)} SP` : `cooldown ${fmt(num(ct.h.cd) * 2)}`})`);
+        ui.toast(`⚔ ${sc.nombre}: ${ct.h.nombre} (Flash en turno ajeno: ${C().modoSP(sc) ? `−${fmt(C().costoSpHab(sc, ct.h) * 2)} SP` : `cooldown ${fmt(Combatiente.costoFlash({cd: ct.h.cd}, false).cd)}`})`);
         return '';
       },
-      defender: (d, modo) => {
+      defender: (d, modo, itemId) => {
         const sc = deLado(d.defensor);
         if(!sc) return;
         if(modo === 'parry'){
@@ -301,7 +311,8 @@ const CreepDuelo = (() => {
             if(!x) return;
             if(x.error){ if(!Combatiente.errorReglaNo2(x, pagar)) ui.toast(x.error); return; }   // ⚖ en negativo: la regla, o hacerlo igual
             if(x.deuda) Combatiente.avisarDeudaNo2(x.deuda);
-            ui.publicar(sc, A().tirada(`${sc.nombre} · Parry`, C().statValor(sc, 'parry'), sc, 'parry'));
+            const con = C().defensa(sc, itemId ? {nombre: itemId} : undefined);   // 🛡 con la que eligió: sus bonos de Parry, solo los de esa pieza (2026-11-07)
+            ui.publicar(sc, A().tirada(`${sc.nombre} · Parry${con && itemId ? ` · ${con.nombre}` : ''}`, C().parryValor(sc, itemId || ''), sc, 'parry'));
             ui.toast(x.aviso);
           });
           return pagar();
@@ -322,8 +333,16 @@ const CreepDuelo = (() => {
       },
       armaContra: d => {
         const sc = deLado(d.defensor);
-        const a = Combatiente.ataqueConSuArma(sc);
-        return {armaId: '', armaNombre: a.armaNombre, tipoDado: a.tipoDado};
+        // ⚔ Solo con un arma cuerpo a cuerpo (dueño, 2026-11-27): la de la mano si sirve; si no, la otra que tenga en la mano (`armaCreepId`: el
+        // duelo nuevo la pone en la mano al contraatacar, gancho `contraPreparar`); con solo un arco, una ballesta o una varita, `sinCuerpo`.
+        const x = Combatiente.contraArmaDe(sc);
+        if(!x) return {armaId: '', armaNombre: '', tipoDado: 0, sinCuerpo: true};
+        const a = Combatiente.ataqueConSuArma(x.sc, 'contra', undefined, st => C().modTotal(x.sc, st));
+        return {armaId: '', armaNombre: a.armaNombre, tipoDado: a.tipoDado, ...(x.otra ? {armaCreepId: x.otra} : {}), ...(a.maestria ? {maestria: a.maestria} : {})};
+      },
+      contraPreparar: async (d, arma) => {   // ⚔ contraataca con la otra arma de la mano: esa queda en la mano (como «Atacar con…»)
+        if(!arma || !arma.armaCreepId) return;
+        await ui.cambiar(d.defensor.ref, c => { if(Combatiente.armasDeMano(c).some(it => it.id === arma.armaCreepId)) c.armaActiva = arma.armaCreepId; return {ok: true}; });
       },
     };
   }

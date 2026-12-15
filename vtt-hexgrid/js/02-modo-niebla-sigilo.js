@@ -118,6 +118,9 @@ function nieblaSet(){
 }
 function tapadoPorNiebla(t){
   if(!t || !nieblaSet().has(nbPack(t.col, t.fila)) || marcado(t)) return false;
+  // ☁🔦 Atacó desde adentro (P396 la A, 2026-11-29, dueño: «con la nube debería pasar lo mismo» que en la niebla de guerra): la marca de delatado
+  // (js/82) gana sobre la nube: se lo ve en esa casilla hasta que se mueva o pase la ronda. La misma regla que NoVisto.escondidoParaRival.
+  if(typeof delatadoToken === 'function' && delatadoToken(t)) return false;
   if(soyGM ? (t.tipo !== 'pj' || ojoRevelando) : t.tipo !== 'creep') return false;   // solo tapa a los rivales (el GM, como con el sigilo: con el 👁 ve)
   const mio = soyGM ? 'creep' : 'pj';
   for(const x of tokens.values()) if(x !== t && x.tipo === mio && !x.oculto && distanciaHex(x, t) <= 1) return false;
@@ -156,8 +159,27 @@ function lineaLibre(desde, hasta, solidos, sinParedes){
   for(let i = 0; i < l.length - 1; i++) if(solidos.has(nbPack(l[i].col, l[i].fila))) return false;
   return true;
 }
+// 👁 Percepción aumentada (dueño, 2026-11-09: «con percepción aumentada, aún el casillero de la espalda le otorga la chance de tirar para detectar»):
+// quien la tiene no tiene punto ciego para el sigilo: su casilla de atrás también es zona de alerta. Personajes (resumen), creeps (tarjeta pública;
+// el GM, la privada) e invocaciones (el resumen de su dueño).
+function sinPuntoCiego(t){
+  if(!t || !t.fichaId) return false;
+  try{
+    if(t.tipo === 'creep'){
+      const v = vinculo(t); if(v && v.percepcionAumentada) return true;
+      const sc = soyGM && typeof creepPrivadoDe === 'function' ? creepPrivadoDe(t.fichaId) : null;
+      return !!(sc && (sc.pasivas || []).some(p => p && (p.percepcionAumentada || p.poolId === 'percepcion-aumentada')));
+    }
+    if(typeof resumenDeInv === 'function'){ const ri = resumenDeInv(t); if(ri) return !!ri.percepcionAumentada; }
+    const v = vinculo(t), r = v && v.resumen;
+    return !!(r && r.percepcionAumentada);
+  }catch(e){ return false; }
+}
 // {cono:[{col,fila}], alerta:[{col,fila}]} de un token, según hacia dónde mira.
-function zonasSigilo(t){
+// ☁ La nube que tapa corta el cono y la alerta como una pared (P412, dueño, 2026-11-29: «correcto»): lo que queda detrás o adentro de una nube no
+// cuenta, salvo lo pegado (adentro se ve a 1; NoVisto.nubeCortaVista). `o.area` (el cono de un ataque o una habilidad: Sonic Boom, el cono que se
+// dibuja) no se corta: un área le llega igual a quien está adentro (regla 7 de docs/nubes-que-tapan.md).
+function zonasSigilo(t, o){
   const k = ((Math.round(num(t.rotacion || 0) / 60) % 6) + 6) % 6;
   const fi = (k + 1) % 6;   // lado del frente (0° = abajo = lado 1)
   const F = VECINO_LADO[fi], A = VECINO_LADO[(fi + 1) % 6], B = VECINO_LADO[(fi + 5) % 6], atras = VECINO_LADO[(fi + 3) % 6];
@@ -182,8 +204,10 @@ function zonasSigilo(t){
     });
   };
   cono.forEach(c => { const cu = hexACubo(c); sumarVecinos(cu.q, cu.r, false); });
-  sumarVecinos(c0.q, c0.r, true);
-  const libre = c => !solidos.has(nbPack(c.col, c.fila)) && lineaLibre(origen, c, solidos);
+  sumarVecinos(c0.q, c0.r, !sinPuntoCiego(t));   // la de atrás no, salvo con Percepción aumentada
+  const nube = o && o.area ? null : nieblaSet();
+  const nubeLibre = c => !nube || !nube.size || !NoVisto.nubeCortaVista(lineaHex(origen, c).map(x => nbPack(x.col, x.fila)), nube);
+  const libre = c => !solidos.has(nbPack(c.col, c.fila)) && lineaLibre(origen, c, solidos) && nubeLibre(c);
   return {cono: [...cono.values()].filter(libre), alerta: [...alerta.values()].filter(libre)};
 }
 // Quien está en sigilo ve las zonas de los rivales que ve: un jugador, las de los
@@ -257,10 +281,15 @@ async function usarPolillaMapa(){
       dueloPolilla = await Duelo.sumarATirada(doc.id, lado, 2, '🦋');
     }
   }catch(err){ console.error('No se pudo ver el duelo de la Polilla:', err); }
+  if(dueloPolilla){ await polillaDespues(t, idx, dueloPolilla, otro); return; }
+  await polillaSinDuelo(t, idx, otro);
+}
+// 🦋 Lo que pasa después de sumarle el +2 a una tirada de un duelo (el botón de arriba o la fila del duelo, 2026-11-27 A2): se gasta la Polilla,
+// la línea de la Mesa y el aviso a los dos.
+async function polillaDespues(t, idx, p, otro){
   const uidOtro = otro ? (otro.tipo === 'creep' ? ((fbPartida && fbPartida.gmUid) || otro.uid) : otro.uid) : '';
-  if(dueloPolilla){
+  {
     try{ await hudEstadoCambiar(t, idx, 'quitar'); }catch(err){ console.error('No se pudo sacar el estado de la Polilla mística:', err); }
-    const p = dueloPolilla;
     const texto = `${nombreDe(t)} usó la Polilla mística en su ${p.etq}: ${fmt(p.antes)} → ${fmt(p.ahora)}${p.contra !== null ? ` contra ${fmt(p.contra)}` : ''}. ${p.empate ? ` Quedó empatado: quien usa la Polilla pierde los empates, así que gana ${otro.nombre || 'el otro'}.` : ` El duelo contra ${otro.nombre || 'el otro'} se volvió a resolver con el número nuevo.`}`;
     try{ await fbDb.collection(fbRutaCampana('tiradas')).add({uid: fbUsuario.uid, jugador: fbMiembro.nombre, quien: nombreDe(t), origen: `🦋 ${nombreDe(t)} usó la Polilla mística`,
       formula: `+2 a su ${p.etq} del duelo: ${fmt(p.antes)} → ${fmt(p.ahora)}`, rolls: [], mod: 0, total: 0, desde: 'recordatorio', cuando: firebase.firestore.FieldValue.serverTimestamp()}); }
@@ -269,8 +298,10 @@ async function usarPolillaMapa(){
       datos: {paraUids: [fbUsuario.uid, uidOtro].filter(Boolean), aviso: true, boton: 'Entendido', pasos: [{titulo: '🦋 Polilla mística', texto}]}});
     mesaMiUltima = null;
     renderPolillaBoton();
-    return;
   }
+}
+async function polillaSinDuelo(t, idx, otro){
+  const uidOtro = otro ? (otro.tipo === 'creep' ? ((fbPartida && fbPartida.gmUid) || otro.uid) : otro.uid) : '';
   if(!mesaMiUltima){ toast('Todavía no hiciste ninguna tirada para sumarle el +2'); return; }
   const origen = mesaMiUltima.origen, nuevoTotal = num(mesaMiUltima.total) + 2;
   try{ await hudEstadoCambiar(t, idx, 'quitar'); }   // la polilla se gasta
@@ -356,7 +387,8 @@ function renderRerollBoton(){
   const fp = fichaPrincipalId(), fr = fp && fichasPub.get(fp);
   if(typeof Flotantes !== 'undefined') Flotantes.moneda({mostrar: !soyGM && !!(fr && fr.resumen && fr.resumen.moneda === true), alClic: () => $('#btn-reroll').onclick()});
   const nw = !soyGM && fr && fr.resumen ? Math.max(0, Math.round(num(fr.resumen.wildcards))) : 0;   // 🃏 la carta (2026-10-15)
-  if(typeof Flotantes !== 'undefined' && Flotantes.wildcard) Flotantes.wildcard({mostrar: nw > 0, n: nw, alClic: () => $('#btn-reroll').onclick()});
+  // 🃏 Siempre a la vista para un jugador con personaje (dueño, 2026-11-27): encendida con wildcards, apagada sin; al tocarla, wildcardMenu.
+  if(typeof Flotantes !== 'undefined' && Flotantes.wildcard) Flotantes.wildcard({mostrar: !soyGM && !!(fr && fr.resumen), n: nw, apagado: nw === 0, alClic: () => wildcardMenu(fp, nw)});
   const b = $('#btn-reroll');
   if(!b || b.hidden) return;
   const tiene = rerollTieneMoneda();
@@ -365,11 +397,81 @@ function renderRerollBoton(){
     : 'Repetir una tirada: no tenés Moneda Re-Roll (cinturón o mochila) ni wildcards';
 }
 setInterval(renderRerollBoton, 1500);
+/* 🃏 Las wildcards desde su botón (dueño, 2026-12-02: «cuando está activo, el jugador lo puede usar solo para usarla. Cuando está desactivo, para
+   reactivarla, pero siempre mediante el master… le tiene que llegar al master la solicitud, el master dice sí o no… el master tiene que poder
+   gestionar la cantidad de wildcards. No hay un límite, el master define cuál es… Probablemente como un mensaje desde la palomita, con una
+   notificación»). Encendida: usar una (lo de siempre). Apagada: pedírsela al GM: le llega un 🕊️ mensaje y, en su mapa, un cartel «Sí / No»
+   (momento `wc-pedido`). El GM suma o resta desde el ⋯ del token (🃏, js/10). Se guarda en la ficha (`meta.wildcards`) y queda en la Mesa.
+   La recarga del descanso sigue igual (js/41: normal, 1; reparador, hasta 2). */
+async function wildcardsCambiar(fichaId, delta, por){
+  let quedan = null;
+  try{ await editarPersonajeMapa(fichaId, S => { S.meta = S.meta || {}; quedan = Math.max(0, Math.round(num(S.meta.wildcards)) + delta); S.meta.wildcards = quedan; return true; }); }
+  catch(err){ console.error('Wildcards: no se pudo guardar', err); toast('No se pudo cambiar la wildcard'); return null; }
+  const nom = (fichasPub.get(fichaId) || {}).nombre || 'Alguien';
+  try{ mesaLinea(`🃏 ${por ? `${por} le ${delta > 0 ? 'sumó' : 'sacó'} ${Math.abs(delta) === 1 ? 'una wildcard' : `${Math.abs(delta)} wildcards`} a ${nom}` : `${nom} ${delta > 0 ? 'recuperó' : 'perdió'} una wildcard`} (${quedan === 1 ? 'tiene' : 'tiene'} ${quedan})`, 'recordatorio'); }catch(e){}
+  renderRerollBoton();
+  return quedan;
+}
+const gmUidPartida = () => { for(const [uid, m] of (typeof miembros !== 'undefined' ? miembros : new Map())) if(m && m.gm) return uid; return (typeof fbPartida !== 'undefined' && fbPartida && fbPartida.gmUid) || ''; };
+function wildcardMenu(fichaId, n){
+  if(!fichaId) return;
+  if(n > 0){ $('#btn-reroll').onclick(); return; }   // encendida: solo para usarla
+  AvisoCombate.preguntar('No tenés wildcards. ¿Le pedís al GM que te reactive una?', {icono: '🃏', titulo: 'Wildcard', si: '🃏 Pedírsela al GM', no: 'Cancelar'})
+    .then(si => { if(si) wildcardPedir(fichaId); });
+}
+const wcPedidos = new Set();   // los pedidos que esta pantalla ya mostró o contestó
+async function wildcardPedir(fichaId){
+  const nom = (fichasPub.get(fichaId) || {}).nombre || 'Un jugador', gm = gmUidPartida();
+  const id = await momentoAbrir({tipo: 'wc-pedido', icono: '🃏', titulo: `${nom} pide reactivar una wildcard`, estado: 'esperando', resultado: 'Esperando la respuesta del GM…',
+    datos: {fichaId: String(fichaId), nombre: String(nom).slice(0, 40), deUid: fbUsuario.uid}});
+  if(!id){ toast('No se pudo mandar el pedido al GM'); return; }
+  wcPedidos.add(id);
+  try{ if(gm && typeof Mensajes !== 'undefined' && Mensajes.enviar) await Mensajes.enviar([gm], `🃏 ${nom} te pide reactivar una wildcard. Respondé en el cartel del mapa (Sí / No).`); }catch(e){}
+  toast('🃏 Se lo pediste al GM: te avisa cuando conteste');
+}
+// El pedido llega a cada pantalla (js/16): el GM ve el cartel con Sí / No; quien lo pidió, la respuesta.
+function wcPedidoMomento(id, d){
+  if(!d || !d.datos) return;
+  const x = d.datos, edad = Date.now() - ((d.creado && d.creado.toMillis) ? d.creado.toMillis() : Date.now());
+  if(soyGM && d.estado === 'esperando' && !wcPedidos.has(id) && edad < 6 * 3600000){
+    wcPedidos.add(id);
+    const cerrar = () => AvisoCombate.cartel('wc-' + id, null);
+    const responder = async si => {
+      cerrar();
+      let quedan = null;
+      if(si) quedan = await wildcardsCambiar(x.fichaId, 1, 'El GM');
+      try{ await momentoActualizar(id, {estado: 'listo', resultado: si ? `✔ El GM le reactivó una wildcard${quedan !== null ? ` (tiene ${quedan})` : ''}` : '✖ El GM dijo que no'}); }catch(e){}
+      try{ if(x.deUid && typeof Mensajes !== 'undefined' && Mensajes.enviar) await Mensajes.enviar([x.deUid], si ? '🃏 El GM te reactivó una wildcard.' : '🃏 El GM no te reactivó la wildcard.'); }catch(e){}
+    };
+    AvisoCombate.cartel('wc-' + id, {icono: '🃏', titulo: 'Pedido de wildcard', texto: `${x.nombre || 'Un jugador'} pide que le reactives una wildcard.`,
+      botones: [{texto: '✔ Sí, reactivarla', alClic: () => responder(true)}, {texto: '✖ No', sec: true, alClic: () => responder(false)}]});
+    return;
+  }
+  if(!soyGM && d.estado === 'listo' && x.deUid === (fbUsuario && fbUsuario.uid) && !wcPedidos.has(id + ':r') && edad < 3600000){
+    wcPedidos.add(id + ':r');
+    toast(d.resultado || '🃏 El GM contestó tu pedido');
+  }
+}
+// 🃏 El GM: sumar o restar wildcards desde el ⋯ del token de un personaje (js/10).
+function wildcardGmAbrir(t){
+  if(!soyGM || !t || !t.fichaId) return;
+  const fichaId = String(t.fichaId).split(SEP_INVOCACION)[0];
+  const dibujar = () => {
+    const n = Math.max(0, Math.round(num(((fichasPub.get(fichaId) || {}).resumen || {}).wildcards)));
+    AvisoCombate.mostrar({clave: 'wc-gm', icono: '🃏', titulo: `Wildcards · ${nombreDe(t)}`, texto: `Tiene ${n} wildcard${n === 1 ? '' : 's'}.`, botones: [
+      {texto: '➖ Sacarle una', deshabilitado: n < 1, alClic: async () => { await wildcardsCambiar(fichaId, -1, 'El GM'); setTimeout(dibujar, 4500); }},
+      {texto: '➕ Sumarle una', alClic: async () => { await wildcardsCambiar(fichaId, 1, 'El GM'); setTimeout(dibujar, 4500); }},
+      {texto: 'Listo', sec: true, alClic: () => AvisoCombate.cerrar()}]});
+  };
+  dibujar();
+}
 $('#btn-reroll').onclick = () => {
   const fid = fichaPrincipalId();
   if(!fid){ toast('Necesitás un personaje para usar la Moneda Re-Roll'); return; }
   if(!rerollTieneMoneda()){ toast('🪙 No tenés una Moneda Re-Roll (hace falta una en el cinturón o la mochila) ni wildcards'); return; }
-  abrirRerollMapa(fid);   // el mapa (js/11, A6a)
+  // ↩ Enyetar C (P366 2): si estuvo en el último duelo terminado, primero sus tiradas de ese duelo (js/138); si no, la lista de siempre.
+  Promise.resolve(typeof monedaUltimoAbrir === 'function' ? monedaUltimoAbrir(fid) : false).catch(() => false)
+    .then(ya => { if(!ya) abrirRerollMapa(fid); });   // el mapa (js/11, A6a)
 };
 
 let verZonas = false;          // modo lentes prendido
@@ -420,6 +522,24 @@ function renderLentesControl(){
     : `<button type="button" class="btn chico" id="lentes-control-btn" style="width:100%" title="Lo usás como si fueras su jugador (Botonera, duelos, habilidades, token, Mantenimiento). Su jugador queda en solo lectura hasta que se lo devuelvas.">🎮 Tomar el control de ${esc(nombre)}</button>`;
   $('#lentes-control-btn').onclick = () => mapaCambiarControl(fichaId, nombre, !lo);
 }
+/* 🎮 El joystick a la vista (dueño, 2026-12-01: «cuando el gm selecciona un token de un jugador, el botón de controlarlo, el joystick, debería
+   aparecer visible en este mismo menú»): en la barra flotante de arriba, al lado del 👁, mientras el GM tiene seleccionado el token de un personaje
+   (o una invocación: el control es de su personaje). Resaltado si ya lo controla: el mismo botón lo devuelve. */
+function renderControlBoton(){
+  const b = document.getElementById('btn-control');
+  if(!b) return;
+  const t = soyGM && seleccion ? tokens.get(seleccion) : null;
+  const fichaId = t && t.tipo === 'pj' && t.fichaId ? String(t.fichaId).split(SEP_INVOCACION)[0] : '';
+  const f = fichaId ? fichasPub.get(fichaId) : null;
+  if(!f){ if(!b.hidden) b.hidden = true; return; }
+  const nombre = f.nombre || (f.resumen && f.resumen.nombre) || 'el personaje', lo = controloFicha(fichaId);
+  const tit = lo ? `↩ Devolverle el control de ${nombre} a su jugador` : `🎮 Tomar el control de ${nombre} (lo usás como si fueras su jugador)`;
+  b.hidden = false;
+  if(b.title !== tit) b.title = tit;
+  b.classList.toggle('activo', !!lo);
+  b.onclick = () => mapaCambiarControl(fichaId, nombre, !lo);
+}
+setInterval(renderControlBoton, 400);
 async function mapaCambiarControl(fichaId, nombre, tomar){
   if(!soyGM || !fbDb) return;
   // El cartel del juego, no un confirm() nativo (2026-10-09).
@@ -447,7 +567,7 @@ async function mapaCambiarControl(fichaId, nombre, tomar){
 // Cartel fijo: con el modo prendido, nada seleccionado y "Ver todas" apagado, recuerda cómo ver algo.
 function actualizarAvisoLentes(){
   const el = $('#lentes-aviso');
-  el.hidden = !(verZonas && !seleccion && !lentesTodos);
+  el.hidden = !(verZonas && !seleccion && !lentesTodos) || (typeof zonasRiesgoPrendidas === 'function' && zonasRiesgoPrendidas());   // 🕵 con las Zonas de riesgo manda su cartel (js/124)
 }
 
 /* ---------- Sigilo, paso 4: detección automática y avisos ----------
@@ -471,11 +591,12 @@ let sigiloFirmaRev = '';
 function oportunidadEvaluarRuta(t, ruta){
   if(modoMapa !== 'combate') return [];
   if(!ruta || ruta.length < 2) return [];
-  if(t.oculto || enSigilo(t) || etereoDe(t)) return [];  // un token oculto no delata su movimiento (👁 uno etéreo no da oportunidad)
+  if(t.oculto || etereoDe(t)) return [];  // un token oculto no delata su movimiento (👁 uno etéreo no da oportunidad; 🥷 escondido para ese rival: abajo, P395)
   const id = rutaTokenId(t);
-  if(typeof dodgeLibreDe === 'function' && dodgeLibreDe(id)) return [];   // 🪵 el dodge roll de Tronco de huída: sin oportunidad
+  const dop = typeof dodgeOporDe === 'function' ? dodgeOporDe(id) : null;   // 🏃 el dodge roll: no a quien lo originó (js/13, 2026-11-14)
+  if(dop && dop.todos) return [];   // 💨 un movimiento libre (Hit and run…): a nadie
   const rivales = new Set(rivalesDe(t));
-  const ids = [...tokens.entries()].filter(([, r]) => rivales.has(r) && !oporPuede(r) && oporRivalVisible(r)).map(([rid, r]) => ({rid, r, usada: oporUsada(id, rid)}));   // 🥷 del que no se ve, ni el aviso (P235)
+  const ids = [...tokens.entries()].filter(([rid, r]) => rivales.has(r) && !(dop && dop.excluir && rid === dop.excluir) && !oporPuede(r) && oporRivalVisible(r) && !(typeof oporEscondidoPara === 'function' && oporEscondidoPara(t, r))).map(([rid, r]) => ({rid, r, usada: oporUsada(id, rid)}));   // 🥷 del que no se ve, ni el aviso (P235)
   const salidos = [];
   for(let i = 1; i < ruta.length; i++){
     const antes = ruta[i - 1], despues = ruta[i];
@@ -564,12 +685,14 @@ function trampaEstadoSpec(){
       if(elemTrampaEstadoHp) estado.hp = elemTrampaEstadoHp;
     }
   }
-  return TokensAuto.estadoJson(estado, elemTrampaSalva, null, null, '', 0, {altura: elemTrampaAltura, explota: elemTrampaExplota});
+  return TokensAuto.estadoJson(estado, elemTrampaSalva, null, null, '', 0, {altura: elemTrampaAltura, explota: elemTrampaExplota, disparo: elemTrampaDisparo});
 }
 /* ---------- Menú paso a paso de trampas (comun/asistente-trampa.js, 2026-09-25) ----------
    Se abre al tildar "Trampa" en Terreno y Formas, desde el botón "Armar paso a paso" del panel, desde el catálogo ("crear custom") y
    desde el ⚙ de una trampa ya colocada (modo edición: la forma no cambia). Devuelve un resultado neutro que acá se convierte en campos. */
 // Pulsos de la trampa de teleport: unos segundos, en los dos puntos, con un hilo entre ellos (violeta donde se activó, azul donde llegó).
+// 🌀 Desde el 2026-11-30 (P323 ✅) los arranca la tele del token (`teleportPulsosTele`, js/111, con `datos.pulsos` del momento «blink-tv»): solo en las
+// pantallas que ven al token, cada punto donde lo ven, y con «reducir movimiento» un destello corto (TeleFoco.pulsos). `teleportEfecto` queda sin uso.
 const efectosTeleport = [];
 const TELEPORT_FX_MS = 4200;
 function teleportEfecto(el, destinoTxt){
@@ -583,20 +706,29 @@ function dibujarEfectosTeleport(){
   const ahora = Date.now();
   let activo = false;
   for(let i = efectosTeleport.length - 1; i >= 0; i--){
-    const fx = efectosTeleport[i], edad = ahora - fx.desde;
-    if(edad > TELEPORT_FX_MS){ efectosTeleport.splice(i, 1); continue; }
-    const apagar = Math.min(1, (TELEPORT_FX_MS - edad) / 900);
+    const fx = efectosTeleport[i], edad = ahora - fx.desde, dur = fx.ms || TELEPORT_FX_MS;
+    if(edad > dur){ efectosTeleport.splice(i, 1); continue; }
+    activo = true;
+    if(edad < 0) continue;   // (espera a que la cámara llegue, como la tele: js/111)
+    // 🌀 (2026-11-30, P323 ✅) con «reducir movimiento», un destello corto que se apaga, sin ondas
+    const apagar = fx.corto ? 1 - edad / dur : Math.min(1, (dur - edad) / 900);
     ctx.save();
-    // hilo punteado entre los dos puntos
-    ctx.setLineDash([10 / vista.zoom, 8 / vista.zoom]);
-    ctx.strokeStyle = `rgba(160,140,255,${0.55 * apagar})`; ctx.lineWidth = 3 / vista.zoom;
-    ctx.beginPath(); ctx.moveTo(fx.a.x, fx.a.y); ctx.lineTo(fx.b.x, fx.b.y); ctx.stroke();
-    ctx.setLineDash([]);
-    [[fx.a, '150,110,255'], [fx.b, '90,170,255']].forEach(([p, rgb]) => {
+    // hilo punteado entre los dos puntos (solo si esta pantalla vio al token en los dos: si no, diría hacia dónde fue)
+    if(fx.hilo !== false){
+      ctx.setLineDash([10 / vista.zoom, 8 / vista.zoom]);
+      ctx.strokeStyle = `rgba(160,140,255,${0.55 * apagar})`; ctx.lineWidth = 3 / vista.zoom;
+      ctx.beginPath(); ctx.moveTo(fx.a.x, fx.a.y); ctx.lineTo(fx.b.x, fx.b.y); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    [[fx.a, '150,110,255', fx.sale !== false], [fx.b, '90,170,255', fx.llega !== false]].forEach(([p, rgb, ver]) => {
+      if(!ver) return;
       // brillo central + tres ondas que se expanden y se desvanecen
-      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, HEX * 0.9);
-      g.addColorStop(0, `rgba(${rgb},${0.55 * apagar})`); g.addColorStop(1, `rgba(${rgb},0)`);
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, HEX * 0.9, 0, 2 * Math.PI); ctx.fill();
+      const rad = HEX * (fx.corto ? 1.25 : 0.9);   // (el destello corto, más grande y fuerte: tiene que leerse sin las ondas)
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad);
+      if(fx.corto) g.addColorStop(0, `rgba(255,255,255,${0.9 * apagar})`);
+      g.addColorStop(fx.corto ? 0.25 : 0, `rgba(${rgb},${(fx.corto ? 0.9 : 0.55) * apagar})`); g.addColorStop(1, `rgba(${rgb},0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, 2 * Math.PI); ctx.fill();
+      if(fx.corto) return;
       [0, 1 / 3, 2 / 3].forEach(desfase => {
         const fase = ((edad / 1100) + desfase) % 1;
         ctx.beginPath(); ctx.arc(p.x, p.y, HEX * (0.35 + 2.1 * fase), 0, 2 * Math.PI);
@@ -604,7 +736,6 @@ function dibujarEfectosTeleport(){
       });
     });
     ctx.restore();
-    activo = true;
   }
   return activo;   // true mientras haya pulsos: el dibujo tiene que seguir animándose
 }
@@ -620,13 +751,18 @@ function portalFijoDe(el){
 }
 let elegirDestinoLibre = false;   // true: vale cualquier casilla (elegir un token, no un destino a pie)
 let elegirDestinoCancel = null;   // qué hacer si se cancela con Esc o clic derecho
-function elegirDestino(cb, texto, libre, alCancelar){
+// `marca` (2026-11-29, js/144): qué casillas valen, para pintarlas mientras se elige ({desde, rango, libre, ver, ok, lista…}; ver casillasValidas).
+function elegirDestino(cb, texto, libre, alCancelar, marca){
+  // ↩ (2026-11-09, cola de pruebas 14) Si ya había otra elección pendiente (por ejemplo, una habilidad de un creep esperando su objetivo, y el GM
+  // aprieta Atacar con un personaje), la de antes se cancela como con Esc —se le devuelve lo cobrado— en vez de pisarla sin devolver nada.
+  if(elegirDestinoCb){ const antes = elegirDestinoCancel; elegirDestinoTerminar(); if(antes) try{ antes(); }catch(err){ console.error('No se pudo cancelar la elección anterior', err); } }
   elegirDestinoCb = cb;
   elegirDestinoLibre = !!libre;
   elegirDestinoCancel = alCancelar || null;
   lienzo.style.cursor = 'crosshair';
   const av = $('#colocando-aviso');
   if(av){ av.hidden = false; av.innerHTML = texto || '<b>🌀 Elegí el destino del teleport</b> <span>clic en una casilla transitable a pie (sin Sólido ni pared) adonde va a parar quien la pise · Esc o clic derecho cancelan</span>'; }
+  if(marca && typeof casillasMarcar === 'function') casillasMarcar(marca);   // 🟦 las casillas que valen, a la vista (js/144)
   pedirDibujo();
 }
 function elegirDestinoCancelar(){
@@ -666,6 +802,9 @@ async function trampaTeleportar(id, t, el, avisar){
   const c = casillaLibreCerca(d);
   if(elementoSolidoEn(d.col, d.fila)) toast('El destino del teleport ya no es transitable a pie: se usó la casilla libre más cercana');
   const antes = {col: t.col, fila: t.fila, rutaJson: t.rutaJson};
+  // 📺 Primero el televisor (js/111, 2026-11-23): se apaga donde estaba y se prende donde llega, en todas las pantallas a la vez; recién
+  // después se mueve, así nadie lo ve saltar antes de tiempo.
+  if(typeof blinkTvPublicar === 'function') await blinkTvPublicar(id, {col: t.col, fila: t.fila}, c, {pulsos: {de: {col: t.col, fila: t.fila}, a: d}}).catch(err => console.error('Teleport: la animación', err));
   t.col = c.col; t.fila = c.fila; t.rutaJson = '[]';
   estelas.delete(id);
   renderPanel(); pedirDibujo();
@@ -695,10 +834,11 @@ function abrirAsistenteTrampaPanel(){
     contexto: 'mapa', editando: false, colores: COLORES, estados: trampaEstadosParaAsistente(),
     inicial: {nombre: elemTrampaNombre, descripcion: elemTrampaDetalle, forma: elemTipo, color: elemColor, alfa: elemAlfa, amiga: elemTrampaAmiga,
       dano: trampaDanoValido(elemTrampaDano) ? elemTrampaDano.trim() : '', contemplaArmadura: !elemTrampaIgnoraDef, estado: elemTrampaEstado, estadoTurnos: elemTrampaEstadoTurnos, turnos: elemTurnos, teleport: elemTrampaTeleport,
-      dejaZona: elemTrampaDejaZona, zonaTurnos: elemTrampaZonaTurnos, zonaEnMant: elemTrampaZonaEnMant, zonaCadaPaso: elemTrampaZonaCadaPaso, zonaResistStat: elemTrampaZonaResistStat, zonaResistValor: elemTrampaZonaResistValor, detectar: elemTrampaDetectar, altura: elemTrampaAltura, explota: elemTrampaExplota},
+      dejaZona: elemTrampaDejaZona, zonaTurnos: elemTrampaZonaTurnos, zonaEnMant: elemTrampaZonaEnMant, zonaCadaPaso: elemTrampaZonaCadaPaso, zonaResistStat: elemTrampaZonaResistStat, zonaResistValor: elemTrampaZonaResistValor, detectar: elemTrampaDetectar, altura: elemTrampaAltura, explota: elemTrampaExplota, disparo: elemTrampaDisparo},
     alTerminar: res => {
       elemTrampaAltura = ['piso', 'aire', 'ambos'].includes(res.altura) ? res.altura : 'piso';
       elemTrampaExplota = !!res.explota;
+      elemTrampaDisparo = res.disparo === 'centro' ? 'centro' : 'area';
       elemTrampa = true; elemTrampaNombre = res.nombre.trim().slice(0, 40); elemTrampaDetalle = AsistenteTrampa.detalleFinal(res); elemTrampaAmiga = !!res.amiga;
       elemTrampaDano = res.dano || ''; elemTrampaIgnoraDef = !res.contemplaArmadura; elemTrampaEstado = res.estado || ''; elemTrampaEstadoTurnos = num(res.estadoTurnos);
       elemTrampaEstadoStacks = num(res.estadoStacks) || 0; elemTrampaEstadoHp = 0; elemTrampaSalva = res.salvacion || null;
@@ -735,12 +875,12 @@ function abrirAsistenteTrampaEditar(id, alCancelar){
       dano: trampaDanoValido(el.trampaDano) ? String(el.trampaDano).trim() : '', contemplaArmadura: !el.trampaIgnoraDef,
       estado: est && est.nombre || '', estadoTurnos: est ? num(est.turnos) : 0, turnos: restan, teleport: !!el.trampaDestino,
       dejaZona: !!el.trampaDejaZona, zonaTurnos: el.zonaTurnos, zonaEnMant: el.zonaEnMantenimiento, zonaCadaPaso: el.zonaCadaPaso, zonaResistStat: el.zonaResistStat, zonaResistValor: el.zonaResistValor, detectar: el.trampaDetectar || 6,
-      estadoStacks: est ? num(est.stacks) : 0, salvacion: est && est.salva ? est.salva : null, altura: (est && est.altura) || 'piso', explota: !!(est && est.explota)},
+      estadoStacks: est ? num(est.stacks) : 0, salvacion: est && est.salva ? est.salva : null, altura: (est && est.altura) || 'piso', explota: !!(est && est.explota), disparo: est && est.dc ? 'centro' : 'area'},
     alTerminar: res => {
       const cambios = {trampa: true, trampaNombre: res.nombre.trim().slice(0, 40), trampaDetalle: AsistenteTrampa.detalleFinal(res), fuegoAmigo: !!res.amiga,
         trampaDano: res.dano || '', trampaIgnoraDef: !res.contemplaArmadura,
         trampaEstado: TokensAuto.estadoJson(res.estado ? {nombre: res.estado, turnos: res.estadoTurnos > 0 ? res.estadoTurnos : trampaEstadoTurnosPreset(res.estado), ...(num(res.estadoStacks) > 0 ? {stacks: num(res.estadoStacks)} : {}),
-          ...(est && est.nombre === res.estado && est.hp ? {hp: est.hp} : {})} : null, res.salvacion, null, null, '', 0, {altura: res.altura, explota: !!res.explota}),
+          ...(est && est.nombre === res.estado && est.hp ? {hp: est.hp} : {})} : null, res.salvacion, null, null, '', 0, {altura: res.altura, explota: !!res.explota, disparo: res.disparo}),
         trampaDestino: res.teleport ? String(el.trampaDestino || '') : '', color: res.color, alfa: res.alfa,
         trampaDejaZona: !!res.dejaZona, zonaTurnos: Math.max(1, num(res.zonaTurnos) || 3), zonaEnMantenimiento: res.zonaEnMant !== false, zonaCadaPaso: !!res.zonaCadaPaso,
         zonaResistStat: res.zonaResistStat || '', zonaResistValor: num(res.zonaResistValor) || 12, trampaDetectar: Math.max(1, Math.round(num(res.detectar)) || 6)};

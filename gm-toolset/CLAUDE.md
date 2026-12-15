@@ -430,6 +430,12 @@ creep. Lo usa el botón 📜 del token de un creep vinculado en el mapa.
   `verCreepDatos` y `verItemDatos` arman su HTML con `comun/creep-lupa.js` (`verCreep`, `verItem`). El mapa del GM muestra las mismas
   ventanas él mismo (`vtt-hexgrid/js/18-ventanas-gm.js`): el `?modo=finalizar|botin` y el `&ver=1` de `modo=acciones` quedaron sin uso
   (limpieza A′).
+- **🌿 Al terminar «Finalizar combate», el mapa vuelve a narrativo** (2026-11-20, dueño): al cerrar el botín (`despojarBotin`, js/09) o al publicar
+  sin ítems (`publicarRecompensas`, js/08), `CombateFin` pasa el mapa publicado de Combate a Narrativo (`TokensAuto.volverANarrativo`, la misma
+  escritura del interruptor del mapa: GM Tools no tiene código propio para esto) y el toast lo dice (`res.narrativo`, `CombateFin.AVISO_NARRATIVO`).
+  Simular no cambia nada; si ya estaba en narrativo, tampoco.
+  Desde GM Tools ese toast es el único aviso para el GM (el cartel «🩺 Cómo quedó el grupo», que lo dice en una franja arriba, es del mapa);
+  a los jugadores se lo dice igual su cartel «🎁 Botín concluido» (por el `narrativo: true` de la recompensa, `comun/CLAUDE.md`).
 
 - **El editor de creeps, en `comun/creep-editor.js`** (2026-10-02, hoja de ruta A6c): el editor de habilidades (`editorHabCreep`, js/04;
   `abrirEditorHabCreep` es un atajo; la ventana `#scrim-hab-creep` ya no está en `gm-tools.html`: la arma el componente), Subir y Reemplazar
@@ -519,3 +525,32 @@ creep. Lo usa el botón 📜 del token de un creep vinculado en el mapa.
   solo se redibuja si cambia quién tiene token). «🎯 Poner en el tablero los que faltan (N)» crea solo los que no tienen token (sin ninguno:
   «✔ Todos en el tablero»). «Ver en el tablero ↗» abre el mapa en otra pestaña mirando ese mapa (`verMapaEnTablero`, sin publicar). Título:
   «Creeps de la partida»; «Todos los creeps».
+- **🤝 Dar a un jugador** (2026-11-21, dueño; 🎁 → 🤝 el 2026-11-23, P278: el 🎁 queda solo para el botín): `abrirDarJugadorGM({marcados, item})` (js/04) abre la ventana común (comun/dar-jugador.js, la misma del
+  mapa). Puertas: el 🤝 de cada fila de 👥 Personajes (js/10, `data-dar-personaje`) y «🤝 Dar a un jugador» en el Ver de un ítem (`#veritem-dar`; se
+  ve si el ítem es del catálogo: `itemDelCatalogoGM` lo busca por id o por nombre y tipo, porque los del ⚔ Catálogo vienen sin id).
+- **🤝 Dar, en el menú de la izquierda** (2026-11-22, dueño, opción A): `#btn-dar-dock` (debajo de 👥 Personajes; el handler en js/04) abre
+  `abrirDarJugadorGM({})` — «🤝 Dar a un jugador» sin nadie marcado. GM Tools es solo del GM: no tiene la ventana de pasar cosas de un jugador.
+
+- **🎒 «Dar a un jugador» avisa si la mochila se pasa** (2026-11-22, P262 (5); comun/dar-jugador.js): para medir la mochila, la ventana carga sola
+  `ficha-guardado.js`, `ficha-equipo.js` y `ficha-tienda.js` (GM Tools no los carga con la página) y lee la ficha de cada personaje marcado.
+
+- **🕊️ Mensajes secretos** (2026-11-22): GM Tools carga `comun/mensajes.js` (después de `mesa.js`): el texto común de la caja de la Mesa (📣 a todos, 2026-11-29; el botón cuadrado 🕊️ se sacó), el `/m` y el 🕊️
+  flotante a la izquierda de la Mesa. El GM no lee lo que se mandan dos jugadores (las reglas). Ver `comun/CLAUDE.md`.
+- **✋ Consumible propio en «✎ Ítem custom»** (2026-11-22): la categoría Consumible está (camino corto del asistente, `consumoAMano`), pero «Crear y
+  equipar» avisa que no se le equipa a un creep y (desde el 2026-11-27) abre 🤝 Dar a un jugador con el consumible ya en la lista, con sus unidades y
+  su 🎲 tirada (`abrirDarJugadorGM({nuevo, n})` → `DarJugador.abrir({item, itemN})`) (P284). Desde el 2026-11-24 (P317) no se sube al catálogo: el ⬆ no
+  aparece con un consumible y `publicarEnCatalogoGM` lo frena. El generador de tiendas guarda la marca en `agregarItemCreado`.
+
+- **💀 Un creep que cae desde GM Tools pierde sus estados** (2026-11-23, P270: «si un creep cae desde GM Tools… no debería ser así»): `gmCaidasRevisar`
+  (js/11) corre al principio de `renderAll` y de cada `gmGuardarTick`, mira cada creep contra la última vida que le vio (`gmCaidaHp`) y, si pasó de
+  tener vida a 0, le saca los estados con `Combatiente.caerSiCayo` (el mismo corte que `modificarCreep` del mapa), toast y la línea «💀 X cayó: se le
+  fueron N estados (…)» en la Mesa si los jugadores lo conocen (`gmCaidaPublica`: un token no oculto, `revelado`, y sin Sigilo al caer; los datos de los
+  tokens los guarda `tokensGMEscuchar` en `tokensGMInfo`, js/09). Así cubre todos los caminos (el recuadro de HP, «Daño», el Mantenimiento, las
+  habilidades, los estados…) sin tocar cada uno; **un camino nuevo que cambie la vida no tiene que hacer nada**, salvo redibujar. Lo que llega del mapa ya
+  viene limpio: no se repite la línea. Un creep que se ve por primera vez (al cargar) solo se anota. Dudas: P292.
+- **🩸 La vida de un creep no baja de 0** (2026-11-24, P292: «corregilo para que la vida no baje de cero»): «Daño» (`aplicarDanioCreep`), el recuadro de HP
+  (`resolverDeltaHp`: un «−N» de más deja 0 con aviso), la vida que cuesta una habilidad (`CreepAcciones.ejecutarHab`) o un Flash (`CreepDuelo`). Red de
+  seguridad: `gmVidaNoNegativa` (js/11) dentro de `gmCaidasRevisar` deja en 0 lo que llegue negativo por cualquier camino, antes de mirar la caída; un creep
+  guardado de antes en negativo se ve en 0 al cargar y se vuelve a guardar solo (`gmVidaCorregida` en `gmProcesarSnapshot`). Dudas: P329.
+  Desde el 2026-11-30 el aviso del recuadro sale de `Combatiente.vidaNoBajaDe0` (comun/combatiente.js), el mismo que usa la ficha suelta para la vida
+  de una invocación (P329).

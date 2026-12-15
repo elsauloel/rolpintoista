@@ -101,15 +101,141 @@ function abrirVersionNuevaHab(it){
     alActualizar: () => { actualizarHabDesdeBib(it, e); toast(`${it.nombre} actualizada a la versión ${fmt(e.version || 1)}`); renderList('habilidades'); refresh(); },
     alDejar: () => { it.bibIgnorada = e.id + ':' + (e.version || 1); renderList('habilidades'); refresh(); }});
 }
+/* ⬆ Nivel 2 de una habilidad de clase (P463, dueño 2026-12-12): cuesta lo mismo que comprarla (1 de Job si es de tu clase o desbloqueada, 2 si es
+   de otra). No hay requisito que bloquee: de referencia, desde el nivel 3 del personaje (avisa, no prohíbe). La copia toma la versión de nivel 2 de su
+   clase (FichaGuardado.habEnNivel). Volver a nivel 1 devuelve el Job que costó subirla (salida a mano). */
+const puedeNivel2 = h => typeof FichaGuardado !== 'undefined' && FichaGuardado.tieneNivel2 && FichaGuardado.tieneNivel2(h);
+async function subirNivelHab(it){
+  if(!it || !puedeNivel2(it)) return;
+  const costo = typeof ClasesPj !== 'undefined' ? ClasesPj.jobHab(S.meta, it).costo : 1;
+  const nueva = FichaGuardado.habEnNivel(it, 2, costo);
+  if(!nueva) return;
+  const resto = jobBudget().resto - costo;
+  const avisos = [num(S.meta.nivel) < 3 ? `De referencia, el nivel 2 de una habilidad es desde el nivel 3 del personaje (estás en el ${fmt(num(S.meta.nivel) || 1)}).` : '',
+    resto < 0 ? `Te faltan ${fmt(-resto)} de Job: quedarías debiendo.` : ''].filter(Boolean);
+  const txt = `Nivel 1: ${it.detalle || ''}\n\nNivel 2: ${nueva.detalle || ''}\n\nCuesta ${fmt(costo)} de Job (te quedarían ${fmt(resto)}).` + (avisos.length ? '\n\n⚠ ' + avisos.join('\n⚠ ') : '');
+  if(!(await Confirmar.preguntar(txt, {titulo: `Subir ${it.nombre} a nivel 2`, icono: '⬆', si: `Subir (${fmt(costo)} de Job)`}))) return;
+  const i = S.habilidades.indexOf(it);
+  if(i < 0) return;
+  S.habilidades[i] = nueva;
+  if(typeof InvCalculo !== 'undefined' && InvCalculo.plantillaAlDia) InvCalculo.plantillaAlDia(S, nueva, it);   // 🐾 la tarjeta de su invocación, con los números nuevos
+  renderList('habilidades'); refresh();
+  toast(`⬆ ${it.nombre} subió a nivel 2 (${fmt(costo)} de Job)`);
+}
+async function bajarNivelHab(it){
+  if(!it || num(it.nivel) < 2) return;
+  const nueva = FichaGuardado.habEnNivel(it, 1);
+  if(!nueva) return;
+  if(!(await Confirmar.preguntar(`${it.nombre} vuelve a nivel 1 y se te devuelven los ${fmt(num(it.jobNivel2))} de Job que costó subirla.`, {titulo: 'Volver a nivel 1', icono: '⬇', si: 'Volver a nivel 1'}))) return;
+  const i = S.habilidades.indexOf(it);
+  if(i < 0) return;
+  S.habilidades[i] = nueva;
+  if(typeof InvCalculo !== 'undefined' && InvCalculo.plantillaAlDia) InvCalculo.plantillaAlDia(S, nueva, it);
+  renderList('habilidades'); refresh();
+  toast(`⬇ ${it.nombre} volvió a nivel 1`);
+}
 // '_custom' es un id de pseudo-clase (no está en CLASES_SKILLS) para el pool SKILLS_CUSTOM (2026-09-29, pedido del
 // dueño): mismo menú y mismo mecanismo de "Agregar" que una clase real, pero cuesta 2 de Job (HAB_JOB_CUSTOM, lo
 // mismo que armar una habilidad custom de cero) en vez de 1 — es una skill sin auditar del todo por la mesa, no
 // una ya cerrada de una clase.
 let habClaseVista;
+/* 🧑 Paso 4 del diseño de clases (2026-11-30): «+ Habilidad» dice lo que cuesta cada clase según la del personaje (comun/clases-personaje.js):
+   la tuya ★ y las desbloqueadas 🔓 a 1, las demás (y Misceláneas) a 2; sin clase elegida, todo a 1 con el aviso. Adentro de una clase ajena,
+   el botón para desbloquearla (abre la ventanita de la cabecera, js/15-clases.js). */
+// «Te quedan 2.» / «Debés 4 de Job.» (en rojo).
+function jobRestoTxt(){ const r = jobBudget().resto; return r < 0 ? `<b style="color:var(--danger)">Debés ${fmt(-r)} de Job.</b>` : `Te quedan ${fmt(r)}.`; }
+const habClaseCosto = c => typeof ClasesPj === 'undefined' ? HAB_JOB_CLASE : ClasesPj.jobHab(S.meta, {habClase: c.id, job: true}).costo;
+function habClaseMenuTxt(){
+  const resto = jobRestoTxt();
+  if(typeof ClasesPj === 'undefined') return `Cualquier habilidad de clase cuesta 1 de Job. ${resto}`;
+  const pri = ClasesPj.principal(S.meta), ex = ClasesPj.extras(S.meta).map(ClasesPj.nombre);
+  if(!pri) return `Todavía no elegiste tu clase principal (arriba, en la cabecera): mientras, cada habilidad de clase cuesta <b>2 de Job</b>; al elegirla, las de tu clase pasan a costar 1. ${resto}`;
+  return `Las de tu clase (<b class="clase-pri-txt">${esc(ClasesPj.nombrePrincipal(S.meta))}</b>)${ex.length ? ` y las de las clases que desbloqueaste (<b class="clase-desb-txt">${ex.map(esc).join(', ')}</b>)` : ''} cuestan <b>1 de Job</b>; las de otra clase, <b>2</b>. ${resto}`;
+}
+function habClaseBoton(c){
+  const n = habsDelPool(c.id).length, cant = n ? n + ' cargada' + (n === 1 ? '' : 's') : 'sin cargar';
+  const costo = habClaseCosto(c), pri = typeof ClasesPj !== 'undefined' && ClasesPj.principal(S.meta) === c.id;
+  const desb = !pri && typeof ClasesPj !== 'undefined' && ClasesPj.extras(S.meta).includes(c.id);
+  const marca = pri ? ' ★' : desb ? ' 🔓' : '', que = pri ? ' · tu clase' : desb ? ' · desbloqueada' : '';
+  // (dueño, 2026-12-01: «un dorado para la principal y un verde para las desbloqueadas»)
+  return `<button type="button" class="opcion-btn${pri ? ' clase-pri' : desb ? ' clase-desb' : ''}" data-habclase-clase="${c.id}" ${n ? '' : 'disabled'}>${esc(c.nombre)}${marca}<br><small>${cant}${que} · ${costo} de Job</small></button>`;
+}
+/* (dueño, 2026-12-01: «que siempre se muestre primero tu principal, seguida de las desbloqueadas»): la principal, las desbloqueadas (en el orden en que
+   se desbloquearon) y después las demás, como venían. */
+function habClasesOrdenadas(){
+  if(typeof ClasesPj === 'undefined') return CLASES_SKILLS;
+  const pri = ClasesPj.principal(S.meta), ex = ClasesPj.extras(S.meta);
+  const lugar = c => c.id === pri ? 0 : ex.includes(c.id) ? 1 + ex.indexOf(c.id) : 1000;
+  return CLASES_SKILLS.map((c, i) => ({c, i})).sort((a, b) => (lugar(a.c) - lugar(b.c)) || (a.i - b.i)).map(x => x.c);
+}
+/* 🔍 Buscar en «+ Habilidad» (dueño, 2026-12-01: «un buscador de texto: escribir "defensa" o "nitros" y que aparezcan las que lo tienen»): busca en
+   todas las clases (primero la tuya y las desbloqueadas), el Pool custom y las de creep, por nombre, descripción, detalle y etiquetas, sin importar
+   tildes ni mayúsculas. Con la caja vacía, el menú de siempre. Cada resultado dice de qué clase es (dorado / verde / gris), cuánto Job cuesta y
+   tiene su «Agregar». */
+let habBuscarTxt = '';
+// Palabras que el juego escribe de otra forma (nitros = No2, vida = HP…): cualquiera de las dos encuentra.
+const HAB_BUSCAR_SINONIMOS = {nitros: ['no2'], nitro: ['no2'], no2: ['nitro'], vida: ['hp'], hp: ['vida'], defensa: ['def.', 'def '], curar: ['cura'], sp: ['especial']};
+const habNorm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// La descripción, corta (unas 200 letras) y alrededor de lo que se buscó; la entera, en «📋 Detalle».
+function habBuscarCorto(t, palabras){
+  t = String(t || ''); if(t.length <= 220) return t;
+  const n = habNorm(t), i = Math.max(0, ...palabras.map(w => n.indexOf(w)).filter(x => x >= 0).slice(0, 1));
+  const desde = i > 120 ? i - 80 : 0;
+  return (desde ? '…' : '') + t.slice(desde, desde + 220).trim() + '…';
+}
+function habBuscarDibujar(){
+  const res = $('#hab-buscar-res'), resto = $('#hab-menu-resto');
+  if(!res || !resto) return;
+  const q = habNorm(habBuscarTxt).trim();
+  resto.hidden = !!q;
+  if(!q){ res.innerHTML = ''; return; }
+  const palabras = q.split(/\s+/).filter(Boolean);
+  const pri = typeof ClasesPj !== 'undefined' ? ClasesPj.principal(S.meta) : '', ex = typeof ClasesPj !== 'undefined' ? ClasesPj.extras(S.meta) : [];
+  const pools = [...habClasesOrdenadas().map(c => ({id: c.id, nombre: c.nombre, costo: habClaseCosto(c), tono: c.id === pri ? 'pri' : ex.includes(c.id) ? 'desb' : ''})),
+    {id: '_custom', nombre: '🧩 Pool custom', costo: HAB_JOB_CUSTOM, tono: ''}, {id: '_creep', nombre: '🐾 De creep', costo: HAB_JOB_CUSTOM, tono: ''}];
+  const corto = h => typeof ItemCorto !== 'undefined' && ItemCorto.descripcion ? ItemCorto.descripcion(h) : h.detalle;
+  const hallados = [];
+  pools.forEach((pl, orden) => habsDelPool(pl.id).forEach(h => {
+    const nom = habNorm(h.nombre), todo = [nom, habNorm(corto(h)), habNorm(h.detalle), habNorm((h.etiquetas || []).join(' '))].join(' ')
+      .replace(/(cuesta|cuestan|cobra|paga)[^.]*(\.|$)/g, ' ').replace(/\d+\s*no2\s*\+\s*\d+\s*sp/g, ' ').replace(/\bsp \d+\.\s*no2 \d+\./g, ' ');   // (sin lo que cuesta: casi todas dicen «… y 1 No2» y «nitros» las traía a todas)
+    const esta = (txt, w) => txt.includes(w) || (HAB_BUSCAR_SINONIMOS[w] || []).some(s => txt.includes(s));
+    if(!palabras.every(w => esta(todo, w))) return;
+    hallados.push({h, pl, orden, enNombre: palabras.every(w => esta(nom, w))});
+  }));
+  hallados.sort((a, b) => (b.enNombre - a.enNombre) || (a.orden - b.orden));
+  const marcar = t => { let html = esc(t); palabras.flatMap(w => [w, ...(HAB_BUSCAR_SINONIMOS[w] || []).map(s => s.trim()).filter(s => !w.includes(s.replace(/\W/g, '')))]).forEach(w => { const re = new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').split('').map(c => c.replace(/[aeiou]/, v => `[${v}${{a: 'á', e: 'é', i: 'í', o: 'ó', u: 'úü'}[v]}]`)).join('') + ')', 'gi'); html = html.replace(re, '<mark>$1</mark>'); }); return html; };
+  const MAX = 40;
+  res.innerHTML = `<div class="hint" style="margin:8px 0">${hallados.length ? `${fmt(hallados.length)} habilidad${hallados.length === 1 ? '' : 'es'} con «${esc(habBuscarTxt.trim())}»${hallados.length > MAX ? ` (se ven las primeras ${MAX}: escribí algo más para achicar)` : ''}. ${jobRestoTxt()}` : `Ninguna habilidad con «${esc(habBuscarTxt.trim())}».`}</div>
+    <div class="habs-grid" style="grid-template-columns:1fr">${hallados.slice(0, MAX).map(({h, pl}) => {
+      const ya = S.habilidades.some(x => claveHabClase(x) === h.id);
+      const costoTxt = costoHabilidadTxt({...h, automatizada: h.automatizada !== false});
+      return `<div class="habs-grid-item">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><b>${marcar(h.nombre)}</b>
+          <span class="hab-buscar-clase${pl.tono ? ' ' + pl.tono : ''}">${esc(pl.nombre)}${pl.tono === 'pri' ? ' ★' : pl.tono === 'desb' ? ' 🔓' : ''} · ${fmt(pl.costo)} de Job</span></div>
+        <button type="button" class="mini agregar" data-habclase-agregar="${pl.id}:${h.id}" ${ya ? 'disabled' : ''}>${ya ? 'Ya la tenés' : 'Agregar'}</button></div>
+        ${costoTxt ? `<div class="habs-grid-costo">${esc(costoTxt)}</div>` : ''}
+        <div class="hint" style="margin-top:4px">${marcar(habBuscarCorto(corto(h) || '', palabras))}</div>
+        ${typeof ItemCorto !== 'undefined' && ItemCorto.detalleHtml ? ItemCorto.detalleHtml(h, {plegable: true}) : ''}
+      </div>`;
+    }).join('')}</div>`;
+}
+function habClaseAdentroTxt(clase){
+  const costo = habClaseCosto(clase), resto = ' ' + jobRestoTxt();
+  if(typeof ClasesPj === 'undefined') return `Cada una cuesta <b>${costo} de Job</b>.${resto}`;
+  const m = ClasesPj.jobHab(S.meta, {habClase: clase.id, job: true}).motivo, n = esc(clase.nombre);
+  if(m === 'tuya') return `Es tu clase: cada una cuesta <b>1 de Job</b>.${resto}`;
+  if(m === 'desbloqueada') return `Desbloqueaste ${n}: cada una cuesta <b>1 de Job</b>.${resto}`;
+  if(m === 'sin-clase') return `Cada una cuesta <b>2 de Job</b> mientras no elijas tu clase principal (arriba, en la cabecera).${resto}`;
+  if(m === 'miscelaneas') return `Misceláneas no es de ninguna clase: cada una cuesta <b>2 de Job</b>.${resto}`;
+  return `${n} no es tu clase: cada una cuesta <b>2 de Job</b>.${resto}<br>Si vas a usar varias, podés <b>desbloquear ${n}</b> (su piedra: ${ClasesPj.costoPiedra(S.meta)} de Job, se acuerda con el GM) y desde ahí las que compres te cuestan 1 (las que ya tenés no se abaratan).
+    <button type="button" class="mini" data-clase-desb="${esc(clase.id)}" style="margin-left:6px">🔓 Desbloquear ${n}</button>`;
+}
 function abrirHabClase(claseId, yaLeido){
   // Lo subido se relee cada vez que se abre (y se redibuja al llegar): lo que subió otro aparece sin recargar.
   habClaseVista = claseId;
-  if(!yaLeido) cargarSkillsSubidas().then(() => { if($('#scrim-hab-clase').classList.contains('open') && habClaseVista === claseId) abrirHabClase(claseId, true); }).catch(() => {});
+  if(!yaLeido) cargarSkillsSubidas().then(() => { if(!$('#scrim-hab-clase').classList.contains('open') || habClaseVista !== claseId) return;
+    if(!claseId && $('#hab-buscar')){ habBuscarDibujar(); return; }   // (el buscador no se redibuja: se perdían letras al escribir)
+    abrirHabClase(claseId, true); }).catch(() => {});
   const deCreep = claseId === '_creep';
   const esCustomPool = claseId === '_custom' || deCreep;
   const clase = esCustomPool ? null : CLASES_SKILLS.find(c => c.id === claseId);
@@ -120,6 +246,9 @@ function abrirHabClase(claseId, yaLeido){
     const pool = habsDelPool('_custom');
     const deCreep = habsDelPool('_creep');
     $('#hab-clase-body').innerHTML = `
+      <input type="search" id="hab-buscar" class="hab-buscar" placeholder="🔍 Buscar en todas: escribí, por ejemplo, defensa, nitros, veneno, curar…" value="${esc(habBuscarTxt)}" autocomplete="off">
+      <div id="hab-buscar-res"></div>
+      <div id="hab-menu-resto">
       <div class="hint" style="margin-bottom:10px">Habilidad de clase = elegís una ya armada y queda cargada con toda su configuración. Custom = la armás vos paso a paso.</div>
       <div class="opcion-fila" style="margin-bottom:14px">
         <button type="button" class="opcion-btn" data-habclase-custom="1">Habilidad custom<br><small>2 de Job</small></button>
@@ -127,8 +256,13 @@ function abrirHabClase(claseId, yaLeido){
         <button type="button" class="opcion-btn" data-habclase-clase="_creep" ${deCreep.length ? '' : 'disabled'} title="Habilidades pensadas para creeps: pagan con cooldown, no con SP">🐾 De creep<br><small>${deCreep.length ? deCreep.length + ' · 2 de Job · usan cooldown' : 'ninguna subida'}</small></button>
       </div>
       <div class="cat-grouphead" style="margin-top:0"><span>Habilidad de clase</span></div>
-      <div class="hint" style="margin:6px 0">Cualquier habilidad de clase cuesta 1 de Job${S.meta.clase ? ` (tu clase: <b>${esc(S.meta.clase)}</b>)` : ''}.</div>
-      <div class="opcion-fila">${CLASES_SKILLS.map(c => { const n = habsDelPool(c.id).length; return `<button type="button" class="opcion-btn" data-habclase-clase="${c.id}" ${n ? '' : 'disabled'}>${esc(c.nombre)}${esMiClase(c) ? ' ★' : ''}<br><small>${n ? n + ' cargada' + (n === 1 ? '' : 's') : 'sin cargar'}</small></button>`; }).join('')}</div>`;
+      <div class="hint" style="margin:6px 0">${habClaseMenuTxt()}</div>
+      <div class="opcion-fila">${habClasesOrdenadas().map(c => habClaseBoton(c)).join('')}</div>
+      </div>`;
+    const caja = $('#hab-buscar');
+    caja.oninput = () => { habBuscarTxt = caja.value; habBuscarDibujar(); };
+    habBuscarDibujar();
+    setTimeout(() => { caja.focus(); const n = caja.value.length; try{ caja.setSelectionRange(n, n); }catch(e){} }, 30);   // (al redibujarse, el cursor sigue al final)
     return;
   }
   const listaCompleta = habsDelPool(claseId);
@@ -139,7 +273,7 @@ function abrirHabClase(claseId, yaLeido){
   $('#hab-clase-body').innerHTML = `
     <button type="button" class="btn ghost" data-habclase-volver="1" style="margin-bottom:10px">← Volver</button>
     ${deCreep ? `<div class="hint" style="margin-bottom:8px;color:#e0a040"><b>🐾 Creep · cooldown</b> — estas habilidades se armaron para creeps: pagan con <b>cooldown</b>, no con SP. En tu ficha no hay cooldown: si agregás una, ponele un costo en SP (✎ Editar).</div>` : ''}
-    <div class="hint" style="margin-bottom:8px">Cada una cuesta <b>${costo} de Job</b>${claseId === '_custom' ? ' — pool abierto de cualquiera, sin auditar del todo por la mesa' : ''}. Te quedan ${fmt(jobBudget().resto)}.</div>
+    <div class="hint" style="margin-bottom:8px">${clase ? habClaseAdentroTxt(clase) : `Cada una cuesta <b>${costo} de Job</b>${claseId === '_custom' ? ' — pool abierto de cualquiera, sin auditar del todo por la mesa' : ''}. ${jobRestoTxt()}`}</div>
     ${claseId === '_custom' ? `<div class="opcion-fila" style="margin-bottom:10px">
       <select id="pool-filtro-funcion" style="flex:1;min-width:140px">${'<option value="">Cualquier función</option>'}${FUNCION_TAGS.map(t => `<option value="${esc(t)}"${poolFiltroFuncion === t ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>
       <select id="pool-filtro-tipodano" style="flex:1;min-width:140px">${'<option value="">Cualquier tipo de daño</option>'}${TIPODANO_TAGS.map(t => `<option value="${esc(t)}"${poolFiltroTipoDano === t ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>
@@ -153,8 +287,9 @@ function abrirHabClase(claseId, yaLeido){
         ${h._bib && h._bib.subida ? `<div class="hint" style="margin-top:2px">${h._bib.auditado ? '' : '<b style="color:#e0a040" title="La subió alguien del grupo y todavía no la revisó el dueño. Se puede usar igual.">🔶 sin auditar</b> · '}${h._bib.version > 1 ? `v${fmt(h._bib.version)} · ` : ''}subida por ${esc(h._bib.autor || 'alguien')}</div>` : ''}
         ${costoTxt ? `<div class="habs-grid-costo">${esc(costoTxt)}</div>` : ''}
         ${(h.etiquetas || []).length ? `<div class="hint" style="margin-top:2px">${h.etiquetas.map(esc).join(' · ')}</div>` : ''}
-        <div class="hint" style="margin-top:4px">${glo(h.detalle)}</div>
-        ${h.original ? `<div class="hint" style="margin-top:3px;opacity:.75">📜 Adaptada del borrador de clases: «${glo(h.original)}»</div>` : ''}
+        <div class="hint" style="margin-top:4px">${glo(typeof ItemCorto !== 'undefined' && ItemCorto.descripcion ? ItemCorto.descripcion(h) : h.detalle)}</div>
+        ${typeof ItemCorto !== 'undefined' && ItemCorto.detalleHtml ? ItemCorto.detalleHtml(h, {plegable: true})
+          : ''}
       </div>`;
     }).join('') || `<div class="hint">${esCustomPool && listaCompleta.length ? 'Ninguna con ese filtro.' : 'Todavía no hay ninguna acá.'}</div>`}</div>`;
   if(claseId === '_custom'){
@@ -182,20 +317,41 @@ function habDeClase(claseId, habId){
     ...(para === 'creep' ? {para: 'creep'} : {}),   // queda la marca 🐾 a la vista en la ficha
     ...(_bib ? {bibOrigen: {tipo: 'skills', id: _bib.id, version: _bib.version}} : {}),
     ...(_bib && _bib.subida ? {duelo: copia.duelo || null} : {}),
+    ...(base.id === 'miscelaneas-excavar' ? {excavarPiezas: {golpe: true, temblor: true}} : {}),   // 🧩 (la ficha pregunta cuáles; el asistente, las dos)
   };
 }
-function agregarHabClase(claseId, habId){
+/* 🧩 Excavar a elección (dueño, 2026-12-15: «quiero que excavar de los jugadores también se pueda elegir de forma modular»; «excavar solo 2 de Job,
+   cada pieza +1»; 2026-12-15, después: «que venga con uno de los dos incluido, y para comprar el segundo gastás un punto»): con el golpe al salir
+   o con el temblor (2 de Job), o con los dos (3). → {golpe, temblor} o null (canceló). */
+function elegirPiezasExcavar(nombre){
+  return Confirmar.elegir(`¿Con qué piezas querés ${nombre}? Lo que no elijas no se ofrece al usarla.`, {titulo: nombre, icono: '🧩', opciones: [
+    {valor: {golpe: true, temblor: false}, texto: '🕳 Con el golpe al salir · 2 de Job', detalle: 'al salir apuñalando: +2 PdG, sin Parry ni bloqueo; deja Rengo'},
+    {valor: {golpe: false, temblor: true}, texto: '🕳 Con el temblor · 2 de Job', detalle: 'desde abajo: Sentado a los pegados; con 1 a 4 en un d10 salís'},
+    {valor: {golpe: true, temblor: true}, texto: '🕳 Con el golpe y el temblor · 3 de Job', detalle: 'las dos piezas: la segunda cuesta 1 punto más'}]});
+}
+async function agregarHabClase(claseId, habId){
   const deCreep = claseId === '_creep';
   const esCustomPool = claseId === '_custom' || deCreep;
   const base = habsDelPool(claseId).find(h => h.id === habId);
   if(!base) return;
   if(S.habilidades.some(x => claveHabClase(x) === base.id)){ toast(`${base.nombre} ya está en tu pool`); return; }
-  const job = esCustomPool ? HAB_JOB_CUSTOM : HAB_JOB_CLASE;
-  S.habilidades.push(habDeClase(claseId, habId));
+  const nueva = habDeClase(claseId, habId);
+  if(nueva.habClaseId === 'miscelaneas-excavar'){
+    const pz = await elegirPiezasExcavar(nueva.nombre);
+    if(!pz) return;
+    nueva.excavarPiezas = pz;
+    Combatiente.excavarConPiezas(nueva);
+  }
+  if(typeof ClasesPj !== 'undefined') ClasesPj.congelar(S.meta, [nueva]);   // 💎 queda con lo que costó al comprarla (2026-12-02)
+  S.habilidades.push(nueva);
+  const criatura = nueva.invocaPlantilla ? InvCalculo.plantillaDeHab(S, nueva) : null;   // 🐾 la tarjeta de la criatura del Summoner, ya armada
+  if(criatura) renderInvocaciones();
+  const job = jobCostoDe(nueva);   // 💼 según la clase del personaje (comun/clases-personaje.js)
   $('#scrim-hab-clase').classList.remove('open');
   renderList('habilidades');
   refresh();
   toast(deCreep ? `🐾 ${base.nombre} agregada (${job} de Job) — es de creep: ponele un costo en SP` : `${base.nombre} agregada (${job} de Job)`);
+  if(typeof piedraOfrecer === 'function') piedraOfrecer(nueva);   // 🔓 la segunda de una clase ajena: el cartel de la piedra (js/15)
 }
 $('#hab-clase-x').onclick = () => $('#scrim-hab-clase').classList.remove('open');
 $('#scrim-hab-clase').addEventListener('mousedown', e => { if(e.target.id === 'scrim-hab-clase') $('#scrim-hab-clase').classList.remove('open'); });
@@ -238,7 +394,7 @@ function abrirVersionNuevaPasiva(p){
     actualizarTxt: 'cambia su nombre, descripción, costo en Job y bonos por los nuevos; las veces que la compraste quedan.',
     alActualizar: () => {
       const d = e.datos;
-      Object.assign(p, {nombre: d.nombre || p.nombre, detalle: d.detalle || '', jobCosto: Math.max(0, jobCostoPasiva(d.jobCosto)),
+      Object.assign(p, {nombre: d.nombre || p.nombre, detalle: d.detalle || '', reglas: d.reglas || '', jobCosto: Math.max(0, jobCostoPasiva(d.jobCosto)),
         mods: (d.mods || []).map(m => ({...m})), regenHp: num(d.regenHp) || 0, bibOrigen: {tipo: 'pasivas', id: e.id, version: e.version || 1}});
       delete p.bibIgnorada;
       toast(`${p.nombre} actualizada a la versión ${fmt(e.version || 1)}`);
@@ -247,6 +403,26 @@ function abrirVersionNuevaPasiva(p){
     alDejar: () => { p.bibIgnorada = e.id + ':' + (e.version || 1); renderList('pasivas'); refresh(); }});
 }
 
+/* 🧑 Paso 5 del diseño de clases (2026-11-30): «+ Pasiva» abre con los botoncitos del rol marcados según la clase principal y las desbloqueadas
+   (+ 🌐 Cualquiera), y después recuerda lo último que marcaste en ese personaje (en esta compu: localStorage, por personaje). Si cambia la clase,
+   vuelve a abrir con la clase nueva. Las pasivas no cuestan según la clase: el rol solo filtra. */
+function filtroPasivasDelPersonaje(){
+  const clases = typeof ClasesPj !== 'undefined' ? [ClasesPj.principal(S.meta), ...ClasesPj.extras(S.meta)].filter(Boolean) : [];
+  const roles = clases.map(c => FiltroPasivas.rolDeClase(c)).filter(Boolean);
+  const fp = FiltroPasivas.paraBiblioteca(roles);
+  const firma = clases.join(',');
+  const clave = `pasivasFiltro-${typeof FB_CAMPANA !== 'undefined' ? FB_CAMPANA : ''}-${(typeof fichaVivo !== 'undefined' && fichaVivo && fichaVivo.id) || 'local'}`;
+  let guardado = null;
+  try{ guardado = JSON.parse(localStorage.getItem(clave) || 'null'); }catch(e){}
+  if(!guardado || guardado.firma !== firma) guardado = null;   // cambió la clase: vuelve a la de ahora
+  return {...fp,
+    inicial: () => guardado ? {filtros: new Set(guardado.filtros || []), cualquiera: guardado.cualquiera !== false} : fp.inicial(),
+    clic: (el, st) => {
+      const r = fp.clic(el, st);
+      if(r) try{ localStorage.setItem(clave, JSON.stringify({firma, filtros: [...st.filtros], cualquiera: st.cualquiera})); }catch(e){}
+      return r;
+    }};
+}
 function abrirPasivaNueva(){
   cargarPasivasSubidas();
   Biblioteca.abrir({
@@ -255,7 +431,9 @@ function abrirPasivaNueva(){
     textoCrearDeCero: '+ Crear de cero',
     alCrearDeCero: () => openEditor('pasivas', null),
     alElegir: agregarPasivaDeCatalogo,
-    subtitulo: e => ` · ${fmt(jobCostoPasiva(e.datos.jobCosto))} Job`,
+    // 🏷 Filtros por Rol, Estilo y Función (comun/pasivas.js). Abre con su clase y las desbloqueadas marcadas y después recuerda lo último (paso 5).
+    ...(typeof FiltroPasivas !== 'undefined' ? {filtro: filtroPasivasDelPersonaje()} : {}),
+    subtitulo: e => { const ya = pasivaYaComprada(e.datos, e); return ya ? ` · ya la tenés ×${pasivaCompras(ya)}: la próxima copia cuesta ${fmt(FichaLupa.jobCostoProxima(ya))} Job` : ` · ${fmt(jobCostoPasiva(e.datos.jobCosto))} Job`; },
   });
 }
 
@@ -280,6 +458,12 @@ function pasivasDelCatalogo(){
   });
   return base.concat(subidas.filter(e => !e.reemplaza && e.datos && !e.datos.baja).map(e => ({datos: e.datos, meta: e})));
 }
+// ¿Ya tiene esa pasiva (la misma clave que suma compras)? → la suya o null. (Para mostrar cuánto cuesta la próxima copia en el catálogo.)
+function pasivaYaComprada(datos, meta){
+  if(!datos) return null;
+  const clave = datos.poolId || (meta && String(meta.reemplaza || '').startsWith('base-') ? meta.reemplaza.slice(5) : claveDePasiva(datos));
+  return S.pasivas.find(p => (p.poolId || claveDePasiva(p)) === clave) || null;
+}
 function agregarPasivaDeCatalogo(datos, meta){
   // La corrección de una de fábrica se acumula con la de fábrica (misma clave), no como otra pasiva distinta.
   const clave = datos.poolId || (meta && String(meta.reemplaza || '').startsWith('base-') ? meta.reemplaza.slice(5) : claveDePasiva(datos));
@@ -288,8 +472,9 @@ function agregarPasivaDeCatalogo(datos, meta){
   const ya = S.pasivas.find(p => (p.poolId || claveDePasiva(p)) === clave);
   if(ya){
     if(pasivaCompras(ya) >= tope){ toast(`${ya.nombre}: ya tenés el máximo de compras (${tope}, la mitad de tu nivel)`); return; }
+    const esta = FichaLupa.jobCostoProxima(ya);   // 🔁 cada copia cuesta 1 de Job más que la anterior (P260 (7))
     ya.compras = pasivaCompras(ya) + 1;
-    toast(`${ya.nombre} ×${ya.compras} (+${costo} de Job) · te quedan ${fmt(jobBudget().resto)}`);
+    toast(`${ya.nombre} ×${ya.compras} (+${esta} de Job; la próxima, ${FichaLupa.jobCostoProxima(ya)}) · te quedan ${fmt(jobBudget().resto)}`);
   }else{
     S.pasivas.push(pasivaDeCatalogo(datos, meta));
     toast(`${datos.nombre} agregada (${costo} de Job) · te quedan ${fmt(jobBudget().resto)}`);
@@ -302,11 +487,13 @@ function agregarPasivaDeCatalogo(datos, meta){
 function proponerPasiva(id){
   const p = S.pasivas.find(x => x.id === id);
   if(!p) return;
-  const datos = {nombre: p.nombre, detalle: p.detalle || '', jobCosto: Math.max(1, num(p.jobCosto) || 1),
+  const datos = {nombre: p.nombre, detalle: p.detalle || '', ...(String(p.reglas || '').trim() ? {reglas: String(p.reglas)} : {}), jobCosto: Math.max(1, num(p.jobCosto) || 1),
     mods: (p.mods || []).map(m => ({stat: m.stat, val: num(m.val)})), regenHp: num(p.regenHp) || 0};
   const o = origenDePasiva(p);
   Biblioteca.guardar({tipo: 'pasivas', datos, nombre: p.nombre, nivel: datos.jobCosto, base: typeof PASIVAS_BASE !== 'undefined' ? PASIVAS_BASE : [],
     basadoEn: o ? {id: o.id, nombre: p.nombre} : null,
+    // 🏷 Se etiqueta con los mismos botoncitos de «+ Pasiva»; arrancan marcadas las que ya tiene o las sugeridas por lo que suma (2026-11-24).
+    ...(typeof FiltroPasivas !== 'undefined' ? {grupos: FiltroPasivas.grupos(), gruposEnFila: true, rotulos: FiltroPasivas.ROTULO, etiquetas: FiltroPasivas.paraSubir(p)} : {}),
     alSubir: r => { p.bibOrigen = {tipo: 'pasivas', id: r.id, version: r.version}; delete p.bibIgnorada; refresh(); cargarPasivasSubidas(); }});
 }
 

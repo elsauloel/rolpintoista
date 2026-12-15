@@ -94,9 +94,10 @@ function debilEvaluar(t, del){
   const s = debilSabido(t), out = [];
   const oscura = ['no-muerto', 'demonio'].includes(s.tipo);
   del.els.forEach(el => {
-    const id = Combatiente.identidadElemento(el, s.tipo);
+    const id = Combatiente.identidadElemento(el, s.tipo, (((typeof vinculo === 'function' && vinculo(t)) || {}).resumen || {}).estados);   // (🔥 un estado Débil al fuego, 2026-12-09)
     if(id && id.mult === 0){ out.push({tipo: 'inmune', clave: el, txt: `INMUNE ${DEBIL_NOMBRE_INM[el].toUpperCase()}`}); return; }
     if(id && id.mult > 1){ out.push({tipo: 'debil', clave: el, txt: `DÉBIL ${DEBIL_NOMBRE[el].toUpperCase()}`}); return; }
+    if(id && id.mult > 0 && id.mult < 1){ out.push({tipo: 'resistente', clave: el, txt: `RESISTENTE ${DEBIL_NOMBRE[el].toUpperCase()}`}); return; }   // 🪨 el Cuerpo de piedra al fuego
     const r = num(s.res[el]);
     if(r >= 99) out.push({tipo: 'inmune', clave: el, txt: `INMUNE ${DEBIL_NOMBRE_INM[el].toUpperCase()}`});
     else if(r < 0) out.push({tipo: 'debil', clave: el, txt: `DÉBIL ${DEBIL_NOMBRE[el].toUpperCase()}`});
@@ -113,10 +114,11 @@ function debilMarcas(t){
   if(!t || t.tipo !== 'creep') return [];
   const s = debilSabido(t), out = [];
   DEBIL_ELS.forEach(el => {
-    const id = Combatiente.identidadElemento(el, s.tipo);
+    const id = Combatiente.identidadElemento(el, s.tipo, (((typeof vinculo === 'function' && vinculo(t)) || {}).resumen || {}).estados);   // (🔥 un estado Débil al fuego, 2026-12-09)
     let tipo = id && id.mult === 0 ? 'inmune' : '';
     if(!tipo){ const r = num(s.res[el]); tipo = r >= 99 ? 'inmune' : r < 0 ? 'debil' : r > 0 ? 'resistente' : ''; }
     if(!tipo && id && id.mult > 1) tipo = 'debil';
+    if(!tipo && id && id.mult > 0 && id.mult < 1) tipo = 'resistente';   // 🪨 el Cuerpo de piedra al fuego (multElem, 2026-12-15)
     if(!tipo) return;
     const sabido = !s.todo || !!s.revelado[el] || !!(id && id.mult !== 1);   // lo de su tipo de criatura está a la vista
     out.push({el, tipo, sabido});
@@ -178,6 +180,7 @@ function debilDibujar0(id, t, x, y, rad, z, debajo){
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const pulso = 0.5 + 0.5 * Math.sin(performance.now() / 230);
     let yy = y - rad * 1.32 - tam * 0.2;
+    if(typeof objetivosBonos !== 'undefined' && objetivosBonos && objetivosBonos.has(id)) yy = y - rad * 1.55 - 13 / z - tam * 0.8;   // 🏷 arriba del cartel de bonos del arma (js/05), sin taparlo (2026-12-08)
     lista.slice(0, 2).forEach(p => {
       const txt = `${debilIcono(p.clave)} ${p.txt}`;
       const w = ctx.measureText(txt).width + 10 / z, h = tam * 1.6;

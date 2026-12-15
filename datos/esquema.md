@@ -24,7 +24,7 @@ que usan las herramientas (los que no aplican se omiten):
   "peso": 1,                      // en armas, además: cantidad de dados de daño
   "ranuras": 1,                   // ranuras que ocupa en la mochila si no está equipado: mínimo 1 (P158; `sinRanura: true` = no ocupa)
   "precioCompra": 90,
-  "durPorPeso": 4,                // opcional (armas, escudos y armaduras): puntos de durabilidad por punto de Peso; sin él, 3.
+  "durPorPeso": 4,                // opcional (armas, escudos y armaduras): puntos de durabilidad por punto de Peso sobre la base vieja de 3 (desde el 2026-11-11 se escala ×2: la base es 6).
                                   // Durabilidad total = max(3, durPorPeso × Peso) (comun/combatiente.js, durMax). Variable de diseño.
                                   // En la mochila de un personaje, cada copia guarda además `dur` (lo que le queda) y, las
                                   // piezas de armadura, `armRota`: eso es de esa copia y no viaja al subir al catálogo.
@@ -216,3 +216,6 @@ queda como archivo histórico, ya no lo lee nada.
 
 - **`auditado`** (2026-10-20, dueño): la fecha en que el ítem pasó por una auditoría con el dueño (la primera: las pociones, P212). Lo que no lo
   tiene queda para revisar después. Solo informativo: no cambia nada en el juego.
+
+- **`consumoAMano: true`** (2026-11-22): un consumible propio, armado con el asistente de ítems, cuyo efecto lo resuelve la mesa a mano. Sin
+  `curahp`/`efectoNombre`; su Detalle termina en «✋ A mano: el efecto lo resuelve la mesa.». Ver `comun/CLAUDE.md`.

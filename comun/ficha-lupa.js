@@ -72,7 +72,50 @@ const FichaLupa = (() => {
   }
 
   // Stat completo: base, modificadores con su origen y efectos que lo alteran.
-  function lupaStat(S, id, c, {valor, excluidos = [], sinTirada = false} = {}){
+  // 🔨 Lo que suma la familia del arma (2026-11-20, Maestría en armas pesadas y los guantes): las filas de `statFam` (pdgt10, parryt10…), con su origen.
+  function filasFamilia(S, c, statFam, cuando){
+    const {STAT_LABEL} = FichaCalculo;
+    return (c.mods[statFam] || []).filter(m => num(m.val)).map(m => lupaFila(`${origenHtml(S, m)} <span class="lupa-gris">(${esc(m.tipo || '')} · ${esc(STAT_LABEL[statFam] || statFam)}: ${esc(cuando)})</span>`, lupaSigno(m.val))).join('');
+  }
+  // Los stats de familia que le suman al PdG al atacar con esa arma (pdgt4/6/8/10 y pdgdist).
+  function familiaPdg(S, arma, c){
+    if(!arma) return '';
+    const t = num(arma.tipoDado);
+    return ([4, 6, 8, 10].includes(t) ? filasFamilia(S, c, 'pdgt' + t, 'con esta arma') : '') + (arma.armaDeRango ? filasFamilia(S, c, 'pdgdist', 'a distancia') : '') + filasMaestria(S, c, 'pdg', arma, 'con esta arma');
+  }
+  // ⚔ Las maestrías (2026-11-20): las filas de lo que suma la familia de ESA arma a `cual` ('pdg', 'dmg', 'bloqueo', 'critpot'…; Combatiente.statFamilia).
+  function filasMaestria(S, c, cual, arma, cuando){
+    const st = Combatiente.statFamilia(cual, arma);
+    return st ? (cual === 'ahorro' ? filasFamilia(S, c, st, cuando).replace(/\+(\d)/g, '−$1') : filasFamilia(S, c, st, cuando)) : '';   // (el ahorro es No2 de menos: con «−»)
+  }
+  // Lo demás que las maestrías le suman a un ataque con esa arma (no va en la tirada de PdG de siempre): se lee en la 🔍 de Atacar.
+  const MAESTRIA_CUANDO = [['pdgopor', 'solo en un ataque de oportunidad'], ['pdgcontra', 'solo en un contraataque'], ['espalda', 'solo al pegar por la espalda (lo suma el mapa)'], ['dmg', 'al daño de cada golpe'],
+    ['critpot', 'si el golpe es crítico'], ['perfora', 'en cada disparo'], ['ahorro', 'No2 de menos desde el segundo ataque del turno con esta arma'], ['bloqueo', 'al bloquear con esta arma']];
+  function lupaMaestria(S, c, arma){
+    if(!arma) return '';
+    const h = MAESTRIA_CUANDO.map(([cual, cuando]) => filasMaestria(S, c, cual, arma, cuando)).join('');
+    return h ? lupaSeccion('Maestría con esta arma', h) : '';
+  }
+  // 🔨 El Parry con cada arma o escudo, cuando hay un Parry de familia (parryt10): con qué suma y con qué no.
+  // (2026-11-20, las maestrías de cortantes y hachas: lo mismo para el Bloqueo, `id` = 'parry' | 'bloqueo'.)
+  const BLOQUEO_FAMILIA = ['bloqueot6', 'bloqueot8'];
+  function lupaParryPorArma(S, c, id){
+    id = id || 'parry';
+    const esParry = id === 'parry', que = esParry ? 'Parry' : 'Bloqueo';
+    if(!(esParry ? Combatiente.PARRY_FAMILIA : BLOQUEO_FAMILIA).some(st => num(c.final[st]) > 0)) return '';
+    const lista = FichaCombate.armasYEscudosParaParry(S).map(a => a.item);
+    if(!lista.length) return '';
+    let h = '';
+    lista.forEach(it => {
+      const st = esParry ? Combatiente.parryStatDe(it) : Combatiente.statFamilia('bloqueo', it);
+      const fam = st ? filasFamilia(S, c, st, `solo al ${esParry ? 'parar' : 'bloquear'} con esta arma`) : '';
+      h += lupaFila(`${que} con ${esc(it.nombre)}${fam ? '' : ` <span class="lupa-gris">(${Combatiente.esEscudo(it) ? 'escudo' : 'otro Tipo'}: no suma lo de una familia de armas)</span>`}`, fmt(FichaCombate.statParaArma(S, id, it, c)), 'lupa-total');
+      h += fam;
+    });
+    return lupaSeccion('Con cada arma o escudo', h);
+  }
+
+  function lupaStat(S, id, c, {valor, excluidos = [], sinTirada = false, familia = ''} = {}){
     const {STAT_LABEL, STAT_FULL} = FichaCalculo;
     valor = valor ?? c.final[id];
     let h = lupaBase(S, id, c);
@@ -80,7 +123,8 @@ const FichaLupa = (() => {
       const fuera = excluidos.includes(m);
       h += lupaFila(`${origenHtml(S, m)} <span class="lupa-gris">(${esc(m.tipo || '')})${fuera ? ' — no cuenta: es de la otra arma' : ''}</span>`, lupaSigno(m.val), fuera ? 'lupa-tachado' : '');
     });
-    if(!(c.mods[id] || []).length) h += lupaFila(`<span class="lupa-gris">Sin modificadores${ES_ATTR(id) ? '' : ` directos a ${esc(STAT_LABEL[id] || id)}`}</span>`, '–');
+    h += familia;
+    if(!(c.mods[id] || []).length && !familia) h += lupaFila(`<span class="lupa-gris">Sin modificadores${ES_ATTR(id) ? '' : ` directos a ${esc(STAT_LABEL[id] || id)}`}</span>`, '–');
     const activos = (S.efectos || []).filter(e => e.activo !== false);
     const mitad = [];
     if(['pdg', 'pdgmg', 'eva'].includes(id)) activos.filter(e => e.mitadPdgEva).forEach(e => mitad.push(e.nombre));
@@ -100,7 +144,7 @@ const FichaLupa = (() => {
     let out = lupaSeccion('De dónde sale', h);
     if(sinTirada) return out;
     const afortunado = ['pdg', 'parry', 'eva'].includes(id) && activos.find(e => e.afortunado);
-    out += lupaTirada(valor);
+    out += lupaTirada(valor, id === 'ini' ? FichaCalculo.iniFijo(S, c) : null);   // 💨 la Prisa, al resultado (2026-11-22)
     if(afortunado) out += lupaNota(`Ventaja por ${esc(afortunado.nombre)}: se tira dos veces y queda la mejor.`);
     return out;
   }
@@ -109,11 +153,14 @@ const FichaLupa = (() => {
     const tipo = FichaCombate.tipoAtaque(arma);
     const hechos = FichaCombate.ataquesConArma(S, arma);
     const costo = FichaCombate.costoAtaque(S, arma);
+    const mhProx = Combatiente.extraFamilia(st => FichaCalculo.calcular(S).final[st], 'ahorro', arma), mh = hechos > 0 ? mhProx : 0;   // 🪓 Maestría en hachas
     let h = lupaFila(arma ? `Tipo del arma (d${fmt(tipo)})` : `Sin arma: Tipo provisorio ${IT2_PENDIENTE('Tipo de un ataque sin arma')}`, fmt(tipo));
     h += lupaFila(`Ataques con ${arma ? 'esta arma' : 'las manos'} este turno`, fmt(hechos));
     h += hechos === 0
       ? lupaFila(`Primer ataque con ${arma ? 'esta arma' : 'las manos'}: Tipo ÷ 2${tipo % 2 ? ', para arriba' : ''}`, `${fmt(costo)} No2`, 'lupa-total')
-      : lupaFila('Ya atacó con ella: Tipo completo', `${fmt(costo)} No2`, 'lupa-total');
+      : (mh ? lupaFila('Ya atacó con ella: Tipo completo', fmt(tipo)) + filasFamilia(S, FichaCalculo.calcular(S), 'ahorrot8', 'desde el segundo ataque del turno con el hacha').replace(/\+(\d)/g, '−$1') + lupaFila('Cuesta', `${fmt(costo)} No2`, 'lupa-total')
+        : lupaFila('Ya atacó con ella: Tipo completo', `${fmt(costo)} No2`, 'lupa-total'));
+    if(hechos === 0 && mhProx) h += lupaNota(`🪓 Maestría en hachas: desde el segundo ataque del turno con esta arma, ${fmt(mhProx)} No2 menos (${fmt(Math.max(0, tipo - mhProx))} en vez de ${fmt(tipo)}).`);
     h += lupaFila('Nitros disponibles', fmt(num(S.nitros)), costo > num(S.nitros) ? 'lupa-falta' : '');
     h += lupaNota('Cada arma tiene su propio primer ataque a mitad de precio. Se reinicia en el Mantenimiento.');
     return lupaSeccion('Costo', h);
@@ -133,7 +180,7 @@ const FichaLupa = (() => {
     const ref = resto.join(':');
     const sinCosto = lupaSeccion('Costo', lupaFila('Esta tirada', 'sin costo'));
     if(tipo === 'stat'){
-      return {titulo: STAT_FULL[ref] || STAT_LABEL[ref] || ref, html: lupaStat(S, ref, c) + sinCosto};
+      return {titulo: STAT_FULL[ref] || STAT_LABEL[ref] || ref, html: lupaStat(S, ref, c) + (ref === 'parry' || ref === 'bloqueo' ? lupaParryPorArma(S, c, ref) : '') + sinCosto};
     }
     if(tipo === 'defensa'){
       return {titulo: STAT_FULL[ref] || ref, html: lupaStat(S, ref, c, {sinTirada: true}) + lupaNota('Valor fijo: no se tira.')};
@@ -141,20 +188,23 @@ const FichaLupa = (() => {
     if(tipo === 'atacar'){
       const arma = S.inventario.find(i => i.id === ref) || null;
       const pdg = FichaCombate.pdgParaArma(S, arma, c);
-      return {titulo: `Atacar${arma ? ` con ${arma.nombre}` : ' sin arma'}`, html: lupaStat(S, 'pdg', c, pdg) + lupaCostoAtaque(S, arma)};
+      return {titulo: `Atacar${arma ? ` con ${arma.nombre}` : ' sin arma'}`, html: lupaStat(S, 'pdg', c, {...pdg, familia: familiaPdg(S, arma, c)}) + lupaMaestria(S, c, arma) + lupaCostoAtaque(S, arma)};
     }
     if(tipo === 'danio'){
       const arma = S.inventario.find(i => i.id === ref);
       if(!arma) return {titulo: 'Daño', html: lupaNota('No tenés un arma con daño equipada.')};
-      const dmg = Number.isNaN(c.final.dmg) ? 0 : c.final.dmg;
+      const dmgM = Combatiente.extraFamilia(st => c.final[st], 'dmg', arma);   // ⚔ la maestría de su familia (punzantes, 2026-11-20): va en su propia fila
+      const dmgCon = FichaCombate.dmgParaArma(S, arma, c), dmg = dmgCon - dmgM;   // sin los bonos de daño de la otra arma (2026-11-07)
       let h = lupaFila('Peso del arma (cantidad de dados)', fmt(Math.max(1, num(arma.peso) || 1)));
       if(num(arma.danoAmplificado) > 0) h += lupaFila('Daño amplificado (dados extra)', lupaSigno(num(arma.danoAmplificado)));
       h += lupaFila('Tipo (caras del dado)', `d${fmt(num(arma.tipoDado) || 8)}`);
       if(num(arma.danoFijo)) h += lupaFila('Daño fijo del arma', lupaSigno(num(arma.danoFijo)));
       h += !arma.armaDeRango ? lupaFila('Dmg (de Fuerza)', lupaSigno(dmg))   // un arco suma la mitad (Combatiente.dmgDelArma); otra de rango, nada
         : Combatiente.esArco(arma) ? lupaFila('Dmg <span class="lupa-gris">(arco: la mitad, para arriba)</span>', lupaSigno(Combatiente.dmgDelArma(arma, dmg)))
+        : Combatiente.esHonda(arma) ? lupaFila('Dmg <span class="lupa-gris">(honda: entero)</span>', lupaSigno(Combatiente.dmgDelArma(arma, dmg)))   // 🪨 (2026-12-08)
         : lupaFila('Dmg <span class="lupa-gris">(arma de rango: no suma)</span>', '–', 'lupa-tachado');
-      h += lupaFila('Daño', esc(FichaCombate.armaDanoTxt(arma, dmg)), 'lupa-total');
+      h += filasMaestria(S, c, 'dmg', arma, 'con esta arma');
+      h += lupaFila('Daño', esc(FichaCombate.armaDanoTxt(arma, dmgCon)), 'lupa-total');
       let out = lupaSeccion('De dónde sale', h);
       if(!arma.armaDeRango || Combatiente.esArco(arma)) out += lupaStat(S, 'dmg', c, {sinTirada: true}).replace('De dónde sale', 'Dmg (de Fuerza)');
       return {titulo: `Daño · ${arma.nombre}`, html: out + sinCosto};
@@ -244,6 +294,7 @@ const FichaLupa = (() => {
       if(it.curahp) ef += lupaFila('Vida', `${lupaSigno(num(it.curahp))} HP`);
       if(num(it.curaspPct) > 0) ef += lupaFila('SP', `${fmt(num(it.curaspPct))}% del máximo`);
       if(it.efectoNombre) ef += lupaFila('Estado', esc(it.efectoNombre));
+      if(Combatiente.consumoAMano(it)) ef += lupaFila('✋ A mano', 'lo resuelve la mesa') + (Combatiente.consumoTirada(it) ? lupaFila('🎲 Al consumirlo', esc(Combatiente.consumoTirada(it))) : '') + lupaNota(esc(Combatiente.consumoAManoQueHace(it)));   // un consumible propio (2026-11-22)
       return {titulo: it.nombre, html: lupaSeccion('Costo', h) + (ef ? lupaSeccion('Efecto', ef) : '')};
     }
     return {titulo: '', html: ''};
@@ -253,17 +304,26 @@ const FichaLupa = (() => {
   // Las categorías de un ítem (las mismas del editor de la ficha).
   const CATEGORIA_LABEL = {'': '— elegir categoría —', arma_1m: 'Arma de una mano', arma_2m: 'Arma de dos manos',
     escudo_1m: 'Escudo de una mano', escudo_2m: 'Escudo de dos manos', armadura_blanda: 'Armadura blanda', armadura_rigida: 'Armadura rígida',
-    manos: 'Manos', piernas: 'Piernas', cabeza: 'Cabeza', pies: 'Pies', cinturon: 'Cinturón', mochila: 'Mochila', anillos: 'Anillos',
+    manos: 'Manos (guantes / defensa)', piernas: 'Piernas', cabeza: 'Cabeza', pies: 'Pies', cinturon: 'Cinturón', mochila: 'Mochila', anillos: 'Anillos',
     otros: 'Otros', consumibles: 'Consumibles'};
   const ES_ARMA = catId => catId === 'arma_1m' || catId === 'arma_2m';
   const sinAvisoTxt = s => String(s ?? '').replace(/^⚠️\s*/, '');
   // Puntos de Job que costó (1 si no dice otra cosa).
-  function jobCostoDe(x){
-    if(!x || x.job === false) return 0;
-    const n = num(x.jobCosto);
-    const uno = x.jobCosto === undefined || x.jobCosto === null || x.jobCosto === "" ? 1 : Math.max(0, n);
-    return uno * FichaCalculo.pasivaCompras(x);
+  /* 🔁 Volver a cargar una misma pasiva cuesta 1 de Job más que la carga anterior (P260 (7), dueño, 2026-11-22: «si cuesta 1, la segunda copia cuesta 2 y
+     la tercera 3»): con k compras de una que cuesta c, el total es c + (c+1) + … + (c+k−1). La copia N cuesta c + N − 1 (`jobCostoCopia`); la que
+     sigue, `jobCostoProxima`. Una habilidad (sin compras) cuesta lo suyo, una vez. */
+  const jobCostoUno = x => (!x || x.job === false) ? 0 : (x.jobCosto === undefined || x.jobCosto === null || x.jobCosto === "" ? 1 : Math.max(0, num(x.jobCosto)));
+  const jobCostoCopia = (x, n) => (!x || x.job === false) ? 0 : jobCostoUno(x) + Math.max(0, Math.round(num(n)) - 1);
+  // `meta` (el del personaje): una habilidad de una clase cuesta según la clase del personaje (comun/clases-personaje.js, 2026-11-30).
+  // ⬆ Una habilidad en nivel 2 suma lo que costó subirla (`jobNivel2`, P463: lo mismo que comprarla, congelado al subir).
+  const jobNivel2De = x => (x && num(x.nivel) >= 2) ? Math.max(0, num(x.jobNivel2)) : 0;
+  function jobCostoDe(x, meta){
+    if(!x || x.job === false) return jobNivel2De(x);
+    if(meta && typeof ClasesPj !== 'undefined' && !x.compras && ClasesPj.claseDeHab(x)) return ClasesPj.jobHab(meta, x).costo + jobNivel2De(x);
+    const k = FichaCalculo.pasivaCompras(x), uno = jobCostoUno(x);
+    return uno * k + (k * (k - 1)) / 2;
   }
+  const jobCostoProxima = x => jobCostoCopia(x, FichaCalculo.pasivaCompras(x) + 1);
   const ranurasDe = i => (i.ranuras === undefined || i.ranuras === '') ? 1 : num(i.ranuras);
   const precioVentaDe = i => Math.round((num(i.precioCompra) / 2) * 100) / 100;
   const defValorDe = i => (i.mods||[]).filter(m => m.stat === 'def').reduce((a,m) => a + num(m.val), 0);
@@ -303,15 +363,21 @@ const FichaLupa = (() => {
       if(key === 'inventario' && !it.equipado) L.push(linea('Ranuras', fmt(ranurasDe(it))));
       if(num(it.precioCompra)) L.push(linea('Precio de compra', fmt(num(it.precioCompra))));
       if(precioVentaDe(it)) L.push(linea('Precio de venta', fmt(precioVentaDe(it))));
-      if(it.consumible) L.push(linea('Consumible', `${fmt(num(it.unidades))} unidades · ${num(it.curahp)>=0?'+':''}${fmt(num(it.curahp))} HP al consumir`));
+      if(it.consumible) L.push(linea('Consumible', Combatiente.consumoAMano(it) ? `${fmt(num(it.unidades))} unidades · ✋ el efecto lo resuelve la mesa${Combatiente.consumoTirada(it) ? ` · ${Combatiente.consumoTiradaTxt(it)}` : ''}`   // ✋ un consumible propio (2026-11-22)
+        : `${fmt(num(it.unidades))} unidades · ${num(it.curahp)>=0?'+':''}${fmt(num(it.curahp))} HP al consumir`));
       const otrosMods = (it.mods||[]).filter(m => m.stat && m.stat !== 'def' && !TIPOS_IDS.includes(m.stat));
       if(otrosMods.length) L.push(linea('Otros modificadores', otrosMods.map(m => `${STAT_LABEL[m.stat]||m.stat} ${num(m.val)>0?'+':''}${fmt(num(m.val))}`).join(', ')));
     }
 
     if(key === 'habilidades'){
-      if(it.costo) L.push(linea('Costo', it.costo));
-      L.push(linea("Adquirida con Job", it.job !== false ? `Sí · ${fmt(jobCostoDe(it))} punto${jobCostoDe(it) === 1 ? "" : "s"}` : "No"));
-      if(it.job === false && it.origen) L.push(linea("Origen", it.origen));
+      // 🧑 Paso 3 del diseño de clases (2026-11-30): de dónde salió, lo que cuesta con sus unidades y el porqué del Job.
+      const conClases = typeof ClasesPj !== 'undefined';
+      if(it.job === false) L.push(linea('Origen', it.origen || 'No se compró con Job'));
+      else if(conClases) L.push(linea('Origen', ClasesPj.origenHab(S.meta, it).largo));
+      const costoTxt = typeof FichaBotonera !== 'undefined' && FichaBotonera.costoHabilidadTxt ? FichaBotonera.costoHabilidadTxt(S, it) : '';
+      if(costoTxt || it.costo) L.push(linea('Costo', costoTxt || (/sp/i.test(String(it.costo)) ? it.costo : `${it.costo} SP`)));
+      if(it.job !== false) L.push(linea('Job', conClases ? ClasesPj.jobHabTxt(S.meta, it).texto : `${fmt(jobCostoDe(it, S.meta))} punto${jobCostoDe(it, S.meta) === 1 ? '' : 's'}`));
+      if(num(it.nivel) >= 2) L.push(linea('Nivel', `2 (subirla costó ${fmt(jobNivel2De(it))} de Job más)`));
     }
 
     if(key === 'pasivas'){
@@ -329,7 +395,7 @@ const FichaLupa = (() => {
     }
 
     if(key === 'efectos'){
-      L.push(linea('Duración', it.permanente ? 'Permanente' : (num(it.turnos)>0 ? `${fmt(num(it.turnos))} turno(s) restante(s)` : 'Sin duración fija')));
+      L.push(linea('Duración', Combatiente.hastaTxt(it) ? `${Combatiente.hastaTxt(it).replace(/^h/, 'H')} (se va solo)` : it.permanente ? 'Permanente' : (num(it.turnos)>0 ? `${fmt(num(it.turnos))} turno(s) restante(s)` : 'Sin duración fija')));
       if(num(it.stacks) > 1) L.push(linea('Stacks', fmt(num(it.stacks))));
       if(num(it.hpturno)) L.push(linea('HP por turno (por stack)', `${num(it.hpturno)>0?'+':''}${fmt(num(it.hpturno))}`));
       L.push(linea('Estado', it.activo !== false ? 'Activo' : 'Pausado'));
@@ -347,10 +413,10 @@ const FichaLupa = (() => {
         <div class="view-lines">${L.filter(Boolean).join('') || '<div class="view-line"><span class="view-value">Sin datos adicionales.</span></div>'}</div>
       </div>
     </div>
-    ${ItemCorto.verHtml(it)}
+    ${ItemCorto.verHtml(key === 'habilidades' && typeof FichaBotonera !== 'undefined' && FichaBotonera.detalleVigente ? {...it, detalle: FichaBotonera.detalleVigente(it)} : it, {hab: key === 'habilidades' || key === 'pasivas'})}
     ${narrativa ? `<div class="view-detalle view-narrativa">${esc(narrativa)}</div>` : ''}
   `};
   }
 
-  return {contenido, ver, formulaSocial, jobCostoDe, narrativaDe, CATEGORIA_LABEL};
+  return {contenido, ver, formulaSocial, jobCostoDe, jobCostoUno, jobCostoCopia, jobCostoProxima, narrativaDe, CATEGORIA_LABEL};
 })();

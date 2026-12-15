@@ -156,7 +156,7 @@ function tableroCreepsLocales(){
     imagen: sc.imagen || '',
     hp: num(sc.hp),
     hpMax: num(sc.hpMax),
-    estados: (sc.estados || []).filter(es => es.activo !== false).map(es => ({nombre: es.nombre, turnos: num(es.turnos), permanente: !!es.permanente, ...((es.escudoMagicoActual !== undefined || num(es.escudoMagico) > 0) ? {escudo: num(es.escudoMagicoActual ?? es.escudoMagico), ...(es.excedenteVida ? {excedente: true, ...(es.excedenteTope ? {tope: num(es.excedenteTope)} : {})} : {escudoMax: num(es.escudoMagico)})} : {}), ...(es.armaduraRota ? {armaduraRota: true, stacks: Math.max(1, num(es.stacks) || 1)} : {}), detalle: es.detalle || ''})),
+    estados: (sc.estados || []).filter(es => es.activo !== false).map(es => ({nombre: es.nombre, turnos: num(es.turnos), permanente: !!es.permanente, ...Combatiente.hastaPub(es), ...((es.escudoMagicoActual !== undefined || num(es.escudoMagico) > 0) ? {escudo: num(es.escudoMagicoActual ?? es.escudoMagico), ...(es.excedenteVida ? {excedente: true, ...(es.excedenteTope ? {tope: num(es.excedenteTope)} : {})} : {escudoMax: num(es.escudoMagico)})} : {}), ...(es.armaduraRota ? {armaduraRota: true, stacks: Math.max(1, num(es.stacks) || 1)} : {}), detalle: es.detalle || ''})),
   }));
 }
 
@@ -219,7 +219,7 @@ function tableroCardHtml(x, tipo){
     </div>
     <div class="tablero-hp-fila">
       <div class="tablero-hp-barra"><div class="tablero-hp-fill" style="width:${pct}%"></div></div>
-      ${conNumeros ? `<span class="tablero-hp-txt">${fmt(Math.max(0, hp))}${hpMax ? `/${fmt(hpMax)}` : ''}</span>` : ''}
+      ${conNumeros ? `<span class="tablero-hp-txt" title="${Combatiente.vidaExtraDe(x.estados) > 0 ? `Vida ${fmt(Math.max(0, hp))} + Vida extra ${fmt(Combatiente.vidaExtraDe(x.estados))}` : ''}">${fmt(Math.max(0, hp) + Combatiente.vidaExtraDe(x.estados))}${hpMax ? `/${fmt(hpMax)}` : ''}</span>` : ''}
     </div>
     ${spMax > 0 ? `<div class="tablero-hp-fila">
       <div class="tablero-hp-barra"><div class="tablero-hp-fill sp" style="width:${spPct}%"></div></div>
@@ -228,7 +228,7 @@ function tableroCardHtml(x, tipo){
     ${caido ? `<div class="tablero-caido">${tipo === 'pj' ? 'Caído' : 'Derrotado'}</div>` : ''}
     ${estados.length ? `<div class="tablero-estados">${estados.map(e => {
       const det = (e.detalle || '').trim();
-      return `<span class="tablero-estado${det ? ' con-tip' : ''}"><b>${esc(e.nombre)}</b>${e.permanente ? '' : (num(e.turnos) ? ` ${fmt(num(e.turnos))}t` : '')}${det ? `<span class="tablero-estado-tip">${esc(det)}</span>` : ''}</span>`;
+      return `<span class="tablero-estado${det ? ' con-tip' : ''}"><b>${esc(e.nombre)}</b>${Combatiente.hastaTxt(e) ? ` ${esc(Combatiente.hastaTxt(e))}` : e.permanente ? '' : (num(e.turnos) ? ` ${fmt(num(e.turnos))}t` : '')}${det ? `<span class="tablero-estado-tip">${esc(det)}</span>` : ''}</span>`;
     }).join('')}</div>` : ''}
     ${desde ? `<div class="tablero-viejo">${esc(desde)}</div>` : ''}
   </div>`;
@@ -325,17 +325,41 @@ async function ghSubir(ruta, contenidoB64, token, mensaje){
    ========================================================= */
 
 const OR_MODELS = [
-  {id:'nvidia/nemotron-3-super-120b-a12b:free', label:'Nemotron 3 Super (NVIDIA) — recomendado'},
-  {id:'openai/gpt-oss-20b:free', label:'GPT-OSS 20B (OpenAI)'},
+  // (2026-11-18: OpenRouter dejó de dar gratis el Nemotron 3 Super: «This model is unavailable for free» → se sacó de la lista)
+  {id:'openai/gpt-oss-20b:free', label:'GPT-OSS 20B (OpenAI) — recomendado'},
   {id:'nvidia/nemotron-nano-9b-v2:free', label:'Nemotron Nano (rápido y liviano)'},
 ];
 
+// 🔄 Los modelos gratis de OpenRouter cambian seguido (2026-11-18: el Nemotron 3 Super y el GPT-OSS 20B dejaron de ser gratis de un día para el
+// otro): la lista se pide en vivo a OpenRouter (la de modelos es pública, sin clave) y se quedan los gratis; OR_MODELS queda de respaldo.
+let orModelosVivos = null, orModelosHora = 0;
+async function orModelosGratis(){
+  if(orModelosVivos && Date.now() - orModelosHora < 10 * 60 * 1000) return orModelosVivos;
+  try{
+    const r = await fetch('https://openrouter.ai/api/v1/models');
+    if(!r.ok) throw new Error('modelos ' + r.status);
+    const d = await r.json();
+    const gratis = (d.data || []).filter(m => m && m.id && (String(m.id).endsWith(':free') ||
+      (m.pricing && Number(m.pricing.prompt) === 0 && Number(m.pricing.completion) === 0)));
+    // Primero los que aceptan el formato estricto (salen mejor), después los más grandes por contexto.
+    const pts = m => ((m.supported_parameters || []).includes('response_format') ? 2e9 : 0) + num(m.context_length);
+    gratis.sort((a, b) => pts(b) - pts(a));
+    orModelosVivos = gratis.slice(0, 12).map((m, i) => ({id: m.id, label: (m.name || m.id).replace(/\s*\(free\)\s*$/i, '') + (i === 0 ? ' — recomendado' : '')}));
+    orModelosHora = Date.now();
+    if(!orModelosVivos.length) orModelosVivos = null;
+  }catch(err){ console.warn('No se pudo leer la lista de modelos de OpenRouter:', err); orModelosVivos = null; }
+  return orModelosVivos || OR_MODELS;
+}
 function poblarSelectorModelos(){
   const sel = $('#ia-modelo');
-  if(sel.options.length) return; // ya poblado
-  const guardado = localStorage.getItem('openrouter-modelo');
-  sel.innerHTML = OR_MODELS.map(m => `<option value="${m.id}">${esc(m.label)}</option>`).join('');
-  if(guardado && OR_MODELS.some(m => m.id === guardado)) sel.value = guardado;
+  const poner = lista => {
+    const guardado = localStorage.getItem('openrouter-modelo'), antes = sel.value;
+    sel.innerHTML = lista.map(m => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('');
+    const quiero = antes || guardado;
+    if(quiero && lista.some(m => m.id === quiero)) sel.value = quiero;
+  };
+  if(!sel.options.length) poner(OR_MODELS);
+  orModelosGratis().then(poner).catch(() => {});
 }
 
 /* La clave de OpenRouter (2026-10-13, dueño: «intenté usar la ia y me pide esto, pero ni idea de dónde sale»): si falta, una ventana con
@@ -467,11 +491,22 @@ function creepDesdeIA(data){
   return creep;
 }
 
+// El error de «Generar creep con IA», a la vista en la ventana (antes: «revisá la consola»), con el botón para cambiar la clave.
+function iaMostrarError(motivo, deClave){
+  const btn = $('#ia-generar');
+  if(!btn) { toast(motivo); return; }
+  let caja = document.getElementById('ia-error');
+  if(!caja){ caja = document.createElement('div'); caja.id = 'ia-error'; caja.style.cssText = 'margin-top:10px;padding:8px 10px;border:1px solid #a5485a;border-radius:8px;background:rgba(165,72,90,.15);font-size:13px;line-height:1.4'; btn.parentNode.insertBefore(caja, btn.nextSibling); }
+  caja.innerHTML = `No se pudo generar el creep.<br><small style="opacity:.85">${esc(motivo)}</small><br>` +
+    '<button type="button" class="btn ghost" id="ia-error-clave" style="margin-top:6px">🔑 Cambiar la clave de OpenRouter</button>' + (deClave ? '' : ' <small style="opacity:.75">o probá con otro modelo</small>');
+  caja.querySelector('#ia-error-clave').onclick = async () => { localStorage.removeItem('openrouter-key'); const k = await orKey(true); if(k){ caja.textContent = 'Clave nueva guardada: tocá Generar de nuevo.'; } };
+}
 async function generarCreepIA(promptUsuario){
+  { const c = document.getElementById('ia-error'); if(c) c.remove(); }
   if(!promptUsuario){ toast('Describí el creep antes de generar'); return; }
   const key = await orKey(false);
   if(!key){ toast('Sin clave de OpenRouter no se puede generar'); return; }
-  const modelo = $('#ia-modelo').value || OR_MODELS[0].id;
+  let modelo = $('#ia-modelo').value || OR_MODELS[0].id;
   localStorage.setItem('openrouter-modelo', modelo);
   const btn = $('#ia-generar');
   const textoOriginal = btn.textContent;
@@ -480,34 +515,42 @@ async function generarCreepIA(promptUsuario){
   btn.classList.add('ia-loading');
   toast('Generando creep con IA…');
   try{
-    const resp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    // (2026-11-18, el dueño: «No se pudo generar el creep»): los modelos gratis a veces no aceptan el formato estricto (`json_schema` +
+    // `require_parameters` → 400/404 «no endpoints…»): si pasa, se pide de nuevo sin él y se saca el JSON del texto.
+    const pedir = estricto => fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
-      headers: {
-        'Authorization': 'Bearer ' + key,
-        'Content-Type': 'application/json',
-      },
+      headers: {'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'},
       body: JSON.stringify({
         model: modelo,
-        response_format: {
-          type: 'json_schema',
-          json_schema: {name: 'creep', strict: true, schema: CREEP_SCHEMA},
-        },
-        provider: {require_parameters: true},
-        messages: [
-          {role: 'system', content: IA_SISTEMA},
-          {role: 'user', content: promptUsuario},
-        ],
+        ...(estricto ? {response_format: {type: 'json_schema', json_schema: {name: 'creep', strict: true, schema: CREEP_SCHEMA}}, provider: {require_parameters: true}} : {}),
+        messages: [{role: 'system', content: IA_SISTEMA}, {role: 'user', content: promptUsuario}],
       }),
     });
+    // Si el modelo elegido dejó de ser gratis o no está («unavailable for free», «No endpoints»), se prueban solos los siguientes de la lista.
+    const lista = [modelo, ...(await orModelosGratis()).map(m => m.id).filter(id => id !== modelo)].slice(0, 5);
+    let resp = null;
+    for(const id of lista){
+      modelo = id;
+      resp = await pedir(true);
+      if(resp.status === 400 || resp.status === 404) resp = await pedir(false);
+      if(resp.status !== 404 && resp.status !== 400) break;
+      toast(`El modelo ${id} no está disponible gratis: pruebo con otro…`);
+    }
+    if(modelo !== lista[0]){ localStorage.setItem('openrouter-modelo', modelo); const sel = $('#ia-modelo'); if(sel && [...sel.options].some(o => o.value === modelo)) sel.value = modelo; }
     if(resp.status === 401){
       localStorage.removeItem('openrouter-key');
-      toast('La clave de OpenRouter no sirve o venció — tocá Generar de nuevo para pegar otra');
+      iaMostrarError('La clave de OpenRouter no sirve o venció.', true);
       return;
     }
-    if(!resp.ok) throw new Error(`OpenRouter respondió ${resp.status}: ${await resp.text()}`);
+    if(!resp.ok){
+      const cuerpo = await resp.text();
+      let msg = cuerpo; try{ const j = JSON.parse(cuerpo); msg = (j.error && (j.error.message || j.error.code)) || cuerpo; }catch(e){}
+      throw new Error(`OpenRouter respondió ${resp.status}${resp.status === 429 ? ' (el modelo gratis está saturado: probá de nuevo en un rato o con otro modelo)' : ''}: ${msg}`);
+    }
     const data = await resp.json();
-    const texto = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-    if(!texto) throw new Error('Respuesta vacía del modelo');
+    let texto = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+    if(!texto) throw new Error('El modelo no devolvió nada: probá de nuevo o con otro modelo.');
+    { const a = texto.indexOf('{'), b = texto.lastIndexOf('}'); if(a >= 0 && b > a) texto = texto.slice(a, b + 1); }
     const obj = JSON.parse(texto);
     const creep = creepDesdeIA(obj);
     if(!creep.mapa && typeof mapaParaNuevo === 'function') creep.mapa = mapaParaNuevo();
@@ -518,7 +561,7 @@ async function generarCreepIA(promptUsuario){
     toast(`Creep generado: ${creep.nombre} ✓ — revisalo antes de usarlo`);
   }catch(err){
     console.error('Error generando creep con IA:', err);
-    toast('No se pudo generar el creep — revisá la consola');
+    iaMostrarError(String((err && err.message) || err || '').replace(/Bearer\s+\S+/g, 'Bearer …').slice(0, 300), false);
   }finally{
     btn.disabled = false;
     btn.textContent = textoOriginal;
@@ -581,9 +624,36 @@ async function reiniciarCombate(){
     sc.recompensado = false;   // un combate nuevo: vuelve a contar para el reporte
   });
   combateRep = nuevoCombateRep();
+  if(typeof CombateFin !== 'undefined' && CombateFin.escapadosLimpiar) CombateFin.escapadosLimpiar();   // 🌀 los que escaparon por un portal no pasan al combate nuevo
   nieblaReiniciarDesdeGM();
   renderAll();
-  toast('Combate reiniciado · Turno 0 · No2 recargados · niebla restablecida');
+  const cerrados = await reiniciarCerrarIniciosTurno();
+  toast(`Combate reiniciado · Turno 0 · No2 recargados · niebla restablecida${cerrados ? ` · ${cerrados} «Empieza tu turno» cerrado${cerrados === 1 ? '' : 's'}` : ''}`);
+}
+/* ↺ Reiniciar también cierra los «▶ Empieza tu turno» que quedaron sin aplicar (dueño, 2026-11-30, P428: «sí, quiero que lo cierre también»). Se
+   cierran como cuando termina el combate (vtt-hexgrid/js/04 inicioCerrarMomento): el momento pasa a listo sin aplicar, con motivo 'reinicio', y la
+   pantalla de cada jugador cierra su cartel con el aviso corto «↺ El GM reinició el combate» (js/16). No toca el orden ni el modo del mapa.
+   → cuántos cerró. */
+async function reiniciarCerrarIniciosTurno(){
+  if(typeof fbDb === 'undefined' || !fbDb || typeof fbRutaCampana !== 'function') return 0;
+  let n = 0;
+  try{
+    const snap = await fbDb.collection(fbRutaCampana('momentos')).where('tipo', '==', 'inicio-turno').where('estado', '==', 'esperando').get();
+    for(const doc of snap.docs){
+      try{
+        let ok = false;
+        await fbDb.runTransaction(async tx => {
+          const s = await tx.get(doc.ref);
+          ok = false;
+          if(!s.exists || s.data().estado !== 'esperando') return;
+          tx.update(doc.ref, {estado: 'listo', resultado: '↺ El GM reinició el combate: el inicio no se aplicó', 'datos.noAplicado': true, 'datos.motivo': 'reinicio'});
+          ok = true;
+        });
+        if(ok) n++;
+      }catch(err){ console.error('No se pudo cerrar un «Empieza tu turno»:', err); }
+    }
+  }catch(err){ console.error('No se pudieron leer los «Empieza tu turno» abiertos:', err); }
+  return n;
 }
 
 
@@ -593,7 +663,7 @@ async function reiniciarCombate(){
    ficha-guardado y ficha-combate); la IA (la misma clave y modelo de OpenRouter que «+ Creep con IA») solo propone un equipo de creeps con ese
    escaneo. No escribe nada en la partida.
    ========================================================= */
-const ESCANEO_PIEZAS = ['../comun/ficha-calculo.js?v=20261105contra', '../comun/ficha-guardado.js?v=20261029u', '../comun/ficha-combate.js?v=20261015d', '../comun/escaneo-grupo.js?v=20261105sin12'];
+const ESCANEO_PIEZAS = ['../comun/ficha-calculo.js?v=20261212dren', '../comun/ficha-guardado.js?v=excj1215', '../comun/ficha-combate.js?v=20261213sh1', '../comun/escaneo-grupo.js?v=20261201o'];
 let escaneo = {perfiles: [], fuera: new Set(), cargando: false};
 function escaneoCargarScript(src){
   return new Promise((ok, mal) => {
@@ -672,7 +742,8 @@ async function escaneoPedirIA(){
   const key = await orKey(false);
   if(!key){ toast('Sin clave de OpenRouter no se puede pedir la propuesta'); return; }
   const f = escaneoVentana(), caja = f.querySelector('#escaneo-ia'), btn = f.querySelector('[data-esc="ia"]');
-  const modelo = localStorage.getItem('openrouter-modelo') || OR_MODELS[0].id;
+  const vivos = await orModelosGratis(), guardadoM = localStorage.getItem('openrouter-modelo');
+  const modelo = (guardadoM && vivos.some(m => m.id === guardadoM)) ? guardadoM : vivos[0].id;   // (2026-11-18: el guardado puede haber dejado de ser gratis)
   btn.disabled = true; btn.textContent = 'Pensando…';
   caja.textContent = '🤖 La IA está mirando el escaneo…';
   try{
@@ -687,7 +758,12 @@ async function escaneoPedirIA(){
     caja.textContent = texto ? String(texto).trim() : 'La IA no devolvió nada: probá de nuevo o con otro modelo.';
   }catch(err){
     console.error('No se pudo pedir la propuesta a la IA:', err);
-    caja.textContent = 'No se pudo hablar con la IA — mirá la consola.';
+    // (2026-11-18, dueño: «cuando dice "mirá la consola" no sé dónde mirar; quiero poner otro key»): el motivo a la vista y el botón para cambiar la clave.
+    const motivo = String((err && err.message) || err || '').replace(/Bearer\s+\S+/g, 'Bearer …').slice(0, 300);
+    caja.innerHTML = `No se pudo hablar con la IA.<br><small style="opacity:.8">${esc(motivo)}</small><br>Si la clave está mal, cambiala: ` +
+      '<button type="button" class="btn ghost" id="escaneo-cambiar-clave" style="margin-top:6px">🔑 Cambiar la clave de OpenRouter</button>';
+    const bc = caja.querySelector('#escaneo-cambiar-clave');
+    if(bc) bc.onclick = async () => { localStorage.removeItem('openrouter-key'); const k = await orKey(true); if(k) caja.textContent = 'Clave nueva guardada: tocá «🤖 Proponer creeps» de nuevo.'; };
   }finally{ btn.disabled = false; btn.textContent = '🤖 Proponer creeps'; }
 }
 if(document.getElementById('btn-escaneo')) document.getElementById('btn-escaneo').onclick = abrirEscaneo;

@@ -7,7 +7,7 @@
    - nuevo() → rep: el estado del reporte. contarEscapados vive adentro (antes xpContarEscapados).
    - generar(rep, creeps, cat) → {filas, xpTotal}; calcularReparto(rep, r); itemsPublicables(rep, r). `creeps` = los creeps de la
      partida (forma de GM Tools), `cat` = el catálogo en la forma del equipo de un creep (itemParaCreep).
-   - creepsEnMapa() → Set de los creeps con token en el mapa publicado; jugadores(previos) → los personajes con su estado.
+   - creepsEnMapa() → Set de los creeps con token en el mapa publicado (más los que se fueron por un Town portal en combate, `.portal`); jugadores(previos) → los personajes con su estado y su XP (`xp: {nivel, exp}`, leída de la ficha; `progresoXp`).
    - vista(rep, creeps, cat) → {html, publicar: 'oculto'|'activo'|'inactivo', faltanJugadores}: el cuerpo de la ventana.
    - cambio(rep, t) / clic(rep, b, raiz, creeps, cat): lo que hacen sus controles (data-rep-*), → true | {ver: ítem} | {toast}.
    - publicar(rep, {creeps, cat, combateActual, confirmar, alEmpezar}) → null (canceló) | {error} | {ok, items, filas}.
@@ -15,7 +15,7 @@
      despojar(st, {combateActual, confirmar, alEmpezar}) → null | {error} | {ok, mensaje}.
    - lineaVerde(origen, formula): la línea verde de la Mesa (desde 'recompensa').
    Las ventanas (dónde se muestran, Ver de un ítem, toasts, marcar los creeps recompensados) las pone cada pantalla.
-   Necesita sesion.js (fbDb, fbRutaCampana, fbUsuario, fbMiembro), creep-calculo.js e items-subidos.js (sinAviso).
+   Necesita sesion.js (fbDb, fbRutaCampana, fbUsuario, fbMiembro), creep-calculo.js, items-subidos.js (sinAviso) y recibidos.js (la cuenta de niveles).
    ========================================================= */
 const CombateFin = (() => {
   const num = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
@@ -88,7 +88,7 @@ const CombateFin = (() => {
   /* ---------- Reporte del combate: XP, oro, ítems y jugadores; se publica a las fichas ----------
      El GM revisa y ajusta (ítems, XP, oro, quién cobra) y publica: cada jugador recibe su XP y su oro solos en la
      ficha (campanas/<id>/recompensas) y los ítems quedan en el botín para tomarlos (campanas/<id>/botin). */
-  function nuevo(){ return {oro: {}, drops: {}, extra: {}, xpPorJugador: null, ddePorJugador: null, quitados: new Set(), extras: [], jugadores: null, cargando: false, publicando: false, enMapa: null, contarEscapados: true, paso: 'equipo', ocultosDespojos: true}; }
+  function nuevo(){ return {oro: {}, drops: {}, extra: {}, xpPorJugador: null, ddePorJugador: null, quitados: new Set(), extras: [], jugadores: null, cargando: false, publicando: false, enMapa: null, contarEscapados: true, paso: 'equipo', ocultosDespojos: true, simulacion: false, simCae: {}, escapoMarca: {}}; }
 
   /* Solo cuentan para la recompensa los creeps que tienen un token vinculado en el MAPA PUBLICADO (el que ven los jugadores):
      puede haber muchos creeps armados de antemano que no están en la pelea. Devuelve el Set de sus ids. */
@@ -96,8 +96,38 @@ const CombateFin = (() => {
     const act = await fbDb.doc(fbRutaCampana('mapa/activo')).get();
     const mapaId = act.exists && act.data().mapaId ? act.data().mapaId : '_principal';
     const ruta = mapaId === '_principal' ? 'tokens' : `mapas/${mapaId}/tokens`;
-    const snap = await fbDb.collection(fbRutaCampana(ruta)).get();
-    return new Set(snap.docs.map(d => d.data()).filter(t => t.tipo === 'creep' && t.fichaId).map(t => t.fichaId));
+    // 🌀 (2026-11-29) Lo que quedó sin contestar («¿cuenta como escapado?»), antes del reporte (comun/escapados.js).
+    let recien = [];
+    if(typeof Escapados !== 'undefined') try{ recien = await Escapados.resolverPendientes(); }catch(err){ console.error('Los que se fueron por un portal:', err); }
+    const [snap, leidos] = await Promise.all([fbDb.collection(fbRutaCampana(ruta)).get(), escapadosLeer()]);
+    const esc = [...new Set([...leidos, ...(recien || [])])];
+    const creeps = snap.docs.map(d => d.data()).filter(t => t.tipo === 'creep' && t.fichaId);
+    const s = unirEscapados(new Set(creeps.map(t => t.fichaId)), esc);
+    s.ocultos = new Set(creeps.filter(t => t.oculto).map(t => t.fichaId));   // 🙈 los que los jugadores no ven (desde el 2026-12-03 arrancan con «Escapó» destildado: no cuentan salvo que el GM lo tilde; P418 3)
+    return s;
+  }
+
+  /* 🌀 Los que se fueron por un Town portal durante el combate (2026-11-20, dueño: «un creep escapó con un portal, y ahora en la simulación no
+     aparece como que escapó, ni lo contabiliza para la experiencia»). Al pisar el portal su token se borra del mapa, así que creepsEnMapa no lo
+     veía. Desde el 2026-11-29 queda pendiente y el GM contesta «¿cuenta como escapado?» (comun/escapados.js); los del «Sí» van a `gm/escapados`.ids (solo el GM,
+     sin reglas nuevas); creepsEnMapa lo suma y el reporte lo cuenta como «Escapó» con sus reglas de siempre (el 20 % de la XP si «contar a los
+     que escaparon» está tildado; sin oro ni ítems), en Simular y en Avanzar. La lista se vacía al publicar las recompensas (en el mismo lote) y con
+     «↺ Reiniciar combate» de GM Tools: no pasa al combate siguiente. Ctrl+Z de la entrada al portal lo saca. */
+  const refEscapados = () => fbDb.doc(fbRutaCampana('gm/escapados'));
+  async function escapadosLeer(){
+    try{ const d = await refEscapados().get(); return d.exists && Array.isArray(d.data().ids) ? d.data().ids.filter(x => typeof x === 'string' && x) : []; }
+    catch(err){ console.error('No se pudo leer quién escapó por un portal:', err); return []; }
+  }
+  // Une los del mapa con los que escaparon: el Set lleva además `.portal` = los que se fueron por el portal. Desde el 2026-12-03 el creep que entra al
+  // Town portal queda escondido en el mapa (vtt-hexgrid/js/84), así que también puede estar entre los del mapa: igual es de `.portal`.
+  function unirEscapados(enMapa, ids){
+    const s = new Set(enMapa);
+    s.portal = new Set();
+    (ids || []).forEach(id => { s.add(id); s.portal.add(id); });
+    return s;
+  }
+  async function escapadosLimpiar(){
+    try{ await refEscapados().delete(); }catch(err){ console.error('No se pudo vaciar la lista de los que escaparon por un portal:', err); }
   }
 
   // El oro se tira UNA sola vez por creep (±20% sobre su valor base) y no se recalcula al reabrir el reporte.
@@ -210,7 +240,7 @@ const CombateFin = (() => {
        guerrero, mago, tirador, trampero; si tiene más de uno, los pesos se promedian) y después un consumible de esa familia;
      · la munición va aparte, por el arma (abajo); la Cuerda y lo que lleve `sinBotin` no salen nunca.
      Se tira UNA sola vez por creep, como el oro (`rep.drops`): reabrir el reporte no lo cambia. Los números, acá abajo, en un solo lugar. */
-  const DROP_CHANCE = {humano: 0.60, humanoide: 0.45}, DROP_OTROS = 0;
+  const DROP_CHANCE = {humano: 0.60, humanoide: 0.45, 'feérico': 0.45}, DROP_OTROS = 0;
   const DROP_TIERS = ['Común', 'Buena Calidad', 'Raro', 'Excepcional', 'Legendario'];
   const DROP_TABLA = [   // % por calidad (Común, Buena, Rara, Excepcional, Legendaria) en los niveles 1 a 10; de ahí para arriba, la última
     [70, 25, 5, 0, 0], [62, 30, 7, 1, 0], [54, 33, 10, 3, 0], [46, 36, 13, 5, 0], [38, 38, 16, 7, 1],
@@ -400,13 +430,34 @@ const CombateFin = (() => {
         mods: [], efectosGolpe: [], detalle: '', descripcionNarrativa: '', consumible: false, estimado: false}}));
   }
 
+  /* 🔮 Simular quién cae (dueño, 2026-11-27: «al poner simulación uno debe elegir cada uno de los creeps presentes y poder poner si están vivos o
+     muertos»): en una simulación, `rep.simCae` = {creepId: true (cae) | false (sigue)} pisa lo de verdad (la vida en 0) SOLO para la cuenta; lo que
+     no está en la lista queda como está. Lo que sale de acá (XP, oro, ítems, despojos) es la cuenta de siempre. Nada se escribe: ni en el creep ni
+     en el combate, y en Avanzar (`simulacion` = false) no cuenta. */
+  const caeDeVerdad = sc => num(sc.hp) <= 0;
+  function cae(rep, sc){
+    const s = rep && rep.simulacion && rep.simCae;
+    return s && Object.prototype.hasOwnProperty.call(s, sc.id) ? !!s[sc.id] : caeDeVerdad(sc);
+  }
+  /* 💰 Ya cobrado (2026-11-29, cola «un creep que se va por un Town portal no cuenta como escapado»): al publicar se marcan `recompensado` todos los
+     del reporte, también los que escaparon vivos; antes esa marca los sacaba de TODOS los reportes siguientes (solo «↺ Reiniciar combate» de GM
+     Tools la borraba), así que un creep que ya había escapado una vez y volvía a pelear no aparecía más: ni «Escapó 🌀» ni derrotado. Ahora la
+     marca solo vale mientras siga caído (lo que ya se cobró como derrotado no se vuelve a cobrar); si está en pie, cuenta de nuevo. */
+  const yaCobrado = sc => !!sc.recompensado && caeDeVerdad(sc);
+  /* 🌀 El GM tilda o destilda «Escapó» de cada creep que sigue en pie (P418 3, dueño, 2026-11-29: «quiero que el GM tilde o destilde»; 2026-12-03:
+     arranca tildado, salvo los 🙈 ocultos —los que estaban armados para otro encuentro—). Destildado = no cuenta para nada en este combate (como si
+     no hubiera estado). `rep.escapoMarca` = {creepId: bool}, solo lo que el GM cambió. */
+  const escapoTildado = (rep, sc, oculto, portal) => rep && rep.escapoMarca && Object.prototype.hasOwnProperty.call(rep.escapoMarca, sc.id) ? !!rep.escapoMarca[sc.id] : (portal || !oculto);   // (el 🌀 del portal arranca tildado aunque esté escondido)
   function generar(rep, creeps, cat){
-    const filas = creeps.filter(sc => !sc.recompensado && rep.enMapa && rep.enMapa.has(sc.id)).map(sc => {
-      const derrotado = num(sc.hp) <= 0;
+    const filas = creeps.filter(sc => !yaCobrado(sc) && rep.enMapa && rep.enMapa.has(sc.id)).map(sc => {
+      const derrotado = cae(rep, sc), deVerdad = caeDeVerdad(sc);
       const xpBase = xpDeCreep(sc).total;   // ⭐ P237
       const xp = derrotado ? xpBase : Math.round(xpBase * XP_ESCAPO_PCT);
-      const cuenta = derrotado || rep.contarEscapados;
-      return {sc, derrotado, xp, cuenta, oro: derrotado ? oroDeCreep(rep, sc) : 0, items: derrotado ? [...itemsDeCreep(cat, sc), ...dropDeCreep(rep, cat, sc)] : []};
+      const oculto = !!(rep.enMapa.ocultos && rep.enMapa.ocultos.has(sc.id));
+      const portal = !derrotado && !!(rep.enMapa.portal && rep.enMapa.portal.has(sc.id));   // 🌀 se fue por un Town portal
+      const escapo = !derrotado && escapoTildado(rep, sc, oculto, portal);
+      const cuenta = derrotado || (rep.contarEscapados && escapo);
+      return {sc, derrotado, deVerdad, simulado: derrotado !== deVerdad, oculto, escapo, portal, xp, cuenta, oro: derrotado ? oroDeCreep(rep, sc) : 0, items: derrotado ? [...itemsDeCreep(cat, sc), ...dropDeCreep(rep, cat, sc)] : []};
     });
     const xpTotal = filas.reduce((a, f) => a + (f.cuenta ? f.xp : 0), 0);
     return {filas, xpTotal};
@@ -440,14 +491,45 @@ const CombateFin = (() => {
     catch(err){ console.error('No se pudo guardar quién cuenta:', err); }
     return s;
   }
+  /* ⭐ La XP que tiene cada personaje (2026-11-20, dueño: «que en la gestión del loot, previo a publicar, que el gm pueda ver cuánta exp tiene
+     cada jugador, y cuánto falta para subir de nivel»). La XP no está en el resumen público de la ficha: se lee, solo lectura, de su parte
+     `general` (meta.nivel, meta.exp; el GM puede). Si no se puede leer, el personaje queda sin ese dato (`xp: null`) y el reporte sigue igual. */
+  async function xpDeFicha(d){
+    try{
+      const g = await d.ref.collection('partes').doc('general').get();
+      const m = (JSON.parse((g.data() || {}).json || '{}') || {}).meta;
+      return m ? {nivel: Math.max(1, num(m.nivel) || 1), exp: Math.max(0, num(m.exp))} : null;
+    }catch(err){ return null; }
+  }
+  /* Dónde está un personaje y dónde queda con lo que va a cobrar, con la cuenta de niveles de siempre (`Recibidos.aplicarExp` / `expParaNivel`,
+     comun/recibidos.js): {nivel, exp, pide, falta, cobra, sube, nivelDespues, expDespues, pideDespues, faltaDespues} | null (sin dato). */
+  function progresoXp(xp, cobra){
+    if(!xp || typeof Recibidos === 'undefined') return null;
+    const nivel = Math.max(1, num(xp.nivel) || 1), exp = Math.max(0, num(xp.exp)), pide = Recibidos.expParaNivel(nivel);
+    const S = {meta: {nivel, exp}}, c = Math.max(0, num(cobra));
+    const sube = Recibidos.aplicarExp(S, exp + c), pideDespues = Recibidos.expParaNivel(S.meta.nivel);
+    return {nivel, exp, pide, falta: Math.max(0, pide - exp), cobra: c, sube, nivelDespues: S.meta.nivel, expDespues: S.meta.exp, pideDespues, faltaDespues: Math.max(0, pideDespues - S.meta.exp)};
+  }
+  // Las dos líneas del reporte: lo que tiene («Nv 3 · 265 / 300 XP · le faltan 35») y lo que pasa con lo que cobra.
+  function progresoXpTexto(g){
+    if(!g) return null;
+    const tiene = `Nv ${fmt(g.nivel)} · ${fmt(g.exp)} / ${fmt(g.pide)} XP · le faltan ${fmt(g.falta)}`;
+    const saltos = g.nivelDespues - g.nivel;
+    const cobra = !g.cobra ? `no cobra XP: le siguen faltando ${fmt(g.falta)}`
+      : g.sube ? `con estos ${fmt(g.cobra)} sube a nivel ${fmt(g.nivelDespues)}${saltos > 1 ? ` (${saltos} niveles)` : ''} · queda en ${fmt(g.expDespues)} / ${fmt(g.pideDespues)} XP`
+      : `con estos ${fmt(g.cobra)} le quedan faltando ${fmt(g.faltaDespues)} para el nivel ${fmt(g.nivel + 1)}`;
+    return {tiene, cobra};
+  }
   async function jugadores(previos){
     const afuera = await fuera();
     const [fichas, miembros] = await Promise.all([fbDb.collection(fbRutaCampana('fichas')).get(), fbDb.collection(fbRutaCampana('miembros')).get()]);
     const nombres = new Map(miembros.docs.map(d => [d.id, String(d.data().nombre || '')]));
     const prev = new Map((previos || []).map(j => [j.id, j]));
-    return fichas.docs.map(d => ({id: d.id, nombre: String(d.data().nombre || 'Sin nombre'), duenoUid: d.data().duenoUid, dueno: nombres.get(d.data().duenoUid) || '',
+    const xps = await Promise.all(fichas.docs.map(xpDeFicha));
+    return fichas.docs.map((d, i) => ({id: d.id, nombre: String(d.data().nombre || 'Sin nombre'), duenoUid: d.data().duenoUid, dueno: nombres.get(d.data().duenoUid) || '',
       estado: estadoDeFicha(d.data()), incluido: prev.has(d.id) ? prev.get(d.id).incluido : !afuera.has(d.id),
-      ekeko: num(((d.data().resumen) || {}).ekeko)}))   // 🔮 el Ekeko (2026-10-18): su parte del oro, un % más
+      ekeko: num(((d.data().resumen) || {}).ekeko),   // 🔮 el Ekeko (2026-10-18): su parte del oro, un % más
+      xp: xps[i]}))   // ⭐ {nivel, exp} | null
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   }
 
@@ -504,7 +586,49 @@ const CombateFin = (() => {
   ];
   const pasoBotin = rep => PASOS_BOTIN.findIndex(p => p.id === rep.paso) >= 0 ? rep.paso : 'equipo';
   const esConsumible = i => i && i.template && i.template.tipoItem === 'consumibles';
+  /* 🔮 Simular (dueño, 2026-11-20: «al poner finalizar combate como GM tenga la opción de avanzar o de simulación»): la misma ventana, con lo
+     mismo para mirar (tildar, destildar, 🎲 otro consumible, quién cobra, los extras), pero `rep.simulacion` = true: sin 📢 Publicar, con un cartel
+     y «Pasar a Avanzar» (`data-rep-avanzar`, que apaga la simulación y deja todo lo ajustado). Nada de la ventana escribe hasta publicar: lo que se
+     toca queda en `rep` (en memoria), también «quién cobra» (no pasa por fueraCambiar). `publicar` se niega en simulación. */
+  const CARTEL_SIMULACION = `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:2px solid #9b6cff;border-radius:10px;background:rgba(155,108,255,.16)">
+      <div style="flex:1;min-width:240px"><div style="font-weight:800;font-size:16px;color:#d9c8ff">🔮 Simulación: no se guarda nada</div>
+      <div class="hint" style="margin-top:2px">Mirá cuánto daría el combate: la experiencia, el oro, los despojos y el botín. Podés tildar, destildar y volver a tirar, pero nada llega a las fichas, al botín ni a la Mesa, y el combate sigue abierto.</div></div>
+      <button type="button" class="btn primary" data-rep-avanzar title="Pasa al fin de combate de verdad, con lo que ajustaste: ahí sí aparece 📢 Publicar">▶ Pasar a Avanzar</button></div>`;
+  async function elegirModo(){
+    if(typeof Confirmar === 'undefined' || !Confirmar.elegir) return 'avanzar';
+    return Confirmar.elegir('¿Qué querés hacer con el combate?', {titulo: 'Finalizar combate', icono: '🏁', no: 'Cancelar', opciones: [
+      {valor: 'avanzar', texto: '▶ Avanzar', detalle: 'Lo de siempre: revisás la experiencia, el oro y el botín y, al publicar, se reparte.'},
+      {valor: 'simular', texto: '🔮 Simular', detalle: 'Solo para mirar cuánto daría: no se guarda nada y el combate sigue abierto.'}]});
+  }
   function vista(rep, creeps, cat){
+    const v = vistaReporte(rep, creeps, cat);
+    if(!rep.simulacion) return v;
+    return {...v, html: CARTEL_SIMULACION + simListaHtml(rep, creeps, cat) + v.html, publicar: 'oculto'};
+  }
+  /* 🔮 La lista de quién cae (2026-11-27): cada creep presente (los del mapa publicado, también los ocultos, y los que se fueron por un portal) con
+     su casilla «cae». Arranca como está de verdad; cambiarla recalcula todo al momento. Arriba, el total, para verlo en cualquier paso. */
+  function simListaHtml(rep, creeps, cat){
+    if(rep.enMapa === null) return '';
+    const r = generar(rep, creeps, cat);
+    if(!r.filas.length) return '';
+    const rp = calcularReparto(rep, r);
+    const items = itemsPublicables(rep, r), algunoSimulado = r.filas.some(f => f.simulado);
+    const real = f => f.deVerdad ? 'cayó' : f.portal || (rep.enMapa.portal && rep.enMapa.portal.has(f.sc.id)) ? 'escapó por un portal 🌀' : 'sigue en pie';
+    const filas = r.filas.map(f => `<label class="rep-sim-creep" style="display:grid;grid-template-columns:22px minmax(0,1fr) 92px 190px;gap:8px;align-items:center;padding:4px 8px;margin:0;border-radius:8px;cursor:pointer;background:${f.derrotado ? 'rgba(220,80,80,.14)' : 'rgba(120,200,140,.10)'}${f.simulado ? ';outline:1px dashed #9b6cff' : ''}">
+        <input type="checkbox" data-rep-sim-cae="${esc(f.sc.id)}"${f.derrotado ? ' checked' : ''} style="width:16px;height:16px;margin:0">
+        <span style="min-width:0"><b>${esc(f.sc.nombre)}</b> <span class="hint">Lv ${fmt(num(f.sc.nivel) || 1)}${f.oculto ? ' · 🙈 oculto' : ''} · de verdad ${real(f)}</span></span>
+        <span style="font-weight:700;color:${f.derrotado ? '#ff9b9b' : '#9fe0b0'}">${f.derrotado ? '☠ Cae' : f.portal ? '🌀 Escapó' : '🏃 Sigue'}</span>
+        <span class="hint" style="text-align:right">${f.cuenta ? `+${fmt(f.xp)} XP` : 'no suma XP'}${f.derrotado ? ((k => ` · ${fmt(f.oro)} DDE · ${k} ítem${k === 1 ? '' : 's'}`)(f.items.filter(i => !rep.quitados.has(i.clave)).length)) : ''}</span></label>`).join('');
+    return `<div style="padding:10px 12px;border:1px solid rgba(155,108,255,.55);border-radius:10px;display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="color:#d9c8ff">☠ Quién cae</b><span class="hint" style="flex:1;min-width:220px">Tildá los creeps que caen y destildá los que siguen: la experiencia y el botín se recalculan solos. No cambia nada de verdad.</span>
+        <button type="button" class="iconbtn" data-rep-sim-todos title="Marca que caen todos">☠ Todos caen</button>
+        <button type="button" class="iconbtn" data-rep-sim-real title="Vuelve a como están de verdad"${algunoSimulado ? '' : ' disabled'}>↺ Como están</button></div>
+      ${filas}
+      <div class="reporte-total rep-sim-total" style="margin-top:4px">Con esto: <b>${fmt(rp.xpTotal)} XP</b>${rp.n ? ` (<b>${fmt(rp.xpValor)}</b> por jugador)` : ''} · <b>${fmt(rp.oroTotal)} DDE</b>${rp.n ? ` (${fmt(rp.ddeValor)} c/u)` : ''} · ${items.length} ítem${items.length === 1 ? '' : 's'} en el botín${rp.despojosEquipo ? ` · ${fmt(rp.despojosEquipo)} despojos` : ''}</div>
+      ${algunoSimulado ? '<div class="hint" style="font-size:12px">El oro (±20 %) y los consumibles al azar de un creep que marcás como caído salen de una tirada de muestra: son un <b>estimado</b> (no cambian si lo destildás y lo volvés a tildar; 🎲 cambia un consumible).</div>' : ''}
+    </div>`;
+  }
+  function vistaReporte(rep, creeps, cat){
     if(rep.enMapa === null) return {html: `<div class="hint">Buscando los creeps que están en el mapa publicado…</div>`, publicar: 'oculto', faltanJugadores: false};
     const r = generar(rep, creeps, cat);
     if(!r.filas.length) return {html: `<div class="hint">No hay creeps para repartir. Solo cuentan los creeps con un <b>token vinculado en el mapa publicado</b> que todavía no se repartieron.</div>`, publicar: 'oculto', faltanJugadores: false};
@@ -532,9 +656,12 @@ const CombateFin = (() => {
           const extra = campo === 'dde'
             ? `<span class="rep-valor" title="Extra por circunstancias particulares (puede ser negativo)"><span class="hint" style="font-weight:400">extra</span> <input type="number" step="1" class="rep-num${p && p.ddeExtra ? ' editado' : ''}" data-rep-dde="${esc(j.id)}" value="${p ? p.ddeExtra : 0}"> DDE</span><span class="rep-final">= <b>+${fmt(p ? p.dde : 0)}</b> DDE${p && p.ekeko ? ` <span class="hint">(🔮 +${fmt(p.ekeko)})</span>` : ''}</span>`
             : `<span class="rep-valor" title="Extra por circunstancias particulares (puede ser negativo)"><span class="hint" style="font-weight:400">extra</span> <input type="number" step="1" class="rep-num${p && p.xpExtra ? ' editado' : ''}" data-rep-xp="${esc(j.id)}" value="${p ? p.xpExtra : 0}"> XP</span><span class="rep-final">= <b>+${fmt(p ? p.xp : 0)}</b> XP</span>`;
+          // ⭐ En el paso de la experiencia: su nivel, la XP que tiene / la que pide el próximo, lo que le falta y qué pasa con lo que cobra.
+          const gp = campo === 'xp' ? progresoXp(j.xp, j.incluido && p ? p.xp : 0) : null, g = progresoXpTexto(gp);
+          const xpHtml = g ? `<span class="reporte-nivel rep-xp-tiene" style="font-size:11px;color:#c8d1dc">⭐ ${esc(g.tiene)}</span>${j.incluido ? `<span class="reporte-nivel rep-xp-cobra" style="font-size:11px;${gp.sube ? 'color:#8fe3a2;font-weight:700' : 'color:#e6c66a'}">${gp.sube ? '⬆ ' : '→ '}${esc(g.cobra)}</span>` : ''}` : '';
           return `<label class="reporte-fila${j.incluido ? '' : ' no-cuenta'}" style="cursor:pointer;gap:8px;align-items:center">
           ${campo === 'dde' ? `<input type="checkbox" data-rep-jug="${esc(j.id)}"${j.incluido ? ' checked' : ''}>` : ''}
-          <span class="reporte-nombre">${esc(j.nombre)}${j.dueno ? `<span class="reporte-nivel">${esc(j.dueno)}</span>` : ''}</span>
+          <span class="reporte-nombre">${esc(j.nombre)}${j.dueno ? `<span class="reporte-nivel">${esc(j.dueno)}</span>` : ''}${xpHtml}</span>
           <span class="reporte-estado ${j.estado === 'en pie' ? 'escapo' : 'derrotado'}">${esc(j.estado)}</span>
           ${j.incluido ? extra : '<span class="reporte-xp">no cobra</span>'}</label>`;
         }).join('')
@@ -560,7 +687,8 @@ const CombateFin = (() => {
         <div class="reporte-seccion-titulo">Quién cobra</div><div class="reporte-lista">${jugadoresHtml('dde')}</div>`;
     }else if(paso === 'experiencia'){
       const filasHtml = filas.map(f => `<div class="reporte-fila${f.cuenta ? '' : ' no-cuenta'}"><span class="reporte-nombre">${esc(f.sc.nombre)}<span class="reporte-nivel">Lv ${fmt(num(f.sc.nivel))}</span></span>
-        <span class="reporte-estado ${f.derrotado ? 'derrotado' : 'escapo'}">${f.derrotado ? 'Derrotado' : 'Escapó'}</span><span class="reporte-xp">+${fmt(f.xp)} XP</span></div>`).join('');
+        ${f.derrotado ? `<span class="reporte-estado derrotado">Derrotado</span>`
+          : `<label class="reporte-estado ${f.escapo ? 'escapo' : 'no-escapo'}" style="cursor:pointer;display:inline-flex;align-items:center;gap:4px" title="${f.escapo ? 'Cuenta como que escapó. Destildalo si no estuvo en este combate (por ejemplo, uno armado para otro encuentro): no cuenta para nada.' : 'No cuenta en este combate. Tildalo si escapó.'}${f.portal ? ' Se fue por un Town portal.' : ''}"><input type="checkbox" data-rep-escapo="${esc(f.sc.id)}"${f.escapo ? ' checked' : ''}> ${f.escapo ? (f.portal ? 'Escapó 🌀' : 'Escapó') : 'No cuenta'}${f.oculto && !f.portal ? ' 🙈' : ''}</label>`}<span class="reporte-xp">${f.cuenta ? `+${fmt(f.xp)} XP` : '—'}</span></div>`).join('');
       cuerpo = `<div class="reporte-lista">${filasHtml}</div>
         ${hayEscapados ? `<label class="reporte-contar-escapados"><input type="checkbox" data-rep-escapados ${rep.contarEscapados ? 'checked' : ''}> Contar la XP de los que escaparon (${fmt(XP_ESCAPO_PCT * 100)} % de lo que darían derrotados)</label>` : ''}
         <div class="reporte-total">XP total: <b>${fmt(rp.xpTotal)}</b> · ${rp.n ? `por jugador (÷${rp.n}, hacia arriba): <b>${fmt(rp.xpBase)}</b>` : 'elegí al menos un jugador (paso Doblones)'}</div>
@@ -582,7 +710,7 @@ const CombateFin = (() => {
           return `<div class="reporte-fila reporte-fila-lista" title="Lo que vale lo que se publica: comprado en una tienda, vendido en una tienda (la mitad del precio de compra) o, lo que nadie toma, convertido en despojos (un cuarto)"><span class="reporte-nombre">💰 Valor del botín</span><span class="reporte-xp">Si venden todo: <b>~${fmt(venta)} DDE</b>${cada(venta)}<br><span class="hint" style="font-weight:400">si nadie toma nada y se despoja: ~${fmt(desp)} DDE${cada(desp)} · en una tienda costaría ${fmt(compra)} DDE</span></span></div>`;
         })()}
         ${rp.despojosEquipo ? `<div class="reporte-fila reporte-fila-lista" title="${esc(ocultos(rep, r).map(o => `${o.i.nombre} (${o.i.origen}): ${fmt(o.valor)} despojos`).join('\n'))}"><span class="reporte-nombre">🧰 Equipo que no se ofrece</span><span class="reporte-xp">${esc(ocultos(rep, r).map(o => o.i.nombre).join(', '))} → ${fmt(rp.despojosEquipo)} despojos</span></div>` : ''}
-        ${rp.porJugador.map(({j, xp, dde, despojos}) => `<div class="reporte-fila"><span class="reporte-nombre">${esc(j.nombre)}</span><span class="reporte-estado ${j.estado === 'en pie' ? 'escapo' : 'derrotado'}">${esc(j.estado)}</span><span class="reporte-xp">+${fmt(xp)} XP · +${fmt(dde)} DDE${despojos ? ` · +${fmt(despojos)} despojos` : ''}</span></div>`).join('') || '<div class="hint">Nadie cobra: elegí al menos un jugador (paso Doblones).</div>'}
+        ${rp.porJugador.map(({j, xp, dde, despojos}) => `<div class="reporte-fila"><span class="reporte-nombre">${esc(j.nombre)}${(g => g && g.sube ? ` <span class="reporte-nivel" style="color:#8fe3a2;font-weight:700">⬆ sube a nivel ${fmt(g.nivelDespues)}</span>` : '')(progresoXp(j.xp, xp))}</span><span class="reporte-estado ${j.estado === 'en pie' ? 'escapo' : 'derrotado'}">${esc(j.estado)}</span><span class="reporte-xp">+${fmt(xp)} XP · +${fmt(dde)} DDE${despojos ? ` · +${fmt(despojos)} despojos` : ''}</span></div>`).join('') || '<div class="hint">Nadie cobra: elegí al menos un jugador (paso Doblones).</div>'}
       </div>`;
     }
     const nav = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${PASOS_BOTIN.map((p, i) => `<button type="button" class="iconbtn" data-rep-ir="${p.id}" style="${p.id === paso ? 'font-weight:700;border-color:#c9a227;color:#f3e2a0' : ''}">${i + 1}. ${esc(p.nombre)}</button>`).join('')}</div>`;
@@ -605,7 +733,9 @@ const CombateFin = (() => {
       return true;
     }
     if(d.repEscapados !== undefined){ rep.contarEscapados = t.checked; return true; }
+    if(d.repEscapo !== undefined){ (rep.escapoMarca = rep.escapoMarca || {})[d.repEscapo] = !!t.checked; return true; }   // 🌀 P418 3
     if(d.repOcultos !== undefined){ rep.ocultosDespojos = t.checked; return true; }
+    if(d.repSimCae !== undefined){ if(!rep.simulacion) return false; (rep.simCae = rep.simCae || {})[d.repSimCae] = !!t.checked; return true; }   // 🔮 solo en memoria
     return false;
   }
   // Un botón de la ventana (evento click): true (redibujar) | {ver: ítem} | {toast} | null (no era de acá). `raiz` = donde están los campos.
@@ -618,13 +748,21 @@ const CombateFin = (() => {
       return it ? {ver: it.template} : null;
     }
     if(d.repIr !== undefined){ rep.paso = d.repIr; return true; }   // 📋 los pasos
+    if(d.repAvanzar !== undefined){ rep.simulacion = false; rep.simCae = {}; return true; }   // (en Avanzar cuentan los creeps como están)
+    if(d.repSimReal !== undefined){ rep.simCae = {}; return true; }
+    if(d.repSimTodos !== undefined){
+      if(!rep.simulacion) return null;
+      rep.simCae = {};
+      generar(rep, creeps || [], cat || []).filas.forEach(f => { rep.simCae[f.sc.id] = true; });
+      return true;
+    }   // 🔮 → ▶ el fin de combate de verdad, con lo ajustado
     if(d.repGrupo !== undefined){   // 📋 Ver el grupo (2026-11-03, dueño): slots vacíos, stats, resistencias y debilidades de los que cobran (comun/grupo-botin.js)
       const items = itemsPublicables(rep, generar(rep, creeps, cat));
       const jugadores = (rep.jugadores || []).filter(j => j.incluido);
       const ir = () => GrupoBotin.abrir({jugadores, items});
       if(typeof GrupoBotin !== 'undefined') ir();
       else{
-        const s = document.createElement('script'); s.src = '../comun/grupo-botin.js?v=20261105orden';
+        const s = document.createElement('script'); s.src = '../comun/grupo-botin.js?v=20261202piedra';
         s.onload = ir; s.onerror = () => console.error('📋 No se pudo cargar grupo-botin.js');
         document.head.appendChild(s);
       }
@@ -659,10 +797,30 @@ const CombateFin = (() => {
     }catch(err){ console.error('No se pudo escribir la línea verde en la Mesa:', err); }
   }
 
+  /* 🌿 Al terminar el proceso de verdad (dueño, 2026-11-20: «al poner finalizar combate y terminar con todo ese proceso, el mapa automáticamente
+     se vuelva a poner en modo narrativo»): al cerrar el botín (despojar) o al publicar sin ítems, el mapa publicado pasa de combate a narrativo
+     con la misma escritura del interruptor del mapa (TokensAuto.ponerModo). Si ya estaba en narrativo, nada. En una simulación no se llega acá.
+     Si falla, el combate queda bien cerrado igual (el GM lo cambia a mano con el interruptor). → true si lo cambió. */
+  const AVISO_NARRATIVO = '🌿 El mapa volvió a modo narrativo';
+  /* El mismo aviso, bien a la vista (dueño, 2026-11-20: «quiero que lo pongas integrado al mismo mensaje de cómo quedó el grupo, porque el cartelito
+     verde ese pasa bastante desapercibido»): la franja de arriba del cartel «🩺 Cómo quedó el grupo» del GM (vtt-hexgrid/js/81) y un renglón del
+     «🎁 Botín concluido» de cada jugador (js/11). Para que el jugador lo sepa, su recompensa lleva `narrativo: true` cuando el mapa publicado está en
+     combate al pagarla (o sea, cuando este fin de combate lo va a pasar a narrativo). */
+  const AVISO_NARRATIVO_FIN = '🌿 Terminó el combate: el mapa volvió a modo narrativo';
+  async function mapaEnCombate(){
+    try{ return typeof TokensAuto !== 'undefined' && !!TokensAuto.publicadoEnCombate && !!(await TokensAuto.publicadoEnCombate()).combate; }
+    catch(err){ console.error('No se pudo leer el modo del mapa:', err); return false; }
+  }
+  async function volverANarrativo(){
+    try{ return typeof TokensAuto !== 'undefined' && !!(await TokensAuto.volverANarrativo()); }
+    catch(err){ console.error('No se pudo volver el mapa a modo narrativo:', err); return false; }
+  }
+
   // 📢 Publicar despojos. `confirmar(texto)` → bool (o promesa); `alEmpezar()` se llama al ponerse a escribir (para redibujar).
   // Con ítems en el botín, la XP y el oro se cargan en las fichas al CERRAR el botín (despojar); sin ítems, ya mismo.
   async function publicar(rep, {creeps, cat, combateActual, confirmar, alEmpezar}){
     if(rep.publicando) return null;
+    if(rep.simulacion) return {error: 'Es una simulación: no se publica nada (▶ Pasar a Avanzar para repartir de verdad)'};
     if(!fbDb || !fbMiembro || !fbMiembro.gm) return {error: 'Solo el GM de la partida puede publicar'};
     const r = generar(rep, creeps, cat);
     const rp = calcularReparto(rep, r);
@@ -674,13 +832,15 @@ const CombateFin = (() => {
     if(alEmpezar) await alEmpezar();   // (el mapa arranca ahí lo de «al terminar el combate»: que llegue antes que el botín)
     try{
       const ts = firebase.firestore.FieldValue.serverTimestamp();
+      const aNarrativo = !items.length && await mapaEnCombate();   // 🌿 sin ítems el combate termina acá: el cartel del jugador también lo dice
       const batch = fbDb.batch();
       if(!items.length) rp.porJugador.forEach(({j, xp, dde, despojos}) => {
-        batch.set(fbDb.collection(fbRutaCampana('recompensas')).doc(), {fichaId: j.id, duenoUid: j.duenoUid, nombre: j.nombre.slice(0, 60), xp, dde, despojos: despojos || 0, estado: j.estado, aplicada: false, creado: ts});
+        batch.set(fbDb.collection(fbRutaCampana('recompensas')).doc(), {fichaId: j.id, duenoUid: j.duenoUid, nombre: j.nombre.slice(0, 60), xp, dde, despojos: despojos || 0, estado: j.estado, aplicada: false, creado: ts, ...(aNarrativo ? {narrativo: true} : {})});
       });
       // `despojos`: los del equipo que no se ofrece (se pagan al cerrar el botín, con la XP y el oro).
       batch.set(fbDb.doc(fbRutaCampana('combate/actual')), {numero: Date.now(), estado: items.length ? 'publicado' : 'cerrado', titulo: 'Batalla terminada', items: items.length, creado: ts,
         jugadores: rp.porJugador.slice(0, 30).map(({j, xp, dde, despojos}) => ({fichaId: j.id, duenoUid: j.duenoUid, nombre: j.nombre.slice(0, 60), estado: j.estado, xp: Math.round(xp), dde: Math.round(dde * 100) / 100, despojos: despojos || 0}))});
+      batch.delete(refEscapados());   // 🌀 los que escaparon por un portal ya cuentan en este combate: no pasan al siguiente
       items.forEach(i => {
         batch.set(fbDb.collection(fbRutaCampana('botin')).doc(), {nombre: String(i.nombre).slice(0, 80), json: JSON.stringify(i.template), origen: String(i.origen).slice(0, 80),
           precioCompra: num(i.precioCompra), despojos: K.despojosDePrecio(i.precioCompra), tomadoPor: '', tomadoNombre: '', creado: ts});
@@ -688,7 +848,7 @@ const CombateFin = (() => {
       await batch.commit();
       const lineas = rp.porJugador.map(({j, xp, dde, despojos}) => `${j.nombre}: +${fmt(xp)} XP${j.estado !== 'en pie' ? ` (${j.estado})` : ''}, +${fmt(dde)} DDE${despojos ? `, +${fmt(despojos)} despojos` : ''}`).join(' · ');
       await lineaVerde('🎁 Recompensas del combate', lineas + (items.length ? ` · ${items.length} ítem(s) en el botín` : ''));
-      return {ok: true, items, filas: r.filas};
+      return {ok: true, items, filas: r.filas, narrativo: items.length ? false : await volverANarrativo()};   // 🌿 sin ítems, el combate terminó acá
     }catch(err){
       console.error('No se pudieron publicar las recompensas:', err);
       rep.publicando = false;
@@ -756,6 +916,7 @@ const CombateFin = (() => {
     if(alEmpezar) alEmpezar();
     try{
       const ts = firebase.firestore.FieldValue.serverTimestamp();
+      const aNarrativo = await mapaEnCombate();   // 🌿 el cartel «Botín concluido» del jugador también dice que el mapa vuelve a narrativo
       const batch = fbDb.batch();
       // Un solo pago por personaje: la XP y el DDE de la batalla + su parte de los despojos. La ficha del dueño lo aplica sola.
       const ids = [...new Set([...cobran.map(c => c.fichaId), ...elegidos.map(j => j.id), ...porFicha.keys()])];
@@ -765,7 +926,7 @@ const CombateFin = (() => {
         const items = (porFicha.get(id) || []).map(d => String(d.json || '')).filter(Boolean);
         const duenoUid = (c && c.duenoUid) || (f && f.duenoUid) || '';
         if(!duenoUid || !(xp > 0 || dde > 0 || desp > 0 || items.length)) return;
-        batch.set(fbDb.collection(fbRutaCampana('recompensas')).doc(), {fichaId: id, duenoUid, nombre: String((c && c.nombre) || (f && f.nombre) || '').slice(0, 60), xp, dde, despojos: desp, ...(items.length ? {items} : {}), estado: (c && c.estado) || 'despojos', aplicada: false, creado: ts});
+        batch.set(fbDb.collection(fbRutaCampana('recompensas')).doc(), {fichaId: id, duenoUid, nombre: String((c && c.nombre) || (f && f.nombre) || '').slice(0, 60), xp, dde, despojos: desp, ...(items.length ? {items} : {}), estado: (c && c.estado) || 'despojos', aplicada: false, creado: ts, ...(aNarrativo ? {narrativo: true} : {})});
       });
       st.docs.forEach(d => batch.delete(fbDb.collection(fbRutaCampana('botin')).doc(d.id)));
       batch.set(fbDb.doc(fbRutaCampana('combate/actual')), {estado: 'cerrado', cerrado: ts}, {merge: true});   // se inhabilitan los botones 🎁 y se cierra la ventana de los jugadores
@@ -781,7 +942,8 @@ const CombateFin = (() => {
       // Regla del dueño (2026-10-03): al desarmarla, cada trampa tiene 50 % de romperse; las que aguantan vuelven a la mochila de su dueño.
       const nR = des.rotas.length;
       if(des.total) await lineaVerde('🪤 Trampas desarmadas', `${des.total} trampa${des.total === 1 ? '' : 's'} de consumible sin disparar (cada una, 50 % de romperse al desarmarla): ${des.vuelven ? `${des.vuelven} ${des.vuelven === 1 ? 'volvió' : 'volvieron'} a la mochila o al cinturón de su dueño` : 'ninguna volvió'}${nR ? ` · ${nR} se ${nR === 1 ? 'rompió' : 'rompieron'} (${des.rotas.join(', ')})` : ''}`);
-      return {ok: true, mensaje: 'Botín cerrado ✓ — XP, oro y despojos cargados en las fichas' + (des.total ? ` · ${des.total} trampa${des.total === 1 ? '' : 's'} desarmada${des.total === 1 ? '' : 's'}${nR ? ` (${nR} rota${nR === 1 ? '' : 's'})` : ''}` : '')};
+      const narrativo = await volverANarrativo();   // 🌿 el proceso terminó: el mapa publicado vuelve a narrativo
+      return {ok: true, narrativo, mensaje: 'Botín cerrado ✓ — XP, oro y despojos cargados en las fichas' + (narrativo ? ' · ' + AVISO_NARRATIVO : '') + (des.total ? ` · ${des.total} trampa${des.total === 1 ? '' : 's'} desarmada${des.total === 1 ? '' : 's'}${nR ? ` (${nR} rota${nR === 1 ? '' : 's'})` : ''}` : '')};
     }catch(err){
       console.error('No se pudo despojar:', err);
       return {error: err.code === 'permission-denied' ? 'Faltan las reglas nuevas de Firebase' : 'No se pudo despojar — mirá la consola'};
@@ -885,7 +1047,7 @@ const CombateFin = (() => {
     return {total, cada, n: inc.length};
   }
 
-  return {venderBaul, itemsDeCreep, dropReroll, fuera, fueraCambiar, estimar, estimadoHtml, dropEsperado, xpBasePorNivel, xpDeCreep, xpDesgloseTxt, XP_JEFE, XP_ESCAPO_PCT, FACTOR_XP_ESTADO, nuevo, creepsEnMapa, oroDeCreep, DROP_CHANCE, DROP_OTROS, DROP_TIERS, dropChance, dropSegundo, dropTabla, dropTier, dropDeCreep, municionDeCreep, cuantosAlAzar, consumibleAlAzar, darConsumiblesAlAzar, quitarConsumiblesAlAzar, DROP_TABLA, arquetiposBotin, arqsDe, tierPorPrecio, precioEstimadoArma, precioEstimadoEquipo,
-    plantillaArmaCreep, plantillaEquipoCreep, plantillaTrofeo, precioNatural, itemsDeCreep, itemsExtra, generar, estadoDeFicha, jugadores, calcularReparto,
+  return {AVISO_NARRATIVO, AVISO_NARRATIVO_FIN, elegirModo, venderBaul, itemsDeCreep, dropReroll, fuera, fueraCambiar, estimar, estimadoHtml, dropEsperado, xpBasePorNivel, xpDeCreep, cae, xpDesgloseTxt, XP_JEFE, XP_ESCAPO_PCT, FACTOR_XP_ESTADO, nuevo, creepsEnMapa, unirEscapados, yaCobrado, escapadosLimpiar, oroDeCreep, DROP_CHANCE, DROP_OTROS, DROP_TIERS, dropChance, dropSegundo, dropTabla, dropTier, dropDeCreep, municionDeCreep, cuantosAlAzar, consumibleAlAzar, darConsumiblesAlAzar, quitarConsumiblesAlAzar, DROP_TABLA, arquetiposBotin, arqsDe, tierPorPrecio, precioEstimadoArma, precioEstimadoEquipo,
+    plantillaArmaCreep, plantillaEquipoCreep, plantillaTrofeo, precioNatural, itemsDeCreep, itemsExtra, generar, estadoDeFicha, jugadores, progresoXp, progresoXpTexto, calcularReparto,
     itemsPublicables, ocultos, vista, cambio, clic, lineaVerde, publicar, nuevoBotin, jugadoresBotin, botinVista, botinCambio, botinItem, despojar};
 })();

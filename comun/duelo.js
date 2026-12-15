@@ -46,21 +46,45 @@ const Duelo = (() => {
   const MAPA_PRINCIPAL = '_principal';
   const VIGENCIA_MS = 30 * 60 * 1000;      // un duelo sin resolver deja de avisar a los 30 minutos
   const AUTOABRIR_MS = 60 * 1000;          // el cuadro se abre solo si el duelo es de hace menos de un minuto
-  const RESUELTO_VISIBLE_MS = 2 * 60 * 1000;
+  // 🏁 (2026-11-18, dueño: «que una vez que un duelo esté terminado, a los 10 segundos se cierre solo… siempre que se pueda reabrir desde la Mesa»):
+  // la tira de un duelo terminado se va a los 10 s, y el cuadro terminado se cierra solo a los 10 s (AUTOCIERRE_MS) salvo que lo toquen.
+  // ⏸ (2026-11-28, dueño, la B: «que los duelos no se cierren solos, para poder usar enyetar»): 20 s en vez de 10, y si esta pantalla tiene algo para usar
+  // sobre ese duelo (lo que ofrece la fila «⚡ Entre tiradas»: Enyetar, el Golpe de suerte, la Moneda / WC…), no se cierra solo hasta que lo use o lo deje pasar.
+  // 🗕 (2026-12-04, dueño: «en el momento que el duelo está completamente resuelto y solo queda apretar Listo, que se minimice automáticamente, que el
+  // cartelito de abajo diga duelo resuelto, cliquear para ver el detalle, y la cruz para cerrarlo; con un countdown… si no lo cierran, se cierra solo»;
+  // 30 s, para todos los duelos; el que espera porque se puede usar algo, P383, sigue abierto): el cuadro terminado se repliega solo a la tira de abajo
+  // (`MIN_TRAS_MS` después, para ver el resultado), que cuenta los 30 s. Abrirlo desde la tira lo deja abierto (se cierra a mano).
+  // (2026-12-04, dueño: «que no se minimice de inmediato, sino que tarde 5 o 10 segundos… una animación suave, lenta, que muestre que el menú no se
+  // cerró, sino que se minimizó… en el caso de que alguien caiga al aplicar el daño, ahí sí se minimiza de manera inmediata»): 8 s, o 0,4 s si el golpe lo
+  // dejó en 0 (`cayoEnDano`); baja despacio a la tira (`bajarALaTira`) y la cuenta de 30 s arranca recién ahí.
+  const RESUELTO_VISIBLE_MS = 42 * 1000;
+  const AUTOCIERRE_MS = 30 * 1000;
+  const MIN_TRAS_MS = 8000;
+  const MIN_CAIDA_MS = 400;
+  const BAJAR_MS = 1500, BAJAR_RAPIDO_MS = 650;
+  let autoCierre = null;   // {id, hasta, quieto, espera, timer, tic} — la cuenta del cuadro terminado que está a la vista (espera = el motivo para no cerrarse)
+  const usoFila = new Set();   // duelos en los que esta pantalla ya usó algo de la fila: después de eso se cierra solo como cualquiera
+  // ⏳ (2026-11-28, P383 ✅, dueño: «ponele un tope de 90 segundos»): el que espera porque puede usar algo, a los 90 s desde que el duelo terminó (o desde que
+  // se volvió a resolver) se cierra solo igual, también minimizado. La cuenta se ve en el cartel de espera.
+  const ESPERA_TOPE_MS = 90 * 1000;
   const NOMBRE_ATAQUE = {normal: 'Ataque', oportunidad: 'Ataque de oportunidad', contra: 'Contraataque'};
   const CAMPOS_ESCRIBIBLES = ['estado', 'fase', 'defensa', 'pdg', 'eva', 'fuerza', 'bloqueo', 'contacto', 'bloq', 'resultado', 'empate', 'critDatos', 'crit', 'dano', 'efectos', 'rerollUsado', 'resumido'];
 
   let actual = null;         // {id, dato, baja, min} — el duelo abierto (o minimizado) en el cuadro
   let revelado = {};         // id:clave → true: ya se animó en esta pestaña
   let manual = {};           // clave → valor tipeado a mano
+  const otroValorAbierto = new Set();   // ✍ «Otro valor» del «💔 Aplicar el daño» abierto, por duelo (2026-11-06)
   const manualAbierto = new Set();   // ✍ «Elegir manualmente» abierto en un paso ('duelo:campo', 2026-10-15)
   let descartados = new Set();
   let autoAbiertos = new Set();
   let chips = new Map();
   let listaDuelos = [];
+  let todosDuelos = [];   // 🙈 (2026-11-22, P263) también los que esta pantalla no tiene que ver: los lleva por detrás (la pantalla del GM)
+  const ocultosInfo = new Map();   // id de un duelo oculto → {desde, ficha} para marcar sus líneas de la Mesa
   let escuchando = null;
   let cfgEscuchar = {};
   let esperaTiro = null;     // {id, campo, re, defensa}
+  const tirosPedidos = new Map(), tirosSalidos = new Map();   // 🖱 'duelo:campo' → cuándo se pidió / cuándo salió la tirada (contra el doble toque, 2026-12-13)
   let pendienteSuelto = null;
   let opciones = {};         // id → opciones de defensa del defensor (las pide al iframe o a los hooks)
   let opcionesPedidas = new Set();
@@ -76,6 +100,10 @@ const Duelo = (() => {
   const remachaAvisada = new Set();
   const disparoAvisado = new Set();
   let disparoPrimera = true;
+  const contactoAvisado = new Set();   // 🔄 contactoGanado (2026-11-07)
+  let contactoPrimera = true;
+  const intercambioAvisado = new Set();   // 🔀 intercambioListo (Intercambio arcano, 2026-11-18)
+  let intercambioPrimera = true;
   const pdgEspAvisado = new Set();   // 🔮 el Orbe del custodio (2026-10-18)
   let pdgEspPrimera = true;
   const resistidaAvisada = new Set();   // 🔮 el Contrahechizo (2026-10-18)
@@ -84,6 +112,8 @@ const Duelo = (() => {
   // 🪵 Un dodge roll de Tronco de huída en un golpe directo (2026-10-10): cfgEscuchar.dodgeLibre(d), en la pantalla de quien esquivó.
   const dodgeLibreAvisado = new Set();
   let dodgeLibrePrimera = true;
+  const evasionAvisada = new Set();   // 👣🦎 el Paso atrás / Escurridizo: cfgEscuchar.evasionGanada(d), una vez por duelo
+  let evasionPrimera = true;
   let bloqueadoPrimera = true, desarmadoPrimera = true;
   let grupoAvisado = new Set();   // ids de sub-duelos de área ya avisados a cfgEscuchar.grupoResuelto (no avisar dos veces)
   const grupoCanceladoAvisado = new Set();   // …y a cfgEscuchar.grupoCancelado (2026-10-25)
@@ -118,6 +148,9 @@ const Duelo = (() => {
 #duelo-fondo.min{display:none}
 .duelo-caja{background:#151a26;color:#e9ecf4;border:1px solid #39435c;border-radius:16px;width:min(880px,100%);max-height:96vh;overflow:auto;box-shadow:0 18px 60px rgba(0,0,0,.6)}
 .duelo-interpuesto{margin:0 0 12px;padding:10px 14px;border-radius:10px;background:rgba(227,168,90,.14);border:1px solid #e3a85a;color:#ffe2b0;font-weight:700;text-align:center}
+.duelo-por-ojo{background:rgba(216,82,75,.16);border:1px dashed #D8524B;color:#ffd0c8}
+.duelo-solo-vos{background:rgba(126,87,194,.18);border:1px dashed #9b7fe0;color:#e6dcff}
+.duelo-solo-cuenta{margin-top:5px;font-weight:700;color:#ffd25a}.duelo-solo-cuenta[hidden]{display:none}
 .duelo-cab{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #2b3347;font-weight:800;font-size:18px;letter-spacing:.03em}
 .duelo-cab .bt{display:flex;gap:6px}
 .duelo-cab button{background:#232b40;border:0;color:#c7cee2;font-size:16px;cursor:pointer;border-radius:8px;padding:4px 10px}
@@ -140,6 +173,7 @@ const Duelo = (() => {
 .duelo-tiro .listo{color:#7fd08c;font-weight:800;font-size:17px}
 .duelo-tiro .num{font-size:64px;font-weight:900;line-height:1}
 .duelo-tiro .det{font-size:12px;color:#aab3ca}
+.duelo-tiro .duelo-espalda{align-self:center;font-size:13px;font-weight:700;color:#ffd9a0;background:rgba(180,90,30,.28);border:1px solid #c9772e;border-radius:8px;padding:3px 10px}
 .duelo-tiro button,.duelo-pie button,.duelo-man button{background:#2d6cdf;color:#fff;border:0;border-radius:10px;padding:11px 14px;font-size:15px;font-weight:700;cursor:pointer}
 .duelo-tiro button:disabled{opacity:.45;cursor:default}
 .duelo-tiro button.sec,.duelo-pie button.sec{background:#2b3347;color:#d5dbec}
@@ -177,6 +211,29 @@ const Duelo = (() => {
 .duelo-veredicto.fallo{background:linear-gradient(180deg,#5a2530,#3d181f);border:2px solid #d95a6e;color:#fbd0d7}
 .duelo-veredicto.bloqueado{background:linear-gradient(180deg,#1f3f5a,#172c3d);border:2px solid #5aa7e8;color:#cfe6fb}
 .duelo-veredicto.mitad{background:linear-gradient(180deg,#5a4a1f,#3d3317);border:2px solid #d9b45a;color:#f8ecc6}
+.duelo-veredicto.duelo-yeta .grande{font-size:22px;line-height:1.25}
+.duelo-veredicto.duelo-yeta{background:linear-gradient(180deg,#3a1d57,#1f0f33);border:2px solid #a96bff;color:#eadbff;animation:duelo-yeta-late 2.4s ease-in-out infinite}
+@keyframes duelo-yeta-late{0%,100%{box-shadow:0 0 0 rgba(169,107,255,0)}50%{box-shadow:0 0 18px rgba(169,107,255,.55)}}
+@media (prefers-reduced-motion: reduce){.duelo-veredicto.duelo-yeta{animation:none}}
+/* 😈 La maldición adentro del cuadro (A3) y el aviso de lo que pasó con la pausa */
+.duelo-yeta-sub{margin:14px 0 2px;padding:12px;border-radius:12px;background:rgba(10,6,22,.55);border:1px solid #7d52c4;text-align:left;font-weight:500;letter-spacing:0}
+.duelo-yeta-sub h5{margin:0 0 8px;font-size:14px;color:#e2cfff;font-weight:800}
+.duelo-yeta-sub .duelo-tiros{margin:0}
+.duelo-yeta-aviso{margin:12px 0;padding:9px 12px;border-radius:10px;background:rgba(169,107,255,.12);border:1px solid #8a5fd0;color:#e6d7ff;font-size:13.5px;font-weight:600}
+.duelo-yeta-aviso.tiempo{background:rgba(255,190,60,.12);border-color:#d9a43a;color:#ffe6ad}
+/* ⚡ La fila de botones entre tiradas (A2): el espacio se divide en un botón por opción */
+.duelo-fila{margin:12px 0;padding:10px 10px 8px;border-radius:12px;background:#101a2e;border:1px solid #3a5a8c}
+.duelo-fila-tit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9fc0ef;margin:0 2px 8px}
+.duelo-fila-tit span{font-weight:500;letter-spacing:0;text-transform:none;color:#8a9bbb}
+.duelo-fila-bts{display:flex;gap:8px;flex-wrap:wrap}
+.duelo-fila-bts button{flex:1 1 0;min-width:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 8px;border-radius:10px;background:#1b2b48;border:1px solid #4f78b8;color:#e6eefc;font-size:14px;cursor:pointer}
+.duelo-fila-bts button:hover:not([disabled]){background:#24395f;border-color:#79a6ee}
+.duelo-fila-bts button small{font-size:11.5px;font-weight:500;opacity:.85;text-align:center}
+.duelo-fila-bts button[disabled]{opacity:.5;cursor:default}
+.duelo-fila.ajena{border-style:dashed;padding:6px}
+.duelo-fila-abrir{width:100%;background:transparent;border:0;color:#9fc0ef;font-size:13px;font-weight:700;cursor:pointer;padding:4px}
+.duelo-fila-abrir small{font-weight:500;opacity:.8}
+.duelo-fila-cerrar{background:transparent;border:1px solid #3a5a8c;color:#9fc0ef;border-radius:6px;padding:0 6px;cursor:pointer;font-size:12px}
 .duelo-veredicto.empate{background:linear-gradient(180deg,#5a4a1f,#3d3317);border:2px solid #d9b45a;color:#f8ecc6}
 .duelo-ef{background:#12172a;border:1px solid #2f3852;border-radius:10px;padding:10px 12px;margin-bottom:8px}
 .duelo-ef-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:16px}
@@ -237,6 +294,9 @@ const Duelo = (() => {
 #duelo-fondo .duelo-costo-ayuda:hover,#duelo-fondo .duelo-costo-ayuda:focus{opacity:1;outline:none;background:rgba(255,255,255,.12)}
 #duelo-fondo .duelo-costo-ayuda:hover::after,#duelo-fondo .duelo-costo-ayuda:focus::after{content:attr(data-txt);position:absolute;left:50%;top:22px;transform:translateX(-50%);z-index:5;width:max-content;max-width:300px;white-space:pre-line;text-align:left;background:#1d1712;color:#EDE3D6;border:1px solid #E0A458;border-radius:6px;padding:8px 10px;font:12.5px/1.45 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5)}
 #duelo-fondo [data-dano-tirar]:disabled,#duelo-fondo [data-critico]:disabled{opacity:.5;cursor:default}
+#duelo-fondo [data-salvaje-tirar]{background:#6b46c9;color:#fff;border:2px solid #b9a2ff;border-radius:12px;padding:14px 28px;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 4px 16px rgba(107,70,201,.5)}
+#duelo-fondo [data-salvaje-tirar]:hover{background:#7d58dd}
+#duelo-fondo [data-salvaje-tirar]:disabled{opacity:.5;cursor:default}
 #duelo-fondo [data-dano-aceptar]{background:#a3263a;color:#fff;border:2px solid #f08a9a;border-radius:12px;padding:14px 28px;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 4px 16px rgba(163,38,58,.5)}
 #duelo-fondo [data-dano-aceptar].sec{font-size:14px;padding:8px 16px}
 #duelo-fondo [data-dano-aceptar]:hover{background:#bd3046}
@@ -313,6 +373,8 @@ const Duelo = (() => {
 .duelo-aceptar{background:#2d6cdf;color:#fff;border:2px solid #8db3ff;border-radius:12px;padding:13px 34px;font-size:18px;font-weight:800;cursor:pointer;animation:duelo-boton 1.2s ease-in-out infinite alternate}   /* 🤺 el Aceptar del desarme (2026-10-22): un botón de verdad, que titila */
 .duelo-aceptar:disabled{animation:none;opacity:.6;cursor:default}
 .duelo-fin button{background:#2d6cdf;color:#fff;border:2px solid #8db3ff;border-radius:12px;padding:13px 30px;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 4px 16px rgba(45,108,223,.5)}
+.duelo-fin .duelo-espera{color:#ffd25a;font-size:14px;font-weight:700}
+.duelo-fin .duelo-espera button{padding:6px 16px;font-size:14px;margin-left:6px;background:#39435c;border-color:#aab3ca;box-shadow:none;animation:none}
 .duelo-fin.nuevo{animation:duelo-golpe .55s cubic-bezier(.2,1.6,.4,1) both}
 .duelo-tabla{width:100%;border-collapse:collapse;margin:8px 0 0;font-size:14px}
 .duelo-tabla th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#9aa4bd;text-align:left;padding:4px 8px}
@@ -389,6 +451,7 @@ const Duelo = (() => {
   function avisarPagina(){ window.dispatchEvent(new Event('ep-cerrado')); }   // la Botonera/Acciones del mapa se fijan si quedó algo abierto
 
   function cerrar(){
+    if(autoCierre && (!actual || autoCierre.id === actual.id)) autoCierreParar();
     const otroToken = actual && actual.otroToken;
     if(actual){
       descartados.add(actual.id);
@@ -437,11 +500,40 @@ const Duelo = (() => {
     if(Number(ms) > 0) setTimeout(() => volverApartado(id), Math.max(300, Math.min(20000, Number(ms))));
     return dur || 1;
   }
+  /* 🗕 Bajar a la tira de abajo (2026-12-04): el cuadro se achica despacio hacia la tira (no vuela a su token ni se apaga de golpe) y, al llegar, la tira
+     de ese duelo brilla dos veces: se ve que se minimizó, no que se cerró. `rapido`: cuando alguien cayó (para dejar ver la animación de la caída).
+     → cuánto tarda (0 si no había nada que bajar). */
+  function bajarALaTira(id, rapido){
+    const f = document.getElementById('duelo-fondo');
+    if(!actual || actual.id !== id || !f || actual.min || f.classList.contains('min')) return 0;
+    const yo = actual, poco = pocoMovimiento();
+    yo.apartado = true;
+    const brillo = () => {
+      const ch = chips.get(id);
+      if(!ch || poco || typeof ch.animate !== 'function') return;
+      ch.animate([{transform: 'translateY(14px) scale(.9)', opacity: 0}, {transform: 'translateY(-3px) scale(1.06)', opacity: 1, offset: .55}, {transform: 'none', opacity: 1}],
+        {duration: 520, easing: 'cubic-bezier(.2,.8,.3,1)'});
+      ch.animate([{boxShadow: '0 0 0 0 rgba(255,214,120,.0)'}, {boxShadow: '0 0 22px 6px rgba(255,214,120,.85)'}, {boxShadow: '0 0 0 0 rgba(255,214,120,.0)'}],
+        {duration: 900, delay: 380, iterations: 2, easing: 'ease-in-out'});
+    };
+    if(poco || typeof f.animate !== 'function'){ minimizar(); brillo(); return 1; }
+    const dur = rapido ? BAJAR_RAPIDO_MS : BAJAR_MS;
+    const r = f.getBoundingClientRect();
+    f.style.transformOrigin = `${Math.round(window.innerWidth / 2 - r.left)}px ${Math.round(window.innerHeight - 26 - r.top)}px`;
+    f.style.pointerEvents = 'none';
+    const an = f.animate([{transform: 'scale(1)', opacity: 1, filter: 'blur(0)'}, {transform: 'scale(.6)', opacity: .95, filter: 'blur(0)', offset: .5},
+      {transform: 'scale(.14, .05)', opacity: .7, filter: 'blur(1px)', offset: .88}, {transform: 'scale(.1, .03)', opacity: 0, filter: 'blur(2px)'}],
+      {duration: dur, easing: 'cubic-bezier(.55,.05,.35,1)', fill: 'forwards'});
+    an.onfinish = () => { if(actual === yo) minimizar(); an.cancel(); f.style.pointerEvents = ''; f.style.transformOrigin = ''; brillo(); };
+    return dur;
+  }
   // El que se apartó vuelve a nacer desde su token (si nadie lo abrió, cerró o cambió mientras tanto).
   function volverApartado(id){
     if(!actual || actual.id !== id || !actual.apartado) return;
     actual.apartado = false;
     if(!actual.min) return;
+    // 🗕 terminado y contando (2026-12-04): no vuelve a abrirse, queda en la tira con su cuenta.
+    if(autoCierre && autoCierre.id === id && !autoCierre.quieto && !autoCierre.espera){ autoCierreEnTira(autoCierre); return; }
     const f2 = document.getElementById('duelo-fondo');
     actual.min = false;
     if(f2) f2.classList.remove('min');
@@ -497,6 +589,28 @@ const Duelo = (() => {
     }
   }
 
+  /* 🐝 Lo que dice debajo del nombre (2026-11-30, cola: debajo de la Abeja de prueba decía «personaje»): un objeto, un creep, una invocación (ref
+     `fichaId~invId`) «invocación de <dueño>» (o «invocación», si no se sabe el dueño) o un personaje. `o` = {tipo, ref | fichaId, objeto?, invDe?}. */
+  const esRefInvocacion = ref => String(ref || '').includes('~');
+  function tipoTxt(o, dueno){
+    if(!o) return 'personaje';
+    if(o.objeto) return '📦 objeto';
+    if(o.tipo === 'creep') return 'creep';
+    if(esRefInvocacion(o.ref !== undefined ? o.ref : o.fichaId)){
+      const n = String(dueno !== undefined ? dueno : (o.invDe || '')).trim();
+      return n ? `invocación de ${n}` : 'invocación';
+    }
+    return 'personaje';
+  }
+  // El nombre del dueño de una invocación (`fichaId~invId`): el token de su personaje en el mapa (el mapa lo sabe sin leer: window.dueloDuenoInv,
+  // vtt-hexgrid/js/13; fuera del mapa, de la lista de tokens). '' si no está.
+  const duenoInvDeLista = (ref, lista) => { const base = String(ref || '').split('~')[0]; const t = (lista || []).find(x => x && x.tipo !== 'creep' && String(x.fichaId || '') === base); return t ? String(t.nombre || '') : ''; };
+  async function duenoInvNombre(ref){
+    if(!esRefInvocacion(ref)) return '';
+    try{ if(typeof window !== 'undefined' && typeof window.dueloDuenoInv === 'function'){ const n = window.dueloDuenoInv(ref); if(n) return String(n); } }catch(e){}
+    try{ return duenoInvDeLista(ref, await tokensDelMapa()); }catch(e){ return ''; }
+  }
+
   async function tokensDelMapa(){
     let mapaId = MAPA_PRINCIPAL;
     try{
@@ -513,7 +627,9 @@ const Duelo = (() => {
      Con la PASIVA «Devolver gentileza» (`defensa.contraPasiva`): solo si ganó el Parry y el Bloqueo («bloqueado»), lo de un primer ataque, sin bonus.
      Si se dan las dos tras un Parry y un Bloqueo, va por la pasiva (no gasta la habilidad). */
   const contraPorPasiva = d => !!(d && !d.hab && d.resultado === 'bloqueado' && d.defensa && d.defensa.contraPasiva);
-  const contraPorHab = d => !!(d && !d.hab && d.defensa && d.defensa.contraEsquiva && !contraPorPasiva(d)
+  const contraPrePendiente = d => !!(d && !d.hab && d.fase === 'bloqueo' && d.defensa && d.defensa.contraPre === 'pregunta' && !d.fuerza && !d.bloqueo && !d.contra);
+  // (2026-11-11) Tras un Parry ganado, la habilidad se pregunta antes del Bloqueo (`defensa.contraPre`): respondida esa pregunta, no se vuelve a ofrecer.
+  const contraPorHab = d => !!(d && !d.hab && d.defensa && d.defensa.contraEsquiva && !d.defensa.contraPre && !contraPorPasiva(d)
     && (d.resultado === 'fallo' || ((d.resultado === 'mitad' || d.resultado === 'bloqueado') && (d.defensa.modo === 'parry' || d.defensa.modo === 'parrydist'))));
   // ⚔ Contraataque (Warrior, 2026-10-13): ¿el que esquiva alcanza con su arma a quien lo atacó? Se mide al elegir la Evasión (antes de
   // tirar), con los tokens del mapa activo. Sin los dos tokens (la ficha suelta, otro mapa), no se frena: decide la mesa.
@@ -522,8 +638,19 @@ const Duelo = (() => {
     const A = cubo(a), B = cubo(b);
     return (Math.abs(A.q - B.q) + Math.abs(A.r - B.r) + Math.abs(A.s - B.s)) / 2;
   };
-  async function alcanceContra(d, h){
-    const arma = (h.armaContra && h.armaContra(d)) || {};
+  // ⚔ Solo cuerpo a cuerpo (dueño, 2026-11-27): el ataque recibido tiene que ser cuerpo a cuerpo y se contesta con un arma cuerpo a cuerpo
+  // (Combatiente.motivoSinContra). Vale para la habilidad Contraataque y para Devolver gentileza. '' = se puede.
+  const motivoContra = (d, arma) => typeof Combatiente !== 'undefined' && Combatiente.motivoSinContra ? Combatiente.motivoSinContra(d, arma) : '';
+  // La pasiva Devolver gentileza en la defensa: {contraPasiva: true}, o {contraPasivaNo: motivo} si no se puede (para decirlo en el cuadro).
+  function pasivaContra(d, h){
+    if(d.hab || !h || !h.contraPasiva || !h.contraPasiva(d)) return {};
+    const m = motivoContra(d, (h.armaContra && h.armaContra(d)) || {});
+    return m ? {contraPasivaNo: m} : {contraPasiva: true};
+  }
+  async function alcanceContra(d, h, defensa){   // `defensa`: la que se está eligiendo (el arma del Parry a distancia sale de ahí)
+    const arma = (h.armaContra && h.armaContra(defensa ? {...d, defensa} : d)) || {};
+    const motivo = motivoContra(d, arma);
+    if(motivo) return {contraAlcanza: false, contraMotivo: motivo};
     const alcance = Math.max(1, _num(arma.alcance) || 1);
     try{
       const toks = await tokensDelMapa();
@@ -543,10 +670,11 @@ const Duelo = (() => {
     let lista = [];
     try{ lista = await tokensDelMapa(); }catch(err){ console.error('Duelo: no se pudieron leer los tokens', err); }
     const propio = t => t.fichaId === cfg.yo.ref && t.tipo === cfg.yo.tipo;
-    const objetivos = lista.filter(t => !propio(t)).sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es'));
+    const sinVida = t => typeof TokensAuto !== 'undefined' && TokensAuto.sueltoSinVida(t);   // 📦 un token suelto sin vida no se ataca (2026-11-25)
+    const objetivos = lista.filter(t => !propio(t) && !sinVida(t)).sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es'));
     const cuerpo = f.querySelector('.duelo-cuerpo');
     cuerpo.innerHTML = `<div class="duelo-nota">${_esc(cfg.ataque.habNombre || NOMBRE_ATAQUE[cfg.ataque.tipo] || 'Ataque')}${cfg.ataque.armaNombre ? ' con ' + _esc(cfg.ataque.armaNombre) : ''}. Elegí el token al que va dirigido:</div>
-      <div class="duelo-lista">${objetivos.length ? objetivos.map(t => `<button type="button" data-tok="${_esc(t.id)}"><span>${_esc(t.nombre)}</span><span class="tag">${t.tipo === 'creep' ? 'creep' : 'personaje'}</span></button>`).join('') : '<div class="duelo-nota">No hay otros tokens en el mapa.</div>'}</div>
+      <div class="duelo-lista">${objetivos.length ? objetivos.map(t => `<button type="button" data-tok="${_esc(t.id)}"><span>${_esc(t.nombre)}</span><span class="tag">${_esc(tipoTxt({tipo: t.tipo, fichaId: t.fichaId, objeto: typeof TokensAuto !== 'undefined' && TokensAuto.sueltoVida(t)}, duenoInvDeLista(t.fichaId, lista)))}</span></button>`).join('') : '<div class="duelo-nota">No hay otros tokens en el mapa.</div>'}</div>
       <div class="duelo-pie">${cfg.suelto ? '<button type="button" class="sec" data-suelto>Sin objetivo · tirada suelta</button>' : ''}<button type="button" class="sec" data-cancelar>Cancelar</button></div>`;
     cuerpo.querySelector('[data-cancelar]').onclick = () => quitarFondo();
     const bs = cuerpo.querySelector('[data-suelto]');
@@ -596,6 +724,29 @@ const Duelo = (() => {
      dice 19 de daño menos X de defensa menos 8 de blindaje»): `dano.cuenta` la arma el mapa al aplicar (js/13), un renglón por cosa —{s: '' | '+' | '−' |
      '×' | '÷' | '=', txt, v, nota, f (el final)}—. En la Mesa, en una línea: «19 − Defensa 11 − Blindaje (escudo) 8 = 0 a la vida». */
   const tieneCuenta = dn => !!(dn && Array.isArray(dn.cuenta) && dn.cuenta.length);
+  /* 🔥 El número de la resistencia de quien recibe el daño, solo para su bando (P297, dueño, 2026-11-23: «me gustaría que el equipo rival no vea el
+     número, pero que sí diga resistente al fuego… pero que no diga cuánto»). `danoSinRes(dn)`: una copia del daño sin ese número (el renglón de la
+     resistencia queda «− Resistencia al fuego» sin valor, con la nota de que lo ve su bando; `freno` y el `resEl` del elemental, sin el número); el
+     resultado final sigue a la vista. La usan el cuadro (si la pantalla es del bando rival: el GM ante un personaje, un jugador ante un creep,
+     `Combatiente.verResDe`) y la Mesa (la ven todos: siempre sin el número). */
+  const resSinN = t => (typeof Combatiente !== 'undefined' && Combatiente.resSinNumero ? Combatiente.resSinNumero(t) : t);
+  const esFilaRes = c => !!(c && c.s === '−' && (c.res || /^(Resistencia (al|a lo|a la|eléctrica)|Res\. )/.test(String(c.txt || ''))));
+  const NOTA_RES = 'cuánto, lo ve su bando';
+  function danoSinRes(dn){
+    if(!dn || typeof dn !== 'object') return dn;
+    const o = {...dn};
+    if(Array.isArray(dn.cuenta)) o.cuenta = dn.cuenta.map(c => {
+      if(!esFilaRes(c)) return c && c.nota ? {...c, nota: resSinN(c.nota)} : c;
+      const f = {...c, txt: resSinN(c.txt), nota: NOTA_RES, oculto: 1};
+      if(_num(c.v) < 0) f.neg = 1;
+      delete f.v;
+      return f;
+    });
+    if(dn.freno) o.freno = resSinN(dn.freno);
+    if(dn.magico && typeof dn.magico === 'object'){ o.magico = {...dn.magico}; if(dn.magico.resEl) o.magico.resEl = resSinN(dn.magico.resEl); if(dn.magico.frenos) o.magico.frenos = resSinN(dn.magico.frenos); }
+    return o;
+  }
+  const resTapar = d => !!(d && d.defensor && typeof Combatiente !== 'undefined' && Combatiente.verResDe && !Combatiente.verResDe(soyGM(), d.defensor.tipo));
   /* 🧮 La vista previa de la cuenta (2026-11-04): una por duelo y tirada de daño (si cambia el daño, el crítico o la Defensa a mano, se vuelve a pedir).
      Solo en la pantalla que puede aplicarlo (el defensor o el GM) y si el mapa da el gancho; si no, el cuadro queda como antes. */
   const previas = new Map();
@@ -616,7 +767,8 @@ const Duelo = (() => {
     dn.cuenta.forEach((c, i) => {
       const v = c.v === undefined ? null : _num(c.v);
       if(i === 0){ t = `${_fmt(v)}`; return; }
-      if(c.s === '−' && v) t += ` ${v < 0 ? '+' : '−'} ${c.txt} ${_fmt(Math.abs(v))}`;
+      if(c.s === '−' && c.oculto) t += ` ${c.neg ? '+' : '−'} ${c.txt}`;   // 🔥 (P297) la resistencia, sin el número
+      else if(c.s === '−' && v) t += ` ${v < 0 ? '+' : '−'} ${c.txt} ${_fmt(Math.abs(v))}`;
       else if(c.s === '+' && v) t += ` + ${c.txt} ${_fmt(v)}`;
       else if(c.s === '×') t += ` ×${_fmt(v)}`;
       else if(c.s === '÷') t += ` ÷${_fmt(v)}`;
@@ -647,7 +799,7 @@ const Duelo = (() => {
     if(!tieneCuenta(dn)) return '';
     const filas = cuentaConMag(dn).map(c => {
       const v = c.v === undefined ? null : _num(c.v);
-      const signo = c.s === '−' && v < 0 ? '+' : c.s;
+      const signo = c.s === '−' && (v < 0 || c.neg) ? '+' : c.s;
       const val = v === null ? '' : c.s === '×' ? '×' + _fmt(v) : c.s === '÷' ? '÷' + _fmt(v) : _fmt(Math.abs(v));
       const cls = c.f ? 'final' : c.s === '=' ? 'sub' : c.s === '−' ? 'resta' : c.s === '+' ? 'suma' : c.s === '' && v === null ? 'nota' : '';
       return `<div class="duelo-cuenta-fila ${cls}"><span class="s">${signo === '×' || signo === '÷' ? '' : _esc(signo)}</span><span class="t">${_esc(c.txt)}${c.nota ? `<small>${_esc(c.nota)}</small>` : ''}</span><span class="v">${val}</span></div>`;
@@ -661,6 +813,14 @@ const Duelo = (() => {
   const magMult = m => _num(m && m.mult) > 1 ? ` × ${String(_num(m.mult)).replace('.', ',')}` : '';
   // 🔥 (2026-11-04) El elemental del arma junto al golpe, en una línea: solo si ya se aplicó con su vida de antes y después.
   const magJunto = dn => !!(dn && dn.magico && dn.magico.recibido !== undefined && dn.magico.hpDespues !== undefined);
+  /* ❤ La Vida extra se muestra como vida (dueño, 2026-11-18: «tiene que decir que entró 4 de daño, tu vida pasó de X a Y, y el resultado final Y/(tu
+     máximo real)… Bizzante debería mostrar 100/35»): lo que entró cuenta lo que se llevó la Vida extra (`vidaAbs`) y la vida se muestra con la extra
+     encima, sobre el máximo real (`extraAntes`, `extraDespues`, `hpMax`, los arma el mapa: js/13, resolverGolpe en js/10). */
+  const entroDn = x => _num(x && x.recibido) + _num(x && x.vidaAbs);
+  const vidaDn = (hp, extra, max) => { const t = Math.max(0, _num(hp) + Math.max(0, _num(extra))); return _num(max) > 0 ? `${_fmt(t)}/${_fmt(max)}` : _fmt(t); };
+  const vidaAntesDn = x => vidaDn(x.hpAntes, x.extraAntes, x.hpMax);
+  const vidaFinDn = x => magJunto(x) && !x.invulnerable ? vidaDn(x.magico.hpDespues, x.magico.extraDespues !== undefined ? x.magico.extraDespues : x.extraDespues, x.magico.hpMax || x.hpMax) : vidaDn(x.hpDespues, x.extraDespues, x.hpMax);
+  const vidaCambioDn = x => `${vidaAntesDn(x)} → ${vidaFinDn(x)}`;
   // 🏹 La flecha gastada (la copia del ítem, en texto) y el No2 que cobró: si el duelo se cancela antes de tirar, vuelve (devolverSiToca).
   const flechaVuelve = v => {
     if(!v || !v.item || typeof v.item !== 'object') return {};
@@ -689,28 +849,45 @@ const Duelo = (() => {
   // ↩ Lo cobrado que todavía no llevó ningún duelo (se canceló la elección del objetivo, 2026-11-04): lo devuelve y lo borra; null si no hay o es viejo.
   function pagoHabTomar(ref, maxMs){ if(!ref) return null; const p = pagosHab.get(String(ref)); pagosHab.delete(String(ref)); return p && Date.now() - _num(p.cuando) <= (maxMs || 10 * 60000) ? p : null; }
   const pagoHabTxt = p => [_num(p.no2) > 0 ? `${_fmt(_num(p.no2))} No2` : '', _num(p.sp) > 0 ? `${_fmt(_num(p.sp))} SP` : '', _num(p.hp) > 0 ? `${_fmt(_num(p.hp))} de vida` : '',
-    _num(p.cd) >= 0 ? 'su cooldown' : ''].filter(Boolean).join(', ');
+    _num(p.cd) >= 0 ? 'su cooldown' : '', _num(p.ataque) > 0 ? 'su ataque del turno' : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' y $1');   // ⚔ (2026-11-29) la que cuesta «como un ataque»
   // tokDef = un token del mapa ({id, nombre, tipo, fichaId, duenoUid}); miTokenId = el token del atacante (o ''); contraDe = id del duelo que se contraataca.
   async function crear(cfg, tokDef, miTokenId, contraDe){
+    const ctlYo = cfg.yo.control || (cfg.yo.tipo === 'creep' && cfgEscuchar.creepControl ? cfgEscuchar.creepControl(cfg.yo.ref) : '');   // 🧠 Control Mental (P476)
+    // 📦 Un token suelto (un objeto, 2026-11-25): sin vida no se lo puede atacar (la última puerta: los caminos que eligen objetivo ya no lo ofrecen);
+    // con vida, el duelo lo lleva marcado (`defensor.objeto`): contra un objeto no hay crítico (P306 b). El mapa da el token completo
+    // (`window.dueloTokenDe`, vtt-hexgrid/js/13); fuera del mapa, `tokDef` ya es el documento entero (tokensDelMapa).
+    const TA = typeof TokensAuto !== 'undefined' ? TokensAuto : null;
+    let tokObj = tokDef;
+    try{ if(typeof window !== 'undefined' && typeof window.dueloTokenDe === 'function') tokObj = window.dueloTokenDe(tokDef) || tokDef; }catch(e){ tokObj = tokDef; }
+    const esObjeto = !!(TA && TA.sueltoVida(tokObj));
+    if(TA && tokObj && tokObj.id && TA.sueltoSinVida(tokObj) && (!cfg.ataque.hab || cfg.ataque.hab.objetivo !== 'uno mismo')){
+      const e = new Error(TA.SIN_VIDA_TXT(String(tokObj.nombre || tokDef.nombre || ''))); e.code = 'sin-vida'; throw e;
+    }
     const hab = limpiarHab(cfg.ataque.hab);
+    const invDe = esRefInvocacion(tokDef.fichaId) ? String(await duenoInvNombre(tokDef.fichaId)).slice(0, 40) : '';
     const textoAtq = txtCorto((hab && hab.detalle) || cfg.ataque.habDetalle || cfg.ataque.armaDetalle || '', 600);   // 📜 el recuadro de la izquierda (2026-10-15)
     const inicial = {
       estado: 'esperando', fase: 'contacto',
-      atacante: {ref: String(cfg.yo.ref), tipo: cfg.yo.tipo, nombre: String(cfg.yo.nombre || '').slice(0, 40), uid: cfg.yo.uid || yo(), tokenId: miTokenId || ''},
-      defensor: {ref: String(tokDef.fichaId || ''), tipo: tokDef.tipo, nombre: String(tokDef.nombre || '').slice(0, 40), uid: String(tokDef.duenoUid || ''), tokenId: tokDef.id},
-      ataque: hab ? {tipo: 'habilidad', armaId: '', armaNombre: hab.nombre, tipoDado: _num(hab.critTipo), rango: true}
+      atacante: {ref: String(cfg.yo.ref), tipo: cfg.yo.tipo, nombre: String(cfg.yo.nombre || '').slice(0, 40), uid: cfg.yo.uid || yo(), tokenId: miTokenId || '', ...(ctlYo ? {control: String(ctlYo).slice(0, 80)} : {})},   // 🧠 un creep con Control Mental: su lado lo maneja quien lo controla (P476)
+      defensor: {ref: String(tokDef.fichaId || ''), tipo: tokDef.tipo, nombre: String(tokDef.nombre || '').slice(0, 40), uid: String(tokDef.duenoUid || ''), tokenId: tokDef.id, ...(esObjeto ? {objeto: true} : {}), ...(invDe ? {invDe} : {})},   // 🐝 «invocación de …» (tipoTxt)
+      ataque: hab ? {tipo: 'habilidad', armaId: '', armaNombre: hab.nombre, tipoDado: _num(hab.critTipo), rango: true,
+          ...(cfg.ataque.secundario ? {secundario: true} : {}),   // 🌵🪞 ni Espinas ni Espejo (un daño que no es un golpe: tanda 2 de docs/auditoria-tiradas.md)
+          ...(cfg.ataque.danoSuelto ? {danoSuelto: true} : {})}   // 🎲 un daño suelto (la Varita inestable, el virote que estalla, la mordida; 2026-11-10): sin los bonos de quien lo «causa» (Botella, anillos, Orbe salvaje, Sed de sangre)
         : cfg.ataque.tipo === 'habilidad-arma' ? {tipo: 'habilidad-arma', habNombre: txtCorto(cfg.ataque.habNombre, 60), armaId: String(cfg.ataque.armaId || ''), armaNombre: String(cfg.ataque.armaNombre || '').slice(0, 60), tipoDado: _num(cfg.ataque.tipoDado), rango: !!cfg.ataque.rango,
           sinParry: !!cfg.ataque.sinParry, mods: {pdg: _num(cfg.ataque.mods && cfg.ataque.mods.pdg), fuerza: _num(cfg.ataque.mods && cfg.ataque.mods.fuerza), dados: Math.max(0, Math.round(_num(cfg.ataque.mods && cfg.ataque.mods.dados))), fijo: _num(cfg.ataque.mods && cfg.ataque.mods.fijo), ignoraResistCrit: Math.max(0, Math.round(_num(cfg.ataque.mods && cfg.ataque.mods.ignoraResistCrit))),
             critBono: Math.max(0, Math.round(_num(cfg.ataque.mods && cfg.ataque.mods.critBono))), critpotBono: Math.max(0, Math.round(_num(cfg.ataque.mods && cfg.ataque.mods.critpotBono))),
             ...(cfg.ataque.mods && /^\d{1,2}d\d{1,3}$/i.test(String(cfg.ataque.mods.dadoExtra || '')) ? {dadoExtra: String(cfg.ataque.mods.dadoExtra).toLowerCase()} : {})}, efectos: limpiarEfectos(cfg.ataque.efectos),
           ...(cfg.ataque.terminaTurno ? {terminaTurno: true} : {}), ...(cfg.ataque.soloCritico ? {soloCritico: true} : {}),   // Degollar: al resolverse, el mapa del GM le termina el turno
-          // ⚔🛡 El Choque pesado (2026-10-27, vtt-hexgrid/js/78): lo que hace el mapa al resolverse (el Golpe que sigue, Arrastrar, el derribo de la Carga) y el escudo con que pega.
-          ...(cfg.ataque.sigue ? {sigue: true} : {}), ...(_num(cfg.ataque.arrastra) > 0 ? {arrastra: Math.min(5, Math.round(_num(cfg.ataque.arrastra)))} : {}),
+          // ⚔🛡 El Choque pesado (2026-10-27, vtt-hexgrid/js/78): lo que hace el mapa al resolverse (el Dos al hilo, Arrastrar, el derribo de la Carga) y el escudo con que pega.
+          ...(cfg.ataque.sien ? {sien: true} : {}),   // 🔨 Golpe en la sien (2026-11-10, vtt-hexgrid/js/78)
+          ...(cfg.ataque.repite ? {repite: true} : {}),   // 🐛 Doble mordida (2026-12-11, vtt-hexgrid/js/78)
+          ...(cfg.ataque.sigue ? {sigue: true} : {}), ...(_num(cfg.ataque.arrastra) > 0 ? {arrastra: Math.min(5, Math.round(_num(cfg.ataque.arrastra)))} : {}), ...(_num(cfg.ataque.deseq) > 0 ? {deseq: Math.min(6, Math.round(_num(cfg.ataque.deseq)))} : {}),
           ...(_num(cfg.ataque.derriba) > 0 ? {derriba: Math.min(8, Math.round(_num(cfg.ataque.derriba)))} : {}),
           ...(cfg.ataque.escudoGolpe ? {escudoGolpe: {nombre: txtCorto(cfg.ataque.escudoGolpe.nombre, 60), peso: Math.max(0, Math.min(20, Math.round(_num(cfg.ataque.escudoGolpe.peso))))}} : {}),
           // Proyectil perforante (2026-10-13): `perforante` = al terminar, el mapa de quien disparó sigue al que está detrás (js/42);
           // `sinEfectos` = ese segundo golpe, sin los efectos especiales (ni del arma, ni de la flecha, ni del crítico).
-          ...(cfg.ataque.perforante ? {perforante: true} : {}), ...(cfg.ataque.sinEfectos ? {sinEfectos: true} : {}),
+          ...(cfg.ataque.perforante ? {perforante: Math.max(1, Math.round(_num(cfg.ataque.perforante)) || 1)} : {}), ...(cfg.ataque.perfVia ? {perfVia: cfg.ataque.perfVia, habPerfNombre: String(cfg.ataque.habPerfNombre || '')} : {}), ...(cfg.ataque.sinEfectos ? {sinEfectos: true} : {}),
+          ...(cfg.ataque.secundario ? {secundario: true} : {}),   // 🌵🪞 el rebote o el que siguió de largo: ni Espinas ni Espejo (dueño, 2026-11-08)
           ...(cfg.ataque.armaCreepId ? {armaCreepId: String(cfg.ataque.armaCreepId).slice(0, 80)} : {}),   // ⚔⚔ con cuál de sus dos armas ataca el creep (2026-11-03)
           ...(_num(cfg.ataque.rafaga) > 1 ? {rafaga: Math.min(3, Math.round(_num(cfg.ataque.rafaga)))} : {}),   // 🗡 Ráfaga de cortes (2026-10-21)
           ...(cfg.ataque.efectosNota ? {efectosNota: txtCorto(cfg.ataque.efectosNota, 200)} : {}),
@@ -720,7 +897,8 @@ const Duelo = (() => {
             ...(cfg.ataque.critico.efectos && cfg.ataque.critico.efectos.length ? {efectos: limpiarEfectos(cfg.ataque.critico.efectos)} : {}),
             ...(cfg.ataque.critico.efectosNota ? {efectosNota: txtCorto(cfg.ataque.critico.efectosNota, 200)} : {}),
           }} : {})}
-        : {tipo: cfg.ataque.tipo, armaId: String(cfg.ataque.armaId || ''), armaNombre: String(cfg.ataque.armaNombre || '').slice(0, 60), tipoDado: _num(cfg.ataque.tipoDado), rango: !!cfg.ataque.rango, ...(cfg.ataque.tipo === 'contra' && cfg.ataque.contraHab ? {contraHab: true} : {})},
+        : {tipo: cfg.ataque.tipo, armaId: String(cfg.ataque.armaId || ''), armaNombre: String(cfg.ataque.armaNombre || '').slice(0, 60), tipoDado: _num(cfg.ataque.tipoDado), rango: !!cfg.ataque.rango, ...(cfg.ataque.tipo === 'contra' && cfg.ataque.contraHab ? {contraHab: true} : {}),
+          ...(cfg.ataque.armaCreepId ? {armaCreepId: String(cfg.ataque.armaCreepId).slice(0, 80)} : {})},   // ⚔ el contraataque de un creep con su otra arma (2026-11-27)
       defensa: null, pdg: null, eva: null, fuerza: null, bloqueo: null, contacto: null, bloq: null, empate: null, resultado: null, critDatos: null, crit: null, dano: null, efectos: null, contra: null,
       contraDe: contraDe || '',
       creadoPor: yo(),
@@ -731,7 +909,7 @@ const Duelo = (() => {
       if(ph && inicial.ataque && (hab || cfg.ataque.tipo === 'habilidad-arma') && Date.now() - ph.cuando < 600000 && (!ph.nombre || nomDuelo.startsWith(String(ph.nombre)))){
         pagosHab.delete(String(cfg.yo.ref));
         const n = v => Math.max(0, Math.min(99, Math.round(_num(v))));
-        inicial.ataque.pagoHab = {habId: txtCorto(ph.habId, 40), nombre: txtCorto(ph.nombre, 60), no2: n(ph.no2), sp: n(ph.sp), hp: n(ph.hp), cd: _num(ph.cd) >= 0 ? n(ph.cd) : -1};
+        inicial.ataque.pagoHab = {habId: txtCorto(ph.habId, 40), nombre: txtCorto(ph.nombre, 60), no2: n(ph.no2), sp: n(ph.sp), hp: n(ph.hp), cd: _num(ph.cd) >= 0 ? n(ph.cd) : -1, ...(_num(ph.ataque) > 0 ? {ataque: 1, armaId: txtCorto(ph.armaId || '', 60)} : {})};
       } }
     // 🤺 Con un arma natural (garras, colmillos): no se le puede desarmar (dueño, 2026-10-22); lo dice la pantalla que crea el duelo (js/62).
     try{ if(!hab && inicial.ataque && typeof window.dueloArmaNatural === 'function' && await window.dueloArmaNatural(cfg.yo, cfg.ataque)) inicial.ataque.natural = true; }catch(e){}   // (una invocación: se lee su ficha)
@@ -739,11 +917,35 @@ const Duelo = (() => {
     // cascada; cada objetivo tira su Evasión individualmente contra esa MISMA tirada. `cfg.pdgCompartido` (la tirada
     // ya resuelta del primer objetivo) llega precargada acá, así que este sub-duelo arranca con el contacto ya
     // "medio hecho" — nada más pide la Evasión de este objetivo (mismo camino que cuando un lado tira antes que el otro).
-    if(cfg.pdgCompartido) inicial.pdg = limpiarTiro(cfg.pdgCompartido);
+    if(cfg.pdgCompartido) inicial.pdg = limpiarTiro(sinCarancho(cfg.pdgCompartido));   // (sin el Ojo de carancho del primero: cada objetivo suma el suyo, más abajo)
+    // 🎯 Con la misma tirada viaja el crítico de quien ataca (2026-11-09, cola de pruebas 9: la Flecha que atraviesa perdía el Ojo crítico en el
+    // segundo objetivo, porque el Crítico frecuente/potente lo anota el atacante al tirar el PdG y acá no se vuelve a tirar). La Resistencia a crítico
+    // es del nuevo defensor: esa no se copia.
+    if(cfg.pdgCompartido && cfg.critCompartido && typeof cfg.critCompartido === 'object'){
+      const cc = {}; for(const [k, v] of Object.entries(cfg.critCompartido)) if(k !== 'resistencia' && Number.isFinite(Number(v))) cc[k] = Math.max(-20, Math.min(20, Math.round(Number(v))));
+      if(Object.keys(cc).length) inicial.critDatos = cc;
+    }
     // Embestida (piernas, 2026-10-06): el mapa la calcula (`cfg.embestida`, PdG) y se suma al PdG al guardarlo, como por la espalda.
     if(_num(cfg.embestida) > 0 && !hab) inicial.ataque.embestida = Math.min(10, Math.round(_num(cfg.embestida)));
+    // 🐝 Táctica de enjambre (2026-11-20, dueño: «+1 a la pdg por cada aliado adyacente»): solo los ataques con arma (también el contraataque y el de
+    // oportunidad: todos nacen acá). Lo calcula el mapa (`enjambreDeToken`, vtt-hexgrid/js/65) con el token de quien ataca, en este momento; se suma al
+    // PdG al guardarlo, como la embestida. Con la tirada compartida (el tiro que sigue de largo) ya viene sumado. Fuera del mapa no hay función: no suma.
+    if(!hab && !cfg.pdgCompartido && !cfg.ataque.danoSuelto){
+      let enj = cfg.enjambre;
+      if(enj === undefined && miTokenId && typeof enjambreDeToken === 'function'){ try{ enj = enjambreDeToken(miTokenId); }catch(err){ console.error('No se pudo contar el enjambre:', err); } }
+      if(enj && _num(enj.pdg) > 0) inicial.ataque.enjambre = {pdg: Math.min(30, Math.round(_num(enj.pdg))), n: Math.min(30, Math.max(1, Math.round(_num(enj.n))))};
+    }
+    // 🛡 Aguante de trinchera (2026-11-20, dueño: «+1 la defensa y +1 la defensa especial por cada enemigo adyacente»): la pasiva de quien DEFIENDE. El
+    // mapa la cuenta (`trincheraDeToken`, vtt-hexgrid/js/65) y acá queda solo para decirlo en el cuadro: la suma la hace el mapa al aplicar el daño (js/10),
+    // contando de nuevo en ese momento. Si esta pantalla no puede saberlo (un jugador contra un creep), no se dice acá: sale en la cuenta del daño.
+    if(tokDef && tokDef.id && typeof trincheraDeToken === 'function' && (!hab || hab.dano) && !cfg.ataque.danoSuelto){
+      try{ const tr = trincheraDeToken(tokDef.id, miTokenId); if(tr && _num(tr.def) > 0) inicial.ataque.trinchera = {def: Math.min(30, Math.round(_num(tr.def))), n: Math.min(30, Math.max(1, Math.round(_num(tr.n))))}; }
+      catch(err){ console.error('No se pudo contar el Aguante de trinchera:', err); }
+    }
     // Anillos (2026-10-06): Pulso quieto / Foco (`quieto`, al PdG o al PdG.Esp de quien ataca) y Primera sangre (`primeraSangre`, al daño si pega).
     if(_num(cfg.quieto) > 0) inicial.ataque.quieto = Math.min(10, Math.round(_num(cfg.quieto)));
+    if(_num(cfg.quietoDano) > 0) inicial.ataque.quietoDano = Math.min(10, Math.round(_num(cfg.quietoDano)));   // 💍 los Buenos de Puntería Certera (daño) y Foco Arcano (Ef.Esp)
+    if(cfg.quietoNo) inicial.ataque.quietoNo = txtCorto(cfg.quietoNo, 200);   // 🎯 lo de «no te moviste» que NO suma y por qué (P271: «es la ronda 1 del combate…»)
     if(_num(cfg.primeraSangre) > 0 && !hab) inicial.ataque.primeraSangre = Math.min(10, Math.round(_num(cfg.primeraSangre)));
     // El bono del tiro (2026-10-09, arcos; docs/rework-armas-rango.md): lo calcula el mapa al elegir el objetivo — la distancia ideal del arco
     // (PdG, Crítico frecuente / potente, daño fijo, ignora Resistencia) y el tiro alto (PdG −2). `motivo` es lo que se lee («distancia ideal»).
@@ -754,11 +956,14 @@ const Duelo = (() => {
       inicial.ataque.perfora = Math.min(15, pc * rf);
       if(rf > 1) inicial.ataque.perforaCorte = pc;
     }
+    if(cfg.ataque.maestria && !hab) inicial.ataque.maestria = txtCorto(cfg.ataque.maestria, 160);   // ⚔ lo que le suman las maestrías a este ataque, en palabras (2026-11-20; los números ya van en las tiradas)
+    if(_num(cfg.espaldaPdg) > 0 && _num(cfg.ataque.espaldaMas) > 0 && !hab && !cfg.espalda) inicial.ataque.espaldaMas = Math.min(3, Math.round(_num(cfg.ataque.espaldaMas)));   // (ya viene adentro de espaldaPdg: es para decirlo)
     if(_num(cfg.ataque.alejarse) > 0 && !hab) inicial.ataque.alejarse = Math.min(4, Math.round(_num(cfg.ataque.alejarse)));   // 💨 Picar y alejarse (2026-10-21)
     if(cfg.ataque.atraviesaEscudos && !hab) inicial.ataque.atraviesaEscudos = true;
+    if(cfg.ataque.cambiaLugar && !hab) inicial.ataque.cambiaLugar = true;   // 🔄 Cambiar de lugar (2026-11-07): si pega, el mapa del GM los cambia de lugar (vtt-hexgrid/js/107)
     if(Array.isArray(cfg.ataque.rompeEscudo) && cfg.ataque.rompeEscudo.length && !hab)   // 🛡 Romper armadura del arma de rango: si lo paran con un escudo (el mapa, js/26)
       inicial.ataque.rompeEscudo = cfg.ataque.rompeEscudo.slice(0, 3).map(e => ({nombre: txtCorto(e.nombre || 'Rompe armadura', 40), caras: Math.max(1, Math.min(20, Math.round(_num(e.caras)) || 1)), exitos: Math.max(1, Math.min(20, Math.round(_num(e.exitos)) || 1)), stacks: Math.max(1, Math.min(5, Math.round(_num(e.stacks)) || 1))}));
-    if(cfg.ataque.puntaDiamante && !hab) inicial.ataque.puntaDiamante = true;   // contra Defensa 12 o más, Perfora +2 (el mapa, 2026-10-11)
+    if(cfg.ataque.puntaDiamante && !hab) inicial.ataque.puntaDiamante = true;   // contra Defensa 10 o más, Perfora +2 (el mapa, 2026-10-11)
     if(cfg.ataque.remachadora && !hab) inicial.ataque.remachadora = true;   // golpes seguidos al mismo blanco, Perfora +1 cada uno (el mapa del GM)   // si lo paran con escudo, el escudo se abolla (el mapa, js/26)
     const tiro = cfg.tiro && !hab ? limpiarTiroBono(cfg.tiro) : null;
     if(tiro) inicial.ataque.tiro = tiro;
@@ -785,10 +990,14 @@ const Duelo = (() => {
     // 😱 Miedo / Pánico (2026-10-18; −2 desde el 2026-11-01): quien ataca le tiene miedo al defensor: −N PdG (o PdG.Esp) y −N al daño (común o especial), con arma o con habilidad.
     if(_num(cfg.miedo) > 0) inicial.ataque.miedo = Math.min(3, Math.round(_num(cfg.miedo)));
     if(_num(cfg.miedo) > 0 && cfg.malviaje) inicial.ataque.malviaje = true;   // 🌺 el −N viene del Malviaje de floripondio: «malviajando» (2026-11-03)
+    if(_num(cfg.mosquitos) > 0 && (!hab || (hab.tira && ['pdg', 'pdgmg'].includes(hab.tira.stat)))) inicial.ataque.mosquitos = Math.min(3, Math.round(_num(cfg.mosquitos)));   // 🦟 ataca desde adentro de una Nube de mosquitos rival (2026-12-07): −N al PdG
     if(_num(cfg.presa) > 0) inicial.ataque.presa = Math.min(5, Math.round(_num(cfg.presa)));   // 🎯 el defensor es la Presa (2026-10-21): +2 al daño
     // 🚩 Bajo el estandarte (2026-10-24, el Estandarte de guerra del Support; lo calcula el mapa, vtt-hexgrid/js/73): +N al PdG (o PdG.Esp) y +N al daño.
     if(cfg.estandarte && (_num(cfg.estandarte.pdg) > 0 || _num(cfg.estandarte.dano) > 0)) inicial.ataque.estandarte = {pdg: Math.min(10, Math.max(0, Math.round(_num(cfg.estandarte.pdg)))), dano: Math.min(20, Math.max(0, Math.round(_num(cfg.estandarte.dano))))};
-    if(_num(cfg.espaldaPdg) > 0 && !hab && !cfg.espalda){ inicial.ataque.porLaEspalda = true; inicial.ataque.espaldaPdg = Math.min(5, Math.round(_num(cfg.espaldaPdg))); }
+    // 🦅 Ojo de carancho (2026-11-07): el defensor tiene algún estado malo y quien ataca tiene la pasiva: +N al PdG o al PdG.Esp (lo calcula el mapa; con el arma o con una habilidad que tire cualquiera de los dos; dueño, 2026-11-07: «armas y hechizos»).
+    if(_num(cfg.carancho) > 0 && (!hab || (hab.tira && ['pdg', 'pdgmg'].includes(hab.tira.stat)))) inicial.ataque.carancho = Math.min(3, Math.round(_num(cfg.carancho)));
+    if(inicial.pdg && _num(inicial.ataque.carancho) > 0){ const k = inicial.ataque.carancho, p0 = inicial.pdg; inicial.pdg = {...p0, total: p0.total + k, mod: p0.mod + k, formula: `${p0.formula} +${k} Ojo de carancho`.slice(0, 90)}; }   // la tirada compartida de un área, contra este objetivo
+    if(_num(cfg.espaldaPdg) > 0 && !hab && !cfg.espalda){ inicial.ataque.porLaEspalda = true; inicial.ataque.espaldaPdg = Math.min(5, Math.round(_num(cfg.espaldaPdg))); if(cfg.pasoLigero) inicial.ataque.pasoLigero = true; }   // 🥷 (2026-12-09) para decir cuánto es del Paso ligero
     // 🐈‍⬛ Sobre alguien de su mismo bando (personajes con personajes, creeps con creeps), sin tirada (Echar la mufa, 2026-11-05).
     if(hab && hab.aliadoDirecto && (inicial.atacante.tipo === 'creep') === (inicial.defensor.tipo === 'creep')) hab.sinOposicion = true;
     if(hab){
@@ -798,8 +1007,11 @@ const Duelo = (() => {
     }
     if(cfg.grupo) inicial.grupo = limpiarGrupo(cfg.grupo);   // hechizo de área (Paso 4/7): ata este sub-duelo a la cascada (docs/reglas-casteo.md §1.3)
     const ref = await col().add(inicial);
-    autoAbiertos.add(ref.id);
-    if(!enIframe()) abrir(ref.id);   // adentro de un iframe del mapa el cuadro no se abre: lo abre el mapa (y el de todos)
+    if(veoOculto({...inicial, id: ref.id})){   // 🙈 (P263) el de un escondido no se le abre a la pantalla del GM que lo crea si no lo ve
+      autoAbiertos.add(ref.id);
+      const pa = esDueloYeta(inicial) ? yetaPadreDe({...inicial, id: ref.id}) : null;   // 😈 una maldición va adentro del duelo en pausa (A3)
+      if(!enIframe()) abrir(pa ? pa.id : ref.id);   // adentro de un iframe del mapa el cuadro no se abre: lo abre el mapa (y el de todos)
+    }
     return ref.id;
   }
 
@@ -815,6 +1027,8 @@ const Duelo = (() => {
      los efectos; si no, «se resistió». Sin oposición (buffs, curas): el cuadro se abre directo en los efectos, con su botón «Aplicar». */
   const nombreAtq = d => d.hab ? d.hab.nombre : (d.ataque.tipo === 'habilidad-arma' && d.ataque.habNombre ? d.ataque.habNombre : (NOMBRE_ATAQUE[d.ataque.tipo] || 'Ataque'));
   // Ataque con un arma hecho con una habilidad (Golpe brutal, Carga, Takle…): lo que la habilidad le suma al ataque, en palabras.
+  // 🛡 Aguante de trinchera (2026-11-20): lo que suma quien defiende por los enemigos que tiene pegados, para la declaración (ataque o habilidad).
+  const trincheraDueloTxt = d => d.ataque && d.ataque.trinchera && _num(d.ataque.trinchera.def) > 0 ? _esc(`${typeof Combatiente !== 'undefined' && Combatiente.trincheraTxt ? Combatiente.trincheraTxt(d.ataque.trinchera) : '🛡 Aguante de trinchera +' + _fmt(d.ataque.trinchera.def)} — ${d.defensor.nombre} suma eso a su Defensa y a su Defensa especial`) : '';
   const modsTxt = d => {
     const m = (d.ataque && d.ataque.mods) || {}, t = [];
     if(_num(m.pdg)) t.push(`${_num(m.pdg) > 0 ? '+' : ''}${_fmt(m.pdg)} PdG`);
@@ -826,15 +1040,21 @@ const Duelo = (() => {
     if(_num(m.ignoraResistCrit)) t.push(`ignora ${_fmt(m.ignoraResistCrit)} de Res. a crítico`);
     if(d.ataque && d.ataque.sinParry) t.push('no se puede parrear');
     if(d.ataque && d.ataque.porLaEspalda){
-      const pe = [d.ataque.sorpresa ? 'desde el sigilo, la defensa vale 1' : '', _num(d.ataque.espaldaPdg) > 0 ? `+${_fmt(d.ataque.espaldaPdg)} PdG` : '', d.ataque.espalda ? espaldaTxt(d.ataque.espalda) : ''].filter(Boolean).join(', ');
+      const pe = [d.ataque.sorpresa ? 'desde el sigilo, la defensa vale 1' : '', _num(d.ataque.espaldaPdg) > 0 ? `+${_fmt(d.ataque.espaldaPdg)} PdG${[d.ataque.pasoLigero ? '1 por Paso ligero' : '', _num(d.ataque.espaldaMas) > 0 ? `${_fmt(d.ataque.espaldaMas)} por la Maestría en armas punzantes` : ''].filter(Boolean).map(x => ` (${x})`).join('')}` : '', d.ataque.espalda ? espaldaTxt(d.ataque.espalda) : ''].filter(Boolean).join(', ');
       t.push(`🗡 por la espalda${pe ? ': ' + pe : ''}`);
     }
+    if(d.ataque && _num(d.ataque.carancho) > 0) t.push(`🦅 +${_fmt(d.ataque.carancho)} Ojo de carancho (el rival tiene un estado malo)`);
     if(d.ataque && _num(d.ataque.presa) > 0) t.push(`🎯 contra la presa: +${_fmt(d.ataque.presa)} al daño`);
     if(d.ataque && d.ataque.desarme) t.push(`🤺 ${d.ataque.desarme.quien || ''} intenta desarmar (si gana el Bloqueo, el otro pierde lo que tiene en la mano)`);
+    if(d.ataque && _num(d.ataque.mosquitos) > 0) t.push(`🦟 adentro de la Nube de mosquitos: −${_fmt(d.ataque.mosquitos)} PdG`);
     if(d.ataque && _num(d.ataque.miedo) > 0) t.push(`${d.ataque.malviaje ? '🌺 malviajando' : '😱 con miedo'}: −${_fmt(d.ataque.miedo)} PdG y −${_fmt(d.ataque.miedo)} de daño`);
     if(d.ataque && d.ataque.estandarte) t.push(`🚩 bajo el estandarte: +${_fmt(_num(d.ataque.estandarte.pdg))} ${d.hab ? 'PdG.Esp' : 'PdG'} y +${_fmt(_num(d.ataque.estandarte.dano))} de daño`);
     if(d.ataque && _num(d.ataque.embestida) > 0) t.push(`🐂 embestida: +${_fmt(d.ataque.embestida)} PdG`);
-    if(d.ataque && _num(d.ataque.quieto) > 0) t.push(`💍 ${d.hab ? 'foco' : 'puntería certera'}: +${_fmt(d.ataque.quieto)} ${d.hab ? 'PdG.Esp' : 'PdG'}`);
+    if(trincheraDueloTxt(d)) t.push(trincheraDueloTxt(d));
+    if(d.ataque && d.ataque.maestria) t.push(_esc(String(d.ataque.maestria)));   // ⚔ las maestrías (2026-11-20)
+    if(d.ataque && d.ataque.enjambre && _num(d.ataque.enjambre.pdg) > 0) t.push(typeof Combatiente !== 'undefined' && Combatiente.enjambreTxt ? Combatiente.enjambreTxt(d.ataque.enjambre) : `🐝 Táctica de enjambre +${_fmt(d.ataque.enjambre.pdg)}`);
+    if(d.ataque && _num(d.ataque.quieto) > 0) t.push(`💍 ${d.hab ? 'foco' : 'puntería certera'}: +${_fmt(d.ataque.quieto)} ${d.hab ? 'PdG.Esp' : 'PdG'}${_num(d.ataque.quietoDano) > 0 ? ` y +${_fmt(d.ataque.quietoDano)} ${d.hab ? 'Ef.Esp' : 'de daño'}` : ''}`);
+    if(d.ataque && d.ataque.quietoNo) t.push(_esc(String(d.ataque.quietoNo)));   // 🎯 lo que no suma y por qué (lo arma el mapa, vtt-hexgrid/js/126)
     if(d.ataque && _num(d.ataque.primeraSangre) > 0) t.push(`💍 primera sangre: +${_fmt(d.ataque.primeraSangre)} de daño si pega`);
     if(d.ataque && d.ataque.tiro) t.push(`🏹 ${d.ataque.tiro.motivo}: ${tiroTxt(d.ataque.tiro)}`);
     if(d.ataque && _num(d.ataque.rafaga) > 1) t.push(`🗡 ${_fmt(d.ataque.rafaga)} cortes: los efectos del arma se tiran ${_fmt(d.ataque.rafaga)} veces`);
@@ -859,37 +1079,73 @@ const Duelo = (() => {
     // 🔓 Cómo se suelta (2026-10-20, la Red Nerubian: Fuerza contra el Ef.Esp de quien la tiró, al empezar cada turno).
     if(s.soltar && typeof Combatiente !== 'undefined' && Combatiente.soltarNorm(s.soltar)) o.soltar = Combatiente.soltarNorm(s.soltar);
     if(s.provocaDe){ o.provocaDe = txtCorto(s.provocaDe, 80); o.provocaDeNombre = txtCorto(s.provocaDeNombre, 40); }   // 😤 Provocado por quién (Tirar la bronca, 2026-10-26)
+    if(s.miedoDe){ o.miedoDe = txtCorto(s.miedoDe, 80); o.miedoDeNombre = txtCorto(s.miedoDeNombre, 40); }   // 😱 Miedo de quién (el aura espeluznante en el cuadro del duelo, 2026-11-10)
+    if(s.golpeDado && typeof Combatiente !== 'undefined' && Combatiente.armaDadoNorm && Combatiente.armaDadoNorm(s.golpeDado)) o.golpeDado = Combatiente.armaDadoNorm(s.golpeDado);   // 🎲 el dado del Arma elemental (2026-12-05)
+    if(_num(s.modsVal) > 0) o.modsVal = Math.min(20, Math.round(_num(s.modsVal)));   // ⬆ nivel 2 del Support (P470): el número de cada bono
+    if(typeof s.detalle === 'string' && /^⬆/.test(s.detalle)) o.detalle = txtCorto(s.detalle, 200);
+    if(s.item) o.item = txtCorto(s.item, 64);   // 🛡 la pieza puntual de una Armadura rota (el escudo que paró el disparo; tanda 3 de docs/auditoria-tiradas.md, 2026-11-10)
     return o;
+  }
+  // 💨 La tabla «según la tirada» de un efecto (los Pedos Tóxicos, 2026-11-09, vtt-hexgrid/js/112): desde N → un estado, o «cae» (la vida a 0).
+  const porTiradaDe = e => { const t = e && e.porTirada && typeof Combatiente !== 'undefined' && Combatiente.porTiradaNorm ? Combatiente.porTiradaNorm(e.porTirada) : []; return t.length ? t : null; };
+  // Lo que sale en el dado de un efecto con tabla: funciona si alcanza algún renglón, y el estado es el de ese renglón.
+  function porTiradaResolver(ef, r){
+    // 🎲 El dado del cuadro es el natural (ningún bono lo toca): el renglón «20 natural» de los Pedos (dueño, 2026-11-09) mira solo ese.
+    const fila = Combatiente.efectoPorTirada(ef.porTirada, r.dado, r.dado);
+    r.exito = !!fila;
+    if(fila){ ef.spec = fila.muere ? {nombre: 'Muerte', caer: true, muere: true} : fila.caer ? {nombre: 'Desmayo', caer: true} : {...fila.estado}; r.txt = String((fila.natural ? `${r.dado} natural: ` : '') + Combatiente.porTiradaFilaTxt(fila)).slice(0, 60); }
   }
   function limpiarEfectos(lista){
     return (Array.isArray(lista) ? lista : []).slice(0, 8).map(e => ({
       nombre: txtCorto(e.nombre, 40), caras: Math.max(1, Math.round(_num(e.caras)) || 1), exitos: Math.max(1, Math.round(_num(e.exitos)) || 1), dado: txtCorto(e.dado, 20),
       detalle: txtCorto(e.detalle, 200), stacks: Math.max(0, Math.round(_num(e.stacks))), spec: limpiarSpec(e.spec), cura: Math.max(0, Math.round(_num(e.cura))),
-      ...(e.no2 !== undefined ? {no2: Math.max(0, Math.round(_num(e.no2))), no2Dif: !!e.no2Dif, no2Sentado: !!e.no2Sentado} : {}),
-      ...(e.purga ? {purga: true} : {}),   // la purga (2026-10-07)
+      ...(e.no2 !== undefined ? {no2: Math.max(0, Math.round(_num(e.no2))), no2Dif: !!e.no2Dif, no2Sentado: !!e.no2Sentado, ...(Math.round(_num(e.no2DifCada)) > 1 ? {no2DifCada: Math.round(_num(e.no2DifCada))} : {})} : {}),
+      ...(e.purga ? {purga: true, ...(_num(e.purgaN) > 1 ? {purgaN: Math.min(5, Math.round(_num(e.purgaN)))} : {})} : {}),   // la purga (2026-10-07)
       ...(e.disipar ? {disipar: true} : {}),   // 🧿 Disipar (2026-10-25)
       ...(e.anula ? {anula: true} : {}),   // 🚫 Anulación (2026-11-01)
+      ...(e.controlMental ? {controlMental: true, ...(_num(e.controlNo2Mas) > 0 ? {controlNo2Mas: Math.min(9, Math.round(_num(e.controlNo2Mas)))} : {})} : {}),   // 🧠 Control Mental (P476): si entra, quien lo lanzó maneja al creep (vtt-hexgrid/js/164)
+      ...(e.firme ? {firme: true} : {}),   // 🦶 Inamovible (2026-11-12): si entra, no lo mueven (lo lee quien lo empuja; no pone ningún estado)
       ...(e.tolera && e.tolera.stat ? {tolera: {stat: txtCorto(e.tolera.stat, 20), contra: txtCorto(e.tolera.contra || 'dmgesp', 20), valor: Math.round(_num(e.tolera.valor))}} : {}),   // 🧪 lo tolera con un stat (la Espina tóxica, 2026-11-03)
       ...(_num(e.bajaCd) > 0 ? {bajaCd: Math.min(6, Math.round(_num(e.bajaCd)))} : {}),   // 🥁 Redoble de tambores (2026-10-25)
       ...(_num(e.spRecupera) > 0 ? {spRecupera: Math.min(20, Math.round(_num(e.spRecupera)))} : {}),   // 🔋 Pila pila (2026-11-01)
       ...(_num(e.vuela) > 0 ? {vuela: Math.min(6, Math.round(_num(e.vuela)))} : {}),   // el arma vuela N casillas (la Varita del desarme)
+      ...(e.tele ? {tele: true} : {}),   // 🔮 Telekinesis (P438): el arma queda flotando bajo el control de quien la lanzó (vtt-hexgrid/js/147)
       ...(_num(e.empuja) > 0 ? {empuja: Math.min(6, Math.round(_num(e.empuja)))} : {}),   // lo empuja N casillas (2026-10-08)
-      ...(_num(e.trae) > 0 ? {trae: Math.min(6, Math.round(_num(e.trae)))} : {}),   // 🪝 el gancho de Arrastrar: lo trae hasta pegado (2026-11-04)
+      ...(_num(e.veces) > 1 ? {veces: Math.min(5, Math.round(_num(e.veces)))} : {}),   // 🫳 el Bolsillo ajeno de nivel 2 (P466)
+      ...(_num(e.marcaNivel) > 1 ? {marcaNivel: Math.min(2, Math.round(_num(e.marcaNivel)))} : {}),   // 🎯 Marcar de nivel 2 (P469)
+      ...(_num(e.oroX) > 1 ? {oroX: Math.min(5, Math.round(_num(e.oroX)))} : {}),
+      ...(_num(e.trae) > 0 ? {trae: Math.min(6, Math.round(_num(e.trae)))} : {}), ...(_num(e.deseq) > 0 ? {deseq: Math.min(6, Math.round(_num(e.deseq)))} : {}),   // 🪝 el gancho de Arrastrar: lo trae hasta pegado (2026-11-04)
       ...(e.clava ? {clava: {turnos: Math.min(6, Math.max(1, Math.round(_num(e.clava.turnos)) || 3))}} : {}),   // 📌 Clavar a la pared (2026-10-26)
       ...(typeof e.requiereDano === 'boolean' ? {requiereDano: e.requiereDano} : {}),   // 🛡 solo si el golpe hizo daño (el Golpe de escudo, 2026-10-27)
+      ...(porTiradaDe(e) ? {porTirada: porTiradaDe(e)} : {}),   // 💨 el 1d20 de los Pedos Tóxicos (2026-11-09): lo que deja según lo que salga
     })).filter(e => e.nombre);
   }
   // Grupo de un hechizo de área (Paso 4/7 del casteo): ata este sub-duelo a la cascada de `campanas/<id>/areas/<grupoId>`
   // — solo lo que hace falta para dibujar/anunciar acá (el resto vive en el doc de `areas`). `indice`/`total` son 1-based.
   function limpiarGrupo(g){
     if(!g || !g.id) return null;
-    return {id: txtCorto(g.id, 40), indice: Math.max(1, Math.round(_num(g.indice)) || 1), total: Math.max(1, Math.round(_num(g.total)) || 1)};
+    return {id: txtCorto(g.id, 40), indice: Math.max(1, Math.round(_num(g.indice)) || 1), total: Math.max(1, Math.round(_num(g.total)) || 1), ...(g.oculto ? {oculto: true} : {}),
+      ...(g.oculto && g.atq ? {atq: true} : {})};   // 🥷 (2026-11-29, P394) el golpe del Barrido / Remolino a un escondido: lo de quien ataca lo tira solo su pantalla (atqOcultoRevisar)
   }
   // Una tirada ya resuelta ({total, formula, rolls, mod}) que llega de afuera (ej. la PdG compartida de un hechizo de
   // área): mismo saneo que guardarTiro le hace a una tirada recién tirada, para no confiar ciego en lo que llega.
   function limpiarTiro(r){
     if(!r) return null;
     return {total: Math.round(_num(r.total)), formula: txtCorto(r.formula, 60), rolls: (Array.isArray(r.rolls) ? r.rolls : []).slice(0, 20).map(_num), mod: _num(r.mod)};
+  }
+  // 🦅 La tirada compartida de un área (o de un tiro que atraviesa) llega con el Ojo de carancho del primer objetivo: se le saca, y cada uno suma el suyo.
+  function sinCarancho(p){
+    const mm = p && / \+(\d+) Ojo de carancho/.exec(String(p.formula || ''));
+    if(!mm) return p;
+    const k = Number(mm[1]) || 0;
+    return {...p, total: p.total - k, mod: _num(p.mod) - k, formula: String(p.formula).replace(mm[0], '')};
+  }
+  // ☄ Un daño ya tirado (una sola vez para todos los de un área: el Meteoro, dueño 2026-11-18: «la tirada de daño debería ser una sola, y después se
+  // calcula cuánto daño le pasó a cada afectado de acuerdo a sus resistencias»): {crudo, formula, rolls, extra?: {total, formula, rolls}}.
+  function limpiarYaTirado(y){
+    const n = v => Math.max(0, Math.min(999, Math.round(_num(v)))), rs = a => (Array.isArray(a) ? a : []).slice(0, 20).map(_num);
+    const ex = y.extra && typeof y.extra === 'object' ? {total: n(y.extra.total), formula: txtCorto(y.extra.formula || '', 40), rolls: rs(y.extra.rolls)} : null;
+    return {crudo: n(y.crudo), formula: txtCorto(y.formula || '', 60), rolls: rs(y.rolls), ...(ex ? {extra: ex} : {})};
   }
   function limpiarHab(h){
     if(!h || !h.nombre) return null;
@@ -904,20 +1160,27 @@ const Duelo = (() => {
       ...(_num(h.dano.mult) > 1 ? {mult: Math.min(4, _num(h.dano.mult))} : {}), ...(h.dano.carga ? {carga: txtCorto(h.dano.carga, 20)} : {}),   // ✨ Carga Elemental (2026-10-13)
       ...(h.dano.porDano && typeof Combatiente !== 'undefined' && Combatiente.porDanoNorm(h.dano.porDano) ? {porDano: Combatiente.porDanoNorm(h.dano.porDano)} : {}),
       ...(_num(h.dano.identidadTurnos) > 0 ? {identidadTurnos: Math.min(9, Math.round(_num(h.dano.identidadTurnos)))} : {}),   // 🌑 la Carga siniestra (2026-10-31)
+      ...(_num(h.dano.suela) > 0 ? {suela: Math.min(20, Math.round(_num(h.dano.suela)))} : {}),   // 👢 Suela gruesa: el daño de una zona del piso (2026-11-19, vtt-hexgrid/js/08)
       ...(h.dano.sinIdentidad ? {sinIdentidad: true} : {}),   // 🪱 la Sanguijuela: siniestro, pero sin Herida sombría (dueño, 2026-11-03)
       ...(_num(h.dano.luzSanadora) > 0 ? {luzSanadora: Math.min(100, Math.round(_num(h.dano.luzSanadora)))} : {}),   // ☀ Luz sanadora (2026-10-31)
       ...(h.dano.extra && String(h.dano.extra.formula || '').trim() ? {extra: {formula: txtCorto(h.dano.extra.formula, 20), tipo: txtCorto(h.dano.extra.tipo || 'fuego', 20)}} : {}),   // ☄ un segundo daño de otro tipo (el Meteoro, 2026-10-24: 4d6 físico + 2d6 de fuego)
       ...(_num(h.dano.perfora) > 0 ? {perfora: Math.min(5, Math.round(_num(h.dano.perfora)))} : {}),   // 🗡 la Perfora del arma (2026-10-27)
+      ...(h.dano.yaTirado && typeof h.dano.yaTirado === 'object' ? {yaTirado: limpiarYaTirado(h.dano.yaTirado)} : {}),   // ☄ el daño ya tirado UNA vez para todos (el Meteoro, 2026-11-18)
       ...(h.dano.diferencia ? {diferencia: true} : {}), ...(h.dano.drena ? {drena: true, drenaTope: Math.max(0, Math.round(_num(h.dano.drenaTope))), ...(_num(h.dano.drenaPct) > 0 && _num(h.dano.drenaPct) < 100 ? {drenaPct: Math.round(_num(h.dano.drenaPct))} : {})} : {})} : null;
     const efectos = limpiarEfectos(h.efectos);
     const objetivo = ['enemigo', 'aliado', 'cualquiera', 'uno mismo', 'area', 'onda', 'cono', 'linea'].includes(h.objetivo) ? h.objetivo : 'enemigo';   // cualquiera: aliado o enemigo (2026-10-15)
     return {nombre: txtCorto(h.nombre, 60), objetivo, tira: t, contra, dano, efectos, sinOposicion: !(t && contra.length),
+      // 🔮 Con Bloqueo (2026-12-01, Telekinesis: el arma flotando ataca): si el objetivo para con Parry, sigue el Bloqueo como en un ataque; lo que
+      // tira quien la usa contra el Bloqueo es esta fórmula (el Ef.Esp del mago, en lugar de la Fuerza).
+      ...(h.conBloqueo && String(h.conBloqueo.formula || '').trim() ? {conBloqueo: {formula: txtCorto(h.conBloqueo.formula, 40), etq: txtCorto(h.conBloqueo.etq || 'Ef.Esp', 20)}} : {}),
       ...(h.danoSiempre && dano && t && contra.length ? {danoSiempre: true} : {}),   // ⚡ el daño entra siempre; la tirada es solo para los estados (Zap)
       ...((objetivo === 'onda' || objetivo === 'cono') && h.dodge ? {dodge: true} : {}),
       ...((objetivo === 'onda' || objetivo === 'cono') && h.dodgeConEva ? {dodgeConEva: true} : {}),   // 🦶 el dodge roll solo si se defendió con la Evasión (el Pisotón)
-      ...(objetivo === 'onda' && h.conVista ? {conVista: true} : {}),   // la luz: solo a los que ve (los sólidos la tapan)
-      ...(objetivo === 'aliado' && h.conmigo ? {conmigo: true} : {}),   // un aliado o uno mismo (Heal, 2026-10-11)
+      ...(objetivo === 'onda' && h.conVista ? {conVista: true} : {}),
+      ...(objetivo === 'onda' && h.giro ? {giro: true} : {}),   // 🌀 el Barrido: un giro con el arma, sí devuelve Espinas (dueño, 2026-11-08)   // la luz: solo a los que ve (los sólidos la tapan)
+      ...((objetivo === 'aliado' || objetivo === 'cualquiera') && h.conmigo ? {conmigo: true} : {}),   // un aliado o uno mismo (Heal, 2026-10-11; «cualquiera»: el Escudo elemental, 2026-11-09)
       ...(objetivo === 'cualquiera' && h.aliadoDirecto ? {aliadoDirecto: true} : {}),   // 🐈‍⬛ a un aliado le entra directo; un rival se resiste (Echar la mufa, 2026-11-05)
+      ...(h.intercambia && ['enemigo', 'aliado', 'cualquiera'].includes(objetivo) ? {intercambia: true} : {}),   // 🔀 Intercambio arcano (2026-11-18): si entra, el mapa del GM los cambia de lugar
       ...(h.zonaQueda ? {zonaQueda: {turnos: Math.min(6, Math.max(1, Math.round(_num(h.zonaQueda.turnos)) || 1)), nombre: txtCorto(h.zonaQueda.nombre || '', 40),
         ...(h.zonaQueda.dano ? {dano: txtCorto(h.zonaQueda.dano, 12)} : {}), ...(h.zonaQueda.tipoDano ? {tipoDano: txtCorto(h.zonaQueda.tipoDano, 20)} : {}),
         ...(h.zonaQueda.estado ? {estado: {nombre: txtCorto(h.zonaQueda.estado.nombre || '', 40), ...(h.zonaQueda.estado.turnos ? {turnos: _num(h.zonaQueda.estado.turnos)} : {})}} : {}),
@@ -926,20 +1189,30 @@ const Duelo = (() => {
         ...(h.zonaQueda.color ? {color: txtCorto(h.zonaQueda.color, 7)} : {}),
         // Cuándo afecta y a quién (2026-10-15, editor de la Ejecución): por defecto, en cada turno a quien sigue adentro, no a cada paso, a todos.
         ...(h.zonaQueda.enMantenimiento === false ? {enMantenimiento: false} : {}), ...(h.zonaQueda.cadaPaso ? {cadaPaso: true} : {}),
-        ...(h.zonaQueda.soloRivales ? {soloRivales: true} : {})}} : {}),   // lo que deja en el suelo (bola de fuego, ventisca)
+        ...(h.zonaQueda.soloRivales ? {soloRivales: true} : {}),
+        ...(h.zonaQueda.directo ? {directo: true} : {})}} : {}),   // lo que deja en el suelo (bola de fuego, ventisca); directo: sin la Defensa especial (la molotov, 2026-12-04)
       ...(h.menosDistancia ? {menosDistancia: true} : {}),   // −1 por casillero después del primero (pelea cercana)
       // Tormenta arcana (2026-10-13): sin tirada, cada sub-duelo arranca en el dodge roll; `cuenta` = cuántos proyectiles le tocaron a cada token.
-      ...(h.soloDodge ? {soloDodge: true} : {}), ...(h.sinDodge ? {sinDodge: true} : {}), ...(h.empatePierde ? {empatePierde: true} : {}),   // 🪝 empate: gana el objetivo (el gancho de Arrastrar, 2026-11-04)   // (un área sin dodge roll: la Luz cegadora)
+      ...(h.soloDodge ? {soloDodge: true} : {}), ...(h.sinDodge ? {sinDodge: true} : {}), ...(h.empatePierde ? {empatePierde: true} : {}), ...(h.empateGana ? {empateGana: true} : {}),   // empate: gana quien la usa (Tolerar un efecto: hay que superarlo, 2026-11-10)   // 🪝 empate: gana el objetivo (el gancho de Arrastrar, 2026-11-04)   // (un área sin dodge roll: la Luz cegadora)
+      ...(h.tiraCadaUno ? {tiraCadaUno: true} : {}), ...(h.zonaId ? {zonaId: txtCorto(h.zonaId, 40)} : {}),   // 💨 una zona con duelo por token (js/112): quien la creó tira de nuevo contra cada uno
+      ...(h.zonaId && Number.isFinite(Number(h.mant)) && Number(h.mant) > 0 ? {mant: Math.round(Number(h.mant))} : {}),   // 💨 (P295, 2026-11-25) la tanda del Mantenimiento N (los Pedos): una tirada nueva de quien la creó, para todos
+      ...(h.dadosEstilo && /^[a-z_]{1,20}$/.test(String(h.dadosEstilo)) ? {dadosEstilo: String(h.dadosEstilo)} : {}),   // 🔥 los dados 3D de esta tirada con un estilo fijo (el fuego del Meteoro: 'fire', 2026-11-18)
       ...(h.meteoro ? {meteoro: true} : {}),   // ☄ el Meteoro (2026-10-24): cae del cielo, solo se esquiva con el dodge roll
+      ...(h.meteoro && h.rayo ? {rayo: true} : {}),   // ⚡ Llamar al rayo (2026-12-15): el Meteoro, pero un rayo
+      // 🌩 La ronda de a uno (2026-11-13, dueño; vtt-hexgrid/js/118): `soloTirada` = una tirada de quien la usa que no es daño (los proyectiles de la
+      // Tormenta: «🎲 Tirar los proyectiles · 1d20»; queda en `dano.crudo` y el duelo termina ahí, sin aplicar nada); `esquiva` = el «¿Esquiva?» de un
+      // objetivo (directo a la fase dodge, con Sí / No; sin daño: el daño viene después, de a uno).
+      ...(h.soloTirada ? {soloTirada: {etq: txtCorto((h.soloTirada && h.soloTirada.etq) || 'Tirada', 30)}} : {}), ...(h.esquiva ? {esquiva: true} : {}),
       ...(h.tormenta ? {tormenta: {proyectiles: txtCorto(h.tormenta.proyectiles || '1d20', 12), cada: txtCorto(h.tormenta.cada || '1d4', 12),
         ...(h.tormenta.cuenta && typeof h.tormenta.cuenta === 'object' ? {cuenta: Object.fromEntries(Object.entries(h.tormenta.cuenta).slice(0, 40).map(([k, v]) => [txtCorto(k, 40), Math.max(0, Math.min(40, Math.round(_num(v))))]))} : {}),
         ...(_num(h.tormenta.total) > 0 ? {total: Math.round(_num(h.tormenta.total))} : {})}} : {}),
       ...(h.reparte ? {reparte: {cada: txtCorto(h.reparte.cada || '1d4', 12), total: Math.min(6, Math.max(2, Math.round(_num(h.reparte.total)) || 2))}} : {}),   // misiles de a uno (Varita de misiles)
-      ...(h.menosPorOrden ? {menosPorOrden: true} : {}), ...(h.despeja ? {despeja: true} : {}), ...(h.anula ? {anula: true} : {}), ...(h.anulaDirigida ? {anulaDirigida: true} : {}), ...(Number.isFinite(Number(h.anulaValor)) && h.anulaValor !== undefined ? {anulaValor: _num(h.anulaValor)} : {}),   // el láser largo · el vendaval · 🚫 la Anulación
+      ...(h.menosPorOrden ? {menosPorOrden: true} : {}), ...(h.despeja ? {despeja: true} : {}), ...(h.anula ? {anula: true} : {}), ...(h.anulaDirigida ? {anulaDirigida: true} : {}), ...(h.anulaTodas ? {anulaTodas: true} : {}), ...(Number.isFinite(Number(h.anulaValor)) && h.anulaValor !== undefined ? {anulaValor: _num(h.anulaValor)} : {}),   // el láser largo · el vendaval · 🚫 la Anulación
       ...(h.destello ? {destello: {nombre: txtCorto(h.destello.nombre || 'Marcado', 30), turnos: Math.min(9, Math.max(1, Math.round(_num(h.destello.turnos)) || 2))}} : {}),   // ☀ el destello (Luz para los suyos, 2026-10-26)
       ...(h.riesgo ? {riesgo: {si: Math.min(20, Math.max(1, Math.round(_num(h.riesgo.si)) || 1)), dano: txtCorto(h.riesgo.dano || '2d4', 12), ...(h.riesgo.porCada ? {porCada: true} : {})}} : {}),   // la inestable
       ...(h.atrae ? {atrae: {casillas: Math.min(6, Math.max(1, Math.round(_num(h.atrae.casillas)) || 2)), contra: txtCorto(h.atrae.contra || 'fue', 12), tiraValor: _num(h.atrae.tiraValor)}} : {}),   // el gancho
       ...(_num(h.critTipo) ? {critTipo: Math.min(12, Math.max(1, Math.round(_num(h.critTipo))))} : {}),   // lo físico invocado critica como su Tipo
+      ...(/^[a-z]{1,12}$/.test(String(h.anim || '')) ? {anim: String(h.anim)} : {}),   // 🌱 su dibujo en el mapa (la Raíz Tentacular, vtt js/153)
       ...(objetivo === 'linea' ? {largo: Math.min(12, Math.max(1, Math.round(_num(h.largo)) || 4))} : {}),
       ...(h.cadena ? {cadena: {saltos: Math.min(6, Math.max(1, Math.round(_num(h.cadena.saltos)) || 2)), rango: Math.min(6, Math.max(1, Math.round(_num(h.cadena.rango)) || 3)), ...(h.cadena.efectos ? {efectos: true} : {}), ...(Array.isArray(h.cadena.paralisis) ? {paralisis: h.cadena.paralisis.slice(0, 6).map(x => Math.max(0, Math.min(100, Math.round(_num(x)) || 0)))} : {})}} : {}),   // rayo en cadena (2026-10-05); `paralisis`: el % de cada salto (Zap, 2026-10-25)
       ...(h.detalle ? {detalle: txtCorto(h.detalle, 600)} : {}),   // el texto de la habilidad (el recuadro de la izquierda, 2026-10-15)
@@ -988,9 +1261,22 @@ const Duelo = (() => {
       entrarDano(m);
       return;
     }
+    // ☄ El daño ya tirado una vez para todos (el Meteoro): queda listo para aplicar, con lo de cada uno (Defensa, resistencias) al aplicarlo.
+    if(m.hab && m.hab.dano && m.hab.dano.yaTirado){
+      const y = m.hab.dano.yaTirado;
+      m.dano = {crudo: Math.max(0, Math.round(_num(y.crudo))), formula: String(y.formula || '').slice(0, 60), rolls: (y.rolls || []).map(_num), mod: 0, reclamado: LIBRE, aplicado: false, compartido: true};
+      if(y.extra && m.hab.dano.extra) m.dano.magico = {tipo: String(m.hab.dano.extra.tipo || 'fuego').slice(0, 20), total: Math.max(0, Math.round(_num(y.extra.total))), formula: String(y.extra.formula || '').slice(0, 60), rolls: (y.extra.rolls || []).map(_num)};
+      sumarModsDelObjetivo(m);   // 💥 la tirada es la misma para todos; lo de cada objetivo (la Presa, el miedo…) se suma acá
+      if(m.contacto && m.contacto.resistioEstado) m.efectos = aguaParalisis(m, normalizarEfectos(m.hab.efectos)).map(ef => ({...ef, omitido: true, motivo: `lo resistió (${etqContra(m)})`}));
+      else
+      m.efectos = aguaParalisis(m, normalizarEfectos(m.hab.efectos));
+      entrarDano(m);
+      return;
+    }
     if(m.hab && m.hab.dano){ entrarDano(m); return; }
-    const efs = normalizarEfectos(m.hab ? m.hab.efectos : []);
-    if(efs.length){ m.efectos = efs; m.fase = 'efectos'; m.estado = 'esperando'; }
+    const efs = objetoSinEstados(m, normalizarEfectos(m.hab ? m.hab.efectos : []));
+    if(efs.length && !efs.every(efectoResuelto)){ m.efectos = efs; m.fase = 'efectos'; m.estado = 'esperando'; }
+    else if(efs.length){ m.efectos = efs; m.fase = 'fin'; m.estado = 'resuelto'; }
     else{ m.fase = 'fin'; m.estado = 'resuelto'; }
   }
 
@@ -1022,10 +1308,11 @@ const Duelo = (() => {
       // ⚡ El daño entra siempre (`danoSiempre`, Zap, 2026-10-25, dueño: «no se esquiva: el daño pasa y se tira resistencia especial para intentar
       // resistir el estado»): si gana el objetivo, el daño sigue igual y solo se salva de los estados (quedan omitidos al tirar el daño).
       else if(m.hab.danoSiempre && m.hab.dano){ m.resultado = 'pego'; m.contacto.resistioEstado = true; entrarHab(m); }
+      else if(m.hab.conBloqueo && m.defensa && m.defensa.modo === 'parry'){ m.fase = 'bloqueo'; m.estado = 'esperando'; }   // 🔮 el Parry paró: sigue el Bloqueo
       else if(m.grupo && m.hab.objetivo !== 'enemigo' && !m.hab.sinDodge && ((m.hab.objetivo !== 'onda' && m.hab.objetivo !== 'cono') || m.hab.dodge || tronco || (m.hab.dodgeConEva && m.defensa && m.defensa.modo === 'eva'))){   // (dos misiles repartidos: sin dodge)   // (una onda solo si deja dodge: `hab.dodge`, Daño en área)   // hechizo de área (Paso 4 del casteo): ganar la Evasión no termina el duelo, gana el DERECHO a un dodge roll (la onda alrededor de quien la usa no da dodge: no hay a dónde salir)
         m.fase = 'dodge'; m.estado = 'esperando';
       }
-      else{ m.resultado = 'fallo'; m.fase = 'fin'; m.estado = 'resuelto'; if(tronco) m.contacto.dodgeLibre = true; }
+      else{ m.resultado = 'fallo'; m.fase = 'fin'; m.estado = 'resuelto'; if(tronco){ m.contacto.dodgeLibre = true; if(_num(m.eva.dodgeN) > 0) m.contacto.dodgeN = _num(m.eva.dodgeN); } }
       return;
     }
     if(par === 'contacto'){
@@ -1035,22 +1322,29 @@ const Duelo = (() => {
       // Con un arco, antes del contraataque, el dodge roll: alejarse 1 casillero pagando sus No2 (`dodgeArco`; con ballesta no hace falta).
       if(m.defensa && m.defensa.modo === 'parrydist' && r.gana === 'defensor'){ m.resultado = 'bloqueado'; m.fase = 'fin'; m.estado = 'resuelto'; if(m.defensa.arco){ m.contacto.dodgeLibre = true; m.contacto.dodgeArco = true; } }
       else if(m.defensa && m.defensa.modo === 'parry' && r.gana === 'defensor' && typeof Combatiente !== 'undefined' && Combatiente.contraDisparo(m)){ m.resultado = 'bloqueado'; m.fase = 'fin'; m.estado = 'resuelto'; }
-      else if(m.defensa && m.defensa.modo === 'parry' && r.gana === 'defensor'){ m.fase = 'bloqueo'; }   // el Parry paró el PdG: sigue el Bloqueo
+      else if(m.defensa && m.defensa.modo === 'parry' && r.gana === 'defensor'){
+        m.fase = 'bloqueo';   // el Parry paró el PdG: sigue el Bloqueo
+        // ⚔ Contraataque ANTES del Bloqueo (dueño, 2026-11-11): con la habilidad, al ganar el Parry se pregunta primero «¿contraatacás?». Sí → no se
+        // tira el Bloqueo y el golpe queda parado del todo (sin daño), y se abre el contraataque; No → el Bloqueo de siempre. Si no lo alcanza, no se pregunta.
+        if(m.defensa.contraEsquiva && m.defensa.contraAlcanza !== false) m.defensa = {...m.defensa, contraPre: 'pregunta'};
+      }
       else if(r.gana === 'atacante'){ m.resultado = 'pego'; entrarCritico(m); }   // el golpe pega: ¿es crítico?
-      else{ m.resultado = 'fallo'; m.fase = 'fin'; m.estado = 'resuelto'; if(tronco) m.contacto.dodgeLibre = true; }
+      else{ m.resultado = 'fallo'; m.fase = 'fin'; m.estado = 'resuelto'; if(tronco){ m.contacto.dodgeLibre = true; if(_num(m.eva.dodgeN) > 0) m.contacto.dodgeN = _num(m.eva.dodgeN); } }
     }else{
       m.bloq = info;
       // 🤺 Desarmar (2026-10-21): si gana quien lo activó, el otro pierde lo que tenía en la mano (lo hace el mapa del GM, gancho `desarmado`) y
       // eso reemplaza el resultado de siempre (sin la mitad del daño ni el contraataque).
       if(m.ataque && m.ataque.desarme && r.gana === m.ataque.desarme.lado){ m.resultado = 'desarmado'; m.fase = 'fin'; m.estado = 'resuelto'; return; }
       m.resultado = r.gana === 'defensor' ? 'bloqueado' : 'mitad';
-      if(m.resultado === 'mitad') entrarDano(m);
+      if(m.resultado === 'mitad'){ if(m.hab) entrarHab(m); else entrarDano(m); }   // (🔮 una habilidad con Bloqueo: su daño y sus efectos)
       else{ m.fase = 'fin'; m.estado = 'resuelto'; }
     }
   }
 
   // El golpe pegó (por Evasión o por un Parry perdido): se evalúa el crítico con la misma regla, contra la tirada de defensa que se usó.
   function entrarCritico(m){
+    // 🛡 El Golpe de escudo nunca es crítico (dueño, 2026-11-10: «digamos que no puede ser golpe crítico»): pasa directo al daño.
+    if(m.ataque && m.ataque.escudoGolpe){ m.crit = null; entrarDano(m); return; }
     const dd = m.critDatos || {};
     // "Ignora Resistencia a crítico" (2026-09-27, pedido del dueño): una habilidad tipo "ataque con mi arma, con
     // arreglos" (Golpe brutal y similares, duelo.arma.ignoraResistCrit) le resta puntos a la Resistencia del
@@ -1071,13 +1365,15 @@ const Duelo = (() => {
     }
     // 🛡 Blindado (dueño, 2026-10-20: «la anulación del crítico debería estar automatizada»): un golpe que iba a ser crítico entra como uno normal.
     if(e && e.critico && dd.blindado) e = {...e, critico: false, blindado: true};
+    // 📦 Contra un objeto no hay crítico (P306 b, dueño 2026-11-23): el golpe entra con su daño normal (y entero: el objeto no tiene Defensa).
+    if(e && e.critico && m.defensor && m.defensor.objeto) e = {...e, critico: false, objeto: true};
     if(e && e.critico){
       const d20extra = Math.max(0, Math.round(_num(dd.d20)));   // el arma tira N d20 más en el crítico (2026-10-03)
       m.crit = {rango: e.rango, diferencia: e.diferencia, nivel: e.nivel, dados: e.dados + d20extra, critico: true, frecuente, potente, resistencia, d20: null, mejor: 0, mult: 1, ...(d20extra ? {d20extra} : {})};
       m.fase = 'critico';
       m.estado = 'esperando';
     }else{
-      m.crit = e ? {rango: e.rango, diferencia: e.diferencia, nivel: e.nivel, dados: e.dados, critico: false, frecuente, potente, resistencia, d20: null, mejor: 0, mult: 1, ...(e.blindado ? {blindado: true} : {})} : null;
+      m.crit = e ? {rango: e.rango, diferencia: e.diferencia, nivel: e.nivel, dados: e.dados, critico: false, frecuente, potente, resistencia, d20: null, mejor: 0, mult: 1, ...(e.blindado ? {blindado: true} : {}), ...(e.objeto ? {objeto: true} : {})} : null;
       // 🎯 Headshot (Shooter, 2026-10-12): «falla si no es crítico» — pegó, pero sin crítico no hace nada.
       if(m.ataque && m.ataque.soloCritico){ m.crit = {...(m.crit || {}), critico: false, soloCritico: true}; m.resultado = 'fallo'; m.fase = 'fin'; m.estado = 'resuelto'; return; }
       entrarDano(m);
@@ -1094,7 +1390,7 @@ const Duelo = (() => {
       const doc = await tx.get(ref);
       if(!doc.exists) return;
       const m = {...doc.data()};
-      if(m.estado !== 'esperando' || m.fase !== 'critico' || !m.crit || m.crit.d20) return;
+      if(m.estado !== 'esperando' || m.fase !== 'critico' || !m.crit || m.crit.d20 || yetaFrena(m, 'critico')) return;   // 😈 en pausa por Enyetar
       const man = Array.isArray(aMano) ? aMano.map(x => Math.max(1, Math.min(20, Math.round(_num(x))))).filter(x => x >= 1).slice(0, 10) : [];
       const n = man.length || Math.max(1, _num(m.crit.dados));
       const rolls = man.length ? man : Array.from({length: n}, () => 1 + Math.floor(Math.random() * 20));
@@ -1110,8 +1406,8 @@ const Duelo = (() => {
         ? `🌟 ¡SUPERCRÍTICO! ${m.atacante.nombre} contra ${m.defensor.nombre}: ${res.veintes} veintes naturales, ×${mult}, ignora la Defensa`
         : `💥 ¡CRÍTICO! ${m.atacante.nombre} contra ${m.defensor.nombre}: ×${mult} (${NOMBRE_MULT[mult]}), ignora la Defensa`;
     });
-    if(publicar && typeof mesaPublicar === 'function'){ try{ mesaPublicar(publicar.origen, publicar.r); }catch(err){} }
-    anunciarMesa(anuncio);
+    if(publicar && typeof mesaPublicar === 'function'){ try{ mesaPublicar(publicar.origen, conOculta(id, publicar.r)); }catch(err){} }
+    anunciarMesa(anuncio, id);
   }
 
   // Si ya están las dos tiradas del par de la fase, lo resuelve (o abre el desempate).
@@ -1123,6 +1419,7 @@ const Duelo = (() => {
     let r = resolverPar(a, b);
     // 🪝 Una habilidad con `empatePierde` (el gancho de Arrastrar, dueño 2026-11-04: «empate: no engancha»): en el contacto, empate = gana el objetivo.
     if(par === 'contacto' && m.hab && m.hab.empatePierde && a.total === b.total) r = {gana: 'defensor', dif: 0, desempate: 'empatePierde'};
+    else if(par === 'contacto' && m.hab && m.hab.empateGana && a.total === b.total) r = {gana: 'atacante', dif: 0, desempate: 'empatePierde'};   // (mismo texto: «el empate lo gana…»)
     if(r.empate){ m.estado = 'empate'; m.empate = {par}; return null; }
     cerrarPar(m, par, r);
     return r.desempate === 'mas1' || r.desempate === 'empatePierde' ? textoDesempate(m, par, r) : null;
@@ -1146,12 +1443,13 @@ const Duelo = (() => {
     return `⚖ Empate (${ta.total} a ${tb.total}) entre ${na} y ${nb}, las dos con «+» fijo o ninguna: ${quien} eligió ${mo.eleccion}, salió ${mo.resultado} (${mo.resultado % 2 === 0 ? 'par' : 'impar'}) → gana ${ganador}`;
   }
 
-  async function anunciarMesa(texto){
+  async function anunciarMesa(texto, id){
     if(!texto) return;
+    const oc = id ? ocultaMesa(id, 'recordatorio') : null;
     try{
       await fbDb.collection(fbRutaCampana('tiradas')).add({
         uid: yo(), jugador: fbMiembro.nombre, quien: '', origen: texto.slice(0, 200), formula: '', rolls: [], mod: 0, total: 0,
-        desde: 'recordatorio', cuando: firebase.firestore.FieldValue.serverTimestamp(),
+        desde: oc ? oc.desde : 'recordatorio', ...(oc ? {ficha: oc.ficha} : {}), cuando: firebase.firestore.FieldValue.serverTimestamp(),
       });
     }catch(err){ console.error('Duelo: no se pudo anunciar en la Mesa', err); }
   }
@@ -1161,7 +1459,7 @@ const Duelo = (() => {
   // Anota la tirada de `campo` ('pdg'|'eva'|'fuerza'|'bloqueo'); si ya está el otro del par, lo resuelve en la misma transacción.
   async function guardarTiro(id, campo, r, defensa, extra){
     const tiro = {total: campo === 'eva' ? Math.max(1, Math.round(_num(r.total))) : Math.round(_num(r.total)), formula: String(r.formula || '').slice(0, 60), rolls: (r.rolls || []).slice(0, 20).map(_num), mod: _num(r.mod),
-      ...(r.nota ? {nota: String(r.nota).slice(0, 60)} : {}), ...(r.dodge ? {dodge: true} : {})};   // (dodge: un Flash con dodge roll, Tronco de huída) · lo que se sumó a la tirada (2026-10-04: «+2 contra oportunidad»): se ve en el cuadro y en la Mesa
+      ...(r.nota ? {nota: String(r.nota).slice(0, 60)} : {}), ...(r.dodge ? {dodge: true, ...(_num(r.dodgeN) > 0 ? {dodgeN: Math.round(_num(r.dodgeN))} : {})} : {}), ...(r.paso ? {paso: true} : {}), ...(r.base && tieneDados(r.base) ? {base: String(r.base).slice(0, 40)} : {})};   // (dodge: un Flash con dodge roll, Tronco de huída) · lo que se sumó a la tirada (2026-10-04: «+2 contra oportunidad»): se ve en el cuadro y en la Mesa
     const fase = (campo === 'pdg' || campo === 'eva') ? 'contacto' : 'bloqueo';
     const ref = col().doc(id);
     let anuncio = '', par = null;
@@ -1171,17 +1469,27 @@ const Duelo = (() => {
       if(!doc.exists) return;
       const m = {...doc.data()};
       if(m.estado !== 'esperando' || m.fase !== fase || m[campo]) return;   // ya resuelto, otra fase o ya tiró
+      if((campo === 'fuerza' || campo === 'bloqueo') && yetaFrena(m, campo)) return;   // 😈 en pausa por Enyetar (la yeta es sobre el contacto)
       m[campo] = tiro;
       // 🗡 Lo sorprendieron por la espalda desde el sigilo (2026-09-26 / 2026-10-30, dueño): su defensa vale 1, tire lo que tire.
       if(campo === 'eva' && m.ataque && m.ataque.sorpresa) m.eva = {...tiro, total: 1, nota: 'lo sorprendieron por la espalda: vale 1'};
       const be = campo === 'pdg' && m.ataque && m.ataque.espalda;   // por la espalda: el PdG del arma o la habilidad
-      if(be && be.pdg) m.pdg = {...tiro, total: tiro.total + be.pdg, mod: tiro.mod + be.pdg, formula: `${tiro.formula} +${be.pdg} espalda`.slice(0, 60)};
+      if(be && be.pdg) m.pdg = {...tiro, total: tiro.total + be.pdg, mod: tiro.mod + be.pdg, formula: `${tiro.formula} +${be.pdg} por la espalda`.slice(0, 90)};
       const bep = campo === 'pdg' && m.ataque ? _num(m.ataque.espaldaPdg) : 0;   // 🗡 ataque por la espalda (la regla general, 2026-10-15)
-      if(bep > 0){ const p0 = m.pdg; m.pdg = {...p0, total: p0.total + bep, mod: p0.mod + bep, formula: `${p0.formula} +${bep} espalda`.slice(0, 60)}; }
+      if(bep > 0){ const p0 = m.pdg; m.pdg = {...p0, total: p0.total + bep, mod: p0.mod + bep, formula: `${p0.formula} +${bep} por la espalda`.slice(0, 90)}; }
+      // 🗡 (2026-12-09, dueño: «que esté de alguna manera resaltado, que diga por la espalda +2 PdG, en el detalle del resultado») lo que sumó, aparte
+      const espT = (be && be.pdg ? _num(be.pdg) : 0) + bep;
+      if(espT > 0) m.pdg = {...m.pdg, espaldaPdg: espT, ...(bep > 0 && m.ataque.pasoLigero ? {pasoLigero: 1} : {})};
+      const cca = campo === 'pdg' && m.ataque ? _num(m.ataque.carancho) : 0;   // 🦅 Ojo de carancho: el defensor tiene algún estado malo
+      if(cca > 0){ const p0 = m.pdg; m.pdg = {...p0, total: p0.total + cca, mod: p0.mod + cca, formula: `${p0.formula} +${cca} Ojo de carancho`.slice(0, 90)}; }
       const emb = campo === 'pdg' && m.ataque ? _num(m.ataque.embestida) : 0;   // la Embestida de las piernas
       if(emb > 0){ const p0 = m.pdg; m.pdg = {...p0, total: p0.total + emb, mod: p0.mod + emb, formula: `${p0.formula} +${emb} embestida`.slice(0, 60)}; }
+      const enj = campo === 'pdg' && m.ataque && m.ataque.enjambre ? _num(m.ataque.enjambre.pdg) : 0;   // 🐝 Táctica de enjambre: los aliados pegados a quien ataca
+      if(enj > 0){ const p0 = m.pdg; m.pdg = {...p0, total: p0.total + enj, mod: p0.mod + enj, formula: `${p0.formula} +${enj} enjambre`.slice(0, 90)}; }
       const qto = campo === 'pdg' && m.ataque ? _num(m.ataque.quieto) : 0;   // Pulso quieto / Foco (anillos)
       if(qto > 0){ const p0 = m.pdg; m.pdg = {...p0, total: p0.total + qto, mod: p0.mod + qto, formula: `${p0.formula} +${qto} quieto`.slice(0, 60)}; }
+      const mosq = campo === 'pdg' && m.ataque ? _num(m.ataque.mosquitos) : 0;   // 🦟 lo pican los mosquitos: −N al PdG
+      if(mosq > 0){ const p0 = m.pdg; m.pdg = {...p0, total: p0.total - mosq, mod: p0.mod - mosq, formula: `${p0.formula} −${mosq} mosquitos`.slice(0, 90)}; }
       const mie = campo === 'pdg' && m.ataque ? _num(m.ataque.miedo) : 0;   // 😱 le tiene miedo al defensor
       if(mie > 0){ const p0 = m.pdg; m.pdg = {...p0, total: Math.max(0, p0.total - mie), mod: p0.mod - mie, formula: `${p0.formula} −${mie} ${m.ataque.malviaje ? 'malviaje' : 'miedo'}`.slice(0, 60)}; }
       const esd = campo === 'pdg' && m.ataque && m.ataque.estandarte ? _num(m.ataque.estandarte.pdg) : 0;   // 🚩 bajo el estandarte
@@ -1204,8 +1512,8 @@ const Duelo = (() => {
       }
     });
     // Las dos tiradas se publican a la vez para que los dos juegos de dados 3D rueden juntos.
-    if(par && typeof mesaPublicar === 'function'){ await Promise.all(par.map(x => { try{ return mesaPublicar(x.origen, {formula: x.r.formula, rolls: x.r.rolls, mod: x.r.mod, total: x.r.total, ...quienDeLado(x.lado)}); }catch(err){ return null; } })); }
-    anunciarMesa(anuncio);
+    if(par && typeof mesaPublicar === 'function'){ await Promise.all(par.map(x => { try{ return mesaPublicar(x.origen, conOculta(id, {formula: x.r.formula, rolls: x.r.rolls, mod: x.r.mod, total: x.r.total, ...quienDeLado(x.lado)})); }catch(err){ return null; } })); }
+    anunciarMesa(anuncio, id);
   }
 
   // Resuelve el dodge roll de un hechizo de área (Paso 4/7 del casteo): `logroSalir` lo decide quien lo pide
@@ -1224,7 +1532,8 @@ const Duelo = (() => {
       tx.update(ref, {contacto: {...c, dodgeHecho: true}});
     });
   }
-  async function resolverDodge(id, logroSalir){
+  // `caido` (😵 2026-11-14): el defensor está caído — no esquiva y el área no lo alcanza (un caído es un cuerpo, P225): el duelo termina sin efecto.
+  async function resolverDodge(id, logroSalir, caido){
     const ref = col().doc(id);
     let anuncio = '';
     await fbDb.runTransaction(async tx => {
@@ -1233,16 +1542,17 @@ const Duelo = (() => {
       if(!doc.exists) return;
       const m = {...doc.data()};
       if(m.estado !== 'esperando' || m.fase !== 'dodge') return;
-      if(logroSalir){ m.resultado = 'fallo'; m.fase = 'fin'; m.estado = 'resuelto'; anuncio = `🏃 ${m.defensor.nombre} logró salir del área de ${m.hab.nombre}: esquivó`; }
-      else{ m.resultado = 'pego'; entrarHab(m); anuncio = `🏃 ${m.defensor.nombre} no logró salir del área de ${m.hab.nombre}: efecto completo`; }
+      if(caido){ m.resultado = 'fallo'; m.fase = 'fin'; m.estado = 'resuelto'; m.contacto = {...(m.contacto || {}), caido: true}; anuncio = `💀 ${m.defensor.nombre} está caído: no esquiva y ${m.hab && m.hab.nombre ? m.hab.nombre : 'el área'} no lo alcanza`; }
+      else if(logroSalir){ m.resultado = 'fallo'; m.fase = 'fin'; m.estado = 'resuelto'; anuncio = `🏃 ${m.defensor.nombre} logró salir del área de ${m.hab.nombre}: esquivó`; }
+      else{ m.resultado = 'pego'; entrarHab(m); anuncio = m.hab && m.hab.esquiva ? `${m.hab.rayo ? '⚡' : m.hab.meteoro ? '☄' : '🌩'} ${m.defensor.nombre} sigue adentro del área de ${m.hab.nombre}` : `🏃 ${m.defensor.nombre} no logró salir del área de ${m.hab.nombre}: efecto completo`; }
       tx.update(ref, cambiosDe(m));
     });
-    anunciarMesa(anuncio);
+    anunciarMesa(anuncio, id);
   }
 
   /* ---------- efectos del golpe ---------- */
   // Efectos que SOLO entran si el golpe hizo daño (decidido por el dueño, 2026-09-26). El resto entra aunque la armadura absorba todo. Un efecto puede traer `requiereDano` propio.
-  const EFECTOS_CON_DANO = ['envenenar', 'veneno severo', 'sangrado', 'drena vida', 'lisiado', 'rengo'];
+  const EFECTOS_CON_DANO = ['envenenar', 'veneno severo', 'sangrado', 'drena vida', 'lisiado', 'rengo', 'herida sombría', 'herida sombria'];
   const requiereDanoDe = ef => (typeof ef.requiereDano === 'boolean') ? ef.requiereDano : EFECTOS_CON_DANO.includes(String(ef.nombre || '').trim().toLowerCase());
   const siempreEf = ef => _num(ef.caras) <= 1 || _num(ef.exitos) >= _num(ef.caras);
   const pctEf = ef => Math.round(_num(ef.exitos) / Math.max(1, _num(ef.caras)) * 100);
@@ -1252,12 +1562,14 @@ const Duelo = (() => {
   function specDeEfecto(ef){
     if(ef.spec && ef.spec.nombre) return ef.spec;   // habilidades: el estado ya viene armado
     if(_num(ef.cura) > 0) return {nombre: 'Curación', cura: Math.round(_num(ef.cura))};   // habilidades: cura sobre el objetivo
-    if(ef.no2 !== undefined) return {nombre: 'Pierde No2', no2: Math.max(0, Math.round(_num(ef.no2))), no2Dif: !!ef.no2Dif, no2Sentado: !!ef.no2Sentado};   // Sonic Boom
+    if(ef.no2 !== undefined) return {nombre: 'Pierde No2', no2: Math.max(0, Math.round(_num(ef.no2))), no2Dif: !!ef.no2Dif, no2Sentado: !!ef.no2Sentado, ...(Math.round(_num(ef.no2DifCada)) > 1 ? {no2DifCada: Math.round(_num(ef.no2DifCada))} : {})};   // Sonic Boom
     if(_num(ef.bajaCd) > 0) return {nombre: 'Baja cooldowns', bajaCd: Math.round(_num(ef.bajaCd)), ...(_num(ef.spRecupera) > 0 ? {spRecupera: Math.round(_num(ef.spRecupera))} : {})};   // 🥁 Redoble de tambores (2026-10-25): el mapa le baja los cooldowns
+    if(ef.firme) return {nombre: 'No se mueve', firme: true};
+    if(ef.controlMental) return {nombre: 'Control mental', controlMental: true, ...(_num(ef.controlNo2Mas) > 0 ? {controlNo2Mas: Math.round(_num(ef.controlNo2Mas))} : {})};   // 🧠 (P476): no es un estado; el mapa arranca el control (vtt-hexgrid/js/164)   // 🦶 Inamovible (2026-11-12): el «Aplicar» solo lo confirma; lo lee quien lo empuja (js/21)
     if(ef.anula) return {nombre: 'Anulación', anula: true};   // 🚫 Anulación (2026-11-01; 2026-11-02: UNO, el que elige quien la usa)
     if(ef.disipar) return {nombre: 'Disipar', disipar: true};   // 🧿 Disipar (2026-10-25): quien lo usa elige qué estado bueno le saca
-    if(ef.purga) return {nombre: 'Purga', purga: true};   // la purga (2026-10-07): el mapa saca el estado malo más reciente
-    if(_num(ef.trae) > 0) return {nombre: 'Gancho', trae: Math.round(_num(ef.trae))};   // 🪝 Arrastrar (2026-11-04): el mapa del GM lo arrastra
+    if(ef.purga) return {nombre: 'Purga', purga: true, ...(_num(ef.purgaN) > 1 ? {purgaN: Math.min(5, Math.round(_num(ef.purgaN)))} : {})};   // la purga (2026-10-07): el mapa saca el estado malo más reciente
+    if(_num(ef.trae) > 0) return {nombre: 'Gancho', trae: Math.round(_num(ef.trae)), ...(_num(ef.deseq) > 0 ? {deseq: Math.round(_num(ef.deseq))} : {})};   // 🪝 Arrastrar (2026-11-04): el mapa del GM lo arrastra
     const n = String(ef.nombre || '').trim().toLowerCase();
     const st = Math.max(0, Math.round(_num(ef.stacks)));
     const tu = Math.max(0, Math.round(_num(ef.turnos)));   // turnos puestos en el efecto del arma (ej. Sangrado 2 turnos); 0 = los del estado
@@ -1284,6 +1596,7 @@ const Duelo = (() => {
     if(n === 'parálisis' || n === 'paralisis') return {nombre: 'Parálisis', turnos: 1};   // el Arma eléctrica (2026-10-21)
     if(n === 'envenenar' || n === 'veneno severo') return (n === 'veneno severo' || /severo/i.test(ef.detalle || '')) ? {nombre: 'Veneno severo'} : (st ? {nombre: 'Veneno', stacks: st} : {nombre: 'Veneno'});
     if(n === 'lisiado') return {nombre: 'Lisiado'};
+    if(n === 'herida sombría' || n === 'herida sombria') return {nombre: 'Herida sombría', turnos: 2};   // 🦇 el Mordisco del Murciélago (dueño, 2026-12-08): 2 turnos
     if(n === 'expuesto') return {nombre: 'Expuesto', turnos: 1};   // Exponer (arcos, 2026-10-11)
     if(n === 'pajaritos') return {nombre: 'Pajaritos'};
     if(n === 'aturdir') return {nombre: 'Stun'};
@@ -1309,18 +1622,26 @@ const Duelo = (() => {
       if(e.permanente) o.permanente = true;
       if(e.spec && e.spec.nombre) o.spec = e.spec;
       if(_num(e.cura) > 0) o.cura = Math.round(_num(e.cura));
-      if(e.no2 !== undefined){ o.no2 = Math.max(0, Math.round(_num(e.no2))); o.no2Dif = !!e.no2Dif; o.no2Sentado = !!e.no2Sentado; }
-      if(e.purga) o.purga = true;   // la purga (2026-10-07)
+      if(e.no2 !== undefined){ o.no2 = Math.max(0, Math.round(_num(e.no2))); o.no2Dif = !!e.no2Dif; o.no2Sentado = !!e.no2Sentado; if(Math.round(_num(e.no2DifCada)) > 1) o.no2DifCada = Math.round(_num(e.no2DifCada)); }
+      if(e.purga){ o.purga = true; if(_num(e.purgaN) > 1) o.purgaN = Math.min(5, Math.round(_num(e.purgaN))); }   // la purga (2026-10-07); ⬆ cuántos estados (P470)
       if(e.disipar) o.disipar = true;   // 🧿 Disipar (2026-10-25)
       if(e.anula) o.anula = true;   // 🚫 Anulación (2026-11-01)
+      if(e.controlMental){ o.controlMental = true; if(_num(e.controlNo2Mas) > 0) o.controlNo2Mas = Math.min(9, Math.round(_num(e.controlNo2Mas))); }   // (+N No2 al empezar: el nivel 2)   // 🧠 Control Mental (P476, vtt-hexgrid/js/164)
+      if(e.firme) o.firme = true;   // 🦶 Inamovible (2026-11-12)
       if(e.tolera && e.tolera.stat) o.tolera = {stat: String(e.tolera.stat).slice(0, 20), contra: String(e.tolera.contra || 'dmgesp').slice(0, 20), valor: Math.round(_num(e.tolera.valor))};   // 🧪 lo tolera con un stat (la Espina tóxica, 2026-11-03)
       if(_num(e.bajaCd) > 0) o.bajaCd = Math.min(6, Math.round(_num(e.bajaCd)));   // 🥁 Redoble de tambores (2026-10-25)
       if(_num(e.spRecupera) > 0) o.spRecupera = Math.min(20, Math.round(_num(e.spRecupera)));   // 🔋 Pila pila (2026-11-01)
       if(_num(e.vuela) > 0) o.vuela = Math.min(6, Math.round(_num(e.vuela)));   // el arma vuela N casillas (la Expelliarmus, 2026-10-07)
+      if(e.tele) o.tele = true;   // 🔮 Telekinesis (P438)
       if(_num(e.empuja) > 0) o.empuja = Math.min(6, Math.round(_num(e.empuja)));   // lo empuja N casillas (2026-10-08)
-      if(_num(e.trae) > 0) o.trae = Math.min(6, Math.round(_num(e.trae)));   // 🪝 el gancho de Arrastrar (2026-11-04): entra siempre y lo aplica solo la pantalla del GM, sin botón
+      if(_num(e.veces) > 1) o.veces = Math.min(5, Math.round(_num(e.veces)));   // 🫳 el Bolsillo ajeno de nivel 2 (P466): roba N unidades
+      if(_num(e.oroX) > 1) o.oroX = Math.min(5, Math.round(_num(e.oroX)));   // 💰 y el oro por N
+      if(_num(e.marcaNivel) > 1) o.marcaNivel = Math.min(2, Math.round(_num(e.marcaNivel)));   // 🎯 Marcar de nivel 2 (P469)
+      if(_num(e.trae) > 0) o.trae = Math.min(6, Math.round(_num(e.trae)));
+      if(_num(e.deseq) > 0) o.deseq = Math.min(6, Math.round(_num(e.deseq)));   // 🫨 el Desequilibrado de Arrastrar de nivel 2 (−3; P467)   // 🪝 el gancho de Arrastrar (2026-11-04): entra siempre y lo aplica solo la pantalla del GM, sin botón
       if(e.clava) o.clava = {turnos: Math.min(6, Math.max(1, Math.round(_num(e.clava.turnos)) || 3))};   // 📌 Clavar a la pared (2026-10-26)
       if(e.seguroCritico && caras > 1) o.seguroCritico = true;
+      if(porTiradaDe(e)) o.porTirada = porTiradaDe(e);   // 💨 (2026-11-09)
       if(e.soloCritico) o.soloCritico = true;
       o.requiereDano = requiereDanoDe(e);
       o.res = null; o.omitido = false; o.motivo = ''; o.aplicar = o.trae ? 'pedido-lados' : '';   // 🪝 (2026-11-05: 'pedido-mapa', que las pantallas viejas no conocen y no toman)
@@ -1347,12 +1668,13 @@ const Duelo = (() => {
       if(!doc.exists) return;
       const m = {...doc.data()};
       const ef = (m.efectos || [])[i];
-      if(m.fase !== 'efectos' || !ef || ef.res || ef.omitido) return;
+      if(m.fase !== 'efectos' || !ef || ef.res || ef.omitido || yetaFrena(m, 'efectos')) return;
       const r = {dado: 0, exito: true, extra: null};
       if(aMano){ r.exito = !!aMano.exito; r.manual = true; }
       else if(!siempreEf(ef)){
         r.dado = 1 + Math.floor(Math.random() * ef.caras);
         r.exito = r.dado >= ef.caras - ef.exitos + 1;
+        if(ef.porTirada) porTiradaResolver(ef, r);
       }
       if(r.exito && ef.dado && typeof tirarDados === 'function'){
         const x = tirarDados(ef.dado);
@@ -1363,12 +1685,12 @@ const Duelo = (() => {
       cerrarSiListo(m);
       tx.update(ref, cambiosDe(m));
       if(aMano){ anuncio = `✍ ${ef.nombre} de ${m.atacante.nombre} sobre ${m.defensor.nombre}, a mano: ${r.exito ? 'funcionó' : 'no funcionó'}`; return; }
-      if(!siempreEf(ef)) publicar = {origen: `${m.atacante.nombre} · ${ef.nombre} ${pctEf(ef)}%`, r: {formula: `1d${ef.caras}`, rolls: [r.dado], mod: 0, total: r.dado, ...(r.exito ? {destacar: 'idx:0'} : {}), ...quienDeLado(m.atacante)}};
-      anuncio = r.exito ? `✔ ${ef.nombre}${siempreEf(ef) ? '' : ' (' + pctEf(ef) + '%)'} de ${m.atacante.nombre} sobre ${m.defensor.nombre}: ${siempreEf(ef) ? '' : 'salió ' + r.dado + ' → '}¡FUNCIONÓ!${r.extra ? ' · ' + ef.dado + ' = ' + r.extra.total : ''}`
+      if(!siempreEf(ef)) publicar = {origen: `${m.atacante.nombre} · ${ef.nombre} ${pctEf(ef)}%`, r: {formula: `1d${ef.caras}`, rolls: [r.dado], mod: 0, total: r.dado, ...(r.exito ? {destacar: 'idx:0'} : ef.porTirada ? {destacar: 'crit:1'} : {}), ...quienDeLado(m.atacante)}};   // 😞 el 1d20 con tabla (Pedos/Nube) que no alcanzó ningún renglón: la carita triste del dado (dueño, 2026-11-09)
+      anuncio = r.exito ? `✔ ${ef.nombre}${siempreEf(ef) ? '' : ' (' + pctEf(ef) + '%)'} de ${m.atacante.nombre} sobre ${m.defensor.nombre}: ${siempreEf(ef) ? '' : 'salió ' + r.dado + ' → '}${r.txt ? r.txt : '¡FUNCIONÓ!'}${r.extra ? ' · ' + ef.dado + ' = ' + r.extra.total : ''}`
         : `✘ ${ef.nombre} (${pctEf(ef)}%) de ${m.atacante.nombre} sobre ${m.defensor.nombre}: salió ${r.dado} → no funcionó`;
     });
-    if(publicar && typeof mesaPublicar === 'function'){ try{ mesaPublicar(publicar.origen, publicar.r); }catch(err){} }
-    anunciarMesa(anuncio);
+    if(publicar && typeof mesaPublicar === 'function'){ try{ mesaPublicar(publicar.origen, conOculta(id, publicar.r)); }catch(err){} }
+    anunciarMesa(anuncio, id);
   }
 
   /* Todos los efectos con dado, juntos (2026-10-04, pedido del dueño: «para que pegar con un arma no sea una eternidad»): un solo botón tira un
@@ -1376,7 +1698,18 @@ const Duelo = (() => {
      muestra el tablero (qué dado va con qué efecto, con qué número funciona, qué salió). */
   /* 💧 El agua y el rayo (2026-10-17, dueño): quien está parado en un charco (el mapa: `enAgua`, vtt-hexgrid/js/50) tiene el doble de chance
      de quedar Paralizado. Solo donde la pantalla sabe del mapa; en la ficha suelta o GM Tools queda igual. */
-  function aguaParalisis(m, efs){
+  // 📦 Un objeto (token suelto con vida) no recibe estados (P306, 2026-11-25): los efectos que dejan un estado o curan quedan omitidos, a la vista.
+  function objetoSinEstados(m, efs){
+    if(!(m && m.defensor && m.defensor.objeto)) return efs;
+    // Un estado (con su spec, o por el nombre de un estado de la lista), una cura o No2; no lo que mueve (empuja, trae, vuela, clava) ni lo que trae
+    // su propio daño (`dado`).
+    const esEstado = ef => !!(ef.spec || ef.cura || ef.no2 !== undefined
+      || (typeof EstadosAplicar !== 'undefined' && EstadosAplicar.presetPorNombre && EstadosAplicar.presetPorNombre(ef.nombre)));
+    return (efs || []).map(ef => ef && !ef.omitido && !ef.dado && !ef.empuja && !ef.trae && !ef.vuela && !ef.clava && esEstado(ef)
+      ? {...ef, omitido: true, motivo: '📦 es un objeto: no recibe estados'} : ef);
+  }
+  function aguaParalisis(m, efs0){
+    const efs = objetoSinEstados(m, efs0);
     let t = null;
     try{ t = typeof enAgua === 'function' && typeof tokens !== 'undefined' && m.defensor ? tokens.get(m.defensor.tokenId) : null; }catch(err){ t = null; }
     if(!t || !enAgua(t)) return efs;
@@ -1391,7 +1724,7 @@ const Duelo = (() => {
       const doc = await tx.get(ref);
       if(!doc.exists) return;
       const m = {...doc.data()};
-      if(m.fase !== 'efectos') return;
+      if(m.fase !== 'efectos' || yetaFrena(m, 'efectos')) return;
       const dados = [], partes = [];
       m.efectos = (m.efectos || []).map(e => {
         if(!e || e.res || e.omitido || !necesitaTiradaEf(e)) return e;
@@ -1399,14 +1732,15 @@ const Duelo = (() => {
         if(!siempreEf(ef)){
           r.dado = 1 + Math.floor(Math.random() * ef.caras);
           r.exito = r.dado >= ef.caras - ef.exitos + 1;
-          dados.push({caras: ef.caras, dado: r.dado, exito: r.exito});
+          if(ef.porTirada) porTiradaResolver(ef, r);
+          dados.push({caras: ef.caras, dado: r.dado, exito: r.exito, tabla: !!ef.porTirada});
         }
         if(r.exito && ef.dado && typeof tirarDados === 'function'){
           const x = tirarDados(ef.dado);
           if(x) r.extra = {formula: x.formula, total: x.total, rolls: (x.rolls || []).slice(0, 10)};
         }
         ef.res = r;
-        partes.push(`${r.exito ? '✔' : '✘'} ${ef.nombre}${siempreEf(ef) ? '' : ` ${pctEf(ef)} % (salió ${r.dado} en d${ef.caras})`}${r.extra ? ` · ${ef.dado} = ${r.extra.total}` : ''}`);
+        partes.push(`${r.exito ? '✔' : '✘'} ${ef.nombre}${siempreEf(ef) ? '' : ` ${pctEf(ef)} % (salió ${r.dado} en d${ef.caras})`}${r.txt ? ' → ' + r.txt : ''}${r.extra ? ` · ${ef.dado} = ${r.extra.total}` : ''}`);
         return ef;
       });
       if(!partes.length) return;
@@ -1415,11 +1749,11 @@ const Duelo = (() => {
       // Los dados que funcionaron brillan en 3D como el d20 del crítico (2026-10-04, dueño): `destacar: 'idx:…'`.
       const ok = dados.map((x, k) => x.exito ? k : -1).filter(k => k >= 0);
       if(dados.length) publicar = {origen: `${m.atacante.nombre} · Efectos del golpe`, r: {formula: dados.map(x => `1d${x.caras}`).join('+'), rolls: dados.map(x => x.dado), mod: 0, total: dados.reduce((a, x) => a + x.dado, 0),
-        ...(ok.length ? {destacar: 'idx:' + ok.join(',')} : {}), ...quienDeLado(m.atacante)}};
+        ...(ok.length ? {destacar: 'idx:' + ok.join(',')} : dados.length === 1 && dados[0].tabla ? {destacar: 'crit:1'} : {}), ...quienDeLado(m.atacante)}};   // 😞 (2026-11-09)
       anuncio = `🎲 Efectos de ${m.atacante.nombre} sobre ${m.defensor.nombre}: ${partes.join(' · ')}`;
     });
-    if(publicar && typeof mesaPublicar === 'function'){ try{ mesaPublicar(publicar.origen, publicar.r); }catch(err){} }
-    anunciarMesa(anuncio);
+    if(publicar && typeof mesaPublicar === 'function'){ try{ mesaPublicar(publicar.origen, conOculta(id, publicar.r)); }catch(err){} }
+    anunciarMesa(anuncio, id);
   }
 
   // Pedir «Aplicar» (lo ejecuta el mapa del GM) o dar por hecho uno que se hace a mano.
@@ -1430,7 +1764,7 @@ const Duelo = (() => {
       if(!doc.exists) return;
       const m = {...doc.data()};
       const ef = (m.efectos || [])[i];
-      if(m.fase !== 'efectos' || !ef || ef.aplicado) return;
+      if(m.fase !== 'efectos' || !ef || ef.aplicado || (cambios && cambios.aplicar && yetaFrena(m, 'efectos'))) return;
       m.efectos = m.efectos.map((e, k) => k === i ? {...e, ...cambios} : e);
       cerrarSiListo(m);
       tx.update(ref, cambiosDe(m));
@@ -1442,36 +1776,44 @@ const Duelo = (() => {
       const doc = await tx.get(ref);
       if(!doc.exists) return;
       const m = {...doc.data()};
-      if(m.fase !== 'efectos') return;
+      if(m.fase !== 'efectos' || yetaFrena(m, 'efectos')) return;
       m.fase = 'fin'; m.estado = 'resuelto';
       tx.update(ref, cambiosDe(m));
     });
   }
 
+  // Lo que el daño suma o resta según ESTE objetivo y ESTE ataque (por la espalda, Primera sangre, miedo, la Presa, el estandarte, la distancia del tiro).
+  // Va sobre m.dano ya tirado; lo usan guardarDano y el daño compartido de un área (💥 2026-11-18).
+  function sumarModsDelObjetivo(m){
+    const be = m.ataque && m.ataque.espalda;   // por la espalda: el daño fijo del arma o la habilidad
+    if(be && be.fijo) m.dano = {...m.dano, crudo: m.dano.crudo + be.fijo, mod: m.dano.mod + be.fijo, formula: `${m.dano.formula} +${be.fijo} espalda`.slice(0, 60)};
+    const ps = m.ataque ? _num(m.ataque.primeraSangre) : 0;   // Primera sangre (anillo): el daño de su primer ataque del combate
+    if(ps > 0) m.dano = {...m.dano, crudo: m.dano.crudo + ps, mod: m.dano.mod + ps, formula: `${m.dano.formula} +${ps} primera sangre`.slice(0, 60)};
+    const qd = m.ataque ? _num(m.ataque.quietoDano) : 0;   // 💍 quieto: el daño (Puntería Certera) o el Ef.Esp (Foco Arcano) de los Buenos
+    if(qd > 0) m.dano = {...m.dano, crudo: m.dano.crudo + qd, mod: m.dano.mod + qd, formula: `${m.dano.formula} +${qd} ${m.hab ? 'foco' : 'puntería'}`.slice(0, 60)};
+    const mied = m.ataque ? _num(m.ataque.miedo) : 0;   // 😱 le tiene miedo al defensor: −N al daño
+    if(mied > 0) m.dano = {...m.dano, crudo: Math.max(0, m.dano.crudo - mied), mod: m.dano.mod - mied, formula: `${m.dano.formula} −${mied} ${m.ataque.malviaje ? 'malviaje' : 'miedo'}`.slice(0, 60)};
+    const prs = m.ataque ? _num(m.ataque.presa) : 0;   // 🎯 contra la presa: +2 al daño
+    if(prs > 0) m.dano = {...m.dano, crudo: m.dano.crudo + prs, mod: m.dano.mod + prs, formula: `${m.dano.formula} +${prs} presa`.slice(0, 60)};
+    const esdd = m.ataque && m.ataque.estandarte ? _num(m.ataque.estandarte.dano) : 0;   // 🚩 bajo el estandarte: +5 al daño
+    if(esdd > 0) m.dano = {...m.dano, crudo: m.dano.crudo + esdd, mod: m.dano.mod + esdd, formula: `${m.dano.formula} +${esdd} estandarte`.slice(0, 60)};
+    const tf = m.ataque && m.ataque.tiro ? _num(m.ataque.tiro.fijo) : 0;   // el bono del tiro: daño fijo de la distancia ideal (o la caída, negativo)
+    if(tf) m.dano = {...m.dano, crudo: Math.max(0, m.dano.crudo + tf), mod: m.dano.mod + tf, formula: `${m.dano.formula} ${tf > 0 ? '+' : '−'}${Math.abs(tf)} ${m.ataque.tiro.motivo}`.slice(0, 60)};
+  }
   // El atacante tiró el daño de su arma.
   async function guardarDano(id, r, efectos, o){
     const ref = col().doc(id);
-    let salvajeTirado = null, mFinal = null;
+    let mFinal = null;
     await fbDb.runTransaction(async tx => {
-      salvajeTirado = null;
       const doc = await tx.get(ref);
       if(!doc.exists) return;
       const m = {...doc.data()};
-      if(m.estado !== 'esperando' || m.fase !== 'dano' || m.dano) return;
+      if(m.estado !== 'esperando' || m.fase !== 'dano' || m.dano || yetaFrena(m, 'dano')) return;   // 😈 en pausa por Enyetar
       m.dano = {crudo: Math.max(0, Math.round(_num(r.total))), formula: String(r.formula || '').slice(0, 60), rolls: (r.rolls || []).slice(0, 20).map(_num), mod: _num(r.mod), reclamado: LIBRE, aplicado: false};
+      if(m.hab && m.hab.soloTirada){ m.dano.aplicado = true; m.dano.cuenta = true; m.resultado = 'pego'; m.fase = 'fin'; m.estado = 'resuelto'; mFinal = m; tx.update(ref, cambiosDe(m)); return; }   // 🌩 no es daño: es la cuenta (js/118)
       if(o && o.defensaManual !== undefined && o.defensaManual !== null) m.dano.defensaManual = o.defensaManual === 'no' ? 'no' : Math.max(0, Math.round(_num(o.defensaManual)));   // ✍ (2026-10-15)
-      const be = m.ataque && m.ataque.espalda;   // por la espalda: el daño fijo del arma o la habilidad
-      if(be && be.fijo) m.dano = {...m.dano, crudo: m.dano.crudo + be.fijo, mod: m.dano.mod + be.fijo, formula: `${m.dano.formula} +${be.fijo} espalda`.slice(0, 60)};
-      const ps = m.ataque ? _num(m.ataque.primeraSangre) : 0;   // Primera sangre (anillo): el daño de su primer ataque del combate
-      if(ps > 0) m.dano = {...m.dano, crudo: m.dano.crudo + ps, mod: m.dano.mod + ps, formula: `${m.dano.formula} +${ps} primera sangre`.slice(0, 60)};
-      const mied = m.ataque ? _num(m.ataque.miedo) : 0;   // 😱 le tiene miedo al defensor: −N al daño
-      if(mied > 0) m.dano = {...m.dano, crudo: Math.max(0, m.dano.crudo - mied), mod: m.dano.mod - mied, formula: `${m.dano.formula} −${mied} ${m.ataque.malviaje ? 'malviaje' : 'miedo'}`.slice(0, 60)};
-      const prs = m.ataque ? _num(m.ataque.presa) : 0;   // 🎯 contra la presa: +2 al daño
-      if(prs > 0) m.dano = {...m.dano, crudo: m.dano.crudo + prs, mod: m.dano.mod + prs, formula: `${m.dano.formula} +${prs} presa`.slice(0, 60)};
-      const esdd = m.ataque && m.ataque.estandarte ? _num(m.ataque.estandarte.dano) : 0;   // 🚩 bajo el estandarte: +5 al daño
-      if(esdd > 0) m.dano = {...m.dano, crudo: m.dano.crudo + esdd, mod: m.dano.mod + esdd, formula: `${m.dano.formula} +${esdd} estandarte`.slice(0, 60)};
-      const tf = m.ataque && m.ataque.tiro ? _num(m.ataque.tiro.fijo) : 0;   // el bono del tiro: daño fijo de la distancia ideal (o la caída, negativo)
-      if(tf) m.dano = {...m.dano, crudo: Math.max(0, m.dano.crudo + tf), mod: m.dano.mod + tf, formula: `${m.dano.formula} ${tf > 0 ? '+' : '−'}${Math.abs(tf)} ${m.ataque.tiro.motivo}`.slice(0, 60)};
+      m.dano.tiroBase = {total: m.dano.crudo, formula: m.dano.formula, rolls: m.dano.rolls, mod: m.dano.mod};   // 💥 lo tirado, sin lo de este objetivo (para compartirlo en un área)
+      sumarModsDelObjetivo(m);
       const td = m.ataque && m.ataque.tiro && m.ataque.tiro.dado && typeof tirarDados === 'function' ? tirarDados(m.ataque.tiro.dado) : null;   // el primer disparo del combate: +1 dado
       if(td) m.dano = {...m.dano, crudo: m.dano.crudo + _num(td.total), rolls: [...m.dano.rolls, ...(td.rolls || []).map(_num)].slice(0, 20), formula: `${m.dano.formula} +${m.ataque.tiro.dado} (${_num(td.total)})`.slice(0, 60)};
       if(m.ataque && m.ataque.flecha && m.ataque.flecha.sinDano) m.dano = {...m.dano, crudo: 0, formula: `${m.ataque.flecha.nombre}: sin daño`.slice(0, 60)};   // el virote de red (2026-10-11)
@@ -1490,9 +1832,10 @@ const Duelo = (() => {
         // multiplicador del crítico (regla del dueño). Lo aplica el mapa junto con el daño.
         const magicos = crudos.filter(e => e && e.danoMagico && e.dado);
         if(magicos.length && typeof tirarDados === 'function'){
-          const tiros = magicos.map(e => ({e, r: tirarDados(e.dado)})).filter(x => x.r);
-          if(tiros.length) m.dano.magico = {tipo: tiros.map(x => String(x.e.nombre || 'mágico').slice(0, 20)).join(' y '), total: tiros.reduce((a, x) => a + Math.max(0, Math.round(_num(x.r.total))), 0),
-            formula: tiros.map(x => x.r.formula).join(' + ').slice(0, 60), rolls: tiros.flatMap(x => x.r.rolls || []).slice(0, 12).map(_num)};
+          // 🔥❄⚡ En su propia tirada (dueño, 2026-11-18: «sí», como el Meteoro): acá ya NO se tira; queda pendiente (`magicoPend`) y quien atacó la
+          // tira aparte, con su botón y los dados de su elemento (tirarMagico/guardarMagico). Hasta entonces el daño no se aplica.
+          const forms = magicos.map(e => String(e.dado || '').trim()).filter(f => typeof parseDados !== 'function' || parseDados(f));
+          if(forms.length) m.dano.magico = {tipo: magicos.map(e => String(e.nombre || 'mágico').slice(0, 20)).join(' y '), total: 0, formula: forms.join('+').slice(0, 60), rolls: [], pend: true};
           const ex = magicos.find(e => _num(e.mult) > 1 || (e.porDano && e.porDano.estado) || e.cadena || _num(e.identidadTurnos) > 0 || _num(e.luzSanadora) > 0);   // 🔥 lo de su elemento (Arma elemental, 2026-10-21)
           if(ex){
             if(_num(ex.mult) > 1) m.dano.magico.mult = Math.min(3, _num(ex.mult));
@@ -1517,17 +1860,100 @@ const Duelo = (() => {
       // venga del arma o de la habilidad con la que se atacó (Ejecución «con tu arma», Critical Matters…). Solo hay crítico con un arma.
       if(m.crit && m.crit.critico) m.efectos = m.efectos.map(sangradoPermanente);
       // (La regla «un golpe crítico no rompe armadura» se sacó el 2026-10-23, dueño: «eso se borra». Un crítico rompe armadura como cualquier golpe.)
-      // 🔮 El Orbe salvaje se tira CON el daño (2026-11-04, dueño: que la cuenta se vea antes de aplicarlo): solo con daño especial (el de una habilidad
-      // que ignora la Defensa, o el elemental del arma); el mapa dice si quien ataca lo lleva (cfgEscuchar.orbeSalvaje) y lo usa al aplicar.
-      const especial = (m.hab && m.hab.dano && m.hab.dano.ignoraDef && m.resultado === 'pego') || (m.dano.magico && _num(m.dano.magico.total) > 0);
-      if(especial && typeof cfgEscuchar.orbeSalvaje === 'function'){
-        try{ const sv = cfgEscuchar.orbeSalvaje(m); if(sv){ m.dano.salvaje = {d: _num(sv.d), mult: _num(sv.mult) || 1, propio: !!sv.propio, nombre: String(sv.nombre || 'Orbe salvaje').slice(0, 40)}; salvajeTirado = m.dano.salvaje; } }
-        catch(err){ console.error('Duelo: el Orbe salvaje', err); }
-      }
-      mFinal = m;
+      // 🔮 El Orbe salvaje (2026-11-04 con el daño; desde el 2026-11-19, dueño: «la solución sería que esta tirada no fuera automática»): solo con daño
+      // especial (el de una habilidad que ignora la Defensa, o el elemental del arma). Si quien ataca lo lleva (cfgEscuchar.orbeSalvajeTipo, el mapa),
+      // queda pendiente (`dano.salvaje.pend`): su 1d6 es su propio paso en el cuadro (tirarSalvaje) y recién después se aplica el daño.
+      const especial = (m.hab && m.hab.dano && m.hab.dano.ignoraDef && m.resultado === 'pego') || (m.dano.magico && !m.dano.magico.pend && _num(m.dano.magico.total) > 0);
+      if(especial) salvajePendiente(m);
       tx.update(ref, cambiosDe(m));
     });
-    if(salvajeTirado && mFinal && typeof cfgEscuchar.orbeSalvajeAnunciar === 'function') cfgEscuchar.orbeSalvajeAnunciar(mFinal, salvajeTirado);
+  }
+  // ¿Lleva un Orbe salvaje quien ataca? → deja `dano.salvaje = {pend, nombre, domado}` (el d6 lo tira después quien maneja al atacante).
+  function salvajePendiente(m){
+    if(typeof cfgEscuchar.orbeSalvajeTipo !== 'function' || !m.dano || m.dano.salvaje) return;
+    try{ const t = cfgEscuchar.orbeSalvajeTipo(m); if(t && t.tipo) m.dano.salvaje = {pend: true, nombre: String(t.nombre || 'Orbe salvaje').slice(0, 40), ...(t.tipo === 'domado' ? {domado: true} : {})}; }
+    catch(err){ console.error('Duelo: el Orbe salvaje', err); }
+  }
+
+  /* 🔥❄⚡ El daño de elemento de un arma, en su propia tirada (dueño, 2026-11-18): quien atacó (o el GM por él) toca «🔥 Tirar el daño de fuego (1d6)»;
+     se tira con los dados 3D del color del elemento (MAGICO_DADOS: los juegos de la librería), va a la Mesa en su línea y, con los dados quietos, queda
+     en `dano.magico` (sin `pend`). Recién ahí se aplica el daño (aceptar / reclamar / la vista previa esperan: `magPend`). El Orbe salvaje, que depende
+     de que haya daño especial, se tira en este momento. */
+  const MAGICO_DADOS = {fuego: 'fire', hielo: 'ice', rayo: 'lightning', acido: 'acid', toxico: 'poison', luz: 'radiant', siniestro: 'necrotic'};
+  const magPend = dn => !!(dn && dn.magico && dn.magico.pend);
+  const magEstilo = tipo => MAGICO_DADOS[typeof Combatiente !== 'undefined' && Combatiente.elementoDe ? Combatiente.elementoDe(tipo) : ''] || 'force';
+  let magicoTirando = '';
+  async function tirarMagico(d){
+    if(!d || !magPend(d.dano) || magicoTirando === d.id) return;
+    const mg = d.dano.magico, r = typeof tirarDados === 'function' ? tirarDados(mg.formula) : null;
+    if(!r){ _toast('La fórmula del daño de ' + mg.tipo + ' no es válida: ' + mg.formula); return; }
+    magicoTirando = d.id;
+    try{
+      window.DUELO_RETENER = false;
+      if(typeof mesaPublicar === 'function') await mesaPublicar(`${d.atacante.nombre} · ${magTitulo(mg.tipo)}`, {...r, quien: d.atacante.nombre, estiloDados: JSON.stringify({c: magEstilo(mg.tipo)}),
+        ...(d.atacante.tipo === 'creep' ? {desde: 'gm'} : {})}).catch(() => {});
+      await new Promise(res => esperarDados(res));
+      await guardarMagico(d.id, r);
+    }catch(err){ console.error('Duelo: el daño de elemento', err); _toast('No se pudo anotar el daño de ' + mg.tipo); }
+    finally{ magicoTirando = ''; }
+  }
+  async function guardarMagico(id, r){
+    const ref = col().doc(id);
+    await fbDb.runTransaction(async tx => {
+      const doc = await tx.get(ref);
+      if(!doc.exists) return;
+      const m = {...doc.data()};
+      if(m.fase !== 'dano' || !m.dano || !magPend(m.dano) || yetaFrena(m, 'dano')) return;
+      const {pend, ...resto} = m.dano.magico;
+      m.dano = {...m.dano, magico: {...resto, total: Math.max(0, Math.round(_num(r.total))), formula: String(r.formula || resto.formula || '').slice(0, 60), rolls: (r.rolls || []).slice(0, 12).map(_num)}};
+      if(_num(m.dano.magico.total) > 0) salvajePendiente(m);
+      tx.update(ref, cambiosDe(m));
+    });
+  }
+
+  /* 🔮 El d6 del Orbe salvaje, a la vista (2026-11-19, dueño: «la solución sería que esta tirada no fuera automática»): su propio paso en el cuadro, como
+     el daño de elemento. Quien maneja al atacante (o el GM por él) toca «🔮 Orbe salvaje · 🎲 Tirar 1d6» o lo elige a mano; el dado rueda (Mesa, dados
+     3D) y, quieto, queda en `dano.salvaje` = {d, mult, propio, nombre} (Combatiente.orbeSalvaje: 6 → ×2, el domado ×3; 1 → le entra también a quien
+     atacó; 2–5 nada). Recién ahí se aplica el daño (aceptar / reclamar / la vista previa esperan: `salvPend`). */
+  const salvPend = dn => !!(dn && dn.salvaje && dn.salvaje.pend);
+  const danoPend = dn => magPend(dn) || salvPend(dn);
+  let salvajeTirando = '';
+  async function tirarSalvaje(d, aMano){
+    if(!d || !d.dano || !salvPend(d.dano) || salvajeTirando === d.id) return;
+    const sv = d.dano.salvaje;
+    let r = null;
+    if(aMano !== undefined && aMano !== null){
+      const txt = String(aMano).trim().replace(/\s+/g, '');
+      if(/^\d+$/.test(txt)){ const n = parseInt(txt, 10); if(n >= 1 && n <= 6) r = {formula: '1d6 (manual)', rolls: [n], mod: 0, total: n}; }
+      if(!r){ _toast('Escribí un número del 1 al 6'); return false; }
+    }else r = typeof tirarDados === 'function' ? tirarDados('1d6') : null;
+    if(!r){ _toast('No se pudo tirar el 1d6 del ' + sv.nombre); return false; }
+    salvajeTirando = d.id;
+    try{
+      window.DUELO_RETENER = false;
+      if(typeof mesaPublicar === 'function') await mesaPublicar(`${d.atacante.nombre} · 🔮 ${sv.nombre}${r.formula.includes('manual') ? ' (manual)' : ''}`, conOculta(d.id, {...r, quien: d.atacante.nombre,
+        ...(d.atacante.tipo === 'creep' ? {desde: 'gm'} : {})})).catch(() => {});   // 🙈 (P320) contra un escondido, marcada como el resto de su duelo
+      await new Promise(res => esperarDados(res));
+      const dado = Math.max(1, Math.min(6, Math.round(_num(r.total))));
+      const x = typeof Combatiente !== 'undefined' && Combatiente.orbeSalvaje ? Combatiente.orbeSalvaje({orbeSalvaje: sv.domado ? 'domado' : true}, dado)
+        : {propio: dado === 1, mult: dado === 6 ? (sv.domado ? 3 : 2) : 1};
+      const fin = {d: dado, mult: _num(x.mult) || 1, propio: !!x.propio, nombre: sv.nombre, ...(sv.domado ? {domado: true} : {}), ...(r.formula.includes('manual') ? {manual: true} : {})};
+      let mFinal = null;
+      const ref = col().doc(d.id);
+      await fbDb.runTransaction(async tx => {
+        mFinal = null;
+        const doc = await tx.get(ref);
+        if(!doc.exists) return;
+        const m = {...doc.data()};
+        if(m.fase !== 'dano' || !m.dano || !salvPend(m.dano)) return;
+        m.dano = {...m.dano, salvaje: fin};
+        mFinal = m;
+        tx.update(ref, cambiosDe(m));
+      });
+      if(mFinal && typeof cfgEscuchar.orbeSalvajeAnunciar === 'function') try{ cfgEscuchar.orbeSalvajeAnunciar(mFinal, fin, {sinDados: true}); }catch(err){}
+      return true;
+    }catch(err){ console.error('Duelo: el Orbe salvaje', err); _toast('No se pudo anotar el ' + sv.nombre); return false; }
+    finally{ salvajeTirando = ''; }
   }
 
   // Los efectos que la habilidad le suma al golpe (2026-10-10, Tajear): los de siempre y, si fue crítico, los de ⚡ Critical Matters. Uno de
@@ -1555,22 +1981,23 @@ const Duelo = (() => {
     else if(d.pdg && d.eva) L.push(`Contacto: PdG ${d.pdg.total} contra ${defNom} ${d.eva.total} → ${d.contacto && d.contacto.gana === 'atacante' ? 'pegó' : 'el defensor ganó'}${d.contacto && d.contacto.desempate ? ' (por desempate)' : ''}`);
     if(d.fuerza && d.bloqueo) L.push(`Bloqueo: Fuerza del golpe ${d.fuerza.total} contra Bloqueo ${d.bloqueo.total} → ${d.bloq && d.bloq.gana === 'defensor' ? 'bloqueado' : 'no alcanzó'}${d.bloq && d.bloq.desempate ? ' (por desempate)' : ''}`);
     if(d.crit && d.crit.critico) L.push(`¡Crítico ×${d.crit.mult}!${d.crit.mult > 1 ? '' : ' (el d20 no alcanzó a multiplicar, pero ignora la Defensa)'} (d20: ${(d.crit.d20 || []).join(', ')})`);
-    const dn = d.dano;
+    else if(d.crit && d.crit.objeto) L.push('📦 Contra un objeto no hay crítico');   // (2026-11-25, P306 b)
+    const dn = danoSinRes(d.dano);   // (la Mesa la ven todos: sin el número de la resistencia de quien lo recibe, P297)
     let juntoMag = false;   // 🔥 el elemental ya fue en la línea del daño
     if(dn && dn.aplicado){
       const crit = d.resultado === 'pego' && d.crit && d.crit.critico;
       if(dn.invulnerable) L.push('Daño: era Invulnerable, no hizo nada');
-      else if(tieneCuenta(dn) && !dn.manual && magJunto(dn) && (juntoMag = true)) L.push(`Daño: ${d.ataque.armaNombre || 'el golpe'} ${cuentaTxt(dn)} · ${magIcono(dn.magico.tipo)} ${String(dn.magico.tipo).toLowerCase()} ${dn.magico.total}${magMult(dn.magico)}${dn.magico.resEl ? ` − ${dn.magico.resEl}` : ''} = ${dn.magico.recibido} directo · total ${_fmt(_num(dn.recibido) + _num(dn.magico.recibido))} (${dn.hpAntes} → ${dn.magico.hpDespues} HP)`);   // 🔥 (2026-11-04)
-      else if(tieneCuenta(dn) && !dn.manual) L.push(`Daño: ${cuentaTxt(dn)} (${dn.hpAntes} → ${dn.hpDespues} HP)`);
-      else if(d.hab && dn.ignoraDef && !dn.manual) L.push(`Daño ${d.hab.dano ? d.hab.dano.tipo : 'mágico'}: ${dn.golpe} directo a la vida${dn.cargaMult ? ` (${dn.cargaMult})` : ''}${dn.freno ? ` (lo frenan: ${dn.freno})` : ''} (${dn.hpAntes} → ${dn.hpDespues} HP)`);
+      else if(tieneCuenta(dn) && !dn.manual && magJunto(dn) && (juntoMag = true)) L.push(`Daño: ${d.ataque.armaNombre || 'el golpe'} ${cuentaTxt(dn)} · ${magIcono(dn.magico.tipo)} ${String(dn.magico.tipo).toLowerCase()} ${dn.magico.total}${magMult(dn.magico)}${dn.magico.resEl ? ` − ${dn.magico.resEl}` : ''} = ${dn.magico.recibido} directo · total ${_fmt(entroDn(dn) + entroDn(dn.magico))} (vida ${vidaCambioDn(dn)})`);   // 🔥 (2026-11-04)
+      else if(tieneCuenta(dn) && !dn.manual) L.push(`Daño: ${cuentaTxt(dn)} (vida ${vidaCambioDn(dn)})`);
+      else if(d.hab && dn.ignoraDef && !dn.manual) L.push(`Daño ${d.hab.dano ? d.hab.dano.tipo : 'mágico'}: ${dn.golpe} directo a la vida${dn.cargaMult ? ` (${dn.cargaMult})` : ''}${dn.freno ? ` (lo frenan: ${dn.freno})` : ''} (vida ${vidaCambioDn(dn)})`);
       else if(dn.manual) L.push(`Daño: ${dn.golpe} (se aplicó a mano)`);
-      else if(crit) L.push(`Daño: ${dn.crudo} × ${dn.mult} = ${dn.golpe} derecho a la vida (${dn.hpAntes} → ${dn.hpDespues} HP)`);
-      else if(dn.mitad) L.push(`Daño: pasó la mitad → ${dn.recibido} (${dn.hpAntes} → ${dn.hpDespues} HP)`);
-      else if(magJunto(dn) && (juntoMag = true)) L.push(`Daño: ${d.ataque.armaNombre || 'el golpe'} ${dn.crudo} − ${defTxt(dn)}${dn.freno ? ` − ${dn.freno}` : ''} = ${dn.recibido} · ${magIcono(dn.magico.tipo)} ${String(dn.magico.tipo).toLowerCase()} ${dn.magico.total}${magMult(dn.magico)}${dn.magico.resEl ? ` − ${dn.magico.resEl}` : ''} = ${dn.magico.recibido} directo · total ${_fmt(_num(dn.recibido) + _num(dn.magico.recibido))} (${dn.hpAntes} → ${dn.magico.hpDespues} HP)`);   // 🔥 el golpe y el elemental en UNA línea que cierra (dueño, 2026-11-04)
-      else L.push(`Daño: ${dn.crudo} − ${defTxt(dn)}${dn.freno ? ` − ${dn.freno}` : ''} = ${dn.recibido} (${dn.hpAntes} → ${dn.hpDespues} HP)`);
+      else if(crit) L.push(`Daño: ${dn.crudo} × ${dn.mult} = ${dn.golpe} derecho a la vida (vida ${vidaCambioDn(dn)})`);
+      else if(dn.mitad) L.push(`Daño: pasó la mitad → ${entroDn(dn)} (vida ${vidaCambioDn(dn)})`);
+      else if(magJunto(dn) && (juntoMag = true)) L.push(`Daño: ${d.ataque.armaNombre || 'el golpe'} ${dn.crudo} − ${defTxt(dn)}${dn.freno ? ` − ${dn.freno}` : ''} = ${entroDn(dn)} · ${magIcono(dn.magico.tipo)} ${String(dn.magico.tipo).toLowerCase()} ${dn.magico.total}${magMult(dn.magico)}${dn.magico.resEl ? ` − ${dn.magico.resEl}` : ''} = ${dn.magico.recibido} directo · total ${_fmt(entroDn(dn) + entroDn(dn.magico))} (vida ${vidaCambioDn(dn)})`);   // 🔥 el golpe y el elemental en UNA línea que cierra (dueño, 2026-11-04)
+      else L.push(`Daño: ${dn.crudo} − ${defTxt(dn)}${dn.freno ? ` − ${dn.freno}` : ''} = ${entroDn(dn)} (vida ${vidaCambioDn(dn)})`);
     }
     if(juntoMag) L.push(`   (${magIcono(dn.magico.tipo)} ${dn.magico.formula}: ignora la Defensa, sin multiplicar por crítico)`);
-    else if(dn && dn.magico) L.push(`${magTitulo(dn.magico.tipo)}: ${dn.magico.total}${magMult(dn.magico)} (${dn.magico.formula}; ignora la Defensa, sin multiplicar${dn.magico.resEl ? `; − ${dn.magico.resEl}` : ''})${dn.magico.recibido !== undefined ? ` → recibió ${dn.magico.recibido}` : ''}${dn.magico.hpDespues !== undefined ? ` (${dn.magico.hpAntes} → ${dn.magico.hpDespues} HP)` : ''}`);
+    else if(dn && dn.magico) L.push(`${magTitulo(dn.magico.tipo)}: ${dn.magico.total}${magMult(dn.magico)} (${dn.magico.formula}; ignora la Defensa, sin multiplicar${dn.magico.resEl ? `; − ${dn.magico.resEl}` : ''})${dn.magico.recibido !== undefined ? ` → recibió ${entroDn(dn.magico)}` : ''}${dn.magico.hpDespues !== undefined ? ` (vida ${vidaDn(dn.magico.hpAntes, dn.magico.extraAntes, dn.magico.hpMax || dn.hpMax)} → ${vidaDn(dn.magico.hpDespues, dn.magico.extraDespues, dn.magico.hpMax || dn.hpMax)})` : ''}`);
     if(dn && dn.porDano) L.push(`${dn.porDano.estado} ×${dn.porDano.stacks} (por ${dn.porDano.entro} de daño)${dn.porDano.manual ? ' (a mano)' : ''}`);
     if(dn && dn.luzSanadora) L.push(`☀ Luz sanadora (${_num(dn.luzSanadora.pct)} %): ${dn.luzSanadora.quien || d.atacante.nombre} se cura ${dn.luzSanadora.monto}${dn.luzSanadora.manual ? ` (a mano${dn.luzSanadora.motivo ? ': ' + dn.luzSanadora.motivo : ''})` : dn.luzSanadora.hpAntes !== undefined && dn.luzSanadora.hpAntes !== null ? ` (${dn.luzSanadora.hpAntes} → ${dn.luzSanadora.hpDespues} HP)` : ''}`);
     if(dn && dn.drena) L.push(`Drena: ${dn.drena.quien || d.atacante.nombre} se cura ${dn.drena.monto}${dn.drena.manual ? ` (a mano${dn.drena.motivo ? ': ' + dn.drena.motivo : ''})` : `${dn.drena.hpAntes !== undefined && dn.drena.hpAntes !== null ? ` (${dn.drena.hpAntes} → ${dn.drena.hpDespues} HP)` : ''}${_num(dn.drena.excedente) ? ` · Vida extra ${dn.drena.excedente}` : ''}${dn.drena.nota ? ' · ' + dn.drena.nota : ''}`}`);
@@ -1583,7 +2010,7 @@ const Duelo = (() => {
       else if(ef.aplicado) L.push(`✔ ${ef.nombre}${siempreEf(ef) ? '' : ' (' + pctEf(ef) + ' %)'}: aplicado${ef.nota ? ' · ' + ef.nota : ''}`);
       else L.push(`? ${ef.nombre}: quedó sin resolver`);
     });
-    const fin = d.hab ? {pego: 'La habilidad funcionó', fallo: 'El objetivo la resistió'}[d.resultado] : {pego: 'El golpe pegó', fallo: 'El golpe falló', bloqueado: 'El golpe fue bloqueado', mitad: 'Pasó la mitad del daño', desarmado: `${d.ataque && d.ataque.desarme && d.ataque.desarme.quien ? d.ataque.desarme.quien : 'Lo'} desarmó al otro`}[d.resultado];
+    const fin = d.contacto && d.contacto.caido ? `${d.defensor.nombre} está caído: no esquiva y el área no lo alcanza` : d.hab ? {pego: 'La habilidad funcionó', fallo: 'El objetivo la resistió'}[d.resultado] : {pego: 'El golpe pegó', fallo: 'El golpe falló', bloqueado: 'El golpe fue bloqueado', mitad: 'Pasó la mitad del daño', desarmado: `${d.ataque && d.ataque.desarme && d.ataque.desarme.quien ? d.ataque.desarme.quien : 'Lo'} desarmó al otro`}[d.resultado];
     if(fin) L.push(`Resultado: ${fin}`);
     return L;
   }
@@ -1610,15 +2037,33 @@ const Duelo = (() => {
         const entro = _num(dn.recibido) + _num(dn.vidaAbs) + (dn.magico ? _num(dn.magico.recibido) : 0);
         const hpFin = magJunto(dn) ? dn.magico.hpDespues : dn.hpDespues;   // 🔥 con el elemental del arma, la vida al final de los dos (2026-11-04)
         if(dn.manual) partes.push(`Le hizo ${_fmt(_num(dn.golpe))} de daño (a mano).`);
-        else if(_num(hpFin) <= 0 && _num(dn.hpAntes) > 0 && entro > _num(dn.hpAntes)) partes.push(`Le hizo ${_fmt(entro)} de daño y ${D} cayó.`);   // más que la vida que tenía (dueño, 2026-11-03: decía «le bajó 18» con 6 de vida)
+        else if(_num(hpFin) <= 0 && _num(dn.hpAntes) > 0 && entro > _num(dn.hpAntes)) partes.push(`Le hizo ${_fmt(entro)} de daño y ${D} ${d.defensor && d.defensor.objeto ? 'se rompió' : 'cayó'}.`);   // más que la vida que tenía (dueño, 2026-11-03: decía «le bajó 18» con 6 de vida)
         else{
-          partes.push(entro > 0 ? `Le bajó ${_fmt(entro)} de vida.` : 'No le hizo daño (lo frenaron la armadura o el escudo).');
-          if(_num(hpFin) <= 0 && _num(dn.hpAntes) > 0) partes.push(`${D} cayó.`);
+          // 🔥 (2026-11-23) lo que lo frenó, de la cuenta del daño («Resistencia al fuego»…): antes decía siempre «la armadura o el escudo».
+          const frenos = [...new Set((Array.isArray(dn.cuenta) ? dn.cuenta : []).filter(x => x && x.s === '−' && x.txt).map(x => String(x.txt)))];
+          partes.push(entro > 0 ? `Le bajó ${_fmt(entro)} de vida.` : frenos.length ? `No le hizo daño (lo frenó: ${frenos.join(', ')}).` : (d.hab && d.hab.dano && d.hab.dano.diferencia && _num(dn.crudo) <= 0) ? 'No le hizo daño (empate: la diferencia es 0).' : 'No le hizo daño (lo frenaron la armadura o el escudo).');   // 🦟 (2026-12-07) el daño «la diferencia» en un empate
+          if(_num(hpFin) <= 0 && _num(dn.hpAntes) > 0) partes.push(`${D} ${d.defensor && d.defensor.objeto ? 'se rompió 💥' : 'cayó'}.`);   // 📦 un objeto se rompe (2026-11-25)
         }
       }
       if((d.efectos || []).some(ef => ef && _num(ef.trae) > 0 && ef.aplicado && !ef.omitido && !ef.sinEfecto)) partes.push('Lo enganchó y lo arrastró hasta dejarlo pegado.');   // 🪝 Arrastrar (2026-11-04)
-      const est = (d.efectos || []).filter(ef => ef && ef.aplicado && !ef.omitido && !ef.sinEfecto && !(_num(ef.trae) > 0)).map(ef => (ef.spec && ef.spec.nombre) || ef.nombre).filter(Boolean);   // el estado que quedó (Rompe armadura → «Armadura rota», 2026-11-03)
+      if((d.efectos || []).some(ef => ef && ef.firme && ef.aplicado && !ef.omitido && !ef.sinEfecto)) partes.push('¡Inamovible! No lo mueven.');   // 🦶 (2026-11-12)
+      // (2026-11-09, cola de pruebas 9: el efecto que frenó el Invulnerable —nota «no entró: …»— no cuenta como que «quedó con»: se dice aparte)
+      const noEntro = ef => /^no entró/i.test(String(ef.nota || ''));
+      // ✨ La purga y la cura no son estados (2026-11-19, Purificar del Protector: decía «Quedó con Purga, Curación»): se cuenta lo que hicieron.
+      const esPurga = ef => !!(ef && (ef.purga || (ef.spec && ef.spec.purga))), esCura = ef => !!(ef && (_num(ef.cura) > 0 || (ef.spec && ef.spec.cura))), esRoboEf = ef => !!ef && /^robo$/i.test(String((ef.spec && ef.spec.nombre) || ef.nombre || '').trim()), noEstado = ef => esPurga(ef) || esCura(ef) || esRoboEf(ef);   // 🫳 el Robo tampoco (2026-12-04: decía «Quedó con Robo»)
+      const est = (d.efectos || []).filter(ef => ef && ef.aplicado && !ef.omitido && !ef.sinEfecto && !noEntro(ef) && !(_num(ef.trae) > 0) && !ef.firme && !noEstado(ef)).map(ef => (ef.spec && ef.spec.nombre) || ef.nombre).filter(Boolean);   // el estado que quedó (Rompe armadura → «Armadura rota», 2026-11-03)
       if(est.length) partes.push(`Quedó con ${est.join(', ')}.`);
+      (d.efectos || []).filter(ef => ef && ef.aplicado && !ef.omitido && noEstado(ef)).forEach(ef => {
+        const nota = String(ef.nota || '').trim();
+        if(esRoboEf(ef)){ partes.push(nota ? `${nota.charAt(0).toUpperCase()}${nota.slice(1)}.` : 'Le robó algo.'); return; }
+        if(esPurga(ef)) partes.push(nota ? `${nota.charAt(0).toUpperCase()}${nota.slice(1)}.` : 'Le sacó el estado malo más reciente.');
+        else partes.push(/^\+/.test(nota) ? `Lo curó ${nota}.` : nota ? `Curación: ${nota}.` : `Lo curó ${_fmt(_num(ef.cura) || _num(ef.spec && ef.spec.cura))}.`);
+      });
+      const frenados = (d.efectos || []).filter(ef => ef && ef.aplicado && !ef.omitido && noEntro(ef)).map(ef => (ef.spec && ef.spec.nombre) || ef.nombre).filter(Boolean);
+      if(frenados.length) partes.push(`No le entró ${frenados.join(', ')} (${String((d.efectos.find(ef => ef && noEntro(ef)) || {}).nota).replace(/^no entró:\s*/i, '').replace(/\s*\(.*$/, '')}).`);
+      // 🎲 Una chance que no salió (tanda 3 de docs/auditoria-tiradas.md, 2026-11-10: el duelo de chances decía «Funcionó» aunque el dado fallara)
+      const noSalio = (d.efectos || []).filter(ef => ef && ef.res && !ef.res.exito && !ef.omitido).map(ef => ef.nombre).filter(Boolean);
+      if(!partes.length && noSalio.length) partes.push(`No le entró ${noSalio.join(', ')}: no salió en el dado.`);
       if(!partes.length) partes.push(d.hab ? 'Funcionó.' : 'Le pegó.');
       fin = partes.join(' ');
     }
@@ -1626,8 +2071,10 @@ const Duelo = (() => {
   }
   // Cuando un duelo termina, quien lo creó publica UNA línea de resumen en la Mesa (se «reclama» con `resumido`).
   async function publicarResumenSiCorresponde(d){
-    if(d.estado !== 'resuelto' || d.resumido || d.creadoPor !== yo() || aplicando.has(d.id + ':resumen')) return;
-    aplicando.add(d.id + ':resumen');
+    const kRes = d.id + ':resumen' + (generacion(d) ? '#' + generacion(d) : '');
+    if(d.estado !== 'resuelto' || d.resumido || d.creadoPor !== yo() || aplicando.has(kRes)) return;
+    if(d.hab && (d.hab.soloTirada || d.hab.esquiva)) return;   // 🌩 la cuenta de proyectiles y el «¿Esquiva?» (js/118): ya los cuenta la Mesa con su línea
+    aplicando.add(kRes);
     const ref = col().doc(d.id);
     let datos = null;
     try{
@@ -1641,11 +2088,14 @@ const Duelo = (() => {
         datos = m;
       });
       if(datos){
-        await fbDb.collection(fbRutaCampana('tiradas')).add({
+        const linea = await fbDb.collection(fbRutaCampana('tiradas')).add({
           uid: yo(), jugador: fbMiembro.nombre, quien: '', origen: `⚔ Resumen del duelo · ${datos.atacante.nombre} → ${datos.defensor.nombre}`,
-          formula: lineasResumen(datos).join('\n').slice(0, 900), texto: fraseResumen(datos), rolls: [], mod: 0, total: 0, desde: 'reporte',
+          formula: lineasResumen(datos).join('\n').slice(0, 900), texto: fraseResumen(datos), rolls: [], mod: 0, total: 0,
+          ...((esOculto(datos) && ocultaMesa(datos.id, 'reporte', datos)) || {desde: 'reporte'}),   // 🙈 un duelo oculto: solo lo ve el bando del escondido
           cuando: firebase.firestore.FieldValue.serverTimestamp(),
         });
+        // ↩ (parte B) qué línea de la Mesa es la de este resultado: si después se deshace con Enyetar, esa es la que se tacha.
+        try{ await ref.update({'ataque.resumenMesa': linea.id}); }catch(err){ console.error('Duelo: no se pudo anotar la línea del resumen', err); }
       }
     }catch(err){ console.error('Duelo: no se pudo publicar el resumen', err); }
   }
@@ -1660,7 +2110,7 @@ const Duelo = (() => {
       if(!doc.exists) return;
       const m = {...doc.data()};
       const ef = (m.efectos || [])[i];
-      if(!ef || ef.aplicado || (ef.aplicar !== 'pedido' && ef.aplicar !== 'pedido-gm' && ef.aplicar !== 'pedido-mapa' && ef.aplicar !== 'pedido-lados')) return;
+      if(!ef || ef.aplicado || yetaFrena(m, 'efectos') || (ef.aplicar !== 'pedido' && ef.aplicar !== 'pedido-gm' && ef.aplicar !== 'pedido-mapa' && ef.aplicar !== 'pedido-lados')) return;
       m.efectos = m.efectos.map((e, k) => k === i ? {...e, aplicar: 'en-curso'} : e);
       tx.update(ref, cambiosDe(m));
       mio = true;
@@ -1675,14 +2125,24 @@ const Duelo = (() => {
      de la sesión en «El origen de las especies»: «como GM, parrié con un creep, el bloqueo falló y pasó la mitad del daño, pero nunca me apareció
      el anuncio "te entró X daño — aplicar"»): el GM lo aplica con su clic. */
   const pideAceptar = d => !!(d && d.defensor);
-  async function aceptarDano(id){
+  // ✍ El botón chico «Otro valor» y, abierto, el campo con lo que sugiere el duelo ya escrito (lo que entra a la vida).
+  function otroValorHtml(d, sugerido){
+    const sug = Math.max(0, Math.round(_num(sugerido)));
+    if(!otroValorAbierto.has(d.id)) return ` <button type="button" class="sec" data-dano-otro data-sug="${sug}" style="font-size:13px;padding:6px 12px;margin-left:6px">✍ Otro valor</button>`;
+    return `<div class="duelo-man" style="justify-content:center;margin-top:8px">✍ Le entra a la vida: <input type="number" min="0" data-dano-valor value="${_esc(manual['otro:' + d.id] !== undefined ? manual['otro:' + d.id] : String(sug))}" style="width:70px">`
+      + ` <button type="button" data-dano-valor-ok data-sug="${sug}">Aplicar este valor</button> <button type="button" class="sec" data-dano-otro-no>✕</button></div>`
+      + `<div class="duelo-nota" style="margin-top:4px">El duelo sugiere ${_fmt(sug)}. Lo que escribas entra directo a la vida (sin restar Defensa ni escudos); lo que depende del daño se calcula con ese número.</div>`;
+  }
+  /* ✍ «Otro valor» (2026-11-06, dueño: «la instancia de aplicar el daño… la opción de aplicar a mano un valor diferente al que te sugiere el
+     duelo»): `aMano = {valor, sugerido}` = lo que ENTRA A LA VIDA, tal cual (el mapa no le resta nada; lo que depende del daño se calcula con eso). */
+  async function aceptarDano(id, valor, sugerido){
     const ref = col().doc(id);
     await fbDb.runTransaction(async tx => {
       const doc = await tx.get(ref);
       if(!doc.exists) return;
       const m = {...doc.data()};
-      if(m.fase !== 'dano' || !m.dano || m.dano.aplicado || m.dano.aceptado) return;
-      m.dano = {...m.dano, aceptado: yo()};
+      if(m.fase !== 'dano' || !m.dano || m.dano.aplicado || m.dano.aceptado || danoPend(m.dano) || yetaFrena(m, 'dano')) return;
+      m.dano = {...m.dano, aceptado: yo(), ...(valor !== undefined && valor !== null ? {aMano: {valor: Math.max(0, Math.round(_num(valor))), sugerido: Math.max(0, Math.round(_num(sugerido)))}} : {})};
       tx.update(ref, cambiosDe(m));
     });
   }
@@ -1695,7 +2155,7 @@ const Duelo = (() => {
       const doc = await tx.get(ref);
       if(!doc.exists) return;
       const m = {...doc.data()};
-      if(m.fase !== 'dano' || !m.dano || m.dano.aplicado || tomado(m.dano)) return;
+      if(m.fase !== 'dano' || !m.dano || m.dano.aplicado || tomado(m.dano) || danoPend(m.dano) || yetaFrena(m, 'dano')) return;
       if(pideAceptar(m) && !m.dano.aceptado) return;   // 💔 espera el OK de quien lo recibe
       m.dano = {...m.dano, reclamado: yo()};
       tx.update(ref, cambiosDe(m));
@@ -1705,7 +2165,7 @@ const Duelo = (() => {
   }
   async function guardarAplicacion(id, info){
     const ref = col().doc(id);
-    let anuncio = '';
+    let anuncio = '', delatado = false;
     await fbDb.runTransaction(async tx => {
       anuncio = '';
       const doc = await tx.get(ref);
@@ -1713,6 +2173,7 @@ const Duelo = (() => {
       const m = {...doc.data()};
       if(m.fase !== 'dano' || !m.dano || m.dano.aplicado) return;
       m.dano = {...m.dano, ...info, aplicado: true};
+      delatado = delatadoEn(m);
       // ¿El golpe hizo daño? Los efectos que lo necesitan no entran si la armadura lo absorbió todo.
       const dn0 = m.dano;
       // 🛡/❤ (P227, dueño, 2026-10-27): lo que se lleva la Vida extra es daño (es vida); lo que se come un escudo, no (es el escudo).
@@ -1722,19 +2183,22 @@ const Duelo = (() => {
       if((m.efectos || []).length){ m.fase = 'efectos'; m.estado = 'esperando'; cerrarSiListo(m); }
       else{ m.fase = 'fin'; m.estado = 'resuelto'; }
       tx.update(ref, cambiosDe(m));
-      const dn = m.dano, crit = m.resultado === 'pego' && m.crit && m.crit.critico;
+      const dn = danoSinRes(m.dano), crit = m.resultado === 'pego' && m.crit && m.crit.critico;   // (la Mesa: sin el número de su resistencia, P297)
       anuncio = dn.manual ? `⚔ ${m.atacante.nombre} le pegó a ${m.defensor.nombre}${crit ? ' con crítico ×' + m.crit.mult : ''}: ${dn.golpe} de daño (aplicalo a mano)`
         : dn.invulnerable ? `⚔ ${m.atacante.nombre} → ${m.defensor.nombre}: Invulnerable, el golpe no hizo nada`
-        : tieneCuenta(dn) ? `${crit ? '💥' : dn.mitad ? '⚠' : '⚔'} ${m.atacante.nombre} → ${m.defensor.nombre}: ${cuentaTxt(dn)} (${dn.hpAntes} → ${dn.hpDespues} HP)`
-        : crit ? `💥 ${m.atacante.nombre} → ${m.defensor.nombre}: ${dn.golpe} de daño (×${m.crit.mult}) derecho a la vida (${dn.hpAntes} → ${dn.hpDespues} HP)`
-        : dn.mitad ? `⚠ ${m.atacante.nombre} → ${m.defensor.nombre}: pasó la mitad: ${dn.recibido} de daño (${dn.hpAntes} → ${dn.hpDespues} HP)`
+        : dn.aMano ? `✍ ${m.atacante.nombre} → ${m.defensor.nombre}: se aplicó a mano: ${_fmt(dn.aMano.valor)} de daño (el duelo sugería ${_fmt(dn.aMano.sugerido)}) (vida ${vidaCambioDn(dn)})`
+        : tieneCuenta(dn) ? `${crit ? '💥' : dn.mitad ? '⚠' : '⚔'} ${m.atacante.nombre} → ${m.defensor.nombre}: ${cuentaTxt(dn)} (vida ${vidaCambioDn(dn)})`
+        : crit ? `💥 ${m.atacante.nombre} → ${m.defensor.nombre}: ${dn.golpe} de daño (×${m.crit.mult}) derecho a la vida (vida ${vidaCambioDn(dn)})`
+        : dn.mitad ? `⚠ ${m.atacante.nombre} → ${m.defensor.nombre}: pasó la mitad: ${entroDn(dn)} de daño (vida ${vidaCambioDn(dn)})`
         // El daño especial (ignora la Defensa): lo que lo frena va en `freno` (Defensa especial, Res. elemental) — no se repite como «Defensa» (2026-10-07).
-        : dn.ignoraDef ? `⚔ ${m.atacante.nombre} → ${m.defensor.nombre}: ${dn.crudo}${dn.cargaMult ? ` (${dn.cargaMult})` : ''}${dn.freno ? ` − ${dn.freno}` : ''} = ${dn.recibido} de daño, directo a la vida (${dn.hpAntes} → ${dn.hpDespues} HP)`
-        : `⚔ ${m.atacante.nombre} → ${m.defensor.nombre}: ${dn.crudo} − ${defTxt(dn)}${dn.freno ? ` − ${dn.freno}` : ''} = ${dn.recibido} de daño (${dn.hpAntes} → ${dn.hpDespues} HP)`;
-      if(magJunto(dn) && !dn.manual && !dn.invulnerable) anuncio += ` · ${magIcono(dn.magico.tipo)} + ${dn.magico.recibido} de ${String(dn.magico.tipo).toLowerCase()} directo = ${_fmt(_num(dn.recibido) + _num(dn.magico.recibido))} en total (${dn.hpAntes} → ${dn.magico.hpDespues} HP)`;   // 🔥 el elemental del arma en la misma cuenta (2026-11-04)
+        : dn.ignoraDef ? `⚔ ${m.atacante.nombre} → ${m.defensor.nombre}: ${dn.crudo}${dn.cargaMult ? ` (${dn.cargaMult})` : ''}${dn.freno ? ` − ${dn.freno}` : ''} = ${entroDn(dn)} de daño, directo a la vida (vida ${vidaCambioDn(dn)})`
+        : `⚔ ${m.atacante.nombre} → ${m.defensor.nombre}: ${dn.crudo} − ${defTxt(dn)}${dn.freno ? ` − ${dn.freno}` : ''} = ${entroDn(dn)} de daño (vida ${vidaCambioDn(dn)})`;
+      if(m.crit && m.crit.objeto) anuncio += ' · 📦 contra un objeto no hay crítico';   // (P306 b, 2026-11-25)
+      if(_num(dn.ensana) > 0 && !dn.manual && !dn.aMano) anuncio += ` · 🦡 Ensañamiento: +${_num(dn.ensana)} al daño (tiene un estado negativo)`;   // (el Tejón de las cumbres, 2026-12-15; js/65)
+      if(magJunto(dn) && !dn.manual && !dn.invulnerable && !dn.aMano) anuncio += ` · ${magIcono(dn.magico.tipo)} + ${dn.magico.recibido} de ${String(dn.magico.tipo).toLowerCase()} directo = ${_fmt(entroDn(dn) + entroDn(dn.magico))} en total (vida ${vidaCambioDn(dn)})`;   // 🔥 el elemental del arma en la misma cuenta (2026-11-04)
       if(_num(dn.mitiMiti) > 0 && !dn.manual && !tieneCuenta(dn)) anuncio += ` · 🛡 ${dn.mitiMitiNombre || 'su protector'} se llevó ${_num(dn.mitiMiti)} (${dn.mitiMitiTxt || 'Miti-Miti'})`;   // Miti-Miti (Tanque, 2026-10-11): lo que se llevó el protector
     });
-    anunciarMesa(anuncio);
+    anunciarMesa(anuncio, delatado ? null : id);   // 🕶 si el golpe lo delató, la cuenta del daño ya va a la vista
   }
 
   // Empate con «+» en las dos (o en ninguna): el primero que elige par o impar decide; se tira un d6 y gana el que acierta.
@@ -1748,7 +2212,7 @@ const Duelo = (() => {
       const doc = await tx.get(ref);
       if(!doc.exists) return;
       const m = {...doc.data()};
-      if(m.estado !== 'empate' || !m.empate || m.empate.moneda) return;   // ya lo eligió el otro
+      if(m.estado !== 'empate' || !m.empate || m.empate.moneda || yetaFrena(m, 'desempate')) return;   // ya lo eligió el otro (o 😈 en pausa por Enyetar)
       const par = m.empate.par;
       const resultado = 1 + Math.floor(Math.random() * 6);
       const esPar = resultado % 2 === 0;
@@ -1761,8 +2225,8 @@ const Duelo = (() => {
       const quienTiro = quien === 'atacante' ? m.atacante.nombre : m.defensor.nombre;
       publicar = {origen: `${quienTiro} · Empate: ${eleccion}`, r: {formula: '1d6', rolls: [resultado], mod: 0, total: resultado}};
     });
-    if(publicar && typeof mesaPublicar === 'function'){ try{ mesaPublicar(publicar.origen, publicar.r); }catch(err){} }
-    anunciarMesa(anuncio);
+    if(publicar && typeof mesaPublicar === 'function'){ try{ mesaPublicar(publicar.origen, conOculta(id, publicar.r)); }catch(err){} }
+    anunciarMesa(anuncio, id);
   }
 
   /* ✊ O con piedra, papel o tijera (dueño, 2026-10-30: «que te ofrezca ese mismo método o piedra, papel o tijera; el primero que haga el clic
@@ -1778,7 +2242,7 @@ const Duelo = (() => {
       const doc = await tx.get(ref);
       if(!doc.exists) return;
       const m = {...doc.data()};
-      if(m.estado !== 'empate' || !m.empate || m.empate.moneda || m.empate.ppt) return;   // ya lo eligió el otro
+      if(m.estado !== 'empate' || !m.empate || m.empate.moneda || m.empate.ppt || yetaFrena(m, 'desempate')) return;   // ya lo eligió el otro (o 😈 en pausa por Enyetar)
       if(!pptPosible(m)){ error = 'Los dos lados son de la misma persona: desempatá con par o impar'; return; }
       const r = PPT.ref();
       tx.set(r, PPT.docNuevo({a: {uid: m.atacante.uid, nombre: m.atacante.nombre}, b: {uid: m.defensor.uid, nombre: m.defensor.nombre},
@@ -1788,7 +2252,7 @@ const Duelo = (() => {
     });
     if(error){ _toast(error); return; }
     if(pptId){
-      anunciarMesa(`⚖ Empate en el duelo: se desempata con ✊ piedra, papel o tijera`);
+      anunciarMesa(`⚖ Empate en el duelo: se desempata con ✊ piedra, papel o tijera`, id);
       vigilarPpt(id, pptId);
     }
   }
@@ -1814,7 +2278,7 @@ const Duelo = (() => {
       anuncio = textoDesempate(m, par, r);
       tx.update(ref, cambiosDe(m));
     });
-    anunciarMesa(anuncio);
+    anunciarMesa(anuncio, id);
   }
 
   /* ---------- 🎬 El cuadro nace del token y vuelve a él (dueño, 2026-11-03: «al abrirse un duelo… desde el token del personaje o creep con el
@@ -1828,7 +2292,7 @@ const Duelo = (() => {
   // siguiente»): dura ~1,25 s (dos anillos de 1 s, el segundo a los 0,25 s); el cuadro crece cuando el pulso ya se apaga.
   const ANIM_ABRIR = 520, ANIM_CERRAR = 420, ANIM_PAUSA = 200, PULSO_ANTES = 1150, PULSO_DESPUES = 1250;
   let esperarAbrirHasta = 0;   // en una cascada, el nuevo espera a que el anterior termine de volver a su token
-  const pocoMovimiento = () => { try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } };
+  const pocoMovimiento = () => { try{ return menosAnimaciones(); }catch(e){ return false; } };
   function ladoDelOtro(d){
     if(!d) return null;
     if(esMio(d.atacante)) return d.defensor || null;
@@ -1920,6 +2384,7 @@ const Duelo = (() => {
     if(!disponible()) return;
     descartados.delete(id);
     if(actual && actual.id === id){
+      if(actual.min && autoCierre && autoCierre.id === id && !autoCierre.espera){ autoCierreQuieto(); actual.apartado = false; }   // 🗕 lo abrió desde la tira: queda abierto
       actual.min = false;
       const f0 = document.getElementById('duelo-fondo');
       if(f0) f0.classList.remove('min');
@@ -1940,6 +2405,8 @@ const Duelo = (() => {
       if(!doc.exists){ _toast('Ese duelo ya no existe'); cerrar(); return; }
       if(!actual || actual.id !== id) return;
       actual.dato = {id, ...doc.data()};
+      // 😈 El duelo de una maldición que va adentro de otro (A3): en vez de su cuadro, el del duelo en pausa (ahí se tira).
+      { const pa = esDueloYeta(actual.dato) ? yetaPadreDe(actual.dato) : null; if(pa){ const pid = pa.id; setTimeout(() => abrir(pid), 0); return; } }
       if(!actual.otroToken){ const o = ladoDelOtro(actual.dato); actual.otroToken = (o && o.tokenId) || ''; }
       // 🛡 Cambió el defensor (Interponerse): el cuadro vuelve al que defendía y sale de nuevo del que se interpuso, como un duelo nuevo.
       { const defTok = String((actual.dato.defensor && actual.dato.defensor.tokenId) || '');
@@ -1967,7 +2434,69 @@ const Duelo = (() => {
   const esMio = lado => { if(!lado) return false; const c = controlDe(lado); return c ? c === yo() : lado.uid === yo(); };
   // ¿Puede esta pestaña tirar por ese lado con su propio código (o pidiéndolo al iframe)?
   const puedoTirarYo = lado => esMio(lado) && !!(cfgEscuchar.relay || (hooks() && hooks().soy && hooks().soy(lado)));
-  const puedoAMano = lado => soyGM() || esMio(lado);
+  const puedoAMano = (lado, d) => soyGM() || esMio(lado) || porOcultoAtq(d);
+  /* 🙈 Un área que alcanza a alguien que el bando atacante NO ve (2026-11-22, P263; dueño: «no se debería abrir el duelo para el atacante. Al
+     personaje en sigilo sí se le debe ofrecer la oportunidad de esquivar… y si lo logra, todo eso debería pasar desapercibido por el equipo rival»):
+     el mapa lo lanza como un área aparte con `grupo.oculto` (vtt-hexgrid/js/13), con la tirada de quien la lanzó ya hecha. Ese duelo solo lo ve quien
+     maneja al escondido (su jugador, el GM si es un creep, el GM con 👁 Revelar) o quien lo esté viendo (`cfg.veOculto`); las demás pantallas no lo
+     abren, no lo nombran ni lo cuentan en la Crónica, y sus líneas de la Mesa van marcadas `oculta-pj` / `oculta-creep` (las ve solo su bando).
+     Quien maneja al escondido hace también lo que le tocaría al atacante (los efectos), y si nadie lo resuelve en OCULTO_MS, la pantalla del GM lo
+     resuelve sola (revisarOcultos). */
+  const esOculto = d => !!(d && d.grupo && d.grupo.oculto);
+  /* ⏳ El duelo de la tanda del Mantenimiento de una zona (los Pedos Tóxicos; P295, dueño, 2026-11-25: «cada afectado resiste en su momento»): cada uno
+     resiste en su pantalla, y si no contesta en OCULTO_MS (40 s) lo hace la pantalla del GM por él, como en el duelo oculto (revisarOcultos). */
+  const venceSolo = d => esOculto(d) || !!(d && d.grupo && d.hab && d.hab.zonaId && _num(d.hab.mant) > 0);
+  // 🕶 El escondido de un duelo oculto se delató con el golpe (el mapa lo deja en `dano.delatado`, vtt-hexgrid/js/13): lo que sigue va sin marca.
+  const delatadoEn = d => !!(d && d.dano && d.dano.delatado);
+  function veoOcultoAhora(d){
+    if(esMio(d.defensor)) return true;
+    if(cfgEscuchar.veOculto){ try{ return !!cfgEscuchar.veOculto(d); }catch(err){ return false; } }
+    return soyGM() && d.defensor && d.defensor.tipo === 'creep';   // (sin mapa: la ficha suelta y GM Tools)
+  }
+  // Lo que esta pantalla no vio mientras pasaba, no lo ve después aunque el escondido quede a la vista (visto probándolo: el creep perdió el sigilo
+  // y aparecían los botones «🛡 Falló…» de los duelos de antes). Mientras sigue en curso, sí (el GM que prende 👁 Revelar lo oculto).
+  const ocultoNoVisto = new Set();
+  function veoOculto(d){
+    if(!esOculto(d)) return true;
+    if(!veoOcultoAhora(d)){ if(d.id) ocultoNoVisto.add(d.id); return false; }
+    return !(d.id && ocultoNoVisto.has(d.id) && d.estado !== 'esperando' && d.estado !== 'empate');
+  }
+  const porOcultoAtq = d => !!(d && esOculto(d) && esMio(d.defensor));   // quien maneja al escondido hace lo del atacante
+  // 👁 El GM prendió o apagó «Revelar lo oculto» (2026-11-24): la lista se vuelve a mirar al toque (antes esperaba al próximo cambio de un duelo).
+  // Al apagarlo, el duelo oculto que tenía abierto se cierra (sigue en curso: lo resuelve quien maneja al escondido).
+  function refiltrarOcultos(){
+    listaDuelos = todosDuelos.filter(veoOculto);
+    if(actual && actual.dato && esOculto(actual.dato) && !listaDuelos.some(d => d.id === actual.id)){ cerrar(); return; }
+    if(actual && actual.dato && esOculto(actual.dato)) dibujar();
+    dibujarChips();
+  }
+  // ¿Lo ve solo porque el GM está revelando lo oculto? (para el 👁 del cuadro y de su botón)
+  const ocultoPorOjo = d => !!(esOculto(d) && !esMio(d.defensor) && cfgEscuchar.veOcultoPorOjo && (() => { try{ return cfgEscuchar.veOcultoPorOjo(d); }catch(err){ return false; } })());
+  /* 🥷 El cartel del duelo aparte, solo para quien maneja al escondido (2026-11-29, dueño: «que se le comunique al usuario: tirá para esquivar, este
+     duelo lo ves solo vos, <rival> no sabe…»): todo duelo con `grupo.oculto` (áreas, ondas, conos, líneas, el Barrido). El texto: NoVisto.cartelDueloOculto. */
+  function ocultoCartelHtml(d){
+    if(!esOculto(d) || !esMio(d.defensor) || typeof NoVisto === 'undefined' || !NoVisto.cartelDueloOculto) return '';
+    if(ocultoPorOjo(d)) return '';
+    const c = d.hab && (d.hab.contra || [])[0];
+    const aTirar = d.estado === 'esperando' && d.fase === 'contacto' && !d.eva;
+    const resiste = c && !/^(eva|evasion|parry)$/i.test(String(c.stat || c.modo || ''));
+    const tirar = !aTirar ? '' : !d.hab ? 'defenderte' : resiste ? 'resistir' : 'esquivar';
+    const txt = NoVisto.cartelDueloOculto({rival: d.atacante && d.atacante.nombre, escondido: d.defensor.nombre, creep: d.defensor.tipo === 'creep',
+      tirar, etq: c ? c.etq : '', revela: !!d.grupo.atq});
+    const cuenta = ocultoCuentaTxtDe(d, Date.now());   // ⏱ (P421 ✅) cuánto falta para que se tire solo; ocultoCuentaTick lo pone al día cada segundo
+    return `<div class="duelo-interpuesto duelo-solo-vos" data-solo-vos>${_esc(txt)}<div class="duelo-solo-cuenta" data-solo-cuenta="${_esc(d.id)}"${cuenta ? '' : ' hidden'}>${_esc(cuenta)}</div></div>`;
+  }
+  const ocultoATirar = d => !!d && d.estado === 'esperando' && d.fase === 'contacto' && !d.eva;
+  // La marca de la Mesa de un duelo oculto: `oculta-<pj|creep>:<desde de siempre>` y la ficha del escondido (vtt-hexgrid/js/29 la filtra).
+  function ocultaMesa(id, desde, d){
+    const info = ocultosInfo.get(id) || (d && esOculto(d) ? {tipo: d.defensor && d.defensor.tipo === 'creep' ? 'creep' : 'pj', ficha: String((d.defensor && (d.defensor.ref || d.defensor.fichaId)) || '')} : null);
+    if(!info || info.delatado || delatadoEn(d)) return null;   // 🕶 se delató con el golpe: desde ahí, a la vista de todos (cola, 2026-11-24)
+    return {desde: `oculta-${info.tipo}:${desde || 'mapa'}`.slice(0, 40), ficha: info.ficha.slice(0, 80)};
+  }
+  function conOculta(id, r){
+    const oc = ocultaMesa(id, r && r.desde === 'gm' ? 'gm' : 'mapa');
+    return oc ? {...r, desde: oc.desde, ficha: oc.ficha} : r;
+  }
 
   // Envía un pedido al dueño del lado: en el mapa, al iframe; en una página suelta, se ejecuta acá.
   // Paso 4, etapa 3c-4c (2026-10-01): el mapa puede contestar él mismo por un lado (el personaje de su Botonera nueva) con
@@ -2115,9 +2644,20 @@ const Duelo = (() => {
      vuelve a tirar con el botón de siempre (dados 3D, mismo empate). Solo se puede mientras no pasó a una etapa posterior con tiradas (Bloqueo, crítico, daño) ni se aplicó daño ni
      efectos. El botón flotante 🪙 del cuadro lo ve quien tiene una moneda y puede reabrir alguna de sus tiradas; la página del dueño cobra los No2, tira la moneda (par se conserva,
      impar se rompe) y reabre. */
-  function puedeReabrir(m, campo){
-    if(!m || m.estado === 'cancelado' || m.dano) return false;
+  // `tipo` (2026-11-27, A2/A3): lo que está usando la pausa del duelo ('enyetar', 'moneda', 'polilla'…). Mientras hay una pausa encima, la tirada
+  // queda CONGELADA (dueño: «primero se resuelve enyetar, y sobre esa misma tirada se puede aplicar otra cosa una vez resuelta»): solo la puede cambiar
+  // lo que pausó el duelo.
+  function puedeReabrir(m, campo, tipo){
+    if(!m || m.estado === 'cancelado') return false;
+    if(enYeta(m) && yetaTipo(m) !== tipo) return false;
     if(m.rerollUsado && m.rerollUsado[campo]) return false;   // una moneda por tirada: esta ya usó la suya
+    // 🪙 El daño ya tirado de un duelo en curso (P368 3, dueño 2026-11-27: «la moneda de reroll… reemplaza una tirada por otra. Entonces, cualquier
+    // tirada puede ser reemplazada por otra»): mientras no se aplicó (ni lo tomó nadie para aplicarlo), se borra y se vuelve a tirar.
+    if(campo === 'dano' || esDanoAparte(campo)){
+      const dn = m.dano;
+      return !!(dn && tiroDe(m, campo) && !dn.aplicado && !tomado(dn) && !(m.efectos || []).some(e => e && (e.res || e.aplicado || e.aplicar)));
+    }
+    if(m.dano) return false;
     if((m.efectos || []).some(e => e && (e.res || e.aplicado || e.aplicar))) return false;
     const critHecho = !!(m.crit && m.crit.d20);
     if(campo === 'critico') return critHecho;
@@ -2126,8 +2666,90 @@ const Duelo = (() => {
     return false;
   }
   // La última tirada que hizo ese lado que todavía se puede reabrir (la más avanzada primero).
-  const campoReabrible = (m, lado) => (lado === 'atacante' ? ['critico', 'fuerza', 'pdg'] : ['bloqueo', 'eva']).find(c => puedeReabrir(m, c)) || null;
-  const etqCampo = (d, c) => c === 'pdg' ? etqTira(d) : c === 'eva' ? etqContra(d) : c === 'critico' ? 'los d20 del crítico' : ETIQ[c];
+  const campoReabrible = (m, lado) => (lado === 'atacante' ? ['salvaje', 'magico', 'dano', 'critico', 'fuerza', 'pdg'] : ['bloqueo', 'eva']).find(c => puedeReabrir(m, c)) || null;
+  const etqAparte = (d, c) => c === 'magico' ? `daño de ${((d.dano || {}).magico || {}).tipo || 'elemento'}` : `d6 del ${((d.dano || {}).salvaje || {}).nombre || 'Orbe salvaje'}`;
+  const etqCampo = (d, c) => esDanoAparte(c) ? etqAparte(d, c) : c === 'pdg' ? etqTira(d) : c === 'eva' ? etqContra(d) : c === 'critico' ? 'd20 del crítico' : c === 'dano' ? 'daño' : ETIQ[c];
+  // Cómo se nombra en una lista («Daño de Warrior · Hachero (14)»).
+  const etqLista = (d, c) => esDanoAparte(c) ? (s => s.charAt(0).toUpperCase() + s.slice(1))(etqAparte(d, c)) : c === 'critico' ? 'D20 del crítico' : c === 'dano' ? 'Daño' : etqCampo(d, c);
+  /* 😈 ENYETAR C (2026-11-27, dueño: «puede que la persona quiera rerolear no necesariamente la tirada de probabilidad de golpe, sino la tirada de daño…
+     del último duelo tenés estas tiradas, ¿cuál querés enyetar?»): TODAS las tiradas de cada lado, también el daño y los d20 del crítico.
+     · `tiroDe(m, campo)` → {total, formula, rolls, mod} de esa tirada (el daño: el total con lo de este objetivo; los d20 del crítico: el mejor);
+     · `tiradasDeLado(m, lado)` → los campos con tirada de ese lado (el atacante: PdG, Fuerza, d20 del crítico, daño; el defensor: Evasión, Bloqueo);
+     · `puedeCambiar(m, campo, tipo)` → esa tirada todavía se puede cambiar sin deshacer nada (el daño: tirado y sin aplicar; los d20: sin daño aplicado);
+     · `repetirTotal(t0, rolls, campo)` → el total de los dados nuevos con las MISMAS reglas que la tirada de antes: el «÷2» de un estado (para abajo,
+       mínimo 1, antes de lo que se sumó después: la Polilla, el Empower), la Evasión que nunca baja de 1 y el daño que no baja de 0. */
+  // 🔥 'magico' (el 1d6 de elemento del arma) y 🔮 'salvaje' (el d6 del Orbe salvaje), tiradas aparte (P368 2, dueño 2026-11-27: «la tirada de elemento
+  // y del orbe salvaje también»): viven adentro del daño (`dano.magico`, `dano.salvaje`), son del atacante y se cambian como el daño (sin aplicar).
+  const CAMPOS_LADO = {atacante: ['pdg', 'fuerza', 'critico', 'dano', 'magico', 'salvaje'], defensor: ['eva', 'bloqueo']};
+  const esDanoAparte = c => c === 'magico' || c === 'salvaje';
+  const tieneDados = f => /\d*d\d+/.test(String(f || ''));
+  function tiroDe(m, campo){
+    if(!m) return null;
+    if(campo === 'critico'){
+      const c = m.crit;
+      return c && c.critico && Array.isArray(c.d20) && c.d20.length ? {total: _num(c.mejor), formula: `${c.d20.length}d20${c.marca ? ' ' + c.marca : ''}`, rolls: c.d20.map(_num), mod: 0} : null;
+    }
+    if(campo === 'magico'){
+      const mg = m.dano && m.dano.magico;
+      if(!mg || mg.pend || !Array.isArray(mg.rolls) || !mg.rolls.length || !tieneDados(mg.formula)) return null;
+      const rolls = mg.rolls.map(_num);
+      return {total: _num(mg.total), formula: String(mg.formula || ''), rolls, mod: _num(mg.total) - rolls.reduce((a, b) => a + b, 0)};
+    }
+    if(campo === 'salvaje'){
+      const sv = m.dano && m.dano.salvaje;
+      if(!sv || sv.pend || !_num(sv.d)) return null;
+      return {total: _num(sv.d), formula: `1d6${sv.marca ? ' ' + sv.marca : ''}`, rolls: [_num(sv.d)], mod: 0};
+    }
+    if(campo === 'dano'){
+      const dn = m.dano;
+      if(!dn || dn.cuenta === true || dn.compartido || (m.hab && m.hab.soloTirada) || !tieneDados((dn.tiroBase && dn.tiroBase.formula) || dn.formula)) return null;
+      return {total: _num(dn.crudo), formula: String(dn.formula || ''), rolls: (dn.rolls || []).map(_num), mod: _num(dn.mod)};
+    }
+    const t = m[campo];
+    return t && (campo === 'pdg' || campo === 'eva' || campo === 'fuerza' || campo === 'bloqueo') ? t : null;
+  }
+  const tiradasDeLado = (m, lado) => (CAMPOS_LADO[lado] || []).filter(c => !!tiroDe(m, c));
+  function repetirTotal(t0, rolls, campo){
+    const f = String((t0 && t0.formula) || ''), mit = (f.match(/÷2/g) || []).length;
+    const suma = (rolls || []).reduce((a, b) => a + _num(b), 0);
+    let t = suma + _num(t0 && t0.mod);
+    if(mit){
+      const post = [...f.slice(f.lastIndexOf('÷2')).matchAll(/\+(\d+)\s*(?:🦋|💪)/gu)].reduce((a, x) => a + _num(x[1]), 0);
+      t -= post;
+      for(let i = 0; i < mit; i++) t = Math.max(1, Math.floor(t / 2));
+      t += post;
+    }
+    if(campo === 'eva') return Math.max(1, t);
+    if(campo === 'dano') return Math.max(0, t);
+    return t;
+  }
+  function puedeCambiar(m, campo, tipo){
+    if(campo === 'pdg' || campo === 'eva' || campo === 'fuerza' || campo === 'bloqueo') return puedeReabrir({...(m || {}), rerollUsado: null}, campo, tipo);
+    if(!m || m.estado === 'cancelado' || !tiroDe(m, campo) || (enYeta(m) && yetaTipo(m) !== tipo)) return false;
+    if((m.efectos || []).some(e => e && (e.res || e.aplicado || e.aplicar))) return false;
+    const dn = m.dano;
+    return !dn || (!dn.aplicado && !tomado(dn));
+  }
+  // ↩ Al deshacer el daño o los d20 del crítico: el daño vuelve a como lo dejó quien lo tiró (sin lo que anotó al aplicarse) y los efectos, sin tirar.
+  const DANO_BASE = ['crudo', 'formula', 'rolls', 'mod', 'tiroBase', 'drenaPct', 'defensaManual', 'magico', 'salvaje', 'compartido'];
+  const MAGICO_BASE = ['tipo', 'total', 'formula', 'rolls', 'pend', 'mult', 'porDano', 'cadena', 'identidadTurnos', 'luzSanadora'];
+  function danoBase(dn){
+    const o = {};
+    DANO_BASE.forEach(k => { if(dn && dn[k] !== undefined) o[k] = dn[k]; });
+    if(o.magico){ const mg = {}; MAGICO_BASE.forEach(k => { if(o.magico[k] !== undefined) mg[k] = o.magico[k]; }); o.magico = mg; }
+    return {...o, reclamado: LIBRE, aplicado: false};
+  }
+  function efectosReset(efs){
+    if(!Array.isArray(efs)) return efs || null;
+    return efs.map(e => {
+      if(!e) return e;
+      const {res, aplicado, aplicar, nota, sinEfecto, ...r} = e;
+      if(r.omitido && /no hizo daño|Invulnerable/.test(String(r.motivo || ''))){ delete r.omitido; delete r.motivo; }
+      return r;
+    });
+  }
+  // El daño tirado vuelve a esperar a que lo acepten y lo apliquen (lo que se cambia antes de aplicarlo: la tirada nueva de daño o de los d20).
+  function danoSinAceptar(dn){ if(!dn) return dn; const {aceptado, aMano, ...r} = dn; return {...r, reclamado: LIBRE}; }
   async function reabrir(id, campo, con){   // `con`: 'wildcard' | 'moneda' (lo que dice la Mesa; 2026-10-20: con la carta decía «Moneda»)
     const ref = col().doc(id);
     let ok = false, anuncio = '';
@@ -2136,43 +2758,471 @@ const Duelo = (() => {
       const doc = await tx.get(ref);
       if(!doc.exists) return;
       const m = {...doc.data()};
-      if(!puedeReabrir(m, campo)) return;
-      m.rerollUsado = {...(m.rerollUsado || {}), [campo]: true};
-      const quien = (campo === 'pdg' || campo === 'fuerza' || campo === 'critico') ? m.atacante.nombre : m.defensor.nombre;
-      if(campo === 'critico'){ m.crit = {...m.crit, d20: null, mejor: 0, mult: 1}; m.fase = 'critico'; }
-      else if(campo === 'fuerza' || campo === 'bloqueo'){ m[campo] = null; m.bloq = null; m.empate = null; m.resultado = null; m.crit = null; m.fase = 'bloqueo'; }
-      else{
-        m[campo] = null; if(campo === 'eva') m.defensa = null;
-        m.contacto = null; m.bloq = null; m.empate = null; m.resultado = null; m.crit = null; m.fase = 'contacto';
-        if(m.hab) m.efectos = null;
+      const quien = campoDeLado(campo) === 'atacante' ? m.atacante.nombre : m.defensor.nombre;
+      // ↩ Enyetar C (P366 2): la moneda sobre el último duelo terminado. Acá solo queda anotado que se usó (la página cobra la moneda o la carta);
+      // la pantalla del GM deshace lo que dejó el duelo y lo vuelve a esa tirada (`reabrirDeshecho`), que se vuelve a tirar (vale la segunda).
+      if(monedaDeshace(m, campo)){
+        tx.update(ref, {'ataque.yeta.listo': true, 'ataque.yeta.con': con === 'wildcard' ? 'wildcard' : 'moneda'});
+        ok = true;
+        anuncio = '';   // 🪙 (2026-12-04, «un solo cartel»): lo dice la línea «↩ Deshecho por 🃏 Re-roll con una wildcard…» de la pantalla del GM (js/138)
+        return;
       }
-      m.estado = 'esperando';
+      if(!puedeReabrir(m, campo, 'moneda')) return;
+      const conPausa = enYeta(m);   // ⏸ la pausa de la fila (A2): la moneda la levanta al usarse
+      m.rerollUsado = {...(m.rerollUsado || {}), [campo]: true};
+      limpiarParaReabrir(m, campo);
       const upd = cambiosDe(m);
       if(m.resumido) upd.resumido = false;   // el resumen final se vuelve a publicar cuando termine
+      if(conPausa) Object.assign(upd, yetaFin(m, 'gano', {motivo: con === 'wildcard' ? 'usó una wildcard' : 'usó una Moneda Re-Roll'}));
       tx.update(ref, upd);
       ok = true;
       anuncio = con === 'wildcard' ? `🃏 ${quien} usó una wildcard: vuelve a tirar ${etqCampo(m, campo)}` : `🪙 ${quien} usó una Moneda Re-Roll: vuelve a tirar ${etqCampo(m, campo)}`;
     });
-    if(ok) anunciarMesa(anuncio);
+    if(ok) anunciarMesa(anuncio, id);
     return ok;
+  }
+  // Borra esa tirada para que quien la hizo la vuelva a tirar con su botón (la Moneda Re-Roll, la WildCard).
+  function limpiarParaReabrir(m, campo){
+    if(campo === 'magico'){   // 🔥 el daño de elemento vuelve a esperar su botón (y el Orbe salvaje, que depende de él, también)
+      const {total, rolls, ...mg} = m.dano.magico;
+      const sv = m.dano.salvaje;
+      m.dano = {...danoSinAceptar(m.dano), magico: {...mg, formula: String(mg.formula || '').replace(/\s*[🐈🍀]/gu, ''), pend: true}};
+      if(sv) m.dano.salvaje = {pend: true, nombre: sv.nombre, ...(sv.domado ? {domado: true} : {})};
+      m.efectos = null; m.fase = 'dano';
+    }
+    else if(campo === 'salvaje'){ const sv = m.dano.salvaje; m.dano = {...danoSinAceptar(m.dano), salvaje: {pend: true, nombre: sv.nombre, ...(sv.domado ? {domado: true} : {})}}; m.efectos = null; m.fase = 'dano'; }
+    else if(campo === 'dano'){ m.dano = null; m.efectos = null; m.fase = 'dano'; }
+    else if(campo === 'critico'){ const {supercritico, marca, ...c} = m.crit || {}; m.crit = {...c, d20: null, mejor: 0, mult: 1}; m.fase = 'critico'; }
+    else if(campo === 'fuerza' || campo === 'bloqueo'){ m[campo] = null; m.bloq = null; m.empate = null; m.resultado = null; m.crit = null; m.fase = 'bloqueo'; }
+    else{
+      m[campo] = null; if(campo === 'eva') m.defensa = null;
+      m.contacto = null; m.bloq = null; m.empate = null; m.resultado = null; m.crit = null; m.fase = 'contacto';
+      if(m.hab) m.efectos = null;
+    }
+    m.estado = 'esperando';
+  }
+  // ↩ ¿Este duelo terminado espera la moneda (o la carta) de quien hizo esa tirada, para deshacerse? (la pausa ya puesta, sin usar todavía)
+  /* ↩ ¿Se puede deshacer este duelo? Terminado, o (P368 1, dueño 2026-11-27: «sí, se puede deshacer mientras están tirando los efectos») ya con el daño
+     (o algún efecto) aplicado y tirando los efectos. */
+  const deshacible = x => !!(x && (x.estado === 'resuelto' || (x.estado === 'esperando' && x.fase === 'efectos' && ((x.dano && x.dano.aplicado) || (x.efectos || []).some(e => e && e.aplicado)))));
+  const monedaDeshace = (m, campo) => !!(m && deshacible(m) && enYeta(m) && yetaTipo(m) === 'moneda' && m.ataque.yeta.deshacer && m.ataque.yeta.campo === campo && !m.ataque.yeta.listo);
+  /* ↩ La moneda o la carta sobre el último duelo terminado, ya cobradas: lo que dejó el duelo ya lo devolvió la pantalla del GM (js/138); acá el duelo
+     vuelve a esa tirada, que se borra para volver a tirarla con el botón de siempre (vale la segunda). → {campo, etq, antes} o null. */
+  async function reabrirDeshecho(id, campo){
+    const ref = col().doc(id);
+    let res = null, anuncio = '';
+    await fbDb.runTransaction(async tx => {
+      res = null; anuncio = '';
+      const doc = await tx.get(ref);
+      if(!doc.exists) return;
+      const m = {...doc.data()}, y = m.ataque && m.ataque.yeta;
+      if(!enYeta(m) || yetaTipo(m) !== 'moneda' || !y.deshacer || y.campo !== campo || !deshacible(m)) return;
+      const t0 = tiroDe(m, campo) || {}, etq = etqCampo(m, campo);
+      if(esDanoAparte(campo)) deshacerLimpiar(m, campo);   // (el daño queda, sin aplicar: se vuelve a tirar solo esa parte)
+      else if(campo !== 'dano' && campo !== 'critico') deshacerLimpiar(m, campo);
+      else{ m.dano = null; m.efectos = null; }
+      m.rerollUsado = {...(m.rerollUsado || {}), [campo]: true};
+      m.resumido = false;
+      limpiarParaReabrir(m, campo);
+      const upd = cambiosDe(m);
+      Object.assign(upd, yetaFin(m, 'gano', {motivo: y.con === 'wildcard' ? 'usó una wildcard' : 'usó una Moneda Re-Roll'}));
+      Object.assign(upd, {'ataque.previo': firebase.firestore.FieldValue.delete(), 'ataque.deshechos': firebase.firestore.FieldValue.arrayUnion({por: txtCorto(y.porNombre, 40),
+        campo, modo: y.deshacer.modo === 'mano' ? 'mano' : 'auto', antes: _num(t0.total), cuando: Date.now()})});
+      tx.update(ref, upd);
+      res = {campo, etq, antes: _num(t0.total)};
+      anuncio = '';   // (🪙 2026-12-04: ya lo dice la línea «↩ Deshecho…» de js/138: «vuelve a su PdG (era 10: se vuelve a tirar y vale la segunda)»)
+    });
+    if(anuncio) anunciarMesa(anuncio, id);
+    return res;
+  }
+  // ↩ La pantalla del GM toma una pausa lista para deshacer (el Golpe de suerte ya pagado, la moneda ya usada): una sola pantalla. → true si es suya.
+  async function yetaReclamar(id){
+    const ref = col().doc(id);
+    let mio = false;
+    await fbDb.runTransaction(async tx => {
+      mio = false;
+      const doc = await tx.get(ref);
+      if(!doc.exists) return;
+      const m = doc.data();
+      if(!enYeta(m) || !m.ataque.yeta.deshacer || m.ataque.yeta.listo !== true) return;
+      tx.update(ref, {'ataque.yeta.listo': String(yo() || 'gm')});
+      mio = true;
+    });
+    return mio;
   }
   /* 🦋 Polilla mística dentro del duelo (dueño, 2026-10-08: «yo saco 7, el rival 8, perdí; uso la polilla: 9 contra 8, se tiene que revertir el
      resultado»): le suma +n a la última tirada que hizo ese lado (la Fuerza del golpe o el Bloqueo si ya se llegó ahí; si no, el PdG o la defensa)
      y vuelve a resolver ese paso con el número nuevo — puede dar vuelta quién ganó. Vale mientras el paso se pueda reabrir (como la Moneda: antes
      de los d20 del crítico, del daño y de aplicar efectos). lado: 'atacante' | 'defensor'. → {campo, etq, antes, ahora, contra, resultado} o null. */
-  const campoPolilla = (m, lado) => (lado === 'atacante' ? ['fuerza', 'pdg'] : ['bloqueo', 'eva']).find(c => m && m[c] && puedeReabrir({...m, rerollUsado: null}, c)) || null;
+  const campoPolilla = (m, lado, tipo) => (lado === 'atacante' ? ['fuerza', 'pdg'] : ['bloqueo', 'eva']).find(c => m && m[c] && puedeReabrir({...m, rerollUsado: null}, c, tipo)) || null;
   // Con una tirada cambiada (Polilla, Empower, Enyetar), el paso vuelve a resolverse desde ahí.
+  // ↩ Parte B: lo que vino después de esa tirada se borra (el duelo ya terminado vuelve a esa tirada).
+  function deshacerLimpiar(m, campo){
+    if(campo === 'dano' || campo === 'critico' || esDanoAparte(campo)){   // (Enyetar C) el contacto queda; el daño, sin aplicar; los efectos, sin tirar
+      if(m.dano) m.dano = danoBase(m.dano);
+      m.efectos = efectosReset(m.efectos);
+      m.fase = 'dano'; m.estado = 'esperando'; m.resumido = false;
+      return;
+    }
+    m.dano = null; m.crit = null; m.efectos = null; m.resultado = null;
+    if(campo === 'pdg' || campo === 'eva'){ m.fuerza = null; m.bloqueo = null; m.bloq = null; }
+    m.resumido = false;
+  }
   function reabrirPaso(m, campo){
     if(campo === 'fuerza' || campo === 'bloqueo'){ m.bloq = null; m.empate = null; m.resultado = null; m.crit = null; m.fase = 'bloqueo'; }
     else{ m.contacto = null; m.bloq = null; m.empate = null; m.resultado = null; m.crit = null; m.fase = 'contacto'; if(m.hab) m.efectos = null; }
     m.estado = 'esperando';
   }
+  /* 😈 La pausa de Enyetar (2026-11-27, P363 parte A, dueño: «el duelo espera solo cuando alguien elige Enyetar»).
+     Al elegir una tirada en la lista del 🐈‍⬛, el duelo de esa tirada queda EN PAUSA (`ataque.yeta`, adentro de `ataque`: no hace falta una regla nueva):
+     {por, porNombre, a, aNombre, lado, campo, etq, uid, desde}. Mientras dura no se tira el daño, los d20 del crítico, los efectos, el Bloqueo (si la
+     yeta es sobre el contacto) ni el desempate, y los ganchos de «se resolvió» (la cascada de un área, termina el turno…) esperan. La levanta:
+     · la maldición que gana: `enyetarTirada(id, lado, 'peor', {campo, yeta: true})` repite ESA tirada y saca la pausa en la misma transacción;
+     · `yetaSeguir(id, motivo)`: la maldición perdió, se canceló, no se llegó a echar, o el GM (o quien la echó) tocó «▶ Seguir sin la yeta».
+     Cada fin queda en `ataque.yetaHist` ([{por, a, lado, campo, resultado, motivo, antes, nueva, ahora, cuando}], para la parte B). */
+  const enYeta = m => !!(m && m.ataque && m.ataque.yeta && m.estado !== 'cancelado');
+  /* ⏸ La pausa, para todos (2026-11-27, A2; dueño: «si alguien tira enyetar, rerroll, etc., el duelo se pausa hasta que se resuelva»): la misma
+     `ataque.yeta`, con `tipo` = lo que se está usando (sin tipo = Enyetar, como en la parte A). Lo de cada tipo: el ícono y cómo se dice. */
+  const PAUSA_TIPOS = {
+    enyetar: {icono: '😈', hace: 'le está echando la yeta a', que: 'la yeta'},
+    maldeojo: {icono: '🧿', hace: 'le está echando el mal de ojo a', que: 'el mal de ojo'},
+    reroll: {icono: '🧚', hace: 'le está dando un Golpe de suerte a', que: 'el Golpe de suerte'},
+    moneda: {icono: '🪙', hace: 'está usando un Re-roll (WC-Moneda) sobre', que: 'el Re-roll (WC-Moneda)'},
+    polilla: {icono: '🦋', hace: 'está usando la Polilla mística sobre', que: 'la Polilla'},
+    impulso: {icono: '💍', hace: 'está usando su anillo sobre', que: 'el anillo'},   // 💍 los anillos de impulso (2026-12-02, P365 6)
+    empower: {icono: '💪', hace: 'le está dando Empower a', que: 'el Empower'},
+  };
+  const yetaTipo = m => (m && m.ataque && m.ataque.yeta && PAUSA_TIPOS[m.ataque.yeta.tipo] ? m.ataque.yeta.tipo : 'enyetar');
+  const pausaInfo = y => PAUSA_TIPOS[(y && y.tipo) || 'enyetar'] || PAUSA_TIPOS.enyetar;
+  const campoDeLado = c => (c === 'pdg' || c === 'fuerza' || c === 'critico' || c === 'dano' || esDanoAparte(c)) ? 'atacante' : 'defensor';
+  // ¿La pausa frena esta acción? 'critico' | 'dano' | 'efectos' | 'desempate' | 'fuerza' | 'bloqueo' (estos dos, solo si la yeta es sobre el contacto).
+  function yetaFrena(m, que){
+    if(!enYeta(m)) return false;
+    if(que === 'fuerza' || que === 'bloqueo') return ['pdg', 'eva'].includes(m.ataque.yeta.campo) || yetaTipo(m) === 'empower';   // 💪 el Empower es para la tirada que sigue: espera también el Bloqueo
+    return ['critico', 'dano', 'efectos', 'desempate'].includes(que);
+  }
+  function yetaFin(m, resultado, extra){
+    const y = m.ataque.yeta || {};
+    const hijo = (extra && extra.hijo) || y.hijo || '';   // 😈 el duelo de la maldición (A3: se dibuja adentro de este cuadro y no tiene cuadro propio)
+    const h = {por: String(y.por || ''), porNombre: txtCorto(y.porNombre, 40), a: String(y.a || ''), aNombre: txtCorto(y.aNombre, 40), lado: y.lado || '', campo: y.campo || '',
+      tipo: yetaTipo(m), etq: txtCorto(y.etq, 40), ...(hijo ? {hijo: String(hijo)} : {}), ...(y.deshacer ? {deshacer: true} : {}),
+      resultado, motivo: txtCorto(extra && extra.motivo, 80), cuando: Date.now(), ...(extra && extra.ahora !== undefined ? {antes: _num(extra.antes), nueva: _num(extra.nueva), ahora: _num(extra.ahora)} : {})};
+    return {'ataque.yeta': firebase.firestore.FieldValue.delete(), 'ataque.yetaHist': firebase.firestore.FieldValue.arrayUnion(h)};
+  }
+  // Poner la pausa sobre la tirada elegida. → true si quedó (la tirada todavía se puede cambiar y no había otra yeta encima).
+  async function yetaPausar(id, y){
+    const ref = col().doc(id);
+    let ok = false, anuncio = '';
+    await fbDb.runTransaction(async tx => {
+      ok = false;
+      const doc = await tx.get(ref);
+      if(!doc.exists) return;
+      const m = {...doc.data()};
+      if(m.estado === 'cancelado' || enYeta(m) || !m.ataque) return;
+      const tipo = PAUSA_TIPOS[y.tipo] ? y.tipo : 'enyetar', P = PAUSA_TIPOS[tipo];
+      // Qué tirada: la que se puede cambiar (Enyetar, Mal de ojo, Re-roll, la Polilla); la moneda, la que se puede reabrir (también los d20 del
+      // crítico); el Empower no cambia una tirada hecha: es para la que sigue (sin campo).
+      let etq = '';
+      if(tipo === 'empower') etq = 'su próxima tirada';
+      else if(y.deshacer){   // ↩ parte B: el último duelo terminado; si la maldición gana (o al usar el Golpe de suerte o la moneda: Enyetar C), se deshace lo que dejó y se vuelve a resolver
+        const t = y.campo && tiroDe(m, y.campo), marca = tipo === 'reroll' ? '🍀' : tipo === 'enyetar' ? '🐈' : '';
+        if(!['enyetar', 'reroll', 'moneda'].includes(tipo) || !deshacible(m) || !t || campoDeLado(y.campo) !== y.lado || (marca && String(t.formula || '').includes(marca))) return;
+        if(tipo === 'moneda' && m.rerollUsado && m.rerollUsado[y.campo]) return;   // una moneda por tirada
+        etq = etqCampo(m, y.campo);
+      }
+      else if(tipo === 'moneda'){ if(!y.campo || !puedeReabrir(m, y.campo)) return; etq = etqCampo(m, y.campo); }
+      else if((tipo === 'enyetar' || tipo === 'reroll') && y.campo){   // 😈 Enyetar C: la tirada elegida, cualquiera que todavía se pueda cambiar (también el daño y los d20)
+        const t = tiroDe(m, y.campo);
+        if(!t || campoDeLado(y.campo) !== y.lado || !puedeCambiar(m, y.campo) || !parListo(m, y.campo) || String(t.formula || '').includes(tipo === 'reroll' ? '🍀' : '🐈')) return;
+        etq = etqCampo(m, y.campo);
+      }
+      else{
+        const s = tiradaSumable(m, y.lado);
+        if(!s || s.campo !== y.campo || (tipo === 'reroll' ? s.afortunada : s.enyetada)) return;
+        etq = s.etq;
+      }
+      tx.update(ref, {'ataque.yeta': {tipo, por: String(y.por || ''), porNombre: txtCorto(y.porNombre, 40), a: String(y.a || ''), aNombre: txtCorto(y.aNombre, 40),
+        lado: y.lado || '', campo: y.campo || '', etq: txtCorto(etq, 40), uid: yo(), desde: firebase.firestore.FieldValue.serverTimestamp(),   // (la hora del servidor: se compara con la del duelo de la maldición)
+        ...(y.deshacer ? {deshacer: {modo: y.deshacer.modo === 'mano' ? 'mano' : 'auto', mano: (y.deshacer.mano || []).slice(0, 14).map(t => txtCorto(t, 160))}} : {})}});
+      ok = true;
+      if(y.deshacer){
+        anuncio = tipo === 'reroll' ? `🧚 ${y.porNombre || 'Alguien'} le da un Golpe de suerte a ${y.aNombre || 'un aliado'} sobre el duelo que ya terminó (${etq}): se deshace lo que dejó ese duelo y se vuelve a resolver`
+          // 🪙 (dueño, 2026-12-04: «un solo cartel en la Mesa»): la moneda sobre el duelo que terminó no se anuncia acá; lo dice `reabrir` al pagarla, con qué pagó.
+          : tipo === 'moneda' ? ''
+          : `${P.icono} ${y.porNombre || 'Alguien'} le echa la yeta a ${y.aNombre || 'su rival'} sobre el duelo que ya terminó (${etq}): si gana, se deshace lo que dejó ese duelo y se vuelve a resolver`;
+        return;
+      }
+      anuncio = String(y.por) && String(y.por) === String(y.a) ? `${P.icono} ${y.porNombre || 'Alguien'} usa ${P.que} sobre su ${etq}: el duelo espera`   // (la Polilla o la moneda propias)
+        : `${P.icono} ${y.porNombre || 'Alguien'} ${P.hace} ${y.aNombre || 'su rival'} (${etq}): el duelo espera`;
+    });
+    if(ok) anunciarMesa(anuncio, id);
+    return ok;
+  }
+  async function yetaSeguir(id, motivo, resultado){
+    const ref = col().doc(id);
+    let ok = false, anuncio = '';
+    await fbDb.runTransaction(async tx => {
+      ok = false;
+      const doc = await tx.get(ref);
+      if(!doc.exists) return;
+      const m = {...doc.data()};
+      if(!enYeta(m)) return;
+      tx.update(ref, yetaFin(m, resultado || 'seguir', {motivo}));
+      ok = true;
+      anuncio = resultado === 'gano' ? '' : `▶ El duelo sigue sin ${pausaInfo(m.ataque.yeta).que}${motivo ? ': ' + motivo : ''}`;   // (lo que sí se usó, como el Empower, ya dejó su línea)
+    });
+    if(ok && anuncio) anunciarMesa(anuncio, id);
+    return ok;
+  }
+  // 🧿 Anotar algo en la pausa (el Mal de ojo ya echado: el jugador tiene su cartel; desde ahí espera a que repita la tirada).
+  async function yetaMarcar(id, cambios){
+    const ref = col().doc(id);
+    let ok = false;
+    await fbDb.runTransaction(async tx => {
+      ok = false;
+      const doc = await tx.get(ref);
+      if(!doc.exists || !enYeta(doc.data())) return;
+      const upd = {};
+      Object.keys(cambios || {}).forEach(k => { if(/^[a-z]{1,12}$/i.test(k)) upd['ataque.yeta.' + k] = cambios[k]; });
+      if(Object.keys(upd).length){ tx.update(ref, upd); ok = true; }
+    });
+    return ok;
+  }
+  /* El duelo de la maldición que corresponde a una pausa: un duelo de habilidad (Enyetar o Mal de ojo) de quien la echó contra el de la tirada, creado
+     después de la pausa (las dos horas son del servidor; 1 s de margen). Pura: recibe la lista de duelos. */
+  const esDueloYeta = x => !!(x && x.hab && (x.hab.efectos || []).some(e => e && /^(enyetar|mal de ojo)$/i.test(String(e.nombre || (e.spec && e.spec.nombre) || '').trim())));
+  const msDe = ts => ts && ts.toMillis ? ts.toMillis() : (typeof ts === 'number' ? ts : 0);
+  function dueloDeLaYeta(y, duelos, excepto){
+    if(!y) return null;
+    return (duelos || []).filter(x => x && x.id !== excepto && esDueloYeta(x) && x.atacante && x.defensor && String(x.atacante.tokenId) === String(y.por)
+      && String(x.defensor.tokenId) === String(y.a) && (!msDe(x.creado) || msDe(x.creado) >= msDe(y.desde) - 1000))
+      .sort((a, b) => msDe(b.creado) - msDe(a.creado))[0] || null;
+  }
+  /* Qué hacer con una pausa, mirando su maldición (pura): {accion: 'esperar'|'seguir', motivo, visto}.
+     `visto` = ya se había visto su duelo antes (si ahora no está, se canceló). `ahora` = Date.now(). */
+  const YETA_SIN_DUELO_MS = 60 * 1000, YETA_APLICADA_MS = 5000;
+  function yetaQueHacer(d, duelos, visto, ahora){
+    const y = d && d.ataque && d.ataque.yeta;
+    if(!y) return {accion: 'nada'};
+    if(!msDe(y.desde)) return {accion: 'esperar'};   // todavía sin la hora del servidor
+    const tipo = PAUSA_TIPOS[y.tipo] ? y.tipo : 'enyetar';
+    // ⏸ Lo demás de la fila (A2): lo resuelve quien lo usa, en segundos; si en 60 s no pasó nada, el duelo sigue (con su aviso). El Mal de ojo, una vez
+    // echado (`echado`: el jugador ya tiene su cartel para repetir la tirada), espera a que la repita (el GM y quien lo echó tienen «▶ Seguir»).
+    if(tipo !== 'enyetar'){
+      // ↩ Enyetar C: el Golpe de suerte (pagado) o la moneda (usada) sobre el último duelo terminado → la pantalla del GM lo deshace.
+      if(y.deshacer && y.listo === true) return {accion: 'deshacer'};
+      if(y.deshacer && y.listo) return {accion: 'esperar'};   // (ya lo tomó una pantalla del GM)
+      if(tipo === 'maldeojo' && y.echado) return {accion: 'esperar'};
+      if(ahora - msDe(y.desde) > YETA_SIN_DUELO_MS) return {accion: 'seguir', resultado: 'tiempo', motivo: `no se llegó a usar ${PAUSA_TIPOS[tipo].que} en 60 s`};
+      return {accion: 'esperar'};
+    }
+    const h = dueloDeLaYeta(y, duelos, d.id);
+    if(!h){
+      if(visto) return {accion: 'seguir', motivo: 'se canceló la maldición'};
+      if(ahora - msDe(y.desde) > YETA_SIN_DUELO_MS) return {accion: 'seguir', resultado: 'tiempo', motivo: 'no se llegó a echar la maldición en 60 s'};
+      return {accion: 'esperar'};
+    }
+    if(h.estado === 'cancelado') return {accion: 'seguir', motivo: 'se canceló la maldición', visto: true};
+    if(h.estado === 'resuelto' && h.resultado !== 'pego') return {accion: 'seguir', motivo: `${y.aNombre || 'el rival'} resistió la maldición`, resultado: 'perdio', visto: true};
+    if(h.estado === 'resuelto' && (h.efectos || []).length && (h.efectos || []).every(e => e && (e.aplicado || e.omitido))){
+      const t = msDe(h.creado);
+      return {accion: 'esperarAplicada', motivo: 'la maldición se resolvió a mano', visto: true, h: h.id, desde: t};
+    }
+    return {accion: 'esperar', visto: true};
+  }
+  const yetaVistos = new Set(), yetaAplicadaDesde = new Map(), yetaLiberando = new Set();
+  function yetaRevisarTodos(){
+    if(!soyGM() || !todosDuelos.length) return;
+    const ahora = Date.now();
+    todosDuelos.forEach(d => {
+      if(!enYeta(d) || yetaLiberando.has(d.id)) return;
+      const k = d.id + ':' + msDe(d.ataque.yeta.desde);   // cada pausa es otra (un mismo duelo puede tener varias, de a una)
+      const r = yetaQueHacer(d, todosDuelos, yetaVistos.has(k), ahora);
+      if(r.visto) yetaVistos.add(k);
+      if(r.accion === 'deshacer'){   // ↩ (Enyetar C) lo hace el mapa del GM (js/138): devuelve lo que dejó el duelo y lo vuelve a esa tirada
+        yetaLiberando.add(d.id);
+        Promise.resolve(typeof cfgEscuchar.deshacerPausa === 'function' ? cfgEscuchar.deshacerPausa(d) : yetaSeguir(d.id, 'esta pantalla no sabe deshacer el duelo'))
+          .catch(err => console.error('Deshacer: no se pudo', err)).finally(() => setTimeout(() => yetaLiberando.delete(d.id), 3000));
+        return;
+      }
+      let seguir = r.accion === 'seguir';
+      if(r.accion === 'esperarAplicada'){   // la maldición ganó y su efecto ya no se va a aplicar solo (✋ a mano): unos segundos y sigue
+        if(!yetaAplicadaDesde.has(k)) yetaAplicadaDesde.set(k, ahora);
+        seguir = ahora - yetaAplicadaDesde.get(k) > YETA_APLICADA_MS;
+      }
+      if(!seguir) return;
+      yetaLiberando.add(d.id);
+      yetaSeguir(d.id, r.motivo, r.resultado).catch(err => console.error('Enyetar: no se pudo seguir el duelo', err)).finally(() => setTimeout(() => yetaLiberando.delete(d.id), 3000));
+    });
+  }
+  /* 🐈‍⬛ La lista del Enyetar (y del Mal de ojo), pura (2026-11-27, P363): las tiradas que todavía se pueden cambiar, de los duelos recientes, también las de
+     habilidades (la tirada de un Rayo mágico, la resistencia de un objetivo). Una por lado de cada duelo; afuera los cancelados, los que ya tienen una
+     yeta encima, la tirada que ya está enyetada y los duelos de la propia maldición.
+     o = {esRival(tokenId), alcanza(tokenId) (rango y vista), nombreDe?(tokenId), reciente(creado), incluirCerrados}.
+     `incluirCerrados` (parte B, 2026-11-27): suma la última tirada de cada lado del ÚLTIMO duelo terminado (`ultimoTerminado`; dueño: «te tiene que
+     poder permitir reabrir el último duelo concluido»), marcada `cerrado: true` (se deshace lo que dejó y se vuelve a resolver). */
+  function tiradasEnyetables(duelos, o){
+    o = o || {};
+    const lista = [];
+    const ult = o.incluirCerrados ? ultimoTerminado(duelos) : null;
+    (duelos || []).forEach(x => {
+      if(!x || x.estado === 'cancelado' || enYeta(x) || esDueloYeta(x) || (o.reciente && !o.reciente(x.creado))) return;
+      ['atacante', 'defensor'].forEach(lado => {
+        const p = x[lado];
+        if(!p || !p.tokenId || (o.esRival && !o.esRival(p.tokenId)) || (o.alcanza && !o.alcanza(p.tokenId))) return;
+        const otro = x[lado === 'atacante' ? 'defensor' : 'atacante'] || {};
+        const base = {tokenId: p.tokenId, nombre: p.nombre || (o.nombreDe ? o.nombreDe(p.tokenId) : '') || '?', contra: otro.nombre || 'el otro', dueloId: x.id, lado, ref: p.ref || '', hab: x.hab ? (x.hab.nombre || 'una habilidad') : '', terminado: x.estado === 'resuelto'};
+        if(o.todas){   // 😈 Enyetar C: todas las tiradas de ese lado (las que todavía se pueden cambiar y, del último duelo terminado, todas)
+          const marca = o.marca || '🐈', esUlt = !!(ult && x.id === ult.id && deshacible(x));
+          tiradasDeLado(x, lado).forEach(c => {
+            const t = tiroDe(x, c);
+            if(String(t.formula || '').includes(marca) || (o.sinUsadas && x.rerollUsado && x.rerollUsado[c])) return;
+            const cambia = puedeCambiar(x, c) && parListo(x, c) && !(esUlt && o.soloDeshacer);   // (la moneda del último duelo: siempre deshaciendo)
+            if(!cambia && !esUlt) return;
+            lista.push({...base, campo: c, etq: etqLista(x, c), total: _num(t.total), rolls: t.rolls || [], ...(cambia ? {} : {cerrado: true})});
+          });
+          return;
+        }
+        const s = tiradaSumable(x, lado);
+        if(s){ if(!s.enyetada) lista.push({...base, campo: s.campo, etq: s.etq, total: s.total, rolls: (x[s.campo] && x[s.campo].rolls) || []}); return; }
+        if(!ult || x.id !== ult.id || !deshacible(x)) return;
+        const c = (lado === 'atacante' ? ['fuerza', 'pdg'] : ['bloqueo', 'eva']).find(k => x[k]);
+        if(c && !String(x[c].formula || '').includes('🐈')) lista.push({...base, campo: c, etq: etqCampo(x, c), total: _num(x[c].total), rolls: x[c].rolls || [], cerrado: true});
+      });
+    });
+    return lista;
+  }
+  /* ↩ ENYETAR, PARTE B (2026-11-27, dueño: «te tiene que poder permitir reabrir el último duelo concluido»; P363 B). Lo puro, acá; lo que escribe en
+     las fichas y los creeps lo hace la pantalla del GM (vtt-hexgrid/js/138-deshacer-duelo.js), porque es la que aplicó el daño.
+     · `ultimoTerminado(duelos)`: el duelo terminado más nuevo (por su hora de creación), sin contar los de la maldición ni los de solo una tirada.
+     · `deshacerPlan(d, {hayDefensor})` → {puede, motivo, auto: [renglones], mano: [renglones], cayo}: lo que se devuelve solo y lo que hay que revisar a mano,
+       en palabras, para el cartel de confirmación (y la Mesa).
+     · `vidaPerdida(dn)`, `deshacerVida({antes, final, actual, max})` (por diferencia: una cura del medio se respeta; si cayó y volvió, la vida de antes),
+       `deshacerAtacante(dn)` (lo que ganó o perdió quien pegó: Espinas, Espejo, Drena, Luz sanadora) y `deshacerEstados(previos, actuales, aplicados)`
+       (los que puso el duelo vuelven a como estaban; los que se fueron —escudos gastados, los que saca caer o volver— vuelven).
+     · `ataque.previo` (lo anota la pantalla del GM antes de aplicar el primer daño o efecto: cómo estaba quien lo recibe) y `ataque.deshechos` (cada vez
+       que se deshizo: {por, campo, modo, cuando}); `generacion(d)` = cuántas veces se deshizo (para que la pantalla del GM vuelva a aplicar). */
+  const esTerminable = x => !!(x && deshacible(x) && !esDueloYeta(x) && !(x.hab && (x.hab.soloTirada || x.hab.esquiva)));
+  function ultimoTerminado(duelos){
+    let mejor = null;
+    (duelos || []).forEach(x => { if(esTerminable(x) && (!mejor || msDe(x.creado) > msDe(mejor.creado))) mejor = x; });
+    return mejor;
+  }
+  const generacion = d => ((d && d.ataque && d.ataque.deshechos) || []).length;
+  const nomEfecto = e => { try{ const sp = specDeEfecto(e || {}); return String((sp && sp.nombre) || (e && e.nombre) || '').trim(); }catch(err){ return String((e && e.nombre) || '').trim(); } };
+  function vidaPerdida(dn){
+    if(!dn || dn.hpAntes === undefined || dn.hpAntes === null) return 0;
+    const fin = magJunto(dn) && !dn.invulnerable ? dn.magico.hpDespues : dn.hpDespues;
+    return Math.max(0, _num(dn.hpAntes) - _num(fin));
+  }
+  const vidaFinal = dn => dn ? _num(magJunto(dn) && !dn.invulnerable ? dn.magico.hpDespues : dn.hpDespues) : 0;
+  const cayoEnDano = dn => !!(dn && dn.hpAntes !== undefined && dn.hpAntes !== null && _num(dn.hpAntes) > 0 && vidaFinal(dn) <= 0);
+  // La vida al deshacer (pura). Por diferencia: lo que le sacó el golpe vuelve sobre la vida de ahora (si se curó en el medio, eso queda). Si el golpe lo
+  // dejó en 0 y ahora tiene vida (volvió con el Ankh, la Llama de Fénix, el Pacto), vuelve a la vida que tenía antes del golpe.
+  function deshacerVida(o){
+    const antes = _num(o.antes), fin = _num(o.final), ahora = _num(o.actual), max = _num(o.max);
+    const tope = v => max > 0 ? Math.min(max, v) : v;
+    if(antes > 0 && fin <= 0 && ahora > 0) return tope(antes);
+    return Math.max(0, tope(ahora + Math.max(0, antes - fin)));
+  }
+  // Lo que cambió la vida de quien pegó (pura): + lo que le sacaron las Espinas y el Espejo, − lo que se curó con Drena y la Luz sanadora.
+  function deshacerAtacante(dn){
+    if(!dn) return {delta: 0, partes: []};
+    const dif = x => x && !x.manual && x.hpAntes !== undefined && x.hpAntes !== null ? _num(x.hpDespues) - _num(x.hpAntes) : 0;
+    const partes = [['Espinas', dn.espinas], ['Espejo', dn.espejo], ['Drena', dn.drena], ['Luz sanadora', dn.luzSanadora]]
+      .map(([n, x]) => ({n, v: -dif(x)})).filter(p => p.v);
+    return {delta: partes.reduce((a, p) => a + p.v, 0), partes};
+  }
+  const estClave = e => String((e && e.nombre) || '').trim().toLowerCase();
+  const esEscudoEst = e => !!(e && (e.escudoMagico !== undefined || e.escudo !== undefined || e.absorbePct !== undefined));
+  /* Los estados al deshacer (pura). `previos` = cómo estaba antes del duelo; `actuales` = ahora; `aplicados` = los nombres que puso el duelo.
+     · uno que puso el duelo: si ya lo tenía, vuelve a como estaba (los stacks de antes); si no, se va;
+     · un escudo (Vida extra, Escudo especial, Armadura arcana…) que el golpe gastó: vuelve a como estaba;
+     · uno que tenía y ya no está (lo gastó el golpe, se fue al caer o al volver de la muerte): vuelve.
+     Lo demás (lo que pasó por otro lado) queda como está. → {estados, sacados: [nombres], vuelven: [nombres]} */
+  function deshacerEstados(previos, actuales, aplicados){
+    const prev = (Array.isArray(previos) ? previos : []).filter(Boolean), act = (Array.isArray(actuales) ? actuales : []).filter(Boolean);
+    const ap = new Set((aplicados || []).map(n => String(n || '').trim().toLowerCase()).filter(Boolean));
+    const porNombre = new Map(prev.map(e => [estClave(e), e]));
+    const sacados = [], vuelven = [], vistos = new Set();
+    const estados = [];
+    act.forEach(e => {
+      const k = estClave(e), p = porNombre.get(k);
+      vistos.add(k);
+      if(ap.has(k)){ if(p){ estados.push(structuredClone(p)); if(JSON.stringify(p) !== JSON.stringify(e)) vuelven.push(e.nombre); } else sacados.push(e.nombre); return; }
+      if(p && esEscudoEst(p) && JSON.stringify(p) !== JSON.stringify(e)){ estados.push(structuredClone(p)); vuelven.push(e.nombre); return; }
+      estados.push(e);
+    });
+    prev.forEach(p => { const k = estClave(p); if(!vistos.has(k)){ estados.push(structuredClone(p)); vuelven.push(p.nombre); } });
+    return {estados, sacados, vuelven};
+  }
+  // Los nombres de los estados que dejó el duelo (los efectos aplicados, el estado por daño, la marca de la luz o lo siniestro).
+  function estadosDelDuelo(d){
+    const l = ((d && d.efectos) || []).filter(e => e && e.aplicado && !e.sinEfecto && !/^no entró|inmune/i.test(String(e.nota || ''))).map(nomEfecto);
+    const dn = d && d.dano;
+    if(dn && dn.porDano && dn.porDano.nombre) l.push(String(dn.porDano.nombre));
+    if(dn && (dn.recibido > 0 || (dn.magico && dn.magico.recibido > 0))) l.push('Marcado', 'Herida sombría');
+    return [...new Set(l.filter(Boolean))];
+  }
+  const EF_ORDEN = /^(demora|al final del orden|sube en el orden|toque de carga)$/i, EF_SIN_ESTADO = /^(curación|pierde no2|baja cooldowns|no se mueve|anulación)$/i;
+  function deshacerPlan(d, o){
+    o = o || {};
+    const auto = [], mano = [];
+    if(!d || !deshacible(d)) return {puede: false, motivo: 'ese duelo todavía no terminó', auto, mano};
+    if(o.hayDefensor === false) return {puede: false, motivo: `${(d.defensor && d.defensor.nombre) || 'quien lo recibió'} ya no está en el mapa: no hay a quién devolverle nada`, auto, mano};
+    if(d.defensor && d.defensor.objeto) return {puede: false, motivo: 'era un objeto del mapa: su vida no se puede devolver sola', auto, mano};
+    const dn = d.dano, A = d.atacante.nombre || 'quien pegó', D = d.defensor.nombre || 'quien lo recibió';
+    const previo = !!(d.ataque && d.ataque.previo);
+    const cayo = cayoEnDano(dn);
+    if(dn){
+      if(dn.manual && (dn.hpAntes === undefined || dn.hpAntes === null)) mano.push(`la vida de ${D}: el daño quedó para aplicar a mano`);
+      else if(vidaPerdida(dn) > 0) auto.push(`la vida que perdió ${D} (${_fmt(vidaPerdida(dn))}), sobre la que tiene ahora`);
+      if(cayo) auto.push(`${D} había caído: si volvió (Ankh, Llama de Fénix, Pacto o Anillo del último aliento), se le devuelve lo que gastó y queda con la vida de antes del golpe`);
+      if(_num(dn.vidaAbs) > 0 || _num(dn.absorbido) > 0) (previo ? auto : mano).push(`los escudos o la Vida extra que gastó ${D}`);
+      deshacerAtacante(dn).partes.forEach(p => auto.push(`${p.v > 0 ? `la vida que perdió ${A}` : `la vida que se curó ${A}`} por ${p.n} (${_fmt(Math.abs(p.v))})`));
+      ['espinas', 'espejo', 'drena', 'luzSanadora'].forEach(k => { if(dn[k] && dn[k].manual) mano.push(`lo de ${k === 'luzSanadora' ? 'la Luz sanadora' : k === 'drena' ? 'Drena' : k === 'espejo' ? 'el Espejo' : 'las Espinas'} de ${A} (había quedado a mano)`); });
+      if(dn.drena && _num(dn.drena.excedente) > 0) mano.push(`la Vida extra que ganó ${A} con el drenaje (${_fmt(dn.drena.excedente)})`);
+      if(dn.desgaste) auto.push(`1 de durabilidad de ${dn.desgaste}`);
+      if(_num(dn.mitiMiti) > 0) mano.push(`lo que se llevó el ${dn.mitiMitiTxt || 'Miti-Miti'}${dn.mitiMitiNombre ? ` de ${dn.mitiMitiNombre}` : ''} (${_fmt(dn.mitiMiti)})`);
+      if((d.hab && d.hab.cadena) || (dn.magico && dn.magico.cadena) || (d.ataque && d.ataque.flecha && d.ataque.flecha.salto)) mano.push('el rayo que saltó a otros (sus duelos quedan como están)');
+      if(d.ataque && d.ataque.flecha && (d.ataque.flecha.humo || d.ataque.flecha.luz || d.ataque.flecha.explota || d.ataque.flecha.clava)) mano.push('lo que dejó el virote en el mapa (humo, luz, la explosión o la flecha clavada)');
+      if(cayo && !(d.ataque && d.ataque.danoSuelto)) mano.push(`si ${A} subió en el orden de turnos por Sed de sangre`);
+    }
+    const efs = ((d.efectos || []).filter(e => e && e.aplicado && !e.sinEfecto));
+    const estados = [], raros = [];
+    efs.forEach(e => {
+      const n = nomEfecto(e);
+      if(_num(e.empuja) > 0 || _num(e.trae) > 0) raros.push(_num(e.trae) > 0 ? 'lo que lo arrastró (el gancho)' : 'el empujón');
+      else if(EF_ORDEN.test(n)) raros.push(`el orden de turnos (${n})`);
+      else if(/^desarm/i.test(n)) raros.push('el arma que quedó en el piso');
+      else if(/^curación$/i.test(n)) auto.push(`la cura que le dio a ${D}`);
+      else if(EF_SIN_ESTADO.test(n)) raros.push(n);
+      else if(n) estados.push(n);
+    });
+    if(dn && dn.porDano && dn.porDano.nombre) estados.push(String(dn.porDano.nombre));
+    if(estados.length) (previo ? auto : mano).push(`los estados que le puso a ${D} (${[...new Set(estados)].join(', ')})${previo ? '' : ': este duelo no anotó cómo estaba antes'}`);
+    raros.forEach(r => mano.push(r));
+    if(d.hab && d.hab.atrae) mano.push('lo que lo atrajo (el token se movió)');
+    if(d.ataque && d.ataque.cambiaLugar) mano.push('el cambio de lugar');
+    if(d.contacto && d.contacto.dodgeLibre) mano.push('el dodge roll (el token se movió)');
+    if(d.ataque && d.ataque.terminaTurno) mano.push('«termina el turno» (el turno ya pasó)');
+    if(d.contra) mano.push('el contraataque (es otro duelo y queda como está)');
+    if(d.grupo) mano.push('el área: los demás objetivos de la cascada quedan como están');
+    return {puede: true, auto, mano, cayo};
+  }
   /* 🐈‍⬛ Enyetar (Debuffer, 2026-10-12, dueño): esa misma tirada de ese lado se repite (los mismos dados, con el mismo «+») y queda la más baja;
      el duelo se vuelve a resolver (un empate, con la regla de siempre). Una vez por tirada (queda 🐈 en su fórmula).
-     modo 'mejor' (🧚 Re-roll, Support, el reverso): queda la más alta (y la marca es 🍀). Cada una, una vez por tirada.
+     modo 'mejor' (🧚 Golpe de suerte, Support, el reverso): queda la más alta (y la marca es 🍀). Cada una, una vez por tirada.
      → {campo, etq, antes, nueva, ahora, contra, dados, rolls, rollsAntes, nuevaQueda} o null (no se puede: ya siguió, o ya la tenía). */
-  async function enyetarTirada(id, lado, modo){
+  // o.campo (2026-11-27, P363 A): EXACTAMENTE esa tirada (la que se eligió en la lista del 🐈‍⬛), no «la última que se pueda cambiar»; con o.yeta, en la
+  // misma transacción se levanta la pausa del duelo («😈 X le está echando la yeta…») y queda anotada en `ataque.yetaHist`.
+  async function enyetarTirada(id, lado, modo, o){
+    o = o || {};
     const mejor = modo === 'mejor', marca = mejor ? '🍀' : '🐈';
+    // ⬆ Golpe de suerte de nivel 2 (P470, 2026-12-13): a la que queda (la mejor) le suma `o.bono` (+1). En las tiradas del contacto y del Bloqueo, y en el daño.
+    // 🐈‍⬛ Enyetar de nivel 2 (P472, 2026-12-13): a la que queda (la peor) le resta `o.castigo` (−1).
+    const bono = mejor ? Math.max(0, Math.min(5, Math.round(_num(o.bono)))) : -Math.max(0, Math.min(5, Math.round(_num(o.castigo))));
+    const bonoTxt = bono > 0 ? ` +${bono}` : bono < 0 ? ` −${-bono}` : '';
     const ref = col().doc(id);
     let res = null, anuncio = '', tiro = null;
     await fbDb.runTransaction(async tx => {
@@ -2180,30 +3230,113 @@ const Duelo = (() => {
       const doc = await tx.get(ref);
       if(!doc.exists) return;
       const m = {...doc.data()};
-      const campo = campoPolilla(m, lado);
+      const tipoP = o.yeta && enYeta(m) && yetaTipo(m) === (o.tipo || 'enyetar') ? yetaTipo(m) : undefined;   // la pausa que la tirada repetida levanta (Enyetar, Mal de ojo, Re-roll): solo la suya
+      // ↩ Parte B: la yeta sobre el último duelo terminado. Lo que dejó ya lo devolvió la pantalla del GM (js/138): acá se borra lo que vino después de
+      // esa tirada (el daño, el crítico, los efectos, el Bloqueo si es sobre el contacto) y el duelo se vuelve a resolver desde ahí.
+      // ↩ Enyetar C: también el Golpe de suerte sobre el último duelo terminado (la misma pausa con `deshacer`, tipo 'reroll').
+      const desh = tipoP && deshacible(m) && m.ataque && m.ataque.yeta && m.ataque.yeta.deshacer ? m.ataque.yeta.deshacer : null;
+      if(o.deshacer && !desh) return;
+      if(desh) deshacerLimpiar(m, o.campo);
+      // (con la pausa de deshacer, la tirada ya se validó al ponerla: lo de después se acaba de borrar)
+      const campo = o.campo ? (campoDeLado(o.campo) === lado && tiroDe(m, o.campo) && (desh || puedeCambiar(m, o.campo, tipoP)) ? o.campo : null) : campoPolilla(m, lado, tipoP);
       if(!campo) return;
-      const t0 = m[campo] || {}, otro = {pdg: 'eva', eva: 'pdg', fuerza: 'bloqueo', bloqueo: 'fuerza'}[campo];
+      const t0 = tiroDe(m, campo) || {}, otro = {pdg: 'eva', eva: 'pdg', fuerza: 'bloqueo', bloqueo: 'fuerza'}[campo];
       if(String(t0.formula || '').includes(marca)) return;
-      if(!tiro){   // se tira una sola vez aunque la transacción se repita
-        const dados = String(t0.formula || '').match(/\d*d\d+/g) || [], rolls = [];
-        dados.forEach(dd => { const [c, f] = dd.split('d'); for(let i = 0; i < Math.min(20, Math.max(1, _num(c) || 1)); i++) rolls.push(1 + Math.floor(Math.random() * Math.max(1, _num(f)))); });
-        tiro = {rolls, dados: dados.join('+'), total: rolls.reduce((a, b) => a + b, 0) + _num(t0.mod)};
+      const tb = esDanoAparte(campo) ? t0 : campo === 'dano' ? (m.dano.tiroBase || {total: m.dano.crudo, formula: m.dano.formula, rolls: m.dano.rolls, mod: m.dano.mod}) : t0;   // el daño: lo que se tiró, sin lo de este objetivo
+      // 🏹 P446 (dueño, 2026-12-03: «A»): el dado de más del daño (el primer disparo de la ballesta, los «+N dados» de los arcos: `ataque.tiro.dado`,
+      // sumado al tirar el daño, después de los del arma) es parte de la misma tirada: también se repite.
+      const nbase = (Array.isArray(tb.rolls) ? tb.rolls : []).length;
+      const dadosExtra = campo === 'dano' && m.ataque && m.ataque.tiro && m.ataque.tiro.dado ? String(m.ataque.tiro.dado).match(/\d*d\d+/g) || [] : [];
+      const nExtra = dadosExtra.reduce((a, dd) => a + Math.min(20, Math.max(1, _num(dd.split('d')[0]) || 1)), 0);
+      const conExtra = nExtra > 0 && (m.dano.rolls || []).length >= nbase + nExtra;
+      const extraAntes = conExtra ? (m.dano.rolls || []).slice(nbase, nbase + nExtra).map(_num) : [];
+      // 🎲 P444 (a): la tirada se escribió a mano con un número (sin dados): se tiran los de la estadística que se anotaron (`base`).
+      const aManoBase = !esDanoAparte(campo) && campo !== 'critico' && campo !== 'dano' && !tieneDados(t0.formula) && tieneDados(t0.base) ? String(t0.base) : '';
+      if(!tiro && aManoBase){
+        const r = tiroDeFormulaVista(aManoBase);
+        // (lo que se le sumó después al número escrito, «12 (manual) +1 espalda»: se le suma igual a la nueva)
+        const n0 = /^(-?\d+) \(manual\)/.exec(String(t0.formula || '')), post = n0 && !/÷2/.test(String(t0.formula)) ? _num(t0.total) - _num(n0[1]) : 0;
+        const fPost = post ? String(t0.formula).slice(n0[0].length).trim() : '';
+        if(r) tiro = {rolls: (r.rolls || []).map(_num), dados: (String(aManoBase).match(/\d*d\d+/g) || []).join('+'), nExtra: 0, totalBase: _num(r.total) + post, formulaBase: `${r.formula}${fPost ? ' ' + fPost : ''}`};
       }
-      const queda = mejor ? tiro.total > _num(t0.total) : tiro.total < _num(t0.total);
-      m[campo] = {...t0, ...(queda ? {total: tiro.total, rolls: tiro.rolls} : {}), formula: `${t0.formula || ''} ${marca}`.slice(0, 60)};
-      reabrirPaso(m, campo);
-      anuncio = avanzar(m) || '';
+      if(!tiro){   // se tira una sola vez aunque la transacción se repita
+        const dados = campo === 'critico' ? [`${t0.rolls.length}d20`] : [...(String(tb.formula || '').match(/\d*d\d+/g) || []), ...(conExtra ? dadosExtra : [])], rolls = [];
+        dados.forEach(dd => { const [c, f] = dd.split('d'); for(let i = 0; i < Math.min(20, Math.max(1, _num(c) || 1)); i++) rolls.push(1 + Math.floor(Math.random() * Math.max(1, _num(f)))); });
+        tiro = {rolls, dados: dados.join('+'), nExtra: conExtra ? nExtra : 0};
+      }
+      const rollsBase = tiro.nExtra ? tiro.rolls.slice(0, tiro.rolls.length - tiro.nExtra) : tiro.rolls, extraNuevo = tiro.nExtra ? tiro.rolls.slice(-tiro.nExtra) : [];
+      let nueva, queda, ahora;
+      if(campo === 'critico'){
+        // 💥 los d20 del crítico: el multiplicador sale de los nuevos (Critico.resultadoD20, con el Crítico potente y el supercrítico); queda el peor (o el mejor).
+        const c0 = m.crit, r = typeof Critico !== 'undefined' && Critico.resultadoD20 ? Critico.resultadoD20(tiro.rolls, c0.potente) : {mejor: Math.max(...tiro.rolls), mult: _num(c0.mult)};
+        nueva = _num(r.mejor);
+        const dm = _num(r.mult) - _num(c0.mult), dd = nueva - _num(c0.mejor);
+        queda = mejor ? (dm > 0 || (dm === 0 && dd > 0)) : (dm < 0 || (dm === 0 && dd < 0));
+        const {supercritico, ...c1} = c0;
+        m.crit = queda ? {...c1, d20: tiro.rolls, mejor: nueva, mult: _num(r.mult), ...(r.supercritico ? {supercritico: r.veintes} : {}), marca: `${c0.marca || ''}${marca}`}
+          : {...c0, marca: `${c0.marca || ''}${marca}`};
+        ahora = _num(m.crit.mejor);
+        if(m.dano && !desh) m.dano = danoSinAceptar(m.dano);   // el daño ya tirado se vuelve a aceptar con el multiplicador nuevo
+        m.fase = 'dano'; m.estado = 'esperando';
+      }else if(campo === 'magico'){
+        // 🔥 el daño de elemento: los mismos dados, con lo mismo que se le sumó; no baja de 0.
+        nueva = repetirTotal(t0, tiro.rolls, 'dano');
+        queda = mejor ? nueva > _num(t0.total) : nueva < _num(t0.total);
+        const dn = desh ? m.dano : danoSinAceptar(m.dano), mg = dn.magico;
+        m.dano = {...dn, magico: {...mg, ...(queda ? {total: nueva, rolls: tiro.rolls.slice(0, 12)} : {}), formula: `${mg.formula || ''} ${marca}`.slice(0, 60)}};
+        ahora = _num(m.dano.magico.total);
+        m.fase = 'dano'; m.estado = 'esperando';
+      }else if(campo === 'salvaje'){
+        // 🔮 el d6 del Orbe salvaje: el multiplicador (o que le entre a quien atacó) sale del dado nuevo (Combatiente.orbeSalvaje).
+        nueva = Math.max(1, Math.min(6, _num(tiro.rolls[0]) || 1));
+        queda = mejor ? nueva > _num(t0.total) : nueva < _num(t0.total);
+        const dn = desh ? m.dano : danoSinAceptar(m.dano), sv = dn.salvaje;
+        const x = queda ? (typeof Combatiente !== 'undefined' && Combatiente.orbeSalvaje ? Combatiente.orbeSalvaje({orbeSalvaje: sv.domado ? 'domado' : true}, nueva)
+          : {propio: nueva === 1, mult: nueva === 6 ? (sv.domado ? 3 : 2) : 1}) : null;
+        m.dano = {...dn, salvaje: {...sv, ...(x ? {d: nueva, mult: _num(x.mult) || 1, propio: !!x.propio} : {}), marca: `${sv.marca || ''}${marca}`}};
+        ahora = _num(m.dano.salvaje.d);
+        m.fase = 'dano'; m.estado = 'esperando';
+      }else if(campo === 'dano'){
+        // 🎲 el daño: los mismos dados, con lo mismo que se le sumó (la espalda, la presa, el estandarte…); no baja de 0.
+        const suma = l => l.reduce((x, y) => x + _num(y), 0);
+        const base = repetirTotal(tb, rollsBase, 'dano'), extra = _num(m.dano.crudo) - _num(tb.total) - suma(extraAntes) + suma(extraNuevo);
+        nueva = Math.max(0, base + extra);
+        queda = mejor ? nueva > _num(t0.total) : nueva < _num(t0.total);
+        const dn = desh ? m.dano : danoSinAceptar(m.dano), nb = (tb.rolls || []).length + (tiro.nExtra || 0);
+        let fo = String(dn.formula || '');
+        if(queda && tiro.nExtra) fo = fo.replace(`+${m.ataque.tiro.dado} (${suma(extraAntes)})`, `+${m.ataque.tiro.dado} (${suma(extraNuevo)})`);   // 🏹 el dado de más, con lo nuevo
+        m.dano = {...dn, ...(queda ? {crudo: nueva, rolls: [...tiro.rolls, ...(dn.rolls || []).slice(nb)].slice(0, 20).map(_num), tiroBase: {...tb, total: base, rolls: rollsBase}} : {}),
+          formula: `${fo} ${marca}${bonoTxt}`.slice(0, 60)};
+        if(bono) m.dano.crudo = Math.max(0, _num(m.dano.crudo) + bono);
+        ahora = _num(m.dano.crudo);
+        m.fase = 'dano'; m.estado = 'esperando';
+      }else{
+        nueva = tiro.formulaBase ? (campo === 'eva' ? Math.max(1, tiro.totalBase) : tiro.totalBase) : repetirTotal(t0, tiro.rolls, campo);   // (el «÷2» y la Evasión mínima 1, como la tirada de antes)
+        queda = mejor ? nueva > _num(t0.total) : nueva < _num(t0.total);
+        const conBase = queda && tiro.formulaBase;   // (a mano con un número: si queda la nueva, quedan los dados de la estadística)
+        m[campo] = {...t0, ...(queda ? {total: nueva, rolls: tiro.rolls} : {}), ...(conBase ? {mod: nueva - tiro.rolls.reduce((a, b) => a + b, 0)} : {}),
+          formula: `${conBase ? tiro.formulaBase : t0.formula || ''} ${marca}${bonoTxt}`.slice(0, 60)};
+        if(bono) m[campo] = {...m[campo], total: _num(m[campo].total) + bono, mod: _num(m[campo].mod) + bono};
+        ahora = _num(m[campo].total);
+        reabrirPaso(m, campo);
+        anuncio = avanzar(m) || '';
+      }
       const upd = cambiosDe(m);
       if(m.resumido) upd.resumido = false;
+      if(tipoP) Object.assign(upd, yetaFin(m, 'gano', {antes: _num(t0.total), nueva, ahora, hijo: o.hijo}));
+      if(desh) Object.assign(upd, {'ataque.previo': firebase.firestore.FieldValue.delete(), 'ataque.deshechos': firebase.firestore.FieldValue.arrayUnion({por: txtCorto(m.ataque.yeta.porNombre, 40),
+        campo, modo: desh.modo === 'mano' ? 'mano' : 'auto', antes: _num(t0.total), ahora, cuando: Date.now()})});
       tx.update(ref, upd);
-      res = {campo, etq: etqCampo(m, campo), antes: _num(t0.total), nueva: tiro.total, ahora: m[campo].total, contra: m[otro] ? _num(m[otro].total) : null,
-        dados: tiro.dados, rolls: tiro.rolls, rollsAntes: (Array.isArray(t0.rolls) ? t0.rolls : []).map(_num), mod: _num(t0.mod), nuevaQueda: queda};
+      res = {campo, etq: etqCampo(m, campo), antes: _num(t0.total), nueva, ahora, contra: otro && m[otro] ? _num(m[otro].total) : null,
+        dados: tiro.dados, rolls: tiro.rolls, rollsAntes: [...(Array.isArray(tb.rolls) ? tb.rolls : []), ...(tiro.nExtra ? extraAntes : [])].map(_num), mod: _num(tb.mod), nuevaQueda: queda};
     });
-    if(anuncio) anunciarMesa(anuncio);
+    if(anuncio) anunciarMesa(anuncio, id);
     return res;
   }
   // usa (2026-10-12, Empower): el nombre de lo que suma, para el aviso del empate (por defecto, la Polilla).
-  async function sumarATirada(id, lado, n, marca, usa = 'la Polilla'){
+  // o.pausa (2026-11-27, A2): el tipo de la pausa que pidió esta suma (la Polilla desde la fila del duelo): esa tirada se puede tocar y la pausa se levanta.
+  async function sumarATirada(id, lado, n, marca, usa = 'la Polilla', o){
+    o = o || {};
     const ref = col().doc(id);
     let res = null, anuncio = '';
     await fbDb.runTransaction(async tx => {
@@ -2211,7 +3344,8 @@ const Duelo = (() => {
       const doc = await tx.get(ref);
       if(!doc.exists) return;
       const m = {...doc.data()};
-      const campo = campoPolilla(m, lado);
+      const conPausa = !!(o.pausa && enYeta(m) && yetaTipo(m) === o.pausa);
+      const campo = campoPolilla(m, lado, conPausa ? o.pausa : undefined);
       if(!campo) return;
       const t0 = m[campo], otro = {pdg: 'eva', eva: 'pdg', fuerza: 'bloqueo', bloqueo: 'fuerza'}[campo];
       m[campo] = {...t0, total: _num(t0.total) + n, mod: _num(t0.mod) + n, formula: `${t0.formula || ''} +${n}${marca ? ' ' + marca : ''}`.slice(0, 60)};
@@ -2221,22 +3355,23 @@ const Duelo = (() => {
       const pa = par === 'contacto' ? m.pdg : m.fuerza, pb = par === 'contacto' ? m.eva : m.bloqueo;
       if(pa && pb && resolverPar(pa, pb).empate){
         const gana = lado === 'atacante' ? 'defensor' : 'atacante';
-        cerrarPar(m, par, {gana, dif: 0, desempate: 'polilla'});
+        cerrarPar(m, par, {gana, dif: 0, desempate: o.desempate || 'polilla'});
         anuncio = `⚖ Empate (${_num(pa.total)} a ${_num(pb.total)}) después de ${usa}: gana ${gana === 'atacante' ? m.atacante.nombre : m.defensor.nombre} (quien usa ${usa} pierde los empates)`;
       }
       else anuncio = avanzar(m) || '';
       const upd = cambiosDe(m);
       if(m.resumido) upd.resumido = false;   // el resumen final se vuelve a publicar cuando termine
+      if(conPausa) Object.assign(upd, yetaFin(m, 'gano', {motivo: `usó ${usa}`, antes: _num(t0.total), nueva: _num(t0.total) + n, ahora: m[campo].total}));
       tx.update(ref, upd);
       res = {campo, etq: etqCampo(m, campo), antes: _num(t0.total), ahora: m[campo].total, contra: m[otro] ? _num(m[otro].total) : null, empate: /quien usa /.test(anuncio),
         resultado: m.estado === 'empate' ? 'empate' : (m.resultado || (m.contacto && m.contacto.gana) || '')};
     });
-    if(anuncio) anunciarMesa(anuncio);
+    if(anuncio) anunciarMesa(anuncio, id);
     return res;
   }
   // 💪 Empower (2026-10-12): la tirada de ese lado a la que todavía se le puede sumar (la misma que la Polilla) y cuántos Empower ya lleva.
-  function tiradaSumable(m, lado){
-    const c = campoPolilla(m, lado);
+  function tiradaSumable(m, lado, tipo){
+    const c = campoPolilla(m, lado, tipo);
     if(!c) return null;
     const t = m[c] || {};
     return {campo: c, etq: etqCampo(m, c), total: _num(t.total), empowers: (String(t.formula || '').match(/💪/gu) || []).length, enyetada: String(t.formula || '').includes('🐈'), afortunada: String(t.formula || '').includes('🍀')};
@@ -2256,28 +3391,112 @@ const Duelo = (() => {
     rerollInfo[id + ':' + lado] = info || {disponible: false};
     if(actual && actual.id === id && actual.dato) dibujar();
   }
-  function rerollBtnHtml(d){
-    if(d.estado === 'cancelado') return '';
+  /* ⚡ La fila de botones entre tiradas (2026-11-27, A2; dueño, con un boceto: «que los botones aparezcan en el menú, entre tiradas, siempre que vengan al
+     caso… ese espacio dividiéndose en botones por cada opción disponible… polilla · enyetar · re-roll (WC-MONEDA)… si alguien tira enyetar, rerroll,
+     etc., el duelo se pausa hasta que se resuelva»). Un botón por cada cosa que QUIEN MIRA puede usar sobre una tirada de este duelo que todavía se
+     puede cambiar (y cuyo par ya se tiró: así no se adelanta ningún número secreto). Lo de cada pantalla lo da `cfg.opcionesFila(d)` (el mapa: la
+     Polilla, Enyetar, el Re-roll del Support, el Mal de ojo, el Empower) y lo usa `cfg.usarFila(d, opcion)`; el «Re-roll (WC-Moneda)» lo arma acá
+     (la Moneda Re-Roll y la 🃏 WildCard del personaje propio, `rerollInfo`). En un duelo propio la fila va abierta; en uno ajeno, plegada en
+     «⚡ Tenés algo para usar acá». Con el duelo en pausa no hay fila: la tirada está congelada (A3). */
+  const filaAbierta = new Set();
+  // ¿Ya está la tirada de los dos en ese par? (los d20 del crítico: ya se tiraron)
+  const parListo = (d, campo) => (campo === 'dano' || esDanoAparte(campo)) ? !!d.dano : campo === 'critico' ? !!(d.crit && d.crit.d20) : (campo === 'pdg' || campo === 'eva') ? !!(d.pdg && d.eva) : !!(d.fuerza && d.bloqueo);
+  function filaMoneda(d){
     const lado = ladoMio(d);
-    if(!lado) return '';
+    if(!lado) return null;
     const campo = campoReabrible(d, lado);
-    if(!campo){ return ''; }
+    if(!campo || !parListo(d, campo)) return null;
     const k = d.id + ':' + lado;
-    if(rerollInfo[k] === undefined){ pedirRerollInfo(d, lado); return ''; }
+    if(rerollInfo[k] === undefined){ pedirRerollInfo(d, lado); return null; }
     const info = rerollInfo[k];
-    if(!info.disponible) return '';
-    // 🃏 Wildcard (2026-10-15): al lado de la moneda, si tiene; se gasta al usarla. Una info vieja (sin `moneda`) es una moneda.
-    const etq = _esc(etqCampo(d, campo)), conMoneda = info.moneda !== false, w = Math.max(0, Math.round(_num(info.wildcards)));
-    const bMoneda = conMoneda ? `<button type="button" class="duelo-reroll" data-reroll="${_esc(lado)}:${_esc(campo)}:moneda" title="Volver a tirar ${etq} (moneda en ${_esc(info.donde || 'el inventario')}, sin costo de No2) y después se tira una moneda: par se conserva, impar se rompe">🪙 Moneda<small>volver a tirar ${etq}</small></button>` : '';
-    const bWild = w ? `<button type="button" class="duelo-reroll wildcard" data-reroll="${_esc(lado)}:${_esc(campo)}:wildcard" title="Volver a tirar ${etq} gastando una wildcard (te quedan ${w}), sin costo de No2">🃏 Wildcard<small>volver a tirar ${etq}</small></button>` : '';
-    return bMoneda && bWild ? `<div class="duelo-reroll-fila">${bWild}${bMoneda}</div>` : bMoneda || bWild;
+    if(!info.disponible) return null;
+    const conMoneda = info.moneda !== false, w = Math.max(0, Math.round(_num(info.wildcards)));
+    if(!conMoneda && !w) return null;
+    const etq = etqCampo(d, campo), con = [...(w ? ['wildcard'] : []), ...(conMoneda ? ['moneda'] : [])];
+    return {clave: 'moneda', icono: '🪙', txt: 'Re-roll (WC-Moneda)', sub: `volver a tirar tu ${etq}${con.length > 1 ? ' · elegís cuál' : con[0] === 'wildcard' ? ` · 🃏 WildCard (te quedan ${w})` : ' · Moneda Re-Roll'}`,
+      lado, campo, con, w, donde: info.donde || ''};
   }
-
+  // ↩ Enyetar C (P366 2): en el último duelo terminado, la moneda o la carta sobre cualquier tirada propia (se deshace lo que dejó y se vuelve a tirar).
+  function filaMonedaDeshacer(d){
+    const lado = ladoMio(d);
+    if(!lado) return [];
+    const k = d.id + ':' + lado;
+    if(rerollInfo[k] === undefined){ pedirRerollInfo(d, lado); return []; }
+    const info = rerollInfo[k];
+    if(!info.disponible) return [];
+    const conMoneda = info.moneda !== false, w = Math.max(0, Math.round(_num(info.wildcards)));
+    if(!conMoneda && !w) return [];
+    const con = [...(w ? ['wildcard'] : []), ...(conMoneda ? ['moneda'] : [])];
+    return tiradasDeLado(d, lado).filter(c => !(d.rerollUsado && d.rerollUsado[c])).map(c => ({clave: 'moneda', cerrado: true, icono: '↩', txt: 'Re-roll (WC-Moneda) y deshacer',
+      sub: `tu ${etqCampo(d, c)} (${_fmt(_num(tiroDe(d, c).total))}) · ${con.length > 1 ? 'elegís con qué' : con[0] === 'wildcard' ? `🃏 WildCard (te quedan ${w})` : 'Moneda Re-Roll'}`,
+      titulo: 'El duelo ya terminó: se deshace lo que dejó y volvés a tirar esa tirada (vale la segunda). Antes te muestra qué se deshace.',
+      lado, campo: c, etq: etqCampo(d, c), total: _num(tiroDe(d, c).total), con, w, donde: info.donde || '', tokenId: (d[lado] || {}).tokenId, nombre: (d[lado] || {}).nombre}));
+  }
+  /* ↩ La moneda o la carta sobre el último duelo terminado, ya confirmada (js/138 mostró qué se deshace): con las dos, pregunta con cuál; pone la pausa
+     con `deshacer` y le pide a la página del personaje que la use (cobra la moneda o la carta y avisa: `reabrir`). La pantalla del GM hace el resto. */
+  async function monedaDeshacer(d, o){
+    let con = (o.con || [])[0] || 'moneda';
+    if((o.con || []).length > 1 && typeof Confirmar !== 'undefined' && Confirmar.elegir){
+      con = await Confirmar.elegir(`¿Con qué volvés a tirar tu ${etqCampo(d, o.campo)}?`, {titulo: 'Re-roll (WC-Moneda)', icono: '🪙', no: 'Cancelar', opciones: [
+        {valor: 'wildcard', texto: '🃏 WildCard', detalle: `se gasta siempre · te quedan ${_fmt(o.w)}`},
+        {valor: 'moneda', texto: '🪙 Moneda Re-Roll', detalle: `${o.donde ? `en ${o.donde} · ` : ''}después se tira la moneda: par se conserva, impar se rompe`}]});
+      if(!con) return false;
+    }
+    const l = d[o.lado] || {};
+    const ok = await yetaPausar(d.id, {tipo: 'moneda', lado: o.lado, campo: o.campo, por: l.tokenId, porNombre: l.nombre, a: l.tokenId, aNombre: l.nombre, deshacer: {modo: o.modo, mano: o.mano || []}});
+    if(!ok){ _toast('Esa tirada ya no se puede repetir'); return false; }
+    enviar(l, {tipo: 'duelo-reroll', id: d.id, campo: o.campo, con});
+    delete rerollInfo[d.id + ':' + o.lado]; rerollPedidas.delete(d.id + ':' + o.lado);
+    setTimeout(() => { const x = todosDuelos.find(z => z.id === d.id); if(x && enYeta(x) && yetaTipo(x) === 'moneda' && !x.ataque.yeta.listo && x.ataque.yeta.uid === yo()) yetaSeguir(d.id, 'no se llegó a usar el Re-roll').catch(() => {}); }, 20000);
+    return true;
+  }
+  // ↩ El último duelo terminado de los que ve esta pantalla (parte B): su fila ofrece Enyetar (deshacer y volver a resolver).
+  const ultimoTerminadoAhora = () => ((ultimoTerminado(todosDuelos.length ? todosDuelos : listaDuelos) || {}).id || '');
+  function filaOpciones(d){
+    if(!d || d.estado === 'cancelado' || enYeta(d)) return [];
+    // (Enyetar C) un daño tirado y todavía sin aplicar se puede enyetar: lo que cierra la fila es el daño aplicado (o tomado) y los efectos tirados.
+    const cerrado = !!(d.dano && (d.dano.aplicado || tomado(d.dano))) || (d.efectos || []).some(e => e && (e.aplicado || e.res));
+    const ultimo = deshacible(d) && ultimoTerminadoAhora() === d.id;
+    if(cerrado && !ultimo) return [];
+    let ops = [];
+    try{ ops = (cfgEscuchar.opcionesFila ? cfgEscuchar.opcionesFila(d) : []) || []; }catch(err){ console.error('Duelo: las opciones de la fila', err); ops = []; }
+    if(cerrado) ops = ops.filter(o => o && (o.clave === 'enyetar' || (o.clave === 'reroll' && o.cerrado)));   // ↩ el último duelo terminado: Enyetar, el Golpe de suerte y la moneda
+    const mon = cerrado ? (ultimo ? filaMonedaDeshacer(d) : []) : [filaMoneda(d)].filter(Boolean);
+    return [...ops, ...mon];
+  }
+  const esPropio = d => esMio(d.atacante) || esMio(d.defensor) || (soyGM() && ((d.atacante && d.atacante.tipo === 'creep') || (d.defensor && d.defensor.tipo === 'creep')));
+  function filaHtml(d, ops){
+    if(!ops.length) return '';
+    const propio = esPropio(d), abierta = propio || filaAbierta.has(d.id) || !!(autoCierre && autoCierre.id === d.id && autoCierre.espera);   // ⏳ esperando que la use: la fila, abierta (P383)
+    if(!abierta) return `<div class="duelo-fila ajena"><button type="button" class="duelo-fila-abrir" data-fila-abrir title="Hay algo que podés usar sobre una tirada de este duelo">⚡ Tenés algo para usar acá <small>(${_fmt(ops.length)})</small></button></div>`;
+    return `<div class="duelo-fila${propio ? '' : ' ajena'}"><div class="duelo-fila-tit">⚡ Entre tiradas${propio ? '' : ' · <button type="button" class="duelo-fila-cerrar" data-fila-cerrar title="Plegar">▴</button>'}<span>tocá uno y el duelo espera hasta que se resuelva</span></div>
+      <div class="duelo-fila-bts">${ops.map((o, i) => `<button type="button" data-fila="${i}"${o.motivoNo ? ' disabled' : ''} title="${_esc(o.titulo || o.sub || '')}"><b>${_esc(o.icono || '⚡')} ${_esc(o.txt)}</b>${o.sub ? `<small>${_esc(o.sub)}</small>` : ''}${o.motivoNo ? `<small>${_esc(o.motivoNo)}</small>` : ''}</button>`).join('')}</div></div>`;
+  }
+  async function filaUsarMoneda(d, o){
+    let con = o.con[0];
+    if(o.con.length > 1 && typeof Confirmar !== 'undefined' && Confirmar.elegir){
+      con = await Confirmar.elegir(`¿Con qué volvés a tirar tu ${etqCampo(d, o.campo)}?`, {titulo: 'Re-roll (WC-Moneda)', icono: '🪙', no: 'Cancelar', opciones: [
+        {valor: 'wildcard', texto: '🃏 WildCard', detalle: `se gasta siempre · te quedan ${_fmt(o.w)}`},
+        {valor: 'moneda', texto: '🪙 Moneda Re-Roll', detalle: `${o.donde ? `en ${o.donde} · ` : ''}después se tira la moneda: par se conserva, impar se rompe`}]});
+      if(!con) return false;
+    }
+    const l = d[o.lado] || {};
+    const ok = await yetaPausar(d.id, {tipo: 'moneda', lado: o.lado, campo: o.campo, por: l.tokenId, porNombre: l.nombre, a: l.tokenId, aNombre: l.nombre});
+    if(!ok){ _toast('Esa tirada ya no se puede repetir'); return false; }
+    enviar(l, {tipo: 'duelo-reroll', id: d.id, campo: o.campo, con});
+    delete rerollInfo[d.id + ':' + o.lado]; rerollPedidas.delete(d.id + ':' + o.lado);
+    // Si la página del personaje no llegó a usarla (no tenía la moneda, falló), el duelo no queda trabado.
+    setTimeout(() => { const x = todosDuelos.find(z => z.id === d.id); if(x && enYeta(x) && yetaTipo(x) === 'moneda' && x.ataque.yeta.uid === yo()) yetaSeguir(d.id, 'no se llegó a usar el Re-roll').catch(() => {}); }, 15000);
+    return true;
+  }
 
   const nombreDefensa = d => d.hab ? etqContra(d) : d.defensa ? (d.defensa.modo === 'parry' ? 'Parry' + (d.defensa.itemNombre ? ' · ' + d.defensa.itemNombre : '') : d.defensa.modo === 'parrydist' ? '🏹 Parry a distancia' + (d.defensa.itemNombre ? ' · ' + d.defensa.itemNombre : '') : 'Evasión') : 'Defensa';
 
+  // 🗡 «Por la espalda +2 PdG» resaltado debajo de la tirada de PdG (2026-12-09).
+  const espaldaResalteHtml = t => t && _num(t.espaldaPdg) > 0
+    ? `<div class="duelo-espalda">🗡 Por la espalda +${_fmt(t.espaldaPdg)} PdG${_num(t.pasoLigero) ? ' (1 por Paso ligero)' : ''}</div>` : '';
   function numerosHtml(tiro, esNuevo, que, quien){
-    return `<div class="duelo-tiro${esNuevo ? ' nuevo' : ''}"><div class="que">${_esc(que)}${tiro.nota ? ' (' + _esc(tiro.nota) + ')' : ''} · ${_esc(quien)}</div><div class="num">${_fmt(tiro.total)}</div><div class="det">${_esc(tiro.formula || '')}${tiro.rolls && tiro.rolls.length ? ' → ' + tiro.rolls.join(' + ') : ''}${_num(tiro.mod) ? ' ' + (_num(tiro.mod) > 0 ? '+' : '−') + ' ' + Math.abs(_num(tiro.mod)) : ''}</div></div>`;
+    return `<div class="duelo-tiro${esNuevo ? ' nuevo' : ''}"><div class="que">${_esc(que)}${tiro.nota ? ' (' + _esc(tiro.nota) + ')' : ''} · ${_esc(quien)}</div><div class="num">${_fmt(tiro.total)}</div><div class="det">${_esc(tiro.formula || '')}${tiro.rolls && tiro.rolls.length ? ' → ' + tiro.rolls.join(' + ') : ''}${_num(tiro.mod) ? ' ' + (_num(tiro.mod) > 0 ? '+' : '−') + ' ' + Math.abs(_num(tiro.mod)) : ''}</div>${espaldaResalteHtml(tiro)}</div>`;
   }
 
   /* ✍ Elegir manualmente (2026-10-15, dueño: «el duelo termina siendo un poco encorsetado: en cada instancia, además de los botones automatizados,
@@ -2371,21 +3590,39 @@ const Duelo = (() => {
       const H = hooks();
       if(!h && H && H.soy && H.soy(d.defensor)) h = H;
       const op = h && h.opcionesDefensa ? (h.opcionesDefensa(d) || []).find(o => o.modo === defensa.modo && o.contraEsquiva) : null;
-      const conPas = h && h.contraPasiva && h.contraPasiva(d) ? {contraPasiva: true} : {};
-      return op ? {...defensa, contraEsquiva: true, ...(await alcanceContra(d, h)), ...conPas} : {...defensa, ...conPas};
+      const conPas = pasivaContra(d, h);   // ⚔ Devolver gentileza, solo cuerpo a cuerpo (2026-11-27)
+      return op ? {...defensa, contraEsquiva: true, ...(op.contraTiro ? {contraTiro: true} : {}), ...(await alcanceContra(d, h, op.contraTiro ? defensa : null)), ...conPas} : {...defensa, ...conPas};
     }catch(err){ console.error('Duelo: el contraataque de una defensa a mano', err); return defensa; }
   }
-  async function usarManual(d, campo){
+  // Los dados que tiraría el botón de ese paso (la 🔍 que mandó la página del que tira): «1d8+1», «1d6+2 ÷2»; '' si no se sabe.
+  function formulaDelBoton(d, campo, modo){
+    let f = '';
+    if(campo === 'eva'){
+      const ops = opciones[d.id] || [], o = ops.find(x => x && x.modo === (modo || 'evasion')) || (d.hab ? ops[0] : null);
+      f = o && o.lupa ? o.lupa.formula : '';
+    }else{ const v = vistas[d.id + ':' + campo]; f = v ? v.formula : ''; }
+    f = String(f || '').trim();
+    return tieneDados(f) ? f.slice(0, 40) : '';
+  }
+  async function usarManual(d, campo, raiz){   // raiz: dónde buscar los campos (el paso de la maldición de una yeta, A3); si no, el documento
+    raiz = raiz || document;
     const k = d.id + ':' + campo;
-    const input = document.querySelector(`[data-mtirada="${campo}"]`);
+    const input = raiz.querySelector(`[data-mtirada="${campo}"]`);
     const txt = String(input ? input.value : '').trim().replace(/\s+/g, '');
     let r = null;
-    if(/^-?\d+$/.test(txt)){ const n = parseInt(txt, 10); r = {formula: String(n), rolls: [], mod: n, total: n}; }
+    if(/^-?\d+$/.test(txt)){
+      const n = parseInt(txt, 10);
+      // 🎲 P444 (a) (dueño, 2026-12-04): un número suelto no tiene dados. Se anotan los de la estadística (los del botón: «1d8+1» de la Fuerza
+      // del Warrior), para que el Enyetar, el Golpe de suerte o el Mal de ojo, al repetir esta tirada, tiren esos dados y no el mismo número.
+      const selM = campo === 'eva' ? raiz.querySelector('[data-mmodo]') : null;
+      const base = formulaDelBoton(d, campo, selM ? selM.value : '');
+      r = {formula: String(n), rolls: [], mod: n, total: n, ...(base ? {base} : {})};
+    }
     else if(txt && typeof tirarDados === 'function') r = tirarDados(txt);
     if(!r){ _toast('Escribí una fórmula de dados (1d10+3) o un número'); return; }
     r = {...r, formula: `${r.formula || txt} (manual)`.slice(0, 60)};
     const lado = (campo === 'pdg' || campo === 'fuerza' || campo === 'dano') ? d.atacante : d.defensor;
-    const selModo = document.querySelector('[data-mmodo]');
+    const selModo = raiz.querySelector('[data-mmodo]');
     const modo = campo === 'eva' && selModo ? selModo.value : 'evasion';
     const defensa = campo === 'eva' ? await defensaConContra(d, {modo, itemId: '', itemNombre: '', costo: 0}) : null;   // ⚔ (2026-10-27)
     const cHab = d.hab && campo === 'eva' ? (d.hab.contra.find(x => x.modo === modo) || d.hab.contra[0]) : null;
@@ -2405,7 +3642,8 @@ const Duelo = (() => {
         if(!d.hab && h && h.efectosArma) efectos = efectosArmaDe(d, h);
       }catch(err){}
       if(!d.hab) efectos = [...efectos, ...efectosDeHabilidad(d)];
-      if(typeof mesaPublicar === 'function'){ try{ mesaPublicar(`${lado.nombre} · ${etiqueta} (manual)`, r); }catch(err){} }
+      r = await flashManual(d, campo, r, lado, '');   // ⚡ (2026-11-08) el Flash marcado también vale con la tirada escrita a mano
+      if(typeof mesaPublicar === 'function'){ try{ mesaPublicar(`${lado.nombre} · ${etiqueta} (manual)`, conOculta(d.id, r)); }catch(err){} }
       guardarDano(d.id, r, efectos, {defensaManual}).catch(err => { console.error(err); _toast('No se pudo anotar la tirada en el duelo'); });
       return;
     }
@@ -2417,7 +3655,29 @@ const Duelo = (() => {
       try{ ok = typeof window.dueloDesarmar === 'function' && await window.dueloDesarmar(d.id, campo === 'fuerza' ? 'atacante' : 'defensor'); }catch(err){ console.error('Desarmar:', err); }
       if(!ok){ manualAbierto.add(k); dibujar(); return; }
     }
+    r = await flashManual(d, campo, r, lado, campo === 'eva' ? modo : '');   // ⚡ (2026-11-08) el Flash marcado también vale con la tirada escrita a mano
     guardarTiro(d.id, campo, r, defensa, await extraManual(d, campo)).catch(err => { console.error(err); _toast('No se pudo anotar la tirada en el duelo'); });
+  }
+  /* ⚡ El Flash marcado con la tirada escrita a mano (cola de pruebas 4, 2026-11-08: el Hachero marcó «Arte de la guerra +3», eligió el PdG a mano
+     y el +3 no se sumó ni se cobró). Lo mismo que con el botón de tirar: la página del que tira cobra el Flash (flashUsar) y el bono se suma a la
+     tirada escrita. Si esta página no maneja a ese lado, avisa y sigue sin el Flash. */
+  async function flashManual(d, campo, r, lado, modo){
+    const k = d.id + ':' + campo, habId = flashSel[k];
+    if(!habId) return r;
+    delete flashSel[k]; delete flashOps[k]; flashPedidas.delete(k);
+    let h = null;
+    try{
+      if(cfgEscuchar.hooksLocal){ h = cfgEscuchar.hooksLocal(lado); if(h && typeof h.then === 'function') h = await h; }
+      const H = hooks();
+      if(!h && H && H.soy && H.soy(lado)) h = H;
+    }catch(err){ h = null; }
+    if(!h || !h.flashUsar){ _toast('El Flash no se pudo cobrar desde esta pantalla: se anota la tirada sin él'); return r; }
+    let flash = null;
+    try{ flash = await h.flashUsar(d, campo, modo || '', habId); }catch(err){ console.error('Duelo: Flash con tirada a mano', err); }
+    if(!flash || !_num(flash.bono)){ if(!flash) _toast('No se usó el Flash: se anota la tirada sin él'); return r; }
+    anunciarMesa(`⚡ ${flash.etq || 'Flash'}: +${_num(flash.bono)} a ${ETQ_FLASH[campo === 'eva' ? 'eva' : campo] || 'la tirada'} (${flash.quien || 'un jugador'})`);
+    return {...r, mod: _num(r.mod) + _num(flash.bono), total: _num(r.total) + _num(flash.bono), formula: String(r.formula || '') + ` +${_num(flash.bono)} ⚡`,
+      ...(flash.dodge && campo === 'eva' ? {dodge: true, ...(_num(flash.dodgeN) > 0 ? {dodgeN: Math.round(_num(flash.dodgeN))} : {})} : {})};
   }
 
   // El «?» que explica Esquivar, Parry y Bloqueo (comun/modificadores-tirada.js; si la página no lo carga, no aparece).
@@ -2433,6 +3693,13 @@ const Duelo = (() => {
     const desarma = fase === 'bloqueo' && d.ataque && d.ataque.desarme && d.ataque.desarme.lado === ladoN;   // 🤺 esta tirada vale como Desarmar
     const etiqueta = campo === 'eva' ? nombreDefensa(d) : (campo === 'pdg' && d.hab) ? etqTira(d) : desarma ? `🤺 Desarmar (${ETIQ[campo]})` : ETIQ[campo];
     const parCompleto = !!(tiro && d[otro]);
+    // 💨 Una zona con duelo por token (los Pedos, la Nube tóxica; dueño, 2026-11-09: «la tirada debe ser la misma para todos. Tira Ef.Esp una sola
+    // vez»): quien la creó tira una vez y ese valor vale en el duelo de cada uno (y en los de quien entra después o sigue adentro). Se ve a la vista.
+    const unaParaTodos = campo === 'pdg' && tiro && d.grupo && d.hab && d.hab.zonaId;
+    if(unaParaTodos){
+      const linea = `${etqTira(d)} de ${lado.nombre}: ${_fmt(tiro.total)} (una tirada para todos)`;
+      return `<div class="duelo-tiro${esNuevo && parCompleto ? ' nuevo' : ''}"><div class="que">${_esc(linea)}</div><div class="num">${_fmt(tiro.total)}</div><div class="det">${_esc(tiro.formula || '')}${tiro.rolls && tiro.rolls.length ? ' → ' + tiro.rolls.join(' + ') : ''}</div></div>`;
+    }
     if(parCompleto) return numerosHtml(tiro, esNuevo, etiqueta, lado.nombre);
     if(tiro){
       // Quien tiró ve SU propia tirada mientras espera al otro (para el resto queda secreta hasta que tiren los dos).
@@ -2459,7 +3726,7 @@ const Duelo = (() => {
         }
         else if(!ops){ setTimeout(() => { if(actual && actual.id === d.id && actual.dato && !opciones[d.id]) dibujar(); }, 2000);   // vuelve a mirar hasta que lleguen
           cuerpo = '<div class="espera">cargando tus opciones de defensa… <span class="det">(la primera vez puede tardar unos segundos)</span></div>'; }
-        else cuerpo = `<div class="det">Elegí cómo te defendés (antes de ver el PdG):</div><div class="duelo-opc">${ops.map((o, i) => /^🚫/.test(o.motivoNo || '') ? `<button type="button" class="no-puede" disabled title="${_esc(o.motivoNo.replace(/^🚫\s*/, ''))}"><span class="no-puede-txt">🚫 ${_esc((o.motivoNo.match(/^🚫\s*([^:]+)/) || [])[1] || 'No se puede')}</span>${_esc(o.etiqueta)}<small>${_esc(o.motivoNo.replace(/^🚫\s*[^:]+:\s*/, ''))}</small></button>` : `<button type="button" data-def="${i}"${o.motivoNo ? ' disabled' : ''}>${_esc(o.etiqueta)}${ayudaDefensa(o.modo === 'evasion' ? 'eva' : o.modo)}${o.lupa ? lupaDuelo(d.id + ':op' + i, (vistas[d.id + ':op' + i] = o.lupa)) : ''}${o.costo ? `<small>${_fmt(o.costo)} No2</small>` : ''}${(o.info || []).map(t => `<small class="duelo-info">${_esc(t)}</small>`).join('')}${o.motivoNo ? `<small>${_esc(o.motivoNo)}</small>` : ''}${o.reglaNo2 ? `<small class="duelo-info" style="color:#ffb3b3">⚖ La regla dice que no (en ${_fmt(o.reglaNo2.nitros)} No2): tocalo para decidir</small>` : ''}</button>`).join('')}</div>`;
+        else cuerpo = `<div class="det">Elegí cómo te defendés (antes de ver el PdG):</div><div class="duelo-opc">${ops.map((o, i) => /^🚫/.test(o.motivoNo || '') ? `<button type="button" class="no-puede" disabled title="${_esc(o.motivoNo.replace(/^🚫\s*/, ''))}"><span class="no-puede-txt">🚫 ${_esc((o.motivoNo.match(/^🚫\s*([^:]+)/) || [])[1] || 'No se puede')}</span>${_esc(o.etiqueta)}<small>${_esc(o.motivoNo.replace(/^🚫\s*[^:]+:\s*/, ''))}</small></button>` : `<button type="button" data-def="${i}"${o.motivoNo ? ' disabled' : ''}>${_esc(o.etiqueta)}${ayudaDefensa(o.modo === 'evasion' ? 'eva' : o.modo)}${o.lupa ? lupaDuelo(d.id + ':op' + i, (vistas[d.id + ':op' + i] = o.lupa)) : ''}${o.costo ? `<small>${o.costoTxt ? _esc(o.costoTxt) : _fmt(o.costo) + ' No2'}</small>` : ''}${(o.info || []).map(t => `<small class="duelo-info">${_esc(t)}</small>`).join('')}${o.motivoNo ? `<small>${_esc(o.motivoNo)}</small>` : ''}${o.reglaNo2 ? `<small class="duelo-info" style="color:#ffb3b3">⚖ La regla dice que no (en ${_fmt(o.reglaNo2.nitros)} No2): tocalo para decidir</small>` : ''}</button>`).join('')}</div>`;
       }else{
         const txt = campo === 'pdg' ? (d.hab ? `🎲 Tirar ${_esc(etqTira(d))}` : '🎲 Pagar y tirar PdG') : desarma ? `🎲 Tirar Desarmar (tu ${campo === 'fuerza' ? 'Fuerza del golpe' : 'Bloqueo'})`
           : dOp ? (campo === 'fuerza' ? '⚔ Pegar: pasar el bloqueo (Fuerza del golpe)' : '🛡 Bloquear el golpe')
@@ -2481,7 +3748,7 @@ const Duelo = (() => {
       if(dOp) cuerpo += `<div class="det" style="margin-top:8px">${campo === 'fuerza' ? 'o, en vez de pegar:' : 'o, en vez de bloquear:'}</div><button type="button" class="sec" data-desarmar="${campo}" title="${_esc(dOp.titulo || '')}">🤺 Desarmar a ${_esc(d[esAtq ? 'defensor' : 'atacante'].nombre)} · ${_esc(dOp.costo || '')}</button>`;
       else if(dOpApagado) cuerpo += `<div class="det" style="margin-top:8px">${campo === 'fuerza' ? 'o, en vez de pegar:' : 'o, en vez de bloquear:'}</div><button type="button" class="sec" disabled style="opacity:.5;cursor:not-allowed" title="Ahora no se puede: ${_esc(dOpApagado.apagado)}">🤺 Desarmar · ${_esc(dOpApagado.apagado)}</button>`;
       cuerpo += flashHtml(d, campo) + manualHtml(d, campo);
-    }else if(puedoAMano(lado)){
+    }else if(puedoAMano(lado, d)){
       const selModo = campo === 'eva' ? `<select data-manual-modo>${selModoHtml(d)}</select>` : '';
       cuerpo = `<div class="espera duelo-nota">esperando que ${quien} tire…</div>
         <div class="duelo-man">${selModo}<input type="number" min="1" data-manual="${campo}" placeholder="valor" value="${_esc(manual[campo] || '')}"><button type="button" class="sec" data-tirarpor="${campo}">🎲 Tirar a mano</button></div>
@@ -2517,6 +3784,13 @@ const Duelo = (() => {
     if(actual && actual.id === id && actual.dato) dibujar();
   }
   // 🤺 El desarme en juego, dicho en el paso 3 (2026-10-22, dueño: «¿se vio en algún lado que la tirada es para un desarme?»).
+  // ⚔ Contraataque antes del Bloqueo (dueño, 2026-11-11): la pregunta, en el lugar del paso del Bloqueo, mientras se decide.
+  function contraPreHtml(d){
+    const propio = esMio(d.defensor);
+    if(!(propio || soyGM())) return `<div class="duelo-mini">⚔ ${_esc(d.defensor.nombre)} paró el golpe y está decidiendo si contraataca…</div>`;
+    return `<div class="duelo-contra"><div class="duelo-nota" style="margin-bottom:8px">⚔ ${propio ? 'Paraste el golpe' : _esc(d.defensor.nombre) + ' paró el golpe'}${d.defensa.itemNombre ? ' con ' + _esc(d.defensa.itemNombre) : ''}: <b>¿${propio ? 'contraatacás' : 'contraataca'} a ${_esc(d.atacante.nombre)}?</b> Con el Contraataque no se tira el Bloqueo: el golpe queda parado del todo y ${propio ? 'contestás' : 'contesta'} con +2 a la Probabilidad de Golpe. Si no, sigue el Bloqueo.</div>`
+      + `<button type="button" data-contrapre>Sí, contraatacar${propio ? '' : ' (por ' + _esc(d.defensor.nombre) + ')'}</button> <button type="button" class="sec" data-contrapre-no>No, tirar el Bloqueo</button></div>`;
+  }
   function desarmeAvisoHtml(d){
     const ds = d.ataque && d.ataque.desarme;
     if(!ds) return '';
@@ -2537,7 +3811,7 @@ const Duelo = (() => {
   function empateHtml(d, esNuevo){
     const par = d.empate.par;
     const [na, nb, ta, tb] = nombresPar(d, par);
-    const lados = [['atacante', d.atacante], ['defensor', d.defensor]].filter(([, l]) => puedoAMano(l));
+    const lados = [['atacante', d.atacante], ['defensor', d.defensor]].filter(([, l]) => puedoAMano(l, d));
     if(d.empate.ppt){   // ✊ eligieron piedra, papel o tijera (2026-10-30): se espera el juego
       vigilarPpt(d.id, d.empate.ppt);
       return `<div class="duelo-veredicto empate${esNuevo ? ' nuevo' : ''}"><div class="grande">⚖ ¡EMPATE!</div><div class="chico">${_esc(na)} ${ta.total} · ${_esc(nb)} ${tb.total} — se desempata con ✊ piedra, papel o tijera</div>
@@ -2560,12 +3834,14 @@ const Duelo = (() => {
       const ganador = info.gana === 'atacante' ? d.atacante.nombre : d.defensor.nombre;
       if(info.desempate === 'mas1') motivos.push(`Se resolvió el empate (${_esc(par === 'contacto' ? 'contacto' : 'Bloqueo')}): gana ${_esc(ganador)} porque la otra tirada llevaba un «+» fijo y ella no.`);
       else if(info.desempate === 'empatePierde') motivos.push(`Empate: en ${_esc((d.hab && d.hab.nombre) || 'esta habilidad')} el empate lo gana ${_esc(ganador)}.`);
+      else if(info.desempate === 'impulso') motivos.push(`Empate después del 💍 anillo: gana ${_esc(ganador)} (quien usa el anillo pierde los empates).`);
       else if(info.desempate === 'polilla') motivos.push(`Empate después de la 🦋 Polilla mística: gana ${_esc(ganador)} (quien usa la Polilla pierde los empates).`);
       else if(info.desempate === 'ppt') motivos.push(`Se resolvió el empate (${par === 'contacto' ? 'contacto' : 'Bloqueo'}) con ✊ piedra, papel o tijera: gana ${_esc(ganador)}.`);
       else if(info.moneda) motivos.push(`Se resolvió el empate (${par === 'contacto' ? 'contacto' : 'Bloqueo'}) con par o impar: ${_esc(info.moneda.quien === 'atacante' ? d.atacante.nombre : d.defensor.nombre)} eligió ${info.moneda.eleccion}, salió ${info.moneda.resultado} (${info.moneda.resultado % 2 === 0 ? 'par' : 'impar'}) → gana ${_esc(ganador)}.`);
     });
     const mot = motivos.map(t => `<div class="duelo-motivo">⚖ ${t}</div>`).join('');
     const item = d.defensa && d.defensa.itemNombre ? d.defensa.itemNombre : 'el objeto con el que bloqueó';
+    const dgD = d.dano && d.dano.desgasteDur && d.dano.desgasteDur.nombre ? d.dano.desgasteDur : null;   // 🔧 «de N a N−1» (2026-11-11)
     const disparoParado = d.resultado === 'bloqueado' && !d.bloq && !(d.defensa && d.defensa.modo === 'parrydist') && typeof Combatiente !== 'undefined' && Combatiente.contraDisparo(d);
     const interceptado = d.resultado === 'bloqueado' && d.defensa && d.defensa.modo === 'parrydist';
     // Efecto que la skill no puede automatizar del todo (2026-09-27, pedido del dueño — "Pasos personalizados"
@@ -2573,7 +3849,12 @@ const Duelo = (() => {
     const efectoLibre = d.hab && d.hab.efectoLibre
       ? `<div class="duelo-motivo">✋ ${_esc(d.hab.efectoLibre)}${d.contacto ? ` <b>(diferencia: ${_fmt(Math.abs(_num(d.contacto.dif)))})</b>` : ''}</div>` : '';
     let caja;
-    if(d.hab && d.resultado === 'pego' && d.hab.sinOposicion) caja = `<div class="duelo-veredicto pego${nuevo}"><div class="grande">✨ ${_esc(d.hab.nombre.toUpperCase())}</div><div class="chico">${_esc(d.atacante.nombre)} → ${_esc(d.defensor.nombre)} · no hay nada que resistir: se aplica</div>${efectoLibre}</div>`;
+    if(d.contacto && d.contacto.caido) caja = `<div class="duelo-veredicto fallo${nuevo}"><div class="grande">💀 CAÍDO</div><div class="chico">${_esc(d.defensor.nombre)} está caído: no esquiva y ${_esc((d.hab && d.hab.nombre) || 'el área')} no lo alcanza</div></div>`;   // 😵 (2026-11-14)
+    else if(d.hab && d.hab.esquiva) caja = d.resultado === 'fallo' ? `<div class="duelo-veredicto fallo${nuevo}"><div class="grande">🏃 SALIÓ DEL ÁREA</div><div class="chico">${_esc(d.defensor.nombre)} esquivó: ${_esc(d.hab.nombre)} no le llega</div></div>`
+      : `<div class="duelo-veredicto pego${nuevo}"><div class="grande">${d.hab.rayo ? '⚡' : d.hab.meteoro ? '☄' : '🌩'} SIGUE ADENTRO</div><div class="chico">${_esc(d.defensor.nombre)} queda en el área de ${_esc(d.hab.nombre)}</div></div>`;
+    else if(d.hab && d.hab.soloTirada && !d.dano) caja = '';
+    else if(d.hab && d.hab.soloTirada) caja = `<div class="duelo-veredicto pego${nuevo}"><div class="grande">${d.hab.dadosEstilo === 'fire' ? '🔥' : d.hab.rayo ? '⚡' : d.hab.meteoro ? '☄' : '🌩'} ${_fmt(d.dano.crudo)} ${_esc(String(d.hab.soloTirada.etq || '').toUpperCase())}</div><div class="chico">${_esc(d.hab.nombre)} de ${_esc(d.atacante.nombre)}</div></div>`;
+    else if(d.hab && d.resultado === 'pego' && d.hab.sinOposicion) caja = `<div class="duelo-veredicto pego${nuevo}"><div class="grande">✨ ${_esc(d.hab.nombre.toUpperCase())}</div><div class="chico">${_esc(d.atacante.nombre)} → ${_esc(d.defensor.nombre)} · ${d.hab.dano ? 'no se puede esquivar: el daño entra (si tiene resistencia, ya está restada)' : 'sin tirada de por medio: se aplica'}</div>${efectoLibre}</div>`;   // (cola 2026-11-23: decía «no hay nada que resistir» aunque la cuenta restaba la resistencia al fuego)
     else if(d.hab && d.resultado === 'pego' && d.contacto && d.contacto.resistioEstado) caja = `<div class="duelo-veredicto pego${nuevo}"><div class="grande">⚡ EL DAÑO ENTRA</div><div class="chico">${_esc(d.defensor.nombre)} resistió los estados de ${_esc(d.hab.nombre)} (${_esc(etqContra(d))}), pero no se esquiva: el daño pasa igual</div>${mot}${efectoLibre}</div>`;
     else if(d.hab && d.resultado === 'pego') caja = `<div class="duelo-veredicto pego${nuevo}"><div class="grande">✨ ¡FUNCIONÓ!</div><div class="chico">${_esc(d.hab.nombre)} de ${_esc(d.atacante.nombre)} venció la ${_esc(etqContra(d))} de ${_esc(d.defensor.nombre)}</div>${mot}${efectoLibre}</div>`;
     else if(d.hab && d.resultado === 'fallo') caja = `<div class="duelo-veredicto fallo${nuevo}"><div class="grande">🛡 SE RESISTIÓ</div><div class="chico">${_esc(d.defensor.nombre)} resistió ${_esc(d.hab.nombre)} (${_esc(etqContra(d))})</div>${mot}</div>`;
@@ -2585,12 +3866,17 @@ const Duelo = (() => {
       caja = `<div class="duelo-veredicto pego${nuevo}"><div class="grande">⚔ ¡PEGÓ!</div><div class="chico">${porParry ? 'El Parry no alcanzó: el golpe entra completo' : 'El golpe entra completo'}</div>${mot}</div>`;
     }else if(d.resultado === 'fallo' && d.crit && d.crit.soloCritico){
       caja = `<div class="duelo-veredicto fallo${nuevo}"><div class="grande">🎯 SIN CRÍTICO</div><div class="chico">Pegó, pero no fue crítico: ${_esc(d.ataque.habNombre || 'el disparo')} no hace nada (solo vale si es crítico)</div>${mot}</div>`;
+    }else if(d.resultado === 'fallo' && d.defensa && d.defensa.contraPre === 'si'){
+      caja = `<div class="duelo-veredicto bloqueado${nuevo}"><div class="grande">🛡 ¡PARADO!</div><div class="chico">${_esc(d.defensor.nombre)} paró el golpe${d.defensa.itemNombre ? ' con ' + _esc(d.defensa.itemNombre) : ''} y aprovecha para contestar: no hay Bloqueo y no recibe daño</div>${mot}</div>`;
     }else if(d.resultado === 'fallo'){
       caja = `<div class="duelo-veredicto fallo${nuevo}"><div class="grande">🛡 FALLÓ</div><div class="chico">${_esc(d.defensor.nombre)} lo esquivó</div>${mot}</div>`;
     }else if(interceptado){
       caja = `<div class="duelo-veredicto bloqueado${nuevo}"><div class="grande">🏹 ¡INTERCEPTADO!</div><div class="chico">${_esc(d.defensor.nombre)} lo paró con un disparo (Parry a distancia): el golpe queda anulado</div>${mot}</div>`;
     }else if(d.resultado === 'bloqueado' && disparoParado){
-      caja = `<div class="duelo-veredicto bloqueado${nuevo}"><div class="grande">🛡 ¡PARADO!</div><div class="chico">${_esc(d.defensor.nombre)} paró el disparo con el escudo: queda anulado</div>${mot}</div>`;
+      // 🛡 La flecha quedó clavada (2026-11-11): el escudo pierde 1 de durabilidad (lo anota el mapa del GM en `defensa.clavada`).
+      const cl = d.defensa && d.defensa.clavada;
+      const clTxt = cl ? `<div class="duelo-motivo">🛡 La flecha quedó clavada: ${_esc(cl.nombre || 'el escudo')} pierde 1 punto de durabilidad${cl.antes !== undefined ? `: de ${_fmt(cl.antes)} a ${_fmt(cl.despues)} (de ${_fmt(cl.max)})` : ''}</div>` : '';
+      caja = `<div class="duelo-veredicto bloqueado${nuevo}"><div class="grande">🛡 ¡PARADO!</div><div class="chico">${_esc(d.defensor.nombre)} paró el disparo con el escudo: queda anulado</div>${clTxt}${mot}</div>`;
     }else if(d.resultado === 'bloqueado'){
       const desFalloA = d.ataque && d.ataque.desarme && d.ataque.desarme.lado === 'atacante';   // 🤺 quiso desarmar atacando y no le salió (2026-10-22)
       caja = `<div class="duelo-veredicto bloqueado${nuevo}">${desFalloA ? `<div class="chico" style="color:#ffd25a;font-weight:700;margin-bottom:4px">🤺 ${_esc(d.atacante.nombre)} intentó desarmar a ${_esc(d.defensor.nombre)}, pero falló</div>` : ''}<div class="grande">🛡 ¡BLOQUEADO!</div><div class="chico">El golpe queda anulado</div>${mot}</div>`;
@@ -2601,7 +3887,7 @@ const Duelo = (() => {
     }else if(d.resultado === 'mitad'){
       const desFallo = d.ataque && d.ataque.desarme && d.ataque.desarme.lado === 'defensor';   // 🤺 quiso desarmar defendiendo y no le salió
       caja = `<div class="duelo-veredicto mitad${nuevo}">${desFallo ? `<div class="chico" style="color:#ffd25a;font-weight:700;margin-bottom:4px">🤺 ${_esc(d.defensor.nombre)} intentó desarmar a ${_esc(d.atacante.nombre)}, pero falló</div>` : ''}<div class="grande">⚠ PASA LA MITAD</div><div class="chico">${desFallo ? 'No bloqueó el golpe: ' : 'Paró el golpe pero no lo frenó del todo: '}pasa la mitad del daño (redondeada para arriba)</div>
-        <div class="duelo-motivo">🔧 ${_esc(item)} pierde 1 punto de durabilidad${d.dano && d.dano.desgaste ? ' <span style="font-weight:400">(ya se le descontó en su ficha)</span>' : ''}</div>${mot}</div>`;
+        ${d.defensor.tipo !== 'creep' && !String(d.defensor.ref || '').includes('~') ? `<div class="duelo-motivo">🔧 ${_esc(dgD ? dgD.nombre : item)} pierde 1 punto de durabilidad${dgD ? `: de ${_fmt(dgD.antes)} a ${_fmt(dgD.despues)} (de ${_fmt(dgD.max)})` : ''}${d.dano && d.dano.desgaste ? ' <span style="font-weight:400">(ya se le descontó en su ficha · la Defensa no baja)</span>' : ''}</div>` : ''}${mot}</div>`;   // 🔧 solo los personajes tienen durabilidad (2026-11-11: a un creep le decía que perdía durabilidad)
     }else return '';
     // Contraataque (regla del dueño, 2026-10-01, P139): solo después de un Parry Y un Bloqueo exitosos — eso es «bloqueado». El paso
     // siguiente es una pregunta, Sí o No: con Sí se abre un duelo nuevo con los papeles al revés (quien defendía ataca). `contra`:
@@ -2620,11 +3906,16 @@ const Duelo = (() => {
     else if(contraPorHab(d) && !d.contra && !faltaDodgeArco){   // (el creep, también tras ganar el Parry, 2026-10-27)
       // ⚔ Contraataque (Warrior, 2026-10-13, dueño): esquivó con la Evasión → puede contestar, si lo alcanza: 2 SP + el No2 de un primer ataque.
       const propio = esMio(d.defensor);
-      if(!d.defensa.contraAlcanza) contra = `<div class="duelo-mini">⚔ ${_esc(d.defensor.nombre)} esquivó, pero no alcanza a ${_esc(d.atacante.nombre)} para contraatacar (distancia ${_fmt(d.defensa.contraDist)}, su alcance ${_fmt(d.defensa.contraAlcance)})</div>`;
-      else if(propio || soyGM()) contra = `<div class="duelo-contra"><div class="duelo-nota" style="margin-bottom:8px">⚔ ${d.resultado === 'mitad' ? _esc(d.defensor.nombre) + ' ganó el Parry' : propio ? 'Esquivaste' : _esc(d.defensor.nombre) + ' esquivó'}: <b>¿${propio ? 'contraatacás' : 'contraataca'} a ${_esc(d.atacante.nombre)}?</b> (Contraataque)<br><span style="opacity:.8">${d.defensor.tipo === 'creep' ? 'Cuesta su Contraataque (Flash: en turno ajeno, con SP el doble de SP; con turnos de espera, un 50 % más de espera)' : 'Cuesta 2 SP'} y lo de un primer ataque con su arma; se abre un duelo nuevo con los papeles al revés.</span></div>`
+      if(!d.defensa.contraAlcanza && d.defensa.contraMotivo) contra = `<div class="duelo-mini">⚔ ${_esc(d.defensor.nombre)} no puede contraatacar: ${_esc(d.defensa.contraMotivo)}</div>`;
+      else if(!d.defensa.contraAlcanza) contra = `<div class="duelo-mini">⚔ ${_esc(d.defensor.nombre)} esquivó, pero no alcanza a ${_esc(d.atacante.nombre)} para contraatacar (distancia ${_fmt(d.defensa.contraDist)}, su alcance ${_fmt(d.defensa.contraAlcance)})</div>`;
+      else if(propio || soyGM()) contra = d.defensa.contraTiro ? `<div class="duelo-contra"><div class="duelo-nota" style="margin-bottom:8px">🏹 ${propio ? 'Interceptaste' : _esc(d.defensor.nombre) + ' interceptó'} el golpe: <b>¿${propio ? 'le disparás' : 'le dispara'} a ${_esc(d.atacante.nombre)}?</b> (Parry a distancia)<br><span style="opacity:.8">Ya está pago con la habilidad: solo el No2 de un disparo con ${_esc(d.defensa.itemNombre || 'su arma')}; se abre un duelo nuevo con los papeles al revés.</span></div>`
+          + `<button type="button" data-contra>Sí, disparar${propio ? '' : ' (por ' + _esc(d.defensor.nombre) + ')'}</button> <button type="button" class="sec" data-contra-no>No</button></div>`
+        : `<div class="duelo-contra"><div class="duelo-nota" style="margin-bottom:8px">⚔ ${d.resultado === 'mitad' ? _esc(d.defensor.nombre) + ' ganó el Parry' : propio ? 'Esquivaste' : _esc(d.defensor.nombre) + ' esquivó'}: <b>¿${propio ? 'contraatacás' : 'contraataca'} a ${_esc(d.atacante.nombre)}?</b> (Contraataque)<br><span style="opacity:.8">${d.defensor.tipo === 'creep' ? 'Cuesta su Contraataque (Flash: en turno ajeno, con SP el doble de SP; con turnos de espera, un 50 % más de espera)' : String(d.defensor.ref || '').includes('~') ? 'Cuesta su Contraataque (Flash en turno ajeno: con turnos de espera, un 50 % más de espera)' : 'Cuesta 2 SP'} y lo de un primer ataque con su arma; se abre un duelo nuevo con los papeles al revés.</span></div>`
         + `<button type="button" data-contra>Sí, contraatacar${propio ? '' : ' (por ' + _esc(d.defensor.nombre) + ')'}</button> <button type="button" class="sec" data-contra-no>No</button></div>`;
       else contra = `<div class="duelo-mini">⚔ ${_esc(d.defensor.nombre)} puede contraatacar: está decidiendo…</div>`;
     }
+    else if(!d.hab && d.resultado === 'bloqueado' && d.defensa && d.defensa.contraPasivaNo && !d.contra && !disparoParado)   // ⚔ (2026-11-27)
+      contra = `<div class="duelo-mini">⚔ ${_esc(d.defensor.nombre)} no puede contraatacar con Devolver gentileza: ${_esc(d.defensa.contraPasivaNo)}</div>`;
     else if(d.contra === 'no') contra = `<div class="duelo-mini">${_esc(d.defensor.nombre)} decidió no contraatacar</div>`;
     else if(d.contra) contra = `<div class="duelo-mini">⚔ ${_esc(d.defensor.nombre)} contraatacó: hay otro duelo abierto</div>`;
     return caja + contra;
@@ -2635,6 +3926,139 @@ const Duelo = (() => {
   const tituloNivel = n => n <= 1 ? '¡ES CRÍTICO!' : n === 2 ? '¡ES DOBLE CRÍTICO!' : n === 3 ? '¡ES TRIPLE CRÍTICO!' : n === 4 ? '¡ES CUÁDRUPLE CRÍTICO!' : `¡ES CRÍTICO DE NIVEL ${n}!`;
 
   // Paso 6 · Efectos del golpe: cada efecto es un momento propio (dado a la vista, «funcionó», «Aplicar»).
+  // 😈 El cartel de la pausa de Enyetar (P363 A), con la salida a mano «▶ Seguir sin la yeta» para el GM y para quien la echó.
+  // 😈 El cartel de la pausa (P363 A; para todo lo de la fila desde A2), con la salida a mano «▶ Seguir» para el GM y para quien la puso.
+  // A3 (dueño, 2026-11-27: «ensamblar la tirada del enyetar dentro del mismo duelo, no tener que minimizar un menú para abrir otro»): la maldición
+  // (PdG.Esp de quien la echa contra Res.Esp del dueño de la tirada) se tira ACÁ, como un paso más, con sus botones de siempre; su duelo no tiene
+  // cuadro propio (`yetaHijoDe` / `yetaPadreDe`).
+  function yetaHtml(d){
+    const y = (d.ataque && d.ataque.yeta) || {}, P = pausaInfo(y), tipo = yetaTipo(d);
+    const puedo = soyGM() || (y.uid && y.uid === yo());
+    const quien = _esc(y.porNombre || 'Alguien'), aQuien = _esc(y.aNombre || 'su rival'), etq = _esc(y.etq || 'tirada');
+    let chico, sub = '';
+    if(tipo === 'enyetar' && y.deshacer){   // ↩ parte B: sobre el último duelo terminado
+      chico = `Sobre su ${etq}, en este duelo que ya terminó. Primero la maldición: PdG.Esp de ${quien} contra Res.Esp de ${aQuien}. Si gana, se deshace lo que dejó este duelo${y.deshacer.modo === 'mano' ? ' (a mano: no se toca la vida ni los estados)' : ' (la vida, los estados…)'} y ${aQuien} repite su ${etq} y se queda con la peor; después se vuelve a resolver. Si no, queda como estaba.`;
+      sub = yetaSubHtml(d, y);
+    }
+    else if(tipo === 'enyetar'){
+      chico = `Sobre su ${etq}, que queda congelada hasta que se resuelva. Primero la maldición: PdG.Esp de ${quien} contra Res.Esp de ${aQuien}. Si gana, ${aQuien} repite su ${etq} y se queda con la peor; si no, el duelo sigue como estaba.`;
+      sub = yetaSubHtml(d, y);
+    }
+    else if((tipo === 'reroll' || tipo === 'moneda') && y.deshacer){   // ↩ Enyetar C: el Golpe de suerte o la moneda sobre el último duelo terminado
+      const a = y.deshacer.modo === 'mano' ? ' (a mano: no se toca la vida ni los estados)' : ' (la vida, los estados…)';
+      chico = tipo === 'reroll'
+        ? `Sobre la ${etq} de ${aQuien}, en este duelo que ya terminó. ${y.listo ? 'Ya se pagó: se' : `Cuando ${quien} lo pague, se`} deshace lo que dejó este duelo${a}, ${aQuien} repite su ${etq} y se queda con la mejor; después se vuelve a resolver.`
+        : `Sobre su ${etq}, en este duelo que ya terminó. ${y.listo ? 'Ya la usó: se' : 'Cuando la use, se'} deshace lo que dejó este duelo${a} y ${quien} vuelve a tirar su ${etq} (vale la segunda); después se vuelve a resolver.`;
+    }
+    else if(tipo === 'maldeojo') chico = y.echado ? `${aQuien} tiene que volver a tirar su ${etq} y quedarse con la peor (le llegó el cartel). El duelo espera.` : `Sobre su ${etq}, que queda congelada. El duelo espera.`;
+    else if(tipo === 'empower') chico = `+3 a ${aQuien} para su próxima tirada. El duelo espera a que se pague.`;
+    else chico = `Sobre ${['moneda', 'polilla', 'impulso'].includes(tipo) ? 'su' : 'la'} ${etq}${['moneda', 'polilla', 'impulso'].includes(tipo) ? '' : ` de ${aQuien}`}. El duelo espera a que se resuelva.`;
+    const seguir = tipo === 'enyetar' ? '▶ Seguir sin la yeta' : `▶ Seguir sin ${P.que}`;
+    return `<div class="duelo-veredicto mitad duelo-yeta"><div class="grande">${P.icono} ${quien} ${_esc(P.hace)} ${aQuien}…</div>
+      <div class="chico">${chico}</div>${sub}
+      ${puedo ? `<div style="margin-top:12px"><button type="button" class="sec" data-yeta-seguir title="Por si se trabó: el duelo sigue como estaba">${seguir}</button></div>` : ''}</div>`;
+  }
+  // El duelo de la maldición de una pausa de Enyetar (o null), y al revés: el duelo en pausa al que pertenece un duelo de maldición.
+  const yetaHijoDe = d => enYeta(d) && yetaTipo(d) === 'enyetar' ? dueloDeLaYeta(d.ataque.yeta, todosDuelos, d.id) : null;
+  function yetaPadreDe(h){
+    if(!h || !esDueloYeta(h)) return null;
+    return todosDuelos.find(d => d.id !== h.id && enYeta(d) && yetaTipo(d) === 'enyetar' && d.ataque.yeta.por === String((h.atacante || {}).tokenId)
+      && d.ataque.yeta.a === String((h.defensor || {}).tokenId) && (!msDe(h.creado) || !msDe(d.ataque.yeta.desde) || msDe(h.creado) >= msDe(d.ataque.yeta.desde) - 1000)) || null;
+  }
+  // Los duelos de maldición que ya terminaron adentro de otro (quedan en el `yetaHist` de su duelo): tampoco tienen botón propio.
+  function yetaHijosCerrados(){
+    const s = new Set();
+    todosDuelos.forEach(d => ((d.ataque && d.ataque.yetaHist) || []).forEach(h => { if(h && h.hijo) s.add(String(h.hijo)); }));
+    return s;
+  }
+  const esHijoDeYeta = h => !!h && esDueloYeta(h) && (!!yetaPadreDe(h) || yetaHijosCerrados().has(h.id));
+  // Los botones del paso de la maldición llevan otros nombres (data-y…) para que no se mezclen con los del duelo de afuera.
+  const renombrarSub = html => String(html || '').replace(/data-(tirar|def|tirarpor|mtg|musar|flash|reintentar-def|par|ppt-elegir)=/g, 'data-y$1=').replace(/data-reintentar-def(?=[ >])/g, 'data-yreintentar-def');
+  function yetaSubHtml(d, y){
+    const h = yetaHijoDe(d);
+    if(!h){
+      const mia = y.uid && y.uid === yo();
+      return `<div class="duelo-yeta-sub"><div class="duelo-nota">${mia ? '😈 Confirmá la maldición en el cartel (¿es tu turno?): después se tira acá mismo.' : `esperando que ${_esc(y.porNombre || 'quien la echa')} eche la maldición…`}</div></div>`;
+    }
+    const tit = `<h5>😈 La maldición: ${_esc(etqTira(h))} de ${_esc(h.atacante.nombre)} contra ${_esc(etqContra(h))} de ${_esc(h.defensor.nombre)}</h5>`;
+    const listo = !!(h.pdg && h.eva), k = h.id + ':ycont';
+    if(!listo) delete revelado[k];
+    if(listo && !revelado[k]){
+      revelado[k] = 'espera';
+      esperarDados(() => { revelado[k] = true; if(actual && actual.dato && actual.dato.id === d.id) dibujar(); });
+    }
+    if(listo && revelado[k] === 'espera') return `<div class="duelo-yeta-sub" data-ysub="${_esc(h.id)}">${tit}<div class="duelo-nota">🎲 tiraron los dos…</div></div>`;
+    let res = '';
+    if(h.estado === 'empate' && h.empate) res = empateHtml(h, false);
+    else if(h.contacto && h.contacto.gana === 'atacante') res = `<div class="duelo-mini r">😈 ¡La maldición entra! ${_esc(h.defensor.nombre)} repite su ${_esc(y.etq || 'tirada')} y se queda con la peor…</div>`;
+    else if(h.contacto && h.contacto.gana) res = `<div class="duelo-mini g">✘ ${_esc(h.defensor.nombre)} resistió la maldición: el duelo sigue como estaba.</div>`;
+    else if(h.estado === 'cancelado') res = '<div class="duelo-mini g">Se canceló la maldición.</div>';
+    const nuevo = listo && revelado[k] === true && !revelado[k + ':visto'];
+    if(listo) revelado[k + ':visto'] = true;
+    return `<div class="duelo-yeta-sub" data-ysub="${_esc(h.id)}">${tit}<div class="duelo-tiros">${renombrarSub(cajaHtml(h, 'pdg', 'eva', nuevo) + cajaHtml(h, 'eva', 'pdg', nuevo))}</div>${renombrarSub(res)}</div>`;
+  }
+  // Los botones del paso de la maldición (los mismos que los del duelo, contra el duelo de la maldición).
+  function yetaSubConectar(f){
+    const caja = f.querySelector('[data-ysub]');
+    if(!caja) return;
+    const h = todosDuelos.find(x => x.id === caja.dataset.ysub);
+    if(!h) return;
+    caja.querySelectorAll('[data-ytirar]').forEach(b => b.onclick = () => {
+      const campo = b.dataset.ytirar;
+      b.disabled = true; b.textContent = 'Tirando…';
+      enviar(campo === 'pdg' ? h.atacante : h.defensor, {tipo: 'duelo-tirar', id: h.id, campo, flash: flashSel[h.id + ':' + campo] || ''});
+      setTimeout(() => { if(actual && actual.dato) dibujar(); }, 8000);
+    });
+    caja.querySelectorAll('[data-ydef]').forEach(b => b.onclick = () => {
+      const o = (opciones[h.id] || [])[Number(b.dataset.ydef)];
+      if(!o) return;
+      caja.querySelectorAll('[data-ydef]').forEach(x => x.disabled = true);
+      enviar(h.defensor, {tipo: 'duelo-tirar', id: h.id, campo: 'eva', modo: o.modo, itemId: o.itemId || '', flash: flashSel[h.id + ':eva'] || ''});
+      setTimeout(() => { if(actual && actual.dato){ opcionesPedidas.delete(h.id); dibujar(); } }, 8000);
+    });
+    caja.querySelectorAll('[data-yflash]').forEach(b => b.onclick = () => { const [campo, habId] = b.dataset.yflash.split(':'), kk = h.id + ':' + campo; flashSel[kk] = flashSel[kk] === habId ? '' : habId; dibujar(); });
+    caja.querySelectorAll('[data-ytirarpor]').forEach(b => b.onclick = () => tirarPorAusente(h, b.dataset.ytirarpor, caja));
+    caja.querySelectorAll('[data-ymtg]').forEach(c => c.onchange = () => { const kk = h.id + ':' + c.dataset.ymtg; if(c.checked) manualAbierto.add(kk); else manualAbierto.delete(kk); dibujar(); });
+    caja.querySelectorAll('[data-ymusar]').forEach(b => b.onclick = () => usarManual(h, b.dataset.ymusar, caja));
+    const brd = caja.querySelector('[data-yreintentar-def]');
+    if(brd) brd.onclick = () => { opcionesPedidas.delete(h.id); delete opcionesFalla[h.id]; delete opciones[h.id]; dibujar(); };
+    caja.querySelectorAll('[data-ypar]').forEach(b => b.onclick = () => { const [q, e] = b.dataset.ypar.split(':'); caja.querySelectorAll('[data-ypar]').forEach(x => x.disabled = true); elegirParidad(h.id, q, e).catch(err => { console.error(err); _toast('No se pudo tirar el desempate'); }); });
+    caja.querySelectorAll('[data-yppt-elegir]').forEach(b => b.onclick = () => { b.disabled = true; elegirPpt(h.id).catch(err => console.error(err)); });
+  }
+  /* 😈 La maldición ganó: quien la echó pide aplicar su efecto («Enyetar» → la pantalla del GM repite la tirada en este duelo), sin tener que abrir el
+     duelo de la maldición (no tiene cuadro propio). Una vez por duelo; si esta pantalla no es la de quien la echó, no hace nada. */
+  const yetaAplicando = new Set();
+  function yetaAplicarHijo(h){
+    if(!h || h.fase !== 'efectos' || yetaAplicando.has(h.id) || !(esMio(h.atacante) || (soyGM() && h.atacante.tipo === 'creep' && !h.atacante.control))) return;
+    const i = (h.efectos || []).findIndex(e => e && /^(enyetar|mal de ojo)$/i.test(String(e.nombre || '').trim()) && !e.aplicado && !e.aplicar && (siempreEf(e) || (e.res && e.res.exito)));
+    if(i < 0) return;
+    yetaAplicando.add(h.id);
+    marcarEfecto(h.id, i, {aplicar: 'pedido-lados'}).catch(err => { console.error('Enyetar: no se pudo pedir la repetición', err); yetaAplicando.delete(h.id); });
+  }
+  /* ⏱ Qué pasó con la última pausa (A3, dueño: «avisando lo que pasó para que no sea confuso», en el cuadro del duelo y no solo en la Mesa): un cartel chico
+     durante un minuto y medio después de que terminó. */
+  const YETA_AVISO_MS = 90 * 1000;
+  function yetaAvisoTxt(h){
+    const P = PAUSA_TIPOS[h.tipo] || PAUSA_TIPOS.enyetar, quien = h.porNombre || 'Alguien', a = h.aNombre || 'el rival', etq = h.etq || 'tirada';
+    if(h.resultado === 'tiempo') return `${P.icono} ${quien} no llegó a usar ${P.que} a tiempo (60 s): el duelo siguió solo, como estaba.`;
+    if(h.resultado === 'perdio') return `${P.icono} ${a} resistió la maldición de ${quien}: su ${etq} quedó como estaba.`;
+    if(h.resultado === 'gano'){
+      if(h.tipo === 'empower') return `💪 ${quien} le dio Empower a ${a}: +3 a su próxima tirada.`;
+      if(h.tipo === 'moneda') return `🪙 ${quien} ${h.motivo || 'usó un Re-roll'}: vuelve a tirar su ${etq}.${h.deshacer ? ' ↩ Se deshizo lo que había dejado el duelo y se vuelve a resolver (en la Mesa, lo que quedó para revisar a mano).' : ''}`;
+      const num = h.ahora !== undefined ? `: ${_fmt(h.antes)} → queda ${_fmt(h.ahora)}` : '';
+      if(h.tipo === 'impulso') return `💍 ${quien} ${h.motivo || 'usó su anillo'} en su ${etq}${num}.`;
+      return h.tipo === 'polilla' ? `🦋 ${quien} usó la Polilla mística en su ${etq}${num}.` : `${P.icono} ${a} repitió su ${etq}${h.ahora !== undefined ? `: ${_fmt(h.antes)} y ${_fmt(h.nueva)} → queda ${_fmt(h.ahora)}` : ''}.${h.deshacer ? ' ↩ Se deshizo lo que había dejado el duelo y se vuelve a resolver (en la Mesa, lo que quedó para revisar a mano).' : ''}`;
+    }
+    return `${P.icono} El duelo siguió sin ${P.que}${h.motivo ? ': ' + h.motivo : ''}.`;
+  }
+  function yetaAvisoHtml(d){
+    if(enYeta(d)) return '';
+    const hs = (d.ataque && d.ataque.yetaHist) || [], h = hs[hs.length - 1];
+    if(!h || !h.cuando || Date.now() - _num(h.cuando) > YETA_AVISO_MS) return '';
+    const k = d.id + ':yaviso:' + h.cuando;
+    if(!revelado[k]){ revelado[k] = true; setTimeout(() => { if(actual && actual.dato && actual.dato.id === d.id) dibujar(); }, YETA_AVISO_MS + 500); }
+    return `<div class="duelo-yeta-aviso${h.resultado === 'tiempo' ? ' tiempo' : ''}">${_esc(yetaAvisoTxt(h))}</div>`;
+  }
   function efectosHtml(d){
     const efs = d.efectos || [];
     // Efecto personalizado (2026-09-27, pedido del dueño — mismo criterio que `efectoLibre` en el veredicto):
@@ -2646,7 +4070,7 @@ const Duelo = (() => {
     // «Se resiste con» a mano (2026-09-28): la habilidad tira igual pero no hay stat automático que la resista.
     const contraOtro = (d.hab && d.hab.contraOtro) || '';
     if(!efs.length && !nota && !notaCritico && !contraOtro) return '';
-    const puedeAtq = esMio(d.atacante) || soyGM();
+    const puedeAtq = esMio(d.atacante) || soyGM() || porOcultoAtq(d);
     // El tablero de los dados (2026-10-04): una fila por efecto que se tira — su dado, con qué número funciona y qué salió.
     const conDado = efs.map((ef, i) => [ef, i]).filter(([ef]) => !siempreEf(ef));
     const faltan = efs.filter(ef => !ef.res && !ef.omitido && necesitaTiradaEf(ef));
@@ -2656,7 +4080,7 @@ const Duelo = (() => {
       const desde = ef.caras - ef.exitos + 1;
       const dadoTxt = ef.res && ef.res.manual ? '✍' : ef.res ? _fmt(ef.res.dado) : '';   // ✍ elegido a mano
       const res = ef.omitido ? `<span class="no">no entra</span>` : !ef.res ? '<span class="espera">—</span>'
-        : ef.res.exito ? `<b class="duelo-dado ok${nuevo ? ' nuevo' : ''}">${dadoTxt}</b> <span class="ok duelo-funciono${nuevo ? ' nuevo' : ''}">¡FUNCIONÓ!</span>`
+        : ef.res.exito ? `<b class="duelo-dado ok${nuevo ? ' nuevo' : ''}">${dadoTxt}</b> <span class="ok duelo-funciono${nuevo ? ' nuevo' : ''}">${ef.res.txt ? '→ ' + _esc(ef.res.txt) : '¡FUNCIONÓ!'}</span>`
         : `<b class="duelo-dado${nuevo ? ' nuevo' : ''}">${dadoTxt}</b> <span class="no">✘ no funcionó</span>`;
       return `<tr><td>🎲 d${_fmt(ef.caras)}</td><td><b>${_esc(ef.nombre)}</b> <span class="hint">${pctEf(ef)} %</span></td><td>${desde === ef.caras ? _fmt(desde) : `${_fmt(desde)}–${_fmt(ef.caras)}`}</td><td>${res}</td></tr>`;
     };
@@ -2679,17 +4103,24 @@ const Duelo = (() => {
       else if(ef.aplicado) estado = `<div class="duelo-ef-res ok">✔ Aplicado${ef.nota ? ' · ' + _esc(ef.nota) : ''}</div>`;
       else if(ef.res && !ef.res.exito) estado = `<div class="duelo-ef-res no${nuevo ? ' nuevo' : ''}">✘ No funcionó <span>(${ef.res.manual ? '✍ a mano' : `salió ${_fmt(ef.res.dado)} en 1d${_fmt(ef.caras)}`})</span></div>`;
       else if(ef.res || (!necesitaTiradaEf(ef) && siempreEf(ef))){
-        const cab = ef.res ? `<div class="duelo-ef-res ok${nuevo ? ' nuevo' : ''}">✔ ¡FUNCIONÓ! ${siempreEf(ef) ? '' : `<span>(${ef.res.manual ? '✍ a mano' : `salió ${_fmt(ef.res.dado)} en 1d${_fmt(ef.caras)}`})</span>`}${ef.res && ef.res.extra ? ` <span>· ${_esc(ef.dado)} = <b>${_fmt(ef.res.extra.total)}</b></span>` : ''}</div>` : `<div class="duelo-ef-res ok">Entra siempre</div>`;
+        const cab = ef.res ? `<div class="duelo-ef-res ok${nuevo ? ' nuevo' : ''}">✔ ${ef.res.txt ? '→ ' + _esc(ef.res.txt) : '¡FUNCIONÓ!'} ${siempreEf(ef) ? '' : `<span>(${ef.res.manual ? '✍ a mano' : `salió ${_fmt(ef.res.dado)} en 1d${_fmt(ef.caras)}`})</span>`}${ef.res && ef.res.extra ? ` <span>· ${_esc(ef.dado)} = <b>${_fmt(ef.res.extra.total)}</b></span>` : ''}</div>` : `<div class="duelo-ef-res ok">Entra siempre</div>`;
         let acc;
         if(ef.aplicar === 'pedido' || ef.aplicar === 'pedido-gm' || ef.aplicar === 'pedido-mapa' || ef.aplicar === 'pedido-lados' || ef.aplicar === 'en-curso') acc = `<div class="duelo-nota">Aplicando sobre ${_esc(spec && spec.nombre === 'Desafiante' ? d.atacante.nombre : d.defensor.nombre)}…</div>`;
         else if(!puedeAtq) acc = `<div class="duelo-nota">esperando que ${_esc(d.atacante.nombre)} lo aplique…</div>`;
+        // ⏳ Mientras el daño no termina de aplicarse (fase 'dano'), el pedido no entra (marcarEfecto solo lo toma en 'efectos'): antes el botón
+        // ya estaba y apretarlo no hacía nada (2026-12-08, prueba del Mordisco del Murciélago desde la pantalla del GM). Ahora espera al daño.
+        else if(d.fase !== 'efectos') acc = `<div class="duelo-nota">⏳ Se aplica cuando termine de aplicarse el daño…</div>`;
         else if(spec){
           // Los stacks de más que suma quien atacó (Guantes del envenenador, 2026-10-05): el botón ya dice cuántos van a llegar.
           let extra = 0;
           try{ extra = cfgEscuchar.stacksExtra ? Math.max(0, Math.round(_num(cfgEscuchar.stacksExtra(d, spec)))) : 0; }catch(err){ extra = 0; }
           const pre = ((typeof EstadosAplicar !== 'undefined' && EstadosAplicar.DEBUFFS) || []).find(x => x.nombre === spec.nombre) || {};
           const base = Math.max(1, _num(spec.stacks) || _num(pre.stacks) || 1);
-          const txt = extra ? `${spec.nombre} ×${base + extra} (${base} + ${extra} del envenenador)` : EstadosAplicarTexto(spec, ef);
+          let curaExtra = 0;   // 💚 Manos de curandero (2026-11-06): el botón ya dice la cura con lo suyo
+          const regen = !spec.cura && (_num(spec.hp) > 0 || _num(spec.hpTurno) > 0);   // (una cura por turno: el Bálsamo)
+          try{ curaExtra = (spec.cura || regen) && cfgEscuchar.curaExtra ? Math.max(0, Math.round(_num(cfgEscuchar.curaExtra(d, spec)))) : 0; }catch(err){ curaExtra = 0; }
+          const txt = extra ? `${spec.nombre} ×${base + extra} (${base} + ${extra} del envenenador)` : curaExtra && spec.cura ? `Curación de ${spec.cura} + ${curaExtra} HP (Manos de curandero)`
+            : curaExtra ? `${EstadosAplicarTexto(spec, ef)} + ${curaExtra} por turno de Manos de curandero` : EstadosAplicarTexto(spec, ef);
           const quien = spec.nombre === 'Desafiante' ? d.atacante.nombre : d.defensor.nombre;   // 😤 el Desafiante es de quien provoca (2026-10-27)
           acc = `<button type="button" data-ef-aplicar="${i}">✔ Aplicar ${_esc(txt)} sobre ${_esc(quien)}</button>`;
         }
@@ -2727,15 +4158,26 @@ const Duelo = (() => {
 
   // Paso 5 · Daño: la tirada del arma, la cuenta y, cuando el GM lo aplica, el número grande y la vida.
   function danoHtml(d){
-    const dn = d.dano;
+    const dn = resTapar(d) ? danoSinRes(d.dano) : d.dano;   // 🔥 (P297) el bando rival de quien lo recibe, sin el número de su resistencia
+    // 🌩 Una tirada que no es daño (los proyectiles de la Tormenta, js/118): el botón de quien la usa y, ya tirada, el número grande.
+    if(d.hab && d.hab.soloTirada){
+      const etq = d.hab.soloTirada.etq || 'Tirada', f = d.hab.dano ? d.hab.dano.formula : '';
+      let cuerpo;
+      if(dn) cuerpo = `<div class="duelo-danobox"><div class="duelo-danonum">${_fmt(dn.crudo)}</div><div class="duelo-danosub">${_esc(etq)}${f ? ` (${_esc(f)}${(dn.rolls || []).length ? ': ' + (dn.rolls || []).map(_fmt).join(' + ') : ''})` : ''}</div></div>`;
+      else if(esMio(d.atacante) && (cfgEscuchar.relay || (hooks() && hooks().soy && hooks().soy(d.atacante)))) cuerpo = `<div style="text-align:center"><button type="button" data-dano-tirar>${d.hab.dadosEstilo === 'fire' ? '🔥' : '🎲'} Tirar ${_esc(etq.toLowerCase())} · ${_esc(f)}</button></div>${manualHtml(d, 'dano')}`;
+      else if(puedoAMano(d.atacante, d)) cuerpo = `<div class="espera duelo-nota" style="text-align:center">esperando que ${_esc(d.atacante.nombre)} tire ${_esc(etq.toLowerCase())}…</div>
+        <div class="duelo-man"><input type="number" min="0" data-manual="dano" placeholder="${_esc(etq.toLowerCase())}" value="${_esc(manual.dano || '')}"><button type="button" class="sec" data-tirarpor="dano">🎲 Tirar a mano</button></div>${manualHtml(d, 'dano')}`;
+      else cuerpo = `<div class="espera duelo-nota" style="text-align:center">esperando que ${_esc(d.atacante.nombre)} tire ${_esc(etq.toLowerCase())}…</div>`;
+      return `<div class="duelo-paso"><h4><span class="n">2</span>${_esc(etq)}</h4>${cuerpo}</div>`;
+    }
     const crit = d.resultado === 'pego' && d.crit && d.crit.critico;
     const mult = crit ? d.crit.mult : 1;
     const arma = d.ataque.armaNombre ? ` · ${_esc(d.ataque.armaNombre)}` : '';
     let cuerpo;
     if(!dn){
       const soyAtq = esMio(d.atacante) && (cfgEscuchar.relay || (hooks() && hooks().soy && hooks().soy(d.atacante)));
-      if(soyAtq) cuerpo = `<div style="text-align:center"><button type="button" data-dano-tirar>🎲 Tirar el daño${arma}${d.hab ? (d.hab.dano && d.hab.dano.formula ? ` · ${_esc(d.hab.dano.formula)}${d.hab.dano.extra && d.hab.dano.extra.formula ? ` + ${_esc(d.hab.dano.extra.formula)} de ${_esc(d.hab.dano.extra.tipo || 'fuego')}` : ''}` : '') : vistaBoton(d, 'dano')}</button>${flashHtml(d, 'dano')}<div class="duelo-nota" style="margin-top:6px">${crit ? `Es crítico: todo el daño se multiplica ×${mult} y va derecho a la vida (no se resta la Defensa).` : d.resultado === 'mitad' ? 'Pasa la mitad: (daño − Defensa) ÷ 2, redondeado para arriba.' : (d.hab && d.hab.dano && d.hab.dano.ignoraDef ? `Daño ${_esc(d.hab.dano.tipo)}: ignora la Defensa, no critica y va derecho a la vida.` : 'Se le resta la Defensa del defensor.')}</div></div>${manualHtml(d, 'dano')}`;
-      else if(puedoAMano(d.atacante)) cuerpo = `<div class="espera duelo-nota" style="text-align:center">esperando que ${_esc(d.atacante.nombre)} tire el daño…</div>
+      if(soyAtq) cuerpo = `<div style="text-align:center"><button type="button" data-dano-tirar>🎲 Tirar el daño${arma}${d.hab ? (d.hab.dano && d.hab.dano.formula ? ` · ${_esc(d.hab.dano.formula)}${d.hab.dano.extra && d.hab.dano.extra.formula ? ` + ${_esc(d.hab.dano.extra.formula)} de ${_esc(d.hab.dano.extra.tipo || 'fuego')}` : ''}` : '') : vistaBoton(d, 'dano')}</button>${flashHtml(d, 'dano')}<div class="duelo-nota" style="margin-top:6px">${crit ? `Es crítico: todo el daño se multiplica ×${mult} y va derecho a la vida (no se resta la Defensa).` : d.defensor && d.defensor.objeto ? '📦 Es un objeto: no tiene Defensa, el golpe entra entero a su vida.' : d.resultado === 'mitad' ? 'Pasa la mitad: (daño − Defensa) ÷ 2, redondeado para arriba.' : (d.hab && d.hab.dano && d.hab.dano.ignoraDef ? `Daño ${_esc(d.hab.dano.tipo)}: ignora la Defensa, no critica y va derecho a la vida.` : 'Se le resta la Defensa del defensor.')}</div></div>${manualHtml(d, 'dano')}`;
+      else if(puedoAMano(d.atacante, d)) cuerpo = `<div class="espera duelo-nota" style="text-align:center">esperando que ${_esc(d.atacante.nombre)} tire el daño…</div>
         <div class="duelo-man"><input type="number" min="1" data-manual="dano" placeholder="daño" value="${_esc(manual.dano || '')}"><button type="button" class="sec" data-tirarpor="dano">🎲 Tirar a mano</button></div>${manualHtml(d, 'dano')}`;
       else cuerpo = `<div class="espera duelo-nota" style="text-align:center">esperando que ${_esc(d.atacante.nombre)} tire el daño…</div>`;
     }else{
@@ -2744,33 +4186,59 @@ const Duelo = (() => {
       const dados = (dn.rolls || []).map(r => `<span class="duelo-dadito">${_esc(String(r))}</span>`).join('')
         + (_num(dn.mod) ? `<span class="duelo-dadito mod">${_num(dn.mod) > 0 ? '+' : '−'}${_fmt(Math.abs(_num(dn.mod)))}</span>` : '');
       const tiro = `<div class="duelo-danotiro"><span class="t">🎲 Daño${arma}${defMan}</span><span class="n">${_fmt(dn.crudo)}</span>${dados ? `<span class="dados">${dados}</span>` : ''}<span class="f">${_esc(dn.formula || '')}</span></div>`;
+      // 🔥❄⚡ El daño de elemento, pendiente: su propio paso, con el botón de quien atacó (o del GM por él) — el resto espera (2026-11-18).
+      if(magPend(dn) && !dn.aplicado){
+        const mg = dn.magico, ic = magIcono(mg.tipo), tit = magTitulo(mg.tipo);
+        const puede = (esMio(d.atacante) && (cfgEscuchar.relay || (hooks() && hooks().soy && hooks().soy(d.atacante)))) || puedoAMano(d.atacante);
+        const porOtro = !esMio(d.atacante) && puedoAMano(d.atacante, d) ? ` por ${_esc(d.atacante.nombre)}` : '';
+        const boton = puede ? `<div style="text-align:center;margin-top:10px"><button type="button" data-dano-tirar data-magico-tirar>${ic} Tirar el ${_esc(tit.toLowerCase())}${porOtro} · ${_esc(mg.formula)}</button></div>`
+          : `<div class="espera duelo-nota" style="text-align:center">esperando que ${_esc(d.atacante.nombre)} tire el ${_esc(tit.toLowerCase())}…</div>`;
+        cuerpo = tiro + `<div class="duelo-danotiro" style="border-color:#e3a85a"><span class="t">${ic} ${_esc(tit)}${mg.mult ? ` ×${_fmt(mg.mult)}` : ''}</span><span class="f">${_esc(mg.formula)} · directo: no lo frena la Defensa ni se multiplica; sí la resistencia a ese elemento</span></div>` + boton;
+        return `<div class="duelo-paso"><h4><span class="n">5</span>Daño</h4>${cuerpo}</div>`;
+      }
+      // 🔮 El d6 del Orbe salvaje, pendiente: su propio paso, con el botón de quien maneja al atacante (o del GM por él) — el daño espera (2026-11-19).
+      if(salvPend(dn) && !dn.aplicado){
+        const sv = dn.salvaje;
+        const puede = (esMio(d.atacante) && (cfgEscuchar.relay || (hooks() && hooks().soy && hooks().soy(d.atacante)))) || puedoAMano(d.atacante);
+        const porOtro = !esMio(d.atacante) && puedoAMano(d.atacante, d) ? ` por ${_esc(d.atacante.nombre)}` : '';
+        const mgYa = dn.magico ? `<div class="duelo-mini" style="color:#9cc7ff">${magIcono(dn.magico.tipo)} ${_esc(magTitulo(dn.magico.tipo))}: <b>${_fmt(dn.magico.total)}</b> (${_esc(dn.magico.formula || '')})${_esc(magMult(dn.magico))}</div>` : '';
+        const k = d.id + ':salvaje', abierto = manualAbierto.has(k);
+        const man = puede ? `<div class="duelo-manual"><label class="tg" title="Escribir el número del d6 en vez de tirarlo"><input type="checkbox" data-mtg="salvaje"${abierto ? ' checked' : ''}> ✍ Elegir manualmente</label>${abierto
+          ? `<div class="duelo-mcaja"><input type="number" min="1" max="6" data-salvman placeholder="1 a 6" value="${_esc(manual['salv:' + d.id] || '')}"><button type="button" data-salvusar>✔ Usar este número</button><div class="det">El d6 rueda igual y cae en ese número.</div></div>` : ''}</div>` : '';
+        const boton = puede ? `<div style="text-align:center;margin-top:10px"><button type="button" data-salvaje-tirar>🔮 ${_esc(sv.nombre)}${porOtro} · 🎲 Tirar 1d6</button></div>${man}`
+          : `<div class="espera duelo-nota" style="text-align:center">esperando que ${_esc(d.atacante.nombre)} tire el 1d6 del ${_esc(sv.nombre)}…</div>`;
+        cuerpo = tiro + mgYa + `<div class="duelo-danotiro" style="border-color:#a98bff"><span class="t">🔮 ${_esc(sv.nombre)}</span><span class="f">${_esc(d.atacante.nombre)} lo lleva: con daño especial, 1d6 · con 6, el daño especial sale ${sv.domado ? 'triple (×3)' : 'doble (×2)'} · con 1, lo que le entre a ${_esc(d.defensor.nombre)} le entra también a ${_esc(d.atacante.nombre)} · del 2 al 5, nada</span></div>` + boton;
+        return `<div class="duelo-paso"><h4><span class="n">5</span>Daño</h4>${cuerpo}</div>`;
+      }
       // ☄ El segundo daño (el fuego del Meteoro, o el elemental de un arma), a la vista también antes de aplicarlo (2026-10-24: no se veía hasta el final).
       const mgAntes = dn.magico ? `<div class="duelo-mini" style="color:#9cc7ff">${magIcono(dn.magico.tipo)} ${_esc(magTitulo(dn.magico.tipo))}: <b>${_fmt(dn.magico.total)}</b> (${_esc(dn.magico.formula || '')})${_esc(magMult(dn.magico))} · directo: no lo frena la Defensa ni se multiplica; sí la resistencia a ese elemento</div>` : '';
-      const svTxt = dn.salvaje ? `<div class="duelo-mini" style="color:#c9b8ff">🔮 ${_esc(dn.salvaje.nombre)} (1d6 → ${_fmt(dn.salvaje.d)}): ${_num(dn.salvaje.mult) > 1 ? `el daño especial sale ${_num(dn.salvaje.mult) === 3 ? 'triple' : 'doble'}` : dn.salvaje.propio ? `lo que le entre a ${_esc(d.defensor.nombre)} le entra también a ${_esc(d.atacante.nombre)}` : 'no pasa nada'}</div>` : '';
+      const svTxt = dn.salvaje && !dn.salvaje.pend ? `<div class="duelo-mini" style="color:#c9b8ff">🔮 ${_esc(dn.salvaje.nombre)} (1d6 → ${_fmt(dn.salvaje.d)}${dn.salvaje.manual ? ', a mano' : ''}): ${_num(dn.salvaje.mult) > 1 ? `el daño especial sale ${_num(dn.salvaje.mult) === 3 ? 'triple' : 'doble'}` : dn.salvaje.propio ? `lo que le entre a ${_esc(d.defensor.nombre)} le entra también a ${_esc(d.atacante.nombre)}` : 'no pasa nada'}</div>` : '';
       if(!dn.aplicado && pideAceptar(d) && !dn.aceptado){
         // 💔 Lo que pasó, antes de descontarlo: «tanto de daño, menos tu Defensa» y el botón (el dueño) o la espera (el resto; el GM, «por él»).
         const ignora = d.hab && d.hab.dano && d.hab.dano.ignoraDef;
         const suyo = esMio(d.defensor), tu = suyo ? 'tu' : 'su';
         // El resultado con el número grande, como después de aplicarlo (2026-10-24, dueño: «destacarlo un poco mejor»).
         const fuerte = crit || ignora, total = crit ? dn.crudo * mult : dn.crudo;
+        const objeto = !!(d.defensor && d.defensor.objeto);   // 📦 un objeto: no tiene Defensa (2026-11-25)
         const que = crit ? `Crítico ×${mult} (${_fmt(dn.crudo)} × ${mult}): no se resta ${tu} Defensa.`
+          : objeto ? 'de daño: es un objeto, sin Defensa: entra entero a su vida.'
           : ignora && d.hab.dano.trueDamage ? `de daño ${_esc(d.hab.dano.tipo || 'especial')}: True Damage, no lo frena nada.`
           : ignora && d.hab.dano.directo ? `de daño ${_esc(d.hab.dano.tipo || 'especial')}, directo: no lo frena ${tu} Defensa especial (sí ${tu}s resistencias a ese elemento, ${suyo ? 'si tenés' : 'si tiene'}).`   // (2026-10-24: Ráfaga arcana decía que la frenaba)
           : ignora ? `de daño ${_esc(d.hab.dano.tipo || 'especial')} (lo frenan ${tu} Defensa especial y ${tu}s resistencias, ${suyo ? 'si tenés' : 'si tiene'}).`
           : d.resultado === 'mitad' ? `Pasa la mitad: (${_fmt(dn.crudo)} − ${tu} Defensa) ÷ 2, redondeado para arriba.`
           : `de daño, menos ${tu} Defensa.`;
         // 🧮 (2026-10-28) Que se sepa que no es lo que entra: lo frenan la Defensa y lo demás, y al aplicarlo se ve la cuenta completa.
-        const frenan = ignora && d.hab.dano.trueDamage ? '' : `<div class="duelo-danosub" style="font-size:12px;color:#9fb6e8;margin-top:6px">Esto es lo que tiró: antes de llegar a la vida lo ${crit ? 'frenan solo' : ignora ? 'frenan la Defensa especial, las resistencias' : 'frena la Defensa'}${crit ? (suyo ? ' tus escudos o tu Vida extra, si tenés' : ' sus escudos o su Vida extra, si tiene') : (suyo ? ' (y tus escudos o tu Vida extra, si tenés)' : ' (y sus escudos o su Vida extra, si tiene)')}. Al aplicarlo se ve la cuenta, renglón por renglón.</div>`;
+        const frenan = (ignora && d.hab.dano.trueDamage) || objeto ? '' : `<div class="duelo-danosub" style="font-size:12px;color:#9fb6e8;margin-top:6px">Esto es lo que tiró: antes de llegar a la vida lo ${crit ? 'frenan solo' : ignora ? 'frenan la Defensa especial, las resistencias' : 'frena la Defensa'}${crit ? (suyo ? ' tus escudos o tu Vida extra, si tenés' : ' sus escudos o su Vida extra, si tiene') : (suyo ? ' (y tus escudos o tu Vida extra, si tenés)' : ' (y sus escudos o su Vida extra, si tiene)')}. Al aplicarlo se ve la cuenta, renglón por renglón.</div>`;
         // 🧮 La cuenta ANTES de aplicar (2026-11-04, dueño: «el cuadro de la cuenta del daño debe aparecer antes del botón aplicar el daño; al aplicar uno
         // ya debe saber cuánto va a ser»): la pide al mapa (cfgEscuchar.previa: la misma cuenta, sin escribir) la pantalla que puede aplicarlo.
         const pv = previaDe(d);
         const conPrevia = pv && pv.listo && pv.dato && tieneCuenta(pv.dato) && !pv.dato.manual;
-        const pvd = conPrevia ? pv.dato : null, pvTotal = pvd ? _num(pvd.recibido) + (magJunto(pvd) ? _num(pvd.magico.recibido) : 0) : 0;
+        const pvd = conPrevia ? (resTapar(d) ? danoSinRes(pv.dato) : pv.dato) : null, pvTotal = pvd ? entroDn(pvd) + (magJunto(pvd) ? entroDn(pvd.magico) : 0) : 0;
         cuerpo = tiro + svTxt + (conPrevia
-          ? `<div class="duelo-danobox${fuerte ? ' crit' : ''}"><div class="duelo-danonum${fuerte ? ' rojo' : ''}" style="font-size:72px">${_fmt(pvTotal)}</div><div class="duelo-danosub" style="font-size:14px">de daño ${suyo ? 'te va a entrar a la vida' : `le va a entrar a la vida a ${_esc(d.defensor.nombre)}`}${magJunto(pvd) ? ` (${_fmt(pvd.recibido)} del golpe + ${magIcono(pvd.magico.tipo)} ${_fmt(pvd.magico.recibido)} de ${_esc(String(pvd.magico.tipo).toLowerCase())})` : ''}</div></div>${cuentaHtml(pvd)}<div class="duelo-mini">${_esc(d.defensor.nombre)}: <b>${_fmt(pvd.hpAntes)}</b> → <b>${_fmt(magJunto(pvd) ? pvd.magico.hpDespues : pvd.hpDespues)}</b> HP</div>`
+          ? `<div class="duelo-danobox${fuerte ? ' crit' : ''}"><div class="duelo-danonum${fuerte ? ' rojo' : ''}" style="font-size:72px">${_fmt(pvTotal)}</div><div class="duelo-danosub" style="font-size:14px">de daño ${suyo ? 'te va a entrar a la vida' : `le va a entrar a la vida a ${_esc(d.defensor.nombre)}`}${magJunto(pvd) ? ` (${_fmt(entroDn(pvd))} del golpe + ${magIcono(pvd.magico.tipo)} ${_fmt(entroDn(pvd.magico))} de ${_esc(String(pvd.magico.tipo).toLowerCase())})` : ''}</div></div>${cuentaHtml(pvd)}<div class="duelo-mini">${_esc(d.defensor.nombre)}: vida <b>${vidaAntesDn(pvd)}</b> → <b>${vidaFinDn(pvd)}</b></div>`
           : `<div class="duelo-danobox${fuerte ? ' crit' : ''}"><div class="duelo-danonum${fuerte ? ' rojo' : ''}" style="font-size:72px">${_fmt(total)}</div>${fuerte ? '<div class="duelo-danosub rojo" style="font-size:20px">DERECHO A LA VIDA</div>' : ''}<div class="duelo-danosub" style="font-size:14px">${que}</div>${pv && !pv.listo ? '<div class="duelo-danosub" style="font-size:12px;color:#9fb6e8;margin-top:6px">🧮 Calculando la cuenta…</div>' : frenan}</div>${mgAntes}`)
-          + (suyo ? `<div style="text-align:center;margin-top:8px"><button type="button" data-dano-aceptar>💔 Aplicar el daño</button><div class="duelo-nota" style="margin-top:6px">⚙ Al tocarlo se descuenta solo de tu vida (y se ve cómo queda).</div></div>`
-            : `<div class="espera duelo-nota" style="text-align:center">esperando que ${_esc(d.defensor.nombre)} aplique el daño…</div>${soyGM() ? `<div style="text-align:center;margin-top:6px"><button type="button" class="sec" data-dano-aceptar>💔 Aplicar por ${_esc(d.defensor.nombre)}</button></div>` : ''}`);
+          + (suyo ? `<div style="text-align:center;margin-top:8px"><button type="button" data-dano-aceptar>💔 Aplicar el daño</button>${otroValorHtml(d, conPrevia ? pvTotal : total)}<div class="duelo-nota" style="margin-top:6px">⚙ Al tocarlo se descuenta solo de tu vida (y se ve cómo queda).</div></div>`
+            : `<div class="espera duelo-nota" style="text-align:center">esperando que ${_esc(d.defensor.nombre)} aplique el daño…</div>${soyGM() ? `<div style="text-align:center;margin-top:6px"><button type="button" class="sec" data-dano-aceptar>💔 Aplicar por ${_esc(d.defensor.nombre)}</button>${otroValorHtml(d, conPrevia ? pvTotal : total)}</div>` : ''}`);
       }else if(!dn.aplicado){
         cuerpo = tiro + `<div class="duelo-mini">${crit ? `×${mult} = <b>${_fmt(dn.crudo * mult)}</b> derecho a la vida…` : 'Calculando lo que pasa con la Defensa…'}</div>${mgAntes}
           <div class="duelo-nota" style="text-align:center">${soyGM() ? 'Aplicando el daño al HP…' : 'El GM aplica el daño al HP.'}</div>
@@ -2780,26 +4248,27 @@ const Duelo = (() => {
         let grande;
         if(dn.invulnerable) grande = `<div class="duelo-danonum inv">INVULNERABLE</div><div class="duelo-danosub">El golpe no hizo nada</div>`;
         else if(dn.manual) grande = `<div class="duelo-danonum">${_fmt(golpe)}</div><div class="duelo-danosub">de daño — <b>aplicalo a mano</b> (${_esc(dn.motivoManual || 'no se pudo aplicar solo')})</div>`;
+        else if(dn.aMano) grande = `<div class="duelo-danonum">${_fmt(entroDn(dn))}</div><div class="duelo-danosub">de daño entró a la vida de ${_esc(d.defensor.nombre)} · <b>✍ se aplicó a mano</b> (el duelo sugería ${_fmt(dn.aMano.sugerido)})</div>`;
         // 🧮 Con la cuenta: el número grande es lo que entró a la vida; cómo se llegó, abajo, renglón por renglón.
-        else if(tieneCuenta(dn) && magJunto(dn)) grande = `<div class="duelo-danonum${dn.ignoraDef ? ' rojo' : ''}">${_fmt(_num(dn.recibido) + _num(dn.magico.recibido))}</div><div class="duelo-danosub">de daño entró a la vida de ${_esc(d.defensor.nombre)} (${_fmt(dn.recibido)} del golpe + ${magIcono(dn.magico.tipo)} ${_fmt(dn.magico.recibido)} de ${_esc(String(dn.magico.tipo).toLowerCase())})</div>`;   // 🔥 (2026-11-04) el total
-        else if(tieneCuenta(dn)) grande = `<div class="duelo-danonum${dn.ignoraDef ? ' rojo' : ''}">${_fmt(dn.recibido)}</div><div class="duelo-danosub">de daño entró a la vida de ${_esc(d.defensor.nombre)}</div>`;
+        else if(tieneCuenta(dn) && magJunto(dn)) grande = `<div class="duelo-danonum${dn.ignoraDef ? ' rojo' : ''}">${_fmt(entroDn(dn) + entroDn(dn.magico))}</div><div class="duelo-danosub">de daño entró a la vida de ${_esc(d.defensor.nombre)} (${_fmt(entroDn(dn))} del golpe + ${magIcono(dn.magico.tipo)} ${_fmt(entroDn(dn.magico))} de ${_esc(String(dn.magico.tipo).toLowerCase())})</div>`;   // 🔥 (2026-11-04) el total
+        else if(tieneCuenta(dn)) grande = `<div class="duelo-danonum${dn.ignoraDef ? ' rojo' : ''}">${_fmt(entroDn(dn))}</div><div class="duelo-danosub">de daño entró a la vida de ${_esc(d.defensor.nombre)}</div>`;
         // (una habilidad física que sale crítica va por el renglón del crítico, el de abajo)
         else if(dn.ignoraDef && d.hab && !(d.crit && d.crit.critico)) grande = `<div class="duelo-danonum rojo">${_fmt(golpe)}</div><div class="duelo-danosub rojo">DERECHO A LA VIDA</div><div class="duelo-danosub">daño ${_esc(d.hab.dano ? d.hab.dano.tipo : 'mágico')}${dn.cargaMult ? ` · ${_esc(dn.cargaMult)}` : ''} · ignora la Defensa y no critica${dn.freno ? ` · lo frenan: ${_esc(dn.freno)} → entran ${_fmt(_num(dn.recibido) + _num(dn.absorbido))}` : ''}</div>`;
         else if(dn.ignoraDef) grande = `<div class="duelo-danonum rojo">${_fmt(golpe)}</div><div class="duelo-danosub rojo">DERECHO A LA VIDA</div><div class="duelo-danosub">${_fmt(dn.crudo)} × ${_fmt(dn.mult)} · el crítico ignora la Defensa</div>`;
-        else if(dn.mitad) grande = `<div class="duelo-danonum">${_fmt(dn.recibido)}</div><div class="duelo-danosub">de daño (la mitad de ${_fmt(dn.crudo)} − Defensa ${_fmt(dn.defensa)}, redondeada para arriba${dn.freno ? `; además − ${_esc(dn.freno)}` : ''})</div>`;
-        else grande = `<div class="duelo-danonum">${_fmt(dn.recibido)}</div><div class="duelo-danosub">de daño (${_fmt(dn.crudo)} − ${_esc(defTxt(dn))}${dn.freno ? ` − ${_esc(dn.freno)}` : ''})</div>`;
+        else if(dn.mitad) grande = `<div class="duelo-danonum">${_fmt(entroDn(dn))}</div><div class="duelo-danosub">de daño (la mitad de ${_fmt(dn.crudo)} − Defensa ${_fmt(dn.defensa)}, redondeada para arriba${dn.freno ? `; además − ${_esc(dn.freno)}` : ''})</div>`;
+        else grande = `<div class="duelo-danonum">${_fmt(entroDn(dn))}</div><div class="duelo-danosub">de daño (${_fmt(dn.crudo)} − ${_esc(defTxt(dn))}${dn.freno ? ` − ${_esc(dn.freno)}` : ''})</div>`;
         const conCuenta = tieneCuenta(dn) && !dn.manual;
         const vida = dn.hpAntes !== undefined && dn.hpAntes !== null && dn.hpDespues !== undefined && dn.hpDespues !== null
-          ? conCuenta ? `<div class="duelo-mini">${_esc(d.defensor.nombre)}: <b>${_fmt(dn.hpAntes)}</b> → <b>${_fmt(magJunto(dn) && !dn.invulnerable ? dn.magico.hpDespues : dn.hpDespues)}</b> HP</div>`
-          : `<div class="duelo-mini">${_esc(d.defensor.nombre)}: <b>${_fmt(dn.hpAntes)}</b> → <b>${_fmt(dn.hpDespues)}</b> HP${_num(dn.absorbido) ? ` · el escudo absorbió ${_fmt(dn.absorbido)}` : ''}${_num(dn.mitiMiti) > 0 ? ` · 🛡 ${_esc(dn.mitiMitiNombre || 'su protector')} se llevó ${_fmt(dn.mitiMiti)} (${_esc(dn.mitiMitiTxt || 'Miti-Miti')})` : ''}</div>` : '';
-        const esp = dn.espinas ? `<div class="duelo-mini" style="color:#8fe3a9">🌵 Espinas: ${_esc(dn.espinas.quien || d.atacante.nombre)} recibe <b>${_fmt(dn.espinas.monto)}</b> de daño devuelto (1/4 del daño del golpe, directo a la vida)${dn.espinas.manual ? ' — <b>aplicalo a mano</b>' + (dn.espinas.motivo ? ' (' + _esc(dn.espinas.motivo) + ')' : '') : (dn.espinas.hpAntes !== undefined && dn.espinas.hpAntes !== null ? ` · ${_fmt(dn.espinas.hpAntes)} → ${_fmt(dn.espinas.hpDespues)} HP` : '')}</div>` : '';
+          ? conCuenta ? `<div class="duelo-mini">${_esc(d.defensor.nombre)}: vida <b>${vidaAntesDn(dn)}</b> → <b>${vidaFinDn(dn)}</b></div>`
+          : `<div class="duelo-mini">${_esc(d.defensor.nombre)}: vida <b>${vidaAntesDn(dn)}</b> → <b>${vidaFinDn(dn)}</b>${_num(dn.absorbido) - _num(dn.vidaAbs) > 0 ? ` · el escudo absorbió ${_fmt(_num(dn.absorbido) - _num(dn.vidaAbs))}` : ''}${_num(dn.mitiMiti) > 0 ? ` · 🛡 ${_esc(dn.mitiMitiNombre || 'su protector')} se llevó ${_fmt(dn.mitiMiti)} (${_esc(dn.mitiMitiTxt || 'Miti-Miti')})` : ''}</div>` : '';
+        const esp = dn.espinas ? `<div class="duelo-mini" style="color:#8fe3a9">🌵 Espinas: ${_esc(dn.espinas.quien || d.atacante.nombre)} recibe <b>${_fmt(dn.espinas.monto)}</b> de daño devuelto (${dn.espinas.frac === 2 ? 'la mitad' : '1/4'} del daño del golpe, directo a la vida)${dn.espinas.manual ? ' — <b>aplicalo a mano</b>' + (dn.espinas.motivo ? ' (' + _esc(dn.espinas.motivo) + ')' : '') : (dn.espinas.hpAntes !== undefined && dn.espinas.hpAntes !== null ? ` · ${_fmt(dn.espinas.hpAntes)} → ${_fmt(dn.espinas.hpDespues)} HP` : '')}</div>` : '';
         const ej = dn.espejo ? `<div class="duelo-mini" style="color:#c9b8ff">🪞 Espejo: ${_esc(dn.espejo.quien || d.atacante.nombre)} recibe <b>${_fmt(dn.espejo.monto)}</b> de daño devuelto (1/4 del daño especial, directo a la vida)${dn.espejo.manual ? ' — <b>aplicalo a mano</b>' + (dn.espejo.motivo ? ' (' + _esc(dn.espejo.motivo) + ')' : '') : (dn.espejo.hpAntes !== undefined && dn.espejo.hpAntes !== null ? ` · ${_fmt(dn.espejo.hpAntes)} → ${_fmt(dn.espejo.hpDespues)} HP` : '')}</div>` : '';
         const ls = dn.luzSanadora ? `<div class="duelo-mini" style="color:#8fe3a9">☀ Luz sanadora (${_fmt(dn.luzSanadora.pct)} %): ${_esc(dn.luzSanadora.quien || d.atacante.nombre)} se cura <b>${_fmt(dn.luzSanadora.monto)}</b>${dn.luzSanadora.manual ? ' — <b>aplicalo a mano</b>' + (dn.luzSanadora.motivo ? ' (' + _esc(dn.luzSanadora.motivo) + ')' : '') : (dn.luzSanadora.hpAntes !== undefined && dn.luzSanadora.hpAntes !== null ? ` · ${_fmt(dn.luzSanadora.hpAntes)} → ${_fmt(dn.luzSanadora.hpDespues)} HP` : '')}</div>` : '';
         const dr = dn.drena ? `<div class="duelo-mini" style="color:#8fe3a9">🩸 Drena: ${_esc(dn.drena.quien || d.atacante.nombre)} se cura <b>${_fmt(dn.drena.monto)}</b>${dn.drena.manual ? ' — <b>aplicalo a mano</b>' + (dn.drena.motivo ? ' (' + _esc(dn.drena.motivo) + ')' : '') : `${dn.drena.hpAntes !== undefined && dn.drena.hpAntes !== null ? ` · ${_fmt(dn.drena.hpAntes)} → ${_fmt(dn.drena.hpDespues)} HP` : ''}${_num(dn.drena.excedente) ? ` · Vida extra ${_fmt(dn.drena.excedente)}` : ''}${dn.drena.nota ? ' · ' + _esc(dn.drena.nota) : ''}`}</div>` : '';
         const magEnCuenta = conCuenta && magJunto(dn) && !dn.invulnerable;   // 🔥 (2026-11-04) ya está en la cuenta: sin la línea suelta ni el «En total»
-        const mg = dn.magico && !magEnCuenta ? `<div class="duelo-mini" style="color:#9cc7ff">${magIcono(dn.magico.tipo)} ${_esc(magTitulo(dn.magico.tipo))}: <b>${_fmt(dn.magico.total)}</b> (${_esc(dn.magico.formula || '')})${_esc(magMult(dn.magico))} · ignora la Defensa, sin multiplicar${dn.magico.resEl ? ` · − ${_esc(dn.magico.resEl)}` : ''}${dn.magico.recibido !== undefined ? ` · recibió <b>${_fmt(dn.magico.recibido)}</b>` : ''}${dn.magico.hpDespues !== undefined ? ` · ${_fmt(dn.magico.hpAntes)} → ${_fmt(dn.magico.hpDespues)} HP` : ''}</div>` : '';
+        const mg = dn.magico && !magEnCuenta ? `<div class="duelo-mini" style="color:#9cc7ff">${magIcono(dn.magico.tipo)} ${_esc(magTitulo(dn.magico.tipo))}: <b>${_fmt(dn.magico.total)}</b> (${_esc(dn.magico.formula || '')})${_esc(magMult(dn.magico))} · ignora la Defensa, sin multiplicar${dn.magico.resEl ? ` · − ${_esc(dn.magico.resEl)}` : ''}${dn.magico.recibido !== undefined ? ` · recibió <b>${_fmt(entroDn(dn.magico))}</b>` : ''}${dn.magico.hpDespues !== undefined ? ` · vida ${vidaDn(dn.magico.hpAntes, dn.magico.extraAntes, dn.magico.hpMax || dn.hpMax)} → ${vidaDn(dn.magico.hpDespues, dn.magico.extraDespues, dn.magico.hpMax || dn.hpMax)}` : ''}</div>` : '';
         const pd = dn.porDano ? `<div class="duelo-mini" style="color:#9cc7ff">✨ ${_esc(dn.porDano.estado)} ×${_fmt(dn.porDano.stacks)} (por ${_fmt(dn.porDano.entro)} de daño${dn.porDano.regla ? ': ' + _esc(dn.porDano.regla) : ''})${dn.porDano.nota ? ' · ' + _esc(dn.porDano.nota) : ''}${dn.porDano.manual ? ' — <b>aplicalo a mano</b>' : ''}</div>` : '';
-        const tot = magJunto(dn) && !dn.manual && !dn.invulnerable && !magEnCuenta ? `<div class="duelo-mini" style="font-weight:700">🧮 En total: ${_fmt(dn.recibido)} del golpe + ${magIcono(dn.magico.tipo)} ${_fmt(dn.magico.recibido)} de ${_esc(String(dn.magico.tipo).toLowerCase())} = <b>${_fmt(_num(dn.recibido) + _num(dn.magico.recibido))}</b> · ${_esc(d.defensor.nombre)}: ${_fmt(dn.hpAntes)} → ${_fmt(dn.magico.hpDespues)} HP</div>` : '';   // 🔥 (2026-11-04) que cierre la cuenta
+        const tot = magJunto(dn) && !dn.manual && !dn.invulnerable && !magEnCuenta ? `<div class="duelo-mini" style="font-weight:700">🧮 En total: ${_fmt(entroDn(dn))} del golpe + ${magIcono(dn.magico.tipo)} ${_fmt(entroDn(dn.magico))} de ${_esc(String(dn.magico.tipo).toLowerCase())} = <b>${_fmt(entroDn(dn) + entroDn(dn.magico))}</b> · ${_esc(d.defensor.nombre)}: vida ${vidaCambioDn(dn)}</div>` : '';   // 🔥 (2026-11-04) que cierre la cuenta
         cuerpo = tiro + `<div class="duelo-danobox${dn.ignoraDef ? ' crit' : ''}">${grande}</div>${conCuenta && !dn.invulnerable ? cuentaHtml(dn) : ''}${vida}${mg}${tot}${pd}${esp}${ej}${dr}${ls}`;
       }
     }
@@ -2825,11 +4294,25 @@ const Duelo = (() => {
   function dodgeHtml(d, nuevo){
     const puedeMapa = !!(cfgEscuchar && cfgEscuchar.chequearDodge);
     const puedeAMano = esMio(d.defensor) || soyGM();
+    // 🌩 «¿Esquiva?» de a uno (2026-11-13, dueño: «la ronda de "¿esquiva?" sí/no, uno por uno a los afectados»; vtt-hexgrid/js/118). Sí = el dodge
+    // roll de siempre (se arrastra el token, paga sus No2; al soltarlo se revisa si salió); No = se queda adentro.
+    if(d.hab && d.hab.esquiva){
+      const que = d.hab.rayo ? '⚡ ¡CAE EL RAYO!' : d.hab.meteoro ? '☄ ¡CAE EL METEORO!' : d.hab.tormenta ? '🌩 ¡SE VIENE LA TORMENTA!' : `🏃 ${_esc(String(d.hab.nombre || '').toUpperCase())}`;
+      const suyo = esMio(d.defensor);
+      return `<div class="duelo-veredicto pego${nuevo ? ' nuevo' : ''}">
+        <div class="grande">${que}</div>
+        <div class="chico">${suyo ? '¿Esquivás?' : `¿${_esc(d.defensor.nombre)} esquiva?`} Esquivar es el <b>dodge roll</b>: hasta 2 casilleros, arrastrando el token (paga sus No2). Si sale del área, no le cae nada; si sigue adentro, ${d.hab.rayo ? 'le cae el rayo' : d.hab.meteoro ? 'le cae el meteoro' : 'puede tocarle algún proyectil'}.</div>
+        ${puedeAMano ? `<div class="duelo-pie" style="justify-content:center;margin-top:10px"><button type="button" data-dodge-si>🏃 Sí, esquiva${suyo ? '' : ` (por ${_esc(d.defensor.nombre)})`}</button><button type="button" class="sec" data-dodge-manual="0">✋ No, se queda</button></div>
+          ${soyGM() && !suyo ? '<div class="duelo-pie" style="justify-content:center;margin-top:4px"><button type="button" class="sec" data-dodge-manual="1">✔ A mano: ya salió</button></div>' : ''}`
+          : `<div class="espera duelo-nota" style="text-align:center">esperando que ${_esc(d.defensor.nombre)} decida…</div>`}
+      </div>`;
+    }
     const tormenta = d.hab && d.hab.soloDodge;   // Tormenta arcana: no hubo tirada, el dodge roll es la única salida
     const meteoro = tormenta && d.hab.meteoro;   // ☄ el Meteoro
     return `<div class="duelo-veredicto pego${nuevo ? ' nuevo' : ''}">
-      <div class="grande">${meteoro ? '☄ ¡CAE EL METEORO!' : tormenta ? '🌩 ¡CAE LA TORMENTA!' : '🏃 ¡GANÓ LA EVASIÓN!'}</div>
-      ${meteoro && d.hab.dano ? `<div class="chico">Si ${_esc(d.defensor.nombre)} sigue adentro le tocan <b>${_esc(d.hab.dano.formula)}</b> de daño físico (lo frena la Defensa)${d.hab.dano.extra ? ` y <b>${_esc(d.hab.dano.extra.formula)}</b> de ${_esc(d.hab.dano.extra.tipo)} (directo, menos su resistencia)` : ''}.</div>`
+      <div class="grande">${meteoro && d.hab.rayo ? '⚡ ¡CAE EL RAYO!' : meteoro ? '☄ ¡CAE EL METEORO!' : tormenta ? '🌩 ¡CAE LA TORMENTA!' : '🏃 ¡GANÓ LA EVASIÓN!'}</div>
+      ${meteoro && d.hab.rayo && d.hab.dano ? `<div class="chico">Si ${_esc(d.defensor.nombre)} sigue adentro le tocan <b>${_esc(d.hab.dano.formula)}</b> de daño eléctrico (lo frenan la Defensa especial y su resistencia eléctrica) y puede quedar paralizado.</div>`
+        : meteoro && d.hab.dano ? `<div class="chico">Si ${_esc(d.defensor.nombre)} sigue adentro le tocan <b>${_esc(d.hab.dano.formula)}</b> de daño físico (lo frena la Defensa)${d.hab.dano.extra ? ` y <b>${_esc(d.hab.dano.extra.formula)}</b> de ${_esc(d.hab.dano.extra.tipo)} (directo, menos su resistencia)` : ''}.</div>`
         : tormenta && d.hab.dano ? `<div class="chico">A ${_esc(d.defensor.nombre)} le tocan <b>${_esc(d.hab.dano.formula)}</b> de daño arcano, directo a la vida, si sigue adentro.</div>` : ''}
       <div class="chico">${_esc(d.defensor.nombre)} tiene derecho a un <b>dodge roll</b>: hasta 2 casilleros, arrastrando el token en el mapa (ya cuesta No2 solo, con Rengo/Inmovilizado de siempre). Si logra salir del área, no recibe nada; si sigue adentro por cualquier motivo, recibe el efecto completo — no hay término medio.</div>
       ${puedeMapa ? '<div class="duelo-contra" style="text-align:center;margin-top:10px"><button type="button" data-dodge-resolver>▶ Ya se movió (o decidió no hacerlo): revisar</button></div>' : ''}
@@ -2937,12 +4420,13 @@ const Duelo = (() => {
     let cuerpo;
     const viz = criticoVizHtml(d);
     if(!c.critico){
-      cuerpo = titulo('no', c.blindado ? '🛡 CRÍTICO ANULADO' : '✘ NO ES CRÍTICO')
-        + explica([c.blindado ? `🛡 ${(d.defensor && d.defensor.nombre) || 'El defensor'} tiene Blindado: el golpe iba a ser crítico, pero entra como uno normal.`
+      cuerpo = titulo('no', c.objeto ? '📦 SIN CRÍTICO: ES UN OBJETO' : c.blindado ? '🛡 CRÍTICO ANULADO' : '✘ NO ES CRÍTICO')
+        + explica([c.objeto ? `📦 Contra un objeto no hay crítico: ${(d.defensor && d.defensor.nombre) || 'el objeto'} recibe el golpe con su daño normal (entero: no tiene Defensa).`
+          : c.blindado ? `🛡 ${(d.defensor && d.defensor.nombre) || 'El defensor'} tiene Blindado: el golpe iba a ser crítico, pero entra como uno normal.`
           : `La diferencia (${_fmt(c.diferencia)}) no alcanza el rango del crítico (${_fmt(c.rango)}${_num(c.resistencia) > 0 ? `, que la Resistencia a crítico del defensor sube ${_fmt(c.resistencia)}` : _num(c.resistencia) < 0 ? `, que el 💢 Punto débil del defensor baja ${_fmt(-_num(c.resistencia))}` : ''}).`, ...lCuenta])
         + viz;
     }else if(!c.d20){
-      const puede = esMio(d.atacante) || soyGM();
+      const puede = esMio(d.atacante) || soyGM() || porOcultoAtq(d);
       cuerpo = titulo('posible', '💥 ' + tituloNivel(_num(c.dados)))
         + explica([`Ya es crítico y el golpe ignora la Defensa. Se tiran ${_fmt(c.dados)} d20 y el mejor decide cuánto se multiplica el daño.`, ...lCuenta])
         + viz
@@ -3014,12 +4498,118 @@ const Duelo = (() => {
     tMax = setTimeout(fin, 7000);
   }
 
+  /* 🏁 La cuenta del cierre solo (2026-11-18). Arranca únicamente si el duelo terminó mientras esta pantalla lo miraba (hace menos de 15 s): uno viejo
+     reabierto desde la Mesa («🔍 Ver detalle del duelo») para revisarlo no se cierra solo. Tocar el cuadro lo deja abierto; minimizado, igual se cierra.
+     ⏸ (2026-11-28, P383) `motivo` = lo que esta pantalla puede usar sobre el duelo (`motivoEspera` de las opciones de la fila): mientras haya, la cuenta
+     queda parada y el cuadro dice «Esperando: podés usar…» con «Dejar pasar»; si deja de haber, vuelve a contar 20 s. Después de usar algo de la fila
+     (`usoFila`), el duelo vuelto a resolver cuenta sus 20 s aunque haya pasado más tiempo y ya no espera. */
+  function autoCierreContar(a){
+    clearTimeout(a.timer); clearInterval(a.tic); clearTimeout(a.minTimer);
+    a.hasta = Date.now() + AUTOCIERRE_MS;
+    a.timer = setTimeout(() => { if(autoCierre === a && !a.quieto && !a.espera){ autoCierreParar(); if(actual && actual.id === a.id) cerrar(); } }, AUTOCIERRE_MS);
+    // 🗕 baja sola a la tira de abajo (2026-12-04): a los 8 s, o enseguida si el golpe lo dejó en 0
+    const cayo = !!(actual && actual.id === a.id && actual.dato && cayoEnDano(actual.dato.dano));
+    const espera = a.enTira ? 0 : (cayo ? MIN_CAIDA_MS : MIN_TRAS_MS);
+    a.minHasta = Date.now() + espera;
+    if(!a.enTira) a.minTimer = setTimeout(() => {
+      if(autoCierre !== a || a.quieto || a.espera) return;
+      if(actual && actual.id === a.id && !actual.min){ a.solo = true; const ms = bajarALaTira(a.id, cayo); setTimeout(() => { if(autoCierre === a && !a.quieto) autoCierreEnTira(a); }, ms); }
+      else if(actual && actual.id === a.id && actual.min){ actual.apartado = false; autoCierreEnTira(a); }   // ya estaba en la tira (cayó: lo bajó la caída)
+    }, espera);
+    const tic = () => {
+      if(autoCierre !== a || a.quieto || a.espera) return;
+      const el = document.querySelector('#duelo-fondo [data-autocierre]');
+      if(el) el.textContent = autoCierreTxt(a);
+      const ch = chips.get(a.id), bt = ch && ch.querySelector('.duelo-chip-txt');
+      if(bt && ch._txtBase) bt.textContent = ch._txtBase + (a.enTira ? ` · se cierra en ${Math.max(0, Math.ceil((a.hasta - Date.now()) / 1000))} s` : '');
+    };
+    a.tic = setInterval(tic, 500);
+    setTimeout(tic, 0);
+  }
+  function autoCierreArmar(d, terminado, motivo){
+    if(!terminado){ if(autoCierre && autoCierre.id === d.id) autoCierreParar(); return; }
+    motivo = usoFila.has(d.id) ? '' : (motivo || '');
+    if(autoCierre && autoCierre.id === d.id){
+      const a = autoCierre;
+      if(a.quieto || a.espera === motivo) return;
+      if(motivo){ const yaEsperaba = !!a.espera; clearTimeout(a.timer); clearInterval(a.tic); a.espera = motivo; if(!yaEsperaba) esperaContar(a); }
+      else { a.espera = ''; clearInterval(a.espTic); autoCierreContar(a); }
+      return;
+    }
+    if(autoCierre) autoCierreParar();
+    const desde = resueltoDesde.get(d.id);
+    if(d.estado === 'resuelto' && !usoFila.has(d.id) && !(desde && Date.now() - desde < 15000)) return;
+    const a = {id: d.id, hasta: Date.now() + AUTOCIERRE_MS, quieto: false, espera: motivo, espDesde: desde || Date.now()};
+    autoCierre = a;
+    if(!motivo) autoCierreContar(a); else esperaContar(a);
+  }
+  /* ⏳ El tope de la espera (P383): cuenta desde que esta pantalla vio el duelo resuelto (`resueltoDesde`, que se borra mientras está en pausa por la yeta
+     y vuelve a arrancar al resolverse de nuevo). Mientras no hay desde dónde contar (en pausa), no cuenta. Cada medio segundo pone al día el cartel y, al
+     llegar a 0, cierra el cuadro (abierto o minimizado). */
+  function esperaBase(a){
+    if(resueltoDesde.has(a.id)) return (a.espDesde = resueltoDesde.get(a.id));
+    const dd = actual && actual.id === a.id ? actual.dato : null;
+    if(dd && ((dd.estado !== 'resuelto' && dd.estado !== 'cancelado') || enYeta(dd))) return null;
+    return a.espDesde;
+  }
+  function esperaContar(a){
+    clearInterval(a.espTic);
+    const tic = () => {
+      if(autoCierre !== a || !a.espera){ clearInterval(a.espTic); return; }
+      const q = esperaQueda(esperaBase(a), Date.now());
+      const el = document.querySelector('#duelo-fondo [data-espera-txt]');
+      if(el) el.textContent = esperaTxt(a.espera, q);
+      if(q === 0){ autoCierreParar(); if(actual && actual.id === a.id) cerrar(); }
+    };
+    a.espTic = setInterval(tic, 500);
+  }
+  // Ya en la tira: los 30 s cuentan desde acá.
+  function autoCierreEnTira(a){
+    if(a.enTira) return;
+    a.enTira = true;
+    clearTimeout(a.timer);
+    a.hasta = Date.now() + AUTOCIERRE_MS;
+    a.timer = setTimeout(() => { if(autoCierre === a && !a.quieto && !a.espera){ autoCierreParar(); if(actual && actual.id === a.id) cerrar(); } }, AUTOCIERRE_MS);
+  }
+  function autoCierreParar(){ if(!autoCierre) return; clearTimeout(autoCierre.timer); clearInterval(autoCierre.tic); clearInterval(autoCierre.espTic); clearTimeout(autoCierre.minTimer); autoCierre = null; }
+  function autoCierreQuieto(){
+    if(!autoCierre || autoCierre.quieto || autoCierre.espera) return;
+    autoCierre.quieto = true; clearTimeout(autoCierre.timer); clearInterval(autoCierre.tic); clearTimeout(autoCierre.minTimer);
+    const el = document.querySelector('#duelo-fondo [data-autocierre]');
+    if(el) el.textContent = 'Queda abierto: cerralo cuando quieras.';
+  }
+  const autoCierreTxt = a => !a.enTira ? `Se minimiza en ${Math.max(0, Math.ceil(((a.minHasta || 0) - Date.now()) / 1000))} s · tocá el cuadro para dejarlo abierto` : `Se cierra solo en ${Math.max(0, Math.ceil((a.hasta - Date.now()) / 1000))} s · tocá el cuadro para dejarlo abierto (se vuelve a abrir desde la Mesa)`;
+  function autoCierreHtml(d){
+    if(!autoCierre || autoCierre.id !== d.id) return '';
+    if(autoCierre.espera && !autoCierre.quieto) return `<div class="chico duelo-espera" data-espera style="margin:10px 0 0"><span data-espera-txt>${_esc(esperaTxt(autoCierre.espera, esperaQueda(esperaBase(autoCierre), Date.now())))}</span> · <button type="button" class="sec" data-dejar-pasar title="No uso nada: cerrá el cuadro (se vuelve a abrir desde la Mesa)">Dejar pasar</button></div>`;
+    return `<div class="chico" data-autocierre style="margin:10px 0 0">${_esc(autoCierre.quieto ? 'Queda abierto: cerralo cuando quieras.' : autoCierreTxt(autoCierre))}</div>`;
+  }
+  /* ⏸ Por qué esta pantalla no deja cerrarse solo un duelo terminado (P383): lo que la fila le ofrece que cambia una tirada de ESE duelo. El Empower no
+     cuenta (es para la próxima tirada, no para este duelo). → '' o «podés usar 😈 Enyetar» / «podés usar 😈 Enyetar o 🧚 Golpe de suerte». */
+  /* ⏳ Puras (P383, el tope): cuánto le queda a la espera (`desde` = cuándo terminó o se volvió a resolver; null = en pausa, no cuenta → null) y el texto
+     del cartel («⏳ Esperando: podés usar 😈 Enyetar (arriba, en «⚡ Entre tiradas») · se cierra en 45 s»). */
+  function esperaQueda(desde, ahora, tope){
+    if(desde == null || !isFinite(desde)) return null;
+    return Math.max(0, desde + (tope == null ? ESPERA_TOPE_MS : tope) - ahora);
+  }
+  function esperaTxt(motivo, quedaMs){
+    const base = `⏳ Esperando: ${motivo} (arriba, en «⚡ Entre tiradas»)`;
+    return quedaMs == null ? base : `${base} · se cierra en ${Math.ceil(quedaMs / 1000)} s`;
+  }
+  const ESPERA_NOMBRE = {enyetar: '😈 Enyetar', reroll: '🧚 Golpe de suerte', moneda: '🪙 Re-roll (WC-Moneda)', polilla: '🦋 la Polilla', impulso: '💍 el anillo', maldeojo: '🧿 Mal de ojo'};
+  function motivoEspera(ops){
+    const vistos = [];
+    (ops || []).forEach(o => { const n = o && !o.motivoNo && ESPERA_NOMBRE[o.clave]; if(n && !vistos.includes(n)) vistos.push(n); });
+    if(!vistos.length) return '';
+    return 'podés usar ' + (vistos.length === 1 ? vistos[0] : vistos.slice(0, -1).join(', ') + ' o ' + vistos[vistos.length - 1]);
+  }
   function dibujar(){
     const d = actual && actual.dato;
     const f = document.getElementById('duelo-fondo');
     if(!d || !f || actual.reteniendo) return;
     f.querySelectorAll('[data-manual]').forEach(i => { manual[i.dataset.manual] = i.value; });   // conservar lo tipeado a mano
     f.querySelectorAll('[data-mtirada]').forEach(i => { manual['m:' + d.id + ':' + i.dataset.mtirada] = i.value; });   // ✍ lo escrito en «Elegir manualmente»
+    f.querySelectorAll('[data-salvman]').forEach(i => { manual['salv:' + d.id] = i.value; });   // 🔮 el d6 del Orbe, a mano
     { const sm = f.querySelector(`[name="mdef-${d.id}"]:checked`), nm = f.querySelector('[data-mdefn]'); if(sm) manual['mdef:' + d.id] = sm.value; if(nm) manual['mdefn:' + d.id] = nm.value; }
     const nombreAtaque = nombreAtq(d);
     const nuevaClave = k => { const c = d.id + ':' + k; const nuevo = !revelado[c]; revelado[c] = true; return nuevo; };
@@ -3032,7 +4622,9 @@ const Duelo = (() => {
     const nuevoBloqueo = bloqueoListo ? nuevaClave('bloqueo') : false;
     let cierre = '';
     const desarmando = desarmePendiente(d);
-    if(desarmando && desarmeEsperaAceptar(d)){
+    const pausaYeta = enYeta(d);   // 😈 en pausa por Enyetar (P363 A): el cartel, y nada de lo que sigue
+    if(pausaYeta) cierre = yetaHtml(d);
+    else if(desarmando && desarmeEsperaAceptar(d)){
       const ds = d.ataque.desarme, quien = d[ds.lado], otro = d[ds.lado === 'atacante' ? 'defensor' : 'atacante'];
       const item = ds.lado === 'atacante' ? ((d.defensa && d.defensa.itemNombre) || 'lo que tenía en la mano') : (d.ataque.armaNombre || 'su arma');
       const puedo = esMio(quien) || soyGM();
@@ -3047,37 +4639,47 @@ const Duelo = (() => {
     // Fin: cuando ya no queda ninguna reacción, un cartel claro y un botón para cerrarlo. «Duelo» es solo para el
     // combate cuerpo a cuerpo de siempre (PdG contra Evasión) — una habilidad (d.hab) usa un texto genérico, para
     // no llamarle "duelo" a un buff sobre uno mismo o un aliado (2026-09-29, pedido del dueño).
-    const nuevoFin = d.estado === 'resuelto' && !desarmando && !revelado[d.id + ':fin'];
-    if(d.estado === 'resuelto' && !desarmando) revelado[d.id + ':fin'] = true;
-    const finHtml = d.estado === 'resuelto' && !desarmando
-      ? `<div class="duelo-fin${nuevoFin ? ' nuevo' : ''}"><div class="grande">🏁 ${d.hab ? 'LISTO' : 'FIN DEL DUELO'}</div><div class="chico">Ya no queda ninguna reacción por resolver.</div><button type="button" data-fin-duelo>${d.hab ? 'Listo, cerrar' : 'Terminar duelo'}</button></div>`
-      : d.estado === 'cancelado' ? `<div class="duelo-fin"><div class="grande">🏁 ${d.resultado === 'a-mano' ? 'TERMINADO A MANO' : d.hab ? 'CANCELADO' : 'DUELO CANCELADO'}</div><button type="button" data-fin-duelo>${d.hab ? 'Cerrar' : 'Terminar duelo'}</button></div>` : '';
+    // 🏁 Mientras se pregunta «¿Contraatacás?» (el Contraataque o Devolver gentileza), todavía queda una reacción: sin el cartel de fin (dueño,
+    // 2026-11-18: «sacalo»; confundía ver «FIN DEL DUELO · Ya no queda ninguna reacción» debajo de la pregunta).
+    const esperaContra = pausaYeta || /data-contra[ >]|está decidiendo…/.test(cierre || '');
+    const nuevoFin = d.estado === 'resuelto' && !desarmando && !esperaContra && !revelado[d.id + ':fin'];
+    if(d.estado === 'resuelto' && !desarmando && !esperaContra) revelado[d.id + ':fin'] = true;
+    const terminado = (d.estado === 'resuelto' && !desarmando && !esperaContra) || d.estado === 'cancelado';
+    const filaOps = filaOpciones(d);   // ⚡ la fila entre tiradas (A2)
+    autoCierreArmar(d, terminado, motivoEspera(filaOps));   // ⏸ con algo para usar, no se cierra solo (P383)
+    const cuentaHtml = autoCierreHtml(d);
+    const finHtml = d.estado === 'resuelto' && !desarmando && !esperaContra
+      ? `<div class="duelo-fin${nuevoFin ? ' nuevo' : ''}"><div class="grande">🏁 ${d.hab ? 'LISTO' : 'FIN DEL DUELO'}</div><div class="chico">Ya no queda ninguna reacción por resolver.</div><button type="button" data-fin-duelo>${d.hab ? 'Listo, cerrar' : 'Terminar duelo'}</button>${cuentaHtml}</div>`
+      : d.estado === 'cancelado' ? `<div class="duelo-fin"><div class="grande">🏁 ${d.resultado === 'a-mano' ? 'TERMINADO A MANO' : d.hab ? 'CANCELADO' : 'DUELO CANCELADO'}</div><button type="button" data-fin-duelo>${d.hab ? 'Cerrar' : 'Terminar duelo'}</button>${cuentaHtml}</div>` : '';
     const puedoCancelar = abierto(d) && (soyGM() || d.creadoPor === yo());
     const min = f.classList.contains('min');
     const cajaAntes = f.querySelector('.duelo-caja'), scrollAntes = cajaAntes ? cajaAntes.scrollTop : 0;   // al redibujar no se pierde dónde estaba
-    const mostrarBloqueo = d.fase === 'bloqueo' || !!d.bloq || (d.estado === 'empate' && d.empate && d.empate.par === 'bloqueo') || !!d.fuerza;
+    const mostrarBloqueo = (d.fase === 'bloqueo' || !!d.bloq || (d.estado === 'empate' && d.empate && d.empate.par === 'bloqueo') || !!d.fuerza) && !yetaFrena(d, 'fuerza');
     f.innerHTML = `<div class="duelo-caja">
       <div class="duelo-cab"><span>${d.hab ? '✨' : '⚔'} ${_esc(nombreAtaque)}</span><div class="bt"><button type="button" data-min title="Minimizar (queda el botón «${d.hab ? 'Ver ejecución' : 'Ver duelo'}»)">—</button>${enCurso(d) ? '' : '<button type="button" data-x title="Cerrar">✕</button>'}</div></div>
       <div class="duelo-cuerpo">
+        ${ocultoPorOjo(d) ? `<div class="duelo-interpuesto duelo-por-ojo">👁 Lo ves porque estás revelando lo oculto: <b>${_esc(d.defensor.nombre)}</b> está escondido y este duelo lo ve solo su bando. Si hace falta, lo podés resolver a mano (✋).</div>` : ''}
+        ${ocultoCartelHtml(d)}
         ${d.defensor && d.defensor.interpuesto ? `<div class="duelo-interpuesto">🛡 Ahora le pega a <b>${_esc(d.defensor.nombre)}</b>: se interpuso${d.defensor.interpuesto.aliado ? ` por ${_esc(d.defensor.interpuesto.aliado)}` : ''}</div>` : ''}
         <div class="duelo-paso"><h4><span class="n">1</span>Declaración</h4>
           <div class="duelo-vs">
-            <div class="duelo-lado atq"><div class="rol">${d.hab ? 'Usa la habilidad' : 'Ataca'}</div><div class="nom">${_esc(d.atacante.nombre)}</div><div class="sub">${d.hab ? _esc(d.hab.nombre) + (d.hab.tira ? ' · tira ' + _esc(d.hab.tira.etq) : '') : (d.ataque.armaNombre ? 'con ' + _esc(d.ataque.armaNombre) : 'sin arma') + ' · Tipo ' + _fmt(_num(d.ataque.tipoDado)) + (modsTxt(d) ? ' · ' + (typeof Glosario !== 'undefined' ? Glosario.marcar(modsTxt(d)) : _esc(modsTxt(d))) : '')}</div></div>
+            <div class="duelo-lado atq"><div class="rol">${d.hab ? 'Usa la habilidad' : 'Ataca'}</div><div class="nom">${_esc(d.atacante.nombre)}</div><div class="sub">${d.hab ? _esc(d.hab.nombre) + (d.hab.tira ? ' · tira ' + _esc(d.hab.tira.etq) : '') + (_num(d.ataque && d.ataque.carancho) > 0 ? ` · 🦅 +${_fmt(d.ataque.carancho)} Ojo de carancho (el rival tiene un estado malo)` : '') + (_num(d.ataque && d.ataque.quieto) > 0 ? ` · 💍 Foco: +${_fmt(d.ataque.quieto)} ${_esc((d.hab.tira && d.hab.tira.etq) || 'PdG.Esp')}` : '') + (trincheraDueloTxt(d) ? ' · ' + trincheraDueloTxt(d) : '') : (d.ataque.armaNombre ? 'con ' + _esc(d.ataque.armaNombre) : 'sin arma') + ' · Tipo ' + _fmt(_num(d.ataque.tipoDado)) + (modsTxt(d) ? ' · ' + (typeof Glosario !== 'undefined' ? Glosario.marcar(modsTxt(d)) : _esc(modsTxt(d))) : '')}</div></div>
             <div class="vs">VS</div>
-            <div class="duelo-lado def"><div class="rol">${d.hab ? (d.hab.sinOposicion ? 'Objetivo' : 'Se resiste') : 'Defiende'}</div><div class="nom">${_esc(d.defensor.nombre)}</div><div class="sub">${d.defensor.tipo === 'creep' ? 'creep' : 'personaje'}${d.defensa ? ' · ' + _esc(nombreDefensa(d)) : ''}</div></div>
+            <div class="duelo-lado def"><div class="rol">${d.hab ? (d.hab.sinOposicion ? 'Objetivo' : 'Se resiste') : 'Defiende'}</div><div class="nom">${_esc(d.defensor.nombre)}</div><div class="sub">${_esc(tipoTxt(d.defensor))}${d.defensa ? ' · ' + _esc(nombreDefensa(d)) : ''}</div></div>
           </div></div>
         ${d.hab && d.hab.sinOposicion ? '' : `<div class="duelo-paso"><h4><span class="n">2</span>${d.hab ? '' : 'Contacto: '}${_esc(etqTira(d))} contra ${d.defensa || (d.hab && d.hab.contra.length === 1) ? _esc(etqContra(d)) : 'la defensa que elija'}</h4>
           <div class="duelo-tiros">${cajaHtml(d, 'pdg', 'eva', nuevoContacto)}${cajaHtml(d, 'eva', 'pdg', nuevoContacto)}</div>
           ${miniHtml(d, 'contacto')}
         </div>`}
         ${mostrarBloqueo ? `<div class="duelo-paso"><h4><span class="n">3</span>${d.ataque && d.ataque.desarme ? '🤺 Desarmar: ' : 'Bloqueo: '}Fuerza del golpe contra Bloqueo</h4>${desarmeAvisoHtml(d)}
-          <div class="duelo-tiros">${cajaHtml(d, 'fuerza', 'bloqueo', nuevoBloqueo)}${cajaHtml(d, 'bloqueo', 'fuerza', nuevoBloqueo)}</div>
-          ${miniHtml(d, 'bloqueo')}
+          ${contraPrePendiente(d) ? contraPreHtml(d) : `<div class="duelo-tiros">${cajaHtml(d, 'fuerza', 'bloqueo', nuevoBloqueo)}${cajaHtml(d, 'bloqueo', 'fuerza', nuevoBloqueo)}</div>
+          ${miniHtml(d, 'bloqueo')}`}
         </div>` : ''}
         ${d.fase === 'dodge' ? dodgeHtml(d, nuevaClave('dodge')) : ''}
-        ${d.crit ? criticoHtml(d) : ''}
-        ${(d.fase === 'dano' || d.dano) ? danoHtml(d) : ''}
-        ${efectosHtml(d)}
+        ${filaHtml(d, filaOps)}${yetaAvisoHtml(d)}
+        ${d.crit && !pausaYeta ? criticoHtml(d) : ''}
+        ${(d.fase === 'dano' || d.dano) && !pausaYeta ? danoHtml(d) : ''}
+        ${pausaYeta ? '' : efectosHtml(d)}
         ${cierre}
         ${finHtml}
         <div class="duelo-pie">
@@ -3086,17 +4688,18 @@ const Duelo = (() => {
           <button type="button" class="sec" data-min2>Minimizar</button>
           ${enCurso(d) ? '' : '<button type="button" class="sec" data-x2>Cerrar</button>'}
         </div>
-      </div></div>${rerollBtnHtml(d)}`;
+      </div></div>`;
     if(min) f.classList.add('min');
     // 📜 El texto de la habilidad o del arma, a la izquierda (2026-10-15, dueño: «durante un duelo tener a la izquierda el recuadro del texto de la
     // habilidad, para saber qué está sucediendo y qué debería suceder»). Viaja en `ataque.texto` (lo arma crear()).
     if(d.ataque && d.ataque.texto){
       const tx = document.createElement('div');
       tx.className = 'duelo-texto';
-      // Lo que pasa, con sus globos; las notas ⚙ / ✋ en «Detalles técnicos» (dueño, 2026-10-15: lo técnico no va en el texto).
+      // Solo la descripción, con sus globos (P361: un solo cuadro de detalle, que acá no va; las notas ⚙ / ✋ que hayan quedado pegadas a la
+      // descripción, tampoco: son del detalle).
       const pt = typeof ItemCorto !== 'undefined' && ItemCorto.partes ? ItemCorto.partes(d.ataque.texto) : {hace: d.ataque.texto, tecnico: ''};
       const marcar = x => typeof Glosario !== 'undefined' && Glosario.marcar ? Glosario.marcar(x) : _esc(x);
-      tx.innerHTML = `<b class="t">📜 ${_esc(nombreAtq(d))}</b>${marcar(pt.hace)}${pt.tecnico ? `<details class="tec"><summary>Detalles técnicos</summary>${_esc(pt.tecnico)}</details>` : ''}`;
+      tx.innerHTML = `<b class="t">📜 ${_esc(nombreAtq(d))}</b>${marcar(pt.hace)}`;
       f.appendChild(tx);
     }
     // El paso en curso (el último que aparece, mientras el duelo siga abierto) late para llamar la atención.
@@ -3137,6 +4740,11 @@ const Duelo = (() => {
       let adentro = true;
       try{ adentro = !!cfgEscuchar.chequearDodge(d); }catch(err){ console.error('Duelo: chequearDodge', err); }
       resolverDodge(d.id, !adentro).catch(err => { console.error(err); _toast('No se pudo resolver el dodge roll'); bDodgeResolver.disabled = false; });
+    };
+    const bDodgeSi = f.querySelector('[data-dodge-si]');
+    if(bDodgeSi) bDodgeSi.onclick = () => {   // 🌩 «Sí, esquiva»: el cuadro se aparta y el mapa muestra el cartel para arrastrar el token (js/13 dodgeSi)
+      minimizar();
+      if(typeof cfgEscuchar.dodgeSi === 'function') try{ cfgEscuchar.dodgeSi(d); }catch(err){ console.error('Duelo: dodgeSi', err); }
     };
     f.querySelectorAll('[data-dodge-manual]').forEach(b => b.onclick = () => {
       f.querySelectorAll('[data-dodge-manual]').forEach(x => x.disabled = true);
@@ -3217,17 +4825,47 @@ const Duelo = (() => {
       let extra = {};
       if(cfgEscuchar.antesDeAplicar) try{ extra = await cfgEscuchar.antesDeAplicar(d, (d.efectos || [])[i]); }catch(err){ console.error(err); extra = {}; }
       if(extra === null){ b.disabled = false; return; }
+      // 🧪 Lo que suma quien lo usa (los stacks de veneno de más del Anillo del pantano o los Guantes del envenenador; la cura de más de Manos de
+      // curandero) se calcula ACÁ, en la pantalla de quien lo usa, y viaja con el pedido (2026-11-07, prueba del Envenenador contra Rockardo en
+      // manos de J1: el efecto lo aplicó la pantalla del jugador que defendía, que no puede leer el equipo privado de un creep, y llegó Veneno ×3
+      // en vez de ×4). Quien lo aplique usa estos números; sin ellos (un pedido viejo), los calcula él como antes.
+      const ef0 = (d.efectos || [])[i], sp0 = ef0 ? specDeEfecto(ef0) : null, congelado = {};
+      if(sp0){
+        try{ if(cfgEscuchar.stacksExtra && /veneno/i.test(String(sp0.nombre || ''))) congelado.stacksExtra = Math.max(0, Math.round(_num(cfgEscuchar.stacksExtra(d, sp0)))); }catch(err){}
+        try{ if(cfgEscuchar.curaExtra && (sp0.cura || _num(sp0.hp) > 0 || _num(sp0.hpTurno) > 0)) congelado.curaExtra = Math.max(0, Math.round(_num(cfgEscuchar.curaExtra(d, sp0)))); }catch(err){}
+      }
       // Desde la segunda tanda de pruebas (2026-11-05) todo efecto se pide como 'pedido-lados': lo de los demás lo toma la pantalla que ve a los
       // dos (no una pestaña vieja en otro mapa, que solo conoce 'pedido' y lo dejaba «el token ya no está»: pasó con la Mufa).
-      marcarEfecto(d.id, i, {...(extra || {}), aplicar: 'pedido-lados'}).catch(err => { console.error(err); _toast('No se pudo pedir la aplicación'); });
+      marcarEfecto(d.id, i, {...congelado, ...(extra || {}), aplicar: 'pedido-lados'}).catch(err => { console.error(err); _toast('No se pudo pedir la aplicación'); });
     });
     f.querySelectorAll('[data-ef-mano]').forEach(b => b.onclick = () => { b.disabled = true; marcarEfecto(d.id, Number(b.dataset.efMano), {aplicado: true, aplicar: '', nota: 'a mano'}).catch(err => console.error(err)); });
     const bft = f.querySelector('[data-ef-terminar]');
     if(bft) bft.onclick = () => terminarEfectos(d.id).catch(err => console.error(err));
-    const bdt = f.querySelector('[data-dano-tirar]');
+    const bsv = f.querySelector('[data-salvaje-tirar]');   // 🔮 el d6 del Orbe salvaje (2026-11-19)
+    if(bsv) bsv.onclick = () => { bsv.disabled = true; bsv.textContent = 'Tirando…'; tirarSalvaje(d).finally(() => { if(bsv.isConnected) bsv.disabled = false; }); };
+    const bsu = f.querySelector('[data-salvusar]');
+    if(bsu) bsu.onclick = () => { const inp = f.querySelector('[data-salvman]'), v = inp ? inp.value : ''; manual['salv:' + d.id] = v; bsu.disabled = true;
+      tirarSalvaje(d, v).then(ok => { if(ok) manualAbierto.delete(d.id + ':salvaje'); }).finally(() => { if(bsu.isConnected) bsu.disabled = false; }); };
+    const bmg = f.querySelector('[data-magico-tirar]');
+    if(bmg) bmg.onclick = () => { bmg.disabled = true; bmg.textContent = 'Tirando…'; tirarMagico(d).finally(() => { if(bmg.isConnected) bmg.disabled = false; }); };
+    const bdt = bmg ? null : f.querySelector('[data-dano-tirar]');
     if(bdt) bdt.onclick = () => { bdt.disabled = true; bdt.textContent = 'Tirando…'; enviar(d.atacante, {tipo: 'duelo-tirar', id: d.id, campo: 'dano', flash: flashSel[d.id + ':dano'] || ''}); setTimeout(() => { if(actual && actual.dato && !actual.dato.dano) dibujar(); }, 8000); };
     const bac = f.querySelector('[data-dano-aceptar]');
     if(bac) bac.onclick = () => { bac.disabled = true; bac.textContent = 'Aplicando…'; aceptarDano(d.id).catch(err => { console.error(err); _toast('No se pudo aplicar el daño'); bac.disabled = false; }); };
+    const bot = f.querySelector('[data-dano-otro]');
+    if(bot) bot.onclick = () => { otroValorAbierto.add(d.id); dibujar(); setTimeout(() => { const i = document.querySelector('#duelo-fondo [data-dano-valor]'); if(i){ i.focus(); i.select(); } }, 30); };
+    const bon = f.querySelector('[data-dano-otro-no]');
+    if(bon) bon.onclick = () => { otroValorAbierto.delete(d.id); delete manual['otro:' + d.id]; dibujar(); };
+    const biv = f.querySelector('[data-dano-valor]');
+    if(biv) biv.oninput = () => { manual['otro:' + d.id] = biv.value; };
+    const bok = f.querySelector('[data-dano-valor-ok]');
+    if(bok) bok.onclick = () => {
+      const txt = String((biv && biv.value) || '').trim();
+      if(!/^\d+$/.test(txt)){ _toast('Escribí un número entero (0 o más)'); return; }
+      bok.disabled = true; bok.textContent = 'Aplicando…';
+      aceptarDano(d.id, Number(txt), _num(bok.dataset.sug)).then(() => { otroValorAbierto.delete(d.id); delete manual['otro:' + d.id]; })
+        .catch(err => { console.error(err); _toast('No se pudo aplicar el daño'); bok.disabled = false; });
+    };
     const bam = f.querySelector('[data-aplicar-mano]');
     if(bam) bam.onclick = () => { const v = Math.max(0, Math.round(_num((f.querySelector('[data-manual="recibido"]') || {}).value))); guardarAplicacion(d.id, {manual: true, golpe: v, recibido: v, mult: 1, crudo: d.dano.crudo, motivoManual: 'lo aplicó el GM a mano'}).catch(err => console.error(err)); };
     const bcr = f.querySelector('[data-critico]');
@@ -3239,10 +4877,38 @@ const Duelo = (() => {
       delete rerollInfo[d.id + ':' + lado]; rerollPedidas.delete(d.id + ':' + lado);
       setTimeout(() => { if(actual && actual.dato) dibujar(); }, 4000);
     });
+    // ⚡ La fila entre tiradas (A2): cada botón pausa el duelo y hace lo suyo.
+    f.querySelectorAll('[data-fila]').forEach(b => b.onclick = async () => {
+      const o = filaOps[Number(b.dataset.fila)];
+      if(!o) return;
+      f.querySelectorAll('[data-fila]').forEach(x => { x.disabled = true; });
+      let ok = false;
+      try{ ok = o.clave === 'moneda' && !o.cerrado ? await filaUsarMoneda(d, o) : !!(cfgEscuchar.usarFila && await cfgEscuchar.usarFila(d, o)); }
+      catch(err){ console.error('Duelo: la fila', err); _toast('No se pudo usar: ' + (err.message || err)); }
+      if(ok) usoFila.add(d.id);   // ⏸ ya lo usó: al volver a terminar, se cierra solo como cualquiera (P383)
+      if(!ok && actual && actual.dato) dibujar();
+    });
+    const bfa = f.querySelector('[data-fila-abrir]');
+    if(bfa) bfa.onclick = () => { filaAbierta.add(d.id); dibujar(); };
+    const bfc = f.querySelector('[data-fila-cerrar]');
+    if(bfc) bfc.onclick = () => { filaAbierta.delete(d.id); dibujar(); };
+    yetaSubConectar(f);   // 😈 el paso de la maldición, adentro de este cuadro (A3)
+    const bys = f.querySelector('[data-yeta-seguir]');
+    if(bys) bys.onclick = () => { bys.disabled = true; bys.textContent = 'Siguiendo…'; yetaSeguir(d.id, soyGM() ? 'lo decidió el GM' : `${(d.ataque.yeta || {}).porNombre || 'quien la usaba'} lo dejó`)
+      .then(ok => { if(!ok) dibujar(); }).catch(err => { console.error(err); _toast('No se pudo seguir el duelo'); bys.disabled = false; }); };
     const bfin = f.querySelector('[data-fin-duelo]');
+    { const bdp = f.querySelector('[data-dejar-pasar]'); if(bdp) bdp.onclick = () => { usoFila.add(d.id); cerrar(); }; }   // ⏸ «Dejar pasar» (P383)
+    { const caja = f.querySelector('.duelo-caja'); if(caja && autoCierre && autoCierre.id === d.id && !autoCierre.quieto && !autoCierre.espera) caja.addEventListener('pointerdown', ev => { if(!ev.target.closest('[data-fin-duelo]')) autoCierreQuieto(); }, {once: true}); }
     if(bfin){ bfin.onclick = cerrar; if(nuevoFin){ try{ bfin.scrollIntoView({behavior: 'smooth', block: 'nearest'}); }catch(err){} } }
     const bcon = f.querySelector('[data-contra]');
     if(bcon) bcon.onclick = () => { bcon.disabled = true; enviar(d.defensor, {tipo: 'duelo-contra', id: d.id}); };
+    const bcp = f.querySelector('[data-contrapre]');
+    if(bcp) bcp.onclick = () => { bcp.disabled = true; enviar(d.defensor, {tipo: 'duelo-contra', id: d.id, pre: true}); };
+    const bcpNo = f.querySelector('[data-contrapre-no]');
+    if(bcpNo) bcpNo.onclick = () => {
+      bcpNo.disabled = true;
+      col().doc(d.id).update({'defensa.contraPre': 'no'}).catch(err => { console.error('Duelo: no se pudo anotar «no contraatacar»', err); bcpNo.disabled = false; _toast('No se pudo anotar la respuesta: probá de nuevo'); });
+    };
     const bconNo = f.querySelector('[data-contra-no]');
     if(bconNo) bconNo.onclick = () => {
       bconNo.disabled = true;
@@ -3274,8 +4940,19 @@ const Duelo = (() => {
         return;
       }
       if(m.tipo === 'duelo-reroll'){   // usar la moneda: verifica, cobra, reabre la tirada y tira la moneda
-        const lado = (m.campo === 'pdg' || m.campo === 'fuerza' || m.campo === 'critico') ? d.atacante : d.defensor;
-        if(!(h.soy && h.soy(lado) && h.rerollUsar) || !puedeReabrir(d, m.campo)){ _toast('Esa tirada ya no se puede repetir'); return; }
+        const lado = campoDeLado(m.campo) === 'atacante' ? d.atacante : d.defensor;
+        let vale = puedeReabrir(d, m.campo, 'moneda') || monedaDeshace(d, m.campo);
+        if(!vale){   // (la pausa recién puesta puede no haber llegado todavía a la copia de esta pantalla: se lee de nuevo, del servidor)
+          await new Promise(r => setTimeout(r, 700));
+          try{ const d2 = await col().doc(m.id).get({source: 'server'}); if(d2.exists){ Object.assign(d, d2.data()); vale = puedeReabrir(d, m.campo, 'moneda') || monedaDeshace(d, m.campo); } }catch(err){}
+        }
+        // (2026-12-04, probando el deshacer con la wildcard: 2 de 5 veces salía «ya no se puede repetir» sin gastar nada; un segundo intento a los 1,5 s)
+        const listo = () => !!(h.soy && h.soy(lado) && h.rerollUsar) && vale;
+        if(!listo()){
+          await new Promise(r => setTimeout(r, 1500));
+          try{ const d3 = await col().doc(m.id).get({source: 'server'}); if(d3.exists){ Object.assign(d, d3.data()); vale = puedeReabrir(d, m.campo, 'moneda') || monedaDeshace(d, m.campo); } }catch(err){}
+        }
+        if(!listo()){ console.warn('Duelo: la moneda no se pudo usar', JSON.stringify({soy: !!(h.soy && h.soy(lado)), usar: !!h.rerollUsar, vale, yeta: !!(d.ataque && d.ataque.yeta), estado: d.estado})); _toast('Esa tirada ya no se puede repetir'); return; }   // (↩ o sobre el último duelo terminado: Enyetar C)
         await h.rerollUsar(d, m.campo, m.con === 'wildcard' ? 'wildcard' : m.con === 'moneda' ? 'moneda' : undefined);
         return;
       }
@@ -3294,16 +4971,33 @@ const Duelo = (() => {
         else recibirFlash(d.id, m.campo, ops);
         return;
       }
+      if(m.tipo === 'duelo-contra' && m.pre){   // ⚔ Contraataque antes del Bloqueo (2026-11-11): Sí → golpe parado sin daño + el contraataque
+        if(!h.soy || !h.soy(d.defensor) || !h.armaContra || !contraPrePendiente(d)) return;
+        const arma = h.armaContra(d) || {};
+        const sinC = motivoContra(d, arma);   // ⚔ solo cuerpo a cuerpo (2026-11-27)
+        if(sinC){ _toast('No se puede contraatacar: ' + sinC); return; }
+        const err = h.contraEsquivaPagar ? await h.contraEsquivaPagar(d, arma) : 'esta página no sabe cobrar el Contraataque';
+        if(err){ _toast('No se pudo contraatacar: ' + err); return; }
+        if(h.contraPreparar) await h.contraPreparar(d, arma);   // ⚔ un creep con la otra arma: esa queda en la mano (2026-11-27)
+        const tok = {id: d.atacante.tokenId, nombre: d.atacante.nombre, tipo: d.atacante.tipo, fichaId: d.atacante.ref, duenoUid: d.atacante.uid};
+        await col().doc(d.id).update({'defensa.contraPre': 'si', resultado: 'fallo', fase: 'fin', estado: 'resuelto'});
+        const nid = await crear({yo: {ref: d.defensor.ref, tipo: d.defensor.tipo, nombre: d.defensor.nombre}, ataque: {tipo: 'contra', armaId: arma.armaId || '', armaNombre: arma.armaNombre || '', tipoDado: arma.tipoDado || 8, ...(arma.tiro ? {rango: true} : {contraHab: true}), ...(arma.armaCreepId ? {armaCreepId: arma.armaCreepId} : {}), ...(arma.maestria ? {maestria: arma.maestria} : {})}}, tok, d.defensor.tokenId, d.id);
+        if(nid) await col().doc(d.id).update({contra: nid});
+        return;
+      }
       if(m.tipo === 'duelo-contra'){
         const porPasiva = contraPorPasiva(d), alEsquivar = contraPorHab(d) && d.defensa.contraAlcanza;   // ⚔ reglas del 2026-11-05   // ⚔ Contraataque (Warrior; el creep, también tras el Parry)
         if(!h.soy || !h.soy(d.defensor) || !h.armaContra || (!porPasiva && !alEsquivar) || d.contra || (d.contacto && d.contacto.dodgeArco && !d.contacto.dodgeHecho)) return;
         const arma = h.armaContra(d) || {};
+        const sinC = motivoContra(d, arma);   // ⚔ solo cuerpo a cuerpo (2026-11-27)
+        if(sinC){ _toast('No se puede contraatacar: ' + sinC); return; }
         if(alEsquivar){
           const err = h.contraEsquivaPagar ? await h.contraEsquivaPagar(d, arma) : 'esta página no sabe cobrar el Contraataque';
           if(err){ _toast('No se pudo contraatacar: ' + err); return; }
         }
+        if(h.contraPreparar) await h.contraPreparar(d, arma);   // ⚔ un creep con la otra arma: esa queda en la mano (2026-11-27)
         const tok = {id: d.atacante.tokenId, nombre: d.atacante.nombre, tipo: d.atacante.tipo, fichaId: d.atacante.ref, duenoUid: d.atacante.uid};
-        const nid = await crear({yo: {ref: d.defensor.ref, tipo: d.defensor.tipo, nombre: d.defensor.nombre}, ataque: {tipo: 'contra', armaId: arma.armaId || '', armaNombre: arma.armaNombre || '', tipoDado: arma.tipoDado || 8, ...(alEsquivar ? {contraHab: true} : {})}}, tok, d.defensor.tokenId, d.id);
+        const nid = await crear({yo: {ref: d.defensor.ref, tipo: d.defensor.tipo, nombre: d.defensor.nombre}, ataque: {tipo: 'contra', armaId: arma.armaId || '', armaNombre: arma.armaNombre || '', tipoDado: arma.tipoDado || 8, ...(arma.armaCreepId ? {armaCreepId: arma.armaCreepId} : {}), ...(alEsquivar && !arma.tiro ? {contraHab: true} : {}), ...(arma.tiro ? {rango: true} : {}), ...(arma.maestria ? {maestria: arma.maestria} : {})}}, tok, d.defensor.tokenId, d.id);
         await col().doc(d.id).update({contra: nid});
         return;
       }
@@ -3312,6 +5006,13 @@ const Duelo = (() => {
       const lado = (campo === 'pdg' || campo === 'fuerza' || campo === 'dano') ? d.atacante : d.defensor;
       const fase = (campo === 'pdg' || campo === 'eva') ? 'contacto' : campo === 'dano' ? 'dano' : 'bloqueo';
       if(!h.soy || !h.soy(lado) || d[campo] || d.estado !== 'esperando' || d.fase !== fase) return;
+      if((campo === 'fuerza' || campo === 'bloqueo') && contraPrePendiente(d)) return;   // ⚔ primero se responde «¿contraatacás?» (2026-11-11)
+      // 🖱 Dos toques seguidos al mismo botón (2026-12-13): mientras los dados ruedan el duelo todavía no anotó la primera tirada y la segunda
+      // cobraba de nuevo (un contraataque pagó dos veces sus No2). La misma tirada del mismo duelo no se pide otra vez mientras se espera esa
+      // tirada (hasta 8 s, por si se canceló a medias) ni hasta que el duelo anote la que ya salió (hasta 20 s).
+      const claveTiro = d.id + ':' + campo, desde = Date.now() - (tirosPedidos.get(claveTiro) || 0), salio = Date.now() - (tirosSalidos.get(claveTiro) || 0);
+      if(desde < 3000 || salio < 20000 || (desde < 8000 && esperaTiro && esperaTiro.id === d.id && esperaTiro.campo === campo)) return;
+      tirosPedidos.set(claveTiro, Date.now());
       if(!hk) document.querySelectorAll('.scrim.open').forEach(s => s.classList.remove('open'));   // sin la Botonera abierta debajo
       let defensa = null;
       if(campo === 'eva'){
@@ -3319,8 +5020,8 @@ const Duelo = (() => {
         const op = (d.hab ? opcionesHab(d, h) : (h.opcionesDefensa ? h.opcionesDefensa(d) : [])).find(o => o.modo === m.modo && (o.itemId || '') === (m.itemId || ''));
         if(!op || op.motivoNo || (op.reglaNo2 && !m.forzarNo2)) return;
         defensa = {modo: op.modo, itemId: op.itemId || '', itemNombre: op.itemNombre || '', costo: _num(op.costo), ...(op.arco ? {arco: true} : {}), ...(op.escudo ? {escudo: true} : {}), ...(op.natural ? {natural: true} : {})};   // (escudo, natural: para Desarmar, 2026-10-22)
-        if(op.contraEsquiva && !d.hab) defensa = {...defensa, contraEsquiva: true, ...(await alcanceContra(d, h))};   // ⚔ Contraataque (Warrior)
-        if(!d.hab && h.contraPasiva && h.contraPasiva(d)) defensa = {...defensa, contraPasiva: true};   // ⚔ Devolver gentileza (2026-11-05)
+        if(op.contraEsquiva && !d.hab) defensa = {...defensa, contraEsquiva: true, ...(op.contraTiro ? {contraTiro: true} : {}), ...(await alcanceContra(d, h, op.contraTiro ? defensa : null))};   // ⚔ Contraataque (Warrior) · 🏹 el disparo del Parry a distancia
+        if(!d.hab) defensa = {...defensa, ...pasivaContra(d, h)};   // ⚔ Devolver gentileza (2026-11-05; solo cuerpo a cuerpo, 2026-11-27)
       }
       let extra = null;
       if(!d.hab && campo === 'pdg' && h.statsCritico) extra = h.statsCritico(d) || null;
@@ -3350,6 +5051,11 @@ const Duelo = (() => {
         else{ esperaTiro = null; retener(false); _toast('Esta página no sabe tirar habilidades'); }
       }
       else if(d.hab && campo === 'dano') tirarDanoHab(d, h);
+      else if(d.hab && campo === 'fuerza'){   // 🔮 una habilidad con Bloqueo: quien la usa tira su fórmula (el Ef.Esp del mago) contra el Bloqueo
+        const r = d.hab.conBloqueo && typeof tirarDados === 'function' ? tirarDados(d.hab.conBloqueo.formula) : null;
+        if(r && h.registrarTirada) h.registrarTirada(`Fuerza · ${d.hab.nombre} (${d.hab.conBloqueo.etq})`, r, d);
+        else{ esperaTiro = null; retener(false); _toast('No se pudo tirar contra el Bloqueo: usá «Elegir manualmente»'); }
+      }
       else if(campo === 'pdg') h.atacar(d);
       else if(campo === 'eva') h.defender(d, m.modo, m.itemId || '');
       else if(campo === 'fuerza') h.fuerza(d);
@@ -3358,6 +5064,7 @@ const Duelo = (() => {
       setTimeout(avisarMapaUi, 350);
     }catch(err){
       console.error('Duelo: no se pudo ejecutar el pedido', err);
+      tirosPedidos.clear();   // que se pueda volver a intentar
       esperaTiro = null;
       retener(false);
       _toast('No se pudo tirar: ' + (err.message || err));
@@ -3371,17 +5078,20 @@ const Duelo = (() => {
     if(!esperaTiro.re.test(String(det.origen || ''))) return;
     const {id, campo, defensa, extra, flash} = esperaTiro;
     esperaTiro = null;
+    tirosSalidos.set(id + ':' + campo, Date.now());   // 🖱 hasta que el duelo la anote, otro toque no cobra de nuevo
     retener(false);
     let rr = r;
     // Una Evasión contra oportunidad / contra contraataque (2026-10-04): la página la etiqueta «Evasión (+2 contra oportunidad)»; el duelo guarda esa nota.
     const notaEsp = String(det.origen || '').match(/\(([+−-]\s*\d+\s+(?:contra |Pasos de baile)[^)]*)\)/);   // y Pasos de baile
     if(notaEsp) rr = {...r, nota: notaEsp[1]};
+    // 👣 El Paso atrás (2026-11-07): la Evasión que lo sumó lo anota en el duelo; si gana, el mapa de quien esquivó pregunta «¿Paso atrás?» (js/107).
+    if(campo === 'eva' && (r.estados || []).some(e => e && e.n === 'Paso atrás')) rr = {...rr, paso: true};
     if(flash && _num(flash.bono)){   // el Flash suma un «+» fijo a la tirada (y cuenta como tal en el desempate)
       rr = {...r, mod: _num(r.mod) + _num(flash.bono), total: _num(r.total) + _num(flash.bono), formula: String(r.formula || '') + ` +${_num(flash.bono)} ⚡`,
-        ...(flash.dodge && campo === 'eva' ? {dodge: true} : {})};   // Tronco de huída (2026-10-10): si gana la Evasión, dodge roll
+        ...(flash.dodge && campo === 'eva' ? {dodge: true, ...(_num(flash.dodgeN) > 0 ? {dodgeN: Math.round(_num(flash.dodgeN))} : {})} : {})};   // Tronco de huída (2026-10-10): si gana la Evasión, dodge roll
       anunciarMesa(`⚡ ${flash.etq || 'Flash'}: +${_num(flash.bono)} a ${ETQ_FLASH[campo === 'eva' ? 'eva' : campo] || 'la tirada'} (${flash.quien || 'un jugador'})`);
     }
-    (campo === 'dano' ? guardarDano(id, rr, extra && extra.efectos) : guardarTiro(id, campo, rr, defensa, extra)).catch(err => { console.error('Duelo: no se pudo guardar la tirada', err); _toast('No se pudo anotar la tirada en el duelo'); })
+    (campo === 'dano' ? guardarDano(id, rr, extra && extra.efectos) : guardarTiro(id, campo, rr, defensa, extra)).catch(err => { console.error('Duelo: no se pudo guardar la tirada', err); tirosSalidos.delete(id + ':' + campo); _toast('No se pudo anotar la tirada en el duelo'); })
       .then(() => avisarMapaUi());
   });
 
@@ -3405,21 +5115,22 @@ const Duelo = (() => {
   });
 
   // A mano: el GM (o el dueño) escribe el valor del stat y se tira con dados.
-  async function tirarPorAusente(d, campo){
-    const input = document.querySelector(`[data-manual="${campo}"]`);
+  async function tirarPorAusente(d, campo, raiz){
+    raiz = raiz || document;
+    const input = raiz.querySelector(`[data-manual="${campo}"]`);
     const valor = Math.round(_num(input ? input.value : manual[campo]));
     const f = typeof formulaParaValor === 'function' ? formulaParaValor(valor) : null;
     if(!f){ _toast('Escribí el valor del stat (un número mayor que 0)'); return; }
     const rolls = f.combo.map(x => 1 + Math.floor(Math.random() * x));
     const total = rolls.reduce((a, b) => a + b, 0) + f.mod;
     const lado = (campo === 'pdg' || campo === 'fuerza' || campo === 'dano') ? d.atacante : d.defensor;
-    const selModo = document.querySelector('[data-manual-modo]');
+    const selModo = raiz.querySelector('[data-manual-modo]');
     const modo = campo === 'eva' && selModo ? selModo.value : 'evasion';
     const defensa = campo === 'eva' ? await defensaConContra(d, {modo, itemId: '', itemNombre: '', costo: 0}) : null;   // ⚔ (2026-10-27)
     const cHab = d.hab && campo === 'eva' ? (d.hab.contra.find(x => x.modo === modo) || d.hab.contra[0]) : null;
     const etiqueta = campo === 'eva' ? (cHab ? cHab.etq : (modo === 'parry' ? 'Parry' : 'Evasión')) : (campo === 'pdg' && d.hab) ? etqTira(d) : ETIQ[campo];
     const r = {formula: f.formula, rolls, mod: f.mod, total};
-    if(campo === 'dano' && typeof mesaPublicar === 'function'){ try{ mesaPublicar(`${lado.nombre} · ${etiqueta} (a mano)`, r); }catch(err){} }   // las tiradas de un par se publican juntas cuando tiran los dos
+    if(campo === 'dano' && typeof mesaPublicar === 'function'){ try{ mesaPublicar(`${lado.nombre} · ${etiqueta} (a mano)`, conOculta(d.id, r)); }catch(err){} }   // las tiradas de un par se publican juntas cuando tiran los dos
     if(campo === 'pdg' && !d.hab && !(await pagarManual(d))) return;   // las mismas reglas que el botón (2026-10-21)
     (campo === 'dano' ? guardarDano(d.id, r) : guardarTiro(d.id, campo, r, defensa, await extraManual(d, campo))).catch(err => { console.error(err); _toast('No se pudo anotar la tirada en el duelo'); });
   }
@@ -3430,6 +5141,7 @@ const Duelo = (() => {
     const r = f && typeof tirarDados === 'function' ? tirarDados(f) : null;
     if(!r){ esperaTiro = null; retener(false); _toast('La fórmula de daño de la habilidad no es válida: ' + f); return; }
     const reg = (h && h.registrarTirada) || (typeof registrarTirada === 'function' ? registrarTirada : null);
+    if(d.hab.dadosEstilo) r.estiloDados = JSON.stringify({c: d.hab.dadosEstilo});   // 🔥 dados de fuego (el Meteoro)
     if(reg) reg(`Daño · ${d.hab.nombre}`, r, d);
     else{ esperaTiro = null; retener(false); _toast('Esta pantalla no sabe publicar el daño de la habilidad: tiralo a mano'); }   // nunca callado
   }
@@ -3471,7 +5183,7 @@ const Duelo = (() => {
       else if(ef.res) P.push({clave: 'ef' + i, dados: siempreEf(ef) ? 0 : 1, txt: `${ef.nombre}: ${ef.res.exito ? 'funcionó' : 'no funcionó'}`});
     });
     if(d.estado === 'resuelto'){
-      const fin = d.hab ? {pego: 'La habilidad funcionó', fallo: 'El objetivo la resistió'}[d.resultado]
+      const fin = d.contacto && d.contacto.caido ? `${d.defensor.nombre} está caído: no esquiva y el área no lo alcanza` : d.hab ? {pego: 'La habilidad funcionó', fallo: 'El objetivo la resistió'}[d.resultado]
         : {pego: 'El golpe pegó', fallo: 'El golpe falló', bloqueado: 'El golpe fue bloqueado', mitad: 'Pasó la mitad del daño'}[d.resultado];
       P.push({clave: 'fin', txt: `🏁 ${fin || 'Terminó'}`});
     }
@@ -3481,7 +5193,9 @@ const Duelo = (() => {
   function revisarPasos(){
     const ahora = Date.now();
     listaDuelos.forEach(d => {
-      if(d.estado === 'resuelto' && !resueltoDesde.has(d.id)) resueltoDesde.set(d.id, pasosListo ? ahora : (d.creado && d.creado.toMillis ? d.creado.toMillis() : ahora));
+      // ⏳ (P383) un duelo en pausa por la yeta (Enyetar, Golpe de suerte, Moneda…) vuelve a contar desde que se resuelve de nuevo: así también se cierra solo
+      if(d.estado !== 'resuelto' || enYeta(d)) resueltoDesde.delete(d.id);
+      else if(!resueltoDesde.has(d.id)) resueltoDesde.set(d.id, pasosListo ? ahora : (d.creado && d.creado.toMillis ? d.creado.toMillis() : ahora));
       let vistos = pasosVistos.get(d.id);
       if(!vistos){ vistos = new Set(); pasosVistos.set(d.id, vistos); }
       const nuevos = pasosDe(d).filter(p => !vistos.has(p.clave) && !pasosEnEspera.has(d.id + ':' + p.clave));
@@ -3518,14 +5232,17 @@ const Duelo = (() => {
     return c;
   }
 
+  let chipsTimer = null;
   function dibujarChips(){
     const mostrar = new Map();
     const ahora = Date.now();
+    const hijosCerrados = yetaHijosCerrados();
     listaDuelos.forEach(d => {
       if(descartados.has(d.id)) return;
+      if(esDueloYeta(d) && (hijosCerrados.has(d.id) || yetaPadreDe(d))) return;   // 😈 la maldición va adentro del cuadro del otro duelo (A3)
       const t = d.creado && d.creado.toMillis ? d.creado.toMillis() : ahora;
       if(abierto(d) && ahora - t > VIGENCIA_MS) return;
-      if(d.estado === 'resuelto' && ahora - (resueltoDesde.get(d.id) || t) > RESUELTO_VISIBLE_MS) return;   // a contar desde que se resolvió
+      if(d.estado === 'resuelto' && !enYeta(d) && ahora - (resueltoDesde.get(d.id) || t) > RESUELTO_VISIBLE_MS) return;   // a contar desde que se resolvió
       if(d.estado === 'cancelado') return;
       const abiertoAhora = actual && actual.id === d.id && !actual.min;
       if(abiertoAhora) return;
@@ -3533,15 +5250,23 @@ const Duelo = (() => {
     });
     if(actual && actual.min && actual.dato && !mostrar.has(actual.id)) mostrar.set(actual.id, actual.dato);
     [...chips.keys()].forEach(id => { if(!mostrar.has(id)){ chips.get(id).remove(); chips.delete(id); } });
+    { // 🏁 una tira de un duelo terminado se va sola: volver a mirar cuando le toque irse (2026-11-18)
+      let prox = Infinity;
+      mostrar.forEach(d => { if(d.estado === 'resuelto' && resueltoDesde.has(d.id)) prox = Math.min(prox, resueltoDesde.get(d.id) + RESUELTO_VISIBLE_MS - ahora); });
+      if(prox < Infinity){ clearTimeout(chipsTimer); chipsTimer = setTimeout(dibujarChips, Math.max(200, prox + 150)); }
+    }
     const RES = {pego: '⚔ Pegó', fallo: '🛡 Falló', bloqueado: '🛡 Bloqueó', mitad: '⚠ Pasó la mitad'};
     const critico = d => d.resultado === 'pego' && d.crit && d.crit.critico;
     mostrar.forEach((d, id) => {
       const ult = pasosRevelados(d).filter(p => p.clave !== 'fin').pop();   // en qué va (lo ya revelado en esta pantalla)
       const txt = d.estado === 'resuelto'
-        ? (d.hab && d.hab.sinOposicion && d.resultado === 'pego' ? `✨ ${d.atacante.nombre} le dio ${d.hab.nombre} a ${d.defensor.nombre} · ver`   // un buff o una cura (2026-10-25: decía «Pegó»)
+        ? (d.hab && d.hab.soloTirada && d.dano ? `${d.hab.rayo ? '⚡' : d.hab.meteoro ? '☄' : '🌩'} ${d.hab.nombre}: ${_fmt(d.dano.crudo)} ${String(d.hab.soloTirada.etq || '').toLowerCase()} · ver`
+          : d.contacto && d.contacto.caido ? `💀 ${d.defensor.nombre}: caído, el área no lo alcanza · ver`
+          : d.hab && d.hab.esquiva ? `${d.resultado === 'fallo' ? '🏃' : '🌩'} ${d.defensor.nombre}: ${d.resultado === 'fallo' ? 'salió del área' : 'sigue adentro'} · ver`
+          : d.hab && d.hab.sinOposicion && d.resultado === 'pego' ? `✨ ${d.atacante.nombre} le dio ${d.hab.nombre} a ${d.defensor.nombre} · ver`   // un buff o una cura (2026-10-25: decía «Pegó»)
           : `${critico(d) ? '💥 ¡CRÍTICO ×' + d.crit.mult + '!' : (RES[d.resultado] || 'Resuelto')}: ${d.atacante.nombre} → ${d.defensor.nombre} · ver`)
         : d.fase === 'critico' ? `💥 Crítico: ${d.atacante.nombre} → ${d.defensor.nombre} · tirar d20`
-        : d.fase === 'dodge' ? `🏃 Dodge roll: ${d.defensor.nombre} vs. ${d.hab ? d.hab.nombre : 'área'}`
+        : d.fase === 'dodge' ? (d.hab && d.hab.esquiva ? `🏃 ¿${d.defensor.nombre} esquiva? · ${d.hab.nombre}` : `🏃 Dodge roll: ${d.defensor.nombre} vs. ${d.hab ? d.hab.nombre : 'área'}`)
         : d.estado === 'empate' ? `⚖ Empate: ${d.atacante.nombre} → ${d.defensor.nombre} · elegir par o impar`
         : ult ? `${d.hab ? '✨' : '⚔'} ${d.atacante.nombre} → ${d.defensor.nombre} · ${ult.txt}`
         : d.hab ? `✨ Ver ejecución: ${d.atacante.nombre} → ${d.defensor.nombre}` : `⚔ Ver duelo: ${d.atacante.nombre} → ${d.defensor.nombre}`;
@@ -3560,7 +5285,8 @@ const Duelo = (() => {
       // Mientras un paso espera a los dados, el botón no lo adelanta (ni el «💥 Crítico» que viene después).
       if(btxt.textContent && [...pasosEnEspera].some(k => k.startsWith(id + ':'))) return;
       el.className = 'duelo-chip' + (d.estado === 'resuelto' ? ' res' : '');
-      btxt.textContent = txt;
+      el._txtBase = (ocultoPorOjo(d) ? '👁 ' : '') + (d.estado === 'resuelto' ? txt.replace(/ · ver$/, ' · duelo resuelto: clic para ver el detalle') : txt);   // 👁 lo ve solo porque el GM revela lo oculto
+      btxt.textContent = el._txtBase + ocultoCuentaChipDe(d, ahora);   // ⏱ (P421) la cuenta del duelo aparte, en corto (ocultoCuentaTick la pone al día)
       btxt.title = d.hab ? 'Ver la ejecución' : 'Ver el duelo';
       bx.title = enCurso(d) ? (d.hab ? 'Cancelar la ejecución' : 'Cancelar el duelo') : (d.hab ? 'Cerrar' : 'Terminar duelo');
     });
@@ -3693,7 +5419,7 @@ const Duelo = (() => {
       const nomFlecha = flechaVolvio ? (d.ataque.flecha.nombre || 'la flecha') : '';
       const txt = soloFlecha
         ? `↩ ${d.atacante.nombre}: el duelo se canceló antes de tirar — ${nomFlecha} vuelve${no2Flecha ? ` y se le devolvieron ${no2Flecha} No2` : ''}`
-        : conPagoHab ? `↩ ${d.atacante.nombre}: ${d.ataque.pagoHab.nombre || 'la habilidad'} no cuenta como usada${queHab ? ` — se le devolvió ${queHab}` : ''}${no2Flecha ? ` y ${no2Flecha} No2 de la flecha` : ''}${flechaVolvio ? ` · ${nomFlecha} vuelve` : ''}`
+        : conPagoHab ? `↩ ${d.atacante.nombre}: ${d.ataque.pagoHab.nombre || 'la habilidad'} no cuenta como usada${queHab ? ` — se le devolvió ${queHab.replace(/, ([^,]*)$/, ' y $1')}` : ''}${no2Flecha ? ` y ${no2Flecha} No2 de la flecha` : ''}${flechaVolvio ? ` · ${nomFlecha} vuelve` : ''}`
         : `↩ ${d.atacante.nombre}: el duelo cancelado no cuenta como ataque${deNo2}${flechaVolvio ? ` · ${nomFlecha} vuelve` : ''}`;
       if(typeof toast === 'function') toast(txt);
       if(typeof mesaLinea === 'function') mesaLinea(txt, 'recordatorio');
@@ -3714,7 +5440,9 @@ const Duelo = (() => {
     escuchando = col().where('estado', 'in', ['esperando', 'empate', 'resuelto']).onSnapshot({includeMetadataChanges: true}, snap => {
       if(snap.metadata.fromCache && !servidorVisto) return;
       servidorVisto = true;
-      listaDuelos = snap.docs.map(doc => ({id: doc.id, ...doc.data()}));
+      todosDuelos = snap.docs.map(doc => ({id: doc.id, ...doc.data()}));
+      todosDuelos.forEach(d => { if(esOculto(d)) ocultosInfo.set(d.id, {tipo: d.defensor && d.defensor.tipo === 'creep' ? 'creep' : 'pj', ficha: String((d.defensor && (d.defensor.ref || d.defensor.fichaId)) || ''), delatado: delatadoEn(d)}); });
+      listaDuelos = todosDuelos.filter(veoOculto);   // 🙈 lo que esta pantalla no tiene que ver, ni se abre ni se cuenta (P263)
       const ahora = Date.now();
       // Un duelo nuevo se abre solo para todos los conectados; si ya hay otro abierto y sin resolver, queda el botón.
       listaDuelos.forEach(d => {
@@ -3722,15 +5450,37 @@ const Duelo = (() => {
         const t = d.creado && d.creado.toMillis ? d.creado.toMillis() : ahora;
         if(ahora - t > AUTOABRIR_MS) return;
         autoAbiertos.add(d.id);
+        // 😈 Una maldición nueva adentro de otro duelo (A3): se abre (o se queda) el duelo en pausa, que es donde se tira.
+        const pa = esDueloYeta(d) ? yetaPadreDe(d) : null;
+        if(pa){ if(!actual || actual.id !== pa.id || actual.min) abrir(pa.id); return; }
         if(!actual || (actual.dato && (actual.dato.estado === 'resuelto' || actual.dato.estado === 'cancelado'))) abrir(d.id);
+        // 🏃 (2026-11-14) Con el cuadro de otro duelo minimizado (el «¿Esquiva?» mientras se arrastra el token del dodge roll), un duelo nuevo donde esta
+        // pantalla tiene que hacer algo (el ataque de oportunidad que le cae a quien esquiva) se abre igual: si no, quedaba en un botón abajo y nadie lo veía.
+        else if(actual.min && (esMio(d.defensor) || esMio(d.atacante))) abrir(d.id);
+        // 🥷 (2026-11-29, P394) El duelo aparte de MI escondido (el Barrido que le pega mientras se ve el golpe a otro): se abre igual, es su tirada.
+        else if(esOculto(d) && esMio(d.defensor) && !(actual.dato && esMio(actual.dato.defensor))) abrir(d.id);
       });
       revisarPasos();
       dibujarChips();
-      listaDuelos.forEach(publicarResumenSiCorresponde);   // el resumen final en la Mesa
+      // 😈 El paso de la maldición se dibuja en el cuadro del duelo en pausa: con cada cambio de la maldición, se vuelve a dibujar (A3). Y si ganó,
+      // quien la echó pide su efecto solo (no hay otro cuadro donde tocar «Aplicar»).
+      todosDuelos.forEach(x => { if(esDueloYeta(x) && yetaPadreDe(x)) yetaAplicarHijo(x); });
+      if(actual && actual.dato && enYeta(actual.dato) && yetaTipo(actual.dato) === 'enyetar' && !actual.reteniendo && !actual.min){
+        const h = yetaHijoDe(actual.dato), firma = h ? [h.id, h.estado, h.fase, !!h.pdg, !!h.eva, h.empate ? 1 : 0].join('|') : '';
+        if(firma !== actual.yetaFirma){ actual.yetaFirma = firma; dibujar(); }
+      }
+      // 😈 Un duelo en pausa por Enyetar (P363 A) todavía no «se resolvió»: el resumen, la cascada del área, termina el turno y los demás avisos esperan
+      // a que siga (lo que le pase a la tirada elegida puede darlo vuelta).
+      const listaH = listaDuelos.filter(x => !enYeta(x)), todosH = todosDuelos.filter(x => !enYeta(x));
+      yetaRevisarTodos();
+      todosH.forEach(publicarResumenSiCorresponde);   // el resumen final en la Mesa (también el de un duelo oculto, marcado)
+      atqOcultoRevisar();   // 🥷 el Barrido a un escondido: lo de quien ataca, desde su pantalla (P394)
+      marcarEsperaOcultos();   // ⏱ (P321)
+      ocultoResueltoRevisar(todosH);
       // Hechizo de área (Paso 4/7 del casteo): un sub-duelo con `grupo` que se resolvió — el mapa (GM) avanza la cascada
       // al siguiente objetivo o cierra el grupo si era el último.
       if(cfgEscuchar.grupoResuelto && soyGM()){
-        listaDuelos.forEach(d => {
+        todosH.forEach(d => {
           if(!d.grupo || d.estado !== 'resuelto' || grupoAvisado.has(d.id)) return;
           grupoAvisado.add(d.id);
           try{ cfgEscuchar.grupoResuelto(d); }catch(err){ console.error('Duelo: grupoResuelto', err); }
@@ -3750,7 +5500,7 @@ const Duelo = (() => {
         });
       }
       if(cfgEscuchar.desarmado && soyGM()){   // 🤺 Desarmar (2026-10-21): el arma o el escudo al piso (el mapa del GM)
-        listaDuelos.forEach(d => {
+        listaH.forEach(d => {
           if(d.estado !== 'resuelto' || d.resultado !== 'desarmado' || desarmadoAvisado.has(d.id)) return;
           desarmadoAvisado.add(d.id);
           if(!desarmadoPrimera) try{ cfgEscuchar.desarmado(d); }catch(err){ console.error('Duelo: desarmado', err); }
@@ -3758,7 +5508,7 @@ const Duelo = (() => {
       }
       desarmadoPrimera = false;
       if(cfgEscuchar.bloqueado && soyGM()){
-        listaDuelos.forEach(d => {
+        listaH.forEach(d => {
           if(d.estado !== 'resuelto' || d.resultado !== 'bloqueado' || bloqueadoAvisado.has(d.id)) return;
           bloqueadoAvisado.add(d.id);
           if(!bloqueadoPrimera) try{ cfgEscuchar.bloqueado(d); }catch(err){ console.error('Duelo: bloqueado', err); }
@@ -3766,7 +5516,7 @@ const Duelo = (() => {
       }
       bloqueadoPrimera = false;
       if(cfgEscuchar.terminaTurno && soyGM()){
-        listaDuelos.forEach(d => {
+        listaH.forEach(d => {
           if(d.estado !== 'resuelto' || !d.ataque || !d.ataque.terminaTurno || terminaAvisado.has(d.id)) return;
           terminaAvisado.add(d.id);
           if(!terminaPrimera) try{ cfgEscuchar.terminaTurno(d); }catch(err){ console.error('Duelo: terminaTurno', err); }
@@ -3774,15 +5524,26 @@ const Duelo = (() => {
       }
       terminaPrimera = false;
       if(cfgEscuchar.dodgeLibre){
-        listaDuelos.forEach(d => {
+        listaH.forEach(d => {
           if(d.estado !== 'resuelto' || !d.contacto || !d.contacto.dodgeLibre || dodgeLibreAvisado.has(d.id)) return;
           dodgeLibreAvisado.add(d.id);
           if(!dodgeLibrePrimera && (esMio(d.defensor) || (soyGM() && d.defensor && d.defensor.tipo === 'creep'))) try{ cfgEscuchar.dodgeLibre(d); }catch(err){ console.error('Duelo: dodgeLibre', err); }
         });
       }
       dodgeLibrePrimera = false;
+      // 👣🦎 Ganó la Evasión (2026-11-07: el Paso atrás y la pasiva Escurridizo): en la pantalla de quien esquivó, el mapa decide si ofrece el paso (js/107).
+      if(cfgEscuchar.evasionGanada){
+        listaH.forEach(d => {
+          if(d.estado !== 'resuelto' || d.resultado !== 'fallo' || !d.contacto || d.contacto.gana !== 'defensor' || !d.eva || evasionAvisada.has(d.id)) return;
+          if(d.defensa && d.defensa.modo && !/^(eva|evasion)$/.test(d.defensa.modo)) return;   // (parar con Parry o con escudo no es esquivar)
+          evasionAvisada.add(d.id);
+          if(!evasionPrimera) try{ cfgEscuchar.evasionGanada(d); }   // (quién lo recibe lo decide el mapa: quien maneja ese token, también con el 🎮 control)
+          catch(err){ console.error('Duelo: evasionGanada', err); }
+        });
+      }
+      evasionPrimera = false;
       if(cfgEscuchar.flechaErrada){
-        listaDuelos.forEach(d => {
+        listaH.forEach(d => {
           if(d.estado !== 'resuelto' || !d.ataque || !d.ataque.flecha || !['fallo', 'bloqueado'].includes(d.resultado) || flechaAvisada.has(d.id)) return;
           flechaAvisada.add(d.id);
           if(!flechaPrimera && esMio(d.atacante)) try{ cfgEscuchar.flechaErrada(d); }catch(err){ console.error('Duelo: flechaErrada', err); }
@@ -3790,15 +5551,16 @@ const Duelo = (() => {
       }
       flechaPrimera = false;
       if(cfgEscuchar.pdgEspGanado){   // 🔮 ganó una tirada de PdG.Esp (el Orbe del custodio, 2026-10-18), en la pantalla de quien la tiró
-        listaDuelos.forEach(d => {
+        // 🙈 (P320, 2026-11-24) también contra un escondido (todosDuelos): lo de quien la lanzó pasa igual; su texto no nombra al otro.
+        todosH.forEach(d => {
           if(!d.contacto || d.contacto.gana !== 'atacante' || !d.hab || !d.hab.tira || d.hab.tira.stat !== 'pdgmg' || pdgEspAvisado.has(d.id)) return;
           pdgEspAvisado.add(d.id);
-          if(!pdgEspPrimera && (esMio(d.atacante) || (soyGM() && d.atacante && d.atacante.tipo === 'creep'))) try{ cfgEscuchar.pdgEspGanado(d); }catch(err){ console.error('Duelo: pdgEspGanado', err); }
+          if(!pdgEspPrimera && (esMio(d.atacante) || (soyGM() && d.atacante && d.atacante.tipo === 'creep' && !d.atacante.control))) try{ cfgEscuchar.pdgEspGanado(d); }catch(err){ console.error('Duelo: pdgEspGanado', err); }
         });
         pdgEspPrimera = false;
       }
-      if(cfgEscuchar.habResistida && soyGM()){   // 🔮 el defensor le ganó la Res.Esp a una habilidad (el Contrahechizo, 2026-10-18): la pantalla del GM
-        listaDuelos.forEach(d => {
+      if(cfgEscuchar.habResistida && soyGM()){   // 🙈 también los duelos ocultos (P320; js/130 marca lo que nombra al escondido) · 🔮 el defensor le ganó la Res.Esp a una habilidad (el Contrahechizo, 2026-10-18): la pantalla del GM
+        todosH.forEach(d => {
           if(!d.contacto || d.contacto.gana !== 'defensor' || !d.hab || resistidaAvisada.has(d.id)) return;
           resistidaAvisada.add(d.id);
           if(!resistidaPrimera) try{ cfgEscuchar.habResistida(d); }catch(err){ console.error('Duelo: habResistida', err); }
@@ -3806,15 +5568,31 @@ const Duelo = (() => {
         resistidaPrimera = false;
       }
       if(cfgEscuchar.disparoResuelto){   // 🏹 un ataque que terminó, en la pantalla de quien atacó (Lectura del viento, Racha, Encadenar; 2026-10-11)
-        listaDuelos.forEach(d => {
+        listaH.forEach(d => {
           if(d.estado !== 'resuelto' || !d.ataque || d.hab || disparoAvisado.has(d.id)) return;
           disparoAvisado.add(d.id);
-          if(!disparoPrimera && (esMio(d.atacante) || (soyGM() && d.atacante && d.atacante.tipo === 'creep'))) try{ cfgEscuchar.disparoResuelto(d); }catch(err){ console.error('Duelo: disparoResuelto', err); }
+          if(!disparoPrimera && (esMio(d.atacante) || (soyGM() && d.atacante && d.atacante.tipo === 'creep' && !d.atacante.control))) try{ cfgEscuchar.disparoResuelto(d); }catch(err){ console.error('Duelo: disparoResuelto', err); }
         });
         disparoPrimera = false;
       }
+      if(cfgEscuchar.contactoGanado && soyGM()){   // 🔄 un ataque que acaba de pegar (ganó el contacto), antes del daño: la pantalla del GM (Cambiar de lugar, 2026-11-07)
+        listaH.forEach(d => {
+          if(!d.contacto || d.contacto.gana !== 'atacante' || !d.ataque || d.hab || d.estado === 'cancelado' || contactoAvisado.has(d.id)) return;
+          contactoAvisado.add(d.id);
+          if(!contactoPrimera) try{ cfgEscuchar.contactoGanado(d); }catch(err){ console.error('Duelo: contactoGanado', err); }
+        });
+        contactoPrimera = false;
+      }
+      if(cfgEscuchar.intercambioListo && soyGM()){   // 🔀 una habilidad que cambia de lugar (Intercambio arcano, 2026-11-18): entró (a un aliado, sin tirada; a un rival, ganó la contienda) → la pantalla del GM los cambia
+        listaH.forEach(d => {
+          if(!d.hab || !d.hab.intercambia || d.resultado !== 'pego' || d.estado === 'cancelado' || intercambioAvisado.has(d.id)) return;
+          intercambioAvisado.add(d.id);
+          if(!intercambioPrimera) try{ cfgEscuchar.intercambioListo(d); }catch(err){ console.error('Duelo: intercambioListo', err); }
+        });
+        intercambioPrimera = false;
+      }
       if(cfgEscuchar.remachadoraErro && soyGM()){   // 🎯 la Remachadora (2026-10-11): errar o que la bloqueen vuelve la cuenta a 0
-        listaDuelos.forEach(d => {
+        listaH.forEach(d => {
           if(d.estado !== 'resuelto' || !d.ataque || !d.ataque.remachadora || !['fallo', 'bloqueado'].includes(d.resultado) || remachaAvisada.has(d.id)) return;
           remachaAvisada.add(d.id);
           try{ cfgEscuchar.remachadoraErro(d); }catch(err){ console.error('Duelo: remachadoraErro', err); }
@@ -3839,12 +5617,13 @@ const Duelo = (() => {
       }
       // El GM (en el mapa) aplica el daño al HP apenas el atacante lo tira.
       if(cfgEscuchar.aplicar && soyGM()){
-        listaDuelos.forEach(d => {
-          if(d.fase !== 'dano' || !d.dano || d.dano.aplicado || tomado(d.dano) || aplicando.has(d.id)) return;
+        todosH.forEach(d => {
+          const kAp = d.id + (generacion(d) ? '#' + generacion(d) : '');   // ↩ (parte B) un duelo deshecho se vuelve a aplicar
+          if(d.fase !== 'dano' || !d.dano || d.dano.aplicado || tomado(d.dano) || danoPend(d.dano) || aplicando.has(kAp)) return;
           if(pideAceptar(d) && !d.dano.aceptado) return;   // 💔 el personaje que lo recibe todavía no tocó «Aplicar el daño»
           // 👀 (2026-11-05, segunda tanda de pruebas) una pantalla del GM en OTRO mapa tampoco reclama el daño: lo dejaba «el token ya no está en el mapa».
           if(cfgEscuchar.veLados && !cfgEscuchar.veLados(d)) return;
-          aplicando.add(d.id);
+          aplicando.add(kAp);
           reclamarAplicacion(d.id).then(async mio => {
             if(!mio) return;
             let info;
@@ -3861,10 +5640,10 @@ const Duelo = (() => {
       // quedaba en «Aplicando…» para siempre si nadie más estaba mirando. Escribir la propia ficha nunca
       // necesita permiso de nadie más, así que no hace falta esperar al GM para eso puntual.
       if(cfgEscuchar.aplicarEfecto){
-        listaDuelos.forEach(d => {
+        todosH.forEach(d => {
           if(d.fase !== 'efectos' || !(soyGM() || esMio(d.defensor))) return;
           (d.efectos || []).forEach((ef, i) => {
-            const clave = d.id + ':' + i;
+            const clave = d.id + ':' + i + (generacion(d) ? '#' + generacion(d) : '');
             // 'pedido-gm' (🪝 el gancho de Arrastrar, 2026-11-04): pedido desde el principio, sin botón, y solo lo toma la pantalla del GM (una con este
             // código: una pestaña vieja, que solo conoce 'pedido', no lo reclama y lo deja «a mano»).
             // 'pedido-mapa' (2026-11-05): lo mismo, pero con un nombre que las pestañas viejas no conocen — una ficha del GM abierta desde antes tomaba
@@ -3892,7 +5671,260 @@ const Duelo = (() => {
         });
       }
     }, err => console.error('Duelo: error escuchando los duelos', err));
+    if(soyGM()) setInterval(revisarOcultos, 5000);
+    setInterval(ocultoCuentaTick, 1000);   // ⏱ (P421 ✅) la cuenta del cartel del duelo aparte, en la pantalla de quien maneja al escondido
+    if(cfgEscuchar.veOculto) setInterval(marcarEsperaOcultos, 3000);   // ⏱ (P321) la marca «estoy con otro duelo», desde el mapa de quien maneja al escondido
+    if(soyGM()) setInterval(() => { try{ yetaRevisarTodos(); }catch(err){ console.error('Enyetar: revisar las pausas', err); } }, 3000);   // 😈 las pausas que quedaron sin maldición   // 🙈 lo que quedó esperando en un duelo oculto, pasado OCULTO_MS
     limpiarViejos();
+  }
+
+  /* 🙈 Un duelo oculto no frena a nadie (2026-11-22, dueño: «si el que está escondido tarda en hacer su tirada, el juego se frenaría… habría que
+     encontrar alguna forma creativa de resolver eso»): el bando atacante nunca lo espera (corre aparte, ver vtt-hexgrid/js/13), y si quien maneja al
+     escondido no hace lo que le toca en OCULTO_MS (no está, o no contesta), la pantalla del GM lo hace por él con la regla de siempre: tira su
+     resistencia con el valor de su stat (`cfg.valorOculto(d, stat)`, el mismo de una tirada a mano), no se mueve en el dodge roll, acepta el daño,
+     tira y aplica los efectos. Antes de eso, el GM con 👁 Revelar lo oculto lo ve y lo puede resolver a mano. */
+  const OCULTO_MS = 40 * 1000;
+  const OCULTO_SIGUE_MS = 4000;
+  const ocultoVisto = new Map();   // id → {firma, desde, hecho, tomado}
+  /* El reloj de un duelo oculto (2026-11-24, cola de pruebas: con clics, cada paso esperaba otros 40 s —tirar, aceptar el daño, los efectos—
+     y el empujón llegaba a los 2 minutos y medio). Cada paso nuevo arranca sus 40 s; pero si la pantalla del GM ya lo tomó una vez (nadie
+     contestaba), los pasos que siguen van enseguida (OCULTO_SIGUE_MS, lo justo para que rueden los dados): «pasado eso, lo hace por él» (P287). */
+  function ocultoReloj(v, firma, ahora){
+    if(v && v.firma === firma) return v;
+    const tomado = !!(v && (v.hecho || v.tomado));
+    return {firma, desde: tomado ? ahora - OCULTO_MS + OCULTO_SIGUE_MS : ahora, hecho: false, tomado,
+      primero: v ? v.primero : undefined, latidoVal: v ? v.latidoVal : undefined, latidoVisto: v ? v.latidoVisto : undefined};
+  }
+  /* ⏱ Los 40 s esperan mientras quien maneja al escondido resuelve otro duelo (2026-11-29, P321 ✅, dueño: «la recomendación»: cuentan recién cuando
+     se le abre el del escondido; pasados 2–3 minutos, se resuelve solo igual). Quien maneja al escondido lo sabe en SU pantalla (el mapa): si tiene a
+     la vista otro duelo suyo sin terminar, o tiene otro duelo propio (a la vista de todos) sin terminar, y el del escondido no está a la vista, marca
+     en el duelo `grupo.espera = {uid, ocupado: true, latido}` y lo repite cada ESPERA_LATIDO_MS; al quedar libre (o al abrir el del escondido) marca
+     `ocupado: false`. La pantalla del GM, con su propio reloj (no compara horas de dos compus): mientras el latido sigue llegando (lo vio cambiar hace
+     menos de ESPERA_VIGENTE_MS) y dice ocupado, los 40 s no corren; al soltarse, arrancan de cero. Sin ninguna pantalla que marque (el jugador no
+     tiene el mapa abierto), los 40 s de siempre. Tope: a los OCULTO_TOPE_MS (3 min) de creado el duelo, se resuelve solo igual. */
+  const OCULTO_TOPE_MS = 3 * 60 * 1000;
+  const ESPERA_LATIDO_MS = 10000, ESPERA_VIGENTE_MS = 30000;
+  // Pura: ¿esta pantalla está ocupada con otro duelo propio? (d = el duelo del escondido; vista = el id del duelo a la vista acá, o null; mio(lado))
+  function ocultoOcupado(d, duelos, vista, mio){
+    if(!d || vista === d.id) return false;
+    const pend = x => !!x && x.id !== d.id && (x.estado === 'esperando' || x.estado === 'empate');
+    const propio = x => !!(mio(x.defensor) || mio(x.atacante));
+    const lista = Array.isArray(duelos) ? duelos : [];
+    if(vista){ const x = lista.find(y => y && y.id === vista); if(pend(x) && propio(x)) return true; }
+    return lista.some(x => pend(x) && !esOculto(x) && propio(x));
+  }
+  // Pura: la cuenta del GM. o = {desde, primero, ahora, ocupado, latidoHace, tomado} → {vence, desde, por: 'tope'|'ocupado'|'plazo'}.
+  function ocultoPlazo(o){
+    const ahora = _num(o.ahora), desde = _num(o.desde), primero = o.primero == null ? ahora : _num(o.primero);
+    if(ahora - primero >= OCULTO_TOPE_MS) return {vence: ahora - desde >= OCULTO_SIGUE_MS, desde, por: 'tope'};
+    if(!o.tomado && o.ocupado && _num(o.latidoHace) < ESPERA_VIGENTE_MS) return {vence: false, desde: ahora, por: 'ocupado'};
+    return {vence: ahora - desde >= OCULTO_MS, desde, por: 'plazo'};
+  }
+  /* ⏱ La cuenta a la vista (2026-11-30, P421 ✅, dueño: «sí, hacer lo que sugerís»): el cartel del duelo aparte, en la pantalla de quien maneja al
+     escondido, dice «⏱ Si no tirás, en N s se tira solo por vos» (o «⏸ Esperando: terminá el otro duelo»). Es la MISMA cuenta del GM (ocultoPlazo, con
+     ocultoReloj y firmaOculto): esta pantalla la lleva con su propio reloj (los dos arrancan con el mismo cambio del duelo; puede haber unos segundos
+     de diferencia, lo que tarda en llegar el cambio y la vuelta de 5 s del GM). Lo «ocupado» lo sabe acá mismo (ocultoOcupado, solo con el mapa:
+     `cfg.veOculto`, como la marca); en la pantalla del GM (un creep escondido) usa su propio reloj, el que decide.
+     Pura: ocultoQueda(o) (o = lo mismo que ocultoPlazo) → {ms (lo que falta; null si espera), por, topeMs (lo que falta para el tope de 3 min), desde}. */
+  function ocultoQueda(o){
+    const p = ocultoPlazo(o);
+    const ahora = _num(o.ahora), primero = o.primero == null ? ahora : _num(o.primero), el = ahora - _num(p.desde);
+    const topeMs = Math.max(0, OCULTO_TOPE_MS - (ahora - primero));
+    if(p.por === 'ocupado') return {ms: null, por: p.por, topeMs, desde: p.desde};
+    if(p.por === 'tope') return {ms: Math.max(0, OCULTO_SIGUE_MS - el), por: p.por, topeMs, desde: p.desde};
+    return {ms: Math.max(0, Math.min(OCULTO_MS - el, Math.max(topeMs, OCULTO_SIGUE_MS - el))), por: p.por, topeMs, desde: p.desde};
+  }
+  const cuentaVisto = new Map();   // id → el reloj de esta pantalla (la misma forma que ocultoVisto)
+  function ocultoCuentaDe(d, ahora){
+    if(!esOculto(d) || !enCurso(d) || enYeta(d) || !esMio(d.defensor) || ocultoPorOjo(d)) return null;
+    const esp = d.grupo.espera && typeof d.grupo.espera === 'object' ? d.grupo.espera : null;
+    const g = soyGM() ? ocultoVisto.get(d.id) : null;
+    if(g && g.firma === firmaOculto(d)){   // la pantalla del GM: su reloj, el que decide
+      if(g.hecho) return {ms: 0, por: 'plazo', topeMs: 0, desde: g.desde};
+      return ocultoQueda({desde: g.desde, primero: g.primero, ahora, ocupado: !!(esp && esp.ocupado), latidoHace: g.latidoVisto == null ? Infinity : ahora - g.latidoVisto, tomado: g.tomado});
+    }
+    const v = ocultoReloj(cuentaVisto.get(d.id), firmaOculto(d), ahora);
+    cuentaVisto.set(d.id, v);
+    if(v.primero == null) v.primero = d.creado && d.creado.toMillis ? Math.min(ahora, d.creado.toMillis()) : ahora;
+    const vista = actual && (!actual.min || actual.apartado) ? actual.id : null;
+    const ocupado = !!cfgEscuchar.veOculto && ocultoOcupado(d, todosDuelos, vista, esMio);
+    const q = ocultoQueda({desde: v.desde, primero: v.primero, ahora, ocupado, latidoHace: 0, tomado: v.tomado});
+    v.desde = q.desde;
+    return q;
+  }
+  const ocultoCuentaTxtDe = (d, ahora) => { const q = ocultoCuentaDe(d, ahora); return q && typeof NoVisto !== 'undefined' && NoVisto.cuentaOcultoTxt ? NoVisto.cuentaOcultoTxt({...q, aTirar: ocultoATirar(d)}) : ''; };
+  const ocultoCuentaChipDe = (d, ahora) => { const q = ocultoCuentaDe(d, ahora); return q && typeof NoVisto !== 'undefined' && NoVisto.cuentaOcultoChip ? NoVisto.cuentaOcultoChip(q) : ''; };
+  function ocultoCuentaTick(){
+    const ahora = Date.now();
+    [...cuentaVisto.keys()].forEach(id => { if(!todosDuelos.some(d => d.id === id && enCurso(d))) cuentaVisto.delete(id); });
+    todosDuelos.forEach(d => { if(esOculto(d) && enCurso(d) && esMio(d.defensor)) ocultoCuentaDe(d, ahora); });   // el reloj corre aunque no se vea
+    document.querySelectorAll('[data-solo-cuenta]').forEach(el => {
+      const d = todosDuelos.find(x => x.id === el.dataset.soloCuenta) || (actual && actual.id === el.dataset.soloCuenta ? actual.dato : null);
+      const t = d ? ocultoCuentaTxtDe(d, ahora) : '';
+      if(el.textContent !== t) el.textContent = t;
+      el.hidden = !t;
+    });
+    chips.forEach(ch => {
+      const d = ch._duelo, b = ch.querySelector('.duelo-chip-txt');
+      if(!d || !b || ch._txtBase == null || !esOculto(d) || !esMio(d.defensor)) return;
+      const t = ch._txtBase + ocultoCuentaChipDe(d, ahora);
+      if(b.textContent !== t) b.textContent = t;
+    });
+  }
+  // La marca, desde la pantalla de quien maneja al escondido (solo el mapa: `cfg.veOculto`). Escribe solo al cambiar, y el latido mientras está ocupada.
+  const esperaEscrita = new Map();   // id → {ocupado, t}
+  function marcarEsperaOcultos(){
+    if(!cfgEscuchar.veOculto || !disponible()) return;
+    const ahora = Date.now(), vista = actual && (!actual.min || actual.apartado) ? actual.id : null;
+    for(const d of todosDuelos){
+      if(!esOculto(d) || !enCurso(d) || !esMio(d.defensor)) continue;
+      const ocupado = ocultoOcupado(d, todosDuelos, vista, esMio);
+      const prev = esperaEscrita.get(d.id);
+      if(!prev && !ocupado) continue;   // nunca estuvo ocupada: el GM cuenta como siempre
+      if(prev && prev.ocupado === ocupado && (!ocupado || ahora - prev.t < ESPERA_LATIDO_MS)) continue;
+      esperaEscrita.set(d.id, {ocupado, t: ahora});
+      col().doc(d.id).update({'grupo.espera': {uid: String(yo() || '').slice(0, 128), ocupado, latido: ahora}})
+        .catch(err => { esperaEscrita.delete(d.id); console.error('Duelo: no se pudo marcar la espera del duelo oculto', err); });
+    }
+  }
+  function firmaOculto(d){
+    return [d.estado, d.fase, d.pdg ? 1 : 0, d.eva ? 1 : 0, d.empate && d.empate.moneda ? 1 : 0, d.dano ? (d.dano.aceptado ? 2 : 1) : 0,
+      (d.efectos || []).map(e => `${e.res ? 1 : 0}${e.aplicado ? 1 : 0}${e.aplicar || ''}`).join('.')].join('|');
+  }
+  async function revisarOcultos(){
+    const ahora = Date.now();
+    for(const d of todosDuelos){
+      if(!venceSolo(d) || d.estado === 'resuelto' || d.estado === 'cancelado' || enYeta(d)){ ocultoVisto.delete(d.id); continue; }   // (😈 en pausa por Enyetar: espera)
+      const f = firmaOculto(d);
+      const v = ocultoReloj(ocultoVisto.get(d.id), f, ahora);
+      ocultoVisto.set(d.id, v);
+      if(v.hecho) continue;
+      if(v.primero == null) v.primero = d.creado && d.creado.toMillis ? Math.min(ahora, d.creado.toMillis()) : ahora;
+      // ⏱ (P321) ¿quien maneja al escondido está resolviendo otro duelo? El latido se mide con el reloj de esta pantalla.
+      const esp = esOculto(d) && d.grupo.espera && typeof d.grupo.espera === 'object' ? d.grupo.espera : null;
+      if(esp && esp.latido !== v.latidoVal){ v.latidoVal = esp.latido; v.latidoVisto = ahora; }
+      const p = ocultoPlazo({desde: v.desde, primero: v.primero, ahora, ocupado: !!(esp && esp.ocupado), latidoHace: v.latidoVisto == null ? Infinity : ahora - v.latidoVisto, tomado: v.tomado});
+      v.desde = p.desde;
+      if(!p.vence) continue;
+      if(cfgEscuchar.veLados && !cfgEscuchar.veLados(d)) continue;   // lo lleva la pantalla del GM que está en ese mapa
+      v.hecho = true;
+      try{ await resolverOcultoSolo(d); }catch(err){ console.error('Duelo: no se pudo resolver solo el duelo oculto', err); }
+    }
+  }
+  /* 🥷 El golpe del Barrido / Remolino a un escondido (2026-11-29, P391 y P394, dueño: «está bien que le peguen, e inclusive si le pegan se revela.
+     Si esquiva no se revela»; el duelo aparte, «sí»). Es un ataque con el arma de verdad (Evasión o Parry, Bloqueo, crítico, los efectos del arma),
+     pero en un duelo aparte (`grupo.oculto` + `grupo.atq`): quien ataca no lo ve, así que lo suyo (el PdG, la Fuerza del golpe, los d20 del crítico,
+     el daño y el daño de elemento) lo tira SU pantalla sola, sin mostrarlo, con los mismos ganchos de siempre (`vista`: la misma cuenta que el botón).
+     El escondido tira lo suyo en su cuadro. Si la pantalla de quien ataca no está, lo suyo lo hace quien maneja al escondido a mano (✋) o la del GM a
+     los 40 s (resolverOcultoSolo). Las tiradas de quien ataca no van a la Mesa salvo el daño (marcado: lo ve el bando del escondido). */
+  const atqOcultoHecho = new Set();
+  function atqOcultoCampo(d){
+    if(!esOculto(d) || !d.grupo.atq || d.hab || d.creadoPor !== yo() || d.estado !== 'esperando' || enYeta(d)) return '';
+    if(d.fase === 'contacto' && !d.pdg) return 'pdg';
+    if(d.fase === 'bloqueo' && !d.fuerza && !contraPrePendiente(d)) return 'fuerza';
+    if(d.fase === 'critico' && d.crit && !d.crit.d20) return 'critico';
+    if(d.fase === 'dano' && !d.dano) return 'dano';
+    if(d.fase === 'dano' && magPend(d.dano)) return 'magico';
+    if(d.fase === 'dano' && salvPend(d.dano)) return 'salvaje';
+    return '';
+  }
+  // Una fórmula de la vista («1d8+2 ÷2», «2d6 + 3», o un número suelto) → la tirada, con las mitades.
+  function tiroDeFormulaVista(f){
+    const txt = String(f || '');
+    const mitades = (txt.match(/÷2/g) || []).length;
+    let base = txt.replace(/\s*÷2/g, '').trim();
+    let r = /d/i.test(base) && typeof tirarDados === 'function' ? tirarDados(base) : null;
+    if(!r){ const v = Math.round(_num(base)); r = v > 0 ? tiroDeValor(v) : null; }
+    if(!r) return null;
+    let total = _num(r.total);
+    for(let i = 0; i < mitades; i++) total = Math.max(1, Math.floor(total / 2));
+    return {...r, total, formula: `${r.formula || base}${' ÷2'.repeat(mitades)}`.slice(0, 60)};
+  }
+  async function atqOcultoHooks(lado){
+    let h = cfgEscuchar.hooksLocal ? cfgEscuchar.hooksLocal(lado) : null;
+    if(h && typeof h.then === 'function'){ try{ h = await h; }catch(err){ h = null; } }
+    return h || hooks();
+  }
+  async function atqOcultoTirar(d, campo){
+    if(campo === 'critico'){ await tirarCritico(d.id); return; }
+    if(campo === 'magico'){ const r = typeof tirarDados === 'function' ? tirarDados(d.dano.magico.formula) : null; if(r) await guardarMagico(d.id, r); return; }
+    if(campo === 'salvaje'){ await tirarSalvaje(d); return; }
+    const h = await atqOcultoHooks(d.atacante);
+    const v = h && typeof h.vista === 'function' ? h.vista(d, campo) : null;
+    const r = v && v.formula ? tiroDeFormulaVista(v.formula) : null;
+    if(!r){ console.error('Barrido contra un escondido: no se pudo armar la tirada de', campo, v); return; }
+    if(campo === 'pdg'){ await guardarTiro(d.id, 'pdg', r, null, h.statsCritico ? (h.statsCritico(d) || null) : null); return; }
+    if(campo === 'fuerza'){ await guardarTiro(d.id, 'fuerza', r, null, null); return; }
+    if(typeof mesaPublicar === 'function'){ try{ mesaPublicar(`${d.atacante.nombre} · Daño`, conOculta(d.id, {...r, ...(d.atacante.tipo === 'creep' ? {desde: 'gm'} : {})})); }catch(err){} }
+    await guardarDano(d.id, r, [...efectosArmaDe(d, h), ...efectosDeHabilidad(d)]);
+  }
+  function atqOcultoRevisar(){
+    for(const d of todosDuelos){
+      const campo = atqOcultoCampo(d);
+      if(!campo) continue;
+      const k = d.id + ':' + campo + ':' + (campo === 'critico' ? 'c' : '');
+      if(atqOcultoHecho.has(k)) continue;
+      atqOcultoHecho.add(k);
+      // (el duelo recién creado por esta misma pantalla llega primero de la memoria local: hasta que el servidor lo tiene, la transacción no lo
+      // encuentra y no anota nada. Se espera a que esté y se vuelve a mirar.)
+      col().doc(d.id).get({source: 'server'}).then(doc => {
+        const x = doc.exists ? {id: doc.id, ...doc.data()} : null;
+        if(!x || atqOcultoCampo(x) !== campo){ setTimeout(() => { atqOcultoHecho.delete(k); atqOcultoRevisar(); }, 1200); return; }
+        return atqOcultoTirar(x, campo);
+      }).catch(err => { console.error('Barrido contra un escondido: la tirada de quien ataca', err); setTimeout(() => { atqOcultoHecho.delete(k); atqOcultoRevisar(); }, 4000); });
+    }
+  }
+  // 🥷 Un duelo aparte que terminó: el mapa revela al escondido si el golpe le entró (cfg.ocultoResuelto). Lo que ya estaba resuelto al abrir no cuenta.
+  const ocultoResAvisado = new Set();
+  let ocultoResPrimera = true;
+  function ocultoResueltoRevisar(lista){
+    const nuevos = lista.filter(d => esOculto(d) && d.grupo.atq && d.estado === 'resuelto' && !ocultoResAvisado.has(d.id));
+    nuevos.forEach(d => ocultoResAvisado.add(d.id));
+    if(ocultoResPrimera){ ocultoResPrimera = false; return; }
+    if(cfgEscuchar.ocultoResuelto) nuevos.forEach(d => { try{ cfgEscuchar.ocultoResuelto(d); }catch(err){ console.error('Duelo: ocultoResuelto', err); } });
+  }
+  // Una tirada con el valor de un stat (como «🎲 Tirar a mano»), sin nada en pantalla.
+  function tiroDeValor(valor){
+    const f = typeof formulaParaValor === 'function' ? formulaParaValor(Math.max(1, Math.round(_num(valor)))) : null;
+    if(!f) return null;
+    const rolls = f.combo.map(x => 1 + Math.floor(Math.random() * x));
+    return {formula: `${f.formula} (solo: no contestó)`.slice(0, 60), rolls, mod: f.mod, total: rolls.reduce((a, b) => a + b, 0) + f.mod};
+  }
+  async function resolverOcultoSolo(d){
+    const valor = (lado, stat) => { try{ return cfgEscuchar.valorOculto ? _num(cfgEscuchar.valorOculto(d, lado, stat)) : 0; }catch(err){ return 0; } };
+    if(d.estado === 'empate'){ await elegirParidad(d.id, 'defensor', Math.random() < 0.5 ? 'par' : 'impar'); return; }
+    if(d.fase === 'contacto'){
+      if(!d.pdg && !d.hab && d.grupo && d.grupo.atq){ const r = tiroDeValor(valor('atacante', 'pdg')); if(r) await guardarTiro(d.id, 'pdg', r, null, null); }   // 🥷 (P394)
+      else if(!d.pdg && d.hab && d.hab.tira && d.hab.tira.stat){ const r = tiroDeValor(valor('atacante', d.hab.tira.stat) + _num(d.hab.tira.bono)); if(r) await guardarTiro(d.id, 'pdg', r, null, null); }
+      // (la tirada de quien creó la zona, con su fórmula: la de los Pedos en el Mantenimiento, si no la tiró en 40 s)
+      else if(!d.pdg && d.hab && d.hab.tira && d.hab.tira.formula && typeof tirarDados === 'function'){ const r = tirarDados(d.hab.tira.formula); if(r) await guardarTiro(d.id, 'pdg', {...r, formula: `${r.formula || d.hab.tira.formula} (solo: no contestó)`.slice(0, 60)}, null, null); }
+      if(!d.eva){
+        const c = d.hab && (d.hab.contra || [])[0];
+        const r = c && c.formula && typeof tirarDados === 'function' ? tirarDados(c.formula) : tiroDeValor((c ? valor('defensor', c.stat || c.modo) : valor('defensor', 'eva')) + _num(c && c.bono));
+        if(r) await guardarTiro(d.id, 'eva', r, {modo: (c && c.modo) || 'evasion', itemId: '', itemNombre: '', costo: 0}, null);
+      }
+      return;
+    }
+    if(d.fase === 'dodge'){ await resolverDodge(d.id, cfgEscuchar.chequearDodge ? !cfgEscuchar.chequearDodge(d) : false); return; }
+    // 🥷 (P394) el golpe con arma de un duelo aparte (el Barrido): si nadie tiró, el Parry ganado sigue con el Bloqueo y el crítico con sus d20
+    if(d.fase === 'bloqueo' && !d.hab){
+      if(contraPrePendiente(d)){ await col().doc(d.id).update({'defensa.contraPre': 'no'}); return; }
+      if(!d.fuerza){ const r = tiroDeValor(valor('atacante', 'fue')); if(r) await guardarTiro(d.id, 'fuerza', r, null, null); }
+      if(!d.bloqueo){ const r = tiroDeValor(valor('defensor', 'bloqueo')); if(r) await guardarTiro(d.id, 'bloqueo', r, null, null); }
+      return;
+    }
+    if(d.fase === 'critico' && d.crit && !d.crit.d20){ await tirarCritico(d.id); return; }
+    if(d.fase === 'dano' && d.dano && !d.dano.aceptado && !d.dano.aplicado){ await aceptarDano(d.id); return; }
+    if(d.fase === 'efectos'){
+      const efs = d.efectos || [];
+      if(efs.some(e => e && !e.res && !e.omitido && necesitaTiradaEf(e))){ await tirarEfectos(d.id); return; }
+      for(let i = 0; i < efs.length; i++){
+        const e = efs[i];
+        if(!e || efectoResuelto(e) || e.aplicar) continue;
+        await marcarEfecto(d.id, i, specDeEfecto(e) ? {aplicar: 'pedido-lados'} : {aplicado: true, aplicar: '', nota: 'a mano'});
+      }
+      // (cuando se aplican todos, el duelo se cierra solo: cerrarSiListo)
+    }
   }
 
   async function limpiarViejos(){
@@ -3904,6 +5936,8 @@ const Duelo = (() => {
     }catch(e){ /* sin permiso o sin reglas nuevas: no pasa nada */ }
   }
 
-  const abiertoId = () => actual && !actual.min ? actual.id : null;   // ⏬ el duelo abierto (no minimizado) en esta pantalla (la Demora animada, 2026-11-04)
-  return {criticoVizHtml, tablaCriticoHtml, abiertoId, textoEfecto: EstadosAplicarTexto, quienDeLado, pagoHab, pagoHabTomar, fraseResumen, olvidarOpciones, desarmeListo, marcarDesarme, marcarDodgeArco, tiradaSumable, enyetarTirada, estilos: inyectarCss, esperarDados, limpiarEspalda, guardarDano, entrarCritico, efectosDeHabilidad, reabrir, puedeReabrir, recibirRerollInfo, recibirFlash, recibirVista, conVistas, sumarATirada, opcionesHab, disponible, elegirObjetivo, crear, abrir, cerrar, minimizar, apartar, volverApartado, escuchar, recibirOpciones, specDeEfecto, resolverDodge, limpiarHab, pasosDe};
+  const abiertoId = () => actual && !actual.min ? actual.id : null;
+  const lista = () => listaDuelos.slice();   // 🌱 los duelos que esta pantalla ve (el mapa dibuja la Raíz Tentacular: vtt js/153, 2026-12-06)
+  const abiertoDato = () => actual && !actual.min ? actual.dato || null : null;   // 🎬 su documento (el mapa encuadra a los dos tokens: vtt js/155, 2026-12-06)   // ⏬ el duelo abierto (no minimizado) en esta pantalla (la Demora animada, 2026-11-04)
+  return {refiltrarOcultos, ocultoOcupado, abiertoDato, lista, ocultoPlazo, ocultoQueda, OCULTO_MS, OCULTO_SIGUE_MS, OCULTO_TOPE_MS, motivoEspera, esperaQueda, esperaTxt, ESPERA_TOPE_MS, cerrarPar, contraPorHab, contraPrePendiente, contraPreHtml, criticoVizHtml, tablaCriticoHtml, abiertoId, textoEfecto: EstadosAplicarTexto, quienDeLado, pagoHab, pagoHabTomar, fraseResumen, danoSinRes, cuentaTxt, cuentaHtml, olvidarOpciones, desarmeListo, marcarDesarme, marcarDodgeArco, tiradaSumable, enyetarTirada, enYeta, yetaFrena, yetaPausar, yetaSeguir, yetaMarcar, yetaTipo, parListo, yetaAvisoTxt, esHijoDeYeta, filaOpciones, yetaQueHacer, dueloDeLaYeta, tiradasEnyetables, etqCampo, tiroDe, tiradasDeLado, puedeCambiar, repetirTotal, danoBase, efectosReset, reabrirDeshecho, yetaReclamar, monedaDeshacer, monedaDeshace, ultimoTerminado, ultimoTerminadoAhora, deshacible, deshacerPlan, deshacerVida, deshacerAtacante, deshacerEstados, estadosDelDuelo, vidaPerdida, generacion, estilos: inyectarCss, esperarDados, limpiarEspalda, guardarDano, guardarMagico, entrarCritico, efectosDeHabilidad, reabrir, puedeReabrir, recibirRerollInfo, recibirFlash, recibirVista, conVistas, sumarATirada, opcionesHab, disponible, elegirObjetivo, crear, abrir, cerrar, minimizar, apartar, bajarALaTira, volverApartado, escuchar, recibirOpciones, specDeEfecto, resolverDodge, limpiarHab, pasosDe, tipoTxt};
 })();

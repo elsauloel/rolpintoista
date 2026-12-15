@@ -90,10 +90,17 @@ const CreepEditor = (() => {
       <div class="hc-paso" data-hc-paso="8">
         <div class="hint" data-hc="ejecucion-resumen" style="margin-bottom:10px"></div>
         <button type="button" class="btn primary" data-hc="ejecucion-abrir" style="width:100%">✨ Armar la ejecución paso a paso</button>
+        <div class="f" data-hc="armadado-caja" hidden style="margin-top:14px;padding:10px 12px;border:1px solid var(--line, #3a3036);border-radius:8px">
+          <label>🎲 Daño que suma cada golpe con el arma encantada</label>
+          <input type="text" data-hc="armadado" placeholder="1d6" data-hc-enter="1" style="max-width:120px">
+          <div class="hint" style="margin-top:5px">Vale para los siete elementos (🔥 ❄ ⚡ 🧪 ☠ ☀ 🌑), con lo suyo de cada uno. Lo normal es <b>1d6</b>; escribí otro dado para subirla (por ejemplo <b>2d6</b> o <b>1d8+1</b>).</div>
+        </div>
       </div>
       <div class="hc-paso" data-hc-paso="0">
         <div class="f"><label>Nombre</label><input type="text" data-hc="nombre" placeholder="ej. Mordida venenosa" data-hc-enter="1"></div>
         <div class="f" style="margin-top:8px"><label>Descripción</label><textarea data-hc="detalle" rows="4" placeholder="ej. Muerde y deja veneno en la herida."></textarea></div>
+        <div class="f" style="margin-top:8px"><label>📋 Detalle (opcional)</label><textarea data-hc="reglas" rows="7" placeholder="Un renglón por cosa: excepciones, casos raros, qué pasa en el turno de otro, ⚙ Automatizado / ✋ A mano…"></textarea>
+          <div class="hint" style="margin-top:5px">Un solo cuadro, debajo de la descripción: las reglas finas y lo técnico (⚙ / ✋). La descripción, corta: qué hace.</div></div>
       </div>
       <div class="hc-paso" data-hc-paso="1">
         <div class="f" style="margin-bottom:8px"><label>No2 que gasta</label>
@@ -187,6 +194,7 @@ const CreepEditor = (() => {
         ? `Configurada: <b>${esc(c.modo === 'arma' ? 'ataque con su arma' : (OBJ[c.objetivo] || c.objetivo || 'a un enemigo') + (c.tira ? ' · tira ' + habEtq(c.tira) : '') + (c.dano ? ' · hace daño' : '') + ((c.efectos || []).length ? ' · ' + c.efectos.map(x => x.nombre || 'efecto').join(', ') : ''))}</b>. Si además coloca una trampa, está en el paso siguiente.`
         : 'Todavía <b>no está configurada</b>. Si la habilidad solo coloca una trampa, alcanza con el paso siguiente (🪤); si no, armala acá.';
       $h('ejecucion-abrir').textContent = `✨ ${c ? 'Cambiar' : 'Armar'} la ejecución paso a paso`;
+      $h('armadado-caja').hidden = !e.armaElem;   // 🎲 el dado del Arma elemental (2026-12-05)
     }
     function abrirEjecucion(){
       const ed = e;
@@ -309,6 +317,7 @@ const CreepEditor = (() => {
       const cd = num($h('cd').value);
       return `<div class="resumen-nombre">${esc($h('nombre').value.trim() || '(sin nombre)')}</div>
     <div class="resumen-desc">${detalle ? esc(detalle) : '<span style="color:var(--muted)">(sin descripción)</span>'}</div>
+    ${typeof ItemCorto !== 'undefined' && ItemCorto.detalleHtml && $h('reglas') ? ItemCorto.detalleHtml({detalle: $h('detalle').value, reglas: $h('reglas').value}) : ''}
     ${fila('Ejecución', (m => `${m.icono} ${m.nombre} (${m.corto})`)(MODOS_HAB_CREEP[e.modo || 'semi']))}
     ${fila("No2", $h('nitros-modo').value === "ataque" ? "como un ataque" : fmt(Math.max(0, num($h('acciones').value))))}
     ${fila('Cooldown', cd ? `${fmt(cd)} turno${cd === 1 ? '' : 's'}` : 'sin cooldown')}
@@ -328,7 +337,9 @@ const CreepEditor = (() => {
       const h = opc && opc.borrador ? opc.borrador : habId ? sc.habilidades.find(x => x.id === habId) : {};
       if(!h) return;
       e = {scId, habId: habId || null, borrador: !!(opc && opc.borrador), borradorObj: opc && opc.borrador, alGuardar: opc && opc.alGuardar,
-        modo: (habId || (opc && opc.borrador)) ? K.modoHab(h) : null, duelo: h.duelo && typeof h.duelo === 'object' ? structuredClone(h.duelo) : null};
+        modo: (habId || (opc && opc.borrador)) ? K.modoHab(h) : null, duelo: h.duelo && typeof h.duelo === 'object' ? structuredClone(h.duelo) : null,
+        armaElem: Combatiente.esArmaElementalHab(h)};   // 🎲 el dado del Arma elemental (2026-12-05)
+      $h('armadado').value = Combatiente.armaDadoDe(h);
       const titulo = e.borrador ? `Editar habilidad de la biblioteca · ${h.nombre || ''}` : habId ? `Editar habilidad · ${sc.nombre || 'creep'}` : `Nueva habilidad · ${sc.nombre || 'creep'}`;
       const encima = !!(e.borrador || (opc && opc.encima));   // por encima de las ventanas de Ver
       $h('nombre').value = h.nombre || '';
@@ -340,7 +351,12 @@ const CreepEditor = (() => {
       $h('hpcosto').value = h.hpCosto || 0;
       $h('cd-arranca').checked = !!h.cdArranca;
       $h('flash').checked = !!h.flash;   // ⚡ (2026-10-30, dueño: «si quisiera marcar que una habilidad tiene flash, ¿existe una ruta? no la encuentro»)
-      $h('detalle').value = h.detalle || '';
+      // 📋 Un solo campo de detalle (P361): la línea «⚙ Automatizado… ✋ A mano…» pegada a la descripción pasa al detalle.
+      e.sepDetalle = typeof ItemCorto !== 'undefined' && ItemCorto.separarParaEditar ? ItemCorto.separarParaEditar(h)
+        : {detalle: h.detalle || '', reglas: Array.isArray(h.reglas) ? h.reglas.join('\n') : String(h.reglas || '')};
+      e.antesDetalle = {detalle: h.detalle, reglas: h.reglas};
+      $h('detalle').value = e.sepDetalle.detalle;
+      $h('reglas').value = e.sepDetalle.reglas;
       $h('tirada').value = h.tiradaExtra || '';
       $h('tirada-stat').innerHTML = opcionesStat(h.tiradaStat || "");
       $h('efecto-preset').innerHTML = '<option value="">— elegir preset o completar a mano —</option>' + opcionesEstadosHtml(ctx.personalizados());
@@ -374,7 +390,7 @@ const CreepEditor = (() => {
     }
     // Lo que hay en la pantalla (para saber si cambió algo antes de descartar).
     function datosDePantalla(){
-      return ['nombre', 'detalle', 'costo', 'nitros-modo', 'acciones', 'cd', 'hpcosto', 'tirada', 'tirada-stat', 'efecto-nombre', 'efecto-turnos', 'efecto-stacks', 'efecto-hpturno', 'efecto-detalle']
+      return ['nombre', 'detalle', 'armadado', 'costo', 'nitros-modo', 'acciones', 'cd', 'hpcosto', 'tirada', 'tirada-stat', 'efecto-nombre', 'efecto-turnos', 'efecto-stacks', 'efecto-hpturno', 'efecto-detalle']
         .map(n => $h(n) ? $h(n).value : '').concat([$h('cd-arranca').checked, $h('flash').checked, $h('efecto-permanente').checked, $h('trampa-on').checked, JSON.stringify(e && e.duelo || null)]);
     }
 
@@ -388,12 +404,13 @@ const CreepEditor = (() => {
         nombre: $h('nombre').value.trim() || 'Sin nombre', costo: $h('costo').value,
         nitrosCosto: $h('nitros-modo').value === "ataque" ? "ATAQUE" : Math.max(0, num($h('acciones').value) || 0),
         cd: Math.max(0, num($h('cd').value) || 0), hpCosto: Math.max(0, num($h('hpcosto').value) || 0), cdArranca: $h('cd-arranca').checked, flash: $h('flash').checked,
-        detalle: $h('detalle').value, tiradaExtra: $h('tirada').value.trim(), tiradaStat: $h('tirada-stat').value,
+        detalle: $h('detalle').value, reglas: $h('reglas') ? $h('reglas').value : '', tiradaExtra: $h('tirada').value.trim(), tiradaStat: $h('tirada-stat').value,
         efectoNombre: $h('efecto-nombre').value.trim(), efectoTurnos: Math.max(0, num($h('efecto-turnos').value) || 0),
         efectoStacks: Math.max(1, num($h('efecto-stacks').value) || 1), efectoHpTurno: num($h('efecto-hpturno').value) || 0,
         efectoPermanente: $h('efecto-permanente').checked, efectoDetalle: $h('efecto-detalle').value, efectoPolaridad: $h('efecto-polaridad').value || 'otro',
-        efectoMods: mods, trampaOn: $h('trampa-on').checked,
+        efectoMods: mods, trampaOn: $h('trampa-on').checked, armaDado: $h('armadado').value.trim(),
       };
+      if(e.armaElem && v.armaDado && !Combatiente.armaDadoNorm(v.armaDado)) toast(`«${v.armaDado}» no es un dado: queda ${Combatiente.armaDadoDe({})}`);
       const ed = e;
       const aplicarEn = h => {
         h.nombre = v.nombre;
@@ -406,7 +423,18 @@ const CreepEditor = (() => {
         h.cdArranca = v.cdArranca;
         if(h.cdArranca && (!eraLenta || !ed.habId)) h.cdActual = h.cd;
         if(v.flash) h.flash = true; else delete h.flash;   // ⚡ Flash: el botón instantáneo del GM (vtt-hexgrid/js/71) y el doble en turno ajeno (js/12)
-        h.detalle = v.detalle;
+        // 📋 el detalle (P361): sin tocar el texto, queda como estaba guardado
+        const dg = ed.sepDetalle && typeof ItemCorto !== 'undefined' && ItemCorto.detalleAlGuardar ? ItemCorto.detalleAlGuardar(ed.antesDetalle, ed.sepDetalle, v) : v;
+        h.detalle = dg.detalle;
+        if(String(dg.reglas || '').trim()) h.reglas = dg.reglas; else delete h.reglas;
+        if(ed.armaElem){   // 🎲 el dado del Arma elemental (2026-12-05): sin cambiarlo (1d6) no queda nada; el +1d6 de los textos dice el dado nuevo
+          const d = Combatiente.armaDadoNorm(v.armaDado);
+          if(d && d !== Combatiente.ARMA_DADO_BASE) h.armaDado = d; else delete h.armaDado;
+          const dado = Combatiente.armaDadoDe(h);
+          if(h.detalle) h.detalle = Combatiente.conDadoTxt(h.detalle, dado);
+          if(h.reglas) h.reglas = Combatiente.conDadoTxt(h.reglas, dado);
+          if(h.ataqueTxt) h.ataqueTxt = Combatiente.conDadoTxt(h.ataqueTxt, dado);
+        }
         h.tiradaExtra = v.tiradaExtra;
         h.tiradaStat = v.tiradaStat;
         h.efectoNombre = v.efectoNombre;
@@ -517,11 +545,12 @@ const CreepEditor = (() => {
     {nombre: 'A quién apunta', tags: ['a sí mismo', 'un enemigo', 'zona o área', 'aliados', 'terreno']},
     {nombre: 'Velocidad', tags: ['rápida', 'lenta']},
     {nombre: 'Rol', tags: ['melee', 'tanque', 'asalto', 'rango', 'mágico', 'apoyo', 'debuffer']},
-    {nombre: 'Raza', tags: ['cualquiera', 'humano', 'humanoide', 'bestia', 'planta', 'elemental', 'no-muerto', 'constructo', 'alienígena', 'demonio', 'interdimensional', 'adefesio']},
+    {nombre: 'Arma natural', tags: ['garras', 'colmillos y mandíbulas', 'cuernos y astas', 'cola', 'aguijón', 'zarcillos y raíces', 'esporas y polen', 'escupitajo', 'telaraña', 'rugido y chillido', 'cuerpo entero', 'bestiario']},   // 🐉 (dueño, 2026-12-09)
+    {nombre: 'Raza', tags: ['cualquiera', 'humano', 'humanoide', 'feérico', 'bestia', 'planta', 'elemental', 'no-muerto', 'constructo', 'alienígena', 'demonio', 'interdimensional', 'adefesio']},
     {nombre: 'Automatización', tags: ['toda automatizada', 'con parte a mano']},
     {nombre: 'Auditoría', tags: ['auditada', 'sin auditar']},
     {nombre: 'Rol en la batalla', tags: ['choque pesado', 'choque liviano', 'rango', 'hunter', 'debuffer', 'support', 'mago', 'misceláneas']},   // misceláneas (2026-10-27): las que no son de un rol (Excavar)   // (2026-10-21: docs/diseno-roles-creep.md)
-    {nombre: 'Mecánica', tags: ['más daño', 'empujar', 'atrapar', 'guardia', 'golpe preciso', 'sangrado', 'trabar', 'golpear y alejarse', 'salto', 'vigilancia', 'daño en área', 'control mental', 'arma elemental', 'barrido', 'por la espalda', 'tiro apuntado', 'rayo en cadena', 'romper armadura', 'ráfaga', 'señalar', 'maleficio', 'desarmar', 'golpe anunciado', 'abrir la herida', 'manada']},   // (2026-10-21: docs/auditoria-skills-creep.md)
+    {nombre: 'Mecánica', tags: ['más daño', 'empujar', 'atrapar', 'guardia', 'golpe preciso', 'sangrado', 'trabar', 'golpear y alejarse', 'salto', 'vigilancia', 'daño en área', 'control mental', 'arma elemental', 'barrido', 'por la espalda', 'tiro apuntado', 'rayo en cadena', 'romper armadura', 'ráfaga', 'señalar', 'maleficio', 'desarmar', 'golpe anunciado', 'abrir la herida', 'manada', 'esquivar', 'reposicionar']},   // (2026-10-21: docs/auditoria-skills-creep.md)
   ];
   // ⬆ Sube a la biblioteca una habilidad ya calculada (queda con valores fijos), marcada 🐾 de creep (o 🧙 si ya era de jugador). Si salió
   // de otra (`bibOrigen`), pregunta si es una corrección o algo nuevo (comun/biblioteca.js). alSubir(r, origen): lo que guarda cada
@@ -547,12 +576,52 @@ const CreepEditor = (() => {
     sc.habilidades.push(h);
     return `${h.nombre} agregada a ${sc.nombre || 'el creep'} (nivel ${sc.nivel || 1})${avisoJugador(h)}`;
   }
+  /* 🧩 Excavar a elección (dueño, 2026-12-15: «que al seleccionar excavar puedas elegir excavar solo, excavar con el golpe que pega al salir y
+     excavar con temblor; puede ser solo excavar con una de las dos o excavar con las dos»): al agregarlo desde la biblioteca, una ventanita
+     ofrece las piezas que el creep todavía no tiene (Golpe subterráneo, Temblor subterráneo). Devuelve las piezas elegidas (ya calculadas con
+     el nivel del creep), [] si va solo, o null si se canceló. */
+  const PIEZAS_EXCAVAR = [{nombre: 'Golpe subterráneo', es: x => !!x.emerger, txt: 'con el golpe al salir', det: 'al salir: +2 PdG, sin Parry ni bloqueo; Rengo'},
+    {nombre: 'Temblor subterráneo', es: x => !!x.temblorAbajo, txt: 'con el temblor', det: 'desde abajo: Sentado a los pegados; con 1 a 4 en un d10 sale'}];
+  async function piezasExcavar(sc, h, viejaId){
+    if(!h || !h.excavar || h.piezaDe || h.para === 'jugador') return [];
+    const ya = (sc.habilidades || []).filter(x => x && x.piezaDe && x.id !== viejaId);
+    const faltan = PIEZAS_EXCAVAR.filter(p => !ya.some(p.es)).map(p => ({...p, ent: catalogoHabsCrudo().find(e => e.nombre === p.nombre && e.datos)})).filter(p => p.ent);
+    if(!faltan.length || typeof Confirmar === 'undefined' || !Confirmar.elegir) return [];
+    // (dueño, 2026-12-15, después: «que el excavar venga con uno de los dos incluido»): sin «solo», salvo que ya tenga una de las piezas
+    const ops = [...(faltan.length < PIEZAS_EXCAVAR.length ? [{valor: [], texto: '🕳 Excavar con lo que ya tiene', detalle: 'no le suma otra pieza'}] : []),
+      ...faltan.map(p => ({valor: [p], texto: `🕳 Excavar ${p.txt}`, detalle: p.det}))];
+    if(faltan.length > 1) ops.push({valor: faltan, texto: '🕳 Excavar con el golpe y el temblor', detalle: 'las dos piezas'});
+    const elegidas = await Confirmar.elegir(`¿Con qué piezas va Excavar en ${sc.nombre || 'el creep'}? Cada pieza es una habilidad aparte, con su costo y su cooldown, que aparece adentro de la tarjeta de Excavar.`,
+      {titulo: 'Excavar', icono: '🧩', opciones: ops});
+    return elegidas ? elegidas.map(p => habDeBiblioteca(sc, structuredClone(p.ent.datos), metaHab(p.ent))) : null;
+  }
   /* El catálogo de habilidades para un creep (comun/skills-creep-base.js + lo subido): se elige una, se calcula con su nivel y se agrega
      o, con reemplazarId (↻ Reemplazar del Ver), pisa esa habilidad. op = {reemplazarId, alElegir(h, viejaId), alCrearDeCero(viejaId),
      alVer(datos, ent)?}. */
   // 📦 (2026-10-26) Lo de fábrica: el catálogo (las auditadas) y el archivo; lo subido antes del 2026-10-26 (y la colección vieja) también va al archivo.
   const ARCHIVO_HASTA = new Date(2026, 9, 26).getTime();
-  const catalogoHabs = () => typeof HABILIDADES_CREEP_CATALOGO !== 'undefined' ? HABILIDADES_CREEP_CATALOGO : (typeof HABILIDADES_CREEP_BASE !== 'undefined' ? HABILIDADES_CREEP_BASE : []);
+  const catalogoHabsCrudo = () => typeof HABILIDADES_CREEP_CATALOGO !== 'undefined' ? HABILIDADES_CREEP_CATALOGO : (typeof HABILIDADES_CREEP_BASE !== 'undefined' ? HABILIDADES_CREEP_BASE : []);
+  // 🔁 Una sola vez cada habilidad, con sus otros nombres (dueño, 2026-12-10: «si hay un skill que es el mismo pero con otro nombre, no lo cargaría
+  // varias veces sino que pondría en el buscador de skills el skill con su nombre más genérico y que de alguna manera te muestre sus variantes de
+  // nombre»). Las del bestiario (`nombreOriginal`, comun/skills-creep-base.js → BV) van adentro de la genérica, en `variantes`: el buscador las
+  // encuentra por cualquiera de sus nombres y se puede agregar con el nombre que se quiera. La genérica suma sus etiquetas (raza, arma natural,
+  // «bestiario»), así los filtros la siguen encontrando.
+  function catalogoHabs(){
+    const lista = catalogoHabsCrudo();
+    const orig = new Map(), salida = [];
+    lista.forEach(e => { const o = e.datos && e.datos.sp && e.datos.sp.nombreOriginal; if(!o) orig.set(e.nombre, null); });
+    lista.forEach(e => {
+      const o = e.datos && e.datos.sp && e.datos.sp.nombreOriginal;
+      if(o && orig.has(o)){ const v = orig.get(o) || []; v.push(e); orig.set(o, v); }
+    });
+    lista.forEach(e => {
+      const o = e.datos && e.datos.sp && e.datos.sp.nombreOriginal;
+      if(o && orig.has(o)) return;
+      const v = orig.get(e.nombre);
+      salida.push(v && v.length ? {...e, etiquetas: [...new Set([...(e.etiquetas || []), ...v.flatMap(x => x.etiquetas || [])])], variantes: v} : e);
+    });
+    return salida;
+  }
   const archivoHabs = () => typeof HABILIDADES_CREEP_ARCHIVO !== 'undefined' ? HABILIDADES_CREEP_ARCHIVO : [];
   const subidaArchivada = e => !!(e.legado || (num(e.fecha) > 0 && num(e.fecha) < ARCHIVO_HASTA));
   function elegirDeBiblioteca(sc, op = {}){
@@ -567,7 +636,14 @@ const CreepEditor = (() => {
       subtitulo: x => paraDeDatos(x.datos) === 'jugador' ? ` · ${PARA_TXT.jugador}`
         : ` · ${PARA_TXT.creep} · ` + (x.datos.sp ? `${x.etiquetas.includes('lenta') ? 'lenta' : 'rápida'} · escala con el nivel del creep` : `${x.datos.cdArranca ? 'lenta' : 'rápida'} · valores fijos`),
       ...(op.alVer ? {alVer: op.alVer} : {}),
-      alElegir: (datos, meta) => op.alElegir && op.alElegir(habDeBiblioteca(sc, datos, meta), vieja ? vieja.id : null),
+      alElegir: async (datos, meta) => {
+        if(!op.alElegir) return;
+        const h = habDeBiblioteca(sc, datos, meta), viejaId = vieja ? vieja.id : null;
+        const piezas = await piezasExcavar(sc, h, viejaId);   // 🧩 Excavar: solo, con el golpe, con el temblor o con los dos
+        if(!piezas) return;
+        await op.alElegir(h, viejaId);
+        for(const p of piezas) await op.alElegir(p, null);
+      },
       grupos: HABS_CREEP_GRUPOS,
     });
   }
@@ -863,5 +939,5 @@ const CreepEditor = (() => {
 
   return {MODOS_HAB_CREEP, PASOS_HAB_CREEP, HC_STATS_SECUNDARIOS, statLabel, opcionesStat, opcionesEstadosHtml, crear,
     textoEstadoAgregado, crearEstado,
-    LEGADO_HABS, paraDeDatos, PARA_TXT, habDeBiblioteca, avisoJugador, metaHab, HABS_CREEP_GRUPOS, subirHab, ponerHab, elegirDeBiblioteca};
+    LEGADO_HABS, paraDeDatos, PARA_TXT, habDeBiblioteca, avisoJugador, metaHab, HABS_CREEP_GRUPOS, subirHab, ponerHab, elegirDeBiblioteca, catalogoHabs, piezasExcavar};
 })();

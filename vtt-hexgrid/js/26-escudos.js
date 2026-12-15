@@ -16,6 +16,7 @@ function aliadosAlLado(t, hasta = 1){
   tokens.forEach((x, id) => {
     if(!x || x === t || !x.fichaId || x.fichaId === t.fichaId || bandoDe(x) !== bandoDe(t) || x.col === undefined) return;
     if(distanciaHex({col: t.col, fila: t.fila}, {col: x.col, fila: x.fila}) > hasta) return;
+    if(tokenFueraDeCombate(id)) return;   // ☠ a un caído no lo afecta nada (P387 5): ni el estandarte, ni el mate, ni cubre con su escudo
     out.push({id, t: x});
   });
   return out;
@@ -69,6 +70,18 @@ async function dueloRompeEscudo(d){
   const lista = [...(d.ataque.rompeEscudo || []).map(e => ({...e, de: d.ataque.armaNombre || 'El disparo'})), ...deFlecha];
   if(!lista.length) return;
   const quien = d.defensor.nombre || 'el defensor', escudo = d.defensa.itemNombre || 'el escudo';
+  // 🎲 Con porcentaje, en el cuadro del duelo de siempre (tanda 3 de docs/auditoria-tiradas.md, 2026-11-10; dueño: «las tiradas las hace el usuario
+  // involucrado»): un duelo de chances que tira con su botón quien disparó (el GM puede tirar por él) y entra con el «Aplicar» (a un personaje, a ese
+  // escudo: `item`, que ahora viaja en el spec del duelo). Los que entran siempre van en el mismo cuadro, sin dado.
+  const tD = tokens.get(d.defensor.tokenId);
+  if(lista.some(e => Math.min(Math.max(1, e.caras), e.exitos) < Math.max(1, e.caras)) && typeof chancesEnSecuencia === 'function'){
+    const alEscudo = !!(tD && tD.tipo === 'pj' && tD.fichaId && !String(tD.fichaId).includes(SEP_INVOCACION));
+    const efectos = lista.map(e => { const caras = Math.max(1, e.caras), exitos = Math.min(caras, e.exitos);
+      return {nombre: `${e.nombre} al escudo`.slice(0, 40), caras, exitos, dado: '', detalle: `${e.de}: ${quien} lo paró con ${escudo}; el escudo se lo come (−${e.stacks} Defensa${alEscudo ? ` y −${e.stacks} durabilidad de ${escudo}` : ''}).`,
+        spec: {nombre: 'Armadura rota', stacks: e.stacks, ...(alEscudo ? {item: d.defensa.itemId || 'escudo'} : {})}}; });
+    chancesEnSecuencia(d, [{tokenId: d.defensor.tokenId, efectos, detalle: `${quien} paró el disparo con ${escudo}: el Romper armadura va al escudo. Lo tira ${d.atacante.nombre}.`}], `${lista[0].de}: al escudo`);
+    return;
+  }
   let stacks = 0;
   for(const e of lista){
     const caras = Math.max(1, e.caras), exitos = Math.min(caras, e.exitos);
@@ -91,6 +104,24 @@ async function dueloRompeEscudo(d){
   }
   const r = await dueloAplicarEfecto(d, {nombre: 'Rompe armadura', caras: 1, exitos: 1, dado: '', stacks, detalle: `El escudo se come el ${lista[0].nombre}.`});
   mesaLinea(`🛡 ${quien} paró el disparo con ${escudo}, pero el escudo se comió el ${lista[0].nombre}${r && r.nota ? ` — ${r.nota}` : ''}`);
+}
+/* 🛡 La flecha queda clavada (2026-11-11, dueño: «parar un proyectil con un escudo, tirando Destreza, sería un parry; si es exitoso, la flecha queda
+   clavada en el escudo y se pierde 1 punto de durabilidad»): un disparo PARADO con el escudo (Poner escudo, Parry ganado contra un disparo) le gasta 1
+   de durabilidad a ese escudo, por el mismo camino que el Bloqueo perdido («Desgaste», js/13): la ficha descuenta y avisa «de N a N−1». Solo
+   personajes (sus piezas tienen durabilidad). Invulnerable no lo frena: la flecha pega en el escudo, no en quien lo lleva. Un Parry cuerpo a cuerpo
+   ganado no gasta. Lo hace el GM al ver el duelo «bloqueado». En el cuadro del duelo, `defensa.clavada` = {nombre, antes, despues, max}. */
+async function dueloDisparoClavado(d){
+  if(!d || d.hab || !d.ataque || d.bloq || d.resultado !== 'bloqueado' || !Combatiente.contraDisparo(d) || !d.defensa || d.defensa.modo !== 'parry') return;
+  const t = tokens.get(d.defensor.tokenId);
+  if(!t || t.tipo !== 'pj' || !t.fichaId || String(t.fichaId).includes(SEP_INVOCACION)) return;
+  const quien = d.defensor.nombre || nombreDe(t), item = d.defensa.itemId || 'parry';
+  const dur = typeof pjDurabilidadPieza === 'function' ? await pjDurabilidadPieza(t.fichaId, item) : null;
+  const escudo = (dur && dur.nombre) || d.defensa.itemNombre || 'el escudo';
+  try{
+    await EstadosAplicar.encolarPj({fichaId: t.fichaId, duenoUid: t.duenoUid, spec: {nombre: 'Desgaste', item}, origen: `${d.ataque.armaNombre || 'El disparo'} · disparo parado`});
+    mesaLinea(`🛡 ${quien} paró el disparo con ${escudo}: la flecha quedó clavada — ${dur ? `durabilidad de ${dur.antes} a ${dur.despues} (de ${dur.max})` : '−1 de durabilidad'}`);
+    if(d.id) try{ await fbDb.collection(fbRutaCampana('duelos')).doc(d.id).update({'defensa.clavada': dur ? {nombre: escudo, antes: dur.antes, despues: dur.despues, max: dur.max} : {nombre: escudo}}); }catch(err){ console.error('No se pudo anotar la flecha clavada en el duelo:', err); }
+  }catch(err){ console.error('No se pudo gastar el escudo:', err); mesaLinea(`🛡 ${quien}: ✋ a mano: −1 de durabilidad en ${escudo} (la flecha quedó clavada)`); }
 }
 // Empujón: el GM, al ver un duelo bloqueado (ver arriba).
 async function dueloEmpujon(d){

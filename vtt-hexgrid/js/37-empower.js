@@ -10,6 +10,8 @@
    (resumen.empower). El Ejecutar de su Botonera abre lo mismo (js/11).
    ========================================================= */
 const EMPOWER_SUMA = 3;
+// ⬆ Lo que suma el Empower de este personaje: +3, o +4 con el de nivel 2 (P470, 2026-12-13; su resumen publica el número).
+const empowerSuma = t => { const v = num(((fichasPub.get((t && t.fichaId) || '') || {}).resumen || {}).empower); return v > 1 ? Math.round(v) : EMPOWER_SUMA; };
 
 // El personaje con Empower que maneja esta pantalla (el seleccionado si lo es; si no, el primero), solo en combate.
 function empowerToken(){
@@ -26,7 +28,7 @@ function renderEmpowerBoton(){
   const t = empowerToken();
   if(!t){ Flotantes.empower(null); return; }
   const id = idDeToken(t);
-  Flotantes.empower({mostrar: true, sub: `${nombreDe(t)}: +${EMPOWER_SUMA} a la próxima tirada tuya o de un aliado`, alClic: () => abrirEmpower(id)});
+  Flotantes.empower({mostrar: true, sub: `${nombreDe(t)}: +${empowerSuma(t)} a la próxima tirada tuya o de un aliado`, alClic: () => abrirEmpower(id)});
 }
 setInterval(() => { try{ renderEmpowerBoton(); }catch(e){} }, 1500);
 
@@ -43,40 +45,45 @@ async function abrirEmpower(tokenId){
     && distanciaHex(yo, t) <= rng && !(((fichasPub.get(t.fichaId) || {}).resumen) || {}).muerto));
   const lista = [yo, ...[...tokens.values()].filter(t => t !== yo && alcanza(t)).sort((a, b) => distanciaHex(yo, a) - distanciaHex(yo, b))];
   const botones = lista.slice(0, 8).map(t => {
-    const ya = empowerPendientes(t), sumaria = EMPOWER_SUMA * (ya + 1);
+    const ya = empowerPendientes(t), sumaria = empowerSuma(yo) * (ya + 1);
     return {fila: true, texto: t === yo ? `${nombreDe(t)} (vos)` : nombreDe(t),
       detalle: `su próxima tirada: +${fmt(sumaria)}${ya ? ` (ya tiene ${ya} Empower esperando)` : ''} · ${fmt(2 + ya)} SP (turno ajeno ${fmt(4 + ya)})`,
       alClic: () => { AvisoCombate.cerrar(); empowerUsar(yo, t, ya); }};
   });
   botones.push({texto: 'Cancelar', sec: true, alClic: () => AvisoCombate.cerrar()});
   AvisoCombate.mostrar({icono: '💪', titulo: `Empower · ${nomYo}`, botones,
-    texto: `¿A quién le das Empower? Su próxima tirada, la que sea, suma +${EMPOWER_SUMA}. A vos o a un aliado a tu alcance (Rango ${fmt(rng)}). Otro Empower antes de que tire se suma y cuesta 1 SP más (⚡ Flash: el doble en turno ajeno).`});
+    texto: `¿A quién le das Empower? Su próxima tirada, la que sea, suma +${empowerSuma(yo)}. A vos o a un aliado a tu alcance (Rango ${fmt(rng)}). Otro Empower antes de que tire se suma y cuesta 1 SP más (⚡ Flash: el doble en turno ajeno).`});
 }
 
+// → true si se dio (la fila del duelo lo espera para levantar la pausa, 2026-11-27 A2).
+// El estado que da: el de siempre, o con +4 en cada bono (el de nivel 2).
+const empowerSpec = yo => empowerSuma(yo) === EMPOWER_SUMA ? {nombre: 'Empower'} : {nombre: 'Empower', modsVal: empowerSuma(yo), detalle: `⬆ Empower de nivel 2: +${empowerSuma(yo)} a la próxima tirada, la que sea (cada stack suma +${empowerSuma(yo)}). Esa tirada lo gasta.`};
 async function empowerUsar(yo, t, previos){
   const nomYo = nombreDe(yo), nomT = nombreDe(t), propio = t.fichaId === yo.fichaId;
+  await confirmarTurnoListo();
   const pago = await ConfirmarTurno.flash('Empower', {sp: 2 + previos}, {quien: nomYo, spAjeno: 4 + previos, ident: {nombre: nomYo, ref: yo.fichaId}});
-  if(!pago) return;
+  if(!pago) return false;
   let falta = null;
   const ok = await editarPersonajeMapa(yo.fichaId, async S => {
     const disp = Math.max(0, FichaBotonera.spMaximo(S, FichaCalculo.calcular(S)) - num(S.spGastado));
     if(disp < pago.sp){ falta = disp; return false; }
     if(!(await FichaAcciones.confirmarMaldito(S, pago.sp, {}, 'Empower'))) return false;   // 🩸 Maldito: avisa y deja cancelar
     FichaAcciones.gastarSp(S, pago.sp, {fijarHp: v => mantFijarHp(S, v), toast}, 'Empower');   // 🩸 Maldito
-    if(propio){ S.efectos = S.efectos || []; Combatiente.agregarEstado(S.efectos, FichaAcciones.estadoDeSpec({nombre: 'Empower'}, estadosPresetFicha())); }   // a vos: ya, para la tirada que sigue
+    if(propio){ S.efectos = S.efectos || []; Combatiente.agregarEstado(S.efectos, FichaAcciones.estadoDeSpec(empowerSpec(yo), estadosPresetFicha())); }   // a vos: ya, para la tirada que sigue
     return true;
   });
-  if(!ok){ toast(falta !== null ? `No te alcanza el SP: Empower cuesta ${fmt(pago.sp)} y tenés ${fmt(falta)}` : 'No se pudo cobrar el SP de Empower'); return; }
+  if(!ok){ toast(falta !== null ? `No te alcanza el SP: Empower cuesta ${fmt(pago.sp)} y tenés ${fmt(falta)}` : 'No se pudo cobrar el SP de Empower'); return false; }
   if(!propio){
-    try{ await EstadosAplicar.encolarPj({fichaId: t.fichaId, duenoUid: t.duenoUid, spec: {nombre: 'Empower'}, origen: `${nomYo} · Empower`}); }
-    catch(err){ console.error('Empower: no se pudo dar el estado', err); toast(`No se pudo darle Empower a ${nomT}: sumale +${EMPOWER_SUMA} a mano a su próxima tirada`); }
+    try{ await EstadosAplicar.encolarPj({fichaId: t.fichaId, duenoUid: t.duenoUid, spec: empowerSpec(yo), origen: `${nomYo} · Empower`}); }
+    catch(err){ console.error('Empower: no se pudo dar el estado', err); toast(`No se pudo darle Empower a ${nomT}: sumale +${empowerSuma(yo)} a mano a su próxima tirada`); }
   }
-  const suma = EMPOWER_SUMA * (previos + 1);
+  const suma = empowerSuma(yo) * (previos + 1);
   const texto = `${nomYo} le dio Empower a ${propio ? 'sí mismo' : nomT}: su próxima tirada suma +${fmt(suma)}${previos ? ` (con los ${previos} que ya tenía)` : ''}. Esa tirada lo gasta.`;
   try{ await mesaLinea(`💪 ${texto} (−${fmt(pago.sp)} SP)`, 'recordatorio', nomYo); }catch(err){}
   const uids = [...new Set([fbUsuario.uid, t.duenoUid].filter(Boolean))];
   momentoAbrir({tipo: 'empower', icono: '💪', titulo: `${nomYo} usó Empower`, resultado: texto, estado: 'listo',
     datos: {paraUids: uids, aviso: true, boton: 'Entendido', pasos: [{titulo: '💪 Empower', texto}]}});
+  return true;
 }
 
 // Una tirada que tiró el mapa por un personaje (con los números de su resumen: una zona, Percepción, la Iniciativa…) y que sumó su Empower:

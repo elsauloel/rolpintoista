@@ -32,7 +32,11 @@ from catalogo_comun import leer_catalogo   # el catálogo de fábrica: comun/cat
 
 # ---------------------------------------------------------------- tasas (a ajustar)
 K_EFECTO = 1.0            # PC por punto de peso de efecto al 100 %
-PESO_CRITPOT = 0.4       # el Crítico POTENTE vale ~0,4 de un punto de Frecuente (calculado con el multiplicador esperado del d20, ver docs/rework-armas.md)
+# El Crítico POTENTE, por Tipo, en fracción de PESO_CRIT (2026-12-08, dueño: «hay que actualizar la calculadora»). Lo medido en
+# docs/medicion-critico-frecuente.md: Potente +1 ≈ ¼ de daño → ½ PC en Tipo 4, ⅓ en Tipo 6, ¼ en Tipo 8 y nada en Tipo 10 (antes cobraba 1,2 en todos).
+PESO_CRITPOT = {4: 0.5 / 3, 6: (1 / 3) / 3, 8: 0.25 / 3, 10: 0.0, 12: 0.0}
+def critpot_peso(tipo):
+    return PESO_CRITPOT.get(int(tipo or 4), 0.0)
 PESO_CRIT = 3.0           # peso de 1 punto de Crítico frecuente / potente / Ignora 1
 TASA_PESO = 0.2           # PC que resta cada punto de Peso del arma (relevancia intermedia)
 TASA_STAT = {'pdg': 3.5, 'pdgcontra': 0.8, 'pdgopor': 0.8, 'dmg': 1.0, 'parry': 1.0, 'bloqueo': 1.0, 'eva': 1.0, 'rng': 0.75, 'ini': 0.5, 'nitros': 4.0, 'esp': 1.0}
@@ -177,7 +181,7 @@ def puntaje(arma):
             if st == 'crit':   # Frecuente: el rango no baja de 2 (Tipo 4 aprovecha 2 puntos) y su valor baja con el Tipo
                 crit += min(v, max(0, tipo - 2)) * PESO_CRIT * K_EFECTO * FACTOR_CRIT.get(tipo, 1.0)
             else:              # Potente: vale menos por punto y no depende del Tipo; el doble daño llega a 1 con 6 puntos
-                crit += min(v, 6) * PESO_CRIT * PESO_CRITPOT * K_EFECTO
+                crit += min(v, 6) * PESO_CRIT * critpot_peso(tipo) * K_EFECTO
         elif st == 'dmg':
             bonos += v * TASA_STAT['dmg'] * factor_plano(tipo)
         elif st == 'rng' and arma.get('arco') and dano_arco(tipo, peso + amp, int(fijo), int(perf)) is not None:   # el arco: solo lo que pasa del Rango base
@@ -224,7 +228,7 @@ def puntaje(arma):
     es = arma.get('espalda') or {}
     if es:   # por la espalda: vale como sus bonos, pero es situacional (solo en sigilo y por atrás)
         d['por la espalda'] = ESPALDA_FACTOR * (float(es.get('pdg') or 0) * TASA_STAT['pdg'] + float(es.get('fijo') or 0) * factor_plano(tipo)
-                                                 + min(float(es.get('critpot') or 0), 6) * PESO_CRIT * PESO_CRITPOT)
+                                                 + min(float(es.get('critpot') or 0), 6) * PESO_CRIT * critpot_peso(tipo))
     # Arcos (2026-10-09): el tiro alto vale TIRO_ALTO_PC; la distancia ideal, lo que valdrían sus bonos fijos × IDEAL_FACTOR según el ancho de la franja
     # (situacional: hay que ubicarse, y eso cuesta No2). Una franja fija vale como su ancho.
     if arma.get('armaDeRango'):
@@ -234,7 +238,7 @@ def puntaje(arma):
                      else 3 if id_['donde'] == 'lejos' else 2)   # cerca: a 3 o 4 (2) · lejos: los 3 últimos (2026-10-11)
             fac = IDEAL_FACTOR.get(max(1, min(3, ancho)), 0.5)
             v = (float(id_.get('pdg') or 0) * TASA_STAT['pdg'] + min(float(id_.get('crit') or 0), max(0, tipo - 2)) * PESO_CRIT * FACTOR_CRIT.get(tipo, 1.0)
-                 + min(float(id_.get('critpot') or 0), 6) * PESO_CRIT * PESO_CRITPOT + float(id_.get('fijo') or 0) * factor_plano(tipo)
+                 + min(float(id_.get('critpot') or 0), 6) * PESO_CRIT * critpot_peso(tipo) + float(id_.get('fijo') or 0) * factor_plano(tipo)
                  + float(id_.get('ignora') or 0) * PESO_CRIT * FACTOR_CRIT.get(tipo, 1.0))
             d['distancia ideal'] = v * fac
         # El tiro alto: todos los arcos lo traen de base (ya está en el daño de la escalera); un arco SIN tiro alto se abarata. Otra arma de rango
@@ -258,6 +262,8 @@ def puntaje(arma):
                + CAIDA_PC.get(int(arma.get('caida') or 0), 0) + APUNTADA_FIRME_PC * float(arma.get('apuntadaFirme') or 0)
                + APOYO_FACTOR * float(arma.get('tiradorApoyo') or 0) * TASA_STAT['pdg']
                + REMATE_FACTOR * min(float(arma.get('remate') or 0), max(0, tipo - 2)) * PESO_CRIT * FACTOR_CRIT.get(tipo, 1.0)
+               + GOLPE_GRACIA_FACTOR * float(arma.get('golpeGracia') or 0) * factor_plano(tipo)
+               + TIRO_VUELO_FACTOR * float(arma.get('tiroVuelo') or 0) * TASA_STAT['pdg']
                + (PRIMER_DISPARO_FACTOR * (tipo + 1) / 2 * factor_plano(tipo) if arma.get('primerDisparo') else 0)
                + (PUNTA_DIAMANTE_PC if arma.get('puntaDiamante') else 0) + (REMACHADORA_PC if arma.get('remachadora') else 0)
                + (RECUPERABLE_PC if arma.get('recuperable') else 0) + CARGADOR_PC * float(arma.get('cargador') or 0)
@@ -266,7 +272,7 @@ def puntaje(arma):
         if arma.get('lectura'): arc += LECTURA_PC.get(3 if arma['lectura'] is True else min(3, int(arma['lectura'])), 0)
         arc += CORRE_FACTOR * float(arma.get('contraCorre') or 0) * TASA_STAT['pdg'] + MATAGENTE_FACTOR * float(arma.get('matagente') or 0) * factor_plano(tipo)
         arc += MATABESTIAS_FACTOR * float(arma.get('matasobrenatural') or 0) * factor_plano(tipo) + (ARCO_DURO_PC if arma.get('arcoDuro') else 0)
-        arc += EMBOSCADA_FACTOR * (min(float(arma.get('emboscadaPot') or 0), 6) * PESO_CRIT * PESO_CRITPOT + float(arma.get('emboscadaPdg') or 0) * TASA_STAT['pdg'])
+        arc += EMBOSCADA_FACTOR * (min(float(arma.get('emboscadaPot') or 0), 6) * PESO_CRIT * critpot_peso(tipo) + float(arma.get('emboscadaPdg') or 0) * TASA_STAT['pdg'])
         rc = int(arma.get('recarga') or 0)
         if rc and not arma.get('arco'):
             if arma.get('tiroRapido'): arc += TIRO_RAPIDO_FACTOR * (rc - 1) + 0.5
@@ -311,8 +317,10 @@ CAIDA_PC = {1: 1.5, 2: 1.0, 3: 0.7}   # Alcance con caída: disparar más lejos 
 APUNTADA_FIRME_PC = 1.0   # por punto: +PdG si no se movió ni este turno ni el anterior (la apuntada común vale 1,75)
 APOYO_FACTOR = 0.4        # Tirador de apoyo: PdG contra un rival pegado a un aliado (pasa seguido)
 REMATE_FACTOR = 0.15      # Remate: Crítico frecuente contra Sentado o Inmovilizado
+TIRO_VUELO_FACTOR = 0.15  # Tiro al vuelo (tiroVuelo, 2026-12-08): PdG solo contra lo que vuela o levita (pocos rivales; «un bono menor», dueño)
+GOLPE_GRACIA_FACTOR = 0.4 # Leña al caído (golpeGracia, 2026-12-08): daño fijo solo contra un blanco con la mitad de la vida o menos (~4 de cada 10 disparos)
 PRIMER_DISPARO_FACTOR = 0.3   # Primer disparo del combate: un dado más, una vez por combate
-PUNTA_DIAMANTE_PC = 1.0   # Perfora +2 contra Defensa 12 o más
+PUNTA_DIAMANTE_PC = 1.3   # Perfora +2 contra Defensa 10 o más (era 12 y 1,0 hasta el 2026-12-08: con 10 pasa más seguido)
 REMACHADORA_PC = 2.0      # Perfora +1 por golpe seguido, hasta +3
 RECUPERABLE_PC = 0.5      # el virote especial que erra no se rompe
 CARGADOR_PC = 0.5         # por virote especial del combate sin su No2
@@ -323,7 +331,7 @@ TIRO_RAPIDO_FACTOR = 1.5    # × (Recarga − 1), + 0,5: cada disparo más cuest
 ARCO_PC = {'enCuerda': 0.8, 'encadenar': 1.5, 'respiracion': 0.8, 'racha': 1.0, 'tiroAltoLimpio': 1.0, 'abanico': 0.8, 'minimaLarga': -1.0}
 # La Lectura del viento hasta +N (medida 2026-10-11, revision-arcos.md: con 1d4+1 el Shooter pasa de ~68 % a 97 / 126 / 181 % con tope 1 / 2 / 3).
 LECTURA_PC = {1: 1.8, 2: 3.8, 3: 6.0}
-CORRE_FACTOR = 0.3          # Contra el que corre: PdG solo contra el que se movió 3 o más
+CORRE_FACTOR = 0.3          # Blanco en movimiento: PdG solo contra el que se movió 3 o más
 MATAGENTE_FACTOR = 0.45     # Contra humanos: los humanos y humanoides son muchos de los rivales
 ARCO_DURO_PC = -1.5         # Arco duro: −2 PdG si la Fuerza no llega (pesa en el Shooter, que tiene poca)
 
@@ -341,7 +349,7 @@ def extras(arma):
     n += 1 if arma.get('armaDeRango') and not arma.get('arco') and arma.get('tiroAlto') else 0
     n += 1 if arma.get('armaDeRango') and (arma.get('ideal') or {}).get('donde') else 0
     n += sum(1 for k in ('tensar', 'largoAlcance', 'emboscada', 'matabestias', 'contraMarcado', 'espaldaDistancia', 'afinidad', 'caida', 'apuntadaFirme', 'tiradorApoyo',
-                         'remate', 'primerDisparo', 'puntaDiamante', 'remachadora', 'recuperable', 'cargador', 'carcajExtra', 'dobleCuerda', 'tiroRapido',
+                         'remate', 'golpeGracia', 'tiroVuelo', 'primerDisparo', 'puntaDiamante', 'remachadora', 'recuperable', 'cargador', 'carcajExtra', 'dobleCuerda', 'tiroRapido',
                          'enCuerda', 'encadenar', 'respiracion', 'racha', 'lectura', 'tiroAltoLimpio', 'contraCorre', 'abanico', 'matagente', 'matasobrenatural', 'emboscadaPot', 'emboscadaPdg') if arma.get('armaDeRango') and arma.get(k))
     return n
 

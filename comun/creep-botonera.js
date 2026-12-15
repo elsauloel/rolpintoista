@@ -20,9 +20,9 @@ const CreepBotonera = (() => {
   function formulasCombate(sc){
     const f = (v, id) => { const x = formulaParaValor(v); return x ? x.formula + ' ÷2'.repeat(Combatiente.mitadesDeTirada(sc.estados, id)) : ''; };
     return {
-      pdg: f(C().statValor(sc, 'pdg'), 'pdg'),
+      pdg: f(C().statValor(sc, 'pdg') + C().pdgExtra(sc), 'pdg'),   // + la familia del arma (guantes, Maestría en armas pesadas: 2026-11-20)
       eva: f(C().statValor(sc, 'eva'), 'eva'),
-      parry: f(C().statValor(sc, 'parry'), 'parry'),
+      parry: f(C().parryValor(sc), 'parry'),   // con la pieza de siempre (sus bonos de Parry, solo los de esa: 2026-11-07)
       bloqueo: f(C().bloqueoValor(sc)),
       fuerza: f(C().fuerzaGolpeValor(sc)),
     };
@@ -60,7 +60,7 @@ const CreepBotonera = (() => {
     const cualAtaque = num(sc.ataquesTurno) === 0 ? 'primer ataque del turno (Tipo ÷ 2)' : 'ataque extra (Tipo completo)';
 
     const tileStat = d => `
-    <button type="button" class="botonera-tile" data-tirarstatcreep="${sc.id}:${d.id}" title="${esc(d.label)}">
+    <button type="button" class="botonera-tile" data-tirarstatcreep="${sc.id}:${d.id}" title="${esc(d.label)}${d.id === 'ini' && C().iniFijo(sc).val ? ` — al tirar, +${fmt(C().iniFijo(sc).val)} fijo al resultado (${esc(C().iniFijo(sc).de)})` : ''}">
       ${lupaBotonHtml(`${sc.id}|stat|${d.id}`)}
       <span class="bt-label">${esc(d.label)}</span>
       <span class="bt-value">${fmt(statValor(sc, d.id))}</span>
@@ -95,11 +95,11 @@ const CreepBotonera = (() => {
     ];
     // Atacar es siempre un ataque normal (dueño, 2026-10-06): la oportunidad y el contraataque los ofrece el mapa solo; esto, a mano.
     combate.push({nombre: '↪ Oportunidad o contraataque, a mano', dado: '', soloTexto: true, motivo: 'A mano, por si el mapa no lo detectó: el ataque de oportunidad se ofrece solo cuando un rival se aleja, y el contraataque después de ganar el Parry y el Bloqueo. Atacar es siempre un ataque normal.', attr: `data-otroataquecreep="${sc.id}"`});
-    // ✨ Sus armas especiales (2026-10-05): un «Atacar» más cada una, con su costo (No2) y su espera (el SP de un creep, ver CreepAcciones).
+    // ✨ Sus armas especiales (2026-10-05): un «Atacar» más cada una, con su costo: No2 y SP (desde el 2026-12-11 pagan SP también en modo cooldown, sin espera).
     if(typeof CreepAcciones !== 'undefined' && CreepAcciones.especialesCreep) CreepAcciones.especialesCreep(sc).forEach(it => {
       const c = CreepAcciones.costoEspecialCreep(sc, it), e = it.especial || {}, sinNitros = num(sc.nitros) < c.no2;
-      combate.push({nombre: `✨ Atacar · ${e.nombre || it.nombre} · ${fmt(c.no2)} No2${c.enEspera ? ` · en espera ${fmt(c.enEspera)}` : ''}`, dado: e.dano ? `${e.dano}${e.sumaEspecial ? (e.sumaEspecial === true ? ' + Ef.Esp' : num(e.sumaEspecial) === 0.25 ? ' + ¼ Ef.Esp' : ' + ½ Ef.Esp') : ''}` : '✨',
-        sinNitros: sinNitros || c.enEspera > 0, motivo: `${c.enEspera ? `En espera ${fmt(c.enEspera)} turno(s) · ` : sinNitros ? 'Sin No2 · ' : ''}Cuesta ${fmt(c.no2)} No2 y deja ${fmt(c.espera)} turno(s) de espera (su SP ${fmt(num(e.sp))}) · ${String(it.detalle || '').split(' ⚙')[0]}`,
+      combate.push({nombre: `✨ Atacar · ${e.nombre || it.nombre} · ${fmt(c.no2)} No2${c.sp ? ` · ${fmt(c.sp)} SP` : ''}`, dado: e.dano ? `${e.dano}${e.sumaEspecial ? (e.sumaEspecial === true ? ' + Ef.Esp' : num(e.sumaEspecial) === 0.25 ? ' + ¼ Ef.Esp' : ' + ½ Ef.Esp') : ''}` : '✨',
+        sinNitros: sinNitros || c.enEspera > 0, motivo: `${c.enEspera ? `En espera ${fmt(c.enEspera)} turno(s) · ` : sinNitros ? 'Sin No2 · ' : ''}Cuesta ${fmt(c.no2)} No2${c.sp ? ` y ${fmt(c.sp)} SP (tiene ${fmt(CreepCalculo.spActual(sc))})` : ''} · ${String(it.detalle || '').split(' ⚙')[0]}`,
         attr: `data-especialcreep="${sc.id}:${it.id}"`});
     });
     // Sentado: levantarse cuesta 1 No2 y saca el estado (ver data-levantarcreep).
@@ -141,31 +141,70 @@ const CreepBotonera = (() => {
       <span class="bt-label">${esc(f.nombre)}</span><span class="bt-value bt-value-formula">🎲${f.dado ? ` ${esc(f.dado)}` : ''}</span>${f.mt.html}
     </button>`).join('');
 
-    const filasHab = sc.habilidades.map(h => {
+    // 🧩 Las piezas de otra habilidad (Excavar, 2026-12-11: «al salir del pozo, en la misma tarjeta de excavar te tiene que aparecer el botón golpe desde
+    // abajo»): van debajo de la suya, corridas a la derecha, como parte de su tarjeta.
+    const basePieza = h => h && h.piezaDe ? sc.habilidades.find(x => x && x !== h && !x.piezaDe && (x.nombre === h.piezaDe || (h.piezaDe === 'Excavar' && x.excavar))) : null;
+    const ordenHabs = [];
+    sc.habilidades.forEach(h => { if(!basePieza(h)) ordenHabs.push(h); });
+    sc.habilidades.forEach(h => { const b = basePieza(h); if(b){ const k = ordenHabs.lastIndexOf(ordenHabs.filter(x => x === b || basePieza(x) === b).pop()); ordenHabs.splice(k + 1, 0, h); } });
+    const filasHab = ordenHabs.map(h => {
       const bloqueo = bloqueoHab(sc, h);
       const costo = costoNitrosHab(sc, h);
       const partes = [costoHabTxt(sc, h)];
       if(num(h.cd) > 0 && !C().modoSP(sc)) partes.push(`CD ${fmt(num(h.cd))}`);   // (en modo SP no hay cooldown)
       // 💧 Sin SP suficiente en modo SP (dueño, 2026-10-29): en rojo, pero se deja ejecutar (avisa antes: CreepAcciones.confirmarSP).
-      const sinSp = !bloqueo && C().modoSP(sc) && !(h.excavar && h.emerger) && C().spActual(sc) < C().costoSpHab(sc, h);
+      const sinSp = !bloqueo && C().modoSP(sc) && !h.excavar && C().spActual(sc) < C().costoSpHab(sc, h);
       // 🚫 Lo que falta, con números (2026-11-05, dueño: «el botón ejecutar apagado no te dice por qué»).
       const bloqueoTxt = bloqueo === 'Sin No2' ? `No2 insuficiente: cuesta ${fmt(costo)}, tiene ${fmt(num(sc.nitros))}` : bloqueo === 'Sin vida' ? `Vida insuficiente: cuesta ${fmt(num(h.hpCosto))}, tiene ${fmt(num(sc.hp))}` : bloqueo;
       const motivo = bloqueo ? `${bloqueoTxt} · ${partes.join(' · ')}` : sinSp ? `Sin SP · ${partes.join(' · ')}` : partes.join(' · ');
-      return {id: h.id, nombre: h.nombre || 'Sin nombre', disabled: !!bloqueo, rojo: sinSp, motivo, attr:`data-ejecutar="${sc.id}:${h.id}"`, flash: Combatiente.esFlash(h), boton: botonHabTxt(h), segunda: botonSegundaHab(h, sc), cdHtml: C().modoSP(sc) ? '' : cdControlesHtml(sc, h)};
+      return {id: h.id, nombre: h.nombre || 'Sin nombre', pieza: !!basePieza(h), detalle: h.detalle || '', hab: h, disabled: !!bloqueo, rojo: sinSp, motivo, attr:`data-ejecutar="${sc.id}:${h.id}"`, flash: Combatiente.esFlash(h), boton: botonHabTxt(h), segunda: botonSegundaHab(h, sc), cdHtml: C().modoSP(sc) ? '' : cdControlesHtml(sc, h)};
     });
 
     // ⌨ Los atajos (2026-11-03, dueño): el cuadradito a la izquierda, solo si la pantalla lo pide (el mapa). comun/atajos.js
     const at = o.atajos && typeof Atajos !== 'undefined' ? (sc.atajos || {}) : null;
     const filaHab = f => `
-    <div class="accion-row">
-      ${at ? Atajos.cuadroHtml(at, 'hab', f.id) : ''}<div class="accion-nombre">${esc(f.nombre)}</div>
+    <div class="accion-row"${f.pieza ? ' style="margin-left:22px;border-left:2px solid #7a5532;padding-left:8px"' : ''}>
+      ${at ? Atajos.cuadroHtml(at, 'hab', f.id) : ''}<div class="accion-nombre">${f.pieza ? '↳ ' : ''}${esc(f.nombre)}</div>
       <span class="hab-estado ${f.disabled || f.rojo?'cd':'ok'}"${f.disabled && /insuficiente/.test(f.motivo) ? ' style="color:#ff8a80;font-weight:700"' : ''}>${esc(f.motivo)}</span>
       <button class="verbtn" data-verhabaccion="${sc.id}:${f.id}">Ver</button>
       ${lupaBotonHtml(`${sc.id}|hab|${f.id}`, 'mini')}
-      <button class="hab-ejecutar${f.flash ? ' bt-flash' : ''}" ${f.attr} ${f.disabled?'disabled':''}${f.flash ? ' title="⚡ Flash: se puede usar en turno ajeno (cuesta el doble)"' : ''}>${f.boton || 'Ejecutar'}</button>
+      <button class="hab-ejecutar${f.flash ? ' bt-flash' : ''}" ${f.attr} ${typeof TipEjecutar !== 'undefined' ? TipEjecutar.attrs(f.nombre, f.detalle, f.hab) : ''} ${f.disabled?'disabled':''}${f.flash ? ' title="⚡ Flash: se puede usar en turno ajeno (cuesta el doble)"' : ''}>${f.boton || 'Ejecutar'}</button>
       ${f.segunda || ''}
       ${f.cdHtml || ''}
     </div>`;
+
+    // 🧠 Control Mental (P476, 2026-12-14, dueño: «en la botonera solamente va a haber los botones de atacar, probabilidad de golpe y los botones de los
+    // skills, con su descripción, su costo, el botón de ejecutar»): lo que ve quien lo controla. Sin Ver, sin 🔍, sin cooldown a mano, sin defensas.
+    if(o.control){
+      const ataques = combate.filter(f => /data-(atacarcreep|especialcreep)=/.test(f.attr || ''));
+      const filaCtl = f => `
+      <div class="accion-row" style="display:block${f.pieza ? ';margin-left:22px;border-left:2px solid #7a5532;padding-left:8px' : ''}">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div class="accion-nombre">${f.pieza ? '↳ ' : ''}${esc(f.nombre)}</div>
+          <span class="hab-estado ${f.disabled ? 'cd' : 'ok'}">${esc(String(f.motivo || '').replace(/^Sin SP · /, '').replace(/(\d+) SP/, '$1 SP (los pagás vos)'))}</span>
+          <button class="hab-ejecutar${f.flash ? ' bt-flash' : ''}" ${f.attr} ${f.disabled ? 'disabled' : ''}>${esc(f.boton)}</button>
+          ${f.segunda || ''}
+        </div>
+        ${f.detalle ? `<div class="hint" style="margin-top:4px;white-space:pre-line">${esc(f.detalle)}</div>` : ''}
+      </div>`;
+      const cuerpoCtl = `
+    <div class="botonera-caja">
+      <div class="hint" style="margin-bottom:8px">🧠 Lo controlás hasta que se le acaben los No2 o toques «Finalizar control». Los SP de sus habilidades los pagás vos.</div>
+      <button type="button" class="btn" data-control-fin="${esc(sc.id)}" style="background:#5a2d82;color:#fff;font-weight:700">🧠 Finalizar control</button>
+    </div>
+    <div class="botonera-caja">
+      <div class="acciones-grupo-label" style="margin-top:0">Atacar</div>
+      <div class="botonera-combate-grid">${ataques.map(f => `
+        <button type="button" class="botonera-tile${f.sinNitros ? ' bt-sin-nitros' : ''}${f.mt.clase}" ${f.attr} title="${esc(f.motivo + f.mt.titulo)}">
+          <span class="bt-label">${esc(f.nombre)}</span><span class="bt-value bt-value-formula">🎲${f.dado ? ` ${esc(f.dado)}` : ''}</span>${f.mt.html}
+        </button>`).join('') || '<div class="hint">No tiene con qué atacar.</div>'}</div>
+    </div>
+    <div class="botonera-caja">
+      <div class="acciones-grupo-label" style="margin-top:0">Habilidades</div>
+      <div class="botonera-list-grid">${filasHab.filter(f => !(num(f.hab && f.hab.hpCosto) > 0)).map(filaCtl).join('') || '<div class="hint">No tiene habilidades.</div>'}</div>
+    </div>`;
+      return {titulo: sc.nombre, badge: `🧠 Controlado · No2 ${fmt(num(sc.nitros))}/${fmt(nitrosMax(sc))}`, html: cuerpoCtl + Combatiente.FLASH_CSS};
+    }
 
     const cuerpo = `
     <div class="botonera-grid botonera-grid-even">
@@ -204,11 +243,11 @@ const CreepBotonera = (() => {
     </div>
     <div class="botonera-caja">
       <div class="acciones-grupo-label" style="margin-top:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap">Habilidades
-        <button type="button" class="btn chico" data-modosp="${esc(sc.id)}" title="Probar sus habilidades pagando con SP (sin cooldown) o con cooldown, como siempre">${C().modoSP(sc) ? `💧 Con SP · ${fmt(C().spActual(sc))}/${fmt(C().spMax(sc))} (recarga ${fmt(C().spRegen(sc))})` : '⏱ Con cooldown'} ⇄</button></div>
+        <button type="button" class="btn chico" data-modosp="${esc(sc.id)}" title="Probar sus habilidades pagando con SP (sin cooldown) o con cooldown, como siempre">${C().modoSP(sc) ? `💧 Con SP · ${fmt(C().spActual(sc))}/${fmt(C().spMax(sc))} (recarga ${fmt(C().spRegen(sc))})` : `⏱ Con cooldown · SP ${fmt(C().spActual(sc))}/${fmt(C().spMax(sc))} (sin recarga)`} ⇄</button></div>
       <div class="botonera-list-grid">${filasHab.map(filaHab).join('')}</div>
     </div>
     ${cinturonHtml(sc, o)}${at ? `<style>${Atajos.CSS}</style>` : ''}`;
-    return {titulo: sc.nombre, badge: `No2 ${fmt(num(sc.nitros))}/${fmt(nitrosMax(sc))}${C().modoSP(sc) ? ` · SP ${fmt(C().spActual(sc))}/${fmt(C().spMax(sc))}` : ''}`, html: cuerpo + Combatiente.FLASH_CSS};
+    return {titulo: sc.nombre, badge: `No2 ${fmt(num(sc.nitros))}/${fmt(nitrosMax(sc))} · SP ${fmt(C().spActual(sc))}/${fmt(C().spMax(sc))}`, html: cuerpo + Combatiente.FLASH_CSS};
   }
 
   /* El cinturón del creep (2026-10-04): 1 ranura = 1 unidad, base 5; usar uno cuesta 1 No2. opts.consumibles = [{id, nombre, tier}] del

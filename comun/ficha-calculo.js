@@ -82,7 +82,7 @@ const FichaCalculo = (() => {
     {id:'evacontra', label:'Evasión contra contraataque', full:'Evasión extra cuando te contraatacan (no suma al Parry)'},
     // (2026-10-16, dueño: lo que vuela, −1 contra los ataques de rango) — Combatiente.evaExtraDuelo, con contraDisparo.
     {id:'evadisparo', label:'Evasión contra disparos', full:'Evasión extra (o de menos, si es negativa) cuando te disparan con un arma a distancia: arco, ballesta, honda o arrojadiza (no suma al Parry)'},
-    // Mecánicas de los pies (2026-10-04, dueño). Las de chance van en % (33 = 5–6 en d6, 50 = 2 en d2, 20 = 9–10 en d10…: Combatiente.chanceDado; 100 = siempre).
+    // Mecánicas de los pies (2026-10-04, dueño). Las de chance van en % (33 = 5–6 en d6, 50 = 4–6 en d6, 20 = 9–10 en d10…: Combatiente.chanceDado; 100 = siempre).
     {id:'pasosbaile', label:'Pasos de baile', full:'Evasión extra si ya te moviste en la ronda'},
     {id:'pisadaatenta', label:'Pisada atenta', full:'Al pasar al lado de una trampa escondida, tirás Percepción para descubrirla (como la Percepción aumentada, solo trampas)'},
     {id:'inamovible', label:'Inamovible (%)', full:'Chance (en %) de que no te muevan contra tu voluntad (empujes, portales): 33 = 5–6 en d6, 50 = 4–6, 100 = siempre'},
@@ -102,10 +102,25 @@ const FichaCalculo = (() => {
     {id:'rescritmitad', label:'Mañas de sobreviviente', full:'Con la vida a la mitad o menos: + a la Resistencia a crítico contra todos los Tipos (se suma en el duelo)'},
     {id:'rescritcuarto', label:'Contra las cuerdas', full:'Con la vida en menos de un cuarto: + a la Resistencia a crítico contra todos los Tipos (se suma en el duelo)'},
     {id:'pasossilenciosos', label:'Paso ligero', full:'Paso ligero: no te oyen acercarte por la espalda (se te ve recién al quedar pegado, sin darle tiempo a darse vuelta) y atacar por la espalda te suma +1 PdG más'},
+    {id:'asfixia', label:'Esporas que asfixian', full:'Esporas que asfixian: cada golpe físico que te pega, tu PdG.Esp contra la Res.Esp de cada uno pegado (rivales y aliados); si no la resiste, 1d6 tóxico y pierde 1 No2 + 1 cada 5 de diferencia (el mapa)'},
+    {id:'esporas', label:'Esporas de confusión', full:'Esporas de confusión: cada golpe físico que te pega, tu Ef.Esp contra la Res.Mt de cada rival pegado; si no la resiste, Confusión 1 turno (el mapa)'},
+    {id:'zumbido', label:'Zumbido', full:'Zumbido: cada rival que queda pegado tira su Res.CC contra tu Destreza; si no la resiste, −2 PdG mientras siga pegado (el mapa)'},
     {id:'ritmo', label:'Marcar el ritmo', full:'Marcar el ritmo: al empezar la ronda, los aliados pegados a vos suben ese número de lugares en el orden de turnos'},
     {id:'gentileza', label:'Devolver gentileza', full:'Devolver gentileza: si ganás el Parry y el Bloqueo, podés contraatacar (lo de un primer ataque, sin bonus)'},
+    {id:'curamas', label:'Manos de curandero', full:'Manos de curandero: cada cura a uno solo que das cura ese número de vida más'},
+    {id:'curamasarea', label:'Manos de curandero (área)', full:'Manos de curandero: cada cura en área o por turno que das cura ese número de vida más a cada uno'},
+    {id:'escurridizo', label:'Escurridizo', full:'Escurridizo: si ganás la Evasión contra un golpe cuerpo a cuerpo, podés moverte 1 casilla sin dar ataques de oportunidad (pagando su No2)'},
+    {id:'ojocarancho', label:'Ojo de carancho', full:'Ojo de carancho: + ese número a la Probabilidad de Golpe (PdG o PdG.Esp, armas y hechizos) contra un rival que tenga algún estado malo encima'},
+    {id:'ensana', label:'Ensañamiento', full:'Ensañamiento: + ese número al daño contra quien tenga algún estado alterado negativo (lo suma el mapa)'},
+    {id:'enjambre', label:'Táctica de enjambre', full:'Táctica de enjambre: + ese número a la Probabilidad de Golpe por cada aliado pegado a vos al atacar con tu arma (lo suma el mapa)'},
+    {id:'trinchera', label:'Aguante de trinchera', full:'Aguante de trinchera: + ese número a la Defensa y a la Defensa especial por cada enemigo pegado a vos cuando te llega el golpe (lo suma el mapa)'},
+    {id:'sedbatalla', label:'Sed de batalla', full:'Sed de batalla: cuando un rival cae por tu golpe, ganás ese número de No2 (aunque pases de tu máximo)'},
+    {id:'drenaesencia', label:'Drenar esencia', full:'Drenar esencia: cada crítico tuyo le roba al golpeado ese número de SP (si los tiene) y te los pasa (sin pasar de tu máximo)'},
     {id:'sedsangre', label:'Sed de sangre', full:'Sed de sangre: cuando un rival cae por tu golpe, subís ese número de lugares en el orden de turnos'},
-    {id:'prisa', label:'Prisa', full:'Prisa: vas primero en el orden de turnos (antes que todos los que no la tienen); entre dos con Prisa decide la tirada de iniciativa'},
+    {id:'prisa', label:'Prisa (versión vieja)', full:'Prisa, versión vieja: ya no hace nada. Desde el 2026-11-22 la pasiva Prisa da +5 fijo al resultado de la Iniciativa (la copia vieja se convierte sola)'},
+    // 💨 Iniciativa fija (2026-11-22, dueño: la Prisa «+5 al resultado de la tirada. Fijo»): se suma al RESULTADO de la tirada de Iniciativa, no al número
+    // que da el tamaño del dado (Combatiente.conIniFijo). La da la Prisa (+5).
+    {id:'inifijo', label:'Iniciativa fija', full:'Iniciativa fija: + ese número al resultado de tu tirada de Iniciativa (el dado no cambia). La Prisa da +5'},
     {id:'morral', label:'Morral de cazador', full:'Los trofeos no ocupan ranuras de la mochila'},
     {id:'pasamanos', label:'Pasamanos', full:'En combate, pasarle a un aliado al lado algo del cinturón no cuesta No2'},
     {id:'alforja', label:'Alforja compartida', full:'En combate, un aliado al lado puede sacar un consumible de tu mochila por 1 No2'},
@@ -116,6 +131,21 @@ const FichaCalculo = (() => {
     {id:'pdgt8', label:'PdG con hachas', full:'PdG extra al atacar con un hacha (Tipo 8)'},
     {id:'pdgt10', label:'PdG con contundentes', full:'PdG extra al atacar con un arma contundente (Tipo 10)'},
     {id:'pdgdist', label:'PdG a distancia', full:'PdG extra al atacar con un arma a distancia'},
+    // 🔨 Maestría en armas pesadas (2026-11-20, dueño): Parry extra solo al parar con un arma de esa familia (no con un escudo).
+    {id:'parryt10', label:'Parry con contundentes', full:'Parry extra al parar con un arma contundente (Tipo 10); no con un escudo'},
+    // ⚔ Las maestrías por familia de arma (2026-11-20, dueño): cada una vale solo con un arma de esa familia en la mano (Combatiente.MAESTRIA_STATS).
+    {id:'dmgt4', label:'Daño con punzantes', full:'Daño extra al pegar con un arma punzante cuerpo a cuerpo (Tipo 4; no arcos ni ballestas)'},
+    {id:'oport4', label:'PdG de oportunidad con punzantes', full:'PdG extra en un ataque de oportunidad con un arma punzante cuerpo a cuerpo (Tipo 4)'},
+    {id:'espaldat4', label:'PdG por la espalda con punzantes', full:'PdG extra al pegar por la espalda con un arma punzante cuerpo a cuerpo (Tipo 4); lo suma el mapa'},
+    {id:'parryt6', label:'Parry con cortantes', full:'Parry extra al parar con un arma cortante (Tipo 6); no con un escudo'},
+    {id:'bloqueot6', label:'Bloqueo con cortantes', full:'Bloqueo extra al bloquear con un arma cortante (Tipo 6); no con un escudo'},
+    {id:'contrat6', label:'PdG de contraataque con cortantes', full:'PdG extra en un contraataque con un arma cortante (Tipo 6)'},
+    {id:'ahorrot8', label:'Hachas: ataques seguidos más baratos', full:'No2 de menos que cuesta cada ataque con un hacha (Tipo 8) desde el segundo del turno con ella'},
+    {id:'bloqueot8', label:'Bloqueo con hachas', full:'Bloqueo extra al bloquear con un hacha (Tipo 8); no con un escudo'},
+    {id:'pdgarco', label:'PdG con arcos', full:'PdG extra al disparar con un arco'},
+    {id:'critpotarco', label:'Crítico potente con arcos', full:'Crítico potente extra al disparar con un arco'},
+    {id:'pdgballesta', label:'PdG con ballestas', full:'PdG extra al disparar con una ballesta'},
+    {id:'perforaballesta', label:'Perfora con ballestas', full:'Perfora extra al disparar con una ballesta (se suma a la del arma y a la del virote)'},
     {id:'oporahorro', label:'Oportunidad más barata', full:'No2 de menos que cuesta tu ataque de oportunidad (nunca menos de 0)'},
     {id:'contraahorro', label:'Contraataque más barato', full:'No2 de menos que cuesta tu contraataque, el que hacés después de ganar un Parry (nunca menos de 0)'},
     {id:'soltarse', label:'Soltarse', full:'Suma a la tirada para soltarte de una red, un cepo o una telaraña'},
@@ -126,7 +156,7 @@ const FichaCalculo = (() => {
     // Torso rígido de Buena calidad (2026-10-06, dueño).
     // Pies de Buena calidad (2026-10-06, dueño).
     {id:'levantarse', label:'Levantarse rápido', full:'Levantarse de Sentado cuesta esta cantidad de No2 menos (nunca menos de 0)'},
-    {id:'levitar', label:'Levitar', full:'Los primeros N casilleros que te movés en cada turno no tocan el piso: no te frena el terreno lento, no pisás ni detectás trampas y no te quema el terreno incendiado (las zonas sí te alcanzan: pueden ser nubes); al terminar el turno tocás el piso'},
+    {id:'levitar', label:'Levitar', full:'Los primeros N casilleros que te movés en cada turno no tocan el piso: no te frena el terreno lento, no pisás ni detectás trampas y no te toca lo que es solo del piso (el terreno incendiado y las zonas del aire sí te alcanzan: pueden ser fuego o nubes); al terminar el turno tocás el piso'},
     {id:'suelagruesa', label:'Suela gruesa', full:'Lo que pisás (zonas y trampas) te hace esta cantidad menos de daño'},
     {id:'meditar', label:'Meditar', full:'Si no te moviste en tu turno anterior, al empezar el tuyo recuperás esta cantidad de SP'},
     // Piernas de Buena calidad (2026-10-06, dueño).
@@ -135,15 +165,28 @@ const FichaCalculo = (() => {
     {id:'cascara', label:'Cáscara protectora', full:'Al empezar cada combate, un escudo de esta cantidad que no se recarga'},
     {id:'primerasangre', label:'Primera sangre', full:'Daño extra en tu primer ataque del combate, si pega'},
     {id:'calma', label:'Calma', full:'Si no atacaste en tu turno, al terminarlo recuperás esta cantidad de No2'},
-    {id:'foco', label:'Foco', full:'PdG.Esp extra si no te moviste en este turno'},
+    {id:'foco', label:'Foco', full:'PdG.Esp extra si no te moviste ni en esta ronda ni en la anterior'},
     {id:'pulso', label:'Puntería certera', full:'PdG extra si no te moviste ni en esta ronda ni en la anterior'},
-    {id:'pasofantasma', label:'Paso fantasma', full:'Evasión extra en tu próxima Evasión después de moverte 3 casilleros o más (una sola tirada)'},
+    {id:'pulsodano', label:'Puntería certera: daño', full:'Daño extra con un arma si no te moviste ni en esta ronda ni en la anterior (el Anillo de Puntería Certera Bueno)'},
+    {id:'focoefesp', label:'Foco: Ef.Esp', full:'Ef.Esp extra en una habilidad que tira PdG.Esp si no te moviste ni en esta ronda ni en la anterior (el Anillo de Foco Arcano Bueno)'},
+    {id:'pasofantasma', label:'Paso fantasma', full:'Evasión extra en tu próxima Evasión después de moverte 3 casilleros o más seguidos, sin otra acción en el medio, aunque sean varios movimientos: 1 + 2 suman (una sola tirada; una vez por ronda, de tu turno a tu turno siguiente, y si no lo usaste se vence al empezar tu turno; no se acumula: moverte 6 da lo mismo; cuentan caminar, la Carga y el Takle; el Salto y el Dash no cuentan y cortan la cuenta, igual que cualquier otra acción)'},
     {id:'cambiante', label:'Cambiante', full:'Al empezar el combate elegís Res. fuego, hielo o eléctrica: suma esta cantidad'},
     {id:'absorbearmadura', label:'Armadura indestructible', full:'La primera Armadura rota de cada combate se absorbe'},
     {id:'impulsofue', label:'Fuerza del Toro', full:'Una vez por combate, +N a tu última tirada de Fuerza (como la Polilla)'},
     {id:'impulsodes', label:'Manos Ligeras', full:'Una vez por combate, +N a tu última tirada de Destreza (como la Polilla)'},
     {id:'impulsoesp', label:'Clarividencia', full:'Una vez por combate, +N a tu última tirada de Especial (como la Polilla)'},
     {id:'impulsocon', label:'Piel de Roble', full:'Una vez por combate, +N a tu última tirada de Constitución (como la Polilla)'},
+    {id:'polillaanillo', label:'Polilla mística (anillo)', full:'En cada combate empezás con la Polilla mística revoloteando: una vez, +2 a una tirada (el mapa la pone al empezar el combate)'},   // 🦋 (2026-12-02)
+    // 💍 Los anillos del 2026-12-08 (dueño): el mapa y el turno los aplican solos.
+    {id:'caracol', label:'Caparazón del caracol', full:'Si en tu turno no te moviste, al terminarlo ganás un escudo de esta cantidad (se acumula hasta 3 veces eso; se va al terminar el combate)'},
+    {id:'espejocolores', label:'Espejito de colores (%)', full:'Chance (en %) de que un estado malo que te pone otro en un duelo le rebote a quien te lo puso'},
+    {id:'transmutacion', label:'Transmutación (%)', full:'De cada daño especial (mágico o elemental) que te entra, este % vuelve como SP (mínimo 1)'},
+    {id:'pastor', label:'Pastor', full:'Una de tus invocaciones (la primera) cuesta esta cantidad menos de SP para mantenerla y de No2 para jugar su turno'},
+    {id:'pendulo', label:'Péndulo', full:'Al empezar tu turno, 1d6: par, PdG +N; impar, Evasión +N, hasta tu próximo turno'},
+    {id:'regateo', label:'Regateo (%)', full:'En las tiendas pagás este % menos y te pagan este % más cuando vendés'},
+    {id:'hambre', label:'Hambre', full:'Cada golpe que das te cura N; cada turno que terminás sin haber pegado perdés vida (lo que diga «Hambre: lo que saca», o N si no dice; no baja de 1)'},
+    {id:'hambrepierde', label:'Hambre: lo que saca', full:'Con el Anillo del hambre: cuánta vida perdés al terminar un turno sin haber pegado'},
+    {id:'vaquita', label:'Vaquita de San Antonio', full:'En cada combate, el primer estado malo que te pone otro se cancela solo (el mapa pone la vaquita al empezar el combate)'},   // 🐞 (2026-11-10)
     {id:'pasodoble', label:'Primer paso doble', full:'El primer casillero que te movés en cada turno cuesta el doble (como Lento): la contra de las piernas pesadas'},
     {id:'guardian', label:'Guardián', full:'Los aliados que están al lado tuyo tienen +N Defensa (el mapa la suma sola al aplicarles el daño; no se acumula con otro guardián)'},
     {id:'escolta', label:'Escolta (a mano)', full:'Una vez por turno podés recibir vos el golpe dirigido a un aliado al lado (1 No2). Se resuelve a mano'},
@@ -180,7 +223,7 @@ const FichaCalculo = (() => {
     cabeza:'cabeza', manos:'manos', piernas:'piernas', pies:'pies',
     cinturon:'cinturon', mochila:'mochila', carcaj:'carcaj',
   };
-  const SLOT_LABEL = {mano:'Mano (una mano)', escudo:'Escudo', armadura:'Armadura', cabeza:'Cabeza', manos:'Manos', piernas:'Piernas', pies:'Pies', cinturon:'Cinturón', mochila:'Mochila', carcaj:'Carcaj', otro:'Otro'};
+  const SLOT_LABEL = {mano:'Mano (una mano)', escudo:'Escudo', armadura:'Armadura', cabeza:'Cabeza', manos:'Manos (guantes / defensa)', piernas:'Piernas', pies:'Pies', cinturon:'Cinturón', mochila:'Mochila', carcaj:'Carcaj', otro:'Otro'};
   function slotDe(tipoItem){ return SLOT_MAP[tipoItem] || 'otro'; }
 
   /* ---------- Durabilidad (docs/durabilidad.md; cuánta tiene cada ítem: comun/combatiente.js) ---------- */
@@ -213,6 +256,7 @@ const FichaCalculo = (() => {
     };
     (S.inventario || []).filter(i=>i.equipado).forEach(i => {
       if(itemRoto(i)) return;   // roto: ocupa el lugar pero no da ningún efecto
+      if(typeof Combatiente !== 'undefined' && Combatiente.equipoFueraPorForma && Combatiente.equipoFueraPorForma(S, i)) return;   // 🐺 transformado: pelea con lo natural
       (i.mods||[]).forEach(m => push(m, i.nombre, 'equipado', i.id));
       // Armadura rota de la pieza (o un escudo abollado, 2026-10-12): cada punto baja 1 su Defensa (sin pasar de lo que la pieza da).
       const ar = pierdeDefPorRotura(i) ? armRotaDe(i) : 0;
@@ -224,7 +268,7 @@ const FichaCalculo = (() => {
     });
     (S.pasivas || []).forEach(p => {
       const compras = pasivaCompras(p);
-      (p.mods||[]).forEach(m => push({stat:m.stat, val:num(m.val)*compras}, p.nombre + (compras>1 ? ' ×'+compras : ''), 'pasiva'));
+      (typeof Combatiente !== 'undefined' && Combatiente.modsPasiva ? Combatiente.modsPasiva(p) : (p.mods||[])).forEach(m => push({stat:m.stat, val:num(m.val)*compras}, p.nombre + (compras>1 ? ' ×'+compras : ''), 'pasiva'));   // (la Prisa vieja ya cuenta como +5 a Iniciativa)
     });
     (typeof Combatiente !== 'undefined' && Combatiente.sinPresasDebiles ? Combatiente.sinPresasDebiles(S.efectos || []) : (S.efectos || [])).filter(e=>e.activo !== false).forEach(e => (e.mods||[]).forEach(m => {   // (dos Presas: solo la más fuerte, 2026-10-25)
       const stacks = Math.max(1, num(e.stacks) || 1);
@@ -260,10 +304,14 @@ const FichaCalculo = (() => {
     STAT_LIST.forEach(s => ctx[s.id] = 0);
 
     const pesoEquipado = (S.inventario || []).filter(i=>i.equipado).reduce((a,i)=>a+num(i.peso),0);
+    // 🎒 La mochila pasada de ranuras también pesa (2026-11-23, dueño, P312 (a)): cada ranura de más cuenta como 1 de peso y se suma a lo equipado
+    // contra la Carga máxima. Las ranuras que da la mochila equipada y el Morral de cazador salen de las mismas cuentas (por eso, en cada pasada).
+    let ranurasDeMas = 0;
 
     const base = {};
     for(let pass=0; pass<4; pass++){
-      ctx.sobrecarga = Math.max(0, pesoEquipado - (ctx.crgmax||0));
+      ranurasDeMas = ranurasDeMasDe(S, ctx.capmochila, ctx.morral);
+      ctx.sobrecarga = Math.max(0, pesoEquipado + ranurasDeMas - (ctx.crgmax||0));
       STAT_LIST.forEach(s => {
         const v = evalFormula(S.formulas[s.id], ctx);
         base[s.id] = Number.isNaN(v) ? NaN : v;
@@ -288,7 +336,18 @@ const FichaCalculo = (() => {
     // Nitros, así que actúan al moverse (ver costoMoverCasillero).
     // Armadura arruinada se sacó (2026-09-21, repaso de debuffs): lo que la aplicaba pasó a sumar stacks de Armadura rota.
 
-    return {base, mods, modTotal, final, pesoEquipado, sobrecarga:ctx.sobrecarga};
+    ranurasDeMas = ranurasDeMasDe(S, final.capmochila, final.morral);
+    return {base, mods, modTotal, final, pesoEquipado, ranurasDeMas, pesoTotal: pesoEquipado + ranurasDeMas, sobrecarga: Math.max(0, pesoEquipado + ranurasDeMas - (Number.isNaN(final.crgmax) ? 0 : num(final.crgmax)))};
+  }
+  /* 🎒 Las ranuras de la mochila (las mismas cuentas que FichaEquipo, que las usa): lo que ocupa un ítem (al menos 1, salvo `sinRanura`; P158), lo
+     que ocupa la mochila (lo no equipado; con el Morral de cazador, los trofeos no) y su capacidad (S.caps.mochila + lo que da la mochila equipada).
+     Una capacidad de 0 o menos es «sin límite» (nunca queda pasada). */
+  const ranurasItem = i => (i && i.sinRanura) ? 0 : Math.max(1, Math.round(num(i && i.ranuras)) || 1);
+  const mochilaUsadaDe = (S, morral) => (S.inventario || []).filter(i => i && !i.equipado && !(num(morral) > 0 && i.trofeo)).reduce((a, i) => a + ranurasItem(i), 0);
+  const capMochilaDe = (S, capmochila) => num(S.caps && S.caps.mochila) + (Number.isNaN(Number(capmochila)) ? 0 : num(capmochila));
+  function ranurasDeMasDe(S, capmochila, morral){
+    const cap = capMochilaDe(S, capmochila);
+    return cap > 0 ? Math.max(0, mochilaUsadaDe(S, morral) - cap) : 0;
   }
 
   /* ---------- Iteración 2 — Nitros (No2) y SP: los costos (movido tal cual de ficha-personaje/js/01, 2026-10-01) ----------
@@ -320,7 +379,51 @@ const FichaCalculo = (() => {
     penalidadSobrecargaDefinida: false,
   };
 
-  return {IT2, GRUPOS, EXTRA, STAT_LIST, ATTR_LIST, MOD_TARGETS, STAT_LABEL, STAT_FULL, ES_ATTR,
+  // 💨 Lo fijo que se suma al resultado de la tirada de Iniciativa (la Prisa: +5), con de dónde sale → {val, de} (Combatiente.iniFijoDe).
+  function iniFijo(S, c){
+    c = c || calcular(S);
+    return Combatiente.iniFijoDe(((c.mods || {}).inifijo || []).map(m => ({nombre: m.origen, val: m.val})));
+  }
+  /* ❤ La vida sigue a los estados que suben o bajan la vida máxima (2026-11-29, P386 la B, P404): lo que le suman al máximo los estados que
+     cuentan (Combatiente.cuentaParaVida: no lo del equipo, los anillos, las pasivas ni lo derivado), medido con el cálculo entero (con y sin ellos). */
+  function vidaDeEstados(S){
+    if(!S) return 0;
+    const con = calcular(S).final.hpmax;
+    const sin = calcular({...S, efectos: (S.efectos || []).filter(e => !Combatiente.cuentaParaVida(e))}).final.hpmax;
+    const d = Math.round(num(con) - num(sin));
+    return Number.isFinite(d) ? d : 0;
+  }
+  /* EL lugar común de un personaje y sus invocaciones: lo llama el guardado (comun/ficha-sesion.js, `o.vidaAlDia`) cada vez que esta pantalla cambió
+     sus estados. `S.vidaEstados` (en la parte de los estados, viaja con ellos) = lo que la vida ya trae sumado por los estados; si ahora suman otra
+     cosa, la vida sube o baja esa diferencia (Combatiente.vidaPorEstados: no baja de 1 por esto; a un caído no se le toca). null = no se sabe
+     (la primera vez, o se le fueron los estados al caer): solo se anota. Las invocaciones, con InvCalculo.vidaEstadosAlDia. → true si cambió
+     la vida o el máximo de alguien. */
+  function vidaEstadosAlDia(S){
+    if(!S) return false;
+    let cambio = false;
+    try{
+      const ahora = vidaDeEstados(S), antes = S.vidaEstados;
+      if(antes === null || antes === undefined || !Number.isFinite(Number(antes))) S.vidaEstados = ahora;
+      else if(ahora !== Number(antes)){
+        S.vidaEstados = ahora;
+        const h = Combatiente.vidaPorEstados(S.hp, ahora - Number(antes));
+        if(h !== num(S.hp)){ S.hp = h; cambio = true; }
+      }
+      // ❤ (P448 la C, dueño, 2026-12-03) Al sacarse una pieza que da vida (o lo que sea que no es un estado: la vida de los estados ya se movió
+      // arriba), si la vida quedó por encima del máximo, se recorta al máximo, como con la Con. Al ponérsela no sube. A un caído no se le toca.
+      const max = num(calcular(S).final.hpmax);
+      if(Number.isFinite(max) && max > 0 && num(S.hp) > max){ S.hp = max; cambio = true; }
+    }catch(err){ console.error('La vida de los estados (personaje):', err); }
+    if(typeof InvCalculo !== 'undefined' && InvCalculo.vidaEstadosAlDia)
+      (S.invocaciones || []).forEach(inv => { try{ if(InvCalculo.vidaEstadosAlDia(inv)) cambio = true; }catch(err){ console.error('La vida de los estados (invocación):', err); } });
+    // ❤ (P355) si bajó la vida máxima, la Vida extra que pasa el tope nuevo se recorta (el personaje y cada invocación)
+    try{
+      if(Combatiente.recortarVidaExtra && Combatiente.recortarVidaExtra(S.efectos, calcular(S).final.hpmax, S.meta && S.meta.nombre)) cambio = true;
+      (S.invocaciones || []).forEach(inv => { if(inv && Combatiente.recortarVidaExtra(inv.estados, inv.hpMax, inv.nombre)) cambio = true; });
+    }catch(err){ console.error('El tope de la Vida extra:', err); }
+    return cambio;
+  }
+  return {vidaDeEstados, vidaEstadosAlDia, iniFijo, IT2, GRUPOS, EXTRA, STAT_LIST, ATTR_LIST, MOD_TARGETS, STAT_LABEL, STAT_FULL, ES_ATTR,
     SLOT_MAP, SLOT_LABEL, slotDe, SLOTS_DURABLES, SLOTS_ARMADURA, durableItem, esArmaduraItem, esEscudoItem, pierdeDefPorRotura, durMax, durActual, itemRoto, armRotaDe,
-    pasivaCompras, jobTotal, modsDe, evalFormula, calcular};
+    pasivaCompras, jobTotal, modsDe, evalFormula, calcular, ranurasItem, mochilaUsadaDe, capMochilaDe, ranurasDeMasDe};
 })();

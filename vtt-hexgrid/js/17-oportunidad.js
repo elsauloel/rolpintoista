@@ -15,7 +15,7 @@
    apenas dejan de estar al lado (se mueva quien se mueva), se renueva: volver a pegarse y alejarse, aunque sea en el mismo turno o en el
    mismo arrastre, es otro ataque de oportunidad. Sin tope: tantos como alcancen los No2. 🕊 El que vuela (2026-10-16) puede cruzar por
    encima de un rival: la oportunidad se le ofrece antes de pasar (y al otro lado ya está usada). No aplica en modo narrativo, con 🦶 Mover libre,
-   a un token oculto ni a uno en sigilo.
+   a un token oculto, ni a un rival para el que quien se aleja está escondido (Sigilo, invisible, una nube: `oporEscondidoPara`, P395).
    🥷 Un rival que quien se aleja NO ve (en sigilo, oculto o en la niebla: P235, dueño 2026-10-30: «que solo avises si la persona decide hacer el
    ataque de oportunidad»): el camino no se frena ni se avisa nada; al terminar de moverse, a quien maneja al escondido le sale la pregunta en
    silencio (`datos.secreto`: la Crónica no la muestra). Si ataca, se abre el duelo y recién ahí queda en la Mesa y la Crónica; si no, nada. */
@@ -26,6 +26,10 @@ let oporDecision = null;                  // pantalla de quien decide: {id, d, a
 let oportunidadSecretas = [];             // 🥷 {tokenId, rivalId}: rivales que no se ven, a preguntar en silencio al terminar de moverse
 // ¿Quien se mueve ve al rival? (lo mismo que tapa una línea de tiro: oculto, niebla, sigilo — js/32)
 const oporRivalVisible = r => typeof tiroTokenVisible === 'function' ? tiroTokenVisible(r) : !(r.oculto && !soyGM);
+// 🥷 ¿Quien se aleja está escondido para ESE rival? (2026-11-29, P395, dueño: «un personaje escondido que se aleja de un rival no debe ofrecer ataque
+// de oportunidad»): Sigilo, invisible o una nube que lo tapa, mirado desde el bando del rival (js/03 `escondidoParaBando`, el mismo criterio que no
+// deja elegirlo de objetivo). A ese rival no se le ofrece ni se le avisa nada (ni cartel, ni brillo, ni Mesa); a otro que sí lo vea, sí.
+const oporEscondidoPara = (t, r) => !!(t && r) && typeof escondidoParaBando === 'function' && escondidoParaBando(t, r.tipo === 'creep' ? 'creep' : 'pj');
 
 const oporClave = (m, r) => m + '|' + r;
 const oporAlLado = (m, r) => { const a = tokens.get(m), b = tokens.get(r); return !!(a && b) && distanciaHex({col: a.col, fila: a.fila}, {col: b.col, fila: b.fila}) === 1; };
@@ -63,16 +67,18 @@ function oporPuede(r){
 // El primer punto del camino en que se aleja de un rival que puede aprovecharlo → {indice (último casillero al lado), rivalId} o null.
 function oportunidadCorte(t, id, ruta){
   if(modoMapa !== 'combate') return null;
-  if(typeof dodgeLibreDe === 'function' && dodgeLibreDe(id)) return null;   // 🪵 el dodge roll de Tronco de huída no da oportunidad   // en modo narrativo no hay ataques de oportunidad: se mueve sin frenar
-  if(!t || t.oculto || t.bajoTierra || etereoDe(t) || enSigilo(t) || !ruta || ruta.length < 2) return null;   // (👁 etéreo: tampoco)   // 🕳 por abajo de la tierra no da oportunidad
+  const dop = typeof dodgeOporDe === 'function' ? dodgeOporDe(id) : null;   // 🏃 el dodge roll: no a quien lo originó (js/13, 2026-11-14)
+  if(dop && dop.todos) return null;   // 💨 un movimiento libre (Hit and run…): a nadie   // en modo narrativo no hay ataques de oportunidad: se mueve sin frenar
+  if(!t || t.oculto || t.bajoTierra || etereoDe(t) || nubeLibre(t) || !ruta || ruta.length < 2) return null;   // (🦟 la Nube tampoco) (🥷 escondido: por rival, abajo)
+  if(typeof tokenFueraDeCombate === 'function' && tokenFueraDeCombate(id)) return null;   // 💀 en 0 de vida no da oportunidad (lo arrastren o se mueva; dueño, 2026-11-14)   // (👁 etéreo: tampoco)   // 🕳 por abajo de la tierra no da oportunidad
   const rivales = new Set(rivalesDe(t));
   oportunidadSecretas = [];
-  const ids = [...tokens.entries()].filter(([, r]) => rivales.has(r) && !r.bajoTierra && !etereoDe(r) && oporPuede(r)).map(([rid, r]) => ({rid, r, usada: oporUsada(id, rid), escondido: !oporRivalVisible(r)}));
-  const vig = typeof vigilantesDe === 'function' ? vigilantesDe(t).filter(o => !oportunidadUsadas.has(vigClave(id, o.rid))) : [];   // 👁 Vigilancia (js/58)
+  const ids = [...tokens.entries()].filter(([rid, r]) => rivales.has(r) && !(dop && dop.excluir && rid === dop.excluir) && !r.bajoTierra && !etereoDe(r) && !nubeLibre(r) && !(typeof tokenFueraDeCombate === 'function' && tokenFueraDeCombate(rid)) && !oporEscondidoPara(t, r) && oporPuede(r)).map(([rid, r]) => ({rid, r, usada: oporUsada(id, rid), escondido: !oporRivalVisible(r)}));
+  const vig = typeof vigilantesDe === 'function' ? vigilantesDe(t).filter(o => !oportunidadUsadas.has(vigClave(id, o.rid)) && !oporEscondidoPara(t, o.r)) : [];   // 👁 Vigilancia (js/58)
   if(!ids.length && !vig.length) return null;
   for(let i = 1; i < ruta.length; i++){
     const antes = ruta[i - 1], despues = ruta[i];
-    for(const o of vig) if(vigilanciaLoVe(o, despues)) return {indice: i, rivalId: o.rid, vigilancia: true};   // se mueve en la mira: se frena ahí
+    for(const o of vig) if(vigilanciaLoVe(o, despues)) return {indice: i, rivalId: o.rid, vigilancia: true, ...(o.acecho ? {acecho: true} : {})};   // (🌱 Al acecho: un ataque de oportunidad)   // se mueve en la mira: se frena ahí
     for(const o of ids){
       const c = {col: o.r.col, fila: o.r.fila};
       // 🕊 Vuela (2026-10-16, dueño): el que cruza por encima de un rival, antes de pasar le da su oportunidad (se frena al lado).
@@ -94,13 +100,14 @@ function oportunidadCorte(t, id, ruta){
    centro —a quien lo maneja: el GM si es un creep o tiene 🎮 el control— y queda la línea en la Mesa. Un rival que quien se mueve no ve (oculto, en
    sigilo, en la niebla) no se nombra: no se avisa. `ruta` = las casillas, de la de salida a la de llegada (un teletransporte: [desde, hasta]);
    `excluir` = el id de un rival que no cuenta (el que atraviesa un Dash: a ese le pega). */
-function oporNegadaAvisar(t, id, ruta, motivo, excluir){
+function oporNegadaAvisar(t, id, ruta, motivo, excluir, solo){   // `solo`: el único rival a avisar (el dodge roll: a quien lo originó, 2026-11-14)
   try{
     if(modoMapa !== 'combate' || !t || !Array.isArray(ruta) || ruta.length < 2) return [];
-    if(t.oculto || t.bajoTierra || etereoDe(t) || enSigilo(t)) return [];   // ahí tampoco había oportunidad
+    if(t.oculto || t.bajoTierra || etereoDe(t) || nubeLibre(t)) return [];   // ahí tampoco había oportunidad (🥷 escondido: por rival, abajo)
+    if(typeof tokenFueraDeCombate === 'function' && tokenFueraDeCombate(id)) return [];   // 💀 en 0 de vida tampoco
     const rivales = new Set(rivalesDe(t)), negados = [];
     for(const [rid, r] of tokens){
-      if(rid === id || rid === excluir || !rivales.has(r) || r.oculto || r.bajoTierra || etereoDe(r) || !oporRivalVisible(r) || !oporPuede(r)) continue;
+      if(rid === id || rid === excluir || (solo && rid !== solo) || !rivales.has(r) || r.oculto || r.bajoTierra || etereoDe(r) || nubeLibre(r) || (typeof tokenFueraDeCombate === 'function' && tokenFueraDeCombate(rid)) || !oporRivalVisible(r) || oporEscondidoPara(t, r) || !oporPuede(r)) continue;
       if(oportunidadUsadas.has(oporClave(id, rid))) continue;   // ya se le ofreció por esta misma salida y siguen pegados (no es un tope por ronda: el único límite son los No2)
       const c = {col: r.col, fila: r.fila};
       if(ruta.some((b, i) => i > 0 && distanciaHex(ruta[i - 1], c) === 1 && distanciaHex(b, c) !== 1)) negados.push([rid, r]);
@@ -130,22 +137,47 @@ const oporSoyDecisor = d => !!(d && d.datos) && (d.datos.decide === 'gm' ? soyGM
 
 // En la pantalla de quien se aleja, al llegar al casillero donde se frenó.
 async function oportunidadResolver(){
-  const p = oportunidadPendiente;
+  let p = oportunidadPendiente;
   oportunidadPendiente = null;
   if(!p) return;
   const t = tokens.get(p.tokenId), r = tokens.get(p.rivalId);
   if(!t || !r) return;
-  if(p.vigilancia) oportunidadUsadas.add(vigClave(p.tokenId, p.rivalId));   // 👁 la vigilancia: una vez por camino (si lo deja pasar, no vuelve a frenarlo en este turno)
+  /* 🌱 Al acecho (la Raíz Tentacular, P474, dueño 2026-12-14: «si alguien pasa dentro de esa área, tiene un ataque de oportunidad»): se frena como en la
+     vigilancia (una vez por turno a cada uno) y sigue como un ataque de oportunidad común, con su arma, sin que se le vaya nada. */
+  if(p.vigilancia && p.acecho){ oportunidadUsadas.add(vigClave(p.tokenId, p.rivalId)); p = {...p, vigilancia: false}; }
+  else if(p.vigilancia) oportunidadUsadas.add(vigClave(p.tokenId, p.rivalId));   // 👁 la vigilancia: una vez por camino (si lo deja pasar, no vuelve a frenarlo en este turno)
   else oporMarcar(p.tokenId, p.rivalId);
-  if(!p.vigilancia && await oporRetirada(t, r, p)) return;   // Retirada limpia: se fue sin darle la oportunidad
+  if(!p.vigilancia && !p.acecho && await oporRetirada(t, r, p)) return;   // Retirada limpia: se fue sin darle la oportunidad
   const decide = oporDecide(r);
   oporEspera = {...p, momentoId: null, resultado: null};
   const e = oporEspera;
-  oporMesa(p.vigilancia ? `👁 ${nombreDe(t)} se mueve en la mira de ${nombreDe(r)}, que está en vigilancia` : `${nombreDe(t)} ${p.cruza ? 'pasa por encima de' : 'se alejó de'} ${nombreDe(r)}: posible ataque de oportunidad`, 'alerta-roja');
+  oporMesa(p.vigilancia ? `👁 ${nombreDe(t)} se mueve en la mira de ${nombreDe(r)}, que está en vigilancia` : `${nombreDe(t)} ${p.acecho ? 'pasa al alcance de' : p.cruza ? 'pasa por encima de' : 'se alejó de'} ${nombreDe(r)}: posible ataque de oportunidad`, 'alerta-roja');
   renderOporEspera();
-  e.momentoId = await momentoAbrir({tipo: 'oportunidad', icono: p.vigilancia ? '👁' : '⚔', titulo: p.vigilancia ? `${nombreDe(t)} se mueve en la mira de ${nombreDe(r)}…` : `${nombreDe(t)} ${p.cruza ? 'pasa por encima de' : 'se aleja de'} ${nombreDe(r)}…`, estado: 'esperando', resuelve: decide,
-    datos: {centro: true, moverId: p.tokenId, rivalId: p.rivalId, decide, ...(p.cruza ? {cruza: true} : {}), ...(p.vigilancia ? {vigilancia: true} : {})}});   // 🕊 cruza: el que vuela pasa por encima
+  e.momentoId = await momentoAbrir({tipo: 'oportunidad', icono: p.vigilancia ? '👁' : '⚔', titulo: p.vigilancia ? `${nombreDe(t)} se mueve en la mira de ${nombreDe(r)}…` : `${nombreDe(t)} ${p.acecho ? 'pasa al alcance de' : p.cruza ? 'pasa por encima de' : 'se aleja de'} ${nombreDe(r)}…`, estado: 'esperando', resuelve: decide,
+    datos: {centro: true, moverId: p.tokenId, rivalId: p.rivalId, decide, ...(p.cruza ? {cruza: true} : {}), ...(p.acecho ? {acecho: true} : {}), ...(p.vigilancia ? {vigilancia: true} : {})}});   // 🕊 cruza: el que vuela pasa por encima
   if(!e.momentoId && oporEspera === e){ oporEspera = null; renderOporEspera(); oporContinuar(e); }   // sin reglas publicadas: sigue como antes
+}
+/* 💍 P266 (dueño, 2026-11-23: «el aviso del anillo sale primero»): quien se frena en el primer paso (se aleja de un rival pegado) con Puntería
+   certera, el Foco de un anillo o una Apuntada activos ve antes «Si te movés, lo perdés. [Moverme igual] [Cancelar]» (`quietoAvisoAntes`, js/126).
+   Cancelar: no se mueve, no hay oportunidad (el par no se marca como usado) y no pierde nada. Moverme igual: el bono se da por perdido ya
+   (`quietoMarcar`: aunque el rival lo ataque y no termine de moverse) y recién ahí se le ofrece la oportunidad; al seguir el camino no se vuelve
+   a preguntar. Sin bono activo (o en un dodge roll), como siempre. Si el camino se frena más adelante (no en el primer paso), el aviso ya sale
+   antes, en confirmarRuta (js/08), porque ahí se mueve antes de ofrecer la oportunidad. */
+async function oportunidadTrasAvisoQuieto(id){
+  const p = oportunidadPendiente;
+  if(!p || typeof quietoAvisoAntes !== 'function') return oportunidadResolver();
+  const o = {};
+  let si = true;
+  try{ si = await quietoAvisoAntes(id, o); }catch(err){ console.error('💍 P266: el aviso antes de la oportunidad', err); si = true; }
+  if(!si){
+    if(oportunidadPendiente === p) oportunidadPendiente = null;
+    if(typeof dodgeFrenado !== 'undefined') dodgeFrenado.delete(id);
+    pedirDibujo();
+    return;
+  }
+  if(o.pregunto && typeof quietoMarcar === 'function') quietoMarcar(id);
+  oportunidadPendiente = p;
+  return oportunidadResolver();
 }
 /* Retirada limpia (2026-10-04, dueño, mecánica de las piernas): quien se aleja tiene una chance de no darle el ataque de oportunidad al
    rival. Antes de preguntarle nada al rival, a quien se aleja se le abre un cartel paso a paso (la estética del duelo, como las trampas):
@@ -159,10 +191,10 @@ async function oporRetirada(t, r, p){
   if(pct <= 0) return false;
   const nomT = nombreDe(t), nomR = nombreDe(r);
   // El cartel común de las chances (js/21: cartel, dados, resultado, Crónica y Mesa).
-  const sale = await chanceCartel({clave: 'retirada', icono: '🦵', titulo: 'Retirada limpia', mecanica: 'Retirada limpia', pct, t,
+  const sale = await chanceCartel({clave: 'retirada', icono: '🦵', titulo: 'Retirada limpia', mecanica: 'Retirada limpia', stat: 'retirada', pct, t,
     paso1: {titulo: `${p.cruza ? 'Pasás por encima de' : 'Te alejás de'} ${nomR}`, texto: pct >= 100
       ? 'Tus piernas te sacan siempre del cuerpo a cuerpo: te alejás sin darle ataque de oportunidad.'
-      : `Retirada limpia ${Combatiente.chanceTexto(pct)}: si sale, te alejás sin darle ataque de oportunidad; si no, ${nomR} puede atacarte.`},
+      : `Con Retirada limpia, si sale, te alejás sin darle ataque de oportunidad; si no, ${nomR} puede atacarte.`},
     momento: `${nomT} intenta una Retirada limpia de ${nomR}`,
     exito: {grande: '¡RETIRADA LIMPIA!', chico: 'Seguís tu camino sin ataque de oportunidad', cronica: '…¡se fue limpio! Sin ataque de oportunidad.',
       mesa: `⚔ ${nomT} se alejó de ${nomR} con Retirada limpia: sin ataque de oportunidad`},
@@ -183,7 +215,7 @@ function renderOporEspera(){
       botones: [{texto: 'Entendido', id: 'opor-espera-ok', alClic: () => { oporEspera = null; renderOporEspera(); }}]});
     return;
   }
-  AvisoCombate.cartel('opor-espera', {icono: oporEspera.vigilancia ? '👁' : '⚔', titulo: oporEspera.vigilancia ? `Te movés en la mira de ${nomR}` : `${oporEspera.cruza ? 'Pasás por encima de' : 'Te alejás de'} ${nomR}`, texto: oporEspera.vigilancia ? 'Está en vigilancia: esperando a ver si te dispara…' : 'Esperando a ver si aprovecha el ataque de oportunidad…',
+  AvisoCombate.cartel('opor-espera', {icono: oporEspera.vigilancia ? '👁' : '⚔', titulo: oporEspera.vigilancia ? `Te movés en la mira de ${nomR}` : `${oporEspera.acecho ? 'Pasás al alcance de' : oporEspera.cruza ? 'Pasás por encima de' : 'Te alejás de'} ${nomR}`, texto: oporEspera.vigilancia ? 'Está en vigilancia: esperando a ver si te dispara…' : 'Esperando a ver si aprovecha el ataque de oportunidad…',
     botones: [{texto: 'Seguir sin esperar', sec: true, id: 'opor-espera-seguir', titulo: 'Si nadie contesta: seguís tu camino como lo marcaste', alClic: () => {
       const e = oporEspera; oporEspera = null; renderOporEspera();
       if(e.momentoId) momentoActualizar(e.momentoId, {estado: 'no', resultado: '…nadie contestó: sigue su camino.'});
@@ -207,6 +239,7 @@ async function oportunidadSecretasPublicar(tokenId){
 }
 // Sigue el camino que había marcado, desde donde se frenó (el resto pasa por las mismas reglas: trampas, percepción, otros rivales).
 function oporContinuar(e){
+  if(typeof dodgeFrenado !== 'undefined') dodgeFrenado.delete(e.tokenId);   // 🏃 sigue el dodge roll: al llegar, se revisa si salió (js/13)
   const t = tokens.get(e.tokenId);
   if(!t || !e.resto || e.resto.length < 2) return;
   // 🐞 (2026-11-03, pruebas en el mapa): si el token ya no está donde se frenó (lo movieron después, p. ej. el GM lo arrastró de nuevo), no se
@@ -224,10 +257,21 @@ function oporSigueDondeSeFreno(t, resto){
   return !!(t && c) && Math.round(num(t.col)) === Math.round(num(c.col)) && Math.round(num(t.fila)) === Math.round(num(c.fila));
 }
 // Llega o cambia un momento de oportunidad (lo llama momentoRecibido, js/16).
+const oporUltimos = new Map(), oporTrasCaminata = new Set();   // (🚶 la pregunta que espera a que el otro termine de caminar)
+const oporPorMover = new Map();   // 🏃 tokenId → estado de su último momento de oportunidad (lo mira el respaldo de la ronda de «¿Esquiva?», js/118)
 function oporMomento(id, d){
   if(d.tipo !== 'oportunidad') return;
+  if(d.datos && d.datos.moverId) oporPorMover.set(String(d.datos.moverId), d.estado);
   // Quien decide: la pregunta al centro.
-  if(d.estado === 'esperando' && oporSoyDecisor(d) && !(oporDecision && oporDecision.id === id)){ oporDecision = {id, d, paso: 'pregunta', armas: null}; renderOporDecision(); }
+  oporUltimos.set(id, d);
+  if(d.estado === 'esperando' && oporSoyDecisor(d) && !(oporDecision && oporDecision.id === id)){
+    // 🚶💢 Si en esta pantalla el que se aleja todavía camina (o amaga, js/157), la pregunta espera a que termine (dueño, 2026-12-06: «vibra un poco y ahí aparece el cartel»).
+    const mv = d.datos && d.datos.moverId ? String(d.datos.moverId) : '';
+    if(mv && typeof caminatas !== 'undefined' && caminatas.has(mv) && typeof caminataEspera === 'function'){
+      if(!oporTrasCaminata.has(id)){ oporTrasCaminata.add(id); caminataEspera(mv).then(() => { oporTrasCaminata.delete(id); const u = oporUltimos.get(id); if(u) oporMomento(id, u); }); }
+    }
+    else{ oporDecision = {id, d, paso: 'pregunta', armas: null}; renderOporDecision(); }
+  }
   if(d.estado !== 'esperando' && oporDecision && oporDecision.id === id && !oporDecision.cerrar){ oporDecision = null; renderOporDecision(); }   // lo contestó otra pantalla
   // Quien se aleja: la respuesta.
   if(d.datos && d.datos.secreto && d.estado === 'si' && d.creadoPor === fbUsuario.uid && !oporSoyDecisor(d) && !oporSecretosVistos.has(id)){   // 🥷 se revela
@@ -239,7 +283,9 @@ function oporMomento(id, d){
     if(d.estado === 'no'){ const e = oporEspera; oporEspera = null; renderOporEspera(); oporContinuar(e); toast(`⚔ ${d.resultado && /nadie/.test(d.resultado) ? 'Seguís tu camino' : 'Te dejó pasar: seguís tu camino'}`); }
     else if(d.estado === 'si'){
       const r = tokens.get(oporEspera.rivalId);
-      oporEspera.resultado = `${r ? nombreDe(r) : 'El rival'} ${oporEspera.vigilancia ? 'te dispara desde la vigilancia' : 'te ataca de oportunidad'}: resolvé el duelo y después seguí tu turno como quieras.`;
+      // 🏃 En medio de un dodge roll (2026-11-14): el camino se descarta como siempre, pero el dodge roll sigue — su cartel queda para volver a arrastrar el token.
+      const enDodgeRoll = typeof dodgeFrenado !== 'undefined' && dodgeFrenado.delete(oporEspera.tokenId);
+      oporEspera.resultado = `${r ? nombreDe(r) : 'El rival'} ${oporEspera.vigilancia ? 'te dispara desde la vigilancia' : 'te ataca de oportunidad'}: ${enDodgeRoll ? 'resolvé el duelo y después volvé a arrastrar el token para terminar el dodge roll (o tocá «Me quedo»).' : 'resolvé el duelo y después seguí tu turno como quieras.'}`;
       renderOporEspera();
     }
   }
@@ -255,9 +301,9 @@ function renderOporDecision(){
     AvisoCombate.cartel('opor-decision', {icono: dt.vigilancia ? '👁' : '⚔', titulo: `¿Con qué arma ${dt.vigilancia ? 'dispara' : 'ataca'} ${nomR}?`, texto: dt.vigilancia ? 'Disparo desde la vigilancia: cuesta lo de un ataque.' : 'Ataque de oportunidad: cuesta lo de un primer ataque y no cuenta como ataque del turno.',
       botones: [...oporDecision.armas.map(a => ({texto: `${a.nombre} — ${a.costo} No2`, detalle: a.detalle || '', alClic: () => oporAtacar(a)})), {texto: 'Mejor no', sec: true, alClic: () => oporResponder(false)}]});
   }else{
-    AvisoCombate.cartel('opor-decision', dt.vigilancia ? {icono: '👁', titulo: `${nomM} se mueve en la mira de ${nomR}`, texto: `${nomR} está en vigilancia. ¿Dispara? (un solo disparo: después se le va la vigilancia)`,
+    AvisoCombate.cartel('opor-decision', dt.vigilancia ? {icono: '👁', titulo: `${nomM} se mueve en la mira de ${nomR}`, texto: `${nomR} está en vigilancia. ¿Dispara? (después del disparo se le va la vigilancia; con el nivel 2, después del segundo, a otro rival)`,
       botones: [{texto: 'Sí, disparar', alClic: () => oporResponder(true)}, {texto: 'Dejarlo pasar', sec: true, alClic: () => oporResponder(false)}]}
-    : {icono: '⚔', titulo: `${nomM} ${dt.cruza ? 'pasa por encima de' : 'se aleja de'} ${nomR}`, texto: dt.secreto ? `¿Ataque de oportunidad? (${nomM} no ve a ${nomR}: si lo dejás pasar, no se entera de nada)` : '¿Ataque de oportunidad?',
+    : {icono: '⚔', titulo: `${nomM} ${dt.acecho ? 'pasa al alcance de' : dt.cruza ? 'pasa por encima de' : 'se aleja de'} ${nomR}`, texto: dt.secreto ? `¿Ataque de oportunidad? (${nomM} no ve a ${nomR}: si lo dejás pasar, no se entera de nada)` : '¿Ataque de oportunidad?',
       botones: [{texto: 'Sí, atacar', alClic: () => oporResponder(true)}, {texto: 'No, dejarlo pasar', sec: true, alClic: () => oporResponder(false)}]});
   }
 }
@@ -310,7 +356,7 @@ async function oporArmasDe(r){
     const n = sc.nitros === null || sc.nitros === undefined ? CreepCalculo.nitrosMax(sc) : num(sc.nitros);
     if((costo > 0 && n < 0) || !Combatiente.sirveDeOportunidad(Combatiente.armaDeCombatiente(sc))) return [];   // con un arco no hay oportunidad; sin No2 va a negativo, ya en negativo no (2026-11-01)
     return [{nombre: Combatiente.armaEnMano(sc).nombre || (Combatiente.armaEnMano(sc).sinArma ? 'sin arma' : 'su arma'), costo, yo: {ref: r.fichaId, tipo: 'creep', nombre}, detalle: oporDetalle(CreepCalculo.ataqueTxt(sc), sc, Combatiente.armaDeCombatiente(sc)),
-      ataque: Combatiente.ataqueConSuArma(sc, 'oportunidad', CreepCalculo.alcance(sc))}];
+      ataque: Combatiente.ataqueConSuArma(sc, 'oportunidad', CreepCalculo.alcance(sc), st => CreepCalculo.modTotal(sc, st))}];
   }
   await bnCargarPiezas();
   const [fichaId, invId] = String(r.fichaId).split(SEP_INVOCACION);
@@ -323,7 +369,7 @@ async function oporArmasDe(r){
     const costo = Math.max(0, Combatiente.costoEspecial(Combatiente.armaEnMano(inv).tipoDado, Combatiente.armaDeCombatiente(inv), 'oportunidad') - Combatiente.ahorroEspecial('oportunidad', st => FichaResumen.invModTotal(inv, st)));
     if(costo > 0 && num(inv.nitros) < 0) return [];   // sin No2 va a negativo; ya en negativo, no (2026-11-01)
     return [{nombre: Combatiente.armaEnMano(inv).nombre || (Combatiente.armaEnMano(inv).sinArma ? 'sin arma' : 'su arma'), costo, yo: {ref: r.fichaId, tipo: 'pj', nombre}, detalle: oporDetalle(typeof InvCalculo !== 'undefined' ? InvCalculo.ataqueTxt(inv) : '', inv, Combatiente.armaDeCombatiente(inv)),
-      ataque: Combatiente.ataqueConSuArma(inv, 'oportunidad', typeof InvCalculo !== 'undefined' ? InvCalculo.alcance(inv) : 1)}];
+      ataque: Combatiente.ataqueConSuArma(inv, 'oportunidad', typeof InvCalculo !== 'undefined' ? InvCalculo.alcance(inv) : 1, typeof InvCalculo !== 'undefined' ? st => InvCalculo.modTotal(inv, st) : undefined)}];
   }
   const calc = FichaCalculo.calcular(S);
   const disponibles = S.nitros === null || S.nitros === undefined ? num(calc.final.nitros) : num(S.nitros);
@@ -332,8 +378,8 @@ async function oporArmasDe(r){
   return (lista.length ? lista : [null]).map(arma => ({arma, costo: FichaCombate.costoAtaqueEspecial(arma, 'oportunidad', S)}))
     .filter(x => !x.costo || disponibles >= 0)   // sin No2 va a negativo; ya en negativo, no (2026-11-01)
     .map(({arma, costo}) => ({nombre: arma ? arma.nombre : 'sin arma', costo, yo: {ref: fichaId, tipo: 'pj', nombre},
-      detalle: arma ? [`Daño ${FichaCombate.armaDanoTxt(arma, calc.final.dmg)}`, typeof ItemCorto !== 'undefined' ? ItemCorto.armaEsencial(arma) : ''].filter(Boolean).join(' · ') : 'A mano limpia',
-      ataque: {tipo: 'oportunidad', armaId: arma ? arma.id : '', armaNombre: arma ? arma.nombre : '', tipoDado: FichaCombate.tipoAtaque(arma), rango: !!(arma && arma.armaDeRango), alcance: FichaCombate.alcanceDeArma(S, arma), ...Combatiente.ataqueDeArma(arma)}}));
+      detalle: arma ? [`Daño ${FichaCombate.armaDanoTxt(arma, FichaCombate.dmgParaArma(S, arma, calc))}`, typeof ItemCorto !== 'undefined' ? ItemCorto.armaEsencial(arma) : ''].filter(Boolean).join(' · ') : 'A mano limpia',
+      ataque: {tipo: 'oportunidad', armaId: arma ? arma.id : '', armaNombre: arma ? arma.nombre : '', tipoDado: FichaCombate.tipoAtaque(arma), rango: !!(arma && arma.armaDeRango), alcance: FichaCombate.alcanceDeArma(S, arma), ...Combatiente.ataqueDeArma(arma, st => calc.final[st], 'oportunidad')}}));
 }
 async function oporAtacar(a){
   const od = oporDecision;
@@ -345,7 +391,7 @@ async function oporAtacar(a){
   const conArma = a.nombre && a.nombre !== 'sin arma' && a.nombre !== 'su arma' ? ` con ${a.nombre}` : '';
   await momentoActualizar(od.id, {estado: 'si', resultado: dt.vigilancia ? `…y ${r ? nombreDe(r) : 'su rival'} le dispara desde la vigilancia${conArma}.` : `…y ${r ? nombreDe(r) : 'su rival'} lo ataca de oportunidad${conArma}.`});
   oporMesa(dt.vigilancia ? `👁 ${r ? nombreDe(r) : 'El rival'} le dispara a ${nombreDe(m)} desde la vigilancia${conArma}` : `${r ? nombreDe(r) : 'El rival'} ataca de oportunidad a ${nombreDe(m)}${conArma}`);
-  if(dt.vigilancia && r && typeof vigilanciaQuitar === 'function') vigilanciaQuitar(r);   // un solo disparo
+  if(dt.vigilancia && r && typeof vigilanciaDisparo === 'function') vigilanciaDisparo(r, a);   // un solo disparo (dos con el nivel 2, P469)
   if(typeof a.alUsar === 'function') a.alUsar();   // 🪓 el golpe anunciado se gasta (js/63)
   try{
     let espaldaPdg = 0, espalda = false;   // 🗡 quien se aleja dándole la espalda (js/13): +1 PdG, o desde el sigilo su defensa vale 1
@@ -353,10 +399,20 @@ async function oporAtacar(a){
     let miedo = 0;
     let malviaje = false;
     try{ miedo = r ? miedoContra(r, m) : 0; malviaje = !!(miedo && miedoEsMalviaje(r, m)); }catch(err){ console.error('No se pudo ver el miedo:', err); }   // 😱 (js/52) · 🌺 malviajando
-    const tiro = dt.vigilancia ? {pdg: VIGILANCIA_PDG, motivo: 'desde la vigilancia'} : null;   // 👁 el disparo de la vigilancia: +2 PdG (dueño, 2026-10-21)
+    let tiro = dt.vigilancia ? {pdg: num(a.vigPdg) > 0 ? num(a.vigPdg) : VIGILANCIA_PDG, motivo: 'desde la vigilancia'} : null;   // 👁 el disparo de la vigilancia: +2 PdG (dueño, 2026-10-21)
+    // 👁 Y suma lo de un disparo normal (P469, dueño 2026-12-13): Apuntar (que se gasta), las mecánicas del arco con Tensar, y Marcar (js/35, js/36).
+    if(dt.vigilancia && r && a.ataque && a.ataque.rango){
+      const fichaPj = r.tipo === 'pj' && !String(r.fichaId).includes(SEP_INVOCACION) ? r.fichaId : '';
+      const msgV = fichaPj ? {alTensar: c => editarPersonajeMapa(fichaPj, S => { S.nitros = num(S.nitros) - c; return true; })
+        .catch(err => { console.error('No se pudo cobrar el Tensar:', err); mesaLinea(`🏹 ${nombreDe(r)}: descontale ${c} No2 a mano (tensó el arco)`); })} : null;
+      try{ tiro = arcoBonos(r, m, a.ataque, tiro); tiro = await arcoTensar(a.ataque, msgV, tiro); arcoApuntarGastar(r, a.ataque); }catch(err){ console.error('No se pudieron sumar las mecánicas del arco a la vigilancia:', err); }
+      try{ tiro = marcaBonos(r, m, a.ataque, tiro); }catch(err){ console.error('No se pudo sumar la marca a la vigilancia:', err); }
+    }
     let estandarte = null;
     try{ estandarte = r && typeof estandarteBonus === 'function' ? estandarteBonus(r, a.yo) : null; }catch(err){ console.error('No se pudo ver el estandarte:', err); }   // 🚩 (js/73)
-    await Duelo.crear({yo: a.yo, ataque: a.ataque, espalda, espaldaPdg, miedo, ...(malviaje ? {malviaje} : {}), ...(tiro ? {tiro} : {}), ...(estandarte ? {estandarte} : {})}, {id: dt.moverId, nombre: nombreDe(m), tipo: m.tipo, fichaId: m.fichaId, duenoUid: m.duenoUid}, dt.rivalId);
+    let carancho = 0;
+    try{ carancho = r && typeof caranchoBono === 'function' ? caranchoBono(r, m) : 0; }catch(err){ console.error('No se pudo ver el Ojo de carancho:', err); }   // 🦅 (js/13)
+    await Duelo.crear({yo: a.yo, ataque: a.ataque, espalda, espaldaPdg, ...(carancho ? {carancho} : {}), miedo, ...(malviaje ? {malviaje} : {}), ...(tiro ? {tiro} : {}), ...(estandarte ? {estandarte} : {})}, {id: dt.moverId, nombre: nombreDe(m), tipo: m.tipo, fichaId: m.fichaId, duenoUid: m.duenoUid}, dt.rivalId);
   }catch(err){
     console.error('No se pudo abrir el duelo de oportunidad:', err);
     toast('No se pudo abrir el duelo: ' + String((err && err.message) || err).slice(0, 120));

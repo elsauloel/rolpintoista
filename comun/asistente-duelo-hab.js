@@ -209,6 +209,10 @@ const AsistenteDueloHab = (() => {
       ondaDodge: !!(ini && ini.ondaDodge),   // la onda deja dodge roll a quien gana (2026-10-02, Daño en área)   // hechizo de área (Paso 4/7 del casteo): radio del área, en casilleros
       modo: (ini && ini.modo) || 'hab', x: (ini && ini.x) || 'nitros',
       terminaTurno: !!(ini && ini.terminaTurno),   // Degollar (2026-10-10): al resolverse, termina el turno y pasa al final del orden
+      // 🌀 Giro (2026-11-08, dueño: «que se pueda poner un barrido a una invocación»): el ataque con el arma le pega a cada rival al lado, uno por uno
+      // (el Barrido de los creeps: vtt-hexgrid/js/108). Lo arman jugadores (para su personaje o su invocación), el GM y el editor de creeps.
+      barrido: !!(ini && ini.barrido),
+      barridoPaso: !!(ini && ini.barrido && ini.giro),   // el Remolino: el giro con el paso de más (se conserva al editarlo; no se elige acá)
       flashEn: new Set(ini && ini.flash && Array.isArray(ini.flash.en) ? ini.flash.en : ['pdg', 'parry', 'bloqueo', 'dano']), flashBono: (ini && ini.flash && ini.flash.bono) || 2, flashDodge: !!(ini && ini.flash && ini.flash.dodge),
       arma: (a => { const o = {pdg: 0, pdgPorX: 0, dadosPorX: 0, fijo: 0, fijoPorX: 0, sinParry: false, ignoraResistCrit: 0, critBono: 0, critpotBono: 0, perfora: 0, ...a};
         // «Ignora N de Resistencia a crítico» ya no existe (dueño, 2026-11-04: «reemplazar Ignora por Crítico frecuente, así lo mantenemos más simple»):
@@ -322,6 +326,7 @@ const AsistenteDueloHab = (() => {
       return titulo('', 'El PdG de este ataque', 'Se juega como un ataque normal con tu arma. Los No2 del ataque ya los cobra la habilidad.')
         + `${fila('pdg', '+ a la PdG (fijo)')}${fila('pdgPorX', '+ a la PdG por cada X')}${xSel}
         <label class="op"><input type="checkbox" data-terminaturno ${st.terminaTurno ? 'checked' : ''}> Al resolverse, termina tu turno y pasás al final del orden de turnos (Degollar)</label>
+        <label class="op"><input type="checkbox" data-barrido ${st.barrido ? 'checked' : ''}> 🌀 Giro (como el Barrido): le pega a cada rival que tenés al lado, uno por uno — elegís al primero y sigue en el sentido de las agujas del reloj; con cada uno es un ataque entero (su tirada, su defensa, su crítico y los efectos del arma)</label>
         ${espalda}${fila('espaldaPdg', '+ PdG por la espalda')}`;
     }
     /* ---------- Lo que se edita al tocar cada botón del cuadro (2026-10-15, docs/plan-editor-ejecucion.md) ----------
@@ -471,7 +476,7 @@ const AsistenteDueloHab = (() => {
         if(cfg.costoVariable && fuente !== 'dif') h += `<div class="fila"><span>Por cada punto de X (${cfg.costoVariable === 'sp' ? 'SP' : 'No2'}): +</span><input type="number" style="width:70px" data-danoporx value="${esc(st.danoFijoPorX)}"><span>de daño</span></div>`;
         if(!esZona){
           h += `<label class="op"><input type="checkbox" data-drena ${st.drena ? 'checked' : ''}> Drena: quien la usa se cura lo que hizo de daño</label>`;
-          if(st.drena) h += `<div class="fila"><span>Se cura el</span><input type="number" min="1" max="100" style="width:70px" data-drenapct value="${esc(st.drenaPct)}"><span>% · puede pasar su máximo hasta</span><input type="number" min="0" style="width:70px" data-drenatope value="${esc(st.drenaTope)}"><span>% (como Vida extra)</span></div>`;
+          if(st.drena) h += `<div class="fila"><span>Se cura el</span><input type="number" min="1" max="100" style="width:70px" data-drenapct value="${esc(st.drenaPct)}"><span>%</span></div><label class="op"><input type="checkbox" data-drenatope ${Number(st.drenaTope) > 0 ? 'checked' : ''}> Lo que pase de su máximo le queda como Vida extra (con el tope de siempre: el 50 % de su vida máxima)</label>`;   // ❤ un solo tope para todos (P354, 2026-11-26)
         }
         if(esZona) h += `<div class="fila"><span>Si el daño entra, tirar además:</span><input type="text" style="width:90px" data-danoextra placeholder="ej. 1d20" value="${esc(st.danoExtra)}"></div>`;
         if(esZona && st.danoExtra) h += cuerpoPorTirada();
@@ -486,7 +491,7 @@ const AsistenteDueloHab = (() => {
       const filas = st.danoExtraEfectos;
       let h = `<div class="adh-portirada"><div class="nota" style="margin:6px 0 4px">Según lo que salga, se aplica solo (con su Anuncio): vale el renglón más alto que alcance la tirada.</div>`;
       filas.forEach((f, i) => {
-        const que = f.caer ? '💀 cae (la vida a 0)' : f.estado && f.estado.nombre ? `◎ ${esc(f.estado.nombre)}${Number(f.estado.turnos) > 0 ? ` · ${f.estado.turnos} turno${Number(f.estado.turnos) === 1 ? '' : 's'}` : f.estado.permanente ? ' · no vence' : ''}${Number(f.estado.stacks) > 0 ? ` ×${f.estado.stacks}` : ''}` : '';
+        const que = f.caer ? `💀 ${f.muere ? "muere (un jefe no)" : "cae (la vida a 0)"}${f.natural ? " · solo el dado natural" : ""}` : f.estado && f.estado.nombre ? `◎ ${esc(f.estado.nombre)}${Number(f.estado.turnos) > 0 ? ` · ${f.estado.turnos} turno${Number(f.estado.turnos) === 1 ? '' : 's'}` : f.estado.permanente ? ' · no vence' : ''}${Number(f.estado.stacks) > 0 ? ` ×${f.estado.stacks}` : ''}` : '';
         h += `<div class="fila"><span>desde</span><input type="number" min="1" style="width:60px" data-pt-desde="${i}" value="${esc(f.desde)}"><span>→</span>`;
         if(f.caer || (f.estado && f.estado.nombre && f.estado.deCatalogo)) h += `<b>${que}</b>`;
         else h += `<input type="text" style="width:130px" data-pt-nombre="${i}" placeholder="estado" value="${esc(f.estado ? f.estado.nombre : '')}"><span>turnos</span><input type="number" min="0" style="width:60px" data-pt-turnos="${i}" value="${esc(f.estado ? f.estado.turnos || '' : '')}">`;
@@ -564,7 +569,7 @@ const AsistenteDueloHab = (() => {
       const arma = st.modo === 'arma';
       const vis = objetivoVisto();
       // 1 · Declaración
-      const atqSub = arma ? 'con su arma' : `${esc(cfg.nombre || '')}${!st.tiraNinguna ? ' · tira ' + esc(tiraTxt()) : ''}`;
+      const atqSub = arma ? (st.barrido ? 'con su arma · 🌀 giro: a cada rival al lado, uno por uno' : 'con su arma') : `${esc(cfg.nombre || '')}${!st.tiraNinguna ? ' · tira ' + esc(tiraTxt()) : ''}`;
       const defRol = arma ? 'Defiende' : (sinContacto() || (!esAreaObj(st.objetivo) && st.objetivo !== 'zona' && st.contraModo !== 'stats')) ? 'Objetivo' : 'Se resiste';
       const defNom = arma ? 'Un enemigo' : st.objetivo === 'zona' ? 'Un área que queda' : corto((OBJETIVOS.find(o => o[0] === vis) || ['', vis])[1]);
       const defSub = arma ? (st.alcance === 'auto' ? 'al alcance de tu arma' : st.alcance === 'fijo' ? `a ${st.alcanceN} casilleros o menos` : corto((ESPACIAL.find(x => x[0] === st.alcance) || ['', ''])[1]).toLowerCase()) : dondeTxt();
@@ -750,6 +755,7 @@ const AsistenteDueloHab = (() => {
       q('[data-x]', e => { st.x = e.target.value; });
       q('[data-sinparry]', e => { st.arma.sinParry = e.target.checked; });
       q('[data-terminaturno]', e => { st.terminaTurno = e.target.checked; });
+      q('[data-barrido]', e => { st.barrido = e.target.checked; });
       f.querySelectorAll('[data-arma]').forEach(i => i.onchange = () => { st.arma[i.dataset.arma] = Number(i.value) || 0; });
       // Dados extra de otro tamaño que los del arma (2026-10-13, Picada del Kobold Rabioso: +1d6): «NdM», o vacío.
       f.querySelectorAll('[data-arma-dados]').forEach(i => i.onchange = () => { const v = String(i.value || '').trim().toLowerCase().replace(/\s+/g, ''); st.arma.dadoExtra = /^\d{1,2}d\d{1,3}$/.test(v) ? v : ''; if(v && !st.arma.dadoExtra) i.value = ''; });
@@ -815,7 +821,7 @@ const AsistenteDueloHab = (() => {
       });
       q('[data-drena]', e => { st.drena = e.target.checked; dibujar(); });
       q('[data-ondadodge]', e => { st.ondaDodge = e.target.checked; dibujar(); });
-      q('[data-drenatope]', e => { st.drenaTope = Math.max(0, Number(e.target.value) || 0); });
+      q('[data-drenatope]', e => { st.drenaTope = e.target.checked ? 50 : 0; });   // (el número ya no cuenta: el tope es el común, P354)
       q('[data-drenapct]', e => { st.drenaPct = Math.max(1, Math.min(100, Math.round(Number(e.target.value) || 100))); });
       q('[data-danoextra]', e => { st.danoExtra = e.target.value.trim(); });
       f.querySelectorAll('[data-danoextra]').forEach(el => el.onchange = () => dibujar());   // 🎲 al terminar de escribir la fórmula aparece la tabla
@@ -916,7 +922,7 @@ const AsistenteDueloHab = (() => {
         }
         const efs = st.efectos.filter(e => e.cura !== undefined ? curaValida(e.cura) : e.nombre).map(mapEfectoOut);
         if(st.modo === 'arma'){
-          const o2 = {modo: 'arma', objetivo: 'enemigo', x: st.x, arma: {...st.arma}, efectos: efs, ...(st.terminaTurno ? {terminaTurno: true} : {})};
+          const o2 = {modo: 'arma', objetivo: 'enemigo', x: st.x, arma: {...st.arma}, efectos: efs, ...(st.terminaTurno ? {terminaTurno: true} : {}), ...(st.barrido ? {barrido: true, ...(st.barridoPaso ? {giro: true} : {})} : {})};   // (sin `giro`: en el duelo de un arma eso es el paso de más del Remolino)
           if(st.efectosNotaOn && st.efectosNota.trim()) o2.efectosNota = st.efectosNota.trim();
           if(st.alcance !== 'auto'){ o2.alcance = st.alcance; if(st.alcance === 'fijo') o2.alcanceN = st.alcanceN; }
           // ⚡ Critical Matters: solo se manda si está tildado Y tiene algo cargado (si se destilda, o se deja
@@ -1068,7 +1074,7 @@ const AsistenteDueloHab = (() => {
       const tx = document.createElement('div');
       tx.className = 'duelo-texto';
       const pt = typeof ItemCorto !== 'undefined' && ItemCorto.partes ? ItemCorto.partes(String(cfg.detalle).trim()) : {hace: String(cfg.detalle).trim(), tecnico: ''};
-      tx.innerHTML = `<b class="t">📜 ${esc(cfg.nombre || 'Habilidad')}</b>${typeof Glosario !== 'undefined' && Glosario.marcar ? Glosario.marcar(pt.hace) : esc(pt.hace)}${pt.tecnico ? `<details class="tec"><summary>Detalles técnicos</summary>${esc(pt.tecnico)}</details>` : ''}`;
+      tx.innerHTML = `<b class="t">📜 ${esc(cfg.nombre || 'Habilidad')}</b>${typeof Glosario !== 'undefined' && Glosario.marcar ? Glosario.marcar(pt.hace) : esc(pt.hace)}`;   // solo la descripción, como en el duelo (P361)
       fondo.appendChild(tx);
       fondo.classList.add('con-texto');
     }

@@ -182,6 +182,15 @@ function fichaMomentoControl(tomo){
     datos: {centro: true, paraUid: fichaVivo.duenoUid || ''}, creadoPor: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp(),
   }).catch(err => console.error('No se pudo publicar el momento del control:', err));
 }
+/* 🛡 El cartel flotante «INVULNERABLE» / «INMUNE A …» (2026-11-20, dueño): cuando esta ficha aplica un estado que le llegó de afuera y una inmunidad
+   lo frena (Combatiente.avisoInmune), publica el mismo momento sin tarjeta que usa el mapa ('gancho-eva', vtt-hexgrid/js/96 y js/121) con de quién es
+   (`ref`: la ficha o «ficha~invocación»): cada mapa abierto busca su token y muestra el cartel. Solo lo que llega con `ref` (lo recibido). */
+window.avisoInmune = function(info){
+  if(!info || !info.texto || !info.ref || !fbDb || !fbUsuario || !fbMiembro) return;
+  fbDb.collection(fbRutaCampana('momentos')).add({tipo: 'gancho-eva', icono: '', titulo: '', estado: 'listo', resuelve: '',
+    datos: {ref: String(info.ref), texto: String(info.texto).slice(0, 40), color: 'inmune', dur: 2200}, creadoPor: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp(),
+  }).catch(err => console.error('No se pudo publicar el cartel de inmunidad:', err));
+};
 function fichaAvisarMesaControl(texto){
   if(!fbDb || !fbUsuario || !fbMiembro) return;
   fbDb.collection(fbRutaCampana('tiradas')).add({
@@ -336,6 +345,9 @@ function fichaOpcionesGuardado(f){
     partes: fichaPartesActuales, resumen: fichaResumen, nombre: fichaNombre, miniatura: fichaMiniaturaActual,
     juntos: () => tiposGuardarJunto, juntosListo: () => { tiposGuardarJunto = false; },
     alEstado: fichaEstadoAlDia, vigente: () => fichaVivo === f,
+    vidaAlDia: () => FichaCalculo.vidaEstadosAlDia(S),   // ❤ la vida sigue a los estados que suben la vida máxima (P386 la B)
+    alVidaAlDia: () => { try{ renderAll(); }catch(e){ console.error(e); }
+      (Combatiente.tomarRecortesVE ? Combatiente.tomarRecortesVE() : []).forEach(r => { const t = Combatiente.recortarVidaExtraTxt(r); toast(t); try{ mesaLinea(t, 'recordatorio'); }catch(e){} }); },   // ❤ (P355)
     alError: (err, primeraVez) => {
       if(primeraVez) toast(err.code === 'permission-denied'
         ? 'No se pudo guardar: la mesa no te deja modificar este personaje'
@@ -387,6 +399,8 @@ function fichaEscuchar(f){
         return;
       }
       const d = doc.data();
+      if(f.resumenVisto && d.resumen) sobrepesoCartelFicha(f, f.resumenVisto, d.resumen);   // ⚖ js/02 (P313)
+      if(d.resumen) f.resumenVisto = d.resumen;
       const lectura = fichaSoloLecturaPara(d.duenoUid, f);
       f.duenoUid = d.duenoUid;
       f.miniaturaDoc = typeof d.miniatura === 'string' ? d.miniatura : '';   // la que ven los tokens del mapa
@@ -475,6 +489,9 @@ async function fichaAbrir(id){
   fichaRecordar(id, doc.data().duenoUid !== (fbUsuario && fbUsuario.uid));
   fichaEstadoAlDia();
   fichaEscuchar(f);
+  // 🏷 Al abrir su ficha, el dueño pone al día el nombre de sus tokens en todos los mapas (comun/tokens-auto.js, 2026-11-20).
+  if(fbUsuario && doc.data().duenoUid === fbUsuario.uid && typeof TokensAuto !== 'undefined' && TokensAuto.nombresPonerAlDia)
+    TokensAuto.nombresPonerAlDia({fichaId: id, nombre: doc.data().nombre}).catch(() => {});
   return true;
 }
 
@@ -649,7 +666,7 @@ async function borrarPersonaje(id, nombre){
   if(!(await Confirmar.preguntar(aviso, {titulo: 'Borrar', si: 'Borrar', peligro: true}))) return;
   const escrito = await Confirmar.texto(`Para confirmar el borrado, escribí el nombre tal cual: ${nombre}`, {titulo: 'Borrar', icono: '🗑', si: 'Borrar', max: 80});
   if(escrito === null) return;
-  if(escrito.trim().toLowerCase() !== nombre.trim().toLowerCase()){
+  if(escrito.replace(/\s+/g, ' ').trim().toLowerCase() !== nombre.replace(/\s+/g, ' ').trim().toLowerCase()){   // (2026-11-18: un nombre con dos espacios seguidos no se podía escribir igual: la pantalla los muestra como uno)
     toast('El nombre no coincide — no se borró nada');
     return;
   }
@@ -670,4 +687,9 @@ async function borrarPersonaje(id, nombre){
   }
 }
 
-
+// 🏷 Nombre repetido (dueño, 2026-11-30): al terminar de escribir el nombre del personaje o de una invocación, si ya hay otro token o ficha con ese
+// nombre en la partida, avisa (no bloquea). comun/nombre-repetido.js.
+if(typeof NombreRepetido !== 'undefined') NombreRepetido.vigilar([
+  ['#f-nombre', () => (typeof fichaVivo !== 'undefined' && fichaVivo && fichaVivo.id) || ''],
+  ['[data-invf="nombre"]', el => `${(typeof fichaVivo !== 'undefined' && fichaVivo && fichaVivo.id) || ''}~${el.dataset.invid || ''}`],
+]);

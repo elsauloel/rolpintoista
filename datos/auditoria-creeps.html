@@ -73,14 +73,14 @@ details summary{cursor:pointer;color:var(--muted);font-size:12.5px}
   <p class="leyenda">Para cada creep: <b>✅ Confirmar</b> (queda como se muestra) · <b>🔧 Reajustar</b> (mismo concepto, corregir algo: escribilo en la nota) · <b>🔄 Reimaginar</b> (cambiar lo que hace) · <b>🗑 Descartar</b>. Se ven <b>todos los creeps base</b> (los del código, con sus pasivas de familia y terceras habilidades del rework). Se guarda solo en este navegador; con <b>💾 Guardar en el proyecto</b> lo sube para que el asistente lo lea.</p>
   <div id="lista"></div>
 </main>
-<script src="../comun/combatiente.js?v=20261105pat"></script>
-<script src="../comun/creeps-base.js?v=20261104ig"></script>
-<script src="../comun/skills-creep-base.js?v=20261105pat"></script>
+<script src="../comun/combatiente.js?v=excj2"></script>
+<script src="../comun/creeps-base.js?v=cabra1215"></script>
+<script src="../comun/skills-creep-base.js?v=arpia1215"></script>
 <script>
 const GH_REPO = 'elsauloel/rolpintoista', GH_BRANCH = 'nueva-version';
 const RUTA_DECISIONES = 'datos/auditoria-creeps.json';
 const LS = 'auditoria-creeps';
-const NOMBRES_FAMILIA = {bestia: 'Bestias', humano: 'Humanos', humanoide: 'Humanoides (goblins, kobolds…)', planta: 'Plantas', elemental: 'Elementales', 'no-muerto': 'No-muertos', constructo: 'Constructos', 'alienígena': 'Alienígenas'};
+const NOMBRES_FAMILIA = {bestia: 'Bestias', humano: 'Humanos+ (humanos, elfos, enanos…)', humanoide: 'Humanoides (goblins, kobolds…)', 'feérico': 'Feéricos (hadas, duendes…)', planta: 'Plantas', elemental: 'Elementales', 'no-muerto': 'No-muertos', constructo: 'Constructos', 'alienígena': 'Alienígenas'};
 const ORDEN_FAMILIA = Object.keys(NOMBRES_FAMILIA);
 const ORDEN_TIER = ['Nivel 1', 'Nivel 2', 'Nivel 3', 'Nivel 4', 'Nivel 5'];
 const TIPO_CRIT = {tipo1: 'Res. crít. Tipo 4', tipo2: 'Res. crít. Tipo 6', tipo3: 'Res. crít. Tipo 8', tipo4: 'Res. crít. Tipo 10', tipo5: 'Res. crít. Tipo 12'};

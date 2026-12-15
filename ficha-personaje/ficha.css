@@ -97,6 +97,22 @@ a{color:var(--brass)}
 .hero h1 input:hover{border-bottom-color:var(--copper)}
 .idgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
 .idfield{min-width:0}
+/* La fila «Clases» de la cabecera (js/15-clases.js, 2026-11-30): la principal, las desbloqueadas y «+ Desbloquear otra clase». */
+.clases-fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:13px}
+.clases-fila .clases-lbl{font-family:"Space Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.clase-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--brass);border-radius:999px;padding:3px 11px;color:var(--brass);background:rgba(224,164,88,.08)}
+.clase-chip small{opacity:.75;font-size:11px}
+.clase-chip.pri{background:var(--brass);color:#1a1410;font-weight:700}
+.clase-chip-x{background:none;border:none;color:inherit;opacity:.6;cursor:pointer;padding:0 0 0 2px;font-size:12px}
+.clase-chip-x:hover{opacity:1;color:var(--danger)}
+.clase-mas{border:1px dashed var(--brass);border-radius:999px;padding:3px 11px;color:var(--brass);background:none;cursor:pointer;font-size:13px}
+.clase-mas:hover{background:rgba(224,164,88,.1)}
+.job-deuda{display:block;color:var(--danger);font-size:11px;line-height:1.3;margin-top:4px;white-space:normal}
+.job-ver{display:inline-block;margin-top:6px;font-size:11px;color:var(--brass);border:1px solid rgba(224,164,88,.45);border-radius:999px;padding:2px 9px}
+#c-job:hover .job-ver{border-color:var(--brass);background:rgba(224,164,88,.1)}
+.job-deuda-dock{color:var(--danger);font-weight:700}
+.clase-desb-ops{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.clase-desb-ops .opcion-btn[disabled]{opacity:.4;cursor:default}
 .idfield label{display:block;font-family:"Space Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
 .counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}
 .counter{border:1px solid var(--line);background:var(--panel2);padding:5px 9px;border-radius:var(--r);min-width:0}
@@ -421,6 +437,19 @@ a{color:var(--brass)}
 }
 .opcion-btn:hover{border-color:var(--copper);color:var(--paper)}
 .opcion-btn.activa{border-color:var(--copper);background:rgba(201,133,69,.18);color:var(--paper);font-weight:700}
+/* «+ Habilidad»: tu clase principal en dorado y las desbloqueadas en verde (dueño, 2026-12-01) */
+.opcion-btn.clase-pri{border-color:#E2B33C;background:rgba(226,179,60,.18);color:#F5D77A;font-weight:700;box-shadow:0 0 0 1px rgba(226,179,60,.35) inset}
+.opcion-btn.clase-pri small{color:#E9CB78}
+.opcion-btn.clase-desb{border-color:#4FB873;background:rgba(79,184,115,.15);color:#9BE3B2}
+.opcion-btn.clase-desb small{color:#86CF9F}
+.clase-pri-txt{color:#F5D77A}
+.clase-desb-txt{color:#9BE3B2}
+/* 🔍 el buscador de «+ Habilidad» (2026-12-01) */
+.hab-buscar{width:100%;box-sizing:border-box;font-size:15px;padding:9px 12px;margin:0 0 6px}
+.hab-buscar-clase{display:inline-block;margin-left:8px;font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--line-soft,#3a3236);color:var(--muted,#a99)}
+.hab-buscar-clase.pri{border-color:#E2B33C;color:#F5D77A;background:rgba(226,179,60,.14)}
+.hab-buscar-clase.desb{border-color:#4FB873;color:#9BE3B2;background:rgba(79,184,115,.12)}
+#hab-buscar-res mark{background:rgba(226,179,60,.35);color:inherit;border-radius:2px;padding:0 1px}
 .tipoitem-btn{
   border:1px solid var(--line);background:var(--panel2);padding:9px 11px;text-align:left;
   font-size:12px;line-height:1.25;border-left-width:3px;border-left-color:var(--line)
@@ -660,6 +689,9 @@ body:has(#scrim-presets.open) #scrim-view{z-index:65}
 .inv-card{border:1px solid var(--line);background:var(--panel2);display:flex;flex-direction:column;border-top:3px solid var(--accent,var(--copper))}
 .inv-card.inv-dormida{border-top-color:var(--line);opacity:.72}
 .inv-card.inv-dormida .inv-cbody{opacity:.55;pointer-events:none;filter:grayscale(.4)}
+.inv-estados-bar{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px;border-bottom:1px solid var(--line)}
+.inv-estado-chip{font-size:11px;line-height:1.3;padding:2px 7px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:help}
+.inv-estado-chip small{color:var(--muted);font-size:10px}
 .inv-dormida-bar{
   display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px;background:rgba(0,0,0,.35);
   border-bottom:1px solid var(--line-soft);font-family:"Space Mono",monospace;font-size:10px;color:var(--muted)
@@ -1230,3 +1262,8 @@ body:has(#scrim-presets.open) #scrim-view{z-index:65}
 /* El cartel de «Solo lectura» / «Editar como GM» / «Tenés el control» va fijo arriba al centro: le hacemos lugar bajando la línea de la ficha
    para que no la tape (dueño, 2026-11-01). */
 html.con-lectura .accesos{padding-top:44px}
+
+/* 🎁 Con el botín publicado, el botón del menú de la izquierda late (2026-11-20, dueño: que se note por dónde se vuelve a abrir). */
+#btn-botin-loot.pendiente{border-color:var(--copper);color:var(--brass);animation:botinLate 1.6s ease-in-out infinite}
+@keyframes botinLate{0%,100%{box-shadow:0 0 0 0 rgba(184,115,51,.75)}50%{box-shadow:0 0 0 8px rgba(184,115,51,0)}}
+@media (prefers-reduced-motion:reduce){#btn-botin-loot.pendiente{animation:none}}

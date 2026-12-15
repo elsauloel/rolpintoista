@@ -147,12 +147,17 @@ header h1{margin:0;font-size:16px;color:var(--brass);font-weight:700}
 /* Con muchos mapas (u otros paneles largos) el panel del costado se desplaza en vez de cortarse. */
 #panel-token{max-height:62vh;overflow-y:auto}
 /* Aviso fijo mientras se coloca un token nuevo (lugar y orientación). */
-#colocando-aviso,#lentes-aviso{
+#colocando-aviso,#lentes-aviso,#riesgo-aviso{
   position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:26;max-width:80%;text-align:center;pointer-events:none;
   background:rgba(26,20,24,.94);border:1px solid var(--copper);border-radius:var(--r);box-shadow:0 8px 22px rgba(0,0,0,.55);
   padding:8px 16px;font-size:13px;color:var(--paper)
 }
 #colocando-aviso button{pointer-events:auto;margin-left:8px}
+/* 🕵 Zonas de riesgo (2026-11-20, js/124): el cartel con la leyenda. */
+#riesgo-aviso{border-color:#e0453f;top:144px}   /* debajo del botón «🕵 … zonas de riesgo» de arriba a la derecha, para no taparlo */
+#riesgo-aviso .zr-rojo{color:#ff6b61;font-weight:700}
+#riesgo-aviso .zr-naranja{color:#ffb347;font-weight:700}
+#riesgo-aviso .zr-nota{opacity:.75;font-size:12px}
 #colocando-aviso b{color:var(--brass)}
 #colocando-aviso span{color:var(--muted)}
 /* (⌨) de los atajos de teclado: a la derecha de todo de la cabecera; el globo se abre hacia la izquierda. */
@@ -219,6 +224,10 @@ header h1{margin:0;font-size:16px;color:var(--brass);font-weight:700}
 .btn-cuadrado{width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:17px;line-height:1}
 .btn-cuadrado.activo{border-color:var(--copper);box-shadow:inset 0 0 0 1px var(--copper)}
 #btn-zonas-todas{position:absolute;top:calc(100% + 6px);left:0;z-index:39}
+/* 👁 En sigilo (2026-11-09, dueño): el botón para ver los campos de visión de los rivales, al lado de los lentes, latiendo. */
+#btn-vision-sigilo{position:absolute;top:calc(100% + 46px);right:0;left:auto;z-index:39;white-space:nowrap;font-size:12px;border-color:#7c5cff;animation:vision-sigilo-latido 1.6s ease-in-out infinite}
+#btn-vision-sigilo.activo{background:#7a1f1f;border-color:#ff6b61;color:#fff}
+@keyframes vision-sigilo-latido{50%{box-shadow:0 0 0 4px rgba(124,92,255,.25),0 0 14px rgba(150,120,255,.7)}}
 .btn-cuadrado.revelando{background:#8E2323;border-color:#D8524B;color:#fff}
 #ojo-menu{left:auto;right:0;min-width:220px;display:flex;flex-direction:column;gap:5px}
 #ojo-menu[hidden]{display:none}
@@ -301,23 +310,23 @@ aside{
    arriba terminaba tapado por la cabecera (2026-09-22). Desde abajo hay
    mucho más margen, así que entran más botones sin volver a chocar. */
 /* Los botones cuadrados del borde izquierdo (2026-09-24): quedan juntos y CENTRADOS en vertical (antes iban apilados desde abajo),
-   en la columna #toolkit-dock; el orden de abajo hacia arriba es ☭ 🎲 🎭 🏪 🎁 🗺. */
+   en la columna #toolkit-dock; el orden de abajo hacia arriba es ☭ 🎲 👥 🏪 🎁 🤝 🗺 (el 🤝 Dar, 2026-11-22). */
 #toolkit-dock{position:absolute;left:100%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column-reverse;gap:16px;z-index:1}
-#toolkit-pestana,#toolkit-dados,#toolkit-tokens,#toolkit-tienda,#toolkit-botin,#toolkit-mapas{
+#toolkit-pestana,#toolkit-dados,#toolkit-tokens,#toolkit-tienda,#toolkit-botin,#toolkit-dar,#toolkit-mapas{
   position:static;flex:none;
   width:46px;height:46px;padding:0;border:1px solid var(--line);border-radius:10px;
   background:rgba(15,12,14,.92);color:var(--brass);cursor:pointer;
   display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1;
   box-shadow:4px 4px 14px rgba(0,0,0,.45)
 }
-#toolkit-pestana:hover,#toolkit-dados:hover,#toolkit-tokens:hover,#toolkit-tienda:hover,#toolkit-mapas:hover,#toolkit-botin:not(:disabled):hover{background:var(--panel2);color:var(--paper)}
+#toolkit-pestana:hover,#toolkit-dados:hover,#toolkit-tokens:hover,#toolkit-tienda:hover,#toolkit-dar:hover,#toolkit-mapas:hover,#toolkit-botin:not(:disabled):hover{background:var(--panel2);color:var(--paper)}
 /* El botón de tokens va arriba de los dados, del mismo tamaño y forma; su menú se despliega al costado. */
 #toolkit-tokens.activo{color:var(--paper);border-color:var(--copper)}
 /* 🎁 Despojos: arriba de 🎭, del mismo tamaño y forma; apagado hasta que haya botín publicado. */
 #toolkit-botin:disabled{opacity:.35;cursor:not-allowed}
 #toolkit-botin.pendiente{position:relative;color:var(--paper);border-color:var(--copper);animation:latidoBotin 1.6s ease-in-out infinite}
 /* Con botín publicado, el cartel «¡Botín disponible!» al costado del 🎁 (dueño, 2026-10-22) */
-#toolkit-botin.pendiente::after{content:'🎁 ¡Botín disponible!';position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;
+#toolkit-botin.pendiente::after{content:'🎁 Botín abierto · tocá para verlo';position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;
   font:700 12px/1 "Space Mono",monospace;letter-spacing:.04em;color:var(--paper);background:rgba(15,12,14,.94);border:1px solid var(--copper);border-radius:8px;padding:7px 10px;
   box-shadow:4px 4px 14px rgba(0,0,0,.45);pointer-events:none}
 @keyframes latidoBotin{50%{box-shadow:0 0 0 4px rgba(184,115,51,.35)}}
@@ -497,6 +506,14 @@ aside{
 .ini-quitar:disabled{opacity:.25;cursor:default;color:var(--muted)}
 #iniciativa-pie{display:flex;flex-wrap:wrap;gap:5px;padding:7px 10px;border-top:1px solid var(--line-soft)}
 #iniciativa-pie .btn{font-size:10px;padding:5px 8px}
+/* ▶ Iniciar combate (2026-11-20): destacado y pulsando mientras no se apretó */
+#iniciativa-pie .btn.ini-iniciar{flex:1 1 100%;font-size:12px;padding:8px 10px;font-weight:800;letter-spacing:.04em;background:#2E9E6B;border-color:#6FCB9F;color:#06140D;animation:ini-iniciar-pulso 1.3s ease-in-out infinite}
+#iniciativa-pie .btn.ini-iniciar:hover{background:#3DB87E}
+/* ⏳ «Iniciando combate…» (2026-11-21): apagado pero bien a la vista, con una franja que corre mientras tarda */
+#iniciativa-pie .btn.ini-iniciar:disabled{animation:ini-iniciando 1s linear infinite;opacity:1;cursor:progress;color:#06140D;white-space:normal;line-height:1.3;font-size:11px;letter-spacing:0;background:repeating-linear-gradient(115deg,#E0A458 0 14px,#C98545 14px 28px);background-size:56px 100%;border-color:#F0C98A}
+@keyframes ini-iniciando{from{background-position:0 0}to{background-position:56px 0}}
+#iniciativa-pie.iniciando .btn:not(.ini-iniciar){opacity:.4;pointer-events:none}
+@keyframes ini-iniciar-pulso{0%,100%{box-shadow:0 0 0 0 rgba(111,203,159,.75)}50%{box-shadow:0 0 0 7px rgba(111,203,159,0),0 0 16px 3px rgba(111,203,159,.55)}}
 #iniciativa-vacio{padding:8px 10px;color:var(--muted)}
 /* Controles flotantes sobre el token seleccionado (estilo Roll20) */
 #hud{position:absolute;left:0;top:0;pointer-events:none;z-index:20}
@@ -547,6 +564,7 @@ aside{
 /* Translúcidos para ver el mapa debajo; al pasar el mouse, más firmes. Con un brillo sutil alrededor para que se distingan del mapa cargado
    (dueño, 2026-10-29). */
 #hud .hud-circulo{box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 7px 1px rgba(237,227,210,.28),0 2px 6px rgba(0,0,0,.3)}
+#hud .hud-circulo.con-extra{color:#ffb4c8;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 8px 2px rgba(255,120,160,.45),0 2px 6px rgba(0,0,0,.3)}   /* ❤+ vida + Vida extra (2026-11-09) */
 #hud .hud-circulo:hover{background:rgba(15,12,14,.9);filter:brightness(1.15);box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 10px 2px rgba(237,227,210,.4),0 2px 6px rgba(0,0,0,.3)}
 /* La línea de puntos del token a cada botón (hudAcomodarAnillo): clara con un borde oscuro debajo, para que se lea sobre cualquier fondo. */
 #hud .hud-lineas{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
@@ -559,6 +577,10 @@ aside{
 @media (prefers-reduced-motion: reduce){#hud .hud-lineas line{animation:none}}
 #hud .hud-circulo.icono{font-size:15px;border-color:rgba(237,227,210,.4);color:var(--paper)}
 #hud .hud-circulo.icono.abierto{border-color:var(--brass);color:var(--brass)}
+/* 😇🚫 Quitar el Pacto (2026-11-26, dueño): el 😇 con un círculo rojo de «prohibido» encima (js/83, PACTO_QUITAR_ICONO). */
+#hud .hud-sin-pacto{position:relative;display:inline-block;line-height:1}
+#hud .hud-sin-pacto svg{position:absolute;left:50%;top:50%;width:1.45em;height:1.45em;transform:translate(-50%,-50%);pointer-events:none;overflow:visible}
+#hud .hud-sin-pacto svg *{fill:none;stroke:#E8261C;stroke-width:2.4;stroke-linecap:round;filter:drop-shadow(0 0 1px rgba(0,0,0,.7))}
 #hud .hud-circulo.icono.libre-activo{background:#B3261E;border-color:#FF6A5F;color:#fff;box-shadow:0 0 0 3px rgba(255,90,70,.4),0 0 14px rgba(255,60,40,.6);animation:libre-pulso 1.4s ease-in-out infinite}
 @keyframes libre-pulso{50%{box-shadow:0 0 0 6px rgba(255,90,70,.15),0 0 18px rgba(255,60,40,.8)}}
 #hud .hud-circulo:disabled{cursor:default;opacity:.85}
@@ -596,6 +618,21 @@ aside{
 #hud .hud-estado:first-of-type{border-top:none}
 #hud .hud-estado .nom{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #hud .hud-estado .turnos{font-family:"Space Mono",monospace;font-size:11px;color:var(--muted);min-width:26px;text-align:right}
+#hud .hud-estado .hud-par{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line-soft);border-radius:6px;padding:1px;flex:none}
+#hud .hud-estado .hud-par .turnos{min-width:22px;text-align:center}
+#hud .hud-estado .hud-par .hud-mini{border-color:transparent}
+#hud .hud-estado-hasta{font-size:11.5px;color:var(--muted);padding:0 0 5px 15px;line-height:1.3}   /* ⏳ «Dura hasta el fin del turno de…» (2026-11-20) */
+/* 🔘 El detalle de cada estado en ◎ (2026-11-23): lo que hace, la descripción entera y de dónde viene (js/10, comun/estado-corto.js). */
+#hud .hud-estados-globo{width:330px}
+#hud .hud-estado-det{padding:0 0 6px 15px;font-size:11.5px;line-height:1.35;user-select:text}
+#hud .hud-estado-det .efecto{color:var(--paper)}
+#hud .hud-estado-det .dura{color:var(--brass)}
+#hud .hud-estado-det .desc{color:var(--muted);margin-top:2px}
+#hud .hud-estado-det .hud-ver-entera{background:none;border:0;padding:0;font:inherit;color:var(--brass);text-decoration:underline;cursor:pointer;white-space:nowrap}
+#hud .hud-estado-det .hud-ver-entera:hover{color:var(--paper)}
+#hud .hud-estado-det .hud-entera-no{font-style:italic}
+#hud .hud-estado-det .origen{color:#C9B9A6;margin-top:2px}
+#hud .hud-estado-det .origen::before{content:"↳ ";color:var(--muted)}
 #hud .hud-mini{background:none;border:1px solid var(--line);border-radius:var(--r);color:var(--paper);font-size:11px;padding:1px 6px;cursor:pointer}
 /* Tarjeta del creep (🪪): equipo en chips de solo lectura y nota con saltos de línea. */
 #hud .hud-tarjeta-equipo{display:flex;flex-wrap:wrap;gap:5px}
@@ -798,6 +835,13 @@ body.con-ruta .toast{bottom:auto;top:74px}
 :is(#hex-info,#hex-info-globo) .hi-portal b{color:#C9A3FF}
 :is(#hex-info,#hex-info-globo) .hi-vista b,:is(#hex-info,#hex-info-globo) .hi-forma b{color:var(--muted)}
 :is(#hex-info,#hex-info-globo) .hi-oculto{opacity:.85}
+:is(#hex-info,#hex-info-globo) .hi-por-ojo{color:#FF9A8E}
+/* 👁 Revelando lo oculto (2026-11-24): el cartelito fijo arriba del mapa, mientras el GM lo tiene prendido */
+#ojo-revelando-cartel{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;
+  padding:6px 8px 6px 14px;border-radius:999px;background:#8E2323;border:2px dashed #FF9A8E;color:#fff;font-weight:700;font-size:13px;
+  box-shadow:0 4px 14px rgba(0,0,0,.45);pointer-events:auto}
+#ojo-revelando-cartel[hidden]{display:none}
+#ojo-revelando-cartel button{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:999px;padding:2px 10px;cursor:pointer;font:inherit;font-size:12px}
 #hex-info .hi-cuenta{font-size:11.5px;color:var(--muted)}
 #hex-info .hi-toggle{background:rgba(227,176,75,.14);border:1px solid rgba(227,176,75,.5);border-radius:4px;color:var(--brass);cursor:pointer;font-size:11px;line-height:1;padding:2px 6px}
 #hex-info .hi-toggle:hover{background:rgba(227,176,75,.3)}
@@ -808,3 +852,91 @@ body.con-ruta .toast{bottom:auto;top:74px}
   box-shadow:0 8px 22px rgba(0,0,0,.55);padding:7px 10px 5px;font-size:12.5px;color:var(--paper)
 }
 #hex-info-globo .hi-gtit{display:block;color:var(--brass);font-weight:600;margin-bottom:3px}
+
+/* 👁 Revelar a mano lo oculto (js/122, 2026-11-20): los botones del cartel de la casilla. */
+/* 👁 El circulito que sale de la propia trampa (js/122, 2026-11-20): igual a los botones de alrededor de un token. */
+#revelar-hud{position:absolute;left:0;top:0;width:0;height:0;z-index:20;pointer-events:none}
+#revelar-hud .hud-circulo{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;width:36px;height:36px;border-radius:50%;
+  border:2.5px solid #FFD25A;background:rgba(15,12,14,.6);color:#FFD25A;font-size:15px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;padding:0;text-shadow:0 1px 2px rgba(0,0,0,.9);transition:background .12s;
+  box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 8px 2px rgba(255,210,90,.4),0 2px 6px rgba(0,0,0,.3)}
+#revelar-hud .hud-circulo:hover{background:rgba(15,12,14,.9);filter:brightness(1.15)}
+#revelar-hud .hud-circulo.ocultar{border-color:#C9A3FF;color:#C9A3FF;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 0 8px 2px rgba(201,163,255,.4),0 2px 6px rgba(0,0,0,.3)}
+#hex-info .hi-acciones{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+#hex-info .hi-revelar{font:inherit;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:7px;border:1px solid #FFD25A;background:rgba(255,210,90,.14);color:#FFD25A;cursor:pointer}
+#hex-info .hi-revelar:hover{background:rgba(255,210,90,.28)}
+#hex-info .hi-revelar.hi-ocultar{border-color:#C9A3FF;background:rgba(201,163,255,.12);color:#C9A3FF}
+#hex-info .hi-revelar.hi-ocultar:hover{background:rgba(201,163,255,.26)}
+
+/* 🔍 «Ver detalle» de una zona (2026-11-20, js/127): el botón en el cartel del elemento y la tarjeta. */
+#elemento-etiqueta.con-detalle{display:flex;align-items:flex-start;gap:10px;white-space:normal;overflow:visible;max-width:min(620px,74%)}
+#elemento-etiqueta.con-detalle .ee-txt{flex:1;min-width:0}
+#elemento-etiqueta .ee-detalle{flex:none;pointer-events:auto;cursor:pointer;font:inherit;font-size:12.5px;font-weight:700;color:#1b1418;
+  background:var(--brass);border:0;border-radius:999px;padding:4px 11px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#elemento-etiqueta .ee-detalle:hover{filter:brightness(1.12)}
+/* 🚩🤐 El mismo botón en el cartel del token, para un tótem o un estandarte (P259 (4), 2026-11-22, js/127). */
+#token-etiqueta.con-detalle{display:flex;align-items:flex-start;gap:10px;white-space:normal;overflow:visible;max-width:min(620px,74%)}
+#token-etiqueta.con-detalle .ee-txt{flex:1;min-width:0}
+#token-etiqueta .ee-detalle{flex:none;pointer-events:auto;cursor:pointer;font:inherit;font-size:12.5px;font-weight:700;color:#1b1418;
+  background:var(--brass);border:0;border-radius:999px;padding:4px 11px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#token-etiqueta .ee-detalle:hover{filter:brightness(1.12)}
+#zona-detalle{position:absolute;right:12px;z-index:26;width:min(470px,calc(100% - 24px));max-height:calc(100% - 150px);overflow:auto;
+  background:rgba(26,20,24,.96);backdrop-filter:blur(6px);border:1px solid rgba(255,200,60,.85);border-radius:var(--r);
+  box-shadow:0 12px 30px rgba(0,0,0,.6);padding:10px 14px 10px;font-size:13px;color:var(--paper);line-height:1.4}
+#zona-detalle .zd-cab{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#zona-detalle .zd-cab b{color:var(--brass);font-size:15px;font-weight:700;flex:1}
+#zona-detalle .zd-cerrar{background:none;border:0;color:var(--muted);cursor:pointer;font-size:15px;padding:0 4px}
+#zona-detalle .zd-cerrar:hover{color:var(--paper)}
+#zona-detalle .zd-esencial{display:flex;gap:10px;align-items:flex-start;background:rgba(255,200,60,.14);border:1px solid rgba(255,200,60,.6);
+  border-radius:10px;padding:10px 12px;font-size:15.5px;font-weight:700;line-height:1.35;color:#FFE9B0;margin-bottom:8px}
+#zona-detalle .zd-ico{font-size:22px;line-height:1.1;flex:none}
+#zona-detalle .zd-fila{display:grid;grid-template-columns:128px 1fr;gap:10px;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)}
+#zona-detalle .zd-fila b{color:var(--brass);font-weight:600;font-size:12.5px}
+#zona-detalle .zd-amano span,#zona-detalle .zd-amano div{color:var(--muted);font-style:italic}
+#zona-detalle .zd-desc{border-top:1px solid rgba(255,255,255,.08);padding-top:7px;margin-top:2px}
+#zona-detalle .zd-desc b{display:block;color:var(--brass);font-weight:600;font-size:12.5px;margin-bottom:3px}
+#zona-detalle .zd-pie{margin-top:8px;font-size:11px;color:var(--muted)}
+/* 🎭 Poner tu personaje en el mapa (2026-11-20, js/09 y js/04): el cartel al entrar a un mapa donde no tenés token, y el botón de la lista 👥 Personajes. */
+#sin-token-aviso{
+  position:absolute;top:108px;left:50%;transform:translateX(-50%);z-index:27;max-width:80%;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;
+  background:rgba(26,20,24,.96);border:1px solid var(--brass);border-radius:var(--r);box-shadow:0 8px 22px rgba(0,0,0,.55);
+  padding:10px 16px;font-size:14px;color:var(--paper)
+}
+#sin-token-aviso[hidden]{display:none}
+#sin-token-aviso b{color:var(--brass)}
+#sin-token-aviso .sta-txt{margin-right:4px}
+.desplegable-lista .pj-poner{flex:0 0 auto;border:1px solid var(--brass);background:rgba(200,160,80,.14);color:var(--paper);border-radius:8px;padding:3px 8px;cursor:pointer;font-size:12px;white-space:nowrap;margin-right:4px}
+.desplegable-lista .pj-poner:hover{background:var(--brass);color:#180F08}
+#personajes-lista{max-width:min(440px,calc(100vw - 24px))}
+/* 👥 Personajes y tokens (2026-11-22, js/13 renderTokensMenu): una fila por personaje, en el panel del borde izquierdo (antes 👥 de la cabecera + 🎭). */
+#tokens-menu{max-width:420px;width:400px;bottom:auto;max-height:calc(100% - 32px);background:#1A1418}
+#tokens-menu .pt-lista{display:flex;flex-direction:column;gap:2px;overflow:auto;min-height:0;flex:0 1 auto}
+#tokens-menu .pt-pie{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--line-soft)}
+#tokens-menu .pt-fila{display:flex;align-items:center;gap:4px;padding:2px 0}
+#tokens-menu .pt-fila.pt-inv{padding-left:22px}
+#tokens-menu .pt-ficha{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:var(--r);color:var(--paper);text-decoration:none}
+#tokens-menu a.pt-ficha:hover{background:rgba(63,111,176,.25)}
+#tokens-menu .pt-txt{display:flex;flex-direction:column;min-width:0}
+#tokens-menu .pj-mini{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none;background:#17121A;border:1px solid var(--line)}
+#tokens-menu .pj-nombre{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tokens-menu .pj-dueno{font-family:"Space Mono",monospace;font-size:10px;color:var(--muted);white-space:nowrap}
+#tokens-menu .pt-en{flex:none;font-size:11.5px;color:#7FCB8F;white-space:nowrap;padding:0 4px}
+#tokens-menu .pt-falta{flex:none;color:var(--muted);padding:0 6px}
+#tokens-menu .pt-poner{flex:none;border:1px solid var(--brass);background:rgba(200,160,80,.14);color:var(--paper);border-radius:8px;padding:3px 8px;cursor:pointer;font-size:12px;white-space:nowrap}
+#tokens-menu .pt-poner:hover{background:var(--brass);color:#180F08}
+#tokens-menu .pj-inactivar{flex:none;border:1px solid var(--line);background:transparent;color:inherit;border-radius:8px;padding:2px 7px;cursor:pointer;font-size:13px}
+#tokens-menu .pj-inactivar:hover{border-color:#5fd08a}
+#tokens-menu .pj-inactivo .pt-ficha{opacity:.5}
+#tokens-menu .pj-inactivo .pj-nombre{text-decoration:line-through}
+#tokens-menu .pj-borrar{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--muted);font-size:13px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#tokens-menu .pj-borrar:hover{background:var(--danger);border-color:var(--danger);color:#fff}
+
+/* ✨ 🧍 Levantarse (dueño, 2026-12-15: «que al seleccionar el token ese botón destaque con algún brillo»): late en dorado mientras está Sentado. */
+.hud-circulo.hud-brilla{border-color:#FFD54A !important;background:#3a2f0c !important;animation:hudBrilla 1.1s ease-in-out infinite;z-index:3}
+@keyframes hudBrilla{0%,100%{box-shadow:0 0 4px 1px rgba(255,213,74,.55)}50%{box-shadow:0 0 16px 6px rgba(255,213,74,.95)}}
+/* 🧍 «SENTADO» escrito sobre la línea del Levantarse (dueño, 2026-12-15): la letra de los carteles flotantes (js/89), en rojo, girada como la línea. */
+#hud .hud-sentado-cartel{position:absolute;pointer-events:none;z-index:2;white-space:nowrap;transform-origin:50% 50%;
+  font:800 13px/1 "Space Grotesk",system-ui,sans-serif;letter-spacing:.06em;color:#FF4A4A;
+  text-shadow:0 0 2px #0F0C0E,0 0 2px #0F0C0E,1px 1px 0 #0F0C0E,-1px -1px 0 #0F0C0E,1px -1px 0 #0F0C0E,-1px 1px 0 #0F0C0E;animation:hudSentadoLate 1.1s ease-in-out infinite}
+@keyframes hudSentadoLate{0%,100%{opacity:.85}50%{opacity:1}}

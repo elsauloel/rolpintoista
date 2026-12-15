@@ -14,6 +14,7 @@ const esc = s => String(s??'').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;'
 
 let toastT;
 function toast(msg){
+  if(typeof areaOcultaCalla === 'function' && areaOcultaCalla()) return;   // 🙈 lo de un golpe a alguien escondido que esta pantalla no ve (js/130, P320)
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), Math.max(2600, String(msg).length * 55));   // un cartel largo dura más
 }
@@ -266,11 +267,13 @@ let elemTrampaTeleport = false, elemTrampaDestino = '';   // trampa de teleport:
 // siendo a mano); acá sí es automática, con una dificultad fija (no hay quien tire, como en el asistente de zonas).
 let elemTrampaDejaZona = false, elemTrampaZonaTurnos = 3, elemTrampaZonaEnMant = true, elemTrampaZonaCadaPaso = false;
 let elemTrampaExplota = false;   // 💥 (2026-10-17)
+let elemTrampaDisparo = 'area';   // 🎯 qué la dispara (2026-11-10): 'centro' = solo la casilla del medio
 let elemTrampaAltura = 'piso';   // dónde está el efecto de la trampa que se arma (2026-10-07: Levitar y las Suelas)
 let elemTrampaZonaResistStat = '', elemTrampaZonaResistValor = 12;
 let elemTrampaDetectar = 6;   // dificultad para detectarla con Percepción aumentada (P145; trampa común: 6)
 let elemTrampaBibOrigen = null;   // de qué trampa de la biblioteca salió la que se está armando (para ⬆ Subir y el aviso 🔔)
 let elegirDestinoCb = null;   // esperando un clic en el mapa para elegir el destino de un teleport
+let elemRelojDe = '';   // ⏳ (2026-11-28) el GM: cómo cuenta lo que pone ('' = baja al empezar cada ronda; "fichaId|pj|creep" = al empezar el turno de ese token).
 let elemTurnos = 0;   // Turnos que dura la forma que se crea (0 = sin límite). Al pasar el N-ésimo Mantenimiento la borra el GM. No se recuerda entre sesiones a propósito.
 let elemTrampa = false, elemTrampaNombre = '', elemTrampaDetalle = '', elemTrampaAmiga = false, elemTrampaDano = '', elemTrampaIgnoraDef = false;   // crear el elemento como trampa oculta (Amiga = fuego amigo)
 // Trampas recurrentes: las que el usuario deja guardadas para colocarlas más de una vez (por navegador).
@@ -570,10 +573,11 @@ function vinculo(t){
     deQuien: ficha.nombre,
     invocacion: true,
     resumen: {
-      hp: inv.hp, hpMax: inv.hpMax, muerto: num(inv.hp) <= 0, dormida: inv.activa === false, sinArma: inv.sinArma === true, turnosAgotados: inv.turnosAgotados === true,
+      hp: inv.hp, hpMax: inv.hpMax, muerto: num(inv.hp) <= 0, dormida: inv.activa === false, desinvocada: inv.desinvocada === true, anim: String(inv.anim || ''), sinArma: inv.sinArma === true, turnosAgotados: inv.turnosAgotados === true,
       nitros: inv.nitros, nitrosMax: inv.nitrosMax, oporCosto: inv.oporCosto, sinOpor: inv.sinOpor === true,
       estados: Array.isArray(inv.estados) ? inv.estados : [],
       ...(num(inv.ojo) > 0 ? {ojo: num(inv.ojo), veoculto: num(inv.veoculto), etereo: true, sinMareo: true, temporal: !!inv.temporal} : {}),   // 👁 el Ojo de Kicillof (js/03)
+      ...(inv.explota ? {explota: inv.explota} : {}),   // 💥 el elemental del Summoner (comun/ficha-resumen.js → js/54, 2026-12-07)
     },
   };
 }
@@ -641,7 +645,10 @@ function valoresNo2(t){
   if(t.tipo === 'creep'){
     const sc = creepPrivadoDe(t.fichaId);
     if(!sc || sc.nitros === undefined || sc.nitros === null) return null;
-    return {valor: num(sc.nitros), max: Math.max(num(sc.nitros), num(sc.nitrosMax) || num(sc.agl) || 0)};
+    // El máximo de verdad, aunque el GM le haya cargado de más (dueño, 2026-11-19: «le cargué nitros de más a un creep… debería mostrar 98/7: su
+    // máximo standard de No2 sigue siendo el mismo»). La barra se llena entera (entre01) si pasa el máximo.
+    const max = typeof CreepCalculo !== 'undefined' && CreepCalculo.nitrosMax ? num(CreepCalculo.nitrosMax(sc)) : (num(sc.nitrosMax) || num(sc.agl) || 0);
+    return {valor: num(sc.nitros), max: max > 0 ? max : num(sc.nitros)};
   }
   if(t.fichaId && t.fichaId.includes(SEP_INVOCACION)){
     // Invocación: sale del resumen de la ficha de su dueño, junto con el resto.

@@ -52,7 +52,7 @@ function bloqueoHabInv(inv, h){ return InvCalculo.bloqueoHab(inv, h); }
 function invDanoTxt(inv, extra){ return InvCalculo.danoTxt(inv, extra); }
 function invAtaqueTxt(inv){ return InvCalculo.ataqueTxt(inv); }
 function modsAfectanHpInv(mods){ return InvCalculo.modsAfectanHp(mods); }
-function actualizarHpMaxPorConInv(inv){ return InvCalculo.actualizarHpMaxPorCon(inv); }
+function actualizarHpMaxPorConInv(inv, o){ return InvCalculo.actualizarHpMaxPorCon(inv, o); }
 function migrarInvocacion(inv){ return InvCalculo.migrar(inv); }
 
 /* ---------- Ítems de una invocación (arma y armadura): asistente paso a
@@ -84,7 +84,7 @@ function ponerEquipoEnInv(inv, d){
   const mods = (d.mods || []).filter(m => m.stat !== 'def');
   inv.equipo = inv.equipo || [];
   inv.equipo.push({id: uid(), nombre: d.nombre, tipoItem: d.tipoItem, def, mods, detalle: d.detalle || '', peso: num(d.peso)});   // peso: el de un escudo suma al Bloqueo
-  if(modsAfectanHpInv(mods)) actualizarHpMaxPorConInv(inv);
+  if(modsAfectanHpInv(mods)) actualizarHpMaxPorConInv(inv, {equipo: true});   // ❤ P448 la C
 }
 function abrirEditorArmaInv(invId){
   const inv = S.invocaciones.find(x => x.id === invId);
@@ -111,6 +111,7 @@ function abrirItemNuevoInv(invId){
   AsistenteItem.abrir({...cfgItemInv(),
     titulo: `Ítem para ${inv.nombre}`,
     nuevo: true,
+    categorias: AsistenteItem.CATEGORIAS.map(c => c.id).filter(id => id !== 'consumibles'),   // una invocación no lleva consumibles
     draft: {tier: 'A definir', peso: 0},
     portador: () => portadorInv(invId),
     conRanuras: false,
@@ -131,7 +132,9 @@ function abrirItemNuevoInv(invId){
 function abrirPasivaNuevaInv(invId){
   const inv = S.invocaciones.find(x => x.id === invId);
   if(!inv) return;
-  Biblioteca.abrir({tipo: 'pasivas', titulo: `Pasiva para ${inv.nombre}`, base: typeof PASIVAS_BASE !== 'undefined' ? PASIVAS_BASE : [],
+  // z: por encima del editor de la invocación (paso a paso, z 52), desde donde se abre; sin esto quedaba tapada (2026-11-26).
+  Biblioteca.abrir({tipo: 'pasivas', titulo: `Pasiva para ${inv.nombre}`, base: typeof PASIVAS_BASE !== 'undefined' ? PASIVAS_BASE : [], z: 99600,
+    ...(typeof FiltroPasivas !== 'undefined' ? {filtro: FiltroPasivas.paraBiblioteca([])} : {}),   // 🏷 (una invocación no tiene rol: sin marcar)
     subtitulo: e2 => (e2.datos && e2.datos.detalle ? ` · ${e2.datos.detalle.slice(0, 60)}` : ''),
     alElegir: datos => {
       const x = S.invocaciones.find(y => y.id === invId);
@@ -163,7 +166,7 @@ function cambiarPiezaInv(invId, equipoId, poner){
   if(!it) return;
   const r = poner ? Combatiente.ponerPieza(inv, equipoId, t => FichaCalculo.slotDe(t)) : Combatiente.guardarPieza(inv, equipoId);
   if(!r){ toast(`${it.nombre} es natural: no se guarda`); return; }
-  if([it, ...r.guardados].some(e => modsAfectanHpInv(e.mods))) actualizarHpMaxPorConInv(inv);
+  if([it, ...r.guardados].some(e => modsAfectanHpInv(e.mods))) actualizarHpMaxPorConInv(inv, {equipo: true});   // ❤ P448 la C
   renderInvocaciones();
   toast(poner ? `${it.nombre}: ${Combatiente.vaEnLaMano(it) ? 'en la mano' : 'puesto'}${r.guardados.length ? ` · guardó ${r.guardados.map(e => e.nombre).join(' y ')}` : ''}` : `${it.nombre}: guardado (no da bonos)`);
 }
@@ -173,7 +176,7 @@ function quitarEquipoDeInv(invId, equipoId){
   const it = inv.equipo.find(x => x.id === equipoId);
   if(!it) return;
   inv.equipo = inv.equipo.filter(x => x.id !== equipoId);
-  if(modsAfectanHpInv(it.mods)) actualizarHpMaxPorConInv(inv);
+  if(modsAfectanHpInv(it.mods)) actualizarHpMaxPorConInv(inv, {equipo: true});   // ❤ P448 la C
   renderInvocaciones();
 }
 
@@ -189,6 +192,33 @@ function renderInvocaciones(){
   grid.innerHTML = S.invocaciones.map(inv => invCardHtml(inv)).join('');
   if(invPap && invPap.abierto()) invPap.redibujar();
   if(botoneraInvId && $('#scrim-botonera-inv').classList.contains('open')) renderBotoneraInv();
+}
+
+/* 😵 El Mareo de invocación se ve en la tarjeta (P332, dueño, 2026-11-24; 2026-11-30): mientras lo tenga, una franja con el estado y su explicación
+   breve (EstadoCorto.texto, la misma línea que el globo del iconito en el mapa). Se va sola cuando el mapa le saca el estado (P327). */
+function invMareoBarHtml(inv){
+  const e = (inv.estados || []).find(x => x && x.activo !== false && invEsMareo(x));
+  if(!e) return '';
+  let txt = '';
+  try{ txt = typeof EstadoCorto !== 'undefined' ? EstadoCorto.texto(e) : ''; }catch(err){ txt = ''; }
+  if(!txt) txt = `${e.nombre || 'Mareo de invocación'} · Recién llega: no actúa en su primer turno (reacciona igual)`;
+  return `<div class="inv-dormida-bar inv-mareo-bar" title="${esc(e.detalle || '')}"><span>😵 ${esc(txt)}</span></div>`;
+}
+
+/* 🐝 Todos sus estados en la tarjeta (dueño, 2026-11-30, P430: «los estados alterados se deben ver en la ficha de la invocación»; hecho 2026-12-03).
+   Debajo de la franja del Mareo (que sigue aparte, con su explicación), una fila con cada estado activo: el nombre (con los stacks o el sobrepeso) y
+   lo que le queda; al pasar el mouse, el globo con lo que hace (EstadoCorto, la misma línea que el iconito del mapa). Antes solo se veían en «✎ Editar». */
+const invEsMareo = x => !!x && (x.mareado || String(x.nombre || '').trim() === 'Mareo de invocación');
+function invEstadosBarHtml(inv){
+  const es = (inv.estados || []).filter(x => x && x.activo !== false && String(x.nombre || '').trim() && !invEsMareo(x));
+  if(!es.length) return '';
+  const chip = e => {
+    let g = {titulo: String(e.nombre), efecto: '', dura: ''};
+    try{ if(typeof EstadoCorto !== 'undefined') g = EstadoCorto.globo(e); }catch(err){}
+    const globo = [g.titulo, g.efecto, g.dura].filter(Boolean).join('\n');
+    return `<span class="inv-estado-chip" title="${esc(globo)}">${esc(g.titulo)}${g.dura ? `<small> · ${esc(g.dura)}</small>` : ''}</span>`;
+  };
+  return `<div class="inv-estados-bar" title="Sus estados. Pasá el mouse por cada uno para ver qué hace.">${es.map(chip).join('')}</div>`;
 }
 
 function invCardHtml(inv){
@@ -212,6 +242,8 @@ function invCardHtml(inv){
         <button class="inv-reinvocar" data-invagot="mano:${inv.id}" title="Se queda con 0 turnos y no se vuelve a preguntar">✋ A mano</button>
       </span>
     </div>` : ''}
+    ${!dormida ? invMareoBarHtml(inv) : ''}
+    ${!dormida ? invEstadosBarHtml(inv) : ''}
     <div class="inv-imgwrap">
       <button type="button" class="inv-imgpick" data-invimg="${inv.id}">
         ${inv.imagen ? `<img src="${inv.imagen}" alt="">` : `<span class="inv-imgempty">+<small>Imagen</small></span>`}
@@ -236,6 +268,7 @@ function invCardHtml(inv){
         </div>
       </div>
       <div class="inv-botones-fila">
+        <button type="button" class="btn" data-verinv="${inv.id}" style="flex:1" title="Ver todo: stats, arma, defensa, habilidades, pasivas, estados">👁 Ver</button>
         <button type="button" class="btn" data-editarinv="${inv.id}" style="flex:1">✎ Editar</button>
         <button type="button" class="btn primary" data-usarinv="${inv.id}" style="flex:1" ${dormida?'disabled':''}>▶ Usar</button>
       </div>
@@ -252,7 +285,8 @@ function invHabHtml(inv, h){
       <button type="button" class="inv-rm" data-rmhabinv="${inv.id}:${h.id}" title="Eliminar">×</button>
     </div>
     <div class="hint">${esc(costoHabInvTxt(inv, h))}${num(h.cd) > 0 ? ` · CD ${fmt(num(h.cd))}` : ''}</div>
-    ${h.detalle ? `<div class="hint">${esc(h.detalle)}</div>` : ''}
+    ${(d => d ? `<div class="hint">${esc(d)}</div>` : '')(typeof ItemCorto !== 'undefined' && ItemCorto.descripcion ? ItemCorto.descripcion(h) : h.detalle)}
+    ${typeof ItemCorto !== 'undefined' && ItemCorto.detalleHtml ? ItemCorto.detalleHtml(h, {plegable: true}) : ''}
   </div>`;
 }
 
@@ -261,7 +295,7 @@ function invEstadoChipHtml(inv, es){
   return `<div class="inv-hab" style="${activo?'':'opacity:.5'}">
     <div class="inv-habtop">
       <span class="inv-hn">${esc(es.nombre || 'Estado')}</span>
-      <span class="hint" style="flex:none">${es.permanente ? 'No vence' : (num(es.turnos) ? `${fmt(num(es.turnos))}t` : '')}</span>
+      <span class="hint" style="flex:none">${Combatiente.hastaTxt(es) ? esc(Combatiente.hastaTxt(es)) : es.permanente ? 'No vence' : (num(es.turnos) ? `${fmt(num(es.turnos))}t` : '')}</span>
       <button type="button" class="inv-rm" data-rmestadoinv="${inv.id}:${es.id}" title="Quitar">×</button>
     </div>
     ${es.detalle ? `<div class="hint">${esc(es.detalle)}</div>` : ''}
@@ -431,6 +465,21 @@ function renderBotoneraInv(){   // el dibujo vive en comun/inv-botonera.js (paso
   $('#botonerainv-badge').textContent = r.badge;
   $('#botonerainv-body').innerHTML = r.html;
 }
+
+/* 👁 Ver una invocación entera (dueño, 2026-12-07): todo el detalle de un vistazo (InvLupa.verInv) y, desde ahí, ✎ Editar (el paso a paso de siempre). */
+let verInvId = null;
+function verInvocacion(invId){
+  const inv = S.invocaciones.find(x => x.id === invId);
+  if(!inv) return;
+  verInvId = invId;
+  const v = InvLupa.verInv(inv);
+  $('#verinv-nombre').textContent = v.titulo;
+  $('#verinv-body').innerHTML = v.html;
+  $('#scrim-verinv').classList.add('open');
+}
+$('#verinv-x').onclick = $('#verinv-cerrar').onclick = () => { $('#scrim-verinv').classList.remove('open'); verInvId = null; };
+$('#scrim-verinv').addEventListener('mousedown', e => { if(e.target.id === 'scrim-verinv'){ $('#scrim-verinv').classList.remove('open'); verInvId = null; } });
+$('#verinv-editar').onclick = () => { const id = verInvId; $('#scrim-verinv').classList.remove('open'); verInvId = null; if(id) abrirEditarInv(id); };
 
 function verHabInv(invId, habId){
   const inv = S.invocaciones.find(x => x.id === invId);
@@ -623,7 +672,9 @@ async function invEjecutarHab(invId, habId){
   const h = inv && inv.habilidades.find(x => x.id === habId);
   if(!inv || !h) return;
   if(!(await InvHabilidades.confirmarSilencio(inv, h))){ toast(`${inv.nombre}: en Silencio, no usó ${h.nombre || 'la habilidad'}`); return; }   // el cartel del juego
-  const p = InvHabilidades.ejecutar(inv, h, EFECTOS_PRESET, invDueloDisponible(), true);   // comun/inv-habilidades.js   // comun/inv-habilidades.js
+  const x = InvHabilidades.costoX(h) ? await InvHabilidades.pedirX(inv, h) : undefined;   // 💧 X en No2 (el Duende aguatero, 2026-12-06)
+  if(x === null) return;
+  const p = InvHabilidades.ejecutar(inv, h, EFECTOS_PRESET, invDueloDisponible(), true, S, x);   // comun/inv-habilidades.js
   if(p.modo === 'manual'){ mesaPublicarHabilidadInv(inv, h.nombre, h.detalle || h.efectoDetalle || ''); toast(`${h.nombre || 'Habilidad'} anunciada`); return; }
   if(p.modo === 'flash'){ usarFlashFueraDelDueloInv(inv, h); return; }
   if(p.error){ toast(p.error); return; }
@@ -747,7 +798,7 @@ function cerrarEditorHabInv(){
   if(e && e.pap) e.pap.cerrar();
 }
 function hiDatosPantalla(){
-  return ['hi-nombre', 'hi-detalle', 'hi-nitros-modo', 'hi-acciones', 'hi-cd', 'hi-hpcosto', 'hi-tirada', 'hi-tirada-stat', 'hi-efecto-nombre', 'hi-efecto-turnos', 'hi-efecto-hpturno', 'hi-efecto-detalle']
+  return ['hi-nombre', 'hi-detalle', 'hi-reglas', 'hi-nitros-modo', 'hi-acciones', 'hi-cd', 'hi-hpcosto', 'hi-tirada', 'hi-tirada-stat', 'hi-efecto-nombre', 'hi-efecto-turnos', 'hi-efecto-hpturno', 'hi-efecto-detalle']
     .map(id => $('#' + id).value).concat([$('#hi-efecto-permanente').checked, $('#hi-trampa-on').checked]);
 }
 
@@ -766,6 +817,7 @@ function hiResumenHtml(){
   const cd = num($('#hi-cd').value);
   return `<div class="resumen-nombre">${esc($('#hi-nombre').value.trim() || '(sin nombre)')}</div>
     <div class="resumen-desc">${detalle ? esc(detalle) : '<span style="color:var(--muted)">(sin descripción)</span>'}</div>
+    ${typeof ItemCorto !== 'undefined' && ItemCorto.detalleHtml ? ItemCorto.detalleHtml({detalle: $('#hi-detalle').value, reglas: $('#hi-reglas').value}) : ''}
     ${fila('Ejecución', (m => `${m.icono} ${m.nombre} (${m.corto})`)(MODOS_HAB[editingHabInv.modo || 'semi']))}
     ${editingHabInv.modo === 'auto' ? fila('Paso a paso', editingHabInv.duelo ? resumenEjecucionHab(editingHabInv.duelo) : 'sin configurar') : ''}
     ${fila('No2', $('#hi-nitros-modo').value === 'ataque' ? 'como un ataque' : fmt(Math.max(0, num($('#hi-acciones').value))))}
@@ -829,7 +881,12 @@ function abrirEditorHabInv(invId, habId){
   editingHabInvPdgAuto = false;
   $('#hi-cd').value = h.cd || 0;
   $('#hi-hpcosto').value = h.hpCosto || 0;
-  $('#hi-detalle').value = h.detalle || '';
+  // 📋 Un solo campo de detalle (P361): lo técnico pegado a la descripción («⚙ Automatizado…», «✋ A mano…») pasa al detalle.
+  editingHabInv.sepDetalle = typeof ItemCorto !== 'undefined' && ItemCorto.separarParaEditar ? ItemCorto.separarParaEditar(h)
+    : {detalle: h.detalle || '', reglas: Array.isArray(h.reglas) ? h.reglas.join('\n') : String(h.reglas || '')};
+  editingHabInv.antesDetalle = {detalle: h.detalle, reglas: h.reglas};
+  $('#hi-detalle').value = editingHabInv.sepDetalle.detalle;
+  $('#hi-reglas').value = editingHabInv.sepDetalle.reglas;
   $('#hi-tirada').value = h.tiradaExtra || '';
   $('#hi-tirada-stat').innerHTML = hiOpcionesStat(h.tiradaStat || '');
   $('#hi-efecto-preset').innerHTML = '<option value="">— elegir preset o completar a mano —</option>' + optgroupsEfectosPresetHtml();
@@ -877,7 +934,12 @@ function guardarEditorHabInv(){
   h.cd = Math.max(0, num($('#hi-cd').value) || 0);
   const hpCostoInv = Math.max(0, num($('#hi-hpcosto').value) || 0);
   if(hpCostoInv) h.hpCosto = hpCostoInv; else delete h.hpCosto;
-  h.detalle = $('#hi-detalle').value;
+  // 📋 el detalle (P361): sin tocar el texto, queda como estaba guardado
+  const dg = editingHabInv.sepDetalle && typeof ItemCorto !== 'undefined' && ItemCorto.detalleAlGuardar
+    ? ItemCorto.detalleAlGuardar(editingHabInv.antesDetalle, editingHabInv.sepDetalle, {detalle: $('#hi-detalle').value, reglas: $('#hi-reglas').value})
+    : {detalle: $('#hi-detalle').value, reglas: $('#hi-reglas').value};
+  h.detalle = dg.detalle;
+  if(String(dg.reglas || '').trim()) h.reglas = dg.reglas; else delete h.reglas;
   h.tiradaExtra = $('#hi-tirada').value.trim();
   h.tiradaStat = $('#hi-tirada-stat').value;
   h.efectoNombre = $('#hi-efecto-nombre').value.trim();
@@ -913,7 +975,7 @@ function activarEfectoPresetInv(preset){
   const datos = {id: uid(), nombre, ...structuredClone(resto)};
   inv.estados = inv.estados || [];
   // La misma regla que el personaje y los creeps (antes la invocación no revisaba inmunidades: Invulnerable no frenaba un Stun).
-  const r = agregarEstadoConAviso(inv.estados, datos, inv.nombre, undefined, {resFuego: InvCalculo.statValor(inv, 'resfuego'),
+  const r = agregarEstadoConAviso(inv.estados, datos, inv.nombre, undefined, {resFuego: InvCalculo.statValor(inv, 'resfuego'), hpMax: num(inv.hpMax),
     alDisparar: hp => { inv.hp = Math.max(0, Math.min(num(inv.hpMax) || Infinity, num(inv.hp) + hp)); }});   // lo que se dispara pega ya (P161)
   if(r.ok && modsAfectanHpInv(r.estado.mods)) actualizarHpMaxPorConInv(inv);
   renderInvocaciones();
@@ -1016,10 +1078,11 @@ const LISTS = {
       return `<div class="item">
       <div class="ihead">
         ${thumb(i)}
-        <div><div class="iname">${esc(i.nombre)} ${i.costo?`<span class="tag cost">${esc(i.costo)}</span>`:''}<span class="tag cost" title="${esc(MODOS_HAB[modoHab(i) || 'semi'].nombre)}: ${esc(MODOS_HAB[modoHab(i) || 'semi'].corto)}">${MODOS_HAB[modoHab(i) || 'semi'].icono} ${esc(MODOS_HAB[modoHab(i) || 'semi'].nombre.toLowerCase())}</span>${i.para === 'creep' ? ' <span class="tag cost" title="Habilidad pensada para creeps: paga con cooldown, no con SP. En la ficha no hay cooldown: revisale el costo.">🐾 de creep</span>' : ''}${versionNuevaDeHab(i) ? ` <button type="button" class="mini" data-versionhab="${i.id}" title="Alguien corrigió la habilidad de la que salió esta: ver y decidir si actualizarla">🔔 versión nueva</button>` : ''}</div>
-          <div class="idesc">${esc(i.detalle)}</div>
+        <div><div class="iname">${esc(i.nombre)} ${i.costo?`<span class="tag cost">${esc(i.costo)}</span>`:''}<span class="tag cost" title="${esc(MODOS_HAB[modoHab(i) || 'semi'].nombre)}: ${esc(MODOS_HAB[modoHab(i) || 'semi'].corto)}">${MODOS_HAB[modoHab(i) || 'semi'].icono} ${esc(MODOS_HAB[modoHab(i) || 'semi'].nombre.toLowerCase())}</span>${i.para === 'creep' ? ' <span class="tag cost" title="Habilidad pensada para creeps: paga con cooldown, no con SP. En la ficha no hay cooldown: revisale el costo.">🐾 de creep</span>' : ''}${num(i.nivel) >= 2 ? ` <span class="tag cost" title="Habilidad en nivel 2 (subirla costó ${fmt(num(i.jobNivel2))} de Job)">⬆ Nv 2</span>` : ''}${versionNuevaDeHab(i) ? ` <button type="button" class="mini" data-versionhab="${i.id}" title="Alguien corrigió la habilidad de la que salió esta: ver y decidir si actualizarla">🔔 versión nueva</button>` : ''}</div>
+          <div class="idesc">${esc(typeof ItemCorto !== 'undefined' && ItemCorto.descripcion ? ItemCorto.descripcion(i) : i.detalle)}</div>
+          ${typeof ItemCorto !== 'undefined' && ItemCorto.detalleHtml ? ItemCorto.detalleHtml(i, {plegable: true}) : ''}
         </div>
-        <div class="rowbtns"><button class="mini" data-view="habilidades:${i.id}">Ver</button><button class="mini" data-edit="habilidades:${i.id}">Editar</button><button class="mini" data-duelohab="${i.id}" title="Ejecución: cómo se juega esta habilidad (qué se tira, con qué se resiste, daño y efectos)">✨</button><button class="mini" data-subirhab="${i.id}" title="Subir a la biblioteca con toda su configuración: queda disponible para todos al instante">⬆</button></div>
+        <div class="rowbtns">${puedeNivel2(i) ? (num(i.nivel) >= 2 ? `<button class="mini" data-nivel1hab="${i.id}" title="Volver a nivel 1 (te devuelve el Job que costó subirla)">⬇ Nv 1</button>` : `<button class="mini" data-nivel2hab="${i.id}" title="Subir a nivel 2: cuesta lo mismo que comprarla">⬆ Nivel 2</button>`) : ''}<button class="mini" data-view="habilidades:${i.id}">Ver</button><button class="mini" data-edit="habilidades:${i.id}">Editar</button><button class="mini" data-duelohab="${i.id}" title="Ejecución: cómo se juega esta habilidad (qué se tira, con qué se resiste, daño y efectos)">✨</button><button class="mini" data-subirhab="${i.id}" title="Subir a la biblioteca con toda su configuración: queda disponible para todos al instante">⬆</button></div>
       </div>
       <button class="ejecutar-btn" data-ejecutar="${i.id}" ${bloqueada?'disabled':''}>${habAutomatizada(i) ? 'Ejecutar' + (sinNitros?' · sin recursos':'') : 'Anunciar'}</button>
       ${botonSegundaHab(i) ? `<div style="margin-top:6px">${botonSegundaHab(i)}</div>` : ''}
@@ -1031,7 +1094,8 @@ const LISTS = {
     row:i => `<div class="item">
       <div class="ihead">
         ${thumb(i)}
-        <div><div class="iname">${esc(i.nombre)}${pasivaCompras(i) > 1 ? ' <span class="tag cost">×' + pasivaCompras(i) + '</span>' : ''}${versionNuevaDePasiva(i) ? ` <button type="button" class="mini" data-versionpasiva="${i.id}" title="Alguien corrigió la pasiva de la que salió esta: ver y decidir si actualizarla">🔔 versión nueva</button>` : ''}</div><div class="idesc">${esc(i.detalle)}</div>
+        <div><div class="iname">${esc(i.nombre)}${pasivaCompras(i) > 1 ? ' <span class="tag cost">×' + pasivaCompras(i) + '</span>' : ''}${i.job !== false ? ` <span class="tag" title="Cada copia cuesta 1 de Job más que la anterior (1, 2, 3…)">${fmt(jobCostoDe(i))} Job · la próxima copia: ${fmt(FichaLupa.jobCostoProxima(i))}</span>` : ''}${versionNuevaDePasiva(i) ? ` <button type="button" class="mini" data-versionpasiva="${i.id}" title="Alguien corrigió la pasiva de la que salió esta: ver y decidir si actualizarla">🔔 versión nueva</button>` : ''}</div><div class="idesc">${esc(typeof ItemCorto !== 'undefined' && ItemCorto.descripcion ? ItemCorto.descripcion(i) : i.detalle)}</div>
+        ${typeof ItemCorto !== 'undefined' && ItemCorto.detalleHtml ? ItemCorto.detalleHtml(i, {plegable: true}) : ''}
         <div class="imeta">${modTags(i.mods)}</div></div>
         <div class="rowbtns"><button class="mini" data-proponerpasiva="${i.id}" title="Subir esta pasiva a la biblioteca compartida: queda disponible para todos al instante">⬆ Subir</button><button class="mini" data-view="pasivas:${i.id}">Ver</button><button class="mini" data-edit="pasivas:${i.id}">Editar</button></div>
       </div></div>`
@@ -1063,7 +1127,7 @@ const LISTS = {
       const hp = num(i.hpturno)*st;
       const activo = i.activo !== false;
       const urgente = activo && !i.permanente && num(i.turnos) === 1;
-      const dur = i.permanente ? '∞' : (num(i.turnos) > 0 ? `${fmt(num(i.turnos))}t` : '');
+      const dur = Combatiente.hastaTxt(i) ? Combatiente.hastaTxt(i) : i.permanente ? '∞' : (num(i.turnos) > 0 ? `${fmt(num(i.turnos))}t` : '');
       const partes = [];
       if(st > 1) partes.push(`×${fmt(st)}`);
       if(dur) partes.push(dur);
@@ -1072,7 +1136,7 @@ const LISTS = {
       const deEquipo = !!i.origenItem;
       return `<div class="ef-chip${activo ? '' : ' pausado'}${urgente ? ' urgente' : ''}${det ? ' con-tip' : ''}${deEquipo ? ' de-equipo' : ''}"${det ? ` data-tip="${esc(det)}"` : ''}>
         <button type="button" class="ef-chip-toggle" data-toggle="${i.id}" title="${activo ? 'Pausar' : 'Activar'}">${activo ? '✓' : '○'}</button>
-        ${i.armaduraRota ? `<button type="button" class="ef-chip-toggle" data-armrota="${i.id}:-1" title="Un punto menos de armadura rota (al llegar a 0, se repara)">−</button><button type="button" class="ef-chip-toggle" data-armrota="${i.id}:1" title="Un punto más de armadura rota">+</button>` : ''}
+        ${i.armaduraRota ? `<button type="button" class="ef-chip-toggle" data-armrota="${i.id}:-1" title="Un punto menos de armadura rota (al llegar a 0, se repara)">−</button><button type="button" class="ef-chip-toggle" data-armrota="${i.id}:1" title="Un punto más de armadura rota">+</button>` : Combatiente.stacksAMano(i) ? `<button type="button" class="ef-chip-toggle" data-armrota="${i.id}:-1" title="Un stack menos (al llegar a 0, se va)">−</button><button type="button" class="ef-chip-toggle" data-armrota="${i.id}:1" title="Un stack más">+</button>` : ''}
         <button type="button" class="ef-chip-cuerpo" data-view="efectos:${i.id}" title="Ver el detalle">
           <span class="ef-chip-nombre">${esc(i.nombre)}</span>
           ${partes.length ? `<span class="ef-chip-datos">${esc(partes.join(' · '))}</span>` : ''}
@@ -1098,6 +1162,7 @@ function estadoSobrepeso(){ return FichaResumen.estadoSobrepeso(S); }
 const estadosTodos = () => FichaResumen.estadosTodos(S);
 
 function renderList(key){
+  if(key === 'efectos' && typeof renderVitals === 'function') setTimeout(renderVitals, 0);   // ❤ la Vida extra cambia la vida que se ve (2026-11-18)
   const el = $('#list-'+key);
   if(!el) return;
   let arr;

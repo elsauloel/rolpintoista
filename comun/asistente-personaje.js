@@ -31,7 +31,7 @@ const AsistentePersonaje = (() => {
   const DDE_POR_DEFECTO = 300;
   // Lo que suele hacer cada clase (una línea; los atributos que "suele" llevar salen de los pesos de su rol).
   const CLASE_TXT = {warrior: 'Pega fuerte cuerpo a cuerpo.', asalto: 'Rápido: entra, golpea y sale.', tanque: 'Aguanta y protege al grupo.',
-    mago: 'Hechizos con el Especial (gasta SP).', shooter: 'Pega a distancia.', support: 'Cura, protege y ayuda.', debuffer: 'Maldiciones y estados sobre los rivales.'};
+    mago: 'Hechizos con el Especial (gasta SP).', shooter: 'Pega a distancia.', support: 'Cura, protege y ayuda.', debuffer: 'Maldiciones y estados sobre los rivales.', summoner: 'Invoca criaturas que pelean a su lado (sus habilidades todavía no están).'};
   const TALENTOS_SUGERIDOS = ['Persuadir', 'Mentir', 'Intimidar', 'Regatear', 'Seducir', 'Investigar', 'Leer intenciones', 'Historia', 'Saber arcano',
     'Medicina', 'Supervivencia', 'Rastrear', 'Tecnología', 'Actuar', 'Desarmar trampas'];   // Desarmar trampas: detecta y desarma trampas en el mapa (2026-10-08)
 
@@ -83,7 +83,9 @@ const AsistentePersonaje = (() => {
     S.meta.nivel = 1;
     ATTRS.forEach(a => { S.attrs[a] = MIN_ATTR; });
     const st = {
-      claseId: '', claseOtra: '', concepto: '', historia: '', catPasiva: '',
+      claseId: '', claseOtra: '', concepto: '', historia: '',
+      fp: typeof FiltroPasivas !== 'undefined' ? FiltroPasivas.inicial([]) : null, buscaPasiva: '',   // 🏷 filtros de las pasivas (2026-11-24)
+      fpClase: '',            // la clase cuyo rol ya se marcó en las pasivas (P315)
       habs: new Map(),        // `${claseId}:${habId}` → {claseId, habId}
       pasivas: new Set(),     // índice en ctx.pasivas()
       talentos: [],           // [{nombre, puntos}]
@@ -99,7 +101,9 @@ const AsistentePersonaje = (() => {
     const sugerencia = () => rol() ? Combatiente.repartirAtributos(33, Combatiente.PESOS_ROL[rol()], MIN_ATTR) : null;
     const labelAttr = id => (FichaCalculo.ATTR_LIST.find(a => a.id === id) || {}).full || id;
     const jobTotal = () => FichaCalculo.jobTotal(1);
-    const costoHab = claseId => claseId === '_custom' || claseId === '_creep' ? 2 : 1;
+    // 💼 Lo mismo que la ficha (comun/clases-personaje.js): de tu clase 1; de otra clase o Misceláneas 2; sin clase elegida 1; custom y de creep 2.
+    const costoHab = claseId => claseId === '_custom' || claseId === '_creep' ? 2
+      : typeof ClasesPj !== 'undefined' ? ClasesPj.jobHab({claseId: st.claseId && nombreClase() ? st.claseId : ''}, {habClase: claseId}).costo : 1;
     const propiasArmadas = () => (S.habilidades || []);   // las custom armadas en el paso a paso de habilidades
     const jobUsado = () => [...st.habs.values()].reduce((a, x) => a + costoHab(x.claseId), 0)
       + propiasArmadas().reduce((a, h) => a + (h.job === false ? 0 : Math.max(0, num(h.jobCosto))), 0)
@@ -121,19 +125,25 @@ const AsistentePersonaje = (() => {
       return `<div class="pap-fila" style="gap:12px;flex-wrap:wrap">
           <div class="pap-campo" style="flex:2;min-width:220px"><label>Nombre</label><input id="ap-nombre" maxlength="60" placeholder="Ej.: Aurelia de la Cueva" value="${esc(S.meta.nombre)}"></div>
           <div class="pap-campo" style="flex:1;min-width:160px"><label>Raza</label><input id="ap-raza" maxlength="40" placeholder="Humana, piedra consciente…" value="${esc(S.meta.raza)}"></div>
-          <div class="pap-campo" style="flex:1;min-width:160px"><label>Subclase (opcional)</label><input id="ap-subclase" maxlength="40" value="${esc(S.meta.subclase)}"></div>
         </div>
         <div class="pap-campo"><label>La idea, en dos líneas</label><textarea id="ap-concepto" maxlength="300" placeholder="Ej.: guerrera lenta que se cree elegante; un sacerdote con escopeta de agua bendita.">${esc(st.concepto)}</textarea></div>
-        <h4>Clase</h4>
-        <p class="pap-nota">La clase orienta qué atributos y habilidades te convienen. No restringe nada: podés elegir de cualquier clase, o ninguna.</p>
+        <h4>Clase principal</h4>
+        <p class="pap-nota">La clase orienta qué atributos y habilidades te convienen y decide <b>cuánto Job te cuestan las habilidades</b>: las de tu clase,
+          <b>1</b>; las de otra clase, <b>2</b>. No restringe nada: podés llevarte habilidades de cualquier clase. Más adelante, cuando la historia lo dé,
+          podés <b>desbloquear otra clase</b> (comprar su piedra: la segunda cuesta 1 de Job, la tercera 2, y así) y las habilidades suyas que compres desde ahí cuestan 1. Si no elegís ninguna, hasta que la elijas todas cuestan 2 (la podés elegir
+          después en la ficha).</p>
         <div class="ap-grid">${clasesElegibles.map(c => {
           const p = Combatiente.PESOS_ROL[Combatiente.ROL_DE_CLASE[c.id]];
           const top = p ? p.map((w, i) => [w, ATTRS[i]]).sort((a, b) => b[0] - a[0]).slice(0, 2).map(x => labelAttr(x[1])).join(' y ') : '';
           return `<button type="button" class="ap-op${st.claseId === c.id ? ' on' : ''}" data-ap-clase="${esc(c.id)}"><b>${esc(c.nombre)}</b><small>${esc(CLASE_TXT[c.id] || '')}${top ? ` Suele llevar ${esc(top)}.` : ''}</small></button>`;
         }).join('')}
-          <button type="button" class="ap-op${st.claseId === '_otra' ? ' on' : ''}" data-ap-clase="_otra"><b>Otra</b><small>Una clase propia (escribila abajo).</small></button>
+          <button type="button" class="ap-op${st.claseId === '_otra' ? ' on' : ''}" data-ap-clase="_otra"><b>Otra</b><small>Una clase propia (escribila abajo). Las habilidades de las clases de la lista te cuestan 2.</small></button>
         </div>
-        ${st.claseId === '_otra' ? `<div class="pap-campo" style="margin-top:10px"><label>¿Cuál?</label><input id="ap-clase-otra" maxlength="40" value="${esc(st.claseOtra)}"></div>` : ''}`;
+        ${st.claseId === '_otra' ? `<div class="pap-campo" style="margin-top:10px"><label>¿Cuál?</label><input id="ap-clase-otra" maxlength="40" value="${esc(st.claseOtra)}"></div>` : ''}
+        <h4>Subclase <span style="font-weight:400;opacity:.7">(opcional)</span></h4>
+        <p class="pap-nota">El nombre que le ponés vos a tu clase, como quieras (por ejemplo, «Asalto ligero / Apicultor»). Es solo el nombre: no cambia
+          ningún costo.</p>
+        <div class="pap-campo" style="max-width:420px"><input id="ap-subclase" maxlength="40" placeholder="Cómo la llamás" value="${esc(S.meta.subclase)}"></div>`;
     }
     function pasoImagen(){
       return `<div class="pap-fila" style="align-items:center;gap:14px">
@@ -169,8 +179,9 @@ const AsistentePersonaje = (() => {
       const jt = jobTotal(), ju = jobUsado();
       const propias = clase() ? ctx.pool(clase().id) : [];
       const otras = clases.filter(c => !clase() || c.id !== clase().id);
-      return guia(clase() ? `Las de <b>${esc(clase().nombre)}</b> (★) van primero: son las que mejor acompañan tu idea. Podés llevarte las de cualquier clase (cada habilidad de clase cuesta 1 de Job).`
-          : 'Cada habilidad de clase cuesta 1 de Job. Elegí las que vayan con tu idea, de cualquier clase.')
+      return guia(clase() ? `Las de <b>${esc(clase().nombre)}</b> (★) van primero: son las que mejor acompañan tu idea y cuestan <b>1 de Job</b>. Podés llevarte las de cualquier otra clase, a <b>2</b>.`
+          : st.claseId === '_otra' ? 'Tu clase no está en la lista: las habilidades de las clases de la lista te cuestan 2 de Job cada una (las propias, también 2).'
+          : 'Todavía no elegiste clase: hasta que la elijas, cada habilidad de clase cuesta 2 de Job. Elegila en «Idea» y las de tu clase pasan a costar 1.')
         + contador(`Job: ${ju} de ${jt} (habilidades + pasivas)${ju > jt ? ` · ${ju - jt} de más` : ''}`, ju > jt)
         + `<h4>Una habilidad propia</h4>
           <div class="pap-fila" style="flex-wrap:wrap;gap:8px"><button type="button" class="pap-boton" data-ap-hab-nueva="1">＋ Crear una habilidad nueva (custom · 2 de Job)</button>
@@ -191,25 +202,44 @@ const AsistentePersonaje = (() => {
           return `<h4><button type="button" class="ap-chip" data-ap-abrir="_custom">${abierta ? '▾' : '▸'} 🧩 Pool custom (${lista.length}) · 2 de Job c/u</button></h4>${abierta ? `<div class="ap-grid">${lista.map(h => tarjetaHab('_custom', h, false)).join('')}</div>` : ''}`;
         })();
     }
-    // Las pasivas, agrupadas por categoría (comun/pasivas.js: CATEGORIAS_PASIVA, categoriaDePasiva) y con un filtro arriba.
+    // Las pasivas, con los mismos filtros que «+ Pasiva» (comun/pasivas.js, FiltroPasivas: Rol, Estilo y Función; 2026-11-24, reemplaza a las 5
+    // categorías) y un buscador. Abre con el rol de la clase elegida en «Idea» ya marcado (P315, dueño 2026-11-27); se saca con un clic. Si
+    // después se cambia la clase, se cambia ese rol (los demás botoncitos quedan como estaban); si no, se respeta lo que se tocó.
+    function rolDeLaClase(){
+      if(!st.fp || st.fpClase === st.claseId) return;
+      const viejo = FiltroPasivas.rolDeClase(st.fpClase), nuevo = FiltroPasivas.rolDeClase(st.claseId);
+      if(viejo) st.fp.filtros.delete(viejo);
+      if(nuevo) st.fp.filtros.add(nuevo);
+      st.fpClase = st.claseId;
+    }
+    const etiquetasDe = p => (p.meta && Array.isArray(p.meta.etiquetas) && p.meta.etiquetas.length ? p.meta.etiquetas : (p.datos || {}).etiquetas) || [];
+    const sinTildes = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const pasivaVisible = p => {
+      const d = p.datos || {};
+      // 🔎 también por lo que suma (PdG, «probabilidad de golpe»…) y 🔽 los filtros ordenan, no esconden (dueño, 2026-11-30): ver `pasoPasivas`.
+      return !st.buscaPasiva || sinTildes([d.nombre, d.detalle, d.reglas, FiltroPasivas.statsTexto ? FiltroPasivas.statsTexto(d) : ''].join(' ')).includes(sinTildes(st.buscaPasiva));
+    };
     function pasoPasivas(){
+      rolDeLaClase();
       const jt = jobTotal(), ju = jobUsado();
-      const cats = typeof CATEGORIAS_PASIVA !== 'undefined' ? CATEGORIAS_PASIVA : [{id: 'utilidad', nombre: 'Pasivas'}];
-      const catDe = d => typeof categoriaDePasiva === 'function' ? categoriaDePasiva(d) : 'utilidad';
-      const conIndice = pasivasLista.map((p, i) => ({p, i, cat: catDe(p.datos || {})}));
       const tarjeta = ({p, i}) => {
         const d = p.datos || {}, on = st.pasivas.has(i);
-        return `<button type="button" class="ap-op${on ? ' on' : ''}" data-ap-pasiva="${i}"><span class="ap-cab"><b>${esc(d.nombre)}</b><em>${on ? '✔ ' : ''}${fmt((d.jobCosto === 0 || d.jobCosto === '0') ? 0 : Math.max(1, num(d.jobCosto) || 1))} Job</em></span><small>${esc(d.detalle || '')}</small></button>`;
+        const tags = st.fp ? FiltroPasivas.rotular(etiquetasDe(p)) : '';
+        return `<button type="button" class="ap-op${on ? ' on' : ''}" data-ap-pasiva="${i}"><span class="ap-cab"><b>${esc(d.nombre)}</b><em>${on ? '✔ ' : ''}${fmt((d.jobCosto === 0 || d.jobCosto === '0') ? 0 : Math.max(1, num(d.jobCosto) || 1))} Job</em></span><small>${esc(d.detalle || '')}</small>${tags ? `<small class="ap-tags" style="opacity:.75;display:block;margin-top:3px">${esc(tags)}</small>` : ''}</button>`;
       };
-      const chip = (id, txt, n) => `<button type="button" class="ap-chip${st.catPasiva === id ? ' on' : ''}" data-ap-catpasiva="${id}"${st.catPasiva === id ? ' style="border-style:solid;border-color:var(--pap-laton);color:var(--pap-laton)"' : ''}>${esc(txt)}${n !== undefined ? ` (${n})` : ''}</button>`;
-      const visibles = cats.filter(c => !st.catPasiva || c.id === st.catPasiva);
-      return guia('Las pasivas funcionan solas, siempre: más vida, más SP, regenerar… Comparten el Job con las habilidades.')
+      const todas = pasivasLista.map((p, i) => ({p, i}));
+      const nivelDe = x => st.fp && FiltroPasivas.nivel ? FiltroPasivas.nivel(etiquetasDe(x.p), st.fp) : 0;
+      const visibles = todas.filter(x => pasivaVisible(x.p) || st.pasivas.has(x.i)).map(x => ({...x, nv: nivelDe(x)})).sort((a, b) => a.nv - b.nv);   // (una ya elegida no se esconde)
+      const conTramos = st.fp && st.fp.filtros.size, TRAMO = ['🎯 Lo que marcaste', '🌐 Le sirven a cualquiera', 'Todas las demás'];
+      const coinciden = visibles.filter(x => x.nv < 2).length;
+      if(st.fp) FiltroPasivas.css();
+      return guia('Las pasivas funcionan solas, siempre: más vida, más SP, regenerar… Comparten el Job con las habilidades. Los filtros ayudan a encontrar; podés elegir cualquiera.')
         + contador(`Job: ${ju} de ${jt} (habilidades + pasivas)${ju > jt ? ` · ${ju - jt} de más` : ''}`, ju > jt)
-        + `<div class="ap-chips" style="margin-bottom:6px">${chip('', 'Todas')}${cats.map(c => chip(c.id, c.nombre, conIndice.filter(x => x.cat === c.id).length)).join('')}</div>`
-        + visibles.map(c => {
-          const lista = conIndice.filter(x => x.cat === c.id);
-          return lista.length ? `<h4>${esc(c.nombre)}</h4><div class="ap-grid">${lista.map(tarjeta).join('')}</div>` : '';
-        }).join('');
+        + `<div class="pap-fila" style="margin:4px 0 6px"><input id="ap-busca-pasiva" type="search" placeholder="Buscar por nombre, descripción o lo que suma (PdG, Evasión, SP…)" value="${esc(st.buscaPasiva)}"></div>`
+        + (st.fp ? `<div class="ap-fp" style="margin-bottom:8px">${FiltroPasivas.filasHtml(st.fp, {chip: 'ap-chip', on: 'on', n: coinciden, total: visibles.length, hayTexto: !!st.buscaPasiva, orden: true})}</div>` : '')
+        + (visibles.length ? `<div class="ap-grid">${visibles.map((x, k) => (conTramos && (k === 0 || visibles[k - 1].nv !== x.nv)
+            ? `<div style="grid-column:1/-1;margin:8px 0 2px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.8">${TRAMO[x.nv]} · ${visibles.filter(y => y.nv === x.nv).length}</div>` : '') + tarjeta(x)).join('')}</div>`
+          : '<div class="ap-aviso">No hay pasivas con ese texto.</div>');
     }
     function pasoTalentos(){
       const it = intTotal(), iu = intUsado();
@@ -289,7 +319,7 @@ const AsistentePersonaje = (() => {
 
     function datosFinales(){
       const d = structuredClone(S);
-      d.meta.clase = nombreClase();
+      d.meta.clase = nombreClase(); d.meta.claseId = st.claseId && nombreClase() ? st.claseId : '';   // 🧑 comun/clases-personaje.js
       d.meta.dde = Math.max(0, st.dde - totalCompra());
       d.habilidades = [...(d.habilidades || []), ...[...st.habs.values()].map(x => ctx.habilidad(x.claseId, x.habId)).filter(Boolean)];   // las armadas a mano + las elegidas
       d.pasivas = [...st.pasivas].map(i => pasivasLista[i] ? ctx.pasiva(pasivasLista[i].datos, pasivasLista[i].meta) : null).filter(Boolean);
@@ -317,12 +347,21 @@ const AsistentePersonaje = (() => {
       puedeIr: i => i > 0 ? faltaNombre() : '',
       alInput: e => {
         const t = e.target;
-        if(t.id === 'ap-nombre') S.meta.nombre = t.value;
+        if(t.id === 'ap-nombre'){
+          S.meta.nombre = t.value;
+          // 🏷 (2026-11-30) Si ya hay otro token o ficha con ese nombre en la partida, lo avisa (al rato de dejar de escribir; no bloquea).
+          clearTimeout(st.nombreTimer);
+          if(typeof NombreRepetido !== 'undefined') st.nombreTimer = setTimeout(() => NombreRepetido.repetidos(S.meta.nombre).then(l => { if(l.length && api.abierto() && api.pasoId() === 'idea') api.aviso(NombreRepetido.textoAviso(S.meta.nombre, l)); }), 900);
+        }
         else if(t.id === 'ap-raza') S.meta.raza = t.value;
         else if(t.id === 'ap-subclase') S.meta.subclase = t.value;
         else if(t.id === 'ap-concepto') st.concepto = t.value;
         else if(t.id === 'ap-clase-otra') st.claseOtra = t.value;
         else if(t.id === 'ap-historia') st.historia = t.value;
+        else if(t.id === 'ap-busca-pasiva'){   // el buscador de las pasivas: redibuja y le devuelve el foco
+          st.buscaPasiva = t.value; api.redibujar();
+          const i = api.raiz.querySelector('#ap-busca-pasiva'); if(i){ i.focus(); const n = i.value.length; try{ i.setSelectionRange(n, n); }catch(err){} }
+        }
         else if(t.id === 'ap-dde'){   // sin redibujar (se perdería el foco): solo el contador de lo que se gasta
           st.dde = Math.max(0, Math.round(num(t.value))); st.ddeTocado = true;
           const g = api.raiz.querySelector('[data-ap-gasto]'), total = totalCompra();
@@ -338,6 +377,8 @@ const AsistentePersonaje = (() => {
         catch(err){ if(err && err.message !== 'cancelado' && ctx.toast) ctx.toast('No se pudo usar esa imagen'); }
       },
       alClic: e => {
+        const fpClic = st.fp && FiltroPasivas.clic(e.target, st.fp);
+        if(fpClic){ if(fpClic === 'limpiar') st.buscaPasiva = ''; api.redibujar(); return; }   // P358: «Limpiar» también vacía el buscador
         const b = e.target.closest('button'); if(!b) return;
         const d = b.dataset;
         if(d.apClase !== undefined){ st.claseId = st.claseId === d.apClase ? '' : d.apClase; api.redibujar(); return; }
@@ -353,7 +394,6 @@ const AsistentePersonaje = (() => {
         }
         if(d.apHabQuitar){ S.habilidades = (S.habilidades || []).filter(h => h.id !== d.apHabQuitar); api.redibujar(); return; }
         if(d.apAbrir){ if(st.abiertas.has(d.apAbrir)) st.abiertas.delete(d.apAbrir); else st.abiertas.add(d.apAbrir); api.redibujar(); return; }
-        if(d.apCatpasiva !== undefined){ st.catPasiva = d.apCatpasiva; api.redibujar(); return; }
         if(d.apPasiva !== undefined){ const i = num(d.apPasiva); if(st.pasivas.has(i)) st.pasivas.delete(i); else st.pasivas.add(i); api.redibujar(); return; }
         if(d.apTalento){ st.talentos.push({nombre: d.apTalento, puntos: intUsado() < intTotal() ? 1 : 0}); api.redibujar(); return; }
         if(d.apTalentoPropio){ const i = api.raiz.querySelector('#ap-talento-propio'), n = i && i.value.trim(); if(n){ st.talentos.push({nombre: n.slice(0, 40), puntos: 0}); api.redibujar(); } return; }
@@ -369,6 +409,7 @@ const AsistentePersonaje = (() => {
       alTecla: e => {
         if(e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
         e.preventDefault();
+        if(e.target.id === 'ap-busca-pasiva') return;   // (Enter en el buscador no pasa de paso)
         if(e.target.id === 'ap-talento-propio'){ const n = e.target.value.trim(); if(n){ st.talentos.push({nombre: n.slice(0, 40), puntos: 0}); api.redibujar(); } return; }
         if(api.paso() < PASOS.length - 1) api.irA(api.paso() + 1);
       },

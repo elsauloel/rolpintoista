@@ -28,26 +28,63 @@ const EstadoPreguntas = (() => {
         texto: hp > 0 ? '¿Cuánto HP cura por turno?' : (p.esVeneno && num(p.stacks) > 1 ? '¿Cuánto daño (HP) hace por turno, por cada stack?' : '¿Cuánto daño (HP) hace por turno?')});
     }
     if(num(p.escudoMagico) > 0) qs.push(p.excedenteVida ? {clave: 'escudo', etiqueta: 'Excedente', min: 1, inicial: num(p.escudoMagico), texto: '¿Cuántos HP de vida extra tiene?'} : {clave: 'escudo', etiqueta: 'HP del escudo', min: 1, inicial: num(p.escudoMagico), texto: '¿Cuántos HP tiene el escudo?'});
-    // La vida extra es un valor neto sin tope por defecto (2026-09-27, pedido del dueño): al activarlo se
-    // pregunta si esta vez tiene uno (ej. Drenar vida: "hasta 50% del máximo") — se guarda como recordatorio en
-    // `excedenteTope`, nada lo hace cumplir solo.
-    if(p.excedenteVida) qs.push({clave: 'tope', etiqueta: 'Tope', min: 1, sinLimite: true, sinLimiteInicial: true,
-      sinLimiteTexto: 'Sin tope (se puede acumular lo que sea)', texto: '¿Tiene un tope máximo de excedente?'});
+    // ❤ El tope de la Vida extra ya no se pregunta (P354, 2026-11-26: «que la vida extra siempre tenga el tope de 50%»): es siempre el 50 % de la vida
+    // máxima y lo hace cumplir Combatiente.agregarEstado. Antes (2026-09-27) se preguntaba uno, solo como recordatorio (`excedenteTope`, «Sin tope»).
+    { const std = typeof ESTADOS_DURACION !== 'undefined' && p && ESTADOS_DURACION[p.nombre]; if(std && num(std.escudo) > 0 && num(p.escudoMagico) > 0) qs[qs.length - 1].inicial = num(std.escudo); }   // ⭐ la cantidad estándar
+    if(num(p.escudoMagico) > 0 && p.excedenteVida) qs[qs.length - 1].texto = '¿Cuántos HP de vida extra tiene? (tope: el 50 % de su vida máxima)';
     // Sangrado no: sus stacks SON el daño (N de daño = N stacks de 1 HP), ya salen de la pregunta de HP.
-    if(num(p.stacks) > 1 && !p.esSangrado && !p.esQuemadura) qs.push({clave: 'stacks', etiqueta: 'Stacks', min: 1, inicial: num(p.stacks), texto: '¿Cuántos stacks?'});
-    if(!p.armaduraRota){   // Armadura rota resta 1 por acumulación: es la regla, no una cantidad a elegir
+    // ❄ La Escarcha (dueño, 2026-12-01: «tienen un número que puede ser variable (1 o más)… deberían tener ese valor como variable»): se preguntan sus stacks.
+    // (y «un paso de acomodarlo al cargarlo desde +Estado: esa variable, cantidad de turnos, y después Listo»): todos los que van por stacks
+    // (Combatiente.stacksAMano) lo preguntan; el Sangrado y la Quemadura, como «Daño» (sus stacks son el daño).
+    const vaPorStacks = p.esEscarcha || (typeof Combatiente !== 'undefined' && Combatiente.stacksAMano && Combatiente.stacksAMano(p));
+    if(vaPorStacks && !p.esSangrado && !p.esQuemadura) qs.push({clave: 'stacks', etiqueta: 'Stacks', min: 1, inicial: Math.max(1, num(p.stacks) || 1),
+      texto: p.esEscarcha ? '¿Cuántos stacks? (cada uno: −1 a sus No2 máximos)' : p.esVeneno ? '¿Cuántos stacks? (cada uno: 1 de daño por turno)' : '¿Cuántos stacks?'});
+    else if(num(p.stacks) > 1 && !p.esSangrado && !p.esQuemadura) qs.push({clave: 'stacks', etiqueta: 'Stacks', min: 1, inicial: num(p.stacks), texto: '¿Cuántos stacks?'});
+    /* (dueño, 2026-12-01: «hacelo así por ahora») Los bonos de un estado de fábrica ya traen su número (Bendecido +1 a todo, Endurecido +3…): no se
+       pregunta cada uno —se usan tal cual; para cambiarlos, «Editar» en la tarjeta—. Solo con cfg.preguntarMods (nadie lo usa hoy) se vuelven a preguntar. */
+    if(!p.armaduraRota && cfg.preguntarMods){   // Armadura rota resta 1 por acumulación: es la regla, no una cantidad a elegir
       (p.mods || []).forEach((m, i) => {
         if(!m || !m.stat) return;
         const v = num(m.val), nombre = cfg.statLabel(m.stat);
         qs.push({clave: 'mod' + i, etiqueta: nombre, min: 1, inicial: Math.abs(v) || undefined, texto: v < 0 ? `¿Cuánto resta a ${nombre}?` : `¿Cuánto suma a ${nombre}?`});
       });
     }
-    qs.push({clave: 'turnos', etiqueta: 'Turnos', min: 1, turnos: true, sinLimiteInicial: !!p.permanente, inicial: num(p.turnos) > 0 ? num(p.turnos) : undefined, texto: '¿Cuántos turnos dura?'});
+    // 🛡 La Piel de hierro (P433, dueño 2026-12-01: «es 3 + el nivel de quien la castea»): el nivel de quien la lanza (cfg.nivel: el propio en la ficha,
+    // el del creep en GM Tools, el de quien la recibe en el mapa; se cambia igual).
+    if(p.nivelLanza) qs.push({clave: 'nivel', etiqueta: 'Nivel de quien la lanza', min: 1, inicial: num(cfg.nivel) > 0 ? num(cfg.nivel) : undefined,
+      texto: `¿Qué nivel tiene quien la lanza? (suma ${num(p.nivelLanza.base)} + ese nivel a ${(p.nivelLanza.stats || []).map(s => cfg.statLabel(s)).join(' y ')})`});
+    // ⭐ La duración estándar de un estado del core (2026-12-01, ESTADOS_DURACION en comun/estados-presets.js): el recuadro viene con ese número (se cambia igual).
+    const std = typeof ESTADOS_DURACION !== 'undefined' && p && ESTADOS_DURACION[p.nombre];
+    const stdT = std && num(std.turnos) > 0 ? num(std.turnos) : 0;
+    qs.push({clave: 'turnos', etiqueta: 'Turnos', min: 1, turnos: true, sinLimiteInicial: stdT ? false : !!p.permanente, inicial: stdT || (num(p.turnos) > 0 ? num(p.turnos) : undefined), texto: '¿Cuántos turnos dura?'});
     return qs;
   }
 
   // Lo que el preset va a preguntar, en palabras cortas (para la tarjeta del selector).
   const chips = (p, cfg) => preguntas(p, cfg).map(q => q.etiqueta);
+  /* Lo que muestra la tarjeta del selector (2026-12-01): lo que hace en corto («Defensa +3», «+1 a todas sus tiradas», «Res. crítico +1»), lo que se
+     va a preguntar («HP que cura: a elegir») y la duración estándar («2 turnos»). */
+  function tarjeta(p, cfg){
+    cfg = conf(cfg);
+    const out = [], sg = v => (v > 0 ? '+' : '') + v;
+    const mods = p.armaduraRota ? [] : (p.mods || []).filter(m => m && m.stat && num(m.val));
+    if(mods.length >= 8 && mods.every(m => num(m.val) === num(mods[0].val))) out.push(`${sg(num(mods[0].val))} a todas sus tiradas`);
+    else{
+      const tipos = mods.filter(m => /^tipo\d+$/.test(m.stat)), resto = mods.filter(m => !/^tipo\d+$/.test(m.stat));
+      const porStack = p.esEscarcha || (typeof Combatiente !== 'undefined' && Combatiente.stacksAMano && Combatiente.stacksAMano(p)) ? ' por stack' : '';   // (2026-12-01)
+      const nl = p.nivelLanza && (p.nivelLanza.stats || []);
+      resto.forEach(m => out.push(nl && nl.includes(m.stat) ? `${cfg.statLabel(m.stat)} +(${num(p.nivelLanza.base)} + nivel)` : `${cfg.statLabel(m.stat)} ${sg(num(m.val))}${porStack}`));
+      if(tipos.length){
+        const v = num(tipos[0].val);
+        out.push(tipos.every(m => num(m.val) === v) && tipos.length >= 5 ? `Res. crítico ${sg(v)}` : tipos.map(m => `${cfg.statLabel(m.stat)} ${sg(num(m.val))}`).join(' · '));
+      }
+    }
+    preguntas(p, cfg).filter(q => !q.turnos && q.clave !== 'nivel').forEach(q => out.push(`${q.etiqueta}: a elegir`));
+    const std = typeof ESTADOS_DURACION !== 'undefined' && p && ESTADOS_DURACION[p.nombre];
+    if(std && std.sinTurnos) out.push(String(std.sinTurnos));
+    else{ const t = std && num(std.turnos) > 0 ? num(std.turnos) : num(p.turnos); out.push(t > 0 ? `${t} turno${t === 1 ? '' : 's'}` : p.permanente ? 'Sin límite' : 'Turnos: a elegir'); }
+    return out;
+  }
 
   // Copia del preset con las respuestas puestas. resp = {clave: número} (turnos: null = sin límite).
   function aplicar(p, resp, cfg){
@@ -61,6 +98,7 @@ const EstadoPreguntas = (() => {
     if('tope' in resp) r.excedenteTope = resp.tope;   // null = sin tope
     if('stacks' in resp) r.stacks = resp.stacks;
     (p.mods || []).forEach((m, i) => { if(('mod' + i) in resp) r.mods[i].val = (num(m.val) < 0 ? -1 : 1) * resp['mod' + i]; });
+    if('nivel' in resp && p.nivelLanza){ (r.mods || []).forEach(m => { if(m && (p.nivelLanza.stats || []).includes(m.stat)) m.val = num(p.nivelLanza.base) + num(resp.nivel); }); delete r.nivelLanza; }
     if('turnos' in resp){
       if(resp.turnos === null){ r.permanente = true; r.turnos = 0; }
       else{ r.permanente = false; r.turnos = resp.turnos; }
@@ -160,5 +198,5 @@ const EstadoPreguntas = (() => {
     });
   }
 
-  return {preguntas, chips, aplicar, pedir, preguntar};
+  return {preguntas, chips, tarjeta, aplicar, pedir, preguntar};
 })();

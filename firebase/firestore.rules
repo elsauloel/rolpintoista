@@ -252,8 +252,86 @@ service cloud.firestore {
           && request.resource.data.rolls is list
           && request.resource.data.rolls.size() <= 100
           && request.resource.data.cuando == request.time;
+        // ↩ Enyetar parte B (2026-11-27): a una línea ya publicada solo se le puede sumar `deshecha` (el motivo, hasta 200 letras), para tacharla
+        // («↩ cambiado por 😈 Enyetar de X»). Nada más de la línea se puede cambiar.
+        allow update: if esMiembro(c)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deshecha'])
+          && request.resource.data.deshecha is string && request.resource.data.deshecha.size() <= 200;
+        // 🗑 (2026-11-29, P419) Un 📣 mensaje a todo el grupo lo puede borrar también quien lo mandó (sus tiradas no).
+        allow delete: if esGM(c) || (esMiembro(c) && resource.data.desde == 'publico' && resource.data.uid == request.auth.uid);
+      }
+
+      // ✉ Mensajes secretos entre usuarios (comun/mensajes.js, 2026-11-22): {de, deNombre, para: [uid], paraNombres, lectores, texto,
+      // leidoPor, cuando}. Lo leen SOLO `lectores` (quien lo manda + quienes lo reciben): el GM no puede leer lo que se mandan dos jugadores.
+      // Lo crea quien lo manda (siempre junto con su línea del índice, abajo). Quien lo recibe solo se suma a `leidoPor`. No se edita.
+      // Lo borra el GM al limpiar el registro (🗑 de la Mesa / 🆕 Registro nuevo), sin leerlo: el id lo saca del índice.
+      match /mensajes/{id} {
+        allow read: if esMiembro(c) && request.auth.uid in resource.data.lectores;
+        allow create: if esMiembro(c)
+          && request.resource.data.keys().hasOnly(['de', 'deNombre', 'para', 'paraNombres', 'lectores', 'texto', 'leidoPor', 'cuando'])
+          && request.resource.data.de == request.auth.uid
+          && request.resource.data.deNombre is string && request.resource.data.deNombre.size() <= 40
+          && request.resource.data.para is list && request.resource.data.para.size() > 0 && request.resource.data.para.size() <= 20
+          && !(request.auth.uid in request.resource.data.para)
+          && request.resource.data.paraNombres is list && request.resource.data.paraNombres.size() == request.resource.data.para.size()
+          && request.resource.data.lectores == [request.auth.uid].concat(request.resource.data.para)
+          && request.resource.data.texto is string && request.resource.data.texto.size() > 0 && request.resource.data.texto.size() <= 1000
+          && request.resource.data.leidoPor == [request.auth.uid]
+          && request.resource.data.cuando == request.time
+          && existsAfter(/databases/$(database)/documents/campanas/$(c)/mensajes_indice/$(id));
+        allow update: if esMiembro(c)
+          && request.auth.uid in resource.data.para
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['leidoPor'])
+          && request.resource.data.leidoPor is list && request.resource.data.leidoPor.size() <= 21
+          && request.resource.data.leidoPor.toSet().difference(resource.data.leidoPor.toSet()).hasOnly([request.auth.uid])
+          && resource.data.leidoPor.toSet().difference(request.resource.data.leidoPor.toSet()).size() == 0;
+        // 🗑 (2026-11-29, P419) Además del GM, quien lo mandó puede borrar lo suyo (se les borra a todos los del chat).
+        allow delete: if esGM(c) || (esMiembro(c) && resource.data.de == request.auth.uid);
+      }
+      // ✉ El índice de los mensajes: {cuando}, nada más (ni quién ni qué). Con el mismo id que el mensaje: así el GM los borra sin leerlos.
+      // Desde el 2026-11-29 también hay líneas «chat-…» (el nombre de un chat de grupo, abajo), para que el GM las borre con el 🗑 sin leerlas.
+      match /mensajes_indice/{id} {
+        allow read: if esGM(c);
+        // 🗑 Quien borra su propio mensaje borra también su línea (en el mismo lote: el mensaje era suyo y deja de existir).
+        allow delete: if esGM(c) || (esMiembro(c)
+          && exists(/databases/$(database)/documents/campanas/$(c)/mensajes/$(id))
+          && get(/databases/$(database)/documents/campanas/$(c)/mensajes/$(id)).data.de == request.auth.uid
+          && !existsAfter(/databases/$(database)/documents/campanas/$(c)/mensajes/$(id)));
+        allow create: if esMiembro(c)
+          && request.resource.data.keys().hasOnly(['cuando'])
+          && request.resource.data.cuando == request.time
+          && (existsAfter(/databases/$(database)/documents/campanas/$(c)/mensajes/$(id))
+            || existsAfter(/databases/$(database)/documents/campanas/$(c)/mensajes_chats/$(id)));
         allow update: if false;
+      }
+      // 👥 El nombre de un chat de grupo (comun/mensajes.js, 2026-11-29): {miembros: [uid] (3–21, todos los del chat), nombre (≤40), por, cuando}.
+      // Lo leen y lo cambian solo los del chat (el GM no, si no está); los miembros no se cambian. Lo borra el GM (🗑, por el índice, sin leerlo).
+      match /mensajes_chats/{id} {
+        allow read: if esMiembro(c) && request.auth.uid in resource.data.miembros;
+        allow create: if esMiembro(c)
+          && request.resource.data.keys().hasOnly(['miembros', 'nombre', 'por', 'cuando'])
+          && request.resource.data.miembros is list && request.resource.data.miembros.size() >= 3 && request.resource.data.miembros.size() <= 21
+          && request.auth.uid in request.resource.data.miembros
+          && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 40
+          && request.resource.data.por == request.auth.uid
+          && request.resource.data.cuando == request.time;
+        allow update: if esMiembro(c) && request.auth.uid in resource.data.miembros
+          && request.resource.data.keys().hasOnly(['miembros', 'nombre', 'por', 'cuando'])
+          && request.resource.data.miembros == resource.data.miembros
+          && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 40
+          && request.resource.data.por == request.auth.uid
+          && request.resource.data.cuando == request.time;
         allow delete: if esGM(c);
+      }
+      // 📦 Lo que archivó cada uno (comun/mensajes.js, 2026-11-29): {conv: {clave de la conversación: hora del último mensaje}, cuando}. Solo lo lee y
+      // lo escribe su dueño; lo borra él o el GM (al borrar la partida).
+      match /mensajes_archivo/{uid} {
+        allow read: if esMiembro(c) && request.auth.uid == uid;
+        allow create, update: if esMiembro(c) && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['conv', 'cuando'])
+          && request.resource.data.conv is map && request.resource.data.conv.size() <= 300
+          && request.resource.data.cuando == request.time;
+        allow delete: if esMiembro(c) && (request.auth.uid == uid || esGM(c));
       }
 
       // Fichas de personaje en vivo (ficha-personaje/ficha.html).
@@ -606,7 +684,13 @@ service cloud.firestore {
       // campo) y sacar cualquier token. fichaId (opcional): la ficha (pj) o
       // el creep al que está vinculado.
       function tokenValido(d) {
-        return d.keys().hasOnly(['nombre', 'color', 'tipo', 'duenoUid', 'col', 'fila', 'creado', 'fichaId', 'ruta', 'aura', 'barras', 'imagen', 'rotacion', 'oculto', 'revelado', 'bajoTierra', 'tunel'])
+        return d.keys().hasOnly(['nombre', 'color', 'tipo', 'duenoUid', 'col', 'fila', 'creado', 'fichaId', 'ruta', 'aura', 'barras', 'imagen', 'rotacion', 'oculto', 'revelado', 'bajoTierra', 'tunel', 'pf', 'descripcion', 'iniciativa', 'hp', 'hpMax', 'freno'])
+          // 📦 Token suelto paso a paso (2026-11-23): ¿ocupa lugar en la iniciativa? y su vida (un objeto que se puede atacar), de 0 a hpMax.
+          && (!('iniciativa' in d) || d.iniciativa is bool)
+          && (!('hpMax' in d) || (d.hpMax is int && d.hpMax >= 1 && d.hpMax <= 9999))
+          && (!('hp' in d) || (d.hp is int && d.hp >= 0 && d.hp <= 9999 && 'hpMax' in d && d.hp <= d.hpMax))
+          // 👻 El Paso fantasma del anillo (2026-11-09): {v: ventana, c: pasos seguidos, l: listo, d: ya se activó}; lo escribe el mapa.
+          && (!('pf' in d) || (d.pf is map && d.pf.keys().hasOnly(['v', 'c', 'l', 'd'])))
           // 🎭 Los jugadores ya vieron a este creep (2026-10-09, lo pone el mapa del GM): desde ahí su lugar en el orden de turnos no desaparece.
           && (!('revelado' in d) || d.revelado is bool)
           // 🕳 Bajo tierra (2026-10-13, Excavar): en su casilla se ve un pozo y no se lo puede elegir de objetivo.
@@ -614,6 +698,8 @@ service cloud.firestore {
           // 🕳 La estela del túnel (2026-10-27, Excavar): [col, fila, col, fila…] de las casillas que recorrió bajo tierra; la ven todos.
           && (!('tunel' in d) || (d.tunel is list && d.tunel.size() <= 200))
           && (!('fichaId' in d) || (d.fichaId is string && d.fichaId.size() <= 64))
+          // 💢 El amago (2026-12-06, mapa js/157): [col, fila, n] = la casilla que seguía cuando algo cortó el movimiento y un número nuevo cada vez.
+          && (!('freno' in d) || (d.freno is list && d.freno.size() <= 3))
           // Ruta del último movimiento, [col, fila, col, fila…], para la estela.
           && (!('ruta' in d) || (d.ruta is list && d.ruta.size() <= 200))
           // Frente del token: 0 (abajo), 60, 120, 180, 240 o 300 grados.
@@ -622,6 +708,8 @@ service cloud.firestore {
           && (!('oculto' in d) || d.oculto is bool)
           // Imagen propia del token (solo los que no están vinculados).
           && (!('imagen' in d) || (d.imagen is string && d.imagen.size() <= 60000))
+          // ＋ Token suelto (2026-11-22): la descripción de un token sin ficha (NPC, objeto), la lee cualquiera en el mapa.
+          && (!('descripcion' in d) || (d.descripcion is string && d.descripcion.size() <= 600))
           && d.nombre is string && d.nombre.size() > 0 && d.nombre.size() <= 40
           && d.color is string && d.color.matches('^#[0-9a-fA-F]{6}$')
           && d.tipo in ['pj', 'creep']
@@ -655,7 +743,14 @@ service cloud.firestore {
             // El GM reasigna el dueño de un PJ, lo lleva a otra casilla
             // (mover libre, sin estela), le cambia el frente o lo oculta.
             || (resource.data.tipo == 'pj' && esGM(c)
-              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['duenoUid', 'col', 'fila', 'ruta', 'rotacion', 'oculto', 'bajoTierra', 'tunel']))
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['duenoUid', 'col', 'fila', 'ruta', 'rotacion', 'oculto', 'bajoTierra', 'tunel', 'pf', 'freno']))
+            // 🏷 El GM le pone al día el nombre (solo el nombre) a un token de personaje (2026-11-20).
+            || (resource.data.tipo == 'pj' && esGM(c)
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre']))
+            // ＋ El GM edita un token suelto de un jugador (sin ficha: nombre, descripción, imagen y color; 2026-11-22; y desde el 2026-11-23, la iniciativa y la vida: el daño de un ataque lo escribe la pantalla del GM).
+            || (resource.data.tipo == 'pj' && esGM(c) && resource.data.get('fichaId', '') == ''
+              && request.resource.data.get('fichaId', '') == ''
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre', 'descripcion', 'imagen', 'color', 'iniciativa', 'hp', 'hpMax']))
           );
         allow delete: if esMiembro(c)
           && (resource.data.duenoUid == request.auth.uid || esGM(c) || resource.data.get('arma', false) == true);
@@ -735,7 +830,7 @@ service cloud.firestore {
       // solo lo puede prender o apagar el GM (al crear o después, desde ⚙️);
       // sirve con o sin Sólido. alfa 0 se permite (solo se ve el contorno).
       function elementoValido(d) {
-        return d.keys().hasOnly(['tipo', 'origen', 'celdas', 'rotacion', 'color', 'alfa', 'solido', 'invisible', 'verEntero', 'niebla', 'imagen', 'imgZoom', 'imgDX', 'imgDY', 'fijado', 'duenoUid', 'creado', 'trampa', 'trampaNombre', 'trampaDetalle', 'portal', 'portalDestino', 'usoEn', 'fuego', 'fuegoDano', 'trampaDano', 'trampaEstado', 'disparada', 'fuegoAmigo', 'trampaIgnoraDef', 'colision', 'turnos', 'venceMant', 'trampaItem', 'trampaFicha', 'zona', 'zonaNombre', 'zonaDano', 'zonaIgnoraDef', 'zonaEstado', 'zonaAmiga', 'zonaResistStat', 'zonaResistValor', 'zonaCasteadorRef', 'zonaCasteadorTipo', 'zonaResueltos', 'zonaEnMantenimiento', 'zonaCadaPaso', 'zonaDanoDif', 'zonaDanoTipo', 'zonaTiraExtra', 'zonaNota', 'zonaTiraStat', 'zonaTiraValor', 'trampaDetectar', 'descubierta', 'trampaDejaZona', 'zonaTurnos', 'zonaAltura', 'zonaDirecto', 'zonaInmediata', 'zonaLuz', 'arma', 'armaNombre', 'armaDe', 'armaItem', 'acelerador', 'townPortal'])
+        return d.keys().hasOnly(['tipo', 'origen', 'celdas', 'rotacion', 'color', 'alfa', 'solido', 'invisible', 'verEntero', 'niebla', 'imagen', 'imgZoom', 'imgDX', 'imgDY', 'fijado', 'duenoUid', 'creado', 'trampa', 'trampaNombre', 'trampaDetalle', 'portal', 'portalDestino', 'usoEn', 'fuego', 'fuegoDano', 'trampaDano', 'trampaEstado', 'disparada', 'fuegoAmigo', 'trampaIgnoraDef', 'colision', 'turnos', 'venceMant', 'trampaItem', 'trampaFicha', 'zona', 'zonaNombre', 'zonaDano', 'zonaIgnoraDef', 'zonaEstado', 'zonaAmiga', 'zonaResistStat', 'zonaResistValor', 'zonaCasteadorRef', 'zonaCasteadorTipo', 'zonaResueltos', 'zonaEnMantenimiento', 'zonaCadaPaso', 'zonaDanoDif', 'zonaDanoTipo', 'zonaTiraExtra', 'zonaNota', 'zonaTiraStat', 'zonaTiraValor', 'trampaDetectar', 'descubierta', 'trampaDejaZona', 'zonaTurnos', 'zonaAltura', 'zonaDirecto', 'zonaInmediata', 'zonaLuz', 'arma', 'armaNombre', 'armaDe', 'armaItem', 'acelerador', 'townPortal', 'trampaDestino', 'relojModo', 'relojDe', 'formaNombre', 'formaDetalle'])
           && d.tipo in ['flor', 'linea', 'libre']
           && d.origen is map && d.origen.col is int && d.origen.fila is int
           && d.celdas is list && d.celdas.size() >= 2 && d.celdas.size() <= 6000 && d.celdas.size() % 2 == 0
@@ -785,6 +880,12 @@ service cloud.firestore {
           // Formas con turnos (2026-09-24): dura `turnos` turnos; `venceMant` = número de Mantenimiento en el que se elimina (la borra el GM).
           && (!('turnos' in d) || (d.turnos is int && d.turnos >= 1 && d.turnos <= 99))
           && (!('venceMant' in d) || d.venceMant is int)
+          // ⏳ Cómo cuenta el relojito (2026-11-28): 'ronda' (baja al pasar de ronda) o 'turno' (al empezar el turno de relojDe = "fichaId|pj|creep").
+          && (!('relojModo' in d) || d.relojModo in ['ronda', 'turno'])
+          && (!('relojDe' in d) || (d.relojDe is string && d.relojDe.size() <= 100))
+          // 🏷 Nombre y descripción de una forma (2026-12-04).
+          && (!('formaNombre' in d) || (d.formaNombre is string && d.formaNombre.size() <= 40))
+          && (!('formaDetalle' in d) || (d.formaDetalle is string && d.formaDetalle.size() <= 600))
           // Zona con efecto persistente (2026-09-28): daño y/o estado a quien entra o sigue adentro en el Mantenimiento,
           // con o sin resistencia. Generaliza 🔥 (que queda como está, sin tocar). zonaResueltos: a quién ya se le aplicó
           // (no se lo vuelve a chequear); lo escribe el propio afectado (su dueño) o el GM (sus creeps).
@@ -845,6 +946,11 @@ service cloud.firestore {
           && (!('fuegoAmigo' in d) || d.fuegoAmigo is bool)
           && (!('turnos' in d) || (d.turnos is int && d.turnos >= 1 && d.turnos <= 99))
           && (!('venceMant' in d) || d.venceMant is int)
+          && (!('relojModo' in d) || d.relojModo in ['ronda', 'turno'])
+          && (!('relojDe' in d) || (d.relojDe is string && d.relojDe.size() <= 100))
+          // 🏷 Nombre y descripción de una forma (2026-12-04).
+          && (!('formaNombre' in d) || (d.formaNombre is string && d.formaNombre.size() <= 40))
+          && (!('formaDetalle' in d) || (d.formaDetalle is string && d.formaDetalle.size() <= 600))
           && (!('zonaResueltos' in d) || (d.zonaResueltos is list && d.zonaResueltos.size() <= 60))
           && (!('trampaDejaZona' in d) || d.trampaDejaZona is bool)
           && (!('zonaTurnos' in d) || (d.zonaTurnos is int && d.zonaTurnos >= 1 && d.zonaTurnos <= 99))
@@ -860,7 +966,7 @@ service cloud.firestore {
           && (!('colision' in request.resource.data) || request.resource.data.colision == false || esGM(c));
         allow update: if esMiembro(c) && (
           ((resource.data.duenoUid == request.auth.uid || esGM(c))
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['origen', 'rotacion', 'fijado', 'color', 'alfa', 'invisible', 'verEntero', 'imagen', 'imgZoom', 'imgDX', 'imgDY', 'trampa', 'trampaNombre', 'trampaDetalle', 'trampaDano', 'trampaEstado', 'trampaIgnoraDef', 'trampaDestino', 'fuegoDano', 'disparada', 'fuegoAmigo', 'turnos', 'venceMant', 'zonaResueltos', 'trampaDejaZona', 'zonaTurnos', 'trampaDetectar'])
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['origen', 'rotacion', 'fijado', 'color', 'alfa', 'invisible', 'verEntero', 'imagen', 'imgZoom', 'imgDX', 'imgDY', 'trampa', 'trampaNombre', 'trampaDetalle', 'trampaDano', 'trampaEstado', 'trampaIgnoraDef', 'trampaDestino', 'fuegoDano', 'disparada', 'fuegoAmigo', 'turnos', 'venceMant', 'relojModo', 'relojDe', 'zonaResueltos', 'trampaDejaZona', 'zonaTurnos', 'trampaDetectar', 'formaNombre', 'formaDetalle'])
             && elementoCambioValido(request.resource.data)
             && (request.resource.data.get('invisible', false) == resource.data.get('invisible', false) || esGM(c)))
           // Un rival que pisa una trampa la marca como disparada (solo ese campo).
@@ -870,7 +976,14 @@ service cloud.firestore {
           // Quien la descubre con Percepción aumentada la marca como descubierta (solo ese campo): la ve todo su equipo (P145).
           || (resource.data.get('trampa', false) == true
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['descubierta'])
-            && request.resource.data.descubierta == true)
+            && (request.resource.data.descubierta == true
+              // 🙈 «Volver a ocultar» / «✋ no la detectó» (2026-11-20, js/122): solo el GM la apaga.
+              || (request.resource.data.descubierta == false && esGM(c))))
+          // 🔮 Telekinesis (2026-12-01, P438): el mago que controla un arma flotando la mueve (solo `origen`); su uid va adentro del ítem (`_tele`).
+          || (resource.data.get('arma', false) == true
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['origen'])
+            && request.resource.data.origen is map
+            && resource.data.get('armaItem', '').matches('.*"_tele":[^}]*"uid":"' + request.auth.uid + '".*'))
           // Un aliado que usa un portal deja la hora del uso (solo ese campo): dispara los pulsos en todas las pantallas.
           || (resource.data.get('portal', false) == true
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usoEn'])
@@ -954,7 +1067,14 @@ service cloud.firestore {
                 && request.resource.data.duenoUid == resource.data.duenoUid)
               || (resource.data.tipo == 'creep' && esGM(c))
               || (resource.data.tipo == 'pj' && esGM(c)
-                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['duenoUid', 'col', 'fila', 'ruta', 'rotacion', 'oculto', 'bajoTierra', 'tunel']))
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['duenoUid', 'col', 'fila', 'ruta', 'rotacion', 'oculto', 'bajoTierra', 'tunel', 'pf', 'freno']))
+              // 🏷 El GM le pone al día el nombre (solo el nombre) a un token de personaje (2026-11-20).
+              || (resource.data.tipo == 'pj' && esGM(c)
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre']))
+              // ＋ El GM edita un token suelto de un jugador (sin ficha: nombre, descripción, imagen y color; 2026-11-22; y desde el 2026-11-23, la iniciativa y la vida: el daño de un ataque lo escribe la pantalla del GM).
+              || (resource.data.tipo == 'pj' && esGM(c) && resource.data.get('fichaId', '') == ''
+                && request.resource.data.get('fichaId', '') == ''
+                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre', 'descripcion', 'imagen', 'color', 'iniciativa', 'hp', 'hpMax']))
             );
           allow delete: if esMiembro(c)
             && (resource.data.duenoUid == request.auth.uid || esGM(c) || resource.data.get('arma', false) == true);
@@ -992,7 +1112,7 @@ service cloud.firestore {
             && (!('colision' in request.resource.data) || request.resource.data.colision == false || esGM(c));
           allow update: if esMiembro(c) && (
             ((resource.data.duenoUid == request.auth.uid || esGM(c))
-              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['origen', 'rotacion', 'fijado', 'color', 'alfa', 'invisible', 'verEntero', 'imagen', 'imgZoom', 'imgDX', 'imgDY', 'trampa', 'trampaNombre', 'trampaDetalle', 'trampaDano', 'trampaEstado', 'trampaIgnoraDef', 'trampaDestino', 'fuegoDano', 'disparada', 'fuegoAmigo', 'turnos', 'venceMant', 'zonaResueltos', 'trampaDejaZona', 'zonaTurnos', 'trampaDetectar'])
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['origen', 'rotacion', 'fijado', 'color', 'alfa', 'invisible', 'verEntero', 'imagen', 'imgZoom', 'imgDX', 'imgDY', 'trampa', 'trampaNombre', 'trampaDetalle', 'trampaDano', 'trampaEstado', 'trampaIgnoraDef', 'trampaDestino', 'fuegoDano', 'disparada', 'fuegoAmigo', 'turnos', 'venceMant', 'relojModo', 'relojDe', 'zonaResueltos', 'trampaDejaZona', 'zonaTurnos', 'trampaDetectar', 'formaNombre', 'formaDetalle'])
               && elementoCambioValido(request.resource.data)
               && (request.resource.data.get('invisible', false) == resource.data.get('invisible', false) || esGM(c)))
             || (resource.data.get('trampa', false) == true
@@ -1001,7 +1121,14 @@ service cloud.firestore {
             // Quien la descubre con Percepción aumentada la marca como descubierta (solo ese campo): la ve todo su equipo (P145).
             || (resource.data.get('trampa', false) == true
               && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['descubierta'])
-              && request.resource.data.descubierta == true)
+              && (request.resource.data.descubierta == true
+                // 🙈 «Volver a ocultar» / «✋ no la detectó» (2026-11-20, js/122): solo el GM la apaga.
+                || (request.resource.data.descubierta == false && esGM(c))))
+            // 🔮 Telekinesis (2026-12-01, P438): el mago que controla un arma flotando la mueve (solo `origen`); su uid va adentro del ítem (`_tele`).
+            || (resource.data.get('arma', false) == true
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['origen'])
+              && request.resource.data.origen is map
+              && resource.data.get('armaItem', '').matches('.*"_tele":[^}]*"uid":"' + request.auth.uid + '".*'))
             // Un aliado que usa un portal deja la hora del uso (solo ese campo): dispara los pulsos en todas las pantallas.
             || (resource.data.get('portal', false) == true
               && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usoEn'])
@@ -1047,8 +1174,17 @@ service cloud.firestore {
     // solo su autor y el dueño, que las audita y las pasa a la oficial.
     // (Que solo los GM la vean es visual: las reglas no saben si alguien es
     // GM de alguna partida.)
+    // 👑 El dueño del proyecto (el director; 2026-12-03, dueño: sin su email escrito acá, que el repo es público): la cuenta
+    // cuyo uid está en `director/actual` (comun/director.js). Ese documento se crea una sola vez, con la propia cuenta del
+    // director, y desde el juego no se puede cambiar ni borrar (solo desde la consola de Firebase).
     function esDuenoProyecto() {
-      return verificado() && request.auth.token.email == 'rolpintoista@gmail.com';
+      return verificado() && exists(/databases/$(database)/documents/director/actual)
+        && get(/databases/$(database)/documents/director/actual).data.uid == request.auth.uid;
+    }
+    match /director/actual {
+      allow get: if verificado() && resource.data.uid == request.auth.uid;
+      allow create: if verificado() && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
     }
     // Subida unificada (2026-09-29, docs/plan-subida-unificada.md paso 1): lo que sube CUALQUIER cuenta confirmada va
     // directo a `biblioteca_<tipo>` (disponible al instante para todos) con `auditado: false`; solo el dueño lo pasa a

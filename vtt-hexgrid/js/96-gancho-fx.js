@@ -14,7 +14,7 @@
    (no delata dónde está). Con «reducir movimiento»: más corta y sin temblor. */
 const GANCHO_FX = [];   // {de, a, resultado, celdas[{col,fila}], t0, tt, semilla, poco}
 const ganchoFxVistos = new Set();
-const ganchoPocoMovimiento = () => { try{ return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
+const ganchoPocoMovimiento = () => { try{ return menosAnimaciones(); }catch(e){ return false; } };
 
 // → una promesa que se cumple cuando la animación terminó (para que quien la publica espere antes del aviso o el golpe).
 async function ganchoFxPublicar(deId, aId, resultado, celdas, sinLanza, dueloId){
@@ -70,9 +70,12 @@ function ganchoFxPosToken(id){
    (js/78, cuando la cadena ya soltó). Sube un poco y se apaga en ~1,6 s; con «reducir movimiento», queda quieto y se apaga. */
 const GANCHO_EVA = [];   // {a, texto, t0, dur, poco}
 const ganchoEvaVistos = new Set();
-async function ganchoEvaPublicar(aId, texto){
+async function ganchoEvaPublicar(aId, texto, o){   // o (2026-11-09, el Escudo elemental): {retraso ms, dur ms, fila (0, 1…: uno arriba del otro)}
   if(!aId) return;
-  const datos = {a: aId, texto: String(texto || '−2 EVA').slice(0, 20)};
+  o = o || {};
+  const datos = {a: aId, texto: String(texto || '−2 EVA').slice(0, 40), ...(num(o.retraso) > 0 ? {retraso: Math.round(num(o.retraso))} : {}),
+    ...(num(o.dur) > 0 ? {dur: Math.round(num(o.dur))} : {}), ...(num(o.fila) > 0 ? {fila: Math.round(num(o.fila))} : {}),
+    ...(GANCHO_EVA_COLOR[o.color] ? {color: o.color} : {})};   // 🛡 `color: 'inmune'` (2026-11-20): el azul-plateado de «INVULNERABLE» / «INMUNE A …» (js/121)
   const id = typeof momentoAbrir === 'function' ? await momentoAbrir({tipo: 'gancho-eva', icono: '', titulo: '', estado: 'listo', datos}) : null;
   if(!id) ganchoEvaEmpezar(datos);
 }
@@ -83,9 +86,31 @@ function ganchoEvaRecibido(id, d){
   if(Date.now() - t > 20000) return;
   ganchoEvaEmpezar(d.datos);
 }
+// Los colores del texto que flota: el rojo de siempre y el azul-plateado de lo que no entra por una inmunidad (dueño, 2026-11-20).
+const GANCHO_EVA_COLOR = {inmune: {arriba: '#f4f9ff', abajo: '#8fb4dc', borde: 'rgba(10,22,40,.95)', brillo: 'rgba(150,200,255,.9)', chico: 0.8},
+  // 💍 «🎯 Puntería certera» / «🔮 Foco» (2026-11-20, js/126): dorado. No se publica: cada pantalla lo arranca sola.
+  quieto: {arriba: '#fffbe0', abajo: '#f2b632', borde: 'rgba(40,24,4,.95)', brillo: 'rgba(255,214,90,.95)', chico: 0.8},
+  // 🥷 «👁 ¡Revelado!» (2026-11-30, js/145): violeta plateado. No se publica: cada pantalla que pasa a verlo lo arranca sola.
+  revelado: {arriba: '#f6f0ff', abajo: '#a78bdc', borde: 'rgba(20,10,34,.95)', brillo: 'rgba(185,150,255,.9)', chico: 0.8}};
 function ganchoEvaEmpezar(dt){
-  if(!dt || !tokens.get(dt.a)) return;
-  GANCHO_EVA.push({a: dt.a, texto: String(dt.texto || '−2 EVA'), t0: performance.now(), dur: 1600, poco: ganchoPocoMovimiento()});
+  if(!dt) return;
+  // `ref` (2026-11-20): quien publica no siempre sabe el token (la ficha suelta, sin el mapa): va de quién es («fichaId» o «fichaId~invId») y
+  // cada mapa busca su token.
+  if(!dt.a && dt.ref){ const par = [...tokens.entries()].find(([, t]) => t && t.tipo !== 'creep' && String(t.fichaId || '') === String(dt.ref)); if(par) dt = {...dt, a: par[0]}; }
+  if(!tokens.get(dt.a)) return;
+  if(typeof loVeoAhora === 'function' && !loVeoAhora(tokens.get(dt.a))) return;   // 🙈 sobre un token que esta pantalla no ve, no flota nada (P263, 2026-11-22)
+  if(dt.color === 'inmune' || dt.color === 'quieto'){
+    // 🛡 El cartel de inmunidad espera a que esta pantalla no tenga el cuadro del duelo ni un aviso al centro tapando el mapa (como la Transfusión,
+    // js/92; como mucho 25 s, después sale igual). Si ya flota el mismo sobre ese token, no se repite; si flota otro distinto, va arriba.
+    const desde = dt.desde || Date.now();
+    const tapado = (typeof Duelo !== 'undefined' && Duelo.abiertoId && Duelo.abiertoId()) || (typeof AvisoCombate !== 'undefined' && AvisoCombate.abierto && AvisoCombate.abierto());
+    if(tapado && Date.now() - desde < 25000){ setTimeout(() => ganchoEvaEmpezar({...dt, desde}), 400); return; }
+    const ahora = performance.now(), otros = GANCHO_EVA.filter(f => f.a === dt.a && f.color === dt.color && ahora - f.t0 < f.dur * 0.8);
+    if(otros.some(f => f.texto === String(dt.texto))) return;
+    dt = {...dt, fila: otros.length ? Math.max(...otros.map(f => f.fila)) + 1 : 0};
+  }
+  GANCHO_EVA.push({a: dt.a, texto: String(dt.texto || '−2 EVA'), color: GANCHO_EVA_COLOR[dt.color] ? dt.color : '', t0: performance.now() + Math.max(0, num(dt.retraso)), dur: num(dt.dur) > 0 ? num(dt.dur) : 1600,
+    fila: Math.max(0, Math.round(num(dt.fila))), poco: ganchoPocoMovimiento()});
   pedirDibujo();
 }
 function ganchoEvaDibujar(z){
@@ -93,21 +118,25 @@ function ganchoEvaDibujar(z){
   for(let i = GANCHO_EVA.length - 1; i >= 0; i--){
     const fx = GANCHO_EVA[i], k = (ahora - fx.t0) / fx.dur;
     if(k >= 1){ GANCHO_EVA.splice(i, 1); continue; }
+    if(k < 0) continue;   // todavía no le toca (el retraso: sincronizado con el rayo)
     const t = tokens.get(fx.a);
     if(!ganchoFxVe(t)) continue;
     const c = hexCentro(t.col, t.fila);
     // Aparece de golpe (crece un poquito), sube ~0,7 casilla y se apaga en el último tercio.
     const sube = fx.poco ? 0 : HEX * 0.7 * Math.min(1, k * 1.4), alfa = k < 0.65 ? 1 : Math.max(0, 1 - (k - 0.65) / 0.35);
     const esc = fx.poco ? 1 : (k < 0.12 ? 0.6 + (k / 0.12) * 0.5 : k < 0.22 ? 1.1 - ((k - 0.12) / 0.1) * 0.1 : 1);
-    const px = Math.max(14 / z, HEX * 0.62) * esc;
+    const col = GANCHO_EVA_COLOR[fx.color] || null;
+    const px = Math.max(14 / z, HEX * 0.62) * esc * (col ? col.chico : 1);   // (los carteles de inmunidad son palabras largas: un poco más chicos)
     ctx.save();
     ctx.globalAlpha = alfa;
     ctx.font = `900 ${px}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const y = c.y - HEX * 1.05 - sube;
-    ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(3 / z, px * 0.2); ctx.strokeStyle = 'rgba(20,6,8,.95)';
+    const y = c.y - HEX * 1.05 - sube - num(fx.fila) * px * 1.15;
+    ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(3 / z, px * 0.2); ctx.strokeStyle = col ? col.borde : 'rgba(20,6,8,.95)';
     ctx.strokeText(fx.texto, c.x, y);
-    ctx.shadowColor = 'rgba(255,60,60,.8)'; ctx.shadowBlur = px * 0.5;
-    ctx.fillStyle = '#ff4d4d'; ctx.fillText(fx.texto, c.x, y);
+    ctx.shadowColor = col ? col.brillo : 'rgba(255,60,60,.8)'; ctx.shadowBlur = px * 0.5;
+    if(col){ const g = ctx.createLinearGradient(0, y - px * 0.5, 0, y + px * 0.5); g.addColorStop(0, col.arriba); g.addColorStop(1, col.abajo); ctx.fillStyle = g; }   // azul-plateado: claro arriba, azul abajo
+    else ctx.fillStyle = '#ff4d4d';
+    ctx.fillText(fx.texto, c.x, y);
     ctx.restore();
   }
   return GANCHO_EVA.length > 0;

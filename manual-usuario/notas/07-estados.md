@@ -262,17 +262,19 @@ El **fuego** trabaja en **área** y deja el terreno **incendiado**: en el mapa, 
 
 
 
-- **Al entrar** en el terreno incendiado (viniendo de afuera) recibís el daño. Si el recorrido cruza el fuego más de una vez, cuenta cada entrada.
+- **Al entrar** en el terreno incendiado recibís el daño (también si solo lo cruzás de paso).
 
-- **En cada ⟳ Mantenimiento**, todo el que **siga adentro** lo recibe de nuevo.
+- **Al empezar tu turno** adentro lo recibís de nuevo (con orden de turnos; sin orden, cada vez que se pasa de ronda).
 
-- El daño es **directo a la vida** (el fuego es daño mágico elemental: no hay defensa mágica).
+- Es **de piso y aire**: también quema a quien **vuela o levita**, y la Suela gruesa no lo frena.
+
+- El daño es **directo a la vida** (no lo frenan la Defensa ni la Defensa especial).
 
 - Con **"Turnos que dura"** el fuego se apaga solo.
 
 
 
-Lo aplica solo el que maneja al token (cada jugador a sus personajes, el GM a los creeps); las invocaciones se avisan en la Mesa para aplicarlas a mano. [[Escarcha y Parálisis|Fuego y hielo se cancelan entre sí]] (a mano, por ahora).
+Lo aplica solo el que maneja al token (cada jugador a sus personajes y sus invocaciones, el GM a los creeps). [[Escarcha y Parálisis|Fuego y hielo se cancelan entre sí]] (a mano, por ahora).
 
 
 
@@ -477,7 +479,7 @@ estado: confirmado
 **Maldito** es un debuff de 2 turnos (lo pone la **Maldición de la sangre** del Kobold maldiciente): **cada punto de SP que gastes te saca 1 de vida**, directo, **en el momento de pagar**, antes de que salga el efecto. Puede dejarte caído.
 
 - Antes de pagar te aparece un aviso: «Estás Maldito: usar tal cosa cuesta N SP y te va a bajar N de vida (de A a B)», con **Aceptar** o **Cancelar**. Si cancelás, no se cobra nada.
-- Vale para todo lo que pagás con SP: habilidades (también las de costo X, como Drenar Vida), armas especiales, Flash, Carga Elemental, Empower y Re-roll.
+- Vale para todo lo que pagás con SP: habilidades (también las de costo X, como Drenar Vida), armas especiales, Flash, Carga Elemental, Empower y Golpe de suerte.
 - A un creep no le hace nada: los creeps no usan SP.
 
 ⚙ Automatizado.
@@ -627,5 +629,5 @@ Hay tres resistencias que se tiran **contra** hechizos, maldiciones y efectos:
 
 
 
-Estado para una habilidad excepcional que deja tener **más vida que el máximo** (por ejemplo, drenar vida). Es un valor neto: **sin tope y sin recarga**; se sube o baja a mano desde el chip del estado o desde el token, y absorbe el daño antes que la vida (después de los escudos). No vence por turnos salvo que se le pongan.
+Hoy se llama **Vida extra**: deja tener **más vida que el máximo**. La dan habilidades (Drenar vida, la Sanguijuela…), ítems (Relicario de sangre, Anillo de la siesta), consumibles, o se carga a mano (el sobrante al curarse, o desde «+ Estado»). Es una sola, venga de donde venga, y **tiene tope: el 50 % de la vida máxima** (para abajo: con 50 de vida, +25). Lo que llegue de más no entra, y la herramienta avisa («+6, pero el tope es +25 (50 % de tu máximo): quedó +25»); lo mismo si se escribe a mano un número más alto. No se recarga; se sube o baja a mano desde el chip del estado o desde el token, y absorbe el daño antes que la vida (después de los escudos). No vence por turnos salvo que se le pongan. (Decidido por el dueño el 2026-11-26, P354; antes el tope lo tenían solo el Drenar vida y el Relicario.)
 

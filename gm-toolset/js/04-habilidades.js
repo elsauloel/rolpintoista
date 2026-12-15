@@ -140,6 +140,25 @@ function verItemGM(idx){ verItemDatos(CATALOGO_EQUIPO[idx]); }
 // "✎ Editar y subir" arma una copia y la sube al catálogo compartido (comun/editar-item.js); no toca lo que se está viendo.
 let verItemActual = null;
 function catalogoGMCompleto(){ return ItemsSubidos.mezclar(structuredClone(CATALOGO_BASE), itemsSubidosGM); }
+/* 🤝 Dar a un jugador (2026-11-21, dueño): la ventana común (comun/dar-jugador.js, la misma del mapa). `o.marcados` = los personajes ya tildados
+   (el 🤝 de una fila de 👥 Personajes); `o.item` = el ítem del catálogo que se estaba viendo, ya en la lista (el «🤝 Dar a un jugador» del Ver de un ítem). */
+// El ítem del catálogo que se está viendo (los del ⚔ Catálogo vienen en la forma de creep, sin su id: se lo busca por nombre y tipo). null si no es del catálogo.
+function itemDelCatalogoGM(item, catalogo){
+  if(!item || !item.nombre) return null;
+  catalogo = catalogo || catalogoGMCompleto();
+  return (item.id && catalogo.find(c => c.id === item.id)) || catalogo.find(c => sinAviso(c.nombre) === sinAviso(item.nombre) && c.tipoItem === item.tipoItem) || null;
+}
+function abrirDarJugadorGM(o){
+  o = o || {};
+  const catalogo = catalogoGMCompleto();
+  const item = o.nuevo || (o.item ? itemDelCatalogoGM(o.item, catalogo) : null);   // o.nuevo: un ítem que no es del catálogo (el consumible propio de «✎ Ítem custom»)
+  DarJugador.abrir({marcados: o.marcados || [], item, itemN: o.n || 1, catalogo: () => catalogo, toast: t => toast(t), verItem: it => CreepLupa.verItem(it)});
+}
+// 🤝 Dar, en el menú de la izquierda (2026-11-22, dueño, opción A): GM Tools es solo del GM, así que abre siempre «Dar a un jugador», sin nadie marcado.
+$('#btn-dar-dock').onclick = () => {
+  if(!(fbMiembro && fbMiembro.gm)){ toast('Solo el GM puede dar cosas desde GM Tools'); return; }
+  abrirDarJugadorGM({});
+};
 function editarYSubirItemGM(item){
   if(!item) return;
   EditarItem.abrir({item, catalogo: catalogoGMCompleto(), contexto: 'creep', stats: cfgItemGM().stats,
@@ -156,7 +175,10 @@ function verItemDatos(item){
   $('#veritem-body').innerHTML = v.html;
   // Solicitar eliminar solo tiene sentido si esto es de verdad un ítem del catálogo (no el arma de un creep, una pieza,
   // o una plantilla de botín, que no tienen id ahí).
-  $('#veritem-baja').style.display = (item.id && catalogoGMCompleto().some(c => c.id === item.id)) ? '' : 'none';
+  const delCatalogo = !!(item.id && catalogoGMCompleto().some(c => c.id === item.id));
+  $('#veritem-baja').style.display = delCatalogo ? '' : 'none';
+  $('#veritem-dar').style.display = itemDelCatalogoGM(item) && fbMiembro && fbMiembro.gm ? '' : 'none';   // 🤝 (comun/dar-jugador.js, 2026-11-21)
+  $('#veritem-editar').style.display = Combatiente.noVaAlCatalogo(item) ? 'none' : '';   // 🚫 un consumible a mano no se sube (P317)
   $('#scrim-ver-item').classList.add('open');
 }
 
@@ -260,9 +282,10 @@ function cambiarPiezaCreep(scId, equipoId, poner){
   // La velocidad que da una pieza se suma a mano (aplicarModsEquipo): sale lo que se guarda, entra lo que se pone.
   (poner ? r.guardados : [it]).forEach(e => aplicarModsEquipo(sc, e.mods, -1));
   if(poner) aplicarModsEquipo(sc, it.mods, 1);
-  if([it, ...r.guardados].some(e => modsAfectanHp(e.mods))) actualizarHpMaxPorCon(sc);
+  if([it, ...r.guardados].some(e => modsAfectanHp(e.mods))) actualizarHpMaxPorCon(sc, {equipo: true});   // ❤ P448 la C
   renderAll();
   toast(poner ? `${it.nombre}: ${Combatiente.vaEnLaMano(it) ? 'en la mano' : 'puesto'}${r.guardados.length ? ` · guardó ${r.guardados.map(e => e.nombre).join(' y ')}` : ''}` : `${it.nombre}: guardado (no da bonos)`);
+  if((r.apagados || []).length){ const txt = Combatiente.armaFueraTxt(sc.nombre, r.apagados); toast(txt); try{ mesaLinea(txt, 'recordatorio'); }catch(e){} }   // 🔥 (P374)
 }
 function quitarEquipoDeCreep(scId, equipoId){
   const sc = S.creeps.find(s => s.id === scId);
@@ -271,7 +294,7 @@ function quitarEquipoDeCreep(scId, equipoId){
   aplicarModsEquipo(sc, item.mods, -1);
   sc.equipo = sc.equipo.filter(x => x.id !== equipoId);
   actualizarArmaduraTipo(sc);
-  if(modsAfectanHp(item.mods)) actualizarHpMaxPorCon(sc);
+  if(modsAfectanHp(item.mods)) actualizarHpMaxPorCon(sc, {equipo: true});   // ❤ P448 la C
   renderAll();
   toast(`${item.nombre} quitado`);
 }
@@ -290,7 +313,7 @@ async function equiparItemEnCreep(idx){
     sc.equipo.push(nuevo);
     if(!(await hacerLugarEnManosCreep(sc, nuevo))){ sc.equipo = sc.equipo.filter(e => e !== nuevo); aplicarModsEquipo(sc, mods, -1); renderAll(); toast('No se equipó'); return; }
     actualizarArmaduraTipo(sc);
-    if(modsAfectanHp(mods)) actualizarHpMaxPorCon(sc);
+    if(modsAfectanHp(mods)) actualizarHpMaxPorCon(sc, {equipo: true});   // ❤ P448 la C
     toast(`${sc.nombre} equipado con ${item.nombre}`);
   }else{
     if(!(await equiparArmaCreepConManos(sc, item))){ renderAll(); return; }   // ✋ en la otra mano o reemplazando (js/05)
@@ -308,6 +331,7 @@ function slugItemCatalogo(s){
 // ⬆ Sube un ítem al catálogo compartido (biblioteca de Firebase, tipo `items`; paso 5 de docs/plan-subida-unificada.md):
 // disponible al instante para todos. Si tiene el nombre de un ítem del catálogo, se puede elegir que sea una corrección.
 function publicarEnCatalogoGM(nuevo){
+  if(Combatiente.noVaAlCatalogo(nuevo)){ toast(Combatiente.CONSUMO_A_MANO_NO_SUBE); return; }   // 🚫 P317
   const cat = ItemsSubidos.mezclar(structuredClone(CATALOGO_BASE), itemsSubidosGM);
   Biblioteca.guardar({tipo: 'items', datos: nuevo, nombre: nuevo.nombre, nivel: 0, basadoEn: ItemsSubidos.basadoEn(nuevo, cat),
     alSubir: () => cargarItemsSubidosGM()});

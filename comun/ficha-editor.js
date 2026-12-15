@@ -20,7 +20,7 @@ const FichaEditor = (() => {
     cinturon: {titulo:'Ítem del cinturón', campos:['nombre','imagen','tipoItem','precioCompra','precioVentaAuto','unidades','consumible','cargaMax','cargaActual','curahp','curaspPct','efectoNombre','efectoTurnos','efectoHpTurno','efectoDetalle','tiradaExtra','detalle'], mods:true},
     catalogo: {titulo:'Ítem del catálogo', campos:['nombre','imagen','tipoItem','peso','tipoDado','danoFijo','danoAmplificado','armaDeRango','precioCompra','precioVentaAuto','consumible','cargaMax','curahp','curaspPct','efectoNombre','efectoTurnos','efectoHpTurno','efectoDetalle','tiradaExtra','detalle'], mods:true},
     habilidades:{titulo:'Habilidad', campos:['nombre','imagen','costo','nitrosCosto','job','origen','efectoNombre','efectoTurnos','efectoHpTurno','efectoDetalle','tiradaExtra','detalle'], mods:false},
-    pasivas:  {titulo:'Pasiva', campos:['nombre','imagen','job','jobCosto','compras','regenHp','origen','detalle'], mods:true},
+    pasivas:  {titulo:'Pasiva', campos:['nombre','imagen','job','jobCosto','compras','regenHp','origen','detalle','reglas'], mods:true},
     // El dado ya no se escribe a mano: sale del nivel (botón "+ Nivel" en la lista).
     sociales: {titulo:'Talento', campos:['nombre','imagen','detalle'], mods:false},
     efectos:  {titulo:'Estado alterado', campos:['nombre','imagen','turnos','stacks','hpturno','stacksturno','forzarNitros','escudoMagico','mitadPdgEva','armaduraRota','permanente','activo','popup','detalle'], mods:true},
@@ -28,7 +28,7 @@ const FichaEditor = (() => {
   const CAMPO_LABEL = {nombre:'Nombre', peso:'Peso', ranuras:'Ranuras (si no está equipado)', costo:'Costo en SP (ej. 2 SP, o X si es variable)', nitrosCosto:'Costo en Nitros', dado:'Dado', stacks:'Stacks', detalle:'Detalle',
     equipado:'Equipado', activo:'Activo', turnos:'Turnos restantes', hpturno:'HP por turno (por stack)',
     stacksturno:'Stacks por turno', permanente:'Permanente (no vence)', popup:'Pop-up al mantenimiento',
-    compras:'Compras (los efectos y el costo en Job se multiplican; tope por pasiva: mitad del nivel)', regenHp:'HP que recupera en cada Mantenimiento (por compra)',
+    compras:'Compras (los efectos se multiplican; cada copia cuesta 1 de Job más que la anterior: 1, 2, 3…; tope por pasiva: mitad del nivel)', regenHp:'HP que recupera en cada Mantenimiento (por compra)',
     job:'Adquirida con puntos de Job', jobCosto:'Puntos de Job que costó (si fue con Job)', origen:'Cómo se consiguió (si no fue con Job)', imagen:'Imagen',
     unidades:'Cantidad (unidades en la pila)', consumible:'Consumible', curahp:'HP al consumir (+ cura / − daña)',
     precioCompra:'Precio de compra', tipoItem:'Categoría de ítem', tipoDado:'Tipo de arma (caras del dado)', danoFijo:'Daño fijo',
@@ -56,6 +56,14 @@ const FichaEditor = (() => {
       forzarNitros:'', mitadPdgEva:false, armaduraRota:false, escudoMagico:0, tiradaExtra:'', tiradaStat:'',
       equipoEstadoNombre:'', equipoEstadoHpTurno:0, equipoEstadoDetalle:''};
     return item ? Object.assign({}, defaults, item) : defaults;
+  }
+
+  // 📋 El campo del detalle de reglas (`reglas`, 2026-11-27): aparte de la descripción, un renglón por cosa. Lo usan el paso «Qué es» de una
+  // habilidad y el de una pasiva.
+  function reglasCampoHtml(draft){
+    const v = Array.isArray(draft.reglas) ? draft.reglas.join('\n') : String(draft.reglas || '');
+    return `<div class="f"><label>📋 Detalle (opcional)</label><textarea data-c="reglas" rows="7" placeholder="Un renglón por cosa: excepciones, casos raros, qué pasa en el turno de otro, ⚙ Automatizado / ✋ A mano…">${esc(v)}</textarea>
+      <div class="hint" style="margin-top:5px">Un solo cuadro, debajo de la descripción: las reglas finas y lo técnico (⚙ / ✋). La descripción, corta: qué hace.</div></div>`;
   }
 
   function getModVal(draft, statId){
@@ -95,6 +103,7 @@ const FichaEditor = (() => {
       precioCompra: num(draft.precioCompra),
       unidades: num(draft.unidades) || 1, cargaMax: num(draft.cargaMax),
       consumible: !!draft.consumible, curahp: num(draft.curahp), curaspPct: num(draft.curaspPct),
+      ...(draft.consumoAMano ? {consumoAMano: true} : {}),   // ✋ un consumible propio sigue siendo «a mano» en el catálogo (2026-11-24)
       efectoNombre: draft.efectoNombre || '', efectoTurnos: num(draft.efectoTurnos),
       efectoHpTurno: num(draft.efectoHpTurno), efectoEscudo: num(draft.efectoEscudo), efectoStacks: Math.max(1, num(draft.efectoStacks) || 1), efectoPermanente: !!draft.efectoPermanente,
       efectoDetalle: draft.efectoDetalle || '', efectoMods: structuredClone(draft.efectoMods || []),
@@ -197,8 +206,9 @@ const FichaEditor = (() => {
   // Ponerle un estado al personaje o a una invocación: inmunidades, acumulación (Armadura rota, Veneno, Sangrado, Escarcha) y
   // renovación de uno igual son la regla común (comun/combatiente.js, agregarEstado). Devuelve el resultado.
   function agregarEstadoConAviso(lista, nuevo, quien, toast, o){
-    const r = Combatiente.agregarEstado(lista, nuevo);
+    const r = Combatiente.agregarEstado(lista, nuevo, o && Number(o.hpMax) > 0 ? {hpMax: o.hpMax} : undefined);   // ❤ `o.hpMax`: el tope de la Vida extra (P354)
     const q = quien ? quien + ': ' : '';
+    if(r.ok && r.tope && r.tope.recortado){ toast(`❤ ${q}Vida extra ${Combatiente.vidaExtraTopeTxt(r.tope, {su: !!quien})}`); return r; }
     if(!r.ok){ toast(`🛡 ${q}inmune ahora mismo (${r.motivo}) — ${nuevo.nombre} no se pudo aplicar`); return r; }
     if(r.que === 'yaLoTiene'){ toast(`${q}${nuevo.nombre}: ya lo tiene, no se acumula`); return r; }
     const e = r.estado;
@@ -214,7 +224,7 @@ const FichaEditor = (() => {
   // Resumen de una ejecución paso a paso, en una línea (para el editor y la tarjeta).
   function resumenEjecucionHab(c){
     if(!c || typeof c !== 'object') return '';
-    if(c.modo === 'arma') return 'ataque con tu arma';
+    if(c.modo === 'arma') return c.barrido ? 'ataque con tu arma · 🌀 giro: a cada rival que tenés al lado, uno por uno' : 'ataque con tu arma';   // (2026-11-09: el resumen nombra el giro)
     if(c.modo === 'flash') return 'flash';
     const OBJ = {enemigo: 'a un enemigo', aliado: 'a un aliado', 'uno mismo': 'sobre vos', area: 'en un área', onda: 'onda alrededor tuyo', zona: 'zona persistente'};
     const tira = c.tiraFormula ? (c.tiraEtiqueta || 'tirada propia') : c.tira ? (STAT_LABEL()[c.tira] || c.tira) : '';
@@ -258,6 +268,7 @@ const FichaEditor = (() => {
      (mismo id, o mismo nombre), se puede elegir que sea una CORRECCIÓN de ese ítem: lo reemplaza para todos.
      `key` = 'catalogo' si es un ítem del catálogo (se sube tal cual); si no, es un ítem de un personaje (mochila, cinturón). */
   function subirAlCatalogo(S, draft, key, {toast, alSubir}){
+    if(Combatiente.noVaAlCatalogo(draft)){ toast(Combatiente.CONSUMO_A_MANO_NO_SUBE); return; }   // 🚫 P317
     if(!String(draft.nombre || '').trim()){ toast('Poné un nombre antes de subirlo al catálogo'); return; }
     if(!draft.tipoItem){ toast('Elegí una categoría antes de subirlo al catálogo'); return; }
     const datos = key === 'catalogo' ? structuredClone(draft) : itemComoEntradaDeCatalogo(draft);
@@ -305,7 +316,8 @@ const FichaEditor = (() => {
   }
   function jobResto(S){
     const total = FichaCalculo.jobTotal(S.meta.nivel);
-    const gastado = [...S.habilidades, ...S.pasivas].reduce((a, x) => a + FichaLupa.jobCostoDe(x), 0);
+    const gastado = [...S.habilidades, ...S.pasivas].reduce((a, x) => a + FichaLupa.jobCostoDe(x, S.meta), 0)
+      + (typeof ClasesPj !== 'undefined' ? ClasesPj.jobDesbloqueos(S.meta) : (S.meta.clasesExtra || []).length * 2);   // 🔓 las clases desbloqueadas
     return total - gastado;
   }
   function costoAtaqueTxt(S){
@@ -480,6 +492,7 @@ const FichaEditor = (() => {
       }
       if(info.id === 'ejecucion'){
         const c = FichaBotonera.dueloDe(draft);
+        if(Combatiente.esArmaElementalHab(draft)) html += armaDadoHtml(draft);   // 🎲 el dado del Arma elemental (2026-12-05)
         html += `<div class="hint" style="margin:6px 0 10px">${c ? `Configurada: <b>${esc(resumenEjecucionHab(c))}</b>.` : 'Todavía <b>no está configurada</b>: sin esto, al ejecutarla solo cobra el costo y tira la tirada inicial (como la semiautomática).'}</div>
       <button type="button" class="btn primary" data-hab-ejecucion="1" style="width:100%">✨ ${c ? 'Cambiar' : 'Armar'} la ejecución paso a paso</button>
       <div class="hint" style="margin:14px 0 0">¿La habilidad coloca una trampa? Tildalo acá: al ejecutarla se cobra el costo, se anuncia en la Mesa (sin decir dónde) y elegís la casilla en el mapa.</div>`;
@@ -496,7 +509,8 @@ const FichaEditor = (() => {
       }
       if(info.id === 'que'){
         html += `<div class="f"><label>Nombre</label><input data-c="nombre" value="${esc(draft.nombre)}" placeholder="ej. Golpe certero" data-hab-enter="1"></div>
-      <div class="f"><label>Descripción</label><textarea data-c="detalle" rows="4" placeholder="ej. Un golpe preciso que ignora la mitad de la Defensa del rival.">${esc(draft.detalle)}</textarea></div>`;
+      <div class="f"><label>Descripción</label><textarea data-c="detalle" rows="4" placeholder="ej. Un golpe preciso que ignora la mitad de la Defensa del rival.">${esc(draft.detalle)}</textarea></div>
+      ${reglasCampoHtml(draft)}`;
       }
       if(info.id === 'costo'){
         // Nitros: un número fijo, X (se elige al usarla) o lo que cueste un ataque con el arma que se elija al ejecutarla.
@@ -541,8 +555,11 @@ const FichaEditor = (() => {
         <input type="checkbox" data-c="job" ${conJob ? 'checked' : ''} style="width:auto" data-hab-redibujar="1">
         ${etiqueta("La compré con puntos de Job")}
       </label>` +
-          (conJob ? `<div class="f"><label>¿Cuántos puntos de Job te costó?</label><input data-c="jobCosto" type="number" step="1" min="0" value="${fmt(FichaLupa.jobCostoDe(draft))}" data-hab-enter="1" style="max-width:120px">
-        <div class="hint" style="margin-top:5px">De clase prefabricada: 1. Custom: 2. Te quedan ${fmt(jobResto(S()))} de Job${editing.id ? " (contando esta)" : ""}.</div></div>` : `<div class="f"><label>¿De dónde salió?</label><input data-c="origen" value="${esc(draft.origen ?? '')}" placeholder="ej. Regalo de un hechicero, raza, objeto…" data-hab-enter="1"></div>`) +
+          (conJob ? `<div class="f"><label>¿Cuántos puntos de Job te costó?</label><input data-c="jobCosto" type="number" step="1" min="0" value="${fmt(FichaLupa.jobCostoDe(draft, S().meta))}" data-hab-enter="1" style="max-width:120px">
+        <div class="hint" style="margin-top:5px">${typeof ClasesPj !== 'undefined' && ClasesPj.claseDeHab(draft)
+          ? `Se calcula solo según tu clase: ${esc(ClasesPj.jobHabTxt(S().meta, {...draft, jobCostoAMano: false}).texto)}.${draft.jobCostoAMano ? ' <b>Ahora está puesto a mano.</b>' : ' Si lo cambiás, queda fijo a mano.'}`
+          : `Una habilidad propia cuesta <b>2 de Job</b>. Puede costar <b>1</b> si es la mejora de una que ya tenías (lo acuerdan con el GM).
+            <span style="display:inline-flex;gap:6px;margin-left:4px"><button type="button" class="mini" data-jobcosto-rapido="2">2 · lo normal</button><button type="button" class="mini" data-jobcosto-rapido="1">1 · es una mejora</button></span>`} Te quedan ${fmt(jobResto(S()))} de Job${editing.id ? " (contando esta)" : ""}.</div></div>` : `<div class="f"><label>¿De dónde salió?</label><input data-c="origen" value="${esc(draft.origen ?? '')}" placeholder="ej. Regalo de un hechicero, raza, objeto…" data-hab-enter="1"></div>`) +
           campoImagenHtml(draft);
       }
       if(info.id === 'listo'){
@@ -553,6 +570,7 @@ const FichaEditor = (() => {
         html += `<div class="resumen-hab">
       <div class="resumen-nombre">${esc(draft.nombre || '(sin nombre)')}</div>
       <div class="resumen-desc">${draft.detalle ? esc(draft.detalle) : '<span style="color:var(--muted)">(sin descripción)</span>'}</div>
+      ${typeof ItemCorto !== 'undefined' && ItemCorto.detalleHtml ? ItemCorto.detalleHtml(draft) : ''}
       ${fila('Ejecución', `${MODOS_HAB[modo].icono} ${MODOS_HAB[modo].nombre} (${MODOS_HAB[modo].corto})`)}
       ${modo === 'auto' ? fila('Paso a paso', esc(FichaBotonera.dueloDe(draft) ? resumenEjecucionHab(FichaBotonera.dueloDe(draft)) : 'sin configurar')) : ''}
       ${habLegado(draft).length ? fila('Del sistema anterior', esc(habLegado(draft).join(' · '))) : ''}
@@ -589,6 +607,24 @@ const FichaEditor = (() => {
     }
 
     function dibujar(){ if(editing && editing.pap) editing.pap.redibujar(); }
+    /* 🎲 El dado del Arma elemental (2026-12-05, dueño: «le subimos el dado, pero no encontramos la ruta»): cuánto suma cada golpe con el arma
+       encantada, para los siete elementos. Se guarda en `armaDado` (sin él, 1d6) y el +1d6 de la descripción pasa a decir el dado nuevo. */
+    function armaDadoHtml(draft){
+      const d = Combatiente.armaDadoDe(draft);
+      return `<div class="f" style="margin:4px 0 14px;padding:10px 12px;border:1px solid var(--line, #3a3036);border-radius:8px">
+        <label>🎲 Daño que suma cada golpe con el arma encantada</label>
+        <input data-c="armaDado" value="${esc(draft.armaDado || d)}" placeholder="1d6" data-hab-enter="1" style="max-width:120px">
+        <div class="hint" style="margin-top:5px">Vale para los siete elementos (🔥 ❄ ⚡ 🧪 ☠ ☀ 🌑), con lo suyo de cada uno. Lo normal es <b>1d6</b>; escribí otro dado para subirla (por ejemplo <b>2d6</b> o <b>1d8+1</b>).</div></div>`;
+    }
+    function armaDadoAlGuardar(draft){
+      if(!Combatiente.esArmaElementalHab(draft)) return;
+      const d = Combatiente.armaDadoNorm(draft.armaDado);
+      if(String(draft.armaDado ?? '').trim() && !d) toast(`«${draft.armaDado}» no es un dado: queda ${Combatiente.armaDadoDe({})}`);
+      if(d && d !== Combatiente.ARMA_DADO_BASE) draft.armaDado = d; else delete draft.armaDado;
+      const dado = Combatiente.armaDadoDe(draft);
+      if(draft.detalle) draft.detalle = Combatiente.conDadoTxt(draft.detalle, dado);
+      if(draft.reglas) draft.reglas = Combatiente.conDadoTxt(draft.reglas, dado);
+    }
 
     // El formulario de una entrada (todo lo que no es habilidad), por pasos: arma solo los bloques del paso (`bloques`: nombres de campo
     // o de bloque — 'categoria', 'mano', 'defensa', 'estadoAlUsar', 'arma', 'precioVenta', 'mods', 'estadoEquipar', 'preset').
@@ -597,7 +633,7 @@ const FichaEditor = (() => {
       const sc = SCHEMA[key];
       const FLAGS = ['equipado','activo','permanente','popup','job','consumible','mitadPdgEva','armaduraRota','armaDeRango'];
       const ESPECIALES = ['imagen','categoria','tipoItem','tipoDado','danoFijo','precioVentaAuto','manoPreferida'];
-      const cortos = sc.campos.filter(c => c!=='detalle' && !ESPECIALES.includes(c) && !FLAGS.includes(c));
+      const cortos = sc.campos.filter(c => c!=='detalle' && c!=='reglas' && !ESPECIALES.includes(c) && !FLAGS.includes(c));
       const flags = sc.campos.filter(c => FLAGS.includes(c));
       const esArma = ES_ARMA(draft.tipoItem);
       const CATEGORIAS = FichaEquipo.CATEGORIAS;
@@ -702,6 +738,7 @@ const FichaEditor = (() => {
       });
       if(sc.campos.includes('detalle') && en('detalle'))
         html += `<div class="f"><label>${key === 'efectos' || key === 'pasivas' || key === 'sociales' ? 'Qué hace (en palabras)' : 'Detalle'}</label><textarea data-c="detalle">${esc(draft.detalle)}</textarea></div>`;
+      if(sc.campos.includes('reglas') && en('reglas')) html += reglasCampoHtml(draft);
 
       if(sc.mods && en('mods')){
         const esEstado = key === "efectos";
@@ -735,8 +772,8 @@ const FichaEditor = (() => {
       const esItem = key === 'inventario' || key === 'cinturon' || key === 'catalogo';
       const P = (id, corto, titulo, ayuda, bloques) => ({id, corto, titulo, ayuda, bloques});
       const lista = key === 'pasivas' ? [
-        P('que', 'Qué es', '¿Qué es?', 'El nombre y qué hace, en palabras: es lo que se lee en la ficha.', ['nombre', 'detalle', 'imagen']),
-        P('numeros', 'Números', '¿Qué suma?', 'Los bonos que da mientras la tengas, la vida que recupera en cada Mantenimiento y cuántas veces la compraste (los efectos y el costo se multiplican).', ['mods', 'regenHp', 'compras']),
+        P('que', 'Qué es', '¿Qué es?', 'El nombre y qué hace, en palabras: es lo que se lee en la ficha. Corta: las minucias van en el 📋 Detalle.', ['nombre', 'detalle', 'reglas', 'imagen']),
+        P('numeros', 'Números', '¿Qué suma?', 'Los bonos que da mientras la tengas, la vida que recupera en cada Mantenimiento y cuántas veces la compraste (los efectos se multiplican; cada copia cuesta 1 de Job más que la anterior).', ['mods', 'regenHp', 'compras']),
         P('job', 'Cómo se consiguió', '¿Cómo se consiguió?', 'Con puntos de Job (cuenta para el presupuesto del nivel) o de otra forma: un premio, la historia, un objeto.', ['job', 'jobCosto', 'origen']),
       ] : key === 'sociales' ? [
         P('que', 'Qué es', '¿Qué talento es?', 'Una habilidad social o de conocimiento (Persuadir, Historia, Trampas…). Su dado sale del nivel: se sube con «+ Nivel» en la lista.', ['nombre', 'detalle', 'imagen']),
@@ -762,7 +799,7 @@ const FichaEditor = (() => {
       const fila = (t, v) => v === '' || v === null || v === undefined ? '' : `<div class="resumen-fila"><span>${t}</span><b>${v}</b></div>`;
       const mods = (draft.mods || []).filter(m => m && m.stat && num(m.val)).map(m => `${num(m.val) > 0 ? '+' : ''}${fmt(num(m.val))} ${esc((FichaCalculo.STAT_LABEL || {})[m.stat] || m.stat)}`).join(' · ');
       let h = fila('Nombre', esc(draft.nombre || 'Sin nombre'));
-      if(key === 'pasivas') h += fila('Suma', mods || '—') + (num(draft.regenHp) ? fila('Vida por Mantenimiento', '+' + fmt(num(draft.regenHp))) : '') + fila('Compras', fmt(num(draft.compras) || 1))
+      if(key === 'pasivas') h += fila('Suma', mods || '—') + (num(draft.regenHp) ? fila('Vida por Mantenimiento', '+' + fmt(num(draft.regenHp))) : '') + fila('Compras', fmt(num(draft.compras) || 1) + (draft.job !== false ? ` · en total ${fmt(FichaLupa.jobCostoDe(draft))} de Job; la próxima copia, ${fmt(FichaLupa.jobCostoProxima(draft))}` : ''))
         + fila('Se consiguió', draft.job !== false ? `con Job (${fmt(num(draft.jobCosto))})` : esc(draft.origen || 'de otra forma'));
       else if(key === 'efectos') h += fila('Dura', draft.permanente ? 'no vence' : `${fmt(num(draft.turnos))} turno(s)`) + (num(draft.hpturno) ? fila('HP por turno', fmt(num(draft.hpturno)) + (num(draft.stacks) > 1 ? ` × ${fmt(num(draft.stacks))} stacks` : '')) : '')
         + (num(draft.escudoMagico) ? fila('Escudo', fmt(num(draft.escudoMagico)) + ' HP') : '') + (mods ? fila('Números', mods) : '') + (draft.activo === false ? fila('Activo', 'no') : '');
@@ -773,6 +810,7 @@ const FichaEditor = (() => {
           + (mods ? fila('Bonos', mods) : '');
       }
       if((draft.detalle || '').trim()) h += `<p class="hint" style="margin-top:10px">${esc(draft.detalle)}</p>`;
+      if(typeof ItemCorto !== 'undefined' && ItemCorto.detalleHtml) h += ItemCorto.detalleHtml(draft);
       return `<div class="resumen-hab">${h}</div>`;
     }
     function abrirFormularioPaso(){
@@ -800,7 +838,7 @@ const FichaEditor = (() => {
         alGuardar: () => { guardar(); }, alCrear: () => { guardar(); },
         alCancelar: () => cerrar(),
         extras: [
-          ...(esItem ? [{id: 'catalogo', texto: '⬆ Subir al catálogo', alClic: () => { if(editing === ed) subirAlCatalogo(S(), ed.draft, ed.key, {toast, alSubir: ctx.alSubirCatalogo}); }}] : []),
+          ...(esItem ? [{id: 'catalogo', texto: '⬆ Subir al catálogo', visible: () => !Combatiente.noVaAlCatalogo(ed.draft), alClic: () => { if(editing === ed) subirAlCatalogo(S(), ed.draft, ed.key, {toast, alSubir: ctx.alSubirCatalogo}); }}] : []),
           ...(ed.id ? [{id: 'eliminar', texto: 'Eliminar', alClic: () => eliminar()}] : []),
         ],
       });
@@ -810,12 +848,18 @@ const FichaEditor = (() => {
       const sc = SCHEMA[key];
       const op = opciones || {};
       const item = borrador(op.draft || (id ? S()[key].find(x=>x.id===id) : null), equipadoPreset);
-      // Ítems de inventario y catálogo (menos consumibles): asistente paso a paso.
-      if(!op.formulario && (key === 'inventario' || key === 'catalogo') && item.tipoItem !== 'consumibles'){
+      // Ítems de inventario y catálogo: asistente paso a paso (los consumibles, solo los propios a mano: ✋ `consumoAMano`; los demás, el formulario).
+      if(!op.formulario && (key === 'inventario' || key === 'catalogo') && (item.tipoItem !== 'consumibles' || item.consumoAMano)){
         abrirAsistenteItem(key, id, {equipadoPreset, draft: op.draft});
         return;
       }
       editing = {key, id, draft: structuredClone(item), paso: 0};
+      // 📋 Un solo campo de detalle (P361): lo técnico pegado a la descripción («⚙ Automatizado…», «✋ A mano…») pasa al campo del detalle.
+      if((key === 'habilidades' || key === 'pasivas') && typeof ItemCorto !== 'undefined' && ItemCorto.separarParaEditar){
+        editing.sepDetalle = ItemCorto.separarParaEditar(item);
+        editing.antesDetalle = {detalle: item.detalle, reglas: item.reglas};
+        Object.assign(editing.draft, editing.sepDetalle);
+      }
       // Una habilidad nueva arranca sin respuesta a "¿automatizarla?": es lo primero que se pregunta. Las que ya existen (sin el
       // dato) cuentan como automatizadas.
       if(key === 'habilidades' && !id && !op.draft){ editing.draft.automatizada = null; editing.draft.modo = null; editing.draft.jobCosto = HAB_JOB_CUSTOM; }
@@ -870,6 +914,12 @@ const FichaEditor = (() => {
         // Nitros de una habilidad: un número o X (lo elegís al usarla).
         if(c === "nitrosCosto") editing.draft[c] = esCostoVariable(t.value) ? "X" : (t.value.trim() === "" ? "" : num(t.value));
         if(c === "tiradaStat") editing.pdgAuto = false;  // lo eligió a mano
+        // 💼 El Job de una habilidad de clase se calcula solo (comun/clases-personaje.js); si alguien lo cambia, queda fijo a mano (y si lo vuelve a
+        // poner igual que la regla, vuelve a calcularse solo).
+        if(c === "jobCosto" && typeof ClasesPj !== 'undefined' && ClasesPj.claseDeHab(editing.draft)){
+          if(num(t.value) === ClasesPj.jobHab(S().meta, {...editing.draft, jobCostoAMano: false}).costo) delete editing.draft.jobCostoAMano;
+          else editing.draft.jobCostoAMano = true;
+        }
         if(['tipoItem','equipado','consumible','efectoPermanente'].includes(c)){ dibujar(); return; }
         if(['peso','tipoDado','danoFijo','danoAmplificado'].includes(c)){
           const hint = q('[data-ed="dano-hint"]');
@@ -920,6 +970,8 @@ const FichaEditor = (() => {
           dibujar();
           return;
         }
+        const rapido = el.closest('[data-jobcosto-rapido]');   // 💼 una propia: 2 lo normal, 1 si es la mejora de otra (dueño, 2026-11-30)
+        if(rapido){ editing.draft.jobCosto = num(rapido.dataset.jobcostoRapido); dibujar(); return; }
         const modoBtn = el.closest('[data-hab-modo]');
         if(modoBtn){
           editing.draft.modo = modoBtn.dataset.habModo;
@@ -1006,7 +1058,7 @@ const FichaEditor = (() => {
       // Un estado nuevo desde el formulario completo: la misma regla que el "+ Estado" (inmunidades, acumular o renovar).
       if(key === 'efectos' && !id){
         cerrar();
-        agregarEstadoConAviso(P.efectos, draft, '', toast, {resFuego: FichaCalculo.calcular(P).final.resfuego,
+        agregarEstadoConAviso(P.efectos, draft, '', toast, {resFuego: FichaCalculo.calcular(P).final.resfuego, hpMax: FichaCalculo.calcular(P).final.hpmax,
           alDisparar: hp => { FichaAcciones.fijarHp(P, num(P.hp) + hp); FichaAcciones.revisarAnkh(P); FichaAcciones.revisarMuerte(P); }});
         ctx.alCambiar(['efectos']);
         return;
@@ -1023,6 +1075,12 @@ const FichaEditor = (() => {
         toast(FichaEquipo.textoAlCinturon(P, draft, r));
         return;
       }
+      if(editing.sepDetalle){   // 📋 sin tocar el texto, queda como estaba guardado
+        const d = ItemCorto.detalleAlGuardar(editing.antesDetalle, editing.sepDetalle, draft);
+        draft.detalle = d.detalle;
+        if(d.reglas.trim()) draft.reglas = d.reglas; else delete draft.reglas;
+      }
+      if(key === 'habilidades') armaDadoAlGuardar(draft);   // 🎲 el dado del Arma elemental (2026-12-05)
       if(id){ const i = P[key].findIndex(x=>x.id===id); P[key][i] = draft; }
       else P[key].push(draft);
       cerrar();
@@ -1043,7 +1101,7 @@ const FichaEditor = (() => {
        Lo que un personaje compró es una copia: si después cambia el ítem del catálogo (las armas especiales rehechas), la copia sigue vieja.
        Se reconoce por `catId` (lo deja la tienda desde hoy) o, si no, por el nombre (y la calidad, si hay más de uno). Se pisa todo menos lo
        propio de esa copia: su id, si está equipado, las unidades, la carga, la mano y si está a mano. → el ítem del catálogo o null. */
-    const PROPIO_DE_LA_COPIA = ['id', 'equipado', 'unidades', 'cargaActual', 'activo', 'manoPreferida', 'aMano', 'dur', 'reservado', 'reservadoPara'];
+    const PROPIO_DE_LA_COPIA = ['id', 'equipado', 'unidades', 'cargaActual', 'activo', 'manoPreferida', 'aMano', 'dur', 'durV', 'reservado', 'reservadoPara'];
     function delCatalogo(it){
       const cat = (S().catalogo || []).filter(c => c && !c.archivo);
       if(it.catId){ const x = cat.find(c => c.id === it.catId); if(x) return x; }
@@ -1101,7 +1159,7 @@ Catálogo: ${c.detalle || '—'}`, {titulo: 'Actualizar desde el catálogo', si:
         conMano: enInventario,
         textoGuardar: original ? 'Guardar' : 'Crear',
         botones: [
-          ...(enInventario ? [{texto: '⬆ Subir al catálogo', accion: d => subirAlCatalogo(S(), AsistenteItem.fusionar(base, d), 'inventario', {toast, alSubir: ctx.alSubirCatalogo})}] : []),
+          ...(enInventario ? [{texto: '⬆ Subir al catálogo', alCatalogo: true, accion: d => subirAlCatalogo(S(), AsistenteItem.fusionar(base, d), 'inventario', {toast, alSubir: ctx.alSubirCatalogo})}] : []),
           ...(enInventario && original && difiereDelCatalogo(original) ? [{texto: '↻ Actualizar desde el catálogo', accion: async () => {
             if(!(await actualizarDesdeCatalogo(key, id))) return;
             AsistenteItem.cerrar(); ctx.alCambiar([key]); toast(`↻ ${original.nombre}: actualizado con la versión del catálogo`);
@@ -1118,7 +1176,8 @@ Catálogo: ${c.detalle || '—'}`, {titulo: 'Actualizar desde el catálogo', si:
         onConsumible: d => abrir(key, id, undefined, {formulario: true, draft: {...base, ...d, tipoItem: 'consumibles', consumible: true}}),
         onGuardar: d => {
           const Q = S();
-          const item = {...AsistenteItem.fusionar(base, d), consumible: false};
+          const item = {...AsistenteItem.fusionar(base, d), consumible: d.tipoItem === 'consumibles'};   // ✋ un consumible propio (comun/asistente-item.js)
+          if(item.consumible){ item.equipado = false; item.activo = true; if(!original) item.cargaActual = 1; }
           if(!ES_ARMA(item.tipoItem)) ['tipoDado', 'danoFijo', 'danoAmplificado', 'armaDeRango', 'efectosGolpe'].forEach(k => delete item[k]);
           const i = Q[key].findIndex(x => x.id === item.id);
           if(i >= 0) Q[key][i] = item; else Q[key].push(item);

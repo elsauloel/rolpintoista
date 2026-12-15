@@ -8,16 +8,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../comun/dock-izq.css?v=20261012zy">
-<link rel="stylesheet" href="ficha.css?v=20261105rv">
+<link rel="stylesheet" href="../comun/dock-izq.css?v=20261122fondoA">
+<link rel="stylesheet" href="ficha.css?v=20261203inv">
 <style>
 .dock-btn:disabled{opacity:.4;cursor:not-allowed}
 </style>
-<script src="../comun/confirmar.js?v=20261031cart"></script>
-<script src="../comun/revivir.js?v=20261105rv"></script>
+<script src="../comun/confirmar.js?v=creep1"></script>
+<script src="../comun/revivir.js?v=20261122cola47"></script>
 <script src="../comun/pausa.js?v=20261020d"></script>
 <script src="../comun/embebido.js?v=20261031home"></script>
-<script src="../comun/mensajes-mapa.js?v=20261105orden"></script>
+<script src="../comun/mensajes-mapa.js?v=20261213ts1"></script>
 <script>
 /* Modo botonera (?modo=botonera): la ficha se abre adentro del mapa y muestra solo la Botonera y sus ventanitas, con fondo
    transparente. Desde el paso 4 (2026-09-30) lo resuelve comun/embebido.js: se esconde solo la página (lo de abajo) y las
@@ -38,6 +38,7 @@ if(new URLSearchParams(location.search).get('modo') === 'mantenimiento') documen
   <button type="button" class="dock-btn" id="btn-botonera" title="Botonera: ataques, habilidades y estados"><span class="dock-ico">⚡</span><span class="dock-txt">Botonera</span></button>
   <button type="button" class="dock-btn" id="btn-equipo" title="Equipo: lo que llevás puesto y la mochila, para cambiar de un lado a otro"><span class="dock-ico">🛡</span><span class="dock-txt">Equipo</span></button>
   <button type="button" class="dock-btn" id="btn-botin-loot" disabled title="Despojos: se habilita cuando el GM publica el botín de un combate"><span class="dock-ico">🎁</span><span class="dock-txt">Despojos <b id="botin-loot-n"></b></span></button>
+  <button type="button" class="dock-btn" id="btn-dar-dock" title="Dar: pasarle a otro personaje algo de tu mochila (ítems, DDE o despojos; en combate, solo ítems y al lado). El GM, además, puede dar algo del catálogo"><span class="dock-ico">🤝</span><span class="dock-txt">Dar</span></button>
   <button type="button" class="dock-btn" id="btn-personajes" title="Ver y abrir los personajes de la partida"><span class="dock-ico">👥</span><span class="dock-txt">Personajes</span></button>
   <button type="button" class="dock-btn" id="btn-vendedor" title="Abrir la tienda que publicó el GM y comprar"><span class="dock-ico">🏪</span><span class="dock-txt">Vendedor</span></button>
   <div class="dock-item">
@@ -73,6 +74,7 @@ if(new URLSearchParams(location.search).get('modo') === 'mantenimiento') documen
             <div id="loot-esp-list"></div>
           </div>
         </div>
+        <button type="button" class="iconbtn" id="btn-pasar-dde" title="Pasarle DDE o despojos (y también ítems) a otro personaje: elegís a quién, qué y cuánto; le llega un aviso para aceptarlo. En combate solo se pasan ítems.">🤝 Pasar a un aliado</button>
     </div>
   </div>
   <div class="dock-item">
@@ -154,11 +156,12 @@ if(new URLSearchParams(location.search).get('modo') === 'mantenimiento') documen
       <h1><input id="f-nombre" placeholder="Nombre del personaje"></h1>
       <div class="idgrid">
         <div class="idfield"><label>Raza</label><input id="f-raza"></div>
-        <div class="idfield"><label>Clase</label><input id="f-clase"></div>
-        <div class="idfield"><label>Subclase</label><input id="f-subclase"></div>
+        <div class="idfield" title="La clase principal: sus habilidades te cuestan 1 de Job; las de otra clase, 2"><label>Clase principal</label><select id="f-clase-sel"></select><input id="f-clase" placeholder="¿Cuál?" maxlength="40" hidden style="margin-top:4px"></div>
+        <div class="idfield" title="El nombre que le ponés a tu clase, libre (por ejemplo «Asalto ligero / Apicultor»). No cambia ningún costo"><label>Subclase</label><input id="f-subclase" placeholder="Cómo la llamás"></div>
         <div class="idfield"><label>Nivel</label><input id="f-nivel" type="number"></div>
         <div class="idfield" title="😇 El pacto espiritual: si la vida llega a 0, revive solo y queda Titilando (invulnerable) hasta su próximo turno. Se gasta al usarse; se renueva cuando la historia lo dé (lo marca el GM)."><label>😇 Pacto</label><select id="f-pacto"><option value="no">No</option><option value="si">Sí, activo</option></select></div>
       </div>
+      <div class="clases-fila" id="clases-fila"></div>
     </div>
   </div>
 
@@ -254,7 +257,7 @@ if(new URLSearchParams(location.search).get('modo') === 'mantenimiento') documen
           <button class="iconbtn iconbtn-add" data-add-inv="1">+ Ítem</button>
         </header>
         <div class="body">
-          <div class="cap"><span>Peso equipado</span><span><b id="cap-equipo-n">0</b> / <span id="cap-equipo-t">0</span></span></div>
+          <div class="cap" title="Lo que pesa tu equipo puesto, más 1 por cada ranura de más de la mochila (2026-11-23), contra tu Carga máxima"><span>Peso cargado</span><span><b id="cap-equipo-n">0</b> / <span id="cap-equipo-t">0</span></span></div>
           <div class="capbar" id="cap-equipo-bar"><span></span></div>
           <div class="overload" id="equipo-over"></div>
           <div id="list-equipo"></div>
@@ -340,6 +343,15 @@ if(new URLSearchParams(location.search).get('modo') === 'mantenimiento') documen
   <div class="modal" style="max-width:380px">
     <header><h3>Puntos de Job</h3><button class="iconbtn" id="job-x">Cerrar</button></header>
     <div class="body" id="job-lista" style="display:flex;flex-direction:column;gap:9px"></div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim-clase-desb">
+  <div class="modal" style="max-width:560px">
+    <header><h3>Desbloquear otra clase</h3><button class="iconbtn" id="clase-desb-x">Cerrar</button></header>
+    <div class="body" id="clase-desb-body"></div>
+    <footer style="justify-content:space-between;gap:8px;align-items:center"><span class="hint" id="clase-desb-job"></span>
+      <span style="display:flex;gap:8px"><button class="btn ghost" id="clase-desb-cancelar">Cancelar</button><button class="btn primary" id="clase-desb-ok" disabled>Desbloquear</button></span></footer>
   </div>
 </div>
 
@@ -446,7 +458,6 @@ if(new URLSearchParams(location.search).get('modo') === 'mantenimiento') documen
         <button class="iconbtn" id="tienda-reparar" style="display:none" title="Reparar tu equipo con el herrero (se paga por punto de durabilidad)">🔧 Reparación</button>
         <button class="iconbtn" id="tienda-salir" style="display:none">Ver catálogo completo</button>
         <span class="catalogo-dde-badge">DDE disponibles: <b id="catalogo-dde">0</b></span>
-        <button class="iconbtn iconbtn-add" id="btn-catalogo-nuevo">+ Ítem al catálogo</button>
         <button class="iconbtn" id="catalogo-x">Cerrar</button>
       </div>
     </header>
@@ -562,6 +573,14 @@ if(new URLSearchParams(location.search).get('modo') === 'mantenimiento') documen
   </div>
 </div>
 
+<div class="scrim" id="scrim-verinv">
+  <div class="modal" style="max-width:640px">
+    <header><h3 id="verinv-nombre">Invocación</h3><button class="iconbtn" id="verinv-x">Cerrar</button></header>
+    <div class="body" id="verinv-body"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;padding:10px 16px 14px"><button type="button" class="btn primary" id="verinv-editar">✎ Editar</button><button type="button" class="btn" id="verinv-cerrar">Cerrar</button></div>
+  </div>
+</div>
+
 <div class="scrim" id="scrim-verhabinv">
   <div class="modal" style="max-width:420px">
     <header><h3 id="verhabinv-nombre">Habilidad</h3><button class="iconbtn" id="verhabinv-x">Cerrar</button></header>
@@ -581,6 +600,8 @@ if(new URLSearchParams(location.search).get('modo') === 'mantenimiento') documen
       <div class="hi-paso" data-hi-paso="0">
         <div class="f"><label>Nombre</label><input type="text" id="hi-nombre" placeholder="ej. Mordida venenosa" data-hi-enter="1"></div>
         <div class="f" style="margin-top:8px"><label>Descripción</label><textarea id="hi-detalle" rows="4" placeholder="ej. Muerde y deja veneno en la herida."></textarea></div>
+        <div class="f" style="margin-top:8px"><label>📋 Detalle (opcional)</label><textarea id="hi-reglas" rows="7" placeholder="Un renglón por cosa: excepciones, casos raros, qué pasa en el turno de otro, ⚙ Automatizado / ✋ A mano…"></textarea>
+          <div class="hint" style="margin-top:5px">Un solo cuadro, debajo de la descripción: las reglas finas y lo técnico (⚙ / ✋). La descripción, corta: qué hace.</div></div>
       </div>
       <div class="hi-paso" data-hi-paso="1">
         <div class="f" style="margin-bottom:8px"><label>No2 que gasta</label>
@@ -694,7 +715,7 @@ if(new URLSearchParams(location.search).get('modo') === 'mantenimiento') documen
     <header><h3>Tenés sobrepeso</h3><button class="iconbtn" id="sobrepeso-x">Cancelar</button></header>
     <div class="body">
       <p id="sobrepeso-texto" style="margin:0 0 8px"></p>
-      <p class="hint" style="margin:0">Regla en prueba: por cada punto de sobrepeso restás 1 a la Evasión, salvo que pagues 1 No2 para evitar la penalidad en esta tirada.</p>
+      <p class="hint" style="margin:0">Por cada punto de sobrepeso restás 1 a la Evasión, salvo que pagues 1 No2 para evitar la penalidad en esta tirada. Cada ranura de más de la mochila pesa 1.</p>
     </div>
     <footer style="flex-wrap:wrap;gap:8px">
       <button class="btn" id="sobrepeso-penal"></button>
@@ -712,7 +733,7 @@ if(new URLSearchParams(location.search).get('modo') === 'mantenimiento') documen
 
 <div class="scrim" id="scrim-botin-loot">
   <div class="modal" style="max-width:920px;width:94vw">
-    <header><h3>⚔ Batalla terminada</h3><button class="iconbtn" id="botin-loot-x">Cerrar</button></header>
+    <header><h3>⚔ Batalla terminada</h3><span style="display:flex;gap:8px;align-items:center"><button class="iconbtn" id="botin-loot-min" title="Achicar la ventana a una pastilla: el botín sigue abierto y volvés con un clic" style="font-weight:700;border:1px solid var(--copper,#B87333);background:rgba(184,115,51,.22);padding:6px 14px">— Minimizar</button><button class="iconbtn" id="botin-loot-x">Cerrar</button></span></header>
     <div class="body" id="botin-loot-body"></div>
   </div>
 </div>
@@ -763,7 +784,7 @@ if(new URLSearchParams(location.search).get('modo') === 'mantenimiento') documen
   <div class="modal" style="max-width:380px;text-align:center;border-top-color:var(--danger)">
     <div class="body" style="padding:34px 20px;display:flex;flex-direction:column;align-items:center;gap:18px">
       <div style="font-family:'Fraunces',serif;font-weight:900;font-size:38px;color:var(--danger);letter-spacing:.02em">TE RE KBIÓ</div>
-      <button class="btn primary" id="muerte-cerrar">Cerrar</button>
+      <div id="muerte-barra" style="width:180px;height:3px;border-radius:2px;background:rgba(224,90,79,.25);overflow:hidden"><div style="height:100%;width:100%;background:var(--danger);transform-origin:left"></div></div>
     </div>
   </div>
 </div>
@@ -776,6 +797,8 @@ if(new URLSearchParams(location.search).get('modo') === 'mantenimiento') documen
     </svg>
     Revivir
   </button>
+  <!-- ☥ (2026-11-20) Con más de una forma de volver (Pacto, Ankh en el cinturón, Llama de Fénix): elegir con cuál, mientras siga caído -->
+  <button type="button" id="btn-volver" class="btn" style="display:none;position:absolute;bottom:80px;left:50%;transform:translateX(-50%);padding:11px 22px;font-size:14px;font-weight:700;background:#5A4A12;border:1px solid #FFD86B;color:#fff;cursor:pointer">☥ ¿Con qué volvés? Elegí</button>
   <div id="overlay-muerte-centro" class="muerte-centro"></div>
 </div>
 
@@ -785,89 +808,100 @@ if(new URLSearchParams(location.search).get('modo') === 'mantenimiento') documen
 <script src="https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore-compat.js"></script>
 <script src="../comun/sesion.js"></script>
 <script src="../comun/barra.js?v=20261002a"></script>
-<script src="../comun/menu-sitio.js?v=20261031home"></script>
-<script src="../comun/capas.js?v=20261005f9"></script>   <!-- la última ventana que se abre queda arriba -->
+<script src="../comun/menu-sitio.js?v=20261204anim"></script>
+<script src="../comun/capas.js?v=20261124cola77"></script>   <!-- la última ventana que se abre queda arriba -->
 <script src="../comun/respaldo.js"></script>
-<script src="../comun/dados3d.js?v=20261105crit"></script>
-<script src="../comun/registro.js?v=20261104reg"></script>
-<script src="../comun/mesa-historial.js?v=20261104reg"></script>
+<script src="../comun/dados3d.js?v=20261112sind2"></script>
+<script src="../comun/registro.js?v=20261201lado"></script>
+<script src="../comun/mesa-historial.js?v=20261122msj"></script>
 <script src="../comun/historial.js?v=20261104reg"></script>
 <script src="../comun/grilla-dados.js"></script>
-<script src="../comun/efectos-golpe.js?v=20261031luz"></script>
+<script src="../comun/efectos-golpe.js?v=20261112sind2"></script>
 <script src="../comun/tiradas.js?v=20261002drn"></script>
-<script src="../comun/mesa.js?v=20261105crit"></script>
-<script src="../comun/ppt.js?v=20261030pp1"></script>
-<script src="../comun/flotantes.js?v=20261028o"></script>
+<script src="../comun/mesa-nuevas.js?v=20261126c128"></script>
+<script src="../comun/mesa.js?v=20261129chats"></script>
+<script src="../comun/mensajes.js?v=20261203gm"></script>
+<script src="../comun/ppt.js?v=20261201amano"></script>
+<script src="../comun/flotantes.js?v=flashfam1"></script>
 <script src="../comun/tiradas-propias.js?v=20261009a"></script>
-<script src="../comun/lupa.js?v=20261030lp2"></script>
-<script src="../comun/estado-preguntas.js?v=20261104b"></script>
-<script src="../comun/buscar-estados.js?v=20261101sueno"></script>
+<script src="../comun/lupa.js?v=20261122prisa5"></script>
+<script src="../comun/estado-preguntas.js?v=20261201i"></script>
+<script src="../comun/buscar-estados.js?v=20261201core"></script>
 <script src="../comun/confirmar-turno.js?v=20261011a"></script>
 <script src="../comun/asistente-estado.js?v=20261018f"></script>
-<script src="../comun/modificadores-tirada.js?v=20261025k"></script>
-<script src="../comun/tokens-auto.js?v=20261103t14"></script>
-<script src="../comun/combatiente.js?v=20261105pat"></script>
-<script src="../comun/ficha-calculo.js?v=20261105contra"></script>
-<script src="../comun/ficha-combate.js?v=20261015d"></script>
-<script src="../comun/estados-presets.js?v=20261105sombra"></script>
-<script src="../comun/estados-aplicar.js?v=20261104ae"></script>
-<script src="../comun/recibidos.js?v=20261103pm"></script>
-<script src="../comun/intercambio.js?v=20261103t4"></script>
-<script src="../comun/trampas-base.js?v=20261028x"></script>
-<script src="../comun/asistente-trampa.js?v=20261019o"></script>
+<script src="../comun/modificadores-tirada.js?v=20261111sob"></script>
+<script src="../comun/tokens-auto.js?v=20261204nube"></script>
+<script src="../comun/combatiente.js?v=excj2"></script>
+<script src="../comun/ficha-calculo.js?v=tejon1215"></script>
+<script src="../comun/ficha-combate.js?v=20261213sh1"></script>
+<script src="../comun/estados-presets.js?v=estela1215"></script>
+<script src="../comun/estados-aplicar.js?v=20261213sp3"></script>
+<script src="../comun/estado-corto.js?v=20261201h"></script>
+<script src="../comun/recibidos.js?v=20261209seq"></script>
+<script src="../comun/dar-jugador.js?v=20261202encant3"></script>
+<script src="../comun/intercambio.js?v=20261124c79"></script>
+<script src="../comun/trampas-base.js?v=20261203aceite"></script>
+<script src="../comun/asistente-trampa.js?v=20261110disparo"></script>
 <script src="../comun/elegir-trampa.js?v=20261028x"></script>
-<script src="../comun/asistente-duelo-hab.js?v=20261104ig"></script>
-<script src="../comun/guia-diseno.js?v=20261008q"></script>
+<script src="../comun/asistente-duelo-hab.js?v=20261127unico2"></script>
+<script src="../comun/guia-diseno.js?v=20261127suerte"></script>
 <script src="../comun/critico.js?v=20261105pot"></script>
-<script src="../comun/duelo.js?v=20261105contra"></script>
-<script src="../comun/asistente-item.js?v=20261105sin12"></script>
-<script src="../comun/catalogo.js?v=20261105pot"></script>
-<script src="../comun/items-subidos.js?v=20261031cart"></script>
-<script src="../comun/ficha-habilidades.js?v=20261105orden"></script>
-<script src="../comun/ficha-guardado.js?v=20261031luz2"></script>
-<script src="../comun/ficha-sesion.js?v=20261020zu"></script>
-<script src="../comun/ficha-botonera.js?v=20261105sin12"></script>
-<script src="../comun/ficha-resumen.js?v=20261105orden"></script>
-<script src="../comun/inv-calculo.js?v=20261103t2b"></script>
-<script src="../comun/ficha-mantenimiento.js?v=20261103ve"></script>
-<script src="../comun/ficha-equipo.js?v=20261105sin12"></script>
-<script src="../comun/ficha-botin.js?v=20261026zy"></script>
-<script src="../comun/glosario.js?v=20261105pot"></script>
-<script src="../comun/item-corto.js?v=20261019z"></script>
-<script src="../comun/generador-tiendas.js?v=20261105sin12"></script>   <!-- la reposición de las piezas únicas (2026-10-07) -->
-<script src="../comun/filtro-catalogo.js?v=20261105sin12"></script>   <!-- el filtro del catálogo, uno para todos lados (2026-10-08) -->
-<script src="../comun/ficha-tienda.js?v=20261104inicio"></script>
+<script src="../comun/duelo.js?v=arpia1215"></script>
+<script src="../comun/asistente-item.js?v=apurar1211"></script>
+<script src="../comun/catalogo.js?v=muro1214"></script>
+<script src="../comun/director.js?v=20261203director"></script>   <!-- 👑 el director del proyecto, sin su email en el código (2026-12-03) -->
+<script src="../comun/items-subidos.js?v=20261203director"></script>
+<script src="../comun/ficha-habilidades.js?v=20261212mg1"></script>
+<script src="../comun/ficha-guardado.js?v=excj1215"></script>
+<script src="../comun/ficha-sesion.js?v=20261201q"></script>
+<script src="../comun/ficha-botonera.js?v=excj2"></script>
+<script src="../comun/quieto.js?v=20261123cola57"></script>   <!-- 🎯 las Apuntadas que publica el resumen (P271) -->
+<script src="../comun/ficha-resumen.js?v=estelas1215"></script>
+<script src="../comun/inv-calculo.js?v=20261214su4"></script>
+<script src="../comun/ficha-mantenimiento.js?v=20261212tq2"></script>
+<script src="../comun/ficha-equipo.js?v=20261202encant3"></script>
+<script src="../comun/ficha-botin.js?v=20261120min1"></script>
+<script src="../comun/glosario.js?v=20261214su3"></script>
+<script src="../comun/tip-ejecutar.js?v=20261127unico2"></script>
+<script src="../comun/item-corto.js?v=20261208bal"></script>
+<script src="../comun/generador-tiendas.js?v=20261204robo"></script>   <!-- la reposición de las piezas únicas (2026-10-07) -->
+<script src="../comun/filtro-catalogo.js?v=muro1214"></script>   <!-- el filtro del catálogo, uno para todos lados (2026-10-08) -->
+<script src="../comun/ficha-tienda.js?v=20261208anillos"></script>
 <script src="../comun/ficha-stats.js?v=20261020b"></script>
-<script src="../comun/inv-botonera.js?v=20261105sin12"></script>
-<script src="../comun/inv-acciones.js?v=20261105c2"></script>
-<script src="../comun/inv-duelo.js?v=20261105c2"></script>
-<script src="../comun/inv-habilidades.js?v=20261103r1"></script>
-<script src="../comun/inv-lupa.js?v=20261023p1"></script>
-<script src="../comun/ficha-acciones.js?v=20261105ung"></script>
-<script src="../comun/ficha-duelo.js?v=20261105contra"></script>
-<script src="../comun/ficha-lupa.js?v=20261105sin12"></script>
-<script src="../comun/paso-a-paso.js?v=20261010a"></script>
-<script src="../comun/asistente-personaje.js?v=20261028x2"></script>
-<script src="../comun/ficha-editor.js?v=20261015k"></script>
-<script src="../comun/editar-item.js?v=20261008zs"></script>
-<script src="../comun/skills-clase.js?v=20261105sombra"></script>
-<script src="../comun/pasivas.js?v=20261105contra"></script>
-<script src="../comun/plantillas.js?v=20261105orden"></script>
-<script src="../comun/biblioteca.js?v=20261103ref"></script>
+<script src="../comun/inv-botonera.js?v=20261206sum3"></script>
+<script src="../comun/inv-acciones.js?v=20261129ataqhab"></script>
+<script src="../comun/inv-duelo.js?v=20261209buenos"></script>
+<script src="../comun/inv-habilidades.js?v=20261208s"></script>
+<script src="../comun/inv-lupa.js?v=20261208fue"></script>
+<script src="../comun/nombre-repetido.js?v=20261130nombres"></script>
+<script src="../comun/transformacion.js?v=puas1215"></script>
+<script src="../comun/ficha-acciones.js?v=golpe1215"></script>
+<script src="../comun/ficha-duelo.js?v=20261213sh4"></script>
+<script src="../comun/ficha-lupa.js?v=20261212nv2"></script>
+<script src="../comun/paso-a-paso.js?v=20261201zd"></script>
+<script src="../comun/asistente-personaje.js?v=20261202summoner"></script>
+<script src="../comun/ficha-editor.js?v=20261205dado"></script>
+<script src="../comun/editar-item.js?v=20261124cola78"></script>
+<script src="../comun/skills-clase.js?v=estelas1215b"></script>
+<script src="../comun/clases-personaje.js?v=excj1215"></script>
+<script src="../comun/pasivas.js?v=estela1215"></script>
+<script src="../comun/plantillas.js?v=excj1215"></script>
+<script src="../comun/biblioteca.js?v=20261210gusano"></script>
 <script src="../comun/recorte-imagen.js?v=20261030im1"></script>
-<script src="js/01-modelo-y-reglas.js?v=20261004r1"></script>
-<script src="js/02-recompensas-estados-y-atributos.js?v=20261028p"></script>
+<script src="js/01-modelo-y-reglas.js?v=20261111dur6"></script>
+<script src="js/02-recompensas-estados-y-atributos.js?v=20261205kbio"></script>
 <script src="js/03-tiradas.js?v=20261103t2b"></script>
-<script src="js/04-invocaciones.js?v=20261105sin12"></script>
-<script src="js/05-estados-y-botonera.js?v=20261031luz2"></script>
-<script src="js/06-cajas-y-carga.js?v=20261104desinv"></script>
-<script src="js/07-editor-y-catalogo.js?v=20261103t3"></script>
-<script src="js/08-equipo-botin-y-mesa-comun.js?v=20261101pasar"></script>
-<script src="js/09-inventario-y-tienda.js?v=20261103nit"></script>
-<script src="js/10-habilidades-pasivas-e-items.js?v=20261104e"></script>
-<script src="js/11-combate.js?v=20261104rv2"></script>
-<script src="js/12-en-vivo.js?v=20261101lect"></script>
+<script src="js/04-invocaciones.js?v=20261212nv2"></script>
+<script src="js/05-estados-y-botonera.js?v=20261202equipo"></script>
+<script src="js/06-cajas-y-carga.js?v=20261212nv2"></script>
+<script src="js/07-editor-y-catalogo.js?v=muro1214"></script>
+<script src="js/08-equipo-botin-y-mesa-comun.js?v=20261122dar"></script>
+<script src="js/09-inventario-y-tienda.js?v=20261208regateo"></script>
+<script src="js/10-habilidades-pasivas-e-items.js?v=golpe1215"></script>
+<script src="js/11-combate.js?v=20261213sh1"></script>
+<script src="js/12-en-vivo.js?v=20261201q"></script>
 <script src="js/13-bitacora.js?v=20261025n"></script>
-<script src="js/14-modo-botonera.js?v=20261028k"></script>
+<script src="js/14-modo-botonera.js?v=20261120carcaj3"></script>
+<script src="js/15-clases.js?v=20261202piedra"></script>
 </body>
 </html>

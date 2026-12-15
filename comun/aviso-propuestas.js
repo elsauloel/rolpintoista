@@ -2,7 +2,7 @@
    AVISO DE PROPUESTAS AL DUEÑO (2026-11-03, pedido del dueño: «cuando algún jugador publique algo nuevo, a mí, con mi cuenta de
    propietario, acá [la página de Partidas] me tiene que aparecer una notificación "fulano propuso un cambio" o "una incorporación",
    para que yo entre a chequearlo»).
-   - Solo para la cuenta del dueño del proyecto (la misma que reconoce comun/biblioteca.js y las reglas: BIBLIOTECA_DUENO_EMAIL).
+   - Solo para la cuenta del dueño del proyecto (el director: comun/director.js, el mismo que reconocen la biblioteca y las reglas).
    - Lee lo que está 🔶 sin auditar en cada `biblioteca_<tipo>` (una consulta por colección: `auditado == false`, con tope), y arma una
      línea por entrada: «Fulano propuso un cambio a «X» (Creep)» (una corrección: `reemplaza`, o una edición: `editorUid`) o «Fulano
      propuso una incorporación: «X» (Creep)». Lo que subió el propio dueño no cuenta.
@@ -36,8 +36,7 @@ const AvisoPropuestas = (() => {
     return {lineas: l.slice(0, max), mas: Math.max(0, l.length - max), ultima: l.length ? l[0].fecha : 0};
   }
 
-  const esDueno = () => typeof fbUsuario !== 'undefined' && !!fbUsuario && typeof BIBLIOTECA_DUENO_EMAIL_AVISO !== 'undefined'
-    && fbUsuario.email === BIBLIOTECA_DUENO_EMAIL_AVISO && !!fbUsuario.emailVerified;
+  const esDueno = () => typeof Director !== 'undefined' && Director.soy();   // 👑 comun/director.js
 
   async function cargar(){
     const todas = [];
@@ -69,6 +68,7 @@ const AvisoPropuestas = (() => {
   // Lo pone arriba de `contenedor` (solo para el dueño). `o.entradas` fuerza datos (para probar sin leer Firebase).
   async function montar(contenedor, o = {}){
     if(!contenedor) return;
+    if(!o.entradas && typeof Director !== 'undefined') await Director.revisar();
     if(!o.entradas && !esDueno()) { contenedor.innerHTML = ''; return; }
     const entradas = o.entradas || await cargar();
     const r = armar(entradas, {duenoUid: o.duenoUid || (typeof fbUsuario !== 'undefined' && fbUsuario ? fbUsuario.uid : ''), vistoHasta: o.ignorarVisto ? 0 : vistoHasta(), max: 10});
@@ -79,5 +79,3 @@ const AvisoPropuestas = (() => {
 
   return {TIPOS, armar, cargar, html, montar, esDueno};
 })();
-// El dueño del proyecto (el mismo de comun/biblioteca.js y de las reglas de Firestore); acá aparte porque index.html no carga biblioteca.js.
-const BIBLIOTECA_DUENO_EMAIL_AVISO = 'rolpintoista@gmail.com';

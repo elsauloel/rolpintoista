@@ -28,9 +28,13 @@ function tiroCeldas(a, b, sgn){
   }
   return res;
 }
-// ¿Este token se ve desde esta pantalla? (lo que no se ve no tapa: no delata nada)
+// ¿Este token se ve desde esta pantalla? (lo que no se ve no tapa: no delata nada). 👁 Sin el ojo del GM (P322, 2026-11-28): un escondido no tapa
+// el tiro de un creep aunque el GM lo esté viendo.
 function tiroTokenVisible(t){
   if(t.oculto && !soyGM) return false;
+  return typeof sinOjo === 'function' ? sinOjo(() => tiroTokenSeVe(t)) : tiroTokenSeVe(t);
+}
+function tiroTokenSeVe(t){
   if(typeof tapadoPorNiebla === 'function' && tapadoPorNiebla(t)) return false;
   if(typeof ocultoPorSigiloParaMi === 'function' && ocultoPorSigiloParaMi(t)) return false;
   return true;
@@ -103,7 +107,17 @@ async function tiroRevisar(mio, t, ataque, yo){
   const d = distanciaHex({col: mio.col, fila: mio.fila}, {col: t.col, fila: t.fila});
   const lt = lineaDeTiro(mio, t, new Set([mio.id, t.id]));
   let alto = false;
-  if(lt.estado !== 'libre'){
+  // 🌀 Tiro con comba (P469, dueño 2026-12-13: «te deja elegir un objetivo con obstáculos en el medio y te advierte; lo define la mesa»).
+  if(lt.estado !== 'libre' && num(ataque.comba) > 0){
+    const tapa = tiroTapanTxt(lt.tapan), n = Math.round(num(ataque.comba)), quien = (yo && yo.nombre) || nombreDe(mio);
+    const desvio = `desvío de hasta ${n} casillas${ataque.combaSinDistancia ? ', sin sumar distancia' : '; cada casilla de desvío, +1 a la distancia'}`;
+    const r = await tiroPreguntar({icono: '🌀', titulo: 'Tiro con comba: lo define la mesa',
+      texto: `Entre vos y ${nombreDe(t)} ${lt.estado === 'roza' ? 'roza' : 'está'} ${tapa}. El disparo dobla en el aire (${desvio}): si alcanza para esquivarlo, lo define la mesa.`,
+      opciones: [{valor: 'comba', texto: '🌀 Disparar con comba'}, {valor: 'otro', texto: 'Elegir otro', sec: true}]});
+    if(r !== 'comba') return {seguir: false, tiro: null};
+    mesaLinea(`🌀 ${quien} le tiró con comba a ${nombreDe(t)}, esquivando ${tapa} (${desvio}): lo define la mesa`, 'alerta-roja');
+  }
+  else if(lt.estado !== 'libre'){
     const puedeAlto = !!ataque.tiroAlto && lt.soloTokens && d >= Combatiente.TIRO_ALTO_MIN;
     const tapa = tiroTapanTxt(lt.tapan);
     const r = await tiroPreguntar({
@@ -145,4 +159,4 @@ function tiroResaltarIdeal(mio, ataque, esValido){
   objetivosIdeal = set;
   return set.size;
 }
-function tiroTerminar(){ tiroPreview = null; objetivosIdeal = null; pedirDibujo(); }
+function tiroTerminar(){ tiroPreview = null; objetivosIdeal = null; if(typeof objetivosBonos !== 'undefined') objetivosBonos = null; pedirDibujo(); }

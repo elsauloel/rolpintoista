@@ -9,8 +9,13 @@
                ✋ a mano (texto y tirada para lo que no se automatiza) · bonos
      defensa   defensa y resistencias a crítico · bonos  (🔮 un orbe: lo que hace al usar una varita, en vez de la Defensa)
      el resto  bonos
-   y al final estado al equipar, precio/lugar y resumen. Los consumibles no
-   pasan por acá: cfg.onConsumible los manda al formulario de cada herramienta.
+   y al final estado al equipar, precio/lugar y resumen.
+   ✋ Consumible propio, a mano (2026-11-22, dueño): la categoría Consumible tiene un camino corto — nombre y qué hace en palabras ·
+   cuántas unidades · peso/ranuras/precio · resumen — SIN efectos automáticos: el ítem lleva `consumible: true`, `consumoAMano: true` y
+   la nota «✋ A mano: el efecto lo resuelve la mesa.» al final del Detalle (Combatiente.consumoAManoDetalle). Se consume como cualquier
+   consumible; la Mesa muestra qué hace. 🎲 Opcional (2026-11-24, P284): «Tirada al consumirlo» (`tiradaExtra`, una fórmula de dados validada con
+   Combatiente.consumoTiradaValida) que se tira sola al consumirlo y sale en la Mesa junto al «✋ a mano». cfg.onConsumible(d), si está, ofrece en el resumen el formulario completo de esa herramienta
+   (el de los consumibles con efectos automáticos: curar, estado al consumir…).
    Necesita comun/efectos-golpe.js (efectos al golpear).
 
    Lo usan ficha.html (inventario y catálogo), gm-tools.html (arma de un
@@ -36,10 +41,11 @@
      conPresetEstado, conLugar (equipado / mochila), conMano (mano preferida)
      imagenADatos file => Promise<dataURL> — opcional (si no, se lee tal cual)
      precioTxt   d => texto extra sobre el precio — opcional
-     botones     [{texto, accion(d, boton)}] extra en el pie — opcional
+     botones     [{texto, accion(d, boton), alCatalogo?}] extra en el pie — opcional (`alCatalogo`: no se muestra con un consumible a mano, P317)
+     sinAMano    true = no se arman consumibles a mano: elegir Consumible abre cfg.onConsumible (el editor del catálogo de fábrica, P317)
      textoGuardar, onGuardar(d, destino) → false para no cerrar
      onFormulario(d) — si está, el resumen ofrece el formulario completo
-     onConsumible(d) — al elegir la categoría Consumibles
+     onConsumible(d) — el formulario completo de consumibles (con efectos automáticos), ofrecido en el resumen de un consumible
      sinEspecial   true = no ofrece «✨ arma especial» (el arma de un creep o de una invocación)
      elegirEstado  () => Promise — el «+ Estado» de la página para la Ejecución ✨ de un arma especial (opcional; ver asistente-duelo-hab.js)
    ========================================================= */
@@ -60,7 +66,7 @@ const AsistenteItem = (() => {
     {id: 'armadura_blanda', label: 'Armadura blanda', grupo: 'defensa'},
     {id: 'armadura_rigida', label: 'Armadura rígida', grupo: 'defensa'},
     {id: 'cabeza', label: 'Cabeza', grupo: 'defensa'},
-    {id: 'manos', label: 'Manos', grupo: 'defensa'},
+    {id: 'manos', label: 'Manos (guantes / defensa)', grupo: 'defensa'},
     {id: 'piernas', label: 'Piernas', grupo: 'defensa'},
     {id: 'pies', label: 'Pies', grupo: 'defensa'},
     {id: 'cinturon', label: 'Cinturón', grupo: 'accesorio'},
@@ -107,6 +113,10 @@ const AsistenteItem = (() => {
     if(val) d.mods.push({stat, val});
   }
   const EG = () => (typeof EfectosGolpe !== 'undefined' ? EfectosGolpe : null);
+  // ✋ La nota de un consumible propio (comun/combatiente.js; la copia de acá es solo por si una página no carga el motor).
+  const CONSUMO_A_MANO = typeof Combatiente !== 'undefined' && Combatiente.CONSUMO_A_MANO ? Combatiente.CONSUMO_A_MANO : '✋ A mano: el efecto lo resuelve la mesa.';
+  const sinNotaAMano = t => String(t || '').split(CONSUMO_A_MANO).join('').trim();
+  const conNotaAMano = t => typeof Combatiente !== 'undefined' && Combatiente.consumoAManoDetalle ? Combatiente.consumoAManoDetalle(t) : (sinNotaAMano(t) ? `${sinNotaAMano(t)} ${CONSUMO_A_MANO}` : CONSUMO_A_MANO);
 
   /* ✨ Armas especiales y 🔮 orbes (2026-10-05, rework mágico): una varita o un báculo es un hechizo equipable (`especial` = {sp, no2, sube,
      dano, sumaEspecial, duelo (la Ejecución ✨), trampaColocar?, estadoPropio?, aMano?}); un orbe va en la otra mano y actúa al usar una
@@ -149,8 +159,7 @@ const AsistenteItem = (() => {
     const sp = Math.max(0, Math.round(n(es.sp))), no2 = Math.max(0, Math.round(n(es.no2 ?? 1))), sube = Math.max(0, Math.round(n(es.sube ?? 1)));
     return `${no2} No2${sp ? ` + ${sp} SP (sin SP: ${no2 + sp} No2)` : ''}${sube ? `; el No2 sube ${sube} por cada uso más en el turno` : ''}`;
   };
-  const esperaCreep = es => (typeof CreepAcciones !== 'undefined' && CreepAcciones.ESPERA_POR_SP) ? CreepAcciones.ESPERA_POR_SP(n(es.sp)) : (n(es.sp) <= 0 ? 0 : n(es.sp) <= 2 ? 1 : 2);
-  const espCostoHtml = es => `Cuesta <b>${e(costoEspTxt(es))}</b>. Un creep no tiene SP: la paga con <b>${esperaCreep(es)} turno(s) de espera</b> (provisorio).`;
+  const espCostoHtml = es => `Cuesta <b>${e(costoEspTxt(es))}</b>. Un creep la paga igual, con su SP (sin espera).`;   // (2026-12-11)
 
   let st = null;  // {cfg, d, destino, estadoAbierto, api (la ventana común), inicial}
   let cssPuesto = false;
@@ -160,6 +169,10 @@ const AsistenteItem = (() => {
     const {cfg, d} = st;
     const g = grupoDe(d.tipoItem);
     const L = [{id: 'que', corto: 'Qué es'}];
+    if(g === 'consumible'){   // ✋ el camino corto: sin bonos ni efectos automáticos
+      L.push({id: 'unidades', corto: 'Unidades'}, {id: 'lugar', corto: cfg.conPrecio ? 'Precio' : 'Peso'}, {id: 'listo', corto: 'Listo'});
+      return L;
+    }
     const esp = esEspecial(d), orbe = esOrbe(d);
     if(g === 'arma' && !esp) L.push({id: 'tipo', corto: 'Tipo'}, {id: 'empunadura', corto: 'Empuñadura'}, {id: 'dano', corto: 'Peso y daño'});
     if(esp) L.push({id: 'empunadura', corto: 'Empuñadura'}, {id: 'hechizo', corto: 'Hechizo'}, {id: 'ejecucion', corto: 'Qué hace ✨'}, {id: 'amano', corto: '✋ A mano'});
@@ -224,6 +237,7 @@ const AsistenteItem = (() => {
       equipoEstadoNombre: '', equipoEstadoHpTurno: 0, equipoEstadoDetalle: '', equipoEstadoPreset: '',
     }, structuredClone(cfg.draft || {}));
     if(!DADOS.includes(n(d.tipoDado))) d.tipoDado = 8;
+    if(d.tipoItem === 'consumibles'){ d.detalle = sinNotaAMano(d.detalle); d.unidades = Math.max(1, Math.round(n(d.unidades)) || 1); }   // la nota ✋ se vuelve a poner al guardar
     d.mods = Array.isArray(d.mods) ? d.mods : [];
     d.efectosGolpe = Array.isArray(d.efectosGolpe) ? d.efectosGolpe : [];
     if(st && st.api) st.api.cerrar();
@@ -234,7 +248,9 @@ const AsistenteItem = (() => {
     yo.api = PasoAPaso.abrir({
       titulo: cfg.titulo || (cfg.nuevo ? 'Ítem nuevo' : `Editar ${d.nombre || 'ítem'}`),
       crear: !!cfg.nuevo, z: 95, inicio: cfg.paso || 0,
-      textoCrear: cfg.textoGuardar || '✔ Crear', textoGuardar: cfg.textoGuardar || 'Guardar',
+      // ✋ (cola 2026-11-27) Con un consumible a mano, el texto de `textoConsumible` (GM Tools: «Crear y dar a un jugador»).
+      textoCrear: () => (cfg.textoConsumible && aManoEnCurso() ? cfg.textoConsumible : cfg.textoGuardar) || '✔ Crear',
+      textoGuardar: () => (cfg.textoConsumible && aManoEnCurso() ? cfg.textoConsumible : cfg.textoGuardar) || 'Guardar',
       // Cada paso: su contenido y su ayuda se arman juntos, una vez por dibujo.
       pasos: () => pasos().map(x => {
         let c = null;
@@ -250,7 +266,7 @@ const AsistenteItem = (() => {
           ir(yo.api.paso() + 1);
         }
       },
-      extras: (cfg.botones || []).map((x, i) => ({id: 'extra' + i, texto: x.texto, alClic: () => { if(st === yo) x.accion(limpio(), enVentana(`[data-pap-extra="extra${i}"]`)); }})),
+      extras: (cfg.botones || []).map((x, i) => ({id: 'extra' + i, texto: x.texto, visible: x.alCatalogo ? () => !aManoEnCurso() : undefined, alClic: () => { if(st === yo) x.accion(limpio(), enVentana(`[data-pap-extra="extra${i}"]`)); }})),
       confirmarCancelar: () => JSON.stringify(yo.d) === yo.inicial ? '' : (cfg.nuevo ? '¿Cancelar? El ítem que estás armando se descarta.' : '¿Descartar los cambios de este ítem?'),
       alGuardar: () => guardar(), alCrear: () => guardar(),
       alCancelar: () => { if(st === yo) st = null; },
@@ -268,11 +284,14 @@ const AsistenteItem = (() => {
   function faltaAlgo(){
     if(!st.d.tipoItem) return 'Primero elegí qué tipo de ítem es';
     if(!st.d.nombre.trim()) return 'Primero ponele un nombre';
+    if(st.d.tipoItem === 'consumibles' && !sinNotaAMano(st.d.detalle)) return 'Contá en la descripción qué hace: es lo que la mesa va a resolver a mano';
     return '';
   }
 
   function ir(i){ if(st && st.api) st.api.irA(i); }   // lo que falta lo avisa la ventana (puedeIr)
   function dibujar(){ if(st && st.api) st.api.redibujar(); }
+  // 🚫 ¿Lo que se está armando es un consumible propio a mano? Esos no van al catálogo (P317): un botón con `alCatalogo` no se muestra.
+  const aManoEnCurso = () => !!(st && st.d && (grupoDe(st.d.tipoItem) === 'consumible' || st.d.consumoAMano));
 
   function avisar(msg){
     if(typeof toast === 'function') toast(msg); else alert(msg);
@@ -333,10 +352,10 @@ const AsistenteItem = (() => {
           : 'Es como lo ven los jugadores en el catálogo, en las tiendas y en su Equipo.');
       h += campo('Descripción (qué hace, en palabras)', `<textarea data-aa-c="detalle" rows="4" placeholder="ej. Hoja dentada. Tiene 50% de envenenar al golpear. Resistencia a críticos Tipo 6: +1.">${e(d.detalle)}</textarea>`,
         'Contá todos sus efectos: bonos, resistencias a crítico, estados que aplica, efectos al golpear, lo que haga falta recordar. Es lo que se lee al mirar el ítem; los números de los pasos siguientes son los que la herramienta usa.');
-      if(cfg.destinos){
+      if(cfg.destinos && !(cfg.destinos.sinConsumible && aManoEnCurso())){   // (un consumible a mano no se equipa a un creep: cola 2026-11-27)
         h += campo(cfg.destinos.label, `<select data-aa-destino="1">${cfg.destinos.opciones.map(o => `<option value="${e(o.v)}" ${String(st.destino) === String(o.v) ? 'selected' : ''}>${e(o.l)}</option>`).join('')}</select>`, cfg.destinos.nota || '');
       }
-      if(cfg.tiers){
+      if(cfg.tiers && !(cfg.tiersSinConsumible && aManoEnCurso())){   // (el Tier solo importa en el catálogo, y un consumible a mano no va: P317)
         h += campo('Tier (rareza)', `<select data-aa-c="tier">${cfg.tiers.map(t => `<option value="${e(t)}" ${d.tier === t ? 'selected' : ''}>${e(t)}</option>`).join('')}</select>`,
           q.ctx === 'creep'
             ? 'Solo importa si lo publicás en el catálogo. "A definir" lo deja marcado para revisarlo.'
@@ -353,6 +372,18 @@ const AsistenteItem = (() => {
           ${d.imagen ? '<button type="button" class="aa-op" data-aa-quitarimg="1">Quitar</button>' : ''}
         </div>`);
       }
+    }
+
+    if(paso.id === 'unidades'){
+      titulo('¿Cuántas unidades?', 'Cada vez que se consume se gasta una; cuando no queda ninguna, desaparece.');
+      h += campo('Unidades', num('unidades', d.unidades, 'step="1" min="1" style="max-width:120px"'),
+        cfg.unidadesNota || (q.ctx === 'ficha' ? 'Las que vas a tener en la mochila.' : 'Las que vienen juntas.'));
+      h += efecto(`<b>Se usa como cualquier consumible</b>: va a la mochila, se puede pasar al cinturón («→ Cinturón») y se consume con su botón, en la ficha o en la Botonera del mapa. Cuesta los No2 de siempre (1 del cinturón, 2 de la mochila). Cada uso gasta una unidad; en 0 desaparece.`);
+      h += efecto(`<b>${e(CONSUMO_A_MANO)}</b> No cura, no pone estados ni toca nada solo: al consumirlo, la Mesa muestra su nombre y lo que hace (la descripción del primer paso) para que la mesa lo resuelva.`);
+      // 🎲 Una tirada opcional al consumirlo (2026-11-24, dueño, P284 (2)): va en `tiradaExtra`; se tira sola al consumirlo, con los dados de siempre.
+      h += campo('🎲 Tirada al consumirlo (opcional)', input('tiradaExtra', d.tiradaExtra || '', 'placeholder="ej. 1d6, 2d4+1" style="max-width:160px"'),
+        'Si la ponés, <b>se tira sola</b> cada vez que alguien lo consume (con los dados de siempre, a nombre de quien lo usa) y sale en la Mesa junto al «✋ a mano», para que la mesa lo resuelva con el número a la vista. Vacía: no se tira nada.');
+      h += `<div class="aa-nota" id="aa-cons-tirada-ok" style="color:#d95a6e">${tiradaConsumoOk(d.tiradaExtra) ? '' : TIRADA_CONSUMO_MAL}</div>`;
     }
 
     if(paso.id === 'tipo'){
@@ -391,7 +422,7 @@ const AsistenteItem = (() => {
       if(d.armaDeRango) h += campo('¿Es un arco?', `<div class="aa-opciones">${op('arco', '1', !!d.arco, '🏹 Arco')}${op('arco', '0', !d.arco, 'Otra (ballesta, pistola, lanzallamas…)')}</div>`);
       // La Recarga (2026-10-10, dueño): la ballesta es lenta — cobra N, 2N, 3N… No2 por disparo en el turno.
       if(d.armaDeRango && !d.arco) h += campo('¿Es una honda?', `<div class="aa-opciones">${op('honda', '1', !!d.honda, '🪨 Honda')}${op('honda', '0', !d.honda, 'No')}</div>`,
-        'La honda (2026-10-14): arma de rango contundente, suma la mitad del Dmg, alcance la mitad del Rango, le tira también al de al lado y no hace ataques de oportunidad.');
+        'La honda (2026-10-14): arma de rango contundente, suma el Dmg entero, alcance el promedio de Rango y Fuerza, necesita 2 casilleros libres para pegar y no hace ataques de oportunidad.');
       if(d.armaDeRango && !d.arco && !d.honda) h += campo('Recarga (ballestas)', `<div class="aa-opciones">${op('recarga', '0', !n(d.recarga), 'Sin Recarga')}${op('recarga', '1', n(d.recarga) === 1, '1 · rápida')}${op('recarga', '2', n(d.recarga) === 2, '2 · común')}${op('recarga', '3', n(d.recarga) === 3, '3 · de asedio')}</div>`,
         'Con Recarga N, el primer disparo del turno cuesta N No2, el segundo 2N, el tercero 3N… (en vez de Tipo ÷ 2 y después el Tipo). Pocos tiros y fuertes: así pasa la armadura. La común es la 2.');
       h += efecto(!d.armaDeRango
@@ -399,7 +430,7 @@ const AsistenteItem = (() => {
         : d.arco
         ? `Es un <b>arco</b> (2026-10-09): el daño suma <b>la mitad del Dmg</b> ${e(q.de)}, redondeada para arriba${p ? ` (hoy +${f(Math.ceil(n(p.dmg) / 2))})` : ''}. Dispara con al menos 1 casillero libre entre el arquero y el objetivo (no al de al lado), y con el arco no se pega cuerpo a cuerpo. Su Tipo es su dado: un arco de d4 es Tipo 4, uno de d6, Tipo 6 (para acercarse a un d6 sin cambiar el Tipo, daño fijo: 1d4+1).`
         : d.honda
-        ? `Es una <b>honda</b>: el daño suma <b>la mitad del Dmg</b> ${e(q.de)}, redondeada para arriba${p ? ` (hoy +${f(Math.ceil(n(p.dmg) / 2))})` : ''}; su alcance es la mitad del Rango (para abajo); le tira también al de al lado y no hace ataques de oportunidad.`
+        ? `Es una <b>honda</b>: el daño suma <b>el Dmg entero</b> ${e(q.de)}${p ? ` (hoy +${f(n(p.dmg))})` : ''}; su alcance es el promedio de tu Rango y tu Fuerza (para arriba); no pega de cerca (necesita <b>2 casilleros libres</b> en el medio: pega desde el tercer anillo) y no hace ataques de oportunidad.`
         : `Es <b>de rango</b> (ballesta, pistola, lanzallamas…): tiene su propia mecánica — el daño <b>no suma el Dmg</b>, es solo el del arma${n(d.recarga) ? `, y con <b>Recarga ${f(n(d.recarga))}</b> cada disparo del turno cuesta más (${[1, 2, 3].map(k => f(k * n(d.recarga))).join(', ')}… No2). A diferencia del arco, puede disparar con el rival al lado` : ''}. No confundir con el <b>Alcance</b> de las armas cuerpo a cuerpo: son dos cosas distintas.`);
       // Mismo mod ('rng'), pero se explica distinto: en un arma de rango es su
       // propia distancia de disparo; en una cuerpo a cuerpo es el Alcance
@@ -444,13 +475,15 @@ const AsistenteItem = (() => {
       const arcoCampos = () => { const ed = d.espaldaDistancia || {}, ne = k => `<input data-aa-espd="${k}" type="number" step="1" min="0" value="${n(ed[k]) || 0}" style="max-width:110px">`;
         return `<div class="aa-fila">${campo('Tensar: +PdG pagando 1 No2 más', nc('tensar', 5))}${campo('Largo alcance: −PdG por casillero de más', `<select data-aa-c="largoAlcance">${[0, 1, 2].map(v => `<option value="${v}" ${Math.round(n(d.largoAlcance)) === v ? 'selected' : ''}>${v ? '−' + v + ' PdG por casillero' : 'No'}</option>`).join('')}</select>`)}${campo('Emboscada: Crítico frecuente en el 1.er disparo del combate', nc('emboscada', 3))}</div>
           <div class="aa-fila">${campo('Matabestias: + daño contra bestias', nc('matabestias', 5))}${campo('Contra el Marcado: + PdG', nc('contraMarcado', 5))}</div>
+          <div class="aa-fila">${campo('Leña al caído: + daño contra la mitad de la vida o menos', nc('golpeGracia', 'tiroVuelo', 5))}</div>
+          <div class="aa-fila">${campo('Tiro al vuelo: + PdG contra lo que vuela o levita', nc('tiroVuelo', 5))}</div>
           <div class="aa-fila">${campo('Espalda a distancia: + PdG', ne('pdg'))}${campo('Espalda a distancia: + daño', ne('fijo'))}</div>
           ${chk('afinidad', 'Afinidad elemental: +1 al daño elemental de las flechas especiales')}
           <div class="aa-fila">${campo('Alcance con caída: −daño por casillero de más', `<select data-aa-c="caida">${[0, 1, 2, 3].map(v => `<option value="${v}" ${Math.round(n(d.caida)) === v ? 'selected' : ''}>${v ? '−' + v + ' de daño por casillero' : 'No'}</option>`).join('')}</select>`)}${campo('Apuntada firme: +PdG sin moverse este turno ni el anterior', nc('apuntadaFirme', 5))}</div>
           <div class="aa-fila">${campo('Tirador de apoyo: +PdG contra un rival pegado a un aliado', nc('tiradorApoyo', 3))}${campo('Remate: Crítico frecuente contra Sentado o Inmovilizado', nc('remate', 3))}</div>
           <div class="aa-fila">${campo('Cargador: virotes especiales del combate sin su No2', nc('cargador', 5))}${campo('Carcaj integrado: lugares de más', nc('carcajExtra', 10))}</div>
-          ${chk('primerDisparo', 'Primer disparo del combate: +1 dado de daño')}${chk('puntaDiamante', 'Punta de diamante: contra Defensa 12 o más, Perfora +2')}${chk('remachadora', 'Remachadora: cada golpe seguido al mismo blanco, Perfora +1 (hasta +3)')}${chk('recuperable', 'Virote recuperable: el especial que erra no se rompe contra un obstáculo')}
-          <div class="aa-fila">${campo('Emboscada: Crítico potente', nc('emboscadaPot', 3))}${campo('Emboscada: PdG', nc('emboscadaPdg', 3))}${campo('Contra el que corre: + PdG', nc('contraCorre', 3))}${campo('Lectura del viento: hasta + PdG (Común 1, Buena 2, Rara 3)', nc('lectura', 3))}</div>
+          ${chk('primerDisparo', 'Primer disparo del combate: +1 dado de daño')}${chk('puntaDiamante', 'Punta de diamante: contra Defensa 10 o más, Perfora +2')}${chk('remachadora', 'Remachadora: cada golpe seguido al mismo blanco, Perfora +1 (hasta +3)')}${chk('recuperable', 'Virote recuperable: el especial que erra no se rompe contra un obstáculo')}
+          <div class="aa-fila">${campo('Emboscada: Crítico potente', nc('emboscadaPot', 3))}${campo('Emboscada: PdG', nc('emboscadaPdg', 3))}${campo('Blanco en movimiento: + PdG', nc('contraCorre', 3))}${campo('Lectura del viento: hasta + PdG (Común 1, Buena 2, Rara 3)', nc('lectura', 3))}</div>
           <div class="aa-fila">${campo('Contra humanos: + daño', nc('matagente', 5))}${campo('Contra lo sobrenatural: + daño', nc('matasobrenatural', 5))}${campo('Arco duro: Fuerza mínima (−2 PdG si no llega)', nc('arcoDuro', 15))}</div>
           ${chk('enCuerda', 'Flecha en la cuerda: sin disparar el turno anterior, el primero −1 No2')}${chk('encadenar', 'Encadenar: si el anterior del turno pegó, el siguiente −1 No2')}${chk('respiracion', 'Respiración contenida: +2 PdG el primer disparo del turno, −2 los siguientes')}
           ${chk('racha', 'Racha: después de un crítico, el próximo disparo del turno Crítico frecuente +1')}${chk('tiroAltoLimpio', 'Tiro alto sin castigo')}
@@ -462,7 +495,7 @@ const AsistenteItem = (() => {
         ${d.armaDeRango && !d.arco ? chk('cargada', 'Llega cargada: el primer disparo del turno es gratis si no disparó con ella el turno anterior') + chk('atraviesaEscudos', 'Atraviesa escudos: si lo paran con un escudo, el escudo se abolla (1 stack de Armadura rota)') + campo('Apuntada: +PdG si no se movió en el turno', `<input data-aa-c="apuntada" type="number" step="1" min="0" max="5" value="${n(d.apuntada) || 0}" style="max-width:110px">`) : ''}
         ${d.armaDeRango ? arcoCampos() : ''}
         <div class="aa-fila">${campo('Primer ataque del turno: No2 de menos', `<input data-aa-c="ahorroNitros" type="number" step="1" min="0" value="${n(d.ahorroNitros) || 0}" style="max-width:110px">`)}
-        ${campo('d20 de más en el crítico', `<input data-aa-c="critD20" type="number" step="1" min="0" value="${n(d.critD20) || 0}" style="max-width:110px">`)}</div></div>`;
+        ${campo('Dado cargado: d20 de más en el crítico', `<input data-aa-c="critD20" type="number" step="1" min="0" value="${n(d.critD20) || 0}" style="max-width:110px">`)}</div></div>`;
       // «Ignora Resistencia a crítico» se sacó (dueño, 2026-11-04: «reemplazar Ignora por Crítico frecuente, así lo mantenemos más simple»): solo aparece,
       // para poder ponerlo en 0, en un arma vieja que todavía lo tenga; lo nuevo va como Crítico frecuente.
       h += `<div class="aa-fila">${n(d.ignoraResistCrit) > 0 ? campo('Ignora Resistencia a crítico (ya no se usa)', `<input data-aa-c="ignoraResistCrit" type="number" step="1" min="0" value="${n(d.ignoraResistCrit) || 0}" style="max-width:110px">`,
@@ -632,20 +665,21 @@ const AsistenteItem = (() => {
         : 'Equipado, el ítem pesa en la carga; guardado en la mochila, ocupa ranuras en vez de peso.');
       if(g !== 'arma'){
         h += campo('Peso', num('peso', d.peso, 'step="any" min="0" style="max-width:120px"'));
-        if(q.ctx !== 'creep') h += efecto(`<span id="aa-carga">${cargaHtml()}</span>`);
+        if(q.ctx !== 'creep' && g !== 'consumible') h += efecto(`<span id="aa-carga">${cargaHtml()}</span>`);
         if(DURABLE(d)) h += durCampo();
       }
       if(cfg.conPrecio){
         h += campo('Precio de compra (DDE)', num('precioCompra', d.precioCompra, 'step="1" min="0" style="max-width:140px"'));
         h += efecto(`<span id="aa-precio">${precioHtml()}</span>`);
       }
-      if(cfg.conLugar){
+      if(g === 'consumible') h += efecto(q.ctx === 'creep' ? 'Un consumible no se equipa a un creep: se sube al catálogo.' : 'Va a la <b>mochila</b> (ocupa ranuras, no peso de equipo). Para llevarlo en el cinturón, «→ Cinturón» desde la mochila.');
+      else if(cfg.conLugar){
         h += campo('¿Dónde lo tenés?', `<div class="aa-opciones">${op('equipado', '1', !!d.equipado, 'Equipado')}${op('equipado', '0', !d.equipado, 'En la mochila')}</div>`);
         h += efecto(d.equipado
           ? `<b>Equipado</b>: sus bonos cuentan${g === 'arma' ? ', aparece en la Botonera para atacar' : ''} y pesa en tu carga.`
           : '<b>En la mochila</b>: no suma nada hasta equiparlo, pero ocupa ranuras de la mochila en vez de peso.');
       }
-      if(cfg.conRanuras || (cfg.conLugar && !d.equipado)){
+      if(cfg.conRanuras || (cfg.conLugar && (!d.equipado || g === 'consumible'))){
         h += campo('Ranuras que ocupa en la mochila', num('ranuras', d.ranuras, 'step="1" min="1" style="max-width:120px"'),
           cfg.conLugar ? '' : 'Lo que ocupa cuando el jugador lo guarda en vez de tenerlo equipado.');
       }
@@ -663,8 +697,8 @@ const AsistenteItem = (() => {
         <div class="aa-resumen-nombre">${e(d.nombre || '(sin nombre)')}</div>
         <div class="aa-resumen-desc">${d.detalle ? e(d.detalle) : '<span style="color:var(--muted,#9A867E)">(sin descripción)</span>'}</div>
         ${fila('Tipo de ítem', e(labelDe(d.tipoItem)))}
-        ${cfg.destinos ? fila(cfg.destinos.label, e(dest || '—')) : ''}
-        ${cfg.tiers ? fila('Tier', e(d.tier)) : ''}
+        ${cfg.destinos && !(cfg.destinos.sinConsumible && aManoEnCurso()) ? fila(cfg.destinos.label, e(dest || '—')) : ''}
+        ${cfg.tiers && !(cfg.tiersSinConsumible && aManoEnCurso()) ? fila('Tier', e(d.tier)) : ''}
         ${esEspecial(d) ? fila('Clase', '✨ arma especial') + fila('Cuesta', e(costoEspTxt(d.especial))) + fila('Daño', e(d.especial.dano ? d.especial.dano + (d.especial.sumaEspecial === true ? ' + Ef.Esp' : n(d.especial.sumaEspecial) === 0.5 ? ' + la mitad del Ef.Esp' : n(d.especial.sumaEspecial) === 0.25 ? ' + ¼ del Ef.Esp' : '') : 'no hace'))
           + fila('Qué hace ✨', d.especial.duelo ? e(ejecucionLineas(d.especial.duelo).join(' · ')) : 'sin Ejecución')
           + (d.especial.trampaColocar ? fila('Trampa', e(trampaTxt(d.especial.trampaColocar))) : '')
@@ -683,20 +717,25 @@ const AsistenteItem = (() => {
           + (!d.armaDeRango && espaldaTxt(d.espalda) ? fila('Por la espalda', e(espaldaTxt(d.espalda) + ' (en sigilo)')) : '')
           + fila('Al golpear', e((eg && eg.resumenLista(d.efectosGolpe)) || 'nada')) : ''}
         ${g === 'defensa' && !esOrbe(d) ? fila('Defensa', f(modVal(d, 'def'))) + fila('Res. crítico', e(CRIT_IDS.filter(id => modVal(d, id)).map(id => `T${CRIT_TIPO[id]} +${f(modVal(d, id))}`).join(', ') || 'ninguna')) : ''}
-        ${fila('Bonos', e(bonos || 'ninguno'))}
-        ${cfg.conEstadoEquipar ? fila('Al equipar', e(String(d.equipoEstadoNombre || '').trim() || 'ningún estado')) : ''}
+        ${g === 'consumible' ? fila('Unidades', f(Math.max(1, Math.round(n(d.unidades)) || 1))) + fila('Al consumirlo', '✋ a mano: lo resuelve la mesa (cuesta los No2 de siempre)')
+          + (String(d.tiradaExtra || '').trim() ? fila('Tirada', tiradaConsumoOk(d.tiradaExtra) ? `🎲 ${e(String(d.tiradaExtra).replace(/\s+/g, ''))}, sola al consumirlo` : `<span style="color:#d95a6e">${e(d.tiradaExtra)}: no es una fórmula de dados</span>`) : '') : fila('Bonos', e(bonos || 'ninguno'))}
+        ${cfg.conEstadoEquipar && g !== 'consumible' ? fila('Al equipar', e(String(d.equipoEstadoNombre || '').trim() || 'ningún estado')) : ''}
         ${q.ctx !== 'creep' || g !== 'arma' ? fila('Peso', f(n(d.peso))) : ''}
-        ${DURABLE(d) ? fila('Durabilidad', `${f(durTotal(d))}${Math.round(n(d.durExtra)) > 0 ? ` (Resistente ×${Math.round(n(d.durExtra))})` : Math.round(n(d.durExtra)) < 0 ? ` (Frágil ×${-Math.round(n(d.durExtra))})` : ' (lo normal: 3 por punto de Peso)'}`) : ''}
+        ${DURABLE(d) ? fila('Durabilidad', `${f(durTotal(d))}${Math.round(n(d.durExtra)) > 0 ? ` (Resistente ×${Math.round(n(d.durExtra))})` : Math.round(n(d.durExtra)) < 0 ? ` (Frágil ×${-Math.round(n(d.durExtra))})` : ' (lo normal: 6 por punto de Peso)'}`) : ''}
         ${cfg.conPrecio ? fila('Precio', `${f(n(d.precioCompra))} DDE`) : ''}
-        ${cfg.conLugar ? fila('Dónde', d.equipado ? 'equipado' : `mochila (${f(n(d.ranuras))} ranura${n(d.ranuras) === 1 ? '' : 's'})`) : cfg.conRanuras ? fila('Ranuras', f(n(d.ranuras))) : ''}
+        ${cfg.conLugar && g === 'consumible' ? fila('Dónde', `mochila (${f(n(d.ranuras))} ranura${n(d.ranuras) === 1 ? '' : 's'})`) : cfg.conLugar ? fila('Dónde', d.equipado ? 'equipado' : `mochila (${f(n(d.ranuras))} ranura${n(d.ranuras) === 1 ? '' : 's'})`) : cfg.conRanuras ? fila('Ranuras', f(n(d.ranuras))) : ''}
       </div>`;
-      if(cfg.onFormulario) h += `<button type="button" class="aa-op" data-aa-formulario="1" style="margin-top:10px">Ver en el formulario completo</button>`;
+      if(g === 'consumible'){ if(cfg.onConsumible) h += `<button type="button" class="aa-op" data-aa-consformulario="1" style="margin-top:10px" title="El formulario de los consumibles de fábrica: cura, estado al consumir, cargas…">⚙ Con efectos automáticos: formulario completo</button>`; }
+      else if(cfg.onFormulario) h += `<button type="button" class="aa-op" data-aa-formulario="1" style="margin-top:10px">Ver en el formulario completo</button>`;
     }
     return {h, ayuda};
   }
 
   const orbeHtml = d => n(d.orbeResguardo) || d.orbeSalvaje || n(d.orbeCustodio) || n(d.orbeAbsorcion) ? `⚙ Automatizado: ${[n(d.orbeResguardo) ? `Vida extra ${Math.round(n(d.orbeResguardo))}, una vez por turno` : '', d.orbeSalvaje ? `la tirada de 1d6 y los dados del daño ×2 con ${d.orbeSalvaje === 'domado' ? 'un 5 o un 6' : 'un 6'} (el doble de un arma sin daño, a mano)` : '', n(d.orbeCustodio) ? `la Vida extra ${Math.round(n(d.orbeCustodio))} al aliado (si hay varios al lado, se elige)` : '', n(d.orbeAbsorcion) ? `los ${Math.round(n(d.orbeAbsorcion))} SP del daño mágico o elemental` : ''].filter(Boolean).join('; ')}.` : 'Sin efecto al usar una varita: solo sus bonos (si tiene).';
   const aManoTxt = es => { const a = es && es.aMano; return a ? [String(a.texto || '').trim(), String(a.tirada || '').trim() ? `tira ${String(a.tirada).trim()}` : ''].filter(Boolean).join(' · ') : ''; };
+  // 🎲 La tirada de un consumible a mano: una fórmula con al menos un dado (Combatiente.consumoTiradaValida; vacía vale: no lleva tirada).
+  const tiradaConsumoOk = t => typeof Combatiente !== 'undefined' && Combatiente.consumoTiradaValida ? Combatiente.consumoTiradaValida(t) : tiradaValida(t);
+  const TIRADA_CONSUMO_MAL = 'La tirada tiene que ser una fórmula de dados (ej. 1d6, 2d4+1).';
   const tiradaValida = t => { const x = String(t || '').replace(/\s+/g, ''); return !x || (typeof parseDados === 'function' ? !!parseDados(x) : /^\d*d\d+([+-]\d+)?$/i.test(x)); };
   function amanoHtml(){
     const am = (st.d.especial && st.d.especial.aMano) || {}, txt = String(am.texto || '').trim(), tir = String(am.tirada || '').trim();
@@ -746,6 +785,7 @@ const AsistenteItem = (() => {
     if(id === 'cinturon') return '<b>Cinturón</b>: puede dar lugares extra para consumibles, además de bonos.';
     if(id === 'mochila') return '<b>Mochila</b>: da lugares extra en la mochila (solo una puesta a la vez).';
     if(id === 'anillos') return '<b>Anillo</b>: se pueden llevar dos. Da bonos y estados.';
+    if(id === 'consumibles') return '<b>Consumible</b>: se gasta al usarlo (una unidad por vez). Sin efectos automáticos: lo que hace lo resuelve la mesa a mano (✋).';
     return '<b>Otro</b>: cualquier cosa que no entra en las demás. Si se equipa, sus bonos cuentan.';
   }
 
@@ -773,21 +813,21 @@ const AsistenteItem = (() => {
     return t + ' En la mochila no pesa: ocupa ranuras.';
   }
 
-  /* Durabilidad: variable de diseño del ítem (2026-09-30, dueño). Puntos por cada punto de Peso: 3 lo normal, más = mejor
-     calidad, menos = frágil; mínimo 3 en total. La regla es la del motor (comun/combatiente.js). */
+  /* Durabilidad: variable de diseño del ítem (2026-09-30, dueño). Puntos por cada punto de Peso: 6 (desde el 2026-11-11; antes 3), mínimo 6 en total;
+     Resistente / Frágil suman o restan. La regla es la del motor (comun/combatiente.js). */
   const DURABLE = d => /^(arma_|escudo_|armadura_)/.test(String(d.tipoItem || '')) || ['cabeza', 'manos', 'piernas', 'pies'].includes(d.tipoItem);
   // Resistente / Frágil (dueño, 2026-10-04): un número que suma o resta durabilidad total (no por Peso). Con Frágil, nunca menos de 1.
-  const durBase = d => typeof Combatiente !== 'undefined' ? Combatiente.durBase(d) : Math.max(3, 3 * Math.max(0, Math.round(n(d.peso))));
+  const durBase = d => typeof Combatiente !== 'undefined' ? Combatiente.durBase(d) : Math.max(6, 6 * Math.max(0, Math.round(n(d.peso))));
   const durTotal = d => typeof Combatiente !== 'undefined' ? Combatiente.durMax(d) : Math.max(1, durBase(d) + Math.round(n(d.durExtra)));
   function durHtml(){
     const d = st.d, x = Math.round(n(d.durExtra)), base = durBase(d), tot = durTotal(d);
     const calidad = x > 0 ? ` + <b>Resistente ×${x}</b>` : x < 0 ? ` − <b>Frágil ×${-x}</b>` : ' (lo normal)';
-    return `Durabilidad <b>${f(tot)}</b>: ${f(base)} por su Peso (3 por punto, mínimo 3)${calidad}${x < 0 && base + x < 1 ? ' (nunca menos de 1)' : ''}. Cada Bloqueo perdido (o una pieza de armadura dañada) le saca 1 punto; en 0 se rompe y no da efectos hasta repararlo.`;
+    return `Durabilidad <b>${f(tot)}</b>: ${f(base)} por su Peso (6 por punto, mínimo 6)${calidad}${x < 0 && base + x < 1 ? ' (nunca menos de 1)' : ''}. Cada Bloqueo perdido (o una pieza de armadura dañada) le saca 1 punto; en 0 se rompe y no da efectos hasta repararlo.`;
   }
   function durCampo(){
     const d = st.d;
     return campo('Durabilidad: Resistente (+) o Frágil (−)', num('durExtra', Math.round(n(d.durExtra)), 'step="1" style="max-width:120px"'),
-      '0 es lo normal. Resistente ×N suma N a la durabilidad total; Frágil ×N la baja N (puede quedar por debajo de 3, nunca menos de 1).' + (quien().ctx === 'creep' ? ' (Los creeps no gastan durabilidad: vale si se publica en el catálogo o se suelta como botín.)' : ''))
+      '0 es lo normal. Resistente ×N suma N a la durabilidad total; Frágil ×N la baja N (puede quedar por debajo de 6, nunca menos de 1).' + (quien().ctx === 'creep' ? ' (Los creeps no gastan durabilidad: vale si se publica en el catálogo o se suelta como botín.)' : ''))
       + efecto(`<span id="aa-dur">${durHtml()}</span>`);
   }
 
@@ -802,16 +842,20 @@ const AsistenteItem = (() => {
     if(!b) return;
     const d = st.d, ds = b.dataset;
     if(ds.aaFormulario){ const cb = st.cfg.onFormulario, copia = limpio(); cerrar(); cb(copia); return; }
+    if(ds.aaConsformulario){   // el consumible, al formulario completo (con efectos automáticos): sin la marca ✋
+      const cb = st.cfg.onConsumible, copia = limpio();
+      delete copia.consumoAMano; copia.detalle = sinNotaAMano(copia.detalle);
+      cerrar(); cb(copia); return;
+    }
     if(ds.aaCat){
-      if(ds.aaCat === 'consumibles'){
-        const cb = st.cfg.onConsumible, copia = limpio();
-        if(!cb){ avisar('Los consumibles se crean desde el formulario común'); return; }
-        copia.tipoItem = 'consumibles';
-        cerrar();
-        cb(copia);
-        return;
+      // `sinAMano` (el editor del catálogo de fábrica, P317): ahí no se arman consumibles a mano; Consumible va al formulario completo.
+      if(st.cfg.sinAMano && ds.aaCat === 'consumibles' && st.cfg.onConsumible){
+        const cb = st.cfg.onConsumible, copia = {...limpio(), tipoItem: 'consumibles'};
+        delete copia.consumoAMano; copia.detalle = sinNotaAMano(copia.detalle);
+        cerrar(); cb(copia); return;
       }
       d.tipoItem = ds.aaCat;
+      if(d.tipoItem === 'consumibles') d.unidades = Math.max(1, Math.round(n(d.unidades)) || 1);
       if(grupoDe(d.tipoItem) === 'arma' && !n(d.peso)) d.peso = 1;
     }
     else if(ds.aaClase){ if(ds.aaClase === 'especial'){ d.especial = d.especial || ESPECIAL_NUEVA(); d.armaDeRango = false; } else delete d.especial; }
@@ -845,7 +889,7 @@ const AsistenteItem = (() => {
 
   // «+2 PdG, +1 de daño» (el bono por la espalda de un arma).
   const espaldaTxt = es => es ? [n(es.pdg) ? `+${f(n(es.pdg))} PdG` : '', n(es.fijo) ? `+${f(n(es.fijo))} de daño` : '', n(es.critpot) ? `+${f(n(es.critpot))} Crítico potente` : ''].filter(Boolean).join(', ') : '';
-  const NUMERICOS = ['peso', 'danoFijo', 'danoAmplificado', 'ignoraResistCrit', 'perfora', 'apuntada', 'tensar', 'largoAlcance', 'emboscada', 'matabestias', 'contraMarcado', 'caida', 'apuntadaFirme', 'tiradorApoyo', 'remate', 'cargador', 'carcajExtra', 'contraCorre', 'matagente', 'matasobrenatural', 'arcoDuro', 'emboscadaPot', 'emboscadaPdg', 'ahorroNitros', 'critD20', 'precioCompra', 'ranuras', 'equipoEstadoHpTurno', 'durExtra', 'durPorPeso', 'lectura'];
+  const NUMERICOS = ['peso', 'danoFijo', 'danoAmplificado', 'ignoraResistCrit', 'perfora', 'apuntada', 'tensar', 'largoAlcance', 'emboscada', 'matabestias', 'contraMarcado', 'caida', 'apuntadaFirme', 'tiradorApoyo', 'remate', 'golpeGracia', 'tiroVuelo', 'cargador', 'carcajExtra', 'contraCorre', 'matagente', 'matasobrenatural', 'arcoDuro', 'emboscadaPot', 'emboscadaPdg', 'ahorroNitros', 'critD20', 'precioCompra', 'ranuras', 'unidades', 'equipoEstadoHpTurno', 'durExtra', 'durPorPeso', 'lectura'];
   function alEscribir(ev){
     if(!st) return;
     const t = ev.target, d = st.d;
@@ -859,6 +903,7 @@ const AsistenteItem = (() => {
       if(c === 'peso') poner('aa-carga', cargaHtml());
       if(c === 'peso' || c === 'durExtra') poner('aa-dur', durHtml());
       if(c === 'precioCompra') poner('aa-precio', precioHtml());
+      if(c === 'tiradaExtra') poner('aa-cons-tirada-ok', tiradaConsumoOk(t.value) ? '' : TIRADA_CONSUMO_MAL);
     }
     if(t.dataset.aaMod1) setMod(d, t.dataset.aaMod1, n(t.value));
     if(t.dataset.aaEsp1 && d.especial){
@@ -926,6 +971,17 @@ const AsistenteItem = (() => {
       ['tipoDado', 'danoFijo', 'danoAmplificado', 'armaDeRango', 'espalda', ...(typeof Combatiente !== 'undefined' ? Combatiente.RASGOS_ARMA : ['ignoraResistCrit', 'sinParry', 'oporGratis', 'ahorroNitros', 'critD20', 'arco', 'ideal', 'tiroAlto', 'sinTiroAlto', 'recarga', 'perfora', 'apuntada', 'cargada', 'atraviesaEscudos'])].forEach(k => delete d[k]);
       if(!(d.efectosGolpe || []).length) delete d.efectosGolpe;
       d.mods = d.mods.filter(m => m.stat !== 'rng');
+    }else if(grupoDe(d.tipoItem) === 'consumible'){
+      // ✋ Consumible propio, a mano: sin bonos, sin estado al equipar ni nada de armas; la nota ✋ al final del Detalle.
+      ['especial', 'orbe', 'orbeResguardo', 'orbeSalvaje', 'orbeCustodio', 'orbeAbsorcion', 'antebrazo', 'efectosGolpe', 'tipoDado', 'danoFijo', 'danoAmplificado', 'armaDeRango', 'espalda', 'manoPreferida',
+       ...(typeof Combatiente !== 'undefined' ? Combatiente.RASGOS_ARMA : [])].forEach(k => delete d[k]);
+      d.mods = [];
+      d.equipoEstadoNombre = ''; d.equipoEstadoHpTurno = 0; d.equipoEstadoDetalle = ''; d.equipoEstadoPreset = '';
+      d.consumible = true; d.consumoAMano = true; d.equipado = false;
+      d.unidades = Math.max(1, Math.round(n(d.unidades)) || 1);
+      d.peso = Math.max(0, n(d.peso)); d.ranuras = Math.max(1, Math.round(n(d.ranuras)) || 1);
+      d.detalle = conNotaAMano(d.detalle);
+      d.tiradaExtra = String(d.tiradaExtra || '').replace(/\s+/g, '');   // 🎲 vacía = sin tirada (queda '' para pisar la de antes al fusionar)
     }else if(grupoDe(d.tipoItem) === 'arma'){
       delete d.especial;
       d.peso = Math.max(1, n(d.peso) || 1);
@@ -944,7 +1000,7 @@ const AsistenteItem = (() => {
       if(d.armaDeRango && d.arco && d.sinTiroAlto) d.sinTiroAlto = true; else delete d.sinTiroAlto;
       if(d.armaDeRango && !d.arco && n(d.recarga) > 0) d.recarga = Math.min(5, Math.round(n(d.recarga))); else delete d.recarga;   // la Recarga: solo de rango, no arco
       // 🏹 Las mecánicas de arco (2026-10-11): solo en un arma de rango, y solo lo que tiene valor.
-      [['tensar', 5], ['largoAlcance', 2], ['emboscada', 3], ['matabestias', 5], ['contraMarcado', 5], ['caida', 3], ['apuntadaFirme', 5], ['tiradorApoyo', 3], ['remate', 3], ['cargador', 5], ['carcajExtra', 10], ['contraCorre', 3], ['lectura', 3], ['matagente', 5], ['matasobrenatural', 5], ['arcoDuro', 15], ['emboscadaPot', 3], ['emboscadaPdg', 3]].forEach(([k, max]) => { if(d.armaDeRango && n(d[k]) > 0) d[k] = Math.min(max, Math.round(n(d[k]))); else delete d[k]; });
+      [['tensar', 5], ['largoAlcance', 2], ['emboscada', 3], ['matabestias', 5], ['contraMarcado', 5], ['caida', 3], ['apuntadaFirme', 5], ['tiradorApoyo', 3], ['remate', 3], ['golpeGracia', 5], ['tiroVuelo', 5], ['cargador', 5], ['carcajExtra', 10], ['contraCorre', 3], ['lectura', 3], ['matagente', 5], ['matasobrenatural', 5], ['arcoDuro', 15], ['emboscadaPot', 3], ['emboscadaPdg', 3]].forEach(([k, max]) => { if(d.armaDeRango && n(d[k]) > 0) d[k] = Math.min(max, Math.round(n(d[k]))); else delete d[k]; });
       ['afinidad', 'primerDisparo', 'puntaDiamante', 'remachadora', 'recuperable', 'enCuerda', 'encadenar', 'respiracion', 'racha', 'tiroAltoLimpio', 'abanico', 'minimaLarga'].forEach(k => { if(d.armaDeRango && d[k]) d[k] = true; else delete d[k]; });
       ['dobleCuerda', 'tiroRapido'].forEach(k => { if(d.armaDeRango && !d.arco && d[k]) d[k] = true; else delete d[k]; });   // solo con Recarga (ballestas)
       { const ed = d.espaldaDistancia || {}, eo = {}; ['pdg', 'fijo'].forEach(k => { if(n(ed[k]) > 0) eo[k] = Math.round(n(ed[k])); }); if(d.armaDeRango && Object.keys(eo).length) d.espaldaDistancia = eo; else delete d.espaldaDistancia; }
@@ -964,20 +1020,24 @@ const AsistenteItem = (() => {
       else { delete d.orbe; delete d.orbeResguardo; delete d.orbeSalvaje; delete d.orbeCustodio; delete d.orbeAbsorcion; }
       delete d.efectosGolpe; delete d.tipoDado; delete d.danoFijo; delete d.danoAmplificado; delete d.armaDeRango; delete d.espalda; delete d.ignoraResistCrit; delete d.sinParry; delete d.oporGratis; delete d.ahorroNitros; delete d.critD20; delete d.arco; delete d.ideal; delete d.tiroAlto; delete d.sinTiroAlto;
       ['tensar', 'largoAlcance', 'emboscada', 'matabestias', 'contraMarcado', 'espaldaDistancia', 'afinidad', 'caida', 'apuntadaFirme', 'tiradorApoyo', 'remate', 'primerDisparo', 'puntaDiamante', 'remachadora', 'recuperable', 'cargador', 'carcajExtra', 'dobleCuerda', 'tiroRapido',
-       'enCuerda', 'encadenar', 'respiracion', 'racha', 'lectura', 'tiroAltoLimpio', 'contraCorre', 'abanico', 'matagente', 'matasobrenatural', 'arcoDuro', 'minimaLarga', 'emboscadaPot', 'emboscadaPdg'].forEach(k => delete d[k]);
+       'enCuerda', 'encadenar', 'respiracion', 'racha', 'lectura', 'tiroAltoLimpio', 'contraCorre', 'abanico', 'matagente', 'matasobrenatural', 'arcoDuro', 'minimaLarga', 'emboscadaPot', 'emboscadaPdg', 'golpeGracia', 'tiroVuelo'].forEach(k => delete d[k]);
     }
-    // Durabilidad: solo se guarda si no es la de siempre (3 por Peso) y el ítem la tiene.
+    // Durabilidad: solo se guarda si no es la de siempre (6 por Peso) y el ítem la tiene.
     // Una pieza vieja con durPorPeso: se pasa a Resistente / Frágil conservando su durabilidad.
     if(n(d.durPorPeso) > 0 && n(d.durPorPeso) !== 3 && typeof Combatiente !== 'undefined'){ const tot = Combatiente.durMax(d); delete d.durPorPeso; d.durExtra = tot - Combatiente.durBase(d); }
     delete d.durPorPeso;
     if(!DURABLE(d) || !Math.round(n(d.durExtra))) delete d.durExtra;
     else d.durExtra = Math.round(n(d.durExtra));
+    if(grupoDe(d.tipoItem) !== 'consumible' && d.consumoAMano){ delete d.consumoAMano; d.consumible = false; d.detalle = sinNotaAMano(d.detalle); }   // dejó de ser un consumible propio
     return d;
   }
 
   function guardar(){
     const falta = faltaAlgo();
     if(falta){ ir(0); if(st.api) st.api.aviso(falta); return false; }
+    if(grupoDe(st.d.tipoItem) === 'consumible' && !tiradaConsumoOk(st.d.tiradaExtra)){   // 🎲 la tirada al consumirlo, mal escrita: a su paso
+      const i = pasos().findIndex(p => p.id === 'unidades'); ir(Math.max(0, i)); if(st.api) st.api.aviso(TIRADA_CONSUMO_MAL); return false;
+    }
     const yo = st;
     if(yo.cfg.onGuardar(limpio(), yo.destino) === false) return false;
     if(st === yo) st = null;   // la ventana se cierra sola (paso-a-paso)
@@ -990,10 +1050,10 @@ const AsistenteItem = (() => {
   /* El ítem guardado = lo que había (`base`) con lo que devolvió el asistente (`d`) encima, SIN lo que el asistente sacó a propósito (2026-10-05):
      con `{...base, ...d}` a una varita le quedaba el Tipo 8 de fábrica (y con él, daño físico y Parry), y a un arma que dejó de ser especial, su
      hechizo. Todas las pantallas guardan con esto. */
-  const CONTROLADOS = ['especial', 'orbe', 'antebrazo', 'orbeResguardo', 'orbeSalvaje', 'orbeCustodio', 'orbeAbsorcion', 'tipoDado', 'danoFijo', 'danoAmplificado', 'armaDeRango', 'espalda', 'efectosGolpe',
+  const CONTROLADOS = ['consumoAMano', 'especial', 'orbe', 'antebrazo', 'orbeResguardo', 'orbeSalvaje', 'orbeCustodio', 'orbeAbsorcion', 'tipoDado', 'danoFijo', 'danoAmplificado', 'armaDeRango', 'espalda', 'efectosGolpe',
     'ignoraResistCrit', 'sinParry', 'oporGratis', 'ahorroNitros', 'critD20', 'arco', 'ideal', 'tiroAlto', 'sinTiroAlto', 'recarga', 'perfora', 'apuntada', 'cargada', 'atraviesaEscudos', 'durExtra', 'durPorPeso',
     'tensar', 'largoAlcance', 'emboscada', 'matabestias', 'contraMarcado', 'espaldaDistancia', 'afinidad',
-    'caida', 'apuntadaFirme', 'tiradorApoyo', 'remate', 'primerDisparo', 'puntaDiamante', 'remachadora', 'recuperable', 'cargador', 'carcajExtra', 'dobleCuerda', 'tiroRapido',
+    'caida', 'apuntadaFirme', 'tiradorApoyo', 'remate', 'golpeGracia', 'tiroVuelo', 'primerDisparo', 'puntaDiamante', 'remachadora', 'recuperable', 'cargador', 'carcajExtra', 'dobleCuerda', 'tiroRapido',
     'enCuerda', 'encadenar', 'respiracion', 'racha', 'lectura', 'tiroAltoLimpio', 'contraCorre', 'abanico', 'matagente', 'matasobrenatural', 'arcoDuro', 'minimaLarga', 'emboscadaPot', 'emboscadaPdg'];
   function fusionar(base, d){
     const o = {...(base || {}), ...(d || {})};
@@ -1001,5 +1061,5 @@ const AsistenteItem = (() => {
     return o;
   }
 
-  return {abrir, fusionar, cerrar, abierto: () => !!st, esCategoriaDelAsistente, grupoDe, CATEGORIAS, TIPOS, DADOS};
+  return {abrir, fusionar, cerrar, abierto: () => !!st, esCategoriaDelAsistente, CONSUMO_A_MANO, grupoDe, CATEGORIAS, TIPOS, DADOS};
 })();

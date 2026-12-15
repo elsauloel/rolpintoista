@@ -14,7 +14,8 @@ genérico, presets, `toast`) · `08-equipo-botin-y-mesa-comun` · `09-inventario
 vender, reparar) · `10-habilidades-pasivas-e-items` (+ Habilidad, + Pasiva, editores, trampa, asistente de ítems) ·
 `11-combate` (Mantenimiento, atacar, Parry/Bloqueo, lupa, ejecutar habilidades, revivir) · `12-en-vivo` (Firebase:
 guardado, control, abrir, personajes) · `13-bitacora` · `14-modo-botonera` (dentro del mapa, Mantenimiento del GM y el
-arranque). **Son el mismo programa de antes, en el mismo orden**: comparten las variables globales (`S`, `fichaVivo`…).
+arranque) · `15-clases` (la clase en la cabecera: «Clase principal» de la lista, la fila «Clases» con 🔓 desbloquear / ✕ sacar; reglas en
+`comun/clases-personaje.js`, 2026-11-30; carga después del primer `renderAll()`, por eso se dibuja sola al final). **Son el mismo programa de antes, en el mismo orden**: comparten las variables globales (`S`, `fichaVivo`…).
 Cuidados: una línea que se ejecuta **al cargar** (no adentro de una función) solo puede usar funciones de su archivo o de
 los anteriores — por eso el primer `renderAll()` está al final de `14-modo-botonera.js`; cada archivo lleva su `?v=` en
 `ficha.html` y se sube solo el del que cambia. Para una copia de prueba sin sesión: copiar `js/14-modo-botonera.js` sin la
@@ -484,6 +485,10 @@ elegir otra clase), para no dejarlo pegado la próxima vez que se abre.
 
 - **🪤 Habilidades que colocan trampa (2026-09-24)**: en el paso "Efecto" del editor de habilidades hay un tilde "Esta habilidad coloca una trampa" (nombre, qué hace, daño automático, radio, cantidad, "ignora la Defensa" y 📚 Trampas preconstruidas). Se guarda en `h.trampaColocar` y, al ejecutar (`ejecutarHabilidad`/`confirmarCostoVariable` → `colocarTrampaDeHab`), `TokensAuto.colocarTrampas` la deja oculta al lado del token del personaje (`tipoToken: 'pj'`) en el mapa en juego. Sin token en el mapa avisa y no coloca nada.
 
+- **⚖ Sobrepeso con la mochila (2026-11-23, P312)**: la cuenta suma 1 por cada ranura de más de la mochila (`compute().ranurasDeMas`, `pesoTotal`;
+  la barra «Peso cargado» y el renglón `#equipo-over` la muestran). `sobrepesoCartelFicha(f, antes, ahora)` (js/02, desde `alDoc` de js/12 con el resumen de
+  antes y de ahora) abre el cartel (subió / bajó / «Ya no tenés sobrepeso», `Combatiente.sobrepesoAviso`) solo si el cambio lo guardó ESTA ficha suelta
+  (`resumen.pantalla.id === window.FICHA_PANTALLA`; P313: una sola pantalla), solo al dueño; adentro del mapa lo muestra el mapa (js/132). La tirada de Iniciativa resta el sobrepeso (`FichaAcciones.tirarValorStat`).
 - **Sobrepeso (2026-09-24, regla en prueba, P108)**: con `compute().sobrecarga > 0` aparece el estado derivado "Sobrepeso" (`estadoSobrepeso`, no se guarda). La penalidad (−1 Eva por punto) no se suma al stat: se decide al tirar Evasión — `tirarValorStat` abre el pop-up `#scrim-sobrepeso` (pagar 1 No2 y tirar limpio, o tirar con la penalidad).
 
 - **Escudo especial editable desde el chip** (2026-09-24, pedido del dueño): el chip del estado (en la ficha, y en la tarjeta del creep de gm-tools) trae **− 🛡a/m +** cuando el estado tiene escudo: − y + restan o suman 1 al valor actual, y tocar el **🛡a/m** abre un cuadrito donde se escribe el valor nuevo, **+N / −N**, o **`max N`** para cambiar el máximo (`escudoParsear`, duplicado en ficha y gm-tools; el actual nunca pasa del máximo ni baja de 0). No hace falta abrir el editor de estados. **También en el globo de estados del mapa** (quien puede cambiar los estados ve − 🛡a/m +; el resto ve solo el texto 🛡a/m, y de un creep los jugadores no ven el escudo): para eso el `resumen.estados` público de personajes, invocaciones y creeps lleva ahora `escudo` (actual) y `escudoMax` cuando el estado tiene escudo; una ficha lo publica en su próximo guardado.
@@ -684,3 +689,69 @@ elegir otra clase), para no dejarlo pegado la próxima vez que se abre.
   la mochila y del cinturón tiene **🤝 Dar** (`Intercambio.botonDar`), la cabecera de la Mochila **🤝 Pasar** (`#btn-pasar`: oro, despojos y lo
   ofrecido) y la tienda **📦 Baúl común** (`#tienda-baul`). Todo en `comun/intercambio.js`; acá solo `intercambioHost` (js/08). El nombre del
   archivo `08-equipo-botin-y-mesa-comun.js` quedó por historia.
+  **Desde el 2026-11-20** (dueño: «este menú de DDE y despojos debería tener un botón para poder pasarle a un aliado») la ventanita «💰 DDE y despojos»
+  del menú de la izquierda tiene **🤝 Pasar a un aliado** (`#btn-pasar-dde`, js/08): cierra la ventanita y abre lo mismo que `#btn-pasar`
+  (`Intercambio.abrirDar(fichaVivo.id)`); no hay reglas nuevas. Esa ventanita existe solo en la ficha (ni el mapa ni la ficha lite la tienen).
+- **☥ ¿Con qué volvés?** (2026-11-20, dueño): con más de una forma de volver (Pacto, Ankh de Reencarnación en el cinturón, Llama de Fénix), al quedar en 0
+  la ficha ya no revive sola: pregunta con cuál (`preguntarVolver`, js/02, con `Confirmar.elegir` y `Combatiente.volverOpciones`) y usa solo la elegida
+  (`FichaAcciones.volverCon`). Si se cierra el cartel, sigue caído y la pantalla roja muestra «☥ ¿Con qué volvés? Elegí» (`#btn-volver`) mientras tenga
+  opciones. Con una sola forma, automático como siempre. Ver `comun/CLAUDE.md`.
+- **🐞 Los estados que llegan de afuera, sin perderse** (2026-11-20): `estadosRevisar` (js/02) guarda YA lo que aplicó (`fichaGuardarTick(true)`: antes
+  esperaba al guardado de cada segundo y un cambio de otra pantalla en ese rato lo pisaba) y, si un aviso tomado falla al aplicarse (o la ficha se
+  cerró justo), lo devuelve a la cola con `Recibidos.noAplicados` (línea roja en la Mesa). Lo que frena una inmunidad queda en la Mesa con el motivo
+  (`habUi.recordatorios`). Ver `comun/CLAUDE.md`.
+- **🛡 El cartel flotante «INVULNERABLE» / «INMUNE A …» también desde la ficha** (2026-11-20): cuando la ficha (sin el mapa) aplica un estado que le
+  llegó de afuera y una inmunidad lo frena, `window.avisoInmune` (js/12-en-vivo.js, lo llama `Combatiente.avisoInmune`) publica el momento sin tarjeta
+  `gancho-eva` con `ref` (la ficha o «ficha~invocación»), el texto y `color: 'inmune'`: cada mapa abierto busca el token y muestra el cartel. Solo lo
+  recibido (lo que llega con `ref` desde `comun/recibidos.js`); el «+ Estado» a mano de la ficha no publica nada. Ver `comun/CLAUDE.md`.
+
+- **🐝 «Invocar» trae a la invocación con la vida llena** (2026-11-20, dueño, con las abejas de Bizzante): el botón «Invocar» de la tarjeta de una
+  invocación dormida (js/06, `data-reinvocar`) llama a `InvCalculo.invocar(inv)` (comun/inv-calculo.js): vida y No2 llenos, sus turnos y los
+  cooldowns en cero. Antes no tocaba la vida y la invocación volvía con la que le había quedado (herida, o en 0 si había muerto). Probado con
+  clics en «El origen · CLON de pruebas».
+
+- **🎁 El botín: minimizar, y cerrarlo no lo pierde** (2026-11-20, dueño; lo común en `comun/ficha-botin.js`): la ventana «⚔ Batalla terminada»
+  (`#scrim-botin-loot`) suma «— Minimizar» (`#botin-loot-min` → `botinLootMinimizar`: deja la pastilla «🎁 Botín abierto · tocá para volver»);
+  Cerrar (y Esc, que aprieta ese botón; y un clic afuera) pasa por `FichaBotin.pedirCerrar`: el cartel «Tranqui: el botín no se pierde…» la primera
+  vez en cada combate. `botinLootAbrir` es la única forma de abrirla (saca la pastilla). El botón 🎁 Despojos del menú de la izquierda late
+  (`.pendiente`, ficha.css) mientras el botín esté publicado. Al recargar minimizado, la pastilla vuelve; cuando el GM cierra el botín, se va.
+
+- **🤝 Lo que te da el GM** (2026-11-21; el cartel lleva 🤝 desde el 2026-11-23, P278, comun/dar-jugador.js): llega como una recompensa marcada `regalo`; `recompensasRevisar` (js/02) la aplica
+  como siempre (una vez) y, en vez del toast, muestra `DarJugador.cartel` (al centro, con «Aceptar»); refresca también los despojos mágicos y
+  especiales. Si la mochila quedó pasada, lo dice el cartel y una línea en la Mesa.
+- **🤝 Dar, en el menú de la izquierda** (2026-11-22, dueño, opción A: «un solo botón 🤝 Dar… que abre una ventana distinta según quién lo toca»):
+  `#btn-dar-dock` (debajo de 🎁 Despojos; js/08) → `DarJugador.puerta` (comun/dar-jugador.js). El jugador que maneja al personaje abierto →
+  `Intercambio.abrirDar` (la ventana de pasar cosas de siempre); el GM → `darDockAbrirGM` (`DarJugador.abrir` con el personaje abierto ya marcado y
+  el catálogo con lo subido); el GM que además lo maneja (🎮 el control, o es suyo) → cartelito para elegir. **Adyacencia en la ficha**:
+  `intercambioHost.adyacentes` / `prepararAdyacentes` (lee los tokens del mapa publicado con `Intercambio.adyacentesPublicado`, al abrir y antes de
+  ofrecer en combate): ahora la ficha también marca «· al lado» y avisa «no está al lado» con «Dar igual» / «Cancelar». Los «🤝 Pasar» de la mochila y
+  de la ventanita de DDE siguen (P278).
+
+- **🔁 Cada copia de una pasiva cuesta 1 de Job más que la anterior** (2026-11-22, P260 (7); `FichaLupa.jobCostoDe`): 1, 2, 3… (×3 de una de 1 = 6).
+  La pasiva muestra «N Job · la próxima copia: M» (js/04) y el catálogo de «+ Pasiva», si ya la tenés, «ya la tenés ×k: la próxima copia cuesta M Job»
+  (`pasivaYaComprada`, js/10); el toast del «Agregar» lo dice. El tope de la mitad del nivel no cambió.
+
+- **🕊️ Mensajes secretos** (2026-11-22): la ficha carga `comun/mensajes.js` (después de `mesa.js`): el texto común de la caja de la Mesa (📣 a todos, 2026-11-29; el botón cuadrado 🕊️ se sacó), el `/m` y el 🕊️
+  flotante a la izquierda de la Mesa. Dentro del mapa (modo Botonera) no hace nada. Ver `comun/CLAUDE.md`.
+- **✋ Consumibles propios, a mano** (2026-11-22, dueño): «+ Ítem» de la mochila → Crear ítem nuevo → Consumible: el asistente común arma uno sin
+  efectos automáticos (`consumoAMano`, ver `comun/CLAUDE.md`); va a la mochila, «→ Cinturón» lo pasa al cinturón y se consume como cualquiera (la Mesa
+  dice qué hace, ✋ a mano). Su «Editar» vuelve al asistente; los consumibles de fábrica siguen con el formulario completo. Una invocación no lleva
+  consumibles (su «Ítem para…» no ofrece la categoría).
+
+- **🧍 El Equipo en una silueta** (2026-11-25, dueño): el 🛡 Equipo (`renderEquipo`, js/08) muestra lo equipado sobre una silueta del cuerpo
+  (`FichaEquipo.siluetaHtml`, `comun/ficha-equipo.js`): hover = el detalle, clic = Ver / Editar / Sacar (los mismos `data-view` / `data-edit` /
+  `data-toggle` que atiende js/06), arrastrar desde la mochila = su «Equipar». Lo mismo en la ventana de Equipo del mapa. Ver `comun/CLAUDE.md`.
+- **❤ La vida de una invocación escrita a mano no baja de 0** (2026-11-30, P329, P430): en la tarjeta de la invocación (js/06), mientras se escribe un
+  negativo se guarda 0 y, al terminar de editar (`change`), el recuadro queda en 0 con el aviso de GM Tools (`Combatiente.vidaNoBajaDe0`).
+- **😵 El Mareo de invocación en la tarjeta** (2026-11-30, P332, P430): mientras la invocación lo tenga, `invMareoBarHtml` (js/04) pone una franja arriba
+  de su tarjeta con la explicación breve (`EstadoCorto.texto`); se va sola cuando el mapa le saca el estado (P327). Los demás estados siguen en «✎ Editar».
+
+- **💀 «TE RE KBIÓ» sin botón** (2026-12-05, dueño: lo mismo que en el mapa, `vtt-hexgrid/js/148-caida-fx.js`): el cartel `#scrim-muerte` ya no tiene
+  «Cerrar»; `muerteAbrir()` (js/11, desde js/02 al caer) lo muestra con una barrita que se vacía (`#muerte-barra`) y `muerteCerrar()` lo cierra solo a
+  los `MUERTE_KBIO_MS` (4 s); Enter, Esc o un clic afuera lo adelantan. Probado con clics (J1).
+
+- **👁 Ver una invocación** (dueño, 2026-12-07: «un botón de ver donde vea… sus stats, sus habilidades, todo el detalle. Y desde ahí mismo pueda ir a
+  editar o no»): la tarjeta de cada invocación tiene **👁 Ver** al lado de ✎ Editar (`data-verinv`, js/06). Abre `#scrim-verinv` con
+  `InvLupa.verInv(inv)` (comun/inv-lupa.js: vida y No2, atributos con sus secundarios, arma, Defensa y resistencias, habilidades con costo y detalle,
+  pasivas, equipo, estados y notas, sin campos para tocar) y abajo **✎ Editar** (cierra y abre el paso a paso de siempre, `abrirEditarInv`) o Cerrar
+  (`verInvocacion`, js/04).

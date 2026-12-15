@@ -24,6 +24,7 @@ function flashCreepListos(){
 }
 function renderFlashCreepBoton(){
   if(typeof Flotantes === 'undefined' || !Flotantes.bendecir) return;
+  if(typeof flashAgrupado !== 'undefined' && flashAgrupado){ Flotantes.bendecir(null); return; }   // ⚡ todo junto en un botón (js/61, P461)
   const l = flashCreepListos();
   if(!l.length){ Flotantes.bendecir(null); return; }
   Flotantes.bendecir({mostrar: true, sub: l.length === 1 ? `${nombreDe(l[0].t)}: ${l[0].h.nombre}` : `${l.length} habilidades Flash de creeps`, alClic: () => abrirFlashCreep()});
@@ -54,8 +55,8 @@ const flashCreepAlrededor = h => !!(h && h.duelo && (h.duelo.objetivo === 'onda'
 function flashCreepRivales(c){
   const du = c.h.duelo || {}, alc = du.alcance === 'fijo' ? num(du.alcanceN) : num((rangoDeToken(c.t) || {}).rng), out = [];
   for(const [id, t] of tokens.entries()){
-    if(t.tipo === 'creep' || t.oculto || t.bajoTierra || etereoDe(t) || (typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(id))) continue;
-    if(typeof ocultoPorSigiloParaMi === 'function' && ocultoPorSigiloParaMi(t)) continue;
+    if(t.tipo === 'creep' || t.oculto || t.bajoTierra || etereoDe(t) || tokenFueraDeCombate(id)) continue;
+    if(typeof ocultoPorSigiloParaMi === 'function' && sinOjo(() => ocultoPorSigiloParaMi(t))) continue;   // 👁 sin el ojo del GM (P322)
     if(alc > 0 && distanciaHex(c.t, t) > alc) continue;
     out.push({id, t, mismo: false});
   }

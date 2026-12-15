@@ -23,6 +23,7 @@ async function renderListaPersonajes(){
           return `<div class="pj-fila${inactivo ? ' pj-inactivo' : ''}">
             <a href="../ficha-personaje/ficha.html?partida=${encodeURIComponent(FB_CAMPANA)}#${encodeURIComponent(f.id)}" target="_blank" rel="noopener" title="Abrir la ficha en una pestaña nueva">` +
               `${mini}<span class="pj-nombre">${esc(f.nombre || 'Sin nombre')}</span>${dueno ? `<span class="pj-dueno">${esc(dueno)}</span>` : ''}</a>` +
+            `<button type="button" class="pj-inactivar" data-dar-personaje="${esc(f.id)}" title="Darle un ítem, DDE o despojos a ${esc(f.nombre || 'este personaje')}: le entra directo y le salta un cartel">🤝</button>` +
             `<button type="button" class="pj-inactivar" data-inactivo-personaje="${esc(f.id)}" title="${inactivo ? 'Inactivo: no cuenta para la experiencia, el botín, los despojos, la venta del baúl ni el escaneo. Tocá para activarlo' : 'Activo. Tocá para marcarlo inactivo (no vino, observa): deja de contar para la experiencia, el botín, los despojos, la venta del baúl y el escaneo'}">${inactivo ? '💤' : '✓'}</button>` +
             `<button type="button" class="pj-borrar" data-borrar-personaje="${esc(f.id)}" data-nombre="${esc(f.nombre || 'Sin nombre')}" title="Borrar a ${esc(f.nombre || 'este personaje')} de la partida">✕</button>
           </div>`;
@@ -31,6 +32,7 @@ async function renderListaPersonajes(){
     caja.querySelectorAll('[data-borrar-personaje]').forEach(b => {
       b.onclick = () => borrarPersonajeGM(b.dataset.borrarPersonaje, b.dataset.nombre, b);
     });
+    caja.querySelectorAll('[data-dar-personaje]').forEach(b => { b.onclick = () => abrirDarJugadorGM({marcados: [b.dataset.darPersonaje]}); });   // 🤝 (js/04)
     caja.querySelectorAll('[data-inactivo-personaje]').forEach(b => {
       b.onclick = async () => { const id = b.dataset.inactivoPersonaje; b.disabled = true; const s = await CombateFin.fueraCambiar(id, !afuera.has(id)); if(typeof jugadoresFueraGM !== 'undefined'){ jugadoresFueraGM = new Set(s); renderMapasBarra(); } renderListaPersonajes(); };
     });
@@ -144,7 +146,7 @@ async function borrarPersonajeGM(id, nombre, boton){
   if(!(await Confirmar.preguntar(aviso, {titulo: 'Borrar personaje', si: 'Borrar', peligro: true}))) return;
   const escrito = await Confirmar.texto(`Para confirmar el borrado, escribí el nombre tal cual: ${nombre}`, {titulo: 'Borrar', icono: '🗑', si: 'Borrar', max: 80});
   if(escrito === null) return;
-  if(escrito.trim().toLowerCase() !== nombre.trim().toLowerCase()){
+  if(escrito.replace(/\s+/g, ' ').trim().toLowerCase() !== nombre.replace(/\s+/g, ' ').trim().toLowerCase()){   // (2026-11-18: un nombre con dos espacios seguidos no se podía escribir igual: la pantalla los muestra como uno)
     toast('El nombre no coincide — no se borró nada');
     return;
   }
@@ -217,6 +219,7 @@ $('#scrim-editar-creep').addEventListener('mousedown', e => { if(e.target.id ===
 $('#editar-creep-guardar').onclick = () => guardarEditarCreep();
 $('#editar-creep-cancelar').onclick = () => cancelarEditarCreep();
 $('#veritem-x').onclick = () => $('#scrim-ver-item').classList.remove('open');
+$('#veritem-dar').onclick = () => { const it = verItemActual; $('#scrim-ver-item').classList.remove('open'); if(it) abrirDarJugadorGM({item: it}); };   // 🤝
 $('#veritem-editar').onclick = () => { $('#scrim-ver-item').classList.remove('open'); editarYSubirItemGM(verItemActual); };
 $('#veritem-baja').onclick = async () => {
   if(!verItemActual) return;
@@ -338,10 +341,13 @@ $('#revivircreep-confirmar').onclick = () => {
   if(!sc) return;
   const {val} = calcularHpRevivirCreep();
   sc.hp = val;
+  const idos = Combatiente.volverLimpio(sc, 'estados', 'revive');   // ☥ al volver se van los estados (el punto común: comun/combatiente.js)
+  Combatiente.vueltaTomar(sc);
   revivirCreepId = null;
   $('#scrim-revivir-creep').classList.remove('open');
   renderAll();
-  toast(`${sc.nombre} revivido con ${fmt(val)} HP`);
+  toast(`${sc.nombre} revivido con ${fmt(val)} HP${idos.length ? ` · ${Combatiente.vueltaTxt(sc.nombre, idos)}` : ''}`);
+  if(idos.length){ try{ mesaLinea(Combatiente.vueltaTxt(sc.nombre, idos), 'recordatorio'); }catch(e){} }
 };
 $('#revivircreep-cancel').onclick = () => { revivirCreepId = null; $('#scrim-revivir-creep').classList.remove('open'); };
 $('#revivircreep-x').onclick = () => { revivirCreepId = null; $('#scrim-revivir-creep').classList.remove('open'); };

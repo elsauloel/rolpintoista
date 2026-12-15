@@ -42,7 +42,7 @@ function arcoBonos(mio, t, ataque, tiro){
   if(!mio || !t || !ataque || !ataque.rango || ataque.hab) return tiro;
   // 🎯 Apuntar (Shooter, 2026-10-11): +X PdG y Crítico potente +2X en este disparo (2026-11-05, dueño: el potente al doble, tope +6); el estado se gasta al disparar (arcoApuntarGastar, js/13).
   const ax = Combatiente.apuntandoX(((vinculo(mio) || {}).resumen || {}).estados);
-  if(ax) tiro = arcoSumar(tiro, {pdg: ax, critpot: Math.min(6, 2 * ax)}, `apuntando (+${ax})`);
+  if(ax) tiro = arcoSumar(tiro, {pdg: ax, critpot: Math.min(8, 2 * ax)}, `apuntando (+${ax})`);
   const apc = apuntaCreep(mio);   // 🎯 Tiro a la cabeza de un creep (2026-10-21): +2 PdG, Crítico frecuente +1 y potente +3 (2026-11-05)
   if(apc) tiro = arcoSumar(tiro, {pdg: num(apc.apunta.pdg), crit: num(apc.apunta.crit), critpot: num(apc.apunta.critpot)}, 'apuntando a la cabeza');
   tiro = repeticionBonos(mio, t, ataque, tiro);   // 🔁 Repetición (Shooter, 2026-10-13)
@@ -60,9 +60,13 @@ function arcoBonos(mio, t, ataque, tiro){
   // 🎯 Las de ballesta (2026-10-11): alcance con caída, apuntada firme, tirador de apoyo, remate y el primer disparo del combate.
   const ca = Combatiente.caidaDano(ataque, d, ataque.alcance);
   if(ca) tiro = arcoSumar(tiro, {fijo: ca.fijo}, `caída (${ca.extra} de más)`);
-  if(num(ataque.apuntadaFirme) > 0 && !seMovioEsteTurno(mio.id) && !seMovioTurnoAnterior(mio.id)) tiro = arcoSumar(tiro, {pdg: Math.round(num(ataque.apuntadaFirme))}, 'apuntada firme');
+  if(num(ataque.apuntadaFirme) > 0 && (typeof apuntadaFirmeActiva === 'function' ? apuntadaFirmeActiva(mio.id) : !seMovioEsteTurno(mio.id) && !seMovioTurnoAnterior(mio.id))) tiro = arcoSumar(tiro, {pdg: Math.round(num(ataque.apuntadaFirme))}, 'apuntada firme');
   if(num(ataque.tiradorApoyo) > 0 && arcoAliadoPegado(mio, t)) tiro = arcoSumar(tiro, {pdg: Math.round(num(ataque.tiradorApoyo))}, 'tirador de apoyo');
   if(num(ataque.remate) > 0 && arcoQuieto(t)) tiro = arcoSumar(tiro, {crit: Math.round(num(ataque.remate))}, 'remate');
+  // 🎯 Leña al caído (golpeGracia, 2026-12-08): +N de daño contra un objetivo con la mitad de la vida o menos (la vida, como el Remate: js/69).
+  if(num(ataque.golpeGracia) > 0 && typeof remateVida === 'function'){ const v = remateVida(t); if(v !== null && v <= 0.5) tiro = arcoSumar(tiro, {fijo: Math.round(num(ataque.golpeGracia))}, 'leña al caído'); }
+  // 🕊 Tiro al vuelo (tiroVuelo, 2026-12-08): +N PdG contra lo que vuela o levita.
+  if(num(ataque.tiroVuelo) > 0 && ((typeof vuelaToken === 'function' && vuelaToken(t)) || (typeof statPiesDe === 'function' && statPiesDe(t, 'levitar') > 0))) tiro = arcoSumar(tiro, {pdg: Math.round(num(ataque.tiroVuelo))}, 'tiro al vuelo');
   // 🏹 Las de los arcos Comunes (2026-10-11).
   const emb = modoMapa === 'combate' && !emboscadaUsadas.has(mio.id + '·pot');
   if(emb && (num(ataque.emboscadaPot) > 0 || num(ataque.emboscadaPdg) > 0)){
@@ -75,7 +79,7 @@ function arcoBonos(mio, t, ataque, tiro){
   if(ataque.abanico && enTurno.disparos > 0 && enTurno.blanco && enTurno.blanco !== t.id) tiro = arcoSumar(tiro, {pdg: 1}, 'abanico');
   const lec = arcoLectura.get(mio.id);
   if(ataque.lectura && lec && lec.blanco === t.id && lec.golpes > 0) tiro = arcoSumar(tiro, {pdg: Math.min(Combatiente.lecturaTope(ataque), lec.golpes)}, 'lectura del viento');
-  if(num(ataque.contraCorre) > 0 && typeof window.mapaCasillerosUltimoTurno === 'function' && window.mapaCasillerosUltimoTurno(t.id) >= 3) tiro = arcoSumar(tiro, {pdg: Math.round(num(ataque.contraCorre))}, 'contra el que corre');
+  if(num(ataque.contraCorre) > 0 && typeof window.mapaCasillerosUltimoTurno === 'function' && window.mapaCasillerosUltimoTurno(t.id) >= 3) tiro = arcoSumar(tiro, {pdg: Math.round(num(ataque.contraCorre))}, 'blanco en movimiento');
   if(num(ataque.matagente) > 0 && arcoTipoCriatura(t, ['humano', 'humanoide'])) tiro = arcoSumar(tiro, {fijo: Math.round(num(ataque.matagente))}, 'contra humanos');
   if(num(ataque.matasobrenatural) > 0 && arcoTipoCriatura(t, SOBRENATURAL)) tiro = arcoSumar(tiro, {fijo: Math.round(num(ataque.matasobrenatural))}, 'contra lo sobrenatural');
   if(num(ataque.arcoDuroPdg) < 0) tiro = arcoSumar(tiro, {pdg: num(ataque.arcoDuroPdg)}, 'arco duro (poca Fuerza)');
@@ -88,6 +92,46 @@ function arcoBonos(mio, t, ataque, tiro){
     primerDisparoUsados.add(mio.id);
   }
   return tiro;
+}
+/* 🏷 Los bonos contra ESTE blanco, para mostrarlos al apuntar (dueño, 2026-12-08: «si entre tus múltiples objetivos hay uno que tenga menos de la
+   mitad de la vida, que lata y diga leña al caído… lo mismo con tiro al vuelo»). Las mismas condiciones que arcoBonos, sin tocar nada (no gasta la
+   Emboscada ni cuenta disparos). → los nombres de los bonos que valen contra ese blanco. */
+function arcoBonosContra(mio, t, ataque){
+  const L = [];
+  if(!mio || !t || !ataque || ataque.hab) return L;
+  try{
+    // 🗡 Por la espalda del arma (cuerpo a cuerpo o de rango; dueño, 2026-12-08: «también las de cuerpo a cuerpo, aunque no estén en su rango»):
+    // en sigilo y en la cuña ciega del rival (porLaEspalda, js/13), a cualquier distancia: así se sabe a quién conviene ir a buscar.
+    if(ataque.espalda && typeof porLaEspalda === 'function' && porLaEspalda(mio, t)) L.push('Por la espalda');
+    if(!ataque.rango) return L;   // las demás (las de arco y ballesta) solo vienen en un arma de rango (Combatiente.ataqueDeArma)
+    if(num(ataque.matabestias) > 0 && arcoEsBestia(t)) L.push('Matabestias');
+    if(num(ataque.contraMarcado) > 0 && marcado(t)) L.push('Contra el Marcado');
+    const es = ataque.espaldaDistancia;
+    if(es && (num(es.pdg) > 0 || num(es.fijo) > 0) && arcoPorLaEspalda(mio, t) && !L.includes('Por la espalda')) L.push('Por la espalda');
+    if(num(ataque.tiradorApoyo) > 0 && arcoAliadoPegado(mio, t)) L.push('Tirador de apoyo');
+    if(num(ataque.remate) > 0 && arcoQuieto(t)) L.push('Remate');
+    if(num(ataque.golpeGracia) > 0 && typeof remateVida === 'function'){ const v = remateVida(t); if(v !== null && v <= 0.5) L.push('Leña al caído'); }
+    if(num(ataque.tiroVuelo) > 0 && ((typeof vuelaToken === 'function' && vuelaToken(t)) || (typeof statPiesDe === 'function' && statPiesDe(t, 'levitar') > 0))) L.push('Tiro al vuelo');
+    const lec = arcoLectura.get(mio.id);
+    if(ataque.lectura && lec && lec.blanco === t.id && lec.golpes > 0) L.push('Lectura del viento');
+    if(num(ataque.contraCorre) > 0 && typeof window.mapaCasillerosUltimoTurno === 'function' && window.mapaCasillerosUltimoTurno(t.id) >= 3) L.push('Blanco en movimiento');
+    if(num(ataque.matagente) > 0 && arcoTipoCriatura(t, ['humano', 'humanoide'])) L.push('Contra humanos');
+    if(num(ataque.matasobrenatural) > 0 && arcoTipoCriatura(t, SOBRENATURAL)) L.push('Contra lo sobrenatural');
+  }catch(err){ console.error('Bonos contra el blanco:', err); }
+  return L;
+}
+let objetivosBonos = null;   // tokenId → [nombres de bonos]: se dibujan como etiqueta sobre el token mientras se apunta (js/05)
+function arcoResaltarBonos(mio, ataque, esValido){
+  objetivosBonos = null;
+  if(!mio || !ataque || ataque.hab) return [];
+  const m = new Map();
+  tokens.forEach((t, id) => {
+    if(id === mio.id || (typeof tiroTokenVisible === 'function' && !tiroTokenVisible(t)) || (esValido && !esValido(t))) return;
+    const L = arcoBonosContra(mio, {...t, id}, ataque);
+    if(L.length) m.set(id, L);
+  });
+  objetivosBonos = m.size ? m : null;
+  return [...m.entries()].map(([id, L]) => `${(tokens.get(id) || {}).nombre || '?'} (${L.join(', ').toLowerCase()})`);
 }
 /* 🏹 Lo que el arco recuerda entre disparos (2026-10-11, en la pantalla de quien dispara): los disparos de este turno (Respiración, Abanico) y si
    el último fue crítico (Racha); los golpes seguidos al mismo blanco (Lectura del viento); y, para Encadenar, si el último pegó (lo guarda en el

@@ -158,7 +158,7 @@ function lootEspTotal(){
 }
 
 // Puntos de Job que costó (1 si no dice otra cosa).
-function jobCostoDe(x){ return FichaLupa.jobCostoDe(x); }   // comun/ficha-lupa.js
+function jobCostoDe(x){ return FichaLupa.jobCostoDe(x, S.meta); }   // comun/ficha-lupa.js (una habilidad de clase, según la clase del personaje)
 
 // Inteligencia (el nuevo significado, reintroducido 2026-09-18 tras liberar
 // el nombre al renombrar el atributo viejo a Especial): no es un atributo
@@ -269,7 +269,8 @@ function renderBotoneraSiAbierta(){
 
 function jobBudget(){
   const total = FichaCalculo.jobTotal(S.meta.nivel);   // 3 al nivel 1 y 3 más por nivel (comun/ficha-calculo.js)
-  const gastado = [...S.habilidades, ...S.pasivas].reduce((a, x) => a + jobCostoDe(x), 0);
+  const gastado = [...S.habilidades, ...S.pasivas].reduce((a, x) => a + jobCostoDe(x), 0)
+    + (typeof ClasesPj !== 'undefined' ? ClasesPj.jobDesbloqueos(S.meta) : 0);   // 💎 las piedras de clase: 1 + 2 + … (js/15-clases.js)
   return {total, gastado, resto: total - gastado};
 }
 
@@ -277,23 +278,33 @@ function renderJob(){
   const jb = jobBudget();
   const box = $('#c-job');
   box.classList.toggle('penal', jb.resto < 0);
-  $('#v-job').textContent = fmt(jb.resto);
-  $('#v-job-sub').textContent = `${jb.gastado} usados de ${jb.total}`;
+  $('#v-job').textContent = jb.resto < 0 ? '−' + fmt(-jb.resto) : fmt(jb.resto);
+  // 💼 En deuda (2026-11-30): en rojo, con el cartelito; no bloquea nada.
+  $('#v-job-sub').innerHTML = `${jb.gastado} usados de ${jb.total}` + (jb.resto < 0
+    ? `<span class="job-deuda">Debe ${fmt(-jb.resto)} de Job: los va recuperando con los próximos que gane.</span>` : '')
+    + `<span class="job-ver">🔍 Ver en qué se gastó ▸</span>`;   // (dueño, 2026-11-30: «a simple vista no se nota» que se puede tocar)
+  const dock = document.querySelector('[data-dock-panel="prog"] .dock-txt');
+  if(dock) dock.innerHTML = 'Exp y Job' + (jb.resto < 0 ? ` <b class="job-deuda-dock" title="Debe ${fmt(-jb.resto)} de Job">−${fmt(-jb.resto)}</b>` : '');
   box.title = jb.resto < 0
-    ? `Te pasaste por ${Math.abs(jb.resto)}: ${jb.gastado} puntos gastados en habilidades/pasivas contra ${jb.total} disponibles.`
-    : `${jb.total} puntos (3 base + 2 por nivel) − ${jb.gastado} usados = ${jb.resto} disponibles.`;
+    ? `Debe ${Math.abs(jb.resto)} de Job: ${jb.gastado} puntos gastados (habilidades, pasivas y clases desbloqueadas) contra ${jb.total} disponibles. No bloquea nada: los va recuperando con los próximos que gane.`
+    : `${jb.total} puntos (3 base + 3 por nivel) − ${jb.gastado} usados = ${jb.resto} disponibles.`;
 }
 
 // Para trackear en qué se fueron los puntos de Job: la lista completa de
 // habilidades y pasivas adquiridas con Job, clickeables para ir directo
 // a verlas.
+// «de Debuffer», «de tu clase»…: de qué clase es la habilidad, para entender su costo (comun/clases-personaje.js).
+function jobListaDeClase(x){
+  return typeof ClasesPj === 'undefined' ? '' : ' ' + ClasesPj.origenHab(S.meta, x).corto;   // siempre dice de dónde salió (dueño, 2026-11-30)
+}
 function abrirJobLista(){
   const con = [
     ...S.habilidades.filter(x => x.job !== false).map(x => ({...x, tipo:'habilidades'})),
     ...S.pasivas.filter(x => x.job !== false).map(x => ({...x, tipo:'pasivas'})),
   ];
-  $('#job-lista').innerHTML = con.length
-    ? con.map(x => `<button type="button" class="btn ghost" data-jobver="${x.tipo}:${x.id}" style="width:100%;text-align:left">${esc(x.nombre)} <span class="hint" style="float:right">${x.tipo === "habilidades" ? "Habilidad" : "Pasiva"} · ${fmt(jobCostoDe(x))} Job</span></button>`).join('')
+  const desb = typeof ClasesPj !== 'undefined' ? ClasesPj.extras(S.meta) : [];
+  $('#job-lista').innerHTML = (con.length || desb.length)
+    ? desb.map((id, i) => `<div class="btn ghost" style="width:100%;text-align:left;cursor:default">💎 Piedra de ${esc(ClasesPj.nombre(id))} <span class="hint" style="float:right">Desbloqueada · ${fmt(i + 1)} Job</span></div>`).join('') + con.map(x => `<button type="button" class="btn ghost" data-jobver="${x.tipo}:${x.id}" style="width:100%;text-align:left">${esc(x.nombre)} <span class="hint" style="float:right">${x.tipo === "habilidades" ? "Habilidad" + jobListaDeClase(x) : "Pasiva"} · ${fmt(jobCostoDe(x))} Job</span></button>`).join('')
     : `<div class="hint">Todavía no gastaste puntos de Job en nada.</div>`;
   $('#scrim-job').classList.add('open');
 }
@@ -311,14 +322,19 @@ function renderAll(){
   // Cualquier ficha que llegue (archivo, mesa, otra ventana) pasa por acá.
   migrarEstadoIt2(S);
   migrarEstadoEspecial(S);
+  // 💨 La Prisa de antes (ir primero, o +5 al número del dado) pasa sola a la de ahora (+5 fijo al resultado, 2026-11-22); se guarda sola.
+  if(typeof Combatiente !== 'undefined' && Combatiente.pasivasAlDia){ Combatiente.pasivasAlDia(S.pasivas); (S.invocaciones || []).forEach(i => i && Combatiente.pasivasAlDia(i.pasivas)); }
   { const alDia = FichaGuardado.migrarHabsDeClase(S);   // 🔄 P222: las de clase siguen a su clase (se guarda sola, como cualquier cambio)
     if(alDia.length && !(typeof fichaVivo !== 'undefined' && fichaVivo && fichaVivo.soloLectura)) toast(`🔄 Se pusieron al día con su clase: ${alDia.join(', ')}`); }
-  if(typeof Combatiente !== 'undefined' && Combatiente.ponerAlDiaItemsFabrica && Combatiente.ponerAlDiaItemsFabrica(S.inventario)
-     && !(typeof fichaVivo !== 'undefined' && fichaVivo && fichaVivo.soloLectura)) toast('🔄 Se pusieron al día ítems del catálogo (la Varita del destello)');   // (2026-10-31)
+  if(typeof Combatiente !== 'undefined' && Combatiente.ponerAlDiaItemsFabrica && (Combatiente.ponerAlDiaItemsFabrica(S.inventario) | Combatiente.ponerAlDiaItemsFabrica(S.cinturon))   // (💤 y el cinturón, P295)
+     && !(typeof fichaVivo !== 'undefined' && fichaVivo && fichaVivo.soloLectura)) toast('🔄 Se pusieron al día ítems del catálogo que cambiaron');   // (2026-10-31)
   if(S.nitros === null || S.nitros === undefined) S.nitros = nitrosMaximo();
   $('#f-nombre').value = S.meta.nombre;
   fichaIdentidadRender();  // por si cambió el nombre del personaje
-  ['raza','clase','subclase','nivel','exp','dde','wildcards','wildcardsMax'].forEach(k => $('#f-'+k).value = S.meta[k]);
+  if(typeof ClasesPj !== 'undefined') ClasesPj.reconocer(S.meta);   // 🧑 una clase escrita a mano que es justo una de la lista (js/15-clases.js)
+  if(typeof ClasesPj !== 'undefined') ClasesPj.congelar(S.meta, S.habilidades);   // 💎 las de antes quedan con lo que cuestan hoy (sin devolución si después se compra la piedra)
+  ['raza','clase','subclase','nivel','exp','dde','wildcards','wildcardsMax'].forEach(k => $('#f-'+k).value = S.meta[k] ?? '');
+  if(typeof renderClases === 'function') renderClases();
   if($('#f-pacto')) $('#f-pacto').value = S.meta.pacto ? 'si' : 'no';   // 😇 (2026-10-28)
   renderPortrait();
   $('#f-loot-normal').value = S.loot.normal;
@@ -340,6 +356,9 @@ function renderAll(){
   renderInteligencia();
   renderExp();
   renderInvocaciones();
+  // 🛡 La ventana de Equipo abierta también (2026-12-02, al probar la marca del arma encantada: si el encanto llegaba desde otra pantalla —un aliado
+  // Support, el GM—, la silueta no lo mostraba hasta el próximo cambio propio).
+  if(typeof renderEquipo === 'function' && $('#scrim-equipo') && $('#scrim-equipo').classList.contains('open')) renderEquipo();
 }
 
 // Igual que configEfectoDe: el catálogo es la referencia fresca, gana
@@ -390,8 +409,20 @@ function sincronizarEstadosDeEquipo(){
   });
 }
 
+/* 🔥 El Arma elemental va con el arma (2026-11-28, P374): si el arma encantada ya no está en la mano, el estado se va, con su aviso. Solo avisa la
+   pantalla que puede guardar al personaje (su dueño o el GM editándolo), como la caída (js/02). */
+function revisarArmaElementalFicha(){
+  const sacados = FichaAcciones.revisarArmaDeEstados(S);
+  if(!sacados.length) return;
+  const puede = !(typeof fichaVivo !== 'undefined' && fichaVivo && fichaVivo.soloLectura && !fichaVivo.editaGM);
+  const txt = Combatiente.armaFueraTxt(((S.meta && S.meta.nombre) || '').trim() || 'Tu personaje', sacados);
+  if(puede && txt){ toast(txt); try{ mesaLinea(txt, 'recordatorio'); }catch(e){} }
+}
+
 function refresh(){
+  if(typeof piedraRevisar === 'function') piedraRevisar();   // 🔓 la piedra por cantidad que ya no conviene se deshace (js/15, 2026-12-01)
   sincronizarEstadosDeEquipo();
+  revisarArmaElementalFicha();
   Combatiente.sincronizarEstadosDePasivas(S.efectos = Array.isArray(S.efectos) ? S.efectos : [], S.pasivas, estadosPresetFicha(), uid);   // la pasiva que da un estado (2026-10-16)
   renderAttrs(); renderArmadura(); renderVitals(); renderJob(); renderInteligencia(); renderExp(); renderNitros();
   renderList('efectos');

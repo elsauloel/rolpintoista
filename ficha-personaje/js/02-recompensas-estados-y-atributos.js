@@ -23,8 +23,16 @@ async function recompensasRevisar(){
       renderExp();
       $('#f-dde').value = fmt(S.meta.dde);
       $('#f-loot-normal').value = S.loot.normal;
+      if(r.regalo){ $('#f-loot-magico').value = S.loot.magico; renderLootEspecial(); }
       if(r.vueltas || (r.items && r.items.length)){ renderInventario(); renderList('cinturon'); }
       refresh();
+      // 🤝 Lo que el GM dio a mano (comun/dar-jugador.js, 2026-11-21): ya entró; el cartel al centro con «Aceptar» es el «enterado».
+      if(r.regalo){
+        const nombre = ((S.meta && S.meta.nombre) || '').trim();
+        DarJugador.cartel({nombre, de: r.regalo.de, lineas: r.regalo.lineas, pasada: r.regalo.pasada});
+        if(r.regalo.pasada) mesaLinea(`⚠ ${nombre || 'Un personaje'} recibió ${r.partes.join(', ')} y su mochila quedó pasada (${r.regalo.pasada.usada} de ${r.regalo.pasada.cap} ranuras)`, 'recordatorio', nombre);
+        continue;
+      }
       if(r.partes.length) toast(`🎁 ${r.partes.join(' · ')}`);
       const vueltas = Recibidos.textoVueltas(r.vueltas);
       if(vueltas) toast(vueltas);
@@ -45,11 +53,26 @@ async function estadosRevisar(){
   if(!mios.length) return;
   estadosAplicando = true;
   try{
+    // 🐞 (2026-11-20) Un aviso tomado que no se llega a aplicar vuelve a la cola (Recibidos.noAplicados) en vez de perderse en silencio; lo que frena
+    // una inmunidad queda en la Mesa (FichaAcciones, por habUi.recordatorios). Y lo aplicado se guarda YA: si esperaba al guardado de cada segundo,
+    // un cambio que llegara de otra pantalla en ese rato (el mapa pasando el turno) lo pisaba.
+    const nombre = ((S.meta && S.meta.nombre) || '').trim();
+    const uiCola = {toast: t => toast(t), mesa: t => { if(typeof mesaLinea === 'function') mesaLinea(t, 'alerta-roja', nombre); }};
+    let aplicados = false;
     for(const d of mios){
       const tomada = await Recibidos.tomar(d, fichaControloYo(f));
-      if(!tomada || fichaVivo !== f) continue;
-      if(Recibidos.estado(S, d, habUi).inv) renderInvocaciones();
+      if(!tomada) continue;
+      if(fichaVivo !== f){ await Recibidos.noAplicados([d], nombre, 'se cerró su ficha justo en ese momento', uiCola); continue; }
+      try{
+        if(Recibidos.estado(S, d, habUi).inv) renderInvocaciones();
+        Recibidos.hecho(d);
+        aplicados = true;
+      }catch(err){
+        console.error('No se pudo aplicar un estado recibido:', Recibidos.nombreDe(d), err);
+        await Recibidos.noAplicados([d], nombre, 'falló al aplicarlo', uiCola);
+      }
     }
+    if(aplicados && fichaVivo === f && typeof fichaGuardarTick === 'function') fichaGuardarTick(true);
   }catch(err){
     console.error('No se pudieron aplicar los estados recibidos:', err);
   }finally{
@@ -221,12 +244,58 @@ function revisarAnkh(){
 
 function revisarMuerte(){
   const r = FichaAcciones.revisarMuerte(S);
+  caidaInvocacionesContar();   // ☠ una invocación que cayó perdió sus estados (2026-11-28)
+  Combatiente.caidaTomar(S);   // (lo del personaje se cuenta abajo, con r.sacados)
   if(r.vivo){
     if(r.revivio) $('#overlay-muerte').classList.remove('open');
     return;
   }
-  if(r.cayo) $('#scrim-muerte').classList.add('open');
+  // 💀 (2026-11-23, P270) Al caer se le fueron los estados (FichaAcciones.revisarMuerte): la ficha suelta también lo cuenta, como el mapa
+  // («💀 X cayó: se le fueron N estados (…)»). Solo la pantalla que puede guardar al personaje (su dueño, o el GM editándolo): así un mirón no la repite.
+  if(r.cayo && (r.sacados || []).length){
+    try{ renderList('efectos'); }catch(e){}
+    const puede = !(typeof fichaVivo !== 'undefined' && fichaVivo && fichaVivo.soloLectura && !fichaVivo.editaGM);
+    const txtC = Combatiente.caidaTxt(((S.meta && S.meta.nombre) || '').trim() || 'Tu personaje', r.sacados);
+    if(puede && txtC){ toast(txtC); try{ mesaLinea(txtC, 'recordatorio'); }catch(e){} }
+  }
+  // ☥ (2026-11-20) Con más de una forma de volver no revive solo: en vez del cartel de «caíste», la pregunta de con qué vuelve.
+  if(r.cayo){ if(FichaAcciones.volverPendiente(S).length > 1) preguntarVolver(); else muerteAbrir(); }
   renderOverlayMuerte();
+}
+// ☠ Las invocaciones que cayeron y perdieron estados (FichaAcciones.revisarMuerte → Combatiente.caerInvLimpio): toast y línea en la Mesa, como el personaje.
+function caidaInvocacionesContar(){
+  const puede = !(typeof fichaVivo !== 'undefined' && fichaVivo && fichaVivo.soloLectura && !fichaVivo.editaGM);
+  (S.invocaciones || []).forEach(inv => {
+    const s = inv && Combatiente.caidaTomar(inv);
+    if(!s || !puede) return;
+    const txt = Combatiente.caidaTxt(String(inv.nombre || '').trim() || 'Tu invocación', s);
+    if(txt){ toast(txt); try{ mesaLinea(txt, 'recordatorio'); }catch(e){} }
+    try{ renderInvocaciones(); }catch(e){}
+  });
+}
+/* ☥ ¿Con qué volvés? (dueño, 2026-11-20): caído y con más de una forma de volver (el Pacto, un Ankh en el cinturón, la Llama de Fénix), elige cuál usa;
+   las otras no se gastan (FichaAcciones.volverCon). Si lo cierra, sigue caído: el botón ☥ de la pantalla roja lo vuelve a abrir. */
+let volverAbierto = false;
+async function preguntarVolver(){
+  const formas = FichaAcciones.volverPendiente(S);
+  if(formas.length < 2 || volverAbierto) return;
+  const gm = !!(typeof fichaVivo !== 'undefined' && fichaVivo && fichaVivo.editaGM);
+  if(typeof fichaVivo !== 'undefined' && fichaVivo && fichaVivo.soloLectura && !gm){ toast('Es de otro jugador: elige él, o el GM con el ☥ de su token en el mapa'); return; }
+  volverAbierto = true;
+  try{
+    const nom = ((S.meta && S.meta.nombre) || '').trim() || 'Tu personaje';
+    const c = Combatiente.volverOpciones(nom, formas, gm);
+    const id = await Confirmar.elegir(c.texto, c.o);
+    if(!id) return;
+    const salvado = FichaAcciones.volverCon(S, id);
+    if(!salvado) return;
+    $('#f-hp').value = S.hp;
+    refresh();
+    renderOverlayMuerte();
+    const txt = Combatiente.volverTxt(nom, salvado, {elegido: true, porGM: gm});
+    toast(txt);
+    try{ mesaLinea(txt, 'recordatorio'); }catch(e){}
+  }finally{ volverAbierto = false; }
 }
 
 function renderOverlayMuerte(){
@@ -235,6 +304,7 @@ function renderOverlayMuerte(){
   if(!S.muerto || !S.muerto.activo){ $('#overlay-muerte').classList.remove('open'); return; }
   $('#overlay-muerte').classList.add('open');
   $('#btn-revivir').style.display = S.muerto.definitivo ? 'none' : '';
+  if($('#btn-volver')){ $('#btn-volver').style.display = FichaAcciones.volverPendiente(S).length > 1 ? '' : 'none'; $('#btn-volver').onclick = preguntarVolver; }
   $('#overlay-muerte-centro').innerHTML = S.muerto.definitivo
     ? `<div class="muerte-final">TE HAS MORIDO BIEN MUERTO Y YA NO HAY VUELTA ATRÁS</div>`
     : `<div class="muerte-label">INCONSCIENTE · turnos hasta morir:</div><div class="muerte-numero">${fmt(S.muerto.turnos)}</div>`;
@@ -243,17 +313,33 @@ function renderOverlayMuerte(){
 function renderVitals(){
   revisarAnkh();
   revisarMuerte();
+  // ☥ Si en esta pasada volvió de la muerte (del modo que sea), se le fueron los estados (Combatiente.volverLimpio): acá se cuenta.
+  const vuelta = Combatiente.vueltaTomar(S);
+  if(vuelta && vuelta.sacados.length){
+    const txtV = Combatiente.vueltaTxt(((S.meta && S.meta.nombre) || '').trim() || 'Tu personaje', vuelta.sacados);
+    toast(txtV);
+    try{ mesaLinea(txtV, 'recordatorio'); }catch(e){}
+    try{ renderList('efectos'); }catch(e){}
+  }
   const c = compute();
   const hpmax = Number.isNaN(c.final.hpmax) ? 0 : c.final.hpmax;
   $('#v-hpmax').textContent = fmt(hpmax);
   // El HP puede quedar en negativo internamente (overkill), pero en el
   // contador de la cabecera nunca se muestra por debajo de 0.
-  if(document.activeElement !== $('#f-hp')) $('#f-hp').value = fmt(Math.max(0, num(S.hp)));
+  // ❤ La Vida extra se muestra como vida (dueño, 2026-11-18: «100/35»): sin tocar la caja, vida + Vida extra; al entrar a escribir, la vida sola
+  // (lo que se escribe o suma es la vida, como siempre) y un detalle chico al lado del máximo.
+  const extra = Combatiente.vidaExtraDe(S.efectos);
+  if(document.activeElement !== $('#f-hp')) $('#f-hp').value = fmt(Math.max(0, num(S.hp)) + extra);
+  $('#f-hp').title = extra > 0 ? `Vida ${fmt(Math.max(0, num(S.hp)))} + Vida extra ${fmt(extra)} = ${fmt(Math.max(0, num(S.hp)) + extra)}. Al escribir, cambiás la vida (sin la Vida extra): un número la fija, +50 / -35 suma o resta.`
+    : 'Escribí un número para fijarlo, o +50 / -35 para sumar o restar al valor actual y apretá Enter';
+  { let d = document.getElementById('v-hp-extra');
+    if(!d && extra > 0){ d = document.createElement('span'); d.id = 'v-hp-extra'; d.style.cssText = 'font-size:11px;opacity:.75;margin-left:6px;white-space:nowrap'; $('#v-hpmax').parentNode.appendChild(d); }
+    if(d) d.textContent = extra > 0 ? `(❤+${fmt(extra)} de Vida extra)` : ''; }
   $('#bar-hp').style.width = pct(S.hp, hpmax);
 
   // capacidad
   const crg = Number.isNaN(c.final.crgmax) ? 0 : c.final.crgmax;
-  setCap('equipo', c.pesoEquipado, crg);
+  setCap('equipo', c.pesoTotal, crg);   // ⚖ lo equipado + las ranuras de más de la mochila (2026-11-23, P312)
   const capMochilaTotal = capMochilaEfectivo();
   setCap('mochila', FichaEquipo.mochilaUsada(S), capMochilaTotal);   // con el Morral de cazador, los trofeos no ocupan (2026-10-05)
   const bonusMochila = capMochilaTotal - num(S.caps.mochila);
@@ -274,8 +360,10 @@ function renderVitals(){
   if(document.activeElement !== $('#f-sp-vital')) $('#f-sp-vital').value = fmt(Math.max(0, sp));
   $('#v-spmax-vital').textContent = fmt(spMax);
   $('#bar-sp').style.width = pct(Math.max(0, sp), spMax);
+  // ⚖ (2026-11-23, P312) La cuenta suma las ranuras de más de la mochila (pesan 1 cada una); el sobrepeso también resta a la Iniciativa.
   $('#equipo-over').innerHTML = c.sobrecarga > 0
-    ? `Te pasás por ${fmt(c.sobrecarga)}: −${fmt(c.sobrecarga)} a la Evasión al tirarla, o pagás 1 No2 para evitarlo. ${IT2_PENDIENTE('regla de sobrepeso en prueba')}` : '';
+    ? `⚖ Sobrepeso: te pasás por ${fmt(c.sobrecarga)} (${esc(Combatiente.sobrepesoCuentaTxt({peso: c.pesoEquipado, ranuras: c.ranurasDeMas, crg}))}). Evasión −${fmt(c.sobrecarga)} al tirarla (o pagás 1 No2 para evitarlo), Parry, «Poner escudo» y dodge roll +1 No2, e Iniciativa −${fmt(c.sobrecarga)}.`
+    : c.ranurasDeMas > 0 ? `Tu mochila está pasada por ${fmt(c.ranurasDeMas)} ranura${c.ranurasDeMas === 1 ? '' : 's'}: pesa${c.ranurasDeMas === 1 ? '' : 'n'} ${fmt(c.ranurasDeMas)} (todavía sin sobrepeso).` : '';
 }
 
 // SP máximo = el calculado (Especial × 3 + bonos) + un ajuste a mano (`S.meta.spMaxExtra`, puede ser negativo) que se fija desde el
@@ -283,6 +371,18 @@ function renderVitals(){
 function spMaximo(c){ return FichaBotonera.spMaximo(S, c); }   // comun/ficha-botonera.js
 
 function nitrosMaximo(c){ return FichaBotonera.nitrosMaximo(S, c); }
+
+/* ⚖ El cartel del sobrepeso (2026-11-23, dueño, P312 y P313: «sale solo en la pantalla donde se hizo el cambio»): cuando el sobrepeso del personaje
+   sube, baja o se va, la ficha suelta lo muestra si el cambio lo guardó ELLA (el resumen dice qué pantalla lo guardó: Combatiente.sobrepesoAviso). Lo
+   que guarda otra persona (el GM, otro jugador) lo muestra el mapa del dueño. Adentro del mapa (la Botonera es esta ficha en un marco), el mapa
+   (js/132). Lo llama alDoc (js/12) con el resumen de antes y el de ahora; solo al dueño. */
+function sobrepesoCartelFicha(f, antes, ahora){
+  try{
+    if(!f || window.parent !== window || f.soloLectura || !fbUsuario || f.duenoUid !== fbUsuario.uid) return;
+    const a = Combatiente.sobrepesoAviso(antes, ahora, {yo: window.FICHA_PANTALLA, dueno: f.duenoUid});
+    if(a && typeof Confirmar !== 'undefined') Confirmar.avisar(a.texto, {titulo: a.titulo, icono: '⚖', si: 'Aceptar'});
+  }catch(err){ console.error('El cartel del sobrepeso:', err); }
+}
 
 function setCap(key, used, total){
   $('#cap-'+key+'-n').textContent = fmt(used);
@@ -369,7 +469,7 @@ function soltarse(forzar){ FichaAcciones.soltarse(S, forzar, {...accionesUi, reg
 // Consumir (comun/ficha-acciones.js): la vida, el estado, las tiradas y la trampa los pone la ficha; redibuja lo que cambió.
 const consumoUi = {
   toast: t => toast(t),
-  anunciar: a => { mesaLinea(a.texto); if(a.saqueSalio) toast(`⚡ Saque rápido: sacar ${a.item} del cinturón no te costó No2`); },   // 2026-10-05
+  anunciar: a => { mesaLinea(a.texto); if(a.saqueSalio) toast(Combatiente.saqueRapidoToast(a.item)); },   // 2026-10-05
   avisarSinNitros: (costo, accion, continuar) => avisarSinNitros(costo, accion, continuar),
   fijarHp: v => fijarHp(v),
   efecto: it => aplicarEfectoDeConsumo(it),
@@ -405,11 +505,12 @@ function tirarExtraDeItem(it){
     tiro = true;
   }
   const formula = (it.tiradaExtra || '').trim();
+  let rF = null;
   if(formula){
     const r = tirarDados(formula);
-    if(r){ registrarTirada(it.nombre, r); tiro = true; }
+    if(r){ registrarTirada(it.nombre, r); tiro = true; rF = r; }
   }
-  return tiro;
+  return {tiro, formula: rF};   // 🎲 la fórmula tirada va también a la línea ✋ de un consumible a mano (P284, 2026-11-24)
 }
 
 /* Ejecutar una habilidad tira SOLO la primera tirada que le corresponde: el stat vinculado (PdG, PdG.Esp u otro) o,

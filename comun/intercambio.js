@@ -27,7 +27,9 @@
      host = {maneja(fichaId) → ¿esta pantalla lo maneja?, leer(fichaId) → S o null (para dibujar),
              con(fichaId, async S => bool) → cambia al personaje y lo guarda (true = cambió),
              enCombate() → bool, tienda() → la tienda abierta o null, toast(t), propias() → los personajes que maneja,
-             adyacentes?(fichaId) → los ids de los personajes al lado de su token (sin esto, en combate se ofrecen todos con un aviso)}
+             adyacentes?(fichaId) → los ids de los personajes al lado de su token, o null si no se sabe (sin esto, en combate se ofrecen
+               todos con un aviso), prepararAdyacentes?(fichaId) → promesa: los vuelve a leer antes de dibujar y de preguntar (la ficha: los
+               tokens del mapa publicado, con adyacentesPublicado)}
    Ventanas: abrirDar(fichaId, {itemId}) (sin itemId: DDE y despojos, y lo que ya ofreciste), abrirBaul(fichaId).
    Para el resto: reservado(it), botonDar(it) (el botón de la mochila).
    ========================================================= */
@@ -86,6 +88,19 @@ const Intercambio = (() => {
     if(item && item.consumible && S.inventario.some(i => i.consumible && !reservado(i) && i.nombre === item.nombre)) return true;
     const cap = E().capMochila(S);
     return !(cap > 0 && E().mochilaUsada(S) + E().ranuras(item) > cap);
+  }
+  /* 🎒 La mochila no da (2026-11-23, dueño, P312: «el baúl y lo que te pasa otro jugador avisan y dejan seguir, como el 🤝 Dar, y el cartel muestra la
+     cuenta»): cuántas ranuras quedarían y el sobrepeso que eso da (cada ranura de más pesa 1). → true = seguir. */
+  async function siguePasada(S, it, que, si){
+    let txt = `${que}: tu mochila no da.`;
+    try{
+      const m = E().siRecibe(S, [it]);
+      txt = `${que}: tu mochila queda pasada (${fmt(m.usada)} de ${fmt(m.cap)} ranuras). Cada ranura de más pesa 1.`
+        + (m.despues > 0 ? `\n\n⚖ ${m.despues > m.antes ? (m.antes > 0 ? `Tu sobrepeso sube de ${fmt(m.antes)} a ${fmt(m.despues)}` : `Quedás con sobrepeso ${fmt(m.despues)}`) : `Seguís con sobrepeso ${fmt(m.despues)}`}: ${Combatiente.sobrepesoCuentaTxt(m.cuenta)}.`
+          : `\n\nTodavía sin sobrepeso: ${Combatiente.sobrepesoCuentaTxt(m.cuenta)}.`);
+    }catch(e){}
+    txt += '\n\nSe puede igual: después acomodala (sacá algo o guardalo en el baúl).';
+    return typeof Confirmar !== 'undefined' ? Confirmar.preguntar(txt, {titulo: 'Mochila llena', icono: '🎒', si, no: 'Volver'}) : confirm(txt);
   }
   // Una copia del ítem para mandar: sin lo que es de quien lo tiene.
   function copia(it, unidades){
@@ -256,7 +271,7 @@ const Intercambio = (() => {
       if(destino === 'equipar'){ if(entraEnManos(S, nuevo)){ nuevo.equipado = true; nuevo.aMano = false; return ' (equipado en la mano)'; } return ' (a la mochila: no le quedaba una mano libre)'; }   // ✋ (2026-11-01)
       if((destino === 'mano' || (!destino && host && host.enCombate())) && nuevo.consumible && typeof FichaEquipo !== 'undefined'){   // al cinturón si entra
         const r = FichaEquipo.alCinturon(S, nuevo, num(it.unidades) || 1);
-        if(r.movidas) return ' (al cinturón)';
+        if(r.movidas) return r.noEntran ? ` (${r.movidas} al cinturón y ${r.quedan} a la mochila: el cinturón quedó lleno)` : ' (al cinturón)';
       }
       return '';
     }
@@ -275,7 +290,8 @@ const Intercambio = (() => {
         if(destino === 'mano' && !entraEnMano(S, it)){ host.toast(`${p.nombre} no entra en el cinturón (está lleno o no es un consumible): aceptalo a la mochila o hacé lugar.`); return false; }
         if(destino === 'correa' && !entraEnCorrea(S, it)){ host.toast(`${p.nombre}: ${esDeMano(it) ? sinCorreaTxt(it) : 'solo lo que va en la mano va en una vaina o correa'}. Aceptalo a la mochila o hacé lugar.`); return false; }
         if(destino === 'equipar' && !entraEnManos(S, it)){ host.toast(`${p.nombre}: ${esDeMano(it) ? SIN_MANO_TXT : 'solo lo que va en la mano se equipa al recibirlo'}. Aceptalo a la mochila o hacé lugar.`); return false; }
-        if(!['mano', 'equipar'].includes(destino) && !entraEnMochila(S, it)){ host.toast(`Mochila llena: ${p.nombre} no entra. Hacé lugar y aceptalo de nuevo.`); return false; }
+        // 🎒 Mochila llena: avisa y deja seguir, como el 🎁 Dar (2026-11-23, dueño, P312); cada ranura de más pesa 1 (sobrepeso).
+        if(!['mano', 'equipar'].includes(destino) && !entraEnMochila(S, it) && !(await siguePasada(S, it, `Aceptar ${p.nombre}`, '🤝 Aceptar igual'))) return false;
       }
       const costo = combate ? costoRecibe(S, destino) : 0;   // 💸 lo suyo, al aceptar (2026-11-01)
       if(!(await reglaNeg(S, costo, 'recibir un ítem'))) return false;   // ya en negativo: la regla, o hacerlo igual (2026-11-03)
@@ -768,14 +784,43 @@ const Intercambio = (() => {
     abierta = {tipo: 'dar', fichaId, itemId: o.itemId || '', el, alforjas: []};
     el.addEventListener('click', ev => clicDar(ev));
     dibujarDar();
-    if(!o.itemId) cargarAlforjas(fichaId);
+    const alforjas = () => { if(!o.itemId) cargarAlforjas(fichaId); };
+    // La ficha no tiene los tokens a mano: los lee del mapa publicado (2026-11-22) y vuelve a dibujar con «· al lado» / «· no está al lado».
+    if(host.prepararAdyacentes && host.enCombate()) Promise.resolve(host.prepararAdyacentes(fichaId)).catch(() => {}).then(() => { if(abierta && abierta.tipo === 'dar' && abierta.fichaId === fichaId){ dibujarDar(); alforjas(); } });
+    else alforjas();
+  }
+  /* ⚔ En combate, a alguien que no está al lado (dueño, 2026-11-22: «que si está en modo combate y no está adyacente te advierta que la regla no
+     lo permite en modo combate (con opción de dar igual)»). Se avisa y se deja seguir: la mesa decide. */
+  function avisoNoAlLado(nombre){
+    return {texto: `Están en combate y ${nombre || 'ese personaje'} no está al lado tuyo. La regla no permite pasarle cosas en modo combate a alguien que no esté adyacente. ¿Querés dárselo igual?`,
+      opciones: {titulo: '⚔ No está al lado', icono: '🤝', si: 'Dar igual', no: 'Cancelar'}};
+  }
+  // La distancia entre dos casillas (col/fila «impar-q», la misma cuenta que distanciaHex del mapa).
+  function distHex(a, b){
+    const cubo = c => { const q = num(c.col), r = num(c.fila) - (q - (q & 1)) / 2; return {q, r, s: -q - r}; };
+    const A = cubo(a), B = cubo(b);
+    return (Math.abs(A.q - B.q) + Math.abs(A.r - B.r) + Math.abs(A.s - B.s)) / 2;
+  }
+  // Los personajes al lado de su token en el mapa PUBLICADO (para la ficha, que no tiene los tokens: 2026-11-22). Sin su token en ese mapa: [].
+  const esPersonaje = t => t && t.tipo === 'pj' && t.fichaId && !String(t.fichaId).includes('~');
+  function adyacentesDe(tokens, fichaId){
+    const pjs = (tokens || []).filter(esPersonaje), mio = pjs.find(t => t.fichaId === fichaId);
+    if(!mio) return [];
+    return [...new Set(pjs.filter(t => t.fichaId !== fichaId && distHex(mio, t) <= 1).map(t => t.fichaId))];
+  }
+  async function adyacentesPublicado(fichaId){
+    const act = await fbDb.doc(fbRutaCampana('mapa/activo')).get();
+    const mapaId = act.exists && act.data().mapaId ? act.data().mapaId : '_principal';
+    const ruta = typeof TokensAuto !== 'undefined' ? TokensAuto.rutaTokens(mapaId) : (mapaId === '_principal' ? 'tokens' : `mapas/${mapaId}/tokens`);
+    const snap = await col(ruta).get();
+    return adyacentesDe(snap.docs.map(d => d.data()), fichaId);
   }
   // A quién: a cualquiera. En combate (dueño, 2026-11-01: la lista muestra a todos; si no está pegado, se pregunta «¿Dar igual?»), los que están
   // al lado van primero y marcados (si la pantalla sabe quiénes son: el mapa). alLado(fichaId, id) → true/false, o null si no se sabe.
-  const alLado = (fichaId, id) => host.adyacentes ? (host.adyacentes(fichaId) || []).includes(id) : null;
+  const alLado = (fichaId, id) => { const a = host.adyacentes ? host.adyacentes(fichaId) : null; return Array.isArray(a) ? a.includes(id) : null; };
   function destinos(fichaId){
     const L = fichas.filter(f => f.id !== fichaId).sort((a, b) => a.nombre.localeCompare(b.nombre));
-    if(!host.enCombate() || !host.adyacentes) return L;
+    if(!host.enCombate() || !host.adyacentes || !Array.isArray(host.adyacentes(fichaId))) return L;
     const ady = new Set(host.adyacentes(fichaId) || []);
     return [...L.filter(f => ady.has(f.id)), ...L.filter(f => !ady.has(f.id))];
   }
@@ -863,7 +908,8 @@ const Intercambio = (() => {
     else if(b.hasAttribute('data-ix-dar-desp')){ const v = valor(el, '#ix-dt'); que = {tipo: 'despojos', despojo: v.startsWith('esp:') ? 'especial' : v, despojoNombre: v.startsWith('esp:') ? v.slice(4) : '', cantidad: valor(el, '#ix-dn')}; }
     if(!que) return;
     if(!para){ host.toast('Elegí a quién'); return; }
-    if(host.enCombate() && alLado(fichaId, para.id) === false && !(await Confirmar.preguntar('El aliado no está adyacente. ¿Dar igual?', {titulo: 'No está al lado', si: 'Sí', no: 'No'}))) return;
+    if(host.enCombate() && host.prepararAdyacentes){ try{ await host.prepararAdyacentes(fichaId); }catch(e){} }
+    if(host.enCombate() && alLado(fichaId, para.id) === false){ const a = avisoNoAlLado(para.nombre); if(!(await Confirmar.preguntar(a.texto, a.opciones))) return; }
     b.disabled = true;
     let error = null;
     const hubo = await hacer(fichaId, async S => { error = await ofrecer(S, fichaId, que, para); return !error; });
@@ -902,7 +948,7 @@ const Intercambio = (() => {
     let lista = '';
     if(modo === 'dar'){
       lista = !mio ? '<p class="ix-hint">Cargando tu mochila…</p>' : (() => { const L = sueltos(mio); return L.length ? L.map(({it, key}) => fila(it, key, `<button type="button" data-ix-mano-dar="${esc(it.id)}">Dárselo${costoTxt(costoEntrega(mio, origenDe(key, it)))}</button>`)).join('') : '<p class="ix-hint">No tenés nada suelto para darle (lo equipado o lo ya ofrecido no cuenta).</p>'; })();
-      lista = `<div class="ix-paso"><h4>🎁 Darle un ítem — de tu mochila y tu cinturón</h4>${lista}<p class="ix-hint">Le llega un aviso para aceptarlo o rechazarlo; hasta que responda, queda reservado.${combate ? ' Pagan los dos recién cuando lo acepta (él elige: equipado en la mano si tiene una libre, al cinturón o a una vaina / correa, 1 No2; a la mochila, 2); si lo rechaza, nadie paga. Un consumible de una pila va de a 1.' : ''}</p></div>`;
+      lista = `<div class="ix-paso"><h4>🤝 Darle un ítem — de tu mochila y tu cinturón</h4>${lista}<p class="ix-hint">Le llega un aviso para aceptarlo o rechazarlo; hasta que responda, queda reservado.${combate ? ' Pagan los dos recién cuando lo acepta (él elige: equipado en la mano si tiene una libre, al cinturón o a una vaina / correa, 1 No2; a la mochila, 2); si lo rechaza, nadie paga. Un consumible de una pila va de a 1.' : ''}</p></div>`;
     } else if(modo === 'pedir'){
       const pc = d => mio ? costoRecibe(mio, d) : COSTO_DESTINO[d];
       // ✋ Equipármelo (2026-11-01): lo de la mano, si te queda una libre (lo mismo que al cinturón; fuera de combate, gratis)
@@ -916,7 +962,7 @@ const Intercambio = (() => {
     cuerpo.innerHTML = `
       ${combate ? `<div class="ix-aviso">⚔ En combate pagan los dos, cuando se concreta: quien da, 1 No2 si sale del cinturón o de una vaina / correa (0 con Pasamanos) o 2 si sale de la mochila; quien recibe, 1 si se lo equipa en una mano libre o lo pone en el cinturón (un consumible) o en una vaina / correa libre (lo de la mano), o 2 si lo guarda en la mochila. La regla dice que con No2 en negativo no se puede (te pregunta si querés hacerlo igual). Un caído no paga (se le avisa que está inconsciente). Si se rechaza, nadie paga.</div>` : ''}
       <div class="ix-paso"><h4>¿Qué querés hacer con ${esc(aliado.nombre)}?</h4>
-        <div class="ix-fila"><button type="button" data-ix-mano-modo="dar"${modo === 'dar' ? ' class="on"' : ' class="sec"'}>🎁 Darle un ítem</button><button type="button" data-ix-mano-modo="pedir"${modo === 'pedir' ? ' class="on"' : ' class="sec"'}>🙋 Pedirle un ítem</button></div></div>
+        <div class="ix-fila"><button type="button" data-ix-mano-modo="dar"${modo === 'dar' ? ' class="on"' : ' class="sec"'}>🤝 Darle un ítem</button><button type="button" data-ix-mano-modo="pedir"${modo === 'pedir' ? ' class="on"' : ' class="sec"'}>🙋 Pedirle un ítem</button></div></div>
       ${lista}
       ${pend.length ? `<div class="ix-paso"><h4>Esperando respuesta</h4>${pend.map(p => `<div class="ix-fila"><span class="ix-q">${p.tipo === 'item' ? `Le ofreciste ${esc(paqueteTxt(p))}` : `Le pediste ${esc(p.nombre)}`}</span><button type="button" class="sec" data-ix-mano-cancelar="${esc(p.id)}">Cancelar</button></div>`).join('')}</div>` : ''}`;
   }
@@ -1042,7 +1088,7 @@ const Intercambio = (() => {
         let it = null; try{ it = JSON.parse((x && x.json) || 'null'); }catch(e){}
         if(!x || !it) return;
         await hacer(fichaId, async S => {
-          if(!entraEnMochila(S, it)){ host.toast(`Mochila llena: ${x.nombre} no entra`); return false; }
+          if(!entraEnMochila(S, it) && !(await siguePasada(S, it, `Sacar ${x.nombre} del baúl`, '📦 Sacar igual'))) return false;   // 🎒 avisa y deja seguir (P312)
           const ref = col('baul').doc(x.id);
           const ok = await fbDb.runTransaction(async tx => { const d = await tx.get(ref); if(!d.exists) return false; tx.delete(ref); return true; });
           if(!ok){ host.toast(`${x.nombre}: ya lo sacó otro`); return false; }
@@ -1124,6 +1170,7 @@ const Intercambio = (() => {
   }
 
   return {POR_INTEGRANTE, iniciar, revisar, reservado, botonDar, textoPasar, botonDespojos, despojosDeItem, clic, abrirDar, abrirManos, abrirBaul, pintarBotonBaul, cerrar,
+    avisoNoAlLado, distHex, adyacentesDe, adyacentesPublicado,
     // para las pruebas
     _ofrecer: ofrecer, _aDespojos: aDespojos, _liberar: liberar, _quitarReservado: quitarReservado, _separar: separar, _aMochila: aMochila, _despojo: despojo, _esMano: esMano, _costoEntrega: costoEntrega, _costoRecibe: costoRecibe, _origenDe: origenDe, _entraEnCorrea: entraEnCorrea, _recibir: recibir};
 })();

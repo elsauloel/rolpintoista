@@ -119,7 +119,8 @@ async function deshacerVital(u){
   const txt = String(u.antes);
   const nombre = u.clave === 'hp' ? 'HP' : u.clave === 'sp' ? 'SP' : 'No2';
   try{
-    if(u.clave === 'no2') await cambiarNitros(t, txt);
+    if(u.clave === 'hp' && TokensAuto.sueltoVida(t)) await cambiarVidaSuelto(t, txt);   // 📦 un token suelto con vida (js/10)
+    else if(u.clave === 'no2') await cambiarNitros(t, txt);
     else if(t.tipo === 'creep') await cambiarVidaCreep(t.fichaId, txt, u.clave);
     else await cambiarVidaPj(t, u.clave, txt);
     pedirDibujo();
@@ -238,13 +239,26 @@ function vecinosDeCasilla(c){
   const c0 = hexACubo(c);
   return VECINO_LADO.map(([dq, dr]) => ({col: cuboACol(c0.q + dq, c0.r + dr), fila: cuboAFila(c0.q + dq, c0.r + dr)}));
 }
+/* 🎯 Qué la dispara (2026-11-10, prueba del dueño: «vamos a probar mitad y mitad»): una trampa de área con `dc` en su trampaEstado solo se
+   dispara al pisar su casilla del centro (pasar por las otras no la activa ni la delata); ya disparada, el efecto alcanza a toda el área
+   igual. Sin `dc` (o de una sola casilla): cualquiera de sus casillas, como siempre (regla del 2026-11-09). */
+function trampaDisparoCentro(el){
+  try{ return !!(el && (JSON.parse(el.trampaEstado || '{}') || {}).dc); }catch(e){ return false; }
+}
+function trampaCeldasDisparo(el){
+  const cs = celdasDeElemento(el);
+  return cs.length > 1 && trampaDisparoCentro(el) ? [trampaCentro(el)] : cs;
+}
 function trampasEvaluarRuta(tokId, t, ruta, levita){   // `levita`: los primeros casilleros no tocan el piso (Levitar)
   if(etereoDe(t)) return null;   // 👁 etéreo: no pisa nada
+  if(typeof nubeSinLugar === 'function' && nubeSinLugar(t)) return null;   // 🦟 la Nube de mosquitos vuela: ni trampas ni portales (dueño, 2026-12-07)
+  const caido = tokenFueraDeCombate(tokId);   // ☠ un caído que arrastran no dispara trampas (P387 5, dueño, 2026-11-28); un portal sí lo lleva
   const trampas = [];
   elementos.forEach((el, id) => {
-    if(el.trampa && !el.disparada && trampaDispara(t, el)) trampas.push({id, el, set: new Set(celdasDeElemento(el).map(c => nbPack(c.col, c.fila)))});
+    if(el.trampa && !el.disparada && !caido && trampaDispara(t, el)) trampas.push({id, el, set: new Set(trampaCeldasDisparo(el).map(c => nbPack(c.col, c.fila)))});   // 🎯 el centro o todas
     // Portal (Invocar portal): lo usan solo los ALIADOS de quien lo invocó (los rivales pasan de largo); no se "dispara", queda hasta que venza.
-    else if(el.portal && destinoParsear(el.portalDestino) && !trampaEsRival(t, el)) trampas.push({id, el, portal: true, set: new Set(celdasDeElemento(el).map(c => nbPack(c.col, c.fila)))});
+    // (P468, 2026-12-12) Los del Mago con reglas de SP los usan también los rivales (pierden SP y se lo lleva quien los abrió).
+    else if(el.portal && destinoParsear(el.portalDestino) && (!trampaEsRival(t, el) || (typeof portalUsanRivales === 'function' && portalUsanRivales(el)))) trampas.push({id, el, portal: true, set: new Set(celdasDeElemento(el).map(c => nbPack(c.col, c.fila)))});
   });
   if(!trampas.length) return null;
   const atento = tokenPercepcionAumentada(t) || tokenPisadaAtenta(t);   // Percepción aumentada o Pisada atenta (las trampas)
@@ -263,65 +277,22 @@ function trampasEvaluarRuta(tokId, t, ruta, levita){   // `levita`: los primeros
   return null;
 }
 /* ---------- Terreno incendiado (2026-09-25, pedido del dueño) ----------
-   Una forma con `fuego: true` y `fuegoDano` (valor inicial 5, editable). Hace daño (DIRECTO a la vida: el fuego es daño mágico elemental y no hay
-   defensa mágica) (1) cada vez que un token ENTRA en el fuego viniendo de afuera (lo aplica quien mueve el token: su dueño o el GM en los creeps) y
-   (2) en cada ⟳ Mantenimiento a todos los que sigan adentro (cada cliente aplica lo suyo: el GM a los creeps, cada jugador a sus personajes).
-   Las invocaciones y los personajes sin dueño conectado se avisan en la Mesa para aplicarlo a mano. Con "Turnos que dura" se apaga solo. */
-function fuegoCeldas(){
-  const m = new Map();   // "col,fila" → daño (el mayor si se superponen)
-  elementos.forEach(el => {
-    if(!el.fuego) return;
-    const d = Math.max(1, num(el.fuegoDano) || 5);
-    celdasDeElemento(el).forEach(c => { const k = nbPack(c.col, c.fila); if(!m.has(k) || m.get(k) < d) m.set(k, d); });
+   Una forma con `fuego: true` y `fuegoDano` (valor inicial 5, editable desde el ⚙). Ya no se crea desde Terreno y Formas (lo reemplazó el asistente de
+   zonas), pero lo ya puesto (o copiado con Ctrl+C / Ctrl+V) sigue andando.
+   🔥 Desde el 2026-11-25 (P295, dueño: «vamos a asumir que hay fuego») es de PISO Y AIRE y va por el motor de las zonas, como el Muro de fuego: pega al
+   entrar (también si solo lo cruza) y AL EMPEZAR EL TURNO de quien está adentro (un renglón de «▶ Empieza tu turno»); sin orden de turnos (o a quien no
+   está en el orden), al pasar de ronda. Sin «cada paso» ni Suela gruesa; alcanza también a quien vuela o levita y a las invocaciones (antes se avisaban
+   a mano). El daño, el de siempre: fijo, directo a la vida (no lo frenan la Defensa ni la Defensa especial); desde el 2026-12-01 (P338, dueño: «que
+   la reste, como las demás zonas de fuego») le resta, en parte, la resistencia al fuego. Le pega a cualquiera (fuego amigo). El fuego que se apaga justo en ese Mantenimiento no cuenta (como antes).
+   No se escribe nada nuevo en Firestore: al leer el elemento (js/07) se le suman, solo en esta pantalla, los campos de una zona (`fuegoComoZona`). */
+function fuegoComoZona(el){
+  if(!el || !el.fuego || el.zona || el.trampa) return el;
+  const dueno = typeof miembros !== 'undefined' ? miembros.get(el.duenoUid) : null;
+  return Object.assign(el, {
+    zona: true, terrenoFuego: true, zonaNombre: 'Terreno incendiado', zonaDano: String(Math.max(1, Math.round(num(el.fuegoDano)) || 5)),
+    zonaIgnoraDef: true, zonaDirecto: true, zonaDanoTipo: 'de fuego', zonaAmiga: true, zonaAltura: 'ambos', zonaCadaPaso: true, zonaEnMantenimiento: true,
+    zonaEstado: '', zonaCasteadorRef: '', zonaCasteadorTipo: dueno && !dueno.gm ? 'pj' : 'creep',
   });
-  return m;
-}
-async function fuegoAplicarA(t, dano, cuando){
-  let hecho = false;
-  try{
-    if(t.tipo === 'creep' && t.fichaId && soyGM){ await danioCreep(t, String(dano), true, 0, 0, {magico: true}); hecho = true; }
-    else if(t.tipo === 'pj' && t.fichaId && !String(t.fichaId).includes(SEP_INVOCACION) && puedoMover(t)){ await danioPj(t, String(dano), true, 0, 0, {magico: true}); hecho = true; }
-  }catch(err){ console.error('No se pudo aplicar el daño de fuego:', err); }
-  return hecho;
-}
-// Al soltar un movimiento: cada casilla del recorrido que es fuego y viene de una que no lo es cuenta como una entrada.
-async function fuegoEntrada(id, celdas){
-  const t = tokens.get(id);
-  if(!t || !celdas || celdas.length < 2) return;
-  const fuego = fuegoCeldas();
-  if(!fuego.size) return;
-  let total = 0, entradas = 0;
-  for(let i = 1; i < celdas.length; i++){
-    const k = nbPack(celdas[i].col, celdas[i].fila), previa = nbPack(celdas[i - 1].col, celdas[i - 1].fila);
-    if(fuego.has(k) && !fuego.has(previa)){ total += fuego.get(k); entradas++; }
-  }
-  if(!total) return;
-  const hecho = await fuegoAplicarA(t, total);
-  alertaRojaAnonima(`🔥 Terreno incendiado`, `${t.oculto ? 'Alguien' : nombreDe(t)} entró en el fuego${entradas > 1 ? ` (${entradas} veces)` : ''}: ${total} de daño de fuego (directo a la vida) — ${hecho ? 'aplicado solo' : 'aplicalo a mano'}`);
-}
-// Al pasar el turno (⟳ Mantenimiento): todo el que siga en el fuego lo recibe de nuevo. Los fuegos que se apagan justo ahora no cuentan.
-async function fuegoMantenimiento(numero){
-  const fuego = new Map();
-  elementos.forEach(el => {
-    if(!el.fuego || (el.venceMant !== null && el.venceMant !== undefined && el.venceMant <= numero)) return;
-    const d = Math.max(1, num(el.fuegoDano) || 5);
-    celdasDeElemento(el).forEach(c => { const k = nbPack(c.col, c.fila); if(!fuego.has(k) || fuego.get(k) < d) fuego.set(k, d); });
-  });
-  if(!fuego.size) return;
-  const propios = [], ajenos = [];
-  tokens.forEach(t => {
-    const d = fuego.get(nbPack(t.col, t.fila));
-    if(!d || !t.fichaId) return;
-    const mio = (t.tipo === 'creep' && soyGM) || (t.tipo === 'pj' && !String(t.fichaId).includes(SEP_INVOCACION) && puedoMover(t));
-    (mio ? propios : ajenos).push({t, d});
-  });
-  const hechos = [];
-  for(const {t, d} of propios){ if(await fuegoAplicarA(t, d)) hechos.push(`${t.oculto ? 'Alguien' : nombreDe(t)}: ${d}`); }
-  if(hechos.length) alertaRojaAnonima('🔥 Terreno incendiado (Mantenimiento)', `${hechos.join(' · ')} de daño de fuego, directo a la vida (aplicado solo)`);
-  if(soyGM){   // el GM avisa lo que no se pudo aplicar solo (invocaciones o personajes que no están conectados no se detectan: revisar el mapa)
-    const manual = ajenos.filter(({t}) => t.tipo === 'pj' && String(t.fichaId).includes(SEP_INVOCACION));
-    if(manual.length) alertaRojaAnonima('🔥 Terreno incendiado (a mano)', `${manual.map(({t, d}) => `${nombreDe(t)}: ${d}`).join(' · ')} de daño de fuego: aplicalo a mano`);
-  }
 }
 
 /* ---------- Zona con efecto persistente: el motor (2026-09-28, pedido del dueño) ----------
@@ -338,16 +309,45 @@ const ZONA_STAT_LABEL = {resmg: 'Res.Esp', rescc: 'Res.CC', ini: 'Iniciativa', p
 function zonaStatCreep(sc, statId){ return CreepCalculo.statValor(sc, statId); }
 function zonaEsMia(t){
   // (un caído o derrotado no tira nada: 2026-10-26, visto en el mapa — la escarcha le pedía Agilidad a un goblin muerto)
-  if(typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(zonaIdDe(t))) return false;
+  if(tokenFueraDeCombate(zonaIdDe(t))) return false;   // (☠ el criterio único, js/98)
   if(t.tipo === 'creep') return soyGM;
   // Una invocación también (2026-10-28: la zona de un creep nunca le llegaba a una invocación — ninguna pantalla la tomaba): la resuelve la pantalla de su
   // dueño (o de quien tiene 🎮 el control), como un personaje; su stat y sus estados se leen de la invocación (zonaResolverBanner).
   return t.tipo === 'pj' && !!t.fichaId && puedoMover(t);
 }
+/* Lo que ven TODAS las pantallas a la vez (una zona que aparece bajo los pies, el ⟳ Mantenimiento): una sola la resuelve (2026-11-10, probado en el
+   mapa: con el GM con 🎮 el control de un personaje, la Varita de la ventisca le pidió la Agilidad dos veces, en la pantalla del dueño y en la del GM).
+   Un creep → el GM; un personaje o su invocación → quien tiene el control, si no su dueño (lo mismo que el Escudo elemental, js/106). Al moverse
+   sigue resolviendo la pantalla que lo movió (zonaRevisarEntrada, con zonaEsMia). */
+function zonaResuelvoYo(t){
+  if(!t || !zonaEsMia(t)) return false;
+  if(t.tipo === 'creep') return true;
+  const r = ((fichasPub.get(String(t.fichaId || '').split(SEP_INVOCACION)[0]) || {}).resumen) || {};
+  return fbUsuario.uid === (r.control || t.duenoUid || '');
+}
 // ¿t es rival de quien creó la zona? (mismo sentido que dueloEsRival, con el casteador guardado en el propio elemento).
-function zonaEsRival(el, t){ return el.zonaCasteadorTipo === 'creep' ? t.tipo === 'pj' : t.tipo === 'creep'; }
+function zonaEsRival(el, t){ return (t.tipo === 'pj' || t.tipo === 'creep') && zonaBandoDe(el) !== (typeof bandoDeToken === 'function' ? bandoDeToken(t) : t.tipo); }
+// 🧠 El bando de la zona: el de quien la creó; la de un creep bajo Control Mental, el de quien lo controla (`bando` en zonaEstado, o mientras siga el control).
+function zonaBandoDe(el){
+  if(!el) return '';
+  try{ const b = (JSON.parse(el.zonaEstado || '{}') || {}).bando; if(b === 'pj' || b === 'creep') return b; }catch(e){}
+  if(el.zonaCasteadorTipo !== 'creep') return 'pj';
+  return el.zonaCasteadorRef && typeof controlDeCreep === 'function' && controlDeCreep(el.zonaCasteadorRef) ? 'pj' : 'creep';
+}
+/* 🛢 El aceite resbala en cada paso (dueño, 2026-12-14: «probé de mover al mago entre un casillero y otro de la mancha de aceite. Se tendría que haber
+   vuelto a tirar para no quedar sentado y no pasó»): como el hielo, `tiraPaso` (cada casilla que pisa adentro es una tirada de Agilidad; a la primera
+   que pierde, Sentado), y además `quieto`: quien sigue adentro vuelve a tirar en cada Mantenimiento, como siempre. Quien ya está Sentado no tira más.
+   Se marca al crear la zona (la de la Varita del aceite, la Varita gemela o la trampa Aceite resbaladizo). */
+function aceiteResbalaEstado(nombre, est){
+  if(!est || typeof est !== 'object' || est.tiraPaso || !/^sentado$/i.test(String(est.nombre || '').trim()) || !/aceite/i.test(String(nombre || ''))) return est;
+  return {...est, tiraPaso: true, quieto: true};
+}
 function zonaAplicaA(el, t){
-  if(!t.fichaId || (t.fichaId === el.zonaCasteadorRef && t.tipo === el.zonaCasteadorTipo)) return false;   // no afecta a quien la creó
+  if(!t.fichaId) return false;
+  if(typeof estelaHeladaInmune === 'function' && estelaHeladaInmune(el, t)) return false;   // ❄ con Estela helada nunca se resbala en el hielo (js/171)
+  if(t.fichaId === el.zonaCasteadorRef && t.tipo === el.zonaCasteadorTipo) { try{ return !!(JSON.parse(el.zonaEstado || '{}') || {}).autor; }catch(e){ return false; } }   // no afecta a quien la creó (salvo el Muro de fuego: «que también se queme el que lo puso», dueño 2026-12-01)
+  if(typeof esInerte === 'function' && esInerte(t)) return false;   // 🪵 ni a un tótem o un estandarte: no son rivales que se resistan (2026-11-27, dueño, P372)
+  if(tokenFueraDeCombate(t)) return false;   // 💀 ni a un caído: es un cuerpo, ninguna zona ni nube le hace nada (P225; ☠ P387 5, dueño, 2026-11-28: el criterio único, js/98)
   return el.zonaAmiga || zonaEsRival(el, t);
 }
 // ¿Todavía le falta algo a este par (zona, token)? El daño se vuelve a chequear siempre (como el fuego); el
@@ -356,14 +356,25 @@ function zonaAplicaA(el, t){
 // tirar y aplicar (lo que ya tenía no se le saca). Se anota «token@Mantenimiento», así cada Mantenimiento cuenta aparte.
 // (2026-10-04, dueño) Se disparan al detonar la trampa, al ENTRAR (viniendo de afuera) y en el Mantenimiento: moverse adentro no la vuelve a
 // disparar. Cuenta una vez por ronda, también el daño (el piso ardiendo de la Mina napalm).
+// 💤 Las nubes de estado de una trampa que le tocan a alguien al empezar su turno (`elId|tokenId`; se borra al resolverse, zonaResolverBanner).
+const zonaInicioToca = new Set();
+const zonaInicioClave = (el, t) => `${el.id}|${zonaIdDe(t)}`;
 const zonaClave = (el, t) => el.trampa ? `${zonaIdDe(t)}@${Math.round(num(mantenimientoNumero))}` : zonaIdDe(t);
 function zonaLeFalta(el, t){
   if(typeof zonaCuraDe === 'function' && zonaCuraDe(el)) return false;   // 💚 la zona de curación cura por pulsos (js/70), no con el cartel de cada uno
   // 🧊 Superficies (js/50): el agua no tiene efecto propio (nada que resolver); el hielo, cada vez que alguien pisa (no se anota resuelto).
   const sup = typeof superficieSpec === 'function' ? superficieSpec(el) : null;
   if(sup && sup.superficie && !sup.nombre) return false;
-  if(sup && sup.tiraPaso) return true;
-  if(el.trampa) return !(el.zonaResueltos || []).includes(zonaClave(el, t));
+  if(sup && sup.tiraPaso) return !(sup.quieto && sup.nombre && zonaTieneEstado(t, sup.nombre));   // (🛢 el aceite: quien ya está Sentado no vuelve a tirar)
+  // 🌿 `reatrapa` (la Enredadera del Summoner, dueño 2026-12-05): vuelve a atrapar a quien entra aunque ya lo haya atrapado antes, salvo que siga
+  // atrapado (con el estado que deja).
+  { const e = zonaSpecDe(el); if(e.reatrapa && e.nombre && el.zonaEstado) return !zonaTieneEstado(t, e.nombre); }
+  // 🔥 (P295, 2026-11-25) La de una trampa que pega al empezar el turno y por cada paso (la Mina napalm) cuenta como cualquier zona con daño: no una
+  // vez por ronda.
+  if(el.trampa && !(zonaSpecDe(el).alEmpezar || zonaSpecDe(el).porPaso)) return !(el.zonaResueltos || []).includes(zonaClave(el, t));
+  // 💤 (P295, 2026-11-25) Al empezar su turno adentro, la nube de una trampa (el Gas adormecedor y el somnífero) le vuelve a tocar aunque ya la haya
+  // sufrido en esta ronda (al detonar o al entrar): quien ya tiene el estado vuelve a tirar y, si falla, el estado vuelve a contar sus turnos (opción a).
+  if(el.zonaEstado && zonaInicioToca.has(zonaInicioClave(el, t))) return true;
   // `unaVez` (adentro del JSON de zonaEstado; 2026-10-26, la Nube tóxica: «una vez envenenado, la nube ya no le vuelve a tirar»): con el estado
   // ya puesto, tampoco el daño.
   // Con `sumaUno` (o el `resetea` de antes): si ya no tiene el estado (se lo curó, se le terminó), le vuelve a tirar.
@@ -373,6 +384,36 @@ function zonaLeFalta(el, t){
   if(el.zonaEstado && !(el.zonaResueltos || []).includes(zonaClave(el, t))) return true;
   return false;
 }
+/* 🛡 Un invulnerable en una zona mala (cola 2026-11-29, dueño, P401: «cuando alguien revive queda titilando, así que los efectos negativos no lo afectan.
+   Entonces, por ejemplo, si alguien resucita y está parado en un muro de fuego, le aparece la notificación invulnerable»). Vale para TODA entrada o tanda
+   de una zona (entrar, volver a la vida adentro, el Mantenimiento, una zona que aparece encima, los Pedos): si quien está adentro es Invulnerable /
+   Titilando y la zona solo hace cosas malas (ZonaDetalle.soloNegativa: daño, un duelo para resistir, un estado malo), no se tira ni se pregunta nada:
+   el cartel «INVULNERABLE» sobre el token (js/121, para todas las pantallas) y una línea en la Mesa, una vez cada 8 s por zona y token. No se anota
+   en `zonaResueltos`: cuando se le va lo invulnerable, la zona le vuelve a tocar en su chequeo de siempre. Lo bueno (curas, luces, un estado bueno)
+   sigue como siempre: a un invulnerable sí le entra. → true si la frenó. */
+const zonaInvAvisados = new Map();   // `elId|tokenId` → ms del último aviso
+function zonaPolaridadEstado(el){
+  const e = zonaSpecDe(el);
+  if(!e || !e.nombre) return '';
+  const pre = EstadosAplicar.presetPorNombre ? EstadosAplicar.presetPorNombre(e.nombre) : null;
+  return String(e.polaridad || (pre && pre.polaridad) || '?');
+}
+function zonaInvulnerableFrena(el, t){
+  if(!el || !t) return false;
+  const est = (typeof confusionEstadosDe === 'function' ? confusionEstadosDe(t) : []) || [];
+  if(!Combatiente.titila(est)) return false;
+  const sup = typeof superficieSpec === 'function' ? superficieSpec(el) : null;
+  if(!ZonaDetalle.soloNegativa({dano: !!(el.zonaDano || el.zonaDanoDif || el.terrenoFuego), duelo: typeof zonaEsDuelo === 'function' && zonaEsDuelo(el), estado: zonaPolaridadEstado(el),
+    cura: typeof zonaCuraDe === 'function' && !!zonaCuraDe(el), luz: !!el.zonaLuz, superficie: !!(sup && sup.superficie)})) return false;
+  const id = zonaIdDe(t), k = el.id + '|' + id, ahora = Date.now();
+  if(num(zonaInvAvisados.get(k)) > ahora - 8000) return true;
+  zonaInvAvisados.set(k, ahora);
+  try{ if(typeof inmuneCartel === 'function') inmuneCartel(id, Combatiente.cartelInmune('Invulnerable')); }catch(err){ console.error('El cartel de invulnerable:', err); }
+  const titila = est.some(e => e && e.activo !== false && (e.titilando || /titil/i.test(String(e.nombre || '') + ' ' + String(e.detalle || ''))));
+  const linea = () => { try{ return mesaLinea(ZonaDetalle.invulnerableTxt(el.zonaNombre, zonaQuienPublico(t, true), titila), 'recordatorio'); }catch(err){} };
+  try{ if(typeof zonaOcultaCon === 'function') zonaOcultaCon(t, linea); else linea(); }catch(err){ console.error('La línea de invulnerable:', err); }
+  return true;
+}
 // El id de un token (la clave en `tokens`): los objetos del token no lo llevan adentro (antes se leía t.id, que no existe, y el cartelito
 // de las zonas nunca aparecía — encontrado probando Pedos Tóxicos, 2026-10-02).
 function zonaIdDe(t){ for(const [id, x] of tokens) if(x === t) return id; return ""; }
@@ -381,11 +422,17 @@ let zonaBanner = null;  // {elId, tokenId, el, t, resultado} el que se está mos
 // `pasos` (el hielo, 2026-10-17): cuántos pasos dio sobre la zona en este movimiento = cuántas tiradas (se suman si ya esperaba).
 // `pisa` (el hielo): las casillas de esos pasos, en orden, con cuántos pasos dio después (`resto`): si se resbala, queda ahí.
 function zonaEncolar(el, t, pasos, pisa){
+  if(t && t.bajoTierra && typeof bajoTierraZonaAviso === 'function'){ bajoTierraZonaAviso(el, t); return; }   // 🕳 bajo tierra: nada automático, el cartel (js/46, 2026-12-11)
+  if(zonaJuntar){ zonaJuntar.push(el.id); return; }   // ▶ al empezar el turno: va a la ventana «Empieza tu turno» (zonaInicioOfrecer)
+  if(zonaInvulnerableFrena(el, t)) return;   // 🛡 un invulnerable (Titilando) en una zona que solo hace daño o pone algo malo: el cartel y nada más (P401)
+  if(typeof zonaEsDueloPara === 'function' && zonaEsDueloPara(el, t)){ zonaDueloPedir(el, t); return; }   // 💨 con duelo por token (los Pedos Tóxicos, js/112): sin cartel
   const id = zonaIdDe(t), n = Math.max(0, Math.round(num(pasos)));
   const ya = zonaCola.find(x => x.elId === el.id && x.tokenId === id);
   if(ya){ if(n){ ya.pasos = (ya.pasos || 0) + n; ya.pisa = [...(ya.pisa || []), ...(pisa || [])]; } return; }
-  if(zonaBanner && zonaBanner.elId === el.id && zonaBanner.tokenId === id && !(n && zonaBanner.resultado)){
-    if(n && !zonaBanner.tirando){ zonaBanner.pasos = (zonaBanner.pasos || 0) + n; zonaBanner.pisa = [...(zonaBanner.pisa || []), ...(pisa || [])]; renderZonaBanner(); }
+  // (2026-11-25) Si el cartel de esa zona ya muestra su resultado, lo nuevo va a la fila (antes se perdía: el Chorro de lava, que pega al aparecer, no
+  // volvía a pegar al empezar el turno si el cartel del golpe seguía abierto). Si se está tirando, los pasos nuevos también van aparte.
+  if(zonaBanner && zonaBanner.elId === el.id && zonaBanner.tokenId === id && !zonaBanner.resultado && !(n && zonaBanner.tirando)){
+    if(n){ zonaBanner.pasos = (zonaBanner.pasos || 0) + n; zonaBanner.pisa = [...(zonaBanner.pisa || []), ...(pisa || [])]; renderZonaBanner(); }
     return;
   }
   zonaCola.push({elId: el.id, tokenId: id, pasos: n, pisa: pisa || null});
@@ -403,29 +450,95 @@ function zonaMostrarSiguiente(){
 /* Del piso, del aire o ambos (2026-10-07, dueño): dónde está el efecto de una zona o una trampa. Levitar salva solo de lo del piso (mientras levita:
    los primeros casilleros de su turno; al terminarlo toca el piso, `levitarAterrizar`); las Suelas restan solo a lo que toca el piso (piso o ambos).
    `zonaAltura` en la zona (asistente de zonas, Ejecución); en una trampa, `altura` adentro del JSON de trampaEstado. Sin marca: una zona es del
-   aire (como siempre), el daño directo de una trampa es del piso (se pisa), el terreno incendiado es del piso. */
+   aire (como siempre), el daño directo de una trampa es del piso (se pisa), el terreno incendiado es de piso y aire (desde el 2026-11-25). */
 function alturaDe(el){
   if(!el) return 'aire';
   if(['piso', 'aire', 'ambos'].includes(el.zonaAltura)) return el.zonaAltura;
+  // 🔥 La zona que deja una trampa puede tener su propia altura, adentro de su zonaEstado (P295, 2026-11-25: el piso ardiendo de la Mina napalm es solo
+  // de piso, aunque la explosión sea de piso y aire). Las reglas no dejan sumarle `zonaAltura` al convertirla.
+  if(el.zona && el.trampa){ const a = zonaSpecDe(el).altura; if(['piso', 'aire', 'ambos'].includes(a)) return a; }
   try{ const a = (JSON.parse(el.trampaEstado || '{}') || {}).altura; if(['piso', 'aire', 'ambos'].includes(a)) return a; }catch(err){}
-  if(el.fuego) return 'piso';
+  if(el.fuego) return 'ambos';   // 🔥 el terreno incendiado: de piso y aire (P295, 2026-11-25; antes, del piso)
   // 🧊 Una superficie (hielo, agua) es del piso aunque no lo diga (2026-10-26: el suelo congelado salía «del aire» y Levitar no lo salvaba).
   { const sup = el.zona && typeof superficieSpec === 'function' ? superficieSpec(el) : null; if(sup && sup.superficie) return 'piso'; }
   return el.trampa && !el.zona ? 'piso' : 'aire';
 }
 const tocaElPiso = el => alturaDe(el) !== 'aire';
+/* 👟 La Suela gruesa frena solo lo que es SOLO del piso (dueño, 2026-11-24: «el muro de fuego es suelo y aire, así que técnicamente la suela gruesa no
+   debería frenarlo»; 2026-11-25: el Chorro de lava, que es solo de piso, sí). Antes la restaba también en «piso y aire». */
+const suelaFrena = el => alturaDe(el) === 'piso';
 // `desdeMantenimiento`: las zonas con zonaEnMantenimiento === false (las púas: "no mientras estás parado") no se
 // chequean acá — solo al caminar (ver zonaRevisarEntrada). `flotando`: terminó el movimiento levitando (las del piso, todavía no);
 // `soloPiso`: al aterrizar, solo las del piso (las del aire ya las vio al moverse).
 // `desde`: la casilla de la que salió el movimiento (para saber si ENTRÓ a la zona o ya estaba adentro).
-function zonaRevisarToken(t, desdeMantenimiento, flotando, soloPiso, desde){
+/* 🔥 «Al empezar su turno adentro» (P259, dueño, 2026-11-21: «el muro de fuego debería hacer daño a un personaje/token al iniciar el turno del mismo, si
+   este está parado sobre el muro»): una zona con `alEmpezar` en su zonaEstado (el Muro de fuego) no pega al pasar de ronda sino al EMPEZAR EL TURNO de
+   cada uno que esté encima (zonasAlEmpezarTurno, desde js/04 cuando cambia el turno). Solo con orden de turnos y en combate, y si ese token está en el
+   orden; sin orden (narrativo, o un token que no está en la lista), como siempre: en cada Mantenimiento. */
+/* 🔥 P432 (dueño, 2026-11-30: «las zonas se triggerean al empezar el turno de la persona que la casteó»): desde hoy la zona de `alEmpezar` LATE una
+   vez por ronda, al empezar el turno de QUIEN LA PUSO, y les pega a todos los que estén adentro en ese momento (cada uno, en la pantalla que lo
+   maneja; quien la controla hace su tirada si la tiene, y los de adentro resisten si corresponde). Antes pegaba al empezar el turno de CADA UNO de
+   adentro: la misma zona tiraba varias veces por ronda. Al ponerla y al entrar sigue pegando como siempre. Sin orden de turnos (narrativo, turno
+   libre) o si quien la puso no está en el orden (se fue, cayó, o la zona no tiene quién: la del GM con el asistente), late al pasar de ronda (el
+   Mantenimiento). */
+const zonaAlEmpezar = el => !!zonaSpecDe(el).alEmpezar;
+// El token de quien la puso: la zona de una habilidad (zonaCasteadorRef) o la que dejó una trampa de alguien (colocadorDe, js/07: el mismo que
+// cuenta los turnos del relojito ⏳).
+function zonaCasterId(el){
+  const c = el && typeof colocadorDe === 'function' ? colocadorDe(el) : null;
+  if(!c || !c.ref) return null;
+  for(const [id, t] of tokens) if(t.fichaId === c.ref && t.tipo === c.tipo) return id;
+  return null;
+}
+function zonaLatePorTurno(el){
+  if(typeof modoMapa === 'undefined' || modoMapa !== 'combate' || iniciativa.libre) return false;
+  const id = zonaCasterId(el), c = id && tokens.get(id);
+  return !!(c && !tokenFueraDeCombate(c) && (iniciativa.orden || []).some(o => o.id === id));
+}
+const zonaTurnoVisto = new Set();   // `mapa:token@ronda`: una vez por turno (un turno libre, uno demorado o el que vuelve no lo repiten)
+/* 🔁 (cola, visto el 2026-11-25: «Recargar en el medio del turno vuelve a ofrecer una zona ya tirada») Lo que ya se empezó a resolver en esta ronda
+   (zona + token) queda anotado en este navegador; al recargar, «al empezar el turno» no la vuelve a ofrecer. Se borra solo (6 h, como mucho 200). */
+const ZONA_TIRADA_LS = 'rolZonaTirada';
+const zonaTiradaClave = (elId, tokenId) => `${mapaMostrado}:${elId}:${tokenId}@${num(iniciativa && iniciativa.ronda)}`;
+function zonaTiradaLeer(){ try{ return JSON.parse(localStorage.getItem(ZONA_TIRADA_LS) || '{}') || {}; }catch(e){ return {}; } }
+function zonaTiradaMarcar(elId, tokenId){
+  try{
+    const m = zonaTiradaLeer(), ahora = Date.now();
+    m[zonaTiradaClave(elId, tokenId)] = ahora;
+    const vivos = Object.entries(m).filter(([, v]) => ahora - num(v) < 6 * 3600e3).sort((a, b) => num(b[1]) - num(a[1])).slice(0, 200);
+    localStorage.setItem(ZONA_TIRADA_LS, JSON.stringify(Object.fromEntries(vivos)));
+  }catch(e){}
+}
+const zonaTiradaYa = (elId, tokenId) => !!zonaTiradaLeer()[zonaTiradaClave(elId, tokenId)];
+function zonasAlEmpezarTurno(){
+  if(typeof modoMapa === 'undefined' || modoMapa !== 'combate' || iniciativa.libre) return;
+  const o = iniciativa.orden[iniciativa.turno];
+  if(!o || iniciativa.repite === o.id) return;
+  const k = `${mapaMostrado}:${o.id}@${iniciativa.ronda}`;
+  if(zonaTurnoVisto.has(k)) return;
+  zonaTurnoVisto.add(k);
+  const suyas = new Set();   // las zonas que puso quien empieza su turno
+  elementos.forEach(el => { if(el && el.zona && zonaAlEmpezar(el) && zonaCasterId(el) === o.id) suyas.add(el.id); });
+  if(!suyas.size) return;
+  tokens.forEach((t, id) => {
+    if(!zonaResuelvoYo(t)) return;
+    const junta = [];
+    zonaJuntar = id === o.id ? junta : null;   // (solo quien empieza su turno tiene la ventana «Empieza tu turno»; los demás, el cartel de siempre)
+    try{ zonaRevisarToken(t, true, false, false, null, true, suyas); }finally{ zonaJuntar = null; }
+    if(junta.length) zonaInicioOfrecer(id, junta);
+  });
+}
+// `soloAlEmpezar`: solo las zonas que laten (lo llama zonasAlEmpezarTurno), y de esas solo las de `soloDe` (las de quien empieza su turno).
+function zonaRevisarToken(t, desdeMantenimiento, flotando, soloPiso, desde, soloAlEmpezar, soloDe){
   if(!t || !zonaEsMia(t) || etereoDe(t)) return;
-  if(iniciativaFueraDeJuego(zonaIdDe(t))) return;   // 💀 un caído es un cuerpo: las zonas no le hacen nada (P225, 2026-10-27)
   elementos.forEach(el => {
     if(!el.zona || !zonaAplicaA(el, t)) return;
     const sup = typeof superficieSpec === 'function' ? superficieSpec(el) : null;
-    if(sup && sup.tiraPaso) return;   // el hielo: al aparecer y por cada paso (zonaRevisarEntrada), no por estar parado
+    if(sup && sup.tiraPaso && !sup.quieto) return;   // el hielo: al aparecer y por cada paso (zonaRevisarEntrada), no por estar parado (🛢 el aceite, también parado)
+    if(soloAlEmpezar ? !(zonaAlEmpezar(el) && (!soloDe || soloDe.has(el.id))) : (desdeMantenimiento && zonaAlEmpezar(el) && zonaLatePorTurno(el))) return;   // 🔥 P432: late en el turno de quien la puso
+    if(soloAlEmpezar && zonaTiradaYa(el.id, zonaIdDe(t))) return;   // 🔁 ya se tiró en esta ronda (una recarga no la vuelve a ofrecer)
     if(desdeMantenimiento && el.zonaEnMantenimiento === false) return;
+    if(desdeMantenimiento && el.terrenoFuego && Number.isFinite(el.venceMant) && el.venceMant <= Math.round(num(mantenimientoNumero))) return;   // 🔥 el que se apaga justo ahora no cuenta (como siempre)
     if((flotando || (typeof vuelaToken === 'function' && vuelaToken(t))) && alturaDe(el) === 'piso') return;   // 🕊 quien vuela (Levitando, Vuela) no toca lo del piso, tampoco parado (2026-10-26)
     if(soloPiso && alturaDe(el) !== 'piso') return;
     const cs = celdasDeElemento(el), enZona = c => cs.some(x => x.col === c.col && x.fila === c.fila);
@@ -435,15 +548,38 @@ function zonaRevisarToken(t, desdeMantenimiento, flotando, soloPiso, desde){
     // de ronda (o vuelve a entrar), sin tirada ni daño, le suma 1 stack. `sumaUno` en el JSON de zonaEstado; las zonas de antes traen `resetea`
     // (del 2026-10-26: volvía a sus stacks) y desde hoy hacen lo mismo. Vale igual para personajes, invocaciones y creeps.
     const e = zonaSpecDe(el);
-    if((e.sumaUno || e.resetea) && e.nombre && (el.zonaResueltos || []).includes(zonaClave(el, t)) && zonaTieneEstado(t, e.nombre)){
+    // 💨 Una zona con duelo por token (los Pedos Tóxicos, la Nube tóxica…; cola 2026-11-28, dueño, «la B»): al moverse, solo cuenta ENTRAR desde
+    // afuera; caminar adentro no la dispara (antes, cada paso que terminaba adentro abría otro duelo). El Mantenimiento y el empezar del turno, igual.
+    if(!desdeMantenimiento && !soloAlEmpezar && !e.porPaso && typeof zonaEsDueloPara === 'function' && zonaEsDueloPara(el, t) && !ZonaDetalle.entraDesdeAfuera(cs, desde)) return;
+    if(zonaSoloSuma(el, t)){
+      if(zonaJuntar){ zonaJuntar.push(el.id); return; }   // ▶ (P295, 2026-11-25) al empezar su turno: un renglón de «Empieza tu turno», no otro cartel encima
       if(desdeMantenimiento || (desde && !enZona(desde))) zonaRenovarEstado(t, {nombre: e.nombre, stacks: 1}, el, 'sumaUno');
       return;
     }
+    if(soloAlEmpezar && el.trampa && el.zonaEstado && !el.zonaDano && !el.zonaDanoDif) zonaInicioToca.add(zonaInicioClave(el, t));   // 💤 (P295)
     if(!zonaLeFalta(el, t)) return;
     zonaEncolar(el, t);
   });
 }
-const zonaSpecDe = el => { try{ return JSON.parse(el.zonaEstado || '{}') || {}; }catch(x){ return {}; } };
+/* 🔥 ¿La Quemadura que deja la zona es nueva o renueva la que ya tenía? (cola 2026-11-23, dueño: «no tendría sentido que en el momento que se le
+   aplica la quemadura por la zona de muro, se baje su cantidad de turnos de 3 a 2»). No se baja: el «3 → 2 turnos» de «▶ Empieza tu turno» es la
+   Quemadura de la vuelta anterior, que cuenta al empezar el turno (P177); después el Muro la vuelve a poner en sus turnos. El renglón lo dice:
+   «Quemadura: ya la tenía, vuelve a 3 turnos» / «Quemadura (3 turnos)». Solo para los estados que se renuevan contando de nuevo (la Quemadura). */
+function zonaRenuevaTxt(t, spec){
+  const pre = spec && spec.nombre && EstadosAplicar.presetPorNombre ? EstadosAplicar.presetPorNombre(spec.nombre) : null;
+  // 💤 (P295, 2026-11-25) También el estado de una nube que pega al empezar el turno (el Cansado del Gas adormecedor, el Exhausto del somnífero):
+  // quien ya lo tenía y vuelve a fallar, vuelve a contar sus turnos (se renueva, no se apila). El Veneno y el Sangrado se suman: no van acá.
+  if(!pre || !(pre.esQuemadura || (spec.alEmpezar && !pre.apila && !/^(Veneno|Sangrado)/.test(String(spec.nombre))))) return '';
+  const tt = Math.round(num(spec.turnos) || num(pre.turnos));
+  if(!(tt > 0)) return '';
+  const s = tt === 1 ? '' : 's';
+  return zonaTieneEstado(t, spec.nombre) ? `${spec.nombre}: ya ${pre.esQuemadura ? 'la' : 'lo'} tenía, vuelve a ${tt} turno${s}` : `${spec.nombre} (${tt} turno${s})`;
+}
+const zonaSpecDe = el => { if(el && el.terrenoFuego) return {alEmpezar: true}; try{ return JSON.parse(el.zonaEstado || '{}') || {}; }catch(x){ return {}; } };   // (🔥 el terreno incendiado: al empezar el turno, P295)
+// ☠ ¿A este token la zona solo le suma 1 stack? (la Nube tóxica: ya tiene el estado que deja; sin tirada ni daño)
+// ☠ (P295, dueño 2026-12-04, la b) La nube de una trampa (la Nube de veneno): su clave cambia en cada Mantenimiento, así que alcanza con que ya tenga el
+// estado (de esa nube o de otro lado: «si ya está envenenado»).
+function zonaSoloSuma(el, t){ const e = zonaSpecDe(el); return !!((e.sumaUno || e.resetea) && e.nombre && (el.trampa || (el.zonaResueltos || []).includes(zonaClave(el, t))) && zonaTieneEstado(t, e.nombre)); }
 const zonaTieneEstado = (t, nombre) => (typeof confusionEstadosDe === 'function' ? confusionEstadosDe(t) : []).some(x => x && x.activo !== false && x.nombre === nombre);
 // Al soltar un movimiento: para la mayoría de las zonas alcanza con mirar dónde terminó. Las de zonaCadaPaso
 // (púas: se disparan aunque solo se las cruce, sin quedarse) además cuentan cualquier casillero cruzado que sea
@@ -476,6 +612,19 @@ function zonaRevisarEntrada(id, celdas, levita){
       }
     });
   }
+  /* 🌋 Una vez por paso (P295, dueño, 2026-11-25, el Chorro de lava: «le pega por cada paso que dé dentro del área»): `porPaso` adentro del JSON de
+     zonaEstado. Cada casilla del camino que pisa adentro (entrando o caminando por ella; levitando o volando, si es del piso, no) es un golpe: el cartel
+     junta los pasos y el daño se tira una vez por paso (zonaResolverBanner). La revisión del final del movimiento (zonaRevisarToken) se suma a esta
+     misma fila, no agrega otro golpe. */
+  if(celdas && celdas.length > 1) elementos.forEach(el => {
+    if(!el.zona || !zonaSpecDe(el).porPaso || !zonaAplicaA(el, t) || !zonaLeFalta(el, t)) return;
+    { const sup = typeof superficieSpec === 'function' ? superficieSpec(el) : null; if(sup && sup.tiraPaso) return; }   // (el hielo, arriba)
+    if(alturaDe(el) === 'piso' && typeof vuelaToken === 'function' && vuelaToken(t)) return;   // 🕊 quien vuela no toca lo del piso
+    const cs = celdasDeElemento(el), enCelda = c => cs.some(x => x.col === c.col && x.fila === c.fila);
+    let n = 0;
+    for(let i = 1; i < celdas.length; i++) if(enCelda(celdas[i]) && !alAire(el, i)) n++;
+    if(n) zonaEncolar(el, t, n);
+  });
   // La Brea (2026-10-04, dueño): a quien ya tiene el estado de la zona, cada paso sobre ella se lo vuelve a poner en sus turnos, sin tirar de
   // nuevo (la tirada para resistir es solo al entrar).
   if(celdas && celdas.length > 1) elementos.forEach(el => {
@@ -506,12 +655,18 @@ let zonaVenenoCola = Promise.resolve();
 let zonaVenenoN = 0;
 // Lo que se acaba de aplicar, para que el cartel siguiente de la fila no muestre el número viejo mientras llega el cambio (15 s).
 const zonaVenenoRecien = new Map();   // tokenId|nombre → {stacks, t}
+// Los stacks que suma un Veneno sin `stacks` propios: los de su preset (Veneno = 4, como lo aplica EstadosAplicar). Antes el cartel decía +1 y se
+// aplicaban 4 (cola 40, Varita de miasma: «Veneno 10 → 11» y quedó en 14).
+function zonaVenenoStacksPreset(nombre){
+  const p = typeof ESTADOS_PRESET !== 'undefined' ? ESTADOS_PRESET.find(x => x && x.nombre === nombre) : null;
+  return Math.max(1, num(p && p.stacks) || 1);
+}
 // → Promise<{aplicar, antes, despues}>
 function zonaVenenoPreguntar(t, el, spec, primera){
   const p = zonaVenenoCola.then(() => new Promise(ok => {
     const nombreZ = el.zonaNombre || 'la zona', quien = t.oculto ? 'Alguien' : nombreDe(t);
     const k = zonaIdDe(t) + '|' + spec.nombre, rec = zonaVenenoRecien.get(k);
-    const antes = Math.max(zonaStacksDe(t, spec.nombre), rec && Date.now() - rec.t < 15000 ? rec.stacks : 0), suma = Math.max(1, num(spec.stacks) || 1);
+    const antes = Math.max(zonaStacksDe(t, spec.nombre), rec && Date.now() - rec.t < 15000 ? rec.stacks : 0), suma = Math.max(1, num(spec.stacks) || zonaVenenoStacksPreset(spec.nombre));
     const despues = antes && spec.nombre === 'Veneno severo' ? antes : antes + suma;   // el severo no se acumula (Combatiente.acumularVeneno)
     const clave = 'zona-veneno-' + (++zonaVenenoN);
     const fin = v => { AvisoCombate.cartel(clave, null); if(v) zonaVenenoRecien.set(k, {stacks: despues, t: Date.now()}); ok({aplicar: v, antes, despues}); };
@@ -531,7 +686,8 @@ function zonaVenenoJugador(t){
   return (f && f.duenoUid) || t.duenoUid || '';
 }
 // La Mesa y la Crónica de lo que pasó con el Veneno; al jugador del personaje (si no lo resolvió él), su Aviso al centro.
-async function zonaVenenoContar(t, el, spec, r){
+function zonaVenenoContar(t, el, spec, r){ return typeof zonaOcultaCon === 'function' ? zonaOcultaCon(t, () => zonaVenenoContarBase(t, el, spec, r)) : zonaVenenoContarBase(t, el, spec, r); }   // 🙈 (P342 c, js/130)
+async function zonaVenenoContarBase(t, el, spec, r){
   const nombreZ = el.zonaNombre || 'la zona', cambio = r.antes ? `${spec.nombre} ${r.antes} → ${r.despues}` : `${spec.nombre} ${r.despues}`;
   if(t.oculto){ toast(`${nombreZ}: ${r.aplicar ? cambio : `${spec.nombre}, se resuelve a mano`}`); return; }
   const quien = nombreDe(t), resultado = r.aplicar ? cambio : `${cambio}: se resuelve a mano`;
@@ -539,12 +695,10 @@ async function zonaVenenoContar(t, el, spec, r){
   const aviso = r.aplicar && uid && uid !== fbUsuario.uid;
   momentoAbrir({tipo: 'zona-veneno', icono: '☠', titulo: `${quien} · ${nombreZ}`, resultado, estado: 'listo',
     datos: aviso ? {paraUids: [uid], aviso: true, tituloAviso: nombreZ, textoAviso: r.antes ? `Tu ${spec.nombre} sube: ${r.antes} → ${r.despues}.` : `Quedás con ${spec.nombre} ${r.despues}.`} : {}});
-  try{
-    await fbDb.collection(fbRutaCampana('tiradas')).add({uid: fbUsuario.uid, jugador: fbMiembro.nombre, quien: '', origen: `☠ ${nombreZ}: ${quien} — ${resultado}`,
-      formula: '', rolls: [], mod: 0, total: 0, desde: 'recordatorio', cuando: firebase.firestore.FieldValue.serverTimestamp()});
-  }catch(err){}
+  await mesaLinea(`☠ ${nombreZ}: ${quien} — ${resultado}`, 'recordatorio');   // (mesaLinea: uno escondido, marcada; P342)
 }
-async function zonaRenovarEstado(t, spec, el, como){
+function zonaRenovarEstado(t, spec, el, como){ return typeof zonaOcultaCon === 'function' ? zonaOcultaCon(t, () => zonaRenovarEstadoBase(t, spec, el, como)) : zonaRenovarEstadoBase(t, spec, el, como); }   // 🙈 (P342 c, js/130)
+async function zonaRenovarEstadoBase(t, spec, el, como){
   const nombre = el.zonaNombre || 'la zona';
   if(como === 'sumaUno') return zonaSumarStack(t, spec, el, nombre);
   try{
@@ -556,82 +710,365 @@ async function zonaRenovarEstado(t, spec, el, como){
     if(t.oculto){ toast(`${nombre}: ${spec.nombre} vuelve a ${turnos}`); return; }
     const quien = nombreDe(t);
     momentoAbrir({tipo: 'zona-renueva', icono: '🟫', titulo: `${quien} sigue pegado en ${nombre}`, resultado: `Cada paso sobre la zona le renueva el ${spec.nombre}: vuelve a ${turnos}.`, estado: 'listo', datos: {}});
-    try{
-      await fbDb.collection(fbRutaCampana('tiradas')).add({uid: fbUsuario.uid, jugador: fbMiembro.nombre, quien: '', origen: `🟫 ${nombre}: ${quien} dio un paso sobre la zona — ${spec.nombre} vuelve a ${turnos}`,
-        formula: '', rolls: [], mod: 0, total: 0, desde: 'recordatorio', cuando: firebase.firestore.FieldValue.serverTimestamp()});
-    }catch(err){}
+    await mesaLinea(`🟫 ${nombre}: ${quien} dio un paso sobre la zona — ${spec.nombre} vuelve a ${turnos}`, 'recordatorio');   // (uno escondido, marcada; P342)
   }catch(err){ console.error('No se pudo renovar el estado de la zona:', err); }
 }
 // ☠ +1 stack del estado de la zona a quien ya lo tiene (la Nube tóxica, 2026-10-31): sin tirada ni daño; Crónica y Mesa (un oculto, solo esta
 // pantalla). Se aplica como cualquier estado que llega (Veneno suma sus stacks: Combatiente.acumularVeneno), un personaje o invocación por su
 // ficha (encolarPj, `fichaId~invId` para una invocación) y un creep directo.
-async function zonaSumarStack(t, spec, el, nombre){
+function zonaSumarStack(t, spec, el, nombre){ return typeof zonaOcultaCon === 'function' ? zonaOcultaCon(t, () => zonaSumarStackBase(t, spec, el, nombre)) : zonaSumarStackBase(t, spec, el, nombre); }   // 🙈 (P342 c, js/130)
+async function zonaSumarStackBase(t, spec, el, nombre){
   try{
     // ☠ Con el Veneno, primero el cartel con «Aplicar» / «Resolver a mano» (2026-10-31); la Mesa y la Crónica las pone zonaVenenoContar.
     const r = zonaEsVeneno(spec) ? await zonaVenenoPreguntar(t, el, spec, false) : null;
-    if(r && !r.aplicar){ await zonaVenenoContar(t, el, spec, r); return; }
+    if(r && !r.aplicar){ await zonaVenenoContar(t, el, spec, r); return false; }
     if(t.tipo === 'creep') await modificarCreep(t.fichaId, sc => EstadosAplicar.aplicarACreep(sc, spec));
     else await EstadosAplicar.encolarPj({fichaId: t.fichaId, duenoUid: t.duenoUid, spec, origen: nombre});
     if(r){ await zonaVenenoContar(t, el, spec, r); return; }
     if(t.oculto){ toast(`${nombre}: +1 stack de ${spec.nombre}`); return; }
     const quien = nombreDe(t);
     momentoAbrir({tipo: 'zona-renueva', icono: '☠', titulo: `${quien} sigue en ${nombre}`, resultado: `Ya tenía ${spec.nombre}: la zona le suma 1 stack (sin tirada).`, estado: 'listo', datos: {}});
-    try{
-      await fbDb.collection(fbRutaCampana('tiradas')).add({uid: fbUsuario.uid, jugador: fbMiembro.nombre, quien: '', origen: `☠ ${nombre}: ${quien} sigue adentro — +1 stack de ${spec.nombre}`,
-        formula: '', rolls: [], mod: 0, total: 0, desde: 'recordatorio', cuando: firebase.firestore.FieldValue.serverTimestamp()});
-    }catch(err){}
+    await mesaLinea(`☠ ${nombre}: ${quien} sigue adentro — +1 stack de ${spec.nombre}`, 'recordatorio');   // (uno escondido, marcada; P342)
   }catch(err){ console.error('No se pudo sumar el stack de la zona:', err); }
 }
-function zonaRevisarMantenimiento(){ tokens.forEach(t => zonaRevisarToken(t, true)); }
+function zonaRevisarMantenimiento(){
+  // 💨 (P295, 2026-11-25) Los Pedos Tóxicos: en el Mantenimiento, una sola tanda por nube con todos los de adentro (js/112, zonaDueloMantenimiento).
+  if(typeof zonaDueloEnMant !== 'undefined') zonaDueloEnMant = Math.round(num(mantenimientoNumero));
+  try{ tokens.forEach(t => { if(zonaResuelvoYo(t)) zonaRevisarToken(t, true); }); }
+  finally{ if(typeof zonaDueloEnMant !== 'undefined') zonaDueloEnMant = 0; }
+  if(typeof zonaDueloMantenimiento === 'function') zonaDueloMantenimiento(mantenimientoNumero);
+}
 // Una zona recién puesta que «aparece bajo los pies» (2026-10-08, campo de estática, arena movediza Buena, luz flotante): cada pantalla revisa sus
 // tokens que ya están adentro, como si acabaran de entrar.
 function zonaInmediataRevisar(elId){
   const el = elementos.get(elId);
   if(!el || !el.zona) return;
+  const conDuelo = !!zonaSpecDe(el).duelo;   // 💨 la primera tanda la arma quien la creó, al terminar de expandirse (js/112); las demás zonas con duelo (tanda 1, 2026-11-10) piden por cada uno (zonaEncolar → zonaDueloPedir)
   const cs = celdasDeElemento(el);
   tokens.forEach(t => {
-    if(!zonaEsMia(t) || !zonaAplicaA(el, t) || !zonaLeFalta(el, t)) return;
+    if(conDuelo && !(typeof zonaDueloEscondido === 'function' && zonaDueloEscondido(el, t))) return;   // (salvo un escondido: va por el cartel, js/112)
+    if(!zonaResuelvoYo(t) || !zonaAplicaA(el, t) || !zonaLeFalta(el, t)) return;
     if(alturaDe(el) === 'piso' && typeof vuelaToken === 'function' && vuelaToken(t)) return;   // 🕊 quien vuela: lo del piso no le aparece bajo los pies
     if(!cs.some(c => c.col === t.col && c.fila === t.fila)) return;
     zonaEncolar(el, t);
   });
 }
-function renderZonaBanner(){
-  // Con la estética del cuadro del duelo (2026-10-03, pedido del dueño: unificar los carteles de combate): comun/aviso-combate.js.
-  if(!zonaBanner){ AvisoCombate.cartel('zona', null); return; }
-  // Con el resultado ya puesto se muestra aunque la zona se haya borrado (2026-10-05: en su último turno se va apenas la resuelven).
-  const el = elementos.get(zonaBanner.elId) || (zonaBanner.resultado ? zonaBanner.el : null), t = tokens.get(zonaBanner.tokenId) || (zonaBanner.resultado ? zonaBanner.t : null);
-  if(!el || !el.zona || !t){ zonaBanner = null; zonaMostrarSiguiente(); return; }   // se borró la zona o el token mientras esperaba
-  const icono = typeof esHielo === 'function' && esHielo(el) ? '🧊' : el.zonaDanoTipo === 'de fuego' || (!el.zonaEstado && !el.zonaDanoTipo) ? '🔥' : '🌫';   // 🔥 solo para el fuego (o una zona vieja de puro daño)
-  // Su momento (P146): los demás lo ven en la esquina mientras se resuelve, y el resultado al final.
-  if(!zonaBanner.resultado && !zonaBanner.momentoP) zonaBanner.momentoP = momentoAbrir({tipo: 'zona', icono, titulo: `${t.oculto ? 'Alguien' : nombreDe(t)} está en ${el.zonaNombre || 'la zona'}…`, estado: 'tirando', resuelve: fbUsuario.uid, datos: {centro: true}});
-  const nombreT = t.oculto ? 'Alguien' : nombreDe(t), nombreZ = el.zonaNombre || 'Zona';
+/* 🎲 La chance del estado de una zona, a la vista (#19 de docs/auditoria-tiradas.md; dueño, 2026-11-19: «aunque se tire sola, debe aparecer la
+   instancia de chance de que salga, se debe ver el dado rodando y el resultado, en el menú que sea»). Sigue saliendo sola (la tira la pantalla que
+   resuelve la zona), pero en el cartel de la zona: primero «Chance de que entre Veneno: 50 % · sale con 4, 5 o 6 en 1d6», después los dados 3D
+   rodando (la tirada va a la Mesa, que los hace rodar en todas las pantallas) y, cuando quedan quietos, el resultado («salió 5 → entra»). Los demás
+   lo ven en la Crónica (el momento de la zona) y con los dados. → true si sale. */
+const ZONA_CHANCE_VER_MS = 1600;   // cuánto queda a la vista el resultado antes de seguir
+function zonaChanceEsperarDados(){
+  return new Promise(ok => {
+    let empezo = typeof dados !== 'undefined' && dados.rodando > 0, hecho = false, tMax, tMin;
+    const fin = () => { if(hecho) return; hecho = true; window.removeEventListener('dados-inicio', ini); window.removeEventListener('dados-quietos', quietos); clearTimeout(tMax); clearTimeout(tMin); setTimeout(ok, 400); };
+    const ini = () => { empezo = true; };
+    const quietos = () => { if(empezo) fin(); };
+    window.addEventListener('dados-inicio', ini);
+    window.addEventListener('dados-quietos', quietos);
+    tMin = setTimeout(() => { if(!empezo) fin(); }, 2200);   // sin animación (apagada, sin internet): no se espera más
+    tMax = setTimeout(fin, 7000);
+  });
+}
+async function zonaChanceAVista(el, t, spec, ch, quienTxt){
+  const pct = num(spec.pct), icono = '🎲', nombreZ = el.zonaNombre || 'Zona';
+  const queSale = `${Combatiente.chanceSale(pct)} en 1d${ch.caras}`;
+  const paso1 = {titulo: `Chance de que entre ${spec.nombre}`, texto: `${Combatiente.chancePct(pct)} %: ${queSale}. Se tira sola.`};
+  const mid = zonaBanner && zonaBanner.momentoP ? await zonaBanner.momentoP.catch(() => null) : null;
+  AvisoCombate.cartel('zona', {icono, titulo: `${nombreZ} · ${quienTxt}`, pasos: [paso1, {titulo: 'El dado', texto: `🎲 Rodando el 1d${ch.caras}…`}]});
+  if(mid) momentoActualizar(mid, {resultado: `🎲 Chance de ${spec.nombre} (${Combatiente.chancePct(pct)} %: ${queSale})…`});
+  const r = tirarDados('1d' + ch.caras), sale = !!r && r.total > ch.caras - ch.exitos;
+  const espera = zonaChanceEsperarDados();
+  try{ await mesaPublicar(`${quienTxt} · ${nombreZ}: chance de ${spec.nombre} (${Combatiente.chancePct(pct)} %, ${queSale})`, {formula: '1d' + ch.caras, rolls: r ? r.rolls : [], mod: 0, total: r ? r.total : 0}); }catch(err){}
+  await espera;
+  const salio = r ? `Salió ${r.total}` : 'No se pudo tirar';
+  AvisoCombate.cartel('zona', {icono, titulo: `${nombreZ} · ${quienTxt}`, pasos: [paso1, {titulo: 'El dado', texto: `${salio} en 1d${ch.caras} (${queSale}).`}],
+    veredicto: sale ? {tono: 'malo', grande: `¡Entra ${spec.nombre}!`, chico: `${quienTxt} queda con ${spec.nombre}.`} : {tono: 'bueno', grande: 'No entra', chico: `${spec.nombre} no salió en el dado.`}});
+  if(mid) momentoActualizar(mid, {resultado: `🎲 ${spec.nombre} ${Combatiente.chancePct(pct)} %: ${salio.toLowerCase()} → ${sale ? 'entra' : 'no entra'}`});
+  await new Promise(ok => setTimeout(ok, ZONA_CHANCE_VER_MS));
+  return sale;
+}
+/* 🎲 El daño de una zona sin tirada de quien la creó, lo tira el dueño de quien la creó (#9 de docs/auditoria-tiradas.md; dueño, 2026-11-19: «prefiero
+   que lo tire el propietario de quien creó la zona»). Las zonas que siguen con su cartel (las del GM, de trampas con número fijo, el hielo por pasos, la
+   que solo se «Aplica»): si el que entra no resiste, el daño se abre en el cuadro del duelo de siempre (`danoDuelo`, js/78), como los otros daños
+   sueltos, y lo tira con su botón quien maneja a quien creó la zona: el GM si la creó él, un creep o una trampa del GM; el jugador (o quien tenga 🎮 el
+   control) si la creó su personaje o la trampa de su personaje. Si no está, el GM tira por él, como en cualquier duelo. Lo aplica el camino de siempre
+   (Defensa, Defensa especial, resistencias, escudos, Invulnerable), con la Suela gruesa de lo que se pisa. → {yo, deTokenId}. */
+function zonaDanoQuien(el){
+  let gmUid = ''; for(const [uid, m] of miembros) if(m && m.gm){ gmUid = uid; break; }
+  const tokenDe = (ref, tipo) => { for(const [id, x] of tokens) if(String(x.fichaId || '') === ref && (x.tipo === 'creep' ? 'creep' : 'pj') === tipo) return id; return ''; };
+  const c = colocadorDe(el);
+  if(c && c.ref){
+    const idT = tokenDe(c.ref, c.tipo), tk = idT ? tokens.get(idT) : null;
+    if(c.tipo === 'creep') return {yo: {ref: c.ref, tipo: 'creep', nombre: tk ? nombreDe(tk) : ((creepsPub.get(c.ref) || {}).nombre || 'Creep'), uid: (tk && tk.duenoUid) || gmUid}, deTokenId: idT};
+    const f = fichasPub.get(c.ref.split(SEP_INVOCACION)[0]) || {};
+    return {yo: {ref: c.ref, tipo: 'pj', nombre: tk ? nombreDe(tk) : (f.nombre || 'Personaje'), uid: f.duenoUid || (tk && tk.duenoUid) || el.duenoUid || ''}, deTokenId: idT};
+  }
+  // Sin quien la creó guardado: la puso a mano su dueño. Un jugador (no el GM): su personaje.
+  const dueno = miembros.get(el.duenoUid);
+  if(el.duenoUid && !(dueno && dueno.gm) && el.zonaCasteadorTipo !== 'creep')
+    for(const [fid, f] of fichasPub) if(f && f.duenoUid === el.duenoUid) return {yo: {ref: fid, tipo: 'pj', nombre: f.nombre || 'Personaje', uid: el.duenoUid}, deTokenId: tokenDe(fid, 'pj')};
+  return {yo: {ref: '', tipo: 'creep', nombre: 'GM', uid: gmUid || el.duenoUid || ''}, deTokenId: ''};
+}
+/* Lo que el duelo le pide al GM cuando la zona es suya, sin un creep detrás (el lado con `ref` vacío): solo publicar su tirada de daño (la Mesa y
+   'tirada-registrada', de donde la recoge el duelo). Va en `hooksLocal` del mapa (js/14), en la pantalla del GM. */
+function zonaGmHooksDuelo(lado){
+  if(!lado || lado.tipo !== 'creep' || lado.ref || !soyGM) return null;
+  return {soy: l => !!(l && l.tipo === 'creep' && !l.ref && soyGM),
+    registrarTirada: (origen, r) => { mesaPublicar(origen, {...r, quien: 'GM', desde: 'gm'}); window.dispatchEvent(new CustomEvent('tirada-registrada', {detail: {origen, r}})); }};
+}
+/* 📣 El daño directo de una zona, avisado a quien lo recibe (dueño, 2026-11-19, P245: «si te entra un daño directo, te tiene que aparecer una
+   notificación que diga, te ingresó tanto de daño por tal razón»). Lo que el cartel aplica solo —el número fijo (sin dados), la diferencia sola o el
+   daño de un token oculto— le llega a quien maneja al que lo recibe (su jugador; el GM, un creep) como «Te entraron N de daño por <zona>», con la
+   cuenta si la Defensa (o la Defensa especial, la resistencia, la Suela gruesa o un escudo) frenó algo. Si lo resolvió esa misma pantalla, va en el
+   cartel de la zona (el veredicto); si no, un Aviso al centro (el momento, con `aviso`). Y queda en la Mesa y en la Crónica. */
+function zonaDanoCuenta(monto, r, o){
+  if(r.invulnerable) return {entro: 0, cuenta: 'Invulnerable: no entró nada', frenoAlgo: true};
+  const entro = Combatiente.danoAVida(r), resta = [];
+  // 🛡 Aguante de trinchera (2026-11-21 a la Defensa especial; 2026-11-22 también a la Defensa, que antes iba sumado adentro de «Defensa N»): aparte.
+  const trinZ = Combatiente.trincheraEnPartes(r.defPartes), trinV = trinZ ? trinZ.v : 0;
+  const defBase = num(r.defensa) - num(o.resElem) - num(o.suela) - (o.ignoraDef ? num(o.armadmg) : 0) - trinV;
+  if(!o.ignoraDef && defBase > 0) resta.push(`Defensa ${fmt(defBase)}`);
+  if(o.ignoraDef && num(o.armadmg) > 0) resta.push(`Defensa especial ${fmt(o.armadmg)}`);
+  if(trinV > 0) resta.push(`🛡 Aguante de trinchera${trinZ.esp ? ' (a la Defensa especial)' : ''} ${fmt(trinV)}`);
+  if(num(o.resElem) && o.elZ) resta.push(Combatiente.resElementalCuenta(o.elZ, num(o.resElem)));   // «resistencia al fuego 2» (2026-11-23)
+  if(num(o.suela) > 0) resta.push(`Suela gruesa ${fmt(o.suela)}`);
+  if(num(r.arcano) > 0) resta.push(`Armadura arcana ${fmt(r.arcano)}`);
+  if(num(r.mitiMiti) > 0) resta.push(`${r.mitiMitiNombre || 'otro'} se llevó ${fmt(r.mitiMiti)}`);
+  const esc = num(r.absorbido) - num(r.arcano) - num(r.vida);
+  if(esc > 0) resta.push(`escudo ${fmt(esc)}`);
+  return {entro, frenoAlgo: resta.length > 0, cuenta: resta.length ? `${fmt(monto)} − ${resta.join(' − ')} = ${fmt(entro)}` : (o.ignoraDef ? 'directo a la vida' : 'nada lo frenó')};
+}
+/* 📣 El mismo aviso para todo daño directo que el mapa aplica solo (dueño, 2026-11-19, P246: «ponele a todos el mismo aviso»): el daño fijo de una
+   zona, el Terreno incendiado, la Maldición tormentosa, el Tendón cortado, lo que se lleva quien protege (Miti-Miti / Escudo humano), los saltos del
+   rayo, el Espejito y el Orbe salvaje con 1. o = {nombre (por qué: «la Nube tóxica», «el Terreno incendiado»…), icono, cz (zonaDanoCuenta),
+   tipoTxt (« de fuego»), enCartel (solo la zona: si lo resolvió esta pantalla, va en el veredicto del cartel), mesa (false: la línea ya la escribe
+   quien llama), estilo (de la línea de la Mesa), detalle (algo más para la Mesa)}. A quien maneja al que lo recibe (el jugador del personaje aunque
+   el GM tenga 🎮 el control; un creep, las pantallas del GM): el Aviso al centro con «Entendido» (también si es esta misma pantalla, salvo el cartel
+   de la zona); la línea en la Mesa (no si está oculto) y la Crónica. */
+async function danoDirectoAvisar(t, o){
+  if(!t || !o || !o.cz || !fbUsuario) return;
+  const cz = o.cz, nombreZ = o.nombre || 'la zona', quien = zonaQuienPublico(t, true), icono = o.icono || '💔';   // (🙈 P326: uno escondido, «Un personaje oculto»)
+  const cuantos = `${cz.entro === 1 ? 'entró 1' : `entraron ${fmt(cz.entro)}`} de daño${o.tipoTxt || ''}`;
+  // 😈 (P420) Lo que le pasa a quien le pegó a alguien oculto (el Espejito, el Orbe salvaje): la mini explicación y al final del turno (js/130).
+  const fin = o.ocultoFin && typeof ocultoFinDatos === 'function' ? ocultoFinDatos(o.ocultoFin.que, {...o.ocultoFin, n: cz.entro, quien, creep: t.tipo === 'creep'}) : null;
+  const texto = fin ? `${fin.explica} (${cz.cuenta})` : `${t.tipo === 'creep' ? `A ${quien} le` : 'Te'} ${cuantos} por ${nombreZ} (${cz.cuenta}).`;   // (un creep: el GM lo lee en tercera persona)
+  const veredicto = {tono: cz.entro > 0 ? 'malo' : 'neutro', grande: cz.entro > 0 ? `💔 −${fmt(cz.entro)}` : '🛡 0', chico: texto};
+  const gms = []; for(const [uid, m] of miembros) if(m && m.gm) gms.push(uid);
+  const para = t.tipo === 'creep' ? gms : [zonaVenenoJugador(t)].filter(Boolean);
+  let otros = para;
+  if(o.enCartel && para.includes(fbUsuario.uid) && zonaBanner){ zonaBanner.veredicto = veredicto; otros = para.filter(u => u !== fbUsuario.uid); }   // lo resolvió acá: en el cartel de la zona
+  if(o.mesa !== false && !t.oculto) try{ await mesaLinea(`${icono} ${quien} · ${nombreZ}: le ${cuantos} (${Combatiente.resSinNumero(cz.cuenta)})${o.detalle ? ` · ${o.detalle}` : ''}`, o.estilo || 'recordatorio'); }catch(err){}   // (la Mesa la ven todos: sin el número de su resistencia, P297)   // (a uno oculto, la Mesa —la ven todos— no lo nombra)
+  if(otros.length)
+    momentoAbrir({tipo: 'zona-dano', icono, titulo: `${quien} · ${nombreZ}`, estado: 'listo', resultado: `Le ${cuantos} (${cz.cuenta}).`,
+      datos: {paraUids: otros, aviso: true, tituloAviso: o.titulo || nombreZ.replace(/^(el|la|los|las|tu|su) /i, '').replace(/^./, c => c.toUpperCase()), textoAviso: texto, veredicto: {...veredicto, chico: cz.cuenta}, ...(t.oculto && t.tipo === 'creep' ? {soloGM: true} : {}), ...(fin ? {finTurno: fin.finTurno} : {})}});
+}
+// El daño fijo de una zona (P245): el mismo aviso, en el cartel de la zona si lo resolvió esta pantalla.
+function zonaDanoAvisar(t, el, monto, cz, tipoTxt){
+  return danoDirectoAvisar(t, {nombre: el.zonaNombre || 'la zona', titulo: el.zonaNombre || 'la zona', cz, tipoTxt, enCartel: true});
+}
+// Atajo para los daños directos: la cuenta (con lo que lo frenó) y el aviso. res = lo que devuelve danioPj/danioCreep/danioInv.
+function danoDirectoCuentaYAviso(t, monto, res, o){
+  if(!res || !res.r) return null;
+  const cz = zonaDanoCuenta(monto, res.r, {ignoraDef: o.ignoraDef !== false, armadmg: 0, resElem: num(o.resElem), elZ: o.elZ || '', suela: 0});
+  danoDirectoAvisar(t, {...o, cz}).catch(err => console.error('El aviso del daño directo:', err));
+  return cz;
+}
+/* Lo que dice el cartel de una zona ANTES de resolverla (qué se resiste y con qué, o qué le entra y quién tira el daño) → {icono, titulo, texto, boton}.
+   Lo usan el cartel de siempre (renderZonaBanner) y el renglón de la zona dentro de «▶ Empieza tu turno» (zonaInicioRenglon, 2026-11-22). */
+function zonaIconoDe(el){ return typeof esHielo === 'function' && esHielo(el) ? '🧊' : el.zonaDanoTipo === 'de fuego' || (!el.zonaEstado && !el.zonaDanoTipo) || zonaDeTrampaDeFuego(el) ? '🔥' : '🌫'; }
+// 🔥 (2026-11-25) La zona que deja una trampa de fuego (la Mina napalm, que ahora lleva su zonaEstado con cómo pega): sigue con su 🔥.
+function zonaDeTrampaDeFuego(el){ if(!el || !el.trampa || !el.zona) return false; try{ return (JSON.parse(el.trampaEstado || '{}') || {}).elemento === 'fuego'; }catch(err){ return false; } }   // 🔥 solo para el fuego (o una zona vieja de puro daño)
+function zonaCartelAntes(el, t, pasos){
+  const icono = zonaIconoDe(el), nombreT = t.oculto ? 'Alguien' : nombreDe(t), nombreZ = el.zonaNombre || 'Zona';
   const stat = el.zonaResistStat ? (ZONA_STAT_LABEL[el.zonaResistStat] || el.zonaResistStat) : '';
-  if(zonaBanner.resultado){
-    AvisoCombate.cartel('zona', {icono, titulo: `${nombreZ} · ${nombreT}`, texto: zonaBanner.resultado,
-      botones: [{texto: 'Listo', id: 'zona-banner-ok', alClic: () => { zonaBanner = null; zonaMostrarSiguiente(); }}]});
-  }else if(stat){
+  if(stat){
     // Qué se resiste, a la vista antes de tirar (dueño, 2026-10-04, norma general). Resistir una zona evita todo: el daño y lo que deja.
     let spec = null; try{ spec = el.zonaEstado ? JSON.parse(el.zonaEstado) : null; }catch(err){}
     const que = [...(spec && spec.nombre ? [EstadosAplicar.texto(spec)] : []), ...(el.zonaDanoDif ? [`el daño (la diferencia de las tiradas${el.zonaDano ? ' + ' + el.zonaDano : ''})`] : el.zonaDano ? [`${el.zonaDano} de daño${el.zonaDanoTipo ? ' ' + el.zonaDanoTipo : ''}`] : [])].join(' y ') || 'lo que deja la zona';
-    const pasosZ = Math.max(1, num(zonaBanner.pasos) || 1);   // el hielo: una tirada por paso; a la primera que falla, le pasa
-    const porPaso = spec && spec.tiraPaso ? (zonaBanner.pasos ? ` Dio ${pasosZ} paso${pasosZ === 1 ? '' : 's'} sobre ${nombreZ}: ${pasosZ === 1 ? 'una tirada' : `una tirada por paso; a la primera que falla, ${spec.nombre ? 'queda ' + spec.nombre : 'le pasa'}`}.` : ` ${nombreZ} apareció bajo sus pies.`) : '';
-    AvisoCombate.cartel('zona', {icono, titulo: `${nombreT} entró en ${nombreZ}`, texto: `Para resistir: ${que}. Tirá ${stat}: si resiste, no le pasa nada.${porPaso}`,
-      botones: [{texto: `🎲 Tirar ${stat} para resistir ${spec && spec.nombre ? spec.nombre : 'la zona'}`, id: 'zona-banner-ir', alClic: zonaResolverBanner}]});
+    const pasosZ = Math.max(1, num(pasos) || 1);   // el hielo: una tirada por paso; a la primera que falla, le pasa
+    const porPaso = spec && spec.tiraPaso ? (pasos ? ` Dio ${pasosZ} paso${pasosZ === 1 ? '' : 's'} sobre ${nombreZ}: ${pasosZ === 1 ? 'una tirada' : `una tirada por paso; a la primera que falla, ${spec.nombre ? 'queda ' + spec.nombre : 'le pasa'}`}.` : ` ${nombreZ} apareció bajo sus pies.`) : '';
+    return {icono, titulo: `${nombreZ}: le toca a ${nombreT}`, texto: `Para resistir: ${que}. Tirá ${stat}: si resiste, no le pasa nada.${porPaso}`,
+      boton: `🎲 Tirar ${stat} para resistir ${spec && spec.nombre ? spec.nombre : 'la zona'}`};
+  }
+  // 🔥 Qué le entra y quién tira el daño (2026-11-21: antes decía «No hay nada que tirar» y después se tiraba el 3d4 del Muro de fuego).
+  let quienTira = '', tiraAca = false;
+  try{ const q = zonaDanoQuien(el), tq = q.deTokenId ? tokens.get(q.deTokenId) : null; quienTira = tq && tq.oculto && !soyGM ? '' : q.yo.nombre;
+    if(typeof zonaOcultaDe === 'function' && zonaOcultaDe(t)){ quienTira = ''; tiraAca = true; }   // 🙈 (P345; P449 b: también la zona de un aliado) escondido: se tira en su pantalla
+  }catch(err){}
+  // 🔥 Lo que frena el daño (2026-11-23, dueño: «si bien no se resiste, el daño sí lo frena la resistencia al fuego»): la resistencia a su elemento
+  // de quien lo recibe (un personaje: su resumen; un creep, solo en la pantalla del GM), la Defensa o la Defensa especial y la Suela gruesa.
+  let elZ = Combatiente.elementoDe(el.zonaDanoTipo || '');   // (🔥 P338, dueño 2026-11-25: al terreno incendiado también lo frena, en parte, la resistencia al fuego)
+  if(!elZ && el.trampa){ try{ elZ = (JSON.parse(el.trampaEstado || '{}') || {}).elemento || ''; }catch(err){} }   // (como zonaResolverBanner)
+  // 🔥 El número, solo para su bando (P297, dueño, 2026-11-23: «que el equipo rival no vea el número, pero que sí diga resistente al fuego»): el GM
+  // ve el de los creeps; un jugador, el de los personajes. El rival lee «(es resistente)» / «es inmune» sin cuánto; de un creep, solo lo que los
+  // jugadores ya descubrieron (`revelado`, js/89).
+  const verNum = Combatiente.verResDe(soyGM, t.tipo);
+  let resZ = null;
+  try{
+    if(elZ && t.tipo === 'creep'){
+      const sc = soyGM ? creepPrivadoDe(t.fichaId) : null;
+      if(sc) resZ = num(CreepCalculo.resElemental(sc, elZ));
+      else{ const rv = ((vinculo(t) || {}).revelado || {})[elZ]; resZ = rv === 'inmune' ? 99 : rv === 'resistente' ? 1 : rv === 'debil' ? -1 : null; }
+    }
+    else if(elZ && !String(t.fichaId || '').includes(SEP_INVOCACION)){ const f = fichasPub.get(t.fichaId); if(f && f.resumen) resZ = num(f.resumen['res' + elZ]); }
+    // 🐝 (P331, dueño 2026-11-24) una invocación: su propio número (lo leído de la ficha de su dueño; si todavía no se leyó, se pide para la próxima)
+    else if(elZ && esInvToken(t)){ const inv = invLeidas.get(String(t.fichaId)); if(inv && typeof InvCalculo !== 'undefined') resZ = num(InvCalculo.statValor(inv, 'res' + elZ)); else invLeerDeToken(t); }
+  }catch(err){}
+  const suelaZ = suelaFrena(el) && verNum ? Math.max(0, statPiesDe(t, 'suelagruesa')) : 0;
+  const texto = typeof ZonaDetalle !== 'undefined' && ZonaDetalle.sinTiradaTexto ? ZonaDetalle.sinTiradaTexto(el, {estadoTexto: sp => EstadosAplicar.texto(sp), quienTira: t.oculto ? null : quienTira,
+      elemento: elZ, res: t.oculto ? null : resZ, suela: t.oculto ? 0 : suelaZ, sinNumero: !verNum, tiraAca})
+    : 'No hay nada que tirar: se aplica lo que deja la zona.';
+  const conDados = !!el.zonaDano && /d/i.test(String(el.zonaDano)) && !t.oculto;
+  // 🌋 (2026-11-25) Una vez por paso: cuántos pasos dio adentro = cuántas veces le pega.
+  const pasosN = Math.round(num(pasos));
+  const porPasoTxt = zonaSpecDe(el).porPaso && pasosN > 1 ? ` Dio ${pasosN} pasos sobre ${nombreZ}: le pega una vez por paso (${pasosN} veces).` : '';
+  return {icono, titulo: `${nombreZ}: le toca a ${nombreT}`, texto: texto + porPasoTxt, boton: 'Aplicar', botonInicio: conDados ? `${icono} Tirar el daño (${el.zonaDano})` : `${icono} Aplicar`};
+}
+/* 🪟 Los carteles de las zonas no se encima al cuadro del duelo (cola, dueño 2026-12-01: «revisar todo este caso de los menús superpuestos»). Los
+   carteles van siempre por encima del cuadro (comun/aviso-combate.js, para que no queden tapados); el de una zona, en cambio, espera a que el cuadro
+   que está abierto en esta pantalla se cierre (solo, con «Listo, cerrar» o minimizado), como el «misil N de M» (js/13). Así, si caen dos en el Muro
+   de fuego a la vez, el cartel del segundo sale cuando terminó el cuadro del primero. */
+let zonaEsperaCuadroT = 0;
+function zonaCuadroOcupado(){
+  if(typeof dueloCuadroAbierto !== 'function' || !dueloCuadroAbierto()) return false;
+  AvisoCombate.cartel('zona', null);
+  if(!zonaEsperaCuadroT) zonaEsperaCuadroT = setTimeout(() => { zonaEsperaCuadroT = 0; renderZonaBanner(); }, 400);
+  return true;
+}
+/* 🪟 Directo al cuadro del duelo (misma tarea): una zona cuya única tirada es el daño con dados (sin resistir: el Muro de fuego, el Chorro de lava) ya
+   no muestra antes «le toca a X» con su botón: va derecho al cuadro, donde quien la puso tira el daño con su botón (nada se tira solo). */
+function zonaDirectoAlCuadro(el, t){
+  if(!el || !t || el.zonaResistStat || el.zonaDanoDif || !el.zonaDano || !/d/i.test(String(el.zonaDano)) || t.oculto || typeof danoDuelo !== 'function') return false;
+  if(zonaSpecDe(el).tiraPaso) return false;
+  try{ if(typeof zonaOcultaDe === 'function' && zonaOcultaDe(t) && zonaDanoQuien(el).yo.tipo === 'creep') return false; }catch(e){ return false; }   // 🙈 (va por el cartel, marcado)
+  return true;
+}
+function renderZonaBanner(){
+  // Con la estética del cuadro del duelo (2026-10-03, pedido del dueño: unificar los carteles de combate): comun/aviso-combate.js.
+  if(!zonaBanner){ AvisoCombate.cartel('zona', null); return; }
+  if(!zonaBanner.enInicio && (zonaBanner.resultado || !zonaBanner.tirando) && zonaCuadroOcupado()) return;   // 🪟 hay un cuadro del duelo abierto: espera (el de antes y el resultado)
+  // ▶ Una zona de «al empezar su turno» resuelta desde su renglón de «Empieza tu turno» (2026-11-22): sin cartel propio; el resultado vuelve a esa ventana.
+  if(zonaBanner.enInicio){
+    if(!zonaBanner.resultado) return;
+    const b = zonaBanner; zonaBanner = null;
+    AvisoCombate.cartel('zona', null);
+    b.enInicio({resultado: b.resultado, veredicto: b.veredicto || null});
+    zonaMostrarSiguiente();
+    return;
+  }
+  // Con el resultado ya puesto se muestra aunque la zona se haya borrado (2026-10-05: en su último turno se va apenas la resuelven).
+  const el = elementos.get(zonaBanner.elId) || (zonaBanner.resultado ? zonaBanner.el : null), t = tokens.get(zonaBanner.tokenId) || (zonaBanner.resultado ? zonaBanner.t : null);
+  if(!el || !el.zona || !t){ zonaBanner = null; zonaMostrarSiguiente(); return; }   // se borró la zona o el token mientras esperaba
+  const icono = zonaIconoDe(el);
+  // Su momento (P146): los demás lo ven en la esquina mientras se resuelve, y el resultado al final.
+  if(!zonaBanner.resultado && !zonaBanner.momentoP) zonaBanner.momentoP = zonaMomentoAbrir(el, t);
+  const nombreT = t.oculto ? 'Alguien' : nombreDe(t), nombreZ = el.zonaNombre || 'Zona';
+  if(zonaBanner.resultado){
+    AvisoCombate.cartel('zona', {icono, titulo: `${nombreZ} · ${nombreT}`, texto: zonaBanner.resultado, veredicto: zonaBanner.veredicto || null,
+      botones: [{texto: 'Listo', id: 'zona-banner-ok', alClic: () => { zonaBanner = null; zonaMostrarSiguiente(); }}]});
   }else{
-    AvisoCombate.cartel('zona', {icono, titulo: `${nombreZ}: le toca a ${nombreT}`, texto: 'No hay nada que tirar: se aplica lo que deja la zona.',
-      botones: [{texto: 'Aplicar', id: 'zona-banner-ir', alClic: zonaResolverBanner}]});
+    if(zonaDirectoAlCuadro(el, t)){ AvisoCombate.cartel('zona', null); if(!zonaBanner.arrancado) zonaResolverBanner(); return; }   // 🪟 sin cartel: derecho al cuadro del duelo
+    const a = zonaCartelAntes(el, t, zonaBanner.pasos);
+    AvisoCombate.cartel('zona', {icono, titulo: a.titulo, texto: a.texto, botones: [{texto: a.boton, id: 'zona-banner-ir', alClic: zonaResolverBanner}]});
   }
 }
-async function zonaResolverBanner(){
+/* 🙈 Quién recibe, como lo ven todos (la Crónica y la Mesa): uno oculto, «Alguien»; uno escondido (en Sigilo, en la niebla…) para el bando rival, «un
+   personaje oculto» sin nombre (P326, dueño, 2026-11-24: «que se revele que hay alguien ahí pero no se descubra»; 2026-11-25, para lo que el mapa
+   aplica solo —el terreno incendiado, el daño fijo de una zona—; el daño con dados en el cuadro del duelo sigue en la cola). */
+function zonaQuienPublico(t, mayuscula){
+  if(!t) return '';
+  if(t.oculto) return 'Alguien';
+  const esc = t.tipo !== 'creep' && typeof escondidoDe === 'function' ? escondidoDe(zonaIdDe(t)) : null;   // (un personaje o una invocación; un creep escondido, como antes)
+  // 🙈 (P342 c, 2026-11-25) lo que su pantalla publica de él en una zona va marcado (js/130): lo ven solo los suyos, así que lo nombra.
+  if(esc) return typeof zonaOcultaMarcando === 'function' && zonaOcultaMarcando(t) ? nombreDe(t) : `${mayuscula ? 'Un' : 'un'} personaje oculto`;
+  return nombreDe(t);
+}
+// 🙈 (P342 c) la Crónica «… está en <zona>» de uno escondido, solo para su bando (js/130, zonaOcultaSinc).
+// 🪟 (P428) Las tarjetas que abrió ESTA pantalla: las de la misma cuenta que no están acá y siguen «tirando» al entrar quedaron huérfanas (js/16).
+const zonaMomentosMios = new Set();
+const zonaMomentoAbrir = (el, t) => { const f = () => momentoAbrir({tipo: 'zona', icono: zonaIconoDe(el), titulo: `${zonaQuienPublico(t, true)} está en ${el.zonaNombre || 'la zona'}…`, estado: 'tirando', resuelve: fbUsuario.uid, datos: {centro: true}})
+    .then(id => { if(id) zonaMomentosMios.add(id); return id; });
+  return typeof zonaOcultaSinc === 'function' ? zonaOcultaSinc(t, f) : f(); };
+/* ▶🔥 La zona como un renglón más de «▶ Empieza tu turno» (dueño, 2026-11-22, opción A: «esta superposición de menús no me gusta»). Antes, al empezar
+   el turno de alguien parado en el Muro de fuego, salían dos carteles a la vez y encimados: «Empieza tu turno» y «Muro de fuego: le toca a…». Ahora,
+   si a ese token le sale la ventana «Empieza tu turno» en esta pantalla (un personaje o una invocación, a quien lo maneja), las zonas de «al empezar su
+   turno» (`alEmpezar`) no abren cartel: van como renglones de esa ventana, cada una con su botón (js/16, inicioVentana). El botón se habilita después
+   de «✔ Aplicar» (primero lo del turno, después la zona: P274) y, mientras se tira el daño en el cuadro del duelo, la ventana se esconde (no lo tapa) y
+   vuelve con el resultado. Un creep (no tiene esa ventana) y cualquier caso en que la ventana no llegue (15 s) siguen con el cartel de siempre. */
+let zonaJuntar = null;                    // mientras zonasAlEmpezarTurno revisa: las zonas que encontró, en vez de encolarlas
+const zonaInicioEspera = new Map();       // tokenId → {elIds, timer}: esperando que llegue su «Empieza tu turno»
+function zonaInicioOfrecer(tokenId, elIds){
+  const t = tokens.get(tokenId);
+  const conVentana = t && t.tipo !== 'creep' && typeof inicioTurnoTarjetaSobra === 'function' && inicioTurnoTarjetaSobra(tokenId) && typeof inicioZonasSumar === 'function';
+  const encolar = ids => ids.forEach(id => { const el = elementos.get(id), tk = tokens.get(tokenId); if(!el || !tk) return;
+    if(zonaSoloSuma(el, tk)) zonaRenovarEstado(tk, {nombre: zonaSpecDe(el).nombre, stacks: 1}, el, 'sumaUno');   // ☠ ya envenenado: +1 stack (no un duelo)
+    else zonaEncolar(el, tk); });
+  if(!conVentana || (typeof inicioYaCerrado === 'function' && inicioYaCerrado(tokenId))){ encolar(elIds); return; }
+  if(inicioZonasSumar(tokenId, elIds)) return;   // la ventana ya estaba abierta
+  const ya = zonaInicioEspera.get(tokenId);
+  if(ya) clearTimeout(ya.timer);
+  const ids = [...new Set([...(ya ? ya.elIds : []), ...elIds])];
+  zonaInicioEspera.set(tokenId, {elIds: ids, timer: setTimeout(() => { const e = zonaInicioEspera.get(tokenId); zonaInicioEspera.delete(tokenId); if(e) encolar(e.elIds); }, 15000)});
+}
+// Lo que esperaba a la ventana de ese token (js/16 la pide al abrirla).
+function zonaInicioTomar(tokenId){
+  const e = zonaInicioEspera.get(tokenId);
+  if(!e) return [];
+  clearTimeout(e.timer); zonaInicioEspera.delete(tokenId);
+  return e.elIds;
+}
+// El renglón: qué dice y qué botón lleva; abre el momento de la zona (los demás lo ven en la Crónica mientras espera).
+function zonaInicioRenglon(elId, tokenId){
+  const el = elementos.get(elId), t = tokens.get(tokenId);
+  if(!el || !el.zona || !t) return null;
+  // ☠ (P295, 2026-11-25) Ya tiene el estado de la nube: sin tirada, le suma 1 stack (el cartel de «Aplicar / Resolver a mano» sale al tocar el botón).
+  if(zonaSoloSuma(el, t)){ const nom = zonaSpecDe(el).nombre;
+    return {elId, tokenId, icono: zonaIconoDe(el), nombre: el.zonaNombre || 'Zona', texto: `Ya tiene ${nom}: la nube no le tira ni le hace daño, le suma 1 stack de ${nom}.`, boton: `☠ Sumar 1 stack de ${nom}`, estado: 'pend', suma: true}; }
+  const a = zonaCartelAntes(el, t, 0);
+  return {elId, tokenId, icono: a.icono, nombre: el.zonaNombre || 'Zona', texto: a.texto, boton: el.zonaResistStat ? a.boton : (a.botonInicio || a.boton), estado: 'pend', momentoP: zonaMomentoAbrir(el, t)};
+}
+// El botón del renglón: lo mismo que el cartel de siempre (zonaResolverBanner), sin cartel. → Promise {resultado, veredicto} | null (no se pudo empezar).
+function zonaInicioResolver(z){
+  return new Promise(ok => {
+    const el = elementos.get(z.elId), t = tokens.get(z.tokenId);
+    if(!el || !el.zona || !t){ ok({resultado: 'La zona (o el token) ya no está: no pasa nada.'}); return; }
+    if(z.suma || zonaSoloSuma(el, t)){ const nom = zonaSpecDe(el).nombre;   // ☠ +1 stack (con su cartel de «Aplicar / Resolver a mano»)
+      zonaSumarStack(t, {nombre: nom, stacks: 1}, el, el.zonaNombre || 'la zona').then(r => ok({resultado: r === false ? `${nom}: se resuelve a mano.` : `${nom}: +1 stack (ya lo tenía; sin tirada).`})); return; }
+    if(zonaBanner){ toast('Esperá: se está resolviendo otra zona'); ok(null); return; }
+    if(typeof zonaEsDueloPara === 'function' && zonaEsDueloPara(el, t)){ zonaDueloPedir(el, t); ok({resultado: 'Se resuelve en el cuadro del duelo.'}); return; }
+    zonaBanner = {elId: z.elId, tokenId: z.tokenId, el, t, resultado: null, pasos: 0, pisa: null, momentoP: z.momentoP, enInicio: ok};
+    zonaResolverBanner().catch(err => {
+      console.error('La zona al empezar el turno:', err);
+      if(zonaBanner && zonaBanner.enInicio === ok){ zonaBanner = null; ok({resultado: 'No se pudo resolver: resolvela a mano.'}); zonaMostrarSiguiente(); }
+    });
+  });
+}
+/* 🙈 (P342 c, 2026-11-25) Uno escondido (en Sigilo, en la niebla…): todo lo que esta pantalla publica mientras resuelve su zona (la tirada para resistir,
+   la de la zona, la chance, el daño fijo, el estado, el aviso y la Crónica) lo ven solo su bando y el GM con 👁 (js/130, zonaOcultaCon). */
+function zonaResolverBanner(){
+  const b = zonaBanner, t = b ? tokens.get(b.tokenId) : null;
+  if(b && (b.tirando || b.arrancado)) return Promise.resolve();   // (ya se está resolviendo: un segundo clic no la vuelve a tirar)
+  if(b) b.arrancado = true;
+  const p = Promise.resolve(typeof zonaOcultaCon === 'function' ? zonaOcultaCon(t, zonaResolverBannerBase) : zonaResolverBannerBase());
+  // 🪟 Si algo falla a mitad de camino, el cartel vuelve con el aviso (antes quedaba con el botón apagado y nada más salía en esta pantalla).
+  return p.catch(err => {
+    console.error('La zona:', err);
+    if(zonaBanner === b && b && !b.enInicio && !b.resultado){ zonaBanner = {...b, tirando: false, resultado: 'No se pudo resolver: resolvela a mano.'}; renderZonaBanner(); }
+    else if(b && b.enInicio) throw err;
+  });
+}
+async function zonaResolverBannerBase(){
   if(!zonaBanner) return;
   const {elId, tokenId} = zonaBanner;
   const el = elementos.get(elId), t = tokens.get(tokenId);
   const bt = document.getElementById('zona-banner-ir'); if(bt) bt.disabled = true;
-  if(!el || !t){ zonaBanner = null; zonaMostrarSiguiente(); return; }
+  if(!el || !t){ const fin = zonaBanner.enInicio; zonaBanner = null; if(fin) fin({resultado: 'La zona (o el token) ya no está: no pasa nada.'}); zonaMostrarSiguiente(); return; }
+  zonaTiradaMarcar(elId, tokenId);   // 🔁 (cola 2026-11-25) que una recarga no la vuelva a ofrecer en esta ronda
   let resistio = false, diferencia = null;
   const partes = [];
-  const quienTxt = t.oculto ? 'Alguien' : nombreDe(t);
+  const quienTxt = zonaQuienPublico(t, true);   // 🙈 (P326, P295 2026-11-25) uno escondido, «Un personaje oculto» en la Mesa (antes, su nombre)
   const specZ = (() => { try{ return el.zonaEstado ? JSON.parse(el.zonaEstado) : null; }catch(err){ return null; } })();
   const veces = specZ && specZ.tiraPaso ? Math.max(1, Math.round(num(zonaBanner.pasos)) || 1) : 1;   // 🧊 una tirada por paso
   zonaBanner.tirando = true;
@@ -689,33 +1126,80 @@ async function zonaResolverBanner(){
   // El daño (2026-10-02, regla del dueño): quien resiste no recibe nada — ni el daño ni el estado. Con «la diferencia», el daño es
   // la tirada de quien la creó menos la de quien resiste (en un empate, 0: ni daño ni tirada extra).
   let danoHecho = 0;
-  if(!resistio && (el.zonaDano || el.zonaDanoDif)){
+  // 🌋 Una vez por paso (2026-11-25, el Chorro de lava): un golpe por cada paso que dio adentro (cada uno con su tirada y lo que lo frena).
+  const golpes = specZ && specZ.porPaso && !specZ.tiraPaso ? Math.max(1, Math.round(num(zonaBanner.pasos)) || 1) : 1;
+  if(!resistio && (el.zonaDano || el.zonaDanoDif)) for(let golpe = 1; golpe <= golpes; golpe++){
+    if(golpe > 1 && tokenFueraDeCombate(tokenId)) break;   // 💀 cayó en el paso anterior: no le sigue pegando
+    const n0 = partes.length;
     let monto = null;
-    if(el.zonaDanoDif){ monto = diferencia; if(monto > 0 && el.zonaDano){ const r = tirarDados(el.zonaDano); if(r) monto += r.total; } }   // la diferencia (+ lo que se le suma: el 1d4 del miasma, si la diferencia entró)
-    else{ const r = tirarDados(el.zonaDano); if(r) monto = r.total; }
+    // 🎲 Con dados para tirar (y quien entra a la vista: a uno oculto el cuadro lo delataría), el daño va al cuadro del duelo (zonaDanoQuien).
+    const formulaD = el.zonaDano ? (el.zonaDanoDif ? (num(diferencia) > 0 ? `${el.zonaDano}+${Math.round(num(diferencia))}` : '') : String(el.zonaDano)) : '';
+    // 🙈 (P326 / P345, dueño 2026-11-25: «el daño de la zona del creep sobre el escondido lo tira la pantalla del escondido, visible solo para su bando»):
+    // con uno escondido y la zona de un rival (un creep), no va al cuadro del duelo (que lo tira el GM): se tira acá y va con lo demás, marcado.
+    // 🙈 P449 b (dueño, 2026-12-04: «la b»): también con la zona de un jugador (un aliado del escondido): lo tiraba quien la puso, en un duelo que veía el GM.
+    const escondidoDeRival = typeof zonaOcultaDe === 'function' && !!zonaOcultaDe(t);
+    const porDuelo = !!formulaD && /d/i.test(formulaD) && !t.oculto && !escondidoDeRival && typeof danoDuelo === 'function';
+    if(porDuelo) monto = -1;   // (lo resuelve el duelo, más abajo)
+    else if(el.zonaDanoDif){ monto = diferencia; if(monto > 0 && el.zonaDano){ const r = tirarDados(el.zonaDano); if(r) monto += r.total; } }   // la diferencia (+ lo que se le suma: el 1d4 del miasma, si la diferencia entró)
+    else{ const r = tirarDados(el.zonaDano); if(r) monto = r.total;
+      // (el escondido ve su tirada en la Mesa, solo su bando: va con la marca de la zona oculta)
+      if(r && escondidoDeRival && /d/i.test(String(el.zonaDano))) try{ mesaPublicar(`${el.zonaNombre || 'Zona'} · el daño`, {formula: String(el.zonaDano), rolls: r.rolls, mod: r.mod, total: r.total, quien: el.zonaNombre || 'Zona'}); }catch(err){} }
     const tipoTxt = el.zonaDanoTipo ? ` ${el.zonaDanoTipo}` : '';
     // Una zona de HABILIDAD cuyo daño ignora la Defensa es daño de casteo: le resta la Defensa especial de quien lo recibe, como en el
     // duelo (dueloAplicarDano). Lo confirmó el dueño para el tóxico (P142, 2026-10-02). Las zonas del GM y de trampas, no.
     // Resistencia elemental (2026-10-04): el daño de un elemento resta la resistencia a ese elemento, y como es daño mágico también la Defensa especial.
-    let elZ = Combatiente.elementoDe(el.zonaDanoTipo || '');
+    let elZ = Combatiente.elementoDe(el.zonaDanoTipo || '');   // (🔥 P338: al terreno incendiado también lo frena, en parte, la resistencia al fuego)
     if(!elZ && el.trampa){ try{ elZ = (JSON.parse(el.trampaEstado || '{}') || {}).elemento || ''; }catch(err){} }   // la zona que dejó una trampa: el elemento de la trampa
-    const rz = await resistenciasDe(t, elZ);
+    if(porDuelo){
+      const q = zonaDanoQuien(el), suela = suelaFrena(el) ? Math.max(0, statPiesDe(t, 'suelagruesa')) : 0;
+      // La Defensa especial, como acá abajo: solo la de una zona de habilidad o con elemento (las del GM y de trampas sin elemento, no: «directo»).
+      const directo = !!el.zonaIgnoraDef && (!!el.zonaDirecto || !(el.zonaCasteadorRef || elZ));
+      const sinId = !!(specZ && ['Marcado', 'Herida sombría'].includes(String(specZ.nombre || '')));   // (si la zona ya deja ese estado, no dos veces)
+      AvisoCombate.cartel('zona', null);   // (el cartel no tapa el cuadro del duelo: vuelve con el resultado)
+      if(zonaBanner && zonaBanner.momentoP) zonaBanner.momentoP.then(mid => mid && momentoActualizar(mid, {resultado: `🎲 El daño (${formulaD}) lo tira ${q.yo.nombre}…`})).catch(() => {});
+      let rd = null;
+      try{
+        // 🙈 (P342) el daño con dados de una zona contra uno escondido (P326) sigue como estaba: fuera de la marca (la parte del dueño de la zona, en la cola).
+        const pedir = () => danoDuelo({yo: q.yo, deTokenId: q.deTokenId, aTokenId: tokenId, nombre: `${el.zonaNombre || 'Zona'}: el daño`, formula: formulaD,
+          tipo: elZ || (el.zonaIgnoraDef ? 'arcano' : 'físico'), fisico: !el.zonaIgnoraDef, directo, esperar: true,
+          danoExtra: {...(suela ? {suela} : {}), ...(sinId ? {sinIdentidad: true} : {})}});
+        rd = await (typeof areaOcultaAfuera === 'function' ? areaOcultaAfuera(pedir) : pedir());
+      }catch(err){ console.error('El daño de la zona en el cuadro del duelo:', err); rd = {falla: true}; }
+      const dn = rd && rd.d && rd.d.dano;
+      if(dn && dn.crudo !== undefined){
+        danoHecho += num(dn.recibido);
+        partes.push(`${fmt(num(dn.crudo))} de daño${tipoTxt} (lo tiró ${q.yo.nombre}; entraron ${fmt(num(dn.recibido))})`);
+        if(num(dn.recibido) > 0 && typeof sigiloDelatarPorDano === 'function') await sigiloDelatarPorDano(tokenId, num(dn.recibido), el.zonaNombre || 'Zona').catch(err => console.error('El sigilo que se delata:', err));   // 🕶 (js/03)
+      }else partes.push(`${formulaD} de daño${tipoTxt}: ${rd && rd.aMano ? 'se resolvió a mano' : 'no se tiró'} (en el cuadro del duelo)`);
+    }
+    const rz = porDuelo ? {res: 0, armadmg: 0} : await resistenciasDe(t, elZ);
     const armadmg = el.zonaIgnoraDef && !el.zonaDirecto && (el.zonaCasteadorRef || elZ) && Combatiente.frenaArmaduraMagica(elZ) ? rz.armadmg : 0;   // la directa (varitas) no la resta   // la Defensa especial: todo el daño especial, también el tóxico (2026-10-07)
-    const resEl = (elZ ? rz.res : 0) + (tocaElPiso(el) ? Math.max(0, statPiesDe(t, 'suelagruesa')) : 0);   // + Suela gruesa (pies, 2026-10-06): lo que pisás hace menos — solo lo del piso (2026-10-07)
-    const idZ = elZ ? Combatiente.identidadElemento(elZ, ((vinculo(t) || {}).tipoCriatura)) : null;   // ☀🌑 la luz ×1,5 a lo oscuro; lo siniestro, nada (2026-10-26)
+    const resEl = (elZ ? rz.res : 0) + (suelaFrena(el) ? Math.max(0, statPiesDe(t, 'suelagruesa')) : 0);   // + Suela gruesa (pies, 2026-10-06): lo que pisás hace menos — solo lo que es solo del piso (2026-11-25)
+    const idZ = elZ ? Combatiente.identidadElemento(elZ, ((vinculo(t) || {}).tipoCriatura), (((vinculo(t) || {}).resumen || {}).estados)) : null;   // ☀🌑 la luz ×1,5 a lo oscuro; lo siniestro, nada (2026-10-26)
+    if(elZ && !porDuelo && monto > 0 && typeof inmuneCartelElemento === 'function') inmuneCartelElemento(t, elZ, rz.res, idZ);   // 🛡 «INMUNE A LO TÓXICO…» flotando sobre el token (js/121, 2026-11-20)
     if(idZ && idZ.mult !== 1 && monto > 0){ monto = Math.ceil(monto * idZ.mult); partes.push(idZ.txt); }
     const agZ = monto > 0 && typeof aguaRayo === 'function' ? aguaRayo(t, elZ, monto) : null;   // 💧 en el agua, el rayo ×1,5 (js/50)
     if(agZ && agZ.txt){ monto = agZ.monto; partes.push(agZ.txt); }
     if(monto > 0){
       try{
         let res = null;
-        const oZ = {magico: !!(elZ || (el.zonaIgnoraDef && el.zonaCasteadorRef))};   // el Orbe de absorción (js/26)
+        const frenaEspZ = !!(el.zonaIgnoraDef && !el.zonaDirecto && (el.zonaCasteadorRef || elZ) && Combatiente.frenaArmaduraMagica(elZ));   // 🛡 Aguante de trinchera: va a la Defensa especial cuando es lo que frena (js/10; 2026-11-21)
+        const oZ = {magico: !!(elZ || el.terrenoFuego || (el.zonaIgnoraDef && el.zonaCasteadorRef)), ...(frenaEspZ ? {frenaEsp: true} : {})};   // el Orbe de absorción (js/26)
         if(t.tipo === 'creep') res = await danioCreep(t, String(monto), !!el.zonaIgnoraDef, armadmg, resEl, oZ);
         else if(puedoMover(t)) res = await (String(t.fichaId).includes(SEP_INVOCACION) ? danioInv : danioPj)(t, String(monto), !!el.zonaIgnoraDef, armadmg, resEl, oZ);
-        const freno = [...(armadmg > 0 ? [`${armadmg} de Defensa especial`] : []), ...(resEl ? [Combatiente.resElementalTxt(elZ, resEl)] : [])];
-        partes.push(`${monto} de daño${tipoTxt}${freno.length ? ` (− ${freno.join(' − ')})` : ''}`);
-        danoHecho = res && res.r ? num(res.r.recibido) : monto;   // lo que llegó a la vida (escudos y Defensa especial ya restados)
-        if(res && res.r && !res.r.invulnerable && typeof sigiloDelatarPorDano === 'function') await sigiloDelatarPorDano(tokenId, Math.max(0, num(res.previo) - num(res.nuevo)), el.zonaNombre || 'Zona').catch(err => console.error('El sigilo que se delata:', err));   // 🕶 (js/03, 2026-11-01)
+        const suelaZ = suelaFrena(el) ? Math.max(0, statPiesDe(t, 'suelagruesa')) : 0;
+        const cz = res && res.r ? zonaDanoCuenta(monto, res.r, {ignoraDef: !!el.zonaIgnoraDef, armadmg, resElem: resEl - suelaZ, suela: suelaZ, elZ}) : null;
+        if(cz) partes.push(`${monto} de daño${tipoTxt} (${cz.cuenta}): entraron ${fmt(cz.entro)}`);
+        else{ const freno = [...(armadmg > 0 ? [`${armadmg} de Defensa especial`] : []), ...(resEl ? [Combatiente.resElementalTxt(elZ, resEl)] : [])];
+          partes.push(`${monto} de daño${tipoTxt}${freno.length ? ` (− ${freno.join(' − ')})` : ''}`); }
+        danoHecho += res && res.r ? num(res.r.recibido) : monto;   // lo que llegó a la vida (escudos y Defensa especial ya restados)
+        if(cz) await zonaDanoAvisar(t, el, monto, cz, tipoTxt).catch(err => console.error('El aviso del daño de la zona:', err));   // 📣 (P245)
+        if(res && res.r && !res.r.invulnerable && typeof sigiloDelatarPorDano === 'function'){   // 🕶 (js/03, 2026-11-01)
+          // 🙈 (P342) si se delata, el «salió del sigilo» va a la vista y lo que sigue también (como el duelo oculto, js/13).
+          const delatar = () => sigiloDelatarPorDano(tokenId, Math.max(0, num(res.previo) - num(res.nuevo)), el.zonaNombre || 'Zona');
+          const sali = await (typeof areaOcultaAfuera === 'function' ? areaOcultaAfuera(delatar) : delatar()).catch(err => { console.error('El sigilo que se delata:', err); return false; });
+          if(sali && typeof areaOcultaDelatado === 'function') areaOcultaDelatado();
+        }
         // (si la zona ya deja ese mismo estado —Destello revelador, antes Luz para los suyos: Marcado—, no se pone dos veces; 2026-10-26, visto en el mapa)
         if(idZ && idZ.estado && danoHecho > 0 && !(res && res.r && res.r.invulnerable) && !(specZ && String(specZ.nombre || '') === idZ.estado.nombre)){   // ☀ Marcado · 🌑 Herida sombría
           try{
@@ -724,8 +1208,14 @@ async function zonaResolverBanner(){
             partes.push(idZ.estado.nombre === 'Marcado' ? 'Marcado (la luz)' : 'Herida sombría (no se cura)');
           }catch(err){ console.error('La identidad del elemento:', err); partes.push(`${idZ.estado.nombre} (aplicalo a mano)`); }
         }
-      }catch(err){ console.error('No se pudo aplicar el daño de la zona:', err); partes.push(`${monto} de daño${tipoTxt} (aplicalo a mano)`); danoHecho = monto; }
+      }catch(err){ console.error('No se pudo aplicar el daño de la zona:', err); partes.push(`${monto} de daño${tipoTxt} (aplicalo a mano)`); danoHecho += monto; }
     }else if(monto === 0) partes.push('sin daño');
+    if(golpes > 1 && partes.length > n0) partes[n0] = `paso ${golpe}: ${partes[n0]}`;
+  }
+  // ⚡ El daño eléctrico de la estela del elemental de rayo salta (js/171, 2026-12-15): a los rivales cerca y por el agua.
+  if(danoHecho > 0 && specZ && specZ.salta && typeof estelaRayoSalta === 'function'){
+    const txt = await estelaRayoSalta(tokenId, el, danoHecho).catch(err => { console.error('El salto del rayo de la estela:', err); return ''; });
+    if(txt) partes.push(txt);
   }
   // Si el daño entró: la tirada extra (ej. 1d20) con el texto de qué significa cada resultado, en la Mesa y en el cartelito. Aplicar lo que
   // salga queda a mano.
@@ -744,33 +1234,44 @@ async function zonaResolverBanner(){
   if(el.zonaEstado && !resistio){
     let spec = null; try{ spec = JSON.parse(el.zonaEstado); }catch(err){}
     // Un estado con chance (2026-10-07, Varita de miasma: 50 % de Veneno): se tira a la vista; si no sale, no entra.
+    // 🎲 A la vista (#19 de docs/auditoria-tiradas.md, dueño, 2026-11-19: «aunque se tire sola, debe aparecer la instancia de chance de que salga, se
+    // debe ver el dado rodando y el resultado»): sigue saliendo sola, pero con su momento en el cartel (zonaChanceAVista).
     const ch = spec && spec.nombre ? Combatiente.chanceDado(num(spec.pct)) : null;
     if(ch){
-      const r = tirarDados('1d' + ch.caras), sale = !!r && r.total > ch.caras - ch.exitos;
-      try{ mesaPublicar(`${quienTxt} · ${spec.nombre} ${Combatiente.chanceTexto(num(spec.pct))}`, {formula: '1d' + ch.caras, rolls: r ? r.rolls : [], mod: 0, total: r ? r.total : 0}); }catch(err){}
-      if(!sale){ partes.push(`${spec.nombre}: no salió (${Combatiente.chanceTexto(num(spec.pct))})`); spec = null; }
+      const sale = await zonaChanceAVista(el, t, spec, ch, quienTxt);
+      partes.push(`${spec.nombre} ${Combatiente.chanceTexto(num(spec.pct))}: ${sale ? 'salió' : 'no salió'}`);
+      if(!sale) spec = null;
     }
     // ☠ El Veneno, con su cartel «Aplicar» / «Resolver a mano» (2026-10-31, dueño; ver zonaVenenoPreguntar).
     const rv = spec && spec.nombre && zonaEsVeneno(spec) ? await zonaVenenoPreguntar(t, el, spec, true) : null;
     if(rv && !rv.aplicar){ partes.push(`${spec.nombre}: se resuelve a mano`); zonaVenenoContar(t, el, spec, rv); spec = null; }
     if(spec && spec.nombre){
+      const renueva = !rv ? zonaRenuevaTxt(t, spec) : '';   // 🔥 la Quemadura que ya tenía: vuelve a contar (cola 2026-11-23)
       try{
         if(t.tipo === 'creep'){ await modificarCreep(t.fichaId, sc => EstadosAplicar.aplicarACreep(sc, spec)); }
         else{ await EstadosAplicar.encolarPj({fichaId: t.fichaId, duenoUid: t.duenoUid, spec, origen: el.zonaNombre || 'Zona'}); }
-        partes.push(rv ? (rv.antes ? `${spec.nombre} ${rv.antes} → ${rv.despues}` : `${spec.nombre} ${rv.despues}`) : spec.nombre);
+        partes.push(rv ? (rv.antes ? `${spec.nombre} ${rv.antes} → ${rv.despues}` : `${spec.nombre} ${rv.despues}`) : renueva || spec.nombre);
         // Al jugador del personaje (si no lo resolvió él), su Aviso; la línea de la Crónica ya la pone el momento de la zona.
         if(rv && t.tipo !== 'creep' && !t.oculto){ const uid = zonaVenenoJugador(t); if(uid && uid !== fbUsuario.uid) zonaVenenoContar(t, el, spec, rv); }
       }catch(err){ console.error('No se pudo aplicar el estado de la zona:', err); partes.push(`${spec.nombre} (aplicalo a mano)`); }
     }
   }
-  const finTurno = el.venceMant === Math.round(num(mantenimientoNumero));   // su último Mantenimiento: anota que ya lo resolvió (js/07, zonaEsperaSuFin)
+  const finTurno = !el.terrenoFuego && el.venceMant === Math.round(num(mantenimientoNumero));   // (🔥 el terreno incendiado no se guarda como zona: no anota nada)   // su último Mantenimiento: anota que ya lo resolvió (js/07, zonaEsperaSuFin)
   if((el.zonaEstado && !resistio) || el.trampa || finTurno){   // la de una trampa: resista o no, ya le tocó en esta ronda
     const claves = [...((el.zonaEstado && !resistio) || el.trampa ? [zonaClave(el, t)] : []), ...(finTurno ? [zonaIdDe(t) + '@fin'] : [])];
-    try{ await coleccionElementos().doc(elId).update({zonaResueltos: firebase.firestore.FieldValue.arrayUnion(...claves)}); }
-    catch(err){ console.error('No se pudo anotar zonaResueltos:', err); }
+    // 🔑 (2026-12-03, probando una zona de piso con estado: dos pasos adentro) De a una y solo las que faltan: las reglas dejan a un jugador sumar
+    // UNA por vez (la lista crece en 1); repetir una que ya estaba (el segundo paso) no la hacía crecer y fallaba con «Missing permissions».
+    const ya = new Set(((elementos.get(elId) || el).zonaResueltos) || []);
+    for(const k of claves.filter(k => !ya.has(k))){
+      try{ await coleccionElementos().doc(elId).update({zonaResueltos: firebase.firestore.FieldValue.arrayUnion(k)}); }
+      catch(err){ console.error('No se pudo anotar zonaResueltos:', err); }
+    }
   }
-  zonaBanner = {...zonaBanner, el, t, resultado: partes.join(' · ') || 'sin efecto'};
-  { const resTxt = zonaBanner.resultado; if(zonaBanner.momentoP) zonaBanner.momentoP.then(mid => momentoActualizar(mid, {estado: 'listo', resultado: resTxt})); }
+  zonaInicioToca.delete(zonaInicioClave(el, t));   // 💤 (P295) ya le tocó al empezar su turno
+  // 🔥 (P297) el número de su resistencia, solo para su bando: en el cartel de esta pantalla si es de su bando; en el momento (lo ven todos), nunca.
+  const resultadoZ = partes.join(' · ') || 'sin efecto';
+  zonaBanner = {...zonaBanner, el, t, resultado: Combatiente.verResDe(soyGM, t.tipo) ? resultadoZ : Combatiente.resSinNumero(resultadoZ)};
+  { const resTxt = Combatiente.resSinNumero(resultadoZ); if(zonaBanner.momentoP) zonaBanner.momentoP.then(mid => momentoActualizar(mid, {estado: 'listo', resultado: resTxt})); }
   renderZonaBanner();
 }
 
@@ -802,7 +1303,7 @@ function trampaCeldasEfecto(el, celdaPisada, t){
   return celdas.length ? celdas : [pisada];
 }
 // `esquive` (Reflejos de mangosta, js/23): {pos, id} — quien la pisó se tiró a `pos` antes de que se disparara: solo lo alcanza si sigue adentro.
-function trampaAfectados(t, el, celdaPisada, esquive){
+function trampaAfectados(t, el, celdaPisada, esquive, idT){
   const ef = trampaEfectoDe(el), celdas = celdasDeElemento(el);
   const area = ef ? ef.area : (celdas.length > 1 ? 'trampa' : 'pisador');
   const centro = trampaCentroEfecto(el, ef, celdaPisada, t);
@@ -812,7 +1313,8 @@ function trampaAfectados(t, el, celdaPisada, esquive){
     : area === 'flor' ? (x => distanciaHex(x, centro) <= ef.radio) : (x => enTrampa.has(nbPack(x.col, x.fila)));
   const afectados = !esquive || dentro(esquive.pos) ? [t] : [];
   if(area === 'pisador') return afectados;
-  tokens.forEach((x, id) => { if(x !== t && !(esquive && id === esquive.id) && dentro(x) && !iniciativaFueraDeJuego(id)) afectados.push(x); });   // 💀 a un caído no lo alcanza (P225)
+  // (por id también: si el token se actualizó en el medio, `t` ya no es el mismo objeto del mapa y salía dos veces, «pisó» y «quedó en el área» — 2026-11-10)
+  tokens.forEach((x, id) => { if(x !== t && !(idT && id === idT) && !(esquive && id === esquive.id) && dentro(x) && !tokenFueraDeCombate(id)) afectados.push(x); });   // 💀 a un caído no lo alcanza (P225; ☠ P387 5: el criterio único, js/98)
   return afectados;
 }
 /* Lo que le hace la trampa a cada afectado (2026-10-02, regla del dueño: automático donde se puede, siempre anunciado; 2026-10-04, pedido del
@@ -825,13 +1327,34 @@ function trampaSalvaDe(el){
   const s = e && e.salva;
   return s && s.stat && num(s.dif) >= 1 ? s : null;
 }
+/* 🐝 P343 (2026-11-30): una invocación resiste con SUS números y SUS estados, no con los de su dueño (antes, la trampa le pasaba la Res.Mt de
+   quien la invocó). Sus datos viven en la ficha del dueño (parte `invocaciones`): `statYEstadosDe` los lee (async, como la zona) y los deja en
+   `invLeidas`, así lo que se dibuja antes de tirar (sync, trampaValorStat) también muestra lo suyo. */
+const invLeidas = new Map();   // «fichaId~invId» → la invocación, la última vez que se leyó
+const esInvToken = x => !!x && x.tipo === 'pj' && String(x.fichaId || '').includes(SEP_INVOCACION);
+async function invLeerDeToken(x){
+  try{ if(typeof bnCargarPiezas === 'function') await bnCargarPiezas(); const inv = await invDeToken(x); if(inv) invLeidas.set(String(x.fichaId), inv); return inv; }
+  catch(err){ console.error('No se pudo leer la invocación:', err); return invLeidas.get(String(x.fichaId)) || null; }
+}
+async function statYEstadosDe(x, stat){
+  if(!x) return {valor: 0, estados: []};
+  if(esInvToken(x)){ const inv = await invLeerDeToken(x); return {valor: inv ? num(InvCalculo.statValor(inv, stat)) : 0, estados: (inv && inv.estados) || []}; }
+  if(x.tipo === 'creep'){ const sc = creepPrivadoDe(x.fichaId); return {valor: sc ? zonaStatCreep(sc, stat) : 0, estados: (sc && sc.estados) || []}; }
+  const r = (fichasPub.get(String(x.fichaId || '')) || {}).resumen || {};
+  return {valor: num(r[stat]), estados: r.estados || []};
+}
 function trampaValorStat(x, stat){
   if(x.tipo === 'creep'){ const sc = creepPrivadoDe(x.fichaId); return sc ? zonaStatCreep(sc, stat) : 0; }
+  if(esInvToken(x)){
+    const inv = invLeidas.get(String(x.fichaId));
+    if(inv && typeof InvCalculo !== 'undefined') return num(InvCalculo.statValor(inv, stat));
+    invLeerDeToken(x);   // (se lee para la próxima; mientras, como antes: lo de su dueño. La tirada de la trampa usa statYEstadosDe, que espera)
+  }
   const f = fichasPub.get(String(x.fichaId || '').split(SEP_INVOCACION)[0]);
   return f && f.resumen ? num(f.resumen[stat]) : 0;
 }
 async function trampaAplicarEfectos(t, el, celdaPisada, esquive, idT, desde){
-  const afectados = trampaAfectados(t, el, celdaPisada, esquive), salva = trampaSalvaDe(el);
+  const afectados = trampaAfectados(t, el, celdaPisada, esquive, idT), salva = trampaSalvaDe(el);
   if(esquive && !afectados.includes(t)){   // Reflejos de mangosta: se tiró y quedó fuera de su alcance
     const quien = t.oculto ? 'Alguien' : nombreDe(t), nom = el.trampaNombre || 'una trampa';
     alertaRojaAnonima(`🐍 ${nom}`, `${quien} zafó: con el dodge roll quedó fuera de su alcance`);
@@ -853,7 +1376,8 @@ async function trampaAplicarEfectos(t, el, celdaPisada, esquive, idT, desde){
     // 🪢 El Cordón oculto (2026-10-27): quien lo pisó y no se aguanta cae una casilla más allá, en la dirección en que venía.
     const adelante = x === t && spec && spec.adelante ? trampaCasillaAdelante(celdaPisada || {col: t.col, fila: t.fila}, desde) : null;
     await trampaMomentoNuevo({...comun, ...(adelante ? {adelante} : {}), x, tokenId: x === t && idT ? idT : zonaIdDe(x), quien: x.oculto ? 'Alguien' : nombreDe(x), pisador: x === t, muro: x === t && muro ? muro.turnos : 0,
-      muroLargo: muro ? muro.largo : 0, zona: x === t && el.trampaDejaZona ? (Math.max(1, Math.round(num(el.zonaTurnos)) || 3)) : 0});
+      muroLargo: muro ? muro.largo : 0, zona: x === t && el.trampaDejaZona ? (Math.max(1, Math.round(num(el.zonaTurnos)) || 3)) : 0,
+      ...(x === t && el.trampaDejaZona && spec && spec.zm && (spec.zm.alEmpezar || spec.zm.porPaso) ? {zonaComo: `${spec.zm.porPaso ? 'p' : ''}${spec.zm.alEmpezar ? 't' : ''}`} : {})});   // 🔥 cómo pega lo que queda (la Mina napalm, P295)
   }
 }
 
@@ -930,11 +1454,15 @@ async function trampaResolver(){
   const t = tokens.get(p.tokenId);
   if(!t) return;
   if(p.tipo === 'portal'){   // pisó un portal aliado: pasa al otro, gratis y sin alertas
-    await trampaTeleportar(p.tokenId, t, {trampaDestino: p.el.portalDestino}, false);
-    try{ await coleccionElementos().doc(p.id).update({usoEn: Date.now()}); }catch(err){ console.error('No se pudo marcar el uso del portal (sin pulsos para los demás):', err); }
+    let destino = p.el.portalDestino;   // 🌀 con tres portales (Invocar portal nivel 2), quien lo cruza elige a cuál va
+    if(typeof portalCruzarA === 'function'){ try{ destino = (await portalCruzarA(t, p.id, p.el)) || destino; }catch(err){ console.error('Portal: no se pudo elegir el destino', err); } }
+    await trampaTeleportar(p.tokenId, t, {trampaDestino: destino}, false);
+    try{ await coleccionElementos().doc(p.id).update({usoEn: Date.now()}); }catch(err){ console.error('No se pudo marcar el uso del portal (solo para pantallas viejas: los pulsos van con la tele, P323):', err); }
+    if(typeof portalSpAlCruzar === 'function') await portalSpAlCruzar(tokens.get(p.tokenId) || t, p.el);   // 🌀 el SP: el aliado recupera, el rival pierde (P468)
     return;
   }
   if(p.tipo === 'pisa'){
+    if(p.avisoPisa) toast('⚠ Pisaste algo: el movimiento se corta acá');   // 🚶 (js/157) recién al llegar a la casilla, no al soltar
     // Reflejos de mangosta (2026-10-06, P164): antes de que se dispare, la apuesta de tirarse (js/23). Después, la trampa alcanza a quien quede adentro.
     const celda0 = p.celda || {col: t.col, fila: t.fila};
     let esquive = null;
@@ -942,7 +1470,10 @@ async function trampaResolver(){
       try{ const r = await trampaReflejosAntes(p.tokenId, t, p.el); if(r && r.pos) esquive = {pos: r.pos, id: p.tokenId}; }
       catch(err){ console.error('Reflejos de mangosta:', err); }
     }
-    const zafo = !!esquive && !trampaAfectados(t, p.el, celda0, esquive).includes(t);
+    const zafo = !!esquive && !trampaAfectados(t, p.el, celda0, esquive, p.tokenId).includes(t);
+    // 🪤 El cepo (js/157), ya en esta pantalla: sin esperar al momento (que llega por Firebase; las otras pantallas lo animan ahí, js/19).
+    { let sp = null; try{ sp = p.el.trampaEstado ? JSON.parse(p.el.trampaEstado) : null; }catch(e){}
+      if(!esquive && !(sp && sp.explota) && typeof cepoEmpezar === 'function') cepoEmpezar(p.tokenId); }
     try{ await coleccionElementos().doc(p.id).update({disparada: true}); }
     catch(err){ console.error('No se pudo marcar la trampa como disparada:', err); }
     const nombre = p.el.trampaNombre ? ': ' + p.el.trampaNombre : '';
@@ -960,7 +1491,7 @@ async function trampaResolver(){
       const n = Math.max(1, Math.round(num(p.el.zonaTurnos)) || 3);
       const cambios = {
         zona: true, zonaNombre: p.el.trampaNombre || 'Trampa', zonaCasteadorRef: '', zonaCasteadorTipo: trampaEsDelGM(p.el) ? 'creep' : 'pj',
-        zonaResueltos: trampaAfectados(t, p.el, celda0, esquive).map(x => `${x === t ? p.tokenId : zonaIdDe(x)}@${Math.round(num(mantenimientoNumero))}`),   // ya la sufrieron al detonar
+        zonaResueltos: trampaAfectados(t, p.el, celda0, esquive, p.tokenId).map(x => `${x === t ? p.tokenId : zonaIdDe(x)}@${Math.round(num(mantenimientoNumero))}`),   // ya la sufrieron al detonar
         turnos: n, venceMant: Math.round(num(mantenimientoNumero)) + n,
         zonaEnMantenimiento: p.el.zonaEnMantenimiento !== false, zonaCadaPaso: !!p.el.zonaCadaPaso,
       };   // (la altura sigue en su trampaEstado: alturaDe la lee de ahí)
@@ -968,7 +1499,14 @@ async function trampaResolver(){
       let ej = {}; try{ ej = JSON.parse(p.el.trampaEstado || '{}') || {}; }catch(err){}
       const danoZ = trampaDanoValido(ej.danoZona) ? ej.danoZona : p.el.trampaDano;   // la Mina napalm: el piso quema menos que la explosión
       if(trampaDanoValido(danoZ)){ cambios.zonaDano = danoZ; if(p.el.trampaIgnoraDef) cambios.zonaIgnoraDef = true; }
-      if(p.el.trampaEstado){ try{ const e = JSON.parse(p.el.trampaEstado); delete e.salva; delete e.muro; delete e.de; if(e.nombre) cambios.zonaEstado = JSON.stringify(e); }catch(err){} }   // sin la salvación (es del disparo)
+      let zj = null;
+      if(p.el.trampaEstado){ try{ const e = JSON.parse(p.el.trampaEstado); delete e.salva; delete e.muro; delete e.de; delete e.zm; if(e.nombre) zj = e; }catch(err){} }   // sin la salvación (es del disparo)
+      // 🔥 Cómo pega la zona (P295, dueño, 2026-11-25, la Mina napalm: «al empezar el turno de quien está adentro, por cada paso que da adentro, y la
+      // frena la Suela gruesa»): `zm` = {altura, alEmpezar, porPaso} de la trampa (trampaDatos.zonaModo, comun/tokens-auto.js) va al JSON de la zona.
+      const zm = ej.zm && typeof ej.zm === 'object' ? ej.zm : null;
+      if(zm) zj = {...(zj || {}), ...(['piso', 'aire', 'ambos'].includes(zm.altura) ? {altura: zm.altura} : {}), ...(zm.alEmpezar ? {alEmpezar: true} : {}), ...(zm.porPaso ? {porPaso: true} : {}), ...(zm.sumaUno ? {sumaUno: true} : {})};   // ☠ (P295, 2026-12-04) la Nube de veneno
+      if(zj) zj = aceiteResbalaEstado(p.el.trampaNombre, zj);   // 🛢
+      if(zj && Object.keys(zj).length) cambios.zonaEstado = JSON.stringify(zj).slice(0, 300);
       if(p.el.zonaResistStat && Number.isFinite(p.el.zonaResistValor)){ cambios.zonaResistStat = p.el.zonaResistStat; cambios.zonaResistValor = p.el.zonaResistValor; }
       // La nube ocupa la superficie del efecto (2026-10-04, dueño): si es una flor, la flor alrededor del centro (aunque se dispare en menos casillas).
       const ef = trampaEfectoDe(p.el), forma = {};
@@ -1037,13 +1575,25 @@ function percepcionEvaluarRuta(t, id, ruta, ignorar){
   if(pasos.size) percepcionAvisosPendientes.set(id, pasos);
   return null;
 }
-// Uno por oculto en cuya zona de alerta se caminó (sin decir quién es ninguno de los dos): la
-// Mesa solo pide la tirada, igual que sigiloPublicarAvisos del otro escenario.
+/* Terminó el movimiento con un oculto en su zona de alerta (sin Percepción aumentada; dueño, 2026-11-11: «si un personaje sin Percepción
+   aumentada hace un movimiento y justo termina con un personaje en sigilo dentro de su zona de alerta, ahí sí corresponde el aviso y la tirada…
+   cuando está quieto, corresponde la tirada; si está en movimiento, no»): ya no es un aviso anónimo en la Mesa, sino la tirada de verdad, con
+   el mismo camino que la Percepción aumentada (js/16 percepcionAbrir): quien se movió tira Percepción en su pantalla (un creep: el GM, «<creep>
+   percibe movimientos cerca»; un personaje: su jugador), y después el Sigilo del oculto (un personaje: su jugador, js/116; un creep: el GM a
+   escondidas). Con varios ocultos, de a uno (percepcionColaFin). */
 function percepcionPublicarAvisos(id){
   const pasos = percepcionAvisosPendientes.get(id);
   percepcionAvisosPendientes.delete(id);
-  if(!pasos) return;
-  pasos.forEach(n => alertaRojaAnonima(n === 1 ? '⚠ Hace falta una tirada de percepción' : `⚠ Hacen falta ${n} tiradas de percepción`));
+  if(!pasos || !pasos.size) return;
+  const t = tokens.get(id);
+  if(!t) return;
+  [...pasos.keys()].forEach(ocultoId => {
+    const o = tokens.get(ocultoId);
+    if(!o || !enSigilo(o)) return;
+    percepcionChequeados.add(id + ':' + ocultoId + ':' + nbPack(t.col, t.fila));
+    percepcionColaFin.push({tokenId: id, ocultoId});
+  });
+  percepcionSiguienteFin();
 }
 
 // ⛈ Maldición tormentosa (2026-10-12): moverse cuesta 1 de vida por stack de Atormentado cada 2 casillas completas, directo a la vida (lo
@@ -1055,7 +1605,9 @@ async function tormentaAlMoverse(t, pasos, stacks){
     const f = t.tipo === 'creep' ? danioCreep : String(t.fichaId).includes(SEP_INVOCACION) ? danioInv : danioPj;
     const res = await f(t, String(d), true, 0, 0, {});
     const r = res && res.r ? {dano: d, recibido: num(res.r.recibido), absorbido: num(res.r.absorbido), invulnerable: !!res.r.invulnerable} : {dano: d, recibido: d, absorbido: 0};
-    mesaLinea(Combatiente.tormentaTxt(nombreDe(t), r, `moverse ${pasos} casilla${pasos === 1 ? '' : 's'}`), 'alerta-roja', nombreDe(t));
+    // 📣 (P246) la cuenta y el aviso a quien lo recibe; si no hay cuenta, la línea de siempre.
+    if(!danoDirectoCuentaYAviso(t, d, res, {nombre: `la Maldición tormentosa, al caminar ${pasos} casilla${pasos === 1 ? '' : 's'}`, titulo: 'Maldición tormentosa', icono: '⛈', estilo: 'alerta-roja'}))
+      mesaLinea(Combatiente.tormentaTxt(nombreDe(t), r, `moverse ${pasos} casilla${pasos === 1 ? '' : 's'}`), 'alerta-roja', nombreDe(t));
   }catch(err){
     console.error('No se pudo cobrar la Maldición tormentosa al moverse:', err);
     toast(`⛈ ${nombreDe(t)} se movió Atormentado: −${d} de vida, aplicalo a mano`);
@@ -1077,12 +1629,16 @@ async function confirmarRuta(){
     cancelarRuta();
     return;
   }
+  // 💍 Con «Puntería certera» / «Foco» activos, en combate: avisa que al moverse los pierde (js/126). Cancelar deja el token donde estaba.
+  if(typeof quietoAvisoAntes === 'function' && !(await quietoAvisoAntes(p.id, {dodge: !!p.dodge}))){ cancelarRuta(); return; }
   const origen = p.celdas[0], seq0 = nieblaSeq, pend0 = new Set(nieblaPendientes), rotAntes = num(t.rotacion || 0);
+  if(typeof caminataAnticipar === 'function') caminataAnticipar(p.id, p.celdas, p.rutaVista, p.freno);   // ⏱ 🚶 camina ya, mientras se cobran los No2 (js/157)
   try{
     const esCreep = t.tipo === 'creep';
     const quedan = esCreep ? await gastarNitrosCreep(t.fichaId, costo) : await gastarNitros(t.fichaId, costo);
     if(p.dodge && quedan < 0) Combatiente.avisarDeudaNo2({nombre: nombreDe(t), accion: 'el dodge roll', costo, quedan});
     if(cm && num(cm.tormenta) > 0) tormentaAlMoverse(t, p.pasos, num(cm.tormenta));   // ⛈ Atormentado: 1 de vida por stack cada 2 casillas
+    if(typeof tendonAlMoverse === 'function') tendonAlMoverse(t, p.pasos).catch(err => console.error('Tendón cortado:', err));   // 🦵 Tendón cortado: 1 de vida por casilla mientras sangre (js/107)
     pasosGratisUsar(p.id, num(p.gratis));   // los primeros casilleros de este turno ya se usaron
     if(num(p.sprint) > 0) sprintUsar(t, num(p.sprint));   // Sprint: los casilleros pagos que se usaron
     levitarUsar(p.id, num(p.levita));   // los casilleros levitados de este turno ya se usaron (2026-10-06)
@@ -1090,7 +1646,7 @@ async function confirmarRuta(){
     marcarMovido(p.id);   // ya se movió en este turno (Lento, Pasos de baile)
     rutaPendiente = null;
     const fin = p.celdas[p.celdas.length - 1];
-    await moverToken(p.id, fin.col, fin.fila, p.celdas, num(p.levita));
+    await moverToken(p.id, fin.col, fin.fila, p.celdas, num(p.levita), p.rutaVista, p.freno);   // (🚶 vuelve cuando el token terminó de caminar: js/157)
     if(trampaPendiente && trampaPendiente.tokenId === p.id) trampaResolver();
     if(percepcionSigiloPendiente && percepcionSigiloPendiente.tokenId === p.id) percepcionSigiloResolver();   // P145 (js/16)
     if(oportunidadPendiente && oportunidadPendiente.tokenId === p.id) oportunidadResolver();   // ataque de oportunidad (js/17)
@@ -1102,6 +1658,7 @@ async function confirmarRuta(){
       : `−${fmt(costo)} No2${p.gratis > 0 ? ` (${p.gratis} casillero${p.gratis === 1 ? '' : 's'} gratis)` : ''}${p.lento ? ' (Lento: el primer casillero, doble)' : ''} · te quedan ${fmt(quedan)}${quedan < 0 ? ' ⚠ te pasaste de tus No2' : ''}`));
   }catch(err){
     console.error('No se pudo mover gastando Nitros:', err);
+    if(typeof caminataCancelar === 'function') caminataCancelar(p.id);   // vuelve a su casilla
     toast(err.code === 'permission-denied' ? 'No podés gastar los Nitros de esa ficha' : 'No se pudo mover — mirá la consola');
     cancelarRuta();
   }

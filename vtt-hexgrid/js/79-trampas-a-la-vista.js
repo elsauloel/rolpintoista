@@ -9,7 +9,7 @@ let trampaConosRivales = null;   // los ids de los tokens cuyos conos se ven mie
 function trampaRivalesALaVista(mio){
   if(!mio || typeof rivalesDe !== 'function') return [];
   return rivalesDe(mio).filter(r => {
-    if(!tokenVisiblePorNiebla(r) || !estelaVisibleDe(r)) return false;
+    if(sinOjo(() => !tokenVisiblePorNiebla(r) || !estelaVisibleDe(r))) return false;   // 👁 sin el ojo del GM (P322): un escondido no «ve» la trampa
     const e = estadoDe(r);
     return !(e && (e.muerto || e.dormida));
   });
@@ -62,12 +62,20 @@ function trampaAnunciarVista(msg, vistos, nombre){
     rolls: [], mod: 0, total: 0, desde: 'recordatorio', cuando: firebase.firestore.FieldValue.serverTimestamp()}).catch(err => console.error('Trampa a la vista (Mesa):', err));
 }
 // Pedir la casilla de una trampa con los conos a la vista; los apaga al elegir o al cancelar (si se vuelve a pedir, se prenden de nuevo).
-function elegirCasillaTrampa(msg, cb, texto, libre, alCancelar){
+// 🟦 (2026-11-29, js/144) Las casillas donde se puede poner: dentro del Rango de quien la pone y que vea (la regla de trampaFueraDeAlcance, js/13);
+// `marca` la cambia (el Glifo). Sin token (el GM), sin marca.
+function trampaMarcaDe(msg){
+  const mio = trampaTokenDe(msg);
+  if(!mio) return null;
+  const rr = typeof rangoDeToken === 'function' ? rangoDeToken(mio) : null, rng = rr ? Math.round(num(rr.rng)) : 0;
+  return {desde: mio, conDesde: true, ver: mio, ...(rng > 0 ? {rango: rng} : {})};
+}
+function elegirCasillaTrampa(msg, cb, texto, libre, alCancelar, marca){
   const rivales = trampaRivalesALaVista(trampaTokenDe(msg));
   trampaConosRivales = rivales.length ? [...tokens.entries()].filter(([, x]) => rivales.includes(x)).map(([id]) => id) : null;
   const apagar = () => { trampaConosRivales = null; pedirDibujo(); };
   elegirDestino(h => { apagar(); cb(h); }, texto + (rivales.length ? ' <span>· 👁 el cono azul de un rival: si la ponés ahí, la ve</span>' : ''), libre,
-    () => { apagar(); if(alCancelar) alCancelar(); });
+    () => { apagar(); if(alCancelar) alCancelar(); }, marca === undefined ? trampaMarcaDe(msg) : marca);
 }
 /* 🪤 El límite de trampas de habilidad (regla del dueño, 2026-10-27: «un límite de trampas activas igual al nivel… más 1. Y eso por cada tipo de
    trampa… si se coloca una por encima de ese número… debe elegir cuál desarma en su lugar»; vale para creeps, personajes e invocaciones): las sin
@@ -152,3 +160,38 @@ function trampaConosDibujar(z){
     pintar(zn.cono, 'rgba(60,120,210,.45)', 'rgba(110,170,255,.95)');
   });
 }
+/* 🪤👁 Arrastrar una trampa propia (2026-11-09, dueño: «si alguien va a colocar una trampa en el campo de visión directo de un rival, el mapa le
+   debe avisar… que puede, pero va a quedar a la vista»; «al colocar una trampa, que aparezcan visibles los campos de visión de los rivales»). Las
+   que no se eligen con un clic (la ficha suelta, GM Tools, una habilidad a mano: quedan al lado del token y se arrastran) se ubican arrastrándolas:
+   mientras se arrastra una trampa sin disparar de mi bando, se ven los conos de los rivales de quien la puso (los que esta pantalla ve); al
+   soltarla dentro del cono de alguno, la misma pregunta: Avanzar (queda descubierta, a la vista) o Rechazar (vuelve a donde estaba). */
+function trampaArrastrable(el){
+  return !!(el && el.trampa && !el.disparada && !el.descubierta && typeof trampaDeMiBando === 'function' && trampaDeMiBando(el));
+}
+function trampaColocadorToken(el){
+  const c = typeof colocadorDe === 'function' ? colocadorDe(el) : null;
+  return c ? [...tokens.values()].find(x => x.fichaId === c.ref && x.tipo === c.tipo) || null : null;
+}
+// Al empezar a arrastrarla: prende los conos. → true si hay rivales a la vista (y hay que mirar al soltar).
+function trampaArrastreInicio(el){
+  if(!trampaArrastrable(el)) return false;
+  const rivales = trampaRivalesALaVista(trampaColocadorToken(el));
+  trampaConosRivales = rivales.length ? [...tokens.entries()].filter(([, x]) => rivales.includes(x)).map(([id]) => id) : null;
+  pedirDibujo();
+  return !!rivales.length;
+}
+// Al soltarla: apaga los conos y, si quedó en el cono de un rival, pregunta. → Promise<{origen?, descubierta?} | null> (null: volver a donde estaba).
+async function trampaArrastreFin(el, origen0){
+  trampaConosRivales = null; pedirDibujo();
+  const mio = trampaColocadorToken(el);
+  const claves = new Set(celdasDeElemento(el).map(c => nbPack(c.col, c.fila)));
+  const vistos = trampaRivalesALaVista(mio).filter(r => [...zonasClaves(r).cono].some(k => claves.has(k))).map(r => nombreDe(r));
+  if(!vistos.length) return {};
+  const lista = vistos.length === 1 ? vistos[0] : vistos.slice(0, -1).join(', ') + ' y ' + vistos[vistos.length - 1];
+  const texto = `⚠ Estás poniendo la trampa dentro del cono de visión de ${lista}: la ${vistos.length === 1 ? 'va' : 'van'} a ver.\n\n¿Avanzar (queda a la vista) o Rechazar (vuelve a donde estaba)?`;
+  const si = typeof Confirmar !== 'undefined' ? await Confirmar.preguntar(texto, {titulo: 'Trampa a la vista de un rival', icono: '👁', si: 'Avanzar', no: 'Rechazar'}) : confirm(texto);
+  if(!si) return null;
+  trampaAnunciarVista(mio ? {fichaId: mio.fichaId, tipoToken: mio.tipo, nombre: el.nombre} : {nombre: el.nombre}, vistos, el.nombre);
+  return {descubierta: true};
+}
+// (🕵 El botón de quien está en sigilo —antes «Ver campo de visión de los rivales», 2026-11-09— se mudó a js/124-zonas-riesgo.js: «Zonas de riesgo», 2026-11-20.)

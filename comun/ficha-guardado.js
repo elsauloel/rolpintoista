@@ -159,7 +159,7 @@ const FichaGuardado = (() => {
 
   /* ---------- El personaje en blanco ---------- */
   const DEFAULT = {
-    meta: {nombre: '', raza: '', clase: '', subclase: '',
+    meta: {nombre: '', raza: '', clase: '', subclase: '', claseId: '', clasesExtra: [],   // 🧑 comun/clases-personaje.js
       nivel: 1, exp: 0, dde: 0, wildcards: 0, wildcardsMax: 0, inteligenciaManual: null, spMaxExtra: 0, imagen: '', miniatura: ''},
     bitacora: [{id: 'j1', nombre: 'Página 1', texto: ''}],
     bitacoraActiva: 'j1',
@@ -190,6 +190,7 @@ const FichaGuardado = (() => {
     sociales: [],
     efectos: [],
     efectosPersonalizados: [],
+    vidaEstados: null,   // ❤ P386 la B: lo que la vida trae sumado por los estados (FichaCalculo.vidaEstadosAlDia)
     invocaciones: [],
     // El catálogo de fábrica vive en comun/catalogo.js; lo subido por el grupo se suma desde la biblioteca.
     catalogo: typeof CATALOGO_BASE !== 'undefined' ? structuredClone(CATALOGO_BASE) : []   // el mapa no carga el catálogo
@@ -253,8 +254,24 @@ const FichaGuardado = (() => {
         ...(data.mochila || []).map(i => ({...i, equipado: false, ranuras: i.ranuras ?? 1})),
       ];
     }
+    migrarDurabilidad(next.inventario);
     if(!next.bitacora.some(p => p.id === next.bitacoraActiva)) next.bitacoraActiva = next.bitacora[0].id;
+    vidaEstadosIniciar(next);
     return {S: next, tiposMigrados};
+  }
+  /* ❤ (P386 la B, 2026-11-29) Al cargar un personaje que todavía no anotó cuánto de su vida le dan los estados (o se le olvidó al caer), se anota
+     con lo que tiene ahora: la vida de este momento ya lo trae. Lo mismo con sus invocaciones. Así el primer estado que llegue o se vaya después
+     sube o baja la vida (FichaCalculo.vidaEstadosAlDia). */
+  function vidaEstadosIniciar(S){
+    try{
+      if(typeof FichaCalculo !== 'undefined' && FichaCalculo.vidaDeEstados && (S.vidaEstados === null || S.vidaEstados === undefined || !Number.isFinite(Number(S.vidaEstados))))
+        S.vidaEstados = FichaCalculo.vidaDeEstados(S);
+    }catch(err){ console.error('La vida de los estados (al cargar):', err); }
+    if(typeof InvCalculo === 'undefined' || !InvCalculo.vidaEstDe) return;
+    (S.invocaciones || []).forEach(inv => {
+      try{ const v = inv && inv.vidaEst; if(inv && !(v && Number.isFinite(Number(v.con)) && Number.isFinite(Number(v.hp)))) inv.vidaEst = InvCalculo.vidaEstDe({...inv, estados: Array.isArray(inv.estados) ? inv.estados : [], equipo: Array.isArray(inv.equipo) ? inv.equipo : []}); }
+      catch(err){ console.error('La vida de los estados (invocación, al cargar):', err); }
+    });
   }
   // Lo que la ficha completa cada vez que dibuja (renderAll): migraciones que se pueden correr de nuevo sin cambiar
   // nada, y los No2 llenos si todavía no se fijaron.
@@ -267,6 +284,19 @@ const FichaGuardado = (() => {
       if(!h || !h.habClaseId || !FLASH_VIEJO.test(String(h.detalle || ''))) return;
       const base = CLASES_SKILLS.flatMap(c => c.habilidades || []).find(x => x.id === h.habClaseId);
       if(base && /^FLASH\./.test(String(base.detalle || ''))) h.detalle = base.detalle;
+    });
+  }
+  // 🕳 Excavar de jugador (dueño, 2026-12-11: «pone en la descripción de excavar de los jugadores que una vez que sale no puede volver a meterse
+  // hasta el inicio de su próximo turno»): la copia de antes suma la frase (a mano: los jugadores no tienen cooldown).
+  // 🌋 (dueño, 2026-12-11: «a los jugadores con excavar le vamos a dejar la misma habilidad, pero para jugadores con el temblor y todo»): la copia de
+  // antes toma del pool el Temblor subterráneo (`temblorAbajo`), la descripción y las reglas nuevas.
+  function migrarExcavarJugador(S){
+    const base = typeof CLASES_SKILLS !== 'undefined' ? CLASES_SKILLS.flatMap(c => c.habilidades || []).find(x => x.id === 'miscelaneas-excavar') : null;
+    (S.habilidades || []).forEach(h => {
+      if(!h || h.habClaseId !== 'miscelaneas-excavar') return;
+      if(base && base.temblorAbajo && (!h.temblorAbajo || h.temblorAbajo.nombre !== base.temblorAbajo.nombre || !h.temblorAbajo.flash || num(h.temblorAbajo.nitrosCosto) > 0)){ h.temblorAbajo = JSON.parse(JSON.stringify(base.temblorAbajo)); h.detalle = base.detalle; h.reglas = base.reglas; if(typeof Combatiente !== 'undefined' && Combatiente.excavarConPiezas) Combatiente.excavarConPiezas(h); return; }   // (también la de «desde abajo», sin Flash: 2026-12-11)
+      if(typeof h.detalle !== 'string' || /próximo turno/.test(h.detalle)) return;
+      h.detalle = h.detalle.replace(/\s*$/, ' Una vez que salís, no podés volver a meterte hasta el inicio de tu próximo turno.');
     });
   }
   // 💨 El Dash del Asalto (2026-10-26): la copia de antes (el movimiento a mano) toma la versión nueva del pool (el camino y el golpe en el mapa).
@@ -295,8 +325,11 @@ const FichaGuardado = (() => {
   // cambió, la copia toma la versión nueva — salvo que se haya editado a mano desde entonces (sigue siendo de quien la editó). Una copia de
   // antes (sin huella) se pone al día una vez. Lo propio del personaje (Job, imagen, origen) y lo del turno (cooldown, cargas) se conserva; una
   // subida de la biblioteca (`bibOrigen`) sigue con su 🔔 de versión nueva.
-  const HAB_PROPIOS = new Set(['id', 'job', 'jobCosto', 'origen', 'imagen', 'habClaseId', 'habClase', 'bibOrigen', 'bibIgnorada', 'claseHuella',
+  const HAB_PROPIOS = new Set(['id', 'job', 'jobCosto', 'jobCompra', 'origen', 'imagen', 'habClaseId', 'habClase', 'bibOrigen', 'bibIgnorada', 'claseHuella',
     'para', 'cdActual', 'cdRestante', 'cargaActual', 'usadaEsteTurno', 'unaVezUsada', 'activo',
+    'nivel', 'jobNivel2',   // ⬆ el nivel de la habilidad y lo que costó subirla (P463, 2026-12-12)
+    'deForma',   // 🐺 la habilidad de la forma de la Transformación (2026-12-14: al ponerse al día con su clase perdía la marca y quedaba como una más)
+    'excavarPiezas',   // 🧩 las piezas de Excavar que eligió (2026-12-15)
     'automatizada']);   // (`automatizada` ya no decide nada —lo hace `modo`— y muchas copias no lo traen: no cuenta como diferencia)
   // La habilidad de clase como queda en una copia (lo mismo que suma «+ Habilidad → De clase»).
   function habDeClaseComoCopia(base){
@@ -311,6 +344,7 @@ const FichaGuardado = (() => {
   function huellaHab(h){
     const o = {};
     Object.keys(h || {}).filter(k => !HAB_PROPIOS.has(k) && h[k] !== undefined && h[k] !== null && h[k] !== '').sort().forEach(k => { o[k] = h[k]; });
+    if(o.detalle && h.excavarPiezas && typeof Combatiente !== 'undefined' && Combatiente.excavarSinPrefijo) o.detalle = Combatiente.excavarSinPrefijo(o.detalle);   // 🧩 (la frase de las piezas no cuenta)
     return JSON.stringify(o);
   }
   let basesDeClase = null;
@@ -320,19 +354,46 @@ const FichaGuardado = (() => {
       basesDeClase = new Map();
       const pools = [...(typeof CLASES_SKILLS !== 'undefined' ? CLASES_SKILLS.flatMap(c => c.habilidades || []) : []),
         ...(typeof SKILLS_CUSTOM !== 'undefined' ? SKILLS_CUSTOM : [])];
-      pools.forEach(b => { if(b && b.id && !basesDeClase.has(b.id)) basesDeClase.set(b.id, {copia: habDeClaseComoCopia(b), huella: null}); });
+      pools.forEach(b => {
+        if(!b || !b.id || basesDeClase.has(b.id)) return;
+        const copia = habDeClaseComoCopia(b);
+        basesDeClase.set(b.id, {copia, huella: null, copia2: conNivel2(copia), huella2: null});
+      });
     }
     const b = basesDeClase.get(id);
-    if(b && b.huella === null) b.huella = huellaHab(b.copia);
+    if(b && b.huella === null){ b.huella = huellaHab(b.copia); if(b.copia2) b.huella2 = huellaHab(b.copia2); }
     return b || null;
+  }
+  /* ⬆ Nivel 2 de una habilidad de clase (P463, dueño 2026-12-12). La de clase trae `nv2`: solo lo que cambia (detalle, costo, xMax, duelo…; los
+     objetos se mezclan, las listas y los números se reemplazan). La copia de nivel 2 = la de nivel 1 con eso encima; guarda `nivel: 2` y lo que costó
+     subirla (`jobNivel2`, lo que cuesta comprarla, congelado). Sigue a su clase igual que la de nivel 1 (migrarHabsDeClase), con su propia huella. */
+  function conNivel2(copia){
+    if(!copia || !copia.nv2 || typeof copia.nv2 !== 'object') return null;
+    const {nv2, ...resto} = copia;
+    return {...mergeDeep(resto, nv2), nv2: structuredClone(nv2)};
+  }
+  const tieneNivel2 = h => !!(h && h.habClaseId && !h.bibOrigen && (baseDeClase(h.habClaseId) || {}).copia2);
+  // La copia de la habilidad `h` del personaje en el nivel `n` (1 o 2), con lo propio conservado. null si no se puede (sin nivel 2, o no es de clase).
+  function habEnNivel(h, n, jobNivel2){
+    const b = h && h.habClaseId && !h.bibOrigen ? baseDeClase(h.habClaseId) : null;
+    if(!b || !b.copia2) return null;
+    const dos = n >= 2, nueva = structuredClone(dos ? b.copia2 : b.copia);
+    Object.keys(h).forEach(k => { if(HAB_PROPIOS.has(k)) nueva[k] = h[k]; });
+    nueva.claseHuella = dos ? b.huella2 : b.huella;
+    if(dos){ nueva.nivel = 2; nueva.jobNivel2 = Math.max(0, Math.round(Number(jobNivel2 ?? h.jobNivel2) || 0)); }
+    else { delete nueva.nivel; delete nueva.jobNivel2; }
+    if(typeof Combatiente !== 'undefined' && Combatiente.excavarConPiezas) Combatiente.excavarConPiezas(nueva);   // 🧩
+    return nueva;
   }
   // Devuelve los nombres de las que se pusieron al día.
   function migrarHabsDeClase(S){
     const cambiadas = [];
     (S.habilidades || []).forEach((h, i) => {
       if(!h || !h.habClaseId || h.bibOrigen || String(h.habClaseId).startsWith('bib-')) return;
-      const b = baseDeClase(h.habClaseId);
-      if(!b) return;
+      const b0 = baseDeClase(h.habClaseId);
+      if(!b0) return;
+      const dos = Number(h.nivel) >= 2 && b0.copia2;                           // ⬆ una de nivel 2 sigue a la versión de nivel 2 de su clase
+      const b = dos ? {copia: b0.copia2, huella: b0.huella2} : b0;
       if(h.claseHuella === b.huella) return;                                   // ya está al día
       const propia = huellaHab(h);
       if(h.claseHuella && propia !== h.claseHuella) return;                    // editada a mano desde la última vez: se respeta
@@ -340,20 +401,33 @@ const FichaGuardado = (() => {
       const nueva = structuredClone(b.copia);
       Object.keys(h).forEach(k => { if(HAB_PROPIOS.has(k)) nueva[k] = h[k]; });
       nueva.claseHuella = b.huella;
+      if(typeof Combatiente !== 'undefined' && Combatiente.excavarConPiezas) Combatiente.excavarConPiezas(nueva);   // 🧩
       S.habilidades[i] = nueva;
       cambiadas.push(nueva.nombre || h.nombre || h.habClaseId);
     });
     return cambiadas;
   }
+  // 🔧 Durabilidad de 6 por punto de Peso (dueño, 2026-11-11): las copias de antes (3 por Peso) se pasan una vez, conservando lo gastado
+  // (Combatiente.migrarDurItem, marca `durV: 2` en cada ítem: viaja con el ítem en la misma parte, así que no se pasa dos veces).
+  function migrarDurabilidad(lista){
+    if(typeof Combatiente === 'undefined' || !Combatiente.migrarDurItem || !Array.isArray(lista)) return false;
+    let toco = false;
+    lista.forEach(it => { if(Combatiente.migrarDurItem(it)) toco = true; });
+    return toco;
+  }
   function completar(S, o){
     o = o || {};
+    migrarDurabilidad(S.inventario);
     migrarEstadoIt2(S, o.spPorBono);
     migrarEstadoEspecial(S);
     migrarTextosFlash(S);
     migrarDash(S);
+    migrarExcavarJugador(S);
     migrarOjoDeAsesino(S);
     migrarHabsDeClase(S);
-    if(typeof Combatiente !== 'undefined' && Combatiente.ponerAlDiaItemsFabrica) Combatiente.ponerAlDiaItemsFabrica(S.inventario);   // 🔄 ítems de fábrica que cambiaron (la Varita del destello, 2026-10-31)
+    // 💨 Prisa (2026-11-20, dueño): la copia vieja (ir primero) pasa sola a la nueva (+5 a Iniciativa), en el personaje y en sus invocaciones.
+    if(typeof Combatiente !== 'undefined' && Combatiente.pasivasAlDia){ Combatiente.pasivasAlDia(S.pasivas); (S.invocaciones || []).forEach(i => i && Combatiente.pasivasAlDia(i.pasivas)); }
+    if(typeof Combatiente !== 'undefined' && Combatiente.ponerAlDiaItemsFabrica){ Combatiente.ponerAlDiaItemsFabrica(S.inventario); Combatiente.ponerAlDiaItemsFabrica(S.cinturon); }   // (💤 el cinturón también, P295 2026-11-25: los consumibles, como el Gas adormecedor)   // 🔄 ítems de fábrica que cambiaron (la Varita del destello, 2026-10-31)
     // 🛡 Armadura rota (dueño, 2026-10-29): en un personaje es de las piezas (`armRota`) y el estado se ve derivado de ellas (FichaResumen). El estado
     // guardado de antes (de cuando era del personaje) se va: si no, seguía restando Defensa después de reparar el equipo.
     if(Array.isArray(S.efectos)) S.efectos = S.efectos.filter(e => !(e && (e.armaduraRota || e.nombre === 'Armadura rota')));
@@ -373,12 +447,14 @@ const FichaGuardado = (() => {
      Imágenes: solo viajan el retrato (parte "retrato") y las de las invocaciones (parte "imgInvocaciones"). La parte
      "control" no es un dato del personaje: es quién lo maneja (el GM con 🎮 Tomar el control). */
   const PARTES = {
-    general: ['meta', 'attrs', 'hp', 'turno', 'spGastado', 'nitros', 'ataquesTurno', 'ataquesArma', 'muerto', 'caps', 'armadura', 'formulas', 'loot'],
+    // inicioPaso / movidoPaso / hambrePaso (2026-12-08): en qué paso del orden empezó su turno, se movió (js/08) o pegó (el Anillo del hambre, js/13);
+    // el mapa los escribe en esta parte. Antes caían en «otros» y un valor viejo de ahí pisaba al nuevo: Meditar y el Caracol no veían que se movió o no.
+    general: ['meta', 'attrs', 'hp', 'turno', 'spGastado', 'nitros', 'ataquesTurno', 'ataquesArma', 'muerto', 'caps', 'armadura', 'formulas', 'loot', 'inicioPaso', 'movidoPaso', 'hambrePaso'],
     notas: ['bitacora', 'bitacoraActiva', 'log'],
     inventario: ['inventario'],
     cinturon: ['cinturon'],
     habilidades: ['habilidades', 'pasivas', 'sociales'],
-    efectos: ['efectos', 'efectosPersonalizados'],
+    efectos: ['efectos', 'efectosPersonalizados', 'vidaEstados'],   // ❤ vidaEstados: lo que la vida trae sumado por los estados (P386 la B; viaja con ellos)
     invocaciones: ['invocaciones'],
   };
   const CLAVES_CON_PARTE = new Set([...Object.values(PARTES).flat(), 'catalogo']);
@@ -421,6 +497,8 @@ const FichaGuardado = (() => {
       return {retrato: (datos && datos.imagen) || '', retratoMiniatura: (datos && datos.miniatura) || ''};
     }
     if(parte === 'imgInvocaciones') return {imgInvocaciones: datos && typeof datos === 'object' ? datos : {}};
+    // «otros»: lo que no tiene parte propia. Una clave que hoy sí la tiene (una copia vieja, de antes de sumarla) no pisa a la de su parte.
+    if(parte === 'otros' && datos && typeof datos === 'object') Object.keys(datos).forEach(k => { if(CLAVES_CON_PARTE.has(k)) delete datos[k]; });
     return datos && typeof datos === 'object' ? datos : {};
   }
   // Todas las partes de un personaje ([{id, json}]) juntas: {datos (para normalizar), control, ultimo ({parte: json},
@@ -455,6 +533,7 @@ const FichaGuardado = (() => {
     }
     if(datos.meta){ datos.meta.imagen = S.meta.imagen; datos.meta.miniatura = S.meta.miniatura; }
     Object.keys(datos).forEach(k => { S[k] = datos[k]; });
+    if(parte === 'inventario') migrarDurabilidad(S.inventario);
     if(parte === 'invocaciones' && o.imgInvocaciones !== undefined && o.imgInvocaciones !== null){
       let mapa = {};
       try{ mapa = JSON.parse(o.imgInvocaciones || '{}'); }catch(e){}
@@ -483,10 +562,10 @@ const FichaGuardado = (() => {
     return {...l, S};
   }
 
-  return {ESCALA_TIPOS, DEFAULT, CATALOGO_IDS, PARTES, CLAVES_CON_PARTE,
+  return {vidaEstadosIniciar, ESCALA_TIPOS, DEFAULT, CATALOGO_IDS, PARTES, CLAVES_CON_PARTE,
     migrarModsIt2, migrarObjIt2, migrarEstadoIt2, migrarObjEspecial, migrarEstadoEspecial,
     correrTiposTexto, migrarObjTipos, migrarEstadoTipos, mergeDeep,
-    normalizar, completar, migrarHabsDeClase, huellaHab, baseDeClase,
+    normalizar, completar, migrarDurabilidad, migrarHabsDeClase, huellaHab, baseDeClase, conNivel2, tieneNivel2, habEnNivel,
     serializar, imagenesInvocaciones, ponerImagenesInvocaciones, partes, leerParte, armarDatos, aplicarParte,
     leer, cargar};
 })();

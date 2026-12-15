@@ -12,6 +12,9 @@
 // ningún skill que cueste SP; aliados no, solo a rivales; 10 por nivel del caster»): el mismo token, con `estandarte.silencio` (lo público:
 // `estandarteSilencio`). No da bonus: a los rivales de su bando dentro del aura, `silencioDeLugar` (la usa Combatiente.preguntaSilencio) les avisa
 // que no pueden usar habilidades que cuestan SP (y los deja seguir si la mesa lo decide, como el estado Silencio).
+// 🤐 Desde el 2026-11-24 (dueño: «mientras estás en el efecto, te tiene que aparecer el estado de silencio… cuando te vas, se te va»): el aura le pone
+// el estado Silencio de verdad a sus rivales mientras están adentro (js/134). `silencioDeLugar` queda solo de respaldo: avisa si todavía no le llegó
+// el estado (ninguna pantalla lo puso aún) y nunca a quien es inmune al Silencio (Inmunidad mental, Inmunidad a CC, Invulnerable).
 
 const TOTEM_VIOLETA = '#5B4B8A', TOTEM_GRIS = '#B9B2CC';
 
@@ -24,7 +27,8 @@ function estandarteInfo(t){
   return radio > 0 ? {radio, pdg: Math.max(0, Math.round(num(v.estandartePdg))), dano: Math.max(0, Math.round(num(v.estandarteDano))), silencio: num(v.estandarteSilencio) > 0} : null;
 }
 // 🪵 Inertes (2026-10-25, dueño: «los tótems serían otra categoría, invocaciones inertes, no sé bien cómo llamarlas»): los tokens que pone una habilidad
-// y no actúan (el estandarte, el tótem). Las ondas y áreas de apoyo («a sus aliados») no los cuentan; los ataques sí (se los rompe).
+// y no actúan (el estandarte, el tótem). Las ondas, conos, líneas y áreas (de apoyo o de daño) y las zonas no los cuentan (2026-11-27, dueño: «el
+// estandarte de guerra no debe tirar resistencia a shockwave»; P372); un ataque o una habilidad dirigida a él sí (se los rompe).
 const esInerte = t => !!estandarteInfo(t);
 function estandarteEnPie(id, t){
   if(typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(id)) return false;
@@ -58,7 +62,8 @@ function estandarteBonus(mio){
 function silencioDeLugar(ref){
   if(!ref) return '';
   const quien = [...tokens.values()].find(t => t.fichaId === ref);
-  if(!quien || quien.bajoTierra) return '';
+  if(!quien || quien.bajoTierra || tokenFueraDeCombate(quien)) return '';   // (☠ un caído, nada: P387 5)
+  if(typeof totemSilPuedeEntrar === 'function' && !totemSilPuedeEntrar(quien)) return '';   // 🤐 inmune al Silencio: el tótem no le hace nada (js/134)
   let nom = '';
   tokens.forEach((t, id) => {
     if(nom || t === quien) return;
@@ -111,14 +116,15 @@ function plantarEstandarte(sc, h){
     const ocupada = [...tokens.values()].some(x => x.col === c.col && x.fila === c.fila) || (typeof elementoSolidoEn === 'function' && elementoSolidoEn(c.col, c.fila));
     if(ocupada){ toast('Esa casilla no está libre (hay un token o un Sólido): elegí otra'); pedir(); return; }
     if(distanciaHex(c, {col: tOrig.col, fila: tOrig.fila}) > rng){ toast(`Esa casilla queda fuera del Rango de ${sc.nombre} (${rng}): elegí otra más cerca`); pedir(); return; }
-    try{ await estandarteCrear(sc, e, c, tOrig, origId); }
+    try{ await estandarteCrear(sc, e, c, tOrig, origId, h); }
     catch(err){ console.error('No se pudo clavar el estandarte:', err); toast(`No se pudo clavar ${que} — mirá la consola`); }
-  }, `<b>${ic} ${esc(h.nombre || 'Estandarte de guerra')}: elegí dónde lo clava</b> <span>una casilla libre dentro de su Rango (${rng} casilla${rng === 1 ? '' : 's'}) · Esc o clic derecho cancelan</span>`, true);
+  }, `<b>${ic} ${esc(h.nombre || 'Estandarte de guerra')}: elegí dónde lo clava</b> <span>una casilla libre dentro de su Rango (${rng} casilla${rng === 1 ? '' : 's'}) · Esc o clic derecho cancelan</span>`, true, null, {desde: tOrig, rango: rng, libre: 'token'});   // 🟦 (js/144)
   pedir();
 }
-async function estandarteCrear(sc, e, celda, tOrig){
+async function estandarteCrear(sc, e, celda, tOrig, origId, h){   // h: la habilidad (su nombre queda guardado: «Ver detalle», js/127)
   // Uno por creep (de cada clase: un estandarte y un tótem pueden convivir): el que ya tenía se va.
   const sil = !!e.silencio;
+  const oculto = estandarteOcultoCtx(sc);   // 🙈 (P311) ¿lo clava alguien escondido? (antes de crear el token)
   for(const [id, t] of [...tokens.entries()]){
     const p = estandarteInfo(t) && creepPrivadoDe(t.fichaId);
     if(p && p.estandarte && p.estandarte.de === sc.id && !!p.estandarte.silencio === sil) await estandarteQuitar(id, t, 'reemplazo');
@@ -129,7 +135,7 @@ async function estandarteCrear(sc, e, celda, tOrig){
   const col = fbDb.collection(fbRutaCampana('creeps'));
   const nuevo = col.doc();
   const color = sil ? TOTEM_VIOLETA : ESTANDARTE_CARMESI;
-  const nombre = `${sil ? 'Tótem de silencio' : 'Estandarte'} de ${String(sc.nombre || 'creep').replace(/\s*\((auditar|copia|refuerzo)\)\s*$/i, '')}`.slice(0, 60);
+  const nombre = ZonaDetalle.nombreInerte(sil, h && h.nombre);   // 🪧 sin «de <creep>» (P281): quien lo clavó, en «Ver detalle», con su regla (P259 4)
   // Todo en 1 y la vida por un estado propio (la vida de un creep sale de la Constitución: con 1, 5 de vida + lo del estado); sin resistencias.
   const est = {id: uidCorto(), nombre: sil ? 'Tótem' : 'Estandarte', polaridad: 'otro', permanente: true, turnos: 0, activo: true, stacks: 1, hpTurno: 0,
     mods: [{stat: 'hpmax', val: vida - 5}, {stat: 'resmg', val: -1}, {stat: 'rescc', val: -1}, {stat: 'resm', val: -1}],
@@ -137,8 +143,8 @@ async function estandarteCrear(sc, e, celda, tOrig){
       : `Un estandarte clavado en el piso: no ataca ni se mueve, no esquiva y no tiene defensas ni resistencias. Mientras siga en pie, los aliados de ${sc.nombre} a ${radio} casillas o menos suman +${pdg} a la Probabilidad de Golpe y +${dano} al daño.`};
   const ficha = {id: nuevo.id, nombre, nivel: n, con: 1, fue: 1, agl: 1, des: 1, esp: 1, hp: vida, hpMax: vida, defensa: 0, armadmg: 0, crit: [0, 0, 0, 0, 0],
     equipo: [], habilidades: [], estados: [est], cinturon: [], pasivas: [], tipoCriatura: 'Otro', tipoCriaturaOtro: 'Estandarte', oroBase: 0, jefe: false,
-    mapa: mapaMostrado, recompensado: true, escalaTipos: 2, notas: sil ? `Tótem de silencio de ${sc.nombre}: sus rivales a ${radio} casillas o menos no pueden usar habilidades que cuestan SP mientras siga en pie.` : `Estandarte de guerra de ${sc.nombre}: sus aliados a ${radio} casillas o menos pegan mejor mientras siga en pie.`,
-    estandarte: {de: sc.id, deNombre: String(sc.nombre || '').slice(0, 60), radio, ...(sil ? {pdg: 0, dano: 0, silencio: true} : {pdg, dano})}};
+    mapa: mapaMostrado, recompensado: true, escalaTipos: 2, notas: ZonaDetalle.notasInerte(sil, radio),
+    estandarte: {de: sc.id, deNombre: String(sc.nombre || '').slice(0, 60), con: String((h && h.nombre) || '').slice(0, 60), radio, ...(sil ? {pdg: 0, dano: 0, silencio: true} : {pdg, dano})}};
   const imagen = sil ? totemImagen() : estandarteImagen();
   const json = JSON.stringify(ficha);
   const lote = fbDb.batch();
@@ -149,17 +155,33 @@ async function estandarteCrear(sc, e, celda, tOrig){
   await lote.commit();
   await modificarCreep(nuevo.id, x => { CreepCalculo.actualizarHpMaxPorCon(x); x.hp = x.hpMax; });   // arma lo público (vida, estados, el aura) como cualquier creep
   await pegarTokenEn({nombre, color, tipo: 'creep', rotacion: 0, oculto: false}, celda, nuevo.id, nombre);
-  if(sil){
-    const txt = `${sc.nombre} clava un tótem de silencio: sus rivales a ${radio} casillas o menos no pueden usar habilidades que cuestan SP mientras siga en pie (${vida} de vida, sin defensas)`;
-    try{ mesaLinea(`🤐 ${txt}`, 'recordatorio'); }catch(err){}
-    try{ momentoAbrir({tipo: 'estandarte', icono: '🤐', titulo: `${sc.nombre} clava un tótem de silencio`, resultado: `Sus rivales a ${radio} casillas o menos no pueden usar habilidades que cuestan SP, hasta que lo rompan.`, estado: 'listo', datos: {centro: true}}); }catch(err){}
-    toast(`🤐 ${nombre}: clavado`);
-    return;
-  }
-  const txt = `${sc.nombre} clava un estandarte de guerra: sus aliados a ${radio} casillas o menos suman +${pdg} a la Probabilidad de Golpe y +${dano} al daño mientras siga en pie (${vida} de vida, sin defensas)`;
-  try{ mesaLinea(`🚩 ${txt}`, 'recordatorio'); }catch(err){}
-  try{ momentoAbrir({tipo: 'estandarte', icono: '🚩', titulo: `${sc.nombre} clava un estandarte de guerra`, resultado: `Sus aliados a ${radio} casillas o menos: +${pdg} PdG y +${dano} al daño, hasta que lo rompan.`, estado: 'listo', datos: {centro: true}}); }catch(err){}
-  toast(`🚩 ${nombre}: clavado`);
+  const ic = sil ? '🤐' : '🚩';
+  const txt = q => sil ? `${q} clava un tótem de silencio: sus rivales a ${radio} casillas o menos no pueden usar habilidades que cuestan SP mientras siga en pie (${vida} de vida, sin defensas)`
+    : `${q} clava un estandarte de guerra: sus aliados a ${radio} casillas o menos suman +${pdg} a la Probabilidad de Golpe y +${dano} al daño mientras siga en pie (${vida} de vida, sin defensas)`;
+  const titulo = q => `${q} clava ${sil ? 'un tótem de silencio' : 'un estandarte de guerra'}`;
+  const resultado = sil ? `Sus rivales a ${radio} casillas o menos no pueden usar habilidades que cuestan SP, hasta que lo rompan.`
+    : `Sus aliados a ${radio} casillas o menos: +${pdg} PdG y +${dano} al daño, hasta que lo rompan.`;
+  await estandarteAnunciar(oculto, sc, ic, txt, titulo, resultado);
+  toast(`${ic} ${nombre}: clavado`);
+}
+/* 🙈 «Alguien clava un tótem…» (P311 b, 2026-11-26, dueño: si el creep está escondido —oculto para los jugadores o en sigilo—, los jugadores leen
+   «Alguien clava…» en la Mesa y en la Crónica; el GM sigue viendo el nombre). El mismo mecanismo que lo de un escondido en un duelo o una zona (js/130,
+   js/29): con el contexto del escondido, la línea de la Mesa va marcada `oculta-creep` y el momento `datos.escondido` (los ven el GM y quien lo vea
+   ahora, con el nombre); con `sin`, la otra versión, `sinoculta-creep` / `datos.sinEscondido`, para los que no lo ven, con «Alguien». La línea ⚡ de la
+   habilidad (js/12 `acMesaHabilidad`) también va marcada: a los que no lo ven no les llega (ya leen «Alguien clava…»). */
+function estandarteOcultoCtx(sc){
+  const orig = [...tokens.entries()].find(([, t]) => t.tipo === 'creep' && t.fichaId === sc.id);
+  const esc = orig && typeof escondidoDe === 'function' ? escondidoDe(orig[0]) : null;
+  return esc ? {tipo: 'creep', ficha: String(sc.id || '').slice(0, 80), tokenId: orig[0], veo: true, delatado: false} : null;
+}
+async function estandarteAnunciar(oculto, sc, ic, txt, titulo, resultado){
+  const publicar = async q => {
+    try{ await mesaLinea(`${ic} ${txt(q)}`, 'recordatorio'); }catch(err){}
+    try{ await momentoAbrir({tipo: 'estandarte', icono: ic, titulo: titulo(q), resultado, estado: 'listo', datos: {centro: true}}); }catch(err){}
+  };
+  if(!oculto || typeof areaOcultaConCtx !== 'function'){ await publicar(sc.nombre); return; }
+  await areaOcultaConCtx(oculto, () => publicar(sc.nombre));
+  await areaOcultaConCtx({...oculto, sin: true}, () => publicar(NoVisto.ALGUIEN));
 }
 // Sacarlo del mapa y borrar su ficha (al romperse, o al clavar otro).
 async function estandarteQuitar(id, t, motivo){
@@ -176,11 +198,31 @@ async function estandarteQuitar(id, t, motivo){
     try{ momentoAbrir({tipo: 'estandarte', icono: ic, titulo: `Rompieron ${nom}`, resultado: sil ? 'Sus rivales ya pueden volver a usar habilidades que cuestan SP.' : 'Sus aliados ya no suman el bonus.', estado: 'listo', datos: {centro: true}}); }catch(err){}
   }
 }
+// 🪧 Los clavados antes de P281 (2026-11-23) se llamaban «Tótem de silencio de <creep>» / «Estandarte de <creep>»: la pantalla del GM, al verlos, les
+// cambia el nombre (el del token, el de su ficha y su nota) por el de la habilidad, una vez. Quien lo clavó sigue en su ficha (`estandarte.de`).
+const estandartesRenombrados = new Set();
+async function estandarteRenombrar(id, t){
+  const p = creepPrivadoDe(t.fichaId), e = p && p.estandarte;
+  if(!e) return;
+  const sil = !!e.silencio, v = vinculo(t) || {};
+  const nom = x => ZonaDetalle.nombreInerte(sil, e.con, x, e.deNombre);
+  const nuevo = nom(p.nombre);
+  const cambia = x => x !== undefined && x !== null && x !== '' && nom(x) !== String(x);
+  const notas = ZonaDetalle.notasInerte(sil, e.radio, p.notas, e.deNombre);
+  if(!cambia(t.nombre) && !cambia(v.nombre) && !cambia(p.nombre) && notas === String(p.notas || '')) return;
+  estandartesRenombrados.add(t.fichaId);
+  try{
+    if(cambia(t.nombre)) await coleccionTokens().doc(id).update({nombre: nom(t.nombre)});
+    if(cambia(p.nombre) || notas !== String(p.notas || '')) await modificarCreep(t.fichaId, x => { x.nombre = nom(x.nombre); x.notas = ZonaDetalle.notasInerte(sil, e.radio, x.notas, e.deNombre); });
+    if(cambia(v.nombre)) await fbDb.doc(fbRutaCampana(`creeps/${t.fichaId}`)).update({nombre: nom(v.nombre)});
+  }catch(err){ console.error('No se pudo cambiar el nombre del estandarte:', err); }
+}
 // La pantalla del GM saca los que se rompieron (0 de vida).
 const estandartesQuitando = new Set();
 setInterval(() => {
   if(!soyGM || !fbDb) return;
   tokens.forEach((t, id) => {
+    if(estandarteInfo(t) && !estandartesRenombrados.has(t.fichaId)) estandarteRenombrar(id, t);
     if(!estandarteInfo(t) || estandarteEnPie(id, t) || estandartesQuitando.has(id)) return;
     estandartesQuitando.add(id);
     estandarteQuitar(id, t, 'roto').finally(() => setTimeout(() => estandartesQuitando.delete(id), 5000));
@@ -193,10 +235,19 @@ setInterval(() => {
 function estandarteDibujar(z){
   let hay = false;
   const t0 = performance.now() / 1000;
+  const vistos = new Map();   // 🚩 los que se dibujan en este cuadro (para el que se va, js/149)
   tokens.forEach((t, id) => {
     const e = estandarteInfo(t);
     if(!e || !estandarteEnPie(id, t) || (t.oculto && !soyGM) || (typeof tokenVisiblePorNiebla === 'function' && !tokenVisiblePorNiebla(t))) return;
     hay = true;
+    vistos.set(id, {t: {col: t.col, fila: t.fila}, tok: Object.assign({}, t), e});
+    estandarteDibujarUno(id, t, e, z, t0);
+  });
+  // 🚩 El que se sacó o se rompió no se apaga de golpe: se desvanece abriéndose (js/149).
+  if(typeof auraSeVaRevisar === 'function' && auraSeVaRevisar('estandarte', vistos, x => estandarteDibujarUno(x.id, x.tok, x.e, z, t0))) hay = true;
+  return hay;
+}
+function estandarteDibujarUno(id, t, e, z, t0){
     const celdas = estandarteCeldas({col: t.col, fila: t.fila}, e.radio), c = hexCentro(t.col, t.fila);
     const p = 0.5 + 0.5 * Math.sin(t0 * 1.3);
     if(e.silencio){   // 🤐 el tótem (2026-10-25): un velo violeta que respira, el borde punteado gris de las casillas que cuentan y, pegado por fuera,
@@ -288,6 +339,4 @@ function estandarteDibujar(z){
       ctx.strokeStyle = 'rgba(30,8,10,.7)'; ctx.lineWidth = 1 / z; ctx.stroke();
     }
     ctx.restore();
-  });
-  return hay;
 }

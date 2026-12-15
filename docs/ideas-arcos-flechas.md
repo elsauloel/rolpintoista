@@ -272,7 +272,7 @@ casillero gratis entre dos disparos del mismo turno).
 disparo anterior al mismo blanco en el combate, hasta +3; errar la vuelve a 0: la «remachadora» del arco) · 7 Línea limpia (+1 PdG si la línea de
 tiro está libre: ni tapada ni rozando) · 8 Tiro alto sin castigo (el tiro alto no resta PdG) · 9 Contra lo pesado (+PdG contra un blanco de Defensa
 alta: al arco le cuesta el pesado, así le mete crítico) · 10 Exponer (con crítico, el blanco queda Expuesto un turno).
-**C. Posición y movimiento:** 11 Contra el que corre (+PdG contra un rival que se movió 3 o más casilleros este turno) · 12 Parapeto (+1 Evasión si
+**C. Posición y movimiento:** 11 Blanco en movimiento (+PdG contra un rival que se movió 3 o más casilleros este turno) · 12 Parapeto (+1 Evasión si
 disparás con un Sólido al lado) · 13 Arco de mano (puede disparar pegado al blanco, con −2 PdG; rompe la mínima).
 **D. Varios blancos:** 14 Abanico (si reparte los disparos del turno entre blancos distintos, +1 PdG cada vez que cambia) · 15 Contra el montón (+1 de
 daño por cada rival pegado al blanco).
@@ -298,7 +298,7 @@ crítico multiplica como mucho ×2) · 29 Cuerda floja con lluvia o agua (✋ a 
   cuando exista el vuelo.
 - **De la tercera ronda (para evaluar si entran en Común o Buena):** Flecha en la cuerda (evaluar peso) · Encadenar · Respiración contenida (probar en
   uno o dos) · Racha · Lectura del viento (disparos consecutivos al mismo blanco) · Línea limpia (**desde Buena**) · Tiro alto sin castigo · Exponer
-  (con crítico; un bono leve) · Contra el que corre · Abanico · Lisiado / Sangrado con crítico · Contra adefesios y alienígenas · Contra humanos y
+  (con crítico; un bono leve) · Blanco en movimiento · Abanico · Lisiado / Sangrado con crítico · Contra adefesios y alienígenas · Contra humanos y
   humanoides (el arco del cazador de recompensas) · Flecha de más · Arco duro (−2 PdG con poca Fuerza: fijar el mínimo) · Mínima más larga (2 libres).
   **Ceguera y Demora: para flechas especiales**, no para el arco.
 - **El pesado:** «no debería ser un problema; quizás con las nuevas mecánicas alguno puede entrarle».
@@ -313,7 +313,7 @@ demonios e interdimensionales); en el del forastero, **Stun** con crítico en lu
 1. **Arco corto** — 2d4 · Rango 3 · distancia ideal cerca (a 3 o 4): +1 PdG · $90
 2. **Arco de rama** — 1d4+2 · Rango 4 · Flecha en la cuerda · Veneno 25 % (2) · sin tiro alto · $80
 3. **Arco de pastor** — 1d4+1 · Rango 4 · Crítico potente +1 · Emboscada: Crítico frecuente +1 · $100
-4. **Arco de liebrero** — 1d4+1 · Rango 3 · distancia ideal cerca (a 3 o 4): Crítico potente +2 · Contra el que corre +2 · $95
+4. **Arco de liebrero** — 1d4+1 · Rango 3 · distancia ideal cerca (a 3 o 4): Crítico potente +2 · Blanco en movimiento +2 · $95
 5. **Arco de punta de hueso** — 1d4+1 · Perfora 1 · Rango 3 · $80
 6. **Arco del monte** — 1d4+1 · Rango 4 · Matabestias +2 · Emboscada: Crítico potente +1 · Veneno 25 % (2) · $100
 7. **Arco de batidor** — 1d4+1 · Rango 3 · Largo alcance 2 · distancia ideal lejos: +2 de daño · $100
@@ -342,3 +342,47 @@ Lisiado / Sangrado 4 · Emboscada 7 · Tensar 3 · sin tiro alto 3.
 pasa a Buena) · Tensar +2 y +3 · Perfora 1 junto con Tensar o con Espalda a distancia · Perfora 1 con un daño de 1d4+2 o más · Emboscada de Crítico
 frecuente junto con otra Emboscada y un efecto · dos efectos al golpear con Rango de bono · Rompe armadura (desde Buena, no más de 1/5) · Línea
 limpia (desde Buena) · Emboscada «−1 No2 al primer disparo» (falta programarla).
+
+## 2026-11-20 · El carcaj incluido (dueño; hecho)
+
+«Programá que cualquier jugador tenga por default un carcaj de 5 slot para virotes/flechas especiales incluído, sin peso adicional, por cargar
+cualquier arco o ballesta.» Con un arco o una ballesta equipados y sin carcaj puesto, el personaje tiene un **Carcaj incluido** de 5 lugares: no es un
+ítem, no pesa y no ocupa el lugar de Carcaj ni la mochila. Con un carcaj de verdad puesto vale ese (al ponérselo, las flechas del incluido pasan a ese;
+las que no entran, a la mochila; al sacar el arco sin carcaj, vuelven a la mochila). El mismo día: «las flechas y virotes especiales se deberían poder
+cargar y descargar del carcaj a la mochila fácilmente» → cada clase con su botón «→ Carcaj (N)» / «→ Mochila (N)» y, con más de una, «Cargar todo lo
+que entre» / «Vaciar a la mochila». Detalles elegidos mientras tanto: `preguntas-abiertas.md` P250. Código: `comun/CLAUDE.md` («El carcaj incluido»).
+
+## 2026-11-20 · El recuadro del carcaj en dos partes (dueño; hecho)
+
+El incluido se llama **«Carcaj básico»** («es el carcaj básico»). El recuadro «🏹 Carcaj» muestra arriba qué carcaj tenés (el básico o el equipado,
+con su descripción, sus lugares y cuántos ocupados) y abajo «✨ Proyectiles especiales» (flechas y virotes): lo de adentro y, aparte, lo de la
+mochila para cargar. Código: `comun/CLAUDE.md` («El recuadro en dos partes»).
+
+## 2026-12-08 · Relevamiento para los arcos Buenos (el mismo proceso que las ballestas)
+
+**Lo que hay:** 25 Comunes y 13 Buenos activos (8 de los Buenos son de antes del rework: de cuerno, largo de tejo, de emboscada, de puntería, de
+tirador fino, de la ciénaga, de flechas con estopa, de vigía; los otros 5 son del 2026-10-11). Meta: ~19 Buenos.
+
+**La casa del arco** (lo que le da identidad): suma la mitad de la Fuerza · Tipo 4 (juega al crítico: la Maestría de arcos da +1 PdG y Crítico
+potente +2) · tiro alto · un casillero libre de mínima · distancia ideal · carcaj y flechas especiales · Tensar · Emboscada · Perfora 1 desde Común,
+2 desde Rara · Rompe armadura y Recarga son de las ballestas.
+
+**Uso en los Comunes:** Emboscada 7 · Veneno 5 (+1 con crítico) · distancia ideal 5 · Crítico potente / frecuente 5 · Perfora 4 · Tensar +1 3 ·
+sin tiro alto 3 · Lisiado 2 · Sangrado 2 · y uno solo de cada uno: Flecha en la cuerda, Encadenar, Racha, Lectura del viento, Respiración contenida,
+Abanico, Blanco en movimiento, Tiro alto sin castigo, Largo alcance, Espalda a distancia, Matabestias, Contra humanos, Contra lo sobrenatural,
+Afinidad especial, Flecha de más, Arco duro, Mínima más larga.
+
+**Existentes que ningún arco usa (o solo uno Bueno):** Contra el Marcado (uno Bueno) · Dado cargado · Ignora resistencia a crítico · Apuntada firme ·
+Tirador de apoyo · Remate · Leña al caído · Primer disparo (+1 dado) · Punta de diamante · Remachadora · Alcance con caída · Cargador (para flechas) ·
+Carcaj integrado · Iniciativa +N.
+
+**Elegidos antes y sin programar:** Contra lo que vuela (esperaba el vuelo, que ya existe) · Línea limpia (desde Buena) · Emboscada «−1 No2 al primer
+disparo». **Para Rara** (dueño, 2026-10-11): Tiro rápido, Arco rúnico, Que se calienta, Compuesto.
+
+### 2026-12-08 · Los 20 arcos Buenos (cargados)
+Dueño: «no le pondría rango más X a todos los arcos… con que 1/3 de los arcos de buena calidad tengan algo más de rango está bien»; Remate y Primer
+disparo afuera; Punta de diamante sí, contra Defensa 10 (era 12). Todo arco suma **Rango +3** de base (sin bono). Cargados con la calculadora
+(`$S/arcos_buenos.py` en la sesión): tejo, vigía, cuerno y largo de cazador con Rango +5; halconero, rastreador de bestias y pampero con +4; el resto
++3. Nuevos: carroñero, escolta, porfiado, punta de acero, mira certera (Crítico frecuente +1: «Ignora» se retiró el 2026-11-04), halconero, pampero,
+montonera. Archivado: el de flechas con estopa (Prende fuego). Acumulables con tope: Lectura del viento (+1 por golpe seguido, hasta +2 en Buena) y
+Remachadora (Perfora +1 por golpe seguido, hasta +3); Racha y Encadenar no se acumulan (siempre +1 / −1).

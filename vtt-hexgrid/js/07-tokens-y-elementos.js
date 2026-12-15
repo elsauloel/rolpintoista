@@ -86,7 +86,7 @@ function tableroCardHtml(nombre, imagen, nivel, r, tipo, id){
     </div>
     <div class="tablero-hp-fila">
       <div class="tablero-hp-barra"><div class="tablero-hp-fill" style="width:${pct}%"></div></div>
-      ${conNumeros ? `<span class="tablero-hp-txt">${fmt(Math.max(0, hp))}${hpMax ? `/${fmt(hpMax)}` : ''}</span>` : ''}
+      ${conNumeros ? `<span class="tablero-hp-txt" title="${Combatiente.vidaExtraDe(r.estados) > 0 ? `Vida ${fmt(Math.max(0, hp))} + Vida extra ${fmt(Combatiente.vidaExtraDe(r.estados))}` : ''}">${fmt(Math.max(0, hp) + Combatiente.vidaExtraDe(r.estados))}${hpMax ? `/${fmt(hpMax)}` : ''}</span>` : ''}
     </div>
     ${tipo === 'pj' && spMax > 0 ? `<div class="tablero-hp-fila">
       <div class="tablero-hp-barra"><div class="tablero-hp-fill sp" style="width:${spPct}%"></div></div>
@@ -95,7 +95,7 @@ function tableroCardHtml(nombre, imagen, nivel, r, tipo, id){
     ${caido ? `<div class="tablero-caido">${tipo === 'pj' ? 'Caído' : 'Derrotado'}</div>` : ''}
     ${estados.length ? `<div class="tablero-estados">${estados.map(e => {
       const det = String(e.detalle || '').trim();
-      return `<span class="tablero-estado${det ? ' con-tip' : ''}"><b>${esc(e.nombre)}</b>${e.permanente ? '' : (num(e.turnos) ? ` ${fmt(num(e.turnos))}t` : '')}${det ? `<span class="tablero-estado-tip">${esc(det)}</span>` : ''}</span>`;
+      return `<span class="tablero-estado${det ? ' con-tip' : ''}"><b>${esc(e.nombre)}</b>${Combatiente.hastaTxt(e) ? ` ${esc(Combatiente.hastaTxt(e))}` : e.permanente ? '' : (num(e.turnos) ? ` ${fmt(num(e.turnos))}t` : '')}${det ? `<span class="tablero-estado-tip">${esc(det)}</span>` : ''}</span>`;
     }).join('')}</div>` : ''}
   </div>`;
 }
@@ -218,6 +218,12 @@ function descubrirTrampa(id){
   try{ localStorage.setItem('trampas-vistas-' + FB_CAMPANA, JSON.stringify([...trampasVistas].slice(-300))); }catch(e){}
   pedirDibujo();
 }
+// 🙈 El GM la volvió a ocultar (o resolvió a mano que no la detectaron, js/122): este navegador deja de recordarla como vista.
+function trampaOlvidar(id){
+  if(!id || !trampasVistas.delete(id)) return;
+  try{ localStorage.setItem('trampas-vistas-' + FB_CAMPANA, JSON.stringify([...trampasVistas].slice(-300))); }catch(e){}
+  pedirDibujo();
+}
 // ¿La trampa es de mi bando? (2026-09-30, regla del dueño: el GM se entera de que un jugador colocó una trampa —por el anuncio
 // en la Mesa— pero NO de dónde.) Las del GM son del bando de los creeps; las de cualquier jugador, del bando de los jugadores.
 // ¿La trampa es del GM (la pisan los personajes) o de los jugadores (la pisan los creeps)? Manda quién la puso (`de` en su trampaEstado,
@@ -235,7 +241,9 @@ function trampaDeMiBando(el){
 function puedeVerElemento(el){
   // Una trampa sin disparar solo la ve su bando (los jugadores las de los jugadores; el GM las suyas) y quien la descubrió;
   // disparada, todos. El GM no ve dónde están las de los jugadores (antes sí).
-  if(el.trampa && !el.disparada && !el.descubierta && !trampaDeMiBando(el) && !(el.id && trampasVistas.has(el.id)) && !iluminadaPorLuz(el)) return false;   // una luz (js/03) la deja ver mientras dura   // descubierta (P145): la ve todo el equipo
+  // 👁 Con «Revelar lo oculto» del menú del ojo prendido, el GM ve también las de los jugadores (2026-11-20, dueño: «Revelar lo oculto, sin embargo, sí
+  // debe mostrarlas»): es solo su visión mientras está prendido; no las marca `descubierta` ni las recuerda.
+  if(el.trampa && !el.disparada && !el.descubierta && !trampaDeMiBando(el) && !(el.id && trampasVistas.has(el.id)) && !iluminadaPorLuz(el) && !(soyGM && ojoRevelando)) return false;   // una luz (js/03) la deja ver mientras dura   // descubierta (P145): la ve todo el equipo
   return !el.invisible || puedeManipularElemento(el);
 }
 // Las casillas que ocupa de verdad ahora mismo (origen + cada offset, ya
@@ -252,6 +260,7 @@ function elementoEn(col, fila){
   const lista = [...elementos.entries()].reverse();
   for(const [id, el] of lista){
     if(!puedeVerElemento(el)) continue;  // no se puede seleccionar lo que no se ve
+    if(el.armaItem && typeof teleObjDe === 'function' && teleObjDe(el)) continue;   // 🔮 el agarre de un objeto (js/147): no se elige
     if(celdasDeElemento(el).some(c => c.col === col && c.fila === fila)) return id;
   }
   return null;
@@ -274,6 +283,14 @@ function elementoPinMundo(el){
 }
 // Botón de editar (⚙️): a 90° de la manija de rotar, así con las tres
 // (rotar/pinear/editar) nunca se pisan entre sí sea cual sea la rotación.
+// 🔁 Botón de rearmar una trampa disparada (2026-12-02, dueño: «al seleccionarlo, desde ahí se despliegue ya un botón redondo para rearmarlo
+// directamente»): del lado opuesto al ⚙ (a 270°). Solo con trampaRearmable (el GM o su dueño).
+function elementoRearmarMundo(el){
+  const c = hexCentro(el.origen.col, el.origen.fila);
+  const rad = (el.rotacion + 270) * Math.PI / 180;
+  const r = HEX * 1.6;
+  return {x: c.x - r * Math.sin(rad), y: c.y + r * Math.cos(rad)};
+}
 function elementoGearMundo(el){
   const c = hexCentro(el.origen.col, el.origen.fila);
   const rad = (el.rotacion + 90) * Math.PI / 180;
@@ -298,6 +315,7 @@ function escucharElementos(){
     snap.docChanges().forEach(ch => {
       if(ch.type === 'removed'){
         if(typeof nubeSeFue === 'function') try{ nubeSeFue(elementos.get(ch.doc.id), null); }catch(err){}   // ☁ la nube se disipa en vez de apagarse (js/91)
+        if(typeof zonaSeFue === 'function') try{ zonaSeFue(elementos.get(ch.doc.id), null); }catch(err){}   // 💨 las demás zonas se van con su animación (js/149)
         elementos.delete(ch.doc.id);
         if(elementoSeleccionado === ch.doc.id) elementoSeleccionado = null;
         if(editandoElemento && editandoElemento.id === ch.doc.id) cerrarEditorElemento(false);
@@ -308,6 +326,7 @@ function escucharElementos(){
       const celdas = [];
       for(let i = 0; i + 1 < crudo.length; i += 2) celdas.push({dq: num(crudo[i]), dr: num(crudo[i + 1])});
       const previoElem = elementos.get(ch.doc.id);
+      if(previoElem && previoElem.descubierta && d.descubierta !== true) trampaOlvidar(ch.doc.id);   // 🙈 el GM la volvió a ocultar (js/122)
       elementos.set(ch.doc.id, {
         id: ch.doc.id,
         tipo: d.tipo === 'linea' || d.tipo === 'libre' ? d.tipo : 'flor',
@@ -342,14 +361,21 @@ function escucharElementos(){
         armaNombre: typeof d.armaNombre === 'string' ? d.armaNombre : '',
         armaDe: typeof d.armaDe === 'string' ? d.armaDe : '',
         armaItem: typeof d.armaItem === 'string' ? d.armaItem : '',
+        ...((d.arma === true || d.zona === true) && d.creado && d.creado.toMillis ? {creado: d.creado} : {}),   // 🔮 cuándo cayó (la animación del arrebato, js/147); 🔥 una zona: cuándo se creó (el aceite que se prende, js/50)
         portal: d.portal === true,   // Invocar portal (Mago)
         portalDestino: typeof d.portalDestino === 'string' ? d.portalDestino : '',
-        usoEn: Number.isFinite(d.usoEn) ? d.usoEn : 0,   // último uso de un portal (hora local de quien lo usó): dispara los pulsos en todas las pantallas
+        usoEn: Number.isFinite(d.usoEn) ? d.usoEn : 0,   // último uso de un portal (hora local de quien lo usó): (desde el 2026-11-30 los pulsos van con la tele: P323; queda para las pantallas viejas)
         fuego: d.fuego === true,   // terreno incendiado
         fuegoDano: Math.max(1, Math.min(999, Math.round(num(d.fuegoDano)) || 5)),
         turnos: Math.round(num(d.turnos)) || 0,
         venceMant: Number.isFinite(d.venceMant) ? Math.round(d.venceMant) : null,
+        // ⏳ Cómo cuenta el relojito (P385): faltaba copiarlos acá (2026-12-02, al probarlo con clics): sin ellos, lo que ponía un jugador contaba por ronda.
+        ...(d.relojModo === 'ronda' || d.relojModo === 'turno' ? {relojModo: d.relojModo} : {}),
+        ...(typeof d.relojDe === 'string' && d.relojDe ? {relojDe: d.relojDe.slice(0, 100)} : {}),
         // Zona con efecto persistente (2026-09-28): generaliza fuego (daño y/o estado, con o sin resistencia; ver comun/CLAUDE.md).
+        // 🏷 Nombre y descripción de una forma (2026-12-04, dueño): los pone su dueño o el GM en el ⚙; se ven al pasar el mouse y en «Ver detalle».
+        formaNombre: typeof d.formaNombre === 'string' ? d.formaNombre.slice(0, 40) : '',
+        formaDetalle: typeof d.formaDetalle === 'string' ? d.formaDetalle.slice(0, 600) : '',
         zona: d.zona === true,
         zonaNombre: typeof d.zonaNombre === 'string' ? d.zonaNombre : '',
         zonaDano: typeof d.zonaDano === 'string' ? d.zonaDano : '',
@@ -381,12 +407,13 @@ function escucharElementos(){
         trampaItem: typeof d.trampaItem === 'string' ? d.trampaItem : '',   // el consumible que la colocó (js/28: desarmarla la devuelve tal cual; 2026-10-24, no se copiaba)
         zonaTurnos: Math.max(1, Math.round(num(d.zonaTurnos)) || 3),
       });
+      // 🔥 El terreno incendiado va por el motor de las zonas (P295, 2026-11-25; js/08): se le suman, solo en esta pantalla, los campos de una zona.
+      if(d.fuego === true && d.zona !== true && d.trampa !== true && typeof fuegoComoZona === 'function') fuegoComoZona(elementos.get(ch.doc.id));
       // ☁ Una nube a la que el viento le sacó casillas: las que se fueron se disipan (js/91, 2026-11-03).
       if(ch.type === 'modified' && previoElem && typeof nubeSeFue === 'function') try{ nubeSeFue(previoElem, elementos.get(ch.doc.id)); }catch(err){}
-      // Trampa de teleport que se acaba de disparar: pulsos de luz violeta en el punto donde saltó y azul en el destino (2026-09-25).
-      if(ch.type === 'modified' && previoElem && !previoElem.disparada && d.disparada === true && typeof d.trampaDestino === 'string' && destinoParsear(d.trampaDestino)){
-        teleportEfecto(elementos.get(ch.doc.id));
-      }
+      if(ch.type === 'modified' && previoElem && typeof zonaSeFue === 'function') try{ zonaSeFue(previoElem, elementos.get(ch.doc.id)); }catch(err){}   // 💨 (js/149)
+      // 🌀 (2026-11-30, P323 ✅) Los pulsos de la trampa de teleport, los portales y el Town portal ya no salen del cambio del elemento (no dice quién
+      // pasó: le aparecían a quien no veía al token): van con la tele de ese token (`datos.pulsos` del momento «blink-tv», js/111 teleportPulsosTele).
       // Una zona que «aparece bajo los pies» (2026-10-08): recién puesta, afecta enseguida a los que ya están adentro (js/08). Recién puesta = la
       // escritura propia que todavía no llegó al servidor, o creada hace menos de un minuto (no al cargar el mapa).
       if(d.zona === true && d.zonaInmediata === true && !zonasInmediatasVistas.has(ch.doc.id)){
@@ -394,14 +421,7 @@ function escucharElementos(){
         if(ms === null ? ch.doc.metadata.hasPendingWrites : Date.now() - ms < 60000){ zonasInmediatasVistas.add(ch.doc.id); setTimeout(() => zonaInmediataRevisar(ch.doc.id), 400); }
         else if(ms !== null) zonasInmediatasVistas.add(ch.doc.id);
       }
-      // Portal usado por un aliado: los mismos pulsos (violeta donde entró, azul donde salió) en todas las pantallas.
-      if(ch.type === 'modified' && previoElem && d.portal === true && Number.isFinite(d.usoEn) && d.usoEn !== previoElem.usoEn && destinoParsear(d.portalDestino)){
-        teleportEfecto(elementos.get(ch.doc.id), d.portalDestino);
-      }
-      // 🌀 Alguien entró al Town portal (js/84): los pulsos, en el portal.
-      if(ch.type === 'modified' && previoElem && d.townPortal === true && Number.isFinite(d.usoEn) && d.usoEn !== previoElem.usoEn && d.origen){
-        teleportEfecto(elementos.get(ch.doc.id), `${d.origen.col},${d.origen.fila}`);
-      }
+      if((d.zona === true || d.niebla === true) && typeof zonaDueloVista === 'function') zonaDueloVista(ch.doc.id, d, ch.doc.metadata.hasPendingWrites);   // 💨☁ toda nube recién puesta se expande desde el centro (js/112)
     });
     pedirDibujo();
     elementosVencidosBarrer();
@@ -431,55 +451,92 @@ function trampasDisparadasBarrer(){
    borra; como mucho espera ZONA_FIN_MS, por si alguien no está conectado. */
 const ZONA_FIN_MS = 120000, zonasFinDesde = new Map();
 function zonaEsperaSuFin(el, id){
-  if(!el.zona || el.zonaEnMantenimiento === false || mantenimientoNumero !== el.venceMant) return false;
+  if(!el.zona || el.terrenoFuego || el.zonaEnMantenimiento === false || mantenimientoNumero !== el.venceMant) return false;   // (🔥 el terreno incendiado que se apaga no pega: como siempre)
   if(!zonasFinDesde.has(id)){ zonasFinDesde.set(id, Date.now()); setTimeout(elementosVencidosBarrer, ZONA_FIN_MS + 500); }
   if(Date.now() - zonasFinDesde.get(id) > ZONA_FIN_MS) return false;
   const celdas = celdasDeElemento(el);
+  // (2026-11-28) Una de «al empezar su turno» (el Muro de fuego) no le pega en el Mantenimiento a quien está en el orden de turnos: no se lo espera
+  // (antes quedaba hasta 2 minutos y le pegaba de más al primero de la ronda).
+  const alEmpezar = typeof zonaAlEmpezar === 'function' && zonaAlEmpezar(el);
   return [...tokens.entries()].some(([tid, t]) => celdas.some(c => c.col === t.col && c.fila === t.fila) && zonaAplicaA(el, t) && zonaLeFalta(el, t)
+    && !(alEmpezar && typeof zonaLatePorTurno === 'function' && zonaLatePorTurno(el))   // (P432: esa late en el turno de quien la puso)
     && !(el.zonaResueltos || []).includes(tid + '@fin'));
 }
 /* P172 (dueño, 2026-10-07): una zona que tiró alguien dura los turnos DE ÉL, no la ronda. Al empezar el turno de un token (▶ Siguiente, js/04), a
    sus zonas les queda un turno menos; con 0, se van (el fuego de 1 turno de la Bola de fuego quema a todos los que juegan antes de que el mago
-   vuelva a jugar). Sin orden de turnos siguen venciendo por Mantenimiento, como siempre. Lo hace el GM. → líneas para la Crónica. */
+   vuelva a jugar). Sin orden de turnos siguen venciendo por Mantenimiento, como siempre. Lo hace el GM. → líneas para la Crónica.
+   ⏳ Desde el 2026-11-28 (dueño: «que el timer cuente el inicio del turno de quien lo coloca al área como el momento de ir de un número para abajo, y
+   que no haya cero… si le pongo que dura un turno, va a durar una ronda completa»): vale para todo lo que tiene turnos (también las formas puestas a
+   mano), cuenta quien diga el reloj (relojQuienDe: el GM puede elegir «por ronda» o «por el turno de» alguien; un jugador, sus turnos) y, con quien
+   cuenta en el orden, solo sus turnos (ya no se va antes por la ronda). */
 // Quién la puso, para contar sus turnos: la zona de una habilidad (zonaCasteadorRef) o una trampa que colocó alguien, y la zona que deja al
 // dispararse (`de` adentro de su trampaEstado, comun/tokens-auto.js; 2026-10-07, dueño: «siempre los turnos contando al caster»).
 function colocadorDe(el){
-  if((el.zona || el.portal) && el.zonaCasteadorRef) return {ref: el.zonaCasteadorRef, tipo: el.zonaCasteadorTipo === 'creep' ? 'creep' : 'pj'};   // (los portales, 2026-10-07)
+  if((el.zona || el.portal || el.acelerador) && el.zonaCasteadorRef) return {ref: el.zonaCasteadorRef, tipo: el.zonaCasteadorTipo === 'creep' ? 'creep' : 'pj'};   // (los portales, 2026-10-07)
   try{
     const de = (JSON.parse(el.trampaEstado || '{}') || {}).de;
     if(typeof de === 'string' && de.includes('|')){ const [ref, tipo] = de.split('|'); return {ref, tipo: tipo === 'creep' ? 'creep' : 'pj'}; }
   }catch(err){}
   return null;
 }
-// ¿Quien la puso está en el orden de turnos? Entonces su duración la cuentan sus turnos, no los Mantenimientos.
+// ⏳ Quién cuenta el reloj (2026-11-28): `relojModo: 'ronda'` → nadie; `relojDe` → ese token; si no, quien la puso (colocadorDe).
+// ☁ Una nube que tapa (P408, dueño, 2026-11-29: «sí, vamos con tu sugerencia»): también cuenta los turnos de quien la puso (ZonaDetalle.nubeColocador).
+// No va adentro de colocadorDe a propósito: esa la usan también la Anulación y el bando de las trampas, que no miran las nubes.
+function relojQuienDe(el){ return ZonaDetalle.relojQuien(el, colocadorDe(el) || ZonaDetalle.nubeColocador(el)); }
+// El token de quien cuenta (en este mapa), o null.
+function relojTokenDe(c){
+  if(!c) return null;
+  for(const [id, t] of tokens) if(t && String(t.fichaId) === String(c.ref) && (t.tipo === 'creep' ? 'creep' : 'pj') === c.tipo) return [id, t];
+  return null;
+}
+// ¿Quien la puso está en el orden de turnos (y sigue en juego)? Entonces su duración la cuentan sus turnos, no los Mantenimientos. Un caído (o un
+// creep derrotado) ya no juega: cuenta la ronda (2026-11-28; antes una trampa de alguien que cayó no se iba nunca).
 function colocadorEnOrden(c){
-  return !!(c && iniciativa.orden.some(o => { const t = tokens.get(o.id); return t && String(t.fichaId) === c.ref && (t.tipo === 'creep' ? 'creep' : 'pj') === c.tipo; }));
+  return !!(c && iniciativa.orden.some(o => { const t = tokens.get(o.id); return t && String(t.fichaId) === c.ref && (t.tipo === 'creep' ? 'creep' : 'pj') === c.tipo && !iniciativaFueraDeJuego(o.id); }));
+}
+// ⏳ ¿Este elemento cuenta los turnos de alguien que está en el orden?
+const relojPorTurnos = el => Math.round(num(el.turnos)) > 0 && colocadorEnOrden(relojQuienDe(el));
+// ⏳ Cuántos turnos le quedan a un elemento: {quedan, porTurnos} o null si no vence (2026-11-28). La cuenta pura es ZonaDetalle.turnosQuedan, la
+// misma que usa este archivo para borrarla (zonasDelQueLaTiro / elementosVencidosBarrer); la usan el relojito del lienzo (js/05), el cartel de la
+// casilla (js/104), el de arriba (js/10) y «Ver detalle» (js/127).
+function elementoTurnosQuedan(el){
+  if(!el || mantenimientoNumero === null || el.venceMant === null || el.venceMant === undefined) return null;
+  const enOrden = relojPorTurnos(el);
+  return ZonaDetalle.turnosQuedan(el, {mant: mantenimientoNumero, enOrden});
 }
 // `mantNuevo` (2026-10-22, la sesión del Pedo tóxico): si justo antes se pasó de ronda, la zona que se va todavía tiene que hacer efecto en esa
 // ronda a los que siguen adentro: en vez de borrarla, vence en ese Mantenimiento y la borra elementosVencidosBarrer cuando la resolvieron
-// (zonaEsperaSuFin). Antes, con quien la tiró primero en la ronda, la zona se iba antes de su segundo efecto.
+// (zonaEsperaSuFin). Antes, con quien la tiró primero en la ronda, la zona se iba antes de su segundo efecto. (Una de «al empezar su turno», en
+// combate, no pega en el Mantenimiento: se va en el acto.)
 async function zonasDelQueLaTiro(tokenId, mantNuevo){
   const t = tokens.get(tokenId);
   if(!soyGM || !t || !t.fichaId) return [];
   const tipo = t.tipo === 'creep' ? 'creep' : 'pj', lineas = [];
-  for(const [id, el] of elementos){
-    const c = (el.zona || el.trampa || el.portal || el.acelerador) && Math.round(num(el.turnos)) > 0 ? colocadorDe(el) : null;
+  const mant = Number.isFinite(mantNuevo) ? mantNuevo : Math.round(num(mantenimientoNumero));
+  // (Sobre una copia, 2026-12-02: cada escritura de abajo vuelve a tocar `elementos` desde el listener y, recorriéndolo en vivo, se salteaba alguno:
+  // con dos portales y un Acelerador, el Acelerador bajaba un turno tarde.)
+  for(const [id, el] of [...elementos]){
+    const c = Math.round(num(el.turnos)) > 0 && !el.colision && !el.arma ? relojQuienDe(el) : null;
     if(!c || c.ref !== String(t.fichaId) || c.tipo !== tipo || elementosVencidosBorrando.has(id)) continue;
-    const quedan = Math.round(num(el.turnos)) - 1;
+    const alEmpezar = typeof zonaAlEmpezar === 'function' && zonaAlEmpezar(el) && typeof modoMapa !== 'undefined' && modoMapa === 'combate';
+    const paso = ZonaDetalle.turnoBaja(el, {mant, esperaEfecto: !!el.zona && !el.portal && el.zonaEnMantenimiento !== false && Number.isFinite(mantNuevo) && !alEmpezar});
     try{
-      if(quedan <= 0 && el.zona && !el.portal && el.zonaEnMantenimiento !== false && Number.isFinite(mantNuevo)){
+      if(paso.accion === 'esperar'){
         // (Sin `turnos`: las reglas no aceptan 0 —de 1 a 99— y la escritura fallaba callada; la zona se quedaba otra ronda. 2026-10-23.)
-        await coleccionElementos().doc(id).update({turnos: firebase.firestore.FieldValue.delete(), venceMant: mantNuevo});
+        await coleccionElementos().doc(id).update({turnos: firebase.firestore.FieldValue.delete(), venceMant: paso.cambios.venceMant});
         const txt = `Se va ${el.zonaNombre || 'la zona'} (terminaron sus turnos), después de su efecto de esta ronda.`;
         if(!lineas.includes(txt)) lineas.push(txt);
-      }else if(quedan <= 0){
+      }else if(paso.accion === 'borrar'){
         elementosVencidosBorrando.add(id);
         if(typeof superficieAlIrse === 'function') await superficieAlIrse(el);   // 🧊 → 💧 el hielo deja un charco (js/50)
         await borrarElemento(id);
         setTimeout(() => elementosVencidosBorrando.delete(id), 5000);
-        const txt = el.portal ? 'Se cerraron los portales (terminaron sus turnos).' : el.acelerador ? 'Se apagó el Acelerador (terminaron sus turnos).' : `Se fue ${el.zonaNombre || el.trampaNombre || 'la zona'} (terminaron sus turnos).`;
-        if(!lineas.includes(txt)) lineas.push(txt);   // (los dos portales, una sola línea)
-      }else await coleccionElementos().doc(id).update({turnos: quedan});
+        const nombre = el.zonaNombre || el.trampaNombre || '';
+        const txt = el.portal ? 'Se cerraron los portales (terminaron sus turnos).' : el.acelerador ? 'Se apagó el Acelerador (terminaron sus turnos).'
+          : el.zona || el.niebla || el.fuego ? `Se fue ${nombre || 'la zona'} (terminaron sus turnos).` : el.trampa ? `Se fue ${nombre || 'la trampa'} (terminaron sus turnos).`
+          : el.invisible ? '' : `Se fue ${nombre || 'una forma'} (terminaron sus turnos).`;
+        if(txt && !lineas.includes(txt)) lineas.push(txt);   // (los dos portales, una sola línea; una forma invisible no se cuenta)
+      }else await coleccionElementos().doc(id).update(paso.cambios);
     }catch(err){ console.error('No se pudo descontar el turno de la zona:', err); }
   }
   return lineas;
@@ -488,12 +545,43 @@ function elementosVencidosBarrer(){
   if(!soyGM || mantenimientoNumero === null) return;
   elementos.forEach((el, id) => {
     if(el.venceMant === null || el.venceMant === undefined || mantenimientoNumero < el.venceMant || elementosVencidosBorrando.has(id)) return;
+    if(relojPorTurnos(el)) return;   // ⏳ cuenta los turnos de alguien que está en el orden: se va al empezar su turno (zonasDelQueLaTiro), no por la ronda
     if(zonaEsperaSuFin(el, id)) return;   // su último Mantenimiento: primero hace efecto
-    if((el.trampa || (el.zona && !el.zonaCasteadorRef)) && colocadorEnOrden(colocadorDe(el))) return;   // una trampa (o la zona que dejó) cuenta los turnos de quien la puso
     elementosVencidosBorrando.add(id);
     if(typeof superficieAlIrse === 'function') superficieAlIrse(el);   // 🧊 → 💧 el hielo deja un charco (js/50)
     borrarElemento(id).finally(() => setTimeout(() => elementosVencidosBorrando.delete(id), 5000));
   });
+}
+// ⏳ Pasó de ronda (2026-11-28): lo que cuenta la ronda deja sus `turnos` al día (ZonaDetalle.rondaAlDia), así si después cuenta los turnos de alguien
+// (empieza el combate) arranca con lo que le quedaba. Lo hace el GM.
+function relojesAlDia(){
+  if(!soyGM || mantenimientoNumero === null) return;
+  elementos.forEach((el, id) => {
+    if(elementosVencidosBorrando.has(id) || relojPorTurnos(el)) return;
+    const c = ZonaDetalle.rondaAlDia(el, mantenimientoNumero);
+    if(c) coleccionElementos().doc(id).update(c).catch(err => console.error('No se pudo poner al día el reloj:', err));
+  });
+}
+/* ⏳ Cómo cuenta lo que pone esta pantalla (2026-11-28): un jugador, sus turnos (su personaje); el GM, lo que eligió (`elemRelojDe`: '' = por ronda,
+   o "fichaId|pj|creep"). Solo si tiene turnos. → los campos para guardar ({} si cuenta la ronda sin más). */
+function relojAlCrear(n, elegido){
+  if(!(Math.round(num(n)) > 0)) return {};
+  if(!soyGM){ const t = miTokenPrincipal(); return t ? {relojModo: 'turno', relojDe: ZonaDetalle.relojDeTxt({ref: t.fichaId, tipo: 'pj'})} : {}; }
+  const de = ZonaDetalle.relojDeParse(elegido === undefined ? elemRelojDe : elegido);
+  return de ? {relojModo: 'turno', relojDe: ZonaDetalle.relojDeTxt(de)} : {};
+}
+// Sin las reglas nuevas publicadas, `relojModo`/`relojDe` no se pueden guardar: se guarda igual sin ellos (cuenta la ronda) y se avisa.
+const RELOJ_SIN_REGLAS = 'Se guardó, pero el relojito va a contar por ronda hasta que se publiquen las reglas nuevas de Firestore';
+const sinReloj = d => { const {relojModo, relojDe, ...resto} = d; return resto; };
+const conReloj = d => 'relojModo' in d || 'relojDe' in d;
+// 🏷 (2026-12-04) Lo mismo con el nombre y la descripción de una forma: sin las reglas nuevas, se guarda lo demás y se avisa.
+const FORMA_NOMBRE_SIN_REGLAS = 'Se guardó, pero el nombre y la descripción de la forma necesitan las reglas nuevas de Firestore (pegarlas en la consola)';
+const sinFormaNombre = d => { const {formaNombre, formaDetalle, ...resto} = d; return resto; };
+const conFormaNombre = d => 'formaNombre' in d || 'formaDetalle' in d;
+/* 🏷 Las formas comunes (las del creador de Terreno y Formas) llevan nombre y descripción; las trampas, zonas, fuego, portales, armas, colisiones,
+   aceleradores y nieblas ya tienen su propio nombre. */
+function formaConNombre(el){
+  return !!el && !(el.trampa || el.zona || el.fuego || el.portal || el.arma || el.colision || el.acelerador || el.townPortal || el.niebla);
 }
 
 /* ---------- Colisión del mapa (2026-09-24, pedido del dueño) ----------
@@ -625,11 +713,19 @@ async function pegarElemento(){
       ...(c.trampaDejaZona ? {zonaTurnos: Math.max(1, Math.round(num(c.zonaTurnos)) || 3), zonaEnMantenimiento: c.zonaEnMantenimiento !== false, zonaCadaPaso: !!c.zonaCadaPaso,
         ...(c.zonaResistStat ? {zonaResistStat: String(c.zonaResistStat).slice(0, 12), zonaResistValor: Math.round(num(c.zonaResistValor)) || 1} : {})} : {})} : {}),
     ...(c.fuego ? {fuego: true, fuegoDano: c.fuegoDano || 5} : {}),
-    ...(c.turnos > 0 ? {turnos: c.turnos, venceMant: Math.round(num(mantenimientoNumero)) + c.turnos} : {}),
+    ...(c.turnos > 0 ? {turnos: c.turnos, venceMant: Math.round(num(mantenimientoNumero)) + c.turnos, ...relojAlCrear(c.turnos, c.relojModo === 'turno' ? c.relojDe || '' : '')} : {}),
+    ...(formaConNombre(c) && c.formaNombre ? {formaNombre: String(c.formaNombre).slice(0, 40)} : {}),
+    ...(formaConNombre(c) && c.formaDetalle ? {formaDetalle: String(c.formaDetalle).slice(0, 600)} : {}),
     duenoUid: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp(),
   };
   try{
-    const ref = await coleccionElementos().add(datos);
+    let ref;
+    try{ ref = await coleccionElementos().add(datos); }
+    catch(err){
+      if(!(err && err.code === 'permission-denied' && (conReloj(datos) || conFormaNombre(datos)))) throw err;
+      ref = await coleccionElementos().add(sinFormaNombre(sinReloj(datos)));
+      toast(conReloj(datos) ? RELOJ_SIN_REGLAS : FORMA_NOMBRE_SIN_REGLAS);
+    }
     elementoSeleccionar(ref.id);
     toast('Forma pegada');
   }catch(err){
@@ -644,12 +740,11 @@ async function guardarElemento(tipo, origen, celdasSet){
   celdasSet.forEach(({dq, dr}) => celdas.push(dq, dr));
   if(!celdas.length) return;
   const invisible = !!(soyGM && elemInvisible);
-  try{
-    await coleccionElementos().add({
+  const datos = {
       tipo, origen, celdas, rotacion: 0,
       color: elemColor, alfa: elemAlfa,
       solido: elemSolido, invisible, ...(elemSolido && elemVerEntero ? {verEntero: true} : {}), imagen: elemImagen || '', imgZoom: 1, imgDX: 0, imgDY: 0, fijado: false,
-      ...(elemTurnos > 0 ? {turnos: elemTurnos, venceMant: Math.round(num(mantenimientoNumero)) + elemTurnos} : {}),
+      ...(ZonaDetalle.turnosCambio(elemTurnos, mantenimientoNumero) || {}),   // ⏳ la misma cuenta que al cambiarla después (⚙)
       ...(elemTrampa ? {trampa: true, trampaNombre: elemTrampaNombre.trim().slice(0, 40), trampaDetalle: elemTrampaDetalle.trim().slice(0, 200), disparada: false, fuegoAmigo: elemTrampaAmiga, trampaDano: trampaDanoValido(elemTrampaDano) ? elemTrampaDano.trim().slice(0, 12) : '', ...(elemTrampaIgnoraDef ? {trampaIgnoraDef: true} : {}), ...(trampaEstadoSpec() ? {trampaEstado: trampaEstadoSpec()} : {}), trampaDetectar: Math.max(1, Math.round(num(elemTrampaDetectar)) || 6)} : {}),
       ...(elemTrampa && elemTrampaTeleport && destinoParsear(elemTrampaDestino) ? {trampaDestino: elemTrampaDestino} : {}),
       // Trampa persistente (2026-09-28): al dispararse se convierte en zona (ver trampaResolver) — acá solo se
@@ -657,8 +752,16 @@ async function guardarElemento(tipo, origen, celdasSet){
       ...(elemTrampa ? {trampaDejaZona: elemTrampaDejaZona} : {}),
       ...(elemTrampa && elemTrampaDejaZona ? {zonaTurnos: elemTrampaZonaTurnos, zonaEnMantenimiento: elemTrampaZonaEnMant, zonaCadaPaso: elemTrampaZonaCadaPaso,
         ...(elemTrampaZonaResistStat ? {zonaResistStat: elemTrampaZonaResistStat, zonaResistValor: elemTrampaZonaResistValor} : {})} : {}),
+      ...relojAlCrear(elemTurnos),   // ⏳ cómo cuenta (2026-11-28): un jugador, sus turnos; el GM, lo que eligió
       duenoUid: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp(),
-    });
+  };
+  try{
+    try{ await coleccionElementos().add(datos); }
+    catch(err){
+      if(!(err && err.code === 'permission-denied' && conReloj(datos))) throw err;
+      await coleccionElementos().add(sinReloj(datos));   // (sin las reglas nuevas: cuenta la ronda)
+      toast(RELOJ_SIN_REGLAS);
+    }
   }catch(err){
     console.error('No se pudo crear el elemento:', err);
     toast(err.code === 'permission-denied' ? 'No se pudo: faltan publicar las reglas nuevas de Firestore' : 'No se pudo crear');
@@ -676,6 +779,16 @@ function elementoSolidoEn(col, fila){
 async function moverElemento(id, cambios){
   try{ await coleccionElementos().doc(id).update(cambios); }
   catch(err){ console.error('No se pudo mover el elemento:', err); toast(err.code === 'permission-denied' ? 'No se pudo: faltan publicar las reglas nuevas de Firestore' : 'No se pudo mover'); }
+}
+// ⏳ Guardar con cómo cuenta el reloj (2026-11-28): sin las reglas nuevas publicadas, se guarda lo demás y se avisa.
+async function elementoGuardarConReloj(id, cambios, reloj, extra){
+  const conR = reloj && Object.keys(reloj).length, conE = extra && Object.keys(extra).length;   // ⏳ cómo cuenta · 🏷 nombre y descripción (reglas nuevas)
+  if(!conR && !conE) return moverElemento(id, cambios);
+  try{ await coleccionElementos().doc(id).update({...cambios, ...(conR ? reloj : {}), ...(conE ? extra : {})}); }
+  catch(err){
+    if(err && err.code === 'permission-denied'){ try{ await coleccionElementos().doc(id).update(cambios); toast(conR ? RELOJ_SIN_REGLAS : FORMA_NOMBRE_SIN_REGLAS); return; }catch(e2){ err = e2; } }
+    console.error('No se pudo guardar el elemento:', err); toast(err.code === 'permission-denied' ? 'No se pudo: faltan publicar las reglas nuevas de Firestore' : 'No se pudo guardar');
+  }
 }
 async function borrarElemento(id){
   try{ await coleccionElementos().doc(id).delete(); }
@@ -702,16 +815,91 @@ function cerrarEditorElemento(cancelar){
   pedirDibujo();
 }
 
+/* 🔁 Rearmar una trampa disparada (dueño, 2026-11-27: «el engranaje no hace nada. Me gustaría poder rearmar una trampa. Al rearmarla se vuelve a ocultar.
+   Lo puede hacer el GM o el jugador propietario de la trampa»): en el ⚙ de una trampa ya disparada (no la que se volvió zona), «🔁 Rearmar la trampa»:
+   vuelve a `disparada: false` (armada y oculta otra vez, como al colocarla). Si alguien la había descubierto, solo el GM la vuelve a ocultar del todo
+   (`descubierta: false`: las reglas de Firestore se lo dejan solo a él); si la rearma su dueño, avisa que sigue a la vista de quien la descubrió. */
+function trampaRearmable(el){
+  return !!(el && el.trampa && el.disparada && !el.zona && (soyGM || el.duenoUid === (fbUsuario && fbUsuario.uid)));
+}
+async function trampaRearmar(id){
+  const el = elementos.get(id);
+  if(!trampaRearmable(el)) return;
+  try{
+    await coleccionElementos().doc(id).update({disparada: false});
+    if(el.descubierta && soyGM) await coleccionElementos().doc(id).update({descubierta: false});
+  }catch(err){ console.error('No se pudo rearmar la trampa', err); toast('No se pudo rearmar la trampa'); return; }
+  const nom = el.trampaNombre || 'La trampa';
+  toast(el.descubierta && !soyGM ? `🔁 ${nom} quedó armada otra vez (quien la había descubierto la sigue viendo: ocultarla del todo es del GM)` : `🔁 ${nom} quedó armada y oculta otra vez`);
+  try{ mesaLinea(`🔁 ${nom}: rearmada`, 'recordatorio'); }catch(e){}
+}
 function abrirEditorElemento(id){
   const el = elementos.get(id);
   if(!el || !puedeManipularElemento(el)) return;
   if(editandoElemento) cerrarEditorElemento(true);
   editandoElemento = {
     id,
-    original: {turnos: el.turnos, venceMant: el.venceMant, color: el.color, alfa: el.alfa, invisible: el.invisible, verEntero: el.verEntero, imagen: el.imagen, imgZoom: el.imgZoom, imgDX: el.imgDX, imgDY: el.imgDY, trampa: el.trampa, trampaNombre: el.trampaNombre, trampaDetalle: el.trampaDetalle, disparada: el.disparada, fuegoAmigo: el.fuegoAmigo, fuegoDano: el.fuegoDano, trampaDano: el.trampaDano, trampaDestino: el.trampaDestino, trampaIgnoraDef: el.trampaIgnoraDef, trampaEstado: el.trampaEstado, tipo: el.tipo},
+    original: {turnos: el.turnos, venceMant: el.venceMant, relojModo: el.relojModo, relojDe: el.relojDe, color: el.color, alfa: el.alfa, invisible: el.invisible, verEntero: el.verEntero, imagen: el.imagen, imgZoom: el.imgZoom, imgDX: el.imgDX, imgDY: el.imgDY, trampa: el.trampa, trampaNombre: el.trampaNombre, trampaDetalle: el.trampaDetalle, disparada: el.disparada, fuegoAmigo: el.fuegoAmigo, fuegoDano: el.fuegoDano, trampaDano: el.trampaDano, trampaDestino: el.trampaDestino, trampaIgnoraDef: el.trampaIgnoraDef, trampaEstado: el.trampaEstado, formaNombre: el.formaNombre, formaDetalle: el.formaDetalle, tipo: el.tipo},
   };
   renderEditorElemento();
 }
+
+/* ⏳ La duración de un elemento ya puesto (2026-11-28, dueño: «poder programarle contador a las formas colocadas manualmente»): en el ⚙ (y el
+   «⏳ Duración» del cartel de arriba lo abre con el campo listo). Lo puede cambiar quien puede editarlo (su dueño o el GM: puedeManipularElemento). El
+   número que arranca es el del ⏳ (elementoTurnosQuedan); vacío = sin límite. */
+function elementoDuracionHtml(el){
+  const q = elementoTurnosQuedan(el);
+  return `<label class="etiqueta" for="elem-edit-turnos">⏳ Cuántos turnos dura (desde ahora)</label>
+    <div class="fila" style="margin-top:0;gap:6px;align-items:center">
+      <input type="number" id="elem-edit-turnos" min="0" max="99" step="1" value="${q && q.quedan > 0 ? q.quedan : ''}" placeholder="sin límite" style="width:90px">
+      <span class="hint">turnos</span>
+      <button type="button" class="btn" id="elem-edit-sin-limite" title="Que quede hasta que alguien lo borre">Sin límite</button>
+    </div>
+    ${soyGM ? `<label class="etiqueta" for="elem-edit-reloj-de">Cuándo baja el número</label>${relojDeSelectHtml('elem-edit-reloj-de', relojDeValor(el))}` : ''}
+    <div class="tk-lapiz-ayuda" id="elem-edit-turnos-ayuda" style="margin-top:4px">${esc(elementoDuracionAyuda(el))}</div>`;
+}
+/* ⏳ (2026-11-28) El GM elige cómo cuenta: «al empezar cada ronda» o «al empezar el turno de» un token del mapa (personaje o creep; el suyo si maneja
+   uno). El valor: 'ronda' o "fichaId|pj|creep". */
+function relojDeValor(el){ const c = relojQuienDe(el); return c ? ZonaDetalle.relojDeTxt(c) : 'ronda'; }
+function relojDeOpciones(actual){
+  const ops = [], vistos = new Set();
+  tokens.forEach(t => {
+    if(!t || !t.fichaId || (t.tipo !== 'pj' && t.tipo !== 'creep')) return;
+    const v = ZonaDetalle.relojDeTxt({ref: t.fichaId, tipo: t.tipo});
+    if(vistos.has(v)) return;
+    vistos.add(v); ops.push({v, n: nombreDe(t) || (t.tipo === 'creep' ? 'un creep' : 'un personaje'), creep: t.tipo === 'creep'});
+  });
+  ops.sort((a, b) => (a.creep - b.creep) || a.n.localeCompare(b.n, 'es'));
+  if(actual && actual !== 'ronda' && !vistos.has(actual)) ops.unshift({v: actual, n: 'quien la puso (no está en este mapa)'});
+  return ops;
+}
+function relojDeSelectHtml(id, actual){
+  return `<select id="${id}" style="width:100%"><option value="ronda"${actual === 'ronda' ? ' selected' : ''}>al empezar cada ronda</option>${relojDeOpciones(actual).map(o =>
+    `<option value="${esc(o.v)}"${o.v === actual ? ' selected' : ''}>al empezar el turno de ${esc(o.n)}</option>`).join('')}</select>`;
+}
+// Los campos para guardar lo elegido en el selector: 'ronda' → por ronda; un token → su turno.
+const relojDeCampos = v => v === 'ronda' ? {relojModo: 'ronda', relojDe: ''} : {relojModo: 'turno', relojDe: String(v).slice(0, 100)};
+function elementoDuracionAyuda(el){
+  const q = elementoTurnosQuedan(el);
+  if(!q) return 'Sin límite: queda hasta que alguien lo borre.';
+  const n = q.quedan, t = n === 1 ? '1 turno' : `${n} turnos`;
+  const c = relojQuienDe(el), tk = relojTokenDe(c), mio = !!(tk && !soyGM && tk[1].duenoUid === fbUsuario.uid);
+  const como = ZonaDetalle.relojComoTxt(el, {quien: c ? (tk ? nombreDe(tk[1]) : 'quien la puso') : '', tuyo: mio});
+  const fuera = c && !q.porTurnos ? ` (mientras ${mio ? 'no estés' : 'no esté'} en el orden de turnos, baja al empezar cada ronda)` : '';
+  return `Le quedan ${t}: ${como}${fuera}. Cuando le tocaría llegar a 0, se va.`;
+}
+// El «⏳ Duración» del cartel de arriba (js/10): abre el ⚙ con el campo de los turnos listo para escribir.
+function elementoDuracionAbrir(id){
+  if(!editandoElemento || editandoElemento.id !== id) abrirEditorElemento(id);
+  const inp = $('#elem-edit-turnos');
+  if(inp){ inp.focus(); inp.select(); }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-elem-duracion]');
+  if(!b || !elementoSeleccionado) return;
+  e.preventDefault(); e.stopPropagation();
+  elementoDuracionAbrir(elementoSeleccionado);
+});
 
 function elegirImagenParaElemento(vivo){
   const entrada = $('#elemento-imagen-archivo');
@@ -758,21 +946,26 @@ function renderEditorElemento(){
 
   caja.innerHTML = `
     <div id="elem-edit-cab"><span>⚙️ Editar elemento</span><button type="button" id="elem-edit-x" title="Cerrar sin guardar">✕</button></div>
-    <label class="etiqueta" style="margin-top:0">Color</label>
+    ${trampaRearmable(el) ? `<div style="margin:0 0 10px"><button type="button" class="btn primary" id="elem-edit-rearmar" style="width:100%">🔁 Rearmar la trampa</button>
+      <div class="tk-lapiz-ayuda" style="margin-top:4px">Vuelve a quedar armada y oculta, como al colocarla (se guarda en el momento).</div></div>` : ''}
+    ${formaConNombre(el) ? `<label class="etiqueta" for="elem-edit-nombre" style="margin-top:0">🏷 Nombre</label>
+    <input type="text" id="elem-edit-nombre" maxlength="40" value="${esc(el.formaNombre || '')}" placeholder="(sin nombre: «Una roca», «El carruaje»…)" style="width:100%">
+    <label class="etiqueta" for="elem-edit-detalle">Descripción</label>
+    <textarea id="elem-edit-detalle" maxlength="600" rows="3" placeholder="Lo que ven los que pasan el mouse por encima" style="width:100%;resize:vertical">${esc(el.formaDetalle || '')}</textarea>` : ''}
+    <label class="etiqueta"${formaConNombre(el) ? '' : ' style="margin-top:0"'}>Color</label>
     <div class="tk-lapiz-colores">${COLORES.map(c => `<button type="button" class="tk-color${c === el.color ? ' elegido' : ''}" data-eled-color="${c}" style="background:${c}"></button>`).join('')}</div>
     <label class="etiqueta">Transparencia</label>
     <input type="range" id="elem-edit-alfa" min="0" max="100" step="5" value="${el.alfa}">
     ${el.fuego ? `<label class="etiqueta">🔥 Daño de fuego (al entrar y en cada Mantenimiento)</label>
     <input type="number" id="elem-edit-fuego" min="1" max="999" step="1" value="${el.fuegoDano || 5}">` : ''}
-    <label class="etiqueta">Turnos que le quedan (0 = sin límite)</label>
-    <input type="number" id="elem-edit-turnos" min="0" max="99" step="1" value="${el.venceMant !== null && el.venceMant !== undefined && mantenimientoNumero !== null ? Math.max(0, el.venceMant - mantenimientoNumero) : ''}" placeholder="sin límite" title="Se elimina sola al terminar el último turno (cada ⟳ Mantenimiento cuenta uno)">
+    ${elementoDuracionHtml(el)}
     ${soyGM ? `<label class="tk-lapiz-check"><input type="checkbox" id="elem-edit-invisible"${el.invisible ? ' checked' : ''}> Invisible para jugadores</label>` : ''}
     ${el.solido && !el.colision ? `<label class="tk-lapiz-check" title="Si ves una parte, se ve el objeto completo (un carruaje, una roca). Lo de atrás y lo de adentro siguen tapados."><input type="checkbox" id="elem-edit-ver-entero"${el.verEntero ? ' checked' : ''}> 👁 Se ve entero</label>` : ''}
     <label class="tk-lapiz-check"><input type="checkbox" id="elem-edit-trampa"${el.trampa ? ' checked' : ''}> Trampa (oculta a los rivales)</label>
     ${el.trampa ? `<div class="tk-lapiz-ayuda" style="margin-top:6px"><b>${esc(el.trampaNombre || 'Sin nombre')}</b><br>${esc((() => { let es = null; try{ es = el.trampaEstado ? JSON.parse(el.trampaEstado) : null; }catch(e){} return trampaResumenFrase(el.trampaNombre, trampaDanoValido(el.trampaDano) ? String(el.trampaDano).trim() : '', !!el.trampaIgnoraDef, es && es.nombre || '', es ? num(es.turnos) : 0, !!el.fuegoAmigo, el.trampaDestino || ''); })())}</div>
     <button type="button" class="btn primary" id="elem-edit-trampa-asistente" style="margin-top:6px;width:100%">🪄 Editar la trampa paso a paso</button>
     ${el.trampaDestino ? '<button type="button" class="btn" id="elem-edit-trampa-destino" style="margin-top:6px;width:100%">🌀 Cambiar el destino del teleport</button>' : ''}
-        ${el.disparada ? '<div class="fila" style="margin-top:6px"><span class="hint">Disparada: la ven todos.</span><button type="button" class="btn" id="elem-edit-rearmar">Rearmar</button></div>' : ''}` : ''}
+        ${el.disparada ? '<div class="tk-lapiz-ayuda" style="margin-top:6px">Disparada: la ven todos (para rearmarla, el botón de arriba).</div>' : ''}` : ''}
     ${tieneImagen && V ? `
       <label class="etiqueta">Imagen (arrastrar para mover, rueda del mouse para zoom)</label>
       <div class="elem-edit-visor" id="elem-edit-visor" style="width:${V.w}px;height:${V.h}px"><img id="elem-edit-img" src="${el.imagen}"></div>
@@ -790,10 +983,19 @@ function renderEditorElemento(){
   const vivo = cambios => { Object.assign(el, cambios); pedirDibujo(); };
 
   caja.querySelector('#elem-edit-x').onclick = () => cerrarEditorElemento(true);
+  const reb = caja.querySelector('#elem-edit-rearmar');
+  if(reb) reb.onclick = () => { cerrarEditorElemento(true); trampaRearmar(id); };
   caja.querySelector('#elem-edit-cancelar').onclick = () => cerrarEditorElemento(true);
   caja.querySelector('#elem-edit-guardar').onclick = () => {
     const conTurnos = el.venceMant !== null && el.venceMant !== undefined;
-    const cambios = {turnos: conTurnos ? Math.max(1, el.turnos || 1) : firebase.firestore.FieldValue.delete(), venceMant: conTurnos ? el.venceMant : firebase.firestore.FieldValue.delete(),
+    // ⏳ Cómo cuenta (2026-11-28): solo si cambió (así, sin las reglas nuevas, lo demás se guarda igual). Un jugador que le pone turnos a lo suyo: sus turnos.
+    const orig = editandoElemento.original, reloj = {};
+    if((el.relojModo || '') !== (orig.relojModo || '') || (el.relojDe || '') !== (orig.relojDe || '')){
+      reloj.relojModo = el.relojModo || firebase.firestore.FieldValue.delete();
+      reloj.relojDe = el.relojDe || firebase.firestore.FieldValue.delete();
+    }else if(!soyGM && conTurnos && !relojQuienDe(el)) Object.assign(reloj, relojAlCrear(el.turnos || 1));
+    const tGuardar = Math.min(99, Math.round(num(el.turnos)) || 0);   // (una zona en su último paso no tiene `turnos`: no se le inventa uno)
+    const cambios = {turnos: conTurnos && tGuardar > 0 ? tGuardar : firebase.firestore.FieldValue.delete(), venceMant: conTurnos ? el.venceMant : firebase.firestore.FieldValue.delete(),
       ...(el.fuego ? {fuegoDano: Math.max(1, Math.min(999, Math.round(num(el.fuegoDano)) || 5))} : {}),
       color: el.color, alfa: el.alfa, invisible: !!el.invisible, ...(el.solido ? {verEntero: !!el.verEntero} : {}), imagen: el.imagen, imgZoom: el.imgZoom, imgDX: el.imgDX, imgDY: el.imgDY,
       trampa: !!el.trampa, trampaNombre: String(el.trampaNombre || '').slice(0, 40), trampaDetalle: String(el.trampaDetalle || '').slice(0, 200), disparada: !!el.disparada, fuegoAmigo: !!el.fuegoAmigo,
@@ -802,19 +1004,38 @@ function renderEditorElemento(){
         trampaDejaZona: !!el.trampaDejaZona,
         ...(el.trampaDejaZona ? {zonaTurnos: Math.max(1, Math.round(num(el.zonaTurnos)) || 3), zonaEnMantenimiento: el.zonaEnMantenimiento !== false, zonaCadaPaso: !!el.zonaCadaPaso,
           ...(el.zonaResistStat ? {zonaResistStat: String(el.zonaResistStat).slice(0, 12), zonaResistValor: Math.round(num(el.zonaResistValor)) || 1} : {})} : {})} : {})};
+    // 🏷 El nombre y la descripción: solo si cambiaron (así, sin las reglas nuevas, lo demás se guarda igual).
+    const extra = {};
+    if(formaConNombre(el) && ((el.formaNombre || '') !== (orig.formaNombre || '') || (el.formaDetalle || '') !== (orig.formaDetalle || ''))){
+      const fn = String(el.formaNombre || '').trim().slice(0, 40), fd = String(el.formaDetalle || '').trim().slice(0, 600);
+      extra.formaNombre = fn || firebase.firestore.FieldValue.delete();
+      extra.formaDetalle = fd || firebase.firestore.FieldValue.delete();
+    }
     editandoElemento = null;
     caja.hidden = true; caja.innerHTML = '';
-    moverElemento(id, cambios);
+    elementoGuardarConReloj(id, cambios, reloj, extra);
   };
   caja.querySelectorAll('[data-eled-color]').forEach(b => b.onclick = () => {
     vivo({color: b.dataset.eledColor});
     caja.querySelectorAll('[data-eled-color]').forEach(x => x.classList.toggle('elegido', x === b));
   });
   caja.querySelector('#elem-edit-alfa').oninput = e => vivo({alfa: num(e.target.value)});
+  const inNombre = caja.querySelector('#elem-edit-nombre'), inDetalle = caja.querySelector('#elem-edit-detalle');
+  if(inNombre) inNombre.oninput = () => { vivo({formaNombre: inNombre.value.slice(0, 40)}); if(typeof actualizarEtiquetaElemento === 'function') actualizarEtiquetaElemento(); };
+  if(inDetalle) inDetalle.oninput = () => { vivo({formaDetalle: inDetalle.value.slice(0, 600)}); if(typeof actualizarEtiquetaElemento === 'function') actualizarEtiquetaElemento(); };
   const inFuego = caja.querySelector('#elem-edit-fuego');
   if(inFuego) inFuego.oninput = () => vivo({fuegoDano: Math.max(1, Math.min(999, Math.round(num(inFuego.value)) || 1))});
+  // ⏳ La duración (2026-11-28): N turnos desde ahora (ZonaDetalle.turnosCambio, la misma cuenta que al colocarla); vacío o 0 = sin límite. Se ve en vivo
+  // (el ⏳ del lienzo cambia o se va) y se guarda con Guardar.
   const inTurnos = caja.querySelector('#elem-edit-turnos');
-  if(inTurnos) inTurnos.oninput = () => { const n = Math.max(0, Math.min(99, Math.round(num(inTurnos.value)) || 0)); vivo(n > 0 ? {turnos: n, venceMant: Math.round(num(mantenimientoNumero)) + n} : {turnos: 0, venceMant: null}); };
+  const turnosVivo = () => { const tc = ZonaDetalle.turnosCambio(inTurnos.value, mantenimientoNumero);
+    vivo({...(tc || {turnos: 0, venceMant: null}), ...(tc && !soyGM && !relojQuienDe(el) ? relojAlCrear(tc.turnos) : {})});   // ⏳ un jugador: sus turnos
+    const a = caja.querySelector('#elem-edit-turnos-ayuda'); if(a) a.textContent = elementoDuracionAyuda(el); };
+  if(inTurnos) inTurnos.oninput = turnosVivo;
+  const selReloj = caja.querySelector('#elem-edit-reloj-de');
+  if(selReloj) selReloj.onchange = () => { vivo(relojDeCampos(selReloj.value)); turnosVivo(); };
+  const sinLim = caja.querySelector('#elem-edit-sin-limite');
+  if(sinLim && inTurnos) sinLim.onclick = () => { inTurnos.value = ''; turnosVivo(); };
   const chkInvisible = caja.querySelector('#elem-edit-invisible');
   if(chkInvisible) chkInvisible.onchange = () => vivo({invisible: chkInvisible.checked});
   const chkVerEntero = caja.querySelector('#elem-edit-ver-entero');
@@ -829,8 +1050,8 @@ function renderEditorElemento(){
   if(trAsist) trAsist.onclick = () => abrirAsistenteTrampaEditar(id);
   const trDest = caja.querySelector('#elem-edit-trampa-destino');
   if(trDest) trDest.onclick = () => elegirDestino(h => { el.trampaDestino = h.col + ',' + h.fila; pedirDibujo(); if(editandoElemento && editandoElemento.id === id) renderEditorElemento(); toast('Destino marcado: tocá Guardar'); });
-  const trRearmar = caja.querySelector('#elem-edit-rearmar');
-  if(trRearmar) trRearmar.onclick = () => { vivo({disparada: false}); renderEditorElemento(); };
+  // (El «Rearmar» de acá abajo solo cambiaba la vista previa: quedaba rearmada recién al tocar Guardar, y parecía que no hacía nada. 2026-12-02:
+  // ahora es el botón de arriba, que la rearma y la guarda en el momento: trampaRearmar.)
 
   if(tieneImagen && V){
     const visor = caja.querySelector('#elem-edit-visor');
@@ -1101,18 +1322,106 @@ function trazoEn(x, y){
    línea recta (js/13, embestidaDe). Solo en esta pantalla: la que mueve al token es la que después lo hace atacar. */
 const embestidaRutas = new Map();   // tokenId → {clave: 'id@mantenimiento', celdas}
 // Paso fantasma (anillo, 2026-10-06): cuántos casilleros se movió cada token en esta ronda (de Mantenimiento a Mantenimiento).
-// Desde 2026-10-11 también los de los demás (los cuenta el listener de los tokens, js/09) y las dos últimas rondas: «Contra el que corre» de los arcos
+// Desde 2026-10-11 también los de los demás (los cuenta el listener de los tokens, js/09) y las dos últimas rondas: «Blanco en movimiento» de los arcos
 // mira lo que se movió el blanco en su último turno completo (dueño: «no la ronda, sino el último turno completo del personaje»).
 const casillerosRonda = new Map();   // tokenId → {ronda: casilleros}
 // La ronda: la del orden de turnos si hay (la misma con la que se sabe quién ya jugó; el Mantenimiento llega un instante después); si no, el Mantenimiento.
 const rondaDeCasilleros = () => (iniciativa.orden || []).length ? 'i' + Math.round(num(iniciativa.ronda)) : 'm' + Math.round(num(mantenimientoNumero));
 const rondaAnterior = r => r[0] + (Number(r.slice(1)) - 1);
-const pasoFantasmaCarga = new Map();   // tokenId → casilleros movidos desde la última vez que usó el Paso fantasma (anillo, 2026-10-19)
-window.mapaPasoFantasma = id => (pasoFantasmaCarga.get(id) || 0) >= 3;
-window.mapaPasoFantasmaGastar = id => { pasoFantasmaCarga.set(id, 0); };
-function contarCasilleros(id, pasos){
+/* 👻 Paso fantasma (anillo; dueño, 2026-11-09: «una vez por ronda… siempre que dé tres pasos consecutivos, obtiene +3 a la evasión para su siguiente
+   tirada… si empieza su turno con este +3 activo, se desactiva… es una ronda completa desde su turno hasta su siguiente turno»).
+   - Pasos consecutivos (dueño, 2026-11-09: «si da 1 paso y después 2, pero sin hacer otra acción en el medio, sí suma el bono») = 3 casillas o más
+     caminadas (o corridas con la Carga o el Takle) sin otra acción en el medio, aunque sean varios movimientos: 1 + 2 suman 3. La cuenta (`cadena`) se
+     corta con cualquier otra acción suya (una tirada suya en la Mesa: atacar, una habilidad, Parry, Bloqueo, consumir…; su Evasión no, porque esquivar
+     no es elegir hacer algo) y con un desplazamiento sin camino (el Salto, el Dash, un empujón, el Mover libre del GM): el Salto y el Dash no suman y
+     además cortan la cadena, porque son una acción.
+   - Se activa una sola vez por «ventana»: desde que empieza su turno hasta que empieza el siguiente (con orden de turnos; sin orden, el Mantenimiento).
+   - El bono sirve para su próxima tirada de Evasión; si no lo usó y empieza su turno, se vence. No se acumula (moverse 6 da lo mismo).
+   La ventana se deduce del orden de turnos, que ven todas las pantallas: su turno ya empezó en esta ronda si está en `actuaron` o `empezados`, o si es
+   el turno de ahora o uno anterior. */
+/* 🗄 Guardado en la partida (dueño, 2026-11-09: «guardamos la cuenta del paso fantasma»): el estado vive en el token (`pf` = {v: ventana, c: pasos
+   seguidos, l: listo, d: ya se activó en esta ventana}), así todas las pantallas ven lo mismo, se gasta una sola vez y sobrevive a recargar la página.
+   - Escribe solo quien tiene que hacerlo: los pasos, la pantalla que mueve al token (no las que ven la ruta llegar); el gasto, la que tira la Evasión
+     (en una transacción: si otra pantalla ya lo gastó, no se gasta dos veces y avisa); el corte de la cadena, la pantalla del dueño del token (el GM
+     para sus creeps y los personajes que maneja), solo si la cadena no estaba en 0.
+   - El vencimiento no se escribe: la ventana (`v`) se deduce del orden de turnos, y un `pf` de otra ventana cuenta como vacío.
+   - Sin las reglas nuevas de Firestore (el campo `pf`), la escritura falla y queda como antes: la cuenta de esta pantalla (aviso una vez en la consola).
+   `pasoFantasmaEstado` es la copia local (lo que llegó del token, o lo que esta pantalla acaba de escribir). */
+const pasoFantasmaEstado = new Map();   // tokenId → {v: ventana, c: cadena, l: listo, d: disparado}
+let pasoFantasmaSinReglas = false;
+function pasoFantasmaVentana(id){
+  const orden = iniciativa.orden || [], i = orden.findIndex(o => o && o.id === id);
+  if(!orden.length || i < 0) return 'm' + Math.round(num(mantenimientoNumero));
+  const r = Math.round(num(iniciativa.ronda));
+  const empezo = (iniciativa.actuaron || []).includes(id) || (iniciativa.empezados || []).includes(id) || i <= num(iniciativa.turno);
+  return 'i' + (empezo ? r : r - 1);
+}
+// Un `pf` (del token o local) llevado a la ventana de ahora: si es de otra ventana, empezó su turno y lo que no usó se vence.
+function pasoFantasmaNormal(pf, v){
+  return pf && typeof pf === 'object' && pf.v === v ? {v, c: Math.max(0, Math.round(num(pf.c))), l: pf.l === true, d: pf.d === true} : {v, c: 0, l: false, d: false};
+}
+function pasoFantasmaDe(id){
+  const v = pasoFantasmaVentana(id), e = pasoFantasmaNormal(pasoFantasmaEstado.get(id), v);
+  pasoFantasmaEstado.set(id, e);
+  return e;
+}
+// Lo que llega del token (js/09): pasa a ser la copia local.
+function pasoFantasmaRemoto(id, pf){ if(pf && typeof pf === 'object') pasoFantasmaEstado.set(id, {v: String(pf.v || ''), c: num(pf.c), l: pf.l === true, d: pf.d === true}); }
+// Las reglas, como funciones puras (también las usa la prueba automática): → el estado nuevo, o null si no cambia.
+const pasoFantasmaReglas = {
+  movio: (e, pasos) => { const c = e.c + Math.max(0, Math.round(num(pasos))); return !e.d && c >= 3 ? {...e, c, l: true, d: true} : {...e, c}; },
+  cortar: e => e.c > 0 ? {...e, c: 0} : null,
+  gastar: e => e.l ? {...e, l: false} : null,
+};
+window.pasoFantasmaReglas = pasoFantasmaReglas;
+// Aplica una regla: ya en esta pantalla, y en el token con una transacción (lee lo último guardado, aplica, escribe). → lo que devolvió la transacción
+// (true si la regla cambió algo en lo guardado), o lo local si no se pudo guardar.
+async function pasoFantasmaAplicar(id, regla, ...args){
+  const v = pasoFantasmaVentana(id), local = pasoFantasmaReglas[regla](pasoFantasmaDe(id), ...args);
+  if(local) pasoFantasmaEstado.set(id, local);
+  if(pasoFantasmaSinReglas || typeof fbDb === 'undefined' || !tokens.has(id)) return !!local;
+  const ref = coleccionTokens().doc(id);
+  try{
+    return await fbDb.runTransaction(async tx => {
+      const s = await tx.get(ref);
+      if(!s.exists) return false;
+      const nuevo = pasoFantasmaReglas[regla](pasoFantasmaNormal(s.data().pf, v), ...args);
+      if(!nuevo) return false;
+      tx.update(ref, {pf: nuevo});
+      return true;
+    });
+  }catch(err){
+    if(err && err.code === 'permission-denied'){ pasoFantasmaSinReglas = true; console.warn('👻 Paso fantasma: faltan las reglas de Firestore del campo «pf» (se cuenta solo en esta pantalla).'); }
+    else console.error('👻 Paso fantasma: no se pudo guardar', err);
+    return !!local;
+  }
+}
+function pasoFantasmaMovio(id, pasos){ pasoFantasmaAplicar(id, 'movio', pasos); }
+// Otra acción del token (o un desplazamiento sin camino): se corta la cadena de pasos seguidos (lo ya ganado, `l`, no se toca).
+// El corte lo guarda solo la pantalla del dueño del token (el GM para sus creeps y los personajes que maneja): así no llega tarde desde otra pantalla
+// y le borra pasos nuevos. Las demás lo cortan en su copia y esperan lo guardado.
+function pasoFantasmaCortar(id){
+  const e = pasoFantasmaDe(id);
+  if(!(e.c > 0)) return;
+  const t = tokens.get(id);
+  if(t && typeof fbUsuario !== 'undefined' && fbUsuario && t.duenoUid === fbUsuario.uid) pasoFantasmaAplicar(id, 'cortar');
+  else pasoFantasmaEstado.set(id, {...e, c: 0});
+}
+window.mapaPasoFantasmaCortar = pasoFantasmaCortar;
+window.mapaPasoFantasma = id => pasoFantasmaDe(id).l;
+// Se tiró la Evasión con el +3: se gasta. Si otra pantalla ya lo había gastado (lo guardado ya no estaba listo), avisa: esta tirada lo sumó de más.
+window.mapaPasoFantasmaGastar = async id => {
+  const ok = await pasoFantasmaAplicar(id, 'gastar');
+  if(!ok && !pasoFantasmaSinReglas){
+    const t = tokens.get(id), nom = t ? nombreDe(t) : 'Alguien';
+    if(typeof mesaLinea === 'function') mesaLinea(`👻 ${nom}: el +3 del Paso fantasma ya se había gastado en otra pantalla; esta Evasión lo sumó de más (restale 3).`, 'alerta');
+  }
+  return ok;
+};
+// `ajeno`: la ruta la trajo otra pantalla (js/09): suma a «Blanco en movimiento», pero el Paso fantasma ya lo guardó la pantalla que movió.
+function contarCasilleros(id, pasos, ajeno){
   if(!(pasos > 0)) return;
-  pasoFantasmaCarga.set(id, (pasoFantasmaCarga.get(id) || 0) + pasos);
+  if(!ajeno) pasoFantasmaMovio(id, pasos);
   const r = rondaDeCasilleros(), m = casillerosRonda.get(id) || {}, nuevo = {[r]: (m[r] || 0) + pasos};
   if(m[rondaAnterior(r)]) nuevo[rondaAnterior(r)] = m[rondaAnterior(r)];
   casillerosRonda.set(id, nuevo);
@@ -1124,18 +1433,21 @@ window.mapaCasillerosUltimoTurno = id => {
   const jugo = i >= 0 && ((iniciativa.actuaron || []).includes(id) || i < num(iniciativa.turno));
   return (casillerosRonda.get(id) || {})[jugo ? r : rondaAnterior(r)] || 0;
 };
-async function moverToken(id, col, fila, celdas, levita){
+// `vista` (🚶 js/157): la línea que se sigue viendo mientras camina (todo lo que se marcó, aunque una trampa lo corte antes)
+async function moverToken(id, col, fila, celdas, levita, vista, freno){   // `freno` (💢 js/157): la casilla que seguía, si algo lo cortó
   if(celdas && celdas.length > 1) embestidaRutas.set(id, {clave: `${id}@${Math.round(num(mantenimientoNumero))}`, celdas: celdas.map(c => ({col: c.col, fila: c.fila}))});
   if(celdas && celdas.length > 1) contarCasilleros(id, celdas.length - 1);
   const t = tokens.get(id);
   if(!t) return;
+  if(t.tipo === 'creep' && !soyGM && controloCreepYo(t.fichaId)) return controlMover(id, col, fila, celdas, levita);   // 🧠 lo mueve la pantalla del GM (js/164)
   giroLibre.clear();   // moverse es una acción: cierra los giros gratis de antes (el de este se abre al guardar)
   // Se mueve ya en pantalla; si Firebase lo rechaza, vuelve solo a su lugar.
   t.col = col; t.fila = fila;
   const ruta = (celdas || []).slice(-RUTA_MAX_CELDAS).flatMap(c => [c.col, c.fila]);
   if(celdas && celdas.length > 1){
     t.rutaJson = JSON.stringify(ruta);
-    estelas.set(id, {celdas: celdas.slice(), hasta: Date.now() + ESTELA_MS});
+    estelas.set(id, {celdas: (vista && vista.length > celdas.length && !mapaMenosAnim() ? vista : celdas).slice(), hasta: Date.now() + ESTELA_MS, camino: typeof caminataEmpezar === 'function' && !mapaMenosAnim()});
+    if(typeof caminataEmpezar === 'function') caminataEmpezar(id, celdas, freno);   // 🚶 camina el recorrido (js/157)
   }
   if(typeof aguaPasos === 'function') aguaPasos(id, celdas && celdas.length > 1 ? celdas : [{col, fila}]);   // 💧 ondas en el agua (js/50)
   // Al caminar, el token queda mirando hacia donde fue (el último paso); girar
@@ -1148,19 +1460,22 @@ async function moverToken(id, col, fila, celdas, levita){
     if(rot === num(t.rotacion || 0)) rot = undefined; else t.rotacion = rot;
   }
   const conRot = rot === undefined ? {} : {rotacion: rot};
-  // Levitar (2026-10-06): los primeros casilleros no tocan el piso — el fuego del terreno solo mira desde ahí (las zonas, no: pueden ser nubes).
-  const pisadas = celdas && num(levita) > 0 ? celdas.slice(Math.min(num(levita), celdas.length - 1)) : celdas;
+  // (🔥 el terreno incendiado va por las zonas desde el 2026-11-25, P295: es de piso y aire, así que también quema levitando — zonaRevisarEntrada)
   renderPanel();
   pedirDibujo();
   const doc = coleccionTokens().doc(id);
   // 🕳 Bajo tierra (js/46, 2026-10-27): lo que recorre queda como la estela del túnel, a la vista de todos.
   const conTunel = typeof tunelTrasMover === 'function' ? tunelTrasMover(t, celdas) : null;
   try{
-    await doc.update({...(ruta.length > 2 ? {col, fila, ruta, ...conRot} : {col, fila, ...conRot}), ...(conTunel ? {tunel: conTunel} : {})});
+    const datosMov = {...(ruta.length > 2 ? {col, fila, ruta, ...conRot} : {col, fila, ...conRot}), ...(conTunel ? {tunel: conTunel} : {})};
+    if(ruta.length > 2 && typeof caminataFrenoDato === 'function'){ const fd = caminataFrenoDato(t, freno); if(fd) datosMov.freno = fd; }   // 💢 el amago, para las otras pantallas (js/157)
+    await (typeof caminataGuardar === 'function' ? caminataGuardar(doc, datosMov) : doc.update(datosMov));
+    if(typeof estelaHeladaTrasMover === 'function') estelaHeladaTrasMover(id, celdas, num(levita));   // ❄ la Estela helada: el hielo que deja al caminar (js/171)
     sigiloPublicarAvisos(id);
     percepcionPublicarAvisos(id);
     abrirGiroLibre(id, celdas);
-    fuegoEntrada(id, pisadas);
+    if(typeof mosqZonaSeguir === 'function') mosqZonaSeguir(id, col, fila, null, celdas);   // 🦟 la zona de la Nube de mosquitos va con ella (js/152)
+    if(typeof caminataEspera === 'function') await caminataEspera(id);   // 🚶 lo de la casilla de llegada, recién cuando llega (js/157)
     zonaRevisarEntrada(id, celdas, num(levita));   // las zonas del piso no tocan lo levitado; las del aire, sí (2026-10-07)
     if(typeof aceleradorRevisar === 'function') aceleradorRevisar(id, celdas);   // ⏩ (js/40)
     if(typeof townPortalRevisar === 'function') townPortalRevisar(id, celdas);   // 🌀 (js/84)
@@ -1170,7 +1485,7 @@ async function moverToken(id, col, fila, celdas, levita){
     // Reglas de Firestore sin publicar todavía (no conocen "ruta"): se mueve
     // igual, solo que los demás no ven la estela.
     if(err.code === 'permission-denied' && (ruta.length > 2 || conTunel)){   // (🕳 la estela de un jugador bajo tierra: hasta pegar las reglas del 2026-10-28)
-      try{ await doc.update({col, fila, ...conRot}); sigiloPublicarAvisos(id); percepcionPublicarAvisos(id); abrirGiroLibre(id, celdas); fuegoEntrada(id, pisadas); zonaRevisarEntrada(id, celdas, num(levita)); if(typeof aceleradorRevisar === 'function') aceleradorRevisar(id, celdas); if(typeof townPortalRevisar === 'function') townPortalRevisar(id, celdas); return; }catch(e){ err = e; }
+      try{ await doc.update({col, fila, ...conRot}); sigiloPublicarAvisos(id); percepcionPublicarAvisos(id); abrirGiroLibre(id, celdas); zonaRevisarEntrada(id, celdas, num(levita)); if(typeof aceleradorRevisar === 'function') aceleradorRevisar(id, celdas); if(typeof townPortalRevisar === 'function') townPortalRevisar(id, celdas); return; }catch(e){ err = e; }
     }
     sigiloAvisosPendientes.delete(id);
     percepcionAvisosPendientes.delete(id);
@@ -1189,7 +1504,14 @@ function cerrarGirosLibres(exceptoId){
 // Llega una tirada nueva a la Mesa (comun/mesa.js): un ataque, una habilidad, una tirada
 // cualquiera cuenta como acción; los avisos del sistema (sigilo, alerta, turno) no.
 function mesaAlAccionNueva(docs){
-  if(docs.some(d => !['recordatorio', 'alerta', 'alerta-roja', 'mantenimiento', 'reporte'].includes(d.data().desde))) giroLibre.clear();
+  const sistema = ['recordatorio', 'alerta', 'alerta-roja', 'mantenimiento', 'reporte'];
+  if(docs.some(d => !sistema.includes(d.data().desde))) giroLibre.clear();
+  // 👻 Paso fantasma: una tirada suya que no sea su Evasión es otra acción: se corta su cadena de pasos seguidos.
+  docs.forEach(d => {
+    const x = d.data() || {};
+    if(sistema.includes(x.desde) || !x.quien || /evasi|esquiv/i.test(String(x.origen || ''))) return;   // (2026-11-09, cola 25: la tirada de las Acciones dice «Esquivar (Eva)»)
+    tokens.forEach((t, id) => { if(nombreDe(t) === x.quien || t.nombre === x.quien) pasoFantasmaCortar(id); });
+  });
 }
 function abrirGiroLibre(id, celdas){
   // Desde 2026-09-24 girar no cuesta No2 (COSTO_GIRO_NO2 = 0): ya no hace falta abrir un "giro gratis" después de moverse.

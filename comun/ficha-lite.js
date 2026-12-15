@@ -14,7 +14,7 @@ const FichaLite = (() => {
   // Sin Tipo 12 (2026-11-05, segunda tanda de pruebas; dueño: «la resistencia tipo 12 no existe por ahora»): la ficha lite mostraba la columna T12.
   const TIPOS = ['T4', 'T6', 'T8', 'T10'];
   const TIPOS_LARGO = ['armas Tipo 4 (d4)', 'armas Tipo 6 (d6)', 'armas Tipo 8 (d8)', 'armas Tipo 10 (d10)'];
-  const SLOT_NOMBRE = {armadura: 'Armadura', cabeza: 'Cabeza', manos: 'Manos', piernas: 'Piernas', pies: 'Pies', cinturon: 'Cinturón',
+  const SLOT_NOMBRE = {armadura: 'Armadura', cabeza: 'Cabeza', manos: 'Manos (guantes / defensa)', piernas: 'Piernas', pies: 'Pies', cinturon: 'Cinturón',
     mochila: 'Mochila', accesorio: 'Accesorio', anillo: 'Anillo', cuello: 'Cuello', escudo: 'Escudo', mano: 'Mano', otro: 'Equipo'};
 
   // Nombre corto de un stat ("Defensa", "PdG", "Tipo 4"), con lo que haya cargado.
@@ -43,6 +43,18 @@ const FichaLite = (() => {
   const ELEM = {resfuego: 'fuego', reshielo: 'hielo', resrayo: 'rayo', restoxico: 'toxico', resacido: 'acido', resluz: 'luz', ressiniestro: 'siniestro'};
   const ETQ_EXTRA = {sigilo: '🕶 Sigilo', armadmg: '✨ Defensa especial', resfuego: '🔥 Res. fuego', reshielo: '❄ Res. hielo', resrayo: '⚡ Res. eléctrica', restoxico: '☠ Res. tóxico', resacido: '🧪 Res. ácido', resluz: '☀ Res. luz', ressiniestro: '🌑 Res. siniestro'};
 
+  /* 🔨 Lo que suma la familia del arma con ESA arma (2026-11-20, Maestría en armas pesadas y los guantes): el PdG al atacar (pdgt4/6/8/10, pdgdist) y el
+     Parry al parar (parryt…, solo con un arma de ese Tipo). `valorDe(stat)` = lo que suma ese stat; `fuentes(stat)` = de dónde sale (nombres). */
+  function familiaLinea(arma, valorDe, fuentes){
+    if(!arma || typeof Combatiente === 'undefined' || !Combatiente.parryExtraArma) return null;
+    const pdg = Combatiente.pdgExtraArma(valorDe, arma), parry = arma.armaDeRango ? 0 : Combatiente.parryExtraArma(valorDe, arma);
+    if(!pdg && !parry) return null;
+    const t = num(arma.tipoDado), sts = [[4, 6, 8, 10].includes(t) ? 'pdgt' + t : '', arma.armaDeRango ? 'pdgdist' : '', parry ? 'parryt' + t : ''].filter(Boolean);
+    const de = [...new Set(sts.flatMap(st => (fuentes && fuentes(st)) || []))].filter(Boolean);
+    const partes = [pdg ? `PdG ${signo(pdg)}` : '', parry ? `Parry ${signo(parry)}` : ''].filter(Boolean).join(' · ');
+    return {txt: `Con esta arma: ${partes}${de.length ? ` (${de.join(', ')})` : ''}`, val: undefined};
+  }
+
   /* ---------- Personaje ---------- */
   function lineasFicha(S, c, stat){
     const L = [];
@@ -63,6 +75,7 @@ const FichaLite = (() => {
     const dos = i.tipoItem === 'arma_2m' || i.tipoItem === 'escudo_2m';
     const def = (i.mods || []).filter(m => m.stat === 'def').reduce((a, m) => a + num(m.val), 0);
     const partes = [];
+    if(esArma) dmg = FichaCombate.dmgParaArma(S, i);   // sin los bonos de daño de la otra arma (2026-11-07)
     if(esArma){ partes.push(FichaCombate.armaDanoTxt(i, dmg)); partes.push(`Tipo ${fmt(num(i.tipoDado) || 8)}`); }
     else if(def) partes.push(`Defensa ${signo(def)}`);
     if(dos) partes.push('a dos manos');
@@ -72,6 +85,8 @@ const FichaLite = (() => {
     const mt = modsTxt(i.mods);
     if(mt) lineas.push({txt: mt});
     (i.efectosGolpe || []).forEach(e => lineas.push({txt: efectoTxt(e)}));
+    if(esArma && !roto){ const c = FichaCalculo.calcular(S);
+      const fl = familiaLinea(i, st => c.final[st], st => (c.mods[st] || []).filter(m => num(m.val)).map(m => m.origen)); if(fl) lineas.push({txt: fl.txt}); }
     if(roto) lineas.push({txt: '⚠ Rota: no da ningún efecto hasta repararla'});
     return {nombre: i.nombre || '(sin nombre)', detalle: (roto ? '⚠ rota · ' : '') + partes.join(' · '), lineas, roto};
   }
@@ -82,7 +97,7 @@ const FichaLite = (() => {
       if(st > 1) datos.push('×' + st);
       const escudo = e.escudoMagicoActual ?? e.escudo;
       if(escudo !== undefined && escudo !== null && escudo !== '') datos.push('🛡' + fmt(num(escudo)));
-      datos.push(e.permanente || e.derivado ? '∞' : num(e.turnos) ? num(e.turnos) + 't' : '');
+      datos.push(Combatiente.hastaTxt(e) ? Combatiente.hastaTxt(e) : e.permanente || e.derivado ? '∞' : num(e.turnos) ? num(e.turnos) + 't' : '');
       const lineas = [];
       if(e.detalle) lineas.push({txt: e.detalle});
       if(e.armaduraRota) lineas.push({txt: `Defensa −${st} (−1 por cada acumulación)`});
@@ -90,9 +105,24 @@ const FichaLite = (() => {
       if(mt) lineas.push({txt: mt + (st > 1 ? ` (por cada uno de los ${st})` : '')});
       const hp = num(e.hpturno ?? e.hpTurno);
       if(hp) lineas.push({txt: `${hp > 0 ? 'Cura' : 'Daña'} ${fmt(Math.abs(hp * st))} HP en cada Mantenimiento`});
-      lineas.push({txt: e.permanente || e.derivado ? 'No vence' : num(e.turnos) ? `Le quedan ${fmt(num(e.turnos))} turnos` : 'Termina en el próximo Mantenimiento'});
+      lineas.push({txt: Combatiente.hastaTxt(e) ? `Dura ${Combatiente.hastaTxt(e)} (se va solo)` : e.permanente || e.derivado ? 'No vence' : num(e.turnos) ? `Le quedan ${fmt(num(e.turnos))} turnos` : 'Termina en el próximo Mantenimiento'});
       return {nombre: e.nombre || '(sin nombre)', datos: datos.filter(Boolean).join(' '), pol: e.polaridad === 'buff' ? 'buff' : e.polaridad === 'debuff' ? 'debuff' : '', lineas};
     });
+  }
+  /* 📜 Las habilidades, a la vista (2026-12-14, dueño: «en la ficha que se ve desde el mapa deben verse claramente los skills»): el nombre y el
+     costo en el chip; la descripción entera al pasar el mouse. Las pasivas, marcadas. */
+  function habsLista(habs, costoDe, pasivas){
+    const fila = (h, pas) => {
+      let costo = '';
+      if(!pas){ try{ costo = String(costoDe ? costoDe(h) : '').trim(); }catch(e){ costo = ''; } }
+      const lineas = [];
+      if(h.detalle || h.descripcion) lineas.push({txt: String(h.detalle || h.descripcion)});
+      if(costo) lineas.push({txt: 'Cuesta: ' + costo});
+      if(!pas && num(h.cd) > 0) lineas.push({txt: `Espera ${fmt(num(h.cd))} turno${num(h.cd) === 1 ? '' : 's'} después de usarla`});
+      if(pas) lineas.push({txt: 'Pasiva: siempre activa'});
+      return {nombre: h.nombre || '(sin nombre)', costo: pas ? 'pasiva' : costo, pas: !!pas, lineas};
+    };
+    return [...(habs || []).filter(h => h && h.nombre && !h.piezaDe).map(h => fila(h, false)), ...(pasivas || []).filter(p => p && p.nombre).map(p => fila(p, true))];
   }
   function personaje(S){
     const c = FichaCalculo.calcular(S);
@@ -123,6 +153,7 @@ const FichaLite = (() => {
         return x; }),
       equipo,
       estados: estadosLista(typeof FichaResumen !== 'undefined' ? FichaResumen.estadosTodos(S) : S.efectos),
+      habilidades: habsLista(S.habilidades, h => typeof FichaBotonera !== 'undefined' && FichaBotonera.costoHabilidadTxt ? FichaBotonera.costoHabilidadTxt(S, h) : (h.costo ? `${h.costo} SP` : ''), S.pasivas),
       extras: [
         {etq: 'DDE', valor: fmt(num(meta.dde)), lineas: [{txt: 'Tu dinero: para comprar en las tiendas; es lo que cobrás al vender.'}]},
         {etq: 'Despojos', valor: `${fmt(num(S.loot && S.loot.normal))} · ${fmt(num(S.loot && S.loot.magico))} · ${fmt(esp)}`,
@@ -150,7 +181,7 @@ const FichaLite = (() => {
     if(e.armaduraRota) return -st;
     return (e.mods || []).filter(m => m.stat === 'def').reduce((a, m) => a + num(m.val) * st, 0);
   };
-  function manoGuardada(o, danoTxt, slotDe){
+  function manoGuardada(o, danoTxt, slotDe, calc){
     const a = Combatiente.armaEnMano(o);   // 🗡 la puerta única (docs/plan-inventario-creeps.md)
     if(a.sinArma){
       // ✨ Sin arma física pero con un arma especial en la mano (una varita): esa es su arma (2026-11-04, dueño, con Basilio: «sigue teniendo problemas
@@ -169,6 +200,7 @@ const FichaLite = (() => {
     if(mt) lineas.push({txt: mt});
     if(a.natural) lineas.push({txt: 'Arma natural (no sirve para Parry ni Bloqueo)'});
     a.efectosGolpe.forEach(e => lineas.push({txt: efectoTxt(e)}));
+    if(calc && !a.natural){ const fl = familiaLinea(a, st => calc.modTotal(o, st), st => calc.aportesMod(o, st).map(x => x.nombre)); if(fl) lineas.push({txt: fl.txt}); }
     return {nombre: a.nombre, detalle: `${danoTxt} · Tipo ${fmt(a.tipoDado)}`, lineas};
   }
   // La otra mano de un creep o una invocación (2026-10-17, dueño: varitas, báculos, orbes y escudos son armas, no equipo): el primer escudo, o
@@ -178,11 +210,11 @@ const FichaLite = (() => {
   const espEnMano = (o, slotDe) => Combatiente.armaEnMano(o).sinArma
     ? Combatiente.puestoSinArma(o).find(it => it && it.especial && /^arma_/.test(String(it.tipoItem || '')) && it !== otraManoDe(o, slotDe)) || null : null;
   const otraManoDe = (o, slotDe) => Combatiente.puestoSinArma(o).find(it => slotDe(it.tipoItem) === 'escudo') || Combatiente.puestoSinArma(o).find(it => enMano(it, slotDe)) || null;
-  function segundaMano(o, slotDe, danoDe){
+  function segundaMano(o, slotDe, danoDe, calc){
     const esc2 = otraManoDe(o, slotDe);
     if(!esc2) return {nombre: '', detalle: 'vacía', lineas: []};
     // ⚔⚔ Una segunda arma (dos armas, 2026-11-03): con su daño, como la de la mano.
-    if(danoDe && Combatiente.esArmaDeMano(esc2) && esc2.id){ const o2 = {...o, armaActiva: esc2.id}; return manoGuardada(o2, danoDe(o2)); }
+    if(danoDe && Combatiente.esArmaDeMano(esc2) && esc2.id){ const o2 = {...o, armaActiva: esc2.id}; return manoGuardada(o2, danoDe(o2), undefined, calc); }
     if(slotDe(esc2.tipoItem) !== 'escudo'){
       const d = String(esc2.detalle || '').split('⚙')[0].trim();
       return {nombre: esc2.nombre || 'Arma', detalle: d.slice(0, 60) || 'en la mano', lineas: d ? [{txt: d}] : []};
@@ -207,11 +239,12 @@ const FichaLite = (() => {
     return {
       titulo: sc.nombre || 'Creep',
       subtitulo: [`Nivel ${fmt(num(sc.nivel) || 1)}`, sc.jefe ? 'jefe' : '', sc.raza].filter(Boolean).join(' · '),
-      manos: [manoGuardada(sc, C.danoTxt(sc, dmg), C.slotDe), segundaMano(sc, C.slotDe, o => C.danoTxt(o, C.statValor(o, 'dmg')))],
+      manos: [manoGuardada(sc, C.danoTxt(sc, dmg), C.slotDe, C), segundaMano(sc, C.slotDe, o => C.danoTxt(o, C.statValor(o, 'dmg')), C)],
       defensa: lineasGuardadas(sc, C.defensaEfectiva(sc), sc.defensa, defItem, defEstado),
       crit: [0, 1, 2, 3].map(i => lineasGuardadas(sc, C.critEfectivo(sc, i), (sc.crit || [])[i], modDe('tipo' + (i + 1)), () => 0)),
       equipo: equipoGuardado(sc, C.slotDe),
       estados: estadosLista(sc.estados),
+      habilidades: habsLista(sc.habilidades, h => C.costoHabTxt ? C.costoHabTxt(sc, h) : '', sc.pasivas),
       extras: [{etq: ETQ_EXTRA.sigilo, valor: fmt(C.statValor(sc, 'sigilo')), lineas: []},
         {etq: ETQ_EXTRA.armadmg, valor: fmt(C.armadmgEfectiva(sc)), lineas: []},
         ...Object.keys(ELEM).filter(el => C.resElemental && C.resElemental(sc, ELEM[el]) > 0).map(el => ({etq: ETQ_EXTRA[el], valor: fmt(C.resElemental(sc, ELEM[el])), lineas: []}))],
@@ -224,12 +257,13 @@ const FichaLite = (() => {
     return {
       titulo: inv.nombre || 'Invocación',
       subtitulo: ['Invocación', duenoNombre ? `de ${duenoNombre}` : '', inv.activa === false ? 'dormida' : ''].filter(Boolean).join(' · '),
-      manos: [manoGuardada(inv, I.danoTxt(inv, dmg), slotDe), segundaMano(inv, slotDe)],
+      manos: [manoGuardada(inv, I.danoTxt(inv, dmg), slotDe, I), segundaMano(inv, slotDe, undefined, I)],
       // Armadura rota de una invocación cuenta por acumulación (como en InvCalculo.defensaEfectiva).
       defensa: lineasGuardadas(inv, I.defensaEfectiva(inv), inv.defensa, defItem, defEstado),
       crit: [0, 1, 2, 3].map(i => lineasGuardadas(inv, I.critEfectivo(inv, i), (inv.crit || [])[i], modDe('tipo' + (i + 1)), () => 0)),
       equipo: equipoGuardado(inv, slotDe),
       estados: estadosLista(inv.estados),
+      habilidades: habsLista(inv.habilidades, h => I.costoHabTxt ? I.costoHabTxt(inv, h) : '', inv.pasivas),
       extras: [{etq: ETQ_EXTRA.sigilo, valor: fmt(I.statValor(inv, 'sigilo')), lineas: []},
         ...['armadmg', ...Object.keys(ELEM)].filter(id => id === 'armadmg' || num(I.statValor(inv, id)) > 0).map(id => ({etq: ETQ_EXTRA[id], valor: fmt(num(I.statValor(inv, id))), lineas: []}))],
     };
@@ -265,12 +299,16 @@ const FichaLite = (() => {
     const estados = m.estados.length
       ? m.estados.map(e => `<span class="fl-chip fl-estado ${e.pol}">${esc(e.nombre)}${e.datos ? ` <i>${esc(e.datos)}</i>` : ''}${tip(e.nombre, e.lineas)}</span>`).join('')
       : '<span class="fl-gris">Ninguno.</span>';
+    const habs = (m.habilidades || []).length
+      ? m.habilidades.map(h => `<span class="fl-chip fl-hab${h.pas ? ' pas' : ''}">${esc(h.nombre)}${h.costo ? ` <i>${esc(h.costo)}</i>` : ''}${tip(h.nombre, h.lineas)}</span>`).join('')
+      : '<span class="fl-gris">Ninguna.</span>';
     const extras = (m.extras || []).map(x => `<span class="fl-chip fl-extra"><i>${esc(x.etq)}</i> <b>${esc(x.valor)}</b>${tip(x.etq, x.lineas)}</span>`).join('');
     const bots = (botones || []).map(b => `<button type="button" class="fl-btn" data-fl="${esc(b.id)}" title="${esc(b.tip || '')}">${b.txt}</button>`).join('');
     return `<div class="fl-ventana" role="dialog" aria-label="Ficha lite de ${esc(m.titulo)}">
       <header><div><h3>${esc(m.titulo)}</h3><div class="fl-subtit">${esc(m.subtitulo || '')}</div></div>
         <button type="button" class="fl-cerrar" data-fl="cerrar" title="Cerrar (F o Esc)">✕</button></header>
       <div class="fl-franja">${franja}</div>
+      <div class="fl-bloque"><div class="fl-bloque-tit">Habilidades <span class="fl-gris">(pasá el mouse para leerlas)</span></div><div class="fl-chips">${habs}</div></div>
       <div class="fl-bloque"><div class="fl-bloque-tit">Equipo puesto</div><div class="fl-chips">${equipo}</div></div>
       <div class="fl-bloque"><div class="fl-bloque-tit">Estados alterados</div><div class="fl-chips">${estados}</div></div>
       ${extras ? `<div class="fl-bloque"><div class="fl-chips">${extras}</div></div>` : ''}
@@ -314,6 +352,8 @@ h3{margin:0;font-family:Fraunces,Georgia,serif;font-size:19px;color:var(--brass)
 .fl-chip:hover{border-color:var(--copper)}
 .fl-chip i{font-style:normal;color:var(--muted);font-size:11px}
 .fl-chip.roto{color:var(--malo)}
+.fl-hab{border-color:rgba(201,133,69,.55);font-weight:600}
+.fl-hab.pas{border-style:dashed;font-weight:400}
 .fl-estado.buff{border-color:rgba(168,194,86,.55)}
 .fl-estado.debuff{border-color:rgba(212,87,78,.6)}
 .fl-extra b{font-size:13px}
@@ -324,6 +364,7 @@ h3{margin:0;font-family:Fraunces,Georgia,serif;font-size:19px;color:var(--brass)
 .fl-celda:hover>.fl-tip,.fl-chip:hover>.fl-tip{display:block}
 .fl-crit .fl-celda:nth-last-child(-n+3)>.fl-tip{left:auto;right:0}
 .fl-chip>.fl-tip{top:auto;bottom:calc(100% + 6px)}
+.fl-hab>.fl-tip{width:340px}
 .fl-tip-tit{font-weight:700;color:var(--brass);margin-bottom:4px}
 .fl-tip-fila{display:flex;justify-content:space-between;gap:10px;padding:1px 0}
 .fl-tip-fila i{color:var(--muted)}

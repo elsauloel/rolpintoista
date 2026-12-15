@@ -50,7 +50,7 @@ que verse en vivo entre jugadores.
      lado de cada uno; renombrar; y borrar la partida (ofrece bajar el
      respaldo y pide escribir el nombre). Borrar recorre cada colección
      (fichas/partes, creeps/privado, tokens, tiradas, mapa, gm, tienda,
-     tiendas, miembros) y al final borra la partida y el miembro del GM.
+     tiendas, miembros; los mensajes secretos, por su índice) y al final borra la partida y el miembro del GM.
      Si se corta, se vuelve a tocar.
    - **Jugador, "Irme de esta partida"**: borra su miembro; sus personajes
      quedan a nombre de su cuenta.
@@ -116,7 +116,8 @@ Todo cuelga de `campanas/{idCampana}`, para que cada campaña tenga lo suyo:
   rolls[], mod, total, desde: 'ficha'|'gm', cuando, estilo?}`. `estilo` (opcional, texto JSON ≤300) es el estilo de dados 3D de quien tiró (color, número, borde, textura, material): los demás animan esa tirada con su color. Una por tirada. La
   publica `registrarTirada()` (ficha.html y gm-tools.html, vía
   `mesaPublicar()`) y la cajita "Mesa" escucha las últimas 30. Nadie las
-  edita; el GM puede borrarlas. `quien` es el personaje (ficha) o el creep
+  edita (salvo `deshecha`, abajo); el GM puede borrarlas. **↩ `deshecha`** (2026-11-27, Enyetar parte B; texto ≤ 200): cualquier miembro se lo puede
+  sumar a una línea ya publicada y es lo único que se puede cambiar; la Mesa la tacha con ese motivo («↩ cambiado por 😈 Enyetar de X»). `quien` es el personaje (ficha) o el creep
   (gm-tools lo separa del origen "<creep> · <qué tiró>"); la Mesa lo muestra
   en color con `(jugador)` al lado, y la última tirada con fondo verde. La Mesa vive en
   [`../comun/mesa.js`](../comun/mesa.js) (publicar, dibujar, escuchar y la
@@ -136,6 +137,37 @@ Todo cuelga de `campanas/{idCampana}`, para que cada campaña tenga lo suyo:
   botón 🎲 Dados (al pie de la Mesa flotante; en el mapa, en la barra de
   arriba) que despliega D4…D100 × 1–6; cada clic es una "Tirada libre"
   común (no escribe nada distinto).
+- `campanas/{id}/mensajes/{auto}` — 🕊️ **mensajes secretos** (2026-11-22, [`../comun/mensajes.js`](../comun/mensajes.js)):
+  `{de, deNombre, para: [uid] (1–20), paraNombres, lectores: [de, ...para], texto (≤1000), leidoPor: [uid], cuando}`. **Lo leen solo los
+  `lectores`** (quien lo manda y quienes lo reciben; la consulta es `where('lectores', 'array-contains', uid)`): el GM no puede leer lo que se
+  mandan dos jugadores. Lo crea quien lo manda (en el mismo lote que su índice, `existsAfter`); quien lo recibe solo se suma a `leidoPor`
+  (`arrayUnion`); nadie lo edita. Lo borra el GM y, desde el 2026-11-29 (P419), **quien lo mandó** (lo suyo: se les borra a todos los de la
+  conversación; en el mismo lote borra su línea del índice). **Chats de grupo** (2026-11-29): no hay campo nuevo; la conversación sale de `lectores`
+  (de a dos = el otro; de tres o más = un chat de grupo con todos ellos), así que responder en un chat es mandar a todos los demás del chat.
+- `campanas/{id}/mensajes_indice/{mismo id}` — `{cuando}`, nada más: lo lee y lo borra solo el GM. Sirve para que el GM borre los mensajes **sin
+  leerlos** (saca el id de acá y borra `mensajes/<id>` y esta línea): con el 🗑 de la Mesa (todos), con 🆕 Registro nuevo (los de antes del
+  combate anterior, como las tiradas) y al borrar la partida (`index.html`). No se borran solos. Desde el 2026-11-29 también hay líneas `chat-…`
+  (el nombre de un chat de grupo, abajo): el 🗑 las borra junto con su `mensajes_chats/<id>`, el Registro nuevo no. Lo borra también quien borra su
+  propio mensaje (regla: el mensaje era suyo, con `get`, y deja de existir en el mismo lote, `!existsAfter`).
+- `campanas/{id}/mensajes_chats/{chat-…}` — 👥 **el nombre de un chat de grupo** (2026-11-29): `{miembros: [uid] (3–21, ordenados), nombre (≤40,
+  '' = sin nombre), por, cuando}`. El id es un resumen (`Mensajes.idChat`) de los uids, para que el índice no los deje a la vista. Lo leen y lo
+  cambian solo los `miembros` (la consulta es `where('miembros', 'array-contains', uid)`); los miembros no se cambian; lo borra el GM. Se crea junto
+  con su línea `mensajes_indice/<mismo id>`.
+- `campanas/{id}/mensajes_archivo/{uid}` — 📦 **lo que archivó cada uno** (2026-11-29): `{conv: {clave de la conversación: hora del último mensaje
+  al archivarla}, cuando}` (hasta 300). Lo lee y escribe solo su dueño; lo borra él o el GM (al borrar la partida). Sin estas reglas, lo archivado
+  queda en el navegador (`localStorage` `msjArchivo:<partida>:<uid>`).
+- ✅ **Reglas del 2026-12-06 (pegadas el mismo día)**: `freno` en los tokens (`[col, fila, n]`, el 💢 amago de la caminata, vtt js/157); también en lo que el GM
+  le puede cambiar a un token de jugador. Sin pegarlas, el movimiento se guarda sin él (`caminataGuardar`).
+- 📌 **Reglas del 2026-11-29 (hay que pegarlas)**: `mensajes` delete (quien lo mandó), `mensajes_indice` delete (quien borra lo suyo) y create
+  (también para `mensajes_chats`), `mensajes_chats`, `mensajes_archivo` y `tiradas` delete (un 📣 lo borra quien lo mandó). Sin pegarlas, lo de antes
+  anda igual (mandar, leer, chats de grupo sin nombre, `/r`) y lo nuevo avisa «faltan pegar las reglas nuevas» (`Mensajes.AVISO_NUEVAS`). Probadas
+  con el emulador de Firestore (29 casos). Sin estas reglas pegadas, el juego avisa
+  «Faltan pegar las reglas de Firestore de los mensajes…».
+- 📣 **Mensajes a todo el grupo** (2026-11-24, P285.1): no tienen colección propia. Son una línea de la Mesa, `campanas/{id}/tiradas/{auto}` con
+  `desde: 'publico'`, `origen: '📣 Mensaje a todo el grupo'`, el texto en `texto` (≤1000) y sin dados (`rolls: []`, `total: 0`): entran por la
+  regla de siempre de `tiradas` (no hizo falta pegar reglas nuevas). Los lee cualquier miembro (también el GM y quien entre después) y se
+  borran como las tiradas (🗑, 🆕 Registro nuevo y la limpieza automática de lo viejo). El «leído» de lo público es por navegador
+  (`localStorage`), porque una línea de la Mesa no se edita.
 - `campanas/{id}/fichas/{auto}` — `{duenoUid, nombre, resumen: {nivel, hp,
   hpMax, sp, spMax, nitros, nitrosMax, costoMover (0 = no puede moverse), muerto, estados[{nombre, turnos, permanente, detalle,
   polaridad}], invocaciones[{id, nombre, hp, hpMax, nitros, nitrosMax,
@@ -166,7 +198,7 @@ Todo cuelga de `campanas/{idCampana}`, para que cada campaña tenga lo suyo:
   `{nombre, etiquetas[], descripcion, nivel, json, autorUid, autorNombre,
   creado}`, solo texto (el creep sin imagen, con la vida llena). La oficial
   la lee cualquier cuenta confirmada y **solo el dueño del proyecto**
-  (`rolpintoista@gmail.com`, por el email del token) la escribe. Las
+  (el director: la cuenta cuyo uid está en `director/actual`, desde el 2026-12-03; antes, por el email del token) la escribe. Las
   propuestas las crea cualquier GM con "📚 Biblioteca" en su creep; solo las
   ve su autor y el dueño, que las aprueba (pasan a la oficial), las trae a su
   mesa para ajustarlas o las rechaza. Lo maneja `comun/biblioteca.js`;
@@ -237,12 +269,16 @@ Todo cuelga de `campanas/{idCampana}`, para que cada campaña tenga lo suyo:
   el token a una ficha (pj), a una invocación de una ficha
   (`<fichaId>~<idInvocación>`, tipo pj) o a un creep: el mapa toma de ahí nombre,
   miniatura, barras (vida roja; SP azul, solo PJ) y estados. Tokens del mapa de
+  hexágonos. (Desde el 2026-11-20 el GM también puede cambiarle SOLO el `nombre` a un token de PJ, para ponerlo al día con su ficha.)
+  (Desde el 2026-11-22, **token suelto**: `descripcion?` (texto ≤ 600) en un token sin `fichaId` — un NPC u objeto, la lee cualquiera en el mapa; el
+  GM puede cambiar `nombre`, `descripcion`, `imagen` y `color` de un token `pj` sin ficha de un jugador.)
   hexágonos. Un PJ lo crea, mueve, edita y saca solo su dueño; los creeps,
   solo el GM. El GM además puede cambiar el `duenoUid` de un PJ (y nada más
   de ese token) y sacar cualquier token. Mover = un `update` de `col`/`fila`
   (+ `ruta`) al soltar. Un PJ vinculado a su ficha gasta Nitros: el mapa pide
   confirmar y descuenta `nitros` en `partes/general` + `resumen.nitros` en
-  una transacción.
+  una transacción. `pf` (2026-11-09) = el Paso fantasma del anillo, `{v, c, l, d}`: lo escribe el
+  mapa (los pasos, quien mueve; el gasto, quien tira la Evasión) — ver `docs/guia-de-diseno.md`.
 - `campanas/{id}/mapa/usos` — `{ids: {mapaId: fecha}}` (2026-10-31): cuándo se usó por última vez cada mapa (se anota al publicar: el que
   entra y el que sale). Lo escribe el GM; ordena la lista de 🗺 Mapas.
 - `campanas/{id}/mapa/activo` — `{mapaId, actualizado}`: cuál de los mapas
@@ -341,6 +377,10 @@ escribir las fichas, así que cada una aplica su propio `mantenimiento()`
   podía quedar con la ficha o gm-tools de antes de la última actualización
   mientras dura la sesión.
 
+- **`movidos` en el documento de la iniciativa** (2026-11-20, `mapa/iniciativa` y `mapas/{id}/estado/iniciativa`): `{tokenId: [rondas]}`, en qué
+  rondas se movió cada token (esta y la anterior). Lo anota la pantalla que mueve al token (cualquier miembro: no cambia `turno`, `ronda` ni la
+  cantidad de filas) y lo usan los anillos de Puntería certera y Foco (`comun/quieto.js`, `vtt-hexgrid/js/126-quieto.js`). Sin reglas nuevas.
+
 ## Respaldo de la partida
 
 Firebase gratis no hace copias de seguridad. Cualquiera baja un respaldo:
@@ -413,6 +453,7 @@ y la última posición vista se calculan en cada navegador y no se guardan.
   jugador **reclama** lo libre (su uid en `tomadoPor`, el personaje en `tomadoFicha`) o **suelta** lo suyo; **disputa** lo de otro creando un
   juego en `ppt` y anotándolo en `disputa` (en la misma transacción); quien juega lo cierra y el ítem queda a nombre del ganador. Al cerrar el
   botín, el GM manda lo reclamado en la recompensa de cada personaje (`recompensas/{auto}.items` = las plantillas) y su ficha lo suma a la
-  mochila. `campanas/{id}/ppt/{auto}` = un juego: `{a, b: {uid, nombre, ficha}, uids, motivo: {tipo: 'libre', texto} | {tipo: 'botin', botinId,
+  mochila. **🤝 Dar a un jugador** (2026-11-21, comun/dar-jugador.js) usa esa misma colección, sin reglas nuevas: una recompensa con
+  `regalo: true`, `de`, `xp: 0`, `dde`, `despojos`, `despojosMagicos`, `despojosEsp: [{nombre, cantidad}]` e `items` (una plantilla por unidad). `campanas/{id}/ppt/{auto}` = un juego: `{a, b: {uid, nombre, ficha}, uids, motivo: {tipo: 'libre', texto} | {tipo: 'botin', botinId,
   item}, jugadas: {a, b}, ronda, estado: 'jugando' | 'terminado' | 'cancelado', ganador, rendido, ultima: {ronda, a, b, res}, creado,
   actualizado}`; lo ven todos, lo empieza uno de los dos, lo juegan los dos, el GM lo puede cortar y borra los de más de un día.

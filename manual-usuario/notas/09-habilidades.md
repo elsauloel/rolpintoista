@@ -84,10 +84,14 @@ Podés **comprar la misma pasiva varias veces** y los bonos se suman. El **tope 
 | **Regeneración** | +3 HP por turno |
 | **Voluntad de hierro** | Res. mental/CC |
 | **Percepción aumentada** | Te avisa de trampas cercanas ([[Trampas]]) |
-| **Ojo avizor**, **Vista de halcón** | Más visión |
+| **Ojo avizor** | Más visión |
+| **Rango amplificado** | +1 Rango: tus armas a distancia, tus hechizos y todo lo que tiene alcance llegan una casilla más lejos |
 | **Golpe fuerte**, **Puntería**, **Ojo crítico** | Más Daño, PdG, Crítico |
 | **Pies ligeros**, **Impulso** | Evasión, Nitros |
-| **Prisa** | Vas primero en el orden de turnos (entre dos con Prisa, decide la tirada de iniciativa) |
+| **Prisa** | +5 fijo al resultado de la tirada de Iniciativa: el dado no cambia (con Iniciativa 6 tirás 1d6+5). No te pone primero por sí sola: el orden lo decide el resultado |
+| **Maestrías** (una por familia de arma, 1 Job cada una) | Bonos que valen solo con un arma de esa familia en la mano: **punzantes** (Tipo 4 cuerpo a cuerpo: +1 al daño, +1 PdG en ataque de oportunidad y por la espalda), **cortantes** (Tipo 6: +1 Parry y Bloqueo con esa arma, +1 PdG en contraataque), **hachas** (Tipo 8: desde el segundo ataque del turno, 2 No2 menos; +1 Bloqueo), **pesadas** (Tipo 10: +2 PdG, +1 Parry), **arcos** (+1 PdG, +2 Crítico potente) y **ballestas** (+1 PdG, Perfora +1) |
+| **Táctica de enjambre** (2 Job) | +1 PdG por cada aliado pegado a vos al atacar con tu arma |
+| **Aguante de trinchera** (2 Job) | +1 Defensa y +1 Defensa especial por cada enemigo pegado a vos cuando te llega el golpe |
 | **Pasos silenciosos** | No te oyen acercarte por la espalda (te ven recién pegado) y atacar por la espalda suma +1 PdG más ([[Atacar por la espalda]]) |
 | **Espalda de mula**, **Bolsillos extra** | Carga y capacidad |
 
@@ -242,7 +246,7 @@ estado: pendiente
 +++
 Apoyo: curas, buffs y ayuda al equipo. Pool de [[Clases|clase]].
 
-**Skills del borrador:** Empower (+3 a una tirada), Blessing (+1 a todas 2 turnos), Heal (4 + 1d6 HP), Shield (absorbe 14), Acelerador (casilla que da +2 No2), Endurecimiento (Def 3, Res.Esp 3), Re-roll (repetir tiradas aliadas), Smite, Transferir SP y Adrenalina.
+**Skills del borrador:** Empower (+3 a una tirada), Blessing (+1 a todas 2 turnos), Heal (4 + 1d6 HP), Shield (absorbe 14), Acelerador (casilla que da +2 No2), Endurecimiento (Def 3, Res.Esp 3), Golpe de suerte (repetir tiradas aliadas), Smite, Transferir SP y Adrenalina.
 
 **Arma elemental** (automatizada, 2026-11-04): le encantás un arma a un aliado (o la tuya) con un elemento, 🎰 al azar o ✋ eligiéndolo, por 3 turnos: cada golpe **con esa arma** que pega suma +1d6 de ese elemento (🔥 fuego ×1,5, ❄ hielo, ⚡ eléctrico, 🧪 ácido, ☠ tóxico, ☀ luz, 🌑 siniestro).
 - **No abre duelo**: al elegir a quién, el estado se pone al instante y quien lo recibe ve un aviso («🔥 Tu Lanza corta arde 3 turnos: +1d6 de fuego por golpe»).

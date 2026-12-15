@@ -86,33 +86,35 @@ async function flechaSalto(d, totalMag){
   // Con daño (regla general del 2026-10-13): salta con la mitad de lo que entró, restando la Res. eléctrica de cada uno, todas las veces que pueda
   // (`totalMag` = lo que le entró al primero). Sin daño (la relámpago): sus `saltos`.
   const conDano = !!s.dano && num(totalMag) > 1;
-  const cadena0 = conDano ? rayoCadena(id, num(totalMag)) : rayoCadena(id, Math.pow(2, n + 1)).map(c => ({...c, dano: 0})).slice(0, 1 + n);
+  const lz = {lanzador: d.atacante && d.atacante.tokenId};   // ⚡ solo a rivales de quien disparó (2026-11-18)
+  const cadena0 = conDano ? rayoCadena(id, num(totalMag), 0, lz) : rayoCadena(id, Math.pow(2, n + 1), 0, lz).map(c => ({...c, dano: 0})).slice(0, 1 + n);
   const cadena = conDano && cadena0.length > 1 ? [cadena0[0], ...(await rayoCadenaAplicar(cadena0, {callado: true}))] : cadena0;
   if(cadena.length < 2){ mesaLinea(`⚡ ${flLa(fl)} de ${d.atacante.nombre} no tuvo a quién saltar (nadie a 4 casillas o menos${conDano ? ', o no le quedó daño' : ''})`, 'recordatorio'); return; }
-  const partes = [];
+  const partes = [], estadosDe = {}, lista = [];
+  // 🎲 La Parálisis de cada salto va en el cuadro del duelo de siempre (tanda 3 de docs/auditoria-tiradas.md, 2026-11-10): la tira con su botón quien
+  // disparó (el GM puede tirar por él), de a uno, y entra con el «Aplicar» (chancesEnSecuencia, js/78).
   for(let i = 1; i < cadena.length; i++){
     const c = cadena[i], nom = c.t.oculto ? 'Alguien' : nombreDe(c.t);
     let txt = nom + (c.dano ? ` (${c.dano} de daño eléctrico${c.entro !== undefined && c.entro !== c.dano ? ` → le entraron ${c.entro}` : ''})` : '');
     const pct = num((s.paralisis || [])[i - 1]);
     if(pct > 0){
       const dd = Combatiente.chanceDado(pct) || {caras: 1, exitos: 1};
-      const sale = 1 + Math.floor(Math.random() * dd.caras), entra = sale > dd.caras - dd.exitos;
-      txt += ` · Parálisis ${pct} % (1d${dd.caras}: ${sale}) → ${entra ? 'paralizado 1 turno' : 'no'}`;
-      if(entra){
-        try{
-          const r = await dueloAplicarEfecto({...d, defensor: {...d.defensor, tokenId: c.id, nombre: nombreDe(c.t), tipo: c.t.tipo, ref: c.t.fichaId}},
-            {nombre: 'Parálisis', caras: 1, exitos: 1, dado: '', detalle: 'Parálisis 1 turno (el salto de la flecha).', spec: {nombre: 'Parálisis', turnos: 1}});
-          if(r && r.manual) txt += ' (aplicala a mano)';
-          else if(r && /no entró/.test(String(r.nota || ''))) txt += ` (${r.nota})`;
-        }catch(err){ console.error('No se pudo paralizar en el salto:', err); txt += ' (aplicala a mano)'; }
-      }
+      lista.push({tokenId: c.id, efectos: [{nombre: 'Parálisis', caras: dd.caras, exitos: dd.exitos, dado: '', detalle: `Parálisis 1 turno (el salto de ${flLa(fl)}).`, spec: {nombre: 'Parálisis', turnos: 1}}]});
+      txt += ` · Parálisis ${pct} % (en el cuadro del duelo)`;
     }
     partes.push(txt);
   }
+  if(lista.length && typeof chancesEnSecuencia === 'function') chancesEnSecuencia(d, lista, `${fl.nombre}: el salto`);
   const saltos = cadena.slice(1).map((c, i) => ({desde: cadena[i].id, hacia: c.id}));
   const resultado = partes.join(' → ');
-  momentoAbrir({tipo: 'rayo', icono: '⚡', titulo: `${fl.nombre}: salta`, estado: 'listo', datos: {saltos}, resultado});
-  mesaLinea(`⚡ ${flLa(fl)} de ${d.atacante.nombre} saltó: ${resultado}`, 'recordatorio');
+  // 🔢 (2026-11-09) el «−X», «¡Parálisis!» y el reporte, como todo rayo que salta (js/110)
+  if(typeof rayoFxPublicar === 'function' && conDano){
+    rayoFxPublicar({titulo: `${fl.nombre}: salta`, icono: '⚡', fuente: `${flLa(fl)} de ${d.atacante.nombre}`, resultado,
+      golpe: {id, entro: num(totalMag)}, saltos: cadena.slice(1).map((c, i) => ({id: c.id, desde: cadena[i].id, dano: c.dano, entro: c.entro, antes: c.antes, despues: c.despues, estados: estadosDe[c.id] || []}))});
+  }else{
+    momentoAbrir({tipo: 'rayo', icono: '⚡', titulo: `${fl.nombre}: salta`, estado: 'listo', datos: {saltos}, resultado});
+    mesaLinea(`⚡ ${flLa(fl)} de ${d.atacante.nombre} saltó: ${resultado}`, 'recordatorio');
+  }
 }
 
 /* 🏹 LOS VIROTES QUE HACEN ALGO EN EL MAPA (2026-10-10, dueño: «la tanda de ballestas que necesita el mapa»; docs/ideas-ballestas.md).
@@ -137,29 +139,31 @@ async function flechaAlPegar(d, invulnerable){
 }
 async function virotEstalla(d, celda, pego){
   const fl = d.ataque.flecha, quien = (d.atacante && d.atacante.nombre) || 'Alguien', donde = pego ? `sobre ${d.defensor.nombre}` : 'donde cayó';
-  if(fl.humo){ await crearNiebla(celda, 1, {nombre: fl.nombre, zonaTurnos: 2}); mesaLinea(`💨 El ${fl.nombre} de ${quien} soltó una nube de humo ${donde} (diámetro 3, 2 turnos)`, 'recordatorio'); }
+  if(fl.humo){ await crearNiebla(celda, 1, {nombre: fl.nombre, zonaTurnos: 2, ...(d.atacante && d.atacante.ref ? {fichaId: d.atacante.ref, casteadorTipo: d.atacante.tipo} : {})}); mesaLinea(`💨 El ${fl.nombre} de ${quien} soltó una nube de humo ${donde} (diámetro 3, 2 turnos)`, 'recordatorio'); }
   if(fl.luz){
     await crearElementoZona(celda, {radio: 1, turnos: 3, nombre: fl.nombre, luz: true, color: '#FFE9A0', alfa: 25, enMantenimiento: false});
     mesaLinea(`✨ El ${fl.nombre} de ${quien} prendió una bengala ${donde} (diámetro 3, 3 turnos)`, 'recordatorio');
   }
   if(fl.explota){
-    const afectados = [...tokens.values()].filter(t => t && distanciaHex(t, celda) <= 1);
-    if(!pego){   // al fallar lo ve la pantalla de quien disparó, que no puede tocar la vida de los demás: queda para el GM
-      mesaLinea(`💥 El ${fl.nombre} de ${quien} explotó ${donde}: ${fl.explota} de fuego a ${afectados.length ? afectados.map(t => t.oculto ? 'alguien' : nombreDe(t)).join(', ') : 'nadie'} (el GM lo aplica a mano)`, 'alerta-roja');
-      return;
-    }
-    const partes = [];
-    for(const t of afectados){
-      const v = Math.max(0, num((tirarDados(fl.explota) || {}).total));
-      try{
-        const rz = await resistenciasDe(t, 'fuego');
-        if(t.tipo === 'creep') await danioCreep(t, String(v), true, 0, rz.res, {magico: true});
-        else if(puedoMover(t)) await (String(t.fichaId).includes(SEP_INVOCACION) ? danioInv : danioPj)(t, String(v), true, 0, rz.res, {magico: true});
-        partes.push(`${t.oculto ? 'alguien' : nombreDe(t)} ${v}${rz.res ? ` (− Res. fuego ${rz.res})` : ''}`);
-      }catch(err){ console.error('No se pudo aplicar la explosión:', err); partes.push(`${nombreDe(t)} ${v} (a mano)`); }
-    }
-    momentoAbrir({tipo: 'golpe', icono: '💥', titulo: `${fl.nombre}: explota`, estado: 'listo', resultado: partes.join(' · ') || 'no alcanzó a nadie', datos: {chico: true}});
-    mesaLinea(`💥 El ${fl.nombre} de ${quien} explotó ${donde}: fuego ${fl.explota} (diámetro 3) — ${partes.join(' · ') || 'no alcanzó a nadie'}`, 'recordatorio');
+    // 🎲 Tanda 2 de docs/auditoria-tiradas.md (2026-11-10): el fuego de la explosión lo tira quien disparó, con su botón, en el cuadro del duelo de
+    // siempre (danoDuelo, js/78), uno por uno, para cada token a 1 casilla o menos (él también, si quedó cerca). Lo aplica el camino de siempre: sin
+    // Defensa ni Defensa especial, con la Res. fuego. Peguen o no (antes, al errar, quedaba a mano para el GM: ahora cada daño lo aplica quien lo recibe).
+    const afectados = [...tokens.entries()].filter(([, t]) => t && distanciaHex(t, celda) <= 1);
+    const ocultos = afectados.filter(([, t]) => t.oculto), aVista = afectados.filter(([, t]) => !t.oculto);
+    const idA = d.atacante && d.atacante.tokenId, yo = idA && typeof yoDeToken === 'function' ? yoDeToken(idA) : null;
+    const nombres = aVista.map(([, t]) => nombreDe(t));
+    const resultado = `${fl.explota} de fuego (diámetro 3) a ${nombres.length ? nombres.join(', ') : 'nadie'}${ocultos.length ? ` (y a alguien más: a mano)` : ''}`;
+    momentoAbrir({tipo: 'golpe', icono: '💥', titulo: `${fl.nombre}: explota`, estado: 'listo', resultado: `${resultado}. ${yo && aVista.length ? `${quien} tira el daño de cada uno en el cuadro del duelo.` : ''}`.trim(), datos: {chico: true}});
+    mesaLinea(`💥 El ${fl.nombre} de ${quien} explotó ${donde}: ${resultado}${aVista.length && !yo ? ' — aplicalo a mano (su token no está en el mapa)' : ''}`, 'recordatorio');
+    if(!yo || !aVista.length || typeof danoDuelo !== 'function') return;
+    (async () => {
+      await contiendaPausa();
+      for(const [id] of aVista){
+        if(!tokens.get(id)) continue;
+        const r = await danoDuelo({yo: {...yo, nombre: quien}, deTokenId: idA, aTokenId: id, nombre: `💥 ${fl.nombre}: explota`, formula: fl.explota, tipo: 'fuego', directo: true, esperar: true});
+        if(r && (r.cancelado || r.falla)) break;
+      }
+    })().catch(err => console.error('No se pudo abrir el daño de la explosión:', err));
   }
 }
 async function viroteRebota(d){
@@ -174,7 +178,7 @@ async function viroteRebota(d){
   const a = d.ataque;
   try{
     await Duelo.crear({yo: {ref: d.atacante.ref, tipo: d.atacante.tipo, nombre: d.atacante.nombre},
-      ataque: {tipo: 'habilidad-arma', habNombre: `Rebote del ${fl.nombre}`, armaId: a.armaId || '', armaNombre: a.armaNombre || '', tipoDado: num(a.tipoDado), mods: {pdg: -2}, efectos: fl.efectos || []},
+      ataque: {tipo: 'habilidad-arma', habNombre: `Rebote del ${fl.nombre}`, armaId: a.armaId || '', armaNombre: a.armaNombre || '', tipoDado: num(a.tipoDado), mods: {pdg: -2}, efectos: fl.efectos || [], secundario: true},
       flecha: {nombre: `${fl.nombre} (rebote)`, efectos: fl.efectos || [], perfora: num(fl.perfora)}},
       {id: otro.id, nombre: nombreDe(otro), tipo: otro.tipo, fichaId: otro.fichaId, duenoUid: otro.duenoUid}, idA);
     return true;

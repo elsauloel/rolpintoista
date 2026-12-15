@@ -49,23 +49,149 @@
 > (dueño, 2026-11-05, visto en «Claude · pruebas»). 12) ✅ (hecho 2026-11-05; queda solo en «+ Otro stat» de los editores y en las páginas de auditoría) **Sacar el Tipo 12 de todos lados por ahora** (dueño, 2026-11-05: «sacalo de todos lados por ahora»): las Acciones de los creeps,
 > su lupa, la Botonera y cualquier otra pantalla que lo muestre (resistencias a crítico, Tipo de arma); la ficha lite ya no lo muestra. 13) ✅ (hecho 2026-11-05, `aguaPasos` en `vtt-hexgrid/js/50-superficies.js`, solo dibujo: no escribe nada en Firebase) **💧 Pasos en el agua**: al caminar por un charco o una zona de agua, cada paso deja **ondas** (ripples) que se abren y se
 > apagan detrás del token (dueño, 2026-11-05). 14) **🚩 Áreas como estados, caso por caso** (dueño: «lo revisaría caso a caso»): las zonas persistentes, el miedo y el Muro de escudos,
-> que quedaron afuera del estado derivado. 15) ⏳ (no se llegó en la tercera tanda, 2026-11-05) **Probar el Tótem de silencio en el mapa** (solo se probó con la prueba automática). 16) **🦘 El Salto, en dos tiempos** (dueño, 2026-11-05): al caer, **siempre pregunta «¿Atacar?»**; con Sí, si hay un solo rival
+> que quedaron afuera del estado derivado. 15) ⏳ (no se llegó en la tercera tanda, 2026-11-05) **Probar el Tótem de silencio en el mapa** (solo se probó con la prueba automática). 16) ✅ (hecho 2026-11-05, `vtt-hexgrid/js/105-salto-casilla.js` `saltoSinAtacar`; falta probarlo en el mapa, ver docs/pruebas-en-el-mapa.md) **🦘 El Salto, en dos tiempos** (dueño, 2026-11-05): al caer, **siempre pregunta «¿Atacar?»**; con Sí, si hay un solo rival
 > pegado se abre el ataque directo, si hay varios «Elegí el objetivo», y el ataque lleva el bono propio del Salto (+1 PdG, frecuente +1). Se puede
 > **saltar sin atacar**. El **costo se divide**: primero el salto (lo de la habilidad), después el ataque (sus No2, solo si ataca). Personajes y creeps.
-> 17) **⬡ Áreas como estados, lo decidido caso por caso** (dueño, 2026-11-05): **Muro de escudos del Escudo de la falange** → estado derivado
+> 17) ✅ (hecho 2026-11-05, `vtt-hexgrid/js/103-estandartes-info.js` `zonasComoEstados` / `zonaEstadoDetalle` y el Muro con `muroDe`; probado con tokens de mentira, falta con una zona de verdad: docs/pruebas-en-el-mapa.md) **⬡ Áreas como estados, lo decidido caso por caso** (dueño, 2026-11-05): **Muro de escudos del Escudo de la falange** → estado derivado
 > «🛡 Muro de escudos (+2 Def)» mientras tengas al lado un aliado con escudo (solo informa; el golpe ya lo suma). **Zonas persistentes** → estado
 > derivado «⬡ En la <zona>» mientras estés adentro, que **explique qué te va a pasar y cuándo** (p. ej. «al empezar la ronda / al moverte adentro, tirás
 > Res.Esp: si perdés, Veneno ×3»), además del estado que ya te deja al entrar. **El miedo**: sin respuesta todavía (¿queda como está?).
+> 18) **🕵 Investigar por qué se vaciaron los tokens de «Mapa 1» en «Claude · pruebas»** (2026-11-05): a las 13:39 (Arg.) GM Tools mostraba 14 creeps
+> en el tablero de Mapa 1; a las 14:56 no quedaba ningún token (17 en la copia del 4/11: el Estandarte de Escarabajo de cobre, el Tótem de silencio de
+> Bruja del pantano, Tanque/Warrior/Ladrón/Tunelero/Chamán/Bosque (prueba), los 4 Goblins de prueba, Escarabajo de cobre y su copia, Bruja del pantano,
+> Coloso de mineral). Los creeps siguen existiendo. **Pista del dueño**: «borré de la lista de iniciativa algunos creeps que figuraban muertos, pero no
+> borré ningún token». Revisar qué hace el ✕ de la iniciativa (y la sincronización tokens↔GM Tools, el Mapa 1 como `mapas/_principal`), arreglarlo
+> para que no se repita. **Devolver los 17 tokens a sus lugares** (copia: scratchpad pg/FIN2.json): **autorizado por el dueño** (2026-11-05: «volvé a
+> poner los 17 tokens cuando termines con la cola de pendientes de programación») → al final de la cola, después del punto 19.
+> ✅ **Hecho el 2026-11-05**: 18 tokens de vuelta en «Mapa 1» (2 se saltearon porque ya tienen token en otro mapa: Coloso de mineral en
+> «Mazmorra de pruebas» y Bruja del pantano en «Clon origen»). Falta lo que no se puede reconstruir: iniciativa, fondo, niebla y modo del Mapa 1, y
+> qué mapa ven los jugadores (ofrecerle al dueño volver a publicar «Clon origen»).
+> 19) ✅ (hecho 2026-11-05, cuarta tanda: todo probado con clics; dos arreglos chicos — ver `pruebas-en-el-mapa.md`) **Las 7 pruebas del mapa que no llegaron en la tercera tanda** (al final de la cola): Contraataque ganando el Parry aunque pierda el Bloqueo,
+> Devolver gentileza y el caso sin ninguna; el Salto de punta a punta (personaje y creep) y el Takle; la Mala sombra; Patotear; las ondas del agua vistas
+> desde otra pantalla; el Tótem de silencio; Apuntar y Marcar con el potente; el cuadro del duelo encima del gancho de Arrastrar.
+
+> **🐾 Adaptar a bestia los «skills esenciales» (2026-11-07, dueño: «cuando terminemos esto y tengamos tiempo, encarar la adaptación a bestia de la
+> gran parte de los skills de creep que ya tenemos auditados, que vamos a llamar skills esenciales»).** Hoy algunas habilidades tienen su gemela de bestia
+> (Colmillos que perforan, Desgarro, Zarpa certera, Destripar, Morder la herida…) y otras no; y las humanoides se van rehaciendo (2026-11-07: Tajo brutal →
+> Tajo al tendón, Corte certero → Corte en la arteria, sale Corte profundo) **sin tocar todavía las de bestia**. Tarea: recorrer los skills esenciales
+> (los auditados del pool), decidir cuáles tienen versión bestia y con qué nombre/sabor (mordida, zarpa, cornada…), poner al día las gemelas viejas y
+> crear las que falten. Después de la ronda de niveles 2 a 5 de los creeps esenciales.
+
+> **☠ Balance del veneno acumulable (Envenenador nv5) (2026-11-07, abierto; dueño: «dejá el nivel 5 así potente, así probamos cómo balancear algo
+> que se puede llegar a romper por balance»).** El Veneno se suma entero y dura tantos turnos como stacks (1 de daño por stack, baja uno por turno:
+> N stacks ≈ N·(N+1)/2 de daño). El L2 Envenenador nv5 (Daga de la viuda verde, Veneno 3 siempre + Anillo del pantano, +1 stack por veneno) deja 12
+> stacks con una Ráfaga de cortes (≈ 78 de daño en el tiempo) y 8 con la Hoja envenenada (≈ 36), encima de lo que ya tuviera. Ideas a evaluar: tope de
+> stacks, que el veneno nuevo no sume sino que renueve, que la Ráfaga aplique el veneno una sola vez, o subirle el costo. Probarlo en una pelea.
+
+> **⚖ Sobrepeso en los creeps (2026-11-11, dueño: «anotá en pendiente, cuando terminemos con los esenciales: revisar las consecuencias de
+> contemplar el sobrepeso para creeps»).** Hoy el sobrepeso (−1 a la Evasión por punto de más o 1 No2; +1 No2 al Parry, Poner escudo y dodge roll)
+> es solo de los personajes. Revisar qué pasaría si los creeps también lo tuvieran: cuántos creeps esenciales y de la biblioteca quedarían con
+> sobrepeso con su equipo actual, cómo cambia su balance, y si conviene ajustar equipo o Carga máxima. **Hacerlo al terminar los creeps esenciales.**
+
+> **🗡 Letalidad del Asesino de las sombras nv5 (2026-11-09, abierto; para la ronda de balance).** Degollar por la espalda saliendo del sigilo
+> (Puñal de sombra +2 PdG y +2 de daño en sigilo, Paso ligero) llega a PdG 25 y 1 dado + 17 de daño, con Crítico frecuente +2 y potente +7: tumba a
+> casi cualquier personaje de un golpe. El precio: termina su turno, pasa al final del orden y queda Expuesto (Def 1, Evasión a la mitad). Idea a
+> evaluar: que el +2 de sigilo del Puñal no se sume con Degollar. Probarlo en una pelea.
+
+> **⭐ Después de los creeps esenciales (dueño, 2026-11-12):** (1) el costo en SP de los hechizos de los magos (abajo, con prioridad); (2) **evaluar el
+> sobrepeso en los creeps** (ver «⚖ Sobrepeso en los creeps»); (3) **probar balancear los creeps para que TODOS usen SP** en lugar de turnos de espera
+> (cooldown): qué SP máximo y regeneración les daría su atributo, cuánto costaría cada habilidad en SP, y si se juegan mejor así.
+> (4) **revisar el costo en No2 de las varitas** (dueño, 2026-11-12): hoy, por ejemplo, la Varita del relámpago cuesta 1 No2 + 3 SP (o 4 No2) y el
+> No2 sube 1 por cada uso más en el turno.
+> **⭐ PRIORIDAD apenas terminen los creeps esenciales (dueño, 2026-11-12: «apenas terminemos con los esenciales vamos a encarar esto»):** el
+> costo en SP de los hechizos de los magos (ej.: la Centella cuesta «tanto SP como su Especial» → 14 SP de 42 en el Mago del rayo nv2).
+> **🔥 Cómo costear el daño mágico de los creeps (2026-11-06, abierto; dueño: «no me termina de cerrar… me haría rediseñar todas las armas
+> mágicas y las skills mágicas; quizás le pondría un valor fijo»).** Hallazgo: con el Piromante nv3 (Esp 16, Ef.Esp 17) la Lengua de fuego hace ≈ 13
+> por 16 SP y la Bola de fuego ≈ 13 a cada uno por 16 SP, mientras el Mago jugador hace con 16 SP un Rayo mágico ≈ 34½ directo, y con 4 SP un Orbe
+> arcano ≈ 10½ a cada uno. Opciones vistas: (a) ½ Ef.Esp en los de a uno y ¼ en los de área; (b) X = el SP que paga es el daño (2d6 + X a uno,
+> 2d6 + X/2 en área; hay que programar el X para creeps); (c) **valor fijo** de SP y de daño, solo para los hechizos de creep (no toca armas ni
+> clase). Mientras tanto quedan como están (2d6 + ¼ Ef.Esp, SP = su Especial).
 
 > **🖥 Para cuando el dueño está en la compu** (2026-10-15, dueño: «hay pendientes generales y otros exclusivos de cuando estoy en la compu;
 > cuando te diga "estoy en la compu", fijate qué pendientes tengo para hacer desde acá»). Lo que necesita al dueño sentado: decisiones con boceto a la
 > vista, probar con su cuenta, pegar reglas.
+> - [x] (2026-11-23, dueño: «que queden») **📺 Mirar los círculos de luz del teletransporte, junto con la tele** (dueño, 2026-11-23, P289 punto 1: «anotalo para revisar en la compu»).
+>   Hoy, al teletransportarse, además de la tele salen dos círculos que laten (violeta donde se fue, azul donde llega) con un hilo punteado entre los
+>   dos. Verlo en pantalla y decidir si se quedan o va solo la tele.
+> - [ ] **🐢 Mirar los círculos con «reducir movimiento»** (dueño, 2026-11-23, P289 punto 3: «no lo entiendo bien, anotalo para ver en la compu»).
+>   «Reducir movimiento» es una opción de la compu (Windows/Mac) para la gente a la que le molestan las animaciones: con ella prendida, la tele no
+>   se muestra (el token salta), pero los círculos siguen. Verlo juntos y decidir si los achicamos.
+> - [ ] **🎁 Revisar el botín cuando un jugador maneja dos personajes** (dueño, 2026-11-20: «revisar qué pasa con el botín cuando un jugador maneja dos personajes. Me imagino que uno debería poder tener como una pestaña de botín por cada personaje y poder elegir cambiar de pestaña con tal o cual personaje»). Visto en las pruebas del mismo día: el Jugador 1, con dos personajes, recibió dos «Botín concluido» y en pantalla quedó uno solo a la vista. Idea a diseñar: una pestaña por personaje en la ventana del botín.
+> - [ ] **⬆ Cómo configurar la automatización de subir de nivel un skill** (dueño, 2026-11-20, dictado: «Vicente [¿Bizzante? a confirmar] quiso mejorar el nivel de Arma elemental y le dije que sí, le aumentaba un poco el daño, no me acuerdo bien qué más. Anotá para ver en la compu cómo configurar la automatización de subir de nivel un skill»). A ver juntos: qué cambia en una habilidad al subirla de nivel (daño, duración, costo…), dónde se configura eso y cómo se aplica solo; y, puntual, dejar bien el Arma elemental mejorada de ese personaje en El origen (el dueño no recuerda qué más le había dado además del daño).
+> - [ ] **🎵 Música en el programa** (dueño, 2026-11-20: «anotalo como tarea para laburar desde la pc»). Lo conversado: tres escalones. (1) Música de fondo que maneja el GM: botón 🎵 en el mapa, elige un tema y les suena a todos; pausa, cambio y corte; cada jugador con su volumen y su silencio (fácil, ~1 día; mismo mecanismo que ya sincroniza el mapa). (2) Música que cambia sola: un tema por mapa, otro al pasar a combate, taberna, tienda, «Batalla terminada», con el GM pudiendo pisarla a mano. (3) Efectos de sonido enganchados a las animaciones. Trabas: el repo es público (no subir música con derechos: música libre guardada en el sitio, o un enlace a un audio que pega el GM; YouTube/Spotify andan peor) y el navegador no deja sonar nada hasta un clic (cartelito «🔊 Activar sonido»). Recomendado: arrancar por el 1 con enlaces del GM + una lista corta de temas libres. Falta decidir con el dueño: de dónde sale la música y si se busca una primera tanda libre. **Sumar también** (dueño, 2026-11-22): un sonido al llegar un mensaje privado ✉.
+> - [ ] **🏹 Ver cómo quedó el carcaj, y de paso probar cómo se equipan mochilas y cinturones** (dueño, 2026-11-20: «anotar en lista para ver en la pc, cómo se ve el tema del carcaj. De paso también probar cómo se equipan mochilas y cinturones»). Del carcaj: el «Carcaj incluido 0 / 5» al equipar un arco o una ballesta, los botones «→ Carcaj (N)» / «→ Mochila (N)» / «Cargar todo lo que entre» / «Vaciar a la mochila», y que el Carcaj de cuero (10) ya no viene de regalo con el arco.
+> - [ ] **🍺 Diseñar algún «minijuego» para jugar en las tabernas (dueño, 2026-11-20: «también para lista de ver en pc, diseñar algún "minijuego"
+>   para jugar en las tabernas»).** Pensarlo juntos en la compu: qué juego (dados, cartas, pulseadas, truco, taba…), entre quiénes (jugadores entre sí,
+>   contra un parroquiano que maneja el GM), si se apuesta oro y cómo se ve en el mapa. Hay de dónde partir: el ✊ piedra, papel o tijera (`comun/ppt.js`),
+>   que ya juega dos de la partida en vivo y deja el resultado en la Mesa.
 > - [x] (2026-11-03: hecho por el dueño) **🏃 Prisa de verdad para Rockardo en El origen (2026-10-31, dueño: «para cuando esté en la compu, agregarle la prisa real a Rockardo»).**
 >   Su «Prisa» está escrita a mano (sin el +1 Prisa), así que el mapa no lo pone primero al ordenar los turnos. Desde la nube no se puede: la ficha
 >   es de su jugador y el GM de El origen es la cuenta del dueño. Pasos (GM de El origen): abrir la ficha de Rockardo → «✎ Editar como GM» → en
 >   Pasivas, borrar su Prisa → «+ Pasiva» → catálogo → Prisa (cuesta lo mismo, 1 de Job). En «Claude · pruebas» ya se hizo y se probó en el mapa.
 > - [x] (2026-11-03: pegadas; probado el «👁 Ver completa» desde un jugador) **📋 Pegar las reglas de Firestore (2026-10-30): `creeps/<id>/publico`** — la imagen completa de un creep, para el «👁 Ver completa» de su tarjeta del mapa. Sin pegarlas, el botón no aparece (GM Tools no puede publicar la imagen) y nada más se rompe.
 >   Después, probar «👁 Ver completa» (la 🪪 de un creep desde un jugador) y «Elegir otra imagen» con una foto real.
+> - [x] ✅ (2026-11-19, dueño: «bien… técnicamente también debería poderse quitar»: los tres detalles quedan; quitarlo desde el mismo menú, a la cola) **😇 Ver los tres detalles del Pacto (P244) (dueño, 2026-11-19: «lo del pacto tengo que verlo bien en la compu»).** Lo que quedó mientras tanto:
+>   el 😇 del token sale solo con el Pacto gastado; si el que lo marca en la ficha es el GM, no se le pregunta nada; pasarlo a mano de Sí a No no pregunta
+>   ni deja línea en la Mesa. Va junto con el punto de abajo (dónde va el botón).
+> - [ ] **🪧 La espera entre misiles de la Andanada (dueño, 2026-11-19: «lo de la andanada también… para ver en la compu»).** El cartel del misil
+>   siguiente espera a que se cierre el cuadro del anterior, que se cierra solo a los 10 segundos (o antes con «Listo, cerrar»): puede haber hasta 10
+>   segundos entre misil y misil. ¿Se acorta (por ejemplo a 4)?
+> - [x] ✅ (2026-11-19, dueño: «renovarlo desde el token como gm me gustó cómo quedó») **😇 Revisar dónde va el botón de renovar el Pacto (dueño, 2026-11-19: «yo pensaba que fuera más con el botón que está fijado en la barra
+>   superior, pero déjalo como está y después lo reviso en la compu»).** Hoy está en el menú «⋯» del token de un personaje (aparece con el Pacto gastado;
+>   lo usan el GM y el jugador dueño). El dueño pensaba en el 😇 fijo de la barra de arriba (el halo del Pacto, `comun/flotantes.js`). Verlo juntos.
+> - [ ] **🔀 Ver el Intercambio arcano y el Arcano niveles 4 y 5 (dueño, 2026-11-19: «anota esto para ver en la compu»).** Programado y probado
+>   desde la nube (2026-11-18/19, «Claude · pruebas 2»). Con el Arcano 4 o 5 (M4): a un aliado lo cambia de lugar sin tirada; a un rival, su PdG.Esp
+>   contra la Res.Esp (si gana, se cambian de lugar con la animación de televisor viejo, ver abajo; si no, nadie se mueve). 5 SP fijos y 2 No2. Ver también los números
+>   de los dos niveles (nv4: vida 50, No2 7, SP 54, Rango 7; nv5: vida 50, No2 8, SP 57, Rango 8) y la Andanada con sus 9 SP fijos.
+> - [ ] **📺 Ver la animación del Intercambio arcano (2026-11-19, cola de programación).** Los dos tokens se apagan como un televisor viejo (se aplastan
+>   en una raya, la raya se achica a un punto) y se prenden cada uno en la casilla del otro, en todas las pantallas; el cuadro del duelo se repliega
+>   mientras dura y vuelve. Probarla con el Arcano 5 a un aliado y a un rival. Videos de la nube: `intercambio-tv-aliado-j1.mp4` (y en cámara lenta).
+> - [ ] **✨ Ver la animación de la Lanza arcana (2026-11-19, cola de programación).** La carga violeta en el Arcano, la lanza de luz que recorre la
+>   línea con su estela, las chispas en cada uno que atraviesa y el destello blanco (Deslumbrado) en los que no la esquivaron. Con el Arcano 2 a 5 (M4),
+>   en una línea con dos o tres. Videos de la nube: `lanza-arcana-j1.mp4` (y en cámara lenta).
+> - [ ] **🏹 Ver el Abanico en el mapa (dueño, 2026-11-18: «anotar probar el abanico en el mapa, en la lista de cosas para hacer en la computadora»).** (2026-11-19, dueño: «esto también amerita un test desde la pc»: en la nube ya se vio que un aliado dentro del cono no recibe nada; verlo vos.)
+>   El Hunter de nivel 5 (R4) suelta el Abanico (cono al frente, 16 casillas): una tirada de PdG contra la Evasión de cada rival del cono y, a los que
+>   les gana, el daño del arco (una sola tirada para todos). Ver que agarre a los del cono, que no toque a sus aliados y que el daño se aplique bien.
+> - [ ] **🏃 El dodge roll de un área: revisado y arreglado (2026-11-14); queda verlo en la compu.** El dueño pidió: «fijate si el problema es que el cartel
+>   quedara tapado… valete de la cuenta de jugador y la de GM» y la regla de los No2. Un ayudante lo volvió a probar con las dos cuentas a la vez
+>   (capturas de las dos pantallas en cada paso), arrastrando bien el token. **Qué fallaba (tres cosas, las tres arregladas):**
+>   1. **El duelo del ataque de oportunidad no se abría para el que esquiva.** Si el rival le pegaba de oportunidad, el cuadro de ese duelo le quedaba
+>      como un botón chico abajo («⚔ Ver duelo…»), porque ya tenía otro cuadro (el «¿Esquiva?») minimizado. Nadie tiraba la Evasión y todo quedaba
+>      esperando. Ahora un duelo nuevo donde te toca hacer algo se abre aunque tengas otro minimizado.
+>   2. **Se daba por «sigue adentro» antes de tiempo.** Si el ataque de oportunidad lo frenaba a mitad de camino (todavía adentro del área), el mapa
+>      revisaba ahí mismo y lo daba por que se quedó, aunque después el rival lo dejara pasar y saliera. Ahora espera a que termine de moverse.
+>   3. (Lo que se sospechaba) **el cartel tapado**: ya estaba arreglado del día anterior; en las pruebas se vio siempre arriba.
+>   **Regla del ataque de oportunidad en el dodge roll (dueño, 2026-11-14):** al que originó lo que se esquiva (el que te atacó, o quien lanzó el área) no
+>   le da oportunidad; a otro rival pegado, sí. Así quedó en el dodge roll de un área (Tormenta, Meteoro y las áreas del duelo) y en el de Tronco de
+>   huída y el del arco (antes esos dos no le daban oportunidad a nadie). Al que se le niega, le llega el aviso «se alejó con un dodge roll: no permite
+>   ataque de oportunidad». Los movimientos libres que no son dodge roll (Hit and run, Disparo y repliegue, Bomba de humo, la huida del robo) siguen sin
+>   darle oportunidad a nadie.
+>   **Regla de los No2 (dueño, 2026-11-14):** con 0 No2 o más, el dodge roll se puede hacer aunque cueste más (queda en negativo); con los No2 **ya en
+>   negativo, no hay dodge roll**: en la ronda de «¿Esquiva?» no se le ofrece «Sí, esquiva», le sale a él y al GM «X no puede esquivar: sus No2 están en
+>   −N. Se queda en el área» con «Entendido», y la ronda sigue. Igual en la fase de dodge roll de las otras áreas del duelo. El de Tronco de huída y el
+>   del arco no cambiaron: Tronco se hace aunque no alcancen (y si ya estaba en negativo, pregunta «Hacerlo igual»); el del arco necesita que alcancen.
+>   **Probado en el mapa** (Meteoro, mapa propio, J1 con Prueba Uno y el GM): sin rival pegado → salió; con una rata pegada, el GM «dejarlo pasar» →
+>   salió; el GM «atacar» → se abrió el duelo para los dos, se resolvió y al volver a arrastrar salió; el que lanzó pegado → sin oportunidad, con el aviso
+>   al GM; frenado a mitad de camino y dejado pasar → salió (antes: «sigue adentro»); con 0 No2 → esquivó y quedó en −2; con −1 → el aviso en las dos
+>   pantallas y le cayó el meteoro. **Para ver vos en la compu:** lo mismo con Larry en una mesa real.
+>   (Visto de paso, sin tocar: un personaje en 0 de vida, inconsciente, igual pudo arrastrar su token para terminar el dodge roll.)
+> - [x] **🧹 Auditoría de los mapas de «Claude · pruebas» (dueño, 2026-11-18: «buscando tokens obsoletos que no tengan respaldo, y limpialos… tomá
+>   las decisiones vos»).** Hecha por Claude por la API: 3 mapas vivos (Mapa 1, Prueba · Trampas en flor, Prueba · Tormenta y Meteoro), 29 tokens.
+>   Borrado 1 token sin respaldo (un creep «asd» de Mapa 1 sin creep detrás). 32 creeps seguían anotados en 7 mapas ya borrados (sin token): 6 de
+>   prueba descartables borrados (Rata de carteles 1 y 2 y 4 «(refuerzo)» de la Plaga) y los otros 26 pasados a la 🎒 Reserva (no se pierde nada:
+>   goblins del culto, Basilio, el Escudero, magos…). Los creeps de prueba con token en Mapa 1 (Goblins de prueba, Warrior (prueba)…) tienen
+>   respaldo: quedaron.
+> - [x] **😵 Un caído no esquiva (decidido por el dueño, 2026-11-14: «al personaje caído no le tienen que aparecer ni siquiera notificaciones de
+>   esquivar ni nada»).** Pasó a la cola de programación (`docs/cola-de-pruebas.md`).
+> - [ ] **🌩☄ Ver en el mapa la Tormenta arcana y el Meteoro de a uno (dueño, 2026-11-13: «cuando esté en la compu, ver el resultado de la tormenta
+>   arcana»).** Hecho y probado por un ayudante (commit b3a05dfc): el área sigue al mouse (todas las de área), el d20 en el cuadro, la ronda de
+>   «¿Esquiva?» por iniciativa, la lluvia con contador, el daño de a uno (creeps Nd4+1); el Meteoro, la misma ronda y el daño de a uno. Para mirar:
+>   (1) el token que no se mueve en el dodge roll: ver el punto de arriba; (2) los carteles que piden algo ahora van encima del cuadro del duelo, en todo
+>   el mapa; (3) el dodge roll de un área sigue dando ataque de oportunidad al alejarse de un rival (dueño, 2026-11-14: queda así); (4) antes de tirar el daño aparece el
+>   cartel genérico «no hay nada que resistir: se aplica».
+> - [ ] **🎲 Bloque 4 de la auditoría de tiradas: seguir en el cartel de las zonas (dueño, 2026-11-13; Soltarse, Confusión y la tirada extra de la zona → quedan como están, dueño 2026-11-19).** Decididos: Retirada, Recuperarse, Reflejos, el 1d6 del
+>   Escudo elemental y el Malviaje → quedan como están; Inamovible → al cuadro del duelo (hecho). Quedó preguntado Soltarse (¿queda con su cartel, o al
+>   cuadro del duelo? con ayuda se suman varias tiradas de un lado). Después: Confusión, la tirada extra de las zonas y las zonas una por una.
 > - [ ] **👀 Pruebas que tiene que ver el dueño (2026-10-30, dueño: «lo que tengo que ver yo, anotalo en pendiente para cuando esté en la compu»)** —
 >   detalle en `docs/pruebas-en-el-mapa.md`: el 💪 Empower desde juan (pagar, tirar en un duelo y dárselo a un aliado); ✨ levantar un arma con un clic
 >   en combate (en tu turno y fuera de él); 🤺 el desarme (el cartel, la ruleta, el duelo que vuelve) y un Warrior desarmando desde su cuenta; ⏬ la
@@ -80,7 +206,7 @@
 >   grieta y Grimorio), 🏹 Virote marcador desde el carcaj con la Ballesta de mano («¿Qué virote?», Marcado 2 turnos, carcaj 2 → 1) y la tienda
 >   cerrada en la ficha suelta (el cartel «🔒 Cerrada», sin carrito ni Vender; al reabrirla, «El GM abrió la tienda»). Detalle en
 >   `docs/pruebas-en-el-mapa.md`. Todo restaurado.
-> - [ ] **🤖 Escanear grupo → Proponer creeps (2026-10-30, dueño: «anotalo para cuando esté en la compu»)**: probar la respuesta de la IA (usa la
+> - [x] ✅ (2026-11-19, dueño: «esto marcalo como hecho») **🤖 Escanear grupo → Proponer creeps (2026-10-30, dueño: «anotalo para cuando esté en la compu»)**: probar la respuesta de la IA (usa la
 >   clave de OpenRouter del dueño).
 > - [x] **✊ Ver el desempate del duelo — hecho por el dueño el 2026-10-30 (gana juan con piedra, papel o tijera). (2026-10-30, dueño: «creá una situación de duelo que llegue a tener que tirar un desempate, dejá el duelo ahí y
 >   yo voy a la compu y veo cómo se resuelve»).** En «Claude · pruebas» quedó abierto un duelo **Warrior (prueba) contra juan**, en «⚖ ¡EMPATE!» (10 a
@@ -98,7 +224,7 @@
 >   Variables: `ROL_GM_EMAIL`/`ROL_GM_CLAVE`, `ROL_J1_EMAIL`/`ROL_J1_CLAVE`, `ROL_J2_EMAIL`/`ROL_J2_CLAVE` (la de GM reemplaza a `ROL_EMAIL`). Con eso, desde la
 >   nube: leer las partidas (ej. confirmar que Ricardo tiene Prisa) y abrir el mapa en un navegador sin pantalla con capturas (cubre buena parte
 >   del «☁🧪» de abajo). Regla propuesta: en las partidas reales solo mirar salvo pedido; las pruebas, en «Claude · pruebas».
-> - [ ] **📋 Pegar las reglas de Firestore (2026-11-03): ⭐ co-GM** (un GM le da o le saca `gm` a otro miembro; el dueño no se puede sacar; solo el
+> - [x] (2026-11-18: pegadas por el dueño) **📋 Pegar las reglas de Firestore (2026-11-03): ⭐ co-GM** (un GM le da o le saca `gm` a otro miembro; el dueño no se puede sacar; solo el
 >   dueño borra la partida y ofrece el traspaso). Después: index.html → El origen → Jugadores → «⭐ Hacer co-GM» en la cuenta de Claude (la que es GM de «Claude · pruebas»).
 > - [ ] **⚖ Revisar en la compu el balance del Encuentro 2 de El origen (dueño, 2026-11-03: «dejá anotada la revisión del combate para cuando esté en
 >   la compu»).** Detalle en `docs/reporte-simulacion-encuentro2-2026-11-03.md` (simulaciones con el grupo a nivel 3 y los creeps reales). Tal como
@@ -110,7 +236,7 @@
 > - [ ] **⏬ Ver la Demora animada en un duelo real (dueño, 2026-11-04: «anotá lo de ver la demora en pendientes cuando esté en la compu»).**
 >   Con un duelo abierto, aplicar una Demora y mirarlo desde dos pantallas (GM y un jugador): el duelo se achica hacia su token, la lista de turnos
 >   se despliega y los nombres se deslizan al orden nuevo (el demorado en rojo), y a los ~3 s el duelo vuelve a abrirse (commit 2439fc7a).
-> - [ ] **😇 Decidir quién cambia el Pacto (dueño, 2026-11-04: «la pregunta pendiente del pacto también va a quedar para cuando esté en la compu»).**
+> - [x] ✅ (2026-11-19, decidido: a la cola de programación) **😇 Decidir quién cambia el Pacto (dueño, 2026-11-04: «la pregunta pendiente del pacto también va a quedar para cuando esté en la compu»).**
 >   Hoy el campo «😇 Pacto» (ficha, datos de identidad) lo cambia el jugador en su ficha y el GM con «✎ Editar como GM», aunque la ayuda dice que lo
 >   marca el GM. Pregunta: ¿solo el GM lo puede cambiar?
 > - [x] **🚩 Estandartes: ver qué hacen y sus áreas como estados (2026-11-05, dueño; después de la tanda de pruebas del mapa).** Nombres: **«objetos
@@ -187,24 +313,6 @@
 >   de flechitas verdes que suben (buff) o rojas que bajan (debuff) sobre el token, en el dibujo del mapa (js/05, como el aura del estandarte). Así la
 >   ven todos y vale para todo lo que pone estados (habilidades, trampas, zonas, a mano), sin tocar cada uno. Cuidados: no animar al cargar el mapa
 >   (solo los cambios), ni delatar tokens ocultos o en la niebla, ni los estados derivados (los del equipo o las pasivas).
-> - [ ] **⚙ Revisar el «auto mode setup»** (2026-10-25, dueño: «cuando te pida los pendientes en la compu, me decís que quedamos en revisar lo
->   del auto mode setup y me volvés a enviar toda esta explicación porque hay muchos términos que no entendí»). **Al pedir los pendientes en la
->   compu: decirle que quedó esto y mandarle de nuevo la explicación de abajo, tal cual, para profundizar término por término.**
->   Explicación que se le dio (2026-10-25):
->   - Esas preguntas no las hizo Claude: las hizo el asistente de configuración de `/auto-mode-setup`, que corre solo en la terminal. Claude no
->     puede volver a lanzarlo; hay que escribir `/auto-mode-setup` de nuevo para que repita las preguntas.
->   - Lo que respondió y lo que salió:
->     - **Postura → mixta** (`posture=mixed`): un punto medio entre «preguntame todo» y «hacé todo sin preguntar».
->     - **Alcance → solo este proyecto** (`scope=project`): las reglas valen únicamente para la carpeta `rol-nueva-version`.
->     - **Profundidad → shell** (`depth=shell`): para armar la propuesta, revisó con comandos de la terminal y las conversaciones de este proyecto.
->   - **Lo que propuso** (salió como propuesta, con `--propose`; no se sabe si después la aceptó): dejar las reglas de seguridad por defecto y sumar un
->     solo cuidado: **pedir permiso antes de subir a la rama `main`** (a `main` no se sube nunca; se trabaja en `nueva-version`). Lo demás quedó en
->     blanco porque el proyecto no tiene nada de eso: nube, dominios internos, servidores de producción.
->   - **Lo que no cambia:** sigue igual la regla de subir a `nueva-version` apenas algo queda probado, sin preguntar. Esa rama es la que se publica en
->     el sitio, y la propuesta no la toca.
->   - **Si duda de algo:** la propuesta dice que no pudo comprobar si el repositorio en GitHub es público o privado, así que lo trata como si pudiera ser
->     público. Se confirma en la página del repositorio en GitHub.
->   - Para volver a hacerlo: escribir `/auto-mode-setup`; si alguna pregunta no se entiende, pegársela a Claude y la explica antes de contestar.
 > - [x] (2026-10-25, dueño: «se ve bien, se irá viendo con el uso») **📖 Ver los globos del glosario** (2026-10-25, dueño: «anotá lo de los globos del glosario para ver en la compu»): en la tienda, el catálogo, la mochila y el «Ver» de un ítem, los términos (estados, mecánicas de armas, bonos) subrayados con su globo al pasar el mouse; está también en `docs/pruebas-en-el-mapa.md` («El glosario con globos», 2026-10-09).
 > - [x] (2026-10-25, dueño: «esto ya está ok», con la costura del Tótem) **🚩 Ver la animación de las banderitas del Estandarte de guerra** (2026-10-24, dueño: «anotá para ver en la compu la animación de las banderitas»):
 >   en «Claude · pruebas» quedó clavado el estandarte del Escarabajo (casilla 11,−1), y al lado el Tótem de silencio de la Bruja (5,−1, con su costura violeta). Mirar el aura en movimiento —los banderines carmesí y dorado que
@@ -707,6 +815,159 @@
 > pruebas»; ~~pegar las reglas de Firestore (la estela de un jugador bajo tierra, `tunel`; desde el 2026-10-29, también el 🌀 Town portal, `townPortal`)~~ ✅ pegadas por el dueño el 2026-10-29; una revisión automática de nombres repetidos entre archivos (hoy,
 > a mano: `scratchpad/choques.py`).
 
+
+## 🖥 Para recordarle al dueño cuando esté en la compu
+
+> Una de las **tres listas** (dueño, 2026-11-24): desarrollo → `cola-de-pruebas.md`; compu → acá; diseño → `lista-de-diseno.md`.
+> **Orden (dueño, 2026-11-24): de lo más corto / simple a lo más largo**, para ir de menos a más. Lo hecho (✅), abajo de todo.
+
+- [x] ✅ (pegadas por el dueño el 2026-12-06; probado: el GM ve el amago del jugador) **📌 Pegar las reglas de Firestore (2026-12-06, `freno` en los tokens)**: el 💢 amago de la caminata (vtt js/157) para todas las pantallas. Sin pegarlas, el movimiento se guarda igual y el amago lo ve solo quien mueve. Después: mover un token que frene un ataque de oportunidad y mirarlo desde otra pantalla (amaga, vuelve y tiembla).
+- [ ] **🍄💥 Probar los hongos que tiran esporas al ser golpeados y la explosión de los gases** (dueño, 2026-12-10: «está para testear en la compu»):
+  - el **Hongo de esporas** (bosque, ya cargado): pegarle con un golpe físico y ver la onda de las Esporas de confusión sobre los rivales pegados;
+  - el **Hongo de galería** (cuevas, programado el 2026-12-10 y probado con un golpe: diferencia 8 → −2 No2): su pasiva «Esporas que asfixian». Dueño, 2026-12-10: «una flor de
+    diámetro 5 es muy amplio. Vamos a hacerlo solo alrededor. A rivales y a aliados. Y el daño es tóxico»; «reduce un nitro más un nitro por cada
+    5 puntos de diferencia». Queda: cada golpe físico, los pegados (rivales y aliados), su PdG.Esp contra la Res.Esp de cada uno: 1d6 tóxico y
+    pierde 1 No2 + 1 por cada 5 de diferencia;
+  - la **explosión de los gases** (P459, `vtt-hexgrid/js/162-gas-explota.js`): una nube de gas (Pedos Tóxicos, Nube tóxica, Nube de metano…) que
+    toca un fuego explota, 2d6 de fuego a todos los de adentro (también a quien la creó). Probado en el clon el 2026-12-10 con los Pedos de Larry
+    (video mandado): ver cómo queda en la partida, si la animación (la misma de las trampas) alcanza o se quiere una propia.
+- [ ] **💍 Revisar los anillos y ajustar algunos** (dueño, 2026-12-08: «anotá para ver en la compu, revisar los anillos y ajustar algunos»):
+  mirar la lista completa en el catálogo (41 Comunes, 15 Buenos, 1 Raro) y retocar números, precios o nombres de los que haga falta. De apoyo:
+  el cuadro comparativo Común → Bueno propuesto (artifact del 2026-12-08), `docs/ideas-anillos.md` y los siete nuevos del 2026-12-08 (caracol,
+  péndulo, regateo, hambre —Común y Bueno—, espejito de colores, transmutación, pastor).
+- [ ] **🎲 Arma elemental con 2d6, en una sesión real** (2026-12-05, para Vicente): en su ficha, ✏ la habilidad → paso «Ejecución» → «🎲 Daño que
+  suma cada golpe con el arma encantada» → 2d6 → Guardar; después usarla y pegar con el arma: el duelo y la Mesa tienen que decir +2d6. (Probado con
+  pruebas automáticas y con clics hasta el campo; falta verla en una partida.)
+- [ ] **🐞 Revisar en el mapa la Vaquita de San Antonio** (dueño, 2026-12-02; también en la cola de desarrollo): cuándo se activa sola y cuándo
+  hay que resolverla a mano, y cómo se ve desde la experiencia del jugador; sobre todo si se activa **durante un duelo**: que el mismo duelo diga
+  que la vaquita frenó el estado (por ejemplo, un skill que deja Veneno: «el Veneno no entró: lo espantó la vaquita»). La animación de irse
+  probablemente no se vea en ese momento (no es grave).
+  **2026-12-04: el duelo ya lo dice** (probado con clics, contra J2 y contra el Warrior). Falta que el dueño lo vea en la compu.
+- [ ] **🃏 Revisar las tarjetas de «+ Estado» y lo que preguntan al activar** (dueño, 2026-12-01: «hacelo así por ahora y después lo revisaré»).
+  - **Qué pasaba:** en el menú «+ Estado» (ficha, GM Tools y mapa), las tarjetas mostraban listas larguísimas de renglones «… : a elegir». Cada uno
+    era una pregunta que el sistema hacía al tocar «Activar»: preguntaba por separado cuánto suma cada número que toca el estado. **Bendecido**
+    tenía 14 renglones y hacía 14 preguntas seguidas («¿Cuánto suma a PdG?», «¿… a Evasión?»… todas con +1) y los turnos. **Endurecido** y
+    **Piel de hierro** mostraban «Tipo 4, Tipo 6, Tipo 8, Tipo 10, Tipo 12: a elegir» (la resistencia al crítico, una por tipo de dado).
+  - **Por qué:** se armó cuando los estados no tenían valores fijos, para que cada uno pusiera sus números. Desde que los estados del core tienen
+    duración estándar (2026-12-01), ya traen sus números de fábrica, y preguntarlos uno por uno dejó de tener sentido.
+  - **Qué se cambió (por ahora):** la tarjeta dice lo que hace en corto («+1 a todas sus tiradas · 2 turnos», «Defensa +3 · Def. especial +3 ·
+    Res. crítico +1 · 2 turnos»). Al activar, **solo se preguntan los turnos** (con la duración estándar puesta) y la cantidad cuando cambia cada
+    vez (HP que cura la Regeneración, stacks del Veneno, lo que absorbe la Vida extra o el Escudo especial). Los bonos van con el número de
+    fábrica; para cambiarlos, «Editar» en la tarjeta.
+  - **Qué revisar:** abrir «+ Estado» en la ficha, en GM Tools y en el mapa: ¿se entienden las tarjetas?, ¿está bien que no pregunte los bonos?
+    Y la duda pendiente: **Piel de hierro** suma +6 fijo, pero su texto dice «+(3 + su nivel)» (nivel 1: +4). Antes ese número se podía poner en
+    la pregunta; ahora sale +6 siempre. Opciones: que se calcule solo con el nivel de quien lo recibe, que vuelva a preguntarse, o +6 fijo y
+    corregir el texto (P433 en `preguntas-abiertas.md`).
+  - **Avance (2026-12-01, mirándolas):** se sacaron del core Acelerado, Aguante y Armadura rota, se corrigieron los textos de Endurecido y Marcado, y los
+    que van por stacks (Escarcha, Veneno, Sangrado, Quemadura, Debilitado) preguntan la cantidad y después se cambian con «− / +» (cola de pruebas). Piel de hierro decidida (P433: 3 + el nivel de quien la lanza, se pregunta al ponerla). Falta
+    P435 (¿− / + también a la Regeneración y al Arma bendecida?).
+- [ ] **⚔🗺 Diseñar una disposición de pantalla para el duelo** (dueño, 2026-12-04): que mientras dura un duelo se vea, al costado,
+  un pedazo del mapa con los tokens que pelean, para que lo que pasa en el duelo y tiene animación sobre un token (golpes, estados, robos…)
+  se vea en el momento, sin minimizar el duelo. Idea del dueño: el duelo ocupa la mitad de la pantalla (con el espacio optimizado) y la
+  otra mitad muestra el mapa centrado en los tokens del duelo. Es para diseñarlo juntos en la compu (de lo más largo de esta lista).
+- [x] (✅ mirada por el dueño el 2026-11-27 → pedidos en la cola: stats, derivados, resistencias elementales y «Habilidades + pasivas») **📜 Chequear la ficha lite** (dueño, 2026-11-24, a raíz de si Sigilo aparece como derivado de Destreza: en la ficha sí). Mirar en la
+  ficha lite (el 📜 de un token o la F en el mapa) que estén los stats derivados, Sigilo incluido, y lo que falte o sobre.
+- [x] (✅ probado por el dueño el 2026-11-27, con «☠ Quién cae»: «está ok») **Probar «🏁 Finalizar combate» → 🔮 Simular** (2026-11-20): la ventana de siempre con el cartel «Simulación: no se guarda nada», sin Publicar,
+  y «▶ Pasar a Avanzar» para seguir de verdad. Claude ya lo probó (no escribe nada); falta que lo veas en tu compu.
+- [x] (✅ pegadas por el dueño el 2026-11-30; probar lo anotado → cola) **📋 Pegar las reglas de Firestore (2026-11-29)** — `firebase/firestore.rules` entero en la consola de Firebase. Suma: tachar la línea vieja
+  de la Mesa al deshacer un duelo (Enyetar B, 2026-11-27), el relojito que cuenta por turnos de un token (`relojModo`/`relojDe`, 2026-11-28) y los
+  mensajes nuevos (nombre de un chat de grupo, que un jugador borre lo suyo, archivar en Firebase; 2026-11-29). Después, probar lo anotado en
+  `docs/pruebas-en-el-mapa.md` para cada uno.
+- [ ] **⬡ Profundizar en el editor de formas del mapa** (dueño, 2026-11-28): mirarlo juntos en la compu. **Recordatorio:** «poder guardar formas predeterminadas para colocarlas fácilmente».
+- [ ] **Mirar vos «sacar y pegar creeps» entre el mapa y GM Tools** (2026-11-11): Claude ya lo probó; falta que lo veas en tu compu.
+- [x] (quitada por el dueño el 2026-11-30: «esto también quitalo») **Los dados 3D del crítico** (el giro y los efectos ×2, ×3, ×4): en la máquina de pruebas de Claude no cargan; mirarlos en tu compu.
+- [x] (quitada por el dueño el 2026-11-30: «las veré jugando») **✨ Mirar las cuatro animaciones de resurrección (2026-11-20)** — Ankh, Fénix, Revive y Pacto ya están en el mapa (`vtt-hexgrid/CLAUDE.md`,
+  «Las animaciones de resurrección»). Claude mandó un video corto de cada una (y uno con las cuatro seguidas): mirarlos en la compu y decir qué
+  cambiar. Para verlas en vivo, en una partida de pruebas: matar a un personaje con el Pacto activo, con un Ankh de Reencarnación en el cinturón o
+  con el Elixir de Fénix tomado; o que un aliado le use un Revive (el frasquito sale de su token) o el GM el ✚ del token. A mirar en especial: si
+  el ave del Fénix se lee como ave, si el latido del Revive «parece un corazón que arranca», si el polvo del Ankh se lee como una espiral, y si
+  molesta que a las otras pantallas la animación les llegue alrededor de un segundo después que a la de quien revive.
+- [ ] **Zonas que todavía usan su propio cartel** (2026-11-10, dueño: «ponelo en la lista de pendientes para ver en la compu»). En la auditoría
+  de tiradas (`docs/auditoria-tiradas.md`, tandas 1 y 2) las zonas con «tirada de la zona» pasaron al cuadro del duelo; estas siguen con el
+  cartel de la zona (y sus dados salen solos o con un «Aplicar»), porque el duelo todavía no las maneja: el **hielo** (una tirada por paso), las
+  zonas de **cura** y de **luz**, un **estado con chance** (la Varita de miasma), las que dejan **«soltarse»**, la **tirada extra sin tabla**, las de
+  **trampas** y las de **número fijo** (también su daño). Ver juntos: ¿pasan al cuadro del duelo o queda un cartel de zonas estandarizado?
+- [ ] **🌫 Revisar el asistente de zonas** (dueño, 2026-11-25, de P339: «vamos a esperar al momento de rediseñar el asistente de zonas»). Mirarlo
+  en la compu y decidir cómo rediseñarlo; ahí se decide también si vuelve el botón «🔥 Terreno incendiado» a ⚙ Terreno y Formas (hoy solo lo arma
+  el asistente o se copia uno puesto). Ver también, en la lista de diseño, «Revisar la creación de trampas» (funciones simples; lo complejo, a mano).
+- [ ] **Auditoría de tiradas (`docs/auditoria-tiradas.md`), las preguntas abiertas** (2026-11-10, dueño: «cuando esté en la compu… las vamos a
+  revisar una por una»). Los bloques 1, 2 y 3 (resistencias, daños y chances) se pasan al cuadro del duelo como ruta de trabajo, por tandas;
+  quedan para revisar juntos:
+  1. **Bloque 4, los carteles propios** (chances de las piezas —Retirada, Inamovible, Recuperarse, Reflejos—, el 1d6 del Escudo elemental, Malviaje,
+     soltarse, Confusión, la tirada extra de una zona): ¿al cuadro del duelo o quedan con su cartel? (Las trampas, en el punto de abajo.)
+  2. ~~**Choque por empujón:** el daño del choque, ¿lo tira quien empujó o el empujado?~~ ✅ decidido el 2026-11-11 (cada uno tira su propia Constitución; cola de programación 5).
+  3. **Sigilo:** ¿está bien que el GM tire a escondidas la Destreza de quien está escondido (para no delatarlo)?
+  4. ~~**Saque rápido:** sigue callado ¿o pasa a tener botón?~~ ✅ decidido el 2026-11-11: se tira solo; si sale, un aviso; si falla, solo Mesa y Crónica.
+- [ ] **Seguir la revisión del bloque 4, de a uno, en el mapa «Prueba · Carteles»** (pausada el 2026-11-12, dueño: «dejemos esto para la próxima
+  vez que te diga que estoy en la compu»). Hechos: Retirada (queda), Inamovible (al cuadro del duelo, en cola), Recuperarse (queda). **Sigue:
+  Reflejos** (el escenario puede quedar armado), después el dado del Escudo elemental, el Malviaje, soltarse, la Confusión y la tirada extra de una
+  zona; y después, de a una, las zonas con su propio cartel. El escenario de **Reflejos** quedó armado: Rockardo (copia) con las **Botas de zapador** (33 %), una Trampa de oso escondida
+  debajo de él y otra debajo de Larry (copia); arrastrarlo a la marca verde. Al terminar la serie, deshacer los cambios de prueba: a Rockardo (copia)
+  sacarle las Botas de zapador (`refl-zapador`) y volver a equipar los «soquetes de lona»; los No2 de Larry (copia); borrar las Ratas de carteles 1 y 2,
+  las dos Trampas de oso (Reflejos) y el mapa «Prueba · Carteles» si ya no hace falta.
+
+**Hecho:**
+
+- [x] **📋 Pegar las reglas de Firestore (2026-11-23; ✅ pegadas por el dueño el 2026-11-23): el token suelto paso a paso (iniciativa y vida) y la Trampa de teleport** — `firebase/firestore.rules`
+  suma a los tokens `iniciativa` (sí / no), `hp` y `hpMax` (la vida de un objeto, de 0 a 9999), y deja que el GM los cambie en el token suelto de un
+  jugador (el daño de un ataque lo escribe la pantalla del GM); de paso, `trampaDestino` en la lista de campos que se pueden crear de los elementos
+  (la Trampa de teleport de Terreno y Formas no se podía crear). Mientras no estén pegadas no se rompe nada: el token suelto se pone (o se guarda) sin
+  la iniciativa ni la vida y avisa «faltan pegar las reglas». Después: las dos entradas «Probar … 📦» de `docs/cola-de-pruebas.md`.
+- [x] (2026-11-21: pegadas por el dueño; probado como GM de pruebas) **📋 Pegar las reglas de Firestore (2026-11-20): el GM le pone al día el nombre a un token de personaje** — `firebase/firestore.rules` deja que
+  el GM cambie SOLO el campo `nombre` de un token de personaje (dos lugares: los tokens del primer mapa y los de los mapas guardados). Mientras no
+  estén pegadas no se rompe nada: la pantalla del GM lo intenta y, si no puede, calla (sin error); los nombres los corrige igual la pantalla del
+  jugador dueño al abrir el mapa o su ficha.
+- [x] (2026-11-21: pegadas por el dueño; probado como GM de pruebas) **📋 Pegar las reglas de Firestore (2026-11-20): «🙈 Volver a ocultar» una trampa** — `firebase/firestore.rules` deja que el GM apague
+  `descubierta` en una trampa (dos lugares: los elementos del mapa de siempre y los de los mapas guardados). Mientras no estén pegadas, «Volver a
+  ocultar» y «✋ No la detectó» andan igual por un camino de respaldo (el mapa vuelve a colocar la misma trampa, tarda unos segundos más) si la
+  trampa es del GM o la puso una habilidad / un consumible; con una trampa hecha a mano por un jugador avisa «faltan pegar las reglas».
+- [x] **Revisar en el mapa el cartel de las trampas** — ✅ decidido el 2026-11-11 (dueño, probándolo en la compu: «los menús de las trampas me parecen bien»): las trampas quedan con su propio cartel paso a paso, igual para todas (no pasan al cuadro del duelo). Las trampas en flor (mitad centro / mitad toda el área) siguen en prueba. (2026-11-10, dueño: «me gustaría revisarlo en el mapa… las trampas pueden ser una
+  excepción: pueden tener su propio menú de trampas, estandarizado para todas»). Hoy cada trampa usa el cartel paso a paso
+  (`vtt-hexgrid/js/19-trampa-paso-a-paso.js`: la víctima tira su resistencia y quien la puso tira el daño, con su botón). Ver si queda como
+  menú propio de las trampas (igual para todas) o pasa al cuadro del duelo. Junto con eso, la prueba de las trampas en flor (mitad «centro»,
+  mitad «toda el área»).
+- [x] **Revisar el Golpe de escudo** — ✅ decidido desde el celular el 2026-11-10 (dueño: «la 2 me parece correcto… y no puede ser golpe
+  crítico»): **1d10 + el peso del escudo + Dmg**, nunca crítico (antes: tantos d10 como el peso).
+- [x] **Probar el Escudo elemental de rayo (eléctrico)** — ✅ **decidido y programado el 2026-11-09**: el salto va solo a los de afuera del anillo (guía de diseño); el mapa «Prueba · Escudo de rayo» de «Claude · pruebas» quedó armado para que el dueño lo vea. (dueño, 2026-11-09, desde el celular: «cuando esté en la compu, recordame que pruebe el escudo
+  de rayo»). Su duda: si dos personajes están pegados al que lleva el escudo, los dos reciben el golpe inicial **y además** el salto del rayo, y
+  quizás sea mucho. **Regla (aprobada 2026-11-09):** quien recibe el golpe inicial del escudo no puede ser objetivo del salto; el salto va solo a
+  los de afuera del escudo.
+- [x] **Pegar las reglas nuevas de Firestore en la consola** — ✅ ya estaban pegadas (comprobado el 2026-11-11, y la prueba 28 pasó) (2026-11-09): `firebase/firestore.rules` suma el campo `pf` de los tokens (el estado
+  del Anillo de Paso Fantasma guardado en la partida). Hasta pegarlas, cada pantalla cuenta por su lado como antes. Después, correr la prueba 28 de
+  la cola.
+
+## 🎲 Tiradas que todavía hace sola el mapa (regla del dueño 2026-11-10: las tira el involucrado)
+
+**Auditoría completa, por bloques y con recomendación (2026-11-10): [`auditoria-tiradas.md`](auditoria-tiradas.md).**
+
+Pieza para convertirlas: **el cuadro del duelo de siempre** (`contiendaDuelo`, vtt-hexgrid/js/78; dueño, 2026-11-10: «¿por qué no usás el menú del
+duelo habitual?» — el cartel propio de js/115 se retiró).
+**Ya convertidas, en el cuadro del duelo** (2026-11-10): Golpe en la sien y Carga que derriba (js/78), Salto aplastante (js/55), Tolerar un efecto
+(`dueloTolera`, js/13) y Atraer (`dueloAtraer`, js/13); las trampas (js/19) y el 1d6 del Escudo elemental (js/106) ya tenían su botón. Las que **ya piden botón** a quien
+corresponde: la iniciativa (js/04), la tirada extra de una zona (js/66), el Malviaje (js/52), ayudar a zafarse (js/54), la Confusión del turno (js/20),
+la cura (js/70), la Varita del caos y la Tormenta arcana (las tira quien las usa al usarlas).
+Pendientes de convertir (cada una tira sola algo de otro):
+- [ ] `js/08` `zonaResolverBanner` (l. ~681, 722, 764, 777): la víctima tira su resistencia con su botón, pero **la tirada de quien creó la zona**
+  (`zonaTiraValor`), **el daño de la zona** (`zonaDano`), la tirada extra y la chance del estado (50 % de Veneno de la Varita de miasma) salen solas.
+- [ ] `js/106` `escudoQuemarYa` (l. ~578, 609): la **Res.Esp de quien se quema** contra el Ef.Esp del escudo y la **chance de Parálisis** del eléctrico.
+- [ ] `js/13` `dueloCadena` (l. ~2181, 2196): la **chance de Parálisis** de cada salto del rayo en cadena.
+- [ ] `js/13` `colisionTirar` (l. ~2227): las **Constituciones** de un choque por empujón.
+- [ ] `js/13` `anulaZona` / `anularEn` (l. ~2372, 2477): el **Ef.Esp de la Anulación** contra la Res.Mt de quien creó la zona o invocó.
+- [ ] `js/13` `dueloRiesgo` (l. ~2535): el **daño del arma que explota en la mano**.
+- [ ] `js/16` `deteccionGMResolver` (l. ~412): la **Destreza del oculto** en el pedido de detección (la tira el GM a escondidas: ¿a propósito?).
+- [ ] `js/21` `chanceCartel` y `js/23` Reflejos de mangosta (l. ~43, 60): las chances (Retirada limpia, Inamovible, Recuperarse, Reflejos) y la
+  **Evasión contra la trampa** de Reflejos.
+- [ ] `js/26` `dueloRompeEscudo` (l. ~76): la chance de romper el escudo.
+- [ ] `js/28` desarmar una trampa (l. ~64): el **1d10 de qué pasa al fallar** (el intento lo tira quien desarma, con su botón).
+- [ ] `js/33` flechas (l. ~58, 99, 160): la moneda de la flecha errada, la chance de Parálisis del salto y el **daño del virote que estalla**.
+- [ ] `js/50` `aguaConduceRayo` (l. ~812): la chance del rayo en el agua.
+- [ ] `js/52` `auraResolver` (l. ~148): el **Ef.Esp del aura de miedo contra la Res.Mt** de cada uno.
+- [ ] `js/53` `talSalvajeRodar` (l. ~100): el d6 del Orbe salvaje.
+- [ ] `js/54` `mordidaDano` (l. ~233): el **daño que se repite** al no soltarse.
+- [ ] `js/80` `ceboAtraer` (l. ~46): la **Res.Mt contra el cebo**.
+- [ ] `js/102` `ordenTirarValor` (l. ~150): la **Res.Mt contra la Mala sombra** al empezar la ronda.
+- (A propósito, no se tocan: el robo en sigilo, `js/47` l. ~179, que no va a la Mesa para no delatarlo.)
+
 ## 🧪 De las pruebas en el mapa del 2026-10-27 (la tanda del Choque pesado; reporte: `reporte-choque-pesado-2026-10-27.md`)
 
 - [x] El Escudo humano de los creeps se llama así en todos lados (2026-10-27): la marca del creep, el Anuncio («le aplicó Escudo humano») y el cuadro del
@@ -965,6 +1226,17 @@ sobre vos) y Drenar vida (diferencia + drena, tope 50 %). Probado en vivo desde 
 - [ ] **Manual** (`manual-usuario/notas`): grupos y tokens automáticos, botín, Despojar, Finalizar combate en el mapa, trampas automáticas, estados sobre otros, protección de jefe, botón 🎭 y grupos ↔ mapas, y una nota de casteo cuando estén las reglas.
 
 ## 4. Diseño pendiente
+
+> Desde el 2026-11-24 los temas de diseño nuevos van a [`lista-de-diseno.md`](lista-de-diseno.md); lo de acá se va pasando allá al retomarlo.
+
+- [ ] **👁 Revelar algo oculto solo para un jugador** (dueño, 2026-11-20: «revelar es siempre para todos, eso es correcto, aunque dejá en pendiente la posibilidad de que se revele solo para un jugador»). Conversación de diseño: hoy una trampa detectada la ven todos; pensar «detectada solo por Fulano» (P254 f).
+- [x] **✨ Animaciones de resurrección** (dueño, 2026-11-20): hechas las cuatro (Revive, Ankh, Fénix, Pacto), 2026-11-20, `vtt-hexgrid/js/125-resurreccion-fx.js`. Falta que el dueño mire los videos (sección 🖥).
+- [ ] **🪬 Skill de Debuffer: «Engualichar» o «Gualicho»** (dueño, 2026-11-20: «anota en pendientes crear un skill de debuffer que sea "engualichar" o
+  "gualicho"»). Diseñarla con el dueño cuando se retome el Debuffer (tiende a lo 🌑 siniestro y ☠ tóxico; ver la lista de ideas del Debuffer en
+  `diseno-roles-creep.md`). Por ahora solo el nombre: qué hace, a quién y cómo se resiste, a decidir (no inventar).
+- [ ] **🎯 Trampas en flor: ¿se disparan en el centro o en toda el área?** (dueño, 2026-11-10: «vamos a probar mitad y mitad») — **decidir después
+  de probar en partida.** Hoy, de las 25 trampas en flor de 7 casillas, 12 se disparan solo al pisar el centro (las más fuertes) y 13 con
+  cualquier casilla; el detalle y la lista, en `guia-de-diseno.md` («Trampas en flor: centro o toda el área»).
 - [x] (2026-11-03, hecho: la **Aguja siniestra** pasó a rápida y entraron al pool **Escalofrío** y **Espina tóxica**, rápidas y auditadas; falta probarlas en el mapa) **⚡ Una habilidad RÁPIDA de Debuffer (cooldown 2), auditada (dueño, 2026-11-02, con el Maldito D1):** hoy las del Debuffer auditadas son
   todas lentas (Maldición de la coraza, Aguja siniestra, Maldición debilitante…); las rápidas que hay (Intimidar, Hacer tropezar) son viejas y a mano.
 - [ ] **🔥❄⚡ Talismanes elementales (propuesta de Claude, 2026-11-02; el dueño: «definitivamente hay que crear talismanes potenciadores de daños
@@ -983,7 +1255,7 @@ sobre vos) y Drenar vida (diferencia + drena, tope 50 %). Probado en vivo desde 
   pensadas sobre todo para casters y livianos.
 - [ ] **⭐ Pool esencial: elegir el nivel al crear (dueño, 2026-11-03):** al agregar un creep esencial, elegir nivel 1–5 y que salga solo con los
   atributos, habilidades y equipo de ese nivel (cada línea guarda los 5 niveles). Programar cuando esté diseñada la primera línea completa (el Escudero).
-- [ ] **🦔 ¿Las Espinas de varias fuentes se acumulan? (dueño, 2026-11-03: «habría que evaluarlo, testearlo, ponerlo en pendientes de diseño»)**: la
+- [x] ✅ **Resuelto el 2026-11-08 (dueño: «las espinas no se suman»): un golpe devuelve 1/4 una sola vez, tenga las fuentes que tenga** (`Combatiente.devuelveDano`; el duelo ya lo hacía así). De paso, un creep o una invocación ahora sí devuelven con la pieza puesta (Escudo de pinchos, Pieles erizadas, Poncho de espejitos…): antes `itemParaCreep` perdía el estado de la pieza y solo contaban sus estados. El dueño pidió reemplazar las fuentes que se pisan en los creeps (la Muralla con púas). **🦔 ¿Las Espinas de varias fuentes se acumulan? (dueño, 2026-11-03: «habría que evaluarlo, testearlo, ponerlo en pendientes de diseño»)**: la
   Muralla con púas puede llevar Espinas de la Coraza de púas (habilidad), del Escudo de pinchos y de las Pieles erizadas del berserker. Ver qué hace hoy
   el duelo (`dueloEspinas`, vtt-hexgrid/js/13: ¿1/4 una sola vez o por fuente?), probarlo en el mapa y decidir la regla (una sola vez, se suman, o
   suben el porcentaje con tope).
@@ -993,6 +1265,13 @@ sobre vos) y Drenar vida (diferencia + drena, tope 50 %). Probado en vivo desde 
   cada arma tenga su propio primer ataque a mitad de precio (hoy un creep ataca solo con el arma principal y lleva una sola cuenta de ataques
   del turno: `comun/creep-acciones.js` pagarAtaque, `comun/creep-calculo.js` costoAtaque0 / armaDe). El Parry ya puede elegir pieza
   (confirmarlo en el mapa con la segunda arma). Hacerlo junto con la carga de los esenciales.
+- [x] ✅ **Hecho el 2026-11-07. ⚔⚔ Los bonos de cada arma, con esa arma, para todos (dueño, 2026-11-07: «es un buen momento para programar el
+  ataque con dos armas… que esté programado en general para jugadores, para creeps, para invocaciones, para todo»).** Regla en
+  `docs/guia-de-diseno.md` («Los bonos de cada arma, con esa arma»). Ya estaba: el ataque con dos armas de personajes y creeps (2026-11-03/04) y
+  el PdG/crítico por arma. Se sumó: el **Parry y el Bloqueo de creeps e invocaciones** con los bonos de la pieza elegida (antes, los del arma
+  de la mano; y la segunda arma salía marcada como escudo en el duelo), la **Iniciativa** de cualquier arma siempre (en los creeps solo
+  contaba la de la mano), el **Daño** del personaje sin el bono de daño de la otra arma, y las **invocaciones con dos armas** (un «Atacar con…»
+  y un «Daño ·…» por arma, primer ataque barato por arma, se reinicia al empezar su turno; antes sumaban los bonos de las dos armas en todo).
 - [ ] **⚔ Pelea de prueba con los creeps esenciales — SOLO CUANDO EL DUEÑO DIGA «correla»** (dueño, 2026-11-03: «lo de la pelea para la prueba,
   ponela pendiente, cuando yo te diga que lo corras, correla»). En «Claude · pruebas», con clics: varios esenciales del pool (los 24, en especial
   los nuevos: Berserker con dos armas, Protector, Ladrón, Arcano, Saltador, Control mental, Hostigador con trampas) contra los personajes, con

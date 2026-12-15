@@ -11,9 +11,11 @@
    - `deFicha(docs, fichaId)`: los de ese personaje y los de sus invocaciones.
    - `tomar(doc, borrar)`: transacción; true si lo tomó esta pantalla (si otra ya lo aplicó, false). `borrar` = el GM con el control
      (las reglas solo le dejan marcarlo como aplicado al dueño).
+   - `devolver(doc)` / `noAplicados(docs, quien, motivo, ui)`: un aviso tomado que no se pudo aplicar vuelve a la cola (no se pierde en silencio).
    - `estado(S, doc, ui)`: al personaje (FichaAcciones.aplicarEstadoRecibido) o a su invocación (InvHabilidades.ponerEstado).
      ui = {presets, toast, cambio(lista)}. → {inv?} (la invocación que cambió).
    - `recompensa(S, doc)`: XP (con la subida de nivel), DDE, despojos y trampas devueltas. → {partes: ['+52 XP', …], subio, vueltas}.
+     Un aviso con `regalo: true` (🤝 lo que el GM dio a mano, comun/dar-jugador.js) lo aplica DarJugador.recibir y vuelve además en `regalo`.
    - `aplicarExp(S, exp)` (la ficha la usa también al escribir la XP a mano) y `devolverTrampas(S, items)`.
    Necesita sesion.js, ficha-acciones.js, ficha-calculo.js, ficha-equipo.js, ficha-tienda.js e (invocaciones) inv-habilidades.js.
    ========================================================= */
@@ -51,6 +53,50 @@ const Recibidos = (() => {
     }
   }
 
+  /* 🐞 Un aviso tomado que no se pudo aplicar no se pierde (2026-11-20, «después de revivir con el Pacto dejan de entrarle los debuffs»): las reglas no
+     dejan «des-tomarlo» (solo pasa de pendiente a aplicado), así que vuelve a la cola como un aviso NUEVO igual (cualquier miembro puede dejar uno).
+     Quien llama cuenta los reintentos (`intentos(d)` / `reintento(d)`: hasta MAX_REINTENTOS por aviso en esta pantalla) y, si se agotan, avisa. */
+  const MAX_REINTENTOS = 3;
+  const reintentos = new Map();
+  const clave = d => { const x = (d && d.data && d.data()) || {}; return `${x.fichaId}|${x.origen}|${x.spec}`; };
+  const intentos = d => reintentos.get(clave(d)) || 0;
+  async function devolver(d){
+    const x = d.data() || {};
+    reintentos.set(clave(d), intentos(d) + 1);
+    await fbDb.collection(fbRutaCampana('estados')).add({fichaId: String(x.fichaId || ''), duenoUid: String(x.duenoUid || ''), spec: String(x.spec || '').slice(0, 600),
+      origen: String(x.origen || '').slice(0, 80), aplicada: false, creado: firebase.firestore.FieldValue.serverTimestamp()});
+  }
+  const hecho = d => { reintentos.delete(clave(d)); };   // se aplicó bien: la cuenta vuelve a cero
+  // Cómo se nombra un aviso en un cartel: «Miedo (Blanco creep · Grito espeluznante)».
+  function nombreDe(d){
+    const sp = spec(d) || {}, origen = String((d.data() || {}).origen || '').trim();
+    const que = sp.nombre === 'Quitar estado' || sp.nombre === 'Acortar estado' ? `${sp.nombre} (${sp.estado || '?'})` : (sp.nombre || 'un estado');
+    return origen ? `${que} (${origen})` : que;
+  }
+  /* Lo que se hace con los avisos de estado que se tomaron y no quedaron aplicados. `lista` = los documentos; `motivo` = por qué, en palabras
+     («no se pudo guardar su ficha», «falló al aplicarlo»). Cada uno vuelve a la cola (se reintenta solo) hasta MAX_REINTENTOS; después, se le pide al
+     GM que lo aplique a mano. `ui = {toast(t), mesa(t)}` (la Mesa: una línea roja para todos). → {devueltos, agotados}. */
+  async function noAplicados(lista, quien, motivo, ui){
+    let devueltos = 0, agotados = 0;
+    for(const d of (lista || [])){
+      const que = nombreDe(d);
+      if(intentos(d) >= MAX_REINTENTOS){
+        agotados++; reintentos.delete(clave(d));
+        try{ ui.mesa(`⚠ ${quien || 'Un personaje'}: no se le pudo aplicar ${que} — ${motivo}. Ya se reintentó ${MAX_REINTENTOS} veces: aplicáselo a mano (🌀 del token).`); }catch(e){}
+        try{ ui.toast(`⚠ No se te pudo aplicar ${que}: avisale al GM`); }catch(e){}
+        continue;
+      }
+      try{
+        await devolver(d); devueltos++;
+        if(intentos(d) === 1) try{ ui.mesa(`⚠ ${quien || 'Un personaje'}: no se le pudo aplicar ${que} — ${motivo}. Se reintenta solo.`); }catch(e){}
+      }catch(err){
+        console.error('No se pudo devolver el aviso a la cola:', err);
+        try{ ui.mesa(`⚠ ${quien || 'Un personaje'}: no se le pudo aplicar ${que} — ${motivo}. Aplicáselo a mano (🌀 del token).`); }catch(e){}
+      }
+    }
+    return {devueltos, agotados};
+  }
+
   /* ---------- Estados ---------- */
   function spec(d){
     try{ return JSON.parse((d.data() || {}).spec || 'null'); }catch(e){ return null; }
@@ -59,7 +105,7 @@ const Recibidos = (() => {
     const sp = spec(d), origen = (d.data() || {}).origen || '';
     if(!sp || !sp.nombre) return {};
     const invId = fichaDe(d).split(SEP)[1];
-    if(!invId){ FichaAcciones.aplicarEstadoRecibido(S, sp, origen, ui); return {}; }
+    if(!invId){ FichaAcciones.aplicarEstadoRecibido(S, sp, origen, ui, {ref: fichaDe(d)}); return {}; }   // (`ref`: para el cartel flotante de lo que frena una inmunidad)
     const inv = (S.invocaciones || []).find(i => i && i.id === invId);
     if(!inv){ ui.toast(`${origen ? origen + ': ' : ''}${sp.nombre} — la invocación ya no está`); return {}; }
     if(sp.nombre === 'Quitar estado'){ inv.estados = (inv.estados || []).filter(x => !(x && x.nombre === sp.estado)); return {inv}; }   // los Estandartes (2026-10-18)
@@ -72,13 +118,30 @@ const Recibidos = (() => {
       return {inv};
     }
     if(sp.nombre === 'Revivir'){ ui.toast(`${origen ? origen + ' → ' : ''}${inv.nombre}: revivir una invocación va a mano`); return {}; }
+    // 🩸 «Transfusión» a o desde una invocación (dueño, 2026-11-27: «no permitió pasar hp de una invocación aliada a un pj aliado»): lo mismo que en la
+    // ficha (FichaAcciones.aplicarEstadoRecibido): da sin bajar de 1; recibe sin pasar su máximo, a una caída no la levanta y la Sanguijuela se la lleva.
+    if(sp.nombre === 'Transfusión'){
+      const d = Math.round(num(sp.vida !== undefined ? sp.vida : sp.hp)), antes = num(inv.hp), max = num(inv.hpMax);
+      const nuevo = d < 0 ? Math.max(Math.min(antes, 1), antes + d) : Math.min(max > 0 ? max : antes + d, antes + Combatiente.curaQueEntra(antes, d, inv.estados));
+      const robo = d > 0 ? Combatiente.curaRobada(antes, d, inv.estados) : null;
+      if(robo) ui.toast(typeof EstadosAplicar !== 'undefined' && EstadosAplicar.curaRobadaEnviar ? EstadosAplicar.curaRobadaEnviar(robo, inv.nombre) : Combatiente.curaRobadaTxt(robo, inv.nombre));
+      inv.hp = nuevo;
+      ui.toast(d > 0 && nuevo < antes ? `🩸 ${origen ? origen + ' → ' : ''}${inv.nombre}: ${Combatiente.sequiaTxt(nuevo - antes)} (${fmt(antes)} → ${fmt(nuevo)})`   // 🏜 (2026-12-09)
+        : `🩸 ${origen ? origen + ' → ' : ''}${inv.nombre}: ${d < 0 ? 'dio' : 'recibió'} ${fmt(Math.abs(nuevo - antes))} de vida (${fmt(antes)} → ${fmt(nuevo)})`);
+      return {inv};
+    }
     if(sp.nombre === 'Cura robada'){   // 🪱 la Sanguijuela que lanzó la invocación (2026-11-03): hasta su máximo, el resto como Vida extra; caída, se pierde
       const m = Math.max(0, Math.round(num(sp.vida))), antes = num(inv.hp);
       const r = Combatiente.repartoCuraRobada(antes, num(inv.hpMax), m);
       if(r.perdida){ ui.toast(`🪱 ${inv.nombre} está caída: la cura que robó su Sanguijuela se pierde`); return {}; }
       inv.hp = antes + r.cura;
-      if(r.extra > 0) inv.estados = Combatiente.sumarVidaExtra(inv.estados, r.extra, {id: uid()});   // ❤ una sola Vida extra (2026-11-03)
-      ui.toast(`🪱 ${origen ? origen + ' → ' : ''}${inv.nombre}: +${fmt(m)} de vida robada${r.extra ? ` (${fmt(r.extra)} de Vida extra)` : ''}`);
+      let veTxt = '';
+      if(r.extra > 0){
+        const ve = Combatiente.sumarVidaExtraTope(inv.estados, r.extra, num(inv.hpMax), {id: uid(), fuente: 'Sanguijuela'});   // ❤ una sola Vida extra (2026-11-03), con el tope (P354)
+        inv.estados = ve.estados;
+        veTxt = ve.tope.recortado ? ` (Vida extra ${Combatiente.vidaExtraTopeTxt(ve.tope, {su: true})})` : ` (${fmt(ve.tope.suma)} de Vida extra)`;
+      }
+      ui.toast(`🪱 ${origen ? origen + ' → ' : ''}${inv.nombre}: +${fmt(m)} de vida robada${veTxt}`);
       return {inv};
     }
     if(sp.nombre === 'Gana No2'){   // 🧉 el Matelisto (2026-10-18): aunque pase su máximo (dueño)
@@ -95,7 +158,7 @@ const Recibidos = (() => {
       ui.toast(`🎯 ${origen ? origen + ' → ' : ''}${inv.nombre}: ${t2}`);
       return {inv};
     }
-    const txt = InvHabilidades.ponerEstado(inv, FichaAcciones.estadoDeSpec(sp, ui.presets));
+    const txt = InvHabilidades.ponerEstado(inv, FichaAcciones.estadoDeSpec(sp, ui.presets), {deAfuera: true, ref: fichaDe(d)});
     ui.toast(`🎯 ${origen ? origen + ' → ' : ''}${inv.nombre}: ${txt}`);
     return {inv};
   }
@@ -158,6 +221,12 @@ const Recibidos = (() => {
   }
   function recompensa(S, d){
     const r = d.data() || {};
+    // 🤝 Lo que el GM le dio a mano (comun/dar-jugador.js, 2026-11-21): mismo aviso, marcado `regalo`. Directo a la mochila / DDE / despojos;
+    // `regalo` lleva lo que muestra el cartel de quien lo recibe (DarJugador.cartel).
+    if(r.regalo === true && typeof DarJugador !== 'undefined'){
+      const g = DarJugador.recibir(S, r);
+      return {partes: g.partes, subio: false, vueltas: null, items: g.items, regalo: g};
+    }
     let subio = false, vueltas = null, items = [];
     if(num(r.xp) > 0) subio = aplicarExp(S, num(S.meta.exp) + num(r.xp));
     if(num(r.dde) > 0) S.meta.dde = Math.round((num(S.meta.dde) + num(r.dde)) * 100) / 100;
@@ -187,5 +256,5 @@ const Recibidos = (() => {
     return `🪤 ${v.total} trampa${uno ? '' : 's'} sin disparar ${uno ? 'se desarmó' : 'se desarmaron'} y volvió${uno ? '' : 'eron'} ${v.aCinturon ? (v.aMochila ? 'a tu mochila y al cinturón' : 'a tu cinturón') : 'a tu mochila'}`;
   }
 
-  return {escuchar, deFicha, tomar, spec, estado, aplicarExp, expParaNivel, devolverTrampas, trampasADespojos, itemsDelBotin, recompensa, textoVueltas};
+  return {escuchar, deFicha, tomar, devolver, intentos, hecho, nombreDe, noAplicados, MAX_REINTENTOS, spec, estado, aplicarExp, expParaNivel, devolverTrampas, trampasADespojos, itemsDelBotin, recompensa, textoVueltas};
 })();

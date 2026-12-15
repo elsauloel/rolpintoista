@@ -152,7 +152,7 @@ const GeneradorTiendas = (() => {
   // Lo que suma Destreza/Agilidad (la Talabartería) y lo que suma Fuerza/Constitución (la Herrería), para las piezas que podrían ir en las dos.
   const DE_DESTREZA = ['eva', 'sigilo', 'percepcion', 'veoculto', 'ini', 'des', 'agl', 'pasosgratis', 'rng', 'pdgdist', 'pdgt4', 'pdgt6', 'retirada', 'reflejos',
     'levitar', 'pasodoble', 'trampaoculta', 'soltarse', 'crit', 'oporahorro', 'saquerapido'];
-  const DE_FUERZA = ['def', 'fue', 'con', 'bloqueo', 'parry', 'hp', 'hpmax', 'pdgt8', 'pdgt10', 'inamovible', 'guardian', 'dmg', 'tipo1', 'tipo2', 'tipo3', 'tipo4',
+  const DE_FUERZA = ['def', 'fue', 'con', 'bloqueo', 'parry', 'hp', 'hpmax', 'pdgt8', 'pdgt10', 'parryt10', 'inamovible', 'guardian', 'dmg', 'tipo1', 'tipo2', 'tipo3', 'tipo4',
     'tipo5', 'paradafacil', 'escolta', 'embestida', 'critpot', 'contraahorro'];
   const suma = (it, lista) => lista.reduce((a, st) => a + Math.max(0, mod(it, st)), 0);
   /* A qué sección va un ítem (siempre la misma: así la tienda publicada no guarda nada nuevo y lo que se repone cae en la misma pestaña).
@@ -365,8 +365,11 @@ const GeneradorTiendas = (() => {
      iniciar una partida, que todos tengan un catálogo amplio para iniciar su personaje como quieran»). Calidad Común; si una categoría no tiene 2
      Comunes, se completa con la calidad más baja que haya y se avisa (`faltan` / `completado`). Todo va como «garantizado»: no se agota (cada jugador
      compra lo suyo). Los consumibles esenciales, por nombre exacto (para sumar o sacar uno, esta lista). */
-  const CONSUMIBLES_ESENCIALES = ['Poción de HP', 'Poción de SP menor', 'Poción de Regeneración menor', 'Poción de Cuero Duro', 'Antídoto', 'Vendas',
-    'Té de tilo', 'Sales aromáticas', 'Ungüento de la Turca', 'Mate cebado', 'Cuerda (por metro)', 'Flecha balanceada', 'Virote perforante'];
+  // 🫳 Las 10 primeras (pociones y curas): lo que se lleva el Bolsillo ajeno de un jugador de un creep con el cinturón vacío (dueño, 2026-12-04).
+  const ESENCIALES_CURAS = ['Poción de HP', 'Poción de SP menor', 'Poción de Regeneración menor', 'Poción de Cuero Duro', 'Antídoto', 'Vendas',
+    'Té de tilo', 'Sales aromáticas', 'Ungüento de la Turca', 'Mate cebado'];
+  const CONSUMIBLES_ESENCIALES = [...ESENCIALES_CURAS, 'Cuerda (por metro)', 'Flecha balanceada', 'Virote perforante',
+    'Vaquita de San Antonio'];   // 🐞 (dueño, 2026-11-10: entre los esenciales; además es un clásico, `legacy`, como la Polilla: va en toda góndola)
   const POR_CATEGORIA_INICIO = 2, TIERS_INICIO = 2;   // Común y, si falta, Buena
   const esHondaIt = it => !!it.honda || /\bhonda\b/i.test(String(it.nombre || ''));
   const esBallestaIt = it => num(it.recarga) > 0;
@@ -438,5 +441,5 @@ const GeneradorTiendas = (() => {
   const reservaDe = tamano => (TAMANOS[tamano] || TAMANOS.aldea).reserva;
 
   return {SECCIONES_EQUIPO, FIJO_AMBULANTE, FIJO_POR_TAMANO, resumenTamano, reservaDe, clasicos, gastable, gondolaDe, UNIDADES_GONDOLA, TIERS, CALIDAD_POR_NIVEL, SUERTE, TAMANOS, SECCIONES, SECCIONES_ORDEN, seccionDe, seccionesDe, PARTE_LABEL, DEFENSIVAS, ETIQUETAS, parteDe, etiquetasDe, esDeCaster, publicable,
-    tirarCalidad, nivelDe, generar, otro, simular, CONSUMIBLES_ESENCIALES, categoriasInicio, inicio, otroInicio};
+    tirarCalidad, nivelDe, generar, otro, simular, CONSUMIBLES_ESENCIALES, ESENCIALES_CURAS, categoriasInicio, inicio, otroInicio};
 })();

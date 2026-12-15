@@ -21,10 +21,12 @@ async function soltarAlEmpezarRevisar(){
     if(t.tipo === 'creep'){
       if(!soyGM) return;
       const p = creepsPriv.get(ref), sc = p && p.sc;
-      const est = sc && soltarAlEmpezarDe(sc.estados);
-      if(!est) return;
+      const est = sc && soltarAlEmpezarDe(sc.estados), sang = sc && (sc.estados || []).find(e => typeof esSanguijuelaEst === 'function' && esSanguijuelaEst(e));
+      if(!est && !sang) return;
       soltarAlEmpezarHechos.add(clave);
-      soltarAlEmpezarCartel(clave, sc.nombre, est, ayuda => soltarAlEmpezarCreep(clave, ref, t, ayuda), t, num(sc.nitros));
+      // 🪱 Primero la mordida de la Sanguijuela, después el intento de soltarse (dueño, 2026-11-14; js/119).
+      if(sang && typeof sanguijuelaMorder === 'function') await sanguijuelaMorder(o.id, sc.nombre, {...sang}, iniciativa.paso);
+      if(est) soltarAlEmpezarCartel(clave, sc.nombre, est, ayuda => soltarAlEmpezarCreep(clave, ref, t, ayuda), t, num(sc.nitros));
       return;
     }
     if(!ref) return;
@@ -33,13 +35,16 @@ async function soltarAlEmpezarRevisar(){
     let info = null;
     await editarPersonajeMapa(fichaId, S => {
       const x = invId ? (S.invocaciones || []).find(i => i && i.id === invId) : null;
-      const est = soltarAlEmpezarDe(invId ? (x && x.estados) : S.efectos);
-      if(est) info = {nombre: invId ? x.nombre : ((S.meta && S.meta.nombre) || 'Personaje'), est: {...est}, nitros: num(invId ? x.nitros : S.nitros)};
+      const lista = invId ? (x && x.estados) : S.efectos;
+      const est = soltarAlEmpezarDe(lista), sang = (lista || []).find(e => typeof esSanguijuelaEst === 'function' && esSanguijuelaEst(e));
+      if(est || sang) info = {nombre: invId ? x.nombre : ((S.meta && S.meta.nombre) || 'Personaje'), est: est ? {...est} : null, sang: sang ? {...sang} : null, nitros: num(invId ? x.nitros : S.nitros)};
       return false;   // solo mirar
     });
     if(!info) return;
     soltarAlEmpezarHechos.add(clave);
-    soltarAlEmpezarCartel(clave, info.nombre, info.est, ayuda => soltarAlEmpezarPj(clave, fichaId, invId, t, ayuda), t, info.nitros);
+    // 🪱 Primero la mordida de la Sanguijuela, después el intento de soltarse (dueño, 2026-11-14; js/119).
+    if(info.sang && typeof sanguijuelaMorder === 'function') await sanguijuelaMorder(o.id, info.nombre, info.sang, iniciativa.paso);
+    if(info.est) soltarAlEmpezarCartel(clave, info.nombre, info.est, ayuda => soltarAlEmpezarPj(clave, fichaId, invId, t, ayuda), t, info.nitros);
   }catch(err){ console.error('Soltarse al empezar el turno:', err); }
 }
 function soltarAlEmpezarCartel(clave, nombre, est, tirar, t, nitros){
@@ -63,7 +68,7 @@ function aliadosParaZafar(t){
   const out = [];
   tokens.forEach((x, id) => {
     if(x === t || (x.tipo === 'creep') !== (t.tipo === 'creep') || x.bajoTierra || distanciaHex(t, x) > 1) return;
-    if(typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(id)) return;   // un caído no ayuda
+    if(tokenFueraDeCombate(id)) return;   // un caído no ayuda
     out.push({tokenId: id, nombre: nombreDe(x)});
   });
   return out;
@@ -213,7 +218,7 @@ async function soltarAlEmpezarPj(clave, fichaId, invId, t, ayuda){
 /* ---------- 🦷 Mordisco feroz (2026-10-21, dueño: «mientras la bestia me está mordiendo, debería repetir el daño… y si tira para soltarse y no se
    suelta, debería hacerle daño»; «también queda trabada, y al principio del siguiente turno la bestia se suelta») ----------
    El estado «Mordido» lleva en su `soltar` quién lo tiene agarrado (`de`, el token) y el daño que se repite (`danoFalla`). Al pegar, la bestia queda
-   «Mordiendo» (`muerdeA`). Si el mordido no se suelta al empezar su turno, `mordidaDano` le aplica ese daño otra vez (con su Defensa). Al empezar el
+   «Mordiendo» (`muerdeA`). Si el mordido no se suelta al empezar su turno, `mordidaDano` le abre ese daño otra vez en el cuadro del duelo (lo tira quien muerde; con su Defensa). Al empezar el
    turno de la bestia, `mordidaSoltar` (el GM) les saca los dos estados; y si el mordido se zafa antes, el revisado de abajo le saca el «Mordiendo» a
    la bestia. */
 // 🤼 El agarre (2026-10-21) va por el mismo camino: «Agarrado» en quien recibe, «Agarrando» en quien agarra.
@@ -229,21 +234,24 @@ async function mordidaEmpezar(d, spec){
   }catch(err){ console.error('Agarre: no se pudo trabar a quien agarra', err); }
 }
 // El daño que se repite al no soltarse. → el texto para el cartel.
+// 🎲 Tanda 2 de docs/auditoria-tiradas.md (2026-11-10): ese daño lo tira quien muerde (o aprieta), con su botón, en el cuadro del duelo de siempre
+// (danoDuelo, js/78: el GM por una bestia, o por quien no está); lo frena la Defensa del mordido, por el camino de siempre. Si quien muerde ya no
+// está en el mapa, a mano.
 async function mordidaDano(t, nombre, s, estNombre){
-  const r = typeof tirarDados === 'function' ? tirarDados(s.danoFalla) : null;
-  if(!t || !r) return `✋ El mordisco le vuelve a hacer daño (${s.danoFalla}): aplicalo a mano.`;
   const quien = s.deNombre || 'La bestia', sigue = estNombre === 'Agarrado' ? 'sigue apretando' : 'sigue mordiendo', ico = estNombre === 'Agarrado' ? '🤼' : '🦷';
-  mesaPublicar(`${ico} ${quien} ${sigue} a ${nombre} · Daño`, {...r, quien, ...(t.tipo === 'creep' ? {desde: 'gm'} : {})});
-  await esperarDadosMapa();
-  let res = null;
-  try{
-    if(t.tipo === 'creep'){ if(soyGM) res = await danioCreep(t, String(r.total), false, 0, 0); }
-    else res = await (String(t.fichaId).includes(SEP_INVOCACION) ? danioInv : danioPj)(t, String(r.total), false, 0, 0);
-  }catch(err){ console.error('Mordisco: no se pudo aplicar el daño', err); }
-  const txt = res && res.r ? `${quien} ${sigue}: ${s.danoFalla} = ${r.total}${res.r.invulnerable ? ' → Invulnerable: no le hizo nada' : ` − Defensa ${fmt(res.r.defensa)} → ${fmt(res.r.recibido)} de daño`}.`
-    : `${quien} ${sigue}: ${s.danoFalla} = ${r.total} de daño, menos su Defensa — aplicalo a mano.`;
+  const idV = t ? ([...tokens.entries()].find(([, x]) => x === t) || [...tokens.entries()].find(([, x]) => x && x.fichaId === t.fichaId && x.tipo === t.tipo) || [])[0] : null;   // (el token pudo cambiar de objeto con un snapshot)
+  const yo = s.de && tokens.get(s.de) && typeof yoDeToken === 'function' ? yoDeToken(s.de) : null;
+  if(!t || !idV || !yo || typeof danoDuelo !== 'function'){
+    const txt = `${quien} ${sigue}: ${s.danoFalla} de daño, menos su Defensa — aplicalo a mano.`;
+    mesaLinea(`${ico} ${txt}`, 'recordatorio');
+    return `✋ ${txt}`;
+  }
+  const txt = `${quien} ${sigue} a ${nombre}: tira ${s.danoFalla} de daño en el cuadro del duelo (lo frena su Defensa).`;
   mesaLinea(`${ico} ${txt}`, 'recordatorio');
-  if(typeof momentoAbrir === 'function') momentoAbrir({tipo: 'mordisco', icono: ico, titulo: `${quien} ${sigue} a ${nombre}`, resultado: txt, estado: 'listo', datos: {chico: true}});
+  (async () => {
+    await contiendaPausa();   // que se alcance a leer el cartel de soltarse
+    await danoDuelo({yo: {...yo, nombre: quien}, deTokenId: s.de, aTokenId: idV, nombre: `${ico} ${quien} ${sigue}`, formula: s.danoFalla, fisico: true});
+  })().catch(err => console.error('Mordisco: no se pudo abrir el daño', err));
   return txt;
 }
 // Le saca un estado a un token (el GM): un creep directo; un personaje o una invocación, por aviso a su pantalla.
@@ -384,8 +392,12 @@ setInterval(() => {
     if(!soyGM && !(typeof bnManejo === 'function' && bnManejo(ficha))) return;
     temporalesBorrando.add(id);
     const nombre = nombreDe(t), ref = coleccionTokens().doc(id);
-    fbDb.runTransaction(async tx => { const d = await tx.get(ref); if(!d.exists) return false; tx.delete(ref); return true; }).then(async borre => {
-      if(borre) mesaLinea(ahora === 'muerta' ? `💀 ${nombre} desaparece: murió` : r.temporal ? `👁 ${nombre} se desvanece: cumplió sus turnos`
+    // 🧪 La abeja que explota con su vida (js/158): primero se hincha, se agrieta y estalla; recién ahí se va el token y arranca el duelo.
+    const acido = ahora === 'muerta' && r.explota && r.explota.modo === 'vida' && typeof acidoFxPublicar === 'function';
+    if(acido) acidoFxPublicar(t, id);
+    new Promise(ok => setTimeout(ok, acido ? acidoEstallaMs() : 0)).then(() => fbDb.runTransaction(async tx => { const d = await tx.get(ref); if(!d.exists) return false; tx.delete(ref); return true; })).then(async borre => {
+      if(borre && ahora === 'muerta' && r.explota) elementalExplotar(t, r.explota, ficha);   // 💥 el elemental del Summoner explota al morir (2026-12-07)
+      if(borre) mesaLinea(ahora === 'muerta' ? `💀 ${nombre} desaparece: murió` : r.desinvocada ? `💤 ${nombre} se va: la desinvocó su invocador` : r.temporal ? `👁 ${nombre} se desvanece: cumplió sus turnos`
         : `✨ ${nombre} desaparece: se terminaron sus turnos`, 'recordatorio');
       if(soyGM) await temporalFueraDelOrden(id);   // (solo el GM cambia el largo del orden)
       // Ya se fue: si el mismo token vuelve (lo ponen de nuevo), se lo vigila de cero (cuando llegue, ya no está en `tokens`).
@@ -393,11 +405,53 @@ setInterval(() => {
     }).catch(err => { console.error('No se pudo sacar la invocación del mapa:', err); temporalesBorrando.delete(id); });
   });
 }, 1500);
+/* 💥 El elemental del Summoner explota (dueño, 2026-12-07: «una flor», «solo a rivales»): al terminar sus 3 turnos o al morir, en su casilla y las 6
+   de alrededor, el Especial × 2 del summoner contra la Res. mental de cada rival; el daño es la diferencia, de su elemento. Es un área con el centro
+   fijo donde estaba el elemental, lanzada por el summoner (así el token del elemental se puede ir enseguida): el duelo de área de siempre (js/13). */
+function elementalExplotar(t, ex, ficha){
+  if(!t || !ex || typeof dueloElegirAreaMapa !== 'function') return;
+  const nom = nombreDe(t), tq = [...tokens.values()].find(x => x && x.tipo === 'pj' && String(x.fichaId) === String(ficha || ''));
+  const quien = String(tq ? nombreDe(tq) : 'El summoner').slice(0, 40);
+  if(typeof formulaParaValor !== 'function') return;
+  const tipo = String(ex.tipo || 'físico');
+  /* 🐝 La abeja de Bizzante (`modo: 'vida'`, 2026-12-08: «el daño de la explosión es daño ácido y rompe armadura»; la tirada, «por ahora el Especial
+     del invocador»): el Especial de quien la invocó contra la Evasión de cada rival alrededor; a quien no esquiva, la vida que tenía la abeja (de su
+     elemento) y Armadura rota. */
+  if(ex.modo === 'vida'){
+    const fDe = v => { const q = formulaParaValor(Math.max(0, Math.round(num(v)))); return typeof q === 'string' ? q : String((q && q.formula) || num(v)); };
+    const conTirada = ex.danoVal !== undefined, danoF = conTirada ? fDe(ex.danoVal) : '';   // 🐝 el daño, una tirada de su Constitución (dueño, 2026-12-08)
+    const dano = conTirada ? num(ex.danoVal) : Math.max(0, Math.round(num(ex.valor))), pp = formulaParaValor(Math.max(0, Math.round(num(ex.pdg)))), pf = typeof pp === 'string' ? pp : String((pp && pp.formula) || num(ex.pdg));
+    if(!dano){ mesaLinea(`💥 ${nom} explota sin vida: no hace daño`, 'recordatorio'); return; }
+    mesaLinea(`💥 ${nom} explota: ${ex.pdgEtq ? `su ${ex.pdgEtq} (${num(ex.pdg)})` : `el Especial de ${quien}`} contra la Evasión de cada ${ex.fuegoAmigo ? 'uno' : 'rival'} alrededor${ex.fuegoAmigo ? ' (también los aliados)' : ''}; a quien no esquiva, ${conTirada ? `una tirada de su ${ex.danoEtq || 'Constitución'} (${danoF}) de daño` : `${dano} de daño`} ${tipo}${ex.rompeArmadura ? ' y Armadura rota' : ''}`, 'recordatorio');
+    const habV = {nombre: `💥 ${nom} explota`.slice(0, 60), objetivo: 'area', radio: Math.max(1, Math.round(num(ex.radio)) || 1), tira: {formula: pf, etq: String(ex.pdgEtq || 'Especial')},
+      contra: [{modo: 'eva', stat: 'eva', etq: 'Evasión'}], dano: {formula: conTirada ? danoF : String(dano), tipo, ignoraDef: true}, ...(ex.fuegoAmigo ? {fuegoAmigo: true, incluyePropio: true} : {}),   // 🐝 la abeja: también a los aliados y a quien la invocó (dueño, 2026-12-08)
+     
+      efectos: ex.rompeArmadura ? [{nombre: 'Armadura rota', caras: 1, exitos: 1, spec: {nombre: 'Armadura rota'}}] : [], sinOposicion: false};
+    setTimeout(() => {
+      try{ dueloElegirAreaMapa({yo: {ref: String(ficha || ''), tipo: 'pj', nombre: quien}, ataque: {hab: habV}, centroFijo: {col: t.col, fila: t.fila}}); }
+      catch(err){ console.error('La explosión de la abeja:', err); mesaLinea(`💥 ${nom} explota: resolvelo a mano`, 'recordatorio'); }
+    }, 400);
+    return;
+  }
+  const v = Math.max(0, Math.round(num(ex.valor))), fp = formulaParaValor(v), fo = typeof fp === 'string' ? fp : String((fp && fp.formula) || v);
+  mesaLinea(`💥 ${nom} explota: Efecto especial × 2 (${v}) de ${quien} contra la Res. especial de cada rival alrededor; el daño, la diferencia (${tipo})`, 'recordatorio');
+  const hab = {nombre: `💥 ${nom} explota`.slice(0, 60), objetivo: 'area', radio: Math.max(1, Math.round(num(ex.radio)) || 1), tira: {formula: fo, etq: 'Ef.Esp × 2'},
+    contra: [{modo: 'resmg', stat: 'resmg', etq: 'Res.Esp'}], dano: {formula: '', diferencia: true, tipo, ignoraDef: true}, efectos: [], sinOposicion: false};
+  setTimeout(() => {
+    try{ dueloElegirAreaMapa({yo: {ref: String(ficha || ''), tipo: 'pj', nombre: quien}, ataque: {hab}, centroFijo: {col: t.col, fila: t.fila}}); }
+    catch(err){ console.error('La explosión del elemental:', err); mesaLinea(`💥 ${nom} explota: resolvelo a mano`, 'recordatorio'); }
+  }, 400);
+}
 /* ⏳ Turnos agotados (dueño, 2026-10-30: «que no sea automatizado… aparezca una notificación: los turnos de tu invocación se agotaron. Y borrar
    token, sumar turnos, resolver a mano, que lo decida el propietario»): el Mantenimiento ya no la duerme sola (comun/ficha-mantenimiento.js), la
    marca `turnosAgotados`; acá, en la pantalla de quien la maneja (su dueño, o el GM con 🎮 el control), se pregunta qué hacer. Borrar la duerme
-   (y el vigilante de arriba saca su token); sumar le da más turnos; a mano la deja en 0 sin volver a preguntar. «Después» vuelve a preguntar en un rato. */
+   (y el vigilante de arriba saca su token); sumar le da más turnos; a mano la deja en 0 sin volver a preguntar. «Después» vuelve a preguntar una vez
+   por ronda (dueño, 2026-11-07: antes volvía al minuto y molestaba en el medio del turno de otro): al empezar la próxima ronda de la iniciativa o
+   con el próximo Mantenimiento, lo que pase primero. */
 const turnosAgotadosPreguntando = new Set();
+const turnosAgotadosDespues = new Map();   // tokenId → {ronda, mant} de cuando dijo «Después»
+const turnosAgotadosMomento = () => ({ronda: (typeof iniciativa !== 'undefined' && iniciativa) ? Math.round(num(iniciativa.ronda)) : 0,
+  mant: typeof mantenimientoNumero !== 'undefined' && mantenimientoNumero !== null ? Math.round(num(mantenimientoNumero)) : 0});
 setInterval(() => {
   if(typeof tokens === 'undefined' || !fbUsuario || typeof Confirmar === 'undefined') return;
   tokens.forEach((t, id) => {
@@ -406,14 +460,21 @@ setInterval(() => {
     if(!r.turnosAgotados || r.muerto || r.dormida) return;
     const [ficha, invId] = String(t.fichaId).split(SEP_INVOCACION);
     if(!(typeof bnManejo === 'function' && bnManejo(ficha))) return;
+    const ya = turnosAgotadosDespues.get(id), ahora = turnosAgotadosMomento();
+    if(ya && ya.ronda === ahora.ronda && ya.mant === ahora.mant) return;   // dijo «Después» en esta ronda: hasta la próxima, nada
+    turnosAgotadosDespues.delete(id);
     turnosAgotadosPreguntando.add(id);
-    turnosAgotadosPreguntar(t, ficha, invId).then(decidio => setTimeout(() => turnosAgotadosPreguntando.delete(id), decidio ? 5000 : 60000))
-      .catch(err => { console.error('Turnos agotados:', err); setTimeout(() => turnosAgotadosPreguntando.delete(id), 60000); });
+    turnosAgotadosPreguntar(t, ficha, invId).then(decidio => {
+      if(!decidio) turnosAgotadosDespues.set(id, turnosAgotadosMomento());
+      setTimeout(() => turnosAgotadosPreguntando.delete(id), 5000);
+    }).catch(err => { console.error('Turnos agotados:', err); turnosAgotadosDespues.set(id, turnosAgotadosMomento()); setTimeout(() => turnosAgotadosPreguntando.delete(id), 5000); });
   });
 }, 1500);
 async function turnosAgotadosPreguntar(t, ficha, invId){   // → true si decidió algo
   const nom = nombreDe(t);
+  const rEx = ((vinculo(t) || {}).resumen || {}).explota;   // 💥 un elemental del Summoner: lo suyo es explotar (con la salida a mano de siempre)
   const op = await Confirmar.elegir(`Los turnos de ${nom} se agotaron. ¿Qué hacés?`, {titulo: 'Turnos agotados', icono: '⏳', no: 'Después', opciones: [
+    ...(rEx ? [{valor: 'explota', texto: '💥 Explota', detalle: rEx.modo === 'vida' ? `Explota alrededor (${rEx.pdgEtq ? `su ${rEx.pdgEtq}` : 'tu Especial'} contra la Evasión de cada ${rEx.fuegoAmigo ? 'uno, aliados incluidos' : 'rival'}; ${rEx.danoVal !== undefined ? `una tirada de su ${rEx.danoEtq || 'Constitución'}` : num(rEx.valor)} de daño ${rEx.tipo || ''}${rEx.rompeArmadura ? ' y Armadura rota' : ''}) y se va` : 'Explota alrededor (Especial × 2 contra la Res. mental de cada rival) y se va'}] : []),
     {valor: 'borrar', texto: '🗑 Borrar token', detalle: 'Se va del mapa (se puede volver a invocar)'},
     {valor: 'sumar', texto: '➕ Sumar turnos', detalle: 'Sigue invocada: elegís cuántos turnos más'},
     {valor: 'mano', texto: '✋ Resolver a mano', detalle: 'Se queda con 0 turnos y no se vuelve a preguntar'}]});
@@ -428,18 +489,28 @@ async function turnosAgotadosPreguntar(t, ficha, invId){   // → true si decidi
     const inv = (S.invocaciones || []).find(x => x && String(x.id) === String(invId));
     if(!inv) return false;
     delete inv.turnosAgotados;
-    if(op === 'borrar') inv.activa = false;
+    if(op === 'borrar' || op === 'explota') inv.activa = false;
     else if(op === 'sumar') inv.cooldownActual = num(inv.cooldownActual) + n;
     return true;
   });
   if(!ok){ toast(`No se pudo cambiar a ${nom}`); return false; }
+  if(op === 'explota'){
+    if(rEx && rEx.modo === 'vida' && typeof acidoFxPublicar === 'function'){ acidoFxPublicar(t, ([...tokens.entries()].find(([, x]) => x && x.fichaId === t.fichaId) || [''])[0]); setTimeout(() => elementalExplotar(t, rEx, ficha), acidoEstallaMs()); }   // 🧪 (js/158)
+    else elementalExplotar(t, rEx, ficha);
+  }
   if(op === 'sumar') mesaLinea(`⏳ ${nom}: +${n} turno${n === 1 ? '' : 's'} de invocación`, 'recordatorio');
   else if(op === 'mano') mesaLinea(`✋ ${nom}: se le agotaron los turnos, se resuelve a mano`, 'recordatorio');
   return true;   // (borrar: lo anuncia el vigilante de arriba al sacar el token)
 }
 // Su lugar en el orden de turnos también se va: si justo era su turno, primero pasa al siguiente (con su inicio de turno).
+// (2026-11-23) Una sola vez por token: lo pueden pedir a la vez el vigilante de arriba y la salida del token (js/09), y si era su turno, pasaría dos.
+const fueraDelOrdenSacando = new Set();
 async function temporalFueraDelOrden(id){
-  if(!iniciativa.orden.some(o => o.id === id)) return;
+  if(!iniciativa.orden.some(o => o.id === id) || fueraDelOrdenSacando.has(id)) return;
+  fueraDelOrdenSacando.add(id);
+  try{ await temporalFueraDelOrdenYa(id); }finally{ setTimeout(() => fueraDelOrdenSacando.delete(id), 5000); }
+}
+async function temporalFueraDelOrdenYa(id){
   if(iniciativa.orden[iniciativa.turno] && iniciativa.orden[iniciativa.turno].id === id){ try{ await iniciativaSiguiente(); }catch(e){ console.error(e); } }
   const i = iniciativa.orden.findIndex(o => o.id === id);
   if(i < 0) return;

@@ -52,9 +52,8 @@ function renderVerHab(){
       ${linea('Estado sobre el objetivo', aplica)}
       ${linea('Trampa', h.trampaColocar ? 'Se coloca sola en el mapa al ejecutarla' : '')}
     </div>
-    <div class="view-detalle"><span class="view-label">Descripción (lo que ve la mesa)</span>${esc(habTextoMesa(h) || 'Sin descripción.')}</div>
-    ${partes.auto ? `<div class="view-detalle"><span class="view-label">⚙ Automatizado (solo para el GM)</span>${esc(partes.auto)}</div>` : ''}
-    ${partes.mano ? `<div class="view-detalle"><span class="view-label">✋ A mano (solo para el GM)</span>${esc(partes.mano)}</div>` : ''}`;
+    ${typeof ItemCorto !== 'undefined' && ItemCorto.verHabHtml ? ItemCorto.verHabHtml(h) || '<div class="view-detalle">Sin descripción.</div>'
+      : `<div class="view-detalle"><span class="view-label">Qué hace</span>${esc(partes.descripcion || 'Sin descripción.')}</div>`}`;   // la descripción y el cuadro único de detalle (P361)
   $('#verhabbib-biblioteca').disabled = !v.editada;
   $('#verhabbib-agregar').hidden = v.modo === 'creep';
 }
@@ -109,10 +108,10 @@ function abrirCatalogoHabilidades(scId, reemplazarId){
 const HABS_CREEP_GRUPOS = CreepEditor.HABS_CREEP_GRUPOS;
 // Ídem para los creeps.
 const CREEPS_GRUPOS = [
-  {nombre: 'Escenario', tags: ['minas', 'bosque', 'montañas', 'templo alienígena']},
+  {nombre: 'Escenario', tags: ['cuevas y minas', 'bosque', 'pradera', 'montañas', 'selva', 'desierto', 'pantano', 'tundra', 'ríos y lagos', 'costa', 'ciudad', 'alcantarillas', 'cripta', 'ruinas', 'bosque feérico', 'templo alienígena']},   // 🗺 los hábitats (dueño, 2026-12-11; «minas» → «cuevas y minas»)
   {nombre: 'Nivel', tags: ['nivel 1', 'nivel 2', 'nivel 3', 'nivel 4', 'nivel 5']},
   {nombre: 'Rol', tags: ['melee', 'tanque', 'asalto', 'rango', 'mágico', 'apoyo', 'debuffer']},
-  {nombre: 'Tipo', tags: ['humano', 'humanoide', 'bestia', 'constructo', 'planta', 'no-muerto', 'elemental', 'alienígena', 'demonio', 'interdimensional', 'adefesio']},
+  {nombre: 'Tipo', tags: ['humano', 'humanoide', 'feérico', 'bestia', 'constructo', 'planta', 'no-muerto', 'elemental', 'alienígena', 'demonio', 'interdimensional', 'adefesio']},
   {nombre: 'Facción', tags: ['bandidos', 'bárbaros', 'guardia de la ciudad', 'piratas espaciales', 'cultistas', 'mercenarios']},
   {nombre: 'Tribu', tags: ['goblin', 'tribu goblin', 'kobold', 'tribu kobold', 'hombre cabra', 'clan cabruno']},
   {nombre: 'Mecánica', tags: ['trampas', 'sigilo']},
@@ -257,7 +256,8 @@ function itemComoEntradaCatalogoGM(d){
     id: 'new-' + slugItemCatalogo(d.nombre), nombre: d.nombre, tier: d.tier || 'A definir', imagen: '',
     tipoItem: d.tipoItem, peso: num(d.peso), ranuras: num(d.ranuras), precioCompra: num(d.precioCompra),
     ...(esArma ? {tipoDado: d.tipoDado, danoFijo: num(d.danoFijo), danoAmplificado: num(d.danoAmplificado), armaDeRango: !!d.armaDeRango, efectosGolpe: d.efectosGolpe || []} : {}),
-    unidades: 1, cargaMax: 0, consumible: false, curahp: 0, escalaTipos: ESCALA_TIPOS,
+    unidades: d.tipoItem === 'consumibles' ? Math.max(1, Math.round(num(d.unidades)) || 1) : 1, cargaMax: 0, consumible: d.tipoItem === 'consumibles', curahp: 0, escalaTipos: ESCALA_TIPOS,
+    ...(d.consumoAMano ? {consumoAMano: true} : {}),   // ✋ un consumible propio: el efecto lo resuelve la mesa (comun/asistente-item.js)
     mods: d.mods || [], detalle: d.detalle || '', descripcionNarrativa: d.descripcionNarrativa || '', ...CreepCalculo.magiaDeItem(d),
   };
 }
@@ -273,7 +273,7 @@ function abrirEditorArmaCreep(scId){
     draft: armaDeCreepComoDraft(sc),
     portador: () => portadorCreep(scId),
     tiers: Object.keys(TIER_COLOR),
-    botones: [{texto: '⬆ Subir al catálogo', accion: d => EditarItem.subir(d, {catalogo: catalogoGMCompleto(), alSubir: () => cargarItemsSubidosGM()})}],
+    botones: [{texto: '⬆ Subir al catálogo', alCatalogo: true, accion: d => EditarItem.subir(d, {catalogo: catalogoGMCompleto(), alSubir: () => cargarItemsSubidosGM()})}],
     onGuardar: d => {
       const actual = S.creeps.find(s => s.id === scId);
       if(!actual){ toast('Ese creep ya no está'); return true; }
@@ -293,18 +293,30 @@ function abrirItemCustomGM(){
     titulo: 'Ítem custom',
     nuevo: true,
     draft: {tier: 'A definir', peso: 0},
-    categorias: AsistenteItem.CATEGORIAS.map(c => c.id).filter(id => id !== 'consumibles'),
-    destinos: {label: 'Equipar a', opciones, valor, nota: 'Un arma reemplaza la del creep; lo demás se suma a su equipo. Si no lo equipás a nadie, igual lo podés publicar en el catálogo desde el último paso.'},
+    destinos: {label: 'Equipar a', opciones, valor, sinConsumible: true, nota: 'Un arma reemplaza la del creep; lo demás se suma a su equipo. Si no lo equipás a nadie, igual lo podés publicar en el catálogo desde el último paso.'},
     portador: portadorCreep,
     tiers: Object.keys(TIER_COLOR),
     conPrecio: true,
     conRanuras: true,
     textoGuardar: 'Crear y equipar',
+    // ✋ (cola 2026-11-27) Un consumible propio: sin «Equipar a» ni el Tier, y el botón dice lo que hace (pasa a 🤝 Dar a un jugador).
+    textoConsumible: 'Crear y dar a un jugador', tiersSinConsumible: true,
     botones: [{
-      texto: '⬆ Subir al catálogo',
+      texto: '⬆ Subir al catálogo', alCatalogo: true,   // 🚫 no se muestra con un consumible a mano (P317)
       accion: d => publicarEnCatalogoGM(itemComoEntradaCatalogoGM(d)),
     }],
     onGuardar: (d, scId) => {
+      // ✋ Un consumible propio no va al equipo de un creep (su cinturón usa los del catálogo) ni al catálogo (P317): se da a un jugador.
+      // (2026-11-27) En vez de solo avisar, pasa directo a 🤝 Dar a un jugador con el consumible ya en la lista (con sus unidades y su 🎲 tirada):
+      // así no hay que volver a armarlo ahí (P284 (1): «avisa y deja dárselo a un jugador»).
+      if(d.tipoItem === 'consumibles'){
+        if(!(fbMiembro && fbMiembro.gm)){ toast('Un consumible propio no se le equipa a un creep: lo da el GM con 🤝 Dar a un jugador'); return false; }
+        const item = structuredClone(d), n = Math.max(1, Math.round(Number(d.unidades) || 1));
+        delete item.id; item.equipado = false; item.consumible = true; item.unidades = 1;
+        setTimeout(() => abrirDarJugadorGM({nuevo: item, n}), 0);
+        toast('Un consumible propio no se le equipa a un creep: elegí a qué jugador dárselo (los consumibles a mano son de la partida: no van al catálogo)');
+        return true;
+      }
       const sc = S.creeps.find(s => s.id === scId);
       if(!sc){ toast('Elegí a qué creep equiparlo (paso 1), o publicalo con "Agregar al catálogo"'); return false; }
       if(CreepCalculo.vaAlEquipo(d)){ ponerEquipoEnCreep(sc, d); const nuevo = sc.equipo[sc.equipo.length - 1]; hacerLugarEnManosCreep(sc, nuevo, true).then(() => renderAll()); }   // (una varita va al equipo; ✋ hace lugar)
@@ -444,7 +456,7 @@ function verCreepDatos(sc, completo){
                 <button type="button" class="btn ghost" data-vc-hab="bib" data-vc-id="${esc(h.id)}"${verCreepBib && verCreepBib.habsEditadas.has(h.id) ? '' : ' disabled'} title="${verCreepBib && verCreepBib.habsEditadas.has(h.id) ? 'Proponer tu versión de esta habilidad a la biblioteca' : 'Editá la habilidad para poder proponer tu versión'}">📚 Biblioteca</button>
               </span></div>
             <div class="equipo-item-meta">${esc([costoHabCreepTxt(sc, h), num(h.cd) > 0 ? `CD ${fmt(num(h.cd))}` : '', h.cdArranca ? 'lenta (arranca en cooldown)' : ''].filter(Boolean).join(' · '))}</div>
-            ${h.detalle ? `<div class="arma-detalle">${esc(h.detalle)}</div>` : ''}</div>`).join('') : '<div class="hint">Sin habilidades.</div>')
+            ${(typeof ItemCorto !== 'undefined' && ItemCorto.descripcion ? ItemCorto.descripcion(h) : h.detalle) ? `<div class="arma-detalle">${esc(typeof ItemCorto !== 'undefined' && ItemCorto.descripcion ? ItemCorto.descripcion(h) : h.detalle)}</div>` : ''}${typeof ItemCorto !== 'undefined' && ItemCorto.reglasHtml ? ItemCorto.reglasHtml(h, {plegable: true}) : ''}</div>`).join('') : '<div class="hint">Sin habilidades.</div>')
     : undefined;
   const v = CreepLupa.verCreep(sc, {habilidades: habsCompleto});
   $('#view-title-header').textContent = v.titulo;
@@ -471,7 +483,7 @@ function abrirVerEstadoCreep(scId, esId){
   const linea = (label, val) => (val === '' || val === null || val === undefined) ? '' : `<div class="view-line"><span class="view-label">${esc(label)}</span><span class="view-value">${esc(val)}</span></div>`;
   $('#verestado-nombre').textContent = es.nombre || 'Sin nombre';
   $('#verestado-body').innerHTML = [
-    linea('Turnos restantes', es.permanente ? 'No vence' : fmt(num(es.turnos))),
+    linea('Turnos restantes', Combatiente.hastaTxt(es) ? `Se va solo: ${Combatiente.hastaTxt(es)}` : es.permanente ? 'No vence' : fmt(num(es.turnos))),
     linea('Stacks', fmt(stacks)),
     linea('HP por turno', hpTotal ? `${hpTotal>=0?'+':''}${fmt(hpTotal)}` : ''),
     linea('Activo', es.activo === false ? 'No' : 'Sí'),
@@ -529,7 +541,8 @@ function habHtml(sc, h){
       <button class="rm" data-edithab="${scId}:${h.id}" title="Editar">✎</button>
       <button class="rm" data-rmhab="${scId}:${h.id}">×</button>
     </div>
-    <div class="hab-detalle-text${h.detalle ? '' : ' vacio'}">${h.detalle ? esc(h.detalle) : 'Sin detalle — tocá ✎ para escribir uno.'}</div>
+    ${(d => `<div class="hab-detalle-text${d ? '' : ' vacio'}">${d ? esc(d) : 'Sin detalle — tocá ✎ para escribir uno.'}</div>`)(typeof ItemCorto !== 'undefined' && ItemCorto.descripcion ? ItemCorto.descripcion(h) : h.detalle)}
+    ${typeof ItemCorto !== 'undefined' && ItemCorto.reglasHtml ? ItemCorto.reglasHtml(h, {plegable: true}) : ''}
     <div class="hab-bottom">
       <span class="hab-estado ${bloqueado?'cd':'ok'}">${esc(estadoTxt)}</span>
       <button class="hab-ejecutar" data-ejecutar="${scId}:${h.id}" ${bloqueado?'disabled':''}>${botonHabCreepTxt(h)}</button>

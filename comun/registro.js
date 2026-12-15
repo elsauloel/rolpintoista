@@ -67,7 +67,7 @@ const Registro = (() => {
   // 🆕 Empezar un registro nuevo (solo el GM). → true si lo hizo.
   async function nuevo(o){
     if(!esGM()) return false;
-    if(!(o && o.preguntar === false) && !(await Confirmar.preguntar('Lo que se registró hasta ahora (tiradas, duelos, movimientos, vida y estados) pasa a ser «el combate anterior» y se sigue viendo. Lo de antes de ese se borra para todos.',
+    if(!(o && o.preguntar === false) && !(await Confirmar.preguntar('Lo que se registró hasta ahora (tiradas, duelos, movimientos, vida y estados, mensajes secretos 🕊️) pasa a ser «el combate anterior» y se sigue viendo. Lo de antes de ese se borra para todos.',
       {titulo: '🆕 Empezar registro nuevo', icono: '🗂', si: 'Empezar registro nuevo', no: 'Cancelar'}))) return false;
     await leerDoc();
     const viejoDesde = doc && doc.desde ? doc.desde : null;
@@ -85,18 +85,20 @@ const Registro = (() => {
     for(const col of ['tiradas', 'historial', 'historial_jugadores']){
       try{ n += await borrarAntes(col, hasta); }catch(err){ console.error('Registro: no se pudo borrar lo viejo de', col, err); }
     }
+    // 🕊️ Los mensajes secretos siguen al registro (comun/mensajes.js, 2026-11-22): los de antes del combate anterior, como las tiradas.
+    if(typeof Mensajes !== 'undefined') n += await Mensajes.borrar(hasta);
     avisar(`🗂 Registro nuevo${n ? ` · se borraron ${n} líneas de antes del combate anterior` : ''}`);
     return true;
   }
 
   // El recordatorio al empezar un combate (el GM pasa el mapa a modo combate).
-  async function recordar(){
+  async function recordar(o){   // `o.alAbrir`: se le pasa al cartel (Confirmar.preguntar) para ubicarlo
     if(!esGM()) return false;
     await leerDoc();
     const d = desde();
     const cuando = d ? ` (el actual empezó el ${d.toLocaleDateString('es-AR', {day: '2-digit', month: '2-digit'})} a las ${d.toLocaleTimeString('es-AR', {hour: '2-digit', minute: '2-digit', hour12: false})})` : '';
     const si = await Confirmar.preguntar(`Empieza un combate. ¿Empezás un registro nuevo${cuando}?\n\nEl de ahora pasa a ser «el combate anterior» y se sigue viendo. Si este combate sigue al anterior (por ejemplo, retoman la sesión pasada), seguí con el mismo.`,
-      {titulo: '🗂 Registro del combate', icono: '🗂', si: 'Empezar registro nuevo', no: 'Seguir con el mismo'});
+      {titulo: '🗂 Registro del combate', icono: '🗂', si: 'Empezar registro nuevo', no: 'Seguir con el mismo', alAbrir: o && o.alAbrir});
     return si ? nuevo({preguntar: false}) : false;
   }
 

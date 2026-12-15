@@ -45,7 +45,32 @@ async function emergerToken(id, o){
     return;
   }
   emergerPolvo(h, h);
+  excavarEsperaAlSalir(t);
   if(o.alSalir) o.alSalir();
+}
+/* 🕳 Una zona sobre alguien bajo tierra (dueño, 2026-12-11: «más que hacer una programación específica, es que si una zona afecta a alguien bajo
+   tierra, tiene que aparecer un cartel diciendo lo afecta a la zona, si no, resolver a mano»; «el cartel lo ven el GM y el dueño del token»): la zona no le
+   hace nada sola (zonaEncolar, js/08, lo manda acá); sale el cartel en la pantalla que la resuelve (el GM para un creep; el dueño, y el GM si lo mueve,
+   para un personaje), una vez por zona, token y ronda. */
+const bajoTierraZonaVistos = new Set();
+function bajoTierraZonaAviso(el, t){
+  const id = zonaIdDe(t), k = `${el.id}|${id}|${Math.round(num(mantenimientoNumero))}`;
+  if(bajoTierraZonaVistos.has(k)) return;
+  bajoTierraZonaVistos.add(k);
+  const zona = el.zonaNombre || el.nombre || 'una zona';
+  AvisoCombate.mostrar({icono: '🕳', titulo: `${nombreDe(t)} está bajo tierra`,
+    texto: `${nombreDe(t)} está bajo tierra dentro de ${zona}. La zona no le hace nada sola: si lo afecta, resolvelo a mano.`});
+}
+/* 🕳 El cooldown de Excavar arranca al salir (dueño, 2026-12-11: «tiene cooldown 1, pero el cooldown se activa al salir de excavar. Entonces vos excavás,
+   salís, se activa el cooldown 1, entonces no podés volver a entrar hasta el turno siguiente»): atacando o con ⬆ Salir, también en modo SP (CreepCalculo.bloqueoHab
+   no se lo saca). Un creep (lo escribe el GM); `vuelve` (canceló el ataque y vuelve abajo, js/12) lo devuelve a 0 para que pueda salir atacando. */
+function excavarEsperaAlSalir(t, vuelve){
+  if(!t || t.tipo !== 'creep' || !soyGM || typeof modificarCreep !== 'function') return;
+  modificarCreep(String(t.fichaId), sc => {
+    const h = (sc.habilidades || []).find(x => x && x.excavar);
+    if(!h) return false;
+    h.cdActual = vuelve ? 0 : Math.max(num(h.cdActual), num(h.cd) || 1);
+  }).catch(err => console.error('Excavar: no se pudo poner el cooldown', err));
 }
 
 /* 🕳 El montículo (dueño, 2026-10-29: «aunque esté quieto tres turnos y esté bajo tierra, tiene que haber un montículo de tierra donde está parado… en
@@ -143,6 +168,79 @@ function tunelSumar(t, celdas){
 function tunelTrasMover(t, celdas){
   if(!t || !t.bajoTierra || !celdas || celdas.length < 1) return null;
   return tunelSumar(t, celdas);
+}
+/* 🕳 La tierra removida cuesta (dueño, 2026-12-11: «que esa tierra removida cueste 2 nitros ser atravesada. El montículo se puede atravesar, pero no
+   se puede parar encima. Y atravesarlo cuesta 2»): cada casilla de una estela del túnel (`t.tunel`) y la del montículo (un token bajo tierra) es
+   terreno lento de TUNEL_NO2 (como la arena movediza: lentoEn, js/04, cobra el paso que sale de ella). No paga quien se mueve bajo tierra ni quien
+   vuela (ni los casilleros levitando ni los gratis, como todo terreno lento). Terminar encima del montículo no se puede (js/06). */
+const TUNEL_NO2 = 2;
+function tunelCostoEn(col, fila, quien){
+  if(quien && (quien.bajoTierra || (typeof vuelaToken === 'function' && vuelaToken(quien)))) return 0;
+  for(const t of tokens.values()){
+    if(!t || t === quien) continue;
+    if(t.bajoTierra && t.col === col && t.fila === fila) return TUNEL_NO2;
+    const tu = Array.isArray(t.tunel) ? t.tunel : null;
+    if(tu) for(let i = 0; i + 1 < tu.length; i += 2) if(num(tu[i]) === col && num(tu[i + 1]) === fila) return TUNEL_NO2;
+  }
+  return 0;
+}
+/* 🕳 Que se vea lo que cuesta (dueño, 2026-12-11: «ese casillero, antes de soltar, tiene que tener alguna especie de latencia roja y un cartelito que
+   diga 2 nitros. Y lo mismo durante la trayectoria… un numerito flotante en rojo que diga 2 nitros»; «lo que cuesta 2 nitros es salir de un terreno
+   excavado»): mientras se arrastra o espera confirmación, cada casilla de la ruta de la que SALE por tierra removida (también la de partida; no la
+   de llegada) late en rojo con un cartelito «2 No2» arriba. Y al caminar (js/157), al dejar cada una, flota un «2 No2» rojo. Solo en combate y para
+   quien paga No2 (las mismas excepciones del costo: bajo tierra, volando, levitando). */
+function tunelMarcarRuta(celdas, quien, z, levita){
+  if(modoMapa !== 'combate' || !Array.isArray(celdas) || celdas.length < 2) return false;
+  const q = quien && quien.id ? tokens.get(quien.id) || quien : quien;
+  const marcar = [];
+  for(let k = 0; k < celdas.length - 1; k++){ if(k + 1 <= num(levita)) continue; const c = celdas[k]; if(tunelCostoEn(c.col, c.fila, q) > 0) marcar.push(c); }
+  if(!marcar.length) return false;
+  const late = 0.5 + 0.5 * Math.sin(performance.now() / 170);
+  ctx.save();
+  marcar.forEach(c => {
+    const p = hexCentro(c.col, c.fila);
+    ctx.beginPath(); trazarHex(p.x, p.y);
+    ctx.fillStyle = `rgba(255,30,30,${0.18 + 0.3 * late})`; ctx.fill();
+    ctx.shadowColor = 'rgba(255,40,40,.9)'; ctx.shadowBlur = (8 + 10 * late) / z;
+    ctx.strokeStyle = `rgba(255,70,70,${0.6 + 0.4 * late})`; ctx.lineWidth = 3.5 / z; ctx.stroke();
+    ctx.shadowBlur = 0;
+    tunelCartel(p.x, p.y - HEX * 0.62, `${TUNEL_NO2} No2`, z, 1);
+  });
+  ctx.restore();
+  return true;
+}
+function tunelCartel(x, y, txt, z, alfa){
+  ctx.save();
+  ctx.font = `700 ${12 / z}px "Space Mono", monospace`;
+  const w = ctx.measureText(txt).width + 10 / z, h = 17 / z;
+  ctx.globalAlpha = alfa;
+  ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x - w / 2, y - h / 2, w, h, 5 / z); else ctx.rect(x - w / 2, y - h / 2, w, h);
+  ctx.fillStyle = 'rgba(150,0,0,.95)'; ctx.fill();
+  ctx.strokeStyle = '#ff8a80'; ctx.lineWidth = 1.5 / z; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(txt, x, y + 0.5 / z);
+  ctx.restore();
+}
+const tunelFlotantes = [];   // {col, fila, t}: cuándo deja la casilla (performance.now)
+const TUNEL_FLOTA_MS = 1100;
+// Lo anota js/157 al empezar a caminar: las casillas de tierra removida de las que sale (la de llegada no).
+function tunelFlotantesAnotar(tokenId, celdas, t0, pasoMs){
+  if(modoMapa !== 'combate' || !Array.isArray(celdas)) return;
+  const q = tokens.get(tokenId);
+  if(!q || !(q.tipo === 'pj' || q.tipo === 'creep')) return;
+  for(let k = 0; k < celdas.length - 1; k++){ const c = celdas[k]; if(tunelCostoEn(c.col, c.fila, q) > 0) tunelFlotantes.push({col: c.col, fila: c.fila, t: t0 + (k + 0.45) * pasoMs}); }
+}
+function tunelFlotantesDibujar(z){
+  if(!tunelFlotantes.length) return false;
+  const ahora = performance.now();
+  for(let i = tunelFlotantes.length - 1; i >= 0; i--) if(ahora - tunelFlotantes[i].t > TUNEL_FLOTA_MS) tunelFlotantes.splice(i, 1);
+  tunelFlotantes.forEach(f => {
+    const u = (ahora - f.t) / TUNEL_FLOTA_MS;
+    if(u < 0) return;
+    const p = hexCentro(f.col, f.fila);
+    tunelCartel(p.x, p.y - HEX * 0.3 - u * HEX * 0.9, `−${TUNEL_NO2} No2`, z, u < 0.7 ? 1 : (1 - u) / 0.3);
+  });
+  return tunelFlotantes.length > 0;
 }
 // El GM borra la estela (empieza su turno, o la ronda sin orden de turnos).
 function tunelBorrar(id){
@@ -252,10 +350,14 @@ function dibujarTuneles(z){
     if(t && t.oculto && !soyGM) return;   // un token oculto no delata su túnel
     // Las vecinas del recorrido que se tocan (una casilla de distancia); la siguiente, recién cuando ya apareció (la zanja crece de a una).
     const pegada = (a, b) => a && b && distanciaHex(a, b) === 1;
+    // 🕳 Que la estela llegue al montículo (dueño, 2026-12-11: «los 8 casilleros tienen que ser toda una línea de tierra que terminan en contacto con
+    // el montículo»): la última casilla sigue hasta la del token (si está pegada) y la del token lleva su medio tramo, debajo del montículo.
+    const fin = v.celdas.length ? v.celdas[v.celdas.length - 1] : null;
+    const casaTok = t && fin && fin.seVa === null && ahora >= fin.aparece && pegada(fin, t) ? {col: t.col, fila: t.fila} : null;
     v.celdas.forEach((c, i) => {
       if(ahora < c.aparece){ anima = true; return; }
       const ant = pegada(v.celdas[i - 1], c) ? v.celdas[i - 1] : null;
-      const sig = pegada(c, v.celdas[i + 1]) && ahora >= v.celdas[i + 1].aparece ? v.celdas[i + 1] : null;
+      const sig = i === v.celdas.length - 1 && casaTok ? casaTok : pegada(c, v.celdas[i + 1]) && ahora >= v.celdas[i + 1].aparece ? v.celdas[i + 1] : null;
       if(nieblaAplica() && !nieblaVista.has(nbPack(c.col, c.fila))) return;   // en la niebla no se ve
       let alfa = Math.min(1, (ahora - c.aparece) / 280);
       if(alfa < 1) anima = true;
@@ -265,6 +367,7 @@ function dibujarTuneles(z){
       }
       if(alfa > 0) tramos.push([c, ant, sig, r, alfa]);
     });
+    if(casaTok && !(nieblaAplica() && !nieblaVista.has(nbPack(casaTok.col, casaTok.fila)))) tramos.push([casaTok, fin, null, r, 1]);
   });
   ['borde', 'tierra', 'detalle'].forEach(f => tramos.forEach(x => tunelTramo(...x, f)));
   return anima;
@@ -319,10 +422,33 @@ setInterval(() => { try{ renderBajoTierraBotones(); }catch(e){} }, 700);
 function bajoTierraSalir(id){
   const t = tokens.get(id);
   if(!t || !t.bajoTierra) return;
-  emergerToken(id, {nombre: 'Salir', alSalir: () => { mesaLinea(`🕳 ${nombreDe(t)} sale de abajo de la tierra (sin atacar)`, 'recordatorio'); renderBajoTierraBotones(); }});
+  emergerToken(id, {nombre: 'Salir', alSalir: () => { bajoTierraMarcarSalida(id); mesaLinea(`🕳 ${nombreDe(t)} sale de abajo de la tierra (sin atacar)`, 'recordatorio'); renderBajoTierraBotones(); }});
+}
+/* 🧩 Recién salido (dueño, 2026-12-11: «el golpe solo lo puede hacer después de salir. O sea, si se sale del pozo, se mueve, ya pierde el bono del golpe»):
+   quien sale con ⬆ Salir (o con el botón de Excavar, abajo) puede pegar el Golpe subterráneo con su bono mientras no se mueva y en la misma ronda. El
+   Temblor que lo saca no cuenta: sale sin el bono. Lo anota esta pantalla (la que lo sacó). */
+const bajoTierraSalidos = new Map();   // tokenId → {col, fila, m}
+function bajoTierraMarcarSalida(id){ const t = tokens.get(id); if(t) bajoTierraSalidos.set(id, {col: t.col, fila: t.fila, m: Math.round(num(mantenimientoNumero))}); }
+function bajoTierraRecienSalido(id){
+  const x = bajoTierraSalidos.get(id), t = tokens.get(id);
+  if(!x || !t || t.bajoTierra) return false;
+  if(t.col !== x.col || t.fila !== x.fila || x.m !== Math.round(num(mantenimientoNumero))){ bajoTierraSalidos.delete(id); return false; }
+  return true;
+}
+function bajoTierraUsarSalida(id){ bajoTierraSalidos.delete(id); }
+/* 🌋 El Temblor subterráneo (dueño, 2026-12-11: «tiene un 40 % de salir»; «si saca de 1 a 4 sale, si saca de 5 a 10 no sale»; «el riesgo de salir del
+   pozo sin el bono»): después de lanzar la onda, un d10. Con 1 a 4 sale (arranca el cooldown 1 de Excavar, emergerToken) y sigue su turno, sin el bono. */
+// (P474b, 2026-12-14) `hasta`: el número más alto que lo saca (4; con Excavar de nivel 2, 2: `temblorAbajo.sale`).
+function temblorAbajoSalida(tokenId, nombre, hasta){
+  const t = tokens.get(tokenId);
+  if(!t || !t.bajoTierra) return null;
+  const d = 1 + Math.floor(Math.random() * 10), sale = d <= (num(hasta) > 0 ? num(hasta) : 4);
+  mesaLinea(`🌋 ${nombre || nombreDe(t)}: d10 = ${d} → ${sale ? 'el temblor lo saca del pozo (sin el bono del golpe)' : 'sigue bajo tierra'}`, 'recordatorio');
+  if(sale) emergerToken(tokenId, {nombre: 'Temblor', alSalir: () => { bajoTierraSalidos.delete(tokenId); renderBajoTierraBotones(); }});
+  return d;
 }
 // La habilidad que lo saca atacando: la de Excavar (`excavar` + `emerger`) o, si no, la que tenga `emerger`.
-const habEmerger = lista => (lista || []).find(h => h && h.excavar && h.emerger) || (lista || []).find(h => h && h.emerger) || null;
+const habEmerger = lista => (lista || []).find(h => h && h.excavar && h.emerger && Combatiente.excavarPiezas(h).golpe) || (lista || []).find(h => h && h.emerger && !h.excavar) || null;   // 🧩 sin el golpe elegido, no sale atacando (2026-12-15)
 async function bajoTierraAtacar(id){
   const t = tokens.get(id);
   if(!t || !t.bajoTierra) return;
@@ -341,4 +467,29 @@ async function bajoTierraAtacar(id){
   const h = habEmerger(bn.S.habilidades);
   if(!h){ toast(`${nombreDe(t)} no tiene Excavar: usá ⬆ Salir`); return; }
   FichaAcciones.ejecutarHabilidad(bn.S, h.id, undefined, false, bnHabUi());
+}
+
+/* 🕳 Quedarse abajo cuesta (dueño, 2026-12-14, P475): un personaje con Excavar que empieza su turno bajo tierra paga `excavarSpTurno` SP (1).
+   Si no le alcanza, el aviso y lo paga igual (queda en negativo, como cualquier costo forzado): la mesa decide si lo saca. Lo llama js/04 al aplicar
+   el inicio de su turno, en la pantalla que lo aplica. → las líneas para el reporte. */
+async function excavarCobroTurno(dt){
+  const t = dt && tokens.get(dt.tokenId);
+  if(!t || !t.bajoTierra || t.tipo === 'creep' || !t.fichaId || String(t.fichaId).includes(SEP_INVOCACION)) return [];
+  let n = 0, antes = 0, despues = 0, nombreHab = 'Excavar';
+  try{
+    await editarPersonajeMapa(t.fichaId, S => {
+      const h = (S.habilidades || []).find(x => x && x.excavar && x.emerger);
+      n = h ? Math.max(0, Math.round(num(h.excavarSpTurno))) : 0;
+      if(!n) return false;
+      nombreHab = h.nombre || nombreHab;
+      antes = typeof FichaBotonera !== 'undefined' && FichaBotonera.spLibre ? num(FichaBotonera.spLibre(S)) : NaN;
+      FichaAcciones.gastarSp(S, n, null, `${nombreHab}: quedarse abajo`);
+      despues = Number.isFinite(antes) ? antes - n : NaN;
+      return true;
+    });
+  }catch(err){ console.error('Excavar: no se pudo cobrar el turno abajo', err); toast('🕳 No se pudo cobrar el SP de quedarse bajo tierra: cobralo a mano'); return []; }
+  if(!n) return [];
+  const txt = `🕳 ${nombreDe(t)} sigue bajo tierra: −${fmt(n)} SP (${nombreHab})${Number.isFinite(antes) ? ` (${fmt(antes)} → ${fmt(despues)})` : ''}${Number.isFinite(despues) && despues < 0 ? ' · no le alcanzaba: queda en negativo' : ''}`;
+  mesaLinea(txt, 'recordatorio');
+  return [txt];
 }

@@ -120,7 +120,9 @@ const FichaBotonera = (() => {
     if(h.excavar && h.emerger && !h._costoExcavarAbajo){   // 🕳 los dos tiempos (2026-10-28)
       const arriba = [num(h.excavarNo2 !== undefined ? h.excavarNo2 : 1) ? `${fmt(num(h.excavarNo2 !== undefined ? h.excavarNo2 : 1))} No2` : '', num(h.excavarSp) ? `${fmt(num(h.excavarSp))} SP` : ''].filter(Boolean).join(' y ');
       const fNo2 = num(S.nitros) < num(h.excavarNo2 !== undefined ? h.excavarNo2 : 1) ? `${fmt(num(S.nitros))} No2` : '';
-      return [{txt: `meterse: ${arriba || 'sin costo'}`, falta: fNo2}, {txt: `salir atacando: ${costoHabilidadTxt(S, {...h, _costoExcavarAbajo: true})}`}];
+      const pz = Combatiente.excavarPiezas(h), tb = h.temblorAbajo;   // 🧩 solo lo que eligió (2026-12-15)
+      return [{txt: `meterse: ${arriba || 'sin costo'}`, falta: fNo2}, ...(pz.golpe ? [{txt: `salir atacando: ${costoHabilidadTxt(S, {...h, _costoExcavarAbajo: true})}`}] : []),
+        ...(!pz.golpe && pz.temblor && tb ? [{txt: `temblor: ${fmt(num(tb.costo))} SP${tb.flash ? ' (⚡ Flash)' : ''}`}] : []), ...(!pz.golpe ? [{txt: 'salir: sin costo'}] : [])];
     }
     const partes = [], P = (txt, falta) => partes.push({txt, falta: falta || ''});
     const nitros = costoNitrosHab(S, h), tieneNo2 = num(S.nitros);
@@ -132,7 +134,11 @@ const FichaBotonera = (() => {
     const costo = String(h.costo || '').trim();
     const faltaSp = !h._costoExcavarAbajo && sinSpPara(S, h) ? `${fmt(Math.max(0, spLibre(S)))} SP` : '';
     const sube = FichaHabilidades.spSube(S, h);   // Enfocado: cada uso seguido cuesta 1 SP más
-    if(sube) P(`${fmt(FichaHabilidades.costoSpDe(S, h))} SP (+${fmt(sube)} por usarla seguida)`, faltaSp);
+    const porInv = num(h.costoPorInvocacion) > 0 ? FichaHabilidades.invocacionesActivas(S) : -1;   // 🔥 el Frenesí: +1 SP por invocación activa
+    const deStat = FichaHabilidades.spDeStat ? FichaHabilidades.spDeStat(S, h) : 0;   // 🔮 la mitad de tu Especial (el Toque mágico)
+    if(deStat) P(`${fmt(FichaHabilidades.costoSpDe(S, h))} SP (la mitad de tu ${h.costoMitadStat === 'esp' ? 'Especial' : h.costoMitadStat})`, faltaSp);
+    else if(porInv >= 0) P(`${fmt(FichaHabilidades.costoSpDe(S, h))} SP (${fmt(parseFloat(costo) || 0)} + ${fmt(num(h.costoPorInvocacion))} por cada invocación activa: ${fmt(porInv)})`, faltaSp);
+    else if(sube) P(`${fmt(FichaHabilidades.costoSpDe(S, h))} SP (+${fmt(sube)} por usarla seguida)`, faltaSp);
     else if(costo) P(/sp|bono/i.test(costo) ? costo : `${costo} SP`, faltaSp);
     if(FichaHabilidades.hpVariable(h)) P('X HP');
     else if(num(h.hpCosto) > 0) P(`${fmt(num(h.hpCosto))} HP`, num(S.hp) <= num(h.hpCosto) ? `${fmt(num(S.hp))} de vida` : '');
@@ -144,7 +150,9 @@ const FichaBotonera = (() => {
   function costoParryTxt(S){
     const armas = FichaCombate.armasYEscudosParaParry(S);
     if(!armas.length) return 'no podés parriar sin un arma o escudo equipado';
-    return armas.map(a => `${a.item.nombre}: ${fmt(Combatiente.costoParry(a.item))} No2`).join(' · ');
+    // ⚖ Con sobrepeso, +1 No2 (2026-11-11): «2 No2 (1 + 1 por sobrepeso)».
+    const c = FichaCalculo.calcular(S), gratis = Combatiente.parryGratis(st => c.final[st], num((S.ataquesArma || {})._parry));
+    return armas.map(a => `${a.item.nombre}: ${Combatiente.costoParryTxt(gratis, c.sobrecarga)}`).join(' · ');
   }
 
   /* ---------- Consumibles ---------- */
@@ -208,6 +216,23 @@ const FichaBotonera = (() => {
     const caras = dadoCarasSocial(i);
     return `Tira ${caras ? `1d${caras} + ` : ''}Inteligencia sin invertir (${fmt(inteligenciaBudget(S).resto)})`;
   }
+  /* 🐺 Transformado (dueño, 2026-12-14: «primero debe aparecer "transformar", con el botón que en vez de decir "ejecutar" diga "volver a la normalidad";
+     de esa habilidad se debe desprender como ramificada la skill que viene asociada a la transformación. El resto de habilidades deben aparecer como
+     opacas, dando a entender que no están habilitadas»). Opacas pero tocables: siguen avisando y dejando seguir (FichaAcciones, la mesa decide). */
+  const transformadoYa = S => typeof Transformacion !== 'undefined' && !!Transformacion.activo && Transformacion.activo(S);
+  function habsEnOrden(S){
+    const habs = S.habilidades || [];
+    if(!transformadoYa(S)) return habs;
+    const tr = habs.filter(h => h && h.transformacion), deF = h => !!(h && (h.deForma || (Transformacion.esDeForma && Transformacion.esDeForma(h)))), forma = habs.filter(h => deF(h) && !h.transformacion);
+    return [...tr, ...forma, ...habs.filter(h => h && !h.transformacion && !deF(h))];
+  }
+  function formaFila(S, i){
+    const nada = {estilo: '', titulo: '', rama: '', volver: false};
+    if(!i || !transformadoYa(S)) return nada;
+    if(i.transformacion) return {...nada, volver: true};
+    if(i.deForma || (Transformacion.esDeForma && Transformacion.esDeForma(i))) return {...nada, estilo: ' style="margin-left:22px;border-left:2px solid rgba(201,162,39,.55)"', rama: '<span style="opacity:.7">↳ </span>'};
+    return {...nada, estilo: ' style="opacity:.42"', titulo: ' title="Estás transformado: en esta forma no usás tus otras habilidades (si la tocás, te avisa y la mesa decide)"'};
+  }
   // Fila de una habilidad social en la Botonera: nivel/dado a la izquierda, Ejecutar (con su 🔍) a la derecha.
   function filaSocialBotonera(S, i, lupa){
     return `<div class="cat-row bot-fila">
@@ -229,7 +254,9 @@ const FichaBotonera = (() => {
   function tiradaStat(S, statId){
     const c = FichaCalculo.calcular(S);
     const nombre = FichaCalculo.STAT_LABEL[statId] || statId, valor = c.final[statId];
-    const r = Combatiente.tirarStat(valor, S.efectos, statId, {extra: undefined});   // en 0 o negativo: el valor, sin dados
+    let r = Combatiente.tirarStat(valor, S.efectos, statId, {extra: undefined});   // en 0 o negativo: el valor, sin dados
+    if(r && statId === 'ini') r = Combatiente.conIniFijo(r, FichaCalculo.iniFijo(S, c));   // 💨 la Prisa: +5 fijo al resultado (2026-11-22)
+    if(r && statId === 'ini') r = Combatiente.conSobrepesoIni(r, c.sobrecarga);   // ⚖ el sobrepeso resta a la Iniciativa (2026-11-23, P312)
     return r ? {origen: nombre, r} : {error: `${nombre}: ${fmt(num(valor))} no se puede tirar con dados reales`};
   }
   // Percepción (de Destreza): con Percepción aumentada, cada dado sube un escalón (d6 → d8, d8 → d10…). azar: para las pruebas.
@@ -255,6 +282,24 @@ const FichaBotonera = (() => {
   }
 
   /* ---------- La Botonera ---------- */
+  // 📝 El texto vigente de una habilidad de personaje (2026-11-09, dueño: los Pedos Tóxicos cambiaron y la copia de Larry seguía con el texto viejo
+  // en el globo de «Ejecutar» y en «Ver»). Una copia que vino del pool (`habClaseId`) ya se pone al día sola (FichaGuardado.migrarHabsDeClase). Las
+  // copias hechas a mano que el juego reconoce POR EL NOMBRE para su comportamiento (Combatiente.zonaDeHab) muestran también el texto del pool, para
+  // que lo que se lee coincida con lo que hace. Solo las de esta lista: el resto de lo escrito a mano se respeta tal cual.
+  const HAB_POR_NOMBRE = [{re: /^pedos t[oó]xicos$/i, id: 'custom-pedos-toxicos'}];
+  function habDelPool(id){
+    const pools = [...(typeof CLASES_SKILLS !== 'undefined' ? CLASES_SKILLS.flatMap(c => (c && c.habilidades) || []) : []),
+      ...(typeof SKILLS_CUSTOM !== 'undefined' ? SKILLS_CUSTOM : [])];
+    return pools.find(b => b && b.id === id) || null;
+  }
+  function detalleVigente(h){
+    if(!h) return '';
+    const propio = h.detalle || h.descripcion || '';
+    if(h.habClaseId) return propio;
+    const m = HAB_POR_NOMBRE.find(x => x.re.test(String(h.nombre || '').trim()));
+    const b = m ? habDelPool(m.id) : null;
+    return b && b.detalle ? b.detalle : propio;
+  }
   function html(S, o){
     o = o || {};
     const modoMapa = o.modoMapa || 'combate';
@@ -367,7 +412,7 @@ const FichaBotonera = (() => {
           </button>
           <button type="button" class="botonera-tile" data-botoneraaccion="danio" data-arma="${arma ? arma.id : ''}" title="Daño${arma ? ` · ${esc(arma.nombre)}` : ''}" ${arma ? '' : 'disabled'}>
             ${arma ? lupaBotonHtml(`danio:${arma.id}`) : ''}
-            <span class="bt-label">Daño${nombre || ' Arma'}</span><span class="bt-value bt-value-formula">🎲 ${esc(arma ? FichaCombate.armaDanoTxt(arma, c.final.dmg) : 'sin arma equipada')}</span>
+            <span class="bt-label">Daño${nombre || ' Arma'}</span><span class="bt-value bt-value-formula">🎲 ${esc(arma ? FichaCombate.armaDanoTxt(arma, FichaCombate.dmgParaArma(S, arma, c)) : 'sin arma equipada')}</span>
           </button>
           ${/* Atacar es siempre un ataque normal (dueño, 2026-10-06): la oportunidad y el contraataque los ofrece el mapa solo; esto, a mano. */ ''}
           <button type="button" class="botonera-tile" data-botoneraaccion="otroataque" data-arma="${arma ? arma.id : ''}" title="A mano, por si el mapa no lo detectó: el ataque de oportunidad se ofrece solo cuando un rival se aleja, y el contraataque después de ganar el Parry y el Bloqueo. Atacar es siempre un ataque normal." style="opacity:.75;min-height:0">
@@ -393,7 +438,7 @@ const FichaBotonera = (() => {
             ${lupaBotonHtml('stat:eva')}${ModTirada.ayuda('eva')}
             <span class="bt-label">Esquivar (Eva)</span><span class="bt-value bt-value-formula">${Combatiente.stuneado(S.efectos) ? '1 (Stun)' : `🎲 ${esc(fCombate.eva)}`}</span>${mtEva.html}
           </button>
-          <button type="button" class="botonera-tile${mtParry.clase}${sinDefArma ? ' bt-sin-nitros' : ''}" data-botoneraaccion="parry" title="${esc(sinDefArma ? Combatiente.SIN_ARMA_DEFENSA : 'Parry con arma o escudo: siempre cuesta 1 No2 (' + costoParryTxt(S) + ')' + mtParry.titulo)}">
+          <button type="button" class="botonera-tile${mtParry.clase}${sinDefArma ? ' bt-sin-nitros' : ''}" data-botoneraaccion="parry" title="${esc(sinDefArma ? Combatiente.SIN_ARMA_DEFENSA : 'Parry con arma o escudo: cuesta 1 No2, 2 con sobrepeso (' + costoParryTxt(S) + ')' + mtParry.titulo)}">
             ${lupaBotonHtml('stat:parry')}${ModTirada.ayuda('parry')}
             <span class="bt-label">Parry</span><span class="bt-value bt-value-formula">${sinDefArma ? 'sin arma ni escudo' : `🎲 ${esc(parryPrevio)}`}</span>${sinDefArma ? '' : mtParry.html}
           </button>
@@ -442,12 +487,15 @@ const FichaBotonera = (() => {
           const origins = c.mods[s.id] || [];
           const origenTxt = origins.length===1 ? origins[0].origen : origins.length>1 ? `${origins.length} orígenes` : '';
           const tituloMod = m ? ` — ${m>0?'+':''}${fmt(m)}${origenTxt?` (${esc(origenTxt)})`:''}` : '';
+          const fijo = s.id === 'ini' ? FichaCalculo.iniFijo(S, c) : null;   // 💨 la Prisa: +5 al resultado, no al número del dado (2026-11-22)
+          const tituloFijo = (fijo && fijo.val ? ` — al tirar, ${fijo.val>0?'+':''}${fmt(fijo.val)} fijo al resultado (${esc(fijo.de)})` : '')
+            + (s.id === 'ini' && c.sobrecarga > 0 ? ` — ⚖ sobrepeso: −${fmt(c.sobrecarga)} al resultado` : '');
           return `
-          <button type="button" class="botonera-tile" data-tirarstat="${s.id}" title="${esc(s.full || s.label)}${tituloMod}">
+          <button type="button" class="botonera-tile" data-tirarstat="${s.id}" title="${esc(s.full || s.label)}${tituloMod}${tituloFijo}">
             ${lupaBotonHtml(`stat:${s.id}`)}
             <span class="bt-label">${esc(s.label)}</span>
             <span class="bt-value ${valCls}">${fmt(c.final[s.id])}</span>
-            ${m ? `<span class="bt-mod">${m>0?'+':''}${fmt(m)}</span>` : ''}
+            ${m ? `<span class="bt-mod">${m>0?'+':''}${fmt(m)}</span>` : tituloFijo ? `<span class="bt-mod">🎲${fijo.val>0?'+':''}${fmt(fijo.val)}</span>` : ''}
           </button>`;
         }).join('')}</div>`).join('')}
       </div>
@@ -473,17 +521,18 @@ const FichaBotonera = (() => {
     <div class="botonera-caja">
       <div class="cat-grouphead botonera-caja-head" style="margin-top:0"><button type="button" class="colapsar-btn" data-colapsar="botonera-habilidades" title="Contraer/expandir">👁</button><span>Habilidades</span></div>
       <div class="botonera-list-grid">
-        ${S.habilidades.length ? S.habilidades.map(i => {
+        ${S.habilidades.length ? habsEnOrden(S).map(i => {
           const sinNitros = sinNitrosPara(S, i), sinSp = !sinNitros && sinSpPara(S, i);
+          const fm = formaFila(S, i);
           // Nombre y costo a la izquierda; Ver y Ejecutar siempre juntos a la derecha.
-          return `<div class="cat-row bot-fila">
+          return `<div class="cat-row bot-fila"${fm.estilo}${fm.titulo}>
             ${cuadro('hab', i.id)}<div class="bot-fila-info">
-              <div class="cat-nombre">${esc(i.nombre)}</div>
+              <div class="cat-nombre">${fm.rama}${esc(i.nombre)}</div>
               ${costoHabilidadTxt(S, i) ? `<div class="bot-fila-costo${sinSp ? ' sin-sp' : ''}" title="${esc(costoHabilidadFalta(S, i) || 'Lo que cuesta ejecutarla')}${sinSp ? ' — te avisa antes y la podés usar igual' : ''}">${costoHabilidadHtml(S, i)}</div>` : ''}
             </div>
             <div class="bot-fila-btns">
               <button class="mini" data-view="habilidades:${i.id}">Ver</button>
-              <button class="ejecutar-btn${habAutomatizada(i) ? ' con-lupa' : ''}${sinNitros?" sin-recursos":sinSp?" sin-sp":""}${Combatiente.esFlash(i) ? ' bt-flash' : ''}" data-ejecutar="${i.id}" ${sinNitros?`aria-disabled="true" title="${esc(costoHabilidadFalta(S, i) || 'No te alcanzan los recursos')}"`:sinSp?'title="No te alcanza el SP: te avisa antes y la podés usar igual"':Combatiente.esFlash(i) ? 'title="⚡ Flash: se puede usar en turno ajeno (cuesta el doble)"' : ''}>${habAutomatizada(i) ? 'Ejecutar' + lupaBotonHtml(`habx:${i.id}`, "en-boton") : 'Anunciar'}</button>
+              <button class="ejecutar-btn${habAutomatizada(i) ? ' con-lupa' : ''}${sinNitros?" sin-recursos":sinSp?" sin-sp":""}${Combatiente.esFlash(i) ? ' bt-flash' : ''}" data-ejecutar="${i.id}" ${typeof TipEjecutar !== 'undefined' ? TipEjecutar.attrs(i.nombre, detalleVigente(i), i) : ''} ${sinNitros?`aria-disabled="true" title="${esc(costoHabilidadFalta(S, i) || 'No te alcanzan los recursos')}"`:sinSp?'title="No te alcanza el SP: te avisa antes y la podés usar igual"':Combatiente.esFlash(i) ? 'title="⚡ Flash: se puede usar en turno ajeno (cuesta el doble)"' : ''}>${fm.volver ? '🐺 Volver a la normalidad' : habAutomatizada(i) ? 'Ejecutar' + lupaBotonHtml(`habx:${i.id}`, "en-boton") : 'Anunciar'}</button>
               ${botonSegundaHab(i)}
             </div>
           </div>`;
@@ -511,7 +560,7 @@ const FichaBotonera = (() => {
     return {html, nitros: badgeNitros, sp: badgeSp, def: badgeDef};
   }
 
-  return {STATS_CON_TIRADA_IDS, TIPOS_IDS, PERCEPCION_DADO_SUBE, sinSpPara, spLibre, html, tiradaStat, tiradaPercepcion, tiradaPercepcionValor,
+  return {costoHabilidadPartes, detalleVigente, HAB_POR_NOMBRE, STATS_CON_TIRADA_IDS, TIPOS_IDS, PERCEPCION_DADO_SUBE, sinSpPara, spLibre, html, tiradaStat, tiradaPercepcion, tiradaPercepcionValor,
     spMaximo, nitrosMaximo, tienePercepcionAumentada, tieneSigilo, efectoSigilo, efectoSentado,
     statsConTirada, habStatTirable, habTieneSegundaTirada, botonSegundaHab, dueloDe, modoHab, habAutomatizada,
     armasParaHabilidad, costoAtaqueMinimo, costoAtaqueHabTxt, costoNitrosHab, sinNitrosPara, costoHabilidadTxt, costoHabilidadHtml, costoHabilidadFalta,

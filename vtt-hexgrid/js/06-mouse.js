@@ -75,7 +75,21 @@ lienzo.addEventListener('pointerdown', e => {
   }
   const {px, py} = posEvento(e);
   const m = pantallaAMundo(px, py);
-  const id = tokenEn(m.x, m.y);
+  // ⏳ El relojito de una zona es un botón (2026-11-28, dueño: «que el mismo icono del relojito sea un botón»): para el GM y quien la puso, abre su
+  // duración (selecciona el elemento y abre el ⚙ con los turnos listos). Va antes que el token: el reloj está en un vértice, encima de todo.
+  const relojId = !herramientaActiva && !rutaPendiente && typeof relojEn === 'function' ? relojEn(m.x, m.y) : null;
+  if(relojId){ e.preventDefault(); elementoSeleccionar(relojId); setTimeout(() => elementoDuracionAbrir(relojId), 0); return; }   // (después del mousedown: si no, el lienzo se queda con el foco)
+  // ⚙📌🔁 Los botones de la forma seleccionada van antes que lo de abajo (2026-12-03, cola «El engranaje de una forma no se puede apretar»: el dueño
+  // tocaba el ⚙ y se seleccionaban los hexágonos pintados del suelo, porque el dibujo de abajo se revisaba primero). Están dibujados encima de todo.
+  const botonEl = herramientaActiva !== 'lapiz' && !rutaPendiente ? elementoBotonEn(m) : null;
+  if(botonEl){
+    e.preventDefault();
+    if(botonEl === 'gear') abrirEditorElemento(elementoSeleccionado);
+    else if(botonEl === 'rearmar') trampaRearmar(elementoSeleccionado);
+    else if(botonEl === 'pin') moverElemento(elementoSeleccionado, {fijado: !elementos.get(elementoSeleccionado).fijado});
+    return;
+  }
+  const id = tokenEn(m.x, m.y) || (!herramientaActiva && !moverLibre && typeof nubeAgarrableEn === 'function' ? nubeAgarrableEn(m) : null);   // 🦟 la Nube, desde su flor (js/152)
   lienzo.setPointerCapture(e.pointerId);
   const libre = moverLibre && tokens.get(moverLibre);
   if(libre && !rutaPendiente){
@@ -92,7 +106,10 @@ lienzo.addEventListener('pointerdown', e => {
     moverTokenLibre(moverLibre, destino.col, destino.fila);
     return;
   }
-  if(id){
+  // 🏹 Una flecha o un arma en el piso debajo de un token que no movés (la flecha que erró cae en la casilla del blanco): el clic va al objeto.
+  const objetoDebajo = id && !puedoMover(tokens.get(id)) && typeof armaMovibleEn === 'function' && armaMovibleEn(m);
+  if(id && !objetoDebajo && !herramientaActiva && typeof teleObjClic === 'function' && teleObjClic(id)){ try{ lienzo.releasePointerCapture(e.pointerId); }catch(err){} return; }   // 🔮 un objeto agarrado (js/147)
+  if(id && !objetoDebajo){
     seleccionar(id);
     hudPonerNivel('vital');   // el clic izquierdo, siempre lo del combate
     const t = tokens.get(id);
@@ -112,6 +129,8 @@ lienzo.addEventListener('pointerdown', e => {
     }
   }else{
     // ✨ Un arma u objeto en el piso que este personaje puede levantar (titila): el clic pregunta «¿Querés levantarlo?» (js/27, 2026-10-22).
+    // 🔮 Un arma que flota bajo la Telekinesis de un mago que esta pantalla maneja: el menú (moverla, atacar; js/147).
+    if(!herramientaActiva && typeof teleClic === 'function' && teleClic(m)){ try{ lienzo.releasePointerCapture(e.pointerId); }catch(err){} return; }
     if(!herramientaActiva && typeof armaClicLevantar === 'function' && armaClicLevantar(m)){ try{ lienzo.releasePointerCapture(e.pointerId); }catch(err){} return; }
     // Colisión (solo GM): pintar casilleros arrastrando o de a uno; con Shift, borrar. No selecciona nada.
     if(herramientaActiva === 'elemento' && elemTipo === 'colision' && soyGM){
@@ -172,6 +191,11 @@ lienzo.addEventListener('pointerdown', e => {
           abrirEditorElemento(elementoSeleccionado);
           return;
         }
+        // 🔁 Rearmar una trampa disparada, directo desde su botón redondo (js/07).
+        if(typeof trampaRearmable === 'function' && trampaRearmable(els)){
+          const q = elementoRearmarMundo(els);
+          if(Math.hypot(m.x - q.x, m.y - q.y) <= 14 / vista.zoom){ trampaRearmar(elementoSeleccionado); return; }
+        }
         const p = elementoPinMundo(els);
         if(Math.hypot(m.x - p.x, m.y - p.y) <= 12 / vista.zoom){
           moverElemento(elementoSeleccionado, {fijado: !els.fijado});
@@ -192,24 +216,30 @@ lienzo.addEventListener('pointerdown', e => {
     // comporta como el terreno de abajo — clickear y arrastrar mueve el
     // mapa, no el elemento (para eso está el botón de despinear).
     const casillaClic = mundoAHex(m.x, m.y);
-    const idElemento = elementoEn(casillaClic.col, casillaClic.fila);
+    const idElemento = objetoDebajo || elementoEn(casillaClic.col, casillaClic.fila);
     if(idElemento){
       const elHit = elementos.get(idElemento);
       elementoSeleccionar(idElemento);
-      if(elHit.fijado){
+      // 🏹🗡 Un objeto en el piso (la flecha que erró, el arma que se cayó; 2026-11-27, dueño: «debería poder hacerse con mover libre»): va fijado
+      // para que nadie lo arrastre sin querer, pero el GM y quien lo dejó lo mueven arrastrándolo, sin No2 (como 🦶 Mover libre). Un clic sin
+      // arrastrar sigue preguntando si lo levanta (`levantar`, al soltar).
+      const objetoPiso = elHit.arma && puedeManipularElemento(elHit);
+      if(elHit.fijado && !objetoPiso){
         paneo = {inicioX: px, inicioY: py, x: vista.x, y: vista.y};
         lienzo.style.cursor = 'grabbing';
         return;
       }
       if(puedeManipularElemento(elHit)){
-        arrastreElemento = {id: idElemento, inicioX: px, inicioY: py, movio: false};
+        arrastreElemento = {id: idElemento, inicioX: px, inicioY: py, movio: false, levantar: objetoPiso,
+          origen0: elHit.origen ? {col: elHit.origen.col, fila: elHit.origen.fila} : null,
+          trampaVista: typeof trampaArrastreInicio === 'function' && trampaArrastreInicio(elHit)};   // 🪤👁 los conos de los rivales (js/79)
         lienzo.style.cursor = 'grabbing';
       }
       return;
     }
     // Terreno/Formas activo: crea un elemento nuevo (flor de un clic;
     // línea/libre se arman arrastrando, ver pointermove/soltar).
-    if(herramientaActiva === 'elemento'){
+    if(dibujaElemento()){
       elementoSeleccionar(null);
       dibujandoElemento = {tipo: elemTipo, origen: casillaClic, celdas: new Map([['0,0', {dq: 0, dr: 0}]])};
       lienzo.style.cursor = 'crosshair';
@@ -234,6 +264,7 @@ lienzo.addEventListener('pointerdown', e => {
 lienzo.addEventListener('pointermove', e => {
   const {px, py} = posEvento(e);
   if(lineaPreview) lineaPreviewMover(pantallaAMundo(px, py));   // la línea recta que se está apuntando (js/13)
+  if(typeof areaPreviaMover === 'function') areaPreviaMover(px, py);   // 👁 el área que sigue al mouse (js/118)
   if(pincelNiebla){ nieblaPintar(px, py); return; }
   if(colocando){ colocacionMover(px, py); return; }
   if(dibujando && dibujando.recto){ rectaMover(pantallaAMundo(px, py)); return; }   // la recta de prueba sigue al mouse (js/34)
@@ -363,16 +394,19 @@ lienzo.addEventListener('pointermove', e => {
   if(elegirDestinoCb){ lienzo.style.cursor = 'crosshair'; return; }   // sin arrastrar: sigue esperando el clic que elige el destino
   if(moverLibre){ lienzo.style.cursor = id === moverLibre ? 'grab' : 'crosshair'; return; }
   if(!id){
+    if(!herramientaActiva && typeof nubeAgarrableEn === 'function' && nubeAgarrableEn(m)){ lienzo.style.cursor = 'grab'; return; }   // 🦟 la flor de la Nube
     if(trazoSeleccionado && trazos.has(trazoSeleccionado) && !trazos.get(trazoSeleccionado).hex && !trazos.get(trazoSeleccionado).fijado && puedeManipularTrazo(trazos.get(trazoSeleccionado))){
       const h = trazoManijaMundo(trazos.get(trazoSeleccionado));
       if(Math.hypot(m.x - h.x, m.y - h.y) <= 12 / vista.zoom){ lienzo.style.cursor = 'grab'; return; }
     }
+    if(elementoBotonEn(m)){ lienzo.style.cursor = 'pointer'; return; }   // (antes que el dibujo de abajo, como el clic)
     const idTrazo = trazoEn(m.x, m.y);
     if(idTrazo){ const tz = trazos.get(idTrazo); lienzo.style.cursor = !tz.hex && puedeManipularTrazo(tz) ? 'grab' : 'pointer'; return; }
     if(elementoSeleccionado && elementos.has(elementoSeleccionado) && puedeManipularElemento(elementos.get(elementoSeleccionado))){
       const els = elementos.get(elementoSeleccionado);
       const g = elementoGearMundo(els);
       if(Math.hypot(m.x - g.x, m.y - g.y) <= 12 / vista.zoom){ lienzo.style.cursor = 'pointer'; return; }
+      if(typeof trampaRearmable === 'function' && trampaRearmable(els)){ const q = elementoRearmarMundo(els); if(Math.hypot(m.x - q.x, m.y - q.y) <= 14 / vista.zoom){ lienzo.style.cursor = 'pointer'; return; } }
       const p = elementoPinMundo(els);
       if(Math.hypot(m.x - p.x, m.y - p.y) <= 12 / vista.zoom){ lienzo.style.cursor = 'pointer'; return; }
       if(!els.fijado){
@@ -387,7 +421,7 @@ lienzo.addEventListener('pointermove', e => {
       lienzo.style.cursor = elHover.fijado ? 'default' : (puedeManipularElemento(elHover) ? 'grab' : 'pointer');
       return;
     }
-    if(herramientaActiva === 'lapiz' || herramientaActiva === 'elemento'){ lienzo.style.cursor = 'crosshair'; return; }
+    if(herramientaActiva === 'lapiz' || dibujaElemento()){ lienzo.style.cursor = 'crosshair'; return; }
   }
   lienzo.style.cursor = id ? (puedoMover(tokens.get(id)) ? 'grab' : 'pointer') : (moverFondo && soyGM && fondo ? 'move' : 'default');
 });
@@ -396,7 +430,7 @@ lienzo.addEventListener('pointermove', e => {
 // el token se mueve sin costo). Los que siguen se dibujan en rojo.
 function pasosPagables(costo, ruta){
   if(!costo || costo.dodge) return Infinity;   // el dodge roll se hace aunque no alcancen los No2 (queda en negativo, 2026-10-06)
-  if(ruta){ const a = costoPasos(ruta, costo.porCasillero, costo.gratis, costo.recargo, costo.levita, costo.ext, costo.sprint, costo.miedo); let n = 0; while(n < a.length && a[n] <= costo.disponibles) n++; return n; }   // con terreno lento
+  if(ruta){ const a = costoPasos(ruta, costo.porCasillero, costo.gratis, costo.recargo, costo.levita, costo.ext, costo.sprint, costo.miedo, costo.quien); let n = 0; while(n < a.length && a[n] <= costo.disponibles) n++; return n; }   // con terreno lento
   return Math.max(0, Math.floor(costo.disponibles / costo.porCasillero));
 }
 
@@ -411,12 +445,14 @@ function pasosPagables(costo, ruta){
 const RODEO_MAX_NODOS = 3000;
 /* Los rivales cortan el paso (dueño, 2026-10-12): en modo combate, las casillas de los tokens rivales que esta pantalla ve (los ocultos o en
    sigilo que no se ven, no: si no, delatarían dónde están). Por un aliado se pasa, pero no se termina encima de nadie (rutaSoltada). */
+const nubeLibre = t => typeof nubeSinLugar === 'function' && nubeSinLugar(t);   // 🦟 (js/152)
 function celdasQueTapan(id){
   const s = new Set(), yo = tokens.get(id);
-  if(!yo || modoMapa !== 'combate' || vuelaToken(yo)) return s;   // 🕊 el que vuela pasa por encima (js/04; antes, la oportunidad: js/17)
+  if(!yo || modoMapa !== 'combate' || vuelaToken(yo) || nubeLibre(yo)) return s;   // 🕊 el que vuela pasa por encima (js/04; antes, la oportunidad: js/17)
   tokens.forEach((t, tid) => {
-    if(tid === id || !t || !dueloEsRival(yo, t)) return;
-    if((t.oculto && !soyGM) || !tokenVisiblePorNiebla(t) || ocultoPorSigiloParaMi(t)) return;
+    if(tid === id || !t || !dueloEsRival(yo, t) || nubeLibre(t)) return;   // 🦟 la Nube no tapa (js/152)
+    if(t.bajoTierra) return;   // 🕳 el montículo de uno bajo tierra se atraviesa (cuesta 2 No2, js/46; no se termina encima: más abajo) (2026-12-11)
+    if((t.oculto && !soyGM) || sinOjo(() => !tokenVisiblePorNiebla(t) || ocultoPorSigiloParaMi(t))) return;   // 👁 sin el ojo del GM (P322)
     s.add(nbPack(t.col, t.fila));
   });
   return s;
@@ -526,7 +562,18 @@ function soltar(){
     const a = arrastreElemento;
     arrastreElemento = null;
     const els = elementos.get(a.id);
-    if(a.movio && els) moverElemento(a.id, {origen: {col: els.origen.col, fila: els.origen.fila}});
+    if(a.trampaVista && a.movio && els && typeof trampaArrastreFin === 'function'){   // 🪤👁 soltó una trampa propia: ¿a la vista de un rival? (js/79)
+      trampaArrastreFin(els, a.origen0).then(r => {
+        if(r === null){ if(a.origen0){ els.origen = {...a.origen0}; pedirDibujo(); } toast('👁 La trampa volvió a donde estaba'); return; }
+        moverElemento(a.id, {origen: {col: els.origen.col, fila: els.origen.fila}})
+          .then(() => { if(r.descubierta) moverElemento(a.id, {descubierta: true}); });   // (las reglas: el «descubierta» va solo, como al descubrirla)
+      });
+    }
+    else{
+      if(a.trampaVista && typeof trampaConosRivales !== 'undefined'){ trampaConosRivales = null; }
+      if(a.movio && els) moverElemento(a.id, {origen: {col: els.origen.col, fila: els.origen.fila}});
+      else if(a.levantar && els && typeof levantadorPara === 'function' && levantadorPara(els)) armaLevantarDesdeMapa(a.id);   // 🏹 un clic: ¿lo levanta?
+    }
     pedirDibujo();
   }
   if(rotandoElemento){
@@ -543,14 +590,27 @@ function soltar(){
     // Confusión (2026-10-04, js/20): antes de moverse, si es su primera acción del turno, tira; con «Seguir» se mueve por esta misma ruta.
     // El dodge roll es una reacción (2026-10-20): el Mareo de invocación lo deja pasar (el Stun no), y no es «moverse fuera de turno» ni la primera acción (Confusión).
     const reaccion = enDodge(a.id);
+    // 🚷 Modo narrativo (dueño, 2026-11-11: «quiero que sí pueda mover el token; a lo sumo una notificación: está inmovilizado, ¿mover igual?»): con un
+    // estado que traba el movimiento, al soltar se pregunta; «Sí» sigue como siempre, «No» lo deja donde estaba. (El Stun / Sueño ya lo pregunta stunAntes.)
+    const estN = a.movio && !a.libre && !reaccion && t && modoMapa !== 'combate' ? confusionEstadosDe(t) : null;
+    const trabaN = estN && !Combatiente.stuneado(estN) ? Combatiente.trabaNarrativo(estN) : '';
+    if(trabaN && !a.trabaOk){
+      pedirDibujo();
+      Confirmar.preguntar(`${nombreDe(t)} está ${trabaN}. ¿Moverlo igual?`, {titulo: '🚷 Está trabado', si: 'Sí, mover igual', no: 'No'})
+        .then(ok => { if(!ok){ pedirDibujo(); return; } arrastre = {...a, trabaOk: true}; soltar(); });
+      lienzo.style.cursor = moverLibre ? 'crosshair' : 'default';
+      return;
+    }
     if(a.movio && !a.libre && stunAntes(a.id, () => rutaSoltada(a, tokens.get(a.id)), {reaccion, mover: true})){}   // stuneado: no se mueve, salvo que la mesa lo deje (2026-10-06)
     else{
       // moverse fuera de turno: se avisa, no se frena (2026-10-06) — solo si de verdad se movió (2026-10-28, probando: soltarlo en una casilla a la que no
       // llegaba anotaba «se mueve» en la Mesa sin moverse); se mira un rato, por si antes tira la Confusión.
-      if(a.movio && !a.libre && !reaccion && t){
+      // 🙈 (2026-11-05) un jugador que mueve un token oculto con 🦶 Mover libre fuera de su turno también se avisa (solo al GM, js/04).
+      // 🦶 (cola, 2026-11-30) también invisible o en una nube (escondidoFueraDeTurno, js/04): deja su línea en la Mesa, sin decir dónde.
+      if(a.movio && (!a.libre || (!soyGM && escondidoFueraDeTurno(a.id))) && !reaccion && t){
         const de = {col: t.col, fila: t.fila}, desde = Date.now(), vez = (moverAvisoVez.get(a.id) || 0) + 1;
         moverAvisoVez.set(a.id, vez);   // (un intento nuevo corta el de antes: si no, el que no se movió anotaba el movimiento siguiente)
-        const mirar = () => { const t2 = tokens.get(a.id); if(!t2 || moverAvisoVez.get(a.id) !== vez) return; if(t2.col !== de.col || t2.fila !== de.fila) avisarFueraDeTurno(a.id, null); else if(Date.now() - desde < 60e3) setTimeout(mirar, 400); };
+        const mirar = () => { const t2 = tokens.get(a.id); if(!t2 || moverAvisoVez.get(a.id) !== vez) return; if(t2.col !== de.col || t2.fila !== de.fila) avisarFueraDeTurno(a.id, null, a.libre); else if(Date.now() - desde < 60e3) setTimeout(mirar, 400); };
         setTimeout(mirar, 300);
       }
       if(!(a.movio && !a.libre && !reaccion && confusionAntes(a.id, () => rutaSoltada(a, tokens.get(a.id))))) rutaSoltada(a, t);
@@ -579,6 +639,23 @@ function soltar(){
 // Lo que pasa al soltar un token que se arrastró (o al retomar el resto de un camino frenado por un ataque de oportunidad, js/17): sigilo,
 // trampas, percepción y oportunidad cortan la ruta donde corresponda; después se mueve (cobrando No2) o se pregunta si se pasa de los que tiene.
 function rutaSoltada(a, t){
+  // 🪤 (2026-11-12, dueño: Rockardo pisó la trampa y terminó en la casilla siguiente) quien pisó una trampa que todavía no terminó (p. ej. el GM
+  // no tiró el daño) se queda en la casilla de la trampa: moverlo pregunta antes (avisa y deja seguir).
+  if(!a.libre && a.movio && t && a.ruta && a.ruta.length > 1 && !a.trampaSigue && typeof trampaPendienteDelToken === 'function' && typeof trampaUltimo !== 'undefined'){
+    const pend = trampaPendienteDelToken([...trampaUltimo.entries()], a.id, Date.now());
+    if(pend){
+      const dt = pend.d.datos || {}, falta = typeof trampaPasoQueFalta === 'function' ? trampaPasoQueFalta(dt) : null;
+      visibles.delete(a.id); pedirDibujo();
+      Confirmar.preguntar(`${nombreDe(t)} todavía está en «${dt.nombreT || 'la trampa'}»${falta && falta.espera ? ` (${falta.espera.replace(/…$/, '')})` : ''}: se queda en la casilla de la trampa hasta que se resuelva. ¿Moverlo igual?`,
+        {titulo: 'Trampa sin terminar', icono: '🪤', si: 'Moverlo igual', no: 'Se queda'}).then(ok => {
+        if(!ok){ toast('🪤 Se queda en la casilla de la trampa: en ⏳ Pendientes se puede volver a abrir'); return; }
+        const t2 = tokens.get(a.id);
+        if(t2) rutaSoltada({...a, trampaSigue: true}, t2);
+      });
+      return;
+    }
+  }
+  const rutaEntera = a.ruta ? a.ruta.slice() : [];   // 🚶 lo que se marcó, antes de los cortes (js/157: la línea entera y el amago)
   // Sigilo: si la ruta pisa un cono rival, se corta ahí (aparece donde lo
   // detectaron) y se anotan los pasos en las zonas de alerta.
   if(!a.libre && a.movio && t && a.ruta.length > 1 && enSigilo(t)){
@@ -603,14 +680,20 @@ function rutaSoltada(a, t){
     let indice = corteTrampa ? corteTrampa.indice : (corteSigilo ? corteSigilo.indice : -1);
     // Ataque de oportunidad (2026-10-02, js/17): si antes de eso se aleja de un rival que puede aprovecharlo, se frena en el último
     // casillero al lado de ese rival y espera la decisión; el resto del camino queda guardado.
-    const opor = oportunidadCorte(t, a.id, a.ruta);
+    const opor = typeof sueltoNoAtacable === 'function' && sueltoNoAtacable(t) ? null : oportunidadCorte(t, a.id, a.ruta);   // 📦 un objeto sin vida no da oportunidad (2026-11-25)
     if(opor && (indice < 0 || opor.indice < indice)){
-      oportunidadPendiente = {tokenId: a.id, rivalId: opor.rivalId, resto: a.ruta.slice(opor.indice), ...(opor.cruza ? {cruza: true} : {}), ...(opor.vigilancia ? {vigilancia: true} : {})};   // 🕊 cruza: pasa por encima (js/17)   // 👁 en la mira de quien vigila (js/58)
+      oportunidadPendiente = {tokenId: a.id, rivalId: opor.rivalId, resto: a.ruta.slice(opor.indice), ...(opor.cruza ? {cruza: true} : {}), ...(opor.vigilancia ? {vigilancia: true} : {}), ...(opor.acecho ? {acecho: true} : {})};
+      { const dop = typeof dodgeOporDe === 'function' ? dodgeOporDe(a.id) : null; if(dop && !dop.todos) dodgeFrenado.add(a.id); }   // 🏃 un dodge roll frenado: no se revisa si salió hasta que siga (js/13)   // 🕊 cruza: pasa por encima (js/17)   // 👁 en la mira de quien vigila (js/58)
       a.ruta = a.ruta.slice(0, opor.indice + 1);
       const fc = a.ruta[a.ruta.length - 1], pc = hexCentro(fc.col, fc.fila);
       a.x = pc.x; a.y = pc.y;
       indice = -1;
-      if(a.ruta.length === 1){ visibles.delete(a.id); oportunidadResolver(); }   // se aleja en el primer paso: no hay nada que mover todavía
+      // Se aleja en el primer paso: no hay nada que mover todavía. 💍 P266 (dueño, 2026-11-23): con Puntería certera / Foco / una Apuntada activa,
+      // primero el aviso «si te movés, lo perdés» y recién si confirma se le ofrece al rival la oportunidad (js/17).
+      if(a.ruta.length === 1){   // 💢 amaga a irse y vuelve (js/157); después, el aviso
+        visibles.delete(a.id);
+        (typeof caminataFrenoSolo === 'function' ? (caminataFrenoPublicar(a.id, rutaEntera[1]), caminataFrenoSolo(a.id, a.ruta[0], rutaEntera[1])) : Promise.resolve()).then(() => oportunidadTrasAvisoQuieto(a.id));
+      }
     }
     if(indice >= 0){
       a.ruta = a.ruta.slice(0, indice + 1);
@@ -619,21 +702,41 @@ function rutaSoltada(a, t){
       if(corteSigilo && corteSigilo.tipo === 'percibe') percepcionSigiloPendiente = {tokenId: a.id, ocultoId: corteSigilo.ocultoId, celda: fc};   // P145: se resuelve al llegar (js/16)
       else if(corteSigilo) toast(`🕶 Viste a ${corteSigilo.ocultos.map(o => o.nombre).join(', ')}: el movimiento se corta acá y pierde el sigilo`);
       else{
-        trampaPendiente = {tokenId: a.id, tipo: corteTrampa.tipo, id: corteTrampa.id, el: corteTrampa.el, celda: a.ruta[a.ruta.length - 1], desde: a.ruta[a.ruta.length - 2]};
-        if(corteTrampa.tipo === 'pisa') toast('⚠ Pisaste algo: el movimiento se corta acá');   // 'cerca': lo dice el cartelito, sin nombrar la trampa (P145)
+        trampaPendiente = {tokenId: a.id, tipo: corteTrampa.tipo, id: corteTrampa.id, el: corteTrampa.el, celda: a.ruta[a.ruta.length - 1], desde: a.ruta[a.ruta.length - 2], ...(corteTrampa.tipo === 'pisa' ? {avisoPisa: true} : {})};
+        // ('pisa': el «⚠ Pisaste algo» lo dice trampaResolver al llegar, js/157; 'cerca': lo dice el cartelito, sin nombrar la trampa, P145)
       }
     }
   }
+  // 🚶 Algo cortó el recorrido (js/157): la línea se sigue viendo entera mientras camina (no delata lo que lo frena) y, al llegar, amaga hacia la
+  // casilla que seguía, vuelve y tiembla («💢»). Una trampa que se pisa no amaga: sale el cepo (js/19 → cepoEmpezar).
+  const frenoDe = () => {
+    if(a.libre || !a.movio || a.ruta.length < 1 || a.ruta.length >= rutaEntera.length) return;
+    a.rutaVista = rutaEntera;
+    a.freno = trampaPendiente && trampaPendiente.tokenId === a.id && trampaPendiente.tipo === 'pisa' ? null : rutaEntera[a.ruta.length];
+  };
+  frenoDe();
   // No se termina encima de nadie (dueño, 2026-10-12): en combate, si la última casilla tiene otro token a la vista, el movimiento queda antes.
-  if(!a.libre && a.movio && t && modoMapa === 'combate' && a.ruta.length > 1 && !etereoDe(t)){   // (👁 un etéreo puede quedar encima de otro)
-    const ocupada = c => [...tokens.entries()].find(([tid, x]) => tid !== a.id && x && x.col === c.col && x.fila === c.fila && !(x.oculto && !soyGM) && tokenVisiblePorNiebla(x) && !ocultoPorSigiloParaMi(x));
+  if(!a.libre && a.movio && t && modoMapa === 'combate' && a.ruta.length > 1 && !etereoDe(t) && !nubeLibre(t)){   // (👁 un etéreo puede quedar encima de otro; 🦟 la Nube también, y otros encima de ella)
+    const ocupada = c => [...tokens.entries()].find(([tid, x]) => tid !== a.id && x && !nubeLibre(x) && x.col === c.col && x.fila === c.fila && (x.bajoTierra || (!(x.oculto && !soyGM) && sinOjo(() => tokenVisiblePorNiebla(x) && !ocultoPorSigiloParaMi(x)))));   // 🕳 el montículo (un token bajo tierra) tampoco: se ve siempre (2026-12-11)   // 👁 sin el ojo del GM (P322)
     const quien = ocupada(a.ruta[a.ruta.length - 1]);
     if(quien){
       while(a.ruta.length > 1 && ocupada(a.ruta[a.ruta.length - 1])) a.ruta.pop();
       const fc = a.ruta[a.ruta.length - 1], pc = hexCentro(fc.col, fc.fila);
       a.x = pc.x; a.y = pc.y;
-      a.avisoFin = `🚧 No se puede terminar en la casilla de ${nombreDe(quien[1])}: queda en la de antes`;
+      a.avisoFin = quien[1].bajoTierra ? '🚧 No se puede terminar encima del montículo de tierra: queda en la de antes' : `🚧 No se puede terminar en la casilla de ${nombreDe(quien[1])}: queda en la de antes`;
       toast(a.avisoFin);   // (si el movimiento cobra No2, el cartel del cobro lo repite adelante: si no, lo tapaba enseguida)
+    }
+  }
+  // 🌿 La Enredadera frena (dueño, 2026-12-06, P451 b: «que se frene en la primera casilla que pisa y tire ahí»): el movimiento de un rival que entra
+  // queda en esa casilla (y cobra solo hasta ahí); el duelo lo abre la entrada de siempre (js/08 zonaRevisarEntrada).
+  if(!a.libre && a.movio && t && a.ruta.length > 1 && typeof enredaderaCorte === 'function'){
+    const k = enredaderaCorte(t, a.ruta, a.costo ? num(a.costo.levita) : 0);
+    if(k > 0 && k < a.ruta.length - 1){
+      a.ruta.length = k + 1;
+      const fc = a.ruta[k], pc = hexCentro(fc.col, fc.fila);
+      a.x = pc.x; a.y = pc.y;
+      a.avisoFin = '🌿 La enredadera lo frena: queda en la primera casilla que pisa';   // (se dice al llegar: el cartel del cobro, o abajo sin cobro)
+      frenoDe();
     }
   }
   const pasos = a.ruta.length - 1;
@@ -655,7 +758,7 @@ function rutaSoltada(a, t){
     // 💨 (2026-11-03, tanda f: si se arrastraba de más y no alcanzaban los No2, el cartel del movimiento libre se cerraba y se perdían los casilleros
     // gratis) — un movimiento libre de N casilleros que no alcanza: no se mueve, el cartel sigue abierto y se puede volver a intentar más corto.
     if(alejarseGratis > 0 && a.costo){
-      const c0 = costoRuta(a.ruta, a.costo.porCasillero, pasos, num(a.costo.gratis) + alejarseGratis, a.costo.recargo, a.costo.levita, a.costo.ext, a.costo.sprint, a.costo.miedo);
+      const c0 = costoRuta(a.ruta, a.costo.porCasillero, pasos, num(a.costo.gratis) + alejarseGratis, a.costo.recargo, a.costo.levita, a.costo.ext, a.costo.sprint, a.costo.miedo, a.costo.quien);
       if(c0 > Math.max(0, num(a.costo.disponibles))){
         visibles.delete(a.id); pedirDibujo();
         toast(`💨 Te pasaste: ${alejarseGratis} casillero${alejarseGratis === 1 ? '' : 's'} son gratis y lo demás cuesta ${fmt(c0)} No2 (tenés ${fmt(Math.max(0, num(a.costo.disponibles)))}). Probá más corto: el cartel sigue abierto.`);
@@ -664,28 +767,41 @@ function rutaSoltada(a, t){
     }
     const alMoverAntes = libre && dodgeBanner.antes && typeof dodgeBanner.alMover === 'function' ? dodgeBanner.alMover : null;   // 💨 Disparo y repliegue (js/57): después de moverse, el disparo   // 💨 Picar y alejarse (js/57): los primeros N, gratis   // 🏹 Parry a distancia con arco: el dodge roll que habilita el contraataque
     const oportunidad = oportunidadEvaluarRuta(t, a.ruta);
-    if(libre && typeof oporNegadaAvisar === 'function') oporNegadaAvisar(t, a.id, a.ruta, dodgeBanner.motivo);   // 💨 a quien se le niega la oportunidad, el aviso (js/17)
-    if(libre){ dodgeBanner = null; renderDodgeBanner(); }
+    // 💨 a quien se le niega la oportunidad, el aviso (js/17). 🏃 En un dodge roll (2026-11-14) solo a quien lo originó: los demás rivales pegados sí la tienen.
+    { const dop = typeof dodgeOporDe === 'function' ? dodgeOporDe(a.id) : null;
+      if(dop && typeof oporNegadaAvisar === 'function') oporNegadaAvisar(t, a.id, a.ruta, dodgeBanner.motivo || 'un dodge roll', null, dop.todos ? null : (dop.excluir || '-')); }
+    if(libre && !dodgeFrenado.has(a.id)){ dodgeBanner = null; renderDodgeBanner(); }   // (frenado por una oportunidad: el cartel sigue hasta terminar el dodge roll)
     if(alMoverAntes) setTimeout(alMoverAntes, 450);   // (que el token ya esté en su casilla nueva al elegir el objetivo)
     if(dodgeArco){
       const at = tokens.get(dodgeArco.atacanteId), ini = a.ruta[0], fin = a.ruta[a.ruta.length - 1];
-      const costo0 = a.costo ? costoRuta(a.ruta, a.costo.porCasillero, pasos, a.costo.gratis, a.costo.recargo, a.costo.levita, a.costo.ext, a.costo.sprint, a.costo.miedo) : 0;
+      const costo0 = a.costo ? costoRuta(a.ruta, a.costo.porCasillero, pasos, a.costo.gratis, a.costo.recargo, a.costo.levita, a.costo.ext, a.costo.sprint, a.costo.miedo, a.costo.quien) + Combatiente.recargoSobrepeso(sobrepesoDeToken(t)) : 0;   // ⚖ +1 con sobrepeso (2026-11-11)
       if(pasos > 2) toast('El dodge roll es de 1 o 2 casilleros: no habilita el contraataque');
       else if(a.costo && costo0 > num(a.costo.disponibles)) toast('No te alcanzan los No2 para el dodge roll: sin contraataque');
       else if(at && distanciaHex(fin, at) <= distanciaHex(ini, at)) toast('El dodge roll tiene que alejarte del atacante: sin contraataque');
       else Duelo.marcarDodgeArco(dodgeArco.id).then(() => toast('🏹 Dodge roll hecho: ya podés contraatacar')).catch(err => console.error('No se pudo marcar el dodge roll:', err));
     }
     if(a.costo){
-      const costoTotal = costoRuta(a.ruta, a.costo.porCasillero, pasos, num(a.costo.gratis) + alejarseGratis, a.costo.recargo, a.costo.levita, a.costo.ext, a.costo.sprint, a.costo.miedo);   // con el terreno lento (arena movediza), los pasos gratis y Lento
+      const costoRutaBase = costoRuta(a.ruta, a.costo.porCasillero, pasos, num(a.costo.gratis) + alejarseGratis, a.costo.recargo, a.costo.levita, a.costo.ext, a.costo.sprint, a.costo.miedo, a.costo.quien);   // con el terreno lento (arena movediza), los pasos gratis y Lento
       // el dodge roll: se hace aunque no alcancen los No2 (queda en negativo, 2026-10-06); el del arco, no. 🐞 (2026-11-03, tanda e: un creep quedó en −37
       // después de la Bomba de humo) un movimiento libre de N casilleros (Hit and run, Bomba de humo, Disparo y repliegue: `alejarse`) NO es un dodge roll:
       // los primeros N son gratis y lo que se pase se paga como cualquier movimiento (si no alcanzan los No2, se pregunta), no se deja ir a negativo.
       const dodge0 = enDodge(a.id) || (libre && !dodgeArco && !(alejarseGratis > 0));
+      // ⚖ Sobrepeso (2026-11-11, dueño: «el sobrepeso también te debe cobrar un nitro más para tirar… dodge roll»): +1 No2 al dodge roll de un personaje.
+      const recargoSob = (dodge0 || dodgeArco) ? Combatiente.recargoSobrepeso(sobrepesoDeToken(t)) : 0;
+      const costoTotal = costoRutaBase + recargoSob;
+      if(recargoSob) toast(`⚖ Sobrepeso: el dodge roll cuesta ${fmt(costoTotal)} No2 (${fmt(costoRutaBase)} del movimiento + ${recargoSob} por sobrepeso)`);
       const dodge = dodge0 && !Combatiente.defensaSinNo2(a.costo.disponibles, costoTotal);   // …salvo si ya estaba en negativo (2026-10-23)
       const dodgeRegla = dodge0 && !dodge;   // ⚖ ya en negativo: la regla dice que no; la mesa puede decir «hacerlo igual» (2026-11-03)
-      rutaPendiente = {id: a.id, celdas: a.ruta, pasos, porCasillero: a.costo.porCasillero, ext: a.costo.ext, miedo: a.costo.miedo, costo: costoTotal, disponibles: a.costo.disponibles, oportunidad,
+      rutaPendiente = {id: a.id, celdas: a.ruta, pasos, porCasillero: a.costo.porCasillero, ext: a.costo.ext, miedo: a.costo.miedo, quien: a.costo.quien, rutaVista: a.rutaVista, freno: a.freno || null, costo: costoTotal, disponibles: a.costo.disponibles, oportunidad,
         gratis: Math.min(pasos, num(a.costo.gratis)), sprint: Math.min(Math.max(0, pasos - num(a.costo.gratis)), num(a.costo.sprint)), lento: num(a.costo.recargo) > 0, dodge, levita: Math.min(pasos, num(a.costo.levita)), avisoFin: a.avisoFin || ''};
       // Solo se pregunta si el movimiento se pasa de los No2 que quedan.
+      // ⚖ El dodge roll de un área (dueño, 2026-11-14): con los No2 ya en negativo no hay dodge roll — no se mueve y se queda en el área (sin «Hacerlo igual»).
+      if(dodgeRegla && enDodge(a.id) && !libre){
+        rutaPendiente = null; visibles.delete(a.id); pedirDibujo();
+        AvisoCombate.mostrar({icono: '⚖', titulo: 'No podés hacer el dodge roll', texto: `Tus No2 están en ${fmt(num(a.costo.disponibles))}: con los No2 en negativo no hay dodge roll. Te quedás en el área.`, boton: 'Entendido'});
+        dodgeDeclinar();
+        return;
+      }
       if(dodgeRegla){
         const rp = rutaPendiente;
         rp.esperaRegla = true;   // mientras está el cartel, el clic en sus botones no confirma la ruta (js/08: «un clic en cualquier otro lado lo confirma»; 2026-11-03)
@@ -698,13 +814,17 @@ function rutaSoltada(a, t){
       else if(costoTotal > Math.max(0, a.costo.disponibles) && !dodge) mostrarConfirmacionRuta();
       else confirmarRuta();
     }else{
-      const fin = a.ruta[pasos];
-      moverToken(a.id, fin.col, fin.fila, a.ruta);
-      if(trampaPendiente) trampaResolver();
-      if(percepcionSigiloPendiente) percepcionSigiloResolver();
-      if(oportunidadPendiente && oportunidadPendiente.tokenId === a.id) oportunidadResolver();
-      oportunidadPublicarAvisos(t, oportunidad);
-      oportunidadSecretasPublicar(a.id);   // 🥷 (js/17)
+      const fin = a.ruta[pasos], avisoFin = a.avisoFin;
+      moverToken(a.id, fin.col, fin.fila, a.ruta, 0, a.rutaVista, a.freno);
+      // 🚶 Lo de la casilla de llegada, recién cuando el token termina de caminar (js/157).
+      (typeof caminataEspera === 'function' ? caminataEspera(a.id) : Promise.resolve()).then(() => {
+        if(avisoFin && avisoFin.startsWith('🌿')) toast(avisoFin);
+        if(trampaPendiente) trampaResolver();
+        if(percepcionSigiloPendiente) percepcionSigiloResolver();
+        if(oportunidadPendiente && oportunidadPendiente.tokenId === a.id) oportunidadResolver();
+        oportunidadPublicarAvisos(t, oportunidad);
+        oportunidadSecretasPublicar(a.id);   // 🥷 (js/17)
+      });
     }
   }
 }
@@ -782,6 +902,7 @@ document.addEventListener('keydown', e => {
   // Ctrl+L: prende o apaga el modo lentes (conos de detección). La L sola es del Lápiz.
   if((e.key === 'l' || e.key === 'L') && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey){
     e.preventDefault();
+    if(typeof visionSigiloDisponible === 'function' && visionSigiloDisponible()){ alternarVisionSigilo(); return; }   // 👁 en sigilo (js/79)
     alternarLentes();
     return;
   }
@@ -887,6 +1008,13 @@ document.addEventListener('keydown', e => {
     atajoAtacar();
     return;
   }
+  // I (dueño, 2026-12-01: «un hotkey para abrir la mochila+equipo»): el 🛡 Equipo y mochila del personaje seleccionado (si es tuyo o lo manejás);
+  // sin uno seleccionado, el de tu personaje principal (equipoAtajo, js/10).
+  if((e.key === 'i' || e.key === 'I') && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey && fbMiembro && typeof equipoAtajo === 'function'){
+    e.preventDefault();
+    equipoAtajo();
+    return;
+  }
   // E (2026-09-25, pedido del dueño): abre o cierra el globo de ESTADOS ALTERADOS del token seleccionado.
   if((e.key === 'e' || e.key === 'E') && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey && fbMiembro){
     e.preventDefault();
@@ -938,3 +1066,15 @@ document.addEventListener('keydown', e => {
   }
 });
 
+
+// ⚙📌🔁 ¿El punto `m` (en el mundo) cae en un botón de la forma seleccionada? → 'gear' | 'rearmar' | 'pin' | null (2026-12-03).
+function elementoBotonEn(m){
+  if(!elementoSeleccionado || !elementos.has(elementoSeleccionado)) return null;
+  const els = elementos.get(elementoSeleccionado);
+  if(!puedeManipularElemento(els)) return null;
+  const cerca = (q, r) => Math.hypot(m.x - q.x, m.y - q.y) <= r / vista.zoom;
+  if(cerca(elementoGearMundo(els), 12)) return 'gear';
+  if(typeof trampaRearmable === 'function' && trampaRearmable(els) && cerca(elementoRearmarMundo(els), 14)) return 'rearmar';
+  if(cerca(elementoPinMundo(els), 12)) return 'pin';
+  return null;
+}

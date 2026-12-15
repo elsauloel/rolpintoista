@@ -17,8 +17,9 @@ const InvAcciones = (() => {
   /* ---------- Tiradas ---------- */
   // La misma tirada que el personaje y los creeps (comun/combatiente.js): con Afortunado también tira dos veces (P100).
   function tirada(inv, nombre, valor, statId, extra){   // extra: un fijo que se suma después del dado (el Paso fantasma)
-    const r = Combatiente.tirarStat(valor, inv.estados, statId, extra ? {extra} : undefined);
+    let r = Combatiente.tirarStat(valor, inv.estados, statId, extra ? {extra} : undefined);
     if(!r) return {error: `${nombre}: ${fmt(num(valor))} no se puede tirar con dados reales`};
+    if(statId === 'ini') r = Combatiente.conIniFijo(r, I().iniFijo(inv));   // 💨 la Prisa: +5 fijo al resultado (2026-11-22)
     return {origen: `${inv.nombre} · ${nombre}`, r};
   }
   // Una tirada de stat de la Botonera (también Esquivar, Parry y Bloqueo). o: {parryPendiente (¿tiene un Parry esperando su
@@ -45,7 +46,7 @@ const InvAcciones = (() => {
       aviso = `${inv.nombre}: Parry ${gratis ? 'gratis (Parada fácil)' : `−${fmt(costo)} No2`} · quedan ${fmt(inv.nitros)}`;
     }
     const firme = statId === 'bloqueo' ? Combatiente.bloqueoFirme(st => I().modTotal(inv, st), num(inv.golpeTurno)) : 0;   // Bloqueo firme (2026-10-06)
-    const valor = statId === 'bloqueo' ? I().bloqueoValor(inv, o && o.con) + firme : I().statValor(inv, statId);   // (o.con: con lo que paró, 2026-11-03)
+    const valor = statId === 'bloqueo' ? I().bloqueoValor(inv, o && o.con) + firme : statId === 'parry' ? I().parryValor(inv, o && o.con) : I().statValor(inv, statId);   // (o.con: con lo que para, 2026-11-03; sus bonos de Parry/Bloqueo, solo los de esa pieza: 2026-11-07)
     return {tirada: tirada(inv, etq(statId) + (firme ? ` (+${fmt(firme)} Bloqueo firme)` : ''), valor, statId), parry, aviso, cambio};
   }
   // El daño de su arma; mods: lo que suma un ataque con arreglos (dados y fijo). Los efectos al golpear los publica cada pantalla.
@@ -65,7 +66,7 @@ const InvAcciones = (() => {
      turno Tipo ÷ 2, después el Tipo completo; suma al conteo) y tirar el PdG (tiradaAtaque). Atacar cierra el Parry pendiente:
      lo borra cada pantalla. */
   function ataqueDuelo(inv, tipo){
-    return Combatiente.ataqueConSuArma(inv, tipo === 'oportunidad' || tipo === 'contra' ? tipo : 'normal', I().alcance(inv));
+    return Combatiente.ataqueConSuArma(inv, tipo === 'oportunidad' || tipo === 'contra' ? tipo : 'normal', I().alcance(inv), st => I().modTotal(inv, st));
   }
   /* Sin No2 suficientes (2026-10-02, hoja de ruta B-7, igual que los creeps y los personajes: avisar y dejar seguir): faltanNitros, la
      pregunta «¿Atacar igual?», pagar forzando (gasta los que tenga, hasta 0) y la línea roja de la Mesa (alertaSinNitros). */
@@ -73,15 +74,47 @@ const InvAcciones = (() => {
      como ataque del turno y suman el «PdG en oportunidad» / «PdG en contraataque» de su arma. Antes se cobraban y tiraban como uno normal. */
   const NOMBRE_ESPECIAL = {oportunidad: 'Ataque de oportunidad', contra: 'Contraataque'};
   // La regla universal (Combatiente.statAtaqueEspecial): el PdG especial venga de su arma, su equipo o sus estados.
-  const bonoEspecial = (inv, tipo) => { const st = Combatiente.statAtaqueEspecial(tipo); return st ? I().modTotal(inv, st) : 0; };
+  const bonoEspecial = (inv, tipo) => { const st = Combatiente.statAtaqueEspecial(tipo); return st ? I().modTotal(inv, st) + I().famExtra(inv, st) : 0; };   // + la maestría de su arma (2026-11-20)
   const especial = tipo => tipo === 'oportunidad' || tipo === 'contra';
   const costoAtaqueDe = (inv, tipo) => especial(tipo) ? Combatiente.conExtenuado(inv.estados, Math.max(0, Combatiente.costoEspecial(Combatiente.armaEnMano(inv).tipoDado, Combatiente.armaDeCombatiente(inv), tipo) - Combatiente.ahorroEspecial(tipo, st => I().modTotal(inv, st)))) : I().costoAtaque(inv);
   // 💸 (2026-11-01, dueño): la oportunidad y el contraataque, sin No2, van a negativo sin preguntar; ya en negativo, pagarAtaque lo frena.
   const faltanNitros = (inv, tipo) => !especial(tipo) && num(inv.nitros) >= 0 && costoAtaqueDe(inv, tipo) > num(inv.nitros);
   // Un duelo cancelado que no cuenta como ataque (2026-10-15): el conteo y los No2, de vuelta. → los No2 devueltos.
   // `pagado` (2026-10-28): lo que se pagó de verdad (Combatiente.pagoDeDuelo); sin él, el costo entero.
-  function devolverAtaque(inv, tipo, pagado){
-    if(!especial(tipo)) inv.ataquesTurno = Math.max(0, num(inv.ataquesTurno) - 1);
+  // ⚔⚔ Dos armas (dueño, 2026-11-07, como los creeps): `armaActiva` = con cuál ataca; cada una lleva su cuenta (`ataquesArma`, su primer ataque a
+  // mitad de precio). Se vacían al empezar su turno (FichaMantenimiento, invInicio).
+  function ponerArma(inv, armaId){
+    if(!armaId || !Combatiente.armasDeMano(inv).some(it => it.id === armaId) || inv.armaActiva === armaId) return false;
+    inv.armaActiva = armaId; return true;
+  }
+  function contarConArma(inv, d){
+    if(Combatiente.armasDeMano(inv).length < 2) return;
+    const a = Combatiente.armaPrincipal(inv); if(!a || !a.id) return;
+    const m = {...(inv.ataquesArma || {})}; m[a.id] = Math.max(0, num(m[a.id]) + d); if(!m[a.id]) delete m[a.id];
+    inv.ataquesArma = m;
+  }
+  // ⚔ Una habilidad «como un ataque» cancelada que no cuenta (2026-11-29, cola; la misma regla que CreepAcciones.devolverAtaqueDeHab): `p.ataque`
+  // (lo anotó Duelo.pagoHab) → se descuenta el ataque del turno. → si lo descontó.
+  function devolverAtaqueDeHab(inv, p){
+    if(!inv || !p || !(num(p.ataque) > 0) || !(num(inv.ataquesTurno) > 0)) return false;
+    inv.ataquesTurno = Math.max(0, num(inv.ataquesTurno) - 1);
+    return true;
+  }
+  // ↩ Lo que cobró una habilidad de la invocación, de vuelta (P233; `p` = lo de Duelo.pagoHab): los No2, la vida, el cooldown y el ataque del turno.
+  // → qué se devolvió. Lo usan InvDuelo.devolverHab (un duelo cancelado que no cuenta) y el mapa al cancelar la elección del objetivo (js/11).
+  function devolverHab(inv, p){
+    if(!inv || !p) return '';
+    const hechos = [];
+    if(num(p.no2) > 0){ inv.nitros = num(inv.nitros) + num(p.no2); hechos.push(`${fmt(num(p.no2))} No2`); }
+    if(num(p.hp) > 0){ inv.hp = num(inv.hp) + num(p.hp); hechos.push(`${fmt(num(p.hp))} de vida`); }
+    const h = (inv.habilidades || []).find(x => x && x.id === p.habId);
+    if(h && num(p.cd) >= 0 && num(h.cdActual) !== num(p.cd)){ h.cdActual = num(p.cd); hechos.push('el cooldown'); }
+    if(devolverAtaqueDeHab(inv, p)) hechos.push('el ataque del turno');
+    return hechos.join(', ');
+  }
+  function devolverAtaque(inv, tipo, pagado, armaId){
+    ponerArma(inv, armaId);   // lo de esa arma (dos armas)
+    if(!especial(tipo)){ inv.ataquesTurno = Math.max(0, num(inv.ataquesTurno) - 1); contarConArma(inv, -1); }
     const costo = pagado !== null && pagado !== undefined ? Math.max(0, num(pagado)) : costoAtaqueDe(inv, tipo);
     inv.nitros = num(inv.nitros) + costo;
     return costo;
@@ -101,10 +134,13 @@ const InvAcciones = (() => {
       const bono = bonoEspecial(inv, tipo);
       return {forzado, paga: forzado ? tenia : costo, aviso: `${inv.nombre}: ${NOMBRE_ESPECIAL[tipo].toLowerCase()} −${fmt(forzado ? tenia : costo)} No2 ${forzado ? `(costaba ${fmt(costo)})` : '(lo de un primer ataque)'}${bono ? ` · PdG +${fmt(bono)} por ${tipo === 'contra' ? 'contraataque' : 'oportunidad'}` : ''}`};
     }
-    const primero = num(inv.ataquesTurno) === 0;
+    const conArma = Combatiente.armasDeMano(inv).length > 1 ? Combatiente.armaPrincipal(inv) : null;
+    const primero = Combatiente.ataquesConArmaCreep(inv) === 0;   // ⚔⚔ con dos armas, el primero con ESTA arma (2026-11-07)
     inv.nitros = forzado ? Math.min(0, num(inv.nitros)) : num(inv.nitros) - costo;   // (en negativo, con «Hacerlo igual»: queda como estaba)
     Combatiente.aplicarTormenta(inv, inv.estados, costo, {motivo: 'atacar'});
     inv.ataquesTurno = num(inv.ataquesTurno) + 1;
+    contarConArma(inv, 1);
+    if(conArma) return {forzado, paga: forzado ? tenia : costo, armaId: conArma.id, aviso: `${inv.nombre}: -${fmt(forzado ? tenia : costo)} No2${forzado ? ` (costaba ${fmt(costo)})` : ''} · con ${conArma.nombre}: ${primero ? 'primer ataque con esta arma' : 'ataque extra con esta arma'}`};
     return {forzado, paga: forzado ? tenia : costo, aviso: `${inv.nombre}: -${fmt(forzado ? tenia : costo)} No2${forzado ? ` (costaba ${fmt(costo)})` : ''} · ${primero ? 'primer ataque del turno' : 'ataque extra'}`};
   }
   function alertaSinNitros(inv, forzado, tipo){
@@ -116,12 +152,12 @@ const InvAcciones = (() => {
       cuando: firebase.firestore.FieldValue.serverTimestamp(),
     }).catch(err => console.error('No se pudo publicar la alerta de No2:', err));
   }
-  const pdgExtraInv = inv => Combatiente.pdgExtraArma(st => I().modTotal(inv, st), {tipoDado: Combatiente.armaEnMano(inv).tipoDado, armaDeRango: Combatiente.armaEnMano(inv).armaDeRango});   // guantes (2026-10-05)
+  const pdgExtraInv = inv => Combatiente.pdgExtraArma(st => I().modTotal(inv, st), Combatiente.armaEnMano(inv));   // guantes (2026-10-05)
   const tiradaAtaque = (inv, tipo, bonoHab) => especial(tipo) ? tirada(inv, `${NOMBRE_ESPECIAL[tipo]} (PdG)`, I().statValor(inv, 'pdg') + bonoEspecial(inv, tipo) + pdgExtraInv(inv) + (Number(bonoHab) || 0), 'pdg')
     : tirada(inv, 'Atacar (PdG)', I().statValor(inv, 'pdg') + pdgExtraInv(inv), 'pdg');
 
   // El menú «¿Qué ataque es?» de una invocación (el mismo de personajes y creeps: Combatiente.menuTipoAtaqueHtml).
-  const menuTipoAtaque = (inv, attr) => Combatiente.menuTipoAtaqueHtml({nombre: inv.nombre, arma: Combatiente.armaDeCombatiente(inv), normal: I().costoAtaque(inv), primero: num(inv.ataquesTurno) === 0,
+  const menuTipoAtaque = (inv, attr) => Combatiente.menuTipoAtaqueHtml({nombre: inv.nombre, arma: Combatiente.armaDeCombatiente(inv), normal: I().costoAtaque(inv), primero: Combatiente.ataquesConArmaCreep(inv) === 0,
     especial: costoAtaqueDe(inv, 'contra'), especialOpor: costoAtaqueDe(inv, 'oportunidad'), attr, ref: inv.id});
   /* Levantarse (Sentado) y Soltarse (trampas de Atrapar): 2026-10-03, «las reglas de combate aplican a creeps, personajes e invocaciones
      por igual». Levantarse cuesta lo mismo que a un personaje (FichaCalculo.IT2.nitrosLevantarse). Soltarse: primero la tirada (una sola
@@ -152,5 +188,5 @@ const InvAcciones = (() => {
     const hundio = Combatiente.hundirSiFalla((inv.estados || []).find(e => e === t.est || (t.est.id && e.id === t.est.id)), t);
     return {aviso: `${inv.nombre} ${t.ok ? 'se soltó' : 'no se soltó'} (${t.r ? t.r.total : '—'} contra ${t.s.dif}) · −${fmt(t.s.no2)} No2${hundio ? ` · se hundió más: +${t.s.hunde} turno${t.s.hunde === 1 ? '' : 's'}` : ''}`};
   }
-  return {devolverAtaque, levantarse, tiradaSoltarse, aplicarSoltarse, tirada, tirarStat, dano, ataqueDuelo, pagarAtaque, tiradaAtaque, faltanNitros, preguntaSinNitros, alertaSinNitros, bonoEspecial, costoAtaqueDe, menuTipoAtaque};
+  return {ponerArma, devolverAtaque, devolverHab, devolverAtaqueDeHab, levantarse, tiradaSoltarse, aplicarSoltarse, tirada, tirarStat, dano, ataqueDuelo, pagarAtaque, tiradaAtaque, faltanNitros, preguntaSinNitros, alertaSinNitros, bonoEspecial, costoAtaqueDe, menuTipoAtaque};
 })();

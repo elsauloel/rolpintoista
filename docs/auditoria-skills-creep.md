@@ -232,6 +232,7 @@
   rota en cada golpe (no con probabilidad: son el atractivo del buff). Sirven igual con armas naturales. **Para probar.**
 
 - ✅ **Remate** (humanoides) / **Ir por el herido** (bestias) (2026-10-23, choque pesado, «remate»; dueño: «la versión escalonada» y el nombre de la
+  - **2026-12-15 (dueño)**: con más de la mitad de la vida, **+1 dado** («entonces siempre hace algo»); ya no hay cartel «No califica».
 - ✅ **Pisotón** (Choque pesado, «aturdir», 2026-10-26; el Shockwave del Tanque, un escalón arriba; dueño: «tira fuerza contra resistencia al crowd control… o mejor aún, que pueda elegir dodge roll o resistir», «que sea con flash», el daño «el 1 con el 2»): **Flash** (el botón ✨ del GM, «alrededor suyo»; en turno ajeno, el doble). Una onda alrededor: su **Fuerza** contra cada rival pegado, que elige **Res.CC** (si gana, nada) o **Evasión** (si gana, el **dodge roll**: salir de al lado; `dodgeConEva`, nuevo en el duelo). Al que no se salva: **la diferencia de daño, físico y directo** (la armadura no lo frena, tampoco la Defensa especial) y **Pajaritos 2 turnos** (los del Shockwave de clase). Si eligió esquivar, ganó la Evasión y no salió: Pajaritos sin daño (la Fuerza no le ganó). 3 SP o cooldown 3. Reemplaza al Pisotón «a mano» de la biblioteca. **Para probar.**
   bestia). Original: «Un golpe de gracia contra alguien herido: si el objetivo tiene menos de la mitad de HP, +1 dado (a mano).» Ahora: un ataque con su
   arma; al elegir el objetivo el mapa mira su vida (`vtt-hexgrid/js/69-remate.js`, `Combatiente.remateDados`): **la mitad o menos, +2 dados** del Tipo
@@ -296,6 +297,11 @@
   su Rango; si gana, el estado nuevo **Sequía** 3 turnos (`Combatiente.sequia`): al empezar el turno no recupera la vida de sus pasivas ni la de su equipo, ni
   su SP Regen (personaje, invocación y creep, también en modo SP); la Regeneración que le da otro, una cura o una zona entran igual. 2 No2 y 3 SP, o cooldown
   3 (como la Maldición de la coraza). **Para probar.**
+  **🏜 Rehecha el 2026-12-09** (dueño: «como maldición en sí es medio floja, que es prácticamente como dejar una herida maldita»; «que durante dos
+  turnos, toda curación y regeneración sea negativa»): **Sequía 2 turnos**: toda cura y regeneración, propia o de otro (pociones, habilidades, la
+  Regeneración de un aliado, zonas, pasivas, equipo), le **saca** esa vida en lugar de dársela, sin bajar de 0 (`Combatiente.curaQueEntra` negativo,
+  `sequiaTxt`), y el SP que recuperaría al empezar el turno lo pierde. No está en el pool de clase de los jugadores; la tiene el D2 Tóxico (nv3–5).
+  Probada en el mapa: la Gota de miel de la Abeja obrera a un Sanador con Sequía le sacó 4 (23 → 19).
 
 - ✅ **Ojo certero** (Support, 2026-10-24, dueño: «+2 al crítico potente, +2 al crítico frecuente durante 2 turnos; hacer el conteo de turnos de manera tal
   que el personaje afectado por el skill inicie y termine 2 turnos completos con ese efecto»): a él o a un aliado en su Rango, sin tirada; el estado nuevo **Ojo
@@ -388,7 +394,7 @@
 - ✅ **Tormenta arcana** (Mago, la skill de clase en versión creep, 2026-10-26; dueño: «el costo en SP y No2 que sea igual que el original, el efecto mejorado está bien»): área de **diámetro 5** con el centro en su Rango; caen **1d20 proyectiles de 1d4+1** (la de clase, 1d4) al azar entre todos los de adentro, aliados incluidos; sin tirada, **solo el dodge roll**; directo a la vida. **5 No2 y 15 SP**, como el original; cooldown 4 (de Claude). Para el «+1» por proyectil, `tormentaHabDe` (vtt-hexgrid/js/44) ahora suma el fijo. **Probado en el mapa** (2026-10-26).
 - ✅ **Cascotazo** (Mago, «proyectil de piedra» ✦, 2026-10-26; dueño: «el siguiente cascotazo. 2d6 + ef esp, como daño físico. Tira PdG vs Eva. Demora 2»): un cascote a un rival en su Rango; **su PdG contra la Evasión**; **2d6 + su Ef.Esp físico** (lo frena la Defensa), critica como un arma de **Tipo 10** (de la propuesta), y **Demora 2** (baja 2 lugares en el orden de turnos: `dueloDemora` ahora acepta cuántos lugares; si ya actuó, no pasa del que tiene el turno). 2 No2 y 3 SP, o cooldown 3 (costo de Claude). **Probado en el mapa** (2026-10-26).
 - ✅ **Maldición tormentosa** (Debuffer, la skill de clase en versión creep, 2026-10-26; dueño: «vamos con la maldición tormentosa»): su **PdG.Esp contra la Res.Esp** de un rival en su Rango; **Atormentado 3 turnos** (cada acción con No2 le saca vida, moverse también; acumulable) y, un escalón arriba de la de clase, **1d6 siniestro**. 2 No2 y 5 SP (el SP del original), o cooldown 3 (costo de Claude). La vieja a mano del Espíritu del bosque podrido (creeps-base) no se tocó. **Probado en el mapa** (2026-10-26).
-- ✅ **Robar el aliento** (Debuffer, «drenar No2» ✦, 2026-10-26; **2026-11-03, dueño: pierde 1 No2 + la diferencia, no 2**; propuesta de Claude, dueño: «vamos con robar el aliento»; «va sin tope»): su **PdG.Esp contra la Res.Esp** de un rival en su Rango; **1d6 siniestro** y pierde **2 No2 + la diferencia** entre las tiradas, sin tope (nunca baja de 0); en 0, **Sentado** (el «Pierde No2» del Sonic Boom). 2 No2 y 3 SP, o cooldown 3 (costo de Claude). **Probado en el mapa** (2026-10-26).
+- ✅ **Robar el aliento** (Debuffer, «drenar No2» ✦, 2026-10-26; **2026-11-03, dueño: pierde 1 No2 + la diferencia, no 2**; **2026-12-10, dueño: «1 más la diferencia cada 5»** → pierde 1 No2 + 1 por cada 5 de diferencia, como las Esporas que asfixian (`no2DifCada: 5`; las guardadas se ponen al día solas); propuesta de Claude, dueño: «vamos con robar el aliento»; «va sin tope»): su **PdG.Esp contra la Res.Esp** de un rival en su Rango; **1d6 siniestro** y pierde **2 No2 + la diferencia** entre las tiradas, sin tope (nunca baja de 0); en 0, **Sentado** (el «Pierde No2» del Sonic Boom). 2 No2 y 3 SP, o cooldown 3 (costo de Claude). **Probado en el mapa** (2026-10-26).
 - ✅ **Envión** (Support, idea del dueño, 2026-10-26): Flash; a él o a un aliado en su Rango, el estado **Envión** (un escudo que absorbe 10, hasta gastarse; otro Envión lo renueva, no se suma) y **sube 1 lugar** en el orden (js/13 `dueloAdelanto`: no pasa por encima del que tiene el turno). 3 SP (6 en turno ajeno), o cooldown 3. **Probado en el mapa** (2026-10-26).
 - ✅ **¡Al frente!** (Support, «llevarlo al lado de un rival», 2026-10-26): a un aliado en su Rango (no él), el blink a una casilla libre **pegada a un rival**, a 4 o menos (js/13 `blinkDeHabilidad` con `alFrente`, `blinkAlFrente`); al llegar, **Al frente**: +2 PdG y +2 Evasión hasta el final de su próximo turno. 2 No2 y 3 SP, o cooldown 3. **Probado en el mapa** (2026-10-26).
 - ✅ **Bolsillo ajeno** (Choque liviano, «robar», 2026-11-03; la de El origen —Ladrón y Ladronzuelos del monte—, auditada por el dueño: «me parece bien
@@ -432,3 +438,36 @@
   ningún creep de fábrica (los de fábrica traen recetas «a mano» de creeps-base.js); se suma desde la biblioteca de habilidades.
 - ✅ **🧠 Punzada mental** (Debuffer, «abrir la mente», 2026-11-03; propuesta de Claude, dueño: «me gusta Punzada mental, la vamos a sumar al pool»): rápida, su **PdG.Esp contra la Res.Mt** de un rival en su Rango; si gana, **1d4 arcano directo** y **Mente abierta** (−2 Res.Mt hasta el final de su próximo turno). 1 No2 y 1 SP, o cooldown 2.
 - ⚡ **Texto del Flash de creep** (dueño, 2026-11-03): en turno ajeno, con SP cuesta el doble de SP; con turnos de espera, un 50 % más de espera (para abajo, mínimo +1). Corregido en todas las Flash de fábrica (Parpadeo, Potencia, Purificar, Bendecir el arma, Pisotón, Arte de la guerra, Blindaje, Sonic Boom, Mal de ojo, Pila pila) y en las guardadas.
+
+### 🗡 La tanda del choque liviano (dueño, 2026-11-07)
+
+Pedido del dueño: «me gusta atajo al tendón y me gusta corte en la arteria. Al corte profundo simplemente la quitaría»; «paso atrás que sea si
+esquiva… sin gastar nitros y sin dar ataque de oportunidad»; «vamos a crear una pasiva que sea algo parecido, pero un poco menos fuerte»; «cambiar de
+lugar me parece bárbaro». Todas ✅ auditadas, con ⚙ Automatizado. Código del mapa: `vtt-hexgrid/js/107-liviano.js`. Pruebas: `comun/pruebas.html`.
+
+- ✅ **🦵 Tajo al tendón** (reemplaza al **Tajo brutal**, en el mismo lugar del pool): un ataque con su arma; si pega (y hace daño), el Sangrado de
+  siempre (2 por turno, 2 turnos, se acumula; con crítico, permanente) y el estado **Tendón cortado**: mientras sangre, cada casilla que camina le saca
+  1 de vida, directo (lo cobra el mapa al confirmar el movimiento, como el Atormentado; `tendonAlMoverse`). Dura lo que el Sangrado: cuando no le queda
+  ninguno, se va (`Combatiente.contarEstados`). Lo de un ataque y 2 SP, o cooldown 3. Un movimiento forzado (empujón, Cambiar de lugar) no lo cobra.
+- ✅ **🩸 Corte en la arteria** (reemplaza al **Corte certero**): un ataque con su arma (`arteria`). Al elegir el objetivo, si ya sangra: Crítico
+  frecuente +2 y el Sangrado del golpe pasa a «solo con crítico» (`Combatiente.arteriaAtaque`), que entra permanente y hace permanente el que ya tenía.
+  Si no sangraba: el ataque de siempre que deja Sangrado al pegar. Lo de un ataque y 2 SP, o cooldown 3.
+- 🗑 **Corte profundo**: sale del pool. Los creeps guardados conservan su copia. Antes de sacarlo se miró (solo lectura) quién usaba las tres viejas:
+  en «El origen de las especies», **Ladronzuelo del monte (copia)** tiene «Corte profundo» (no se tocó); en «Claude · pruebas» y en
+  `comun/creeps-base.js`, ninguno (solo un comentario).
+- ✅ **👣 Paso atrás** (nueva, rápida): FLASH sobre sí (las reglas de siempre del Flash en turno ajeno), estado **Paso atrás**: +2 a su próxima
+  tirada de Evasión (`unaEvasion`: esa tirada lo gasta, `CreepAcciones.gastarUnaTirada`). Si esquiva con esa tirada, aviso al centro para quien lo
+  maneja: «🦶 Tenés Paso atrás activo: ¿querés dar un paso?» → la casilla con un clic: 1 casilla, sin No2 y sin ataques de oportunidad. 0 No2, 2 SP
+  o cooldown 2. (Como cualquier +Evasión de un estado, el +2 sube el stat: Evasión 6 → 8, el dado pasa de d6 a d8.)
+- ✅ **🦎 Escurridizo** (pasiva, 1 Job, jugadores y creeps; `comun/pasivas.js`, stat `escurridizo`): al ganar la Evasión contra un golpe cuerpo a
+  cuerpo, aviso «🦶 Sos escurridizo: ¿querés dar un paso?» → 1 casilla sin ataques de oportunidad, pagando el No2 de ese paso como siempre. Sin el
+  +2. Si tiene las dos, gana Paso atrás (gratis). El aviso le llega a quien maneja el token (el GM para un creep; para un personaje, quien tiene el 🎮
+  control o, si no, su dueño) y no frena el duelo de los demás. Estando Expuesto, no (no reacciona con No2).
+- ✅ **🔄 Cambiar de lugar** (nueva): un ataque con su arma (`cambiaLugar`); si pega, la pantalla del GM los cambia de casilla (sin ataques de
+  oportunidad para nadie). Si el rival es Inamovible (Botas de estibador…), tira esa chance: si le sale, no se mueve nadie. Lo de un ataque y 2 SP,
+  o cooldown 3.
+- No se hicieron las versiones de bestia (a pedido).
+
+- **🧩 Excavar a elección (dueño, 2026-12-15)**: «que al seleccionar excavar puedas elegir excavar solo, excavar con el golpe que pega al salir y excavar con temblor». Al agregar Excavar a un creep desde la biblioteca sale una ventanita: solo, con el golpe (Golpe subterráneo), con el temblor (Temblor subterráneo) o con los dos; solo ofrece las piezas que el creep todavía no tiene (`CreepEditor.piezasExcavar`, comun/creep-editor.js). Las piezas siguen siendo habilidades aparte, que la tarjeta de Excavar muestra adentro.
+- **🧩 Excavar: una pieza incluida (dueño, 2026-12-15, después)**: «que el excavar venga con uno de los dos incluido, y para comprar el segundo gastás un punto». Ya no hay «Excavar solo» al elegirlo: con el golpe al salir o con el temblor (2 de Job, para un jugador), o con los dos (3). Para un jugador, la elección queda en la copia (`excavarPiezas`), lo que no eligió no se ofrece abajo (sin el golpe: ⬆ Salir) y la descripción lo dice adelante; las copias de antes, sin la marca, quedan con las dos y a 2. El Hurón de la montaña lleva Excavar con el golpe al salir. Pendiente: bajar el bono del golpe (propuesta: +2 PdG y sin el Crítico frecuente).
+- **🗡 Golpe al salir de Excavar, más bajo (dueño, 2026-12-15: «bajalo a +2 y sin el crítico frecuente»; «igual no se puede parrear ni bloquear»)**: el Golpe subterráneo de los creeps y el golpe del Excavar de jugador dan +2 a la Probabilidad de Golpe (antes +3) y ya no dan Crítico frecuente (antes +1); siguen sin poder parrearse ni bloquearse con escudo (solo esquivar), y ahora también en el de jugador (`aArma.sinParry`, comun/ficha-acciones.js; antes se podía parrear). El nivel 2 de jugador baja igual, un escalón: +3 PdG y Crítico frecuente +1 (antes +4 y +2) — a confirmar con el dueño.

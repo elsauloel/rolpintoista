@@ -72,7 +72,7 @@ document.addEventListener('click', async e => {
     const es = sc && sc.estados.find(x => x.id === esId);
     if(es){
       const n = Math.max(1, num(es.stacks) || 1) + num(d);
-      if(n <= 0){ sc.estados = sc.estados.filter(x => x.id !== esId); estadoChipAbierto = null; toast('Armadura reparada'); }
+      if(n <= 0){ sc.estados = sc.estados.filter(x => x.id !== esId); estadoChipAbierto = null; toast(!es.armaduraRota ? `${es.nombre}: se fue` : 'Armadura reparada'); }   // (o la Escarcha, 2026-12-01)
       else { es.stacks = n; estadoChipAbierto = `${scId}:${esId}`; }
       renderAll();
     }
@@ -232,6 +232,7 @@ document.addEventListener('click', async e => {
       if(res.error){ toast(res.error); return; }
       (res.tiradas || []).forEach(t => publicarTiradaCreep(t));
       if(res.anuncio) mesaLinea(res.anuncio.texto);   // el anuncio en la Mesa (la Crónica es del mapa)
+      if(res.anuncio && res.anuncio.saqueSalio) toast(Combatiente.saqueRapidoToast(res.anuncio.item));   // 🎒 el aviso al GM (2026-11-11)
       renderAll();
       toast(res.aviso);
     })();
@@ -410,9 +411,19 @@ document.addEventListener('click', async e => {
     const es = sc && sc.estados.find(x => x.id === esId);
     if(es){
       const neto = !!es.excedenteVida, max = neto ? null : num(es.escudoMagico), actual = num(es.escudoMagicoActual ?? es.escudoMagico);
-      const txt = acc === 'set' ? await Confirmar.texto(neto ? `${es.nombre}: ${fmt(actual)}\nEscribí el valor nuevo, +N o -N (sin tope)` : `${es.nombre}: ${fmt(actual)}/${fmt(max)}\nEscribí el valor nuevo, +N o -N (para cambiar el máximo: max 12)`, {titulo: es.nombre, icono: '🛡', valor: fmt(actual), si: 'Aplicar'}) : (num(acc) > 0 ? '+' : '') + acc;
+      const topeVe = neto && Combatiente.esVidaExtraComun(es) ? Combatiente.topeVidaExtra(sc.hpMax) : 0;   // ❤ el tope (P354)
+      const txt = acc === 'set' ? await Confirmar.texto(neto ? `${es.nombre}: ${fmt(actual)}\nEscribí el valor nuevo, +N o -N${topeVe > 0 ? ` (tope: +${fmt(topeVe)}, el ${Combatiente.VIDA_EXTRA_TOPE} % de su máximo)` : ''}` : `${es.nombre}: ${fmt(actual)}/${fmt(max)}\nEscribí el valor nuevo, +N o -N (para cambiar el máximo: max 12)`, {titulo: es.nombre, icono: '🛡', valor: fmt(actual), si: 'Aplicar'}) : (num(acc) > 0 ? '+' : '') + acc;
       const nuevo = txt === null ? null : escudoParsear(txt, actual, max);
-      if(nuevo){ es.escudoMagico = neto ? nuevo.actual : nuevo.max; es.escudoMagicoActual = nuevo.actual; renderAll(); }
+      let topeTxt = '';
+      let pasa = false;
+      if(nuevo && neto){ let ta = Combatiente.vidaExtraAMano(sc.estados, es, nuevo.actual, sc.hpMax);
+        // ✋ (P356) el GM puede pasar el tope: se le pregunta
+        if(ta.recortado && await Confirmar.preguntar(Combatiente.PASAR_TOPE_PREGUNTA(ta, sc.nombre), {titulo: '❤ Tope de la Vida extra', si: `Dejar +${fmt(ta.pedido)}`, no: `Aplicar el tope (+${fmt(ta.valor)})`})){
+          ta = Combatiente.vidaExtraAMano(sc.estados, es, nuevo.actual, sc.hpMax, {pasar: true}); topeTxt = Combatiente.pasarTopeTxt(ta.valor, ta.tope, sc.nombre).replace(/^❤ /, '').replace(sc.nombre + ': ', ''); }
+        if(ta.recortado){ nuevo.actual = ta.valor; topeTxt = Combatiente.vidaExtraAManoTxt(ta, {su: true}); }
+        pasa = !!ta.pasado; }   // ✋ a mano, con el tope (P354)
+      if(nuevo && neto){ if(pasa) es.pasaTope = true; else delete es.pasaTope; }
+      if(nuevo){ es.escudoMagico = neto ? nuevo.actual : nuevo.max; es.escudoMagicoActual = nuevo.actual; renderAll(); if(topeTxt) toast(`❤ ${sc.nombre}: ${topeTxt}`); }
       else if(txt !== null) toast(neto ? 'Escribí un número, +N o -N' : 'Escribí un número, +N, -N o "max N"');
     }
     return;
@@ -459,7 +470,8 @@ document.addEventListener('click', async e => {
     const sc = S.creeps.find(s => s.id === scId);
     const h = sc && sc.habilidades.find(x => x.id === habId);
     if(!sc || !h) return;
-    CreepAcciones.cdMod(sc, habId, accion);   // comun/creep-acciones.js
+    const r = CreepAcciones.cdMod(sc, habId, accion);   // comun/creep-acciones.js
+    if(r && r.error) toast(r.error); else if(r && r.apuro) toast(r.aviso);   // 💧 apurar con SP (P456)
     renderAll();
     return;
   }
@@ -538,7 +550,7 @@ document.addEventListener('click', async e => {
     return;
   }
   if(b.id === 'btn-finalizar-combate'){
-    abrirReporteFinalizar();
+    CombateFin.elegirModo().then(modo => { if(modo) abrirReporteFinalizar(modo === 'simular'); });   // 🔮 Avanzar o Simular
     return;
   }
   if(b.id === 'btn-respaldo-partida'){

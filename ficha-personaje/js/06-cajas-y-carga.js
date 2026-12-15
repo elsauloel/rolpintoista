@@ -31,6 +31,44 @@ document.addEventListener('change', e => {
   renderInvocaciones();
 });
 
+/* 🩸 La vida de una invocación escrita a mano no baja de 0 (P329, dueño, 2026-11-24: «sí»; 2026-11-30): mientras se escribe se guarda en 0 si quedó
+   negativa, y al terminar de editar (Enter o salir del recuadro) el recuadro queda en 0 con el mismo aviso que GM Tools (Combatiente.vidaNoBajaDe0). */
+const invVidaAlFoco = new WeakMap();
+document.addEventListener('focusin', e => {
+  const t = e.target;
+  if(t.dataset && t.dataset.invf === 'hp' && t.dataset.invid){
+    const inv = S.invocaciones.find(x => x.id === t.dataset.invid);
+    if(inv) invVidaAlFoco.set(t, num(inv.hp));
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if(!t.dataset || t.dataset.invf !== 'hp' || !t.dataset.invid) return;
+  const inv = S.invocaciones.find(x => x.id === t.dataset.invid);
+  if(!inv) return;
+  const escrito = num(t.value);
+  if(escrito >= 0) return;
+  const previo = invVidaAlFoco.has(t) ? invVidaAlFoco.get(t) : 0;
+  const v0 = Combatiente.vidaNoBajaDe0(inv.nombre || 'Invocación', previo, escrito);
+  inv.hp = v0.val; t.value = v0.val;
+  invVidaAlFoco.set(t, v0.val);
+  if(v0.aviso) toast(v0.aviso);
+  renderInvocaciones();
+});
+
+/* 😇 Renovar el Pacto a mano (dueño, 2026-11-19): lo renueva el GM cuando la historia lo da, pero la ficha avisa en vez de prohibir. Si el jugador lo pasa
+   de «No» a «Sí», el cartel «El Pacto lo renueva el GM cuando la historia lo da. ¿Lo cambiás igual?»; si sigue, queda activo y la línea en la Mesa
+   («Fulano renovó su Pacto»; si lo marca el GM, «El GM le renovó el Pacto a Fulano», sin preguntar). Pasarlo a «No» o gastarlo, como siempre. */
+async function pactoCambioAMano(sel){
+  const quiere = sel.value === 'si';
+  if(!quiere || S.meta.pacto){ S.meta.pacto = quiere; return; }
+  const gm = !!(typeof fbMiembro !== 'undefined' && fbMiembro && fbMiembro.gm);
+  sel.value = 'no';
+  if(!gm && !(await Confirmar.preguntar(Combatiente.PACTO_A_MANO, {titulo: 'Renovar el Pacto', icono: '😇', si: 'Sí, cambiarlo', no: 'Cancelar'}))) return;
+  S.meta.pacto = true; sel.value = 'si';
+  try{ mesaLinea(Combatiente.pactoRenovadoTxt(S.meta.nombre, gm), 'recordatorio'); }catch(e){}
+}
+
 document.addEventListener('input', e => {
   const t = e.target;
   if(t.id === 'f-nombre'){ S.meta.nombre = t.value; return; }
@@ -45,7 +83,7 @@ document.addEventListener('input', e => {
     S.loot[t.id.replace('f-loot-','')] = num(t.value); return;
   }
   if(t.id === 'f-wildcards'){ S.meta.wildcards = num(t.value); return; }
-  if(t.id === 'f-pacto'){ S.meta.pacto = t.value === 'si'; return; }   // 😇 el Pacto (2026-10-28)
+  if(t.id === 'f-pacto'){ pactoCambioAMano(t); return; }   // 😇 el Pacto (2026-10-28; renovarlo a mano avisa, 2026-11-19)
   if(t.id === 'f-wildcardsMax'){ S.meta.wildcardsMax = num(t.value); return; }
   if(t.dataset.lootEsp !== undefined){
     const row = (S.loot.especial||[]).find(l => l.id === t.dataset.lootEsp);
@@ -72,6 +110,7 @@ document.addEventListener('input', e => {
     }
     if(t.type === 'checkbox'){ inv[campo] = t.checked; renderInvocaciones(); return; }
     inv[campo] = noNumericos.includes(campo) ? t.value : num(t.value);
+    if(campo === 'hp' && inv.hp < 0) inv.hp = 0;   // 🩸 no baja de 0 (P329; el aviso, al terminar de editar)
     if(campo === 'cooldown') inv.cooldownActual = Math.min(num(inv.cooldownActual), num(inv.cooldown));
     if(campo === 'cooldownActual'){ inv.cooldownActual = Math.max(0, Math.round(num(t.value))); if(inv.cooldownActual > 0) delete inv.turnosAgotados; }   // ⏳ a mano (2026-11-04)
     return;
@@ -136,8 +175,10 @@ function resolverCajaDelta(t){
 }
 
 document.addEventListener('focusin', e => {
+  if(e.target.id === 'f-hp') e.target.value = fmt(Math.max(0, num(S.hp)));   // ❤ al escribir, la vida sin la Vida extra (afuera se ve el total)
   if(CAJAS_DELTA.includes(e.target.id)){ cajaDeltaBase[e.target.id] = num(e.target.value); e.target.select(); }
 });
+document.addEventListener('focusout', e => { if(e.target.id === 'f-hp') setTimeout(() => { if(document.activeElement !== e.target) renderVitals(); }, 0); });
 document.addEventListener('keydown', e => {
   if((e.key === 'Enter' || e.keyCode === 13) && CAJAS_DELTA.includes(e.target.id)){
     e.preventDefault();
@@ -325,9 +366,12 @@ document.addEventListener('click', async e => {
     const er = S.efectos.find(x => x.id === erId);
     if(er){
       const neto = !!er.excedenteVida, max = neto ? null : num(er.escudoMagico), actual = num(er.escudoMagicoActual ?? er.escudoMagico);
-      const txt = acc === 'set' ? await Confirmar.texto(neto ? `${er.nombre}: ${fmt(actual)}\nEscribí el valor nuevo, +N o -N (sin tope)` : `${er.nombre}: ${fmt(actual)}/${fmt(max)}\nEscribí el valor nuevo, +N o -N (para cambiar el máximo: max 12)`, {titulo: er.nombre, icono: '🛡', valor: fmt(actual), si: 'Aplicar'}) : (num(acc) > 0 ? '+' : '') + acc;
+      const topeVe = neto && Combatiente.esVidaExtraComun(er) ? Combatiente.topeVidaExtra(compute().final.hpmax) : 0;   // ❤ el tope (P354)
+      const txt = acc === 'set' ? await Confirmar.texto(neto ? `${er.nombre}: ${fmt(actual)}\nEscribí el valor nuevo, +N o -N${topeVe > 0 ? ` (tope: +${fmt(topeVe)}, el ${Combatiente.VIDA_EXTRA_TOPE} % de tu máximo)` : ''}` : `${er.nombre}: ${fmt(actual)}/${fmt(max)}\nEscribí el valor nuevo, +N o -N (para cambiar el máximo: max 12)`, {titulo: er.nombre, icono: '🛡', valor: fmt(actual), si: 'Aplicar'}) : (num(acc) > 0 ? '+' : '') + acc;
       const nuevo = txt === null ? null : escudoParsear(txt, actual, max);
-      if(nuevo){ er.escudoMagico = neto ? nuevo.actual : nuevo.max; er.escudoMagicoActual = nuevo.actual; renderList('efectos'); refresh(); }
+      let topeTxt = '';
+      if(nuevo && neto){ const ta = Combatiente.vidaExtraAMano(S.efectos, er, nuevo.actual, compute().final.hpmax); if(ta.recortado){ nuevo.actual = ta.valor; topeTxt = Combatiente.vidaExtraAManoTxt(ta, {jugador: !(typeof fbMiembro !== 'undefined' && fbMiembro && fbMiembro.gm)}); } }   // ✋ a mano, con el tope (P354)
+      if(nuevo){ er.escudoMagico = neto ? nuevo.actual : nuevo.max; er.escudoMagicoActual = nuevo.actual; renderList('efectos'); refresh(); if(topeTxt) toast('❤ ' + topeTxt); }
       else if(txt !== null) toast(neto ? 'Escribí un número, +N o -N' : 'Escribí un número, +N, -N o "max N"');
     }
     return;
@@ -338,7 +382,7 @@ document.addEventListener('click', async e => {
     if(it && durableItem(it)){
       if(num(d) < 0) desgastarItem(it, 1);
       else{
-        it.dur = Math.min(durMax(it), durActual(it) + 1);
+        it.dur = Math.min(durMax(it), durActual(it) + 1); it.durV = Combatiente.DUR_VERSION;
         if(armRotaDe(it) > 0) it.armRota = armRotaDe(it) - 1;
       }
       renderList('equipo'); renderList('mochila');
@@ -347,6 +391,8 @@ document.addEventListener('click', async e => {
     return;
   }
   if(b.dataset.subirhab){ const it = S.habilidades.find(x => x.id === b.dataset.subirhab); if(it) subirHabilidad(it); return; }
+  if(b.dataset.nivel2hab){ const it = S.habilidades.find(x => x.id === b.dataset.nivel2hab); if(it) subirNivelHab(it); return; }   // ⬆ (P463)
+  if(b.dataset.nivel1hab){ const it = S.habilidades.find(x => x.id === b.dataset.nivel1hab); if(it) bajarNivelHab(it); return; }
   if(b.dataset.versionhab){ const it = S.habilidades.find(x => x.id === b.dataset.versionhab); if(it) abrirVersionNuevaHab(it); return; }
   if(b.dataset.duelohab){   // 🎯 cómo se juega la habilidad en el duelo (comun/asistente-duelo-hab.js)
     const it = S.habilidades.find(x => x.id === b.dataset.duelohab);
@@ -358,7 +404,7 @@ document.addEventListener('click', async e => {
     const er = S.efectos.find(x => x.id === erId);
     if(er){
       const n = Math.max(1, num(er.stacks) || 1) + num(d);
-      if(n <= 0){ S.efectos = S.efectos.filter(x => x.id !== erId); toast('Armadura reparada'); }
+      if(n <= 0){ S.efectos = S.efectos.filter(x => x.id !== erId); toast(Combatiente.stacksAMano(er) ? `${er.nombre}: se fue` : 'Armadura reparada'); }   // (o la Escarcha, 2026-12-01)
       else er.stacks = n;
       renderList('efectos');
       refresh();
@@ -504,10 +550,9 @@ document.addEventListener('click', async e => {
   if(b.dataset.reinvocar){
     const inv = S.invocaciones.find(x=>x.id===b.dataset.reinvocar);
     if(inv){
-      inv.activa = true;
-      inv.cooldownActual = num(inv.cooldown);
-      delete inv.turnosAgotados;   // ⏳ (2026-10-30)
-      inv.nitros = invNitrosMax(inv);
+      // 🐝 (2026-11-20, dueño: las abejas «aparecían con menos HP que el máximo») aparece nueva: vida y No2 llenos, sus turnos y los cooldowns en
+      // cero. Antes este botón no tocaba la vida y volvía con la que le había quedado (comun/inv-calculo.js, `invocar`).
+      InvCalculo.invocar(inv);
       renderInvocaciones();
       toast(`${inv.nombre} invocada de nuevo`);
     }
@@ -522,6 +567,7 @@ document.addEventListener('click', async e => {
     if(inv){ inv.imagen = ''; renderInvocaciones(); }
     return;
   }
+  if(b.dataset.verinv){ verInvocacion(b.dataset.verinv); return; }
   if(b.dataset.editarinv){ abrirEditarInv(b.dataset.editarinv); return; }
   if(b.dataset.usarinv){ abrirBotoneraInv(b.dataset.usarinv); return; }
   if(b.dataset.editararmainv){ abrirEditorArmaInv(b.dataset.editararmainv); return; }
@@ -563,6 +609,10 @@ document.addEventListener('click', async e => {
     const [invId, habId] = b.dataset.verhabinv.split(':');
     verHabInv(invId, habId);
     return;
+  }
+  if((b.dataset.invatacar && b.dataset.atacararma) || (b.dataset.invdanio && b.dataset.danioarma)){   // ⚔⚔ con cuál de sus dos armas (2026-11-07)
+    const inv = (S.invocaciones || []).find(x => x && x.id === (b.dataset.invatacar || b.dataset.invdanio));
+    if(inv) InvAcciones.ponerArma(inv, b.dataset.atacararma || b.dataset.danioarma);
   }
   if(b.dataset.invatacar){ invAtacar(b.dataset.invatacar); return; }
   if(b.dataset.invotroataque){ invAtacar(b.dataset.invotroataque, true); return; }

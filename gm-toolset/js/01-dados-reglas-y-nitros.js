@@ -304,7 +304,7 @@ function modsAfectanHp(mods){ return CreepCalculo.modsAfectanHp(mods); }
 // Si el creep estaba a HP lleno lo deja lleno; si no, sólo recorta hp si se
 // pasa del nuevo máximo. Después el máster puede seguir editando hp/hpMax a
 // mano hasta el próximo recálculo.
-function actualizarHpMaxPorCon(sc){ return CreepCalculo.actualizarHpMaxPorCon(sc); }
+function actualizarHpMaxPorCon(sc, o){ return CreepCalculo.actualizarHpMaxPorCon(sc, o); }
 
 /* El HP acepta "+10" o "-5" además de un número fijo, igual que la ficha:
    en combate se anota lo que pegó, no el total. Se guarda el valor al
@@ -328,6 +328,8 @@ function resolverDeltaHp(input){
     input.value = fmt(base);
     return;
   }
+  // 🩸 La vida no baja de 0 (2026-11-24, P292: «corregilo para que la vida no baje de cero»), como en el mapa: «-50» con 20 deja 0, con aviso.
+  { const v0 = Combatiente.vidaNoBajaDe0(sc.nombre || 'Creep', base, val); if(v0.aviso) toast(v0.aviso); val = v0.val; }   // (comun/combatiente.js, el mismo aviso que el de una invocación en la ficha: P329)
   // El HP del creep es lo que más se toca en combate: queda anotado con
   // el antes y el después, que es lo que después uno quiere reconstruir.
   const previo = num(sc.hp);
@@ -381,11 +383,13 @@ function aplicarDanioCreep(input){
   });
 
   const previo = num(sc.hp);
-  sc.hp = previo - recibido;
+  sc.hp = Math.max(0, previo - recibido);   // 🩸 no baja de 0, como en el mapa (P292)
   input.value = '';
 
   const extra = [];
   detalleAbs.forEach(d => extra.push(d));
+  // 🛡 Aguante de trinchera (2026-11-22): acá no se sabe quién lo tiene pegado (lo cuenta el mapa, P261 y P283): se avisa para sumarlo a mano.
+  if(Math.round(Number(CreepCalculo.modTotal(sc, 'trinchera')) || 0) > 0) extra.push('🛡 el Aguante de trinchera no se cuenta acá (lo cuenta el mapa): si tiene enemigos pegados, sumalo a mano');
   const sufijo = extra.length ? ` · ${extra.join(' · ')}` : '';
 
   if(recibido <= 0){
@@ -431,7 +435,7 @@ function actualizarVitalesEnDOM(sc, card){
   if(!card) return;
   const inHp = card.querySelector('[data-f="hp"]');
   const inHpMax = card.querySelector('[data-f="hpMax"]');
-  if(inHp) inHp.value = fmt(sc.hp);
+  if(inHp){ inHp.dataset.hpbase = fmt(num(sc.hp)); if(document.activeElement !== inHp) inHp.value = fmt(typeof hpConExtraCreep === 'function' ? hpConExtraCreep(sc) : sc.hp); }   // ❤ con la Vida extra (2026-11-18)
   if(inHpMax) inHpMax.value = fmt(sc.hpMax);
 }
 
@@ -573,6 +577,7 @@ function normalizarCreep(sc){ return CreepCalculo.normalizar(sc); }
 function creepsReales(){ return S.creeps.filter(sc => !sc._borrador && !sc._creando); }   // _creando: el asistente de creeps, hasta «✔ Crear»
 
 function renderAll(){
+  if(typeof gmCaidasRevisar === 'function') gmCaidasRevisar();   // 💀 un creep que cayó: se le van los estados (js/11, P270)
   $('#turno-badge').textContent = 'Turno ' + S.turno;
   if(typeof mesaPonerTurno === 'function') mesaPonerTurno(S.turno);
   const grid = $('#grid');

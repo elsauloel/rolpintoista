@@ -62,11 +62,13 @@ const ESTADOS_PRESET = [
     detalle:'Agarrado de los dientes: no se puede mover. Al empezar su turno tira para soltarse, gratis; si no se suelta, el mordisco le vuelve a hacer daño. Lo suelta la bestia al empezar su siguiente turno. ⚙ Automatizado en el mapa.'},
   // 👁 Vigilancia (2026-10-21, dueño; creeps y Shooter): hasta que empiece su próximo turno, el primer rival que se mueva dentro del alcance de su arma, a la
   // vista y con línea de tiro, recibe un disparo (el mapa lo frena, como al ataque de oportunidad: vtt-hexgrid/js/58). Un solo disparo.
-  {nombre:'Vigilancia', polaridad:'buff', turnos:0, permanente:true, alEmpezarTurno:true, vigilancia:true,
+  // ⏳ `hasta` (2026-11-20, dueño: «en Vigilancia y Aguante estaría bien que en lugar de infinito dijera se van al empezar tu próximo turno»): solo lo que
+  // se muestra en vez de «∞ / no vence» (Combatiente.hastaTxt → «hasta que empiece su próximo turno»); no cambia cuándo se va.
+  {nombre:'Vigilancia', polaridad:'buff', turnos:0, permanente:true, hasta:'que empiece su próximo turno', alEmpezarTurno:true, vigilancia:true,
     detalle:'En vigilancia: hasta que empiece su próximo turno, el primer rival que se mueva dentro del alcance de su arma, a la vista y con línea de tiro libre, recibe un disparo con +2 a la Probabilidad de Golpe (el movimiento se frena ahí). Quien ya estaba adentro, solo si se mueve. Un solo disparo. ⚙ Automatizado en el mapa.'},
   // 🛡 Aguante (2026-10-21, dueño, los creeps de choque pesado): +2 Defensa y +2 Defensa especial hasta que empiece su próximo turno; cuenta los golpes
   // que le pegan (`golpes`) y su próximo ataque suma +1 dado del Tipo de su arma por cada uno (vtt-hexgrid/js/56).
-  {nombre:'Aguante', polaridad:'buff', turnos:0, permanente:true, alEmpezarTurno:true, aguante:true, mods:[{stat:'def', val:2}, {stat:'armadmg', val:2}],
+  {nombre:'Aguante', polaridad:'buff', turnos:0, permanente:true, hasta:'que empiece su próximo turno', alEmpezarTurno:true, aguante:true, mods:[{stat:'def', val:2}, {stat:'armadmg', val:2}],
     detalle:'En modo aguante: +2 a la Defensa y +2 a la Defensa especial hasta que empiece su próximo turno. Cuenta cada golpe que le pega: en su próximo turno, su primer ataque suma +1 dado del Tipo de su arma por cada uno, hasta su nivel + 1 dados (1 SP por dado; en modo cooldown, +1 turno de cooldown por dado). Si no ataca en ese turno, lo pierde. ⚙ Automatizado en el mapa.'},
   // 🤼 El agarre de las bestias (2026-10-21, dueño: «skills de agarre con y sin daño por parte de bestias»): como el Mordido, sin morder.
   {nombre:'Agarrado', polaridad:'debuff', turnos:0, permanente:true, inmovilizado:true, esCC:true,
@@ -76,7 +78,7 @@ const ESTADOS_PRESET = [
   {nombre:'Mordiendo', polaridad:'otro', turnos:0, permanente:true, inmovilizado:true,
     detalle:'Tiene a alguien agarrado de los dientes: no se mueve. Lo suelta al empezar su próximo turno, o antes si el otro se zafa. ⚙ Automatizado en el mapa.'},
   {nombre:'Rengo', polaridad:'debuff', turnos:3, rengo:true, esCC:true,
-    detalle:'Moverse cuesta 2 Nitros por casillero mientras dure. ⚠ Valor provisorio (antes Movimiento a la mitad).'},
+    detalle:'Moverse cuesta 2 Nitros por casillero mientras dure.'},
   // Lento (2026-10-04, dueño, con las mecánicas de los pies): el primer casillero que se mueve en cada turno cuesta el doble. Lo acorta Recuperarse rápido.
   {nombre:'Lento', polaridad:'debuff', turnos:2, lento:true, esCC:true,
     detalle:'Lento: el primer casillero que se mueve en cada turno cuesta el doble de No2 mientras dure.'},
@@ -95,7 +97,7 @@ const ESTADOS_PRESET = [
   {nombre:'Provocado', polaridad:'debuff', turnos:2, esCC:true,
     detalle:'Provocado (Taunt): ira dirigida. Mientras dure, su turno es para ir contra quien lo provocó: atacarlo o usar contra él una habilidad hostil (si no llega, acercarse). No se cura, no se protege ni hace otra cosa en lugar de eso (✋ a mano: lo respeta el jugador o el GM). Es un control (lo reducen la resistencia a CC y la Inmunidad a CC).'},
   {nombre:'Escarcha', polaridad:'debuff', turnos:2, stacks:1, esEscarcha:true, mods:[{stat:'nitros', val:-1}],
-    detalle:'Escarcha (acumulable): se le congela el impulso, −1 a sus No2 máximos por cada stack mientras dure. Cada nueva aplicación suma un stack (×2, ×3…) y renueva la duración. Fuego y hielo se cancelan entre sí (a mano). La duración la elige quien lo coloca.'},
+    detalle:'Escarcha (acumulable): se le congela el impulso, −1 a sus No2 máximos por cada stack mientras dure. Cada nueva aplicación suma sus stacks (×2, ×3…) y renueva la duración. Los stacks y la duración los elige quien la coloca, y se cambian después con el − / + del estado. Fuego y hielo se cancelan entre sí (a mano).'},
   // 1 turno (dueño, 2026-10-08; antes 2).
   {nombre:'Parálisis', polaridad:'debuff', turnos:1, paralisis:true, esCC:true,
     detalle:'Parálisis: PdG, Parry y Evasión a la mitad (redondeado hacia abajo) mientras dure, y recarga 1 No2 menos. Mezcla de Lisiado y Pajaritos, más suave que un Stun; cada stat se parte una sola vez (no se suma a Lisiado ni a Pajaritos sobre el mismo stat).'},
@@ -118,18 +120,25 @@ const ESTADOS_PRESET = [
   // cada 2 casillas por stack. 1 turno; se apila (`apila`) y vuelve a durar 1 turno. Lo suman Combatiente.conExtenuado y el mapa (costoPasos).
   // Acelerado (2026-10-12, dueño: Shooter): −1 No2 por stack al próximo disparo de este turno (solo armas a distancia); se apila; se va al
   // terminar el turno (`alTerminarTurno`) o lo gasta ese disparo (Combatiente.acelerado / gastarAcelerado, en FichaCombate).
-  // Endurecido (2026-10-12, dueño: Endurecimiento del Support): una armadura temporal — +3 Defensa, +3 Armadura mágica y +1 a la resistencia a
+  // Endurecido (2026-10-12, dueño: Endurecimiento del Support): una armadura temporal — +3 Defensa, +3 Defensa especial y +1 a la resistencia a
   // crítico contra los cinco Tipos. 2 turnos; otra vez renueva (no se apila).
   {nombre:'Endurecido', polaridad:'buff', turnos:2, mods:[{stat:'def', val:3}, {stat:'armadmg', val:3}, {stat:'tipo1', val:1}, {stat:'tipo2', val:1}, {stat:'tipo3', val:1}, {stat:'tipo4', val:1}, {stat:'tipo5', val:1}],
-    detalle:'Una armadura temporal: +3 de Defensa, +3 de Armadura mágica y +1 a la resistencia a crítico contra todos los Tipos (4 a 12). Dura 2 turnos; otra vez vuelve a durar 2 turnos (no se suma). ⚙ Automatizado.'},
+    detalle:'Una armadura temporal: +3 de Defensa, +3 de Defensa especial y +1 a la resistencia a crítico contra todos los Tipos (4 a 12). Dura 2 turnos; otra vez vuelve a durar 2 turnos (no se suma). ⚙ Automatizado.'},
+  // 🔥 Sacadito (Warrior, dueño, 2026-12-12, P464): una bolsa de 10 No2 solo para atacar con la misma arma este turno (Combatiente.sacaditoCubre).
+  {nombre:'Sacadito', polaridad:'buff', turnos:1, sacadito:10, alTerminarTurno:true,
+    detalle:'Tiene 10 No2 de más para atacar con la misma arma este turno (la primera con la que ataque); lo que sobre se pierde al terminarlo. ⚙ Automatizado.'},
   {nombre:'Acelerado', polaridad:'buff', turnos:1, stacks:1, apila:true, acelera:true, alTerminarTurno:true,
     detalle:'Su próximo ataque con un arma a distancia de este turno cuesta 1 No2 menos por stack (mínimo 0). Lo gasta ese disparo; si termina el turno sin disparar, se pierde. ⚙ Automatizado.'},
   {nombre:'Extenuado', polaridad:'debuff', turnos:1, stacks:1, apila:true, extenuante:true,
-    detalle:'+1 No2 por stack a todo lo que cuesta No2 (atacar, habilidades, Parry, consumir, equipar, levantarse, el sigilo…) y, al moverse, 1 No2 más cada 2 casillas por stack. Dura 1 turno; otra vez es +1 más y vuelve a durar 1 turno. ⚙ Automatizado.'},
+    detalle:'+1 No2 por stack a todo lo que cuesta No2 (atacar, habilidades, Parry, consumir, equipar, levantarse, el sigilo…) y, al moverse, además de lo que le cuesta siempre, 1 No2 más cada 2 casillas (la 2.ª, la 4.ª…) por stack. Dura 1 turno; otra vez es +1 más y vuelve a durar 1 turno. ⚙ Automatizado.'},
   // Atormentado (2026-10-12, dueño: Maldición tormentosa del Debuffer): cada acción que cuesta No2 le saca vida (lo que costó − 1, +1 por stack de
   // más) y moverse, 1 de vida por stack cada 2 casillas. Directo a la vida. 3 turnos; se apila y vuelve a durar 3. Combatiente.cobroTormenta.
   {nombre:'Atormentado', polaridad:'debuff', turnos:3, stacks:1, apila:true, tormenta:true,
     detalle:'Cada acción que le cuesta No2 le saca vida: lo que costó menos 1 (atacar con 3 No2 = 2; algo de 1 No2, nada), +1 por cada stack de más. Al moverse, pierde 1 de vida por stack cada 2 casillas. Va directo a la vida: lo frenan los escudos, la vida extra e Invulnerable. Dura 3 turnos; otra vez es +1 más y vuelve a durar 3 turnos. ⚙ Automatizado.'},
+  // 🔥 Frenesí (dueño, 2026-12-07: Frenesí del Summoner): +3 a las mismas tiradas que Bendecido, al summoner y a todas sus invocaciones, por una
+  // ronda: lo saca solo el inicio del próximo turno del summoner (`frenesi`, comun/ficha-mantenimiento.js). Se suma con Bendecido.
+  {nombre:'Frenesí', polaridad:'buff', turnos:0, permanente:true, frenesi:true, hasta:'que empiece el próximo turno del summoner', mods:[{stat:'pdg', val:3}, {stat:'pdgmg', val:3}, {stat:'eva', val:3}, {stat:'parry', val:3}, {stat:'bloqueo', val:3}, {stat:'dmg', val:3}, {stat:'dmgesp', val:3}, {stat:'resmg', val:3}, {stat:'resm', val:3}, {stat:'rescc', val:3}, {stat:'percepcion', val:3}, {stat:'sigilo', val:3}, {stat:'ini', val:3}],
+    detalle:'+3 a todas sus tiradas (ataque, defensas, daño, resistencias, Percepción, Sigilo, Iniciativa) hasta que empiece el próximo turno del summoner. ⚙ Automatizado. ✋ A mano: una tirada de un atributo pelado (Fuerza, Constitución…) no lo suma sola.'},
   {nombre:'Bendecido', polaridad:'buff', turnos:2, mods:[{stat:'pdg', val:1}, {stat:'pdgmg', val:1}, {stat:'eva', val:1}, {stat:'parry', val:1}, {stat:'bloqueo', val:1}, {stat:'dmg', val:1}, {stat:'dmgesp', val:1}, {stat:'resmg', val:1}, {stat:'resm', val:1}, {stat:'rescc', val:1}, {stat:'percepcion', val:1}, {stat:'sigilo', val:1}, {stat:'ini', val:1}],
     detalle:'+1 a todas sus tiradas (ataque, defensas, daño, resistencias, Percepción, Sigilo, Iniciativa) durante 2 turnos. Otra vez no se suma: vuelve a durar 2 turnos. ⚙ Automatizado. ✋ A mano: una tirada de un atributo pelado (Fuerza, Constitución…) no lo suma sola.'},
   // 💪 Empower (Support; dueño, 2026-10-22: «se debe poder elegir antes de una tirada. Se aprieta y la siguiente tirada le suma el valor del
@@ -137,6 +146,15 @@ const ESTADOS_PRESET = [
   // tirada (FichaAcciones.tirarValorStat y el daño; las que tira el mapa, js/37 mesaTrasPublicar). Otro Empower antes de tirar = un stack más (+6).
   {nombre:'Empower', polaridad:'buff', turnos:0, permanente:true, stacks:1, apila:true, unaTirada:true, mods:[{stat:'pdg', val:3}, {stat:'pdgmg', val:3}, {stat:'eva', val:3}, {stat:'parry', val:3}, {stat:'bloqueo', val:3}, {stat:'dmg', val:3}, {stat:'dmgesp', val:3}, {stat:'resmg', val:3}, {stat:'resm', val:3}, {stat:'rescc', val:3}, {stat:'percepcion', val:3}, {stat:'sigilo', val:3}, {stat:'ini', val:3}],
     detalle:'+3 a su próxima tirada (ataque, defensa, daño, Fuerza del golpe, resistencias, Percepción, Sigilo, Iniciativa…), +3 más por cada Empower que se sume antes de tirar. Esa tirada lo gasta. ⚙ Automatizado. ✋ A mano: una tirada que no sale de un stat (un dado fijo de una habilidad) no lo usa ni lo gasta.'},
+  // 👣 Paso atrás (la habilidad de creep, 2026-11-07, dueño: «te da más 2 de evasión para tu próxima tirada de evasión, y si esquiva te permite moverte
+  // un casillero sin gastar nitros y sin dar ataque de oportunidad»): `unaEvasion` — lo gasta la próxima tirada de Evasión (vtt-hexgrid/js/107); si esa
+  // tirada gana, aparece el aviso «¿Querés dar un paso?».
+  {nombre:'Paso atrás', polaridad:'buff', turnos:0, permanente:true, unaEvasion:true, pasoAtras:true, mods:[{stat:'eva', val:2}],
+    detalle:'+2 a su próxima tirada de Evasión; esa tirada lo gasta. Si esquiva con ella, puede moverse 1 casilla sin gastar No2 y sin dar ataques de oportunidad. ⚙ Automatizado: al esquivar aparece el aviso «¿Querés dar un paso?» y la casilla se elige con un clic.'},
+  // 🦵 Tendón cortado (el Tajo al tendón, 2026-11-07): mientras sangre, cada casilla que se mueve le saca 1 de vida, directo (lo cobra el mapa al moverse,
+  // vtt-hexgrid/js/107). Dura lo que el Sangrado: cuando no le queda ninguno, se va (Combatiente.contarEstados).
+  {nombre:'Tendón cortado', polaridad:'debuff', turnos:0, permanente:true, tendonCortado:true,
+    detalle:'Mientras sangre, cada casilla que se mueva le cuesta 1 de vida (daño directo: no lo frena la armadura). Se va cuando deja de sangrar. ⚙ Automatizado: el mapa le cobra la vida al moverse.'},
   // Repitiendo (Shooter, 2026-10-13): X disparos encadenados con la misma arma al mismo blanco; el 2.º +1 PdG y +1 dado, el 3.º +2 y +2. Lo cuenta el mapa.
   {nombre:'Repitiendo', polaridad:'buff', turnos:1, stacks:1, repetir:true, alEmpezarTurno:true,
     detalle:'Encadena disparos iguales (misma arma, mismo blanco): el 2.º suma +1 PdG y +1 dado de daño, el 3.º +2 y +2. Cada disparo paga sus No2. Cambiar de arma o de blanco corta la cadena; se termina al empezar su próximo turno. ⚙ Automatizado en el mapa.'},
@@ -166,8 +184,10 @@ const ESTADOS_PRESET = [
   // Defensa contra el golpe que se come (se va con ese golpe o al empezar su turno: `unGolpe`, vtt-hexgrid/js/10).
   {nombre:'Desafiante', polaridad:'buff', turnos:2, mods:[{stat:'def', val:2}, {stat:'armadmg', val:2}],
     detalle:'Desafiante: provocó a un rival y lo espera plantado: +2 a la Defensa y +2 a la Defensa especial, 2 turnos (lo que dura el Provocado). ⚙ Automatizado.'},
-  {nombre:'Piel de hierro', polaridad:'buff', turnos:2, mods:[{stat:'def', val:6}, {stat:'armadmg', val:6}, {stat:'tipo1', val:1}, {stat:'tipo2', val:1}, {stat:'tipo3', val:1}, {stat:'tipo4', val:1}, {stat:'tipo5', val:1}],
-    detalle:'Piel de hierro: +(3 + su nivel) a la Defensa y a la Defensa especial (nivel 1: +4; nivel 3: +6) y +1 a la Resistencia a crítico de todo Tipo, 2 turnos. ⚙ Automatizado.'},
+  // (P433, dueño 2026-12-01: «es 3 + el nivel de quien la castea»): desde «+ Estado» se pregunta el nivel de quien la lanza (`nivelLanza`); el +6 de los mods
+  // es lo que pone si nadie pregunta (la Varita de la timba).
+  {nombre:'Piel de hierro', polaridad:'buff', turnos:2, nivelLanza:{base:3, stats:['def', 'armadmg']}, mods:[{stat:'def', val:6}, {stat:'armadmg', val:6}, {stat:'tipo1', val:1}, {stat:'tipo2', val:1}, {stat:'tipo3', val:1}, {stat:'tipo4', val:1}, {stat:'tipo5', val:1}],
+    detalle:'Piel de hierro: +(3 + el nivel de quien la lanza) a la Defensa y a la Defensa especial (nivel 1: +4; nivel 3: +6) y +1 a la Resistencia a crítico de todo Tipo, 2 turnos. ⚙ Automatizado.'},
   {nombre:'Interpuesto', polaridad:'buff', turnos:1, unGolpe:true, mods:[{stat:'def', val:2}],
     detalle:'Interpuesto: se metió en el golpe que iba para un aliado: +2 a la Defensa contra ese golpe (se va con el golpe, o al empezar su turno). ⚙ Automatizado.'},
   // Redoble (2026-10-25, dueño: el Support, «Redoble de tambores»): +2 a los No2 máximos durante su próximo turno completo (el No2 se recarga al
@@ -195,6 +215,9 @@ const ESTADOS_PRESET = [
   {nombre:'Herida sombría', polaridad:'debuff', turnos:1, turnosCompletos:true, sinCura:true, mods:[],
     detalle:'Una herida de sombra que no cierra: no se cura con nada (pociones, habilidades, Regeneración, lo que cura cada turno) hasta el final de su próximo turno. La deja el daño siniestro. ⚙ Automatizado.'},
   // 🥶 Escalofrío (2026-11-03, dueño: la rápida siniestra del Debuffer): −2 a su PdG hasta el final de su próximo turno.
+  // ☀ Encandilado (P474, 2026-12-14: el golpe del Elemental de luz, «puede encandilar al rival»): −2 a su Probabilidad de Golpe, la común y la especial.
+  {nombre:'Encandilado', polaridad:'debuff', turnos:1, turnosCompletos:true, mods:[{stat:'pdg', val:-2}, {stat:'pdgmg', val:-2}],
+    detalle:'La luz lo encandiló: −2 a su Probabilidad de Golpe (y a la especial) hasta el final de su próximo turno. ⚙ Automatizado.'},
   {nombre:'Escalofrío', polaridad:'debuff', turnos:1, turnosCompletos:true, mods:[{stat:'pdg', val:-2}],
     detalle:'Un frío de sombra que le mete miedo en el cuerpo: −2 a su Probabilidad de Golpe hasta el final de su próximo turno. ⚙ Automatizado.'},
   // 🧠 Mente abierta (2026-11-03, dueño: la Punzada mental del Debuffer): −2 a la Res.Mt hasta el final de su próximo turno.
@@ -204,10 +227,10 @@ const ESTADOS_PRESET = [
   // de quien la lanzó (el `soltar` lo trae el efecto de la habilidad). 🪱 (2026-11-03, dueño) Ya no bloquea la cura: toda cura que le entraría se la
   // lleva quien la lanzó (`robaCura`; quién: `chupaDe`/`chupaUid`/`chupaNombre`), hasta su máximo y el resto como Vida extra (Combatiente.curaRobada).
   {nombre:'Sanguijuela', polaridad:'debuff', turnos:4, robaCura:true, mods:[],
-    detalle:'Tiene una sanguijuela pegada: mientras esté, toda cura que reciba (poción, cura de un aliado, Regeneración, la de cada turno) no le entra a él: se la lleva quien la lanzó, hasta su vida máxima, y lo que sobra le queda como Vida extra. Dura 4 turnos; al empezar su turno puede arrancársela con Fuerza contra el Efecto especial de quien la lanzó. ⚙ Automatizado.'},
+    detalle:'Tiene una sanguijuela pegada: mientras esté, toda cura que reciba (poción, cura de un aliado, Regeneración, la de cada turno) no le entra a él: se la lleva quien la lanzó, hasta su vida máxima, y lo que sobra le queda como Vida extra (con su tope: el 50 % de su vida máxima). Dura 4 turnos; al empezar cada turno suyo la sanguijuela muerde (1d6 de daño siniestro directo que tira quien la lanzó, y él se cura la mitad) y después puede arrancársela con Fuerza contra el Efecto especial de quien la lanzó. ⚙ Automatizado.'},
   // Sequía (2026-10-24, dueño: la Maldición de la sequía del Debuffer, «sólo corta las regeneraciones de SP y HP propias, no las externas»).
-  {nombre:'Sequía', polaridad:'debuff', turnos:3, sequia:true,
-    detalle:'Una maldición que lo seca por dentro: mientras dure no recupera vida ni SP por sí mismo al empezar el turno (sus pasivas de regeneración, la Regeneración de vida de su equipo, su SP Regen). Lo que le dan otros (una cura, la Regeneración de un aliado, una zona de curación) entra igual. ⚙ Automatizado.'},
+  {nombre:'Sequía', polaridad:'debuff', turnos:2, sequia:true,   // (2026-12-09, dueño: «toda curación y regeneración sea negativa», 2 turnos)
+    detalle:'Una maldición que lo seca por dentro: durante 2 turnos toda cura y regeneración le saca vida en lugar de dársela (pociones, habilidades, la de un aliado, una zona, sus pasivas, su equipo; nunca baja de 0), y el SP que recuperaría al empezar el turno lo pierde. ⚙ Automatizado.'},
   // Coraza maldita (2026-10-24, dueño: la Maldición de la coraza del Debuffer): −2 a la Defensa y a la Defensa especial; todos le pegan más.
   {nombre:'Coraza maldita', polaridad:'debuff', turnos:3, mods:[{stat:'def', val:-2}, {stat:'armadmg', val:-2}],
     detalle:'Una maldición le ablanda la armadura: −2 a su Defensa y −2 a su Defensa especial durante 3 turnos, contra todos. Si se la vuelven a poner, no se suma: vuelve a durar 3 turnos. ⚙ Automatizado.'},
@@ -250,17 +273,17 @@ const ESTADOS_PRESET = [
   {nombre:'Inmunidad mental', polaridad:'buff', turnos:2, inmunidadMental:true,
     detalle:'Inmune a los controles mentales: Miedo, Pánico, Malviaje de floripondio, Confusión, Provocado, Sueño y Silencio (no se le pueden aplicar mientras dure). Los del cuerpo (Stun, Inmovilizado…) le entran igual.'},
   {nombre:'Espinas', polaridad:'buff', turnos:3, espinas:true,
-    detalle:'Mientras dure, cada ataque cuerpo a cuerpo que recibe le devuelve al atacante 1/4 (25 %) del daño del golpe (con el crítico, antes de la Defensa), redondeado hacia arriba, directo a la vida. ⚙ Automatizado en el duelo; ✋ a mano fuera de él.'},
+    detalle:'Mientras dure, cada ataque cuerpo a cuerpo que recibe le devuelve al atacante 1/4 (25 %) del daño del golpe (con el crítico, antes de la Defensa), redondeado hacia arriba, directo a la vida. Solo un golpe directo: un área, un veneno, una trampa o cualquier daño indirecto no se devuelve. ⚙ Automatizado en el duelo; ✋ a mano fuera de él.'},
   // Espejo (dueño, 2026-10-07): el espejo de las Espinas para el daño especial — a cualquier distancia (la magia se tira de lejos).
   {nombre:'Espejo', polaridad:'buff', turnos:3, espejo:true,
-    detalle:'Mientras dure, cada ataque de daño especial que recibe (varita, báculo, habilidad, o el daño elemental de un arma; a cualquier distancia, también en un área) le devuelve al que lo tiró 1/4 (25 %) de ese daño (antes de la Defensa especial), redondeado hacia arriba, directo a la vida. Las zonas que quedan en el piso y los saltos del rayo no cuentan. ⚙ Automatizado en el duelo; ✋ a mano fuera de él.'},
+    detalle:'Mientras dure, cada ataque de daño especial que recibe (varita, báculo, habilidad, o el daño elemental de un arma; a cualquier distancia) le devuelve al que lo tiró 1/4 (25 %) de ese daño (antes de la Defensa especial), redondeado hacia arriba, directo a la vida. Solo un ataque directo a él: un área, un veneno, una trampa o cualquier daño indirecto no se devuelve. ⚙ Automatizado en el duelo; ✋ a mano fuera de él.'},
   // Vida extra (dueño, 2026-10-07): el ex Escudo especial y el ex Excedente de vida son lo mismo — vida de más, NETA (lo que se gasta no
   // vuelve), salvo que el efecto diga que se renueva (`recarga: true`). Absorbe el daño de cualquier fuente, también el True Damage. Sin turnos,
   // dura hasta gastarse; con turnos, vence. Si llega otra, se suma: cada una aparte, con su duración (dueño, 2026-10-07; antes reemplazaba, P137).
   // (2026-10-27, dueño, P227: se vuelven a separar.) La Vida extra es solo lo que una cura o un drenaje pasa del máximo («la vida extra solo aplica si te
   // subiste de tu máximo; si no, es simplemente una curación»): es vida, así que lo que se lleva cuenta como daño. Todo lo que da «absorbe N» es un escudo.
   {nombre:'Vida extra', alias:['Excedente de vida'], polaridad:'buff', permanente:true, turnos:0, escudoMagico:5, excedenteVida:true,
-    detalle:'Vida de más (lo que una cura te pasó del máximo): se gasta antes que la vida y absorbe el daño de cualquier fuente, también el True Damage. Es vida: lo que se lleva cuenta como daño (un veneno que pide lastimar entra igual). Es neta: lo que se gasta no vuelve. Sin turnos dura hasta gastarse; si el efecto le pone turnos, vence. Se sube o baja a mano desde el chip.'},
+    detalle:'Vida de más (lo que una cura te pasó del máximo): se gasta antes que la vida y absorbe el daño de cualquier fuente, también el True Damage. Es vida: lo que se lleva cuenta como daño (un veneno que pide lastimar entra igual). Es neta: lo que se gasta no vuelve. Sin turnos dura hasta gastarse; si el efecto le pone turnos, vence. Tope: el 50 % de la vida máxima, venga de donde venga. Se sube o baja a mano desde el chip.'},
   // Escudo especial (2026-10-27, P227): una barra de HP aparte que absorbe el daño; lo que se come el escudo NO es daño (lo que pide lastimar no entra).
   {nombre:'Escudo especial', alias:['Escudo mágico'], polaridad:'buff', permanente:true, turnos:0, escudoMagico:5, sinRecarga:true,
     detalle:'Un escudo: una barra de HP aparte que absorbe el daño de cualquier fuente antes que la vida. Lo que se come el escudo no es daño: si se come todo el golpe, no entra nada de lo que pide lastimar (veneno, sangrado…). Sin turnos dura hasta gastarse; si el efecto le pone turnos, vence.'},
@@ -297,6 +320,15 @@ const ESTADOS_PRESET = [
     detalle:'Pasiva: en cada golpe que da, 2 puntos de daño pasan siempre la Defensa del rival (el resto va contra ella como siempre; con crítico no hace falta, ya la ignora). Se suma a la Perfora del arma. ⚙ Automatizado en el mapa.'},
   {nombre:'Inmune a lo tóxico', polaridad:'buff', permanente:true, sangrePura:true,
     detalle:'Lo tóxico no le hace nada: no se le puede aplicar Veneno y el que tuviera no le hace daño. (Con la pasiva racial, además, el daño tóxico no entra.)'},
+  // 🦔 Púas (2026-12-15, el Puercoespín de las rocas): las Espinas permanentes; lo deja la pasiva del mismo nombre (comun/pasivas.js).
+  {nombre:'Púas', polaridad:'buff', permanente:true, turnos:0, espinas:true,
+    detalle:'El cuerpo lleno de púas: cada ataque cuerpo a cuerpo que recibe le devuelve al atacante 1/4 (25 %) del daño del golpe (con el crítico, antes de la Defensa), redondeado hacia arriba, directo a la vida. Solo un golpe directo: un área, un veneno o una trampa no se devuelven. ⚙ Automatizado en el duelo.'},
+  // ❄ Estela helada (2026-12-15): lo deja la pasiva del mismo nombre (comun/pasivas.js); lo lee el mapa (js/171, `estelaHelada`).
+  {nombre:'Estela helada', polaridad:'buff', permanente:true, turnos:0, estelaHelada:true,
+    detalle:'Deja una estela de hielo por donde camina (dura hasta su próximo turno; al derretirse queda un charco). Nunca se resbala en el hielo.'},
+  // 🪨 Cuerpo de piedra (2026-12-15, la Roca viva): lo deja la pasiva racial del mismo nombre (comun/pasivas.js). `multElem` y `debilTipo`: Combatiente.identidadElemento / debilTipoArma.
+  {nombre:'Cuerpo de piedra', polaridad:'otro', permanente:true, sangrePura:true, coagulacionExtrema:true, multElem:'fuego:0.5,acido:1.5', debilTipo:10,
+    detalle:'Es de piedra: no se le pueden aplicar Sangrado ni Veneno. El fuego le hace la mitad; el ácido y las armas contundentes (Tipo 10), 50 % más.'},
   // Coagulación (2026-10-08, dueño: antes «Coagulación extrema»; la marca interna sigue siendo coagulacionExtrema).
   {nombre:'Coagulación', alias:['Coagulación extrema'], polaridad:'buff', turnos:3, coagulacionExtrema:true,
     detalle:'Inmune a Sangrado: no se le puede aplicar y el que ya tenga puesto no le hace daño mientras dure.'},
@@ -307,15 +339,17 @@ const ESTADOS_PRESET = [
   {nombre:'Etéreo', alias:['Etérea'], polaridad:'buff', turnos:2, etereo:true,
     detalle:'Se vuelve etéreo: todos lo ven (medio transparente), pero no puede ser objetivo de nada (ataques, habilidades, áreas, el salto del rayo) y él tampoco puede atacar ni usar habilidades o consumibles: solo observa (y se mueve) hasta que se le va el estado. Atraviesa personajes, objetos sólidos y paredes; no pisa trampas ni zonas; no da ni recibe ataques de oportunidad. ⚙ Automatizado en el mapa (si igual quiere actuar, el mapa avisa y deja «Hacerlo igual»: lo decide la mesa).'},
   {nombre:'Blindado', polaridad:'buff', turnos:3, blindado:true,
-    detalle:'Inmune a los golpes críticos: un golpe que iba a ser crítico entra como uno normal. ⚙ Automatizado en el duelo (2026-10-20).'},
+    detalle:'Inmune a los golpes críticos: un golpe que iba a ser crítico entra como uno normal. ⚙ Automatizado en el duelo.'},
   {nombre:'Sigilo', polaridad:'buff', turnos:0, permanente:true,
     detalle:'Oculto: sus rivales no lo ven en el mapa. Se rompe si entra en el cono de detección de un rival o si hace una acción hostil (un ataque o una skill individual sobre un rival). Cada paso dentro de la zona de alerta de un rival pide una tirada de detección (en principio su Destreza contra el Especial del que vigila).'},
   // Marcado (2026-10-05, Varita del rastreador y Varita de la luz): se resiste con Res.Esp (lo tira quien la usa: PdG.Esp contra Res.Esp).
   // Mareo de invocación (2026-10-06, dueño): una invocación nueva entra al final del orden de turnos y su primer turno no hace nada.
+  // (2026-11-24, dueño, P327: «la primera vez que le toque actuar a una invocación, no puede actuar»; vale también para los refuerzos. El mapa le pone
+  // `permanente` + `hasta` + `mareoDe` y se lo saca al terminar su primer turno o al empezar el de quien la invocó: vtt-hexgrid/js/135.)
   // `soloSistema` (2026-10-08, dueño): no aparece en los menús para elegir un estado (solo lo pone el mapa a una invocación recién llegada).
   // (dueño, 2026-10-20: «no es que no tiene nitros»: tiene sus No2 y puede reaccionar —dodge roll, Parry, Evasión—; lo que no puede es actuar en su turno.)
   {nombre:'Mareo de invocación', polaridad:'debuff', turnos:1, mareado:true, soloSistema:true,
-    detalle:'Recién invocada: en su primer turno no puede actuar (ni moverse, ni atacar, ni usar habilidades o consumibles). Tiene sus No2 y sí puede reaccionar: dodge roll, Parry, Evasión. ⚙ Automatizado: se lo pone el mapa al sumarla al orden de turnos y le frena las acciones de su turno (la mesa puede dejarlas pasar).'},
+    detalle:'Recién llega: no actúa en su primer turno (ni moverse, ni atacar, ni usar habilidades o consumibles). Tiene sus No2 y sí puede reaccionar: dodge roll, Parry, Evasión. ⚙ Automatizado: se lo pone el mapa a una invocación o un refuerzo al sumarlo al orden de turnos, le frena las acciones (la mesa puede dejarlas pasar) y se lo saca al terminar su primer turno (o antes, si empieza el turno de quien lo invocó: nunca pierde más de un turno).'},
   // Inamovible (2026-10-06, dueño: «el buff tiene que existir; la armadura simplemente te lo aplica»): la chance de no moverse, en 100 %.
   {nombre:'Inamovible', polaridad:'buff', turnos:2, mods:[{stat:'inamovible', val:100}],
     detalle:'No lo pueden empujar ni atraer (ganchos, muros que empujan, portales). ⚙ Automatizado: el mapa no lo mueve.'},
@@ -330,6 +364,10 @@ const ESTADOS_PRESET = [
   // Evasión contra disparos (`evadisparo`). También es una pasiva (comun/pasivas.js, `estado: 'Vuela'`).
   {nombre:'Vuela', polaridad:'buff', permanente:true, turnos:0, volador:true, mods:[{stat:'levitar', val:100}, {stat:'evadisparo', val:-1}],
     detalle:'Vuela bajo: nunca toca el piso. No lo frena el terreno lento, no pisa ni detecta trampas y no lo tocan las zonas del piso (las del aire, como gas o humo, sí). Pasa por encima de los tokens (no de paredes ni Sólidos), pero no puede terminar encima de nadie; si cruza por encima de un rival, antes ese rival tiene su ataque de oportunidad. No le entran Sentado ni Rengo. Cuerpo a cuerpo se le pega normal, y a los disparos (arco, ballesta, honda, arrojadiza) se expone más: −1 a la Evasión contra ellos. ⚙ Automatizado.'},
+  // 💨 Desde el humo (dueño, 2026-12-12: la Bomba de humo del Asalto en nivel 2, P466): +2 a la Probabilidad de Golpe de su próximo ataque. No vence con
+  // los turnos: es una carga (Combatiente.gastarCarga), como el Arma envenenada; se gasta en el próximo ataque, pegue o no.
+  {nombre:'Desde el humo', polaridad:'buff', permanente:true, cargas:1, golpe:{pdg:2},
+    detalle:'Salió del humo con ventaja: +2 a la Probabilidad de Golpe de su próximo ataque. No vence con los turnos: se gasta en ese ataque, pegue o no. ⚙ Automatizado.'},
   // Arma envenenada (2026-10-10, dueño: Envenenar arma del Asalto): un estado con CARGAS (Combatiente.gastarCarga): cada ataque con arma, pegue o
   // no, gasta una y suma su `golpe` (+3 de daño y Veneno ×3) a ese golpe. Sin cargas, se va. Volver a ponerlo lo deja otra vez en 2.
   {nombre:'Arma envenenada', polaridad:'buff', permanente:true, cargas:2, golpe:{fijo:3, efectos:[{nombre:'Envenenar', stacks:3}]},
@@ -372,6 +410,15 @@ const ESTADOS_PRESET = [
     detalle:'Su arma brilla: cada golpe con arma que pega suma +1d6 de daño de luz y deja al golpeado Marcado hasta su próximo turno (brilla: no puede entrar en sigilo y se lo ve aunque esté en la niebla). Luz sanadora: quien pega se cura el 100 % de la vida que le saca ese daño de luz (sin pasar su máximo). Contra no-muertos y demonios, ese daño ×1,5. Es daño directo: solo lo frena la resistencia a la luz. Dura 3 turnos; otra arma elemental la reemplaza. ⚙ Automatizado en el duelo.'},
   {nombre:'Arma siniestra', polaridad:'buff', turnos:3, armaElemental:'siniestro', golpePorTurnos:true, golpe:{efectos:[{nombre:'Siniestro', dado:'1d6', danoMagico:true, identidadTurnos:2, porDano:{estado:'Punto débil', cada:1, tope:1, turnos:2}}]},
     detalle:'Su arma se cubre de sombra: cada golpe con arma que pega suma +1d6 de daño siniestro y, si entra, deja al golpeado con Herida sombría (no se cura con nada) y Punto débil (−1 a su Resistencia a crítico contra todos los Tipos), los dos 2 turnos. A no-muertos y demonios lo siniestro no les hace nada. Es daño directo: solo lo frena la resistencia a lo siniestro. Dura 3 turnos; otra arma elemental la reemplaza. ⚙ Automatizado en el duelo.'},
+  // 🛡 Escudo elemental (dueño, 2026-11-06; vtt-hexgrid/js/106): un anillo de su elemento alrededor de quien lo lleva, 2 turnos suyos; quien quede
+  // pegado recibe 1d6 de ese elemento con lo suyo (el mismo golpe que el Arma elemental del mismo elemento). `escudoElemental`: uno solo a la vez.
+  {nombre:'Escudo ígneo', polaridad:'otro', turnos:2, escudoElemental:'fuego', detalle:'Lo rodea un anillo de fuego en las 6 casillas de al lado, que lo sigue: quien quede pegado (cada vez que entra al anillo o el anillo le llega, y al empezar su turno pegado; moverse adentro no cuenta) recibe 1d6 de fuego ×1,5. A él no lo quema. Daño directo: solo lo frena la resistencia al fuego. Solo afecta a los del bando contrario a quien tiró el escudo (sin fuego amigo). Dura 2 turnos suyos. ⚙ Automatizado en el mapa.'},
+  {nombre:'Escudo helado', polaridad:'otro', turnos:2, escudoElemental:'hielo', detalle:'Lo rodea un anillo de escarcha en las 6 casillas de al lado, que lo sigue: quien entra al anillo (cada vez que entra, y al empezar su turno pegado; moverse adentro no cuenta) recibe 1d6 de hielo y Escarcha 1 (una más cada 5 de daño). La Escarcha (−1 No2, y uno más cada 5 de daño) se resiste con Res.Esp contra el Ef.Esp de quien lo tiró: si resiste, nada de Escarcha (el daño entra igual). A él no le hace nada. Daño directo: solo lo frena la resistencia al hielo. Solo afecta a los del bando contrario a quien tiró el escudo (sin fuego amigo). Dura 2 turnos suyos. ⚙ Automatizado en el mapa.'},
+  {nombre:'Escudo eléctrico', polaridad:'otro', turnos:2, escudoElemental:'rayo', detalle:'Lo rodea un anillo de chispas en las 6 casillas de al lado, que lo sigue: quien entra al anillo (cada vez que entra, y al empezar su turno pegado; moverse adentro no cuenta) recibe 1d6 eléctrico, que salta al más cercano del bando del primer golpeado con la mitad (en un charco, a cualquiera parado en él) (solo a los de afuera del anillo: nunca a otro que ya recibió el golpe del escudo), y 20 % de Parálisis 1 turno (que se resiste con Res.CC contra el Ef.Esp de quien lo tiró; el daño y el salto entran igual). A él no le hace nada. Daño directo: solo lo frena la resistencia eléctrica. Solo afecta a los del bando contrario a quien tiró el escudo (sin fuego amigo), salvo el agua: el salto por un charco llega a todos los que estén parados en él. Dura 2 turnos suyos. ⚙ Automatizado en el mapa.'},
+  {nombre:'Escudo ácido', polaridad:'otro', turnos:2, escudoElemental:'acido', detalle:'Lo rodea un anillo de ácido en las 6 casillas de al lado, que lo sigue: quien entra al anillo (cada vez que entra, y al empezar su turno pegado; moverse adentro no cuenta) recibe 1d6 de ácido y Armadura rota 1 (una más cada 5 de daño). A él no le hace nada. Daño directo: solo lo frena la resistencia al ácido. Solo afecta a los del bando contrario a quien tiró el escudo (sin fuego amigo). Dura 2 turnos suyos. ⚙ Automatizado en el mapa.'},
+  {nombre:'Escudo venenoso', polaridad:'otro', turnos:2, escudoElemental:'toxico', detalle:'Lo rodea un anillo de miasma en las 6 casillas de al lado, que lo sigue: quien entra al anillo (cada vez que entra, y al empezar su turno pegado; moverse adentro no cuenta) recibe 1d6 tóxico y Veneno (1 stack cada 3 de daño, mínimo 2). A él no le hace nada. Daño directo: solo lo frena la resistencia tóxica. Solo afecta a los del bando contrario a quien tiró el escudo (sin fuego amigo). Dura 2 turnos suyos. ⚙ Automatizado en el mapa.'},
+  {nombre:'Escudo luminoso', polaridad:'otro', turnos:2, escudoElemental:'luz', detalle:'Lo rodea un anillo de luz en las 6 casillas de al lado, que lo sigue: quien entra al anillo (cada vez que entra, y al empezar su turno pegado; moverse adentro no cuenta) recibe 1d6 de luz y queda Marcado; quien lleva el escudo se cura lo que le saca (Luz sanadora). Contra no-muertos y demonios, ×1,5. Daño directo: solo lo frena la resistencia a la luz. Solo afecta a los del bando contrario a quien tiró el escudo (sin fuego amigo). Dura 2 turnos suyos. ⚙ Automatizado en el mapa.'},
+  {nombre:'Escudo siniestro', polaridad:'otro', turnos:2, escudoElemental:'siniestro', detalle:'Lo rodea un anillo de sombra en las 6 casillas de al lado, que lo sigue: quien entra al anillo (cada vez que entra, y al empezar su turno pegado; moverse adentro no cuenta) recibe 1d6 siniestro, Herida sombría y Punto débil 2 turnos (a no-muertos y demonios no les hace nada). A él no le hace nada. Daño directo: solo lo frena la resistencia a lo siniestro. Solo afecta a los del bando contrario a quien tiró el escudo (sin fuego amigo). Dura 2 turnos suyos. ⚙ Automatizado en el mapa.'},
   // 🪓 Golpe anunciado (2026-10-21, dueño: El que avisa no traiciona / Zarpazo erguido): lo carga un turno a la vista de todos; en su próximo turno
   // lo descarga (vtt-hexgrid/js/63). Se va al empezar su turno (pasa a `sc.golpeListo`); se corta si le entran 10 de daño o más mientras lo carga
   // (`cortaDano`, la cuenta en `danoRecibido`: vtt-hexgrid/js/10; dueño, 2026-10-21: «que no se corte con cualquier daño»).
@@ -396,8 +443,39 @@ const ESTADOS_PRESET = [
   {nombre:'Presa señalada', polaridad:'debuff', turnos:2, presa:4, mods:[{stat:'eva', val:-2}],
     detalle:'Lo señalaron para que todos vayan por él: su Evasión baja 2 y todo el que lo ataca le hace +4 de daño (con arma o con una habilidad que haga daño). Dura 2 turnos; volver a señalarlo lo renueva. Con otra Presa encima, vale solo la más fuerte (el daño y la Evasión). ⚙ Automatizado en el mapa.'},
   {nombre:'Marcado', polaridad:'debuff', turnos:3, marcado:true,
-    detalle:'⚙ Automatizado: no puede entrar en sigilo (si estaba, sale) y se lo sigue viendo con un brillo, aunque vuelva la niebla de guerra o esté en una nube de niebla. Se resiste con Res.Esp.'},
+    detalle:'Lo marcaron: brilla y se lo ve siempre, aunque vuelva la niebla de guerra o esté en una nube de niebla, y no puede esconderse (si estaba en sigilo, sale). Se resiste con Res.Esp. ⚙ Automatizado.'},
+  // 🐞 Vaquita de San Antonio (dueño, 2026-11-10: «mientras lo tengas activo, el primer debuff que te entre se cancela automáticamente»): el consumible y
+  // el anillo (por combate). Lo cancela Combatiente.agregarEstado cuando el estado malo viene de otro (`{vaquita: true}`), comun/combatiente.js.
+  {nombre:'Vaquita de San Antonio', polaridad:'buff', permanente:true, vaquita:true,
+    detalle:'Una vaquita de San Antonio revolotea alrededor: el primer estado malo que le ponga otro no entra, y la vaquita se va volando. No frena el daño ni lo que se pone uno mismo.'},
 ];
+
+/* ⭐ El core de «+ Estado» y la duración estándar de cada uno (dueño, 2026-12-01; docs/estados-core-propuesta.md y docs/estados-duracion-propuesta.md).
+   ESTADOS_CORE: los que tienen más sentido en el juego, por grupo (el resto sigue existiendo y funcionando cuando un ítem o una habilidad lo pone).
+   ESTADOS_DURACION: la duración estándar: con ese número viene el recuadro de los turnos al ponerlo a mano (se puede cambiar) y es la que pone la
+   Varita de la timba (sin preguntar). {turnos} | {stacks} (el Veneno, que se va con sus stacks) | {sinTurnos: 'hasta …'} (no se mide en turnos);
+   `escudo`: la cantidad de la Vida extra y del Escudo especial. */
+const ESTADOS_CORE = {
+  'Daño o cura por turno': ['Veneno', 'Sangrado', 'Quemadura', 'Regeneración'],
+  'No deja actuar o controla': ['Stun', 'Sueño', 'Pajaritos', 'Parálisis', 'Confusión', 'Miedo', 'Provocado', 'Silencio', 'Ceguera', 'Inmovilizado', 'Sentado'],
+  'Debilidades': ['Lento', 'Rengo', 'Lisiado', 'Escarcha', 'Debilitado', 'Cansado', 'Exhausto', 'Marcado', 'Maldito', 'Mala sombra', 'Sanguijuela',
+    'Malviaje de floripondio', 'Herida sombría', 'Coraza maldita'],
+  'Buffs': ['Endurecido', 'Hypeado', 'Bendecido', 'Afortunado', 'Espinas', 'Espejo', 'Vida extra', 'Escudo especial', 'Invulnerable',
+    'Inmunidad a CC', 'Vaquita de San Antonio', 'Arma bendecida', 'Piel de hierro', 'Pila pila'],
+};
+const ESTADOS_DURACION = {
+  'Veneno': {stacks: 4}, 'Sangrado': {turnos: 3}, 'Quemadura': {turnos: 3}, 'Regeneración': {turnos: 3},
+  'Stun': {turnos: 1}, 'Sueño': {turnos: 2}, 'Pajaritos': {turnos: 2}, 'Parálisis': {turnos: 1}, 'Confusión': {turnos: 2}, 'Miedo': {turnos: 2},
+  'Provocado': {turnos: 1}, 'Silencio': {turnos: 2}, 'Ceguera': {turnos: 1}, 'Inmovilizado': {turnos: 1}, 'Sentado': {sinTurnos: 'hasta que se levante'},
+  'Lento': {turnos: 2}, 'Rengo': {turnos: 2}, 'Lisiado': {turnos: 2}, 'Escarcha': {turnos: 2}, 'Debilitado': {turnos: 2}, 'Cansado': {turnos: 2},
+  'Exhausto': {turnos: 1}, 'Armadura rota': {sinTurnos: 'hasta que la reparen'}, 'Marcado': {turnos: 2}, 'Maldito': {turnos: 2}, 'Mala sombra': {turnos: 2},
+  'Sanguijuela': {turnos: 3}, 'Malviaje de floripondio': {turnos: 2}, 'Herida sombría': {turnos: 1}, 'Coraza maldita': {turnos: 3},
+  'Aguante': {sinTurnos: 'hasta su próximo turno'}, 'Acelerado': {turnos: 1}, 'Endurecido': {turnos: 2}, 'Hypeado': {turnos: 2}, 'Bendecido': {turnos: 2},
+  'Afortunado': {turnos: 2}, 'Espinas': {turnos: 3}, 'Espejo': {turnos: 3}, 'Vida extra': {turnos: 3, escudo: 10}, 'Escudo especial': {turnos: 3, escudo: 10},
+  'Invulnerable': {turnos: 1}, 'Inmunidad a CC': {turnos: 2}, 'Vaquita de San Antonio': {sinTurnos: 'hasta que frene un estado'}, 'Arma bendecida': {turnos: 2},
+  'Piel de hierro': {turnos: 2}, 'Pila pila': {turnos: 1},
+};
+
 
 // La lista en la forma de la ficha: `hpturno`/`stacksturno`, y Armadura rota con su −1 Defensa como mod.
 function estadosPresetFicha(){

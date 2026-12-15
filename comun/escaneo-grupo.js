@@ -72,7 +72,7 @@ const EscaneoGrupo = (() => {
     if(vulnerables.length) debiles.push(`Vulnerables (resistencia negativa): ${vulnerables.join(', ')}.`);
     // Defensas.
     const def = ps.map(p => p.defensas.def), am = ps.map(p => p.defensas.armadmg);
-    if(Math.max(...am) <= 0) debiles.push('Nadie tiene Armadura mágica: el daño mágico les entra entero.');
+    if(Math.max(...am) <= 0) debiles.push('Nadie tiene Defensa especial: el daño mágico les entra entero.');
     if(prom(def) >= 6) fuertes.push(`Defensa alta (promedio ${fmt(prom(def))}): los golpes físicos chicos rinden poco; conviene daño mágico, crítico o directo.`);
     const resmg = ps.map(p => p.defensas.resmg), rescc = ps.map(p => p.defensas.rescc);
     const flojo = (lista, nombre) => { const p = ps[lista.indexOf(Math.min(...lista))]; return `${p.nombre} es el de menos ${nombre} (${fmt(Math.min(...lista))}).`; };
@@ -136,7 +136,7 @@ const EscaneoGrupo = (() => {
   function textoParaIA(ps, notas){
     const l = lectura(ps);
     const fila = p => `- ${p.nombre} (nivel ${p.nivel}${p.clase ? ', ' + p.clase : ''}): atributos ${ATTR.map(([k, n]) => `${n} ${fmt(p.attrs[k])}`).join(', ')}; HP ${fmt(p.vida.hp)}; `
-      + `Defensa ${fmt(p.defensas.def)}, Armadura mágica ${fmt(p.defensas.armadmg)}, Evasión ${fmt(p.defensas.eva)}, Res.Esp ${fmt(p.defensas.resmg)}, Res.CC ${fmt(p.defensas.rescc)}; `
+      + `Defensa ${fmt(p.defensas.def)}, Defensa especial ${fmt(p.defensas.armadmg)}, Evasión ${fmt(p.defensas.eva)}, Res.Esp ${fmt(p.defensas.resmg)}, Res.CC ${fmt(p.defensas.rescc)}; `
       + `resistencia a crítico T4/T6/T8/T10 = ${p.rescrit.slice(0, 4).map(fmt).join('/')}; resistencias elementales ${ELEM.map(el => `${el} ${fmt(p.elem[el])}`).join(', ')}; `
       + `ataque PdG ${fmt(p.ataque.pdg)}, PdG.Esp ${fmt(p.ataque.pdgEsp)}, Crít. frecuente ${fmt(p.ataque.crit)}, potente ${fmt(p.ataque.critpot)}; `
       + `armas: ${p.armas.length ? p.armas.map(a => `${a.nombre} Tipo ${a.tipo} ${a.dano}${a.efectos.length ? ' (' + a.efectos.join(', ') + ')' : ''}`).join('; ') : 'ninguna'}; `
@@ -144,7 +144,7 @@ const EscaneoGrupo = (() => {
     return `Grupo de jugadores:\n${ps.map(fila).join('\n')}\n\nPuntos débiles detectados:\n${l.debiles.map(t => '- ' + t).join('\n')}\n\nFortalezas:\n${l.fuertes.map(t => '- ' + t).join('\n')}`
       + (notas ? `\n\nPedido del GM: ${notas}` : '');
   }
-  const IA_SISTEMA = `Sos un asistente de diseño de encuentros para un juego de rol táctico por turnos en mapa de hexágonos (el Rol Pintoísta). Te paso el escaneo del grupo de jugadores. Proponé un equipo de 3 a 5 creeps (enemigos) que haga un combate interesante y desafiante pero ganable: que aproveche sus puntos débiles y que también tenga respuesta a sus fortalezas. Reglas del juego que importan: las armas tienen Tipo 4, 6, 8, 10 o 12 (más Tipo = más rango de crítico); la resistencia a crítico ×N de un Tipo le suma N al rango del crítico de las armas de ese Tipo (hace falta más diferencia entre PdG y Evasión para cada nivel); la Defensa resta al daño físico; la Armadura mágica resta al daño mágico; las resistencias elementales (fuego, hielo, eléctrico, tóxico, ácido) restan a ese daño y en negativo suman (vulnerable); Res.Esp resiste debuffs y magia; Res.CC resiste control (aturdir, inmovilizar). Para cada creep: nombre y concepto en una línea, nivel, rol (bruto, tanque, asalto, tirador, mago, debuffer, support), qué atributos altos, arma (Tipo y daño) o tipo de daño mágico/elemental, resistencias que conviene darle, 1 o 2 habilidades y por qué está ahí (a qué debilidad o fortaleza del grupo responde). Cerrá con 2 o 3 líneas de táctica para el GM. Respondé en español rioplatense, claro y sin tecnicismos de programación, en texto (sin JSON).`;
+  const IA_SISTEMA = `Sos un asistente de diseño de encuentros para un juego de rol táctico por turnos en mapa de hexágonos (el Rol Pintoísta). Te paso el escaneo del grupo de jugadores. Proponé un equipo de 3 a 5 creeps (enemigos) que haga un combate interesante y desafiante pero ganable: que aproveche sus puntos débiles y que también tenga respuesta a sus fortalezas. Reglas del juego que importan: las armas tienen Tipo 4, 6, 8, 10 o 12 (más Tipo = más rango de crítico); la resistencia a crítico ×N de un Tipo le suma N al rango del crítico de las armas de ese Tipo (hace falta más diferencia entre PdG y Evasión para cada nivel); la Defensa resta al daño físico; la Defensa especial resta al daño mágico; las resistencias elementales (fuego, hielo, eléctrico, tóxico, ácido) restan a ese daño y en negativo suman (vulnerable); Res.Esp resiste debuffs y magia; Res.CC resiste control (aturdir, inmovilizar). Para cada creep: nombre y concepto en una línea, nivel, rol (bruto, tanque, asalto, tirador, mago, debuffer, support), qué atributos altos, arma (Tipo y daño) o tipo de daño mágico/elemental, resistencias que conviene darle, 1 o 2 habilidades y por qué está ahí (a qué debilidad o fortaleza del grupo responde). Cerrá con 2 o 3 líneas de táctica para el GM. Respondé en español rioplatense, claro y sin tecnicismos de programación, en texto (sin JSON).`;
 
   return {TIPOS, ELEM, perfil, lectura, html, textoParaIA, IA_SISTEMA, CSS};
 })();

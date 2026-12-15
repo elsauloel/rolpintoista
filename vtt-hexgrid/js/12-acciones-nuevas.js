@@ -5,7 +5,7 @@
    salen de la parte privada del creep que el mapa ya escucha (creepsPriv). Por ahora solo dibuja: cada botón se lo pide a GM
    Tools en el marco (mensaje 'acciones-delegar'), que lo toca como siempre; lo que abra (el menú de ataque, Ver, un cartel) sale
    encima, en la capa de siempre. Sin 🔍 todavía (la de los creeps vive en GM Tools: 4c). */
-const AC_PIEZAS = ['../comun/lupa.js?v=20261030lp2', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=20261105sin12', '../comun/creep-botonera.js?v=20261105sin12', '../comun/creep-acciones.js?v=20261105contra', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=20261105c2'];
+const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=20261204humanos', '../comun/creep-botonera.js?v=20261214cm2', '../comun/creep-acciones.js?v=20261214cm2', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=flash1211b'];
 var ac = null;          // {creepId, host, raiz}
 var acCss = '';
 var acCargando = null;
@@ -15,7 +15,7 @@ function acCargarPiezas(){
       const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = BN_FUENTES; l.dataset.bnFuentes = '1'; document.head.appendChild(l);
     }
     acCargando = cargarPiezas(AC_PIEZAS)
-      .then(() => fetch('../gm-toolset/gm-tools.css?v=20261022c').then(r => r.text()))
+      .then(() => fetch('../gm-toolset/gm-tools.css?v=20261210apurar').then(r => r.text()))
       .then(css => { acCss = css.replace(/:root\b/g, ':host'); })
       .catch(err => { acCargando = null; throw err; });
   }
@@ -39,7 +39,7 @@ function acDibujar(){
   // El catálogo para cargarle consumibles al cinturón (2026-10-04): llega con las piezas de la Botonera nueva.
   const consumibles = typeof CATALOGO_BASE !== 'undefined' ? CreepAcciones.consumiblesDe(CATALOGO_BASE) : null;
   if(!consumibles && typeof bnCargarPiezas === 'function' && !ac.cargandoCatalogo){ ac.cargandoCatalogo = true; bnCargarPiezas().then(() => acDibujar()).catch(() => {}); }
-  const r = CreepBotonera.html(sc, {atajos: true, parryPendiente: acParry.has(ac.creepId), consumibles, cinSel: ac.cinSel, ...(typeof armasOpciones === 'function' ? armasOpciones(tokenDeCreep(ac.creepId)) : {}), ...(typeof atrapadosOpciones === 'function' ? atrapadosOpciones(tokenDeCreep(ac.creepId)) : {})});
+  const r = CreepBotonera.html(sc, {control: controloCreepYo(ac.creepId), atajos: true, parryPendiente: acParry.has(ac.creepId), consumibles, cinSel: ac.cinSel, ...(typeof armasOpciones === 'function' ? armasOpciones(tokenDeCreep(ac.creepId)) : {}), ...(typeof atrapadosOpciones === 'function' ? atrapadosOpciones(tokenDeCreep(ac.creepId)) : {})});
   const scroll = ac.host.scrollTop;
   cuerpo.innerHTML = `<div class="modal acciones-modal">
     <header>
@@ -194,8 +194,8 @@ async function acConsumir(sc, itemId){
   }
   (res.tiradas || []).forEach(t => acPublicar(sc, t));
   if(it.duelo){ const sc2 = acCreep() || sc; CreepAcciones.terminarHab(sc2, Combatiente.habDeConsumible(it), {costo: 0, auto: true, nitros: sc2.nitros}, acHabUi()); }   // 📜 su Ejecución (2026-10-20)
-  // 🌫 Un consumible que deja una zona (la Bomba de humo, la Bombucha de talco), un ⏩ Acelerador (la Runa) o una invocación (el Ojo de Kicillof)
-  // (dueño, 2026-10-22: la Bomba de humo de un creep se gastaba sin pedir la casilla y no hacía nada): el mismo camino que un personaje
+  // 🌫 Un consumible que deja una zona (la Bola de humo, la Bombucha de talco), un ⏩ Acelerador (la Runa) o una invocación (el Ojo de Kicillof)
+  // (dueño, 2026-10-22: la Bomba de humo —hoy Bola de humo— de un creep se gastaba sin pedir la casilla y no hacía nada): el mismo camino que un personaje
   // (js/11, bnConsumirUi): el GM elige la casilla en el mapa. La invocación de un creep no existe todavía: se avisa y se pone a mano.
   if(it.zonaUso){ const sc2 = acCreep() || sc; acHabUi().colocarZona(sc2, {id: 'zona:' + it.id, nombre: it.nombre, detalle: it.detalle || '', modo: 'auto', duelo: it.zonaUso}); }
   if(it.aceleradorMapa){ ac.host.hidden = true; aceleradorDeHabilidad({fichaId: sc.id, casteadorTipo: 'creep', turnos: num(it.aceleradorMapa.turnos) || 10, no2: num(it.aceleradorMapa.no2) || 2, nombre: it.nombre}); }
@@ -225,7 +225,8 @@ function acAccionAca(b){
   if(d.levantararmacreep){ acLevantarArma(d.levantararmacreep); return true; }   // 🗡 un arma en el piso (js/27)
   if(d.sacarpiezacreep){   // 🔁 lo guardado a la mano (paso 7)
     const itId = d.sacarpiezacreep.split(':')[1];
-    acCambiar(c => Combatiente.sacarPieza(c, itId, {combate: modoMapa === 'combate', slotDe: CreepCalculo.slotDe})).then(x => { if(x && x.aviso){ toast(x.aviso); mesaLinea(`🔁 ${x.aviso}`, 'recordatorio', sc.nombre); } });
+    acCambiar(c => Combatiente.sacarPieza(c, itId, {combate: modoMapa === 'combate', slotDe: CreepCalculo.slotDe})).then(x => { if(x && x.aviso){ toast(x.aviso); mesaLinea(`🔁 ${x.aviso}`, 'recordatorio', sc.nombre); }
+      if(x && (x.apagados || []).length){ const txt = Combatiente.armaFueraTxt(sc.nombre, x.apagados); setTimeout(() => toast(txt), 1500); mesaLinea(txt, 'recordatorio', sc.nombre); } });   // 🔥 se apagó el Arma elemental del arma que guardó (P374)
     return true;
   }
   if(d.tirarstatcreep){ acPublicar(sc, CreepAcciones.tiradaStat(sc, d.tirarstatcreep.split(':')[1])); return true; }
@@ -292,7 +293,7 @@ function acAccionAca(b){
   }
   if(d.cdmod){
     const [, habId, accion] = d.cdmod.split(':');
-    acCambiar(c => CreepAcciones.cdMod(c, habId, accion));
+    acCambiar(c => CreepAcciones.cdMod(c, habId, accion)).then(r => { if(r && r.apuro && r.aviso) toast(r.aviso); });   // 💧 apurar con SP (P456)
     return true;
   }
   if(d.bloqueocreep){
@@ -316,12 +317,12 @@ function acDueloUi(){
     publicar: (sc, t) => acPublicar(sc, t),
     toast: t => toast(t),
     confirmar: t => AvisoCombate.preguntar(t, {icono: '⚔', titulo: '¿Atacar igual?', si: 'Atacar igual', no: 'No'}),   // el cartel del juego (un confirm() nativo congelaba la pestaña)
-    soy: lado => !!(lado && lado.tipo === 'creep' && soyGM && creepPrivadoDe(lado.ref)),
+    soy: lado => !!(lado && lado.tipo === 'creep' && (soyGM || controloCreepYo(lado.ref)) && creepPrivadoDe(lado.ref)),   // 🧠 o quien lo controla (js/164)
     borrarParry: ref => acParry.delete(ref),
   };
 }
 function acHooksDuelo(lado){
-  if(!lado || lado.tipo !== 'creep' || !soyGM || !bnActiva() || typeof CreepDuelo === 'undefined' || !creepPrivadoDe(lado.ref)) return null;
+  if(!lado || lado.tipo !== 'creep' || !(soyGM || controloCreepYo(lado.ref)) || !bnActiva() || typeof CreepDuelo === 'undefined' || !creepPrivadoDe(lado.ref)) return null;
   return CreepDuelo.hooks(acDueloUi());
 }
 
@@ -348,13 +349,18 @@ function acFlechas(sc){
   const m = acMunicion(sc);
   return m ? (sc.cinturon || []).filter(i => i && i.flecha && num(i.unidades) > 0 && (m === 'virote') === !!i.flecha.virote) : [];
 }
-function acElegirFlecha(sc, flechas, alElegir, abierto){
+// ↩ `alCancelar` (2026-11-09, cola de pruebas 9: cerrar el «¿Qué flecha?» con la ✕ de una habilidad de disparo ya cobrada no devolvía el cooldown
+// ni los No2): se llama si la ventana se cierra sin elegir flecha.
+function acElegirFlecha(sc, flechas, alElegir, abierto, alCancelar){
   const vir = acMunicion(sc) === 'virote', cosa = vir ? 'virote' : 'flecha', Cosa = vir ? 'Virote' : 'Flecha';
   const txt = f => typeof FichaEquipo !== 'undefined' && FichaEquipo.flechaTxt ? FichaEquipo.flechaTxt(f) : String(f.detalle || '').slice(0, 90);
+  let elegida = false;
+  const elegir = id => { elegida = true; AvisoCombate.cerrar(); alElegir(id); };
   AvisoCombate.mostrar({clave: 'elegir-flecha', icono: '🏹', titulo: `¿Qué ${cosa}? · ${sc.nombre}`, texto: `Los ${cosa}s comunes no se gastan. Un${vir ? '' : 'a'} especial se gasta al disparar${vir ? 'lo' : 'la'}.`,
-    botones: [{texto: `🏹 ${Cosa} común`, detalle: 'sin costo extra', alClic: () => { AvisoCombate.cerrar(); alElegir(''); }},
-      {texto: `✨ ${Cosa} especial ${abierto ? '▴' : '▾'}`, sec: !!abierto, detalle: `${flechas.length === 1 ? '1 clase' : `${flechas.length} clases`} en el cinturón`, alClic: () => acElegirFlecha(sc, flechas, alElegir, !abierto)},
-      ...(abierto ? flechas.map(f => ({fila: true, texto: `${f.nombre} ×${fmt(num(f.unidades) || 1)}`, detalle: txt(f), alClic: () => { AvisoCombate.cerrar(); alElegir(f.id); }})) : [])]});
+    alCerrar: () => { if(!elegida && alCancelar) alCancelar(); },
+    botones: [{texto: `🏹 ${Cosa} común`, detalle: 'sin costo extra', alClic: () => elegir('')},
+      {texto: `✨ ${Cosa} especial ${abierto ? '▴' : '▾'}`, sec: !!abierto, detalle: `${flechas.length === 1 ? '1 clase' : `${flechas.length} clases`} en el cinturón`, alClic: () => acElegirFlecha(sc, flechas, alElegir, !abierto, alCancelar)},
+      ...(abierto ? flechas.map(f => ({fila: true, texto: `${f.nombre} ×${fmt(num(f.unidades) || 1)}`, detalle: txt(f), alClic: () => elegir(f.id)})) : [])]});
 }
 function acDispararFlecha(flechaId){
   let item = null;   // (una copia, por si el duelo se cancela: CreepDuelo.devolverFlecha)
@@ -403,7 +409,7 @@ function acAtacar(tipo, flechaId){
     });
   };
   if(typeof Duelo === 'undefined' || !Duelo.disponible()){ hacer(); return; }
-  acElegirObjetivo(sc, {...Combatiente.ataqueConSuArma(sc, tipo, CreepCalculo.alcance(sc)),   // (con los rasgos de su arma: por la espalda, sin Parry)
+  acElegirObjetivo(sc, {...Combatiente.ataqueConSuArma(sc, tipo, CreepCalculo.alcance(sc), st => CreepCalculo.modTotal(sc, st)),   // (con los rasgos de su arma: por la espalda, sin Parry)
     ...(fl ? {flecha: fl} : {}),   // 🏹 la flecha o el virote especial (2026-10-20)
     ...(num(Combatiente.armaEnMano(sc).arcoDuro) > 0 && num(CreepCalculo.statValor(sc, 'fue')) < num(Combatiente.armaEnMano(sc).arcoDuro) ? {arcoDuroPdg: -2} : {})}, hacer,
     fl ? () => acDispararFlecha(fl.id) : null);   // Arco duro
@@ -419,12 +425,14 @@ function acDevolver(dev){
   acCambiarCreep(dev.creepId, c => {
     if(dev.sp > 0) c.sp = Math.min(CreepCalculo.spMax(c), CreepCalculo.spActual(c) + dev.sp);   // (con la barra llena `sp` no está guardado: spActual)
     if(dev.nitros > 0) c.nitros = num(c.nitros) + dev.nitros;
-    const h = (c.habilidades || []).find(x => x.id === dev.habId);
+    if(dev.hp > 0) c.hp = Math.min(num(c.hpMax) || Infinity, num(c.hp) + dev.hp);   // (el báculo de sangre)
+    if(dev.esp) Object.entries(dev.esp).forEach(([m, ks]) => { const o = {...(c[m] || {})}; Object.entries(ks).forEach(([k, v]) => { if(v === null) delete o[k]; else o[k] = v; }); c[m] = o; });   // el uso, el cooldown y la carga del arma especial
+    const h = dev.habId ? (c.habilidades || []).find(x => x.id === dev.habId) : null;
     if(h) h.cdActual = dev.cd;
-    return {ok: true};
+    return {ok: true, ataque: CreepAcciones.devolverAtaqueDeHab(c, dev)};   // ⚔ la que cuesta «como un ataque»: deja de contar como el ataque del turno (2026-11-29)
   }).then(r => {
     if(!r) return;
-    const que = [dev.cdTxt, dev.sp > 0 ? `${fmt(dev.sp)} SP` : '', dev.nitros > 0 ? `${fmt(dev.nitros)} No2` : ''].filter(Boolean).join(' y ');
+    const que = [dev.cdTxt, dev.sp > 0 ? `${fmt(dev.sp)} SP` : '', dev.nitros > 0 ? `${fmt(dev.nitros)} No2` : '', dev.hp > 0 ? `${fmt(dev.hp)} de vida` : '', dev.esp && dev.esp.esperaEspecial ? 'el cooldown' : '', r.ataque ? 'el ataque del turno' : ''].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' y $1');
     const txt = `↩ ${dev.creep}: canceló ${dev.habNombre}${que ? ` — se le devolvió ${que}` : ''}`;
     toast(txt);
     try{ mesaLinea(txt, 'recordatorio'); }catch(err){}
@@ -438,8 +446,8 @@ async function acPreguntarVolverAbajo(em){
   if(!t || t.bajoTierra) return;
   const r = await Confirmar.elegir(`${nombreDe(t)} no atacó. ¿Vuelve bajo tierra o queda afuera?`, {titulo: 'Excavar', icono: '🕳',
     opciones: [{valor: 'abajo', texto: '🕳 Vuelve bajo tierra', detalle: 'como estaba, sin costo'}], no: '⬆ Queda afuera'});
-  if(r === 'abajo'){ if(await excavarToken(em.tokenId)) mesaLinea(`🕳 ${nombreDe(t)} no atacó y volvió bajo tierra`, 'recordatorio'); }
-  else mesaLinea(`🕳 ${nombreDe(t)} salió de abajo de la tierra sin atacar`, 'recordatorio');
+  if(r === 'abajo'){ if(await excavarToken(em.tokenId)){ excavarEsperaAlSalir(t, true); mesaLinea(`🕳 ${nombreDe(t)} no atacó y volvió bajo tierra`, 'recordatorio'); } }
+  else{ excavarEsperaAlSalir(t); mesaLinea(`🕳 ${nombreDe(t)} salió de abajo de la tierra sin atacar`, 'recordatorio'); }
 }
 function acElegirObjetivo(sc, ataque, suelto, alDisparar){
   const id = ac.creepId;
@@ -456,7 +464,8 @@ function acElegirObjetivo(sc, ataque, suelto, alDisparar){
   const base = x => String(x || '').split(':')[0].trim().toLowerCase();
   const dev = ac.devolucion && nomHab && ac.devolucion.creepId === sc.id && base(ac.devolucion.habNombre) === base(nomHab) ? ac.devolucion : null;
   ac.devolucion = null;
-  dueloElegirObjetivoMapa({yo: {ref: sc.id, tipo: 'creep', nombre: sc.nombre}, ataque, objetivoFijo, conSuelto: true, alSuelto: () => { reabrir(); suelto(); }, alCancelar: () => { reabrir(); acDevolver(dev); acPreguntarVolverAbajo(em); },
+  dueloElegirObjetivoMapa({yo: {ref: sc.id, tipo: 'creep', nombre: sc.nombre}, ataque, objetivoFijo, conSuelto: true, alSuelto: () => { reabrir(); suelto(); }, alCancelar: () => { reabrir(); acDevolver(dev); acPreguntarVolverAbajo(em); }, alSoloSalto: () => reabrir(),   // 🦘 saltó y no atacó (js/105)
+   
     ...(alDisparar ? {alDisparar} : {})});   // 🏹 la flecha especial se gasta al disparar (2026-10-20)
 }
 
@@ -466,11 +475,13 @@ function acElegirObjetivo(sc, ataque, suelto, alDisparar){
    colocan con un clic, como las de un personaje. */
 function acMesaHabilidad(sc, h, extra){
   if(!fbDb || !fbUsuario || !fbMiembro) return;
+  // 🙈 (P311) El tótem o el estandarte de un creep escondido: su ⚡ lo leen solo los que lo ven (los demás leen «Alguien clava…», js/73).
+  const oculto = h && h.estandarte && typeof estandarteOcultoCtx === 'function' ? estandarteOcultoCtx(sc) : null;
   fbDb.collection(fbRutaCampana('tiradas')).add({
     uid: fbUsuario.uid, jugador: fbMiembro.nombre, quien: String((sc && sc.nombre) || '').slice(0, 60),
     origen: String((h && h.nombre) || 'Habilidad').slice(0, 80),
     formula: [CreepCalculo.habTextoMesa(h), extra || ''].filter(Boolean).join(' ').slice(0, 300),   // sin el aviso ⚙/✋ para el GM
-    rolls: [], mod: 0, total: 0, desde: 'habilidad',
+    rolls: [], mod: 0, total: 0, desde: oculto ? 'oculta-creep:habilidad' : 'habilidad', ...(oculto ? {ficha: oculto.ficha} : {}),
     cuando: firebase.firestore.FieldValue.serverTimestamp(),
   }).catch(err => console.error('No se pudo publicar la habilidad en la Mesa:', err));
 }
@@ -496,6 +507,8 @@ function acLanzarAtaqueDeHab(sc, h, emergio){
     return;
   }
   // Saliendo de abajo, el golpe no se puede parrear: se puede esquivar (dueño, 2026-10-29: «se puede esquivar, pero no parrear»).
+  // (2026-12-11) Recién salido con ⬆ Salir y sin moverse: el golpe lleva el bono, como si saliera golpeando.
+  if(!emergio && pozo && !pozo[1].bajoTierra && armaSalida && typeof bajoTierraRecienSalido === 'function' && bajoTierraRecienSalido(pozo[0])){ emergio = true; bajoTierraUsarSalida(pozo[0]); }
   const atq = CreepAcciones.ataqueDeHab(sc, h, emergio && armaSalida ? {arma: {...armaSalida, sinParry: true}} : undefined);
   if(atq && atq.escudoGolpe && !atq.escudoGolpe.nombre) toast(`🛡 ${sc.nombre} no tiene un escudo puesto: ${h.nombre || 'el golpe'} pega con 1d10 + su Dmg`);   // (avisa y deja seguir)
   const bonoSalida = emergio && atq && atq.mods ? Math.round(num(h.emerger && h.emerger.pdg)) : 0;
@@ -507,7 +520,13 @@ function acLanzarAtaqueDeHab(sc, h, emergio){
     // como Atacar (acAtacar): se elige antes del objetivo y se gasta al disparar.
     const lanzar = fl => acElegirObjetivo(sc, fl ? {...atq, flecha: fl} : atq, () => acPublicar(sc, CreepDuelo.pdgDeArreglos(sc, atq)), fl ? () => acDispararFlecha(fl.id) : null);
     const flechas = atq.tipo === 'habilidad-arma' && !atq.escudoGolpe && !(emergio && armaSalida) ? acFlechas(sc) : [];   // (saliendo de abajo, con un arma de mano: sin flechas)
-    if(flechas.length) acElegirFlecha(sc, flechas, fid => lanzar(fid ? flechas.find(f => f.id === fid) || null : null));
+    if(flechas.length){
+      // ↩ Cerrar el «¿Qué flecha?» sin elegir: se devuelve lo cobrado por la habilidad, como al cancelar la elección del objetivo.
+      const nomHab = atq.habNombre || (atq.hab && atq.hab.nombre), base = x => String(x || '').split(':')[0].trim().toLowerCase();
+      const cancelar = () => { const dev = ac && ac.devolucion && ac.devolucion.creepId === sc.id && base(ac.devolucion.habNombre) === base(nomHab) ? ac.devolucion : null;
+        if(ac && dev) ac.devolucion = null; if(ac && ac.creepId === sc.id){ ac.host.hidden = false; acUbicar(); acDibujar(); } acDevolver(dev); };
+      acElegirFlecha(sc, flechas, fid => lanzar(fid ? flechas.find(f => f.id === fid) || null : null), false, cancelar);
+    }
     else lanzar(null);
   }
   else acPublicar(sc, CreepDuelo.pdgDeArreglos(sc, atq));
@@ -577,6 +596,12 @@ function acHabUi(){
       const id = ac && ac.creepId, reabrir = () => { if(ac && ac.creepId === id){ ac.host.hidden = false; acUbicar(); acDibujar(); } };
       ac.host.hidden = true;
       transfusionDeCreep(sc, h, reabrir);
+    },
+    // 🔄 Cambio de guardia (2026-11-07, js/102): los dos creeps aliados que cambian de lugar en el orden de turnos.
+    cambioGuardia: (sc, h) => {
+      const id = ac && ac.creepId, reabrir = () => { if(ac && ac.creepId === id){ ac.host.hidden = false; acUbicar(); acDibujar(); } };
+      ac.host.hidden = true;
+      cambioGuardiaDeHabilidad({creepId: sc.id, nombre: h.nombre}).finally(reabrir);
     },
     // 😤 Tirar la bronca (js/77): el aliado y el área alrededor de él.
     provocarAliado: (sc, h) => {
@@ -653,9 +678,21 @@ async function acFlashFuera(sc, h){
   toast(`${h.nombre}: ⚡ +${fmt(num(f.bono))} (sumalo a mano a la tirada; dentro del duelo se suma solo) · ${ConfirmarTurno.textoCosto(p)}`);
 }
 // ✨ Un arma especial del creep (2026-10-05): cobra (No2 y espera) y sigue por el camino de sus habilidades (CreepAcciones.terminarHab).
+/* ↩ Cancelar el arma especial devuelve lo cobrado (2026-12-09, dueño, visto con la Luciérnaga: «mirá lo de la devolución»): como una habilidad
+   (`ac.devolucion` + Duelo.pagoHab), más el uso de la varita (el No2 sube con cada uso), su cooldown, la carga y la vida del báculo de sangre. Antes un
+   creep que cancelaba al elegir el objetivo o el área perdía todo; el personaje ya lo recuperaba (comun/ficha-acciones.js). */
+const acEspMapas = ['usosEspecial', 'esperaEspecial', 'cargasEsp'];
+function acEspAntes(c){ return {sp: CreepCalculo.spActual(c), nitros: num(c.nitros), hp: num(c.hp), mapas: Object.fromEntries(acEspMapas.map(m => [m, {...(c[m] || {})}]))}; }
+function acEspCambios(antes, c){   // las claves de los mapas de la varita que cambió, con su valor de antes (undefined = no estaba)
+  const r = {};
+  acEspMapas.forEach(m => { const a = antes.mapas[m], d = c[m] || {}; Object.keys(d).forEach(k => { if(a[k] !== d[k]) (r[m] = r[m] || {})[k] = a[k] === undefined ? null : a[k]; }); });
+  return r;
+}
 function acUsarEspecial(sc, itemId){
   const id = sc.id;
+  let antes = null;
   acCambiar(c => {
+    antes = acEspAntes(c);
     const p = CreepAcciones.usarEspecialCreep(c, itemId, estadosPresetCreep());
     if(!p.error) p.creep = c;
     return p;
@@ -663,6 +700,13 @@ function acUsarEspecial(sc, itemId){
     if(!p) return;   // (un error ya lo avisó acCambiar)
     if(p.aviso) toast(p.aviso);
     const sc2 = Object.assign(p.creep, {id}), h2 = CreepAcciones.habEspecialParaTerminar(sc2, itemId, p.doble);
+    if(antes && h2){
+      const c = p.creep, dev = {creepId: id, habId: '', habNombre: h2.nombre || 'el arma especial', creep: sc.nombre || 'El creep', cd: 0, cdTxt: '',
+        sp: CreepCalculo.modoSP(c) ? Math.max(0, antes.sp - CreepCalculo.spActual(c)) : 0, nitros: Math.max(0, antes.nitros - num(c.nitros)),
+        hp: Math.max(0, antes.hp - num(c.hp)), esp: acEspCambios(antes, c)};
+      ac.devolucion = dev;
+      if(typeof Duelo !== 'undefined' && Duelo.pagoHab) Duelo.pagoHab(id, {habId: '', nombre: dev.habNombre, no2: dev.nitros, sp: dev.sp, hp: dev.hp, cd: -1});
+    }
     (p.avisosOrbe || []).forEach(a => acMesaHabilidad(sc2, {nombre: a.split(':')[0]}, a.split(': ').slice(1).join(': ')));
     (p.custodio || []).forEach(c => orbeCustodioMapa({fichaId: id, tipo: 'creep', n: c.n, orbe: c.orbe, quien: sc2.nombre}));   // js/26
     if(h2) CreepAcciones.terminarHab(sc2, h2, p, acHabUi());
@@ -694,6 +738,9 @@ async function acExcavarMeterse(sc, h, tokenId){
 }
 async function acEjecutarHab(sc, habId){
   const h = (sc.habilidades || []).find(x => x.id === habId);
+  // ↩ Si quedó pendiente elegir el objetivo de otra habilidad (2026-11-09, cola de pruebas 12: se volvió a apretar «Ejecutar» sin elegir; se cobraba
+  // dos veces y al cancelar se devolvía una sola), primero se cancela esa, como con Esc: se le devuelve lo cobrado.
+  if(typeof elegirDestinoCb !== 'undefined' && elegirDestinoCb) elegirDestinoCancelar();
   if(!h) return;
   const modo = CreepCalculo.modoHab(h);
   if(h.interponerse){ AvisoCombate.mostrar({icono: '🛡', titulo: h.nombre || 'Interponerse', texto: `${h.nombre || 'Interponerse'} se usa cuando atacan a un aliado a ${fmt(num(h.interponerse.distancia) || 2)} casillas o menos: aparece el botón ✨ arriba (y en «Podés usar» del duelo), antes de que el aliado elija cómo defenderse.`}); return; }   // 🛡 (js/78)
@@ -701,24 +748,41 @@ async function acEjecutarHab(sc, habId){
   if(modo === 'auto' && Combatiente.tipoEjecucion(h.duelo) === 'flash'){ acFlashFuera(sc, h); return; }   // ⚡ sin No2, cooldown según el turno
   if(!(await CreepAcciones.confirmarSilencio(sc, h))){ toast(`${sc.nombre}: no usó ${h.nombre || 'la habilidad'}`); return; }   // el cartel del juego, antes de cobrar
   // 🕳 Excavar (2026-10-27, una sola habilidad): arriba, se mete en la tierra (su No2, sin cooldown ni SP); abajo, sigue como un ataque que sale apuñalando.
-  if(h.excavar && h.emerger){
+  // 🧩 (2026-12-11, Excavar por piezas) La base sola (sin `emerger`): arriba se mete; abajo sale, sin costo (como ⬆ Salir: el golpe es otra pieza).
+  if(h.excavar){
     const e = tokenEntradaCreep(sc.id);
     if(!e){ toast(`${sc.nombre} no tiene token en este mapa: ${h.nombre || 'Excavar'} necesita el token`); return; }
-    if(!e[1].bajoTierra){ await acExcavarMeterse(sc, h, e[0]); return; }
+    if(!e[1].bajoTierra){
+      if(num(h.cdActual) > 0 && !(await Confirmar.preguntar(`${sc.nombre} salió hace poco: no se puede volver a meter hasta su próximo turno (cooldown ${fmt(num(h.cdActual))}). ¿Meterse igual?`,
+        {titulo: h.nombre || 'Excavar', icono: '🕳', si: 'Meterse igual'}))) return;
+      await acExcavarMeterse(sc, h, e[0]); return;
+    }
+    if(!h.emerger){ bajoTierraSalir(e[0]); return; }
   }
-  if(!(await CreepAcciones.confirmarSP(sc, h))){ toast(`${sc.nombre}: no usó ${h.nombre || 'la habilidad'}`); return; }   // 💧 modo SP: no le alcanza
-  // ⚔ Golpe que sigue (dueño, 2026-10-30: «tiene que haber al menos dos adyacentes al atacante»): avisa y deja seguir.
+  // 🌋 El Temblor subterráneo (2026-12-11): solo bajo tierra (avisa y deja seguir; afuera no hay d10).
+  if(h.temblorAbajo){
+    const e = tokenEntradaCreep(sc.id);
+    if(e && !e[1].bajoTierra && !(await Confirmar.preguntar(`${h.nombre || 'Temblor subterráneo'} se usa desde abajo de la tierra, y ${sc.nombre} está afuera. ¿Usarlo igual?`,
+      {titulo: h.nombre || 'Temblor subterráneo', icono: '🌋', si: 'Usarlo igual'}))){ toast(`${sc.nombre}: no usó ${h.nombre || 'la habilidad'}`); return; }
+  }
+  const flashAjeno = !!(h.flash && modoMapa === 'combate' && (() => { const te = tokenEntradaCreep(sc.id); return te && esSuTurno(te[0]) === false; })());   // ⚡ (2026-12-11)
+  if(!(await CreepAcciones.confirmarSP(sc, h, flashAjeno))){ toast(`${sc.nombre}: no usó ${h.nombre || 'la habilidad'}`); return; }   // 💧 modo SP: no le alcanza
+  // 💍 Una habilidad que mueve (Dash, Salto, Takle, Carga, Parpadeo) con Puntería certera / Foco activos: el aviso antes de cobrar (js/126, 2026-11-21).
+  if(typeof quietoAvisoHab === 'function' && Quieto.habMueve(h)){ const e = tokenEntradaCreep(sc.id); if(e && !(await quietoAvisoHab(e[0], h))){ toast(`${sc.nombre}: no usó ${h.nombre || 'la habilidad'}`); return; } }
+  // 🌀 El Barrido / Coletazo / Remolino sin ningún rival a la vista al alcance: «¿Querés ejecutarlo igual?» antes de cobrar (js/108, P405).
+  if(typeof barridoAvisoHab === 'function' && h.duelo && h.duelo.barrido){ const e = tokenEntradaCreep(sc.id); if(e && !(await barridoAvisoHab(e[0], h))) return; }
+  // ⚔ Dos al hilo (dueño, 2026-10-30: «tiene que haber al menos dos adyacentes al atacante»): avisa y deja seguir.
   if(h.duelo && h.duelo.sigue && typeof golpeQueSigueRivalesPegados === 'function'){
     const n = golpeQueSigueRivalesPegados(sc);
-    if(n !== null && n < 2 && !(await Confirmar.preguntar(`${h.nombre || 'Golpe que sigue'} necesita al menos dos rivales pegados a ${sc.nombre} (tiene ${n}). ¿Usarla igual?`,
-      {titulo: h.nombre || 'Golpe que sigue', icono: '⚔', si: 'Usarla igual'}))){ toast(`${sc.nombre}: no usó ${h.nombre || 'la habilidad'}`); return; }
+    if(n !== null && n < 2 && !(await Confirmar.preguntar(`${h.nombre || 'Dos al hilo'} necesita al menos dos rivales pegados a ${sc.nombre} (tiene ${n}). ¿Usarla igual?`,
+      {titulo: h.nombre || 'Dos al hilo', icono: '⚔', si: 'Usarla igual'}))){ toast(`${sc.nombre}: no usó ${h.nombre || 'la habilidad'}`); return; }
   }
-  if((h.excavar || h.emerger) && !(h.excavar && h.emerger)){   // 🕳 Bajo tierra (js/46): hace falta el token; avisa y deja seguir
+  if(h.emerger && !h.excavar){   // 🕳 El golpe al salir (js/46): hace falta el token; avisa y deja seguir
     const e = tokenEntradaCreep(sc.id);
     if(!e){ toast(`${sc.nombre} no tiene token en este mapa: ${h.nombre || 'la habilidad'} necesita el token`); return; }
-    if(h.excavar && e[1].bajoTierra){ toast(`${sc.nombre} ya está bajo tierra`); return; }
-    if(h.emerger && !e[1].bajoTierra && !(await Confirmar.preguntar(`${sc.nombre} no está bajo tierra (le falta Excavar). ¿Usar ${h.nombre || 'la habilidad'} igual, como un ataque común, sin salir de un pozo?`,
-      {titulo: 'No está bajo tierra', icono: '🕳', si: 'Usarla igual'}))) return;
+    // (2026-12-11) Recién salido con ⬆ Salir, sin moverse: lleva el bono. Si no, solo como un ataque común.
+    if(!e[1].bajoTierra && !(typeof bajoTierraRecienSalido === 'function' && bajoTierraRecienSalido(e[0])) && !(await Confirmar.preguntar(`${h.nombre || 'El golpe desde abajo'} es al salir del pozo, y ${sc.nombre} no está bajo tierra ni acaba de salir. ¿Usarlo igual, como un ataque común, sin el bono?`,
+      {titulo: 'No está saliendo del pozo', icono: '🕳', si: 'Usarlo igual'}))) return;
   }
   // 🔥 El largo a elegir (Muro de fuego, 2026-10-24): de qué largo, el costo y recién ahí se cobra y se ejecuta.
   const largo = h.largoVariable ? await muroLargo(sc, h) : null;
@@ -734,10 +798,12 @@ async function acEjecutarHab(sc, habId){
       opciones: malos.map(e => ({valor: e.nombre, texto: e.nombre, detalle: [num(e.turnos) > 0 ? `${fmt(num(e.turnos))} turno${num(e.turnos) === 1 ? '' : 's'}` : '', String(e.detalle || '').slice(0, 90)].filter(Boolean).join(' — ')}))})) || '';
   }
   const id = sc.id;
-  const antes = {sp: CreepCalculo.spActual(sc), nitros: num(sc.nitros), cd: num(h.cdActual)};   // ↩ para devolverlo si cancela al elegir el objetivo (2026-11-03: spActual, no `sp` crudo: con la barra llena no está guardado y no se devolvía el SP)
+  let antes = {sp: CreepCalculo.spActual(sc), nitros: num(sc.nitros), cd: num(h.cdActual)};   // ↩ para devolverlo si cancela al elegir el objetivo (2026-11-03: spActual, no `sp` crudo: con la barra llena no está guardado y no se devolvía el SP)
   // ⚡ Una habilidad Flash del creep (`h.flash`, 2026-10-24, Bendecir el arma) en turno ajeno cuesta el doble (P136): el cooldown o el SP.
   const te = h.flash ? tokenEntradaCreep(sc.id) : null, doble = !!(te && modoMapa === 'combate' && esSuTurno(te[0]) === false);
   acCambiar(c => {
+    // (2026-11-09) lo de antes, del creep que lee la transacción (no del que se tenía al apretar): si justo se devolvió lo de otra habilidad cancelada, ya está adentro.
+    { const hh0 = (c.habilidades || []).find(x => x.id === habId); antes = {sp: CreepCalculo.spActual(c), nitros: num(c.nitros), cd: num(hh0 && hh0.cdActual)}; }
     const p = CreepAcciones.ejecutarHab(c, (c.habilidades || []).find(x => x.id === habId), estadosPresetCreep(), true, {doble, ...(largo || (variante && variante._extra) ? {extra: {sp: num(largo && largo.extra.sp) + num(variante && variante._extra && variante._extra.sp), no2: num(largo && largo.extra.no2), cd: num(largo && largo.extra.cd) + num(variante && variante._extra && variante._extra.cd)}} : {}), ...(quitar ? {quitar} : {})});
     if(!p.error) p.creep = c;   // el creep ya cambiado (con el estado propio, si lo hubo), para lo que sigue
     return p;
@@ -747,13 +813,17 @@ async function acEjecutarHab(sc, habId){
       ac.devolucion = {creepId: id, habId, habNombre: h.nombre || 'la habilidad', creep: sc.nombre || 'El creep', cd: antes.cd,
         cdTxt: cdNuevo !== antes.cd ? 'el cooldown' : '',
         // (2026-11-03, tanda f: un creep con turnos de espera decía «se le devuelve 6 SP»: spActual sin SP guardado da el máximo y cambiaba al recalcular) — SP solo en modo SP.
-        sp: CreepCalculo.modoSP(c) ? Math.max(0, antes.sp - CreepCalculo.spActual(c)) : 0, nitros: Math.max(0, antes.nitros - num(c.nitros))};
+        sp: CreepCalculo.modoSP(c) ? Math.max(0, antes.sp - CreepCalculo.spActual(c)) : 0, nitros: Math.max(0, antes.nitros - num(c.nitros)),
+        ...(CreepCalculo.habAtaque(hh) ? {ataque: 1} : {})};   // ⚔ contó como el ataque del turno (CreepAcciones.ejecutarHab): al cancelar, se descuenta
       // ↩ Lo que cobró, para el duelo que arme (P233): si se cancela y no cuenta, se devuelve.
-      if(typeof Duelo !== 'undefined' && Duelo.pagoHab) Duelo.pagoHab(id, {habId, nombre: h.nombre || '', no2: ac.devolucion.nitros, sp: ac.devolucion.sp, hp: num(p.costoHp), cd: cdNuevo !== antes.cd ? antes.cd : -1}); }
+      if(typeof Duelo !== 'undefined' && Duelo.pagoHab) Duelo.pagoHab(id, {habId, nombre: h.nombre || '', no2: ac.devolucion.nitros, sp: ac.devolucion.sp, hp: num(p.costoHp), cd: cdNuevo !== antes.cd ? antes.cd : -1, ...(ac.devolucion.ataque ? {ataque: 1} : {})}); }
     if(p.aviso) toast(p.aviso);
-    if(doble) try{ mesaLinea(`⚡ ${p.creep.nombre || 'El creep'}: ${h.nombre || 'la habilidad'} en turno ajeno (Flash) — cuesta más (${CreepCalculo.modoSP(p.creep) ? `${fmt(p.costoSp)} SP, el doble` : `cooldown ${fmt(Combatiente.cdFlash(num(h.cd), false))} en vez de ${fmt(num(h.cd))}`})`, 'recordatorio'); }catch(err){}
+    // 📣 Un creep que los jugadores no ven y que con esto se va a delatar (P264): sus anuncios esperan a que quede a la vista (js/82, anuncioRetener).
+    try{ if(typeof anuncioRetener === 'function' && CreepAcciones.anuncioTrasDelatar(h, p, !!acHabUi().habDuelo(Object.assign({}, p.creep, {id}), h))) anuncioRetener(id, p.creep.nombre || sc.nombre); }catch(err){ console.error('anuncioRetener', err); }
+    if(doble) try{ mesaLinea(`⚡ ${p.creep.nombre || 'El creep'}: ${h.nombre || 'la habilidad'} en turno ajeno (Flash) — cuesta más (${CreepCalculo.modoSP(p.creep) ? `${fmt(p.costoSp)} SP, el doble` : `cooldown ${fmt(Combatiente.cdFlash(num(h.cd), false))} en vez de ${fmt(num(h.cd))}, y paga ${fmt(CreepCalculo.costoSpHab(p.creep, h))} SP`})`, 'recordatorio'); }catch(err){}
     if(p.curaCon !== undefined) try{   // 💨 el Segundo aliento: nunca en silencio
-      const txt = `${p.creep.nombre || 'El creep'} toma un segundo aliento: +${fmt(p.curaCon)} de vida${p.quitado ? ` y se saca ${p.quitado}` : ''} (una vez por combate).`;
+      const sa = !h.nombre || h.nombre === 'Segundo aliento';   // (otro nombre: la Fotosíntesis voraz del Musgo carnívoro, 2026-12-09)
+      const txt = `${p.creep.nombre || 'El creep'} ${sa ? 'toma un segundo aliento' : `usa ${h.nombre}`}: +${fmt(p.curaCon)} de vida${p.quitado ? ` y se saca ${p.quitado}` : ''}${h.unaVez ? ' (una vez por combate)' : ''}.`;
       mesaLinea(`💨 ${txt}`, 'recordatorio');
       momentoAbrir({tipo: 'buff', icono: '💨', titulo: `${p.creep.nombre || 'El creep'}: ${h.nombre || 'Segundo aliento'}`, resultado: txt, estado: 'listo', datos: {chico: true}});
     }catch(err){}
@@ -767,6 +837,7 @@ async function acEjecutarHab(sc, habId){
     if(typeof vigilanciaActivada === 'function') vigilanciaActivada(sc2, h2);   // 👁 es su ataque del turno (js/58)
     if(typeof golpeAnunciadoActivado === 'function') golpeAnunciadoActivado(sc2, h2);   // 🪓 a quién apunta y el anuncio (js/63)
     CreepAcciones.terminarHab(sc2, h2, p, acHabUi());
+    if(h2 && h2.temblorAbajo && typeof temblorAbajoSalida === 'function'){ const e = tokenEntradaCreep(id); if(e) temblorAbajoSalida(e[0], sc2.nombre); }   // 🌋 el d10 de salir (js/46)
     acDibujar();
   });
 }
@@ -852,6 +923,7 @@ function acCrear(){
     const b = e.target.closest('button');
     if(!b || !ac) return;
     if(b.dataset.acCerrar !== undefined){ cerrarAccionesNuevas(); return; }
+    if(b.dataset.controlFin !== undefined){ controlFinalizar(b.dataset.controlFin); return; }   // 🧠 Finalizar control (js/164)
     if(b.dataset.acObj){
       raiz.querySelector('#ac-objetivo').classList.remove('open');
       const pend = acObjetivoPendiente;
@@ -916,9 +988,9 @@ function cerrarAccionesNuevas(){
    El ✎ Editar del Ver de una habilidad se lo pedía a GM Tools escondido. Ahora es el editor común (comun/creep-editor.js: el mismo paso
    a paso, con la trampa y la Ejecución ✨), adentro del recuadro de las Acciones nuevas; guarda con modificarCreep (acCambiarCreep). Los
    estados para la Ejecución, con el selector común (los "Mis presets" del GM no están en la partida: ver pendientes 7b). */
-const ACE_PIEZAS = ['../comun/creep-editor.js?v=20261101jefe2', '../comun/asistente-duelo-hab.js?v=20261104ig'];
+const ACE_PIEZAS = ['../comun/creep-editor.js?v=golpe1215', '../comun/asistente-duelo-hab.js?v=20261127unico2'];
 // Las recetas de habilidades de fábrica (para ↻ Reemplazar y ⬆ Subir): pesadas, recién cuando hacen falta.
-const ACE_BASE = ['../comun/creeps-base.js?v=20261104ig', '../comun/skills-creep-base.js?v=20261105pat'];
+const ACE_BASE = ['../comun/creeps-base.js?v=tejon1215', '../comun/skills-creep-base.js?v=arpia1215'];
 async function acCargarEditor(){ await acCargarPiezas(); await cargarPiezas(SE_PIEZAS); await cargarPiezas(ACE_PIEZAS); }
 // ⬆ Subir una habilidad del creep a la biblioteca compartida (corrección o algo nuevo); su `bibOrigen` nuevo se guarda en el creep.
 async function acSubirHab(creepId, habId){
@@ -1053,7 +1125,7 @@ function actualizarBotonDespojosMapa(){
   const b = $('#toolkit-botin');
   if(!b) return;
   b.disabled = !combatePublicado();
-  b.title = combatePublicado() ? (soyGM ? 'Despojos: ver qué tomó cada uno y convertir en despojos lo que nadie tomó' : 'Despojos: abrir la ventana de la batalla para elegir del botín') : 'Despojos: se habilita cuando el GM publica el botín de un combate';
+  b.title = combatePublicado() ? (soyGM ? 'Despojos: ver qué tomó cada uno y convertir en despojos lo que nadie tomó' : 'Botín abierto: tocá para ver la batalla y elegir. Lo podés cerrar y volver a abrir las veces que quieras hasta que el GM lo cierre') : 'Despojos: se habilita cuando el GM publica el botín de un combate';
 }
 function abrirBatallaDeJugador(){
   const fichaId = fichaPrincipalId();
@@ -1078,6 +1150,8 @@ function escucharBotinParaJugador(){
     if(cerrada && bnBotinCombateCerrado()) toast('El GM cerró el botín: lo que nadie tomó se convirtió en despojos');
     else if(cerrada && botonera.completa && !$('#botonera-capa').hidden){ cerrarBotonera(); toast('El GM cerró el botín: lo que nadie tomó se convirtió en despojos'); }
     if(typeof bnBotinDibujar === 'function') bnBotinDibujar();
+    if(cerrada && typeof FichaBotin !== 'undefined') FichaBotin.restaurado();   // 🎁 el GM lo cerró: se van la pastilla y el cartel
+    if(typeof bnBotinPastillaAlDia === 'function') bnBotinPastillaAlDia();   // 🎁 minimizado antes de recargar: la pastilla vuelve
     if(soyGM) vgCombateCambio();   // la ventana del botín del GM (js/18)
   }, err => console.error('Error escuchando el fin del combate:', err));
 }

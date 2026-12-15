@@ -12,7 +12,7 @@
    'esperandoGM') que la pantalla del GM toma (js/16 → ordenPedidoDelGM). Lo que queda para la ronda que viene y la Mufa, en el documento de la
    iniciativa: `ordenPendientes` [{tipo: 'sube', id, n, por} | {tipo: 'cambio', a, b, por}], `ordenUsados` {ronda, ids}, `mufas` {portador: {de, esp, por}}. */
 
-const ordenNombre = id => { const t = tokens.get(id); return !t ? 'alguien' : (!t.oculto && (t.tipo === 'creep' ? creepConocido(t) : !enSigilo(t))) ? nombreDe(t) : 'Alguien'; };
+const ordenNombre = id => { const t = tokens.get(id); return !t ? 'alguien' : nombreEnOrden(t) ? nombreDe(t) : 'Alguien'; };   // 👑 un personaje, siempre (js/29)
 const ordenEstadoActual = () => ({orden: iniciativa.orden.map(o => o.id), turno: iniciativa.libre ? -1 : iniciativa.turno, actuaron: iniciativa.actuaron || []});
 const ordenUsadosRonda = () => (iniciativa.ordenUsados && num(iniciativa.ordenUsados.ronda) === num(iniciativa.ronda)) ? (iniciativa.ordenUsados.ids || []) : [];
 // El orden con los objetos de siempre ({id, valor, oculto}), a partir de la lista de ids.
@@ -103,17 +103,19 @@ async function ordenCambioPendiente(a, b, por){
   return {nota: 'cambian de lugar al empezar la próxima ronda'};
 }
 // Lo pide quien usó la habilidad (su ficha → el mapa): se eligen los dos aliados con un clic, como la Transfusión (js/45).
+// (2026-11-07) También la de un creep (`msg.creepId`, desde sus Acciones, js/12): sus aliados son los otros creeps.
 async function cambioGuardiaDeHabilidad(msg){
-  const yo = [...tokens.entries()].find(([, t]) => t.fichaId === msg.fichaId && t.tipo === 'pj');
-  if(!yo){ toast(`${msg.nombre}: tu token no está en el mapa — cambialos a mano`); return; }
+  const deCreep = !!msg.creepId, tipoYo = deCreep ? 'creep' : 'pj';
+  const yo = [...tokens.entries()].find(([, t]) => t.fichaId === (deCreep ? msg.creepId : msg.fichaId) && t.tipo === tipoYo);
+  if(!yo){ toast(`${msg.nombre}: ${deCreep ? 'el creep no tiene token en este mapa' : 'tu token no está en el mapa'} — cambialos a mano`); return; }
   let rango = 0;
   try{ rango = Math.round(num(rangoDeToken(yo[1]).rng)) || 0; }catch(e){}
   const elegir = texto => new Promise(res => elegirDestino(c => res(c), texto, true, () => res(null)));
   const pedir = async paso => {
-    const c = await elegir(`<b>🔄 ${esc(msg.nombre)}: ${paso}</b> <span>clic sobre un aliado (vos también) a ${rango} casilleros o menos · Esc cancela</span>`);
+    const c = await elegir(`<b>🔄 ${esc(msg.nombre)}: ${paso}</b> <span>clic sobre ${deCreep ? 'un creep aliado (él también)' : 'un aliado (vos también)'} a ${rango} casilleros o menos · Esc cancela</span>`);
     if(!c) return null;
-    const e = [...tokens.entries()].find(([, t]) => t.col === c.col && t.fila === c.fila && t.tipo === 'pj');
-    if(!e){ toast('Ahí no hay un aliado: elegí uno de tu equipo'); return pedir(paso); }
+    const e = [...tokens.entries()].find(([, t]) => t.col === c.col && t.fila === c.fila && t.tipo === tipoYo);
+    if(!e){ toast(deCreep ? 'Ahí no hay un creep aliado' : 'Ahí no hay un aliado: elegí uno de tu equipo'); return pedir(paso); }
     if(!iniciativa.orden.some(o => o.id === e[0])){ toast(`${nombreDe(e[1])} no está en el orden de turnos`); return pedir(paso); }
     if(rango && distanciaHex(yo[1], e[1]) > rango) toast(`${nombreDe(e[1])} está fuera de tu Rango (${rango}): va igual, lo decide la mesa`);
     return e[0];
@@ -154,10 +156,65 @@ async function ordenSedDeSangre(d){
   const atk = d.atacante && d.atacante.tokenId, def = d.defensor && d.defensor.tokenId;
   const ta = atk ? tokens.get(atk) : null, td = def ? tokens.get(def) : null;
   if(!ta || !td || !dueloEsRival(ta, td)) return;
+  sedDeBatalla(atk, ta, def).catch(err => console.error('Sed de batalla:', err));
   const n = ordenPasiva(ta, 'sedSangre', 'sedsangre');
   if(!(n > 0)) return;
   const r = await ordenPedir({tipo: 'sube', id: atk, n, por: 'Sed de sangre', motivo: `voltear a ${ordenNombre(def)}`});
   if(r && r.nota) mesaLinea(`🩸 Sed de sangre: ${ordenNombre(atk)} — ${r.nota}`, 'recordatorio');
+}
+
+// ---------- ⚔ Sed de batalla (pasiva, 2026-11-05): el rival cae por tu golpe → ganás N No2 (3), aunque pases del máximo, y te avisa ----------
+async function sedDeBatalla(atk, ta, def){
+  const n = ordenPasiva(ta, 'sedBatalla', 'sedbatalla');
+  if(!(n > 0)) return;
+  let hecho = false;
+  if(ta.tipo === 'creep' && typeof acCambiarCreep === 'function')
+    hecho = !!(await acCambiarCreep(ta.fichaId, c => { c.nitros = num(c.nitros) + n; return {ok: true}; }));
+  else if(typeof editarPersonajeMapa === 'function' && !String(ta.fichaId || '').includes(SEP_INVOCACION))
+    hecho = !!(await editarPersonajeMapa(String(ta.fichaId), S => { S.nitros = num(S.nitros) + n; return true; }));
+  if(!hecho) return;
+  const quien = ordenNombre(atk), rival = ordenNombre(def);
+  const txt = `⚔ Sed de batalla: ${quien} volteó a ${rival} y gana ${fmt(n)} No2`;
+  try{ mesaLinea(txt, 'recordatorio'); }catch(err){}
+  if(typeof momentoAbrir !== 'function'){ toast(txt); return; }
+  const para = ta.tipo === 'creep' ? '' : ((fichasPub.get(ta.fichaId) || {}).resumen || {}).control || ta.duenoUid || '';
+  try{
+    await momentoAbrir({tipo: 'buff', icono: '⚔', titulo: `Sed de batalla · ${quien}`, resultado: `Volteó a ${rival}: gana ${fmt(n)} No2 (puede pasar de su máximo).`, estado: 'listo',
+      datos: para ? {paraUid: para, aviso: true, boton: 'Entendido', veredicto: {tono: 'bueno', grande: `+${fmt(n)} No2`, chico: `⚔ Sed de batalla: volteaste a ${rival}`}} : {chico: true}});
+  }catch(err){ console.error('Sed de batalla: el aviso', err); toast(txt); }
+}
+
+// ---------- 🩸 Drenar esencia (pasiva, P465, 2026-12-12): un golpe crítico le roba N SP (2) al golpeado y se los pasa a quien pegó ----------
+// La llama dueloAplicarDano (js/13) cuando el golpe crítico entra. Se lleva lo que el otro tenga (hasta N); a quien pegó, sin pasar de su máximo.
+async function drenarEsencia(d){
+  const atk = d.atacante && d.atacante.tokenId, def = d.defensor && d.defensor.tokenId;
+  const ta = atk ? tokens.get(atk) : null, td = def ? tokens.get(def) : null;
+  if(!ta || !td || !dueloEsRival(ta, td)) return;
+  const n = ordenPasiva(ta, 'drenaEsencia', 'drenaesencia');
+  if(!(n > 0)) return;
+  const esInv = t => String(t.fichaId || '').includes(SEP_INVOCACION);
+  let robado = 0;
+  if(td.tipo === 'creep' && typeof acCambiarCreep === 'function')
+    await acCambiarCreep(td.fichaId, c => { robado = Math.min(n, Math.max(0, num(c.sp))); c.sp = num(c.sp) - robado; return {ok: true}; });
+  else if(td.tipo === 'pj' && !esInv(td) && typeof editarPersonajeMapa === 'function'){
+    const r = (fichasPub.get(td.fichaId) || {}).resumen || {};
+    await editarPersonajeMapa(String(td.fichaId), S => { const tiene = Math.max(0, num(r.spMax) - num(S.spGastado)); robado = Math.min(n, tiene); S.spGastado = num(S.spGastado) + robado; return robado > 0; });
+  }
+  const quien = ordenNombre(atk), rival = ordenNombre(def);
+  if(!(robado > 0)){ try{ mesaLinea(`🩸 Drenar esencia: ${quien} hizo crítico, pero ${rival} no tenía SP para robarle`, 'recordatorio'); }catch(err){} return; }
+  let gano = 0;
+  if(ta.tipo === 'creep' && typeof acCambiarCreep === 'function')
+    await acCambiarCreep(ta.fichaId, c => { const max = CreepCalculo.spMax(c); gano = Math.max(0, Math.min(robado, max - num(c.sp))); c.sp = num(c.sp) + gano; return {ok: true}; });
+  else if(ta.tipo === 'pj' && !esInv(ta) && typeof editarPersonajeMapa === 'function')
+    await editarPersonajeMapa(String(ta.fichaId), S => { gano = Math.min(robado, Math.max(0, num(S.spGastado))); S.spGastado = num(S.spGastado) - gano; return true; });
+  const txt = `🩸 Drenar esencia: ${quien} le robó ${fmt(robado)} SP a ${rival} con el crítico` + (gano < robado ? ` (gana ${fmt(gano)}: ya estaba al máximo)` : '');
+  try{ mesaLinea(txt, 'recordatorio'); }catch(err){}
+  if(typeof momentoAbrir !== 'function'){ toast(txt); return; }
+  const para = ta.tipo === 'creep' ? '' : ((fichasPub.get(ta.fichaId) || {}).resumen || {}).control || ta.duenoUid || '';
+  try{
+    await momentoAbrir({tipo: 'buff', icono: '🩸', titulo: `Drenar esencia · ${quien}`, resultado: `Con el crítico le robó ${fmt(robado)} SP a ${rival}.`, estado: 'listo',
+      datos: para ? {paraUid: para, aviso: true, boton: 'Entendido', veredicto: {tono: 'bueno', grande: `+${fmt(gano)} SP`, chico: `🩸 Drenar esencia: le robaste ${fmt(robado)} SP a ${rival}`}} : {chico: true}});
+  }catch(err){ console.error('Drenar esencia: el aviso', err); toast(txt); }
 }
 
 /* ---------- al empezar la ronda (js/04 iniciativaSiguiente, la pantalla del GM, antes de guardar la ronda nueva) ----------
@@ -189,13 +246,15 @@ async function ordenInicioRonda(ordenIds){
     if(pegados.length === 1) anotar(pegados[0], k, `Marcar el ritmo de ${ordenNombre(id)}`);
     else if(pegados.length > 1) setTimeout(() => ritmoPedir(id, pegados, k).catch(err => console.error('Marcar el ritmo:', err)), 2500);   // con la ronda ya guardada
   }
+  // 🎲 En el cuadro del duelo de siempre (dueño, 2026-11-10, tanda 1 de docs/auditoria-tiradas.md: «las tiradas las hace el usuario
+  // involucrado»): por cada rival pegado, un duelo de a uno (la pantalla del GM espera que termine antes de cerrar la ronda): el Ef.Esp de quien la
+  // echó (el guardado, `m.esp`) con el botón de quien lo maneja, contra la Res.Mt del rival con el suyo (el GM por el ausente). Empate: aguanta.
   for(const [port, m] of Object.entries(mufas)){
     const t = tokens.get(port);
     for(const r of ordenPegados(t, x => dueloEsRival(t, x) && ordenIds.includes(idDeToken(x)))){
-      const tr = tokens.get(r), res = ordenTirarValor(trampaValorStat(tr, 'resm')), ef = ordenTirarValor(m.esp);
-      const pierde = res.total < ef.total;
-      mesaLinea(`🌑 Mala sombra de ${ordenNombre(port)}: ${ordenNombre(r)} tira Res.Mt ${res.total} (${res.formula}) contra el Efecto especial ${ef.total} (${ef.formula})${m.por ? ` de ${m.por}` : ''} → ${pierde ? 'pierde: baja 1 lugar' : 'aguanta'}.`, 'recordatorio');
-      if(pierde) anotar(r, -1, `la Mala sombra de ${ordenNombre(port)}`);
+      const pierde = await ordenMalaSombraDuelo(port, m, r);
+      if(pierde === null) mesaLinea(`🌑 Mala sombra de ${ordenNombre(port)}: ${ordenNombre(r)} tira Res.Mt contra el Efecto especial${m.por ? ` de ${m.por}` : ''} — a mano (si pierde, baja 1 lugar).`, 'recordatorio');
+      else if(pierde) anotar(r, -1, `la Mala sombra de ${ordenNombre(port)}`);
     }
   }
   const r = OrdenTurnos.aplicar(st, movs, usados);
@@ -207,6 +266,20 @@ async function ordenInicioRonda(ordenIds){
   }
   for(const s of r.saltados){ if(porQue.has(s.id)) lineas.push(`${ordenNombre(s.id)} no se mueve (${s.motivo}).`); }
   return {ordenIds: st.orden, lineas, cambios, usados, mufas};
+}
+// 🌑 La contienda de la Mala sombra en el cuadro del duelo. → true (pierde: baja 1) · false (aguanta) · null (no se resolvió: a mano).
+async function ordenMalaSombraDuelo(port, m, rivalId){
+  if(typeof contiendaDuelo !== 'function') return null;
+  const deId = m.de && tokens.has(m.de) ? m.de : port, tDe = tokens.get(deId);
+  if(!tDe) return null;
+  const v = Math.max(0, Math.round(num(m.esp))), fp = formulaParaValor(v), f = typeof fp === 'string' ? fp : String((fp && fp.formula) || v);
+  const quien = ordenNombre(rivalId), dueno = ordenNombre(port);
+  const c = await contiendaDuelo({yo: {ref: String(tDe.fichaId || ''), tipo: tDe.tipo, nombre: m.por || nombreDe(tDe), uid: tDe.duenoUid || ''}, deTokenId: deId, aTokenId: rivalId, esperar: true, hab: {
+    nombre: `Mala sombra de ${dueno}`.slice(0, 60), objetivo: 'enemigo',
+    detalle: `Empieza la ronda y ${quien} está pegado a ${dueno}, que lleva la Mala sombra: su Res.Mt contra el Efecto especial de ${m.por || 'quien la echó'} (empate: aguanta). Si pierde, baja 1 lugar en el orden de turnos.`,
+    tira: {formula: f, etq: 'Ef.Esp'}, contra: [{modo: 'resm', stat: 'resm', etq: 'Res.Mt'}], dano: null, empatePierde: true, efectos: []}});
+  if(!c.gana) return null;
+  return c.gana === 'atacante';
 }
 // ---------- 🥁 Marcar el ritmo con varios aliados pegados: elige quien la tiene ----------
 // Lo abre la pantalla del GM al empezar la ronda; contesta el dueño del personaje (o el GM si es un creep, o por él si en 30 s nadie eligió).

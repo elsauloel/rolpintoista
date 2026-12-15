@@ -22,11 +22,11 @@ const Plantillas = (() => {
      En este orden. Lo vacío se omite (salvo id/nombre/detalle/nitrosCosto: nitrosCosto ausente vale lo de siempre al
      cargarla en la ficha, no 0); los efecto* solo si hay efectoNombre; `automatizada` solo cuando es false.
      `original` (2026-10-11, dueño): el texto del borrador de clases del que se adaptó una skill auditada; se ve en «Detalles técnicos». */
-  const HAB = ['id', 'nombre', 'detalle', 'original', 'automatizada', 'modo', 'etiquetas', 'costo', 'nitrosCosto', 'hpCosto', 'turnoAjenoSp', 'xMax', 'costoSube', 'costoSubePor', 'cambioGuardiaMapa',
+  const HAB = ['id', 'nombre', 'detalle', 'reglas', 'original', 'automatizada', 'modo', 'etiquetas', 'costo', 'nitrosCosto', 'hpCosto', 'turnoAjenoSp', 'xMax', 'xMin', 'costoSube', 'costoSubePor', 'cambioGuardiaMapa',
     'tiradaStat', 'tiradaBono', 'tiradaExtra', 'curaHp',
     'efectoNombre', 'efectoTurnos', 'efectoHpTurno', 'efectoEscudo', 'efectoStacks', 'efectoPermanente', 'efectoMods', 'efectoDetalle',
-    'zonaMapa', 'zonaRadio', 'portalMapa', 'aceleradorMapa', 'transfusionMapa', 'empower', 'enyetar', 'reroll', 'parryDistancia', 'contraEsquiva', 'cargaElemental', 'armaElemental', 'azarElegir', 'soloRango', 'unaVezPorTurno', 'trampaColocar', 'duelo',
-    'excavar', 'excavarNo2', 'excavarSp', 'emerger',   // 🕳 Excavar (2026-10-28: también de jugador)
+    'zonaMapa', 'zonaRadio', 'portalMapa', 'aceleradorMapa', 'transfusionMapa', 'transferirSpMapa', 'empower', 'enyetar', 'reroll', 'rerollBono', 'enyetarCastigo', 'sanguijuelaMordida', 'formaPuntos', 'formaAtribTotal', 'parryDistancia', 'parryDistEva', 'vigilanciaPdg', 'vigilanciaDisparos', 'contraEsquiva', 'cargaElemental', 'armaElemental', 'armaDado', 'azarElegir', 'soloRango', 'unaVezPorTurno', 'conArmaRango', 'trampaColocar', 'duelo',
+    'excavar', 'excavarNo2', 'excavarSp', 'emerger', 'piezaDe', 'temblorAbajo', 'excavarPiezas',   // 🕳 Excavar (2026-10-28: también de jugador)
     // Solo en lo subido a la biblioteca (el archivo de fábrica no los lleva): para quién es (P122: 'jugador' paga con
     // SP, 'creep' con cooldown) y en qué lista de "+ Habilidad" aparece (id de clase o '_custom').
     'para', 'clase'];
@@ -68,6 +68,7 @@ const Plantillas = (() => {
   function pasiva(p){
     const out = {nombre: String(p.nombre || ''), detalle: String(p.detalle || ''), jobCosto: (p.jobCosto === 0 || p.jobCosto === '0') ? 0 : Math.max(1, Number(p.jobCosto) || 1),   // (0: la racial, 2026-10-28)
       mods: (p.mods || []).filter(m => m && m.stat).map(m => ({stat: m.stat, val: Number(m.val) || 0}))};
+    if(String(p.reglas || '').trim()) out.reglas = String(p.reglas);   // 📋 el detalle de reglas, aparte (2026-11-27)
     if(Number(p.regenHp)) out.regenHp = Number(p.regenHp);
     if(String(p.estado || '').trim()) out.estado = String(p.estado).trim();   // la pasiva que da un estado (2026-10-16, Vuela)
     if(Array.isArray(p.etiquetas) && p.etiquetas.length) out.etiquetas = [...p.etiquetas];
@@ -96,7 +97,9 @@ const Plantillas = (() => {
     'lento',   // terreno lento (2026-10-04, arena movediza): una vez disparada, cada paso que sale de ella cuesta ese No2
     'explota',   // 💥 (2026-10-17, dueño): al pisarla, el mapa se queda quieto 1,5 s con una explosión y recién después el Anuncio
     'elemento',   // de qué elemento es el daño (2026-10-04): 'fuego' | 'hielo' | 'rayo' | 'toxico' | 'acido' — se resta esa resistencia
-    'perfora', 'adelante', 'visual'];   // 2026-10-27: Perfora N (la Aguja), cae una casilla más allá (el Cordón oculto) y cómo se dibuja ('cordon')
+    'perfora', 'adelante', 'visual',
+    'disparo',
+    'zonaModo'];   // 🔥 cómo pega la zona que deja (P295, 2026-11-25, la Mina napalm): {altura, alEmpezar, porPaso}   // 🎯 qué la dispara (2026-11-10, prueba del dueño): 'centro' = solo la casilla del medio; sin esto, cualquier casilla   // 2026-10-27: Perfora N (la Aguja), cae una casilla más allá (el Cordón oculto) y cómo se dibuja ('cordon')
   function trampaDesde(t){
     if(!t || typeof t !== 'object') return null;
     const n = v => Number(v) || 0;
@@ -150,7 +153,7 @@ const Plantillas = (() => {
     const out = clon(it);
     // `dur` y `armRota` son el desgaste de ESA copia (la de la mochila de alguien), no del diseño: no viajan.
     // `durPorPeso` sí (la durabilidad es una variable de diseño del ítem).
-    ['id', 'imagen', 'equipado', 'cargaActual', '_bib', 'dur', 'armRota', 'reparoRoto'].forEach(k => delete out[k]);
+    ['id', 'imagen', 'equipado', 'cargaActual', '_bib', 'dur', 'durV', 'armRota', 'reparoRoto'].forEach(k => delete out[k]);
     return out;
   }
 

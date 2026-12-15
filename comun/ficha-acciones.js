@@ -112,6 +112,7 @@ const FichaAcciones = (() => {
     if(!it) return null;
     it.unidades = num(it.unidades) - 1;
     purgarSiAgotado(S, key, it.id);
+    Combatiente.volverLimpio(S, 'efectos', 'ankh');   // ☥ al volver se van los estados (el punto común: comun/combatiente.js) — antes de medir el máximo (P386 la B)
     const cc = FichaCalculo.calcular(S);
     const hpmaxAnkh = Number.isNaN(cc.final.hpmax) ? 0 : cc.final.hpmax;
     S.hp = Math.max(1, Math.floor(hpmaxAnkh * 0.25));
@@ -138,6 +139,9 @@ const FichaAcciones = (() => {
     Combatiente.avisarTormenta(((S.meta && S.meta.nombre) || '').trim(), r, motivo);
     return r;
   }
+  // ❤ El aviso del tope de la Vida extra que dejó la última cura con el Relicario (P354): lo toma quien muestra el resultado (consumir).
+  let topeAvisoPend = '';
+  const tomarAvisoTope = () => { const t = topeAvisoPend; topeAvisoPend = ''; return t; };
   function fijarHp(S, valor){
     const c = FichaCalculo.calcular(S);
     const hpmax = Number.isNaN(c.final.hpmax) ? 0 : c.final.hpmax;
@@ -146,8 +150,10 @@ const FichaAcciones = (() => {
     // 🩸 El Relicario de sangre (dueño, 2026-10-27: «toda curación cuenta como vida extra… hasta el final del combate»): lo que una cura pasa del máximo
     // queda como Vida extra (hasta +50 % del máximo, contando la que ya tiene); se va al «Finalizar combate». Una cura a alguien caído no entra.
     if(hpmax > 0 && antes > 0 && num(valor) > hpmax && Combatiente.relicarioEnEquipo(S.inventario)){
-      const exc = Combatiente.excedenteConTope(S.efectos, num(valor) - Math.max(antes, hpmax), hpmax, Combatiente.RELICARIO_TOPE);
-      if(exc > 0) S.efectos = Combatiente.sumarVidaExtra(S.efectos, exc, {finCombate: true, id: uid()});   // ❤ una sola Vida extra (2026-11-03)
+      const rel = (S.inventario || []).find(i => i && i.equipado && num(i.relicario) > 0);   // ❤ de dónde viene (2026-11-26)
+      const ve = Combatiente.sumarVidaExtraTope(S.efectos, num(valor) - Math.max(antes, hpmax), hpmax, {finCombate: true, id: uid(), fuente: (rel && rel.nombre) || 'Relicario de sangre'});   // ❤ una sola Vida extra (2026-11-03), con el tope (P354)
+      S.efectos = ve.estados;
+      if(ve.tope.recortado) topeAvisoPend = `Vida extra (${(rel && rel.nombre) || 'Relicario de sangre'}) ${Combatiente.vidaExtraTopeTxt(ve.tope)}`;
     }
     S.hp = Math.max(0, Math.min(tope, num(valor)));
     if(antes > 0 && S.hp <= 0 && ultimoAlientoListo(S)) ultimoAlientoUsar(S);   // 💍 el Anillo del último aliento (2026-10-18)
@@ -162,30 +168,60 @@ const FichaAcciones = (() => {
     const quien = ((S.meta && S.meta.nombre) || 'Tu personaje').trim();
     try{ if(typeof mesaLinea === 'function') mesaLinea(`💍 ${quien}: el Anillo del último aliento lo sostiene con 1 de vida (una vez por día)`, 'recordatorio'); else if(typeof toast === 'function') toast(`💍 Anillo del último aliento: quedás con 1 de vida`); }catch(err){}
   }
-  // Si el HP llega a 0 y hay un Ankh de Reencarnación en el cinturón, se activa solo (en la mochila no). Devuelve su nombre si se activó.
-  function revisarAnkh(S){
-    if(num(S.hp) > 0) return null;
-    if(S.muerto && S.muerto.definitivo) return null; // muerte definitiva: ya no hay vuelta atrás
-    // 🔥 Llama de Fénix (2026-10-20): revive con toda la vida y todo el SP, Titilando. Va antes que el Ankh (no lo gasta).
-    const conLlama = Combatiente.revivirFenix(S.efectos, typeof estadosPresetFicha === 'function' ? estadosPresetFicha() : []);
-    if(conLlama){
+  /* ☥ Con qué vuelve (dueño, 2026-11-20: «si un jugador tiene un pacto activo y un ankh en el cinturón, al jugador le debe aparecer la opción de qué
+     usar»). Las formas de volver solo cuando la vida llega a 0: la 🔥 Llama de Fénix (toda la vida y el SP), el 😇 Pacto (un cuarto; se gasta) y el
+     ☥ Ankh de Reencarnación del cinturón (un cuarto; se gasta uno; en la mochila no). Con UNA sola, se usa sola, como siempre; con MÁS DE UNA no
+     revive solo: queda caído y quien lo maneja elige (Combatiente.volverOpciones arma el cartel; volverCon aplica SOLO la elegida).
+     formasDeVolver(S) → [{id: 'llama' | 'pacto' | 'ankh', hp (con cuánta vida vuelve), u (los Ankh que tiene)}], sin tocar nada. */
+  function formasDeVolver(S){
+    if(!S || (S.muerto && S.muerto.definitivo)) return [];
+    const c = FichaCalculo.calcular(S), hpmax = Number.isNaN(c.final.hpmax) ? 0 : num(c.final.hpmax), lista = [];
+    if(Combatiente.revivirFenix(S.efectos, [])) lista.push({id: 'llama', hp: Math.max(1, hpmax)});
+    if(S.meta && S.meta.pacto) lista.push({id: 'pacto', hp: Combatiente.pactoVida(hpmax || 1)});
+    const ankh = (S.cinturon || []).filter(i => i && i.nombre === 'Ankh de Reencarnación' && num(i.unidades) > 0);
+    if(ankh.length) lista.push({id: 'ankh', hp: Math.max(1, Math.floor(hpmax * 0.25)), u: ankh.reduce((a, i) => a + num(i.unidades), 0)});
+    return lista;
+  }
+  // Las que tiene para elegir AHORA: caído (vida 0, sin muerte definitiva) y con más de una. Si no, [].
+  // (2026-12-04, dueño: «vamos a quitar que el jugador elija con qué revivir»: se usa la primera del orden fijo. Queda vacía: nadie elige.)
+  const volverPendiente = () => [];
+  // Vuelve con UNA forma (la única que tiene, o la que eligió): gasta solo esa. → su nombre ('Llama de Fénix' | 'El Pacto' | el del Ankh) o null.
+  function volverCon(S, id){
+    if(!S || num(S.hp) > 0 || (S.muerto && S.muerto.definitivo)) return null;
+    if(id === 'llama'){
+      // 🔥 Llama de Fénix (2026-10-20): revive con toda la vida y todo el SP, Titilando.
+      const conLlama = Combatiente.revivirFenix(S.efectos, typeof estadosPresetFicha === 'function' ? estadosPresetFicha() : []);
+      if(!conLlama) return null;
       S.efectos = conLlama;
+      Combatiente.volverLimpio(S, 'efectos', 'llama');   // ☥ al volver se van los estados (Titilando queda)
       const cf = FichaCalculo.calcular(S);
       S.hp = Math.max(1, Number.isNaN(cf.final.hpmax) ? 1 : num(cf.final.hpmax));
       S.spGastado = 0;
       return 'Llama de Fénix';
     }
-    // 😇 El Pacto (2026-10-28): revive solo, Titilando, y se gasta. Va antes que el Ankh (no lo gasta).
-    if(S.meta && S.meta.pacto){
+    if(id === 'pacto'){
+      // 😇 El Pacto (2026-10-28): revive con un cuarto, Titilando, y se gasta.
+      if(!(S.meta && S.meta.pacto)) return null;
+      Combatiente.volverLimpio(S, 'efectos', 'pacto');   // ☥ al volver se van los estados — antes de medir el máximo (P386 la B)
       const cp = FichaCalculo.calcular(S);
       S.meta.pacto = false;
       S.hp = Combatiente.pactoVida(Number.isNaN(cp.final.hpmax) ? 1 : cp.final.hpmax);
       ponerTitilando(S);
       return 'El Pacto';
     }
-    const idx = S.cinturon.findIndex(i => i.nombre === 'Ankh de Reencarnación' && num(i.unidades) > 0);
-    if(idx < 0) return null;
-    return aplicarRevivirConAnkh(S, 'cinturon', S.cinturon[idx].id);
+    if(id === 'ankh'){
+      const it = (S.cinturon || []).find(i => i && i.nombre === 'Ankh de Reencarnación' && num(i.unidades) > 0);
+      return it ? aplicarRevivirConAnkh(S, 'cinturon', it.id) : null;
+    }
+    return null;
+  }
+  // Si el HP llega a 0 y tiene con qué volver, se activa sola. Con más de una, en el orden fijo (dueño, 2026-10-28 y 2026-12-04: «quitar que el
+  // jugador elija»): 🔥 la Llama de Fénix, 😇 el Pacto, ☥ el Ankh del cinturón (el orden de formasDeVolver). Devuelve su nombre si se activó.
+  function revisarAnkh(S){
+    if(num(S.hp) > 0) return null;
+    if(S.muerto && S.muerto.definitivo) return null; // muerte definitiva: ya no hay vuelta atrás
+    const formas = formasDeVolver(S);
+    return formas.length ? volverCon(S, formas[0].id) : null;
   }
   // ✚ Revivir (2026-10-02, A6b; antes calcularHpRevivir de la ficha, js/11): con cuánto HP revive — un % del máximo o un valor neto,
   // mínimo 1. → {hpmax, val}. El diálogo lo pone cada pantalla; revivir(S, val) deja el HP (y el estado de muerte, al día).
@@ -233,9 +269,11 @@ const FichaAcciones = (() => {
   }
   function revisarMuerte(S){
     if(!S.muerto) S.muerto = {activo:false, turnos:5, definitivo:false};
+    Combatiente.caidasInvocaciones(S.invocaciones);   // ☠ una invocación en 0 también pierde los estados (2026-11-28; la cuenta la pantalla: caidaTomar)
     if(num(S.hp) > 0){
       if(S.muerto.activo){
         S.muerto = {activo:false, turnos:5, definitivo:false};
+        Combatiente.volverLimpio(S, 'efectos', 'revive');   // ☥ estaba caído y vuelve, de la forma que sea (✚, Revive, o ya limpio por volverCon): se van los estados
         ponerTitilando(S);
         return {vivo: true, revivio: true};
       }
@@ -244,9 +282,24 @@ const FichaAcciones = (() => {
     if(!S.muerto.activo && !S.muerto.definitivo){
       S.muerto.activo = true;
       S.muerto.turnos = 5;
-      return {vivo: false, cayo: true};
+      const sacados = Combatiente.caerLimpio(S, 'efectos');   // 💀 al caer se van los estados (P257, 2026-11-21)
+      if(typeof Transformacion !== 'undefined') Transformacion.alDia(S);   // 🐺 transformado: al caer vuelve a su forma (se va el arma natural)
+      return {vivo: false, cayo: true, sacados};
     }
     return {vivo: false, cayo: false};
+  }
+
+  /* 🔥 El Arma elemental va con el arma (2026-11-28, P374): un estado con `armaDe` se va si esa arma ya no está en la mano (la guardó, la cambió,
+     la dio, la vendió, se le cayó o se le rompió). → los sacados [{nombre, arma}] (Combatiente.armaFueraTxt arma el aviso). Lo llaman la ficha
+     (refresh) y el mapa (bnRevisarVida, y al caérsele el arma). */
+  function armasEnLaMano(S){
+    const roto = it => typeof FichaCalculo !== 'undefined' && FichaCalculo.itemRoto ? FichaCalculo.itemRoto(it) : false;
+    return (S.inventario || []).filter(i => i && i.equipado === true && Combatiente.esArmaDeMano(i) && !roto(i)).map(i => ({id: String(i.id || ''), nombre: String(i.nombre || '')}));
+  }
+  function revisarArmaDeEstados(S){
+    if(!S || !Array.isArray(S.efectos) || !Array.isArray(S.inventario)) return [];
+    if(typeof Transformacion !== 'undefined') Transformacion.alDia(S);   // 🐺 sin el estado «Transformado», el arma natural se va
+    return Combatiente.quitarEstadosDeArmaFuera(S.efectos, armasEnLaMano(S));
   }
 
   /* ---------- Consumir un ítem (js/06, el botón Consumir; js/02 y js/09) ---------- */
@@ -275,7 +328,7 @@ const FichaAcciones = (() => {
     if(it){
       const r = Math.min(Math.max(0, Math.round(num(q))), FichaCalculo.armRotaDe(it));
       it.armRota = FichaCalculo.armRotaDe(it) - r;
-      it.dur = Math.min(FichaCalculo.durMax(it), FichaCalculo.durActual(it) + r);
+      it.dur = Math.min(FichaCalculo.durMax(it), FichaCalculo.durActual(it) + r); it.durV = Combatiente.DUR_VERSION;
       return r ? `🔨 ${it.nombre}: −${fmt(r)} de Armadura rota${it.armRota ? ` (le queda ×${fmt(it.armRota)})` : ''}` : '';
     }
     const e = Combatiente.repararArmRotaEstados(S.efectos, q);
@@ -292,6 +345,14 @@ const FichaAcciones = (() => {
     const r = FichaHabilidades.aplicarEfectoDeConsumo(S, it, presets);
     if(!r) return null;
     if(!r.ok){ toast(`Inmune ahora mismo${r.motivo === 'inmune' ? '' : ` (${r.motivo})`} — ${r.nombre} no hizo efecto`); return null; }
+    if(r.tope && r.tope.recortado) toast(`❤ Vida extra ${Combatiente.vidaExtraTopeTxt(r.tope)}`);   // ❤ el tope (P354)
+    // 🔥 También a sus invocaciones en juego (el Frenesí del Summoner, 2026-12-07: «el summoner y todas sus invocaciones»).
+    if(it && it.efectoInvocaciones) (S.invocaciones || []).forEach(inv => { if(inv && inv.activa !== false && !inv.desinvocada && num(inv.hp) > 0){ inv.estados = Array.isArray(inv.estados) ? inv.estados : []; Combatiente.agregarEstado(inv.estados, {...structuredClone(r.estado), id: Math.random().toString(36).slice(2, 9)}); } });
+    // 🔥 Solo a las invocaciones (dueño, 2026-12-14, P473: «el mismo invocador no tiene el bono del frenesí»): se le saca al que la usó.
+    if(it && it.efectoSoloInvocaciones){
+      S.efectos = (S.efectos || []).filter(e => e !== r.estado && !(e && r.estado && e.id === r.estado.id));
+      if(!FichaHabilidades.invocacionesActivas(S).length) toast(`${it.nombre}: no tenés invocaciones en juego, no le llega a nadie`);
+    }
     return r.estado;
   }
   // Las tiradas propias del ítem (su stat con su bono, y su fórmula), armadas sin publicar: [{origen, r} | {error}].
@@ -307,7 +368,7 @@ const FichaAcciones = (() => {
     const formula = (it.tiradaExtra || '').trim();
     if(formula){
       const r = tirarDados(formula);
-      if(r) out.push({origen: it.nombre, r});
+      if(r) out.push({origen: it.nombre, r, formula: true});
     }
     return out;
   }
@@ -415,12 +476,15 @@ const FichaAcciones = (() => {
       // el clamp contra hpmax lo bajaría igual (con la ficha recién
       // abierta hpmax es 0 y eso mataba al personaje de una).
       // Mano de boticario (2026-10-05): suma a lo que cura una poción.
-      const boticario = num(it.curahp) > 0 ? num(FichaCalculo.calcular(S).final.boticario) : 0;
+      const boticario = num(it.curahp) > 0 ? num(FichaCalculo.calcular(S).final.boticario) + Math.max(0, num(FichaCalculo.calcular(S).final.curamas)) : 0;   // · 💚 Manos de curandero, +5 a la poción (2026-11-06)
       let curaNo = '';   // 🌑 la cura no entró (2026-10-26, visto en el mapa: con Sanguijuela el aviso decía «+25 HP» y la vida no subía)
       if(num(it.curahp)){
         const entra = Combatiente.curaQueEntra(S.hp, num(it.curahp) + boticario, S.efectos);
         const robo = Combatiente.curaRobada(S.hp, num(it.curahp) + boticario, S.efectos);   // 🪱 la Sanguijuela se la lleva (2026-11-03)
+        tomarAvisoTope();
         if(entra) ui.fijarHp(num(S.hp) + entra);
+        if(entra < 0) curaNo = Combatiente.sequiaTxt(entra);   // 🏜 (2026-12-09)
+        else if(entra) {}
         else if(robo) curaNo = (typeof EstadosAplicar !== 'undefined' && EstadosAplicar.curaRobadaEnviar ? EstadosAplicar.curaRobadaEnviar(robo, ((S.meta && S.meta.nombre) || '').trim()) : Combatiente.curaRobadaTxt(robo, ((S.meta && S.meta.nombre) || '').trim()));
         else if(num(it.curahp) > 0) curaNo = num(S.hp) > 0 ? 'no se cura (Herida sombría)' : 'está caído: una cura no lo levanta';   // 🌑 Herida sombría
       }
@@ -434,7 +498,7 @@ const FichaAcciones = (() => {
       // Cura estados por grupo (P180): Vendas, Antídoto, Té de tilo, Sales aromáticas, Ungüento de la Turca, Mate cebado; el Cura Plus, todos.
       const curados = Combatiente.curaDeItem(it).length ? Combatiente.curarEstados(S.efectos, Combatiente.curaDeItem(it)) : null;
       if(curados && curados.sacados.length) S.efectos = curados.quedan;
-      ui.tirarExtra(it);
+      const extra = ui.tirarExtra(it);   // 🎲 devuelve {formula: r} si tiró la fórmula del ítem (la de un consumible a mano va a su línea de la Mesa, P284)
       const spRestaurado = restaurarSpDeConsumo(S, it);
       const reparados = it.nombre === 'Oleo reparador' ? repararArmadura(S) : 0;
       const armRotaTxt = num(it.reparaArmRota) > 0 ? repararArmRota(S, it.reparaArmRota) : '';
@@ -450,7 +514,7 @@ const FichaAcciones = (() => {
       ui.cambio([key, ...(armRotaTxt ? ['inventario'] : []), ...(efecto || reparados || armRotaTxt || (curados && curados.sacados.length) ? ['efectos'] : []), ...(it.invocaTemporal ? ['invocaciones'] : []), 'vitals', 'nitros']);
       const partes = [];
       if(curaNo) partes.push(`❌ ${curaNo}`);
-      else if(it.curahp) partes.push(`${num(it.curahp)>=0?'+':''}${fmt(num(it.curahp) + boticario)} HP${boticario ? ` (+${fmt(boticario)} de Mano de boticario)` : ''}`);
+      else if(it.curahp) partes.push(`${num(it.curahp)>=0?'+':''}${fmt(num(it.curahp) + boticario)} HP${boticario ? ` (+${fmt(boticario)} : Mano de boticario o Manos de curandero)` : ''}`);
       if(spRestaurado) partes.push(`+${fmt(spRestaurado)} SP`);
       partes.push(`-${costoNitros} No2${sac.saque && sac.saque.sale ? ' (Saque rápido)' : sac.bolsillo ? ' (Bolsillo exterior)' : sac.alquimista ? ' (Anillo del alquimista)' : ''}`);
       if(cargaMax > 1) partes.push(gastoUnidad ? 'última carga usada' : `carga ${carga}/${cargaMax}`);
@@ -459,15 +523,18 @@ const FichaAcciones = (() => {
       if(armRotaTxt) partes.push(armRotaTxt);
       if(reviveTxt) partes.push(reviveTxt);
       if(curadosTxt) partes.push(curadosTxt);
+      { const t = tomarAvisoTope(); if(t) partes.push('❤ ' + t); }   // ❤ el Relicario topeado (P354)
+      const aMano = Combatiente.consumoAMano(it) ? Combatiente.consumoAManoMesa(it, extra && extra.formula) : '';   // ✋ un consumible propio: lo resuelve la mesa (2026-11-22)
+      if(aMano) partes.push(`✋ el efecto, a mano${Combatiente.consumoTirada(it) ? ` · 🎲 ${Combatiente.consumoTirada(it)}${extra && extra.formula ? ` = ${extra.formula.total}` : ''}` : ''}`);
       ui.toast(`${it.nombre}: ${partes.join(' · ')}`);
       // El anuncio (dueño, 2026-10-05: «se anuncia en el log y en la crónica»): una línea en la Mesa y, en el mapa, la Crónica para los demás.
       const quien = (S.meta && S.meta.nombre) || 'Alguien';
-      const publicas = [...(curaNo ? [`❌ ${curaNo}`] : it.curahp ? [`${num(it.curahp) >= 0 ? '+' : ''}${fmt(num(it.curahp) + boticario)} HP`] : []), ...(efecto ? [efecto.nombre] : []), ...(revive ? [`✚ revive a ${revive.nombre}`] : []), ...(curados && curados.sacados.length ? [`🩹 se le fue ${curados.sacados.join(', ')}`] : []), ...(armRotaTxt && !/no tenía/.test(armRotaTxt) ? [armRotaTxt] : [])];   // 🔨 el Ungüento también en la Mesa
+      const publicas = [...(curaNo ? [`❌ ${curaNo}`] : it.curahp ? [`${num(it.curahp) >= 0 ? '+' : ''}${fmt(num(it.curahp) + boticario)} HP`] : []), ...(efecto ? [efecto.nombre] : []), ...(revive ? [`✚ revive a ${revive.nombre}`] : []), ...(curados && curados.sacados.length ? [`🩹 se le fue ${curados.sacados.join(', ')}`] : []), ...(armRotaTxt && !/no tenía/.test(armRotaTxt) ? [armRotaTxt] : []), ...(aMano ? [aMano] : [])];   // 🔨 el Ungüento también en la Mesa
       const resultado = [publicas.join(' · '), sac.saque ? sac.saque.txt : '', sac.alquimista ? '💍 Anillo del alquimista: no costó No2' : ''].filter(Boolean).join(' · ');
       const anuncio = {titulo: `${quien} usó ${it.nombre}`, resultado, texto: `🧪 ${quien} usó ${it.nombre}${resultado ? ': ' + resultado : ''}`, item: it.nombre, saqueSalio: !!(sac.saque && sac.saque.sale)};
       if(it.trampaDatos){}   // una trampa: ya la anunció TokensAuto (🎭 acción incierta para el rival, 2026-10-09)
       else if(ui.anunciar) ui.anunciar(anuncio);
-      else{ if(typeof mesaLinea === 'function') mesaLinea(anuncio.texto); if(anuncio.saqueSalio) ui.toast(`⚡ Saque rápido: sacar ${it.nombre} del cinturón no te costó No2`); }
+      else{ if(typeof mesaLinea === 'function') mesaLinea(anuncio.texto); if(anuncio.saqueSalio) ui.toast(Combatiente.saqueRapidoToast(it.nombre)); }
     }
   }
 
@@ -502,7 +569,9 @@ const FichaAcciones = (() => {
     const ronda = typeof window !== 'undefined' && typeof window.rondaDeCombate === 'function' ? window.rondaDeCombate() : null;
     const usadoG = ronda !== null && ronda !== undefined ? (S.meta && S.meta.gauchitoRonda) === ronda : num((S.ataquesArma || {})._gauchito) > 0;
     const conG = Combatiente.conGauchito(S.efectos, statId, tieneG, usadoG);
-    const r = Combatiente.tirarStat(valor, conG || S.efectos, statId, {extra});
+    let r = Combatiente.tirarStat(valor, conG || S.efectos, statId, {extra});
+    if(r && statId === 'ini') r = Combatiente.conIniFijo(r, FichaCalculo.iniFijo(S));   // 💨 la Prisa: +5 fijo al resultado (2026-11-22)
+    if(r && statId === 'ini') r = Combatiente.conSobrepesoIni(r, FichaCalculo.calcular(S).sobrecarga);   // ⚖ el sobrepeso resta a la Iniciativa (2026-11-23, P312)
     if(conG && r){
       S.ataquesArma = {...(S.ataquesArma || {}), _gauchito: 1};
       if(ronda !== null && ronda !== undefined) S.meta = {...(S.meta || {}), gauchitoRonda: ronda};
@@ -541,13 +610,16 @@ const FichaAcciones = (() => {
     return true;
   }
   // Parry: siempre 1 No2 (Combatiente.costoParry); queda esperando su Bloqueo con esa misma arma o escudo.
-  function parryConArma(S, arma, forzar, ui){
+  // `o.disparo` (2026-11-11): un Parry contra un disparo («Poner escudo»): no hay Bloqueo después.
+  function parryConArma(S, arma, forzar, ui, o){
     // Parada fácil (escudos de Buena calidad, 2026-10-06): el primer Parry del turno, gratis. La marca se vacía al empezar su turno.
-    const fin = FichaCalculo.calcular(S).final;
+    const calc = FichaCalculo.calcular(S), fin = calc.final;
     const gratis = Combatiente.parryGratis(st => fin[st], num((S.ataquesArma || {})._parry));
-    const costo = gratis ? 0 : Combatiente.conExtenuado(S.efectos, Combatiente.costoParry());   // + Extenuado
+    // ⚖ Con sobrepeso, +1 No2 (2026-11-11; con Parada fácil, solo ese 1) · + Extenuado
+    const costo = Combatiente.conExtenuado(S.efectos, Combatiente.costoParrySobrepeso(gratis, calc.sobrecarga));
+    const sobreTxt = Combatiente.recargoSobrepeso(calc.sobrecarga) ? ' (+1 por sobrepeso)' : '';
     if(Combatiente.defensaSinNo2(S.nitros, costo)){   // ya en negativo (2026-10-23) · ⚖ la regla se puede saltar con la mesa (2026-11-03)
-      Combatiente.reglaNo2({nombre: ((S.meta && S.meta.nombre) || 'Tu personaje').trim(), nitros: S.nitros, accion: `Parry${arma ? ' con ' + arma.nombre : ''}`}, () => parryConArma(S, arma, forzar, ui));
+      Combatiente.reglaNo2({nombre: ((S.meta && S.meta.nombre) || 'Tu personaje').trim(), nitros: S.nitros, accion: `Parry${arma ? ' con ' + arma.nombre : ''}`}, () => parryConArma(S, arma, forzar, ui, o));
       return;
     }
     S.ataquesArma = {...(S.ataquesArma || {}), _parry: 1};
@@ -559,7 +631,7 @@ const FichaAcciones = (() => {
     Combatiente.avisarDeudaNo2({nombre: ((S.meta && S.meta.nombre) || '').trim(), accion: `Parry${con}`, costo, quedan: num(S.nitros)});
     ui.setParry(arma ? arma.id : null);   // queda esperando su Bloqueo (si ganás el Parry)
     tirarValorStat(S, arma ? `Parry · ${arma.nombre}` : 'Parry', FichaCombate.statParaArma(S, 'parry', arma), 'parry', undefined, undefined, undefined, ui);
-    ui.toast(`Parry${con}: ${gratis ? 'gratis (Parada fácil)' : `−${fmt(costo)} No2`} · te quedan ${fmt(num(S.nitros))}${arma ? ' · si lo ganás, tirá el Bloqueo' : ''}`);
+    ui.toast(`Parry${con}: ${!costo ? 'gratis (Parada fácil)' : `−${fmt(costo)} No2${sobreTxt}`} · te quedan ${fmt(num(S.nitros))}${o && o.disparo ? ' · si lo ganás, el disparo queda parado (contra un disparo no hay Bloqueo)' : arma ? ' · si lo ganás, tirá el Bloqueo' : ''}`);
     ui.cambio(['refresh', 'botonera']);
   }
   // Bloqueo: tu Bloqueo (de Fuerza) MÁS el peso del arma o escudo; esa suma es el dado.
@@ -601,7 +673,7 @@ const FichaAcciones = (() => {
   }
   // Daño del arma (con lo que suma el stat Daño) y sus efectos al golpear.
   function tirarDanoDeArma(S, it, ui){
-    const dmg = FichaCalculo.calcular(S).final.dmg;
+    const dmg = FichaCombate.dmgParaArma(S, it);   // sin los bonos de daño de la otra arma (2026-11-07)
     const r = tirarDados(FichaCombate.armaDanoTxt(it, dmg));
     if(!r) return;
     gastarUnaTirada(S, r, ui, true);   // 💪 el +3 ya venía en el Daño
@@ -611,7 +683,7 @@ const FichaAcciones = (() => {
   function pedirArmaYTirar(S, ui){
     const armas = FichaCombate.armasEquipadasConDano(S);
     if(!armas.length){   // sin arma: el daño sin arma (provisorio, P150)
-      const r = tirarDados(FichaCombate.danoSinArmaTxt(FichaCalculo.calcular(S).final.dmg));
+      const r = tirarDados(FichaCombate.danoSinArmaTxt(FichaCombate.dmgParaArma(S, null)));   // (con la maestría de su Tipo, P260 (4))
       if(r){ gastarUnaTirada(S, r, ui, true); ui.registrarTirada('Sin arma', r); }
       return;
     }
@@ -722,12 +794,27 @@ const FichaAcciones = (() => {
   function limiteCostoX(S, cual, it){
     if(cual === 'hp') return Math.max(0, Math.floor(num(FichaCalculo.calcular(S).final.esp)));   // la vida en X: como mucho tu Especial (Balas de sangre)
     const f = cual === 'sp' ? IT2().limiteXSp : IT2().limiteXNitros;
-    const base = typeof f === 'function' ? f(FichaCalculo.calcular(S)) : null, xm = it && num(it.xMax) > 0 ? num(it.xMax) : null;
+    const base = typeof f === 'function' ? f(FichaCalculo.calcular(S)) : null, xm = xMaxDe(S, it);
     return base === null ? xm : xm === null ? base : Math.min(base, xm);
+  }
+  // El tope propio de la habilidad: un número (Apuntar, Amplificar daño: 3) o un atributo («agl»: la Carga, hasta tu Agilidad, 2026-12-12). → número o null.
+  const XMAX_STAT = {con: 'Constitución', fue: 'Fuerza', agl: 'Agilidad', des: 'Destreza', esp: 'Especial'};
+  function xMaxDe(S, it){
+    const v = it && it.xMax;
+    if(XMAX_STAT[v]) return Math.max(1, Math.floor(num(FichaCalculo.calcular(S).final[v])));
+    return num(v) > 0 ? num(v) : null;
+  }
+  // El texto del tope: «X: de 1 a 3.» o «X: de 1 a 7 (tu Agilidad).»; '' sin tope propio.
+  function xMaxTxt(S, it){
+    const m = xMaxDe(S, it);
+    return m === null ? '' : `X: de ${fmt(Math.max(1, Math.round(num(it.xMin)) || 1))} a ${fmt(m)}${XMAX_STAT[it.xMax] ? ` (tu ${XMAX_STAT[it.xMax]})` : ''}.`;
   }
   async function ejecutarHabilidad(S, id, armaId, forzar, ui, vSel){
     let it = S.habilidades.find(h => h.id === id);
     if(!it) return;
+    // 🐺 Transformado (Summoner, 2026-12-07): sus otras habilidades avisan y dejan seguir (la mesa decide); la de la forma (`deForma`), no.
+    if(!it.transformacion && !it.deForma && !(typeof Transformacion !== 'undefined' && Transformacion.esDeForma && Transformacion.esDeForma(it)) && !forzar && typeof Transformacion !== 'undefined' && Transformacion.activo(S)
+      && !(await (ui.confirmar || (txt => Confirmar.preguntar(txt, {titulo: it.nombre, icono: '🐺', si: 'Usarla igual'})))(`Estás transformado: en esta forma no usás tus otras habilidades (sí podés comandar a tus invocaciones). ¿Usar ${it.nombre} igual?`))) return;
     // 📣 Manual: "Anunciar" solo publica la descripción en la Mesa.
     if(FichaBotonera.modoHab(it) === 'manual'){
       ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || '');
@@ -738,10 +825,58 @@ const FichaAcciones = (() => {
     const sil = Combatiente.preguntaSilencio(S.efectos, it, '', ui.yo ? (ui.yo() || {}).ref : '');   // (con la ficha: el Tótem de silencio del mapa)
     if(sil && !(await (ui.confirmar || (txt => Confirmar.preguntar(txt, {titulo: 'Silencio', icono: '🤐', si: 'Usarla igual'})))(sil))) return;
     if(Combatiente.tipoEjecucion(FichaBotonera.dueloDe(it)) === 'flash'){ ui.flashFuera(it); return; }   // ⚡ su propia regla de costo (P136)
+    /* 🐺 La Transformación (Summoner, 2026-12-07): transformado, la misma habilidad vuelve a la forma normal (sin costo); sin forma, se arma primero;
+       con forma, transformarse o editarla (Transformacion.antesDeUsar). Transformado, las otras habilidades avisan y dejan seguir (la mesa decide). */
+    if(it.transformacion && typeof Transformacion !== 'undefined'){
+      if(vSel !== 'transformar'){ const r = await Transformacion.antesDeUsar(S, it, ui); if(r !== 'transformar') return; vSel = 'transformar'; }
+    }
     /* 🎰 Arma elemental del Support (2026-11-01, dueño: «un precio un poquito más barato en SP que te haga elegir el elemento al azar, con el rodillo…
        y 1 SP más para elegir»): antes de cobrar, ¿al azar (su costo) o eligiendo (`azarElegir.sp` de más)? Sigue con una copia: la Ejecución de ese
        elemento y el SP de esa manera. `vSel`: lo ya elegido (si hay que volver a llamar por los No2, no pregunta otra vez). */
-    if(it.armaElemental || (Array.isArray(it.variantes) && it.variantes.length && it.azarElegir)){
+    /* 🐾 Un creep de la bolsa (Summoner, dueño 2026-12-07): antes de cobrar, qué creep de nivel 1 de la bolsa (CREEPS_BASE): elegido en dos pasos (de
+       dónde sale y cuál) o, con `invocaCreep.azar` (el «Creep al azar»), sorteado. Sigue con una copia que lleva el elegido (`_creep`); invocarConHab arma su tarjeta. */
+    /* 🐾 Invocar Creep (dueño, 2026-12-08): el creep propio, armado una vez (Transformacion.antesDeInvocar: armarlo, invocarlo o editarlo). */
+    if(it.invocaForma && typeof Transformacion !== 'undefined'){
+      if(vSel !== 'invocar'){ const r = await Transformacion.antesDeInvocar(S, it, ui); if(r !== 'invocar') return; vSel = 'invocar'; }
+    }
+    if(it.invocaCreep){
+      let c = vSel;
+      if(!c){ c = await elegirCreepBolsa(it, ui); if(!c) return; }
+      // ⬆ Nivel 2 (P474, dueño 2026-12-14: «en principio los elige el jugador»): el creep de nivel 1 con `masPuntos` de atributos de más, repartidos acá.
+      const mas = Math.round(num(it.invocaCreep.masPuntos));
+      let extra = it._extra || null;
+      if(mas > 0 && !extra){ extra = await repartirPuntosCreep(c, mas, it, ui); if(!extra) return; }
+      it = {...it, _creep: c, ...(extra ? {_extra: extra} : {})};
+      vSel = c;
+    }
+    /* 🌱 Variantes a elegir, sin azar (2026-12-06, la Raíz Tentacular: «el summoner elige cada vez» Ataque o Atrapar): `variantesElegir` + `variantes`
+       [{clave, nombre, icono, que, duelo}]; mismo costo. Sigue con una copia con la Ejecución de la elegida. */
+    if(Array.isArray(it.variantes) && it.variantes.length && it.variantesElegir && !it.azarElegir){
+      let v = vSel;
+      if(!v){
+        const elegir = ui.elegir || ((t, op) => Confirmar.elegir(t, op));
+        const clave = await elegir(`¿Qué hace ${it.nombre}?`, {titulo: it.nombre, icono: it.variantesIcono || '✨', no: 'Cancelar',
+          opciones: it.variantes.map(x => ({valor: x.clave, texto: `${x.icono || ''} ${x.nombre}`.trim(), detalle: x.que || ''}))});
+        v = clave ? it.variantes.find(x => x.clave === clave) : null;
+        if(!v) return;
+        /* 🐝 Después de la variante, una de sus opciones (2026-12-08, las abejas de Bizzante: «primero cuál de las tres y después la habilidad»):
+           `opcionesInvocacion` = {pregunta, opciones: [{clave, nombre, icono, que, arma: {efectosGolpe}, equipo, estados, pasivas}]} (en la
+           habilidad o en la variante). Viaja en la variante elegida (`_op`); invocarConHab la pone en la invocación (aplicarOpcionInv). */
+        const oi = v.opcionesInvocacion || it.opcionesInvocacion;
+        if(oi && Array.isArray(oi.opciones) && oi.opciones.length){
+          const elegir = ui.elegir || ((t, op) => Confirmar.elegir(t, op));
+          const ck = await elegir(oi.pregunta || `¿Qué trae ${v.nombre}?`, {titulo: v.nombre, icono: it.variantesIcono || '✨', no: 'Cancelar',
+            opciones: oi.opciones.map(x => ({valor: x.clave, texto: `${x.icono || ''} ${x.nombre}`.trim(), detalle: x.que || ''}))});
+          const op = ck ? oi.opciones.find(x => x.clave === ck) : null;
+          if(!op) return;
+          v = {...v, _op: op};
+        }
+      }
+      // 🌀 Una variante que invoca (Invocar Elemental, 2026-12-07): sigue con la elegida (`_variante`); invocarConHab arma su tarjeta (tarjetaDeVariante).
+      it = v.invocaPlantilla ? {...it, _variante: v} : {...it, nombre: `${it.nombre}: ${v.nombre}`, duelo: JSON.parse(JSON.stringify(v.duelo || {}))};
+      vSel = v;
+    }
+    if(it.armaElemental || Combatiente.esArmaElementalHab(it) || (Array.isArray(it.variantes) && it.variantes.length && it.azarElegir)){   // (una copia vieja sin la marca, 2026-12-05)
       const vs = Array.isArray(it.variantes) && it.variantes.length ? it.variantes : Combatiente.armaElementalVariantes();
       const masSp = Math.max(0, Math.round(num(((it.azarElegir || Combatiente.AZAR_ELEGIR) || {}).sp)));
       let v = vSel;
@@ -753,7 +888,7 @@ const FichaAcciones = (() => {
         v = {...r.variante, _modo: r.elegido ? 'elegir' : 'azar'};
       }
       const base0 = it;
-      it = {...it, nombre: `${it.nombre}: ${v.nombre}${v._modo === 'azar' ? ' (🎰 al azar)' : ''}`, duelo: JSON.parse(JSON.stringify(v.duelo)),
+      it = {...it, nombre: `${it.nombre}: ${v.nombre}${v._modo === 'azar' ? ' (🎰 al azar)' : ''}`, duelo: Combatiente.conArmaDado(JSON.parse(JSON.stringify(v.duelo)), base0.armaDado),   // 🎲 su dado (2026-12-05)
         costo: String(Math.max(0, Math.round(num(FichaHabilidades.parseCostoSp(base0.costo)))) + (v._modo === 'elegir' ? masSp : 0))};
       vSel = v;
     }
@@ -762,7 +897,26 @@ const FichaAcciones = (() => {
        ui.bajoTierra() (true / false; null sin token), ui.excavar() (→ true si se metió) y ui.emerger(seguir) (vtt-hexgrid/js/11 y 46). */
     const abajo = it.excavar && it.emerger && ui.bajoTierra ? ui.bajoTierra() : undefined;
     if(abajo === null){ ui.toast(`${it.nombre}: tu personaje no tiene token en este mapa`); return; }
-    if(abajo === false){
+    // 🧩 Recién salido (dueño, 2026-12-11): salió con ⬆ Salir y no se movió (misma casilla y ronda): el botón da el golpe con su bono, sin volver a meterse.
+    const pz = Combatiente.excavarPiezas(it);   // 🧩 las piezas que eligió (2026-12-15): sin el golpe, no hay «recién salido» ni salir apuñalando
+    const recien = abajo === false && pz.golpe && !!(ui.recienSalido && ui.recienSalido());
+    // 🌋 Desde abajo, el Temblor (dueño, 2026-12-11: «a los jugadores con excavar… con el temblor y todo»): se elige entre salir golpeando y el temblor;
+    // el temblor sigue el camino de una habilidad común (una onda de Fuerza, Sentado sin daño) y, al lanzarse, el d10 del mapa (ui.temblorSalida).
+    const conTemblor = !!(it.temblorAbajo && it.temblorAbajo.duelo && pz.temblor);
+    if(abajo === true && (conTemblor || !pz.golpe)){
+      const tb = it.temblorAbajo || {}, spG = FichaHabilidades.parseCostoSp(it.costo);
+      const ops = [
+        ...(pz.golpe ? [{valor: 'golpe', texto: '🗡 Salir apuñalando', detalle: `${fmt(num(spG))} SP y lo de un ataque: +${fmt(num((it.emerger || {}).pdg))} PdG, sin Parry ni bloqueo${num(((it.duelo || {}).arma || {}).critBono) ? ` y Crítico frecuente +${fmt(num(((it.duelo || {}).arma || {}).critBono))}` : ''}, deja Rengo`}] : []),
+        ...(conTemblor ? [{valor: 'temblor', texto: `🌋 ${tb.nombre || 'Temblor subterráneo'}`, detalle: `${num(tb.nitrosCosto) ? fmt(num(tb.nitrosCosto)) + ' No2 y ' : ''}${fmt(num(tb.costo))} SP${tb.flash ? ' (⚡ Flash)' : ''}: Sentado a los pegados, sin daño; d10 de 1 a ${fmt(num(tb.sale) || 4)}, salís`}] : []),
+        ...(!pz.golpe ? [{valor: 'salir', texto: '⬆ Salir', detalle: 'salís en tu casilla, sin atacar'}] : [])];
+      const que = ops.length === 1 ? ops[0].valor : await (ui.elegir || ((t, op) => Confirmar.elegir(t, op)))('¿Qué hacés desde abajo?', {titulo: it.nombre, icono: '🕳', no: 'Cancelar', opciones: ops});
+      if(!que) return;
+      if(que === 'salir'){ if(ui.salirSinAtacar) ui.salirSinAtacar(); else ui.toast('Para salir, ⬆ Salir (abajo, sobre el mapa)'); return; }
+      if(que === 'temblor') it = {...it, nombre: `${it.nombre}: ${tb.nombre || 'Temblor subterráneo'}`, detalle: tb.detalle || it.detalle, costo: String(tb.costo), nitrosCosto: num(tb.nitrosCosto),
+        tiradaStat: 'fue', duelo: JSON.parse(JSON.stringify(tb.duelo)), excavar: false, emerger: null, temblorAbajo: null, _temblorAbajo: true, _temblorSale: num(tb.sale) || 4,
+        ...(tb.flash ? {flash: true, turnoAjenoSp: String(tb.turnoAjenoSp || num(tb.costo) * 2)} : {})};   // ⚡ Flash (dueño, 2026-12-11): en turno ajeno, el doble de SP y sin No2
+    }
+    if(abajo === false && !recien){
       // Meterse (dueño, 2026-10-28): 1 No2 y 1 SP (`excavarNo2`, `excavarSp`); salir atacando, lo de la habilidad (2 SP y los No2 del ataque).
       const costoE = Math.max(0, Math.round(num(it.excavarNo2 !== undefined ? it.excavarNo2 : 1)));
       const spE = Math.max(0, Math.round(num(it.excavarSp)));
@@ -776,9 +930,14 @@ const FichaAcciones = (() => {
       ui.toast(`🕳 ${it.nombre}: te metiste bajo tierra${costoE ? ` · −${fmt(costoE)} No2` : ''}${spE ? ` · −${fmt(spE)} SP` : ''} — con ${it.nombre} otra vez salís atacando; para salir sin atacar, ⬆ Salir`);
       return;
     }
+    // 🏹 Solo con un arma a distancia en la mano (P469, dueño, 2026-12-13, la Vigilancia: «solamente se puede usar con armas a distancia»).
+    if(it.conArmaRango && !FichaCombate.armasEquipadasConDano(S).some(a => a.item && a.item.armaDeRango)){ ui.toast(`${it.nombre} se usa con un arma a distancia en la mano`); return; }
     // Una vez por turno (2026-10-13, Sprint): avisa y deja seguir (lo decide la mesa). El conteo vive en S.ataquesArma, que vacía el turno.
     if(it.unaVezPorTurno && !forzar && num((S.ataquesArma || {})['hab:' + it.id]) > 0
       && !(await (ui.confirmar || (txt => Confirmar.preguntar(txt, {titulo: it.nombre})))(`${it.nombre} se usa una vez por turno, y ya la usaste en este. ¿Usarla igual?`))) return;
+    // ✨ Una vez por combate (2026-11-07, el Milagro del Support): avisa y deja seguir (lo decide la mesa); se libera con «Finalizar combate».
+    if(it.unaVez && it.unaVezUsada && !forzar
+      && !(await (ui.confirmar || (txt => Confirmar.preguntar(txt, {titulo: it.nombre})))(`${it.nombre} se usa una vez por combate, y ya la usaste en este. ¿Usarla igual?`))) return;
     // Costo en vida: hace falta que sobre vida después de pagarlo.
     if(num(it.hpCosto) > 0 && num(S.hp) <= num(it.hpCosto)){
       ui.toast(`No te alcanza la vida — ${it.nombre} cuesta ${fmt(num(it.hpCosto))} HP y tenés ${fmt(num(S.hp))}`);
@@ -801,8 +960,8 @@ const FichaAcciones = (() => {
     }
     const armaPendiente = FichaHabilidades.nitrosAtaque(it) ? arma : undefined;
     if(FichaHabilidades.habCostoVariable(it)){ ui.pedirCostoX(it, armaPendiente); return; }
-    const costoNitros = FichaBotonera.costoNitrosHab(S, it, arma);
-    if(costoNitros > num(S.nitros) && !forzar){
+    let costoNitros = FichaBotonera.costoNitrosHab(S, it, arma);
+    if(costoNitros > num(S.nitros) && !forzar && !(it._temblorAbajo && it.flash)){   // (⚡ el Temblor subterráneo en turno ajeno no cobra No2: se ve abajo)
       ui.avisarSinNitros(costoNitros, `usar ${it.nombre}${FichaHabilidades.nitrosAtaque(it) ? ` (ataque con ${arma ? arma.nombre : 'sin arma'})` : ''}`, () => ejecutarHabilidad(S, id, armaId, true, ui, vSel));
       return;
     }
@@ -811,6 +970,8 @@ const FichaAcciones = (() => {
     if(String(it.turnoAjenoSp || '').trim() && !FichaHabilidades.spVariable(it)){
       const elegido = await ConfirmarTurno.pedir(it.nombre, costoSp, num(it.turnoAjenoSp), {ident: {nombre: ((S.meta && S.meta.nombre) || '').trim(), ref: ui.yo ? (ui.yo() || {}).ref : ''}});
       if(elegido === null) return;   // canceló: no se cobra ni se ejecuta nada
+      if(it._temblorAbajo && it.flash && elegido !== costoSp) costoNitros = 0;   // ⚡ un Flash en turno ajeno no cobra No2 (P136)
+      else if(it._temblorAbajo && costoNitros > num(S.nitros) && !forzar){ ui.avisarSinNitros(costoNitros, `usar ${it.nombre}`, () => ejecutarHabilidad(S, id, armaId, true, ui, vSel)); return; }
       costoSp = elegido;
     }
     // 💧 Sin SP suficiente (dueño, 2026-10-29): avisa antes y deja usarla igual; gasta el SP que tenga y queda en 0 (como un creep en modo SP).
@@ -826,8 +987,9 @@ const FichaAcciones = (() => {
     tormentaPj(S, costoNitros, `usar ${it.nombre}`, ui);
     gastarSp(S, costoSp, ui, it.nombre);   // 🩸 Maldito: la vida, al pagar
     // ↩ Lo que cobró, para el duelo que arme (P233, 2026-10-29): si se cancela y no cuenta, se devuelve (FichaDuelo.devolverHab).
-    try{ const yoRef = ui.yo && ui.yo() && ui.yo().ref; if(yoRef && typeof Duelo !== 'undefined' && Duelo.pagoHab) Duelo.pagoHab(yoRef, {habId: it.id, nombre: it.nombre || '', no2: Math.max(0, no2Antes - num(S.nitros)), sp: costoSp, hp: num(it.hpCosto), cd: -1}); }catch(e){}
+    try{ const yoRef = ui.yo && ui.yo() && ui.yo().ref; if(yoRef && typeof Duelo !== 'undefined' && Duelo.pagoHab) Duelo.pagoHab(yoRef, {habId: it.id, nombre: it.nombre || '', no2: Math.max(0, no2Antes - num(S.nitros)), sp: costoSp, hp: num(it.hpCosto), cd: -1, ...(FichaHabilidades.nitrosAtaque(it) ? {ataque: 1, armaId: arma ? arma.id : ''} : {})}); }catch(e){}
     if(it.unaVezPorTurno) S.ataquesArma = {...(S.ataquesArma || {}), ['hab:' + it.id]: num((S.ataquesArma || {})['hab:' + it.id]) + 1};
+    if(it.unaVez) it.unaVezUsada = true;
     const costoHp = num(it.hpCosto);
     if(costoHp > 0) ui.fijarHp(num(S.hp) - costoHp);
     const curaHp = num(it.curaHp);
@@ -837,8 +999,9 @@ const FichaAcciones = (() => {
     ui.colocarTrampa(it);
     ui.avisarZona(it);
     const invocada = invocarConHab(S, it, ui);
+    const transformo = it.transformacion && typeof Transformacion !== 'undefined' ? !!Transformacion.transformar(S, it) : false;   // 🐺
     ui.terminar(it, arma, 0, 0);
-    ui.cambio(['habilidades', ...(efecto ? ['efectos'] : []), ...(invocada ? ['invocaciones'] : []), 'nitros', 'vitals']);
+    ui.cambio(['habilidades', ...(efecto || transformo ? ['efectos'] : []), ...(transformo ? ['equipo', 'refresh'] : []), ...(invocada || (efecto && it.efectoInvocaciones) ? ['invocaciones'] : []), 'nitros', 'vitals']);
     const partes = [`ejecutada`];
     if(costoSp) partes.push(`-${fmt(costoSp)} SP`);
     partes.push(costoNitros ? `-${fmt(costoNitros)} No2` : 'sin costo de Nitros');
@@ -992,6 +1155,8 @@ const FichaAcciones = (() => {
     const limN = limiteCostoX(S, 'nitros', it), limS = limiteCostoX(S, 'sp', it);
     if(limN !== null && FichaHabilidades.nitrosVariable(it) && nitros > limN){ ui.toast(`Como mucho ${fmt(limN)} Nitros en X`); return false; }
     if(limS !== null && FichaHabilidades.spVariable(it) && sp > limS){ ui.toast(`Como mucho ${fmt(limS)} SP en X`); return false; }
+    const xMin = Math.round(num(it.xMin));   // el mínimo de X (P469, 2026-12-13, Repetición: «que X vaya de 2 a 3»)
+    if(xMin > 1 && ((FichaHabilidades.spVariable(it) && sp < xMin) || (FichaHabilidades.nitrosVariable(it) && nitros < xMin))){ ui.toast(`X: como mínimo ${fmt(xMin)}`); return false; }
     if(hpX){   // la vida en X (Balas de sangre): de 1 a tu Especial, y tiene que sobrarte vida
       const limH = limiteCostoX(S, 'hp', it);
       if(num(hp) < 1){ ui.toast('Elegí cuánta vida gastás (al menos 1)'); return false; }
@@ -1016,7 +1181,7 @@ const FichaAcciones = (() => {
     const invocada = invocarConHab(S, it, ui);
     ui.terminar(hpX ? {...it, _xHp: costoHp} : it, arma, sp, nitros);   // la X de vida viaja en la copia (xDeHab)
     ui.cerrarCostoX();
-    ui.cambio(['habilidades', ...(efecto ? ['efectos'] : []), ...(invocada ? ['invocaciones'] : []), 'nitros', 'vitals']);
+    ui.cambio(['habilidades', ...(efecto ? ['efectos'] : []), ...(invocada || (efecto && it.efectoInvocaciones) ? ['invocaciones'] : []), 'nitros', 'vitals']);
     const partes = [`ejecutada`, `-${fmt(sp)} SP`, `-${fmt(nitros)} No2`];
     if(costoHp > 0) partes.push(`-${fmt(costoHp)} HP`);
     if(ataque) partes.push(ataque);
@@ -1033,7 +1198,7 @@ const FichaAcciones = (() => {
   // Aviso al quedar en 1 punto y al romperse: cartel y una línea en la Mesa para todos.
   function durAviso(S, i, ui){
     const a = FichaCalculo.durActual(i), quien = ((S.meta && S.meta.nombre) || '').trim();
-    const txt = a <= 0 ? `💥 ${i.nombre} se rompió: sigue ocupando el lugar pero no da ningún efecto hasta que se repare` : a === 1 ? `⚠ ${i.nombre} está a punto de romperse (queda 1 punto de durabilidad)` : '';
+    const txt = a <= 0 ? `💥 ${i.nombre} se rompió: sigue ocupando el lugar pero no da ningún efecto hasta que se repare` : a === 1 ? `⚠ Advertencia: a ${i.nombre} le queda 1 punto de durabilidad. Un punto más de desgaste la rompe: deja de dar Defensa y se desactivan todos sus demás efectos hasta que la reparen.` : '';
     if(!txt) return;
     ui.toast(txt);
     try{ ui.recordatorios([{nombre: `🔧 ${quien ? quien + ': ' : ''}${txt}`, detalle: ''}]); }catch(e){}
@@ -1044,10 +1209,10 @@ const FichaAcciones = (() => {
     const c = FichaCombate.armasYEscudosParaParry(S);
     return c.length === 1 ? c[0].item : null;
   }
-  function desgastarItem(S, i, n, ui){
+  function desgastarItem(S, i, n, ui, sinAviso){
     const antes = FichaCalculo.durActual(i);
-    i.dur = Math.max(0, antes - Math.max(1, n || 1));
-    if(FichaCalculo.durActual(i) !== antes) durAviso(S, i, ui);
+    i.dur = Math.max(0, antes - Math.max(1, n || 1)); i.durV = Combatiente.DUR_VERSION;   // (2026-11-11: ya con la regla de 6 por Peso)
+    if(!sinAviso && FichaCalculo.durActual(i) !== antes) durAviso(S, i, ui);
   }
   // La Defensa que da una pieza ahora (con lo que le baja la armadura rota o la abolladura, sin pasar de la que da; rota, nada).
   function defDePieza(it){
@@ -1066,7 +1231,7 @@ const FichaAcciones = (() => {
       const lin = [`Baja ${fmt(r.n)} la durabilidad: le queda${act === 1 ? '' : 'n'} ${fmt(act)} de ${fmt(max)}.`];
       if(FichaCalculo.pierdeDefPorRotura(it)) lin.push(`Baja ${fmt(r.n)} la Defensa que da: de ${fmt(r.defAntes)} a ${fmt(defDePieza(it))}, hasta que lo reparen.`);
       if(act <= 0) lin.push('💥 La durabilidad llegó a 0: está ROTO. Sigue ocupando su lugar, pero no da ningún efecto (ni Defensa ni bonos) hasta repararlo.');
-      else if(act === 1) lin.push('⚠ Le queda 1 punto: el próximo lo rompe del todo.');
+      else if(act === 1) lin.push(`⚠ Advertencia: a ${it.nombre} le queda 1 punto de durabilidad. Un punto más de Armadura rota la rompe: deja de dar Defensa y se desactivan todos sus demás efectos hasta que la reparen.`);
       return {titulo: `${esc ? '🛡' : '💥'} ${it.nombre}${esc ? ' (abollado)' : ''}`, texto: lin.join('\n')};
     });
     pasos.push({titulo: 'Para tener en cuenta', texto: 'Si la durabilidad de una pieza llega a 0, se rompe y también se anulan los demás efectos que da. Se repara fuera de combate: el herrero de una tienda, el talento de reparar o un Óleo reparador.'});
@@ -1074,6 +1239,30 @@ const FichaAcciones = (() => {
     const rotoAlguno = rotas.some(r => FichaCalculo.durActual(r.it) <= 0);
     AvisoCombate.mostrar({icono: '💥', titulo: `${origen ? String(origen).split(' · ')[0] : 'Un golpe'} te rompió ${nombres}`, pasos,
       veredicto: {tono: 'malo', grande: rotoAlguno ? '¡ROTO!' : 'Armadura rota', chico: origen ? String(origen) : ''}});
+  }
+  /* 🔧 El aviso del Bloqueo perdido (dueño, 2026-11-11: «perdiste el bloqueo, la durabilidad de tu escudo pasó de N a N−1», sin que baje la
+     Defensa: eso es solo Romper armadura). Cada desgaste le llega al jugador: el cartel del juego (comun/aviso-combate.js) donde lo haya (el mapa) y,
+     siempre, el toast y la línea de recordatorio. Con 1 punto, la advertencia; en 0, que se rompió. */
+  function avisoDesgaste(S, it, antes, origen, ui){
+    const act = FichaCalculo.durActual(it), max = FichaCalculo.durMax(it), quien = ((S.meta && S.meta.nombre) || '').trim();
+    const perdio = /bloqueo perdido/i.test(String(origen || ''));
+    // 🛡 Disparo parado con el escudo (2026-11-11, dueño: «si es exitoso, la flecha queda clavada en el escudo y se pierde 1 punto de durabilidad»).
+    const clavada = /disparo parado/i.test(String(origen || ''));
+    const frase = clavada ? `Paraste el disparo con tu ${it.nombre}: la flecha quedó clavada — la durabilidad pasó de ${fmt(antes)} a ${fmt(act)} (de ${fmt(max)})`
+      : `${perdio ? 'Perdiste el Bloqueo: l' : 'L'}a durabilidad de tu ${it.nombre} pasó de ${fmt(antes)} a ${fmt(act)} (de ${fmt(max)})`;
+    ui.toast(`${clavada ? '🛡' : '🔧'} ${frase}`);
+    try{ ui.recordatorios([{nombre: `${clavada ? '🛡' : '🔧'} ${quien ? quien + ': ' : ''}${frase}`, detalle: ''}]); }catch(e){}
+    if(typeof AvisoCombate === 'undefined') return;
+    const lin = [...(clavada ? [`Paraste el disparo con ${it.nombre}: la flecha quedó clavada en el escudo.`] : []),
+      `La durabilidad de ${it.nombre} pasó de ${fmt(antes)} a ${fmt(act)} (de ${fmt(max)}).`,
+      'La Defensa que da no baja: eso solo lo hace Romper armadura.'];
+    if(act <= 0) lin.push('💥 La durabilidad llegó a 0: está ROTO. Sigue ocupando su lugar, pero no da ningún efecto (ni Defensa ni bonos) hasta repararlo.');
+    else if(act === 1) lin.push(`⚠ Advertencia: a ${it.nombre} le queda 1 punto de durabilidad. Un punto más de desgaste lo rompe.`);
+    try{
+      AvisoCombate.mostrar({icono: clavada ? '🛡' : '🔧', titulo: clavada ? 'Paraste el disparo' : perdio ? 'Perdiste el Bloqueo' : `Se gastó ${it.nombre}`,
+        pasos: [{titulo: `🔧 ${it.nombre}`, texto: lin.join('\n')}],
+        veredicto: {tono: 'malo', grande: act <= 0 ? '¡ROTO!' : `${fmt(antes)} → ${fmt(act)}`, chico: origen ? String(origen) : ''}});
+    }catch(e){}
   }
   // Una pieza puntual: +N de armadura rota (hasta su durabilidad) y −N de durabilidad.
   function romperPieza(S, it, n, ui, origen){
@@ -1107,7 +1296,10 @@ const FichaAcciones = (() => {
   // el preset con ese nombre con los números de la habilidad encima (comun/combatiente.js, ajustarPreset), o uno propio.
   function estadoDeSpec(spec, presets){
     // 🔥 «🔥 Arma ígnea: Lanza corta» (2026-11-04): el preset por el nombre de base, y el estado conserva su nombre con el arma.
-    const preset = FichaHabilidades.presetPorNombre(presets, spec.nombre) || (spec.armaDe ? FichaHabilidades.presetPorNombre(presets, Combatiente.baseNombreEstado(spec.nombre)) : null);
+    // Sin arma elegida (una invocación, que no publica sus armas: «🔥 Arma ígnea» a secas) también se busca por el nombre de base, como EstadosAplicar con
+    // los creeps (2026-11-18: a la Abeja de prueba le llegaba un estado sin `golpe` y no sumaba el +1d6).
+    const conIcono = spec.armaDe || (spec.nombre && /: |^[^A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(String(spec.nombre)));
+    const preset = FichaHabilidades.presetPorNombre(presets, spec.nombre) || (conIcono ? FichaHabilidades.presetPorNombre(presets, Combatiente.baseNombreEstado(spec.nombre)) : null);
     let draft;
     if(preset){
       const {nombre, ...resto} = preset;
@@ -1125,28 +1317,53 @@ const FichaAcciones = (() => {
     draft.activo = true;
     if(!draft.polaridad) draft.polaridad = 'debuff';
     if(spec.soltar && Combatiente.soltarNorm(spec.soltar)) draft.soltar = Combatiente.soltarNorm(spec.soltar);   // cómo se suelta (trampas de Atrapar)
-    if(spec.protege){ draft.protege = spec.protege; draft.protegeNombre = spec.protegeNombre || ''; }   // Miti-Miti (Tanque, 2026-10-11): a quién protege
+    if(spec.protege){ draft.protege = spec.protege; draft.protegeNombre = spec.protegeNombre || ''; if(Math.round(Number(spec.protegeMax)) > 1) draft.protegeMax = Math.round(Number(spec.protegeMax)); }   // (2 a la vez: el Miti-Miti de nivel 2, P467)   // Miti-Miti (Tanque, 2026-10-11): a quién protege
     if(spec.permanente === true) draft.permanente = true;   // «no vence» (Marcar, 2026-10-12)
+    if(spec.permanente === true && spec.hasta) draft.hasta = String(spec.hasta).slice(0, 80);   // ⏳ lo que se muestra en vez de «no vence» (Combatiente.hastaTxt, 2026-11-20)
     if(spec.marca){ draft.marca = spec.marca; draft.marcaNombre = spec.marcaNombre || ''; }   // Marcar (Shooter, 2026-10-12): a quién marcó
     if(spec.marcadoPor){ draft.marcadoPor = spec.marcadoPor; draft.marcadoToken = spec.marcadoToken || ''; }
     if(spec.miedoDe){ draft.miedoDe = spec.miedoDe; draft.miedoDeNombre = spec.miedoDeNombre || ''; }
     if(spec.provocaDe){ draft.provocaDe = spec.provocaDe; draft.provocaDeNombre = spec.provocaDeNombre || ''; }   // 😤 Provocado por quién (2026-10-26)   // 😱 Miedo (2026-10-18): quién lo asustó
+    if(spec.escudoDe || spec.escudoEsp){ draft.escudoDe = spec.escudoDe || ''; draft.escudoEsp = Math.round(Number(spec.escudoEsp) || 0); }   // 🛡 Escudo elemental (2026-11-06)
     if(spec.chupaDe){ draft.chupaDe = spec.chupaDe; draft.chupaUid = spec.chupaUid || ''; draft.chupaNombre = spec.chupaNombre || ''; }   // 🪱 la Sanguijuela: quién la lanzó (2026-11-03)
     if(spec.resetea) draft.resetea = true;   // ☠ vuelve a esos stacks, no los suma (la Nube tóxica, 2026-10-26)
     if(spec.finCombate) draft.finCombate = true;   // 🩸 se va al «Finalizar combate» (el Relicario de sangre, 2026-10-27)
-    if(spec.armaDe){ draft.armaDe = {...spec.armaDe}; draft.nombre = spec.nombre; }   // 🔥 el Arma elemental de un arma (2026-11-04)
+    if(spec.fuente) Combatiente.vidaExtraConFuente(draft, spec.fuente);   // ❤ de dónde viene la Vida extra (2026-11-26; sin esto, «cargado a mano»)
+    if(spec.armaDe){ draft.armaDe = {...spec.armaDe}; draft.nombre = spec.nombre; }
+    else if(preset && preset.armaElemental && spec.nombre && spec.nombre !== preset.nombre) draft.nombre = String(spec.nombre).slice(0, 40);   // «🔥 Arma ígnea» (sin arma)   // 🔥 el Arma elemental de un arma (2026-11-04)
     return draft;
   }
-  function aplicarEstadoRecibido(S, spec, origen, ui){
+  // `o.propio` (2026-11-10): un efecto de tu propia Ejecución sobre vos no gasta la 🐞 Vaquita de San Antonio (lo que te pone otro, sí).
+  /* 🛡 Un estado que llega de afuera y lo frena una inmunidad (2026-11-20, dueño: que no se pierda en silencio): además del toast a quien lo
+     recibe, queda una línea en la Mesa con el motivo, para que el GM sepa que llegó y por qué no entró. */
+  const noEntroTxt = (quien, estado, motivo, origen) => `🛡 ${quien ? quien + ': ' : ''}${estado} no le hizo nada (${motivo})${origen ? ` · ${origen}` : ''}`;
+  function avisarNoEntro(S, estado, motivo, origen, ui){
+    try{ if(ui && ui.recordatorios) ui.recordatorios([{nombre: noEntroTxt(((S.meta && S.meta.nombre) || '').trim(), estado, motivo, origen), detalle: ''}]); }catch(e){}
+  }
+  function aplicarEstadoRecibido(S, spec, origen, ui, o){
     // Durabilidad (2026-09-26): la Armadura rota y el desgaste son de los ÍTEMS, no un estado del personaje.
     if(spec.nombre === 'Desgaste'){
       // `item: 'parry'` (2026-10-29): un Parry elegido a mano no dice con qué paró — el escudo puesto o, si no, la única pieza con la que se puede parar.
       const it = spec.item === 'parry' ? piezaDelParry(S) : S.inventario.find(x => x.id === spec.item);
-      if(it && FichaCalculo.durableItem(it)){ desgastarItem(S, it, 1, ui); ui.cambio(['equipo', 'mochila', 'refresh']); }
+      if(it && FichaCalculo.durableItem(it)){
+        const antes = FichaCalculo.durActual(it);
+        desgastarItem(S, it, 1, ui, true); ui.cambio(['equipo', 'mochila', 'refresh']);
+        avisoDesgaste(S, it, antes, origen, ui);
+      }
       else ui.toast(`Desgaste: no encuentro ese ítem en tu inventario`);
       return;
     }
     if(spec.nombre === 'Armadura rota'){
+      // 🛡 Invulnerable (2026-11-10, bug de la tanda 3): la rotura va a las piezas, no a un estado, así que la inmunidad se mira acá
+      // (en invocaciones y creeps ya la frena Combatiente.agregarEstado). Ni el escudo ni la armadura pierden durabilidad.
+      const inmune = Combatiente.inmunidad(S.efectos || [], {nombre: 'Armadura rota', polaridad: 'debuff'});
+      if(inmune){ ui.toast(`🛡 Armadura rota: no te hizo nada (${inmune})`); avisarNoEntro(S, 'Armadura rota', inmune, origen, ui);
+        if(Combatiente.avisoInmune) Combatiente.avisoInmune({motivo: inmune, estado: 'Armadura rota', quien: (S.meta && S.meta.nombre) || '', id: '', ref: String((o && o.ref) || '')});   // 🛡 el cartel flotante (2026-11-20)
+        return; }
+      // 🐞 La Vaquita de San Antonio la espanta antes de que toque las piezas.
+      if(!(o && o.propio) && Combatiente.vaquitaEspanta(S.efectos || [], {nombre: 'Armadura rota', polaridad: 'debuff'}, {nombre: (S.meta && S.meta.nombre) || ''})){
+        ui.toast('🐞 La vaquita de San Antonio espantó la Armadura rota'); ui.cambio(['efectos', 'refresh']); return;
+      }
       let n = Math.max(1, num(spec.stacks) || 1);
       // 💍 Armadura indestructible (anillo, 2026-10-12): la primera Armadura rota del combate se absorbe. En un personaje la rotura va a las piezas,
       // no a un estado, así que se frena acá (el mapa solo la veía en los estados; la marca la libera el mapa al terminar el combate, js/25).
@@ -1186,6 +1403,15 @@ const FichaAcciones = (() => {
       ui.toast(`${origen ? origen + ': ' : ''}−${fmt(n)} SP (${fmt(antes)} → ${fmt(antes - n)})`);
       return;
     }
+    // 🔋 «Transferir SP» (2026-12-13, Support): `sp` negativo = da (no baja de 0); positivo = recibe (sin pasar su máximo).
+    if(spec.nombre === 'Transferir SP'){
+      const max = num(FichaCalculo.calcular(S).final.sp), antes = Math.max(0, max - num(S.spGastado)), d = Math.round(num(spec.sp));
+      const nuevo = d < 0 ? Math.max(0, antes + d) : Math.max(antes, Math.min(max, antes + d));
+      S.spGastado = Math.max(0, max - nuevo);
+      ui.cambio(['vitals', 'refresh']);
+      ui.toast(`🔋 ${origen ? origen + ': ' : ''}${d < 0 ? 'diste' : 'recibiste'} ${fmt(Math.abs(nuevo - antes))} SP (${fmt(antes)} → ${fmt(nuevo)})`);
+      return;
+    }
     // «Quitar estado» (2026-10-18, los Estandartes: el aliado se alejó): saca ese estado entero, sin aviso si ya no estaba.
     if(spec.nombre === 'Quitar estado'){
       const antes = (S.efectos || []).length;
@@ -1213,7 +1439,8 @@ const FichaAcciones = (() => {
       if(robo){ ui.toast((typeof EstadosAplicar !== 'undefined' && EstadosAplicar.curaRobadaEnviar ? EstadosAplicar.curaRobadaEnviar(robo, ((S.meta && S.meta.nombre) || '').trim()) : Combatiente.curaRobadaTxt(robo, ((S.meta && S.meta.nombre) || '').trim()))); return; }
       S.hp = nuevo;
       ui.cambio(['vitals', 'refresh']);
-      ui.toast(`🩸 ${origen ? origen + ': ' : ''}${d < 0 ? 'diste' : 'recibiste'} ${fmt(Math.abs(nuevo - antes))} de vida (${fmt(antes)} → ${fmt(nuevo)})`);
+      ui.toast(d > 0 && nuevo < antes ? `🩸 ${origen ? origen + ': ' : ''}${Combatiente.sequiaTxt(nuevo - antes)} (${fmt(antes)} → ${fmt(nuevo)})`   // 🏜 (2026-12-09)
+        : `🩸 ${origen ? origen + ': ' : ''}${d < 0 ? 'diste' : 'recibiste'} ${fmt(Math.abs(nuevo - antes))} de vida (${fmt(antes)} → ${fmt(nuevo)})`);
       return;
     }
     // 🪱 «Cura robada» (2026-11-03): la cura que se llevó una Sanguijuela que lanzó este personaje — hasta su máximo como cura, el resto como Vida
@@ -1224,9 +1451,14 @@ const FichaAcciones = (() => {
       const quien = origen ? origen + ': ' : '';
       if(r.perdida){ ui.toast(`🪱 ${quien}estás caído: la cura que robó tu Sanguijuela (${fmt(m)}) se pierde`); return; }
       S.hp = antes + r.cura;
-      if(r.extra > 0) S.efectos = Combatiente.sumarVidaExtra(S.efectos, r.extra, {id: uid()});   // ❤ una sola Vida extra (2026-11-03)
+      let veTxt = '';
+      if(r.extra > 0){
+        const ve = Combatiente.sumarVidaExtraTope(S.efectos, r.extra, max, {id: uid(), fuente: 'Sanguijuela'});   // ❤ una sola Vida extra (2026-11-03); su origen (2026-11-26); el tope (P354)
+        S.efectos = ve.estados;
+        veTxt = ve.tope.recortado ? ` · Vida extra ${Combatiente.vidaExtraTopeTxt(ve.tope)}` : ` · ${fmt(ve.tope.suma)} de Vida extra`;
+      }
       ui.cambio(['vitals', 'efectos', 'refresh']);
-      ui.toast(`🪱 ${quien}tu Sanguijuela te trajo ${fmt(m)} de vida${r.cura ? ` (${fmt(antes)} → ${fmt(S.hp)})` : ''}${r.extra ? ` · ${fmt(r.extra)} de Vida extra` : ''}`);
+      ui.toast(`🪱 ${quien}tu Sanguijuela te trajo ${fmt(m)} de vida${r.cura ? ` (${fmt(antes)} → ${fmt(S.hp)})` : ''}${veTxt}`);
       return;
     }
     // 🫳 «Robo» (2026-10-14, vtt-hexgrid/js/47): un ladrón se llevó una unidad de este ítem del cinturón.
@@ -1234,6 +1466,9 @@ const FichaAcciones = (() => {
       const antes = Math.max(0, num(S.meta && S.meta.dde)), lleva = Math.min(antes, Math.round(num(spec.oro)));
       if(!(lleva > 0)){ if(!spec.secreto) ui.toast(`🫳 ${origen ? origen + ' ' : ''}intentó robarte oro, pero no tenías`); return; }
       S.meta.dde = Math.round((antes - lleva) * 100) / 100;
+      if(spec.ladron && spec.ladron.fichaId && typeof EstadosAplicar !== 'undefined')   // 🫳 entre jugadores (2026-12-04): al ladrón, solo lo que había
+        EstadosAplicar.encolarPj({fichaId: spec.ladron.fichaId, duenoUid: spec.ladron.duenoUid || '', spec: {nombre: 'Robo ganado', oro: lleva}, origen: 'le robaste a ' + ((S.meta && S.meta.nombre) || 'alguien')})
+          .catch(err => console.error('No se pudo pasar el oro robado:', err));
       if(spec.secreto){ S.robosSinNotar = [...(Array.isArray(S.robosSinNotar) ? S.robosSinNotar : []), `${fmt(lleva)} DDE`].slice(-10); ui.cambio(['meta', 'cinturon', 'refresh']); return; }
       ui.cambio(['meta', 'refresh']);
       ui.toast(`🫳 ${origen || 'Alguien'} te robó ${fmt(lleva)} DDE (${fmt(antes)} → ${fmt(S.meta.dde)})`);
@@ -1242,26 +1477,29 @@ const FichaAcciones = (() => {
     // 🫳 «Robo ganado» (2026-11-03): este personaje le robó a un creep — una unidad de un ítem (al cinturón si hay lugar, si no a la mochila) u oro.
     if(spec.nombre === 'Robo ganado'){
       const quien = origen ? origen + ': ' : '';
-      if(num(spec.oro) > 0 && !spec.item){
+      const partes = [];
+      if(num(spec.oro) > 0){   // 💰 oro (solo, o junto con un ítem: el que se le roba a un creep humano o humanoide, 2026-12-04)
         const antes = num(S.meta && S.meta.dde);
         S.meta.dde = Math.round((antes + num(spec.oro)) * 100) / 100;
-        ui.cambio(['meta', 'refresh']);
-        ui.toast(`🫳 ${quien}te llevaste ${fmt(num(spec.oro))} DDE (${fmt(antes)} → ${fmt(S.meta.dde)})`);
-        return;
+        partes.push(`${fmt(num(spec.oro))} DDE (${fmt(antes)} → ${fmt(S.meta.dde)})`);
       }
-      if(!spec.item) return;
-      const cat = typeof CATALOGO_BASE !== 'undefined' ? CATALOGO_BASE.find(i => i && i.nombre === spec.item) : null;
-      const base = cat ? structuredClone(cat) : {nombre: String(spec.item), tipoItem: 'consumibles', consumible: true, detalle: 'Robado.'};
-      S.inventario = Array.isArray(S.inventario) ? S.inventario : [];
-      const c = {...base, id: uid(), unidades: 1, consumible: base.consumible !== false};
-      let donde = 'a la mochila';
-      S.inventario.push(c);
-      if(typeof FichaEquipo !== 'undefined' && FichaEquipo.cinturonLibre && FichaEquipo.cinturonLibre(S) > 0 && FichaEquipo.alCinturon(S, c, 1).movidas){
-        donde = 'al cinturón';
-        if(!(num(c.unidades) > 0)) S.inventario = S.inventario.filter(x => x !== c);
+      if(spec.item){
+        const cat = typeof CATALOGO_BASE !== 'undefined' ? ((spec.itemId && CATALOGO_BASE.find(i => i && i.id === spec.itemId)) || CATALOGO_BASE.find(i => i && i.nombre === spec.item)) : null;   // (itemId: el de la calidad justa, 2026-12-04)
+        const base = cat ? structuredClone(cat) : {nombre: String(spec.item), tipoItem: 'consumibles', consumible: true, detalle: 'Robado.'};
+        S.inventario = Array.isArray(S.inventario) ? S.inventario : [];
+        const c = {...base, id: uid(), unidades: 1, consumible: base.consumible !== false};
+        let donde = 'a la mochila';
+        S.inventario.push(c);
+        // `donde` (2026-12-04): lo eligió el ladrón en el cartel de lo robado («mochila» = no va al cinturón aunque haya lugar).
+        if(spec.donde !== 'mochila' && typeof FichaEquipo !== 'undefined' && FichaEquipo.cinturonLibre && FichaEquipo.cinturonLibre(S) > 0 && FichaEquipo.alCinturon(S, c, 1).movidas){
+          donde = 'al cinturón';
+          if(!(num(c.unidades) > 0)) S.inventario = S.inventario.filter(x => x !== c);
+        }
+        partes.unshift(`${spec.item} (${donde})`);
       }
-      ui.cambio(['mochila', 'equipo', 'cinturon', 'refresh']);
-      ui.toast(`🫳 ${quien}te llevaste ${spec.item} (${donde})`);
+      if(!partes.length) return;
+      ui.cambio(['meta', 'mochila', 'equipo', 'cinturon', 'refresh']);
+      ui.toast(`🫳 ${quien}te llevaste ${partes.join(' y ')}`);
       return;
     }
     if(spec.nombre === 'Robo'){
@@ -1269,10 +1507,13 @@ const FichaAcciones = (() => {
       if(!it){ if(!spec.secreto) ui.toast(`🫳 ${origen ? origen + ' ' : ''}intentó robarte ${spec.item || 'algo'}, pero ya no lo tenías`); return; }
       it.unidades = num(it.unidades) - 1;
       if(it.unidades <= 0) S.cinturon = S.cinturon.filter(x => x !== it);
+      // 💰 Un creep que roba se lleva además oro (2026-12-04, dueño: «un dado de 12 por nivel del creep»): lo que tenga, hasta eso.
+      const antesO = Math.max(0, num(S.meta && S.meta.dde)), llevaO = num(spec.oro) > 0 ? Math.min(antesO, Math.round(num(spec.oro))) : 0;
+      if(llevaO > 0) S.meta.dde = Math.round((antesO - llevaO) * 100) / 100;
       // En sigilo (2026-10-14, dueño): sin aviso; se da cuenta al empezar su próximo turno (FichaMantenimiento: `robosSinNotar`).
-      if(spec.secreto){ S.robosSinNotar = [...(Array.isArray(S.robosSinNotar) ? S.robosSinNotar : []), String(spec.item || 'algo')].slice(-10); ui.cambio(['cinturon', 'refresh']); return; }
-      ui.cambio(['cinturon', 'refresh']);
-      ui.toast(`🫳 ${origen || 'Alguien'} te robó: ${spec.item}`);
+      if(spec.secreto){ S.robosSinNotar = [...(Array.isArray(S.robosSinNotar) ? S.robosSinNotar : []), String(spec.item || 'algo'), ...(llevaO > 0 ? [`${fmt(llevaO)} DDE`] : [])].slice(-10); ui.cambio(['meta', 'cinturon', 'refresh']); return; }
+      ui.cambio(['meta', 'cinturon', 'refresh']);
+      ui.toast(`🫳 ${origen || 'Alguien'} te robó: ${spec.item}${llevaO > 0 ? ` y ${fmt(llevaO)} DDE (${fmt(antesO)} → ${fmt(S.meta.dde)})` : ''}`);
       return;
     }
     // «Pierde No2» (2026-10-02, Sonic Boom): baja los No2 (`stacks` = cuántos); si llega a 0 y corresponde, queda Sentado.
@@ -1297,8 +1538,11 @@ const FichaAcciones = (() => {
     // 🔮 La Piedra bezoar: el Veneno entra con 1 stack menos (si no queda nada, no entra).
     if(!Combatiente.bezoar(draft, (S.inventario || []).filter(i => i && i.equipado && !FichaCalculo.itemRoto(i)))){ ui.toast(`🔮 ${quien}la Piedra bezoar se tragó el Veneno`); return; }
     // Inmunidades, acumulación y renovación: la regla común (comun/combatiente.js, agregarEstado).
-    const r = Combatiente.agregarEstado(S.efectos, draft);
-    if(!r.ok){ ui.toast(`🛡 ${quien}Inmune ahora mismo (${r.motivo}) — ${draft.nombre} no te afectó`); return; }
+    let hpMaxYo = 0;
+    try{ hpMaxYo = num(FichaCalculo.calcular(S).final.hpmax); }catch(e){}   // ❤ para el tope de la Vida extra (P354)
+    const r = Combatiente.agregarEstado(S.efectos, draft, o && o.propio ? {hpMax: hpMaxYo} : {vaquita: true, nombre: (S.meta && S.meta.nombre) || '', ref: String((o && o.ref) || ''), hpMax: hpMaxYo});   // (`o.ref`: de qué ficha es, para el cartel flotante «INVULNERABLE» / «INMUNE A …» del mapa)
+    if(!r.ok && r.vaquita){ ui.toast(`🐞 ${quien}la vaquita de San Antonio espantó ${draft.nombre}`); ui.cambio(['efectos', 'refresh']); return; }
+    if(!r.ok){ ui.toast(`🛡 ${quien}Inmune ahora mismo (${r.motivo}) — ${draft.nombre} no te afectó`); avisarNoEntro(S, draft.nombre, r.motivo, origen, ui); return; }
     if(r.que === 'yaLoTiene'){ ui.toast(`${quien}${draft.nombre}: ya lo tenías, no se acumula`); return; }
     // Lo que se dispara (veneno, regeneración…) pega apenas te lo ponen (2026-10-06, P161).
     let resF = 0;
@@ -1306,7 +1550,7 @@ const FichaAcciones = (() => {
     const dis = Combatiente.dispararAlAplicar(r, S.efectos, {hp: 'hpturno', resFuego: resF, hpActual: S.hp, quien: (S.meta && S.meta.nombre) || ''});
     if(dis.hp){ try{ fijarHp(S, num(S.hp) + dis.hp); revisarAnkh(S); revisarMuerte(S); }catch(e){ S.hp = Math.max(0, num(S.hp) + dis.hp); } }
     ui.cambio(['efectos', 'refresh', ...(dis.hp ? ['vitals'] : [])]);
-    ui.toast(`🎯 ${quien}recibiste ${draft.nombre}${r.que === 'renovado' ? ' (se renovó el que tenías)' : r.que === 'acumulado' ? ` (×${r.estado.stacks})` : ''}${dis.hp ? ` · ya ${dis.hp < 0 ? 'te sacó' : 'te curó'} ${fmt(Math.abs(dis.hp))} HP` : ''}`);
+    ui.toast(`🎯 ${quien}recibiste ${draft.nombre}${r.que === 'renovado' ? ' (se renovó el que tenías)' : r.tope && r.tope.recortado ? ` (${Combatiente.vidaExtraTopeTxt(r.tope)})` : r.sumado ? ` (+${fmt(num(draft.escudoMagico))}: ahora +${fmt(num(r.estado.escudoMagicoActual ?? r.estado.escudoMagico))})` : r.que === 'acumulado' ? ` (×${r.estado.stacks})` : ''}${dis.hp ? ` · ya ${dis.hp < 0 ? 'te sacó' : 'te curó'} ${fmt(Math.abs(dis.hp))} HP` : ''}`);
   }
   // Aplica un efecto del cuadro de Ejecución directo sobre el propio personaje (`fichaId`), sin esperar al GM.
   function dueloAplicarEfectoPropio(S, fichaId, d, ef, ui){
@@ -1318,7 +1562,7 @@ const FichaAcciones = (() => {
       ui.fijarHp(antes + num(spec.cura));
       return {nota: `+${fmt(num(spec.cura))} HP (${fmt(antes)} → ${fmt(num(S.hp))})`};
     }
-    aplicarEstadoRecibido(S, spec, `${d.atacante.nombre} · ${ef.nombre}`, ui);
+    aplicarEstadoRecibido(S, {...spec, ...(spec.fuente ? {} : {fuente: (d.hab && d.hab.nombre) || ef.nombre})}, `${d.atacante.nombre} · ${ef.nombre}`, ui, {propio: true});   // ❤ la Vida extra dice de qué habilidad viene (2026-11-26)
     return {nota: typeof EstadosAplicar !== 'undefined' ? EstadosAplicar.texto(spec) : spec.nombre};
   }
   function xDeHab(it, xSp, xNitros){ return FichaHabilidades.spVariable(it) ? num(xSp) : FichaHabilidades.nitrosVariable(it) ? num(xNitros) : FichaHabilidades.hpVariable(it) ? num(it._xHp) : 0; }
@@ -1328,14 +1572,14 @@ const FichaAcciones = (() => {
     const c = FichaCalculo.calcular(S);
     const a = arma || ((FichaCombate.armasEquipadasConDano(S)[0] || {}).item) || null;
     return Combatiente.habEjecucion(it, FichaBotonera.dueloDe(it), {stat: s => c.final[s], etq: s => FichaCalculo.STAT_LABEL[s] || s, X: xDeHab(it, xSp, xNitros),
-      armaDano: a ? FichaCombate.armaDanoTxt(a, c.final.dmg) : '', armaPerfora: a ? num(a.perfora) : 0, nivel: num(S.meta && S.meta.nivel) || 1});   // nivel: el Taunt (PdG.Esp + nivel, 2026-10-27)
+      armaDano: a ? FichaCombate.armaDanoTxt(a, FichaCombate.dmgParaArma(S, a, c)) : '', armaPerfora: a ? num(a.perfora) : 0, nivel: num(S.meta && S.meta.nivel) || 1});   // nivel: el Taunt (PdG.Esp + nivel, 2026-10-27)
   }
   // Ataque con arma hecho con una habilidad (`duelo.modo === 'arma'`): el ataque con arreglos (comun/combatiente.js).
   function ataqueDeHabArma(S, it, arma, xSp, xNitros, ui){
     const c = FichaBotonera.dueloDe(it);
     if(!c || c.modo !== 'arma' || !ui.dueloDisponible()) return null;
     return Combatiente.ataqueConArreglos(it, c, {X: c.x === 'sp' ? num(xSp) : num(xNitros),
-      arma: {id: arma ? arma.id : '', nombre: arma ? arma.nombre : '', tipoDado: FichaCombate.tipoAtaque(arma), rango: !!(arma && arma.armaDeRango), espalda: arma && arma.espalda, sinParry: !!(arma && arma.sinParry)},
+      arma: {id: arma ? arma.id : '', nombre: arma ? arma.nombre : '', tipoDado: FichaCombate.tipoAtaque(arma), rango: !!(arma && arma.armaDeRango), espalda: arma && arma.espalda, sinParry: !!(arma && arma.sinParry)}, armaItem: arma, valorDe: st => FichaCalculo.calcular(S).final[st],   // (las mecánicas del arco, 2026-11-10)
       alcance: c.alcance !== undefined && c.alcance !== 'auto' ? Combatiente.alcanceHab(c, 'pdg', s => FichaCalculo.calcular(S).final[s]) : FichaCombate.alcanceDeArma(S, arma)});
   }
   // ✨ Automática, solo sobre uno mismo y sin tiradas (Blindaje y parecidos): se aplica directo, sin abrir el cuadro, y se anuncia.
@@ -1357,12 +1601,13 @@ const FichaAcciones = (() => {
     if(!(S.habilidades || []).some(h => h && h.cargaElemental)) return it;
     const c = FichaBotonera.dueloDe(it);
     if(!Combatiente.cargable(it, c)) return it;
-    const sp = FichaHabilidades.spVariable(it) ? num(xSp) : num(it.costo);
-    const costo = Math.max(1, Math.ceil(sp / 2));
+    const sp = FichaHabilidades.spVariable(it) ? num(xSp) : num(FichaHabilidades.costoSpDe(S, it));   // (el Toque mágico: la mitad de tu Especial)
+    const ce = (S.habilidades || []).find(h => h && h.cargaElemental), div = Math.max(2, Math.round(num(ce && ce.cargaDivisor)) || 2);   // ⬆ nivel 2: un tercio (P468)
+    const costo = Math.max(1, Math.ceil(sp / div));
     const tengo = Math.max(0, FichaBotonera.spMaximo(S, FichaCalculo.calcular(S)) - num(S.spGastado));
     if(tengo < costo){ ui.toast(`✨ Carga Elemental: te falta SP (cuesta ${fmt(costo)}, tenés ${fmt(tengo)}) — ${it.nombre} sale sin carga`); return it; }
     const elegir = ui.elegir || ((t, o) => Confirmar.elegir(t, o));
-    const clave = await elegir(`¿Le ponés un elemento a ${it.nombre}? Cuesta ${fmt(costo)} SP (la mitad de la skill).`, {titulo: 'Carga Elemental', icono: '✨',
+    const clave = await elegir(`¿Le ponés un elemento a ${it.nombre}? Cuesta ${fmt(costo)} SP (${div === 3 ? 'un tercio' : 'la mitad'} de la skill).`, {titulo: 'Carga Elemental', icono: '✨',
       opciones: Object.entries(Combatiente.CARGAS).map(([k, x]) => ({valor: k, texto: `${x.icono} ${x.nombre}`, detalle: x.que})), no: 'Sin carga'});
     if(!clave || !Combatiente.CARGAS[clave]) return it;
     if(Combatiente.sangraPorSp(S.efectos) && !(await confirmarMaldito(S, costo, ui, 'la Carga Elemental'))) return it;   // 🩸 Maldito
@@ -1377,17 +1622,28 @@ const FichaAcciones = (() => {
     if(FichaBotonera.modoHab(it) !== 'auto'){ anunciarHabilidad(S, it, ui); tirarPrimeraDeHab(S, it, ui); return; }
     if(!FichaBotonera.dueloDe(it)){
       if(it.trampaColocar) return;   // una trampa sola: el anuncio y la casilla ya los maneja colocarTrampa
-      if(it.portalMapa || it.blink || it.bombaHumo || it.caos || it.aceleradorMapa || it.transfusionMapa || it.cambioGuardiaMapa){ ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); return; }   // los portales, el blink, el caos y el Acelerador: se anuncian y se eligen en el mapa
-      if(it.invoca && it.invoca.invId){ ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); return; }   // solo invoca: se anuncia (la invocación ya la hizo invocarConHab)
+      if(it.portalMapa || it.blink || it.bombaHumo || it.caos || it.aceleradorMapa || it.transfusionMapa || it.transferirSpMapa || it.cambioGuardiaMapa){ ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); return; }   // los portales, el blink, el caos y el Acelerador: se anuncian y se eligen en el mapa
+      if(it.transformacion){ ui.mesaHabilidad(`${it.nombre}: se transforma`, (typeof Transformacion !== 'undefined' && Transformacion.forma(S) ? `${Transformacion.forma(S).nombre ? Transformacion.forma(S).nombre + '. ' : ''}Fuerza, Constitución, Destreza y Agilidad 9; pelea con lo natural (${Transformacion.resumen(Transformacion.forma(S))}).` : it.detalle || '')); return; }   // 🐺
+      if((it.invoca && it.invoca.invId) || it.invocaCreep || it.invocaForma || (it._variante && it._variante.invocaPlantilla)){ ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); return; }   // solo invoca: se anuncia (la invocación ya la hizo invocarConHab)
       ui.toast(`${it.nombre}: todavía no tiene armada la ejecución paso a paso (✨) — se ejecutó como semiautomática`); anunciarHabilidad(S, it, ui); tirarPrimeraDeHab(S, it, ui); return;
     }
     // 💨 El Dash del Asalto (2026-10-26): el camino y el golpe al que atraviesa los hace el mapa (vtt-hexgrid/js/76).
     if(it.dashMapa && ui.dash){ ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); ui.dash(it, arma); return; }
     const aArma = ataqueDeHabArma(S, it, arma, xSp, xNitros, ui);
     // 🕳 Excavar desde abajo (2026-10-28): primero sale en su casilla (el mapa), con +`emerger.pdg` a la Probabilidad de Golpe, y recién ahí elige a quién.
+    if(aArma && it.emerger && ui.recienSalido && ui.bajoTierra && ui.bajoTierra() === false && ui.recienSalido()){   // 🧩 recién salido: el golpe, ya afuera
+      const bono = Math.round(num(it.emerger.pdg));
+      if(bono && aArma.mods) aArma.mods.pdg = num(aArma.mods.pdg) + bono;
+      aArma.sinParry = true;   // (dueño, 2026-12-15: «no se puede parrear ni bloquear»: sin Parry, tampoco con escudo; solo esquivar)
+      ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || '');
+      if(ui.usarSalida) ui.usarSalida();
+      ui.elegirObjetivo({yo: ui.yo(), ataque: aArma, suelto: () => tirarPrimeraDeHab(S, it, ui)});
+      return;
+    }
     if(aArma && it.emerger && ui.emerger && ui.bajoTierra && ui.bajoTierra() === true){
       const bono = Math.round(num(it.emerger.pdg));
       if(bono && aArma.mods) aArma.mods.pdg = num(aArma.mods.pdg) + bono;
+      aArma.sinParry = true;   // (ni Parry ni escudo, 2026-12-15)
       ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || '');
       ui.emerger(() => ui.elegirObjetivo({yo: ui.yo(), ataque: aArma, emergio: true, suelto: () => tirarPrimeraDeHab(S, it, ui)}));
       return;
@@ -1416,7 +1672,8 @@ const FichaAcciones = (() => {
   function lanzarDirigida(S, it, arma, xSp, xNitros, ui){
     const hDuelo = ui.dueloDisponible() ? habDueloDatos(S, it, xSp, xNitros, arma) : null;   // habilidad dirigida (duelo): se anuncia sin tirada y la contienda va en el cuadro
     if(hDuelo) ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || ''); else anunciarHabilidad(S, it, ui);
-    if(hDuelo) ui.elegirObjetivo({yo: ui.yo(), ataque: {tipo: 'habilidad', hab: hDuelo, alcance: hDuelo.alcance}, suelto: () => tirarPrimeraDeHab(S, it, ui)});
+    if(hDuelo) ui.elegirObjetivo({yo: ui.yo(), ataque: {tipo: 'habilidad', hab: hDuelo, alcance: hDuelo.alcance}, suelto: () => tirarPrimeraDeHab(S, it, ui),
+      ...(it._temblorAbajo && ui.temblorSalida ? {alLanzar: () => ui.temblorSalida(it._temblorSale)} : {})});   // 🌋 el d10 del Temblor subterráneo, al lanzarse la onda
     else tirarPrimeraDeHab(S, it, ui);
   }
 
@@ -1431,7 +1688,7 @@ const FichaAcciones = (() => {
     // Invocar portal: le pide al mapa que deje elegir los dos puntos (dentro del Rango) y cree los portales.
     if(h.portalMapa){
       // `distancia` (2026-10-07, Varita del portal aliado): el segundo, a esa distancia o menos del primero. Los turnos son los de quien los abre.
-      try{ ui.alMapa('portal-habilidad', {fichaId: ui.yo().ref, casteadorTipo: 'pj', turnos: Math.max(1, num(h.portalMapa.turnos) || 3), distancia: Math.max(0, num(h.portalMapa.distancia) || 0), nombre: h.nombre}); }
+      try{ ui.alMapa('portal-habilidad', {fichaId: ui.yo().ref, casteadorTipo: 'pj', turnos: Math.max(1, num(h.portalMapa.turnos) || 3), distancia: Math.max(0, num(h.portalMapa.distancia) || 0), nombre: h.nombre, cantidad: Math.min(3, Math.max(2, Math.round(num(h.portalMapa.cantidad)) || 2)), aliadoSp: Math.max(0, num(h.portalMapa.aliadoSp)), rivalSp: Math.max(0, num(h.portalMapa.rivalSp))}); }   // (P468, 2026-12-12) cuántos portales, el SP que recupera un aliado y el que pierde un rival
       catch(err){ console.error('No se pudo avisar el portal al mapa:', err); }
       return;
     }
@@ -1439,8 +1696,14 @@ const FichaAcciones = (() => {
     // El tope es el Especial de quien la usa (dueño, 2026-10-14: «el ESP del caster en lugar de 20»), aunque la copia de la habilidad diga otro número.
     if(h.transfusionMapa){
       const esp = Math.round(num(FichaCalculo.calcular(S).final.esp));
-      try{ ui.alMapa('transfusion-habilidad', {fichaId: ui.yo().ref, nombre: h.nombre, max: Math.max(1, esp || num(h.transfusionMapa.max) || 20)}); }
+      try{ ui.alMapa('transfusion-habilidad', {fichaId: ui.yo().ref, nombre: h.nombre, max: Math.max(1, (esp * Math.max(1, Math.round(num(h.transfusionMapa.veces)) || 1)) || num(h.transfusionMapa.max) || 20)}); }   // (veces: 2 en el nivel 2, P472: el doble de tu Especial)
       catch(err){ console.error('No se pudo avisar la Transfusión al mapa:', err); }
+      return;
+    }
+    // 🔋 Transferir SP (2026-12-13, Support): se eligen en el mapa el aliado y para qué lado van; el mapa tira 1d6+2 y aplica los dos lados (vtt-hexgrid/js/45).
+    if(h.transferirSpMapa){
+      try{ ui.alMapa('transferir-sp-habilidad', {fichaId: ui.yo().ref, nombre: h.nombre, formula: String(h.transferirSpMapa.formula || '1d6+2')}); }
+      catch(err){ console.error('No se pudo avisar Transferir SP al mapa:', err); }
       return;
     }
     // 🔄 Cambio de guardia (2026-11-05, Support): se eligen en el mapa los dos aliados que cambian de lugar en el orden de turnos (vtt-hexgrid/js/102).
@@ -1463,7 +1726,7 @@ const FichaAcciones = (() => {
     }
     // 💨 La Bomba de humo (2026-10-26, el Asalto): la niebla a sus pies, Sigilo y el movimiento libre (vtt-hexgrid/js/57).
     if(h.bombaHumo){
-      try{ ui.alMapa('bomba-humo-habilidad', {fichaId: ui.yo().ref, casteadorTipo: 'pj', nombre: h.nombre, radio: num(h.bombaHumo.radio) || 1, turnos: num(h.bombaHumo.turnos) || 1, mover: num(h.bombaHumo.mover) || 2}); }
+      try{ ui.alMapa('bomba-humo-habilidad', {fichaId: ui.yo().ref, casteadorTipo: 'pj', nombre: h.nombre, radio: num(h.bombaHumo.radio) || 1, turnos: num(h.bombaHumo.turnos) || 1, mover: num(h.bombaHumo.mover) || 2, ...(h.bombaHumo.estado ? {estado: String(h.bombaHumo.estado)} : {})}); }   // `estado` (⬆ nivel 2: Desde el humo)
       catch(err){ console.error('No se pudo avisar la Bomba de humo al mapa:', err); }
       return;
     }
@@ -1530,7 +1793,15 @@ const FichaAcciones = (() => {
     const plantilla = lista.find(i => i && i.id === c.invId);
     if(!plantilla) return {falta: true};
     const familia = [plantilla, ...lista.filter(i => i && i.copiaDe === plantilla.id)];
-    let inv = familia.find(i => i.activa === false);
+    /* 🐝 P344 (b) (dueño, 2026-11-25): una que MURIÓ (vida 0) también se reúsa, como una dormida, y vuelve como recién invocada de cero: vida y No2
+       llenos (InvCalculo.invocar) y sin ningún estado alterado (los que se van al volver a la vida, Combatiente.alVolver: quedan Vuela, lo del equipo…).
+       Así no se juntan copias muertas («… 3», «… 4»); vale también para la original. Primero la original, después sus copias, en orden. */
+    const caida = i => typeof Combatiente !== 'undefined' && Combatiente.estaCaido ? Combatiente.estaCaido(i.hp, i.hpMax) : num(i.hp) <= 0 && num(i.hpMax) > 0;
+    let inv = familia.find(i => i.activa === false || caida(i));
+    if(inv){
+      if(typeof Combatiente !== 'undefined' && Combatiente.alVolver) inv.estados = Combatiente.alVolver(inv.estados).quedan;
+      delete inv.caida;
+    }
     if(!inv){
       inv = structuredClone(plantilla);
       inv.id = uid();
@@ -1538,18 +1809,15 @@ const FichaAcciones = (() => {
       const base = plantilla.nombre || 'Invocación';
       let n = familia.length + 1;
       while(lista.some(i => i && i.nombre === `${base} ${n}`)) n++;
-      inv.nombre = `${base} ${n}`;
+      // 🏷 (2026-11-30, cola: la copia de la abeja de J1 se llamó igual que la abeja de J2) Que tampoco repita el de otro token o ficha de la partida.
+      inv.nombre = typeof NombreRepetido !== 'undefined' ? NombreRepetido.libre(base, n, lista.filter(Boolean).map(i => i.nombre)) : `${base} ${n}`;
       inv.habilidades = (inv.habilidades || []).map(x => ({...x, id: uid()}));
       inv.estados = (inv.estados || []).map(x => ({...x, id: uid()}));
       inv.equipo = (inv.equipo || []).map(x => ({...x, id: uid()}));
       lista.splice(lista.indexOf(familia[familia.length - 1]) + 1, 0, inv);
     }
-    inv.activa = true;
-    inv.cooldownActual = num(inv.cooldown);
-    delete inv.turnosAgotados;   // ⏳ (2026-10-30)
-    if(num(inv.hpMax) > 0) inv.hp = num(inv.hpMax);
-    inv.nitros = InvCalculo.nitrosMax(inv);
-    (inv.habilidades || []).forEach(x => { x.cdActual = 0; });
+    InvCalculo.espDelInvocador(S, inv);   // 🐾 con el Especial de hoy del summoner
+    InvCalculo.invocar(inv);   // 🐝 aparece nueva: vida y No2 llenos, sus turnos y los cooldowns en cero (lo mismo que el botón «Invocar» de la ficha)
     return inv;
   }
   /* 👁 Un consumible que invoca algo por un rato (2026-10-20, el Ojo de Kicillof): `it.invocaTemporal = {id, nombre, turnos, mov, vision, color}`.
@@ -1576,15 +1844,147 @@ const FichaAcciones = (() => {
     avisar({ref: `${ref}~${inv.id}`, fichaId: ref, lugar: 'rango', nombre: inv.nombre, color: inv.color, quien: (S.meta && S.meta.nombre) || 'Personaje', habilidad: it.nombre, turnos});
     return inv;
   }
+  /* 🐾 Invocar Creep (Summoner, dueño 2026-12-07: «elegís de la bolsa» y se mantiene «como las otras»): un creep de nivel `invocaCreep.nivel` (1) de
+     la bolsa (comun/creeps-base.js, se carga recién la primera vez) con sus stats, su equipo y sus habilidades, pero con el Especial del summoner;
+     jugar su turno cuesta 1 No2 del summoner y mantenerlo 1 SP al empezar su turno (`no2Invocador`, `mantenerSp`, como la Wallnut). Una tarjeta
+     por creep elegido (`deCreep` = su poolId): si ya está en juego, la próxima sale como copia («Goblin lancero 2»), igual que las otras. */
+  const CREEPS_BASE_SRC = '../comun/creeps-base.js?v=yeti1215';
+  let creepsBaseCargando = null;
+  function cargarCreepsBase(){
+    if(typeof window === 'undefined') return Promise.resolve([]);
+    if(Array.isArray(window.CREEPS_BASE)) return Promise.resolve(window.CREEPS_BASE);
+    return creepsBaseCargando || (creepsBaseCargando = new Promise(ok => {
+      const s = document.createElement('script'); s.src = CREEPS_BASE_SRC;
+      s.onload = () => ok(window.CREEPS_BASE || []); s.onerror = () => { creepsBaseCargando = null; ok([]); };
+      document.head.appendChild(s);
+    }));
+  }
+  const nombreCreepBolsa = c => String((c && (c.nombre || (c.datos && c.datos.nombre))) || 'Creep').replace(/\s*\(auditar\)\s*$/i, '').trim();
+  const mayus = t => String(t || '').charAt(0).toUpperCase() + String(t || '').slice(1);
+  function creepBolsaResumen(c){
+    const d = (c && c.datos) || {}, arma = (d.equipo || []).find(x => x && /^arma_/.test(String(x.tipoItem || '')));
+    const rol = ((c && c.etiquetas) || []).find(t => /^(melee|tanque|asalto|rango|mágico|apoyo|debuffer)$/i.test(t)) || '';   // (los roles de creeps-base, ROL_TXT)
+    return [mayus(rol), `vida ${fmt(num(d.hpMax || d.hp))}`, `F ${fmt(num(d.fue))} · C ${fmt(num(d.con))} · D ${fmt(num(d.des))} · A ${fmt(num(d.agl))}`, arma ? arma.nombre : '',
+      ...(d.habilidades || []).map(x => x && x.nombre).filter(Boolean)].filter(Boolean).join(' · ');
+  }
+  const creepEsCriatura = c => !((c && c.etiquetas) || []).some(t => /^humano$/i.test(String(t)));   // (sin humanos; los humanoides sí, dueño 2026-12-07)
+  async function elegirCreepBolsa(h, ui){
+    const nivel = Math.max(1, Math.round(num((h.invocaCreep || {}).nivel)) || 1);
+    const lista = (await cargarCreepsBase()).filter(c => c && c.datos && num(c.nivel) === nivel);
+    if(!lista.length){ ui.toast(`${h.nombre}: no se pudo cargar la bolsa de creeps`); return null; }
+    const grupo = c => String(((c.etiquetas || [])[0]) || 'otros');
+    // 🎲 Al azar (dueño, 2026-12-07: «un creep random del pool de nivel 1»): uno de toda la lista, y se avisa cuál salió.
+    if((h.invocaCreep || {}).azar){
+      // 🐾 Sin humanos (dueño, 2026-12-07, P454): los humanoides (goblins, kobolds, hombres cabra) sí; los humanos (mercenarios, bandidos…) no.
+      const bolsa = lista.filter(creepEsCriatura);
+      const c = bolsa[Math.floor((ui.azar || Math.random)() * bolsa.length)] || lista[0];
+      ui.toast(`🎲 ${h.nombre}: salió ${nombreCreepBolsa(c)} (${mayus(grupo(c))}) — ${creepBolsaResumen(c)}`);
+      return c;
+    }
+    const elegir = ui.elegir || ((t, op) => Confirmar.elegir(t, op));
+    const grupos = [...new Set(lista.map(grupo))];
+    const g = await elegir(`¿De dónde sale el creep? (nivel ${nivel}, de la bolsa)`, {titulo: h.nombre, icono: '🐾', no: 'Cancelar',
+      opciones: grupos.map(x => ({valor: x, texto: mayus(x), detalle: lista.filter(c => grupo(c) === x).map(nombreCreepBolsa).join(', ')}))});
+    if(!g) return null;
+    const id = await elegir(`¿Qué creep invocás? (${mayus(g)})`, {titulo: h.nombre, icono: '🐾', no: 'Cancelar',
+      opciones: lista.filter(c => grupo(c) === g).map(c => ({valor: c.poolId, texto: nombreCreepBolsa(c), detalle: creepBolsaResumen(c)}))});
+    return id ? lista.find(c => c.poolId === id) || null : null;
+  }
+  // La plantilla de la invocación, desde el creep de la bolsa (sus datos; el Especial lo pone el summoner: InvCalculo.plantillaDeHab).
+  function plantillaDeCreep(c){
+    const d = structuredClone((c && c.datos) || {}), nombre = nombreCreepBolsa(c);
+    return {nombre, color: d.color || '#8FB84F', fue: num(d.fue), con: num(d.con), des: num(d.des), agl: num(d.agl), esp: num(d.esp),
+      defensa: num(d.defensa), crit: Array.isArray(d.crit) ? d.crit : [0, 0, 0, 0, 0], equipo: d.equipo || [],
+      habilidades: (d.habilidades || []).map(x => ({...x, cdActual: 0})), estados: d.estados || [], pasivas: d.pasivas || [],
+      ...(d.tipoCriatura ? {tipoCriatura: d.tipoCriatura} : {}), no2Invocador: 1, mantenerSp: 1, deCreep: c.poolId,
+      notas: `Del Summoner (Invocar Creep): ${nombre}, de la bolsa de creeps. Usa el Especial de quien lo invocó.`};
+  }
+  // ⬆ Los puntos de más del Creep al azar de nivel 2: uno por uno, a Fuerza, Constitución, Destreza o Agilidad. → {fue, con, des, agl} | null (canceló).
+  const ATRIB_CREEP = [['fue', 'Fuerza'], ['con', 'Constitución'], ['des', 'Destreza'], ['agl', 'Agilidad']];
+  async function repartirPuntosCreep(c, mas, h, ui){
+    const elegir = ui.elegir || ((t, o) => Confirmar.elegir(t, o));
+    const d = (c && c.datos) || {}, ex = {fue: 0, con: 0, des: 0, agl: 0};
+    for(let i = 0; i < mas; i++){
+      const k = await elegir(`${nombreCreepBolsa(c)} es de nivel 2: ¿a qué atributo va el punto ${i + 1} de ${mas}?`, {titulo: h.nombre, icono: '⬆', no: 'Cancelar',
+        opciones: ATRIB_CREEP.map(([id, txt]) => ({valor: id, texto: `${txt} ${num(d[id]) + ex[id]} → ${num(d[id]) + ex[id] + 1}`}))});
+      if(!k || !(k in ex)) return null;
+      ex[k]++;
+    }
+    return ex;
+  }
+  // La tarjeta (la original) de ese creep en la ficha; si no está, la crea dormida (InvCalculo.plantillaDeHab). Con `_extra` (nivel 2), sus atributos
+  // son los del creep más lo repartido esta vez.
+  function tarjetaDeCreep(S, h){
+    const lista = S.invocaciones = Array.isArray(S.invocaciones) ? S.invocaciones : [];
+    const clase = h.habClaseId || h.id;
+    const ya = lista.find(i => i && !i.copiaDe && i.deCreep === h._creep.poolId && i.deHabClase === clase);
+    const pl = plantillaDeCreep(h._creep), ex = h._extra || {};
+    ATRIB_CREEP.forEach(([k]) => { pl[k] = num(pl[k]) + num(ex[k]); });
+    if(ya){
+      if(ya.activa) return ya;   // (ya en juego: sale como copia, con lo suyo)
+      ATRIB_CREEP.forEach(([k]) => { ya[k] = pl[k]; });
+      InvCalculo.actualizarHpMaxPorCon(ya); ya.hp = num(ya.hpMax);
+      return ya;
+    }
+    return InvCalculo.plantillaDeHab(S, {id: h.id, habClaseId: clase, nombre: nombreCreepBolsa(h._creep), invocaPlantilla: pl});
+  }
+  /* 🌀 Una tarjeta por variante elegida (Invocar Elemental, dueño 2026-12-07): la de ese elemento (`deVariante`), creada de su `invocaPlantilla` la
+     primera vez; si ya está en juego, la próxima sale como copia, igual que las otras. */
+  function tarjetaDeVariante(S, h){
+    const lista = S.invocaciones = Array.isArray(S.invocaciones) ? S.invocaciones : [];
+    const clase = h.habClaseId || h.id, v = h._variante;
+    const ya = lista.find(i => i && !i.copiaDe && i.deVariante === v.clave && i.deHabClase === clase);
+    if(ya) return ya;
+    const inv = InvCalculo.plantillaDeHab(S, {id: h.id, habClaseId: clase, nombre: v.invocaPlantilla.nombre || v.nombre, invocaPlantilla: v.invocaPlantilla});
+    inv.deVariante = v.clave;
+    return inv;
+  }
+  /* 🐾 La tarjeta del creep propio (Invocar Creep, 2026-12-08): la original (`deFormaCreep`); si está dormida, se rearma con el creep guardado
+     ahora (por si lo editó), conservando su id. Si ya está en juego, invocacionDeHab saca una copia, como las otras. */
+  function tarjetaDeForma(S, h){
+    const lista = S.invocaciones = Array.isArray(S.invocaciones) ? S.invocaciones : [];
+    const clase = h.habClaseId || h.id, f = Transformacion.creep(S);
+    if(!f) return null;
+    const ya = lista.find(i => i && !i.copiaDe && i.deFormaCreep && i.deHabClase === clase);
+    if(ya && ya.activa !== false && !ya.desinvocada) return ya;
+    const nueva = InvCalculo.plantillaDeHab(S, {id: h.id, habClaseId: clase, nombre: f.nombre || 'Invocación', invocaPlantilla: Transformacion.plantillaCreep(f)});
+    if(ya){ lista.splice(lista.indexOf(nueva), 1); nueva.id = ya.id; lista[lista.indexOf(ya)] = nueva; }
+    return nueva;
+  }
+  /* 🐝 La opción elegida al invocar (2026-12-08): saca la de la vez anterior (todo lo marcado `deOpcion`) y pone esta: efectos al golpear en su
+     arma (`arma.efectosGolpe`), piezas de equipo, estados y pasivas. `inv.opcion` = su nombre (se ve en la tarjeta). */
+  function aplicarOpcionInv(inv, op){
+    const fuera = l => (Array.isArray(l) ? l : []).filter(x => !(x && x.deOpcion));
+    inv.equipo = fuera(inv.equipo); inv.estados = fuera(inv.estados); inv.pasivas = fuera(inv.pasivas);
+    inv.equipo.forEach(x => { if(x && Array.isArray(x.efectosGolpe)) x.efectosGolpe = fuera(x.efectosGolpe); });
+    const marca = x => ({...structuredClone(x), id: uid(), deOpcion: true});
+    const arma = inv.equipo.find(x => x && /^arma_/.test(String(x.tipoItem || '')));
+    if(arma && op.arma && Array.isArray(op.arma.efectosGolpe)) arma.efectosGolpe = [...(arma.efectosGolpe || []), ...op.arma.efectosGolpe.map(x => ({...structuredClone(x), deOpcion: true}))];
+    (op.equipo || []).forEach(x => inv.equipo.push({...marca(x), invocada: true}));
+    (op.estados || []).forEach(x => inv.estados.push(marca(x)));
+    (op.pasivas || []).forEach(x => inv.pasivas.push(marca(x)));
+    inv.opcion = String(op.nombre || '');
+    if(typeof Combatiente !== 'undefined' && Combatiente.sincronizarEstadosDePasivas && typeof estadosPresetFicha === 'function') Combatiente.sincronizarEstadosDePasivas(inv.estados, inv.pasivas, estadosPresetFicha());
+    return inv;
+  }
   function invocarConHab(S, h, ui){
-    if(h && h.invocaTemporal) return invocarTemporal(S, h, ui);   // 👁 una invocación de un rato (el Ojo de Kicillof del Support)
+    if(h && h.invocaTemporal) return invocarTemporal(S, h, ui);
+    if(h && h.invocaForma){ const t = typeof Transformacion !== 'undefined' ? tarjetaDeForma(S, h) : null; if(!t) return null; h = {...h, invoca: {invId: t.id}}; }   // 🐾 el creep propio   // 👁 una invocación de un rato (el Ojo de Kicillof del Support)
+    if(h && h.invocaCreep){ if(!h._creep) return null; h = {...h, invoca: {invId: tarjetaDeCreep(S, h).id}}; }   // 🐾 Invocar Creep: la tarjeta del creep elegido
+    if(h && h._variante && h._variante.invocaPlantilla) h = {...h, invoca: {invId: tarjetaDeVariante(S, h).id}};   // 🌀 Invocar Elemental: la tarjeta del elegido
+    if(h && h.invocaPlantilla && !(h.invoca && (S.invocaciones || []).some(i => i && i.id === h.invoca.invId))){   // 🐾 la criatura del Summoner (InvCalculo.plantillaDeHab)
+      const real = (S.habilidades || []).find(x => x && x.id === h.id) || h;
+      InvCalculo.plantillaDeHab(S, real);
+      if(real !== h) h.invoca = real.invoca;
+    }
     const inv = invocacionDeHab(S, h);
     if(!inv) return null;
+    if(!inv.falta && h._variante && h._variante._op) aplicarOpcionInv(inv, h._variante._op);   // 🐝 la opción elegida (2026-12-08)
     if(inv.falta){ ui.toast(`${h.nombre}: la invocación que tenía elegida ya no está en tu ficha — elegí otra en el editor de la habilidad`); return null; }
-    const turnos = num(inv.cooldown);
+    const turnos = Math.max(0, num(inv.cooldown) - (inv.turnosMas1 ? 1 : 0));   // (turnosMas1: la cuenta baja ya al empezar su primer turno, como el Ojo)
     const ref = ui.yo().ref;
     if(ref && ui.enMapa()){
-      try{ ui.alMapa('invocacion-habilidad', {fichaId: ref, ref: `${ref}~${inv.id}`, nombre: inv.nombre, color: inv.color || '', quien: (S.meta && S.meta.nombre) || 'Personaje', habilidad: h.nombre, turnos}); }
+      try{ ui.alMapa('invocacion-habilidad', {fichaId: ref, ref: `${ref}~${inv.id}`, nombre: inv.nombre, color: inv.color || '', quien: (S.meta && S.meta.nombre) || 'Personaje', habilidad: h.nombre, turnos, ...(inv.anim ? {anim: inv.anim} : {}), ...(num(inv.picaBono) ? {picaBono: num(inv.picaBono)} : {})}); }
       catch(err){ console.error('No se pudo avisar la invocación al mapa:', err); }
     }else ui.toast(`🔮 ${inv.nombre} invocada${turnos ? ` (${fmt(turnos)} turnos)` : ''} — poné su token en el mapa`);
     return inv;
@@ -1624,15 +2024,15 @@ const FichaAcciones = (() => {
     return aplicarRevivirConAnkh(S, key, id);
   }
 
-  return {gastarSp, confirmarMaldito, gastoNitrosForzado, tormentaPj, alternarSigilo, levantarse, soltarse, hpRevivir, revivir,
+  return {tomarAvisoTope, gastarSp, confirmarMaldito, gastoNitrosForzado, tormentaPj, alternarSigilo, levantarse, soltarse, hpRevivir, revivir,
     tirarSocial, colocarTrampaDeItem, itemDeTrampa, ankhAMano,
-    TRAMPA_DANO_RE, avisarZonaAlMapa, colocarTrampaDeHab, colocarZonaDeHab, invocacionDeHab, invocarConHab,
-    durAviso, desgastarItem, rompeArmaduraAlAzar, estadoDeSpec, aplicarEstadoRecibido, dueloAplicarEfectoPropio, xDeHab, habDueloDatos,
+    TRAMPA_DANO_RE, avisarZonaAlMapa, colocarTrampaDeHab, colocarZonaDeHab, invocacionDeHab, invocarConHab, aplicarOpcionInv, tarjetaDeForma, cargarCreepsBase, elegirCreepBolsa, plantillaDeCreep, tarjetaDeCreep, tarjetaDeVariante,
+    durAviso, desgastarItem, rompeArmaduraAlAzar, estadoDeSpec, aplicarEstadoRecibido, noEntroTxt, dueloAplicarEfectoPropio, xDeHab, habDueloDatos,
     ataqueDeHabArma, aplicarHabSobreMiDirecto, terminarEjecucionHab,
-    habilidadTira, anunciarHabilidad, tirarPrimeraDeHab, tirarSegundaDeHab, registrarAtaqueDeHabilidad, limiteCostoX,
+    habilidadTira, anunciarHabilidad, tirarPrimeraDeHab, tirarSegundaDeHab, registrarAtaqueDeHabilidad, limiteCostoX, xMaxDe, xMaxTxt,
     ejecutarHabilidad, confirmarCostoVariable, armasEspeciales, costoEspecial, costoEspecialTxt, habDeArmaEspecial, usarArmaEspecial, ataqueEspecialMenu,
     atacarConArma, ataqueEspecialConArma, NOMBRE_ATAQUE_ESPECIAL,
     tirarValorStat, gastarUnaTirada, sobrepesoPagar, parryConArma, bloqueoConArma, fuerzaGolpeValorConArma, fuerzaGolpeConArma, elegirArmaDefensa, armaElegida, tirarDanoDeArma, pedirArmaYTirar,
-    aplicarRevivirConAnkh, fijarHp, revisarAnkh, revisarMuerte,
+    aplicarRevivirConAnkh, fijarHp, revisarAnkh, formasDeVolver, volverPendiente, volverCon, revisarMuerte, armasEnLaMano, revisarArmaDeEstados,
     purgarSiAgotado, restaurarSpDeConsumo, repararArmadura, efectoDeConsumo, tiradasDeItem, consumir};
 })();

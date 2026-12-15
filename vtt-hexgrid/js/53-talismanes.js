@@ -5,7 +5,8 @@
    · Cabeza reducida y Muñeco vudú (`alDanoEspecial` = {nombre, turnos}; 2026-10-18, dueño: con el daño especial, no solo la varita): la primera
      vez en cada turno (ronda) que quien la lleva le hace daño especial a alguien, ese estado (`talAlDanoEspecial`).
    · Orbe salvaje (`orbeSalvaje`: true o 'domado'; 2026-10-18, dueño): con cualquier daño especial, 1d6 — con 6, ×2 (el domado ×3); con 1, el
-     mismo daño que entró le entra también a quien atacó (`talSalvajeTirar` antes del daño, `talSalvajePropio` después).
+     mismo daño que entró le entra también a quien atacó (el d6, su propio paso en el cuadro del duelo desde el 2026-11-19: `talSalvajeTipo`
+     dice si lo lleva y comun/duelo.js `tirarSalvaje` lo tira; `talSalvajePropio` después del daño).
    · Orbe del custodio (`orbeCustodio`; 2026-10-18, dueño): cada vez que quien lo lleva gana una tirada de PdG.Esp, Vida extra N a un aliado al
      lado (`talCustodio`, desde el hook `pdgEspGanado` del duelo, en la pantalla de quien tiró; js/26 orbeCustodioMapa).
    · Botella con un diablito (`botella` = N; 2026-10-18, dueño): +N a todo tu daño especial; si en los dados de ese daño sale algún 1, el diablito
@@ -16,9 +17,18 @@
      lleva hasta su próximo turno, una vez por turno (`talResguardo`, el mismo hook).
    Quién lo lleva: un personaje lo publica en su resumen (`espejito`, `relicario`, `orbeCustodio`, `orbeSalvaje`, `alDanoEsp`); un creep, en su
    equipo (CreepCalculo.talisman, solo el GM). */
+// 🙈 (P320, 2026-11-24) ¿El golpe fue a alguien escondido? Entonces lo que le llega a quien atacó no dice contra quién ni por qué (js/130).
+const talNeutro = () => typeof areaOcultaNeutro === 'function' && areaOcultaNeutro();
+// Una línea de la Mesa a la vista aunque se esté aplicando lo de un escondido (lo que le pasa a quien atacó, con texto neutro).
+function talLineaAfuera(texto){ const f = () => mesaLinea(texto, 'recordatorio'); return typeof areaOcultaAfuera === 'function' ? areaOcultaAfuera(f) : f(); }
 function talismanDe(t, campo){
   if(!t || !t.fichaId) return 0;
-  if(t.tipo === 'creep'){ const sc = creepPrivadoDe(t.fichaId); return sc && typeof CreepCalculo !== 'undefined' && CreepCalculo.talisman ? num(CreepCalculo.talisman(sc, campo)) : 0; }
+  if(t.tipo === 'creep'){
+    const sc = creepPrivadoDe(t.fichaId);
+    if(sc) return typeof CreepCalculo !== 'undefined' && CreepCalculo.talisman ? num(CreepCalculo.talisman(sc, campo)) : 0;
+    // 😈 un jugador no ve la ficha del creep: la Botella, de lo público (2026-11-26; antes su cuenta del duelo daba 2 menos que la del GM)
+    return campo === 'botella' && typeof creepsPub !== 'undefined' ? num((creepsPub.get(t.fichaId) || {}).botella) : 0;
+  }
   if(String(t.fichaId).includes(SEP_INVOCACION)) return 0;
   const f = fichasPub.get(t.fichaId);
   return num(f && f.resumen && f.resumen[campo]);
@@ -33,7 +43,11 @@ async function talEspejito(d, entro){
     const res = ta.tipo === 'pj' && String(ta.fichaId).includes(SEP_INVOCACION) ? await danioInv(ta, String(monto), true)
       : ta.tipo === 'creep' ? await danioCreep(ta, String(monto), true) : await danioPj(ta, String(monto), true);
     const txt = `🪞 El Espejito de ${d.defensor.nombre} le devuelve ${monto} a ${d.atacante.nombre} (el ${pct} % del daño especial que le entró)`;
-    try{ mesaLinea(txt, 'recordatorio'); }catch(err){}
+    // 📣 (P246) el aviso a quien atacó, con la cuenta, y la línea en la Mesa (js/08); si no hay cuenta, la línea de siempre.
+    const neutro = talNeutro();   // 🙈 (P320) a quien atacó no se le dice de quién es el Espejito
+    if(!danoDirectoCuentaYAviso(ta, monto, res, neutro ? {nombre: 'un Espejito', titulo: 'Espejito', icono: '🪞', detalle: `el ${pct} % del daño especial que hiciste`, ocultoFin: {que: 'espejito'}}
+      : {nombre: `el Espejito de ${d.defensor.nombre}`, titulo: 'Espejito', icono: '🪞', detalle: `el ${pct} % del daño especial que le entró a ${d.defensor.nombre}`}))
+      try{ mesaLinea(txt, 'recordatorio'); }catch(err){}
     return {monto, recibido: num(res.r.recibido)};
   }catch(err){ console.error('El Espejito:', err); try{ mesaLinea(`🪞 El Espejito de ${d.defensor.nombre}: ${monto} a ${d.atacante.nombre}, a mano`, 'recordatorio'); }catch(e){} return null; }
 }
@@ -48,8 +62,10 @@ async function talRelicario(d, mato){
     const r = await dueloCurar(ta, n);
     if(r && r.robada) return {n};   // 🪱 se la llevó una Sanguijuela (ya quedó en la Mesa)
     const sube = Math.max(0, num(r.nuevo) - num(r.previo)), exc = num(r.excedente);
-    const txt = [sube ? `se cura ${sube}` : '', exc ? `Vida extra ${exc}` : '', !sube && !exc ? 'ya estaba con la vida y la Vida extra al tope' : ''].filter(Boolean).join(' y ');
+    const txt = [sube ? `se cura ${sube}` : '', r.veTope ? `Vida extra ${r.veTope}` : exc ? `Vida extra ${exc}` : '', !sube && !exc && !r.veTope ? 'ya estaba con la vida y la Vida extra al tope' : ''].filter(Boolean).join(' y ');   // ❤ el tope común (P354)
     try{ mesaLinea(`🩸 El Relicario de ${d.atacante.nombre} late por matar a ${d.defensor.nombre} con daño especial: ${txt}`, 'recordatorio'); }catch(err){}
+    // 🙈 (P320) quien atacó lo siente; (P420) se lo explica al final del turno, sin decir a quién mató (js/130).
+    if(talNeutro()) try{ await ocultoFinAvisar(ta, {que: 'relicario', txt, icono: '🩸', titulo: 'Relicario', mesa: `🩸 El Relicario de ${d.atacante.nombre} late: ${txt}`}); }catch(err){}
     return {n};
   }catch(err){ console.error('El Relicario:', err); return null; }
 }
@@ -101,16 +117,18 @@ function talSalvajeRodar(d){
   return {mult: x.mult, propio: x.propio, d: dado, nombre: t.nombre};
 }
 // La Mesa: el d6 y qué pasa.
-async function talSalvajeAnunciar(d, sv){
+// `o.sinDados`: el d6 ya rodó en el cuadro del duelo (comun/duelo.js, tirarSalvaje, 2026-11-19): solo la línea que dice qué pasa.
+async function talSalvajeAnunciar(d, sv, o){
   if(!sv) return;
   const ta = tokens.get(d.atacante && d.atacante.tokenId);
-  const txt = sv.mult > 1 ? `¡el daño especial sale ${sv.mult === 3 ? 'triple' : 'doble'}!` : sv.propio ? `el mismo daño que le entre a ${d.defensor.nombre} le entra también a ${d.atacante.nombre}` : 'no pasa nada';
-  try{ await mesaPublicar(`${d.atacante.nombre} · ${sv.nombre}`, {formula: '1d6', rolls: [sv.d], mod: 0, total: sv.d, quien: d.atacante.nombre, ...(ta && ta.tipo === 'creep' ? {desde: 'gm'} : {})}); }catch(err){}
-  try{ mesaLinea(`🔮 ${sv.nombre} de ${d.atacante.nombre} (1d6 → ${sv.d}): ${txt}`, 'recordatorio'); }catch(err){}
+  const txt = sv.mult > 1 ? `¡el daño especial sale ${sv.mult === 3 ? 'triple' : 'doble'}!` : sv.propio ? `el mismo daño que le entre a ${talNeutro() ? 'su objetivo' : d.defensor.nombre} le entra también a ${d.atacante.nombre}` : 'no pasa nada';
+  if(!(o && o.sinDados)) try{ await mesaPublicar(`${d.atacante.nombre} · ${sv.nombre}`, {formula: '1d6', rolls: [sv.d], mod: 0, total: sv.d, quien: d.atacante.nombre, ...(ta && ta.tipo === 'creep' ? {desde: 'gm'} : {})}); }catch(err){}
+  try{ mesaLinea(`🔮 ${sv.nombre} de ${d.atacante.nombre} (1d6 → ${sv.d}${sv.manual ? ', a mano' : ''}): ${txt}`, 'recordatorio'); }catch(err){}
 }
-/* 🔮 (2026-11-04, dueño, para que la cuenta del daño se vea bien ANTES de aplicarlo) El d6 se tira con la tirada de daño (comun/duelo.js, guardarDano,
-   con el gancho `orbeSalvaje` de Duelo.escuchar) y queda en `dano.salvaje`; al aplicar se usa ese. Si el daño se tiró en una pantalla sin el mapa, se tira
-   acá, al aplicar, como antes. */
+/* 🔮 (2026-11-19, dueño: «la solución sería que esta tirada no fuera automática») El d6 es su propio paso en el cuadro del duelo: al tirar el daño,
+   comun/duelo.js pregunta si quien ataca lo lleva (gancho `orbeSalvajeTipo` → talSalvajeTipo) y deja `dano.salvaje.pend`; quien maneja al atacante (o
+   el GM por él) tira el 1d6 o lo elige a mano (tirarSalvaje) y recién ahí se aplica el daño, con ese `dano.salvaje`. Si el daño se tiró en una pantalla
+   sin el mapa, se tira acá, al aplicar, como antes (el respaldo raro). */
 async function talSalvajeTirar(d){
   const sv = talSalvajeRodar(d);
   await talSalvajeAnunciar(d, sv);
@@ -123,7 +141,9 @@ async function talSalvajePropio(d, entro, sal){
   if(!ta || !n) return;
   const res = ta.tipo === 'pj' && String(ta.fichaId).includes(SEP_INVOCACION) ? await danioInv(ta, String(n), true)
     : ta.tipo === 'creep' ? await danioCreep(ta, String(n), true) : await danioPj(ta, String(n), true);
-  try{ mesaLinea(`🔮 ${sal.nombre}: a ${d.atacante.nombre} también le entran ${fmt(num(res.r.recibido))} de daño`, 'recordatorio'); }catch(err){}
+  // 📣 (P246) el aviso a quien atacó, con la cuenta (js/08); si no hay cuenta, la línea de siempre.
+  if(!danoDirectoCuentaYAviso(ta, n, res, {nombre: `el ${sal.nombre}, que salió con 1`, titulo: sal.nombre, icono: '🔮', ...(talNeutro() ? {ocultoFin: {que: 'salvaje', orbe: sal.nombre}} : {})}))
+    try{ mesaLinea(`🔮 ${sal.nombre}: a ${d.atacante.nombre} también le entran ${fmt(num(res.r.recibido))} de daño`, 'recordatorio'); }catch(err){}
 }
 // El Orbe del custodio: ganó una tirada de PdG.Esp (en la pantalla de quien tiró).
 function talCustodio(d){
@@ -146,9 +166,16 @@ async function talResguardo(d){
   const k = `resguardo|${d.atacante.tokenId}@${Math.round(num(mantenimientoNumero))}`;
   if(talismanUsados.has(k)) return;
   talismanUsados.add(k);
+  // (2026-11-10, probado en el mapa: recargar la página del GM a mitad del turno borraba la marca y el Orbe daba un segundo escudo) En un creep la
+  // marca queda también guardada en su ficha (`resguardoTurno`), así vale aunque la pantalla se recargue.
+  if(ta.tipo === 'creep' && eq.creep && eq.creep.resguardoTurno === k) return;
   const spec = {nombre: 'Escudo especial', turnos: 1, escudoMagico: n};   // un escudo (P227, 2026-10-27; antes «Vida extra»)
   try{
-    if(ta.tipo === 'creep') await modificarCreep(ta.fichaId, sc => EstadosAplicar.aplicarACreep(sc, spec));
+    if(ta.tipo === 'creep'){
+      let dado = false;
+      await modificarCreep(ta.fichaId, sc => { if(sc.resguardoTurno === k) return; sc.resguardoTurno = k; dado = true; EstadosAplicar.aplicarACreep(sc, spec); });
+      if(!dado) return;
+    }
     else await EstadosAplicar.encolarPj({fichaId: ta.fichaId, duenoUid: ta.duenoUid, spec, origen: `${d.atacante.nombre} · ${nombre}`});
     try{ mesaLinea(`🔮 ${nombre}: ${d.atacante.nombre} recibe un escudo de ${n} hasta su próximo turno`, 'recordatorio'); }catch(err){}
   }catch(err){ console.error('El Orbe de resguardo:', err); }
@@ -169,8 +196,13 @@ async function talBotella(d, n, rolls){
   const f = ta.tipo === 'creep' ? null : fichasPub.get(String(ta.fichaId).split(SEP_INVOCACION)[0]);
   const paraUid = ta.tipo === 'creep' ? fbUsuario.uid : (f && f.resumen && f.resumen.control) || (f && f.duenoUid) || ta.duenoUid;
   try{ mesaLinea(`😈 La Botella de ${d.atacante.nombre}: +${n} al daño especial… pero salió un 1 en los dados y el diablito se ríe: ${n} de fuego para ${d.atacante.nombre}`, 'recordatorio'); }catch(err){}
+  // 🙈 (P320) contra un escondido: la quemadura le llega igual a quien la lleva, pero sin decir que fue por el daño que hizo.
+  // 😈 (P420) …y le llega al final del turno, con la mini explicación (js/130).
+  const neutro = talNeutro();
+  const fin = neutro && typeof ocultoFinDatos === 'function' ? ocultoFinDatos('diablito', {n, quien: d.atacante.nombre, creep: ta.tipo === 'creep'}) : null;
   await momentoAbrir({tipo: 'diablito', icono: '😈', titulo: `El diablito de la Botella se ríe de ${d.atacante.nombre}`, estado: 'esperando',
-    resultado: `Salió un 1 en los dados del daño especial: ${n} de fuego para ${d.atacante.nombre}.`, datos: {tokenId: d.atacante.tokenId, n, paraUid, quien: d.atacante.nombre}});
+    resultado: neutro ? `${n} de fuego para ${d.atacante.nombre}.` : `Salió un 1 en los dados del daño especial: ${n} de fuego para ${d.atacante.nombre}.`,
+    datos: {tokenId: d.atacante.tokenId, n, paraUid, quien: d.atacante.nombre, ...(neutro ? {sinPorque: true} : {}), ...(fin ? {finTurno: fin.finTurno, explica: fin.explica} : {})}});
 }
 const diablitosVistos = new Set();
 function diablitoMomento(id, d){
@@ -178,7 +210,8 @@ function diablitoMomento(id, d){
   if(d.estado !== 'esperando' || !fbUsuario || dt.paraUid !== fbUsuario.uid || diablitosVistos.has(id)) return false;
   diablitosVistos.add(id);
   const base = {clave: 'diablito:' + id, icono: '😈', titulo: 'El diablito se ríe'};
-  const paso = {titulo: 'La Botella', texto: `Salió un 1 en los dados de tu daño especial: el diablito se te ríe y te hace ${dt.n} de daño de fuego.`};
+  const paso = dt.explica ? {titulo: '🙈 Había alguien oculto', texto: dt.explica}
+    : {titulo: 'La Botella', texto: dt.sinPorque ? `El diablito de la Botella se te ríe y te hace ${dt.n} de daño de fuego.` : `Salió un 1 en los dados de tu daño especial: el diablito se te ríe y te hace ${dt.n} de daño de fuego.`};
   AvisoCombate.mostrar({...base, pasos: [paso], botones: [{texto: `🔥 Aplicar ${dt.n} de fuego`, id: 'diablito-aplicar', alClic: async () => {
     const b = document.getElementById('diablito-aplicar'); if(b){ b.disabled = true; b.textContent = 'Aplicando…'; }
     const t = tokens.get(dt.tokenId);
@@ -196,13 +229,17 @@ function diablitoMomento(id, d){
   return true;
 }
 // 💍 Los anillos elementales: cuánto suma quien atacó al daño de ese elemento (y lo cuenta en la Mesa).
-function talMasDanoElem(d, el){
+function talMasDanoElem(d, el, simular){
   const ta = tokens.get(d.atacante.tokenId), eq = talEquipoDe(ta);
-  if(!eq || !el) return 0;
+  if(!el) return 0;
   let n = 0, de = 'El anillo';
-  if(eq.creep){ const r = CreepCalculo.masDanoElem(eq.creep, el); n = r.n; if(r.fuentes.length) de = r.fuentes.join(' y '); }   // anillos y pasivas (comun/creep-calculo.js)
-  else n = num((eq.resumen.masDanoElem || {})[el]);
-  if(n > 0) try{ mesaLinea(`💍 ${de} de ${d.atacante.nombre}: +${n} al daño de ${Combatiente.ELEMENTOS && Combatiente.ELEMENTOS[el] ? Combatiente.ELEMENTOS[el].nombre || el : el}`, 'recordatorio'); }catch(err){}
+  if(eq && eq.creep){ const r = CreepCalculo.masDanoElem(eq.creep, el); n = r.n; if(r.fuentes.length) de = r.fuentes.join(' y '); }   // anillos y pasivas (comun/creep-calculo.js)
+  else if(eq) n = num((eq.resumen.masDanoElem || {})[el]);
+  else if(ta && ta.tipo === 'creep' && !String(ta.fichaId || '').includes(SEP_INVOCACION)){   // 💍 un jugador no ve la ficha del creep: lo público (2026-11-10)
+    const x = ((creepsPub.get(ta.fichaId) || {}).masDanoElem || {})[el];
+    if(x){ n = num(x.n); if(x.de) de = x.de; }
+  }
+  if(n > 0 && !simular) try{ mesaLinea(`💍 ${de} de ${d.atacante.nombre}: +${n} al daño de ${Combatiente.ELEMENTOS && Combatiente.ELEMENTOS[el] ? Combatiente.ELEMENTOS[el].nombre || el : el}`, 'recordatorio'); }catch(err){}
   return n;
 }
 /* 🔔 La Campana de bronce y 🧉 el Matelisto Taragüí (2026-10-18): el botón de la Botonera (data-talisman). La Campana: una vez por combate (la
@@ -292,8 +329,8 @@ async function estandartesRevisar(){
   const quiere = new Map();   // tokenId del aliado → Map(nombre del estado → {stat, val})
   tokens.forEach((t, id) => {
     const lista = estandartesDe(t);
-    if(!lista.length || (typeof iniciativaFueraDeJuego === 'function' && iniciativaFueraDeJuego(id))) return;
-    lista.forEach(e => aliadosAlLado(t, Math.max(1, Math.round(num(e.rango)) || 1)).forEach(a => {   // `rango`: hasta dónde llega (sin él, al lado)
+    if(!lista.length || tokenFueraDeCombate(id)) return;
+    lista.forEach(e => aliadosAlLado(t, Math.max(1, Math.round(num(e.rango)) || 1)).filter(a => typeof esInerte !== 'function' || !esInerte(a.t)).forEach(a => {   // (☠ a un caído no le llega: aliadosAlLado, js/26)   // (al estandarte clavado o al tótem, no: 2026-11-10)   // `rango`: hasta dónde llega (sin él, al lado)
       if(!quiere.has(a.id)) quiere.set(a.id, new Map());
       quiere.get(a.id).set(ESTANDARTE_PREFIJO + e.nombre, e);
     }));
@@ -305,15 +342,17 @@ async function estandartesRevisar(){
     const q = quiere.get(id) || new Map();
     const poner = [...q.keys()].filter(n => !tiene.includes(n)), sacar = tiene.filter(n => !q.has(n));
     for(const n of poner){
-      const k = `${id}|+${n}`; if(reciente(k)) continue; estandarteEnviados.set(k, ahora);
-      const e = q.get(n), spec = {nombre: n, polaridad: 'buff', permanente: true, mods: [{stat: e.stat, val: e.val}], detalle: `${num(e.rango) > 1 ? `A ${Math.round(num(e.rango))} casillas o menos` : 'Al lado'} de un aliado con ${e.nombre}: +${e.val} ${FichaCalculo && FichaCalculo.STAT_LABEL ? FichaCalculo.STAT_LABEL[e.stat] || e.stat : e.stat}. Se va cuando se aleja.`};
+      const k = `${id}|+${n}`; if(reciente(k)) continue; estandarteEnviados.set(k, ahora); estandarteEnviados.delete(`${id}|-${n}`);   // (2026-11-10) si sale y vuelve a entrar enseguida, se lo vuelve a poner
+      const e = q.get(n), mods = Array.isArray(e.mods) && e.mods.length ? e.mods : [{stat: e.stat, val: e.val}];   // varios bonos (2026-11-10)
+      const ETQ = Object.assign({def: 'Defensa'}, (typeof CreepCalculo !== 'undefined' && CreepCalculo.STAT_LABEL) || {}), lbl = m => `+${m.val} ${ETQ[m.stat] || m.stat}`;   // (2026-11-10: FichaCalculo no existe en el mapa: cortaba el estandarte de varios bonos)
+      const spec = {nombre: n, polaridad: 'buff', permanente: true, mods: mods.map(m => ({stat: m.stat, val: m.val})), detalle: `${num(e.rango) > 1 ? `A ${Math.round(num(e.rango))} casillas o menos` : 'Al lado'} de un aliado con ${e.nombre}: ${mods.map(lbl).join(' y ')}. Se va cuando se aleja.`};
       try{
         if(x.tipo === 'creep') await modificarCreep(x.fichaId, sc => EstadosAplicar.aplicarACreep(sc, spec));
         else{ const f = fichasPub.get(String(x.fichaId).split(SEP_INVOCACION)[0]); await EstadosAplicar.encolarPj({fichaId: x.fichaId, duenoUid: (f && f.duenoUid) || x.duenoUid, spec, origen: e.nombre}); }
       }catch(err){ console.error('El estandarte:', err); }
     }
     for(const n of sacar){
-      const k = `${id}|-${n}`; if(reciente(k)) continue; estandarteEnviados.set(k, ahora);
+      const k = `${id}|-${n}`; if(reciente(k)) continue; estandarteEnviados.set(k, ahora); estandarteEnviados.delete(`${id}|+${n}`);
       try{
         if(x.tipo === 'creep') await modificarCreep(x.fichaId, sc => { sc.estados = (sc.estados || []).filter(e => !(e && e.nombre === n)); return true; });
         else{ const f = fichasPub.get(String(x.fichaId).split(SEP_INVOCACION)[0]); await EstadosAplicar.encolarPj({fichaId: x.fichaId, duenoUid: (f && f.duenoUid) || x.duenoUid, spec: {nombre: 'Quitar estado', estado: n}, origen: n.slice(ESTANDARTE_PREFIJO.length)}); }
@@ -345,5 +384,9 @@ async function talContrahechizo(d){
   const txt = `${d.defensor.nombre} resiste ${d.hab.nombre || 'la habilidad'} y le rebota a ${d.atacante.nombre}: ${notas.join(', ')} (1 turno)`;
   try{ mesaLinea(`✝️ Cruz de plata: ${txt}`, 'recordatorio'); }catch(err){}
   try{ momentoAbrir({tipo: 'zona-renueva', icono: '✝️', titulo: 'Cruz de plata', estado: 'listo', resultado: txt, datos: {}}); }catch(err){}
+  // 🙈 (P320) si quien la resistió está escondido, las dos de arriba van solo a su bando (js/130); a quien la lanzó, sin decir quién.
+  // (P420) y se lo explica al final del turno (js/130).
+  if(talNeutro()) try{ await ocultoFinAvisar(tokens.get(d.atacante.tokenId), {que: 'cruz', hab: d.hab.nombre || 'la habilidad', notas: notas.join(', '), icono: '✝️', titulo: 'Cruz de plata',
+    mesa: `✝️ Una Cruz de plata le rebota ${d.hab.nombre || 'la habilidad'} a ${d.atacante.nombre}: ${notas.join(', ')} (1 turno)`}); }catch(err){}
 }
 

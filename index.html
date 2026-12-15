@@ -320,12 +320,13 @@ select option{background:var(--panel)}
 <script src="https://www.gstatic.com/firebasejs/12.3.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.3.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore-compat.js"></script>
-<script src="comun/confirmar.js?v=20261031cart"></script>
+<script src="comun/confirmar.js?v=creep1"></script>
 <script src="comun/sesion.js"></script>
 <script src="comun/respaldo.js"></script>
-<script src="comun/menu-sitio.js?v=20261031home"></script>
-<script src="comun/paso-a-paso.js?v=20261010a"></script>
-<script src="comun/aviso-propuestas.js?v=20261103a"></script>
+<script src="comun/menu-sitio.js?v=20261204anim"></script>
+<script src="comun/paso-a-paso.js?v=20261201zd"></script>
+<script src="comun/director.js?v=20261203director"></script>   <!-- 👑 el director del proyecto, sin su email en el código (2026-12-03) -->
+<script src="comun/aviso-propuestas.js?v=20261203director"></script>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
@@ -882,10 +883,15 @@ async function pasarPersonaje(select){
   $('#gestion-error').textContent = '';
   select.disabled = true;
   try{
-    const tokens = await fbDb.collection(fbRutaCampana('tokens')).where('tipo', '==', 'pj').get();
+    // Los tokens del primer mapa (tokens/) y los de cada mapa guardado (mapas/<id>/tokens/; 2026-11-28: solo se cambiaban los del primero, y en otro
+    // mapa el token quedaba a nombre del dueño de antes: lo que le dejaba una habilidad, como la Vida extra de Drenar vida, le llegaba al de antes y
+    // quedaba sin aplicar). El primer mapa puede tener un documento en mapas/_principal (solo el nombre): se saltea, sus tokens son los de tokens/.
+    const mapas = await fbDb.collection(fbRutaCampana('mapas')).get();
+    const colecciones = [fbDb.collection(fbRutaCampana('tokens')), ...mapas.docs.filter(m => m.id !== '_principal').map(m => m.ref.collection('tokens'))];
+    const tokens = (await Promise.all(colecciones.map(c => c.where('tipo', '==', 'pj').get()))).flatMap(s => s.docs);
     const lote = fbDb.batch();
     lote.update(fbDb.doc(fbRutaCampana(`fichas/${f.id}`)), {duenoUid: nuevo.uid});
-    tokens.docs
+    tokens
       .filter(t => { const v = t.data().fichaId || ''; return v === f.id || v.startsWith(f.id + '~'); })
       .forEach(t => lote.update(t.ref, {duenoUid: nuevo.uid}));
     await lote.commit();
@@ -909,7 +915,7 @@ async function borrarPersonajeGM(id, boton){
   if(!await Confirmar.preguntar(aviso, {titulo: 'Borrar', si: 'Borrar', peligro: true})) return;
   const escrito = await Confirmar.texto(`Para confirmar el borrado, escribí el nombre tal cual: ${nombre}`, {titulo: 'Borrar', icono: '🗑', si: 'Borrar', max: 80});
   if(escrito === null) return;
-  if(escrito.trim().toLowerCase() !== nombre.trim().toLowerCase()){
+  if(escrito.replace(/\s+/g, ' ').trim().toLowerCase() !== nombre.replace(/\s+/g, ' ').trim().toLowerCase()){   // (2026-11-18: un nombre con dos espacios seguidos no se podía escribir igual: la pantalla los muestra como uno)
     $('#gestion-error').textContent = 'El nombre no coincide — no se borró nada';
     return;
   }
@@ -1045,6 +1051,18 @@ $('#btn-borrar-definitivo').onclick = async () => {
       for(const d of snap.docs) await borrarDocumentos((await d.ref.collection(sub).get()).docs.map(h => h.ref));
       await borrarDocumentos(snap.docs.map(d => d.ref));
     }
+    // 🕊️ Los mensajes secretos (comun/mensajes.js): el GM no los puede leer; los borra por su índice. Sin las reglas pegadas no hay nada.
+    estado('Borrando mensajes secretos…');
+    try{
+      const indice = await base.collection('mensajes_indice').get();
+      // 👥 Las líneas «chat-…» son los nombres de los chats de grupo (2026-11-29): se borran de mensajes_chats.
+      await borrarDocumentos(indice.docs.flatMap(d => [base.collection(/^chat-/.test(d.id) ? 'mensajes_chats' : 'mensajes').doc(d.id), d.ref]));
+    }catch(err){ console.warn('Mensajes secretos: no se pudieron borrar (¿faltan las reglas?)', err); }
+    // 📦 Lo que archivó cada uno (mensajes_archivo/<uid>, 2026-11-29): uno por miembro. Sin las reglas nuevas no hay nada.
+    try{
+      const ms = await base.collection('miembros').get();
+      await borrarDocumentos(ms.docs.map(d => base.collection('mensajes_archivo').doc(d.id)));
+    }catch(err){ console.warn('Mensajes archivados: no se pudieron borrar (¿faltan las reglas nuevas?)', err); }
     for(const [col, texto] of [['tokens', 'tokens'], ['tiradas', 'tiradas'], ['historial', 'historial del GM'], ['mapa', 'mapa'], ['gm', 'datos del GM'], ['tienda', 'tienda'], ['tiendas', 'tiendas guardadas'], ['ajustes', 'ajustes']]){
       estado(`Borrando ${texto}…`);
       await borrarDocumentos((await base.collection(col).get()).docs.map(d => d.ref));

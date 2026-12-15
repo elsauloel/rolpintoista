@@ -12,6 +12,8 @@
    - reclamar(db, rutaFicha, objetivo, marca): la transacción sobre fichas/<id>/partes/mantenimiento — cuántos turnos le toca
      aplicar a ESTA pantalla (0 si ya los aplicó otra; una ficha que nunca registró número arranca desde el actual), máximo 10.
    - publicarReporte(titulo, lineas, quien) y publicarRecordatorios(avisos, quien): a la Mesa (necesitan las globals de sesion.js).
+   - hechoDe(datos), cubrir({maneja, inactivo, hecho, numero}), AUSENTE_ESPERA_MS y tituloReporte(turno, porGM): si el jugador no está, el GM le
+     pasa la ronda (P389 A, 2026-11-28; lo usa vtt-hexgrid/js/140).
    Necesita comun/combatiente.js, ficha-calculo.js, ficha-botonera.js e inv-calculo.js.
    ========================================================= */
 const FichaMantenimiento = (() => {
@@ -23,7 +25,11 @@ const FichaMantenimiento = (() => {
   // SP Regen: lo que recupera (sin pasar del máximo). Por defecto la mitad del Especial, más lo que sumen habilidades, equipo o estados.
   function regenerarSp(S, c, rep){
     const spRegen = Math.max(0, Number.isNaN(c.final.spregen) ? 0 : Math.floor(c.final.spregen));
-    if(spRegen > 0 && num(S.spGastado) > 0 && Combatiente.sequia(S.efectos)){ rep.push(`🏜 Sequía: no recupera SP (su SP Regen de ${fmt(spRegen)})`); return {spRegen, spRecuperado: 0}; }   // (2026-10-24)
+    if(spRegen > 0 && Combatiente.sequia(S.efectos)){   // 🏜 la Sequía: el SP que recuperaría lo pierde (2026-12-09)
+      const max = Math.max(0, typeof FichaBotonera !== 'undefined' && FichaBotonera.spMaximo ? num(FichaBotonera.spMaximo(S, c)) : num(c.final.sp)), antes = num(S.spGastado), pierde = Math.max(0, Math.min(spRegen, (max || Infinity) - antes));
+      if(pierde > 0){ S.spGastado = antes + pierde; rep.push(`🏜 Sequía: pierde ${fmt(pierde)} SP (su SP Regen, al revés)`); }
+      return {spRegen, spRecuperado: -pierde};
+    }
     const spRecuperado = Math.min(spRegen, Math.max(0, num(S.spGastado)));
     if(spRecuperado){ S.spGastado = num(S.spGastado) - spRecuperado; rep.push(`SP: +${fmt(spRecuperado)} (SP Regen)`); }
     return {spRegen, spRecuperado};
@@ -33,7 +39,7 @@ const FichaMantenimiento = (() => {
     let hp = 0;
     if(Combatiente.sequia(S.efectos)){   // 🏜 la Sequía corta la regeneración propia (2026-10-24): pasivas y equipo
       const propia = (S.pasivas || []).reduce((a, p) => a + num(p.regenHp) * FichaCalculo.pasivaCompras(p), 0) + Math.max(0, Math.floor(num(FichaCalculo.calcular(S).final.hpregen)));
-      if(propia > 0 && num(S.hp) > 0){ log.push(`<b>Sequía</b>: no recupera ${fmt(propia)} HP`); rep.push(`🏜 Sequía: no recupera ${fmt(propia)} de vida propia`); }
+      if(propia > 0 && num(S.hp) > 0){ log.push(`<b>Sequía</b>: su regeneración le saca ${fmt(propia)} HP`); rep.push(`🏜 Sequía: su regeneración le saca ${fmt(propia)} de vida`); return -propia; }   // (2026-12-09)
       return 0;
     }
     (S.pasivas || []).forEach(p => {
@@ -48,7 +54,24 @@ const FichaMantenimiento = (() => {
   // La vida por fijarHp (para que el veneno que te deja en 0 active el Ankh antes de contar los turnos de muerte) y el reporte.
   function aplicarVida(S, ui, hpDelta, hpAntes, rep){
     const robo = Combatiente.curaRobada(S.hp, hpDelta, S.efectos);   // 🪱 la Sanguijuela se la lleva (2026-11-03)
-    if(robo){ rep.push((typeof EstadosAplicar !== 'undefined' && EstadosAplicar.curaRobadaEnviar ? EstadosAplicar.curaRobadaEnviar(robo, ((S.meta && S.meta.nombre) || '').trim()) : Combatiente.curaRobadaTxt(robo, ((S.meta && S.meta.nombre) || '').trim()))); return; }
+    if(robo){
+      // De dónde venía la cura, para el aviso (2026-11-14, dueño: «se le tiene que comunicar que su Regeneración no lo curó a él»).
+      const reCura = /^(.+?)(?: \([^)]*\))?: \+[\d.,]+ HP/;
+      const fuentes = [...new Set(rep.map(l => (String(l).match(reCura) || [])[1]).filter(Boolean))];
+      const fuente = fuentes.length ? `tu ${fuentes.join(' y tu ')}` : 'la cura que te tocaba';
+      const quien = ((S.meta && S.meta.nombre) || '').trim();
+      // ▶ La vista previa del inicio del turno (`ui.simular`, js/04) NO la manda: antes se mandaba dos veces (al mirar y al aplicar) — la cura le llegaba
+      // dos veces a quien la lanzó y salían dos avisos (2026-11-14). Solo al aplicar de verdad.
+      if(!(ui && ui.simular) && typeof EstadosAplicar !== 'undefined' && EstadosAplicar.curaRobadaEnviar) EstadosAplicar.curaRobadaEnviar(robo, quien, fuente, {inicioTurno: true});
+      // Un solo renglón en el reporte (dueño, 2026-11-14: «la cura robada, una sola vez»): sin el «+N HP» que no entró.
+      for(let i = rep.length - 1; i >= 0; i--) if(reCura.test(String(rep[i]))) rep.splice(i, 1);
+      const de = String((robo.estado && robo.estado.chupaNombre) || '').trim() || 'quien te la puso';
+      const perdido = typeof EstadosAplicar !== 'undefined' && EstadosAplicar.lanzadorPerdido ? EstadosAplicar.lanzadorPerdido(robo.estado) : null;
+      rep.push(perdido ? Combatiente.curaPerdidaTxt(robo, perdido)
+        : `🪱 ${fuente.charAt(0).toUpperCase() + fuente.slice(1)} (+${fmt(num(robo.monto))}) no te curó a vos: se la llevó ${de} con su Sanguijuela`);
+      return;
+    }
+    if(hpDelta > 0 && Combatiente.curaQueEntra(S.hp, hpDelta, S.efectos) < 0){ const q = Combatiente.curaQueEntra(S.hp, hpDelta, S.efectos); rep.push(Combatiente.sequiaTxt(q)); ui.fijarHp(num(S.hp) + q); rep.push(`HP total: ${fmt(hpAntes)} → ${fmt(num(S.hp))}`); return; }   // 🏜 (2026-12-09)
     if(hpDelta > 0 && !Combatiente.curaQueEntra(S.hp, hpDelta, S.efectos)){ rep.push(num(S.hp) > 0 ? `🌑 ${Combatiente.SIN_CURA_TXT}` : `Caído: la cura de este turno no lo levanta (hace falta revivirlo)`); return; }
     if(!hpDelta) return;
     ui.fijarHp(num(S.hp) + hpDelta);
@@ -76,9 +99,11 @@ const FichaMantenimiento = (() => {
   function invInicio(inv, mant){
     InvCalculo.migrar(inv);
     if(inv.activa === false) return [];
+    if(Combatiente.estaCaido(inv.hp, inv.hpMax)) return [];   // 💀 caída: queda como cayó (P257; al caer se desinvoca)
     inv.descargada = num(inv.ataquesTurno) > 0;
     inv.nitros = Combatiente.recargarNo2(InvCalculo.nitrosMax(inv), inv.nitros, inv.estados);
     inv.ataquesTurno = 0;
+    inv.ataquesArma = {}; delete inv.armaActiva;   // ⚔⚔ dos armas: cada una vuelve a su primer ataque, y en la mano, la primera (2026-11-07)
     inv.golpeTurno = 0;   // la Defensa contra el primer golpe vuelve a valer
     inv.parryTurno = 0;   // y la Parada fácil (escudos de Buena calidad, 2026-10-06)
     inv.habilidades.forEach(h => { if(num(h.cdActual) > 0) h.cdActual = Math.max(0, num(h.cdActual) - 1); });
@@ -88,14 +113,15 @@ const FichaMantenimiento = (() => {
     const rep = Combatiente.reporteTurno([...v.eventos, ...d.eventos]);
     const rg = Math.max(0, Math.floor(num(InvCalculo.statValor(inv, 'hpregen'))));   // Regeneración de vida (2026-10-07)
     const rp = Math.max(0, Math.floor(num(InvCalculo.regenPasivas(inv))));   // sus pasivas (2026-10-16, como un creep)
-    if(Combatiente.sequia(inv.estados)){ if(rg + rp > 0 && num(inv.hp) > 0) rep.push(`🏜 Sequía: no recupera ${fmt(rg + rp)} de vida propia`); }   // (2026-10-24)
+    if(Combatiente.sequia(inv.estados)){ if(rg + rp > 0 && num(inv.hp) > 0){ d.hp -= rg + rp; rep.push(`🏜 Sequía: su regeneración le saca ${fmt(rg + rp)} de vida`); } }   // (2026-12-09: negativa)
     else{
       if(rg > 0 && num(inv.hp) > 0){ d.hp += rg; rep.push(`Regeneración de vida: +${fmt(rg)} HP`); }
       if(rp > 0 && num(inv.hp) > 0){ d.hp += rp; rep.push(`Pasivas: +${fmt(rp)} HP`); }
     }
     const dhInv = Combatiente.curaQueEntra(inv.hp, d.hp, inv.estados);
+    if(dhInv < 0 && d.hp > 0) rep.push(Combatiente.sequiaTxt(dhInv));
     const roboInv = Combatiente.curaRobada(inv.hp, d.hp, inv.estados);   // 🪱 (2026-11-03)
-    if(roboInv) rep.push((typeof EstadosAplicar !== 'undefined' && EstadosAplicar.curaRobadaEnviar ? EstadosAplicar.curaRobadaEnviar(roboInv, inv.nombre) : Combatiente.curaRobadaTxt(roboInv, inv.nombre)));
+    if(roboInv) rep.push((!simulando && typeof EstadosAplicar !== 'undefined' && EstadosAplicar.curaRobadaEnviar ? EstadosAplicar.curaRobadaEnviar(roboInv, inv.nombre) : Combatiente.curaRobadaTxt(roboInv, inv.nombre)));
     else if(d.hp > 0 && !dhInv) rep.push(num(inv.hp) > 0 ? `🌑 ${Combatiente.SIN_CURA_TXT}` : 'Caída: la cura de este turno no la levanta');
     if(dhInv){ const antes = num(inv.hp); inv.hp = Math.max(0, Math.min(num(inv.hpMax) || Infinity, antes + dhInv)); rep.push(`HP total: ${fmt(antes)} → ${fmt(inv.hp)}`); }
     // Sus turnos (dueño, 2026-10-30: «que cero turnos no borra un token de manera automática anymore, pero sí avisa»): al llegar a 0 no se duerme
@@ -122,6 +148,21 @@ const FichaMantenimiento = (() => {
     const c = FichaCalculo.calcular(S);
     const log = [], rep = [];
     const hpAntes = num(S.hp);
+    // 💀 Caído (P257, dueño, 2026-11-21: «un caído queda como estaba al caer. Mismos nitros, no hay recarga ni regeneración de nada»): solo corre la
+    // cuenta para morir; sus invocaciones (de pie) siguen con lo suyo.
+    if(Combatiente.estaCaido(S.hp, c.final.hpmax)){
+      contarMuerte(S, ui, log, rep);
+      S.turno = turnoAntes + 1;
+      (S.invocaciones || []).forEach(inv => {
+        if(!inv || inv.activa === false) return;
+        if(numero !== undefined && !Combatiente.estadosEnMantenimiento(inv.finTurnoEn, numero)) return;
+        invInicio(inv, true); invFin(inv, true);
+      });
+      log.unshift(`<b style="color:var(--brass)">Turno ${S.turno}</b>`);
+      log.push('Caído: no recarga ni regenera nada.');
+      S.log = log;
+      return {rep, avisos: [], spRegen: 0, spRecuperado: 0};
+    }
     // SP Regen AL PRINCIPIO, con los números de antes de que venza o cambie ningún estado.
     const {spRegen, spRecuperado} = regenerarSp(S, c, rep);
     // 🛡 Aguante (sin orden de turnos): los golpes pasan a su próximo ataque y el estado se va (como el turno propio).
@@ -151,7 +192,7 @@ const FichaMantenimiento = (() => {
     });
     if(invocacionesVencidas) log.push(`${invocacionesVencidas} invocación(es) quedaron dormidas al llegar el cooldown a 0.`);
     log.unshift(`<b style="color:var(--brass)">Turno ${S.turno}</b>`);
-    log.push(`Nitros recargados a ${fmt(num(S.nitros))}.` + (spRegen ? ` SP ${spRecuperado ? `<span class="heal">+${fmt(spRecuperado)}</span>` : '+0'} (SP Regen ${fmt(spRegen)}${spRegen && !spRecuperado ? ', ya estaba lleno' : ''}).` : ''));
+    log.push(`Nitros recargados a ${fmt(num(S.nitros))}.` + (spRegen ? ` SP ${spRecuperado < 0 ? `<span class="dmg">${fmt(spRecuperado)}</span> (Sequía)` : spRecuperado ? `<span class="heal">+${fmt(spRecuperado)}</span>` : '+0'} (SP Regen ${fmt(spRegen)}${spRegen && !spRecuperado ? ', ya estaba lleno' : ''}).` : ''));
     S.log = log;
     const avisos = (S.efectos || []).filter(e => e.popup && e.activo !== false);
     const robos = robosNotar(S);   // 🫳 sin orden de turnos, el ⟳ es su «próximo turno»
@@ -187,7 +228,52 @@ const FichaMantenimiento = (() => {
     rep.push(`Sahumerio de palo santo: 1d${caras} → ${dado}, el humo se llevó ${e.nombre}`);
     return {dado, saco: e.nombre};
   }
+  /* 🕰 El Anillo del péndulo (dueño, 2026-12-08): al empezar su turno, 1d6 — par, PdG +N; impar, Evasión +N — hasta su próximo turno (el de antes se
+     va). Con el azar de la clave: la vista previa y el «Aplicar» dan lo mismo. Es un estado del anillo (`anillo`): se va al terminar el combate. */
+  function pendulo(S, c, rep, azar){
+    S.efectos = (S.efectos || []).filter(e => !(e && e.pendulo));
+    const n = num(c.final.pendulo);
+    if(!(n > 0)) return null;
+    const d = 1 + Math.floor((azar || Math.random)() * 6), par = d % 2 === 0, que = par ? 'PdG' : 'Evasión';
+    S.efectos.push({id: 'pendulo-' + d, nombre: `Péndulo: ${que} +${fmt(n)}`, polaridad: 'buff', activo: true, permanente: true, anillo: true, pendulo: true,
+      mods: [{stat: par ? 'pdg' : 'eva', val: n}], detalle: `Del Anillo del péndulo (salió ${d} en 1d6): ${que} +${fmt(n)} hasta tu próximo turno.`});
+    rep.push(`🕰 Péndulo: 1d6 → ${d}, ${que} +${fmt(n)} hasta su próximo turno`);
+    return {d, par};
+  }
+  /* 🐌 El Anillo del caracol (dueño, 2026-12-08): si en su turno no se movió (el mapa anota `movidoPaso` al cobrar el movimiento, como Meditar), al
+     terminarlo gana un escudo de N, que se acumula hasta 3 × N. Es un estado del anillo: se va al terminar el combate. */
+  function caracol(S, c, rep){
+    const n = num(c.final.caracol);
+    if(!(n > 0) || S.inicioPaso === undefined || num(S.movidoPaso) >= num(S.inicioPaso)) return;
+    S.efectos = S.efectos || [];
+    let e = S.efectos.find(x => x && x.caracol && x.activo !== false);
+    if(!e){ e = {id: 'caracol', nombre: 'Caparazón del caracol', polaridad: 'buff', activo: true, permanente: true, anillo: true, sinRecarga: true, caracol: true, escudoMagico: 0, escudoMagicoActual: 0}; S.efectos.push(e); }
+    const tope = n * 3, antes = Math.max(0, num(e.escudoMagicoActual)), nuevo = Math.min(tope, antes + n);
+    if(nuevo <= antes){ rep.push(`🐌 Caparazón del caracol: no se movió, pero el escudo ya está lleno (${fmt(tope)})`); return; }
+    e.escudoMagicoActual = nuevo; e.escudoMagico = Math.max(num(e.escudoMagico), nuevo);
+    e.detalle = `Del Anillo del caracol: un escudo que crece +${fmt(n)} cada turno que terminás sin moverte (hasta ${fmt(tope)}). Se va al terminar el combate.`;
+    rep.push(`🐌 Caparazón del caracol: no se movió, escudo ${fmt(antes)} → ${fmt(nuevo)}`);
+  }
+  /* 🍖 El Anillo del hambre (maldito, dueño 2026-12-08): cada golpe que saca vida lo cura N (lo hace el mapa al aplicar el daño, y anota `hambrePaso`);
+     si termina su turno sin haber pegado, pierde N de vida (no baja de 1). */
+  function hambre(S, c, ui, rep){
+    const n = num(c.final.hambre);
+    if(!(n > 0) || S.inicioPaso === undefined || num(S.hambrePaso) >= num(S.inicioPaso)) return;
+    const antes = num(S.hp);
+    if(antes <= 1) return;
+    const pierde = num(c.final.hambrepierde) > 0 ? num(c.final.hambrepierde) : n;   // (dueño, 2026-12-08: el Común cura 2 y saca 2; el Bueno cura 3 y saca 2)
+    const nuevo = Math.max(1, antes - pierde);
+    if(ui && ui.fijarHp) ui.fijarHp(nuevo); else S.hp = nuevo;
+    rep.push(`🍖 Hambre: no pegó en su turno, vida ${fmt(antes)} → ${fmt(num(S.hp))}`);
+  }
+  // ▶ La vista previa del inicio del turno (ui.simular): no manda nada afuera (la cura robada de una invocación tampoco).
+  let simulando = false;
   function inicioTurno(S, ui, clave, invId, conTurno, numero){
+    simulando = !!(ui && ui.simular);
+    try{ return inicioTurnoReal(S, ui, clave, invId, conTurno, numero); }
+    finally{ simulando = false; }
+  }
+  function inicioTurnoReal(S, ui, clave, invId, conTurno, numero){
     const turno = num(numero), sin = new Set(conTurno || []);
     if(invId){
       const inv = (S.invocaciones || []).find(i => i && i.id === invId);
@@ -197,11 +283,26 @@ const FichaMantenimiento = (() => {
     }
     if(S.inicioTurnoClave === clave) return null;
     S.inicioTurnoClave = clave; S.finTurnoEn = turno;
+    // 🔥 El Frenesí (2026-12-07) dura una ronda: se va al empezar el próximo turno del summoner, de él y de todas sus invocaciones.
+    let frenesiFue = false;
+    { const fr = e => !!(e && e.frenesi); let hubo = (S.efectos || []).some(fr); S.efectos = (S.efectos || []).filter(e => !fr(e));
+      (S.invocaciones || []).forEach(inv => { if(inv && (inv.estados || []).some(fr)){ hubo = true; inv.estados = inv.estados.filter(e => !fr(e)); } });
+      frenesiFue = hubo; }
     const c = FichaCalculo.calcular(S);
+    (S.invocaciones || []).forEach(inv => InvCalculo.espDelInvocador(S, inv));   // 🐾 las criaturas del Summoner siguen su Especial
     const log = [], rep = [], hpAntes = num(S.hp);
+    if(frenesiFue) rep.push('🔥 Frenesí: se terminó (también en sus invocaciones)');
+    // 💀 Caído (P257): ni SP, ni vida, ni No2, ni estados, ni cooldowns: solo la cuenta para morir. Sus invocaciones sin turno propio, sí.
+    if(Combatiente.estaCaido(S.hp, c.final.hpmax)){
+      contarMuerte(S, ui, log, rep);
+      (S.invocaciones || []).forEach(inv => { if(inv && inv.activa !== false && !sin.has(inv.id)){ inv.finTurnoEn = turno; invInicio(inv).forEach(l => rep.push(`${inv.nombre}: ${l}`)); } });
+      return {rep, nombre: ((S.meta && S.meta.nombre) || '').trim(), avisos: [], caido: true};
+    }
     regenerarSp(S, c, rep);
     // Meditar (pies, 2026-10-06): si no se movió desde que empezó su turno anterior, recupera SP (el mapa anota `movidoPaso` al cobrar el movimiento).
     const paso = Number(String(clave || '').split(':')[1]);
+    // Un combate nuevo vuelve a contar los pasos desde 0: lo anotado en uno anterior (un paso más adelante que este) ya no vale.
+    if(Number.isFinite(paso)) ['inicioPaso', 'movidoPaso', 'hambrePaso'].forEach(k => { if(S[k] !== undefined && S[k] !== null && num(S[k]) > paso) S[k] = null; });
     if(num(c.final.meditar) > 0 && S.inicioPaso !== undefined && !(num(S.movidoPaso) >= num(S.inicioPaso))){
       const m = Math.min(num(c.final.meditar), Math.max(0, num(S.spGastado)));
       if(m){ S.spGastado = num(S.spGastado) - m; rep.push(`SP: +${fmt(m)} (Meditar: no se movió)`); }
@@ -216,6 +317,7 @@ const FichaMantenimiento = (() => {
     aplicarVida(S, ui, d.hp + regenPasivas(S, log, rep), hpAntes, rep);
     contarMuerte(S, ui, log, rep);
     if(d.terminados.length){ const finS = new Set(d.terminados); S.efectos = S.efectos.filter(e => !finS.has(e)); }
+    pendulo(S, c, rep, clave ? azarDeClave(`${clave}|pendulo`) : null);   // 🕰 el Anillo del péndulo (2026-12-08)
     if(ui.limpiarParry) ui.limpiarParry();
     const deudaAntes = num(S.nitros);
     S.nitros = Combatiente.recargarNo2(FichaBotonera.nitrosMaximo(S), S.nitros, S.efectos);   // la deuda de una defensa sin No2 se descuenta acá (y la Parálisis, 1 menos)
@@ -233,6 +335,7 @@ const FichaMantenimiento = (() => {
   function aguanteAlEmpezar(S, rep){
     const ag = (S.efectos || []).find(e => e && e.activo !== false && e.aguante);
     S.aguanteListo = ag ? Math.max(0, Math.round(num(ag.golpes))) : 0;
+    if(ag && num(ag.aguanteMas) > 1) S.aguanteMas = Math.round(num(ag.aguanteMas)); else delete S.aguanteMas;   // ⬆ el tope de nivel + 2 (Aguante de nivel 2, P467)
     if(ag) rep.push(S.aguanteListo ? `🛡 Aguante: recibió ${S.aguanteListo} golpe${S.aguanteListo === 1 ? '' : 's'} — su primer ataque de este turno suma dados` : '🛡 Aguante: no recibió golpes');
     return !!ag;
   }
@@ -255,9 +358,14 @@ const FichaMantenimiento = (() => {
     if(S.finTurnoClave === clave) return null;
     S.finTurnoClave = clave; S.finTurnoEn = turno;
     const c = FichaCalculo.calcular(S);
-    Combatiente.terminarTurnoEstados(S.efectos);   // P177: los turnos ya no bajan acá (bajan al empezar el próximo); lo recién puesto deja de serlo
+    if(Combatiente.estaCaido(S.hp, c.final.hpmax)){   // 💀 caído (P257): nada al terminar (ni la Calma); sus invocaciones sin turno propio, sí
+      const rep = [];
+      (S.invocaciones || []).forEach(inv => { if(inv && inv.activa !== false && !sin.has(inv.id)){ inv.finTurnoEn = turno; invFin(inv).forEach(l => rep.push(`${inv.nombre}: ${l}`)); } });
+      return {rep, nombre: ((S.meta && S.meta.nombre) || '').trim()};
+    }
+    const k = Combatiente.terminarTurnoEstados(S.efectos);   // P177: los turnos ya no bajan acá (bajan al empezar el próximo); lo recién puesto deja de serlo
     if(num(S.aguanteListo) > 0) S.aguanteListo = 0;   // 🛡 si no atacó en su turno, perdió el aguante (como los creeps)
-    const rep = [];
+    const rep = Combatiente.reporteTurno(k.eventos);   // lo que se fue al terminar (Tropezado, Acelerado: «se terminó»)
     (S.invocaciones || []).forEach(inv => { if(inv && inv.activa !== false && !sin.has(inv.id)){ inv.finTurnoEn = turno; invFin(inv).forEach(l => rep.push(`${inv.nombre}: ${l}`)); } });
     // Calma (anillo, 2026-10-06): si no atacó en su turno, al terminarlo recupera No2 (sin pasar del máximo).
     const calma = num(c.final.calma);
@@ -265,39 +373,66 @@ const FichaMantenimiento = (() => {
       const max = FichaBotonera.nitrosMaximo(S), antes = num(S.nitros);
       if(antes < max){ S.nitros = Math.min(max, antes + calma); rep.push(`Calma: no atacó, +${fmt(S.nitros - antes)} No2`); }
     }
+    caracol(S, c, rep);   // 🐌 (2026-12-08)
+    hambre(S, c, ui, rep);   // 🍖 (2026-12-08)
     return {rep, nombre: ((S.meta && S.meta.nombre) || '').trim()};
   }
 
+  // Hasta qué número de Mantenimiento se le aplicó (la parte `partes/mantenimiento`: {json: "N"}); null si nunca se registró o no se lee.
+  function hechoDe(datos){
+    if(!datos || datos.json === undefined) return null;
+    try{ return Math.round(num(JSON.parse(datos.json))); }catch(e){ return null; }   // (como antes: lo que no es número cuenta 0)
+  }
   // Cuántos turnos le toca aplicar a esta pantalla (la toma en una transacción: si hay varias, solo una los aplica).
   async function reclamar(db, rutaFicha, objetivo, marca){
     const ref = db.doc(`${rutaFicha}/partes/mantenimiento`);
     return db.runTransaction(async tx => {
       const doc = await tx.get(ref);
-      let hecho = null;
-      if(doc.exists){ try{ hecho = Math.round(num(JSON.parse(doc.data().json))); }catch(e){} }
+      const hecho = doc.exists ? hechoDe(doc.data()) : null;
       if(hecho !== null && hecho >= objetivo) return 0;
       tx.set(ref, {json: JSON.stringify(objetivo), actualizado: marca()});
       return hecho === null ? 0 : Math.min(MAX_SEGUIDOS, objetivo - hecho);
     });
   }
 
+  /* ⟳ Si el jugador no está, el GM le pasa la ronda (P389 A, dueño, 2026-11-28; vtt-hexgrid/js/140). No hay presencia: «no está» = ninguna pantalla
+     suya reclamó el Mantenimiento de ese personaje un rato después de pasar de ronda (AUSENTE_ESPERA_MS). La pantalla del GM lo reclama entonces con la
+     misma transacción (reclamar), así nunca se aplica dos veces aunque el jugador aparezca justo. `cubrir({maneja, inactivo, hecho, numero})` →
+       'nada'    : lo maneja esta pantalla (lo hizo mantenimientoPersonajes), o ya está al día (alguna pantalla suya lo tomó: está);
+       'aplicar' : atrasado: el GM le aplica la ronda (FichaMantenimiento.aplicar, como su pantalla);
+       'saltar'  : atrasado pero 💤 inactivo («no vino»): el GM solo le pone el número al día, sin aplicar nada (P390: su tiempo no corre y, al volver,
+                   tampoco le corre todo junto). */
+  const AUSENTE_ESPERA_MS = 6000;
+  function cubrir(o){
+    o = o || {};
+    if(o.maneja) return 'nada';
+    const numero = Math.round(num(o.numero));
+    if(o.hecho !== null && o.hecho !== undefined && Math.round(num(o.hecho)) >= numero) return 'nada';
+    return o.inactivo ? 'saltar' : 'aplicar';
+  }
+  // El título del reporte en la Mesa: el de siempre; si lo aplicó el GM por el jugador que no está, con una marca chica.
+  const tituloReporte = (turno, porGM) => `Turno ${turno}`;   // (dueño, 2026-11-28) sin la marca «lo pasó el GM»: no le dice nada a los jugadores
+
   const hayMesa = () => typeof fbDb !== 'undefined' && fbDb && typeof fbUsuario !== 'undefined' && fbUsuario && typeof fbMiembro !== 'undefined' && fbMiembro;
-  function publicarReporte(titulo, lineas, quien){
+  /* 🙈 `oculta` (2026-11-23, el mapa: el inicio o el fin del turno de alguien escondido) = {desde: 'oculta-pj', ficha}: la línea va marcada
+     `oculta-pj:reporte` con la ficha del escondido y la Mesa la muestra solo a los que lo ven (vtt-hexgrid/js/29 mesaOcultaVer; sin mapa, a los jugadores). */
+  const marcaOculta = (desde, oculta) => oculta && oculta.desde ? {desde: `${oculta.desde}:${desde}`, ficha: String(oculta.ficha || '').slice(0, 80)} : {desde};
+  function publicarReporte(titulo, lineas, quien, oculta){
     if(!lineas || !lineas.length || !hayMesa()) return;
     fbDb.collection(fbRutaCampana('tiradas')).add({
       uid: fbUsuario.uid, jugador: fbMiembro.nombre, quien: quien || '',
       origen: String(titulo || '').slice(0, 60), formula: lineas.join('\n').slice(0, 900),
-      rolls: [], mod: 0, total: 0, desde: 'reporte',
+      rolls: [], mod: 0, total: 0, ...marcaOculta('reporte', oculta),
       cuando: firebase.firestore.FieldValue.serverTimestamp(),
     }).catch(err => console.error('No se pudo publicar el reporte del Mantenimiento:', err));
   }
-  function publicarRecordatorios(avisos, quien){
+  function publicarRecordatorios(avisos, quien, oculta){
     if(!avisos || !avisos.length || !hayMesa()) return;
     avisos.slice(0, 5).forEach(e => {
       fbDb.collection(fbRutaCampana('tiradas')).add({
         uid: fbUsuario.uid, jugador: fbMiembro.nombre, quien: quien || '',
         origen: String(e.nombre || 'Estado').slice(0, 80), formula: String(e.detalle || '').slice(0, 240),
-        rolls: [], mod: 0, total: 0, desde: 'recordatorio',
+        rolls: [], mod: 0, total: 0, ...marcaOculta('recordatorio', oculta),
         cuando: firebase.firestore.FieldValue.serverTimestamp(),
       }).catch(err => console.error('No se pudo publicar el recordatorio:', err));
     });
@@ -328,7 +463,7 @@ const FichaMantenimiento = (() => {
       (S.inventario || []).forEach(it => {
         if(!it || !it.equipado || !FichaCalculo.durableItem(it)) return;
         const a = FichaCalculo.durActual(it), m = FichaCalculo.durMax(it);
-        if(a < m){ it.dur = Math.min(m, a + herr); k++; }
+        if(a < m){ it.dur = Math.min(m, a + herr); it.durV = Combatiente.DUR_VERSION; k++; }
       });
       if(k) lineas.push(`💍 Anillo del herrero ambulante: ${k} pieza${k === 1 ? '' : 's'} +${herr} de durabilidad`);
     }
@@ -341,7 +476,11 @@ const FichaMantenimiento = (() => {
       }
     }
     // 💍 El Anillo de la siesta (2026-10-19, dueño): cada descanso da Vida extra (no se recarga por turno; reemplaza a la que haya quedado del anterior).
-    const veDescanso = (S.inventario || []).filter(i => i && i.equipado && !FichaCalculo.itemRoto(i)).reduce((a, i) => Math.max(a, num(i.descansoVidaExtra)), 0);
+    const veAnilloVal = (S.inventario || []).filter(i => i && i.equipado && !FichaCalculo.itemRoto(i)).reduce((a, i) => Math.max(a, num(i.descansoVidaExtra)), 0);
+    const veAnillo = ((S.inventario || []).find(i => i && i.equipado && !FichaCalculo.itemRoto(i) && num(i.descansoVidaExtra) === veAnilloVal) || {}).nombre || 'Anillo de la siesta';   // ❤ su origen (2026-11-26)
+    let veTope = 0;
+    try{ veTope = Combatiente.topeVidaExtra(FichaCalculo.calcular(S).final.hpmax); }catch(e){}
+    const veDescanso = veTope >= 1 ? Math.min(veAnilloVal, veTope) : veAnilloVal;   // ❤ con el tope del 50 % del máximo (P354)
     if(veDescanso > 0){
       // (P227 ✅, 2026-10-28: es Vida extra de verdad —`excedenteVida`—: lo que se lleva cuenta como daño. Al descansar la vida ya quedó llena, así que
       // «te curás N y lo que sobra es Vida extra» son N de Vida extra.)
@@ -349,14 +488,14 @@ const FichaMantenimiento = (() => {
       // de descanso en descanso): la Vida extra queda en lo que tenía o en la del anillo, lo que sea más.
       S.efectos = Combatiente.juntarVidaExtra([...(S.efectos || [])]);
       const iVe = S.efectos.findIndex(Combatiente.esVidaExtraComun);
-      if(iVe < 0) S.efectos.push({...Combatiente.estadoVidaExtra(veDescanso, {id: 'siesta' + Date.now().toString(36)}), sinRecarga: true, seGasta: true, descansoAnillo: true});
+      if(iVe < 0) S.efectos.push({...Combatiente.estadoVidaExtra(veDescanso, {id: 'siesta' + Date.now().toString(36), fuente: veAnillo}), sinRecarga: true, seGasta: true, descansoAnillo: true});
       else {
         const ve = {...S.efectos[iVe]}, actual = num(ve.escudoMagicoActual ?? ve.escudoMagico);
-        if(actual < veDescanso){ ve.escudoMagico = veDescanso; ve.escudoMagicoActual = veDescanso; }
+        if(actual < veDescanso){ ve.escudoMagico = veDescanso; ve.escudoMagicoActual = veDescanso; Combatiente.vidaExtraConFuente(ve, veAnillo); }
         ve.permanente = true; ve.turnos = 0; delete ve.finCombate; ve.descansoAnillo = true;
         S.efectos[iVe] = ve;
       }
-      lineas.push(`💍 Vida extra ${veDescanso} (Anillo de la siesta)`);
+      lineas.push(`💍 Vida extra ${veDescanso} (Anillo de la siesta${veDescanso < veAnilloVal ? `: da ${veAnilloVal}, pero el tope es +${veTope}, el ${Combatiente.VIDA_EXTRA_TOPE} % de tu máximo` : ''})`);
     }
     // 💍 El Anillo del escudo de la mañana (2026-10-19, dueño): cada descanso, Vida extra solo contra el daño especial (`soloEspecial`: el mapa la
     // salta si el golpe no es mágico ni elemental, js/10 resolverGolpe). Como la de la siesta, no se recarga y reemplaza a la que quedó.
@@ -390,5 +529,5 @@ const FichaMantenimiento = (() => {
     if(caido) lineas.push('sigue caído (descansar no lo levanta)');
     return lineas;
   }
-  return {sahumerio, terminaAlPasarDia, descansar, MAX_SEGUIDOS, aplicar, inicioTurno, finTurno, reclamar, publicarReporte, publicarRecordatorios, robosTexto, invInicio};
+  return {sahumerio, pendulo, caracol, hambre, terminaAlPasarDia, descansar, MAX_SEGUIDOS, aplicar, inicioTurno, finTurno, reclamar, hechoDe, cubrir, AUSENTE_ESPERA_MS, tituloReporte, publicarReporte, publicarRecordatorios, marcaOculta, robosTexto, invInicio};
 })();

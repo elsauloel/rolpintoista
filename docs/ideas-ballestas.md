@@ -115,7 +115,7 @@
 
 **Daño y crítico**
 23. ✅ Daño fijo +N · Crítico frecuente +N · Crítico potente +N · ignora N de Res. crítico.
-24. ⚙ Golpe de gracia: +3 de daño contra un blanco con la mitad de la vida o menos.
+24. ⚙ Leña al caído (antes «Golpe de gracia»): +3 de daño contra un blanco con la mitad de la vida o menos.
 25. ⚙ Primer disparo del combate: +1 dado.
 26. ⚙ Virote pesado: +2 de daño pero −1 Rango.
 27. ⚙ Daño elemental de la ballesta (+1d4 fuego / hielo / rayo / ácido), sin virote especial.
@@ -217,7 +217,7 @@ pagar 1 No2 para tensarla).
   ácido, relámpago (con salto), explosivo (Raro), de punta de diamante (Raro, Perfora 5), rompe-corazas (×1, Buena) y quiebra-escudos (×2, Raro).
 
 ### Programado hoy (`Combatiente.RASGOS_ARCO` / `recargaCosto`, el mapa en `vtt-hexgrid/js/35-arcos.js`)
-- **Doble cuerda** (el 2.º disparo cuesta como el 1.º: 2, 2, 6) y **Tiro rápido** (cada disparo más, +1: 2, 3, 4), con Recarga.
+- **Doble cuerda** (el 2.º disparo cuesta como el 1.º: 2, 2, 6; desde el 2026-12-08, 2, 2, 4, 6, 8) y **Tiro rápido** (cada disparo más, +1: 2, 3, 4), con Recarga.
 - **Alcance con caída** (hasta 4 casilleros más allá del alcance, −N de daño por cada uno; el dueño: −2).
 - **Apuntada firme** (+N PdG si no se movió ni este turno ni el anterior; el dueño: +3).
 - **Tirador de apoyo** (+N PdG contra un rival pegado a un aliado tuyo).

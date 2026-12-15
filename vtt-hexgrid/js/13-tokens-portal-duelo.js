@@ -1,6 +1,6 @@
 // js/13-tokens-portal-duelo.js — tramo 13 de 14 del script de mapa.html (paso 5, nivel A: mismo código, en el mismo orden): botón de tokens, portal, zonas de habilidad, duelo, hechizos de área, dodge, muerte.
-/* ---------- Tokens: botón del borde izquierdo (🎭) ----------
-   Jugador: abre directo la ventana de "Nuevo token". GM: un menú con "Nuevo token", "Traer jugadores" y "Traer creeps". Los dos «Traer»
+/* ---------- 👥 Personajes y tokens: botón del borde izquierdo (antes 🎭; desde el 2026-11-22 el panel de abajo, renderTokensMenu) ----------
+   Los dos «Traer» del GM («👥 Poner a todos los que faltan…» y «👹 Traer creeps…»)
    abren una lista para marcar cuáles (dueño, 2026-10-30: «hay jugadores que a veces están y a veces no… que te aparezca una planilla y
    selecciones este, este y este»): los jugadores de la partida; los creeps de este mapa, de la Reserva y de los otros mapas (los que vienen
    de otro lado se mudan acá, como piedritas: no se duplican — comun/creeps-mapas.js). Los tokens salen en fila, en el centro de lo que se
@@ -81,7 +81,7 @@ async function traerTokensDeJugadores(){
   const items0 = fichas.map(([id, f]) => ({valor: id, texto: f.nombre || 'Personaje', fijo: conToken.has(id), detalle: conToken.has(id) ? 'ya tiene su token en este mapa' : ''}))
     .sort((a, b) => (a.fijo - b.fijo) || a.texto.localeCompare(b.texto, 'es'));
   const elegidos = await Confirmar.marcar('Marcá los personajes que traés a este mapa. Sus tokens salen visibles, en fila, en el centro de lo que ves.',
-    {titulo: 'Traer jugadores', icono: '👥', grupos: [{titulo: 'Personajes de la partida', items: items0}], si: 'Traer tokens ({n})'});
+    {titulo: 'Poner a todos los que faltan', icono: '👥', grupos: [{titulo: 'Personajes de la partida', items: items0}], si: 'Traer tokens ({n})'});
   if(!elegidos || !elegidos.length) return;
   try{
     const items = fichas.filter(([id]) => elegidos.includes(id)).map(([id, f], i) => ({nombre: f.nombre, color: COLORES[i % COLORES.length], tipo: 'pj', fichaId: id, duenoUid: f.duenoUid, oculto: false}));
@@ -92,32 +92,73 @@ async function traerTokensDeJugadores(){
     toast('No se pudieron crear los tokens' + (err.code === 'permission-denied' ? ' (sin permiso)' : ''));
   }
 }
-function renderTokensMenu(){
+/* ---------- 👥 Personajes y tokens: un solo botón en el menú de la izquierda (2026-11-22, dueño, opción A) ----------
+   Dueño: «¿no son medio redundantes? ¿No podrían unificarse?» (el 👥 Personajes de la cabecera y el 🎭 del borde). Eligió: «que el botón esté en
+   el menú lateral izquierdo» y «que a los jugadores también se les ofrezca la opción de agregar un token suelto». Una fila por personaje de la
+   partida (TokensAuto.filasPersonajes): 📜 su ficha · «✔ en el mapa» o «🎭 Ponerlo en el mapa» (su dueño, o el GM a nombre del jugador: el mismo
+   camino de siempre, ponerPersonajeEnMapa) · el GM, ✓/💤 y la ✕ de borrar. Debajo, sus invocaciones (para quien las puede poner). Abajo:
+   «＋ Token suelto» para todos (js/09, abrirTokenSuelto) y, para el GM, «👥 Poner a todos los que faltan…» y «👹 Traer creeps…». */
+function renderTokensMenu(sinLeer){
+  const menu = $('#tokens-menu');
+  if(!menu || menu.hidden) return;
+  if(soyGM && !sinLeer) personajesInactivosLeer();
+  const filas = TokensAuto.filasPersonajes(fichasPub.entries(), tokens.values(), {uid: fbUsuario && fbUsuario.uid, gm: soyGM});
+  const listo = escucharTokens.listo && fbMiembro;
+  const enlace = (id, f) => `../ficha-personaje/ficha.html?partida=${encodeURIComponent(FB_CAMPANA)}#${encodeURIComponent(id)}`;
+  const estado = (enMapa, puede, ref, quien) => !listo ? '' : enMapa
+    ? '<span class="pt-en" title="Ya tiene su token en el mapa que estás viendo">✔ en el mapa</span>'
+    : puede ? `<button type="button" class="pt-poner" data-pt-poner="${esc(ref)}" title="${esc(quien)}">🎭 Ponerlo en el mapa</button>` : '<span class="pt-falta" title="No está en este mapa">—</span>';
+  const html = filas.map(r => {
+    const f = fichasPub.get(r.id) || {};
+    const dueno = miembros.get(r.duenoUid);
+    const mini = f.miniatura ? `<img class="pj-mini" src="${esc(f.miniatura)}" alt="">` : '<span class="pj-mini"></span>';
+    const inactivo = soyGM && personajesInactivos.has(r.id);
+    const quien = soyGM && !r.propio ? `Lo ponés a nombre de ${dueno ? dueno.nombre : 'su jugador'}: elegís la casilla con un clic y hacia dónde mira` : 'Elegís la casilla con un clic y hacia dónde mira';
+    return `<div class="pt-fila${inactivo ? ' pj-inactivo' : ''}">` +
+      `<a class="pt-ficha" href="${enlace(r.id, f)}" target="_blank" rel="noopener" title="📜 Abrir la ficha en una pestaña nueva${r.propio || soyGM ? '' : ' (solo lectura)'}">${mini}<span class="pt-txt"><span class="pj-nombre">📜 ${esc(r.nombre)}</span>${dueno ? `<span class="pj-dueno">${esc(dueno.nombre)}</span>` : ''}</span></a>` +
+      estado(r.enMapa, r.puedePoner, r.id, quien) +
+      (soyGM ? `<button type="button" class="pj-inactivar" data-inactivo-personaje="${esc(r.id)}" title="${inactivo ? 'Inactivo: no cuenta para la experiencia, el botín, los despojos, la venta del baúl ni el escaneo. Tocá para activarlo' : 'Activo. Tocá para marcarlo inactivo (no vino, observa): deja de contar para la experiencia, el botín, los despojos, la venta del baúl y el escaneo'}">${inactivo ? '💤' : '✓'}</button>` +
+        `<button type="button" class="pj-borrar" data-borrar-personaje="${esc(r.id)}" data-nombre="${esc(r.nombre)}" title="Borrar a ${esc(r.nombre)} de la partida (pide confirmar dos veces)">✕</button>` : '') +
+      '</div>' +
+      r.invocaciones.map(i => `<div class="pt-fila pt-inv"><span class="pt-ficha"><span class="pt-txt"><span class="pj-nombre">↳ ${esc(i.nombre)}</span><span class="pj-dueno">invocación</span></span></span>${estado(i.enMapa, i.puedePoner, i.ref, 'Elegís la casilla con un clic y hacia dónde mira')}</div>`).join('');
+  }).join('');
+  const faltan = filas.filter(r => !r.enMapa).length;
   const n = creepsPub.size;
-  $('#tokens-menu').innerHTML =
-    `<div class="tm-tit"><span>🎭 Tokens</span></div>` +
-    '<button type="button" class="btn primary chico" data-tm="nuevo" style="text-align:left">＋ Token nuevo</button>' +
-    '<button type="button" class="btn chico" data-tm="jugadores" style="text-align:left" title="Marcás qué personajes traés a este mapa">👥 Traer jugadores…</button>' +
-    `<button type="button" class="btn chico" data-tm="creeps" style="text-align:left" title="Marcás qué creeps traés: de este mapa, de la Reserva o de otro mapa (los de otro lado se mudan acá)"${n ? '' : ' disabled'}>👹 Traer creeps…</button>` +
-    (n ? '' : '<div class="hint" style="margin-top:4px">La partida todavía no tiene creeps: crealos en GM Tools.</div>');
+  menu.innerHTML =
+    '<div class="tm-tit"><span>👥 Personajes y tokens</span></div>' +
+    `<div class="pt-lista">${html || '<div class="desplegable-vacio">Todavía no hay personajes en la partida.</div>'}</div>` +
+    '<div class="pt-pie">' +
+      '<button type="button" class="btn primary chico" data-tm="suelto" style="text-align:left" title="Un token sin ficha: un NPC, un cofre, un objeto. Le ponés imagen, nombre y una descripción que todos pueden leer">＋ Token suelto (NPC, objeto…)</button>' +
+      (soyGM ? `<button type="button" class="btn chico" data-tm="jugadores" style="text-align:left" title="Marcás qué personajes traés a este mapa, todos juntos"${faltan ? '' : ' disabled'}>👥 Poner a todos los que faltan…</button>` +
+        `<button type="button" class="btn chico" data-tm="creeps" style="text-align:left" title="Marcás qué creeps traés: de este mapa, de la Reserva o de otro mapa (los de otro lado se mudan acá)"${n ? '' : ' disabled'}>👹 Traer creeps…</button>` +
+        (n ? '' : '<div class="hint" style="margin-top:4px">La partida todavía no tiene creeps: crealos en GM Tools.</div>') : '') +
+    '</div>';
 }
 function abrirTokensMenu(abrir){
   const menu = $('#tokens-menu');
   menu.hidden = !abrir;
   $('#toolkit-tokens').classList.toggle('activo', abrir);
+  $('#toolkit-tokens').setAttribute('aria-expanded', abrir ? 'true' : 'false');
   if(abrir){ renderTokensMenu(); if(mapasMenuAbierto) abrirMapasMenu(false); }
 }
 $('#toolkit-tokens').onclick = e => {
   e.stopPropagation();
-  if(!soyGM){ $('#btn-nuevo').click(); return; }   // jugador: directo a "Nuevo token"
+  if(!fbMiembro) return;
   abrirTokensMenu($('#tokens-menu').hidden);
 };
-$('#tokens-menu').addEventListener('click', e => {
+$('#tokens-menu').addEventListener('click', async e => {
   e.stopPropagation();
-  const b = e.target.closest('[data-tm]');
-  if(!b) return;
+  if(e.target.closest('a.pt-ficha')){ abrirTokensMenu(false); return; }   // la ficha se abre en otra pestaña
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.ptPoner){ abrirTokensMenu(false); ponerPersonajeEnMapa(b.dataset.ptPoner); return; }
+  if(b.dataset.borrarPersonaje){ abrirTokensMenu(false); borrarPersonajeGM(b.dataset.borrarPersonaje, b.dataset.nombre, b); return; }
+  if(b.dataset.inactivoPersonaje){
+    const id = b.dataset.inactivoPersonaje; b.disabled = true;
+    try{ await cargarPiezas(VG_PIEZAS); personajesInactivos = new Set(await CombateFin.fueraCambiar(id, !personajesInactivos.has(id))); }catch(err){ console.error(err); toast('No se pudo cambiar — mirá la consola'); }
+    renderTokensMenu(true); return;
+  }
   const que = b.dataset.tm;
-  if(que === 'nuevo'){ abrirTokensMenu(false); $('#btn-nuevo').click(); }
+  if(que === 'suelto'){ abrirTokensMenu(false); abrirTokenSuelto(); }
   else if(que === 'jugadores'){ abrirTokensMenu(false); traerTokensDeJugadores(); }
   else if(que === 'creeps'){ abrirTokensMenu(false); traerCreepsElegidos(); }
 });
@@ -125,6 +166,7 @@ document.addEventListener('mousedown', e => { if(!$('#tokens-menu').hidden && !e
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('#tokens-menu').hidden) abrirTokensMenu(false); });
 
 function abrirAcciones(creepId, mensaje, sinNueva){
+  if(controloCreepYo(creepId)){ abrirAccionesNuevas(creepId); return; }   // 🧠 el creep que controla un jugador (js/164): solo la Botonera reducida
   if(!mensaje && !sinNueva && soyGM && bnActiva()){ abrirAccionesNuevas(creepId); return; }   // ⚗ prueba (paso 4, etapa 4b)
   const capa = $('#botonera-capa');
   const marco = $('#botonera-marco');
@@ -172,25 +214,28 @@ function cerrarBotonera(){
 // Una habilidad con zona (Sonic Boom: 'cono') le pide al mapa que la dibuje: el MISMO cono de 16 casillas de la detección del
 // sigilo, delante del token, como un trazo por casilleros temporal (lo ven todos y se borra solo a los 3 segundos).
 /* ---------- Invocar portal (Mago, 2026-09-25) ----------
-   La habilidad le avisa al mapa (`portal-habilidad`): se piden DOS clics (dentro del Rango del token, en casillas transitables a pie)
-   y se crean dos elementos `portal` que se apuntan entre sí (`portalDestino`), con turnos (se van solos al vencer). Solo los ALIADOS los usan. */
+   La habilidad le avisa al mapa (`portal-habilidad`): se piden DOS clics (TRES en el nivel 2: `cantidad`) dentro del Rango del token, en casillas
+   transitables a pie, y se crean los elementos `portal`, cada uno apuntando al siguiente en ronda (`portalDestino`: A→B→A, o A→B→C→A), con turnos
+   (se van solos al vencer). Sin reglas de SP (la Varita del portal aliado), solo los usan los ALIADOS; con ellas (P468), también los rivales. */
 async function portalDeHabilidad(msg){
   const t = [...tokens.values()].find(x => x.fichaId === msg.fichaId);
   if(!t){ toast(`${msg.nombre || 'Invocar portal'}: tu personaje no tiene token en el mapa, no se pueden colocar los portales`); return; }
   const rg = rangoDeToken(t), alcance = rg ? Math.floor(num(rg.rng)) : 0;   // el Rango (Destreza): ya no hay Rango de casteo (2026-10-07)
   if(alcance < 1){ toast('Tu Rango es 0: los portales no alcanzan a ningún punto (abrí la ficha una vez para que se publique)'); return; }
   if(!$('#botonera-capa').hidden) escapeABotonera();
-  const puntos = [];
+  const puntos = [], cant = Math.min(3, Math.max(2, Math.round(num(msg.cantidad)) || 2));
   const pedir = () => elegirDestino(h => {
     const yo = {col: t.col, fila: t.fila}, dist = Math.round(num(msg.distancia));
     // Con `distancia` (2026-10-07, Varita del portal aliado): el primero, dentro del Rango; el segundo, a esa distancia o menos del primero.
     if(dist > 0 && puntos.length){ if(distanciaHex(h, puntos[0]) > dist){ toast(`El segundo portal tiene que estar a ${dist} casillas o menos del primero`); pedir(); return; } }
     else if(distanciaHex(h, yo) > alcance){ toast(`Ese punto queda a más de ${alcance} casilleros (tu Rango)`); pedir(); return; }
-    if(puntos.some(p => p.col === h.col && p.fila === h.fila)){ toast('Elegí otra casilla: los dos portales no pueden estar en el mismo punto'); pedir(); return; }
+    if(puntos.some(p => p.col === h.col && p.fila === h.fila)){ toast('Elegí otra casilla: dos portales no pueden estar en el mismo punto'); pedir(); return; }
     puntos.push(h);
-    if(puntos.length < 2){ toast('Primer portal marcado: elegí el segundo'); pedir(); return; }
-    portalesCrear(puntos, msg.turnos, msg.nombre, msg.casteadorTipo ? {ref: msg.fichaId, tipo: msg.casteadorTipo} : null);
-  }, `<b>🌀 ${esc(msg.nombre || 'Invocar portal')}: elegí el portal ${puntos.length + 1} de 2</b> <span>clic en una casilla transitable a pie ${puntos.length && num(msg.distancia) > 0 ? `a ${Math.round(num(msg.distancia))} o menos del primero` : `dentro de tu Rango (${alcance})`} · Esc o clic derecho cancelan</span>`);
+    if(puntos.length < cant){ toast(`Portal ${puntos.length} marcado: elegí el ${puntos.length + 1}`); pedir(); return; }
+    portalesCrear(puntos, msg.turnos, msg.nombre, msg.casteadorTipo ? {ref: msg.fichaId, tipo: msg.casteadorTipo} : null, {aliadoSp: msg.aliadoSp, rivalSp: msg.rivalSp});
+  }, `<b>🌀 ${esc(msg.nombre || 'Invocar portal')}: elegí el portal ${puntos.length + 1} de ${cant}</b> <span>clic en una casilla transitable a pie ${puntos.length && num(msg.distancia) > 0 ? `a ${Math.round(num(msg.distancia))} o menos del primero` : `dentro de tu Rango (${alcance})`} · Esc o clic derecho cancelan</span>`, false, null,
+  puntos.length && num(msg.distancia) > 0 ? {desde: puntos[0], rango: Math.round(num(msg.distancia)), libre: 'solido'}   // 🟦 dónde puede ir (js/144)
+    : {desde: t, rango: alcance, libre: 'solido', conDesde: true, ok: c => !puntos.some(p => p.col === c.col && p.fila === c.fila)});
   pedir();
 }
 // `de` = {ref, tipo} de quien los abre (2026-10-07): con orden de turnos, duran SUS turnos (zonasDelQueLaTiro, js/07), como las zonas; el
@@ -211,13 +256,24 @@ function blinkDeHabilidad(msg){
   if(!$('#botonera-capa').hidden) escapeABotonera();
   // 🎯 ¡Al frente! (2026-10-26, el Support): la casilla de llegada tiene que estar pegada a un rival del que va.
   const pegadaARival = (h, t) => vecinosDeCasilla(h).some(c => [...tokens.values()].some(x => x !== t && x.col === c.col && x.fila === c.fila && !x.oculto && !x.bajoTierra && dueloEsRival(t, x)));
-  const adonde = (id, t) => elegirDestino(async h => {
+  // 📺 Las casillas adonde puede saltar, pintadas mientras se elige (dueño, 2026-11-19: «cuando apretás "ejecutar", te debería marcar el area de
+  // casilleros disponibles»): el mismo dibujo del Salto (saltoCasillas, js/105), con las mismas reglas que el clic (a `dist` o menos, sin Sólido ni
+  // token; con ¡Al frente!, pegadas a un rival). Un token que esta pantalla no ve (oculto, en la niebla) no se descuenta: no se delata su casilla.
+  const seVe = x => soyGM || (!x.oculto && (typeof tokenVisiblePorNiebla !== 'function' || tokenVisiblePorNiebla(x)));
+  // (2026-11-29: con la pieza común de las casillas que valen, js/144; antes, el dibujo del Salto)
+  const marca = t => ({desde: t, rango: dist, libre: 'token', quien: t, ...(msg.alFrente ? {ok: c => pegadaARival(c, t)} : {})});
+  const desmarcar = () => {};
+  const adonde = (id, t) => { elegirDestino(async h => {
     if(distanciaHex(h, t) > dist){ toast(`Tiene que ser a ${dist} casillas o menos`); adonde(id, t); return; }
     if(elementoSolidoEn(h.col, h.fila) || [...tokens.values()].some(x => x !== t && x.col === h.col && x.fila === h.fila)){ toast('Esa casilla no está libre: elegí otra'); adonde(id, t); return; }
     if(msg.alFrente && !pegadaARival(h, t)){ toast('Tiene que ser una casilla pegada a un rival'); adonde(id, t); return; }
+    desmarcar();
     const desde = {col: t.col, fila: t.fila};
     try{
+      // 📺 Primero la animación (js/111), así nadie ve el token en la casilla nueva antes de que se apague en la vieja.
+      if(typeof blinkTvPublicar === 'function') await blinkTvPublicar(id, desde, h);
       await coleccionTokens().doc(id).update({col: h.col, fila: h.fila, ruta: firebase.firestore.FieldValue.delete()});
+      if(typeof quietoMarcar === 'function') quietoMarcar(id);   // 💍 teletransportarse es moverse (js/126)
       if(typeof oporNegadaAvisar === 'function') oporNegadaAvisar(t, id, [desde, {col: h.col, fila: h.fila}], msg.nombre || 'Parpadeo');   // 💨 sin oportunidad: el aviso (js/17)
       fin();
       if(msg.alFrente){ await blinkAlFrente(id, t, msg, desde, h); return; }
@@ -226,7 +282,7 @@ function blinkDeHabilidad(msg){
       console.error('No se pudo hacer el blink:', err);
       toast(err && err.code === 'permission-denied' ? `No podés mover a ${nombreDe(t)}: que lo mueva su jugador o el GM (✋ a mano)` : 'No se pudo hacer el blink — revisá la consola');
     }
-  }, `<b>✨ ${nom}¿adónde ${msg.alFrente ? 'va' : 'salta'} ${esc(nombreDe(t))}?</b> <span>clic en una casilla libre a ${dist} o menos${msg.alFrente ? ', pegada a un rival' : ''} · Esc o clic derecho cancelan</span>`, true, cancelar);
+  }, `<b>✨ ${nom}¿adónde ${msg.alFrente ? 'va' : 'salta'} ${esc(nombreDe(t))}?</b> <span>clic en una de las casillas marcadas (libres, a ${dist} o menos${msg.alFrente ? ', pegadas a un rival' : ''}) · Esc o clic derecho cancelan</span>`, true, () => { desmarcar(); cancelar(); }, marca(t)); };
   if(msg.soloYo){ adonde(yo[0], yo[1]); return; }
   elegirDestino(h => {
     const e = [...tokens.entries()].find(([, x]) => x.col === h.col && x.fila === h.fila && !x.oculto);
@@ -283,10 +339,10 @@ function caosElegir(pol, titulo, texto, excluir){
 function caosDeHabilidad(msg){
   const tipoYo = msg.casteadorTipo === 'creep' ? 'creep' : 'pj';   // también un creep (el Kobold hongero, 2026-10-18)
   const yo = [...tokens.entries()].find(([, x]) => x.fichaId === msg.fichaId && x.tipo === tipoYo);
-  if(!yo){ toast(`${msg.nombre || 'Varita del caos'}: ${tipoYo === 'creep' ? 'el creep' : 'tu personaje'} no tiene token en el mapa`); return; }
+  if(!yo){ toast(`${msg.nombre || 'Varita de la timba'}: ${tipoYo === 'creep' ? 'el creep' : 'tu personaje'} no tiene token en el mapa`); return; }
   if(tipoYo === 'creep' && typeof cerrarAccionesNuevas === 'function') try{ cerrarAccionesNuevas(); }catch(err){}
   if(!$('#botonera-capa').hidden) escapeABotonera();
-  const nom = msg.nombre || 'Varita del caos';
+  const nom = msg.nombre || 'Varita de la timba';
   elegirDestino(async h => {
     const e = [...tokens.entries()].find(([, x]) => x.col === h.col && x.fila === h.fila && (!x.oculto || soyGM));
     if(!e){ toast('Ahí no hay nadie: hacé clic sobre alguien'); caosDeHabilidad(msg); return; }
@@ -306,7 +362,7 @@ function caosDeHabilidad(msg){
     if(res.elige === 'rival' && !soyGM){
       momentoAbrir({tipo: 'caos', icono: '🎲', titulo: `${nom}: salió 1, se dio vuelta`, estado: 'esperandoGM',
         resultado: `1d20 → 1 (${aliado ? 'a un aliado' : 'a un rival'}): ${nombreDe(dest)} recibe ${polTxt} que elige el bando contrario (el GM está eligiendo…)`,
-        datos: {caos: {tokenId: destId, elegir: res.que, nombre: nombreDe(dest)}}});
+        datos: {caos: {tokenId: destId, elegir: res.que, nombre: nombreDe(dest), de: yo[0]}}});
       return;
     }
     const spec = res.elige === 'propio' ? await caosElegir(res.que, `${nom}: ¡20! Elegís vos`, `${nombreDe(dest)} recibe ${polTxt}: elegí cuál.`)
@@ -326,10 +382,10 @@ function caosDeHabilidad(msg){
     const texto = `1d20 → ${r ? r.total : '?'} (${aliado ? 'a un aliado' : 'a un rival'}): ${nombreDe(dest)} recibe ${spec.nombre} (${dueTurnos}).${spec.nombre === 'Provocado' ? ' ' + spec.detalle : ''}`;
     // Un creep, o el arma que vuela (Desarmado), lo aplica la pantalla del GM: si no soy el GM, se lo pido con el momento.
     if(!soyGM && (dest.tipo === 'creep' || spec.vuela)){
-      momentoAbrir({tipo: 'caos', icono: '🎲', titulo, resultado: texto + ' (lo aplica el GM)', estado: 'esperandoGM', datos: {caos: {tokenId: destId, spec}}});
+      momentoAbrir({tipo: 'caos', icono: '🎲', titulo, resultado: texto + ' (lo aplica el GM)', estado: 'esperandoGM', datos: {caos: {tokenId: destId, spec, de: yo[0]}}});
       return;
     }
-    const nota = await caosAplicar(destId, spec, nom);
+    const nota = await caosAplicar(destId, spec, nom, yo[0]);
     momentoAbrir({tipo: 'caos', icono: '🎲', titulo, estado: 'listo', resultado: texto + nota});
   }, `<b>🎲 ${esc(nom)}: ¿a quién?</b> <span>clic sobre un aliado (un buff) o un rival (un debuff) · Esc o clic derecho cancelan</span>`, true);
 }
@@ -364,10 +420,16 @@ async function caosRodillo(pol, nom, dest, polTxt){
   return spec;
 }
 // Le pone a ese token el estado del caos (y, si es Desarmado, el arma vuela). → una nota para el resultado ('' si salió bien).
-async function caosAplicar(tokenId, spec, origen){
+/* 🪱🌑 (dueño, 2026-12-01: «el que haya usado la varita sería el que los puso») `deId` = el token de quien usó la varita: la Sanguijuela le lleva la cura
+   a él (chupaDe) y la Mala sombra tira contra SU Efecto especial (la anota el orden de turnos, js/102, como la habilidad). */
+async function caosAplicar(tokenId, spec, origen, deId){
   const dest = tokens.get(tokenId);
   if(!dest) return ' ✋ Ya no está en el mapa: aplicalo a mano.';
   let nota = '';
+  const de = deId ? tokens.get(deId) : null;
+  if(de && spec && spec.nombre === 'Sanguijuela' && !spec.chupaDe && de.fichaId){
+    spec = {...spec, chupaDe: `${de.tipo === 'creep' ? 'creep' : 'pj'}:${de.fichaId}`, chupaUid: String(de.duenoUid || ''), chupaNombre: String(nombreDe(de) || '').slice(0, 40)};
+  }
   try{
     let limpio = {...spec}; delete limpio.vuela;
     // Desarmado no afecta a un arma natural (dueño, 2026-10-08) ni a quien no tiene nada en la mano: en el caos, sale otro debuff en su lugar.
@@ -388,20 +450,118 @@ async function caosAplicar(tokenId, spec, origen){
       const s = typeof desarmeVolando === 'function' ? await desarmeVolando(dest, quien, num(spec.vuela)) : await armaSoltar(dest, num(spec.vuela));
       if(s && s.nota) nota += ` (${s.nota})`;
     }
+    if(de && spec.nombre === 'Mala sombra' && typeof ordenPedir === 'function'){
+      const r = await ordenPedir({tipo: 'mufa', portador: tokenId, de: deId, esp: trampaValorStat(de, 'dmgesp'), por: nombreDe(de)});
+      if(r && r.manual) nota += ` (Mala sombra: ${r.nota})`;
+    }
   }catch(err){ console.error('No se pudo aplicar el estado del caos:', err); nota = ' ✋ Aplicalo a mano.'; }
   return nota;
 }
-async function portalesCrear(puntos, turnos, nombre, de){
-  const n = Math.max(1, Math.round(num(turnos)) || 3), vence = Math.round(num(mantenimientoNumero)) + n + (de && colocadorEnOrden(de) ? 1 : 0);
+/* 🌀 El SP de los portales del Mago (P468; dueño, 2026-12-12: «el portal nivel 1, siempre que un aliado lo active por primera vez, recupera 2 SP.
+   Y los rivales también pueden usar el portal, pero siempre que un rival usa el portal, pierde 2 SP y los recupera el caster … en nivel 2 te
+   permite sumar un tercer portal que vos al activarlo te permite elegir a cuál destino ir … y el valor de 2 sube a 3»).
+   Las reglas van en `zonaNota` del portal (un campo que Firestore ya acepta: no hace falta pegar reglas nuevas), con un texto que se lee en el 🔍
+   y que portalReglasDe vuelve a leer. Sin ese texto (la Varita del portal aliado), lo de siempre: solo aliados y sin SP. */
+const portalReglasNota = r => `Aliados: +${r.aliado} SP la primera vez en su turno. Rivales: pierden ${r.rival} SP cada vez, para quien lo abrió.`;
+function portalReglasDe(el){
+  if(!el || !el.portal) return null;
+  const n = String(el.zonaNota || ''), a = /Aliados: \+(\d+) SP/.exec(n), r = /Rivales: pierden (\d+) SP/.exec(n);
+  return a || r ? {aliado: a ? +a[1] : 0, rival: r ? +r[1] : 0} : null;
+}
+const portalUsanRivales = el => { const r = portalReglasDe(el); return !!r && r.rival > 0; };
+// Los otros portales del mismo grupo: se sigue la ronda de `portalDestino` (A→B→A, o A→B→C→A) entre los portales de quien los abrió.
+function portalDestinos(id, el){
+  const out = [], vistos = new Set([id]);
+  let cur = el;
+  for(let k = 0; k < 6 && cur; k++){
+    const d = destinoParsear(cur.portalDestino);
+    if(!d) break;
+    const sig = [...elementos.entries()].find(([i, e]) => e.portal && !e.townPortal && e.origen && e.origen.col === d.col && e.origen.fila === d.fila && (e.zonaCasteadorRef || '') === (el.zonaCasteadorRef || ''));
+    if(!sig){ if(!out.length) out.push({id: '', col: d.col, fila: d.fila}); break; }
+    if(vistos.has(sig[0])) break;
+    vistos.add(sig[0]); out.push({id: sig[0], col: d.col, fila: d.fila});
+    cur = sig[1];
+  }
+  return out;
+}
+// Hacia dónde queda (para el que elige destino, sin coordenadas).
+function portalHacia(desde, a){
+  const p = hexCentro(desde.col, desde.fila), q = hexCentro(a.col, a.fila), dx = q.x - p.x, dy = q.y - p.y;
+  const v = Math.abs(dy) > Math.abs(dx) / 2 ? (dy < 0 ? 'arriba' : 'abajo') : '', hz = Math.abs(dx) > Math.abs(dy) / 2 ? (dx < 0 ? 'a la izquierda' : 'a la derecha') : '';
+  return [v, hz].filter(Boolean).join(' ') || 'acá cerca';
+}
+// Con más de un destino, quien lo cruza elige (Esc: el primero de la ronda).
+async function portalCruzarA(t, id, el){   // (no «portalElegirDestino»: ese nombre ya es el de la Varita del portal, más abajo)
+  const ds = portalDestinos(id, el);
+  if(ds.length < 2) return ds[0] ? ds[0].col + ',' + ds[0].fila : el.portalDestino;
+  const yo = {col: t.col, fila: t.fila};
+  const v = await Confirmar.elegir(`🌀 ${nombreDe(t)} pisa el portal: ¿a cuál de los otros ${ds.length} va?`, {titulo: 'Portal', icono: '🌀', no: 'Al primero',
+    opciones: ds.map((d, i) => ({valor: String(i), texto: `Portal ${portalHacia(yo, d)}`, detalle: `a ${distanciaHex(yo, d)} casillas de acá`}))});
+  const d = ds[v === null || v === undefined ? 0 : Math.max(0, Math.min(ds.length - 1, Math.round(num(v))))];
+  return d.col + ',' + d.fila;
+}
+// Cambia el SP de un personaje (`delta` > 0: recupera, sin pasar del máximo; < 0: pierde, sin bajar de 0) o de un creep. Con `marca`, solo si no
+// tiene esa marca en `ataquesArma` (se borra al empezar su turno, como toda «una vez por turno»), y se la pone. → lo que cambió de verdad, o
+// null si no se pudo (una invocación, o sin permiso): a mano.
+async function portalSpCambiar(ref, delta, marca){
+  if(!ref || !ref.fichaId || String(ref.fichaId).includes(SEP_INVOCACION)) return null;
+  if(ref.tipo === 'creep'){
+    if(marca) return null;
+    let hecho = 0;
+    await modificarCreep(ref.fichaId, sc => { const act = CreepCalculo.spActual(sc), max = CreepCalculo.spMax(sc), nuevo = delta > 0 ? Math.max(act, Math.min(max, act + delta)) : Math.max(0, act + delta); hecho = nuevo - act; sc.sp = nuevo; });
+    return hecho;
+  }
+  const base = fbDb.doc(fbRutaCampana(`fichas/${ref.fichaId}`)), parteRef = base.collection('partes').doc('general');
+  const ts = firebase.firestore.FieldValue.serverTimestamp();
+  return fbDb.runTransaction(async tx => {
+    const [parte, ficha] = await Promise.all([tx.get(parteRef), tx.get(base)]);
+    if(!parte.exists || !ficha.exists) throw new Error('La ficha todavía no se guardó en la mesa');
+    const datos = JSON.parse(parte.data().json || '{}'), res = ficha.data().resumen || {};
+    if(marca){ if(num((datos.ataquesArma || {})[marca]) > 0) return 0; datos.ataquesArma = {...(datos.ataquesArma || {}), [marca]: 1}; }
+    const gastado = Math.max(0, num(datos.spGastado)), sp = num(res.sp);
+    const hecho = delta > 0 ? Math.min(delta, gastado) : -Math.min(-delta, Math.max(0, sp));
+    datos.spGastado = gastado - hecho;
+    tx.set(parteRef, {json: JSON.stringify(datos), actualizado: ts});
+    tx.update(base, {actualizado: ts, 'resumen.sp': sp + hecho});
+    return hecho;
+  });
+}
+// Después de cruzar: un aliado recupera SP (la primera vez en su turno); un rival pierde SP y se lo lleva quien abrió el portal.
+async function portalSpAlCruzar(t, el){
+  const r = portalReglasDe(el);
+  if(!r || !t) return;
+  const quien = nombreDe(t), refT = {fichaId: t.fichaId, tipo: t.tipo === 'creep' ? 'creep' : 'pj'};
+  const caster = el.zonaCasteadorRef ? {fichaId: el.zonaCasteadorRef, tipo: el.zonaCasteadorTipo === 'creep' ? 'creep' : 'pj'} : null;
+  const casterNom = (() => { const c = caster && [...tokens.values()].find(x => x.fichaId === caster.fichaId); return c ? nombreDe(c) : 'quien lo abrió'; })();
+  const linea = txt => { toast(txt); try{ mesaLinea(txt, 'recordatorio'); }catch(e){} };
+  if(trampaEsRival(t, el)){
+    if(!r.rival) return;
+    let quito = null, dio = null;
+    try{ quito = await portalSpCambiar(refT, -r.rival); }catch(err){ console.error('Portal: no se pudo sacar el SP', err); }
+    if(quito === null){ linea(`🌀 ${quien} (rival) cruza el portal: ✋ a mano, pierde ${r.rival} SP y se los lleva ${casterNom}`); return; }
+    const n = -quito;
+    if(n > 0 && caster){ try{ dio = await portalSpCambiar(caster, n); }catch(err){ console.error('Portal: no se pudo dar el SP a quien lo abrió', err); } }
+    linea(`🌀 ${quien} (rival) cruza el portal y pierde ${n} SP${n ? (dio === null ? ` — ✋ dale ${n} SP a mano a ${casterNom}` : ` — ${casterNom} recupera ${dio}`) : ' (no le quedaba)'}`);
+    return;
+  }
+  if(!r.aliado) return;
+  let dio = null;
+  try{ dio = await portalSpCambiar(refT, r.aliado, 'portal-recarga'); }catch(err){ console.error('Portal: no se pudo dar el SP', err); }
+  if(dio === null){ toast(`🌀 ${quien} cruzó el portal: ✋ si es la primera vez en su turno, +${r.aliado} SP a mano`); return; }
+  if(dio > 0) linea(`🌀 ${quien} cruza el portal y recupera ${dio} SP (la primera vez en este turno)`);
+}
+async function portalesCrear(puntos, turnos, nombre, de, reglas){
+  const n = Math.max(1, Math.round(num(turnos)) || 3), vence = Math.round(num(mantenimientoNumero)) + n;   // (⏳ 2026-11-28: con quien los abrió en el orden, cuentan sus turnos; sin respaldo de una ronda más)
   try{
     await Promise.all(puntos.map((p, i) => coleccionElementos().add({
       tipo: 'flor', origen: {col: p.col, fila: p.fila}, celdas: [0, 0], rotacion: 0, color: '#9B5FD0', alfa: 45, solido: false, invisible: false,
       imagen: '', imgZoom: 1, imgDX: 0, imgDY: 0, fijado: true, turnos: n, venceMant: vence,
-      portal: true, portalDestino: puntos[1 - i].col + ',' + puntos[1 - i].fila,
+      portal: true, portalDestino: puntos[(i + 1) % puntos.length].col + ',' + puntos[(i + 1) % puntos.length].fila,
+      ...(reglas && (num(reglas.aliadoSp) > 0 || num(reglas.rivalSp) > 0) ? {zonaNota: portalReglasNota({aliado: Math.round(num(reglas.aliadoSp)), rival: Math.round(num(reglas.rivalSp))})} : {}),
       ...(de && de.ref ? {zonaCasteadorRef: String(de.ref).slice(0, 64), zonaCasteadorTipo: de.tipo === 'creep' ? 'creep' : 'pj'} : {}),
       duenoUid: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp(),
     })));
-    toast(`🌀 ${nombre || 'Portales'} listos: ${de && n === 1 ? 'duran hasta tu próximo turno' : `duran ${n} turno${n === 1 ? '' : 's'}`} y solo los usan tus aliados`);
+    toast(`🌀 ${nombre || 'Portales'} listos: ${de && n === 1 ? 'duran hasta tu próximo turno' : `duran ${n} turno${n === 1 ? '' : 's'}`} ${reglas && num(reglas.rivalSp) > 0 ? '' : ' y solo los usan tus aliados'}`);
   }catch(err){
     console.error('No se pudieron crear los portales:', err);
     toast(err.code === 'permission-denied' ? 'No se pudo: faltan publicar las reglas nuevas de Firestore' : 'No se pudieron crear los portales');
@@ -412,7 +572,7 @@ function zonaDeHabilidad(msg){
   const t = [...tokens.values()].find(x => x.fichaId === msg.fichaId);
   if(!t){ toast(`${msg.nombre || 'La habilidad'}: tu personaje no tiene token en el mapa, no se dibuja la zona`); return; }
   if(msg.forma === 'cono'){
-    const cono = zonasSigilo(t).cono;
+    const cono = zonasSigilo(t, {area: true}).cono;   // (el cono de un área: la nube no lo corta)
     if(cono.length) guardarTrazoHex(cono, false, {color: '#6EAAFF', grosor: TRAZO_ZONA_GROSOR});
     return;
   }
@@ -444,16 +604,23 @@ async function crearElementoZona(centro, cfg){
     alfa: Number.isFinite(cfg.alfa) ? cfg.alfa : 40, solido: false, invisible: false,
     imagen: '', imgZoom: 1, imgDX: 0, imgDY: 0, fijado: true,
     // P172 (dueño, 2026-10-07): con orden de turnos, la zona de alguien dura SUS turnos (zonasDelQueLaTiro, js/07): se va al empezar su N-ésimo
-    // turno siguiente. El vencimiento por Mantenimiento queda una ronda más tarde, de respaldo (si quien la tiró ya no juega).
-    turnos: n, venceMant: Math.round(num(mantenimientoNumero)) + n + (cfg.casteadorRef && colocadorEnOrden({ref: String(cfg.casteadorRef), tipo: cfg.casteadorTipo === 'creep' ? 'creep' : 'pj'}) ? 1 : 0),
+    // turno siguiente. ⏳ (2026-11-28) Sin la ronda de respaldo: el Mantenimiento cuenta solo si quien la tiró no está en el orden (o cayó).
+    turnos: n, venceMant: Math.round(num(mantenimientoNumero)) + n,
+    ...(!cfg.casteadorRef ? relojAlCrear(n, soyGM ? '' : undefined) : {}),   // ⏳ una zona puesta a mano por un jugador: sus turnos (el GM: por ronda)
     zona: true, zonaNombre: String(cfg.nombre || 'Zona').slice(0, 40),
     zonaCasteadorRef: String(cfg.casteadorRef || '').slice(0, 64), zonaCasteadorTipo: cfg.casteadorTipo === 'creep' ? 'creep' : 'pj',
     zonaResueltos: [], zonaEnMantenimiento: cfg.enMantenimiento !== false, zonaCadaPaso: !!cfg.cadaPaso,
     duenoUid: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp(),
   };
   if(cfg.amiga) datos.zonaAmiga = true;
+  // 🔥 También le pega a quien la puso (el Muro de fuego, dueño 2026-12-01): va adentro de zonaEstado (`autor`), un campo que las reglas ya permiten.
+  if(cfg.autor) cfg = {...cfg, estado: {...(cfg.estado || {}), autor: true}};
+  if(cfg.estado && typeof aceiteResbalaEstado === 'function') cfg = {...cfg, estado: aceiteResbalaEstado(cfg.nombre, cfg.estado)};   // 🛢 resbala en cada paso (js/08)
+  // 🧠 La zona de un creep bajo Control Mental es del bando de quien lo controla, aunque dure más que el control (dueño, 2026-12-14): se guarda en
+  // zonaEstado (`bando`), si la zona ya lleva uno; si no, cuenta mientras siga el control (zonaBandoDe, js/08).
+  if(cfg.casteadorTipo === 'creep' && cfg.casteadorRef && cfg.estado && typeof controlDeCreep === 'function' && controlDeCreep(String(cfg.casteadorRef))) cfg = {...cfg, estado: {...cfg.estado, bando: 'pj'}};
   if(cfg.dano){ datos.zonaDano = String(cfg.dano).slice(0, 12); if(cfg.ignoraDef) datos.zonaIgnoraDef = true; }
-  if(cfg.estado && (cfg.estado.nombre || cfg.estado.revela || cfg.estado.porTirada || cfg.estado.cura)) datos.zonaEstado = JSON.stringify(cfg.estado).slice(0, 300);   // (o solo revela: la Bombucha de talco, 2026-10-19; o solo la tabla «según la tirada», 2026-10-22)
+  if(cfg.estado && (cfg.estado.nombre || cfg.estado.revela || cfg.estado.porTirada || cfg.estado.cura || cfg.estado.duelo || cfg.estado.alEmpezar || cfg.estado.porPaso || cfg.estado.autor)) datos.zonaEstado = JSON.stringify(cfg.estado).slice(0, 300);   // (o solo revela: la Bombucha de talco, 2026-10-19; o solo la tabla «según la tirada», 2026-10-22; o solo «al empezar su turno»: la Varita del muro de fuego, P272, 2026-11-23)
   if(cfg.resistStat && Number.isFinite(cfg.resistValor)){ datos.zonaResistStat = String(cfg.resistStat).slice(0, 12); datos.zonaResistValor = Math.round(num(cfg.resistValor)); }
   // La tirada de la zona (2026-10-02, P143): el stat de quien la creó y su valor al crearla; se tira cada vez que afecta a alguien.
   else if(cfg.resistStat && cfg.tiraStat && Number.isFinite(cfg.tiraValor)){
@@ -472,15 +639,24 @@ async function crearElementoZona(centro, cfg){
   if(cfg.inmediata) datos.zonaInmediata = true;
   if(cfg.luz) datos.zonaLuz = true;
   try{
-    try{ await coleccionElementos().add(datos); }
+    let nueva = null;
+    try{ nueva = await coleccionElementos().add(datos); }
     catch(e){
+      // ⏳ Sin las reglas nuevas (2026-11-28): primero sin cómo cuenta el reloj (cuenta la ronda).
+      if(e.code === 'permission-denied' && conReloj(datos)){
+        delete datos.relojModo; delete datos.relojDe;
+        try{ nueva = await coleccionElementos().add(datos); toast(RELOJ_SIN_REGLAS); }catch(e2){ e = e2; }
+      }
+      if(!nueva){
       if(e.code !== 'permission-denied' || !(datos.zonaAltura || datos.zonaDirecto || datos.zonaInmediata || datos.zonaLuz)) throw e;
       const sinReglas = [datos.zonaAltura ? 'zonaAltura: quedó «del aire»' : '', datos.zonaDirecto ? 'zonaDirecto: la frena la Defensa especial' : '',
         datos.zonaInmediata ? 'zonaInmediata: afecta al entrar, no enseguida' : '', datos.zonaLuz ? 'zonaLuz: no ilumina' : ''].filter(Boolean).join(' · ');
-      delete datos.zonaAltura; delete datos.zonaDirecto; delete datos.zonaInmediata; delete datos.zonaLuz; await coleccionElementos().add(datos);
+      delete datos.zonaAltura; delete datos.zonaDirecto; delete datos.zonaInmediata; delete datos.zonaLuz; nueva = await coleccionElementos().add(datos);
       toast(`Ojo: faltan publicar las reglas (${sinReglas})`);
+      }
     }
-    toast(`🌫 ${cfg.nombre || 'Zona'} colocada: dura ${n} turno${n === 1 ? '' : 's'}`);
+    toast(cfg.aviso || `🌫 ${cfg.nombre || 'Zona'} colocada: dura ${n} turno${n === 1 ? '' : 's'}`);   // (cfg.aviso: la Nube de mosquitos, js/152)
+    if(nueva && typeof cfg.alCrear === 'function') try{ cfg.alCrear(nueva.id, {...datos}); }catch(err){ console.error('Zona: alCrear', err); }   // 💨 los Pedos Tóxicos (js/112)
     return true;
   }catch(err){
     console.error('No se pudo crear la zona:', err);
@@ -490,13 +666,18 @@ async function crearElementoZona(centro, cfg){
 }
 // 🌫 La niebla de una varita (2026-10-05): un elemento `niebla` con turnos. Adentro se ve a 1; desde afuera no se ve a través ni adentro
 // (salvo a los Marcados, que brillan) — ver tapadoPorNiebla y celdasVisionDe.
+// ☁ Guarda quién la puso y con qué (P259 (3), dueño, 2026-11-22: «sí vale la pena»): `zonaCasteadorRef`/`zonaCasteadorTipo` (msg.fichaId,
+// msg.casteadorTipo) y `zonaNombre` (msg.nombre). Son campos que las reglas ya aceptan en cualquier elemento: no hacen falta reglas nuevas. «Ver
+// detalle» (js/127) lo muestra, salvo a la pantalla que no ve a quien la puso («Alguien»).
 async function crearNiebla(centro, radio, msg){
   const n = Math.max(1, Math.round(num(msg.zonaTurnos)) || 3);
+  const de = msg.fichaId ? {zonaCasteadorRef: String(msg.fichaId).slice(0, 64), zonaCasteadorTipo: msg.casteadorTipo === 'creep' ? 'creep' : 'pj'} : {};
+  const con = msg.nombre ? {zonaNombre: String(msg.nombre).slice(0, 40)} : {};
   try{
     await coleccionElementos().add({
       tipo: 'flor', origen: {col: centro.col, fila: centro.fila}, celdas: celdasFlor(radio).flatMap(c => [c.dq, c.dr]), rotacion: 0,
       color: '#C9CED8', alfa: 70, solido: false, invisible: false, imagen: '', imgZoom: 1, imgDX: 0, imgDY: 0, fijado: true, niebla: true,
-      turnos: n, venceMant: Math.round(num(mantenimientoNumero)) + n,
+      turnos: n, venceMant: Math.round(num(mantenimientoNumero)) + n, ...de, ...con,
       duenoUid: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp(),
     });
     toast(`🌫 ${msg.nombre || 'Niebla'}: dura ${n} turno${n === 1 ? '' : 's'}`);
@@ -505,20 +686,59 @@ async function crearNiebla(centro, radio, msg){
     toast(err.code === 'permission-denied' ? 'No se pudo: faltan publicar las reglas nuevas de Firestore (niebla)' : 'No se pudo poner la niebla');
   }
 }
+// 🎯 Dónde se puede tirar (la Bombucha de talco, 2026-10-19; ☁ la Varita de niebla y la Bola de humo, P409, 2026-11-29: «dentro de tu Rango y que
+// veas»): ZonaDetalle.dondeCae decide qué se mira y ZonaDetalle.dondeCaeAviso arma el aviso. → {yo, rango, ver, ok(h)} (ok avisa y devuelve false).
+function zonaDondeCae(msg){
+  const yo = msg.fichaId ? [...tokens.values()].find(x => x.fichaId === msg.fichaId && (x.tipo === 'creep') === (msg.casteadorTipo === 'creep')) : null;
+  const dc = ZonaDetalle.dondeCae(msg);
+  const rango = yo && dc.rango && typeof rangoDeToken === 'function' ? Math.round(num((rangoDeToken(yo) || {}).rng)) : 0;
+  const ver = !!(yo && dc.ver);
+  const ok = h => {
+    const aviso = ZonaDetalle.dondeCaeAviso({distancia: yo ? distanciaHex(yo, h) : 0, rango, pideVer: ver, ve: ver && celdasVisionDe(yo).includes(nbPack(h.col, h.fila))});
+    if(aviso){ toast(aviso); return false; }
+    return true;
+  };
+  return {yo, rango, ver, ok};
+}
+// 🟦 Las casillas donde puede caer (js/144): a su Rango o menos y, si pide, que vea; la propia también (una nube encima de uno). Sin token, nada.
+function zonaDondeCaeMarca(dc){
+  if(!dc || !dc.yo || !(dc.rango > 0 || dc.ver)) return null;
+  return {desde: dc.yo, conDesde: true, ...(dc.rango > 0 ? {rango: dc.rango} : {}), ...(dc.ver ? {ver: dc.yo} : {})};
+}
 function zonaPersistenteDeHabilidad(msg){
   const radio = Math.max(1, Math.round(num(msg.radio) || 1));
   if(msg.niebla){
-    elegirDestino(h => crearNiebla(h, radio, msg), `<b>🌫 ${msg.nombre ? esc(msg.nombre) + ': ' : ''}marcá el centro de la niebla</b> <span>clic en el mapa (${Combatiente.areaTxt(radio)}) · Esc o clic derecho cancelan</span>`, true);
+    const dc = zonaDondeCae(msg);
+    const pedir = () => {
+      elegirDestino(h => { if(!dc.ok(h)){ pedir(); return; } crearNiebla(h, radio, msg); },
+        `<b>🌫 ${msg.nombre ? esc(msg.nombre) + ': ' : ''}elegí dónde cae la nube</b> <span>${dc.rango > 0 ? `a ${dc.rango} o menos de vos (tu Rango), ` : ''}${dc.ver ? 'en una casilla que veas · ' : ''}clic en el mapa (${Combatiente.areaTxt(radio)}) · Esc o clic derecho cancelan</span>`, true, null, zonaDondeCaeMarca(dc));
+      if(typeof areaPrevia === 'function') areaPrevia(radio, '#8a94a8');
+    };
+    pedir();
     return;
   }
   const cfg = {
-    radio, turnos: msg.zonaTurnos, nombre: msg.nombre, amiga: msg.zonaAmiga, dano: msg.zonaDano, ignoraDef: msg.zonaIgnoraDef,
+    radio, turnos: msg.zonaTurnos, nombre: msg.nombre, amiga: msg.zonaAmiga, autor: msg.zonaAutor, dano: msg.zonaDano, ignoraDef: msg.zonaIgnoraDef,
     estado: msg.zonaEstado, resistStat: msg.resistStat, resistValor: msg.resistValor, enMantenimiento: msg.zonaEnMantenimiento !== false,
     casteadorRef: msg.fichaId, casteadorTipo: msg.casteadorTipo,
     danoDif: msg.zonaDanoDif, danoTipo: msg.zonaDanoTipo, tiraExtra: msg.zonaTiraExtra, nota: msg.zonaNota,
     tiraStat: msg.tiraStat, tiraValor: msg.tiraValor, altura: msg.zonaAltura, directo: !!msg.zonaDirecto, color: msg.zonaColor,
     cadaPaso: !!msg.zonaCadaPaso, inmediata: !!msg.zonaInmediata, luz: !!msg.zonaLuz,
   };
+  // 💨 Con duelo por token (los Pedos Tóxicos, 2026-11-09, js/112): la marca va adentro del JSON de zonaEstado (las reglas de Firestore no dejan
+  // sumar campos sueltos a los elementos) y, al crearla, esta pantalla arma la primera tanda de duelos cuando la nube termina de expandirse.
+  if(msg.zonaDuelo){
+    cfg.estado = {duelo: 1, ...(cfg.estado || {})};   // (adelante: el JSON se corta a 300 letras)
+    cfg.alCrear = (id, datos) => { if(typeof zonaDueloAlCrear === 'function') zonaDueloAlCrear(id, datos); };
+  }
+  // 💨 Centrada en quien la usa (los Pedos Tóxicos, dueño, 2026-11-09: «que al ejecutarlo, la nube se coloque automáticamente consigo mismo como
+  // centro del área»): no se marca ningún punto.
+  if(msg.zonaEnMi){
+    const yo = msg.fichaId ? [...tokens.values()].find(x => x.fichaId === msg.fichaId && (x.tipo === 'creep') === (msg.casteadorTipo === 'creep')) : null;
+    if(!yo){ toast(`${msg.nombre || 'La zona'}: no encontré tu token en este mapa`); return; }
+    crearElementoZona({col: yo.col, fila: yo.fila}, cfg);
+    return;
+  }
   // Una línea o un camino (2026-10-08): las casillas se marcan con clics y la zona ocupa justo esas.
   if(msg.zonaForma === 'linea'){ elegirCeldasEnLinea(msg.nombre, msg.zonaLargo, celdas => crearElementoZona(celdas[0], {...cfg, celdas}), '🔥'); return; }
   if(msg.zonaForma === 'camino'){
@@ -526,21 +746,22 @@ function zonaPersistenteDeHabilidad(msg){
     elegirCamino(msg.nombre, msg.zonaLargo, t, celdas => crearElementoZona(celdas[0], {...cfg, celdas}));
     return;
   }
+  if(msg.zonaForma === 'mancha'){
+    const t = [...tokens.values()].find(x => x.fichaId === msg.fichaId && (x.tipo === 'creep') === (msg.casteadorTipo === 'creep'));
+    elegirCamino(msg.nombre, msg.zonaLargo, t, celdas => crearElementoZona(celdas[0], {...cfg, celdas}), true);
+    return;
+  }
   // Dentro del Rango y a la vista de quien la usa (2026-10-19, la Bombucha de talco: `zonaAlcance: 'rango'`, `zonaSoloVisible`): si no, avisa y la vuelve a pedir.
-  const yoZ = msg.fichaId ? [...tokens.values()].find(x => x.fichaId === msg.fichaId && (x.tipo === 'creep') === (msg.casteadorTipo === 'creep')) : null;
-  const rangoZ = yoZ && msg.zonaAlcance === 'rango' && typeof rangoDeToken === 'function' ? Math.round(num((rangoDeToken(yoZ) || {}).rng)) : 0;
-  const centroOk = h => {
-    if(rangoZ > 0 && distanciaHex(yoZ, h) > rangoZ){ toast(`⚠ Esa casilla queda a ${distanciaHex(yoZ, h)}: tiene que estar dentro de tu Rango (${rangoZ})`); return false; }
-    if(yoZ && msg.zonaSoloVisible && !celdasVisionDe(yoZ).includes(nbPack(h.col, h.fila))){ toast('⚠ Esa casilla no la ves: tiene que estar en tu campo de visión'); return false; }
-    return true;
-  };
-  if(rangoZ > 0 || (yoZ && msg.zonaSoloVisible)){
-    const pedirZ = () => elegirDestino(h => { if(!centroOk(h)){ pedirZ(); return; } crearElementoZona(h, cfg); },
-      `<b>🌫 ${msg.nombre ? esc(msg.nombre) + ': ' : ''}elegí dónde cae</b> <span>${rangoZ > 0 ? `a ${rangoZ} o menos de vos (tu Rango), ` : ''}en una casilla que veas · Esc o clic derecho cancelan</span>`);
+  const dcZ = zonaDondeCae(msg), rangoZ = dcZ.rango, centroOk = dcZ.ok;
+  if(rangoZ > 0 || dcZ.ver){
+    const pedirZ0 = () => elegirDestino(h => { if(!centroOk(h)){ pedirZ(); return; } crearElementoZona(h, cfg); },
+      `<b>🌫 ${msg.nombre ? esc(msg.nombre) + ': ' : ''}elegí dónde cae</b> <span>${rangoZ > 0 ? `a ${rangoZ} o menos de vos (tu Rango), ` : ''}en una casilla que veas · Esc o clic derecho cancelan</span>`, false, null, zonaDondeCaeMarca(dcZ));
+    const pedirZ = () => { pedirZ0(); if(typeof areaPrevia === 'function') areaPrevia(radio, msg.zonaColor || '#7fbf6a'); };
     pedirZ();
     return;
   }
   elegirDestino(h => crearElementoZona(h, cfg), `<b>🌫 ${msg.nombre ? esc(msg.nombre) + ': marcá el centro' : 'Elegí el centro de la zona'}</b> <span>clic en el mapa (${Combatiente.areaTxt(radio)}) · Esc o clic derecho cancelan</span>`, true);
+  if(typeof areaPrevia === 'function') areaPrevia(radio, msg.zonaColor || '#7fbf6a');
 }
 /* Casillas en línea recta (2026-10-08: el muro de fuego, el muro): el primer clic es donde empieza y el segundo, hacia dónde sigue (el lado más
    cercano a ese clic). Se corta antes de un Sólido. `fin(celdas)` con las casillas [{col, fila}]. */
@@ -561,18 +782,25 @@ function elegirCeldasEnLinea(nombre, largo, fin, icono){
 }
 /* Un camino libre (2026-10-08, el chorro de lava): casilla por casilla, cada una pegada a la anterior y sin Sólidos; la primera, a ⅓ de tu Rango o
    menos (si no, avisa y deja seguir). Esc o clic derecho: termina con las que ya marcaste. */
-function elegirCamino(nombre, largo, t, fin){
+/* 🌿 `mancha` (la Enredadera del Summoner, dueño 2026-12-05: «5 casillas pegadas que dibuja el summoner; elige la forma»): cada casilla, pegada a
+   CUALQUIERA de las ya marcadas (no solo a la última); la primera, dentro de tu Rango. El orden de los clics es el del trazo (la Enredadera crece así). */
+function elegirCamino(nombre, largo, t, fin, mancha){
   const n = Math.max(2, Math.min(8, Math.round(num(largo)) || 4)), nom = nombre ? esc(nombre) + ': ' : '', celdas = [];
-  const rg = t && typeof rangoDeToken === 'function' ? rangoDeToken(t) : null, max = rg ? Math.max(1, Math.ceil(num(rg.rng) / 3)) : 0;
+  const rg = t && typeof rangoDeToken === 'function' ? rangoDeToken(t) : null, max = rg ? Math.max(1, mancha ? Math.round(num(rg.rng)) : Math.ceil(num(rg.rng) / 3)) : 0;
+  const pegada = h => mancha ? celdas.some(c => distanciaHex(c, h) === 1) : distanciaHex(celdas[celdas.length - 1], h) === 1;
+  const vecinas = () => { if(!mancha) return vecinosDeCasilla(celdas[celdas.length - 1]); const m = new Map(); celdas.forEach(c => vecinosDeCasilla(c).forEach(v => m.set(v.col + ',' + v.fila, v))); return [...m.values()]; };
+  const ico = mancha ? '🌿' : '🌋', maxTxt = mancha ? 'tu Rango' : '⅓ de tu Rango';
   const terminar = () => { if(celdas.length) fin(celdas.slice()); };
   const pedir = () => elegirDestino(h => {
     if(elementoSolidoEn(h.col, h.fila)){ toast('Ahí hay algo sólido: el camino no pasa'); pedir(); return; }
     if(celdas.some(c => c.col === h.col && c.fila === h.fila)){ toast('Esa casilla ya está en el camino'); pedir(); return; }
-    if(celdas.length && distanciaHex(celdas[celdas.length - 1], h) !== 1){ toast('Tiene que estar pegada a la anterior'); pedir(); return; }
-    if(!celdas.length && t && max && distanciaHex(t, h) > max) toast(`⚠ Empieza a ${distanciaHex(t, h)}: más lejos que ⅓ de tu Rango (${max})`);
+    if(celdas.length && !pegada(h)){ toast(mancha ? 'Tiene que estar pegada a alguna de las que ya marcaste' : 'Tiene que estar pegada a la anterior'); pedir(); return; }
+    if(!celdas.length && t && max && distanciaHex(t, h) > max) toast(`⚠ Empieza a ${distanciaHex(t, h)}: más lejos que ${maxTxt} (${max})`);
     celdas.push(h);
     if(celdas.length < n) pedir(); else fin(celdas.slice());
-  }, `<b>🌋 ${nom}${celdas.length ? `casilla ${celdas.length + 1} de ${n}` : 'marcá dónde empieza'}</b> <span>${celdas.length ? 'pegada a la anterior' : `a ${max || '⅓ de tu Rango'} o menos`} · Esc o clic derecho: ${celdas.length ? 'termina acá' : 'cancela'}</span>`, true, celdas.length ? terminar : null);
+  }, `<b>${ico} ${nom}${celdas.length ? `casilla ${celdas.length + 1} de ${n}` : 'marcá dónde empieza'}</b> <span>${celdas.length ? (mancha ? 'pegada a alguna de las marcadas' : 'pegada a la anterior') : `a ${max || maxTxt} o menos`} · Esc o clic derecho: ${celdas.length ? 'termina acá' : 'cancela'}</span>`, true, celdas.length ? terminar : null,
+    celdas.length ? {lista: vecinas(), libre: 'solido', ok: c => !celdas.some(x => x.col === c.col && x.fila === c.fila)}   // 🟦 (js/144)
+      : t && max ? {desde: t, rango: max, libre: 'solido'} : null);
   pedir();
 }
 // 🪤 Trampa de una habilidad ✨ automática (2026-09-30, pedido del dueño): quien la usa elige la casilla con un clic (antes quedaba
@@ -617,6 +845,7 @@ function trampaDeHabilidad(msg){
             ...(vista.vistos.length ? {descubierta: true} : {})});
           if(!r.colocadas){ toast(`🪤 ${msg.nombre}: no se pudo colocar`); return; }
           if(vista.vistos.length && typeof trampaAnunciarVista === 'function') trampaAnunciarVista(msg, vista.vistos, t.nombre || msg.nombre);
+          else if(typeof trampaPedirPercepcion === 'function' && r.ids && r.ids[0]) trampaPedirPercepcion(trampaTokenDe(msg), r.ids[0], trampaCeldasPrevias({...msg, trampa: {...t, cant: 1}}, h)).catch(err => console.error('Percepción de la trampa:', err));   // 🔎 js/116
           if(cant === 1) toast(`🪤 ${msg.nombre}: trampa colocada`);
         }
         puestas++;
@@ -655,6 +884,7 @@ function trampaConsumibleEnMapa(msg){
           ...(msg.item ? {item: msg.item} : {}), mapaId: mapaMostrado, celda: {col: h.col, fila: h.fila}, ...(vista.vistos.length ? {descubierta: true} : {})});
         if(!r.colocadas){ toast(`🪤 ${nombre}: no se pudo colocar ahí — no se usó`); res(false); return; }
         if(vista.vistos.length && typeof trampaAnunciarVista === 'function') trampaAnunciarVista(msg, vista.vistos, nombre);
+        else if(typeof trampaPedirPercepcion === 'function' && r.ids && r.ids[0]) trampaPedirPercepcion(trampaTokenDe(msg), r.ids[0], trampaCeldasPrevias(msg, h)).catch(err => console.error('Percepción de la trampa:', err));   // 🔎 js/116
         toast(`🪤 ${nombre}: trampa colocada`);
         res(true);
       }catch(err){ console.error('No se pudo colocar la trampa:', err); toast('No se pudo colocar la trampa — revisá la consola'); res(false); }
@@ -693,7 +923,7 @@ function portalElegirDestino(msg, t, h, rango, vista){
       if(r.colocadas && vistos.length && typeof trampaAnunciarVista === 'function') trampaAnunciarVista(msg, vistos, t.nombre || msg.nombre);
       toast(r.colocadas ? `🌀 ${msg.nombre}: portal colocado (lleva ${distanciaHex(h, d)} casillas más allá)` : `🌀 ${msg.nombre}: no se pudo colocar`);
     }catch(err){ console.error('No se pudo colocar el portal:', err); toast('No se pudo colocar el portal — revisá la consola'); }
-  }, `<b>🌀 ${msg.nombre ? esc(msg.nombre) + ': ' : ''}elegí adónde lleva el portal</b> <span>clic en una casilla a ${rango} o menos de la trampa · Esc o clic derecho cancelan</span>`, false);
+  }, `<b>🌀 ${msg.nombre ? esc(msg.nombre) + ': ' : ''}elegí adónde lleva el portal</b> <span>clic en una casilla a ${rango} o menos de la trampa · Esc o clic derecho cancelan</span>`, false, null, {desde: h, rango, libre: 'solido'});
 }
 /* 🌀 El Glifo de teletransporte (dueño, 2026-10-19: «tanto el trigger como el destino deben estar dentro del rango de quien coloca la trampa;
    de uso único»): una trampa con `portal.colocador`. Se pide con un clic la casilla del glifo y después la del destino, las dos a su Rango o
@@ -707,8 +937,9 @@ async function colocarGlifo(msg){
   const rr = mio && typeof rangoDeToken === 'function' ? rangoDeToken(mio) : null;
   const rango = rr && num(rr.rng) > 0 ? Math.round(num(rr.rng)) : 0;   // 0: sin límite (lo pone el GM)
   const dentro = c => !rango || distanciaHex(mio, c) <= rango;
+  const marcaG = mio && rango ? {desde: mio, rango, conDesde: false} : null;   // 🟦 dentro de su Rango (js/144)
   const pedir = (texto, libre, ok, conos) => new Promise(res => {
-    const una = () => (conos ? (cb, ...r) => elegirCasillaTrampa(msg, cb, ...r) : elegirDestino)(c => { if(!ok(c)){ una(); return; } res(c); }, texto, libre, () => res(null));
+    const una = () => (conos ? (cb, ...r) => elegirCasillaTrampa(msg, cb, ...r) : elegirDestino)(c => { if(!ok(c)){ una(); return; } res(c); }, texto, libre, () => res(null), marcaG && !conos ? {...marcaG, libre: 'solido', ok: c => !h || c.col !== h.col || c.fila !== h.fila} : marcaG);
     una();
   });
   const lim = rango ? `a ${rango} o menos de ${esc(nombreDe(mio))} (su Rango)` : 'clic en el mapa';
@@ -752,16 +983,23 @@ function invocacionDeHabilidad(msg){
       tokens.forEach((t, k) => { if(t.fichaId === msg.ref) id = k; });
       if(id) await coleccionTokens().doc(id).update({col: h.col, fila: h.fila, ruta: firebase.firestore.FieldValue.delete()});
       else await crearToken({nombre, color: /^#[0-9a-fA-F]{6}$/.test(msg.color || '') ? msg.color : '#9B7BD4', tipo: 'pj', fichaId: msg.ref, col: h.col, fila: h.fila});
+      if(msg.anim === 'mosquitos' && typeof mosqZonaPoner === 'function') mosqZonaPoner(msg, h);   // 🦟 la zona de la flor, pegada a la Nube (js/152)
       momentoAbrir({tipo: 'invocacion', icono: '🔮', titulo: `${msg.quien || 'Alguien'} invocó a ${nombre}`,
-        resultado: `con «${msg.habilidad || 'una habilidad'}»${num(msg.turnos) ? ` · dura ${fmt(num(msg.turnos))} turnos` : ''}`, estado: 'listo'});
+        resultado: `con «${msg.habilidad || 'una habilidad'}»${num(msg.turnos) ? ` · dura ${fmt(num(msg.turnos))} turnos` : ''}`, estado: 'listo',
+        ...(msg.anim ? {datos: {ref: msg.ref, anim: String(msg.anim).slice(0, 20)}} : {})});   // 🪂 su dibujo al aparecer (el Duende aguatero: js/154)
     }catch(err){ console.error('No se pudo poner la invocación en el mapa:', err); toast('No se pudo poner la invocación en el mapa — ponela a mano'); }
   }, `<b>🔮 ${esc(nombre)}: elegí dónde aparece</b> <span>${dueno ? `a ${rng} o menos de vos (tu Rango), en una casilla que veas` : 'clic en el mapa'} · Esc o clic derecho cancelan</span>`, true,
-  () => toast(`${nombre} quedó invocada sin lugar: poné su token a mano`));
+  () => toast(`${nombre} quedó invocada sin lugar: poné su token a mano`), dueno ? {desde: dueno, rango: rng, ver: dueno, libre: 'token'} : null);
   pedir();
 }
 // 🌫 Zonas con efectos persistentes: el asistente paso a paso (comun/asistente-zona.js, 2026-09-28, pedido del
 // dueño). Cualquier miembro lo puede usar (mismo criterio que Formas libres y Trampas); el casteador queda como
 // "el bando de quien la coloca" (el GM = rival de los PJ; un jugador = rival de los creeps), no un token puntual.
+// El zonaEstado de una zona del asistente: su estado (si deja uno) + cómo pega (P295, 2026-11-25). → null si no hay nada que guardar.
+function zonaModoAsistente(r){
+  const e = {...(r && r.estado ? r.estado : {}), ...(r && r.enMantenimiento !== false ? {alEmpezar: true} : {}), ...(r && r.altura === 'piso' ? {porPaso: true} : {})};
+  return Object.keys(e).length ? e : null;
+}
 function abrirAsistenteZonaNueva(){
   if(borradorElemento) consolidarBorradorElemento();
   desactivarHerramienta();
@@ -771,9 +1009,16 @@ function abrirAsistenteZonaNueva(){
       const radio = Math.max(1, Math.min(6, Math.round(num(r.radio)) || 1));
       elegirDestino(h => crearElementoZona(h, {
         radio, turnos: r.turnos, nombre: r.nombre, color: r.color, alfa: r.alfa, amiga: r.amiga, dano: r.dano, ignoraDef: r.ignoraDef,
-        estado: r.estado, resistStat: r.resistStat, resistValor: r.resistValor, enMantenimiento: r.enMantenimiento, cadaPaso: r.cadaPaso, altura: r.altura,
+        danoTipo: r.dano ? ({toxico: 'tóxico', rayo: 'eléctrico', fisico: 'físico'})[r.tipoDano] || r.tipoDano || '' : '',   // 🔥 el elemento elegido en el asistente (2026-11-21, visto en el mapa: no se guardaba, y una zona «de fuego» hecha a mano no tenía elemento: ni resistencia, ni «INMUNE AL FUEGO»)
+        // 🔥 (P295, dueño, 2026-11-25) Pega al entrar y AL EMPEZAR EL TURNO de quien está adentro (`alEmpezar`; sin orden de turnos, al pasar de ronda),
+        // ya no en cada Mantenimiento; solo de piso, además una vez por cada paso que da adentro (`porPaso`, entrar es el primero: P333) y la frena la
+        // Suela gruesa (`suelaFrena`, js/08). Piso y aire (o del aire), sin eso. Va adentro del JSON de zonaEstado (sin reglas nuevas). Las ya puestas,
+        // como estaban.
+        estado: zonaModoAsistente(r), resistStat: r.resistStat, resistValor: r.resistValor, enMantenimiento: r.enMantenimiento,
+        cadaPaso: r.altura === 'piso' ? false : r.cadaPaso, altura: r.altura,
         casteadorRef: '', casteadorTipo: soyGM ? 'creep' : 'pj',
       }), `<b>🌫 ${esc(r.nombre)}: marcá el centro</b> <span>clic en el mapa (${Combatiente.areaTxt(radio)}) · Esc o clic derecho cancelan</span>`, true);
+      if(typeof areaPrevia === 'function') areaPrevia(radio, r.color);
     },
   });
 }
@@ -801,6 +1046,7 @@ window.addEventListener('message', e => {
   if(e.data.tipo === 'portal-habilidad') portalDeHabilidad(e.data);
   if(e.data.tipo === 'acelerador-habilidad' && typeof aceleradorDeHabilidad === 'function') aceleradorDeHabilidad(e.data);
   if(e.data.tipo === 'transfusion-habilidad' && typeof transfusionDeHabilidad === 'function') transfusionDeHabilidad(e.data);
+  if(e.data.tipo === 'transferir-sp-habilidad' && typeof transferirSpDeHabilidad === 'function') transferirSpDeHabilidad(e.data);   // 🔋 (js/45)
   if(e.data.tipo === 'cambio-guardia-habilidad' && typeof cambioGuardiaDeHabilidad === 'function') cambioGuardiaDeHabilidad(e.data);   // 🔄 (js/102)
   if(e.data.tipo === 'blink-habilidad') blinkDeHabilidad(e.data);
   if(e.data.tipo === 'bomba-humo-habilidad') bombaDeHumo(e.data);   // 💨 (js/57)
@@ -851,7 +1097,18 @@ function dueloAvisoObjetivo(nombre, conSuelto, alSuelto, hab, extra){
 let objetivosResaltados = null;
 // ¿"t" es rival de quien castea (yo)? Mismo criterio que ya usaban los hechizos de área (dueloElegirAreaMapa,
 // 2026-09-27): los personajes atacan creeps y los creeps atacan personajes — no depende de quién mira el mapa.
-function dueloEsRival(yo, t){ return yo.tipo === 'creep' ? t.tipo === 'pj' : t.tipo === 'creep'; }
+// 🧠 Control Mental (dueño, 2026-12-14: «mientras está controlado, cuenta como del bando de quien lo controla»): un creep bajo control (js/164) es del
+// bando de los personajes mientras dure; sus áreas les pegan a los creeps y no a los personajes.
+function bandoDeToken(x){
+  if(!x) return '';
+  const ref = x.fichaId || x.ref;
+  if(x.tipo === 'creep') return ref && typeof controlDeCreep === 'function' && controlDeCreep(ref) ? 'pj' : 'creep';
+  return 'pj';
+}
+function dueloEsRival(yo, t){
+  if(!t || (t.tipo !== 'pj' && t.tipo !== 'creep')) return false;
+  return bandoDeToken(yo) !== bandoDeToken(t);
+}
 // `minimo` (2026-10-09, el arco): brillan solo los que están a esa distancia o más.
 function dueloResaltarObjetivos(propio, alcance, esValido, minimo = 0){
   objetivosResaltados = null;
@@ -862,8 +1119,9 @@ function dueloResaltarObjetivos(propio, alcance, esValido, minimo = 0){
   const set = new Set();
   tokens.forEach((t, id) => {
     if(propio(t) || (t.oculto && !soyGM) || t.bajoTierra || etereoDe(t)) return;   // 🕳 bajo tierra / 👁 etéreo: no se lo puede elegir
+    if(!areaManejoToken(t) && escondidoParaMi(t)) return;   // 🙈 escondido (en sigilo, invisible, en una nube): no brilla, ni con el 👁 del GM (P322, P391)
     if(esValido && !esValido(t)) return;
-    const d = distanciaHex({col: mio.col, fila: mio.fila}, {col: t.col, fila: t.fila});
+    const d = typeof distanciaAObjetivo === 'function' ? distanciaAObjetivo(mio, t) : distanciaHex({col: mio.col, fila: mio.fila}, {col: t.col, fila: t.fila});   // 🦟 a la Nube, hasta su flor (js/152)
     if(d <= n && d >= minimo) set.add(id);
   });
   objetivosResaltados = set;
@@ -897,6 +1155,15 @@ function objetivoCalifica(ataque, t){
 function habEsCura(hab){ const ef = (hab && hab.efectos) || []; return ef.length > 0 && ef.every(e => e && e.cura); }
 function dueloElegirObjetivoMapa(msg){
   const yo = msg.yo, ataque = msg.ataque;
+  // 🛡 El aguante también se descarga con una habilidad que es un ataque con el arma (dueño, 2026-11-08: «todos los skills que van como ensamblados
+  // al ataque, si vienen con el bono del aguante, se deben sumar»): el cartel, el cobro y los dados de más (js/56); después vuelve acá.
+  // 🌀 El Barrido / Remolino sin nadie a la vista al alcance: «¿Querés ejecutarlo igual?» antes de todo, también del aguante y del paso (js/108, P405).
+  if(ataque && ataque.barrido && !msg.barridoObjetivo && typeof barridoPreguntaAntes === 'function' && barridoPreguntaAntes(msg)) return;
+  if(ataque && ataque.tipo === 'habilidad-arma' && !msg.aguanteHecho && typeof aguanteParaHabilidad === 'function' && aguanteParaHabilidad(msg)) return;
+  // 🌀 El Barrido / Coletazo (dueño, 2026-11-08): se elige el primer rival y sigue un ataque por cada uno al lado, en el sentido del giro (js/108).
+  if(ataque && ataque.barrido && !msg.barridoObjetivo && typeof barridoIniciar === 'function'){ barridoIniciar(msg); return; }
+  // 🏹 Disparo múltiple (P469, 2026-12-13): el primero, los de más en un cono y un disparo común a cada uno (js/163).
+  if(ataque && num(ataque.multiple) > 0 && !msg.barridoObjetivo && typeof multipleIniciar === 'function'){ multipleIniciar(msg); return; }
   if(ataque && ataque.hab && (ataque.hab.objetivo === 'area' || ataque.hab.objetivo === 'onda' || ataque.hab.objetivo === 'cono' || ataque.hab.objetivo === 'linea')){ dueloElegirAreaMapa(msg); return; }   // hechizo de área: otro flujo (Paso 4/7)
   // 💨 Disparo y repliegue (2026-11-03, dueño: «primero se mueve y después dispara»): antes de elegir el objetivo, el cartel del movimiento libre (js/57).
   const nAntes = Math.round(num(ataque && (ataque.moverAntes || (ataque.hab && ataque.hab.moverAntes))));
@@ -919,22 +1186,9 @@ function dueloElegirObjetivoMapa(msg){
   // msg.saltoHecho y msg.objetivoFijo. El Takle (`corre`) sigue como siempre.
   { const cs = ataque && (ataque.saltoHab ? ataque : ataque.hab && ataque.hab.saltoHab ? ataque.hab : null);
     if(cs && !cs.corre && !msg.saltoHecho && typeof saltoElegirCasilla === 'function'){ saltoElegirCasilla(msg, yo, ataque, cs); return; } }
-  // Un objetivo ya elegido (2026-10-12, 🐈‍⬛ Enyetar: se eligió en su menú): el duelo se abre directo contra él.
-  if(msg.objetivoFijo && tokens.get(msg.objetivoFijo)){
-    const mio0 = [...tokens.entries()].map(([id, t]) => ({...t, id})).find(propio), t = tokens.get(msg.objetivoFijo);
-    if(!mio0){ toast(`${(ataque && ataque.habNombre) || 'Habilidad'}: no encontré tu token en este mapa`); return; }
-    (async () => {
-      // 💥 La carrera del Takle (2026-10-26, visto en el mapa: con el botón ✨ el objetivo viene elegido y se salteaba): corre hasta quedar pegado.
-      const conSalto0 = ataque && (ataque.saltoHab ? ataque : ataque.hab && ataque.hab.saltoHab ? ataque.hab : null);
-      if(conSalto0 && !msg.saltoHecho && typeof saltoHab === 'function'){
-        let r = null;
-        try{ r = await saltoHab(mio0, {...t, id: msg.objetivoFijo}, conSalto0, yo); }catch(err){ console.error('No se pudo correr:', err); r = true; }
-        if(!r){ if(msg.alCancelar) msg.alCancelar(); return; }
-      }
-      await Duelo.crear({yo, ataque}, {id: msg.objetivoFijo, nombre: nombreDe(t), tipo: t.tipo, fichaId: t.fichaId, duenoUid: t.duenoUid}, mio0.id);
-    })().catch(err => { console.error('No se pudo abrir el duelo:', err); toast('No se pudo abrir el duelo: ' + String((err && err.message) || err)); });
-    return;
-  }
+  // Un objetivo ya elegido (2026-10-12, 🐈‍⬛ Enyetar: se eligió en su menú; el ✨ con el objetivo elegido): desde el 2026-11-18 pasa por el MISMO camino
+  // que el clic (abajo, en `pedir`, como el Barrido): antes iba por un atajo propio que se salteaba los bonos de la puñalada, el Corte en la arteria, el
+  // Remate, la Sal en la herida, la espalda, el Ojo de carancho, la Presa, el miedo, el estandarte… (visto probando el L7 Degollador).
   // Objetivo hostil (por defecto, ataques y habilidades sin objetivo explícito) → brillan los rivales; objetivo
   // "aliado" → brillan los del mismo bando (2026-09-27, pedido del dueño). Es solo una ayuda visual: se puede
   // clickear cualquiera igual, pero si no es del bando esperado se pide confirmar antes de abrir el duelo
@@ -944,19 +1198,25 @@ function dueloElegirObjetivoMapa(msg){
   const esValido = objetivoTipo === 'aliado' ? t => !dueloEsRival(yo, t) : objetivoTipo === 'enemigo' ? t => dueloEsRival(yo, t) : null;   // «cualquiera» (2026-10-15): no sugiere bando
   const califica = t => { const r = objetivoCalifica(ataque, t); return !r || r.ok; };   // 🎯 una habilidad con condición: brillan solo los que califican
   const esCura = habEsCura(ataque && ataque.hab), idDe = t => { for(const [id, x] of tokens) if(x === t || (x.fichaId === t.fichaId && x.tipo === t.tipo && x.col === t.col && x.fila === t.fila)) return id; return t.id; };
-  const caido = t => esCura && iniciativaFueraDeJuego(t.id || idDe(t));   // 💚 una curación: el caído ni brilla ni se puede elegir (dueño, 2026-10-23)
-  const esValidoBrillo = t => (!esValido || esValido(t)) && califica(t) && !caido(t);
-  const conArco = !!(ataque && ataque.arco && !ataque.hab);   // el arco: el objetivo, con al menos 2 casilleros libres en el medio (P183)
+  const caido = t => esCura && tokenFueraDeCombate(t.id || idDe(t));   // 💚 una curación: el caído ni brilla ni se puede elegir (dueño, 2026-10-23)
+  // 💀 A alguien en 0 de vida no se lo ataca (dueño, 2026-11-14): ni brilla ni se puede elegir, salvo lo que es para un aliado (curas, revivir…).
+  const atacaCaido = t => !esCura && objetivoTipo !== 'aliado' && typeof tokenFueraDeCombate === 'function' && tokenFueraDeCombate(t.id || idDe(t));
+  const esValidoBrillo = t => (!esValido || esValido(t)) && califica(t) && !caido(t) && !atacaCaido(t) && !sueltoNoAtacable(t);   // 📦 sin vida, no (2026-11-25)
+  const conArco = !!(ataque && Combatiente.tieneMinima(ataque) && !ataque.hab);   // el arco: el objetivo, con al menos 1 casillero libre en el medio (P183); 🪨 la honda, 2 (dueño, 2026-12-08)
   const minimo = conArco ? Combatiente.arcoLibres(ataque) + 1 : 0;   // (la Mínima más larga: 2 libres)
+  const elArma = ataque && ataque.honda && !ataque.arco ? 'la honda' : 'el arco', icoArma = ataque && ataque.honda && !ataque.arco ? '🪨' : '🏹';
   // Un disparo (arma de rango): la línea de tiro se dibuja hasta el mouse y brillan en celeste los que están en la distancia ideal (js/32).
   // 🪝 El gancho de Arrastrar también: va como un proyectil (dueño, 2026-10-30; js/78, arrastrarLinea).
   const mioTiro = ataque && ((ataque.rango && !ataque.hab) || num(ataque.arrastra) > 0) ? [...tokens.entries()].map(([id, t]) => ({...t, id})).find(propio) : null;
-  let nEnAlcance = 0, nIdeal = 0;
+  let nEnAlcance = 0, nIdeal = 0, conBono = [];
   const resaltar = () => {   // también al volver a elegir (después de «Elegir otro»)
     const alc0 = ataque && ataque.rango && !ataque.hab ? Combatiente.alcanceMaximo(ataque, ataque.alcance) : ataque && ataque.alcance;
     const ciegoYo = cegueraDe([...tokens.values()].find(propio));   // 🙈 ciego: brillan solo los que están a 2 o menos
     nEnAlcance = dueloResaltarObjetivos(propio, ciegoYo ? Math.min(num(alc0) || Combatiente.CEGUERA_VISION, Combatiente.CEGUERA_VISION) : alc0, esValidoBrillo, minimo);   // con Largo alcance, más lejos (js/35)
     nIdeal = mioTiro ? tiroResaltarIdeal(mioTiro, ataque, esValido) : 0;
+    // 🏷 los bonos contra cada blanco (js/35), con un arma de rango o de cuerpo a cuerpo: a cualquier distancia, para ir a buscar al que conviene (dueño, 2026-12-08)
+    const mioBono = mioTiro || (ataque && !ataque.hab ? [...tokens.entries()].map(([id, t]) => ({...t, id})).find(propio) : null);
+    conBono = mioBono && typeof arcoResaltarBonos === 'function' ? arcoResaltarBonos({...mioBono}, ataque, esValido) : [];
     if(mioTiro) tiroPreview = {desde: {col: mioTiro.col, fila: mioTiro.fila}, mioId: mioTiro.id, ataque};
   };
   // msg.alSuelto / msg.alCancelar: cuando el ataque sale de la Botonera nueva (el mapa mismo, paso 3c-4b) y no del marco.
@@ -967,21 +1227,34 @@ function dueloElegirObjetivoMapa(msg){
     $('#botonera-capa').hidden = false; ubicarBotoneraCapa();
     try{ MensajesMapa.alMarco($('#botonera-marco'), 'duelo-suelto'); }catch(e){}
   };
+  let autoUsado = false;   // 🌀 un golpe del Barrido: el objetivo ya viene elegido (msg.barridoObjetivo); si algo pide «elegir otro», se saltea
   const pedir = () => {
-    resaltar();
-    elegirDestino(async h => {
+    if(!msg.barridoObjetivo) resaltar();
+    let pedirObjetivo = null;   // (P469) volver a pedir el objetivo (el Headshot contra algo que no recibe críticos: «Elegir otro»)
+    const alElegir = async h => {
       const todos = [...tokens.entries()].map(([id, t]) => ({...t, id}));   // los tokens del mapa no traen su id adentro: es la clave del Map
-      const conmigo = !!(ataque && ataque.hab && ataque.hab.objetivo === 'aliado' && ataque.hab.conmigo);   // «un aliado o vos mismo» (Heal, 2026-10-11)
-      const cand = todos.filter(t => t.col === h.col && t.fila === h.fila && (conmigo || !propio(t)) && (!t.oculto || soyGM) && !t.bajoTierra && !etereoDe(t) && !tapadoPorNiebla(t));   // la niebla: no se apunta adentro
+      const conmigo = !!(ataque && ataque.hab && (ataque.hab.objetivo === 'aliado' || ataque.hab.objetivo === 'cualquiera') && ataque.hab.conmigo);   // «un aliado o vos mismo» (Heal, 2026-10-11; el Escudo elemental, «cualquiera», 2026-11-09: también a sí mismo)
+      // la niebla: no se apunta adentro · 🙈 a un escondido (en sigilo, invisible, en una nube) tampoco: se decide sin el 👁 del GM, que es solo para
+      // mirar (P322, 2026-11-28; P391: antes, un clic a ciegas en su casilla lo atacaba). Lo propio y lo que maneja esta pantalla, sí.
+      const cand = todos.filter(t => t.col === h.col && t.fila === h.fila && (conmigo || !propio(t)) && (!t.oculto || soyGM) && !t.bajoTierra && !etereoDe(t)
+        && (msg.barridoOculto || NoVisto.elegible({propio: propio(t), maneja: areaManejoToken(t), escondido: escondidoParaMi(t)})));   // 🥷 el Barrido a un escondido: su duelo aparte (js/108, P394)
+      if(!cand.length && typeof nubeEnFlor === 'function'){ const nid = nubeEnFlor(h), nt = nid && tokens.get(nid); if(nt && (conmigo || !propio({...nt, id: nid}))) cand.push({...nt, id: nid}); }   // 🦟 un clic en la flor de la Nube: la Nube (js/152)
+      // 🔮 La Telekinesis también agarra un arma del piso o mueve un objeto (un token suelto): sin duelo (js/147, 2026-12-01).
+      if(ataque && ataque.hab && typeof teleEsHab === 'function' && teleEsHab(ataque.hab) && (!cand.length || TokensAuto.esSuelto(cand[0]))){
+        const mioT = todos.find(propio) || null;
+        if(mioT && await teleObjetivoObjeto(yo, mioT, h, cand[0] || null)){ dueloAvisoObjetivoOcultar(); return; }
+      }
       if(!cand.length){ toast([...tokens.values()].some(t => t.col === h.col && t.fila === h.fila && etereoDe(t)) ? '👁 Es etéreo: no se le puede hacer nada' : 'Ahí no hay otro token: hacé clic sobre el que querés atacar'); pedir(); return; }
       let t = cand[0];
       if(caido(t)){ toast(`💚 ${nombreDe(t)} está caído: una curación no lo levanta. Elegí otro.`); pedir(); return; }
-      if(esValido && !esValido(t)){
+      if(atacaCaido(t)){ toast(`💀 ${nombreDe(t)} está caído: no se lo puede atacar. Elegí otro.`); pedir(); return; }
+      if(sueltoNoAtacable(t)){ toast(`${TokensAuto.SIN_VIDA_TXT(nombreDe(t))}. Elegí otro.`); pedir(); return; }   // 📦 (2026-11-25)
+      if(esValido && !esValido(t) && !msg.barridoOculto){
         const msg = objetivoTipo === 'aliado' ? `${nombreDe(t)} es un rival, no un aliado. ¿Igual apuntarle con esta habilidad pensada para aliados?` : `${nombreDe(t)} es un aliado, no un rival.${typeof floripondioDe === 'function' && floripondioDe(todos.find(propio)) ? ' 🌺 Pero estás malviajando: lo ves como a un enemigo.' : ''} ¿Igual atacarlo?`;
         if(!(await AvisoCombate.preguntar(msg, {icono: '⚔', titulo: objetivoTipo === 'aliado' ? 'Apuntarle a un rival' : 'Atacar a un aliado', si: objetivoTipo === 'aliado' ? 'Sí, apuntarle' : 'Sí, atacarlo', no: 'Elegir otro'}))){ pedir(); return; }
       }
       const cal = objetivoCalifica(ataque, t);   // 🎯 no califica: avisa y deja seguir (va como un ataque común)
-      if(cal && !cal.ok){
+      if(cal && !cal.ok && !msg.barridoOculto){
         const hab = (ataque && ataque.habNombre) || 'Esta habilidad';
         if(!(await AvisoCombate.preguntar(`${nombreDe(t)} no califica para ${hab}: ${cal.motivo || 'no cumple la condición'}. ¿Atacarlo igual, como un ataque común?`,
           {icono: '🎯', titulo: 'No califica', si: 'Atacarlo igual', no: 'Elegir otro'}))){ pedir(); return; }
@@ -992,8 +1265,8 @@ function dueloElegirObjetivoMapa(msg){
         const seAcerca = ataque && (ataque.saltoHab || (ataque.hab && ataque.hab.saltoHab) || ataque.embestidaHab || num(ataque.arrastra) > 0);
         const alc = ataque && ataque.rango && !ataque.hab ? Combatiente.alcanceMaximo(ataque, ataque.alcance) : ataque && ataque.alcance;
         const n = Math.round(num(alc));
-        if(mio0 && !seAcerca && n > 0 && t !== mio0 && !(t.col === mio0.col && t.fila === mio0.fila)){
-          const dist = distanciaHex({col: mio0.col, fila: mio0.fila}, {col: t.col, fila: t.fila});
+        if(mio0 && !seAcerca && !msg.barridoObjetivo && n > 0 && t !== mio0 && !(t.col === mio0.col && t.fila === mio0.fila)){
+          const dist = typeof distanciaAObjetivo === 'function' ? distanciaAObjetivo(mio0, t) : distanciaHex({col: mio0.col, fila: mio0.fila}, {col: t.col, fila: t.fila});   // 🦟 (js/152)
           if(dist > n){
             const que = ataque.hab ? `de ${ataque.habNombre || ataque.hab.nombre || 'la habilidad'}` : ataque.rango ? 'de tu disparo' : 'de tu ataque';
             const cas = k => `${fmt(k)} casilla${k === 1 ? '' : 's'}`;
@@ -1003,7 +1276,7 @@ function dueloElegirObjetivoMapa(msg){
         } }
       // ✨ Invulnerable / Titilando (2026-11-05, dueño: «seleccioné como objetivo a un personaje "titilando/invulnerable", y también me dejó proceder como
       // si nada»): a un rival que no recibe daño ni debuffs se le avisa antes; a un aliado (una cura, un buff), no.
-      if(objetivoTipo !== 'aliado' && !(ataque && ataque.hab && ataque.hab.sinOposicion)){
+      if(objetivoTipo !== 'aliado' && !msg.barridoOculto && !(ataque && ataque.hab && ataque.hab.sinOposicion)){   // (🥷 a un escondido no se le pregunta nada: lo delataría)
         let est = [];
         try{ est = ((hudDatos(t) || {}).estados || []).filter(e => e && e.activo !== false); }catch(e){}
         const inv = est.find(e => e.invulnerable || e.titilando || /^titilando/i.test(String(e.nombre || '')));
@@ -1030,6 +1303,10 @@ function dueloElegirObjetivoMapa(msg){
         try{ await arrastrarDueloGancho(yo, mio, t, ataque); }catch(err){ console.error('Arrastrar: el enganche', err); }
         return;
       }
+      if(typeof escudoElementalEsHab === 'function' && escudoElementalEsHab(ataque)){   // 🛡 Escudo elemental (js/106, 2026-11-06): sin duelo, al instante
+        try{ await escudoElementalDirecto(yo, mio, t, ataque); }catch(err){ console.error('Escudo elemental', err); }
+        return;
+      }
       if(typeof armaElementalEsHab === 'function' && armaElementalEsHab(ataque)){   // 🔥 Arma elemental (js/97, 2026-11-04): sin duelo, al instante, en el arma que se elija
         let ok = true;
         try{ ok = await armaElementalDirecto(yo, mio, t, ataque); }catch(err){ console.error('Arma elemental', err); }
@@ -1039,6 +1316,12 @@ function dueloElegirObjetivoMapa(msg){
       if(ataque && ataque.punalada && mio && typeof punaladaBonos === 'function'){   // 🗡 la puñalada (js/59): el bono si está en la espalda
         let r = null;
         try{ r = await punaladaBonos(mio, t, ataqueCarga || ataque, yo); }catch(err){ console.error('No se pudo ver la puñalada:', err); r = ataqueCarga || ataque; }
+        if(!r){ pedir(); return; }
+        ataqueCarga = r;
+      }
+      if(ataque && ataque.arteria && typeof arteriaBonos === 'function'){   // 🩸 Corte en la arteria (js/107): si ya sangra, Crítico frecuente +2 y el Sangrado solo con crítico
+        let r = null;
+        try{ r = await arteriaBonos(mio, t, ataqueCarga || ataque, yo); }catch(err){ console.error('No se pudo ver la arteria:', err); r = ataqueCarga || ataque; }
         if(!r){ pedir(); return; }
         ataqueCarga = r;
       }
@@ -1066,17 +1349,18 @@ function dueloElegirObjetivoMapa(msg){
         ataqueCarga = r;
       }
       if(conArco && mio && Combatiente.arcoMuyCerca(ataque, distanciaHex({col: mio.col, fila: mio.fila}, {col: t.col, fila: t.fila}))){   // avisa y deja seguir: lo decide la mesa
-        const si = await AvisoCombate.preguntar(`${nombreDe(t)} está muy cerca para el arco: hace falta al menos ${Combatiente.arcoLibresTxt(ataque)} entre los dos. Con el arco no se pega cuerpo a cuerpo: alejate o cambiá de arma. ¿Disparar igual? (lo decide la mesa)`,
-          {icono: '🏹', titulo: 'Muy cerca para el arco', si: 'Disparar igual', no: 'Elegir otro'});
+        const si = await AvisoCombate.preguntar(`${nombreDe(t)} está muy cerca para ${elArma}: hace falta al menos ${Combatiente.arcoLibresTxt(ataque)} entre los dos. Con ${elArma} no se pega de cerca: alejate o cambiá de arma. ¿Tirar igual? (lo decide la mesa)`,
+          {icono: icoArma, titulo: `Muy cerca para ${elArma}`, si: 'Tirar igual', no: 'Elegir otro'});
         if(!si){ pedir(); return; }
-        mesaLinea(`🏹 ${yo.nombre || 'Alguien'} disparó el arco a ${nombreDe(t)}, que estaba demasiado cerca (lo decidió la mesa)`, 'alerta-roja');
+        mesaLinea(`${icoArma} ${yo.nombre || 'Alguien'} le tiró con ${elArma} a ${nombreDe(t)}, que estaba demasiado cerca (lo decidió la mesa)`, 'alerta-roja');
       }
       let tiro = null;   // la línea de tiro, el tiro alto y la distancia ideal (js/32): avisa y deja seguir
       if(mio && ataque && ataque.rango && !ataque.hab){
         try{ const rt = await tiroRevisar(mio, t, ataque, yo); if(!rt.seguir){ pedir(); return; } tiro = rt.tiro; }
         catch(err){ console.error('No se pudo revisar la línea de tiro:', err); }   // nunca traba el ataque
-        // 🎯 Apuntada (2026-10-10, ballestas): +N PdG si no se movió en este turno (el francotirador quieto).
-        if(num(ataque.apuntada) > 0 && mio && !seMovioEsteTurno(mio.id)){
+        // 🎯 Apuntada (2026-10-10, ballestas): +N PdG si no se movió en este turno (el francotirador quieto). Desde el 2026-11-21, con lo anotado en la
+        // partida (js/126 apuntadaActiva): lo que se movió en otra pantalla también cuenta. Desde el 2026-11-23 (P271), recién desde la ronda 2.
+        if(num(ataque.apuntada) > 0 && mio && (typeof apuntadaActiva === 'function' ? apuntadaActiva(mio.id) : !seMovioEsteTurno(mio.id))){
           tiro = tiro || {motivo: ''};
           tiro.pdg = num(tiro.pdg) + num(ataque.apuntada);
           tiro.motivo = tiro.motivo ? `${tiro.motivo} y apuntada` : 'apuntada (no se movió)';
@@ -1087,9 +1371,15 @@ function dueloElegirObjetivoMapa(msg){
       try{ tiro = marcaBonos(mio, t, ataque, tiro); }catch(err){ console.error('No se pudo sumar la marca:', err); }   // 🎯 Marcar (js/36)
       let espalda = false, embestida = 0, espaldaPdg = 0;
       try{ espalda = porLaEspalda(mio, t); espaldaPdg = espalda ? 0 : espaldaBono(mio, t, ataque); }catch(err){ console.error('No se pudo ver si es por la espalda:', err); }   // nunca traba el ataque
+      // 🗡 Backstab (P465, dueño 2026-12-12): solo desde la espalda; si no lo está, avisa y deja seguir (las herramientas avisan, no prohíben).
+      try{ if(ataque && ataque.soloEspalda && mio && t && !espalda && !enCunaCiega(mio, t)) toast(`🗡 ${ataque.habNombre || 'Esta habilidad'} es solo desde la espalda del rival, y no estás a su espalda: sigue igual (lo decide la mesa).`); }catch(err){}
+      let carancho = 0;
+      try{ carancho = caranchoBono(mio, t); }catch(err){ console.error('No se pudo ver el Ojo de carancho:', err); }
       try{ if(!(ataque && ataque.hab)) embestida = embestidaDe(mio, t); }catch(err){ console.error('No se pudo ver la embestida:', err); }
-      let quieto = 0, primeraSangre = 0;
-      try{ quieto = quietoDe(mio, ataque); primeraSangre = primeraSangreDe(mio, ataque); }catch(err){ console.error('No se pudieron ver los anillos del ataque:', err); }
+      let quieto = 0, primeraSangre = 0, quietoNo = '', quietoDano = 0;
+      try{ quieto = quietoDe(mio, ataque); quietoDano = quietoDe(mio, ataque, true); primeraSangre = primeraSangreDe(mio, ataque); }catch(err){ console.error('No se pudieron ver los anillos del ataque:', err); }
+      // 🎯 Lo que NO suma de «no te moviste» y por qué (P271, 2026-11-23: «es la ronda 1 del combate…»), para que el cuadro lo diga (js/126).
+      try{ if(mio && typeof quietoNoSumaTxt === 'function') quietoNo = quietoNoSumaTxt(mio.id, mio, quietoFiltroAtaque(ataque)); }catch(err){ console.error('No se pudo ver por qué no suma:', err); }
       if(ataque && ataque.hab && ataque.hab.reparte){ dueloMisiles(yo, ataque, t, mio); return; }   // Varita de misiles: de a uno
       if(embestida) embestidaUsadas.add(`${mio.id}@${Math.round(num(mantenimientoNumero))}`);
       if(primeraSangre) primeraSangreUsadas.add(mio.id);
@@ -1117,18 +1407,48 @@ function dueloElegirObjetivoMapa(msg){
       let miedo = 0;
       let malviaje = false;
       try{ miedo = miedoContra(mio, t); malviaje = !!(miedo && miedoEsMalviaje(mio, t)); }catch(err){ console.error('No se pudo ver el miedo:', err); }   // 😱 le tiene miedo (js/52): −2 PdG y −2 al daño · 🌺 malviajando
+      let mosquitos = 0;
+      try{ mosquitos = typeof nubeRestaPdg === 'function' ? nubeRestaPdg(mio) : 0; }catch(err){ console.error('No se pudo ver la Nube de mosquitos:', err); }   // 🦟 adentro de una Nube rival: −1 PdG (js/152)
       let presa = 0;
       try{ presa = presaContra(mio, t); }catch(err){ console.error('No se pudo ver la presa:', err); }   // 🎯 el defensor está señalado: +2 al daño
       let estandarte = null;
       try{ estandarte = typeof estandarteBonus === 'function' ? estandarteBonus(mio, yo) : null; }catch(err){ console.error('No se pudo ver el estandarte:', err); }   // 🚩 bajo el estandarte de un aliado (js/73)
-      Duelo.crear({yo, ataque: ataqueFinal, espalda, espaldaPdg, embestida, quieto, primeraSangre, tiro, flecha, miedo, ...(malviaje ? {malviaje} : {}), presa, ...(estandarte ? {estandarte} : {})}, {id: t.id, nombre: nombreDe(t), tipo: t.tipo, fichaId: t.fichaId, duenoUid: t.duenoUid}, mio ? mio.id : '')
-        .catch(err => { console.error('No se pudo abrir el duelo:', err); toast(err && err.code === 'permission-denied' ? 'No se pudo: faltan publicar las reglas nuevas de Firestore (duelos)' : 'No se pudo abrir el duelo: ' + String((err && err.message) || err).slice(0, 120)); });
-    }, `<b>${ataque && ataque.hab ? '✨ ' + esc(ataque.hab.nombre) + ': elegí el objetivo' : '⚔ ' + esc(yo.nombre || 'Atacar') + ': elegí a quién atacás'}</b> <span>clic sobre el token · Esc o clic derecho cancelan${nEnAlcance ? ' · ✨ brillan los que están a tu alcance (' + (minimo ? `de ${minimo} a ` : '') + Math.round(num(ataque.alcance)) + ' casillero' + (Math.round(num(ataque.alcance)) === 1 ? '' : 's') + ')' : conArco ? ` · 🏹 el arco necesita ${Combatiente.arcoLibresTxt(ataque)} en el medio` : ''}${mioTiro ? ' · la línea muestra si el tiro pasa' : ''}${nIdeal ? ' · 💠 en celeste, tu distancia ideal (' + esc(Combatiente.idealTxt(ataque.ideal)) + ')' : ''}</span>`, true, cancelado);
+      // 🔮 La Telekinesis (js/147, 2026-12-01): el haz va del mago al objetivo y lo envuelve; recién ahí se abre el duelo, y al terminar se ve el final.
+      let teleClave = null;
+      if(typeof teleEsHab === 'function' && ataqueFinal && teleEsHab(ataqueFinal.hab) && mio){ try{ teleClave = await teleAntesDelDuelo(mio.id, t.id); }catch(err){ console.error('Telekinesis: el haz', err); } }
+      // 🎯 Todo o nada (el Headshot: `soloCritico`) contra algo que no puede recibir críticos —un objeto, o con Blindado a la vista—: no va a hacer
+      // nada aunque pegue. Avisa y deja seguir (P469, 2026-12-13); «Elegir otro» vuelve a pedir el objetivo (Esc ahí, como siempre, devuelve lo cobrado).
+      if(ataqueFinal && ataqueFinal.soloCritico){
+        const v = vinculo(t), est = (v && v.resumen && v.resumen.estados) || [];
+        const porque = TokensAuto.sueltoVida(t) ? 'es un objeto' : est.some(e => e && e.activo !== false && (e.blindado || /^Blindado\b/i.test(String(e.nombre || '')))) ? 'tiene Blindado' : '';
+        if(porque && !(await Confirmar.preguntar(`${nombreDe(t)} ${porque}: no puede recibir críticos, así que ${(ataque.hab && ataque.hab.nombre) || 'este disparo'} no va a hacer nada aunque pegue (todo o nada). ¿Disparar igual?`,
+          {titulo: 'Sin crítico posible', icono: '🎯', si: 'Disparar igual', no: 'Elegir otro'}))){ if(pedirObjetivo) pedirObjetivo(); return; }
+      }
+      Duelo.crear({yo, ataque: ataqueFinal, ...(msg.barridoOculto ? {grupo: msg.barridoOculto} : {}), espalda, espaldaPdg, ...(espaldaPdg > 0 && pasosSilenciosos(mio) ? {pasoLigero: true} : {}), ...(carancho ? {carancho} : {}), embestida, quieto, ...(quietoDano ? {quietoDano} : {}), ...(quietoNo ? {quietoNo} : {}), primeraSangre, tiro, flecha, miedo, ...(malviaje ? {malviaje} : {}), presa, ...(estandarte ? {estandarte} : {}), ...(mosquitos ? {mosquitos} : {})}, {id: t.id, nombre: nombreDe(t), tipo: t.tipo, fichaId: t.fichaId, duenoUid: t.duenoUid}, mio ? mio.id : '')
+        .then(id => { if(teleClave && typeof teleVigilar === 'function') teleVigilar(id, teleClave); if(msg.alDuelo) msg.alDuelo(id); })   // 🌀 el Barrido espera que se resuelva para pasar al siguiente (js/108)
+        .catch(err => { console.error('No se pudo abrir el duelo:', err); toast(err && err.code === 'permission-denied' ? 'No se pudo: faltan publicar las reglas nuevas de Firestore (duelos)' : 'No se pudo abrir el duelo: ' + String((err && err.message) || err).slice(0, 120)); if(msg.alSaltear) msg.alSaltear(); });
+    };
+    if(msg.barridoObjetivo){
+      const tt = tokens.get(msg.barridoObjetivo);
+      if(autoUsado || !tt){ if(msg.alSaltear) msg.alSaltear(); return; }
+      autoUsado = true;
+      alElegir({col: tt.col, fila: tt.fila}).catch(err => { console.error('Barrido: no se pudo atacar a ese rival', err); if(msg.alSaltear) msg.alSaltear(); });
+      return;
+    }
+    if(msg.objetivoFijo && !autoUsado && tokens.get(msg.objetivoFijo)){   // el objetivo ya elegido: el mismo camino que el clic (si después pide «elegir otro», se elige a mano)
+      const tt = tokens.get(msg.objetivoFijo);
+      autoUsado = true;
+      alElegir({col: tt.col, fila: tt.fila}).catch(err => { console.error('No se pudo abrir el duelo:', err); toast('No se pudo abrir el duelo: ' + String((err && err.message) || err)); });
+      return;
+    }
+    pedirObjetivo = () => elegirDestino(alElegir, `<b>${ataque && ataque.hab ? '✨ ' + esc(ataque.hab.nombre) + ': elegí el objetivo' : '⚔ ' + esc(yo.nombre || 'Atacar') + ': elegí a quién atacás'}</b> <span>clic sobre el token · Esc o clic derecho cancelan${nEnAlcance ? ' · ✨ brillan los que están a tu alcance (' + (minimo ? `de ${minimo} a ` : '') + Math.round(num(ataque.alcance)) + ' casillero' + (Math.round(num(ataque.alcance)) === 1 ? '' : 's') + ')' : conArco ? ` · 🏹 el arco necesita ${Combatiente.arcoLibresTxt(ataque)} en el medio` : ''}${mioTiro ? ' · la línea muestra si el tiro pasa' : ''}${nIdeal ? ' · 💠 en celeste, tu distancia ideal (' + esc(Combatiente.idealTxt(ataque.ideal)) + ')' : ''}</span>`, true, cancelado);
+    pedirObjetivo();
     // Sin nadie a tiro con un arco (2026-10-09): se dice por qué — su alcance no llega a la distancia mínima, o no hay nadie en esa franja.
-    const sinTiro = conArco && !nEnAlcance ? (num(ataque.alcance) < minimo ? `🏹 tu alcance (${Math.round(num(ataque.alcance))}) no llega a los ${minimo} casilleros que necesita el arco: si disparás igual, lo decide la mesa`
-      : `🏹 nadie a tiro: el arco necesita ${Combatiente.arcoLibresTxt(ataque)} en el medio y llega hasta ${Math.round(num(ataque.alcance))}`) : '';
+    const sinTiro = conArco && !nEnAlcance ? (num(ataque.alcance) < minimo ? `${icoArma} tu alcance (${Math.round(num(ataque.alcance))}) no llega a los ${minimo} casilleros que necesita ${elArma}: si tirás igual, lo decide la mesa`
+      : `${icoArma} nadie a tiro: ${elArma} necesita ${Combatiente.arcoLibresTxt(ataque)} en el medio y llega hasta ${Math.round(num(ataque.alcance))}`) : '';
     const extraTiro = mioTiro ? [nEnAlcance ? `✨ brillan los que están a tu alcance (${minimo ? `de ${minimo} a ` : ''}${Math.round(num(ataque.alcance))} casilleros)` : sinTiro, 'la línea muestra si el tiro pasa',
-      nIdeal ? `💠 en celeste, tu distancia ideal: ${esc(Combatiente.idealTxt(ataque.ideal).replace(/^Distancia ideal /, ''))}` : ''].filter(Boolean).join(' · ') : '';
+      nIdeal ? `💠 en celeste, tu distancia ideal: ${esc(Combatiente.idealTxt(ataque.ideal).replace(/^Distancia ideal /, ''))}` : '',
+      conBono.length ? `🏷 con bono: ${esc(conBono.join(' · '))}` : ''].filter(Boolean).join(' · ') : conBono.length ? `🏷 con bono: ${esc(conBono.join(' · '))}` : '';
     dueloAvisoObjetivo(yo.nombre, msg.conSuelto, alSuelto, ataque && ataque.hab ? ataque.hab.nombre : '', extraTiro);
   };
   if(typeof apuntarMioId !== 'undefined'){ const me = [...tokens.entries()].find(([, t]) => propio(t)); apuntarMioId = me ? me[0] : null; }   // 🎯 js/48
@@ -1150,13 +1470,25 @@ async function dueloMisiles(yo, ataque, t1, mio){
   }catch(err){ console.error('No se pudieron lanzar los misiles:', err); toast('No se pudieron lanzar los misiles — revisá la consola'); }
 }
 const misilesEligiendo = new Set();
+/* 🪧 (2026-11-19, dueño: «habría que corregirlo») El «misil N de M — ¿a quién?» salía mientras el cuadro del misil anterior seguía abierto (se cierra
+   solo a los 10 s) y quedaba tapado detrás, con el mapa oscurecido. Ahora espera a que ese cuadro se cierre (solo, con «Listo, cerrar» o minimizado). */
+const dueloCuadroAbierto = () => { const f = document.getElementById('duelo-fondo'); return !!f && !f.classList.contains('min'); };
 function misilSiguiente(id, a){
   if(!fbUsuario || !a.casteador || a.casteador.uid !== fbUsuario.uid || misilesEligiendo.has(id)) return;
   misilesEligiendo.add(id);
+  const esperar = () => {
+    const ahora = areasActivas.get(id);
+    if(!ahora || !areaEligiendo(ahora)){ misilesEligiendo.delete(id); return; }   // mientras tanto se cerró o ya se eligió en otra pestaña
+    if(dueloCuadroAbierto()){ setTimeout(esperar, 400); return; }
+    misilElegir(id, ahora);
+  };
+  setTimeout(esperar, 600);   // el cuadro del misil que acaba de terminar puede tardar un instante en mostrar el final
+}
+function misilElegir(id, a){
   const n = (a.objetivos || []).length + 1, total = num(a.hab && a.hab.reparte && a.hab.reparte.total) || 2;
   elegirDestino(async h => {
-    const t = [...tokens.entries()].map(([k, x]) => ({...x, id: k})).find(x => x.col === h.col && x.fila === h.fila && x.id !== a.casteador.tokenId && (!x.oculto || soyGM) && !x.bajoTierra && !tapadoPorNiebla(x));
-    if(!t){ toast('Ahí no hay nadie: hacé clic sobre un rival'); misilesEligiendo.delete(id); misilSiguiente(id, a); return; }
+    const t = [...tokens.entries()].map(([k, x]) => ({...x, id: k})).find(x => x.col === h.col && x.fila === h.fila && x.id !== a.casteador.tokenId && (!x.oculto || soyGM) && !x.bajoTierra && (areaManejoToken(x) || !escondidoParaMi(x)));   // 🙈 (P322, P391)
+    if(!t){ toast('Ahí no hay nadie: hacé clic sobre un rival'); misilElegir(id, a); return; }
     try{
       await coleccionAreas().doc(id).update({objetivos: [...(a.objetivos || []), t.id], estado: AREA_EN_CURSO,
         centro: {...a.centro, linea: [...((a.centro && a.centro.linea) || []), nbPack(t.col, t.fila)]}});
@@ -1209,16 +1541,31 @@ let areasActivas = new Map();   // id → datos, solo las 'en-curso' (dibujar el
 
 const AREA_ATASCADA_MS = 5 * 60 * 1000;   // si sigue 'en-curso' pasado esto, se cierra sola (ver más abajo)
 function escucharAreas(){
-  coleccionAreas().where('estado', 'in', ['en-curso', 'eligiendo', AREA_EN_CURSO, AREA_ELIGIENDO]).onSnapshot(snap => {
+  coleccionAreas().where('estado', 'in', ['en-curso', 'eligiendo', AREA_EN_CURSO, AREA_ELIGIENDO, 'secuencia-mapa']).onSnapshot(snap => {
     areasActivas.clear();
     snap.docs.forEach(doc => areasActivas.set(doc.id, doc.data()));
     pedirDibujo();
     areasActivas.forEach((a, id) => { if(areaEligiendo(a) && !areaDeOtroMapa(a)) misilSiguiente(id, a); });   // los misiles: el próximo lo elige quien los tira
-    // Autocuración: si a un área en curso le falta el sub-duelo que le toca (recién creada, o
-    // esta pestaña del GM no llegó a verlo antes), lo crea acá — cubre el primer objetivo y
-    // cualquiera que se haya quedado a mitad de camino (ej. la pestaña del GM se cerró un instante).
+    areasAvanzarGM();
+  }, err => console.error('Error escuchando las áreas:', err));
+}
+// Autocuración: si a un área en curso le falta el sub-duelo que le toca (recién creada, o
+// esta pestaña del GM no llegó a verlo antes), lo crea acá — cubre el primer objetivo y
+// cualquiera que se haya quedado a mitad de camino (ej. la pestaña del GM se cerró un instante).
+// 🗺 (2026-12-03, probando los Pedos con el GM en otro mapa) También cuando la pantalla del GM vuelve a un mapa (js/09, escucharTokens, al
+// llegar sus tokens): un área de ese mapa que se armó mientras miraba otro (la tanda del Mantenimiento que pidió un jugador) quedaba esperando
+// para siempre, porque esto solo corría cuando cambiaba alguna área.
+function areasAvanzarGM(){
     if(soyGM) areasActivas.forEach((a, id) => {
       if(areaDeOtroMapa(a)) return;   // 🗺 la lleva la pantalla del GM que está en ese mapa
+      // 🌩☄ La Tormenta y el Meteoro de a uno (js/118): los lleva la pantalla que la lanzó; acá, solo el seguro de que no quede para siempre.
+      if(a.estado === 'secuencia-mapa'){
+        const c0 = a.creado && a.creado.toMillis ? a.creado.toMillis() : 0;
+        if(c0 && Date.now() - c0 > 40 * 60000) coleccionAreas().doc(id).update({estado: 'terminado'}).catch(err => console.error('No se pudo cerrar el área atascada:', err));
+        return;
+      }
+      // 💨 Las tandas de una misma zona con duelo (js/112), de a una: la más nueva espera a que termine la anterior.
+      if(areaEnCurso(a) && !(a.duelos || [])[num(a.indice)] && typeof zonaDueloEspera === 'function' && zonaDueloEspera(id, a)) return;
       if(areaEnCurso(a) && !(a.duelos || [])[num(a.indice)]){ areaCrearSiguienteSubDuelo(id, a); return; }
       // Seguro contra que se quede pegada para siempre (ej. un dodge roll que nadie llegó a resolver, o
       // un permiso que falló en el último paso): pasados AREA_ATASCADA_MS igual 'en-curso', se cierra sola
@@ -1228,7 +1575,6 @@ function escucharAreas(){
         coleccionAreas().doc(id).update({estado: 'terminado'}).catch(err => console.error('No se pudo cerrar el área atascada:', err));
       }
     });
-  }, err => console.error('Error escuchando las áreas:', err));
 }
 
 // El GM crea el sub-duelo del objetivo que le toca ahora a esta área (o cierra el grupo si ya no queda ninguno).
@@ -1244,7 +1590,7 @@ async function areaCrearSiguienteSubDuelo(areaId, a){
   if(areaSubDueloCreando.has(clave)) return;
   areaSubDueloCreando.add(clave);
   const tokenId = objetivos[idx], t = tokens.get(tokenId);
-  if(!t){   // el objetivo ya no está en el mapa: se lo saltea
+  if(!t || tokenFueraDeCombate(tokenId)){   // el objetivo ya no está en el mapa, o cayó mientras tanto (☠ P387 5: a un caído no le llega el duelo): se lo saltea
     const siguiente = idx + 1;
     coleccionAreas().doc(areaId).update(siguiente >= objetivos.length ? {estado: 'terminado'} : {indice: siguiente}).catch(err => console.error(err));
     return;
@@ -1279,8 +1625,19 @@ async function areaCrearSiguienteSubDuelo(areaId, a){
     // El casteador tira su PdG.Esp/PdG UNA SOLA VEZ para toda la cascada (dicho por el dueño, 2026-09-27): del 2do
     // objetivo en adelante, `a.pdgCompartido` (capturado del primero al resolverse, ver dueloGrupoResuelto) llega
     // precargado — este sub-duelo solo le pide la Evasión a ESTE objetivo, contra esa misma tirada.
-    dueloId = await Duelo.crear({yo: a.casteador, ataque: {tipo: 'habilidad', hab: tormentaHabDe(a.hab, tokenId), alcance: 0}, grupo: {id: areaId, indice: idx + 1, total: Math.max(objetivos.length, num(a.hab && a.hab.reparte && a.hab.reparte.total))}, pdgCompartido: a.pdgCompartido || null,
-      presa: a.hab && a.hab.dano ? (() => { try{ return presaContra(tokens.get(a.casteador.tokenId), t); }catch(err){ return 0; } })() : 0},   // 🎯 la Presa también en un área o una línea (2026-10-25, la Lanza de luz, hoy Lanza arcana)
+    // 💨 Una zona con duelo (js/112; dueño, 2026-11-09: «la tirada debe ser la misma para todos. Tira Ef.Esp una sola vez»): no se tira sola —
+    // la primera vez quien la creó (su jugador, o el GM por un creep) tira con su botón (si no está, el GM con «🎲 Tirar a mano») y vale para todos;
+    // en las tandas de después (alguien entra, pasa la ronda) se usa la que ya tiró, guardada en las áreas anteriores de la misma zona.
+    // 💨 (P295, dueño, 2026-11-25) Los Pedos en el Mantenimiento: una tirada NUEVA de quien la creó, una sola vez para todos los de ese Mantenimiento
+    // (`hab.mant`): solo vale la de una tanda del mismo Mantenimiento; si no hay, la tira en este duelo con su botón.
+    // 🎲 (P295, 2026-11-25) La Nube tóxica de la clase (`tiraSuya`): quien la creó tira de nuevo en cada tanda (no se usa la de antes).
+    const pdgZona = !a.pdgCompartido && a.hab && a.hab.zonaId && typeof zonaDueloTiradaGuardada === 'function' && !(typeof zonaDueloTiraSuya === 'function' && zonaDueloTiraSuya(a.hab.zonaId)) ? await zonaDueloTiradaGuardada(a.hab.zonaId, a.hab.mant) : null;
+    dueloId = await Duelo.crear({yo: a.casteador, ataque: {tipo: 'habilidad', hab: areaHabConDano(tormentaHabDe(a.hab, tokenId), a), alcance: 0}, grupo: {id: areaId, indice: idx + 1, total: Math.max(objetivos.length, num(a.hab && a.hab.reparte && a.hab.reparte.total)), ...(a.hab && a.hab.oculta ? {oculto: true} : {})}, pdgCompartido: pdgZona || a.pdgCompartido || null,
+      // 💍 El Foco también en un área, una línea y los misiles (2026-11-21, visto en el mapa: la Varita de misiles no lo sumaba). Solo cuando el
+      // casteador tira acá (con la tirada compartida ya viene sumado desde el primer objetivo). quietoDe solo lo da si la habilidad tira PdG.Esp.
+      quieto: pdgZona || a.pdgCompartido ? 0 : (() => { try{ const c = tokens.get(a.casteador.tokenId); return c ? quietoDe({...c, id: a.casteador.tokenId}, {hab: a.hab}) : 0; }catch(err){ return 0; } })(),
+      presa: a.hab && a.hab.dano ? (() => { try{ return presaContra(tokens.get(a.casteador.tokenId), t); }catch(err){ return 0; } })() : 0,
+      carancho: (() => { try{ const c = tokens.get(a.casteador.tokenId); return c ? caranchoBono(c, t) : 0; }catch(err){ return 0; } })()},   // 🦅 Ojo de carancho, objetivo por objetivo   // 🎯 la Presa también en un área o una línea (2026-10-25, la Lanza de luz, hoy Lanza arcana)
       {id: tokenId, nombre: nombreDe(t), tipo: t.tipo, fichaId: t.fichaId, duenoUid: t.duenoUid}, a.casteador.tokenId, '');
   }catch(err){   // (que se pueda reintentar: se libera la reserva)
     console.error('No se pudo crear el sub-duelo del área:', err); areaSubDueloCreando.delete(clave);
@@ -1296,6 +1653,15 @@ async function areaCrearSiguienteSubDuelo(areaId, a){
   }catch(err){ console.error('No se pudo anotar el sub-duelo en el área:', err); }
 }
 
+// 💥 ¿El daño de esta área se tira una sola vez para todos? Sí, salvo lo que depende de cada uno: «la diferencia» (Drenar), los misiles repartidos,
+// la Tormenta y el Meteoro (su propia secuencia, js/118) y las zonas con duelo (se vuelven a tirar contra cada uno, js/112).
+function areaDanoCompartible(h){
+  return !!(h && h.dano && !h.dano.diferencia && !h.reparte && !h.tormenta && !h.meteoro && !h.tiraCadaUno && !h.zonaId && !h.soloTirada);
+}
+function areaHabConDano(h, a){
+  const dc = a && a.hab && a.hab.danoCompartido;   // (va adentro de `hab`: las reglas de `areas` no aceptan campos sueltos nuevos)
+  return dc && areaDanoCompartible(h) ? {...h, dano: {...h.dano, yaTirado: dc}} : h;
+}
 // comun/duelo.js avisa (hook grupoCancelado, solo al GM) cuando se cancela el duelo de un área (2026-10-25, dueño: «arreglá lo del duelo cancelado y la
 // marca en el mapa»): se cancela lo que faltaba del área — la marca se va y los objetivos que seguían no reciben su duelo (lo ya resuelto queda).
 function dueloGrupoCancelado(d){
@@ -1319,13 +1685,26 @@ function dueloGrupoResuelto(d){
     if(!doc.exists) return;
     const a = doc.data();
     // 💫 El Shockwave: sobre quien no la resistió, el golpe y los pajaritos; sobre quien sí, un destello chico (js/94, 2026-11-03).
-    if(a.hab && (a.hab.objetivo === 'onda' || a.hab.objetivo === 'cono') && typeof ondaFxVariante === 'function' && ondaFxVariante(a.hab) && d.defensor && d.defensor.tokenId)
+    if(!(d.grupo && d.grupo.oculto) && a.hab && (a.hab.objetivo === 'onda' || a.hab.objetivo === 'cono') && typeof ondaFxVariante === 'function' && ondaFxVariante(a.hab) && d.defensor && d.defensor.tokenId)   // (🙈 sobre un escondido, nada: P263)
       ondaFxGolpePublicar(d.defensor.tokenId, d.resultado === 'pego' || d.resultado === 'mitad', ondaFxVariante(a.hab), (a.casteador && a.casteador.tokenId) || (d.atacante && d.atacante.tokenId) || '');
+    // ✨ La Lanza arcana: a quien no la esquivó, el destello blanco (Deslumbrado); al que la esquivó, nada: le pasó de largo (js/120, 2026-11-19).
+    if(!(d.grupo && d.grupo.oculto) && typeof lanzaFxEs === 'function' && lanzaFxEs(a.hab) && d.defensor && d.defensor.tokenId && (d.resultado === 'pego' || d.resultado === 'mitad'))
+      lanzaGolpePublicar(d.defensor.tokenId);
     if(!areaEnCurso(a) || num(a.indice) !== idx) return;   // ya avanzó por otra vía
     const siguiente = idx + 1, total = (a.objetivos || []).length;
     const reparte = a.hab && a.hab.reparte, quedan = reparte ? (num(reparte.total) || 2) - total : 0;   // los misiles: ¿queda alguno por tirar?
     const cambios = siguiente >= total ? (quedan > 0 ? {estado: AREA_ELIGIENDO, indice: siguiente} : {estado: 'terminado'}) : {indice: siguiente};
-    if(!a.pdgCompartido && d.pdg && !reparte) cambios.pdgCompartido = d.pdg;   // (cada misil, con su propia tirada)
+    if(a.hab && a.hab.zonaId && d.pdg && typeof zonaDueloTiradaAnotar === 'function') zonaDueloTiradaAnotar(a.hab.zonaId, a.pdgCompartido || d.pdg, a.hab.mant);   // 💨 la de la zona, para las tandas de después
+    if(!a.pdgCompartido && d.pdg && !reparte && !(a.hab && a.hab.tiraCadaUno)) cambios.pdgCompartido = d.pdg;
+    // 💥 El daño, una sola tirada para todos (dueño, 2026-11-18, «sí» a pasar todas las áreas a una tirada como el Meteoro): lo que tiró quien la
+    // lanzó contra el primero al que le pegó queda en el área (sin lo de ese objetivo: la Presa, el miedo…), y los siguientes lo reciben ya tirado.
+    if(!(a.hab && a.hab.danoCompartido) && areaDanoCompartible(a.hab) && d.dano && d.dano.tiroBase && !d.dano.compartido){
+      const tb = d.dano.tiroBase, mg = d.dano.magico;
+      const dc = {crudo: Math.max(0, Math.round(num(tb.total))), formula: `${String(tb.formula || '').slice(0, 40)} (una tirada para todos)`, rolls: (tb.rolls || []).map(num),
+        ...(mg && a.hab.dano && a.hab.dano.extra ? {extra: {total: Math.max(0, Math.round(num(mg.total))), formula: String(mg.formula || ''), rolls: (mg.rolls || []).map(num)}} : {})};
+      cambios['hab.danoCompartido'] = dc;
+      if(siguiente < total) try{ mesaLinea(`💥 ${String((a.hab && a.hab.nombre) || 'El área').replace(/^💥\s*/, '')}: el daño (${dc.crudo}${dc.extra ? ` + ${dc.extra.total} de ${a.hab.dano.extra.tipo}` : ''}) es el mismo para todos los que alcanza`, 'recordatorio'); }catch(e){}
+    }   // (💨 una zona con duelo: tira de nuevo contra cada uno, js/112)   // (cada misil, con su propia tirada)
     return coleccionAreas().doc(areaId).update(cambios);
   }).catch(err => console.error('No se pudo avanzar la cascada del área:', err));
 }
@@ -1355,44 +1734,93 @@ function tokenExpuesto(t){
   const v = vinculo(t);
   return expuestoPub(v && v.resumen);
 }
+/* 😵 Un caído no esquiva (dueño, 2026-11-14: «al personaje caído no le tienen que aparecer ni siquiera notificaciones de esquivar ni nada»): con la vida
+   en 0 (caído, inconsciente o muerto) no se le ofrece ningún dodge roll —el de un área, el «¿Esquiva?» de la Tormenta y el Meteoro (js/118), el de
+   Tronco de huída ni el del arco— ni se le muestra el cartel; si cae mientras lo está haciendo (un ataque de oportunidad), el cartel se cierra, queda
+   donde está y el área no lo alcanza (`resolverDodge(id, false, true)`, comun/duelo.js). El token se puede seguir arrastrando igual (dueño: «no debería haber restricciones para arrastrar el token»), pero eso no cuenta como
+   dodge roll. Un caído es un cuerpo: ningún área lo alcanza (P225), así que «se queda» no le hace nada. */
+function dodgeCaido(id){
+  const t = tokens.get(id);
+  if(!t) return false;
+  return tokenFueraDeCombate(id);   // ☠ el criterio único (js/98)
+}
+// Lo resuelve la pantalla del GM o la de quien lo maneja (una transacción: lo toma una sola), sin cartel: la línea en la Mesa la pone el duelo.
+function dodgeCaidoResolver(d){
+  if(!d || !d.id || !d.defensor) return;
+  if(!soyGM && !(fbUsuario && d.defensor.uid === fbUsuario.uid)) return;
+  Duelo.resolverDodge(d.id, false, true).catch(err => console.error('No se pudo resolver el dodge roll de un caído:', err));   // (una transacción: lo toma una sola pantalla; el anuncio lo pone el duelo)
+}
 function dueloDodgeEmpieza(d){
   if(!d.defensor || !(soyGM || (fbUsuario && d.defensor.uid === fbUsuario.uid))) return;
+  if(dodgeCaido(d.defensor.tokenId)){ dodgeCaidoResolver(d); return; }   // 😵 un caído no esquiva: ni el cuadro ni el cartel
   // Expuesto (Degollar, 2026-10-10): sin dodge roll — se queda en el área (lo resuelve el mapa del GM, una sola vez).
   if(tokenExpuesto(tokens.get(d.defensor.tokenId))){
     if(soyGM) Duelo.resolverDodge(d.id, false).then(() => mesaLinea(`😱 ${d.defensor.nombre} está Expuesto: no puede hacer el dodge roll y se queda en el área`, 'recordatorio'))
       .catch(err => console.error('No se pudo resolver el dodge roll de un Expuesto:', err));
     return;
   }
+  // 🌩 El «¿Esquiva?» de a uno (js/118): el cuadro se queda abierto con la pregunta; recién con «Sí» se aparta y aparece el cartel (dueloDodgeSi).
+  if(d.hab && d.hab.esquiva){ Duelo.abrir(d.id); return; }
+  // ⚖ Con los No2 ya en negativo no hay dodge roll (dueño, 2026-11-14; js/118 dodgeNo2Negativos): se queda en el área. Lo resuelve una sola pantalla (el GM).
+  { const t = tokens.get(d.defensor.tokenId), neg = dodgeNo2Negativos(t);
+    if(neg !== null){
+      if(soyGM) Duelo.resolverDodge(d.id, false).then(() => dodgeSinNo2Avisar(t, d.defensor.tokenId, (d.hab && d.hab.nombre) || 'el área', neg, !!(d.hab && d.hab.meteoro)))
+        .catch(err => console.error('No se pudo resolver el dodge roll sin No2:', err));
+      return;
+    } }
   Duelo.abrir(d.id);
   Duelo.minimizar();
   seleccionar(d.defensor.tokenId);
-  dodgeBanner = {id: d.id, tokenId: d.defensor.tokenId, nombre: d.defensor.nombre, grupoId: d.grupo && d.grupo.id, ...(d.hab && d.hab.soloDodge ? {tormenta: (d.hab.dano && d.hab.dano.formula) || '?'} : {}), ...(d.hab && d.hab.meteoro ? {meteoro: `${(d.hab.dano && d.hab.dano.formula) || '?'} físico${d.hab.dano && d.hab.dano.extra ? ` + ${d.hab.dano.extra.formula} de ${d.hab.dano.extra.tipo}` : ''}`} : {})};   // (la Tormenta arcana: sin tirada · ☄ el Meteoro)
+  dodgeBanner = {id: d.id, tokenId: d.defensor.tokenId, nombre: d.defensor.nombre, grupoId: d.grupo && d.grupo.id, atacanteId: (d.atacante && d.atacante.tokenId) || '', ...(d.hab && d.hab.soloDodge ? {tormenta: (d.hab.dano && d.hab.dano.formula) || '?'} : {}), ...(d.hab && d.hab.meteoro ? {...(d.hab.rayo ? {rayo: true} : {}), meteoro: `${(d.hab.dano && d.hab.dano.formula) || '?'} ${d.hab.rayo ? 'eléctrico' : 'físico'}${d.hab.dano && d.hab.dano.extra ? ` + ${d.hab.dano.extra.formula} de ${d.hab.dano.extra.tipo}` : ''}`} : {})};   // (la Tormenta arcana: sin tirada · ☄ el Meteoro)
+  renderDodgeBanner();
+}
+// 🌩 «Sí, esquiva» (comun/duelo.js, el cuadro ya se apartó): el token seleccionado y el cartel para arrastrarlo.
+function dueloDodgeSi(d){
+  if(!d || !d.defensor) return;
+  if(dodgeCaido(d.defensor.tokenId)){ dodgeCaidoResolver(d); return; }   // 😵 (cayó entre la pregunta y el «Sí»)
+  seleccionar(d.defensor.tokenId);
+  dodgeBanner = {id: d.id, tokenId: d.defensor.tokenId, nombre: d.defensor.nombre, grupoId: d.grupo && d.grupo.id, esquiva: true, atacanteId: (d.atacante && d.atacante.tokenId) || ''};
   renderDodgeBanner();
 }
 function dueloDodgeTermina(d){
   if(dodgeBanner && dodgeBanner.id === d.id){ dodgeBanner = null; renderDodgeBanner(); }
-  if(d.defensor && (soyGM || (fbUsuario && d.defensor.uid === fbUsuario.uid))) Duelo.abrir(d.id);
+  if(d.defensor && (soyGM || (fbUsuario && d.defensor.uid === fbUsuario.uid)) && !dodgeCaido(d.defensor.tokenId)) Duelo.abrir(d.id);   // 😵 a un caído no se le reabre el cuadro
 }
 /* 🪵 Tronco de huída (2026-10-10): esquivó un golpe directo con el Flash que da dodge roll → en la pantalla de quien esquivó, el mismo cartel
-   del dodge roll (`libre`): puede moverse hasta 2 casilleros pagando sus No2 (aunque no le alcancen, como cualquier dodge) y sin que lo frene un
-   ataque de oportunidad; «Me quedo» lo cierra, y se cierra solo al moverse. Estando Expuesto no puede moverse (no reacciona con No2). */
+   del dodge roll (`libre`): puede moverse hasta 2 casilleros pagando sus No2 (aunque no le alcancen, como cualquier dodge); quien lo atacó no tiene
+   ataque de oportunidad, otro rival pegado sí (dodgeOporDe, 2026-11-14); «Me quedo» lo cierra, y se cierra solo al moverse. Estando Expuesto no puede moverse (no reacciona con No2). */
 function dueloDodgeLibre(d){
   const t = d.defensor && tokens.get(d.defensor.tokenId);
   if(!t) return;
+  if(dodgeCaido(d.defensor.tokenId)) return;   // 😵 un caído no esquiva (ni Tronco de huída ni el del arco): sin cartel
   if(tokenExpuesto(t)){ toast(`${d.defensor.nombre} está Expuesto: no puede hacer el dodge roll`); return; }
   seleccionar(d.defensor.tokenId);
   // 🏹 Parry a distancia con arco (2026-10-12): el dodge roll es obligatorio para contraatacar: 1 casillero más lejos del atacante, pagando sus No2.
   const arco = !!(d.contacto && d.contacto.dodgeArco);
-  dodgeBanner = {id: d.id, tokenId: d.defensor.tokenId, nombre: d.defensor.nombre, libre: true, motivo: 'un dodge roll que no da ataque de oportunidad', ...(arco ? {arco: true, atacanteId: d.atacante.tokenId} : {})};
+  dodgeBanner = {id: d.id, tokenId: d.defensor.tokenId, nombre: d.defensor.nombre, libre: true, esDodge: true, motivo: 'un dodge roll', atacanteId: (d.atacante && d.atacante.tokenId) || '', ...(arco ? {arco: true} : {}), ...(num(d.contacto && d.contacto.dodgeN) > 0 ? {dodgeN: num(d.contacto.dodgeN)} : {})};
   renderDodgeBanner();
 }
 const dodgeLibreDe = id => !!(dodgeBanner && dodgeBanner.libre && dodgeBanner.tokenId === id);
+/* 🏃 El dodge roll y el ataque de oportunidad (dueño, 2026-11-14: «si el dodge roll primero requiere una tirada de Evasión exitosa, eso ya implica que no
+   hay ataque de oportunidad contra la persona que estás esquivando. Pero si tenés dos rivales adyacentes, uno te ataca, tirás dodge roll, el otro tiene
+   ataque de oportunidad»): al que originó lo que se esquiva (el que atacó, o quien lanzó el área) no le da oportunidad; a los demás rivales pegados, sí.
+   Lo usan oportunidadCorte (js/17) y oportunidadEvaluarRuta (js/02). → null (no está en ningún movimiento especial), {todos: true} (un movimiento libre
+   que no es un dodge roll y no le da oportunidad a nadie: Hit and run, Disparo y repliegue, Bomba de humo, la huida del robo) o {excluir: tokenId}. */
+function dodgeOporDe(id){
+  if(!dodgeBanner || dodgeBanner.tokenId !== id) return null;
+  if(dodgeBanner.libre && !dodgeBanner.esDodge) return {todos: true};
+  return {excluir: String(dodgeBanner.atacanteId || '')};
+}
+/* 🏃 Un dodge roll frenado por un ataque de oportunidad (2026-11-14): mientras el rival decide, el token quedó a mitad de camino; no se revisa todavía si
+   salió del área (antes se resolvía «sigue adentro» al llegar a la casilla donde se frenó, aunque después siguiera su camino). Lo marca js/06 al frenarse
+   y lo saca js/17 al seguir (o si lo atacaron: ahí el cartel del dodge roll sigue, para volver a arrastrar el token). */
+const dodgeFrenado = new Set();
 function renderDodgeBanner(){
   // Con la estética del cuadro del duelo (2026-10-03, pedido del dueño: unificar los carteles de combate): comun/aviso-combate.js.
   if(!dodgeBanner){ AvisoCombate.cartel('dodge', null); return; }
   if(dodgeBanner.libre && dodgeBanner.arco){
     AvisoCombate.cartel('dodge', {icono: '🏹', titulo: `${dodgeBanner.nombre}: dodge roll para contraatacar`, posicion: 'abajo',
-      texto: 'Con el arco, para contraatacar: arrastrá el token 1 o 2 casilleros, más lejos del atacante (tienen que alcanzarte los No2; sin ataque de oportunidad).',
+      texto: 'Con el arco, para contraatacar: arrastrá el token 1 o 2 casilleros, más lejos del atacante (tienen que alcanzarte los No2; quien te atacó no tiene ataque de oportunidad, otro rival pegado sí).',
       botones: [{texto: '✋ No contraataco', alClic: () => { dodgeBanner = null; renderDodgeBanner(); }}]});
     return;
   }
@@ -1419,19 +1847,36 @@ function renderDodgeBanner(){
   }
   if(dodgeBanner.libre){
     AvisoCombate.cartel('dodge', {icono: '🪵', titulo: `${dodgeBanner.nombre} esquivó: dodge roll`, posicion: 'abajo',
-      texto: 'Arrastrá el token hasta 2 casilleros (paga sus No2; sin ataque de oportunidad).',
+      texto: `Arrastrá el token hasta ${num(dodgeBanner.dodgeN) || 2} casilleros (paga sus No2; quien te atacó no tiene ataque de oportunidad, otro rival pegado sí).`,
       botones: [{texto: '✋ Me quedo', alClic: () => { dodgeBanner = null; renderDodgeBanner(); }}]});
     return;
   }
-  AvisoCombate.cartel('dodge', {icono: dodgeBanner.meteoro ? '☄' : dodgeBanner.tormenta ? '🌩' : '🏃', titulo: dodgeBanner.meteoro ? `Le cae el meteoro a ${dodgeBanner.nombre} (${dodgeBanner.meteoro})` : dodgeBanner.tormenta ? `Le cae la tormenta a ${dodgeBanner.nombre} (${dodgeBanner.tormenta})` : `${dodgeBanner.nombre} ganó la Evasión`, posicion: 'abajo',
+  if(dodgeBanner.esquiva){   // 🌩 la ronda de a uno (js/118): por encima de cualquier cuadro, para que nunca quede tapado
+    const el = AvisoCombate.cartel('dodge', {icono: '🏃', titulo: `${dodgeBanner.nombre} esquiva: dodge roll`, posicion: 'abajo',
+      texto: 'Arrastrá el token hasta 2 casilleros para salir del área (paga sus No2): al soltarlo se revisa solo si salió.',
+      botones: [{texto: '🔎 Ver el duelo', sec: true, alClic: () => Duelo.abrir(dodgeBanner.id)}, {texto: '✋ Me quedo donde estoy', alClic: () => dodgeDeclinar()}]});
+    if(el) el.style.zIndex = '99500';
+    return;
+  }
+  AvisoCombate.cartel('dodge', {icono: dodgeBanner.rayo ? '⚡' : dodgeBanner.meteoro ? '☄' : dodgeBanner.tormenta ? '🌩' : '🏃', titulo: dodgeBanner.rayo ? `Le cae el rayo a ${dodgeBanner.nombre} (${dodgeBanner.meteoro})` : dodgeBanner.meteoro ? `Le cae el meteoro a ${dodgeBanner.nombre} (${dodgeBanner.meteoro})` : dodgeBanner.tormenta ? `Le cae la tormenta a ${dodgeBanner.nombre} (${dodgeBanner.tormenta})` : `${dodgeBanner.nombre} ganó la Evasión`, posicion: 'abajo',
     texto: 'Arrastrá el token hasta 2 casilleros para intentar salir del área: al soltarlo se revisa solo si salió.',
     botones: [{texto: '🔎 Ver el duelo', sec: true, alClic: () => Duelo.abrir(dodgeBanner.id)}, {texto: '✋ No me quiero mover', alClic: () => dodgeDeclinar()}]});
 }
 // 🏃 Al soltar el movimiento del que hace el dodge roll de un área, se revisa solo si salió (2026-10-26, dueño: antes había que abrir el duelo
 // y tocar «Ya se movió: revisar», y el cartel seguía diciendo «Arrastrá…» con «No me quiero mover»).
+// 😵 Si el que estaba haciendo el dodge roll cae (un ataque de oportunidad lo dejó en 0), el cartel se cierra solo y queda donde está (el de un área,
+// «se queda»: no le pasa nada, un caído es un cuerpo). Arrastrarlo después ya no cuenta como dodge roll.
+setInterval(() => {
+  if(!dodgeBanner || !dodgeCaido(dodgeBanner.tokenId)) return;
+  const b = dodgeBanner;
+  dodgeBanner = null; renderDodgeBanner();
+  dodgeFrenado.delete(b.tokenId);
+  if(!b.libre && b.id) Duelo.resolverDodge(b.id, false, true).catch(err => console.error('No se pudo cerrar el dodge roll de un caído:', err));
+  else mesaLinea(`💀 ${b.nombre} cayó: se termina su dodge roll`, 'recordatorio');
+}, 1000);
 function dodgeTrasMover(id){
-  if(!dodgeBanner || dodgeBanner.libre || dodgeBanner.tokenId !== id) return;
-  setTimeout(() => { if(dodgeBanner && !dodgeBanner.libre && dodgeBanner.tokenId === id) dodgeDeclinar(); }, 400);
+  if(!dodgeBanner || dodgeBanner.libre || dodgeBanner.tokenId !== id || dodgeFrenado.has(id) || dodgeCaido(id)) return;
+  setTimeout(() => { if(dodgeBanner && !dodgeBanner.libre && dodgeBanner.tokenId === id && !dodgeFrenado.has(id)) dodgeDeclinar(); }, 400);
 }
 async function dodgeDeclinar(){
   if(!dodgeBanner) return;
@@ -1481,7 +1926,7 @@ function lineaPreviewMover(punto){
   objetivosResaltados = new Set([...tokens.entries()].filter(([id, t]) => id !== lp.propioId && set.has(nbPack(t.col, t.fila)) && (!t.oculto || soyGM) && !t.bajoTierra && !tapadoPorNiebla(t)).map(([id]) => id));
   pedirDibujo();
 }
-function conoDeArea(c){ return new Set(zonasSigilo({col: c.col, fila: c.fila, rotacion: num(c.rot)}).cono.map(x => nbPack(x.col, x.fila))); }
+function conoDeArea(c){ return new Set(zonasSigilo({col: c.col, fila: c.fila, rotacion: num(c.rot)}, {area: true}).cono.map(x => nbPack(x.col, x.fila))); }
 // «Por la espalda» (2026-10-03): el atacante está en el punto ciego del defensor — la misma cuña ciega de la visión (VISION_CUNA_CIEGA a cada
 // lado de atrás; las diagonales de atrás sí se ven): pegado, solo el casillero justo de atrás. Y SOLO si el atacante está en sigilo (dueño,
 // 2026-10-03): si el defensor lo puede ver, aunque venga por atrás, se da vuelta para defenderse.
@@ -1491,14 +1936,19 @@ function conoDeArea(c){ return new Set(zonasSigilo({col: c.col, fila: c.fila, ro
 const embestidaUsadas = new Set();
 /* Anillos Comunes (2026-10-06): **Pulso quieto** (PdG) y **Foco** (PdG.Esp, en una habilidad que tira PdG.Esp): si quien ataca no se movió en este
    turno. **Primera sangre**: daño extra en su primer ataque del combate (se gasta al atacar; se libera al volver a narrativo, js/25). */
-function quietoDe(atq, ataque){
-  if(!atq || !atq.id || seMovioEsteTurno(atq.id)) return 0;
+// `dano` (2026-12-09, los Buenos de Puntería Certera y Foco Arcano): con la misma condición, el daño extra (`pulsodano`) o el Ef.Esp extra (`focoefesp`).
+function quietoDe(atq, ataque, dano){
+  // 💍 (2026-11-20) «No se movió ni en esta ronda ni en la anterior» ya no es memoria de esta pantalla: con orden de turnos sale de lo anotado
+  // en la partida (js/126 `quietoActivo`, comun/quieto.js), y recién desde la ronda 2. Sin orden de turnos, como antes.
+  if(!atq || !atq.id) return 0;
+  const activo = typeof quietoActivo === 'function' ? quietoActivo(atq.id) : (!seMovioEsteTurno(atq.id) && !seMovioTurnoAnterior(atq.id));
+  if(!activo) return 0;
   const hab = ataque && ataque.hab;
-  if(!hab) return seMovioTurnoAnterior(atq.id) ? 0 : Math.max(0, Math.round(statPiesDe(atq, 'pulso')));   // el Pulso quieto, como el Foco (dueño, 2026-10-19)
+  if(!hab) return Math.max(0, Math.round(statPiesDe(atq, dano ? 'pulsodano' : 'pulso')));   // el Pulso quieto, como el Foco (dueño, 2026-10-19)
   const tira = hab.tira && (hab.tira.stat || hab.tira);
   if(tira !== 'pdgmg') return 0;
   // 💍 El Foco (dueño, 2026-10-19): si no se movió ni en esta ronda ni en la anterior (el Pulso quieto, igual).
-  return seMovioTurnoAnterior(atq.id) ? 0 : Math.max(0, Math.round(statPiesDe(atq, 'foco')));
+  return Math.max(0, Math.round(statPiesDe(atq, dano ? 'focoefesp' : 'foco')));
 }
 const primeraSangreUsadas = new Set();
 function primeraSangreDe(atq, ataque){
@@ -1535,7 +1985,16 @@ function porLaEspalda(atq, def){
 // sigilo no se suma: lo reemplaza la defensa en 1 (porLaEspalda → `cfg.espalda`, dueño, 2026-10-30: «la del sigilo reemplaza a la otra»).
 function espaldaBono(atq, def, ataque){
   if(!atq || !def || (ataque && ataque.hab) || !enCunaCiega(atq, def)) return 0;
-  return 1 + (pasosSilenciosos(atq) ? 1 : 0);
+  return 1 + (pasosSilenciosos(atq) ? 1 : 0) + Math.max(0, Math.min(3, Math.round(num(ataque && ataque.espaldaMas))));   // + 🗡 Maestría en armas punzantes (2026-11-20: lo trae el ataque, Combatiente.ataqueDeArma)
+}
+// 🦅 Ojo de carancho (2026-11-07, dueño): +1 PdG si quien ataca tiene la pasiva y el defensor algún estado malo activo (Combatiente.conEstadoMalo).
+// La pasiva: un personaje la publica en su resumen; la de un creep la ve el GM en su ficha privada (ordenPasiva, js/102). Vale para el PdG y el PdG.Esp (armas y hechizos); si la habilidad no tira ninguno de los dos, duelo.js no la suma.
+function caranchoBono(atq, def){
+  if(!atq || !def || !dueloEsRival(atq, def) || typeof ordenPasiva !== 'function') return 0;
+  const val = num(ordenPasiva(atq, 'ojoCarancho', 'ojocarancho'));
+  if(!(val > 0)) return 0;
+  const e = estadoDe(def);
+  return e && Combatiente.conEstadoMalo(e.estados) ? Math.round(val) : 0;
 }
 // ¿`atq` está en el punto ciego de `def`? La misma cuña de la visión (VISION_CUNA_CIEGA a cada lado de atrás; las diagonales de atrás se ven).
 function enCunaCiega(atq, def){
@@ -1558,7 +2017,7 @@ function dueloZonaQueda(hab, centro, radio, yo){
     ...(z.contra ? {resistStat: z.contra, tiraStat: z.tira || 'dmgesp', tiraValor: num(z.tiraValor)} : {}),
     enMantenimiento: z.enMantenimiento !== false, cadaPaso: !!z.cadaPaso, inmediata: !!z.inmediata, casteadorRef: String(yo.ref || ''),
     casteadorTipo: yo.tipo === 'creep' ? 'creep' : 'pj', altura: z.altura,   // (inmediata: el hielo, a quien ya está adentro, 2026-10-17) — estos dos quedaban adentro del comentario de arriba hasta el 2026-10-26: la zona de un creep salía «de un personaje» y sin altura
-    directo: !!(hab.dano && (hab.dano.directo || hab.dano.trueDamage)),   // lo que deja una varita de daño directo, también directo (2026-10-07)
+    directo: !!(z.directo || (hab.dano && (hab.dano.directo || hab.dano.trueDamage))),   // lo que deja una varita de daño directo, también directo (2026-10-07); o el piso que lo pide (🍾 la molotov, 2026-12-04)
   }).catch(err => console.error('No se pudo dejar la zona del área:', err));
 }
 /* 💥 Explotar al terminar (2026-10-10, Armadura arcana): lo que absorbió, como daño arcano a cada rival alrededor de quien la tenía. Es la
@@ -1591,21 +2050,47 @@ function dueloElegirAreaMapa(msg){
     if(hab.anula) await anularEn(new Set(celdasFlor(hab.anulaDirigida ? 0 : Math.max(1, radio)).map(o => { const c0 = hexACubo(h); return nbPack(cuboACol(c0.q + o.dq, c0.r + o.dr), cuboAFila(c0.q + o.dq, c0.r + o.dr)); })), yo, hab, todos.filter(t => !propio(t) && dueloEsRival(yo, t)));   // 🚫 la Anulación: lo mágico del área
     if(hab.despeja) despejarEn(enCono || new Set(celdasFlor(Math.max(1, radio)).map(o => { const c0 = hexACubo(h); return nbPack(cuboACol(c0.q + o.dq, c0.r + o.dr), cuboAFila(c0.q + o.dq, c0.r + o.dr)); })), hab.nombre);   // el vendaval
     const objetivos = todos
-      .filter(t => !iniciativaFueraDeJuego(t.id))   // 💀 un caído es un cuerpo esperando que lo revivan: ningún área lo alcanza (P225, dueño, 2026-10-27)
+      .filter(t => !sueltoNoAtacable(t))   // 📦 un token suelto sin vida: no lo alcanza (2026-11-25)
+      .filter(t => !tokenFueraDeCombate(t.id))   // 💀 un caído es un cuerpo esperando que lo revivan: ningún área lo alcanza (P225, dueño, 2026-10-27; ☠ P387 5: el criterio único, js/98)
       // Un área de aliados (2026-10-23, la Oleada sanadora): entran los suyos ocultos (el GM con sus creeps) y él mismo (en un área; la onda, no: los gritos
       // son «no él»); una curación no les llega a los caídos.
-      .filter(t => (!t.oculto || (hab.aliados && soyGM)) && !t.bajoTierra && !etereoDe(t) && (!propio(t) || (hab.aliados && hab.objetivo === 'area')) && (enCono ? enCono.has(nbPack(t.col, t.fila)) : distanciaHex(h, t) <= radio || (h.otro && distanciaHex(h.otro, t) <= radio)))   // (h.otro: la casilla de salida del Remolino)
-      .filter(t => !habEsCura(hab) || !iniciativaFueraDeJuego(t.id))
-      .filter(t => !hab.anula || !(t.tipo === 'pj' && String(t.fichaId || '').includes(SEP_INVOCACION)))   // 🚫 las invocaciones las resuelve anularEn (contra su invocador)
-      .filter(t => !hab.aliados || typeof esInerte !== 'function' || !esInerte(t))   // 🪵 al tótem y al estandarte no les llega lo de apoyo (js/73, 2026-10-25)
+      .filter(t => (!t.oculto || (hab.aliados && soyGM)) && !t.bajoTierra && !etereoDe(t) && (!propio(t) || (hab.aliados && hab.objetivo === 'area') || hab.incluyePropio) && (enCono ? enCono.has(nbPack(t.col, t.fila)) : distanciaHex(h, t) <= radio || (h.otro && distanciaHex(h.otro, t) <= radio)))   // (h.otro: la casilla de salida del Remolino)
+            .filter(t => !hab.anula || !(t.tipo === 'pj' && String(t.fichaId || '').includes(SEP_INVOCACION)))   // 🚫 las invocaciones las resuelve anularEn (contra su invocador)
+      .filter(t => typeof objetoFueraDelArea !== 'function' || !objetoFueraDelArea(t))   // 🚩 un objeto (tótem, estandarte, token suelto con vida) no entra al duelo: a quien lo decide le llega «¿Lo afecta?» (js/139, 2026-11-27, dueño, P372)
       .filter(t => hab.aliados ? !dueloEsRival(yo, t) : (hab.fuegoAmigo || h.linea || dueloEsRival(yo, t)))   // (la línea tiene fuego amigo: dueño, 2026-10-05; `aliados`: solo los suyos, 2026-10-13)
       .filter(t => !hab.conVista || lineaLibre(h, t, solidosSet()))   // la luz (Varita de la luz): todos los rivales que alcanza a ver, en sigilo o no (dueño, 2026-10-05)
       .sort((a, b) => h.linea ? distanciaHex(h, a) - distanciaHex(h, b) : 0)   // en la línea, del más cercano al más lejano (el láser largo pierde 1 por cada uno)
       .map(t => t.id);
-    if(!objetivos.length && hab.anula) return;   // 🚫 la Anulación ya resolvió lo suyo (zonas, invocaciones, el Ojo) en anularEn
-    if(!objetivos.length){ toast(hab.conVista ? `💡 ${hab.nombre || 'La luz'}: no había ningún rival a su alcance` : 'No hay nadie adentro del área'); return; }
-    let habArea = hab, objetivosArea = objetivos;
-    if(hab.tormenta){ const t = tormentaRepartir(hab, objetivos); habArea = t.hab; objetivosArea = t.objetivos; if(!objetivosArea.length) return; }   // Tormenta arcana (js/44)
+    // 🚩 Los objetos con vida que quedaron adentro (js/139): el aviso a quien decide, sin frenar la cascada. Desde el 2026-11-28 (dueño, opción A;
+    // P375) el cartel espera a que termine el duelo del área: se publica cuando el área ya existe (con su id) o, si no hay ningún combatiente, enseguida.
+    let objetosAvisados = false;
+    const objetosAdentro = typeof objetosEnAreaAvisar === 'function' && !hab.aliados && !habEsCura(hab) ? (() => {
+      const adentro = t => enCono ? enCono.has(nbPack(t.col, t.fila)) : distanciaHex(h, t) <= radio || (h.otro && distanciaHex(h.otro, t) <= radio);
+      return todos.filter(t => !propio(t) && !t.bajoTierra && adentro(t) && (hab.fuegoAmigo || h.linea || dueloEsRival(yo, t)));
+    })() : [];
+    const avisarObjetos = espera => {
+      if(objetosAvisados || !objetosAdentro.length) return Promise.resolve([]);
+      objetosAvisados = true;
+      return objetosEnAreaAvisar(objetosAdentro, {efecto: hab.nombre, quienTokenId: mio ? mio.id : '', quienNombre: yo.nombre, ...(espera ? {espera} : {})});
+    };
+    if(!objetivos.length && hab.anula){ avisarObjetos(); return; }   // 🚫 la Anulación ya resolvió lo suyo (zonas, invocaciones, el Ojo) en anularEn
+    // 🙈 Los que esta pantalla no ve (en sigilo, ocultos, en la niebla…) van aparte, sin que el bando que la lanzó se entere (P263, js/130).
+    const ocultosArea = typeof areaOcultosDe === 'function' ? areaOcultosDe(hab, objetivos) : [];
+    const visiblesArea = objetivos.filter(id => !ocultosArea.includes(id));
+    if(!visiblesArea.length){
+      avisarObjetos();   // 🚩 sin combatientes a la vista: el cartel, enseguida
+      toast(hab.conVista ? `💡 ${hab.nombre || 'La luz'}: no había ningún rival a su alcance` : 'No hay nadie adentro del área');   // (lo mismo que si no hubiera nadie)
+      if(ocultosArea.length) await areaLanzarOcultos({hab, casteador, h, radio, ocultos: ocultosArea, deArea: ''});
+      return;
+    }
+    let habArea = hab, objetivosArea = visiblesArea;
+    // 🌩☄ La Tormenta arcana y el Meteoro, de a uno (2026-11-13, dueño): el d20, la ronda de «¿Esquiva?», la lluvia y el daño (js/118).
+    if((hab.tormenta || hab.meteoro) && typeof secuenciaArea === 'function'){
+      const avisados = avisarObjetos({seq: true});   // 🚩 el cartel, cuando termina la secuencia (o se corta)
+      Promise.resolve().then(() => secuenciaArea({yo, casteador, hab, centro: {col: h.col, fila: h.fila}, radio, objetivos}))
+        .catch(err => console.error('La secuencia del área:', err)).then(() => avisados.then(objetosEnAreaSoltar));
+      return;
+    }
     // 💥 La onda del Shockwave, para todas las pantallas (js/94, 2026-11-03), y el duelo recién cuando se terminó de ver (dueño, el mismo día: «el
     // menú del duelo se abrió antes de que se terminara de apreciar la animación. Dale un margen de algunos ms»).
     // Desde el 2026-11-03 también las otras ondas (Pisotón, Nova arcana, Remolino, Grito…) y el cono del Sonic Boom, cada una con su variante.
@@ -1617,12 +2102,21 @@ function dueloElegirAreaMapa(msg){
       try{ ondaFxPublicar(mio.id, radio, `${nombreDe(mio)}: ${String(hab.nombre || 'Shockwave').replace(/^[^\wÁÉÍÓÚáéíóúÑñ]+/, '')}`, {variante: ondaVar, ang}); }catch(err){ console.error('No se pudo publicar la onda:', err); }
       await new Promise(r => setTimeout(r, ((window.FxOnda && FxOnda.DURACION) || 1700) + 400));
     }
+    // ✨ La Lanza arcana (js/120, 2026-11-19): la carga, la lanza que recorre la línea y las chispas en cada uno; el duelo, cuando ya se vio.
+    if(h.linea && mio && typeof lanzaFxEs === 'function' && lanzaFxEs(hab)){
+      try{ await lanzaFxPublicar(mio.id, {col: mio.col, fila: mio.fila}, h.linea, objetivosArea); }catch(err){ console.error('No se pudo publicar la Lanza:', err); }
+      await new Promise(r => setTimeout(r, LANZA_DUR + 350));
+    }
     try{
-      await coleccionAreas().add({
+      const refArea = await coleccionAreas().add({
         casteador, hab: Duelo.limpiarHab(habArea), centro: {col: h.col, fila: h.fila, ...(h.cono ? {cono: true, rot: h.rot} : {}), ...(h.linea ? {linea: h.linea} : {}), mapa: mapaMostrado}, radio, objetivos: objetivosArea, duelos: [], indice: 0, estado: AREA_EN_CURSO,
         creadoPor: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp(),
       });
+      avisarObjetos({areas: [refArea.id]});   // 🚩 el cartel, cuando termine la cascada de esta área
+      if(msg.alLanzar){ try{ msg.alLanzar(); }catch(err){ console.error('Después de lanzar el área:', err); } }   // 🌋 el d10 del Temblor subterráneo de un personaje (js/11)
+      if(ocultosArea.length) await areaLanzarOcultos({hab, casteador, h, radio, ocultos: ocultosArea, deArea: refArea.id});
     }catch(err){
+      avisarObjetos();   // (no se pudo lanzar el área: que el cartel no se pierda)
       console.error('No se pudo lanzar el hechizo de área:', err);
       toast(err && err.code === 'permission-denied' ? 'No se pudo: faltan publicar las reglas nuevas de Firestore (areas)' : 'No se pudo lanzar el hechizo de área: ' + String((err && err.message) || err).slice(0, 120));
     }
@@ -1664,14 +2158,29 @@ function dueloElegirAreaMapa(msg){
   if(msg.centroFijo){ lanzar({col: msg.centroFijo.col, fila: msg.centroFijo.fila}); return; }
   // El centro, cerca (2026-10-13, Golpe al piso): a `centroAlcance` casillas o menos, y no en la propia casilla.
   const cAlc = Math.round(num(hab.centroAlcance)), mioC = cAlc > 0 ? [...tokens.values()].find(propio) : null;
-  const pedirCentro = () => elegirDestino(async h => {
+  // El alcance del centro: el de la habilidad o, si no trae (un arma de área como la Varita de la bola de fuego), el Rango de quien la usa
+  // (2026-11-29, P422: es lo que se marca; fuera de eso, se pregunta, como siempre).
+  const areaAlcance = () => {
+    const mio = [...tokens.values()].find(propio);
+    let alc = Math.round(num(msg.ataque && msg.ataque.alcance));
+    if(!(alc > 0) && mio && typeof rangoDeToken === 'function') alc = Math.round(num((rangoDeToken(mio) || {}).rng));
+    return {alc, mioA: alc > 0 ? mio : null};
+  };
+  const pedirCentro0 = () => elegirDestino(async h => {
     if(!(await cegueraPermite([...tokens.values()].find(propio), h))){ pedirCentro(); return; }   // 🙈 ciego
     // El centro, dentro del alcance de quien la usa (2026-10-20, la Luz cegadora: «el rango del caster»): si queda más lejos, avisa (lo decide la mesa).
-    const alc = Math.round(num(msg.ataque && msg.ataque.alcance)), mioA = alc > 0 ? [...tokens.values()].find(propio) : null;
+    const {alc, mioA} = areaAlcance();
     if(mioA && distanciaHex(mioA, h) > alc && !(await AvisoCombate.preguntar(`Ese centro queda a ${distanciaHex(mioA, h)} casillas: fuera de tu alcance (${alc}). ¿Lanzar igual? (lo decide la mesa)`, {icono: '🌀', titulo: 'Fuera de alcance', si: 'Lanzar igual', no: 'Elegir otro'}))){ pedirCentro(); return; }
     if(mioC){ const d = distanciaHex(h, mioC); if(d < 1 || d > cAlc){ toast(cAlc === 1 ? 'Tiene que caer en una casilla pegada a quien la usa' : `Tiene que caer a ${cAlc} casillas o menos (no en la propia)`); pedirCentro(); return; } }
     lanzar(h);
-  }, `<b>🌀 ${hab && hab.nombre ? esc(hab.nombre) + ': marcá el centro del área' : 'Elegí el centro del área'}</b> <span>clic en el mapa (${Combatiente.areaTxt(radio)}${mioC ? cAlc === 1 ? ', en una casilla pegada' : `, a ${cAlc} o menos` : ''}) · Esc o clic derecho cancelan</span>`, true, cancelado);
+  }, `<b>🌀 ${hab && hab.nombre ? esc(hab.nombre) + ': marcá el centro del área' : 'Elegí el centro del área'}</b> <span>clic en el mapa (${Combatiente.areaTxt(radio)}${mioC ? cAlc === 1 ? ', en una casilla pegada' : `, a ${cAlc} o menos` : ''}) · Esc o clic derecho cancelan</span>`, true, cancelado, areaCentroMarca());
+  // 🟦 Dónde puede ir el centro (js/144): a `centroAlcance` (no la propia) o dentro de su alcance; fuera del alcance se puede igual (lo decide la mesa).
+  const areaCentroMarca = () => {
+    if(mioC) return {desde: mioC, rango: cAlc, minimo: 1};
+    const {alc, mioA} = areaAlcance();
+    return mioA ? {desde: mioA, rango: alc, conDesde: true} : null;
+  };
+  const pedirCentro = () => { pedirCentro0(); if(typeof areaPrevia === 'function') areaPrevia(radio); };   // 👁 el área sigue al mouse (js/118)
   pedirCentro();
 }
 
@@ -1689,20 +2198,26 @@ function actualizarMuerteMapa(){
   const m = (r && r.muerto && num(r.hp) <= 0) ? (r.muerto.activo !== undefined ? r.muerto : {activo: true, turnos: num(r.muertoTurnos), definitivo: !!r.muertoDef}) : (!soyGM ? muerteIframe : null);
   const muerto = !!(m && m.activo);
   if(!muerto){ if(el) el.hidden = true; return; }
+  const entra = !el || el.hidden;   // 💀 recién cae: la entrada con el fogonazo (js/148)
   if(!el){
     el = document.createElement('div');
     el.id = 'muerte-mapa';
     el.style.cssText = 'position:fixed;inset:0;z-index:60;pointer-events:none;background:radial-gradient(ellipse at center,rgba(150,0,0,.05) 35%,rgba(150,0,0,.22) 100%);box-shadow:inset 0 0 110px rgba(190,0,0,.25)';
     el.innerHTML = '<div id="muerte-mapa-txt" style="position:absolute;top:14px;left:50%;transform:translateX(-50%);text-align:center;color:#FFB4B4;font-family:\'Space Mono\',monospace;text-shadow:0 0 10px #000;background:rgba(40,0,0,.55);padding:8px 16px;border-radius:8px"></div>' +
-      '<button type="button" id="muerte-mapa-revivir" class="btn" style="position:absolute;bottom:26px;left:50%;transform:translateX(-50%);pointer-events:auto;padding:10px 22px;font-size:15px;font-weight:700;background:#7A1E1E;border:1px solid #FF7E7E;color:#fff">✚ Revivir</button>';
+      '<button type="button" id="muerte-mapa-revivir" class="btn" style="position:absolute;bottom:26px;left:50%;transform:translateX(-50%);pointer-events:auto;padding:10px 22px;font-size:15px;font-weight:700;background:#7A1E1E;border:1px solid #FF7E7E;color:#fff">✚ Revivir</button>' +
+      // ☥ (2026-11-20) Con más de una forma de volver (Pacto, Ankh en el cinturón, Llama): el botón para elegir, mientras siga caído (js/98).
+      '<button type="button" id="muerte-mapa-volver" class="btn" style="position:absolute;bottom:76px;left:50%;transform:translateX(-50%);pointer-events:auto;padding:10px 22px;font-size:15px;font-weight:700;background:#5A4A12;border:1px solid #FFD86B;color:#fff">☥ ¿Con qué volvés? Elegí</button>';
     document.body.appendChild(el);
     el.querySelector('#muerte-mapa-revivir').onclick = () => revivirPersonajePropio(fichaPrincipalId());   // el mismo ✚ del token (js/98, 2026-11-04)
+    el.querySelector('#muerte-mapa-volver').onclick = () => { if(typeof volverPreguntar === 'function') volverPreguntar(fichaPrincipalId()); };
   }
   el.hidden = false;
   $('#muerte-mapa-txt').innerHTML = m.definitivo
     ? '<b>TE HAS MORIDO BIEN MUERTO Y YA NO HAY VUELTA ATRÁS</b>'
     : `<div style="font-size:11px;letter-spacing:.14em">INCONSCIENTE · turnos hasta morir</div><div style="font-size:34px;font-weight:700;line-height:1.1">${fmt(num(m.turnos))}</div>`;
   $('#muerte-mapa-revivir').style.display = m.definitivo ? 'none' : '';
+  $('#muerte-mapa-volver').style.display = !m.definitivo && typeof volverFormas === 'function' && volverFormas(fid) ? '' : 'none';
+  if(entra && typeof caidaEntrada === 'function') caidaEntrada(el);
 }
 
 // Aplica el daño de un duelo al HP del defensor (solo corre en el mapa del GM, ver comun/duelo.js). Reutiliza «Recibe daño»: Invulnerable y Escudo mágico valen.
@@ -1711,86 +2226,108 @@ function actualizarMuerteMapa(){
    (el daño del golpe con el multiplicador del crítico, ANTES de restar la Defensa: lo resista o no la armadura), directo a la vida. Solo si el golpe hizo daño (no si el defensor era
    Invulnerable). Lo aplica el mapa del GM, como el resto del daño del duelo. Desde el 2026-10-07 solo el daño físico: el especial lo devuelve el Espejo.
    Espejo (dueño, 2026-10-07): el mismo 1/4 del daño ESPECIAL que recibe (el de una habilidad o arma especial que ignora la Defensa, y el daño elemental
-   de un arma), antes de la Defensa especial, a cualquier distancia — también en un área (cada objetivo con Espejo devuelve lo suyo). */
+   de un arma), antes de la Defensa especial, a cualquier distancia. Desde el 2026-11-08 (dueño) ni las Espinas ni el Espejo devuelven un área, un
+   golpe que siguió de largo ni nada indirecto (veneno, sangrado, trampas, zonas, el salto del rayo): Combatiente.devuelveElGolpe. */
 async function dueloTieneEstado(d, flag, nombre){
   const td = tokens.get(d.defensor.tokenId);
   if(!td) return false;
-  const con = l => (l || []).some(e => e && e.activo !== false && (e[flag] || e.nombre === nombre));
-  if(td.tipo === 'creep'){ const sc = creepPrivadoDe(td.fichaId); return !!(sc && con(sc.estados)); }
+  // 🌵 Una sola vez aunque haya varias fuentes (dueño, 2026-11-08: «las espinas no se suman»): Combatiente.devuelveDano solo dice sí o no.
+  // → 0 si no lo tiene; si lo tiene, la fracción que devuelve (4 = un cuarto; 2 = la mitad, el Aura de espinas de nivel 2, P467).
+  const con = (l, eq) => Combatiente.devuelveDano(l, eq, flag, nombre) ? Combatiente.fraccionDevuelta(l, flag, nombre) : 0;
+  if(td.tipo === 'creep'){ const sc = creepPrivadoDe(td.fichaId); return sc ? con(sc.estados, sc.equipo) : 0; }   // el creep: también la pieza puesta (Escudo de pinchos…)
   // Una invocación (2026-10-02, paso 4 etapa 4e): sus estados, de la parte `invocaciones` de su dueño.
-  if(String(td.fichaId).includes(SEP_INVOCACION)){ const inv = await invDeToken(td); return !!(inv && con(inv.estados)); }
+  if(String(td.fichaId).includes(SEP_INVOCACION)){ const inv = await invDeToken(td); return inv ? con(inv.estados, inv.equipo) : 0; }
   const f = fichasPub.get(td.fichaId);
-  return !!(f && f.resumen && con(f.resumen.estados));
+  return f && f.resumen ? con(f.resumen.estados) : 0;   // la ficha ya trae el estado de la pieza en sus estados
 }
 async function dueloDevolverDano(d, base, flag, nombre){
-  const monto = Math.ceil(num(base) / 4);
+  let monto = Combatiente.montoDevuelto(base);   // 1/4, una vez
   try{
-    if(!(await dueloTieneEstado(d, flag, nombre))) return null;
+    const frac = await dueloTieneEstado(d, flag, nombre);
+    if(!frac) return null;
+    monto = Combatiente.montoDevuelto(base, frac);   // (la mitad con el Aura de espinas de nivel 2)
     const ta = tokens.get(d.atacante.tokenId);
     const quien = d.atacante.nombre;
     if(!ta) return {quien, monto, manual: true, motivo: 'el token del atacante ya no está en el mapa'};
     // Directo a la vida (no se resta la Defensa); a una invocación, en la parte `invocaciones` de su dueño (danioInv, 2026-10-02).
     const res = ta.tipo === 'pj' && String(ta.fichaId).includes(SEP_INVOCACION) ? await danioInv(ta, String(monto), true)
       : ta.tipo === 'creep' ? await danioCreep(ta, String(monto), true) : await danioPj(ta, String(monto), true);
-    return {quien, monto, recibido: num(res.r.recibido), hpAntes: num(res.previo), hpDespues: num(res.nuevo)};
+    return {quien, monto, recibido: num(res.r.recibido), hpAntes: num(res.previo), hpDespues: num(res.nuevo), ...(frac === 2 ? {frac} : {})};
   }catch(err){
     console.error(`No se pudo aplicar ${nombre === 'Espejo' ? 'el Espejo' : 'las Espinas'}:`, err);
     return {quien: d.atacante.nombre, monto, manual: true, motivo: 'falló la escritura'};
   }
 }
 async function dueloEspinas(d, golpe, especial){
-  if(especial || (d.ataque && d.ataque.rango)) return null;
+  // 🌀 el Barrido (un giro con el arma) va al duelo como una habilidad (`rango`), pero es cuerpo a cuerpo: sí devuelve (dueño, 2026-11-08)
+  if(especial || (d.ataque && d.ataque.rango && !Combatiente.esGiro(d.hab))) return null;
+  if(!Combatiente.devuelveElGolpe(d, 'espinas')) return null;   // 🌵 un área o un golpe que siguió de largo: no (dueño, 2026-11-08)
   if(!(d.resultado === 'pego' || d.resultado === 'mitad') || !(num(golpe) > 0)) return null;
   return dueloDevolverDano(d, golpe, 'espinas', 'Espinas');
 }
 async function dueloEspejo(d, especial){
   if(!(num(especial) > 0)) return null;
+  if(!Combatiente.devuelveElGolpe(d, 'espejo')) return null;   // 🪞 un área (una Bola de fuego, un cono, la Tormenta…): no (dueño, 2026-11-08)
   return dueloDevolverDano(d, especial, 'espejo', 'Espejo');
 }
 
 /* Drena (2026-10-02, Drenar Vida): quien usó la habilidad se cura lo que el objetivo perdió de verdad (`monto`); lo que pasa de su vida
-   máxima queda como Vida extra, hasta `drenaTope` % del máximo (sumado al que ya tenía). A un personaje, la vida en su parte
+   máxima queda como Vida extra (si la habilidad lo dice: `drenaTope` > 0), hasta el tope común del 50 % del máximo (sumado al que ya tenía, P354). A un personaje, la vida en su parte
    `general` (como dueloCurar) y el Excedente por su cola de estados (comun/recibidos.js); a un creep, todo en sus datos; a una invocación,
    la vida (el excedente, a mano). */
+// 🩸 Toda transferencia de vida se ve con la animación de la Transfusión (dueño, 2026-11-14): lo que drena una habilidad, un arma o la Varita
+// chupasangre viaja del golpeado a quien pegó (js/92; espera a que se cierren los cuadros). La Luz sanadora (`sinExtra`) no: es una cura de luz.
 async function dueloDrenar(d, monto, opts){
+  const r = await dueloDrenarBase(d, monto, opts);
+  try{
+    if(r && !r.manual && num(r.monto) > 0 && !(opts && opts.sinExtra) && !String(r.nota || '').startsWith('🪱')
+      && d.defensor && d.atacante && d.defensor.tokenId !== d.atacante.tokenId && typeof transfusionFxPublicar === 'function')
+      transfusionFxPublicar(d.defensor.tokenId, d.atacante.tokenId, `${d.atacante.nombre} le saca vida a ${d.defensor.nombre}`, `${d.hab ? d.hab.nombre : (d.ataque && d.ataque.armaNombre) || 'Drenaje'}: +${fmt(num(r.monto))} de vida`);
+  }catch(e){}
+  return r;
+}
+async function dueloDrenarBase(d, monto, opts){
   const quien = d.atacante.nombre;
   monto = Math.max(0, Math.round(num(monto)));
   if(!monto) return {quien, monto: 0, nota: 'no hizo daño: no drena nada'};
   const ta = tokens.get(d.atacante.tokenId);
   if(!ta) return {quien, monto, manual: true, motivo: 'el token de quien la usó ya no está en el mapa'};
   const pct = opts && opts.sinExtra ? 0 : Math.max(0, num(d.hab && d.hab.dano ? d.hab.dano.drenaTope : 0));   // (☀ la Luz sanadora: nunca pasa el máximo) la Vida extra: solo las habilidades que lo dicen (un arma, no)
-  // Toda la Vida extra que ya tiene (2026-10-07: se suman, cada una aparte); el drenaje le agrega solo lo que falta para el tope.
-  const excedenteDe = estados => (estados || []).filter(x => x && x.activo !== false && (x.excedenteVida || x.excedente || x.nombre === 'Excedente de vida' || x.nombre === 'Vida extra'))
-    .reduce((a, e) => a + num(e.escudoMagicoActual ?? e.escudo ?? e.escudoMagico), 0);
+  // ❤ El tope es el común (P354, 2026-11-26: el 50 % del máximo, `Combatiente.vidaExtraEntra`); `drenaTope` > 0 solo dice que la habilidad da Vida extra.
+  const drenaFuente = d.hab ? d.hab.nombre : ((d.ataque && d.ataque.armaNombre) || '');   // ❤ de dónde viene la Vida extra (2026-11-26)
   try{
     if(ta.tipo === 'creep'){
       const r = await modificarCreep(ta.fichaId, sc => {
         const robo = Combatiente.curaRobada(num(sc.hp), monto, sc.estados);   // 🪱 con una Sanguijuela, lo drenado se lo lleva quien la lanzó (2026-11-03)
         if(robo) return {previo: num(sc.hp), nuevo: num(sc.hp), robo};
         const previo = num(sc.hp), max = num(sc.hpMax) > 0 ? num(sc.hpMax) : previo + monto;
-        sc.hp = Math.min(max, previo + Combatiente.curaQueEntra(previo, monto, sc.estados));   // 🌑 con una herida que no deja curarse, no se cura (2026-10-26)
-        const sobra = monto - (sc.hp - previo), tope = Math.floor(max * pct / 100), antes = excedenteDe(sc.estados);
-        const exc = sobra > 0 && tope > antes ? Math.min(tope, antes + sobra) - antes : 0;
-        if(exc) EstadosAplicar.aplicarACreep(sc, {nombre: 'Vida extra', escudoMagico: exc});
-        return {previo, nuevo: sc.hp, exc};
+        sc.hp = Math.max(0, Math.min(max, previo + Combatiente.curaQueEntra(previo, monto, sc.estados)));   // 🌑 con una herida que no deja curarse, no se cura (2026-10-26) · 🏜 con Sequía, le saca (2026-12-09)
+        const sobra = sc.hp < previo ? 0 : monto - (sc.hp - previo);
+        const veR = sobra > 0 && pct > 0 ? Combatiente.vidaExtraEntra(sc.estados, sobra, max) : null;   // ❤ el tope común del 50 % (P354)
+        const exc = veR ? veR.suma : 0;
+        if(exc) EstadosAplicar.aplicarACreep(sc, {nombre: 'Vida extra', escudoMagico: exc, fuente: drenaFuente});   // ❤ con su origen (2026-11-26)
+        return {previo, nuevo: sc.hp, exc, veTope: Combatiente.vidaExtraTopeTxt(veR, {su: true})};
       });
       if(r.robo){ const c = curaRobadaMapa(r, quien); return {quien, monto, hpAntes: r.previo, hpDespues: r.previo, nota: c.robada}; }
-      return {quien, monto, hpAntes: r.previo, hpDespues: r.nuevo, ...(r.exc ? {excedente: r.exc} : {})};
+      return {quien, monto, hpAntes: r.previo, hpDespues: r.nuevo, ...(r.exc ? {excedente: r.exc} : {}), ...(r.veTope ? {nota: 'Vida extra ' + r.veTope} : {})};
     }
     if(String(ta.fichaId).includes(SEP_INVOCACION)){
       const r = await dueloCurarInv(ta, monto);
       if(r.robada) return {quien, monto, hpAntes: num(r.previo), hpDespues: num(r.previo), nota: r.robada};
+      if(r.seca) return {quien, monto, hpAntes: num(r.previo), hpDespues: num(r.nuevo), nota: Combatiente.sequiaTxt(num(r.nuevo) - num(r.previo))};   // 🏜 (2026-12-09)
       const sobra = monto - (num(r.nuevo) - num(r.previo));
       return {quien, monto, hpAntes: num(r.previo), hpDespues: num(r.nuevo), ...(sobra > 0 && pct ? {nota: `lo que pasa del máximo (${sobra}), a mano`} : {})};
     }
     const r = await dueloCurar(ta, monto);
     if(r.robada) return {quien, monto, hpAntes: num(r.previo), hpDespues: num(r.previo), nota: r.robada};
+    if(r.seca) return {quien, monto, hpAntes: num(r.previo), hpDespues: num(r.nuevo), nota: Combatiente.sequiaTxt(num(r.nuevo) - num(r.previo))};   // 🏜 (2026-12-09)
     const sobra = monto - (num(r.nuevo) - num(r.previo));
     const f = fichasPub.get(ta.fichaId), rs = (f && f.resumen) || {};
-    const max = num(rs.hpMax) > 0 ? num(rs.hpMax) : num(r.nuevo), tope = Math.floor(max * pct / 100), antes = excedenteDe(rs.estados);
-    const exc = sobra > 0 && tope > antes ? Math.min(tope, antes + sobra) - antes : 0;
-    if(exc) await EstadosAplicar.encolarPj({fichaId: ta.fichaId, duenoUid: ta.duenoUid, spec: {nombre: 'Vida extra', escudoMagico: exc}, origen: `${quien} · ${d.hab ? d.hab.nombre : (d.ataque.armaNombre || 'su arma')}`});
-    return {quien, monto, hpAntes: num(r.previo), hpDespues: num(r.nuevo), ...(exc ? {excedente: exc} : {})};
+    const max = num(rs.hpMax) > 0 ? num(rs.hpMax) : num(r.nuevo);
+    const veR = sobra > 0 && pct > 0 ? Combatiente.vidaExtraEntra(rs.estados, sobra, max) : null;   // ❤ el tope común del 50 % (P354)
+    const exc = veR ? veR.suma : 0, veTope = Combatiente.vidaExtraTopeTxt(veR, {su: true});
+    if(exc) await EstadosAplicar.encolarPj({fichaId: ta.fichaId, duenoUid: ta.duenoUid, spec: {nombre: 'Vida extra', escudoMagico: exc, fuente: drenaFuente}, origen: `${quien} · ${d.hab ? d.hab.nombre : (d.ataque.armaNombre || 'su arma')}`});
+    return {quien, monto, hpAntes: num(r.previo), hpDespues: num(r.nuevo), ...(exc ? {excedente: exc} : {}), ...(veTope ? {nota: 'Vida extra ' + veTope} : {})};
   }catch(err){
     console.error('No se pudo aplicar el drenaje:', err);
     return {quien, monto, manual: true, motivo: 'falló la escritura'};
@@ -1807,7 +2344,103 @@ function magFrenos(r){
 /* 🧮 `o.simular` (2026-11-04, dueño: «el cuadro de la cuenta del daño debe aparecer antes del botón "aplicar el daño". Al aplicar uno ya debe saber cuánto
    va a ser»): la misma cuenta, sin escribir nada ni disparar efectos (Espinas, drenar, el rayo que salta…): la vista previa del duelo (cfgEscuchar.previa). Lo
    que todavía no se sabe (el 1d6 del Orbe salvaje) no entra; el elemental del arma se cuenta como si los escudos no lo frenaran después del golpe. */
+/* 📦 Un token suelto con vida (2026-11-23, dueño: «que se lo pueda elegir como objetivo de ataques… y hasta ahí nomás»): un objeto. Se defiende solo con
+   «Evasión 1» (no se mueve: `sueltoHooksDuelo`, lo contesta la pantalla de quien lo puso), no tiene Defensa, ni escudos, ni resistencias, ni estados:
+   el golpe (con el crítico, si salió) entra entero a su vida, que vive en el token (`hp`, de 0 a `hpMax`) y no baja de 0. Lo escribe la pantalla del
+   GM (como todo daño del duelo). El «✍ Otro valor» se aplica tal cual. P305–P307. */
+async function dueloDanoSuelto(d, t, base, simular){
+  const dn = d.dano || {};
+  const aMano = dn.aMano && !simular ? {valor: Math.max(0, Math.round(num(dn.aMano.valor))), sugerido: Math.max(0, Math.round(num(dn.aMano.sugerido)))} : null;
+  const g = TokensAuto.sueltoGolpe(t, aMano ? aMano.valor : base.golpe);
+  if(!g) return {...base, manual: true, motivoManual: 'el token ya no tiene vida'};
+  if(!simular && g.entro > 0){
+    try{ await coleccionTokens().doc(d.defensor.tokenId).update({hp: g.despues}); }
+    catch(err){
+      console.error('No se pudo bajar la vida del token suelto:', err);
+      return {...base, manual: true, motivoManual: err && err.code === 'permission-denied' ? 'faltan pegar las reglas nuevas de Firestore (la vida de los tokens sueltos)' : 'no se pudo bajar su vida'};
+    }
+  }
+  const cuenta = aMano ? [{s: '', txt: 'El duelo sugería', v: aMano.sugerido}, {s: '=', txt: '✍ se aplicó a mano: entra a la vida', v: g.entro, f: 1}]
+    : [{s: '', txt: 'Golpe', v: base.golpe}, {s: '=', txt: 'es un objeto, sin Defensa: entra entero', v: g.entro, f: 1}];
+  return {...base, ignoraDef: true, cuenta, ...(aMano ? {aMano} : {}), defensa: 0, recibido: g.entro, absorbido: 0, invulnerable: false,
+    hpAntes: g.antes, hpDespues: g.despues, hpMax: g.max, ...(g.despues <= 0 && g.antes > 0 ? {roto: true} : {})};
+}
+// Lo que el duelo le pide a un token suelto con vida cuando lo atacan (2026-11-23): defenderse con «Evasión 1» (no se mueve), sin resistencia a crítico.
+// Contesta la pantalla de quien lo puso (el GM, uno suyo); si no está, el GM lo escribe a mano en el cuadro («✍ Elegir manualmente»). Va en `hooksLocal`
+// del mapa (js/14), antes que las zonas del GM.
+function sueltoHooksDuelo(lado){
+  const t = lado && lado.tokenId ? tokens.get(lado.tokenId) : null;
+  if(!t || !TokensAuto.sueltoVida(t) || !fbUsuario || t.duenoUid !== fbUsuario.uid) return null;
+  const mio = l => !!(l && l.tokenId === lado.tokenId);
+  const r1 = (modo) => ({formula: modo === 'eva' ? '1 (es un objeto: no se mueve)' : '0 (es un objeto)', rolls: [], mod: modo === 'eva' ? 1 : 0, total: modo === 'eva' ? 1 : 0, estados: []});
+  const publicar = (origen, r) => { mesaPublicar(origen, t.tipo === 'creep' ? {...r, quien: 'GM', desde: 'gm'} : r); window.dispatchEvent(new CustomEvent('tirada-registrada', {detail: {origen, r}})); };
+  return {
+    soy: mio,
+    registrarTirada: publicar,
+    opcionesDefensa: () => [{modo: 'evasion', etiqueta: '🪨 Evasión 1 (es un objeto)', info: ['No se mueve: su Evasión es 1, sin tirar', 'No tiene Defensa: el golpe entra entero a su vida']}],
+    defender: () => publicar(`${nombreDe(t)} · Evasión`, r1('eva')),
+    resistenciaCritico: () => 0,
+    puedeParry: () => false,
+    habValor: (d, quien) => quien === 'atacante' ? '' : '1',
+    habTirar: (d, quien, modo) => {
+      if(quien === 'atacante') return;
+      const c = d.hab && (d.hab.contra || []).find(x => x.modo === modo);
+      publicar(`${nombreDe(t)} · ${c ? c.etq : 'Evasión'}`, r1(modo === 'eva' || /evasi/i.test(c ? c.etq : '') ? 'eva' : 'otro'));
+    },
+  };
+}
+/* 📦 Un token suelto SIN vida no se puede atacar (2026-11-25, dueño: «no se debería poder atacar un token suelto»): ni brilla ni se lo puede elegir
+   como objetivo de un ataque o de una habilidad dirigida, no entra en un área y no da ataque de oportunidad. Excepción: el token viejo de un creep sin
+   vincular, que el GM vincula al atacarlo (dueloVincularSiFalta) si hay un creep con ese nombre. La última puerta es `Duelo.crear` (comun/duelo.js),
+   que lee el token completo con `window.dueloTokenDe`. */
+function sueltoNoAtacable(t){
+  if(!t || !TokensAuto.sueltoSinVida(t)) return false;
+  if(t.tipo === 'creep' && soyGM){
+    const nom = String(t.nombre || '').trim().toLowerCase();
+    if(nom && [...creepsPub.values()].some(c => String(c.nombre || '').trim().toLowerCase() === nom)) return false;
+  }
+  return true;
+}
+// 🐝 El nombre del dueño de una invocación (`fichaId~invId`) para «invocación de …» en el cuadro del duelo (comun/duelo.js tipoTxt, 2026-11-30).
+window.dueloDuenoInv = ref => {
+  const base = String(ref || '').split(SEP_INVOCACION)[0];
+  for(const [, x] of tokens) if(x && x.tipo !== 'creep' && String(x.fichaId || '') === base) return nombreDe(x);
+  return '';
+};
+window.dueloTokenDe = tokDef => {
+  const t = tokDef && tokDef.id ? tokens.get(tokDef.id) : null;
+  return t ? {...t, id: tokDef.id, ...(tokDef.fichaId ? {fichaId: tokDef.fichaId} : {})} : tokDef;
+};
+/* 💥 Un objeto que llega a 0 de vida (P307 d, dueño 2026-11-23): a quien lo puso le aparece un aviso para que lo saque. No se borra solo. Lo dispara
+   `escucharTokens` (js/09) en la pantalla de quien lo puso, venga de donde venga el golpe (un duelo, la vida a mano, Ctrl+Z). */
+const sueltoRotoAvisados = new Set();
+async function sueltoRotoAviso(id){
+  const t = tokens.get(id);
+  if(!t || !fbUsuario || t.duenoUid !== fbUsuario.uid || sueltoRotoAvisados.has(id)) return;
+  sueltoRotoAvisados.add(id);
+  try{
+    const si = await AvisoCombate.preguntar(TokensAuto.SE_ROMPIO_TXT(nombreDe(t)), {icono: '💥', titulo: 'Se rompió', si: 'Sacarlo del mapa', no: 'Dejarlo'});
+    const t2 = tokens.get(id);
+    if(!si || !t2 || !puedoBorrar(t2)) return;
+    const v = TokensAuto.sueltoVida(t2);
+    if(v && v.hp > 0){ toast(`${nombreDe(t2)} ya no está en 0 de vida: no lo saco`); return; }
+    await coleccionTokens().doc(id).delete();
+    toast(`🗑 ${nombreDe(t2)} salió del mapa`);
+  }catch(err){ console.error('No se pudo sacar el objeto roto:', err); toast('No se pudo sacar el token'); }
+  finally{ sueltoRotoAvisados.delete(id); }
+}
+// 🙈 (P320, 2026-11-24) el daño de un duelo oculto se aplica con el contexto de js/130: lo que salta con el golpe (talismanes, anillos, drenaje…) no lo
+// delata. La vista previa no escribe nada: va directo.
 async function dueloAplicarDano(d, o){
+  if(!(o && o.simular) && typeof deshacerFoto === 'function') await deshacerFoto(d).catch(err => console.error('Deshacer: la foto de antes', err));   // ↩ cómo estaba, por si se deshace con Enyetar (js/138)
+  if((o && o.simular) || typeof areaOcultaCon !== 'function') return dueloAplicarDanoBase(d, o);
+  // 🕶 Si el golpe lo delató, el duelo lo anota (`dano.delatado`): lo que sigue de ese duelo (la cuenta del daño, el resumen) va a la vista de todos,
+  // también en la ficha suelta y GM Tools, que no tienen mapa para mirar si se lo ve (cola, 2026-11-24).
+  let delatado = false;
+  const info = await areaOcultaCon(d, async () => { const r = await dueloAplicarDanoBase(d, o); delatado = !!(areaOcultaCtx && areaOcultaCtx.delatado); return r; });
+  return delatado && info && typeof info === 'object' ? {...info, delatado: true} : info;
+}
+async function dueloAplicarDanoBase(d, o){
   const simular = !!(o && o.simular);
   const dn = d.dano, t = tokens.get(d.defensor.tokenId);
   const critReal = d.resultado === 'pego' && d.crit && d.crit.critico;   // un crítico siempre ignora la Defensa, aunque el d20 no multiplique (×1)
@@ -1816,6 +2449,7 @@ async function dueloAplicarDano(d, o){
   const trueDmg = !!(magico && d.hab.dano.trueDamage), directo = !!(magico && d.hab.dano.directo);
   const crit = critReal || magico;
   const habMagica = magico;   // (adentro del try, «magico» es otra cosa: el daño mágico del arma)
+  const suelto = !!(d.ataque && d.ataque.danoSuelto);   // 🎲 un daño suelto (danoDuelo, js/78): sin la Botella, los anillos, el Orbe salvaje ni Sed de sangre de quien lo causa
   // La pelea cercana (2026-10-05): pierde 1 por cada casillero de distancia después del primero (al lado, entero).
   const ta0 = d.atacante && tokens.get(d.atacante.tokenId);
   const menosDist = (d.hab && d.hab.menosDistancia && ta0 && t ? Math.max(0, distanciaHex(ta0, t) - 1) : 0)
@@ -1824,27 +2458,65 @@ async function dueloAplicarDano(d, o){
   const multCarga = d.hab && d.hab.dano && num(d.hab.dano.mult) > 1 ? num(d.hab.dano.mult) : 1;
   let multHab = multCarga;
   // 🔮 El Orbe salvaje (js/53): con daño especial, una tirada de 1d6 (6: ×2 o ×3; 1: el mismo daño a quien atacó, después).
-  const salvaje = dn.salvaje ? {...dn.salvaje} : !simular && (magico || (dn.magico && num(dn.magico.total) > 0)) && typeof talSalvajeTirar === 'function' ? await talSalvajeTirar(d).catch(err => { console.error('El Orbe salvaje:', err); return null; }) : null;
+  const salvaje = dn.salvaje ? (dn.salvaje.pend ? null : {...dn.salvaje}) : !simular && !suelto && (magico || (dn.magico && num(dn.magico.total) > 0)) && typeof talSalvajeTirar === 'function' ? await talSalvajeTirar(d).catch(err => { console.error('El Orbe salvaje:', err); return null; }) : null;
   if(salvaje && salvaje.mult > 1 && magico) multHab *= salvaje.mult;
   // 🔮 La Botella con un diablito (js/53): +N a todo tu daño especial (si hay el de la habilidad, ahí; si no, al del arma).
-  const botella = typeof talismanDe === 'function' && (magico || (dn.magico && num(dn.magico.total) > 0)) ? talismanDe(d.atacante && tokens.get(d.atacante.tokenId), 'botella') : 0;
+  const botella = !suelto && typeof talismanDe === 'function' && (magico || (dn.magico && num(dn.magico.total) > 0)) ? talismanDe(d.atacante && tokens.get(d.atacante.tokenId), 'botella') : 0;
   // 💍 Los anillos elementales (js/53): +N al daño de su elemento (el de la habilidad acá; el elemental del arma, más abajo).
   const elHab = d.hab && d.hab.dano && num(dn.crudo) > 0 ? Combatiente.elementoDe(d.hab.dano.tipo) : '';
-  const anilloHab = elHab && typeof talMasDanoElem === 'function' ? talMasDanoElem(d, elHab) : 0;
+  const anilloHab = elHab && !suelto && typeof talMasDanoElem === 'function' ? talMasDanoElem(d, elHab, simular) : 0;
   // ☀🌑 La identidad de la luz y de lo siniestro (2026-10-26): ×1,5 la luz a no-muertos y demonios; lo siniestro, nada (Combatiente.identidadElemento).
-  const idHab00 = elHab && t ? Combatiente.identidadElemento(elHab, ((vinculo(t) || {}).tipoCriatura)) : null;
+  const idHab00 = elHab && t ? Combatiente.identidadElemento(elHab, ((vinculo(t) || {}).tipoCriatura), (((vinculo(t) || {}).resumen || {}).estados)) : null;
   // 🪱 `sinIdentidad` (la Sanguijuela, dueño 2026-11-03): el daño sigue siendo siniestro (×0 a no-muertos y demonios) pero no deja Herida sombría.
   const idHab0 = idHab00 && d.hab.dano.sinIdentidad ? {...idHab00, estado: null} : idHab00;
   // 🌑 La Carga siniestra (2026-10-31): su Herida sombría dura 2 turnos (`identidadTurnos`), no 1.
-  const idHab = idHab0 && idHab0.estado && num(d.hab.dano.identidadTurnos) > 0 ? {...idHab0, estado: {...idHab0.estado, turnos: num(d.hab.dano.identidadTurnos)}} : idHab0, multId = idHab ? idHab.mult : 1;
-  const mult = critReal ? d.crit.mult : 1, crudo = Math.ceil(Math.max(0, num(dn.crudo) - menosDist + (magico ? botella : 0) + anilloHab) * multHab * multId), golpe = crudo * mult;
+  const idHab1 = idHab0 && idHab0.estado && num(d.hab.dano.identidadTurnos) > 0 ? {...idHab0, estado: {...idHab0.estado, turnos: num(d.hab.dano.identidadTurnos)}} : idHab0;
+  // 🪨 Débil a un Tipo de arma (la Roca viva a las contundentes, Tipo 10: ×1,5; dueño, 2026-12-15): el golpe del arma, no el daño especial de una habilidad.
+  const debT = !magico && !suelto && t ? Combatiente.debilTipoArma(num(d.ataque && d.ataque.tipoDado), (((vinculo(t) || {}).resumen || {}).estados)) : null;
+  const idHab = debT ? {mult: (idHab1 ? idHab1.mult : 1) * debT.mult, txt: idHab1 && idHab1.txt ? `${idHab1.txt} · ${debT.txt}` : debT.txt, estado: idHab1 ? idHab1.estado : null} : idHab1, multId = idHab ? idHab.mult : 1;
+  // 🦡 Ensañamiento (2026-12-15, js/65): +2 al daño si el golpeado tiene algún debuff. Se suma a lo tirado, como los anillos.
+  const ensana = !suelto && num(dn.crudo) > 0 && ta0 && t && typeof ensanaBono === 'function' ? ensanaBono(ta0, t) : 0;
+  const mult = critReal ? d.crit.mult : 1, crudo = Math.ceil(Math.max(0, num(dn.crudo) - menosDist + (magico ? botella : 0) + anilloHab + ensana) * multHab * multId), golpe = crudo * mult;
   // (☀🌑 el ×1,5 de la luz o el ×0 de lo siniestro van con lo que multiplica, no con lo que frena — 2026-10-26: decía «9 − la luz le pega ×1,5 = 9»)
-  const sinId = Math.ceil(Math.max(0, num(dn.crudo) - menosDist + (magico ? botella : 0) + anilloHab) * multHab);
+  const sinId = Math.ceil(Math.max(0, num(dn.crudo) - menosDist + (magico ? botella : 0) + anilloHab + ensana) * multHab);
   const multEtq = [multCarga > 1 ? `${d.hab.dano.carga || 'Carga'} +${Math.round((multCarga - 1) * 100)} %` : '', salvaje && salvaje.mult > 1 && magico ? `🔮 ${salvaje.nombre} ×${salvaje.mult}` : ''].filter(Boolean).join(' · ');   // (el Orbe ya no se lee como «Carga», 2026-11-04)
   const multTxt = [multHab > 1 ? `${multEtq}: ${fmt(Math.max(0, num(dn.crudo) - menosDist))} → ${fmt(sinId)}` : '', idHab && idHab.txt && multId !== 1 ? `${idHab.txt}: ${fmt(sinId)} → ${fmt(crudo)}` : ''].filter(Boolean).join(' · ');
-  const base = {crudo, mult, golpe, ignoraDef: crit, mitad: d.resultado === 'mitad', ...(multTxt ? {cargaMult: multTxt} : {})};
+  const base = {crudo, mult, golpe, ignoraDef: crit, mitad: d.resultado === 'mitad', ...(multTxt ? {cargaMult: multTxt} : {}), ...(ensana ? {ensana} : {})};
   if(!t) return {...base, manual: true, motivoManual: 'el token ya no está en el mapa'};
+  if(TokensAuto.sueltoVida(t)) return dueloDanoSuelto(d, t, base, simular);   // 📦 un token suelto con vida: un objeto, sin Defensa (2026-11-23)
   const esInv = t.tipo === 'pj' && String(t.fichaId).includes(SEP_INVOCACION);
+  // ✍ «Otro valor» (2026-11-06, dueño): quien recibe (o el GM por él) escribió lo que ENTRA A LA VIDA. Se aplica tal cual (sin Defensa, escudos ni
+  // resistencias; Invulnerable sigue mandando) y lo que depende del daño (Espinas, Espejo, Drena, Luz sanadora, el estado por daño, el salto del
+  // rayo, la identidad del elemento, Sed de sangre) se calcula con ese número. El daño elemental del arma ya va adentro: no se suma aparte.
+  if(dn.aMano && !simular){
+    const N = Math.max(0, Math.round(num(dn.aMano.valor))), sug = Math.max(0, Math.round(num(dn.aMano.sugerido)));
+    try{
+      if(esInv && typeof bnCargarPiezas === 'function') await bnCargarPiezas();
+      const oM = {directoVida: true, magico: habMagica || !!(dn.magico && num(dn.magico.total) > 0)};
+      const res = esInv ? await danioInv(t, String(N), true, 0, 0, oM) : t.tipo === 'creep' ? await danioCreep(t, String(N), true, 0, 0, oM) : await danioPj(t, String(N), true, 0, 0, oM);
+      const inv = !!res.r.invulnerable, entro = inv ? 0 : num(res.r.recibido), perdio = Math.max(0, num(res.previo) - num(res.nuevo));
+      if(!inv && (t.tipo === 'creep' || (t.tipo === 'pj' && !esInv)) && typeof aguanteSumar === 'function') aguanteSumar(t);
+      const espinas = inv ? null : await dueloEspinas(d, N, habMagica);
+      const espejo = inv ? null : await dueloEspejo(d, habMagica || (dn.magico && num(dn.magico.total) > 0) ? N : 0);
+      const drena = d.hab && d.hab.dano && d.hab.dano.drena ? await dueloDrenar(d, num(d.hab.dano.drenaPct) > 0 ? Math.ceil(perdio * num(d.hab.dano.drenaPct) / 100) : perdio)
+        : !d.hab && num(dn.drenaPct) > 0 ? await dueloDrenar(d, Math.ceil(perdio * num(dn.drenaPct) / 100)) : null;
+      const lsPct = d.hab ? num(d.hab.dano && d.hab.dano.luzSanadora) : num(dn.magico && dn.magico.luzSanadora);
+      const lsMonto = lsPct > 0 && perdio > 0 && !inv ? Math.max(1, Math.floor(perdio * Math.min(100, lsPct) / 100)) : 0;
+      const luzSanadora = lsMonto > 0 ? {...(await dueloDrenar(d, lsMonto, {sinExtra: true})), pct: Math.min(100, lsPct)} : null;
+      const porDano = inv || !entro ? null : d.hab && d.hab.dano && d.hab.dano.porDano ? await dueloPorDano(d, entro).catch(() => null)
+        : !d.hab && dn.magico && dn.magico.porDano ? await dueloPorDano(d, entro, dn.magico.porDano).catch(() => null) : null;
+      if(idHab && idHab.estado && entro > 0 && !(d.contacto && d.contacto.resistioEstado)) await dueloIdentidadEstado(d, elHab, idHab).catch(err => console.error('La identidad del elemento:', err));
+      if(N > 1 && ((d.hab && d.hab.cadena) || (!d.hab && dn.magico && dn.magico.cadena))) await dueloCadena(d, N, {golpe: {id: d.defensor.tokenId, entro: entro, antes: num(res.previo), despues: num(res.nuevo)}}).catch(err => console.error('No se pudo hacer saltar el rayo:', err));
+      if(!suelto && num(res.previo) > 0 && num(res.nuevo) <= 0 && typeof ordenSedDeSangre === 'function') ordenSedDeSangre(d).catch(err => console.error('Sed de sangre:', err));
+      if(!suelto && !inv && d.crit && d.crit.critico && typeof drenarEsencia === 'function') drenarEsencia(d).catch(err => console.error('Drenar esencia:', err));   // 🩸 (P465)
+      const cuenta = [{s: '', txt: 'El duelo sugería', v: sug}, inv ? {s: '', txt: 'Invulnerable: el golpe no hace nada'} : {s: '=', txt: '✍ se aplicó a mano: entra a la vida', v: entro, f: 1}];
+      return {...base, cuenta, aMano: {valor: N, sugerido: sug}, defensa: 0, recibido: entro, absorbido: 0, invulnerable: inv, hpAntes: num(res.previo), hpDespues: num(res.nuevo),
+        ...(espinas ? {espinas} : {}), ...(espejo ? {espejo} : {}), ...(drena ? {drena} : {}), ...(luzSanadora ? {luzSanadora} : {}), ...(porDano ? {porDano} : {})};
+    }catch(err){
+      console.error('No se pudo aplicar el daño a mano:', err);
+      return {...base, manual: true, golpe: N, motivoManual: 'no se pudo aplicar el valor escrito'};
+    }
+  }
   let def = 0, armadmg = 0, invLeida = null;
   if(esInv){   // 4e: su Defensa y su Defensa especial, de sus datos (comun/inv-calculo.js, que se carga si hace falta)
     try{
@@ -1857,19 +2529,27 @@ async function dueloAplicarDano(d, o){
   }
   else if(t.tipo === 'creep'){ const sc = creepPrivadoDe(t.fichaId); def = sc ? creepDefensaMapa(sc) : 0; armadmg = sc ? creepArmadmgMapa(sc) : 0; }
   else{ const f = fichasPub.get(t.fichaId); def = f && f.resumen && f.resumen.def !== undefined ? num(f.resumen.def) : 0; armadmg = f && f.resumen ? Combatiente.pisoDefensa(num(f.resumen.armadmg || 0), f.resumen.estados) : 0; }   // 🛡 piso 0 también para un resumen viejo (2026-11-03)
+  // 🛡 Aguante de trinchera (js/65, 2026-11-20): para las cuentas de acá (la Perfora, el Bloqueo perdido), la Defensa con lo de los enemigos pegados. La
+  // suma de verdad la hace el daño (js/10), a la Defensa o a la Defensa especial (`frenaEsp`).
+  const trinD = typeof trincheraAhora === 'function' ? trincheraAhora(t, invLeida) : null;
+  if(trinD) def += trinD.def;
   // Un crítico real ignora la Defensa entera (0); el daño de casteo que la ignora (Paso 1) resta la Defensa especial (Paso 3) en vez de nada.
   // El elemento del daño de la habilidad (2026-10-04): se resta además la resistencia de quien lo recibe a ese elemento (Res. fuego…).
   const elDano = d.hab && d.hab.dano ? Combatiente.elementoDe(d.hab.dano.tipo) : '';
   const frenaAm = magico && !directo && !trueDmg && Combatiente.frenaArmaduraMagica(elDano);   // la Defensa especial frena todo el daño especial (también el tóxico, 2026-10-07)
   let restaIgnorando = frenaAm ? armadmg : 0;
-  const resEl = elDano && !trueDmg ? (await resistenciasDe(t, elDano, invLeida)).res : 0;
-  let freno = [...(menosDist ? [d.hab && d.hab.menosPorOrden ? `${menosDist} por los que tocó antes en la línea` : `la distancia ${menosDist}`] : []), ...(frenaAm && armadmg ? [`Defensa especial ${armadmg}`] : []), ...(resEl ? [Combatiente.resElementalTxt(elDano, resEl)] : [])].join(' − ');
+  // 👢 Suela gruesa (2026-11-19, el daño de una zona del piso tirado en el cuadro del duelo, #9 de docs/auditoria-tiradas.md): lo que pisás hace
+  // menos, como en el cartel de la zona (js/08). `hab.dano.suela` = cuánto; se resta junto con la resistencia elemental.
+  const suelaD = d.hab && d.hab.dano ? Math.max(0, Math.round(num(d.hab.dano.suela))) : 0;
+  const resElem = elDano && !trueDmg ? (await resistenciasDe(t, elDano, invLeida)).res : 0, resEl = resElem + suelaD;
+  let freno = [...(menosDist ? [d.hab && d.hab.menosPorOrden ? `${menosDist} por los que tocó antes en la línea` : `la distancia ${menosDist}`] : []), ...(frenaAm && armadmg ? [`Defensa especial ${armadmg}`] : []), ...(resElem ? [Combatiente.resElementalTxt(elDano, resElem)] : []), ...(suelaD ? [`Suela gruesa ${suelaD}`] : [])].join(' − ');
   if(idHab && idHab.txt && multId === 1) freno = [freno, idHab.txt].filter(Boolean).join(' · ');   // ☀🌑 (lo que multiplica va en cargaMult)
-  if(!simular && elDano && !trueDmg && t.tipo === 'creep' && typeof debilRevelar === 'function' && (resEl || (idHab && idHab.mult === 0))) debilRevelar(t, elDano, {res: resEl, mult: idHab ? idHab.mult : 1}).catch(err => console.error('Revelar débil/resistente:', err));   // 🎯 (js/89)
+  if(!simular && elDano && !trueDmg && num(dn.crudo) > 0 && typeof inmuneCartelElemento === 'function') inmuneCartelElemento(t, elDano, resElem, idHab);   // 🛡 «INMUNE AL FUEGO…» flotando sobre el token (js/121, 2026-11-20)
+  if(!simular && !(d.grupo && d.grupo.oculto) && elDano && !trueDmg && t.tipo === 'creep' && typeof debilRevelar === 'function' && (resElem || (idHab && idHab.mult === 0))) debilRevelar(t, elDano, {res: resElem, mult: idHab ? idHab.mult : 1}).catch(err => console.error('Revelar débil/resistente:', err));   // 🎯 (js/89)
   // 🏹 Perfora N (regla del dueño, 2026-10-10): N puntos del golpe pasan SIEMPRE, sin que los frene la Defensa; el resto va contra la Defensa como
   // siempre. O sea: recibe lo que pase la Defensa, pero nunca menos de N (ni más que el golpe). Con crítico no hace falta: ya ignora la Defensa entera.
   // (Antes, hasta el 2026-10-10, le restaba N a la Defensa: contra un tanque casi no servía.)
-  // 🎯 Punta de diamante (contra Defensa 12 o más, Perfora +2) y Remachadora (golpes seguidos al mismo blanco, js/35), 2026-10-11.
+  // 🎯 Punta de diamante (contra Defensa 10 o más, Perfora +2) y Remachadora (golpes seguidos al mismo blanco, js/35), 2026-10-11.
   const perfExtra = d.ataque && !crit ? (d.ataque.puntaDiamante && def >= Combatiente.PUNTA_DIAMANTE_DEF ? Combatiente.PUNTA_DIAMANTE_PERFORA : 0) + remachadoraPerfora(d) : 0;
   // 🛡 Armas perforantes (2026-10-25, el Support): la Perfora que le da un estado a quien ataca, contra la Defensa y contra la Defensa especial.
   const perfEst = Combatiente.perforaDeEstados((((vinculo(tokens.get(d.atacante && d.atacante.tokenId)) || {}).resumen) || {}).estados);
@@ -1883,26 +2563,36 @@ async function dueloAplicarDano(d, o){
   if(dn.defensaManual === 'no'){ aplicar = base.mitad ? Math.ceil(golpe / 2) : golpe; ignoraDef = true; }
   else if(dn.defensaManual !== undefined && dn.defensaManual !== null && dn.defensaManual !== ''){ const dmn = Math.max(0, num(dn.defensaManual)); aplicar = base.mitad ? Math.ceil(Math.max(0, golpe - dmn, perfN) / 2) : Math.max(0, golpe - dmn, perfN); ignoraDef = true; }   // (la Perfora vale también contra la Defensa escrita a mano, 2026-10-27)
   // …y contra la Defensa especial: de lo que llega, esos N pasan siempre; el resto va contra la Defensa especial como siempre.
-  if(frenaAm && perfEst.esp > 0 && armadmg > 0){
-    const resta = Math.min(armadmg, Math.max(0, aplicar - perfEst.esp));
-    if(resta < armadmg){ freno = freno.replace(`Defensa especial ${armadmg}`, `Defensa especial ${armadmg} (pasan ${Math.min(perfEst.esp, aplicar)} por Armas perforantes)`); restaIgnorando = resta; }
+  // 🛡 Con el Aguante de trinchera ADENTRO de la Defensa especial, como en la común (P283 punto 2; dueño, 2026-11-24: opción a): si la Perfora deja pasar
+  // más, lo que frena ya lleva el Aguante y js/10 no lo vuelve a restar (`oD` va sin `frenaEsp`, con `perfEsp` para los renglones de la cuenta).
+  const trinEspP = frenaAm && trinD ? num(trinD.def) : 0;
+  const perfEsp = frenaAm && perfEst.esp > 0 ? Combatiente.perforaContraEsp(aplicar, armadmg, trinEspP, perfEst.esp) : null;
+  if(perfEsp){
+    restaIgnorando = perfEsp.resta;
+    const pasanTxt = `(pasa${perfEsp.pasan === 1 ? '' : 'n'} ${perfEsp.pasan} por Armas perforantes)`;
+    freno = armadmg ? freno.replace(`Defensa especial ${armadmg}`, `Defensa especial ${armadmg}${trinEspP ? ` + ${Combatiente.trincheraCorto(trinEspP)}` : ''} ${pasanTxt}`)
+      : [freno, `${Combatiente.trincheraCorto(trinEspP)} ${pasanTxt}`].filter(Boolean).join(' − ');
   }
   // Bloqueo perdido (mitad del daño): el arma o escudo con el que bloqueó pierde 1 punto de durabilidad (solo personajes: los creeps y las invocaciones no llevan).
   // 💧 En el agua, el rayo ×1,5 (js/50, 2026-10-17).
   const golpeRayo = elDano === 'rayo' ? aplicar : 0;
   const aplicarSinAgua = aplicar;   // (la cuenta: lo que pasaba antes del ×1,5 del agua)   // ⚡💧 lo que corre por el agua a los demás del charco (js/50), antes del ×1,5
   if(elDano === 'rayo' && typeof aguaRayo === 'function'){ const ag = aguaRayo(t, 'rayo', aplicar); if(ag.txt){ aplicar = ag.monto; freno = [freno, ag.txt].filter(Boolean).join(' · '); } }
-  let desgaste = '';
+  let desgaste = '', desgasteDur = null;
   // (un Parry elegido a mano no dice con qué paró: `item: 'parry'` = el escudo puesto o la única pieza con la que se puede parar, 2026-10-29)
   if(!simular && base.mitad && t.tipo === 'pj' && !String(t.fichaId).includes(SEP_INVOCACION) && d.defensa && (d.defensa.itemId || d.defensa.modo === 'parry')){
-    try{ await EstadosAplicar.encolarPj({fichaId: t.fichaId, duenoUid: t.duenoUid, spec: {nombre: 'Desgaste', item: d.defensa.itemId || 'parry'}, origen: `${d.atacante.nombre} · Bloqueo perdido`}); desgaste = d.defensa.itemNombre || 'el objeto con el que paró'; }
+    // 🔧 «de N a N−1» (dueño, 2026-11-11): se mira la pieza en la ficha ANTES de pedir el desgaste (la ficha del dueño lo aplica una sola vez).
+    desgasteDur = await pjDurabilidadPieza(t.fichaId, d.defensa.itemId || 'parry');
+    try{ await EstadosAplicar.encolarPj({fichaId: t.fichaId, duenoUid: t.duenoUid, spec: {nombre: 'Desgaste', item: d.defensa.itemId || 'parry'}, origen: `${d.atacante.nombre} · Bloqueo perdido`}); desgaste = (desgasteDur && desgasteDur.nombre) || d.defensa.itemNombre || 'el objeto con el que paró'; }
     catch(err){ console.error('No se pudo pedir el desgaste del ítem:', err); }
   }
     // 🧮 La cuenta del daño, renglón por renglón (2026-10-28, dueño: «decía 19 de daño y el siguiente paso mostraba 0… todo lo que esté frenando el daño
     // tiene que estar comunicado muy claramente»): de la tirada a lo que entra a la vida, con cada cosa que lo frena en el medio. La dibuja el duelo.
+  // ❤ La vida con la Vida extra, para mostrarla «X/máx» (Combatiente.vidaConExtra; dueño, 2026-11-18).
+  const vidaCampos = r => ({...(r && r.extraAntes !== undefined ? {extraAntes: num(r.extraAntes), extraDespues: num(r.extraDespues)} : {}), ...(r && num(r.max) > 0 ? {hpMax: num(r.max)} : {})});
   const armarCuenta = res => {
     const cuenta = [];
-    const R = (s, txt, v, nota, f) => cuenta.push({s, txt: String(txt || '').slice(0, 90), ...(v !== undefined && v !== null ? {v: num(v)} : {}), ...(nota ? {nota: String(nota).slice(0, 140)} : {}), ...(f ? {f: 1} : {})});
+    const R = (s, txt, v, nota, f, res) => cuenta.push({s, txt: String(txt || '').slice(0, 90), ...(v !== undefined && v !== null ? {v: num(v)} : {}), ...(nota ? {nota: String(nota).slice(0, 140)} : {}), ...(f ? {f: 1} : {}), ...(res ? {res: 1} : {})});   // `res`: la resistencia de quien recibe (P297: el número, solo para su bando)
     const manualNum = dn.defensaManual !== undefined && dn.defensaManual !== null && dn.defensaManual !== '' && dn.defensaManual !== 'no';
     R('', 'Tirada de daño', num(dn.crudo));
     if(menosDist) R('−', d.hab && d.hab.menosPorOrden ? 'por los que tocó antes en la línea' : 'por la distancia', menosDist);
@@ -1915,24 +2605,25 @@ async function dueloAplicarDano(d, o){
     else if(habMagica) R('', trueDmg ? 'True Damage: no lo frena nada' : directo ? 'Daño directo: no lo frena la Defensa ni la Defensa especial' : 'Daño especial: no se resta la Defensa; se resta la Defensa especial');
     if(dn.defensaManual === 'no') R('', 'Defensa: no se resta (elegido a mano)');
     else if(manualNum){ R('−', 'Defensa escrita a mano', Math.max(0, num(dn.defensaManual))); if(base.mitad) R('÷', 'Bloqueo perdido: pasa la mitad, para arriba', 2); }
-    else if(base.mitad){ R('−', 'Defensa', def); R('÷', 'Bloqueo perdido: pasa la mitad, para arriba', 2); }
+    else if(base.mitad){ R('−', 'Defensa', def, trinD ? Combatiente.trincheraTxt(trinD) : ''); R('÷', 'Bloqueo perdido: pasa la mitad, para arriba', 2); }
     else if(perfora && !crit) R('', `La Defensa (${def}) frenaba más: pasan ${perfora} por la Perfora`);
     if(!crit && (base.mitad || perfora || manualNum)) R('=', 'pasa', aplicarSinAgua);
     if(aplicar !== aplicarSinAgua) R('=', '💧 en el agua, el rayo ×1,5', aplicar);
     const rr = res.r || {};
     if(rr.invulnerable) R('', 'Invulnerable: el golpe no hace nada');
     else{
-      (rr.defPartes || []).forEach(x => R('−', x.txt, x.v, x.nota));
+      (rr.defPartes || []).forEach(x => R(x.s !== undefined ? x.s : '−', x.txt, x.v, x.nota, 0, x.res));   // (`s: ''`: un renglón sin número, la Perfora contra la Defensa especial)
       if((rr.defPartes || []).length) R('=', num(rr.llega) > 0 ? (ignoraDef ? 'pasa' : 'pasa la Defensa') : (ignoraDef ? 'lo frena entero' : 'la Defensa lo frena entero'), rr.llega);
       if(num(rr.arcano)) R('−', 'Armadura arcana (se queda con una parte)', rr.arcano);
-      (rr.capas || []).forEach(c => R('−', c.vida ? (/vida extra/i.test(c.nombre) ? `${c.nombre} (se la lleva a ella, no a la vida)` : `${c.nombre} (Vida extra: se la lleva a ella)`) : `${c.nombre} (escudo)`, c.v));
+      // ❤ La Vida extra es vida (dueño, 2026-11-18): no se resta como un escudo; lo que se lleva cuenta en «entra a la vida».
+      (rr.capas || []).filter(c => !c.vida).forEach(c => R('−', `${c.nombre} (escudo)`, c.v));
       if(num(rr.mitiMiti)) R('−', `${rr.mitiMitiNombre || 'su protector'} se lleva la mitad (${rr.mitiMitiTxt || 'Miti-Miti'})`, rr.mitiMiti);
-      R('=', 'entra a la vida', rr.recibido, '', true);
+      R('=', 'entra a la vida', Combatiente.danoAVida(rr), '', true);
     }
     return cuenta;
   };
   try{
-    const oD = {distancia: !!(d.ataque && d.ataque.rango), magico: !!(habMagica || elDano), reparte: true, ...(resEl ? {resTxt: `${elDano === 'rayo' ? 'Resistencia eléctrica' : `Resistencia a ${Combatiente.ELEMENTOS[elDano] ? Combatiente.ELEMENTOS[elDano].etq.replace('Res. ', '') : elDano}`}${resEl < 0 ? ' (vulnerable)' : ''}`} : {})};   // reparte: Miti-Miti (js/10)   // magico: el Orbe de absorción (js/26)   // la Defensa extra contra armas a distancia (torso blando, 2026-10-06)
+    const oD = {distancia: !!(d.ataque && d.ataque.rango), magico: !!(habMagica || elDano), reparte: true, ...(frenaAm && !perfEsp ? {frenaEsp: true} : {}), ...(perfEsp ? {perfEsp: {...perfEsp, trinTxt: trinD ? Combatiente.trincheraTxt(trinD) : ''}} : {}), ...(resEl ? {resTxt: [...(resElem ? [`${Combatiente.resElementalNombre(elDano)}${resElem < 0 ? ' (vulnerable)' : ''}`] : []), ...(suelaD ? ['Suela gruesa'] : [])].join(' y ')} : {})};   // reparte: Miti-Miti (js/10)   // magico: el Orbe de absorción (js/26)   // la Defensa extra contra armas a distancia (torso blando, 2026-10-06)
     if(simular) oD.simular = true;
     const res = esInv ? await danioInv(t, String(aplicar), ignoraDef, restaIgnorando, resEl, oD)
       : t.tipo === 'creep' ? await danioCreep(t, String(aplicar), ignoraDef, restaIgnorando, resEl, oD) : await danioPj(t, String(aplicar), ignoraDef, restaIgnorando, resEl, oD);
@@ -1942,8 +2633,8 @@ async function dueloAplicarDano(d, o){
       if(dn.magico && num(dn.magico.total) > 0 && !res.r.invulnerable){
         const elMag = String(dn.magico.tipo || '').includes(' y ') ? '' : Combatiente.elementoDe(dn.magico.tipo);
         const resMag = elMag ? (await resistenciasDe(t, elMag, invLeida)).res : 0;
-        const anilloMag = elMag && typeof talMasDanoElem === 'function' ? talMasDanoElem(d, elMag) : 0;
-        const idMag = elMag ? Combatiente.identidadElemento(elMag, ((vinculo(t) || {}).tipoCriatura)) : null;
+        const anilloMag = elMag && typeof talMasDanoElem === 'function' ? talMasDanoElem(d, elMag, true) : 0;
+        const idMag = elMag ? Combatiente.identidadElemento(elMag, ((vinculo(t) || {}).tipoCriatura), (((vinculo(t) || {}).resumen || {}).estados)) : null;
         const multMag = (num(dn.magico.mult) > 1 ? num(dn.magico.mult) : 1) * (idMag ? idMag.mult : 1);
         const totMag = Math.ceil((num(dn.magico.total) + (habMagica ? 0 : botella) + anilloMag) * multMag);
         const totMagS = Math.ceil((num(dn.magico.total) + (habMagica ? 0 : botella) + anilloMag) * (salvaje && !habMagica ? salvaje.mult : 1) * multMag);
@@ -1951,13 +2642,14 @@ async function dueloAplicarDano(d, o){
         // sobre lo que dejó el golpe (los escudos, la Vida extra, la Armadura arcana, el Miti-Miti), como al aplicarlo
         const oM = {magico: true, reparte: true, simular: true, sim: res.sim};
         const rmS = esInv ? await danioInv(t, String(agM.monto), true, 0, resMag, oM) : t.tipo === 'creep' ? await danioCreep(t, String(agM.monto), true, 0, resMag, oM) : await danioPj(t, String(agM.monto), true, 0, resMag, oM);
-        magicoP = rmS ? {...dn.magico, recibido: num(rmS.r.recibido), hpAntes: num(rmS.previo), hpDespues: num(rmS.nuevo), ...(resMag ? {resEl: Combatiente.resElementalTxt(elMag, resMag)} : {}),
+        magicoP = rmS ? {...dn.magico, recibido: num(rmS.r.recibido), ...(num(rmS.r.vida) > 0 ? {vidaAbs: num(rmS.r.vida)} : {}), ...vidaCampos(rmS.r), hpAntes: num(rmS.previo), hpDespues: num(rmS.nuevo), ...(resMag ? {resEl: Combatiente.resElementalTxt(elMag, resMag), ...(resMag > 0 ? {resiste: true} : {debil: true})} : {}),
           ...(salvaje && !habMagica && salvaje.mult > 1 ? {salvajeMult: salvaje.mult, salvajeNombre: salvaje.nombre} : {}), ...magFrenos(rmS.r)} : null;
       }
-      return {...base, cuenta: armarCuenta(res), recibido: num(res.r.recibido), invulnerable: !!res.r.invulnerable, hpAntes: num(res.previo), hpDespues: num(res.nuevo),
+      return {...base, cuenta: armarCuenta(res), recibido: num(res.r.recibido), ...(num(res.r.vida) > 0 ? {vidaAbs: num(res.r.vida)} : {}), ...vidaCampos(res.r), invulnerable: !!res.r.invulnerable, hpAntes: num(res.previo), hpDespues: num(res.nuevo),
         ...(magicoP ? {magico: magicoP} : {}), previa: true};
     }
     if((t.tipo === 'creep' || (t.tipo === 'pj' && !esInv)) && typeof aguanteSumar === 'function') aguanteSumar(t);   // 🛡 Aguante (js/56): un golpe más, aunque la armadura lo frene todo (creeps y, desde el 2026-10-23, el Tanque)
+    if(!habMagica && (d.resultado === 'pego' || d.resultado === 'mitad') && typeof esporasAlGolpe === 'function') esporasAlGolpe(d, t);   // 🍄 las esporas de confusión (js/161, 2026-12-09)
     const espinas = res.r.invulnerable ? null : await dueloEspinas(d, golpe, habMagica);   // el daño inflictido (con el multiplicador del crítico), antes de la Defensa; solo el físico
     // Daño elemental del arma o de la flecha (el daño híbrido): aparte, después del golpe — es DIRECTO (dueño, 2026-10-09): no resta la Defensa
     // ni la Defensa especial, solo la resistencia a su elemento; y no se multiplica con el crítico.
@@ -1968,16 +2660,17 @@ async function dueloAplicarDano(d, o){
       const elMag = String(dn.magico.tipo || '').includes(' y ') ? '' : Combatiente.elementoDe(dn.magico.tipo);
       const resMag = elMag ? (await resistenciasDe(t, elMag, invLeida)).res : 0;
       const anilloMag = elMag && typeof talMasDanoElem === 'function' ? talMasDanoElem(d, elMag) : 0;   // 💍 el anillo de ese elemento
-      const idMag0 = elMag ? Combatiente.identidadElemento(elMag, ((vinculo(t) || {}).tipoCriatura)) : null;   // ☀🌑 (2026-10-26)
+      const idMag0 = elMag ? Combatiente.identidadElemento(elMag, ((vinculo(t) || {}).tipoCriatura), (((vinculo(t) || {}).resumen || {}).estados)) : null;   // ☀🌑 (2026-10-26)
       // 🌑 El Arma siniestra (2026-10-31): su Herida sombría dura 2 turnos (`identidadTurnos`), no 1.
       const idMag = idMag0 && idMag0.estado && num(dn.magico.identidadTurnos) > 0 ? {...idMag0, estado: {...idMag0.estado, turnos: num(dn.magico.identidadTurnos)}} : idMag0;
-      if(elMag && t.tipo === 'creep' && typeof debilRevelar === 'function' && (resMag || (idMag && idMag.mult === 0))) debilRevelar(t, elMag, {res: resMag, mult: idMag ? idMag.mult : 1}).catch(err => console.error('Revelar débil/resistente:', err));   // 🎯 (js/89)
+      if(elMag && !(d.grupo && d.grupo.oculto) && t.tipo === 'creep' && typeof debilRevelar === 'function' && (resMag || (idMag && idMag.mult === 0))) debilRevelar(t, elMag, {res: resMag, mult: idMag ? idMag.mult : 1}).catch(err => console.error('Revelar débil/resistente:', err));   // 🎯 (js/89)
+      if(elMag && typeof inmuneCartelElemento === 'function') inmuneCartelElemento(t, elMag, resMag, idMag);   // 🛡 (js/121)
       const multMag = (num(dn.magico.mult) > 1 ? num(dn.magico.mult) : 1) * (idMag ? idMag.mult : 1);   // 🔥 Arma ígnea (2026-10-21): ×1,5, para arriba
       const totMag = Math.ceil((num(dn.magico.total) + (habMagica ? 0 : botella) + anilloMag) * (salvaje && !habMagica ? salvaje.mult : 1) * multMag);   // 🔮 la Botella y el Orbe salvaje (si no los usó ya el daño de la habilidad)
       const agM = typeof aguaRayo === 'function' ? aguaRayo(t, elMag, totMag) : {monto: totMag, txt: ''};   // 💧 (js/50)
       const rm = esInv ? await danioInv(t, String(agM.monto), true, 0, resMag, {magico: true, reparte: true})
         : t.tipo === 'creep' ? await danioCreep(t, String(agM.monto), true, 0, resMag, {magico: true, reparte: true}) : await danioPj(t, String(agM.monto), true, 0, resMag, {magico: true, reparte: true});
-      magico = {...dn.magico, recibido: num(rm.r.recibido), hpAntes: num(rm.previo), hpDespues: num(rm.nuevo), ...(resMag ? {resEl: Combatiente.resElementalTxt(elMag, resMag)} : {}),
+      magico = {...dn.magico, recibido: num(rm.r.recibido), ...(num(rm.r.vida) > 0 ? {vidaAbs: num(rm.r.vida)} : {}), ...vidaCampos(rm.r), hpAntes: num(rm.previo), hpDespues: num(rm.nuevo), ...(resMag ? {resEl: Combatiente.resElementalTxt(elMag, resMag), ...(resMag > 0 ? {resiste: true} : {debil: true})} : {}),
         ...(salvaje && !habMagica && salvaje.mult > 1 ? {salvajeMult: salvaje.mult, salvajeNombre: salvaje.nombre} : {}), ...magFrenos(rm.r)};
       if(idMag && idMag.estado && num(rm.r.recibido) > 0 && !rm.r.invulnerable) await dueloIdentidadEstado(d, elMag, idMag).catch(err => console.error('La identidad del elemento:', err));
     }
@@ -1986,6 +2679,15 @@ async function dueloAplicarDano(d, o){
     const rayoMag = dn.magico && num(dn.magico.total) > 0 && !String(dn.magico.tipo || '').includes(' y ') && Combatiente.elementoDe(dn.magico.tipo) === 'rayo' ? num(dn.magico.total) : 0;
     const saltaSolo = !!(d.hab && d.hab.cadena) || !!(!d.hab && d.ataque && d.ataque.flecha && d.ataque.flecha.salto) || !!(!d.hab && dn.magico && dn.magico.cadena);   // (su cadena ya recorre el charco, P214)
     if((golpeRayo || rayoMag) && !saltaSolo && !res.r.invulnerable && typeof aguaConduceRayo === 'function') await aguaConduceRayo(d, t, golpeRayo ? num(res.r.recibido) : (magico ? num(magico.recibido) : 0)).catch(err => console.error('El rayo por el agua:', err));
+    // 🕶 Un golpe de área que le saca más vida que su Sigilo lo delata (dueño, 2026-11-01; js/03 sigiloDelatarPorDano). Lo que sacó: el golpe y lo
+    // elemental del arma especial, si lo hubo. (P320, 2026-11-24: antes de los talismanes y del Espejo, así lo que sigue ya va a la vista si se delató;
+    // el «se delató» va siempre a la vista: `areaOcultaAfuera`.)
+    if(d.hab && ['area', 'onda', 'cono', 'linea'].includes(d.hab.objetivo) && !res.r.invulnerable && typeof sigiloDelatarPorDano === 'function'){
+      const sacoDel = Math.max(0, num(res.previo) - num(res.nuevo)) + (magico ? Math.max(0, num(magico.hpAntes) - num(magico.hpDespues)) : 0);
+      const delatar = () => sigiloDelatarPorDano(d.defensor.tokenId, sacoDel, d.hab.nombre);
+      const sali = await (typeof areaOcultaAfuera === 'function' ? areaOcultaAfuera(delatar) : delatar()).catch(err => { console.error('El sigilo que se delata:', err); return false; });
+      if(sali && typeof areaOcultaDelatado === 'function') areaOcultaDelatado();
+    }
     // El Espejo: 1/4 de todo el daño especial que le tiraron (el de la habilidad y el elemental del arma), antes de la Defensa especial.
     const espejo = res.r.invulnerable ? null : await dueloEspejo(d, (habMagica ? golpe : 0) + (magico ? num(dn.magico.total) : 0));
     // 🔮 Talismanes (js/53): el Espejito (el daño especial que ENTRÓ) y el Relicario (si el daño especial lo dejó en 0).
@@ -1999,10 +2701,7 @@ async function dueloAplicarDano(d, o){
       if(botella > 0) await talBotella(d, botella, [...(habMagica ? (dn.rolls || []) : []), ...(dn.magico ? (dn.magico.rolls || []) : [])]).catch(err => console.error('La Botella:', err));
     }
     const perdio = Math.max(0, num(res.previo) - num(res.nuevo));
-    // 🕶 Un golpe de área que le saca más vida que su Sigilo lo delata (dueño, 2026-11-01; js/03 sigiloDelatarPorDano). Lo que sacó: el golpe y lo
-    // elemental del arma especial, si lo hubo.
-    if(d.hab && ['area', 'onda', 'cono', 'linea'].includes(d.hab.objetivo) && !res.r.invulnerable && typeof sigiloDelatarPorDano === 'function')
-      await sigiloDelatarPorDano(d.defensor.tokenId, perdio + (magico ? Math.max(0, num(magico.hpAntes) - num(magico.hpDespues)) : 0), d.hab.nombre).catch(err => console.error('El sigilo que se delata:', err));
+    if(!suelto && !res.r.invulnerable) await dueloHambre(d).catch(err => console.error('El Anillo del hambre:', err));   // 🍖
     // Habilidad que drena: todo lo que perdió. Arma que drena (2026-10-03): su % de lo que perdió de verdad (curar redondea para arriba).
     // Una habilidad que drena: lo que perdió, o su % (`drenaPct`, la Sanguijuela: la mitad, para arriba).
     const drena = d.hab && d.hab.dano && d.hab.dano.drena ? await dueloDrenar(d, num(d.hab.dano.drenaPct) > 0 ? Math.ceil(perdio * num(d.hab.dano.drenaPct) / 100) : perdio)
@@ -2020,9 +2719,9 @@ async function dueloAplicarDano(d, o){
       : !d.hab && magico && dn.magico.porDano && !res.r.invulnerable ? await dueloPorDano(d, num(magico.recibido), dn.magico.porDano).catch(err => { console.error('No se pudo aplicar el estado por daño:', err); return null; }) : null;   // ❄🧪☠ Arma elemental (2026-10-21)
     if(idHab && idHab.estado && num(res.r.recibido) > 0 && !res.r.invulnerable && !(d.contacto && d.contacto.resistioEstado)) await dueloIdentidadEstado(d, elHab, idHab).catch(err => console.error('La identidad del elemento:', err));   // ☀ Marcado · 🌑 Herida sombría
     // ⚡ Arma eléctrica (2026-10-21): el daño eléctrico del arma salta como el rayo (la mitad de lo que entró).
-    if(!d.hab && magico && dn.magico.cadena && num(magico.recibido) > 1 && !res.r.invulnerable) await dueloCadena(d, num(magico.recibido)).catch(err => console.error('No se pudo hacer saltar el rayo:', err));
+    if(!d.hab && magico && dn.magico.cadena && num(magico.total) > 1) await dueloCadena(d, num(magico.total), {golpe: {id: d.defensor.tokenId, entro: num(magico.recibido), antes: magico.hpAntes, despues: magico.hpDespues}}).catch(err => console.error('No se pudo hacer saltar el rayo:', err));
     // Rayo en cadena (2026-10-05): el golpe de una habilidad o arma especial de rayo salta (la misma regla de ⚡ Rayo en cadena del token).
-    if(d.hab && d.hab.cadena && num(res.r.recibido) > 1 && !res.r.invulnerable) await dueloCadena(d, num(res.r.recibido)).catch(err => console.error('No se pudo hacer saltar el rayo:', err));   // la mitad de lo que entró (2026-10-13)
+    if(d.hab && d.hab.cadena && num(aplicar) > 1) await dueloCadena(d, num(aplicar), {golpe: {id: d.defensor.tokenId, entro: num(res.r.recibido), antes: num(res.previo), despues: num(res.nuevo)}}).catch(err => console.error('No se pudo hacer saltar el rayo:', err));   // la mitad de lo que entró (2026-10-13)
     // ⚡ La flecha que salta (relámpago, tormenta: js/33): pase o no el daño, salta igual (el golpe entró).
     if(!d.hab && d.ataque && d.ataque.flecha && d.ataque.flecha.salto && !res.r.invulnerable) await flechaSalto(d, magico ? num(magico.recibido) : 0).catch(err => console.error('No se pudo hacer saltar la flecha:', err));
     // 🏹 El virote que hace algo en el mapa al pegar (2026-10-10): humo, luz, explota, clava (js/33).
@@ -2030,11 +2729,13 @@ async function dueloAplicarDano(d, o){
     if(d.hab && d.hab.atrae && !res.r.invulnerable) await dueloAtraer(d).catch(err => console.error('No se pudo atraer al objetivo:', err));   // el gancho
     if(d.hab && d.hab.riesgo && (dn.rolls || []).map(num).includes(num(d.hab.riesgo.si))) await dueloRiesgo(d).catch(err => console.error('No se pudo aplicar el riesgo:', err));   // la inestable
     // 🩸 Sed de sangre (2026-11-05, js/102): si el golpe dejó al rival en 0, quien pegó sube en el orden de turnos.
-    if((num(res.previo) > 0 && num(res.nuevo) <= 0) || (magico && num(magico.hpAntes) > 0 && num(magico.hpDespues) <= 0))
+    if(!suelto && ((num(res.previo) > 0 && num(res.nuevo) <= 0) || (magico && num(magico.hpAntes) > 0 && num(magico.hpDespues) <= 0)))
       if(typeof ordenSedDeSangre === 'function') ordenSedDeSangre(d).catch(err => console.error('Sed de sangre:', err));
+    // 🩸 Drenar esencia (P465, js/102): el golpe crítico que entra le roba SP al golpeado.
+    if(!suelto && d.crit && d.crit.critico && !res.r.invulnerable && typeof drenarEsencia === 'function') drenarEsencia(d).catch(err => console.error('Drenar esencia:', err));
     const cuenta = armarCuenta(res);
     // `perfora`: solo si la Perfora mandó (pasaron esos N, la Defensa frenaba más): el duelo lo cuenta así.
-    return {...base, desgaste, cuenta, defensa: crit ? restaIgnorando : def, ...(perfora ? {perfora} : {}), ...(freno ? {freno} : {}), recibido: num(res.r.recibido), absorbido: num(res.r.absorbido), ...(num(res.r.vida) > 0 ? {vidaAbs: num(res.r.vida)} : {}), invulnerable: !!res.r.invulnerable, ...(num(res.r.mitiMiti) > 0 ? {mitiMiti: num(res.r.mitiMiti), mitiMitiNombre: String(res.r.mitiMitiNombre || '').slice(0, 40), mitiMitiTxt: String(res.r.mitiMitiTxt || 'Miti-Miti').slice(0, 20)} : {}), hpAntes: num(res.previo), hpDespues: num(res.nuevo), ...(espinas ? {espinas} : {}), ...(espejo ? {espejo} : {}), ...(drena ? {drena} : {}), ...(luzSanadora ? {luzSanadora} : {}), ...(magico ? {magico} : {}), ...(porDano ? {porDano} : {})};
+    return {...base, desgaste, ...(desgasteDur ? {desgasteDur} : {}), cuenta, defensa: crit ? (perfEsp ? perfEsp.def : restaIgnorando) : def, ...(perfora ? {perfora} : {}), ...(freno ? {freno} : {}), recibido: num(res.r.recibido), absorbido: num(res.r.absorbido), ...(num(res.r.vida) > 0 ? {vidaAbs: num(res.r.vida)} : {}), ...vidaCampos(res.r), invulnerable: !!res.r.invulnerable, ...(num(res.r.mitiMiti) > 0 ? {mitiMiti: num(res.r.mitiMiti), mitiMitiNombre: String(res.r.mitiMitiNombre || '').slice(0, 40), mitiMitiTxt: String(res.r.mitiMitiTxt || 'Miti-Miti').slice(0, 20)} : {}), hpAntes: num(res.previo), hpDespues: num(res.nuevo), ...(resElem > 0 ? {resiste: true} : {}), ...(resElem < 0 || (idHab && num(idHab.mult) > 1) ? {debil: true} : {}), ...(espinas ? {espinas} : {}), ...(espejo ? {espejo} : {}), ...(drena ? {drena} : {}), ...(luzSanadora ? {luzSanadora} : {}), ...(magico ? {magico} : {}), ...(porDano ? {porDano} : {})};
   }catch(err){
     console.error('No se pudo aplicar el daño del duelo:', err);
     return {...base, defensa: def, manual: true, golpe: base.mitad ? aplicar : golpe, motivoManual: err && err.message === 'SIN_DEF' ? 'la ficha todavía no publicó su Defensa' : 'falló la escritura'};
@@ -2061,47 +2762,120 @@ async function dueloPorDano(d, entro, p0){
 // Los saltos del rayo: al más cercano del mismo bando que el golpeado, la mitad de lo que entró cada salto (rayoCadena / rayoCadenaAplicar, js/10),
 // todas las veces que pueda (regla general del 2026-10-13: ya no hay tope de `saltos`); se ve el rayo saltando en el mapa (rayoSaltoEfecto, js/19)
 // y se aplica lo que este cliente puede (el GM, todos; lo demás, en la Mesa).
-async function dueloCadena(d, entro){
+async function dueloCadena(d, entro, o){   // o.excluir: a quiénes no salta (el Escudo elemental de rayo: los del anillo)
   const id = d.defensor && d.defensor.tokenId;
   if(!id || !tokens.get(id)) return;
-  const c = (d.hab && d.hab.cadena) || {}, cadena0 = rayoCadena(id, entro, typeof talismanDe === 'function' ? talismanDe(tokens.get(d.atacante.tokenId), 'saltoMas') : 0);   // 💍 el Anillo de tormenta
-  if(cadena0.length < 2) return;
-  const hubo = await rayoCadenaAplicar(cadena0);
-  if(!hubo.length) return;
+  const c = (d.hab && d.hab.cadena) || {}, cadena0 = rayoCadena(id, entro, typeof talismanDe === 'function' ? talismanDe(tokens.get(d.atacante.tokenId), 'saltoMas') : 0, {excluir: (o && o.excluir) || [], lanzador: d.atacante && d.atacante.tokenId, masDano: typeof talismanDe === 'function' ? talismanDe(tokens.get(d.atacante.tokenId), 'saltoDano') : 0});   // 💍 el Anillo de tormenta · ⚡ solo a rivales de quien lo lanzó
+  if(cadena0.length < 2) return null;
+  // ⚡ (2026-11-18, dueño): la secuencia de a uno — el duelo termina, se ve la animación de TODOS los saltos y después el «Aplicar el daño» de cada
+  // alcanzado (con su Parálisis, si corresponde), en el cuadro del duelo de siempre. El Escudo elemental (o.sinPublicar) sigue como antes.
+  if(!(o && o.sinPublicar)){ dueloCadenaSecuencia(d, cadena0, c).catch(err => console.error('El salto del rayo, de a uno:', err)); return null; }
+  const hubo = await rayoCadenaAplicar(cadena0, {callado: true});   // el aviso lo da el reporte (js/110)
+  if(!hubo.length) return null;
   const cadena = [cadena0[0], ...hubo];
   // El rayo saltando se ve en TODAS las pantallas (2026-10-05, dueño): va en un momento de la Crónica (rayoMomento, js/16), no solo acá.
   const saltos = cadena.slice(1).map((s, i) => ({desde: cadena[i].id, hacia: s.id}));
   // Los efectos del golpe también a cada uno al que salta (`cadena.efectos`, el Relámpago, 2026-10-07): cada uno tira su chance, como en el golpe.
-  const extra = [];
+  const extra = [], estadosDe = {};   // id → ['Parálisis'…] (para el «¡Parálisis!» flotando y el reporte, js/110)
   {   // los efectos del golpe a cada uno al que salta (`cadena.efectos`); sin eso, igual la Parálisis a los mojados (el agua, P214)
+    // 🎲 Las chances van en el cuadro del duelo de siempre (tanda 3 de docs/auditoria-tiradas.md, 2026-11-10; dueño: «las tiradas las hace el
+    // usuario involucrado»): un duelo de chances por cada uno al que salta, de a uno, que tira con su botón quien maneja al atacante (el GM puede
+    // tirar por él); entran con el «Aplicar» de siempre. No frena el daño ni el reporte (corre aparte, chancesEnSecuencia en js/78).
     const pctSalto = Array.isArray(c.paralisis) ? c.paralisis : null;   // ⚡ Zap (2026-10-25): el % de Parálisis de cada salto (el 1.º, el 2.º…)
+    const lista = [];
     for(const [i, s] of cadena.slice(1).entries()){
-      const mojado = typeof enAgua === 'function' && enAgua(s.t);
+      const mojado = typeof enAgua === 'function' && enAgua(s.t), efs = [];
       const pct = pctSalto ? num(pctSalto[i]) : 0;
-      if(pct > 0){   // como la flecha de tormenta (js/33): se tira a la vista; en el agua, el doble de chance
-        const dd = Combatiente.chanceDado(pct) || {caras: 1, exitos: 1}, exitos = mojado ? Math.min(dd.caras, dd.exitos * 2) : dd.exitos;
-        const sale = 1 + Math.floor(Math.random() * dd.caras), entra = sale > dd.caras - exitos, nom = s.t.oculto ? 'Alguien' : nombreDe(s.t);
-        let txt = `${nom}: Parálisis ${pct} %${mojado ? ' (×2, en el agua)' : ''} (1d${dd.caras}: ${sale}) → ${entra ? 'paralizado 1 turno' : 'no'}`;
-        if(entra){
-          try{ const r = await dueloAplicarEfecto({...d, defensor: {...d.defensor, tokenId: s.id, nombre: nombreDe(s.t), tipo: s.t.tipo, ref: s.t.fichaId}},
-            {nombre: 'Parálisis', caras: 1, exitos: 1, dado: '', detalle: 'Parálisis 1 turno (el salto del rayo).', spec: {nombre: 'Parálisis', turnos: 1}});
-            if(r && r.manual) txt += ' (aplicala a mano)'; else if(r && /no entró/.test(String(r.nota || ''))) txt += ` (${r.nota})`; }
-          catch(err){ console.error('No se pudo paralizar en el salto:', err); txt += ' (aplicala a mano)'; }
-        }
-        extra.push(txt);
+      if(pct > 0){   // como la flecha de tormenta (js/33); en el agua, el doble de chance
+        const dd = Combatiente.chanceDado(pct) || {caras: 1, exitos: 1};
+        efs.push({nombre: 'Parálisis', caras: dd.caras, exitos: mojado ? Math.min(dd.caras, dd.exitos * 2) : dd.exitos, dado: '',
+          detalle: `Parálisis 1 turno (el salto del rayo)${mojado ? ' · 💧 en el agua: el doble de chance' : ''}.`, spec: {nombre: 'Parálisis', turnos: 1}});
       }
-      if(!c.efectos && !mojado) continue;
+      if(c.efectos || mojado){
+        for(const ef of (d.efectos || []).filter(e => e && !e.cura && Duelo.specDeEfecto(e) && (c.efectos || e.nombre === 'Parálisis') && !(pctSalto && e.nombre === 'Parálisis'))){
+          const caras = Math.max(1, Math.round(num(ef.caras)) || 1), exitos0 = Math.max(1, Math.round(num(ef.exitos)) || 1);
+          const exitos = ef.nombre === 'Parálisis' && mojado ? Math.min(caras, exitos0 * 2) : exitos0;   // 💧 el doble de chance (js/50)
+          efs.push({...ef, caras, exitos, res: null, aplicado: false, aplicar: '', spec: Duelo.specDeEfecto(ef)});
+        }
+      }
+      if(!efs.length) continue;
+      lista.push({tokenId: s.id, efectos: efs});
+      extra.push(`${s.t.oculto ? 'Alguien' : nombreDe(s.t)}: ${efs.map(e => `${e.nombre} ${Math.round(e.exitos * 100 / Math.max(1, e.caras))} %`).join(', ')} → en el cuadro del duelo`);
+    }
+    if(lista.length && typeof chancesEnSecuencia === 'function') chancesEnSecuencia(d, lista, `${d.hab ? d.hab.nombre : 'El rayo'}: el salto`);
+  }
+  // 🔢 (2026-11-09, dueño: «quiero que se aplique a cualquier fuente de daño eléctrico con salto») lo que se ve lo arma js/110 (rayoFxPublicar):
+  // el «−X» rojo sobre cada uno cuando le llega el rayo, «¡Parálisis!», el reporte al terminar y la línea de la Mesa. o.golpe: el primer golpeado
+  // ({id, entro, antes, despues, estados, etiqueta}); o.sinPublicar: lo devuelve sin publicar (el Escudo elemental lo publica junto con su golpe).
+  const saltosFx = cadena.slice(1).map((s, i) => ({id: s.id, desde: cadena[i].id, dano: s.dano, entro: s.entro, antes: s.antes, despues: s.despues, estados: estadosDe[s.id] || [], ...(s.nota ? {nota: s.nota} : {})}));
+  const titulo = o && o.titulo ? o.titulo : `${d.hab ? d.hab.nombre : `El arma de ${d.atacante.nombre}`}: el rayo salta`;
+  const extraFx = extra.filter(x => !/→ no$/.test(x));
+  if(!(o && o.sinPublicar) && typeof rayoFxPublicar === 'function'){
+    rayoFxPublicar({titulo, icono: '⚡', fuente: o && o.fuente ? o.fuente : (d.hab ? `${d.hab.nombre} de ${d.atacante.nombre}` : `El rayo de ${d.atacante.nombre}`),
+      golpe: o && o.golpe ? o.golpe : null, saltos: saltosFx, extra: extraFx});
+  }else if(!(o && o.sinPublicar)) momentoAbrir({tipo: 'rayo', icono: '⚡', titulo, estado: 'listo', datos: {saltos},
+    resultado: cadena.slice(1).map(s => `${s.t.oculto ? 'Alguien' : nombreDe(s.t)} (${s.dano}${s.entro !== s.dano ? ` → ${s.entro}` : ''})`).join(' → ') + (extra.length ? ` · ${extra.join(' · ')}` : '')});
+  return {saltos: saltosFx, extra: extraFx};
+}
+
+/* ⚡ La cadena de a uno (2026-11-18, dueño: «caster tira rayo, elige objetivo, se despliega el menú del duelo, PdG, tiradas pertinentes de daño… recién
+   ahí, si fuera a suceder el salto, se minimiza el menú del duelo, se ve la animación de todos los saltos que vayan a suceder, y después se abre el
+   menú de "aplicar daño" a cada uno de los afectados por el salto, y la tirada de parálisis si viniera al caso»).
+   Corre en la pantalla que aplicó el golpe (la del GM, en general), aparte, sin frenar al duelo: (1) espera a que el duelo del golpe termine;
+   (2) publica la animación de todos los saltos (un momento «rayo» solo con los saltos, que todas las pantallas ven; cada una aparta el cuadro que
+   tenga abierto); (3) por cada alcanzado, un duelo sin oposición directo en «Aplicar el daño» (el daño del salto ya calculado: `hab.dano.yaTirado`,
+   como el Meteoro), con su Parálisis en los efectos si corresponde. El daño de cada salto es la mitad de lo que LLEGABA al anterior (rayoCadena). */
+async function dueloCadenaSecuencia(d, cadena0, c){
+  const espera = (ms) => new Promise(r => setTimeout(r, ms));
+  // (1) Que termine el duelo del golpe (máx. 10 min).
+  for(let i = 0; i < 600; i++){
+    try{
+      const s = await fbDb.collection(fbRutaCampana('duelos')).doc(d.id).get();
+      const x = s.exists ? s.data() : null;
+      if(!x || x.estado === 'resuelto' || x.estado === 'cancelado') break;
+    }catch(e){ break; }
+    await espera(1000);
+  }
+  await espera(1200);
+  const nombre = d.hab ? d.hab.nombre : `El arma de ${d.atacante.nombre}`;
+  const tipo = (d.hab && d.hab.dano && d.hab.dano.tipo) || 'rayo';
+  const saltos = cadena0.slice(1).map((s, i) => ({desde: cadena0[i].id, hacia: s.id}));
+  // (2) La animación de todos los saltos, en todas las pantallas.
+  const resumen = cadena0.slice(1).map(s => `${s.t.oculto ? 'Alguien' : nombreDe(s.t)} (${s.dano})`).join(' → ');
+  try{
+    const mid = await momentoAbrir({tipo: 'rayo', icono: '⚡', titulo: `${nombre}: el rayo salta`, estado: 'listo', datos: {saltos, apartar: true},
+      resultado: `Salta a ${resumen}. Cada uno aplica su daño en el cuadro del duelo.`});
+    if(!mid && typeof rayoSaltoEfecto === 'function') saltos.forEach((s, i) => setTimeout(() => rayoSaltoEfecto(s.desde, s.hacia), i * 450));
+  }catch(e){}
+  try{ mesaLinea(`⚡ ${nombre}: el rayo salta — ${resumen} (la mitad de lo que llegaba al anterior; cada uno resta su Res. eléctrica)`, 'recordatorio'); }catch(e){}
+  await espera(saltos.length * 450 + 1200);
+  // (3) El daño de cada salto, de a uno, con su Parálisis.
+  const pctSalto = Array.isArray(c.paralisis) ? c.paralisis : null;
+  const yo = yoDeDuelo(d);
+  for(const [i, s] of cadena0.slice(1).entries()){
+    const t = tokens.get(s.id);
+    if(!t) continue;
+    const mojado = typeof enAgua === 'function' && enAgua(t), efs = [];
+    const pct = pctSalto ? num(pctSalto[i]) : 0;
+    if(pct > 0){
+      const dd = Combatiente.chanceDado(pct) || {caras: 1, exitos: 1};
+      efs.push({nombre: 'Parálisis', caras: dd.caras, exitos: mojado ? Math.min(dd.caras, dd.exitos * 2) : dd.exitos, dado: '',
+        detalle: `Parálisis 1 turno (el salto del rayo)${mojado ? ' · 💧 en el agua: el doble de chance' : ''}.`, spec: {nombre: 'Parálisis', turnos: 1}});
+    }
+    if(c.efectos || mojado){
       for(const ef of (d.efectos || []).filter(e => e && !e.cura && Duelo.specDeEfecto(e) && (c.efectos || e.nombre === 'Parálisis') && !(pctSalto && e.nombre === 'Parálisis'))){
         const caras = Math.max(1, Math.round(num(ef.caras)) || 1), exitos0 = Math.max(1, Math.round(num(ef.exitos)) || 1);
-        const exitos = ef.nombre === 'Parálisis' && typeof enAgua === 'function' && enAgua(s.t) ? Math.min(caras, exitos0 * 2) : exitos0;   // 💧 el doble de chance (js/50)
-        if(Math.floor(Math.random() * caras) >= exitos) continue;
-        try{ const r = await dueloAplicarEfecto({...d, defensor: {...d.defensor, tokenId: s.id, nombre: nombreDe(s.t)}}, ef); extra.push(`${s.t.oculto ? 'Alguien' : nombreDe(s.t)}: ${ef.nombre}${r && r.manual ? ' (a mano)' : ''}`); }
-        catch(err){ console.error('No se pudo aplicar el efecto del salto:', err); extra.push(`${nombreDe(s.t)}: ${ef.nombre} (a mano)`); }
+        efs.push({nombre: ef.nombre, caras, exitos: ef.nombre === 'Parálisis' && mojado ? Math.min(caras, exitos0 * 2) : exitos0, dado: '', detalle: ef.detalle || '', spec: Duelo.specDeEfecto(ef)});
       }
     }
+    if(t.oculto){ try{ mesaLinea(`⚡ ${nombre}: a alguien que no se ve le llegan ${s.dano} del salto${efs.length ? ` y ${efs.map(e => e.nombre).join(', ')}` : ''} — resolvelo a mano`, 'recordatorio'); }catch(e){} continue; }
+    await contiendaPausa();
+    const hab = {nombre: `${nombre} · salto ${i + 1}`.slice(0, 60), objetivo: 'enemigo', tira: null, contra: [], efectos: efs,
+      dano: {formula: String(s.dano), tipo, ignoraDef: true, directo: true, yaTirado: {crudo: s.dano, formula: `${s.dano} (salto ${i + 1})`, rolls: []}},
+      detalle: `El rayo salta desde ${s.t && cadena0[i].t && cadena0[i].t.oculto ? 'alguien' : nombreDe(cadena0[i].t)}: le llegan ${s.dano} (la mitad de lo que llegaba al anterior), directo a la vida, menos su Res. eléctrica.`};
+    const r = await contiendaDuelo({yo, deTokenId: d.atacante.tokenId, aTokenId: s.id, hab, esperar: true, extra: {secundario: true, danoSuelto: true}});
+    if(r && r.falla) try{ mesaLinea(`⚡ ${nombre}: a ${nombreDe(t)} le llegan ${s.dano} del salto — aplicalo a mano`, 'recordatorio'); }catch(e){}
   }
-  momentoAbrir({tipo: 'rayo', icono: '⚡', titulo: `${d.hab ? d.hab.nombre : `El arma de ${d.atacante.nombre}`}: el rayo salta`, estado: 'listo', datos: {saltos},
-    resultado: cadena.slice(1).map(s => `${s.t.oculto ? 'Alguien' : nombreDe(s.t)} (${s.dano}${s.entro !== s.dano ? ` → ${s.entro}` : ''})`).join(' → ') + (extra.length ? ` · ${extra.join(' · ')}` : '')});
 }
 
 /* El gancho (2026-10-05, Varita del gancho): si pegó, el objetivo tira su Fuerza contra el Ef.Esp de quien la usó (el valor de cuando la usó); si
@@ -2109,40 +2883,41 @@ async function dueloCadena(d, entro){
 /* El empujón (2026-10-08, ráfaga helada y vendaval): lejos de quien lo tira, hasta `n` casillas libres (lo frena un Sólido o un token). Inamovible
    (su %) no se mueve. Va a la Crónica. */
 /* 💥 El daño de colisión (P178, dueño 2026-10-21: «Tira Constitución por cada casillero que le faltó recorrer, menos armadura. Y si es contra otro
-   pj, cada uno usa la Constitución del otro»). Si el empujón se frena antes de recorrer todo: por cada casillero que le faltó se tira una Constitución
-   (contra algo sólido, la suya; contra otro token, la de ese otro) y se le resta la Defensa; el otro token recibe lo mismo con la Constitución del
-   empujado. Las tiradas van a la Mesa; el resultado, al centro de quien maneja a cada uno (un creep: el GM) y a la Crónica. Lo aplica la pantalla
-   que resuelve el efecto (el GM). */
-function colisionTirar(de, veces){
-  const v = trampaValorStat(de, 'con'), est = confusionEstadosDe(de), rs = [];
-  for(let i = 0; i < veces; i++){ const r = Combatiente.tirarStat(v, est, 'con'); if(r) rs.push(r); }
-  if(!rs.length) return null;
-  return {total: rs.reduce((a, r) => a + num(r.total), 0), rolls: rs.flatMap(r => r.rolls || []), mod: rs.reduce((a, r) => a + num(r.mod), 0), formula: rs.map(r => r.formula).join(' + ').slice(0, 60)};
-}
-async function colisionAplicar(x, tir, deNombre, veces){
-  mesaPublicar(`💥 Choque: ${nombreDe(x)} · Constitución de ${deNombre} ×${veces}`, {...tir, quien: nombreDe(x), ...(x.tipo === 'creep' ? {desde: 'gm'} : {})});
-  let res = null;
-  try{
-    if(x.tipo === 'creep'){ if(soyGM) res = await danioCreep(x, String(tir.total), false, 0, 0); }
-    else res = await (String(x.fichaId).includes(SEP_INVOCACION) ? danioInv : danioPj)(x, String(tir.total), false, 0, 0);
-  }catch(err){ console.error('No se pudo aplicar el daño de colisión:', err); }
-  return res && res.r ? `${nombreDe(x)}: ${tir.total}${res.r.invulnerable ? ' → Invulnerable: no le hizo nada' : ` − Defensa ${fmt(res.r.defensa)} → ${fmt(res.r.recibido)} de daño`}`
-    : `${nombreDe(x)}: ${tir.total} de daño menos su Defensa — aplicalo a mano`;
-}
+   pj, cada uno usa la Constitución del otro»). Si el empujón se frena antes de recorrer todo, por cada casillero que le faltó:
+   🎲 Con botón, en el cuadro del duelo de siempre (cola de programación 5, dueño 2026-11-11: «claro, es así»; tanda de docs/auditoria-tiradas.md #8):
+   - contra algo sólido, el empujado tira SU Constitución ×N y se la come él, menos su Defensa;
+   - contra otro token, cada uno tira SU Constitución ×N, que es el daño que le hace AL OTRO (menos la Defensa del otro): primero el empujado
+     (le pega al que estaba), después el otro (le pega al empujado), uno detrás del otro (late, se despliega, se resuelve, se repliega).
+   Cada tirada la hace quien maneja a ese token (el jugador; el GM por un creep o por quien no está), con «elegir a mano» y «✋ Terminar a mano»
+   como en cualquier duelo; lo aplica el camino de siempre (danoDuelo, js/78: Defensa, escudos, Invulnerable). No frena el empujón: corre aparte.
+   Un token oculto no abre el cuadro (lo delataría): queda a mano. Sin danoDuelo (no debería pasar), a mano. */
+function colisionPares(t, contra){ return contra ? [[t, contra], [contra, t]] : [[t, t]]; }   // [quien tira su Constitución, a quién le pega]
 async function avisoColision(t, contra, faltan){
   const veces = Math.max(1, Math.round(num(faltan)) || 1);
   const uidDe = x => x.tipo === 'creep' ? ((fbPartida && fbPartida.gmUid) || '') : (x.duenoUid || '');
   const uids = [...new Set([t, ...(contra ? [contra] : [])].map(uidDe).filter(Boolean))];
-  const lineas = [];
-  const t1 = colisionTirar(contra || t, veces);
-  if(t1) lineas.push(await colisionAplicar(t, t1, contra ? nombreDe(contra) : nombreDe(t), veces));
-  if(contra){ const t2 = colisionTirar(t, veces); if(t2) lineas.push(await colisionAplicar(contra, t2, nombreDe(t), veces)); }
-  const cuenta = `Le falt${veces === 1 ? 'ó' : 'aron'} ${veces} casillero${veces === 1 ? '' : 's'}: ${veces} ${veces === 1 ? 'Constitución' : 'Constituciones'}${contra ? ' (cada uno, la del otro)' : ''}, menos la Defensa.`;
-  const texto = `${nombreDe(t)} salió despedido y chocó contra ${contra ? nombreDe(contra) : 'algo sólido (un pilar, una pared)'}. ${cuenta} ${lineas.join(' · ') || '✋ Daño de colisión a mano.'}`;
+  const conX = `Constitución ×${veces}`;
+  const cuenta = contra
+    ? `Le falt${veces === 1 ? 'ó' : 'aron'} ${veces} casillero${veces === 1 ? '' : 's'}: cada uno tira su propia ${conX} con su botón, en el cuadro del duelo, y es el daño que le hace al otro (menos la Defensa del otro).`
+    : `Le falt${veces === 1 ? 'ó' : 'aron'} ${veces} casillero${veces === 1 ? '' : 's'}: ${nombreDe(t)} tira su ${conX} con su botón, en el cuadro del duelo, y se lo come él (menos su Defensa).`;
+  const texto = `${nombreDe(t)} salió despedido y chocó contra ${contra ? nombreDe(contra) : 'algo sólido (un pilar, una pared)'}. ${cuenta}`;
   mesaLinea(`💥 ${texto}`, 'recordatorio');
   momentoAbrir({tipo: 'colision', icono: '💥', titulo: `Choque: ${nombreDe(t)}${contra ? ' contra ' + nombreDe(contra) : ''}`, resultado: texto, estado: 'listo',
     datos: {paraUids: uids, aviso: true, boton: 'Entendido', pasos: [{titulo: 'Daño de colisión', texto}]}});
-  return lineas.join(' · ');
+  const pares = colisionPares(t, contra).map(([de, a]) => ({de, a, idDe: idDeToken(de), idA: idDeToken(a)}));
+  (async () => {
+    for(const p of pares){
+      const formula = Combatiente.colisionFormula(trampaValorStat(p.de, 'con'), veces);
+      const yo = p.idDe && typeof yoDeToken === 'function' ? yoDeToken(p.idDe) : null;
+      if(!formula || !yo || !p.idA || p.de.oculto || p.a.oculto || typeof danoDuelo !== 'function'){
+        mesaLinea(`💥 Choque: ${nombreDe(p.a)} recibe la ${conX} de ${nombreDe(p.de)} menos su Defensa — ✋ resolvelo a mano`, 'recordatorio');
+        continue;
+      }
+      await contiendaPausa();
+      await danoDuelo({yo, deTokenId: p.idDe, aTokenId: p.idA, nombre: `💥 Choque: ${conX} de ${nombreDe(p.de)}`, formula, fisico: true, esperar: true});
+    }
+  })().catch(err => console.error('No se pudo abrir el daño de colisión:', err));
+  return `daño de colisión en el cuadro del duelo (${conX}${contra ? ', cada uno la suya contra el otro' : ''})`;
 }
 /* 📌 Clavar a la pared (2026-10-26, dueño, el Rango: «si en alguno de esos casilleros hay un objeto sólido, se choca contra el mismo y queda inmovilizado
    por tres turnos. Puede tirar fuerza contra; la dificultad va a ser la tirada de probabilidad de golpe»): si el empujón se frena contra algo sólido (un
@@ -2155,13 +2930,21 @@ async function dueloClavar(d, clava){
   try{ mesaLinea(texto, 'recordatorio'); }catch(err){}
   return r && r.manual ? `${texto} (aplicalo a mano)` : texto;
 }
-async function dueloEmpujar(d, n, clava){
+/* 🐏 Al chocar (2026-12-14, el Carnero de risco, Contra la roca; dueño: «en la colisión dejan pajaritos un turno al que choca»): si el empujón se frena
+   contra algo (un Sólido, una pared, el borde u otro token), además del daño de colisión, el empujado queda con ese estado. */
+async function dueloAlChocar(d, ac){
+  const r = await dueloAplicarEfectoBase(d, {nombre: ac.nombre, turnos: ac.turnos || 1});
+  const texto = `💫 ${d.defensor.nombre} se dio contra eso: ${ac.nombre} ${ac.turnos || 1} turno${(ac.turnos || 1) === 1 ? '' : 's'}.`;
+  try{ mesaLinea(texto, 'recordatorio'); }catch(err){}
+  return r && r.manual ? `${texto} (aplicalo a mano)` : texto;
+}
+async function dueloEmpujar(d, n, clava, alChocar){
   const t = tokens.get(d.defensor.tokenId), ta = d.atacante && tokens.get(d.atacante.tokenId);
   if(!t) return {manual: true, nota: 'el token ya no está: empujalo a mano'};
   if(!ta) return {manual: true, nota: `empujalo ${n} casillas a mano`};
   const nom = nombreDe(t), titulo = `${d.hab ? d.hab.nombre : 'Empujón'}: empuja a ${nom}`;
   const im = chanceDe(t, 'inamovible');
-  if(im && Math.random() * 100 < im){ momentoAbrir({tipo: 'empujon', icono: '💨', titulo, resultado: `Es Inamovible (${im} %): no se mueve.`, estado: 'listo'}); return {nota: 'Inamovible: no se movió'}; }
+  if(im && await inamovibleSale(t, im, titulo)) return {nota: 'Inamovible: no se movió'};   // el cartel con el d6 (js/21; antes era en silencio)
   let c = {col: t.col, fila: t.fila}, pasos = 0;
   const ocupada = x => elementoSolidoEn(x.col, x.fila) || [...tokens.values()].some(y => y !== t && y.col === x.col && y.fila === x.fila);
   const pared = (a, b) => typeof paredCorta === 'function' && paredCorta(a, b);   // una pared dibujada también lo frena (2026-10-26, Clavar a la pared)
@@ -2180,7 +2963,7 @@ async function dueloEmpujar(d, n, clava){
   }
   // Contra qué chocó (2026-10-08, dueño: el aviso del daño de colisión, a todos los involucrados): el token que tapa el paso o algo sólido.
   const contraQue = () => { const sig = adelante(c); return [...tokens.values()].find(y => y !== t && sig.some(v => v.col === y.col && v.fila === y.fila)) || null; };
-  if(!pasos){ const contra = contraQue(); momentoAbrir({tipo: 'empujon', icono: '💨', titulo, resultado: `No hay lugar para empujarlo: choca${contra ? ` contra ${nombreDe(contra)}` : ''} y queda donde está.`, estado: 'listo'}); const cl = await avisoColision(t, contra, n); const cv = clava && !contra ? await dueloClavar(d, clava) : ''; return {nota: `chocó sin moverse${cl ? ' · ' + cl : ''}${cv ? ' · ' + cv : ''}`}; }
+  if(!pasos){ const contra = contraQue(); momentoAbrir({tipo: 'empujon', icono: '💨', titulo, resultado: `No hay lugar para empujarlo: choca${contra ? ` contra ${nombreDe(contra)}` : ''} y queda donde está.`, estado: 'listo'}); const cl = await avisoColision(t, contra, n); const cv = clava && !contra ? await dueloClavar(d, clava) : ''; const ch = alChocar ? await dueloAlChocar(d, alChocar) : ''; return {nota: `chocó sin moverse${ch ? ' · ' + ch : ''}${cl ? ' · ' + cl : ''}${cv ? ' · ' + cv : ''}`}; }
   try{ await coleccionTokens().doc(d.defensor.tokenId).update({col: c.col, fila: c.fila, ruta: firebase.firestore.FieldValue.delete()}); }
   catch(err){ console.error('No se pudo empujar:', err); return {manual: true, nota: `empujalo ${pasos} casillas a mano`}; }
   // Si chocó antes de recorrer todo (un Sólido, un token o el borde): el daño de colisión (P178, 2026-10-21: Constitución por casillero que le faltó).
@@ -2188,8 +2971,9 @@ async function dueloEmpujar(d, n, clava){
   const choco = pasos < n ? ` Chocó contra ${contra ? nombreDe(contra) : 'algo sólido'}.` : '';
   const cl = pasos < n ? await avisoColision(t, contra, n - pasos) : '';
   const cv = clava && pasos < n && !contra ? await dueloClavar(d, clava) : '';   // 📌 contra algo sólido: clavado
-  momentoAbrir({tipo: 'empujon', icono: '💨', titulo, resultado: `Sale despedido ${pasos} casillero${pasos === 1 ? '' : 's'} lejos de ${d.atacante.nombre || 'quien lo tiró'}.${choco}${cv ? ' ' + cv.replace(/^📌 /, '') : ''}`, estado: 'listo'});
-  return {nota: `lo empujó ${pasos} casillero${pasos === 1 ? '' : 's'}${choco ? ` y chocó${cl ? ': ' + cl : ''}` : ''}${cv ? ' · ' + cv : ''}`};
+  const ch = alChocar && pasos < n ? await dueloAlChocar(d, alChocar) : '';   // 🐏 contra algo o alguien: el estado (Contra la roca)
+  momentoAbrir({tipo: 'empujon', icono: '💨', titulo, resultado: `Sale despedido ${pasos} casillero${pasos === 1 ? '' : 's'} lejos de ${d.atacante.nombre || 'quien lo tiró'}.${choco}${cv ? ' ' + cv.replace(/^📌 /, '') : ''}${ch ? ' ' + ch.replace(/^💫 /, '') : ''}`, estado: 'listo'});
+  return {nota: `lo empujó ${pasos} casillero${pasos === 1 ? '' : 's'}${choco ? ` y chocó${cl ? ': ' + cl : ''}` : ''}${cv ? ' · ' + cv : ''}${ch ? ' · ' + ch : ''}`};
 }
 // El viento que despeja (2026-10-08, vendaval): borra la niebla y el fuego (terreno incendiado o zona de fuego) que tocan esas casillas.
 // (dueño, 2026-10-08): despeja SOLO las casillas que toca — una niebla o un fuego de varias casillas pierde esas y el resto queda (pasa a forma
@@ -2198,6 +2982,7 @@ async function despejarEn(celdas, nombre){
   // 💨 (2026-11-01, dueño: «el viento disipa gases y nubes… si cubre media nube, que cambie la forma y borre solamente esos casilleros»):
   // además de la niebla y el fuego, las zonas de gas o nube (todo lo que se dibuja como nube, `nubeColor` de js/50: tóxica, humo, talco,
   // miasma, gas, vapor, esporas, niebla/bruma como zona). Mismo recorte: la zona sigue con las casillas que le quedan (forma libre).
+  if(typeof nubeVientoEn === 'function') nubeVientoEn(celdas, nombre);   // 🦟 el viento en el centro de una Nube de mosquitos la dispersa; en los bordes, nada (js/152)
   const tareas = [];
   const queEs = el => el.niebla ? 'niebla' : (el.fuego || (el.zona && /fuego/i.test(el.zonaDanoTipo || ''))) ? 'fuego'
     : String(el.zonaNombre || 'nube').trim().toLowerCase() || 'nube';
@@ -2255,11 +3040,36 @@ function anulaCreador(el){
   const f = fichasPub.get(String(c.ref).split(SEP_INVOCACION)[0]);
   return {tipo: 'pj', ref: c.ref, nombre: (f && f.nombre) || 'un personaje', resEsp: num(((f || {}).resumen || {}).resm)};
 }
-// La tirada contra quien creó la zona y el recorte. `ta` (opcional): la tirada de Ef.Esp ya hecha (cuando la termina la pantalla del GM).
-async function anulaZona(id, el, celdas, efEsp, nombre, ta0, entera){
+/* 🎲 La Anulación en el cuadro del duelo de siempre (dueño, 2026-11-10, tanda 1 de docs/auditoria-tiradas.md: «las tiradas las hace el usuario
+   involucrado»): el Ef.Esp de quien la usa (su botón) contra la Res.Mt de quien sostiene lo mágico (su botón; el GM por un creep o por el ausente).
+   Empate: gana quien la sostiene (`empatePierde`). `aTokenId`: el token de quien la sostiene. → {gana, ta, tr} · {aMano} si no se resolvió. */
+async function anulaContienda(yo, aTokenId, efEsp, nombre, que, quien){
+  if(typeof contiendaDuelo !== 'function' || !yo || !aTokenId) return {aMano: true};
+  const mio = [...tokens.entries()].find(([, t]) => String(t.fichaId) === String(yo.ref || '') && (t.tipo === 'creep') === (yo.tipo === 'creep'));
+  const vE = Math.max(0, Math.round(num(efEsp))), fp = formulaParaValor(vE), f = typeof fp === 'string' ? fp : String((fp && fp.formula) || vE);
+  const c = await contiendaDuelo({yo: {ref: String(yo.ref || ''), tipo: yo.tipo, nombre: String(yo.nombre || nombre).slice(0, 40), uid: (mio && mio[1].duenoUid) || yo.uid || fbUsuario.uid},
+    deTokenId: mio ? mio[0] : '', aTokenId, esperar: true, hab: {
+      nombre: `${nombre}: ${que}`.slice(0, 60), objetivo: 'enemigo',
+      detalle: `${nombre} contra ${que}: el Ef.Esp de quien la usa contra la Res.Mt de ${quien} (empate: lo sostiene). Si no lo sostiene, se anula.`,
+      tira: {formula: f, etq: 'Ef.Esp'}, contra: [{modo: 'resm', stat: 'resm', etq: 'Res.Mt'}], dano: null, empatePierde: true, efectos: []}});
+  if(!c.gana) return {aMano: true};
+  return {gana: c.gana, ta: c.d && c.d.pdg ? num(c.d.pdg.total) : null, tr: c.d && c.d.eva ? num(c.d.eva.total) : null};
+}
+const anulaTokenDe = (ref, tipo) => { for(const [id, t] of tokens) if(String(t.fichaId) === String(ref) && (t.tipo === 'creep') === (tipo === 'creep')) return id; return ''; };
+// La tirada contra quien creó la zona y el recorte. `ta` (opcional): la tirada de Ef.Esp ya hecha (cuando la termina la pantalla del GM; los momentos
+// `anula-zona` de antes). `yo` (2026-11-10): quien la usa, para la contienda en el cuadro del duelo.
+async function anulaZona(id, el, celdas, efEsp, nombre, ta0, entera, yo){
   const nomZ = el.zonaNombre || el.nombre || 'una zona', c = anulaCreador(el);
   let tirada = '';
-  if(c){
+  if(c && ta0 === undefined){
+    const tc = anulaTokenDe(c.ref, c.tipo);
+    if(!tc || !yo) return {aMano: `${nomZ} (tirá el Ef.Esp contra la Res.Mt de ${c.nombre}: no está en el mapa)`};
+    const k = await anulaContienda(yo, tc, efEsp, nombre, nomZ, c.nombre);
+    if(k.aMano) return {aMano: `${nomZ} (el Ef.Esp contra la Res.Mt de ${c.nombre}: resolvelo a mano)`};
+    const cuenta = k.ta !== null && k.tr !== null ? ` (Ef.Esp ${k.ta} contra la Res.Mt ${k.tr} de ${c.nombre})` : '';
+    if(k.gana !== 'atacante'){ mesaLinea(`🚫 ${nombre}: ${c.nombre} sostiene ${nomZ}${cuenta}`, 'recordatorio'); return {}; }
+    tirada = cuenta;
+  }else if(c){
     const ta = ta0 !== undefined ? num(ta0) : ((Combatiente.tirarStat(efEsp, [], 'dmgesp') || {}).total || 0);
     if(c.resEsp === null){
       const mid = await momentoAbrir({tipo: 'anula-zona', icono: '🚫', titulo: `${nombre} contra ${nomZ}`, estado: 'esperando',
@@ -2346,14 +3156,22 @@ async function anularEn(celdas, yo, hab, rivales){
   // Res.Mt (un jugador), lo resuelve la pantalla del GM (momento `anula-zona`, js/16).
   if(zonasCand.length){
     const enArea = el => celdasDeElemento(el).filter(c => celdas.has(nbPack(c.col, c.fila))).length;
-    let elegida = zonasCand[0];
-    if(zonasCand.length > 1){
+    // 🚫 Todas (2026-12-13, dueño, la Anulación del Debuffer de jugador: «todo lo afectado que cumpla con las características se anula»): una tirada por zona.
+    if(hab && hab.anulaTodas){
+      for(const z of zonasCand){
+        const r = await anulaZona(z.id, z.el, celdas, efEsp, nombre, undefined, dirigida, yo);
+        if(r.parte) partes.push(r.parte);
+        if(r.aMano) aMano.push(r.aMano);
+      }
+    }
+    let elegida = hab && hab.anulaTodas ? null : zonasCand[0];
+    if(!(hab && hab.anulaTodas) && zonasCand.length > 1){
       const id = await Confirmar.elegir(`${nombre}: hay más de una zona en el área. ¿Contra cuál se tira?`, {titulo: 'Anulación', icono: '🚫', no: 'Ninguna',
         opciones: zonasCand.map(z => { const c = anulaCreador(z.el); return {valor: z.id, texto: z.el.zonaNombre || z.el.nombre || 'Zona', detalle: `${enArea(z.el)} casilla${enArea(z.el) === 1 ? '' : 's'} en el área · ${c ? 'la creó ' + c.nombre : 'sin creador'}`}; })});
       elegida = id ? zonasCand.find(z => z.id === id) : null;
     }
     if(elegida){
-      const r = await anulaZona(elegida.id, elegida.el, celdas, efEsp, nombre, undefined, dirigida);
+      const r = await anulaZona(elegida.id, elegida.el, celdas, efEsp, nombre, undefined, dirigida, yo);
       if(r.parte) partes.push(r.parte);
       if(r.aMano) aMano.push(r.aMano);
     }
@@ -2364,13 +3182,17 @@ async function anularEn(celdas, yo, hab, rivales){
   // contra la Res.Mt del invocador (2026-11-02; antes Res.Esp) (su ficha); si no la resiste (empate: resiste), la invocación se va del mapa. Quedan fuera del duelo del área (js/13 lanzar).
   for(const t of (rivales || [])){
     if(etereoDe(t) || !(t.tipo === 'pj' && String(t.fichaId || '').includes(SEP_INVOCACION)) || !celdas.has(nbPack(t.col, t.fila))) continue;
-    const nom = nombreDe(t), duenoF = fichasPub.get(String(t.fichaId).split(SEP_INVOCACION)[0]), resEsp = num(((duenoF || {}).resumen || {}).resm);   // (2026-11-02: la Res.Mt del invocador)
-    const a = Combatiente.tirarStat(efEsp, [], 'dmgesp'), r = Combatiente.tirarStat(resEsp, [], 'resm');
-    const ta = a ? a.total : 0, tr = r ? r.total : 0, quien = (duenoF && duenoF.nombre) || 'su invocador';
-    if(ta > tr){
-      try{ await coleccionTokens().doc(t.id).delete(); partes.push(`${nom} (Ef.Esp ${ta} contra la Res.Mt ${tr} de ${quien}: se desvanece)`); if(soyGM && typeof temporalFueraDelOrden === 'function') await temporalFueraDelOrden(t.id); }
+    const nom = nombreDe(t), fichaDueno = String(t.fichaId).split(SEP_INVOCACION)[0], duenoF = fichasPub.get(fichaDueno);
+    const quien = (duenoF && duenoF.nombre) || 'su invocador';
+    // 🎲 En el cuadro del duelo (tanda 1, 2026-11-10): contra el token de su invocador (su Res.Mt). Si el invocador no está en el mapa, a mano.
+    const tInv = anulaTokenDe(fichaDueno, 'pj');
+    const k = tInv ? await anulaContienda(yo, tInv, efEsp, nombre, nom, quien) : {aMano: true};
+    if(k.aMano){ aMano.push(`${nom} (el Ef.Esp contra la Res.Mt de ${quien}: a mano)`); continue; }
+    const cuenta = k.ta !== null && k.tr !== null ? `Ef.Esp ${k.ta} contra la Res.Mt ${k.tr} de ${quien}` : `contra la Res.Mt de ${quien}`;
+    if(k.gana === 'atacante'){
+      try{ await coleccionTokens().doc(t.id).delete(); partes.push(`${nom} (${cuenta}: se desvanece)`); if(soyGM && typeof temporalFueraDelOrden === 'function') await temporalFueraDelOrden(t.id); }
       catch(err){ console.error('Anulación: no se pudo sacar la invocación', err); aMano.push(`${nom} (se desvanece)`); }
-    }else mesaLinea(`🚫 ${nombre}: ${quien} sostiene a ${nom} (Res.Mt ${tr} contra Ef.Esp ${ta})`, 'recordatorio');
+    }else mesaLinea(`🚫 ${nombre}: ${quien} sostiene a ${nom} (${cuenta})`, 'recordatorio');
   }
   // 👁 El Ojo de Kicillof: etéreo (no entra en el área de siempre), pero la anulación lo cierra.
   for(const t of (rivales || [])){
@@ -2418,32 +3240,46 @@ async function destelloEn(h, radio, yo, hab, rivales){
   if(typeof explosionEmpezar === 'function') explosionEmpezar(explota);
 }
 // El riesgo (2026-10-08, Varita inestable): salió el número en los dados del daño → quien la usó se hace su daño (directo, sin Defensa).
+// 🎲 Tanda 2 de docs/auditoria-tiradas.md (2026-11-10): ese daño lo tira quien la usó, con su botón, en el cuadro del duelo de siempre
+// (danoDuelo, js/78: un duelo sobre sí mismo que se abre directo en el daño). Sin su token en el mapa, a mano.
 async function dueloRiesgo(d){
-  const ta = d.atacante && tokens.get(d.atacante.tokenId), rg = d.hab.riesgo;
+  const rg = d.hab.riesgo, quien = d.atacante.nombre || 'Quien la usó';
   // `porCada` (2026-10-08, dueño): el daño por cada dado que salió en ese número (1d4 por cada 1).
   const veces = rg.porCada ? ((d.dano && d.dano.rolls) || []).map(num).filter(x => x === num(rg.si)).length : 1;
   const formula = veces > 1 ? String(rg.dano || '1d4').replace(/^(\d*)d/, (m, k) => `${(num(k) || 1) * veces}d`) : (rg.dano || '2d4');
-  const r = tirarDados(formula);
-  if(!r) return;
-  try{ mesaPublicar(`${d.atacante.nombre || 'Quien la usó'} · ${d.hab.nombre}: se le va de las manos`, {formula: r.formula || formula, rolls: r.rolls, mod: r.mod, total: r.total}); }catch(err){}
-  let txt = `Salió ${veces > 1 ? `${veces} veces el ${rg.si}` : `un ${rg.si}`} en los dados: ${formula} → ${r.total} de daño a quien la usó.`;
-  if(ta){
-    const esInv = ta.tipo === 'pj' && String(ta.fichaId).includes(SEP_INVOCACION);
-    const res = esInv ? await danioInv(ta, String(r.total), true, 0, 0) : ta.tipo === 'creep' ? await danioCreep(ta, String(r.total), true, 0, 0) : await danioPj(ta, String(r.total), true, 0, 0);
-    txt += ` Vida ${fmt(num(res.previo))} → ${fmt(num(res.nuevo))}.`;
-  }else txt += ' ✋ A mano (su token no está en el mapa).';
-  momentoAbrir({tipo: 'riesgo', icono: '💥', titulo: `${d.hab.nombre}: le explota en la mano a ${d.atacante.nombre || 'quien la usó'}`, resultado: txt, estado: 'listo'});
+  const salio = `Salió ${veces > 1 ? `${veces} veces el ${rg.si}` : `un ${rg.si}`} en los dados`;
+  const idA = d.atacante.tokenId, yo = idA && typeof yoDeToken === 'function' ? yoDeToken(idA) : null;
+  if(!yo || typeof danoDuelo !== 'function'){
+    const txt = `${salio}: ${formula} de daño directo a quien la usó. ✋ A mano (su token no está en el mapa).`;
+    mesaLinea(`💥 ${d.hab.nombre}: le explota en la mano a ${quien} — ${txt}`, 'recordatorio');
+    momentoAbrir({tipo: 'riesgo', icono: '💥', titulo: `${d.hab.nombre}: le explota en la mano a ${quien}`, resultado: txt, estado: 'listo'});
+    return;
+  }
+  mesaLinea(`💥 ${d.hab.nombre}: le explota en la mano a ${quien} — ${salio}: tira ${formula} de daño directo a sí mismo en el cuadro del duelo`, 'recordatorio');
+  (async () => {
+    await contiendaPausa();   // que se alcance a leer el golpe de la varita
+    await danoDuelo({yo: {...yo, nombre: quien}, deTokenId: idA, aTokenId: idA, nombre: `💥 ${d.hab.nombre}: se le va de las manos`, formula, tipo: 'arcano', directo: true});   // (arcano: sin resistencia elemental, como antes)
+  })().catch(err => console.error('No se pudo abrir el daño del riesgo:', err));
 }
 async function dueloAtraer(d){
   const t = tokens.get(d.defensor.tokenId), ta = tokens.get(d.atacante.tokenId), a = d.hab.atrae;
   if(!t || !ta) return;
   const nom = nombreDe(t), titulo = `${d.hab.nombre}: ¿${nom} se resiste?`;
-  const fue = trampaValorStat(t, a.contra || 'fue'), fF = formulaParaValor(fue), fE = formulaParaValor(num(a.tiraValor));
-  const rF = fF ? tirarDados(fF.formula) : {total: 0}, rE = fE ? tirarDados(fE.formula) : {total: 0};
-  const cuenta = `Fuerza ${fF ? fF.formula : '0'} → ${rF.total} contra Ef.Esp ${fE ? fE.formula : '0'} → ${rE.total}`;
-  if(rF.total >= rE.total){ momentoAbrir({tipo: 'gancho', icono: '🪝', titulo, resultado: `${cuenta}: se planta y no lo mueve.`, estado: 'listo'}); return; }
+  // 🎲 En el cuadro del duelo de siempre (dueño, 2026-11-10; contiendaDuelo, js/78): quien la usó tira su Ef.Esp y el atraído su Fuerza, cada uno con su
+  // botón (o el GM por quien no está). Empate: no lo mueve.
+  const etqC = a.contra && a.contra !== 'fue' ? ((typeof ZONA_STAT_LABEL !== 'undefined' && ZONA_STAT_LABEL[a.contra]) || a.contra) : 'Fuerza';
+  const cd = typeof contiendaDuelo === 'function' ? await contiendaDuelo({yo: {ref: d.atacante.ref, tipo: d.atacante.tipo, nombre: d.atacante.nombre, uid: d.atacante.uid},
+    deTokenId: d.atacante.tokenId, aTokenId: d.defensor.tokenId, esperar: true, hab: {
+      nombre: `${d.hab.nombre}: lo atrae`.slice(0, 60), objetivo: 'enemigo',
+      detalle: `${d.atacante.nombre || 'Quien la usó'} tira de ${nom}: su Ef.Esp contra la ${etqC} de ${nom} (empate: no lo mueve). Si le gana, lo trae ${a.casillas} casillero${a.casillas === 1 ? '' : 's'} hacia ${d.atacante.nombre || 'él'}.`,
+      tira: {stat: 'dmgesp', etq: 'Ef.Esp'}, contra: [{modo: a.contra || 'fue', stat: a.contra || 'fue', etq: etqC}], dano: null, empatePierde: true, efectos: []}}) : {falla: true};
+  if(cd.falla || cd.tiempo || cd.aMano){ mesaLinea(`🪝 ${d.hab.nombre}: ✋ resolvé a mano si ${nom} se planta (su ${etqC} contra el Ef.Esp de ${d.atacante.nombre || 'quien la usó'})`, 'alerta-roja'); return; }
+  if(cd.cancelado) return;
+  const tE = cd.d && cd.d.pdg ? cd.d.pdg.total : '?', tF = cd.d && cd.d.eva ? cd.d.eva.total : '?';
+  const cuenta = `${etqC} ${tF} contra Ef.Esp ${tE}`;
+  if(cd.gana !== 'atacante'){ momentoAbrir({tipo: 'gancho', icono: '🪝', titulo, resultado: `${cuenta}: se planta y no lo mueve.`, estado: 'listo'}); return; }
   const im = chanceDe(t, 'inamovible');
-  if(im && Math.random() * 100 < im){ momentoAbrir({tipo: 'gancho', icono: '🪝', titulo, resultado: `${cuenta}: pierde, pero es Inamovible (${im} %): no se mueve.`, estado: 'listo'}); return; }
+  if(im && await inamovibleSale(t, im, `${titulo} ${cuenta}: pierde`)) return;   // el cartel con el d6 (js/21)
   let c = {col: t.col, fila: t.fila}, pasos = 0;
   const ocupada = x => elementoSolidoEn(x.col, x.fila) || [...tokens.values()].some(y => y !== t && y.col === x.col && y.fila === x.fila);
   for(let i = 0; i < a.casillas && distanciaHex(c, ta) > 1; i++){
@@ -2490,17 +3326,47 @@ function defensaCreepMapa(sc){ return CreepCalculo.defensa(sc); }   // con qué 
 // Pone el estado de un efecto del golpe sobre el defensor (solo corre en el mapa del GM). Creep: se escribe su estado; personaje: le llega a su ficha (mismo
 // mecanismo que las trampas y las habilidades de creep); invocación o sin estado automático: a mano.
 // Cura de una habilidad sobre el token del objetivo (creep: su HP; personaje: su ficha, como el daño), sin pasar del máximo.
+/* 🍖 El Anillo del hambre (maldito, dueño 2026-12-08): cada golpe que da quien lo lleva lo cura `hambre` (sin pasar su máximo), y queda anotado
+   (`hambrePaso`) que en este turno pegó: si termina su turno sin pegar, pierde esa vida (comun/ficha-mantenimiento.js, hambre). Solo personajes. */
+async function dueloHambre(d){
+  const t = d && d.atacante && tokens.get(d.atacante.tokenId);
+  if(!t || t.tipo !== 'pj' || !t.fichaId || String(t.fichaId).includes(SEP_INVOCACION)) return null;
+  const n = typeof talismanDe === 'function' ? talismanDe(t, 'hambre') : 0;
+  if(!(n > 0)) return null;
+  const base = fbDb.doc(fbRutaCampana(`fichas/${t.fichaId}`));
+  const parteRef = base.collection('partes').doc('general');
+  const ts = firebase.firestore.FieldValue.serverTimestamp();
+  const paso = typeof iniciativa !== 'undefined' && iniciativa ? iniciativa.paso : undefined;
+  const r = await fbDb.runTransaction(async tx => {
+    const [parte, ficha] = await Promise.all([tx.get(parteRef), tx.get(base)]);
+    if(!parte.exists || !ficha.exists) return null;
+    const datos = JSON.parse(parte.data().json || '{}'), rs = ficha.data().resumen || {};
+    const previo = num(datos.hp), tope = num(rs.hpMax) > 0 ? num(rs.hpMax) : previo;
+    const cura = previo > 0 && !Combatiente.sinCura(rs.estados) ? Math.max(0, Math.min(tope, previo + n) - previo) : 0;
+    datos.hp = previo + cura;
+    if(paso !== undefined) datos.hambrePaso = paso;
+    tx.set(parteRef, {json: JSON.stringify(datos), actualizado: ts});
+    if(cura) tx.update(base, {actualizado: ts, 'resumen.hp': datos.hp});
+    return {previo, nuevo: datos.hp, cura};
+  });
+  if(r && r.cura > 0){
+    try{ mesaLinea(`🍖 Anillo del hambre: ${d.atacante.nombre} se cura ${r.cura} al pegar (${fmt(r.previo)} → ${fmt(r.nuevo)})`); }catch(e){}
+    if(typeof curaBurbujas === 'function') try{ curaBurbujas([[d.atacante.tokenId]]); }catch(e){}
+  }
+  return r;
+}
 async function dueloCurar(t, n){
   n = Math.max(0, Math.round(num(n)));
   if(t.tipo === 'pj' && String(t.fichaId).includes(SEP_INVOCACION)) return dueloCurarInv(t, n);
   if(t.tipo === 'creep'){
-    const res = await modificarCreep(t.fichaId, sc => { const previo = num(sc.hp); const robo = Combatiente.curaRobada(previo, n, sc.estados); if(robo) return {previo, nuevo: previo, robo}; const tope = num(sc.hpMax) > 0 ? num(sc.hpMax) : previo + n; const sin = n > 0 && previo > 0 && Combatiente.sinCura(sc.estados); const entra = Combatiente.curaQueEntra(previo, n, sc.estados); sc.hp = Math.min(tope, previo + entra);
+    const res = await modificarCreep(t.fichaId, sc => { const previo = num(sc.hp); const robo = Combatiente.curaRobada(previo, n, sc.estados); if(robo) return {previo, nuevo: previo, robo}; const tope = num(sc.hpMax) > 0 ? num(sc.hpMax) : previo + n; const sin = n > 0 && previo > 0 && Combatiente.sinCura(sc.estados); const entra = Combatiente.curaQueEntra(previo, n, sc.estados); sc.hp = Math.max(0, Math.min(tope, previo + entra));
       // 🩸 el Relicario de sangre (2026-10-27): lo que pasa del máximo, Vida extra hasta el fin del combate (+50 % como mucho)
-      const exc = entra > 0 && num(sc.hpMax) > 0 && CreepCalculo.talisman(sc, 'relicario') > 0 ? Combatiente.excedenteConTope(sc.estados, previo + entra - tope, tope, Combatiente.RELICARIO_TOPE) : 0;
-      if(exc > 0) sc.estados = Combatiente.sumarVidaExtra(sc.estados, exc, {finCombate: true});   // ❤ una sola Vida extra (2026-11-03)
-      return {previo, nuevo: sc.hp, sin, exc}; });
+      const veR = entra > 0 && num(sc.hpMax) > 0 && CreepCalculo.talisman(sc, 'relicario') > 0 && previo + entra - tope > 0 ? Combatiente.vidaExtraEntra(sc.estados, previo + entra - tope, tope) : null;   // ❤ con el tope común (P354)
+      const exc = veR ? veR.suma : 0;
+      if(exc > 0) sc.estados = Combatiente.sumarVidaExtra(sc.estados, exc, {finCombate: true, fuente: ((sc.equipo || []).find(i => i && num(i.relicario) > 0) || {}).nombre || 'Relicario de sangre'});   // ❤ una sola Vida extra (2026-11-03), con su origen (2026-11-26)
+      return {previo, nuevo: sc.hp, sin, seca: entra < 0, exc, veTope: Combatiente.vidaExtraTopeTxt(veR, {su: true})}; });
     if(res.robo) return curaRobadaMapa(res, nombreDe(t));
-    return {previo: res.previo, nuevo: res.nuevo, ...(res.exc ? {excedente: res.exc} : {}), ...(n > 0 && res.previo <= 0 ? {caido: true} : {}), ...(res.sin ? {sinCura: true} : {})};
+    return {previo: res.previo, nuevo: res.nuevo, ...(res.exc ? {excedente: res.exc} : {}), ...(res.veTope ? {veTope: res.veTope} : {}), ...(n > 0 && res.previo <= 0 ? {caido: true} : {}), ...(res.sin ? {sinCura: true} : {}), ...(res.seca ? {seca: true} : {})};
   }
   const base = fbDb.doc(fbRutaCampana(`fichas/${t.fichaId}`));
   const parteRef = base.collection('partes').doc('general');
@@ -2512,18 +3378,20 @@ async function dueloCurar(t, n){
     const rs = ficha.data().resumen || {};
     const previo = num(datos.hp), tope = num(rs.hpMax) > 0 ? num(rs.hpMax) : previo + n;
     if(n > 0 && previo <= 0) return {previo, nuevo: previo, caido: true};   // una cura no levanta a un caído (Combatiente.curaQueEntra)
-    if(n > 0 && Combatiente.sinCura(rs.estados)) return {previo, nuevo: previo, sinCura: true};   // 🌑 Herida sombría (2026-10-26)
-    const robo = Combatiente.curaRobada(previo, n, rs.estados);   // 🪱 la Sanguijuela se la lleva (2026-11-03)
+    const seca = n > 0 && Combatiente.curaQueEntra(previo, n, rs.estados) < 0;   // 🏜 la Sequía: la cura le saca vida (2026-12-09)
+    if(n > 0 && !seca && Combatiente.sinCura(rs.estados)) return {previo, nuevo: previo, sinCura: true};   // 🌑 Herida sombría (2026-10-26)
+    const robo = seca ? null : Combatiente.curaRobada(previo, n, rs.estados);   // 🪱 la Sanguijuela se la lleva (2026-11-03)
     if(robo) return {previo, nuevo: previo, robo};
-    datos.hp = Math.min(tope, previo + n);
+    datos.hp = seca ? Math.max(0, previo + Combatiente.curaQueEntra(previo, n, rs.estados)) : Math.min(tope, previo + n);
     tx.set(parteRef, {json: JSON.stringify(datos), actualizado: ts});
     tx.update(base, {actualizado: ts, 'resumen.hp': datos.hp});
     // 🩸 el Relicario de sangre (2026-10-27): lo que pasa del máximo queda como Vida extra hasta el fin del combate (+50 % como mucho).
-    const exc = num(rs.relicario) > 0 && num(rs.hpMax) > 0 ? Combatiente.excedenteConTope(rs.estados, previo + n - tope, tope, Combatiente.RELICARIO_TOPE) : 0;
-    return {previo, nuevo: datos.hp, ...(exc ? {excedente: exc} : {})};
+    const veR = !seca && num(rs.relicario) > 0 && num(rs.hpMax) > 0 && previo + n - tope > 0 ? Combatiente.vidaExtraEntra(rs.estados, previo + n - tope, tope) : null;   // ❤ con el tope común (P354)
+    const exc = veR ? veR.suma : 0, veTope = Combatiente.vidaExtraTopeTxt(veR, {su: true});
+    return {previo, nuevo: datos.hp, ...(seca ? {seca: true} : {}), ...(exc ? {excedente: exc} : {}), ...(veTope ? {veTope} : {})};
   }).then(async r => {
     if(r && r.robo) return curaRobadaMapa(r, nombreDe(t));
-    if(r && r.excedente) try{ await EstadosAplicar.encolarPj({fichaId: t.fichaId, duenoUid: t.duenoUid, spec: {nombre: 'Vida extra', escudoMagico: r.excedente, finCombate: true}, origen: 'Relicario de sangre'}); }catch(err){ console.error('Relicario de sangre:', err); }
+    if(r && r.excedente) try{ await EstadosAplicar.encolarPj({fichaId: t.fichaId, duenoUid: t.duenoUid, spec: {nombre: 'Vida extra', escudoMagico: r.excedente, finCombate: true, fuente: 'Relicario de sangre'}, origen: 'Relicario de sangre'}); }catch(err){ console.error('Relicario de sangre:', err); }
     return r;
   });
 }
@@ -2542,14 +3410,15 @@ async function dueloCurarInv(t, n){
     if(!inv) throw new Error('La invocación ya no existe');
     const previo = num(inv.hp), tope = num(inv.hpMax) > 0 ? num(inv.hpMax) : previo + n;
     if(n > 0 && previo <= 0) return {previo, nuevo: previo, caido: true};   // una cura no levanta a un caído
-    if(n > 0 && Combatiente.sinCura(inv.estados)) return {previo, nuevo: previo, sinCura: true};   // 🌑 (2026-10-26)
-    const robo = Combatiente.curaRobada(previo, n, inv.estados);   // 🪱 la Sanguijuela se la lleva (2026-11-03)
+    const seca = n > 0 && Combatiente.curaQueEntra(previo, n, inv.estados) < 0;   // 🏜 la Sequía (2026-12-09)
+    if(n > 0 && !seca && Combatiente.sinCura(inv.estados)) return {previo, nuevo: previo, sinCura: true};   // 🌑 (2026-10-26)
+    const robo = seca ? null : Combatiente.curaRobada(previo, n, inv.estados);   // 🪱 la Sanguijuela se la lleva (2026-11-03)
     if(robo) return {previo, nuevo: previo, robo};
-    inv.hp = Math.min(tope, previo + n);
+    inv.hp = seca ? Math.max(0, previo + Combatiente.curaQueEntra(previo, n, inv.estados)) : Math.min(tope, previo + n);
     const rs = ficha.data().resumen || {};
     tx.set(parteRef, {json: JSON.stringify(datos), actualizado: ts});
     tx.update(base, {actualizado: ts, 'resumen.invocaciones': (rs.invocaciones || []).map(i => i.id === invId ? {...i, hp: inv.hp} : i)});
-    return {previo, nuevo: inv.hp};
+    return {previo, nuevo: inv.hp, ...(seca ? {seca: true} : {})};
   }).then(r => r && r.robo ? curaRobadaMapa(r, nombreDe(t)) : r);
 }
 /* 🪱 La cura que se llevó una Sanguijuela (2026-11-03): se la manda a quien la lanzó (la cola de estados) y lo deja en la Mesa. → el resultado de
@@ -2571,17 +3440,31 @@ function venenistaDe(lado){
 /* Una cura que no pasa desapercibida (2026-10-07, dueño: «que tenga su momento: "fulano te curó X", con ACEPTAR; y para el resto, en la
    Crónica»). La cura ya entró; a quien la recibió (el dueño del personaje) le aparece el Aviso al centro, y los demás la ven en la Crónica.
    De un creep no se cuenta la vida que le queda (es del GM). */
-function dueloCuraMomento(d, t, n, r){
+// 💚 Lo que suma a cada cura la pasiva Manos de curandero de quien cura (creep: su stat; personaje: su resumen; invocación: nada).
+// `area` (2026-11-06): una cura en área o por turno suma lo de área (+2), no lo de a uno (+5).
+function curaMasDe(ta, area){
+  if(!ta) return 0;
+  if(ta.tipo === 'creep'){ const sc = typeof creepPrivadoDe === 'function' ? creepPrivadoDe(ta.fichaId) : null; return sc ? Math.max(0, num(CreepCalculo.modTotal(sc, area ? 'curamasarea' : 'curamas'))) : 0; }
+  if(String(ta.fichaId || '').includes(SEP_INVOCACION)) return 0;
+  const f = fichasPub.get(ta.fichaId); return f && f.resumen ? Math.max(0, num(area ? f.resumen.curaMasArea : f.resumen.curaMas)) : 0;
+}
+// ¿El duelo es de un área (la Oleada sanadora: un sub-duelo por objetivo)?
+const dueloEsArea = d => !!(d && (d.grupo || (d.hab && /^(area|onda|cono|zona)$/.test(String(d.hab.objetivo || '')))));
+function dueloCuraMomento(d, t, n, r, mas){
   const quien = d.atacante && d.atacante.nombre ? d.atacante.nombre : 'Alguien', a = t.oculto ? 'alguien' : nombreDe(t);
   const pj = t.tipo === 'pj', mismo = d.atacante && d.atacante.tokenId === d.defensor.tokenId;
   const titulo = mismo ? `${quien} se curó` : `${quien} curó a ${a}`;
-  const resultado = r.caido ? `No lo levanta: ${a} está caído (hace falta revivirlo)` : r.robada ? r.robada : r.sinCura ? `No se cura: ${a} tiene una herida que no deja curarse` : `+${fmt(n)} de vida${pj ? ` (${fmt(r.previo)} → ${fmt(r.nuevo)})` : ''}`;
+  const resultado = r.caido ? `No lo levanta: ${a} está caído (hace falta revivirlo)` : r.robada ? r.robada : r.seca ? `🏜 Sequía: en lugar de curarse, ${a} perdió ${fmt(num(r.previo) - num(r.nuevo))} de vida (${fmt(r.previo)} → ${fmt(r.nuevo)})` : r.sinCura ? `No se cura: ${a} tiene una herida que no deja curarse` : `+${fmt(n)} de vida${mas ? ` (con +${fmt(mas)} de Manos de curandero)` : ''}${pj ? ` (${fmt(r.previo)} → ${fmt(r.nuevo)})` : ''}`;
+  // 💧 Si cura el Duende aguatero, todas las pantallas lo dibujan tirándole el agua (js/154 duendeMomento).
+  const deId = d.atacante && d.atacante.tokenId, duende = typeof duendeEs === 'function' && duendeEs(deId) && !r.caido && !r.sinCura && !r.seca
+    ? {duende: {de: deId, a: d.defensor.tokenId, n: Math.round(num(n))}} : {};
   momentoAbrir({tipo: 'cura', icono: '💚', titulo, resultado, estado: 'listo',
-    datos: pj && t.duenoUid ? {paraUid: t.duenoUid, aviso: !mismo, boton: '💚 Aceptar',
+    datos: pj && t.duenoUid ? {...duende, paraUid: t.duenoUid, aviso: !mismo, boton: '💚 Aceptar',
       veredicto: r.caido ? {tono: 'neutro', grande: 'Caído', chico: 'Una cura no levanta a un caído: hace falta revivirlo'}
         : r.robada ? {tono: 'neutro', grande: '🪱 Robada', chico: r.robada}
+        : r.seca ? {tono: 'malo', grande: `−${fmt(num(r.previo) - num(r.nuevo))}`, chico: `🏜 Sequía: la cura te sacó vida en lugar de dártela (${fmt(r.previo)} → ${fmt(r.nuevo)})`}
         : r.sinCura ? {tono: 'neutro', grande: 'Sin cura', chico: 'Tenés una Herida sombría: no deja curarse'}
-        : {tono: 'bueno', grande: `+${fmt(n)}`, chico: mismo ? `te curaste ${fmt(n)} de vida (${fmt(r.previo)} → ${fmt(r.nuevo)})` : `${quien} te curó ${fmt(n)} de vida (${fmt(r.previo)} → ${fmt(r.nuevo)})`}} : {}});
+        : {tono: 'bueno', grande: `+${fmt(n)}`, chico: mismo ? `te curaste ${fmt(n)} de vida (${fmt(r.previo)} → ${fmt(r.nuevo)})` : `${quien} te curó ${fmt(n)} de vida (${fmt(r.previo)} → ${fmt(r.nuevo)})`}} : duende});
 }
 /* Un buff que no pasa desapercibido (2026-10-24, dueño: «aunque no se tire nada y se aplique directo, tiene que haber un anuncio: Fulanito te aplicó
    Espejo durante X turnos, y el efecto»). Como la cura: a quien lo recibe (el dueño del personaje o de la invocación; de un creep, el GM, que es quien
@@ -2630,12 +3513,16 @@ async function cargaAlGolpeAbierto(t, tokenId, nombre){
 // 🚫 Anulación (2026-11-02, dueño: «tiene que elegir uno»): la lista para elegir (con cuánto le queda) y la elección en la pantalla de quien la usa, al tocar
 // «Aplicar» (Duelo: cfgEscuchar.antesDeAplicar, js/14): {anulaElegido} para guardar en el efecto; {} si no hay nada que elegir (uno solo, o una
 // invocación); null si eligió «Ninguno» (no se pide la aplicación). Lee lo público del objetivo (estadoDe), que ven todas las pantallas.
+// 🚫 P445 (dueño, 2026-12-04: «no se quita ningún estado de manera automática»): la lista son TODOS los estados que tiene en ese momento (buenos y
+// malos; no lo que sale solo del equipo o las pasivas, que vuelve igual), la mesa define cuál es mágico y se borra el elegido. Nunca se elige solo.
+const ANULA_PREGUNTA = 'Definí con la mesa cuáles son mágicos y elegí uno.';
+const anulaLista = l => (l || []).filter(e => e && e.nombre && !e.derivado && e.activo !== false);
 function anulaOpciones(lista){
-  const dur = e => (e.permanente ? 'sin límite' : num(e.turnos) > 0 ? `${fmt(num(e.turnos))} turno${num(e.turnos) === 1 ? '' : 's'}` : '')
+  const dur = e => (Combatiente.hastaTxt(e) ? Combatiente.hastaTxt(e) : e.permanente ? 'sin límite' : num(e.turnos) > 0 ? `${fmt(num(e.turnos))} turno${num(e.turnos) === 1 ? '' : 's'}` : '')
     + (num(e.stacks) > 1 ? ` · ×${fmt(num(e.stacks))}` : '') + (e.escudo !== undefined ? ` · escudo ${fmt(num(e.escudo))}` : '');
   const vistos = new Set();
   return lista.filter(e => e && !vistos.has(e.nombre) && vistos.add(e.nombre))
-    .map(e => ({valor: e.nombre, texto: e.nombre, detalle: [dur(e), String(e.detalle || '').slice(0, 90)].filter(Boolean).join(' — ')}));
+    .map(e => ({valor: e.nombre, texto: `${e.polaridad === 'debuff' ? '☠' : '✨'} ${e.nombre}`, detalle: [dur(e), String(e.detalle || '').slice(0, 90)].filter(Boolean).join(' — ')}));
 }
 async function anulaAntesDeAplicar(d, ef){
   const spec = ef ? Duelo.specDeEfecto(ef) : null;
@@ -2643,10 +3530,9 @@ async function anulaAntesDeAplicar(d, ef){
   const t = tokens.get(d.defensor && d.defensor.tokenId);
   if(!t || (t.tipo === 'pj' && String(t.fichaId || '').includes(SEP_INVOCACION))) return {};
   const est = estadoDe(t);
-  const lista = ((est && est.estados) || []).filter(e => e && Combatiente.esEstadoMagico(e) && e.activo !== false);
-  const ops = anulaOpciones(lista);
-  if(ops.length <= 1) return {};
-  const nom = await Confirmar.elegir(`${d.atacante.nombre || 'La Anulación'} anula: ¿qué estado mágico le saca a ${nombreDe(t)}?`, {titulo: 'Anulación', icono: '🚫', no: 'Ninguno', opciones: ops});
+  const ops = anulaOpciones(anulaLista(est && est.estados));
+  if(!ops.length) return {};
+  const nom = await Confirmar.elegir(`${d.atacante.nombre || 'La Anulación'} anula: ¿qué estado le saca a ${nombreDe(t)}? ${ANULA_PREGUNTA}`, {titulo: 'Anulación', icono: '🚫', no: 'Ninguno', opciones: ops});
   return nom ? {anulaElegido: String(nom)} : null;
 }
 // 🧪 Tolerar un efecto (2026-11-03, la Espina tóxica: «puede tirar resistencia especial para tolerar el veneno»): el golpeado tira su stat
@@ -2658,17 +3544,27 @@ async function dueloTolera(d, ef){
   if(!t) return null;
   const valor = typeof trampaValorStat === 'function' ? num(trampaValorStat(t, tl.stat)) : 0;
   const etq = (typeof ZONA_STAT_LABEL !== 'undefined' && ZONA_STAT_LABEL[tl.stat]) || (tl.stat === 'resmg' ? 'Res.Esp' : tl.stat);
-  const r = Combatiente.tirarStat(valor, [], tl.stat);
-  if(!r) return null;
   const quien = nombreDe(t), contra = Math.round(num(tl.valor));
-  const aNombre = typeof Duelo !== 'undefined' && Duelo.quienDeLado ? Duelo.quienDeLado(d.defensor) : {};   // a nombre del golpeado y su dueño (no la cuenta de quien publica; 2026-11-03)
-  try{ mesaPublicar(`${quien} · ${etq} (tolerar ${ef.nombre})`, {formula: r.formula, rolls: r.rolls, mod: r.mod, total: r.total, quien, ...aNombre}); }catch(err){}
-  return r.total > contra ? {nota: `${quien} lo toleró: ${etq} ${r.total} contra ${contra} — no le queda ${ef.nombre}`, sinEfecto: true}
-    : {tirada: r.total, contra};
+  // 🎲 En el cuadro del duelo de siempre (dueño, 2026-11-10; contiendaDuelo, js/78): el valor de quien lo usó ya está puesto (no se tira: es su Ef.Esp
+  // fijo) y el golpeado tira su stat con su botón (o el GM por él). Tiene que superarlo: el empate es de quien lo usó (`empateGana`).
+  if(typeof contiendaDuelo !== 'function') return null;
+  const c = await contiendaDuelo({yo: {ref: d.atacante.ref, tipo: d.atacante.tipo, nombre: d.atacante.nombre, uid: d.atacante.uid},
+    deTokenId: d.atacante.tokenId, aTokenId: d.defensor.tokenId, esperar: true, pdgCompartido: {total: contra, formula: String(contra), rolls: [], mod: 0}, hab: {
+      nombre: `Tolerar ${ef.nombre}`.slice(0, 60), objetivo: 'enemigo',
+      detalle: `${quien} puede tolerar ${ef.nombre}: su ${etq} contra el Ef.Esp de ${d.atacante.nombre || 'quien lo usó'} (${contra}, fijo). Tiene que superarlo (el empate no alcanza); si lo supera, no le queda ${ef.nombre}.`,
+      tira: {formula: String(contra), etq: 'Ef.Esp'}, contra: [{modo: tl.stat, stat: tl.stat, etq}], dano: null, empateGana: true, efectos: []}});
+  if(c.falla || c.tiempo || c.aMano) return {manual: true, sinEfecto: true, nota: `✋ a mano: si ${quien} supera ${contra} con su ${etq}, tolera ${ef.nombre}`};
+  if(c.cancelado) return null;
+  const tirada = c.d && c.d.eva ? c.d.eva.total : null;
+  return c.gana === 'defensor' ? {nota: `${quien} lo toleró: ${etq} ${tirada} contra ${contra} — no le queda ${ef.nombre}`, sinEfecto: true}
+    : {tirada, contra};
 }
 async function dueloAplicarEfecto(d, ef){
-  if(num(ef && ef.trae) > 0 && typeof dueloGanchoTraer === 'function') return dueloGanchoTraer(d);   // 🪝 el gancho de Arrastrar (js/78, 2026-11-04)
-  if(num(ef && ef.empuja) > 0) return dueloEmpujar(d, num(ef.empuja), ef.clava);
+  if(typeof deshacerFoto === 'function') await deshacerFoto(d).catch(err => console.error('Deshacer: la foto de antes', err));   // ↩ (js/138)
+  if(ef && (ef.controlMental || (ef.spec && ef.spec.controlMental)) && typeof controlMentalEmpezar === 'function') return controlMentalEmpezar(d, ef);   // 🧠 Control Mental (js/164, P476)
+  if(ef && ef.firme) return {nota: 'no se mueve'};   // 🦶 Inamovible (js/21, 2026-11-12): no pone ningún estado; lo lee quien lo empuja
+  if(num(ef && ef.trae) > 0 && typeof dueloGanchoTraer === 'function') return dueloGanchoTraer(d, ef);   // 🪝 el gancho de Arrastrar (js/78, 2026-11-04)
+  if(num(ef && ef.empuja) > 0) return dueloEmpujar(d, num(ef.empuja), ef.clava, ef.alChocar);
   if(ef && ef.tolera){ const tl = await dueloTolera(d, ef); if(tl && tl.sinEfecto) return tl; }   // el empujón no es un estado (2026-10-08)   // 📌 clava: si choca contra algo sólido (2026-10-26)
   const r = await dueloAplicarEfectoBase(d, ef);
   try{
@@ -2683,7 +3579,8 @@ async function dueloAplicarEfecto(d, ef){
     const t = tokens.get(d.defensor.tokenId);
     if(t && spec && /^desarm(ado|e)$/i.test(String(spec.nombre || '').trim()) && r && !r.manual && !/inmune|no entr/i.test(String(r.nota || '')) && typeof armaSoltar === 'function'){
       // 🪄 Con `vuela` (la Expelliarmus), la ruleta del Desarmar (js/62, dueño 2026-10-23); sin `vuela`, cae a sus pies.
-      const s = num(ef.vuela) > 0 && typeof desarmeVolando === 'function' ? await desarmeVolando(t, d.atacante.nombre || 'Alguien', num(ef.vuela), d.id) : await armaSoltar(t, num(ef.vuela));
+      const s = ef.tele && typeof teleArrebatar === 'function' ? await teleArrebatar(d, t)   // 🔮 Telekinesis (js/147): queda flotando, bajo control del mago
+        : num(ef.vuela) > 0 && typeof desarmeVolando === 'function' ? await desarmeVolando(t, d.atacante.nombre || 'Alguien', num(ef.vuela), d.id) : await armaSoltar(t, num(ef.vuela));
       r.nota = [r.nota, s.nota].filter(Boolean).join(' · ');
       if(s.manual) r.manual = true;
     }
@@ -2708,16 +3605,60 @@ async function empowerAplicar(d, t, n){
     return {nota: `${nom}: +${n} a su próxima tirada (esa tirada lo gasta)`};
   }catch(err){ console.error('Empower: no se pudo dar el estado', err); return {manual: true, nota: `sumale +${n} a mano a la próxima tirada de ${nom}`}; }
 }
+/* 🪞 El Anillo del espejito de colores (dueño, 2026-12-08): con `espejocolores`% de chance, el estado malo que OTRO le pone a quien lo lleva no entra
+   y le rebota a quien se lo puso (una sola vez: lo que rebota no vuelve a rebotar). Solo estados comunes (los que mueven el orden, empujan, agarran,
+   sacan No2 o cooldowns siguen su camino). → la nota del duelo, o null si no rebotó. */
+const ESPEJO_NO_REBOTA = /^(Demora|Al final del orden|Sube en el orden|Toque de carga|Pierde No2|Baja cooldowns|Anulación|Disipar|Purga|Gancho|No se mueve|Curación|Mordido|Agarrado|Sanguijuela)$/;
+function espejoColoresDe(t){
+  if(!t || !t.fichaId) return 0;
+  if(t.tipo === 'creep'){ const sc = typeof creepPrivadoDe === 'function' ? creepPrivadoDe(t.fichaId) : null; return sc && typeof CreepCalculo !== 'undefined' ? num(CreepCalculo.modTotal(sc, 'espejocolores')) : 0; }
+  return typeof talismanDe === 'function' ? talismanDe(t, 'espejocolores') : 0;
+}
+function dueloEspejoColores(d, ef, spec, t){
+  if(!ef || ef._rebote || !spec || spec.caer || ESPEJO_NO_REBOTA.test(String(spec.nombre || '').trim())) return null;
+  if(!d.atacante || !d.atacante.tokenId || d.atacante.tokenId === d.defensor.tokenId) return null;
+  const pct = espejoColoresDe(t);
+  if(!(pct > 0)) return null;
+  let pol = spec.polaridad;
+  try{ if(!pol) pol = EstadosAplicar.componer(spec).polaridad; }catch(e){}
+  if(pol !== 'debuff') return null;
+  const ta = tokens.get(d.atacante.tokenId);
+  if(!ta) return null;
+  const tiro = Math.floor(Math.random() * 100) + 1;
+  if(tiro > pct) return null;
+  const {provocaDe, provocaDeNombre, miedoDe, miedoDeNombre, chupaDe, chupaUid, chupaNombre, ...limpio} = spec;
+  const nom = String(spec.nombre || 'el estado');
+  const txt = `🪞 Anillo del espejito de colores (${pct} %, salió ${tiro}): ${nom} le rebota a ${d.atacante.nombre}`;
+  try{ mesaLinea(`${d.defensor.nombre} · ${txt}`, 'recordatorio'); }catch(e){}
+  const d2 = {...d, atacante: d.defensor, defensor: d.atacante};
+  return dueloAplicarEfectoBase(d2, {...ef, spec: limpio, _rebote: true})
+    .then(r => ({...(r || {}), nota: `🪞 rebotó a ${d.atacante.nombre}${r && r.nota ? ` · ${r.nota}` : ''}`}))
+    .catch(err => { console.error('El espejito de colores:', err); return {manual: true, nota: `🪞 rebotó: ponéselo a mano a ${d.atacante.nombre}`}; });
+}
 async function dueloAplicarEfectoBase(d, ef){
   const spec = Duelo.specDeEfecto(ef);
   if(!spec) return {manual: true, nota: 'a mano'};
   const t = tokens.get(d.defensor.tokenId);
   if(!t) return {manual: true, nota: 'el token ya no está: aplicalo a mano'};
   if(typeof talismanUnaVez === 'function' && !talismanUnaVez(d, ef)) return {nota: 'el talismán ya lo hizo este turno'};   // 🔮 la Cabeza reducida, el Muñeco vudú (js/53)
+  const reb = dueloEspejoColores(d, ef, spec, t);   // 🪞 el Anillo del espejito de colores: el estado malo vuelve a quien lo puso
+  if(reb) return reb;
+  if(ef.porTirada && t.tipo === 'creep' && typeof zonaDueloJefe === 'function'){   // 🛡 un jefe: ni muere ni queda con Stun (js/112)
+    const j = await zonaDueloJefe(t, ef, spec);
+    if(j){
+      try{ mesaLinea(`${nombreDe(t)} · ${j.nota}`, 'recordatorio'); }catch(e){}
+      if(!j.spec) return {nota: j.nota, sinEfecto: true};
+      const r = await dueloAplicarEfectoBase(d, {...ef, spec: j.spec, porTirada: null});
+      return {...(r || {}), nota: r && r.nota ? `${j.base} · ${r.nota}` : j.nota};
+    }
+  }
+  if(spec.caer && typeof zonaDueloCaer === 'function') return zonaDueloCaer(t, d, spec);
+  if(d.hab && d.hab.zonaId && typeof zonaDueloAnotar === 'function') zonaDueloAnotar(d.hab.zonaId, d.defensor.tokenId, spec.nombre);   // ☠ la Nube tóxica (js/112): anota que ya lo envenenó   // 💨 el 20 de los Pedos Tóxicos: se desmaya (js/112)
   if(spec.nombre === 'Demora') return dueloDemora(d.defensor.tokenId, spec.stacks, (d.atacante && d.atacante.nombre) || '');   // (stacks = cuántos lugares: el Cascotazo, Demora 2)
   if(spec.nombre === 'Al final del orden') return alFinalDelOrden(d.defensor.tokenId, d.defensor.nombre, d.hab && d.hab.nombre);   // 💥 Takle (js/04)
   if(spec.nombre === 'Sube en el orden') return dueloAdelanto(d.defensor.tokenId, spec.stacks);   // 💨 Arrojo (ex Envión, 2026-10-26)
-  if(spec.nombre === 'Toque de carga' && typeof ordenPedir === 'function') return ordenPedir({tipo: 'sube', id: d.defensor.tokenId, n: 1, por: (d.atacante && d.atacante.nombre ? `${d.atacante.nombre} · Toque de carga` : 'Toque de carga'), motivo: 'Toque de carga'});   // 🎺 (js/102, 2026-11-05)
+  if(spec.nombre === 'Toque de carga' && typeof ordenPedir === 'function') return ordenPedir({tipo: 'sube', id: d.defensor.tokenId, n: Math.max(1, Math.min(3, Math.round(num(spec.stacks)) || 1)),   // ⬆ nivel 2 (P470): 2 lugares
+    por: (d.atacante && d.atacante.nombre ? `${d.atacante.nombre} · Toque de carga` : 'Toque de carga'), motivo: 'Toque de carga'});   // 🎺 (js/102, 2026-11-05)
   if((spec.nombre === 'Mala sombra' || spec.nombre === 'Mufa') && typeof ordenMufaPoner === 'function') await ordenMufaPoner(d).catch(err => console.error('La Mufa: no se pudo anotar', err));   // 🐈‍⬛ anota quién la echó y su Ef.Esp (js/102); el estado entra igual
   if(spec.soltar && !spec.soltar.visual){   // 🕸 una copia vieja de la Red Nerubian o de Tela de araña: la telaraña sale del nombre (js/68)
     const v = Combatiente.atrapaDeNombre((d.hab && d.hab.nombre) || (d.ataque && (d.ataque.habNombre || d.ataque.nombre)) || '');
@@ -2728,6 +3669,7 @@ async function dueloAplicarEfectoBase(d, ef){
     const ta = tokens.get(d.atacante.tokenId);
     if(ta && ta.fichaId){ spec.chupaDe = `${ta.tipo === 'creep' ? 'creep' : 'pj'}:${ta.fichaId}`; spec.chupaUid = String(ta.duenoUid || ''); spec.chupaNombre = String(d.atacante.nombre || '').slice(0, 40); }
   }
+  if(/^(vida extra|excedente de vida)$/i.test(String(spec.nombre || '').trim()) && !spec.fuente) spec.fuente = String((d.hab && d.hab.nombre) || (d.ataque && (d.ataque.habNombre || d.ataque.armaNombre)) || ef.nombre || '').slice(0, 40);   // ❤ de qué habilidad viene (2026-11-26)
   if(spec.nombre === 'Miedo' && !spec.miedoDe && d.atacante.tokenId){ spec.miedoDe = d.atacante.tokenId; spec.miedoDeNombre = String(d.atacante.nombre || '').slice(0, 40); }   // 😱 a quién le tiene miedo
   if((spec.nombre === 'Mordido' || spec.nombre === 'Agarrado') && d.atacante.tokenId && typeof mordidaEmpezar === 'function') await mordidaEmpezar(d, spec);   // 🦷 quién lo tiene agarrado, y la bestia queda Mordiendo (js/54)
   // 🛡 Miti-Miti (Tanque, 2026-10-11): la marca queda en quien la usa, con a quién protege; el reparto del daño lo hace js/10 (mitiMitiDe).
@@ -2761,19 +3703,25 @@ async function dueloAplicarEfectoBase(d, ef){
     if(ta.fichaId === t.fichaId) return {manual: true, nota: 'Miti-Miti es para un aliado, no para vos'};
     const nom = nombreDe(t);
     await EstadosAplicar.encolarPj({fichaId: ta.fichaId, duenoUid: ta.duenoUid, origen: `${d.atacante.nombre} · Miti-Miti`,
-      spec: {nombre: 'Miti-Miti', turnos: 1, polaridad: 'buff', protege: t.fichaId, protegeNombre: nom,
+      spec: {nombre: 'Miti-Miti', turnos: 1, polaridad: 'buff', protege: t.fichaId, protegeNombre: nom, ...(num(spec.protegeMax) > 1 ? {protegeMax: Math.round(num(spec.protegeMax))} : {}),
         detalle: `Protege a ${nom}: de cada golpe o área que lo daña se lleva la mitad (para arriba), directo a la vida, hasta su próximo turno.`}});
     return {nota: `${nom} queda protegido: ${d.atacante.nombre} se lleva la mitad del daño hasta su próximo turno`};
   }
   // La purga (2026-10-07, Varita de la purga): el estado malo más reciente (el último de la lista; no los que salen solos del equipo o las pasivas).
   if(spec.purga){
-    const lista = ((vinculo(t) || {}).resumen || {}).estados || [];
-    let idx = -1;
-    for(let i = lista.length - 1; i >= 0; i--){ const e = lista[i]; if(e && e.polaridad === 'debuff' && !e.derivado && e.activo !== false){ idx = i; break; } }
-    if(idx < 0) return {nota: 'no tenía ningún estado malo'};
-    const nom = lista[idx].nombre;
-    try{ await hudEstadoCambiar(t, idx, 'quitar'); return {nota: `le sacó ${nom}`}; }
-    catch(err){ console.error('No se pudo aplicar la purga:', err); return {manual: true, nota: `sacale ${nom} a mano`}; }
+    // ⬆ `purgaN` (el Milagro de nivel 2, P470): los N más recientes, de a uno y en orden (dos purgas a la vez chocaban sobre la misma ficha).
+    const n = Math.max(1, Math.min(5, Math.round(num(spec.purgaN)) || 1)), sacados = [];
+    for(let k = 0; k < n; k++){
+      const lista = ((vinculo(t) || {}).resumen || {}).estados || [];
+      let idx = -1;
+      for(let i = lista.length - 1; i >= 0; i--){ const e = lista[i]; if(e && e.polaridad === 'debuff' && !e.derivado && e.activo !== false && !sacados.includes(e.nombre)){ idx = i; break; } }
+      if(idx < 0) break;
+      const nom = lista[idx].nombre;
+      try{ await hudEstadoCambiar(t, idx, 'quitar'); sacados.push(nom); }
+      catch(err){ console.error('No se pudo aplicar la purga:', err); return {manual: true, nota: `${sacados.length ? `le sacó ${sacados.join(' y ')}; ` : ''}sacale ${nom} a mano`}; }
+      if(k < n - 1) await new Promise(r => setTimeout(r, 1200));   // que el resumen se ponga al día antes del siguiente
+    }
+    return sacados.length ? {nota: `le sacó ${sacados.join(' y ')}`} : {nota: 'no tenía ningún estado malo'};
   }
   // 🥁 Baja cooldowns (2026-10-25, el Support, Redoble de tambores; dueño: «si tiene algún aliado alrededor que trabaje con cooldown en lugar de SP, que le
   // reduzca en uno el valor de todos los cooldowns que estén activos»): solo creeps en modo cooldown; lo aplica la pantalla del GM.
@@ -2811,12 +3759,12 @@ async function dueloAplicarEfectoBase(d, ef){
       catch(err){ console.error('Anulación: no se pudo sacar la invocación', err); return {manual: true, nota: `sacá a ${nom} del mapa a mano (se desvanece)`}; }
     }
     const lista = ((vinculo(t) || {}).resumen || {}).estados || [];
-    const magicos = [...new Set(lista.filter(e => Combatiente.esEstadoMagico(e) && e.activo !== false).map(e => e.nombre))];
-    if(!magicos.length) return {nota: 'no tenía ningún estado mágico para anular'};
-    let nom = ef && ef.anulaElegido && magicos.includes(ef.anulaElegido) ? ef.anulaElegido : magicos.length === 1 ? magicos[0] : '';
+    const magicos = [...new Set(anulaLista(lista).map(e => e.nombre))];   // (P445: todos; la mesa define cuál es mágico)
+    if(!magicos.length) return {nota: 'no tenía ningún estado para anular'};
+    let nom = ef && ef.anulaElegido && magicos.includes(ef.anulaElegido) ? ef.anulaElegido : '';
     if(!nom && ef && ef.anulaElegido) return {nota: `ya no tenía ${ef.anulaElegido}`};
     if(!nom){
-      nom = await Confirmar.elegir(`${d.atacante.nombre || 'La Anulación'} anula: ¿qué estado mágico le saca a ${nombreDe(t)}?`, {titulo: 'Anulación', icono: '🚫', no: 'Ninguno',
+      nom = await Confirmar.elegir(`${d.atacante.nombre || 'La Anulación'} anula: ¿qué estado le saca a ${nombreDe(t)}? ${ANULA_PREGUNTA}`, {titulo: 'Anulación', icono: '🚫', no: 'Ninguno',
         opciones: anulaOpciones(lista.filter(e => magicos.includes(e.nombre)))});
       if(!nom) return {manual: true, nota: 'no se eligió ninguno: sacalo a mano si corresponde'};
     }
@@ -2834,7 +3782,7 @@ async function dueloAplicarEfectoBase(d, ef){
   if(spec.disipar){
     const buenos = (((vinculo(t) || {}).resumen || {}).estados || []).filter(e => e && e.polaridad === 'buff' && !e.derivado && e.activo !== false);
     if(!buenos.length) return {nota: 'no tenía ningún estado bueno para sacarle'};
-    const dur = e => (e.permanente ? 'sin límite' : num(e.turnos) > 0 ? `${fmt(num(e.turnos))} turno${num(e.turnos) === 1 ? '' : 's'}` : '')
+    const dur = e => (Combatiente.hastaTxt(e) ? Combatiente.hastaTxt(e) : e.permanente ? 'sin límite' : num(e.turnos) > 0 ? `${fmt(num(e.turnos))} turno${num(e.turnos) === 1 ? '' : 's'}` : '')
       + (e.escudo !== undefined ? ` · escudo ${fmt(num(e.escudo))}` : '');
     const nom = await Confirmar.elegir(`${d.atacante.nombre} disipa: ¿qué estado bueno le saca a ${nombreDe(t)}?`, {titulo: 'Disipar', icono: '🧿', no: 'Ninguno',
       opciones: buenos.map(e => ({valor: e.nombre, texto: e.nombre, detalle: [dur(e), String(e.detalle || '').slice(0, 90)].filter(Boolean).join(' — ')}))});
@@ -2850,14 +3798,16 @@ async function dueloAplicarEfectoBase(d, ef){
   if(spec.nombre === 'Marcar'){
     const ta = tokens.get(d.atacante.tokenId), nom = nombreDe(t), quien = d.atacante.nombre || 'Alguien';
     if(!ta || ta.tipo !== 'pj') return {manual: true, nota: 'Marcar la usa un personaje: aplicalo a mano'};
+    // ⬆ Nivel 2 (P469): +2 PdG, +2 de daño, Crítico potente +3; viaja en los stacks de «Marcando» (marcaBonos, js/36).
+    const nv2m = Math.round(num(ef && ef.marcaNivel)) >= 2, bonoTxt = nv2m ? '+2 PdG, +2 de daño, Crítico frecuente +1 y Crítico potente +3' : '+1 PdG, +1 de daño, Crítico frecuente +1 y Crítico potente +2';
     await EstadosAplicar.encolarPj({fichaId: ta.fichaId, duenoUid: ta.duenoUid, origen: `${quien} · Marcar`,
-      spec: {nombre: 'Marcando', turnos: 0, permanente: true, polaridad: 'buff', marca: d.defensor.tokenId, marcaNombre: nom,
-        detalle: `Marcaste a ${nom}: contra él, +1 PdG, +1 de daño, Crítico frecuente +1 y Crítico potente +1. Dura hasta que ataques a otro.`}});
+      spec: {nombre: 'Marcando', turnos: 0, permanente: true, polaridad: 'buff', marca: d.defensor.tokenId, marcaNombre: nom, stacks: nv2m ? 2 : 1,
+        detalle: `Marcaste a ${nom}: contra él, ${bonoTxt}. Dura hasta que ataques a otro.`}});
     Object.assign(spec, {nombre: 'Marcado', turnos: 0, permanente: true, polaridad: 'debuff', marcadoPor: d.atacante.tokenId, marcadoToken: d.defensor.tokenId,
-      detalle: `Marcado por ${quien}: brilla y no puede entrar en sigilo; ${quien} le pega mejor (+1 PdG, +1 de daño, +1 a los dos críticos). Dura hasta que ${quien} ataque a otro.`});
+      detalle: `Marcado por ${quien}: brilla y no puede entrar en sigilo; ${quien} le pega mejor (${bonoTxt}). Dura hasta que ${quien} ataque a otro.`});
   }
   // 💪 Empower (Support; rehecho el 2026-10-22): +3 a la próxima tirada de quien lo recibe (vos o un aliado a la vista), con el estado Empower.
-  if(/^robo$/i.test(String(spec.nombre || '').trim()) && typeof roboAplicar === 'function') return roboAplicar(d, t);   // 🫳 Robar (js/47)
+  if(/^robo$/i.test(String(spec.nombre || '').trim()) && typeof roboAplicar === 'function') return roboAplicar(d, t, num(ef && ef.veces), num(ef && ef.oroX));   // 🫳 Robar (js/47)
   if(spec.nombre === 'Empower') return empowerAplicar(d, t, Math.round(num(ef.suma)) || 3);
   if((spec.nombre === 'Enyetar' || spec.nombre === 'Mal de ojo') && typeof enyetarAplicar === 'function') return enyetarAplicar(d, t);   // 🧿 el de los creeps (js/60)   // 🐈‍⬛ Enyetar (Debuffer, 2026-10-12, js/38)
   // La cosecha (2026-10-07, Varita de la cosecha): la marca lleva el nombre de quien la puso («Cosecha de juan»); si muere marcado, ese
@@ -2869,7 +3819,9 @@ async function dueloAplicarEfectoBase(d, ef){
   }
   // «Pierde No2» (2026-10-02, Sonic Boom): cuántos = el número + la diferencia entre las tiradas; en 0, Sentado si corresponde.
   if(spec.nombre === 'Pierde No2'){
-    const n = Math.max(0, Math.round(num(spec.no2))) + (spec.no2Dif ? Math.abs(Math.round(num(d.contacto && d.contacto.dif))) : 0);
+    // (🍄 `no2DifCada`, las Esporas que asfixian; dueño, 2026-12-10: «reduce un nitro más un nitro por cada 5 puntos de diferencia»)
+    const difAbs = Math.abs(Math.round(num(d.contacto && d.contacto.dif))), cada = Math.round(num(spec.no2DifCada));
+    const n = Math.max(0, Math.round(num(spec.no2))) + (spec.no2Dif ? (cada > 1 ? Math.floor(difAbs / cada) : difAbs) : 0);
     if(t.tipo === 'creep'){
       const r = await modificarCreep(t.fichaId, sc => {
         const antes = num(sc.nitros); sc.nitros = Math.max(0, antes - n);
@@ -2883,21 +3835,35 @@ async function dueloAplicarEfectoBase(d, ef){
   }
   if(spec.cura){
     try{
-      const r = await dueloCurar(t, spec.cura);
-      dueloCuraMomento(d, t, spec.cura, r);
-      return {nota: r.caido ? Combatiente.CAIDO_TXT : r.robada ? r.robada : r.sinCura ? Combatiente.SIN_CURA_TXT : `+${spec.cura} HP (${fmt(r.previo)} → ${fmt(r.nuevo)})`};
+      // 💚 Manos de curandero (2026-11-06): quien cura (el que usó la habilidad o el arma) suma lo de su pasiva a cada cura.
+      // 🧪 (2026-11-07) Con lo que calculó la pantalla de quien cura (`ef.curaExtra`, comun/duelo.js): la de quien recibe no lee un creep.
+      const mas = ef && ef.curaExtra !== undefined ? Math.max(0, num(ef.curaExtra)) : curaMasDe(d.atacante && d.atacante.tokenId ? tokens.get(d.atacante.tokenId) : null, dueloEsArea(d)), cura = Math.round(num(spec.cura)) + mas;
+      const r = await dueloCurar(t, cura);
+      dueloCuraMomento(d, t, cura, r, mas);
+      return {nota: r.caido ? Combatiente.CAIDO_TXT : r.robada ? r.robada : r.seca ? `${Combatiente.sequiaTxt(num(r.nuevo) - num(r.previo))} (${fmt(r.previo)} → ${fmt(r.nuevo)})` : r.sinCura ? Combatiente.SIN_CURA_TXT : `+${cura} HP${mas ? ` (${fmt(spec.cura)} + ${fmt(mas)} de Manos de curandero)` : ''} (${fmt(r.previo)} → ${fmt(r.nuevo)})`};
     }
     catch(err){ console.error('No se pudo aplicar la cura del duelo:', err); return {manual: true, nota: 'no se pudo curar solo: aplicalo a mano'}; }
   }
+  // 💚 Manos de curandero (2026-11-06): una cura por turno que da (Regeneración del Bálsamo…) cura lo de área (+2) más en cada turno.
+  if(num(spec.hpTurno) > 0 || num(spec.hp) > 0){
+    const masT = ef && ef.curaExtra !== undefined ? Math.max(0, num(ef.curaExtra)) : curaMasDe(d.atacante && d.atacante.tokenId ? tokens.get(d.atacante.tokenId) : null, true);
+    if(masT > 0){ if(spec.hpTurno !== undefined) spec.hpTurno = num(spec.hpTurno) + masT; else spec.hp = num(spec.hp) + masT; }
+  }
   // Guantes del envenenador (2026-10-05): los venenos que pone quien atacó llevan esos stacks de más (un turno más y 1 de daño más por turno).
-  const vn = /veneno/i.test(String(spec.nombre || '')) ? venenistaDe(d.atacante) : 0;
+  // 🧪 (2026-11-07, el Envenenador contra un personaje en manos de su jugador): si el pedido trae los stacks de más que calculó la pantalla de
+  // quien atacó (`ef.stacksExtra`, comun/duelo.js), van esos — la pantalla del jugador que defiende puede aplicar el efecto y no lee el equipo
+  // privado de un creep (le daba 0: llegaba Veneno ×3 en vez de ×4). Sin el dato (un pedido viejo), se calcula acá como antes.
+  const vn = /veneno/i.test(String(spec.nombre || '')) ? (ef && ef.stacksExtra !== undefined ? Math.max(0, Math.round(num(ef.stacksExtra))) : venenistaDe(d.atacante)) : 0;
   if(vn > 0){
     const base = Math.max(1, num(spec.stacks) || num(((EstadosAplicar.DEBUFFS || []).find(x => x.nombre === spec.nombre) || {}).stacks) || 1);
     spec.stacks = base + vn;
   }
   const veces = spec.nombre === 'Armadura rota' ? Math.max(1, num(spec.stacks) || 1) : 1;
-  const unico = spec.nombre === 'Armadura rota' ? {nombre: 'Armadura rota'} : spec;
+  const unico = spec.nombre === 'Armadura rota' ? {nombre: 'Armadura rota', ...(spec.item && t.tipo !== 'creep' ? {item: spec.item} : {})} : spec;   // (`item`: el escudo que paró el disparo, js/26)
   if(t.tipo === 'creep'){
+    // 🛡 Sin armadura, nada que romper (2026-11-14): ni estado ni escritura.
+    const scSin = spec.nombre === 'Armadura rota' && typeof creepPrivadoDe === 'function' ? creepPrivadoDe(t.fichaId) : null;
+    if(scSin && !EstadosAplicar.creepTieneArmadura(scSin)) return {nota: `Rompe armadura: ${EstadosAplicar.SIN_ARMADURA_TXT}`, sinEfecto: true};
     const res = await modificarCreep(t.fichaId, sc => {
       let r = {ok: false};
       for(let i = 0; i < veces; i++) r = EstadosAplicar.aplicarACreep(sc, unico);
@@ -2906,14 +3872,51 @@ async function dueloAplicarEfectoBase(d, ef){
     });
     const sumado = EstadosAplicar.texto(unico) + (veces > 1 ? ` ×${veces}` : '');
     const total = res && res.total > Math.max(1, num(unico.stacks) || 1) * veces ? ` → ahora ×${res.total}` : '';
+    if(res && res.sinArmadura) return {nota: `Rompe armadura: ${EstadosAplicar.SIN_ARMADURA_TXT}`, sinEfecto: true};   // 🛡 (2026-11-14)
+    if(res && !res.ok && res.vaquita) return {nota: `no entró: lo espantó la vaquita de San Antonio${res.vaquita.deAnillo ? ' del anillo' : ''} (${sumado} no le hizo efecto)`};   // 🐞 (2026-12-04)
     return res && res.ok ? {nota: sumado + total} : {nota: 'no entró: ' + ((res && res.motivo) || 'está protegido')};
   }
   // 🛡 Sin armadura puesta, el Rompe armadura de un golpe no tiene efecto (dueño, 2026-10-29: «no tiene efecto, no tiene armadura»): en un personaje la
   // rotura va a las piezas de armadura (el escudo, solo con Parry o Bloqueo, que llegan con `item`).
   if(spec.nombre === 'Armadura rota' && !spec.item && !String(t.fichaId).includes(SEP_INVOCACION) && !(await pjTieneArmadura(t.fichaId)))
-    return {nota: 'Rompe armadura: no tiene efecto, no tiene armadura puesta', sinEfecto: true};
+    return {nota: `Rompe armadura: ${EstadosAplicar.SIN_ARMADURA_TXT}`, sinEfecto: true};
+  // 🛡 (2026-11-09, la cola de pruebas: el GM leía «le llegó a su ficha: Sangrado» de un personaje que estaba Invulnerable y no lo recibió):
+  // con lo que publica la ficha (sus estados), si algo lo frena (Invulnerable, Inmunidad a CC, Sangre pura…) el duelo lo dice. El aviso igual
+  // viaja (la ficha decide con lo suyo, por si lo publicado está atrasado).
+  let frena = '';
+  try{ frena = Combatiente.inmunidad(structuredClone(((vinculo(t) || {}).resumen || {}).estados || []), EstadosAplicar.componer(unico), null) || ''; }catch(e){ frena = ''; }
   for(let i = 0; i < veces; i++) await EstadosAplicar.encolarPj({fichaId: t.fichaId, duenoUid: t.duenoUid, spec: unico, origen: `${d.atacante.nombre} · ${ef.nombre}`});
+  if(frena) return {nota: `no entró: ${frena === 'Invulnerable' ? 'está Invulnerable' : frena === 'Marcado' ? 'está Marcado' : 'lo frena ' + frena} (${EstadosAplicar.texto(unico)}${veces > 1 ? ` ×${veces}` : ''} no le hizo efecto)`};
+  // 🐞 (2026-12-04, la cola: «que el cuadro del duelo lo diga») con una vaquita en lo que publica la ficha, el primer estado malo no entra: la ficha
+  // la espanta al recibir el aviso (FichaAcciones.aplicarEstadoRecibido) y el duelo lo cuenta así, no «le llegó a su ficha».
+  try{
+    const ests = ((vinculo(t) || {}).resumen || {}).estados || [];
+    const vaq = ests.filter(e => Combatiente.esVaquita(e));
+    if(vaq.length && EstadosAplicar.componer(unico).polaridad === 'debuff'){
+      const anillo = vaq.some(e => e.vaquitaAnillo) ? ' del anillo' : '';
+      if(veces <= 1) return {nota: `no entró: lo espantó la vaquita de San Antonio${anillo} (${EstadosAplicar.texto(unico)} no le hizo efecto)`};
+      return {nota: `la vaquita de San Antonio${anillo} espantó el primero; le llegó a su ficha: ${EstadosAplicar.texto(unico)}${veces > 2 ? ` ×${veces - 1}` : ''}`};
+    }
+  }catch(e){}
   return {nota: 'le llegó a su ficha: ' + EstadosAplicar.texto(unico) + (veces > 1 ? ` ×${veces}` : '')};
+}
+// 🔧 La pieza que se gasta al perder el Bloqueo (2026-11-11): {nombre, antes, despues, max} leída de la ficha, o null si no se pudo (el duelo
+// muestra entonces el texto de siempre, sin números). `item: 'parry'` = el escudo puesto o la única pieza con la que se puede parar (como la ficha).
+async function pjDurabilidadPieza(fichaId, itemId){
+  try{
+    await cargarPiezas(BN_PIEZAS);
+    const l = await FichaGuardado.cargar(fbDb, fbRutaCampana(`fichas/${fichaId}`));
+    if(!l || !l.S) return null;
+    const S = l.S, inv = S.inventario || [];
+    let it = null;
+    if(itemId === 'parry'){
+      it = inv.find(x => x && x.equipado && FichaCalculo.esEscudoItem(x) && !FichaCalculo.itemRoto(x));
+      if(!it){ const c = FichaCombate.armasYEscudosParaParry(S); it = c.length === 1 ? c[0].item : null; }
+    }else it = inv.find(x => x && x.id === itemId);
+    if(!it || !FichaCalculo.durableItem(it)) return null;
+    const antes = FichaCalculo.durActual(it);
+    return {nombre: String(it.nombre || '').slice(0, 80), antes, despues: Math.max(0, antes - 1), max: FichaCalculo.durMax(it)};
+  }catch(err){ console.error('No se pudo mirar la durabilidad de la pieza:', err); return null; }
 }
 // ¿Tiene puesta alguna pieza de armadura que se pueda romper? (lee la ficha una vez; ante la duda, sí: la ficha avisa igual)
 async function pjTieneArmadura(fichaId){
@@ -2965,7 +3968,7 @@ function demoraAviso(tokenId, caso, o){
   if(!t || typeof momentoAbrir !== 'function') return;
   o = o || {};
   const creep = t.tipo === 'creep', nombre = nombreDe(t);
-  const publico = !t.oculto && (creep ? creepConocido(t) : !enSigilo(t));
+  const publico = nombreEnOrden(t);   // 👑 un personaje escondido se nombra igual: el GM sabe quién es (js/29, 2026-11-30)
   const quien = publico ? nombre : 'Alguien';
   const k = Math.max(1, Math.round(num(o.lugares)) || 1), lug = `${k} lugar${k === 1 ? '' : 'es'}`;
   const por = o.por ? String(o.por) : '';
@@ -3008,7 +4011,7 @@ async function dueloAdelanto(tokenId, lugares){
   // ⏫ La misma animación que la Demora, para arriba (2026-11-05, dueño: «si hubiera algún efecto inverso a demora… debería aplicar la misma ruta de animación»).
   { const t = tokens.get(tokenId);
     if(t && typeof momentoAbrir === 'function'){
-      const publico = !t.oculto && (t.tipo === 'creep' ? creepConocido(t) : !enSigilo(t)), quien = publico ? nombreDe(t) : 'Alguien';
+      const publico = nombreEnOrden(t), quien = publico ? nombreDe(t) : 'Alguien';
       momentoAbrir({tipo: 'demora', icono: '⏫', titulo: `${quien} sube en el orden de turnos`, resultado: `Sube ${txt(i - j)}: ahora está ${j + 1}.º (estaba ${i + 1}.º).`,
         estado: 'listo', datos: {chico: true, demoraToken: tokenId, adelantoMovio: true}}); } }
   return {nota: `sube ${txt(i - j)} en el orden de turnos (${i + 1}.º → ${j + 1}.º)${i < iniciativa.turno ? ': ya jugó esta ronda, le sirve para la próxima' : ''}`};

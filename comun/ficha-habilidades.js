@@ -30,7 +30,17 @@ const FichaHabilidades = (() => {
   // mientras no se haya gastado. Así, usarla varias veces seguidas cuesta 1, 2, 3…
   // `costoSubePor` (2026-11-05, el Toque de carga: 3, 5, 7…): cuánto sube por cada stack (si no, 1).
   const spSube = (S, h) => h && h.costoSube && S ? Combatiente.stacksCargaActiva(S.efectos, h.costoSube) * Math.max(1, Math.round(n(h.costoSubePor)) || 1) : 0;
-  const costoSpDe = (S, h) => parseCostoSp(h && h.costo) + spSube(S, h);
+  // 🔥 +N SP por cada invocación activa (el Frenesí del Summoner, dueño 2026-12-07: «3 más 1 por cada invocación activa»): `costoPorInvocacion`.
+  const invocacionesActivas = S => ((S && S.invocaciones) || []).filter(i => i && i.activa !== false && !i.desinvocada && Number(i.hp) > 0).length;
+  const spPorInvocaciones = (S, h) => (h && Number(h.costoPorInvocacion) > 0) ? Number(h.costoPorInvocacion) * invocacionesActivas(S) : 0;
+  // 🔮 El SP que sale de un atributo (el Toque mágico, dueño 2026-12-12: «el costo sea la mitad del valor de tu especial»): `costoMitadStat` = 'esp' →
+  // la mitad de tu Especial, para arriba (mínimo 1). Sin ficha calculable, 0 (lo que diga `costo`).
+  const spDeStat = (S, h) => {
+    const st = h && h.costoMitadStat;
+    if(!st || !S || typeof FichaCalculo === 'undefined') return 0;
+    try{ return Math.max(1, Math.ceil(n(FichaCalculo.calcular(S).final[st]) / 2)); }catch(e){ return 0; }
+  };
+  const costoSpDe = (S, h) => parseCostoSp(h && h.costo) + spSube(S, h) + spPorInvocaciones(S, h) + spDeStat(S, h);
   const nitrosAtaque = h => String((h && h.nitrosCosto) ?? '').trim().toUpperCase() === 'ATAQUE';
   const spVariable = h => esCostoVariable(h && h.costo);
   const nitrosVariable = h => esCostoVariable(h && h.nitrosCosto) && !nitrosAtaque(h);
@@ -49,9 +59,9 @@ const FichaHabilidades = (() => {
   // (afortunado, inmunidades, etc.) — un ítem puede pedir "activate igual que este preset" sin copiarle el nombre
   // (equipoEstadoPreset), para poder mostrar un nombre propio sin perder la mecánica real del preset.
   const FLAGS_ESPECIALES = ['esCC', 'esVeneno', 'esSangrado', 'esQuemadura', 'afortunado', 'invulnerable',
-    'inmunidadCC', 'inmunidadMental', 'esMental', 'sangrePura', 'coagulacionExtrema', 'blindado', 'espinas', 'espejo', 'desarmado', 'ceguera', 'mitadPdgEva',
+    'inmunidadCC', 'inmunidadMental', 'esMental', 'sangrePura', 'coagulacionExtrema', 'blindado', 'espinas', 'devuelveMitad', 'espejo', 'desarmado', 'ceguera', 'mitadPdgEva',
     'lisiado', 'paralisis', 'silencio', 'confusion', 'esEscarcha', 'inmovilizado', 'rengo', 'lento', 'cansado', 'exhausto', 'hypeado', 'sentado',
-    'armaduraRota', 'escudoMagico', 'excedenteVida', 'forzarNitros', 'stun', 'expuesto', 'mitadEva', 'alEmpezarTurno', 'volador', 'sangraSp', 'fenix', 'apila'];   // apila: el contador del Toque de carga (2026-11-05)
+    'armaduraRota', 'escudoMagico', 'excedenteVida', 'forzarNitros', 'stun', 'expuesto', 'mitadEva', 'alEmpezarTurno', 'volador', 'sangraSp', 'fenix', 'apila', 'vaquita', 'frenesi', 'hasta'];   // 🔥 frenesi/hasta: el Frenesí del Summoner (2026-12-07)   // apila: el contador del Toque de carga (2026-11-05)
   function flagsDePreset(presets, nombrePreset){
     const p = presetPorNombre(presets, (nombrePreset || '').trim());
     if(!p) return {};
@@ -83,7 +93,11 @@ const FichaHabilidades = (() => {
     const preset = presetPorNombre(presets, nombrePresetEfectivo);
     if(estaBloqueadoElDebuff(S, preset)) return {ok: false, motivo: 'inmune', nombre};
     const turnos = n(src.efectoTurnos);
-    const hpturno = n(src.efectoHpTurno);
+    let curaArea = 0;   // 💚 Manos de curandero: +2 por turno a una regeneración suya (2026-11-06)
+    if(n(src.efectoHpTurno) > 0 && typeof FichaCalculo !== 'undefined' && (S.pasivas || []).some(p => p && p.mods && p.mods.some(m => m && m.stat === 'curamasarea'))){
+      try{ curaArea = Math.max(0, n(((FichaCalculo.calcular(S) || {}).final || {}).curamasarea)); }catch(err){ curaArea = 0; }
+    }
+    const hpturno = n(src.efectoHpTurno) + curaArea;
     const permanente = Combatiente.efectoPermanente(src, preset);   // P137: la casilla de la habilidad/ítem, o lo del estado
     const mods = (src.efectoMods || []).filter(m => m && m.stat).map(m => ({stat: m.stat, val: n(m.val)}));
     // El estado se queda solo en la lista: sin una descripción propia hay que acordarse de qué ítem salió. Si el
@@ -96,6 +110,7 @@ const FichaHabilidades = (() => {
     const nuevo = {id: uid(), nombre, imagen: '', turnos, stacks, hpturno, stacksturno: 0, permanente, activo: true,
       popup: false, detalle, mods, ...categorias};
     if(n(nuevo.escudoMagico) > 0) nuevo.escudoMagicoActual = n(nuevo.escudoMagico);
+    if(nuevo.excedenteVida) Combatiente.vidaExtraConFuente(nuevo, (it && it.nombre) || src.nombre);   // ❤ la Vida extra dice de qué ítem o habilidad viene (2026-11-26)
     // 📜 Hasta el fin del combate (dueño, 2026-10-19, los pergaminos): no vence por turnos y se va solo con «Finalizar combate» (vtt-hexgrid/js/25).
     if(src.efectoFinCombate) nuevo.finCombate = true;
     if(src.efectoRecarga) nuevo.recarga = true;   // un escudo que se renueva cada turno
@@ -104,18 +119,18 @@ const FichaHabilidades = (() => {
     if(src.efectoSoloEspecial) nuevo.soloEspecial = true;
     if(src.efectoSeGasta){ nuevo.seGasta = true; nuevo.sinRecarga = true; }
     if(src.efectoFinDia) nuevo.finDia = true;
-    const r = Combatiente.agregarEstado(S.efectos, nuevo);
-    if(!r.ok) return {ok: false, motivo: r.motivo, nombre};
-    // Lo que se dispara (regeneración, veneno…) pega apenas se lo pone (2026-10-06, P161).
     let c = null;
     try{ c = FichaCalculo.calcular(S); }catch(e){}   // (un personaje a medio armar)
+    const r = Combatiente.agregarEstado(S.efectos, nuevo, c && n(c.final.hpmax) > 0 ? {hpMax: n(c.final.hpmax)} : undefined);   // ❤ con el tope de la Vida extra (P354)
+    if(!r.ok) return {ok: false, motivo: r.motivo, nombre};
+    // Lo que se dispara (regeneración, veneno…) pega apenas se lo pone (2026-10-06, P161).
     // 💍 El Boticario (dueño, 2026-10-19): en una poción de regeneración, lo de más se suma la primera vez que regenera, no en cada turno.
     if(it && it.consumible && r.estado && n(r.estado.hpturno) > 0 && c && n(c.final.boticario) > 0) r.estado.curaExtraPrimera = n(c.final.boticario);
     const dis = Combatiente.dispararAlAplicar(r, S.efectos, {hp: 'hpturno', resFuego: c ? n(c.final.resfuego) : 0, hpActual: S.hp, quien: (S.meta && S.meta.nombre) || ''});
     if(dis.hp){ const hm = c && !Number.isNaN(c.final.hpmax) ? n(c.final.hpmax) : 0; S.hp = Math.max(0, Math.min(hm > 0 ? hm : Infinity, n(S.hp) + dis.hp)); }
-    return {ok: true, estado: r.estado, disparo: dis};
+    return {ok: true, estado: r.estado, disparo: dis, ...(r.tope ? {tope: r.tope} : {})};
   }
 
-  return {parseCostoSp, spSube, costoSpDe, spVariable, nitrosVariable, hpVariable, nitrosAtaque, pegaConArma, habCostoVariable,
+  return {parseCostoSp, spSube, spDeStat, costoSpDe, invocacionesActivas, spPorInvocaciones, spVariable, nitrosVariable, hpVariable, nitrosAtaque, pegaConArma, habCostoVariable,
     presetPorNombre, flagsDePreset, configEfectoDe, estaBloqueadoElDebuff, aplicarEfectoDeConsumo};
 })();

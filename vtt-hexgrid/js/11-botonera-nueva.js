@@ -84,22 +84,28 @@ function fichaPrincipalId(){
 // ¿Se puede abrir la Botonera (o las Acciones) de este token? Un jugador la de sus personajes e invocaciones; el GM, la de un creep.
 function botoneraDeToken(t){
   if(!t || !t.fichaId || !fbUsuario) return null;
-  if(t.tipo === 'creep') return soyGM && creepsPub.has(t.fichaId) ? {creep: t.fichaId} : null;
+  if(t.tipo === 'creep') return (soyGM && creepsPub.has(t.fichaId)) || controloCreepYo(t.fichaId) ? {creep: t.fichaId} : null;   // 🧠 o quien lo controla (js/164)
   const v = vinculo(t);
   if(!v || (!controloFicha(t.fichaId) && (soyGM || v.duenoUid !== fbUsuario.uid))) return null;
+  if(controlAjeno(t.fichaId)) return null;   // 🎮 el GM tiene el control: su dueño solo mira (avisoControlPintar)
   const [ficha, inv] = t.fichaId.split(SEP_INVOCACION);
   return {ficha, inv: inv || ''};
 }
 // Abre la del token seleccionado; devuelve false si no hay nada que abrir.
 function abrirBotoneraDeSeleccion(){
-  const b = botoneraDeToken(seleccion ? tokens.get(seleccion) : null);
-  if(!b) return false;
+  const tSel = seleccion ? tokens.get(seleccion) : null;
+  const b = botoneraDeToken(tSel);
+  if(!b){
+    if(tSel && tSel.tipo !== 'creep' && controlAjeno(tSel.fichaId)){ toast(`🎮 El GM está manejando a ${nombreDe(tSel)}: mientras tanto solo podés mirar`); return true; }
+    return false;
+  }
   if(b.creep) abrirAcciones(b.creep); else abrirBotonera(b.ficha, undefined, b.inv);
   return true;
 }
 function abrirBotoneraPrincipal(){
   const fichaId = fichaPrincipalId();
   if(!fichaId){ toast('No tenés un personaje con Botonera'); return; }
+  if(controlAjeno(fichaId)){ toast(`🎮 El GM está manejando a ${(fichasPub.get(fichaId) || {}).nombre || 'tu personaje'}: mientras tanto solo podés mirar`); return; }
   abrirBotonera(fichaId);
 }
 
@@ -111,9 +117,9 @@ function abrirBotoneraPrincipal(){
    FichaDuelo, FichaLupa); solo el Editar del Ver le pide el editor a la ficha, que se carga escondida recién ahí (bnAlMarco).
    Las piezas se cargan recién al usarla: con el interruptor apagado no cambia nada. */
 const BN_CLAVE = 'botonera-nueva-prueba';
-const BN_PIEZAS = ['../comun/tiradas-propias.js?v=20261009a', '../comun/ficha-stats.js?v=20261020b', '../comun/ficha-equipo.js?v=20261105sin12', '../comun/ficha-botin.js?v=20261026zy', '../comun/generador-tiendas.js?v=20261105sin12', '../comun/filtro-catalogo.js?v=20261105sin12', '../comun/ficha-tienda.js?v=20261028x2', '../comun/ficha-mantenimiento.js?v=20261030it1', '../comun/ficha-calculo.js?v=20261105contra', '../comun/ficha-combate.js?v=20261015d', '../comun/skills-clase.js?v=20261105sombra', '../comun/ficha-habilidades.js?v=20261105orden',
-  '../comun/catalogo.js?v=20261105pot', '../comun/items-subidos.js?v=20261010a', '../comun/ficha-guardado.js?v=20261029u', '../comun/ficha-sesion.js?v=20261020zu', '../comun/ficha-botonera.js?v=20261105sin12', '../comun/ficha-resumen.js?v=20261105orden', '../comun/inv-calculo.js?v=20261103t2b', '../comun/inv-botonera.js?v=20261105sin12', '../comun/inv-acciones.js?v=20261105c2', '../comun/inv-duelo.js?v=20261105c2', '../comun/ficha-acciones.js?v=20261105ung', '../comun/inv-habilidades.js?v=20261029z', '../comun/inv-lupa.js?v=20261015a',
-  '../comun/confirmar-turno.js?v=20261011a', '../comun/ficha-duelo.js?v=20261105contra', '../comun/lupa.js?v=20261030lp2', '../comun/ficha-lupa.js?v=20261105sin12'];
+const BN_PIEZAS = ['../comun/tiradas-propias.js?v=20261009a', '../comun/ficha-stats.js?v=20261020b', '../comun/ficha-equipo.js?v=20261202encant3', '../comun/ficha-botin.js?v=20261120min1', '../comun/generador-tiendas.js?v=20261204robo', '../comun/filtro-catalogo.js?v=20261111r33', '../comun/ficha-tienda.js?v=20261208anillos', '../comun/ficha-mantenimiento.js?v=20261212tq2', '../comun/ficha-calculo.js?v=20261212dren', '../comun/ficha-combate.js?v=20261213sh1', '../comun/skills-clase.js?v=estelas1215b', '../comun/ficha-habilidades.js?v=20261212mg1',
+  '../comun/catalogo.js?v=muro1214', '../comun/items-subidos.js?v=20261203director', '../comun/ficha-guardado.js?v=excj1215', '../comun/ficha-sesion.js?v=20261201q', '../comun/ficha-botonera.js?v=excj2', '../comun/ficha-resumen.js?v=estelas1215', '../comun/inv-calculo.js?v=20261214su4', '../comun/inv-botonera.js?v=20261127unico2', '../comun/inv-acciones.js?v=20261129ataqhab', '../comun/inv-duelo.js?v=20261202contra2', '../comun/transformacion.js?v=20261214cm8', '../comun/ficha-acciones.js?v=golpe1215', '../comun/inv-habilidades.js?v=20261208s', '../comun/inv-lupa.js?v=20261207ver1',
+  '../comun/confirmar-turno.js?v=20261011a', '../comun/ficha-duelo.js?v=20261213sh4', '../comun/lupa.js?v=20261122prisa5', '../comun/ficha-lupa.js?v=20261212nv2'];
 const BN_FUENTES = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&display=swap';
 /* El panel del costado es angosto (2026-10-02, pedido del dueño: "la botonera nueva se ve muy mal… cada bloque debe estar ubicado debajo del
    anterior"): en la ficha las columnas se juntan recién con la PANTALLA angosta (@media), pero en el mapa la pantalla es ancha y el panel
@@ -165,6 +171,11 @@ function cargarPiezas(lista){
     return piezasCargadas.get(clave);
   }), Promise.resolve());
 }
+// ⚡ «¿Es tu turno?» (comun/confirmar-turno.js) es una pieza de la Botonera: el Golpe de suerte, el Empower y Desarmar la usan desde la fila del
+// duelo o su botón fijo aunque quien los usa todavía no haya abierto su Botonera (2026-11-27: sin esto, «ConfirmarTurno is not defined»).
+function confirmarTurnoListo(){
+  return typeof ConfirmarTurno !== 'undefined' ? Promise.resolve() : cargarPiezas(BN_PIEZAS.filter(s => /\/confirmar-turno\.js/.test(s)));
+}
 function bnCargarPiezas(){
   if(!bnCargando){
     if(!document.querySelector('link[data-bn-fuentes]')){
@@ -173,7 +184,7 @@ function bnCargarPiezas(){
     bnCargando = cargarPiezas(BN_PIEZAS)
       // Lo que subió el grupo al catálogo (como la ficha): un consumible viejo busca ahí el estado que deja.
       .then(() => ItemsSubidos.cargar().then(l => { bnItemsSubidos = l || []; }))
-      .then(() => fetch('../ficha-personaje/ficha.css?v=20261103nit').then(r => r.text()))
+      .then(() => fetch('../ficha-personaje/ficha.css?v=20261203inv').then(r => r.text()))
       .then(css => { bnCss = css.replace(/:root\b/g, ':host'); })
       .catch(err => { bnCargando = null; throw err; });
   }
@@ -200,12 +211,21 @@ function bnDibujar(){
   if(!bn) return;
   const cuerpo = bn.raiz.querySelector('#bn-contenido');
   if(!bn.S){ cuerpo.innerHTML = '<div class="modal catalogo-modal botonera-modal"><div class="body"><div class="hint">Cargando el personaje…</div></div></div>'; return; }
+  // 🛡 El Equipo abierto: si cambiaron los estados del personaje (le llega un Extenuado…), se redibuja para que sus botones digan lo que cuesta
+  // ahora (2026-11-21, pasada de pruebas: con el Equipo abierto el botón seguía diciendo «2 No2» y cobraba 4).
+  try{
+    const firmaEf = JSON.stringify((bn.S.efectos || []).map(e => [e && e.nombre, e && e.stacks, e && e.activo]));
+    if(bn.firmaEfEquipo !== undefined && bn.firmaEfEquipo !== firmaEf && bn.raiz.querySelector('#bn-equipo.open')) bnEquipoDibujar();
+    bn.firmaEfEquipo = firmaEf;
+  }catch(e){ console.error('El Equipo abierto no se pudo poner al día:', e); }
   if(bn.invId){ bnDibujarInv(cuerpo); return; }
   const r = FichaBotonera.html(bn.S, {modoMapa, atajos: true, parryArmaPendiente: bn.parryPendiente || null, ...(typeof armasOpciones === 'function' ? armasOpciones(tokenDePj(bn.fichaId)) : {}), ...(typeof atrapadosOpciones === 'function' ? atrapadosOpciones(tokenDePj(bn.fichaId)) : {})});
   // 🗿 Estoicismo (js/85): la Defensa del encabezado con lo de este momento.
   const est = typeof estoicoAhora === 'function' ? estoicoAhora(tokenDePj(bn.fichaId)) : null;
-  const def = est ? r.def.replace(/^Def (-?\d+)/, (x, d) => `Def ${num(d) + est.val}`) : r.def;
-  const defTit = est ? `Defensa (con +${est.val} de Estoicismo: ${est.n} enemigo${est.n === 1 ? '' : 's'} pegado${est.n === 1 ? '' : 's'})` : 'Defensa';
+  const trin = typeof trincheraAhora === 'function' ? trincheraAhora(tokenDePj(bn.fichaId)) : null;   // 🛡 Aguante de trinchera (js/65): lo mismo
+  const defMas = (est ? est.val : 0) + (trin ? trin.def : 0);
+  const def = (defMas ? r.def.replace(/^Def (-?\d+)/, (x, d) => `Def ${num(d) + defMas}`) : r.def).replace(/Def\.Esp (-?\d+)/, (x, d) => `Def.Esp ${num(d) + (trin ? trin.def : 0)}`);
+  const defTit = defMas ? `Defensa (con ${[est ? `+${est.val} de Estoicismo: ${est.n} enemigo${est.n === 1 ? '' : 's'} pegado${est.n === 1 ? '' : 's'}` : '', trin ? `+${trin.def} de Aguante de trinchera: ${trin.n} enemigo${trin.n === 1 ? '' : 's'} pegado${trin.n === 1 ? '' : 's'}` : ''].filter(Boolean).join(' y ')})` : 'Defensa';
   const scroll = bn.host.scrollTop;
   cuerpo.innerHTML = `<div class="modal catalogo-modal botonera-modal">
     <header>
@@ -277,6 +297,7 @@ function bnInvAca(b){
   const inv = (bn.S.invocaciones || []).find(x => x && x.id === ref.split(':')[0]);
   if(!inv){ toast('Esa invocación ya no está'); return true; }
   InvCalculo.migrar(inv);   // como la ficha al dibujarla (una vieja puede no tener todos los campos)
+  if((d.invatacar && d.atacararma) || (d.invdanio && d.danioarma)) InvAcciones.ponerArma(inv, d.atacararma || d.danioarma);   // ⚔⚔ con cuál de sus dos armas (2026-11-07)
   if(!bn.invParry) bn.invParry = new Set();
   if(d.invtirarstat){
     const ui = bnUi(FichaGuardado.partes(bn.S));
@@ -294,6 +315,7 @@ function bnInvAca(b){
     const x = Combatiente.sacarPieza(inv, d.invsacarpieza.split(':')[1], {combate: modoMapa === 'combate', slotDe: t => FichaCalculo.slotDe(t)});
     if(x.error){ toast(x.error); return true; }
     ui.cambio(); toast(x.aviso); mesaLinea(`🔁 ${x.aviso}`, 'recordatorio', inv.nombre);
+    if((x.apagados || []).length){ const txt = Combatiente.armaFueraTxt(inv.nombre, x.apagados); setTimeout(() => toast(txt), 1500); mesaLinea(txt, 'recordatorio', inv.nombre); }   // 🔥 (P374)
     return true;
   }
   // Levantarse y Soltarse (2026-10-03, comun/inv-acciones.js): las mismas reglas que el personaje y los creeps.
@@ -321,8 +343,12 @@ function bnInvAca(b){
     // En Silencio, primero el cartel del juego (async); lo demás sigue igual cuando contesta.
     (async () => {
       if(!(await InvHabilidades.confirmarSilencio(inv, h, bn.fichaId + SEP_INVOCACION + inv.id))){ toast(`${inv.nombre}: en Silencio, no usó ${h.nombre || 'la habilidad'}`); return; }
+      if(typeof quietoAvisoHab === 'function' && !(await quietoAvisoHab(quietoTokenDeFicha(bn.fichaId + SEP_INVOCACION + inv.id), h))) return;   // 💍 una habilidad que mueve, con el anillo activo (js/126)
+      if(typeof barridoAvisoHab === 'function' && !(await barridoAvisoHab(quietoTokenDeFicha(bn.fichaId + SEP_INVOCACION + inv.id), h))) return;   // 🌀 sin nadie a la vista al alcance: ¿igual? (js/108, P405)
+      const x = InvHabilidades.costoX(h) ? await InvHabilidades.pedirX(inv, h) : undefined;   // 💧 X en No2 (el Duende aguatero, 2026-12-06)
+      if(x === null) return;
       const ui = bnInvHabUi();   // antes de cobrar: así guarda solo lo que cambió
-      const p = InvHabilidades.ejecutar(inv, h, estadosPresetFicha(), ui.dueloDisponible(), true);
+      const p = InvHabilidades.ejecutar(inv, h, estadosPresetFicha(), ui.dueloDisponible(), true, bn.S, x);
       if(p.modo === 'manual'){ ui.mesaHabilidad(inv, h.nombre, h.detalle || h.efectoDetalle || ''); toast(`${h.nombre || 'Habilidad'} anunciada`); return; }
       if(p.modo === 'flash'){ InvHabilidades.usarFlashFuera(inv, h, ui); return; }
       if(p.error){ toast(p.error); return; }
@@ -374,11 +400,24 @@ function bnInvHabUi(){
       const reabrir = () => { if(bn){ bn.host.hidden = false; bnUbicar(); bnDibujar(); } };
       bn.host.hidden = true;
       dueloElegirObjetivoMapa({yo: {ref: bn.fichaId + SEP_INVOCACION + inv.id, tipo: 'pj', nombre: inv.nombre}, ataque: cfg.ataque,
-        conSuelto: true, alSuelto: () => { reabrir(); cfg.suelto(); }, alCancelar: () => {}});
+        conSuelto: true, alSuelto: () => { reabrir(); cfg.suelto(); }, alCancelar: () => { reabrir(); bnInvDevolverSiCancelo(inv.id, cfg); }});
     },
     // 4f (P134): zona persistente y trampa, directo (como el personaje de la Botonera nueva, bnAlMapa).
     enMapa: () => true,
     ref: inv => bn.fichaId + SEP_INVOCACION + inv.id,
+    // ✨ El Blink de una invocación (el Fuego fatuo, 2026-12-08): salta ella sola; si cancela, se le devuelve lo cobrado (y el SP al summoner).
+    blink: (inv, h, p) => {
+      const reabrir = () => { if(bn){ bn.host.hidden = false; bnUbicar(); bnDibujar(); } };
+      bn.host.hidden = true;
+      blinkDeHabilidad({fichaId: bn.fichaId + SEP_INVOCACION + inv.id, casteadorTipo: 'pj', soloYo: true, nombre: h.nombre, distancia: num(h.blink && h.blink.distancia) || 3,
+        alTerminar: reabrir, alCancelar: () => {
+          const u2 = bnUi(FichaGuardado.partes(bn.S));
+          const que = InvAcciones.devolverHab(inv, {habId: h.id, no2: num(p.costo), hp: num(p.costoHp), cd: num(h.cd) > 0 ? 0 : -1});
+          if(num(p.spDueno) > 0) bn.S.spGastado = Math.max(0, num(bn.S.spGastado) - num(p.spDueno));
+          u2.cambio();
+          toast(`↩ ${inv.nombre}: canceló ${h.nombre}${que || p.spDueno ? ' — se devolvió lo cobrado' : ''}`);
+        }});
+    },
     colocarZona: msg => { bnAlMapa(msg.tipo, msg); return true; },
     colocarTrampa: (inv, h) => FichaAcciones.colocarTrampaDeHab(bn.S, h, {yo: () => ({ref: bn.fichaId + SEP_INVOCACION + inv.id}), enMapa: () => true, valorStat: st => InvCalculo.statValor(inv, st),
       alMapa: (tipo, msg) => bnAlMapa(tipo, msg), mesaHabilidad: (nombre, detalle) => ui.mesaHabilidad(inv, nombre, detalle), toast: t => toast(t)}),
@@ -452,7 +491,7 @@ function bnTirarAca(b){
    difiera por haberlo armado distinto, no) y el resumen público (comun/ficha-resumen.js), así el token se actualiza. */
 function bnPuedeGuardar(){
   const f = bn && bn.sesion;
-  return !!(f && f.cargada && fbUsuario && (f.duenoUid === fbUsuario.uid || (f.control && f.control.uid === fbUsuario.uid)));
+  return !!(f && f.cargada && fbUsuario && ((f.duenoUid === fbUsuario.uid && !controlAjeno(f.id || bn.fichaId)) || (f.control && f.control.uid === fbUsuario.uid)));
 }
 function bnOpcionesGuardado(f){ return opcionesGuardadoMapa(f, () => bn.S, () => bn.doc, () => !!bn && bn.sesion === f); }
 // Cómo guarda el mapa a un personaje (FichaSesion.guardar): la Botonera nueva y el Mantenimiento (A2). getS/getDoc: el personaje armado
@@ -472,6 +511,8 @@ function opcionesGuardadoMapa(f, getS, getDoc, vigente){
     nombre: () => String((getS().meta && getS().meta.nombre) || '').trim().slice(0, 60) || 'Sin nombre',
     miniatura: async () => (getDoc() && getDoc().miniatura) || '',
     vigente,
+    vidaAlDia: () => FichaCalculo.vidaEstadosAlDia(getS()),   // ❤ la vida sigue a los estados que suben la vida máxima (P386 la B)
+    alVidaAlDia: () => (Combatiente.tomarRecortesVE ? Combatiente.tomarRecortesVE() : []).forEach(r => { const t = Combatiente.recortarVidaExtraTxt(r); toast(t); try{ mesaLinea(t, 'recordatorio'); }catch(e){} }),   // ❤ (P355)
     alError: (err, primeraVez) => { if(primeraVez) toast('No se pudo guardar el personaje: se reintenta solo'); },
   };
 }
@@ -485,10 +526,9 @@ function bnUi(antes, comoGM){
     avisarSinNitros: (costo, accion, continuar) => bnSinNitros(costo, accion, continuar),
     cambio: () => {
       bnRevisarVida();
-      const despues = FichaGuardado.partes(bn.S);
-      Object.keys(despues).forEach(p => { if(despues[p] === antes[p] && despues[p] !== f.ultimo[p]) f.ultimo[p] = despues[p]; });
+      FichaSesion.marcar(f, antes, FichaGuardado.partes(bn.S));   // lo que cambió queda como deuda hasta que se escribe (2026-11-20)
       f.soloLectura = !(bnPuedeGuardar() || comoGM);
-      FichaSesion.guardar(f, true, bnOpcionesGuardado(f));
+      FichaSesion.guardar(f, true, bnOpcionesGuardado(f)).catch(err => console.error('No se pudo guardar el personaje:', err));
       bnDibujar();
     },
   };
@@ -496,9 +536,12 @@ function bnUi(antes, comoGM){
 // Lo que la ficha revisa cada vez que redibuja la vida (renderVitals): el Ankh del cinturón con HP 0 y el estado de muerte. El
 // mapa lo muestra solo, leyendo el resumen (actualizarMuerteMapa).
 function bnRevisarVida(){
+  if(typeof armaElementalRevisarPj === 'function') armaElementalRevisarPj(bn.S);   // 🔥 el arma encantada ya no está en la mano: el estado se va (P374)
   const ankh = FichaAcciones.revisarAnkh(bn.S);
   if(ankh) toast(ankh === 'El Pacto' ? `😇 Zafaste de morir: te salvó el pacto (volvés con ${fmt(bn.S.hp)} HP, Titilando).` : `¡${ankh} se activó solo! Revivís con ${fmt(bn.S.hp)} HP.`);
   FichaAcciones.revisarMuerte(bn.S);
+  if(typeof caidaRevisarPj === 'function') caidaRevisarPj(bn.fichaId, bn.S);   // ☠ si cayó (él o una invocación suya), se le fueron los estados: lo cuenta (js/123)
+  if(typeof resurreccionRevisarPj === 'function') resurreccionRevisarPj(bn.fichaId, bn.S);   // ☥ si volvió, lo cuenta (js/123)
 }
 // Una tirada del personaje armada acá, a la Mesa a su nombre y con su `ficha` (P138). Como registrarTirada de la ficha, avisa
 // 'tirada-registrada': de ahí el duelo (comun/duelo.js) recoge la tirada que le pidió a este personaje (paso 4c).
@@ -573,7 +616,7 @@ const BN_ACCIONES = {
     fijarHp: v => FichaAcciones.fijarHp(S, v),
     efecto: it => FichaAcciones.efectoDeConsumo(S, it, ui.presets, t => toast(t)),
     alGrupo: (estado, it) => bnEfectoAlGrupo(bn.fichaId, estado, it),   // 📜 a todo el grupo (js/25)
-    tirarExtra: it => FichaAcciones.tiradasDeItem(S, it).forEach(t => { if(t.error) toast(t.error); else bnPublicar(t.origen, t.r); }),
+    tirarExtra: it => { const L = FichaAcciones.tiradasDeItem(S, it); L.forEach(t => { if(t.error) toast(t.error); else bnPublicar(t.origen, t.r); }); const f = L.find(t => t.formula); return {formula: f ? f.r : null}; },   // 🎲 la fórmula, para la línea ✋ (P284)
     colocarTrampa: it => it.trampaDatos && it.trampaDatos.portal && it.trampaDatos.portal.colocador
       ? (bn.host.hidden = true, colocarGlifo({fichaId: bn.fichaId, tipoToken: 'pj', nombre: it.nombre, trampa: it.trampaDatos, item: FichaAcciones.itemDeTrampa(it)}))   // 🌀 el glifo: dos clics
       : (bn.host.hidden = true, trampaConsumibleEnMapa({fichaId: bn.fichaId, tipoToken: 'pj', nombre: it.nombre, item: FichaAcciones.itemDeTrampa(it),
@@ -601,7 +644,7 @@ function bnCombateUi(){
     registrarTirada: (origen, r) => bnPublicar(origen, r),
     preguntarSobrepeso: p => {
       bnSobrepeso = p;
-      bn.raiz.querySelector('#bn-sobre-texto').innerHTML = `Tu equipo pesa <b>${fmt(p.sobre)}</b> de más. ¿Pagás <b>1 No2</b> para tirar la evasión sin penalidad, o tirás con <b>−${fmt(p.sobre)}</b>? (tenés ${fmt(Math.max(0, num(bn.S.nitros)))} No2)`;
+      bn.raiz.querySelector('#bn-sobre-texto').innerHTML = `Te pasás por <b>${fmt(p.sobre)}</b> de tu Carga máxima. ¿Pagás <b>1 No2</b> para tirar la evasión sin penalidad, o tirás con <b>−${fmt(p.sobre)}</b>? (tenés ${fmt(Math.max(0, num(bn.S.nitros)))} No2)`;
       bn.raiz.querySelector('[data-bn-sobre="penal"]').textContent = `Tirar con −${fmt(p.sobre)}`;
       bn.raiz.querySelector('[data-bn-sobre="pagar"]').disabled = num(bn.S.nitros) < 1;
       bnAbrirCartel('bn-sobrepeso');
@@ -611,7 +654,7 @@ function bnCombateUi(){
     elegirArma: (tipo, armas) => {
       const dmg = FichaCalculo.calcular(bn.S).final.dmg;
       bn.raiz.querySelector('#bn-arma-lista').innerHTML = (tipo === 'dano' ? '' : `<div class="hint">${tipo === 'parry' ? 'Parry: siempre cuesta 1 No2, sea cual sea el arma o escudo que elijas.' : tipo === 'fuerza' ? 'Fuerza del golpe: tu Fuerza + el peso del arma que elijas; esa suma es el dado (contra el Bloqueo del defensor).' : 'Bloqueo: tu Bloqueo + el peso del arma o escudo que elijas; esa suma es el dado que tirás. (Después de un Parry se usa el mismo, solo.)'}</div>`) +
-        armas.map(a => `<button class="btn" data-bn-arma="${tipo}:${a.item.id}" style="width:100%">${a.mano ? `Mano ${a.mano}: ` : ''}${esc(a.item.nombre)} — ${tipo === 'dano' ? esc(FichaCombate.armaDanoTxt(a.item, dmg)) : tipo === 'parry' ? `${fmt(Combatiente.costoParry())} No2` : `+${fmt(num(a.item.peso))} de peso`}</button>`).join('');
+        armas.map(a => `<button class="btn" data-bn-arma="${tipo}:${a.item.id}" style="width:100%">${a.mano ? `Mano ${a.mano}: ` : ''}${esc(a.item.nombre)} — ${tipo === 'dano' ? esc(FichaCombate.armaDanoTxt(a.item, FichaCombate.dmgParaArma(bn.S, a.item))) : tipo === 'parry' ? `${fmt(Combatiente.costoParry())} No2` : `+${fmt(num(a.item.peso))} de peso`}</button>`).join('');
       bnAbrirCartel('bn-elegir-arma');
     },
     // Los efectos al golpear del arma (comun/efectos-golpe.js): recordar y tirar, no aplicar — igual que la ficha.
@@ -649,14 +692,15 @@ function bnPreguntarTipoAtaque(arma, otro){
    Dos botones y un desplegable (dueño, 2026-10-11: «cuando tenés flechas especiales, que aparezca flecha común / flecha especial, y al apretar
    especial un desplegable con las especiales más ordenaditas; si no, con mucha variedad se despelota el menú»): «Flecha especial ▾» abre abajo
    la lista, un renglón por flecha, ordenada por nombre. */
-function bnElegirFlecha(arma, flechas, alElegir, abierto){
+function bnElegirFlecha(arma, flechas, alElegir, abierto, alCancelar){   // ↩ alCancelar: se cerró sin elegir (2026-11-09)
   const vir = Combatiente.municionDe(arma) === 'virote', cosa = vir ? 'virote' : 'flecha', Cosa = vir ? 'Virote' : 'Flecha';   // la ballesta dispara virotes (2026-10-10)
   const total = flechas.reduce((t, f) => t + (num(f.unidades) || 1), 0);
   const lista = [...flechas].sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es'));
-  AvisoCombate.mostrar({clave: 'elegir-flecha', icono: '🏹', titulo: `¿Qué ${cosa}? · ${arma ? arma.nombre : 'arco'}`, texto: `Los ${cosa}s comunes no se gastan. Un${vir ? '' : 'a'} especial se gasta al disparar${vir ? 'lo' : 'la'}, pegue o no, y su efecto entra siempre que pegue.`,
-    botones: [{texto: `🏹 ${Cosa} común`, detalle: 'sin costo extra', alClic: () => { AvisoCombate.cerrar(); alElegir(''); }},
-      {texto: `✨ ${Cosa} especial ${abierto ? '▴' : '▾'}`, sec: !!abierto, detalle: `${fmt(total)} en el carcaj · ${flechas.length === 1 ? '1 clase' : `${flechas.length} clases`}`, alClic: () => bnElegirFlecha(arma, flechas, alElegir, !abierto)},
-      ...(abierto ? lista.map(f => ({fila: true, texto: `${f.nombre} ×${fmt(num(f.unidades) || 1)}`, detalle: FichaEquipo.flechaTxt(f), alClic: () => { AvisoCombate.cerrar(); alElegir(f.id); }})) : [])]});
+  let elegida = false;
+  AvisoCombate.mostrar({clave: 'elegir-flecha', alCerrar: () => { if(!elegida && alCancelar) alCancelar(); }, icono: '🏹', titulo: `¿Qué ${cosa}? · ${arma ? arma.nombre : 'arco'}`, texto: `${vir ? 'Los' : 'Las'} ${cosa}s comunes no se gastan. Un${vir ? '' : 'a'} especial se gasta al disparar${vir ? 'lo' : 'la'}, pegue o no, y su efecto entra siempre que pegue.`,
+    botones: [{texto: `🏹 ${Cosa} común`, detalle: 'sin costo extra', alClic: () => { elegida = true; AvisoCombate.cerrar(); alElegir(''); }},
+      {texto: `✨ ${Cosa} especial ${abierto ? '▴' : '▾'}`, sec: !!abierto, detalle: `${fmt(total)} en el ${(FichaEquipo.carcajDe(bn.S) || {}).incluido ? 'Carcaj básico' : 'carcaj'} · ${flechas.length === 1 ? '1 clase' : `${flechas.length} clases`}`, alClic: () => bnElegirFlecha(arma, flechas, alElegir, !abierto, alCancelar)},
+      ...(abierto ? lista.map(f => ({fila: true, texto: `${f.nombre} ×${fmt(num(f.unidades) || 1)}`, detalle: FichaEquipo.flechaTxt(f), alClic: () => { elegida = true; AvisoCombate.cerrar(); alElegir(f.id); }})) : [])]});
 }
 function bnDispararFlecha(flechaId, arma){
   const S = bn.S, c = FichaEquipo.carcajDe(S), f = c && (c.flechas || []).find(x => x.id === flechaId);
@@ -711,7 +755,7 @@ function bnAtacar(tipo, armaId, flechaId){
   bn.host.hidden = true;
   dueloElegirObjetivoMapa({yo: {ref: bn.fichaId, tipo: 'pj', nombre: (S.meta && S.meta.nombre) || 'Personaje'},
     ataque: {tipo, armaId: arma ? arma.id : '', armaNombre: arma ? arma.nombre : '', tipoDado: FichaCombate.tipoAtaque(arma), rango: !!(arma && arma.armaDeRango), alcance: FichaCombate.alcanceDeArma(S, arma),
-      ...Combatiente.ataqueDeArma(arma), ...(fl ? {flecha: fl} : {}),   // los rasgos del arma: por la espalda, sin Parry; 🏹 la flecha especial
+      ...Combatiente.ataqueDeArma(arma, st => FichaCalculo.calcular(S).final[st], tipo), ...(fl ? {flecha: fl} : {}),   // los rasgos del arma: por la espalda, sin Parry; 🏹 la flecha especial
       ...(arma && num(arma.arcoDuro) > 0 && num(FichaCalculo.calcular(S).final.fue) < num(arma.arcoDuro) ? {arcoDuroPdg: -2} : {}),   // Arco duro: poca Fuerza, −2 PdG
       tokenRef: bn.fichaId},
     conSuelto: true, alSuelto: () => { reabrir(); hacer(); }, alCancelar: () => {}, ...(fl ? {alDisparar: () => bnDispararFlecha(fl.id, arma)} : {}),
@@ -723,7 +767,14 @@ function bnCombateAca(b){
   const S = bn.S, ui = bnCombateUi();
   if(a === 'atacar' || a === 'otroataque'){
     if(b.dataset.arma === undefined) return false;   // (la Botonera siempre lo trae con su arma; si no, que lo haga la ficha)
-    bnPreguntarTipoAtaque(S.inventario.find(x => x.id === b.dataset.arma) || FichaAcciones.armasEspeciales(S).find(x => x.id === b.dataset.arma) || null, a === 'otroataque');   // (un modo de una varita: en las armas especiales)
+    const armaA = S.inventario.find(x => x.id === b.dataset.arma) || FichaAcciones.armasEspeciales(S).find(x => x.id === b.dataset.arma) || null;   // (un modo de una varita: en las armas especiales)
+    // 💍 La Varita del blink con Puntería certera / Foco activos: el aviso antes (js/126, 2026-11-21).
+    if(armaA && typeof quietoAvisoHab === 'function' && Quieto.habMueve(armaA)){
+      const fid = bn.fichaId;
+      quietoAvisoHab(quietoTokenDeFicha(fid), armaA, armaA.nombre).then(si => { if(si && bn && bn.fichaId === fid) bnPreguntarTipoAtaque(armaA, a === 'otroataque'); });
+      return true;
+    }
+    bnPreguntarTipoAtaque(armaA, a === 'otroataque');
   }
   else if(a === 'esquivar') FichaAcciones.tirarValorStat(S, 'Evasión', FichaCalculo.calcular(S).final.eva, 'eva', undefined, undefined, undefined, ui);
   else if(a === 'danio'){
@@ -746,6 +797,7 @@ function bnAlMapa(tipo, msg){
   else if(tipo === 'portal-habilidad') portalDeHabilidad(msg);
   else if(tipo === 'acelerador-habilidad') aceleradorDeHabilidad(msg);   // ⏩ (js/40)
   else if(tipo === 'transfusion-habilidad') transfusionDeHabilidad(msg);   // 🩸 (js/45)
+  else if(tipo === 'transferir-sp-habilidad') transferirSpDeHabilidad(msg);   // 🔋 (js/45)
   else if(tipo === 'cambio-guardia-habilidad') cambioGuardiaDeHabilidad(msg);   // 🔄 (js/102)
   else if(tipo === 'blink-habilidad') blinkDeHabilidad(msg);
   else if(tipo === 'bomba-humo-habilidad') bombaDeHumo(msg);   // 💨 (js/57)
@@ -780,15 +832,15 @@ function bnElegirObjetivo(cfg, flechaId){
   if(cfg.emergio) bnEmergido = null;
   const arma = atq && atq.tipo === 'habilidad-arma' && atq.armaId ? (S.inventario || []).find(x => x.id === atq.armaId) || null : null;
   const flechas = arma && Combatiente.municionDe(arma) && typeof FichaEquipo.flechasDelCarcaj === 'function' ? FichaEquipo.flechasDelCarcaj(S).filter(f => Combatiente.sirveLaMunicion(arma, f)) : [];
-  if(flechaId === undefined && flechas.length){ bnElegirFlecha(arma, flechas, id => bnElegirObjetivo(cfg, id)); return; }
+  if(flechaId === undefined && flechas.length){ bnElegirFlecha(arma, flechas, id => bnElegirObjetivo(cfg, id), false, () => { bnDevolverSiCancelo(cfg); if(bn){ bn.host.hidden = false; bnUbicar(); bnDibujar(); } }); return; }
   const fl = flechaId ? flechas.find(f => f.id === flechaId) || null : null;
   const reabrir = () => { if(bn){ bn.host.hidden = false; bnUbicar(); bnDibujar(); } };
   bn.host.hidden = true;
   const objetivoFijo = bn.objetivoFijo || null;   // 🐈‍⬛ Enyetar: el enemigo ya se eligió en su menú (js/38)
   bn.objetivoFijo = null;
   dueloElegirObjetivoMapa({yo: cfg.yo, ataque: fl ? {...atq, flecha: fl} : atq, objetivoFijo, conSuelto: !!cfg.suelto, alSuelto: () => { reabrir(); if(cfg.suelto) cfg.suelto(); },
-    alCancelar: () => { bnDevolverSiCancelo(cfg); if(em && typeof acPreguntarVolverAbajo === 'function') acPreguntarVolverAbajo(em); },
-    ...(fl ? {alDisparar: () => bnDispararFlecha(fl.id, arma)} : {})});
+    alCancelar: () => { bnDevolverSiCancelo(cfg); if(em && typeof acPreguntarVolverAbajo === 'function') acPreguntarVolverAbajo(em); }, alSoloSalto: () => reabrir(),   // 🦘 saltó y no atacó (js/105)
+    ...(fl ? {alDisparar: () => bnDispararFlecha(fl.id, arma)} : {}), ...(cfg.alLanzar ? {alLanzar: cfg.alLanzar} : {})});
 }
 /* ↩ Se canceló la elección del objetivo de una habilidad ya cobrada (2026-11-04, el Arma elemental: «cobra antes de elegir a quién y al cancelar no
    devuelve»): se le devuelve lo que pagó (lo anotado en Duelo.pagoHab), con el aviso. El nombre se compara sin la variante («Arma elemental: Arma ígnea»). */
@@ -807,11 +859,28 @@ function bnDevolverSiCancelo(cfg){
     if(num(p.hp) > 0){ S.hp = num(S.hp) + num(p.hp); hechos.push(`${fmt(num(p.hp))} de vida`); }
     const k = 'hab:' + p.habId;
     if(p.habId && S.ataquesArma && num(S.ataquesArma[k]) > 0) S.ataquesArma = {...S.ataquesArma, [k]: num(S.ataquesArma[k]) - 1};
-    const txt = `↩ ${quien}: canceló ${p.nombre || 'la habilidad'}${hechos.length ? ` — se le devolvió ${hechos.join(' y ')}` : ''}`;
+    if(FichaCombate.devolverAtaqueDeHab(S, p)) hechos.push('el ataque del turno');   // ⚔ la que cuesta «como un ataque» (2026-11-29)
+    const txt = `↩ ${quien}: canceló ${p.nombre || 'la habilidad'}${hechos.length ? ` — se le devolvió ${hechos.join(', ').replace(/, ([^,]*)$/, ' y $1')}` : ''}`;
     toast(txt);
     try{ mesaLinea(txt, 'recordatorio'); }catch(err){}
     return true;
   }).catch(err => console.error('No se pudo devolver lo cobrado:', err));
+}
+/* ↩ Lo mismo para una habilidad de una invocación (2026-11-29, cola «⚔ Un creep que cancela una habilidad de ataque…»): cancelar la elección del
+   objetivo le devuelve lo que cobró (InvAcciones.devolverHab: los No2, la vida, el cooldown y el ataque del turno). Antes no le devolvía nada. */
+function bnInvDevolverSiCancelo(invId, cfg){
+  if(!bn || !bn.fichaId || typeof Duelo === 'undefined' || !Duelo.pagoHabTomar) return;
+  const atq = cfg && cfg.ataque, nomHab = atq && (atq.habNombre || (atq.hab && atq.hab.nombre));
+  const ref = bn.fichaId + SEP_INVOCACION + invId, p = Duelo.pagoHabTomar(ref);
+  if(!p || !nomHab || bnNombreBase(p.nombre) !== bnNombreBase(nomHab)) return;
+  const inv = (bn.S.invocaciones || []).find(x => x && x.id === invId);
+  if(!inv) return;
+  const u = bnUi(FichaGuardado.partes(bn.S));
+  const que = InvAcciones.devolverHab(inv, p);
+  u.cambio();
+  const txt = `↩ ${inv.nombre || 'La invocación'}: canceló ${p.nombre || 'la habilidad'}${que ? ` — se le devolvió ${que}` : ''}`;
+  toast(txt);
+  try{ mesaLinea(txt, 'recordatorio'); }catch(err){}
 }
 // La línea de una habilidad en la Mesa, a nombre del personaje (como mesaPublicarHabilidad de la ficha).
 function bnMesaHabilidad(nombre, detalle){
@@ -852,6 +921,11 @@ function bnHabUi(){
       if(ok) mesaLinea(`🕳 ${nombreDe(tk[1])} se mete bajo tierra`, 'recordatorio');
       return ok;
     },
+    // 🧩 recién salido con ⬆ Salir (el golpe con su bono) y 🌋 el d10 del Temblor subterráneo (js/46, 2026-12-11)
+    recienSalido: () => { const tk = bnTokenDelPj(); return !!(tk && bajoTierraRecienSalido(tk[0])); },
+    usarSalida: () => { const tk = bnTokenDelPj(); if(tk) bajoTierraUsarSalida(tk[0]); },
+    salirSinAtacar: () => { const tk = bnTokenDelPj(); if(tk) bajoTierraSalir(tk[0]); },   // 🧩 Excavar sin el golpe (2026-12-15)
+    temblorSalida: sale => { const tk = bnTokenDelPj(); if(tk) temblorAbajoSalida(tk[0], nombreDe(tk[1]), sale); },
     emerger: seguir => {
       const tk = bnTokenDelPj(), fichaId = bn.fichaId;
       if(!tk){ seguir(); return; }
@@ -865,7 +939,7 @@ function bnHabUi(){
       if(!tk){ toast(`${it.nombre}: tu personaje no tiene token en este mapa`); return; }
       const reabrir = () => { if(bn && bn.fichaId === fichaId){ bn.host.hidden = false; bnUbicar(); bnDibujar(); } };
       bn.host.hidden = true;
-      dashEjecutar(tk[0], {nombre: it.nombre, casillas: num(it.dashMapa && it.dashMapa.casillas) || 3, alTerminar: reabrir, atacar: async rid => {
+      dashEjecutar(tk[0], {nombre: it.nombre, casillas: num(it.dashMapa && it.dashMapa.casillas) || 3, rivales: num(it.dashMapa && it.dashMapa.rivales) || 1, alTerminar: reabrir, atacar: async rid => {
         const a = arma || ((FichaCombate.armasEquipadasConDano(bn.S)[0] || {}).item) || null;
         await editarPersonajeMapa(fichaId, S => {
           const c = FichaCombate.costoAtaque(S, a);
@@ -893,7 +967,8 @@ function bnHabUi(){
       r.querySelector('#bn-cx-nombre').textContent = it.nombre + (FichaHabilidades.nitrosAtaque(it) ? ` · con ${arma ? arma.nombre : 'sin arma'}` : '');
       // Lo que es X se elige; lo fijo se muestra y no se puede cambiar.
       const campoSp = r.querySelector('#bn-cx-sp'), campoNitros = r.querySelector('#bn-cx-nitros');
-      campoSp.value = FichaHabilidades.spVariable(it) ? 0 : FichaHabilidades.parseCostoSp(it.costo);
+      const xMin = Math.max(0, Math.round(num(it.xMin)) || 0);   // (P469, Repetición: X de 2 a 3) arranca en el mínimo
+      campoSp.value = FichaHabilidades.spVariable(it) ? xMin : FichaHabilidades.parseCostoSp(it.costo);
       campoSp.disabled = !FichaHabilidades.spVariable(it);
       campoNitros.value = FichaHabilidades.nitrosVariable(it) ? Math.min(num(S.nitros), 1) : FichaBotonera.costoNitrosHab(S, it, arma);
       campoNitros.disabled = !FichaHabilidades.nitrosVariable(it);
@@ -906,7 +981,7 @@ function bnHabUi(){
       r.querySelector('#bn-cx-disp').textContent = `${fmt(num(S.nitros))} No2, ${fmt(FichaBotonera.spMaximo(S) - num(S.spGastado))} SP${hpX ? ` y ${fmt(num(S.hp))} de vida` : ''}`;
       const limN = FichaAcciones.limiteCostoX(S, 'nitros', it), limS = FichaAcciones.limiteCostoX(S, 'sp', it);
       campoSp.max = limS !== null ? limS : ''; campoNitros.max = limN !== null ? limN : '';
-      r.querySelector('#bn-cx-limite').textContent = hpX ? `Vida: de 1 a ${fmt(FichaAcciones.limiteCostoX(S, 'hp', it))} (tu Especial), y tiene que sobrarte vida.` : num(it.xMax) > 0 ? `X: de 1 a ${fmt(num(it.xMax))}.` : (limN === null || limS === null) ? '⚠ Tope de X sin definir: por ahora solo te frena lo que tengas.' : '';
+      r.querySelector('#bn-cx-limite').textContent = hpX ? `Vida: de 1 a ${fmt(FichaAcciones.limiteCostoX(S, 'hp', it))} (tu Especial), y tiene que sobrarte vida.` : FichaAcciones.xMaxTxt(S, it) ? FichaAcciones.xMaxTxt(S, it) : (limN === null || limS === null) ? '⚠ Tope de X sin definir: por ahora solo te frena lo que tengas.' : '';
       r.querySelector('#bn-costox').classList.add('open');
       if(FichaHabilidades.nitrosVariable(it) && !FichaHabilidades.spVariable(it)) setTimeout(() => campoNitros.select(), 50);
     },
@@ -922,11 +997,24 @@ function bnAccionAca(b){
   if(b.dataset.ejecutar){
     const it = (bn.S.habilidades || []).find(h => h.id === b.dataset.ejecutar);
     // 💪 Empower (2026-10-12): elegir a qué tirada se le suma (js/37), como el botón fijo.
-    // 💪 🐈‍⬛ 🧚 Empower, Enyetar y Re-roll (2026-10-12; Re-roll absorbió a Afortunado, `suerte`): elegir la tirada en su menú (js/37, js/38, js/39), como su botón fijo.
+    // 💪 🐈‍⬛ 🧚 Empower, Enyetar y Golpe de suerte (2026-10-12; el «Re-roll» de entonces absorbió a Afortunado, `suerte`): elegir la tirada en su menú (js/37, js/38, js/39), como su botón fijo.
     const menuTirada = it && (it.empower ? window.abrirEmpower : it.enyetar ? window.abrirEnyetar : (it.reroll || it.suerte) ? window.abrirReroll : null);
     if(typeof menuTirada === 'function'){ const tid = [...tokens.entries()].find(([, t]) => t.fichaId === bn.fichaId); if(tid){ cerrarBotonera(); menuTirada(tid[0]); return true; } }
     if(it && it.desarmar && typeof window.abrirDesarmar === 'function'){ cerrarBotonera(); window.abrirDesarmar(); return true; }   // 🤺 Desarmar (Warrior, 2026-10-21): como el botón instantáneo
     if(!bnHabAca(it) || !bnPuedeGuardar()) return false;
+    if(typeof elegirDestinoCb !== 'undefined' && elegirDestinoCb) elegirDestinoCancelar();   // ↩ otra habilidad esperando el objetivo: se cancela (y se devuelve) antes (2026-11-09)
+    // 💍 Una habilidad que mueve (Dash…) con Puntería certera / Foco activos: el aviso antes de cobrar (js/126, 2026-11-21).
+    if(typeof quietoAvisoHab === 'function' && Quieto.habMueve(it)){
+      const fid = bn.fichaId;
+      quietoAvisoHab(quietoTokenDeFicha(fid), it).then(si => { if(si && bn && bn.fichaId === fid) FichaAcciones.ejecutarHabilidad(bn.S, it.id, undefined, false, bnHabUi()); });
+      return true;
+    }
+    // 🌀 El Barrido / Remolino sin ningún rival a la vista al alcance: «¿Querés ejecutarlo igual?» antes de cobrar (js/108, P405).
+    if(typeof barridoAvisoHab === 'function' && it && it.duelo && it.duelo.barrido){
+      const fid = bn.fichaId;
+      barridoAvisoHab(quietoTokenDeFicha(fid), it).then(si => { if(si && bn && bn.fichaId === fid) FichaAcciones.ejecutarHabilidad(bn.S, it.id, undefined, false, bnHabUi()); });
+      return true;
+    }
     FichaAcciones.ejecutarHabilidad(bn.S, it.id, undefined, false, bnHabUi());
     return true;
   }
@@ -957,6 +1045,34 @@ function bnAccionAca(b){
    contenido con lupaContenido (acá, solo para el personaje de la Botonera nueva). El "Ver" se muestra adentro del recuadro;
    Eliminar lo hace el mapa (si puede guardar al personaje) y Editar abre el editor de la ficha escondida ('editar-en-ficha'). */
 function lupaContenido(clave){
+  const r = lupaContenido0(clave);
+  // 🛡 Aguante de trinchera (js/65): en la 🔍 de Defensa y de Defensa especial, lo que suman AHORA los enemigos pegados (no está en la ficha: lo cuenta el mapa).
+  try{
+    const m = /(?:^|[:|])defensa[:|](def|armadmg)$/.exec(String(clave));
+    if(m && r && r.html && typeof trincheraLineaTxt === 'function' && typeof lupaSeccion === 'function'){
+      const esCreep = String(clave).includes('|'), esInv = String(clave).startsWith('inv:');
+      const t = esCreep ? [...tokens.values()].find(x => x && x.tipo === 'creep' && x.fichaId === String(clave).split('|')[0])
+        : esInv ? [...tokens.values()].find(x => x && x.fichaId === bn.fichaId + SEP_INVOCACION + String(clave).split(':')[1]) : (bn ? tokenDePj(bn.fichaId) : null);
+      const l = trincheraLineaTxt(t);
+      if(l) r.html += lupaSeccion('En el mapa, ahora', lupaFila(`🛡 ${esc(l.txt)} <span class="lupa-gris">(pasiva: +1 por cada enemigo pegado; se suma al recibir el golpe)</span>`, l.val ? lupaSigno(l.val) : '–'));
+    }
+  }catch(err){ console.error('No se pudo sumar el Aguante de trinchera a la 🔍:', err); }
+  // 🎯 En la 🔍 de Atacar: Puntería certera y las Apuntadas del arma, si suman AHORA y por qué (P271, 2026-11-23: «no suma — es la ronda 1…»; js/126).
+  try{
+    const k = String(clave), esCreep = k.includes('|'), esInv = k.startsWith('inv:');
+    const tipo = esCreep ? k.split('|')[1] : esInv ? k.split(':')[2] : k.split(':')[0];
+    if(tipo === 'atacar' && r && r.html && typeof quietoLupaHtml === 'function'){
+      let id = '', arma = null;
+      if(esCreep){ const e = [...tokens.entries()].find(([, x]) => x && x.tipo === 'creep' && x.fichaId === k.split('|')[0]); id = e ? e[0] : ''; const sc = creepPrivadoDe(k.split('|')[0]); arma = sc ? Combatiente.armaEnMano(sc) : null; }
+      else if(esInv){ const fid = bn.fichaId + SEP_INVOCACION + k.split(':')[1]; const e = [...tokens.entries()].find(([, x]) => x && x.fichaId === fid); id = e ? e[0] : ''; const inv = (bn.S.invocaciones || []).find(x => x && x.id === k.split(':')[1]); arma = inv ? Combatiente.armaEnMano(inv) : null; }
+      else if(bn){ const e = [...tokens.entries()].find(([, x]) => x && x.tipo !== 'creep' && x.fichaId === bn.fichaId); id = e ? e[0] : ''; arma = (bn.S.inventario || []).find(i => i && i.id === k.split(':').slice(1).join(':')) || null; }
+      const t = id ? tokens.get(id) : null;
+      if(t) r.html += quietoLupaHtml(id, {...t, id}, quietoFiltroAtaque(null, arma || {}));
+    }
+  }catch(err){ console.error('No se pudo sumar «no te moviste» a la 🔍:', err); }
+  return r;
+}
+function lupaContenido0(clave){
   // La de una invocación de la Botonera nueva ("inv:invId:tipo:ref"): comun/inv-lupa.js, sobre una copia migrada (4e, tanda 6).
   if(String(clave).startsWith('inv:')){
     const cruda = bn && bn.S ? (bn.S.invocaciones || []).find(x => x && x.id === String(clave).split(':')[1]) : null;
@@ -981,7 +1097,7 @@ function bnVer(key, id){
   // Como la ficha: un ítem de un personaje que no podés guardar se edita como copia para subir ("Editar y subir"), sin Eliminar.
   const ajeno = !puede && (key === 'inventario' || key === 'cinturon');
   const editar = r.querySelector('[data-bn-ver="editar"]');
-  editar.style.display = '';
+  editar.style.display = ajeno && Combatiente.noVaAlCatalogo(it) ? 'none' : '';   // 🚫 un consumible a mano ajeno no se edita para subir (P317)
   editar.textContent = ajeno ? '✎ Editar y subir' : 'Editar';
   editar.title = ajeno ? 'Editá una copia y subila al catálogo compartido (no cambia este ítem)' : '';
   r.querySelector('[data-bn-ver="borrar"]').style.display = puede ? '' : 'none';
@@ -1007,8 +1123,27 @@ let bnSinNitrosSeguir = null;
 // Un cartel de la Botonera que pide algo (sin No2, sobrepeso, ¿con qué arma?) se tiene que ver aunque la Botonera esté escondida (2026-10-03:
 // el duelo le pide el PdG mientras se eligió el objetivo y el cartel quedaba invisible, esperando).
 function bnAbrirCartel(id){
-  if(bn.host.hidden){ bn.host.hidden = false; bnUbicar(); }
+  // 🪟 (2026-11-09, cola de pruebas 14): el duelo le pide algo a un personaje (el sobrepeso de la Evasión, con qué arma…) sin que su Botonera esté
+  // abierta: se muestra SOLO ese cartel, con el estilo de la ficha (antes el recuadro se abría sin su CSS y se veían todos los carteles sueltos,
+  // sin formato: Tienda, Vender, «Tenés sobrepeso»…). Al cerrarse el último cartel, el recuadro se vuelve a esconder.
+  if(bn.host.hidden){ bnSoloCartel(true); bn.host.hidden = false; bnUbicar(); }
+  bnPonerCss();
   bn.raiz.querySelector('#' + id).classList.add('open');
+}
+// El estilo del recuadro (la ficha.css con :root → :host, los 🔍, las piezas): lo pone quien lo muestra (abrirBotoneraNueva o un cartel suelto).
+function bnPonerCss(){
+  const css = bn && bn.raiz.querySelector('#bn-css');
+  if(!css || (css.textContent && bnCss && css.dataset.ok)) return;
+  const lupaCss = (document.getElementById('lupa-css') || {}).textContent || '';   // los 🔍 (comun/lupa.js)
+  css.textContent = bnCss + lupaCss + (typeof ItemCorto !== 'undefined' ? ItemCorto.CSS : '') + PANEL_CSS + ' #bn-contenido{font-family:"Space Grotesk",system-ui,sans-serif;font-size:14px;line-height:1.45;color:var(--paper)}';
+  if(bnCss) css.dataset.ok = '1';
+}
+// Un cartel suelto (sin la Botonera a la vista): se esconde lo de adentro del recuadro y, al cerrarse el último cartel, el recuadro entero.
+function bnSoloCartel(si){
+  if(!bn) return;
+  bn.soloCartel = !!si;
+  const c = bn.raiz.querySelector('#bn-contenido');
+  if(c) c.hidden = !!si;
 }
 function bnSinNitros(costo, accion, continuar){
   // 💸 Ya en No2 negativos, ninguna acción que cueste No2, tampoco «Realizar de cualquier modo» (dueño, 2026-11-01)
@@ -1111,7 +1246,7 @@ function bnCrear(){
       <footer><button class="btn ghost" data-bn-ti="aleatorio">🎲 Tirar de nuevo</button><button class="btn primary" data-bn-ti="aleatorio-no">Cerrar</button></footer>
     </div></div>
     <div class="scrim" id="bn-botin"><div class="modal" style="max-width:920px;width:94vw">
-      <header><h3>⚔ Batalla terminada</h3><button class="iconbtn" data-bn-eq="botin-no">Cerrar</button></header>
+      <header><h3>⚔ Batalla terminada</h3><span style="display:flex;gap:8px;align-items:center"><button class="iconbtn" data-bn-eq="botin-min" title="Achicar la ventana a una pastilla: el botín sigue abierto y volvés con un clic" style="font-weight:700;border:1px solid var(--copper,#B87333);background:rgba(184,115,51,.22);padding:6px 14px">— Minimizar</button><button class="iconbtn" data-bn-eq="botin-no">Cerrar</button></span></header>
       <div class="body" id="bn-botin-cuerpo"></div>
     </div></div>
     <div class="scrim" id="bn-slot-lleno"><div class="modal" style="max-width:460px">
@@ -1131,7 +1266,7 @@ function bnCrear(){
     <div class="scrim" id="bn-sobrepeso"><div class="modal" style="max-width:440px">
       <header><h3>Tenés sobrepeso</h3><button class="iconbtn" data-bn-sobre="no">Cancelar</button></header>
       <div class="body"><p id="bn-sobre-texto" style="margin:0 0 8px"></p>
-        <p class="hint" style="margin:0">Regla en prueba: por cada punto de sobrepeso restás 1 a la Evasión, salvo que pagues 1 No2 para evitar la penalidad en esta tirada.</p></div>
+        <p class="hint" style="margin:0">Por cada punto de sobrepeso restás 1 a la Evasión, salvo que pagues 1 No2 para evitar la penalidad en esta tirada. Cada ranura de más de la mochila pesa 1.</p></div>
       <footer style="flex-wrap:wrap;gap:8px"><button class="btn" data-bn-sobre="penal"></button><button class="btn primary" data-bn-sobre="pagar">Pagar 1 No2 y tirar sin penalidad</button></footer>
     </div></div>
     <div class="scrim" id="bn-tipo-ataque"><div class="modal" style="max-width:360px">
@@ -1183,7 +1318,7 @@ function bnCrear(){
   raiz.querySelector('#bn-costox').addEventListener('mousedown', e => { if(e.target.id === 'bn-costox'){ bnCostoX = null; e.target.classList.remove('open'); } });
   ['bn-slot-lleno', 'bn-comparar'].forEach(id => raiz.querySelector('#' + id).addEventListener('mousedown', e => { if(e.target.id === id) e.target.classList.remove('open'); }));
   raiz.querySelector('#bn-equipo').addEventListener('mousedown', e => { if(e.target.id === 'bn-equipo') bnEquipoCerrar(); });
-  raiz.querySelector('#bn-botin').addEventListener('mousedown', e => { if(e.target.id === 'bn-botin') bnBotinCerrar(); });
+  raiz.querySelector('#bn-botin').addEventListener('mousedown', e => { if(e.target.id === 'bn-botin') bnBotinPedirCerrar(); });   // (afuera: con el cartel «el botín no se pierde» la primera vez)
   raiz.querySelector('#bn-tienda').addEventListener('mousedown', e => { if(e.target.id === 'bn-tienda') bnTiendaCerrar(); });
   raiz.querySelector('#bn-stats').addEventListener('mousedown', e => { if(e.target.id === 'bn-stats') bnStatsCerrar(); });
   raiz.querySelector('#bn-reroll').addEventListener('mousedown', e => { if(e.target.id === 'bn-reroll') bnRerollCerrar(); });
@@ -1328,6 +1463,10 @@ function bnCrear(){
   // Clic en el fondo: se cierra. Ojo: para un clic adentro del recuadro, e.target acá es SIEMPRE el recuadro (el navegador lo
   // "retarguetea"): se mira el primer elemento real del recorrido (antes, cualquier clic con el mouse la cerraba).
   host.addEventListener('mousedown', e => { const t = e.composedPath()[0]; if(t === host || (t && t.id === 'bn-contenido')) cerrarBotoneraNueva(); });
+  // 🪟 Un cartel suelto del duelo (bnAbrirCartel): cuando se cierra el último, el recuadro vuelve a esconderse (cualquiera sea la forma de cerrarlo).
+  new MutationObserver(() => {
+    if(bn && bn.raiz === raiz && bn.soloCartel && !raiz.querySelector('.scrim.open')){ bnSoloCartel(false); host.hidden = true; }
+  }).observe(raiz, {subtree: true, attributes: true, attributeFilter: ['class']});
   return {host, raiz};
 }
 async function abrirBotoneraNueva(fichaId, invId){
@@ -1335,8 +1474,8 @@ async function abrirBotoneraNueva(fichaId, invId){
   if(bn && bn.fichaId === fichaId && (bn.invId || '') === invId && !bn.host.hidden){ cerrarBotoneraNueva(); return; }   // B (o el token) otra vez: se cierra
   try{ await bnCargarPiezas(); }catch(err){ console.error(err); toast('No se pudo cargar la Botonera nueva — se abre la de siempre'); abrirBotonera(fichaId, null, invId, true); return; }
   bnAbrirSesion(fichaId);
-  const lupaCss = (document.getElementById('lupa-css') || {}).textContent || '';   // los 🔍 (comun/lupa.js)
-  bn.raiz.querySelector('#bn-css').textContent = bnCss + lupaCss + (typeof ItemCorto !== 'undefined' ? ItemCorto.CSS : '') + PANEL_CSS + ' #bn-contenido{font-family:"Space Grotesk",system-ui,sans-serif;font-size:14px;line-height:1.45;color:var(--paper)}';
+  bnPonerCss();
+  bnSoloCartel(false);
   bn.invId = invId;   // la Botonera de una de sus invocaciones (4e), o '' para la del personaje
   if(ac && !ac.host.hidden) cerrarAccionesNuevas();
   bn.host.hidden = false;
@@ -1421,11 +1560,13 @@ function mantFijarHp(S, v){
   FichaAcciones.fijarHp(S, v);
   const ankh = FichaAcciones.revisarAnkh(S);
   if(ankh) toast(ankh === 'El Pacto' ? `😇 ${(S.meta && S.meta.nombre) || 'Tu personaje'} zafó de morir: lo salvó el pacto (vuelve con ${fmt(S.hp)} HP, Titilando).` : `¡${ankh} se activó solo! ${(S.meta && S.meta.nombre) || 'Tu personaje'} revive con ${fmt(S.hp)} HP.`);
-  FichaAcciones.revisarMuerte(S);
+  FichaAcciones.revisarMuerte(S);   // ☠ si cayó, se le van los estados; lo cuenta editarPersonajeMapa (caidaRevisarPj, js/123)
 }
-async function mantenimientoPersonaje(fichaId, numero){
+// `por` (opcional, P389 A): {porGM: true} cuando lo aplica la pantalla del GM porque el jugador no está (js/140); deja en `por.veces` cuántos aplicó.
+async function mantenimientoPersonaje(fichaId, numero, por){
   await editarPersonajeMapa(fichaId, async (S, o) => {
     const veces = await FichaMantenimiento.reclamar(fbDb, fbRutaCampana(`fichas/${fichaId}`), numero, () => firebase.firestore.FieldValue.serverTimestamp());
+    if(por) por.veces = veces;
     if(!veces) return false;
     const nombre = ((S.meta && S.meta.nombre) || '').trim();
     let hubo = false;
@@ -1438,7 +1579,7 @@ async function mantenimientoPersonaje(fichaId, numero){
       }, numero);
       if(r.enTurno) continue;   // en combate lo hace su turno propio (P161): no se toca la ficha
       hubo = true;
-      FichaMantenimiento.publicarReporte(`Turno ${S.turno}`, r.rep, nombre);
+      FichaMantenimiento.publicarReporte(FichaMantenimiento.tituloReporte(S.turno, por && por.porGM), r.rep, nombre);
       FichaMantenimiento.publicarRecordatorios(r.avisos, nombre);
       if(r.robos && typeof roboAvisoNotado === 'function') roboAvisoNotado(fichaId, r.robos);   // 🫳 lo que le robaron en sigilo (js/47)
     }
@@ -1512,18 +1653,22 @@ function recibidosCreeps(){
       let sp = null; try{ sp = JSON.parse(datos.spec || 'null'); }catch(e){}
       if(!sp || sp.nombre !== 'Cura robada') return;
       const m = Math.max(0, Math.round(num(sp.vida)));
-      let r = null, nombre = '';
+      let r = null, nombre = '', veTxt = '';
       try{
         await modificarCreep(id, sc => {
           nombre = sc.nombre || 'El creep';
           r = Combatiente.repartoCuraRobada(num(sc.hp), num(sc.hpMax), m);
           if(r.perdida) return;
           sc.hp = num(sc.hp) + r.cura;
-          if(r.extra > 0) EstadosAplicar.aplicarACreep(sc, {nombre: 'Vida extra', escudoMagico: r.extra});
+          veTxt = '';
+          if(r.extra > 0){
+            const a = EstadosAplicar.aplicarACreep(sc, {nombre: 'Vida extra', escudoMagico: r.extra, fuente: 'Sanguijuela'});   // ❤ con el tope común (P354)
+            if(a && a.tope && a.tope.recortado){ veTxt = Combatiente.vidaExtraTopeTxt(a.tope, {su: true}); r.extra = a.tope.suma; }
+          }
         });
       }catch(err){ console.error('Cura robada:', err); mesaLinea(`🪱 La Sanguijuela robó ${m} de vida para un creep que ya no está: se pierde`, 'recordatorio'); return; }
       mesaLinea(r && r.perdida ? `🪱 ${nombre} está caído: la cura que robó su Sanguijuela (${m}) se pierde`
-        : `🪱 ${nombre} se queda con la cura que robó su Sanguijuela: +${m}${r && r.extra ? ` (${r.cura} de vida y ${r.extra} de Vida extra)` : ''}`, 'recordatorio');
+        : `🪱 ${nombre} se queda con la cura que robó su Sanguijuela: +${m}${veTxt ? ` (${r.cura} de vida; Vida extra ${veTxt})` : r && r.extra ? ` (${r.cura} de vida y ${r.extra} de Vida extra)` : ''}`, 'recordatorio');
     }).catch(err => console.error('Cura robada:', err)).then(() => curaRobadaCreepEnCurso.delete(d.id));
   });
 }
@@ -1538,33 +1683,67 @@ function recibidosRevisar(){
       .then(() => recibidosEnCurso.delete(id));
   });
 }
+/* 🐞 (2026-11-20) Un aviso de estado se TOMA (queda marcado como aplicado, o borrado si lo toma el GM con 🎮) antes de aplicarlo, para que lo aplique
+   una sola pantalla. Si después no queda aplicado y guardado, ya no se pierde en silencio:
+   - lo frenó una inmunidad (Invulnerable / Titilando, Inmunidad a CC…): toast a quien lo recibe y una línea en la Mesa con el motivo (FichaAcciones);
+   - falló al aplicarlo, o no se pudo guardar la ficha: vuelve a la cola (Recibidos.noAplicados) y se reintenta solo; a la tercera, se le pide al GM
+     que lo aplique a mano. Con la Botonera abierta lo aplicado sigue en la memoria de esta pantalla y el guardado se reintenta solo (no se devuelve,
+     para no aplicarlo dos veces): se avisa en la Mesa. */
 async function recibidosAplicar(fichaId){
   const de = col => Recibidos.deFicha(recibidosPend[col], fichaId);
   if(!de('estados').length && !de('recompensas').length) return;
-  await editarPersonajeMapa(fichaId, async S => {
-    const nombre = ((S.meta && S.meta.nombre) || '').trim();
-    const aviso = t => toast(nombre && !String(t).includes(nombre) ? `${nombre} · ${t}` : t);
-    // recordatorios: las líneas para la Mesa (la pieza a punto de romperse o rota, el anillo que absorbió la Armadura rota; 2026-10-12).
-    const ui = {presets: estadosPresetFicha(), cambio: () => {}, toast: aviso,
-      recordatorios: lista => (lista || []).forEach(r => r && r.nombre && mesaLinea(`${r.nombre}${r.detalle ? ' — ' + r.detalle : ''}`, 'recordatorio', nombre))};
-    const borrar = controloFicha(fichaId);   // 🎮 el GM lo borra en vez de marcarlo
-    let hubo = false;
-    for(const d of de('recompensas')){
-      if(!await Recibidos.tomar(d, borrar)) continue;
-      const r = Recibidos.recompensa(S, d);
-      if(r.partes.length) aviso(`🎁 ${r.partes.join(' · ')}`);
-      const vueltas = Recibidos.textoVueltas(r.vueltas);
-      if(vueltas) aviso(vueltas);
-      recompensaAnuncio(S, nombre, d.data() || {}, r, vueltas);
-      hubo = true;
+  const tomados = [], fallidos = [];
+  let nombre = '', enBn = false;
+  const uiCola = {toast: t => toast(t), mesa: t => mesaLinea(t, 'alerta-roja', nombre)};
+  try{
+    await editarPersonajeMapa(fichaId, async (S, o) => {
+      nombre = ((S.meta && S.meta.nombre) || '').trim();
+      enBn = !!(o && o.enBn);
+      const aviso = t => toast(nombre && !String(t).includes(nombre) ? `${nombre} · ${t}` : t);
+      // recordatorios: las líneas para la Mesa (la pieza a punto de romperse o rota, el anillo que absorbió la Armadura rota; 2026-10-12; y lo que
+      // frenó una inmunidad, 2026-11-20).
+      const ui = {presets: estadosPresetFicha(), cambio: () => {}, toast: aviso,
+        recordatorios: lista => (lista || []).forEach(r => r && r.nombre && mesaLinea(`${r.nombre}${r.detalle ? ' — ' + r.detalle : ''}`, 'recordatorio', nombre))};
+      const borrar = controloFicha(fichaId);   // 🎮 el GM lo borra en vez de marcarlo
+      let hubo = false;
+      for(const d of de('recompensas')){
+        if(!await Recibidos.tomar(d, borrar)) continue;
+        const r = Recibidos.recompensa(S, d);
+        // 🤝 Lo que el GM dio a mano (comun/dar-jugador.js, 2026-11-21): ya entró; el cartel al centro con «Aceptar» es el «enterado».
+        if(r.regalo){
+          DarJugador.cartel({nombre, de: r.regalo.de, lineas: r.regalo.lineas, pasada: r.regalo.pasada});
+          if(r.regalo.pasada) mesaLinea(`⚠ ${nombre || 'Un personaje'} recibió ${r.partes.join(', ')} y su mochila quedó pasada (${r.regalo.pasada.usada} de ${r.regalo.pasada.cap} ranuras)`, 'recordatorio', nombre);
+          hubo = true;
+          continue;
+        }
+        if(r.partes.length) aviso(`🎁 ${r.partes.join(' · ')}`);
+        const vueltas = Recibidos.textoVueltas(r.vueltas);
+        if(vueltas) aviso(vueltas);
+        recompensaAnuncio(S, nombre, d.data() || {}, r, vueltas);
+        hubo = true;
+      }
+      for(const d of de('estados')){
+        if(!await Recibidos.tomar(d, borrar)) continue;
+        tomados.push(d);
+        try{ Recibidos.estado(S, d, ui); }
+        catch(err){ console.error('No se pudo aplicar un estado recibido:', Recibidos.nombreDe(d), err); fallidos.push(d); }
+        hubo = true;
+      }
+      return hubo;
+    }, {exigirGuardado: true});
+  }catch(err){
+    console.error('Lo recibido se tomó y no quedó guardado:', err);
+    if(!tomados.length) throw err;
+    if(enBn){   // sigue en la memoria de esta pantalla y el guardado se reintenta solo: se avisa, no se devuelve (se aplicaría dos veces)
+      mesaLinea(`⚠ ${nombre || 'Un personaje'}: le llegó ${tomados.map(d => Recibidos.nombreDe(d)).join(', ')} y su ficha todavía no se pudo guardar (se sigue intentando). Si no aparece en su token, aplicáselo a mano (🌀).`, 'alerta-roja', nombre);
+      toast(`⚠ ${nombre || 'Tu personaje'}: no se pudo guardar lo que te llegó — se sigue intentando`);
+      return;
     }
-    for(const d of de('estados')){
-      if(!await Recibidos.tomar(d, borrar)) continue;
-      Recibidos.estado(S, d, ui);
-      hubo = true;
-    }
-    return hubo;
-  });
+    await Recibidos.noAplicados(tomados, nombre, 'no se pudo guardar su ficha', uiCola);
+    return;
+  }
+  tomados.filter(d => !fallidos.includes(d)).forEach(d => Recibidos.hecho(d));
+  if(fallidos.length) await Recibidos.noAplicados(fallidos, nombre, 'falló al aplicarlo', uiCola);
 }
 // 🎁 Botín concluido (dueño, 2026-10-22): cuando el GM cierra el botín y reparte, al jugador le aparece el resumen de lo que recibió, con Aceptar
 // (Experiencia, DDE, despojos y los ítems que reclamó, que ya están en su mochila). Lo mismo para cualquier otra recompensa que le llegue.
@@ -1583,6 +1762,10 @@ function recompensaAnuncio(S, nombre, d, r, vueltas){
     items.length ? {titulo: 'Ítems reclamados', html: itemsHtml + ' <span class="hint">(ya están en tu mochila; pasá el mouse por cada uno para ver qué es)</span>'} : {titulo: 'Ítems reclamados', texto: 'ninguno'}];
   if(vueltas) pasos.push({titulo: 'Trampas', texto: vueltas});
   if(r && r.subio) pasos.push({titulo: '⬆ Subiste de nivel', texto: `Ahora sos nivel ${n(S.meta && S.meta.nivel)}`});
+  // 🌿 (dueño, 2026-11-20) Si este fin de combate pasó el mapa a narrativo (`narrativo` en la recompensa, comun/combate-fin.js), el cartel lo dice.
+  // Solo si es de recién (10 minutos): una recompensa que se cobra otro día no habla del modo del mapa.
+  const ms = d.creado && d.creado.toMillis ? d.creado.toMillis() : Date.now();
+  if(d.narrativo === true && Date.now() - ms < 600000) pasos.push({titulo: '🌿 Modo narrativo', texto: 'Terminó el combate: el mapa volvió a modo narrativo (moverse ya no gasta No2).'});
   AvisoCombate.mostrar({clave: 'recompensa:' + Date.now(), icono: '🎁', titulo: `Botín concluido · ${nombre || 'recibiste'}`, texto: 'Recibiste:', pasos,
     veredicto: {tono: 'bueno', grande: `+${n(d.xp)} XP · +${n(d.dde)} DDE`, chico: items.length ? `${items.length} ítem${items.length === 1 ? '' : 's'} a la mochila` : ''},
     botones: [{texto: '✔ Aceptar', alClic: () => AvisoCombate.cerrar()}]});
@@ -1590,8 +1773,14 @@ function recompensaAnuncio(S, nombre, d, r, vueltas){
 /* Cambiar a un personaje desde el mapa y guardarlo (2026-10-02, A2/A3): con la sesión de la Botonera nueva si ya está abierta en ese
    personaje; si no, con una sesión de un rato (mantSesionTemporal) que se cierra al terminar. cambiar(S, {enBn}) puede ser async y
    devuelve true si cambió algo (se guarda) o false (no se toca nada). Se escriben solo las partes que cambió (lo que difiera por
-   haberlo armado distinto, no) y el resumen público. → lo que devolvió cambiar, o null si no se pudo leer al personaje. */
-async function editarPersonajeMapa(fichaId, cambiar){
+   haberlo armado distinto, no) y el resumen público. → lo que devolvió cambiar, o null si no se pudo leer al personaje.
+   🐞 (2026-11-20, «después de revivir con el Pacto dejan de entrarle los debuffs»): dos cambios al mismo personaje al mismo tiempo en esta pantalla
+   (un aviso de la cola que llega justo cuando otra cosa lo está guardando) se pisaban: con la Botonera, el segundo no se escribía nunca (quedaba
+   solo en la memoria de esta pantalla, marcado como guardado); sin ella, cada uno leía su copia y el último en guardar borraba lo del otro. Ahora
+   los dos trabajan sobre la MISMA copia (las sesiones de un rato se comparten mientras alguien las usa) y lo que cada uno cambió queda como deuda
+   hasta que se escribe (FichaSesion.marcar / guardar).
+   `o.exigirGuardado`: espera a que quede escrito y, si no se pudo, tira Error('NO_GUARDADO') (lo que no se puede perder: un aviso ya tomado). */
+async function editarPersonajeMapa(fichaId, cambiar, o){
   await bnCargarPiezas();
   const enBn = () => !!(bn && bn.fichaId === fichaId && bn.S && bn.sesion && bn.sesion.cargada);
   const tmp = enBn() ? null : await mantSesionTemporal(fichaId);
@@ -1602,23 +1791,53 @@ async function editarPersonajeMapa(fichaId, cambiar){
     const antes = FichaGuardado.partes(S);
     const hubo = await cambiar(S, {enBn: usarBn});
     if(!hubo) return hubo;
-    if(usarBn){ bnUi(antes).cambio(); return hubo; }
+    if(!usarBn && typeof armaElementalRevisarPj === 'function') armaElementalRevisarPj(S);   // 🔥 (P374; con la Botonera lo hace bnRevisarVida)
+    if(typeof resurreccionRevisarPj === 'function') resurreccionRevisarPj(fichaId, S);   // ☥ si en este cambio volvió de la muerte, lo cuenta (js/123)
+    if(typeof caidaRevisarPj === 'function'){ Combatiente.caidasInvocaciones(S.invocaciones); caidaRevisarPj(fichaId, S); }   // ☠ si cayó (él o una invocación suya), lo cuenta (js/123)
+    if(usarBn){
+      const f = bn.sesion;
+      bnUi(antes).cambio();
+      if(o && o.exigirGuardado && !(await FichaSesion.asentar(f, bnOpcionesGuardado(f)))) throw new Error('NO_GUARDADO');
+      return hubo;
+    }
     const f = tmp.f;
-    const despues = FichaGuardado.partes(S);
-    Object.keys(despues).forEach(p => { if(despues[p] === antes[p] && despues[p] !== f.ultimo[p]) f.ultimo[p] = despues[p]; });
+    FichaSesion.marcar(f, antes, FichaGuardado.partes(tmp.S));
     f.soloLectura = false;
     const opts = opcionesGuardadoMapa(f, () => tmp.S, () => tmp.doc, () => tmp.vivo);
-    for(let i = 0; i < 6 && FichaSesion.pendiente(f, () => FichaGuardado.partes(tmp.S)); i++){
-      await FichaSesion.guardar(f, true, opts);
-      if(FichaSesion.pendiente(f, () => FichaGuardado.partes(tmp.S))) await new Promise(r => setTimeout(r, 1500));
+    const escrito = await FichaSesion.asentar(f, opts);
+    if(!escrito){
+      console.error('No se pudo guardar el personaje desde el mapa (quedó sin escribir):', fichaId, FichaSesion.debe(f));
+      if(o && o.exigirGuardado) throw new Error('NO_GUARDADO');
     }
     return hubo;
   }finally{
-    if(tmp){ tmp.vivo = false; FichaSesion.cortar(tmp.f); }
+    if(tmp) mantSesionSoltar(tmp);
   }
 }
 // Lee al personaje en vivo un rato (sin mostrarlo), como la Botonera nueva. → {f, S, doc, vivo} o null si no se pudo leer en 15 s.
+// Mientras alguien la usa, otro pedido por el mismo personaje recibe LA MISMA (una sola copia en memoria: 2026-11-20); se corta cuando la sueltan todos.
+const mantSesiones = new Map();   // fichaId → {st, usos, lista (promesa)}
 async function mantSesionTemporal(fichaId){
+  let e = mantSesiones.get(fichaId);
+  if(!e){
+    e = {usos: 0, st: null, lista: null};
+    e.lista = mantSesionAbrir(fichaId).then(st => { e.st = st; if(!st && mantSesiones.get(fichaId) === e) mantSesiones.delete(fichaId); return st; });
+    mantSesiones.set(fichaId, e);
+  }
+  e.usos++;
+  const st = await e.lista;
+  if(!st){ e.usos--; return null; }
+  return st;
+}
+function mantSesionSoltar(st){
+  const e = mantSesiones.get(st.f.id);
+  if(!e || e.st !== st){ st.vivo = false; FichaSesion.cortar(st.f); return; }
+  e.usos--;
+  if(e.usos > 0) return;
+  mantSesiones.delete(st.f.id);
+  st.vivo = false; FichaSesion.cortar(st.f);
+}
+async function mantSesionAbrir(fichaId){
   const f = FichaSesion.nueva(fichaId, '', false, true);
   const st = {f, S: null, doc: null, vivo: true};
   FichaSesion.escuchar(f, {
@@ -1640,6 +1859,16 @@ async function mantSesionTemporal(fichaId){
   if(!st.S){ st.vivo = false; FichaSesion.cortar(f); return null; }
   return st;
 }
+/* Lo que quedó sin escribir en la sesión de la Botonera nueva (falló la red, o la escritura anterior falló): se reintenta solo cada 4 s. La ficha
+   lo hace cada segundo; el mapa guardaba solo después de cada cambio, así que un guardado fallido no se reintentaba nunca (2026-11-20). */
+setInterval(() => {
+  try{
+    const f = typeof bn !== 'undefined' && bn && bn.sesion;
+    if(!f || !f.cargada || f.soloLectura || f.escribiendo || !bn.S || !FichaSesion.debe(f).length) return;
+    if(!bnPuedeGuardar()) return;
+    FichaSesion.guardar(f, true, bnOpcionesGuardado(f)).catch(err => console.error('No se pudo guardar el personaje:', err));
+  }catch(err){ console.error('El reintento del guardado:', err); }
+}, 4000);
 // Para el duelo: abre la sesión de ese personaje si hace falta y devuelve los ganchos (o null: va por el marco). No cambia de personaje
 // si la Botonera nueva está a la vista con otro (no se le cambia lo que está mirando).
 async function bnPrepararParaDuelo(fichaId, armar){
@@ -1714,7 +1943,8 @@ function bnEquipoClic(b){
   if(enEquipo && Intercambio.clic(b, bn.fichaId)) return true;   // 🤝 Dar (comun/intercambio.js)
   if(b.dataset.bnEq){
     if(b.dataset.bnEq === 'cerrar') bnEquipoCerrar();
-    else if(b.dataset.bnEq === 'botin-no') bnBotinCerrar();
+    else if(b.dataset.bnEq === 'botin-no') bnBotinPedirCerrar();
+    else if(b.dataset.bnEq === 'botin-min') bnBotinMinimizar();
     else if(b.dataset.bnEq === 'slot-no') r.querySelector('#bn-slot-lleno').classList.remove('open');
     else if(b.dataset.bnEq === 'comparar-no'){ r.querySelector('#bn-comparar').classList.remove('open'); bnComparando = null; }
     return true;
@@ -1784,6 +2014,7 @@ async function abrirBotinMapa(fichaId){
   bn.soloBotin = !yaVisible;
   if(!(await bnSesionLista(fichaId))){ toast('No se pudo leer el personaje'); return; }
   bn.raiz.querySelector('#bn-botin').classList.add('open');
+  FichaBotin.restaurado();   // (si estaba minimizado: se va la pastilla)
   bnBotinDibujar();
 }
 function bnBotinDibujar(){
@@ -1795,6 +2026,23 @@ function bnBotinCerrar(seguir){
   if(!bn) return;
   bn.raiz.querySelector('#bn-botin').classList.remove('open');
   if(bn.soloBotin){ bn.soloBotin = false; if(seguir) bn.host.hidden = true; else cerrarBotoneraNueva(); }
+}
+/* 🎁 Minimizar y el cartel al cerrar (2026-11-20, dueño: «tengo miedo de cerrar el botín y después no poder volver a abrirlo… se tiene que poder
+   minimizar y, si un jugador aprieta cerrar, le tiene que aparecer una notificación»): lo común en comun/ficha-botin.js. Cerrar, la ✕, Esc o un clic
+   afuera pasan por el cartel la primera vez en cada combate; «— Minimizar» deja la pastilla «🎁 Botín abierto · tocá para volver». */
+function bnBotinMinimizar(){
+  bnBotinCerrar();
+  FichaBotin.minimizar(combateMapa, () => abrirBatallaDeJugador());
+}
+function bnBotinPedirCerrar(){
+  FichaBotin.pedirCerrar({combate: combateMapa, cerrar: () => bnBotinCerrar(), minimizar: bnBotinMinimizar});
+}
+// Al entrar o recargar: si el botín sigue publicado y esta pantalla lo había minimizado, la pastilla vuelve (js/12 la llama con cada cambio del combate).
+async function bnBotinPastillaAlDia(){
+  if(soyGM) return;
+  if(!combatePublicado()){ if(typeof FichaBotin !== 'undefined') FichaBotin.pastilla(false); return; }
+  try{ await bnCargarPiezas(); }catch(err){ return; }
+  if(FichaBotin.minimizado(combateMapa) && !(bn && bn.raiz && bn.raiz.querySelector('#bn-botin.open'))) FichaBotin.pastilla(true, () => abrirBatallaDeJugador());
 }
 // El GM cerró el botín (js/12, escucharBotinParaJugador): la ventana se cierra.
 function bnBotinCombateCerrado(){
@@ -1841,7 +2089,7 @@ function bnRerollDibujar(){
    (comun/ficha-editor.js: el mismo formulario, el paso a paso de las habilidades, el asistente de ítems, la trampa y la Ejecución ✨),
    adentro del recuadro de la Botonera nueva (#bn-editor). Guardar pasa por bnUi (las partes que cambiaron y el resumen). Los estados de
    la lista (para "estado al usar" y para la Ejecución) se eligen con el selector común (comun/selector-estados.js). */
-const ED_PIEZAS = ['../comun/ficha-editor.js?v=20261015k', '../comun/asistente-item.js?v=20261105sin12', '../comun/asistente-duelo-hab.js?v=20261104ig'];
+const ED_PIEZAS = ['../comun/ficha-editor.js?v=20261127unico2', '../comun/asistente-item.js?v=apurar1211', '../comun/asistente-duelo-hab.js?v=20261127unico2'];
 let bnTipoItemResolver = null;
 // op.comoGM: el GM sin el control (el ⚙ de un estado del HUD, como hacía la ficha con "Editar como GM"). → true si se abrió.
 async function bnEditar(key, id, op = {}){
@@ -2065,6 +2313,7 @@ function bnTiendaDibujar(){
   r.querySelector('#bn-tienda-titulo').textContent = `🏪 ${(t && t.nombre) || 'Tienda'}`;   // (2026-10-08: el título, más claro)
   const cerrada = FichaTienda.cerrada(st);   // 🔒 cerrada: se mira, sin Vender, Reparación, carrito ni Comprar (dueño, 2026-10-22)
   const badge = r.querySelector('#bn-tienda-badge');
+  FichaTienda.fijarRegateo(bn.S, st);   // 🪙 el Anillo del regateo, antes del cartel
   badge.textContent = FichaTienda.badge(st);
   badge.style.cssText = cerrada ? 'color:#F0B860;border-color:#F0B860;font-weight:700' : '';
   r.querySelector('[data-bn-ti="vender"]').style.display = cerrada ? 'none' : '';
@@ -2168,14 +2417,14 @@ function cerrarBotoneraNueva(){
   bn.host.hidden = true;
 }
 // El modo del mapa (narrativo/combate) cambia el orden de los Talentos: se redibuja.
-function bnModoCambio(){ if(bn && !bn.host.hidden) bnDibujar(); }
+function bnModoCambio(){ if(bn && !bn.host.hidden){ bnDibujar(); if(bn.raiz.querySelector('#bn-equipo.open')) bnEquipoDibujar(); } }   // el Equipo abierto también: sus botones dicen lo que cuestan en este modo (🏹 2026-11-20)
 document.addEventListener('keydown', e => {
   if(!bn || bn.host.hidden || !$('#botonera-capa').hidden || elegirDestinoCb) return;
   if(e.key !== 'Escape') return;
   e.preventDefault();
   const abiertos = [...bn.raiz.querySelectorAll('.scrim.open')], cartel = abiertos[abiertos.length - 1];   // el de más arriba
   if(cartel && cartel.id === 'bn-equipo'){ bnEquipoCerrar(); return; }
-  if(cartel && cartel.id === 'bn-botin'){ bnBotinCerrar(); return; }
+  if(cartel && cartel.id === 'bn-botin'){ bnBotinPedirCerrar(); return; }
   if(cartel && cartel.id === 'bn-tienda'){ bnTiendaCerrar(); return; }
   if(cartel && cartel.id === 'bn-stats'){ bnStatsCerrar(); return; }
   if(cartel && cartel.id === 'bn-reroll'){ bnRerollCerrar(); return; }

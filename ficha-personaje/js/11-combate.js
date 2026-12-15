@@ -102,7 +102,7 @@ const combateUi = {
   avisarSinNitros: (costo, accion, continuar) => avisarSinNitros(costo, accion, continuar),
   preguntarSobrepeso: ({nombre, valor, extra, sobre: s}) => {
     sobrepesoPendiente = {nombre, valor, extra, sobre: s};
-    $('#sobrepeso-texto').innerHTML = `Tu equipo pesa <b>${fmt(s)}</b> de más. ¿Pagás <b>1 No2</b> para tirar la evasión sin penalidad, o tirás con <b>−${fmt(s)}</b>? (tenés ${fmt(Math.max(0, num(S.nitros)))} No2)`;
+    $('#sobrepeso-texto').innerHTML = `Te pasás por <b>${fmt(s)}</b> de tu Carga máxima. ¿Pagás <b>1 No2</b> para tirar la evasión sin penalidad, o tirás con <b>−${fmt(s)}</b>? (tenés ${fmt(Math.max(0, num(S.nitros)))} No2)`;
     $('#sobrepeso-penal').textContent = `Tirar con −${fmt(s)}`;
     $('#sobrepeso-pagar').disabled = num(S.nitros) < 1;
     $('#scrim-sobrepeso').classList.add('open');
@@ -238,7 +238,7 @@ const habUi = {...combateUi,
     $("#costox-nombre").textContent = it.nombre + (nitrosAtaque(it) ? ` · con ${arma ? arma.nombre : 'sin arma'}` : '');
     // Lo que es X se elige; lo fijo se muestra y no se puede cambiar.
     const campoSp = $("#f-costox-sp"), campoNitros = $("#f-costox-nitros");
-    campoSp.value = spVariable(it) ? 0 : parseCostoSp(it.costo);
+    campoSp.value = spVariable(it) ? Math.max(0, Math.round(num(it.xMin)) || 0) : parseCostoSp(it.costo);   // (P469: arranca en el mínimo de X)
     campoSp.disabled = !spVariable(it);
     campoNitros.value = nitrosVariable(it) ? Math.min(num(S.nitros), 1) : costoNitrosHab(it, arma);
     campoNitros.disabled = !nitrosVariable(it);
@@ -250,7 +250,7 @@ const habUi = {...combateUi,
     if(hpX){ $('#f-costox-hp').value = 1; $('#f-costox-hp').max = FichaAcciones.limiteCostoX(S, 'hp', it); setTimeout(() => $('#f-costox-hp').select(), 50); }
     $('#costox-disponibles').textContent = `${fmt(num(S.nitros))} No2, ${fmt(spMaximo() - num(S.spGastado))} SP${hpX ? ` y ${fmt(num(S.hp))} de vida` : ''}`;
     const limN = limiteCostoX('nitros', it), limS = limiteCostoX('sp', it);
-    $('#costox-limite').innerHTML = hpX ? `Vida: de 1 a ${fmt(FichaAcciones.limiteCostoX(S, 'hp', it))} (tu Especial), y tiene que sobrarte vida.` : num(it.xMax) > 0 ? `X: de 1 a ${fmt(num(it.xMax))}.` : (limN === null || limS === null)
+    $('#costox-limite').innerHTML = hpX ? `Vida: de 1 a ${fmt(FichaAcciones.limiteCostoX(S, 'hp', it))} (tu Especial), y tiene que sobrarte vida.` : FichaAcciones.xMaxTxt(S, it) ? FichaAcciones.xMaxTxt(S, it) : (limN === null || limS === null)
       ? `${IT2_PENDIENTE('el tope de X todavía no está confirmado')} Tope de X sin definir: por ahora solo te frena lo que tengas.`
       : '';
     $('#scrim-costox').classList.add('open');
@@ -362,6 +362,10 @@ window.DUELO_HOOKS = {
     if(inv) return dueloInv.armaContra(d);
     return dueloPj.armaContra(d);
   },
+  // ⚔ El Contraataque y Devolver gentileza (2026-12-02): del personaje o de su invocación (comun/ficha-duelo.js · comun/inv-duelo.js).
+  contraPasiva: d => { const H = dueloInvDe(d.defensor) ? dueloInv : dueloPj; return H.contraPasiva ? H.contraPasiva(d) : false; },
+  contraEsquivaPagar: (d, arma) => { const H = dueloInvDe(d.defensor) ? dueloInv : dueloPj; return H.contraEsquivaPagar ? H.contraEsquivaPagar(d, arma) : 'esta página no sabe cobrar el Contraataque'; },
+  contraPreparar: (d, arma) => { const H = dueloInvDe(d.defensor) ? dueloInv : dueloPj; return H.contraPreparar ? H.contraPreparar(d, arma) : undefined; },
 };
 
 // Fuerza del golpe (2026-09-26, reglas del escudo): la tirada del ATACANTE contra el Bloqueo del defensor. Si el defensor gana el Parry (con arma o escudo),
@@ -529,7 +533,25 @@ function showReminder(avisos){
 $('#reminder-ok').onclick = () => $('#scrim-reminder').classList.remove('open');
 $('#reminder-x').onclick = () => $('#scrim-reminder').classList.remove('open');
 $('#scrim-reminder').addEventListener('mousedown', e => { if(e.target.id==='scrim-reminder') $('#scrim-reminder').classList.remove('open'); });
-$('#muerte-cerrar').onclick = () => $('#scrim-muerte').classList.remove('open');
+// 💀 «TE RE KBIÓ» sin botón (2026-12-05, dueño: lo mismo que en el mapa, js/148): dura MUERTE_KBIO_MS con una barrita que se vacía y se cierra
+// solo; Enter, Esc o un clic afuera lo adelantan.
+const MUERTE_KBIO_MS = 4000;
+let muerteReloj = 0;
+function muerteCerrar(){
+  clearTimeout(muerteReloj); muerteReloj = 0;
+  document.removeEventListener('keydown', muerteTecla, true);
+  $('#scrim-muerte').classList.remove('open');
+}
+function muerteTecla(e){ if(e.key === 'Enter' || e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); muerteCerrar(); } }
+function muerteAbrir(){
+  $('#scrim-muerte').classList.add('open');
+  clearTimeout(muerteReloj);
+  muerteReloj = setTimeout(muerteCerrar, MUERTE_KBIO_MS);
+  document.removeEventListener('keydown', muerteTecla, true);
+  document.addEventListener('keydown', muerteTecla, true);
+  const barra = $('#muerte-barra > div');
+  if(barra && barra.animate) barra.animate([{transform: 'scaleX(1)'}, {transform: 'scaleX(0)'}], {duration: MUERTE_KBIO_MS, easing: 'linear', fill: 'forwards'});
+}
 let revivirModo = 'pct';
 function calcularHpRevivir(){ return FichaAcciones.hpRevivir(S, revivirModo, $('#f-revivir-pct').value, $('#f-revivir-valor').value); }   // comun/ficha-acciones.js (A6b)
 function actualizarRevivirUI(){
@@ -571,7 +593,7 @@ $('#revivir-confirmar').onclick = () => {
 $('#revivir-cancel').onclick = () => $('#scrim-revivir').classList.remove('open');
 $('#revivir-x').onclick = () => $('#scrim-revivir').classList.remove('open');
 $('#scrim-revivir').addEventListener('mousedown', e => { if(e.target.id==='scrim-revivir') $('#scrim-revivir').classList.remove('open'); });
-$('#scrim-muerte').addEventListener('mousedown', e => { if(e.target.id==='scrim-muerte') $('#scrim-muerte').classList.remove('open'); });
+$('#scrim-muerte').addEventListener('mousedown', e => { if(e.target.id==='scrim-muerte') muerteCerrar(); });
 $('#view-x').onclick = () => $('#scrim-view').classList.remove('open');
 $('#comparar-x').onclick = () => $('#scrim-comparar').classList.remove('open');
 $('#scrim-comparar').addEventListener('mousedown', e => { if(e.target.id==='scrim-comparar') $('#scrim-comparar').classList.remove('open'); });
@@ -676,7 +698,7 @@ function fichaNueva(){
   S = structuredClone(DEFAULT);
   S.formulas = formulas;
   S.caps = caps;
-  S.meta = {nombre:'', raza:'', clase:'', subclase:'', nivel:1, exp:0, dde:0, imagen:'', miniatura:''};
+  S.meta = {nombre:'', raza:'', clase:'', subclase:'', claseId:'', clasesExtra:[], nivel:1, exp:0, dde:0, imagen:'', miniatura:''};
   S.bitacora = [{id:'j1', nombre:'Página 1', texto:''}];
   S.bitacoraActiva = 'j1';
   S.attrs = {con:1, fue:1, agl:1, des:1, esp:1};

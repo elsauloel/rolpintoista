@@ -31,7 +31,7 @@
     "Foso con estacas": {"estado": "Sentado", "estadoTurnos": 0, "efectoManual": "pararse cuesta 1 No2", "salvacion": {"stat": "eva", "etq": "Evasión", "dif": 12, "que": "efecto"}, "detectar": 6},
     "Red de caza": {"estado": "Inmovilizado", "estadoTurnos": 3, "efectoManual": "para liberarse: 2 No2 y Fuerza contra 8", "detectar": 6},
     "Brea pegajosa": {"estado": "Rengo", "estadoTurnos": 3, "detectar": 6},
-    "Aceite resbaladizo": {"estado": "Sentado", "estadoTurnos": 0, "efectoManual": "−2 Evasión hasta su próximo turno", "salvacion": {"stat": "eva", "etq": "Evasión", "dif": 8, "que": "efecto"}, "detectar": 6},
+    "Aceite resbaladizo": {"estado": "Sentado", "estadoTurnos": 0, "efectoManual": "−2 Evasión hasta su próximo turno", "salvacion": {"stat": "agl", "etq": "Agilidad", "dif": 8, "que": "efecto"}, "detectar": 6},
     "Cuchillas de guadaña": {"estado": "Sangrado", "estadoTurnos": 0, "salvacion": {"stat": "eva", "etq": "Evasión", "dif": 16, "que": "todo"}, "detectar": 6},
     "Cable de alarma": {"efectoManual": "suena: alerta a los enemigos a 8 casillas y saca del sigilo a quien la toca", "detectar": 6},
     "Arena movediza": {"estado": "Inmovilizado", "estadoTurnos": 3, "efectoManual": "salir cuesta 3 No2 (2 si gana Fuerza contra 8)", "detectar": 6},
@@ -97,7 +97,7 @@
   tr('Brea pegajosa', 1, ['debuff', 'mecánica'], 'flor', 2, '#3A2A20', '',
     'Suelo de brea: Rengo (moverse cuesta 2 No2) 3 turnos a quien lo pise (a mano). No hay tirada.');
   tr('Aceite resbaladizo', 1, ['debuff', 'mecánica'], 'flor', 2, '#C9B037', '',
-    'Queda Sentado y con -2 Evasión hasta su próximo turno (a mano). Evasión contra 8 para no caer.');
+    'Queda Sentado y con -2 Evasión hasta su próximo turno (a mano). Agilidad contra 8 para no caer.');
   tr('Cuchillas de guadaña', 5, ['daño', 'mecánica'], 'linea', 5, '#B0B0B0', '5d6',
     '5d6 de daño (automático) y Sangrado (a mano; 2 HP por turno hasta curarse). Evasión contra 16 lo evita.');
   tr('Cable de alarma', 1, ['alarma', 'mecánica'], 'linea', 3, '#C0A060', '',

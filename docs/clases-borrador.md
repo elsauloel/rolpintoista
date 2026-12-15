@@ -67,7 +67,7 @@ cuesta 1 por defecto (`jobBudget`, 3 puntos + 3 por nivel).
 - Sin mecánica hoy: Lento, Acumulable, crítico mejorado, true damage,
   holy, dodge roll, cooldown del arma, Percepción, stacks de veneno.
 
-## Warrior ⏳
+## Warrior ✅ (auditado entero, 2026-12-12; nivel 2 decidido y programado, P464 — el detalle de cada una, en `nv2` de comun/skills-clase.js)
 
 1. ✅ **Arte de la guerra** — **Flash (a confirmar).** **SP:** 2. +2 a una
    sola tirada de PdG, Parry, Bloqueo o Daño. No se puede usar más de una
@@ -76,13 +76,9 @@ cuesta 1 por defecto (`jobBudget`, 3 puntos + 3 por nivel).
    dentro del mismo turno, o una sola vez por turno?
 2. ✅ **Amplificar daño** — **No2:** ataque. **SP:** X (máx. 3).
    **Espameable.** Ataque con +X dados de daño del Tipo del arma.
-3. ⏸ **Sacadito** [3] **(a definir)** — Recibe 10 Nitros que puede
-   utilizar en ataques consecutivos iguales. Acumulable con otros skills
-   con la condición de que todos los ataques sean idénticos.
-   Dudas abiertas: ¿los Nitros que sobran se pierden al terminar el turno
-   o al hacer algo que no sea atacar? ¿"Iguales" = misma arma, mismo
-   objetivo o ambas? Combinado con otra skill (ej. Amplificar daño), ¿todos
-   los ataques la llevan y el SP se paga por ataque o una vez?
+3. ✅ **Sacadito** — **SP:** 4, sin No2, una vez por turno (dueño, 2026-12-12, P464: «Sacadito A, con coste 4»). Este turno, 10 No2 de más que
+   solo pagan ataques con la misma arma (la primera con la que ataque); lo que sobra se pierde al terminar el turno. ⚙ Automatizado (estado
+   «Sacadito»). Original: «Recibe 10 Nitros que puede utilizar en ataques consecutivos iguales…».
 4. ✅ **Cañón Vasco** — **No2:** 1 (salto y onda). **SP:** 2 + X (X hasta
    Fue). Salta X casillas; si cae sobre un enemigo, lo empuja 1 casillero.
    Al caer, los enemigos adyacentes (flor de 1, no afecta aliados) reciben
@@ -110,7 +106,14 @@ cuesta 1 por defecto (`jobBudget`, 3 puntos + 3 por nivel).
    esquivar (mide la distancia al elegir la Evasión), cobra y abre el duelo nuevo. *(Auditada 2026-10-13 con el dueño; original:
    «Contraataque [2] — Permite realizar un ataque de oportunidad después de esquivar un ataque.»)*
 
-## Asalto ⏳
+## Asalto ✅ (auditado entero, 2026-12-12, P465; nivel 2 hecho, P466)
+
+**Nivel 2 (P466, 2026-12-12)** — se sube desde la ficha («⬆ Nivel 2»):
+Dash 4 casillas y atraviesa hasta 2 enemigos (4 SP, 1 No2) · Lisiar: Lesión −2 por 3 turnos, −4 con crítico (3 SP) · Tajear: Sangrado 4 ×3 turnos,
+6 con crítico, Perfora 2 (4 SP) · Envenenar arma: 3 cargas y Veneno ×4 (3 SP) · Backstab: +8, Crítico frecuente +1, Crítico potente +2 (3 SP) ·
+Degollar: sin Expuesto, −3 a Evasión, Parry y Bloqueo hasta tu turno (7 SP) · Sprint: 5 casilleros (3 SP, 2 No2) · Tronco de huída: +3 y dodge roll
+de 3 (3 SP) · Ojo de asesino: +2 PdG, +4 daño, Crítico frecuente +1, Crítico potente +4 (4 SP) · Bomba de humo: mueve 4 y +2 a la PdG del próximo
+ataque (3 SP, 3 No2) · Bolsillo ajeno: +2 a la tirada, 2 unidades y el doble de oro cuando hay oro (3 SP, 2 No2).
 
 1. ✅ **Dash** — SP 3, No2 1 (fijo: cubre todo el desplazamiento, no por
    casillero — la gracia de la skill, confirmado por el dueño 2026-09-27).
@@ -123,7 +126,7 @@ cuesta 1 por defecto (`jobBudget`, 3 puntos + 3 por nivel).
    del ataque van separados, "más los del ataque" — no están incluidos en
    el 1 No2 de la skill); se cancela si pierde una tirada de Parry o
    Bloqueo en el camino.
-2. **Lisiar** [2] — Ataque con +1 al crítico. Causa lesión de -1 de PG al
+2. ✅ **Lisiar** — **SP:** 2 y lo de un ataque. Crítico frecuente +1 y Crítico potente +4; Lesión −1 PdG 2 turnos (con crítico, −2). *(Cerrada tal cual, dueño 2026-12-12, P465.)* Original: [2] — Ataque con +1 al crítico. Causa lesión de -1 de PG al
    objetivo durante 2 turnos. *Critical Matters:* si es crítico, cambia
    el efecto a -2 fijo a la PG por 2 turnos.
 3. ✅ **Tajear** — **No2:** ataque. **SP:** 3. Ataque con tu arma con +1 al
@@ -133,10 +136,8 @@ cuesta 1 por defecto (`jobBudget`, 3 puntos + 3 por nivel).
    *(Auditada 2026-10-10 con el dueño: las «heridas» son Sangrado; números
    del original; Perfora 1 para que el Sangrado entre siempre (con la regla de la Perfora del mismo día: 1 punto del golpe pasa siempre la Defensa). De paso: un efecto de Critical Matters con el mismo nombre
    que uno de siempre lo reemplaza — antes se sumaban.)*
-4. ⏸ **Invi** — **EN PAUSA (P197, 2026-10-13: el dueño lo debate con el grupo; queda como «anunciar»).** [5] — Invi × 2 turnos. Se detecta con Percepción (DES). El
-   rango para esta tirada depende de a qué velocidad se mueva: a
-   velocidad normal (1 No2 por casillero) el rango es una flor de 3; a
-   velocidad lenta (2 No2 por casillero), una flor de 2.
+4. ❌ **Invi** — **retirada** (dueño, 2026-12-12, P465): en su lugar, la **Bomba de humo** (11), que pasa a mover 3 casillas como la de los creeps.
+   Original: «Invi [5] — Invi × 2 turnos. Se detecta con Percepción…».
 5. ✅ **Envenenar arma** — **SP:** 2. **No2:** 0. Tus próximos 2 ataques con
    arma (peguen o no) suman +3 de daño y Veneno ×3 (entra si el golpe hace
    daño). Cada ataque gasta una carga; usarla de nuevo vuelve a 2 cargas.
@@ -144,8 +145,8 @@ cuesta 1 por defecto (`jobBudget`, 3 puntos + 3 por nivel).
    un poco arriba de Tajear (~7, 3 SP); la otra opción, +1 No2 y Perfora 1 con
    cargas que se gastan solo al pegar, daba ~23 y se descartó. Primera skill
    con «cargas», la mecánica que usan también los óleos.)*
-6. **Backstab** [2] — Únicamente por la espalda. +5 daño fijo. Ignora 1
-   de resistencia a crítico.
+6. ✅ **Backstab** — **SP:** 2 y lo de un ataque. Solo desde la espalda del rival (con o sin Sigilo; si no, el mapa avisa y deja seguir): +5 al daño y
+   Crítico frecuente +1, más el bono de siempre por la espalda. *(Auditada 2026-12-12, P465; original: «+5 daño fijo, ignora 1 de Resistencia a crítico».)*
 7. ✅ **Degollar** — **SP:** 7. **No2:** los de un ataque. Ataque con tu arma con
    +4 PdG, +7 de daño, +1 al Crítico frecuente y +1 al Crítico potente (solo
    en este golpe). Al resolverse, se termina tu turno y pasás al final del
@@ -156,7 +157,7 @@ cuesta 1 por defecto (`jobBudget`, 3 puntos + 3 por nivel).
    números vienen del sistema anterior y se dejaron, abiertos a revisarse;
    regla nueva del orden de turnos: quien ya jugó la ronda no repite aunque
    algo lo mueva más abajo.)*
-8. ✅ **Sprint** — **SP:** 1. **No2:** 2. Los **próximos 3 casilleros** que camines en este turno **ya están pagos** (arrastrás el token como
+8. ✅ **Sprint** — **SP:** 2. **No2:** 1 (desde el 2026-12-12, P466; antes 1 SP y 2 No2). Los **próximos 3 casilleros** que camines en este turno **ya están pagos** (arrastrás el token como
    siempre, por donde quieras). Solo pagás lo que sumen **Rengo o el terreno lento**, y alejarte de un rival **le da su ataque de oportunidad**.
    **Una vez por turno** (si la usás otra vez, avisa y deja seguir). ⚙ Automatizado: el estado Sprint y el mapa descuenta los casilleros.
    *(Auditada 2026-10-13 con el dueño; original: «Sprint [1] — 2 No2: avanza 3 casillas.»)*
@@ -165,13 +166,13 @@ cuesta 1 por defecto (`jobBudget`, 3 puntos + 3 por nivel).
    roll: hasta 2 casilleros pagando sus No2, sin ataque de oportunidad, aunque
    el ataque no lo dé (golpe directo, cono, onda). *(Auditada 2026-10-10 con el
    dueño: el «giro» es el dodge roll.)*
-10. **Robar SP** [1] — Gana 2 SP por cada crítico obtenido.
+10. ❌ **Robar SP** — sale del Asalto (dueño, 2026-12-12, P465): pasa a ser la pasiva para todos **Drenar esencia** (cada crítico tuyo le roba 2 SP al golpeado y te los pasa; 1 de Job). Original: «[1] — Gana 2 SP por cada crítico obtenido».
 11. ✅ **Bomba de humo** — **SP:** 3. **No2:** 3. Reventás una bomba a tus pies: una nube de humo de diámetro 3 (7 casillas) por 1 turno, que tapa la vista
     desde afuera; entrás en **Sigilo** aunque te estén mirando (el que está pegado a vos, adentro del humo, te sigue viendo y te descubre); y te movés
-    **hasta 2 casillas gratis**, sin ataques de oportunidad. ⚙ Automatizado. *(Skill nueva, 2026-10-26: la Bomba de humo de los creeps, que el dueño
+    **hasta 3 casillas gratis** (2 hasta el 2026-12-12), sin ataques de oportunidad. ⚙ Automatizado. *(Skill nueva, 2026-10-26: la Bomba de humo de los creeps, que el dueño
     quiso también para el Asalto; la de clase, 2 casillas en vez de 3.)*
 
-## Tanque ⏳
+## Tanque ✅ auditado entero (2026-12-12)
 
 Estados que define la clase:
 - **Pajaritos**: reduce a la mitad todas las tiradas de DES, ESP y AGI.
@@ -192,11 +193,11 @@ Estados que define la clase:
    a mano.)*
 3. ✅ **Aura de espinas** — SP 1, No2 1 (regla general: sin dato, 1). Deja sobre uno mismo el estado **Espinas** por 1 turno (hasta el comienzo del próximo turno). Espinas (2026-09-24): devuelve al atacante **1/4 (25 %) del daño CRUDO** del golpe (antes de Defensa y escudos), **solo cuerpo a cuerpo**, **redondeado hacia arriba**, como daño directo (true damage); aplicarlo es **a mano**. Reemplaza al 50 % que tenía el estado.
 4. ✅ **Recuperación** — SP 1, No2 2. Cura **9 HP fijos** sobre uno mismo, sin pasar el HP máximo; se puede usar con el HP lleno (gasta igual). Automatizada con el campo `curaHp` de la habilidad (2026-09-20).
-5. ✅ **Sonic Boom** — SP 2, No2 0 (Flash: SP x 2 = el doble, 4 SP en turno ajeno, a mano; ¿tiene sentido en turno ajeno? → pregunta P109). Golpea el piso: al ejecutar tira **Fuerza** (automático) y el mapa **dibuja 3 segundos el cono al frente** (el mismo de 16 casillas de la detección del sigilo, `zonaMapa: 'cono'`). Cada **enemigo** del cono tira **Constitución** (a mano); si el atacante gana, el defensor pierde **1 + la diferencia** en No2 (a mano) y, si se queda sin No2, queda **Sentado**. Empate o pérdida: no pasa nada. (2026-09-24)
+5. ✅ **Sonic Boom** — SP 2, No2 0 (Flash: SP x 2 = el doble, 4 SP en turno ajeno, a mano; ¿tiene sentido en turno ajeno? → pregunta P109). Golpea el piso: al ejecutar tira **Fuerza** (automático) y el mapa **dibuja 3 segundos el cono al frente** (el mismo de 16 casillas de la detección del sigilo, `zonaMapa: 'cono'`). Cada **enemigo** del cono tira **Constitución** (a mano); si el atacante gana, el defensor pierde **1 + la diferencia** en No2 (a mano) y, si se queda sin No2, queda **Sentado**. Empate o pérdida: no pasa nada. (2026-09-24) **Actualización (dueño, 2026-12-12):** tira **Fuerza contra la Res.CC** (no Constitución) y el que pierde pierde **1 No2 + 1 por cada 2 de diferencia** (`no2DifCada: 2`). ⚙ Todo automatizado en el duelo.
 6. ✅ **Piel resistente** — SP 5, No2 1 (regla general). Estado de 2 turnos sobre uno mismo: Defensa +5, Res. Mágica +5 y +1 a cada resistencia a crítico (Tipo 4 a 12). Confirmado por el dueño el 2026-09-24 (el +1 a los críticos y los 2 turnos).
 7. ✅ **Daño en área** — SP 2, No2 = **un ataque** (`ATAQUE`, cuenta como ese ataque). Ataque con el arma que golpea a **todos los enemigos adyacentes al tanque** (flor de radio 1 centrada en quien la ejecuta; el ejecutor no se afecta; solo enemigos). Automático: costo, tirada de PdG y el mapa dibuja la flor 3 segundos (`zonaMapa: 'flor'`, `zonaRadio: 1`); el daño va con el 🎲 (a mano). Los afectados pueden **esquivar con dodge roll** (a mano). ¿Se esquiva normal o exige dodge roll? ¿Se puede parrear? → P110. (2026-09-24)
 8. ✅ **Takle** — SP 3, No2 0 en el ataque (Flash; el desplazamiento **sí gasta** los No2 normales: 1 por casillero, hasta 2). Automático: cobra el SP y tira **PdG +1** (`tiradaStat: 'pdg'`, `tiradaBono: 1`). Ataque normal: el objetivo puede **esquivar pero no parrear**. Si conecta y el tanque gana **Constitución vs Constitución** (a mano): el objetivo pierde 2 No2 y es empujado 2 casillas; si Takle se usó **durante el turno del enemigo**, además se interrumpe su turno y pasa al final de la iniciativa (si ya era el último, lo pierde). Lo demás, a mano. (2026-09-24; el 'si conecta' es interpretación, confirmar)
-9. ✅ **Taunt** — SP 1, No2 1 (dueño, 2026-09-27: cuesta un Nitro). Duelo de habilidad (`comun/skills-clase.js`, `duelo: {objetivo:'enemigo', tira:'pdgmg', contra:['resmg'], alcance:'rango'}`): tira **PdG.Esp +1** contra el **Res.Esp** del objetivo (cambiado el mismo día de Especial vs Especial a PdG.Esp vs Res.Esp), dentro de su **Rango** (Destreza — no cuerpo a cuerpo). Empate: la regla general del juego. Si gana, aplica el estado **Provocado** (2 turnos, control — lo reducen Resistencia a CC e Inmunidad a CC): mientras dure, si el objetivo ataca, tiene que elegir a quien lo provocó, si puede llegar (✋ a mano — es conceptual, no se automatiza). Se juega igual que un ataque: cuadro del duelo visible para toda la mesa, con su botón «Aplicar» en el paso de efectos. **PdG.Esp / Res.Esp** son los nombres nuevos (2026-09-27) de **PdG.Mg / Res.Mg** — los ids no cambiaron (`pdgmg`, `resmg`).
+9. ✅ **Taunt** — SP 1, No2 1 (dueño, 2026-09-27: cuesta un Nitro). Duelo de habilidad (`comun/skills-clase.js`, `duelo: {objetivo:'enemigo', tira:'pdgmg', contra:['resmg'], alcance:'rango'}`): tira **PdG.Esp +1** contra el **Res.Esp** del objetivo (cambiado el mismo día de Especial vs Especial a PdG.Esp vs Res.Esp), dentro de su **Rango** (Destreza — no cuerpo a cuerpo). Empate: la regla general del juego. Si gana, aplica el estado **Provocado** (2 turnos, control — lo reducen Resistencia a CC e Inmunidad a CC): mientras dure, si el objetivo ataca, tiene que elegir a quien lo provocó, si puede llegar (✋ a mano — es conceptual, no se automatiza). Se juega igual que un ataque: cuadro del duelo visible para toda la mesa, con su botón «Aplicar» en el paso de efectos. **PdG.Esp / Res.Esp** son los nombres nuevos (2026-09-27) de **PdG.Mg / Res.Mg** — los ids no cambiaron (`pdgmg`, `resmg`). **Hoy (dueño, 2026-12-12):** tira **PdG.Esp + su nivel** contra la Res.Mt (`tiraBonoNivel`).
 10. ✅ **Miti-Miti** — **SP:** 2. **No2:** 1. Marcás a un aliado **a la vista** (dentro de tu Rango): hasta que **empieza tu próximo
     turno**, de cada **golpe o área** que lo daña te llevás **la mitad, redondeada para arriba, directo a tu vida** (no pasa por tu Defensa:
     ya pasó la de él). **Un protegido por vez** (marcar a otro saca la marca anterior). **Los estados** (Veneno, Sangrado…) los sigue
@@ -218,8 +219,28 @@ Estados que define la clase:
     **Actualización (dueño, 2026-11-05):** sin golpe incluido ni +2 PdG; al llegar, el arrastrado queda **Desequilibrado: −2 a la Evasión hasta el
     final del turno de quien lo arrastró** («que dure solamente hasta el final del turno de la persona que ejecutó arrastrar»), con un «−2 EVA» que
     flota sobre su token. Costo de hoy: 2 SP y 2 No2 fijos.
+13. ❌ **Temple** — retirada (dueño, 2026-12-12: «le dejaría piel resistente, simplemente quitaría temple»): se superponía con
+    Piel resistente (+1 a las resistencias a crítico de todo Tipo, 2 turnos, 2 SP y 1 No2).
 
-## Mago ⏳
+**Nivel 2** (P467, dueño, 2026-12-12; programado: `nv2` en `comun/skills-clase.js`):
+- Blindaje: absorbe 14. 2 SP (4 en turno ajeno).
+- Shockwave: Fuerza +2 y Pajaritos 3 turnos. 3 SP (6).
+- Aura de espinas: devuelve la mitad (`devuelveMitad`). 2 SP y 1 No2.
+- Recuperación: cura 15. 2 SP y 2 No2.
+- Sonic Boom: Fuerza +2; pierde 2 No2 + 1 por cada 2 de diferencia. 3 SP (6).
+- Piel resistente: Defensa +7, Res. Mágica +7, +2 a las resistencias a crítico. 5 SP y 1 No2.
+- Daño en área: PdG +2 y +4 al daño. 2 SP y lo de un ataque.
+- Takle: hasta 3 casillas, PdG +2, empuja 3. 4 SP (8).
+- Arrastrar: a 5 casillas, Desequilibrado −3 (`deseq`). 3 SP y 2 No2.
+- Taunt: PdG.Esp + nivel + 2, Provocado 3 turnos. 2 SP y 1 No2.
+- Miti-Miti: 2 protegidos a la vez (`protegeMax`). 2 SP y 1 No2.
+- Aguante: +3 a la Defensa y a la Defensa especial, hasta nivel + 2 dados (`aguanteMas`). 1 SP y 1 No2.
+
+## Mago ✅ casi entero (2026-12-12, P468: falta Control Mental nivel 2)
+
+**Cambios de nivel 1 (dueño, 2026-12-12)**: Invocar portal, 3 turnos fijos; un aliado recupera 2 SP la primera vez que lo cruza en su turno; un rival también puede usarlo, pero cada vez pierde 2 SP y te los llevás vos · Rayo Mágico, X hasta tu Especial (la Botonera lo limita) · Toque mágico cuesta la mitad de tu Especial en SP (para arriba) · Control Mental auditada: semiautomática (costo 7 SP y 3 No2 y tu tirada de Especial; contra la Res.Mt, el control y lo que pagás por sus No2, a mano).
+
+**Nivel 2** (P468): Portal: TRES portales, 5 turnos y 2 No2; al cruzar elegís a cuál vas; aliado +3 SP (la primera vez en su turno), rival −3 SP que te llevás vos · Chispazo 1d10, 2 SP · Rayo 1d4 + 3X · Orbe flor de 19, 6 SP · Tormenta 1d6 por proyectil · Ráfaga 3d4 · Toque 4d6 + Ef.Esp · Carga un tercio · Armadura arcana hasta 18 · Telekinesis +3 al arrebatar, 8 SP (4 suelto).
 
 Salvo Carga Elemental, todas son **Hechizo (PG: Esp · Daño: Esp)**.
 
@@ -285,10 +306,10 @@ Salvo Carga Elemental, todas son **Hechizo (PG: Esp · Daño: Esp)**.
     por cada No2 que gaste el personaje controlado. El efecto concluye
     inmediatamente.
 
-## Shooter ⏳
+## Shooter ✅
 
 1. ✅ **Apuntar** — **SP:** X. **No2:** X (X de 1 a 3, la misma). Quedás **Apuntando**: tu **próximo disparo con un arma a distancia** suma **+X PdG
-   y Crítico potente +X**, **aunque sea en otro turno** (no vence: se gasta al disparar). **Se suma con Tensar.** ⚙ Automatizado: el estado (con X stacks) y
+   y Crítico potente +2X** (con X = 3, +6), **aunque sea en otro turno** (no vence: se gasta al disparar). **Se suma con Tensar.** ⚙ Automatizado: el estado (con X stacks) y
    el bono del disparo, en el mapa. *(Auditada 2026-10-11 con el dueño; original: «Apuntar [X] — X No2: +X a la PG y al crítico en el próximo ataque a
    distancia (X ≤ 3).» El «crítico» pasó a ser Crítico potente: el frecuente en un Tipo 4 vale demasiado.)*
 2. ✅ **Acelerado** — **SP:** 2, y **+1 por cada uso seguido** (2, 3, 4…). **No2:** 0. Quedás **Acelerado**: tu **próximo ataque con un arma a
@@ -303,41 +324,55 @@ Salvo Carga Elemental, todas son **Hechizo (PG: Esp · Daño: Esp)**.
    para cualquier ataque o solo a distancia; por ahora, cualquier ataque con arma —los hechizos no lo gastan—.)*
 4. ✅ **Parry a distancia** — **SP:** 2, **siempre** (se usa en turno ajeno: no es un Flash que cuesta el doble; dueño, 2026-10-12) **+ el No2 de un disparo**. Una defensa más, **contra cualquier ataque**,
    con un arma a distancia en mano: **Evasión contra el PdG** del atacante; si gana, el golpe queda anulado y **cuenta como un Parry ganado**
-   (puede contraatacar, sin Bloqueo). **Con arco**, para contraatacar, antes el **dodge roll**: alejarse 1 casillero pagando sus No2 (si no
+   (puede contraatacar, sin Bloqueo). **Desde el 2026-12-13 (P469) el contraataque es parte de la habilidad**: si gana, puede
+   contraatacar **con un disparo** de esa arma, pagando solo su No2 (sin SP extra); si le faltan SP o No2, avisa y deja seguir. **Con arco**, para contraatacar, antes el **dodge roll**: alejarse 1 casillero pagando sus No2 (si no
    alcanzan, no hay contraataque); con ballesta no hace falta. La parte de «disparo instantáneo en turno ajeno» queda como el disparo de siempre.
    ⚙ Automatizado. *(Auditada 2026-10-12 con el dueño; original: «Parry a distancia [2] — Flash. Realiza un ataque de rango como instantáneo. Si
    se hace como respuesta a un ataque, tira Agilidad para cancelarlo.»)*
 5. ✅ **Headshot** — **SP:** 4. **No2:** el del disparo. Un disparo **con un arma a distancia**: **+2 PdG, +5 de daño, Crítico frecuente +1 y Crítico
-   potente +1**. **Todo o nada: si no es crítico, no hace nada** (aunque pegue). ⚙ Automatizado en el duelo. *(Auditada 2026-10-12 con el dueño;
+   potente +4**. **Todo o nada: si no es crítico, no hace nada** (aunque pegue). ⚙ Automatizado en el duelo. *(Auditada 2026-10-12 con el dueño;
    original: «Headshot [4] — Ataque con +1 al crítico y crítico mejorado. Daño +5. +2 fijo a PG. Falla si no es crítico.»)*
-6. ✅ **Proyectil perforante** — **SP:** 2. **No2:** el del disparo. Un disparo **con un arma a distancia** que atraviesa: **pegue o no al
+6. ✅ **Proyectil perforante** — **SP:** 2. **No2:** el del disparo. Un disparo **con un arma a distancia** que atraviesa (al primero también le puede tocar un crítico, con los bonos de PdG de siempre —P469, opción A—): **pegue o no al
    primero**, sigue derecho por la misma línea y le pega al **primer token que haya detrás** (**aliado incluido**), dentro de tu Rango; un
    Sólido o una pared lo frenan (un caído no). El segundo se defiende contra la **misma tirada de PdG** y recibe el **daño entero** (se tira de
    nuevo), **sin los efectos especiales** (los del arma, la flecha y el crítico solo le llegan al primero). ⚙ Automatizado en el mapa.
    *(Auditada 2026-10-13 con el dueño; original: «Proyectil perforante [2] — Ataque que continúa hasta alcanzar un segundo objetivo. Todos los
    efectos especiales se pierden después del primer objetivo.»)*
-7. ✅ **Marcar** — **SP:** 3. **No2:** 1. Sin tirada: marcás a un **enemigo dentro de tu Rango**. Queda **Marcado** (el de siempre: brilla y no
-   puede entrar en sigilo) y, **solo para vos**, contra él sumás **+1 PdG, +1 de daño, Crítico frecuente +1 y Crítico potente +1**. **Dura hasta que
-   ataques a otro** (o marques a otro). ⚙ Automatizado: quien marca queda «Marcando» (con a quién), el bono en sus ataques, y al atacar a otro la
-   marca se termina (el mapa del GM le saca el Marcado al blanco). *(Auditada 2026-10-12 con el dueño; original: «Marcar [3] — Designa un objetivo
-   como marcado; sigue marcado hasta que ataque a un objetivo diferente. Obtiene +1 PG, +1 Daño y +1 Crítico contra el objetivo marcado.» El «+1
-   Crítico» es los dos críticos, decisión del dueño.)*
-8. ✅ **Repetición** — **SP:** X (de 1 a 3). **No2:** ninguno (cada disparo paga los suyos). Quedás **Repitiendo**: encadenás X disparos con un
+7. ✅ **Marcar** — **SP:** 2 (P469). **No2:** 1. **Con tirada** (P469, dueño 2026-12-13: «una flecha que no hace daño»): **tu PdG contra su
+   Evasión**, a un **enemigo dentro de tu Rango**. Si entra, queda **Marcado** (brilla y no puede entrar en sigilo) y, **solo para vos**, contra él
+   sumás **+1 PdG, +1 de daño, Crítico frecuente +1 y Crítico potente +2**. **Dura hasta que ataques a otro** (o marques a otro). ⚙ Automatizado: la
+   tirada, «Marcando» (con a quién), el bono en sus ataques y el fin de la marca. *(Auditada 2026-10-12 con el dueño; original: «Marcar [3] — Designa
+   un objetivo como marcado; sigue marcado hasta que ataque a un objetivo diferente. Obtiene +1 PG, +1 Daño y +1 Crítico contra el objetivo
+   marcado.»)*
+8. ✅ **Repetición** — **SP:** X (**de 2 a 3**, P469: con 1 no hay cadena). **No2:** ninguno (cada disparo paga los suyos). Quedás **Repitiendo**: encadenás X disparos con un
    arma a distancia, **misma arma y mismo blanco**. El 2.º suma **+1 PdG y +1 dado** del Tipo del arma, el 3.º **+2 y +2**. Cambiar de arma o de
    blanco **corta la cadena**; lo que no uses se pierde al empezar tu próximo turno. ⚙ Automatizado en el mapa. *(Auditada 2026-10-13 con el dueño;
    original: «Repetición [X] — Realiza X ataques consecutivos idénticos entre sí (los ataques gastan No2 normalmente). Por cada ataque adicional al
    primero suma +1 a la PG y amplifica +1 el daño.»)*
-9. **Disparo múltiple** [X] — Ataca simultáneamente a múltiples objetivos
-   en línea directa en un área de cono ancho. X es igual al doble del
-   número de objetivos adicionales.
-10. **Tiro con comba** [1] — Altera la trayectoria de un ataque de rango
-    para esquivar obstáculos entre el tirador y el objetivo. Desvío máximo:
-    2 casillas en una dirección. Cada casilla de desvío cuenta como +1 de
-    distancia.
+9. ✅ **Disparo múltiple** — **SP:** 2 por cada rival de más (2 o 4). **No2:** el de un disparo. Con un arma a distancia: elegís al primer
+   rival dentro del alcance y, en un **cono** hacia él (60° para cada lado), **hasta 2 rivales más**. Cada uno es un disparo común, con su propia
+   tirada de PdG y su defensa, de a uno. ⚙ Automatizado en el mapa (`vtt-hexgrid/js/163-disparo-multiple.js`). *(Auditada 2026-12-13, P469;
+   original: «Disparo múltiple [X] — Ataca simultáneamente a múltiples objetivos en línea directa en un área de cono ancho. X es igual al doble
+   del número de objetivos adicionales.»)*
+10. ✅ **Tiro con comba** — **SP:** 1. **No2:** el de un disparo. El disparo esquiva un obstáculo: desvío de **hasta 2 casillas**, cada una
+    **+1 de distancia**. ✋ Semiautomático: podés elegir un objetivo con algo en el medio; el mapa avisa «🌀 Tiro con comba: lo define la mesa»
+    (Disparar con comba / Elegir otro) y deja la nota en la Mesa; si el desvío alcanza, lo define la mesa (dueño, 2026-12-13). *(Auditada 2026-12-13, P469; original: «Tiro con comba [1] — Altera la trayectoria de un ataque de rango para esquivar
+    obstáculos entre el tirador y el objetivo. Desvío máximo: 2 casillas en una dirección. Cada casilla de desvío cuenta como +1 de distancia.»)*
 11. ✅ **Vigilancia** — **SP:** 2. **No2:** 1. Hasta que empiece tu próximo turno, el primer rival que se mueva dentro del alcance de tu arma a
     distancia, a la vista y con línea de tiro libre, se frena ahí y podés dispararle con **+2 a la Probabilidad de Golpe** (un duelo normal, que paga los No2 de un ataque). Quien ya estaba
-    adentro, solo si se mueve. Un solo disparo; si lo dejás pasar, seguís vigilando. ⚙ Automatizado en el mapa. *(Nueva, 2026-10-21: la Vigilancia
+    adentro, solo si se mueve. Un solo disparo; si lo dejás pasar, seguís vigilando. **Solo con un arma a distancia en la mano** (P469). ⚙ Automatizado en el mapa. *(Nueva, 2026-10-21: la Vigilancia
     de los creeps, sumada al Shooter a pedido del dueño.)*
+
+**⬆ Nivel 2 del Shooter (P469, dueño 2026-12-13; en `comun/skills-clase.js`, campo `nv2`):**
+- Apuntar: X hasta 4 (Crítico potente hasta +8). · Acelerado: arranca en 1 SP (1, 2, 3…).
+- Enfocado: +3 de daño por uso; el costo arranca en 2 (2, 3, 4…).
+- Vigilancia: 3 SP y 1 No2; +3 PdG y dos disparos (el segundo, a otro rival).
+- Parry a distancia: +2 a tu Evasión. · Headshot: 5 SP, +3 PdG y +7 de daño.
+- Proyectil perforante: sigue hasta un tercero; si llega, 1 SP más (en total, 3 SP), descontado solo.
+- Marcar: 3 SP; +2 PdG, +2 de daño, Crítico frecuente +1 y Crítico potente +3.
+- Repetición: X hasta 4 (el 4.º, +3 PdG y +3 dados).
+- Disparo múltiple: hasta 3 rivales más, mismo costo (2 SP por rival de más: 2, 4 o 6).
+- Tiro con comba: desvío de hasta 3 casillas, sin sumar distancia.
 
 **Reglas del tiro** (no es skill, va al manual): el ataque a distancia
 funciona igual a un ataque normal. Con mecanismos, la FUE del ataque la da
@@ -345,7 +380,12 @@ el ítem. Distancia máxima de tiro certero = DES. Más allá puede fallar, se
 verifica con 1d20: hasta DES×2 → 7+; hasta DES×3 → 17+; más de DES×3 → 20.
 *(Hoy la ficha tiene el stat Rng.)*
 
-## Support ⏳
+## Support ✅ (nivel 1 auditado y nivel 2, P470, 2026-12-13)
+
+- **Nivel 2** (P470): Empower +4 · Blessing +2 (7 SP) · Heal 2d6+4 (3 SP) · Milagro 3d8+3 y dos estados (14 SP) · Shield 20 (3 SP) ·
+  Acelerador +3 No2 · Endurecimiento +4/+4 · Golpe de suerte la mejor +1 (y el nivel 1 cuesta 4 SP, 8 en turno ajeno) · Arma elemental +2d6
+  (3 SP al azar) · Smite 2d4 (2 SP) · Ojo de Kicillof 3 turnos · Transferir SP 2d6+2 · Adrenalina 3 turnos · Toque de carga 2 lugares ·
+  Cambio de guardia 3 SP · Marca del cazador +2 (4 SP).
 
 1. ✅ **Empower** — **SP:** 2 (⚡ Flash: el doble, 4, en turno ajeno). **No2:** 0. **Antes de la tirada** (dueño, 2026-10-22: «se aprieta y la
    siguiente tirada le suma el valor del empower… es sólo para la siguiente tirada después de activarlo»; antes se usaba después de ver la
@@ -381,9 +421,14 @@ verifica con 1d20: hasta DES×2 → 7+; hasta DES×3 → 17+; más de DES×3 →
 8. ✅ **Smite** — **SP:** 1. **No2:** 1. Un rayo sagrado a un enemigo dentro de tu Rango: **sin tirada** (no se esquiva ni se resiste), **1d4
    directo a la vida** (ni Defensa ni Defensa especial); **contra un no-muerto o un demonio, 2d4** (por el tipo de criatura del creep). ⚙ Automatizado.
    *(Auditada 2026-10-13 con el dueño; original: «Smite [1] — NO2: (1). Rayo de daño holy inesquivable que causa 1d4 de daño.»)*
-9. **Transferir SP** [1] — Transfiere 1d6 SP entre sí mismo y un aliado.
-10. **Adrenalina** [5] — Otorga +1 a Destreza, Fuerza y Agilidad durante 2
-    turnos. Acumulable. Lento.
+9. ✅ **Transferir SP** — **SP:** 1. **No2:** 1. Tocás un personaje aliado dentro de tu Rango y elegís para qué lado van: **le das o le sacás
+   1d6+2 SP**. Quien da no baja de 0 y quien recibe no pasa su máximo. ⚙ Automatizado en el mapa (la tirada y los SP de los dos, vtt-hexgrid/js/45).
+   *(Auditada 2026-12-13 con el dueño: «1d6+2»; original: «Transferir SP [1] — Transfiere 1d6 SP entre sí mismo y un aliado.»)*
+10. ✅ **Adrenalina** [5] — Otorga +1 a Destreza, Fuerza y Agilidad durante 2
+    turnos. Acumulable. Lento. *(Auditada 2026-12-13: queda como está, 5 SP y 0 No2.)*
+- ✅ **Smite** queda como está (2026-12-13). ✅ **Arma elemental** (2026-11-01): auditada el 2026-12-13, ok el costo (1 No2 + 2 SP al azar, o 3 SP eligiéndolo).
+- ✅ **Marca del cazador** — **SP:** 3. **No2:** 1. A vos o a un aliado a la vista dentro de tu Rango: **Crítico frecuente** 2 turnos (baja 1 el rango
+  de sus críticos; mínimo 2). ⚙ Automatizado (auditada 2026-12-13; antes iba a mano).
 ~~11. **Afortunado**~~ (nueva el 2026-10-12 y retirada el mismo día: se juntó con Re-roll, ver el 7).
 12. ✅ **Ojo de Kicillof** — **SP:** 5. **No2:** 1. Invocás un ojo volador etéreo que movés vos: Movimiento 5, dura 2 turnos (entra al orden
     sin mareo) y al cumplirlos desaparece. Ve en una flor de diámetro 5 para todos lados, sin que nada le tape la vista: despeja la niebla y revela lo
@@ -399,7 +444,13 @@ verifica con 1d20: hasta DES×2 → 7+; hasta DES×3 → 17+; más de DES×3 →
   y por ronda (`comun/orden-turnos.js`, vtt-hexgrid/js/102). Pasivas de cualquier clase: **Marcar el ritmo** (UN aliado pegado sube 1 al empezar la ronda; con varios, elige el dueño de la pasiva —el GM si es un creep o si en 30 s nadie eligió—; dueño 2026-11-05: «vos elegís a cuál»; al empezar la
   ronda) y **Sed de sangre** (bloodlust: voltear a un rival te sube 2). La pasiva «Mala sombra» se descartó (dueño: «muy poderosa»).
 
-## Debuffer ⏳
+## Debuffer ✅ (nivel 1 auditado, P471; nivel 2, P472 — 2026-12-13)
+
+- **Nivel 2 (2026-12-13, P472)** ✅ programado: Enyetar −1 a la peor; Confusión 3 turnos; Debilitante −2 (7 SP); Extenuante 2 turnos (4 SP);
+  Tormentosa con 2 stacks; Drenar X+2dX (3 No2); Balas X d6 (2 SP); Transfusión hasta 2× Especial; Mala sombra 3 turnos; Veneno 5 stacks;
+  Nube diámetro 5 (5 SP); Anulación diámetro 5 (9 SP); Sanguijuela 3d6 y mordida 1d8 (4 SP); Punto débil −2 (4 SP).
+- **Auditoría del nivel 1 (2026-12-13, P471)**: Maldición debilitante 2 No2; Extenuante: cada 2 casillas, 1 No2 más (ninguna gratis); Drenar vida
+  con el tope de X automático; Veneno y Sanguijuela con la descripción completa; Anulación en flor de diámetro 3, 7 SP, anula todo lo que toca.
 
 - **🐈‍⬛ Echar la mufa** (2026-11-05, dueño: «se pueda colocar tanto sobre aliados como sobre rivales, pero que los rivales tiran resistencia mental… **(Desde el 2026-11-05 se llama «Mala sombra», la habilidad y el estado; dueño: «le echás un estado a un aliado, pero la sombra es lo que hace mal». Lo guardado como «Mufa» se sigue leyendo.)**
   al empezar la ronda, quienes están afectados por la mufa deben tirar resistencia mental contra el efecto especial del debuffer»): 5 SP, 1 No2; a un
@@ -474,3 +525,14 @@ ya tenían este mismo formato (número azul, Maldición Esp / Res.M):
     contra la Evasión** de un enemigo dentro de tu Rango; si pega, 2d6 de daño siniestro y te curás la mitad de lo que entró. Le queda pegada 4
     turnos: **toda cura que reciba se la lleva quien la lanzó** (hasta su vida máxima; lo que sobra, Vida extra; caído, se pierde). Se la arranca al
     empezar su turno con Fuerza contra tu Ef.Esp. *(`comun/skills-clase.js`, `debuffer-sanguijuela`.)*
+
+## Summoner 🟡 (nivel 1 auditado, P473; nivel 2 casi entero, P474 — 2026-12-14)
+
+El detalle de cada una, en `comun/skills-clase.js` (`summoner-…`, con su `nv2`). Lo que cambió:
+- **Invocación** 7 SP (nivel 2: 9 SP, 32 puntos de atributos y 9 de armamento). **Creep al azar**: sin Humanos+.
+- **Wallnut** (nv2 C 16), **Enredadera** (nv2 7 casillas), **Duende** (nv2 A 18), **Flor Deku** (nv2 D 16, C 5): sus tiradas, con el Efecto especial.
+- **Nube de mosquitos** 5 SP; la mitad del daño cura al summoner (nv2: 7 SP y +3).
+- **Raíz Tentacular** 4 SP (nv2: 5 SP, 4d4, hasta 3 turnos). ⏳ Rework a tentáculo que queda en el mapa: falta definirlo.
+- **Frenesí**: solo las invocaciones (nv2: +4, 4 SP). **Transformación**: 36 puntos repartibles (nv2: 40 y 13 de armamento).
+- ⏳ **Invocar Elemental**: explota con Efecto especial × 2 contra la Res. especial; faltan los atributos claros, los elementos nuevos
+  (tóxico, siniestro, luz, ácido) y su nivel 2. ⏳ **Creep al azar** nivel 2 (los 3 puntos de stat).

@@ -104,7 +104,7 @@ function cardHtml(sc){
       <div class="vitalbar">
         <div class="vital-mini hp">
           <div class="vl">HP</div>
-          <div class="vn"><input type="text" inputmode="decimal" data-f="hp" data-id="${sc.id}" value="${sc.hp}" title="Escribí un número para fijarlo, o +10 / -5 para sumar o restar al valor actual, y apretá Enter"><span class="vmax">/ </span><input type="number" data-f="hpMax" data-id="${sc.id}" value="${sc.hpMax}"></div>
+          <div class="vn"><input type="text" inputmode="decimal" data-f="hp" data-id="${sc.id}" data-hpbase="${sc.hp}" value="${hpConExtraCreep(sc)}" title="${hpTituloCreep(sc)}"><span class="vmax">/ </span><input type="number" data-f="hpMax" data-id="${sc.id}" value="${sc.hpMax}"></div>
           <div class="dano-entrante">
             <label>Daño</label>
             <input type="text" inputmode="decimal" data-danocreep="${sc.id}" placeholder="0" title="Escribí el daño del golpe y apretá Enter: se le resta la Defensa del creep y el resto sale del HP">
@@ -190,13 +190,13 @@ function cardHtml(sc){
       ${recompensasHtml(sc)}
       ${cinturonEditorHtml(sc)}
 
-      <div class="editar-separador"><span>Habilidades</span></div>
+      <!-- ＋ Habilidad en el encabezado, a la vista (dueño, 2026-11-19: «gris y al final, lo hace quedar medio desapercibido»). -->
+      <div class="editar-separador"><span>Habilidades</span><button type="button" class="hab-ejecutar sep-boton" data-addhab="${sc.id}">＋ Habilidad</button></div>
 
       <div>
         <div class="hab-list" style="margin-top:4px">
           ${sc.habilidades.map(h => habHtml(sc, h)).join('')}
         </div>
-        <button class="addhab" data-addhab="${sc.id}" style="margin-top:6px">+ Habilidad</button>
       </div>
 
       <div>
@@ -237,12 +237,12 @@ function cardCompactoHtml(sc){
   const chips = sc.estados.filter(Combatiente.estadoVisible).map(es => {
     const clave = `${sc.id}:${es.id}`;
     const abierto = estadoChipAbierto === clave;
-    const dura = es.permanente ? 'perm.' : `${fmt(num(es.turnos))}t`;
+    const dura = Combatiente.hastaTxt(es) ? esc(Combatiente.hastaTxt(es)) : es.permanente ? 'perm.' : `${fmt(num(es.turnos))}t`;   // ⏳ (2026-11-20)
     const xRota = es.armaduraRota && num(es.stacks) > 1 ? ` ×${fmt(num(es.stacks))}` : '';
     return `<span class="chip-estado-wrap${abierto ? ' abierto' : ''}">
       <button type="button" class="chip-estado con-tip" data-toggleestado="${clave}" data-tip="${esc(es.detalle || 'Sin descripción.')}">${esc(es.nombre || '(sin nombre)')}${xRota} · ${dura}</button>
-      ${abierto ? `${es.armaduraRota ? `<button type="button" class="chip-accion" data-stackestado="${clave}:-1" title="Un punto menos de armadura rota (al llegar a 0, se repara)">−</button>
-      <button type="button" class="chip-accion" data-stackestado="${clave}:1" title="Un punto más de armadura rota">+</button>` : ''}${es.permanente ? '' : `<button type="button" class="chip-accion" data-turnoestado="${clave}:-1" title="Un turno menos">−</button>
+      ${abierto ? `${es.armaduraRota || Combatiente.stacksAMano(es) ? `<button type="button" class="chip-accion" data-stackestado="${clave}:-1" title="${!es.armaduraRota ? 'Un stack menos (al llegar a 0, se va)' : 'Un punto menos de armadura rota (al llegar a 0, se repara)'}">−</button>
+      <button type="button" class="chip-accion" data-stackestado="${clave}:1" title="${!es.armaduraRota ? 'Un stack más' : 'Un punto más de armadura rota'}">+</button>` : ''}${es.permanente ? '' : `<button type="button" class="chip-accion" data-turnoestado="${clave}:-1" title="Un turno menos">−</button>
       <button type="button" class="chip-accion" data-turnoestado="${clave}:1" title="Un turno más">+</button>`}
       <button type="button" class="chip-accion chip-quitar" data-rmestado="${clave}" title="Quitar el estado">✕</button>
       <button type="button" class="chip-accion" data-editarestado="${clave}" title="Editar el estado">⚙</button>` : ''}
@@ -265,7 +265,7 @@ function cardCompactoHtml(sc){
       <div class="vitalbar">
         <div class="vital-mini hp">
           <div class="vl">HP</div>
-          <div class="vn"><input type="text" inputmode="decimal" data-f="hp" data-id="${sc.id}" value="${sc.hp}" title="Escribí un número para fijarlo, o +10 / -5 para sumar o restar al valor actual, y apretá Enter"><span class="vmax">/ </span><input type="number" data-f="hpMax" data-id="${sc.id}" value="${sc.hpMax}"></div>
+          <div class="vn"><input type="text" inputmode="decimal" data-f="hp" data-id="${sc.id}" data-hpbase="${sc.hp}" value="${hpConExtraCreep(sc)}" title="${hpTituloCreep(sc)}"><span class="vmax">/ </span><input type="number" data-f="hpMax" data-id="${sc.id}" value="${sc.hpMax}"></div>
           <div class="dano-entrante">
             <label>Daño</label>
             <input type="text" inputmode="decimal" data-danocreep="${sc.id}" placeholder="0" title="Escribí el daño del golpe y apretá Enter: se le resta la Defensa del creep y el resto sale del HP">
@@ -339,7 +339,7 @@ function presetBtnHtmlCreep(p, valor, clase){
   const datos = [];
   if(valor.startsWith('std:')){
     // Los presets estándar ya traen el efecto pero no las cantidades: al activarlos se pregunta cada una.
-    EstadoPreguntas.chips(p, CFG_PREGUNTAS_GM).forEach(t => datos.push(`<span class="preset-dato">${esc(t)}: a elegir</span>`));
+    EstadoPreguntas.tarjeta(p, CFG_PREGUNTAS_GM).forEach(t => datos.push(`<span class="preset-dato">${esc(t)}</span>`));
     const detP = (p.detalle || '').trim();
     return `<button type="button" class="preset-btn ${clase}" data-presetcreep="${esc(valor)}">
     <span class="preset-nombre">${esc(p.nombre)}</span>
@@ -475,7 +475,7 @@ function aplicarPresetEstadoCreep(valor){
   const preset = (tipo === 'std' ? ESTADOS_PRESET_GM : (S.estadosPersonalizados || []))[+idx];
   if(!preset) return;
   // Un preset estándar pregunta sus cantidades (HP, turnos…) antes de activarse; los propios ya traen las que se eligieron.
-  if(tipo === 'std') EstadoPreguntas.pedir(preset, CFG_PREGUNTAS_GM).then(armado => { if(armado) activarEstadoPresetCreep(armado); });
+  if(tipo === 'std') EstadoPreguntas.pedir(preset, {...CFG_PREGUNTAS_GM, nivel: num((S.creeps.find(s => s.id === presetsCreepScId) || {}).nivel)}).then(armado => { if(armado) activarEstadoPresetCreep(armado); });   // (nivel: la Piel de hierro, P433)
   else activarEstadoPresetCreep(preset);
 }
 
@@ -559,3 +559,13 @@ window.avisoJefe = async function(info){
   renderAll();
   toast(`🛡 ${sc.nombre}: ${info.estado.nombre} ${unTurno ? 'completo' : 'igual'} (sin la Protección de jefe)`);
 };
+
+// ❤ La Vida extra se muestra como vida (dueño, 2026-11-18: «100/35»): la caja de HP del creep muestra vida + Vida extra; al entrar a escribir, la vida
+// sola (lo que se escribe o suma es la vida, como siempre).
+function hpConExtraCreep(sc){ return num(sc.hp) + Combatiente.vidaExtraDe(sc.estados); }
+function hpTituloCreep(sc){
+  const x = Combatiente.vidaExtraDe(sc.estados);
+  return x > 0 ? `Vida ${fmt(num(sc.hp))} + Vida extra ${fmt(x)} = ${fmt(num(sc.hp) + x)}. Al escribir, cambiás la vida (sin la Vida extra): un número la fija, +10 / -5 suma o resta.`
+    : 'Escribí un número para fijarlo, o +10 / -5 para sumar o restar al valor actual, y apretá Enter';
+}
+document.addEventListener('focusin', e => { const t = e.target; if(t && t.matches && t.matches('input[data-f="hp"][data-hpbase]')){ t.value = t.dataset.hpbase; t.select(); } }, true);

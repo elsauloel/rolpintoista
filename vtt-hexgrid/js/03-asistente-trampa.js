@@ -188,7 +188,7 @@ async function sigiloAlertaRoja(t, que, detalle){
 // Mesa. NO se interrumpe el movimiento por la zona de alerta: el oculto ve las zonas y decide
 // cuándo entrar, así que sabe lo que hace (decidido 2026-09-19, escenario 1).
 function sigiloEvaluarRuta(t, a){
-  const rivales = rivalesDe(t).map(zonasClaves);
+  const rivales = rivalesDe(t).map(r => ({...zonasClaves(r), tok: r}));
   if(!rivales.length) return;
   const ruta = a.ruta;
   let corte = -1;
@@ -201,7 +201,7 @@ function sigiloEvaluarRuta(t, a){
   rivales.forEach(z => {
     let pasos = 0;
     for(let i = 1; i <= fin; i++) if(z.alerta.has(nbPack(ruta[i].col, ruta[i].fila))) pasos++;
-    if(pasos > 0) avisos.push({rival: z.nombre, pasos});
+    if(pasos > 0) avisos.push({rival: z.nombre, pasos, tok: z.tok});
   });
   if(corte >= 0) ruta.length = corte + 1;
   if(avisos.length) sigiloAvisosPendientes.set(a.id, avisos);
@@ -212,9 +212,18 @@ function sigiloPublicarAvisos(id){
   const t = tokens.get(id);
   if(!avisos || !t) return;
   // Uno por rival que ve la zona; sin decir quién se mueve ni que está en sigilo.
-  avisos.forEach(av => alertaRojaAnonima(av.pasos === 1
-    ? '⚠ Hace falta una tirada de percepción'
-    : `⚠ Hacen falta ${av.pasos} tiradas de percepción`));
+  // 🕶 Un personaje escondido en la zona de un creep (2026-11-11, js/116): en vez del aviso anónimo, al GM le sale el cartel
+  // «<creep> percibe movimientos cerca — tirá Percepción» (privado) y después el jugador tira su Sigilo.
+  // 🔎 (2026-11-11, dueño: la Percepción siempre incierta y con cartel a quien tiene que tirarla): también cuando percibe un personaje — el cartel
+  // incierto le sale a quien lo maneja (js/116 sigiloPedirPercepcion); el aviso anónimo de la Mesa queda solo si no se encuentra el token.
+  avisos.forEach(av => {
+    const puede = av.tok && typeof sigiloPedirPercepcion === 'function' && (av.tok.tipo !== 'creep' || (typeof sigiloEsDeJugador === 'function' && sigiloEsDeJugador(t)));
+    if(puede){
+      let rid = null; for(const [k, x] of tokens) if(x === av.tok){ rid = k; break; }
+      if(rid){ sigiloPedirPercepcion(id, rid, av.pasos); return; }
+    }
+    alertaRojaAnonima(av.pasos === 1 ? '⚠ Hace falta una tirada de percepción' : `⚠ Hacen falta ${av.pasos} tiradas de percepción`);
+  });
 }
 /* Quien pierde el sigilo porque lo DESCUBREN queda Marcado 2 turnos (regla del dueño, 2026-10-14: «aunque le dé el cooldown, tenga que estar sí o
    sí 2 turnos fuera de sigilo»; salir por las suyas, con el botón, no marca: eso no pasa por romperSigilo): brilla, se lo ve a través de la niebla y no puede volver a entrar en sigilo (Combatiente.agregarEstado lo rebota). Los cuenta su turno
@@ -258,7 +267,7 @@ async function sigiloDelatarPorDano(id, saco, origen){
   saco = Math.round(num(saco));
   if(!t || saco <= 0 || !enSigilo(t) || sigiloRompiendo.has(id)) return false;
   const valor = sigiloValorDe(t);
-  if(saco <= valor) return false;
+  if(saco <= valor){ sigiloAguantaAvisar(t, saco, valor, origen); return false; }
   const txt = `${origen ? origen + ': ' : ''}el golpe le sacó ${saco} de vida, más que su Sigilo (${valor})`;
   const e = estadoDe(t);
   const idx = e ? e.estados.findIndex(s => String((s && s.nombre) || '').trim().toLowerCase() === 'sigilo') : -1;
@@ -271,6 +280,26 @@ async function sigiloDelatarPorDano(id, saco, origen){
     return true;
   }catch(err){ console.error('No se pudo sacar el sigilo:', err); toast(`✋ ${nombreDe(t)} se delató (${txt}): sacale el Sigilo a mano`); return false; }
   finally{ setTimeout(() => sigiloRompiendo.delete(id), 3000); }
+}
+/* 🥷 El daño no alcanzó para delatarlo (dueño, 2026-11-23): un cartel corto con la cuenta, SOLO a quien maneja al escondido (un personaje o su
+   invocación: quien tiene 🎮 el control, si no su dueño; un creep: el GM). Nadie más lo ve, ni en la Crónica (js/16, tipo 'sigilo-aguanta'). Lo
+   publica la pantalla que aplicó el daño (la suya, la del GM o la que resolvió el duelo oculto): cualquier daño que pasa por sigiloDelatarPorDano. */
+function sigiloManejaUids(t){
+  if(!t) return [];
+  if(t.tipo === 'creep'){ const gms = []; for(const [uid, m] of miembros) if(m && m.gm) gms.push(uid); return gms; }
+  const f = fichasPub.get(String(t.fichaId || '').split(SEP_INVOCACION)[0]);
+  const u = (f && f.resumen && f.resumen.control) || (f && f.duenoUid) || t.duenoUid || '';
+  return u ? [u] : [];
+}
+function sigiloAguantaAvisar(t, saco, valor, origen){
+  if(!t || !Combatiente.sigiloAguanta(saco, valor) || typeof momentoAbrir !== 'function') return;
+  const para = sigiloManejaUids(t);
+  if(!para.length) return;
+  const creep = t.tipo === 'creep', txt = Combatiente.sigiloAguantaTxt(saco, valor, {creep, nombre: nombreDe(t)});
+  momentoAbrir({tipo: 'sigilo-aguanta', icono: '🥷', titulo: creep ? `${nombreDe(t)} sigue escondido` : 'Seguís escondido', estado: 'listo', resultado: txt,
+    datos: {paraUids: para, aviso: true, tituloAviso: creep ? `${nombreDe(t)} sigue escondido` : 'Seguís escondido', textoAviso: txt,
+      veredicto: {tono: 'neutro', grande: `🥷 −${Math.round(num(saco))}`, chico: `${origen ? origen + ': ' : ''}${Math.round(num(saco))} de daño, Sigilo ${Math.round(num(valor))}`}}})
+    .catch(err => console.error('El aviso del sigilo que aguanta:', err));
 }
 // Cada vez que algo se movió o cambió de sigilo: si un token en sigilo que puedo
 // manejar (mi personaje; el GM, sus creeps) quedó dentro de un cono rival, pierde el sigilo.
@@ -329,7 +358,8 @@ function ocultoPorSigiloParaMi(t){
   // «Ve lo oculto» de un aliado, o una luz que revela (el Destello revelador de un creep, antes Luz para los suyos, 2026-10-26: también del lado del GM), lo deja ver.
   return soyGM ? (t.tipo === 'pj' && !ojoRevelando && !reveladaCasilla(t)) : (t.tipo === 'creep' && !reveladaCasilla(t));
 }
-function sigiloFantasmasActualizar(){
+function sigiloFantasmasActualizar(){ sinOjo(sigiloFantasmasRevisar); }   // 👁 (P322) la marca «?» se deja igual con el ojo prendido
+function sigiloFantasmasRevisar(){
   tokens.forEach((t, id) => {
     if(t.oculto || !(soyGM ? t.tipo === 'pj' : t.tipo === 'creep')) return;
     if(enSigilo(t)){
@@ -357,11 +387,54 @@ function renderOjo(){
   $('#btn-ojo-menu').classList.toggle('revelando', ojoRevelando);
   b.classList.toggle('primary', ojoRevelando);
   b.textContent = ojoRevelando ? '👁 Ocultar de nuevo' : '👁 Revelar lo oculto';
+  // 👁 (2026-11-24, dueño: «revisemos bien qué hace exactamente revelar lo oculto»): mientras está prendido, un cartelito fijo arriba del mapa
+  // (el botón del ojo solo se ponía rojo); lo que se ve solo por eso lleva un contorno rojo punteado y un 👁 (reveladoPorOjo, js/05).
+  let cartel = document.getElementById('ojo-revelando-cartel');
+  if(ojoRevelando && !cartel){
+    cartel = document.createElement('div');
+    cartel.id = 'ojo-revelando-cartel';
+    cartel.title = 'Ves a los personajes e invocaciones en sigilo, invisibles o adentro de una nube, las trampas de los jugadores, los duelos y las áreas de un escondido y lo que hacen. Lo que ves solo por esto lleva un contorno rojo punteado y un 👁. Los mensajes secretos entre jugadores siguen privados.';
+    cartel.innerHTML = '👁 Revelando lo oculto <button type="button">Apagar</button>';
+    cartel.querySelector('button').onclick = () => $('#btn-ojo').click();
+    document.body.appendChild(cartel);
+  }
+  if(cartel) cartel.hidden = !ojoRevelando;
 }
+/* 👁 ¿Esta pantalla ve esto SOLO porque el GM está revelando lo oculto? (2026-11-24): se mira lo mismo con el ojo apagado. Sirve para marcarlo
+   distinto (el token y la trampa con un contorno rojo punteado y un 👁; el área en rojo; la fila del orden de turnos y el duelo con un 👁).
+   Con «Como jugador» (js/05 dibuja con soyGM en falso) no marca nada. */
+function conOjoApagado(f){
+  if(!soyGM || !ojoRevelando) return false;
+  ojoRevelando = false;
+  try{ return !!f(); }catch(err){ return false; } finally { ojoRevelando = true; }
+}
+/* 👁 El ojo es solo para mirar (P322, 2026-11-28): todo lo que decide algo del juego se mira con `sinOjo` (el estado real, como con el ojo
+   apagado): a quién alcanza un área y si va aparte (js/130), a quién se elige de objetivo y quién brilla (js/13), quién tapa la línea de tiro (js/32)
+   o el paso (js/06), el Salto, el Barrido, el Flash de un creep, Enyetar, la trampa a la vista de un rival (js/79), quién está escondido para los
+   turnos y las zonas (js/29). `f` tiene que ser sincrónica. */
+function sinOjo(f){ return NoVisto.sinOjo(() => ojoRevelando, v => { ojoRevelando = v; }, f); }
+// ¿Está escondido para esta pantalla? (en sigilo, invisible o adentro de una nube; mirado sin el ojo). La niebla de guerra no cuenta.
+const escondidoParaMi = t => !!t && sinOjo(() => ocultoPorSigiloParaMi(t) || tapadoPorNiebla(t));
+/* 🥷 ¿Está escondido para el bando de un rival? (2026-11-29, P395: el ataque de oportunidad, js/17 y js/02). `bando` = 'pj' (personajes e
+   invocaciones) o 'creep'. El mismo criterio que `escondidoParaMi` (Sigilo, invisible, adentro de una nube), pero mirado desde ese bando y no desde
+   esta pantalla: la nube lo tapa si nadie de ese bando está pegado; lo revela el Ve lo oculto de alguien de ese bando que lo tenga a la vista, o una
+   luz que revela. No mira el ojo del GM. La cuenta: NoVisto.escondidoParaRival. */
+function escondidoParaBando(t, bando){
+  if(!t || !bando || t.tipo === bando) return false;
+  const k = nbPack(t.col, t.fila), del = bando === 'creep' ? x => x.tipo === 'creep' : x => x.tipo !== 'creep';
+  const suyos = [...tokens.values()].filter(x => x && x !== t && !x.oculto && del(x));
+  const tapado = nieblaSet().has(k) && !marcado(t) && !suyos.some(x => distanciaHex(x, t) <= 1);
+  const revelado = luzReveladas().has(k) || suyos.some(x => { const R = veOcultoDe(x); return R > 0 && distanciaHex(x, t) <= R && celdasVisionDe(x).includes(k); });
+  return NoVisto.escondidoParaRival({sigilo: enSigilo(t), invisible: invisibleParaRivales(t), tapado, revelado,
+    delatado: typeof delatadoToken === 'function' && delatadoToken(t)});
+}
+const reveladoPorOjo = t => !!t && conOjoApagado(() => !tokenVisiblePorNiebla(t) || ocultoPorSigiloParaMi(t));
+const elementoReveladoPorOjo = el => !!el && conOjoApagado(() => !puedeVerElemento(el));
 $('#btn-ojo').onclick = async () => {
   if(!soyGM) return;
   ojoRevelando = !ojoRevelando;
   renderOjo(); renderIniciativa(); pedirDibujo();
+  if(typeof Duelo !== 'undefined' && Duelo.refiltrarOcultos) Duelo.refiltrarOcultos();   // 🙈 el duelo de un escondido aparece (o se va) al toque
   if(!ojoRevelando){
     toast('Volvés a no ver lo oculto');
     // También se avisa a la mesa (línea común, sin el destello del ojo): lo oculto vuelve a estarlo.
@@ -377,7 +450,8 @@ $('#btn-ojo').onclick = async () => {
     });
   }catch(err){
     console.error('No se pudo avisar a los jugadores:', err);
-    ojoRevelando = false; renderOjo(); pedirDibujo();
+    ojoRevelando = false; renderOjo(); renderIniciativa(); pedirDibujo();
+    if(typeof Duelo !== 'undefined' && Duelo.refiltrarOcultos) Duelo.refiltrarOcultos();
     toast('No se pudo avisar a los jugadores, así que no se reveló nada');
   }
 };
@@ -404,12 +478,10 @@ const autoLentesDesde = Date.now() + 8000;
 function revisarAutoLentes(){
   const ahora = huboAlguienEnSigilo();
   if(Date.now() < autoLentesDesde){ sigiloPropioPrevio = ahora; return; }
-  if(ahora && !sigiloPropioPrevio && !verZonas){
-    verZonas = true;
-    try{ localStorage.setItem('mapa-ver-zonas', '1'); }catch(e){}
-    renderBotonZonas(); actualizarAvisoLentes();
-  }
+  // (2026-11-20: entrar en sigilo ya NO prende los 👓 lentes. Para eso está el botón «🕵 Ver zonas de riesgo (Ctrl + L)», js/124, que aparece
+  // latiendo; con los lentes prendidos y el propio token seleccionado se veía el cono PROPIO, y se confundía con el de los rivales.)
   sigiloPropioPrevio = ahora;
+  if(typeof renderBotonVisionSigilo === 'function') renderBotonVisionSigilo();   // 👁 el botón de los campos de visión (js/79)
 }
 
 // ¿Puedo ver la estela (el rastro de movimiento) de este token? (2026-09-24, pedido del dueño): un token oculto por el GM
@@ -480,7 +552,7 @@ function celdasDisco(R){
   for(let dq = -R; dq <= R; dq++) for(let dr = Math.max(-R, -dq - R); dr <= Math.min(R, -dq + R); dr++) res.push({dq, dr});
   return (offsetsDisco[R] = res);
 }
-// Radio de visión de un token: la luz de la escena + lo que suman sus ítems y pasivas (Visión de la ficha: base 6, ej. Ojo avizor +1).
+// Radio de visión de un token: la luz de la escena + lo que suman sus ítems y pasivas (Visión de la ficha: base 6, ej. Ojo avizor +2).
 function radioVisionDe(t){
   let bonus = 0;
   if(t && t.tipo === 'pj'){
@@ -650,6 +722,7 @@ function nieblaProgramarGuardado(){
 }
 
 function escucharNiebla(){
+  let primeraFoto = true;   // 🌫 la primera foto de este mapa no se anima (js/150)
   cortarNiebla = fbDb.doc(fbRutaCampana(rutaMapaEstado('niebla'))).onSnapshot(doc => {
     const d = doc.exists ? doc.data() : {};
     nieblaActiva = d.activa === true;
@@ -663,6 +736,8 @@ function escucharNiebla(){
       sigiloFantasmas.clear();
       sigiloUltimaVista.clear();
     }
+    if(primeraFoto && typeof nieblaSuaveBase === 'function') nieblaSuaveBase();
+    primeraFoto = false;
     nieblaFirma = '';
     renderNiebla();
     pedirDibujo();

@@ -16,21 +16,47 @@ const CreepLupa = (() => {
   const K = CreepCalculo;
   const PARA_TXT = {creep: '🐾 Creep · cooldown', jugador: '🧙 Jugador · SP'};
 
-  function stat(sc, statId, {sinTirada = false} = {}){
+  /* 🔨 Lo que suma la familia del arma (2026-11-20, Maestría en armas pesadas y los guantes): al atacar, el PdG con el Tipo de su arma (pdgt4/6/8/10) o a
+     distancia (pdgdist); al parar, el Parry con el Tipo del arma con que para (parryt…, nunca con un escudo). → {filas, extra, pieza}. */
+  function familia(sc, statId, ataque){
+    const fila = (st, cuando) => K.aportesMod(sc, st).map(a => lupaFila(`${esc(a.nombre)} <span class="lupa-gris">(${a.tipo} · ${esc(K.STAT_LABEL[st] || st)}: ${cuando})</span>`, lupaSigno(a.val))).join('');
+    if(statId === 'pdg' && ataque){
+      const a = Combatiente.armaEnMano(sc), t = num(a.tipoDado);
+      return {filas: ([4, 6, 8, 10].includes(t) ? fila('pdgt' + t, 'con esta arma') : '') + (a.armaDeRango ? fila('pdgdist', 'a distancia') : '') + (Combatiente.statFamilia('pdg', a) ? fila(Combatiente.statFamilia('pdg', a), 'con esta arma') : ''), extra: K.pdgExtra(sc)};
+    }
+    if(statId === 'parry'){
+      const d = K.defensa(sc), st = Combatiente.parryStatDe(Combatiente.piezaDeDefensa(sc, d));
+      return {filas: st ? fila(st, `solo al parar con ${d.nombre}`) : '', extra: K.parryExtra(sc), pieza: d ? (d.id || d.nombre) : undefined};
+    }
+    // ⚔ Las maestrías (2026-11-20): el Bloqueo con la pieza con que bloquea (cortantes, hachas) y, con `statId` = 'maestria' / 'dmgfam', lo demás.
+    if(statId === 'bloqueo'){
+      const d = K.defensa(sc), pieza = Combatiente.piezaDeDefensa(sc, d), st = Combatiente.statFamilia('bloqueo', pieza);
+      return {filas: st ? fila(st, `solo al bloquear con ${d.nombre}`) : '', extra: K.famExtra(sc, 'bloqueo', pieza), pieza: d ? (d.id || d.nombre) : undefined};
+    }
+    if(statId === 'maestria' || statId === 'dmgfam'){
+      const a = Combatiente.armaEnMano(sc);
+      return {filas: (statId === 'dmgfam' ? [['dmg', 'con esta arma']] : [['pdgopor', 'solo en un ataque de oportunidad'], ['pdgcontra', 'solo en un contraataque'], ['espalda', 'solo al pegar por la espalda (lo suma el mapa)'], ['dmg', 'al daño de cada golpe'], ['critpot', 'si el golpe es crítico'], ['perfora', 'en cada disparo'], ['ahorro', 'No2 de menos desde el segundo ataque del turno con esta arma'], ['bloqueo', 'al bloquear con esta arma']])
+        .map(([cual, cuando]) => Combatiente.statFamilia(cual, a) ? (cual === 'ahorro' ? fila(Combatiente.statFamilia(cual, a), cuando).replace(/\+(\d)/g, '−$1') : fila(Combatiente.statFamilia(cual, a), cuando)) : '').join(''), extra: 0};
+    }
+    return {filas: '', extra: 0};
+  }
+  function stat(sc, statId, {sinTirada = false, ataque = false} = {}){
     const d = K.STAT_LOOKUP[statId];
     const attr = d.attr;
+    const fam = familia(sc, statId, ataque);
     let h = lupaFila(`${K.ATTR_NOMBRE[attr]} base`, fmt(num(sc[attr])));
     K.aportesMod(sc, attr).forEach(a => { h += lupaFila(`${esc(a.nombre)} <span class="lupa-gris">(${a.tipo} · ${K.ATTR_NOMBRE[attr]})</span>`, lupaSigno(a.val)); });
-    if(statId !== attr) K.aportesMod(sc, statId).forEach(a => { h += lupaFila(`${esc(a.nombre)} <span class="lupa-gris">(${a.tipo} · ${esc(d.label)})</span>`, lupaSigno(a.val)); });
-    if(!K.aportesMod(sc, attr).length && (statId === attr || !K.aportesMod(sc, statId).length)) h += lupaFila('<span class="lupa-gris">Sin modificadores</span>', '–');
+    if(statId !== attr) K.aportesMod(sc, statId, fam.pieza).forEach(a => { h += lupaFila(`${esc(a.nombre)} <span class="lupa-gris">(${a.tipo} · ${esc(d.label)})</span>`, lupaSigno(a.val)); });
+    h += fam.filas;
+    if(!fam.filas && !K.aportesMod(sc, attr).length && (statId === attr || !K.aportesMod(sc, statId, fam.pieza).length)) h += lupaFila('<span class="lupa-gris">Sin modificadores</span>', '–');
     if(['pdg', 'pdgmg', 'eva'].includes(statId) && K.estadoActivo(sc, 'mitadPdgEva')) h += lupaFila('Pajaritos <span class="lupa-gris">(al resultado de la tirada: ÷ 2, para abajo, mínimo 1)</span>', '÷ 2');
     if((statId === 'pdg' || statId === 'parry') && K.estadoActivo(sc, 'lisiado')) h += lupaFila('Lisiado <span class="lupa-gris">(al resultado de la tirada: ÷ 2, para abajo, mínimo 1)</span>', '÷ 2');
     if(statId === 'resmg' && sc.jefe) h += lupaFila('Protección de jefe', '+1');
-    const valor = K.statValor(sc, statId);
+    const valor = K.statValor(sc, statId, fam.pieza) + fam.extra;
     h += lupaFila(esc(d.label), fmt(valor), 'lupa-total');
     let out = lupaSeccion('De dónde sale', h);
     if(sinTirada) return out;
-    out += lupaTirada(valor);
+    out += lupaTirada(valor, statId === 'ini' ? K.iniFijo(sc) : null);   // 💨 la Prisa, al resultado (2026-11-22)
     const afortunado = ['pdg', 'parry', 'eva'].includes(statId) && (sc.estados || []).find(e => e.activo !== false && e.afortunado);
     if(afortunado) out += lupaNota(`Ventaja por ${esc(afortunado.nombre)}: se tira dos veces y queda la mejor.`);
     return out;
@@ -59,10 +85,10 @@ const CreepLupa = (() => {
       h += lupaFila(dosArmas ? 'Ataques con esta arma este turno' : 'Ataques este turno', fmt(hechos));
       h += hechos === 0
         ? lupaFila(`Primer ataque: Tipo ÷ 2${tipoArma % 2 ? ', para arriba' : ''}`, `${fmt(costo)} No2`, 'lupa-total')
-        : lupaFila('Ya atacó: Tipo completo', `${fmt(costo)} No2`, 'lupa-total');
+        : lupaFila(`Ya atacó: Tipo completo${K.famExtra(sc, 'ahorro') ? ` − ${fmt(K.famExtra(sc, 'ahorro'))} (🪓 Maestría en hachas)` : ''}`, `${fmt(costo)} No2`, 'lupa-total');
       h += lupaFila('No2 disponibles', fmt(num(sc.nitros)), costo > num(sc.nitros) ? 'lupa-falta' : '');
       h += lupaNota('El primer ataque del turno cuesta la mitad. Se reinicia en el Mantenimiento.');
-      return {titulo: `${sc.nombre} · Atacar`, html: stat(sc, 'pdg') + lupaSeccion('Costo', h)};
+      return {titulo: `${sc.nombre} · Atacar`, html: stat(sc, 'pdg', {ataque: true}) + (familia(sc, 'maestria').filas ? lupaSeccion('Maestría con esta arma', familia(sc, 'maestria').filas) : '') + lupaSeccion('Costo', h)};
     }
     if(tipo === 'danio'){
       const dmg = K.statValor(sc, 'dmg');
@@ -72,7 +98,9 @@ const CreepLupa = (() => {
       if(Combatiente.armaEnMano(sc).danoFijo) h += lupaFila('Daño fijo del arma', lupaSigno(Combatiente.armaEnMano(sc).danoFijo));
       h += !Combatiente.armaEnMano(sc).armaDeRango ? lupaFila('Dmg (de Fuerza)', lupaSigno(dmg))   // un arco suma la mitad (Combatiente.dmgDelArma); otra de rango, nada
         : Combatiente.esArco(sc) ? lupaFila('Dmg <span class="lupa-gris">(arco: la mitad, para arriba)</span>', lupaSigno(Combatiente.dmgDelArma(sc, dmg)))
+        : Combatiente.esHonda(Combatiente.armaEnMano(sc)) ? lupaFila('Dmg <span class="lupa-gris">(honda: entero)</span>', lupaSigno(dmg))   // 🪨 (2026-12-08)
         : lupaFila('Dmg <span class="lupa-gris">(arma de rango: no suma)</span>', '–', 'lupa-tachado');
+      h += familia(sc, 'dmgfam').filas;   // ⚔ la maestría de su arma (punzantes)
       h += lupaFila('Daño', esc(K.danoTxt(sc, dmg)), 'lupa-total');
       let out = lupaSeccion('De dónde sale', h);
       if(!Combatiente.armaEnMano(sc).armaDeRango || Combatiente.esArco(sc)) out += stat(sc, 'dmg', {sinTirada: true}).replace('De dónde sale', 'Dmg (de Fuerza)');
@@ -103,7 +131,7 @@ const CreepLupa = (() => {
   // técnico»): la misma pieza que el «Ver» de un ítem o de una habilidad de personaje (ItemCorto.verHtml). La usa también inv-lupa.js.
   function detalleHab(h, vacio){
     if(!h.detalle) return `<div>${esc(vacio)}</div>`;
-    if(typeof ItemCorto !== 'undefined') return ItemCorto.verHtml(h);
+    if(typeof ItemCorto !== 'undefined') return ItemCorto.verHtml(h, {hab: true});   // la descripción y el cuadro único de detalle (P361)
     return `<div>${typeof Glosario !== 'undefined' ? Glosario.marcar(h.detalle) : esc(h.detalle)}</div>`;
   }
   function verHab(sc, h){
@@ -133,7 +161,7 @@ const CreepLupa = (() => {
     const t = K.tipoDe(sc);
     return `<div class="vc-cajas vc-2">
       <div class="vc-caja"><span class="vc-caja-label">Oro</span><span class="vc-caja-valor">${fmt(num(sc.oroBase))} DDE</span></div>
-      <div class="vc-caja"><span class="vc-caja-label">Tipo</span><span class="vc-caja-valor">${esc(t || '—')}${sc.jefe ? ' · jefe' : ''}</span></div>
+      <div class="vc-caja${K.tipoAyuda && K.tipoAyuda(t) ? ' con-tip' : ''}"${K.tipoAyuda && K.tipoAyuda(t) ? ` data-tip="${esc(K.tipoAyuda(t))}"` : ''}><span class="vc-caja-label">Tipo</span><span class="vc-caja-valor">${esc((K.tipoNombre ? K.tipoNombre(t) : t) || '—')}${sc.jefe ? ' · jefe' : ''}</span></div>
     </div>
     <div class="hint" style="margin-top:6px"><b>Al morir suelta:</b> ${esc(K.dropsResumen(sc))}</div>`;
   }
@@ -150,7 +178,9 @@ const CreepLupa = (() => {
       const partes = [];
       partes.push(K.costoHabTxt(sc, h));
       if(num(h.cd) > 0) partes.push(`CD ${fmt(num(h.cd))}`);
-      const tip = `${partes.join(' · ')}\n${h.detalle || 'Sin descripción.'}`;
+      const IC = typeof ItemCorto !== 'undefined' && ItemCorto.detalleLista ? ItemCorto : null;   // 📋 la descripción y el cuadro único de detalle (P361)
+      const reglas = IC ? IC.detalleLista(h) : [];
+      const tip = `${partes.join(' · ')}\n${(IC ? IC.descripcion(h) : h.detalle) || 'Sin descripción.'}${reglas.length ? '\n📋 Detalle:\n· ' + reglas.join('\n· ') : ''}`;
       return `<span class="vc-chip con-tip" data-tip="${esc(tip)}">${esc(h.nombre || '(sin nombre)')}</span>`;
     }).join('');
 
@@ -189,7 +219,7 @@ const CreepLupa = (() => {
       <div class="view-info">
         <div class="view-title">${esc(sc.nombre)} <span class="vc-nivel">Lv ${fmt(num(sc.nivel))}</span></div>
         <div class="vc-cajas vc-2">
-          ${caja('HP', `${fmt(num(sc.hp))} / ${fmt(num(sc.hpMax))}`)}
+          ${caja('HP', `${fmt(num(sc.hp) + (typeof Combatiente !== 'undefined' && Combatiente.vidaExtraDe ? Combatiente.vidaExtraDe(sc.estados) : 0))} / ${fmt(num(sc.hpMax))}`)}
           ${caja('No2', `${fmt(num(sc.nitros))} / ${fmt(K.nitrosMax(sc))}`)}
         </div>
         <div class="sect-label" style="margin-top:12px">Estados alterados</div>
@@ -209,7 +239,7 @@ const CreepLupa = (() => {
       ${crits ? `<div class="vc-cajas vc-5">${crits}</div>` : ''}`)}
       ${(sc.pasivas || []).length ? seccion('Pasivas', `<div class="vc-chips">${sc.pasivas.map(p => `<span class="vc-chip" title="${esc(p.detalle || '')}">${esc(p.nombre)}${K.pasivaComprasCreep(p) > 1 ? ' ×' + K.pasivaComprasCreep(p) : ''}</span>`).join('')}</div>`) : ''}
       ${seccion('Habilidades', habsHtml !== undefined ? habsHtml : (habilidades ? `<div class="vc-chips">${habilidades}</div>` : '<div class="hint">Sin habilidades.</div>'))}
-      ${seccion('Manos', `<div class="vc-equipos">${armas}</div>`)}
+      ${seccion('Manos (armas, escudos y otros)', `<div class="vc-equipos">${armas}</div>`)}
       ${seccion('Equipo', equipo ? `<div class="vc-equipos">${equipo}</div>` : '<div class="hint">Sin equipo.</div>')}
       ${seccion('Cinturón', (sc.cinturon || []).length ? `<div class="vc-chips">${sc.cinturon.map(c => `<span class="vc-chip con-tip" data-tip="${esc(c.detalle || c.efectoDetalle || '')}">${esc(c.nombre || '(sin nombre)')}${num(c.unidades) > 1 ? ` ×${fmt(num(c.unidades))}` : ''}</span>`).join('')}</div>` : '<div class="hint">Sin consumibles.</div>')}
       ${seccion('Recompensas', recompensasVerHtml(sc))}

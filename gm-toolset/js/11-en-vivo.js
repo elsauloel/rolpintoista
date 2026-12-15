@@ -100,12 +100,15 @@ function creepPublico(sc, orden){
         .map(es => ({
           nombre: String(es.nombre).slice(0, 60),
           turnos: num(es.turnos),
-          permanente: !!es.permanente, ...(es.invulnerable ? {invulnerable: true} : {}),
-          ...((es.escudoMagicoActual !== undefined || num(es.escudoMagico) > 0) ? {escudo: num(es.escudoMagicoActual ?? es.escudoMagico), ...(es.excedenteVida ? {excedente: true, ...(es.excedenteTope ? {tope: num(es.excedenteTope)} : {})} : {escudoMax: num(es.escudoMagico)})} : {}), ...(es.armaduraRota ? {armaduraRota: true, stacks: Math.max(1, num(es.stacks) || 1)} : {}),
+          permanente: !!es.permanente, ...Combatiente.hastaPub(es), ...(es.invulnerable ? {invulnerable: true} : {}),
+          ...((es.escudoMagicoActual !== undefined || num(es.escudoMagico) > 0) ? {escudo: num(es.escudoMagicoActual ?? es.escudoMagico), ...(es.excedenteVida ? {excedente: true, ...(es.excedenteTope ? {tope: num(es.excedenteTope)} : {})} : {escudoMax: num(es.escudoMagico)})} : {}), ...(es.armaduraRota ? {armaduraRota: true, stacks: Math.max(1, num(es.stacks) || 1)} : {}), ...Combatiente.stacksAManoPub(es),
           ...(es.vigilancia ? {vigilancia: Math.max(1, Math.round(num(CreepCalculo.alcance(sc))))} : {}),   // 👁 Vigilancia: el alcance del disparo (el mapa, js/58)
+          ...(es.escudoElemental ? {escudoElemental: String(es.escudoElemental).slice(0, 20), escudoEsp: Math.round(Number(es.escudoEsp) || 0), escudoDe: String(es.escudoDe || '').slice(0, 80)} : {}),   // 🛡 Escudo elemental (vtt-hexgrid/js/106)
           ...Combatiente.atrapaPub(es),   // 🕸 la telaraña o la red, encima del token (el mapa, js/68)
           ...(es.marcado ? {marcado: true} : {}),   // ⚡ brilla y se lo ve en la niebla (el Rayo cargado, 2026-10-24)
+          ...(es.debilElem ? {debilElem: String(es.debilElem).slice(0, 20)} : {}), ...(es.multElem ? {multElem: String(es.multElem).slice(0, 60)} : {}), ...(es.debilTipo ? {debilTipo: Math.round(Number(es.debilTipo) || 0)} : {}),   // 🔥 débil a un elemento, ×2 (el Musgo carnívoro, 2026-12-09)
           ...(es.protege ? {protege: String(es.protege).slice(0, 80)} : {}),   // 🛡 el Escudo humano: a quién protege (el lazo del mapa, js/95)
+          ...(typeof EstadoCorto !== 'undefined' ? EstadoCorto.pub(es, 'hpTurno') : {}),   // 🔘 los números para el globo del token (2026-11-23)
           polaridad: es.polaridad === 'buff' || es.polaridad === 'debuff' ? es.polaridad : '',
           // Para el globito del mapa al pasar el mouse por el estado.
           detalle: String(es.detalle || '').slice(0, 300),
@@ -185,6 +188,7 @@ async function gmTarjetasFaltantes(docs, creeps){
 async function gmGuardarTick(forzar){
   const g = gmVivo;
   if(!g.activo || !g.listo || g.escribiendo) return;
+  gmCaidasRevisar();   // 💀 por si algún camino cambió la vida sin redibujar
   const ahora = Date.now();
   if(g.reintentarDesde && ahora < g.reintentarDesde && !forzar) return;
 
@@ -312,6 +316,55 @@ function gmMarcarGuardado(sc, orden, firma){
   delete gmVivo.sucios[sc.id];
 }
 
+/* ---------- 💀 Un creep que cae desde GM Tools (2026-11-23, P270: «si un creep cae desde GM Tools… no debería ser así») ----------
+   La vida de un creep cambia acá por muchos caminos (el recuadro de HP, «Recibe daño», el Mantenimiento con su veneno, una habilidad, un estado…).
+   En vez de tocar cada uno, se mira cada creep contra la última vida que se le vio: si pasó de tener vida a 0, se le van los estados con el mismo
+   corte que el mapa (Combatiente.caerSiCayo: queda lo del equipo, lo derivado y la Llama sin usar) y se cuenta «💀 X cayó: se le fueron N estados (…)».
+   Corre al principio de renderAll y de cada vuelta del guardado. Lo que llega de otra pantalla (el mapa ya lo limpió en modificarCreep) no tiene
+   nada que sacar, así que no se repite la línea. Un creep que se ve por primera vez (al cargar) solo se anota. */
+const gmCaidaHp = new Map();   // id → la vida que se le vio la última vez
+function gmCaidasRevisar(){
+  if(typeof Combatiente === 'undefined' || typeof creepsReales !== 'function') return;
+  const vistos = new Set();
+  creepsReales().forEach(sc => {
+    if(!sc || !sc.id) return;
+    vistos.add(sc.id);
+    // 🩸 La vida no baja de 0 (2026-11-24, P292): la red de seguridad de todos los caminos, y un creep guardado de antes con vida negativa se ve
+    // (y se guarda) en 0. Antes de mirar la caída, así «cayó» sigue igual.
+    gmVidaNoNegativa(sc);
+    const antes = gmCaidaHp.get(sc.id);
+    gmCaidaHp.set(sc.id, num(sc.hp));
+    if(antes === undefined || !gmVivo.activo) return;
+    const sigilo = (sc.estados || []).some(e => e && e.activo !== false && String(e.nombre || '').trim().toLowerCase() === 'sigilo');
+    const sac = Combatiente.caerSiCayo(sc, 'estados', antes);
+    if(!sac.length) return;
+    CreepCalculo.vidaAlDia(sc);   // ❤ un estado con Vida +N que se fue
+    (Combatiente.tomarRecortesVE ? Combatiente.tomarRecortesVE() : []).forEach(r => setTimeout(() => toast(Combatiente.recortarVidaExtraTxt(r)), 0));   // ❤ (P355)
+    gmCaidaHp.set(sc.id, num(sc.hp));
+    const txt = Combatiente.caidaTxt(sc.nombre, sac);
+    setTimeout(() => {
+      toast(txt);   // (el toast ya queda en el historial de la sesión)
+      if(gmCaidaPublica(sc, sigilo)){ try{ mesaLinea(txt, 'recordatorio'); }catch(e){} }
+    }, 0);
+  });
+  for(const id of [...gmCaidaHp.keys()]) if(!vistos.has(id)) gmCaidaHp.delete(id);
+}
+// 🩸 Deja en 0 la vida de un creep que quedó negativa (por un camino viejo o un creep guardado así). → true si la corrigió.
+// Los que se corrigen al cargar se anotan en gmVidaCorregida para guardarlos ya en 0 (gmProcesarSnapshot).
+const gmVidaCorregida = new Set();
+function gmVidaNoNegativa(sc){
+  if(!sc || !(Number(sc.hp) < 0)) return false;
+  sc.hp = 0;
+  if(sc.id) gmVidaCorregida.add(sc.id);
+  return true;
+}
+// ¿Los jugadores lo conocen? Como creepCaidaContar del mapa: con token no oculto que ya se vio (revelado) y sin estar en sigilo al caer. Si no, solo el GM.
+function gmCaidaPublica(sc, sigilo){
+  if(sigilo || typeof tokensGMInfo === 'undefined') return false;
+  for(const info of tokensGMInfo.values()){ const t = info.get(sc.id); if(t && !t.oculto && t.revelado) return true; }
+  return false;
+}
+
 async function gmProcesarSnapshot(snap){
   const g = gmVivo;
   if(!g.listo){
@@ -324,6 +377,8 @@ async function gmProcesarSnapshot(snap){
       renderAll();  // normaliza los creeps
       S.creeps.forEach((sc, i) => {
         gmMarcarGuardado(sc, i, docs[i].data().firma || '');
+        // 🩸 Guardado de antes con la vida negativa (P292): ya se ve en 0; se vuelve a guardar solo, en 0.
+        if(gmVidaCorregida.delete(sc.id)) gmVivo.ultimo[sc.id].json = '';
         // Creeps guardados con el formato viejo (vida en números a la vista de
         // todos): se vuelven a publicar solos con solo el porcentaje.
         const r = docs[i].data().resumen;
@@ -331,7 +386,7 @@ async function gmProcesarSnapshot(snap){
         // Los guardados antes de que la 🪪 tuviera arma, equipo y nota en lo público (2026-10-09): se vuelven a publicar solos.
         if(docs[i].data().equipoNombres === undefined) gmVivo.ultimo[sc.id].publico = '';
         // El equipo de un creep vivo se ve solo por lo que es (2026-10-13): si lo publicado no coincide, se vuelve a publicar.
-        { const tp = CreepCalculo.tarjetaPublica(sc), dd = docs[i].data(); if(dd.armaNombre !== tp.armaNombre || JSON.stringify(dd.equipoNombres || []) !== JSON.stringify(tp.equipoNombres) || JSON.stringify(dd.manosNombres || []) !== JSON.stringify(tp.manosNombres)) gmVivo.ultimo[sc.id].publico = ''; }
+        { const tp = CreepCalculo.tarjetaPublica(sc), dd = docs[i].data(); if(dd.armaNombre !== tp.armaNombre || JSON.stringify(dd.equipoNombres || []) !== JSON.stringify(tp.equipoNombres) || JSON.stringify(dd.manosNombres || []) !== JSON.stringify(tp.manosNombres) || Number(dd.botella || 0) !== tp.botella) gmVivo.ultimo[sc.id].publico = ''; }
       });
       toast(`${creeps.length} creep(s) cargados de la mesa`);
       gmTarjetasFaltantes(docs, creeps);

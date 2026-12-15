@@ -7,6 +7,386 @@
 >
 > Cómo: partida «Claude · pruebas» (`?partida=YWjRbx7eJlqQpL1wtCKH`), las dos cuentas de Chrome (jugador y GM), la Botonera nueva del mapa y
 > capturas. Al probar algo: pasarlo a «Probado» con fecha, qué se vio y si hubo que arreglar algo.
+>
+> **Desde el 2026-11-24** las pruebas generales arrancan en el mapa **«Prueba · General»** de «Claude · pruebas 2» (un personaje por jugador, dos
+> invocaciones —la del Jugador 1 vuela—, siete creeps de rol distinto, sólidos y lugar libre) y al terminar se vuelve a su foto con
+> `herramientas/mapa-general/restaurar.js` (ver `docs/memoria-claude.md`, «Dónde se prueba»).
+
+## 🐉 Bestiario esencial (2026-12-09)
+- [x] 🐜 **Hormiga soldado**: tres creeps del mapa convertidos en hormigas alrededor del Blanco J1: «Todas a una» → «2 aliados rodean a Blanco J1 → +1
+  PdG y +2 dados de su arma», −4 No2, cooldown 3; la Táctica de enjambre de una hormiga con otra pegada, +1.
+- [x] 🌿 **Musgo carnívoro** (un creep convertido, a 3 casillas del Blanco J1): Débil al fuego publicado y visto igual por GM y J1 («débil al fuego
+  ×2», la marca 🔥 en el token); **Lianas**: el cuadro del duelo («PdG contra Evasión», sin Parry), 3 contra 2 → lo arrastró 2 casilleros hasta dejarlo
+  pegado y quedó Desequilibrado. Falta en una sesión real: la Fotosíntesis voraz (cura 10, cooldown 4; probada en las pruebas automáticas) y un golpe
+  de fuego de verdad contra él.
+- [ ] 🐻 **Oso pardo joven**: el Zarpazo erguido (anunciarlo y, al turno siguiente, el golpe) deja Sentado y no empuja. Comprobado en las pruebas
+  automáticas (el golpe lleva Sentado, el de las demás bestias sigue empujando); falta verlo en un combate con turnos.
+- [x] 🦉 **Búho cazador** (un creep convertido, a 3 casillas del Blanco J1): **Silencio nocturno** lo deja con Vuela y Sigilo; para J1 desaparece y
+  queda el «?» donde se escondió (entró en sigilo a la vista: «se sabe dónde se escondió»). Falta en una sesión real: la Picada silenciosa por la
+  espalda acercándose con Paso ligero (que no lo oigan a 3 casilleros).
+- [x] 🥷 **Paso ligero, el aviso** (2026-12-09, dueño: cartel, Crónica y «🥷 Paso ligero» flotando): en modo combate, un creep con Paso ligero que
+  pasa de 2 a 1 casilla por la espalda del Blanco J1: a J1 le sale el cartel «🥷 Paso ligero — … llegó a la espalda de Blanco J1 sin hacer ruido
+  (Paso ligero): no le dio tiempo a darse vuelta» con «¡Por la espalda!», queda en la Crónica y flota «🥷 Paso ligero» sobre el que llegó; no le
+  ofrece darse vuelta. ✔ (mismo día) **Trabado hasta el primer ataque**: J1 no puede girar (el ↻ vuelve atrás con «🥷 … no te da tiempo a darte
+  vuelta. Después de su primer ataque, sí»; el GM sí puede); el búho ataca y en la tirada de PdG sale resaltado **«🗡 Por la espalda +2 PdG (1 por
+  Paso ligero)»** (y la fórmula dice «1d10 +2 por la espalda»); al terminar el duelo a J1 le sale «🥷 Te atacó por la espalda: ahora sí puede darse
+  vuelta» con ↻ Darse vuelta / Seguir así. Falta en una sesión real: el giro a mano trabado (en la prueba se comprobó la traba, no el arrastre del ↻).
+
+## 💍 Los Buenos de los anillos Comunes (2026-12-09)
+✅ Probado en el mapa (2026-12-09, «Prueba · General», con los anillos puestos al Blanco J1): el resumen publica Puntería Certera (PdG +3, daño +1)
+y la brasa (fuego +3, Res. fuego +1); el salto del rayo con el de tormenta hace 1 más por salto (8 → 5 → 3 → 2; sin él, 8 → 4 → 2 → 1); al
+empezar el combate la Fuerza del Toro da dos usos («1 de 2», «2 de 2»); al terminar, el cuero de troll pregunta dos veces y repara dos piezas
+distintas (4/6 → 5/6 cada una). Los que solo cambian el número usan el mismo código que el Común.
+- [ ] En una sesión real: el +1 de daño de Puntería Certera (y el Ef.Esp de Foco Arcano) en un duelo después de dos rondas quieto.
+
+## 💍 Los siete anillos nuevos (2026-12-08) — lo que falta con clics
+✅ Probado en el mapa del GM (2026-12-08, «Prueba · General», llamando a las funciones del mapa con los anillos puestos al Blanco J1): el Hambre lo
+curó 1 al pegar (45 → 46), la Transmutación devolvió 2 SP de 10 de daño especial, y el Espejito de colores (puesto al 100 %) le rebotó el Veneno al
+Warrior · Hachero; las tres líneas salen en la Mesa. Caracol, péndulo, hambre al terminar el turno, pastor y regateo: con las pruebas de la ficha.
+✅ Con el orden de turnos de verdad (2026-12-08: el GM aprieta ▶ Siguiente, cinco rondas con el Blanco J1, su Abeja y el Warrior): el Caracol
+suma el escudo 0 → 2 → 4 → 6 al terminar cada turno quieto, el Péndulo cambia en cada turno (PdG o Evasión +1) y el Pastor deja jugar a la Abeja
+sin cobrarle No2 ni SP a J1; todo sale en la Mesa. El Regateo, en una tienda de prueba abierta desde el mapa: precio de lista tachado y −10 %.
+El maldito del hambre Bueno (2026-12-08, cura 3 y saca 2): al pegar, 30 → 33; cada turno que terminó sin pegar, 33 → 31 → 29.
+Arreglo que salió de acá: los pasos del orden (inicioPaso, movidoPaso) no quedaban bien guardados en la ficha y un valor viejo hacía creer que se
+había movido: el Caracol y también Meditar (las babuchas) no andaban (`FichaGuardado`, parte «general»).
+
+## 🦇 El Mordisco del Murciélago de la peste (2026-12-08)
+✅ Probado con clics (2026-12-08, «Prueba · General», GM y Jugador 1): a la Abeja de prueba del J1 se le puso el Mordisco del murciélago (armado con
+`Transformacion.plantillaCreep`) y mordió al Warrior · Hachero. La declaración dice «perfora 1»; el cuadro del duelo muestra en «Efectos del golpe»
+«Herida sombría · siempre · Si hace daño, deja Herida sombría 2 turnos» y el botón «✔ Aplicar Herida sombría (2 turnos) sobre Warrior · Hachero»;
+entró 1 de daño (6 − Defensa 5), al aplicarla el token mostró 🌑, la Mesa dijo «Le bajó 1 de vida. Quedó con Herida sombría.» y en la ficha del
+creep quedó el estado con 2 turnos y `sinCura`. **Falta:**
+- [ ] Invocarlo de verdad desde la bolsa (🎒) en lugar de cambiarle el arma a otra invocación, y ver una cura rebotar mientras dura.
+- [ ] Un golpe que la Defensa para entero: que no ofrezca la Herida sombría.
+
+- [ ] **Arreglado sin ver (2026-12-08):** el botón «Aplicar …» de los efectos del golpe aparecía mientras el daño todavía se estaba aplicando, y
+  apretarlo ahí no hacía nada (pasó desde la pantalla del GM). Ahora, hasta que termina el daño, dice «⏳ Se aplica cuando termine de aplicarse el
+  daño…». Ver que el botón aparezca después y que ande al primer clic.
+
+## 🪨 Las hondas nuevas (2026-12-08) — lo que falta con clics
+- [x] Con la Honda de tiento, J1 (Rango 6, Fuerza 6): alcance 6 al apuntar (antes, 3) y el duelo «descuenta 3 No2». Visto (2026-12-08).
+- [x] La honda volvió a costar como cualquier arma de Tipo 10 (dueño, 2026-12-08): el primer tiro descuenta 5 No2, el segundo 10. Visto (2026-12-08): «Honda de tiento: −10 No2 · ataque 3 con esta arma»; el daño, 1d10+6 (el Dmg entero).
+- [x] La honda no pega de cerca (dueño, 2026-12-08): al apuntar, brillan solo los que están a 3 o más; uno a 1 o 2 pregunta «Muy cerca para la honda» (Tirar igual / Elegir otro). Visto con J1 a 2 del Hachero (2026-12-08): el Hachero no brilla, los de 3 a 6 sí, y al elegirlo sale el aviso.
+- [x] Con un creep con honda y con el arco (2026-12-08): el Tirador con la Honda de tiento, a 2 de J2: J2 no brilla («de 3 a 8 casilleros») y al elegirlo sale «Muy cerca para la honda». J1 con el Arco de rama, pegado al Hachero: «de 2 a 10» y al elegirlo sale «Muy cerca para el arco» (antes ese aviso no salía).
+- [ ] Falta ver el segundo tiro del turno (6 No2) y el tercero (9).
+- [x] «Blanco en movimiento» (Honda del baqueano, Arco de liebrero): el cartel 🏷 sobre el rival que se movió 3 o más en su último turno. Visto (2026-12-08): el Hachero caminó 4 en su turno (GM) y en la pantalla de J1 apareció el cartel y «con bono: Warrior · Hachero (blanco en movimiento)».
+- [x] Derribar de las hondas, al pegar: visto (2026-12-08, Honda de tiento): «Efectos del golpe» tira el d4 (Derribar 25 %, funciona con 4) y queda en la Mesa. Pajaritos y Demora van por el mismo camino (`efectosGolpe`): no se probaron aparte.
+
+## 🏷 Aviso de bono al elegir a quién atacar (2026-12-08)
+- [x] Con la Ballesta del matarife (Leña al caído) y el Hachero al 40 %: al tocar Atacar, el Hachero muestra un cartel dorado que late
+  «🏷 Leña al caído» y el aviso dice «🏷 con bono: Warrior · Hachero (leña al caído)». Los demás, sin cartel. Visto en el mapa.
+- [x] **Cuerpo a cuerpo también** (dueño, 2026-12-08: «aunque no estén en su rango… el atacante puede cancelar, moverse hasta el que tiene
+  ventaja»): con el Puñal de sombra, J1 en sigilo y el Hachero de espaldas a varios casilleros, el Hachero muestra «🏷 Por la espalda». Visto.
+  (Las armas cuerpo a cuerpo del catálogo hoy solo tienen ese bono contra una condición del rival.)
+- [x] **Tiro al vuelo** (2026-12-08): J1 con el Arco de rama y el Hachero con el estado Vuela → cartel «🏷 Tiro al vuelo» y, en el duelo,
+  «tiro al vuelo: +2 PdG». Visto. Dos arreglos en el camino: un jugador no veía que un creep vuela (solo el GM: ahora sale de sus estados
+  públicos, js/04 statPiesDe) y el cartel «DÉBIL A DISPAROS» tapaba al de bonos (ahora va arriba, js/89).
+
+## 🏹 Los arcos Buenos y Tiro al vuelo (2026-12-08) — falta con clics
+- [x] **Tiro al vuelo** (visto 2026-12-08, ver arriba; arcos de rama, bañado, víbora, cazador de pájaros, cuerno, largo de cazador, halconero): +PdG contra un token que vuela o
+  levita (la Avispa o el Murciélago de la bolsa), y que contra uno que no vuela no aparezca.
+- [ ] La **Punta de diamante** contra Defensa 10 (antes 12).
+- [ ] Un par de los nuevos con clics: carroñero (Leña al caído + Contra el Marcado), escolta (Tirador de apoyo), porfiado (Remachadora).
+
+## 🎯 Las ballestas Buenas (2026-12-08) — lo que falta con clics
+
+Probado con clics («Prueba · General», Jugador 1): la Ballesta del matarife contra el Warrior · Hachero al 40% de vida → el duelo dice «golpe de
+gracia: +3 de daño» en la declaración. **Falta:**
+- [ ] Ver el daño final con el +3 sumado (la prueba llegó a la declaración del duelo) y que contra un rival con más de media vida no aparezca.
+- [ ] La Recarga 1 «rápida» (Ballesta de palanca): cuánto cobra el segundo y el tercer tiro.
+- [ ] La Doble cuerda (2, 2, 4, 6, 8 No2) y el Tiro rápido.
+- [ ] «Dado cargado» (Ballesta del tirador fino): el d20 de más en el crítico, que se quede con el mejor.
+- [ ] La Ballesta de las brasas: el cargador de 1 y el carcaj integrado +2.
+
+## ❤🌀🐝😵 Cuatro de la cola (2026-11-30, P430) — lo que falta con clics
+
+Probado con clics en «Prueba · General» (GM y Jugador 1): −5 en la vida de la Abeja de prueba desde la ficha suelta → 0 con el aviso; el Remolino de
+Blanco J1 con Puntería certera (Hachero al lado) → el aviso al dar el paso, con «Cancelar» (gira desde su casilla, conserva el bono) y con «Moverme
+igual» (se mueve y lo pierde); el Hachero ataca a la Abeja → «invocación de Blanco J1» en las dos pantallas; una abeja invocada en combate → 😵 en el
+token, en ◎, en la ficha lite y en la franja de la ficha suelta, y se va al terminar su primer turno. **Falta:**
+- [ ] El Remolino **sin nadie al alcance** con el bono activo: primero «¿Querés ejecutarlo igual?» y recién después, al elegir la casilla, el aviso
+  del bono (el orden está asegurado en el código y en las pruebas automáticas, pero no se vio con clics). También con el Foco o una Apuntada (solo
+  se probó Puntería certera) y con una invocación o un creep que usa el Remolino.
+- [ ] El recuadro de HP de un creep en GM Tools escribiendo un negativo (ahora usa la misma pieza común: el texto no cambió).
+- [ ] «invocación de …» en la lista «¿A quién atacás?» de la ficha suelta (sin mapa) y con el token del dueño fuera del mapa (tiene que decir solo
+  «invocación»).
+
+## 👂👀 Los avisos de la espalda y 🥷 «¡Revelado!» (2026-11-30, P429) — lo que falta con clics
+Probado (cola199, «Prueba · General», GM, Jugador 1 y Jugador 2): Blanco J1 a la vista camina a 3 casillas detrás del Warrior · Hachero → nada; a 2 →
+«👂 Pasos a tu espalda» al GM; en Sigilo camina hasta 2 detrás → nada; sale del Sigilo ahí → «👀 Alguien apareció a tus espaldas» y con «↻ Darse
+vuelta» el Hachero gira; Blanco J1 sale del Sigilo lejos de todos → en la pantalla del GM el humo, la aparición y el cartel (video), y en las del
+Jugador 1 y el Jugador 2 (que ya lo veían) nada. **Falta:** un creep que sale del Sigilo (o se delata al atacar) a la vista de los jugadores;
+alguien que sale de una nube; el GM que muestra un token oculto (🙈 → 👁); «reducir movimiento» (solo el cartel); el aviso «apareció» flanqueado;
+una invocación o un refuerzo que aparece a la espalda; un personaje que recibe el aviso (un creep que se revela a su espalda).
+
+## ⏱🌀 La cuenta del duelo aparte y los pulsos del portal (2026-11-30, P421, P323, P423) — lo que falta con clics
+Probado (cola192): la cuenta del Jugador 1 en Sigilo, con y sin otro duelo abierto; los pulsos de Invocar portal (escondido, a la vista, con
+«reducir movimiento»). Falta:
+- La cuenta con un **creep escondido** (el GM es quien lo maneja: usa el reloj de su pantalla) y con un **Barrido** (el duelo aparte con arma).
+- La cuenta con la **ficha suelta** (sin el mapa: 40 s sin «esperando»).
+- Los pulsos de la **Trampa de teleport**, el **Town portal**, la **Varita del portal**, el **Glifo** y el **Portal cósmico** (por código van igual).
+- Un token que **sale de una nube** o de la niebla por un portal: quien no lo veía adentro ve solo el punto de llegada, sin hilo.
+- Con «reducir movimiento» en la pantalla del **jugador** que pasa.
+
+## ☁ Nubes que tapan: lo decidido el 2026-11-29 (P408, P409, P410, P412, P414, P415, P264, P417) — lo que falta con clics
+
+Probado con clics (GM y Jugador 1): la Varita de niebla y la Bola de humo fuera de Rango / sin verla / adentro; su ⏳ por los turnos del Jugador 1 en
+combate; el Sigilo detrás de una nube con el cono del Hachero cortado; el Mago · Piromante adentro de una nube con el Muro de fuego y Lengua de fuego
+(la Mesa igual en las dos pantallas); la Niebla de confusión rosada. Falta:
+- La **Polvareda** / **Bomba de humo** de un creep y la del **Asalto** en combate: que la nube dure hasta el próximo turno de quien la puso (no hasta el
+  próximo pase de ronda).
+- El **Virote de humo**: su nube con el ⏳ por los turnos del que disparó.
+- **P264 con el Jugador 2 conectado** (tres pantallas a la vez) y los caminos de salida: cancelar con Esc al elegir dónde va la zona, o apuntar con
+  una habilidad a un aliado (la línea tiene que salir enseguida, con «Alguien» o la acción incierta, igual en todas).
+- **P417**: un creep en una nube al empezar su turno (la tarjeta tiene que decir «Es el turno del GM» a los jugadores) y un creep en una nube que usa
+  un consumible (sin nombrarlo).
+- **P415**: abrir una ficha que ya tenía la «Bomba de humo» consumible y ver que pasa a «Bola de humo» (con sus unidades).
+
+## 💾 El orden de turnos ya no se pisa entre pantallas (2026-11-29) — lo que falta con clics
+
+Probado con clics: Iniciar con una pantalla atrasada, Iniciar recién vuelto de otro mapa, dos Iniciar seguidos, ▶ Siguiente / Terminar mi turno / ➕
+a la vez que un jugador cambia su número, pasar a la ronda 2. Falta:
+- [ ] **La ✕ de una fila** a la vez que otra pantalla cambia algo (probado en las pruebas automáticas).
+- [ ] **Una pestaña dormida de verdad** (dejar una pestaña del mapa en segundo plano un rato largo y tocar su orden al volver).
+- [ ] **Los efectos de orden** (Degollar, la Demora, Toque de carga, Mufa, Prisa) en un combate con dos pantallas: que sigan andando igual.
+- [ ] **Una partida real** con varios jugadores: que nada tarde de más al pasar el turno (ahora cada guardado espera la respuesta de Firebase).
+
+## ❤ La vida que sigue a los estados de vida máxima (2026-11-29, P386 la B, P404) — lo que falta con clics
+
+Probado con clics: un personaje (+10 Hp.Max: llega, a mano, herido, por turnos), un creep (+2 Con: llega, a mano herido, por turnos) y una invocación
+(+2 Con: llega, a mano herida). Falta:
+- [ ] **Un personaje con un estado de Con** (+2 Con) por clics (probado en las pruebas automáticas).
+- [ ] **Desde la ficha suelta**: sacar el estado con la ✕ del chip y con «Limpiar» (va por el mismo guardado; no se probó con clics).
+- [ ] **Desde GM Tools**: sacar un estado de Con de un creep con la ✕ de su tarjeta.
+- [ ] **Al caer y al volver** con un estado de vida máxima puesto (la Llama, el Pacto, el Ankh): la vida de la forma de volver, sin restar nada más.
+- [ ] **Una invocación por turnos** (el Mantenimiento de las invocaciones del Jugador 1).
+
+## ☁ El estado «En la nube» (2026-11-29, P398) — lo que falta con clics
+
+- [ ] **Delatado:** atacar desde la nube → el ☁ pasa a gris con «Atacaste desde la nube…»; al moverse o pasar la ronda vuelve al de siempre.
+- [ ] **Marcado adentro de la nube:** el ☁ en gris con «Estás Marcado: la nube no te oculta».
+- [ ] **Una invocación y la Bomba de humo:** probado con una niebla puesta por el Jugador 1 y Blanco J1; falta una invocación adentro y la nube de la Bomba de humo.
+
+## ⟳ El GM le pasa la ronda al que no está (2026-11-28, P389 A) — falta con clics
+
+- [ ] **Con orden de turnos:** un personaje cuyo jugador no está (el GM lo cubrió en la ronda anterior): al empezar su turno, el «▶ Empieza el turno»
+  se aplica solo a los ~6 s, con «lo aplicó el GM»; si el jugador está y toca «✔ Aplicar» antes, no se aplica dos veces.
+- [ ] **💤 Inactivo:** un personaje marcado inactivo sin su jugador: al pasar de ronda no le pasa nada (ni reporte) y su marca de Mantenimiento queda
+  al día; al volver el jugador, no le corre nada de golpe.
+
+## 🧪 Pasada de pruebas del 2026-11-21: lo que había quedado sin ver de las tareas del 20 y el 21
+
+(Claude, con clics de verdad en «Claude · pruebas 2», mapa «Prueba · R4 M4», GM + Jugador 1 + Jugador 2 en tres pantallas. Lo que se armó por datos
+—dar una pasiva, acomodar tokens, dejar un orden de turnos sin iniciar, elegir el número de una tirada con «✍ Elegir manualmente»— está dicho en
+cada renglón. Capturas fuera del repo, en `cola38/`.)
+
+### Tanda 1 · turnos, ataques, fin de combate y botín
+
+- [x] **▶ Iniciar combate, lo que faltaba:** con una **invocación** primera en la lista (Abeja de prueba, con 1 No2): arrancó con 4 / 4 y a su dueño le
+  salió «▶ Empieza tu turno»; **«▶ Iniciar sin cambiar el modo»**: el mapa siguió en narrativo y el orden arrancó igual; **«⏭ Pasar el turno sin
+  iniciar»** (desde ▶ Siguiente): pasó al segundo, nadie recargó No2 y el botón «Iniciar combate» no volvió a salir; **un caído primero en la lista**
+  (Blanco creep con vida 0, puesta por datos): el combate empezó con el siguiente («turno de Blanco J1»). El orden se armó por datos; los botones,
+  con clics.
+- [x] **🐝 Táctica de enjambre** (la pasiva se le dio por datos al Peleador 5, con Blanco creep pegado): en el **ataque de oportunidad** («🐝 Táctica
+  de enjambre +1: 1 aliado al lado», tirada «1d10 +1 enjambre»), en el **contraataque** (Devolver gentileza, también dada por datos: «1d8+1 +1
+  enjambre») y en una **habilidad que pega con el arma** (Puño de roca: la declaración lo dice).
+- [x] **🪝 Arrastrar hecho por un creep** (Peleador 5; su tirada elegida a mano en 20): a una **invocación** (la Abeja: quedó pegada y «Desequilibrado
+  hasta el fin del turno de Peleador 5») y a un **personaje** (Blanco J1, 2 casillas); al apretar ▶ Siguiente se les fue a los dos.
+- [x] **🏁 Finalizar combate → ▶ Avanzar → 📢 Publicar, con el GM mirando otro mapa** («Prueba · L7 L8») y con el orden de turnos armado: la ventana
+  contó los creeps del mapa publicado; a los dos jugadores les salió «Batalla terminada» con **+351 XP** (el paso 4 del GM decía «⬆ con estos 351
+  sube a nivel 3»); al cerrar el botín, el mapa **publicado** volvió a narrativo y el que miraba el GM no cambió; el orden de turnos quedó como
+  estaba (P252); a cada jugador (también al **Jugador 2**) le salió «🎁 Botín concluido» con el renglón «🌿 Modo narrativo». Sin ítems en el botín:
+  la XP se cargó sola y pasó lo mismo.
+- [x] **🩺 «Cómo quedó el grupo» al pasar a Combate**, mirado abierto: no lleva la franja de «volvió a narrativo».
+- [x] **Lo de «una vez por combate» al cerrar el combate:** a Blanco J1 se le liberaron sus habilidades. **❌ Falló una cosa, arreglada:** con el GM
+  mirando otro mapa que el publicado, a los **creeps** del combate no se les liberaba (la pantalla del GM solo conoce los creeps del mapa que
+  mira). Ahora los busca por los tokens del mapa publicado (`vtt-hexgrid/js/25-anillos.js`, `unaVezAlTerminar`); repetido con clics después del
+  arreglo: se liberó.
+- [x] **Otro combate después de Publicar:** el primer ataque del combate nuevo volvió a costar como primero (Peleador 5: 5 No2; Blanco J1: «1.º
+  ataque»). Con una **Ballesta del sereno** («llega cargada», dada por datos): el primer disparo «gratis», el segundo 4 No2, y en el primer turno
+  del combate nuevo otra vez «0 No2 · 1.º ataque».
+- [x] **🎁 El botín minimizado, con dos jugadores:** el Jugador 1 lo minimizó (pastilla «Botín abierto · tocá para volver» y el 🎁 del costado), el
+  Jugador 2 reclamó; al volver, el Jugador 1 vio «Blanco J2 1» y el botón «⚔ Disputar». De la ventana del botín a «🎒 Mochila y equipo» y Esc: volvió
+  al botín. **En medio de una disputa:** con el botín minimizado, el piedra, papel o tijera siguió a la vista; lo ganó el Jugador 1 y al volver el
+  ítem decía «es tuyo».
+- [ ] **⚠ Visto una sola vez, sin poder repetirlo (3 intentos):** después de «▶ Iniciar combate → ⚔ Pasar a Combate e iniciar → Empezar registro
+  nuevo», con un creep primero en la lista y el GM recién vuelto de mirar otro mapa, el combate quedó **como sin iniciar** (volvió a salir el botón
+  «▶ Iniciar combate», y la Mesa decía «▶ Empieza el combate» sin nombrar de quién era el turno). Anotado en la cola para mirarlo.
+
+### Tanda 2 · resurrección, carteles de inmunidad, debuffs tras el Pacto y pasar cosas
+
+- [x] **☥ «¿Con qué volvés?» con tres formas** (Pacto + Ankh en el cinturón + Llama de Fénix, puestos por datos; el golpe de 999, con el menú de
+  vida del token): salieron las tres opciones; al elegir **🔥 la Llama de Fénix** volvió con toda la vida, quedó solo «Invulnerable», se le fueron
+  Veneno y Bendecido (cartel «☥ Volviste: se te fueron los estados» y línea en la Mesa) y el Pacto y el Ankh quedaron guardados.
+- [x] **🔥 Un creep con la Llama de Fénix, por un golpe** (el estado se le puso por datos): revivió con 60 de vida, Titilando, y se le fueron los
+  otros estados.
+- [x] **🛡 «INVULNERABLE» en un golpe a un creep invulnerable:** el Jugador 1 le disparó (antes, el cartel «✨ Es invulnerable… ¿Atacarlo
+  igual?»); al cerrar el duelo, el cartel azul-plateado sobre el creep en las tres pantallas, y en la Mesa «Invulnerable, el golpe no hizo nada».
+- [x] **🛡 Protección de jefe** (creep marcado como jefe por datos; el Stun, con «+ Estado» a mano): con **«Aplicar igual»** no salió cartel y el
+  Stun entró; con **«Aplicar la regla»** salió «INMUNE A STUN» en las tres pantallas y no entró.
+- [x] **🛡 Un token que esa pantalla no ve:** con el creep oculto por el GM (su botón 👁), el «INVULNERABLE» lo vio el GM y al Jugador 1 no le
+  apareció nada.
+- [x] **🎮 Debuffs después del Pacto con el GM teniendo el control:** el GM tomó el control de Blanco J1, lo tiró a 0 (lo salvó el Pacto), pasó la
+  ronda (el «▶ Empieza tu turno» le salió al GM) y, ya sin Invulnerable, le entraron un Veneno «de una zona» y un Miedo «de una trampa» (los dos
+  puestos en la cola de avisos por datos, que es lo que dejan una zona y una trampa) y un Pajaritos con «+ Estado» a mano.
+  **❌ Falló una cosa, arreglada:** con el token ya seleccionado, al tomar el control los círculos de Vida / SP / No2 del menú del token le quedaban
+  **apagados al GM** («solo lo cambia su dueño») y **prendidos al jugador**, hasta que cambiara otra cosa. Ahora se actualizan en el momento
+  (`vtt-hexgrid/js/10-hud-y-vida.js`, `hudUbicar`). Capturas de antes y después.
+- [x] **🤝 Pasar cosas entre el Jugador 1 y el Jugador 2** (cada uno en su pantalla): **en Combate**, la ventana dice «⚔ En combate, solo
+  ítems…» y no ofrece DDE ni despojos; un ítem ofrecido → **Rechazar** (vuelve, nadie paga) → ofrecido de nuevo y **Cancelar** (al otro se le va
+  el aviso) → ofrecido y aceptado (2 No2 cada uno, y la Mesa lo cuenta). **Fuera de combate:** 10 DDE, 2 despojos normales y 1 **despojo
+  especial** (una «Escama de prueba» cargada por datos): cambiaron bien los números de los dos. (Los números de la ventana se escribieron por
+  script; los botones, con clics.)
+- [x] **🛡 El Equipo abierto con el 🛡 del token** (⋯ → 🛡), en combate: abre «Equipo y mochila» adentro del mapa.
+- [ ] **Sin ver todavía del cartel de inmunidad:** el daño de un elemento al que es inmune desde una zona, una trampa, el Escudo elemental, el
+  rayo en cadena y el elemental de un arma; «INMUNE A LO SINIESTRO»; Vuela, Arma natural y Coagulación; dos carteles distintos a la vez.
+
+### Tanda 3 · Dar a un jugador y el carcaj adentro del mapa
+
+- [x] **🎁 Dar a un jugador, lo que faltaba:** (a) con el **GM teniendo 🎮 el control** del personaje, el cartel «El GM te dio algo» le salió al
+  GM y no al jugador; (b) un **consumible que se apila** (Revive ×2 y después ×3): quedó una sola pila «Revive ×5»; (c) **dos regalos seguidos
+  sin aceptar el primero**: un solo cartel con los dos renglones. (d) A un personaje del propio GM: ➖ no se probó (en la partida de pruebas el
+  GM no tiene personaje, y quedó pedido no sumar personajes ahí).
+- [x] **🏹 El recuadro del carcaj adentro del mapa** (🛡 del token), **en combate**: las dos partes («Carcaj básico» y «✨ Proyectiles especiales»)
+  y cada botón con su precio («→ Carcaj (3) · 1 No2», «Cargar todo lo que entre · 2 No2»). Con **Extenuado**: 2 No2 por clase y 4 el «Cargar
+  todo», y cobró eso (6 → 4). **Sin No2 suficientes:** «No te alcanzan los Nitros… cuesta 4 y tenés 1» → **«Realizar de cualquier modo»**: lo
+  hizo, quedó en 0 y la Mesa lo anotó en rojo. El cartel **«¿Qué flecha?»** dice «3 en el Carcaj básico · 1 clase».
+  **❌ Falló una cosa, arreglada:** si el Extenuado llegaba con el Equipo ya abierto, los botones seguían diciendo el precio viejo («2 No2») y
+  cobraba 4 (el cartel de «no te alcanzan» sí decía bien). Ahora el Equipo abierto se redibuja cuando cambian los estados
+  (`vtt-hexgrid/js/11-botonera-nueva.js`, `bnDibujar`). Capturas de antes y después.
+- [x] **➖ Una invocación revivida con el ✚ de su token:** sacada de los pendientes (dueño, 2026-11-21: las invocaciones «no se reviven porque al
+  caer se desinvocan»). Cuando la Abeja de prueba quedó en 0 «desaparece: murió» y su token se va del mapa: es lo esperado.
+
+### Tanda 4 (segunda parte de la pasada, mismo día) · el clon de El origen, «Ver detalle», carteles de inmunidad y las reglas de Firebase
+
+(Claude, con clics. En «El origen · CLON de pruebas» —GM, Bizzante con el Jugador 1, Rockardo con el Jugador 2— y en «Claude · pruebas 2». Capturas
+fuera del repo, en `cola39/`. Por datos: acercar o alejar un token, armar un orden de turnos ya ordenado, una resistencia al fuego de 99, la Prisa
+vieja en un creep y un nombre viejo en un token; lo demás, con sus botones.)
+
+- [x] **🙈 Lo que no se nombra (clon):** (a) el Shockwave de Rockardo a la rata en sigilo: la Mesa y «Ver detalle del duelo» dicen «Alguien» y la
+  rata sigue escondida; **pero el cuadro del duelo, mientras se tira, la nombra** (→ P263); (b) el Ojo de asesino de la rata desde el sigilo, jugado
+  hasta el final: sale del sigilo y el resumen la nombra (es la regla); (c) con la rata en sigilo y envenenada, al empezar su turno a los jugadores
+  no les sale nada (ni tarjeta ni línea); (d) el Muro de fuego del Goblin Alquimista desde la niebla: «Alguien está realizando una acción
+  incierta» mientras lo arma; al aparecer el muro el goblin queda delatado y la línea queda distinta en cada pantalla (→ P264); (e) Bizzante en
+  sigilo: el GM no lo ve sin el 👁 y sus aliados sí (no cambió nada).
+- [x] **🕵 Zonas de riesgo con la niebla prendida (clon):** el Jugador 1 con Bizzante en sigilo: pintan solo los rivales que ve (ni el Arquero
+  tapado por la niebla ni la rata en sigilo), con la nota «solo de los rivales que ves». El GM con 🎮 el control de Bizzante en sigilo: pinta los
+  de todos los rivales, sin la nota. ➖ Sin ver: una invocación en sigilo, adentro de la niebla de una varita y con un Sólido tapando el cono.
+- [x] **💍 Puntería certera (clon, Bizzante):** con orden de turnos y un duelo abierto, al pasar a la ronda 2 el cartel «🎯 Puntería certera» le
+  salió al GM y, al jugador, esperó (reintenta hasta 25 s y sale igual); **un arrastre** (el gancho del Goblin rompehuesos) **no apaga el bono**
+  ni lo anota como movido; **sin orden de turnos:** en combate, caminar lo apaga y no hay cartel ni aviso; en narrativo, caminar no cuenta (no
+  gasta ni anota: el bono sigue). ➖ Sin ver: el Anillo de Foco Arcano, Dash / Salto / Carga / Takle / Parpadeo / interponerse, y un creep o una
+  invocación con el anillo.
+- [x] **💨 Prisa vieja en un creep (clon):** a la rata se le puso la pasiva con el formato viejo: su Iniciativa pasó de 11 a 16 y tiró 2d8.
+- [x] **🔍 «Ver detalle» («Claude · pruebas 2»):** una **trampa a la vista** armada (GM y jugador) y ya disparada («Ya se disparó: como trampa no
+  hace nada más»); el **Portal trampa** de un creep; el **hielo** de la Varita de la ventisca puesta por un personaje, con orden de turnos («1
+  turno (son turnos de Blanco J1…)», «De quién es: Blanco J1 (personaje)», «puede venir de un ítem (a mano)»).
+  **❌ Fallaron cuatro cosas chicas, las cuatro arregladas y vueltas a mirar:** (1) el cartel de arriba de una trampa mecánica decía «la dispara
+  cualquiera que la pise, también los aliados» (desde el 3/11 la disparan solo los rivales); (2) el cartel de una zona decía «quedan 2 turnos» y
+  la tarjeta «1 turno» (contaban distinto; ahora usan la misma cuenta, y «queda 1 turno»); (3) la tarjeta del Portal trampa no decía que te lleva
+  por un portal; (4) la tarjeta de la Mina del cazador no decía que solo se dispara pisando el centro (pisar el borde no la activa, y parecía una
+  falla). ➖ Sin ver: una trampa que deja zona, una zona de curación, un portal común y el Acelerador.
+- [x] **🛡 Cartel de inmunidad por elemento:** Blanco J1 con resistencia al fuego 99 pisa la Mina del cazador → «INMUNE AL FUEGO» en las tres
+  pantallas (espera a que se cierre el cartel de la trampa) y, por la Inmunidad a CC, «INMUNE A PAJARITOS» después; atacando a un creep con
+  Escudo ígneo → «INMUNE AL FUEGO» al cerrar el duelo. ➖ Sin ver: una zona, el rayo en cadena, el elemental de un arma, «INMUNE A LO
+  SINIESTRO» y dos carteles a la vez (salieron uno después del otro).
+- [x] **🔑 Las reglas de Firebase pegadas (2026-11-21):** «🙈 Volver a ocultar» una trampa a la vista quedó en 0,7 s y es la misma trampa (camino
+  nuevo); el mapa del GM le corrigió solo el nombre a un token de personaje. Sin errores de permisos en la consola.
+- [ ] **▶ «Iniciar combate» que queda como sin iniciar:** 6 intentos más (creep primero, el GM recién vuelto de otro mapa, también después de un
+  «Finalizar combate → Publicar» hecho mirando el otro mapa): **no se repitió**. Lo visto está en la entrada de la cola.
+
+### Tanda 5 (tercera parte de la pasada, mismo día) · cerrar desde GM Tools, maestrías y Aguante en casos raros, zonas e inmunidades
+
+(Claude, con clics, en «Claude · pruebas 2», mapa «Prueba · R4 M4», GM + Jugador 1 + Jugador 2. Capturas fuera del repo, en `cola40/`. Por
+datos: las pasivas y las armas de cada caso (también a la invocación), acomodar tokens al lado de alguien, las resistencias de 99, el Anillo
+de Foco Arcano, un orden de turnos ya ordenado y el número de algunas tiradas con «✍ Elegir manualmente». Lo demás, con sus botones.)
+
+- [x] **🏁 Cerrar el combate desde GM Tools** (🏁 Finalizar Combate → ▶ Avanzar → 5. Publicar → 📢, sin ítems): al Jugador 1 le salió «🎁 Botín
+  concluido» con el renglón «🌿 Modo narrativo»; el mapa del GM pasó solo a narrativo (el cartelito verde) y GM Tools avisó «Publicado ✓ … el
+  mapa volvió a modo narrativo». **Un jugador que entra más tarde** (el Jugador 2 abrió el mapa 11 minutos después): le salió su «Botín
+  concluido» con la XP, **sin** el renglón del modo del mapa (como tiene que ser).
+- [x] **⚔ Maestrías, casos raros:** una **invocación** con Maestría en armas punzantes (la Abeja, con su Cuchillo): 🔍 de Daño «1d4 + 6» con
+  el renglón de la maestría, y 🔍 de Atacar con «Maestría con esta arma»; el **contraataque** con cortantes (Devolver gentileza) dice en la
+  declaración «⚔ Maestría en armas cortantes: +1 PdG por ser contraataque»; el **arcabuz** con la Maestría en ballestas: no suma nada (los
+  arcabuces del catálogo no tienen Recarga → P265). ➖ Sin ver: Pegar fuerte con una maestría (no se llegó a darle la habilidad al creep) y el
+  golpe de ballesta con Perfora aplicado hasta el final.
+- [x] **🛡 Aguante de trinchera, casos raros:** una **invocación** con la pasiva y 2 creeps pegados: la declaración lo dice y la cuenta resta
+  «🛡 Aguante de trinchera: 2 enemigos pegados 2»; un **crítico** contra ella: «Crítico: no se resta la Defensa» (no suma, bien); la **ficha
+  lite** (F) trae el renglón «Aguante de trinchera: 2 enemigos pegados, ahora (también a la Defensa especial) +2»; la declaración de un
+  **hechizo** (Andanada arcana de un creep) lo dice; en una **zona** de fuego del GM, la cuenta resta «(a la Defensa especial) 2».
+  **❌ Falló una cosa, arreglada:** en una **trampa** (la Mina del cazador, que frena la Defensa especial) no sumaba nada: «8 de daño (ignora la
+  Defensa) = 8». Ahora «11 de daño − 🛡 Aguante de trinchera: 3 enemigos pegados (a la Defensa especial) 3 = 8» (`vtt-hexgrid/js/19` y, para
+  las zonas de número fijo, `js/08`: esas últimas, cambiadas por código y sin ver en el mapa).
+- [x] **⏳ «Hasta el fin del turno de…»:** arrastrado por un creep, en la **ficha suelta** el chip dice «Desequilibrado · hasta el fin del
+  turno de Peleador 5» y su «Ver», «Duración: Hasta el fin del turno de Peleador 5 (se va solo)»; el **Tablero de GM Tools** lo dice igual.
+  ➖ Sin ver: el chip y el «Ver» de un **creep** arrastrado en GM Tools.
+- [x] **🏹 Ballesta con carcaj integrado** (Ballesta virotera, dada por datos): el recuadro dice «0 / 8 · 8 lugares (5 del carcaj + 3 de tu
+  arma)»; en combate, «→ Carcaj (6) · 1 No2» cobró 1 No2 y quedó «6 / 8».
+- [x] **🛡 Cartel de inmunidad desde una zona:** «INMUNE AL FUEGO» (zona de fuego del GM) e «INMUNE A LO SINIESTRO» (zona siniestra), en las
+  tres pantallas, al cerrarse el cuadro. **❌ Falló una cosa, arreglada:** el asistente de zonas dejaba elegir «Fuego» pero la zona se guardaba
+  sin elemento, así que no había ni resistencia ni cartel (→ P268). ➖ Sin ver: dos carteles a la vez (se intentó dos veces; salieron uno
+  después del otro) y el elemental de un arma.
+- [x] **🌫 El cartel de arriba de una zona** decía siempre «la sufre quien entra y quien sigue adentro en el Mantenimiento»: arreglado (dice
+  lo mismo que «Ver detalle»); visto en una zona común, una de «solo al entrar» y el hielo de la Varita de la ventisca.
+- [ ] **⚠ Visto una vez, sin confirmar:** con el cartel del resultado de una zona todavía abierto en la pantalla de un jugador («… entraron 0
+  · Listo»), al pasar de ronda a ese jugador no le llegó el «le toca» de esa ronda (al otro, sí); en la ronda siguiente, con la pantalla
+  limpia, le llegó. Para mirar: si un pedido de zona se pierde cuando el cartel anterior sigue abierto.
+- [x] **Encargos del dueño del 2026-11-21, hechos en esta tanda** (el detalle, en la cola): «⏳ Iniciando combate…», el Anillo de Foco Arcano
+  (con la Varita de misiles) y la columna fija del menú de la ficha y de GM Tools.
+
+### Lo que esta pasada NO llegó a ver (sigue pendiente)
+
+(Actualizado al cerrar la tanda 5.) Del clon: una **invocación en sigilo** y la niebla de una varita o un Sólido en las Zonas de riesgo; la
+ficha suelta y GM Tools con un escondido. De «Claude · pruebas 2»: «✋ No la detectó» por el camino nuevo de las reglas; el cartel de inmunidad
+por el **rayo en cadena**, el **elemental de un arma** y dos carteles a la vez; **Pegar fuerte** con una maestría y la ballesta con Perfora
+hasta el final; el chip de un creep arrastrado en GM Tools; «Ver detalle» de una trampa que deja zona, una zona de curación, un portal común y
+el Acelerador; la ficha suelta en una pestaña dormida; +N de vida con la vida llena en un personaje o una invocación; las **animaciones de
+resurrección** con el duelo abierto o desde lejos; el Foco en una invocación (Dash / Salto / Parpadeo y el creep: hechos, cola 2026-11-21); y el cartel «todavía no
+está en este mapa» con dos personajes propios (no se puede en las partidas de prueba).
+
+## 🚩 Tótems y estandartes fuera de las áreas (2026-11-27, P372)
+
+Con clics se vio el Shockwave con el Estandarte de guerra al lado (solo el creep tiró resistencia). Falta ver con clics:
+- [ ] Un **hechizo de área o un cono de daño** (Bola de fuego, Sonic Boom, Hálito polar) con un tótem adentro: no lo cuenta, sigue con los demás.
+- [ ] Una **nube o zona del suelo** (Pedos Tóxicos, Muro de fuego) que queda encima de un tótem o un estandarte: no le pide nada.
+- [ ] El **Tótem de silencio** al lado de un Shockwave (lo mismo que el estandarte).
+
+## 👥 Personajes y tokens · ＋ Token suelto (2026-11-22)
+
+- [ ] **Con las reglas nuevas pegadas** (campo `descripcion` de los tokens): un jugador crea un token suelto **con descripción**; el otro jugador y el
+  GM la leen al pasar el mouse y en la tarjeta 🪪; el jugador la cambia desde «✎ Editar» y el GM también (nombre, descripción, imagen, color). Sin las
+  reglas, crear o guardar con descripción avisa y no se hace (visto con clics); sin descripción anda (visto con clics). Lo que se ve con descripción se
+  miró solo en una pantalla, poniéndola en la memoria del navegador (capturas «SIMULADO»): falta verlo de verdad.
+- [ ] El GM crea un **token suelto** (queda como NPC, tipo creep sin ficha) y un jugador lee su descripción.
+- [ ] **«🎭 Ponerlo en el mapa» de una invocación** desde el panel (la Abeja ya estaba en el mapa: se vio «✔ en el mapa», no se la puso).
+
+## 🤝 Dar, el botón del menú de la izquierda (2026-11-22)
+
+- [ ] **Un jugador con dos personajes** toca 🤝 en el mapa: le sale el cartelito para elegir desde cuál (en «Claude · pruebas 2» cada jugador tiene uno
+  solo, a propósito; el mismo cartelito se vio con clics para el GM con 🎮 el control de Blanco J1).
+- [ ] **El 🎁 del botín con un botín publicado** (no se terminó ningún combate: se vio solo que sigue apagado y aparte del 🤝; su código no se tocó).
+- [ ] En la **ficha**, el aviso «no está al lado» mira el mapa **publicado**; con el GM mirando otro mapa (sin publicar) que tenga los dos tokens, la
+  ficha y el mapa del jugador podrían decir distinto. No se armó ese caso.
+
+## ▶🔥 La zona como un renglón de «Empieza tu turno» (2026-11-22)
+
+- [ ] **Lo que no se vio con clics** (lo demás, en la cola: `docs/cola-de-pruebas.md`, «🪟 Carteles encimados al empezar el turno»): (a) una zona de
+  «al empezar su turno» **resistida con éxito** desde su renglón (las dos tiradas de Res.Esp de la prueba fallaron); (b) una **invocación con turno
+  propio** parada en el Muro de fuego (su ventana es la misma, no se armó el caso); (c) una zona **con duelo por token** (los Pedos Tóxicos) que pegue
+  al empezar el turno (hoy ninguna lo hace: solo el Muro tiene `alEmpezar`); (d) el texto «Se aplicó solo al pasar el turno. Lo de la zona sigue
+  pendiente» (el caso se vio con clics, pero con la frase anterior, «Lo aplicó el GM»); (e) un **creep** parado en el Muro al empezar su turno (no tiene
+  la ventana: sigue con el cartel de siempre en la pantalla del GM; no cambió, no se volvió a mirar); (f) recargar la página con la zona sin tirar: el
+  renglón se pierde (como antes se perdía el cartel).
+
+## 🎁 Dar a un jugador (2026-11-21)
+
+- [x] (2026-11-21, Claude, «Claude · pruebas 2», GM + Jugador 1 + Jugador 2, todo restaurado después) **🎁 El GM le da un ítem, DDE o despojos a un
+  jugador** (comun/dar-jugador.js): desde el «⋯» del token, desde la fila de 👥 Personajes y desde el Ver de un ítem de GM Tools; un ítem ×1, ×3 y
+  ×25, DDE, los tres despojos, un ítem nuevo; a uno y a los dos; conectado (cartel al instante), desconectado (al entrar al mapa y, aparte, a la
+  ficha suelta); con mapa y ficha abiertos a la vez entró una sola vez; mochila pasada (29 de 20: se dio igual, con aviso en el cartel y en la Mesa).
+- [ ] **🎁 Dar a un jugador, lo que falta ver** (2026-11-21: (a), (b) y (c) ya se vieron — ver la pasada de arriba; queda (d))**:** (a) con el GM teniendo 🎮 el control del personaje (el cartel le tendría que salir al GM, que es quien
+  lo aplica); (b) un consumible del catálogo ×N que se apile con los que ya tiene (está en las pruebas automáticas, no con clics); (c) el cartel
+  cuando llegan dos regalos seguidos sin aceptar el primero (se suman en el mismo cartel); (d) a un personaje que es del propio GM.
 
 ## De la sesión en «El origen de las especies» (2026-10-22)
 
@@ -281,6 +661,70 @@
   empujado por casillero que le faltó, menos su Defensa; contra otro token → cada uno, la Constitución del otro. Mirar la Mesa, la Crónica y el Anuncio.
 
 ## Pendientes
+
+- [x] (2026-11-21, visto en la pasada de pruebas de arriba) **🏹 El recuadro del carcaj en dos partes, adentro del mapa** (2026-11-20; `comun/ficha-equipo.js`, `carcajHtml`): en 🛡 Equipo del mapa, que se
+  vea igual que en la ficha («Carcaj básico» arriba, «✨ Proyectiles especiales» abajo); **en combate**, los precios en No2 de cada botón; y el
+  cartel «¿Qué flecha?» diciendo «N en el Carcaj básico». En la ficha y fuera de combate está probado con clics.
+
+- [ ] **🎭 El cartel «todavía no está en este mapa» con más de un personaje propio** (2026-11-20; `vtt-hexgrid/js/09`, `avisoSinTokenRevisar`):
+  que salga un botón por personaje («🎭 Poner a X») y que al poner uno se cierre. No se probó con clics porque las partidas de prueba tienen un
+  solo personaje por jugador (a pedido del dueño). Lo demás (un personaje: cartel, «Ahora no», el botón de 👥 Personajes, el GM sin cartel) está probado.
+
+- [x] (2026-11-21, visto en la pasada de pruebas de arriba) **🎁 El botín minimizado: lo que no se probó con clics** (2026-11-20; `comun/ficha-botin.js`): con **dos jugadores a la vez** (uno lo
+  minimiza, el otro reclama: que al volver se vea lo reclamado), en medio de una **disputa** de piedra, papel o tijera, y pasando de la ventana
+  del botín a «🎒 Mochila y equipo» y volviendo. Lo demás (Cerrar, Esc, afuera, la pastilla, el 🎁, recargar, el cierre del GM) está probado.
+
+- [ ] **🔍 «Ver detalle» de una zona: lo que no se probó con clics** (2026-11-20; `vtt-hexgrid/js/127`): (1) una **trampa a la vista** (armada y ya
+  disparada, y una que deja zona): el botón y la tarjeta; (2) una zona puesta por un **personaje** (la Nube tóxica del Debuffer, una varita): que
+  «De quién es» lo nombre y que la descripción salga leída de su ficha (con una varita va a decir «puede venir de un ítem: a mano»); (3) una zona
+  de **curación** y el **hielo** de la Varita de la ventisca; (4) con orden de turnos armado, que «Cuánto le queda» diga «son turnos de X»; (5) un
+  portal y el Acelerador. Las cuentas de todo eso están en las pruebas automáticas; falta verlo en pantalla.
+
+- [ ] **💍 Puntería certera y Foco (2026-11-20, `vtt-hexgrid/js/126-quieto.js`): lo que quedó sin ver en el mapa** — el **Anillo de Foco Arcano**
+  (nadie lo tiene en el clon: el bono a PdG.Esp en una habilidad, su cartel «🔮 Foco» y su aviso; usa el mismo camino, cubierto por las pruebas
+  automáticas); que el **Dash, el Salto, la Carga, el Takle, el Parpadeo e interponerse** apaguen el bono (Bizzante no tiene ninguno); un **creep**
+  o una **invocación** con el anillo; el cartel con **el cuadro del duelo abierto** (tiene que esperar a que se cierre); un **empujón** (no tiene
+  que apagarlo, P258); y el caso **sin orden de turnos**. Probado con clics: caminar (jugador y GM con 🎮), recargar la página, Ctrl+Z, 🦶 Mover libre.
+  *2026-11-21 (cola, «Claude · pruebas 2»):* hechos con clics el Foco (área de personaje y Lanza arcana de un creep, +2 PdG.Esp), y Dash, Salto,
+  Takle, Carga que derriba, Parpadeo y la Varita del blink apagando los dos anillos, con el aviso nuevo antes de usarlas. Siguen sin ver:
+  **interponerse**, una **invocación** con el anillo (y su aviso antes de una habilidad que mueve), el cartel con el duelo abierto, el empujón y sin orden.
+
+- [ ] **✨ Animaciones de resurrección (2026-11-20, `vtt-hexgrid/js/125-resurreccion-fx.js`): lo que quedó sin ver en el mapa** — una
+  **invocación** que revive con el ✚; la **Llama de Fénix de un creep**; volver (Pacto o Fénix) por un golpe **con el cuadro del duelo abierto**
+  (el cuadro se tiene que apartar y volver solo); un token **oculto o en la niebla** para un jugador (no tiene que ver nada); y el Revive usado
+  desde lejos (a 4–5 casillas: el frasquito hace un arco más largo; se probó con los dos tokens pegados).
+
+- **🕵 Zonas de riesgo, lo que quedó sin probar con clics** (2026-11-20; lo probado: GM con un creep y Jugador 1 con su personaje, en «Claude · pruebas
+  2»): (1) con la **niebla de guerra** prendida, que un creep tapado por la niebla no pinte zona (la cuenta es la misma que para un creep en sigilo,
+  que sí se probó, y tiene su prueba automática); (2) el GM con 🎮 el control de un personaje en sigilo; (3) una **invocación** en sigilo; (4) adentro
+  de la niebla de una varita (se pinta rojo aunque ahí solo descubre un rival pegado); (5) con un Sólido o una pared que tape el cono.
+
+- [ ] **🌿 El aviso de «volvió a modo narrativo» adentro de «🩺 Cómo quedó el grupo»: lo que no se vio** (2026-11-20; `vtt-hexgrid/js/81`, y el
+  renglón del «🎁 Botín concluido», js/11). Visto con clics en «Claude · pruebas 2» (GM y Jugador 1), con botín y sin ítems, y con el mapa ya en
+  narrativo (ahí no sale). **Falta ver**: (a) cerrando el combate **desde GM Tools**: el jugador tiene que ver el renglón igual, y el GM solo el
+  cartelito de abajo (es el mismo código, no se volvió a recorrer); (b) un jugador que **entra más tarde** (más de 10 minutos después) y cobra ahí
+  su recompensa: su cartel no tiene que hablar del modo del mapa; (c) el cartel «Cómo quedó el grupo» que sale **al pasar a combate**, mirado
+  abierto (no lleva la franja por código; se revisó recién después de cerrarlo); (d) el Jugador 2 en su pantalla (se miró solo el Jugador 1).
+- [x] (2026-11-21, visto en la pasada de pruebas de arriba: (a), (b) y (c), con un arreglo en (c)) **🌿 Al terminar «Finalizar combate», el mapa vuelve a narrativo: lo que no se vio** (2026-11-20; `TokensAuto.volverANarrativo`,
+  `comun/combate-fin.js`). Visto con clics en «Claude · pruebas 2» («Prueba · R4 M4», GM y Jugador 1), desde el mapa y desde GM Tools, con botín y sin
+  ítems: el mapa pasa solo a Narrativo en las dos pantallas, y Simular no lo cambia. **Falta ver**: (a) el GM **mirando otro mapa** que el publicado al
+  cerrar el botín (tiene que cambiar el publicado y no el que mira); (b) con un **orden de turnos armado**: queda como estaba, igual que con el
+  interruptor (P252); (c) que lo de «una vez por combate» (Primera sangre, Emboscada, la Campana, la poción de emergencia…) se libere igual que al
+  tocar el interruptor (es el mismo aviso de modo que le llega a cada pantalla; no se miró ítem por ítem).
+- [x] (2026-11-21, visto desde «Equipo y mochila» del mapa en la pasada de pruebas de arriba; el botón de la ventanita de la ficha suelta abre la misma ventana y no se volvió a recorrer) **🤝 «Pasar a un aliado» de la ventanita «💰 DDE y despojos», con el mapa en Combate** (2026-11-20; `#btn-pasar-dde`, ficha js/08). Visto con clics
+  en «Claude · pruebas 2», fuera de combate: el botón abre la ventana de siempre y pasar 20 DDE y 2 despojos normales cambió bien los números de los dos
+  (aceptó el otro personaje del mismo Jugador 1). **Falta ver**: con el mapa en Combate, que la ventana que abre muestre el aviso «⚔ En combate, solo
+  ítems…» y no ofrezca DDE ni despojos (es la regla de siempre de `comun/intercambio.js`, no se tocó). ~~Que acepte **otra persona**~~ **visto
+  (2026-11-20, Claude, dos cuentas distintas)**: el Jugador 1 le ofreció 1 DDE a Blanco J2, al Jugador 2 le saltó «🤝 Te ofrecen algo» en su ficha,
+  aceptó, y cambiaron los números de los dos y la Mesa lo contó; todo restaurado.
+- [ ] **🛡 El cartel flotante «INVULNERABLE» / «INMUNE A …» en los caminos que no se vieron** (2026-11-20; `vtt-hexgrid/js/121-cartel-inmune.js`). Ya
+  visto con clics en «Claude · pruebas 2» (GM y J1): golpe del duelo a un personaje Titilando, un estado del duelo frenado por Inmunidad a CC, daño tóxico
+  de una habilidad a un inmune a lo tóxico, Veneno y Miedo que llegan con Sangre pura / Inmunidad mental, una invocación Titilando (estado y «Recibe daño»),
+  el «+ Estado» a mano a un creep con Inmunidad a CC y la ficha suelta. **Falta ver** (mismo código, sin probar en el mapa): un golpe a un **creep**
+  invulnerable; la **Protección de jefe** (que el cartel «INMUNE A <ESTADO>» salga al elegir «Aplicar la regla» y no con «Aplicar igual»); el daño de un
+  elemento al que es inmune desde una **zona**, una **trampa**, el **Escudo elemental**, el **rayo en cadena** y el **elemental de un arma**; lo siniestro
+  contra un no-muerto o un demonio («INMUNE A LO SINIESTRO»); Vuela (Sentado / Rengo), Arma natural (Desarmado) y Coagulación (Sangrado); dos carteles
+  distintos a la vez sobre el mismo token (uno arriba del otro); y un token que esa pantalla no ve (no tiene que salir).
 - [ ] **🎺🔄🥁🩸🐈‍⬛ El orden de turnos (2026-11-05).** Probado en Claude · pruebas:
   ✔ Toque de carga: el costo sube a «5 SP (+2 por usarla seguida)»; ✔ **Marcar el ritmo con dos aliados pegados**: al empezar la ronda, al dueño le sale
   «🥁 … marca el ritmo: ¿a cuál…?» con los dos y «No subir a nadie»; ✔ el que sube se mueve en la lista con la animación verde en las otras pantallas
@@ -325,7 +769,7 @@
   **Grasa de carpincho** y **Ungüento del herrero** desde la Botonera: el estado y la resistencia suben, y el Ungüento repara 1 de Armadura rota del
   peto (×2 → ×1, durabilidad 5 → 6); ahora también lo dice la Mesa. Un **creep** (picapiedras) usando el Ungüento desde ⚡ Acciones → cinturón:
   Armadura rota 2 → 1, −1 No2.
-- [ ] **🌀 Remolino con dos rivales (2026-11-05, segunda tanda)**: se vio la espadita y la flor violeta, pero el área terminaba sin duelos: las áreas
+- [x] (probado 2026-11-19: ver «Las pruebas que habían quedado sin hacer», al final) **🌀 Remolino con dos rivales (2026-11-05, segunda tanda)**: se vio la espadita y la flor violeta, pero el área terminaba sin duelos: las áreas
   son de toda la partida y una pestaña del GM en **otro mapa** salteaba a los objetivos que no veía. Arreglado (c625f261: el área guarda su mapa en
   `centro.mapa` y solo la lleva el GM de ese mapa; sin huecos en `duelos`). **Falta volver a probarlo** con dos rivales al lado: pulso → cuadro que se
   despliega → se pliega → pulso → siguiente rival. Hay que recargar las pestañas del mapa.
@@ -333,9 +777,13 @@
 - **Invocaciones (dueño, 2026-11-05):** cuando una invocación muere desaparece del mapa, eso está bien; quien la invocó la puede volver a invocar.
   No es un error a arreglar (el GM no necesita revivirla desde el anillo).
 
-- [ ] **🎯 Punto débil deja la resistencia a crítico en negativo (2026-11-05, dueño: «Punto débil, me parece bien lo que propones»).** Con la Aguja
+- [x] **🎯 Punto débil deja la resistencia a crítico en negativo (2026-11-05, dueño: «Punto débil, me parece bien lo que propones»).** Con la Aguja
   siniestra (o el Arma siniestra) dejar Punto débil a un rival **sin** resistencia y pegarle con un arma Tipo 4: en el cuadro del crítico del duelo la
   fila del rango tiene que mostrar un cuadradito violeta «P» y el rango en 3 (una diferencia de 3 ya es crítico). Probado solo en `comun/pruebas.html`.
+  ✔ **Probado en el mapa (2026-11-18, «Claude · pruebas 2»)**: Maldito 1 le clavó la Aguja siniestra al Blanco creep (Punto débil 2 turnos) y el
+  Acróbata 5 le pegó con Ráfaga de cortes (Espada del timbero, Tipo 6): el cuadro dice «Tipo 6 − Crítico frecuente 2 − 💢 Punto débil 1 = 3», con el
+  cuadradito violeta 💢 (no una «P»: se cambió por el ícono del estado), y la diferencia 3 fue crítico. Con la Daga (Tipo 4) no se vio porque el Escudero
+  tiene Resistencia a crítico 1 contra el Tipo 4: el Punto débil se la deja en 0 (bien).
 
 ### ▶ Para la próxima tanda de pruebas en el mapa (2026-11-03)
 
@@ -371,7 +819,8 @@
   jugador reviviendo una invocación suya, y el GM con un creep y una invocación (el código del GM no cambió, solo se pasó a la pieza común).
   · **2026-11-05**: ✔ Prueba Dos revivió a su invocación desde el ✚; ✔ el GM, un creep (ver arriba).
 
-- [ ] **🧮 La cuenta del daño ANTES de aplicar (2026-11-04, dueño: «el cuadro de la cuenta del daño debe aparecer antes del botón "aplicar el daño". Al
+- [x] ✔ (2026-11-18, Claude: visto en cada daño de la tanda de noche —el Meteoro sobre el Martillero y el Sanador, el contraataque—: «🧮 La cuenta del
+  daño» con la Defensa, el fuego y el total, arriba del 💔 Aplicar) **🧮 La cuenta del daño ANTES de aplicar (2026-11-04, dueño: «el cuadro de la cuenta del daño debe aparecer antes del botón "aplicar el daño". Al
   aplicar uno ya debe saber cuánto va a ser»)**: en el paso 5 del duelo, la pantalla que puede aplicar (el defensor o el GM) muestra la cuenta completa
   (Defensa, escudos, Vida extra, Armadura arcana, Miti-Miti, el elemental del arma) y el total que va a entrar, antes del 💔 Aplicar; al aplicarlo tiene que
   dar lo mismo. (`dueloAplicarDano(d, {simular: true})` + `danioPj/Creep/Inv` con `o.simular`; `cfgEscuchar.previa` en comun/duelo.js.) Ver un golpe a un
@@ -407,12 +856,13 @@
   La góndola del generador de tiendas **no se rearmó** al reabrirlo (pueblito y tienda de inicio): no se pudo reproducir, no se cambió nada.
 - [ ] **Tanda i, no llegué**: Arma elemental en una invocación; 💔 vida en 0 con pacto y con el dueño desconectado.
 
-- [ ] **💔 Vida en 0 desde el mapa (2026-11-04, dueño: «Bizzante quedó en 0 HP —se puso −N en HP directo— y no se murió, ni se activó su pacto»)**:
+- [x] ✔ (2026-11-18, Claude: Rockardo (copia) con el 😇 Pacto, el J1 conectado, «HP directo» a 0 → a los segundos volvió con 10 de 40 —un cuarto—,
+  Invulnerable (Titilando), y la Mesa: «😇 zafó de morir: lo salvó el pacto». Falta: con el dueño desconectado.) **💔 Vida en 0 desde el mapa (2026-11-04, dueño: «Bizzante quedó en 0 HP —se puso −N en HP directo— y no se murió, ni se activó su pacto»)**:
   `vtt-hexgrid/js/98-vida-en-cero.js`. Con un personaje con 😇 Pacto, bajarle la vida a 0 con **2 · HP directo** → a los ~2 s revive con un cuarto de
   la vida, Titilando, y el 😇 queda gris (Aviso, Crónica y Mesa). Sin pacto (ni Fénix ni Ankh en el cinturón) → queda inconsciente (pantalla roja,
   5 turnos, ✚ Revivir). Lo mismo con «Recibe daño» sin pacto (antes tampoco quedaba inconsciente). Lo hace la pantalla del dueño (o la del GM con 🎮 el
   control): probar con el dueño conectado y con el dueño desconectado (tiene que pasar recién cuando entra).
-- [ ] **🔥🐝 Arma elemental en una invocación (2026-11-04, dueño: «al aplicarle Bizzante el arma elemental a sus abejas, no se cargaba sola»)**: en la
+- [x] (probado 2026-11-19: ver «Las pruebas que habían quedado sin hacer», al final) **🔥🐝 Arma elemental en una invocación (2026-11-04, dueño: «al aplicarle Bizzante el arma elemental a sus abejas, no se cargaba sola»)**: en la
   partida, la de las 03:00 (ácido, a Bizzante mismo, con la versión vieja que abría un duelo) quedó «a mano»; la de las 03:56 a la Abeja Diestra sí
   llegó sola, pero la abeja no volvió a pegar con ella. Probar: Arma elemental a una invocación → el estado aparece en la invocación → la invocación
   ataca y pega → «+1d6» en el daño y en «🧮 La cuenta del daño».
@@ -983,6 +1433,74 @@
 - [x] ✅ caso guardado (2026-11-03e: a un goblin se le guardó una habilidad «Empuje»; al guardarse se renombró sola a «Potencia»). ✅ (2026-11-03d: un goblin usó «Potencia» sobre el Arquero: Empower aplicado, −2 SP, «sin costo de No2»; el caso del creep guardado con «Empuje» no se probó) **💪 Potencia (antes «Empuje»)**: un creep guardado con «Empuje» aparece como «Potencia» al abrirlo (GM Tools / mapa) y funciona igual (Empower +3).
 
 ## Probado
+
+## 🧪 Tanda del 2026-11-11 (tarde): pendientes viejos (Claude, «Claude · pruebas», «Prueba · Trampas en flor»; todo restaurado después)
+Informe con capturas y video para el dueño (página aparte). Con clics en las pantallas del GM, J1 y J2; creeps de prueba sumados del pool
+esencial y borrados al final.
+- ✅ **Lanza del abanderado** (Abanderado nv5): ataca desde 2 casillas sin el aviso de fuera de alcance; crítico ×1 contra Larry (34 → 23).
+- ✅ **Poción de SP menor** (Mago de escarcha nv4): 10 → 27 SP (un tercio de 51, para arriba), −1 No2.
+- ✅ **Devolver gentileza** (Escudero nv4): Parry y Bloqueo ganados → «¿Contraatacás? (Devolver gentileza)»; **sin** la pasiva ni la habilidad
+  (Martillero) → «¡BLOQUEADO!» y no ofrece contraatacar.
+- ✅ **Contraataque** (Duelista nv2): Parry ganado y Bloqueo perdido → pasa la mitad y ofrece contraatacar. **Arreglado** (`54b49dec`): el cuadro
+  decía que el escudo de un creep perdía durabilidad; ahora esa línea es solo para personajes.
+- ✅ **📏 Fuera de alcance / ✨ Invulnerable** al elegir el objetivo: los dos carteles con «Proceder / Atacarlo igual» y «Elegir otro».
+- ✅ **❤ +N y Vida extra** (creep): +10 con la vida llena → «¿Cargar el sobrante como Vida extra?» → Vida extra 10. Falta con personaje e invocación.
+- ✅ **Percepción aumentada en un personaje**: Larry se frena al primer paso con una rata en sigilo cerca; cartel incierto; «Puede que estés flasheando».
+- ✅ **Robo en sigilo**: a la víctima solo le llega el cartel incierto; si la rata gana se lleva oro y **sigue en sigilo** (huida para el GM); si pierde,
+  la pescan y queda Marcada. El +2 sigilo y el +2 espalda se suman (+4).
+- ✅ **⏬ Demora animada** en un duelo real (Puño de roca): la lista se despliega y el demorado baja; aviso «ahora estás 6.º».
+- ✅ **✕ de la tira del duelo minimizado, en curso**: «¿Cancelarlo?» → «¿Cuenta como usada?» → cancelado para todos, la línea en la Mesa y el
+  cuadro de J1 se cierra solo. Falta: otro jugador que no puede cancelarlo.
+- ✅ **🧮 La cuenta del daño antes de aplicar**: «11 de daño te va a entrar a la vida» y al aplicar entró 11.
+- ◐ **🎲 d20 del crítico**: el cuadro «Tirando…» y el resultado bien; los dados 3D no cargan en la máquina de pruebas (la librería viene de internet).
+- ⬜ **Kevlar contra un disparo con M2/D2**: no se pudo (un creep no ataca a otro creep desde sus Acciones —no pasa nada, sin aviso— y los personajes
+  de prueba no tienen arma a distancia física). Pregunta al dueño: ¿avisar al elegir a un aliado?
+- ⬜ Percepción aumentada en una invocación (no hay invocaciones vivas) · Mala sombra desde la Botonera (ningún esencial la tiene).
+
+## 🧪 Pruebas en el mapa de lo hecho el 2026-11-11 (Claude, «Claude · pruebas», «Prueba · Trampas en flor»; todo restaurado después)
+
+Pantallas del GM, J1 y J2 con clics de verdad (las situaciones de prueba, armadas por código cuando hacía falta). Evidencia en el scratchpad
+de la sesión (`prueba-*.png`).
+
+- ✅ **Modo narrativo + Inmovilizado** (0b16fbbc): J1 arrastró a Larry Inmovilizado; al soltar, «Larry (copia) está Inmovilizado. ¿Moverlo
+  igual?» → «Sí, mover igual» quedó en la casilla nueva; «No» lo dejó donde estaba. En modo combate no se arrastra (el aviso de siempre).
+- ✅ **Sigilo, una tirada por paso**: Larry en sigilo caminó 3 pasos en la zona de alerta de una rata → al GM «Rata de prueba 1 percibe
+  movimientos cerca» (paso 1 de 3); el GM tiró la Percepción y J1 su Sigilo (a mano 20: sigue escondido) → se abrió el paso 2; ahí perdió (1)
+  → descubierto, Marcado, y el paso 3 no se abrió. J2 no vio nada (privado). **Arreglado en la prueba:** el botón «🎲 Tirar Percepción» del
+  GM fallaba («FichaBotonera is not defined»: esa pieza se carga recién con la Botonera); ahora la carga antes (`js/116`).
+- ✅ **El visible sin Percepción aumentada**: la rata que pasó de largo por la zona (Larry escondido en su alerta a mitad de camino) no pidió
+  nada; la que terminó el movimiento con Larry en su zona de alerta abrió «percibe movimientos cerca» → el GM tiró la Percepción y J1 el Sigilo.
+  ⚪ No llegué a probar el caso de un personaje que termina cerca de un **creep** escondido (la rata quedaba Marcada al detectarla y no
+  podía volver al sigilo para repetir).
+- ✅ **Saque rápido**: con el Cinto de cuatrero (chance forzada al 100 %), al sacar una Poción del cinturón le salió a J1 el cartel
+  «🎒 Saque rápido — Sacaste Poción de HP del cinturón sin gastar No2»; con la chance al 1 %, no salió: sin cartel, solo la línea de la Mesa
+  («⚡ Saque rápido (1 %): 1d20 = 16 → no salió») y cobró el No2.
+- ✅ **Golpe en la sien contra un jefe**: el duelo Fuerza 20 contra Res.CC 4 ganó; «Aplicar Stun» → «no entró: Protección de jefe».
+- ✅ **Segunda tanda (2026-11-11, la misma partida, todo restaurado; las 9 marcas del lápiz intactas)**:
+  - 🔧 **Arreglado: el pedido de sigilo al recargar.** Si la pantalla del GM (o la del jugador) se recargaba con un «percibe movimientos cerca»
+    abierto, el cartel no volvía (los momentos de antes de entrar se ignoran) y quedaba colgado; tampoco llegaba el resultado a la pantalla
+    que lo seguía mostrando. Ahora vuelve (`js/16`: un pedido de sigilo sin terminar de la última media hora, y el resultado del que tiene el
+    cartel abierto). Probado: GM y J1 recargados con el pedido abierto → el GM vio «percibe movimientos cerca» y J1 «🎲 Tirar Sigilo».
+  - ✅ **Personaje que termina cerca de un creep escondido** (3b): la Rata 3 en sigilo; J1 movió a Larry un paso y terminó con la rata en su
+    zona de alerta (sin cono) → J1: «Algo está fuera de lugar… tirá Percepción» (sacó 5, a la Mesa); el GM tiró a escondidas el Sigilo de la
+    rata (5: sigue escondida) y J1 solo vio «Puede que estés flasheando».
+  - ✅ **Dodge roll con sobrepeso**: Bizzante (con Sobrepeso) en dodge roll, 1 casillero → «−2 No2» (1 del movimiento + 1 por sobrepeso).
+  - ✅ **Atraer** (Varita del gancho, la Rata contra Larry): el duelo Ef.Esp (GM) contra Fuerza (J1, con su botón): 3 contra 2 → lo trajo 2
+    casilleros.
+  - ✅ **Tolerar un efecto** (Veneno, Ef.Esp 5 fijo): el cuadro se abrió con el 5 puesto y J1 tiró su Res.Esp (3): no lo toleró.
+  - ✅ **Mala sombra al empezar la ronda**: con Larry pegado a la portadora, el duelo Ef.Esp (GM) contra Res.Mt (J1): perdió (5 contra 3) y el
+    orden lo anotó («ya es el último: no baja más»).
+  - ✅ **Anulación contra una invocación** (una invocación de prueba de Larry, armada en memoria): el duelo contra la Res.Mt de su invocador
+    (J1, con su botón): 1 contra 12 → «Larry (copia) sostiene a Lobo invocado (prueba)».
+  - ✅ **Rayo en el agua**: un charco con la Rata 1 y Larry; el golpe eléctrico a la rata corrió por el agua a Larry (−5) y su Parálisis
+    (25 %) se tiró en el cuadro del duelo al **50 %** (3–4 en d4), con el botón del GM.
+  - Nota: para mover a Larry (Inmovilizado de una prueba anterior del dueño) se usó el modo narrativo y «Sí, mover igual».
+- 🔧 **Otro arreglo de paso:** al pasar el mapa a combate, la pantalla del GM tiraba en bucle «Anillos al empezar el combate:
+  FichaCalculo is not defined» (`js/25`, el texto de los anillos de atributo) y cortaba el resto de los anillos de ese combate; ahora no
+  depende de esa pieza.
+- ⚠ **Visto, sin arreglar:** si la pantalla del GM se recarga con un pedido de sigilo abierto («percibe movimientos cerca»), el cartel no
+  vuelve a aparecer y queda colgado (hay que cerrarlo a mano).
+
 - [x] **Tanda 4 (2026-11-03, «Claude · pruebas», con capturas `t4-1103-*`; detalle en `reporte-pruebas-4-2026-11-03.md`)**: 👁 Sólidos «Se ve entero» con las
   reglas pegadas (el ⚙ guarda, desde un jugador el objeto entero y lo de atrás y adentro tapados; uno nuevo desde Formas libres); ⚡ Aguja siniestra rápida
   (espera 2, 1 No2, los viejos al día, baja con el turno del creep); 🥶 Escalofrío (1d4 siniestro directo, Herida sombría, −2 PdG en el ataque siguiente,
@@ -1382,10 +1900,10 @@
   no cobra su No2»), distancia ideal **cerca** (el Coloso a 3 brilla en celeste; «distancia ideal: +1 PdG») y Emboscada de Crítico potente («Crítico
   frecuente +2, Crítico potente +1»; el texto decía «emboscada y emboscada»: arreglado). **Falta** la distancia ideal **media** y **lejos** (ver arriba).
 
-- [x] **🏹 Mecánicas nuevas de arco: Contra el que corre, Flecha en la cuerda, Encadenar y el menú «¿Qué flecha?»** (2026-10-11, en el mapa,
-  las dos cuentas): juan con un «Arco de prueba (corre)» (copia del Arco corto + Contra el que corre +2, Flecha en la cuerda, Encadenar). El GM
+- [x] **🏹 Mecánicas nuevas de arco: Blanco en movimiento, Flecha en la cuerda, Encadenar y el menú «¿Qué flecha?»** (2026-10-11, en el mapa,
+  las dos cuentas): juan con un «Arco de prueba (corre)» (copia del Arco corto + Blanco en movimiento +2, Flecha en la cuerda, Encadenar). El GM
   movió al Coloso 3 casilleros en su turno (ronda 3); mientras su turno seguía, la pantalla de juan contaba 0 (no está completo) y al pasar a juan,
-  3. Juan le disparó: el duelo dijo «contra el que corre: +2 PdG» y la tirada «1d10+1 +2 contra el que corre» (5); el primer disparo cobró **1 No2**
+  3. Juan le disparó: el duelo dijo «blanco en movimiento: +2 PdG» y la tirada «1d10+1 +2 blanco en movimiento» (5); el primer disparo cobró **1 No2**
   (Tipo 4 ÷ 2 = 2, −1 por Flecha en la cuerda). Pegó (sin daño: Defensa 16) y el segundo disparo apareció a **3 No2** (4 − 1 por Encadenar).
   Hubo que arreglar: lo movido se contaba por el número de Mantenimiento, que llega un instante después que la ronda del orden de turnos → ahora
   por la ronda del orden. El menú de flechas, rehecho a pedido del dueño: «🏹 Flecha común» / «✨ Flecha especial ▾» y, al tocarla, las
@@ -1596,7 +2114,7 @@
   contra su Constitución 11: lo trae y le pega», «lo trae 2 casilleros» y se abre el duelo «sin arma · Tipo 4 · +2 PdG». «Cancelar duelo → No
   cuenta» devuelve 4 No2 y 2 SP. Restaurado (ficha y posición). Falta: el golpe entero (pagar y tirar), con trampas en el camino, y un creep que
   arrastra con la PdG nueva.
-- [ ] **🫨 Arrastrar → Desequilibrado (2026-11-05, dueño: «le da −2 a la Evasión a la persona arrastrada… hasta el final del turno de la persona que
+- [x] (probado 2026-11-19: ver «Las pruebas que habían quedado sin hacer», al final) **🫨 Arrastrar → Desequilibrado (2026-11-05, dueño: «le da −2 a la Evasión a la persona arrastrada… hasta el final del turno de la persona que
   ejecutó arrastrar»; reemplaza el +2 PdG).** Probado en «Claude · pruebas» desde la pantalla del GM, llamando a lo que corre al terminar el arrastre
   (`desequilibradoPoner`, js/78) con Rockardo y el Goblin picapiedras: el «−2 EVA» flota sobre el token (capturas en el scratchpad de la sesión), el creep
   queda con «Desequilibrado(1)» y su Evasión pasa de +1 a −1; `desequilibradosFinTurno(Rockardo)` se lo saca («recupera el equilibrio») y deja sus otros
@@ -1628,10 +2146,12 @@ y al empezar la ronda las tiradas de Res.Mt contra el Ef.Esp de los rivales pega
   ¿contraatacás…? (Contraataque) · Sí / No»; con «Sí» se abre el duelo «⚔ Contraataque» del goblin con su Martillo. **Falló y se arregló**: la lupa
   mostraba el +2 pero la tirada que paga el creep salía sin él (1d8, mod 0); ahora el +2 entra en la tirada real (creeps e invocaciones, `?v=20261105c2`).
   Capturas p3-contra-1-eva.png, p3-contra-2-duelo-nuevo.png.
-- [ ] **⚔ Contraataque**: falta ver de nuevo la tirada con el +2 en una partida (ya arreglado), ganar el **Parry** perdiendo el Bloqueo, y un personaje
-  (no creep) con la habilidad.
-- [ ] **⚔ Devolver gentileza**: con la pasiva, ganar el Parry **y** el Bloqueo → «¿Contraatacás? (Devolver gentileza)», sin bonus; **sin** la pasiva ni la
-  habilidad, ganar el Parry y el Bloqueo **ya no ofrece** contraatacar.
+- [x] ✔ (2026-11-18, Claude, de noche: el Bruto nv5 contra Rockardo (copia) del J1, las dos pantallas) **⚔ Contraataque**: el Bruto ganó el Parry (a mano, 20) y
+  **antes del Bloqueo** apareció «¿Contraatacar?» → Sí → sin Bloqueo, se abrió el duelo del contraataque con el **+2** en la tirada (1d12+1 ÷2 con Pajaritos).
+  Falta: un personaje (no creep) con la habilidad.
+- [x] ✔ (2026-11-18, Claude: el Escudero nv4 contra Rockardo (copia)) **⚔ Devolver gentileza**: ganó el Parry y el Bloqueo (a mano, 20 y 20) → «Ganaste el Parry y
+  el Bloqueo: ¿contraatacás…? (Devolver gentileza)» → Sí → el contraataque **sin bonus** (1d8 = su PdG 8). Detalle: en ese mismo cuadro, debajo de la
+  pregunta, ya se veía «🏁 FIN DEL DUELO · Ya no queda ninguna reacción por resolver» (confunde un poco). No probé el caso **sin** la pasiva.
 - [ ] **🌑 Mala sombra** (ex Mufa): ejecutarla desde la Botonera de un Debuffer; el estado se ve con el nombre nuevo y el ícono 🌑; al empezar la ronda la
   Mesa dice «Mala sombra de …». Probado sin mapa: las pruebas automáticas y el texto (captura u-render.png).
 - [x] ✅ **Sin Tipo 12** en las Acciones de un creep (render de la Botonera del creep: Tipo 4/6/8/10). Falta mirarlo en la Botonera de un personaje y en
@@ -1639,8 +2159,2133 @@ y al empezar la ronda las tiradas de Res.Mt contra el Ef.Esp de los rivales pega
 
 ## Sin probar del 2026-11-05 (🦘 Salto con casilla, 💧 agua)
 
-- [ ] 🦘 **El Salto de verdad**, de punta a punta con un personaje (Botonera) y con un creep (Acciones): se probó con tokens de mentira y sin
+- [x] (probado en la cuarta tanda, 2026-11-05: creep y personaje, Takle) 🦘 **El Salto de verdad**, de punta a punta con un personaje (Botonera) y con un creep (Acciones): se probó con tokens de mentira y sin
   escribir en Firebase; falta ver que el token se mueva para todos, el momento chico y que el duelo se abra contra el elegido. También el **Salto
   aplastante** cayendo en una casilla elegida y el Takle (que no debería cambiar).
-- [ ] 💧 **Las ondas de los pasos vistas desde otra pantalla**: un jugador camina por un charco y el GM (y otro jugador) ven las ondas; con el token
+- [x] (probado en la cuarta tanda, 2026-11-05, y otra vez en la del 2026-11-06) 💧 **Las ondas de los pasos vistas desde otra pantalla**: un jugador camina por un charco y el GM (y otro jugador) ven las ondas; con el token
   oculto o en la niebla, el que no lo ve no ve las ondas.
+- [x] (probado en la cuarta tanda, 2026-11-05) 🦘 **El Salto en dos tiempos** (2026-11-05, cola 16): caer en una casilla **sin** rival al lado (salta y no ataca, sin preguntar); caer pegado
+  a uno → «¿Atacar?» → **No**: la Mesa dice «saltó y no atacó — se le devolvieron N No2» y el cooldown / SP de la habilidad sigue cobrado (mirar
+  los No2 y los turnos de espera del creep en sus Acciones, y los No2/SP del personaje en la Botonera); **Sí** con uno: el duelo directo con +1 PdG
+  y frecuente +1; **Sí** con dos: «Elegí el objetivo», y Esc ahí = no ataca (devuelve los No2). El aplastante: aplasta y después pregunta.
+- [x] (probado en la cuarta tanda, 2026-11-05: nube real, zona oculta arreglada, falange real) ⬡ **Áreas como estados, de verdad** (2026-11-05, cola 17): se probó con tokens y una nube de mentira (sin escribir en Firebase; capturas
+  `z-estados-*`): el ⬡ sobre los dos goblins de la nube y el 🛡 sobre el personaje con el Escudo de la falange junto a uno con escudo. Falta: una
+  Nube tóxica tirada de verdad (el circulito ⬡ y, al pasar el mouse / en el globo de estados y en la ficha lite, el texto «Al entrar y en cada
+  Mantenimiento… tira Res.Esp…»), que se vaya al salir, que el jugador no vea el de una zona oculta, y el Escudo de la falange de verdad (que se
+  vaya al separarse del compañero).
+
+## ✅ Cuarta tanda (2026-11-05, Claude, «Claude · pruebas», mapa «Encuentro 2», con clics; todo restaurado después)
+- [x] **⚔ Contraataque (habilidad), ganando el Parry y perdiendo el Bloqueo**: ofrece «¿contraatacás? (Contraataque)»; con «Sí» el duelo nuevo tira
+  1d10 = PdG 8 + 2 (el +2 ya entra en la tirada real). Captura p4-contra-a-parry-pierde-bloqueo.png.
+- [x] **⚔ Devolver gentileza** (pasiva en el goblin, sin la habilidad): ganando el Parry y el Bloqueo → «Ganaste el Parry y el Bloqueo: ¿contraatacás?
+  (Devolver gentileza)»; el duelo nuevo va sin bonus (1d8 = su PdG). Ganando con la Evasión, no ofrece nada. Captura p4-contra-b-gentileza.png.
+- [x] **Sin pasiva ni habilidad**: ganando Parry y Bloqueo, «¡BLOQUEADO!» y nada más. Captura p4-contra-c-sin-nada.png.
+- [x] **🦘 Salto de un creep** (Goblin rompehuesos, Acciones): cae pegado → «¿Atacar?» → No: «saltó y no atacó — se le devolvieron 5 No2», No2 20 →
+  20 y turnos de espera 3 (quedan cobrados); cae pegado a 3 → Sí → «Elegí el objetivo» → duelo con +1 PdG y frecuente +1; cae sin rival al lado →
+  no pregunta y devuelve los No2. **Personaje** (habilidad de prueba en la Botonera): sin rival → devuelve los 5 No2, el SP (2) queda cobrado, J1 ve
+  el token en el lugar nuevo; con un rival → «¿Atacar?» → Sí → duelo con +1 PdG y frecuente +1. **Takle**: igual que antes (corre 2, sin preguntar,
+  Con contra Con). Capturas p4-salto-*.png, p4-takle-*.png.
+- [x] **🌑 Mala sombra**: a un rival, PdG.Esp contra Res.Mt y el estado; a un aliado, directo («no hay nada que resistir»), y el jugador dueño lo ve
+  en su pantalla. Al empezar la ronda: «Mala sombra de Goblin: Rockardo tira Res.Mt 3 contra el Efecto especial 4 → pierde: baja 1 lugar» y el orden
+  cambia. Capturas p4-mala-sombra-*.png.
+- [x] **👊 Patotear** con dos aliados pegados al objetivo: «+1 PdG · +2 dados de daño». Capturas p4-patotear-*.png.
+- [x] **💧 Ondas del agua desde otra pantalla**: el GM arrastra un goblin por un charco y J1 ve las ondas; con el token oculto, J1 no ve ni el token ni
+  las ondas. Capturas p4-agua-J1-*.png. **Falló y se arregló**: mover un token **oculto** fuera de su turno anunciaba a todos «X actúa fuera de su
+  turno: se mueve» (Mesa y Crónica). Ahora no se anuncia si el token está oculto, en sigilo o con su fila del orden escondida (js/04).
+- [x] **🤐 Tótem de silencio**: el Capataz lo clava (elige casilla en su Rango); dentro del aura, una habilidad con SP pregunta «Silencio… ¿Usar igual?»
+  y el personaje muestra «Silenciado (tótem)». Capturas p4-totem-*.png.
+- [x] **🎯 Apuntar ×2 y Marcar con el potente**: disparo con arco al marcado → «+3 PdG, Crítico frecuente +1, Crítico potente +6, +1 de daño».
+  Captura p4-apuntar-marcar-critico.png.
+- [x] **🪝 El cuadro del duelo y el gancho**: en la pantalla del jugador el cuadro se esconde mientras corre la animación y vuelve al terminar.
+  Captura p4-gancho-J1-02035.png.
+- [x] **⬡ Nube tóxica de verdad**: el ⬡ y el texto en el goblin adentro (GM y J1); al salir se va. **Falló y se arregló**: con la nube invisible para
+  los jugadores, J1 igual veía «En la zona: Nube tóxica» en el goblin; ahora una zona que esa pantalla no ve no se muestra como estado (js/103).
+  Observación (no es error, es como dice el texto): la Nube no le pega al que ya estaba adentro al tirarla; recién al entrar o en el Mantenimiento.
+- [x] **🛡 Escudo de la falange de verdad**: «Muro de escudos (+2 Def)» con un aliado con escudo al lado, el 🛡 sobre el token en la pantalla del
+  jugador, y se va al separarse. Captura p4-falange-1-J1.png.
+- [x] (probado el 2026-11-06, ver abajo) Un **personaje** (no creep) con la habilidad Contraataque.
+
+### 2026-11-05 · 🙈 Token oculto fuera de turno: aviso solo al GM (commit bfc5e6d1), con clics (GM, J1 y J2 en «Encuentro 2»)
+- [x] **En sigilo, arrastrando** (Rockardo (copia) de J1, fuera de su turno): al GM le llega el toast y la Crónica «🙈 … (oculto) actúa fuera de su
+  turno: se mueve»; J1 ve su toast «… como está oculto, solo le llega el aviso al GM»; J2 no ve nada (ni Crónica ni Mesa). p5-a-sigilo-arrastra-*.png.
+- [x] **En sigilo, con 🦶 Mover libre**: igual, con «se mueve (con 🦶 Mover libre)». p5-b-sigilo-libre-*.png.
+- [x] **A la vista, arrastrando**: sigue saliendo para todos «⏱ … actúa fuera de su turno: se mueve». p5-c-visible-*.png.
+- [x] **A la vista, con Mover libre**: no se anuncia (como antes). p5-d-visible-libre-*.png.
+- Nota: un PJ **oculto** (el ojo del GM) no se le dibuja ni a su dueño, así que el jugador no lo puede arrastrar; el caso real es el sigilo.
+- Observación (ya estaba): al entrar en Mover libre estando en sigilo, la Mesa dice para todos «⚠ X (en sigilo) entró en Mover libre».
+
+### 2026-11-05 · 🙈 El aviso al GM, ahora al centro con «Entendido» (commits 3392fd1c y f190f0d4), con clics (GM, J1 y J2 en «Encuentro 2»)
+PJ de J1 en sigilo, modo combate, fuera de su turno. Todo restaurado después (foto antes, comparada después: igual; borrado el aviso de mapa publicado).
+- ✅ (a) J1 lo arrastra → al GM le aparece **al centro** «🙈 … (oculto) actúa fuera de su turno · se mueve», veredicto «Oculto, fuera de su turno» y
+  botón «Entendido» (al tocarlo se cierra). J1 solo ve su mensajito; J2 no ve nada (ni Aviso, ni Crónica, ni Mesa).
+- ✅ (b) J1 activa 🦶 Mover libre → al GM, al centro: «… (en sigilo) entró en 🦶 Mover libre» con «Entendido». La Mesa de J1 y J2 ya **no** muestra
+  «⚠ … (en sigilo) entró en Mover libre».
+- ✅ (c) se mueve con Mover libre → otro Aviso al centro al GM: «se mueve (con 🦶 Mover libre)». (En esta prueba la casilla caía en el cono de un goblin
+  y lo descubrió: eso es la detección de siempre, no el aviso.)
+
+### 2026-11-06 · ⚔ Sed de batalla, ☠ Nube tóxica de jugador, Contraataque de un personaje, 💧 charco redondo (con clics: GM, J1 y J2 en «Encuentro 2»)
+Foto antes y restaurado después (comparado: igual; borrada la nube de prueba). Capturas `p7-*.png` en el scratchpad.
+- [x] **⚔ Sed de batalla de un personaje**: Larry (copia) de J1 (pasiva puesta para la prueba) voltea a una Rata con la Varita de granizo → No2 4 → **7**
+  (su máximo es 5: pasa del máximo), a **J1 le aparece al centro** «⚔ Sed de batalla · Larry (copia)» con «+3 No2 · volteaste a Rata de la grieta» y
+  «Entendido», y queda en la Mesa de todos. p7-sb-3-aviso-J1.png.
+- [x] **⚔ Sed de batalla de un creep** + **🩸 Sed de sangre**: el Goblin rompehuesos (las dos pasivas, de prueba) voltea a Bizzante (copia) → No2 5 → **8**
+  (máximo 7) y sube 2 lugares en el orden (7.º → 5.º). El aviso del creep va como tarjeta chica en la Crónica (la ven todos) y en la Mesa; **no** es un
+  Aviso al centro para el GM (así está programado: `chico` sin destinatario). p7-sb-5-gob-GM.png.
+- [x] **☠ Nube tóxica del Debuffer de los jugadores** (commit c91ee853): Larry la tira sobre el Goblin rompehuesos → **al aparecer** el GM ya tiene
+  «🎲 Tirar Res.Esp para resistir Veneno»; perdió → Veneno ×3. Al pasar de ronda: «Veneno 3 → 4 (ya estaba envenenado: la nube le suma 1 stack, sin
+  tirada)» con Aplicar / Resolver a mano → Veneno ×4. p7-nube-2-tirar-GM.png, p7-nube-10-stack-GM.png.
+- [x] **⚔ Contraataque de un personaje**: el Goblin ataca a Larry (con la habilidad de Warrior, de prueba); J1 gana la Evasión → «Esquivaste:
+  ¿contraatacás a Goblin rompehuesos? (Contraataque)»; «Sí, contraatacar» abre el duelo nuevo con los papeles al revés (PdG 5 + 2 → 1d6+1) y cobra
+  los 2 SP (60 → 58). p7-ca-3-J1.png, p7-ca-4-contra-J1.png.
+- [x] **💧 El charco redondo en la pantalla de un jugador** (commit 0b1eada4) y las ondas al cruzarlo desde las otras (J2 y GM las registran).
+  **Falló y se arregló**: una forma con una casilla repetida partía el charco en pedazos (los lados de esa casilla contaban como «de adentro»); ahora
+  `aguaContornos` saca las repetidas (js/50). p7-agua-0-J1-orilla.png.
+
+
+## 🛡 Escudos elementales de muestra en «Mapa 1» (2026-11-06, a pedido del dueño: «un token para cada efecto, así cuando llego voy y lo miro; dejalos corriendo»)
+- Quedan **puestos a propósito, con 99 turnos** (para que no se venzan al pasar turnos), en 7 creeps de «Mapa 1» de «Claude · pruebas»:
+  Escarabajo de cobre (auditar) (copia) = 🧪 ácido · Estandarte de Escarabajo de cobre = ☠ tóxico · Tótem de silencio de Bruja del pantano = ☀ luz ·
+  Bosque (prueba) = 🌑 siniestro · Tunelero (prueba) = ❄ hielo (pegado a «asd») · Goblin de prueba 4 = 🔥 fuego (oculto: lo ve solo el GM) ·
+  Tanque (prueba) = ⚡ eléctrico (pegado a Clementino). Solo había 4 creeps aislados a la vista; Tunelero y Tanque tienen un vecino: **si se pasan turnos
+  o se mueven, el anillo los quema** (es lo que hace la habilidad).
+- No se movió nada ni se tocó la iniciativa. Los estados llevan `escudoMuestra: true`.
+- **Para sacarlos**: `node /tmp/pw/escudos-mapa1.js --sacar` (solo saca esos estados) o, a mano, ✕ en el globo de estados de cada token.
+
+## 2026-11-07 · 🐝 Turnos agotados de las abejas
+
+- [x] En «Claude · pruebas», «Encuentro 2 (simulación)»: la Abeja Diestra y la Abeja Gorda de Bizzante (copia) (con el control 🎮 del GM) tenían la marca
+  de turnos agotados y el cartel volvía cada minuto. A pedido del dueño («poné Borrar token») se eligió **🗑 Borrar token** en el cartel del mapa para
+  las dos (/tmp/pw/abejas-borrar2.js): sus tokens se fueron y ya no queda ninguna invocación agotada (/tmp/pw/abejas-leer.js).
+- [x] **«Después» ahora vuelve a preguntar una vez por ronda** (js/54, dueño: «mejorar lo de Después, una vez por ronda»): con un token de invocación de
+  mentira (local, sin escribir): pregunta → «Después» → a los 6 s y a los 66 s no vuelve → al cambiar la ronda vuelve a preguntar. Capturas
+  `despues-1-pregunta.png`, `despues-2-ronda-nueva.png`.
+
+### 2026-11-07 · 🗡 Tajo al tendón, Corte en la arteria, Paso atrás, Escurridizo y Cambiar de lugar (con clics: GM, J1 y J2 en «Encuentro 2»)
+
+Respaldo antes y partida restaurada después (también se borró el `mapa/activo` y `mapa/usos` que dejó publicar «Encuentro 2»).
+- ✔ **Tajo al tendón**: el Goblin rompehuesos le pega a Rockardo (copia). Con la armadura frenando todo, no entra nada (después de la prueba, el
+  Tendón cortado también pide daño, como el Sangrado). Con un crítico: Sangrado permanente + Tendón cortado. Caminando sin sangrar: no pierde vida;
+  sangrando, 2 casillas = −2 de vida (una línea 🦵 por casilla en la Mesa). Capturas `p14-tendon-*`.
+- ✔ **Corte en la arteria** contra Bizzante (copia) que ya sangraba (2 turnos): la declaración dice «Crítico frecuente +2» y el rango del crítico
+  baja de 10 a 8; con el crítico, el Sangrado quedó permanente. Capturas `p14-arteria-*`.
+- ✔ **Paso atrás**: Flash del goblin (en turno ajeno, cooldown 3 en vez de 2); una Rata lo ataca, la Evasión (d8 en vez de d6) gana, sale el aviso
+  «Tenés Paso atrás activo», «Dar un paso», clic en la casilla: se mueve 1 sin gastar No2 y la Mesa avisa que no hubo oportunidad. El estado se gastó
+  con esa tirada. Capturas `p14-paso-*`.
+- ✔ **Escurridizo** en Bizzante (copia) (con el 🎮 control del GM, el aviso le salió al GM): la Rata le erra, aviso «Sos escurridizo», paso de 1
+  casilla pagando 1 No2, sin oportunidad. Capturas `p14-escurridizo-*`.
+- ✔ **Cambiar de lugar**: el goblin le pega a Bizzante y quedan cada uno en la casilla del otro. Captura `p14-cambio-1-intercambiados`.
+- ✔ (2026-11-07, segunda tanda) **Cambiar de lugar con animación**: apenas pega (al ganar el contacto, antes del daño), el duelo se minimiza solo en
+  todas las pantallas, las dos fichas se cruzan en arco con una estela (~1 s) y el duelo vuelve a abrirse en el paso del daño. Capturas
+  `p15-cambio2-j1-*` (cuadros de la animación en J1), `p15-cambio2-gm-1-301ms` (duelo minimizado) y `p15-cambio2-gm-despues` (duelo de vuelta).
+  Visto: al quedar el goblin detrás de Rockardo sale el aviso «Pasos a tu espalda» (¿darse vuelta?), como cualquier movimiento por la espalda.
+- ✔ **Cambiar de lugar contra un Inamovible** (Rockardo con Botas de ancla de prueba, 50 %; el azar del GM forzado en cada caso): cuando sale la chance,
+  nadie se mueve y la Mesa dice «es Inamovible (50 %): no se mueve nadie»; cuando no sale, se cambian con la animación. Botas sacadas al final.
+- ✔ **Escurridizo en la pantalla del jugador** (Larry (copia) de J1, sin 🎮 control del GM, pasiva de prueba): la Rata le erra, el aviso
+  «sos escurridizo» le sale a J1 y no al GM; J1 da el paso (1 casilla, paga su No2) y la Mesa avisa que no hubo oportunidad. Capturas
+  `p14-escurridizo-j1-*`.
+- Visto en la prueba y arreglado: el cuadro del duelo tapaba el mapa al elegir la casilla del paso → ahora se minimiza solo.
+
+### 2026-11-07 · 🦅 Ojo de carancho (con clics: GM, J1 y J2 en «Encuentro 2»)
+
+Respaldo antes y partida restaurada después.
+- ✔ **Con el arma**: el Goblin rompehuesos (pasiva de prueba) le pega a Rockardo (copia) con Sangrado: la declaración dice «🦅 +1 Ojo de carancho
+  (el rival tiene un estado malo)» y la tirada «1d8 +1 Ojo de carancho → 8 + 1» (también en la pantalla de J1). Capturas `p16-carancho-1-*`.
+- ✔ **Con un hechizo**: el mismo goblin con Lengua de fuego (PdG.Esp) contra Rockardo: «1d4 +1 Ojo de carancho». Capturas `p16-carancho-2-*`.
+- ✔ **De un jugador, hechizo de área**: Larry (copia) de J1 con la pasiva, Varita de granizo sobre la Rata de la grieta con Sangrado: +1. Con el
+  goblin (sin estados malos) también adentro del área: el goblin sin el +1 (12), la Rata con la misma tirada +1 (13). Capturas `p16-carancho-3-*` y `-4-*`.
+- ✔ Sin estado malo, nada: contra Bizzante (copia) el bono da 0. Visto y arreglado en la prueba: el Sobrepeso de Bizzante (un estado que arma la
+  ficha sola) contaba como estado malo → ya no cuenta.
+
+
+### 2026-11-07 · 👢 Evasión contra oportunidad (Botas de mensajero; con clics en «Encuentro 2», GM y J1)
+
+Ya estaba automatizada (`Combatiente.evaExtraDuelo`, para creeps, personajes e invocaciones: el stat `evaopor`, el mismo de las Calzas de escapista,
+las Botas de repartidor, la Chaqueta del corredor, la Capa del torero…). Respaldo antes y partida restaurada después.
+- ✔ **Ataque de oportunidad**: el Goblin rompehuesos con las Botas de mensajero se aleja de Rockardo (copia) → «¿Ataque de oportunidad?» → Sí → en el
+  cuadro del duelo, la defensa del goblin ofrece «Evasión 🎲 1d8 (con +2 contra oportunidad)» (su Evasión es 6) y la tirada sale «EVASIÓN (+2 CONTRA
+  OPORTUNIDAD) 1d8 → 3». Capturas `p17-gm-opor-1/2`.
+- ✔ **Ataque normal**: Rockardo (J1) ataca al mismo goblin con «Atacar (PdG)» → la Evasión ofrece «1d6», sin el +2. Captura `p17-gm-normal-1`.
+- Pruebas automáticas nuevas: L1 Sangrador nv5 y L2 Envenenador nv2 (Calzas de escapista): +2 solo contra la oportunidad, 0 en ataque normal y contraataque.
+
+### 2026-11-07 · ☠ Cómo se suma el Veneno: Daga de la viuda verde + Hoja envenenada (con clics, GM en «Encuentro 2»)
+- El Goblin rompehuesos con la **Daga de la viuda verde** (Veneno 3 siempre) y la **Hoja envenenada** le pega al Capataz del culto.
+- ✔ Golpe común con la daga: el Capataz queda con **Veneno 3**.
+- ✔ Después, Hoja envenenada (el mismo golpe trae los dos venenos: el de la daga y el de la habilidad, dos botones «Aplicar Veneno ×3»): 3 → **6** → **9**.
+  El Veneno se suma entero (stacks + stacks) y dura tantos turnos como stacks (`acumularVeneno`, comun/combatiente.js).
+- Partida respaldada antes y restaurada después; «Encuentro 2» ya no figura como mapa activo. Capturas `p18-veneno-*`.
+
+### 2026-11-07 · ☠ Anillo del pantano + Ráfaga de cortes, y el caso «Rockardo (copia)» (con clics: GM, J1 y J2 en «Encuentro 2»)
+- ✔ **Anillo del pantano + Ráfaga de cortes** (L2 Envenenador nv5): el Goblin rompehuesos con la Daga de la viuda verde y el anillo le hace una Ráfaga
+  al Capataz del culto → tres botones «Aplicar Veneno ×4 (3 + 1 del envenenador)», uno por corte → el cuadro muestra ×4 → ahora ×8 → ahora ×12, y el
+  Capataz queda con **Veneno 12**. Captura `p19-rafaga-anillo`.
+- 🔎 **El caso de Rockardo (copia)** (la prueba anterior: «ni el daño ni el veneno llegaron a la ficha»): **no es un error**, eran dos cosas del juego.
+  1. Rockardo (copia) tiene **Defensa 15** y la daga pega 1d4 + 11 (12 a 15): el golpe entra entero en la Defensa → 0 de daño. Y el Veneno de la daga
+     solo entra si el golpe lastima: el cuadro lo dice («✘ No entra: el golpe no hizo daño (la armadura lo absorbió)»). Captura `p19-rockardo-veneno`.
+  2. Rockardo (copia) es un **personaje controlado por el GM** (`resumen.control`): por eso J1 no tenía botones para defenderse; los tiene el GM. Bien así.
+- ✔ Con daño que pasa la Defensa (✍ Otro valor), el daño y el **Veneno 4** llegan a la ficha de Rockardo (copia) (la ficha guardada: hp y estados). Su
+  ítem de emergencia lo levantó a 10 con Invulnerable 1 (lo normal de ese ítem).
+- ✔ **Juego real, defiende J1**: el goblin le pega a Larry (copia) (de J1, no controlado por el GM): J1 ve los botones de Evasión, defiende y toca él
+  «💔 Aplicar el daño» → la vida baja en la ficha (35 → 0, crítico). El veneno no entra: Larry es inmune a lo tóxico.
+- Partida respaldada antes y restaurada después; «Encuentro 2» ya no figura como mapa activo.
+
+### 2026-11-07 · ☠ El Envenenador contra un personaje en manos de su jugador, con crítico forzado (con clics: GM, J1 y J2 en «Encuentro 2»)
+Pedido del dueño: «pasale el control de Rockardo a jugador 1… y forzá las tiradas para que le entre un crítico». Respaldo antes y partida restaurada
+después (también se borró `mapa/mantenimiento`, que dejó el cambio de ronda, y «Encuentro 2» ya no figura como mapa activo).
+- Preparación: el GM le **devolvió el control** de Rockardo (copia) a su jugador (👓 → «↩ Devolver el control», el botón de siempre) y el Goblin
+  rompehuesos pasó a tener todo el L2 Envenenador nv5 (Daga de la viuda verde, Anillo del pantano, sus seis habilidades; PdG 15, Daño 7).
+- ✔ **Golpe común con crítico** (PdG forzado a 30 con ✍ Elegir manualmente): J1 ve los botones de Evasión y se defiende desde su pantalla; ¡Crítico ×3!
+  → el cuadro dice en las dos pantallas «Crítico: no se resta la Defensa» (Rockardo tiene Defensa 15) → 8 × 3 = **24 a la vida** (40 → 16). J1 toca él
+  «💔 Aplicar el daño» y la ficha baja. Capturas `p20-4-dano-gm/j1`.
+- 🐞 **Error encontrado y arreglado: llegaba Veneno ×3 en vez de ×4.** El botón decía «Aplicar Veneno ×4 (3 + 1 del envenenador)», pero el pedido
+  de aplicar lo toma la pantalla del GM **o la del que defiende** (`esMio(d.defensor)`, comun/duelo.js), y con Rockardo en manos de J1 lo tomaba la
+  de J1, que no puede leer el equipo privado de un creep: el +1 del Anillo del pantano le daba 0. (Con Rockardo en manos del GM, la prueba anterior,
+  no pasaba.) Arreglo: lo que suma quien lo usa (los stacks de veneno de más; también la cura de más de Manos de curandero, por el mismo camino) se
+  calcula en la pantalla de quien lo usa al tocar «Aplicar» y viaja con el pedido (`stacksExtra` / `curaExtra` del efecto); quien lo aplique usa
+  esos números (vtt-hexgrid/js/13 `dueloAplicarEfectoBase`). Después del arreglo: **Veneno ×4** en la ficha. Captura `p20-5-veneno-j1`.
+- ✔ El Veneno pega **apenas entra** (la regla de `dispararAlAplicar`): 16 → 12.
+- ✔ **Al empezar su turno** (▶ Siguiente toda la ronda; los «Empieza tu turno» de los personajes del GM los acepta el GM): a J1 le aparece su
+  «▶ Empieza tu turno» con «Veneno: 4 → 3 turnos · Veneno: −3 HP (3 stacks) · Regeneración (pasiva): +3 HP»; J1 toca Aplicar → queda en 12 con
+  Veneno 3, y la Mesa lo publica. Captura `p20-7-empieza-turno-j1`.
+- ✔ **Ráfaga de cortes con crítico** (40 de vida): ×3, 14 × 3 = 42 → 0. El **ítem de emergencia** lo levanta a 10 con **Invulnerable** 1 turno, y los
+  tres Veneno ×4 que manda el GM después no entran: J1 ve «Inmune ahora mismo (Invulnerable) — Veneno no te afectó». (Los efectos se aplican después
+  del daño: antes de «Aplicar el daño» el duelo todavía no está en la fase de efectos.) Capturas `p20-14/15/16-*`.
+- ✔ **Ráfaga de cortes con crítico ×2** (26 → 14): los tres cortes llegan como **Veneno ×4** cada uno → la ficha de Rockardo queda con **Veneno 12**
+  (4 → 8 → 12; el primero pega 4 al entrar: 14 → 10). J1 ve «recibiste Veneno (×12)». Capturas `p20-17-rafaga3-gm/j1`.
+- Ojo para las próximas pruebas: un servidor de pruebas de una tanda anterior (`/tmp/pw/p19`) seguía abierto con GM, J1 y J2 en la misma partida y con
+  el código de antes; también tomaba pedidos de aplicar (por eso en una pasada salió ×3, ×4, ×3). Se cerró. Antes de probar, revisar que no quede
+  ninguno corriendo.
+
+## ✅ Regeneración de una pasiva en un creep (2026-11-07, Claude, «Claude · pruebas», mapa «Encuentro 2», con clics; todo restaurado, 0 diferencias)
+
+Para el Berserker nivel 4 (W2), que lleva la pasiva **Regeneración** (3 de vida por turno). Al Arquero del culto: fuego se le sumó la pasiva y se lo
+dejó en 20/35; el GM tocó «▶ Siguiente» (de Rockardo (copia) al Arquero) → el aviso «Empieza el turno de Arquero del culto: fuego · Pasivas: +3 HP» y
+la vida quedó en **23/35**. Ya estaba programado (`comun/creep-acciones.js`, `regenPasivas`); no hubo que cambiar código. Prueba automática nueva con el
+Berserker nv4 del pool (40 → 43). Captura `p21-03-siguiente`.
+
+## ✅ Los bonos de cada arma, con esa arma (2026-11-07, Claude, «Claude · pruebas», mapa «Encuentro 2», con clics: GM y J1; todo restaurado, 0 diferencias)
+
+Regla del dueño (`docs/guia-de-diseno.md`, «Los bonos de cada arma, con esa arma»). Al Goblin rompehuesos se le pusieron el **Sable de caballería**
+(PdG +1, Parry +1) y la **Hoz de cosecha** (Iniciativa +2, PdG en contraataque +1); a Larry (copia), de J1, las mismas dos.
+- **Creep, Acciones**: «Atacar con Sable de caballería · 1d8+1» y «Atacar con Hoz de cosecha · 1d8» (el +1 solo con el sable); la Iniciativa, 8 con
+  cualquiera de las dos en la mano (la +2 de la hoz cuenta siempre).
+- **Creep, la A**: «¿Con qué arma?» con las dos; con el sable el duelo dice «Pagar y tirar PdG · 1d8+1», con la hoz «· 1d8».
+- **Creep atajando** (Larry le pega al goblin): el GM ve **🗡 Parry · Sable de caballería 1d8+1** y **🗡 Parry · Hoz de cosecha 1d8** (las dos como
+  arma, ya no la segunda como escudo); eligió el sable y la tirada salió «1d8+1 → 2 + 1», y el Bloqueo «· Sable de caballería».
+- **Personaje (J1)**: la A pregunta «¿Con qué arma?»; con el sable «Pagar y tirar PdG · 1d6», con la hoz «· 1d4+1» (el +1 solo con el sable).
+- Las invocaciones con dos armas quedaron con prueba automática (no había ninguna invocación armada en la partida para probarla con clics).
+Capturas `p22-01` a `p22-10`.
+
+### Berserker nivel 5: la Probabilidad de Golpe de cada espada (2026-11-08)
+«Claude · pruebas», «Encuentro 2» (respaldo antes, restaurado y comparado después: idéntico). Al Goblin rompehuesos se le pusieron los atributos,
+el equipo y las habilidades del Berserker nivel 5. La A ofrece las dos espadas; las Acciones muestran «Atacar con Espada del Jefe… 🎲 1d10» y
+«Atacar con Espada larga 🎲 1d10+1». En el duelo contra Rockardo (copia): con la del Jefe «Pagar y tirar PdG · 1d10», con la larga «· 1d10+1»
+(el +1 solo con la Espada larga). Capturas `p23-w25-jefe` y `p23-w25-larga`.
+
+### Las Espinas no se suman (2026-11-08)
+«Claude · pruebas», «Encuentro 2» (respaldo antes, restaurado y comparado después: igual, salvo `delatados`, que el mapa recalcula solo). Al Capataz
+del culto (creep) se le puso el Escudo de pinchos y el estado Espinas (como la Coraza de púas): dos fuentes. El Goblin rompehuesos le pegó cuerpo a
+cuerpo con 30 de daño: «🌵 Espinas: Goblin rompehuesos recibe 8 de daño devuelto» (1/4 de 30, una sola vez; 85 → 77). Sin el estado, solo con el
+escudo, 20 de daño: devuelve 5 (77 → 72). Antes del arreglo, un creep con solo la pieza no devolvía nada (`itemParaCreep` perdía el estado de la
+pieza). Capturas `p24-06-cuadro-espinas` y `p24-07-solo-escudo`.
+
+### Espinas y Espejo: solo el golpe directo; el Barrido sí (2026-11-08)
+Regla del dueño (2026-11-08): ni las Espinas ni el Espejo devuelven un área, un veneno ni nada indirecto; el Barrido (un giro que cuenta como varios
+ataques) sí devuelve Espinas. En «Claude · pruebas», «Encuentro 2» (respaldo antes, restaurado después y comparado: idéntico):
+- Golpe con el arma del Goblin rompehuesos al Capataz del culto (Espinas): 20 de daño → «🌵 Espinas: … recibe 5» (85 → 80). Captura `p25-05-golpe-directo`.
+- Barrido del goblin a Rockardo (copia) con Espinas y Espejo: 24 → «🌵 Espinas: … recibe 6» (80 → 74). Captura `p25-09-barrido-espinas`.
+- Bola de fuego (área) del goblin a Rockardo con Espinas y Espejo: le entraron 12 y no volvió nada (el goblin siguió en 74). Captura `p25-13-bola-0`.
+- Lengua de fuego (un solo objetivo, especial) a Rockardo con Espejo: 12 → «🪞 Espejo: … recibe 3» (74 → 71). Captura `p25-14-lengua-espejo`.
+- Veneno 4 al Capataz (con Espinas): al empezar su turno perdió 4 (187 → 183) y el goblin no recibió nada.
+- Escudo humano: el Capataz (con Espinas) protegía al goblin; Rockardo le pegó al goblin 26 − 6 = 20: 10 al goblin, 10 al Capataz (183 → 173) y
+  nada de vuelta a Rockardo (siguió en 5). Captura `p25-18-escudo-humano`.
+
+### 🌀 Barrido y Remolino: un ataque por rival; 🛡 Aguante con habilidades; ⚠ el aviso de durabilidad (2026-11-08)
+Probado por Claude con clics en «Claude · pruebas», «Encuentro 2» (GM, J1, J2; la partida respaldada antes y restaurada después; capturas `p26-*`,
+`barrido-*`, `aguante-*`, `remolino-*`, `durabilidad-*` en la carpeta de trabajo).
+- **Barrido** del Goblin rompehuesos con tres personajes al lado: «🌀 Barrido: elegí el primer rival», brillan los tres; elegido Rockardo (izquierda), el
+  orden fue Rockardo → Larry (derecha) → Bizzante (abajo), el sentido de la hoja. Tres duelos seguidos, uno por rival, cada uno con su tirada:
+  Rockardo **atajó** con el escudo y ganó el Bloqueo (bloqueado); Larry **esquivó** (J1, Evasión); a Bizzante le pegó con **crítico** (+1 por la
+  espalda, de su duelo), 35 → 18, y se tiró el efecto del arma (Demora 33 %). Cada cuadro se replegó y el siguiente nació del token del rival.
+  «Terminar a mano» en un golpe deja ese a la mesa y el giro sigue; «Cancelar duelo» corta el giro (la Mesa lo dice).
+- **Aguante con el Barrido**: el cartel «… Barrido suma +2d10 (en el giro, solo al primer rival)»; el primer duelo con +2 dados, el segundo con 0;
+  Aguante quedó con +2 turnos de cooldown.
+- **Aguante con Pegar fuerte**: «… Pegar fuerte suma +3d10»; el duelo salió con +4 dados (1 de la habilidad y 3 del aguante).
+- **Remolino** (J1, Rockardo con la habilidad de clase): «¿te movés en el giro?» → se movió una casilla → «elegí el primer rival» con los dos de las
+  dos posiciones (el Goblin, pegado a la de salida, y el Capataz, a la de llegada) → Capataz esquivó, al Goblin le pegó con crítico y se aplicó la
+  Demora de su mazo. Sin el aviso de «fuera de alcance» para el de la casilla de salida.
+- **Aviso de durabilidad** (el texto del dueño): en la pantalla de J1, la Túnica de sanador con 2 de durabilidad: un punto de Armadura rota → el cartel
+  «⚠ Advertencia: a Túnica de sanador le queda 1 punto de durabilidad. Un punto más de Armadura rota la rompe…»; otro → «¡ROTO!»; el desgaste común
+  → el aviso abajo «… Un punto más de desgaste la rompe…». (Estos tres, con la función de la ficha sobre una copia del personaje, sin guardar.)
+- **Falta**: verlo el dueño; el Coletazo de una bestia (mismo camino, con el empujón) y una invocación con dos armas haciendo un Barrido.
+
+## 🦎 Cola de pruebas · 1: el Coletazo de una bestia (2026-11-08, Claude, «Claude · pruebas» / «Encuentro 2», GM + J1 + J2 con clics; restaurado y comparado con el respaldo: idéntico)
+
+- **Coletazo** de la Rata de la grieta (bestia, Dientes infecciosos: Veneno 3 al 50 %, seguro con crítico) con Bizzante (abajo), Rockardo (izquierda)
+  y Larry (derecha) al lado: se cobró una vez (−2 No2, cooldown 3), «🌀 Coletazo: elegí el primer rival», brillaron los tres. Elegido Bizzante, el
+  orden fue **Bizzante → Rockardo → Larry**, el sentido de las agujas del reloj (la Mesa: «Coletazo — Bizzante → Rockardo → Larry»). Con cada uno, el
+  pulso y el cuadro desplegado desde su token, su propia tirada y su defensa:
+  - Bizzante (Evasión): le pegó con **crítico ×2** (16 a la vida), **Veneno ×3** y **Empujón**: pasó de 6,26 a 6,27, lejos de la rata.
+  - Rockardo (Evasión): **crítico ×3** (21), Veneno ×3 y Empujón: de 5,25 a 4,26.
+  - Larry (J1 eligió Evasión desde su pantalla): **esquivó** (PdG 1 contra 2) → sin daño, sin efectos y sin empujón.
+- **Empujón contra un token**: con Rockardo justo detrás de Larry, otro Coletazo (un solo rival al lado) → crítico ×3 (24) y el empujón **chocó**
+  («Larry salió despedido y chocó contra Rockardo… 1 Constitución cada uno, menos la Defensa»: 5 − 6 y 4 − 15, los dos 0) y Larry quedó en su casilla.
+  El choque se tiró **una sola vez** aunque el botón «Aplicar Empujón» se apretó dos veces (antes y después del daño). El Veneno contra Larry, inmune: no entró.
+- Sin errores nuevos. Capturas: `cola-01-*` (elegir el primero, el pulso, el cuadro desplegado, el primer golpe, J1 defendiendo, el esquive, el choque).
+- Nota aparte (no es del Coletazo): la ficha de Larry (copia) ya tenía 34 de vida en el respaldo y 35 en su resumen; al tocarla el resumen se puso al día (34).
+
+## 🐝 Cola de pruebas · 2: el Barrido hecho por una invocación (2026-11-08, Claude, «Claude · pruebas» / «Encuentro 2», GM + J2 con clics; restaurado y comparado con el respaldo: idéntico)
+
+- **Armado**: la **Abeja Gorda** de Bizzante (copia) (invocación de J2, 45 de vida). En el editor de habilidades de una invocación **no hay forma de
+  armarle un giro** (el paso a paso no tiene la opción «Barrido»), así que se le copió el **Barrido de creep** tal cual (`modo: 'arma'`, `barrido: true`)
+  y un **Hacha de vikingo** (Rompe armadura 50 %), desde la ficha (Bizzante estaba en manos del GM; después el GM le devolvió el control a J2).
+  Token de la abeja en 20,18 con el Capataz (izquierda), la Rata de la grieta (arriba), el Goblin rompehuesos (derecha) y Rockardo (copia), aliado, abajo.
+- J2 abrió la Botonera de la abeja (⚡ del token) → «Barrido · 4 No2 (como un ataque) · CD 3» → Ejecutar. Salió el «Mareo de invocación» (recién
+  llega: no actúa) con «Hacerlo igual (lo decide la mesa)»; con eso, **se cobró una sola vez** (10 → 6 No2) y «🌀 Barrido: elegí el primer rival»:
+  brillaron **los tres creeps**, no Rockardo (aliado).
+- Elegido el Capataz, el orden fue **Capataz → Rata → Goblin**, en el sentido de las agujas del reloj (la Mesa: «Abeja Gorda: Barrido — Capataz del
+  culto → Rata de la grieta → Goblin rompehuesos»). Con cada uno, el pulso en su token y el cuadro desplegado desde ahí, su propia tirada de PdG y
+  su defensa (el GM eligió por los creeps):
+  - **Capataz** (Evasión 5 contra PdG 20): **crítico ×4**, 7 × 4 = 28 a la vida (75 → 47) y **Rompe armadura** (salió 2 en d2) → Armadura rota.
+  - **Rata** (Parry 5 contra PdG 1, después Bloqueo 7 contra Fuerza del golpe 2): **bloqueado**, sin daño.
+  - **Goblin** (Evasión 6 contra PdG 1): **esquivó**, sin daño.
+- Sin errores nuevos. Capturas: `cola-02-*` (la Botonera de la abeja, elegir el primero, el pulso, el cuadro desplegado, el golpe al Capataz, el Parry de la
+  rata, el esquive del goblin).
+- **Para el dueño**: hoy un jugador no le puede dar Barrido (ni otro giro) a su invocación desde la ficha; si hace falta, sumar la opción al editor.
+
+
+## ✨ Cola de pruebas · 3: el Milagro, versión de clase (2026-11-08, Claude, «Claude · pruebas» / «Encuentro 2», GM + J1 + J2 con clics; restaurado y comparado con el respaldo: idéntico)
+
+- **Armado:** a Larry (copia), de J1, se le sumó el Milagro del pool del Support (`habDeClase('support','support-milagro')`: 2 No2 · 10 SP). Larry en 20/35 con
+  Debilitado; Bizzante (copia), de J2, en 15/35 con Sangrado y después Veneno; Rockardo (copia) en 25/40 con Debilitado (y su Invulnerable del pacto);
+  **Prueba Uno caído** (0 de vida, con Veneno) y el **Goblin rompehuesos** (creep, 60/85) adentro de la misma flor, centrada en 10,24.
+- **Al apretar Ejecutar** (Botonera de J1): «🌀 Milagro: marcá el centro del área (diámetro 5, 19 casillas)»; clic en el centro → un duelo por aliado,
+  uno detrás del otro: **Larry → Bizzante → Rockardo**. Cada cuadro: «Purga · siempre» y «Curación 2d8 = 7», con «✔ Aplicar» de cada uno. J2 veía el
+  de Bizzante con «esperando que Larry (copia) lo aplique».
+- **Resultado:** Larry 20 → 27 y le sacó Debilitado; Bizzante 15 → 22 y le sacó **Veneno** (el más reciente; el Sangrado quedó); Rockardo 25 → 32 y le
+  sacó Debilitado (el Invulnerable, que es bueno, quedó). **Prueba Uno (caído) y el Goblin no entraron**: ni cura ni purga.
+- **Costo:** No2 de Larry 5 → 3 y SP gastado 0 → 10. Queda marcada `unaVezUsada`.
+- **Una vez por combate:** al apretarla de nuevo, «Milagro se usa una vez por combate, y ya la usaste en este. ¿Usarla igual?» (Sí / Cancelar).
+  La liberación (`unaVezAlTerminar`, la que corre al publicar «Finalizar combate») se probó llamándola en la pantalla de J1: `unaVezUsada` volvió a false.
+  No se publicó la ventana de la batalla para no repartir experiencia en la partida de prueba.
+- **Para el dueño:** la tirada de 2d8 es **una sola para todos** (los tres se curaron 7). El texto dice «cada uno se cura 2d8»: ¿una tirada por aliado o
+  una para todos? Sin errores. Capturas: `cola-03-*` (Botonera, el área, el primer duelo, J2 mirando, el último aplicado, el aviso de la segunda vez).
+
+
+## 🪓 Cola de pruebas · 4: la línea W1 · Hachero, niveles 1 a 5 (2026-11-08, Claude, «Claude · pruebas» / «Encuentro 2», GM + J1 + J2 con clics; restaurado y comparado con el respaldo: idéntico)
+
+- **Armado, como el GM:** GM Tools → pestaña «Encuentro 2» → «+ Creep» → ⭐ Pool esencial → «Agregar» en Hachero Lv 1 a Lv 5 → «Crear token» (quedan
+  ocultos en 0,0). Se renombraron Hachero 1 a 5 (el token toma el nombre del creep), se mostraron y se pusieron al lado de Rockardo, Larry y Bizzante
+  (copias). Para darles un turno nuevo sin armar el orden de turnos se usó `CreepAcciones.inicioTurno` (lo mismo que hace su turno).
+- **Números en el mapa = la prueba de niveles** (vida/No2/Def/Def.Esp/PdG/Daño/Bloqueo/Parry/Eva/Res.CC/Res. crít. T4): nv1 35/6/5/1/7/9/9/7/5/7/1 ·
+  nv2 40/7/6/1/7/11/10/7/6/8/2 · nv3 45/7/6/1/8/12/11/8/6/9/2 · nv4 55/8/9/1/8/13/13/8/8/10/2 · nv5 65/8/11/0/9/14/14/9/8/12/3. La vida del equipo y
+  Piel curtida (nv4) ya están adentro; Golpe fuerte (pasiva) se ve en el Daño (Fue 10 → Daño 11 en el nv2).
+- **Pegar fuerte** (nv1 → Rockardo, GM): «1d8 + 9 + 1d8» (+1 dado); salió crítico ×2 y el ítem de emergencia lo dejó en 10 con Invulnerable.
+- **Golpe demoledor arranca en cooldown:** en las Acciones del nv4, «Cooldown · 3 turno(s)»; con tres turnos del nv3 bajó 3 → 2 → 1 → 0.
+- **Romper armadura + el arma se suman** (nv4 con Hacha de guerra ligera → Larry, J1): dos «✔ Aplicar Armadura rota ×1» (la habilidad y el 50 % del
+  hacha, que salió). J1 vio el cartel «Hachero 4 te rompió Coraza rúnica» (8 de 9, Defensa de 2 a 1). **Golpe demoledor** (nv3 → Bizzante): «1d8 + 14
+  + 1d8», ×2 de la habilidad y ×1 del hacha: tres acumulaciones.
+- **Arte de la guerra** (nv4, Flash en el duelo): se ofrece «⚡ Arte de la guerra +3» antes de tirar. **Error encontrado y arreglado:** con la tirada
+  escrita a mano («✍ Elegir manualmente») el Flash marcado no se cobraba ni sumaba (salía «6 (manual) + 6»). Ahora `usarManual` (comun/duelo.js,
+  `flashManual`) hace lo mismo que el botón de tirar: pregunta «¿es su turno?», cobra (cooldown 2) y suma: «6 (manual) +3 ⚡ = 9».
+- **Barrido** (nv2 en 10,25, al lado de Rockardo, Larry caído y Bizzante): brillaron los dos en pie (el caído no); Bizzante esquivó (empate, desempate
+  con par o impar); en Rockardo saltó «Es invulnerable, ¿atacarlo igual?» y siguió: Parry con el escudo perdido, «1d8 + 11» (Invulnerable: 0).
+- **Remate** (nv5 → Bizzante con 16 de 35): «+2 dados de daño» en la declaración, «1d8 + 16 + 2d8». Lo bajó a 0 y su ítem de emergencia lo levantó.
+- **Consumible** (nv1, Pergamino grupal de Furia de Combate, 1 No2): «✔ Aplicar» → Furia de Combate 3 turnos, Daño 9 → 10, el cinturón quedó vacío.
+  El aviso del grupo les llega a los creeps del orden de turnos (los otros Hacheros no estaban en el orden: armado de la prueba).
+- **Botas de estibador** (nv5): Inamovible 33 en el creep (no hubo empujón para tirarla).
+- Capturas: `cola-04-*` (Acciones con el Demoledor en cooldown, Arte de la guerra con la tirada a mano, el cartel de rotura que vio J1, el Barrido, el
+  Golpe demoledor, el Remate, el pergamino).
+
+## 🛡 Cola de pruebas · 5: la línea T1 · Escudero, niveles 1 a 5 (2026-11-08, Claude, «Claude · pruebas» / «Encuentro 2», GM + J1 + J2 con clics; restaurado y comparado con el respaldo: idéntico)
+
+- **Armado, como el GM:** GM Tools → «Encuentro 2» → «+ Creep» → ⭐ Pool esencial → «Agregar» Escudero Lv 1 a Lv 5 → «Crear token»; renombrados
+  Escudero 1 a 5 y puestos al lado de Rockardo, Larry y Bizzante (copias). La Rata de la grieta se acercó para hacer de aliado.
+- **Números en el mapa = la prueba de niveles** (vida/No2/Def/Def.Esp/PdG/Daño/Bloqueo/Parry/Eva/Res.CC): nv1 60/5/5/2/7/5/7/7/5/12 ·
+  nv2 65/6/6/2/7/6/9/7/6/13 · nv3 70/6/8/2/8/7/10/8/6/14 · nv4 80/7/10/2/8/8/12/8/7/16 · nv5 85/7/11/2/9/9/13/9/7/17. Guardia firme (+1 Bloqueo)
+  desde el nv2; Devolver gentileza desde el nv4; Botas de estibador en el nv5 (Inamovible 33; no hubo empujón para tirarla).
+- **Golpe de escudo** (nv2 → Larry, J1 se defendió con Evasión): «no se puede parrear», 2d10 + 6 (el escudo de peso 2), crítico ×2 (36) y, como
+  pasó daño, Sentado y Demora (ya era el último del orden: no bajó más).
+- **Piel de hierro** (nv1): +4 a la Defensa y a la Defensa especial (3 + su nivel) y +1 a la Res. a crítico de todo Tipo, 2 turnos; cooldown 3.
+- **Provocar** (nv1 → Bizzante): 1d4+1 contra Res.Mt, empate, par o impar, se resistió. (nv5 → Bizzante): ganó; Bizzante Provocado 2 turnos y el
+  Escudero Desafiante (+2/+2) 2 turnos.
+- **Poción de Cuero Duro** (nv1, 1 No2): estado «Cuero duro (poción)», se gastó del cinturón.
+- **Parry y Bloqueo por pieza** (Rockardo → nv3): el duelo ofrece «Parry · Hacha de piedra» (Bloqueo 1d10) y «Parry · Escudo de escamas»
+  (Bloqueo 1d12): cada pieza con lo suyo.
+- **Aguante** (nv3): contó 1 golpe (el crítico de Rockardo); al empezar su turno, `aguanteListo` 1. Con **Golpe de escudo** salió el cartel «Modo
+  aguante: … Golpe de escudo suma +1d10. Cuesta +1 turno de cooldown de Aguante» → el daño fue «3d10 + 7 + 1d10»; cooldown de Aguante 2 → 3.
+- **Devolver gentileza** (Rockardo → nv4, Parry con el escudo y Bloqueo ganados): «⚔ Ganaste el Parry y el Bloqueo: ¿contraatacás…? (Devolver
+  gentileza)» → «Sí, contraatacar» abrió un duelo nuevo con los papeles al revés: el Escudero con el Hacha de piedra (crítico, y su Rompe armadura).
+- **Interponerse** (Rockardo → la Rata; el nv5 tenía Espinas): botón ✨ «Escudero: Interponerse · Rata de la grieta» → «Escudero salta al lado de
+  Rata de la grieta y se come el golpe… con +2 a la Defensa» → «🛡 Ahora le pega a Escudero». Le entraron 18 y **sus Espinas devolvieron 5** a
+  Rockardo (10 → 5), como decidió el dueño.
+- **Escudo humano** (nv5 sobre la Rata, + escudo de 5; Rockardo → la Rata, crítico ×2 de 36): la Rata 30 → 12, el Escudero 67 → 54 (13 + los 5 del
+  escudo), y **Rockardo no recibió Espinas** (siguió en 5).
+- **Hacha del forjador** (nv5 → Bizzante): crítico ×2 (28) y se tiró su «50 % de Armadura rota» (salió 1 en d2: no entró).
+- Del armado de la prueba, no del juego: al renombrar el creep solo en su parte privada, el duelo y la lista del ✨ lo seguían llamando «Escudero»
+  (sin el número); el Interponerse se eligió por orden.
+- Capturas: `cola-05-*` (Provocar que funcionó, el Parry por pieza, el cartel del Aguante con Golpe de escudo, Devolver gentileza, el botón del
+  Interponerse, Interponerse con Espinas, Escudo humano sin Espinas).
+
+## 🐂 Cola de pruebas · 6: la línea H1 · Embestidor, niveles 1 a 4 (2026-11-09, Claude, «Claude · pruebas» / «Encuentro 2», GM + J1 + J2 con clics; restaurado y comparado con el respaldo: idéntico)
+
+- **Armado, como el GM:** GM Tools → «Encuentro 2» → «+ Creep» → ⭐ Pool esencial → «Agregar» Embestidor Lv 1 a Lv 4 → «Crear token»; renombrados
+  Embestidor 1 a 4 y puestos cerca de Rockardo, Larry y Bizzante (copias). El nivel 5 está en pausa.
+- **Números en el mapa = la prueba de niveles** (vida/No2/Def/Def.Esp/PdG/Daño/Bloqueo/Parry/Eva/Ini/Res.CC): nv1 50/6/2/0/7/8/8/7/6/6/10 ·
+  nv2 55/8/4/1/7/9/9/7/7/7/11 · nv3 60/8/4/1/8/10/10/8/7/7/12 · nv4 80/9/4/3/8/11/11/8/8/8/13 (Impulso +1 No2 desde el nv2; Jubón +10 y Robustez +5
+  en el nv4). Salto aplastante arranca con cooldown 4 (lenta).
+- **Carga que derriba** (nv1 → Larry, J1 se defendió con Evasión): corrió 3 en línea recta (+3 PdG, +3 de daño), crítico ×2 (24); como corrió 3,
+  «Fuerza + 3» (1d10+1 → 2) contra la Res.CC de Larry (4): se mantuvo en pie (Mesa y Crónica). El Derribar 50 % del Hacha de verdugo de pueblo sí
+  salió y lo dejó Sentado. ⚠ **El nivel 1 no llega a la carga de 3 con sus No2**: atacar con el hacha cuesta 4 y correr 3, 3 → 7 contra 6; el mapa
+  avisa «Sin No2 para la carrera… ¿Correr igual? (queda en 0)». Con 6 No2 solo puede correr 2 (sin el derribo de la carga).
+- **Takle** (nv2 → Bizzante, Flash, 2 No2): corrió hasta quedar pegado; Con contra Con. Una vez resistido (3 contra 6) y otra ganado (14 manual
+  contra 7): −3 No2 (8 → 5), empujado 2 (chocó contra Larry: 6 − Defensa 6 → 0 a cada uno) y al final del orden de turnos.
+- **Salto aplastante** (nv3, cooldown puesto en 0 para la prueba): pintó 33 casillas (3 marcadas pegadas a rivales); cayó en 9,26 «en medio de sus
+  rivales»; el aplastamiento tiró su Fuerza contra la Res.CC de Larry y de Bizzante (3 contra 3, empates: no caen); «¿Atacar?» → Sí → elegir objetivo
+  → Bizzante: crítico ×2 (35 → 8; su ítem de emergencia lo dejó Invulnerable) y el Derribar 50 % del Hacha del verdugo de la capital.
+- **Aguante** (nv4, 1 No2): Defensa 4 → 6 y Def.Esp 3 → 5. Rockardo le pegó dos veces → `golpes` 2. Al empezar su turno (`CreepAcciones.inicioTurno`)
+  `aguanteListo` 2; con **Pegar fuerte** salió el cartel «recibió 2 golpes, así que Pegar fuerte suma +2d8. Cuesta +2 turnos de cooldown de Aguante» →
+  el duelo «+3 dados de daño» (2d8 + 3d8 + 11), crítico ×3 (114); cooldown de Aguante 2 → 4.
+- **Pergamino grupal de Paso Fantasma** (nv3): Paso Fantasma 3 turnos (+1 Eva: 7 → 8); salió del cinturón. A los otros Embestidores no les llegó
+  (no estaban en el orden de turnos).
+- ⚠ **El Anillo de Paso Fantasma no se carga con la carrera**: después de la Carga (3 casillas) `mapaPasoFantasma` seguía en falso y la Evasión del
+  nv1 contra Rockardo salió 1d6, sin el +3. El contador (`contarCasilleros`, js/07) solo suma los movimientos con ruta (caminar); la carrera, el Takle,
+  el Salto y el Dash mueven el token sin ruta. Para el dueño: ¿la carrera de la Carga tiene que cargarlo? (las Grebas del carnero ya tienen la regla
+  «Salto y Dash no cuentan»).
+- Capturas: `cola-06-0-en-el-mapa`, `cola-06-x-carga3` (la Carga), `cola-06-x-takle3` (el Takle ganado), `cola-06-x-salto2` (dónde caer),
+  `cola-06-3-aguante-pegar-fuerte` (el cartel), `cola-06-4-aguante-dados` (el golpe con los dados del Aguante).
+
+## 🐞 «Podés usar» adentro del cuadro del duelo (2026-11-09, la captura `cola-05-8-escudo-humano-sin-espinas` de la prueba 5)
+
+- **Qué pasaba:** la columna de Flash (🛡 ✨, «Podés usar») se ubica a la derecha del cuadro con `getBoundingClientRect` de `.duelo-caja`. Mientras
+  el cuadro se despliega desde su token (o vuelve después de `Duelo.apartar`: la Demora animada, Cambiar de lugar, el gancho), el fondo está achicado
+  con `transform` y ese rectángulo es chico: la columna quedaba en el medio del cuadro (~1 s, encima de «14 contra 3» y del Crítico) hasta el final de
+  la animación. Medido con `Duelo.apartar(id, 1500)`: a los 1900 ms la columna en x 861 con el cuadro en 711–1046; a los 2300, el cuadro ya en
+  527–1387 y la columna todavía adentro. El aro tenue al lado era el pulso del token (va encima del cuadro a propósito) y el del dado del crítico es su
+  animación de siempre.
+- **Arreglo** (`comun/flotantes.js`, `columnaDuelo`): el lugar se toma con `offsetLeft/offsetTop` (sin la animación: el lugar final) y, si el fondo
+  tiene una animación en curso, la columna queda escondida y se vuelve a acomodar cuando termina. Probado: durante todo el apartar/volver la columna
+  queda en x 1410 (afuera, a la derecha), escondida mientras el cuadro crece y visible al terminar. Capturas `cola-06b-2-despues-durante` y
+  `cola-06b-3-despues`.
+
+## 🩸 Cola de pruebas · 7: la línea L1 · Sangrador, niveles 1 a 5 (2026-11-09, Claude, «Claude · pruebas» / «Encuentro 2», GM + J1 + J2 con clics; restaurado y comparado con el respaldo: idéntico)
+
+- **Armado, como el GM:** GM Tools → «Encuentro 2» → «+ Creep» → ⭐ Pool esencial → «Agregar» Sangrador Lv 1 a Lv 5 → «Crear token»; renombrados
+  Sangrador 1 a 5 y puestos al lado de Rockardo, Larry y Bizzante (copias).
+- **Números en el mapa = la prueba de niveles** (vida/No2/Def/Def.Esp/PdG/Daño/Parry/Eva/Ini/Res.CC): nv1 30/10/2/1/8/6/8/11/9/6 ·
+  nv2 35/11/3/2/9/6/9/12/10/7 · nv3 35/12/3/2/10/7/10/13/13/7 · nv4 40/13/1/5/11/7/11/16/14/8 · nv5 40/14/2/4/13/8/12/16/16/8. Habilidades y pasivas
+  como en `creeps-humanoides.md` (Escurridizo en el 2 y el 3; Ojo crítico y Ojo de carancho en el 4 y el 5). Cambiar de lugar no es de esta línea.
+- **Golpe que sangra** (nv1 → Larry, J1 con Evasión): pegó con crítico (×1, ignora la Defensa) y «✔ Aplicar Sangrado»: Larry quedó con Sangrado
+  permanente (sin turnos).
+- **Sal en la herida** (nv2 → Larry, que ya sangraba): la declaración dice «+2 dados de daño»; crítico ×3 y Larry a 0.
+- **Tajo al tendón** (nv3 → Bizzante): Sangrado 2 turnos y Tendón cortado. Al mover a Bizzante una casilla: «1 − Defensa 0 → 1 de daño (26 → 25)».
+- **Ráfaga de cortes** (nv3 → Rockardo): «🗡 3 cortes: los efectos del arma se tiran 3 veces» y «+2 dados de daño»; se tiraron tres 1d4 del
+  Sangrado 75 % de la Hoz de cosecha y salieron los tres: tres «✔ Aplicar Sangrado (2 turnos)»; en la ficha, un Sangrado con 4 de acumulación.
+- **Corte en la arteria + Ojo de carancho + Ojo crítico** (nv5 → Bizzante, que sangraba): la declaración muestra «Crítico frecuente +2» y «🦅 +1
+  Ojo de carancho (el rival tiene un estado malo)»; la tirada «20 (manual) +1 Ojo de carancho = 21»; el rango del crítico «Tipo 6 − Crítico frecuente
+  3» (1 de Ojo crítico + 2 de la habilidad). Crítico ×3 (el daño se aplicó a mano: 3, con «✍ Otro valor») y el Sangrado de Bizzante quedó
+  **permanente**. Mesa: «Bizzante (copia) ya sangra → Crítico frecuente +2; con un crítico, su Sangrado queda permanente».
+  - ⚠ Para el dueño: la primera vez fue contra Rockardo, que quedó en 0 y su ítem de emergencia lo dejó **Invulnerable**: el duelo dice «le llegó
+    a su ficha: Sangrado» en los dos Sangrados, pero la ficha no los sumó (el Invulnerable no deja entrar estados malos: quedó con su Sangrado de
+    antes, 2 turnos). El juego hizo lo correcto; el texto del duelo del GM no avisa que lo frenó el Invulnerable (el jugador sí lo ve en su ficha).
+- **Paso atrás** (nv4, Flash desde el ✨ del GM, «Sangrador 4: Paso atrás · a sí mismo · cooldown 2», con el duelo de Rockardo abierto): la Evasión
+  pasó de 2d8 a «1d8+1d10» (+2). La primera vez no le alcanzó (4 contra 5) y el estado se gastó igual (es para la próxima tirada). La segunda esquivó
+  (14 contra 1) → «🦶 Sangrador 4: tenés Paso atrás activo. ¿Querés dar un paso? (gratis, sin No2 ni ataque de oportunidad)» → «Dar un paso» → clic
+  en la casilla: 11,23 → 10,23 con los No2 iguales (13).
+- **Escurridizo** (nv3, Bizzante le erró): «🦶 Sangrador 3: sos escurridizo. ¿Querés dar un paso? (sin ataque de oportunidad; pagás el No2 del paso)»
+  → 10,24 → 9,23, «se escurre · −1 No2». A Rockardo, que quedaba al lado, le salió «Sin ataque de oportunidad… con Escurridizo».
+- **Botas de mensajero** (nv5 se aleja de Bizzante): el GM eligió «Sí, atacar» con el Machete y la defensa del Sangrador ofrece «🏃 Evasión 🎲
+  1d8+1d10 (con +2 contra oportunidad)»; esquivó. El ataque de oportunidad corta el movimiento («resolvé el duelo y después seguí tu turno»), como
+  siempre. Levitar 2 en el mapa (`statPiesDe` 2; los dos primeros casilleros del turno ya se habían usado).
+- **Óleo venenoso** (nv2, desde sus Acciones, 1 No2): estado «Óleo venenoso» con 1 carga y el cinturón vacío.
+- Capturas: `cola-07-0-en-el-mapa`, `cola-07-1-golpe-que-sangra`, `cola-07-2-sal-en-la-herida`, `cola-07-3-tendon-cortado`, `cola-07-4-rafaga-efectos`,
+  `cola-07-5-arteria-carancho` (la declaración), `cola-07-6-arteria-critico`, `cola-07-7-paso-atras` (el «¿Querés dar un paso?»),
+  `cola-07-8-escurridizo`, `cola-07-9-botas-oportunidad`.
+
+## 🧪 Cola de pruebas · 8: la línea L2 · Envenenador, niveles 1 a 5 (2026-11-09, Claude, «Claude · pruebas» / «Encuentro 2», GM + J1 + J2 con clics; restaurado y comparado con el respaldo: idéntico)
+
+- **Armado, como el GM:** GM Tools → «Encuentro 2» → «+ Creep» → ⭐ Pool esencial → «Agregar» Envenenador Lv 1 a Lv 5 → «Crear token»; renombrados
+  Envenenador 1 a 5 al lado de Bizzante y Rockardo (copias). Larry no se usó (es inmune a lo tóxico).
+- **Números en el mapa = la prueba de niveles** (vida/No2/Def/Def.Esp/PdG/Daño/Parry/Eva/Ini/Res.CC): nv1 35/9/2/0/11/5/10/9/9/7 ·
+  nv2 40/9/3/0/12/6/11/9/9/8 · nv3 40/10/3/0/13/7/12/10/10/8 · nv4 45/11/2/2/14/7/13/14/11/9 · nv5 50/12/2/2/15/7/14/15/12/10. Res. tóxico y ácido
+  +1 (Zuecos) del 2 al 5; Evasión contra oportunidad +2 (Calzas en el 2 y el 3, Chaqueta del corredor en el 4 y el 5).
+- **Estocada** (nv1 → Bizzante): «Daga ritual · +1 de daño fijo · perfora 3», «1d4 + 5 + 1», y «Aplicar Veneno ×2» (la daga, siempre).
+- **Hoja envenenada** (nv2 → Rockardo, Defensa 15): crítico; dos botones, Veneno ×2 (daga) y ×3 (habilidad) → Rockardo con **Veneno 5**.
+- **Tajo veloz** (nv3 → Bizzante, que tenía Veneno 2): «+2 PdG · +2 de daño fijo · Crítico frecuente +1» (el rango lo muestra: «Tajo veloz suma +1
+  a tu Crítico frecuente»); Veneno ×3 de la Daga de la viuda verde → **Veneno 5**.
+- **Golpe a la rodilla** (nv3 → Bizzante): «Aplicar Veneno ×3» y «Aplicar Rengo (2 turnos)» → Veneno 8, Rengo 2.
+- **Hit and run** (nv4 → Rockardo): 1d4 + 7 contra Defensa 15: «lo frenó entero» y el veneno de la viuda verde no entró (no perfora, el veneno pide
+  daño). Al resolverse: el cartel «💨 Envenenador 4 se aleja · Arrastrá el token hasta 2 casilleros: gratis y sin ataque de oportunidad» y la Mesa
+  «se alejó de Rockardo… con Hit and run: no permite ataque de oportunidad»; el paso no gastó No2 (9 → 9).
+- **Escurridizo** (nv2, Bizzante le erró por la espalda): «🦶 Envenenador: sos escurridizo. ¿Querés dar un paso? …».
+- **Chaqueta del corredor** (nv4 se aleja de Bizzante): «Sí, atacar» con el Machete y la defensa ofrece «🏃 Evasión 🎲 2d8 (con +2 contra
+  oportunidad)»; esquivó (9 contra 2) y salió también el Escurridizo.
+- **Ráfaga de cortes + Anillo del pantano** (nv5 → Bizzante): «🗡 3 cortes: los efectos del arma se tiran 3 veces», crítico ×2, y **tres «✔ Aplicar
+  Veneno ×4 (3 + 1 del envenenador)»**. El golpe dejó a Bizzante en 0 y su ítem de emergencia lo levantó **Invulnerable**: los tres venenos no
+  entraron (quedó Veneno 8).
+- **🐞 Arreglado: el aviso del Invulnerable en el duelo del GM** (lo que se vio en la prueba 7): el duelo decía «✔ Aplicado · le llegó a su ficha:
+  Veneno ×4» aunque la ficha no lo sumaba. Ahora `dueloAplicarEfectoBase` (js/13) mira los estados que publica la ficha (`Combatiente.inmunidad`) y,
+  si algo lo frena, dice «no entró: está Invulnerable (Veneno ×2 no le hizo efecto)» (también Inmunidad a CC, Sangre pura…); el aviso igual viaja a la
+  ficha, que decide con lo suyo. Comprobado sobre el duelo de la Estocada contra Bizzante Invulnerable. Si el golpe mismo pega contra un Invulnerable,
+  el duelo ya decía «✘ No entra: era Invulnerable» (sin cambios).
+- **Óleo venenoso** (nv2, desde sus Acciones): estado «Óleo venenoso» con 1 carga, cinturón vacío, −1 No2. La Estocada siguiente contra Rockardo:
+  daño 1d4 + 9 (6 + 1 de la Estocada + 2 del óleo), botones Veneno ×2 (daga) y ×3 (óleo), la carga se gastó → Rockardo de **Veneno 5 a 10**.
+- **El veneno se suma entero:** Bizzante 2 → 5 → 8; Rockardo 5 → 10.
+- Capturas: `cola-08-0-en-el-mapa`, `cola-08-1-estocada`, `cola-08-2-tajo-veloz-viuda`, `cola-08-3-hit-and-run-cartel`, `cola-08-4-escurridizo`,
+  `cola-08-5-rafaga-veneno-x4`, `cola-08-6-invulnerable-no-entro`, `cola-08-7-chaqueta-oportunidad`, `cola-08-8-oleo-venenoso`.
+
+## 🏹 Cola de pruebas · 9: la línea R1 · Tirador de precisión, niveles 1 a 5 (2026-11-09, Claude, «Claude · pruebas» / «Encuentro 2», GM + J1 + J2 con clics; restaurado y comparado con el respaldo: idéntico)
+
+- **Armado, como el GM:** GM Tools → «Encuentro 2» → «+ Creep» → ⭐ Pool esencial → «Agregar» Tirador de precisión Lv 1 a Lv 5 → «Crear token»;
+  renombrados Tirador 1 a 5, a 4 casillas de Rockardo y Bizzante (copias).
+- **Números en el mapa = la prueba de niveles** (vida/No2/Def/Def.Esp/PdG/Daño/Rango/Eva/Ini/Crít. frecuente): nv1 35/7/3/0/11/5/14/7/7/0 ·
+  nv2 40/7/4/0/14/6/15/7/7/0 · nv3 40/8/4/0/15/7/18/8/8/0 · nv4 50/8/5/0/16/8/19/8/8/1 · nv5 55/9/5/2/17/8/20/9/9/1. (La Evasión contra oportunidad y el
+  Levitar de las Botas de mensajero no se ven en ese número: los suma el duelo y el mapa.)
+- **¿Qué flecha?:** todo disparo pregunta «Flecha común (sin costo) / Flecha especial»: la común no se gasta (los creeps no cuentan flechas).
+- **Tiro certero** (nv1 → Rockardo): «+1 PdG · Crítico frecuente +2 · perfora 3»; crítico ×1, ignora la Defensa (40 → 33).
+- **Tiro a la cabeza** (nv2): queda «Apuntando a la cabeza»; el disparo siguiente a Bizzante: «🏹 apuntando a la cabeza y respiración contenida: +4
+  PdG, Crítico frecuente +1, Crítico potente +3» (la respiración contenida es del Arco de la espera), crítico ×3, y el estado se gastó.
+- **Vigilancia** (nv2): queda «Vigilancia» (alcance 15). Bizzante se movió una casilla → se frenó, Mesa «👁 Bizzante se mueve en la mira de Tirador
+  2», cartel «¿Dispara?» → «Sí, disparar» → «🏹 desde la vigilancia: +2 PdG»; la vigilancia se fue.
+- **Tiro al arma** (nv3 → Rockardo): «+2 PdG», crítico, «✔ Aplicar Desarmado»: el Mazo del juez quedó en el piso, 2 casillas al lado.
+- **Disparo señalador** (nv4 → Larry, que se defendió desde J1): «Aplicar Presa (2 turnos, −1 Eva)» y «Aplicar Marcado (2 turnos)» → Larry con
+  Presa/2 y Marcado/2. Después, la Flecha que atraviesa contra él: «🎯 contra la presa: +2 al daño».
+- **Ojo crítico** (nv4 y nv5): el rango del crítico muestra «Crítico frecuente 1».
+- **Flecha que atraviesa** (nv5 → Rockardo, con la Rata 2 detrás y Espinas 3 turnos): primer duelo crítico ×3; la Mesa «atravesó a Rockardo y sigue
+  hacia Rata de la grieta. 2: misma tirada de PdG, daño entero, sin efectos especiales»; el segundo duelo con la misma tirada (12): a la Rata, 26.
+  **El Tirador quedó en 55: las Espinas no devolvieron nada al segundo.**
+- **Botas de mensajero** (nv5 se aleja de Bizzante): «Sí, atacar» con el Machete; la defensa del Tirador «🏃 Evasión 🎲 1d10+1 (con +2 contra
+  oportunidad)» y el duelo «EVASIÓN (+2 CONTRA OPORTUNIDAD)». (El que se alejaba no sigue su camino después del ataque: «resolvé el duelo y después
+  seguí tu turno como quieras», como está programado.)
+- **Flecha perforante** (consumible, nv1): «Flecha especial ▾» → «Flecha perforante ×1 · Perfora 1»; en el duelo «🏹 Flecha perforante · perfora 1»;
+  el cinturón quedó vacío al crear el duelo.
+- **🐞 Arreglado 1, «¿Qué flecha?» cerrado con la ✕:** una habilidad de disparo (Tiro certero) cobra antes de preguntar la flecha (No2 7 → 3,
+  cooldown 2); cerrar esa ventana sin elegir no devolvía nada. Ahora se devuelve, como al cancelar la elección del objetivo (`acElegirFlecha` js/12 y
+  `bnElegirFlecha` js/11, con `alCancelar`). Comprobado: 7 → 3 → ✕ → 7, cooldown 0.
+- **🐞 Arreglado 2, la Mesa y el Invulnerable:** con Bizzante Invulnerable (su ítem de emergencia), el Disparo señalador decía en el duelo «no entró:
+  está Invulnerable» (el arreglo de la prueba 8) pero la Mesa «Quedó con Presa, Marcado». Ahora la Mesa dice «No le entró Presa, Marcado (está
+  Invulnerable)» (`comun/duelo.js`).
+- **🐞 Arreglado 3, el crítico del segundo objetivo:** el segundo duelo de la Flecha que atraviesa no se vuelve a tirar y perdía el Crítico frecuente
+  que anota el atacante al tirar (Ojo crítico: rango 4 en vez de 3). Ahora viaja con la tirada (`critCompartido`, `comun/duelo.js` y js/42); la
+  Resistencia a crítico sigue siendo la del nuevo defensor. Comprobado: rango 3 (Tipo 4 − 1).
+- **Sin probar en juego:** el Levitar 2 de las Botas de mensajero (no había terreno lento en el camino); los Guantes de agarre, la Cofia, el Chaleco de
+  kevlar y las Rodilleras de tatú carreta solo por los números.
+- Capturas: `cola-09-0-en-el-mapa`, `cola-09-1-tiro-certero`, `cola-09-2-tiro-a-la-cabeza`, `cola-09-3-vigilancia`, `cola-09-4-tiro-al-arma`,
+  `cola-09-4b-arma-en-el-piso`, `cola-09-5-disparo-senalador`, `cola-09-5c-presa-marcado`, `cola-09-6-atraviesa-primero`,
+  `cola-09-7-atraviesa-segundo-sin-espinas`, `cola-09-8-botas-oportunidad`, `cola-09-9-flecha-especial`.
+
+## 🔥 Cola de pruebas · 10: la línea M1 · Piromante, niveles 1 a 5 (2026-11-09, Claude, «Claude · pruebas» / «Encuentro 2», GM + J1 + J2 con clics; restaurado y comparado con el respaldo: idéntico)
+
+- **Armado, como el GM:** GM Tools → «Encuentro 2» → «+ Creep» → ⭐ Pool esencial → «Agregar» Piromante Lv 1 a Lv 5 → «Crear token»; renombrados
+  Piromante 1 a 5 (en el creep público y en el token: si no, el mapa vuelve a mostrar «Piromante»), a 5 casillas de Rockardo.
+- **Números en el mapa = la prueba de niveles** (vida/No2/SP máx/recarga/Def/Def.Esp/PdG.Esp/Ef.Esp/Eva/Ini): nv1 40/5/42/7/1/2/14/14/5/5 ·
+  nv2 45/6/45/7/1/3/15/16/6/6 · nv3 50/6/48/8/1/3/16/17/6/6 · nv4 55/7/51/8/3/1/18/18/8/7 · nv5 65/7/54/9/5/0/19/19/8/7. Todos en modo SP. Potencia
+  especial (+1 Ef.Esp) y Puntería arcana (+1 PdG.Esp) están en esos números; el Meteoro arranca con el cooldown activo (3).
+- **Lengua de fuego** (nv1 → Rockardo): PdG.Esp contra Evasión; con 14: «2d6+3» (¼ de Ef.Esp 14) + la Botella 2 = 15, «no se resta la Defensa; se
+  resta la Defensa especial», y Quemadura 3 turnos. Cobró 14 SP (su Especial) y 2 No2.
+- **Muro de fuego** (nv1): «¿De qué largo?» (4 casillas: 1 No2 y 3 SP … 8 casillas: 5 No2 y 7 SP) → «¿Lo levanta?» → «marcá dónde empieza» →
+  «hacia dónde sigue»: 4 casillas en línea, 3 turnos. Bizzante lo cruzó (arrastrado por el GM): el cartel «Muro de fuego: le toca a Bizzante» →
+  Aplicar → 11 de fuego directo + Quemadura (35 → 22).
+- **Parpadeo** (nv2): «¿adónde salta?» → 3 casillas, sin oportunidad; 4 SP. (Los Piromantes no estaban en el orden de turnos: no cuenta como turno
+  ajeno, así que no se cobró el doble — está bien.)
+- **Bola de fuego** (nv3, centro al lado de Larry y Rockardo): **una sola tirada de PdG.Esp** (16) para los dos. Larry (J1) se defendió desde su
+  pantalla (le salió el cartel del Sobrepeso: «Pagar 1 No2 y tirar sin penalidad»): 10 − Defensa especial 2 = 8. Rockardo, con **Espejo** puesto a
+  propósito: 12 a la vida y **el Espejo no devolvió nada** (es un área). Quemadura a los dos.
+- **Botella con un diablito:** en cada daño especial con un 1 en los dados, el anuncio «El diablito se ríe» → «Aplicar 2 de fuego» → «¡TE QUEMÓ! 2 de
+  fuego (48 → 46)».
+- **Varita del chorro de lava** (nv5): «marcá dónde empieza» (a 3 o menos) → 4 casillas pegadas una a otra; nadie encima. Rockardo entró después
+  (con el aviso de ataque de oportunidad del goblin, «No, dejarlo pasar»): el cartel → Aplicar → 4 de fuego.
+- **Mitones del primer conjuro:** la varita cuesta 3 SP y cobró 2 (54 → 52).
+- **Escudo elemental** (nv4): «¿Al azar · 4 SP / Elegir · 5 SP?» → el rodillo (salió ⚡ Eléctrico, J1 lo vio girar) → el objetivo. Sobre sí mismo:
+  Bizzante (5) y la Rata aliada (4) se electrocutaron al quedar en el anillo (Res.CC contra Ef.Esp para la Parálisis, no salió) y el rayo saltó (Larry
+  2 → Rockardo 1; Piromante 5 2 → Piromante 3 1).
+- **🐞 Arreglado: el Escudo elemental no se podía poner sobre sí mismo.** El texto dice «a un aliado (o a sí mismo) o a un rival», pero el clic en
+  el propio token decía «Ahí no hay otro token»: el «conmigo» solo se conservaba con objetivo «aliado» y el Escudo es «cualquiera». Ahora vale también
+  para «cualquiera» (`comun/combatiente.js` habEjecucion, `comun/duelo.js`, `vtt-hexgrid/js/13` alElegir; prueba automática nueva). Probado: el clic en
+  el propio Piromante 4 le puso el Escudo eléctrico (2 turnos). Esc antes de elegir devolvió los 4 SP y los 2 No2.
+- **Meteoro** (nv5, cooldown puesto en 0 para la prueba): «marcá dónde cae» (Rango 7, diámetro 5) → la sombra; 5 SP y 2 No2. Para que cayera sin
+  armar el orden de turnos se adelantó la ronda en el creep (`meteoro.mant`): «¡Cae el meteoro!», un duelo por cada uno de adentro (el goblin
+  rompehuesos aliado, Larry y Rockardo), el dodge roll (✘ Sigue adentro), 4d6 físico (Rockardo: 13 − Defensa 15 = 0) + 2d6 de fuego directo (11).
+- **Chaleco de kevlar** (nv4, el Arquero del culto le disparó): «10 − Defensa 3 − Defensa contra armas a distancia 2 = 5».
+- **Poción de SP menor** (nv5): 49 → 54 (el máximo), 1 No2, salió del cinturón.
+- **Sin probar en juego:** el segundo uso de una varita en el mismo turno (los Mitones descuentan solo el primero; sin orden de turnos no hay «turno»);
+  las Babuchas, los Escarpines y el Casco solo por los números.
+- **De la prueba, no del juego:** al principio quedaron dos servidores de pasos corriendo a la vez y el Muro de fuego se levantó dos veces (dos
+  carteles al cruzarlo); se borró el duplicado y se recargó la pantalla del GM. Una vez, en la pantalla de J1 se vieron sueltos (sin estilo) varios
+  carteles de la ficha (Tienda, Vender, Tenés sobrepeso…) detrás del duelo; después de recargar no volvió a pasar.
+- Capturas: `cola-10-0-en-el-mapa`, `cola-10-1-lengua-de-fuego`, `cola-10-2-muro-de-fuego`, `cola-10-2-muro-cruza`, `cola-10-3-parpadeo`,
+  `cola-10-4-bola-espejo`, `cola-10-4b-diablito`, `cola-10-5a-lava`, `cola-10-6a-rodillo`, `cola-10-6-escudo-elemental`, `cola-10-7a-meteoro-sombra`,
+  `cola-10-7b-meteoro-cae`, `cola-10-7-meteoro`, `cola-10-8-kevlar`, `cola-10-9-pocion-sp`.
+
+## 💚 Cola de pruebas · 11: la línea S1 · Sanador, niveles 1 a 5 (2026-11-09, Claude, «Claude · pruebas» / «Encuentro 2», GM + J1 + J2 con clics; restaurado y comparado con el respaldo: idéntico)
+
+- **Armado, como el GM:** GM Tools → «Encuentro 2» → «+ Creep» → ⭐ Pool esencial → «Agregar» Sanador Lv 1 a Lv 5 → «Crear token»; renombrados
+  Sanador 1 a 5 (en el creep público y en el token) y puestos a 2 casillas del Capataz del culto (aliado); el Capataz y algunos Sanadores, heridos.
+- **Números en el mapa = la prueba de niveles** (vida/No2/SP máx/recarga/Def/Def.Esp/PdG.Esp/Eva/Ini): nv1 45/6/36/6/2/5/12/6/6 · nv2 50/7/39/6/3/5/13/7/7 ·
+  nv3 55/7/45/7/2/4/15/8/7 · nv4 60/8/48/8/4/2/16/9/8 · nv5 65/8/59/9/5/1/18/9/8. Todos en modo SP; Oleada sanadora y Círculo arrancan en cooldown (4).
+- **Sanar** (nv1, sin Manos de curandero → Capataz): «Cura 1d6+4: [5] = 9», 30 → 39. **Con Manos** (nv2): «Aplicar Curación de 9 + 5 HP (Manos de
+  curandero)», 39 → 53.
+- **Purificar** (nv2, Flash): dos efectos en el duelo, «Purga» (le sacó el Veneno) y «Curación de 5 + 5 HP (Manos de curandero)», 53 → 63. Fuera del
+  orden de turnos no cobró el doble.
+- **Oleada sanadora** (nv2, centro en el Sanador 3): una sola tirada (1d6+4 = 10) y un duelo por cada aliado adentro, cada uno «10 + 2 HP (Manos de
+  curandero)» (Sanador 4, 3 y 5: +12 cada uno). El Sanador 2 quedó afuera de la flor (no se curó: está bien).
+- **Varita de cura** (nv1): 1d10 (salió 2). **Varita de cura mayor** (nv3): «2d8: [5, 7] = 12» + 5 de Manos = 17 (42 → 59); 1 No2 y 3 SP.
+- **Smite** (nv3 → Rockardo): Ef.Esp 13 contra Res.Esp 1, «2d4 → 5 de daño directo: no lo frena la Defensa ni la Defensa especial» (40 → 35),
+  «☀ Luz sanadora (50 %): Sanador 3 se cura 2» y Rockardo quedó Marcado 1 turno.
+- **Cambio de guardia** (nv4): «el primero» (Capataz) → «el segundo» (Goblin rompehuesos), el aviso «cambian de lugar al empezar la próxima ronda»;
+  al pasar la ronda con «▶ Siguiente», el orden quedó Capataz 6.º y Goblin 7.º (antes 7.º y 6.º).
+- **Círculo de sanación** (nv5): «elegí dónde cae» → la zona (diámetro 5, 4 turnos); al ponerla +6 (4 + 2 de Manos) a los cinco aliados de adentro;
+  como el Sanador 5 no está en el orden de turnos, el segundo pulso fue en el Mantenimiento de la ronda siguiente: otra vez +6 a cada uno.
+- **Pergamino de Regeneración menor** (el consumible): «Regeneración menor (pergamino), 3 turnos» al que lo usa (+5 enseguida; con Manos de
+  curandero, el Sanador 3, +7) y el aviso a cada creep aliado del orden de turnos (los Sanadores, fuera del orden, no: lo dice el toast).
+- **🐞 Arreglado: los avisos del pergamino a los creeps aliados.** Llegan todos juntos a la pantalla del GM y el cartel muestra uno solo: cada uno
+  nuevo sacaba al anterior sin cerrarlo y de seis se veía solo el último (los otros cinco quedaban «esperando» en la Crónica, sin cartel; en la prueba
+  del Hachero no se vio porque no había orden de turnos). Ahora van en fila (`vtt-hexgrid/js/25-anillos.js`, pergaminoGrupalMomento): se aplicaron
+  los seis, uno detrás del otro.
+- **Sin probar en juego:** el Chaleco de kevlar (ya probado con el Piromante), los Escarpines, el Orbe de la reserva, los Guantes y el Casco: solo por
+  los números. No volvieron a aparecer los carteles sueltos de la ficha en la pantalla de J1 (lo que se vio una vez en la prueba 10).
+- **De la prueba, no del juego:** al mover los tokens con el código para armar la prueba salió «Pasos a tu espalda» (Rockardo oye a un Sanador):
+  es el aviso de siempre al pasar por la espalda. En el mapa quedó el Mazo del juez en el piso, de una prueba anterior (no es un token ni está en el
+  respaldo); se dejó como estaba. Se borró la zona del Círculo de sanación.
+- Capturas: `cola-11-0-en-el-mapa`, `cola-11-1-sanar-manos`, `cola-11-2-purificar`, `cola-11-3-oleada`, `cola-11-4-varita-mayor-manos`,
+  `cola-11-5-smite`, `cola-11-6-cambio-de-guardia`, `cola-11-6b-orden-nuevo`, `cola-11-7-circulo`, `cola-11-8-pergamino-aviso`.
+
+
+## 🛡 Cola de pruebas · 14: la línea T2 · Muralla con púas, niveles 1 a 5 (2026-11-09, Claude, «Claude · pruebas» / «Encuentro 2», GM + J1 + J2 con clics; restaurado y comparado con el respaldo: idéntico)
+
+- **Cómo:** GM Tools → «+ Creep» → ⭐ Pool esencial → Muralla con púas Lv 1 a 5 → «Crear token»; renombradas Muralla 1–5, pegadas a Rockardo,
+  Larry y Bizzante. Para el Velo espejado se sumó un Piromante nv3 del pool (el que tira). Números en el mapa = prueba de niveles: vida
+  60/65/70/90/95, No2 5/6/6/7/7, Def 5/8/8/8/8, Def. esp. 0/1/1/4/4, PdG 6/6/8/9/10, PdG.Esp 3/3/4/4/4, Eva 4/5/6/7/7, Res.CC 12–16, Res.Mt 3/3/4/4/4.
+- **Coraza de púas** (nv1 sobre sí): Espinas 3 turnos. Rockardo (Mazo, 25) → Muralla 1: 40 → 33, **1/4 para arriba = 7**. También sobre un
+  aliado (nv2 → Muralla 4): Espinas 3 turnos en la 4.
+- **Escudo humano** (nv5 → Muralla 4, con la Coraza de púas puesta en la 5): «Escudo humano 2 turnos» y el escudo de 5. Rockardo le metió un
+  crítico ×2 de 48 a la Muralla 4: **24 a la 4** (79 → 55) y **24 a la 5** (5 del escudo + 19: 95 → 76). **Rockardo no recibió Espinas** (33 → 33).
+- **Velo espejado** (nv2 sobre sí): Espejo 3 turnos. Lengua de fuego del Piromante (8, a uno solo): 6 a la vida y **🪞 Espejo: Piromante recibe
+  2** (50 → 48). Con el Espejo puesto en Larry (Velo de la Muralla 3), la **Bola de fuego** (área) le bajó 10 a Larry y **el Piromante no recibió nada**.
+- **Provocar** (nv3, PdG.Esp 4 + nivel 3 = 1d6+1 contra la Res.Mt): la primera vez Bizzante lo resistió (5 contra 6); la segunda, «Provocado (2
+  turnos)» en Bizzante y la Muralla **Desafiante** (+2 Defensa y +2 Def. esp.: Defensa 8 → 10 en el golpe siguiente).
+- **Blindaje** (nv4, Flash): «Barrera (2 turnos, 🛡12)». Un crítico de Rockardo de 44: «Crítico: no se resta la Defensa · − Barrera (escudo) 12 =
+  32 a la vida» (55 → 23). (Con una varita de granizo que la Defensa frenaba entera, la Barrera no se gastó: bien.)
+- **Aguante** (nv1): +2 Defensa y +2 Def. esp. (5 → 7, 0 → 2); un golpe de Rockardo contado; al empezar su turno «aguanteListo 1»; Atacar → cartel
+  «Modo aguante: … suma +1d8. Cuesta +1 turno de cooldown» → el ataque salió **1d8+1d8+7**. Se tiró el **Derribar 25 %** del hacha (no salió).
+- **Mantelete de asedio** (nv5, varita de granizo de Larry desde la pantalla del J1, área en 10,28): «− Defensa 8 − **Defensa contra armas a
+  distancia 4** = la Defensa lo frena entero». Cuerpo a cuerpo (Rockardo → Muralla 4) solo resta la Defensa 8.
+- **Bloqueo por pieza** (Bizzante → Muralla 3, Provocado): la defensa ofrece «Parry · Hacha con garfio … si gana, Bloqueo 1d8+1» y «Parry ·
+  Mantelete de asedio … si gana, Bloqueo 1d12»; con el Mantelete ganó el Parry y bloqueó con 1d12.
+- **Poción de Cuero Duro** (nv2): «Cuero duro (poción)», escudo de 15 solo contra el daño físico; salió del cinturón (−1 No2).
+- **Arreglo 1 · los carteles sueltos de la Botonera** (los «carteles de la ficha sin formato» que se vieron una vez en la prueba 10): cuando el duelo
+  le pide algo a un personaje cuya Botonera no está abierta (acá, «Tenés sobrepeso» al elegir la Evasión de Larry y de Bizzante), el recuadro se
+  mostraba **sin su estilo** y con **todos** sus carteles a la vista (Tienda, Vender, Reparación, Batalla terminada, Comparar, Sin Nitros…), y el
+  que había que contestar quedaba perdido entre ellos. Ahora se pone el estilo, se muestra **solo ese cartel** y, al cerrarse, el recuadro se
+  vuelve a esconder (`bnAbrirCartel`, `bnPonerCss`, `bnSoloCartel` en `vtt-hexgrid/js/11-botonera-nueva.js`). Captura `cola-14-4-sobrepeso-arreglado`.
+- **Arreglo 2 · una elección pisada sin devolver:** con una habilidad de un creep esperando su objetivo (Provocar de la Muralla 4: −1 No2 y cooldown
+  2), si se empezaba otra elección —el GM apretaba Atacar con Rockardo— la primera se perdía **sin devolver lo cobrado**. Ahora `elegirDestino`
+  (`vtt-hexgrid/js/02-modo-niebla-sigilo.js`) cancela la anterior como con Esc: «Muralla con púas canceló Provocar — se le devolvió el cooldown y
+  1 No2» (no2 7 → 6 → 7, cooldown 2 → 0).
+- **Para mirar (no se tocó):** un escudo ya gastado (el de 5 del Escudo humano, la Barrera del Blindaje) queda en la lista de estados con 0 hasta
+  que se le terminan los turnos. El nombre de la Muralla en el duelo sale «Muralla con púas» aunque el token se renombró (es cómo se armó la prueba).
+- Sin probar en juego: el Derribar 33 % del Hacha de abordaje (nv5) y la Robustez (solo en los números).
+- Capturas: `cola-14-1-espinas-golpe`, `cola-14-2-escudo-humano`, `cola-14-3-velo-espejado`, `cola-14-4-sobrepeso-arreglado`, `cola-14-5-provocar`,
+  `cola-14-6-blindaje`, `cola-14-7-aguante`, `cola-14-8-aguante-golpe`, `cola-14-9-bloqueo-escudo`, `cola-14-10-pocion`.
+
+## 🪓 Cola de pruebas · 13: la línea W2 · Berserker, niveles 1 a 5 (2026-11-09, Claude, «Claude · pruebas» / «Encuentro 2», GM + J1 + J2 con clics; restaurado y comparado con el respaldo: idéntico)
+
+- **Cómo:** GM Tools → «+ Creep» → ⭐ Pool esencial → Berserker Lv 1 a 5 → «Crear token»; renombrados Berserker 1–5, pegados a Rockardo, Larry y
+  Bizzante. Números en el mapa = prueba de niveles: vida 45/50/55/70/75, No2 6/6/7/7/8, Def 3/4/4/4/4, PdG 8/9/9/10/10, Daño 8/11/12/13/14 (el
+  Anillo maldito: Daño +2 y Vida −5, que la Robustez compensa; las Pieles erizadas: Vida +10 en el 4 y el 5).
+- **Golpe desesperado** (nv1 → Rockardo, vida llena): «+1 de daño fijo · Crítico frecuente +1 · Crítico potente +2». Con el nv1 en 10/45 (un cuarto
+  o menos) → Bizzante: «+2 PdG · +3 de daño fijo · Crítico frecuente +2 · Crítico potente +4» (el dado de PdG pasó a 1d10).
+- **Furia** (nv2): Enfurecido 2 turnos, −2 No2; PdG 9 → 12, Daño 11 → 15, Evasión 6 → 4, Defensa 4 → 2.
+- **Pegar fuerte** (nv2 enfurecido → Larry, que se defendió desde la pantalla del J1): «+1 dado de daño», PdG 1d12 (con la Furia); 34 → 21.
+- **Aguante** (nv3): dos golpes de Bizzante contados («golpes 2»); al empezar su turno, aguanteListo 2; Pegar fuerte → cartel «Modo aguante: …Pegar
+  fuerte suma +2d6. Cuesta +2 turnos de cooldown de Aguante» → «Pegar fuerte con el aguante» → la declaración dice «+3 dados de daño» (1 de la
+  habilidad + 2 del aguante); el cooldown del Aguante subió +2.
+- **Parry con dos armas** (Bizzante → nv3): la defensa ofrece «Parry · Espada del Jefe…» y «Parry · Facón de paisano», cada una con lo suyo.
+- **Golpe brutal** (nv4 → Rockardo): «+3 de daño fijo · Crítico frecuente +1 · Crítico potente +4», crítico ×3; el Berserker quedó en **Guardia
+  baja** 1 turno, y en el ataque siguiente su Evasión salía 1d4+1 (antes 1d6+1). El Sangrado 33 % de la Espada del Jefe se tiró en los efectos.
+- **Pieles erizadas (Espinas en un creep):** Rockardo le pegó al nv4 (crítico ×4, 88) → «🌵 Espinas: Rockardo recibe 22 de daño devuelto (1/4 del
+  daño del golpe)». Rockardo estaba Invulnerable (su ítem de emergencia), así que 40 → 40.
+- **Regeneración** (nv5 en 50/75, empezar su turno): «Pasivas: +3 HP · HP total: 50 → 53».
+- **Dos espadas** (nv5): las Acciones muestran «Atacar con Espada del Jefe… · 3 No2 · 1.º ataque» y «Atacar con Espada larga · 3 No2 · 1.º ataque»
+  (Daño 1d6+16 / 1d6+14). Con la Espada larga → Bizzante: PdG **1d10+1** (11); después la Espada larga pasó a 6 No2 y la del Jefe siguió a 3 (su
+  propio primer ataque). Con la del Jefe → Larry (J1): PdG **1d10** (10), y se tiró su Sangrado 33 %.
+- **Barrido con el aguante** (nv5, dos golpes cargados, rodeado por Rockardo, Bizzante y Larry): cartel «Barrido suma +2d6 (en el giro, solo al
+  primer rival)» → «Barrido con el aguante» → «elegí el primer rival (3)» → Rockardo: «+2 dados de daño», paró con el escudo y no alcanzó (40 → 29,
+  Sangrado de la espada); Bizzante (sin dados de más): 35 → 22; Larry (J1, sin dados de más): 35 → 23. Se cobró una sola vez (−3 No2).
+- **Facón de paisano** (nv2, «Atacar con Facón de paisano · 2 No2 · 1.º ataque» → Larry): crítico, y se tiró su Sangrado 50 % (no salió).
+- **Poción de Regeneración menor** (nv2 en 30): «Usar · 1 No2» → Regeneración (poción) 3 turnos, 30 → 35, −1 No2.
+- Para la prueba se cambió la vida y los estados de las copias con el mapa (`editarPersonajeMapa`): con la ficha suelta, las pantallas de los
+  jugadores la volvían a pisar con lo que tenían cargado.
+- Sin errores.
+
+## 💀 Cola de pruebas · 12: la línea D1 · Maldito, niveles 1 a 5 (2026-11-09, Claude, «Claude · pruebas» / «Encuentro 2», GM + J1 + J2 con clics; restaurado y comparado con el respaldo: idéntico)
+
+- **Limpieza antes:** el «Mazo del juez» tirado en el piso de «Encuentro 2» (de la prueba 9, Tiro al arma) era una copia: Rockardo (copia) lo
+  tiene equipado en su ficha (la restauración de la prueba 9 se lo devolvió, pero el respaldo no guarda los objetos del mapa). Se borró del mapa.
+- **Cómo:** GM Tools → «+ Creep» → ⭐ Pool esencial → Maldito Lv 1 a 5 → «Crear token»; renombrados Maldito 1–5, a 3–5 casillas de Rockardo,
+  Bizzante y Larry. Números en el mapa = prueba de niveles: vida 40/45/45/55/55, No2 6/7/7/8/8, SP 39/42/48/51/57, PdG.Esp 13/15/17/18/21,
+  Def 1/2/2/3/4, Def. esp. 4/4/4/4/2, todos en modo SP. Aguja del desamparo y Anulación arrancan en cooldown (lentas).
+- **Maldición de la coraza** (nv1 → Rockardo, GM): PdG.Esp contra Res.Esp → «✔ Aplicar Coraza maldita (3 turnos, −2 Defensa, −2 Def. especial)».
+- **Aguja siniestra** (nv1 → Bizzante): PdG.Esp contra Evasión (no se parrea) → 1d6 directo (35 → 31), Herida sombría y Punto débil 2 turnos (−1 a
+  todas las resistencias a crítico).
+- **Varita del susurro** (nv2 → Larry, que se defendió desde la pantalla del J1): «PdG.Esp 1d6+1d8+1» (con Puntería arcana) contra la Res.Esp de
+  Larry → 4 directo (34 → 30) y el Silencio 25 % salió (4 en d4) → Silencio 1 turno. Avisó «fuera de alcance» (5 casillas, llega a 4) y dejó seguir.
+- **Maldición debilitante** (nv2 → Rockardo): 1d6 que sí frena la Defensa especial (40 → 34), Debilitado 2 turnos y Lento 2 turnos.
+- **Escalofrío** (nv3 → Bizzante): PdG.Esp contra Res.Mt → 1d4 directo y Escalofrío (−2 PdG) 1 turno.
+- **Varita de la grieta** (nv3 → Rockardo): PdG.Esp contra Evasión (con el Debilitado, 1d6) → Grieta (−2 Defensa) 2 turnos.
+- **Aguja del desamparo** (nv4 → Larry, J1): cobró **−5 SP** y −2 No2; Larry quedó **Expuesto**. Después, contra otra habilidad, su defensa
+  decía «Evasión 1d4+1 ÷2» y no ofrecía Parry.
+- **Capa de escamas de pez espejo** (nv4): el Maldito 3 le hizo un Escalofrío (directo, a un solo blanco) → «🪞 Espejo: Maldito 3 recibe 1 de daño
+  devuelto» (45 → 44). (El área contra el Espejo ya se probó en la prueba 10: no devuelve.)
+- **Muñeco vudú** (nv5, Varita de la grieta → Bizzante): además de la Grieta, «Muñeco vudú: Bizzante queda Debilitado 1 turno».
+- **Anulación** (nv5 → Rockardo con Bendecido y Escudo especial puestos para la prueba): Ef.Esp contra Res.Mt → al aplicar sale «¿qué estado
+  mágico le saca?» con los dos y «Ninguno» → Escudo especial → «le anuló Escudo especial»; la Bendición quedó.
+- **Runa de debilidad** (consumible del nv1): «Usar · 1 No2» → elegir la casilla en el Rango → aviso «Trampa a la vista de un rival» (el cono de
+  Rockardo) → Avanzar → la trampa quedó en el mapa y salió del cinturón.
+- 🐞 **Arreglado (commit 1cdd3f16):** con una habilidad esperando el objetivo, volver a abrir las Acciones y apretar «Ejecutar» otra vez cobraba de
+  nuevo (6 → 5 → 4 No2) y Esc devolvía una sola. Ahora la pendiente se cancela primero, como con Esc, y lo que se devuelve después se calcula del
+  creep que lee la transacción (antes, del que se tenía al apretar, que todavía no tenía la devolución). Probado: 6/39 → apretar → 5/37 → apretar
+  otra vez → 5/37 → Esc → 6/39 «se le devolvió 2 SP y 1 No2». Lo mismo en la Botonera de un personaje.
+- Las 826 pruebas automáticas pasan. Capturas `cola-12-*` en el scratchpad.
+
+## 🦘 Cola de pruebas · 15 (y 18): la línea H2 · Saltador, niveles 1 a 5, y la Embestida de las Grebas del carnero (2026-11-09, Claude, «Claude · pruebas» / «Encuentro 2», GM + J1 + J2 con clics; restaurado y comparado con el respaldo: idéntico)
+
+- **Cómo:** GM Tools → «+ Creep» → ⭐ Pool esencial → Saltador Lv 1 a 5 → «Crear token»; renombrados Saltador 1–5. Números en el mapa = prueba de
+  niveles: vida 45/50/55/75/80, No2 6/7/7/8/8, PdG 7/8/9/9/10, Daño 9/9/10/11/12, Def 4/7/7/9/9, Res.CC 9/11/12/14/15; habilidades en el orden
+  nuevo (nv1 Salto y Pegar fuerte, nv2 Pisotón, nv3 Aguante, nv4 Dash, nv5 Barrido).
+- **Salto atacando** (nv1 → Rockardo): pinta 34 casillas (las pegadas a un rival, más fuertes); clic en una pegada a Rockardo → «¿Atacar? (con el
+  bono del salto)» → «Sí, atacar» → la declaración dice «+1 PdG · Crítico frecuente +1» y el rango del crítico lo toma; el hacha tiró su Rompe armadura.
+- **Salto sin atacar, para salir** (nv1, pegado a Rockardo, a una casilla libre lejos de todos): No2 6 → 2 al apretar (lo de un ataque, 4) → al caer
+  sin rival pegado: «🦘 Saltador 1 saltó y no atacó — el salto le costó 1 No2 (se le devolvieron 3 del ataque); el cooldown o el SP quedan cobrados»
+  → **5**; cooldown 3. Rockardo no tuvo ataque de oportunidad.
+- **Pisotón** (nv2, pegado a Larry y Bizzante; «sin costo», Flash): un duelo por rival. Larry (J1, desde su pantalla) eligió Evasión, pagó la
+  penalidad (−3) y perdió: 5 de daño directo (34 → 29) y **Pajaritos 2 turnos**. Bizzante eligió Res.CC: empate 6 a 6, se desempató con par o impar y
+  ganó Bizzante: no le pasó nada.
+- **Aguante** (nv3): Def 7 → 9 y Def. esp. 1 → 3, −1 No2; Bizzante le pegó un crítico (55 → 37) → «golpes 1»; al empezar su turno, aguanteListo 1;
+  Pegar fuerte → cartel «Saltador está en modo aguante: recibió 1 golpe, así que Pegar fuerte suma +1d8. Cuesta +1 turno de cooldown de Aguante» →
+  «Pegar fuerte con el aguante» → la declaración dice «+2 dados de daño» (1 de la habilidad y 1 del aguante).
+- **Dash** (nv4, a dos casillas de Rockardo en línea): cobró 1 No2; el clic de la dirección → se para antes de Rockardo y abre el duelo («+2 PdG»,
+  cobra lo de un ataque, 4 No2); Rockardo esquivó y el Saltador **terminó detrás de él**, 4 casillas más allá («💨 Dash: Saltador 4 pasa de largo y
+  termina detrás de Rockardo»).
+- **Barrido** (nv5, pegado a Larry, Bizzante y Rockardo): «elegí el primer rival» → Larry → la Mesa: «🌀 Barrido — Larry → Bizzante → Rockardo»; un
+  duelo por rival con su tirada (PdG 9 contra Bizzante, 8 contra Rockardo…), su defensa (Larry y Bizzante desde las pantallas de los jugadores) y
+  los efectos del hacha en cada uno (contra Rockardo salió el Rompe armadura 33 %, el Derribar 25 % no).
+- **Coraza de primera línea** (Rockardo → Saltador 5): «22 − Defensa 9 − Defensa contra el primer golpe de la ronda 3 = 10 a la vida (80 → 70)».
+- **Poción de Cuero Duro** (nv1, «Usar · 1 No2»): «Cuero duro (poción)» y salió del cinturón.
+- **Embestida de las Grebas del carnero** (nv5; la prueba 18 de la cola):
+  - caminando 2 pasos en línea recta hasta Larry (ruta 13,27 → 12,27 → 11,26, Larry en 10,26) y «Atacar (PdG)»: la declaración dice
+    «🐂 embestida: +2 PdG» y la tirada «1d10 +2 embestida → 4 + 2»;
+  - caminando 2 en línea recta y después **Dash** hasta quedar pegado a Bizzante: embestida 0, la declaración sin el +2;
+  - caminando 2 en línea recta y después **Salto** («No, solo saltar») pegado a Bizzante: embestida 0.
+  Ya funcionaba con la regla del dueño (el Salto y el Dash mueven el token sin ruta y la Embestida mira la última ruta caminada). No hubo que tocar código.
+- Sin probar en juego: Piel curtida, Robustez, Rodela, Casco, Polainas (solo en los números).
+- En la prueba, al apretar botones de la defensa de Larry se gastó por error su 🃏 Wildcard; la restauración lo devolvió.
+- Sin errores. Capturas `cola-15-*` en el scratchpad.
+
+
+## ✨🐝 Cola de pruebas · 16 y 17: el Milagro con 3d8 y el Barrido armado por un jugador para su invocación (2026-11-09, Claude, «Claude · pruebas» / «Encuentro 2», GM + J1 + J2 con clics; restaurado y comparado con el respaldo: idéntico)
+
+**16 · Milagro con 3d8.** A Larry (copia), del J1, se le sumó el Milagro del Support (desde su ficha). Heridos: Larry 15/35 con Debilitado, Bizzante
+(copia) 12/35 con Sangrado, Rockardo (copia) 20/40 con Debilitado; el Goblin rompehuesos (rival) dentro de la flor.
+- Botonera de J1: «Milagro · 2 No2 · 10 SP» → Ejecutar → centro en 10,25 → un duelo por aliado, Larry → Bizzante → Rockardo. Los tres cuadros dicen
+  **«Cura 3d8: [6, 1, 7] = 14»**: una sola tirada para todos. Resultado: Larry 15 → 29, Bizzante 12 → 26, Rockardo 20 → 34; a cada uno le sacó su
+  estado malo (Debilitado, Sangrado, Debilitado). El Goblin, nada. Costo: No2 5 → 3 y 10 SP; queda usada (una vez por combate).
+- El texto: «…cura 3d8 a cada uno de tus aliados adentro (vos incluido) —una sola tirada para todos: todos se curan lo mismo—…». Sin errores.
+
+**17 · Barrido armado por un jugador para su invocación.** Todo desde la pantalla del J2 (Bizzante (copia) estaba en manos del GM: el GM le devolvió
+el control con «↩ Devolver el control»; mientras el GM lo tiene, la ficha del jugador queda de solo lectura y lo que arma no se guarda).
+- **El armado**, en la ficha: Abeja Gorda → ✎ Editar → 5. Habilidades → «+ Habilidad» → ✨ Automático → «Giro de aguijón» → No2 «Lo mismo que un ataque»,
+  cooldown 3 → Ejecución → «✨ Armar la ejecución paso a paso» → Tipo: «Ataque con mi arma, con arreglos» → la tarjeta «Pagar y tirar PdG · tu arma»
+  → tilde **«🌀 Giro (como el Barrido)»** → Listo → Guardar → ✔ Crear → Guardar. Queda `duelo: {modo: 'arma', barrido: true}` en la ficha.
+  (El resumen del paso «Listo» dice «Paso a paso: ataque con tu arma», sin mencionar el giro: detalle menor, no se cambió.)
+- La abeja estaba dormida («Abeja Gorda está dormida — tocá «Invocar» en la ficha»): se la invocó desde la ficha y se recargó el mapa del J2.
+- **En el mapa**: la abeja en 8,18 con el Capataz (izquierda), la Rata (arriba), el Goblin (derecha) y Rockardo (aliado, abajo). Botonera de la abeja
+  (⚡ del token): «Giro de aguijón · 2 No2 (como un ataque) · CD 3» → Ejecutar → «Mareo de invocación» → «Hacerlo igual» → **se cobró una vez** (4 → 2
+  No2) y «🌀 Giro de aguijón: elegí el primer rival · brillan los que tenés al lado (3)»; Rockardo no brilló. Elegido el Capataz: **Capataz → Rata →
+  Goblin** (la Mesa: «Giro de aguijón — Capataz del culto → Rata de la grieta → Goblin rompehuesos»), con el cuadro desplegado desde cada uno y su
+  propia tirada y defensa (el GM eligió por los creeps):
+  - **Capataz** (Evasión): esquivó.
+  - **Rata** (Parry de los Dientes infecciosos 11 contra PdG 1): atajó, pero perdió el Bloqueo (5 contra 5, desempate con par) → pasa la mitad: 30 → 27.
+  - **Goblin** (Evasión 3 contra PdG 12, a mano): **crítico ×2**, 85 → 71.
+  Cooldown del Giro quedó en 3. Sin errores. Capturas `cola-16-*` y `cola-17-*` en el scratchpad.
+
+### 2026-11-09 · Cola 19–21: 🦶 Inamovible, 🦘 Salto aplastante sin atacar, 🤺 Finta sin crítico (con clics, GM y J1 en «Encuentro 2»; restaurado e idéntico al respaldo)
+- **Inamovible**: al Capataz del culto le puse las Botas de estibador (33 %) y al Goblin rompehuesos la Cornada (Empujón 1, pegado al Capataz).
+  El Empujón tiraba la chance con `Math.random` sin mostrar nada (`dueloEmpujar`; igual en `dueloAtraer`, `arrastrarTraer` y Cambiar de lugar).
+  Arreglado con `inamovibleSale` (js/21, el `chanceCartel` de siempre). Con 6 en el d6: «¡NO SE MUEVE!»; con 1: «LO MUEVEN» y pasó de 14,21 a 14,20.
+  Capturas `cola-19-2a/2b` (sale) y `cola-19-3a/3b` (no sale).
+- **Salto aplastante**: armado al nivel 3, `cd 4`, `cdActual 0`, sin `cdArranca` (arranca disponible). Cayó en 12,24, al lado de Rockardo:
+  «cae aplastando (Fuerza 8): Rockardo 1 contra 8 → queda Sentado». «No, solo saltar»: No2 7 → 2 → 6 (pagó 1; el aviso: «el salto le costó 1 No2
+  (se le devolvieron 4 del ataque)»). Capturas `cola-20-1/2/3`.
+- **Finta**: declaración «+2 de daño fijo · no se puede parrear»; Parry con escudo y con mazo apagados; con PdG 14 contra Evasión 3, rango del
+  crítico 11 = Tipo 10 + 1, sin bonos de la Finta. Capturas `cola-21-1/2/3`.
+
+### Cola 22 y 23 · Anillo de Paso Fantasma (2026-11-09)
+«Claude · pruebas», «Encuentro 2», con orden de turnos (Larry (copia), Goblin rompehuesos, Capataz del culto, Rockardo (copia)); el anillo en Larry
+(jugador 1) y en el Goblin, más Carga que derriba, Takle, Salto y Dash. Respaldo antes; restaurado y comparado después (idéntico; se borraron el mapa
+activo, los usos y el documento de Mantenimiento que creó la prueba).
+- **Larry, 3 casillas caminando** → «listo» en las tres pantallas. El Capataz le tiró la Varita del relámpago: la Evasión de Larry salía «1d4+1»,
+  **sin el +3** (error). **Arreglado:** contra una habilidad que se esquiva con Evasión ahora suma el fijo («1d4+1+3»; en la Mesa, «Evasión (+3 Paso
+  fantasma)») y se gasta (`Combatiente.fantasmaEvaHab` en `habTirar`, `habValor` y la vista «contra» de comun/ficha-duelo.js, creep-duelo.js e
+  inv-duelo.js; prueba automática). Capturas `cola-22-1-varita-con-paso-fantasma`, `cola-22-2-evasion-tirada`.
+- **Goblin, en su turno (ronda 1):** Salto de 3 sin atacar → nada; Dash de 3 → nada; 2 casillas y después 1 → nada; **6 casillas** → listo, y la
+  Evasión contra la varita salió «1d6+3» (**+3, no +6**; captura `cola-23-1-goblin-6-pasos-+3`); tirada → gastado; otro movimiento de 3 en la misma
+  ronda → **no lo vuelve a dar**.
+- **Se vence:** en la pantalla del jugador 1 el bono del Goblin seguía «listo» (no se gastó ahí) y al empezar el turno del Goblin en la ronda 2 quedó en
+  nada. En la ronda 2, **Carga** de 3 → listo (GM, J1, J2; captura `cola-22-2-carga`); sin usarlo, al empezar su turno en la ronda 3 → vencido.
+- **Takle:** su receta corre 2 → 2 casillas contadas, sin bono (no llega a 3). Con la carrera de la copia de prueba llevada a 3 → listo en las tres
+  pantallas (la Mesa: «corre 3 casilleros»; captura `cola-22-3-takle`).
+- **A tener en cuenta (no es un error de la regla):** el estado «listo / gastado» vive en cada pantalla. Se gasta en la que tira la Evasión (la del
+  jugador para su personaje, la del GM para un creep); las otras lo siguen viendo listo hasta que empieza el turno del que lleva el anillo. Si el GM
+  tirara la Evasión de un personaje que ya la tiró el jugador en la misma ronda, se la sumaría de nuevo. Recargar la página borra el estado.
+- **Invocación:** no se probó (no había una con el anillo a mano).
+
+
+### Cola 24, 25 y 26 · Finta nueva, Paso Fantasma en varios movimientos, escudos gastados (2026-11-09)
+«Claude · pruebas», «Encuentro 2», GM + jugador 1 + jugador 2. Respaldo antes; restaurado y comparado después (idéntico); se borraron el mapa activo,
+los usos y el documento de Mantenimiento.
+- **Finta (+2 PdG, +1 al daño, sin Parry):** el Goblin rompehuesos con la Finta contra Rockardo (copia). Declaración «+2 PdG · +1 de daño fijo · no se
+  puede parrear»; los dos Parry (escudo y mazo) apagados; con PdG 10 contra Evasión 4, «Tirar el daño · 1d10 + 11 + 1»; rango del crítico 11 (Tipo
+  10 + 1), sin bonos de la Finta. Capturas `cola-24-1-finta-declaracion`, `cola-24-2-finta-dano`.
+- **Paso Fantasma, pasos seguidos en varios movimientos:** con el anillo en tres creeps.
+  - Capataz: 1 casilla → cadena 1; 2 casillas más → **listo** (también en J1 y J2).
+  - Rata: 1 casilla, una tirada suya (Fuerza del golpe, desde las Acciones) y 2 casillas → **nada** (la tirada corta).
+  - **Error encontrado y arreglado:** la tirada de Evasión de las Acciones (y de la Botonera) se llama «Esquivar (Eva)» y cortaba la cadena: el corte
+    solo excluía «Evasión» (`mesaAlAccionNueva`, vtt-hexgrid/js/07-tokens-y-elementos.js). Ahora excluye también «Esquivar». Probado: Goblin
+    Alquimista 1 casilla, «Esquivar» y 2 → **listo**. Capturas `cola-25-2-evasion-no-corta`, `cola-25-3-alquimista-listo`.
+- **Escudos gastados:** Capataz con Blindaje (Barrera 12) → golpe crítico de 42 → «− Barrera (escudo) 12 = 30» y la Barrera se fue de la lista; Escudo
+  humano (Escudo especial 5) → golpe → «el escudo absorbió 5 · se gastó Escudo especial», fuera de la lista en GM y J1; la Rata con la Poción de Cuero
+  Duro (15) → golpe de 32 → «el escudo absorbió 15 · se gastó Cuero duro (poción)», fuera de la lista en GM y J1. Capturas `cola-26-1-barrera-se-gasto`,
+  `cola-26-2-escudo-especial-se-gasto`, `cola-26-3-cuero-duro-se-gasto`.
+- De la prueba: al usar Blindaje, un clic de más usó el Town portal del Capataz (sin colocar portal); la restauración lo devolvió.
+
+## ✅ Cola 27 · Línea L3 · Asesino de las sombras, niveles 1 a 5 (2026-11-09, «Claude · pruebas» / «Encuentro 2»)
+
+Los cinco niveles agregados desde GM Tools → Pool esencial → «Crear token». Respaldo antes; restaurado y comparado después (idéntico; sin mapa
+activo ni usos; zonas y trampas de la prueba borradas).
+- **Números** = prueba de niveles: vida 30/35/35/40/45, PdG 11/13/15/16/17, Evasión 9/9/10/11/12, Sigilo 12/14/15/18/20, Degollar en cooldown 4 al aparecer.
+- **Ojo de asesino** (nv1 → Larry, J1 esquivó desde su pantalla): +1 PdG, +2 daño, Crítico frecuente 2 y potente +3 en el cálculo; crítico ×3.
+- **Bomba de humo** (nv5 al lado de Rockardo, que lo miraba): humo de 7 casillas, entra en Sigilo igual, 3 No2; el cartel «se aleja» deja moverlo
+  arrastrando (no con un clic en la casilla) y el paso no gastó No2. Captura `cola-27-1-bomba-movio`.
+- **Combo: Puñalada por la espalda saliendo del sigilo** (nv5 en la cuña ciega de Rockardo): «🗡 por la espalda: desde el sigilo, la defensa vale
+  1, +2 PdG, +2 de daño». Tirada real: PdG 2d8+1 +2 = **7** contra Evasión que valió **1**; crítico ×3; daño 1d4+1d4+8 +2 = **15 × 3 = 45**
+  (Rockardo 40 → 0; su ítem de emergencia lo dejó en 10, Invulnerable). Captura `cola-27-2-punalada-espalda`.
+- **Degollar** (nv5 contra Bizzante): +4 PdG, +7 de daño, Crítico frecuente +1 y potente +3; cobró 4 No2, cooldown 4, quedó **Expuesto**. Empató
+  4 a 4 y Bizzante ganó el par o impar. «Pasa al final del orden»: no se pudo ver, los Asesinos no estaban en el orden de turnos.
+- **Dash** (nv4 a través de Larry): «sin ataque de oportunidad» al salir de al lado de Rockardo; le pegó a Larry con crítico ×2 (7 → 0) y siguió
+  hasta el final del camino (2 casillas detrás de Larry: termina «detrás», no siempre pegado a su espalda). Contra un creep no atraviesa (es aliado).
+- **Paso ligero** (nv4 en la espalda de Rockardo, sin sigilo): «🗡 por la espalda: +2 PdG». Captura `cola-27-5-paso-ligero-espalda`.
+- **Finta** (nv2): +2 PdG, +1 de daño, los dos Parry de Bizzante apagados.
+- **Bombacha de cuatrero** (nv5 sin sigilo, alejándose de Bizzante): cartel «🦵 Retirada limpia 50 % · Tirar 1d2» → 2: «¡Retirada limpia!». En
+  sigilo no aparece (el rival no lo ve: no hay oportunidad). Capturas `cola-27-6-retirada-limpia`, `cola-27-6b-retirada-resultado`.
+- **Pergamino grupal de Paso Fantasma**: +1 Evasión 3 turnos y el aviso a los creeps del orden.
+- Para mirar (no se tocó): después de atacar desde el sigilo (Puñalada, Degollar) el Asesino siguió con el estado Sigilo.
+
+## ✅ Cola 29 · Trampas a la vista y botón de visión en sigilo (2026-11-09)
+
+- **GM:** una trampa de un creep (sin disparar, de su bando) arrastrada: mientras se arrastra se ven los conos de Bizzante y Rockardo
+  (`cola-trampas-1-arrastrando-conos`); al soltarla en el cono de Rockardo, «Trampa a la vista de un rival» (`cola-trampas-2-pregunta-gm`).
+  Rechazar → volvió a su casilla; Avanzar → quedó en la casilla nueva, descubierta (la ven J1 y J2) y la Mesa dice «la vieron, quedó descubierta».
+- **J1:** una trampa de su personaje: los conos de los creeps que ve mientras la arrastra (`cola-trampas-4-arrastrando-j1`), la pregunta
+  nombrando al que la ve (`cola-trampas-5-pregunta-j1`); Rechazar la devolvió. El GM no ve esa trampa.
+- **Botón en sigilo:** GM con un creep en sigilo y J1 con Rockardo en sigilo: aparece latiendo «👁 Ver campo de visión de los rivales (Ctrl + L)»;
+  clic → «Ocultar…» y los conos a la vista; Ctrl + L lo alterna; al sacar el sigilo el botón se va y apaga los conos. Capturas
+  `cola-trampas-6/7` (GM) y `cola-trampas-8/9` (J1).
+- **Arreglado:** el botón salía a la derecha de los lentes y quedaba encima de «Pasar de día» del panel del GM; ahora va debajo de los lentes,
+  alineado a su derecha, dentro del mapa (`vtt-hexgrid/mapa.css`).
+- Nota de la prueba: un personaje que entra en Sigilo a la vista de un rival queda descubierto al instante (Marcado); para probar el botón con J1
+  hubo que llevar a Rockardo fuera de los conos.
+
+## ✅ Cola 30 y 31 · Trampas de área que se disparan en cualquier casilla (2026-11-10, «Claude · pruebas» / «Encuentro 2»)
+
+Las puso el Goblin rompehuesos (sus Acciones: Ejecutar para las habilidades, Usar para las del cinturón); en cada una, dos personajes parados
+adentro y Rockardo arrastrado desde afuera hasta una casilla del **borde** (no el centro). Restaurado al terminar; trampas borradas.
+
+- **Red tendida** (habilidad): se dispara en el borde; Bizzante (el que la pisó) Fuerza 4 contra 8 → Inmovilizado 2 turnos; Rockardo, parado en
+  otra casilla del área, Fuerza 9 contra 8 → la resistió (`cola-30-1-red-tendida-borde`).
+- **Red de caza** (consumible): pisada en el borde por Rockardo; la red cayó sobre los tres: Larry 2 y Bizzante 1 contra 7 → Inmovilizado 1
+  turno; Rockardo 8 → se escurrió (`cola-30-2-red-de-caza-borde`).
+- **Polvo cegador**: los tres tiraron Res.CC contra 8; Ceguera 1 turno a los que fallaron (`cola-31-1-polvo-cegador-borde`).
+- **Mina del cazador**: cada uno tira su 2d6+2 de fuego (lo frena la Defensa especial) y Res.CC para los Pajaritos: Larry 34 → 24, Bizzante
+  34 → 31, los dos con Pajaritos 2 turnos (`cola-31-2-mina-borde`).
+- **Gas somnífero**: 7 casillas; Exhausto 2 turnos a los tres (Res.CC contra 9) y la nube quedó en las 7 casillas, 3 turnos
+  (`cola-31-3-gas-borde`). **Arreglado:** la nube, en el Mantenimiento, renovaba el Exhausto con **Res.Mt** (copiado del Gas adormecedor);
+  ahora con **Res.CC**, igual que la trampa (`comun/catalogo.js`).
+- **Petardo trampa**: cada uno tira su 2d6, directo a la vida: Larry 24 → 19, Bizzante 31 → 24.
+- Notas (no se tocaron):
+  - Rockardo estaba **Invulnerable**: el daño dice «no le hizo nada», pero el paso «Lo que le deja» de un personaje anuncia el estado
+    (Ceguera, Exhausto) aunque después rebota por la Invulnerabilidad; en un creep sí avisa «no le hace nada». Es solo el texto del cartel.
+  - Un Inmovilizado nuevo **reemplaza** al que ya tenía (Bizzante pasó de 2 turnos a 1 con la segunda red): es la regla de renovar el mismo estado.
+  - Los jugadores (J1, J2) estaban mirando otro mapa (el publicado), así que las tiradas de sus personajes las hizo el GM con «🎲 Tirar por él».
+  - Había dos nubes (sin trampa) en 9,23 de antes; no son de esta prueba y quedaron.
+
+## ✅ Cola 32 · Línea L4 · Hostigador con trampas, niveles 1 a 5 (2026-11-10, «Claude · pruebas» / «Encuentro 2»)
+
+Los cinco niveles agregados como el GM; respaldo antes y restaurado después; las trampas de la prueba, borradas. GM, J1 y J2 con clics.
+- **Números** = prueba de niveles: vida 35/40/40/45/50, No2 8/8/9/9/10, PdG 10/11/13/15/16, Daño 6/7/8/9/9 (Cortaplumas 1d4 en nv1–2, Aguja
+  2d4 desde nv3), Evasión 9/11/12/12/12 (Pies ligeros +1 desde nv2), Ini 10/10/9/9/10. Al atacar con la Aguja, los **Guantes del estoque** suman
+  +1: el Tajo veloz del nv4 tiró el PdG de 18 (15 + 1 + 2 del Tajo) y el Dash del nv5 el de 19 (16 + 1 + 2).
+- **Abrojos** (nv3, centro al lado de Rockardo): Bizzante entró por una casilla del **borde** y alcanzó a los tres del área: 2d6+2 menos la
+  Defensa y Res.CC contra 12 para el Rengo (Larry y Bizzante, Rengo 2 turnos); el piso queda 3 turnos. Captura `cola-32-1-abrojos-invulnerable`.
+- **Polvo cegador** (nv4): Larry pisó un borde; Res.CC contra 13, Ceguera 1 turno a Larry y Bizzante.
+- **Arreglado (lo que había quedado de la prueba 31):** Rockardo estaba **Invulnerable**; el paso «Lo que le deja» ahora dice «Rengo (2 turnos) —
+  no le hace nada (Invulnerable)» y «Ceguera (1 turno) — no le hace nada (Invulnerable)», igual que en un creep, y no le queda el estado.
+  También con la Red de caza sobre Bizzante Invulnerable.
+- **Cordón oculto** (nv1): Larry lo pisó, tropezó y avanzó una casilla; Agilidad 3 contra 10 (la Destreza del nv1) → Sentado (fuera de su turno:
+  solo Sentado). Captura `cola-32-2-cordon-oculto-j1`.
+- **Hit and run** (nv1 contra Larry): +1 por la espalda, le pegó; al cerrar el duelo, «💨 se aleja: arrastrá hasta 2 casilleros» → lo arrastré 2
+  casillas, gratis (no gastó No2).
+- **Tajo veloz** (nv4 contra Bizzante): +2 PdG, +2 de daño fijo, Crítico frecuente +1 (salió crítico ×2; daño 2d4 + 9 + 2). Captura
+  `cola-32-3-tajo-veloz`.
+- **Dash** (nv5, tres casillas hacia Larry): lo atravesó, le pegó con +2 PdG (crítico ×2) y terminó detrás de él. Captura `cola-32-4-dash`.
+- **Botas del desertor** (nv5 alejándose de Bizzante): cartel «Retirada limpia 50 % · Tirar 1d2» → 1, no alcanzó; el GM eligió «No, dejarlo
+  pasar» y siguió su camino. Captura `cola-32-5-retirada-limpia`.
+- **Red de caza** (cinturón del nv2, centro en una casilla vecina): Bizzante entró por un borde; la red cayó sobre los del área, también sobre dos
+  Hostigadores (es física, con fuego amigo): uno quedó Inmovilizado (con «🔓 Soltarse» en sus Acciones), el otro se escurrió.
+- Notas (no se tocaron):
+  - El paso «Lo que le deja», antes del ▶ Seguir, anuncia el estado también a un Invulnerable (en un creep igual); recién al seguir dice que no le hace nada.
+  - Res.CC de los personajes de prueba (1d6+1) contra 12 o 13: casi imposible de resistir el Abrojos y el Polvo; es el diseño, a mirar en mesa.
+
+## ✅ Cola 33 y 34 · Atacar saca del Sigilo · Percepción aumentada sin punto ciego (2026-11-10, «Claude · pruebas» / «Encuentro 2»)
+
+Respaldo antes y restaurado después. GM, J1 y J2 con clics. Para que nadie lo viera, el Capataz se dio vuelta y después se alejó.
+- **33, un personaje (pantalla de J2):** Bizzante, con Sigilo, detrás del Goblin rompehuesos, atacó con el Machete. Al declararlo, el duelo
+  dijo «🗡 por la espalda: desde el sigilo, la defensa vale 1». En ese momento Bizzante ya no estaba en Sigilo, sin Marcado, y la Mesa dijo
+  «🕶 Bizzante (copia) atacó y salió del sigilo». La Evasión del goblin salió 2 y contó 1: «Evasión (lo sorprendieron por la espalda: vale 1)»,
+  PdG 6 contra 1. Captura `cola-33-1-pj-ataca-desde-sigilo`.
+- **33, un creep (pantalla del GM):** la Rata de la grieta, en Sigilo, detrás de Bizzante, atacó con sus Dientes. Pasó lo mismo: «la defensa
+  vale 1» en el duelo, la Rata salió del sigilo al declarar y la Mesa dijo «🕶 Rata de la grieta atacó y salió del sigilo». La Evasión de
+  Bizzante salió 8 y contó 1: PdG 13 contra 1, doble crítico. Captura `cola-33-3-creep-ataca-desde-sigilo`.
+- **33, no probado:** el robo en sigilo (no tiene que sacarlo) y el giro (solo el primer rival lleva el bono).
+- **34, sin la pasiva:** Rockardo (J1), en Sigilo, caminó con un arrastre hasta la casilla de atrás del Goblin rompehuesos y no hubo aviso:
+  la espalda sigue siendo punto ciego. Captura `cola-34-1-sin-pasiva-espalda-ciega`.
+- **34, con la pasiva:** se le sumó «Percepción aumentada» al goblin. La pantalla de J1 la ve en la tarjeta pública, así que la casilla de atrás
+  pasó a ser zona de alerta. El mismo paseo dio «⚠ Hace falta una tirada de percepción» en la Mesa, y la casilla de atrás se vio pintada de
+  alerta. Captura `cola-34-2-con-pasiva-pide-tirada`.
+- **34, Paso ligero** (sin sigilo, contra el goblin con Percepción aumentada): sin Paso ligero, al quedar a 3 casillas por la espalda, el GM
+  recibe «oye pasos… ¿Se da vuelta?», y el bono por la espalda es +1. Con Paso ligero no hay oferta, ni a 3 casillas ni pegado, y el bono (la cuenta del mapa) es
+  +2. La pasiva no cambia nada de esto.
+- **34, no probado:** un personaje o una invocación con la pasiva. Se probó solo con un creep.
+- Notas:
+  - Las copias de personajes de «Claude · pruebas» las controla el GM («🎮»): las tiradas del duelo de Bizzante las hizo la pantalla del GM.
+    Sacar del sigilo lo hace la pantalla que crea el ataque, y fue la de J2.
+  - Al moverlos para la prueba, Larry quedó en el aura del Capataz y le dio Miedo. Volvió todo con el respaldo.
+
+## ✅ Cola 35 · Línea R2 · Hostigador a distancia, niveles 1 a 5 (2026-11-10, «Claude · pruebas» / «Encuentro 2»)
+
+Respaldo antes y restaurado después. Los cinco niveles agregados como lo hace el GM (GM Tools), renombrados «Hostigador 1» a «Hostigador 5».
+- **Números:** iguales a la prueba de niveles. nv1 vida 35, No2 9, PdG 10, Daño 5, Def 2, Eva 10, Ini 9 · nv2 40, 9, 12, 6, 3, 11, 9 · nv3 40,
+  10, 13, 7, 3, 12, 10 · nv4 45 (con el Kevlar), 11, 14, 8, Def 4 (+2 contra disparos), 13, 11 · nv5 50, 12, PdG 14 (16 con el arco, por los
+  Guantes de cetrero), 8, 4, 14, 12. Habilidades, pasivas y equipo de cada nivel, los aprobados. Los cinco con la Flecha silbadora.
+- **Tiro certero** (H1 a Larry): +1 PdG, Crítico frecuente +2 y Perfora 3 en el duelo. Larry esquivó.
+- **Disparo y repliegue** (H1): primero el cartel «se reacomoda antes de disparar»; se arrastró 2 casillas (gratis, sin oportunidad) y
+  después eligió el blanco. El daño, con el +2: «Daño 1d4+6». Captura `cola-35-repliegue-antes`.
+- **Mantener a raya** (H2 a Larry): pegó (crítico ×3); Larry fue empujado 2 casillas lejos del tirador (10,26 → 10,28) y quedó Lento. Captura
+  `cola-35-1-mantener-a-raya`.
+- **Tiro a la rodilla** (H3 a Bizzante): pegó; quedó Rengo.
+- **Disparo señalador** (H4 al Goblin rompehuesos): pegó; quedó Presa y Marcado. (El +2 de la Presa no se sumó en el disparo siguiente porque el
+  que tiraba era un aliado del goblin: es lo esperado.)
+- **Ráfaga encadenada** (H5): quedó «Repitiendo»; tres disparos al mismo blanco: el 1.º normal, el 2.º «repetición (+1)»: +1 PdG y +1d4, el
+  3.º «repetición (+2)»: +2 PdG y +2d4; después del 3.º se fue el estado. Captura `cola-35-3-rafaga-segundo-disparo`.
+- **Arco de la sombra** (ataque común de H5): «emboscada y por la espalda: +2 PdG, Crítico frecuente +1, +1 de daño»; la emboscada, solo en
+  el primer disparo. **Guantes de cetrero:** el PdG del nv5 con el arco salió 2d8 (16) en lugar de 14.
+- **Arco de tiro ligero** (H2, dos disparos comunes al Capataz): el primero pegó y el segundo costó 3 No2 en lugar de 4 (Encadenar). La Racha
+  no se vio: no salió ningún crítico.
+- **Chaleco de kevlar** (el Arquero del culto le disparó al H4): «7 − Defensa 4 − Defensa contra armas a distancia 2 = 1». Captura `cola-35-4-kevlar`.
+- **Escurridizo** (la Rata mordió al H4 y esquivó): aviso «🦶 sos escurridizo. ¿Querés dar un paso?»; un paso de 1 casilla, pagó 1 No2, sin
+  oportunidad. Captura `cola-35-5-escurridizo`.
+- **Pies ligeros:** el +1 de Evasión, en los números.
+- **Flecha silbadora** (H1 a la Rata de la grieta 2, «✨ Flecha especial»): pegó, «Demora»; la Rata bajó del 5.º al 6.º lugar del orden de turnos
+  y la flecha se gastó del cinturón. Captura `cola-35-6-flecha-silbadora-orden`.
+- **Arreglado:** un disparo con una habilidad («un ataque con su arma»: Tiro certero, Tiro a la rodilla, Mantener a raya, Disparo señalador…)
+  no llevaba lo propio del arco: con el Arco de la sombra no sumaba la Emboscada ni la Espalda a distancia, no avisaba si el blanco estaba
+  demasiado cerca para el arco y no ofrecía el tiro alto. Ahora sí (`comun/combatiente.js`, `ataqueConArreglos`; también para los personajes,
+  `comun/ficha-acciones.js`). Probado: Tiro certero del H5 con «tiro alto (−2) y emboscada y por la espalda: Crítico frecuente +1, +1 de daño».
+  Captura `cola-35-2-arco-de-la-sombra-con-habilidad`. Prueba nueva en `comun/pruebas.html`.
+- Notas (no se tocaron):
+  - Un ataque cuesta más No2 si ya atacó en el turno (2, después 4): es la regla de siempre.
+  - Como en las pruebas anteriores, las copias de los personajes las controla el GM (🎮): la defensa de Bizzante la tiró la pantalla del GM.
+
+## ✅ Cola 36 y 37 · Orbe de resguardo mayor · Línea M2 · Mago de escarcha, niveles 1 a 5 (2026-11-10, «Claude · pruebas» / «Encuentro 2»)
+
+Respaldo antes y restaurado después. Los cinco niveles agregados como lo hace el GM (GM Tools), renombrados «Mago 1» a «Mago 5»; todos en modo SP.
+- **Números:** nv1 vida 45, No2 5, SP 36, PdG.Esp 12, Ef.Esp 12, Def 2, Def esp 1, Eva 5 · nv2 50, 5, 39, 13, 14 (Potencia especial), 3, 1, 6 ·
+  nv3 50, 6, 45, 15, 16, 1, 2, 7 · nv4 55, 6, 51, 17, 18, 4, 1, 7, Res.Esp 11 (Temple mágico), Res.Mt 17 · nv5 55, 7, 57, 19, 20, 5, 3, 8, Res.Esp 12,
+  Res.Mt 19, Res.CC 11. Habilidades, pasivas, equipo y la Poción de SP menor de cada nivel, los aprobados.
+- **Orbe de resguardo mayor (cola 36):** Mago 3 ganó el PdG.Esp del Dardo helado: Mesa «🔮 Orbe de resguardo mayor: Mago 3 recibe un escudo de 3 hasta
+  su próximo turno» y el estado «Escudo especial 🛡3/3, 1 turno». Con 5 de daño: −1 de Defensa, el escudo se comió 3, 1 a la vida (50 → 49) y el
+  escudo desapareció. También salió en Mago 4 y Mago 5 al ganar sus tiradas. Captura `cola-36-1-orbe-escudo`.
+  **Arreglado:** la marca «una vez por turno» vivía solo en la memoria de la pantalla del GM: al recargarla, otro PdG.Esp ganado en el mismo turno
+  daba un segundo escudo. Ahora queda también en el creep (`resguardoTurno`, js/53): con dos pantallas del GM a la vez, salió un solo escudo.
+- **Dardo helado:** 2d6 + ¼ Ef.Esp de hielo + Escarcha (1, y una más cada 5 de daño: a Bizzante, 11 de daño → Escarcha ×3).
+  **Arreglado:** el +2 del **Anillo de escarcha** solo lo sumaba la pantalla del GM; la del jugador golpeado mostraba y aplicaba 2 menos (10 en vez de
+  12). Ahora el anillo va a lo público del creep (`CreepCalculo.tarjetaPublica`, `masDanoElem`) y lo lee cualquier pantalla (js/53). La vista previa
+  ya no repite la línea del anillo en la Mesa. Captura `cola-37-1-anillo-jugador` (la pantalla de Larry: «+ el anillo de hielo 2»).
+- **Hálito polar** (Mago 1): cono al frente, una sola tirada para todos; 2d4 + 3 (¼ de 12) + el anillo, y Escarcha. Rockardo, Invulnerable, sin nada.
+- **Varita de la ventisca** (Mago 2): flor de diámetro 3, 4 SP; 2d4 directo + el anillo; el suelo congelado apareció bajo los pies (Agilidad contra el
+  Ef.Esp o Sentado). **Arreglado:** con el GM con 🎮 el control de Bizzante, la Agilidad se pedía dos veces (en la pantalla del dueño y en la del
+  GM); ahora la zona que aparece y el Mantenimiento los resuelve una sola pantalla (`zonaResuelvoYo`, js/08). Probado con la Lluvia: una sola tirada.
+- **Parpadeo** (Mago 2): 4 SP, salto de 3 casillas a la elegida; el televisor que se apaga (el punto blanco) en la casilla de salida. Cancelar al
+  elegir la casilla devolvió los 4 SP. Fuera del orden de turnos cobra lo normal (el doble es solo en turno ajeno). Captura `cola-37-2-parpadeo-tv`.
+- **Prisión de hielo** (Mago 3 a Larry): 2d4 + el anillo e Inmovilizado 2 turnos. Al empezar el turno de Larry: «intenta zafarse… Fuerza contra 16;
+  Bizzante puede sumar su Fuerza (1 No2)»; tiró 1 contra 16 y siguió atrapado. Capturas `cola-37-3-prision-romper`, `cola-37-3-prision-resultado`.
+  (Para el diseño: la Fuerza de un personaje común contra el Ef.Esp 16 del nv3 casi nunca alcanza.)
+- **Ráfaga de viento** (Mago 4): cono, 1d6 arcano (sin el anillo, no es hielo), empujón de 3 y Sentado; Larry chocó contra la Rata y no avanzó
+  todo; despejó la niebla del cono.
+- **Lluvia de escarcha** (Mago 5): diámetro 5, 19 SP (= su Especial), una sola tirada, 2d4 + 5 + el anillo; suelo congelado 2 turnos y después
+  charco de agua. **Arreglado:** el daño solo les llegaba a los rivales; ahora también a sus aliados, como dice el texto (le pegó a la Rata de la
+  grieta 2); las guardadas reciben la marca al normalizarse. **Arreglado:** al derretirse, el aviso «El hielo se derrite» se cortaba con un error
+  (una constante que ya no existe); el charco se creaba igual. Capturas `cola-37-4-lluvia-apuntar`, `cola-37-4-lluvia-cae`, `cola-37-5-charco`.
+- Sin probar en el mapa: la **Poción de SP menor** y el **Chaleco de kevlar** contra un disparo (sí sus números; el Kevlar ya se probó en la línea R2).
+  El Yelmo de bronce con runas, la Potencia especial y el Temple mágico, en los números.
+- Notas: el Escudo especial del Orbe se va al empezar el turno del creep; si el creep no está en el orden de turnos queda hasta que entra.
+  Las copias de los personajes las controla el GM (🎮), como en las pruebas anteriores. Pruebas nuevas en `comun/pruebas.html` (840 en verde).
+
+## ✅ Cola 38 y 39 · Estandarte de la vanguardia · Línea S2 · Abanderado, niveles 1 a 5 (2026-11-10, «Claude · pruebas» / «Encuentro 2»)
+
+Respaldo antes y restaurado después (el token del Estandarte de guerra, borrado con el resto). Los cinco niveles agregados como lo hace el GM (GM Tools),
+renombrados «Abanderado 1» a «Abanderado 5».
+- **Números** (sin el bono del estandarte de al lado): nv1 vida 50, No2 6, PdG 7, Daño 7, Def 3, Def esp 1, Eva 6 · nv2 55, 7, 9, 7, 4, 2, 7 ·
+  nv3 60, 7, 9, 8, 4, 2, 7 · nv4 80, 8, 10, 8, 5, 2, 8, Res.CC 15 (Voluntad de hierro), Res.Esp 13 · nv5 85, 8, 11, 9, 5, 2, 8, Res.CC 16, Res.Esp 14.
+  Habilidades, pasivas, equipo y el Pergamino grupal de cada nivel, los aprobados. (El daño que se tira suma además el +1 de la lanza: nv1 «1d4 + 8».)
+- **Estandarte de la vanguardia (cola 38):** el aliado a 2 casillas recibe «🚩 Estandarte de la vanguardia» (+1 Defensa y +1 PdG: Def 4 → 5, PdG 9 → 10);
+  a 3 casillas se le va, y al volver a 2 vuelve a aparecer. Captura `cola-38-1-estandarte-cerca`.
+  **Arreglado:** con dos bonos, el texto del estado usaba una herramienta de la ficha que el mapa no carga: cortaba con un error y el estado no aparecía
+  (ahora usa las etiquetas de los creeps). **Arreglado:** si el aliado salía y volvía a entrar antes de 2 minutos, no se lo volvía a poner (el freno
+  contra avisos repetidos no se limpiaba). **Arreglado (sin volver a probarlo en el mapa):** el token del Estandarte de guerra también lo recibía; ahora,
+  como en las ondas de apoyo, a los inertes (estandarte, tótem) no les llega.
+- **Potencia** (nv1 a nv2): Flash, sin No2, cooldown 2: Empower +3 a la próxima tirada.
+- **¡A la carga!** (nv1): 2 No2, a los aliados a 4 casillas (no a él): +2 PdG, PdG.Esp, daño y Ef.Esp 2 turnos (nv3: PdG 10 → 12, daño 8 → 10).
+- **Bendecir el arma** (nv2 a nv3): Arma bendecida; en el ataque siguiente el daño fue «1d4 + 1d4 + 12» (el dado de más) y se gastó.
+- **Redoble de tambores** (nv3): 2 No2, a seis aliados a 4 casillas: Redoble (+2 No2 en su próximo turno) y −1 a cada cooldown activo (2 → 1, 3 → 2).
+- **Arenga** (nv4): 1 No2, Bendecido 3 turnos (+1 a todo) a los aliados a 4 casillas.
+- **Estandarte de guerra** (nv5): 2 No2, se clava con un clic dentro de su Rango; 50 de vida (10 por nivel). El ataque del nv3 (a 2 casillas, con la
+  Lanza corta: Alcance +1) mostró «🚩 bajo el estandarte: +3 PdG y +5 de daño»: 19 de daño − Defensa 6 = 13 a Larry. Capturas
+  `cola-39-1-estandarte-de-guerra`, `cola-39-2-ataque-bajo-estandarte`.
+- **Marcar el ritmo** (nv2): con un aliado pegado, la cuenta del orden al empezar la ronda lo sube 1 lugar (3.º → 2.º); no se pasó una ronda entera.
+- **Pergamino grupal de Furia de Combate** (nv1): −1 No2, +1 Daño 3 turnos a él y un aviso «Aplicar / Resolver a mano» por cada creep aliado del orden
+  de turnos (los Abanderados que no estaban en el orden no lo recibieron: así está pensado).
+- Sin probar en el mapa: la **Lanza del abanderado** atacando (sí sus números: PdG 11 del nv5).
+- Nota del arnés: con dos cuadros de duelo abiertos (el aviso «Entendido» del primer objetivo y el duelo del segundo), el segundo objetivo de las ondas
+  de apoyo sale en el otro cuadro; no es un error.
+
+## ✅ Cola 40 · Línea D2 · Tóxico, niveles 1 a 5 (2026-11-10, «Claude · pruebas» / «Encuentro 2»)
+
+Con clics: GM, J1 (Larry copia y Rockardo copia) y J2 (Bizzante copia). Respaldo antes, todo restaurado después (tokens, creeps, fichas, mapa
+activo) y las dos nubes borradas.
+
+- **Alta**: los cinco niveles desde GM Tools → Encuentro 2 → «+ Creep» → Pool esencial → «Crear token».
+- **Números** (iguales a la prueba de niveles y al diseño):
+
+  | Nivel | Vida | No2 | SP | PdG.Esp | Ef.Esp | Defensa | Evasión | Res.Mt |
+  |---|---|---|---|---|---|---|---|---|
+  | 1 | 40 | 6 | 36 | 12 | 12 | 2 | 6 | 12 |
+  | 2 | 45 | 6 | 42 | 15 | 14 | 4 | 6 | 14 |
+  | 3 | 45 | 7 | 45 | 16 | 15 | 4 | 7 | 15 |
+  | 4 | 55 | 7 | 51 | 18 | 18 | 5 (7 a distancia) | 7 | 17 |
+  | 5 | 55 | 8 | 56 | 19 | 21 | 5 (7 a distancia) | 8 | 18 |
+
+  En la ficha lite del nv5: Def. especial 2, Res. tóxico 2 (escarpines +1 y Orbe de eco +1, como el catálogo; el diseño viejo decía +3).
+- **Espina tóxica** (nv1 → Bizzante): PdG.Esp contra Evasión; pegó, 1 de daño directo, Bizzante tiró Res.Esp para tolerar y quedó con Veneno ×2.
+- **Nube tóxica** (nv2, centro en Bizzante): la nube se expande y los duelos van de a uno (Bizzante y después Larry) con **una sola tirada de Ef.Esp
+  para todos** (6, con el botón del GM): Bizzante no resistió (3 de daño, Veneno); Larry resistió. Bizzante salió y volvió a entrar: cartel «Veneno 5 → 6
+  (ya estaba envenenado: la nube le suma 1 stack, sin tirada)» con Aplicar / Resolver a mano. 📷 `cola-40-2-nube-toxica`.
+- **Corroer** (nv3 → Larry): pegó, 2 de daño ácido (resta la Def. especial) y Armadura rota; a Larry le llegó el aviso «Tóxico te rompió Yelmo de hierro».
+- **Maldición de la sequía** (nv3 → Larry): ganó contra Res.Esp, Sequía 3 turnos.
+- **Maldición tormentosa** (nv4 → Bizzante): ganó contra Res.Esp, 1d6 (lo frenó la Def. especial) y Atormentado 3 turnos.
+- **Polen somnífero** (nv5, centro al lado de Larry): Ef.Esp contra Res.Mt, Sueño 2 turnos a Larry. 📷 `cola-40-3-polen-somnifero`. Después, Corroer al
+  dormido: su defensa salió sola «Evasión 1 (Stun: Evasión 1, sin tirar)», le entraron 8 y la Mesa dijo «💤 Larry (copia) se despertó: recibió daño».
+- **Varita de la ponzoña** (nv5 → Bizzante): no se esquiva, PdG.Esp contra Res.Esp; 1 de daño directo y Veneno.
+- **Varita de miasma** (nv1): deja la nube de 1 turno; a quien ya está adentro le toca en el Mantenimiento (no es inmediata, a propósito); Bizzante
+  entró, no resistió, salió el 50 % y le entró el Veneno. 📷 `cola-40-4-miasma-veneno`.
+- **Polvo de adormidera** (nv1, desde el cinturón): Larry y Bizzante dormidos; a Rockardo no le entró (está Invulnerable).
+- **Arreglado**: el cartel del Veneno de una zona sin stacks propios (la Varita de miasma) decía «Veneno 10 → 11» y se aplicaba el Veneno
+  estándar (4 stacks): quedó en 14. Ahora el cartel usa los stacks del estado estándar («Veneno 14 → 18»), igual que lo que se aplica
+  (`zonaVenenoStacksPreset`, vtt-hexgrid/js/08). Visto otra vez en el mapa después del arreglo.
+- **Para ver con el dueño** (no se cambió): (1) un personaje que ya tiene Veneno de otra cosa y está adentro de la Nube tóxica cuando aparece, tira
+  y suma 3 (2 + 3 = 5); el +1 sin tirada es solo para el que la nube ya envenenó. (2) La Varita de la ponzoña y la de miasma ponen el Veneno estándar
+  (4 stacks), que se suma a lo que ya tenga (6 → 10).
+- **Sin probar**: las pasivas Puntería arcana y Potencia especial por separado (sí están en los números); el Chaleco de kevlar frenando un arma a
+  distancia (sí su Defensa 7 a distancia en los números).
+- 📷 `cola-40-1-ficha-nv5` (ficha lite del nivel 5).
+
+## 2026-11-18 · 🗡 Degollador (L7) y 🤸 Acróbata (L8) nivel 5 en el mapa («Claude · pruebas 2», GM + Jugador 1)
+Mapa «Prueba · L7 L8» con Degollador 5, Acróbata 5, Maldito 1, un Blanco creep (Escudero 1) y el personaje de prueba de Jugador 1. Duelos con clics en
+las dos pantallas; capturas en el scratchpad de la sesión.
+- 🐞 **Arreglado (0fd9fe0f)**: con el objetivo ya elegido (`objetivoFijo`, el que manda la Botonera o las Acciones), el duelo salteaba los bonos que
+  el mapa suma al elegir con el clic: Corte en la arteria, Remate, Puñalada, por la espalda, Ojo de carancho, presa, miedo, estandarte… Ahora el
+  objetivo ya elegido va por el mismo camino que el clic (`alElegir`), con el aviso de «está caído» incluido.
+- ✔ **Degollador**: Golpe que sangra (con crítico, Sangrado ∞) · Corte en la arteria contra uno que ya sangra (Crítico frecuente +2 y el aviso) ·
+  Remate contra uno con la mitad de la vida (+2 dados y el aviso) · Ojo de asesino (+1 PdG, +2 daño, frecuente +1, potente +3) · Degollar (+4 PdG,
+  +7 daño, potente +3; queda Expuesto) · Puñalada trapera por la espalda (+1 dado, frecuente +1, ×4; la Evasión la tiró Jugador 1 en su pantalla) ·
+  Ojo de carancho contra el personaje con Sangrado (+1) · Paso ligero: por la espalda +2 PdG y, al acercarse por la espalda en combate, el personaje
+  NO recibe «Pasos a tu espalda» (el Blanco creep, sin Paso ligero, sí).
+- ✔ **Acróbata**: Salto con ataque (cae al lado, «Sí, atacar», +1 PdG y frecuente +1) · Dash atravesando al personaje (queda del otro lado, +2 PdG
+  y +1 Fuerza del golpe) · Ráfaga de cortes (+2 dados) · Tajo veloz (+2 PdG, +2 daño, frecuente +1) · Hit and run: después del duelo, el cartel «se
+  aleja»; arrastrado 2 casilleros no se frena y a Jugador 1 le llega «se alejó de vos con Hit and run: no permite ataque de oportunidad» (el mismo
+  arrastre sin el cartel sí se frena y ofrece la oportunidad) · Puñalada por la espalda (+1 dado, frecuente +1).
+- Para saber: el personaje de prueba se guardó sin nombre («Sin nombre» en la Mesa) y con 5 de vida, así que cae con cada golpe; quedó con estados
+  de las pruebas. Los creeps y el mapa «Prueba · L7 L8» quedaron en «Claude · pruebas 2», curados y en su lugar, por si sirven para la próxima.
+
+## 2026-11-18 · 🏹 Hunter (R4) nv2–5 y ✨ Arcano (M4) nv2–3 en el mapa («Claude · pruebas 2», GM + Jugador 1)
+Mapa «Prueba · R4 M4» con Hunter 2 a 5, Arcano 2 y 3, un Blanco creep (Escudero 1) y el personaje de prueba de Jugador 1 (arreglado antes: ahora
+se llama «Blanco J1», Constitución 10, 50/50 de vida y sin estados). Duelos con clics en las dos pantallas.
+- ✔ **Hunter**: Tiro que derriba (empujón 1 y Sentado) · Mina del cazador (aviso de cono de visión; 2d6+2 directo y Pajaritos con Res.CC contra 12) ·
+  Cebo (Res.Mt contra 13, caminó al brillo y lo dio vuelta) · Abanico (PdG una vez contra la Evasión, el daño del arco) · Percepción aumentada (el
+  personaje en Sigilo por la espalda le pidió Percepción al GM).
+- ✔ **Arcano**: Lanza arcana (línea, 3d6 arcano y Deslumbrado) · Portal trampa (oculto; Res.Esp 8 contra 16, lo llevó y llegó Expuesto).
+- **Sin probar** (a la cola): la Lanza atravesando a varios, el Abanico con un aliado en el cono, Largo alcance arcano en el alcance real y Puntería
+  comparada (las dos pasivas sí están en los números de la prueba automática).
+- Para saber: el mapa y los seis creeps quedaron en «Claude · pruebas 2», curados y en su lugar; las trampas, borradas.
+
+## 2026-11-18 · 🔀 Intercambio arcano y ✨ Andanada arcana recosteada (Arcano nv4–5, «Claude · pruebas 2», GM + Jugador 1)
+Mapa «Prueba · R4 M4», con el Arcano 4 y el Arcano 5 sumados (creeps y tokens).
+- ✔ **Intercambio arcano a un aliado** (Arcano 5 → Blanco creep): sin tirada, se cruzaron con la animación de Cambiar de lugar; la Mesa y la Crónica
+  «cambian de lugar (sin ataques de oportunidad)».
+- ✔ **Intercambio arcano a un rival** (Arcano 5 → Blanco J1): PdG.Esp 8 contra la Res.Esp 5 de J1 (la tiró J1 con su botón) → «¡Funcionó!» y cambiaron.
+  Con la Res.Esp en 30 (✍ Elegir manualmente) → «lo resistió» y nadie se movió.
+- ✔ **Andanada arcana** (Arcano 4): 9 SP fijos (45 → 36), tres misiles de 1d6 + 4 (cada uno con su PdG.Esp contra la Evasión); dos a Blanco J1 (repite)
+  y uno al Blanco creep (reparte).
+- ⬜ en cola: un aliado Inamovible con el Intercambio arcano (decisión pendiente, P243).
+
+## 2026-11-18 · 🏹✨ Lo que faltaba del Hunter y el Arcano («Claude · pruebas 2», mapa «Prueba · R4 M4», GM + Jugador 1)
+Jugador 1 tiene un segundo personaje, «Blanco J1 b» (copia de Blanco J1), para tener dos rivales.
+- ✔ **Lanza arcana atravesando a varios** (Arcano 2): Blanco J1, el Blanco creep (aliado del Arcano) y Blanco J1 b en la misma línea: un PdG.Esp, un daño
+  para todos (8), cada uno su Evasión, los tres con Deslumbrado.
+- ✔ **Largo alcance arcano**: la Lanza llegó a Blanco J1 b a 6 casillas.
+- ✔ **Abanico con un aliado en el cono** (Hunter 5): el Hunter 4 adentro no entró; Blanco J1 y Blanco J1 b sí (un PdG, un daño: 11).
+- ✔ **Puntería**: Hunter 4 PdG 14 (Destreza 13 + 1), Hunter 3 PdG 12 (Destreza 12). Arreglado: la 🔍 ahora muestra la pasiva.
+
+## 2026-11-19 · 🧪 Las pruebas que habían quedado sin hacer («Claude · pruebas 2», mapa «Prueba · R4 M4», GM + Jugador 1)
+Armado: Blanco J1 (Jugador 1) con Mala sombra, Remolino y Arma elemental de clase, Botas de estibador, un Cuchillo y la invocación «Abeja de prueba»;
+Blanco J1 b con las Tobilleras de vendaje; el Peleador de control 5 sumado al mapa.
+- ✔ **🌑 Mala sombra desde la Botonera**: a un rival, PdG.Esp contra Res.Mt (lo resistió); a un aliado, directo («Mala sombra (2)»).
+- ✔ **🫨 Arrastrar → Desequilibrado**: enganchó y trajo a un personaje, «−2 Evasión», y el ▶ Siguiente del GM al terminar el turno del Peleador lo sacó.
+  Para saber: quién quedó Desequilibrado lo guarda el navegador del GM; si el GM sigue en otro navegador, se saca a mano.
+- ✔ **🌀 Remolino con dos rivales**: el giro (sin moverse), «elegí al primero» y un duelo por cada uno, de a uno.
+- ✔ **🔥🐝 Arma elemental en una invocación** — **arreglado**: el estado le llegaba a la invocación sin su golpe; ahora la Abeja sumó «+ 3 de fuego directo».
+  Para mirar: el «🔥 Tirar el daño de fuego» lo tocaron casi a la vez Jugador 1 y el GM («por él») y salieron dos tiradas en la Mesa (vale la última).
+- ✔ **🦶 Inamovible con el cartel nuevo**: «Inamovible (Botas de estibador, 33 %): sale con 5 o 6 en 1d6».
+- ✔ **⏱ Recuperarse rápido**: «Recuperarse rápido (Tobilleras de vendaje, 50 %)», salió 4, Inmovilizado 2 → 1.
+
+## 2026-11-19 · 🛠 Cola de programación: Andanada, Intercambio y animaciones («Claude · pruebas 2», mapa «Prueba · R4 M4», GM + Jugador 1)
+- ✔ **🪧 Andanada arcana, el cartel del siguiente misil** (Arcano 4, tres misiles: Blanco J1, Blanco J1 y el Blanco creep): el «misil 2 de 3 — ¿a
+  quién?» ya no sale tapado por el cuadro del misil anterior: espera a que se cierre y aparece arriba del mapa, a la vista.
+- ✔ **🦶 Intercambio arcano contra un rival Inamovible** (Arcano 5 → Blanco J1 con Botas de estibador; P243): a Jugador 1 le sale el recordatorio
+  «Inamovible 33 % · 5–6 · Tirar el efecto (1d6)»; si aguanta, «¡Inamovible! No lo mueven» y nadie se mueve. Ya andaba así: sin cambios.
+- ✔ **📺 La animación del Intercambio arcano** (Arcano 5 con el Blanco creep y con Blanco J1 b): los dos se apagan como un televisor viejo y se prenden en
+  la casilla del otro, en las dos pantallas; con un rival, el cuadro del duelo se aparta mientras dura y vuelve. Falta que la vea el dueño (🖥).
+- ✔ **✨ La animación de la Lanza arcana** (Arcano 2 → Blanco J1, el Blanco creep y Blanco J1 b en línea): carga, lanza con estela y chispas en los tres,
+  en las dos pantallas; destello blanco en Blanco J1 y el Blanco creep (Deslumbrado), nada en Blanco J1 b (esquivó con el dodge). Falta que la vea el dueño (🖥).
+- ✔ **🎲 La chance del estado de una zona, a la vista** (#19 de `auditoria-tiradas.md`; una zona del GM, «Miasma de prueba», Res.Esp contra 30 y Veneno
+  50 %): Blanco J1 (Jugador 1) entró caminando, tiró su Res.Esp y no la resistió; el cartel de la zona pasó a «Chance de que entre Veneno: 50 %, sale con
+  4, 5 o 6 en 1d6 · El dado: rodando…», rodó el d6 en 3D (en las dos pantallas) y después «Salió 4 → ¡Entra Veneno!» (y el «✔ Aplicar» del Veneno) o
+  «Salió 1 / 3 → No entra». El GM lo vio en la Crónica («Veneno 50 %: salió 1 → no entra») y la tirada en la Mesa. Video para el dueño.
+- ✔ **😇 Renovar el Pacto** (Blanco J1, con el Pacto gastado): el GM, desde el ⋯ del token, «😇» → «¿Le renovás el Pacto a Blanco J1?» → Renovar: la Mesa
+  dice «😇 El GM le renovó el Pacto a Blanco J1» y a Jugador 1 le sale al centro «Un nuevo Pacto · Una entidad espiritual te brindó un nuevo Pacto…»; con
+  el Pacto activo el 😇 ya no está. Jugador 1 desde su token: «😇 Renovando el Pacto…», «😇 Blanco J1 renovó su Pacto» y el mismo aviso. En la ficha de
+  Jugador 1, pasar «😇 Pacto» de No a Sí abre «El Pacto lo renueva el GM cuando la historia lo da. ¿Lo cambiás igual?»: Cancelar lo deja en No; «Sí,
+  cambiarlo» lo activa y deja la línea en la Mesa.
+
+- ✔ **🎲 El daño de una zona lo tira el dueño de quien la creó** (#9 de `auditoria-tiradas.md`): (1) una zona del GM, «Brasas del GM» (1d6 de fuego,
+  sin resistencia), apareció bajo Blanco J1: a Jugador 1 le salió «Aplicar» y, al tocarlo, se abrió el cuadro del duelo «Brasas del GM: el daño»: al
+  GM, «🎲 Tirar el daño · 1d6»; a Jugador 1, esperando. Rodó el d6 en 3D (4), Jugador 1 vio la cuenta (4 − Defensa 1 = 3, vida 50 → 47) y tocó «💔
+  Aplicar el daño»; el cartel de la zona volvió con «4 de daño de fuego (lo tiró GM; entraron 3)». (2) Una zona de Blanco J1, «Fuego de Blanco J1», sobre
+  el Blanco creep: al GM le salió «Aplicar» (y «🎲 Tirar a mano», por si el jugador no está); a Jugador 1, «🎲 Tirar el daño · 1d6»: tiró 5, 5 −
+  Defensa 5 = 0. Videos del dado rodando para el dueño.
+- ✔ **📣 El daño fijo de una zona, con aviso al afectado** (P245): una zona del GM de 4 de daño fijo («Brasas del GM», sin dados ni resistencia) apareció
+  bajo Blanco J1: Jugador 1 tocó «Aplicar» y el cartel volvió con «4 de daño (4 − Defensa 1 = 3): entraron 3» y el recuadro rojo «💔 −3 · Te entraron 3
+  de daño por Brasas del GM (4 − Defensa 1 = 3)»; vida 50 → 47; la Mesa: «💔 Blanco J1 · Brasas del GM: le entraron 3 de daño (4 − Defensa 1 = 3)».
+  Con el GM con 🎮 el control de Blanco J1 (lo resolvió el GM), a Jugador 1 le salió al centro el Aviso «Brasas del GM · Te entraron 3 de daño…» con
+  «💔 −3» y «Entendido». Sobre el Blanco creep (zona de 8, con fuego amigo), al GM: «A Blanco creep le entraron 3 de daño por Púas del GM (8 − Defensa
+  5 = 3)». Capturas `cola6/`.
+
+## 2026-11-19 · 🛡 Protector (S4) nv2–5 en el mapa («Claude · pruebas 2», mapa «Prueba · R4 M4», GM + Jugador 1)
+Sumados al mapa Protector 2, 3, 4 y 5 (creeps y tokens; el 3 pegado al Blanco creep). Sus números en la ficha lite, como en el diseño.
+- ✔ **🌵 Coraza de púas** (Protector 2 → Blanco creep): 2 SP y 1 No2 (39 → 37, 6 → 5), «✔ Aplicar Espinas (3 turnos)» y el Blanco creep con Espinas (3).
+  Después Blanco J1 le pegó con el Cuchillo: «Espinas: Blanco J1 recibe 3 de daño devuelto (1/4 del golpe)», vida 50 → 47.
+- ✔ **🛡 Guardián +1 del Escudo de la guardia**: en ese mismo golpe, la cuenta del daño «10 − Defensa 5 − Guardián: Protector 3 al lado 1 = 4» y en la
+  Crónica «Protector 3 protege a Blanco creep: +1 Defensa contra el golpe».
+- ✔ **🪞 Velo espejado** (Protector 3 → Blanco creep): Espejo (3); Blanco J1, a 3 casillas, le tiró con una Varita arcana (prestada para la prueba y
+  sacada después): 6 de daño y «Espejo: Blanco J1 recibe 2 de daño devuelto (1/4 del daño especial)».
+- ✔ **✨ Purificar como Flash en turno ajeno** (Protector 4, en el turno de Blanco J1; el Blanco creep herido con Veneno y Rengo): la Mesa «Purificar en
+  turno ajeno (Flash) — cuesta más (4 SP, el doble)», SP 48 → 44; le sacó Rengo (el más reciente) y lo curó 5 (50 → 55). **Arreglado**: la línea del
+  duelo decía «Quedó con Purga, Curación»; ahora «Le sacó Rengo. Lo curó +5 HP (50 → 55).»
+- ✔ **😤 Tirar la bronca** (Protector 5 sobre el Blanco creep): 4 SP y 2 No2; Blanco J1 (a 3) tiró su Res.Mt contra el Ef.Esp del Protector, perdió y
+  quedó Provocado (2) por el Blanco creep; al empezar su turno, a Jugador 1: «😤 Estás provocado por Blanco creep…». Blanco J1 b (a 4) no tiró.
+  Capturas `cola7/`.
+
+## 2026-11-19 · 📣 El mismo aviso para los otros daños directos (P246; «Claude · pruebas 2», mapa «Prueba · R4 M4», GM + Jugador 1)
+- ✔ **🔥 Terreno incendiado**: un fuego de 3 (flor de 7 casillas). Jugador 1 arrastró a Blanco J1 adentro: en su pantalla, «🔥 Terreno incendiado · Te
+  entraron 3 de daño de fuego por el Terreno incendiado (directo a la vida)» con «💔 −3» y «Entendido»; la Mesa: «🔥 Blanco J1 · el Terreno incendiado:
+  le entraron 3 de daño de fuego (directo a la vida) · al entrar». El GM metió al Blanco creep: «A Blanco creep le entraron 3…». ⟳ Pasar de ronda con
+  los dos adentro: a cada uno su aviso («· Mantenimiento: sigue adentro» en la Mesa).
+- ✔ **⛈ Maldición tormentosa**: en combate, Blanco J1 Atormentado caminó 2 casillas: «Te entró 1 de daño por la Maldición tormentosa, al caminar 2 casillas».
+- ✔ **🦵 Tendón cortado**: el Blanco creep con Tendón cortado y Sangrado caminó 2: al GM, «A Blanco creep le entraron 2 de daño por el Tendón cortado, al
+  caminar 2 casillas sangrando».
+- ✔ **🛡 Escudo humano y 🪞 Espejito**: Blanco J1 le pegó al Blanco creep con la Varita de chispa eléctrica (6): el Protector 3 (con Escudo humano sobre el
+  Blanco creep) se llevó 3 (al GM: «A Protector 3 le entraron 3 de daño por el Escudo humano, la mitad del golpe a Blanco creep»; Mesa con «50 → 47 HP»), y
+  el Espejito del Blanco creep le devolvió 1 a Blanco J1 (a Jugador 1: «Te entró 1 de daño por el Espejito de Blanco creep»). El salto al Protector 3 fue
+  en su propio cuadro del duelo, como siempre.
+- ✔ **⚡ El salto del rayo por el agua**: un charco bajo el Blanco creep y el Protector 3; la Varita de la flor de chispas al Protector 3: al GM, «A Blanco
+  creep le entraron 3 de daño por el salto del rayo» y, al cerrarlo, el reporte del rayo (antes el reporte tapaba el aviso: ahora espera).
+- ✔ **🔮 El Orbe salvaje con 1** (a quien atacó le entra lo mismo que al rival): probado el 2026-11-19 eligiendo el 1 a mano (ver «El d6 del Orbe
+  salvaje, a la vista», abajo).
+Capturas `cola8/`.
+
+## 2026-11-19 · 📺 El blink marca las casillas («Claude · pruebas 2», mapa «Prueba · R4 M4», GM + Jugador 1)
+- ✔ **✨ Parpadeo de un creep** (Arcano 4, GM): al tocar Ejecutar, el cartel «¿adónde salta Arcano 4? clic en una de las casillas marcadas» y las 31
+  casillas libres a 3 pintadas de celeste (en la pantalla de Jugador 1, nada). Clic en la casilla de Arcano 5: «Esa casilla no está libre», siguen
+  marcadas. Esc: se borran y la Mesa dice «canceló Parpadeo — se le devolvió 4 SP». Otra vez, clic a 2 casillas: saltó y se borraron.
+- ✔ **✨ Varita del blink de un personaje** (Blanco J1, Jugador 1, con una varita de prueba que después se sacó): a sí mismo, 30 casillas marcadas
+  alrededor de él, saltó a la elegida; a un aliado (Blanco J1 b), marcadas alrededor del aliado; Esc las borra.
+Capturas `cola9/1-*`.
+
+## 2026-11-19 · 🕊 Quitar el Pacto desde el token («Claude · pruebas 2», mapa «Prueba · R4 M4», GM + Jugador 1)
+- ✔ **GM**: en el ⋯ de Blanco J1 (sin Pacto) solo el 😇; lo renovó → ahora solo el 🕊; «Quitar el Pacto» con su confirmación → la Mesa «😇 El GM le quitó
+  el Pacto a Blanco J1» y a Jugador 1 el Aviso «🕊 Sin el Pacto · El GM te quitó el Pacto: si tu vida llega a 0, no revivís solo». Cancelar: sigue activo.
+- ✔ **Jugador 1** (dueño): renovó el suyo («Blanco J1 renovó su Pacto») y lo dejó con el 🕊 («😇 Blanco J1 dejó su Pacto»).
+Capturas `cola9/2-*`. Blanco J1 quedó sin Pacto, como estaba.
+
+## 2026-11-19 · 👁 D4 Control mental y ceguera nv2–5 en el mapa («Claude · pruebas 2», mapa «Prueba · R4 M4», GM + Jugador 1)
+Los cuatro en el mapa como «Control mental 2…5» (quedan ahí, como los Protectores).
+- ✔ **Confusión** (nv2 → Blanco J1): PdG.Esp contra Res.Mt, perdió → Confusión (1). En combate, en su turno, al arrastrar el token: «😵 Blanco J1 está
+  confundido · Estás confundido: tirá antes» → «🎲 Tirar 1d4» → 1, «El GM decide» (con «Seguir (lo indicó el GM)» después).
+- ✔ **Punzada mental → Confusión**: la Punzada le sacó 5 (3 + la Botella 2, directo) y lo dejó con Mente abierta; en la Confusión siguiente su Res.Mt
+  se tiró con 1d6 en lugar de 1d8 (−2).
+- ✔ **Varita del eclipse** (nv3): 1d6 + la Botella, directo; el «Tirar el efecto (1d4)» del 25 %: la primera vez 2 (no funcionó), la segunda 4 → Ceguera (1).
+- ✔ **Grito espeluznante** (nv3): onda de 3 alrededor suyo, una contienda por rival; Blanco J1 resistió, Blanco J1 b y la Abeja de prueba perdieron:
+  1d6 arcano + la Botella y Pánico (1). La Botella también quemó al Control mental 3 con un 1 en los dados.
+- ✔ **Tótem de silencio** (nv4): clavado en una casilla libre a 1; 40 de vida; a Blanco J1 (a 1) «Silencio · Estás dentro del aura… ¿Usar Arma elemental
+  igual?»; un cuchillazo de 8 lo rompió (se le había bajado la vida a 6) → «Rompieron Tótem de silencio…: se termina el silencio». **Error encontrado y
+  arreglado:** al clavarlo detrás de Blanco J1 b, le salía «👂 Pasos a tu espalda… ¡Flanqueado!» (js/49: un objeto inerte ya no da pasos; la duda de si
+  cuenta para el flanco, P247). Re-probado con el arreglo: el mismo tótem en el mismo lugar, sin aviso.
+- ✔ **Polen somnífero** (nv5): flor de 7 sobre Blanco J1, Ef.Esp contra Res.Mt → Sueño (2). Blanco J1 b, pegado, con el 💤 de su token: «💤 Blanco J1 se
+  despertó: lo sacudió Blanco J1 b (1 No2)». Dormido otra vez, la Punzada mental lo despertó («se despertó: recibió daño»).
+- ✔ **Espejo del Poncho de espejitos** (nv5): Blanco J1 le pegó con una Varita de chispa eléctrica de prueba (2 − Res. eléctrica 1): «Espejo: Blanco J1
+  recibe 1 de daño devuelto… 50 → 49 HP».
+- Nota: en la prueba, un segundo clic rápido en el 💤 le cobró otro No2 a Blanco J1 b (el primero ya lo había despertado, pero el botón seguía hasta que
+  llegó el cambio). Fue un doble clic del script; para una persona es raro, queda anotado.
+Capturas `cola9/3-*`. La partida quedó prolija (vida llena, sin estados, sin la varita de prueba, sin el tótem, mapa en narrativo, orden vacío).
+
+## 2026-11-19 · 🔮 El d6 del Orbe salvaje, a la vista («Claude · pruebas 2», mapa «Prueba · R4 M4», GM + Jugador 1)
+Con la Varita arcana y los orbes prestados (después devueltos), eligiendo el d6 a mano («✍ Elegir manualmente»; el dado rueda igual y cae ahí):
+- ✔ **Blanco J1 (Jugador 1 tira) con el Orbe salvaje común**: tirado el daño (6), en el paso Daño el recuadro «🔮 Orbe salvaje» y el botón
+  «🔮 Orbe salvaje · 🎲 Tirar 1d6» (al GM, «por Blanco J1»); 6 → la cuenta «🔮 Orbe salvaje ×2: 6 → 12», el creep 60 → 48. Con 1: 5 al creep y a Jugador 1
+  «Te entraron 5 de daño por el Orbe salvaje, que salió con 1 (directo a la vida)», 50 → 45.
+- ✔ **Blanco J1 con el domado**: 6 → «×3: 6 → 18»; 1 → el mismo aviso («…por el Orbe salvaje domado…»).
+- ✔ **Blanco creep (tira el GM)**: con el común, 1 → al GM «A Blanco creep le entró 1 de daño por el Orbe salvaje…» y 6 → «×2: 1 → 2»; con el domado, 6 → «×3: 5 → 15»
+  (Blanco J1 39 → 24) y 1 → su aviso al GM.
+- La Mesa: «🔮 Orbe salvaje (manual) 1d6 (manual) [6]» y «🔮 Orbe salvaje de Blanco J1 (1d6 → 6, a mano): ¡el daño especial sale doble!». El «Aplicar el
+  daño» no aparece hasta que el d6 está tirado.
+Capturas y videos en `cola10/`.
+
+## 2026-11-20 · 🔮 «Finalizar combate»: Avanzar o Simular («Claude · pruebas 2», mapa de prueba «Prueba · Fin de combate», GM + Jugador 1)
+
+- [x] **El cartel de elegir**: «🏁 Finalizar combate» → «¿Qué querés hacer con el combate?» con ▶ Avanzar y 🔮 Simular (y Cancelar).
+- [x] **Simular**: la ventana de siempre con el cartel violeta «🔮 Simulación: no se guarda nada» y ▶ Pasar a Avanzar; en los cinco pasos no aparece
+  📢 Publicar. Se destildó el Hacha de piedra (→ 25 despojos), se volvió a tirar un consumible (🎲) y se sacó a Blanco J1 del reparto. A Jugador 1 no le
+  apareció nada. Leída la partida antes y después: **ningún cambio** (recompensas, botín, combate, Mesa, historiales, momentos, creeps, fichas, quién
+  cuenta). Igual desde GM Tools.
+- [x] **Pasar a Avanzar y lo de siempre**: aparece 📢 Publicar → confirmar → Jugador 1 ve «Batalla terminada» con su XP, su oro y el botín → el GM cierra el
+  botín → se cargan la XP, el oro y los despojos; los creeps quedan repartidos. (Después se restauró la partida.)
+- [ ] **Falta que lo mire el dueño en su compu.**
+Capturas en `cola11/`.
+
+
+## 2026-11-20 · 🌀 El creep que se va por un Town portal cuenta como «Escapó» («Claude · pruebas 2», mapa de prueba «Prueba · Town portal», GM + Jugador 1)
+
+- [x] **En combate, un creep vivo pisa el portal**: el GM arrastra a Protector 2 (vivo) hasta el Town portal → «¿Entra?» → Entrar → el token se va y
+  queda anotado en `gm/escapados`. El Blanco creep, caído, sigue en el mapa.
+- [x] **Finalizar → Simular**: en Experiencia, «Blanco creep · Derrotado +37 XP» y «Protector 2 · Escapó 🌀 +19 XP» (el 20 %); XP total 56, 28 por
+  jugador. Sin oro ni ítems del que escapó. Simular no tocó la lista.
+- [x] **Finalizar → Avanzar → Publicar**: lo mismo; al publicar la lista se vació (en el mismo lote), Protector 2 quedó repartido y, cerrado el botín, la XP
+  y el oro llegaron a las fichas.
+- [x] **El combate siguiente no lo arrastra**: otro «Finalizar → Simular» ya no muestra a Protector 2. (Después se restauró la partida.)
+- [ ] **Falta que lo mire el dueño en su compu.**
+Capturas en `cola12/`.
+
+## 2026-11-20 · 🔨 Pasiva «Maestría en armas pesadas» (+2 PdG y +1 Parry con armas de Tipo 10) («Claude · pruebas 2», mapa «Prueba · R4 M4», GM + Jugador 1)
+
+- [x] **Personaje (Blanco J1, de Jugador 1) con la pasiva, una Cachiporra (Tipo 10) y su Cuchillo de cazador (Tipo 4)**: en la Botonera, «Atacar ·
+  Cachiporra 🎲 1d8» (6 + 2) y «Atacar · Cuchillo 🎲 1d6»; «Parry · Cuchillo 1d6 · Cachiporra 1d6+1». La 🔍 de Parry: «Con cada arma o escudo» →
+  Cuchillo 6 (otro Tipo: no suma), Cachiporra 7 con «Maestría en armas pesadas +1»; la 🔍 de Atacar con la Cachiporra muestra el +2. Ficha lite: «Con
+  esta arma: PdG +2 · Parry +1 (Maestría en armas pesadas)». En un duelo real (el creep lo ataca), «Elegí cómo te defendés»: Parry · Cuchillo 1d6,
+  Parry · Cachiporra 1d6+1.
+- [x] **Creep (Blanco creep) con la pasiva y una Cachiporra**: Acciones «Atacar (PdG) 🎲 1d8+1» (7 + 2), «Parry 🎲 1d8» (7 + 1); las 🔍 con la línea de la
+  pasiva; ficha lite con la línea. En el duelo (Blanco J1 lo ataca): Parry · Cachiporra 1d8, Parry · Escudo de caparazón 1d6+1 (con el escudo no suma).
+- [x] **El mismo creep con su Hacha de piedra (Tipo 8), con la pasiva**: Atacar 1d6+1 y Parry 1d6+1 (7, sin nada de más); las 🔍 sin la pasiva.
+- [x] Se sacó lo prestado (Cachiporra y pasiva) y la partida quedó como estaba (vida llena, sin estados, narrativo, orden de turnos vacío).
+- [ ] **Falta que lo mire el dueño** (la va a usar en «El origen de las especies»).
+Capturas en `cola13/`.
+
+## 2026-11-20 · 🐝 Pasiva «Táctica de enjambre» (+1 PdG por cada aliado pegado a quien ataca) («Claude · pruebas 2», mapa «Prueba · R4 M4», GM + Jugador 1)
+
+- [x] **Creep (Blanco creep) con la pasiva, atacando a Blanco J1**: sin aliados al lado, el cuadro del duelo no dice nada y tira «1d6+1»; con un creep
+  pegado (Protector 3), «🐝 Táctica de enjambre +1: 1 aliado al lado» y la tirada «1d6+1 +1 enjambre»; con dos (Protector 3 y 4), «+2: 2 aliados al
+  lado» y «1d6+1 +2 enjambre». Lo ven igual las dos pantallas (GM y Jugador 1).
+- [x] **Personaje (Blanco J1, de Jugador 1) con la pasiva**, con su otro personaje y su invocación pegados: «🐝 Táctica de enjambre +2: 2 aliados al
+  lado», tirada «1d6 +1 espalda +2 enjambre» (se suma con los otros bonos).
+- [x] **Invocación (Abeja de prueba) con la pasiva**, con Blanco J1 pegado: «+1: 1 aliado al lado», tirada «1d4 +1 espalda +1 enjambre».
+- [x] Se sacó lo prestado y la partida quedó como estaba (vida y No2 llenos, sin estados, narrativo, orden de turnos vacío, cada token en su casilla).
+- [ ] **Sin probar en el mapa**: el contraataque y el ataque de oportunidad (pasan por el mismo lugar del código, `Duelo.crear`), y un ataque de
+  habilidad «con tu arma».
+- [ ] **Falta que lo mire el dueño** (la va a usar en «El origen de las especies»). Duda de alcance: P249.
+Capturas en `cola14/`.
+
+## 2026-11-20 · 🏹 Carcaj incluido de 5 lugares y cargar/descargar fácil («Claude · pruebas 2», mapa «Prueba · R4 M4», GM + Jugador 1)
+
+- [x] **Ficha (Jugador 1, Blanco J1 con un Arco corto prestado y sin carcaj puesto)**: en «Equipo y mochila» aparece «🏹 Carcaj incluido 0 / 5»
+  («Viene con el arco o la ballesta: no pesa ni ocupa lugar»), con las flechas y virotes de la mochila abajo, cada una con «→ Carcaj (N)» y «Cargar
+  todo lo que entre». «→ Carcaj (3)» en Flecha de fuego: quedó 3 / 5 y el virote pasó a ofrecer «→ Carcaj (2)» (lo que entra).
+- [x] **Mapa, disparar**: Atacar con el arco → «¿Qué flecha?» → «✨ Flecha especial · 3 en el carcaj incluido · 1 clase» → Flecha de fuego → el duelo
+  dice «🏹 Flecha de fuego: +1d4 de fuego, Quemadura»; el carcaj quedó en 2 y cobró 2 No2 del ataque + 1 de la flecha.
+- [x] **Mapa, 🛡 Equipo**: cargar virotes hasta llenar (5 / 5, «no entran más: 1 quedan en la mochila»); equipar el Carcaj de cuero: «Del carcaj
+  incluido a Carcaj de cuero: 5 flechas o virotes especiales» y el bloque pasa a «Carcaj de cuero 5 / 10»; «Vaciar a la mochila»: «6 del carcaj a la
+  mochila»; sacar el carcaj y «Cargar todo lo que entre»: 5 / 5 en el incluido; sacar el arco: «Sin arco ni ballesta: 5 flechas o virotes especiales
+  del carcaj incluido volvieron a la mochila». El peso equipado no cambió con el incluido. Lo guardado en la nube coincide.
+- [ ] **Sin probar con clics** (cubierto por las pruebas automáticas o por la cuenta): en combate, el costo en No2 de «Cargar todo» / «Vaciar» (una
+  acción de equipar por clase); el arco que se cae por un desarme con flechas en el incluido (quedan guardadas, «Carcaj incluido (sin arco ni
+  ballesta)»); una ballesta con Carcaj integrado (5 + N).
+- De paso: «¿Qué flecha?» decía «Los flechas comunes»; ahora «Las flechas comunes».
+- La partida quedó como estaba (sin lo prestado, vida y No2 llenos, narrativo, sin orden de turnos).
+
+## 2026-11-20 · ☥ ¿Con qué volvés? — Pacto activo y Ankh en el cinturón («Claude · pruebas 2», mapa «Prueba · R4 M4», GM + Jugador 1)
+
+- [x] **Jugador 1 elige el Ankh** (Blanco J1 con el Pacto y 2 Ankh de Reencarnación en el cinturón, 3 de vida; Blanco creep le pega en un duelo): quedó
+  en 0 sin revivir solo y a Jugador 1 le salió «☥ ¿Con qué volvés?» con «😇 El Pacto» y «☥ Ankh de Reencarnación», cada uno con lo que hace (un cuarto
+  de la vida, 12 HP; qué se gasta). Al GM no le salió; la Mesa: «💔 Blanco J1 quedó en 0 de vida: está en el piso y tiene más de una forma de volver…».
+  Eligió el Ankh: volvió con 12 de vida, Invulnerable (Titilando), 1 Ankh y **el Pacto sigue activo**; la Mesa: «☥ Blanco J1: ¡usa su Ankh de
+  Reencarnación y revive! (lo eligió)».
+- [x] **Jugador 1 cierra, recarga y elige el Pacto**: «Todavía no (sigo caído)» → sigue en 0, pantalla roja con «☥ ¿Con qué volvés? Elegí» arriba de
+  «✚ Revivir», y el ☥ en el anillo de su token; al recargar la página el cartel volvió a salir solo. Eligió el Pacto: 12 de vida, el Pacto gastado y
+  **el Ankh sigue en el cinturón**.
+- [x] **El GM con 🎮 el control**: el cartel «¿Con qué vuelve Blanco J1?» le salió al GM y no a Jugador 1; eligió el Ankh (quedó el Pacto); la Mesa
+  dice «(lo eligió el GM)». Se devolvió el control.
+- [x] **El jugador no está** (su pantalla cerrada; el GM tiró la Evasión por él): Blanco J1 quedó en 0, sin cartel solo para el GM; en el anillo del
+  token, el ☥ («Tiene más de una forma de volver…») al lado del ✚; el GM eligió el Pacto por él (quedó el Ankh).
+- [x] **Solo el Pacto** (sin Ankh): automático como siempre, sin preguntar («Zafaste de morir: te salvó el pacto»).
+- [x] La partida quedó como estaba (Blanco J1 sin Pacto y con el cinturón vacío, vida llena, sin estados; narrativo, sin orden de turnos).
+- [ ] **Sin probar con clics**: con la Llama de Fénix como tercera opción (cubierto por las pruebas automáticas); el cartel en la ficha suelta
+  (`ficha.html`, misma pieza); caer por otro camino que no sea un golpe (veneno al pasar el turno, «HP directo»): pasan por la misma revisión.
+- [ ] **Falta que lo mire el dueño.** Lo elegido «mientras tanto»: P251.
+Capturas en `cola16/`.
+
+## 2026-11-20 · ⭐ La XP de cada personaje en el reporte «Batalla terminada» («Claude · pruebas 2», GM)
+
+- [x] **Mapa del GM, 🏁 Finalizar combate → 🔮 Simular → 4. Experiencia** (19 creeps vivos, cuentan como «Escapó»: 348 XP por jugador): debajo de
+  cada personaje, «⭐ Nv 1 · 65 / 100 XP · le faltan 35» y «⬆ con estos 348 sube a nivel 3 (2 niveles) · queda en 113 / 300 XP» (a Blanco J1 se le
+  pusieron 65 XP para la prueba y se le sacaron después).
+- [x] **Cambia al tocar la XP**: «Experiencia por jugador» en 20 → «→ con estos 20 le quedan faltando 15 para el nivel 2»; extra de +15 a uno →
+  «⬆ con estos 35 sube a nivel 2 · queda en 0 / 200 XP», y el otro sigue con «le quedan faltando 80». En «5. Publicar», «⬆ sube a nivel 2» al lado
+  del nombre.
+- [x] **GM Tools**, la misma ventana (Simular): se ve igual.
+- [x] La Simulación no escribió nada: la ficha quedó igual, sin recompensas ni botín, el mapa en narrativo.
+- [ ] **Sin probar con clics**: en ▶ Avanzar (es la misma ventana; no se publicó nada para no repartir XP de prueba); un personaje inconsciente o
+  muerto (cobra menos o nada: la cuenta usa lo que de verdad va a cobrar).
+- [ ] **Falta que lo mire el dueño.**
+Capturas en `cola17/`.
+
+## 2026-11-20 · 🏹 El Carcaj de cuero ya no se regala con el arco («Claude · pruebas 2», GM + Jugador 1)
+
+- [x] **Comprar un arco** (el GM publicó una «Tienda de inicio de partida»; Jugador 1, Blanco J1 con 300 DDE prestados, desde su ficha → 🏪 Vendedor →
+  Talabartería → Arco de caña → + Carrito → Comprar): quedó con 205 DDE y **solo el arco** en la mochila, sin Carcaj de cuero.
+- [x] **Su carcaj incluido**: al equipar el arco (Equipar → Reemplazar), en 🛡 Equipo aparece «🏹 Carcaj incluido 0 / 5 — Vacío. Viene con el arco o
+  la ballesta: no pesa ni ocupa lugar…», con el lugar de Carcaj vacío.
+- [x] **El texto del Carcaj de cuero** en la tienda: «Lugar para 10 flechas o virotes especiales: el doble que el carcaj incluido de 5 que trae
+  cualquier arco o ballesta. Se compra aparte.» (20 DDE).
+- [x] La partida quedó como estaba (sin la tienda, Blanco J1 con su cuchillo, sin el arco y con 0 DDE).
+- [ ] **Sin probar con clics**: el personaje nuevo que compra un arco en el asistente (usa la misma pieza, cubierta por la prueba automática);
+  una ballesta (ídem).
+- [ ] **Falta que lo mire el dueño.**
+Capturas en `cola17/`.
+
+## 2026-11-20 · 🐞 Después de revivir con el Pacto dejan de entrarle los debuffs — un aviso tomado ya no se pierde («Claude · pruebas 2», mapa «Prueba · R4 M4», GM + Jugador 1)
+
+- [x] **El recorrido de la partida, con clics** (modo combate, orden Blanco creep → Blanco J1): Blanco J1 con el Pacto y 3 de vida cae por un golpe de
+  Blanco creep, vuelve con 12 de vida e Invulnerable (Titilando). Mientras titila, «¡Tu vieeeeja!» del creep (avisa «Es invulnerable · Atacarlo
+  igual») y un Miedo de la cola: no entran, al jugador le sale «Inmune ahora mismo (Invulnerable)» y **queda en la Mesa**: «🛡 Blanco J1: Provocado no le
+  hizo nada (Invulnerable) · Blanco creep · Provocado» y «🛡 Blanco J1: Miedo no le hizo nada (Invulnerable) · Blanco creep · Grito espeluznante».
+  ▶ Siguiente → «▶ Empieza tu turno» → ✔ Aplicar: se va el Invulnerable. ▶ Siguiente (ronda 2) → «¡Tu vieeeeja!» otra vez: **Provocado entra**
+  («le llegó a su ficha»), y el Miedo también; los dos en su token, en la Botonera y en la ficha guardada.
+- [x] **Quién saca el Titilando** (las tres formas, y después Miedo, Ceguera, Parálisis y Pajaritos entran y quedan guardados): el ⟳ Mantenimiento
+  en narrativo; el «✔ Aplicar» del jugador; el GM pasando el turno sin que nadie aplique. Con la Botonera abierta, cerrada y con la ficha suelta
+  abierta en otra pestaña del jugador (ahí lo aplica la que llega primero; la otra se pone al día sola).
+- [x] **Dos cambios a la vez al mismo personaje** (la falla encontrada; llamando a las funciones del mapa en la pantalla de Jugador 1, con Firebase de
+  verdad): antes del arreglo, sin la Botonera se perdía uno de los dos estados y con la Botonera el segundo quedaba solo en la memoria de esa pantalla
+  (en el resumen sí, en la ficha guardada no, y marcado como guardado); después del arreglo quedan los dos guardados en los dos casos.
+- [x] **Un aviso que falla al aplicarse** (falla provocada a propósito una vez): línea roja en la Mesa «⚠ Blanco J1: no se le pudo aplicar Ceguera
+  (Blanco creep · Arena a los ojos) — falló al aplicarlo. Se reintenta solo.», y a los segundos entró sola.
+- [x] **No se puede guardar la ficha un rato** (el guardado cortado a propósito, con la Botonera): toast al jugador y línea roja «⚠ Blanco J1: le llegó
+  Pajaritos (…) y su ficha todavía no se pudo guardar (se sigue intentando)…»; al volver el guardado quedó escrito solo, sin tocar nada.
+- [x] La partida quedó como estaba (Blanco J1 sin Pacto, vida llena, sin estados; narrativo, sin orden de turnos; los avisos de prueba borrados).
+- [ ] **No se pudo repetir el caso exacto de Bizzante** (debuffs que dejan de entrar de ahí en adelante con todo «normal»). Sin probar: el GM con 🎮 el
+  control tomando los avisos (usa el mismo camino; el GM los borra en vez de marcarlos); una zona con estado y una trampa como origen (dejan el mismo
+  aviso en la cola); dos pantallas distintas guardando la misma parte en el mismo instante; la ficha suelta en una pestaña dormida de verdad.
+- [ ] **Falta que lo mire el dueño**, y que avise si vuelve a pasar: ahora tiene que quedar una línea en la Mesa.
+Capturas en `cola18/`.
+
+## 2026-11-20 · 🏹 Un solo recuadro de carcaj y los botones con su costo en No2 («Claude · pruebas 2», mapa «Prueba · R4 M4», Jugador 1; el GM solo cambió el modo)
+
+- [x] **Sin arco, ni ballesta ni carcaj** (ficha, 🛡 Equipo): un solo recuadro «🏹 Carcaj · Vacío. Con un arco o una ballesta equipados tenés un carcaj
+  incluido de 5 lugares…»; las flechas de la mochila se listan con su botón apagado. Ya no sale «Carcaj 0 / 1».
+- [x] **Con un arco y sin carcaj**: un solo recuadro «🏹 Carcaj incluido · 0 / 5». Fuera de combate: «→ Carcaj (3) · gratis», «Cargar todo lo que entre ·
+  gratis», «→ Mochila (3) · gratis», «Vaciar a la mochila · gratis» y la línea «Fuera de combate, cargar y descargar no cuesta No2». Se apretaron los
+  cuatro: los No2 no se movieron (6).
+- [x] **Con el Carcaj de cuero** (se equipó con «Equipar» desde la mochila; las 5 flechas pasaron solas): un solo recuadro «🏹 Carcaj · 5 / 10» con la
+  fila «Carcaj de cuero · Ver · Editar · Sacar» y las flechas debajo.
+- [x] **En combate** (el GM pasó el mapa a combate con el Equipo abierto: los botones cambiaron solos): «→ Mochila (3) · 1 No2» cobró 1 (6 → 5);
+  «→ Carcaj (3) · 1 No2», 1 (→ 4); «Vaciar a la mochila · 2 No2» (dos clases), 2 (→ 2); «Sacar» el Carcaj de cuero, 1 (→ 1) y el recuadro pasó a
+  «Carcaj incluido». «Cargar todo lo que entre · 2 No2» con 1 No2: el cartel de siempre «No podés cargar el carcaj incluido: cuesta 2 No2 y tenés 1»
+  (se canceló). Al volver a narrativo, otra vez «· gratis».
+- [x] **🛡 del mapa** (la misma ventana): el mismo recuadro único, «gratis» en narrativo y «1 No2» / «Vaciar · 2 No2» en combate, cambiando solo al
+  cambiar el modo. La ventana se abrió por su función, no con el clic en el 🛡 del token.
+- [x] La partida quedó como estaba (Blanco J1 con su cuchillo y sus botas, 6 No2, 0 DDE, sin flechas; narrativo, sin orden de turnos).
+- [ ] **Sin ver en pantalla:** el costo con **Extenuado** (el botón suma lo que suma Extenuado: solo en las pruebas automáticas); una **ballesta** con
+  Carcaj integrado; el recuadro con flechas «huérfanas» (flechas en el carcaj incluido sin arco: normalmente vuelven solas a la mochila); el modo del
+  mapa cambiado con el interruptor del GM (se cambió por detrás, para no abrir sus carteles); «Realizar de cualquier modo» sin No2 suficientes.
+- [ ] **Falta que lo mire el dueño.**
+Capturas en `cola20/`.
+
+## ⏳ Desequilibrado «hasta el fin del turno de…» y la cuenta de ataques al empezar un combate (2026-11-20)
+
+- [x] **Visto con clics** en «Claude · pruebas 2» («Prueba · R4 M4», GM, J1 y J2): Arrastrar a un creep y a un personaje con orden de turnos →
+  «hasta el fin del turno de Blanco J1» en el globo de estados del token (GM y jugador), al pasar el mouse, en la ficha lite, el Tablero del mapa,
+  «Cómo quedó el grupo» y la ficha suelta del arrastrado; se va al terminar el turno de quien arrastró (botón «Terminar turno» del jugador).
+  Atacar después de Arrastrar sigue siendo el 1.º ataque. Atacar, pasar a narrativo, vaciar el orden y volver a Combate: el primer ataque del
+  combate nuevo vuelve a costar como primero (personaje y creep), sin tocar No2, vida ni estados.
+- [ ] **Sin ver en pantalla:** en **GM Tools**, el chip del creep, el «Ver» del estado y su Tablero (cambiados por código); la 🔍 del estado en la
+  ficha («Duración: Hasta… (se va solo)»); el registro del combate; las listas de Anular, Disipar y el Anillo del curandero con un Desequilibrado en la lista;
+  una **invocación** arrastrada (y la cuenta de ataques de una invocación al empezar el combate: solo en las pruebas automáticas); el camino
+  **Finalizar combate → Publicar** seguido de otro combate (se probó el cierre con el interruptor a narrativo); un creep que arrastra a un
+  personaje (se probó personaje → creep y personaje → personaje); una ballesta «que llega cargada» en el primer turno del combate nuevo.
+- [ ] **Falta que lo mire el dueño.**
+Capturas en `cola25/`.
+
+## 2026-11-20 · 👁 Revelar a mano lo que está oculto y «✋ Resolver a mano» al detectar una trampa («Claude · pruebas 2», mapa «Prueba · R4 M4», GM + Jugador 1 + Jugador 2)
+Con clics de verdad, las tres pantallas a la vez. Las trampas de prueba se pusieron por detrás (una casilla, sin efecto); todo lo demás, con sus botones.
+- ✔ **El GM revela una trampa suya**: clic en la casilla → cartel «⬡ Hexágono libre» con «👁 Revelar «Cepo de prueba»» → J1 y J2 la ven aparecer;
+  en la Mesa «👁 El GM reveló una trampa: «Cepo de prueba»». A J2, al hacerle clic, no le sale ningún botón.
+- ✔ **El GM la vuelve a ocultar**: el mismo cartel pasa a «🙈 Volver a ocultar…» → J1 y J2 dejan de verla; Mesa «🙈 El GM volvió a ocultar una trampa»
+  (sin nombre). Tardó unos 4 s: **las reglas nuevas de Firestore todavía no están pegadas**, así que usó el camino de respaldo (la vuelve a colocar igual).
+- ✔ **El Jugador 1 revela la suya**: «👁 Revelar «Trampa de J1»» → el GM, que no la veía, la ve aparecer; Mesa «👁 Jugador 1 reveló su trampa…».
+  J2 ya la veía (es de su bando) y no tiene botón para revelarla. A J1 no le queda «volver a ocultar»; al GM sí.
+- ✔ **Detectar con «Resolver a mano»** (J1 tira): trampa del GM en la zona de alerta de Blanco J1, dificultad 30 → a J1 «tirá Percepción» → sacó 3
+  → «Mmm... Puede que estés flasheando». Al GM le queda la tarjeta en la Crónica con «✋ Resolver a mano» (J1 y J2 no tienen ese botón) → «👁 La
+  detectó» → la ven J1 y J2; Mesa «✋ El GM resolvió a mano: Blanco J1 detectó una trampa («Lazo de prueba»)». Después, al revés, «🙈 No la detectó»:
+  vuelve a estar oculta para los dos.
+- ✔ **Detectar con «Resolver a mano» en el cartel del propio GM** (un creep percibe la trampa de J1): el GM tira por Protector 4, falla, y en su
+  cartel, al lado de «Listo», «✋ Resolver a mano» → «👁 La detectó» → el GM ve la trampa de J1.
+- ✔ **Tokens**: un creep en sigilo (Hunter 5) → entre sus botones «👁» → J2 lo ve; Mesa «👁 El GM reveló a Hunter 5», sin «Marcado». Un token oculto
+  por el GM → el mismo «👁» lo muestra (sin línea en la Mesa, como siempre). Blanco J1 en sigilo (lejos de los creeps) → a J1 le sale «👁» en su
+  token → el GM lo ve; Mesa «👁 Blanco J1 se dejó ver». J2, sobre el token de J1, no tiene el botón.
+- **Sin ver:** «Volver a ocultar» y «No la detectó» por el camino nuevo de las reglas (hasta que el dueño las pegue); una trampa colocada con una
+  habilidad o un consumible de verdad (se usaron trampas puestas por detrás); el cartel de Percepción por caminar al lado de una trampa con Percepción
+  aumentada o Pisada atenta (los Blancos no las tienen: se usó el pedido de «poner una trampa cerca de un rival», que termina en la misma tirada); algo
+  «Invisible para jugadores» que no sea trampa (solo en las pruebas automáticas); la detección de fin de combate del talento Desarmar trampas (no tiene
+  «Resolver a mano»: si falla, queda el «👁 Revelar» del cartel de la casilla); el GM revelando a un personaje en sigilo con su 👁 prendido.
+- [ ] **Falta que lo mire el dueño.**
+Capturas en `cola26/`.
+
+## 🙈 Lo que hace alguien que no se ve, no lo nombra (2026-11-20)
+
+Probado por Claude con clics en «El origen · CLON de pruebas» (GM, Bizzante con el Jugador 1 y Rockardo con el Jugador 2, las ratas de la grieta):
+ver `docs/cola-de-pruebas.md`. **Quedó sin ver en pantalla:**
+
+- [ ] **Ser objetivo estando escondido:** que un jugador le pegue con un área (o una onda) a una rata en sigilo o en la niebla, y mirar la Mesa y
+  la Crónica de los jugadores (el resumen del duelo, «le entraron N de daño», los efectos). Tendría que salir con «Alguien» o no salir.
+- [ ] **Las habilidades de ataque de la rata (Ojo de asesino) y un duelo jugado hasta el final** desde el sigilo: se probó abrir el duelo con
+  «Atacar» y con «Hit and run» y cancelarlo; falta el resumen final del duelo en la Mesa del jugador con la rata todavía tapada por su nube.
+- [ ] **El Mantenimiento de la ronda con una rata escondida que tiene un estado que duele** (veneno): que su línea no les salga a los jugadores.
+- [ ] **Una zona con efecto puesta por un creep desde la niebla** (los Pedos de un goblin, un muro de fuego): que se vea la zona y no diga quién.
+  Se probó la Polvareda y una trampa.
+- [ ] **Un personaje o una invocación en sigilo vistos desde el GM:** no se cambió nada (P255 d); mirarlo en pantalla si el dueño decide cambiarlo.
+- [ ] **La ficha suelta y GM Tools** (fuera del mapa) no filtran nada, como antes: solo el mapa sabe qué ve cada uno.
+- [ ] **Con la partida real y gente de verdad:** que entre que la rata tira la Polvareda a la vista y llega el anuncio no pase nada raro (el anuncio
+  ahora sale antes que la nube).
+
+
+## ☥ Al resucitar se van los estados (2026-11-20)
+
+- [x] (2026-11-20, Claude, «Claude · pruebas 2», GM + Jugador 1 + Jugador 2, con Bendecido y Veneno puestos antes de morir) el Pacto, el Ankh del
+  cinturón y la Llama de Fénix (al recibir un golpe de 999), el Revive que usa el Jugador 2 sobre el Jugador 1 caído, el ✚ del GM sobre el personaje
+  caído y el ✚ del GM sobre un creep caído: en los seis quedó solo «Invulnerable», con el cartelito, la línea de la Mesa («☥ … volvió: se le fueron 2
+  estados (…)») y el Aviso al jugador.
+- [x] (2026-11-21, Claude, «Claude · pruebas 2») **«¿Con qué volvés?» eligiendo entre dos formas** (Pacto y Ankh en el cinturón): el cartel sale sin
+  animación; recién al tocar «😇 El Pacto» (y guardarse, ~2 s) sale la animación del Pacto; el Ankh quedó en el cinturón. Video del Jugador 2.
+  (Las invocaciones no se reviven: al caer se desinvocan — dueño, 2026-11-21.)
+- [ ] **Sin ver en pantalla:** un creep
+  que revive con la Llama de Fénix (por un golpe y en su Mantenimiento); revivir un creep desde GM Tools
+  suelto; revivir desde la ficha suelta (toast y línea en la Mesa); que un estado del equipo puesto (un anillo, «Inmune a …») siga después de volver.
+
+## ▶ Iniciar combate (2026-11-20)
+
+- [x] (2026-11-20, Claude, «Claude · pruebas 2», GM + Jugador 1 + Jugador 2) el botón después de Ordenar; «Siguiente» sin iniciar avisa; en
+  narrativo ofrece pasar a Combate; todos con los No2 llenos; el cartel «▶ Empieza tu turno» en la pantalla del primero (un personaje); con un creep
+  primero, su inicio directo; «Siguiente» sigue normal; Ordenar a mitad de combate no lo vuelve a ofrecer; al volver a narrativo y Ordenar, sí.
+- [ ] **Sin ver en pantalla:** una invocación en el orden (sus No2); un caído primero en la lista (tiene que empezar el siguiente); «▶ Iniciar sin
+  cambiar el modo»; «⏭ Pasar el turno sin iniciar»; un combate que venía andando de antes del botón (no tiene que ofrecerlo); el anillo que marca
+  de quién es el turno al iniciar, en la pantalla de los jugadores.
+
+## ⚔ Las cinco maestrías nuevas: punzantes, cortantes, hachas, arcos y ballestas (2026-11-20)
+(«Claude · pruebas 2», mapa «Prueba · R4 M4», GM + Jugador 1 + Jugador 2; a Blanco J1 se le dio cada pasiva y el arma del catálogo, y después quedó como estaba.)
+
+- [x] **Punzantes + Daga**: 🔍 de Atacar con el renglón «Maestría con esta arma» (oportunidad +1, espalda +1, daño +1); 🔍 de Daño «1d4 + 7» (6 de
+  Fuerza + 1 de la maestría). Duelo por la espalda contra Blanco J2: «🗡 por la espalda: +2 PdG (1 por la Maestría en armas punzantes) · ⚔ Maestría en
+  armas punzantes: +1 al daño»; la tirada «1d6 +2 espalda» y el daño «1d4+7». Ataque de oportunidad (el creep se aleja, en combate): «+1 PdG por ser
+  de oportunidad», tirada 1d6+1. Con una espada (Tipo 6): nada de eso (daño 2d6 + 6, sin renglón de maestría).
+- [x] **Cortantes + Espada de la colimba**: botones Parry 1d6+1 y Bloqueo 1d8+1 (sin la pasiva, 1d6 y 1d8); 🔍 de Parry y de Bloqueo «Con cada arma o
+  escudo»; en un duelo real (lo ataca Blanco J2) paró con 1d6+1 y bloqueó con 1d8+1; con Devolver gentileza contraatacó con 1d6+1. Con una daga: «otro
+  Tipo: no suma». Con una ballesta de Tipo 6: nada.
+- [x] **Hachas + Hacha de leñador**: primer ataque 4 No2; después, el botón Atacar dice «6 No2» y la 🔍 «Tipo completo 8 · Maestría en hachas −2 ·
+  Cuesta 6 No2»; el duelo del segundo ataque, «descuenta 6 No2». Bloqueo 7 (6 + 1). Con un bastón de Tipo 10: 5 y 10 No2, Bloqueo sin sumar.
+  Un **creep** (Blanco creep, Hacha de piedra) con la pasiva: 4 No2 el primero, 6 el segundo, y su 🔍 lo explica.
+- [x] **Arcos + Arco corto**: Atacar 1d6+1 y la 🔍 con «PdG con arcos +1» y «Crítico potente con arcos +2»; en el duelo contra el creep, «⚔ Maestría
+  en arcos: +1 PdG, Crítico potente +2» y la tabla del crítico «Blanco J1 tiene Crítico potente 2… doble 7 → 5». Con una ballesta: nada.
+- [x] **Ballestas + Ballesta de estribo** (Perfora 1): Atacar 1d6+1; en el duelo, «⚔ Maestría en ballestas: +1 PdG, Perfora +1 · perfora 2». Con un
+  arco: nada.
+- [ ] **Sin ver en pantalla:** una invocación con una maestría; el golpe de la ballesta aplicado hasta el final (que pasen los 2 de Perfora contra
+  una Defensa alta); una habilidad «con tu arma» (Pegar fuerte) con una maestría; el contraataque mostrando «⚔ Maestría en armas cortantes» en la
+  declaración (se sumó después de la prueba; la tirada sí se vio con el +1); el arcabuz contando como ballesta.
+
+## 🛡 Aguante de trinchera (2026-11-20)
+(«Claude · pruebas 2», mapa «Prueba · R4 M4», GM + Jugador 1; Blanco J1 con la pasiva, Defensa 1 y Defensa especial 0.)
+
+- [x] **0, 1 y 2 enemigos pegados**: la cabecera de la Botonera pasa sola de «Def 1 · Def.Esp 0» a «Def 2 · Def.Esp 1» y «Def 3 · Def.Esp 2» al
+  acercarle creeps; la 🔍 de Defensa y de Defensa especial suman la sección «En el mapa, ahora» («ningún enemigo pegado ahora» / «2 enemigos pegados,
+  ahora +2»).
+- [x] **Golpe de un creep con 2 pegados**: la declaración dice «🛡 Aguante de trinchera +2: 2 enemigos pegados — Blanco J1 suma eso a su Defensa y a
+  su Defensa especial»; la cuenta, «10 − Defensa 1 − Aguante de trinchera 2 = 7», y al aplicarlo la vida bajó 50 → 43. Con 1 pegado: 8 − 1 − 1 = 6.
+- [x] **Daño especial (Andanada arcana de un creep) con 2 pegados**: «Daño especial: no se resta la Defensa; se resta la Defensa especial − Aguante
+  de trinchera: 2 enemigos pegados (a la Defensa especial) 2» → 7 queda en 5.
+- [x] **Un creep con la pasiva, golpeado por el Jugador 1**: en la pantalla del GM, «10 − Defensa 5 − Aguante de trinchera 1 = 4».
+- [ ] **Sin ver en pantalla:** una invocación con la pasiva; un crítico contra alguien que la tiene (no tiene que sumar); una trampa o una zona; la
+  ficha lite (📜) con el renglón; la declaración de un hechizo con el texto (se sumó después de la prueba: la cuenta sí se vio).
+
+## 💨 Prisa pasa a ser +5 a la tirada de Iniciativa (2026-11-20)
+
+- [x] **«El origen · CLON de pruebas», Rockardo (Jugador 2), con la Prisa vieja guardada**: al abrir su Botonera en el mapa, la pasiva queda «+5 a la
+  tirada de Iniciativa», la Iniciativa dice 11 y su 🔍 «Agi 7 · Peto −1 · Prisa (pasiva) +5». «🎲 Tirar iniciativa»: 1d10+1. Ordenar: sin cartel de
+  Prisa, con «▶ Iniciar combate», y al jugador le llega «quedaste en el puesto 1» (por la tirada, no por la Prisa). El orden se vació después.
+- [x] **«Claude · pruebas 2», Blanco J1 con la Prisa nueva**: Iniciativa 6 → 11, tirada 1d10+1 contra 1d6 de Blanco J2; Ordenar sin cartel, con
+  «▶ Iniciar combate».
+- [ ] **Sin ver en pantalla:** un creep o una invocación con la Prisa vieja (el creep suma 5 al tirar el GM); la ficha suelta de un personaje con la
+  Prisa vieja (el texto nuevo y que al guardarse quede convertida); la partida real de El origen (no se entra: se convierte sola).
+
+
+## 📋 Respuestas a P252, P256, P259, P260 y P262 (2026-11-22)
+
+- [x] **P252, fin del combate**: con dos personajes en el orden de turnos y el mapa en combate, el interruptor a narrativo **no** vacía el orden; «🏁
+  Finalizar combate» → «📢 Publicar despojos» lo pasa a narrativo y deja «Sin orden todavía». (En un mapa vacío armado para la prueba, con una copia
+  viva de un creep, y borrado después.)
+- [x] **P256 (i), la vida a mano a un caído**: J1 a 0 y después «12» directo: cartel «Blanco J1 está caído. ¿Querés resucitarlo con 12 de vida?»; No =
+  sigue en 0; Sí = vuelve con 12, Titilando, línea en la Mesa. Lo mismo el GM con un creep (5 de 60).
+- [ ] **Sin ver:** la animación corta de esa vuelta (no se miró en pantalla); una invocación caída; el +N del modo «Recibe daño».
+- [x] **P259 (3), la nube**: la Bomba de humo de J1 (en Sigilo): «Ver detalle» y el cartel de arriba dicen «Alguien» / «(alguien)» al GM y «Blanco J1
+  (personaje) · Bomba de humo» a J1 y J2.
+- [ ] **Sin ver:** la Polvareda de un creep escondido vista por un jugador; la varita de niebla; el virote de humo; una nube puesta antes de hoy (dice
+  «a mano»).
+- [x] **P259 (4), «Ver detalle» del tótem**: el Tótem de silencio de un creep, visto por el GM y por J1; con el creep oculto, J1 ve «Alguien».
+- [ ] **Sin ver:** el Estandarte de guerra (bonus); un tótem o estandarte clavado antes de hoy (sin «con qué»).
+- [x] **P260 (4)**: un creep con garras (Tipo 4, natural; armado por datos) y la Maestría en armas punzantes: la 🔍 de Daño suma +1 y la de Atacar
+  muestra la maestría.
+- [ ] **Sin ver:** el puño de un personaje en un duelo; una invocación con colmillos; un duelo de verdad con el arma natural.
+- [x] **P260 (7)**: J1 agrega la Maestría en armas punzantes: el catálogo dice «ya la tenés ×1: la próxima copia cuesta 2 Job»; con ×3 (desde Editar)
+  el Job gastado sube 6 y la pasiva dice «6 Job · la próxima copia: 4». (Se sacó después.)
+- [x] **P262 (5)**: «Dar a un jugador» con 30 ítems para J1 (mochila de 20): aviso abajo y «¿Dar igual?» al tocar Dar; desde el mapa y desde GM Tools.
+  Se canceló (no se dio nada).
+- [ ] **Sin ver:** «🎁 Dar igual» de verdad (el jugador recibe, con su cartel de mochila pasada, como antes).
+
+## ⚡ La fila entre tiradas y la yeta adentro del mismo cuadro (Enyetar A2 y A3, 2026-11-27)
+
+Probado con clics en «Prueba · General» (GM, J1, J2): la fila propia de J1 (Polilla, Re-roll WC-Moneda eligiendo la Moneda), la plegada de J2, Enyetar
+desde la fila con la maldición adentro del mismo cuadro y la tirada congelada, el Empower de J2 a J1, la Polilla y el aviso a los 60 s. **Falta ver:**
+- 🧿 El Mal de ojo desde la fila del GM (un creep con Mal de ojo listo y a su alcance): la pausa, el cartel al jugador y que siga al repetir la tirada.
+- 🧚 El Re-roll del Support desde la fila (a un aliado y a uno mismo).
+- La maldición que empata (el desempate adentro del cuadro) y la que pierde (el aviso «resistió»).
+- Enyetar sobre la tirada de una habilidad (la Res.Esp de un objetivo), desde la fila.
+
+## ↩ Enyetar parte B: deshacer el último duelo terminado (2026-11-27)
+
+Probado con clics en «Prueba · General» (GM, J1, J2; capturas fuera del repo): el Hachero le pega a J1 (10 de daño, Armadura rota en una pieza) → J2
+enyeta el PdG desde la lista del 🐈‍⬛ (sale solo el último duelo, «↩ … 🔒»), el cartel de confirmación, la maldición adentro del mismo cuadro, se
+devolvió la vida (40 → 50) y la durabilidad de la pieza, el duelo volvió al crítico y se resolvió de nuevo (el daño se volvió a aplicar). Segundo
+golpe que lo dejó en 0: la fila «⚡ Entre tiradas» del cuadro terminado ofrece «↩ Enyetar y deshacer», el duelo anterior ya no ofrece nada, el cartel
+«⚙ Aplicar automático / ✋ Resolver a mano» (con Sed de sangre a mano) → volvió a 37 y se levantó. Sin la regla pegada: la línea «↩ Deshecho» con el
+aviso. La vuelta, «quedó igual». **Falta ver:**
+- La línea vieja **tachada** con la regla nueva pegada (se vio solo simulada en una pantalla).
+- «✋ Resolver a mano» (no toca la vida ni los estados, solo reabre).
+- Que caiga y vuelva con el **Ankh, la Llama de Fénix, el Pacto o el Anillo del último aliento** y se le devuelva lo gastado.
+- El defensor **creep** o **invocación**; un estado con stacks que ya tenía (Veneno ×2 → ×5 → vuelve a ×2); Espinas / Drena de quien pegó.
+- Una tirada con dados de verdad (en la prueba el PdG era a mano: «14 y 14»).
+
+
+## 😈 Enyetar C: cualquier tirada del último duelo, y la Moneda / el Golpe de suerte que deshacen (2026-11-27)
+
+Probado con clics en «Prueba · General» (GM, J1, J2; capturas fuera del repo; dados de verdad salvo donde se dice): la lista del 🐈‍⬛ con «↩ Daño de
+Warrior · Hachero (15)»; J2 enyeta el daño del último duelo (la vida de J1 vuelve de 36 a 50, el daño se repite 15 y 12 → queda 12 y J1 lo vuelve a
+aplicar); los d20 de un crítico (el PdG del Hachero a mano en 20 para que saliera: 11 y 18 → queda 11, ×2); J1 usa la Moneda sobre su defensa de ese
+duelo (era un Parry; se deshizo, la volvió a tirar con Evasión); J2 usa el Golpe de suerte sobre esa Evasión de J1 (4 y 1 → queda 4); y, en curso, la
+fila de J2 ofrece «😈 Enyetar · Daño de Warrior · Hachero (15)» antes de que J1 lo aplique (la maldición ganó: queda 10). La maldición sobre el daño del
+último duelo perdió dos veces con dados de verdad; la tercera, el PdG.Esp de J2 fue a mano (8). **Falta ver:**
+- La moneda desde la fila del cuadro («↩ Re-roll (WC-Moneda) y deshacer») y con la **WildCard** (las dos, «¿Con qué volvés a tirar?»).
+- El Golpe de suerte sobre el **daño** propio todavía sin aplicar (un personaje que pega) y sobre una tirada de una habilidad.
+- Enyetar el daño de una **habilidad** (un Rayo mágico) y el de un arco con el «+1 dado» del primer disparo.
+  **Probado con clics (2026-12-03)** en «Prueba · General» (GM y Jugador 1): el Rango · Tirador, con la Ballesta de primer tiro, le dispara a Blanco J1
+  (PdG 15 a mano contra Evasión 1): daño 2d6+3 +1d6 del primer disparo = 21 (6, 6 y 6). Blanco J1 (con Enyetar, Rango 6, a 2 casilleros) abre su 🐈‍⬛:
+  la lista ofrece «D20 del crítico de Rango · Tirador (20)» y «Daño de Rango · Tirador (21)»; elige el daño, paga 10 SP (turno ajeno), gana la
+  maldición (PdG.Esp contra Res.Esp) y el daño se repite: 21 y 11 → queda 11, y se aplica. **El dado de más del primer disparo no se repitió** (quedó
+  en 6; solo los dos del arma salieron 1 y 1) → P446. Sin errores.
+  **Arreglado (P446, dueño: «A»)** y vuelto a probar con clics: los tres dados se repiten (1, 1 y 1) → 21 y 6, queda 6; la fórmula dice
+  «2d6+3 +1d6 (1) 🐈» y la Mesa muestra los seis dados («2d6+1d6+2d6+1d6 [6, 6, 6, 1, 1, 1]»).
+- Una tirada con «÷2» (Pajaritos, Lisiado…) repetida en el mapa (en las pruebas automáticas sí).
+
+## 🏹 Mover una flecha (o un arma) del piso (2026-11-27)
+
+Probado con clics en «Prueba · General» (GM, J1, J2): J1 arrastra su flecha desde debajo del token de otro jugador; J2 no la puede mover; el GM sí;
+las tres pantallas la ven en la casilla nueva; un clic sin arrastrar al lado de Blanco J1 pregunta «¿Querés levantarlo?» («No»: queda). La flecha se
+creó con la función real de la flecha que erra (sin un disparo de verdad).
+Falta ver:
+- Un disparo de verdad que erra (en combate) y mover la flecha después, en el turno del que la tiró y fuera de su turno.
+- Un arma que se cae en un duelo (la deja el GM) y que el GM la mueve.
+- El GM con una flecha debajo de un creep (hoy tiene que correr el creep primero: P369 2).
+
+## 💾 Una pantalla vieja no pisa la ficha (2026-11-27, P370)
+
+Probado con clics en «Prueba · General» (Jugador 1 con el mapa y la ficha en otra pestaña; GM para pasar de ronda; la pestaña «dormida» se simuló
+cortándole las escuchas): antes del arreglo, la ficha vieja devolvía los No2 y el SP de Arrastrar; después se mantienen, se suman los gastos de las
+dos pantallas, el mapa atrasado no pisa un cambio de la ficha, el daño desde el token, ⟳ Pasar de ronda (una sola vez) y el aviso sin red.
+**Falta ver:**
+- Una pestaña **dormida de verdad** (en segundo plano un rato largo, en Chrome) y la compu + el celular con el mismo personaje.
+- Un ataque con duelo (no solo Arrastrar «sin objetivo») con las dos pantallas abiertas.
+- El GM con 🎮 el control y el jugador con su ficha abierta a la vez; «Editar como GM».
+- Las listas que cambian las dos a la vez (estados, mochila, una invocación herida en dos pantallas): queda la última (P371).
+- Algo que llega de afuera mientras esa misma parte se está escribiendo (`llegoDurante`: probado solo en lo automático).
+
+## 🚩 Un objeto dentro de un área: «¿Lo afecta?» (2026-11-27, P372 ✅)
+
+Probado con clics en «Prueba · General»: el Shockwave con el estandarte al lado (Sí y No del GM), el Hálito polar de un creep con una caja de J1
+adentro (Sí de J1 con el duelo abierto), el Muro de fuego sobre la caja (una sola pregunta en dos rondas) y el Remolino con el estandarte al lado.
+**Falta ver:**
+- Un **tótem dentro de una zona del suelo** que le toque (hoy las zonas de los creeps no le tocan a sus propios tótems; haría falta la zona de un jugador
+  o una zona «a todos»).
+- El **Salto aplastante** con un objeto pegado al caer, el **Meteoro / la Tormenta** y una **línea** (fuego amigo) con un objeto.
+- El jugador **no conectado**: que el GM conteste por él.
+- Recargar la pantalla del GM con una zona ya preguntada (que no vuelva a preguntar).
+
+
+## 🔥 El Arma elemental va con el arma (2026-11-28, P374)
+
+Probado con clics en «Prueba · General» (Blanco J1 con Cuchillo y Daga): Arma elemental en la Daga, sacarla de la mano desde el mapa (Equipo y
+mochila) y desde la ficha → el estado se va con su aviso y su línea en la Mesa; volver a equiparla → no vuelve; «¿Con qué arma?» sin el fuego.
+**Falta ver:**
+- Un **duelo entero** con el Cuchillo mientras la Daga arde: que el daño no sume el fuego (hoy probado con «¿Con qué arma?» y con las pruebas automáticas).
+- Un **creep** con dos armas y Arma elemental en una: guardarla o cambiarla desde sus Acciones y desde GM Tools; y un **desarme** (que se le caiga).
+- Un **personaje desarmado** por un creep (el arma al piso): que se le vaya el estado.
+- **Dar o vender** el arma encantada.
+**✅ Probado todo lo de arriba (2026-12-03)**: el duelo con la otra arma, el creep (Acciones del mapa —arreglado: no avisaba— y GM Tools), el
+desarme del creep (Expelliarmus), el personaje desarmado (Tiro al arma) y dar o vender (el arma en la mano no se puede dar ni vender: primero se saca).
+
+## 🚩 «¿Lo afecta?» espera a que termine el duelo (2026-11-28, P375)
+
+Probado con clics en «Prueba · General»: Shockwave con el Estandarte de guerra al lado (el cartel al GM recién al cerrar el cuadro), la Caja de J1
+dentro del Hálito polar (a J1 y al GM, después del duelo) y el mismo Hálito polar cancelado (sale igual).
+**Falta ver:**
+- El **Barrido / Remolino** y el **Salto aplastante** con un objeto al lado y dos rivales: que el cartel salga después del último golpe.
+- La **Tormenta arcana / el Meteoro** con un objeto adentro (espera a que termine la lluvia, o a que se corte antes de los proyectiles).
+- Un área que alcanza **solo objetos** (sale enseguida) y una con **dos rivales** (espera los dos sub-duelos).
+- Una **zona del suelo** que pregunta mientras el GM tiene un duelo abierto: espera a que lo cierre o lo minimice.
+- **Recargar** la pantalla del GM mientras espera (vuelve a esperar y sale al terminar) y el **tope** de 5 minutos y medio.
+**✅ Probado todo lo de arriba (2026-12-02/03)**: Barrido, Salto aplastante, solo objetos, dos rivales, el Meteoro, la zona con el duelo abierto
+(cerrado y minimizado), recargar (arreglado: se perdía) y el tope. La Tormenta usa el mismo camino que el Meteoro (`secuenciaArea`).
+
+
+## 🔥 La silueta marca el arma encantada (2026-11-28, P376)
+
+Probado con clics en «Prueba · General» (Blanco J1 con dos Dagas): 🔥 en la Daga de la Mano 2 (solo esa marcada, en el mapa y en la ficha), gastada y
+encantada (los dos íconos), sacarla desde la ficha (la marca se va) y ❄ en la otra Daga, sacada desde la silueta del mapa.
+**Falta ver:**
+- Que la marca **se actualice sola** en una pantalla con el Equipo abierto cuando el encanto llega desde otra (un aliado Support se lo pone).
+- Los **turnos que bajan** en el Mantenimiento (de «quedan 3» a «queda 1») y que la marca se vaya al terminar.
+- Un **arma de dos manos** encantada (marcada en las dos manos) y los otros elementos (⚡ 🧪 ☠ ☀ 🌑) en pantalla.
+
+
+## ⏳ El relojito de las zonas con duración (2026-11-28, P380)
+
+Probado con clics en «Prueba · General» (GM, Jugador 1 y Jugador 2, en narrativo): el Muro de fuego del Mago · Piromante sobre Blanco J1 y J2 (el
+reloj en una casilla libre del muro), una Nube tóxica y una Bomba de humo de prueba, una forma de 1 casilla bajo Blanco J3 (el reloj corrido a la
+esquina) y una forma invisible del GM (el Jugador 1 no ve ni la forma ni el reloj). Con ⟳ Pasar de ronda bajó 3 → 2 → 1 → 0 y cada zona se fue con
+su reloj; «Ver detalle» dice lo mismo.
+**Falta ver:**
+- **Con orden de turnos**: una zona de un creep que baja al empezar SU turno (no al pasar de ronda) y el ⏭ Pasar de ronda.
+- Una **trampa con turnos** de un jugador: el GM no ve el reloj mientras no la descubra; la ve quien la puso.
+- Los **portales** y el **Acelerador** (el reloj debajo del círculo) con el reloj.
+- La **niebla de guerra** tapando el reloj de una zona fuera de la vista del jugador.
+
+## ⏳ El contador de las formas puestas a mano y el relojito en un vértice (2026-11-28, P384)
+
+Probado con clics en «Prueba · General» (GM, Jugador 1 y Jugador 2, en narrativo): una forma libre de J1 sin turnos → 3 → 1 → sin límite → 2 → dos
+⟳ Pasar de ronda (se fue); una forma puesta con 3 desde el campo de colocar; J2 sin «⏳ Duración» en lo ajeno; el GM cambiando la de J1; el Muro de fuego
+con tokens adentro (el reloj en un vértice libre del borde, estable, y se muda cuando un token se para en la casilla de arriba).
+**Falta ver:**
+- **Con orden de turnos**: cambiarle la duración a una zona o trampa de alguien que está en el orden (cuenta sus turnos).
+- El reloj en el vértice de una **trampa** (al lado de su ficha), de los **portales** (al lado del 🌀) y de un **fuego** (al lado del número).
+
+## 💨 Las zonas con duelo por token no se disparan al caminar adentro (2026-11-28, P381)
+
+Probado con clics en «Prueba · General» (GM, Jugador 1 y Jugador 2, en narrativo), antes y después del arreglo: Blanco J1 tiró los Pedos Tóxicos con
+el Liviano · Sangrador y su Abeja adentro. **Antes**: el GM movió al Sangrador una casilla dentro de la nube y se abrió otro duelo. **Después**: el
+Sangrador dio uno y dos pasos adentro y no pasó nada; Blanco J2 entró desde afuera y tuvo su duelo, una vez, con la última tirada de J1; caminó adentro
+y, en un solo arrastre, salió y volvió a entrar: nada; salió en un movimiento y volvió a entrar en otro: otro duelo (P381); ⟳ Pasar de ronda: una
+sola tanda con los tres, J1 tiró de nuevo. La Nube tóxica del Debuffer · Maldito: la Abeja 2 (envenenada) dio un paso adentro y no pasó nada; salió
+y volvió a entrar: el «+1 stack» de siempre.
+**Falta ver:**
+- **Con orden de turnos**: la Nube tóxica (de clase o de creep), que pega al empezar el turno de quien está adentro, y alguien que camina adentro en su
+  turno (no tiene que pegarle de nuevo; sí al empezar su próximo turno).
+- La Nube tóxica de un creep sobre alguien que **la resistió** (sin Veneno) y camina adentro: antes le volvía a tirar en cada paso; ahora no.
+- Entrar con un **teletransporte** o un **empujón** a la nube (cuenta como entrar).
+- Una zona con «tirada de la zona» puesta a mano (asistente de zonas, con stat de quien la pone): caminar adentro no la dispara.
+
+
+**⏳ El duelo que espera a que uses algo (2026-11-28, P383)** — **✅ probado todo con clics (2026-12-03)**, en «Prueba · General» (GM y Jugador 1,
+modo combate, sin orden de turnos): Blanco J1 le hizo Expelliarmus al Warrior · Hachero y perdió (5 contra 6). Con la 🦋 Polilla, la 🪙 Moneda Re-Roll
+(en el cinturón), el 🧚 Golpe de suerte y el 😈 Enyetar, el cuadro de J1 dijo «⏳ Esperando: podés usar …» y siguió abierto a los 25 s (el del GM se
+cerró a los 20 s); el 🧿 Mal de ojo (el Warrior con la habilidad): el que esperó fue el cuadro del GM. Al usarlo: la Polilla dio vuelta el duelo
+(7 contra 6), la Moneda reabrió la tirada (J1 sacó 7), el Golpe de suerte repitió la tirada (5 y 5), el Mal de ojo le pidió a J1 «🎲 Tirar PdG.Esp»,
+y el Enyetar **ganó**: la Fuerza del Warrior pasó de 7 a 2 y el duelo se dio vuelta (5 contra 2, Desarmado). En todos, desde la nueva resolución las
+pantallas contaron 20 s y se cerraron solas (las dos, cuando cambió el resultado). La WildCard no se probó aparte (es el mismo botón que la Moneda).
+Antes decía «Falta ver»:
+- Con 🧚 Golpe de suerte (un Support aliado a tu alcance), 🪙 la Moneda Re-Roll / 🃏 WildCard en el cinturón y 🦋 la Polilla: que el cuadro no se cierre
+  solo y diga «Esperando: podés usar …»; al usarlo, que se cierre a los 20 s después de volver a resolverse.
+- El GM con un creep que tenga 🧿 Mal de ojo listo: que su cuadro espere.
+- Enyetar que **gana** (la tirada se repite y el duelo cambia de resultado): que todas las pantallas cuenten 20 s desde la nueva resolución.
+- ✅ Restaurar el cuadro minimizado desde su tira y que siga diciendo «Esperando…» (probado con clics, 2026-12-03, con Enyetar).
+
+## ⏳ El relojito cuenta por los turnos de quien la puso, sin cero, y se configura tocándolo (2026-11-28, P385)
+
+Probado con clics en «Prueba · General» (GM, Jugador 1 y Jugador 2), **sin las reglas nuevas pegadas**: en narrativo, una forma de J1 con 2 → ⟳ → 1 →
+⟳ → se fue (nunca «⏳ 0»); otra sin contador con «⏳ –» (la ven J1 y el GM, J2 no); J1 tocó el «⏳ –» → se abrió la duración, le puso 3. En combate con
+orden (J1, Mago · Piromante, J2, Hachero): Muro de fuego del Piromante de 3 sobre J2 y J1 → al pasar de ronda siguió en 3; bajó a 2 y a 1 al empezar los
+turnos del Piromante; en la ronda 4 todavía le pegó a J1 (que juega antes que él) y se fue al empezar el turno del Piromante («Se fue Muro de fuego»), sin
+mostrar 0. J2 recibió sus 3 golpes. El GM puso formas «al empezar cada ronda» (2 → 1 al pasar de ronda) y «al empezar el turno de» Warrior · Hachero
+(sin las reglas: avisa y cuenta por ronda), y tocó el «⏳ –» de una suya: se abrió con «Cuándo baja el número».
+**Falta ver (con las reglas nuevas pegadas):**
+- J1 pone una forma con 1 en su turno (con orden de turnos) → ⏳ 1 → se va al empezar su siguiente turno; con 2 → baja a 1 al empezar su turno y se va
+  en el siguiente. Que el aviso «Se guardó, pero el relojito va a contar por ronda…» ya no salga.
+- El GM: una forma «al empezar el turno de» un creep (baja solo en el turno de ese creep; al pasar de ronda no cambia) y cambiar el modo desde el ⚙ de
+  una ya puesta (también una zona de habilidad a «al empezar cada ronda»).
+- Una zona puesta a mano por un jugador con el asistente de zonas (cuenta sus turnos).
+- Quien la puso **cae** con la zona puesta: pasa a contar por ronda.
+- Dudoso: en la ronda 3 el Muro no le pegó a Blanco J1 (el script tocó «✔ Aplicar» enseguida; en las rondas 2 y 4 sí le pegó). Mirarlo a mano: que al
+  empezar el turno adentro del Muro siempre aparezca su renglón «🔥 Tirar el daño».
+
+## ❤ La vida máxima igual en la ficha y en el token (2026-11-28)
+
+Probado con clics en «El origen · CLON de pruebas» con Larry (GM con el control, Jugador 3 y Jugador 1): sacar desde el ◎ del token un estado de +10 de
+vida máxima (antes ficha 47/25 y token 47/35; ahora 46/25 en los dos), bajar la Vida extra a mano desde el ◎, Drenar vida con la Vida extra hasta el tope
+(37/25 en la ficha, el token del GM y el del jugador; antes se veía 52/25 por el Cuero duro), «1 · Recibe daño», «2 · HP directo» y los cambios desde la
+ficha (vida, cura, chip de la Vida extra, Con). **Falta ver:**
+- ✅ Una **invocación** que pierde desde el ◎ de su token un estado de Con o de Vida máx.: que su máximo baje en la ficha y en el token. **Probado con
+  clics (2026-12-03)** en «Prueba · General», la Abeja de prueba de Blanco J1: con un estado de +2 Con, y después con uno de +10 Vida máx., quedó
+  40/40 en la ficha (abierta en otra pestaña), en su token (Jugador 1 y GM) y en el resumen; Blanco J1 lo sacó con la ✕ de 🌀 Estados del ◎ y las
+  tres pantallas quedaron en 30/30.
+- ✅ Los otros caminos que ahora guardan el personaje entero al sacar un estado: el sigilo que se va al atacar, Revelar lo oculto, la Polilla, las
+  trampas que se desarman, la Anulación, un anillo que se gasta y el «Estado del grupo»: que sigan andando y no tarden de más (ahora abren el personaje
+  un momento antes de escribir).
+  **Probado con clics (2026-12-03)** en «Prueba · General» (GM y Jugador 1), con Blanco J1: el GM le bajó un turno (3 → 2) y le sacó un estado desde
+  «Cómo quedó el grupo»; el GM lo reveló con el 👁 de su token en Sigilo; lo descubrieron (`romperSigilo`, el camino de las trampas y los conos: además
+  quedó «Marcado 2»); usó la 🦋 Polilla y un 💍 anillo de +2 Fue con el botón de arriba, después de una tirada en la Mesa; atacó desde el Sigilo con
+  la Expelliarmus (con los conos de detección apagados en esa prueba: si no, lo detectaba el Rango · Tirador antes); y el Warrior le hizo Anulación a
+  un estado mágico suyo («le anuló Escudo arcano de prueba»). En todos, el estado se fue en las dos pantallas. **Lo que tardan**: cada uno, lo mismo
+  que «+ Estado» (3–4 s; el primero, 7–8 s, mientras abre al personaje). La Anulación no veía un estado mágico por la marca `magico` (el resumen no la
+  llevaba): arreglado.
+- ✅ GM Tools: el número de vida de un creep con un escudo solo físico ya no suma ese escudo (`hpConExtraCreep`). **Probado con clics (2026-12-03)**
+  en «Prueba · General», el Warrior · Hachero (35/35) en GM Tools: con un Cuero duro (poción) de 15, solo físico, la caja dice 35 / 35 (el escudo
+  queda en su chip); con una Vida extra común de 5 además, 40 / 35 («Vida 35 + Vida extra 5 = 40»); al hacer clic para escribir, 35 (la vida sola).
+- ✅ «Pasar un personaje a otro jugador» con el personaje en tres o más mapas guardados (probado con uno). **Probado con clics (2026-12-03)** en «Claude ·
+  pruebas 2»: Blanco J1 está en «Prueba · R4 M4», «Prueba · General» y «Prueba · L7 L8», y su Abeja en los dos primeros. El GM, desde la página de la
+  partida («Pasar un personaje a otro jugador»), se lo pasó a la cuenta de J2: la ficha y los cinco tokens quedaron a nombre de J2 (J2 lo puede mover,
+  J1 ya no); después se lo devolvió a J1 y volvieron los cinco. Sin errores.
+
+## ☠ Al caer se van los estados (2026-11-28, P387)
+
+Probado con clics en «Claude · pruebas 2», «Prueba · General» (GM y Jugador 1): un personaje que cae por un golpe en el duelo (con Llama de Fénix y Ankh:
+«¿Con qué volvés?», vuelve con el Ankh y la Llama queda), el mismo con la vida a 0 a mano desde su token (y el ✚ del GM después), un creep que muere en
+un duelo y una invocación con la vida a 0 a mano. **Falta ver:**
+- Una invocación que cae por un **golpe** en el duelo (`danioInv`) y en la **ficha suelta** (la vida escrita en su tarjeta).
+- Caer por una **zona** (el Muro de fuego, la Fogata), una **trampa**, el **veneno o el sangrado del Mantenimiento** y el **20 de los Pedos**: todos pasan
+  por los mismos puntos, pero no se los vio caer.
+- Un personaje que cae **sin su jugador conectado** (el GM le pega): que los estados se vayan igual y el aviso le espere al jugador.
+- Un creep que cae **desde GM Tools** (no se tocó: `gmCaidasRevisar`, ya lo hacía).
+- Con el **Tótem de silencio**: un caído adentro del aura (P387, 5).
+
+## ☠ A un caído no lo afecta nada (2026-11-28, P387 5, P388)
+
+Probado con clics en «Claude · pruebas 2», «Prueba · General» (GM, Jugador 1 y Jugador 2): Shockwave, Hálito polar (cono), Muro de fuego al pasar de
+ronda, Tótem de silencio, un Cepo con el caído arrastrado encima, una Mina explosiva con el caído adentro y la vuelta con ✚. **Falta ver:**
+- ✅ (2026-12-03, con clics: GM, J1, J2; Blanco J2 en 0 al lado de Blanco J1) el **Meteoro**, la **Tormenta arcana**, el **Barrido** (el cartel dice
+  «brillan los que tenés al lado (1)»), el **Salto aplastante** y una **línea** que alcanza aliados (Lanza arcana): el caído no entra en ningún duelo
+  ni recibe nada; J1 y el aliado alcanzado (el Tirador), sí. ✅ (2026-12-03) La **Cadena de rayos** salta a Blanco J3 (a 3) y no al caído pegado a J1.
+- ✅ (2026-12-03) Un **creep caído** (Tanque) en el área de una trampa de J1 que pisa el Liviano: la trampa agarra solo al Liviano.
+- ✅ (2026-12-03) La **Nube tóxica** con el caído adentro, al caer y al ⟳ Pasar de ronda: duelo solo con J1. También ✅ al **empezar el turno** del
+  Debuffer con orden de turnos (J1, Debuffer, J2): duelo solo con J1.
+- **Los estandartes, el Mate, la Campana, el Orbe del custodio y el Muro de escudos** de vuelta (estaban rotos desde el 2026-10-21 por dos funciones con el
+  mismo nombre) y que no le lleguen a un caído.
+- ✅ (2026-12-03) El **aura de Miedo** (la de la Calavera con vela; probada con un aura de 2 en el Hachero): entra el caído y no pasa nada; entra J1 y
+  tira su Res.Mt.
+
+
+## 👁 El ojo es solo para mirar (2026-11-28, P322, P391)
+
+Probado con clics en «Claude · pruebas 2», «Prueba · General» (GM y Jugador 1): la Nova arcana (onda) de un creep con el ojo prendido le arma al
+escondido su duelo aparte, y con el ojo prendido o apagado no se lo puede elegir de objetivo con un clic. **Falta ver:**
+- Un **cono**, una **línea** y un **área con centro** con el ojo prendido (pasan por el mismo `areaOcultosDe`, pero no se los vio).
+- Un personaje **adentro de una nube** con el ojo prendido: que no se lo pueda elegir y que el área vaya aparte.
+- Un **jugador** que hace clic en la casilla de un **creep en Sigilo**: ahora dice «Ahí no hay otro token» (antes lo atacaba).
+- Con el ojo prendido: que un escondido **no tape** el tiro de un creep (línea de tiro), que **no corte el paso** de un creep, el **Salto** al lado de un
+  escondido, el **Flash** de un creep contra un rival, **Enyetar** de un creep, y la **trampa de un creep** puesta en el cono de un personaje escondido
+  (no tiene que avisar «a la vista de…»).
+- Que la marca «?» de la última posición se deje igual si el personaje entra en Sigilo mientras el GM tiene el ojo prendido.
+
+## 🕊️ «Personaje (usuario)» en los mensajes (2026-11-29, P392)
+
+Probado con clics en el mapa (GM y Jugador 1: secreto, `/r`, mensaje al grupo). Falta ver:
+- Lo mismo **en la ficha y en GM Tools** (es el mismo código, pero no se abrió ahí).
+- Un jugador con **dos personajes** (sale el primero y el otro debajo) y un **GM con una ficha a su nombre** (sale «GM (usuario)» y, buscándolo en
+  `/m` por el personaje, la sugerencia lo muestra al costado). En «Claude · pruebas 2» no hay ninguno de los dos casos a propósito (un personaje por
+  jugador): probarlo en el clon de El origen cuando el dueño lo pida, o con una ficha de prueba que se borre después.
+
+## 📺 Mientras dura la tele, se ve (2026-11-29, P393)
+
+Probado con clics en «Prueba · General» (GM de pruebas, Jugador 1, Jugador 2): el Portal cósmico que el GM le pone al Jugador 1 y el que el Jugador 2
+le pone a un creep; el cartel de la trampa se aparta, la cámara enfoca y vuelve, la tele arranca al toque; un usuario que mueve la cámara en el medio
+se queda donde la dejó; con «reducir movimiento», nada. Falta ver:
+- Con **un duelo abierto** (se tiene que replegar a su token y volver) y con **la Botonera o las Acciones abiertas** durante la tele.
+- La misma tele en **el Parpadeo, el Intercambio arcano, los portales de Invocar portal, la Trampa de teleport, el Glifo, la Varita del portal y el
+  Town portal** (es el mismo código, no se abrió cada uno).
+- El portal que mueve otra pantalla **con esa pantalla cerrada** (P393 4: la tele se apaga y a los 8 s el token se vuelve a ver donde estaba).
+
+## 🥷 El Barrido / Remolino contra un escondido (2026-11-29, P394)
+
+Probado con clics (GM y Jugador 1): el Hachero con Barrido contra Blanco J1 en Sigilo y Blanco J2 a la vista; le entró → se reveló; esquivó → siguió
+escondido. Falta ver:
+- **Al revés**: un jugador con el Remolino del Warrior (o el Barrido) contra un creep en Sigilo al lado (la pantalla del jugador tira lo suyo con los
+  ganchos de la Botonera nueva; si la Botonera no está lista, el GM lo resuelve solo a los 40 s).
+- El **Remolino con el paso** (moverse 1 casilla antes de girar) y el **Coletazo**.
+- Un escondido **invisible** (no en Sigilo): al entrarle el golpe queda delatado hasta que se mueva o pase la ronda.
+- El escondido que gana el **Parry y contraataca**, y uno con **Bloqueo** a medias (resultado «mitad»: se revela).
+- Con el jugador del escondido **desconectado** (lo hace la pantalla del GM: sus tiradas a los 40 s y la revelación a los 6 s).
+- El cartel «🥷 Este duelo lo ves solo vos» en un **área, una onda, un cono y una línea** (es el mismo código; se vio en el Barrido).
+
+## 🌀 El Barrido / Remolino «contra el aire» (2026-11-29, P394 y P402)
+
+Probado con clics (GM y Jugador 1, «Prueba · General»): el Hachero con Barrido sin nadie al lado → sale la pregunta; No → se devuelve lo cobrado y no
+gira; Sí → gira, cobra (−4 No2 y el cooldown) y la Mesa dice «gira sin ningún rival a la vista»; con Blanco J1 en Sigilo al lado (y nadie a la vista)
+→ Sí → a J1 le llega su duelo aparte con el cartel «Este duelo lo ves solo vos»; le entró y salió del sigilo. Falta ver:
+- Un **personaje** (o una invocación) con el Barrido o el Remolino contra el aire (mismo código; la pregunta le sale al jugador).
+- ~~El **Remolino con el paso**: la pregunta sale después de moverse~~ — cambiado y probado el 2026-11-29 (P405, abajo).
+- El **Coletazo**.
+
+## 🌀 Remolino / Barrido: la pregunta antes de todo (2026-11-29, P402 punto 4, P405)
+
+Probado con clics (Jugador 1 con el Remolino, «Prueba · General»): sin nadie cerca, la pregunta sale al tocar Ejecutar, antes de cobrar; No → no se
+movió ni cobró; Sí → cobró, paso y giro. Con un rival a 2 casillas: no preguntó; paso lejos → pregunta antes de moverse (No → quieto, se devolvió
+el SP); paso hacia él → giro y duelo como siempre. Falta ver:
+- Un **creep** con Barrido / Coletazo sin nadie al lado: la pregunta antes de cobrar, desde las Acciones del GM (js/12, mismo código).
+- Una **invocación** con un giro (js/11, mismo código).
+- Un personaje con el **cartel del aguante** cargado: la pregunta tiene que salir antes del cartel.
+
+## 🥷 El ataque de oportunidad contra un escondido (2026-11-29, P395)
+
+Probado con clics (GM y Jugador 1, combate): Blanco J1 en Sigilo se aleja del Hachero → al GM no le sale nada; sin Sigilo → le sale; el Hachero en
+Sigilo se aleja de Blanco J1 → al jugador nada; sin Sigilo → le sale. Falta ver:
+- Un escondido en Sigilo **revelado por el otro bando** (un personaje con Ve lo oculto que tiene su casilla a la vista, o una luz que revela): ahí
+  ese rival sí tiene la oportunidad.
+- Un escondido **delatado** (atacó desde ahí) que se aleja: sí hay oportunidad.
+- Un escondido que se aleja de **dos rivales**, uno que lo ve y otro que no: solo le sale al que lo ve.
+- El aviso «no hay ataque de oportunidad (sin No2)», la **oportunidad negada** (💨 Dash, Salto, dodge roll) y la **Vigilancia**: a quien no lo ve,
+  nada.
+- Adentro de una **nube** pegado al rival: la oportunidad sí sale (la nube no lo tapa del que está pegado; P395 3).
+
+## ☁ Atacar desde una nube te delata (2026-11-29, P396 la A)
+
+Probado con clics («Prueba · General», GM, Jugador 1, Jugador 2): Drenar vida de un personaje desde adentro de un humo (el GM lo ve y ve la
+animación; al moverse vuelve a quedar tapado) y una flecha de un creep desde adentro de un humo (los jugadores lo ven; al pasar la ronda, tapado).
+Falta ver con clics:
+- Elegir de objetivo, con un clic, al delatado que sigue adentro de la nube (las cuentas dan que sí; no se hizo el clic).
+- Un delatado adentro de una nube que se aleja de un rival pegado afuera: le sale la oportunidad.
+- Una **invocación** que ataca desde una nube, y una zona que deja alguien desde adentro de una nube (también delatan).
+- Un personaje **en Sigilo e invisible** adentro de una nube que ataca: queda a la vista entero hasta moverse.
+
+
+## 💬 Texto común en la caja de la Mesa = mensaje a todos (2026-11-29, P400)
+
+Probado con clics (Jugador 1 → GM en el mapa; la ficha y GM Tools mandando y tirando; la ayuda nueva y sin el botón cuadrado en las tres). Falta:
+- Mandar con el botón **«Tirar»** en vez de Enter (es el mismo formulario; no se hizo el clic).
+- Que lo reciba un **jugador** (Jugador 2 o 3) con el globito y el aviso, y verlo en su «Todo el grupo» (se vio solo del lado del GM).
+- Un mensaje largo (más de 1000 letras): tiene que avisar y no mandar.
+
+## ☥ Revivir dentro de una zona cuenta como entrar; Titilando (2026-11-29, P401)
+
+Probado con clics («Prueba · General», GM y Jugador 1): Blanco J1 caído adentro de un Muro de fuego → el GM lo revive con ✚ → al cerrar el aviso
+«vuelve a pie» le sale «INVULNERABLE» y la línea de la Mesa, sin daño ni Quemadura; ya Titilando se cura +10 y se pone Bendecido y Vida extra (entran);
+caído adentro del Muro y de una zona amiga que da Bendecido → se revive solo con ✚ Revivir → el Muro no le hace nada y la Bendición le entra; la Abeja
+(sin Titilando) que entra al Muro sigue recibiendo el daño y la Quemadura como siempre. Falta ver con clics:
+- Volver con el **Ankh, la Llama de Fénix, el Pacto o el Revive** de otro jugador (pasan por el mismo lugar, pero no se hizo el clic).
+- Un **creep** revivido adentro de una zona de los jugadores (lo resuelve el GM) y una **invocación** (vuelve sin Titilando: la zona le pega).
+- Los **Pedos Tóxicos** con un invulnerable adentro: no tiene que haber duelo, solo el cartel (también en la tanda del Mantenimiento).
+- Una cura de **habilidad** o un **consumible** sobre alguien Titilando (las cuentas dicen que entran; se probó la cura a mano del token).
+- Que al irse el Titilando la zona le vuelva a pegar en su chequeo normal.
+
+
+## 🚩 Aliados de los Estandartes, el Mate, la Campana, el Orbe y el Muro de escudos (2026-11-29, P403)
+
+Probado con clics con personajes e invocaciones (ver la cola). Falta ver con clics:
+- Los mismos con **creeps**: un creep con un estandarte o un Escudo de la falange y otro creep al lado (lo hace la pantalla del GM), y un creep caído
+  al lado que no tiene que contar.
+- El **Orbe del custodio en un creep** (desde las Acciones del GM).
+- La **🃏 wildcard** del rincón al tocarla (se vio aparecer; se tocó solo la 🪙).
+
+
+## ⚔ Cancelar una habilidad «como un ataque» devuelve el ataque del turno (2026-11-29, P406)
+
+Probado con clics en «Prueba · General» (antes y después): el Hachero (creep) con Pegar fuerte, cancelando al elegir el objetivo y cancelando el duelo
+(«No cuenta» y «Sí, cuenta como usada»), y Blanco J1 (personaje) con el Remolino, cancelando al elegir el paso. Falta ver con clics:
+- Un **personaje** que cancela el **duelo ya armado** de una habilidad de ataque y elige «No cuenta» (la Botonera tiene que volver a mostrar el costo
+  del primer ataque con esa arma).
+- Una **invocación** con una habilidad «como un ataque»: cancelar al elegir el objetivo (ahora le devuelve los No2, el cooldown y el ataque; antes
+  nada) y cancelar el duelo con «No cuenta».
+- Un personaje con **dos armas** que usa la habilidad con la segunda (se tiene que descontar el ataque de esa arma).
+
+
+## 🌀 «¿Cuenta como escapado?» del creep que se va por un portal (2026-11-29, P418)
+
+Probado con clics en el mapa del GM (ver la cola). Falta ver con clics:
+- **🏁 Finalizar combate desde GM Tools** con una pregunta sin contestar (tiene que preguntarla antes del reporte, como en el mapa).
+- **Dos pantallas del GM** abiertas: contestar en una y que en la otra se cierre el cartel.
+- **▶ Avanzar** hasta publicar de verdad con un creep «Escapó 🌀» (no se publicó a propósito): que la lista se vacíe y el combate siguiente no lo traiga.
+
+
+## 🕊️ Varias conversaciones a la vez, después de pegar las reglas (2026-11-29, P419)
+
+Probado con clics en «Prueba · General» con GM, J1, J2 y J3 (con las reglas viejas publicadas): el chat de grupo (J1 a J2 y J3), la respuesta con
+`/r` que les llega a los dos, el aviso «👥 … escribió en el chat de grupo», la lista en tres partes con sus numeritos, archivar (en el navegador) y que
+vuelva sola al llegar algo, el GM que no ve el chat de los jugadores, el GM que borra un mensaje suyo y un 📣, y que sin las reglas nuevas ponerle nombre
+y borrar lo propio avisen. Falta ver con clics **después de pegar las reglas**:
+- **Ponerle nombre** a un chat («Los del plan») desde la cabecera y desde la ventanita de mandar; que lo vean los otros del chat (lista, aviso, Mesa
+  «👥 en «Los del plan»») y que lo cambie otro del chat.
+- **Un jugador borra un mensaje suyo** (secreto y 📣) y se les va a los demás; que no pueda borrar uno ajeno (no le sale el tacho).
+- **Archivar en una compu y verlo archivado en otra** (o en otra pestaña) con la misma cuenta.
+- El **🗑 de la Mesa del GM** borra también los nombres de los chats; el **Registro nuevo** no.
+- **Borrar la partida** con chats con nombre y algo archivado (que no quede nada).
+- La **ficha** suelta (se vio el mapa y GM Tools).
+
+
+## 😈 El aviso de los talismanes contra un escondido, al final del turno (2026-11-29, P420)
+Probado con clics: el diablito de la Botella de un personaje (J1) que le pega con un área a un creep en Sigilo, con el orden de turnos andando. Falta:
+- El Espejito (que lo lleve el escondido), el Orbe salvaje con 1, el Relicario (matar a un escondido con daño especial) y la Cruz de plata.
+- Al revés: un creep con la Botella que le pega a un personaje escondido (el aviso le sale al GM al final del turno del creep).
+- Sin orden de turnos (narrativo): que salga a los pocos segundos, cuando no queda duelo ni aviso abierto.
+- Recargar la pantalla de quien atacó antes de terminar el turno: que el aviso se recupere y salga al terminarlo.
+
+## ⏱ Los 40 s del escondido que esperan mientras resuelve otro duelo (2026-11-29, P321 ✅, P421)
+Probado con clics el caso del jugador (cola190). Falta ver con clics:
+- Un **creep escondido** (lo maneja el GM) alcanzado junto con otro creep a la vista: la pantalla del GM marca y cuenta a la vez.
+- El jugador con **solo la ficha suelta** (sin el mapa) o sin ninguna pantalla: tienen que correr los 40 s de siempre.
+- El jugador que **cierra el mapa** mientras está ocupado: a los ~30 s sin latido, corren los 40 s.
+- Dos duelos de escondidos suyos a la vez (el Barrido que le pega a dos escondidos suyos): no se esperan entre sí.
+
+
+## 🌀 La tirada de las trampas mágicas y las casillas a la vista (2026-11-29, P422)
+Probado con clics (cola191): el Portal cósmico de J1 que pisa un creep (J1 tira su Ef.Esp, sale 1 → vale 11; el GM tira Res.CC; J1 elige el destino con las
+casillas a 5 marcadas), la Runa de silencio con J1 ausente (el GM tira por él), y las casillas de la Varita de la bola de fuego (un creep), la Bola de humo
+y la Varita del blink. Falta ver con clics:
+- Al revés: una trampa mágica que pone un **creep** (el Portal trampa, o una comprada desde sus Acciones) y pisa un **personaje**: el GM tira el Ef.Esp.
+- Una trampa con **daño y resistencia del efecto** (Tumba de hielo, Trampa de escarcha): el orden daño → tirada de quien la puso → resistir.
+- Con «reducir movimiento» prendido: el tinte de las casillas, quieto.
+- El resto de los caminos que marcan: Invocar portal (y la varita del portal aliado), el destino de la Varita del portal, el Glifo, la invocación que pide
+  casilla, el Acelerador, el Estandarte y el Tótem, el Meteoro del creep, el Cebo, el Town portal, el Remolino, el dodge roll de Reflejos de mangosta,
+  el chorro de lava (camino), el Salto y el Parpadeo de un creep (ahora con el dibujo común).
+
+## 🦶 Un escondido que se mueve fuera de su turno (2026-11-30, P424) — falta con clics
+Probado con clics: un personaje en Sigilo (normal y con 🦶 Mover libre), un creep en Sigilo movido por el GM y uno a la vista. Falta:
+- Un personaje **invisible** o **adentro de una nube** que se mueve fuera de su turno: el GM lee «(escondido)» y no la línea de siempre.
+- Una **invocación** escondida (la Abeja en Sigilo) fuera de su turno.
+- El GM con el **👁 prendido** en ese momento: lee la de siempre («⏱ … actúa fuera de su turno: se mueve»).
+- Un creep **tras la niebla** (sin Sigilo) movido por el GM fuera de su turno: a los jugadores no les llega nada.
+
+## 👑 «Es el turno del GM» (2026-11-30, P425) — lo que falta con clics
+
+Probado: ▶ Iniciar combate y ▶ Siguiente (dos rondas) con un creep a la vista, uno sin conocer tras la niebla, uno conocido en Sigilo y un personaje en
+Sigilo, mirando la tabla, la Crónica y la Mesa del GM y del Jugador 1. Falta: la demora con ▼ cuando el que sigue es un escondido, ↩ Volver de un turno
+libre a un escondido, ⏭ Pasar de ronda cuando el primero es un escondido, un token o una fila que ocultó el GM (🙈), una invocación escondida, y el GM con
+👁 Revelar lo oculto prendido (tiene que ver el nombre del personaje escondido).
+
+- **👑 El GM ve a los jugadores escondidos en la tabla de turnos (2026-11-30, P426).** Probado con clics en «Prueba · General» (GM con el 👁 apagado,
+  Jugador 1, Jugador 2): Blanco J1 en Sigilo y con Veneno → el GM lo ve en la tabla con su nombre y 🥷; ⏬ el ▼ de Blanco J2 lo demora por debajo de J1 y
+  sale «Es el turno de Blanco J1» (Crónica y Mesa); «▶ Empieza el turno de Blanco J1» con «Aplicar por él» y, al aplicarlo J1, la línea del Veneno
+  (50 → 48) en la Mesa del GM; «↩ Volver a Blanco J1» (turno libre al Warrior); «Quedan 3 turnos sin jugar (Blanco J1, …)»; tocar su fila no centra la
+  vista; su token no se ve. **Falta:** un personaje invisible o adentro de una nube (no solo Sigilo); una invocación escondida; ▶ Iniciar combate
+  cuando el primero es un escondido; Provocado al empezar su turno; y el robo en Sigilo de un personaje a un creep (hoy abre el duelo a la vista: P426 5).
+- [ ] (2026-11-30, cola «👁 Alejarse en la mira…») **💍 + 👁 Bono de «quieto» y vigilancia, con «Sí, disparar»**: probado con clics el aviso del anillo
+  primero, Cancelar y «Moverme igual» → «Dejarlo pasar». Falta: el vigilante que contesta «Sí, disparar» (el bono tiene que quedar perdido aunque
+  no termine de moverse) y un creep con una Apuntada movido por el GM en la mira de un personaje en vigilancia (Shooter).
+
+## 🏁 «Empieza tu turno» con el combate terminado (2026-11-30, P428) — lo que falta con clics
+
+Probado con clics en «Prueba · General» (GM y Jugador 1): el cartel se cierra solo al vaciar el orden, al pasar el mapa a narrativo y con lo que hace
+«🏁 Finalizar combate» al terminar; «Aplicar» tocado igual en una pantalla atrasada no aplica nada; el «▶ Aplicar por él» del GM desaparece al vaciar
+el orden; recargar con una zona pendiente cierra la tarjeta vieja de la Crónica y, al terminar el combate, la nueva. **Falta:** el recorrido entero de
+«🏁 Finalizar combate» (con su reporte); la aplicación automática de los 6 s con un jugador ausente justo cuando termina el combate; el cierre por «Ese
+turno ya pasó» (orden cambiado con ▲▼ u Ordenar sin que nadie lo aplique); el «✅ Terminar turno» pedido por un jugador con el combate ya terminado; y
+dos pantallas de la misma cuenta abiertas a la vez con una zona pendiente (la tarjeta de la otra se cerraría al recargar una).
+
+## 🛢 El aceite (P447, 2026-12-03)
+Probado con clics: el dibujo del charco (zona de varita y de trampa), entrar al charco pide Ef.Esp contra **Agilidad**, una zona de fuego que toca
+una casilla prende el charco entero (queda «Aceite encendido», con los mismos turnos, se ve como el napalm) y entrar al encendido tira el daño de fuego.
+- ⬜ Con la **Varita del aceite de verdad** desde la Botonera (y el modo Aceite de la Varita gemela): que el cartel diga Agilidad.
+- ⬜ La **trampa Aceite resbaladizo** disparada de verdad: lo que queda pide Agilidad contra 7 y se dibuja como charco.
+- ⬜ El aceite encendido **al empezar el turno** de alguien que está adentro, con orden de turnos, y que se vaya cuando se le terminan los turnos.
+- ⬜ La **Bola de fuego** cayendo sobre el aceite: que lo prenda.
+
+
+## 🐾 La invocación con arma natural a distancia y bonos del arma (2026-12-08) — lo que falta con clics
+Probado en la ventanita (captura) y con las pruebas automáticas; falta verlo en el mapa:
+- [ ] Una invocación «A distancia» dispara con los números del arco: Rango = su Destreza + 3, la mitad de la Fuerza al daño, sin pedir flechas ni carcaj.
+- [ ] El Blink de una invocación (Fuego fatuo): ✨ Ejecutar → marca las casillas a 3, salta con la tele, cobra 4 SP al summoner; Esc devuelve lo cobrado.
+- [ ] Una invocación «🚫 Sin arma» no muestra Atacar ni Daño en la Botonera.
+- [ ] 🎒 La bolsa desde la ficha y desde la Botonera del mapa: la primera Invocación ofrece las 7; elegir una, guardarla e invocarla.
+- [ ] Blessing y Empower usados por una invocación (Hada de la suerte): elegir al aliado en el mapa, le queda Bendecido / Empower, y el SP lo paga el summoner.
+- [ ] Una invocación con «🕊 Vuela» vuela en el mapa (pasa por encima, no pisa trampas) y con «🔥 Débil al fuego» recibe el doble de un golpe de fuego.
+- [ ] Un bono con chance (Lisiado, Demora…) se tira en el duelo; Veneno 1 stack sale siempre; Perfora pasa la Defensa.
+- [ ] La Transformación con un bono y a distancia (el arma natural de la forma).
+
+- ⬜ **🐌 Escupitajo de baba de la Babosa ácida (2026-12-11)**: la flor de baba aparece bien (2 turnos, no es aceite: el fuego no la prende y se
+  dibuja como zona común, no como mancha de aceite). En la prueba con clics, al Blanco J1 que ya estaba adentro cuando apareció **no le salió la
+  tirada de Agilidad**. Falta ver: si tira al entrar o al moverse adentro, al pasar la ronda adentro, y si la Varita del aceite original hace lo
+  mismo con quien ya está adentro (si el aceite sí tira y la baba no, es por el nombre: revisar `esAceite`, vtt-hexgrid/js/50).
+
+- ⬜ **💧 Apurar con SP, ajuste (2026-12-11, P456)**: con orden de turnos, al empezar el turno de un creep con dos habilidades en espera, el cartel
+  «▶ Empieza el turno de…» deja apurar una y después la otra (−1 cada una, se van del cartel al usarlas) y cierra con «Listo»; el SP baja el doble
+  de cada una y al turno siguiente se recarga. Y una varita de un creep en modo cooldown: cobra su SP y se puede volver a usar sin espera.
+
+- ⬆ Nivel 2 de habilidades (2026-12-12, P463): ver en la ficha el botón «⬆ Nivel 2», la ventana con el antes y el después, el Job descontado y «⬇ Nv 1». También, en una partida, el Remolino, el Golpe brutal, el Sacadito, el Estoicismo y el Contraataque de nivel 2 (las pruebas automáticas los cubren; en el mapa solo se probó la Carga).
+- 🗡 Backstab (2026-12-12, P465): falta verlo atacando de verdad desde la espalda (con y sin Sigilo): no tiene que avisar y suma el bono de siempre. De frente ya se probó (avisa y deja seguir).
+
+## ⬆ Nivel 2 del Asalto (P466, 2026-12-12) — probado en «Prueba · General», con capturas
+- [x] **Dash nivel 2**: el personaje atravesó a dos creeps en línea (con una casilla libre entre ellos), le pegó a cada uno al pasar y terminó detrás del segundo, en la casilla esperada.
+- [x] **Tronco de huída nivel 2**: atacado por un creep, el botón ⚡ «Tronco de huída +3» aparece en el momento de elegir la defensa (junto a Evasión y Parry; la duda del dueño). Al usarlo en turno ajeno pregunta «¿es tu turno?» y cobra 3 SP; ganó la Evasión y el cartel dijo «hasta 3 casilleros».
+- [x] **Bomba de humo nivel 2**: el cartel de moverse dice 4 casilleros y al personaje le quedó «Desde el humo» con 1 carga; la Mesa lo anuncia.
+- [x] **Bolsillo ajeno nivel 2**: a un creep con dos cosas en el cinturón le sacó las dos y el oro una sola vez, el doble (en la Mesa: «10 DDE (1d12 × nivel 1 × 2)»). Se corrigió que a veces volviera a elegir la misma (el cinturón leído todavía la mostraba).
+- [ ] Falta con clics: el segundo cartel «¡Robaste!» (después de guardar la primera cosa) y que las dos lleguen a la ficha; el +2 de «Desde el humo» en el ataque siguiente; Degollar «Al descubierto» (−3); Envenenar de 3 cargas y Sprint de 5 (la lógica ya existía y está en las pruebas automáticas).
+
+## ⬆ Tanque: Sonic Boom nuevo y nivel 2 (P467, 2026-12-12) — en parte probado en «Prueba · General», con capturas
+- ✅ **Sonic Boom nivel 1**: Fuerza contra Res.CC; 7 contra 1 (diferencia 6) → el creep perdió 1 + 3 = 4 No2 (12 → 8).
+- ✅ **Sonic Boom nivel 2**: «Fuerza +2»; 18 contra 2 (diferencia 16) → perdió 2 + 8 = 10 No2 (12 → 2).
+- ✅ **Arrastrar nivel 2**: el gancho a 5 casillas, lo trajo 4 casilleros hasta pegado y quedó Desequilibrado −3 a la Evasión (cartel y Mesa con −3).
+- ⏳ Falta ver en el mapa: el Aura de espinas devolviendo la mitad (un creep que le pega cuerpo a cuerpo), el Miti-Miti con 2 protegidos (hacen
+  falta dos aliados con token), el Aguante con +3 y el tope de nivel + 2, el Blindaje de 14, Shockwave con Pajaritos 3 turnos, Recuperación 15,
+  Piel resistente +7, Daño en área +2/+4, Takle 4 SP y Taunt con +2 y nivel. Las automáticas (comun/pruebas.html) ya los cubren.
+
+## 🔮 Mago (P468, 2026-12-12) — en parte probado en «Prueba · General», con capturas
+- ✅ Toque mágico: la Botonera dice «4 SP (la mitad de tu Especial)» con Especial 8 y cobró 4 al tocar al creep.
+- ✅ Control Mental (semiautomático): −7 SP, −3 No2 y la tirada de Especial en la Mesa con la descripción.
+- ✅ Rayo Mágico: el cartel del costo dice «X: de 1 a 8 (tu Especial)».
+- ✅ Portal (rediseño 2026-12-12): nivel 1, J1 cruza y recupera 2 SP; un creep rival cruza, pierde 2 SP y J1 los recupera. Nivel 2: tres portales en ronda, la ventana «¿a cuál va?» con los dos destinos, y +3 SP.
+- ⏳ Falta ver: que la 2.ª vez en el mismo turno un aliado no recupere (con el rediseño), y un rival que es un personaje (contra un creep que abrió portales).
+- ⏳ Falta ver en el mapa el nivel 2: Orbe en flor de 19, Tormenta 1d6, Armadura arcana hasta 18, Telekinesis +3 y la
+  devolución de 4 sobre algo suelto, la Carga a un tercio.
+
+- [x] **🏹 Parry a distancia con contraataque propio (Shooter, P469)** (2026-12-13, en el mapa): un creep le pegó a J1 (con Ballesta de mano);
+  J1 eligió «Parry a distancia» (3 No2 del disparo + 2 SP), ganó 17 a 2 («¡Interceptado!») y le apareció «¿le disparás…? Sí, disparar»;
+  se abrió el Contraataque con la ballesta y el creep eligió su defensa. El segundo disparo pagó más No2 por la Recarga (es el mismo turno).
+- [x] **👁 El disparo de la Vigilancia suma Apuntar y Marcar (P469)** (2026-12-13, en el mapa): J1 vigilando con Apuntando 2 y Marcando al creep;
+  el GM lo movió a la mira, J1 disparó: +5 PdG (2 vigilancia, 2 apuntando, 1 marca), Crítico frecuente +1, Crítico potente +6, +1 de daño;
+  Apuntando se gastó y la marca siguió.
+- [x] **🖱 Doble toque en «Pagar y tirar PdG»** (2026-12-13): el contraataque del Parry a distancia cobraba dos veces (dos toques mientras ruedan
+  los dados). Con la traba de `comun/duelo.js`, en dos pruebas cobró una sola vez (−3 No2).
+- [x] **🏹 Disparo múltiple de nivel 2 (Shooter, P469)** (2026-12-13, en el mapa): J1 con la Ballesta de mano eligió a un creep y, en el cono, a
+  dos más; salieron tres duelos de a uno (cada uno con su tirada) y se cobraron 4 SP (2 de la habilidad + 2 por el segundo rival de más).
+- [x] **🌀 Tiro con comba (P469)** (2026-12-13, en el mapa): J1 eligió a un creep tapado por otro; salió «Tiro con comba: lo define la mesa» y,
+  con «Disparar con comba», el duelo.
+- [x] **Shooter nivel 2 (P469), lo que faltaba** (2026-12-13, en el mapa): Marcar de nivel 2 (la tirada PdG contra Evasión entró, «Marcando» con
+  +2/+2/+1/+3 y el creep Marcado, 3 SP; arreglado de paso: el nivel 2 no llegaba al efecto, `comun/duelo.js` normalizarEfectos); el Perforante de
+  nivel 2 (tres duelos en línea y 3 SP en total); la Vigilancia de nivel 2 (dos creeps distintos, los dos disparos con +3 PdG, la vigilancia se fue
+  recién después del segundo); el Parry a distancia de nivel 2 («Evasión … (con +2 del nivel 2)» y el contraataque cobró 3 No2 una vez); Apuntar con
+  X = 4 (+4 PdG, Crítico potente +8).
+- [ ] **Shooter (P469), lo que falta ver**: la Vigilancia sin arma a distancia (avisa y no deja), Repetición con X mínimo 2, el aviso del
+  Headshot contra un objeto o un Blindado, que al cancelar un disparo con Acelerado se devuelva el descuento, y Tensar en el disparo de la
+  Vigilancia (con un arco que tense).
+
+## ⬆ Support: nivel 1 auditado y nivel 2 (P470, 2026-12-13) — casi todo probado en «Prueba · General», con capturas
+- ✅ Transferir SP (nivel 1): elegir aliado → «Darle / Sacarle SP» → 1d6+2 (salió 8), los SP de los dos bien. ✅ Marca del cazador automática.
+- ✅ Nivel 2 probado: Blessing (7 SP, Bendecido +2), Marca del cazador (4 SP, Crítico frecuente +2), Endurecimiento (+4/+4), Shield (3 SP; 6 en
+  turno ajeno; escudo 20), Adrenalina (3 turnos).
+- ✅ Más nivel 2 probado: Heal (3 SP, curó 7), Transferir SP (2d6+2 = 13; pasó 11 por el tope), Empower (+4), Toque de carga (×2 en el
+  duelo; con orden de turnos lo sube 2 lugares — el mapa de prueba está en narrativo), Milagro (14 SP: «le sacó Veneno y Lento» y +14),
+  Smite (2 SP, 2d4 = 8 directo, Marcado), Acelerador (la casilla da +3 No2, 10 turnos), Ojo de Kicillof (aparece y dura 3 turnos).
+- 🔧 Arreglado al probar: Milagro de nivel 2 tenía dos «sacar estado» que chocaban sobre la misma ficha y el duelo quedaba esperando;
+  ahora es uno solo que saca los 2 más recientes (`purgaN`), de a uno.
+- ⏳ Falta ver en una sesión real (necesitan un duelo con armas): Golpe de suerte de nivel 2 (la mejor +1) y Arma elemental +2d6.
+  También queda suelto un aviso «No se pudo cambiar el estado: no se pudo guardar el personaje» que salió una vez en la purga
+  (js/13, hudEstadoCambiar); no volvió a salir con el arreglo.
+
+## 🕷 Debuffer: auditoría del nivel 1 (P471, 2026-12-13)
+- ✅ Anulación nueva en el mapa: la flor de diámetro 3 se marca dentro del Rango, cobra 7 SP y 1 No2, y el creep de adentro tira su Res.Mt en el
+  cuadro del duelo (esa vez la resistió). Quitar un estado bueno al que no resiste es el mismo camino que el Pergamino de anulación (ya probado).
+- ⏳ Falta ver: dos zonas de rivales dentro de la flor (ahora se tira contra cada una, sin elegir), el Ojo y una trampa mágica oculta en la flor;
+  Drenar vida con X mayor que el Especial (tiene que avisar «Como mucho N SP en X»); la Maldición extenuante moviéndose (2.ª y 4.ª casilla, +1 No2).
+
+## 🕷 Debuffer nivel 2 (P472, 2026-12-13) — en parte probado en «Prueba · General»
+- ✅ Maldición debilitante de nivel 2: cobró 7 SP y 2 No2; el creep quedó Debilitado 2 turnos con −2 en todo.
+- ✅ Sanguijuela de nivel 2: cobró 4 SP; 3d6 = 12 al lanzarla (40 → 32) y quedó pegada 4 turnos.
+- ⏳ Falta ver: la mordida de 1d8 al empezar el turno de la víctima (hace falta el orden de turnos), Enyetar con el −1 en un duelo real,
+  la Tormentosa entrando con 2 stacks, Drenar X+2dX, Balas X d6, Transfusión hasta 2× Especial, la Nube y la Anulación de diámetro 5.
+  Las pruebas automáticas ya cubren sus números.
+
+### Summoner nivel 2 (P474, 2026-12-14) — en parte probado en «Prueba · General»
+- ✅ La Nube de mosquitos cura: J1 con 25/50 la invocó pegada a un creep; picó 1 (35 → 34) y J1 subió a 26 (la mitad, para arriba), con la
+  animación de la Transfusión. Con empate (diferencia 0) no hay daño ni cura, como corresponde. Falta ver el +3 de nivel 2.
+- La Transformación con los atributos repartidos (por ejemplo F 12 · C 9 · D 9 · A 6) y su vida máxima.
+- La Invocación de nivel 2: pide repartir los 4 puntos de más antes de invocarla.
+- Subir la Wallnut a nivel 2: su tarjeta pasa a Constitución 16 (vida 80).
+- ✅ La Raíz Tentacular nueva: se invocó con 4 SP y 1 No2 (vida 35, 5 No2); un creep que llegó a 2 casillas hizo saltar en J1 el cartel
+  «pasa al alcance de Raíz Tentacular · ¿Ataque de oportunidad?» y el duelo salió con el Tentáculo. Falta ver Atrapar.
+- Los elementales nuevos (tóxico, siniestro, luz, ácido): su golpe y su explosión.
+- El Creep al azar de nivel 2: repartir los 3 puntos.
+
+### Excavar (P475, 2026-12-14) — ⏳ falta ver en el mapa
+- Empezar el turno bajo tierra cobra 1 SP (y el renglón «🕳 Bajo tierra» en el cartel del inicio del turno y en la Mesa).
+- Nivel 2: entrar sin SP, el golpe con +4 y Crítico +2, Rengo 2 turnos; el d10 del temblor saca solo con 1 o 2.
+
+### 🧠 Control Mental: el jugador maneja al creep (P476, 2026-12-14) — ✅ probado con clics (GM y Jugador 1, «Prueba · General»)
+
+- Probado: el duelo (Especial contra Res.Mt) y el control al ganarlo; la Botonera reducida (Atacar, habilidades, «Finalizar control», «Controlado ·
+  No2»); moverlo (cobra el No2 y la pantalla del GM lo guarda); un ataque del creep controlado (la tirada la hace el jugador, la defensa el GM);
+  los SP los paga el jugador (línea «paga N SP»); Finalizar control (vuelve al GM).
+- Falta ver en una sesión real: una habilidad de área del creep controlado (la resuelve la pantalla del GM), qué pasa si el GM cierra el mapa
+  en medio, y contra un personaje (queda a mano).
+
+## ❄ Estela helada (2026-12-15)
+- Probado con clics en «Prueba · General» (GM y J1): el creep con la pasiva camina y deja el hielo (⏳ 1); un segundo movimiento suma las casillas a
+  la misma estela; J1 la cruza, tira y queda Sentado; el creep es inmune; al irse el hielo queda el charco (⏳ 3) y se derrite en orden.
+- Falta ver en una sesión real: que se derrita sola al empezar el turno del creep (el reloj de las zonas), que el charco se evapore a los 3 turnos,
+  y cómo se ve la estela apareciendo detrás del token en la pantalla de un jugador.
+
+
+## 🌀 Las estelas de los elementales del Summoner (2026-12-15)
+Probado con clics en «Prueba · General», con un creep haciendo de elemental (`estelaTipoDe` forzado): las 8 se crean, se alargan al caminar otra vez
+y se dibujan; las Sombras esconden al creep para J1 (el GM lo ve); J1 cruzó la estela eléctrica y el daño salió en el cuadro del duelo.
+Falta ver en una sesión real:
+- Con un elemental invocado de verdad, que su jugador lo mueve (la estela la crea su pantalla).
+- Que la estela se vaya al empezar el próximo turno del elemental (y el charco del hielo).
+- ⚡ El salto del daño a otro rival cerca y por el agua; la Parálisis del 25 %.
+- 🪨 Los 2 No2 por paso al salir de los escombros; ☠ el gas (la tirada y los 2 de Veneno); ☀ el Marcado y lo oculto revelado; 🧪 la Armadura rota.
+- 🔥 Que la estela de fuego seque un charco y prenda el aceite.
+
+## ⚡ Arpía de tormenta: Llamar al rayo y Aletazo de vendaval (2026-12-15) — probado con clics en «Prueba · General»
+
+Probado (GM y J1): marcar el centro (el área celeste sigue al mouse), el nubarrón y el cartel «Un nubarrón se arremolina arriba tuyo» a J1; la caída
+(llamada directa a `meteoroCaer`, sin esperar el turno): «⚡ ¡CAE EL RAYO!» con ¿esquivás?, 2d6 eléctrico (10 a Blanco J1 y a la Abeja de prueba) y la
+chance de Parálisis a la vista (no salió); el Aletazo empujó 2 casillas a la Abeja (el cono va hacia donde mira la arpía). Restaurado.
+Falta: que caiga solo al empezar el turno de la arpía (con el orden de turnos), que se disipe si la arpía cae antes, una Parálisis que entre, esquivar
+de verdad (salir del área) y que un creep adentro no reciba nada.

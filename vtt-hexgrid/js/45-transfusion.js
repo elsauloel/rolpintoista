@@ -2,7 +2,8 @@
    y quién recibe —dos personajes aliados, quien la usa incluido, dentro de su Rango (si no, avisa y deja seguir)— y cuánto (hasta `max`: el Especial de quien la usa, dueño 2026-10-14): quien
    da queda con al menos 1 de vida y quien recibe no pasa su máximo. La vida no la escribe esta pantalla (un jugador no escribe la ficha de otro):
    va como un aviso «Transfusión» a cada ficha (EstadosAplicar.encolarPj → FichaAcciones.aplicarEstadoRecibido), que lo aplica su dueño (o el mapa
-   que lo maneja). Las invocaciones, a mano. */
+   que lo maneja). Una invocación también (2026-12-01, dueño: «no permitió pasar hp de una invocación aliada a un pj aliado»): el aviso va a su dueño
+   (`fichaId~invId`) y lo aplica Recibidos.estado. */
 function transfusionElegir(texto){
   return new Promise(res => elegirDestino(c => res(c), texto, true, () => res(null)));
 }
@@ -20,7 +21,6 @@ async function transfusionDeHabilidad(msg){
     if(!c) return null;
     const x = transfusionToken(c);
     if(!x){ toast('Ahí no hay un personaje: elegí uno de tu equipo'); return pedir(paso); }
-    if(String(x.t.fichaId).includes(SEP_INVOCACION)){ toast(`${nombreDe(x.t)} es una invocación: la Transfusión entre invocaciones va a mano`); return null; }
     if(rango && distanciaHex(yo[1], x.t) > rango) toast(`${nombreDe(x.t)} está fuera de tu Rango (${rango}): va igual, lo decide la mesa`);
     return x;
   };
@@ -29,7 +29,10 @@ async function transfusionDeHabilidad(msg){
   const recibe = await pedir(`¿quién la recibe? (da: ${nombreDe(da.t)})`);
   if(!recibe){ mesaLinea(`🩸 ${msg.nombre}: se canceló (el costo ya se pagó)`, 'recordatorio'); return; }
   if(recibe.id === da.id){ toast('Tienen que ser dos personajes distintos'); mesaLinea(`🩸 ${msg.nombre}: se canceló (era el mismo personaje)`, 'recordatorio'); return; }
-  const rd = (fichasPub.get(da.t.fichaId) || {}).resumen || {}, rr = (fichasPub.get(recibe.t.fichaId) || {}).resumen || {};
+  // 🐝 (2026-12-01) una invocación aliada también da o recibe: su vida, la del resumen de su dueño (resumen.invocaciones).
+  const vidaDe = t => { const [fid, invId] = String(t.fichaId || '').split(SEP_INVOCACION), r = (fichasPub.get(fid) || {}).resumen || {};
+    return invId ? ((r.invocaciones || []).find(i => i && i.id === invId) || {}) : r; };
+  const rd = vidaDe(da.t), rr = vidaDe(recibe.t);
   const max = Math.min(Math.max(1, num(msg.max) || 20), Math.max(0, num(rd.hp) - 1), Math.max(0, num(rr.hpMax) - num(rr.hp)));
   if(max <= 0){ toast(num(rd.hp) <= 1 ? `${nombreDe(da.t)} no tiene vida para dar` : `${nombreDe(recibe.t)} ya tiene la vida llena`); mesaLinea(`🩸 ${msg.nombre}: no había vida para pasar`, 'recordatorio'); return; }
   const n = await transfusionPedirCantidad(`${msg.nombre}: ¿cuánta vida?`,
@@ -108,3 +111,46 @@ async function transfusionCreepAplicar(sc, h, da, recibe, n){
   if(typeof transfusionFxPublicar === 'function') transfusionFxPublicar(da.id, recibe.id, `${nombreDe(da.t)} le pasa vida a ${nombreDe(recibe.t)}`, `${h.nombre}: ${fmt(dio)} de vida`);   // 🩸 la animación (js/92)
 }
 
+
+/* 🔋 TRANSFERIR SP (Support, auditoría 2026-12-13, dueño: «1d6+2»; 1 SP y 1 No2; se elige el aliado y para qué lado van). Después de cobrar, se
+   toca un personaje aliado dentro del Rango (si no, avisa y deja seguir) y se elige «Darle SP» o «Sacarle SP»; el mapa tira la fórmula y pasa lo
+   que sale, sin que quien da baje de 0 ni quien recibe pase su máximo. Como la Transfusión, va como un aviso «Transferir SP» a cada ficha. */
+async function transferirSpDeHabilidad(msg){
+  const yo = [...tokens.entries()].find(([, t]) => t.fichaId === msg.fichaId && t.tipo === 'pj');
+  if(!yo){ toast(`${msg.nombre}: tu token no está en el mapa — pasá los SP a mano`); return; }
+  let rango = 0;
+  try{ rango = Math.round(num(rangoDeToken(yo[1]).rng)) || 0; }catch(e){}
+  const cancelar = motivo => mesaLinea(`🔋 ${msg.nombre}: ${motivo} (el costo ya se pagó)`, 'recordatorio');
+  const pedir = async () => {
+    const c = await transfusionElegir(`<b>🔋 ${esc(msg.nombre)}: ¿con quién?</b> <span>clic sobre un personaje aliado a ${rango} casilleros o menos · Esc cancela</span>`);
+    if(!c) return null;
+    const x = transfusionToken(c);
+    if(!x){ toast('Ahí no hay un personaje: elegí uno de tu equipo'); return pedir(); }
+    if(x.id === yo[0]){ toast('Elegí a otro personaje: los SP van entre vos y un aliado'); return pedir(); }
+    if(rango && distanciaHex(yo[1], x.t) > rango) toast(`${nombreDe(x.t)} está fuera de tu Rango (${rango}): va igual, lo decide la mesa`);
+    return x;
+  };
+  const otro = await pedir();
+  if(!otro) return cancelar('se canceló');
+  const spDe = t => { const r = (fichasPub.get(String(t.fichaId || '')) || {}).resumen || {}; return {sp: Math.max(0, num(r.sp)), max: Math.max(0, num(r.spMax))}; };
+  const mi = spDe(yo[1]), su = spDe(otro.t), nom = nombreDe(otro.t);
+  const lado = await Confirmar.elegir(`🔋 ¿Para qué lado van los SP? Se tira ${esc(msg.formula || '1d6+2')}. Vos: ${fmt(mi.sp)} de ${fmt(mi.max)} · ${esc(nom)}: ${fmt(su.sp)} de ${fmt(su.max)}.`,
+    {titulo: msg.nombre, icono: '🔋', no: 'Cancelar', opciones: [
+      {valor: 'dar', texto: `Darle SP a ${nom}`, detalle: 'salen de los tuyos'},
+      {valor: 'sacar', texto: `Sacarle SP a ${nom}`, detalle: 'vienen para vos'}]});
+  if(lado !== 'dar' && lado !== 'sacar') return cancelar('se canceló');
+  const r = tirarDados(msg.formula || '1d6+2') || {formula: '1d6+2', rolls: [], total: 0};
+  const da = lado === 'dar' ? {id: yo[0], t: yo[1], s: mi} : {id: otro.id, t: otro.t, s: su};
+  const recibe = lado === 'dar' ? {id: otro.id, t: otro.t, s: su} : {id: yo[0], t: yo[1], s: mi};
+  const n = Combatiente.transferirSpCantidad(r.total, da.s.sp, recibe.s.sp, recibe.s.max);
+  const tiradaTxt = `${r.formula} = ${r.rolls.length ? '[' + r.rolls.join('+') + ']' + (r.mod ? (r.mod > 0 ? '+' : '') + r.mod : '') + ' = ' : ''}${r.total}`;
+  if(n <= 0){ mesaLinea(`🔋 ${msg.nombre} (${tiradaTxt}): ${da.s.sp <= 0 ? nombreDe(da.t) + ' no tiene SP para dar' : nombreDe(recibe.t) + ' ya tiene los SP llenos'}`, 'recordatorio'); return; }
+  try{
+    await EstadosAplicar.encolarPj({fichaId: da.t.fichaId, duenoUid: da.t.duenoUid, spec: {nombre: 'Transferir SP', sp: -n, polaridad: 'debuff', detalle: `Dio ${n} SP (${msg.nombre}).`}, origen: msg.nombre});
+    await EstadosAplicar.encolarPj({fichaId: recibe.t.fichaId, duenoUid: recibe.t.duenoUid, spec: {nombre: 'Transferir SP', sp: n, polaridad: 'buff', detalle: `Recibió ${n} SP (${msg.nombre}).`}, origen: msg.nombre});
+    mesaLinea(`🔋 ${msg.nombre} (${tiradaTxt}): ${nombreDe(da.t)} le pasa ${n} SP a ${nombreDe(recibe.t)}${n < r.total ? ` (salió ${r.total}; ${da.s.sp < r.total ? 'no tenía más' : 'no le entraban más'})` : ''}`, 'recordatorio');
+  }catch(err){
+    console.error('No se pudo hacer Transferir SP:', err);
+    mesaLinea(`🔋 ${msg.nombre}: no se pudo aplicar — a mano: ${nombreDe(da.t)} −${n} SP, ${nombreDe(recibe.t)} +${n} SP`, 'alerta-roja');
+  }
+}

@@ -79,7 +79,7 @@ const GuiaDiseno = (() => {
         {n: 'Curación', d: 'Curar HP o transferir SP entre aliados.', ej: 'Heal, Transferir SP', e: 'mano'},
         {n: 'Escudos y armadura temporal', d: 'Absorber daño o dar Defensa y resistencias por poco tiempo (Flash).', ej: 'Shield, Endurecimiento', e: 'mano'},
         {n: 'Movilidad aliada', d: 'Marcar casillas que dan No2 extra a quien las pisa.', ej: 'Acelerador', e: 'falta'},
-        {n: 'Repetir tiradas', d: 'Dejar que un aliado vuelva a tirar.', ej: 'Re-roll', e: 'falta'},
+        {n: 'Repetir tiradas', d: 'Dejar que un aliado vuelva a tirar.', ej: 'Golpe de suerte', e: 'auto'},
         {n: 'Daño sagrado', d: 'Un ataque inesquivable de daño "holy".', ej: 'Smite', e: 'mano'},
       ]},
     {id: 'debuffer', ico: '☠️', n: 'Debuffer', resumen: 'Maldice y debilita: estados en contra, venenos y sangre.',
@@ -135,7 +135,7 @@ const GuiaDiseno = (() => {
     ['Escarcha', 'debuff', '−1 a los No2 máximos.'], ['Sentado', 'debuff', 'Evasión a la mitad; no ataca.'],
     ['Regeneración', 'buff', 'Recupera HP por turno.'], ['Hypeado', 'buff', 'Bonos por emoción (ver el manual).'],
     ['Invulnerable', 'buff', 'Los golpes no hacen nada.'], ['Inmunidad a CC', 'buff', 'Ignora los controles.'],
-    ['Espinas', 'buff', 'Daña a quien lo golpea cuerpo a cuerpo (1/4 del golpe).'], ['Espejo', 'buff', 'Devuelve 1/4 del daño especial que recibe, a cualquier distancia (la pareja de las Espinas).'], ['Barrera / Vida extra', 'buff', 'Barra de HP extra que se recarga.'],
+    ['Espinas', 'buff', 'Daña a quien lo golpea cuerpo a cuerpo (1/4 del golpe). Solo golpes directos: ni áreas ni daño indirecto.'], ['Espejo', 'buff', 'Devuelve 1/4 del daño especial que recibe, a cualquier distancia (la pareja de las Espinas). Solo ataques directos: ni áreas ni daño indirecto.'], ['Barrera / Vida extra', 'buff', 'Barra de HP extra que se recarga.'],
     ['Vida extra', 'buff', 'HP sobre el máximo, sin tope ni recarga.'], ['Afortunado', 'buff', 'Tira dos veces y elige la mejor.'],
     ['Sangre pura', 'buff', 'Inmunidad a ciertos estados de sangre.'], ['Coagulación', 'buff', 'Resiste el Sangrado.'],
     ['Blindado', 'buff', 'Defensa extra por un tiempo.'], ['Sigilo', 'buff', 'No te ven; te delata el cono de un rival.'],
@@ -227,7 +227,7 @@ const GuiaDiseno = (() => {
       if(r.p === 'arma') return `<h2>Diseñar un arma</h2><p>Primero, <b>qué define a un arma</b>; después, de qué familia es y qué efectos suele tener.</p>${AVISO}
         <h3>1 · Qué define a un arma</h3><div class="gd-grid">${ARMA_BASE.map(b => `<div class="gd-card"><b>${esc(b.n)}</b><small>${esc(b.d)}</small></div>`).join('')}</div>
         <h3>2 · ¿De qué familia es?</h3><div class="gd-grid">${FAMILIAS.map(f => `<button class="gd-card" data-ir="familia:${f.id}"><span class="ico">${f.ico}</span><b>${esc(f.n)}</b><small>${esc(f.resumen)}</small><span><span class="gd-chip casa">🏠 ${esc(f.casa)}</span></span></button>`).join('')}</div>
-        <h3>3 · ¿Qué otros efectos puede tener?</h3><div class="gd-grid"><button class="gd-card" data-ir="efectosArma"><span class="ico">🎁</span><b>Ver todos los efectos</b><small>La grilla completa de efectos al golpear, con cuáles son de casa de cada familia.</small></button></div>`;
+        <h3>3 · ¿Qué otros efectos puede tener?</h3><div class="gd-grid"><button class="gd-card" data-ir="efectosArma"><span class="ico">💥</span><b>Ver todos los efectos</b><small>La grilla completa de efectos al golpear, con cuáles son de casa de cada familia.</small></button></div>`;
       if(r.p === 'familia'){
         const f = FAMILIAS.find(x => x.id === r.x);
         const casa = EFECTOS_ARMA.filter(e => e.casa.includes(f.id)), comp = EFECTOS_ARMA.filter(e => !e.casa.includes(f.id) && e.comp.includes(f.id)), otras = EFECTOS_ARMA.filter(e => !e.casa.includes(f.id) && !e.comp.includes(f.id));
@@ -238,7 +238,7 @@ const GuiaDiseno = (() => {
       }
       if(r.p === 'efectosArma'){
         const lista = filtroEfecto ? EFECTOS_ARMA.filter(e => e.casa.includes(filtroEfecto) || e.comp.includes(filtroEfecto)) : EFECTOS_ARMA;
-        return `<h2>🎁 Efectos para un arma</h2><p>Todo lo que un arma puede dejar en el golpeado. Filtrá por familia para ver cuáles son de casa (🏠) o están habilitados en ella (🤝). El <b>peso</b> mide cuánto pesa el efecto en combate: servirá para calcular la calidad y el precio de un arma (por ahora son valores provisorios).</p>${AVISO}
+        return `<h2>💥 Efectos para un arma</h2><p>Todo lo que un arma puede dejar en el golpeado. Filtrá por familia para ver cuáles son de casa (🏠) o están habilitados en ella (🤝). El <b>peso</b> mide cuánto pesa el efecto en combate: servirá para calcular la calidad y el precio de un arma (por ahora son valores provisorios).</p>${AVISO}
           <div class="gd-filtros"><button data-filtro="" class="${!filtroEfecto ? 'on' : ''}">Todos</button>${FAMILIAS.filter(f => EFECTOS_ARMA.some(e => e.casa.includes(f.id) || e.comp.includes(f.id))).map(f => `<button data-filtro="${f.id}" class="${filtroEfecto === f.id ? 'on' : ''}">${f.ico} ${esc(f.n)}</button>`).join('')}</div>
           <div class="gd-grid">${lista.map(carta(filtroEfecto)).join('')}</div>
           <div class="gd-leyenda">Los efectos de arma se <b>recuerdan y se tiran</b> en la Mesa; aplicarlos sobre el rival sigue siendo a mano, a propósito.</div>`;

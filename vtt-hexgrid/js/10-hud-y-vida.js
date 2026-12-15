@@ -189,7 +189,7 @@ function hudHtml(t){
     // 💨 Desinvocar (dueño, 2026-12-14: «que las invocaciones, en el menú inicial de botones redondos alrededor del token, tengan un botón para
     // desinvocar»): su dueño (o quien tiene el control) o el GM. La invocación se duerme y el token se va (js/54), como al no mantenerla.
     (!pausaSoloMirar() && esTokenInv(t) && (propio || soyGM) && !(typeof tokenCaido === 'function' && tokenCaido(t)) ? icono('desinvocar', '💨', 'Desinvocar: se va del mapa (queda dormida en la ficha)') : '') +
-    (conRayo && !pausaSoloMirar() && hudSentado(t) ? icono('levantarse', '🧍', 'Levantarse: está Sentado; cuesta 1 No2 (lo mismo que en la Botonera)') : '') +
+    (conRayo && !pausaSoloMirar() && hudSentado(t) ? icono('levantarse', '🧍', 'Levantarse: está Sentado; cuesta 1 No2 (lo mismo que en la Botonera)').replace('hud-circulo icono', 'hud-circulo icono hud-brilla') : '') +   // ✨ con brillo, para que se vea primero (dueño, 2026-12-15)
     (conRayo ? icono('rayo', '⚡', propio ? 'Abrir la Botonera (atajo: B, la de tu personaje principal)' : 'Abrir las Acciones del creep') : '') +
     // 🛡 Equipo y mochila (dueño, 2026-12-01: «que los jugadores puedan abrir su equipo+mochila de manera más directa… al menú inicial»): antes, en el ⋯.
     (propio && !t.fichaId.includes(SEP_INVOCACION) ? icono('equipo', '🛡️', 'Equipo y mochila: ver lo que llevás puesto y cambiarlo (atajo: I)') : '') +

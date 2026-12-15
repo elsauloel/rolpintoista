@@ -799,6 +799,7 @@
     'Carnero de risco': ['pradera', 'tundra'],
     'Yeti joven': ['tundra'],
     'Roca viva': ['cuevas y minas', 'ruinas'],
+    'Toro de las cumbres': ['tundra'],
   };
   window.CREEPS_HABITATS = HABITATS;
   function bestia(c){
@@ -1247,6 +1248,15 @@
     pasivas: ['Cuerpo de piedra'], habilidades: ['Rodar al frente', 'Desprendimiento'],
     trofeo: {nombre: 'Trozo de roca viva'},
     estrategia: 'Tanque. Rueda delante del que van a golpear y se come el golpe; al que se le pega, le caen piedras encima. Su punto débil: los martillos y mazas, y el ácido.'});
+
+  // 🐂 Toro de las cumbres (dueño, 2026-12-15; en el boceto, «Yak lanudo»: «vamos con toro de las cumbres… el resto está ok»)
+  bestia({linea: 'B-MON-T4', zona: 'montañas', nombre: 'Toro de las cumbres', rol: 'tanque', rolTxt: 'tanque', nivel: 1, atrib: [11, 8, 6, 6, 2],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Cuernos anchos', tipoDado: 8, peso: 1, detalle: 'Tipo 8 · 1 dado'},
+    armadura: {nombre: 'Lana espesa', mods: [{stat: 'def', val: 4}, {stat: 'armadmg', val: 1}, {stat: 'tipo1', val: 1}, {stat: 'reshielo', val: 1}],
+      detalle: 'Defensa +4 · Defensa especial +1 · Res. crítico Tipo 4 +1 · Res. hielo +1.'},
+    pasivas: [['Pellejo grueso', 'Cuero duro']], habilidades: ['Estampida', 'Pisar la pata'],
+    trofeo: {nombre: 'Mechón de lana de las cumbres'},
+    estrategia: 'Tanque. Atropella al que se adelanta y le corta el turno; al que intenta escaparse le pisa la pata y lo deja rengo. Su punto débil: es lento, y la magia y el fuego le entran de lleno.'});
 
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;

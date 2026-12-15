@@ -2072,6 +2072,11 @@
     sp.detalle = '⚡ Flash. Se sacude y le caen piedras encima a los de al lado: su Constitución contra cada rival pegado; al que no se salva le hace daño y le deja 1 de Demora. Cuesta 3 SP, o cooldown 3.';
     sp.ataqueTxt = 'Flash: onda alrededor; su Constitución contra la Res.CC o la Evasión de cada rival pegado; la diferencia de daño (directo) y 1 de Demora';
     Object.assign(sp.duelo, {tira: 'con', efectos: [{nombre: 'Demora', stacks: 1, detalle: 'Baja 1 lugar en el orden de turnos.'}]}); });
+  // 🐂 Toro de las cumbres (dueño, 2026-12-15: «vamos con estampida y pisar la pata»)
+  BV('Estampida', 'Takle', ['bestia'], ['cuernos y astas'], sp => {
+    sp.detalle = sp.detalle.replace('se le tira encima a un rival', 'se le viene encima a un rival con la cabeza gacha'); });
+  BV('Pisar la pata', 'Golpe a la rodilla', ['bestia'], ['cuerpo entero'], sp => {
+    sp.detalle = sp.detalle.replace('Un golpe seco a la rodilla: un ataque con su arma', 'Le pisa la pata con la pezuña: un ataque con su arma'); });
   // ⏱ +1 al cooldown (dueño, 2026-12-10): lo que muestra la biblioteca dice el cooldown nuevo (las recetas guardan el de antes; lo suma armarHab).
   lista.forEach(e => { if(!(e.datos && e.datos.sp && e.datos.sp.cdExacto)) e.detalle = U.cdTxtMas(e.detalle); });   // (🕳 Excavar: tal cual)
   window.HABS_CREEP_SINTESIS = SINTESIS;

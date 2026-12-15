@@ -76,7 +76,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 |---|---|---|---|---|
 | 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | ✅ 14 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas, Duende ladrón) | ✅ las 14 |
 | 2 | 🕳 Cuevas | ✅ cerrada (2026-12-12: las 14 aprobadas por el dueño; el Topo, la Rata y el Gusano revisados de nuevo el 2026-12-11/12) | Escorpión de cavernas, Luciérnaga de gas, Hongo de galería, Cangrejo de cueva, Golem de chatarra, Murciélago vampiro, Ciempiés gigante, Gusano de luz, Babosa ácida, Ajolote de las grietas | ✅ las diez |
-| 3 | ⛰ Montañas | boceto (2026-12-14), aprobado «a grandes rasgos»; el rango (Águila o Quebrantahuesos) y el mago (Zorro o Arpía) se deciden al llegar | Carnero de risco, Yeti joven, Roca viva, Toro de las cumbres, Leopardo de las nieves, Cabra montés, Tejón de las cumbres, Hurón de la montaña | ✅ el Carnero, el Yeti, la Roca, el Toro, el Leopardo, la Cabra, el Tejón y el Hurón |
+| 3 | ⛰ Montañas | boceto (2026-12-14), aprobado «a grandes rasgos»; de rango, el Puercoespín y la Arpía arquera; de magos, el Zorro de escarcha y la Arpía de tormenta (2026-12-15: «pongamos todas en la lista») | Carnero de risco, Yeti joven, Roca viva, Toro de las cumbres, Leopardo de las nieves, Cabra montés, Tejón de las cumbres, Hurón de la montaña | ✅ el Carnero, el Yeti, la Roca, el Toro, el Leopardo, la Cabra, el Tejón y el Hurón |
 | 4 | 🏛 Templos y ruinas | — | — | — |
 | 5 | ⚰ Cementerios y criptas | — | — | — |
 | 6 | 🚰 Alcantarillas y callejones | — | — | — |
@@ -377,15 +377,25 @@ Se mete bajo tierra, sale al lado del más débil y le muerde el tendón.
 
 ### 🏹 Rango
 
-**🦅 Águila de risco ♻** — ave · vara R2 Hostigador a distancia
-Vuela. Baja en picada, pega y vuelve a subir. Su Chillido deja Pajaritos.
-Alternativa: un 🦴 Quebrantahuesos que suelta piedras desde el aire.
+> (dueño, 2026-12-15: «para arrojar la piedra tiene que ponerse encima del token, pero a otra altura: es crear todo un sistema de reglas aparte… para
+> el rango pensaría en otra criatura que no sea un pájaro»; «las tres ideas me gustan… no me importa pasarme del número, no tienen que ser 14»): dos de rango.
+
+**🦔 Puercoespín de las rocas ✦** — mamífero · rango
+Lanza púas a distancia, de a una o en ráfaga corta; la púa clavada hace sangrar. De cerca también es incómodo: al que le pega, se le clavan.
+
+**🪶 Arpía arquera ✦** — criatura (mitad ave) · rango
+Tira con arco desde una saliente y se aleja volando. La arpía es una especie con variantes: esta es la de rango; la de tormenta, la maga.
+
+*Para más adelante (no de rango)*: el 🦅 Águila de risco ♻ y el 🦴 Quebrantahuesos, los dos atacando en picada («me gusta mucho la idea de un
+quebrantahuesos que ataque en picada, pero no como criatura de rango»).
 
 ### 🔮 Mago
 
 **🦊 Zorro de escarcha ✦** — mamífero mágico · vara M2 Mago de escarcha
 Aliento helado que congela y ralentiza. Es débil al fuego.
-Alternativa: la ⚡ Arpía de tormenta ♻ (era nivel 3), con vara M3 Mago del rayo. Es medio humanoide, por eso la dejé como segunda opción.
+
+**⚡ Arpía de tormenta ♻** (era nivel 3) — criatura (mitad ave) · vara M3 Mago del rayo
+La variante maga de la arpía: llama al rayo desde el aire. (dueño, 2026-12-15: «para el mago haría los dos»)
 
 ### ✚ Support
 
@@ -398,7 +408,8 @@ Se para en dos patas y silba: avisa a los suyos (iniciativa, No2) y los anima.
 Vuela. Graznido que baja la puntería y Presagio que marca a un rival.
 
 **🦙 Guanaco escupidor ✦** — mamífero · vara D2 Tóxico
-Escupitajo asqueroso: tóxico, y además baja la puntería del que lo recibe.
+Escupitajo asqueroso: tóxico, y además baja la puntería del que lo recibe. (dueño, 2026-12-15: el escupitajo no hace daño físico; va como
+debuffer, no de rango)
 
 **🦅 Cóndor carroñero ✦** — ave · vara D3 Ladrón de fuerzas
 Vuela en círculos sobre el más débil, lo marca y le roba las fuerzas.
@@ -408,8 +419,8 @@ Vuela en círculos sobre el más débil, lo marca y le roba las fuerzas.
 ### Para decidir
 
 1. ¿Te gusta el abanico así, o cambiás alguna bestia?
-2. ¿Rango: el Águila de risco o el Quebrantahuesos?
-3. ¿Mago: el Zorro de escarcha o la Arpía de tormenta?
+2. ~~¿Rango: el Águila de risco o el Quebrantahuesos?~~ ✅ (2026-12-15) ninguno: el Puercoespín de las rocas y la Arpía arquera.
+3. ~~¿Mago: el Zorro de escarcha o la Arpía de tormenta?~~ ✅ (2026-12-15) los dos.
 4. ¿Por cuál arrancamos el diseño completo? Yo empezaría por el Carnero de risco.
 
 ## 🗺 Hábitats (dueño, 2026-12-11: «va a haber más de una criatura que va a estar disponible para distintos paisajes… un lobo puede estar en un bosque y en una montaña»; aprobados ese día)

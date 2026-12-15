@@ -1041,8 +1041,9 @@ const Combatiente = (() => {
      araña) o una red de soga con pesitos (la Red de caza, la Red de un creep); las trampas de telaraña y de red, en el piso. Viaja en
      `soltar.visual` y lo público lo lleva como `atrapa`. Las copias viejas (sin el dato) se reconocen por el nombre de lo que lo lanzó. */
   /* 🗡 Remate / Ir por el herido (dueño, 2026-10-23, choque pesado, «remate», escalonado): cuántos dados de más según la vida que le queda al
-     objetivo (`frac` = vida / vida máxima, de 0 a 1): la mitad o menos +2, un cuarto o menos +3; si no, 0. */
-  const REMATE_ESCALONES = [[0.25, 3], [0.5, 2]];
+     objetivo (`frac` = vida / vida máxima, de 0 a 1): la mitad o menos +2, un cuarto o menos +3; con más de la mitad, +1 (dueño, 2026-12-15:
+     «con el rival con más de la mitad de la vida te da más un dado… entonces siempre hace algo»; antes, 0). Sin vida (0) o sin saber, 0. */
+  const REMATE_ESCALONES = [[0.25, 3], [0.5, 2], [Infinity, 1]];
   const remateDados = frac => { const f = Number(frac); if(!Number.isFinite(f) || f <= 0) return 0; const e = REMATE_ESCALONES.find(([tope]) => f <= tope); return e ? e[1] : 0; };
   /* 😤 Golpe desesperado (dueño, 2026-10-26, choque liviano, escalonado por la vida PROPIA): con más de la mitad, frecuente +1, potente +2 y +1 al daño;
      con la mitad o menos, +2, +4 y +3; con un cuarto o menos, además +2 PdG (el potente al doble desde el 2026-11-05, dueño). `frac`: la vida que le queda, de 0 a 1. */

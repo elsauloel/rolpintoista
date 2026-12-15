@@ -149,8 +149,8 @@
   // +2 dados del Tipo de su arma; un cuarto o menos, +3. Lo de un ataque y 2 SP, o cooldown 3. La vida la mira el mapa al elegir el objetivo (js/69).
   // Original: «Un golpe de gracia contra alguien herido: si el objetivo tiene menos de la mitad de HP, +1 dado (a mano).»
   [['Remate', 'hd', 'Un golpe de gracia contra alguien herido'], ['Ir por el herido', 'b', 'Huele la debilidad y va por ella']].forEach(([nombre, razas, como]) =>
-    H(nombre, 'D', razas, 'me', 3, aA(`${como}: un ataque con su arma. Si el objetivo tiene la mitad de la vida o menos, suma +2 dados del Tipo de su arma; si tiene un cuarto o menos, +3. Si está más sano, va como un ataque común.`,
-      {}, 'va al duelo como un ataque: +2 dados si el objetivo tiene la mitad de la vida o menos, +3 si tiene un cuarto o menos', 2, [], {remate: true})));
+    H(nombre, 'D', razas, 'me', 3, aA(`${como}: un ataque con su arma que suma dados del Tipo de su arma según la vida que le queda al objetivo: +1 si tiene más de la mitad, +2 si tiene la mitad o menos, +3 si tiene un cuarto o menos.`,
+      {}, 'va al duelo como un ataque: +1 dado (más de la mitad de la vida), +2 (la mitad o menos) o +3 (un cuarto o menos)', 2, [], {remate: true})));   // (+1 con más de la mitad: dueño, 2026-12-15)
   // 🗡 Auditada (dueño, 2026-10-21; choque liviano, «por la espalda»): la versión fuerte de la Puñalada por la espalda.
   H('Puñalada trapera', 'D', 'hd', 'e', 4, aA('Un ataque con su arma desde la espalda del objetivo, con +1 dado de su arma al daño y Crítico frecuente +1; si además viene en sigilo, el doble de dados de su arma, más el dado de la espalda. Cuesta lo de un ataque y 4 SP, o cooldown 4.',
     {}, 'un ataque con su arma; por la espalda +1 dado y Crítico frecuente +1; en sigilo, el doble de dados del arma y el +1 dado', 4, [], {punalada: 'trapera'}));

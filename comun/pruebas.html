@@ -53,7 +53,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=roca1215"></script>
+<script src="combatiente.js?v=remate1215"></script>
 <script src="creep-calculo.js?v=apuresp1"></script>
 <script src="creep-botonera.js?v=20261214cm2"></script>
 <script src="creep-acciones.js?v=20261214cm2"></script>
@@ -137,7 +137,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="clases-personaje.js?v=20261202piedra"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=cabra1215"></script>
-<script src="skills-creep-base.js?v=tejon1215"></script>
+<script src="skills-creep-base.js?v=remate1215"></script>
 <script src="creeps-esenciales.js?v=tejon1215"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
@@ -9644,12 +9644,12 @@ prueba('🕸 lo que atrapa, a la vista (2026-10-23): la telaraña o la red viaja
     ['Pergamino de red Nerubian', 'Tela de araña', 'Telaraña oculta', 'Red de caza', 'Red', 'Muro de piedra', 'Pared de fuego'].map(Combatiente.atrapaDeNombre)],
     ['telarana', 'red', {}, ['telarana', 'telarana', 'telarana', 'red', 'red', '', '']]);
 });
-prueba('🗡 Remate / Ir por el herido (2026-10-23, escalonado): +2 dados con la mitad de la vida o menos, +3 con un cuarto o menos; la habilidad lleva remate al duelo', () => {
+prueba('🗡 Remate / Ir por el herido (2026-10-23, escalonado; 2026-12-15: +1 con más de la mitad): +2 dados con la mitad de la vida o menos, +3 con un cuarto o menos; la habilidad lleva remate al duelo', () => {
   const arma = d => armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === d).datos, 2);
   const h = arma('Remate'), b = arma('Ir por el herido');
   const a = Combatiente.ataqueConArreglos({nombre: 'Remate'}, h.duelo, {arma: {nombre: 'Garrote', tipoDado: 6}, alcance: 1});
   igual([[1, 0.6, 0.5, 0.3, 0.25, 0.1, 0, null].map(Combatiente.remateDados), !!(a && a.remate), !!b, !!(b && b.duelo && b.duelo.remate), HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Remate').etiquetas.includes('auditada')],
-    [[0, 0, 2, 2, 3, 3, 0, 0], true, true, true, true]);
+    [[1, 1, 2, 2, 3, 3, 0, 0], true, true, true, true]);   // (+1 con más de la mitad: dueño, 2026-12-15)
 });
 prueba('🌱 Las habilidades de los creeps de «El origen» entre las de fábrica (2026-10-23): 51 (los gritos y las curaciones se sintetizaron), sin auditar, con su rol y su concepto; se copian tal cual; las que chocan, con «(El origen)»', () => {
   const o = HABILIDADES_CREEP_BASE.filter(e => e.etiquetas.includes('de El origen'));

@@ -2089,6 +2089,9 @@
   // 🦡 Tejón de las cumbres (dueño, 2026-12-15: «morder la herida e ir por el herido… a ir por el herido le vamos a poner oler la sangre»)
   BV('Oler la sangre', 'Ir por el herido', ['bestia'], ['colmillos y mandíbulas'], sp => {
     sp.detalle = sp.detalle.replace('Huele la debilidad y va por ella', 'Huele la sangre y va por el que está peor'); });
+  // 🐾 Hurón de la montaña (dueño, 2026-12-15: «que tenga excavar como skill, y ojo de asesino… mordida al tendón»)
+  BV('Mordida al tendón', 'Ojo de asesino', ['bestia'], ['colmillos y mandíbulas'], sp => {
+    sp.detalle = sp.detalle.replace('Fija la mirada en el punto débil y pega', 'Va derecho al tendón y muerde'); });
   // ⏱ +1 al cooldown (dueño, 2026-12-10): lo que muestra la biblioteca dice el cooldown nuevo (las recetas guardan el de antes; lo suma armarHab).
   lista.forEach(e => { if(!(e.datos && e.datos.sp && e.datos.sp.cdExacto)) e.detalle = U.cdTxtMas(e.detalle); });   // (🕳 Excavar: tal cual)
   window.HABS_CREEP_SINTESIS = SINTESIS;

@@ -76,7 +76,7 @@ Pedido del dueño (2026-12-08): «vamos a encarar el bestiario… zona por zona�
 |---|---|---|---|---|
 | 1 | 🌲 Bosque | ✅ aprobado (2026-12-08) | ✅ 14 de 14 (Jabalí, Hormiga soldado, Oso pardo joven, Musgo carnívoro, Ciervo astado, Lobo gris, Búho cazador, Avispón, Araña tejedora, Luciérnaga chispeante, Abeja obrera, Yarará, Hongo de esporas, Duende ladrón) | ✅ las 14 |
 | 2 | 🕳 Cuevas | ✅ cerrada (2026-12-12: las 14 aprobadas por el dueño; el Topo, la Rata y el Gusano revisados de nuevo el 2026-12-11/12) | Escorpión de cavernas, Luciérnaga de gas, Hongo de galería, Cangrejo de cueva, Golem de chatarra, Murciélago vampiro, Ciempiés gigante, Gusano de luz, Babosa ácida, Ajolote de las grietas | ✅ las diez |
-| 3 | ⛰ Montañas | boceto (2026-12-14), aprobado «a grandes rasgos»; el rango (Águila o Quebrantahuesos) y el mago (Zorro o Arpía) se deciden al llegar | Carnero de risco, Yeti joven, Roca viva, Toro de las cumbres, Leopardo de las nieves, Cabra montés, Tejón de las cumbres | ✅ el Carnero, el Yeti, la Roca, el Toro, el Leopardo, la Cabra y el Tejón |
+| 3 | ⛰ Montañas | boceto (2026-12-14), aprobado «a grandes rasgos»; el rango (Águila o Quebrantahuesos) y el mago (Zorro o Arpía) se deciden al llegar | Carnero de risco, Yeti joven, Roca viva, Toro de las cumbres, Leopardo de las nieves, Cabra montés, Tejón de las cumbres, Hurón de la montaña | ✅ el Carnero, el Yeti, la Roca, el Toro, el Leopardo, la Cabra, el Tejón y el Hurón |
 | 4 | 🏛 Templos y ruinas | — | — | — |
 | 5 | ⚰ Cementerios y criptas | — | — | — |
 | 6 | 🚰 Alcantarillas y callejones | — | — | — |
@@ -370,8 +370,10 @@ Chiquito y feroz: muerde y desgarra (Sangrado). Cuanto más herido está el riva
 
 > ✅ **Aprobado y programado (2026-12-15) como «Tejón de las cumbres»** (era «Glotón»). Con 8 · Fue 6 · Agi 9 · Des 8 · Esp 2. **Dientes y garras** Tipo 4, Sangrado 50 % (como el Facón de paisano). **Pelaje oscuro y duro**: Defensa +2, Evasión +1. **Morder la herida** y **Oler la sangre** (Ir por el herido). Pasiva nueva **Ensañamiento** (en el pool, 1 de Job): +2 al daño contra cualquiera que tenga un debuff; la suma el mapa al aplicar el daño (js/65 `ensanaBono`) y lo dice en la Mesa. Trofeo: Garra de tejón de las cumbres. Hábitats: montañas, tundra y bosque.
 
-**🐾 Armiño de las nieves ✦** — mamífero · vara L3 Asesino de las sombras
-Blanco sobre la nieve: se camufla (sigilo) y muerde por la espalda.
+**🐾 Hurón de la montaña ✦** (era «Armiño de las nieves») — mamífero · vara L3 Asesino de las sombras
+Se mete bajo tierra, sale al lado del más débil y le muerde el tendón.
+
+> ✅ **Aprobado y programado (2026-12-15: «así está bien, ponele de la montaña»)** (era «Armiño de las nieves»: «armiño es una palabra que acá no usamos»). Con 7 · Fue 5 · Agi 9 · Des 10 · Esp 2. **Dientes finos** Tipo 4 +1, Crítico frecuente +1 (como el Punzón de hielo de su vara). **Pelaje de invierno**: Defensa +2, Defensa especial +1, Sigilo +1. **Excavar** (solo, sin piezas) y **Mordida al tendón** (Ojo de asesino); pasiva **Ojo crítico**. Trofeo: Cola de hurón. Hábitats: montañas, pradera, cuevas y minas.
 
 ### 🏹 Rango
 

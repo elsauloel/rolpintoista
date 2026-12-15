@@ -576,6 +576,24 @@ const CreepEditor = (() => {
     sc.habilidades.push(h);
     return `${h.nombre} agregada a ${sc.nombre || 'el creep'} (nivel ${sc.nivel || 1})${avisoJugador(h)}`;
   }
+  /* 🧩 Excavar a elección (dueño, 2026-12-15: «que al seleccionar excavar puedas elegir excavar solo, excavar con el golpe que pega al salir y
+     excavar con temblor; puede ser solo excavar con una de las dos o excavar con las dos»): al agregarlo desde la biblioteca, una ventanita
+     ofrece las piezas que el creep todavía no tiene (Golpe subterráneo, Temblor subterráneo). Devuelve las piezas elegidas (ya calculadas con
+     el nivel del creep), [] si va solo, o null si se canceló. */
+  const PIEZAS_EXCAVAR = [{nombre: 'Golpe subterráneo', es: x => !!x.emerger, txt: 'con el golpe al salir', det: '+3 PdG y Crítico frecuente +1, sin Parry; Rengo'},
+    {nombre: 'Temblor subterráneo', es: x => !!x.temblorAbajo, txt: 'con el temblor', det: 'desde abajo: Sentado a los pegados; con 1 a 4 en un d10 sale'}];
+  async function piezasExcavar(sc, h, viejaId){
+    if(!h || !h.excavar || h.piezaDe || h.para === 'jugador') return [];
+    const ya = (sc.habilidades || []).filter(x => x && x.piezaDe && x.id !== viejaId);
+    const faltan = PIEZAS_EXCAVAR.filter(p => !ya.some(p.es)).map(p => ({...p, ent: catalogoHabsCrudo().find(e => e.nombre === p.nombre && e.datos)})).filter(p => p.ent);
+    if(!faltan.length || typeof Confirmar === 'undefined' || !Confirmar.elegir) return [];
+    const ops = [{valor: [], texto: '🕳 Excavar solo', detalle: 'se mete y sale, nada más'},
+      ...faltan.map(p => ({valor: [p], texto: `🕳 Excavar ${p.txt}`, detalle: p.det}))];
+    if(faltan.length > 1) ops.push({valor: faltan, texto: '🕳 Excavar con el golpe y el temblor', detalle: 'las dos piezas'});
+    const elegidas = await Confirmar.elegir(`¿Con qué piezas va Excavar en ${sc.nombre || 'el creep'}? Cada pieza es una habilidad aparte, con su costo y su cooldown, que aparece adentro de la tarjeta de Excavar.`,
+      {titulo: 'Excavar', icono: '🧩', opciones: ops});
+    return elegidas ? elegidas.map(p => habDeBiblioteca(sc, structuredClone(p.ent.datos), metaHab(p.ent))) : null;
+  }
   /* El catálogo de habilidades para un creep (comun/skills-creep-base.js + lo subido): se elige una, se calcula con su nivel y se agrega
      o, con reemplazarId (↻ Reemplazar del Ver), pisa esa habilidad. op = {reemplazarId, alElegir(h, viejaId), alCrearDeCero(viejaId),
      alVer(datos, ent)?}. */
@@ -617,7 +635,14 @@ const CreepEditor = (() => {
       subtitulo: x => paraDeDatos(x.datos) === 'jugador' ? ` · ${PARA_TXT.jugador}`
         : ` · ${PARA_TXT.creep} · ` + (x.datos.sp ? `${x.etiquetas.includes('lenta') ? 'lenta' : 'rápida'} · escala con el nivel del creep` : `${x.datos.cdArranca ? 'lenta' : 'rápida'} · valores fijos`),
       ...(op.alVer ? {alVer: op.alVer} : {}),
-      alElegir: (datos, meta) => op.alElegir && op.alElegir(habDeBiblioteca(sc, datos, meta), vieja ? vieja.id : null),
+      alElegir: async (datos, meta) => {
+        if(!op.alElegir) return;
+        const h = habDeBiblioteca(sc, datos, meta), viejaId = vieja ? vieja.id : null;
+        const piezas = await piezasExcavar(sc, h, viejaId);   // 🧩 Excavar: solo, con el golpe, con el temblor o con los dos
+        if(!piezas) return;
+        await op.alElegir(h, viejaId);
+        for(const p of piezas) await op.alElegir(p, null);
+      },
       grupos: HABS_CREEP_GRUPOS,
     });
   }
@@ -913,5 +938,5 @@ const CreepEditor = (() => {
 
   return {MODOS_HAB_CREEP, PASOS_HAB_CREEP, HC_STATS_SECUNDARIOS, statLabel, opcionesStat, opcionesEstadosHtml, crear,
     textoEstadoAgregado, crearEstado,
-    LEGADO_HABS, paraDeDatos, PARA_TXT, habDeBiblioteca, avisoJugador, metaHab, HABS_CREEP_GRUPOS, subirHab, ponerHab, elegirDeBiblioteca, catalogoHabs};
+    LEGADO_HABS, paraDeDatos, PARA_TXT, habDeBiblioteca, avisoJugador, metaHab, HABS_CREEP_GRUPOS, subirHab, ponerHab, elegirDeBiblioteca, catalogoHabs, piezasExcavar};
 })();

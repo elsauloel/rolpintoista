@@ -467,3 +467,5 @@ lugar me parece bárbaro». Todas ✅ auditadas, con ⚙ Automatizado. Código d
   oportunidad para nadie). Si el rival es Inamovible (Botas de estibador…), tira esa chance: si le sale, no se mueve nadie. Lo de un ataque y 2 SP,
   o cooldown 3.
 - No se hicieron las versiones de bestia (a pedido).
+
+- **🧩 Excavar a elección (dueño, 2026-12-15)**: «que al seleccionar excavar puedas elegir excavar solo, excavar con el golpe que pega al salir y excavar con temblor». Al agregar Excavar a un creep desde la biblioteca sale una ventanita: solo, con el golpe (Golpe subterráneo), con el temblor (Temblor subterráneo) o con los dos; solo ofrece las piezas que el creep todavía no tiene (`CreepEditor.piezasExcavar`, comun/creep-editor.js). Las piezas siguen siendo habilidades aparte, que la tarjeta de Excavar muestra adentro.

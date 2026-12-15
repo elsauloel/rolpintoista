@@ -803,6 +803,7 @@
     'Leopardo de las nieves': ['tundra'],
     'Cabra montés': ['pradera'],
     'Tejón de las cumbres': ['tundra', 'bosque'],
+    'Hurón de la montaña': ['pradera', 'cuevas y minas'],
   };
   window.CREEPS_HABITATS = HABITATS;
   function bestia(c){
@@ -1290,6 +1291,15 @@
     pasivas: ['Ensañamiento'], habilidades: ['Morder la herida', 'Oler la sangre'],
     trofeo: {nombre: 'Garra de tejón de las cumbres'},
     estrategia: 'Liviano. Va por el que ya está golpeado: lo hace sangrar, se ensaña con el que está mal y lo remata. Su punto débil: poca vida; si lo encaran entre varios, no aguanta.'});
+
+  // 🐾 Hurón de la montaña (dueño, 2026-12-15; en el boceto, «Armiño de las nieves»: «armiño es una palabra que acá no usamos… así está bien,
+  // ponele de la montaña»): el liviano asesino; Excavar (la del Topo) y Mordida al tendón (Ojo de asesino); Ojo crítico.
+  bestia({linea: 'B-MON-L3', zona: 'montañas', nombre: 'Hurón de la montaña', rol: 'liviano', rolTxt: 'asalto', nivel: 1, atrib: [7, 5, 9, 10, 2],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Dientes finos', tipoDado: 4, peso: 1, fijo: 1, mods: [{stat: 'crit', val: 1}], detalle: 'Tipo 4 · 1 dado + 1 · Crítico frecuente +1'},   // (como el Punzón de hielo de su vara)
+    armadura: {nombre: 'Pelaje de invierno', mods: [{stat: 'def', val: 2}, {stat: 'armadmg', val: 1}, {stat: 'sigilo', val: 1}], detalle: 'Defensa +2 · Defensa especial +1 · Sigilo +1.'},
+    pasivas: ['Ojo crítico'], habilidades: ['Excavar', 'Mordida al tendón'],
+    trofeo: {nombre: 'Cola de hurón'},
+    estrategia: 'Liviano asesino. Se mete bajo tierra, sale al lado del que está más débil y le muerde el tendón buscando el crítico. Su punto débil: muy poca vida; si lo pescan arriba, cae rápido.'});
 
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;

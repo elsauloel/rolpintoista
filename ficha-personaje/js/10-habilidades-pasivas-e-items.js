@@ -325,7 +325,7 @@ function habDeClase(claseId, habId){
    o con el temblor (2 de Job), o con los dos (3). → {golpe, temblor} o null (canceló). */
 function elegirPiezasExcavar(nombre){
   return Confirmar.elegir(`¿Con qué piezas querés ${nombre}? Lo que no elijas no se ofrece al usarla.`, {titulo: nombre, icono: '🧩', opciones: [
-    {valor: {golpe: true, temblor: false}, texto: '🕳 Con el golpe al salir · 2 de Job', detalle: 'al salir apuñalando: más PdG, sin Parry; deja Rengo'},
+    {valor: {golpe: true, temblor: false}, texto: '🕳 Con el golpe al salir · 2 de Job', detalle: 'al salir apuñalando: +2 PdG, sin Parry ni bloqueo; deja Rengo'},
     {valor: {golpe: false, temblor: true}, texto: '🕳 Con el temblor · 2 de Job', detalle: 'desde abajo: Sentado a los pegados; con 1 a 4 en un d10 salís'},
     {valor: {golpe: true, temblor: true}, texto: '🕳 Con el golpe y el temblor · 3 de Job', detalle: 'las dos piezas: la segunda cuesta 1 punto más'}]});
 }

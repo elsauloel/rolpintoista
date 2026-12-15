@@ -580,7 +580,7 @@ const CreepEditor = (() => {
      excavar con temblor; puede ser solo excavar con una de las dos o excavar con las dos»): al agregarlo desde la biblioteca, una ventanita
      ofrece las piezas que el creep todavía no tiene (Golpe subterráneo, Temblor subterráneo). Devuelve las piezas elegidas (ya calculadas con
      el nivel del creep), [] si va solo, o null si se canceló. */
-  const PIEZAS_EXCAVAR = [{nombre: 'Golpe subterráneo', es: x => !!x.emerger, txt: 'con el golpe al salir', det: 'al salir: más PdG, sin Parry; Rengo'},
+  const PIEZAS_EXCAVAR = [{nombre: 'Golpe subterráneo', es: x => !!x.emerger, txt: 'con el golpe al salir', det: 'al salir: +2 PdG, sin Parry ni bloqueo; Rengo'},
     {nombre: 'Temblor subterráneo', es: x => !!x.temblorAbajo, txt: 'con el temblor', det: 'desde abajo: Sentado a los pegados; con 1 a 4 en un d10 sale'}];
   async function piezasExcavar(sc, h, viejaId){
     if(!h || !h.excavar || h.piezaDe || h.para === 'jugador') return [];

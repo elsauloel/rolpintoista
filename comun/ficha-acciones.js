@@ -906,7 +906,7 @@ const FichaAcciones = (() => {
     if(abajo === true && (conTemblor || !pz.golpe)){
       const tb = it.temblorAbajo || {}, spG = FichaHabilidades.parseCostoSp(it.costo);
       const ops = [
-        ...(pz.golpe ? [{valor: 'golpe', texto: '🗡 Salir apuñalando', detalle: `${fmt(num(spG))} SP y lo de un ataque: +${fmt(num((it.emerger || {}).pdg))} PdG y Crítico frecuente +${fmt(num(((it.duelo || {}).arma || {}).critBono))}, deja Rengo`}] : []),
+        ...(pz.golpe ? [{valor: 'golpe', texto: '🗡 Salir apuñalando', detalle: `${fmt(num(spG))} SP y lo de un ataque: +${fmt(num((it.emerger || {}).pdg))} PdG, sin Parry ni bloqueo${num(((it.duelo || {}).arma || {}).critBono) ? ` y Crítico frecuente +${fmt(num(((it.duelo || {}).arma || {}).critBono))}` : ''}, deja Rengo`}] : []),
         ...(conTemblor ? [{valor: 'temblor', texto: `🌋 ${tb.nombre || 'Temblor subterráneo'}`, detalle: `${num(tb.nitrosCosto) ? fmt(num(tb.nitrosCosto)) + ' No2 y ' : ''}${fmt(num(tb.costo))} SP${tb.flash ? ' (⚡ Flash)' : ''}: Sentado a los pegados, sin daño; d10 de 1 a ${fmt(num(tb.sale) || 4)}, salís`}] : []),
         ...(!pz.golpe ? [{valor: 'salir', texto: '⬆ Salir', detalle: 'salís en tu casilla, sin atacar'}] : [])];
       const que = ops.length === 1 ? ops[0].valor : await (ui.elegir || ((t, op) => Confirmar.elegir(t, op)))('¿Qué hacés desde abajo?', {titulo: it.nombre, icono: '🕳', no: 'Cancelar', opciones: ops});
@@ -1634,6 +1634,7 @@ const FichaAcciones = (() => {
     if(aArma && it.emerger && ui.recienSalido && ui.bajoTierra && ui.bajoTierra() === false && ui.recienSalido()){   // 🧩 recién salido: el golpe, ya afuera
       const bono = Math.round(num(it.emerger.pdg));
       if(bono && aArma.mods) aArma.mods.pdg = num(aArma.mods.pdg) + bono;
+      aArma.sinParry = true;   // (dueño, 2026-12-15: «no se puede parrear ni bloquear»: sin Parry, tampoco con escudo; solo esquivar)
       ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || '');
       if(ui.usarSalida) ui.usarSalida();
       ui.elegirObjetivo({yo: ui.yo(), ataque: aArma, suelto: () => tirarPrimeraDeHab(S, it, ui)});
@@ -1642,6 +1643,7 @@ const FichaAcciones = (() => {
     if(aArma && it.emerger && ui.emerger && ui.bajoTierra && ui.bajoTierra() === true){
       const bono = Math.round(num(it.emerger.pdg));
       if(bono && aArma.mods) aArma.mods.pdg = num(aArma.mods.pdg) + bono;
+      aArma.sinParry = true;   // (ni Parry ni escudo, 2026-12-15)
       ui.mesaHabilidad(it.nombre, it.detalle || it.efectoDetalle || '');
       ui.emerger(() => ui.elegirObjetivo({yo: ui.yo(), ataque: aArma, emergio: true, suelto: () => tirarPrimeraDeHab(S, it, ui)}));
       return;

@@ -87,7 +87,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
 <script src="transformacion.js?v=puas1215"></script>
-<script src="ficha-acciones.js?v=excj1215"></script>
+<script src="ficha-acciones.js?v=golpe1215"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261212tq2"></script>
 <script src="estado-preguntas.js"></script>
@@ -129,15 +129,15 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="combate-fin.js"></script>
 <script src="grupo-botin.js?v=20261209buenos"></script>
 <script src="aviso-propuestas.js"></script>
-<script src="creep-editor.js?v=excj2"></script>
+<script src="creep-editor.js?v=golpe1215"></script>
 <script src="ficha-lite.js?v=20261214hab1"></script>
 <script src="pasivas.js?v=puas1215"></script>
-<script src="skills-clase.js?v=20261214cm3"></script>
+<script src="skills-clase.js?v=golpe1215"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=excj1215"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=cabra1215"></script>
-<script src="skills-creep-base.js?v=puas1215"></script>
+<script src="skills-creep-base.js?v=golpe1215"></script>
 <script src="creeps-esenciales.js?v=excj2"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
@@ -3293,7 +3293,7 @@ prueba('🕳 Excavar (P475, 2026-12-14): 1 SP por turno abajo; nivel 2: entrar s
   igual([b.excavarSpTurno, b.excavarSp, b.emerger.pdg, b.duelo.arma.critBono, b.temblorAbajo.sale,
     n.excavarSpTurno, n.excavarSp, n.emerger.pdg, n.duelo.arma.critBono, n.duelo.efectos.map(e => e.nombre + e.turnos).join(), n.duelo.critico.efectos.map(e => e.nombre + e.turnos).join(),
     n.temblorAbajo.sale, n.temblorAbajo.costo, n.temblorAbajo.duelo.tira, n.excavarNo2, /1 o 2/.test(n.temblorAbajo.detalle), /sin SP/.test(n.detalle)],
-    [1, 1, 3, 1, 4, 1, 0, 4, 2, 'Rengo2', 'Rengo3,Lisiado2', 2, '2', 'fue', 1, true, true]);
+    [1, 1, 2, undefined, 4, 1, 0, 3, 1, 'Rengo2', 'Rengo3,Lisiado2', 2, '2', 'fue', 1, true, true]);   // (2026-12-15: +2 sin Crítico frecuente; nivel 2, +3 y Crítico +1)
 });
 prueba('🧩 Excavar a elección, de jugador (2026-12-15): una pieza incluida (2 de Job), la segunda +1; la frase de las piezas va adelante, sobrevive al nivel 2 y no cuenta como edición', async () => {
   const id = 'miscelaneas-excavar', b0 = {...structuredClone(FichaGuardado.baseDeClase(id).copia), id: 'x-ex', habClaseId: id, habClase: 'Misceláneas'}, meta = {claseId: 'asalto', clase: 'Asalto'};
@@ -3307,7 +3307,7 @@ prueba('🧩 Excavar a elección, de jugador (2026-12-15): una pieza incluida (2
       '🧩 Excavar solo: sin el golpe al salir ni el temblor.', {golpe: false, temblor: false}, true, true, 'false,false / true,false / false,true / true,true']);
   // Abajo: sin el golpe no sale apuñalando (⬆ Salir); el mapa no lo saca atacando; la Botonera muestra solo lo elegido
   const [fa, t46, fb] = await Promise.all(['ficha-acciones.js', '../vtt-hexgrid/js/46-bajo-tierra.js', 'ficha-botonera.js'].map(u => fetch(u + '?t=' + Date.now(), {cache: 'no-store'}).then(r => r.text())));
-  cierto(/if\(que === 'salir'\)\{ if\(ui\.salirSinAtacar\)/.test(fa) && /pz\.golpe && !!\(ui\.recienSalido/.test(fa) && /Combatiente\.excavarPiezas\(h\)\.golpe\)/.test(t46) && /'salir: sin costo'/.test(fb));
+  cierto((fa.match(/aArma\.sinParry = true;/g) || []).length === 2 && /if\(que === 'salir'\)\{ if\(ui\.salirSinAtacar\)/.test(fa) && /pz\.golpe && !!\(ui\.recienSalido/.test(fa) && /Combatiente\.excavarPiezas\(h\)\.golpe\)/.test(t46) && /'salir: sin costo'/.test(fb));
   igual(FichaBotonera.costoHabilidadPartes ? FichaBotonera.costoHabilidadPartes({nitros: 9, sp: 9, efectos: []}, {...solo, modo: 'auto', automatizada: true}).map(x => x.txt) : 'sin costoHabilidadPartes', ['meterse: 1 No2 y 1 SP', 'salir: sin costo']);
 });
 prueba('Heal (Support, 2026-10-11): 1d6+4 a un aliado o a uno mismo, y «conmigo» llega al duelo', () => {
@@ -9400,7 +9400,7 @@ prueba('🕳 Excavar (2026-10-28, P231): sale atacando solo con un arma cuerpo a
   igual([C.sirveParaEmerger(daga), C.sirveParaEmerger(arco), C.sirveParaEmerger(mazo), C.sirveParaEmerger(varita),
     (C.armaParaEmerger({equipo: [arco, daga]}) || {}).nombre, C.armaParaEmerger({equipo: [arco, mazo]}), (C.armaParaEmerger({equipo: [daga]}) || {}).nombre,
     !!h, h && h.excavar, h && h.excavarNo2, h && h.excavarSp, h && h.costo, h && h.nitrosCosto, h && h.emerger && h.emerger.pdg, h && h.duelo && h.duelo.modo, Plantillas.limpiar('skills', h).emerger && Plantillas.limpiar('skills', h).emerger.pdg],
-    [true, false, false, false, 'Daga', null, 'Daga', true, true, 1, 1, '2', 'ATAQUE', 3, 'arma', 3]);   // (meterse 1 No2 + 1 SP; salir 2 SP + lo de un ataque)
+    [true, false, false, false, 'Daga', null, 'Daga', true, true, 1, 1, '2', 'ATAQUE', 2, 'arma', 2]);   // (meterse 1 No2 + 1 SP; salir 2 SP + lo de un ataque)
 });
 prueba('🛒 la góndola en categorías (2026-10-28): HP y SP, enfermería, utilitarios (Moneda, Polilla, Revive y Ankh primero), trampas, pociones de otros usos y pergaminos', () => {
   const C = Combatiente, cat = id => CATALOGO_BASE.find(i => i.id === id), nom = n => CATALOGO_BASE.find(i => i.nombre === n);
@@ -10427,7 +10427,7 @@ prueba('🧩 Excavar por piezas (2026-12-11): la base mete y saca (cooldown 1 al
   const atq = CreepAcciones.ataqueDeHab(sc, g);
   igual([b.excavar, !!b.emerger, b.excavarNo2, b.excavarSp, b.cd, g.emerger && g.emerger.pdg, g.nitrosCosto, g.cd, g.spCosto, g.piezaDe, atq.mods.critBono, atq.efectos.map(e => e.nombre).join(), ((atq.critico && atq.critico.efectos) || []).map(e => e.nombre).join(),
     !!t.flash, t.temblorAbajo, t.cd, t.nitrosCosto, t.spCosto, t.piezaDe, t.duelo.objetivo, t.duelo.tira, t.duelo.contra.join(), !!t.duelo.dano, t.duelo.efectos.map(e => e.nombre).join()],
-    [true, false, 1, 1, 1, 3, 'ATAQUE', 3, 2, 'Excavar', 1, 'Rengo', 'Rengo,Lisiado', true, true, 3, 0, 2, 'Excavar', 'onda', 'fue', 'rescc,eva', false, 'Sentado']);
+    [true, false, 1, 1, 1, 2, 'ATAQUE', 3, 2, 'Excavar', 0, 'Rengo', 'Rengo,Lisiado', true, true, 3, 0, 2, 'Excavar', 'onda', 'fue', 'rescc,eva', false, 'Sentado']);
   // La tarjeta: las piezas van debajo de Excavar (aunque estén guardadas en otro orden), corridas
   const c = creepPrueba({id: 'k', nitros: 6, habilidades: [{...t, id: 't'}, {id: 'o', nombre: 'Otra', cd: 2}, {...b, id: 'b'}, {...g, id: 'g'}]});
   const html = CreepBotonera.html(c, {lupa: false}).html, pos = id => html.indexOf(`data-ejecutar="k:${id}"`);

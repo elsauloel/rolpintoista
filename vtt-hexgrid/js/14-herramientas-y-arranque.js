@@ -128,7 +128,8 @@ function renderHerramientaFlotante(){
       </select>
       <label class="etiqueta">Tamaño: ${Combatiente.areaTxt(nieblaPincelRadio)}</label>
       <input type="range" id="niebla-radio" min="0" max="5" step="1" value="${nieblaPincelRadio}">
-      <p class="tk-lapiz-ayuda">Arrastrá sobre el mapa para ${nieblaModo === 'destapar' ? 'destapar' : 'volver a tapar'} zonas. ${nieblaActiva ? '' : 'La niebla está apagada: prendela con el botón de la cabecera.'}</p>
+      ${nieblaModo === 'destapar' ? `<label class="tk-lapiz-check"><input type="checkbox" id="niebla-liberar-check"${nieblaLiberar ? ' checked' : ''}> También la gris: queda siempre a la vista</label>` : ''}
+      <p class="tk-lapiz-ayuda">Arrastrá sobre el mapa para ${nieblaModo === 'destapar' ? (nieblaLiberar ? 'destapar del todo (sin la gris: se ve lo que pasa ahí, como si alguien mirara, hasta que lo vuelvas a tapar; lo que está en sigilo, oculto o las trampas siguen escondidos)' : 'destapar (queda la gris: se ve el mapa, no lo que pasa ahí)') : 'volver a tapar (la negra y la gris)'} zonas. ${nieblaActiva ? '' : 'La niebla está apagada: prendela con el botón de la cabecera.'}</p>
       <div class="fila"><button type="button" class="btn peligro" id="niebla-reiniciar">Reiniciar (tapar todo)</button></div>`;
   }else if(herramientaActiva === 'elemento' || herramientaActiva === 'trampa'){
     // Trampas ya no vive adentro de "Formas libres" con una casilla: es su propio modo (2026-09-28, el ⬡ ahora
@@ -317,6 +318,7 @@ $('#herramienta-flotante').addEventListener('click', async e => {
 });
 $('#herramienta-flotante').addEventListener('change', e => {
   if(e.target.id === 'elem-reloj-de'){ elemRelojDe = e.target.value === 'ronda' ? '' : e.target.value; return; }   // ⏳ (2026-11-28) cómo cuenta lo que pone el GM
+  if(e.target.id === 'niebla-liberar-check'){ nieblaLiberar = e.target.checked; renderHerramientaFlotante(); return; }
   if(e.target.id === 'niebla-modo-select'){
     nieblaModo = e.target.value === 'tapar' ? 'tapar' : 'destapar';
     renderHerramientaFlotante();

@@ -68,6 +68,13 @@ cortas y bien separadas): las paredes del lápiz (`colision`, js/34) se dibujan 
 (`dibujarParedDebajo`) y la línea de color (js/05). La medida, en píxeles de pantalla: `PARED_RAYITAS = [10, 18]` (largo, hueco; `[]` = entera).
 Solo cambia el dibujo: siguen cortando el paso y la vista igual.
 
+**🌫 Destapar del todo (sin la gris)** (2026-12-16, dueño: «destapar niebla sólo destapa la niebla negra opaca, pero la gris no… que la niebla
+desbloqueada así quede siempre liberada hasta que el GM la vuelva a bloquear (sin mostrar trampas o pj ocultos)»). El pincel 🌫 Niebla, en Destapar,
+tiene la casilla «También la gris: queda siempre a la vista» (`nieblaLiberar`, prendida de entrada): esas casillas van al campo nuevo `liberadas`
+del documento de la niebla (lo escribe solo el GM: sin reglas nuevas) y `nieblaActualizar` (js/03) las suma a `nieblaVista`, como si alguien mirara
+(se ven los creeps ahí). Lo escondido sigue con sus reglas (Sigilo, oculto, invisible, nubes, trampas). Tapar saca de las dos; Reiniciar vacía las dos.
+Probado con clics en «Prueba · General» (GM y J1: gris = el creep no se ve; liberada = se ve; tapada otra vez = no).
+
 **Desde el 2026-10-02 está partido en archivos** (paso 5 nivel A, como la ficha y GM Tools): `mapa.html` es solo la pantalla
 (~260 líneas) y carga `mapa.css` (los estilos) y los 14 tramos de su código en `js/`, en este orden:
 `01-base-y-mapas` (cabecera, Firebase, geometría de hexágonos, estado, lápiz, terreno y formas, varios mapas guardados) ·

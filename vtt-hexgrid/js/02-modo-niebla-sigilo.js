@@ -47,6 +47,8 @@ const LUZ_PRESETS = [[1, "Ceguera casi total"], [2, "Oscuridad"], [3, "Penumbra"
 const VISION_CUNA_CIEGA = 60;   // grados a cada lado de "atrás" que no se ven (120° en total)
 let nieblaActiva = false;
 let nieblaDescubierta = new Set();   // claves empaquetadas (col, fila)
+let nieblaLiberada = new Set();   // 🌫 destapadas del todo por el GM (`liberadas`, 2026-12-16): siempre a la vista, sin la gris, hasta que las vuelva a tapar
+let nieblaLiberar = true;   // el pincel de Destapar saca también la gris (la casilla de su ventanita)
 let nieblaEnteros = new Set();      // 👁 Se ve entero (2026-11-03): casillas de Sólidos que se ven completos (se pintan sin niebla; los tokens de adentro siguen sin verse)
 let nieblaVista = new Set();         // lo que ven ahora los personajes jugadores
 /* 👂 El oído (2026-10-15, regla del dueño): «si alguien se acerca por la espalda, el personaje lo escucha». Un rival a OIDO_RADIO casilleros o

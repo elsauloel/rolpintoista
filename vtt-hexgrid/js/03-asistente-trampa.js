@@ -649,7 +649,7 @@ function nieblaActualizar(){
     if(nieblaVista.size || nieblaFantasmas.size || nieblaFirma){ nieblaVista = new Set(); nieblaEnteros = new Set(); nieblaOida = new Set(); nieblaOida1 = new Set(); nieblaFantasmas.clear(); nieblaFirma = ''; }
     return;
   }
-  const firma = [...tokens.entries()].map(([id, t]) => `${id}:${t.col},${t.fila},${t.rotacion || 0},${t.oculto ? 1 : 0},${t.tipo},${enSigilo(t) ? 1 : 0},${daVision(t) ? radioVisionDe(t) + '/' + luzPortadaDe(t) : 0}`).join('|') + '#' + solidosFirma() + '#' + nieblaSet().size + '#' + (typeof delatadosCeldas === 'function' ? delatadosCeldas().join(',') : '');
+  const firma = [...tokens.entries()].map(([id, t]) => `${id}:${t.col},${t.fila},${t.rotacion || 0},${t.oculto ? 1 : 0},${t.tipo},${enSigilo(t) ? 1 : 0},${daVision(t) ? radioVisionDe(t) + '/' + luzPortadaDe(t) : 0}`).join('|') + '#' + solidosFirma() + '#' + nieblaSet().size + '#' + nieblaLiberada.size + '#' + (typeof delatadosCeldas === 'function' ? delatadosCeldas().join(',') : '');
   if(firma === nieblaFirma) return;
   nieblaFirma = firma;
   const vista = new Set();
@@ -661,6 +661,9 @@ function nieblaActualizar(){
       if(suyas && !nieblaDescubierta.has(k)) nieblaPendientes.add(k);
     });
   });
+  // 🌫 Lo que el GM destapó del todo (2026-12-16, dueño: «que la niebla desbloqueada así quede siempre liberada hasta que el GM la vuelva a
+  // bloquear»): a la vista como si alguien mirara, sin la gris. Lo escondido (Sigilo, oculto, trampas, nubes) sigue con sus reglas aparte.
+  nieblaLiberada.forEach(k => vista.add(k));
   if(typeof delatadosCeldas === 'function') delatadosCeldas().forEach(k => vista.add(k));   // 🔦 la casilla desde donde atacó un creep, alumbrada (js/82)
   nieblaVista = vista;
   // 👁 Se ve entero (2026-11-03, dueño: «que se vea el carruaje también»): un Sólido con `verEntero` del que se ve alguna casilla se
@@ -729,6 +732,7 @@ function escucharNiebla(){
     luzEscena = Number.isFinite(d.luz) ? Math.max(LUZ_MIN, Math.min(LUZ_MAX, Math.round(d.luz))) : VISION_RADIO;
     const antes = nieblaDescubierta.size;
     nieblaDescubierta = new Set(Array.isArray(d.descubiertas) ? d.descubiertas.map(Number) : []);
+    nieblaLiberada = new Set(Array.isArray(d.liberadas) ? d.liberadas.map(Number) : []);
     // Restablecer la niebla (todo lo descubierto se vacía): también desaparecen
     // las marcas de "última posición vista" de personajes y creeps, en todas las pantallas.
     if(antes > 0 && nieblaDescubierta.size === 0){
@@ -850,9 +854,11 @@ function nieblaPintar(px, py){
     for(let dr = Math.max(-R, -dq - R); dr <= Math.min(R, -dq + R); dr++){
       const k = nbPack(cuboACol(c0.q + dq, c0.r + dr), cuboAFila(c0.q + dq, c0.r + dr));
       pincelNiebla.celdas.add(k);
-      if(nieblaModo === 'destapar') nieblaDescubierta.add(k); else nieblaDescubierta.delete(k);
+      if(nieblaModo === 'destapar'){ nieblaDescubierta.add(k); if(nieblaLiberar) nieblaLiberada.add(k); }
+      else{ nieblaDescubierta.delete(k); nieblaLiberada.delete(k); }
     }
   }
+  nieblaFirma = '';
   pedirDibujo();
 }
 async function nieblaGuardarPincel(){
@@ -862,13 +868,16 @@ async function nieblaGuardarPincel(){
   const F = firebase.firestore.FieldValue;
   const lista = [...p.celdas];
   try{
-    await fbDb.doc(fbRutaCampana(rutaMapaEstado('niebla'))).set({descubiertas: nieblaModo === 'destapar' ? F.arrayUnion(...lista) : F.arrayRemove(...lista)}, {merge: true});
+    const datos = nieblaModo === 'destapar'
+      ? {descubiertas: F.arrayUnion(...lista), ...(nieblaLiberar ? {liberadas: F.arrayUnion(...lista)} : {})}
+      : {descubiertas: F.arrayRemove(...lista), liberadas: F.arrayRemove(...lista)};   // tapar vuelve a tapar las dos
+    await fbDb.doc(fbRutaCampana(rutaMapaEstado('niebla'))).set(datos, {merge: true});
   }catch(err){ console.error('No se pudo guardar el pincel de niebla:', err); toast('No se pudo guardar la niebla'); }
 }
 async function nieblaReiniciar(){
   if(!soyGM || !(await Confirmar.preguntar('¿Volver a tapar todo lo descubierto de este mapa?', {titulo: 'Restablecer niebla', si: 'Tapar todo', peligro: true}))) return;
   try{
-    await fbDb.doc(fbRutaCampana(rutaMapaEstado('niebla'))).set({descubiertas: []}, {merge: true});
+    await fbDb.doc(fbRutaCampana(rutaMapaEstado('niebla'))).set({descubiertas: [], liberadas: []}, {merge: true});
   }catch(err){ console.error('No se pudo reiniciar la niebla:', err); toast('No se pudo reiniciar la niebla'); }
 }
 

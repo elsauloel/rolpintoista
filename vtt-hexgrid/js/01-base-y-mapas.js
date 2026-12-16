@@ -359,7 +359,7 @@ function cambiarMapaMostrado(nuevoId){
   trazos.clear(); trazoSeleccionado = null;
   elementos.clear(); elementoSeleccionado = null;
   pings.clear();
-  nieblaActiva = false; nieblaDescubierta = new Set(); nieblaVista = new Set(); nieblaEnteros = new Set(); nieblaOida = new Set(); nieblaOida1 = new Set(); nieblaFirma = ''; nieblaFantasmas.clear(); nieblaPendientes.clear();
+  nieblaActiva = false; nieblaDescubierta = new Set(); nieblaLiberada = new Set(); nieblaVista = new Set(); nieblaEnteros = new Set(); nieblaOida = new Set(); nieblaOida1 = new Set(); nieblaFirma = ''; nieblaFantasmas.clear(); nieblaPendientes.clear();
   giroLibre.clear();
   fondoPos = null; fondoImagen = ''; componerFondo();
   modoMapa = 'narrativo';

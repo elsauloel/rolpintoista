@@ -586,7 +586,10 @@ function renderAll(){
   renderMapasBarra();
   const visibles = S.creeps.filter(pasaPestana);
   grid.innerHTML = visibles.map(sc => cardCompactoHtml(sc)).join('');
-  if(creepsReales().length && !visibles.length){ $('#empty').style.display = 'block'; $('#empty').textContent = 'No hay creeps en este grupo. Con el grupo abierto, "+ Creep" agrega uno acá, o cambiale el grupo a un creep desde su ficha.'; }
+  const cuentaBusca = $('#creeps-buscar-cuenta');
+  if(cuentaBusca) cuentaBusca.textContent = typeof busquedaCreeps === 'string' && busquedaCreeps.trim() ? `${visibles.length} encontrado${visibles.length === 1 ? '' : 's'}${pestanaMapa !== PESTANA_TODOS ? ' en esta pestaña' : ''} · Esc borra` : '';
+  if(creepsReales().length && !visibles.length && typeof busquedaCreeps === 'string' && busquedaCreeps.trim()){ $('#empty').style.display = 'block'; $('#empty').textContent = `Ningún creep coincide con «${busquedaCreeps.trim()}»${pestanaMapa !== PESTANA_TODOS ? ' en esta pestaña (probá en «Todos los creeps»)' : ''}.`; }
+  else if(creepsReales().length && !visibles.length){ $('#empty').style.display = 'block'; $('#empty').textContent = 'No hay creeps en este grupo. Con el grupo abierto, "+ Creep" agrega uno acá, o cambiale el grupo a un creep desde su ficha.'; }
   else $('#empty').textContent = 'Sin creeps todavía. Tocá "+ Creep" para agregar el primero.';
   if($('#scrim-editar-creep').classList.contains('open')) renderEditarCreep();
   if(asistCreepAbierto()) renderAsistenteCreep();

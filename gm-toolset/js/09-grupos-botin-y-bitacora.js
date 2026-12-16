@@ -17,8 +17,39 @@ function mapaDeCreepGM(sc){ return mapasGMListos ? CreepsMapas.mapaDe(sc, new Se
 function nombreDeMapaGM(id){ return id === CreepsMapas.RESERVA ? 'Reserva' : ((mapasGM.get(id) || {}).nombre || (id === CreepsMapas.PRINCIPAL ? 'Mapa 1' : 'Mapa')); }
 function pasaPestana(sc){
   if(sc._borrador || sc._creando) return false;
-  return pestanaMapa === PESTANA_TODOS || mapaDeCreepGM(sc) === pestanaMapa;
+  return (pestanaMapa === PESTANA_TODOS || mapaDeCreepGM(sc) === pestanaMapa) && pasaBusqueda(sc);
 }
+/* 🔍 Buscar creeps (2026-12-16, dueño: «debería aparecer una caja de texto para buscar creeps por nombre, rol, etc.»): dentro de la pestaña
+   abierta (con «Todos los creeps», en todos). Mira el nombre, el rol (arquetipo), el tipo de criatura, el nivel («nivel 3», «lv 3»), las habilidades,
+   las pasivas, el mapa y la nota. Sin tildes ni mayúsculas; varias palabras = todas tienen que estar. */
+let busquedaCreeps = '';
+const sinTildesGM = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function textoBuscableCreep(sc){
+  const nombres = l => (Array.isArray(l) ? l : []).map(x => x && (x.nombre || x.name) || '').join(' ');
+  let arq = '', tipo = '';
+  try{ arq = CreepCalculo.arquetiposTxt(CreepCalculo.arquetipos(sc)); }catch(e){}
+  try{ tipo = CreepCalculo.tipoNombre(CreepCalculo.tipoDe(sc)); }catch(e){}
+  return sinTildesGM([sc.nombre, arq, tipo, sc.tipoCriatura, `nivel ${num(sc.nivel)} lv ${num(sc.nivel)} lv${num(sc.nivel)}`, nombres(sc.habilidades), nombres(sc.pasivas),
+    nombreDeMapaGM(mapaDeCreepGM(sc)), sc.notas, sc.nota].join(' '));
+}
+function pasaBusqueda(sc){
+  const q = sinTildesGM(busquedaCreeps).trim();
+  if(!q) return true;
+  // «nivel 3», «lv 3» o «lv3»: el nivel exacto (si no, el «3» suelto encontraba cualquier cosa con un 3).
+  let resto = q, nivel = null;
+  resto = resto.replace(/\b(?:nivel|niv|lv|lvl)\s*(\d+)\b/g, (m, n) => { nivel = +n; return ' '; }).trim();
+  if(nivel !== null && num(sc.nivel) !== nivel) return false;
+  if(!resto) return true;
+  const t = textoBuscableCreep(sc);
+  return resto.split(/\s+/).every(p => t.includes(p));
+}
+(function(){
+  const inp = document.getElementById('creeps-buscar-txt');
+  if(!inp) return;
+  let reloj = null;
+  inp.addEventListener('input', () => { clearTimeout(reloj); reloj = setTimeout(() => { busquedaCreeps = inp.value; renderAll(); }, 150); });
+  inp.addEventListener('keydown', e => { if(e.key === 'Escape' && inp.value){ e.stopPropagation(); inp.value = ''; busquedaCreeps = ''; renderAll(); } });
+})();
 function mapaParaNuevo(){ return pestanaMapa === PESTANA_TODOS ? CreepsMapas.RESERVA : pestanaMapa; }
 function fijarPestanaMapa(id){
   pestanaMapa = id;

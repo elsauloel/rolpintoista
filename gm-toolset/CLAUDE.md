@@ -525,6 +525,10 @@ creep. Lo usa el botón 📜 del token de un creep vinculado en el mapa.
   solo se redibuja si cambia quién tiene token). «🎯 Poner en el tablero los que faltan (N)» crea solo los que no tienen token (sin ninguno:
   «✔ Todos en el tablero»). «Ver en el tablero ↗» abre el mapa en otra pestaña mirando ese mapa (`verMapaEnTablero`, sin publicar). Título:
   «Creeps de la partida»; «Todos los creeps».
+- **🔍 Buscar creeps** (2026-12-16, dueño: «debería aparecer una caja de texto para buscar creeps por nombre, rol, etc.»): debajo de las pestañas de
+  mapas, `#creeps-buscar-txt` filtra las tarjetas de la pestaña abierta («Todos los creeps» = en todos). `pasaBusqueda` (js/09, dentro de `pasaPestana`)
+  mira `textoBuscableCreep`: nombre, rol, tipo, tipo de criatura, habilidades, pasivas, mapa y nota, sin tildes ni mayúsculas; varias palabras = todas.
+  «nivel 3» / «lv 3» / «lv3» = ese nivel exacto. `renderAll` (js/01) pone «N encontrados» al lado; Esc borra. Probado en «Claude · pruebas 2».
 - **🤝 Dar a un jugador** (2026-11-21, dueño; 🎁 → 🤝 el 2026-11-23, P278: el 🎁 queda solo para el botín): `abrirDarJugadorGM({marcados, item})` (js/04) abre la ventana común (comun/dar-jugador.js, la misma del
   mapa). Puertas: el 🤝 de cada fila de 👥 Personajes (js/10, `data-dar-personaje`) y «🤝 Dar a un jugador» en el Ver de un ítem (`#veritem-dar`; se
   ve si el ítem es del catálogo: `itemDelCatalogoGM` lo busca por id o por nombre y tipo, porque los del ⚔ Catálogo vienen sin id).

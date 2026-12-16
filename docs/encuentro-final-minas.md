@@ -114,7 +114,7 @@ castiga al grupo que se amontona o se separa. **Lo carga el dueño a mano** (el 
 
 ## Para decidir
 
-1. ~~El Capo~~ ✅ aprobado. ✅ Basilio aprobado. Siguen los demás, de a uno (los tanques, después el resto).
+1. ~~El Capo~~ ✅ aprobado. ✅ Basilio aprobado. ✅ Un Goblin rompehuesos, igual al de la última pelea (el dueño, 2026-12-16). En revisión: el picapiedras mejorado. Después, el resto.
 2. Cuál de las dos de nivel 4 a distancia (alquimista o arquero mejorado).
 3. La variante de la rata.
 4. En qué mapa va (uno nuevo o «Mapa 7», que está vacío).

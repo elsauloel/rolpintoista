@@ -73,7 +73,12 @@ El que se escapó de la entrada a las minas: vuelve con vida llena y un truco nu
 - **🐀 Rata hinchada de la Grieta** (3, la rata con variante): Con 10 · Fue 6 · Agi 7 · Des 11 · Esp 3, vida 50. Dientes infecciosos y Jubón de piel
   de lobizón. Chillido y Polvareda (sin Hit and run). **Revienta al caer** (✋ a mano): nube tóxica de radio 1, 1 turno, Veneno ×3 al que no
   resista; se pone con «Zonas con efectos persistentes» del mapa.
-- **🐀 Rata de la grieta mejorada** (la que se escapó, sube a 4): Con 7 · Fue 6 · Agi 12 · Des 14 · Esp 3, vida 35. Lo de antes + **Desaparecer**.
+- **🐀 Rata de la grieta mejorada** (la que se escapó, sube a 4): Con 7 · Fue 6 · Agi 12 · Des 14 · Esp 3, vida 35 llena. ✅ Aprobada (2026-12-16).
+  Ojo de asesino, Hit and run, Polvareda (ya deja en Sigilo), Chillido y **Mordisco al talón** (la Puñalada trapera de bestia, la de la Rata de
+  socavón; el dueño descartó Desaparecer: «la Polvareda ya te deja en sigilo»). Pasiva Ojo crítico. Equipo (leído de la partida, **todo natural**):
+  Dientes infecciosos, Jubón de piel de lobizón, Guantes de agarre, Polainas de ratero, Anillo de Manos Ligeras. Cómo juega: Polvareda → Sigilo →
+  Mordisco al talón por la espalda al más débil; Hit and run para irse; Chillido cuando está mal herida. El dueño: «hay un caminito al norte» (para
+  meterse por el costado, a confirmar).
 - **⚗ Goblin alquimista mayor** (4, elegido por el dueño): el alquimista con Especial 16 y una **Bola de humo** en el cinturón (se llama así en el
   catálogo). ✅ Aprobado (2026-12-16). Con 10 · Fue 3 · Agi 7 · Des 7 · Esp 16, vida 50. Sin pasiva. Corroer, Bola de fuego, Muro de fuego, Arma
   elemental, Parpadeo. Equipo (leído de la partida): Varita del chorro de ácido, Orbe del foco, Coraza rúnica, Anillo de ácido, Zuecos de boticario,
@@ -126,7 +131,7 @@ castiga al grupo que se amontona o se separa. **Lo carga el dueño a mano** (el 
 
 ## Para decidir
 
-1. ~~El Capo~~ ✅ aprobado. ✅ Basilio aprobado. ✅ Un Goblin rompehuesos, igual al de la última pelea (el dueño, 2026-12-16). ✅ El picapiedras mejorado, sin pasiva, **se suma** (no reemplaza a nadie). ✅ El alquimista mayor. ✅ El arquero mejorado. En revisión: las ratas (la mejorada y la hinchada).
+1. ~~El Capo~~ ✅ aprobado. ✅ Basilio aprobado. ✅ Un Goblin rompehuesos, igual al de la última pelea (el dueño, 2026-12-16). ✅ El picapiedras mejorado, sin pasiva, **se suma** (no reemplaza a nadie). ✅ El alquimista mayor. ✅ El arquero mejorado. ✅ La rata mejorada. En revisión: la rata hinchada.
 2. Cuál de las dos de nivel 4 a distancia (alquimista o arquero mejorado).
 3. La variante de la rata.
 4. En qué mapa va (uno nuevo o «Mapa 7», que está vacío).

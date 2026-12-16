@@ -46,9 +46,21 @@ Quedaron armados sin usar: el grupo del jinete de lobo y el del Ocultista (el du
 - **Rata de la grieta** (3): Con 6 · Fue 6 · Agi 11 · Des 13 · Esp 3, vida 30. Dientes infecciosos (Veneno), Jubón de piel de lobizón.
   Ojo de asesino, Hit and run, Polvareda, Chillido. Pasiva Ojo crítico.
 
-### Subir a Basilio a nivel 4 (propuesta)
+### 🕯 Basilio, Cultista de la Grieta (nivel 4) — ✅ aprobado (2026-12-16)
 
-Especial +1 y Constitución +1 (16 y 13; vida ≈ 65) y vida llena. Si se quiere, una habilidad más de Debuffer (Escalofrío: siniestro + −2 PdG).
+El que se escapó de la entrada a las minas: vuelve con vida llena y un truco nuevo. Debilita para que los goblins y el Capo rematen.
+
+- **Atributos**: Constitución 13 · Fuerza 3 · Agilidad 6 · Destreza 6 (Rango 6) · Especial 16. Vida 65, llena.
+- **Habilidades (6)**: Aguja siniestra (1d6 siniestro directo + Punto débil 2 turnos; 1 No2 y 3 SP o espera 2) · Maldición de la coraza (Especial
+  contra Res. especial → Coraza maldita; 2 No2 y 3 SP o espera 3) · Confusión (Especial contra Res. mental → Confundido 1 turno; 2 No2 y 3 SP o
+  espera 4) · Sanguijuela (2d6 siniestro, se cura la mitad, queda pegada 4 turnos; 2 No2 y 3 SP o espera 3) · Mal de ojo (⚡ Flash: repite la tirada
+  de un personaje y queda la más baja; 5 SP o espera 3) · **Escalofrío** (nueva: Especial contra Res. mental, 1d4 siniestro directo + Escalofrío;
+  1 No2 y 3 SP o espera 2).
+- **Pasiva**: Puntería arcana.
+- **Equipo**: Varita de la grieta, Grimorio gastado, Capacete de hierro, Túnica de aprendiz, Mitones del primer conjuro, Babuchas del adivino y,
+  nuevo, **Anillo de Foco Arcano** (Buena calidad: +3 PdG especial si no se movió ni en esta ronda ni en la anterior).
+- **Cómo juega**: pegado al Capo, casi sin moverse. Turno 1: Maldición de la coraza al tanque. Después Aguja siniestra al que van a atacar los
+  goblins y Escalofrío al que tenga a mano. Mal de ojo para el golpe fuerte contra el Capo; Sanguijuela si lo atacan.
 
 ### La rata con variante (ideas, elegir una)
 
@@ -102,7 +114,7 @@ castiga al grupo que se amontona o se separa. **Lo carga el dueño a mano** (el 
 
 ## Para decidir
 
-1. ~~El Capo~~ ✅ aprobado. Siguen los demás, de a uno (Basilio, después el resto).
+1. ~~El Capo~~ ✅ aprobado. ✅ Basilio aprobado. Siguen los demás, de a uno (los tanques, después el resto).
 2. Cuál de las dos de nivel 4 a distancia (alquimista o arquero mejorado).
 3. La variante de la rata.
 4. En qué mapa va (uno nuevo o «Mapa 7», que está vacío).

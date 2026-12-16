@@ -814,19 +814,28 @@ function dibujarLienzo(){
       ctx.setLineDash([]);
       }
       if(puedeManipularElemento(el)){
-        const c = hexCentro(el.origen.col, el.origen.fila);
+        const c = esImgLibre ? imgLibreCentro(el) : hexCentro(el.origen.col, el.origen.fila);
         if(!el.fijado){
           const h = elementoManijaMundo(el);
           ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(h.x, h.y);
           ctx.strokeStyle = 'rgba(79,168,224,.7)'; ctx.lineWidth = 1.5 / z; ctx.stroke();
+          elemBotonHalo(h.x, h.y, z, 9);
           ctx.beginPath(); ctx.arc(h.x, h.y, 9 / z, 0, 2 * Math.PI);
           ctx.fillStyle = '#4FA8E0'; ctx.fill();
           ctx.strokeStyle = 'rgba(15,12,14,.6)'; ctx.lineWidth = 2 / z; ctx.stroke();
+          // La flecha circular ↻: que se note que es para girar.
+          ctx.save();
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = `bold ${13 / z}px "Space Grotesk", system-ui, sans-serif`;
+          ctx.fillStyle = '#fff';
+          ctx.fillText('↻', h.x, h.y + 0.5 / z);
+          ctx.restore();
         }
         // Botón de pinear/despinear: rojo y candado cerrado si ya está
         // pineado (clic para soltarlo), celeste con 📌 si no (clic para
         // fijarlo — pineado, se comporta como el terreno de abajo).
         const p = elementoPinMundo(el);
+        elemBotonHalo(p.x, p.y, z, 9);
         ctx.beginPath(); ctx.arc(p.x, p.y, 9 / z, 0, 2 * Math.PI);
         ctx.fillStyle = el.fijado ? '#D8524B' : '#4FA8E0';
         ctx.fill();
@@ -839,6 +848,7 @@ function dibujarLienzo(){
         ctx.restore();
         // Botón de editar: color, transparencia, imagen y su acomodo.
         const g = elementoGearMundo(el);
+        elemBotonHalo(g.x, g.y, z, 9);
         ctx.beginPath(); ctx.arc(g.x, g.y, 9 / z, 0, 2 * Math.PI);
         ctx.fillStyle = '#9A867E'; ctx.fill();
         ctx.strokeStyle = 'rgba(15,12,14,.6)'; ctx.lineWidth = 2 / z; ctx.stroke();
@@ -851,6 +861,7 @@ function dibujarLienzo(){
         // 🔁 Una trampa disparada: el botón de rearmarla (js/07 trampaRearmar), más grande y naranja para que se note.
         if(typeof trampaRearmable === 'function' && trampaRearmable(el)){
           const q = elementoRearmarMundo(el);
+          elemBotonHalo(q.x, q.y, z, 12);
           ctx.beginPath(); ctx.arc(q.x, q.y, 12 / z, 0, 2 * Math.PI);
           ctx.fillStyle = '#E08A2E'; ctx.fill();
           ctx.strokeStyle = 'rgba(15,12,14,.7)'; ctx.lineWidth = 2 / z; ctx.stroke();
@@ -1765,4 +1776,12 @@ function trampaFichaDibujar(p, z, disp){
     ctx.fillStyle = 'rgba(255,106,96,.95)'; ctx.fillText('✖', 0, R * 0.04);
   }
   ctx.restore();
+}
+
+// Un brillo claro detrás de los botones de un elemento seleccionado (manija, 📌, ⚙, 🔁), para que no se pierdan
+// sobre una imagen cargada (2026-12-16, dueño: «los botones se pierden un poco entre tanto gráfico»).
+function elemBotonHalo(x, y, z, r){
+  const R = (r + 9) / z, gr = ctx.createRadialGradient(x, y, r * 0.6 / z, x, y, R);
+  gr.addColorStop(0, 'rgba(255,248,225,.95)'); gr.addColorStop(0.45, 'rgba(255,240,200,.55)'); gr.addColorStop(1, 'rgba(255,240,200,0)');
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, R, 0, 2 * Math.PI); ctx.fillStyle = gr; ctx.fill(); ctx.restore();
 }

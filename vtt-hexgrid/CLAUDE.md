@@ -62,6 +62,12 @@ el dato de la imagen, `data:image/webp;libre=1;w=<ancho en columnas>;base64,…`
 casillas punteadas solo seleccionada o mientras se arrastra); la niebla la tapa como al resto. Se mueve, gira, fija y borra como cualquier elemento; su ⚙
 (envuelve `abrirEditorElemento`) cambia nombre, descripción y transparencia, y «↔ Tamaño, giro o bloqueo» la vuelve a colocar (crea otra y
 borra la vieja: las reglas no dejan cambiar `celdas` ni `solido`). El cartel: envuelve `elementoQueEs`. La manija, el 📌 y el ⚙ los dibuja el recorrido de siempre de js/05 (`esImgLibre` solo saltea el relleno y el contorno común). Probado con clics en «Prueba · General» (GM y J1).
+**Libre de la grilla** (2026-12-16, dueño: «que pueda tener un posicionamiento y tamaño libre y aún así que preserve su calidad de sólido y bloquear
+la vista (o no)»): el centro de la imagen = el centro de la casilla de origen + `imgDX`/`imgDY` (`imgLibreCentro`); el tamaño va de a 0,05 casillas y el
+giro es libre (deslizador 0–359, R / Mayús+R de a 15°), guardado en el marcador (`;g=<grados>`, `rotacion` queda en 0; una imagen de antes sin `g` usa su
+`rotacion`). Arrastrarla la mueve sin encajar (`imgLibreArrastrar`, js/06) y la manija la gira de a 5° (Mayús: de a 1°, `imgLibreGirar`); al soltar,
+`imgLibreGuardarMovida`: si tapa las mismas casillas, un `update`; si no, la crea de nuevo y borra la vieja. La manija, el 📌 y el ⚙ giran alrededor del
+centro de la imagen (envuelve `elementoManijaMundo` y compañía). Probado con clics en «Prueba · General» (GM y J1).
 
 **⭕ Una figura cerrada con colisión se ve entera** (2026-12-16, dueño: «el interior de la figura cerrada queda cubierto por la niebla… nunca se ve
 qué es lo que está tapando la vista»): si alguien ve una casilla pegada a la figura, sus casillas de adentro (`figuraCeldas`, js/34) van a

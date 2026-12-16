@@ -21,15 +21,35 @@ let imgPon = null;
   document.head.appendChild(st);
 })();   // lo que se está colocando: {src, img, ancho, rot, bloquea, alfa, celda, reemplaza, nombre, detalle}
 
-// ¿Es una imagen suelta? → {ancho} o null.
+/* ↔ Libre de la grilla (2026-12-16, dueño: «ancla la imagen insertada a la grilla… al ampliarla o reducirla tiene la grilla hexagonal como gradiente…
+   ¿puede tener un posicionamiento y tamaño libre y aún así que preserve su calidad de sólido y bloquear la vista (o no)?»): el centro de la imagen va
+   donde se suelta (`origen` = la casilla de abajo + `imgDX`/`imgDY`, lo que se corre del centro de esa casilla), el tamaño va de a poquito y el giro
+   es libre, en grados, adentro del dato (`g=<grados>`; `rotacion` queda en 0, porque las reglas solo aceptan de a 60°). Las casillas que ocupa se
+   calculan con todo eso (`imgLibreHuella`), ya giradas; al moverla o girarla se recalculan: si cambian, se vuelve a crear (las reglas no dejan
+   cambiar `celdas`). Las de antes (sin `g`) siguen como estaban. */
+// ¿Es una imagen suelta? → {ancho, giro (null = la de antes, gira con `rotacion`)} o null.
 function imgLibreDe(el){
-  const m = el && typeof el.imagen === 'string' && /^data:image\/[a-z]+;libre=1;w=([0-9.]+);/.exec(el.imagen);
-  return m ? {ancho: Math.max(0.3, Math.min(40, parseFloat(m[1]) || 2))} : null;
+  const m = el && typeof el.imagen === 'string' && /^data:image\/[a-z]+;libre=1;w=([0-9.]+)(?:;g=([0-9.]+))?;/.exec(el.imagen);
+  if(!m) return null;
+  const giro = el._giroVivo !== undefined ? el._giroVivo : m[2] !== undefined ? parseFloat(m[2]) || 0 : null;
+  return {ancho: Math.max(0.3, Math.min(40, parseFloat(m[1]) || 2)), giro};
 }
-function imgLibreArmarSrc(src, ancho){
-  const m = /^data:(image\/[a-z]+)(?:;libre=1;w=[0-9.]+)?;base64,/.exec(src);
+function imgLibreArmarSrc(src, ancho, giro){
+  const m = /^data:(image\/[a-z]+)(?:;libre=1;w=[0-9.]+(?:;g=[0-9.]+)?)?;base64,/.exec(src);
   if(!m) return src;
-  return `data:${m[1]};libre=1;w=${(Math.round(ancho * 100) / 100).toFixed(2)};base64,` + src.slice(m[0].length);
+  const g = ((Math.round(giro || 0) % 360) + 360) % 360;
+  return `data:${m[1]};libre=1;w=${(Math.round(ancho * 100) / 100).toFixed(2)};g=${g};base64,` + src.slice(m[0].length);
+}
+// Dónde está el centro de la imagen (en el mapa) y cuánto está girada.
+function imgLibreCentro(el){
+  const co = hexCentro(el.origen.col, el.origen.fila);
+  return {x: co.x + (Number(el.imgDX) || 0), y: co.y + (Number(el.imgDY) || 0)};
+}
+function imgLibreGiro(el, L){ return L && L.giro !== null ? L.giro : (el.rotacion || 0); }
+// Un punto del mapa → la casilla de abajo y lo que se corre de su centro.
+function imgLibreAnclar(pt){
+  const origen = mundoAHex(pt.x, pt.y), co = hexCentro(origen.col, origen.fila);
+  return {origen, dx: Math.round((pt.x - co.x) * 10) / 10, dy: Math.round((pt.y - co.y) * 10) / 10};
 }
 
 // La imagen achicada, en WebP (conserva la transparencia), que entre en el dato.
@@ -91,15 +111,19 @@ function imgLibreAlfa(img){
   imgLibreAlfaCache.set(img, a);
   return a;
 }
-function imgLibreHuella(img, ancho){
+// `dx`, `dy`: el centro de la imagen respecto del centro de la casilla de origen; `giro`: grados. Las casillas salen ya giradas (para `rotacion` 0).
+function imgLibreHuella(img, ancho, dx, dy, giro){
   const {w, h} = imgLibreMedidas(img, ancho), A = imgLibreAlfa(img);
-  const opaco = (px, py) => {   // px, py: relativos al centro, en unidades del mapa
+  dx = dx || 0; dy = dy || 0;
+  const ga = -(giro || 0) * Math.PI / 180, cg = Math.cos(ga), sg = Math.sin(ga);
+  const opaco = (qx, qy) => {   // qx, qy: relativos al centro de la casilla de origen, en unidades del mapa
+    const rx = qx - dx, ry = qy - dy, px = rx * cg - ry * sg, py = rx * sg + ry * cg;   // al marco de la imagen (sin girar)
     const u = (px + w / 2) / w, v = (py + h / 2) / h;
     if(u < 0 || u >= 1 || v < 0 || v >= 1) return false;
     if(!A.d) return true;
     return A.d[(Math.floor(v * A.H) * A.W + Math.floor(u * A.W)) * 4 + 3] > 90;
   };
-  const R = Math.ceil(Math.max(w, h) / (HEX * 1.4)) + 1, fuera = [];
+  const R = Math.ceil((Math.hypot(w, h) / 2 + Math.hypot(dx, dy)) / (HEX * 1.4)) + 1, fuera = [];
   for(let dq = -R; dq <= R; dq++) for(let dr = -R; dr <= R; dr++){
     if(Math.max(Math.abs(dq), Math.abs(dr), Math.abs(dq + dr)) > R) continue;
     const cx = HEX * 1.5 * dq, cy = HEX * SQ3 * (dr + dq / 2);
@@ -114,11 +138,11 @@ function imgLibreHuella(img, ancho){
 function imgLibreDibujar(el, z, seleccionado, celdas){
   const L = imgLibreDe(el);
   const img = imagenLista(el.imagen);
-  const co = hexCentro(el.origen.col, el.origen.fila);
+  const co = imgLibreCentro(el);
   if(img){
     const {w, h} = imgLibreMedidas(img, L.ancho);
     ctx.save();
-    ctx.translate(co.x, co.y); ctx.rotate((el.rotacion || 0) * Math.PI / 180);
+    ctx.translate(co.x, co.y); ctx.rotate(imgLibreGiro(el, L) * Math.PI / 180);
     ctx.globalAlpha = (el.invisible ? 0.35 : 1) * Math.max(0.05, el.alfa / 100);
     ctx.drawImage(img, -w / 2, -h / 2, w, h);
     ctx.restore();
@@ -165,11 +189,11 @@ function imagenMapaNueva(){
 function imgLibreColocar(o){
   const img = new Image();
   img.onload = () => {
-    imgPon = {src: o.src.replace(/;libre=1;w=[0-9.]+/, ''), img, ancho: o.ancho || Math.max(1.5, Math.min(4, 3 * img.naturalWidth / Math.max(img.naturalWidth, img.naturalHeight))),
+    imgPon = {src: o.src.replace(/;libre=1;w=[0-9.]+(;g=[0-9.]+)?/, ''), img, ancho: o.ancho || Math.max(1.5, Math.min(4, 3 * img.naturalWidth / Math.max(img.naturalWidth, img.naturalHeight))),
       rot: o.rot || 0, bloquea: o.bloquea !== undefined ? !!o.bloquea : true, alfa: o.alfa !== undefined ? o.alfa : 100,
-      nombre: o.nombre || '', detalle: o.detalle || '', reemplaza: o.reemplaza || '', celda: o.celda || null};
+      nombre: o.nombre || '', detalle: o.detalle || '', reemplaza: o.reemplaza || '', celda: o.celda || null, pos: o.pos || null};
     imgLibrePanel();
-    elegirDestino(c => imgLibreCrear(c), '<b>🖼 Elegí dónde va la imagen</b> <span>clic en el mapa · R gira · + / − cambian el tamaño · Esc o clic derecho cancelan</span>', true,
+    elegirDestino(c => imgLibreCrear(c), '<b>🖼 Elegí dónde va la imagen</b> <span>clic en el mapa · R / Mayús+R giran · + / − cambian el tamaño · Esc o clic derecho cancelan</span>', true,
       () => imgLibreTerminar());
     pedirDibujo();
   };
@@ -190,13 +214,14 @@ function imgLibrePanel(){
       if(!imgPon) return;
       if(e.target.id === 'img-libre-ancho'){ imgPon.ancho = parseFloat(e.target.value) || imgPon.ancho; imgLibrePanelNumeros(); }
       if(e.target.id === 'img-libre-alfa'){ imgPon.alfa = Math.round(num(e.target.value)); }
+      if(e.target.id === 'img-libre-giro'){ imgPon.rot = Math.round(num(e.target.value)) % 360; imgLibrePanelNumeros(); }
       if(e.target.id === 'img-libre-nombre') imgPon.nombre = e.target.value.slice(0, 40);
       pedirDibujo();
     });
     p.addEventListener('change', e => { if(imgPon && e.target.id === 'img-libre-bloquea'){ imgPon.bloquea = e.target.checked; pedirDibujo(); } });
     p.addEventListener('click', e => {
       if(!imgPon) return;
-      if(e.target.closest('#img-libre-girar')){ imgPon.rot = (imgPon.rot + 60) % 360; pedirDibujo(); }
+      if(e.target.closest('#img-libre-girar')){ imgPon.rot = (imgPon.rot + 15) % 360; imgLibrePanelNumeros(); pedirDibujo(); }
       if(e.target.closest('#img-libre-cancelar')) elegirDestinoCancelar();
     });
   }
@@ -205,53 +230,63 @@ function imgLibrePanel(){
     <label class="etiqueta" for="img-libre-nombre">Nombre (opcional)</label>
     <input type="text" id="img-libre-nombre" maxlength="40" value="${esc(imgPon.nombre)}" placeholder="«Montículo», «Barricada»…">
     <label class="etiqueta" for="img-libre-ancho">Tamaño: <span id="img-libre-ancho-txt"></span></label>
-    <input type="range" id="img-libre-ancho" min="0.5" max="20" step="0.25" value="${imgPon.ancho}">
+    <input type="range" id="img-libre-ancho" min="0.3" max="20" step="0.05" value="${imgPon.ancho}">
+    <label class="etiqueta" for="img-libre-giro">Giro: <span id="img-libre-giro-txt"></span></label>
+    <input type="range" id="img-libre-giro" min="0" max="359" step="1" value="${Math.round(imgPon.rot)}">
     <label class="etiqueta" for="img-libre-alfa">Transparencia</label>
     <input type="range" id="img-libre-alfa" min="10" max="100" step="5" value="${imgPon.alfa}">
     <label class="tk-lapiz-check"><input type="checkbox" id="img-libre-bloquea"${imgPon.bloquea ? ' checked' : ''}> 🧱 Bloquea el paso (y la vista de lo que está detrás)</label>
     <div class="fila" style="margin-top:6px"><button type="button" class="btn" id="img-libre-girar" title="Atajo: R">↻ Girar</button><button type="button" class="btn" id="img-libre-cancelar">Cancelar</button></div>
-    <p class="tk-lapiz-ayuda">Clic en el mapa para dejarla. Las casillas punteadas son las que ocupa${imgPon.bloquea ? ': ahí no se puede pasar' : ''}. Después se arrastra para moverla, se gira con su manija y se fija con 📌.</p>`;
+    <p class="tk-lapiz-ayuda">Clic en el mapa para dejarla: va donde está el mouse, sin pegarse a la grilla. Las casillas punteadas son las que ocupa${imgPon.bloquea ? ': ahí no se puede pasar' : ''}. Después se arrastra para moverla, se gira con su manija y se fija con 📌.</p>`;
   imgLibrePanelNumeros();
 }
 function imgLibrePanelNumeros(){
   const t = $('#img-libre-ancho-txt');
   if(t && imgPon) t.textContent = `${imgPon.ancho.toFixed(2).replace(/\.?0+$/, '')} casillas de ancho`;
+  const g = $('#img-libre-giro-txt'), gr = $('#img-libre-giro');
+  if(g && imgPon) g.textContent = `${Math.round(imgPon.rot)}°`;
+  if(gr && imgPon && Number(gr.value) !== Math.round(imgPon.rot)) gr.value = Math.round(imgPon.rot);
 }
 // La vista previa sigue al mouse (js/06 llama a esto con cada movimiento).
 function imgLibreMover(px, py){
   if(!imgPon) return;
   if(!elegirDestinoCb){ imgLibreTerminar(); return; }
-  const m = pantallaAMundo(px, py), h = mundoAHex(m.x, m.y), c = imgPon.celda;
-  if(c && c.col === h.col && c.fila === h.fila) return;
-  imgPon.celda = {col: h.col, fila: h.fila};
+  const m = pantallaAMundo(px, py);
+  imgPon.pos = {x: m.x, y: m.y};
   pedirDibujo();
 }
+// Lo que se está colocando, como si fuera un elemento (para dibujarlo y crearlo).
+function imgLibreArmarPon(){
+  const p = imgPon, an = imgLibreAnclar(p.pos);
+  return {imagen: imgLibreArmarSrc(p.src, p.ancho, p.rot), origen: an.origen, imgDX: an.dx, imgDY: an.dy, rotacion: 0, alfa: p.alfa, solido: p.bloquea,
+    celdas: imgLibreHuella(p.img, p.ancho, an.dx, an.dy, p.rot)};
+}
 function imgLibrePreviaDibujar(z){
-  if(!imgPon || !imgPon.celda) return;
+  if(!imgPon || !imgPon.pos) return;
   if(!elegirDestinoCb){ imgLibreTerminar(); return; }
-  const el = {imagen: imgLibreArmarSrc(imgPon.src, imgPon.ancho), origen: imgPon.celda, rotacion: imgPon.rot, alfa: imgPon.alfa, solido: imgPon.bloquea,
-    celdas: imgLibreHuella(imgPon.img, imgPon.ancho)};
+  const el = imgLibreArmarPon();
   imagenesCache.set(el.imagen, imgPon.img);   // la misma imagen ya cargada: no hace falta esperarla
   imgLibreDibujar(el, z, true, celdasDeElemento(el));
 }
 document.addEventListener('keydown', e => {
   if(!imgPon || !elegirDestinoCb) return;
   if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox') return;
-  if(e.key === 'r' || e.key === 'R'){ imgPon.rot = (imgPon.rot + 60) % 360; e.preventDefault(); pedirDibujo(); }
-  else if(e.key === '+' || e.key === '='){ imgPon.ancho = Math.min(20, imgPon.ancho + 0.25); e.preventDefault(); imgLibrePanel(); pedirDibujo(); }
-  else if(e.key === '-' || e.key === '_'){ imgPon.ancho = Math.max(0.5, imgPon.ancho - 0.25); e.preventDefault(); imgLibrePanel(); pedirDibujo(); }
+  if(e.key === 'r' || e.key === 'R'){ imgPon.rot = (imgPon.rot + (e.shiftKey ? 345 : 15)) % 360; e.preventDefault(); imgLibrePanelNumeros(); pedirDibujo(); }
+  else if(e.key === '+' || e.key === '='){ imgPon.ancho = Math.min(20, Math.round((imgPon.ancho + 0.1) * 100) / 100); e.preventDefault(); imgLibrePanel(); pedirDibujo(); }
+  else if(e.key === '-' || e.key === '_'){ imgPon.ancho = Math.max(0.3, Math.round((imgPon.ancho - 0.1) * 100) / 100); e.preventDefault(); imgLibrePanel(); pedirDibujo(); }
 });
 
 async function imgLibreCrear(celda){
   const p = imgPon;
   if(!p || !fbUsuario){ imgLibreTerminar(); return; }
-  const huella = imgLibreHuella(p.img, p.ancho), celdas = [];
-  huella.forEach(({dq, dr}) => celdas.push(dq, dr));
+  if(!p.pos){ const c = hexCentro(celda.col, celda.fila); p.pos = {x: c.x, y: c.y}; }
+  const el = imgLibreArmarPon(), celdas = [];
+  el.celdas.forEach(({dq, dr}) => celdas.push(dq, dr));
   const datos = {
-    tipo: 'libre', origen: {col: celda.col, fila: celda.fila}, celdas, rotacion: p.rot,
+    tipo: 'libre', origen: {col: el.origen.col, fila: el.origen.fila}, celdas, rotacion: 0,
     color: '#8A7A66', alfa: Math.max(10, Math.min(100, Math.round(p.alfa))),
     solido: !!p.bloquea, invisible: false, ...(p.bloquea ? {verEntero: true} : {}),
-    imagen: imgLibreArmarSrc(p.src, p.ancho), imgZoom: 1, imgDX: 0, imgDY: 0, fijado: false,
+    imagen: el.imagen, imgZoom: 1, imgDX: el.imgDX, imgDY: el.imgDY, fijado: false,
     ...(p.nombre.trim() ? {formaNombre: p.nombre.trim().slice(0, 40)} : {}), ...(p.detalle.trim() ? {formaDetalle: p.detalle.trim().slice(0, 600)} : {}),
     duenoUid: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp(),
   };
@@ -297,7 +332,7 @@ abrirEditorElemento = function(id){
   caja.querySelector('#ile-recolocar').onclick = () => {
     const L = imgLibreDe(el), nombre = caja.querySelector('#ile-nombre').value, detalle = caja.querySelector('#ile-detalle').value;
     cerrarEditorElemento(true);
-    imgLibreColocar({src: el.imagen, ancho: L.ancho, rot: el.rotacion, bloquea: el.solido, alfa: el.alfa, nombre, detalle, reemplaza: id, celda: el.origen});
+    imgLibreColocar({src: el.imagen, ancho: L.ancho, rot: imgLibreGiro(el, L), bloquea: el.solido, alfa: el.alfa, nombre, detalle, reemplaza: id, celda: el.origen, pos: imgLibreCentro(el)});
   };
   caja.querySelector('#ile-guardar').onclick = async () => {
     const nombre = caja.querySelector('#ile-nombre').value.trim().slice(0, 40), detalle = caja.querySelector('#ile-detalle').value.trim().slice(0, 600);
@@ -319,3 +354,72 @@ elementoQueEs = function(e){
     `<div class="que-hace">${e.solido ? '🧱 Bloquea el paso y tapa lo que está detrás.' : '🚶 Se puede pasar por encima.'}</div>` +
     (puedeManipularElemento(e) ? '<div class="que-hace">Arrastrala para moverla; la manija la gira; ⚙ para el nombre, el tamaño o el bloqueo.</div>' : '');
 };
+
+/* ---------- Moverla y girarla con el mouse, sin la grilla (lo llama js/06) ---------- */
+// Al empezar a arrastrarla: cuánto está el mouse del centro de la imagen.
+function imgLibreArrastreInicio(a, el, px, py){
+  const m = pantallaAMundo(px, py), c = imgLibreCentro(el);
+  a.imgAgarre = {x: m.x - c.x, y: m.y - c.y};
+  a.imgAntes = {origen: {...el.origen}, imgDX: el.imgDX, imgDY: el.imgDY, celdas: el.celdas};
+}
+// Mientras se arrastra: el centro sigue al mouse; las casillas se recalculan (solo en esta pantalla, hasta soltar).
+function imgLibreArrastrar(a, el, px, py){
+  const m = pantallaAMundo(px, py), an = imgLibreAnclar({x: m.x - a.imgAgarre.x, y: m.y - a.imgAgarre.y});
+  el.origen = an.origen; el.imgDX = an.dx; el.imgDY = an.dy;
+  imgLibreHuellaViva(el);
+}
+function imgLibreHuellaViva(el){
+  let L = imgLibreDe(el);
+  const img = L && imagenLista(el.imagen);
+  if(!L || !img) return;
+  if(L.giro === null){ el._giroVivo = el.rotacion || 0; el.rotacion = 0; L = imgLibreDe(el); }   // una de antes: el giro pasa al dato
+  el.celdas = imgLibreHuella(img, L.ancho, Number(el.imgDX) || 0, Number(el.imgDY) || 0, L.giro);
+}
+// Girarla con la manija: libre, de a 5° (Mayús: de a 1°), alrededor del centro de la imagen.
+function imgLibreGirar(a, el, px, py, fino){
+  const m = pantallaAMundo(px, py), c = imgLibreCentro(el), dx = m.x - c.x, dy = m.y - c.y;
+  if(Math.hypot(dx, dy) <= 6 / vista.zoom) return;
+  if(!a.imgAntes) a.imgAntes = {origen: {...el.origen}, imgDX: el.imgDX, imgDY: el.imgDY, celdas: el.celdas, rotacion: el.rotacion};
+  const paso = fino ? 1 : 5, ang = (Math.atan2(-dx, dy) * 180 / Math.PI + 360) % 360;
+  el._giroVivo = Math.round(ang / paso) * paso % 360;
+  el.rotacion = 0;
+  imgLibreHuellaViva(el);
+}
+// Al soltar: si las casillas son las mismas, se actualiza; si no, se vuelve a crear (las reglas no dejan cambiar `celdas`).
+async function imgLibreGuardarMovida(id, el, a){
+  const L = imgLibreDe(el);
+  if(!L) return;
+  const giro = imgLibreGiro(el, L), imagen = imgLibreArmarSrc(el.imagen, L.ancho, giro);
+  const plano = cs => (cs || []).map(c => `${c.dq},${c.dr}`).join(';');
+  const antes = a.imgAntes || {};
+  delete el._giroVivo;
+  const cambios = {origen: {col: el.origen.col, fila: el.origen.fila}, imgDX: Number(el.imgDX) || 0, imgDY: Number(el.imgDY) || 0, imagen, rotacion: 0};
+  try{
+    if(plano(antes.celdas) === plano(el.celdas)){ el.imagen = imagen; await coleccionElementos().doc(id).update(cambios); return; }
+    const celdas = [];
+    el.celdas.forEach(({dq, dr}) => celdas.push(dq, dr));
+    const datos = {tipo: 'libre', origen: cambios.origen, celdas, rotacion: 0, color: el.color || '#8A7A66', alfa: el.alfa, solido: !!el.solido,
+      invisible: !!el.invisible, ...(el.solido ? {verEntero: true} : {}), imagen, imgZoom: 1, imgDX: cambios.imgDX, imgDY: cambios.imgDY, fijado: !!el.fijado,
+      ...(el.formaNombre ? {formaNombre: el.formaNombre} : {}), ...(el.formaDetalle ? {formaDetalle: el.formaDetalle} : {}),
+      duenoUid: el.duenoUid || fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp()};
+    const nuevo = await coleccionElementos().add(datos);
+    if(elementoSeleccionado === id) elementoSeleccionado = nuevo.id;
+    await coleccionElementos().doc(id).delete();
+  }catch(err){
+    console.error('No se pudo mover la imagen', err);
+    toast('No se pudo mover la imagen');
+    if(antes.origen){ el.origen = antes.origen; el.imgDX = antes.imgDX; el.imgDY = antes.imgDY; el.celdas = antes.celdas; if(antes.rotacion !== undefined) el.rotacion = antes.rotacion; pedirDibujo(); }
+  }
+}
+
+// La manija, el 📌, el ⚙ y el 🔁 de una imagen suelta: alrededor del centro de la imagen y girando con ella (no con la casilla de origen).
+['elementoManijaMundo:0', 'elementoGearMundo:90', 'elementoPinMundo:180', 'elementoRearmarMundo:270'].forEach(par => {
+  const [nombre, extra] = par.split(':'), orig = window[nombre];
+  if(typeof orig !== 'function') return;
+  window[nombre] = function(el){
+    const L = el && imgLibreDe(el);
+    if(!L) return orig(el);
+    const c = imgLibreCentro(el), rad = (imgLibreGiro(el, L) + Number(extra)) * Math.PI / 180, r = HEX * 1.6;
+    return {x: c.x - r * Math.sin(rad), y: c.y + r * Math.cos(rad)};
+  };
+});

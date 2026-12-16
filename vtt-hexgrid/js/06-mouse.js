@@ -233,6 +233,7 @@ lienzo.addEventListener('pointerdown', e => {
         arrastreElemento = {id: idElemento, inicioX: px, inicioY: py, movio: false, levantar: objetoPiso,
           origen0: elHit.origen ? {col: elHit.origen.col, fila: elHit.origen.fila} : null,
           trampaVista: typeof trampaArrastreInicio === 'function' && trampaArrastreInicio(elHit)};   // 🪤👁 los conos de los rivales (js/79)
+        if(typeof imgLibreDe === 'function' && imgLibreDe(elHit)) imgLibreArrastreInicio(arrastreElemento, elHit, px, py);   // 🖼 sin la grilla (js/172)
         lienzo.style.cursor = 'grabbing';
       }
       return;
@@ -319,12 +320,14 @@ lienzo.addEventListener('pointermove', e => {
     if(!arrastreElemento.movio && Math.hypot(px - arrastreElemento.inicioX, py - arrastreElemento.inicioY) < 4) return;
     arrastreElemento.movio = true;
     const els = elementos.get(arrastreElemento.id);
-    if(els){ const m = pantallaAMundo(px, py); els.origen = mundoAHex(m.x, m.y); }
+    if(els && arrastreElemento.imgAgarre) imgLibreArrastrar(arrastreElemento, els, px, py);   // 🖼 sin la grilla (js/172)
+    else if(els){ const m = pantallaAMundo(px, py); els.origen = mundoAHex(m.x, m.y); }
     pedirDibujo();
     return;
   }
   if(rotandoElemento){
     const els = elementos.get(rotandoElemento.id);
+    if(els && typeof imgLibreDe === 'function' && imgLibreDe(els)){ imgLibreGirar(rotandoElemento, els, px, py, e.shiftKey); pedirDibujo(); return; }   // 🖼 giro libre (js/172)
     if(els){
       const m = pantallaAMundo(px, py);
       const c = hexCentro(els.origen.col, els.origen.fila);
@@ -572,7 +575,8 @@ function soltar(){
     }
     else{
       if(a.trampaVista && typeof trampaConosRivales !== 'undefined'){ trampaConosRivales = null; }
-      if(a.movio && els) moverElemento(a.id, {origen: {col: els.origen.col, fila: els.origen.fila}});
+      if(a.movio && els && a.imgAgarre) imgLibreGuardarMovida(a.id, els, a);   // 🖼 (js/172)
+      else if(a.movio && els) moverElemento(a.id, {origen: {col: els.origen.col, fila: els.origen.fila}});
       else if(a.levantar && els && typeof levantadorPara === 'function' && levantadorPara(els)) armaLevantarDesdeMapa(a.id);   // 🏹 un clic: ¿lo levanta?
     }
     pedirDibujo();
@@ -581,7 +585,8 @@ function soltar(){
     const a = rotandoElemento;
     rotandoElemento = null;
     const els = elementos.get(a.id);
-    if(els) moverElemento(a.id, {rotacion: els.rotacion});
+    if(els && a.imgAntes) imgLibreGuardarMovida(a.id, els, a);   // 🖼 giro libre (js/172)
+    else if(els) moverElemento(a.id, {rotacion: els.rotacion});
     pedirDibujo();
   }
   if(arrastre){

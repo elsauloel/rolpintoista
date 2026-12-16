@@ -79,6 +79,10 @@ El que se escapó de la entrada a las minas: vuelve con vida llena y un truco nu
   Des 11 · Esp 4, vida 45 llena. Lo de antes + 2 **Flechas cegadoras** en el carcaj.
 - **⛏ Goblin picapiedras mejorado** (sube a 4; elegido por el dueño): Con 12 · Fue 10 · Agi 6 · Des 8 · Esp 5, vida 65. Lo de antes (Hachón de minero,
   escudo, peto de placas, casco, botas y grebas de minero; ¡Tu vieeeeja!, Romper armadura, Golpe de escudo, Piel de hierro) + **Segundo aliento**.
+  ✅ Aprobado (2026-12-16), **sin pasiva**. Vida 65 + 5 del peto = 70. Equipo exacto (leído de la partida): Hachón de minero (2d8+1, Rompe armadura
+  33 %), Escudo de cuero endurecido (Def +2), Peto de placas de aprendiz (Def +4, vida +5, Ini −1, Res.CC +1), Casco de minero (Def +1, Luz +3),
+  Botas de minero (Pisada atenta, Def +1), Grebas de cuero (Def +1). Piel de hierro a nivel 4: +7 Defensa y +7 Defensa especial, 2 turnos.
+  Cómo juega: ¡Tu vieeeeja! al que más pega; Romper armadura y el hachón; Golpe de escudo al que quiera pasar hacia el Capo.
 - Referencia del picapiedras de los túneles (3): Con 11 · Fue 9 · Agi 6 · Des 8 · Esp 5, vida 60.
 
 Con todos, la pelea suma ≈ 35 de nivel (la última, ≈ 25). Si queda pesada, se saca la rata hinchada o el segundo rompehuesos.
@@ -114,7 +118,7 @@ castiga al grupo que se amontona o se separa. **Lo carga el dueño a mano** (el 
 
 ## Para decidir
 
-1. ~~El Capo~~ ✅ aprobado. ✅ Basilio aprobado. ✅ Un Goblin rompehuesos, igual al de la última pelea (el dueño, 2026-12-16). En revisión: el picapiedras mejorado. Después, el resto.
+1. ~~El Capo~~ ✅ aprobado. ✅ Basilio aprobado. ✅ Un Goblin rompehuesos, igual al de la última pelea (el dueño, 2026-12-16). ✅ El picapiedras mejorado, sin pasiva, **se suma** (no reemplaza a nadie). En revisión: el alquimista mayor. Después, el resto.
 2. Cuál de las dos de nivel 4 a distancia (alquimista o arquero mejorado).
 3. La variante de la rata.
 4. En qué mapa va (uno nuevo o «Mapa 7», que está vacío).

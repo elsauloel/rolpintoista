@@ -73,6 +73,9 @@ centro de la imagen (envuelve `elementoManijaMundo` y compañía). Probado con c
 qué es lo que está tapando la vista»): si alguien ve una casilla pegada a la figura, sus casillas de adentro (`figuraCeldas`, js/34) van a
 `nieblaEnteros` (js/03), como un Sólido con «se ve entero»: se ven, pero lo de atrás sigue tapado y un token parado adentro tampoco se ve.
 
+**🪤 Trampas, con su propio recuadro** (2026-12-16, dueño: «el menú de las trampas tiene que tener su propio recuadro en este menú»): en la caja de
+herramientas va entre ⬡ Terreno y Formas y 🌫 Niebla (`HERRAMIENTAS`, js/14, sin `sub`); ya no cuelga de ⬡. Hace lo mismo de siempre (modo `trampa`).
+
 **◌ «Transparente» en la paleta del lápiz** (2026-12-16, dueño: «entre los colores de relleno debería existir transparente»): un círculo a cuadritos al final
 de los colores (`lapizTransparente`, js/01; en `localStorage` `lapiz-transparente`). El dibujo nuevo nace con `transparente: true` (lo mismo que «◌ Sin
 relleno» del ⚙ del dibujo, js/34): sin color ni relleno; una pared queda solo con su borde finito con rayitas y el resplandor. Sin reglas nuevas.

@@ -22,12 +22,13 @@ function imagenElementoOpcionHtml(imagen){
 const HERRAMIENTAS = [
   {id: 'lapiz', icono: '✏️', nombre: 'Lápiz', detalle: 'Dibujar a mano sobre el mapa', lista: true, atajo: 'L'},
   {id: 'elemento', icono: '⬡', nombre: 'Terreno y Formas', detalle: 'Nubes, charcos, muros… con color o imagen; "Sólido" bloquea el paso', lista: true, atajo: 'G'},
+  // 🪤 Trampas: su propio recuadro (2026-12-16, dueño: «el menú de las trampas tiene que tener su propio recuadro»; antes colgaba de ⬡).
+  {id: 'trampa', icono: '🪤', nombre: 'Trampas', detalle: 'Ocultas; se disparan solas cuando un rival las pisa', lista: true},
   {id: 'niebla', icono: '🌫', nombre: 'Niebla', detalle: 'Destapar o tapar zonas a mano, o reiniciar (GM)', lista: true, soloGM: true},
   // No son modos de dibujo propios: aparecen colgando de ⬡ Terreno y Formas cuando se despliega (ver renderToolkit).
   // "Formas libres" activa el mismo modo 'elemento' de siempre — el clic en ⬡ ahora solo despliega/repliega, así
   // que hace falta esta fila para poder entrar a ese modo (antes era el propio ⬡ el que lo activaba directo).
   {id: 'formalibre', icono: '⬡', nombre: 'Formas libres', detalle: 'Nubes, charcos, muros… con color o imagen; "Sólido" bloquea el paso', lista: true, sub: true},
-  {id: 'trampa', icono: '🪤', nombre: 'Trampas', detalle: 'Ocultas; se disparan solas cuando un rival las pisa', lista: true, sub: true},
   {id: 'imagenmapa', icono: '🖼', nombre: 'Imagen', detalle: 'Un PNG suelto (una barricada, un árbol…): moverlo, girarlo y que bloquee el paso', lista: true, sub: true},
   {id: 'zonapersistente', icono: '🌫', nombre: 'Zonas con efectos persistentes', detalle: 'Quedan puestas varios turnos: daño y/o estado, al entrar y en cada Mantenimiento', lista: true, sub: true},
   // No es un modo de dibujo: abre o cierra la bitácora flotante (más abajo).
@@ -73,7 +74,7 @@ function renderToolkit(){
   const pestana = $('#toolkit-pestana');
   pestana.setAttribute('aria-expanded', toolkitAbierto ? 'true' : 'false');
   pestana.title = (toolkitAbierto ? 'Esconder las herramientas' : 'Abrir las herramientas') + ' (atajo: H)';
-  const MODOS_ELEMENTO = ['elemento', 'trampa', 'zonapersistente'];
+  const MODOS_ELEMENTO = ['elemento', 'zonapersistente'];
   const filaHerramienta = h => {
     const activa = h.id === 'bitacora' ? bitacoraFlotanteAbierta : h.id === 'elemento' ? (elementoSubmenuAbierto || MODOS_ELEMENTO.includes(herramientaActiva))
       : h.id === 'formalibre' ? herramientaActiva === 'elemento' : herramientaActiva === h.id;
@@ -198,7 +199,7 @@ $('#toolkit-lista').addEventListener('click', e => {
   if(!h.lista){ toast(`${h.nombre}: todavía en diseño`); return; }
   // ⬡ Terreno y Formas: el clic despliega/repliega Formas libres/Trampas/Zonas en vez de entrar directo (2026-09-28).
   if(h.id === 'elemento'){
-    if(['elemento', 'trampa', 'zonapersistente'].includes(herramientaActiva)){ desactivarHerramienta(); elementoSubmenuAbierto = false; renderToolkit(); return; }
+    if(['elemento', 'zonapersistente'].includes(herramientaActiva)){ desactivarHerramienta(); elementoSubmenuAbierto = false; renderToolkit(); return; }
     elementoSubmenuAbierto = !elementoSubmenuAbierto;
     renderToolkit();
     return;

@@ -70,6 +70,17 @@ function puntoEnPoligono(x, y, p){
   }
   return dentro;
 }
+// Las casillas de una figura sólida (las que tienen el centro adentro), calculadas una vez por figura (2026-12-16, para verla entera, js/03).
+function figuraCeldas(f){
+  if(f.celdas) return f.celdas;
+  const a = mundoAHex(f.x0, f.y0), b = mundoAHex(f.x1, f.y1), cs = [];
+  for(let col = Math.min(a.col, b.col) - 1; col <= Math.max(a.col, b.col) + 1; col++)
+    for(let fila = Math.min(a.fila, b.fila) - 1; fila <= Math.max(a.fila, b.fila) + 1; fila++){
+      const c = hexCentro(col, fila);
+      if(c.x >= f.x0 && c.x <= f.x1 && c.y >= f.y0 && c.y <= f.y1 && puntoEnPoligono(c.x, c.y, f.p)) cs.push({col, fila});
+    }
+  return (f.celdas = cs);
+}
 function celdaEnFiguraSolida(col, fila){
   const figs = figurasSolidas();
   if(!figs.length) return false;

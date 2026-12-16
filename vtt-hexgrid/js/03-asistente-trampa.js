@@ -676,6 +676,14 @@ function nieblaActualizar(){
     if(!cs.some(k => vista.has(k))) return;
     cs.forEach(k => { if(!vista.has(k)) enteros.add(k); });
   });
+  // ⭕ Una figura cerrada con colisión se ve entera (2026-12-16, dueño: «el interior de la figura cerrada queda cubierto por la niebla… nunca se
+  // ve qué es lo que está tapando la vista»): si alguien ve una casilla pegada a ella, su adentro se descubre (como un Sólido con «se ve entero»).
+  // Lo de atrás sigue tapado: su borde corta la vista igual, y un token parado adentro tampoco se ve.
+  if(typeof figurasSolidas === 'function') figurasSolidas().forEach(f => {
+    const cs = figuraCeldas(f);
+    if(!cs.some(c => vecinosDeCelda(c).some(v => vista.has(nbPack(v.col, v.fila))))) return;
+    cs.forEach(c => { const k = nbPack(c.col, c.fila); if(!vista.has(k)) enteros.add(k); });
+  });
   nieblaEnteros = enteros;
   if(enteros.size) enteros.forEach(k => { if(!nieblaDescubierta.has(k)) nieblaPendientes.add(k); });
   // 👂 Lo que se oye (2026-10-15): la flor de OIDO_RADIO alrededor de cada uno, para todos lados; las paredes y los Sólidos tapan.

@@ -63,6 +63,10 @@ casillas punteadas solo seleccionada o mientras se arrastra); la niebla la tapa 
 (envuelve `abrirEditorElemento`) cambia nombre, descripción y transparencia, y «↔ Tamaño, giro o bloqueo» la vuelve a colocar (crea otra y
 borra la vieja: las reglas no dejan cambiar `celdas` ni `solido`). El cartel: envuelve `elementoQueEs`. La manija, el 📌 y el ⚙ los dibuja el recorrido de siempre de js/05 (`esImgLibre` solo saltea el relleno y el contorno común). Probado con clics en «Prueba · General» (GM y J1).
 
+**⭕ Una figura cerrada con colisión se ve entera** (2026-12-16, dueño: «el interior de la figura cerrada queda cubierto por la niebla… nunca se ve
+qué es lo que está tapando la vista»): si alguien ve una casilla pegada a la figura, sus casillas de adentro (`figuraCeldas`, js/34) van a
+`nieblaEnteros` (js/03), como un Sólido con «se ve entero»: se ven, pero lo de atrás sigue tapado y un token parado adentro tampoco se ve.
+
 **◌ «Transparente» en la paleta del lápiz** (2026-12-16, dueño: «entre los colores de relleno debería existir transparente»): un círculo a cuadritos al final
 de los colores (`lapizTransparente`, js/01; en `localStorage` `lapiz-transparente`). El dibujo nuevo nace con `transparente: true` (lo mismo que «◌ Sin
 relleno» del ⚙ del dibujo, js/34): sin color ni relleno; una pared queda solo con su borde finito con rayitas y el resplandor. Sin reglas nuevas.

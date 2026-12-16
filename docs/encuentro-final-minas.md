@@ -2,7 +2,7 @@
 
 > Pedido del dueño (2026-12-15): preparar la pelea final de la partida actual, en las cuevas y minas donde está el grupo, un poco más fuerte que
 > la última. **El dueño la carga a mano** (2026-12-16: «así de paso practico cómo cargar las cosas a mano»): este archivo es la hoja para eso.
-> Proyecto **pausado**: falta cerrar el jefe (ver «Para decidir»).
+> En curso (2026-12-16): se define a cada uno, de a uno; el Capo ya está.
 
 ## Relevamiento (leído el 2026-12-15, sin tocar nada)
 
@@ -71,18 +71,38 @@ Especial +1 y Constitución +1 (16 y 13; vida ≈ 65) y vida llena. Si se quiere
 
 Con todos, la pelea suma ≈ 35 de nivel (la última, ≈ 25). Si queda pesada, se saca la rata hinchada o el segundo rompehuesos.
 
-## El Capo del culto (jefe, nivel 6) — en diseño
+## 👑 El Capo del culto (jefe, nivel 6) — ✅ aprobado (2026-12-16)
 
-El que manda en las minas y el que le dio el cristal al Capataz. Mago de la Grieta: castiga al que se aleja y protege a los suyos.
+El que manda en las minas y el que le dio el cristal al Capataz. Mago de la Grieta: no pega fuerte de cerca, pero hace pelear mejor a los suyos y
+castiga al grupo que se amontona o se separa. **Lo carga el dueño a mano** (el dueño: «quiero tenerlos conceptualmente»).
 
-- **Atributos** (propuesta): Con 14 · Fue 5 · Agi 7 · Des 7 · Esp 17, vida ≈ 85 con el equipo.
-- **Habilidades** (elegir 4 o 5): Meteoro de la Grieta (el Meteoro), Llamar refuerzos (1–2 ratas, una vez), Escudo de la Grieta (el Escudo
-  elemental), Control de la Grieta (el Control Mental), Tormenta arcana, Cristal de la Grieta (el del Capataz).
-- **Pasiva** (elegir 1): Aura espeluznante (Miedo al acercarse), Regeneración de jefe, Marcar el ritmo.
+- **Atributos**: Constitución 14 · Fuerza 5 · Agilidad 7 · Destreza 8 (su Rango: 8 casillas) · Especial 17. Vida 85, +10 del anillo = 95.
+- **Habilidades (5)**:
+  1. **Cristal de la Grieta** (la del Capataz, el Estandarte con otro nombre): clava el cristal y los aliados cerca pelean mejor. 2 No2 y 4 SP,
+     o espera 4. Arranca disponible.
+  2. **Meteoro de la Grieta** (el Meteoro): marca un punto en su Rango; al empezar su próximo turno cae: 4d6 físico + 2d6 de fuego a quien siga
+     adentro. 2 No2 y 5 SP, o espera 3.
+  3. **Escudo de la Grieta** (el Escudo elemental): sin tirada, a él o a un aliado; anillo de un elemento en las 6 casillas de alrededor, 2 turnos;
+     el que entra o empieza su turno ahí recibe 1d6 de ese elemento. Espera 3.
+  4. **Control de la Grieta** (el Control mental del Debuffer): su Especial contra la Resistencia mental; si gana, el GM maneja al personaje un rato.
+     Sin restricción de nivel.
+  5. **Parpadeo**: se teletransporta hasta 3 casillas sin dar ataques de oportunidad. 4 SP, o espera 2.
+- **Pasiva**: Regeneración. (El Aura espeluznante la tiene igual, por la Calavera con vela.)
+- **Equipo** (Buena calidad):
+  - Arma: **Varita de los misiles mayores** (3 misiles de 1d4 arcano repartidos entre 1–3 rivales, cada uno se esquiva aparte).
+  - Otra mano: **Calavera con vela** (Luz +2, Defensa especial +2, Aura espeluznante: Miedo al que se acerca a 3 casillas).
+  - Armadura: **Túnica del archivista** (SP máx. +3, Defensa especial +2, Res. mental +2, Res. especial +1).
+  - Cabeza: **Capucha acolchada de sastre** (Defensa especial +2, Res. CC +2).
+  - Anillos: **Anillo de Vitalidad Extendida** (vida +10) y **Anillo de Furia Arcana** (Efecto especial +2).
+  - Cinturón: 1 Poción de HP.
+- **Cómo juega**: arranca al fondo. Turno 1: Cristal cerca de los goblins. Después alterna el Meteoro sobre el grupo amontonado y los misiles al más
+  golpeado. Si lo alcanzan: Escudo sobre sí mismo y Parpadeo. El Control, para el personaje más peligroso, a pegarle a sus compañeros.
+- **Afuera, a propósito**: Llamar refuerzos (las ratas ya traen el Chillido); Tormenta arcana (alternativa al Meteoro si se quiere un jefe más
+  pegador); Marcar el ritmo (es para guerreros pegados).
 
 ## Para decidir
 
-1. Las habilidades y la pasiva del Capo; si los atributos van así o más duros.
+1. ~~El Capo~~ ✅ aprobado. Siguen los demás, de a uno (Basilio, después el resto).
 2. Cuál de las dos de nivel 4 a distancia (alquimista o arquero mejorado).
 3. La variante de la rata.
 4. En qué mapa va (uno nuevo o «Mapa 7», que está vacío).

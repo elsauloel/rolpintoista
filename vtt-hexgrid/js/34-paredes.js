@@ -113,6 +113,9 @@ function paredCorta(a, b, o){
 // La línea cortada roja de encima se sacó (dueño, 2026-10-27: «tiene unas rayitas rojas dentro, no son necesarias; con los bordes negros de contraste
 // alcanza»): `dibujarParedEncima` queda sin dibujar nada (js/05 la sigue llamando).
 function dibujarParedEncima(t, z){}
+// Las rayitas de una pared (2026-12-16): largo y hueco en píxeles de pantalla, iguales con cualquier zoom. [] = línea entera.
+const PARED_RAYITAS = [10, 18];   // la B (dueño, 2026-12-16)
+function paredRayitas(z){ return PARED_RAYITAS.length ? PARED_RAYITAS.map(v => v / z) : []; }
 function dibujarParedDebajo(t, z){
   ctx.save();
   ctx.translate(t.origen.x, t.origen.y);
@@ -122,6 +125,7 @@ function dibujarParedDebajo(t, z){
   ctx.strokeStyle = t.transparente ? 'rgba(15,12,14,.55)' : 'rgba(15,12,14,.75)';
   ctx.lineWidth = t.transparente ? 2 / z : (t.grosor + 5) / z;
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.setLineDash(paredRayitas(z));   // 2026-12-16, dueño: «afean bastante el mapa… cómo se verían si fueran líneas punteadas, con rayitas»
   // Una irradiación blanca sutil detrás (dueño, 2026-10-20: «para que destaque un poco más» sobre el mapa). shadowBlur va en píxeles de pantalla:
   // se ve igual con cualquier zoom.
   // (dueño, el mismo día: «quedó flojo, subilo un poco»): un trazo blanco translúcido más ancho, con el resplandor, y encima la línea oscura.

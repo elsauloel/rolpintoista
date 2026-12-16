@@ -1400,7 +1400,9 @@ function dibujarLienzo(){
     ctx.strokeStyle = t.color;
     ctx.lineWidth = t.grosor / z;
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if(t.colision && typeof paredRayitas === 'function') ctx.setLineDash(paredRayitas(z));   // 🧱 una pared, con rayitas (js/34)
     ctx.stroke();
+    ctx.setLineDash([]);
     ctx.globalAlpha = 1;
     if(id === trazoSeleccionado){
       ctx.setLineDash([6 / z, 5 / z]);

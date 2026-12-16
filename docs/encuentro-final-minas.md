@@ -74,7 +74,11 @@ El que se escapó de la entrada a las minas: vuelve con vida llena y un truco nu
   de lobizón. Chillido y Polvareda (sin Hit and run). **Revienta al caer** (✋ a mano): nube tóxica de radio 1, 1 turno, Veneno ×3 al que no
   resista; se pone con «Zonas con efectos persistentes» del mapa.
 - **🐀 Rata de la grieta mejorada** (la que se escapó, sube a 4): Con 7 · Fue 6 · Agi 12 · Des 14 · Esp 3, vida 35. Lo de antes + **Desaparecer**.
-- **⚗ Goblin alquimista mayor** (4, elegido por el dueño): el alquimista con Especial 16 y una **Bomba de humo** en el cinturón.
+- **⚗ Goblin alquimista mayor** (4, elegido por el dueño): el alquimista con Especial 16 y una **Bola de humo** en el cinturón (se llama así en el
+  catálogo). ✅ Aprobado (2026-12-16). Con 10 · Fue 3 · Agi 7 · Des 7 · Esp 16, vida 50. Sin pasiva. Corroer, Bola de fuego, Muro de fuego, Arma
+  elemental, Parpadeo. Equipo (leído de la partida): Varita del chorro de ácido, Orbe del foco, Coraza rúnica, Anillo de ácido, Zuecos de boticario,
+  Guanteletes de cuero tachonado; cinturón: Poción de HP + Bola de humo. Cómo juega: Arma elemental al rompehuesos; Muro de fuego entre el grupo y el
+  Capo y Bola de fuego al amontonado; Corroer al tanque; si lo alcanzan, Bola de humo y Parpadeo.
 - **🏹 Arquero del culto mejorado** (el que se escapó, sube a 4; el dueño: «el mismo arquero que antes, con alguna mejora»): Con 9 · Fue 8 · Agi 10 ·
   Des 11 · Esp 4, vida 45 llena. Lo de antes + 2 **Flechas cegadoras** en el carcaj.
 - **⛏ Goblin picapiedras mejorado** (sube a 4; elegido por el dueño): Con 12 · Fue 10 · Agi 6 · Des 8 · Esp 5, vida 65. Lo de antes (Hachón de minero,
@@ -118,7 +122,7 @@ castiga al grupo que se amontona o se separa. **Lo carga el dueño a mano** (el 
 
 ## Para decidir
 
-1. ~~El Capo~~ ✅ aprobado. ✅ Basilio aprobado. ✅ Un Goblin rompehuesos, igual al de la última pelea (el dueño, 2026-12-16). ✅ El picapiedras mejorado, sin pasiva, **se suma** (no reemplaza a nadie). En revisión: el alquimista mayor. Después, el resto.
+1. ~~El Capo~~ ✅ aprobado. ✅ Basilio aprobado. ✅ Un Goblin rompehuesos, igual al de la última pelea (el dueño, 2026-12-16). ✅ El picapiedras mejorado, sin pasiva, **se suma** (no reemplaza a nadie). ✅ El alquimista mayor. En revisión: el arquero mejorado. Después, las ratas.
 2. Cuál de las dos de nivel 4 a distancia (alquimista o arquero mejorado).
 3. La variante de la rata.
 4. En qué mapa va (uno nuevo o «Mapa 7», que está vacío).

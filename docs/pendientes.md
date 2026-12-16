@@ -23,6 +23,7 @@
 > - [ ] **🎵 Pasar música**: poner música en la sesión (que la escuchen todos).
 > - [ ] **🍺 Minijuegos de taberna**.
 > - [ ] **🤝 Un aliado / mercenario**: como una invocación permanente que puede manejar cualquiera de los personajes del grupo (no uno solo). Ver qué tiene en mente: si es un creep del GM que los jugadores manejan (algo así como el Control Mental, pero fijo) o una invocación compartida; cómo se contrata, si cobra y si se va.
+> - [ ] **🔄 «Resetear» un creep**: un botón que lo deja como nuevo: sin estados, con la vida, el SP y los No2 llenos (y ver si también los cooldowns a 0, la Vida extra, lo del cinturón…). ¿En GM Tools, en el token del mapa o en los dos?
 
 > **🧭 Auditoría del asistente de creeps (2026-10-27)** → [`auditoria-asistente-creeps.md`](auditoria-asistente-creeps.md): lo que falla o confunde al
 > crear un creep paso a paso (la Habilidad lenta que no saca el cooldown, la varita que no aparece como arma, la Defensa total en 0, sin paso de

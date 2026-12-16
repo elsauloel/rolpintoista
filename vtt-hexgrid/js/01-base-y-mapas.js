@@ -218,6 +218,10 @@ let lapizCerrar = false;   // ⭕ el dibujo nuevo se cierra solo: el final se un
 try{ lapizCerrar = localStorage.getItem('lapiz-cerrar') === '1'; }catch(e){}
 try{ lapizColor = localStorage.getItem('lapiz-color') || lapizColor; }catch(e){}
 try{ lapizPermanente = localStorage.getItem('lapiz-permanente') === '1'; }catch(e){}
+// ◌ «Transparente» en la paleta del lápiz (2026-12-16, dueño: «entre los colores de relleno debería existir transparente»): el dibujo nuevo nace
+// sin color ni relleno (`transparente`, js/34); una pared queda solo con su borde finito con rayitas. `lapizColor` guarda el último color de verdad.
+let lapizTransparente = false;
+try{ lapizTransparente = localStorage.getItem('lapiz-transparente') === '1'; }catch(e){}
 
 /* ---------- Terreno y Formas (caja de herramientas) ----------
    campanas/<partida>/elementos/{auto} (o mapas/{id}/elementos/{auto}):

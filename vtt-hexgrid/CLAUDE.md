@@ -63,6 +63,10 @@ casillas punteadas solo seleccionada o mientras se arrastra); la niebla la tapa 
 (envuelve `abrirEditorElemento`) cambia nombre, descripción y transparencia, y «↔ Tamaño, giro o bloqueo» la vuelve a colocar (crea otra y
 borra la vieja: las reglas no dejan cambiar `celdas` ni `solido`). El cartel: envuelve `elementoQueEs`. La manija, el 📌 y el ⚙ los dibuja el recorrido de siempre de js/05 (`esImgLibre` solo saltea el relleno y el contorno común). Probado con clics en «Prueba · General» (GM y J1).
 
+**◌ «Transparente» en la paleta del lápiz** (2026-12-16, dueño: «entre los colores de relleno debería existir transparente»): un círculo a cuadritos al final
+de los colores (`lapizTransparente`, js/01; en `localStorage` `lapiz-transparente`). El dibujo nuevo nace con `transparente: true` (lo mismo que «◌ Sin
+relleno» del ⚙ del dibujo, js/34): sin color ni relleno; una pared queda solo con su borde finito con rayitas y el resplandor. Sin reglas nuevas.
+
 **🧱 Las paredes, con rayitas** (2026-12-16, dueño: «afean bastante el mapa… cómo se verían si fueran líneas punteadas, con rayitas»; eligió rayitas
 cortas y bien separadas): las paredes del lápiz (`colision`, js/34) se dibujan punteadas, el resplandor y la línea oscura de abajo
 (`dibujarParedDebajo`) y la línea de color (js/05). La medida, en píxeles de pantalla: `PARED_RAYITAS = [10, 18]` (largo, hueco; `[]` = entera).

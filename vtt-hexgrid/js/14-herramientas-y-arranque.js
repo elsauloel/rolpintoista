@@ -103,7 +103,8 @@ function renderHerramientaFlotante(){
   let cuerpo = '';
   if(herramientaActiva === 'lapiz'){
     cuerpo = `
-      <div class="tk-lapiz-colores">${COLORES.map(c => `<button type="button" class="tk-color${c === lapizColor ? ' elegido' : ''}" data-lapiz-color="${c}" style="background:${c}" title="${c}"></button>`).join('')}</div>
+      <div class="tk-lapiz-colores">${COLORES.map(c => `<button type="button" class="tk-color${!lapizTransparente && c === lapizColor ? ' elegido' : ''}" data-lapiz-color="${c}" style="background:${c}" title="${c}"></button>`).join('')}<button type="button" class="tk-color tk-color-transparente${lapizTransparente ? ' elegido' : ''}" data-lapiz-color="transparente" title="Transparente: sin color ni relleno (una pared queda solo con su borde finito)"></button></div>
+      ${lapizTransparente ? '<p class="tk-lapiz-ayuda" style="margin:2px 0 6px">◌ Transparente: sin color ni relleno. Una pared queda solo con su borde finito; los jugadores no ven el resto.</p>' : ''}
       <label class="etiqueta" style="margin-top:0">Estilo</label>
       <select id="lapiz-estilo-select">
         <option value="libre"${lapizEstilo === 'libre' ? ' selected' : ''}>✏️ Libre (a mano alzada)</option>
@@ -280,8 +281,9 @@ $('#herramienta-flotante').addEventListener('click', async e => {
   if(e.target.closest('#borrador-descartar')){ descartarBorradorElemento(); return; }
   const color = e.target.closest('[data-lapiz-color]');
   if(color){
-    lapizColor = color.dataset.lapizColor;
-    try{ localStorage.setItem('lapiz-color', lapizColor); }catch(err){}
+    lapizTransparente = color.dataset.lapizColor === 'transparente';   // ◌ (js/01)
+    if(!lapizTransparente) lapizColor = color.dataset.lapizColor;
+    try{ localStorage.setItem('lapiz-color', lapizColor); localStorage.setItem('lapiz-transparente', lapizTransparente ? '1' : '0'); }catch(err){}
     renderHerramientaFlotante();
     return;
   }

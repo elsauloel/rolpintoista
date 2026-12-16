@@ -56,6 +56,21 @@ Especial +1 y Constitución +1 (16 y 13; vida ≈ 65) y vida llena. Si se quiere
 - **Rata albina**: en Sigilo de entrada (Polvareda + Sigilo), cae por la espalda.
 - **Rata de la veta**: dientes con daño eléctrico en vez de Veneno (comió cristal de la Grieta).
 
+## Propuestas de los que se suman (2026-12-16, el dueño: «que mantenga una coherencia con lo visto anteriormente»)
+
+- **🐀 Rata hinchada de la Grieta** (3, la rata con variante): Con 10 · Fue 6 · Agi 7 · Des 11 · Esp 3, vida 50. Dientes infecciosos y Jubón de piel
+  de lobizón. Chillido y Polvareda (sin Hit and run). **Revienta al caer** (✋ a mano): nube tóxica de radio 1, 1 turno, Veneno ×3 al que no
+  resista; se pone con «Zonas con efectos persistentes» del mapa.
+- **🐀 Rata de la grieta mejorada** (la que se escapó, sube a 4): Con 7 · Fue 6 · Agi 12 · Des 14 · Esp 3, vida 35. Lo de antes + **Desaparecer**.
+- **⚗ Goblin alquimista mayor** (4, elegido por el dueño): el alquimista con Especial 16 y una **Bomba de humo** en el cinturón.
+- **🏹 Arquero del culto mejorado** (el que se escapó, sube a 4; el dueño: «el mismo arquero que antes, con alguna mejora»): Con 9 · Fue 8 · Agi 10 ·
+  Des 11 · Esp 4, vida 45 llena. Lo de antes + 2 **Flechas cegadoras** en el carcaj.
+- **⛏ Goblin picapiedras mejorado** (sube a 4; elegido por el dueño): Con 12 · Fue 10 · Agi 6 · Des 8 · Esp 5, vida 65. Lo de antes (Hachón de minero,
+  escudo, peto de placas, casco, botas y grebas de minero; ¡Tu vieeeeja!, Romper armadura, Golpe de escudo, Piel de hierro) + **Segundo aliento**.
+- Referencia del picapiedras de los túneles (3): Con 11 · Fue 9 · Agi 6 · Des 8 · Esp 5, vida 60.
+
+Con todos, la pelea suma ≈ 35 de nivel (la última, ≈ 25). Si queda pesada, se saca la rata hinchada o el segundo rompehuesos.
+
 ## El Capo del culto (jefe, nivel 6) — en diseño
 
 El que manda en las minas y el que le dio el cristal al Capataz. Mago de la Grieta: castiga al que se aleja y protege a los suyos.

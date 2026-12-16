@@ -286,7 +286,7 @@ abrirEditorElemento = function(id){
     <label class="etiqueta" for="ile-alfa">Transparencia</label>
     <input type="range" id="ile-alfa" min="10" max="100" step="5" value="${el.alfa}">
     <div class="tk-lapiz-ayuda" style="margin-top:6px">${el.solido ? '🧱 Bloquea el paso.' : '🚶 No bloquea el paso.'} Para cambiar el tamaño o si bloquea, se vuelve a colocar:</div>
-    <button type="button" class="btn" id="ile-recolocar" style="margin-top:6px;width:100%">↔ Cambiar tamaño, giro o bloqueo</button>
+    <button type="button" class="btn" id="ile-recolocar" style="margin-top:6px;width:100%">↔ Tamaño, giro o bloqueo</button>
     <div class="fila" style="justify-content:flex-end">
       <button type="button" class="btn" id="ile-cancelar">Cancelar</button>
       <button type="button" class="btn primary" id="ile-guardar">Guardar</button>

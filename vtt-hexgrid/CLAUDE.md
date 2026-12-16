@@ -60,8 +60,8 @@ transparencia, «🧱 Bloquea el paso», ↻ Girar; teclas R, + y −) y un clic
 el dato de la imagen, `data:image/webp;libre=1;w=<ancho en columnas>;base64,…` (`imgLibreDe`); sus `celdas` son las casillas que tapa la parte que se ve
 (`imgLibreHuella`), que con «Bloquea el paso» son sólidas (y `verEntero`). js/05 la dibuja entera, sin recortarla a las casillas (`imgLibreDibujar`; las
 casillas punteadas solo seleccionada o mientras se arrastra); la niebla la tapa como al resto. Se mueve, gira, fija y borra como cualquier elemento; su ⚙
-(envuelve `abrirEditorElemento`) cambia nombre, descripción y transparencia, y «↔ Cambiar tamaño, giro o bloqueo» la vuelve a colocar (crea otra y
-borra la vieja: las reglas no dejan cambiar `celdas` ni `solido`). El cartel: envuelve `elementoQueEs`. Probado con clics en «Prueba · General» (GM y J1).
+(envuelve `abrirEditorElemento`) cambia nombre, descripción y transparencia, y «↔ Tamaño, giro o bloqueo» la vuelve a colocar (crea otra y
+borra la vieja: las reglas no dejan cambiar `celdas` ni `solido`). El cartel: envuelve `elementoQueEs`. La manija, el 📌 y el ⚙ los dibuja el recorrido de siempre de js/05 (`esImgLibre` solo saltea el relleno y el contorno común). Probado con clics en «Prueba · General» (GM y J1).
 
 **Desde el 2026-10-02 está partido en archivos** (paso 5 nivel A, como la ficha y GM Tools): `mapa.html` es solo la pantalla
 (~260 líneas) y carga `mapa.css` (los estilos) y los 14 tramos de su código en `js/`, en este orden:

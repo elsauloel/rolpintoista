@@ -651,11 +651,12 @@ function dibujarLienzo(){
     const sv = id[0] === '~' && typeof elemSeVaEmpezar === 'function' ? elemSeVaEmpezar(id, z) : null;   // 🧱🪤🌀 un fantasma que se va (js/149)
     if(sv === false) return;
     const celdas = celdasDeElemento(el);
-    if(typeof imgLibreDe === 'function' && imgLibreDe(el)){ imgLibreDibujar(el, z, id === elementoSeleccionado || (arrastreElemento && arrastreElemento.id === id), celdas); return; }   // 🖼 una imagen suelta, entera (js/172)
+    const esImgLibre = typeof imgLibreDe === 'function' && !!imgLibreDe(el);   // 🖼 una imagen suelta, entera (js/172): su dibujo propio, con la manija, el 📌 y el ⚙ de siempre
+    if(esImgLibre) imgLibreDibujar(el, z, id === elementoSeleccionado || (arrastreElemento && arrastreElemento.id === id), celdas);
     if(el.acelerador && typeof aceleradorDibujar === 'function') aceleradorDibujar(el, z);   // ⏩ un círculo con flechitas, no la casilla (js/40)
     if(el.townPortal && typeof townPortalDibujar === 'function') townPortalDibujar(el, z);   // 🌀 la espiral azul que gira (js/84)
     const esColision = !!el.colision || !!el.acelerador || !!el.townPortal;   // su relleno y su contorno ya se dibujaron arriba, todos juntos (el Acelerador, en js/40)
-    if(!esColision){
+    if(!esColision && !esImgLibre){
     const img = el.imagen ? imagenLista(el.imagen) : null;
     let sup = !img ? (typeof zonaCuraDe === 'function' && zonaCuraDe(el) ? curaDibujarZona(el, celdas, z) : typeof superficieDibujar === 'function' ? superficieDibujar(el, celdas, z) : null) : null;   // ✨ la zona de curación (js/70), como una superficie
     if(img){
@@ -805,11 +806,13 @@ function dibujarLienzo(){
       ctx.setLineDash([]);
     }
     if(id === elementoSeleccionado){
+      if(!esImgLibre){
       ctx.setLineDash([6 / z, 5 / z]);
       ctx.strokeStyle = 'rgba(237,227,210,.85)';
       ctx.lineWidth = 1.5 / z;
       bordeCeldas(celdas); ctx.stroke();
       ctx.setLineDash([]);
+      }
       if(puedeManipularElemento(el)){
         const c = hexCentro(el.origen.col, el.origen.fila);
         if(!el.fijado){

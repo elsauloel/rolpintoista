@@ -148,7 +148,22 @@ function renderHerramientaFlotante(){
         <option value="libre"${elemTipo === 'libre' ? ' selected' : ''}>Forma libre (pintar casilleros)</option>
         ${soyGM && !esTrampa ? `<option value="colision"${elemTipo === 'colision' ? ' selected' : ''}>🧱 Colisión del mapa</option>` : ''}
       </select>`;
-    if(elemTipo === 'colision' && !esTrampa){
+    if(esTrampa){
+      // 🪤 Trampas: el panel viejo (forma, color, transparencia, imagen, turnos) quedó obsoleto: todo eso se elige en el paso a paso
+      // (2026-12-16, dueño: «este menú que se abre ya queda obsoleto, se reemplaza por el menú paso a paso»). Acá: qué trampa se está poniendo y cómo.
+      const arm = elemTrampaNombre.trim();
+      cuerpo = `${arm ? `<div class="tk-lapiz-ayuda" style="margin-top:0"><b>${esc(arm)}</b><br>${esc(trampaResumenFrase(elemTrampaNombre, trampaDanoValido(elemTrampaDano) ? elemTrampaDano.trim() : '', elemTrampaIgnoraDef, elemTrampaEstado, elemTrampaEstadoTurnos, elemTrampaAmiga, elemTrampaTeleport ? (elemTrampaDestino || 'un destino (falta marcarlo)') : ''))}${elemTrampaDisparo === 'marcar' ? '<br>✍ Después de dibujarla, marcás qué casillas la disparan y cuáles reciben el efecto.' : ''}</div>
+        <p class="tk-lapiz-ayuda">${elemTipo === 'flor' ? 'Clic en el centro y arrastrá hasta el tamaño que quieras; un clic solo deja una casilla.' : elemTipo === 'linea' ? 'Clic y arrastrá: la línea llega hasta donde sueltes.' : 'Clic y arrastrá para pintar los casilleros.'}</p>`
+        : '<p class="tk-lapiz-ayuda" style="margin-top:0">Todavía no elegiste qué trampa poner.</p>'}
+        ${elemTrampaTeleport && arm ? `<button type="button" class="btn" id="trampa-destino" style="margin-top:6px;width:100%">🌀 ${elemTrampaDestino ? 'Cambiar' : 'Elegir'} el destino en el mapa</button>` : ''}
+        <button type="button" class="btn primary" id="trampa-elegir" style="margin-top:6px;width:100%">🪤 ${arm ? 'Elegir otra trampa' : 'Elegir la trampa'} (catálogo o de cero)</button>
+        ${arm ? `<button type="button" class="btn" id="trampa-asistente" style="margin-top:6px;width:100%" title="Nombre, superficie, daño, estado y más, paso a paso">🪄 Cambiarla paso a paso</button>
+        <button type="button" class="btn" id="trampa-guardar" style="margin-top:6px;width:100%" title="Dejarla guardada para colocarla de nuevo cuando quieras">💾 Guardar como recurrente</button>` : ''}
+        ${trampasGuardadas.length ? trampasGuardadasHtml() : ''}
+        ${borradorElemento ? `<div class="nt-pista" style="color:var(--paper);border-top:1px solid var(--line);padding-top:8px;margin-top:8px">
+          Borrador: hacé clic en otro lado (o Enter) para ponerla; Esc o clic derecho la descartan.</div>
+          <div class="fila"><button type="button" class="btn primary" id="borrador-crear">✔ Crear</button><button type="button" class="btn" id="borrador-descartar">Descartar</button></div>` : ''}`;
+    }else if(elemTipo === 'colision'){
       cuerpo = selectorForma + `
       <p class="tk-lapiz-ayuda" style="margin-top:8px"><b>Colisión del mapa</b>: ya viene configurada (sólida: bloquea el paso y la vista; visible para todos). Arrastrá para pintar los casilleros o hacé clic de a uno. Los casilleros que quedan pegados se <b>fusionan solos</b> en una sola forma. Mantené <b>Shift</b> para <b>borrar</b> casilleros. Todos ven el contorno, y adentro se borra la grilla para que se vea el dibujo del fondo sin líneas.</p>
       <p class="tk-lapiz-ayuda">Hoy hay <b>${colisionInfo().celdas.length}</b> casillero${colisionInfo().celdas.length === 1 ? '' : 's'} de colisión en este mapa.</p>`;
@@ -224,8 +239,21 @@ $('#toolkit-lista').addEventListener('click', e => {
   herramientaActiva = modo;
   elemTrampa = h.id === 'trampa';   // el modo ya implica "es una trampa": no hace falta la casilla de antes
   renderToolkit();
-  if(elemTrampa && !elemTrampaNombre.trim()) abrirAsistenteTrampaPanel();   // igual que antes al tildar la casilla
+  if(elemTrampa) trampaComoEmpezar();
 });
+// 🪤 Al tocar Trampas, primero: ¿del catálogo o de cero? (2026-12-16, dueño: «lo primero que se tiene que ver es un menú que te ofrezca entre
+// las trampas prediseñadas y crear de cero»). Cancelar deja el panel abierto, con lo de antes.
+async function trampaComoEmpezar(){
+  const ya = elemTrampaNombre.trim();
+  const ops = [
+    {valor: 'catalogo', texto: '📚 Elegir una del catálogo', detalle: 'Las trampas ya diseñadas: las de fábrica y las que subió el grupo, con buscador.'},
+    {valor: 'cero', texto: '🪄 Crear una de cero', detalle: 'Nombre, superficie, daño, estado y más, paso a paso.'},
+    ...(trampasGuardadas.length ? [{valor: 'guardadas', texto: `💾 Usar una de mis guardadas (${trampasGuardadas.length})`, detalle: 'Quedan en el panel de la izquierda: tocá la que quieras.'}] : []),
+    ...(ya ? [{valor: 'seguir', texto: `↪ Seguir con «${ya}»`, detalle: 'La que estabas armando: hacé clic en el mapa para ponerla.'}] : [])];
+  const r = await Confirmar.elegir('¿Qué trampa vas a poner?', {titulo: 'Trampas', icono: '🪤', opciones: ops});
+  if(r === 'catalogo') abrirCatalogoTrampas();
+  else if(r === 'cero'){ elemTrampaBibOrigen = null; abrirAsistenteTrampaPanel(); }
+}
 $('#herramienta-flotante').addEventListener('click', async e => {
   // Trampas recurrentes: guardar la que se está armando, cargar una guardada o borrarla.
   if(e.target.closest('#trampa-guardar')){
@@ -242,6 +270,7 @@ $('#herramienta-flotante').addEventListener('click', async e => {
     return;
   }
   if(e.target.closest('#trampas-catalogo')){ abrirCatalogoTrampas(); return; }
+  if(e.target.closest('#trampa-elegir')){ trampaComoEmpezar(); return; }
   const tgProponer = e.target.closest('[data-tg-proponer]');
   if(tgProponer){
     const g = trampasGuardadas[num(tgProponer.dataset.tgProponer)];

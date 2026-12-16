@@ -833,14 +833,14 @@ function trampaResumenFrase(nombre, dano, ignoraDef, estado, estadoTurnos, amiga
 }
 function abrirAsistenteTrampaPanel(){
   AsistenteTrampa.abrir({
-    contexto: 'mapa', editando: false, colores: COLORES, estados: trampaEstadosParaAsistente(),
+    contexto: 'mapa', marcar: true, editando: false, colores: COLORES, estados: trampaEstadosParaAsistente(),
     inicial: {nombre: elemTrampaNombre, descripcion: elemTrampaDetalle, forma: elemTipo, color: elemColor, alfa: elemAlfa, amiga: elemTrampaAmiga,
       dano: trampaDanoValido(elemTrampaDano) ? elemTrampaDano.trim() : '', contemplaArmadura: !elemTrampaIgnoraDef, estado: elemTrampaEstado, estadoTurnos: elemTrampaEstadoTurnos, turnos: elemTurnos, teleport: elemTrampaTeleport,
       dejaZona: elemTrampaDejaZona, zonaTurnos: elemTrampaZonaTurnos, zonaEnMant: elemTrampaZonaEnMant, zonaCadaPaso: elemTrampaZonaCadaPaso, zonaResistStat: elemTrampaZonaResistStat, zonaResistValor: elemTrampaZonaResistValor, detectar: elemTrampaDetectar, altura: elemTrampaAltura, explota: elemTrampaExplota, disparo: elemTrampaDisparo},
     alTerminar: res => {
       elemTrampaAltura = ['piso', 'aire', 'ambos'].includes(res.altura) ? res.altura : 'piso';
       elemTrampaExplota = !!res.explota;
-      elemTrampaDisparo = res.disparo === 'centro' ? 'centro' : 'area';
+      elemTrampaDisparo = ['centro', 'marcar'].includes(res.disparo) ? res.disparo : 'area';
       elemTrampa = true; elemTrampaNombre = res.nombre.trim().slice(0, 40); elemTrampaDetalle = AsistenteTrampa.detalleFinal(res); elemTrampaAmiga = !!res.amiga;
       elemTrampaDano = res.dano || ''; elemTrampaIgnoraDef = !res.contemplaArmadura; elemTrampaEstado = res.estado || ''; elemTrampaEstadoTurnos = num(res.estadoTurnos);
       elemTrampaEstadoStacks = num(res.estadoStacks) || 0; elemTrampaEstadoHp = 0; elemTrampaSalva = res.salvacion || null;
@@ -872,17 +872,17 @@ function abrirAsistenteTrampaEditar(id, alCancelar){
   try{ est = el.trampaEstado ? JSON.parse(el.trampaEstado) : null; }catch(e){}
   const restan = el.venceMant !== null && el.venceMant !== undefined && mantenimientoNumero !== null ? Math.max(1, el.venceMant - mantenimientoNumero) : 0;
   AsistenteTrampa.abrir({
-    contexto: 'mapa', editando: true, colores: COLORES, estados: trampaEstadosParaAsistente(),
+    contexto: 'mapa', marcar: true, editando: true, colores: COLORES, estados: trampaEstadosParaAsistente(),
     inicial: {nombre: el.trampaNombre || '', descripcion: el.trampaDetalle || '', forma: el.tipo, color: el.color, alfa: el.alfa, amiga: !!el.fuegoAmigo,
       dano: trampaDanoValido(el.trampaDano) ? String(el.trampaDano).trim() : '', contemplaArmadura: !el.trampaIgnoraDef,
       estado: est && est.nombre || '', estadoTurnos: est ? num(est.turnos) : 0, turnos: restan, teleport: !!el.trampaDestino,
       dejaZona: !!el.trampaDejaZona, zonaTurnos: el.zonaTurnos, zonaEnMant: el.zonaEnMantenimiento, zonaCadaPaso: el.zonaCadaPaso, zonaResistStat: el.zonaResistStat, zonaResistValor: el.zonaResistValor, detectar: el.trampaDetectar || 6,
-      estadoStacks: est ? num(est.stacks) : 0, salvacion: est && est.salva ? est.salva : null, altura: (est && est.altura) || 'piso', explota: !!(est && est.explota), disparo: est && est.dc ? 'centro' : 'area'},
+      estadoStacks: est ? num(est.stacks) : 0, salvacion: est && est.salva ? est.salva : null, altura: (est && est.altura) || 'piso', explota: !!(est && est.explota), disparo: est && (typeof est.gm === 'string' || typeof est.em === 'string') ? 'marcar' : est && est.dc ? 'centro' : 'area'},
     alTerminar: res => {
       const cambios = {trampa: true, trampaNombre: res.nombre.trim().slice(0, 40), trampaDetalle: AsistenteTrampa.detalleFinal(res), fuegoAmigo: !!res.amiga,
         trampaDano: res.dano || '', trampaIgnoraDef: !res.contemplaArmadura,
         trampaEstado: TokensAuto.estadoJson(res.estado ? {nombre: res.estado, turnos: res.estadoTurnos > 0 ? res.estadoTurnos : trampaEstadoTurnosPreset(res.estado), ...(num(res.estadoStacks) > 0 ? {stacks: num(res.estadoStacks)} : {}),
-          ...(est && est.nombre === res.estado && est.hp ? {hp: est.hp} : {})} : null, res.salvacion, null, null, '', 0, {altura: res.altura, explota: !!res.explota, disparo: res.disparo}),
+          ...(est && est.nombre === res.estado && est.hp ? {hp: est.hp} : {})} : null, res.salvacion, null, null, '', 0, {altura: res.altura, explota: !!res.explota, disparo: res.disparo, ...(res.disparo === 'marcar' && est ? {gm: est.gm, em: est.em} : {})}),
         trampaDestino: res.teleport ? String(el.trampaDestino || '') : '', color: res.color, alfa: res.alfa,
         trampaDejaZona: !!res.dejaZona, zonaTurnos: Math.max(1, num(res.zonaTurnos) || 3), zonaEnMantenimiento: res.zonaEnMant !== false, zonaCadaPaso: !!res.zonaCadaPaso,
         zonaResistStat: res.zonaResistStat || '', zonaResistValor: num(res.zonaResistValor) || 12, trampaDetectar: Math.max(1, Math.round(num(res.detectar)) || 6)};
@@ -893,6 +893,7 @@ function abrirAsistenteTrampaEditar(id, alCancelar){
       if(editandoElemento && editandoElemento.id === id) renderEditorElemento();
       if(res.teleport && !el.trampaDestino) elegirDestino(h => { el.trampaDestino = h.col + ',' + h.fila; pedirDibujo(); if(editandoElemento && editandoElemento.id === id) renderEditorElemento(); toast('Destino marcado: tocá Guardar para dejarla así'); });
       else toast('Trampa actualizada: tocá Guardar para dejarla así');
+      if(res.disparo === 'marcar' && typeof trampaMarcarEmpezar === 'function') trampaMarcarEmpezar(id);   // ✍ las casillas que la disparan y las del efecto (js/173)
     },
     alCancelar: alCancelar || (() => {}),
   });

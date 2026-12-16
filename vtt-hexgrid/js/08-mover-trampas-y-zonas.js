@@ -247,6 +247,8 @@ function trampaDisparoCentro(el){
 }
 function trampaCeldasDisparo(el){
   const cs = celdasDeElemento(el);
+  const marcadas = cs.length > 1 && typeof trampaCeldasGatillo === 'function' ? trampaCeldasGatillo(el) : null;   // ✍ las que la disparan (js/173)
+  if(marcadas) return marcadas;
   return cs.length > 1 && trampaDisparoCentro(el) ? [trampaCentro(el)] : cs;
 }
 function trampasEvaluarRuta(tokId, t, ruta, levita){   // `levita`: los primeros casilleros no tocan el piso (Levitar)
@@ -1300,6 +1302,8 @@ function trampaCeldasEfecto(el, celdaPisada, t){
   const pisada = celdaPisada || {col: t.col, fila: t.fila};
   if(ef && ef.area === 'flor'){ const c0 = trampaCentroEfecto(el, ef, celdaPisada, t), k = hexACubo(c0); return celdasFlor(Math.max(0, num(ef.radio))).map(d => ({col: cuboACol(k.q + d.dq, k.r + d.dr), fila: cuboAFila(k.q + d.dq, k.r + d.dr)})); }
   if(ef && ef.area === 'pisador') return [pisada];
+  const delEfecto = typeof trampaCeldasDelEfecto === 'function' ? trampaCeldasDelEfecto(el) : null;   // ✍ solo las del efecto (js/173)
+  if(delEfecto) return delEfecto;
   return celdas.length ? celdas : [pisada];
 }
 // `esquive` (Reflejos de mangosta, js/23): {pos, id} — quien la pisó se tiró a `pos` antes de que se disparara: solo lo alcanza si sigue adentro.
@@ -1307,11 +1311,12 @@ function trampaAfectados(t, el, celdaPisada, esquive, idT){
   const ef = trampaEfectoDe(el), celdas = celdasDeElemento(el);
   const area = ef ? ef.area : (celdas.length > 1 ? 'trampa' : 'pisador');
   const centro = trampaCentroEfecto(el, ef, celdaPisada, t);
-  const enTrampa = new Set(celdas.map(c => nbPack(c.col, c.fila)));
+  const delEfecto = area === 'trampa' && typeof trampaCeldasDelEfecto === 'function' ? trampaCeldasDelEfecto(el) : null;   // ✍ solo las del efecto (js/173)
+  const enTrampa = new Set((delEfecto || celdas).map(c => nbPack(c.col, c.fila)));
   const pisada = celdaPisada || {col: t.col, fila: t.fila};
   const dentro = area === 'pisador' ? (x => x.col === pisada.col && x.fila === pisada.fila)
     : area === 'flor' ? (x => distanciaHex(x, centro) <= ef.radio) : (x => enTrampa.has(nbPack(x.col, x.fila)));
-  const afectados = !esquive || dentro(esquive.pos) ? [t] : [];
+  const afectados = (!esquive || dentro(esquive.pos)) && (!delEfecto || dentro(pisada)) ? [t] : [];   // ✍ quien pisó una casilla que solo la dispara no recibe el efecto
   if(area === 'pisador') return afectados;
   // (por id también: si el token se actualizó en el medio, `t` ya no es el mismo objeto del mapa y salía dos veces, «pisó» y «quedó en el área» — 2026-11-10)
   tokens.forEach((x, id) => { if(x !== t && !(idT && id === idT) && !(esquive && id === esquive.id) && dentro(x) && !tokenFueraDeCombate(id)) afectados.push(x); });   // 💀 a un caído no lo alcanza (P225; ☠ P387 5: el criterio único, js/98)

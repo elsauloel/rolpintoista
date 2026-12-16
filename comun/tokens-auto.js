@@ -61,7 +61,8 @@ const TokensAuto = (() => {
     const pf = Math.max(0, Math.min(5, Math.round(Number(extra && extra.perfora) || 0)));   // 🗡 Perfora N (2026-10-27, la Aguja): N del daño pasan siempre la Defensa
     const ad = !!(extra && extra.adelante);   // 🪢 al caer, una casilla más allá (el Cordón oculto, 2026-10-27)
     const vi = extra && ['cordon'].includes(extra.visual) ? extra.visual : '';   // cómo se dibuja (el cordón entre dos estacas)
-    const dc = !!(extra && extra.disparo === 'centro');   // 🎯 solo la dispara pisar el centro (2026-11-10, prueba del dueño: mitad de las trampas en flor así)
+    const dc = !!(extra && extra.disparo === 'centro');
+    const gm = extra && extra.disparo === 'marcar' && /^[0-9a-f]{1,80}$/.test(extra.gm || '') ? extra.gm : '', em = extra && extra.disparo === 'marcar' && /^[0-9a-f]{1,80}$/.test(extra.em || '') ? extra.em : '';   // ✍ las casillas que la disparan / las del efecto (máscaras, vtt-hexgrid/js/173)   // 🎯 solo la dispara pisar el centro (2026-11-10, prueba del dueño: mitad de las trampas en flor así)
     const mg = !!(extra && extra.magica);   // 🪄 mágica (2026-10-19, dueño): se desarma —o se disipa— con el Efecto especial; la mecánica, con la Destreza   // 💥 explota (2026-10-17): la animación al pisarla (vtt-hexgrid/js/19)
     const al = extra && ['piso', 'aire', 'ambos'].includes(extra.altura) ? extra.altura : '';   // dónde está su efecto (2026-10-07: Levitar y las Suelas)   // la Brea (2026-10-04, dueño): cada paso sobre ella le renueva el estado a quien ya lo tiene   // el Dardo (2026-10-04, dueño): lo que deja solo entra si el daño pasó la Defensa
     const po = extra && extra.portal && Number(extra.portal.rango) >= 1 ? {rango: Math.min(20, Math.round(Number(extra.portal.rango))),
@@ -73,7 +74,7 @@ const TokensAuto = (() => {
     // salvación en las 300 letras; la Tumba de hielo quedaba justo).
     const so = estado && estado.soltar && Number(estado.soltar.dif) >= 1 ? (({difStat, difMin, ...r}) => r)(estado.soltar) : null;
     const o = {...(zm && Object.keys(zm).length ? {zm} : {}), ...(estado && estado.nombre ? (so ? {...estado, soltar: so} : estado) : {}), ...(sv ? {salva: sv} : {}), ...(mu ? {muro: mu} : {}), ...(ef ? {efecto: ef} : {}), ...(elem ? {elemento: elem} : {}), ...(le ? {lento: le} : {}),
-      ...(ps ? {pierdeSp: ps} : {}), ...(dz ? {danoZona: dz} : {}), ...(ca ? {cadena: ca} : {}), ...(po ? {portal: po} : {}), ...(rd ? {requiereDano: true} : {}), ...(rp ? {renuevaPaso: true} : {}), ...(al ? {altura: al} : {}), ...(ex ? {explota: true} : {}), ...(mg ? {magica: true} : {}), ...(pf ? {pf} : {}), ...(ad ? {adelante: true} : {}), ...(vi ? {visual: vi} : {}), ...(dc ? {dc: true} : {})};
+      ...(ps ? {pierdeSp: ps} : {}), ...(dz ? {danoZona: dz} : {}), ...(ca ? {cadena: ca} : {}), ...(po ? {portal: po} : {}), ...(rd ? {requiereDano: true} : {}), ...(rp ? {renuevaPaso: true} : {}), ...(al ? {altura: al} : {}), ...(ex ? {explota: true} : {}), ...(mg ? {magica: true} : {}), ...(pf ? {pf} : {}), ...(ad ? {adelante: true} : {}), ...(vi ? {visual: vi} : {}), ...(dc ? {dc: true} : {}), ...(gm ? {gm} : {}), ...(em ? {em} : {})};
     const j = Object.keys(o).length ? JSON.stringify(o) : '';
     if(j.length > 300) return '';
     // Quién la colocó (2026-10-07, dueño: «siempre los turnos contando al caster»): `de` = "ref|tipo"; el mapa le descuenta los turnos al

@@ -75,6 +75,17 @@ qué es lo que está tapando la vista»): si alguien ve una casilla pegada a la 
 
 **🪤 Trampas, con su propio recuadro** (2026-12-16, dueño: «el menú de las trampas tiene que tener su propio recuadro en este menú»): en la caja de
 herramientas va entre ⬡ Terreno y Formas y 🌫 Niebla (`HERRAMIENTAS`, js/14, sin `sub`); ya no cuelga de ⬡. Hace lo mismo de siempre (modo `trampa`).
+Al tocarlo, primero `trampaComoEmpezar` (js/14, `Confirmar.elegir`): «📚 Elegir una del catálogo» (`abrirCatalogoTrampas`) · «🪄 Crear una de cero» (el
+paso a paso) · «💾 Usar una de mis guardadas» · «↪ Seguir con …». El panel del costado ya no tiene forma, color, transparencia, imagen ni turnos (dueño:
+«quedó obsoleto, se reemplaza por el menú paso a paso»): muestra la trampa armada, cómo dibujarla, «Elegir otra», «Cambiarla paso a paso», guardar y las guardadas.
+**🎯 Qué casillas la disparan y cuáles reciben el efecto** (dueño: «en el menú de superficie te debe permitir elegir cuál parte de la superficie es trigger y
+cuál es efecto»; `js/173-trampa-gatillo.js`): en el paso Superficie del asistente (comun/asistente-trampa.js, `disparoHtml`; antes «¿Qué la dispara?»
+estaba en el paso Zona) se elige 🟩 Toda · 🎯 El centro · ✍ Casilla por casilla (`disparo: 'marcar'`, solo con `cfg.marcar`, el mapa). Con ✍, al crearla
+(`guardarElemento` → `trampaMarcarEsperar`) o al editarla, un panel con dos pinceles (🎯 La disparan / 💥 Efecto) y clics en sus casillas; «✔ Listo» guarda
+en `trampaEstado` las máscaras `gm` y `em` (hexadecimal sobre el orden de `celdas`; sin la máscara, todas; `TokensAuto.estadoJson` las conserva).
+`trampaCeldasDisparo`, `trampaCeldasEfecto` y `trampaAfectados` (js/08) las leen; quien pisa una casilla que solo la dispara no recibe el efecto. Quien ve la
+trampa ve las que la disparan con borde dorado y las que no reciben el efecto oscurecidas. La zona que deja al dispararse ocupa toda la trampa (las reglas no
+dejan cambiar `celdas`). Probado con clics en «Prueba · General» (GM).
 
 **◌ «Transparente» en la paleta del lápiz** (2026-12-16, dueño: «entre los colores de relleno debería existir transparente»): un círculo a cuadritos al final
 de los colores (`lapizTransparente`, js/01; en `localStorage` `lapiz-transparente`). El dibujo nuevo nace con `transparente: true` (lo mismo que «◌ Sin

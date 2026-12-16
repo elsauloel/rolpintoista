@@ -756,12 +756,15 @@ async function guardarElemento(tipo, origen, celdasSet){
       duenoUid: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp(),
   };
   try{
-    try{ await coleccionElementos().add(datos); }
+    let ref = null;
+    try{ ref = await coleccionElementos().add(datos); }
     catch(err){
       if(!(err && err.code === 'permission-denied' && conReloj(datos))) throw err;
-      await coleccionElementos().add(sinReloj(datos));   // (sin las reglas nuevas: cuenta la ronda)
+      ref = await coleccionElementos().add(sinReloj(datos));   // (sin las reglas nuevas: cuenta la ronda)
       toast(RELOJ_SIN_REGLAS);
     }
+    // ✍ Una trampa «casilla por casilla»: ahora se marcan las que la disparan y las del efecto (js/173).
+    if(ref && datos.trampa && elemTrampaDisparo === 'marcar' && celdas.length > 2 && typeof trampaMarcarEsperar === 'function') trampaMarcarEsperar(ref.id);
   }catch(err){
     console.error('No se pudo crear el elemento:', err);
     toast(err.code === 'permission-denied' ? 'No se pudo: faltan publicar las reglas nuevas de Firestore' : 'No se pudo crear');

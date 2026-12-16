@@ -754,6 +754,7 @@ function dibujarLienzo(){
       if(!disp && celdas.length > 1 && typeof trampaDisparoCentro === 'function' && trampaDisparoCentro(el)){
         trazarCeldas([cT]); ctx.setLineDash([7 / z, 5 / z]); ctx.strokeStyle = 'rgba(255,210,90,.95)'; ctx.lineWidth = 3 / z; ctx.stroke(); ctx.setLineDash([]);
       }
+      if(!disp && celdas.length > 1 && typeof trampaMarcasDibujar === 'function') trampaMarcasDibujar(el, celdas, z);   // ✍ las que la disparan / las del efecto (js/173)
       if(typeof atrapaDibujarSuelo === 'function' && atrapaDibujarSuelo(el, celdas, z)) superficiesAnimando = true;   // 🕸 la telaraña o la red, encima de la ficha: se lee qué trampa es (js/68)
       if(typeof cordonDibujarSuelo === 'function' && cordonDibujarSuelo(el, celdas, z, bordeCeldas)) superficiesAnimando = true;   // 🪢 el Cordón oculto (js/79)
       const dst = destinoParsear(el.trampaDestino) || portalFijoDe(el);   // también el portal de la Varita del portal
@@ -1601,7 +1602,8 @@ function dibujarLienzo(){
   if(typeof dibujarEfectosEscudoHumano === 'function' && dibujarEfectosEscudoHumano(z)) animando = true;   // 🛡 el lazo y el golpe repartido del Escudo humano (js/95)
   if(typeof dibujarEfectosTransfusion === 'function' && dibujarEfectosTransfusion(z)) animando = true;
   if(typeof lluviaDibujar === 'function' && lluviaDibujar(z)) animando = true;   // 🌩 la lluvia de la Tormenta con su contador (js/118)
-  if(typeof imgLibrePreviaDibujar === 'function') imgLibrePreviaDibujar(z);   // 🖼 la imagen que se está colocando (js/172)
+  if(typeof imgLibrePreviaDibujar === 'function') imgLibrePreviaDibujar(z);
+  if(typeof trampaMarcarDibujar === 'function') trampaMarcarDibujar(z);   // ✍ marcando qué casillas disparan la trampa (js/173)   // 🖼 la imagen que se está colocando (js/172)
   if(typeof areaPreviaDibujar === 'function') areaPreviaDibujar(z);   // 👁 el área siguiendo al mouse mientras se marca el centro (js/118)   // 🩸 el chorro de la Transfusión (js/92)   // la Descarga que salta (js/19)
   if(typeof dibujarEfectosGancho === 'function' && dibujarEfectosGancho(z)) animando = true;
   if(typeof reveladoFxDibujar === 'function' && reveladoFxDibujar(z)) animando = true;   // 🥷 el humo que se deshace al revelarse (js/145)

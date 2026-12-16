@@ -29,6 +29,11 @@ lienzo.addEventListener('pointerdown', e => {
     lienzo.style.cursor = 'grabbing';
     return;
   }
+  // ✍ Marcando qué casillas disparan una trampa (js/173): el clic en una casilla suya la marca; el derecho termina sin cambiar nada.
+  if(typeof trMarca !== 'undefined' && trMarca){
+    if(e.pointerType === 'mouse' && e.button === 2){ trampaMarcarTerminar(false); return; }
+    if(trampaMarcarClic(e)) return;
+  }
   if(e.pointerType === 'mouse' && e.button === 2){
     // Con la Botonera o las Acciones abiertas, el clic derecho sobre el mapa (afuera de la ventana) las cierra.
     if(!$('#botonera-capa').hidden){ escapeABotonera(); return; }

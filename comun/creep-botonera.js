@@ -157,7 +157,7 @@ const CreepBotonera = (() => {
       // 🚫 Lo que falta, con números (2026-11-05, dueño: «el botón ejecutar apagado no te dice por qué»).
       const bloqueoTxt = bloqueo === 'Sin No2' ? `No2 insuficiente: cuesta ${fmt(costo)}, tiene ${fmt(num(sc.nitros))}` : bloqueo === 'Sin vida' ? `Vida insuficiente: cuesta ${fmt(num(h.hpCosto))}, tiene ${fmt(num(sc.hp))}` : bloqueo;
       const motivo = bloqueo ? `${bloqueoTxt} · ${partes.join(' · ')}` : sinSp ? `Sin SP · ${partes.join(' · ')}` : partes.join(' · ');
-      return {id: h.id, nombre: h.nombre || 'Sin nombre', pieza: !!basePieza(h), detalle: h.detalle || '', hab: h, disabled: !!bloqueo, rojo: sinSp, motivo, attr:`data-ejecutar="${sc.id}:${h.id}"`, flash: Combatiente.esFlash(h), boton: botonHabTxt(h), segunda: botonSegundaHab(h, sc), cdHtml: C().modoSP(sc) ? '' : cdControlesHtml(sc, h)};
+      return {id: h.id, nombre: h.nombre || 'Sin nombre', pieza: !!basePieza(h), detalle: C().textoSinSP ? C().textoSinSP(h.detalle || '') : (h.detalle || ''), hab: h, disabled: !!bloqueo, rojo: sinSp, motivo, attr:`data-ejecutar="${sc.id}:${h.id}"`, flash: Combatiente.esFlash(h), boton: botonHabTxt(h), segunda: botonSegundaHab(h, sc), cdHtml: C().modoSP(sc) ? '' : cdControlesHtml(sc, h)};
     });
 
     // ⌨ Los atajos (2026-11-03, dueño): el cuadradito a la izquierda, solo si la pantalla lo pide (el mapa). comun/atajos.js

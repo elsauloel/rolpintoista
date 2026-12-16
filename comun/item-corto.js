@@ -274,12 +274,14 @@ const ItemCorto = (() => {
      primera ⚙ o ✋), de qué texto del borrador de clases se adaptó y si sus cifras están para auditar. Antes eran dos recuadros («📋 Detalle» y
      «Detalles técnicos»). `reglasLista(h)`: solo las reglas escritas; `detalleLista(h)`: todos los renglones del cuadro; `descripcion(h)`: la
      descripción sin las notas; `detalleHtml(h, {plegable})`: el cuadro (plegado en las listas, abierto en «Ver»; '' si no hay nada). */
+  // (2026-12-16) Sin el «y N SP, o cooldown N» de cuando los creeps tenían dos modos: CreepCalculo.textoSinSP (solo cambia esos textos).
+  const sinSP = t => typeof CreepCalculo !== 'undefined' && CreepCalculo.textoSinSP ? CreepCalculo.textoSinSP(t) : t;
   function reglasLista(h){
     const r = h && h.reglas;
     const arr = Array.isArray(r) ? r : String(r || '').split(/\n+/);
-    return arr.map(x => String(x || '').replace(/^\s*[-•·]\s*/, '').trim()).filter(Boolean);
+    return arr.map(x => sinSP(String(x || '')).replace(/^\s*[-•·]\s*/, '').trim()).filter(Boolean);
   }
-  const textoDe = h => String((h && (typeof h === 'string' ? h : (h.detalle || h.descripcion))) || '');
+  const textoDe = h => sinSP(String((h && (typeof h === 'string' ? h : (h.detalle || h.descripcion))) || ''));
   function descripcion(h){ return partes(textoDe(h)).hace; }
   // Lo técnico de una habilidad o pasiva, en renglones (sin las armas: eso es de los ítems).
   function tecnicoLista(h){

@@ -564,6 +564,9 @@ creep. Lo usa el botón 📜 del token de un creep vinculado en el mapa.
   devuelve). Se sacó el ⇄ de la tarjeta y de las Acciones (en su lugar, «💧 SP x/y · apurar una espera: N SP»). **El SP se ve siempre**: una caja
   azul junto a HP y No2 en la tarjeta y en la ficha completa (`spCajaCreepHtml`, js/03, editable con `data-f="sp"`), en el Ver (`CreepLupa.verCreep`)
   y en el token del mapa (`spPct`, el círculo del HUD, js/10).
+- **💧 Los textos sin el SP del costo** (2026-12-16, dueño): `CreepCalculo.textoSinSP(t)` (con SOLO_CD) muestra «Cuesta 2 No2 y 3 SP, o cooldown 3» como
+  «Cuesta 2 No2, cooldown 3» (también «Cuesta N SP, o cooldown N» → «Cooldown N», «(con SP: …)» se va). Solo al mostrar: `ItemCorto` (descripción y
+  detalle), `habPartes` (la Mesa) y la Botonera de creep; lo guardado no cambia. **🔢 No2 editable en la tarjeta compacta** (mismo día): `data-f="nitros"`, como el SP.
 - **📋 Las habilidades del Ver, en lista** (2026-12-16, dueño: «que estén en lista con descripción sin tener que poner el cursor... ahí pasan muy
   desapercibidas»): `CreepLupa.verCreep` arma una fila por habilidad (nombre, costo · apurar · CD, la descripción y el 📋 Detalle plegable), como la
   lista de un creep de la biblioteca; antes eran chips con todo en el globo. Vale también en el Ver del mapa.

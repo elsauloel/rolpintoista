@@ -286,7 +286,7 @@ function cardCompactoHtml(sc){
         </div>
         <div class="vital-mini acc" title="Nitros: se gastan al atacar, moverse y usar habilidades. Máximo = Agilidad + mods; se recargan en cada Mantenimiento">
           <div class="vl">No2</div>
-          <div class="vn-static">${fmt(num(sc.nitros))}/${fmt(creepNitrosMax(sc))}</div>
+          <div class="vn"><input type="number" data-f="nitros" data-id="${sc.id}" value="${fmt(num(sc.nitros))}"><span class="vmax">/ ${fmt(creepNitrosMax(sc))}</span></div>
           <div class="acc-mini-bar"><div class="acc-mini-fill" style="width:${creepNitrosMax(sc)>0 ? Math.max(0,Math.min(100,num(sc.nitros)/creepNitrosMax(sc)*100)) : 0}%"></div></div>
         </div>
         ${spCajaCreepHtml(sc)}

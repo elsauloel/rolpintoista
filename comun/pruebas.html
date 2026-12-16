@@ -54,8 +54,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
 <script src="combatiente.js?v=excj2"></script>
-<script src="creep-calculo.js?v=solocd1216"></script>
-<script src="creep-botonera.js?v=solocd1216"></script>
+<script src="creep-calculo.js?v=sinsp1216"></script>
+<script src="creep-botonera.js?v=sinsp1216"></script>
 <script src="creep-acciones.js?v=20261214cm2"></script>
 <script src="creep-duelo.js?v=flash1211b"></script>
 <script src="ficha-calculo.js?v=tejon1215"></script>
@@ -7561,6 +7561,16 @@ prueba('🔧 Bloqueo perdido con el Parry elegido a mano (2026-10-29): el desgas
 prueba('💧 La barra de SP de un creep (2026-10-29): el porcentaje solo en modo SP', () => {
   const sc = creepPrueba({nivel: 2}), mx = CreepCalculo.spMax({...sc, modoSP: true});
   igual([CreepCalculo.spPct(sc), CreepCalculo.spPct({...sc, modoSP: true, sp: mx}), CreepCalculo.spPct({...sc, modoSP: true, sp: 0}), mx > 0], [CreepCalculo.SOLO_CD ? 100 : null, 100, 0, true]);   // (⏳ 2026-12-16: con SOLO_CD, la barra de todos)
+});
+prueba('💧 Un solo modo (2026-12-16): los textos de las habilidades de creep, sin el «y N SP» del costo', () => {
+  const f = CreepCalculo.textoSinSP;
+  igual(CreepCalculo.SOLO_CD ? [f('Cuesta 2 No2 y 3 SP, o cooldown 3.'), f('Cuesta lo de un ataque y 3 SP, o cooldown 4; si sale sin golpe'), f('Cuesta 4 SP, o cooldown 3.'),
+      f('No es su ataque: 2 SP, o cooldown 3'), f('Cuesta 2 No2 y su Especial + 3 SP, o cooldown 4'), f('Golpe (con SP: 3 SP) fuerte'), f('Apurar: 3 SP.')] : [],
+    CreepCalculo.SOLO_CD ? ['Cuesta 2 No2, cooldown 3.', 'Cuesta lo de un ataque, cooldown 4; si sale sin golpe', 'Cooldown 3.', 'No es su ataque: cooldown 3',
+      'Cuesta 2 No2, cooldown 4', 'Golpe fuerte', 'Apurar: 3 SP.'] : []);
+  const h = {nombre: 'X', detalle: 'Pega fuerte. Cuesta 2 No2 y 3 SP, o cooldown 3.', reglas: '⚙ Automatizado: todo. Cuesta 1 No2 y 2 SP, o cooldown 2.'};
+  igual([ItemCorto.descripcion(h).includes(' SP'), ItemCorto.detalleLista(h).join(' ').includes(' SP'), CreepCalculo.habTextoMesa ? CreepCalculo.habTextoMesa(h).includes(' SP') : false],
+    CreepCalculo.SOLO_CD ? [false, false, false] : [true, true, true]);
 });
 prueba('↩ P233 (2026-10-29): una habilidad de creep cancelada que no cuenta devuelve No2, SP y el cooldown', () => {
   const sc = creepPrueba({nivel: 2, modoSP: true, nitros: 1, habilidades: [{id: 'h1', nombre: 'Golpe', cd: 2, cdActual: 2}]});

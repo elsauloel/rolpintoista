@@ -583,8 +583,8 @@ const CreepCalculo = (() => {
      va solo lo que hace la habilidad (la descripción más lo que se resuelve a mano, que también es lo que hace). */
   function habPartes(h){
     // La línea ⚙/✋ puede venir pegada a la descripción (las guardadas de antes) o, desde P361, en renglones del detalle (`reglas`).
-    const t0 = String((h && (h.detalle || h.descripcion)) || '');
-    const deReglas = (Array.isArray(h && h.reglas) ? h.reglas : String((h && h.reglas) || '').split(/\n+/)).map(x => String(x || '').trim()).filter(x => /^[⚙✋]/.test(x));
+    const t0 = textoSinSP(String((h && (h.detalle || h.descripcion)) || ''));
+    const deReglas = (Array.isArray(h && h.reglas) ? h.reglas : String((h && h.reglas) || '').split(/\n+/)).map(x => textoSinSP(String(x || '').trim())).filter(x => /^[⚙✋]/.test(x));
     const i0 = t0.search(/[⚙✋]/);
     const t = (i0 < 0 ? t0 : t0.slice(0, i0)).trim() + ' ' + [...(i0 < 0 ? [] : [t0.slice(i0)]), ...deReglas].join(' ');
     const i = t.search(/[⚙✋]/);
@@ -787,6 +787,16 @@ const CreepCalculo = (() => {
      el modo SP, `SOLO_CD = false`. */
   const SOLO_CD = true;
   const modoSP = sc => !SOLO_CD && !!(sc && sc.modoSP);
+  // 💧 Un solo modo (2026-12-16, dueño): los textos de las habilidades dicen «Cuesta 2 No2 y 3 SP, o cooldown 3» (de cuando había dos modos). Al
+  // mostrarlos se les saca el SP: «Cuesta 2 No2, cooldown 3». No toca lo guardado (con SOLO_CD en false vuelve el texto de antes).
+  function textoSinSP(t){
+    if(!SOLO_CD || t == null) return t;
+    return String(t)
+      .replace(/\s*(?:y|\+)\s*(?:su Especial \+ )?\d+ SP(?: en modo SP)?,? o cooldown/g, ', cooldown')
+      .replace(/\b(C|c)uesta (\d+) SP,? o cooldown (\d+)/g, (m, c, sp, cd) => (c === 'C' ? 'Cooldown ' : 'cooldown ') + cd)
+      .replace(/\b\d+ SP,? o cooldown/g, 'cooldown')
+      .replace(/\s*\((?:con SP|en modo SP)[^)]*\)/g, '');
+  }
   function spMax(sc){ return Math.max(0, Math.round(num(statValor(sc, 'esp')) * 3 + num(modTotal(sc, 'sp')))); }
   function spRegen(sc){ return Math.max(1, Math.floor(num(statValor(sc, 'esp')) / 2) + Math.round(num(modTotal(sc, 'spregen')))); }
   // 💧 La barra de SP del token (dueño, 2026-10-29: «cuando un creep tenga modo SP se le vea la barra de SP»): solo el porcentaje, como la vida; null sin modo SP.
@@ -1067,7 +1077,7 @@ const CreepCalculo = (() => {
 
   // 💨 Lo fijo que se suma al resultado de la tirada de Iniciativa (la Prisa: +5), con de dónde sale → {val, de} (2026-11-22).
   function iniFijo(sc){ return Combatiente.iniFijoDe(aportesMod(sc, Combatiente.INI_FIJO)); }
-  return {iniFijo, defensas, migrarPielYMisiles, SOLO_CD, modoSP, spPct, spMax, spRegen, spActual, costoSpHab, costoApurar, especialesEnMano, especialDanoTxt, sinNadaEnMano, talisman, auraMiedo, estandartes, estandarteMods, enLasManos, regenPasivas, masDanoElem, masDanoElemTodos, pasivaComprasCreep, BASE_CINTURON, cinturonUsado, capCinturon, cinturonLibre, cuantasEntran, opcionesCinturon, IT2_CREEP, DADOS_ARMA, ESCALA_TIPOS, DERIVED_STATS, STATS_TIRADA_IDS, STAT_LOOKUP, DERIVADOS_POR_ATTR, ATTR_NOMBRE, SLOT_MAP,
+  return {textoSinSP, iniFijo, defensas, migrarPielYMisiles, SOLO_CD, modoSP, spPct, spMax, spRegen, spActual, costoSpHab, costoApurar, especialesEnMano, especialDanoTxt, sinNadaEnMano, talisman, auraMiedo, estandartes, estandarteMods, enLasManos, regenPasivas, masDanoElem, masDanoElemTodos, pasivaComprasCreep, BASE_CINTURON, cinturonUsado, capCinturon, cinturonLibre, cuantasEntran, opcionesCinturon, IT2_CREEP, DADOS_ARMA, ESCALA_TIPOS, DERIVED_STATS, STATS_TIRADA_IDS, STAT_LOOKUP, DERIVADOS_POR_ATTR, ATTR_NOMBRE, SLOT_MAP,
     ARQUETIPOS, arquetiposAuto, arquetiposManual, arquetipos, arquetiposTxt, TIPOS_CRIATURA, TIPO_NOMBRE, TIPO_AYUDA, tipoNombre, tipoAyuda, tipoOro, TIPOS_CON_ARMA_NATURAL, TIPOITEM_LABEL, STAT_LABEL, itemParaCreep, magiaDeItem, vaAlEquipo, nombreLimpio, tipoDe, oroSugerido, valorNatural,
     trofeo, despojosDePrecio, dropsResumen, dropsFijos,
     correrTiposTexto, migrarObjTipos, migrarCreepTipos, migrarObjEspecial, migrarHabPdg, migrarCreepEspecial, slotDe,

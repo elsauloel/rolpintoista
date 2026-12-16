@@ -52,6 +52,10 @@ historia.
   (js/78), y no da oportunidad (js/06). Al pasar a 0, `escucharTokens` (js/09) llama a `sueltoRotoAviso(id)` en la pantalla de quien lo puso:
   «💥 X se rompió… ¿Lo sacás del mapa?» (Sacarlo / Dejarlo). Dudas: P346 (¿espalda?), P347 (si no estaba conectado).
 
+**🦶 Mover libre se apaga solo al mover** (2026-12-16, dueño: «al soltar el token después de arrastrarlo, o al clickear en el hex de destino y se
+mueva, se desactive el modo»): `moverTokenLibre` (js/07) pone `moverLibre = null` apenas cambia la casilla; para otro movimiento, M o 🦶 otra vez.
+Lo de «el modo sigue prendido después de cada movimiento» de más abajo quedó viejo.
+
 **🖼 Imagen en el mapa** (2026-12-16, dueño: «un png que yo pueda agregar al mapa y mover… para crear como barricada y bloquear alguno de los
 caminos»; «se va a ver como una parte del mapa, al liberarse la niebla»; `js/172-imagen-mapa.js`). En ⬡ Terreno y Formas, «🖼 Imagen»: se elige un
 archivo (`imagenMapaNueva`; se recorta lo transparente y se guarda en WebP, que conserva la transparencia, < 125 000 letras), se coloca con la vista

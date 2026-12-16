@@ -180,8 +180,16 @@ const CreepLupa = (() => {
       if(num(h.cd) > 0) partes.push(`CD ${fmt(num(h.cd))}`);
       const IC = typeof ItemCorto !== 'undefined' && ItemCorto.detalleLista ? ItemCorto : null;   // 📋 la descripción y el cuadro único de detalle (P361)
       const reglas = IC ? IC.detalleLista(h) : [];
-      const tip = `${partes.join(' · ')}\n${(IC ? IC.descripcion(h) : h.detalle) || 'Sin descripción.'}${reglas.length ? '\n📋 Detalle:\n· ' + reglas.join('\n· ') : ''}`;
-      return `<span class="vc-chip con-tip" data-tip="${esc(tip)}">${esc(h.nombre || '(sin nombre)')}</span>`;
+      // 📋 En lista, con la descripción a la vista (dueño, 2026-12-16: «quisiera que estén en lista con descripción sin tener que poner el
+      // cursor... ahí pasan muy desapercibidas»); antes, chips con todo en el globo.
+      if(h.cdArranca) partes.push('lenta (arranca en cooldown)');
+      const desc = (IC ? IC.descripcion(h) : h.detalle) || '';
+      return `<div class="vc-equipo">
+          <div class="equipo-item-top"><span class="equipado-nombre">${esc(h.nombre || '(sin nombre)')}</span></div>
+          <div class="equipo-item-meta">${esc(partes.filter(Boolean).join(' · '))}</div>
+          ${desc ? `<div class="arma-detalle">${esc(desc)}</div>` : '<div class="hint">Sin descripción.</div>'}
+          ${IC && IC.reglasHtml ? IC.reglasHtml(h, {plegable: true}) : reglas.length ? `<div class="arma-detalle" style="opacity:.8">${reglas.map(r => '· ' + esc(r)).join('<br>')}</div>` : ''}
+        </div>`;
     }).join('');
 
     const estados = sc.estados.filter(Combatiente.estadoVisible).map(es => {
@@ -218,9 +226,10 @@ const CreepLupa = (() => {
       <div class="view-image-wrap">${sc.imagen ? `<img src="${esc(sc.imagen)}" class="view-image" alt="">` : `<span class="view-image-empty">Sin imagen</span>`}</div>
       <div class="view-info">
         <div class="view-title">${esc(sc.nombre)} <span class="vc-nivel">Lv ${fmt(num(sc.nivel))}</span></div>
-        <div class="vc-cajas vc-2">
+        <div class="vc-cajas vc-2"${K.modoSP && (K.modoSP(sc) || K.SOLO_CD && K.spMax(sc) > 0) ? ' style="grid-template-columns:repeat(3,1fr)"' : ''}>
           ${caja('HP', `${fmt(num(sc.hp) + (typeof Combatiente !== 'undefined' && Combatiente.vidaExtraDe ? Combatiente.vidaExtraDe(sc.estados) : 0))} / ${fmt(num(sc.hpMax))}`)}
           ${caja('No2', `${fmt(num(sc.nitros))} / ${fmt(K.nitrosMax(sc))}`)}
+          ${K.modoSP && (K.modoSP(sc) || K.SOLO_CD && K.spMax(sc) > 0) ? caja('SP', `${fmt(K.spActual(sc))} / ${fmt(K.spMax(sc))}`) : ''}
         </div>
         <div class="sect-label" style="margin-top:12px">Estados alterados</div>
         ${estados ? `<div class="vc-chips" style="margin-top:6px">${estados}</div>` : '<div class="hint" style="margin-top:4px">Sin estados.</div>'}
@@ -238,7 +247,7 @@ const CreepLupa = (() => {
       </div>
       ${crits ? `<div class="vc-cajas vc-5">${crits}</div>` : ''}`)}
       ${(sc.pasivas || []).length ? seccion('Pasivas', `<div class="vc-chips">${sc.pasivas.map(p => `<span class="vc-chip" title="${esc(p.detalle || '')}">${esc(p.nombre)}${K.pasivaComprasCreep(p) > 1 ? ' ×' + K.pasivaComprasCreep(p) : ''}</span>`).join('')}</div>`) : ''}
-      ${seccion('Habilidades', habsHtml !== undefined ? habsHtml : (habilidades ? `<div class="vc-chips">${habilidades}</div>` : '<div class="hint">Sin habilidades.</div>'))}
+      ${seccion('Habilidades', habsHtml !== undefined ? habsHtml : (habilidades ? `<div class="vc-equipos">${habilidades}</div>` : '<div class="hint">Sin habilidades.</div>'))}
       ${seccion('Manos (armas, escudos y otros)', `<div class="vc-equipos">${armas}</div>`)}
       ${seccion('Equipo', equipo ? `<div class="vc-equipos">${equipo}</div>` : '<div class="hint">Sin equipo.</div>')}
       ${seccion('Cinturón', (sc.cinturon || []).length ? `<div class="vc-chips">${sc.cinturon.map(c => `<span class="vc-chip con-tip" data-tip="${esc(c.detalle || c.efectoDetalle || '')}">${esc(c.nombre || '(sin nombre)')}${num(c.unidades) > 1 ? ` ×${fmt(num(c.unidades))}` : ''}</span>`).join('')}</div>` : '<div class="hint">Sin consumibles.</div>')}

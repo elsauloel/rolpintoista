@@ -2117,7 +2117,7 @@ function activarMoverLibre(id){
         datos: {soloGM: true, aviso: true, boton: 'Entendido', veredicto: {tono: 'neutro', grande: 'Mover libre en sigilo', chico: nombreDe(t)}}});
     }
   }
-  if(moverLibre) toast('Mover libre: arrastrá el token o tocá la casilla de destino (Esc, clic derecho o el mismo botón lo apagan)');
+  if(moverLibre) toast('Mover libre: arrastrá el token o tocá la casilla de destino (se apaga solo al moverlo; Esc o clic derecho lo cancelan)');
   lienzo.style.cursor = moverLibre ? 'crosshair' : 'default';
   pedirDibujo();
 }

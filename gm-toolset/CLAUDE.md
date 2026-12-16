@@ -558,3 +558,13 @@ creep. Lo usa el botón 📜 del token de un creep vinculado en el mapa.
   guardado de antes en negativo se ve en 0 al cargar y se vuelve a guardar solo (`gmVidaCorregida` en `gmProcesarSnapshot`). Dudas: P329.
   Desde el 2026-11-30 el aviso del recuadro sale de `Combatiente.vidaNoBajaDe0` (comun/combatiente.js), el mismo que usa la ficha suelta para la vida
   de una invocación (P329).
+
+- **⏳ Un solo modo: cooldown, con SP para apurar** (2026-12-16, dueño: «vamos a probar centralizar los dos modos en modo CD con uso de SP para
+  acelerar el proceso»): `CreepCalculo.SOLO_CD = true` hace que `modoSP(sc)` dé siempre false (el dato `sc.modoSP` queda guardado; `false` lo
+  devuelve). Se sacó el ⇄ de la tarjeta y de las Acciones (en su lugar, «💧 SP x/y · apurar una espera: N SP»). **El SP se ve siempre**: una caja
+  azul junto a HP y No2 en la tarjeta y en la ficha completa (`spCajaCreepHtml`, js/03, editable con `data-f="sp"`), en el Ver (`CreepLupa.verCreep`)
+  y en el token del mapa (`spPct`, el círculo del HUD, js/10).
+- **📋 Las habilidades del Ver, en lista** (2026-12-16, dueño: «que estén en lista con descripción sin tener que poner el cursor... ahí pasan muy
+  desapercibidas»): `CreepLupa.verCreep` arma una fila por habilidad (nombre, costo · apurar · CD, la descripción y el 📋 Detalle plegable), como la
+  lista de un creep de la biblioteca; antes eran chips con todo en el globo. Vale también en el Ver del mapa.
+

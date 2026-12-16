@@ -243,7 +243,7 @@ const CreepBotonera = (() => {
     </div>
     <div class="botonera-caja">
       <div class="acciones-grupo-label" style="margin-top:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap">Habilidades
-        <button type="button" class="btn chico" data-modosp="${esc(sc.id)}" title="Probar sus habilidades pagando con SP (sin cooldown) o con cooldown, como siempre">${C().modoSP(sc) ? `💧 Con SP · ${fmt(C().spActual(sc))}/${fmt(C().spMax(sc))} (recarga ${fmt(C().spRegen(sc))})` : `⏱ Con cooldown · SP ${fmt(C().spActual(sc))}/${fmt(C().spMax(sc))} (sin recarga)`} ⇄</button></div>
+        ${C().SOLO_CD ? `<span class="hint" title="Juega con cooldown; el SP sirve para apurar una espera (al empezar su turno). Recarga ${fmt(C().spRegen(sc))} por turno.">💧 SP ${fmt(C().spActual(sc))}/${fmt(C().spMax(sc))} · apurar una espera: ${fmt(C().costoApurar(sc))} SP</span>` : `<button type="button" class="btn chico" data-modosp="${esc(sc.id)}" title="Probar sus habilidades pagando con SP (sin cooldown) o con cooldown, como siempre">${C().modoSP(sc) ? `💧 Con SP · ${fmt(C().spActual(sc))}/${fmt(C().spMax(sc))} (recarga ${fmt(C().spRegen(sc))})` : `⏱ Con cooldown · SP ${fmt(C().spActual(sc))}/${fmt(C().spMax(sc))} (sin recarga)`} ⇄</button>`}</div>
       <div class="botonera-list-grid">${filasHab.map(filaHab).join('')}</div>
     </div>
     ${cinturonHtml(sc, o)}${at ? `<style>${Atajos.CSS}</style>` : ''}`;

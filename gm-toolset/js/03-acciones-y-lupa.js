@@ -56,6 +56,18 @@ function muertoBadgeHtml(sc){
 // adivinarlo antes de apretar (igual que en la ficha).
 function formulasCombateCreep(sc){ return CreepBotonera.formulasCombate(sc); }   // comun/creep-botonera.js
 
+/* 💧 La caja de SP de un creep que paga con SP (2026-12-16, dueño: «no se actualizó el visualizador de creeps para que muestre su sp también»).
+   Solo en modo SP; se edita como los No2 (lo que queda; el máximo es Especial × 3 + mods). */
+function spCajaCreepHtml(sc){
+  if(!CreepCalculo.modoSP(sc) && !(CreepCalculo.SOLO_CD && CreepCalculo.spMax(sc) > 0)) return '';
+  const mx = CreepCalculo.spMax(sc), v = CreepCalculo.spActual(sc);
+  return `<div class="vital-mini sp" title="SP: con lo que apura una espera (cuesta tanto como su Especial). Máximo = Especial × 3 + mods; recarga la mitad del Especial por turno">
+          <div class="vl">SP</div>
+          <div class="vn"><input type="number" data-f="sp" data-id="${sc.id}" value="${fmt(v)}"><span class="vmax">/ ${fmt(mx)}</span></div>
+          <div class="acc-mini-bar"><div class="acc-mini-fill sp-fill" style="width:${mx > 0 ? Math.max(0, Math.min(100, v / mx * 100)) : 0}%"></div></div>
+        </div>`;
+}
+const vitalbarClase = sc => spCajaCreepHtml(sc) ? 'vitalbar con-sp' : 'vitalbar';
 function cardHtml(sc){
   // Una pieza del equipo (en las manos, puesta o guardada) con sus botones.
   const equipoFila = (it, guardado) => `
@@ -101,7 +113,7 @@ function cardHtml(sc){
 
       ${mapaSelectHtml(sc)}
 
-      <div class="vitalbar">
+      <div class="${vitalbarClase(sc)}">
         <div class="vital-mini hp">
           <div class="vl">HP</div>
           <div class="vn"><input type="text" inputmode="decimal" data-f="hp" data-id="${sc.id}" data-hpbase="${sc.hp}" value="${hpConExtraCreep(sc)}" title="${hpTituloCreep(sc)}"><span class="vmax">/ </span><input type="number" data-f="hpMax" data-id="${sc.id}" value="${sc.hpMax}"></div>
@@ -114,6 +126,7 @@ function cardHtml(sc){
           <div class="vl">No2</div>
           <div class="vn"><input type="number" data-f="nitros" data-id="${sc.id}" value="${fmt(num(sc.nitros))}"><span class="vmax">/ ${fmt(creepNitrosMax(sc))}</span></div>
         </div>
+        ${spCajaCreepHtml(sc)}
       </div>
 
       <div class="row3" style="grid-template-columns:1fr 1fr 1fr">
@@ -262,7 +275,7 @@ function cardCompactoHtml(sc){
     <div class="mapa-fila">${mapaSelectHtml(sc, true)}</div>
     ${muertoBadgeHtml(sc)}
     <div class="cbody-compacto">
-      <div class="vitalbar">
+      <div class="${vitalbarClase(sc)}">
         <div class="vital-mini hp">
           <div class="vl">HP</div>
           <div class="vn"><input type="text" inputmode="decimal" data-f="hp" data-id="${sc.id}" data-hpbase="${sc.hp}" value="${hpConExtraCreep(sc)}" title="${hpTituloCreep(sc)}"><span class="vmax">/ </span><input type="number" data-f="hpMax" data-id="${sc.id}" value="${sc.hpMax}"></div>
@@ -276,6 +289,7 @@ function cardCompactoHtml(sc){
           <div class="vn-static">${fmt(num(sc.nitros))}/${fmt(creepNitrosMax(sc))}</div>
           <div class="acc-mini-bar"><div class="acc-mini-fill" style="width:${creepNitrosMax(sc)>0 ? Math.max(0,Math.min(100,num(sc.nitros)/creepNitrosMax(sc)*100)) : 0}%"></div></div>
         </div>
+        ${spCajaCreepHtml(sc)}
       </div>
       <div class="chips-estados">${chips}<button type="button" class="chip-estado chip-add" data-addestado="${sc.id}">+ Estado</button></div>
       <button type="button" class="addhab" data-abriracciones="${sc.id}" style="margin-top:2px">⚡ Acciones</button>
@@ -290,7 +304,7 @@ function habsMiniHtml(sc){
   if(!habs.length) return '';
   // ⇄ Cooldown / SP en la tarjeta (dueño, 2026-11-03: «en GM Tools uno ya debe poder switchear entre CD y SP en cada creep»; antes solo en ⚡ Acciones)
   const sp = CreepCalculo.modoSP(sc);
-  const llave = `<div class="habs-mini-modo" style="display:flex;justify-content:flex-end;margin:2px 0 4px"><button type="button" class="verbtn" data-modosp="${esc(sc.id)}" title="Cambiar cómo pagan sus habilidades: con cooldown (turnos de espera) o con SP (sin cooldown)">${sp ? `💧 Con SP · ${fmt(CreepCalculo.spActual(sc))}/${fmt(CreepCalculo.spMax(sc))} → pasar a cooldown` : '⏱ Con cooldown → pasar a SP'}</button></div>`;
+  const llave = CreepCalculo.SOLO_CD ? '' : `<div class="habs-mini-modo" style="display:flex;justify-content:flex-end;margin:2px 0 4px"><button type="button" class="verbtn" data-modosp="${esc(sc.id)}" title="Cambiar cómo pagan sus habilidades: con cooldown (turnos de espera) o con SP (sin cooldown)">${sp ? `💧 Con SP · ${fmt(CreepCalculo.spActual(sc))}/${fmt(CreepCalculo.spMax(sc))} → pasar a cooldown` : '⏱ Con cooldown → pasar a SP'}</button></div>`;
   return `${llave}<div class="habs-mini">${habs.map(h => {
     const bloqueo = bloqueoHabCreep(sc, h);
     const partes = [costoHabCreepTxt(sc, h)];

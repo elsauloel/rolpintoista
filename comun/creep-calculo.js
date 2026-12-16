@@ -782,11 +782,15 @@ const CreepCalculo = (() => {
      `sc.modoSP`: sus habilidades cuestan SP (además de sus No2) y no tienen cooldown. Máximo como un personaje: Especial × 3 (+ lo que sume el
      equipo o un estado al stat `sp`); recarga al empezar su turno la mitad del Especial, **nunca menos de 1** (dueño). El SP de una habilidad:
      `h.spCosto` si lo trae; si no, un número en `h.costo`; si no, su cooldown (sin cooldown: 1). `sc.sp` = el que le queda (sin dato: lleno). */
-  const modoSP = sc => !!(sc && sc.modoSP);
+  /* ⏳ Un solo modo (dueño, 2026-12-16: «vamos a probar centralizar los dos modos en modo CD con uso de SP para acelerar el proceso»): todos los
+     creeps juegan con cooldown y el SP sirve para apurar una espera (`costoApurar`). `sc.modoSP` se conserva en los datos; para volver a ofrecer
+     el modo SP, `SOLO_CD = false`. */
+  const SOLO_CD = true;
+  const modoSP = sc => !SOLO_CD && !!(sc && sc.modoSP);
   function spMax(sc){ return Math.max(0, Math.round(num(statValor(sc, 'esp')) * 3 + num(modTotal(sc, 'sp')))); }
   function spRegen(sc){ return Math.max(1, Math.floor(num(statValor(sc, 'esp')) / 2) + Math.round(num(modTotal(sc, 'spregen')))); }
   // 💧 La barra de SP del token (dueño, 2026-10-29: «cuando un creep tenga modo SP se le vea la barra de SP»): solo el porcentaje, como la vida; null sin modo SP.
-  function spPct(sc){ const mx = spMax(sc); return modoSP(sc) && mx > 0 ? Math.round(Math.max(0, Math.min(1, spActual(sc) / mx)) * 100) : null; }
+  function spPct(sc){ const mx = spMax(sc); return (SOLO_CD || modoSP(sc)) && mx > 0 ? Math.round(Math.max(0, Math.min(1, spActual(sc) / mx)) * 100) : null; }
   function spActual(sc){ return sc && sc.sp !== undefined && sc.sp !== null && sc.sp !== '' ? Math.max(0, num(sc.sp)) : spMax(sc); }
   // 💧 Apurar una habilidad en modo cooldown cuesta tanto SP como su Especial, cualquiera sea la habilidad (dueño, 2026-12-11, P462: «acelerar siempre
   // cuesta un valor igual a tu especial. Para todas las skills, siempre… va a ser siempre proporcional al especial»). Mínimo 1.
@@ -1063,7 +1067,7 @@ const CreepCalculo = (() => {
 
   // 💨 Lo fijo que se suma al resultado de la tirada de Iniciativa (la Prisa: +5), con de dónde sale → {val, de} (2026-11-22).
   function iniFijo(sc){ return Combatiente.iniFijoDe(aportesMod(sc, Combatiente.INI_FIJO)); }
-  return {iniFijo, defensas, migrarPielYMisiles, modoSP, spPct, spMax, spRegen, spActual, costoSpHab, costoApurar, especialesEnMano, especialDanoTxt, sinNadaEnMano, talisman, auraMiedo, estandartes, estandarteMods, enLasManos, regenPasivas, masDanoElem, masDanoElemTodos, pasivaComprasCreep, BASE_CINTURON, cinturonUsado, capCinturon, cinturonLibre, cuantasEntran, opcionesCinturon, IT2_CREEP, DADOS_ARMA, ESCALA_TIPOS, DERIVED_STATS, STATS_TIRADA_IDS, STAT_LOOKUP, DERIVADOS_POR_ATTR, ATTR_NOMBRE, SLOT_MAP,
+  return {iniFijo, defensas, migrarPielYMisiles, SOLO_CD, modoSP, spPct, spMax, spRegen, spActual, costoSpHab, costoApurar, especialesEnMano, especialDanoTxt, sinNadaEnMano, talisman, auraMiedo, estandartes, estandarteMods, enLasManos, regenPasivas, masDanoElem, masDanoElemTodos, pasivaComprasCreep, BASE_CINTURON, cinturonUsado, capCinturon, cinturonLibre, cuantasEntran, opcionesCinturon, IT2_CREEP, DADOS_ARMA, ESCALA_TIPOS, DERIVED_STATS, STATS_TIRADA_IDS, STAT_LOOKUP, DERIVADOS_POR_ATTR, ATTR_NOMBRE, SLOT_MAP,
     ARQUETIPOS, arquetiposAuto, arquetiposManual, arquetipos, arquetiposTxt, TIPOS_CRIATURA, TIPO_NOMBRE, TIPO_AYUDA, tipoNombre, tipoAyuda, tipoOro, TIPOS_CON_ARMA_NATURAL, TIPOITEM_LABEL, STAT_LABEL, itemParaCreep, magiaDeItem, vaAlEquipo, nombreLimpio, tipoDe, oroSugerido, valorNatural,
     trofeo, despojosDePrecio, dropsResumen, dropsFijos,
     correrTiposTexto, migrarObjTipos, migrarCreepTipos, migrarObjEspecial, migrarHabPdg, migrarCreepEspecial, slotDe,

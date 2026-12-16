@@ -1527,14 +1527,16 @@ function abrirGiroLibre(id, celdas){
 }
 
 // Mover libre: solo la casilla nueva. Se borra la ruta guardada para que
-// nadie vea estela. El modo queda prendido para seguir moviendo sin
-// clickear 🦶 de nuevo — lo apaga el mismo botón, Esc o cambiar de
-// selección (activarMoverLibre, Escape más abajo, seleccionar()).
+// nadie vea estela. Desde el 2026-12-16 el modo se apaga solo al mover
+// (también lo apagan el mismo botón, Esc o cambiar de selección).
 async function moverTokenLibre(id, col, fila){
   const t = tokens.get(id);
   if(!t){ moverLibre = null; lienzo.style.cursor = 'default'; return; }
   lienzo.style.cursor = 'crosshair';
   if(t.col === col && t.fila === fila){ pedirDibujo(); return; }
+  // 🦶 Una vez movido, el modo se apaga solo (dueño, 2026-12-16: «al soltar el token después de arrastrarlo, o al clickear en el hex de destino y
+  // se mueva, se desactive el modo»); antes quedaba prendido hasta Esc, clic derecho o el mismo botón. Para otro movimiento: M otra vez.
+  if(moverLibre === id){ moverLibre = null; lienzo.style.cursor = 'default'; }
   const antes = {col: t.col, fila: t.fila, rutaJson: t.rutaJson};
   const seq0 = nieblaSeq, pend0 = new Set(nieblaPendientes);
   t.col = col; t.fila = fila; t.rutaJson = '[]';

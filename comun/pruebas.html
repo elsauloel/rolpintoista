@@ -54,8 +54,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
 <script src="combatiente.js?v=excj2"></script>
-<script src="creep-calculo.js?v=arpia1215"></script>
-<script src="creep-botonera.js?v=20261214cm2"></script>
+<script src="creep-calculo.js?v=solocd1216"></script>
+<script src="creep-botonera.js?v=solocd1216"></script>
 <script src="creep-acciones.js?v=20261214cm2"></script>
 <script src="creep-duelo.js?v=flash1211b"></script>
 <script src="ficha-calculo.js?v=tejon1215"></script>
@@ -2893,7 +2893,7 @@ prueba('💧 Creeps con SP (2026-10-20): máximo Especial × 3, recarga la mitad
   const p = CreepAcciones.ejecutarHab(sc, sc.habilidades[0], [], true);
   const tras = [p.costoSp, sc.sp, sc.habilidades[0].cdActual];
   CreepAcciones.inicioTurno(sc, 'prueba:1', 1);
-  igual([...antes, bloq, ...tras, sc.sp], [3, 1, 3, 1, 2, true, false, 3, 0, 2, 1]);
+  igual([...antes, bloq, ...tras, sc.sp], CreepCalculo.SOLO_CD ? [3, 1, 3, 1, 2, true, true, null, null, 2, 3] : [3, 1, 3, 1, 2, true, false, 3, 0, 2, 1]);   // (⏳ 2026-12-16: con SOLO_CD el modoSP no cuenta)
 });
 prueba('👻 Etéreo (2026-10-20): el estado existe y se reconoce por la marca o el nombre (no apagado)', () => {
   const pre = ESTADOS_PRESET.find(p => p.nombre === 'Etéreo');
@@ -6574,10 +6574,10 @@ prueba('habilidades de la biblioteca para un creep: lo subido va tal cual (con i
   igual([h.nombre, h.cdActual, h.para, h.bibOrigen, typeof h.id, sc.habilidades.map(x => x.nombre), msgR, msgA, CreepEditor.paraDeDatos({sp: {}}), CreepEditor.avisoJugador({})],
     ['Rayo', 3, 'jugador', {tipo: 'skills', id: 'x', version: 2}, 'string', ['Rayo', 'Dos', 'Viejo'], 'Uno reemplazada por Rayo — 🧙 es de jugador (paga con SP): revisale el costo', 'Viejo agregada a Orco (nivel 2)', 'creep', '']);
 });
-prueba('el «Ver» de un creep (comun/creep-lupa.js): título, nivel, habilidades en chips o la lista que se le pase, recompensas', () => {
+prueba('el «Ver» de un creep (comun/creep-lupa.js): título, nivel, habilidades en lista (2026-12-16; antes chips) o la lista que se le pase, recompensas', () => {
   const sc = creepPrueba({nivel: 2, habilidades: [{id: 'h', nombre: 'Rugido', cd: 2}], notas: 'Huele mal'});
   const v = CreepLupa.verCreep(sc), otra = CreepLupa.verCreep(sc, {habilidades: '<i>lista propia</i>'});
-  igual([v.titulo, v.html.includes('Lv 2'), v.html.includes('vc-chip con-tip" data-tip="1 No2 · apurar ') && v.html.includes(' SP · CD 2'), otra.html.includes('<i>lista propia</i>'), otra.html.includes('vc-chip con-tip'),
+  igual([v.titulo, v.html.includes('Lv 2'), v.html.includes('1 No2 · apurar ') && v.html.includes(' SP · CD 2') && v.html.includes('vc-equipos'), otra.html.includes('<i>lista propia</i>'), otra.html.includes('vc-chip con-tip'),
     v.html.includes('Al morir suelta:</b> Hacha (arma equipable)'), v.html.includes('Huele mal'), CreepLupa.derivadosHtml(sc, 'des').includes('data-deriv="pdg"')],
     ['Orco', true, true, true, false, true, true, true]);
 });
@@ -7560,7 +7560,7 @@ prueba('🔧 Bloqueo perdido con el Parry elegido a mano (2026-10-29): el desgas
 });
 prueba('💧 La barra de SP de un creep (2026-10-29): el porcentaje solo en modo SP', () => {
   const sc = creepPrueba({nivel: 2}), mx = CreepCalculo.spMax({...sc, modoSP: true});
-  igual([CreepCalculo.spPct(sc), CreepCalculo.spPct({...sc, modoSP: true, sp: mx}), CreepCalculo.spPct({...sc, modoSP: true, sp: 0}), mx > 0], [null, 100, 0, true]);
+  igual([CreepCalculo.spPct(sc), CreepCalculo.spPct({...sc, modoSP: true, sp: mx}), CreepCalculo.spPct({...sc, modoSP: true, sp: 0}), mx > 0], [CreepCalculo.SOLO_CD ? 100 : null, 100, 0, true]);   // (⏳ 2026-12-16: con SOLO_CD, la barra de todos)
 });
 prueba('↩ P233 (2026-10-29): una habilidad de creep cancelada que no cuenta devuelve No2, SP y el cooldown', () => {
   const sc = creepPrueba({nivel: 2, modoSP: true, nitros: 1, habilidades: [{id: 'h1', nombre: 'Golpe', cd: 2, cdActual: 2}]});
@@ -9788,7 +9788,7 @@ prueba('🔥 Muro de fuego (Mago, 2026-10-24): zona en línea de largo a elegir 
   igual([h.largoVariable && h.largoVariable.min, h.largoVariable && h.largoVariable.max, z.zonaForma, z.zonaLargo, z.zonaDano || z.dano, !!z.zonaDirecto, Combatiente.elementoDe(h.duelo.tipoDano),
     h.duelo.zonaEstado.nombre, !!h.duelo.zonaCadaPaso, sc.nitros, sc.sp, sc2.nitros, sc2.habilidades[0].cdActual,
     HABILIDADES_CREEP_BASE.filter(x => /Una lengua de fuego en línea \(a mano\)/.test(x.detalle || '')).length],
-    [4, 8, 'linea', 5, '3d4', true, 'fuego', 'Quemadura', true, 4, 15, 4, 5, 0]);
+    [4, 8, 'linea', 5, '3d4', true, 'fuego', 'Quemadura', true, 4, CreepCalculo.SOLO_CD ? 20 : 15, 4, 5, 0]);   // (⏳ 2026-12-16: con SOLO_CD no paga SP)
 });
 prueba('✨ Bendecir el arma (Support, 2026-10-24): Flash, Arma bendecida = la carga del próximo ataque, +1 dado; en turno ajeno, el cooldown un 50 % más (2026-11-03)', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Bendecir el arma'), h = armarHabilidadDeCreep(e.datos, 3);
@@ -10915,7 +10915,7 @@ prueba('🕳 Excavar, cooldown 1 al salir (2026-12-11): tal cual (sin el +1), ar
     n.cd, n.cdActual, /cooldown 1: no se puede volver/.test(n.detalle), /cooldown 1 arranca al salir/.test(n.reglas) && /cooldown 1 \(con SP/.test(n.reglas),
     /excavarEsperaAlSalir\(t\);\n  if\(o\.alSalir\)/.test(t46), /excavarEsperaAlSalir\(t, true\)/.test(t12) && /else\{ excavarEsperaAlSalir\(t\);/.test(t12),
     /cooldown 1:/.test((HABILIDADES_CREEP_CATALOGO.find(x => x.nombre === 'Excavar') || {}).detalle || '')],
-    [1, true, false, true, false, 1, 1, true, true, true, true, true]);
+    [1, true, false, true, CreepCalculo.SOLO_CD, 1, 1, true, true, true, true, true]);   // (⏳ 2026-12-16: con SOLO_CD, la otra en espera bloquea)
 });
 prueba('🕳 Bestiario esencial (2026-12-10): el Topo excavador — reemplaza al de las minas de nivel 2; vara H2 Saltador, Excavar (bajo tierra) y Zarpazo', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Topo excavador'), c = todos[0], d = c.datos, ex = d.habilidades.find(h => h.nombre === 'Excavar') || {};
@@ -11157,7 +11157,7 @@ prueba('💧 Apurar con SP (2026-12-10, P456, dueño: «pagar el costo en SP de 
   const sp0 = CreepCalculo.spActual(sc); CreepAcciones.mantenimiento(sc); const tras_mant = CreepCalculo.spActual(sc);   // (2026-12-11: recarga SP también con cooldowns)
   const m = structuredClone(sc); m.modoSP = true; m.habilidades[0].cdActual = 1; const enModoSp = CreepAcciones.cdMod(m, 'h0', 'sp').error || '';
   igual([max, /no está en espera/.test(sinEspera), /al empezar su turno/.test(sinTurno), apSin, boton, ap, !!r.apuro, tras, /ya apuró/.test(otraVez), apTras, /no le alcanza/.test(falta), tras_mant === Math.min(max, sp0 + CreepCalculo.spRegen(sc)) && tras_mant > sp0, /juega con SP/.test(enModoSp)],
-    [12, true, true, 0, false, 'h0:2:true', true, [1, 12 - costo], true, 0, true, true, true]);
+    [12, true, true, 0, false, 'h0:2:true', true, [1, 12 - costo], true, 0, true, true, !CreepCalculo.SOLO_CD]);   // (⏳ desde el 2026-12-16, un solo modo: el modoSP guardado no cuenta)
   igual([costo, CreepCalculo.costoApurar(sc), CreepCalculo.costoApurar(structuredClone(sc)), CreepCalculo.costoHabTxt(sc, h).includes('apurar 4 SP')], [4, 4, 4, true]);   // Especial 4
   // ✏ (dueño, 2026-12-11): varias habilidades en el mismo turno, cada una una sola vez.
   const v = CreepCalculo.normalizar(structuredClone(CREEPS_BASE.find(c => c.nombre === 'Gusano de roca').datos));
@@ -12456,7 +12456,7 @@ prueba('💧 Poción de SP en un creep (2026-11-03): en modo SP devuelve SP; con
   const max = CreepCalculo.spMax(c);
   igual([a.habilidades.map(h => h.cdActual).join(), /Muro de fuego: espera 2 → 1/.test(ra.aviso), CreepAcciones.spDeConsumible(b, pot).enEspera.length, /no tenía nada en espera/.test(rb.aviso),
     c.sp, /\+\d+ SP/.test(rc.aviso), CreepAcciones.spDeConsumible(a, CATALOGO_BASE.find(i => i.nombre === 'Poción de Cuero Duro'))],
-    ['4,1', true, 0, true, Math.ceil(max / 3), true, null]);
+    ['4,1', true, 0, true, CreepCalculo.SOLO_CD ? 0 : Math.ceil(max / 3), !CreepCalculo.SOLO_CD, null]);   // (⏳ 2026-12-16: con SOLO_CD el modoSP guardado no cuenta)
 });
 prueba('🚩 Estandartes (2026-11-05): las áreas se ven como estados según dónde está parado el token (no se guardan, no suman dos veces)', async () => {
   // El archivo del mapa (vtt-hexgrid/js/103) con lo que necesita de afuera, armado a mano: un tablero chiquito.
@@ -15592,7 +15592,7 @@ grupo('❤ Sacar un estado desde el token deja el máximo de la ficha y del toke
     cierto(/InvCalculo\.modsAfectanHp\(tocado\.mods\)\) InvCalculo\.actualizarHpMaxPorCon\(inv\)/.test(f));
     cierto(!/cambios\['resumen\.estados'\]/.test(f) && !/cambios\['resumen\.invocaciones'\]/.test(f) && !/runTransaction/.test(f));
     const mapa = await traer('../vtt-hexgrid/mapa.html');
-    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j|20261201k|20261201l|20261201q|20261201r|20261201s|20261201t|20261201u|20261201w|20261201x|20261201y|20261201z|20261201za|20261201zb|20261201zc|20261201zd|20261201ze|20261201zf|20261201zg|20261201zh|20261201zi|20261201zj|20261202wc2|20261204forma|20261204volver|20261208anillos|20261209buenos|20261209espalda|20261212pt1|20261214cm[0-9]+|brilla1215|sentado1215|sentado2)"/.test(mapa));
+    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j|20261201k|20261201l|20261201q|20261201r|20261201s|20261201t|20261201u|20261201w|20261201x|20261201y|20261201z|20261201za|20261201zb|20261201zc|20261201zd|20261201ze|20261201zf|20261201zg|20261201zh|20261201zi|20261201zj|20261202wc2|20261204forma|20261204volver|20261208anillos|20261209buenos|20261209espalda|20261212pt1|20261214cm[0-9]+|brilla1215|sentado1215|sentado2|solocd1216)"/.test(mapa));
   });
 })();
 

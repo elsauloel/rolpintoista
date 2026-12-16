@@ -32,7 +32,7 @@ function hudDatos(t){
   const hp = secreto ? null : vidaSuelta ? vidaSuelta.hp : (t.tipo === 'creep' ? (sc ? num(sc.hp) : null) : v ? num(r.hp) : null);   // (un token suelto sin vida: sin el «0» gris, 2026-11-22)
   const {sp, spMax} = spDeResumen(r);
   const conSp = t.tipo === 'pj' && !invocacion && spMax > 0;
-  const spCreep = !secreto && sc && CreepCalculo.modoSP(sc);   // 💧 un creep en modo SP: su círculo de SP, editable por el GM (2026-10-29)
+  const spCreep = !secreto && sc && (CreepCalculo.SOLO_CD ? CreepCalculo.spMax(sc) > 0 : CreepCalculo.modoSP(sc));   // (desde el 2026-12-16, todos: el SP para apurar)   // 💧 un creep en modo SP: su círculo de SP, editable por el GM (2026-10-29)
   return {
     hp, hpMax: vidaSuelta ? (secreto ? null : vidaSuelta.max) : t.tipo === 'creep' ? (sc ? num(sc.hpMax) : null) : v ? num(r.hpMax) : null,
     sp: conSp ? sp : spCreep ? CreepCalculo.spActual(sc) : null, spMax: conSp ? spMax : spCreep ? CreepCalculo.spMax(sc) : null,

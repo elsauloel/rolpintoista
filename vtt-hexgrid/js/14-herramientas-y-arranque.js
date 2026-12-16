@@ -28,6 +28,7 @@ const HERRAMIENTAS = [
   // que hace falta esta fila para poder entrar a ese modo (antes era el propio ⬡ el que lo activaba directo).
   {id: 'formalibre', icono: '⬡', nombre: 'Formas libres', detalle: 'Nubes, charcos, muros… con color o imagen; "Sólido" bloquea el paso', lista: true, sub: true},
   {id: 'trampa', icono: '🪤', nombre: 'Trampas', detalle: 'Ocultas; se disparan solas cuando un rival las pisa', lista: true, sub: true},
+  {id: 'imagenmapa', icono: '🖼', nombre: 'Imagen', detalle: 'Un PNG suelto (una barricada, un árbol…): moverlo, girarlo y que bloquee el paso', lista: true, sub: true},
   {id: 'zonapersistente', icono: '🌫', nombre: 'Zonas con efectos persistentes', detalle: 'Quedan puestas varios turnos: daño y/o estado, al entrar y en cada Mantenimiento', lista: true, sub: true},
   // No es un modo de dibujo: abre o cierra la bitácora flotante (más abajo).
   {id: 'bitacora', icono: '📖', nombre: 'Bitácora', detalle: 'Notas compartidas de la partida', lista: true, atajo: 'Ctrl+B'},
@@ -198,6 +199,13 @@ $('#toolkit-lista').addEventListener('click', e => {
     if(['elemento', 'trampa', 'zonapersistente'].includes(herramientaActiva)){ desactivarHerramienta(); elementoSubmenuAbierto = false; renderToolkit(); return; }
     elementoSubmenuAbierto = !elementoSubmenuAbierto;
     renderToolkit();
+    return;
+  }
+  if(h.id === 'imagenmapa'){   // 🖼 (js/172)
+    elementoSubmenuAbierto = false;
+    if(herramientaActiva) desactivarHerramienta();
+    renderToolkit();
+    imagenMapaNueva();
     return;
   }
   if(h.id === 'zonapersistente'){

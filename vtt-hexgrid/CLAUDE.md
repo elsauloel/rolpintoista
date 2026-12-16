@@ -52,6 +52,17 @@ historia.
   (js/78), y no da oportunidad (js/06). Al pasar a 0, `escucharTokens` (js/09) llama a `sueltoRotoAviso(id)` en la pantalla de quien lo puso:
   «💥 X se rompió… ¿Lo sacás del mapa?» (Sacarlo / Dejarlo). Dudas: P346 (¿espalda?), P347 (si no estaba conectado).
 
+**🖼 Imagen en el mapa** (2026-12-16, dueño: «un png que yo pueda agregar al mapa y mover… para crear como barricada y bloquear alguno de los
+caminos»; «se va a ver como una parte del mapa, al liberarse la niebla»; `js/172-imagen-mapa.js`). En ⬡ Terreno y Formas, «🖼 Imagen»: se elige un
+archivo (`imagenMapaNueva`; se recorta lo transparente y se guarda en WebP, que conserva la transparencia, < 125 000 letras), se coloca con la vista
+previa siguiendo al mouse (`imgLibreMover` desde js/06, `imgLibrePreviaDibujar` desde js/05) y un panel (`#img-libre-panel`: nombre, tamaño en casillas,
+transparencia, «🧱 Bloquea el paso», ↻ Girar; teclas R, + y −) y un clic la crea. **Es un elemento común, sin reglas nuevas**: lo que la distingue va en
+el dato de la imagen, `data:image/webp;libre=1;w=<ancho en columnas>;base64,…` (`imgLibreDe`); sus `celdas` son las casillas que tapa la parte que se ve
+(`imgLibreHuella`), que con «Bloquea el paso» son sólidas (y `verEntero`). js/05 la dibuja entera, sin recortarla a las casillas (`imgLibreDibujar`; las
+casillas punteadas solo seleccionada o mientras se arrastra); la niebla la tapa como al resto. Se mueve, gira, fija y borra como cualquier elemento; su ⚙
+(envuelve `abrirEditorElemento`) cambia nombre, descripción y transparencia, y «↔ Cambiar tamaño, giro o bloqueo» la vuelve a colocar (crea otra y
+borra la vieja: las reglas no dejan cambiar `celdas` ni `solido`). El cartel: envuelve `elementoQueEs`. Probado con clics en «Prueba · General» (GM y J1).
+
 **Desde el 2026-10-02 está partido en archivos** (paso 5 nivel A, como la ficha y GM Tools): `mapa.html` es solo la pantalla
 (~260 líneas) y carga `mapa.css` (los estilos) y los 14 tramos de su código en `js/`, en este orden:
 `01-base-y-mapas` (cabecera, Firebase, geometría de hexágonos, estado, lápiz, terreno y formas, varios mapas guardados) ·

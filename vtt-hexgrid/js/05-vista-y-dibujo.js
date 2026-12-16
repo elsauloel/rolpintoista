@@ -651,6 +651,7 @@ function dibujarLienzo(){
     const sv = id[0] === '~' && typeof elemSeVaEmpezar === 'function' ? elemSeVaEmpezar(id, z) : null;   // 🧱🪤🌀 un fantasma que se va (js/149)
     if(sv === false) return;
     const celdas = celdasDeElemento(el);
+    if(typeof imgLibreDe === 'function' && imgLibreDe(el)){ imgLibreDibujar(el, z, id === elementoSeleccionado || (arrastreElemento && arrastreElemento.id === id), celdas); return; }   // 🖼 una imagen suelta, entera (js/172)
     if(el.acelerador && typeof aceleradorDibujar === 'function') aceleradorDibujar(el, z);   // ⏩ un círculo con flechitas, no la casilla (js/40)
     if(el.townPortal && typeof townPortalDibujar === 'function') townPortalDibujar(el, z);   // 🌀 la espiral azul que gira (js/84)
     const esColision = !!el.colision || !!el.acelerador || !!el.townPortal;   // su relleno y su contorno ya se dibujaron arriba, todos juntos (el Acelerador, en js/40)
@@ -1584,6 +1585,7 @@ function dibujarLienzo(){
   if(typeof dibujarEfectosEscudoHumano === 'function' && dibujarEfectosEscudoHumano(z)) animando = true;   // 🛡 el lazo y el golpe repartido del Escudo humano (js/95)
   if(typeof dibujarEfectosTransfusion === 'function' && dibujarEfectosTransfusion(z)) animando = true;
   if(typeof lluviaDibujar === 'function' && lluviaDibujar(z)) animando = true;   // 🌩 la lluvia de la Tormenta con su contador (js/118)
+  if(typeof imgLibrePreviaDibujar === 'function') imgLibrePreviaDibujar(z);   // 🖼 la imagen que se está colocando (js/172)
   if(typeof areaPreviaDibujar === 'function') areaPreviaDibujar(z);   // 👁 el área siguiendo al mouse mientras se marca el centro (js/118)   // 🩸 el chorro de la Transfusión (js/92)   // la Descarga que salta (js/19)
   if(typeof dibujarEfectosGancho === 'function' && dibujarEfectosGancho(z)) animando = true;
   if(typeof reveladoFxDibujar === 'function' && reveladoFxDibujar(z)) animando = true;   // 🥷 el humo que se deshace al revelarse (js/145)

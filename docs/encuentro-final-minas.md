@@ -81,6 +81,10 @@ El que se escapó de la entrada a las minas: vuelve con vida llena y un truco nu
   Capo y Bola de fuego al amontonado; Corroer al tanque; si lo alcanzan, Bola de humo y Parpadeo.
 - **🏹 Arquero del culto mejorado** (el que se escapó, sube a 4; el dueño: «el mismo arquero que antes, con alguna mejora»): Con 9 · Fue 8 · Agi 10 ·
   Des 11 · Esp 4, vida 45 llena. Lo de antes + 2 **Flechas cegadoras** en el carcaj.
+  ✅ Aprobado (2026-12-16). Disparo señalador, Tiro a la cabeza, Ráfaga encadenada, Vigilancia; pasiva Recuperación mental. Equipo (leído de la
+  partida): Arco del rastreador de bestias (2d4, Rango +4, +2 PdG contra el Marcado), Anillo de Puntería Certera, Capucha de lana del culto, Chaleco
+  de cuero, Perneras de cuero hervido; cinturón: Vendas + 2 Flechas cegadoras (Ceguera 1 turno, +1 No2). Cómo juega: lejos y quieto; Disparo
+  señalador al mago o tirador y Ráfaga sobre el Marcado; cegadoras al que le pegue al Capo; Vigilancia si el grupo corre hacia atrás.
 - **⛏ Goblin picapiedras mejorado** (sube a 4; elegido por el dueño): Con 12 · Fue 10 · Agi 6 · Des 8 · Esp 5, vida 65. Lo de antes (Hachón de minero,
   escudo, peto de placas, casco, botas y grebas de minero; ¡Tu vieeeeja!, Romper armadura, Golpe de escudo, Piel de hierro) + **Segundo aliento**.
   ✅ Aprobado (2026-12-16), **sin pasiva**. Vida 65 + 5 del peto = 70. Equipo exacto (leído de la partida): Hachón de minero (2d8+1, Rompe armadura
@@ -122,7 +126,7 @@ castiga al grupo que se amontona o se separa. **Lo carga el dueño a mano** (el 
 
 ## Para decidir
 
-1. ~~El Capo~~ ✅ aprobado. ✅ Basilio aprobado. ✅ Un Goblin rompehuesos, igual al de la última pelea (el dueño, 2026-12-16). ✅ El picapiedras mejorado, sin pasiva, **se suma** (no reemplaza a nadie). ✅ El alquimista mayor. En revisión: el arquero mejorado. Después, las ratas.
+1. ~~El Capo~~ ✅ aprobado. ✅ Basilio aprobado. ✅ Un Goblin rompehuesos, igual al de la última pelea (el dueño, 2026-12-16). ✅ El picapiedras mejorado, sin pasiva, **se suma** (no reemplaza a nadie). ✅ El alquimista mayor. ✅ El arquero mejorado. En revisión: las ratas (la mejorada y la hinchada).
 2. Cuál de las dos de nivel 4 a distancia (alquimista o arquero mejorado).
 3. La variante de la rata.
 4. En qué mapa va (uno nuevo o «Mapa 7», que está vacío).

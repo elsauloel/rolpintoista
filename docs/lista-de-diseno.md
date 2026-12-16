@@ -338,3 +338,10 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
 - 🌋 **¿Frenar el juego para el Flash del Topo?** (dueño, 2026-12-11: «hay que evaluar que si alguien pasa caminando por un área, tal vez el juego tenga como que frenarse a preguntarle al GM si quiere usar el temblor del topo»): cuando un rival pasa pegado al montículo de un creep bajo tierra con el Temblor subterráneo, que el movimiento se frene y le pregunte al GM si lo usa (como una oportunidad). Va con la revisión del Flash.
 - ⚡ **Revisar el Flash de los creeps: el concepto y su costo** (dueño, 2026-12-11: «cuando terminamos de definir el topo, revisemos el concepto de flash, el costo de flash para creeps»). Va después del Topo excavador, la Rata de socavón y el Gusano de roca (orden del dueño, 2026-12-11).
 - 🪤 **Una animación por trampa** (dueño, 2026-12-06): «siempre, en principio, vamos a poner la misma animación genérica y después iré más a detalle a ver si vale la pena distintas animaciones para distintas trampas». Hoy todas las que se pisan muestran el cepo (vtt js/157 `cepoDibujar`; las que explotan, su explosión).
+
+## ⏱ Revisión de los cooldowns de las skills de creep (2026-12-16, pedido del dueño)
+
+«Recién viendo a uno de los magos… la bola de fuego tiene 2 de cooldown… ¿por qué esa habilidad tiene un cooldown tan bajo que, antes de la subida
+de cooldowns, ya seguía siendo bajo? Tendremos que hacer una revisión de los cooldowns». Hoy la Bola de fuego es cooldown 2 en la receta (3 en el
+juego con el +1 del 2026-12-10), para un área de diámetro 3 con 2d6 + fuego y Quemadura. Revisar skill por skill el cooldown contra lo que hace
+(área, control, daño), y decidir qué hacer con los creeps ya puestos en partidas, que conservan el cooldown viejo.

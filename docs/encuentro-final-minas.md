@@ -4,6 +4,16 @@
 > la última. **El dueño la carga a mano** (2026-12-16: «así de paso practico cómo cargar las cosas a mano»): este archivo es la hoja para eso.
 > En curso (2026-12-16): se define a cada uno, de a uno; el Capo ya está.
 
+## ⏱ Ojo con los cooldowns (2026-12-16)
+
+Desde el 2026-12-10 toda habilidad de creep tiene **+1 de cooldown** (`CD_MAS`, comun/creeps-base.js) al armarla; los creeps **ya puestos en una
+partida conservan el de antes** (por eso el alquimista de la partida muestra la Bola de fuego en 2). Al cargar a mano o duplicar uno viejo, usar el
+**cooldown de hoy**. Los de esta pelea, ya con el +1: Cristal de la Grieta (Estandarte) 5 · Meteoro 4 · Escudo elemental 4 · Parpadeo 3 · Tormenta
+arcana 5 · Aguja siniestra 3 · Maldición de la coraza 4 · Confusión 5 · Sanguijuela 4 · Mal de ojo 4 · Escalofrío 3 · Aguante 4 · Segundo aliento 4 ·
+Golpe demoledor 4 · Arrastrar 3 · Puño de roca 3 · ¡Tu vieeeeja! 3 · Romper armadura 4 · Golpe de escudo 4 · Piel de hierro 4 · Corroer 4 · Bola de
+fuego 3 · Muro de fuego 4 · Arma elemental 4 · Disparo señalador 4 · Tiro a la cabeza 4 · Ráfaga encadenada 4 · Vigilancia 4 · Ojo de asesino 3 ·
+Hit and run 4 · Polvareda 3 · Mordisco al talón 4. (Las «espera N» que siguen abajo son el número de antes del +1.)
+
 ## Relevamiento (leído el 2026-12-15, sin tocar nada)
 
 **El grupo**: tres personajes de nivel 4 y uno de nivel 2.

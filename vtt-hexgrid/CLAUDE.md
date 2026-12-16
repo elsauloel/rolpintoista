@@ -56,6 +56,11 @@ historia.
 mueva, se desactive el modo»): `moverTokenLibre` (js/07) pone `moverLibre = null` apenas cambia la casilla; para otro movimiento, M o 🦶 otra vez.
 Lo de «el modo sigue prendido después de cada movimiento» de más abajo quedó viejo.
 
+**👑 El jefe, con corona** (2026-12-16, dueño: «al marcar a un creep como jefe, encima del token aparezca una coronita, y que el token tenga un glow
+sutil en el borde»; `js/174-jefe-corona.js`): `jefe` va en lo público del creep (`CreepCalculo.tarjetaPublica`, lo copia `escucharVinculables` js/09);
+js/05 llama a `jefeGlowDibujar` (resplandor dorado quieto antes del borde; no si está caído) y `jefeCoronaDibujar` (la coronita arriba del lado de
+arriba; caído, más tenue). La ven todos los que ven el token. Un creep ya marcado se publica con la corona la próxima vez que GM Tools lo guarda.
+
 **🖼 Imagen en el mapa** (2026-12-16, dueño: «un png que yo pueda agregar al mapa y mover… para crear como barricada y bloquear alguno de los
 caminos»; «se va a ver como una parte del mapa, al liberarse la niebla»; `js/172-imagen-mapa.js`). En ⬡ Terreno y Formas, «🖼 Imagen»: se elige un
 archivo (`imagenMapaNueva`; se recorta lo transparente y se guarda en WebP, que conserva la transparencia, < 125 000 letras), se coloca con la vista

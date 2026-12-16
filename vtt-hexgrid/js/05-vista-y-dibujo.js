@@ -1242,6 +1242,7 @@ function dibujarLienzo(){
       trazarPuntos(puntos);
       ctx.fillStyle = 'rgba(15,12,14,.62)'; ctx.fill();
     }
+    if(typeof jefeGlowDibujar === 'function') jefeGlowDibujar(t, est, puntos, rad, z);   // 👑 el resplandor del jefe (js/174)
     // Borde: dorado tuyos, verde otros jugadores, rojo creeps, gris NPC.
     trazarPuntos(puntos);
     ctx.lineWidth = Math.max(2.5 / z, rad * 0.13);
@@ -1255,6 +1256,7 @@ function dibujarLienzo(){
       const [fx1, fy1] = puntos[frenteI], [fx2, fy2] = puntos[(frenteI + 1) % 6];
       trazarFrente(fx1, fy1, fx2, fy2, rad, z, x, y);
     }
+    if(typeof jefeCoronaDibujar === 'function') jefeCoronaDibujar(t, est, x, y, rad, z);   // 👑 la coronita del jefe (js/174)
     { const at = typeof atrapaDeToken === 'function' ? atrapaDeToken(est) : ''; if(at === 'raiz'){ if(typeof raizAtrapa === 'function') raizAtrapa(d.id); } else if(at === 'enredadera'){ if(typeof enredaderaAtrapaDibujar === 'function'){ enredaderaAtrapaDibujar(d.id, x, y, rad, z); animando = true; } } else if(at){ dibujarAtrapa(at, x, y, rad, z, semillaDe(d.id)); animando = true; } }   // 🌱 la Raíz lo dibuja js/153   // 🕸 atrapado en una telaraña o una red (js/68)
     if(typeof curaDibujarDestello === 'function' && curaDibujarDestello(d.id, x, y, rad, z)) animando = true;   // ✨ la cura de un pulso (js/70)
     if(polillaDibujarToken(d.id, est, x, y, rad, z)) animando = true;   // 🦋 la Polilla, revoloteando (y cuando se va volando)

@@ -22,6 +22,7 @@
 > **📝 Anotadas por el dueño (2026-12-16, «anotá en pendientes algunas cosas»)**, sin detalle todavía (preguntarle qué tiene en mente cuando se encaren):
 > - [ ] **🎵 Pasar música**: poner música en la sesión (que la escuchen todos).
 > - [ ] **🍺 Minijuegos de taberna**.
+> - [ ] **🤝 Un aliado / mercenario**: como una invocación permanente que puede manejar cualquiera de los personajes del grupo (no uno solo). Ver qué tiene en mente: si es un creep del GM que los jugadores manejan (algo así como el Control Mental, pero fijo) o una invocación compartida; cómo se contrata, si cobra y si se va.
 
 > **🧭 Auditoría del asistente de creeps (2026-10-27)** → [`auditoria-asistente-creeps.md`](auditoria-asistente-creeps.md): lo que falla o confunde al
 > crear un creep paso a paso (la Habilidad lenta que no saca el cooldown, la varita que no aparece como arma, la Defensa total en 0, sin paso de

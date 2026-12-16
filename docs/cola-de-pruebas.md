@@ -19,6 +19,14 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 > **Cómo se avanza (dueño, 2026-11-22):** una tarea por vez y **solo cuando el dueño dice «avanzá»**. Al terminarla se le pasan los
 > resultados y se espera; sus comentarios que correspondan se agregan al final de esta cola. Ya no se encadena sola (ver `memoria-claude.md`).
 
+### 💥 «Revienta» como efecto para cualquier creep (dueño, 2026-12-16)
+
+- [ ] El dueño: «el revienta al caer, o inclusive el revienta al ejecutar un skill, es un efecto que vamos a usar de vez en cuando… las abejas de
+  Bizzante hoy en día explotan, inclusive tienen una animación… habría que pensar en incluirlo en el menú de efectos». Hoy solo lo tienen las
+  invocaciones (`explota`, `vtt-hexgrid/js/54` y la animación de `js/158-acido-fx.js`). Llevarlo a los creeps como opción: **al caer** (la Rata
+  hinchada de la pelea final de las minas: nube tóxica de radio 1, 1 turno, Veneno ×3) y **al usar una habilidad** (un kamikaze). Definir con el
+  dueño qué se elige (área, daño y elemento, estado, zona que queda) y dónde aparece («menú de efectos»).
+
 ### 🧠 Control Mental: que el jugador maneje al creep controlado (dueño, 2026-12-12: «para después de las clases»)
 
 - [x] Hecho y probado con clics (2026-12-14, P476, `vtt-hexgrid/js/164-control-mental.js`): el duelo Especial contra Res.Mt; al ganarlo el creep

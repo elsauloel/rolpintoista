@@ -2854,11 +2854,11 @@ prueba('🔄 Varita del destello (2026-10-31): daño de luz en área, Luz sanado
       /Marcado/.test(v.detalle), /Ceguera/.test(v.detalle), c1, c2, vieja.especial.duelo.tipoDano, vieja.equipado, vieja.detalle === v.detalle, editada.especial.duelo.tipoDano],
     ['luz', 1, 25, 'Ceguera:1:5:1', false, 25, 'luz', true, true, true, false, 'luz', true, true, 'arcano']);
 });
-prueba('🔥 Bola de fuego de creep (2026-10-21): ¼ del Ef.Esp, cuesta su Especial en SP y 4 No2', () => {
+prueba('🔥 Bola de fuego de creep (2026-10-21): ¼ del Ef.Esp, cuesta su Especial en SP y 4 No2; cooldown 4 en el juego (2026-12-16)', () => {
   const h = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Bola de fuego').datos, 2);
   const sc = {nombre: 'Sacerdote', esp: 15, estados: [], habilidades: [h]};
   const hab = Combatiente.habEjecucion(h, h.duelo, {stat: s => s === 'dmgesp' ? 15 : 0, etq: s => s});
-  igual([CreepCalculo.costoSpHab(sc, h), h.cd, h.nitrosCosto ?? h.no2 ?? null, hab.objetivo, hab.radio, hab.dano && hab.dano.formula, hab.dano && hab.dano.tipo, (hab.efectos[0] || {}).nombre], [15, 3, hab ? (h.nitrosCosto ?? h.no2 ?? null) : null, 'area', 1, '2d6+3', 'fuego', 'Quemadura']);
+  igual([CreepCalculo.costoSpHab(sc, h), h.cd, h.nitrosCosto ?? h.no2 ?? null, hab.objetivo, hab.radio, hab.dano && hab.dano.formula, hab.dano && hab.dano.tipo, (hab.efectos[0] || {}).nombre], [15, 4, hab ? (h.nitrosCosto ?? h.no2 ?? null) : null, 'area', 1, '2d6+3', 'fuego', 'Quemadura']);
 });
 prueba('😵 Confusión de creep (2026-10-21): PdG.Esp contra Res.Mt, Confusión 1 turno', () => {
   const h = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Confusión').datos, 2);

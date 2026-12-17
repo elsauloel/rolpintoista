@@ -15,14 +15,28 @@ function vigilantesDe(t){
 // ¿Lo tiene en la mira en esa casilla? Dentro del alcance y con la línea libre (Sólidos y paredes).
 function vigilanciaLoVe(o, c){
   const desde = {col: o.r.col, fila: o.r.fila};
-  return distanciaHex(desde, c) <= o.alcance && distanciaHex(desde, c) > 0 && lineaLibre(desde, c, solidosSet());
+  if(!(distanciaHex(desde, c) <= o.alcance && distanciaHex(desde, c) > 0 && lineaLibre(desde, c, solidosSet()))) return false;
+  const a = hexACubo(desde), b = hexACubo(c);
+  return vigilanciaEnCampo(o.r, b.q - a.q, b.r - a.r, o.alcance);
+}
+/* 👁 Solo lo que tiene adelante (2026-12-17, dueño: «la vigilancia se activó porque el creep está dentro de su rango, pero no dentro de su campo de
+   visión… que sólo se active si además el creep está dentro de su campo de visión»): el cono de su vista (sin el punto ciego de atrás, el mismo de la
+   niebla, `offsetsVision`) estirado hasta el alcance de la vigilancia; con el 👁 Ojo, para todos lados; ciego, solo a 2 casillas. Gira con el token. */
+function vigilanciaEnCampo(t, dq, dr, alcance){
+  if(typeof ojoDe === 'function' && ojoDe(t)) return true;
+  if(typeof ciegoDe === 'function' && ciegoDe(t)) return Math.max(Math.abs(dq), Math.abs(dr), Math.abs(dq + dr)) <= Combatiente.CEGUERA_VISION;
+  const k = ((Math.round(num(t.rotacion || 0) / 60) % 6) + 6) % 6;
+  const clave = k + ':' + alcance;
+  if(!vigilanciaEnCampo.cache) vigilanciaEnCampo.cache = {};
+  if(!vigilanciaEnCampo.cache[clave]) vigilanciaEnCampo.cache[clave] = new Set(offsetsVision(k, alcance).map(x => x.dq + ',' + x.dr));
+  return vigilanciaEnCampo.cache[clave].has(dq + ',' + dr);
 }
 // El alcance marcado en el mapa, para todos (con la línea de visión, como el 📏 Rango).
 function vigilanciaDibujar(z){
   tokens.forEach(t => {
     if((t.oculto && !soyGM) || !tokenVisiblePorNiebla(t)) return;
     const e = (((vinculo(t) || {}).resumen || {}).estados || []).find(x => x && num(x.vigilancia) > 0);
-    if(e) dibujarRangoConVision({col: t.col, fila: t.fila}, num(e.vigilancia), '#E8A23A', z);
+    if(e) dibujarRangoConVision({col: t.col, fila: t.fila}, num(e.vigilancia), '#E8A23A', z, (dq, dr) => vigilanciaEnCampo(t, dq, dr, num(e.vigilancia)));   // 👁 solo su campo de visión
   });
 }
 // Con qué dispara: su ataque normal (el arma a distancia, si tiene). [{nombre, costo, yo, ataque, detalle}]; vacío si no le alcanzan los No2.

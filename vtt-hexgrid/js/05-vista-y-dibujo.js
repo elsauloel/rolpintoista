@@ -123,15 +123,16 @@ function dibujarAuraHex(centro, aura, z){
 
 // Rango de acción (📏 R y 🔮 T) con línea de visión (2026-09-26, pedido del dueño): como con la visión, si un objeto Sólido (o una Colisión) tapa el paso, lo que queda detrás
 // NO está en el rango. Se ve la pared misma, no lo que hay del otro lado. Sin sólidos en el mapa se dibuja el círculo completo, como siempre.
-function dibujarRangoConVision(centro, radio, color, z){
+function dibujarRangoConVision(centro, radio, color, z, filtro){   // `filtro(dq, dr)`: solo esas casillas (👁 el campo de visión de la Vigilancia, js/58)
   const solidos = solidosSet();
-  if(!solidos.size && !hayParedes()){ dibujarAuraHex(centro, {radio, color}, z); return; }
+  if(!filtro && !solidos.size && !hayParedes()){ dibujarAuraHex(centro, {radio, color}, z); return; }
   const C = hexACubo(centro), R = radio, origen = {col: centro.col, fila: centro.fila};
   const dentro = new Set(), celdas = [];
   for(let dq = -R; dq <= R; dq++){
     for(let dr = Math.max(-R, -dq - R); dr <= Math.min(R, -dq + R); dr++){
       const q = C.q + dq, r = C.r + dr, col = cuboACol(q, r), fila = cuboAFila(q, r);
-      if(!lineaLibre(origen, {col, fila}, solidos)) continue;
+      if(filtro && !filtro(dq, dr)) continue;
+      if((solidos.size || hayParedes()) && !lineaLibre(origen, {col, fila}, solidos)) continue;
       dentro.add(dq + ',' + dr);
       celdas.push({h: hexCentro(col, fila), dq, dr});
     }

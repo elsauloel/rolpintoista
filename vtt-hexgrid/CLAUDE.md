@@ -58,6 +58,11 @@ donde puede ver efectivamente, lo demás se ve como blureado»; `js/176-ceguera-
 y un velo oscuro, con un agujero redondo de `CEGUERA_VISION + 0,5` casillas alrededor del token (`mask-image` radial). Sigue al token y al zoom
 (envuelve `dibujar`; solo toca el estilo si cambió). El GM no lo ve. Solo es cómo se ve: las reglas de la Ceguera no cambian.
 
+**👁 La Vigilancia, solo con lo que tiene adelante** (2026-12-17, dueño: «la vigilancia se activó porque el creep está dentro de su rango, pero no
+dentro de su campo de visión… que sólo se active si además el creep está dentro de su campo de visión»; js/58): `vigilanciaLoVe` pide además
+`vigilanciaEnCampo` = el cono de la vista (sin el punto ciego de atrás, `offsetsVision`) estirado hasta el alcance; con el 👁 Ojo, para todos lados;
+ciego, solo a 2 casillas. El alcance naranja del mapa dibuja solo esas casillas (`dibujarRangoConVision` con `filtro`, js/05) y gira con el token.
+
 **🌫 Pasar a Combate con la niebla apagada** (2026-12-17, dueño): `modoPasarA('combate')` (js/04), si el mapa no estaba en combate y la niebla está
 apagada, pregunta antes «La niebla está desactivada en este mapa. ¿Querés activarla?» (`nieblaOfrecerAlCombate`): Sí la prende; No sigue igual.
 

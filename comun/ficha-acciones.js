@@ -316,7 +316,10 @@ const FichaAcciones = (() => {
   function restaurarSpDeConsumo(S, it){
     const pct = num(it.curaspPct);
     if(pct <= 0) return 0;
-    const restaurar = Math.ceil(FichaBotonera.spMaximo(S) * Math.min(pct, 100) / 100);
+    // 💧 +N por poción de SP (`sppocion`: el Cinto del arcanista, +3; dueño, 2026-12-17).
+    let extra = 0;
+    try{ extra = Math.max(0, num(FichaCalculo.calcular(S).final.sppocion)); }catch(err){ extra = 0; }
+    const restaurar = Math.ceil(FichaBotonera.spMaximo(S) * Math.min(pct, 100) / 100) + extra;
     S.spGastado = Math.max(0, num(S.spGastado) - restaurar);
     return restaurar;
   }

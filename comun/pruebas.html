@@ -3730,8 +3730,10 @@ prueba('🎒 Cinto de peregrino: el Ankh revive con el 35 %; Faja del fogonero: 
   const regen = S => FichaHabilidades.aplicarEfectoDeConsumo(S, pot, presetsDePrueba).estado.hpturno;
   igual([sin.hp === Math.max(1, Math.floor(max * 0.25)), con.hp === Math.max(1, Math.floor(max * 0.35)), FichaCalculo.calcular(con).final.ankhvida,
     regen(nueva(null)), regen(fog), FichaHabilidades.aplicarEfectoDeConsumo(nueva('cinturon-buena-faja-de-tela-ignifuga'), perg, presetsDePrueba).estado.hpturno,
-    FichaCalculo.calcular(fog).final.boticario],
-    [true, true, 10, 10, 11, 5, 5]);
+    FichaCalculo.calcular(fog).final.boticario,
+    (() => { const A = nueva('cinturon-buena-cinto-del-arcanista'), B = nueva(null); A.spGastado = 50; B.spGastado = 50;
+      return FichaAcciones.restaurarSpDeConsumo(A, cat('cat-pocion-bonos')) - FichaAcciones.restaurarSpDeConsumo(B, cat('cat-pocion-bonos')); })()],
+    [true, true, 10, 10, 11, 5, 5, 3]);
 });
 prueba('☥ Con qué vuelve (2026-12-04, dueño: «quitar que el jugador elija»): con el Pacto y un Ankh en el cinturón vuelve solo con el Pacto; el Ankh queda', () => {
   const nueva = () => { const S = {...structuredClone(FichaGuardado.DEFAULT), catalogo: [], efectos: [], cinturon: [{id: 'a', nombre: 'Ankh de Reencarnación', unidades: 2}]}; S.meta.pacto = true; S.hp = 0; return S; };
@@ -7267,12 +7269,12 @@ prueba('mochilas de Buena calidad (2026-10-06): 10 piezas, todas a 70 y con un e
   const propio = ['capmochila', 'bolsilloext', 'correas', 'morral', 'alforja'];
   igual([bc.length, bc.every(i => i.precioCompra === 70), bc.every(i => (i.mods || []).some(m => propio.includes(m.stat) && m.val > 0))], [10, true, true]);
 });
-prueba('cinturones de Buena calidad (2026-10-06): 12 piezas; Bolsillo de emergencia (mecánica lista, la pieza es de Raro) — cruza el 25 % hacia abajo y toma la poción que más cura', () => {
+prueba('cinturones de Buena calidad (2026-10-06): 13 piezas (el Cinto del arcanista, 2026-12-17); Bolsillo de emergencia (mecánica lista, la pieza es de Raro) — cruza el 25 % hacia abajo y toma la poción que más cura', () => {
   const bc = CATALOGO_BASE.filter(i => i.tipoItem === 'cinturon' && i.tier === 'Buena Calidad' && !i.soloBotin);
   const cint = [{id: 'a', nombre: 'Poción chica', curahp: 5, unidades: 2}, {id: 'b', nombre: 'Poción grande', curahp: 15, unidades: 1}, {id: 'c', nombre: 'Bomba', curahp: 0, unidades: 3}];
   igual([bc.length, Combatiente.emergenciaCruza(10, 4, 20), Combatiente.emergenciaCruza(4, 3, 20), Combatiente.emergenciaCruza(10, 0, 20), Combatiente.emergenciaCruza(10, 6, 20),
     Combatiente.pocionEmergencia(cint).nombre, Combatiente.pocionEmergencia([{curahp: 5, unidades: 0}]), bc.some(i => (i.mods || []).some(m => m.stat === 'emergencia'))],
-    [12, true, false, false, false, 'Poción grande', null, false]);
+    [13, true, false, false, false, 'Poción grande', null, false]);
 });
 prueba('piernas de Buena calidad (2026-10-06): 19 piezas (+ los Quijotes de hierro con Tipo 8, 2026-10-07: 20; con las dos de Defensa especial, 22); el resumen del personaje publica Embestida y Primer paso doble; las Grebas del carnero llevan Embestida +2', () => {
   const bc = CATALOGO_BASE.filter(i => i.tipoItem === 'piernas' && i.tier === 'Buena Calidad' && !i.soloBotin);

@@ -5076,7 +5076,9 @@ la antorcha como estado de N turnos), con el número de ronda a la vista al lado
 dice "te estás pasando", y avanzás igual… dale para adelante». Quedó así: el interruptor de tres; con rondas, moverse gasta No2 (avisa y deja
 seguir), cada uno se mueve libre, el GM pasa la ronda y se ve su número; en narrativo libre no corre el tiempo. Ver vtt-hexgrid/CLAUDE.md.
 
-## P479 · Apurar con SP: un costo fijo por habilidad, según el rol para el que está pensada (dueño, 2026-12-17)
+## ✅ P479 · Apurar con SP: un costo fijo por habilidad, según el rol para el que está pensada (dueño, 2026-12-17)
+
+**✅ Decidida y programada (2026-12-17)**: dueño: «Que el bajo sea 2, 3 o 4 SP. Una regla más: acelerar no puede ser un valor mayor al SP máximo del CRIP». Por cooldown del juego (3 o menos / 4 / 5 o más): **alto 9 · 12 · 15**, **medio 5 · 6 · 8**, **bajo 2 · 3 · 4**, nunca más que el SP máximo del creep (mínimo 1). El nivel sale de las etiquetas de rol de la habilidad en el catálogo (una propia del GM: medio). `CreepCalculo.costoApurar(sc, h)`, `nivelApurar(h)`, `APURAR_COSTO`; reemplaza P462. Probado en `comun/pruebas.html`; falta verlo con clics en el mapa.
 
 Dueño: «que no sea igual al especial, pero que sí esté costeado según si es un skill… pensado para roles que tienen especial como su principal o no…
 los que pueden prácticamente prescindir del especial van a tener un costo fijo bajo. Y los que son inciertos, un costo intermedio… un valor promedio

@@ -574,3 +574,7 @@ creep. Lo usa el botón 📜 del token de un creep vinculado en el mapa.
 - **📋 En la ficha completa, las Habilidades van antes del equipo** (2026-12-17, dueño: «las habilidades tienen antes, donde hoy se ve EQUIPADOS, el
   resto abajo»): en `cardHtml` (js/03), Atributos → Habilidades (con ＋ Habilidad) → Equipados → Res. a críticos, Pasivas, Recompensas, Cinturón,
   Estados y Notas.
+
+- **💥 Explota al morir** (2026-12-17, P477): `agregarPasivaACreep` (js/02) es async y, con una pasiva `configura: 'explota'`, pide la configuración
+  (`configurarExplotaCreep` → `ExplotaMorir.pedir`); si el creep ya la tenía, la reconfigura en vez de sumarla otra vez. La fila de la pasiva lleva un
+  ⚙ (`data-pasivacreep-config`) para cambiarla. La explosión la hace el mapa (vtt-hexgrid/js/175).

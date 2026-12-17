@@ -5044,7 +5044,7 @@ tirada que requiera, evasión, resistencia, la va a hacer el controlador origina
 - ✅ **El haz** ondula (dueño, 2026-12-14: «que no sea tan recto»): una curva que serpentea entre los dos (js/164, `controlHazDibujar`).
 - ✅ **Nivel 2** (dueño, 2026-12-14: «A y B»): +3 a la tirada de Especial y el creep arranca con 2 No2 de más (`controlNo2Mas` en el efecto, `datos.no2Mas` del momento de control, vtt-hexgrid/js/164). Los supuestos (sobre sí mismo sí, atacar a otros creeps con aviso, las que cuestan vida no aparecen): confirmados («está bien»).
 
-## P477 — 💥 «Explota al morir» para creeps (2026-12-17, abierta)
+## P477 — 💥 «Explota al morir» para creeps (2026-12-17) ✅
 
 Dueño: «que "explota al morir", al seleccionarlo te pida que le configures: daño (cantidad y tipo), efectos adicionales, tamaño de la explosión»;
 para las ratas de la pelea final de las minas («las mismas ratas de la grieta, con +1 nivel y con "explota al morir", haciendo daño tóxico en flor
@@ -5052,3 +5052,9 @@ alrededor, y dejando veneno»). Hoy solo explotan las invocaciones del Summoner 
 pasiva de creep configurable (daño y tipo, efectos de la lista, radio) que al caer el creep arma un área con centro en su casilla, con el mismo
 mecanismo. Falta decidir: ¿se esquiva (Evasión) o pega directo? ¿Les pega también a sus aliados? ¿Deja algo en el piso (charco de veneno) o solo
 aplica el Veneno a los que alcanza?
+
+✅ **Decidido y hecho (2026-12-17)**. Dueño: «se puede esquivar con dodge roll, siempre que tenga No2 disponibles»; les pega a los aliados («sí»);
+y la zona, «una de las opciones: deja una zona (de acuerdo a su elemento)». La pasiva «Explota al morir» (comun/pasivas.js) se configura en GM Tools
+al sumarla (o con su ⚙): daño, tipo y «directo», tamaño (radio 1–3), hasta 3 efectos con su chance y, opcional, la zona que deja según el
+elemento (1–6 turnos, 2 de entrada). Al caer el creep, el mapa del GM la hace estallar: «¿Esquiva?» de a uno (dodge roll), una tirada de daño para
+todos y los efectos (comun/explota-morir.js, vtt-hexgrid/js/175).

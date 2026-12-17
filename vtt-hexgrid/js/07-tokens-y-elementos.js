@@ -1215,13 +1215,14 @@ async function guardarTrazo(puntosMundo, permanente, opc){
   const puntos = [];
   suaves.forEach(p => { puntos.push(p.x - origen.x, p.y - origen.y); });
   try{
-    await coleccionTrazos().add({
+    const ref = await coleccionTrazos().add({
       puntos, origen, rotacion: 0, color: lapizColor, grosor: 4, permanente: !!permanente,
       ...(opc.recto ? {recto: true} : {}), ...(opc.colision && soyGM ? {colision: true, fijado: true} : {}),   // una pared nace fijada (📌, 2026-10-14)
       ...(opc.cerrada && suaves.length >= 3 ? {cerrada: true} : {}),
       ...(lapizTransparente ? {transparente: true} : {}),   // ◌ elegido «Transparente» en la paleta (js/01): sin color ni relleno (js/34)   // ⭕ el final se une con el principio (js/34); 2026-10-22: esta línea estaba adentro del comentario de arriba y la figura nunca nacía cerrada
       duenoUid: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp(),
     });
+    if(permanente && typeof deshacerRegistrar === 'function') deshacerRegistrar({tipo: 'trazo', ruta: ref.path, pared: !!(opc.colision && soyGM)});   // ✏ Ctrl+Z lo borra (2026-12-17, dueño)
   }catch(err){
     console.error('No se pudo guardar el trazo:', err);
     toast(err.code === 'permission-denied' ? 'No se pudo: faltan publicar las reglas nuevas de Firestore' : 'No se pudo dibujar');
@@ -1236,10 +1237,11 @@ async function guardarTrazoHex(celdas, permanente, opc){
   const puntos = [];
   celdas.slice(0, RUTA_MAX_CELDAS).forEach(c => puntos.push(c.col, c.fila));
   try{
-    await coleccionTrazos().add({
+    const ref = await coleccionTrazos().add({
       puntos, hex: true, origen: {x: 0, y: 0}, rotacion: 0, color: (opc && opc.color) || lapizColor, grosor: (opc && opc.grosor) || 4, permanente: !!permanente,
       duenoUid: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp(),
     });
+    if(permanente && typeof deshacerRegistrar === 'function') deshacerRegistrar({tipo: 'trazo', ruta: ref.path});   // ✏ Ctrl+Z lo borra (2026-12-17, dueño)
   }catch(err){
     console.error('No se pudo guardar el marcador:', err);
     toast(err.code === 'permission-denied' ? 'No se pudo: faltan publicar las reglas nuevas de Firestore' : 'No se pudo dibujar');

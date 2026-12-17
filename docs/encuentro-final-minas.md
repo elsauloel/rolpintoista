@@ -84,7 +84,8 @@ El que se escapó de la entrada a las minas: vuelve con vida llena y un truco nu
   de lobizón. Chillido y Polvareda (sin Hit and run). **Revienta al caer** (✋ a mano): nube tóxica de radio 1, 1 turno, Veneno ×3 al que no
   resista; se pone con «Zonas con efectos persistentes» del mapa.
   ✅ Aprobada (2026-12-16): Ojo de asesino, Polvareda, Chillido (se queda: puede haber dos refuerzos), pasiva Ojo crítico, equipo natural. El
-  «Revienta» como efecto de creep quedó en la cola de programación.
+  «Revienta» como efecto de creep quedó en la cola de programación. **Hecho (2026-12-17, P477)**: la pasiva «Explota al morir», configurable en
+  GM Tools (daño tóxico en flor, Veneno, charco de veneno). Las ratas de la pelea (las de la grieta, +1 nivel) las carga el dueño a mano.
 - **🐀 Rata de la grieta mejorada** (la que se escapó, sube a 4): Con 7 · Fue 6 · Agi 12 · Des 14 · Esp 3, vida 35 llena. ✅ Aprobada (2026-12-16).
   Ojo de asesino, Hit and run, Polvareda (ya deja en Sigilo), Chillido y **Mordisco al talón** (la Puñalada trapera de bestia, la de la Rata de
   socavón; el dueño descartó Desaparecer: «la Polvareda ya te deja en sigilo»). Pasiva Ojo crítico. Equipo (leído de la partida, **todo natural**):

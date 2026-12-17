@@ -41,7 +41,7 @@
       <span class="combo"><kbd>1</kbd>…<kbd>0</kbd></span><span>⌨ La habilidad con ese número (se asigna en el cuadradito a su izquierda, en la Botonera o las Acciones); pregunta antes</span>
       <span class="combo"><kbd>Shift</kbd> + <kbd>1</kbd>…<kbd>0</kbd></span><span>⌨ El consumible con ese número; pregunta antes</span>
       <span class="combo"><kbd>Ctrl</kbd> + <kbd>C</kbd> / <kbd>V</kbd></span><span>Copiar la forma seleccionada y pegarla donde está el mouse</span>
-      <span class="combo"><kbd>Ctrl</kbd> + <kbd>Z</kbd></span><span>Deshacer paso a paso (movimientos, giros y cambios de HP, SP y No2) hasta el próximo Mantenimiento</span>
+      <span class="combo"><kbd>Ctrl</kbd> + <kbd>Z</kbd></span><span>Deshacer paso a paso (movimientos, giros, cambios de HP, SP y No2, y lo dibujado con el lápiz que queda) hasta el próximo Mantenimiento</span>
       <span class="combo"><kbd>Ctrl</kbd> + <kbd>B</kbd></span><span>Abrir o cerrar la bitácora</span>
       <span class="combo"><kbd>Ctrl</kbd> + <kbd>L</kbd></span><span>Modo lentes: ver los conos de detección (prender / apagar). Con alguien tuyo en sigilo: 🕵 Zonas de riesgo (solo lo que miran los rivales)</span>
       <kbd>Enter</kbd><span>Crear la forma en borrador · confirmar un movimiento</span>
@@ -275,7 +275,8 @@
 <script src="../comun/asistente-zona.js?v=20261125incend"></script>
 <script src="../comun/guia-diseno.js?v=20261127suerte"></script>
 <script src="../comun/critico.js?v=20261105pot"></script>
-<script src="../comun/duelo.js?v=arpia1215"></script>
+<script src="../comun/duelo.js?v=explota1217"></script>
+<script src="../comun/explota-morir.js?v=explota1217"></script>
 <script src="../comun/aviso-combate.js?v=20261122inicio"></script>
 <script src="../comun/mensajes-mapa.js?v=20261213ts1"></script>
 <script src="js/01-base-y-mapas.js?v=transp1216"></script>
@@ -284,13 +285,13 @@
 <script src="js/04-mantenimiento-e-iniciativa.js?v=sintoken1217"></script>
 <script src="js/05-vista-y-dibujo.js?v=jefe1216"></script>
 <script src="js/06-mouse.js?v=gatillo1216"></script>
-<script src="js/07-tokens-y-elementos.js?v=libre1216"></script>
-<script src="js/08-mover-trampas-y-zonas.js?v=gatillo1216"></script>
+<script src="js/07-tokens-y-elementos.js?v=lapizz1217"></script>
+<script src="js/08-mover-trampas-y-zonas.js?v=lapizz1217"></script>
 <script src="js/09-colocar-y-panel.js?v=jefe1216"></script>
 <script src="js/10-hud-y-vida.js?v=solocd1216"></script>
 <script src="js/11-botonera-nueva.js?v=excj1215"></script>
 <script src="js/12-acciones-nuevas.js?v=zorro1215"></script>
-<script src="js/13-tokens-portal-duelo.js?v=arpia1215"></script>
+<script src="js/13-tokens-portal-duelo.js?v=explota1217"></script>
 <script src="js/14-herramientas-y-arranque.js?v=gatillo1216"></script>
 <script src="js/15-ficha-lite.js?v=20261214hab1"></script>
 <script src="js/16-momentos.js?v=20261214cm2"></script>
@@ -400,7 +401,7 @@
 <script src="js/112-zona-duelo.js?v=20261214su3"></script>   <!-- 💨 Zona con duelo por token: los Pedos Tóxicos, centrada en quien la tira, con la nube que se expande (2026-11-09) -->
 <script src="js/116-sigilo-jugador.js?v=20261111esc"></script>   <!-- 🕶 El Sigilo de un personaje lo tira su jugador; la Percepción del creep, el GM (2026-11-11) -->
 <script src="js/117-aviso-control.js?v=20261112ctl"></script>   <!-- 🎮 Con el control del GM, su dueño solo mira (aviso fijo, 2026-11-12) -->
-<script src="js/118-secuencia-area.js?v=arpia1215"></script>   <!-- 🌩☄ La Tormenta y el Meteoro de a uno, la lluvia con el contador y el área que sigue al mouse (2026-11-13) -->
+<script src="js/118-secuencia-area.js?v=explota1217"></script>   <!-- 🌩☄ La Tormenta y el Meteoro de a uno, la lluvia con el contador y el área que sigue al mouse (2026-11-13) -->
 <script src="js/119-sanguijuela.js?v=20261213db3"></script>   <!-- 🪱 La Sanguijuela: la mordida al empezar el turno, dibujada sobre el token y la cura robada con la animación (2026-11-14) -->
 <script src="js/111-parpadeo-tv.js?v=20261204anim"></script>   <!-- 📺 El Parpadeo como un televisor viejo: se apaga en la salida y se prende en la llegada (2026-11-09) -->
 <script src="js/120-lanza-fx.js?v=20261204anim"></script>   <!-- ✨ La Lanza arcana: la carga, la lanza de luz con su estela, las chispas en cada uno y el destello de Deslumbrado (2026-11-19) -->
@@ -451,6 +452,7 @@
 <script src="js/172-imagen-mapa.js?v=imgl1216"></script>   <!-- 🖼 una imagen suelta en el mapa (PNG con transparencia): moverla, girarla, que bloquee el paso (2026-12-16) -->
 <script src="js/173-trampa-gatillo.js?v=gatillo1216"></script>   <!-- 🎯 qué casillas disparan una trampa y cuáles reciben el efecto (2026-12-16) -->
 <script src="js/174-jefe-corona.js?v=jefe1216"></script>   <!-- 👑 la coronita y el resplandor del jefe (2026-12-16) -->
+<script src="js/175-explota-morir.js?v=explota1217"></script>   <!-- 💥 la pasiva Explota al morir: cuando el creep cae, estalla alrededor (dodge roll, daño, efectos, zona; 2026-12-17) -->
 <script src="js/93-atajos.js?v=20261103hk"></script>
 <script src="../comun/rodillo.js?v=azar1217"></script>
 </body>

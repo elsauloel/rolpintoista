@@ -3605,3 +3605,13 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   Quien la tiene nunca resbala en el hielo (`estelaHeladaInmune` en `zonaAplicaA`, js/08). **Todo charco que deja el hielo dura `CHARCO_TURNOS` = 3**
   (antes no vencía); el que rehace el fuego conserva su reloj y uno recién hecho no se junta con otro por 12 s (que termine de derretirse).
 
+
+**💥 Explota al morir** (2026-12-17, P477; `js/175-explota-morir.js`): solo la pantalla del GM. Cada 700 ms mira qué creeps cayeron
+(`tokenFueraDeCombate`); el que pasa de en pie a caído y tiene la pasiva con `explota` se encola y estalla cuando no hay otro duelo o área abierta
+(espera hasta 90 s): momento `estallido`, línea de la Mesa, `explosionEmpezar` y `dueloElegirAreaMapa` con `centroFijo` = su casilla y la habilidad de
+`ExplotaMorir.hab`. Va por `secuenciaArea` (js/118, con `hab.estalla`): «¿Esquiva?» de a uno (dodge roll si le quedan No2), le pega también a sus
+aliados, una tirada de daño para todos con el tipo elegido, los efectos y la zona que deja (`zonaQueda`). Probado con clics en «Prueba · General».
+
+**✏ Ctrl+Z borra lo dibujado con el lápiz** (2026-12-17, dueño): `guardarTrazo` / `guardarTrazoHex` (js/07) anotan el dibujo que queda (permanente o
+pared) en la pila del deshacer (`tipo: 'trazo'`); `deshacerUltimoMovimiento` (js/08) lo borra («Deshecho: se borró el dibujo / la pared»); si ya lo
+habían borrado, sigue con el paso anterior. Lo efímero no entra. Probado con clics (J1).

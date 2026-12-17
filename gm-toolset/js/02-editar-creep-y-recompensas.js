@@ -120,12 +120,30 @@ function pasivasCreepHtml(sc){
   return `<div class="editar-separador"><span>Pasivas</span></div>
     ${ps.length ? ps.map(p => `<div class="equipo-item" style="display:flex;gap:8px;align-items:center">
       <div style="flex:1"><b>${esc(p.nombre)}</b>${CreepCalculo.pasivaComprasCreep(p) > 1 ? ` ×${CreepCalculo.pasivaComprasCreep(p)}` : ''}<div class="hint">${esc(p.detalle || '')}</div></div>
+      ${p.explota ? `<button type="button" class="mini" data-pasivacreep-config="${sc.id}|${p.id}" title="Configurar la explosión">⚙</button>` : ''}
       <button type="button" class="mini" data-pasivacreep-menos="${sc.id}|${p.id}" title="Una compra menos (en 1, la saca)">−</button>
       <button type="button" class="mini" data-pasivacreep-mas="${sc.id}|${p.id}" title="Una compra más">+</button>
       <button type="button" class="mini" data-pasivacreep-quitar="${sc.id}|${p.id}" title="Sacar la pasiva">✕</button></div>`).join('') : '<div class="hint">Sin pasivas.</div>'}
     <button type="button" class="addhab" data-pasivacreep="${sc.id}" style="margin-top:6px">+ Pasiva</button>`;
 }
-function agregarPasivaACreep(sc, datos){
+// 💥 Explota al morir (2026-12-17, P477): una pasiva que se configura (comun/explota-morir.js) — al sumarla se pide el daño, los efectos, el tamaño y la
+// zona; si ya la tiene, se vuelve a configurar en vez de sumar otra compra.
+async function configurarExplotaCreep(sc, p){
+  if(typeof ExplotaMorir === 'undefined' || !p) return false;
+  const cfg = await ExplotaMorir.pedir(p.explota, {titulo: `${sc.nombre}: explota al morir`});
+  if(!cfg) return false;
+  p.explota = cfg; p.detalle = ExplotaMorir.texto(cfg);
+  renderAll();
+  return true;
+}
+async function agregarPasivaACreep(sc, datos){
+  if(datos && datos.configura === 'explota' && typeof ExplotaMorir !== 'undefined'){
+    const ya = (sc.pasivas || []).find(p => p.poolId === (datos.poolId || 'explota-al-morir'));
+    if(ya){ await configurarExplotaCreep(sc, ya); return; }
+    const cfg = await ExplotaMorir.pedir(datos.explota, {titulo: `${sc.nombre}: explota al morir`});
+    if(!cfg) return;
+    datos = {...datos, explota: cfg, detalle: ExplotaMorir.texto(cfg)};
+  }
   const clave = datos.poolId || String(datos.nombre || '').toLowerCase();
   sc.pasivas = Array.isArray(sc.pasivas) ? sc.pasivas : [];
   const ya = sc.pasivas.find(p => (p.poolId || String(p.nombre || '').toLowerCase()) === clave);
@@ -137,8 +155,14 @@ function agregarPasivaACreep(sc, datos){
   renderAll();
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-pasivacreep], [data-pasivacreep-mas], [data-pasivacreep-menos], [data-pasivacreep-quitar]');
+  const b = e.target.closest('[data-pasivacreep], [data-pasivacreep-mas], [data-pasivacreep-menos], [data-pasivacreep-quitar], [data-pasivacreep-config]');
   if(!b) return;
+  if(b.dataset.pasivacreepConfig){   // 💥 ⚙ volver a configurar la explosión
+    const [scId, pId] = b.dataset.pasivacreepConfig.split('|');
+    const sc = S.creeps.find(s => s.id === scId), p = sc && (sc.pasivas || []).find(x => x.id === pId);
+    if(p) configurarExplotaCreep(sc, p);
+    return;
+  }
   if(b.dataset.pasivacreep){
     const sc = S.creeps.find(s => s.id === b.dataset.pasivacreep);
     if(!sc) return;

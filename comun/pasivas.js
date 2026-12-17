@@ -43,6 +43,12 @@ const PASIVAS_BASE = [
   {poolId: 'ensanamiento', nombre: 'Ensañamiento', jobCosto: 1, etiquetas: ['asalto', 'warrior', 'cuerpo a cuerpo', 'ataque'],
    mods: [{stat: 'ensana', val: 2}],
    detalle: '+2 al daño contra cualquiera que tenga un estado alterado negativo (un debuff). ⚙ Automatizado en el mapa: al aplicar el daño mira los estados del golpeado.'},
+  // 💥 Explota al morir (2026-12-17, dueño, P477: «al seleccionarlo te pida que le configures: daño (cantidad y tipo), efectos adicionales, tamaño
+  // de la explosión»; «se puede esquivar con dodge roll, siempre que tenga No2»; les pega también a sus aliados; puede dejar una zona). Se configura al
+  // sumarla (comun/explota-morir.js, `explota`); lo hace el mapa (js/175) cuando el creep cae. Pensada para creeps.
+  {poolId: 'explota-al-morir', nombre: 'Explota al morir', jobCosto: 2, etiquetas: ['cualquiera', 'ataque', 'criatura'], mods: [], configura: 'explota',
+   explota: {dano: '2d6', tipo: 'fisico', directo: false, radio: 1, efectos: [], zona: null},
+   detalle: 'Al caer, explota alrededor: daño a todos los que estén en la flor (rivales y aliados), que se esquiva con un dodge roll (si le quedan No2). Al sumarla se elige el daño y su tipo, los efectos, el tamaño y si deja una zona. ⚙ Automatizado: el mapa la hace estallar cuando cae (en los creeps).'},
   // 🕊 Vuela (2026-10-16, dueño: «Vuela debería ser una habilidad pasiva también… en la abeja»): da el estado Vuela, permanente.
   // Un personaje también la puede elegir, justificándola con el GM (dueño, 2026-10-17, P202); jobCosto 3 provisorio.
   {poolId: 'vuela', nombre: 'Vuela', jobCosto: 3, etiquetas: ['asalto', 'cualquiera', 'movilidad', 'criatura'], estado: 'Vuela', mods: [],
@@ -370,7 +376,8 @@ const FiltroPasivas = (() => {
 function pasivaParaCombatiente(datos, id){
   const clave = datos.poolId || String(datos.nombre || '').toLowerCase();
   return {id, poolId: clave, nombre: datos.nombre, detalle: datos.detalle || '', mods: (datos.mods || []).map(m => ({...m})),
-    regenHp: Number(datos.regenHp) || 0, ...(String(datos.estado || '').trim() ? {estado: String(datos.estado).trim()} : {}), compras: 1};
+    regenHp: Number(datos.regenHp) || 0, ...(String(datos.estado || '').trim() ? {estado: String(datos.estado).trim()} : {}),
+    ...(datos.explota && typeof datos.explota === 'object' ? {explota: JSON.parse(JSON.stringify(datos.explota))} : {}), compras: 1};   // 💥 su configuración (2026-12-17)
 }
 
 /* 🧹 Las descripciones cortas (2026-12-01, estilo aprobado por el dueño: una o dos oraciones y el resto en «📋 Detalle», `reglas`). `antes`: cómo

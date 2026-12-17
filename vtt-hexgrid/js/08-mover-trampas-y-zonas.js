@@ -90,6 +90,7 @@ function gastarNitrosCreep(creepId, costo){
 }
 
 /* ---------- Deshacer (Ctrl+Z), encadenado (2026-09-25, pedido del dueño) ----------
+   (2026-12-17) También lo dibujado con el lápiz que queda (permanente o pared): Ctrl+Z lo borra (`tipo: 'trazo'`, js/07 guardarTrazo).
    Se anota cada movimiento (casilleros con No2, mover libre), cada giro del token propio y cada cambio de HP, SP o No2 hecho
    desde el token. Ctrl+Z los va deshaciendo de a uno, del más nuevo al más viejo: un movimiento vuelve a su lugar y orientación
    (devuelve los No2 que costó y vuelve a tapar la niebla que descubrió) y un cambio de HP, SP o No2 vuelve al valor de antes.
@@ -134,6 +135,23 @@ async function deshacerVital(u){
 async function deshacerUltimoMovimiento(){
   if(!deshacerPila.length){ toast('No hay nada para deshacer'); return; }
   if(rutaPendiente) return;   // hay un movimiento marcado sin confirmar: primero eso
+  // ✏ Lo dibujado con el lápiz (2026-12-17, dueño: «que ctrl+z elimine elementos creados con el lápiz»): el dibujo que queda (permanente o pared)
+  // se borra; vale aunque haya pasado el turno (un dibujo no depende del Mantenimiento). Si ya lo habían borrado, sigue con el anterior.
+  if(deshacerPila[deshacerPila.length - 1].tipo === 'trazo'){
+    const u = deshacerPila.pop();
+    try{
+      const ref = fbDb.doc(u.ruta), snap = await ref.get();
+      if(!snap.exists){ if(deshacerPila.length) return deshacerUltimoMovimiento(); toast('No hay nada para deshacer'); return; }
+      await ref.delete();
+      if(trazoSeleccionado && u.ruta.endsWith('/' + trazoSeleccionado)) trazoSeleccionado = null;
+      pedirDibujo();
+      toast(`Deshecho: se borró ${u.pared ? 'la pared' : 'el dibujo'}${deshacerPila.length ? ` · quedan ${deshacerPila.length} para deshacer` : ''}`);
+    }catch(err){
+      console.error('No se pudo deshacer el dibujo:', err);
+      toast(err.code === 'permission-denied' ? 'No podés borrar ese dibujo' : 'No se pudo deshacer');
+    }
+    return;
+  }
   if(deshacerPila[deshacerPila.length - 1].mant !== mantenimientoNumero){ deshacerPila.length = 0; toast('Ya pasó el turno: no se puede deshacer'); return; }
   const u = deshacerPila.pop();
   if(u.tipo === 'vital'){ await deshacerVital(u); return; }

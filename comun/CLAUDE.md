@@ -2763,3 +2763,11 @@ versión parecida en más de una, es candidato a juntar.
   `ejecutarHabilidad` con `it.invocaForma`; la tarjeta, `FichaAcciones.tarjetaDeForma`). Se carga antes de `ficha-acciones.js` (ficha, pruebas, `BN_PIEZAS` del mapa).
 - **💥 `ZonaDetalle.esGas(nombre)` y `GAS_EXPLOTA_TXT`** (2026-12-10, P459): qué zona es una nube de gas (Nube tóxica, Pedos tóxicos, Nube de metano,
   Nube de veneno, «gas», miasma; no la niebla, el humo, las esporas…). «Ver detalle» suma la fila «💥 Fuego»; el mapa la hace explotar (vtt-hexgrid/js/162).
+
+- **`explota-morir.js`** (`ExplotaMorir`, 2026-12-17, P477) — la pasiva de creep **«Explota al morir»** (`poolId: 'explota-al-morir'`,
+  `configura: 'explota'` en `pasivas.js`; `pasivaParaCombatiente` copia `explota`). La configuración `{dano, tipo, directo, radio 1–3, efectos (hasta 3:
+  {nombre, pct de 10 en 10, turnos, stacks}), zona: {turnos 1–6, dano, estado} | null}`: `normalizar`, `texto` (la descripción, «⚙ Automatizado…»),
+  `zonaDe(tipo)` (la zona según el elemento: `ZONA`, 2 turnos), `hab(c, nombre)` (la habilidad de área que arma el mapa: `meteoro`, `soloDodge`,
+  `fuegoAmigo`, `estalla: {tipo, icono}`, `zonaQueda`; cada efecto con `spec`, si no sale «a mano») y `pedir(cfg)` (el cuadro de configuración, `.exm-*`).
+  GM Tools lo pide al sumar la pasiva y con el ⚙ de su fila (`configurarExplotaCreep`, gm-toolset/js/02). `duelo.js` conserva `hab.estalla` (íconos y
+  «¡EXPLOTA!»). El mapa: vtt-hexgrid/js/175. Probado en `pruebas.html` y con clics.

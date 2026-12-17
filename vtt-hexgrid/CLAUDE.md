@@ -102,6 +102,10 @@ centro de la imagen (envuelve `elementoManijaMundo` y compañía). Probado con c
 **⭕ Una figura cerrada con colisión se ve entera** (2026-12-16, dueño: «el interior de la figura cerrada queda cubierto por la niebla… nunca se ve
 qué es lo que está tapando la vista»): si alguien ve una casilla pegada a la figura, sus casillas de adentro (`figuraCeldas`, js/34) van a
 `nieblaEnteros` (js/03), como un Sólido con «se ve entero»: se ven, pero lo de atrás sigue tapado y un token parado adentro tampoco se ve.
+**Se va descubriendo** (2026-12-17, dueño: «apenas un pj vio un hexágono se mostró la figura cerrada entera… quisiera que se fuera revelando al igual
+que la neblina en general, pero no detrás de la figura»): ya no entera de una. Una casilla de adentro se ve si está al alcance de la vista de alguien
+(su radio y su cono, `celdasVisionDe(t, true)`) y la línea hasta ella entra a la figura desde una casilla que ese token ve y ya no sale
+(`figuraAdentroVisible`, js/03). Probado con una figura local en la pantalla de J1: lejos 6 de 36 casillas, más cerca 24, de espaldas 6.
 
 **🪤 Trampas, con su propio recuadro** (2026-12-16, dueño: «el menú de las trampas tiene que tener su propio recuadro en este menú»): en la caja de
 herramientas va entre ⬡ Terreno y Formas y 🌫 Niebla (`HERRAMIENTAS`, js/14, sin `sub`); ya no cuelga de ⬡. Hace lo mismo de siempre (modo `trampa`).

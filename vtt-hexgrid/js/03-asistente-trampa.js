@@ -642,6 +642,14 @@ function daVision(t){
   }
   return true;
 }
+// ⭕ ¿Desde `origen` se ve la casilla `c` de adentro de una figura? La línea entra a la figura desde una casilla que se ve (`real`) y ya no sale.
+function figuraAdentroVisible(origen, c, dentro, real){
+  const l = lineaHex(origen, c);
+  const i = l.findIndex(x => dentro.has(nbPack(x.col, x.fila)));
+  if(i <= 0 || !real.has(nbPack(l[i - 1].col, l[i - 1].fila))) return false;
+  for(let j = i; j < l.length; j++) if(!dentro.has(nbPack(l[j].col, l[j].fila))) return false;
+  return true;
+}
 // Recalcula lo que se ve ahora (y las últimas posiciones vistas) cuando algo
 // se movió, y suma lo nuevo a lo descubierto. Se llama al empezar a dibujar.
 function nieblaActualizar(){
@@ -676,14 +684,31 @@ function nieblaActualizar(){
     if(!cs.some(k => vista.has(k))) return;
     cs.forEach(k => { if(!vista.has(k)) enteros.add(k); });
   });
-  // ⭕ Una figura cerrada con colisión se ve entera (2026-12-16, dueño: «el interior de la figura cerrada queda cubierto por la niebla… nunca se
-  // ve qué es lo que está tapando la vista»): si alguien ve una casilla pegada a ella, su adentro se descubre (como un Sólido con «se ve entero»).
-  // Lo de atrás sigue tapado: su borde corta la vista igual, y un token parado adentro tampoco se ve.
-  if(typeof figurasSolidas === 'function') figurasSolidas().forEach(f => {
-    const cs = figuraCeldas(f);
-    if(!cs.some(c => vecinosDeCelda(c).some(v => vista.has(nbPack(v.col, v.fila))))) return;
-    cs.forEach(c => { const k = nbPack(c.col, c.fila); if(!vista.has(k)) enteros.add(k); });
-  });
+  // ⭕ El adentro de una figura cerrada con colisión (2026-12-16, dueño: «el interior de la figura cerrada queda cubierto por la niebla… nunca se
+  // ve qué es lo que está tapando la vista»). Se va descubriendo como la niebla (2026-12-17, dueño: «recién apenas un pj vio un hexágono se mostró la
+  // figura cerrada entera… quisiera que se fuera revelando al igual que la neblina en general, pero no detrás de la figura»): una casilla de adentro
+  // se ve si está al alcance de la vista de alguien (su radio y su cono, sin contar lo que tapa) y la línea hasta ella entra a la figura desde una
+  // casilla que ese token ve y ya no sale (`figuraAdentroVisible`). Lo de atrás sigue tapado: su borde corta la vista igual, y un token parado adentro
+  // tampoco se ve.
+  if(typeof figurasSolidas === 'function'){
+    const figs = figurasSolidas();
+    if(figs.length) tokens.forEach(t => {
+      if(!daVision(t)) return;
+      const crudo = new Set(celdasVisionDe(t, true));
+      let real = null;
+      figs.forEach(f => {
+        const cs = figuraCeldas(f);
+        if(!cs.some(c => crudo.has(nbPack(c.col, c.fila)))) return;
+        if(!real) real = new Set(celdasVisionDe(t));
+        const dentro = new Set(cs.map(c => nbPack(c.col, c.fila)));
+        cs.forEach(c => {
+          const k = nbPack(c.col, c.fila);
+          if(vista.has(k) || enteros.has(k) || !crudo.has(k)) return;
+          if(figuraAdentroVisible({col: t.col, fila: t.fila}, c, dentro, real)) enteros.add(k);
+        });
+      });
+    });
+  }
   nieblaEnteros = enteros;
   if(enteros.size) enteros.forEach(k => { if(!nieblaDescubierta.has(k)) nieblaPendientes.add(k); });
   // 👂 Lo que se oye (2026-10-15): la flor de OIDO_RADIO alrededor de cada uno, para todos lados; las paredes y los Sólidos tapan.

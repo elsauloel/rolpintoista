@@ -1764,14 +1764,58 @@ const Duelo = (() => {
   }
 
   // Pedir «Aplicar» (lo ejecuta el mapa del GM) o dar por hecho uno que se hace a mano.
-  async function marcarEfecto(id, i, cambios){
+  // ✔ Pedir que se aplique el efecto `i` (el botón «✔ Aplicar … sobre …», o solo, por el reloj). → true si se pidió.
+  // 🚫 (2026-11-02) Antes de pedir la aplicación, la pantalla de quien lo usa puede elegir algo (la Anulación: qué estado mágico le saca):
+  // cfgEscuchar.antesDeAplicar(d, ef) → cambios extra para el efecto ({anulaElegido}), {} si no hay nada que elegir, o null si se canceló.
+  async function efAplicarPedir(d, i, auto){
+    let extra = {};
+    if(cfgEscuchar.antesDeAplicar) try{ extra = await cfgEscuchar.antesDeAplicar(d, (d.efectos || [])[i]); }catch(err){ console.error(err); extra = {}; }
+    if(extra === null) return false;
+    // 🧪 Lo que suma quien lo usa (los stacks de veneno de más del Anillo del pantano o los Guantes del envenenador; la cura de más de Manos de
+    // curandero) se calcula ACÁ, en la pantalla de quien lo usa, y viaja con el pedido (2026-11-07). Quien lo aplique usa estos números.
+    const ef0 = (d.efectos || [])[i], sp0 = ef0 ? specDeEfecto(ef0) : null, congelado = {};
+    if(sp0){
+      try{ if(cfgEscuchar.stacksExtra && /veneno/i.test(String(sp0.nombre || ''))) congelado.stacksExtra = Math.max(0, Math.round(_num(cfgEscuchar.stacksExtra(d, sp0)))); }catch(err){}
+      try{ if(cfgEscuchar.curaExtra && (sp0.cura || _num(sp0.hp) > 0 || _num(sp0.hpTurno) > 0)) congelado.curaExtra = Math.max(0, Math.round(_num(cfgEscuchar.curaExtra(d, sp0)))); }catch(err){}
+    }
+    // Desde la segunda tanda de pruebas (2026-11-05) todo efecto se pide como 'pedido-lados': lo toma la pantalla que ve a los dos.
+    try{ await marcarEfecto(d.id, i, {...congelado, ...(extra || {}), aplicar: 'pedido-lados'}, auto); return true; }
+    catch(err){ console.error(err); _toast('No se pudo pedir la aplicación'); return false; }
+  }
+  /* ⏱ El «✔ Aplicar» se aprieta solo (2026-12-17, dueño: «me olvidé de apretar estos botones en un duelo, y se veían los duelos minimizados desde los
+     jugadores sin poder hacer mucho… deberían apretarse solos pasada cierta cantidad de segundos»): EF_AUTO_MS después de que esta pantalla vio el
+     botón por primera vez, en la de quien maneja al que lo usa (el GM, si es un creep); la del GM, si ataca un personaje, espera EF_AUTO_GM_MS (por
+     si el jugador no está). El botón muestra la cuenta. Con la Anulación (hay que elegir), no: sigue esperando el clic. Solo una pantalla lo pide:
+     `marcarEfecto(…, soloLibre)` no pisa un pedido que ya está. */
+  const EF_AUTO_MS = 12000, EF_AUTO_GM_MS = 25000;
+  const efAuto = new Map();   // `${id}:${i}` → {hasta, timer}
+  function efAutoArmar(d, i, b){
+    const ef = (d.efectos || [])[i];
+    if(!ef || ef.aplicar || ef.aplicado || ef.anula || (ef.spec && ef.spec.anula)) return;
+    const mio = esMio(d.atacante) || (d.atacante && d.atacante.tipo === 'creep' && soyGM());
+    if(!mio && !soyGM()) return;
+    const clave = d.id + ':' + i;
+    let a = efAuto.get(clave);
+    if(!a){
+      a = {hasta: Date.now() + (mio ? EF_AUTO_MS : EF_AUTO_GM_MS)};
+      a.timer = setTimeout(() => {
+        const dd = actual && actual.id === d.id ? actual.dato : null, e = dd && (dd.efectos || [])[i];
+        if(!dd || dd.fase !== 'efectos' || !e || e.aplicar || e.aplicado) return;
+        efAplicarPedir(dd, i, true);
+      }, a.hasta - Date.now());
+      efAuto.set(clave, a);
+    }
+    const txt = b.textContent, pinta = () => { if(!b.isConnected || b.disabled) return clearInterval(t); const q = Math.max(0, Math.ceil((a.hasta - Date.now()) / 1000)); b.textContent = `${txt} · solo en ${q} s`; };
+    const t = setInterval(pinta, 500); pinta();
+  }
+  async function marcarEfecto(id, i, cambios, soloLibre){
     const ref = col().doc(id);
     await fbDb.runTransaction(async tx => {
       const doc = await tx.get(ref);
       if(!doc.exists) return;
       const m = {...doc.data()};
       const ef = (m.efectos || [])[i];
-      if(m.fase !== 'efectos' || !ef || ef.aplicado || (cambios && cambios.aplicar && yetaFrena(m, 'efectos'))) return;
+      if(m.fase !== 'efectos' || !ef || ef.aplicado || (soloLibre && ef.aplicar) || (cambios && cambios.aplicar && yetaFrena(m, 'efectos'))) return;
       m.efectos = m.efectos.map((e, k) => k === i ? {...e, ...cambios} : e);
       cerrarSiListo(m);
       tx.update(ref, cambiosDe(m));
@@ -4826,24 +4870,9 @@ const Duelo = (() => {
     f.querySelectorAll('[data-ef-tirar]').forEach(b => b.onclick = () => { b.disabled = true; b.textContent = 'Tirando…'; tirarEfecto(d.id, Number(b.dataset.efTirar)).catch(err => { console.error(err); _toast('No se pudo tirar el efecto'); }); });
     // 🚫 (2026-11-02) Antes de pedir la aplicación, la pantalla de quien lo usa puede elegir algo (la Anulación: qué estado mágico le saca):
     // cfgEscuchar.antesDeAplicar(d, ef) → cambios extra para el efecto ({anulaElegido}), {} si no hay nada que elegir, o null si se canceló.
-    f.querySelectorAll('[data-ef-aplicar]').forEach(b => b.onclick = async () => {
-      b.disabled = true;
-      const i = Number(b.dataset.efAplicar);
-      let extra = {};
-      if(cfgEscuchar.antesDeAplicar) try{ extra = await cfgEscuchar.antesDeAplicar(d, (d.efectos || [])[i]); }catch(err){ console.error(err); extra = {}; }
-      if(extra === null){ b.disabled = false; return; }
-      // 🧪 Lo que suma quien lo usa (los stacks de veneno de más del Anillo del pantano o los Guantes del envenenador; la cura de más de Manos de
-      // curandero) se calcula ACÁ, en la pantalla de quien lo usa, y viaja con el pedido (2026-11-07, prueba del Envenenador contra Rockardo en
-      // manos de J1: el efecto lo aplicó la pantalla del jugador que defendía, que no puede leer el equipo privado de un creep, y llegó Veneno ×3
-      // en vez de ×4). Quien lo aplique usa estos números; sin ellos (un pedido viejo), los calcula él como antes.
-      const ef0 = (d.efectos || [])[i], sp0 = ef0 ? specDeEfecto(ef0) : null, congelado = {};
-      if(sp0){
-        try{ if(cfgEscuchar.stacksExtra && /veneno/i.test(String(sp0.nombre || ''))) congelado.stacksExtra = Math.max(0, Math.round(_num(cfgEscuchar.stacksExtra(d, sp0)))); }catch(err){}
-        try{ if(cfgEscuchar.curaExtra && (sp0.cura || _num(sp0.hp) > 0 || _num(sp0.hpTurno) > 0)) congelado.curaExtra = Math.max(0, Math.round(_num(cfgEscuchar.curaExtra(d, sp0)))); }catch(err){}
-      }
-      // Desde la segunda tanda de pruebas (2026-11-05) todo efecto se pide como 'pedido-lados': lo de los demás lo toma la pantalla que ve a los
-      // dos (no una pestaña vieja en otro mapa, que solo conoce 'pedido' y lo dejaba «el token ya no está»: pasó con la Mufa).
-      marcarEfecto(d.id, i, {...congelado, ...(extra || {}), aplicar: 'pedido-lados'}).catch(err => { console.error(err); _toast('No se pudo pedir la aplicación'); });
+    f.querySelectorAll('[data-ef-aplicar]').forEach(b => {
+      b.onclick = () => { b.disabled = true; efAplicarPedir(d, Number(b.dataset.efAplicar)).then(ok => { if(!ok && b.isConnected) b.disabled = false; }); };
+      efAutoArmar(d, Number(b.dataset.efAplicar), b);   // ⏱ se aprieta solo (2026-12-17)
     });
     f.querySelectorAll('[data-ef-mano]').forEach(b => b.onclick = () => { b.disabled = true; marcarEfecto(d.id, Number(b.dataset.efMano), {aplicado: true, aplicar: '', nota: 'a mano'}).catch(err => console.error(err)); });
     const bft = f.querySelector('[data-ef-terminar]');

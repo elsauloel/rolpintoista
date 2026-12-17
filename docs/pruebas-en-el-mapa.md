@@ -4293,3 +4293,5 @@ de verdad (salir del área) y que un creep adentro no reciba nada.
 - **🙈 El borroso del jugador ciego** (2026-12-17, `vtt-hexgrid/js/176-ceguera-borrosa.js`): probado con un ciego simulado en la pantalla de J1. Falta con clics: cegar de verdad a un personaje (una habilidad o el + Estado), ver que a su jugador se le pone borroso, que sigue al token al moverlo y al hacer zoom, que el GM no lo ve, y que se va al terminar la Ceguera.
 
 - **🙈 El duelo esconde los bonos del creep a los jugadores** (2026-12-17, `comun/duelo.js` `modsPublico`): falta con clics: un creep con maestría o Puntería certera ataca a un personaje; el jugador ve solo «con <arma> · Tipo N» (y lo de la situación), el GM ve todo.
+
+- **⏱ El «✔ Aplicar» de los efectos se aprieta solo** (2026-12-17, `comun/duelo.js` `efAutoArmar`): falta con clics: un golpe con Empujón y Sentado; sin tocar nada, a los 12 s se aplican solos (una sola vez), y si ataca un personaje cuyo jugador no está, los aplica el GM a los 25 s.

@@ -2794,3 +2794,8 @@ versión parecida en más de una, es candidato a juntar.
   que sale del creep (sus bonos de PdG y daño, críticos, maestrías, Puntería certera, el Ojo de carancho, las flechas, la Perfora…). En la Declaración,
   `modsPublico(d)` = ataca un creep y esta pantalla no es la del GM ni la de quien lo maneja: solo lo público (el arma y el Tipo se ven igual). La línea
   de la Mesa de un ataque de creep (`lineasResumen`) lleva solo lo público, también para el GM (el detalle lo tiene en el cuadro).
+
+- **⏱ El «✔ Aplicar … sobre …» de los efectos se aprieta solo** (2026-12-17, dueño: «me olvidé de apretar estos botones… se veían los duelos
+  minimizados desde los jugadores sin poder hacer mucho»; `comun/duelo.js` `efAutoArmar` / `efAplicarPedir`): a los 12 s (`EF_AUTO_MS`) en la pantalla
+  de quien maneja al que lo usa (el GM, con un creep); la del GM, cuando ataca un personaje, a los 25 s (`EF_AUTO_GM_MS`, por si el jugador no está).
+  El botón muestra «· solo en N s». La Anulación (hay que elegir qué saca) no se aprieta sola. `marcarEfecto(…, soloLibre)` no pisa un pedido que ya está.

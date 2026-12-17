@@ -78,7 +78,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-habilidades.js?v=20261212mg1"></script>
 <script src="ficha-guardado.js?v=excj1215"></script>
 <script src="ficha-botonera.js"></script>
-<script src="ficha-resumen.js?v=estelas1215"></script>
+<script src="ficha-resumen.js?v=explota1217b"></script>
 <script src="ficha-sesion.js"></script>
 <script src="inv-calculo.js?v=20261214su4"></script>
 <script src="inv-botonera.js?v=20261206sum3"></script>
@@ -86,7 +86,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js?v=20261209buenos"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
-<script src="transformacion.js?v=puas1215"></script>
+<script src="transformacion.js?v=explota1217b"></script>
 <script src="ficha-acciones.js?v=golpe1215"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261212tq2"></script>
@@ -131,7 +131,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="aviso-propuestas.js"></script>
 <script src="creep-editor.js?v=golpe1215"></script>
 <script src="ficha-lite.js?v=20261214hab1"></script>
-<script src="pasivas.js?v=explota1217"></script>
+<script src="pasivas.js?v=explota1217b"></script>
 <script src="explota-morir.js?v=explota1217"></script>
 <script src="skills-clase.js?v=estelas1215b"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
@@ -7957,7 +7957,7 @@ prueba('personaje nuevo: pool custom (2 de Job), una habilidad propia armada en 
   v.ir('Equipo'); const dde300 = v.q('#ap-dde').value; v.escribir('#ap-dde', '450');
   v.ir('Resumen'); v.clic('[data-pap="crear"]'); await new Promise(r => setTimeout(r, 0));
   igual([pedida, trasCrear, armada, conPool, chips.length, recursos, datos && datos.habilidades.map(h => h.nombre + ' ' + h.jobCosto), FiltroPasivas.sugeridas({mods: [{stat: 'resmg', val: 1}]}), FiltroPasivas.sugeridas({regenHp: 2}), dde300, datos && datos.meta.dde],
-    [null, 'Job: 2 de 3 (habilidades + pasivas)', true, 'Job: 4 de 3 (habilidades + pasivas) · 1 de más', 25, ['Reserva de poder', 'Recuperación mental', 'Impulso', 'Drenar esencia', 55], ['Mi grito 2', 'Rayo casero 2'], ['resistencias'], ['aguante'], '300', 450]);
+    [null, 'Job: 2 de 3 (habilidades + pasivas)', true, 'Job: 4 de 3 (habilidades + pasivas) · 1 de más', 26, ['Reserva de poder', 'Recuperación mental', 'Impulso', 'Drenar esencia', 55], ['Mi grito 2', 'Rayo casero 2'], ['resistencias'], ['aguante'], '300', 450]);
 });
 prueba('personaje nuevo (P315): las pasivas abren con el rol de la clase elegida marcado; se saca con un clic, cambiar la clase cambia el rol y «Limpiar» vacía el buscador', () => {
   const asis = AsistentePersonaje.abrir({
@@ -7994,7 +7994,7 @@ prueba('pasivas: las 47 de fábrica con Rol y Función (sin «stat» ni las pala
 prueba('pasivas: 🐾 Criatura (2026-12-09, dueño): la cuarta familia, estricta — marcada, solo las de criaturas y bestias (Vuela, Zumbido); con otro filtro, se combinan', () => {
   const F = FiltroPasivas, de = (f, o) => PASIVAS_BASE.filter(p => F.pasa(p.etiquetas, f, o)).map(p => p.nombre).sort();
   igual([F.GRUPOS.map(g => g.nombre), de(['criatura']), de(['criatura', 'debuffer']), de(['criatura', 'movilidad']), F.rotulo('criatura')],
-    [['🎭 Rol', '🤺 Estilo', '🧩 Función', '🐾 Criatura'], ['Cuerpo de piedra', 'Esporas de confusión', 'Esporas que asfixian', 'Estela helada', 'Explota al morir', 'Púas', 'Vuela', 'Zumbido'], ['Esporas de confusión', 'Esporas que asfixian', 'Estela helada', 'Explota al morir', 'Vuela', 'Zumbido'], ['Estela helada', 'Vuela'], '🐾 Criaturas y bestias']);
+    [['🎭 Rol', '🤺 Estilo', '🧩 Función', '🐾 Criatura'], ['Cuerpo de piedra', 'Esporas de confusión', 'Esporas que asfixian', 'Estela helada', 'Púas', 'Vuela', 'Zumbido'], ['Esporas de confusión', 'Esporas que asfixian', 'Estela helada', 'Vuela', 'Zumbido'], ['Estela helada', 'Vuela'], '🐾 Criaturas y bestias']);
 });
 prueba('pasivas: filtrar — mismo grupo = cualquiera, grupos distintos = todos; «sumar las de Cualquiera»; sin estilo cuenta como cualquiera; sin etiquetar nunca se esconde', () => {
   const F = FiltroPasivas, n = (f, o) => PASIVAS_BASE.filter(p => F.pasa(p.etiquetas, f, o)).length;
@@ -9135,6 +9135,20 @@ prueba('🎲 dar al azar (2026-12-17): qué puede salir según el tipo, la calid
   const pool = DarJugador.azarPool(cat, {tipo: 'todo'}), res = {item: pool[1], tier: 'Raro', buscado: 'Buena Calidad', subio: 1};
   const r = DarJugador.azarRodillo(pool, res);
   igual([r.opciones.length, r.opciones[r.elegido].nombre, /Golpe de suerte/.test(r.opciones[r.elegido].extra)], [5, '🔵 Yelmo', true]);
+});
+prueba('💥 explota al morir para creeps e invocaciones (2026-12-17): rol 🎲 Misceláneas, que sale con cualquier rol; la invocación la publica en su resumen y el mapa la hace estallar al morir', async () => {
+  const F = FiltroPasivas, p = PASIVAS_BASE.find(x => x.poolId === 'explota-al-morir');
+  const de = (f, o) => PASIVAS_BASE.filter(x => F.pasa(x.etiquetas, f, o)).map(x => x.nombre);
+  const cfg = {dano: '1d6', tipo: 'toxico', radio: 1, efectos: [{nombre: 'Veneno', pct: 100, turnos: 2}], zona: null};
+  const inv = {id: 'i1', nombre: 'Abeja', pasivas: [pasivaParaCombatiente({...p, explota: cfg}, 'p1')]};
+  const traer = async a => (await fetch(a, {cache: 'no-store'})).text();
+  const [res, m54, m175, f04, fh] = await Promise.all(['ficha-resumen.js', '../vtt-hexgrid/js/54-soltarse-al-empezar.js', '../vtt-hexgrid/js/175-explota-morir.js', '../ficha-personaje/js/04-invocaciones.js', '../ficha-personaje/ficha.html'].map(traer));
+  igual([p.etiquetas, F.rotulo('misceláneas'), de(['misceláneas']).includes('Explota al morir'), de(['warrior']).includes('Explota al morir'), de(['warrior'], {cualquiera: false}).includes('Explota al morir'),
+    F.rolDeClase('misceláneas'), inv.pasivas[0].explota.tipo, F.GRUPOS[0].tags.includes('misceláneas')],
+    [['misceláneas', 'cualquiera', 'ataque'], '🎲 Misceláneas', true, true, false, '', 'toxico', true]);
+  cierto(res.includes('explotaPasiva: ExplotaMorir.normalizar(ep.explota)'), 'el resumen de la invocación publica la configuración');
+  cierto((await traer('../vtt-hexgrid/js/01-base-y-mapas.js')).includes('{explotaPasiva: inv.explotaPasiva}') && m54.includes('explotaInvocacionEstallar(t, r.explotaPasiva, ficha)') && /function explotaInvocacionEstallar\(/.test(m175), 'el mapa la hace estallar al sacar la invocación muerta');
+  cierto(f04.includes("datos.configura === 'explota'") && fh.includes('explota-morir.js'), 'la ficha pide configurarla al sumarla a una invocación');
 });
 prueba('💥 explota al morir (2026-12-17, P477): la configuración se limpia, el texto la cuenta y el área es la del Meteoro (dodge roll, una tirada, fuego amigo, la zona)', () => {
   const c = ExplotaMorir.normalizar({dano: '2d6', tipo: 'toxico', radio: 9, efectos: [{nombre: 'Veneno', pct: 50, stacks: 2}, {nombre: ''}], zona: {turnos: 0, estado: 'Veneno'}});

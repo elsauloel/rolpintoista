@@ -397,6 +397,7 @@ setInterval(() => {
     if(acido) acidoFxPublicar(t, id);
     new Promise(ok => setTimeout(ok, acido ? acidoEstallaMs() : 0)).then(() => fbDb.runTransaction(async tx => { const d = await tx.get(ref); if(!d.exists) return false; tx.delete(ref); return true; })).then(async borre => {
       if(borre && ahora === 'muerta' && r.explota) elementalExplotar(t, r.explota, ficha);   // 💥 el elemental del Summoner explota al morir (2026-12-07)
+      if(borre && ahora === 'muerta' && r.explotaPasiva && typeof explotaInvocacionEstallar === 'function') explotaInvocacionEstallar(t, r.explotaPasiva, ficha);   // 💥 la pasiva Explota al morir (js/175)
       if(borre) mesaLinea(ahora === 'muerta' ? `💀 ${nombre} desaparece: murió` : r.desinvocada ? `💤 ${nombre} se va: la desinvocó su invocador` : r.temporal ? `👁 ${nombre} se desvanece: cumplió sus turnos`
         : `✨ ${nombre} desaparece: se terminaron sus turnos`, 'recordatorio');
       if(soyGM) await temporalFueraDelOrden(id);   // (solo el GM cambia el largo del orden)

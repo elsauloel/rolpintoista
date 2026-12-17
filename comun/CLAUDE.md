@@ -2771,3 +2771,6 @@ versión parecida en más de una, es candidato a juntar.
   `fuegoAmigo`, `estalla: {tipo, icono}`, `zonaQueda`; cada efecto con `spec`, si no sale «a mano») y `pedir(cfg)` (el cuadro de configuración, `.exm-*`).
   GM Tools lo pide al sumar la pasiva y con el ⚙ de su fila (`configurarExplotaCreep`, gm-toolset/js/02). `duelo.js` conserva `hab.estalla` (íconos y
   «¡EXPLOTA!»). El mapa: vtt-hexgrid/js/175. Probado en `pruebas.html` y con clics.
+  Desde el 2026-12-17 también para **invocaciones**: rol nuevo **🎲 Misceláneas** en `FiltroPasivas.GRUPOS` (etiquetas de la pasiva:
+  `misceláneas, cualquiera, ataque`; sale con cualquier rol marcado; `rolDeClase` no lo devuelve). La ficha la pide configurar al sumarla
+  a una invocación (`abrirPasivaNuevaInv`, ficha js/04; ficha.html carga `explota-morir.js`) y publica `explotaPasiva` en el resumen.

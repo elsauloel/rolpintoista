@@ -582,6 +582,7 @@ function vinculo(t){
       estados: Array.isArray(inv.estados) ? inv.estados : [],
       ...(num(inv.ojo) > 0 ? {ojo: num(inv.ojo), veoculto: num(inv.veoculto), etereo: true, sinMareo: true, temporal: !!inv.temporal} : {}),   // 👁 el Ojo de Kicillof (js/03)
       ...(inv.explota ? {explota: inv.explota} : {}),   // 💥 el elemental del Summoner (comun/ficha-resumen.js → js/54, 2026-12-07)
+      ...(inv.explotaPasiva ? {explotaPasiva: inv.explotaPasiva} : {}),   // 💥 la pasiva Explota al morir (js/54 → js/175, 2026-12-17)
     },
   };
 }

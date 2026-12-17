@@ -3614,6 +3614,10 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
 (espera hasta 90 s): momento `estallido`, línea de la Mesa, `explosionEmpezar` y `dueloElegirAreaMapa` con `centroFijo` = su casilla y la habilidad de
 `ExplotaMorir.hab`. Va por `secuenciaArea` (js/118, con `hab.estalla`): «¿Esquiva?» de a uno (dodge roll si le quedan No2), le pega también a sus
 aliados, una tirada de daño para todos con el tipo elegido, los efectos y la zona que deja (`zonaQueda`). Probado con clics en «Prueba · General».
+  **Invocaciones** (2026-12-17, dueño: «disponible tanto para creeps como para invocaciones»): la configuración viaja en el resumen de la ficha del
+  dueño (`explotaPasiva`, comun/ficha-resumen.js → `vinculo` en js/01). La dispara js/54 al sacar del mapa a la invocación que murió (la pantalla que
+  se queda con el borrado) con `explotaInvocacionEstallar(t, cfg, ficha)`: misma cola y misma secuencia, lanzada por el personaje dueño (`yo` pj).
+  Probado con clics (la abeja de prueba de J1 al lado del Hachero: ¿esquiva?, daño tóxico y Veneno).
 
 **✏ Ctrl+Z borra lo dibujado con el lápiz** (2026-12-17, dueño): `guardarTrazo` / `guardarTrazoHex` (js/07) anotan el dibujo que queda (permanente o
 pared) en la pila del deshacer (`tipo: 'trazo'`); `deshacerUltimoMovimiento` (js/08) lo borra («Deshecho: se borró el dibujo / la pared»); si ya lo

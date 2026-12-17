@@ -37,14 +37,29 @@ async function explotaSiguiente(){
   const areaViva = typeof areasActivas !== 'undefined' && typeof areaEnCurso === 'function' && [...areasActivas.values()].some(a => areaEnCurso(a));
   if(((typeof Duelo !== 'undefined' && Duelo.abiertoId && Duelo.abiertoId()) || areaViva) && Date.now() - explotaCola[0].desde < 90000){ setTimeout(explotaSiguiente, 800); return; }
   explotaOcupado = true;
-  const {id} = explotaCola.shift();
-  try{ await explotaEstallar(id); }catch(err){ console.error('Explota al morir:', err); }
+  const item = explotaCola.shift();
+  try{ await (item.hacer ? item.hacer() : explotaEstallar(item.id)); }catch(err){ console.error('Explota al morir:', err); }
   setTimeout(() => { explotaOcupado = false; explotaSiguiente(); }, 3000);
 }
 
 async function explotaEstallar(id){
   const t = tokens.get(id), sc = t && creepPrivadoDe(t.fichaId), cfg = explotaConfigDe(sc);
   if(!t || !sc || !cfg) return;
+  return explotaHacer(t, cfg, {ref: sc.id, tipo: 'creep'}, 'id' + id);
+}
+/* 💥 Una invocación con la pasiva (2026-12-17, dueño: «disponible tanto para creeps como para invocaciones»): su configuración viaja en el resumen
+   público de la ficha de su dueño (`explotaPasiva`, comun/ficha-resumen.js). La dispara js/54 al sacar del mapa a la invocación que murió (lo hace
+   una sola pantalla: la que se queda con el borrado, la del dueño o la del GM). El área la lanza su invocador (`yo` = el personaje dueño), con el
+   centro fijo donde estaba la invocación (así su token se puede ir enseguida), como el elemental del Summoner (elementalExplotar). */
+function explotaInvocacionEstallar(t, cfg, ficha){
+  if(!t || !cfg || typeof ExplotaMorir === 'undefined') return;
+  const tq = [...tokens.values()].find(x => x && x.tipo === 'pj' && String(x.fichaId) === String(ficha || ''));
+  const dueno = String(tq ? nombreDe(tq) : 'Su invocador').slice(0, 40);
+  const id = 'inv' + String(t.fichaId || '').replace(/[^\w-]/g, '');
+  explotaCola.push({id, desde: Date.now(), hacer: () => explotaHacer(t, cfg, {ref: String(ficha), tipo: 'pj', nombre: dueno}, id)});
+  setTimeout(explotaSiguiente, 1500);
+}
+async function explotaHacer(t, cfg, yo, id){
   const c = ExplotaMorir.normalizar(cfg);
   const nombre = t.oculto ? 'Algo' : nombreDe(t);
   const hab = ExplotaMorir.hab(c, nombre);
@@ -55,6 +70,6 @@ async function explotaEstallar(id){
   try{ mesaLinea(`💥 ¡${nombre} explota al caer! ${resumen} De a uno, cada uno elige si esquiva (dodge roll) y después el daño.`, 'recordatorio'); }catch(err){}
   if(typeof explosionEmpezar === 'function') explosionEmpezar(explota);
   if(typeof dueloElegirAreaMapa !== 'function'){ mesaLinea(`💥 ${nombre} explota: resolvelo a mano con la mesa`, 'recordatorio'); return; }
-  try{ dueloElegirAreaMapa({yo: {ref: sc.id, tipo: 'creep', nombre}, ataque: {hab}, centroFijo: {col: t.col, fila: t.fila}}); }
+  try{ dueloElegirAreaMapa({yo: {ref: yo.ref, tipo: yo.tipo, nombre: yo.nombre || nombre}, ataque: {hab}, centroFijo: {col: t.col, fila: t.fila}}); }
   catch(err){ console.error('Explota al morir:', err); mesaLinea(`💥 ${nombre} explota: resolvelo a mano con la mesa`, 'recordatorio'); }
 }

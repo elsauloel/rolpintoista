@@ -136,12 +136,21 @@ function abrirPasivaNuevaInv(invId){
   Biblioteca.abrir({tipo: 'pasivas', titulo: `Pasiva para ${inv.nombre}`, base: typeof PASIVAS_BASE !== 'undefined' ? PASIVAS_BASE : [], z: 99600,
     ...(typeof FiltroPasivas !== 'undefined' ? {filtro: FiltroPasivas.paraBiblioteca([])} : {}),   // 🏷 (una invocación no tiene rol: sin marcar)
     subtitulo: e2 => (e2.datos && e2.datos.detalle ? ` · ${e2.datos.detalle.slice(0, 60)}` : ''),
-    alElegir: datos => {
-      const x = S.invocaciones.find(y => y.id === invId);
+    alElegir: async datos => {
+      let x = S.invocaciones.find(y => y.id === invId);
       if(!x) return;
       x.pasivas = Array.isArray(x.pasivas) ? x.pasivas : [];
       const clave = datos.poolId || String(datos.nombre || '').toLowerCase();
       const ya = x.pasivas.find(p => (p.poolId || String(p.nombre || '').toLowerCase()) === clave);
+      // 💥 Explota al morir (2026-12-17): como en un creep, al sumarla se elige el daño, los efectos, el tamaño y la zona (comun/explota-morir.js).
+      if(!ya && datos.configura === 'explota' && typeof ExplotaMorir !== 'undefined'){
+        const cfg = await ExplotaMorir.pedir(datos.explota, {titulo: `💥 Explota al morir · ${x.nombre}`});
+        if(!cfg) return;
+        datos = {...datos, explota: cfg};
+        x = S.invocaciones.find(y => y.id === invId);
+        if(!x) return;
+        x.pasivas = Array.isArray(x.pasivas) ? x.pasivas : [];
+      }
       if(ya) ya.compras = Math.max(1, num(ya.compras) || 1) + 1;
       else x.pasivas.push(pasivaParaCombatiente(datos, uid()));
       Combatiente.sincronizarEstadosDePasivas(x.estados = x.estados || [], x.pasivas, estadosPresetFicha(), uid);

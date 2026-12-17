@@ -5067,3 +5067,8 @@ antorcha encendida, y otras cosas. El interruptor de dos pasaría a tres posicio
 Hoy, en narrativo, el GM ya tiene «⟳ Pasar de ronda» (vtt-hexgrid/js/04, `pasarMantenimiento`), que baja los turnos de los estados, pero no se ve un
 contador de rondas ni hay un modo propio. Falta decidir: (1) ¿moverse gasta No2 o no? (2) ¿hay orden de turnos, o cada uno se mueve libre y el GM
 pasa la ronda? (3) ¿se ve el número de ronda (dónde)? (4) ¿la antorcha es un estado con turnos o algo nuevo con su propia duración?
+Dueño (mismo día): «que el narrativo con rondas te permita llevar timer de distintas cosas: de cosas que desaparecen, de estados por turno
+(veneno, por ejemplo), regeneraciones». Propuesta de Claude (a confirmar): Narrativo con rondas = moverse no gasta No2, cada uno se mueve libre,
+el GM pasa la ronda con «⟳ Pasar de ronda» y ahí corre todo lo que tiene turnos (estados, Veneno, Regeneración, formas y zonas que vencen,
+la antorcha como estado de N turnos), con el número de ronda a la vista al lado del interruptor. Narrativo libre = el tiempo no corre: sin
+«Pasar de ronda» y nada se descuenta.

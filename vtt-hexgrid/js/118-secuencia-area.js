@@ -133,6 +133,16 @@ async function secuenciaArea(o){
       // ⚖ Con los No2 ya en negativo no hay dodge roll (dueño, 2026-11-14): no se le ofrece «Sí, esquiva»; el aviso, y se queda en el área.
       const neg = dodgeNo2Negativos(t);
       if(neg !== null){ dodgeSinNo2Avisar(t, id, nombre, neg, meteoro); await secuenciaPausa(1500); continue; }
+      // 💥 Explota al morir (dueño, 2026-12-17: «hay que tirar una tirada de evasión contra la explosión primero para poder hacer el dodge roll»): su
+      // Evasión contra la tirada de la explosión; si la pierde, se queda adentro sin dodge roll. Si se cancela o se resuelve a mano, se le pregunta igual.
+      if(hab.estalla && num(hab.explotaPdg) > 0 && typeof contiendaDuelo === 'function' && typeof formulaParaValor === 'function'){
+        const fp = formulaParaValor(num(hab.explotaPdg)), ff = typeof fp === 'string' ? fp : String((fp && fp.formula) || num(hab.explotaPdg));
+        const c = await contiendaDuelo({yo: yoDuelo, deTokenId: casteador.tokenId || '', aTokenId: id, esperar: true, extra: {secundario: true}, hab: {
+          nombre: `${nombre} · ¿la esquiva?`.slice(0, 60), objetivo: 'enemigo', tira: {formula: ff, etq: 'Explosión'}, contra: [{modo: 'eva', stat: 'eva', etq: 'Evasión'}],
+          dano: null, efectos: [], detalle: `${nombreDe(t)} tira su Evasión contra la explosión (${num(hab.explotaPdg)}): si la gana, puede intentar salir con un dodge roll; si la pierde, se la come.`}});
+        if(c && c.gana === 'atacante'){ mesaLinea(`${hab.estalla.icono || '💥'} ${nombreDe(t)} no esquivó la explosión de ${nombre.replace(/^💥\s*/, '')}: se queda adentro`, 'recordatorio'); await secuenciaPausa(900); continue; }
+        if(!tokens.get(id) || !secuenciaAdentro(area, id)) continue;
+      }
       const habE = {nombre, objetivo: 'area', radio, tira: null, contra: [], efectos: [], dano: null, soloDodge: true, esquiva: true, ...(meteoro ? {meteoro: true, ...(hab.rayo ? {rayo: true} : {}), ...(hab.estalla ? {estalla: hab.estalla} : {})} : {tormenta: hab.tormenta || {}})};
       let dId = null;
       try{

@@ -3621,6 +3621,9 @@ aliados, una tirada de daño para todos con el tipo elegido, los efectos y la zo
   **La animación** (2026-12-17, dueño: la de la abeja «asociada y adaptada para cada caso»): antes del área, la explosión de la abeja (js/158) del
   color de su elemento (`acidoFxPublicar(t, id, tipo)`; `ACIDO_PALETA` gira los verdes al tono del elemento; ácido y tóxico, el verde de siempre). La
   invocación la hace js/54 antes de sacar su token; el creep, js/175 (su cuerpo caído vuelve a verse cuando se seca el charco).
+  **Primero la Evasión** (dueño, 2026-12-17: «hay que tirar una tirada de evasión contra la explosión primero para poder hacer el dodge roll»):
+  la configuración lleva `pdg` (la tirada de la explosión, 10 de entrada; `hab.explotaPdg`). En la ronda de js/118, antes del «¿esquiva?», un duelo de
+  contacto: la tirada contra la Evasión de cada uno; si la pierde, se queda adentro sin dodge roll. Probado con clics y grabado (físico y fuego con zona).
 
 **✏ Ctrl+Z borra lo dibujado con el lápiz** (2026-12-17, dueño): `guardarTrazo` / `guardarTrazoHex` (js/07) anotan el dibujo que queda (permanente o
 pared) en la pila del deshacer (`tipo: 'trazo'`); `deshacerUltimoMovimiento` (js/08) lo borra («Deshecho: se borró el dibujo / la pared»); si ya lo

@@ -1199,7 +1199,8 @@ const Duelo = (() => {
       ...(h.dadosEstilo && /^[a-z_]{1,20}$/.test(String(h.dadosEstilo)) ? {dadosEstilo: String(h.dadosEstilo)} : {}),   // 🔥 los dados 3D de esta tirada con un estilo fijo (el fuego del Meteoro: 'fire', 2026-11-18)
       ...(h.meteoro ? {meteoro: true} : {}),   // ☄ el Meteoro (2026-10-24): cae del cielo, solo se esquiva con el dodge roll
       ...(h.meteoro && h.rayo ? {rayo: true} : {}),   // ⚡ Llamar al rayo (2026-12-15): el Meteoro, pero un rayo
-      ...(h.meteoro && h.estalla ? {estalla: {tipo: txtCorto(h.estalla.tipo || '', 12), icono: txtCorto(h.estalla.icono || '💥', 4)}} : {}),   // 💥 Explota al morir (2026-12-17, comun/explota-morir.js): la secuencia del Meteoro
+      ...(h.meteoro && h.estalla ? {estalla: {tipo: txtCorto(h.estalla.tipo || '', 12), icono: txtCorto(h.estalla.icono || '💥', 4)}} : {}),
+      ...(h.meteoro && h.estalla && _num(h.explotaPdg) > 0 ? {explotaPdg: Math.min(60, Math.round(_num(h.explotaPdg)))} : {}),   // 💥 su tirada contra la Evasión (2026-12-17)   // 💥 Explota al morir (2026-12-17, comun/explota-morir.js): la secuencia del Meteoro
       // 🌩 La ronda de a uno (2026-11-13, dueño; vtt-hexgrid/js/118): `soloTirada` = una tirada de quien la usa que no es daño (los proyectiles de la
       // Tormenta: «🎲 Tirar los proyectiles · 1d20»; queda en `dano.crudo` y el duelo termina ahí, sin aplicar nada); `esquiva` = el «¿Esquiva?» de un
       // objetivo (directo a la fase dodge, con Sí / No; sin daño: el daño viene después, de a uno).

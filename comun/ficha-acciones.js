@@ -115,10 +115,12 @@ const FichaAcciones = (() => {
     Combatiente.volverLimpio(S, 'efectos', 'ankh');   // ☥ al volver se van los estados (el punto común: comun/combatiente.js) — antes de medir el máximo (P386 la B)
     const cc = FichaCalculo.calcular(S);
     const hpmaxAnkh = Number.isNaN(cc.final.hpmax) ? 0 : cc.final.hpmax;
-    S.hp = Math.max(1, Math.floor(hpmaxAnkh * 0.25));
+    S.hp = Math.max(1, Math.floor(hpmaxAnkh * ankhPct(cc) / 100));
     ponerTitilando(S);
     return it.nombre;
   }
+  // ☥ Con cuánto revive el Ankh: 25 % y lo que sume el equipo (`ankhvida`: el Cinto de peregrino, +10 → 35 %; dueño, 2026-12-17).
+  const ankhPct = c => 25 + Math.max(0, num(c && c.final && c.final.ankhvida));
   // Titilando (2026-10-06): quien vuelve de estar caído titila, invulnerable, hasta que empieza su próximo turno.
   function ponerTitilando(S){
     if(typeof estadosPresetFicha !== 'function') return;
@@ -179,7 +181,7 @@ const FichaAcciones = (() => {
     if(Combatiente.revivirFenix(S.efectos, [])) lista.push({id: 'llama', hp: Math.max(1, hpmax)});
     if(S.meta && S.meta.pacto) lista.push({id: 'pacto', hp: Combatiente.pactoVida(hpmax || 1)});
     const ankh = (S.cinturon || []).filter(i => i && i.nombre === 'Ankh de Reencarnación' && num(i.unidades) > 0);
-    if(ankh.length) lista.push({id: 'ankh', hp: Math.max(1, Math.floor(hpmax * 0.25)), u: ankh.reduce((a, i) => a + num(i.unidades), 0)});
+    if(ankh.length) lista.push({id: 'ankh', hp: Math.max(1, Math.floor(hpmax * ankhPct(c) / 100)), u: ankh.reduce((a, i) => a + num(i.unidades), 0)});
     return lista;
   }
   // Las que tiene para elegir AHORA: caído (vida 0, sin muerte definitiva) y con más de una. Si no, [].

@@ -3718,6 +3718,21 @@ prueba('😇 El Pacto (2026-10-28): solo (sin otra forma de volver), con la vida
   igual([r, vida === Math.max(1, Math.floor(hpmax / 4)), tit, sigue, r2, S.cinturon[0].unidades, FichaResumen.resumen({...S, meta: {...S.meta, pacto: true}}).pacto, Combatiente.pactoVida(30), Combatiente.pactoVida(2)],
     ['El Pacto', true, true, false, 'Ankh de Reencarnación', 0, true, 7, 1]);
 });
+prueba('🎒 Cinto de peregrino: el Ankh revive con el 35 %; Faja del fogonero: +1 por turno a la regeneración de las pociones (2026-12-17)', () => {
+  const cat = id => structuredClone(CATALOGO_BASE.find(i => i.id === id));
+  const nueva = cinto => { const S = {...structuredClone(FichaGuardado.DEFAULT), catalogo: [], efectos: [], cinturon: [{id: 'a', nombre: 'Ankh de Reencarnación', unidades: 1}]};
+    S.inventario = [...(S.inventario || []), ...(cinto ? [{...cat(cinto), equipado: true}] : [])]; return S; };
+  const sin = nueva(null), con = nueva('cinturon-buena-cinto-de-peregrino');
+  const max = FichaCalculo.calcular(sin).final.hpmax;
+  sin.hp = 0; con.hp = 0; FichaAcciones.revisarAnkh(sin); FichaAcciones.revisarAnkh(con);
+  const pot = cat('cat-pocion-regen'), perg = cat('perg-regeneracion-menor');
+  const fog = nueva('cinturon-buena-faja-de-tela-ignifuga');
+  const regen = S => FichaHabilidades.aplicarEfectoDeConsumo(S, pot, presetsDePrueba).estado.hpturno;
+  igual([sin.hp === Math.max(1, Math.floor(max * 0.25)), con.hp === Math.max(1, Math.floor(max * 0.35)), FichaCalculo.calcular(con).final.ankhvida,
+    regen(nueva(null)), regen(fog), FichaHabilidades.aplicarEfectoDeConsumo(nueva('cinturon-buena-faja-de-tela-ignifuga'), perg, presetsDePrueba).estado.hpturno,
+    FichaCalculo.calcular(fog).final.boticario],
+    [true, true, 10, 10, 11, 5, 5]);
+});
 prueba('☥ Con qué vuelve (2026-12-04, dueño: «quitar que el jugador elija»): con el Pacto y un Ankh en el cinturón vuelve solo con el Pacto; el Ankh queda', () => {
   const nueva = () => { const S = {...structuredClone(FichaGuardado.DEFAULT), catalogo: [], efectos: [], cinturon: [{id: 'a', nombre: 'Ankh de Reencarnación', unidades: 2}]}; S.meta.pacto = true; S.hp = 0; return S; };
   const S = nueva(), hpmax = FichaCalculo.calcular(S).final.hpmax, cuarto = Math.max(1, Math.floor(hpmax / 4));

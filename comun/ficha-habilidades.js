@@ -97,7 +97,12 @@ const FichaHabilidades = (() => {
     if(n(src.efectoHpTurno) > 0 && typeof FichaCalculo !== 'undefined' && (S.pasivas || []).some(p => p && p.mods && p.mods.some(m => m && m.stat === 'curamasarea'))){
       try{ curaArea = Math.max(0, n(((FichaCalculo.calcular(S) || {}).final || {}).curamasarea)); }catch(err){ curaArea = 0; }
     }
-    const hpturno = n(src.efectoHpTurno) + curaArea;
+    // 🧪 Regeneración de pociones (2026-12-17, dueño, la Faja del fogonero): +N por turno a la regeneración de una poción (no a los pergaminos).
+    let regenPocion = 0;
+    if(n(src.efectoHpTurno) > 0 && it && it.consumible && !/pergamino/i.test(it.nombre || '') && typeof FichaCalculo !== 'undefined'){
+      try{ regenPocion = Math.max(0, n(((FichaCalculo.calcular(S) || {}).final || {}).regenpocion)); }catch(err){ regenPocion = 0; }
+    }
+    const hpturno = n(src.efectoHpTurno) + curaArea + regenPocion;
     const permanente = Combatiente.efectoPermanente(src, preset);   // P137: la casilla de la habilidad/ítem, o lo del estado
     const mods = (src.efectoMods || []).filter(m => m && m.stat).map(m => ({stat: m.stat, val: n(m.val)}));
     // El estado se queda solo en la lista: sin una descripción propia hay que acordarse de qué ítem salió. Si el

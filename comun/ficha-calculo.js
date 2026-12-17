@@ -114,6 +114,7 @@ const FichaCalculo = (() => {
     {id:'curamas', label:'Manos de curandero', full:'Manos de curandero: cada cura a uno solo que das cura ese número de vida más'},
     {id:'curamasarea', label:'Manos de curandero (área)', full:'Manos de curandero: cada cura en área o por turno que das cura ese número de vida más a cada uno'},
     {id:'escurridizo', label:'Escurridizo', full:'Escurridizo: si ganás la Evasión contra un golpe cuerpo a cuerpo, podés moverte 1 casilla sin dar ataques de oportunidad (pagando su No2)'},
+    {id:'huelemuerte', label:'Huele la muerte', full:'Huele la muerte: + ese número a la Probabilidad de Golpe especial (PdG.Esp) contra un rival con la mitad de la vida o menos'},
     {id:'ojocarancho', label:'Ojo de carancho', full:'Ojo de carancho: + ese número a la Probabilidad de Golpe (PdG o PdG.Esp, armas y hechizos) contra un rival que tenga algún estado malo encima'},
     {id:'ensana', label:'Ensañamiento', full:'Ensañamiento: + ese número al daño contra quien tenga algún estado alterado negativo (lo suma el mapa)'},
     {id:'enjambre', label:'Táctica de enjambre', full:'Táctica de enjambre: + ese número a la Probabilidad de Golpe por cada aliado pegado a vos al atacar con tu arma (lo suma el mapa)'},

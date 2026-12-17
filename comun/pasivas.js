@@ -124,6 +124,10 @@ const PASIVAS_BASE = [
   {poolId: 'ojo-de-carancho', nombre: 'Ojo de carancho', jobCosto: 1, etiquetas: ['asalto', 'debuffer', 'shooter', 'ataque'],
    detalle: '+1 a la Probabilidad de Golpe contra cualquier rival que tenga algún estado malo encima: el carancho huele al que está flojo.',
    reglas: ['Vale para la PdG con armas y la PdG.Esp con hechizos.', 'Estados malos: Sangrado, Veneno, Rengo, Armadura rota…', '⚙ Automatizado: el duelo lo suma solo y se ve «+1 Ojo de carancho» en la tirada.'].join('\n'), mods: [{stat: 'ojocarancho', val: 1}]},
+  // 💀 Huele la muerte (dueño, 2026-12-17, el Cóndor maldito: «como pasiva, huele la muerte»). La suma el duelo (vtt-hexgrid/js/13 hueleBono).
+  {poolId: 'huele-la-muerte', nombre: 'Huele la muerte', jobCosto: 1, etiquetas: ['debuffer', 'mago', 'mágico', 'ataque'],
+   detalle: '+2 a la Probabilidad de Golpe especial contra un rival que tenga la mitad de la vida o menos: huele la muerte y va por el que está por caer.',
+   reglas: ['Vale para la PdG.Esp (los hechizos y las habilidades que la tiran).', 'Cuenta la vida del rival al declarar el ataque.', '⚙ Automatizado: el duelo lo suma solo y se ve «+2 Huele la muerte» en la tirada.'].join('\n'), mods: [{stat: 'huelemuerte', val: 2}]},
   // 🐝 Táctica de enjambre (dueño, 2026-11-20: «tenés +1 a la pdg por cada aliado adyacente. cuesta 2 puntos de job»). Lo suma el mapa al atacar
   // (vtt-hexgrid/js/65, enjambreDeToken → Duelo.crear). Solo los ataques con arma y el PdG común, mientras tanto: P249 en docs/preguntas-abiertas.md.
   {poolId: 'tactica-de-enjambre', nombre: 'Táctica de enjambre', jobCosto: 2, etiquetas: ['warrior', 'asalto', 'cuerpo a cuerpo', 'ataque', 'en grupo'],
@@ -274,7 +278,7 @@ const FiltroPasivas = (() => {
   }
   // Etiquetas sugeridas para una pasiva propia, por lo que suma (al subirla a la Biblioteca; quien sube las cambia).
   const POR_STAT = {
-    ataque: ['pdg', 'dmg', 'crit', 'critpot', 'rng', 'pdgmg', 'dmgesp', 'ojocarancho', 'enjambre', 'sedsangre', 'gentileza', 'pdgopor', 'pdgcontra'],
+    ataque: ['pdg', 'dmg', 'crit', 'critpot', 'rng', 'pdgmg', 'dmgesp', 'ojocarancho', 'huelemuerte', 'enjambre', 'sedsangre', 'gentileza', 'pdgopor', 'pdgcontra'],
     defensa: ['def', 'eva', 'parry', 'bloqueo', 'tipo1', 'tipo2', 'tipo3', 'tipo4', 'tipo5', 'trinchera', 'rescritmitad', 'rescritcuarto', 'escurridizo', 'armadmg'],
     aguante: ['hpmax'], resistencias: ['resmg', 'resm', 'rescc', 'restoxico', 'resfuego', 'reshielo', 'reselectrico', 'resacido', 'resluz', 'ressiniestro'],
     recursos: ['sp', 'spregen', 'nitros', 'sedbatalla', 'drenaesencia'], 'curación': ['curamas', 'curamasarea'], turnos: ['ini', 'inifijo', 'ritmo'],

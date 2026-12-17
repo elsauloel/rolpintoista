@@ -996,6 +996,9 @@ const Duelo = (() => {
     if(cfg.estandarte && (_num(cfg.estandarte.pdg) > 0 || _num(cfg.estandarte.dano) > 0)) inicial.ataque.estandarte = {pdg: Math.min(10, Math.max(0, Math.round(_num(cfg.estandarte.pdg)))), dano: Math.min(20, Math.max(0, Math.round(_num(cfg.estandarte.dano))))};
     // 🦅 Ojo de carancho (2026-11-07): el defensor tiene algún estado malo y quien ataca tiene la pasiva: +N al PdG o al PdG.Esp (lo calcula el mapa; con el arma o con una habilidad que tire cualquiera de los dos; dueño, 2026-11-07: «armas y hechizos»).
     if(_num(cfg.carancho) > 0 && (!hab || (hab.tira && ['pdg', 'pdgmg'].includes(hab.tira.stat)))) inicial.ataque.carancho = Math.min(3, Math.round(_num(cfg.carancho)));
+    // 💀 Huele la muerte (2026-12-17, el Cóndor maldito): el defensor tiene la mitad de la vida o menos: +N solo a la PdG.Esp (lo calcula el mapa).
+    if(_num(cfg.huele) > 0 && hab && hab.tira && hab.tira.stat === 'pdgmg') inicial.ataque.huele = Math.min(5, Math.round(_num(cfg.huele)));
+    if(inicial.pdg && _num(inicial.ataque.huele) > 0){ const k = inicial.ataque.huele, p0 = inicial.pdg; inicial.pdg = {...p0, total: p0.total + k, mod: p0.mod + k, formula: `${p0.formula} +${k} Huele la muerte`.slice(0, 90)}; }
     if(inicial.pdg && _num(inicial.ataque.carancho) > 0){ const k = inicial.ataque.carancho, p0 = inicial.pdg; inicial.pdg = {...p0, total: p0.total + k, mod: p0.mod + k, formula: `${p0.formula} +${k} Ojo de carancho`.slice(0, 90)}; }   // la tirada compartida de un área, contra este objetivo
     if(_num(cfg.espaldaPdg) > 0 && !hab && !cfg.espalda){ inicial.ataque.porLaEspalda = true; inicial.ataque.espaldaPdg = Math.min(5, Math.round(_num(cfg.espaldaPdg))); if(cfg.pasoLigero) inicial.ataque.pasoLigero = true; }   // 🥷 (2026-12-09) para decir cuánto es del Paso ligero
     // 🐈‍⬛ Sobre alguien de su mismo bando (personajes con personajes, creeps con creeps), sin tirada (Echar la mufa, 2026-11-05).
@@ -1046,6 +1049,7 @@ const Duelo = (() => {
       const pe = [d.ataque.sorpresa ? 'desde el sigilo, la defensa vale 1' : '', _num(d.ataque.espaldaPdg) > 0 ? `+${_fmt(d.ataque.espaldaPdg)} PdG${[d.ataque.pasoLigero ? '1 por Paso ligero' : '', _num(d.ataque.espaldaMas) > 0 ? `${_fmt(d.ataque.espaldaMas)} por la Maestría en armas punzantes` : ''].filter(Boolean).map(x => ` (${x})`).join('')}` : '', d.ataque.espalda ? espaldaTxt(d.ataque.espalda) : ''].filter(Boolean).join(', ');
       t.push(`🗡 por la espalda${pe ? ': ' + pe : ''}`);
     }
+    if(d.ataque && _num(d.ataque.huele) > 0) t.push(priv(`💀 +${_fmt(d.ataque.huele)} Huele la muerte (el rival tiene la mitad de la vida o menos)`));
     if(d.ataque && _num(d.ataque.carancho) > 0) t.push(priv(`🦅 +${_fmt(d.ataque.carancho)} Ojo de carancho (el rival tiene un estado malo)`));
     if(d.ataque && _num(d.ataque.presa) > 0) t.push(priv(`🎯 contra la presa: +${_fmt(d.ataque.presa)} al daño`));
     if(d.ataque && d.ataque.desarme) t.push(`🤺 ${d.ataque.desarme.quien || ''} intenta desarmar (si gana el Bloqueo, el otro pierde lo que tiene en la mano)`);
@@ -1140,6 +1144,8 @@ const Duelo = (() => {
   }
   // 🦅 La tirada compartida de un área (o de un tiro que atraviesa) llega con el Ojo de carancho del primer objetivo: se le saca, y cada uno suma el suyo.
   function sinCarancho(p){
+    const mh = p && / \+(\d+) Huele la muerte/.exec(String(p.formula || ''));   // 💀 (2026-12-17) lo mismo con Huele la muerte
+    if(mh){ const k = Number(mh[1]) || 0; p = {...p, total: p.total - k, mod: _num(p.mod) - k, formula: String(p.formula).replace(mh[0], '')}; }
     const mm = p && / \+(\d+) Ojo de carancho/.exec(String(p.formula || ''));
     if(!mm) return p;
     const k = Number(mm[1]) || 0;
@@ -1489,6 +1495,8 @@ const Duelo = (() => {
       if(espT > 0) m.pdg = {...m.pdg, espaldaPdg: espT, ...(bep > 0 && m.ataque.pasoLigero ? {pasoLigero: 1} : {})};
       const cca = campo === 'pdg' && m.ataque ? _num(m.ataque.carancho) : 0;   // 🦅 Ojo de carancho: el defensor tiene algún estado malo
       if(cca > 0){ const p0 = m.pdg; m.pdg = {...p0, total: p0.total + cca, mod: p0.mod + cca, formula: `${p0.formula} +${cca} Ojo de carancho`.slice(0, 90)}; }
+      const hue = campo === 'pdg' && m.ataque ? _num(m.ataque.huele) : 0;   // 💀 Huele la muerte: el defensor tiene la mitad de la vida o menos
+      if(hue > 0){ const p0 = m.pdg; m.pdg = {...p0, total: p0.total + hue, mod: p0.mod + hue, formula: `${p0.formula} +${hue} Huele la muerte`.slice(0, 90)}; }
       const emb = campo === 'pdg' && m.ataque ? _num(m.ataque.embestida) : 0;   // la Embestida de las piernas
       if(emb > 0){ const p0 = m.pdg; m.pdg = {...p0, total: p0.total + emb, mod: p0.mod + emb, formula: `${p0.formula} +${emb} embestida`.slice(0, 60)}; }
       const enj = campo === 'pdg' && m.ataque && m.ataque.enjambre ? _num(m.ataque.enjambre.pdg) : 0;   // 🐝 Táctica de enjambre: los aliados pegados a quien ataca

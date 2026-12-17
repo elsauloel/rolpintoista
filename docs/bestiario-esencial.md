@@ -446,16 +446,15 @@ debuffer, no de rango)
 > 12 SP) y **Escupitajo ácido** (2d6 ácido y Armadura rota; cooldown 4, apurar 6 SP). Trofeo: Lana de guanaco. Hábitats: montañas y pradera.
 > Quedaron en el pool sin usar: Escupitajo asqueroso, Revolcón y la pasiva Escupe y se aleja (sin programar).
 
-**🦅 Cóndor carroñero ✦** — ave · vara D3 Ladrón de fuerzas
-Vuela en círculos sobre el más débil, lo marca y le roba las fuerzas.
+**💀 Cóndor maldito ✦** — ave, **no muerto** · vara D3 Ladrón de fuerzas
+Vuela en círculos sobre el más débil y le roba las fuerzas. (dueño, 2026-12-17: era el «Cóndor carroñero»; «nombre de cóndor maldito… la categoría de
+no muerto»)
 
-> 📝 **Propuesta (2026-12-17, sin aprobar)**. Vara D3 Ladrón de fuerzas (Con 8 · Fue 2 · Agi 7 · Des 4 · Esp 12, con SP). **Vuela** (rasgo de familia).
-> **Pico carroñero**: Tipo 4, 1 dado, 50 % de Sangrado. **Plumaje negro**: Defensa +2, Defensa especial +1, PdG especial +1 (lo del Grimorio).
-> Habilidades (elegir 2): **Vuelo en círculos** (nueva, sobre Marcar: su PdG especial contra la Res. especial; si gana, Marcado 3 turnos y sus
-> aliados +1 a la PdG contra él; 1 No2 + 2 SP o cooldown 3) · **Robar el aliento** (pool: 1d6 siniestro y 1 No2 + 1 cada 5 de diferencia; 2 No2 + 3 SP
-> o cooldown 4) · **Picotear la carroña** (Sanguijuela: 2d6 siniestro, se cura la mitad, queda pegada 4 turnos; 2 No2 + 3 SP o cooldown 4) ·
-> **Presagio de muerte** (Maldición debilitante: 1d6 siniestro, Debilitado y Lento 2 turnos; 2 No2 + 3 SP o cooldown 4). Pasivas (elegir 1):
-> **Ojo de carancho** · **Reserva de poder** · **Huele la muerte** (nueva: +2 a su PdG especial contra un rival con la mitad de la vida o menos).
+> ✅ **Aprobado y programado (2026-12-17)**, línea B-MON-D3. Con 8 · Fue 2 · Agi 7 · Des 4 · Esp 12. No muerto (criatura oscura). **Pico carroñero**:
+> Tipo 4, 1 dado, 50 % de Sangrado. **Plumaje negro**: Defensa +2, Defensa especial +1, PdG especial +1. Pasivas: **Vuela** y **Huele la muerte**
+> (nueva en el pool: +2 a la PdG especial contra un rival con la mitad de la vida o menos; la suma el duelo, `hueleBono` en `vtt-hexgrid/js/13`).
+> Habilidades: **Robar el aliento** y **Sanguijuela** (con su nombre de siempre). Trofeo: Pluma de cóndor maldito. Quedaron sin usar: Vuelo en
+> círculos y Presagio de muerte.
 
 ---
 

@@ -1372,6 +1372,16 @@
     trofeo: {nombre: 'Lana de guanaco'},
     estrategia: 'Debuffer. Se queda a distancia: envenena con el escupitajo, ciega al que viene encima y le rompe la armadura al más acorazado con el ácido. Su punto débil: poca vida y poca Defensa; si lo alcanzan cuerpo a cuerpo, no aguanta.'});
 
+  // 💀 Cóndor maldito (dueño, 2026-12-17: «nombre de cóndor maldito… la categoría de no muerto… robar el aliento y sanguijuela… como pasiva, huele la
+  // muerte»): el segundo debuffer de las Montañas (vara D3 Ladrón de fuerzas). No muerto (criatura oscura). Vuela, por ser ave (rasgo de familia).
+  bestia({linea: 'B-MON-D3', zona: 'montañas', nombre: 'Cóndor maldito', rol: 'debuffer', rolTxt: 'debuffer', tipo: 'no-muerto', nivel: 1, atrib: [8, 2, 7, 4, 12],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Pico carroñero', tipoDado: 4, peso: 1, efectosGolpe: [{nombre: 'Sangrado', caras: 6, exitos: 3, dado: '', detalle: '50 % de dejar Sangrado 2 turnos (con crítico, permanente).'}],
+      detalle: 'Tipo 4 · 1 dado · Sangrado 50 % (4–6 en d6)'},
+    armadura: {nombre: 'Plumaje negro', mods: [{stat: 'def', val: 2}, {stat: 'armadmg', val: 1}, {stat: 'pdgmg', val: 1}], detalle: 'Defensa +2 · Defensa especial +1 · PdG especial +1.'},
+    pasivas: ['Vuela', 'Huele la muerte'], habilidades: ['Robar el aliento', 'Sanguijuela'],
+    trofeo: {nombre: 'Pluma de cóndor maldito'},
+    estrategia: 'Debuffer. Vuela en círculos sobre el más débil: le roba el aliento para que no pueda hacer nada, le pega una sanguijuela y, cuando ya está por caer, no le erra. Su punto débil: poca vida y, por volar, los disparos le entran más fácil; la luz le hace más daño.'});
+
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;
 })();

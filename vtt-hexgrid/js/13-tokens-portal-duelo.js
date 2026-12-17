@@ -1375,6 +1375,8 @@ function dueloElegirObjetivoMapa(msg){
       try{ if(ataque && ataque.soloEspalda && mio && t && !espalda && !enCunaCiega(mio, t)) toast(`🗡 ${ataque.habNombre || 'Esta habilidad'} es solo desde la espalda del rival, y no estás a su espalda: sigue igual (lo decide la mesa).`); }catch(err){}
       let carancho = 0;
       try{ carancho = caranchoBono(mio, t); }catch(err){ console.error('No se pudo ver el Ojo de carancho:', err); }
+      let huele = 0;
+      try{ huele = hueleBono(mio, t); }catch(err){ console.error('No se pudo ver Huele la muerte:', err); }
       try{ if(!(ataque && ataque.hab)) embestida = embestidaDe(mio, t); }catch(err){ console.error('No se pudo ver la embestida:', err); }
       let quieto = 0, primeraSangre = 0, quietoNo = '', quietoDano = 0;
       try{ quieto = quietoDe(mio, ataque); quietoDano = quietoDe(mio, ataque, true); primeraSangre = primeraSangreDe(mio, ataque); }catch(err){ console.error('No se pudieron ver los anillos del ataque:', err); }
@@ -1424,7 +1426,7 @@ function dueloElegirObjetivoMapa(msg){
         if(porque && !(await Confirmar.preguntar(`${nombreDe(t)} ${porque}: no puede recibir críticos, así que ${(ataque.hab && ataque.hab.nombre) || 'este disparo'} no va a hacer nada aunque pegue (todo o nada). ¿Disparar igual?`,
           {titulo: 'Sin crítico posible', icono: '🎯', si: 'Disparar igual', no: 'Elegir otro'}))){ if(pedirObjetivo) pedirObjetivo(); return; }
       }
-      Duelo.crear({yo, ataque: ataqueFinal, ...(msg.barridoOculto ? {grupo: msg.barridoOculto} : {}), espalda, espaldaPdg, ...(espaldaPdg > 0 && pasosSilenciosos(mio) ? {pasoLigero: true} : {}), ...(carancho ? {carancho} : {}), embestida, quieto, ...(quietoDano ? {quietoDano} : {}), ...(quietoNo ? {quietoNo} : {}), primeraSangre, tiro, flecha, miedo, ...(malviaje ? {malviaje} : {}), presa, ...(estandarte ? {estandarte} : {}), ...(mosquitos ? {mosquitos} : {})}, {id: t.id, nombre: nombreDe(t), tipo: t.tipo, fichaId: t.fichaId, duenoUid: t.duenoUid}, mio ? mio.id : '')
+      Duelo.crear({yo, ataque: ataqueFinal, ...(msg.barridoOculto ? {grupo: msg.barridoOculto} : {}), espalda, espaldaPdg, ...(espaldaPdg > 0 && pasosSilenciosos(mio) ? {pasoLigero: true} : {}), ...(carancho ? {carancho} : {}), ...(huele ? {huele} : {}), embestida, quieto, ...(quietoDano ? {quietoDano} : {}), ...(quietoNo ? {quietoNo} : {}), primeraSangre, tiro, flecha, miedo, ...(malviaje ? {malviaje} : {}), presa, ...(estandarte ? {estandarte} : {}), ...(mosquitos ? {mosquitos} : {})}, {id: t.id, nombre: nombreDe(t), tipo: t.tipo, fichaId: t.fichaId, duenoUid: t.duenoUid}, mio ? mio.id : '')
         .then(id => { if(teleClave && typeof teleVigilar === 'function') teleVigilar(id, teleClave); if(msg.alDuelo) msg.alDuelo(id); })   // 🌀 el Barrido espera que se resuelva para pasar al siguiente (js/108)
         .catch(err => { console.error('No se pudo abrir el duelo:', err); toast(err && err.code === 'permission-denied' ? 'No se pudo: faltan publicar las reglas nuevas de Firestore (duelos)' : 'No se pudo abrir el duelo: ' + String((err && err.message) || err).slice(0, 120)); if(msg.alSaltear) msg.alSaltear(); });
     };
@@ -1637,6 +1639,7 @@ async function areaCrearSiguienteSubDuelo(areaId, a){
       // casteador tira acá (con la tirada compartida ya viene sumado desde el primer objetivo). quietoDe solo lo da si la habilidad tira PdG.Esp.
       quieto: pdgZona || a.pdgCompartido ? 0 : (() => { try{ const c = tokens.get(a.casteador.tokenId); return c ? quietoDe({...c, id: a.casteador.tokenId}, {hab: a.hab}) : 0; }catch(err){ return 0; } })(),
       presa: a.hab && a.hab.dano ? (() => { try{ return presaContra(tokens.get(a.casteador.tokenId), t); }catch(err){ return 0; } })() : 0,
+      huele: (() => { try{ const c = tokens.get(a.casteador.tokenId); return c ? hueleBono(c, t) : 0; }catch(err){ return 0; } })(),   // 💀 Huele la muerte, objetivo por objetivo
       carancho: (() => { try{ const c = tokens.get(a.casteador.tokenId); return c ? caranchoBono(c, t) : 0; }catch(err){ return 0; } })()},   // 🦅 Ojo de carancho, objetivo por objetivo   // 🎯 la Presa también en un área o una línea (2026-10-25, la Lanza de luz, hoy Lanza arcana)
       {id: tokenId, nombre: nombreDe(t), tipo: t.tipo, fichaId: t.fichaId, duenoUid: t.duenoUid}, a.casteador.tokenId, '');
   }catch(err){   // (que se pueda reintentar: se libera la reserva)
@@ -1995,6 +1998,15 @@ function caranchoBono(atq, def){
   if(!(val > 0)) return 0;
   const e = estadoDe(def);
   return e && Combatiente.conEstadoMalo(e.estados) ? Math.round(val) : 0;
+}
+// 💀 Huele la muerte (2026-12-17, dueño, el Cóndor maldito): +N a la PdG especial de quien tiene la pasiva contra un rival con la mitad de la vida o
+// menos (la barra que ve el mapa). Solo la PdG.Esp: duelo.js la suma si la habilidad tira PdG.Esp.
+function hueleBono(atq, def){
+  if(!atq || !def || !dueloEsRival(atq, def) || typeof ordenPasiva !== 'function') return 0;
+  const val = num(ordenPasiva(atq, 'hueleMuerte', 'huelemuerte'));
+  if(!(val > 0)) return 0;
+  const e = estadoDe(def);
+  return e && !e.muerto && e.hp > 0 && e.hp <= 0.5 ? Math.round(val) : 0;
 }
 // ¿`atq` está en el punto ciego de `def`? La misma cuña de la visión (VISION_CUNA_CIEGA a cada lado de atrás; las diagonales de atrás se ven).
 function enCunaCiega(atq, def){

@@ -14,7 +14,7 @@ const segundos = d => (d.datos.creado && d.datos.creado.s) || 0;
 (async () => {
   const dir = entorno('CLON_DIR'), nombreOrigen = entorno('CLON_ORIGEN'), nombreDestino = entorno('CLON_DESTINO');
   const personajes = entorno('CLON_PERSONAJES').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-  const asignar = {};   // nombre de personaje (minúsculas) → 'J1' | 'J2'
+  const asignar = {};   // nombre de personaje (minúsculas) → 'J1' | 'J2' | 'J3'
   (process.env.CLON_ASIGNAR || '').split(',').map(s => s.trim()).filter(Boolean).forEach(par => { const [p, c] = par.split('='); asignar[p.trim().toLowerCase()] = c.trim().toUpperCase(); });
   const volcado = JSON.parse(fs.readFileSync(path.join(dir, `volcado-${process.argv[2] || 'ultimo'}.json`), 'utf8'));
   if(volcado.partida.datos.nombre !== nombreOrigen) throw new Error('El volcado no es de la partida original que dice CLON_ORIGEN');
@@ -27,7 +27,9 @@ const segundos = d => (d.datos.creado && d.datos.creado.s) || 0;
   const sumar = (donde, ruta, n) => { const c = ruta.split('/')[0]; donde[c] = (donde[c] || 0) + (n || 1); };
   try{
     const cuentas = {};
-    for(const c of ['GM', 'J1', 'J2']) cuentas[c] = await abrirPagina(navegador, 'escritura', entorno(`ROL_${c}_EMAIL`), entorno(`ROL_${c}_CLAVE`));
+    // Las cuentas de jugador: J1 y J2 siempre, y las que pida CLON_ASIGNAR (J3, 2026-12-17: Larry lo maneja el Jugador 3).
+    const jugadores = [...new Set(['J1', 'J2', ...Object.values(asignar)])].filter(c => /^J\d$/.test(c));
+    for(const c of ['GM', ...jugadores]) cuentas[c] = await abrirPagina(navegador, 'escritura', entorno(`ROL_${c}_EMAIL`), entorno(`ROL_${c}_CLAVE`));
     const gm = cuentas.GM;
 
     // ── Confirmar el destino ANTES de la primera escritura ──
@@ -36,7 +38,7 @@ const segundos = d => (d.datos.creado && d.datos.creado.s) || 0;
     if(destino.datos.nombre !== nombreDestino || !/CLON/.test(destino.datos.nombre)) throw new Error('ABORTO: el destino no es el clon');
     if(destino.datos.gmUid !== gm.uid || !(destino.miembro && destino.miembro.gm)) throw new Error('ABORTO: la cuenta GM de pruebas no es la dueña del destino');
     if(volcado.partida.datos.gmUid === gm.uid) throw new Error('ABORTO: la cuenta que escribe es la dueña de la partida original: no sigo');
-    for(const c of ['J1', 'J2']){
+    for(const c of jugadores){
       const m = await cuentas[c].page.evaluate(n => ClonPagina.partidaPorNombre(n), nombreDestino);
       if(m.id !== destino.id || !m.miembro || m.miembro.gm) throw new Error(`ABORTO: ${c} no es jugador del clon (tiene que unirse antes, con «Unirme como jugador»)`);
     }
@@ -61,6 +63,12 @@ const segundos = d => (d.datos.creado && d.datos.creado.s) || 0;
         lote.push(op); peso += p;
       }
       if(lote.length) await escribir(cuenta, lote);
+    }
+
+    // Antes de borrar nada: cada personaje pedido tiene que estar en la original (2026-12-17: un nombre que no estaba vació el clon y frenó).
+    for(const p of personajes){
+      const n = volcado.docs.filter(d => /^fichas\/[^/]+$/.test(d.ruta) && (d.datos.nombre || '').toLowerCase().includes(p)).length;
+      if(n !== 1) throw new Error(`El personaje «${p}» coincide con ${n} fichas de la original: tiene que ser una (no se borró nada)`);
     }
 
     // ── 1. Vaciar el clon (todo menos la partida y sus miembros) ──

@@ -42,8 +42,8 @@ export CLON_DIR=/ruta/fuera/del/repo          # ahí quedan los volcados: tienen
 export CLON_ORIGEN="nombre exacto de la partida original"
 export CLON_DESTINO="nombre exacto del clon"  # tiene que decir CLON
 export CLON_PERSONAJES="Fulano,Mengano,Zutano" # un pedazo del nombre de cada personaje que va
-export CLON_ASIGNAR="Fulano=J1,Mengano=J2"     # quién maneja a quién; el que no figura queda sin jugador (a nombre del GM)
-# y las cuentas de prueba: ROL_GM_EMAIL/ROL_GM_CLAVE, ROL_J1_…, ROL_J2_…
+export CLON_ASIGNAR="Fulano=J1,Mengano=J2,Zutano=J3"   # quién maneja a quién (J1, J2, J3…: cada cuenta tiene que ser jugador del clon); el que no figura queda a nombre del GM
+# y las cuentas de prueba: ROL_GM_EMAIL/ROL_GM_CLAVE, ROL_J1_…, ROL_J2_… (y ROL_J3_… si se asigna J3)
 bash herramientas/clon-de-partida/actualizar-clon.sh
 ```
 

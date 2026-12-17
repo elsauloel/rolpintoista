@@ -19,6 +19,12 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 > **Cómo se avanza (dueño, 2026-11-22):** una tarea por vez y **solo cuando el dueño dice «avanzá»**. Al terminarla se le pasan los
 > resultados y se espera; sus comentarios que correspondan se agregan al final de esta cola. Ya no se encadena sola (ver `memoria-claude.md`).
 
+### 🛠 Óleo reparador: que se entienda cómo se usa (dueño, 2026-12-17)
+
+- [ ] Dos jugadores lo consumieron y no entendieron cómo funciona. El dueño: al consumirlo, **desde la mochila o desde la Botonera**, tiene que
+  abrirse el menú de **equipo y mochila con la silueta**, donde se ven todos los objetos, con **destacados los que se pueden reparar** (los rotos), y
+  ahí se elige cualquiera de ellos. Revisar cómo funciona hoy (`cat-oleo-reparador`, `FichaAcciones.repararArmadura`) y llevarlo a eso.
+
 ### 💥 «Revienta» como efecto para cualquier creep (dueño, 2026-12-16)
 
 - [ ] El dueño: «el revienta al caer, o inclusive el revienta al ejecutar un skill, es un efecto que vamos a usar de vez en cuando… las abejas de

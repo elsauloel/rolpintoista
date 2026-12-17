@@ -5058,3 +5058,12 @@ y la zona, «una de las opciones: deja una zona (de acuerdo a su elemento)». La
 al sumarla (o con su ⚙): daño, tipo y «directo», tamaño (radio 1–3), hasta 3 efectos con su chance y, opcional, la zona que deja según el
 elemento (1–6 turnos, 2 de entrada). Al caer el creep, el mapa del GM la hace estallar: «¿Esquiva?» de a uno (dodge roll), una tirada de daño para
 todos y los efectos (comun/explota-morir.js, vtt-hexgrid/js/175).
+
+## P478 — ⏱ Un tercer modo: «narrativo con rondas» (2026-12-17, abierta)
+
+Dueño, explorando un dungeon: «tiene que existir un punto medio entre el modo combate y el modo narrativo… que no les contabilizara los nitros,
+pero sí que hubiera un conteo de ronda. Entonces yo paso de ronda, se mueve cada uno de los tres, paso de ronda»; para contar los turnos de una
+antorcha encendida, y otras cosas. El interruptor de dos pasaría a tres posiciones: Combate · Narrativo con rondas · Narrativo libre.
+Hoy, en narrativo, el GM ya tiene «⟳ Pasar de ronda» (vtt-hexgrid/js/04, `pasarMantenimiento`), que baja los turnos de los estados, pero no se ve un
+contador de rondas ni hay un modo propio. Falta decidir: (1) ¿moverse gasta No2 o no? (2) ¿hay orden de turnos, o cada uno se mueve libre y el GM
+pasa la ronda? (3) ¿se ve el número de ronda (dónde)? (4) ¿la antorcha es un estado con turnos o algo nuevo con su propia duración?

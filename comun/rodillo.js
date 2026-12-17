@@ -2,8 +2,9 @@
    pasando de abajo hacia arriba como si fuera un rodillo, y en momentos empieza a bajar la velocidad hasta que pum, muestra el efecto
    seleccionado… salió tal efecto, el detalle, la cantidad de turnos, y un botón aplicar»; «el rodillo quedará como opción para ocasiones que lo
    ameriten»). Una pieza común: el resultado ya viene decidido (`elegido`); el rodillo solo lo muestra con su momento.
-   Rodillo.girar({titulo, subtitulo, opciones: [{nombre, detalle, extra}], elegido (índice), girar ('🎰 Girar'), aplicar ('✔ Aplicar'), ms})
-   → Promise<{indice, opcion}> cuando se toca Aplicar. Usa los colores del cuadro del duelo. */
+   Rodillo.girar({titulo, subtitulo, opciones: [{nombre, detalle, extra, color}], elegido (índice), girar ('🎰 Girar'), aplicar ('✔ Aplicar'), otra, ms})
+   → Promise<{indice, opcion}> cuando se toca Aplicar. Con `otra` (el texto de un segundo botón, ej. «🎲 Girar otra vez», 2026-12-17, 🤝 Dar al
+   azar) → {otra: true} si se toca ese. `color`: el color del nombre en la tira (la calidad de un ítem). Usa los colores del cuadro del duelo. */
 const Rodillo = (() => {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const ALTO = 46;   // alto de cada renglón del rodillo, en px
@@ -29,7 +30,8 @@ const Rodillo = (() => {
 #rodillo-fondo .rod-extra{font-size:13px;color:#9cc7ff;margin:0 0 10px}
 #rodillo-fondo button{background:#2d6cdf;color:#fff;border:2px solid #8db3ff;border-radius:12px;padding:11px 26px;font-size:17px;font-weight:800;cursor:pointer;margin-top:12px}
 #rodillo-fondo button:hover{background:#3b7bf0}
-#rodillo-fondo button:disabled{opacity:.5;cursor:default}`;
+#rodillo-fondo button:disabled{opacity:.5;cursor:default}
+#rodillo-fondo button.rod-otra{background:#2a2f3d;border-color:#5a6480;margin-left:8px}`;
   function estilos(){
     if(document.getElementById('rodillo-css')) return;
     const st = document.createElement('style'); st.id = 'rodillo-css'; st.textContent = CSS; document.head.appendChild(st);
@@ -57,9 +59,9 @@ const Rodillo = (() => {
       const f = document.createElement('div');
       f.id = 'rodillo-fondo';
       f.innerHTML = `<div class="rod-panel"><h3>${esc(o.titulo || '🎰 El rodillo')}</h3>${o.subtitulo ? `<p class="rod-sub">${esc(o.subtitulo)}</p>` : ''}
-        <div class="rod-ventana"><div class="rod-marco"></div><div class="rod-tira">${idx.map(i => `<div class="rod-item">${esc(opciones[i].nombre)}</div>`).join('')}</div></div>
+        <div class="rod-ventana"><div class="rod-marco"></div><div class="rod-tira">${idx.map(i => `<div class="rod-item"${opciones[i].color ? ` style="color:${esc(opciones[i].color)}"` : ''}>${esc(opciones[i].nombre)}</div>`).join('')}</div></div>
         <button type="button" data-rod-girar>${esc(o.girar || '🎰 Girar')}</button>
-        <div class="rod-res"><div class="rod-grande"></div><p class="rod-det"></p><p class="rod-extra"></p><button type="button" data-rod-aplicar>${esc(o.aplicar || '✔ Aplicar')}</button></div></div>`;
+        <div class="rod-res"><div class="rod-grande"></div><p class="rod-det"></p><p class="rod-extra"></p><button type="button" data-rod-aplicar>${esc(o.aplicar || '✔ Aplicar')}</button>${o.otra ? `<button type="button" class="rod-otra" data-rod-otra>${esc(o.otra)}</button>` : ''}</div></div>`;
       document.body.appendChild(f);
       const cinta = f.querySelector('.rod-tira'), bG = f.querySelector('[data-rod-girar]');
       // Arranca mostrando el primer renglón en el marco (el del medio de la ventana).
@@ -79,6 +81,8 @@ const Rodillo = (() => {
           res.classList.add('ver');
           const bA = res.querySelector('[data-rod-aplicar]');
           bA.onclick = () => { bA.disabled = true; f.remove(); ok({indice: elegido, opcion: op}); };
+          const bO = res.querySelector('[data-rod-otra]');
+          if(bO) bO.onclick = () => { bO.disabled = true; f.remove(); ok({otra: true}); };
           bA.focus();
         };
         requestAnimationFrame(paso);

@@ -87,6 +87,91 @@ const DarJugador = (() => {
       regalo: true, de: String(de || 'El GM').slice(0, 60), aplicada: false};
   }
 
+  /* ---------- 🎲 Al azar (2026-12-17, dueño: «un botón para dar un item al azar, que uno pueda configurar si es un item equipable del catálogo, un
+     consumible, o qué. Y que al activarlo aparezca el rodillo con nombres y muestre el resultado. También que tenga chances de acuerdo a la rareza»;
+     «lo ven los jugadores»; «antes de girar uno elige: reciben todos o alguno en particular. Puede que cada uno reciba un item al azar distinto»).
+     Primero se tira la calidad (las chances, cargadas por el nivel de la zona y retocables; con el golpe de suerte de las tiendas, que sube un escalón
+     o dos) y después un ítem de esa calidad y ese tipo. Si no hay ninguno de esa calidad, la más cercana (primero para abajo). Quedan afuera los
+     trofeos, los consumibles a mano y lo que no va en tiendas (archivo, solo botín). ---------- */
+  const TIER_COLOR = {'Común': '#9A867E', 'Buena Calidad': '#A8C256', 'Raro': '#5B8DBE', 'Excepcional': '#E0A458', 'Legendario': '#9B7BD4', 'A definir': '#D4574E'};
+  const AZAR_TIERS = ['Común', 'Buena Calidad', 'Raro', 'Excepcional', 'Legendario'];
+  const AZAR_NIVEL = {1: [80, 18, 2, 0, 0], 2: [60, 33, 6, 1, 0], 3: [40, 45, 12, 2.5, 0.5], 4: [25, 45, 23, 6, 1], 5: [15, 35, 35, 12, 3]};
+  const AZAR_SUERTE = {uno: 0.04, dos: 0.005};
+  const AZAR_TIPOS = {equipable: '⚔ Equipable', consumible: '🧪 Consumible', trampa: '🪤 Trampa', todo: '🎲 Cualquiera'};
+  const AZAR_PARTES = {arma: 'Armas', distancia: 'A distancia', especial: 'Varitas y báculos', escudo: 'Escudos', orbe: 'Talismanes', torso: 'Torso',
+    cabeza: 'Cabeza', manos: 'Manos', piernas: 'Piernas', pies: 'Pies', cinturon: 'Cinturón', mochila: 'Mochila', carcaj: 'Carcajes', anillo: 'Anillos'};
+  const AZAR_PUNTO = {'Común': '⚪', 'Buena Calidad': '🟢', 'Raro': '🔵', 'Excepcional': '🟠', 'Legendario': '🟣'};
+  // Qué es un ítem (la misma clasificación de las tiendas; sin el generador cargado, la misma cuenta acá).
+  function azarParte(it){
+    if(typeof GeneradorTiendas !== 'undefined' && GeneradorTiendas.parteDe) return GeneradorTiendas.parteDe(it);
+    const t = String((it && it.tipoItem) || '');
+    if(t === 'consumibles' || (it && it.consumible)) return it.trampaDatos ? 'trampa' : 'consumible';
+    if(t.startsWith('armadura')) return 'torso';
+    if(t.startsWith('arma')) return it.especial ? 'especial' : it.armaDeRango ? 'distancia' : 'arma';
+    if(t.startsWith('escudo')) return it.orbe ? 'orbe' : 'escudo';
+    if(t === 'anillos') return 'anillo';
+    return ['cabeza', 'manos', 'piernas', 'pies', 'cinturon', 'mochila', 'carcaj'].includes(t) ? t : 'otro';
+  }
+  // Los ítems que pueden salir: {tipo: 'equipable'|'consumible'|'trampa'|'todo', parte: '' | una de AZAR_PARTES}.
+  function azarPool(items, cfg){
+    cfg = cfg || {};
+    const tipo = AZAR_TIPOS[cfg.tipo] ? cfg.tipo : 'equipable', parte = AZAR_PARTES[cfg.parte] ? cfg.parte : '';
+    return (items || []).filter(it => {
+      if(!it || !it.nombre || !AZAR_TIERS.includes(it.tier) || it.archivo || it.soloBotin || it.trofeo || it.consumoAMano) return false;
+      const p = azarParte(it);
+      if(p === 'otro') return false;
+      const esCons = p === 'consumible' || p === 'trampa';
+      if(tipo === 'equipable' && (esCons || (parte && p !== parte))) return false;
+      if(tipo === 'consumible' && p !== 'consumible') return false;
+      if(tipo === 'trampa' && p !== 'trampa') return false;
+      return true;
+    });
+  }
+  // Las chances limpias (5 números ≥ 0); sin ninguna, las del nivel 1.
+  function azarPesos(p){
+    const L = AZAR_TIERS.map((_, i) => Math.max(0, num(p && p[i])));
+    return L.some(x => x > 0) ? L : AZAR_NIVEL[1].slice();
+  }
+  // La calidad: tira con las chances y, con `suerte`, el golpe de suerte. → {tier, i, subio}
+  function azarTier(pesos, o){
+    o = o || {};
+    const R = o.rnd || Math.random, P = azarPesos(pesos), tot = P.reduce((a, b) => a + b, 0);
+    let x = R() * tot, i = 0;
+    for(; i < P.length - 1; i++){ if(x < P[i]) break; x -= P[i]; }
+    let subio = 0;
+    if(o.suerte){ const s = R(); subio = s < AZAR_SUERTE.dos ? 2 : s < AZAR_SUERTE.dos + AZAR_SUERTE.uno ? 1 : 0; }
+    const j = Math.min(AZAR_TIERS.length - 1, i + subio);
+    return {tier: AZAR_TIERS[j], i: j, subio: j - i};
+  }
+  // El ítem: la calidad y uno de esa calidad (si no hay, la más cercana: primero para abajo). → {item, tier, buscado, subio} | null
+  function azarElegir(pool, pesos, o){
+    o = o || {};
+    if(!pool || !pool.length) return null;
+    const R = o.rnd || Math.random, t = azarTier(pesos, {...o, rnd: R});
+    const orden = [t.i]; for(let d = 1; d < AZAR_TIERS.length; d++){ orden.push(t.i - d, t.i + d); }
+    for(const k of orden){
+      if(k < 0 || k >= AZAR_TIERS.length) continue;
+      const de = pool.filter(it => it.tier === AZAR_TIERS[k]);
+      if(de.length) return {item: de[Math.floor(R() * de.length)], tier: AZAR_TIERS[k], buscado: t.tier, subio: t.subio};
+    }
+    return null;
+  }
+  // Las opciones del rodillo: el que salió y hasta `n` más del mismo pool (de varias calidades), con su color. → {opciones, elegido}
+  function azarRodillo(pool, res, o){
+    o = o || {};
+    const R = o.rnd || Math.random, n = Math.max(4, o.n || 22);
+    const otros = pool.filter(it => it !== res.item).map(it => ({it, k: R()})).sort((a, b) => a.k - b.k).slice(0, n).map(x => x.it);
+    const lista = [...otros], elegido = Math.floor(R() * (lista.length + 1));
+    lista.splice(elegido, 0, res.item);
+    const op = it => ({nombre: `${AZAR_PUNTO[it.tier] || ''} ${sinMarca(it.nombre)}`.trim(), color: TIER_COLOR[it.tier] || '',
+      detalle: String(it.detalle || '').split('\n')[0].split('⚙')[0].trim().slice(0, 180),
+      extra: `${it.tier}${AZAR_PARTES[azarParte(it)] ? ` · ${AZAR_PARTES[azarParte(it)]}` : ''}`});
+    const opciones = lista.map(op);
+    if(res.subio) opciones[elegido].extra += ` · 🍀 ¡Golpe de suerte! (subió de ${res.buscado})`;
+    else if(res.tier !== res.buscado) opciones[elegido].extra += ` · (no había de ${res.buscado})`;
+    return {opciones, elegido};
+  }
+
   /* ---------- Recibir (la pantalla de quien maneja al personaje: el mapa o la ficha) ---------- */
   // Los ítems del aviso, juntando las unidades iguales: [{item, n}].
   function itemsDe(r){
@@ -235,6 +320,14 @@ const DarJugador = (() => {
 .dj .view-detalle{padding:7px 0 0;font-size:12.5px;line-height:1.5;color:#DCCFC5;white-space:pre-wrap}
 .dj .view-detalle .view-label{display:block;color:#C98545;font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:3px}
 .dj .view-narrativa{font-style:italic;color:#B9A796}
+.dj .dj-az-fila{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:6px 0 10px}
+.dj .dj-az-fila > b{min-width:120px;font-size:13px;color:#DCCFC5}
+.dj .dj-az-fila button.on{background:#3a2d24;border-color:#E0A458;color:#F3C77A;font-weight:700}
+.dj .dj-az-fila select{font:inherit;background:#120e17;border:1px solid #4a3d4a;border-radius:8px;color:#EDE3D2;padding:5px 8px}
+.dj .dj-az-pct{display:inline-flex;align-items:center;gap:5px;border:1px solid #3B2E34;border-radius:9px;padding:3px 8px;background:#201927}
+.dj .dj-az-pct input{width:62px;padding:3px 6px;text-align:center}
+.dj .dj-az-girar{font-size:17px;padding:11px 28px}
+.dj .dj-az-pool{color:#9A867E;font-size:12.5px;margin-left:8px}
 .dj.dj-puerta{width:min(520px,94vw);height:auto;max-height:90vh}
 .dj-puerta .dj-cuerpo{display:flex;flex-direction:column;gap:10px}
 .dj-puerta-op{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 14px;border:1px solid #3A2F2B;border-radius:10px;background:#1C1719;color:#F2E8DC;cursor:pointer;font:inherit}
@@ -321,17 +414,24 @@ const DarJugador = (() => {
 
   /* ---------- Dar (el GM) ---------- */
   // Deja un aviso por personaje (un solo lote) y la línea en la Mesa. → {ok, nombres} | {error}.
-  async function enviar(fichas, que){
+  // `quePara(ficha)` (opcional): lo de cada uno, si no reciben todos lo mismo (🎲 un ítem al azar distinto para cada uno); el que no recibe nada se saltea.
+  async function enviar(fichas, que, quePara){
     if(typeof fbDb === 'undefined' || !fbDb || !fbMiembro || !fbMiembro.gm) return {error: 'Solo el GM puede dar cosas así'};
     fichas = (fichas || []).filter(f => f && f.id);
     if(!fichas.length) return {error: 'Elegí a quién dárselo'};
-    if(vacio(que)) return {error: 'Elegí qué dar'};
+    const L = fichas.map(f => ({f, q: quePara ? quePara(f) : que})).filter(x => !vacio(x.q));
+    if(!L.length) return {error: 'Elegí qué dar'};
     const lote = fbDb.batch(), col = fbDb.collection(fbRutaCampana('recompensas'));
-    fichas.forEach(f => lote.set(col.doc(), {...aviso(f, que, 'El GM'), creado: firebase.firestore.FieldValue.serverTimestamp()}));
+    L.forEach(x => lote.set(col.doc(), {...aviso(x.f, x.q, 'El GM'), creado: firebase.firestore.FieldValue.serverTimestamp()}));
     try{ await lote.commit(); }
     catch(err){ console.error('No se pudo dar:', err); return {error: err && err.code === 'permission-denied' ? 'No se pudo dar: sin permiso (¿sos GM de esta partida?)' : 'No se pudo dar — mirá la consola'}; }
-    const nombres = fichas.map(f => f.nombre || 'un personaje');
-    try{ if(typeof mesaLinea === 'function') await mesaLinea(mesaTexto(nombres, que), 'recordatorio'); }catch(e){}
+    const nombres = L.map(x => x.f.nombre || 'un personaje');
+    try{
+      if(typeof mesaLinea === 'function'){
+        if(!quePara) await mesaLinea(mesaTexto(nombres, que), 'recordatorio');
+        else for(const x of L) await mesaLinea(mesaTexto([x.f.nombre || 'un personaje'], x.q), 'recordatorio');
+      }
+    }catch(e){}
     return {ok: true, nombres};
   }
   // Los personajes de la partida (no las invocaciones: viven adentro de la ficha de su dueño).
@@ -342,8 +442,16 @@ const DarJugador = (() => {
       .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   }
 
-  const TIER_COLOR = {'Común': '#9A867E', 'Buena Calidad': '#A8C256', 'Raro': '#5B8DBE', 'Excepcional': '#E0A458', 'Legendario': '#9B7BD4', 'A definir': '#D4574E'};
   const MAX_LISTA = 60;
+  // 🎲 Lo último que se eligió en «Al azar» (por navegador).
+  function azarCfgLeer(){
+    let c = {};
+    try{ c = JSON.parse(localStorage.getItem('dar-azar') || '{}') || {}; }catch(e){}
+    const nivel = [1, 2, 3, 4, 5].includes(c.nivel) ? c.nivel : c.nivel === 0 ? 0 : 1;
+    return {tipo: AZAR_TIPOS[c.tipo] ? c.tipo : 'equipable', parte: AZAR_PARTES[c.parte] ? c.parte : '', nivel,
+      pesos: Array.isArray(c.pesos) && c.pesos.length === 5 ? azarPesos(c.pesos) : AZAR_NIVEL[nivel || 1].slice(), suerte: c.suerte !== false, modo: c.modo === 'cada' ? 'cada' : 'todos'};
+  }
+  function azarCfgGuardar(a){ try{ localStorage.setItem('dar-azar', JSON.stringify(a)); }catch(e){} }
   let v = null;   // la ventana abierta
   function cerrar(){ if(v){ v.fondo.remove(); v = null; } }
 
@@ -361,7 +469,8 @@ const DarJugador = (() => {
         <div><div class="dj-tit">¿A quién?</div><div class="dj-quien" data-dj-quien><span class="dj-nota">Leyendo los personajes…</span></div></div>
         <div><div class="dj-tit">¿Qué le das?</div><div class="dj-tabs">
           <button type="button" data-dj-tab="catalogo">📦 Ítem del catálogo</button><button type="button" data-dj-tab="dde">💰 DDE</button>
-          <button type="button" data-dj-tab="despojos">🦴 Despojos</button><button type="button" data-dj-tab="nuevo">✎ Ítem nuevo</button></div></div>
+          <button type="button" data-dj-tab="despojos">🦴 Despojos</button><button type="button" data-dj-tab="nuevo">✎ Ítem nuevo</button>
+          <button type="button" data-dj-tab="azar">🎲 Al azar</button></div></div>
         <div class="dj-panel" data-dj-panel="catalogo"><div data-dj-filtro></div><div class="dj-lista" data-dj-lista></div></div>
         <div class="dj-panel" data-dj-panel="dde" hidden>
           <div class="dj-fila"><label>Doblones del espacio (DDE)</label><input type="number" min="0" step="1" data-dj-num="dde" placeholder="0"></div>
@@ -374,17 +483,25 @@ const DarJugador = (() => {
         <div class="dj-panel" data-dj-panel="nuevo" hidden>
           <p class="dj-nota" style="margin-top:0">Un ítem que no está en el catálogo: lo armás paso a paso (el mismo asistente de siempre) y queda en la lista de abajo para darlo. No se sube al catálogo. También un consumible propio: su efecto lo resuelve la mesa a mano (✋).</p>
           <button type="button" class="dj-pri" data-dj="crear">✎ Crear un ítem ahora</button></div>
+        <div class="dj-panel" data-dj-panel="azar" hidden><div data-dj-azar></div></div>
         <div class="dj-canasta"><div class="dj-tit">Lo que vas a dar</div><div data-dj-canasta></div></div>
       </div>
       <footer><span class="dj-resumen" data-dj-resumen></span><button type="button" data-dj="cerrar">Cancelar</button><button type="button" class="dj-pri" data-dj="dar">🤝 Dar</button></footer></div>`;
     document.body.appendChild(fondo);
     const $ = s => fondo.querySelector(s);
     const yo = v = {fondo, pjs: [], marcados: new Set((o.marcados || []).map(String)), que: {items: [], dde: 0, despojos: 0, magico: 0, especiales: []}, tab: 'catalogo', viendo: '', filtro: null, enviando: false,
-      mochilas: new Map()};   // 🎒 fichaId → {S} | 'leyendo' | {error}
+      mochilas: new Map(),   // 🎒 fichaId → {S} | 'leyendo' | {error}
+      porPj: new Map(),   // 🎲 fichaId → [{clave, item, n}]: lo que le tocó al azar a ese solo (uno distinto para cada uno)
+      azar: azarCfgLeer(), girando: false};
+    // Lo que recibe ese personaje: lo de todos más lo suyo.
+    const queDe = id => ({...yo.que, items: [...yo.que.items, ...(yo.porPj.get(id) || [])]});
+    const marcadosPjs = () => yo.pjs.filter(p => yo.marcados.has(p.id));
+    const hayPorPj = () => marcadosPjs().some(p => (yo.porPj.get(p.id) || []).length);
+    const conItems = () => yo.que.items.length > 0 || hayPorPj();
     // 🎒 Lee las fichas marcadas (una vez) para avisar si la mochila se pasa (P262 (5)).
     const leer = (o.leerPersonaje || leerPersonaje);
     function mochilasLeer(){
-      if(!yo.que.items.length) return;
+      if(!conItems()) return;
       yo.marcados.forEach(id => {
         if(yo.mochilas.has(id)) return;
         yo.mochilas.set(id, 'leyendo');
@@ -395,12 +512,12 @@ const DarJugador = (() => {
     // → {pasadas: [{nombre, m}], sinRevisar: [nombre], leyendo: bool}
     function mochilasEstado(){
       const out = {pasadas: [], sinRevisar: [], leyendo: false};
-      if(!yo.que.items.length) return out;
+      if(!conItems()) return out;
       yo.pjs.filter(p => yo.marcados.has(p.id)).forEach(p => {
         const e = yo.mochilas.get(p.id);
         if(!e || e === 'leyendo'){ out.leyendo = true; return; }
         if(e.error){ out.sinRevisar.push(p.nombre); return; }
-        try{ const m = mochilaTrasDar(e.S, yo.que); if(m && m.pasada) out.pasadas.push({nombre: p.nombre, m}); }catch(err){ console.error('Dar: la cuenta de la mochila', err); out.sinRevisar.push(p.nombre); }
+        try{ const m = mochilaTrasDar(e.S, queDe(p.id)); if(m && m.pasada) out.pasadas.push({nombre: p.nombre, m}); }catch(err){ console.error('Dar: la cuenta de la mochila', err); out.sinRevisar.push(p.nombre); }
       });
       return out;
     }
@@ -452,6 +569,8 @@ const DarJugador = (() => {
       if(num(q.dde) > 0) filas.push(`<div class="dj-can-fila"><span>💰</span><span class="n">${fmt(num(q.dde))} DDE</span><button type="button" data-dj-cero="dde">✕</button></div>`);
       if(num(q.despojos) > 0) filas.push(`<div class="dj-can-fila"><span>🦴</span><span class="n">${entero(q.despojos)} despojo${entero(q.despojos) === 1 ? '' : 's'}</span><button type="button" data-dj-cero="despojos">✕</button></div>`);
       if(num(q.magico) > 0) filas.push(`<div class="dj-can-fila"><span>✨</span><span class="n">${entero(q.magico)} despojo${entero(q.magico) === 1 ? ' mágico' : 's mágicos'}</span><button type="button" data-dj-cero="magico">✕</button></div>`);
+      marcadosPjs().forEach(p => (yo.porPj.get(p.id) || []).forEach((x, i) => filas.push(`<div class="dj-can-fila"><span>🎲</span><span class="n">Solo para <b>${esc(p.nombre)}</b>: ${esc(sinMarca(x.item.nombre))}${x.n > 1 ? ` ×${x.n}` : ''}</span>
+        <button type="button" data-dj-pj-quitar="${esc(p.id)}:${i}" title="Sacarlo de la lista">✕</button></div>`)));
       q.especiales.forEach((e, i) => filas.push(`<div class="dj-can-fila"><span>💎</span><span class="n">${entero(e.cantidad)} × ${esc(e.nombre)} <small style="color:#9A867E">(despojo especial)</small></span><button type="button" data-dj-esp-quitar="${i}">✕</button></div>`));
       mochilasLeer();
       const me = mochilasEstado();
@@ -460,9 +579,11 @@ const DarJugador = (() => {
         + (me.leyendo ? '<div class="dj-nota">🎒 Revisando cómo les queda la mochila…</div>' : '');
       $('[data-dj-canasta]').innerHTML = (filas.join('') || '<span class="dj-nota">Todavía nada: agregá un ítem, DDE o despojos de arriba.</span>') + avisos;
       const quienes = yo.pjs.filter(p => yo.marcados.has(p.id)).map(p => p.nombre);
-      $('[data-dj-resumen]').textContent = !quienes.length ? 'Elegí a quién dárselo.' : vacio(q) ? `Para ${lista(quienes)}: elegí qué dar.`
+      const nadaPara = marcadosPjs().every(p => vacio(queDe(p.id)));
+      $('[data-dj-resumen]').textContent = !quienes.length ? 'Elegí a quién dárselo.' : nadaPara ? `Para ${lista(quienes)}: elegí qué dar.`
+        : hayPorPj() ? marcadosPjs().map(p => `${p.nombre}: ${vacio(queDe(p.id)) ? 'nada' : texto(queDe(p.id))}`).join(' · ') + '. Les entra directo y les salta un cartel.'
         : `${lista(quienes)} ${quienes.length > 1 ? 'reciben (cada uno)' : 'recibe'}: ${texto(q)}. Le${quienes.length > 1 ? 's' : ''} entra directo y le${quienes.length > 1 ? 's' : ''} salta un cartel.`;
-      $('[data-dj="dar"]').disabled = yo.enviando || !quienes.length || vacio(q);
+      $('[data-dj="dar"]').disabled = yo.enviando || yo.girando || !quienes.length || nadaPara;
     }
     function crearItem(){
       if(typeof AsistenteItem === 'undefined'){ toast('No se pudo abrir el asistente de ítems'); return; }
@@ -487,11 +608,80 @@ const DarJugador = (() => {
         },
       });
     }
+    /* 🎲 Al azar: la configuración, el sorteo y el rodillo (que ven todos en el mapa: un momento «rodillo», vtt-hexgrid/js/16). */
+    function dibujarAzar(){
+      const a = yo.azar, caja = $('[data-dj-azar]');
+      if(!caja) return;
+      const pool = azarPool(catalogo(), a), varios = marcadosPjs().length > 1;
+      const chip = (k, txt, on, extra) => `<button type="button" data-dj-az="${k}"${extra || ''} class="${on ? 'on' : ''}">${txt}</button>`;
+      caja.innerHTML = `
+        <div class="dj-az-fila"><b>¿Qué tipo?</b>${Object.entries(AZAR_TIPOS).map(([k, t]) => chip('tipo', esc(t), a.tipo === k, ` data-v="${k}"`)).join('')}</div>
+        ${a.tipo === 'equipable' ? `<div class="dj-az-fila"><b>¿De qué parte?</b><select data-dj-az-parte><option value="">Cualquiera</option>${Object.entries(AZAR_PARTES).map(([k, t]) => `<option value="${k}"${a.parte === k ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>` : ''}
+        <div class="dj-az-fila"><b>Nivel de la zona</b>${[1, 2, 3, 4, 5].map(n => chip('nivel', String(n), a.nivel === n, ` data-v="${n}"`)).join('')}
+          <span class="dj-nota">carga las chances de abajo (las podés retocar)</span></div>
+        <div class="dj-az-fila"><b>Chances (%)</b>${AZAR_TIERS.map((t, i) => `<span class="dj-az-pct"><span style="color:${TIER_COLOR[t]}">${AZAR_PUNTO[t]} ${esc(t === 'Buena Calidad' ? 'Buena' : t)}</span><input type="number" min="0" step="0.5" data-dj-az-pct="${i}" value="${fmt(num(a.pesos[i]))}"></span>`).join('')}</div>
+        <div class="dj-az-fila"><b>Golpe de suerte</b><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-dj-az-suerte${a.suerte ? ' checked' : ''}> 🍀 a veces sube uno o dos escalones de calidad (como en las tiendas)</label></div>
+        ${varios ? `<div class="dj-az-fila"><b>¿Para quién?</b>${chip('modo', '🎁 Uno solo, el mismo para todos', a.modo !== 'cada', ' data-v="todos"')}${chip('modo', '🎲 Uno distinto para cada uno', a.modo === 'cada', ' data-v="cada"')}</div>` : ''}
+        <div class="dj-az-fila"><button type="button" class="dj-pri dj-az-girar" data-dj="az-girar"${yo.girando || !pool.length ? ' disabled' : ''}>🎰 Girar</button>
+          <span class="dj-az-pool">${pool.length ? `${pool.length} ítems pueden salir` : 'No hay ítems de ese tipo en el catálogo'}${marcadosPjs().length ? '' : ' · elegí arriba a quién'}</span></div>
+        <p class="dj-nota">Los jugadores ven el rodillo girar en el mapa. Lo que sale queda en «Lo que vas a dar»; se entrega con 🤝 Dar.</p>`;
+    }
+    // Publica el giro para las demás pantallas (el mapa lo muestra una vez). → id del momento o null.
+    async function azarMomento(rod, para){
+      try{
+        if(typeof fbDb === 'undefined' || !fbDb || typeof fbUsuario === 'undefined' || !fbUsuario) return null;
+        const ref = await fbDb.collection(fbRutaCampana('momentos')).add({tipo: 'rodillo', icono: '🎰', titulo: `El GM sortea un ítem${para ? ` para ${para}` : ''}`.slice(0, 200),
+          resultado: '🎰 girando…', estado: 'listo', resuelve: '', datos: {rodillo: rod}, creadoPor: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp()});
+        return ref.id;
+      }catch(err){ console.error('Dar al azar: no se pudo mostrar el rodillo a los demás', err); return null; }
+    }
+    async function azarGirar(){
+      if(yo.girando) return;
+      const a = yo.azar, pool = azarPool(catalogo(), a);
+      if(!pool.length){ toast('No hay ítems de ese tipo en el catálogo'); return; }
+      const pjs = marcadosPjs();
+      if(!pjs.length){ toast('Elegí primero a quién se lo das'); return; }
+      try{ if(typeof Rodillo === 'undefined') await cargarScript('rodillo.js?v=azar1217'); }catch(e){}
+      yo.girando = true; dibujarAzar(); dibujarCanasta();
+      try{
+        const destinos = a.modo === 'cada' && pjs.length > 1 ? pjs : [null];
+        for(const p of destinos){
+          if(v !== yo) return;
+          let listo = false;
+          while(!listo){
+            const res = azarElegir(pool, a.pesos, {suerte: a.suerte});
+            if(!res) { toast('No salió nada: revisá las chances'); return; }
+            const {opciones, elegido} = azarRodillo(pool, res);
+            const para = p ? p.nombre : lista(pjs.map(x => x.nombre));
+            const rod = {titulo: '🎰 Un ítem al azar', subtitulo: `Para ${para}${p ? '' : pjs.length > 1 ? ' (a cada uno, el mismo)' : ''}`, opciones, elegido};
+            const mId = azarMomento(rod, para);
+            const r = typeof Rodillo !== 'undefined'
+              ? await Rodillo.girar({...rod, auto: true, aplicar: '✔ Agregar a la lista', otra: '🎲 Girar otra vez'})
+              : {indice: elegido};
+            const nomRes = `${sinMarca(res.item.nombre)} (${res.tier})`;
+            mId.then(id => { if(id) fbDb.collection(fbRutaCampana('momentos')).doc(id).update({resultado: `Salió ${nomRes}${r && r.otra ? ' · el GM giró otra vez' : ''}`.slice(0, 400)}).catch(() => {}); });
+            if(v !== yo) return;
+            if(r && r.otra) continue;
+            listo = true;
+            if(!r) break;
+            if(p){
+              const L = yo.porPj.get(p.id) || [];
+              L.push({clave: uid(), item: copia(res.item), n: 1});
+              yo.porPj.set(p.id, L);
+            } else sumarItem(res.item, 1);
+            toast(`🎲 ${nomRes}${p ? ` para ${p.nombre}` : ''}: quedó en la lista`);
+          }
+        }
+      } finally {
+        yo.girando = false;
+        if(v === yo){ dibujarAzar(); dibujarCanasta(); }
+      }
+    }
     async function dar(){
       const fichas = yo.pjs.filter(p => yo.marcados.has(p.id));
-      if(!fichas.length || vacio(yo.que) || yo.enviando) return;
+      if(!fichas.length || fichas.every(f => vacio(queDe(f.id))) || yo.enviando) return;
       // 🎒 Antes de dar: si a alguien le va a quedar la mochila pasada, se pregunta (P262 (5)). Espera a que terminen de leerse (hasta 6 s).
-      if(yo.que.items.length){
+      if(conItems()){
         mochilasLeer();
         for(let i = 0; i < 30 && mochilasEstado().leyendo; i++) await new Promise(r => setTimeout(r, 200));
         if(v !== yo) return;
@@ -503,10 +693,10 @@ const DarJugador = (() => {
         }
       }
       yo.enviando = true; dibujarCanasta();
-      const que = limpiar(yo.que), r = await enviar(fichas, que);
+      const que = limpiar(yo.que), porPj = hayPorPj(), r = await enviar(fichas, que, porPj ? f => limpiar(queDe(f.id)) : undefined);
       yo.enviando = false;
       if(r.error){ toast(r.error); if(v === yo) dibujarCanasta(); return; }
-      toast(`🤝 Listo: ${lista(r.nombres)} ${r.nombres.length > 1 ? 'reciben' : 'recibe'} ${texto(que)}`);
+      toast(porPj ? `🤝 Listo: ${r.nombres.length > 1 ? 'les llegó' : 'le llegó'} a ${lista(r.nombres)}` : `🤝 Listo: ${lista(r.nombres)} ${r.nombres.length > 1 ? 'reciben' : 'recibe'} ${texto(que)}`);
       if(typeof o.alDar === 'function') try{ o.alDar(fichas, que); }catch(e){}
       if(v === yo) cerrar();
     }
@@ -517,8 +707,8 @@ const DarJugador = (() => {
       if(!b) return;
       const d = b.dataset;
       if(d.dj === 'cerrar'){ cerrar(); return; }
-      if(d.dj === 'todos'){ const todos = yo.pjs.every(p => yo.marcados.has(p.id)); yo.marcados = new Set(todos ? [] : yo.pjs.map(p => p.id)); dibujarQuien(); dibujarCanasta(); return; }
-      if(d.djTab){ yo.tab = d.djTab; dibujarTabs(); return; }
+      if(d.dj === 'todos'){ const todos = yo.pjs.every(p => yo.marcados.has(p.id)); yo.marcados = new Set(todos ? [] : yo.pjs.map(p => p.id)); dibujarQuien(); dibujarCanasta(); if(yo.tab === 'azar') dibujarAzar(); return; }
+      if(d.djTab){ yo.tab = d.djTab; dibujarTabs(); if(yo.tab === 'azar') dibujarAzar(); return; }
       if(d.djVer !== undefined){ const it = yo.visibles[num(d.djVer)]; if(it){ yo.viendo = yo.viendo === it.id ? '' : it.id; dibujarLista(); } return; }
       if(d.djSumar !== undefined){ const it = yo.visibles[num(d.djSumar)]; if(it){ sumarItem(it, 1); dibujarCanasta(); toast(`${sinMarca(it.nombre)}: sumado a la lista`); } return; }
       if(d.djMenos !== undefined){ const x = yo.que.items[num(d.djMenos)]; if(x){ x.n -= 1; if(x.n <= 0) yo.que.items.splice(num(d.djMenos), 1); dibujarCanasta(); } return; }
@@ -535,11 +725,23 @@ const DarJugador = (() => {
         dibujarCanasta(); return;
       }
       if(d.dj === 'crear'){ crearItem(); return; }
+      if(d.dj === 'az-girar'){ azarGirar(); return; }
+      if(d.djAz){
+        const a = yo.azar;
+        if(d.djAz === 'tipo'){ a.tipo = d.v; if(a.tipo !== 'equipable') a.parte = ''; }
+        if(d.djAz === 'nivel'){ a.nivel = num(d.v); a.pesos = AZAR_NIVEL[a.nivel].slice(); }
+        if(d.djAz === 'modo') a.modo = d.v === 'cada' ? 'cada' : 'todos';
+        azarCfgGuardar(a); dibujarAzar(); return;
+      }
+      if(d.djPjQuitar){ const [id, i] = d.djPjQuitar.split(':'); const L = yo.porPj.get(id) || []; L.splice(num(i), 1); yo.porPj.set(id, L); dibujarCanasta(); return; }
       if(d.dj === 'dar'){ dar(); return; }
     });
     fondo.addEventListener('change', e => {
       const t = e.target;
-      if(t.dataset.djPj){ if(t.checked) yo.marcados.add(t.dataset.djPj); else yo.marcados.delete(t.dataset.djPj); dibujarQuien(); dibujarCanasta(); return; }
+      if(t.dataset.djPj){ if(t.checked) yo.marcados.add(t.dataset.djPj); else yo.marcados.delete(t.dataset.djPj); dibujarQuien(); dibujarCanasta(); if(yo.tab === 'azar') dibujarAzar(); return; }
+      if(t.dataset.djAzParte !== undefined){ yo.azar.parte = t.value; azarCfgGuardar(yo.azar); dibujarAzar(); return; }
+      if(t.dataset.djAzSuerte !== undefined){ yo.azar.suerte = t.checked; azarCfgGuardar(yo.azar); return; }
+      if(t.dataset.djAzPct !== undefined){ yo.azar.pesos[num(t.dataset.djAzPct)] = Math.max(0, num(t.value)); yo.azar.nivel = 0; azarCfgGuardar(yo.azar); dibujarAzar(); return; }
       if(t.dataset.djCant !== undefined){ const x = yo.que.items[num(t.dataset.djCant)]; if(x){ x.n = Math.max(1, Math.min(MAX_UNIDADES, entero(t.value) || 1)); dibujarCanasta(); } }
     });
     fondo.addEventListener('input', e => {
@@ -565,5 +767,5 @@ const DarJugador = (() => {
     dibujarCanasta();
   }
 
-  return {abrir, cerrar, puerta, puertaOpciones, puertaCerrar, enviar, aviso, limpiar, vacio, partesDe, texto, mesaTexto, recibir, itemsDe, pasadaTexto, cartel, copia, mochilaTrasDar, mochilaAvisoTxt, MAX_UNIDADES};
+  return {azarPool, azarTier, azarElegir, azarRodillo, azarParte, AZAR_NIVEL, AZAR_TIERS, abrir, cerrar, puerta, puertaOpciones, puertaCerrar, enviar, aviso, limpiar, vacio, partesDe, texto, mesaTexto, recibir, itemsDe, pasadaTexto, cartel, copia, mochilaTrasDar, mochilaAvisoTxt, MAX_UNIDADES};
 })();

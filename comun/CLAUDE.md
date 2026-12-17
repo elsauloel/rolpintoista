@@ -2041,6 +2041,8 @@ versión parecida en más de una, es candidato a juntar.
   resultado ya viene decidido (`elegido`): el rodillo muestra los nombres pasando de abajo hacia arriba, frenando hasta clavarse en el elegido, y
   después «¡Salió X!» con su detalle y `extra`. Lo usa la Varita del caos (vtt-hexgrid/js/13: `caosAnunciarD20` → `caosRodillo`). Los creeps
   también usan la varita: `CreepAcciones.habDeEspecialCreep` lleva `caos` y `terminarHab` llama `ui.caos` (js/12).
+  Desde el 2026-12-17 admite `otra` (un segundo botón, «🎲 Girar otra vez», que resuelve `{otra: true}`) y `color` en cada opción
+  (el color del renglón; lo usa el azar de `dar-jugador.js`).
 - **😱 El Miedo nuevo** (2026-10-18, dueño, con la Calavera con vela): ya no es −2 PdG y −2 Daño. El preset (`miedo: true`, `alEmpezarTurno`)
   lleva `miedoDe` / `miedoDeNombre` (quién lo asustó; los conservan `EstadosAplicar.limpiarSpec/componer`, `FichaAcciones.estadoDeSpec` y el
   resumen público). Moverse hacia él cuesta 2 No2 por casillero (el mapa) y `Duelo.crear({miedo: 1})` → `ataque.miedo`: −1 al PdG (o PdG.Esp)
@@ -2496,6 +2498,15 @@ versión parecida en más de una, es candidato a juntar.
   abrirGM(), abrirPasar(id), toast, sinNada})` — un solo camino, lo abre directo; varios, un cartelito (`.dj-puerta`) con «🤝 Dar como GM» y «🤝 Pasar
   algo de la mochila de X»; ninguno, el toast `sinNada`. `puertaOpciones(o)` da la lista (pruebas). La usan el mapa (js/128), la ficha (js/08) y GM
   Tools (js/04, solo el GM).
+- **`dar-jugador.js`, 🎲 Al azar** (2026-12-17, dueño: «un botón para dar un ítem al azar, que uno pueda configurar si es un ítem equipable
+  del catálogo, un consumible, o qué… que aparezca el rodillo con nombres… con chances de acuerdo a la rareza»; «antes de girar uno elige: reciben
+  todos o alguno en particular… cada uno puede recibir uno distinto»; «lo ven los jugadores»). Pestaña «🎲 Al azar»: tipo (equipable / consumible /
+  trampa / cualquiera), parte (si es equipable), **nivel de la zona 1–5** (un selector propio: carga las chances por calidad de `AZAR_NIVEL`, que se
+  pueden retocar a mano), golpe de suerte (`AZAR_SUERTE`, sube uno o dos escalones, como en las tiendas) y, con más de un marcado, «uno solo para
+  todos» o «uno distinto para cada uno». Todo se recuerda en `localStorage` `dar-azar`. Puras (pruebas): `azarPool` (saca archivo, soloBotin, trofeos,
+  consumibles a mano y lo sin calidad), `azarTier`, `azarElegir` (si no hay de esa calidad, la más cercana, primero para abajo), `azarRodillo`.
+  Girar publica un momento `rodillo` («El GM sortea un ítem para X») para que los jugadores lo vean en el mapa, y el resultado va a «Lo que vas a dar»;
+  con «cada uno», en `yo.porPj` (filas «🎲 Solo para X») y `enviar` le da a cada uno lo suyo. Se entrega con 🤝 Dar, como siempre.
 - **`intercambio.js`, ⚔ no está al lado** (2026-11-22, dueño: «que si está en modo combate y no está adyacente te advierta que la regla no lo permite
   en modo combate (con opción de dar igual)»): `avisoNoAlLado(nombre)` → `{texto, opciones}` para `Confirmar.preguntar` («Dar igual» / «Cancelar»;
   reemplaza al «El aliado no está adyacente. ¿Dar igual?»). `host.adyacentes(id)` puede devolver **null** = no se sabe (no se pregunta);

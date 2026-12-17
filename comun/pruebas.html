@@ -64,7 +64,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="estados-aplicar.js?v=20261213sp3"></script>
 <script src="estado-corto.js?v=20261201h"></script>
 <script src="recibidos.js?v=20261209seq"></script>
-<script src="dar-jugador.js?v=20261202encant3"></script>
+<script src="dar-jugador.js?v=azar1217"></script>
 <script src="tokens-auto.js"></script>
 <script src="creeps-mapas.js?v=20261105sync"></script>
 <script src="paso-a-paso.js"></script>
@@ -9098,6 +9098,25 @@ prueba('🤝 dar a un jugador: el texto de la Mesa (a uno y a varios) y «nada p
   const que = {items: [{item: {nombre: 'Hacha'}, n: 3}, {item: {nombre: 'Yelmo'}, n: 1}], dde: 50, despojos: 1, magico: 2};
   igual([DarJugador.mesaTexto(['Tita'], que), DarJugador.mesaTexto(['Tita', 'Beto'], {dde: 10}), DarJugador.vacio({items: [{item: {nombre: 'x'}, n: 0}], dde: 0}), DarJugador.vacio({dde: 1})],
     ['🤝 El GM le dio a Tita: Hacha ×3, Yelmo, 50 DDE, 1 despojo, 2 despojos mágicos', '🤝 El GM les dio a Tita y Beto (a cada uno): 10 DDE', true, false]);
+});
+prueba('🎲 dar al azar (2026-12-17): qué puede salir según el tipo, la calidad con sus chances y, si no hay de esa calidad, la más cercana para abajo', () => {
+  const cat = [{nombre: 'Hacha', tipoItem: 'arma_1m', tier: 'Común'}, {nombre: 'Yelmo', tipoItem: 'cabeza', tier: 'Raro'}, {nombre: 'Anillo', tipoItem: 'anillos', tier: 'Legendario'},
+    {nombre: 'Poción', tipoItem: 'consumibles', consumible: true, tier: 'Común'}, {nombre: 'Cepo', tipoItem: 'consumibles', consumible: true, trampaDatos: {}, tier: 'Común'},
+    {nombre: 'Trofeo', tipoItem: 'otros', trofeo: true, tier: 'Común'}, {nombre: 'Mío', tipoItem: 'consumibles', consumible: true, consumoAMano: true, tier: 'Común'},
+    {nombre: 'Viejo', tipoItem: 'arma_1m', tier: 'Común', archivo: true}, {nombre: 'Sin calidad', tipoItem: 'arma_1m', tier: 'A definir'}];
+  const nom = L => L.map(i => i.nombre);
+  const seq = xs => { let i = 0; return () => xs[i++ % xs.length]; };
+  igual([nom(DarJugador.azarPool(cat, {tipo: 'equipable'})), nom(DarJugador.azarPool(cat, {tipo: 'equipable', parte: 'cabeza'})), nom(DarJugador.azarPool(cat, {tipo: 'consumible'})),
+      nom(DarJugador.azarPool(cat, {tipo: 'trampa'})), nom(DarJugador.azarPool(cat, {tipo: 'todo'})),
+      DarJugador.azarTier([50, 50, 0, 0, 0], {rnd: seq([0.2])}).tier, DarJugador.azarTier([50, 50, 0, 0, 0], {rnd: seq([0.7])}).tier,
+      DarJugador.azarTier([100, 0, 0, 0, 0], {suerte: true, rnd: seq([0.1, 0.001])}).tier,
+      // pide Buena Calidad (no hay): baja a Común
+      (r => [r.item.nombre, r.tier, r.buscado])(DarJugador.azarElegir(DarJugador.azarPool(cat, {tipo: 'equipable'}), [0, 100, 0, 0, 0], {rnd: seq([0.5, 0])}))],
+    [['Hacha', 'Yelmo', 'Anillo'], ['Yelmo'], ['Poción'], ['Cepo'], ['Hacha', 'Yelmo', 'Anillo', 'Poción', 'Cepo'], 'Común', 'Buena Calidad', 'Raro',
+      ['Hacha', 'Común', 'Buena Calidad']]);
+  const pool = DarJugador.azarPool(cat, {tipo: 'todo'}), res = {item: pool[1], tier: 'Raro', buscado: 'Buena Calidad', subio: 1};
+  const r = DarJugador.azarRodillo(pool, res);
+  igual([r.opciones.length, r.opciones[r.elegido].nombre, /Golpe de suerte/.test(r.opciones[r.elegido].extra)], [5, '🔵 Yelmo', true]);
 });
 prueba('🤝 lo que da el GM entra directo: ítems a la mochila (los consumibles se apilan), DDE, despojos normales, mágicos y especiales (se suman al del mismo nombre)', () => {
   const S = FichaGuardado.normalizar({meta: {nombre: 'Tita', nivel: 2, exp: 10, dde: 5}, loot: {normal: 2, magico: 1, especial: [{id: 'e', nombre: 'Escama', cantidad: 1}]},

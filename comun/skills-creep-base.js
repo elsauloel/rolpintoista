@@ -1922,7 +1922,8 @@
     'Grito espeluznante': 4, 'Abanico': 4, 'Muro de fuego': 4, 'Nube tóxica': 4, 'Prisión de hielo': 4, 'Zap': 4, 'Clavar a la pared': 4, 'Takle': 4,
     'Arenga': 4, '¡A la carga!': 4, 'Redoble de tambores': 4, 'Smite': 3, 'Blindaje': 3, 'Arrastrar': 3, 'Lluvia de escarcha': {cd: 3, arranca: true},
     // (dueño, 2026-12-17: «sí, pasalas a 4 y que arranquen en cooldown»): las que eran 5 y arrancaban en cooldown → 4 y arrancan (Esporas somníferas y Red de seda lo heredan).
-    'Adrenalina': ARR, 'Aguja del desamparo': ARR, 'Anulación': ARR, 'Aura sanadora': ARR, 'Confusión': ARR, 'Círculo de sanación': ARR, 'Degollar': ARR, 'Destripar': ARR, 'Golpe en la sien': ARR, 'Llamar al rayo': ARR, 'Mandíbula trituradora': ARR, 'Oleada sanadora': ARR, 'Polen somnífero': ARR, 'Puñalada trapera': ARR, 'Red': ARR, 'Tajo de carnicero': ARR, 'Tela de araña': ARR, 'Tormenta arcana': ARR};
+    'Adrenalina': ARR, 'Aguja del desamparo': ARR, 'Anulación': ARR, 'Aura sanadora': ARR, 'Confusión': ARR, 'Círculo de sanación': ARR, 'Degollar': ARR, 'Destripar': ARR, 'Golpe en la sien': ARR, 'Llamar al rayo': ARR, 'Mandíbula trituradora': ARR, 'Oleada sanadora': ARR, 'Polen somnífero': ARR, 'Puñalada trapera': ARR, 'Red': ARR, 'Tajo de carnicero': ARR, 'Tela de araña': ARR, 'Tormenta arcana': ARR,
+    'Milagro': ARR};   // (dueño, 2026-12-17: «pasala a 4 y que arranque en cooldown»; era 6 y arrancaba)
   window.CD_REVISION_1217 = CD_REVISION;
   lista.forEach(e => {
     const r = CD_REVISION[e.nombre], sp = e.datos && e.datos.sp;

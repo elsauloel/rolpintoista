@@ -52,7 +52,7 @@ de fábrica de antes** (si el GM lo cambió a mano, no se toca).
 - Las 20 que ya eran «5 y arranca en cooldown» (dueño: «sí, pasalas a 4 y que arranquen en cooldown»): **4 y arrancan en cooldown** — Adrenalina,
   Aguja del desamparo, Anulación, Aura sanadora, Confusión, Círculo de sanación, Degollar, Destripar, Esporas somníferas, Golpe en la sien, Llamar al
   rayo, Mandíbula trituradora, Oleada sanadora, Polen somnífero, Puñalada trapera, Red, Red de seda, Tajo de carnicero, Tela de araña, Tormenta arcana.
-  El Mordisco al talón (sale de la Puñalada trapera) sigue en 4 sin arrancar, como lo dejó el dueño. El Milagro (6 y arranca) no se tocó.
+  El Mordisco al talón (sale de la Puñalada trapera) sigue en 4 sin arrancar, como lo dejó el dueño. El **Milagro** (era 6 y arrancaba) también pasa a **4 y arranca** (dueño, 2026-12-17: «pasala a 4 y que arranque en cooldown»).
 
 **Programado (2026-12-17):** `CD_REVISION` en `comun/skills-creep-base.js` (después de SINTESIS; las variantes del bestiario lo heredan, la
 Avalancha y la Fotosíntesis en su ajuste) y `CreepCalculo.migrarCooldowns1217` (los guardados: solo si su cooldown es el de fábrica de antes, la

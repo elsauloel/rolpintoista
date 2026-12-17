@@ -10691,7 +10691,7 @@ prueba('✨ Milagro (2026-11-07, dueño; 3d8 desde el 2026-11-08, una tirada par
   const s5 = CREEPS_BASE.find(x => x.pool === 'esencial' && x.nombre === 'Sanador' && x.nivel === 5).datos;
   igual([e.datos.lenta, h.cd, h.spCosto, h.duelo.radio, h.duelo.aliados, JSON.stringify(h.duelo.efectos), !!(c && c.unaVez), c && c.costo, c && c.duelo.radio,
     s5.habilidades.map(x => x.nombre).includes('Círculo de sanación'), s5.habilidades.map(x => x.nombre).includes('Milagro'), CreepCalculo.spMax(s5) > 54],
-    [true, 6, 10, 2, true, '[{"purga":true},{"cura":"3d8"}]', true, '10', 2, true, false, true]);
+    [true, 4, 10, 2, true, '[{"purga":true},{"cura":"3d8"}]', true, '10', 2, true, false, true]);
   igual([JSON.stringify(c.duelo.efectos), /3d8/.test(c.detalle + ' ' + (c.reglas || '')) && /una sola tirada para todos/i.test(c.detalle + ' ' + (c.reglas || '')), /una sola tirada para todos/.test(JSON.stringify(e.datos))],
     ['[{"purga":true},{"cura":"3d8"}]', true, true]);
 });

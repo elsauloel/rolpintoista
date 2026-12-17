@@ -5,7 +5,9 @@
    inventario (si el slot está lleno abre Reemplazar/Comparar). El mapa lo
    pide con el mensaje 'abrir-equipo' (ver MODO_BOTONERA). */
 // Lo que se ve y la regla viven en comun/ficha-equipo.js (hoja de ruta A4, 2026-10-02): el mapa muestra la misma ventana.
-function renderEquipo(){ $('#equipo-body').innerHTML = FichaEquipo.html(S, {lupa: true, enCombate: equipoUi.modoCombate(), fichaId: fichaVivo && fichaVivo.id}); }
+let equipoOleo = false;   // 🧴 abierta para usar el Óleo reparador (2026-12-17): las piezas dañadas brillan
+function renderEquipo(){ $('#equipo-body').innerHTML = FichaEquipo.html(S, {lupa: true, enCombate: equipoUi.modoCombate(), fichaId: fichaVivo && fichaVivo.id, oleo: equipoOleo}); }
+function abrirEquipoOleo(){ equipoOleo = true; renderEquipo(); $('#scrim-equipo').classList.add('open'); }
 /* ---------- Ficha liviana dentro del mapa (2026-09-26, pedido del dueño) ----------
    El 📜 del token propio abre este menú: un resumen chico (Nivel, Despojos, DDE y Defensa, cada uno con su descripción al pasar el mouse; la vida, el SP y los No2 ya se
    ven en los circulitos del token) y un botón por módulo. Cada módulo se abre en su propia ventana encima del menú (las mismas ventanas de siempre); al cerrarla se vuelve
@@ -61,7 +63,7 @@ function botinModoAbrir(){
   botoneraAvisarMapa('botonera-lista');
 }
 // Desde el dock de la ficha: el mismo panel que abre el 🛡 del token en el mapa.
-$('#btn-equipo').onclick = () => { renderEquipo(); $('#scrim-equipo').classList.add('open'); };
+$('#btn-equipo').onclick = () => { equipoOleo = false; renderEquipo(); $('#scrim-equipo').classList.add('open'); };
 
 /* ---------- Botín del combate (lo que soltaron los creeps) ----------
    El GM publica un doc por ítem en campanas/<id>/botin ({nombre, json con la plantilla, precioCompra, despojos, tomadoPor}).
@@ -204,6 +206,7 @@ $('#btn-dar-dock').onclick = () => {
 let equipoVolverABotin = false;   // la mochila abierta desde el botín: al cerrarla se vuelve al botín (dueño, 2026-10-22)
 function cerrarEquipoFicha(){
   $('#scrim-equipo').classList.remove('open');
+  equipoOleo = false;
   if(equipoVolverABotin){ equipoVolverABotin = false; botinLootCuerpo(); $('#scrim-botin-loot').classList.add('open'); }
 }
 $('#equipo-x').onclick = () => cerrarEquipoFicha();

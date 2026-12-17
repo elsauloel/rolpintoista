@@ -2775,3 +2775,9 @@ versión parecida en más de una, es candidato a juntar.
   `cualquiera, ataque`: sale con cualquier rol marcado (el rol «🎲 Misceláneas» del filtro se quitó el mismo día, dueño: «quita misceláneas,
   deja cualquiera»). La ficha la pide configurar al sumarla
   a una invocación (`abrirPasivaNuevaInv`, ficha js/04; ficha.html carga `explota-morir.js`) y publica `explotaPasiva` en el resumen.
+
+- **🧴 Óleo reparador al consumirlo** (2026-12-17, dueño): `FichaAcciones.consumir` llama a `ui.abrirOleo(it)` (en combate, `ui.modoCombate()` →
+  aviso; sin `abrirOleo`, el aviso de antes). `FichaEquipo.html(S, {oleo: true})` dibuja solo el cartel (`oleoCartelHtml`) y la silueta con la
+  mochila: lo que `reparableOleo(it)` (durable, dañado, no roto) va como botón brillante `.sil-rep` / fila `equipo-fila-rep` con `data-repoleo`.
+  Quien muestra la ventana lleva el modo (`equipoOleo` en la ficha, js/08; `bn.oleo` en el mapa, js/11) y lo apaga con `data-oleo-salir`, al
+  reparar o al cerrar.

@@ -117,8 +117,8 @@ function abrirBotoneraPrincipal(){
    FichaDuelo, FichaLupa); solo el Editar del Ver le pide el editor a la ficha, que se carga escondida recién ahí (bnAlMarco).
    Las piezas se cargan recién al usarla: con el interruptor apagado no cambia nada. */
 const BN_CLAVE = 'botonera-nueva-prueba';
-const BN_PIEZAS = ['../comun/tiradas-propias.js?v=20261009a', '../comun/ficha-stats.js?v=20261020b', '../comun/ficha-equipo.js?v=20261202encant3', '../comun/ficha-botin.js?v=20261120min1', '../comun/generador-tiendas.js?v=20261204robo', '../comun/filtro-catalogo.js?v=20261111r33', '../comun/ficha-tienda.js?v=20261208anillos', '../comun/ficha-mantenimiento.js?v=20261212tq2', '../comun/ficha-calculo.js?v=botica1217', '../comun/ficha-combate.js?v=20261213sh1', '../comun/skills-clase.js?v=estelas1215b', '../comun/ficha-habilidades.js?v=cinto1217',
-  '../comun/catalogo.js?v=botica1217', '../comun/items-subidos.js?v=20261203director', '../comun/ficha-guardado.js?v=excj1215', '../comun/ficha-sesion.js?v=20261201q', '../comun/ficha-botonera.js?v=botica1217', '../comun/ficha-resumen.js?v=con1217', '../comun/inv-calculo.js?v=20261214su4', '../comun/inv-botonera.js?v=20261127unico2', '../comun/inv-acciones.js?v=20261129ataqhab', '../comun/inv-duelo.js?v=20261202contra2', '../comun/transformacion.js?v=20261214cm8', '../comun/ficha-acciones.js?v=botica1217', '../comun/inv-habilidades.js?v=20261208s', '../comun/inv-lupa.js?v=20261207ver1',
+const BN_PIEZAS = ['../comun/tiradas-propias.js?v=20261009a', '../comun/ficha-stats.js?v=20261020b', '../comun/ficha-equipo.js?v=oleo1217', '../comun/ficha-botin.js?v=20261120min1', '../comun/generador-tiendas.js?v=20261204robo', '../comun/filtro-catalogo.js?v=20261111r33', '../comun/ficha-tienda.js?v=20261208anillos', '../comun/ficha-mantenimiento.js?v=20261212tq2', '../comun/ficha-calculo.js?v=botica1217', '../comun/ficha-combate.js?v=20261213sh1', '../comun/skills-clase.js?v=estelas1215b', '../comun/ficha-habilidades.js?v=cinto1217',
+  '../comun/catalogo.js?v=botica1217', '../comun/items-subidos.js?v=20261203director', '../comun/ficha-guardado.js?v=excj1215', '../comun/ficha-sesion.js?v=20261201q', '../comun/ficha-botonera.js?v=botica1217', '../comun/ficha-resumen.js?v=con1217', '../comun/inv-calculo.js?v=20261214su4', '../comun/inv-botonera.js?v=20261127unico2', '../comun/inv-acciones.js?v=20261129ataqhab', '../comun/inv-duelo.js?v=20261202contra2', '../comun/transformacion.js?v=20261214cm8', '../comun/ficha-acciones.js?v=oleo1217', '../comun/inv-habilidades.js?v=20261208s', '../comun/inv-lupa.js?v=20261207ver1',
   '../comun/confirmar-turno.js?v=20261011a', '../comun/ficha-duelo.js?v=20261213sh4', '../comun/lupa.js?v=20261122prisa5', '../comun/ficha-lupa.js?v=20261212nv2'];
 const BN_FUENTES = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&display=swap';
 /* El panel del costado es angosto (2026-10-02, pedido del dueño: "la botonera nueva se ve muy mal… cada bloque debe estar ubicado debajo del
@@ -612,6 +612,8 @@ const BN_ACCIONES = {
   soltarse: (S, ui) => FichaAcciones.soltarse(S, false, {...ui, registrarTirada: (o, r) => bnPublicar(o, r)}),
   // Consumir: la vida, el estado que deja, sus tiradas y la trampa consumible los resuelve el mapa con las piezas comunes.
   consumir: (S, ui, id) => FichaAcciones.consumir(S, id, false, {...ui,
+    modoCombate: () => modoMapa === 'combate',
+    abrirOleo: () => { if(!bn) return; const id = bn.fichaId; bn.oleo = true; abrirEquipoMapa(id).then(() => { if(bn) { bn.oleo = true; bnEquipoDibujar(); } }); },   // 🧴 (2026-12-17)
     anunciar: a => anunciarConsumo(a),   // la Mesa y la Crónica (js/21)
     fijarHp: v => FichaAcciones.fijarHp(S, v),
     efecto: it => FichaAcciones.efectoDeConsumo(S, it, ui.presets, t => toast(t)),
@@ -1895,11 +1897,12 @@ async function abrirEquipoMapa(fichaId){
 }
 function bnEquipoDibujar(){
   if(!bn || !bn.S) return;
-  bn.raiz.querySelector('#bn-equipo-cuerpo').innerHTML = FichaEquipo.html(bn.S, {lupa: true, enCombate: modoMapa === 'combate', fichaId: bn.fichaId});
+  bn.raiz.querySelector('#bn-equipo-cuerpo').innerHTML = FichaEquipo.html(bn.S, {lupa: true, enCombate: modoMapa === 'combate', fichaId: bn.fichaId, oleo: !!bn.oleo});   // 🧴 bn.oleo: abierta para el Óleo reparador (2026-12-17)
   if(bnComparando) bnCompararDibujar();
 }
 function bnEquipoCerrar(){
   if(!bn) return;
+  bn.oleo = false;
   ['#bn-equipo', '#bn-slot-lleno', '#bn-comparar'].forEach(s => bn.raiz.querySelector(s).classList.remove('open'));
   bnComparando = null;
   // La mochila se abrió desde el botín (2026-10-22, dueño): al cerrarla se vuelve al botín; el mapa, recién al cerrar el botín.
@@ -1953,6 +1956,8 @@ function bnEquipoClic(b){
   const soloLeer = () => { if(bnPuedeGuardar()) return false; toast('Ese personaje no lo manejás vos: solo se puede mirar'); return true; };
   if(b.dataset.toggle){ if(!soloLeer()) FichaEquipo.equipar(bn.S, b.dataset.toggle, bnEquipoUi()); return true; }
   if(b.dataset.amano){ if(!soloLeer()) FichaEquipo.alternarAMano(bn.S, b.dataset.amano, bnEquipoUi()); return true; }   // vaina o correa (2026-10-05)
+  if(b.dataset.oleoSalir && enEquipo){ bn.oleo = false; bnEquipoDibujar(); return true; }   // 🧴 (2026-12-17)
+  if(b.dataset.repoleo && enEquipo) bn.oleo = false;
   if((b.dataset.reptal || b.dataset.repoleo) && enEquipo){ if(!soloLeer()) FichaEquipo.repararClic(bn.S, b, bnEquipoUi()); return true; }   // 🔧 el talento de reparar y el óleo (2026-10-12)
   if(b.dataset.alcarcaj){ if(!soloLeer()) FichaEquipo.alCarcaj(bn.S, b.dataset.alcarcaj, bnEquipoUi()); return true; }   // 🏹 las flechas especiales (2026-10-09)
   if(b.dataset.delcarcaj){ if(!soloLeer()) FichaEquipo.delCarcaj(bn.S, b.dataset.delcarcaj, bnEquipoUi()); return true; }

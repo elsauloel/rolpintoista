@@ -412,6 +412,8 @@ document.addEventListener('click', async e => {
     return;
   }
   if(b.dataset.amano){ FichaEquipo.alternarAMano(S, b.dataset.amano, equipoUi); return; }   // vaina o correa (2026-10-05)
+  if(b.dataset.oleoSalir){ equipoOleo = false; renderEquipo(); return; }   // 🧴 (2026-12-17)
+  if(b.dataset.repoleo) equipoOleo = false;
   if(FichaEquipo.repararClic(S, b, equipoUi)) return;   // 🔧 el talento de reparar y el óleo (2026-10-12)
   if(b.dataset.alcarcaj){ FichaEquipo.alCarcaj(S, b.dataset.alcarcaj, equipoUi); return; }   // 🏹 las flechas especiales (2026-10-09)
   if(b.dataset.delcarcaj){ FichaEquipo.delCarcaj(S, b.dataset.delcarcaj, equipoUi); return; }

@@ -87,7 +87,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
 <script src="transformacion.js?v=explota1217b"></script>
-<script src="ficha-acciones.js?v=botica1217"></script>
+<script src="ficha-acciones.js?v=oleo1217"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261212tq2"></script>
 <script src="estado-preguntas.js"></script>
@@ -97,7 +97,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-zona.js"></script>
 <script src="asistente-mapa.js"></script>
 <script src="selector-estados.js?v=20261126tope"></script>
-<script src="ficha-equipo.js?v=20261202encant3"></script>
+<script src="ficha-equipo.js?v=oleo1217"></script>
 <script src="ficha-botin.js"></script>
 <script src="ppt.js"></script>
 <script src="escaneo-grupo.js"></script>
@@ -5985,6 +5985,23 @@ prueba('Reparar sin herrero (2026-10-12): el talento (2 despojos por punto, tope
   const enCombate = FichaEquipo.usarOleo(S, 'peto', {...ui, modoCombate: () => true});
   igual([tope, tras2, sinTope, oleoRoto, FichaCalculo.durActual(S.inventario[1]), S.inventario.some(i => i.id === 'ol'), enCombate],
     [3, [1, 4, 1, 4, 1], false, true, 4, false, false]);   // (el yelmo: 1 + 3 del Óleo = 4, de 6 desde el 2026-11-11)
+});
+prueba('🧴 Óleo reparador (2026-12-17, dueño): al consumirlo abre Equipo y mochila con las piezas dañadas brillando; las rotas no; en combate, no', async () => {
+  const peto = {id: 'peto', nombre: 'Peto', tipoItem: 'armadura_rigida', equipado: true, peso: 2, mods: [{stat: 'def', val: 2}], dur: 3, armRota: 2, durV: 2};
+  const roto = {id: 'roto', nombre: 'Yelmo', tipoItem: 'cabeza', equipado: true, peso: 1, mods: [], dur: 0, durV: 2};
+  const guante = {id: 'gu', nombre: 'Guantes viejos', tipoItem: 'manos', equipado: false, peso: 1, mods: [], dur: 2, durV: 2};
+  const oleo = {...CATALOGO_BASE.find(i => i.id === 'cat-oleo-reparador'), id: 'ol', unidades: 2};
+  const S = fichaBotonera({inventario: [peto, roto, guante, oleo]});
+  const h = FichaEquipo.html(S, {oleo: true}), h0 = FichaEquipo.html(S, {}), hc = FichaEquipo.html(S, {oleo: true, enCombate: true});
+  const abiertos = [], toasts = [];
+  const ui = {toast: t => toasts.push(t), abrirOleo: it => abiertos.push(it.id), modoCombate: () => false, cambio: () => {}};
+  await FichaAcciones.consumir(S, 'ol', false, ui);
+  await FichaAcciones.consumir(S, 'ol', false, {...ui, modoCombate: () => true});
+  igual([/class="equipo-oleo"/.test(h), /class="sil-rep" data-repoleo="peto"/.test(h), /data-repoleo="roto"/.test(h.split('equipo-reparar')[0]), /equipo-fila-rep/.test(h), /data-repoleo="gu"/.test(h),
+    /sil-cuerpo sil-oleo/.test(h), /te quedan 2/.test(h), /Yelmo: está rota/.test(h), /class="equipo-oleo"|class="sil-rep"/.test(h0), /class="equipo-oleo"/.test(hc), abiertos, /fuera de combate/.test(toasts[0] || ''), S.inventario.find(i => i.id === 'ol').unidades],
+    [true, true, false, true, true, true, true, true, false, false, ['ol'], true, 2]);
+  S.inventario = S.inventario.filter(i => i.id === 'ol');
+  cierto(/no tenés ninguna pieza dañada/.test(FichaEquipo.html(S, {oleo: true})), 'sin nada que reparar, lo dice y no gasta');
 });
 prueba('Un escudo abollado pierde Defensa como la armadura rota (dueño, 2026-10-12); un orbe no', () => {
   const esc = {id: 'esc2', nombre: 'Tapa', tipoItem: 'escudo_1m', equipado: true, peso: 1, mods: [{stat: 'def', val: 2}], armRota: 1};

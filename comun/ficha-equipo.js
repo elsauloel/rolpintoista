@@ -587,9 +587,9 @@ const FichaEquipo = (() => {
     const est = act <= 0 ? ' · ROTO (sin efectos)' : act <= 1 ? ' · a punto de romperse' : '';
     return `<div class="hint equipo-dur"${color ? ` style="color:${color};font-weight:700"` : ''} title="Durabilidad: ${esc(Combatiente.durTexto(it) || String(max))}.${pierde ? ` Cada punto ${armadura ? 'de armadura rota' : 'abollado'} le baja 1 a la Defensa de esta pieza.` : ''} Se repara fuera de combate (herrero de una tienda).">🔧 ${fmt(act)}/${fmt(max)}${rota}${est}</div>`;
   }
-  function filaHtml(it, boton, attrs){
+  function filaHtml(it, boton, attrs, cls){
     const tierColor = veCalidad() ? (TIER_COLOR[it.tier] || '') : '';   // el color del nombre delataba la calidad
-    return `<div class="equipo-fila"${attrs || ''}>
+    return `<div class="equipo-fila${cls ? ' ' + cls : ''}"${attrs || ''}>
     ${thumb(it)}
     <div class="equipo-info">
       <div class="cat-nombre"${tierColor ? ` style="color:${tierColor}"` : ''}>${esc(it.nombre)}</div>
@@ -656,6 +656,15 @@ const FichaEquipo = (() => {
     .sil-slot.sil-sobre{outline:2px solid #e0a45a;background:#4a3f2a}
     .sil-slot.sil-no{outline:2px solid #e06060;background:#4a2a2a}
     .sil-item{margin-top:2px}
+    .sil-rep{display:block;width:100%;margin-top:2px;padding:3px 4px;border-radius:6px;border:2px solid #7fe0a0;background:#1f4a32;color:#e8fff0;font:inherit;font-weight:700;cursor:pointer;animation:sil-rep-brilla 1.3s ease-in-out infinite;text-align:left}
+    .sil-rep:hover{background:#2a6644}
+    @keyframes sil-rep-brilla{0%,100%{box-shadow:0 0 3px 1px rgba(127,224,160,.45)}50%{box-shadow:0 0 12px 4px rgba(127,224,160,.9)}}
+    @media (prefers-reduced-motion: reduce){.sil-rep{animation:none;box-shadow:0 0 8px 3px rgba(127,224,160,.8)}}
+    .sil-oleo .sil-item{opacity:.45}
+    .equipo-oleo{margin:0 0 10px;padding:10px 12px;border-radius:10px;border:2px solid #7fe0a0;background:#173a28;color:#e8fff0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .equipo-oleo b{color:#b8ffd0}
+    .equipo-oleo .equipo-oleo-t{flex:1 1 260px}
+    .equipo-fila.equipo-fila-rep{outline:2px solid #7fe0a0;border-radius:8px;box-shadow:0 0 8px rgba(127,224,160,.6)}
     .sil-it{display:block}
     .sil-slot:has(details.sil-it){cursor:pointer}
     .sil-it>summary{list-style:none;cursor:pointer;border-radius:5px;padding:1px 2px}
@@ -720,6 +729,8 @@ const FichaEquipo = (() => {
   }
   // Un ítem puesto: su nombre (clic = el menú) y su detalle (hover).
   function silItemHtml(it, lugar, insignia, cargas, aMano){
+    // 🧴 Modo óleo (2026-12-17, dueño): la pieza que el óleo puede reparar brilla y se repara con un clic; las demás quedan apagadas.
+    if(silOleo && reparableOleo(it)) return `<button type="button" class="sil-rep" data-repoleo="${esc(it.id)}" title="Usar ${esc(silOleo.nombre)}: +${fmt(silOleo.n)} puntos de durabilidad (${fmt(FichaCalculo.durActual(it))}/${fmt(FichaCalculo.durMax(it))})">🧴 ${esc(it.nombre)} <span class="sil-insignia">${fmt(FichaCalculo.durActual(it))}/${fmt(FichaCalculo.durMax(it))} → +${fmt(silOleo.n)}</span></button>`;
     // 🗡🎒 (aMano) Lo que está en una vaina o una correa: no está equipado; se equipa desde ahí (sin No2 en combate) o vuelve a la mochila.
     const acciones = aMano
       ? `<button type="button" class="mini" data-toggle="${it.id}" title="Sacarlo de la ${esc(aMano)} y equiparlo (en combate, sin gastar No2)">Equipar</button><button type="button" class="mini" data-amano="${it.id}" title="Sacarlo de la ${esc(aMano)}: vuelve a la mochila">A la mochila</button>`
@@ -854,7 +865,7 @@ const FichaEquipo = (() => {
       <span>🖱 pasá el mouse: qué tiene · clic: Ver / Editar / Sacar</span>
       <span title="La ranura «Manos (armas, escudos y otros)»: 2 lugares; lo de dos manos ocupa los dos">✋ <b>Mano 1 / Mano 2</b>: armas, escudos y otros (lo que sostiene)</span>
       <span title="La ranura «Manos (guantes / defensa)»">🧤 <b>Guantes</b>: manos (guantes / defensa)</span></div>`;
-    return `<div class="sil-cuerpo">${SIL_SVG}
+    return `<div class="sil-cuerpo${silOleo ? ' sil-oleo' : ''}">${SIL_SVG}
       <div class="sil-zona" style="left:24px;top:168px">✋ En las manos</div>
       <div class="sil-zona" style="left:214px;top:14px">Equipado al cuerpo</div>
       ${mochilaSlot}${correasSlot}
@@ -936,6 +947,11 @@ const FichaEquipo = (() => {
   }
   function html(S, o){
     o = o || {};
+    const oleo = o.oleo && !o.enCombate ? oleosDe(S)[0] : null;
+    silOleo = oleo ? {nombre: oleo.nombre, n: num(oleo.oleoReparador)} : null;
+    try{ return htmlCuerpo(S, o, oleo); } finally { silOleo = null; }
+  }
+  function htmlCuerpo(S, o, oleo){
     const lupa = clave => (o.lupa && typeof lupaBotonHtml === 'function') ? lupaBotonHtml(clave) : '';
     const sl = slots(S);
     const equipados = (S.inventario || []).filter(i => i.equipado);
@@ -955,8 +971,9 @@ const FichaEquipo = (() => {
       ${items.map(it => {
         const info = slotOcupado(S, it);
         // 🧍 Se puede arrastrar a un lugar de la silueta (2026-11-25): lo equipa con este mismo botón (silArrastrar).
-        return filaHtml(it, `${typeof Intercambio !== 'undefined' ? Intercambio.botonDar(it, o && o.fichaId) + Intercambio.botonDespojos(it) : ''}${aManoBoton(S, it)}<button type="button" class="mini on" data-toggle="${it.id}" title="${info && info.ocupado ? 'El slot está lleno: te deja reemplazar o comparar' : 'Equipar'}">${info && info.ocupado ? 'Cambiar…' : 'Equipar'}</button>`,
-          ` draggable="true" data-sil-arrastra="${esc(it.id)}" data-sil-tipo="${esc(it.tipoItem)}"`);
+        const rep = oleo && reparableOleo(it) ? `<button type="button" class="mini on" data-repoleo="${esc(it.id)}" title="Usar ${esc(oleo.nombre)}: +${fmt(num(oleo.oleoReparador))} puntos de durabilidad">🧴 Reparar +${fmt(num(oleo.oleoReparador))}</button>` : '';
+        return filaHtml(it, `${rep}${typeof Intercambio !== 'undefined' ? Intercambio.botonDar(it, o && o.fichaId) + Intercambio.botonDespojos(it) : ''}${aManoBoton(S, it)}<button type="button" class="mini on" data-toggle="${it.id}" title="${info && info.ocupado ? 'El slot está lleno: te deja reemplazar o comparar' : 'Equipar'}">${info && info.ocupado ? 'Cambiar…' : 'Equipar'}</button>`,
+          ` draggable="true" data-sil-arrastra="${esc(it.id)}" data-sil-tipo="${esc(it.tipoItem)}"`, rep ? 'equipo-fila-rep' : '');
       }).join('')}
     </div>`;
     }).join('');
@@ -999,7 +1016,8 @@ const FichaEquipo = (() => {
     // 🧍 Lo equipado, en una silueta del cuerpo (2026-11-25, boceto aprobado por el dueño: docs/bocetos/equipo-silueta.*). La lista de antes
     // (`izq`, slot por slot) queda armada pero no se muestra: la silueta tiene lo mismo (hover = el detalle de la fila; clic = Ver / Editar / Sacar).
     void izq;
-    return `<style>${SIL_CSS}</style>` + resumen + estadoEquipoHtml(S, equipados) + pesoEq + repararHtml(S, !!(o.enCombate)) + `<div class="equipo-cols">
+    // 🧴 Con el óleo, solo el cartel y la silueta con la mochila (lo demás vuelve al cancelar o al reparar): así se ve enseguida qué brilla.
+    return `<style>${SIL_CSS}</style>` + (oleo ? oleoCartelHtml(S) : resumen + estadoEquipoHtml(S, equipados) + pesoEq + repararHtml(S, !!(o.enCombate))) + `<div class="equipo-cols">
     <div><h4 class="equipo-tit">Equipado</h4>${siluetaHtml(S, equipados)}${carcajHtml(S, o)}</div>
     <div><h4 class="equipo-tit">Mochila${typeof Intercambio !== 'undefined' ? ` <button type="button" class="mini" data-ix-abrir-dar="" title="Pasarle a otro personaje un ítem (también pociones y trofeos), DDE o despojos, o convertir un ítem en despojos (♻). En combate, solo a un aliado al lado (caído o no).">${esc(Intercambio.textoPasar ? Intercambio.textoPasar(o && o.fichaId) : '🤝 Pasar · ♻')}</button>` : ''}</h4>${der ? `<div class="hint sil-arr-hint">🖱 Arrastrá un ítem a su lugar en la silueta para equiparlo (si entra ahí).</div>${der}` : '<div class="hint">No hay nada equipable en la mochila.</div>'}</div>
   </div>`;
@@ -1016,6 +1034,22 @@ const FichaEquipo = (() => {
   const restoTalento = S => Math.max(0, topeTalento(S) - Math.max(0, num(S.reparadoTalento)));
   const oleosDe = S => [...(S.cinturon || []), ...(S.inventario || [])].filter(x => x && num(x.oleoReparador) > 0 && num(x.unidades ?? 1) > 0);
   const faltanDe = it => Math.max(0, FichaCalculo.durMax(it) - FichaCalculo.durActual(it));
+  const reparableOleo = it => !!it && FichaCalculo.durableItem(it) && !FichaCalculo.itemRoto(it) && faltanDe(it) > 0;
+  /* 🧴 Al usar el Óleo reparador (2026-12-17, dueño: «al consumirlo… tiene que abrirse el menú de equipo y mochila con la silueta… con destacados
+     los que se pueden reparar»): `html(S, {oleo: true})` pone arriba el cartel y hace brillar las piezas dañadas (equipadas y en la mochila); un clic
+     usa el óleo en esa. Las rotas no (el herrero o el talento). Quien muestra la ventana lleva el modo y lo apaga con `data-oleo-salir` o al reparar. */
+  let silOleo = null;
+  function oleoCartelHtml(S){
+    const oleos = oleosDe(S), oleo = oleos[0];
+    if(!oleo) return '';
+    const uds = oleos.reduce((a, x) => a + num(x.unidades ?? 1), 0), n = num(oleo.oleoReparador);
+    const rep = (S.inventario || []).filter(reparableOleo), rotas = (S.inventario || []).filter(i => FichaCalculo.durableItem(i) && FichaCalculo.itemRoto(i));
+    const txt = rep.length
+      ? `🧴 <b>${esc(oleo.nombre)}</b> (te ${uds === 1 ? 'queda 1' : `quedan ${fmt(uds)}`}): <b>tocá la pieza que brilla</b> para repararle ${fmt(n)} puntos de durabilidad.`
+      : `🧴 <b>${esc(oleo.nombre)}</b>: no tenés ninguna pieza dañada para reparar. El óleo no se gastó.`;
+    const nota = rotas.length ? `<div class="hint">💔 ${rotas.map(i => esc(i.nombre)).join(', ')}: ${rotas.length === 1 ? 'está rota' : 'están rotas'} y el óleo no alcanza (el herrero de una tienda o el talento de reparar).</div>` : '';
+    return `<div class="equipo-oleo"><div class="equipo-oleo-t">${txt}${nota}</div><button type="button" class="mini" data-oleo-salir="1">${rep.length ? 'Cancelar' : 'Cerrar'}</button></div>`;
+  }
   const danadas = S => (S.inventario || []).filter(i => FichaCalculo.durableItem(i) && faltanDe(i) > 0);
   const factorRoto = it => FichaCalculo.itemRoto(it) || it.reparoRoto ? RECARGO_ROTO : 1;
   function repararPuntos(it, q){
@@ -1179,6 +1213,6 @@ const FichaEquipo = (() => {
     <div style="display:flex;gap:8px;align-items:stretch">${col(equipado, 'Equipado')}${col(item, 'Nuevo')}</div>`;
   }
 
-  return {talentoReparar, topeTalento, restoTalento, repararHtml, repararTalento, usarOleo, repararClic, SLOT_DEFS, TIER_COLOR, veCalidad, STAT_COMPARABLE_LABEL, CATEGORIAS, CATEGORIA_LABEL, ranuras, mochilaUsada, capMochila, siRecibe, BASE_CINTURON, esFlecha, carcajDe, carcajReal, carcajHuerfano, acomodarCarcaj, costoCarcaj, CAP_CARCAJ_INCLUIDO, tieneArcoOBallesta, capCarcaj, carcajUsado, flechasDelCarcaj, alCarcaj, delCarcaj, gastarFlecha, devolverFlecha, flechaTxt, carcajHtml, cinturonUsado, capCinturon, cinturonLibre, cuantasEntran, opcionesCinturon, alCinturon, textoAlCinturon, aManoCap, aManoEntra, aManoApto, esEscudo, alternarAMano, slots, slotOcupado, defValor, statsComparables, danoDe, promDados, conCosto, equipar, reemplazar,
+  return {reparableOleo, oleoCartelHtml, talentoReparar, topeTalento, restoTalento, repararHtml, repararTalento, usarOleo, repararClic, SLOT_DEFS, TIER_COLOR, veCalidad, STAT_COMPARABLE_LABEL, CATEGORIAS, CATEGORIA_LABEL, ranuras, mochilaUsada, capMochila, siRecibe, BASE_CINTURON, esFlecha, carcajDe, carcajReal, carcajHuerfano, acomodarCarcaj, costoCarcaj, CAP_CARCAJ_INCLUIDO, tieneArcoOBallesta, capCarcaj, carcajUsado, flechasDelCarcaj, alCarcaj, delCarcaj, gastarFlecha, devolverFlecha, flechaTxt, carcajHtml, cinturonUsado, capCinturon, cinturonLibre, cuantasEntran, opcionesCinturon, alCinturon, textoAlCinturon, aManoCap, aManoEntra, aManoApto, esEscudo, alternarAMano, slots, slotOcupado, defValor, statsComparables, danoDe, promDados, conCosto, equipar, reemplazar,
     modTags, thumb, statTxt, html, slotLlenoHtml, compararHtml, manosDeSilueta, siluetaHtml, silElemIconoHtml, aManoReparto};
 })();

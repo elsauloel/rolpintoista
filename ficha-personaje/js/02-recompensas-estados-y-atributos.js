@@ -475,6 +475,8 @@ const consumoUi = {
   efecto: it => aplicarEfectoDeConsumo(it),
   tirarExtra: it => tirarExtraDeItem(it),
   colocarTrampa: it => colocarTrampaDeItem(it),
+  modoCombate: () => equipoUi.modoCombate(),
+  abrirOleo: () => abrirEquipoOleo(),   // 🧴 Equipo y mochila con las piezas para reparar (2026-12-17)
   cambio: lista => {
     if(lista.includes('inventario')) renderInventario(); else renderList('cinturon');
     if(lista.includes('efectos')) renderList('efectos');

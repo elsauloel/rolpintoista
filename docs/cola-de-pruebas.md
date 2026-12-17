@@ -21,7 +21,12 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 
 ### 🛠 Óleo reparador: que se entienda cómo se usa (dueño, 2026-12-17)
 
-- [ ] Dos jugadores lo consumieron y no entendieron cómo funciona. El dueño: al consumirlo, **desde la mochila o desde la Botonera**, tiene que
+- [x] **Hecho (2026-12-17)**: al consumirlo (desde la mochila o la Botonera) se abre Equipo y mochila solo con un cartel verde arriba, la
+  silueta y la mochila; las piezas dañadas brillan (en la silueta, un botón «🧴 Nombre 5/12 → +3»; en la mochila, la fila resaltada con
+  «🧴 Reparar +3») y un clic usa el óleo; las rotas no (el cartel lo dice). «Cancelar» vuelve a la ventana de siempre. En combate, avisa que es
+  fuera de combate. Sin nada dañado, lo dice y no se gasta. (`FichaEquipo.html(S, {oleo})`, `ui.abrirOleo` en `FichaAcciones.consumir`.)
+  Probado con clics en el mapa (Peto 5/12 → 8/12, sin la Armadura rota; el óleo 2 → 1).
+- Dos jugadores lo consumieron y no entendieron cómo funciona. El dueño: al consumirlo, **desde la mochila o desde la Botonera**, tiene que
   abrirse el menú de **equipo y mochila con la silueta**, donde se ven todos los objetos, con **destacados los que se pueden reparar** (los rotos), y
   ahí se elige cualquiera de ellos. Revisar cómo funciona hoy (`cat-oleo-reparador`, `FichaAcciones.repararArmadura`) y llevarlo a eso.
 

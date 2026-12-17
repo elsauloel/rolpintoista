@@ -571,3 +571,6 @@ creep. Lo usa el botón 📜 del token de un creep vinculado en el mapa.
   desapercibidas»): `CreepLupa.verCreep` arma una fila por habilidad (nombre, costo · apurar · CD, la descripción y el 📋 Detalle plegable), como la
   lista de un creep de la biblioteca; antes eran chips con todo en el globo. Vale también en el Ver del mapa.
 
+- **📋 En la ficha completa, las Habilidades van antes del equipo** (2026-12-17, dueño: «las habilidades tienen antes, donde hoy se ve EQUIPADOS, el
+  resto abajo»): en `cardHtml` (js/03), Atributos → Habilidades (con ＋ Habilidad) → Equipados → Res. a críticos, Pasivas, Recompensas, Cinturón,
+  Estados y Notas.

@@ -149,6 +149,15 @@ function cardHtml(sc){
         </div>
       </div>
 
+      <!-- Habilidades antes de Equipados (dueño, 2026-12-17). ＋ Habilidad en el encabezado, a la vista (dueño, 2026-11-19: «gris y al final, lo hace quedar medio desapercibido»). -->
+      <div class="editar-separador"><span>Habilidades</span><button type="button" class="hab-ejecutar sep-boton" data-addhab="${sc.id}">＋ Habilidad</button></div>
+
+      <div>
+        <div class="hab-list" style="margin-top:4px">
+          ${sc.habilidades.map(h => habHtml(sc, h)).join('')}
+        </div>
+      </div>
+
       <div class="editar-separador"><span>Equipados</span></div>
 
       ${((g, usadasMano, usadasCuerpo) => `
@@ -202,15 +211,6 @@ function cardHtml(sc){
 
       ${recompensasHtml(sc)}
       ${cinturonEditorHtml(sc)}
-
-      <!-- ＋ Habilidad en el encabezado, a la vista (dueño, 2026-11-19: «gris y al final, lo hace quedar medio desapercibido»). -->
-      <div class="editar-separador"><span>Habilidades</span><button type="button" class="hab-ejecutar sep-boton" data-addhab="${sc.id}">＋ Habilidad</button></div>
-
-      <div>
-        <div class="hab-list" style="margin-top:4px">
-          ${sc.habilidades.map(h => habHtml(sc, h)).join('')}
-        </div>
-      </div>
 
       <div>
         <div class="sect-label">Estados</div>

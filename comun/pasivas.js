@@ -47,7 +47,7 @@ const PASIVAS_BASE = [
   // de la explosión»; «se puede esquivar con dodge roll, siempre que tenga No2»; les pega también a sus aliados; puede dejar una zona). Se configura al
   // sumarla (comun/explota-morir.js, `explota`); lo hace el mapa (js/175) cuando el creep o la invocación cae. Para creeps e invocaciones
   // (dueño, 2026-12-17: «disponible tanto para creeps como para invocaciones, dentro de un rol misceláneo, que no ocupe ningún rol en específico»).
-  {poolId: 'explota-al-morir', nombre: 'Explota al morir', jobCosto: 2, etiquetas: ['misceláneas', 'cualquiera', 'ataque'], mods: [], configura: 'explota',
+  {poolId: 'explota-al-morir', nombre: 'Explota al morir', jobCosto: 2, etiquetas: ['cualquiera', 'ataque'], mods: [], configura: 'explota',
    explota: {dano: '2d6', tipo: 'fisico', directo: false, radio: 1, efectos: [], zona: null},
    detalle: 'Al caer, explota alrededor: daño a todos los que estén en la flor (rivales y aliados), que se esquiva con un dodge roll (si le quedan No2). Al sumarla se elige el daño y su tipo, los efectos, el tamaño y si deja una zona. ⚙ Automatizado: el mapa la hace estallar cuando cae (en los creeps).'},
   // 🕊 Vuela (2026-10-16, dueño: «Vuela debería ser una habilidad pasiva también… en la abeja»): da el estado Vuela, permanente.
@@ -230,7 +230,7 @@ const PASIVAS_BASE = [
    Reemplaza a las 5 categorías del asistente de personaje nuevo (CATEGORIAS_PASIVA / categoriaDePasiva, retiradas). */
 const FiltroPasivas = (() => {
   const GRUPOS = [
-    {id: 'rol', nombre: '🎭 Rol', comodin: 'cualquiera', tags: ['warrior', 'tanque', 'asalto', 'shooter', 'mago', 'support', 'debuffer', 'misceláneas', 'cualquiera']},
+    {id: 'rol', nombre: '🎭 Rol', comodin: 'cualquiera', tags: ['warrior', 'tanque', 'asalto', 'shooter', 'mago', 'support', 'debuffer', 'cualquiera']},
     {id: 'estilo', nombre: '🤺 Estilo', tags: ['cuerpo a cuerpo', 'distancia', 'mágico']},
     {id: 'funcion', nombre: '🧩 Función', tags: ['ataque', 'defensa', 'aguante', 'resistencias', 'curación', 'recursos', 'movilidad', 'turnos',
       'percepción', 'sigilo', 'en grupo', 'carga', 'control']},
@@ -239,7 +239,7 @@ const FiltroPasivas = (() => {
     {id: 'criatura', nombre: '🐾 Criatura', tags: ['criatura'], estricto: true},
   ];
   const ROTULO = {warrior: '⚔ Warrior', tanque: '🛡 Tanque', asalto: '🗡 Asalto', shooter: '🏹 Shooter', mago: '✨ Mago', support: '💚 Support',
-    debuffer: '🧿 Debuffer', 'misceláneas': '🎲 Misceláneas', cualquiera: '🌐 Cualquiera', criatura: '🐾 Criaturas y bestias', 'cuerpo a cuerpo': '🤜 Cuerpo a cuerpo', distancia: '🎯 Distancia', 'mágico': '🔮 Mágico',
+    debuffer: '🧿 Debuffer', cualquiera: '🌐 Cualquiera', criatura: '🐾 Criaturas y bestias', 'cuerpo a cuerpo': '🤜 Cuerpo a cuerpo', distancia: '🎯 Distancia', 'mágico': '🔮 Mágico',
     ataque: 'Ataque', defensa: 'Defensa', aguante: 'Aguante', resistencias: 'Resistencias', 'curación': 'Curación', recursos: 'Recursos',
     movilidad: 'Movilidad', turnos: 'Turnos', 'percepción': 'Percepción', sigilo: 'Sigilo', 'en grupo': 'En grupo', carga: 'Carga', control: 'Control'};
   const AYUDA = {ataque: 'Pegar más seguido o más fuerte: PdG, daño, crítico, Perfora, Rango', defensa: 'Que no te peguen o te peguen menos',
@@ -247,7 +247,7 @@ const FiltroPasivas = (() => {
     'curación': 'Curar a otros (o curar mejor)', recursos: 'No2 y SP: más, o que vuelvan', movilidad: 'Moverse mejor o distinto',
     turnos: 'La iniciativa y el orden de turnos', 'percepción': 'Ver, notar, encontrar lo escondido', sigilo: 'Que no te noten',
     'en grupo': 'Depende de los aliados o los ayuda', carga: 'Mochila y cinturón', control: 'Frenar, mover o trabar al rival',
-    cualquiera: 'Le sirve a cualquiera', 'misceláneas': 'Las que no son de ningún rol en particular (Explota al morir…)', criatura: 'Pasivas de criaturas y bestias: Vuela, Zumbido…'};
+    cualquiera: 'Le sirve a cualquiera', criatura: 'Pasivas de criaturas y bestias: Vuela, Zumbido…'};
   const TODAS = new Set(GRUPOS.flatMap(g => g.tags));
   const norm = t => String(t == null ? '' : t).trim().toLowerCase();
   const nuevas = et => (Array.isArray(et) ? et : []).map(norm).filter(t => TODAS.has(t));
@@ -334,7 +334,7 @@ const FiltroPasivas = (() => {
     return true;
   }
   // El rol de una clase del asistente de personaje nuevo (P315: abre con ese rol marcado). Las clases se llaman como los roles.
-  const rolDeClase = claseId => { const t = norm(claseId); return GRUPOS[0].tags.includes(t) && t !== 'cualquiera' && t !== 'misceláneas' ? t : ''; };
+  const rolDeClase = claseId => { const t = norm(claseId); return GRUPOS[0].tags.includes(t) && t !== 'cualquiera' ? t : ''; };
   function css(){
     if(typeof document === 'undefined' || document.getElementById('fp-css')) return;
     const s = document.createElement('style'); s.id = 'fp-css';

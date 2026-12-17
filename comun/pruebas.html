@@ -131,7 +131,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="aviso-propuestas.js"></script>
 <script src="creep-editor.js?v=golpe1215"></script>
 <script src="ficha-lite.js?v=20261214hab1"></script>
-<script src="pasivas.js?v=explota1217b"></script>
+<script src="pasivas.js?v=sinmisc1217"></script>
 <script src="explota-morir.js?v=con1217"></script>
 <script src="skills-clase.js?v=estelas1215b"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
@@ -7972,7 +7972,7 @@ prueba('personaje nuevo: pool custom (2 de Job), una habilidad propia armada en 
   v.ir('Equipo'); const dde300 = v.q('#ap-dde').value; v.escribir('#ap-dde', '450');
   v.ir('Resumen'); v.clic('[data-pap="crear"]'); await new Promise(r => setTimeout(r, 0));
   igual([pedida, trasCrear, armada, conPool, chips.length, recursos, datos && datos.habilidades.map(h => h.nombre + ' ' + h.jobCosto), FiltroPasivas.sugeridas({mods: [{stat: 'resmg', val: 1}]}), FiltroPasivas.sugeridas({regenHp: 2}), dde300, datos && datos.meta.dde],
-    [null, 'Job: 2 de 3 (habilidades + pasivas)', true, 'Job: 4 de 3 (habilidades + pasivas) · 1 de más', 26, ['Reserva de poder', 'Recuperación mental', 'Impulso', 'Drenar esencia', 55], ['Mi grito 2', 'Rayo casero 2'], ['resistencias'], ['aguante'], '300', 450]);
+    [null, 'Job: 2 de 3 (habilidades + pasivas)', true, 'Job: 4 de 3 (habilidades + pasivas) · 1 de más', 25, ['Reserva de poder', 'Recuperación mental', 'Impulso', 'Drenar esencia', 55], ['Mi grito 2', 'Rayo casero 2'], ['resistencias'], ['aguante'], '300', 450]);
 });
 prueba('personaje nuevo (P315): las pasivas abren con el rol de la clase elegida marcado; se saca con un clic, cambiar la clase cambia el rol y «Limpiar» vacía el buscador', () => {
   const asis = AsistentePersonaje.abrir({
@@ -9151,16 +9151,16 @@ prueba('🎲 dar al azar (2026-12-17): qué puede salir según el tipo, la calid
   const r = DarJugador.azarRodillo(pool, res);
   igual([r.opciones.length, r.opciones[r.elegido].nombre, /Golpe de suerte/.test(r.opciones[r.elegido].extra)], [5, '🔵 Yelmo', true]);
 });
-prueba('💥 explota al morir para creeps e invocaciones (2026-12-17): rol 🎲 Misceláneas, que sale con cualquier rol; la invocación la publica en su resumen y el mapa la hace estallar al morir', async () => {
+prueba('💥 explota al morir para creeps e invocaciones (2026-12-17): de Cualquiera (sin rol propio: se quitó Misceláneas, 2026-12-17); la invocación la publica en su resumen y el mapa la hace estallar al morir', async () => {
   const F = FiltroPasivas, p = PASIVAS_BASE.find(x => x.poolId === 'explota-al-morir');
   const de = (f, o) => PASIVAS_BASE.filter(x => F.pasa(x.etiquetas, f, o)).map(x => x.nombre);
   const cfg = {dano: '1d6', tipo: 'toxico', radio: 1, efectos: [{nombre: 'Veneno', pct: 100, turnos: 2}], zona: null};
   const inv = {id: 'i1', nombre: 'Abeja', pasivas: [pasivaParaCombatiente({...p, explota: cfg}, 'p1')]};
   const traer = async a => (await fetch(a, {cache: 'no-store'})).text();
   const [res, m54, m175, f04, fh] = await Promise.all(['ficha-resumen.js', '../vtt-hexgrid/js/54-soltarse-al-empezar.js', '../vtt-hexgrid/js/175-explota-morir.js', '../ficha-personaje/js/04-invocaciones.js', '../ficha-personaje/ficha.html'].map(traer));
-  igual([p.etiquetas, F.rotulo('misceláneas'), de(['misceláneas']).includes('Explota al morir'), de(['warrior']).includes('Explota al morir'), de(['warrior'], {cualquiera: false}).includes('Explota al morir'),
-    F.rolDeClase('misceláneas'), inv.pasivas[0].explota.tipo, F.GRUPOS[0].tags.includes('misceláneas')],
-    [['misceláneas', 'cualquiera', 'ataque'], '🎲 Misceláneas', true, true, false, '', 'toxico', true]);
+  igual([p.etiquetas, de(['cualquiera']).includes('Explota al morir'), de(['warrior']).includes('Explota al morir'), de(['warrior'], {cualquiera: false}).includes('Explota al morir'),
+    inv.pasivas[0].explota.tipo, F.GRUPOS[0].tags.includes('misceláneas')],
+    [['cualquiera', 'ataque'], true, true, false, 'toxico', false]);
   cierto(res.includes('explotaPasiva: {...ExplotaMorir.normalizar(ep.explota)'), 'el resumen de la invocación publica la configuración');
   cierto((await traer('../vtt-hexgrid/js/01-base-y-mapas.js')).includes('{explotaPasiva: inv.explotaPasiva}') && m54.includes('explotaInvocacionEstallar(t, r.explotaPasiva, ficha, acido)') && /function explotaInvocacionEstallar\(/.test(m175), 'el mapa la hace estallar al sacar la invocación muerta');
   cierto(f04.includes("datos.configura === 'explota'") && fh.includes('explota-morir.js'), 'la ficha pide configurarla al sumarla a una invocación');

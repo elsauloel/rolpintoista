@@ -56,6 +56,10 @@ historia.
 mueva, se desactive el modo»): `moverTokenLibre` (js/07) pone `moverLibre = null` apenas cambia la casilla; para otro movimiento, M o 🦶 otra vez.
 Lo de «el modo sigue prendido después de cada movimiento» de más abajo quedó viejo.
 
+**⏸ «Traer tokens» avisa de los creeps sin token** (2026-12-17, dueño): después de armar el orden, `iniciativaAvisoSinToken` (js/04) busca los creeps
+de este mapa sin token y no caídos (`creepsSinTokenEnMapa`, con `CreepsMapas.mapaDe`) y pregunta «… son de este mapa pero no tienen token» con «👹 Traerlos
+al tablero…» (`traerCreepsElegidos` y, cuando aparecen los tokens, `iniciativaPonerTodos({sinAviso: true})`) o «Seguir sin ellos». Solo el GM.
+
 **👑 El jefe, con corona** (2026-12-16, dueño: «al marcar a un creep como jefe, encima del token aparezca una coronita, y que el token tenga un glow
 sutil en el borde»; `js/174-jefe-corona.js`): `jefe` va en lo público del creep (`CreepCalculo.tarjetaPublica`, lo copia `escucharVinculables` js/09);
 js/05 llama a `jefeGlowDibujar` (resplandor dorado quieto antes del borde; no si está caído) y `jefeCoronaDibujar` (la coronita arriba del lado de

@@ -380,10 +380,33 @@ function ordenarIniciativa(lista){
 function iniciativaOcupaLugar(id){ const t = tokens.get(id); return !t || OrdenTurnos.ocupaLugar(t, vinculo(t)); }
 // Traer tokens: todos los del mapa que ocupan lugar (los que no, como el tótem o el estandarte, se quedan afuera y, si estaban, salen). Lo que el GM
 // sacó con la ✕ tampoco (P328: queda afuera hasta que lo sume con ➕ o se vacíe el orden).
-function iniciativaPonerTodos(){
+async function iniciativaPonerTodos(o){
   const previos = new Map(iniciativa.orden.map(o => [o.id, o]));
   const lista = [...tokens.keys()].filter(id => iniciativaOcupaLugar(id) && !OrdenTurnos.sacado(iniciativa, id)).map(id => ({...(previos.get(id) || {}), id, valor: num(previos.get(id) && previos.get(id).valor), oculto: !!(previos.get(id) && previos.get(id).oculto)}));
-  guardarIniciativa({orden: ordenSerial(ordenarIniciativa(lista)), turno: 0, actuaron: [], empezados: [], demoras: {}, repite: null, ordenPendientes: [], ordenUsados: null, mufas: {}});   // (`iniciado` se conserva: sumar un token a mitad de combate no vuelve a ofrecer «Iniciar combate»)
+  await guardarIniciativa({orden: ordenSerial(ordenarIniciativa(lista)), turno: 0, actuaron: [], empezados: [], demoras: {}, repite: null, ordenPendientes: [], ordenUsados: null, mufas: {}});   // (`iniciado` se conserva: sumar un token a mitad de combate no vuelve a ofrecer «Iniciar combate»)
+  if(!(o && o.sinAviso)) await iniciativaAvisoSinToken();
+}
+// ⏸ «Traer tokens» solo suma lo que está en el mapa (2026-12-17, dueño: «trajo a algunos al mapa y otros siguen figurando fuera del tablero y no
+// entiendo bien por qué»): si quedan creeps de este mapa sin token (en GM Tools, «⏸ fuera del tablero»), avisa y ofrece traerlos. Los caídos no cuentan.
+function creepsSinTokenEnMapa(){
+  if(!soyGM || typeof creepsPub === 'undefined' || typeof CreepsMapas === 'undefined') return [];
+  const ids = new Set([...mapasLista.keys(), MAPA_PRINCIPAL]);
+  const conToken = new Set([...tokens.values()].filter(t => t.tipo === 'creep' && t.fichaId).map(t => t.fichaId));
+  return [...creepsPub.entries()].filter(([id, c]) => c && !conToken.has(id) && !(c.resumen && c.resumen.muerto) && CreepsMapas.mapaDe(c, ids) === mapaMostrado)
+    .map(([id, c]) => ({id, nombre: c.nombre || 'Creep'}));
+}
+async function iniciativaAvisoSinToken(){
+  const faltan = creepsSinTokenEnMapa();
+  if(!faltan.length) return;
+  const nombres = faltan.map(c => c.nombre), lista = nombres.length > 1 ? nombres.slice(0, -1).join(', ') + ' y ' + nombres[nombres.length - 1] : nombres[0];
+  const r = await Confirmar.elegir(`${faltan.length === 1 ? `${lista} es de este mapa pero no tiene token` : `${lista} son de este mapa pero no tienen token`}, así que no ${faltan.length === 1 ? 'entró' : 'entraron'} al orden de turnos («Traer tokens» solo suma lo que está en el tablero).`,
+    {titulo: 'Creeps fuera del tablero', icono: '⏸', no: 'Seguir sin ellos', opciones: [
+      {valor: 'traer', texto: '👹 Traerlos al tablero…', detalle: 'Se abre «Traer creeps» (salen ocultos, en el centro de lo que ves) y después entran al orden de turnos.'}]});
+  if(r !== 'traer') return;
+  const antes = new Set(tokens.keys());
+  await traerCreepsElegidos();
+  for(let i = 0; i < 25 && ![...tokens.keys()].some(id => !antes.has(id)); i++) await new Promise(ok => setTimeout(ok, 200));
+  if([...tokens.keys()].some(id => !antes.has(id))) await iniciativaPonerTodos({sinAviso: true});
 }
 
 // Mover a mano una fila del orden de turnos (▲ ▼, solo GM): los dos cambian de lugar y nadie gana ni pierde su turno de la ronda (dueño,

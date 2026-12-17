@@ -1885,6 +1885,7 @@ async function modoPasarARondas(){
 // Pasar el mapa a Combate o a narrativo (el switch de arriba, y «▶ Iniciar combate» si el mapa estaba en narrativo). → true si se pudo.
 async function modoPasarA(nuevo){
   if(!soyGM) return false;
+  if(nuevo === 'combate' && modoMapa !== 'combate') await nieblaOfrecerAlCombate();   // 🌫 (abajo)
   try{
     await TokensAuto.ponerModo(mapaMostrado, nuevo);   // la misma escritura que usa el fin del combate para volver a narrativo (comun/tokens-auto.js)
     if(nuevo === 'combate' && !iniciandoCombate && typeof arranqueEmpezar === 'function') await arranqueEmpezar();   // ⚔ la tirada de iniciativa de todos (js/146)
@@ -1901,6 +1902,16 @@ async function modoPasarA(nuevo){
     toast('No se pudo cambiar el modo del mapa');
     return false;
   }
+}
+
+/* 🌫 Pasar a Combate con la niebla apagada (dueño, 2026-12-17: «si la niebla está desactivada, al poner en modo combate te avise: la niebla está
+   desactivada, ¿querés activarla? Sí, no»; pasó en «minas final», que tenía la niebla apagada). Pregunta antes de cambiar el modo; «No» sigue igual. */
+async function nieblaOfrecerAlCombate(){
+  if(!soyGM || nieblaActiva) return;
+  const si = await Confirmar.preguntar('La niebla está desactivada en este mapa. ¿Querés activarla?', {titulo: '🌫 Niebla', si: 'Sí, activarla', no: 'No'});
+  if(!si) return;
+  try{ await fbDb.doc(fbRutaCampana(rutaMapaEstado('niebla'))).set({activa: true, actualizado: firebase.firestore.FieldValue.serverTimestamp()}, {merge: true}); }
+  catch(err){ console.error('No se pudo prender la niebla:', err); toast('No se pudo prender la niebla'); }
 }
 
 /* ⚔ Empieza un combate: la cuenta de ataques «de este turno» arranca en cero para todos (dueño, 2026-11-20, jugando: «Rocardo empezó su turno, el primer

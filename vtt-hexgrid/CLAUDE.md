@@ -52,6 +52,9 @@ historia.
   (js/78), y no da oportunidad (js/06). Al pasar a 0, `escucharTokens` (js/09) llama a `sueltoRotoAviso(id)` en la pantalla de quien lo puso:
   «💥 X se rompió… ¿Lo sacás del mapa?» (Sacarlo / Dejarlo). Dudas: P346 (¿espalda?), P347 (si no estaba conectado).
 
+**🌫 Pasar a Combate con la niebla apagada** (2026-12-17, dueño): `modoPasarA('combate')` (js/04), si el mapa no estaba en combate y la niebla está
+apagada, pregunta antes «La niebla está desactivada en este mapa. ¿Querés activarla?» (`nieblaOfrecerAlCombate`): Sí la prende; No sigue igual.
+
 **🦶 Mover libre se apaga solo al mover** (2026-12-16, dueño: «al soltar el token después de arrastrarlo, o al clickear en el hex de destino y se
 mueva, se desactive el modo»): `moverTokenLibre` (js/07) pone `moverLibre = null` apenas cambia la casilla; para otro movimiento, M o 🦶 otra vez.
 Lo de «el modo sigue prendido después de cada movimiento» de más abajo quedó viejo.

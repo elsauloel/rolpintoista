@@ -4296,6 +4296,6 @@ de verdad (salir del área) y que un creep adentro no reciba nada.
 
 - **⏱ El «✔ Aplicar» de los efectos se aprieta solo** (2026-12-17, `comun/duelo.js` `efAutoArmar`): falta con clics: un golpe con Empujón y Sentado; sin tocar nada, a los 12 s se aplican solos (una sola vez), y si ataca un personaje cuyo jugador no está, los aplica el GM a los 25 s.
 
-- [ ] **💀 Huele la muerte (2026-12-17, el Cóndor maldito)** — con el Cóndor maldito en el mapa, usar Robar el aliento o Sanguijuela contra un personaje
-  con la mitad de la vida o menos: la tirada tiene que decir «+2 Huele la muerte» (y el detalle, solo para el GM). Con más de la mitad, nada. Con el Pico
-  (PdG común), nada. Probado solo con las pruebas automáticas (que el creep la tenga); falta verlo en un duelo real.
+- [x] **💀 Huele la muerte (2026-12-17, el Cóndor maldito)** — probado en el mapa (2026-12-17): Robar el aliento contra Blanco J1 con 20/50 de vida →
+  la PdG.Esp dice «1d12+1 +2 Huele la muerte»; con 40/50, no suma nada. Ojo: la fórmula de la tirada en la Mesa la ven también los jugadores (igual
+  que el Ojo de carancho).

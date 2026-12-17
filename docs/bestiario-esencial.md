@@ -439,8 +439,24 @@ Vuela. Graznido que baja la puntería y Presagio que marca a un rival.
 Escupitajo asqueroso: tóxico, y además baja la puntería del que lo recibe. (dueño, 2026-12-15: el escupitajo no hace daño físico; va como
 debuffer, no de rango)
 
+> 📝 **Propuesta (2026-12-17, sin aprobar)**. Vara D2 Tóxico (Con 8 · Fue 2 · Agi 6 · Des 5 · Esp 12, con SP). **Escupitajo de guanaco** (arma natural
+> como una varita, sin daño físico): su PdG especial contra la Evasión, 1d4 de daño tóxico directo y 50 % de Veneno 1; 3 SP. **Lana de guanaco**:
+> Defensa +2, Defensa especial +1, Res. tóxico +2. Habilidades (elegir 2): **Escupitajo asqueroso** (nueva, sobre Escalofrío: contra la Evasión; si
+> pega, 1d4 tóxico directo, Veneno 1 y Asqueado −2 a la PdG hasta el final de su próximo turno; 1 No2 + 3 SP o cooldown 3) · **Escupitajo a los ojos**
+> (Cegar: 2d4 y Ceguera 1 turno; 2 No2 + 3 SP o cooldown 4) · **Escupitajo ácido** (Corroer, ya en el pool: 2d6 ácido y Armadura rota; 2 No2 + 3 SP o
+> cooldown 4) · **Revolcón** (Polvareda: nube de 7 que tapa la vista, Sigilo y 3 casillas gratis; 3 No2 + 3 SP o cooldown 4). Pasivas (elegir 1):
+> **Puntería arcana** · **Ojo de carancho** · **Escupe y se aleja** (nueva: después de un escupitajo, se mueve 1 casilla gratis y sin oportunidad).
+
 **🦅 Cóndor carroñero ✦** — ave · vara D3 Ladrón de fuerzas
 Vuela en círculos sobre el más débil, lo marca y le roba las fuerzas.
+
+> 📝 **Propuesta (2026-12-17, sin aprobar)**. Vara D3 Ladrón de fuerzas (Con 8 · Fue 2 · Agi 7 · Des 4 · Esp 12, con SP). **Vuela** (rasgo de familia).
+> **Pico carroñero**: Tipo 4, 1 dado, 50 % de Sangrado. **Plumaje negro**: Defensa +2, Defensa especial +1, PdG especial +1 (lo del Grimorio).
+> Habilidades (elegir 2): **Vuelo en círculos** (nueva, sobre Marcar: su PdG especial contra la Res. especial; si gana, Marcado 3 turnos y sus
+> aliados +1 a la PdG contra él; 1 No2 + 2 SP o cooldown 3) · **Robar el aliento** (pool: 1d6 siniestro y 1 No2 + 1 cada 5 de diferencia; 2 No2 + 3 SP
+> o cooldown 4) · **Picotear la carroña** (Sanguijuela: 2d6 siniestro, se cura la mitad, queda pegada 4 turnos; 2 No2 + 3 SP o cooldown 4) ·
+> **Presagio de muerte** (Maldición debilitante: 1d6 siniestro, Debilitado y Lento 2 turnos; 2 No2 + 3 SP o cooldown 4). Pasivas (elegir 1):
+> **Ojo de carancho** · **Reserva de poder** · **Huele la muerte** (nueva: +2 a su PdG especial contra un rival con la mitad de la vida o menos).
 
 ---
 

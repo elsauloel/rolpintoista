@@ -78,7 +78,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-habilidades.js?v=20261212mg1"></script>
 <script src="ficha-guardado.js?v=excj1215"></script>
 <script src="ficha-botonera.js"></script>
-<script src="ficha-resumen.js?v=explota1217b"></script>
+<script src="ficha-resumen.js?v=con1217"></script>
 <script src="ficha-sesion.js"></script>
 <script src="inv-calculo.js?v=20261214su4"></script>
 <script src="inv-botonera.js?v=20261206sum3"></script>
@@ -132,7 +132,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-editor.js?v=golpe1215"></script>
 <script src="ficha-lite.js?v=20261214hab1"></script>
 <script src="pasivas.js?v=explota1217b"></script>
-<script src="explota-morir.js?v=evaexpl1217"></script>
+<script src="explota-morir.js?v=con1217"></script>
 <script src="skills-clase.js?v=estelas1215b"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=excj1215"></script>
@@ -9161,12 +9161,14 @@ prueba('💥 explota al morir para creeps e invocaciones (2026-12-17): rol 🎲 
   igual([p.etiquetas, F.rotulo('misceláneas'), de(['misceláneas']).includes('Explota al morir'), de(['warrior']).includes('Explota al morir'), de(['warrior'], {cualquiera: false}).includes('Explota al morir'),
     F.rolDeClase('misceláneas'), inv.pasivas[0].explota.tipo, F.GRUPOS[0].tags.includes('misceláneas')],
     [['misceláneas', 'cualquiera', 'ataque'], '🎲 Misceláneas', true, true, false, '', 'toxico', true]);
-  cierto(res.includes('explotaPasiva: ExplotaMorir.normalizar(ep.explota)'), 'el resumen de la invocación publica la configuración');
+  cierto(res.includes('explotaPasiva: {...ExplotaMorir.normalizar(ep.explota)'), 'el resumen de la invocación publica la configuración');
   cierto((await traer('../vtt-hexgrid/js/01-base-y-mapas.js')).includes('{explotaPasiva: inv.explotaPasiva}') && m54.includes('explotaInvocacionEstallar(t, r.explotaPasiva, ficha, acido)') && /function explotaInvocacionEstallar\(/.test(m175), 'el mapa la hace estallar al sacar la invocación muerta');
   cierto(f04.includes("datos.configura === 'explota'") && fh.includes('explota-morir.js'), 'la ficha pide configurarla al sumarla a una invocación');
   // 🎯 Primero la Evasión contra la tirada de la explosión, después el dodge roll (dueño, 2026-12-17).
-  const sec = await traer('../vtt-hexgrid/js/118-secuencia-area.js'), hx = ExplotaMorir.hab({...cfg, pdg: 14}, 'Rata');
-  igual([ExplotaMorir.normalizar({}).pdg, ExplotaMorir.normalizar({pdg: 99}).pdg, hx.explotaPdg, Duelo.limpiarHab(hx).explotaPdg, /tira primero su Evasión/.test(ExplotaMorir.texto(cfg))], [10, 60, 14, 14, true]);
+  const sec = await traer('../vtt-hexgrid/js/118-secuencia-area.js'), hx = ExplotaMorir.hab(cfg, 'Rata', null, 14);
+  igual([hx.explotaPdg, Duelo.limpiarHab(hx).explotaPdg, ExplotaMorir.hab(cfg, 'Rata', null, 99).explotaPdg, /Evasión contra la Constitución de quien explota/.test(ExplotaMorir.texto(cfg))], [14, 14, 60, true]);
+  // la invocación publica su Constitución; el mapa, una sola explosión (la de la abeja, sin el estallido del Meteoro)
+  cierto(res.includes("con: Math.max(0, Math.round(typeof InvCalculo !== 'undefined' ? num(InvCalculo.statValor(inv, 'con'))") && m175.includes("CreepCalculo.statValor(sc, 'con')") && m175.includes('if(!animada && typeof explosionEmpezar'), 'Constitución y una sola explosión');
   cierto(sec.includes("hab.estalla && num(hab.explotaPdg) > 0") && sec.includes("contra: [{modo: 'eva', stat: 'eva', etq: 'Evasión'}]"), 'la secuencia tira la Evasión antes del «¿esquiva?»');
   // 🧪 La animación de la abeja, del color del elemento (2026-12-17): el creep la hace antes del área y la invocación al morir (js/54).
   const fx = await traer('../vtt-hexgrid/js/158-acido-fx.js');

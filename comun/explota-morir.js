@@ -30,7 +30,7 @@ const ExplotaMorir = (() => {
     siniestro: {nombre: 'sombras', dano: '1d4', estado: '', color: '#6b4a8a'},
     luz: {nombre: 'resplandor', dano: '', estado: 'Encandilado', color: '#f3e7a8'}
   };
-  const DEF = {dano: '2d6', pdg: 10, tipo: 'fisico', directo: false, radio: 1, efectos: [], zona: null};
+  const DEF = {dano: '2d6', tipo: 'fisico', directo: false, radio: 1, efectos: [], zona: null};
   const tipoOk = t => TIPOS.some(([k]) => k === t) ? t : 'fisico';
   const formulaOk = f => { const s = String(f || '').replace(/\s+/g, '').slice(0, 20); return /^(\d*d\d+|\d+)([+-](\d*d\d+|\d+))*$/i.test(s) ? s : ''; };
   function zonaDe(tipo){ const z = ZONA[tipoOk(tipo)]; return {turnos: 2, dano: z.dano, estado: z.estado}; }
@@ -41,7 +41,7 @@ const ExplotaMorir = (() => {
       nombre: String(e.nombre).trim().slice(0, 40), pct: Math.max(10, Math.min(100, Math.round(n(e.pct) / 10) * 10 || 100)),
       turnos: Math.max(0, Math.min(10, Math.round(n(e.turnos)))), stacks: Math.max(0, Math.min(10, Math.round(n(e.stacks))))}));
     const z = c.zona && typeof c.zona === 'object' ? c.zona : null;
-    return {dano: formulaOk(c.dano) || DEF.dano, pdg: c.pdg === undefined || c.pdg === null || c.pdg === '' ? DEF.pdg : Math.max(1, Math.min(60, Math.round(n(c.pdg)) || DEF.pdg)), tipo, directo: !!c.directo, radio: Math.max(1, Math.min(3, Math.round(n(c.radio)) || 1)), efectos,
+    return {dano: formulaOk(c.dano) || DEF.dano, tipo, directo: !!c.directo, radio: Math.max(1, Math.min(3, Math.round(n(c.radio)) || 1)), efectos,
       zona: z ? {turnos: Math.max(1, Math.min(6, Math.round(n(z.turnos)) || 2)), dano: formulaOk(z.dano), estado: String(z.estado || '').trim().slice(0, 40)} : null};
   }
   const casillas = r => 1 + 3 * r * (r + 1);   // 1 → 7 (la flor), 2 → 19, 3 → 37
@@ -58,11 +58,12 @@ const ExplotaMorir = (() => {
     c = normalizar(c);
     const def = c.tipo === 'fisico' ? (c.directo ? 'directo, sin la Defensa' : 'lo frena la Defensa') : (c.directo ? `directo: solo lo frena la Res. ${NOMBRE[c.tipo].replace(/^de /, '')}` : 'lo frena la Defensa especial');
     return `Al caer, explota: ${c.dano} de daño ${NOMBRE[c.tipo]} (${def}) a todos los de alrededor, rivales y aliados, en ${c.radio === 1 ? 'flor (7 casillas)' : `radio ${c.radio} (${casillas(c.radio)} casillas)`}`
-      + `${c.efectos.length ? ', y ' + c.efectos.map(efectoTxt).join(', ') : ''}. Cada uno tira primero su Evasión contra la explosión (tirada ${c.pdg}); quien la gana puede salir con un dodge roll (si le quedan No2). ${zonaTxt(c)}`
+      + `${c.efectos.length ? ', y ' + c.efectos.map(efectoTxt).join(', ') : ''}. Cada uno tira primero su Evasión contra la Constitución de quien explota; quien la gana puede salir con un dodge roll (si le quedan No2). ${zonaTxt(c)}`
       + ' ⚙ Automatizado: el mapa la hace estallar cuando cae.';
   }
   // El área para el mapa (vtt-hexgrid/js/13 dueloElegirAreaMapa → la secuencia de js/118 con `estalla`).
-  function hab(c, nombre, statDe){
+  // `con`: la Constitución de quien explota (dueño, 2026-12-17: «la determina la constitución del personaje que explota»): la tirada contra la Evasión.
+  function hab(c, nombre, statDe, con){
     c = normalizar(c);
     const nom = `💥 ${String(nombre || 'El creep').slice(0, 40)} explota`;
     const z = c.zona, zb = ZONA[c.tipo];
@@ -71,7 +72,7 @@ const ExplotaMorir = (() => {
       efectos: c.efectos.map(e => ({nombre: e.nombre, caras: e.pct >= 100 ? 1 : 10, exitos: e.pct >= 100 ? 1 : Math.round(e.pct / 10),
         ...(e.turnos ? {turnos: e.turnos} : {}), ...(e.stacks ? {stacks: e.stacks} : {}),
         spec: {nombre: e.nombre, ...(e.turnos ? {turnos: e.turnos} : {}), ...(e.stacks ? {stacks: e.stacks} : {})}})),   // el estado que pone (si no, sale «a mano»)
-      soloDodge: true, meteoro: true, estalla: {tipo: c.tipo, icono: ICONO[c.tipo]}, explotaPdg: c.pdg, fuegoAmigo: true,
+      soloDodge: true, meteoro: true, estalla: {tipo: c.tipo, icono: ICONO[c.tipo]}, explotaPdg: Math.max(1, Math.min(60, Math.round(n(con)) || 1)), fuegoAmigo: true,
       ...(z ? {zonaQueda: {turnos: z.turnos, nombre: zb.nombre, color: zb.color, altura: 'piso', ...(z.dano ? {dano: z.dano, tipoDano: c.tipo} : {}),
         ...(z.estado ? {estado: {nombre: z.estado}} : {}), ...(c.directo ? {directo: true} : {})}} : {})};
   }
@@ -121,8 +122,7 @@ const ExplotaMorir = (() => {
           <select data-exm-k="tipo">${TIPOS.map(([k, t]) => `<option value="${k}"${k === c0.tipo ? ' selected' : ''}>${t}</option>`).join('')}</select>
           <label><input type="checkbox" data-exm-k="directo"${c0.directo ? ' checked' : ''}> directo</label></div>
         <div class="exm-hint">Directo: no lo frena la Defensa (ni la especial), solo la resistencia a ese tipo.</div>
-        <div class="exm-fila"><b>Tirada</b><input type="number" data-exm-k="pdg" min="1" max="60" value="${c0.pdg}" title="Contra la Evasión de cada uno"> contra la Evasión</div>
-        <div class="exm-hint">Primero cada uno tira su Evasión contra esta tirada: quien la gana puede intentar salir con un dodge roll; quien pierde, se la come.</div>
+        <div class="exm-hint">Primero cada uno tira su Evasión contra la Constitución de quien explota: quien la gana puede intentar salir con un dodge roll; quien pierde, se la come.</div>
         <div class="exm-fila"><b>Tamaño</b><select data-exm-k="radio">${[1, 2, 3].map(r => `<option value="${r}"${r === c0.radio ? ' selected' : ''}>${r === 1 ? 'Flor (7 casillas)' : `Radio ${r} (${casillas(r)} casillas)`}</option>`).join('')}</select></div>
         <div class="exm-sep">Efectos adicionales (hasta 3)</div>
         ${[0, 1, 2].map(i => filaEf(c0.efectos[i], i)).join('')}
@@ -138,7 +138,7 @@ const ExplotaMorir = (() => {
     document.body.appendChild(fondo);
     const q = s => fondo.querySelector(s);
     const leer = () => normalizar({
-      dano: q('[data-exm-k=dano]').value, pdg: q('[data-exm-k=pdg]').value, tipo: q('[data-exm-k=tipo]').value, directo: q('[data-exm-k=directo]').checked, radio: q('[data-exm-k=radio]').value,
+      dano: q('[data-exm-k=dano]').value, tipo: q('[data-exm-k=tipo]').value, directo: q('[data-exm-k=directo]').checked, radio: q('[data-exm-k=radio]').value,
       efectos: [...fondo.querySelectorAll('[data-exm-ef]')].map(f => ({nombre: f.querySelector('[data-k=nombre]').value, pct: f.querySelector('[data-k=pct]').value,
         stacks: f.querySelector('[data-k=stacks]').value, turnos: f.querySelector('[data-k=turnos]').value})),
       zona: q('[data-exm-k=zona]').checked ? {turnos: q('[data-exm-z=turnos]').value, dano: q('[data-exm-z=dano]').value, estado: q('[data-exm-z=estado]').value} : null});

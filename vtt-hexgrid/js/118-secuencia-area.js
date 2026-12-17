@@ -138,8 +138,8 @@ async function secuenciaArea(o){
       if(hab.estalla && num(hab.explotaPdg) > 0 && typeof contiendaDuelo === 'function' && typeof formulaParaValor === 'function'){
         const fp = formulaParaValor(num(hab.explotaPdg)), ff = typeof fp === 'string' ? fp : String((fp && fp.formula) || num(hab.explotaPdg));
         const c = await contiendaDuelo({yo: yoDuelo, deTokenId: casteador.tokenId || '', aTokenId: id, esperar: true, extra: {secundario: true}, hab: {
-          nombre: `${nombre} · ¿la esquiva?`.slice(0, 60), objetivo: 'enemigo', tira: {formula: ff, etq: 'Explosión'}, contra: [{modo: 'eva', stat: 'eva', etq: 'Evasión'}],
-          dano: null, efectos: [], detalle: `${nombreDe(t)} tira su Evasión contra la explosión (${num(hab.explotaPdg)}): si la gana, puede intentar salir con un dodge roll; si la pierde, se la come.`}});
+          nombre: `${nombre} · ¿la esquiva?`.slice(0, 60), objetivo: 'enemigo', tira: {formula: ff, etq: 'Constitución'}, contra: [{modo: 'eva', stat: 'eva', etq: 'Evasión'}],
+          dano: null, efectos: [], detalle: `${nombreDe(t)} tira su Evasión contra la Constitución de quien explota (${num(hab.explotaPdg)}): si la gana, puede intentar salir con un dodge roll; si la pierde, se la come.`}});
         if(c && c.gana === 'atacante'){ mesaLinea(`${hab.estalla.icono || '💥'} ${nombreDe(t)} no esquivó la explosión de ${nombre.replace(/^💥\s*/, '')}: se queda adentro`, 'recordatorio'); await secuenciaPausa(900); continue; }
         if(!tokens.get(id) || !secuenciaAdentro(area, id)) continue;
       }

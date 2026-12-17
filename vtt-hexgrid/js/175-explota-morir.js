@@ -63,18 +63,23 @@ async function explotaHacer(t, cfg, yo, id, yaAnimada, tokenId){
   const c = ExplotaMorir.normalizar(cfg);
   /* 🧪 La animación de la abeja (js/158), del color de su elemento (dueño, 2026-12-17): se hincha, se agrieta y estalla; recién ahí arranca el área.
      La invocación ya la hizo js/54 antes de sacar su token (yaAnimada). Al creep caído, el cuerpo vuelve a verse cuando se seca el charco. */
+  const animada = !!yaAnimada || typeof acidoFxPublicar === 'function';
   if(!yaAnimada && typeof acidoFxPublicar === 'function'){
     try{ await acidoFxPublicar(t, tokenId || '', c.tipo); }catch(err){}
     await new Promise(ok => setTimeout(ok, typeof acidoEstallaMs === 'function' ? acidoEstallaMs() : 0));
   }
   const nombre = t.oculto ? 'Algo' : nombreDe(t);
-  const hab = ExplotaMorir.hab(c, nombre);
+  // 🎯 La tirada contra la Evasión: la Constitución de quien explota (el creep, de su ficha privada; la invocación, la que publica su dueño).
+  const sc = yo.tipo === 'creep' && typeof creepPrivadoDe === 'function' ? creepPrivadoDe(t.fichaId) : null;
+  const con = sc && typeof CreepCalculo !== 'undefined' ? num(CreepCalculo.statValor(sc, 'con')) : num(cfg.con);
+  const hab = ExplotaMorir.hab(c, nombre, null, con);
   const celdas = typeof meteoroCeldas === 'function' ? meteoroCeldas({col: t.col, fila: t.fila}, c.radio) : [{col: t.col, fila: t.fila}];
   const explota = {clave: 'explota:' + id + ':' + Date.now(), celdas: celdas.flatMap(x => [x.col, x.fila])};
   const resumen = ExplotaMorir.texto(c).replace(/ ⚙ Automatizado.*$/, '');
-  try{ await momentoAbrir({tipo: 'estallido', icono: '💥', titulo: `¡${nombre} explota al caer!`, estado: 'listo', resultado: resumen, datos: {explota}}); }catch(err){}
-  try{ mesaLinea(`💥 ¡${nombre} explota al caer! ${resumen} De a uno, cada uno elige si esquiva (dodge roll) y después el daño.`, 'recordatorio'); }catch(err){}
-  if(typeof explosionEmpezar === 'function') explosionEmpezar(explota);
+  // Una sola explosión (dueño, 2026-12-17: «se ven como dos o tres explosiones, una atrás de la otra»): con la de la abeja, sin el estallido del Meteoro.
+  try{ await momentoAbrir({tipo: 'estallido', icono: '💥', titulo: `¡${nombre} explota al caer!`, estado: 'listo', resultado: resumen, ...(animada ? {} : {datos: {explota}})}); }catch(err){}
+  try{ mesaLinea(`💥 ¡${nombre} explota al caer! ${resumen} (su Constitución: ${con})`, 'recordatorio'); }catch(err){}
+  if(!animada && typeof explosionEmpezar === 'function') explosionEmpezar(explota);
   if(typeof dueloElegirAreaMapa !== 'function'){ mesaLinea(`💥 ${nombre} explota: resolvelo a mano con la mesa`, 'recordatorio'); return; }
   try{ dueloElegirAreaMapa({yo: {ref: yo.ref, tipo: yo.tipo, nombre: yo.nombre || nombre}, ataque: {hab}, centroFijo: {col: t.col, fila: t.fila}}); }
   catch(err){ console.error('Explota al morir:', err); mesaLinea(`💥 ${nombre} explota: resolvelo a mano con la mesa`, 'recordatorio'); }

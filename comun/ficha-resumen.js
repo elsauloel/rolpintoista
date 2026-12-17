@@ -318,7 +318,7 @@ const FichaResumen = (() => {
           ...(inv.desinvocada ? {desinvocada: true} : {}),   // 💤 la desinvocó su invocador al empezar su turno (el mantenimiento del Summoner, 2026-12-06)
           ...(inv.turnosAgotados ? {turnosAgotados: true} : {}),
           // 💥 La pasiva Explota al morir (2026-12-17): su configuración, para que el mapa la haga estallar cuando muere (vtt js/54 → js/175).
-          ...((ep => ep && typeof ExplotaMorir !== 'undefined' ? {explotaPasiva: ExplotaMorir.normalizar(ep.explota)} : {})((inv.pasivas || []).find(p => p && p.explota && typeof p.explota === 'object'))),
+          ...((ep => ep && typeof ExplotaMorir !== 'undefined' ? {explotaPasiva: {...ExplotaMorir.normalizar(ep.explota), con: Math.max(0, Math.round(typeof InvCalculo !== 'undefined' ? num(InvCalculo.statValor(inv, 'con')) : num(inv.con)))}} : {})((inv.pasivas || []).find(p => p && p.explota && typeof p.explota === 'object'))),
           // 🌀 La estela del elemental (vtt js/171, dueño 2026-12-15): con la habilidad que lo invoca en nivel 2, sin fuego amigo (en nivel 1, a todos).
           ...(inv.deHabClase && (S.habilidades || []).some(h => h && (h.habClaseId || h.id) === inv.deHabClase && Number(h.nivel) >= 2) ? {nivel2: true} : {}),
           ...(inv.explota ? {explota: {tipo: String(inv.explota.tipo || '').slice(0, 20), radio: Math.max(1, Math.min(3, Math.round(Number(inv.explota.radio)) || 1)),

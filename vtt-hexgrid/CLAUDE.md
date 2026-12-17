@@ -3622,7 +3622,8 @@ aliados, una tirada de daño para todos con el tipo elegido, los efectos y la zo
   color de su elemento (`acidoFxPublicar(t, id, tipo)`; `ACIDO_PALETA` gira los verdes al tono del elemento; ácido y tóxico, el verde de siempre). La
   invocación la hace js/54 antes de sacar su token; el creep, js/175 (su cuerpo caído vuelve a verse cuando se seca el charco).
   **Primero la Evasión** (dueño, 2026-12-17: «hay que tirar una tirada de evasión contra la explosión primero para poder hacer el dodge roll»):
-  la configuración lleva `pdg` (la tirada de la explosión, 10 de entrada; `hab.explotaPdg`). En la ronda de js/118, antes del «¿esquiva?», un duelo de
+  la tirada es la **Constitución de quien explota** (dueño, mismo día; `hab.explotaPdg`: el creep, `CreepCalculo.statValor(sc, 'con')`; la invocación,
+  `explotaPasiva.con` que publica su dueño). **Una sola explosión**: con la animación de la abeja, sin el estallido del Meteoro (`explosionEmpezar`). En la ronda de js/118, antes del «¿esquiva?», un duelo de
   contacto: la tirada contra la Evasión de cada uno; si la pierde, se queda adentro sin dodge roll. Probado con clics y grabado (físico y fuego con zona).
 
 **✏ Ctrl+Z borra lo dibujado con el lápiz** (2026-12-17, dueño): `guardarTrazo` / `guardarTrazoHex` (js/07) anotan el dibujo que queda (permanente o

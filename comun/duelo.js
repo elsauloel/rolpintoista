@@ -1029,40 +1029,45 @@ const Duelo = (() => {
   // Ataque con un arma hecho con una habilidad (Golpe brutal, Carga, Takle…): lo que la habilidad le suma al ataque, en palabras.
   // 🛡 Aguante de trinchera (2026-11-20): lo que suma quien defiende por los enemigos que tiene pegados, para la declaración (ataque o habilidad).
   const trincheraDueloTxt = d => d.ataque && d.ataque.trinchera && _num(d.ataque.trinchera.def) > 0 ? _esc(`${typeof Combatiente !== 'undefined' && Combatiente.trincheraTxt ? Combatiente.trincheraTxt(d.ataque.trinchera) : '🛡 Aguante de trinchera +' + _fmt(d.ataque.trinchera.def)} — ${d.defensor.nombre} suma eso a su Defensa y a su Defensa especial`) : '';
-  const modsTxt = d => {
-    const m = (d.ataque && d.ataque.mods) || {}, t = [];
-    if(_num(m.pdg)) t.push(`${_num(m.pdg) > 0 ? '+' : ''}${_fmt(m.pdg)} PdG`);
-    if(_num(m.dados)) t.push(`+${_fmt(m.dados)} dado${_num(m.dados) === 1 ? '' : 's'} de daño`);
-    if(m.dadoExtra) t.push(`+${_esc(m.dadoExtra)} de daño`);
-    if(_num(m.fijo)) t.push(`${_num(m.fijo) > 0 ? '+' : ''}${_fmt(m.fijo)} de daño fijo`);
-    if(_num(m.critBono)) t.push(`Crítico frecuente +${_fmt(m.critBono)}`);   // los arreglos de crítico de una habilidad, a la vista (2026-10-21, Zarpazo)
-    if(_num(m.critpotBono)) t.push(`Crítico potente +${_fmt(m.critpotBono)}`);
-    if(_num(m.ignoraResistCrit)) t.push(`ignora ${_fmt(m.ignoraResistCrit)} de Res. a crítico`);
+  // 🙈 `publico` (2026-12-17, dueño: «el duelo le muestra a los jugadores todos los detalles y las pasivas de los creeps… los jugadores no deberían
+  // tener tanta información»): solo lo de la situación (por la espalda, el miedo, la nube, el estandarte, el desarme, que no se puede parrear); lo
+  // que sale del creep (sus bonos, maestrías, pasivas, flechas) queda para el GM. Ver `modsPublico`.
+  const modsTxt = (d, publico) => {
+    const m = (d.ataque && d.ataque.mods) || {}, t = [], priv = x => ({priv: x});
+    if(_num(m.pdg)) t.push(priv(`${_num(m.pdg) > 0 ? '+' : ''}${_fmt(m.pdg)} PdG`));
+    if(_num(m.dados)) t.push(priv(`+${_fmt(m.dados)} dado${_num(m.dados) === 1 ? '' : 's'} de daño`));
+    if(m.dadoExtra) t.push(priv(`+${_esc(m.dadoExtra)} de daño`));
+    if(_num(m.fijo)) t.push(priv(`${_num(m.fijo) > 0 ? '+' : ''}${_fmt(m.fijo)} de daño fijo`));
+    if(_num(m.critBono)) t.push(priv(`Crítico frecuente +${_fmt(m.critBono)}`));   // los arreglos de crítico de una habilidad, a la vista (2026-10-21, Zarpazo)
+    if(_num(m.critpotBono)) t.push(priv(`Crítico potente +${_fmt(m.critpotBono)}`));
+    if(_num(m.ignoraResistCrit)) t.push(priv(`ignora ${_fmt(m.ignoraResistCrit)} de Res. a crítico`));
     if(d.ataque && d.ataque.sinParry) t.push('no se puede parrear');
     if(d.ataque && d.ataque.porLaEspalda){
       const pe = [d.ataque.sorpresa ? 'desde el sigilo, la defensa vale 1' : '', _num(d.ataque.espaldaPdg) > 0 ? `+${_fmt(d.ataque.espaldaPdg)} PdG${[d.ataque.pasoLigero ? '1 por Paso ligero' : '', _num(d.ataque.espaldaMas) > 0 ? `${_fmt(d.ataque.espaldaMas)} por la Maestría en armas punzantes` : ''].filter(Boolean).map(x => ` (${x})`).join('')}` : '', d.ataque.espalda ? espaldaTxt(d.ataque.espalda) : ''].filter(Boolean).join(', ');
       t.push(`🗡 por la espalda${pe ? ': ' + pe : ''}`);
     }
-    if(d.ataque && _num(d.ataque.carancho) > 0) t.push(`🦅 +${_fmt(d.ataque.carancho)} Ojo de carancho (el rival tiene un estado malo)`);
-    if(d.ataque && _num(d.ataque.presa) > 0) t.push(`🎯 contra la presa: +${_fmt(d.ataque.presa)} al daño`);
+    if(d.ataque && _num(d.ataque.carancho) > 0) t.push(priv(`🦅 +${_fmt(d.ataque.carancho)} Ojo de carancho (el rival tiene un estado malo)`));
+    if(d.ataque && _num(d.ataque.presa) > 0) t.push(priv(`🎯 contra la presa: +${_fmt(d.ataque.presa)} al daño`));
     if(d.ataque && d.ataque.desarme) t.push(`🤺 ${d.ataque.desarme.quien || ''} intenta desarmar (si gana el Bloqueo, el otro pierde lo que tiene en la mano)`);
     if(d.ataque && _num(d.ataque.mosquitos) > 0) t.push(`🦟 adentro de la Nube de mosquitos: −${_fmt(d.ataque.mosquitos)} PdG`);
     if(d.ataque && _num(d.ataque.miedo) > 0) t.push(`${d.ataque.malviaje ? '🌺 malviajando' : '😱 con miedo'}: −${_fmt(d.ataque.miedo)} PdG y −${_fmt(d.ataque.miedo)} de daño`);
     if(d.ataque && d.ataque.estandarte) t.push(`🚩 bajo el estandarte: +${_fmt(_num(d.ataque.estandarte.pdg))} ${d.hab ? 'PdG.Esp' : 'PdG'} y +${_fmt(_num(d.ataque.estandarte.dano))} de daño`);
-    if(d.ataque && _num(d.ataque.embestida) > 0) t.push(`🐂 embestida: +${_fmt(d.ataque.embestida)} PdG`);
+    if(d.ataque && _num(d.ataque.embestida) > 0) t.push(priv(`🐂 embestida: +${_fmt(d.ataque.embestida)} PdG`));
     if(trincheraDueloTxt(d)) t.push(trincheraDueloTxt(d));
-    if(d.ataque && d.ataque.maestria) t.push(_esc(String(d.ataque.maestria)));   // ⚔ las maestrías (2026-11-20)
-    if(d.ataque && d.ataque.enjambre && _num(d.ataque.enjambre.pdg) > 0) t.push(typeof Combatiente !== 'undefined' && Combatiente.enjambreTxt ? Combatiente.enjambreTxt(d.ataque.enjambre) : `🐝 Táctica de enjambre +${_fmt(d.ataque.enjambre.pdg)}`);
-    if(d.ataque && _num(d.ataque.quieto) > 0) t.push(`💍 ${d.hab ? 'foco' : 'puntería certera'}: +${_fmt(d.ataque.quieto)} ${d.hab ? 'PdG.Esp' : 'PdG'}${_num(d.ataque.quietoDano) > 0 ? ` y +${_fmt(d.ataque.quietoDano)} ${d.hab ? 'Ef.Esp' : 'de daño'}` : ''}`);
-    if(d.ataque && d.ataque.quietoNo) t.push(_esc(String(d.ataque.quietoNo)));   // 🎯 lo que no suma y por qué (lo arma el mapa, vtt-hexgrid/js/126)
-    if(d.ataque && _num(d.ataque.primeraSangre) > 0) t.push(`💍 primera sangre: +${_fmt(d.ataque.primeraSangre)} de daño si pega`);
-    if(d.ataque && d.ataque.tiro) t.push(`🏹 ${d.ataque.tiro.motivo}: ${tiroTxt(d.ataque.tiro)}`);
-    if(d.ataque && _num(d.ataque.rafaga) > 1) t.push(`🗡 ${_fmt(d.ataque.rafaga)} cortes: los efectos del arma se tiran ${_fmt(d.ataque.rafaga)} veces`);
-    if(d.ataque && _num(d.ataque.perforaCorte) > 0) t.push(`Perfora ${_fmt(d.ataque.perforaCorte)} en cada corte (pasan al menos ${_fmt(d.ataque.perfora)})`);
-    else if(d.ataque && _num(d.ataque.perfora) > 0) t.push(`perfora ${_fmt(d.ataque.perfora)}`);   // la Perfora del arma y de la habilidad (2026-10-10; sin «(el arma)» desde el 2026-10-21: puede venir de la habilidad); se suma a la del virote
-    if(d.ataque && d.ataque.flecha) t.push(`🏹 ${d.ataque.flecha.nombre}${(d.ataque.flecha.efectos || []).length ? ': ' + d.ataque.flecha.efectos.map(e => e.danoMagico ? magCorto(e) : e.nombre).join(', ') : ''}${d.ataque.flecha.perfora ? ` · perfora ${d.ataque.flecha.perfora}` : ''}`);
-    return t.join(' · ');
+    if(d.ataque && d.ataque.maestria) t.push(priv(_esc(String(d.ataque.maestria))));   // ⚔ las maestrías (2026-11-20)
+    if(d.ataque && d.ataque.enjambre && _num(d.ataque.enjambre.pdg) > 0) t.push(priv(typeof Combatiente !== 'undefined' && Combatiente.enjambreTxt ? Combatiente.enjambreTxt(d.ataque.enjambre) : `🐝 Táctica de enjambre +${_fmt(d.ataque.enjambre.pdg)}`));
+    if(d.ataque && _num(d.ataque.quieto) > 0) t.push(priv(`💍 ${d.hab ? 'foco' : 'puntería certera'}: +${_fmt(d.ataque.quieto)} ${d.hab ? 'PdG.Esp' : 'PdG'}${_num(d.ataque.quietoDano) > 0 ? ` y +${_fmt(d.ataque.quietoDano)} ${d.hab ? 'Ef.Esp' : 'de daño'}` : ''}`));
+    if(d.ataque && d.ataque.quietoNo) t.push(priv(_esc(String(d.ataque.quietoNo))));   // 🎯 lo que no suma y por qué (lo arma el mapa, vtt-hexgrid/js/126)
+    if(d.ataque && _num(d.ataque.primeraSangre) > 0) t.push(priv(`💍 primera sangre: +${_fmt(d.ataque.primeraSangre)} de daño si pega`));
+    if(d.ataque && d.ataque.tiro) t.push(priv(`🏹 ${d.ataque.tiro.motivo}: ${tiroTxt(d.ataque.tiro)}`));
+    if(d.ataque && _num(d.ataque.rafaga) > 1) t.push(priv(`🗡 ${_fmt(d.ataque.rafaga)} cortes: los efectos del arma se tiran ${_fmt(d.ataque.rafaga)} veces`));
+    if(d.ataque && _num(d.ataque.perforaCorte) > 0) t.push(priv(`Perfora ${_fmt(d.ataque.perforaCorte)} en cada corte (pasan al menos ${_fmt(d.ataque.perfora)})`));
+    else if(d.ataque && _num(d.ataque.perfora) > 0) t.push(priv(`perfora ${_fmt(d.ataque.perfora)}`));   // la Perfora del arma y de la habilidad (2026-10-10; sin «(el arma)» desde el 2026-10-21: puede venir de la habilidad); se suma a la del virote
+    if(d.ataque && d.ataque.flecha) t.push(priv(`🏹 ${d.ataque.flecha.nombre}${(d.ataque.flecha.efectos || []).length ? ': ' + d.ataque.flecha.efectos.map(e => e.danoMagico ? magCorto(e) : e.nombre).join(', ') : ''}${d.ataque.flecha.perfora ? ` · perfora ${d.ataque.flecha.perfora}` : ''}`));
+    return t.filter(x => !publico || typeof x === 'string').map(x => typeof x === 'string' ? x : x.priv).join(' · ');
   };
+  // ¿Esta pantalla ve solo lo público de quien ataca? Un creep, para un jugador que no lo maneja.
+  const modsPublico = d => !!(d && d.atacante && d.atacante.tipo === 'creep' && !soyGM() && !esMio(d.atacante));
   const escRe = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const txtCorto = (v, n) => String(v === undefined || v === null ? '' : v).trim().slice(0, n);
   function limpiarSpec(s){
@@ -1975,7 +1980,7 @@ const Duelo = (() => {
     const L = [];
     const arma = d.ataque.armaNombre ? 'con ' + d.ataque.armaNombre : 'sin arma';
     if(d.hab) L.push(`${d.atacante.nombre} → ${d.defensor.nombre} · ✨ ${d.hab.nombre}${d.hab.sinOposicion ? '' : ' (' + etqTira(d) + ' contra ' + etqContra(d) + ')'}`);
-    else L.push(`${d.atacante.nombre} → ${d.defensor.nombre} · ${nombreAtq(d)} ${arma} (Tipo ${_fmt(_num(d.ataque.tipoDado))})${modsTxt(d) ? ' · ' + modsTxt(d) : ''}`);
+    else L.push(`${d.atacante.nombre} → ${d.defensor.nombre} · ${nombreAtq(d)} ${arma} (Tipo ${_fmt(_num(d.ataque.tipoDado))})${modsTxt(d, d.atacante && d.atacante.tipo === 'creep') ? ' · ' + modsTxt(d, d.atacante && d.atacante.tipo === 'creep') : ''}`);   // 🙈 la Mesa la ven todos: de un creep, solo lo público
     const defNom = d.defensa && d.defensa.modo === 'parry' ? 'Parry' + (d.defensa.itemNombre ? ' con ' + d.defensa.itemNombre : '') : d.defensa && d.defensa.modo === 'parrydist' ? 'Parry a distancia' + (d.defensa.itemNombre ? ' con ' + d.defensa.itemNombre : '') : 'Evasión';
     if(d.hab){
       if(d.pdg && d.eva) L.push(`${etqTira(d)} ${d.pdg.total} contra ${etqContra(d)} ${d.eva.total} → ${d.contacto && d.contacto.gana === 'atacante' ? 'funcionó' : 'se resistió'}${d.contacto && d.contacto.desempate ? ' (por desempate)' : ''}`);
@@ -4665,7 +4670,7 @@ const Duelo = (() => {
         ${d.defensor && d.defensor.interpuesto ? `<div class="duelo-interpuesto">🛡 Ahora le pega a <b>${_esc(d.defensor.nombre)}</b>: se interpuso${d.defensor.interpuesto.aliado ? ` por ${_esc(d.defensor.interpuesto.aliado)}` : ''}</div>` : ''}
         <div class="duelo-paso"><h4><span class="n">1</span>Declaración</h4>
           <div class="duelo-vs">
-            <div class="duelo-lado atq"><div class="rol">${d.hab ? 'Usa la habilidad' : 'Ataca'}</div><div class="nom">${_esc(d.atacante.nombre)}</div><div class="sub">${d.hab ? _esc(d.hab.nombre) + (d.hab.tira ? ' · tira ' + _esc(d.hab.tira.etq) : '') + (_num(d.ataque && d.ataque.carancho) > 0 ? ` · 🦅 +${_fmt(d.ataque.carancho)} Ojo de carancho (el rival tiene un estado malo)` : '') + (_num(d.ataque && d.ataque.quieto) > 0 ? ` · 💍 Foco: +${_fmt(d.ataque.quieto)} ${_esc((d.hab.tira && d.hab.tira.etq) || 'PdG.Esp')}` : '') + (trincheraDueloTxt(d) ? ' · ' + trincheraDueloTxt(d) : '') : (d.ataque.armaNombre ? 'con ' + _esc(d.ataque.armaNombre) : 'sin arma') + ' · Tipo ' + _fmt(_num(d.ataque.tipoDado)) + (modsTxt(d) ? ' · ' + (typeof Glosario !== 'undefined' ? Glosario.marcar(modsTxt(d)) : _esc(modsTxt(d))) : '')}</div></div>
+            <div class="duelo-lado atq"><div class="rol">${d.hab ? 'Usa la habilidad' : 'Ataca'}</div><div class="nom">${_esc(d.atacante.nombre)}</div><div class="sub">${d.hab ? _esc(d.hab.nombre) + (d.hab.tira ? ' · tira ' + _esc(d.hab.tira.etq) : '') + (!modsPublico(d) && _num(d.ataque && d.ataque.carancho) > 0 ? ` · 🦅 +${_fmt(d.ataque.carancho)} Ojo de carancho (el rival tiene un estado malo)` : '') + (!modsPublico(d) && _num(d.ataque && d.ataque.quieto) > 0 ? ` · 💍 Foco: +${_fmt(d.ataque.quieto)} ${_esc((d.hab.tira && d.hab.tira.etq) || 'PdG.Esp')}` : '') + (trincheraDueloTxt(d) ? ' · ' + trincheraDueloTxt(d) : '') : (d.ataque.armaNombre ? 'con ' + _esc(d.ataque.armaNombre) : 'sin arma') + ' · Tipo ' + _fmt(_num(d.ataque.tipoDado)) + (modsTxt(d, modsPublico(d)) ? ' · ' + (typeof Glosario !== 'undefined' ? Glosario.marcar(modsTxt(d, modsPublico(d))) : _esc(modsTxt(d, modsPublico(d)))) : '')}</div></div>
             <div class="vs">VS</div>
             <div class="duelo-lado def"><div class="rol">${d.hab ? (d.hab.sinOposicion ? 'Objetivo' : 'Se resiste') : 'Defiende'}</div><div class="nom">${_esc(d.defensor.nombre)}</div><div class="sub">${_esc(tipoTxt(d.defensor))}${d.defensa ? ' · ' + _esc(nombreDefensa(d)) : ''}</div></div>
           </div></div>

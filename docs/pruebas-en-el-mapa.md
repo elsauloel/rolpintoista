@@ -4291,3 +4291,5 @@ Falta: que caiga solo al empezar el turno de la arpía (con el orden de turnos),
 de verdad (salir del área) y que un creep adentro no reciba nada.
 
 - **🙈 El borroso del jugador ciego** (2026-12-17, `vtt-hexgrid/js/176-ceguera-borrosa.js`): probado con un ciego simulado en la pantalla de J1. Falta con clics: cegar de verdad a un personaje (una habilidad o el + Estado), ver que a su jugador se le pone borroso, que sigue al token al moverlo y al hacer zoom, que el GM no lo ve, y que se va al terminar la Ceguera.
+
+- **🙈 El duelo esconde los bonos del creep a los jugadores** (2026-12-17, `comun/duelo.js` `modsPublico`): falta con clics: un creep con maestría o Puntería certera ataca a un personaje; el jugador ve solo «con <arma> · Tipo N» (y lo de la situación), el GM ve todo.

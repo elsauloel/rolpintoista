@@ -41,7 +41,9 @@ const Combatiente = (() => {
     const dist = a && b && typeof window !== 'undefined' && typeof window.mapaDistanciaTokens === 'function' ? Number(window.mapaDistanciaTokens(a, b)) : NaN;
     return Number.isFinite(dist) && dist > 1;
   }
-  const ciegoContraDistancia = (d, estados) => ciego(estados) && aDistancia(d) ? [...(estados || []), {nombre: CIEGO_DISTANCIA, activo: true, mitadEva: true, polaridad: 'debuff'}] : (estados || []);
+  // 🛡 (2026-12-17, dueño: «uno puede bloquear proyectiles con un escudo… también debería verse afectado por la ceguera»): contra un disparo, el
+  // «Poner escudo» (un Parry) también vale la mitad (`mitadParry`). Cuerpo a cuerpo, el Parry sigue normal.
+  const ciegoContraDistancia = (d, estados) => ciego(estados) && aDistancia(d) ? [...(estados || []), {nombre: CIEGO_DISTANCIA, activo: true, mitadEva: true, ...(contraDisparo(d) ? {mitadParry: true} : {}), polaridad: 'debuff'}] : (estados || []);
   /* 🎯 Dos Presas a la vez (dueño, 2026-10-25: «que la evasión también tome la más fuerte»): vale solo la más fuerte — el daño de más (js/13
      presaContra) y también sus mods (la Evasión): las otras no suman. `presa` = cuánto daño de más (la Presa del arquero 2, la Presa señalada 4). */
   // 🦅 Ojo de carancho (dueño, 2026-11-07: «+1 a la probabilidad de golpe… contra cualquier rival que tenga algún estado malo»): ¿tiene encima
@@ -224,6 +226,7 @@ const Combatiente = (() => {
     if(['pdg', 'parry', 'eva'].includes(statId) && m === 0 && act.some(e => e.paralisis)) m++;
     if(statId === 'eva' && act.some(e => e.sentado)) m++;
     if(statId === 'eva' && act.some(e => e.mitadEva)) m++;   // Expuesto (Degollar, 2026-10-10)
+    if(statId === 'parry' && act.some(e => e.mitadParry)) m++;   // 🙈🛡 ciego poniendo el escudo contra un disparo (2026-12-17)
     if(['pdg', 'pdgmg'].includes(statId) && act.some(esCiego)) m++;   // Ceguera (2026-10-20, dueño): la mitad del PdG y del PdG.Esp
     return m;
   }
@@ -238,6 +241,7 @@ const Combatiente = (() => {
     if(['pdg', 'parry', 'eva'].includes(statId) && !out.length && primero('paralisis')) out.push(primero('paralisis'));
     if(statId === 'eva' && primero('sentado')) out.push(primero('sentado'));
     if(statId === 'eva' && primero('mitadEva')) out.push(primero('mitadEva'));
+    if(statId === 'parry' && primero('mitadParry')) out.push(primero('mitadParry'));
     if(['pdg', 'pdgmg'].includes(statId) && act.find(esCiego)) out.push(act.find(esCiego));
     return out;
   }

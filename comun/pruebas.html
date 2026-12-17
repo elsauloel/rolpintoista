@@ -53,14 +53,14 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=excj2"></script>
+<script src="combatiente.js?v=ciego1217"></script>
 <script src="creep-calculo.js?v=apurar1217"></script>
 <script src="creep-botonera.js?v=sinsp1216"></script>
 <script src="creep-acciones.js?v=apurar1217"></script>
-<script src="creep-duelo.js?v=flash1211b"></script>
+<script src="creep-duelo.js?v=ciego1217"></script>
 <script src="ficha-calculo.js?v=botica1217"></script>
 <script src="ficha-combate.js?v=20261213sh1"></script>
-<script src="estados-presets.js?v=estela1215"></script>
+<script src="estados-presets.js?v=ciego1217"></script>
 <script src="estados-aplicar.js?v=20261213sp3"></script>
 <script src="estado-corto.js?v=20261201h"></script>
 <script src="recibidos.js?v=20261209seq"></script>
@@ -83,7 +83,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-calculo.js?v=20261214su4"></script>
 <script src="inv-botonera.js?v=20261206sum3"></script>
 <script src="inv-acciones.js"></script>
-<script src="inv-duelo.js?v=20261209buenos"></script>
+<script src="inv-duelo.js?v=ciego1217"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
 <script src="transformacion.js?v=explota1217b"></script>
@@ -117,7 +117,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="mesa-nuevas.js?v=20261126c128"></script>
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
-<script src="ficha-duelo.js?v=20261213sh4"></script>
+<script src="ficha-duelo.js?v=ciego1217"></script>
 <script src="duelo.js?v=evaexpl1217"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
@@ -11562,6 +11562,13 @@ prueba('💧 Apurar según el rol (2026-12-17, P479, dueño: «los que pueden pr
   const chico = C.normalizar(structuredClone(CREEPS_BASE.find(c => c.nombre === 'Gusano de roca').datos)), mx = C.spMax(chico);   // SP máximo 12
   igual([niv.join(), tabla, C.costoApurar(chico, {nombre: 'Bola de fuego', cd: 5}), mx, C.costoApurar(sc), C.APURAR_COSTO.bajo.join()],
     ['alto,bajo,medio,medio,medio', '9/5/2 12/6/3 15/8/4 15/8/4', 12, 12, 6, '2,3,4']);
+});
+prueba('🙈🛡 Ciego: «Poner escudo» contra un disparo, a la mitad (2026-12-17, dueño: «el bloqueo de proyectiles con escudo también debería verse afectado por la ceguera»)', () => {
+  const est = [{nombre: 'Ceguera', ceguera: true, activo: true}];
+  const disparo = {ataque: {rango: true, tipo: 'arma'}}, cuerpo = {ataque: {tipo: 'arma'}};
+  const conD = Combatiente.ciegoContraDistancia(disparo, est), conC = Combatiente.ciegoContraDistancia(cuerpo, est);
+  igual([Combatiente.mitadesDeTirada(conD, 'parry'), Combatiente.mitadesDeTirada(conD, 'eva'), Combatiente.mitadesDeTirada(conC, 'parry'), Combatiente.mitadesDeTirada(est, 'parry'),
+    Combatiente.estadosQueParten(conD, 'parry').length, Combatiente.mitadesDeTirada(Combatiente.ciegoContraDistancia(disparo, []), 'parry')], [1, 1, 0, 0, 1, 0]);
 });
 prueba('⚔ Dos al hilo, el siguiente del círculo (dueño, 2026-11-10: «no puede ser cualquiera adyacente si hay alguno interpuesto»)', () => {
   const S = Combatiente.dosAlHiloSiguientes, R = id => ({id, rival: true}), A = id => ({id, rival: false});

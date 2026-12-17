@@ -126,7 +126,7 @@ const FichaDuelo = (() => {
         }
         if(campo === 'contra') return modo ? {formula: modo === 'eva' ? Combatiente.conFijo(f(num(c.final[modo]), modo, ciegoEva), Combatiente.fantasmaEvaHab(d, st => num(c.final[st]))) : f(num(c.final[modo]), modo, null), ...L('stat:' + modo)} : null;   // 👻 + el Paso fantasma
         if(campo === 'eva'){ const ee = evaEsp(d); return {formula: Combatiente.conFijo(f(num(c.final.eva) + ee.val, 'eva', ciegoEva), ee), ...L('stat:eva')}; }
-        if(campo === 'parry'){ const it = modo ? S.inventario.find(x => x.id === modo) : null; return {formula: f(statParaArma('parry', it), 'parry'), ...L('stat:parry')}; }
+        if(campo === 'parry'){ const it = modo ? S.inventario.find(x => x.id === modo) : null; return {formula: f(statParaArma('parry', it), 'parry', ciegoEva), ...L('stat:parry')}; }   // 🙈🛡
         if(campo === 'pdg'){
           const tipo = d.ataque.tipo;
           const extra = tipo === 'habilidad-arma' ? num(d.ataque.mods && d.ataque.mods.pdg) : tipo === 'contra' ? statParaArma('pdgcontra', arma) + (d.ataque.contraHab ? 2 : 0) : tipo === 'oportunidad' ? statParaArma('pdgopor', arma) : 0;
@@ -343,7 +343,7 @@ const FichaDuelo = (() => {
           // durabilidad»): se avisa en el botón, antes de elegir, con lo que le queda.
           const clava = disparo ? Combatiente.disparoClavadoTxt(a.item, FichaCalculo.durableItem(a.item) ? FichaCalculo.durActual(a.item) : null) : '';
           ops.push({modo: 'parry', itemId: a.item.id, itemNombre: a.item.nombre, escudo: String(a.item.tipoItem).startsWith('escudo'), etiqueta: `${String(a.item.tipoItem).startsWith('escudo') ? '🛡' : '🗡'} Parry · ${a.item.nombre}${!costo ? ' · gratis (Parada fácil)' : ''}${clava ? ' · −1 durabilidad' : ''}`, costo, costoTxt, reglaNo2: Combatiente.defensaSinNo2(S.nitros, costo) ? {nombre: ((S.meta && S.meta.nombre) || 'Tu personaje').trim(), nitros: num(S.nitros), accion: 'Parry'} : null,
-            info: [`Parry 🎲 ${fx(statParaArma('parry', a.item), 'parry', S.efectos)}`, disparo ? 'si ganás, el disparo queda parado (sin Bloqueo)' : `si ganás, Bloqueo 🎲 ${fx(FichaCombate.bloqueoValor(S, a.item))}`, ...(clava ? [clava] : []), ...(Combatiente.recargoSobrepeso(sobre) ? [`+1 No2 por sobrepeso (${sobreCuenta.replace(/^sobrepeso: /, '')})`] : []), ...(porQue(S.efectos, 'parry') ? [porQue(S.efectos, 'parry')] : []), ...(costo > num(S.nitros) && num(S.nitros) >= 0 ? ['⚠ sin No2: quedás en negativo (se descuenta al recargar)'] : [])]});
+            info: [`Parry 🎲 ${fx(statParaArma('parry', a.item), 'parry', estEva)}`, disparo ? 'si ganás, el disparo queda parado (sin Bloqueo)' : `si ganás, Bloqueo 🎲 ${fx(FichaCombate.bloqueoValor(S, a.item))}`, ...(clava ? [clava] : []), ...(Combatiente.recargoSobrepeso(sobre) ? [`+1 No2 por sobrepeso (${sobreCuenta.replace(/^sobrepeso: /, '')})`] : []), ...(porQue(estEva, 'parry') ? [porQue(estEva, 'parry')] : []), ...(costo > num(S.nitros) && num(S.nitros) >= 0 ? ['⚠ sin No2: quedás en negativo (se descuenta al recargar)'] : [])]});
         });
         // 🏹 Parry a distancia (Shooter, 2026-10-12): con la habilidad y un arma a distancia en mano, contra cualquier ataque: Evasión contra el PdG,
         // siempre 2 SP (dueño: se usa en turno ajeno, así que no es un Flash que cuesta el doble) + el No2 de un disparo; si gana, cuenta como un Parry
@@ -368,7 +368,7 @@ const FichaDuelo = (() => {
       defender: (d, modo, itemId) => {
         const S = getS();
         // 🙈 Ciego contra un ataque a distancia (2026-10-20): mientras se tira esta Evasión, una marca más que la parte a la mitad.
-        if(modo !== 'parry' && Combatiente.ciegoContraDistancia(d, S.efectos) !== S.efectos){
+        if(Combatiente.ciegoContraDistancia(d, S.efectos) !== S.efectos){   // (y el «Poner escudo» contra un disparo, 2026-12-17)
           const orig = S.efectos;
           S.efectos = Combatiente.ciegoContraDistancia(d, orig);
           try{ return H._defender(d, modo, itemId); }finally{ S.efectos = orig; }

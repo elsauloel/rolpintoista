@@ -129,7 +129,7 @@ const CreepDuelo = (() => {
         const scEva = {...sc, estados: Combatiente.ciegoContraDistancia(d, sc.estados)};   // 🙈 ciego contra un ataque a distancia
         if(campo === 'contra') return modo ? {formula: modo === 'eva' ? Combatiente.conFijo(formulaDe(A().tirada('', habStat(sc, modo), scEva, modo)), Combatiente.fantasmaEvaHab(d, st => num(C().modTotal(sc, st)))) : formulaDe(A().tirada('', habStat(sc, modo), sc, modo)), ...L('stat|' + modo)} : null;   // 👻 + el Paso fantasma
         if(campo === 'eva'){ const ee = evaEsp(sc, d); return {formula: formulaDe(A().tirada('', C().statValor(sc, 'eva') + ee.val, scEva, 'eva', ee.fijo)), ...L('stat|eva')}; }
-        if(campo === 'parry') return {formula: formulaDe(A().tirada('', C().parryValor(sc, modo || ''), sc, 'parry')), ...L('stat|parry')};   // modo = la pieza (itemId), 2026-11-07
+        if(campo === 'parry') return {formula: formulaDe(A().tirada('', C().parryValor(sc, modo || ''), {...sc, estados: Combatiente.ciegoContraDistancia(d, sc.estados)}, 'parry')), ...L('stat|parry')};   // 🙈🛡   // modo = la pieza (itemId), 2026-11-07
         if(campo === 'pdg'){
           const t = d.ataque.tipo === 'habilidad-arma' ? pdgDeArreglos(sc, d.ataque) : A().tiradaAtaque(sc, d.ataque.tipo === 'normal' ? 'normal' : d.ataque.tipo, d.ataque.contraHab ? 2 : 0);
           const tipo = d.ataque.tipo, costo = tipo === 'oportunidad' ? C().costoOportunidad(sc) : tipo === 'contra' ? C().costoContraataque(sc) : C().costoAtaque(sc);
@@ -260,7 +260,7 @@ const CreepDuelo = (() => {
         const sc = deLado(d.defensor);
         if(!sc) return [];
         // «Cuánto tirarías» antes de elegir (2026-09-27, pedido del dueño).
-        const fx = (v, statId) => { const f = formulaParaValor(v); if(!f) return fmt(num(v)); const mit = statId ? Combatiente.mitadesDeTirada(statId === 'eva' ? Combatiente.ciegoContraDistancia(d, sc.estados) : sc.estados, statId) : 0; return f.formula + ' ÷2'.repeat(mit); };   // 🙈 (2026-10-20)
+        const fx = (v, statId) => { const f = formulaParaValor(v); if(!f) return fmt(num(v)); const mit = statId ? Combatiente.mitadesDeTirada(statId === 'eva' || statId === 'parry' ? Combatiente.ciegoContraDistancia(d, sc.estados) : sc.estados, statId) : 0; return f.formula + ' ÷2'.repeat(mit); };   // 🙈 (2026-10-20)
         const gratis = Combatiente.parryGratis(st => C().modTotal(sc, st), num((sc.usosEspecial || {})._parry));   // Parada fácil (2026-10-06)
         const c = gratis ? 0 : C().costoParry(sc);
         const ee = evaEsp(sc, d);
@@ -279,7 +279,7 @@ const CreepDuelo = (() => {
         if(ct.h && !d.hab) ops.forEach(o => { o.contraEsquiva = true; o.info = [...(o.info || []), (ct.motivo || sinContra) ? `⚔ ${ct.h.nombre}: ahora no (${ct.motivo || sinContra})` : `⚔ si gana, puede contraatacar (${ct.h.nombre}: ${C().modoSP(sc) ? `${fmt(C().costoSpHab(sc, ct.h) * 2)} SP` : `cooldown ${fmt(Combatiente.costoFlash({cd: ct.h.cd}, false).cd)}`} + un primer ataque)`]; });
         // 🔎 De dónde sale cada modificador (2026-11-11, dueño): «Modificado por: Pajaritos ÷2 · …» debajo de la Evasión y el Parry.
         if(typeof ModTirada !== 'undefined' && ModTirada.porQue) ops.forEach(o => { if(!o || o.motivoNo || !['evasion', 'parry'].includes(o.modo)) return;
-          const t = ModTirada.porQue(o.modo === 'evasion' ? Combatiente.ciegoContraDistancia(d, sc.estados) : sc.estados, o.modo === 'evasion' ? 'eva' : 'parry');
+          const t = ModTirada.porQue(Combatiente.ciegoContraDistancia(d, sc.estados), o.modo === 'evasion' ? 'eva' : 'parry');
           if(t) o.info = [...(o.info || []), t]; });
         return Combatiente.sinReaccionesNo2(ops, sc.estados);   // Expuesto (Degollar): sin Parry
       },
@@ -312,7 +312,7 @@ const CreepDuelo = (() => {
             if(x.error){ if(!Combatiente.errorReglaNo2(x, pagar)) ui.toast(x.error); return; }   // ⚖ en negativo: la regla, o hacerlo igual
             if(x.deuda) Combatiente.avisarDeudaNo2(x.deuda);
             const con = C().defensa(sc, itemId ? {nombre: itemId} : undefined);   // 🛡 con la que eligió: sus bonos de Parry, solo los de esa pieza (2026-11-07)
-            ui.publicar(sc, A().tirada(`${sc.nombre} · Parry${con && itemId ? ` · ${con.nombre}` : ''}`, C().parryValor(sc, itemId || ''), sc, 'parry'));
+            ui.publicar(sc, A().tirada(`${sc.nombre} · Parry${con && itemId ? ` · ${con.nombre}` : ''}`, C().parryValor(sc, itemId || ''), {...sc, estados: Combatiente.ciegoContraDistancia(d, sc.estados)}, 'parry'));   // 🙈🛡
             ui.toast(x.aviso);
           });
           return pagar();

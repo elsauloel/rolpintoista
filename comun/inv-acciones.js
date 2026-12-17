@@ -47,7 +47,7 @@ const InvAcciones = (() => {
     }
     const firme = statId === 'bloqueo' ? Combatiente.bloqueoFirme(st => I().modTotal(inv, st), num(inv.golpeTurno)) : 0;   // Bloqueo firme (2026-10-06)
     const valor = statId === 'bloqueo' ? I().bloqueoValor(inv, o && o.con) + firme : statId === 'parry' ? I().parryValor(inv, o && o.con) : I().statValor(inv, statId);   // (o.con: con lo que para, 2026-11-03; sus bonos de Parry/Bloqueo, solo los de esa pieza: 2026-11-07)
-    return {tirada: tirada(inv, etq(statId) + (firme ? ` (+${fmt(firme)} Bloqueo firme)` : ''), valor, statId), parry, aviso, cambio};
+    return {tirada: tirada(o.estados ? {...inv, estados: o.estados} : inv, etq(statId) + (firme ? ` (+${fmt(firme)} Bloqueo firme)` : ''), valor, statId), parry, aviso, cambio};
   }
   // El daño de su arma; mods: lo que suma un ataque con arreglos (dados y fijo). Los efectos al golpear los publica cada pantalla.
   function dano(inv, mods){

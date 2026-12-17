@@ -105,7 +105,7 @@ const InvDuelo = (() => {
         }
         if(campo === 'contra') return modo ? {formula: modo === 'eva' ? Combatiente.conFijo(F(num(I().statValor(inv, modo)), modo, true), Combatiente.fantasmaEvaHab(d, st => num(I().modTotal(inv, st)))) : F(num(I().statValor(inv, modo)), modo, false), ...L('stat:' + modo)} : null;   // 👻 + el Paso fantasma
         if(campo === 'eva'){ const ee = evaEsp(inv, d); return {formula: Combatiente.conFijo(F(I().statValor(inv, 'eva') + ee.val, 'eva', true), ee), ...L('stat:eva')}; }
-        if(campo === 'parry') return {formula: F(I().parryValor(inv, modo || ''), 'parry'), ...L('stat:parry')};   // modo = la pieza (itemId), 2026-11-07
+        if(campo === 'parry') return {formula: F(I().parryValor(inv, modo || ''), 'parry', true), ...L('stat:parry')};   // 🙈🛡   // modo = la pieza (itemId), 2026-11-07
         if(campo === 'pdg'){
           const t = d.ataque.tipo === 'habilidad-arma'
             ? A().tirada(inv, 'PdG', I().statValor(inv, 'pdg') + num(d.ataque.mods && d.ataque.mods.pdg) + Combatiente.pdgExtraArma(st => I().modTotal(inv, st), Combatiente.armaEnMano(inv)), 'pdg')
@@ -241,20 +241,20 @@ const InvDuelo = (() => {
         if(!def && disparo && I().defensa(inv)) ops.push(Combatiente.parryApagado({modo: 'parry', itemId: '', itemNombre: I().defensa(inv).nombre, etiqueta: `🗡 Parry · ${I().defensa(inv).nombre}`, costo: 0, info: []}, 'contra un disparo solo se parrea con escudo'));   // 🚫 (2026-10-29)
         const esArmaInv = x => !x.escudo && Combatiente.armasDeMano(inv).some(a => a.nombre === x.nombre);   // ⚔⚔ la segunda arma también es arma (2026-11-07)
         if(def) I().defensas(inv, {soloEscudo: disparo}).forEach(def => ops.push({modo: 'parry', itemId: def.id || def.nombre, itemNombre: def.nombre, escudo: !esArmaInv(def), natural: !!def.natural || (esArmaInv(def) && !!(Combatiente.armasDeMano(inv).find(a => a.nombre === def.nombre) || {}).natural), etiqueta: `${esArmaInv(def) ? '🗡' : '🛡'} Parry · ${def.nombre}${gratis ? ' · gratis (Parada fácil)' : ''}`, costo: c, reglaNo2: Combatiente.defensaSinNo2(inv.nitros, c) ? {nombre: inv.nombre, nitros: num(inv.nitros), accion: 'Parry'} : null,
-          info: [`Parry 🎲 ${fx(I().parryValor(inv, def.id || def.nombre), 'parry', inv.estados)}`, disparo ? 'si gana, el disparo queda parado (sin Bloqueo)' : `si ganás, Bloqueo 🎲 ${fx(I().bloqueoValor(inv, def.nombre))}`, ...(c > num(inv.nitros) && num(inv.nitros) >= 0 ? ['⚠ sin No2: queda en negativo (se descuenta al recargar)'] : [])]}));   // 🛡 una por arma y por escudo (2026-11-03)
+          info: [`Parry 🎲 ${fx(I().parryValor(inv, def.id || def.nombre), 'parry', Combatiente.ciegoContraDistancia(d, inv.estados))}`, disparo ? 'si gana, el disparo queda parado (sin Bloqueo)' : `si ganás, Bloqueo 🎲 ${fx(I().bloqueoValor(inv, def.nombre))}`, ...(c > num(inv.nitros) && num(inv.nitros) >= 0 ? ['⚠ sin No2: queda en negativo (se descuenta al recargar)'] : [])]}));   // 🛡 una por arma y por escudo (2026-11-03)
         // ⚔ Con el Contraataque (2026-12-02, como un creep): si gana la Evasión o el Parry, puede contestar (el duelo pregunta «¿Contraataca?»).
         const ct = contraListo(inv), sinContra = Combatiente.motivoSinContra(d, Combatiente.contraArmaDe(inv) ? null : {sinCuerpo: true});
         if(ct.h && !d.hab) ops.forEach(o => { o.contraEsquiva = true; o.info = [...(o.info || []), (ct.motivo || sinContra) ? `⚔ ${ct.h.nombre}: ahora no (${ct.motivo || sinContra})` : `⚔ si gana, puede contraatacar (${ct.h.nombre}: cooldown ${fmt(Combatiente.costoFlash({cd: ct.h.cd}, false).cd)} + un primer ataque)`]; });
         // 🔎 De dónde sale cada modificador (2026-11-11, dueño): «Modificado por: Pajaritos ÷2 · …» debajo de la Evasión y el Parry.
         if(typeof ModTirada !== 'undefined' && ModTirada.porQue) ops.forEach(o => { if(!o || o.motivoNo || !['evasion', 'parry'].includes(o.modo)) return;
-          const t = ModTirada.porQue(o.modo === 'evasion' ? Combatiente.ciegoContraDistancia(d, inv.estados) : inv.estados, o.modo === 'evasion' ? 'eva' : 'parry');
+          const t = ModTirada.porQue(Combatiente.ciegoContraDistancia(d, inv.estados), o.modo === 'evasion' ? 'eva' : 'parry');
           if(t) o.info = [...(o.info || []), t]; });
         return Combatiente.sinReaccionesNo2(ops, inv.estados);   // Expuesto (Degollar): sin Parry
       },
       defender: (d, modo, itemId) => {
         const inv = ui.inv(d.defensor);
         if(!inv) return;
-        if(modo === 'parry') tirarStat(inv, 'parry', {con: itemId || ''});   // 🛡 con la que eligió (2026-11-07)
+        if(modo === 'parry') tirarStat(inv, 'parry', {con: itemId || '', estados: Combatiente.ciegoContraDistancia(d, inv.estados)});   // 🙈🛡 (2026-12-17)   // 🛡 con la que eligió (2026-11-07)
         else { const ee = evaEsp(inv, d); publicar(A().tirada({...inv, estados: Combatiente.ciegoContraDistancia(d, inv.estados)}, ee.txt ? `Evasión (${ee.txt})` : 'Evasión', I().statValor(inv, 'eva') + ee.val, 'eva', ee.fijo)); Combatiente.gastarPasoFantasma(d, ee); }   // 🙈 ciego contra un ataque a distancia: la mitad
       },
       // La Fuerza del golpe del atacante contra el Bloqueo del defensor (Fue + peso de su arma).

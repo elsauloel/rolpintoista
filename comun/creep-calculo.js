@@ -93,6 +93,32 @@ const CreepCalculo = (() => {
   // 🛡⏳ (2026-11-03, decisiones del dueño del 2026-11-02): la Piel de hierro guardada con +6 fijo pasa a +(3 + su nivel) a la Defensa y a la
   // Def. especial (nivel 3 queda igual), y los misiles guardados con cooldown 2 pasan a lentas de cooldown 4 (sin arrancar en cooldown). Una vez:
   // lo que ya está al día no se toca. → true si cambió algo.
+  /* ⏱ Revisión de los cooldowns (dueño, 2026-12-17, docs/revision-cooldowns-creep.md): las habilidades guardadas en un creep se ponen al día solas,
+     una vez (`cdRev1217`), SOLO si su cooldown sigue siendo el de fábrica de antes (la receta, o la receta + 1 desde el 2026-12-10): si el GM lo cambió a
+     mano, no se toca. [receta vieja, cooldown nuevo del juego, arranca en cooldown]. El cooldown activo no sube (si pasa el nuevo, baja). */
+  const CD_REV_1217 = {'Bola de fuego': [3, 5], 'Hálito polar': [3, 5], 'Aliento helado': [3, 5], 'Andanada arcana': [3, 5], 'Cadena de rayos': [3, 5],
+    'Lanza arcana': [3, 5], 'Nova arcana': [3, 5], 'Ráfaga de viento': [3, 5], 'Grito espeluznante': [3, 5], 'Abanico': [3, 5], 'Muro de fuego': [3, 5],
+    'Nube tóxica': [3, 5], 'Nube de metano': [3, 5], 'Avalancha': [3, 5], 'Prisión de hielo': [3, 5], 'Zap': [3, 5], 'Chispazo': [3, 5],
+    'Clavar a la pared': [3, 5], 'Takle': [3, 5], 'Estampida': [3, 5], 'Arenga': [3, 5], '¡A la carga!': [3, 5], 'Zumbido de la colmena': [3, 5],
+    'Redoble de tambores': [3, 5], 'Smite': [2, 4], 'Blindaje': [2, 4], 'Arrastrar': [2, 4], 'Lianas': [2, 4], 'Fotosíntesis voraz': [4, 4], 'Polvareda': [2, 4], 'Chorro de ácido': [2, 4],
+    'Lluvia de escarcha': [3, 4, true]};
+  function migrarCooldowns1217(sc){
+    let cambio = false;
+    (sc.habilidades || []).forEach(h => {
+      const r = h && CD_REV_1217[h.nombre];
+      if(!r || h.cdRev1217) return;
+      h.cdRev1217 = true; cambio = true;
+      const [rec, nuevo, arranca] = r, cd = num(h.cd);
+      if(cd !== rec && cd !== rec + 1) return;   // lo cambió el GM a mano: no se toca
+      if(cd !== nuevo){
+        const re = new RegExp('(cooldown )' + cd + '(?!\\d)', 'g');
+        ['detalle', 'reglas', 'ataqueTxt'].forEach(k => { if(typeof h[k] === 'string') h[k] = h[k].replace(re, '$1' + nuevo); });
+        h.cd = nuevo; if(num(h.cdActual) > nuevo) h.cdActual = nuevo;
+      }
+      if(arranca) h.cdArranca = true;
+    });
+    return cambio;
+  }
   const MISILES_LENTOS = ['Misil arcano', 'Lengua de fuego', 'Dardo helado', 'Centella', 'Mancha corrosiva', 'Ponzoña', 'Misil elemental'];
   function migrarPielYMisiles(sc){
     let cambio = false;
@@ -857,6 +883,7 @@ const CreepCalculo = (() => {
     Combatiente.ponerAlDiaItemsFabrica(sc.equipo);
     if(Array.isArray(sc.cinturon)) Combatiente.ponerAlDiaItemsFabrica(sc.cinturon);   // 💤 los consumibles del cinturón (el Gas adormecedor, P295, 2026-11-25)   // 🔄 ítems de fábrica que cambiaron (la Varita del destello, 2026-10-31)
     migrarBarrido(sc);   // 🌀 el Barrido / Coletazo de antes (un área) → un ataque por rival (2026-11-08)
+    migrarCooldowns1217(sc);   // ⏱ la revisión de los cooldowns (2026-12-17)
     migrarPielYMisiles(sc);   // 🛡 Piel de hierro +(3 + nivel) y ⏳ los misiles lentos, cooldown 4 (2026-11-03)
     sc.pasivas = Array.isArray(sc.pasivas) ? sc.pasivas : [];   // (2026-10-15)
     if(typeof estadosPresetCreep === 'function') Combatiente.sincronizarEstadosDePasivas(sc.estados, sc.pasivas, estadosPresetCreep());   // la pasiva que da un estado (2026-10-16)
@@ -1078,7 +1105,7 @@ const CreepCalculo = (() => {
 
   // 💨 Lo fijo que se suma al resultado de la tirada de Iniciativa (la Prisa: +5), con de dónde sale → {val, de} (2026-11-22).
   function iniFijo(sc){ return Combatiente.iniFijoDe(aportesMod(sc, Combatiente.INI_FIJO)); }
-  return {textoSinSP, iniFijo, defensas, migrarPielYMisiles, SOLO_CD, modoSP, spPct, spMax, spRegen, spActual, costoSpHab, costoApurar, especialesEnMano, especialDanoTxt, sinNadaEnMano, talisman, auraMiedo, estandartes, estandarteMods, enLasManos, regenPasivas, masDanoElem, masDanoElemTodos, pasivaComprasCreep, BASE_CINTURON, cinturonUsado, capCinturon, cinturonLibre, cuantasEntran, opcionesCinturon, IT2_CREEP, DADOS_ARMA, ESCALA_TIPOS, DERIVED_STATS, STATS_TIRADA_IDS, STAT_LOOKUP, DERIVADOS_POR_ATTR, ATTR_NOMBRE, SLOT_MAP,
+  return {textoSinSP, iniFijo, defensas, migrarPielYMisiles, migrarCooldowns1217, CD_REV_1217, SOLO_CD, modoSP, spPct, spMax, spRegen, spActual, costoSpHab, costoApurar, especialesEnMano, especialDanoTxt, sinNadaEnMano, talisman, auraMiedo, estandartes, estandarteMods, enLasManos, regenPasivas, masDanoElem, masDanoElemTodos, pasivaComprasCreep, BASE_CINTURON, cinturonUsado, capCinturon, cinturonLibre, cuantasEntran, opcionesCinturon, IT2_CREEP, DADOS_ARMA, ESCALA_TIPOS, DERIVED_STATS, STATS_TIRADA_IDS, STAT_LOOKUP, DERIVADOS_POR_ATTR, ATTR_NOMBRE, SLOT_MAP,
     ARQUETIPOS, arquetiposAuto, arquetiposManual, arquetipos, arquetiposTxt, TIPOS_CRIATURA, TIPO_NOMBRE, TIPO_AYUDA, tipoNombre, tipoAyuda, tipoOro, TIPOS_CON_ARMA_NATURAL, TIPOITEM_LABEL, STAT_LABEL, itemParaCreep, magiaDeItem, vaAlEquipo, nombreLimpio, tipoDe, oroSugerido, valorNatural,
     trofeo, despojosDePrecio, dropsResumen, dropsFijos,
     correrTiposTexto, migrarObjTipos, migrarCreepTipos, migrarObjEspecial, migrarHabPdg, migrarCreepEspecial, slotDe,

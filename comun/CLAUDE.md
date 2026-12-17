@@ -2781,3 +2781,7 @@ versión parecida en más de una, es candidato a juntar.
   mochila: lo que `reparableOleo(it)` (durable, dañado, no roto) va como botón brillante `.sil-rep` / fila `equipo-fila-rep` con `data-repoleo`.
   Quien muestra la ventana lleva el modo (`equipoOleo` en la ficha, js/08; `bn.oleo` en el mapa, js/11) y lo apaga con `data-oleo-salir`, al
   reparar o al cerrar.
+- **⏱ Revisión de los cooldowns de las habilidades de creep** (2026-12-17, dueño; `docs/revision-cooldowns-creep.md`): `CD_REVISION` en
+  `skills-creep-base.js` (áreas con daño, control fuerte a uno y buffs de grupo a 5 en el juego sin arrancar en cooldown; Lluvia de escarcha 4 y arranca;
+  Smite, Blindaje, Arrastrar, Polvareda y Chorro de ácido a 4; Fotosíntesis voraz 4; también en los textos de SINTESIS). Los creeps guardados:
+  `CreepCalculo.migrarCooldowns1217(sc)` (tabla `CD_REV_1217`), solo si su cooldown sigue siendo el de fábrica de antes.

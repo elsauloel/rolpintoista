@@ -40,6 +40,18 @@ es 4) · Polvareda (es la Bomba de humo, que es 4) · Arrastrar y Lianas (2 No2,
 Propuesta: **ponerlos al día solos**, como se hizo con los misiles (`CreepCalculo.migrarPielYMisiles`), pero **solo si su cooldown sigue igual al
 de fábrica de antes** (si el GM lo cambió a mano, no se toca).
 
-## Respuestas del dueño
+## Respuestas del dueño (2026-12-17) y cómo quedó
 
-(pendiente)
+- «5 y que arranque en cooldown me parece mucho. 4 y que arranque me parece un buen número. El resto me parece bien.» → la Lluvia de escarcha
+  queda en **4 y arranca en cooldown**; lo demás, como la propuesta.
+- Fotosíntesis voraz y Segundo aliento: **las dos en 4**.
+- Polvareda: «lo dejo a criterio de revisión» → **4**, como la Bomba de humo; con el mismo criterio, el **Chorro de ácido a 4**, como el Escupitajo ácido.
+- Las dudosas sin respuesta (Pisotón, Sonic Boom, Abrojos, Mina del cazador) quedan como estaban (4).
+- Flash de un creep con cooldown en turno ajeno (regla del 2026-12-11, para que no se confunda): el cooldown sube un 50 % (mínimo +1) **y además**
+  paga el SP de la habilidad; nunca cuesta No2.
+- **Pendiente de respuesta**: las 20 habilidades que ya eran «5 y arranca en cooldown» (Confusión, Red, Degollar, Puñalada trapera, Aura sanadora,
+  Tormenta arcana…), ¿pasan a 4 y arranca?
+
+**Programado (2026-12-17):** `CD_REVISION` en `comun/skills-creep-base.js` (después de SINTESIS; las variantes del bestiario lo heredan, la
+Avalancha y la Fotosíntesis en su ajuste) y `CreepCalculo.migrarCooldowns1217` (los guardados: solo si su cooldown es el de fábrica de antes, la
+receta o la receta + 1; una vez, `cdRev1217`; el cooldown activo no sube). Prueba en `comun/pruebas.html` («⏱ Revisión de los cooldowns»).

@@ -1911,6 +1911,30 @@
     sp.detalle = s.detalle; e.detalle = s.detalle;
     if(s.reglas.length && !String(sp.reglas || '').trim()) sp.reglas = s.reglas.join('\n');
   });
+  /* ⏱ Revisión de los cooldowns (dueño, 2026-12-17, docs/revision-cooldowns-creep.md): las áreas con daño, el control fuerte a uno y los buffs a
+     todo el grupo pasan a cooldown 5 en el juego (receta 4, sin arrancar en cooldown, como los misiles); la Lluvia de escarcha a 4 y arranca en
+     cooldown («5 y que arranque me parece mucho; 4 y que arranque es un buen número»); Smite, Blindaje y Arrastrar a 4 (receta 3). Las variantes del
+     bestiario (Aliento helado, Nube de metano, Chispazo, Estampida, Zumbido de la colmena, Lianas) lo heredan; la Avalancha, en su ajuste. La
+     Polvareda y el Chorro de ácido quedan como los dejó el dueño. Los creeps ya guardados: CreepCalculo.migrarCooldowns1217. */
+  const CD_REVISION = {
+    'Bola de fuego': 4, 'Hálito polar': 4, 'Andanada arcana': 4, 'Cadena de rayos': 4, 'Lanza arcana': 4, 'Nova arcana': 4, 'Ráfaga de viento': 4,
+    'Grito espeluznante': 4, 'Abanico': 4, 'Muro de fuego': 4, 'Nube tóxica': 4, 'Prisión de hielo': 4, 'Zap': 4, 'Clavar a la pared': 4, 'Takle': 4,
+    'Arenga': 4, '¡A la carga!': 4, 'Redoble de tambores': 4, 'Smite': 3, 'Blindaje': 3, 'Arrastrar': 3, 'Lluvia de escarcha': {cd: 3, arranca: true}};
+  window.CD_REVISION_1217 = CD_REVISION;
+  lista.forEach(e => {
+    const r = CD_REVISION[e.nombre], sp = e.datos && e.datos.sp;
+    if(r === undefined || !sp || e.archivada) return;
+    const cd = typeof r === 'object' ? r.cd : r, arranca = typeof r === 'object' && !!r.arranca, viejo = Number(e.datos.cd) || 0;
+    const re = new RegExp('(cooldown )' + viejo + '(?!\\d)', 'g'), txt = t => typeof t === 'string' ? t.replace(re, '$1' + cd) : t;
+    sp.detalle = txt(sp.detalle); e.detalle = txt(e.detalle);
+    if(SINTESIS[e.nombre]) SINTESIS[e.nombre].detalle = txt(SINTESIS[e.nombre].detalle);   // (el texto corto que usan las copias guardadas)
+    if(sp.ataqueTxt !== undefined) sp.ataqueTxt = txt(sp.ataqueTxt);
+    if(sp.reglas !== undefined) sp.reglas = txt(sp.reglas);
+    if(arranca){ sp.arrancaEnCooldown = true; delete sp.disponibleAlInicio; }
+    else if(cd >= 4){ sp.disponibleAlInicio = true; delete sp.arrancaEnCooldown; }
+    e.datos.cd = cd; e.datos.lenta = arranca;
+    e.etiquetas = e.etiquetas.filter(t => t !== 'lenta' && t !== 'rápida').concat(arranca ? 'lenta' : 'rápida');
+  });
   /* 🐉 EL BESTIARIO EN EL POOL (dueño, 2026-12-09: «las habilidades que creemos con nombres característicos, podemos ir poniéndolas en un pool… y en el
      filtro Creep bestia… las que tengan un nombre vinculado a que son plantas, que aparezcan en el filtro de plantas. Las que son garras, colmillos, que
      existan esos filtros… para después poder usarlos en una creación rápida»). Dos cosas:
@@ -1950,11 +1974,11 @@
   BV('Brinco', 'Salto', ['bestia'], ['cuerpo entero']);   // 🦌 Ciervo astado
   // ☀ «que se cure 10 y se saca un estado malo. Cooldown 4» (no una vez por combate): cura fija, sin la Constitución (`curaSinCon`, CreepAcciones).
   BV('Fotosíntesis voraz', 'Segundo aliento', ['planta'], [], sp => {
-    Object.assign(sp, {curaMasCon: 10, curaSinCon: true, detalle: 'Toma sol y se recompone: se cura 10 y se saca el estado malo que elija. Cuesta 2 No2 y 3 SP, o cooldown 4.',
+    Object.assign(sp, {curaMasCon: 10, curaSinCon: true, detalle: 'Toma sol y se recompone: se cura 10 y se saca el estado malo que elija. Cuesta 2 No2 y 3 SP, o cooldown 3.',
       ataqueTxt: 'se cura 10 y se saca un estado malo a elección'});
     delete sp.unaVez;
     if(sp.reglas) sp.reglas = String(sp.reglas).split('\n').filter(r => !/una vez por combate/i.test(r)).map(r => r.replace(/6 \+ su Constituci[oó]n/g, '10')).join('\n');
-    return {cd: 4};
+    return {cd: 3};   // ⏱ 4 en el juego, como el Segundo aliento (dueño, 2026-12-17: «vamos a dejar las dos en 4»)
   });
   // 🦉 Búho cazador (2026-12-09, dueño: «hay que ponerle la habilidad sigilo y listo»): las de sigilo de bestia que había quedaron archivadas
   // (sin auditar), así que esta es nueva y auditada: entra en Sigilo (el estado de siempre: el mapa lo esconde a los jugadores) hasta que ataque
@@ -1973,8 +1997,7 @@
   });
   // 🕷 Araña tejedora (2026-12-09, dueño: «un chorro de ácido que hace daño especial y rompe armadura, con CD 2… también la tela tendida»).
   BV('Chorro de ácido', 'Escupitajo ácido', ['bestia'], ['escupitajo'], sp => {
-    sp.detalle = sp.detalle.replace('Le escupe ácido', 'Le lanza un chorro de ácido').replace('o cooldown 3', 'o cooldown 2');
-    return {cd: 2};
+    sp.detalle = sp.detalle.replace('Le escupe ácido', 'Le lanza un chorro de ácido');   // ⏱ cooldown 4 en el juego, como el Escupitajo ácido (revisión del 2026-12-17)
   });
   BV('Tela tendida', 'Red tendida', ['bestia'], ['telaraña'], sp => {
     sp.detalle = sp.detalle.replace('Tiende una red oculta', 'Teje una tela casi invisible').replace('la red cae sobre todas', 'la tela se cierra sobre todas');
@@ -2028,8 +2051,8 @@
   // 🐀 Rata de socavón rehecha (dueño, 2026-12-11: «siendo tan flancito… lo ideal va a ser apostar al crítico»; «vamos con la de la emboscada»): se esconde
   // en la Polvareda (la Bomba de humo; el mapa reconoce la nube por el nombre, docs/nubes-que-tapan.md) y muerde por la espalda (la Puñalada trapera).
   BV('Polvareda', 'Bomba de humo', ['bestia'], ['cuerpo entero'], sp => {
-    sp.detalle = sp.detalle.replace('Revienta una bomba de humo a sus pies', 'Escarba y levanta una polvareda a sus pies').replace('o cooldown 3.', 'o cooldown 2.');
-    return {cd: 2}; });   // (dueño, 2026-12-11: «a la polvareda le vamos a poner una espera de 3»: 2 + el +1 de siempre)
+    sp.detalle = sp.detalle.replace('Revienta una bomba de humo a sus pies', 'Escarba y levanta una polvareda a sus pies'); });
+    // (dueño, 2026-12-11: cooldown 3; revisión del 2026-12-17, con el visto del dueño: 4 en el juego, como la Bomba de humo)
   BV('Mordisco al talón', 'Puñalada trapera', ['bestia'], ['colmillos y mandíbulas'], sp => {
     sp.detalle = sp.detalle.replace('Un ataque con su arma desde la espalda del objetivo', 'Se escurre a la espalda y le muerde el talón: un ataque con su arma desde la espalda del objetivo')
       .replace('y 4 SP, o cooldown 4.', 'y 3 SP, o cooldown 3.');
@@ -2084,10 +2107,11 @@
   BV('Avalancha', 'Pisotón', ['bestia'], ['cuerpo entero'], sp => {
     sp.detalle = 'Pisa tan fuerte que hace caer la nieve: su Fuerza contra cada rival a 2 casillas o menos; al que no se salva le hace daño y lo deja Sentado, y el suelo queda congelado 2 turnos (quien lo pisa tira Agilidad o queda Sentado; después queda el charco). Cuesta 4 SP, o cooldown 3.';
     sp.spCosto = 4; delete sp.flash;
+    sp.disponibleAlInicio = true; sp.detalle = sp.detalle.replace(/cooldown 3(?!\d)/g, 'cooldown 4');   // ⏱ área con daño: cooldown 5 en el juego (2026-12-17)
     sp.ataqueTxt = 'onda a 2 casillas; su Fuerza contra la Res.CC o la Evasión de cada rival; la diferencia de daño (directo) y Sentado; suelo congelado 2 turnos y después charco';
     Object.assign(sp.duelo, {radio: 2, efectos: [{nombre: 'Sentado'}],
       zonaQueda: {turnos: 2, nombre: 'suelo congelado', estado: {nombre: 'Sentado', tiraPaso: true, superficie: 'hielo'}, contra: 'agl', tira: 'fue', color: '#9FD3E8', altura: 'piso', enMantenimiento: false}});
-    return {cd: 3}; });
+    return {cd: 4, lenta: false}; });
   // 🪨 Roca viva (dueño, 2026-12-15: «Rodar al frente y desprendimiento»; el Desprendimiento «como un pisotón y el daño… que dependa de su constitución»)
   BV('Rodar al frente', 'Interponerse', ['bestia', 'constructo'], ['cuerpo entero'], sp => {
     sp.detalle = sp.detalle.replace('salta a su lado', 'rueda hasta su lado');

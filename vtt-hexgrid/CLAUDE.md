@@ -84,6 +84,14 @@ el dato de la imagen, `data:image/webp;libre=1;w=<ancho en columnas>;base64,…`
 casillas punteadas solo seleccionada o mientras se arrastra); la niebla la tapa como al resto. Se mueve, gira, fija y borra como cualquier elemento; su ⚙
 (envuelve `abrirEditorElemento`) cambia nombre, descripción y transparencia, y «↔ Tamaño, giro o bloqueo» la vuelve a colocar (crea otra y
 borra la vieja: las reglas no dejan cambiar `celdas` ni `solido`). El cartel: envuelve `elementoQueEs`. La manija, el 📌 y el ⚙ los dibuja el recorrido de siempre de js/05 (`esImgLibre` solo saltea el relleno y el contorno común). Probado con clics en «Prueba · General» (GM y J1).
+**Un solo menú, quieta mientras se edita** (2026-12-17, dueño: «al apretar el engranaje se desplegara un solo menú con todas las opciones…
+que el menú se alinee en la mitad derecha del mapa, y la mitad disponible se centre en la imagen, al igual que en el duelo»; «el objeto persigue
+al puntero»): al poner una nueva, la vista previa sigue al mouse hasta el clic y ahí queda quieta; el ⚙ de una ya puesta la esconde y edita una copia
+quieta en su lugar (`imgPon` con `reemplaza`, `imgLibreEditada`). El mismo menú `#img-libre-menu` (`imgLibreMenu`, centrado en la mitad derecha del
+lienzo): nombre y descripción · Cómo se ve (tamaño, giro con ↺ ↻, transparencia) · En el juego (bloquea el paso, 📍 Cambiar el lugar) · Cancelar /
+Poner en el mapa o Guardar (`imgLibreGuardar`: `update` si tapa las mismas casillas y el bloqueo no cambió; si no, la crea de nuevo y borra la vieja).
+La cámara pone la imagen en el medio de la mitad izquierda (`imgLibreCamara`) y al cerrar vuelve si nadie la movió. Esc cierra sin guardar. Se
+retiraron `#img-libre-panel` y el ⚙ viejo en `#elem-edit`. Probado con clics en «Prueba · General» (GM).
 **Libre de la grilla** (2026-12-16, dueño: «que pueda tener un posicionamiento y tamaño libre y aún así que preserve su calidad de sólido y bloquear
 la vista (o no)»): el centro de la imagen = el centro de la casilla de origen + `imgDX`/`imgDY` (`imgLibreCentro`); el tamaño va de a 0,05 casillas y el
 giro es libre (deslizador 0–359, R / Mayús+R de a 15°), guardado en el marcador (`;g=<grados>`, `rotacion` queda en 0; una imagen de antes sin `g` usa su

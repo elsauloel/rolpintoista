@@ -12,14 +12,7 @@
 const IMG_LIBRE_LADO = 900, IMG_LIBRE_MAX = 125000;   // el dato de la imagen: las reglas aceptan hasta 130 000 letras
 const IMG_LIBRE_COL = HEX * 1.5;                       // una «columna» de la grilla, la unidad del ancho
 let imgPon = null;
-(function(){   // la ventanita mientras se coloca: como la de las herramientas
-  const st = document.createElement('style');
-  st.textContent = `#img-libre-panel{position:fixed;bottom:16px;right:346px;z-index:95;width:260px;background:rgba(26,20,24,.96);border:1px solid var(--line);
-    border-radius:var(--r);box-shadow:0 12px 28px rgba(0,0,0,.6);padding:12px;display:flex;flex-direction:column;gap:3px}
-    #img-libre-panel .ilp-cab{font-weight:700;color:var(--paper);margin-bottom:4px}
-    #img-libre-panel input[type=text]{width:100%}`;
-  document.head.appendChild(st);
-})();   // lo que se está colocando: {src, img, ancho, rot, bloquea, alfa, celda, reemplaza, nombre, detalle}
+   // lo que se está colocando: {src, img, ancho, rot, bloquea, alfa, celda, reemplaza, nombre, detalle}
 
 /* ↔ Libre de la grilla (2026-12-16, dueño: «ancla la imagen insertada a la grilla… al ampliarla o reducirla tiene la grilla hexagonal como gradiente…
    ¿puede tener un posicionamiento y tamaño libre y aún así que preserve su calidad de sólido y bloquear la vista (o no)?»): el centro de la imagen va
@@ -185,71 +178,190 @@ function imagenMapaNueva(){
   };
   entrada.click();
 }
-// o: {src, ancho?, rot?, bloquea?, alfa?, nombre?, detalle?, reemplaza? (el id que se borra al terminar), celda?}
+/* ---------- Colocarla y editarla: un solo menú (2026-12-17, dueño: «estos dos menús para editar las imágenes en el mapa no me gustan… al apretar
+   el engranaje se desplegara un solo menú con todas las opciones disponibles, mejor ordenadas. Que el menú se alinee en la mitad derecha del mapa,
+   y la mitad disponible se centre en la imagen, al igual que en el duelo»; «al desplazar el mouse desde el mapa hacia el menú el objeto persigue al
+   puntero… mientras está el menú abierto la figura queda quieta»).
+   Nueva: se elige el archivo, la vista previa sigue al mouse hasta el clic (R / + / − ya funcionan), y ahí queda QUIETA y se abre el menú.
+   Ya puesta: su ⚙ abre el mismo menú; la de verdad se esconde y se edita una copia quieta en su lugar (imgPon con `reemplaza`).
+   El menú: nombre y descripción · tamaño, giro y transparencia · bloquea el paso · 📍 Cambiar el lugar (vuelve a seguir al mouse hasta el clic).
+   Guardar: si tapa las mismas casillas y el bloqueo no cambió, un `update`; si no, se crea de nuevo y se borra la vieja (las reglas no dejan
+   cambiar `celdas` ni `solido`). */
+// o: {src, ancho?, rot?, bloquea?, alfa?, nombre?, detalle?, reemplaza? (el id de la que se edita), pos? (el centro, si ya está puesta)}
 function imgLibreColocar(o){
   const img = new Image();
   img.onload = () => {
     imgPon = {src: o.src.replace(/;libre=1;w=[0-9.]+(;g=[0-9.]+)?/, ''), img, ancho: o.ancho || Math.max(1.5, Math.min(4, 3 * img.naturalWidth / Math.max(img.naturalWidth, img.naturalHeight))),
       rot: o.rot || 0, bloquea: o.bloquea !== undefined ? !!o.bloquea : true, alfa: o.alfa !== undefined ? o.alfa : 100,
-      nombre: o.nombre || '', detalle: o.detalle || '', reemplaza: o.reemplaza || '', celda: o.celda || null, pos: o.pos || null};
-    imgLibrePanel();
-    elegirDestino(c => imgLibreCrear(c), '<b>🖼 Elegí dónde va la imagen</b> <span>clic en el mapa · R / Mayús+R giran · + / − cambian el tamaño · Esc o clic derecho cancelan</span>', true,
-      () => imgLibreTerminar());
+      nombre: o.nombre || '', detalle: o.detalle || '', reemplaza: o.reemplaza || '', pos: o.pos || null, fijo: false, extra: o.extra || null};
+    if(o.pos){ imgPon.fijo = true; imgLibreMenu(); }
+    else imgLibreSeguirMouse();
     pedirDibujo();
   };
   img.onerror = () => toast('No se pudo leer la imagen');
   img.src = o.src;
 }
+// La vista previa sigue al mouse hasta el clic; después, quieta, con el menú.
+function imgLibreSeguirMouse(){
+  if(!imgPon) return;
+  imgPon.fijo = false;
+  imgLibreMenuCerrar();
+  elegirDestino(c => {
+    if(!imgPon) return;
+    if(!imgPon.pos){ const p = hexCentro(c.col, c.fila); imgPon.pos = {x: p.x, y: p.y}; }
+    imgPon.fijo = true;
+    imgLibreMenu();
+    pedirDibujo();
+  }, '<b>🖼 Elegí dónde va la imagen</b> <span>clic en el mapa (va donde está el mouse, sin pegarse a la grilla) · R / Mayús+R la giran · + / − cambian el tamaño · Esc o clic derecho cancelan</span>', true,
+    () => imgLibreTerminar());
+}
 function imgLibreTerminar(){
+  const p = imgPon;
   imgPon = null;
-  const p = $('#img-libre-panel'); if(p) p.remove();
+  imgLibreMenuCerrar();
+  imgLibreCamaraVolver();
   pedirDibujo();
 }
-function imgLibrePanel(){
-  let p = $('#img-libre-panel');
-  if(!p){
-    p = document.createElement('div'); p.id = 'img-libre-panel';
-    document.body.appendChild(p);
-    p.addEventListener('input', e => {
+
+/* El menú, en la mitad derecha del mapa; la cámara pone la imagen en el medio de la mitad izquierda (como el duelo, js/155). */
+(function(){
+  const st = document.createElement('style');
+  st.textContent = `#img-libre-menu{position:fixed;z-index:96;width:360px;max-height:calc(100vh - 120px);overflow-y:auto;transform:translate(-50%,-50%);
+      background:rgba(26,20,24,.97);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 16px 36px rgba(0,0,0,.65);padding:14px 16px;
+      display:flex;flex-direction:column;gap:6px}
+    #img-libre-menu .ilm-cab{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--paper);font-size:15px}
+    #img-libre-menu .ilm-cab button{font-size:16px;color:var(--muted);line-height:1}
+    #img-libre-menu .ilm-sec{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+    #img-libre-menu .ilm-tit{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+    #img-libre-menu .ilm-fila{display:flex;align-items:center;gap:8px}
+    #img-libre-menu .ilm-fila input[type=range]{flex:1}
+    #img-libre-menu .ilm-val{min-width:58px;text-align:right;font-variant-numeric:tabular-nums;color:var(--paper);font-size:13px}
+    #img-libre-menu .ilm-mini{padding:2px 8px;min-width:0}
+    #img-libre-menu input[type=text],#img-libre-menu textarea{width:100%}
+    #img-libre-menu textarea{resize:vertical}
+    #img-libre-menu .ilm-pie{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}`;
+  document.head.appendChild(st);
+})();
+function imgLibreMenuCerrar(){ const m = $('#img-libre-menu'); if(m) m.remove(); }
+function imgLibreMenuUbicar(){
+  const m = $('#img-libre-menu');
+  if(!m) return;
+  const r = lienzo.getBoundingClientRect(), libre = imgLibreLibre(r);
+  m.style.left = Math.round(r.left + libre + (r.width - libre) / 2) + 'px';
+  m.style.top = Math.round(r.top + r.height / 2) + 'px';
+}
+const imgLibreLibre = r => r.width < 640 ? r.width / 2 : r.width - Math.min(r.width - 200, Math.max(r.width / 2, 400));   // el ancho de la mitad izquierda
+window.addEventListener('resize', imgLibreMenuUbicar);
+function imgLibreMenu(){
+  const p = imgPon;
+  if(!p) return;
+  let m = $('#img-libre-menu');
+  if(!m){
+    m = document.createElement('div'); m.id = 'img-libre-menu';
+    document.body.appendChild(m);
+    m.addEventListener('input', e => {
       if(!imgPon) return;
-      if(e.target.id === 'img-libre-ancho'){ imgPon.ancho = parseFloat(e.target.value) || imgPon.ancho; imgLibrePanelNumeros(); }
-      if(e.target.id === 'img-libre-alfa'){ imgPon.alfa = Math.round(num(e.target.value)); }
-      if(e.target.id === 'img-libre-giro'){ imgPon.rot = Math.round(num(e.target.value)) % 360; imgLibrePanelNumeros(); }
-      if(e.target.id === 'img-libre-nombre') imgPon.nombre = e.target.value.slice(0, 40);
-      pedirDibujo();
+      const v = e.target.value;
+      if(e.target.id === 'ilm-ancho') imgPon.ancho = parseFloat(v) || imgPon.ancho;
+      if(e.target.id === 'ilm-giro') imgPon.rot = Math.round(num(v)) % 360;
+      if(e.target.id === 'ilm-alfa') imgPon.alfa = Math.round(num(v));
+      if(e.target.id === 'ilm-nombre') imgPon.nombre = v.slice(0, 40);
+      if(e.target.id === 'ilm-detalle') imgPon.detalle = v.slice(0, 600);
+      imgLibreMenuNumeros(); pedirDibujo();
     });
-    p.addEventListener('change', e => { if(imgPon && e.target.id === 'img-libre-bloquea'){ imgPon.bloquea = e.target.checked; pedirDibujo(); } });
-    p.addEventListener('click', e => {
+    m.addEventListener('change', e => { if(imgPon && e.target.id === 'ilm-bloquea'){ imgPon.bloquea = e.target.checked; imgLibreMenuNumeros(); pedirDibujo(); } });
+    m.addEventListener('click', e => {
       if(!imgPon) return;
-      if(e.target.closest('#img-libre-girar')){ imgPon.rot = (imgPon.rot + 15) % 360; imgLibrePanelNumeros(); pedirDibujo(); }
-      if(e.target.closest('#img-libre-cancelar')) elegirDestinoCancelar();
+      const b = e.target.closest('[data-ilm]');
+      if(!b) return;
+      const a = b.dataset.ilm;
+      if(a === 'giro-') imgPon.rot = (imgPon.rot + 345) % 360;
+      if(a === 'giro+') imgPon.rot = (imgPon.rot + 15) % 360;
+      if(a === 'ancho-') imgPon.ancho = Math.max(0.3, Math.round((imgPon.ancho - 0.1) * 100) / 100);
+      if(a === 'ancho+') imgPon.ancho = Math.min(20, Math.round((imgPon.ancho + 0.1) * 100) / 100);
+      if(a === 'lugar') return imgLibreSeguirMouse();
+      if(a === 'cancelar') return imgLibreTerminar();
+      if(a === 'guardar') return imgLibreGuardar();
+      imgLibreMenuNumeros(); pedirDibujo();
     });
   }
-  p.innerHTML = `
-    <div class="ilp-cab">🖼 Imagen en el mapa</div>
-    <label class="etiqueta" for="img-libre-nombre">Nombre (opcional)</label>
-    <input type="text" id="img-libre-nombre" maxlength="40" value="${esc(imgPon.nombre)}" placeholder="«Montículo», «Barricada»…">
-    <label class="etiqueta" for="img-libre-ancho">Tamaño: <span id="img-libre-ancho-txt"></span></label>
-    <input type="range" id="img-libre-ancho" min="0.3" max="20" step="0.05" value="${imgPon.ancho}">
-    <label class="etiqueta" for="img-libre-giro">Giro: <span id="img-libre-giro-txt"></span></label>
-    <input type="range" id="img-libre-giro" min="0" max="359" step="1" value="${Math.round(imgPon.rot)}">
-    <label class="etiqueta" for="img-libre-alfa">Transparencia</label>
-    <input type="range" id="img-libre-alfa" min="10" max="100" step="5" value="${imgPon.alfa}">
-    <label class="tk-lapiz-check"><input type="checkbox" id="img-libre-bloquea"${imgPon.bloquea ? ' checked' : ''}> 🧱 Bloquea el paso (y la vista de lo que está detrás)</label>
-    <div class="fila" style="margin-top:6px"><button type="button" class="btn" id="img-libre-girar" title="Atajo: R">↻ Girar</button><button type="button" class="btn" id="img-libre-cancelar">Cancelar</button></div>
-    <p class="tk-lapiz-ayuda">Clic en el mapa para dejarla: va donde está el mouse, sin pegarse a la grilla. Las casillas punteadas son las que ocupa${imgPon.bloquea ? ': ahí no se puede pasar' : ''}. Después se arrastra para moverla, se gira con su manija y se fija con 📌.</p>`;
-  imgLibrePanelNumeros();
+  const nueva = !p.reemplaza;
+  m.innerHTML = `
+    <div class="ilm-cab"><span>🖼 ${nueva ? 'Imagen nueva en el mapa' : 'Editar la imagen'}</span><button type="button" data-ilm="cancelar" title="Cerrar sin guardar (Esc)">✕</button></div>
+    <div class="ilm-sec" style="margin-top:2px;border-top:0;padding-top:0">
+      <label class="etiqueta" for="ilm-nombre">🏷 Nombre</label>
+      <input type="text" id="ilm-nombre" maxlength="40" value="${esc(p.nombre)}" placeholder="«Montículo», «Barricada», «Escalera»…">
+      <label class="etiqueta" for="ilm-detalle">Descripción</label>
+      <textarea id="ilm-detalle" maxlength="600" rows="2" placeholder="Lo que ven los que pasan el mouse por encima">${esc(p.detalle)}</textarea>
+    </div>
+    <div class="ilm-sec">
+      <div class="ilm-tit">Cómo se ve</div>
+      <label class="etiqueta" for="ilm-ancho">↔ Tamaño (casillas de ancho)</label>
+      <div class="ilm-fila"><button type="button" class="btn ilm-mini" data-ilm="ancho-" title="Atajo: −">−</button><input type="range" id="ilm-ancho" min="0.3" max="20" step="0.05" value="${p.ancho}"><button type="button" class="btn ilm-mini" data-ilm="ancho+" title="Atajo: +">+</button><span class="ilm-val" id="ilm-ancho-txt"></span></div>
+      <label class="etiqueta" for="ilm-giro">↻ Giro</label>
+      <div class="ilm-fila"><button type="button" class="btn ilm-mini" data-ilm="giro-" title="15° para el otro lado (Mayús+R)">↺</button><input type="range" id="ilm-giro" min="0" max="359" step="1" value="${Math.round(p.rot)}"><button type="button" class="btn ilm-mini" data-ilm="giro+" title="15° (atajo: R)">↻</button><span class="ilm-val" id="ilm-giro-txt"></span></div>
+      <label class="etiqueta" for="ilm-alfa">◐ Transparencia</label>
+      <div class="ilm-fila"><input type="range" id="ilm-alfa" min="10" max="100" step="5" value="${p.alfa}"><span class="ilm-val" id="ilm-alfa-txt"></span></div>
+    </div>
+    <div class="ilm-sec">
+      <div class="ilm-tit">En el juego</div>
+      <label class="tk-lapiz-check"><input type="checkbox" id="ilm-bloquea"${p.bloquea ? ' checked' : ''}> 🧱 Bloquea el paso (y la vista de lo que está detrás)</label>
+      <div class="tk-lapiz-ayuda" id="ilm-casillas"></div>
+      <button type="button" class="btn" data-ilm="lugar" style="margin-top:4px">📍 Cambiar el lugar</button>
+    </div>
+    <div class="ilm-pie"><button type="button" class="btn" data-ilm="cancelar">Cancelar</button><button type="button" class="btn primary" data-ilm="guardar">${nueva ? '✔ Poner en el mapa' : 'Guardar'}</button></div>`;
+  imgLibreMenuNumeros();
+  imgLibreMenuUbicar();
+  imgLibreCamara();
 }
-function imgLibrePanelNumeros(){
-  const t = $('#img-libre-ancho-txt');
-  if(t && imgPon) t.textContent = `${imgPon.ancho.toFixed(2).replace(/\.?0+$/, '')} casillas de ancho`;
-  const g = $('#img-libre-giro-txt'), gr = $('#img-libre-giro');
-  if(g && imgPon) g.textContent = `${Math.round(imgPon.rot)}°`;
-  if(gr && imgPon && Number(gr.value) !== Math.round(imgPon.rot)) gr.value = Math.round(imgPon.rot);
+function imgLibreMenuNumeros(){
+  const p = imgPon, m = $('#img-libre-menu');
+  if(!p || !m) return;
+  const pon = (id, v) => { const x = m.querySelector('#' + id); if(x && String(x.value) !== String(v) && document.activeElement !== x) x.value = v; };
+  pon('ilm-ancho', p.ancho); pon('ilm-giro', Math.round(p.rot));
+  m.querySelector('#ilm-ancho-txt').textContent = p.ancho.toFixed(2).replace(/\.?0+$/, '');
+  m.querySelector('#ilm-giro-txt').textContent = Math.round(p.rot) + '°';
+  m.querySelector('#ilm-alfa-txt').textContent = p.alfa + ' %';
+  m.querySelector('#ilm-casillas').textContent = p.bloquea ? 'Las casillas punteadas en rojo son las que ocupa: ahí no se puede pasar.' : 'Se puede caminar por encima; las casillas punteadas son las que tapa.';
 }
-// La vista previa sigue al mouse (js/06 llama a esto con cada movimiento).
+
+/* La cámara: la imagen en el medio de la mitad izquierda del mapa, con el zoom que la hace entrar; al cerrar, vuelve si nadie la movió. */
+let imgLibreCam = null;
+function imgLibreCamara(){
+  const p = imgPon;
+  if(!p || !p.pos) return;
+  const r = lienzo.getBoundingClientRect(), libre = imgLibreLibre(r);
+  const {w, h} = imgLibreMedidas(p.img, p.ancho), diag = Math.hypot(w, h) + HEX * 2;
+  const zoom = Math.max(0.35, Math.min(2.2, libre * 0.75 / diag, r.height * 0.75 / diag));
+  const dest = {zoom, x: libre / 2 - p.pos.x * zoom, y: r.height / 2 - p.pos.y * zoom};
+  if(!imgLibreCam) imgLibreCam = {antes: {zoom: vista.zoom, x: vista.x, y: vista.y}, puesta: null};
+  imgLibreIr(dest);
+}
+function imgLibreIr(dest, alTerminar){
+  const de = {zoom: vista.zoom, x: vista.x, y: vista.y}, t0 = performance.now(), mia = imgLibreIr.n = (imgLibreIr.n || 0) + 1;
+  const paso = ahora => {
+    if(mia !== imgLibreIr.n) return;
+    const k = Math.min(1, (ahora - t0) / 450), e = k * k * (3 - 2 * k);
+    vista.zoom = de.zoom * Math.pow(dest.zoom / de.zoom, e);
+    vista.x = de.x + (dest.x - de.x) * e; vista.y = de.y + (dest.y - de.y) * e;
+    pedirDibujo();
+    if(k < 1) requestAnimationFrame(paso);
+    else if(alTerminar) alTerminar();
+    else if(imgLibreCam) imgLibreCam.puesta = {zoom: vista.zoom, x: vista.x, y: vista.y};
+  };
+  requestAnimationFrame(paso);
+}
+function imgLibreCamaraVolver(){
+  const c = imgLibreCam;
+  imgLibreCam = null;
+  if(!c) return;
+  const igual = (a, b) => a && b && Math.abs(a.zoom - b.zoom) < 1e-3 && Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1;
+  if(igual(c.puesta, {zoom: vista.zoom, x: vista.x, y: vista.y})) imgLibreIr(c.antes, () => {});
+}
+
+// La vista previa sigue al mouse (js/06 llama a esto con cada movimiento) — salvo que ya esté quieta con el menú abierto.
 function imgLibreMover(px, py){
-  if(!imgPon) return;
+  if(!imgPon || imgPon.fijo) return;
   if(!elegirDestinoCb){ imgLibreTerminar(); return; }
   const m = pantallaAMundo(px, py);
   imgPon.pos = {x: m.x, y: m.y};
@@ -263,86 +375,83 @@ function imgLibreArmarPon(){
 }
 function imgLibrePreviaDibujar(z){
   if(!imgPon || !imgPon.pos) return;
-  if(!elegirDestinoCb){ imgLibreTerminar(); return; }
+  if(!imgPon.fijo && !elegirDestinoCb){ imgLibreTerminar(); return; }
   const el = imgLibreArmarPon();
   imagenesCache.set(el.imagen, imgPon.img);   // la misma imagen ya cargada: no hace falta esperarla
   imgLibreDibujar(el, z, true, celdasDeElemento(el));
 }
 document.addEventListener('keydown', e => {
-  if(!imgPon || !elegirDestinoCb) return;
+  if(!imgPon || !(elegirDestinoCb || imgPon.fijo)) return;
   if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox') return;
-  if(e.key === 'r' || e.key === 'R'){ imgPon.rot = (imgPon.rot + (e.shiftKey ? 345 : 15)) % 360; e.preventDefault(); imgLibrePanelNumeros(); pedirDibujo(); }
-  else if(e.key === '+' || e.key === '='){ imgPon.ancho = Math.min(20, Math.round((imgPon.ancho + 0.1) * 100) / 100); e.preventDefault(); imgLibrePanel(); pedirDibujo(); }
-  else if(e.key === '-' || e.key === '_'){ imgPon.ancho = Math.max(0.3, Math.round((imgPon.ancho - 0.1) * 100) / 100); e.preventDefault(); imgLibrePanel(); pedirDibujo(); }
-});
+  if(e.key === 'Escape' && imgPon.fijo){ e.preventDefault(); e.stopImmediatePropagation(); imgLibreTerminar(); return; }
+  if(e.key === 'r' || e.key === 'R') imgPon.rot = (imgPon.rot + (e.shiftKey ? 345 : 15)) % 360;
+  else if(e.key === '+' || e.key === '=') imgPon.ancho = Math.min(20, Math.round((imgPon.ancho + 0.1) * 100) / 100);
+  else if(e.key === '-' || e.key === '_') imgPon.ancho = Math.max(0.3, Math.round((imgPon.ancho - 0.1) * 100) / 100);
+  else return;
+  e.preventDefault(); imgLibreMenuNumeros(); pedirDibujo();
+}, true);
 
-async function imgLibreCrear(celda){
+async function imgLibreGuardar(){
   const p = imgPon;
-  if(!p || !fbUsuario){ imgLibreTerminar(); return; }
-  if(!p.pos){ const c = hexCentro(celda.col, celda.fila); p.pos = {x: c.x, y: c.y}; }
+  if(!p || !p.pos || !fbUsuario){ imgLibreTerminar(); return; }
   const el = imgLibreArmarPon(), celdas = [];
   el.celdas.forEach(({dq, dr}) => celdas.push(dq, dr));
-  const datos = {
-    tipo: 'libre', origen: {col: el.origen.col, fila: el.origen.fila}, celdas, rotacion: 0,
-    color: '#8A7A66', alfa: Math.max(10, Math.min(100, Math.round(p.alfa))),
-    solido: !!p.bloquea, invisible: false, ...(p.bloquea ? {verEntero: true} : {}),
-    imagen: el.imagen, imgZoom: 1, imgDX: el.imgDX, imgDY: el.imgDY, fijado: false,
-    ...(p.nombre.trim() ? {formaNombre: p.nombre.trim().slice(0, 40)} : {}), ...(p.detalle.trim() ? {formaDetalle: p.detalle.trim().slice(0, 600)} : {}),
-    duenoUid: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp(),
-  };
-  const reemplaza = p.reemplaza;
+  const nombre = p.nombre.trim().slice(0, 40), detalle = p.detalle.trim().slice(0, 600), alfa = Math.max(10, Math.min(100, Math.round(p.alfa)));
+  const id = p.reemplaza, viejo = id ? elementos.get(id) : null;
+  const plano = cs => (cs || []).map(c => `${c.dq},${c.dr}`).join(';');
   imgLibreTerminar();
   try{
-    await coleccionElementos().add(datos);
-    if(reemplaza){ try{ await coleccionElementos().doc(reemplaza).delete(); }catch(err){ console.error('No se pudo borrar la imagen de antes', err); } }
-    toast(datos.solido ? '🖼 Imagen puesta: bloquea el paso' : '🖼 Imagen puesta');
+    if(viejo && plano(viejo.celdas) === plano(el.celdas) && !!viejo.solido === !!p.bloquea){
+      await coleccionElementos().doc(id).update({origen: {col: el.origen.col, fila: el.origen.fila}, imgDX: el.imgDX, imgDY: el.imgDY, imagen: el.imagen, rotacion: 0, alfa,
+        formaNombre: nombre || firebase.firestore.FieldValue.delete(), formaDetalle: detalle || firebase.firestore.FieldValue.delete()});
+      toast('🖼 Imagen guardada');
+      return;
+    }
+    const datos = {
+      tipo: 'libre', origen: {col: el.origen.col, fila: el.origen.fila}, celdas, rotacion: 0,
+      color: (viejo && viejo.color) || '#8A7A66', alfa, solido: !!p.bloquea, invisible: !!(viejo && viejo.invisible), ...(p.bloquea ? {verEntero: true} : {}),
+      imagen: el.imagen, imgZoom: 1, imgDX: el.imgDX, imgDY: el.imgDY, fijado: !!(viejo && viejo.fijado),
+      ...(nombre ? {formaNombre: nombre} : {}), ...(detalle ? {formaDetalle: detalle} : {}),
+      duenoUid: (viejo && viejo.duenoUid) || fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp(),
+    };
+    const nuevo = await coleccionElementos().add(datos);
+    if(id){
+      if(elementoSeleccionado === id) elementoSeleccionado = nuevo.id;
+      try{ await coleccionElementos().doc(id).delete(); }catch(err){ console.error('No se pudo borrar la imagen de antes', err); }
+    }
+    toast(id ? '🖼 Imagen guardada' : datos.solido ? '🖼 Imagen puesta: bloquea el paso' : '🖼 Imagen puesta');
   }catch(err){
-    console.error('No se pudo poner la imagen:', err);
-    toast(err.code === 'permission-denied' ? 'No se pudo: las reglas no la dejaron (¿la imagen es muy pesada?)' : 'No se pudo poner la imagen');
+    console.error('No se pudo guardar la imagen:', err);
+    toast(err.code === 'permission-denied' ? 'No se pudo: las reglas no la dejaron (¿la imagen es muy pesada?)' : 'No se pudo guardar la imagen');
   }
 }
 
-/* ---------- Su ⚙: nombre, descripción, transparencia; tamaño, giro o bloqueo = volver a colocarla ---------- */
+/* ---------- Su ⚙: el mismo menú, sobre una copia quieta (la de verdad se esconde mientras tanto) ---------- */
 const imgLibreAbrirEditorViejo = abrirEditorElemento;
 abrirEditorElemento = function(id){
   const el = elementos.get(id);
   if(!imgLibreDe(el)) return imgLibreAbrirEditorViejo(id);
   if(!puedeManipularElemento(el)) return;
   if(editandoElemento) cerrarEditorElemento(true);
-  editandoElemento = {id, imgLibre: true, original: {alfa: el.alfa, formaNombre: el.formaNombre, formaDetalle: el.formaDetalle}};
-  const caja = $('#elem-edit');
-  caja.hidden = false;
-  caja.innerHTML = `
-    <div id="elem-edit-cab"><span>⚙️ Imagen en el mapa</span><button type="button" id="elem-edit-x" title="Cerrar sin guardar">✕</button></div>
-    <label class="etiqueta" for="ile-nombre" style="margin-top:0">🏷 Nombre</label>
-    <input type="text" id="ile-nombre" maxlength="40" value="${esc(el.formaNombre || '')}" placeholder="«Montículo», «Barricada»…" style="width:100%">
-    <label class="etiqueta" for="ile-detalle">Descripción</label>
-    <textarea id="ile-detalle" maxlength="600" rows="3" placeholder="Lo que ven los que pasan el mouse por encima" style="width:100%;resize:vertical">${esc(el.formaDetalle || '')}</textarea>
-    <label class="etiqueta" for="ile-alfa">Transparencia</label>
-    <input type="range" id="ile-alfa" min="10" max="100" step="5" value="${el.alfa}">
-    <div class="tk-lapiz-ayuda" style="margin-top:6px">${el.solido ? '🧱 Bloquea el paso.' : '🚶 No bloquea el paso.'} Para cambiar el tamaño o si bloquea, se vuelve a colocar:</div>
-    <button type="button" class="btn" id="ile-recolocar" style="margin-top:6px;width:100%">↔ Tamaño, giro o bloqueo</button>
-    <div class="fila" style="justify-content:flex-end">
-      <button type="button" class="btn" id="ile-cancelar">Cancelar</button>
-      <button type="button" class="btn primary" id="ile-guardar">Guardar</button>
-    </div>`;
-  caja.querySelector('#elem-edit-x').onclick = () => cerrarEditorElemento(true);
-  caja.querySelector('#ile-cancelar').onclick = () => cerrarEditorElemento(true);
-  caja.querySelector('#ile-alfa').oninput = e => { el.alfa = Math.round(num(e.target.value)); pedirDibujo(); };
-  caja.querySelector('#ile-recolocar').onclick = () => {
-    const L = imgLibreDe(el), nombre = caja.querySelector('#ile-nombre').value, detalle = caja.querySelector('#ile-detalle').value;
-    cerrarEditorElemento(true);
-    imgLibreColocar({src: el.imagen, ancho: L.ancho, rot: imgLibreGiro(el, L), bloquea: el.solido, alfa: el.alfa, nombre, detalle, reemplaza: id, celda: el.origen, pos: imgLibreCentro(el)});
-  };
-  caja.querySelector('#ile-guardar').onclick = async () => {
-    const nombre = caja.querySelector('#ile-nombre').value.trim().slice(0, 40), detalle = caja.querySelector('#ile-detalle').value.trim().slice(0, 600);
-    const cambios = {alfa: el.alfa,
-      formaNombre: nombre || firebase.firestore.FieldValue.delete(), formaDetalle: detalle || firebase.firestore.FieldValue.delete()};
-    editandoElemento = null; caja.hidden = true; caja.innerHTML = '';
-    try{ await coleccionElementos().doc(id).update(cambios); }
-    catch(err){ console.error('No se pudo guardar la imagen', err); toast('No se pudo guardar'); }
-  };
+  if(imgPon) imgLibreTerminar();
+  const L = imgLibreDe(el);
+  if(elementoSeleccionado === id) elementoSeleccionado = null;
+  if(typeof actualizarEtiquetaElemento === 'function') try{ actualizarEtiquetaElemento(); }catch(err){}
+  imgLibreColocar({src: el.imagen, ancho: L.ancho, rot: imgLibreGiro(el, L), bloquea: !!el.solido, alfa: el.alfa, nombre: el.formaNombre || '', detalle: el.formaDetalle || '',
+    reemplaza: id, pos: imgLibreCentro(el)});
 };
+const imgLibreEditada = el => !!(imgPon && imgPon.reemplaza && elementos.get(imgPon.reemplaza) === el);
+// La que se está editando no se dibuja ni se elige con un clic (está la copia quieta en su lugar).
+{
+  const dibujarViejo = imgLibreDibujar;
+  imgLibreDibujar = function(el){ if(el && imgLibreEditada(el)) return; return dibujarViejo.apply(this, arguments); };
+  const elementoEnViejo = elementoEn;
+  elementoEn = function(col, fila){
+    const id = elementoEnViejo(col, fila), el = id && elementos.get(id);
+    if(el && imgLibreEditada(el)) return null;
+    return id;
+  };
+}
 
 // El cartel de arriba a la derecha al seleccionarla.
 const imgLibreQueEsViejo = elementoQueEs;

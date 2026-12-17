@@ -3618,6 +3618,9 @@ aliados, una tirada de daño para todos con el tipo elegido, los efectos y la zo
   dueño (`explotaPasiva`, comun/ficha-resumen.js → `vinculo` en js/01). La dispara js/54 al sacar del mapa a la invocación que murió (la pantalla que
   se queda con el borrado) con `explotaInvocacionEstallar(t, cfg, ficha)`: misma cola y misma secuencia, lanzada por el personaje dueño (`yo` pj).
   Probado con clics (la abeja de prueba de J1 al lado del Hachero: ¿esquiva?, daño tóxico y Veneno).
+  **La animación** (2026-12-17, dueño: la de la abeja «asociada y adaptada para cada caso»): antes del área, la explosión de la abeja (js/158) del
+  color de su elemento (`acidoFxPublicar(t, id, tipo)`; `ACIDO_PALETA` gira los verdes al tono del elemento; ácido y tóxico, el verde de siempre). La
+  invocación la hace js/54 antes de sacar su token; el creep, js/175 (su cuerpo caído vuelve a verse cuando se seca el charco).
 
 **✏ Ctrl+Z borra lo dibujado con el lápiz** (2026-12-17, dueño): `guardarTrazo` / `guardarTrazoHex` (js/07) anotan el dibujo que queda (permanente o
 pared) en la pila del deshacer (`tipo: 'trazo'`); `deshacerUltimoMovimiento` (js/08) lo borra («Deshecho: se borró el dibujo / la pared»); si ya lo

@@ -91,6 +91,7 @@ const FichaCalculo = (() => {
     // Cinturón y mochila (2026-10-05, dueño).
     {id:'saquerapido', label:'Saque rápido (%)', full:'Chance (en %) de que el primer consumible del turno sacado del cinturón no cueste No2: 50 = 4–6 en d6, 100 = siempre'},
     {id:'boticario', label:'Mano de boticario', full:'Lo que suma a la curación de cada poción'},
+    {id:'saquepocion', label:'Saque rápido de pociones', full:'La primera poción del turno sacada del cinturón no cuesta No2'},   // (2026-12-17, el Cinturón de aprendiz de boticario)
     {id:'sppocion', label:'SP de pociones', full:'Lo que suma al SP que devuelve cada poción de SP'},   // (2026-12-17, el Cinto del arcanista)
     {id:'regenpocion', label:'Regeneración de pociones', full:'Lo que suma por turno a la regeneración de cada poción que tomás'},   // (2026-12-17, la Faja del fogonero)
     {id:'ankhvida', label:'Ankh: vida al volver (%)', full:'Lo que suma al 25 % de vida con que te revive el Ankh'},   // (2026-12-17, el Cinto de peregrino)

@@ -45,22 +45,28 @@ async function explotaSiguiente(){
 async function explotaEstallar(id){
   const t = tokens.get(id), sc = t && creepPrivadoDe(t.fichaId), cfg = explotaConfigDe(sc);
   if(!t || !sc || !cfg) return;
-  return explotaHacer(t, cfg, {ref: sc.id, tipo: 'creep'}, 'id' + id);
+  return explotaHacer(t, cfg, {ref: sc.id, tipo: 'creep'}, 'id' + id, false, id);
 }
 /* 💥 Una invocación con la pasiva (2026-12-17, dueño: «disponible tanto para creeps como para invocaciones»): su configuración viaja en el resumen
    público de la ficha de su dueño (`explotaPasiva`, comun/ficha-resumen.js). La dispara js/54 al sacar del mapa a la invocación que murió (lo hace
    una sola pantalla: la que se queda con el borrado, la del dueño o la del GM). El área la lanza su invocador (`yo` = el personaje dueño), con el
    centro fijo donde estaba la invocación (así su token se puede ir enseguida), como el elemental del Summoner (elementalExplotar). */
-function explotaInvocacionEstallar(t, cfg, ficha){
+function explotaInvocacionEstallar(t, cfg, ficha, yaAnimada){
   if(!t || !cfg || typeof ExplotaMorir === 'undefined') return;
   const tq = [...tokens.values()].find(x => x && x.tipo === 'pj' && String(x.fichaId) === String(ficha || ''));
   const dueno = String(tq ? nombreDe(tq) : 'Su invocador').slice(0, 40);
   const id = 'inv' + String(t.fichaId || '').replace(/[^\w-]/g, '');
-  explotaCola.push({id, desde: Date.now(), hacer: () => explotaHacer(t, cfg, {ref: String(ficha), tipo: 'pj', nombre: dueno}, id)});
+  explotaCola.push({id, desde: Date.now(), hacer: () => explotaHacer(t, cfg, {ref: String(ficha), tipo: 'pj', nombre: dueno}, id, yaAnimada)});
   setTimeout(explotaSiguiente, 1500);
 }
-async function explotaHacer(t, cfg, yo, id){
+async function explotaHacer(t, cfg, yo, id, yaAnimada, tokenId){
   const c = ExplotaMorir.normalizar(cfg);
+  /* 🧪 La animación de la abeja (js/158), del color de su elemento (dueño, 2026-12-17): se hincha, se agrieta y estalla; recién ahí arranca el área.
+     La invocación ya la hizo js/54 antes de sacar su token (yaAnimada). Al creep caído, el cuerpo vuelve a verse cuando se seca el charco. */
+  if(!yaAnimada && typeof acidoFxPublicar === 'function'){
+    try{ await acidoFxPublicar(t, tokenId || '', c.tipo); }catch(err){}
+    await new Promise(ok => setTimeout(ok, typeof acidoEstallaMs === 'function' ? acidoEstallaMs() : 0));
+  }
   const nombre = t.oculto ? 'Algo' : nombreDe(t);
   const hab = ExplotaMorir.hab(c, nombre);
   const celdas = typeof meteoroCeldas === 'function' ? meteoroCeldas({col: t.col, fila: t.fila}, c.radio) : [{col: t.col, fila: t.fila}];

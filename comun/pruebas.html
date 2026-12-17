@@ -58,7 +58,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-botonera.js?v=sinsp1216"></script>
 <script src="creep-acciones.js?v=20261214cm2"></script>
 <script src="creep-duelo.js?v=flash1211b"></script>
-<script src="ficha-calculo.js?v=tejon1215"></script>
+<script src="ficha-calculo.js?v=botica1217"></script>
 <script src="ficha-combate.js?v=20261213sh1"></script>
 <script src="estados-presets.js?v=estela1215"></script>
 <script src="estados-aplicar.js?v=20261213sp3"></script>
@@ -87,7 +87,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
 <script src="transformacion.js?v=explota1217b"></script>
-<script src="ficha-acciones.js?v=golpe1215"></script>
+<script src="ficha-acciones.js?v=botica1217"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261212tq2"></script>
 <script src="estado-preguntas.js"></script>
@@ -3734,6 +3734,21 @@ prueba('🎒 Cinto de peregrino: el Ankh revive con el 35 %; Faja del fogonero: 
     (() => { const A = nueva('cinturon-buena-cinto-del-arcanista'), B = nueva(null); A.spGastado = 50; B.spGastado = 50;
       return FichaAcciones.restaurarSpDeConsumo(A, cat('cat-pocion-bonos')) - FichaAcciones.restaurarSpDeConsumo(B, cat('cat-pocion-bonos')); })()],
     [true, true, 10, 10, 11, 5, 5, 3]);
+});
+prueba('🧪 Cinturón de aprendiz de boticario (2026-12-17, dueño: «el saque rápido»): la primera poción del turno sacada del cinturón no cuesta No2; la segunda sí; otro consumible, sí', async () => {
+  const cat = id => structuredClone(CATALOGO_BASE.find(i => i.id === id));
+  const pot = {...cat('cat-pocion-regen'), id: 'p1', unidades: 3}, bomba = {id: 'b1', nombre: 'Piedra de afilar', consumible: true, unidades: 2};
+  const nueva = conCinto => { const S = {...structuredClone(FichaGuardado.DEFAULT), catalogo: [], efectos: [], cinturon: [pot, bomba].map(x => structuredClone(x))};
+    S.inventario = [...(S.inventario || []), ...(conCinto ? [{...cat('nuevo-cinturon-de-aprendiz-de-boticario'), equipado: true}] : [])]; S.turno = 1; S.nitros = 10; return S; };
+  const ui = new Proxy({}, {get: (o, k) => k === 'efecto' ? () => null : k === 'colocarTrampa' ? async () => true : () => {}});
+  const S = nueva(true), N = nueva(false);
+  const antes = [FichaAcciones.saquePocionListo(S, 'cinturon', pot), FichaAcciones.saquePocionListo(S, 'inventario', pot), FichaAcciones.saquePocionListo(S, 'cinturon', bomba), FichaAcciones.saquePocionListo(N, 'cinturon', pot)];
+  await FichaAcciones.consumir(S, 'p1', false, ui); const n1 = S.nitros;
+  const despues = FichaAcciones.saquePocionListo(S, 'cinturon', pot);
+  await FichaAcciones.consumir(S, 'p1', false, ui); const n2 = S.nitros;
+  await FichaAcciones.consumir(N, 'p1', false, ui);
+  S.turno = 2; const turnoNuevo = FichaAcciones.saquePocionListo(S, 'cinturon', pot);
+  igual([antes, n1, despues, n2, N.nitros, turnoNuevo, FichaAcciones.esPocion(cat('perg-regeneracion-menor'))], [[true, false, false, false], 10, false, 9, 9, true, false]);
 });
 prueba('☥ Con qué vuelve (2026-12-04, dueño: «quitar que el jugador elija»): con el Pacto y un Ankh en el cinturón vuelve solo con el Pacto; el Ankh queda', () => {
   const nueva = () => { const S = {...structuredClone(FichaGuardado.DEFAULT), catalogo: [], efectos: [], cinturon: [{id: 'a', nombre: 'Ankh de Reencarnación', unidades: 2}]}; S.meta.pacto = true; S.hp = 0; return S; };
@@ -9147,8 +9162,11 @@ prueba('💥 explota al morir para creeps e invocaciones (2026-12-17): rol 🎲 
     F.rolDeClase('misceláneas'), inv.pasivas[0].explota.tipo, F.GRUPOS[0].tags.includes('misceláneas')],
     [['misceláneas', 'cualquiera', 'ataque'], '🎲 Misceláneas', true, true, false, '', 'toxico', true]);
   cierto(res.includes('explotaPasiva: ExplotaMorir.normalizar(ep.explota)'), 'el resumen de la invocación publica la configuración');
-  cierto((await traer('../vtt-hexgrid/js/01-base-y-mapas.js')).includes('{explotaPasiva: inv.explotaPasiva}') && m54.includes('explotaInvocacionEstallar(t, r.explotaPasiva, ficha)') && /function explotaInvocacionEstallar\(/.test(m175), 'el mapa la hace estallar al sacar la invocación muerta');
+  cierto((await traer('../vtt-hexgrid/js/01-base-y-mapas.js')).includes('{explotaPasiva: inv.explotaPasiva}') && m54.includes('explotaInvocacionEstallar(t, r.explotaPasiva, ficha, acido)') && /function explotaInvocacionEstallar\(/.test(m175), 'el mapa la hace estallar al sacar la invocación muerta');
   cierto(f04.includes("datos.configura === 'explota'") && fh.includes('explota-morir.js'), 'la ficha pide configurarla al sumarla a una invocación');
+  // 🧪 La animación de la abeja, del color del elemento (2026-12-17): el creep la hace antes del área y la invocación al morir (js/54).
+  const fx = await traer('../vtt-hexgrid/js/158-acido-fx.js');
+  cierto(/acidoFxPublicar\(t, tokenId \|\| '', c\.tipo\)/.test(m175) && m54.includes('r.explotaPasiva.tipo') && /const ACIDO_PALETA = \{fuego:/.test(fx) && fx.includes("acidoC(f, [57, 255, 20]"), 'la animación de la abeja, teñida por elemento');
 });
 prueba('💥 explota al morir (2026-12-17, P477): la configuración se limpia, el texto la cuenta y el área es la del Meteoro (dodge roll, una tirada, fuego amigo, la zona)', () => {
   const c = ExplotaMorir.normalizar({dano: '2d6', tipo: 'toxico', radio: 9, efectos: [{nombre: 'Veneno', pct: 50, stacks: 2}, {nombre: ''}], zona: {turnos: 0, estado: 'Veneno'}});

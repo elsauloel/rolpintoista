@@ -17,10 +17,10 @@ const acidoPoco = () => { try{ return menosAnimaciones(); }catch(e){ return fals
 const acidoEstallaMs = () => acidoPoco() ? ACIDO_ESTALLA_POCO : ACIDO_ESTALLA;
 
 // La publica quien la hace explotar. Si no se puede publicar, la ve al menos esta pantalla.
-async function acidoFxPublicar(t, tokenId){
+async function acidoFxPublicar(t, tokenId, elem){
   if(!t) return;
   const datos = {de: String(tokenId || ''), col: num(t.col), fila: num(t.fila), color: String(t.color || '#E0A526').slice(0, 20),
-    letra: String(nombreDe(t) || '?').trim().charAt(0).toUpperCase() || '?'};
+    letra: String(nombreDe(t) || '?').trim().charAt(0).toUpperCase() || '?', ...(elem ? {elem: String(elem).slice(0, 12)} : {})};
   acidoFxEmpezar(datos);
   if(typeof momentoAbrir === 'function') await momentoAbrir({tipo: 'acido-fx', icono: '', titulo: '', estado: 'listo', datos});
 }
@@ -59,7 +59,7 @@ function acidoFxEmpezar(dd){
   for(let i = 0; i < 26; i++) burbujas.push({a: az() * Math.PI * 2, d: az() * 0.85, nace: az() * (ACIDO_CHARCO - 1500), vida: 500 + az() * 900, r: 0.04 + az() * 0.07});
   // El borde del charco: un radio irregular por ángulo.
   const borde = []; for(let i = 0; i < 5; i++) borde.push({k: 2 + Math.floor(az() * 5), f: az() * 6.3, amp: 0.05 + az() * 0.09});
-  ACIDO_FX.push({de, x: p.x, y: p.y, rad, color: String(dd.color || '#E0A526'), letra: String(dd.letra || '?'), t0: ahora, est: acidoEstallaMs(), poco, grietas, gotas, burbujas, borde});
+  ACIDO_FX.push({de, x: p.x, y: p.y, rad, color: String(dd.color || '#E0A526'), elem: String(dd.elem || ''), letra: String(dd.letra || '?'), t0: ahora, est: acidoEstallaMs(), poco, grietas, gotas, burbujas, borde});
   if(typeof pedirDibujo === 'function') pedirDibujo();
 }
 // El token de verdad no se dibuja mientras lo reemplaza el blob.
@@ -114,6 +114,23 @@ function acidoFxDibujar(z, parte){
   return true;
 }
 // 🟢 El charco (debajo de los tokens): crece al estallar, burbujea y se va secando.
+/* 🎨 Cada elemento, su color (dueño, 2026-12-17: la animación de la abeja «asociada y adaptada para cada caso en la pasiva Explota al morir»): los
+   verdes del ácido se giran al tono del elemento (y se apagan o se aclaran). Sin elemento (la abeja de Bizzante) o ácido/tóxico: el verde de siempre. */
+const ACIDO_PALETA = {fuego: {h: 22, s: 1, l: 1}, hielo: {h: 192, s: 0.85, l: 1.05}, rayo: {h: 54, s: 1, l: 1.05}, arcano: {h: 275, s: 0.9, l: 1},
+  siniestro: {h: 285, s: 0.7, l: 0.6}, luz: {h: 50, s: 0.55, l: 1.15}, fisico: {h: 32, s: 0.22, l: 0.85}};
+function acidoTono(f, rgb){
+  const P = f && ACIDO_PALETA[f.elem];
+  if(!P) return rgb;
+  let [r, g, b] = rgb.map(x => x / 255);
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b); let h = 0, sa = 0, l = (mx + mn) / 2;
+  if(mx !== mn){ const d = mx - mn; sa = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+    h = mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? ((b - r) / d + 2) : ((r - g) / d + 4); h *= 60; }
+  h = ((h - 105 + P.h) % 360 + 360) % 360; sa = Math.min(1, sa * P.s); l = Math.min(0.97, l * P.l);
+  const q = l < 0.5 ? l * (1 + sa) : l + sa - l * sa, pp = 2 * l - q;
+  const c = tt => { tt = (tt + 1) % 1; return tt < 1 / 6 ? pp + (q - pp) * 6 * tt : tt < 0.5 ? q : tt < 2 / 3 ? pp + (q - pp) * (2 / 3 - tt) * 6 : pp; };
+  return [c(h / 360 + 1 / 3), c(h / 360), c(h / 360 - 1 / 3)].map(x => Math.round(x * 255));
+}
+const acidoC = (f, rgb, a) => `rgba(${acidoTono(f, rgb).join(',')},${a})`;
 function acidoCharco(f, tt, z){
   const tc = tt - f.est;
   if(tc < 0) return;
@@ -127,7 +144,7 @@ function acidoCharco(f, tt, z){
     if(tc < llega) continue;
     const gx = f.x + Math.cos(g.a) * g.d, gy = f.y + Math.sin(g.a) * g.d;
     ctx.beginPath(); ctx.ellipse(gx, gy, g.r * 1.6, g.r * 1.25, g.a, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(90,255,40,.55)'; ctx.fill();
+    ctx.fillStyle = acidoC(f, [90, 255, 40], .55); ctx.fill();
   }
   // El charco, con el borde irregular que ondula un poco.
   const pts = [];
@@ -138,12 +155,12 @@ function acidoCharco(f, tt, z){
   }
   acidoTrazar(pts);
   const gr = ctx.createRadialGradient(f.x, f.y, R * 0.1, f.x, f.y, R * 1.1);
-  gr.addColorStop(0, 'rgba(190,255,120,.75)'); gr.addColorStop(0.45, 'rgba(70,255,30,.55)'); gr.addColorStop(1, 'rgba(20,130,10,.35)');
-  ctx.fillStyle = gr; ctx.shadowColor = 'rgba(60,255,20,.9)'; ctx.shadowBlur = 18 / z; ctx.fill();
-  ctx.shadowBlur = 0; ctx.lineWidth = 2.2 / z; ctx.strokeStyle = 'rgba(160,255,90,.85)'; ctx.stroke();
+  gr.addColorStop(0, acidoC(f, [190, 255, 120], .75)); gr.addColorStop(0.45, acidoC(f, [70, 255, 30], .55)); gr.addColorStop(1, acidoC(f, [20, 130, 10], .35));
+  ctx.fillStyle = gr; ctx.shadowColor = acidoC(f, [60, 255, 20], .9); ctx.shadowBlur = 18 / z; ctx.fill();
+  ctx.shadowBlur = 0; ctx.lineWidth = 2.2 / z; ctx.strokeStyle = acidoC(f, [160, 255, 90], .85); ctx.stroke();
   // El brillo de la superficie.
   ctx.beginPath(); ctx.ellipse(f.x - R * 0.25, f.y - R * 0.3, R * 0.32, R * 0.12, -0.5, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(235,255,210,.28)'; ctx.fill();
+  ctx.fillStyle = acidoC(f, [235, 255, 210], .28); ctx.fill();
   // Las burbujas: crecen y revientan en un anillito.
   if(!f.poco) for(const b of f.burbujas){
     const bt = tc - b.nace;
@@ -152,11 +169,11 @@ function acidoCharco(f, tt, z){
     if(bt <= b.vida){
       const s = bt / b.vida;
       ctx.beginPath(); ctx.arc(bx, by, br * (0.4 + 0.6 * s), 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(200,255,150,.45)'; ctx.fill(); ctx.lineWidth = 1.2 / z; ctx.strokeStyle = 'rgba(230,255,200,.8)'; ctx.stroke();
+      ctx.fillStyle = acidoC(f, [200, 255, 150], .45); ctx.fill(); ctx.lineWidth = 1.2 / z; ctx.strokeStyle = acidoC(f, [230, 255, 200], .8); ctx.stroke();
     } else {
       const s = (bt - b.vida) / 220;
       ctx.beginPath(); ctx.arc(bx, by, br * (1 + s * 1.2), 0, Math.PI * 2);
-      ctx.lineWidth = 1.4 / z; ctx.strokeStyle = `rgba(230,255,200,${0.8 * (1 - s)})`; ctx.stroke();
+      ctx.lineWidth = 1.4 / z; ctx.strokeStyle = `${acidoC(f, [230, 255, 200], 0.8 * (1 - s))}`; ctx.stroke();
     }
   }
   ctx.restore();
@@ -165,7 +182,7 @@ function acidoCharco(f, tt, z){
 function acidoAire(f, tt, z, ahora){
   ctx.save();
   if(tt < f.est && !f.poco){
-    const u = tt / f.est, base = acidoRgb(f.color), verde = [120, 230, 60];
+    const u = tt / f.est, base = acidoRgb(f.color), verde = acidoTono(f, [120, 230, 60]);
     const pts = acidoBlob(f, ahora, u);
     // Sombra.
     ctx.save(); ctx.translate(2 / z, 3 / z); acidoTrazar(pts); ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fill(); ctx.restore();
@@ -175,7 +192,7 @@ function acidoAire(f, tt, z, ahora){
     const gr = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.rad * 1.35);
     gr.addColorStop(0, `rgb(${acidoMezcla(c, [200, 255, 120], 0.5 * acidoSuave((u - 0.4) / 0.6)).join(',')})`); gr.addColorStop(1, `rgb(${c.join(',')})`);
     ctx.fillStyle = gr; ctx.fill();
-    ctx.lineWidth = Math.max(2.5 / z, f.rad * 0.11); ctx.strokeStyle = `rgba(${acidoMezcla([200, 150, 40], [40, 120, 20], acidoSuave(u)).join(',')},1)`;
+    ctx.lineWidth = Math.max(2.5 / z, f.rad * 0.11); ctx.strokeStyle = `rgba(${acidoMezcla([200, 150, 40], acidoTono(f, [40, 120, 20]), acidoSuave(u)).join(',')},1)`;
     ctx.stroke();
     // La letra, que se estira con el blob.
     ctx.save(); ctx.translate(f.x, f.y); const s = 1 + 0.34 * acidoSuave(u); ctx.scale(s, s);
@@ -197,9 +214,9 @@ function acidoAire(f, tt, z, ahora){
           const a = g.pts[j - 1], b = g.pts[j], q = Math.min(1, hasta - (j - 1));
           ctx.lineTo(f.x + (a[0] + (b[0] - a[0]) * q) * s2, f.y + (a[1] + (b[1] - a[1]) * q) * s2);
         }
-        ctx.shadowColor = 'rgba(57,255,20,1)'; ctx.shadowBlur = (10 + 14 * k) / z;
-        ctx.strokeStyle = 'rgba(57,255,20,.95)'; ctx.lineWidth = (3 + 5 * k) * g.w / z; ctx.stroke();
-        ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(225,255,200,.95)'; ctx.lineWidth = (0.9 + 1.2 * k) * g.w / z; ctx.stroke();
+        ctx.shadowColor = acidoC(f, [57, 255, 20], 1); ctx.shadowBlur = (10 + 14 * k) / z;
+        ctx.strokeStyle = acidoC(f, [57, 255, 20], .95); ctx.lineWidth = (3 + 5 * k) * g.w / z; ctx.stroke();
+        ctx.shadowBlur = 0; ctx.strokeStyle = acidoC(f, [225, 255, 200], .95); ctx.lineWidth = (0.9 + 1.2 * k) * g.w / z; ctx.stroke();
       }
       ctx.restore();
       // El líquido que chorrea por las puntas de las grietas.
@@ -209,13 +226,13 @@ function acidoAire(f, tt, z, ahora){
         const e = g.pts[g.pts.length - 1], ex = f.x + e[0] * s2, ey = f.y + e[1] * s2, largo = f.rad * 0.32 * k, an = f.rad * 0.07 * g.w, gota = f.rad * (0.05 + 0.06 * k) * g.w;
         ctx.beginPath(); ctx.moveTo(ex - an, ey); ctx.bezierCurveTo(ex - an, ey + largo * 0.5, ex - gota, ey + largo - gota, ex, ey + largo + gota);
         ctx.bezierCurveTo(ex + gota, ey + largo - gota, ex + an, ey + largo * 0.5, ex + an, ey); ctx.closePath();   // una lágrima que cuelga y engorda
-        ctx.fillStyle = 'rgba(80,255,40,.92)'; ctx.shadowColor = 'rgba(57,255,20,1)'; ctx.shadowBlur = 10 / z; ctx.fill(); ctx.shadowBlur = 0;
-        ctx.beginPath(); ctx.arc(ex - gota * 0.3, ey + largo, gota * 0.35, 0, Math.PI * 2); ctx.fillStyle = 'rgba(230,255,210,.7)'; ctx.fill();
+        ctx.fillStyle = acidoC(f, [80, 255, 40], .92); ctx.shadowColor = acidoC(f, [57, 255, 20], 1); ctx.shadowBlur = 10 / z; ctx.fill(); ctx.shadowBlur = 0;
+        ctx.beginPath(); ctx.arc(ex - gota * 0.3, ey + largo, gota * 0.35, 0, Math.PI * 2); ctx.fillStyle = acidoC(f, [230, 255, 210], .7); ctx.fill();
       }
       // El resplandor verde que crece por dentro.
       const a = 0.45 * acidoSuave(ug);
       const gl = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.rad * 1.9);
-      gl.addColorStop(0, `rgba(120,255,60,${a})`); gl.addColorStop(1, 'rgba(57,255,20,0)');
+      gl.addColorStop(0, `${acidoC(f, [120, 255, 60], a)}`); gl.addColorStop(1, acidoC(f, [57, 255, 20], 0));
       ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(f.x, f.y, f.rad * 1.9, 0, Math.PI * 2); ctx.fill();
     }
   }
@@ -224,17 +241,17 @@ function acidoAire(f, tt, z, ahora){
   if(te >= 0 && te < 700){
     const k = te / 700, R = f.rad * (0.8 + 2.2 * acidoSuave(Math.min(1, te / 260)));
     const gl = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, R);
-    gl.addColorStop(0, `rgba(245,255,230,${0.95 * (1 - k)})`); gl.addColorStop(0.35, `rgba(90,255,40,${0.8 * (1 - k)})`); gl.addColorStop(1, 'rgba(57,255,20,0)');
+    gl.addColorStop(0, `${acidoC(f, [245, 255, 230], 0.95 * (1 - k))}`); gl.addColorStop(0.35, `${acidoC(f, [90, 255, 40], 0.8 * (1 - k))}`); gl.addColorStop(1, acidoC(f, [57, 255, 20], 0));
     ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(f.x, f.y, R, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(f.x, f.y, f.rad * (0.6 + 2.4 * acidoSuave(k)), 0, Math.PI * 2);
-    ctx.lineWidth = (6 * (1 - k) + 1) / z; ctx.strokeStyle = `rgba(160,255,100,${0.9 * (1 - k)})`; ctx.stroke();
+    ctx.lineWidth = (6 * (1 - k) + 1) / z; ctx.strokeStyle = `${acidoC(f, [160, 255, 100], 0.9 * (1 - k))}`; ctx.stroke();
     for(const g of f.gotas){
       const llega = 260 + 240 * (1 - g.v);
       if(te > llega) continue;
       const q = acidoSuave(te / llega), d = g.d * q, alto = Math.sin(q * Math.PI) * f.rad * 0.5 * g.v;   // vuelan en arco
       const gx = f.x + Math.cos(g.a) * d, gy = f.y + Math.sin(g.a) * d - alto;
       ctx.beginPath(); ctx.arc(gx, gy, g.r * (1.2 - 0.3 * q), 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(110,255,50,.95)'; ctx.shadowColor = 'rgba(57,255,20,1)'; ctx.shadowBlur = 6 / z; ctx.fill(); ctx.shadowBlur = 0;
+      ctx.fillStyle = acidoC(f, [110, 255, 50], .95); ctx.shadowColor = acidoC(f, [57, 255, 20], 1); ctx.shadowBlur = 6 / z; ctx.fill(); ctx.shadowBlur = 0;
     }
   }
   ctx.restore();

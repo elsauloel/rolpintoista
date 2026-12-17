@@ -393,11 +393,12 @@ setInterval(() => {
     temporalesBorrando.add(id);
     const nombre = nombreDe(t), ref = coleccionTokens().doc(id);
     // 🧪 La abeja que explota con su vida (js/158): primero se hincha, se agrieta y estalla; recién ahí se va el token y arranca el duelo.
-    const acido = ahora === 'muerta' && r.explota && r.explota.modo === 'vida' && typeof acidoFxPublicar === 'function';
-    if(acido) acidoFxPublicar(t, id);
+    // 💥 También la pasiva Explota al morir (2026-12-17, dueño: la animación de la abeja «adaptada para cada caso»): del color de su elemento.
+    const acido = ahora === 'muerta' && ((r.explota && r.explota.modo === 'vida') || r.explotaPasiva) && typeof acidoFxPublicar === 'function';
+    if(acido) acidoFxPublicar(t, id, r.explotaPasiva && !(r.explota && r.explota.modo === 'vida') ? r.explotaPasiva.tipo : '');
     new Promise(ok => setTimeout(ok, acido ? acidoEstallaMs() : 0)).then(() => fbDb.runTransaction(async tx => { const d = await tx.get(ref); if(!d.exists) return false; tx.delete(ref); return true; })).then(async borre => {
       if(borre && ahora === 'muerta' && r.explota) elementalExplotar(t, r.explota, ficha);   // 💥 el elemental del Summoner explota al morir (2026-12-07)
-      if(borre && ahora === 'muerta' && r.explotaPasiva && typeof explotaInvocacionEstallar === 'function') explotaInvocacionEstallar(t, r.explotaPasiva, ficha);   // 💥 la pasiva Explota al morir (js/175)
+      if(borre && ahora === 'muerta' && r.explotaPasiva && typeof explotaInvocacionEstallar === 'function') explotaInvocacionEstallar(t, r.explotaPasiva, ficha, acido);   // 💥 la pasiva Explota al morir (js/175)
       if(borre) mesaLinea(ahora === 'muerta' ? `💀 ${nombre} desaparece: murió` : r.desinvocada ? `💤 ${nombre} se va: la desinvocó su invocador` : r.temporal ? `👁 ${nombre} se desvanece: cumplió sus turnos`
         : `✨ ${nombre} desaparece: se terminaron sus turnos`, 'recordatorio');
       if(soyGM) await temporalFueraDelOrden(id);   // (solo el GM cambia el largo del orden)

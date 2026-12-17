@@ -384,7 +384,11 @@ const FichaAcciones = (() => {
   const consumiendoTrampa = new Set();
   /* Lo que cuesta sacar este consumible (2026-10-05): del cinturón 1 No2, de la mochila 2; el primero del turno, con Saque rápido (cinturón,
      una chance que se tira a la vista) puede no costar, y con Bolsillo exterior (mochila) cuesta 1. → {costo, saque: bool, bolsillo: bool}. */
-  function costoDeSacar(S, key, ui){
+  // 🧪 ¿Es una poción? (para el Saque rápido de pociones, 2026-12-17): un consumible que cura vida, SP o regenera, que no sea un pergamino.
+  const esPocion = it => !!(it && it.consumible && !/pergamino/i.test(String(it.nombre || '')) && (num(it.curahp) > 0 || num(it.curaspPct) > 0 || num(it.efectoHpTurno) > 0 || /poci[oó]n/i.test(String(it.nombre || ''))));
+  // 🧪 El Cinturón de aprendiz de boticario (dueño, 2026-12-17, «el saque rápido»): la primera poción del turno sacada del cinturón no cuesta No2.
+  const saquePocionListo = (S, key, it) => key === 'cinturon' && esPocion(it) && num(FichaCalculo.calcular(S).final.saquepocion) > 0 && (S.meta || {}).pocionTurno !== (num(S.turno) || 1);
+  function costoDeSacar(S, key, ui, it){
     const f = FichaCalculo.calcular(S).final, meta = S.meta || (S.meta = {}), turno = num(S.turno) || 1;
     let costo = FichaBotonera.costoConsumirNitros(key), saque = false, bolsillo = false;
     if(key === 'cinturon' && num(f.saquerapido) > 0 && meta.saqueTurno !== turno){
@@ -402,7 +406,9 @@ const FichaAcciones = (() => {
     // 💍 El Anillo del alquimista (2026-10-18): el primer consumible del turno sacado del cinturón no cuesta No2.
     let alquimista = false;
     if(key === 'cinturon' && costo > 0 && meta.alquimistaTurno !== turno && (S.inventario || []).some(i => i && i.equipado && i.alquimista && !FichaCalculo.itemRoto(i))){ costo = 0; alquimista = true; }
-    return {costo: Combatiente.conExtenuado(S.efectos, costo), saque, bolsillo, alquimista};   // + Extenuado
+    let pocion = false;
+    if(costo > 0 && saquePocionListo(S, key, it)){ costo = 0; pocion = true; }
+    return {costo: Combatiente.conExtenuado(S.efectos, costo), saque, bolsillo, alquimista, pocion};   // + Extenuado
   }
   async function consumir(S, id, forzar, ui, sacado){
     { const it = [...(S.inventario || []), ...(S.cinturon || [])].find(x => x.id === id); if(it && (it.enMesa || it.reservado)){ ui.toast(`Está ofrecido a ${it.reservadoPara || 'otro personaje'}: cancelá la oferta primero (🤝)`); return; } }   // 🤝 comun/intercambio.js
@@ -412,7 +418,7 @@ const FichaAcciones = (() => {
     if(it && it.flecha){ ui.toast(`${it.nombre}: es una flecha especial; va en el carcaj y se elige al disparar con un arco`); return false; }
     if(it && num(it.oleoReparador) > 0){ ui.toast(`${it.nombre}: se usa desde 🛡 Equipo y mochila, con el 🧴 de la pieza que querés reparar (fuera de combate)`); return false; }   // 2026-10-12
     if(it && num(it.unidades) > 0){
-      const sac = sacado || costoDeSacar(S, key, ui);   // Saque rápido / Bolsillo exterior: se calcula una vez (si pide «hacerlo igual», no se vuelve a tirar)
+      const sac = sacado || costoDeSacar(S, key, ui, it);   // Saque rápido / Bolsillo exterior: se calcula una vez (si pide «hacerlo igual», no se vuelve a tirar)
       const costoNitros = sac.costo;
       let gastoNitros = costoNitros;
       if(costoNitros > num(S.nitros)){
@@ -462,7 +468,8 @@ const FichaAcciones = (() => {
       if(it.invocaTemporal) invocarTemporal(S, it, ui);   // 👁 una invocación de un rato (el Ojo de Kicillof)
       if(sac.saque) S.meta.saqueTurno = num(S.turno) || 1;   // el primero del turno ya se sacó
       if(sac.bolsillo) S.meta.bolsilloTurno = num(S.turno) || 1;
-      if(sac.alquimista) S.meta.alquimistaTurno = num(S.turno) || 1;   // 💍 el Anillo del alquimista, una vez por turno
+      if(sac.alquimista) S.meta.alquimistaTurno = num(S.turno) || 1;
+      if(sac.pocion) S.meta.pocionTurno = num(S.turno) || 1;   // 🧪 el saque rápido de pociones, una vez por turno   // 💍 el Anillo del alquimista, una vez por turno
 
       const cargaMax = Math.max(1, num(it.cargaMax) || 1);
       let carga = num(it.cargaActual ?? cargaMax);
@@ -521,7 +528,7 @@ const FichaAcciones = (() => {
       if(curaNo) partes.push(`❌ ${curaNo}`);
       else if(it.curahp) partes.push(`${num(it.curahp)>=0?'+':''}${fmt(num(it.curahp) + boticario)} HP${boticario ? ` (+${fmt(boticario)} : Mano de boticario o Manos de curandero)` : ''}`);
       if(spRestaurado) partes.push(`+${fmt(spRestaurado)} SP`);
-      partes.push(`-${costoNitros} No2${sac.saque && sac.saque.sale ? ' (Saque rápido)' : sac.bolsillo ? ' (Bolsillo exterior)' : sac.alquimista ? ' (Anillo del alquimista)' : ''}`);
+      partes.push(`-${costoNitros} No2${sac.saque && sac.saque.sale ? ' (Saque rápido)' : sac.bolsillo ? ' (Bolsillo exterior)' : sac.alquimista ? ' (Anillo del alquimista)' : sac.pocion ? ' (saque rápido de pociones)' : ''}`);
       if(cargaMax > 1) partes.push(gastoUnidad ? 'última carga usada' : `carga ${carga}/${cargaMax}`);
       if(efecto) partes.push(`${efecto.nombre}${efecto.permanente ? '' : ` (${fmt(efecto.turnos)} turnos)`}`);
       if(reparados) partes.push(reparados > 1 ? 'armadura reparada por completo' : 'armadura reparada');
@@ -535,7 +542,7 @@ const FichaAcciones = (() => {
       // El anuncio (dueño, 2026-10-05: «se anuncia en el log y en la crónica»): una línea en la Mesa y, en el mapa, la Crónica para los demás.
       const quien = (S.meta && S.meta.nombre) || 'Alguien';
       const publicas = [...(curaNo ? [`❌ ${curaNo}`] : it.curahp ? [`${num(it.curahp) >= 0 ? '+' : ''}${fmt(num(it.curahp) + boticario)} HP`] : []), ...(efecto ? [efecto.nombre] : []), ...(revive ? [`✚ revive a ${revive.nombre}`] : []), ...(curados && curados.sacados.length ? [`🩹 se le fue ${curados.sacados.join(', ')}`] : []), ...(armRotaTxt && !/no tenía/.test(armRotaTxt) ? [armRotaTxt] : []), ...(aMano ? [aMano] : [])];   // 🔨 el Ungüento también en la Mesa
-      const resultado = [publicas.join(' · '), sac.saque ? sac.saque.txt : '', sac.alquimista ? '💍 Anillo del alquimista: no costó No2' : ''].filter(Boolean).join(' · ');
+      const resultado = [publicas.join(' · '), sac.saque ? sac.saque.txt : '', sac.alquimista ? '💍 Anillo del alquimista: no costó No2' : '', sac.pocion ? '🧪 Saque rápido de pociones: no costó No2' : ''].filter(Boolean).join(' · ');
       const anuncio = {titulo: `${quien} usó ${it.nombre}`, resultado, texto: `🧪 ${quien} usó ${it.nombre}${resultado ? ': ' + resultado : ''}`, item: it.nombre, saqueSalio: !!(sac.saque && sac.saque.sale)};
       if(it.trampaDatos){}   // una trampa: ya la anunció TokensAuto (🎭 acción incierta para el rival, 2026-10-09)
       else if(ui.anunciar) ui.anunciar(anuncio);
@@ -2029,7 +2036,7 @@ const FichaAcciones = (() => {
     return aplicarRevivirConAnkh(S, key, id);
   }
 
-  return {tomarAvisoTope, gastarSp, confirmarMaldito, gastoNitrosForzado, tormentaPj, alternarSigilo, levantarse, soltarse, hpRevivir, revivir,
+  return {esPocion, saquePocionListo, tomarAvisoTope, gastarSp, confirmarMaldito, gastoNitrosForzado, tormentaPj, alternarSigilo, levantarse, soltarse, hpRevivir, revivir,
     tirarSocial, colocarTrampaDeItem, itemDeTrampa, ankhAMano,
     TRAMPA_DANO_RE, avisarZonaAlMapa, colocarTrampaDeHab, colocarZonaDeHab, invocacionDeHab, invocarConHab, aplicarOpcionInv, tarjetaDeForma, cargarCreepsBase, elegirCreepBolsa, plantillaDeCreep, tarjetaDeCreep, tarjetaDeVariante,
     durAviso, desgastarItem, rompeArmaduraAlAzar, estadoDeSpec, aplicarEstadoRecibido, noEntroTxt, dueloAplicarEfectoPropio, xDeHab, habDueloDatos,

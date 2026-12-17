@@ -175,7 +175,9 @@ const FichaBotonera = (() => {
     if(num(i.curaspPct) > 0) partes.push(`${fmt(num(i.curaspPct))}% SP`);
     // 💍 El Anillo del alquimista (2026-10-18): el primero del turno sacado del cinturón no cuesta No2 (comun/ficha-acciones.js, costoDeSacar).
     const alq = S && key === 'cinturon' && (S.meta || {}).alquimistaTurno !== (Number(S.turno) || 1) && (S.inventario || []).some(x => x && x.equipado && x.alquimista && !FichaCalculo.itemRoto(x));
-    partes.push(alq ? '0 No2 💍' : `-${S ? Combatiente.conExtenuado(S.efectos, costoConsumirNitros(key)) : costoConsumirNitros(key)} No2`);   // + Extenuado
+    // 🧪 El saque rápido de pociones (el Cinturón de aprendiz de boticario, 2026-12-17): la primera poción del turno del cinturón tampoco.
+    const poc = !alq && S && typeof FichaAcciones !== 'undefined' && FichaAcciones.saquePocionListo && FichaAcciones.saquePocionListo(S, key, i);
+    partes.push(alq ? '0 No2 💍' : poc ? '0 No2 🧪' : `-${S ? Combatiente.conExtenuado(S.efectos, costoConsumirNitros(key)) : costoConsumirNitros(key)} No2`);   // + Extenuado
     const agotado = num(i.unidades) <= 0;
     if(conLupa){
       return `<button class="consume-btn con-lupa${agotado ? " sin-recursos" : ""}" data-consume="${i.id}"${agotado ? ' aria-disabled="true"' : ""}>

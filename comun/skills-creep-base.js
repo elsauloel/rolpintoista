@@ -1916,10 +1916,13 @@
      cooldown («5 y que arranque me parece mucho; 4 y que arranque es un buen número»); Smite, Blindaje y Arrastrar a 4 (receta 3). Las variantes del
      bestiario (Aliento helado, Nube de metano, Chispazo, Estampida, Zumbido de la colmena, Lianas) lo heredan; la Avalancha, en su ajuste. La
      Polvareda y el Chorro de ácido quedan como los dejó el dueño. Los creeps ya guardados: CreepCalculo.migrarCooldowns1217. */
+  const ARR = {cd: 3, arranca: true};
   const CD_REVISION = {
     'Bola de fuego': 4, 'Hálito polar': 4, 'Andanada arcana': 4, 'Cadena de rayos': 4, 'Lanza arcana': 4, 'Nova arcana': 4, 'Ráfaga de viento': 4,
     'Grito espeluznante': 4, 'Abanico': 4, 'Muro de fuego': 4, 'Nube tóxica': 4, 'Prisión de hielo': 4, 'Zap': 4, 'Clavar a la pared': 4, 'Takle': 4,
-    'Arenga': 4, '¡A la carga!': 4, 'Redoble de tambores': 4, 'Smite': 3, 'Blindaje': 3, 'Arrastrar': 3, 'Lluvia de escarcha': {cd: 3, arranca: true}};
+    'Arenga': 4, '¡A la carga!': 4, 'Redoble de tambores': 4, 'Smite': 3, 'Blindaje': 3, 'Arrastrar': 3, 'Lluvia de escarcha': {cd: 3, arranca: true},
+    // (dueño, 2026-12-17: «sí, pasalas a 4 y que arranquen en cooldown»): las que eran 5 y arrancaban en cooldown → 4 y arrancan (Esporas somníferas y Red de seda lo heredan).
+    'Adrenalina': ARR, 'Aguja del desamparo': ARR, 'Anulación': ARR, 'Aura sanadora': ARR, 'Confusión': ARR, 'Círculo de sanación': ARR, 'Degollar': ARR, 'Destripar': ARR, 'Golpe en la sien': ARR, 'Llamar al rayo': ARR, 'Mandíbula trituradora': ARR, 'Oleada sanadora': ARR, 'Polen somnífero': ARR, 'Puñalada trapera': ARR, 'Red': ARR, 'Tajo de carnicero': ARR, 'Tela de araña': ARR, 'Tormenta arcana': ARR};
   window.CD_REVISION_1217 = CD_REVISION;
   lista.forEach(e => {
     const r = CD_REVISION[e.nombre], sp = e.datos && e.datos.sp;
@@ -2055,8 +2058,8 @@
     // (dueño, 2026-12-11: cooldown 3; revisión del 2026-12-17, con el visto del dueño: 4 en el juego, como la Bomba de humo)
   BV('Mordisco al talón', 'Puñalada trapera', ['bestia'], ['colmillos y mandíbulas'], sp => {
     sp.detalle = sp.detalle.replace('Un ataque con su arma desde la espalda del objetivo', 'Se escurre a la espalda y le muerde el talón: un ataque con su arma desde la espalda del objetivo')
-      .replace('y 4 SP, o cooldown 4.', 'y 3 SP, o cooldown 3.');
-    sp.spCosto = 3;
+      .replace(/y 4 SP, o cooldown \d+\./, 'y 3 SP, o cooldown 3.');
+    sp.spCosto = 3; delete sp.arrancaEnCooldown;   // (la Puñalada trapera arranca en cooldown desde el 2026-12-17; el Mordisco no)
     return {cd: 3, lenta: false}; });   // (dueño, 2026-12-11: «una espera de 4 y un costo en SP de 3»; arranca disponible)
   // 🦂 Escorpión de cavernas (2026-12-10): la vara es el R1 Tirador de precisión (Tiro certero y, en lugar del Tiro a la cabeza, la Red: atrapa desde lejos).
   BV('Aguijonazo certero', 'Tiro certero', ['bestia'], ['aguijón'], sp => {

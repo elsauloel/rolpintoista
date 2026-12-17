@@ -345,4 +345,4 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
 de cooldowns, ya seguía siendo bajo? Tendremos que hacer una revisión de los cooldowns». Hoy la Bola de fuego es cooldown 2 en la receta (3 en el
 juego con el +1 del 2026-12-10), para un área de diámetro 3 con 2d6 + fuego y Quemadura. Revisar skill por skill el cooldown contra lo que hace
 (área, control, daño), y decidir qué hacer con los creeps ya puestos en partidas, que conservan el cooldown viejo.
-✅ **Hecho (2026-12-17):** [`revision-cooldowns-creep.md`](revision-cooldowns-creep.md) (falta decidir si las «5 y arranca» de antes pasan a 4 y arranca).
+✅ **Hecho (2026-12-17):** [`revision-cooldowns-creep.md`](revision-cooldowns-creep.md). Las «5 y arranca» de antes pasaron a 4 y arranca.

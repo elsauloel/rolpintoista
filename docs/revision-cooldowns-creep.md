@@ -49,8 +49,10 @@ de fábrica de antes** (si el GM lo cambió a mano, no se toca).
 - Las dudosas sin respuesta (Pisotón, Sonic Boom, Abrojos, Mina del cazador) quedan como estaban (4).
 - Flash de un creep con cooldown en turno ajeno (regla del 2026-12-11, para que no se confunda): el cooldown sube un 50 % (mínimo +1) **y además**
   paga el SP de la habilidad; nunca cuesta No2.
-- **Pendiente de respuesta**: las 20 habilidades que ya eran «5 y arranca en cooldown» (Confusión, Red, Degollar, Puñalada trapera, Aura sanadora,
-  Tormenta arcana…), ¿pasan a 4 y arranca?
+- Las 20 que ya eran «5 y arranca en cooldown» (dueño: «sí, pasalas a 4 y que arranquen en cooldown»): **4 y arrancan en cooldown** — Adrenalina,
+  Aguja del desamparo, Anulación, Aura sanadora, Confusión, Círculo de sanación, Degollar, Destripar, Esporas somníferas, Golpe en la sien, Llamar al
+  rayo, Mandíbula trituradora, Oleada sanadora, Polen somnífero, Puñalada trapera, Red, Red de seda, Tajo de carnicero, Tela de araña, Tormenta arcana.
+  El Mordisco al talón (sale de la Puñalada trapera) sigue en 4 sin arrancar, como lo dejó el dueño. El Milagro (6 y arranca) no se tocó.
 
 **Programado (2026-12-17):** `CD_REVISION` en `comun/skills-creep-base.js` (después de SINTESIS; las variantes del bestiario lo heredan, la
 Avalancha y la Fotosíntesis en su ajuste) y `CreepCalculo.migrarCooldowns1217` (los guardados: solo si su cooldown es el de fábrica de antes, la

@@ -1897,7 +1897,7 @@ prueba('🩸 Las cuatro variantes del Sangrado, humanoide y bestia (2026-10-21)'
 prueba('🩸 La versión fuerte del Sangrado: Tajo de carnicero y Destripar (2026-10-21)', () => {
   const v = n => { const h = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === n).datos, 2); const a = Combatiente.ataqueConArreglos(h, h.duelo, {arma: {}});
     const est = EstadosAplicar.componer(a.efectos[0].spec); return [a.perfora, a.mods.critBono, est.stacks, est.turnos, est.permanente, h.spCosto, h.cd].join('/'); };
-  igual(['Tajo de carnicero', 'Destripar'].map(v), ['1/1/3/3/false/4/5', '1/1/3/3/false/4/5']);
+  igual(['Tajo de carnicero', 'Destripar'].map(v), ['1/1/3/3/false/4/4', '1/1/3/3/false/4/4']);
 });
 prueba('🦵 El Rengo: Golpe a la rodilla, Tarascón al tobillo y Tiro a la rodilla (2026-10-21)', () => {
   const v = n => { const h = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === n).datos, 2); const a = Combatiente.ataqueConArreglos(h, h.duelo, {arma: {}});
@@ -2090,7 +2090,7 @@ prueba('🌩 Tormenta arcana (Mago, creep, 2026-10-26): 1d20 proyectiles de 1d4+
   const x = Combatiente.habEjecucion(h, h.duelo, {stat: s => ({esp: 5, rng: 6})[s] || 0, etq: s => s});
   const l = Duelo.limpiarHab(x);
   igual([x.objetivo, x.radio, !!x.fuegoAmigo, !!x.soloDodge, x.tormenta.proyectiles, x.tormenta.cada, l.tormenta.cada, x.tira, x.alcance > 0, h.nitrosCosto, h.spCosto, h.cd, e.etiquetas.includes('mago')],
-    ['area', 2, true, true, '1d20', '1d4+1', '1d4+1', null, true, 5, 15, 5, true]);
+    ['area', 2, true, true, '1d20', '1d4+1', '1d4+1', null, true, 5, 15, 4, true]);
 });
 prueba('🪨 Cascotazo (Mago, 2026-10-26): PdG contra Evasión, 2d6 + Ef.Esp físico que critica como Tipo 10, Demora 2', () => {
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Cascotazo'), h = armarHabilidadDeCreep(e.datos, 2);
@@ -2204,7 +2204,7 @@ prueba('🗡 Degollar (Choque liviano, 2026-10-26): +4 PdG, +7 al daño, +1 a lo
   const e = HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Degollar'), h = armarHabilidadDeCreep(e.datos, 2);
   const a = Combatiente.ataqueConArreglos(h, h.duelo, {arma: {}});
   igual([h.duelo.modo, h.duelo.arma.pdg, h.duelo.arma.fijo, h.duelo.arma.critBono, h.duelo.arma.critpotBono, !!a.terminaTurno, h.efectoNombre, h.nitrosCosto, h.spCosto, h.cd, e.etiquetas.includes('choque liviano')],
-    ['arma', 4, 7, 1, 3, true, 'Expuesto', 'ATAQUE', 4, 5, true]);
+    ['arma', 4, 7, 1, 3, true, 'Expuesto', 'ATAQUE', 4, 4, true]);
 });
 prueba('☀🌑 Luz y siniestro (2026-10-26): los elementos nuevos, su identidad y la cura que no entra', () => {
   const tl = Combatiente.identidadElemento('luz', 'no-muerto'), tl2 = Combatiente.identidadElemento('luz', 'bestia');
@@ -2396,7 +2396,7 @@ prueba('💤 Pánico y Sueño en cosas (2026-11-01): el Grito viejo se pone al d
       pol.duelo.objetivo, pol.duelo.radio, pol.duelo.contra.join(','), pol.duelo.dano, pol.duelo.efectos[0].nombre, pol.cd,
       fl.flecha.efectosGolpe[0].spec.nombre, fl.tier, po.duelo.contra.join(','), po.duelo.efectos[0].nombre, po.duelo.dano],
     [true, 'Grito espeluznante', true, true, 'Pánico', 'Otra', true,
-      'area', 1, 'resm', false, 'Sueño', 5,
+      'area', 1, 'resm', false, 'Sueño', 4,
       'Sueño', 'Raro', 'resm', 'Sueño', false]);
 });
 prueba('🚫 Anulación (2026-11-01, el Dispel Magic): qué estados son mágicos; la habilidad de creep y el Pergamino de anulación; el efecto viaja por el duelo', () => {
@@ -2412,7 +2412,7 @@ prueba('🚫 Anulación (2026-11-01, el Dispel Magic): qué estados son mágicos
       pg.tier, pg.precioCompra, pg.duelo.radio, pg.duelo.anula, pg.duelo.efectos[0].anula, !!ej.anula, !!lim.anula,
       Duelo.specDeEfecto({anula: true}).anula, Duelo.specDeEfecto(lim.efectos && lim.efectos[0] || {anula: true}).nombre],
     [true, true, true, true, true, false, false, false, false,
-      'area', 0, 'resm', true, 2, 5, 5,
+      'area', 0, 'resm', true, 2, 5, 4,
       'Raro', 90, 2, true, true, true, true, true, 'Anulación']);
   // (2026-11-02, dueño: «no puede cancelar todos los estados, tiene que elegir uno»): los textos dicen uno, que elige quien la usa
   const anTxt = (HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Anulación').datos || {}).ataqueTxt || '';
@@ -2616,7 +2616,7 @@ prueba('🗡 Puñaladas (2026-10-21): un ataque con su arma que lleva la puñala
   const sc = A({nombre: 'Kobold', armaTipo: 6, armaPeso: 1, estados: [], habilidades: [p, m, t]});
   const ap = Combatiente.ataqueConArreglos(p, p.duelo, {}), at = Combatiente.ataqueConArreglos(t, t.duelo, {});
   const pl = PASIVAS_BASE.find(x => x.poolId === 'pasos-silenciosos');
-  igual([p.cd, m.cd, t.cd, ap.punalada, at.punalada, (ap.mods || {}).dados || 0, pl.nombre, FichaCalculo.STAT_LABEL.pasossilenciosos], [4, 4, 5, 'espalda', 'trapera', 0, 'Paso ligero', 'Paso ligero']);
+  igual([p.cd, m.cd, t.cd, ap.punalada, at.punalada, (ap.mods || {}).dados || 0, pl.nombre, FichaCalculo.STAT_LABEL.pasossilenciosos], [4, 4, 4, 'espalda', 'trapera', 0, 'Paso ligero', 'Paso ligero']);
 });
 prueba('🌀 Barrido y Coletazo (2026-11-08, dueño: un ataque común por cada rival al lado, uno por uno): ataque con el arma marcado `barrido`; el Coletazo empuja 1', () => {
   const ar = n => armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === n && x.datos.sp && x.datos.sp.auditada).datos, 2);
@@ -2865,7 +2865,7 @@ prueba('😵 Confusión de creep (2026-10-21): PdG.Esp contra Res.Mt, Confusión
   const h = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Confusión').datos, 2);
   const hab = Combatiente.habEjecucion(h, h.duelo, {stat: () => 10, etq: s => s});
   const est = EstadosAplicar.componer(hab.efectos[0].spec);
-  igual([h.spCosto, h.cd, hab.tira && (hab.tira.stat || hab.tira), hab.contra.map(c => c.stat || c), est.nombre, est.turnos, !!est.confusion], [3, 5, 'pdgmg', ['resm'], 'Confusión', 1, true]);
+  igual([h.spCosto, h.cd, hab.tira && (hab.tira.stat || hab.tira), hab.contra.map(c => c.stat || c), est.nombre, est.turnos, !!est.confusion], [3, 4, 'pdgmg', ['resm'], 'Confusión', 1, true]);
 });
 prueba('👊 Puño de roca (2026-10-21): +2 al daño y Demora', () => {
   const h = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Puño de roca').datos, 2);
@@ -10565,7 +10565,7 @@ prueba('🔨 Golpe en la sien (2026-11-10): un ataque que lleva `sien` al duelo 
   const jefe = {...creepPrueba(), jefe: true, estados: []};
   igual([g.sien, h.datos.cd, /Stun 1 turno/.test(h.detalle), !!HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Aturdir'),
     EstadosAplicar.aplicarACreep(jefe, {nombre: 'Stun', turnos: 1}).ok, EstadosAplicar.aplicarACreep(creepPrueba(), {nombre: 'Stun', turnos: 1}).ok],
-    [true, 4, true, true, false, true]);
+    [true, 3, true, true, false, true]);
 });
 prueba('🪝 Una habilidad que pega con el arma elige el arma aunque cueste No2 fijos; Arrastrar ya no pega y no la pide (2026-11-04)', () => {
   const pool = CLASES_SKILLS.flatMap(c => c.habilidades || []);
@@ -12405,7 +12405,7 @@ prueba('💉 Adrenalina y 🔋 Pila pila (dueño, 2026-11-01): se acumula, la vi
     [true, true, 'des1,fue1,agl1', 'acumulado', 2, '5', 0, 'Adrenalina', false,
       true, undefined, 'Adrenalina', 4, 4, 5,
       true, 'pdg2,pdgmg2', true, 2, 1, 4, 2, 4,
-      'Adrenalina', 5, 5, 1]);
+      'Adrenalina', 5, 4, 1]);
 });
 prueba('💤 Sueño (dueño, 2026-11-01): un Stun mental que lo cura el Té de tilo y lo frena la Inmunidad mental', () => {
   const su = ESTADOS_PRESET.find(p => p.nombre === 'Sueño');

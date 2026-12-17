@@ -5093,6 +5093,12 @@ prueba('Levantarse y Sigilo aparecen solo cuando corresponden; los talentos van 
   igual([comb.includes('data-levantarse'), sinNada.includes('data-levantarse'), sinNada.includes('data-sigilo'), narr.indexOf('Talentos') < narr.indexOf('Combate'), comb.indexOf('Talentos') > comb.indexOf('Combate')],
     [true, false, false, true, true]);
 });
+prueba('💬 Los consumibles dicen qué hacen al pasar el mouse, en el nombre y en Consumir (2026-12-17)', () => {
+  const S = fichaBotonera({inventario: [{id: 'c1', nombre: 'Sales aromáticas', consumible: true, unidades: 1, detalle: 'Cura el aturdimiento. ⚙ Automatizado: se van solos.'}],
+    cinturon: [{id: 'c2', nombre: 'Poción', consumible: true, unidades: 1, curahp: 10, detalle: 'Cura 10 de vida.'}]});
+  const h = FichaBotonera.html(S).html;
+  igual([(h.match(/data-tip-hab="Cura el aturdimiento\./g) || []).length, (h.match(/data-tip-hab="Cura 10 de vida\."/g) || []).length, /data-tip-nombre="Sales aromáticas"/.test(h)], [2, 2, true]);
+});
 // La Percepción como la tiraba la ficha antes de mudarse (js/03, copia textual con el azar inyectado), para comparar.
 function percepcionVieja(S, azar){
   const valor = FichaCalculo.calcular(S).final.percepcion;

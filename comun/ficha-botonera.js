@@ -160,11 +160,15 @@ const FichaBotonera = (() => {
     return key === 'cinturon' ? IT2().nitrosConsumirCinturon : IT2().nitrosConsumirMochila;
   }
   // conLupa: en la Botonera la 🔍 va dentro del botón (sin "disabled", que no deja abrirla).
+  // 💬 Qué hace, al pasar el mouse (2026-12-17, dueño: «en la botonera, necesitaría poder leer qué hacen los consumibles sólo con hover, ya sea en el
+  // botón de consumir o sobre el nombre del ítem»): el mismo globo que el «Ejecutar» de las habilidades (comun/tip-ejecutar.js).
+  const tipConsumible = i => typeof TipEjecutar !== 'undefined' ? TipEjecutar.attrs(i.nombre, i.detalle || i.descripcionNarrativa || '', i) : '';
   function consumeButton(i, key, conLupa, lupa, S){
     if(!i.consumible) return '';
+    const tip = tipConsumible(i);
     if(i.nombre === 'Ankh de Reencarnación'){
       if(key === 'cinturon') return `<span class="hint">Se activa solo al llegar tu HP a 0</span>`;
-      return `<button class="consume-btn" data-consumirankh="${key}:${i.id}" ${num(i.unidades)<=0?'disabled':''}>
+      return `<button class="consume-btn" ${tip} data-consumirankh="${key}:${i.id}" ${num(i.unidades)<=0?'disabled':''}>
       Consumir <span class="consume-fx">(revive con 25% del HP máx.)</span>
     </button>
     <span class="hint">En la mochila no se activa solo — usalo a mano para el caso de un aliado a distancia cero.</span>`;
@@ -180,11 +184,11 @@ const FichaBotonera = (() => {
     partes.push(alq ? '0 No2 💍' : poc ? '0 No2 🧪' : `-${S ? Combatiente.conExtenuado(S.efectos, costoConsumirNitros(key)) : costoConsumirNitros(key)} No2`);   // + Extenuado
     const agotado = num(i.unidades) <= 0;
     if(conLupa){
-      return `<button class="consume-btn con-lupa${agotado ? " sin-recursos" : ""}" data-consume="${i.id}"${agotado ? ' aria-disabled="true"' : ""}>
+      return `<button class="consume-btn con-lupa${agotado ? " sin-recursos" : ""}" ${tip} data-consume="${i.id}"${agotado ? ' aria-disabled="true"' : ""}>
       Consumir <span class="consume-fx">(${partes.join(" · ")})</span>${lupa(`cons:${key}:${i.id}`, "en-boton")}
     </button>`;
     }
-    return `<button class="consume-btn" data-consume="${i.id}" ${agotado?"disabled":""}>
+    return `<button class="consume-btn" ${tip} data-consume="${i.id}" ${agotado?"disabled":""}>
     Consumir <span class="consume-fx">(${partes.join(" · ")})</span>
   </button>`;
   }
@@ -511,7 +515,7 @@ const FichaBotonera = (() => {
     const at = o.atajos && typeof Atajos !== 'undefined' ? ((S.meta && S.meta.atajos) || {}) : null;
     const cuadro = (tipo, id) => at ? Atajos.cuadroHtml(at, tipo, id) : '';
     const filaConsumible = (i, key) => `<div class="cat-row bot-fila">
-    ${cuadro('cons', key + ':' + i.id)}<div class="bot-fila-info"><div class="cat-nombre">${esc(i.nombre)}</div></div>
+    ${cuadro('cons', key + ':' + i.id)}<div class="bot-fila-info"><div class="cat-nombre" ${tipConsumible(i)}>${esc(i.nombre)}</div></div>
     <div class="bot-fila-btns">
       <button class="mini" data-view="${key}:${i.id}">Ver</button>
       ${consumeButton(i, key, true, lupaBotonHtml, S)}

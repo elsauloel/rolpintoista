@@ -2799,3 +2799,6 @@ versión parecida en más de una, es candidato a juntar.
   minimizados desde los jugadores sin poder hacer mucho»; `comun/duelo.js` `efAutoArmar` / `efAplicarPedir`): a los 12 s (`EF_AUTO_MS`) en la pantalla
   de quien maneja al que lo usa (el GM, con un creep); la del GM, cuando ataca un personaje, a los 25 s (`EF_AUTO_GM_MS`, por si el jugador no está).
   El botón muestra «· solo en N s». La Anulación (hay que elegir qué saca) no se aprieta sola. `marcarEfecto(…, soloLibre)` no pisa un pedido que ya está.
+
+- **💬 Los consumibles de la Botonera dicen qué hacen al pasar el mouse** (2026-12-17, dueño; `comun/ficha-botonera.js` `tipConsumible`): el nombre y el
+  botón «Consumir» (cinturón y mochila) llevan `TipEjecutar.attrs(nombre, detalle, ítem)`, el mismo globo que el «Ejecutar» de las habilidades.

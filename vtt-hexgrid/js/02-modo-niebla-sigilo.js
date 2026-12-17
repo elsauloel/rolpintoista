@@ -5,17 +5,29 @@
    Combate (rojo): cada casillero gasta No2; solo se pide confirmar si el
    movimiento se pasa de los No2 que quedan. */
 let modoMapa = 'narrativo';
+/* ⏱ Narrativo con rondas (2026-12-17, dueño, P478: «un punto medio entre el modo combate y el modo narrativo… que se cuenten los nitros, y cuando
+   llegás al final te dice que te estás pasando… y un conteo de ronda», para la antorcha, los estados por turno, el Veneno, las regeneraciones).
+   Para todo lo demás del juego sigue siendo narrativo (`modoMapa` = 'narrativo': sin oportunidad, sin orden de turnos…); lo que cambia: moverse
+   gasta No2 (`cuentaNo2Mover`) y el GM pasa la ronda (⟳). El documento del modo lleva `rondas: true` y `rondaDesde` (el número del Mantenimiento al
+   entrar): la ronda que se muestra es la cuenta de Mantenimientos desde ahí. En «Narrativo libre» el tiempo no corre: no está «⟳ Pasar de ronda». */
+let modoRondas = false, modoRondaDesde = 0;
+function cuentaNo2Mover(){ return modoMapa === 'combate' || modoRondas; }
+function modoRondaActual(){ return Math.max(1, num(mantenimientoNumero) - num(modoRondaDesde) + 1); }
+function modoActualId(){ return modoMapa === 'combate' ? 'combate' : modoRondas ? 'rondas' : 'libre'; }
 
 function renderModo(){
   bnModoCambio();   // ⚗ Botonera nueva: los Talentos cambian de lugar
-  const b = $('#modo-switch');
-  const combate = modoMapa === 'combate';
-  b.dataset.modo = modoMapa;
-  b.setAttribute('aria-checked', combate ? 'true' : 'false');
-  $('#modo-texto').textContent = combate ? 'Combate' : 'Narrativo';
-  b.disabled = !soyGM;
-  b.title = soyGM ? `Pasar a modo ${combate ? 'narrativo' : 'combate'}` : 'Modo del mapa (lo cambia el GM)';
+  const b = $('#modo-switch'), actual = modoActualId();
+  b.dataset.modo = actual;
+  b.querySelectorAll('[data-modo-ir]').forEach(x => {
+    const es = x.dataset.modoIr === actual;
+    x.classList.toggle('activo', es); x.setAttribute('aria-checked', es ? 'true' : 'false');
+    x.disabled = !soyGM;
+  });
+  $('#modo-ronda').textContent = actual === 'rondas' && mantenimientoNumero !== null ? String(modoRondaActual()) : '';
+  b.title = soyGM ? 'Modo del mapa: tocá el que quieras' : 'Modo del mapa (lo cambia el GM)';
   renderLinkHerramienta();
+  if(typeof mantBotonActualizar === 'function') mantBotonActualizar();
 }
 
 // Acceso directo en otra pestaña: el GM a gm-tools, el jugador a su ficha

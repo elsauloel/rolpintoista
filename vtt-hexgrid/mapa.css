@@ -117,20 +117,21 @@ header h1{margin:0;font-size:16px;color:var(--brass);font-weight:700}
 #estado{font-family:"Space Mono",monospace;font-size:11px;color:var(--muted);flex:1;min-width:120px}
 .zoom{display:flex;gap:4px}
 /* Switch Narrativo / Combate (lo cambia el GM; todos ven en qué modo está) */
+/* ⏱ (2026-12-17, P478) tres posiciones: Narrativo libre · Narrativo con rondas · Combate */
 #modo-switch{
-  display:flex;align-items:center;gap:8px;padding:4px 10px 4px 5px;border-radius:999px;border:1px solid;
-  font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:none;color:var(--paper)
+  display:flex;align-items:stretch;padding:2px;border-radius:999px;border:1px solid #555;background:rgba(0,0,0,.35);
+  font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase
 }
-#modo-switch .perilla{width:34px;height:18px;border-radius:999px;position:relative;transition:background .2s}
-#modo-switch .perilla::after{
-  content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .2s
-}
-#modo-switch[data-modo="narrativo"]{border-color:#3E9B5B;color:#8FD6A5}
-#modo-switch[data-modo="narrativo"] .perilla{background:#3E9B5B}
-#modo-switch[data-modo="combate"]{border-color:#D64545;color:#F0A39C}
-#modo-switch[data-modo="combate"] .perilla{background:#D64545}
-#modo-switch[data-modo="combate"] .perilla::after{left:18px}
-#modo-switch:disabled{opacity:1;cursor:default}
+#modo-switch button{border:0;background:none;color:#9a9a9a;padding:4px 10px;border-radius:999px;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;white-space:nowrap}
+#modo-switch button:disabled{cursor:default}
+#modo-switch button:not(.activo):not(:disabled):hover{color:var(--paper);background:rgba(255,255,255,.08)}
+#modo-switch[data-modo="libre"]{border-color:#3E9B5B}
+#modo-switch[data-modo="rondas"]{border-color:#C9A13B}
+#modo-switch[data-modo="combate"]{border-color:#D64545}
+#modo-switch button.activo[data-modo-ir="libre"]{background:#3E9B5B;color:#fff}
+#modo-switch button.activo[data-modo-ir="rondas"]{background:#B08A2E;color:#fff}
+#modo-switch button.activo[data-modo-ir="combate"]{background:#D64545;color:#fff}
+#modo-ronda:not(:empty){margin-left:6px;padding:0 6px;border-radius:8px;background:rgba(0,0,0,.35)}
 .zoom .btn{padding:7px 10px}
 /* Switch de modo y zoom: flotan sobre el mapa, arriba a la derecha. */
 #flotantes-mapa{position:absolute;top:12px;right:12px;z-index:24;display:flex;align-items:center;gap:8px;

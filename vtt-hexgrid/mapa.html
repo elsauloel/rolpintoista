@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="mapa.css?v=transp1216">
+<link rel="stylesheet" href="mapa.css?v=rondas1217">
 </head>
 <body>
 <header>
@@ -99,9 +99,11 @@
           <button type="button" class="btn peligro" id="btn-niebla-reiniciar" title="Volver a tapar todo lo descubierto de este mapa">↺ Restablecer niebla</button>
         </div>
       </div>
-      <button type="button" id="modo-switch" role="switch" aria-checked="false" data-modo="narrativo" disabled title="Modo del mapa (lo cambia el GM)">
-        <span class="perilla"></span><span id="modo-texto">Narrativo</span>
-      </button>
+      <div id="modo-switch" role="radiogroup" aria-label="Modo del mapa" data-modo="libre" title="Modo del mapa (lo cambia el GM)">
+        <button type="button" data-modo-ir="libre" role="radio" title="Narrativo libre: el tiempo no corre y moverse no gasta No2">🌿 Libre</button>
+        <button type="button" data-modo-ir="rondas" role="radio" title="Narrativo con rondas: moverse gasta No2 (avisa si te pasás) y el GM pasa la ronda: corren los estados, el Veneno, las regeneraciones y lo que desaparece">⏱ Rondas<span id="modo-ronda"></span></button>
+        <button type="button" data-modo-ir="combate" role="radio" title="Combate: No2, orden de turnos y todo lo del combate">⚔ Combate</button>
+      </div>
     </div>
     <div id="aviso-mapa" hidden></div>
     <div id="hud" hidden></div>
@@ -279,11 +281,11 @@
 <script src="../comun/explota-morir.js?v=explota1217"></script>
 <script src="../comun/aviso-combate.js?v=20261122inicio"></script>
 <script src="../comun/mensajes-mapa.js?v=20261213ts1"></script>
-<script src="js/01-base-y-mapas.js?v=transp1216"></script>
-<script src="js/02-modo-niebla-sigilo.js?v=gatillo1216"></script>
+<script src="js/01-base-y-mapas.js?v=rondas1217"></script>
+<script src="js/02-modo-niebla-sigilo.js?v=rondas1217"></script>
 <script src="js/03-asistente-trampa.js?v=figura1216"></script>
-<script src="js/04-mantenimiento-e-iniciativa.js?v=sintoken1217"></script>
-<script src="js/05-vista-y-dibujo.js?v=jefe1216"></script>
+<script src="js/04-mantenimiento-e-iniciativa.js?v=rondas1217"></script>
+<script src="js/05-vista-y-dibujo.js?v=rondas1217"></script>
 <script src="js/06-mouse.js?v=gatillo1216"></script>
 <script src="js/07-tokens-y-elementos.js?v=lapizz1217"></script>
 <script src="js/08-mover-trampas-y-zonas.js?v=lapizz1217"></script>

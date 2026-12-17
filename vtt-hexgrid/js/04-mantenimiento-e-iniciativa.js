@@ -15,6 +15,7 @@ function escucharMantenimiento(){
     const numero = doc.exists ? Math.round(num(doc.data().numero)) : 0;
     const antes = mantenimientoNumero;
     mantenimientoNumero = numero;
+    if(modoRondas) renderModo();   // ⏱ el número de ronda (P478)
     elementosVencidosBarrer();   // pasó el turno: las formas con turnos que se acabaron se eliminan
     giroLibre.clear();   // pasó el turno: se acaba el giro gratis
     pedirDibujo();   // las marcas del sigilo duran por turnos
@@ -154,7 +155,7 @@ async function pasarMantenimiento(titulo){
     tx.set(ref, {numero, cuando: firebase.firestore.FieldValue.serverTimestamp()});
     return {turno: (estado.exists ? Math.round(num(estado.data().turno)) : 0) + 1, numero};
   });
-  publicarPaseDeTurno(res.turno, titulo);
+  publicarPaseDeTurno(res.turno, titulo || (modoRondas && modoMapa !== 'combate' ? `⏱ Ronda ${Math.max(1, res.numero - num(modoRondaDesde) + 1)}` : titulo));   // ⏱ P478
   return res.numero;   // el número del Mantenimiento nuevo (lo usa zonasDelQueLaTiro, js/07)
 }
 // «⟳ Pasar de ronda» (2026-10-12, dueño; antes «⟳ Mantenimiento»): en combate con la lista de turnos armada no aparece (la ronda la pasa sola
@@ -163,7 +164,7 @@ function mantBotonActualizar(){
   const b = $('#btn-mantenimiento');
   if(!b) return;
   const conOrden = modoMapa === 'combate' && iniciativa && Array.isArray(iniciativa.orden) && iniciativa.orden.length > 0;
-  b.hidden = conOrden;
+  b.hidden = conOrden || (modoMapa !== 'combate' && !modoRondas);   // ⏱ en narrativo libre el tiempo no corre (P478)
 }
 $('#btn-mantenimiento').onclick = async () => {
   if(!soyGM) return;
@@ -1839,8 +1840,11 @@ function escucharModo(){
   escucharModo.listo = false;
   cortarModo = fbDb.doc(fbRutaCampana(rutaMapaEstado('modo'))).onSnapshot(doc => {
     const nuevo = doc.exists && doc.data().modo === 'combate' ? 'combate' : 'narrativo';
+    const rondasN = nuevo === 'narrativo' && doc.exists && doc.data().rondas === true;   // ⏱ narrativo con rondas (P478, js/02)
     const empiezaBatalla = escucharModo.listo && nuevo === 'combate' && modoMapa !== 'combate';   // ⚔ (js/146) recién pasó a combate, en vivo
-    if(nuevo !== modoMapa && escucharModo.listo) toast(nuevo === 'combate' ? '⚔ Modo combate: moverse gasta No2' : '🌿 Modo narrativo: moverse no gasta No2');
+    if((nuevo !== modoMapa || rondasN !== modoRondas) && escucharModo.listo) toast(nuevo === 'combate' ? '⚔ Modo combate: moverse gasta No2'
+      : rondasN ? '⏱ Narrativo con rondas: moverse gasta No2 y el GM pasa la ronda' : '🌿 Narrativo libre: moverse no gasta No2 y el tiempo no corre');
+    modoRondas = rondasN; modoRondaDesde = rondasN ? num(doc.data().rondaDesde) : 0;
     // ▶ El mapa volvió a narrativo: el combate terminó. El próximo se vuelve a iniciar con su botón (después de Ordenar).
     // 💾 (2026-11-29) Solo si de verdad sigue en narrativo (se vuelve a mirar en Firebase: un aviso viejo o del caché no apaga un combate recién
     // iniciado) y solo esas dos marcas (guardarIniciativa no pisa lo demás).
@@ -1861,7 +1865,23 @@ function escucharModo(){
   }, err => console.error('Error escuchando el modo del mapa:', err));
 }
 
-$('#modo-switch').onclick = () => { if(soyGM) modoPasarA(modoMapa === 'combate' ? 'narrativo' : 'combate'); };
+$('#modo-switch').onclick = e => {
+  const b = e.target.closest('[data-modo-ir]');
+  if(!b || !soyGM || b.dataset.modoIr === modoActualId()) return;
+  if(b.dataset.modoIr === 'rondas') modoPasarARondas();
+  else modoPasarA(b.dataset.modoIr === 'combate' ? 'combate' : 'narrativo');
+};
+// ⏱ Pasar a «Narrativo con rondas» (P478): la ronda arranca en 1 (cuenta los Mantenimientos desde acá).
+async function modoPasarARondas(){
+  if(!soyGM) return false;
+  try{
+    await fbDb.doc(fbRutaCampana(rutaMapaEstado('modo'))).set({modo: 'narrativo', rondas: true, rondaDesde: num(mantenimientoNumero),
+      actualizado: firebase.firestore.FieldValue.serverTimestamp()});
+    fbDb.collection(fbRutaCampana('tiradas')).add({uid: fbUsuario.uid, jugador: fbMiembro.nombre, quien: '', origen: '⏱ Narrativo con rondas: empieza la ronda 1',
+      formula: '', rolls: [], mod: 0, total: 1, desde: 'recordatorio', cuando: firebase.firestore.FieldValue.serverTimestamp()}).catch(err => console.error('La línea del modo:', err));
+    return true;
+  }catch(err){ console.error('No se pudo cambiar el modo:', err); toast('No se pudo cambiar el modo'); return false; }
+}
 // Pasar el mapa a Combate o a narrativo (el switch de arriba, y «▶ Iniciar combate» si el mapa estaba en narrativo). → true si se pudo.
 async function modoPasarA(nuevo){
   if(!soyGM) return false;
@@ -2030,7 +2050,7 @@ async function sprintUsar(t, n){
 // (🌿 `quien`: el token, para el terreno lento que solo frena a los rivales: lentoEn)
 function costoMoverDe(t){ const c = costoMoverDe0(t); if(c) c.quien = t; return c; }
 function costoMoverDe0(t){
-  if(modoMapa !== 'combate') return null;  // en modo narrativo se mueve sin contar No2
+  if(!cuentaNo2Mover()) return null;  // en narrativo libre se mueve sin contar No2 (⏱ con rondas, sí: P478)
   if(t && t.tipo === 'creep') return costoMoverCreep(t);
   if(t && t.fichaId && String(t.fichaId).includes(SEP_INVOCACION)) return costoMoverInv(t);
   if(!t || t.tipo !== 'pj' || !t.fichaId) return null;

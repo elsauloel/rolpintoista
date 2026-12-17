@@ -3615,3 +3615,12 @@ aliados, una tirada de daño para todos con el tipo elegido, los efectos y la zo
 **✏ Ctrl+Z borra lo dibujado con el lápiz** (2026-12-17, dueño): `guardarTrazo` / `guardarTrazoHex` (js/07) anotan el dibujo que queda (permanente o
 pared) en la pila del deshacer (`tipo: 'trazo'`); `deshacerUltimoMovimiento` (js/08) lo borra («Deshecho: se borró el dibujo / la pared»); si ya lo
 habían borrado, sigue con el paso anterior. Lo efímero no entra. Probado con clics (J1).
+
+**⏱ Tres modos: Narrativo libre · Narrativo con rondas · Combate** (2026-12-17, dueño, P478: «un punto medio… que se cuenten los nitros… y un
+conteo de ronda», para la antorcha, los estados por turno, el Veneno, las regeneraciones). El interruptor (`#modo-switch`) es un grupo de tres botones
+(`data-modo-ir`). «Con rondas» se guarda como `{modo: 'narrativo', rondas: true, rondaDesde}` en el documento del modo (`modoPasarARondas`, js/04;
+el GM ya lo escribe: sin reglas nuevas), así que **para el resto del juego es narrativo** (`modoMapa` = 'narrativo': sin oportunidad, sin orden de
+turnos…). Cambia: moverse gasta No2 como en combate, y si te pasás avisa y deja seguir (`cuentaNo2Mover()`, js/02: `costoMoverDe`, la esferita del
+arrastre); el GM pasa la ronda con «⟳ Pasar de ronda» (el Mantenimiento de siempre: estados, Veneno, regeneración, lo que vence, la recarga de No2),
+y el número de ronda se ve en el interruptor (`modoRondaActual()` = Mantenimientos desde `rondaDesde` + 1; la línea de la Mesa dice «⏱ Ronda N»).
+En **Narrativo libre** el tiempo no corre: «⟳ Pasar de ronda» no está, ni en el mapa ni en GM Tools (gm-toolset/js/11). Probado con clics en «Prueba · General».

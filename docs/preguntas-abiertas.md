@@ -5059,7 +5059,7 @@ al sumarla (o con su ⚙): daño, tipo y «directo», tamaño (radio 1–3), has
 elemento (1–6 turnos, 2 de entrada). Al caer el creep, el mapa del GM la hace estallar: «¿Esquiva?» de a uno (dodge roll), una tirada de daño para
 todos y los efectos (comun/explota-morir.js, vtt-hexgrid/js/175).
 
-## P478 — ⏱ Un tercer modo: «narrativo con rondas» (2026-12-17, abierta)
+## P478 — ⏱ Un tercer modo: «narrativo con rondas» (2026-12-17) ✅
 
 Dueño, explorando un dungeon: «tiene que existir un punto medio entre el modo combate y el modo narrativo… que no les contabilizara los nitros,
 pero sí que hubiera un conteo de ronda. Entonces yo paso de ronda, se mueve cada uno de los tres, paso de ronda»; para contar los turnos de una
@@ -5072,3 +5072,6 @@ Dueño (mismo día): «que el narrativo con rondas te permita llevar timer de di
 el GM pasa la ronda con «⟳ Pasar de ronda» y ahí corre todo lo que tiene turnos (estados, Veneno, Regeneración, formas y zonas que vencen,
 la antorcha como estado de N turnos), con el número de ronda a la vista al lado del interruptor. Narrativo libre = el tiempo no corre: sin
 «Pasar de ronda» y nada se descuenta.
+✅ **Decidido y hecho (2026-12-17)**. Dueño: «en el modo narrativo con rondas igual se pueden contar los nitros, solo que cuando llegás al final te
+dice "te estás pasando", y avanzás igual… dale para adelante». Quedó así: el interruptor de tres; con rondas, moverse gasta No2 (avisa y deja
+seguir), cada uno se mueve libre, el GM pasa la ronda y se ve su número; en narrativo libre no corre el tiempo. Ver vtt-hexgrid/CLAUDE.md.

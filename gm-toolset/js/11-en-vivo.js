@@ -507,7 +507,7 @@ function gmMantenimientoEscuchar(){
 const gmRonda = {modo: 'narrativo', orden: 0, cortes: []};
 function gmRondaBoton(){
   const b = document.getElementById('btn-mant');
-  if(b) b.style.display = gmRonda.modo === 'combate' && gmRonda.orden > 0 ? 'none' : '';
+  if(b) b.style.display = (gmRonda.modo === 'combate' && gmRonda.orden > 0) || gmRonda.modo === 'libre' ? 'none' : '';   // ⏱ en narrativo libre el tiempo no corre (P478)
 }
 function gmRondaEscuchar(){
   fbDb.doc(fbRutaCampana('mapa/activo')).onSnapshot(doc => {
@@ -516,7 +516,7 @@ function gmRondaEscuchar(){
     gmRonda.cortes.forEach(cortar => cortar());
     gmRonda.cortes = [
       fbDb.doc(fbRutaCampana(ruta('modo'))).onSnapshot(d => {
-        gmRonda.modo = d.exists && d.data().modo === 'combate' ? 'combate' : 'narrativo';
+        gmRonda.modo = d.exists && d.data().modo === 'combate' ? 'combate' : d.exists && d.data().rondas === true ? 'narrativo' : 'libre';
         gmRondaBoton();
       }, err => console.error('Error escuchando el modo del mapa:', err)),
       fbDb.doc(fbRutaCampana(ruta('iniciativa'))).onSnapshot(d => {

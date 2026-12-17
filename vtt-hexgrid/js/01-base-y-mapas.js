@@ -366,7 +366,7 @@ function cambiarMapaMostrado(nuevoId){
   nieblaActiva = false; nieblaDescubierta = new Set(); nieblaLiberada = new Set(); nieblaVista = new Set(); nieblaEnteros = new Set(); nieblaOida = new Set(); nieblaOida1 = new Set(); nieblaFirma = ''; nieblaFantasmas.clear(); nieblaPendientes.clear();
   giroLibre.clear();
   fondoPos = null; fondoImagen = ''; componerFondo();
-  modoMapa = 'narrativo';
+  modoMapa = 'narrativo'; modoRondas = false; modoRondaDesde = 0;
   iniciativa = {orden: [], turno: 0, ronda: 1};
   escucharFondo();
   escucharModo();

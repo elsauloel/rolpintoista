@@ -52,6 +52,12 @@ historia.
   (js/78), y no da oportunidad (js/06). Al pasar a 0, `escucharTokens` (js/09) llama a `sueltoRotoAviso(id)` en la pantalla de quien lo puso:
   «💥 X se rompió… ¿Lo sacás del mapa?» (Sacarlo / Dejarlo). Dudas: P346 (¿espalda?), P347 (si no estaba conectado).
 
+**🙈 El jugador ciego ve borroso más allá de 2 casillas** (2026-12-17, dueño: «comparte la visión de todos, pero por fuera de los dos casilleros
+donde puede ver efectivamente, lo demás se ve como blureado»; `js/176-ceguera-borrosa.js`): si un personaje propio (no una invocación) está ciego
+(`ciegoDe`), la pantalla de su jugador pone `#ciego-velo` justo encima del lienzo (los carteles y botones quedan nítidos): `backdrop-filter: blur`
+y un velo oscuro, con un agujero redondo de `CEGUERA_VISION + 0,5` casillas alrededor del token (`mask-image` radial). Sigue al token y al zoom
+(envuelve `dibujar`; solo toca el estilo si cambió). El GM no lo ve. Solo es cómo se ve: las reglas de la Ceguera no cambian.
+
 **🌫 Pasar a Combate con la niebla apagada** (2026-12-17, dueño): `modoPasarA('combate')` (js/04), si el mapa no estaba en combate y la niebla está
 apagada, pregunta antes «La niebla está desactivada en este mapa. ¿Querés activarla?» (`nieblaOfrecerAlCombate`): Sí la prende; No sigue igual.
 

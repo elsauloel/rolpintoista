@@ -4289,3 +4289,5 @@ Probado (GM y J1): marcar el centro (el área celeste sigue al mouse), el nubarr
 chance de Parálisis a la vista (no salió); el Aletazo empujó 2 casillas a la Abeja (el cono va hacia donde mira la arpía). Restaurado.
 Falta: que caiga solo al empezar el turno de la arpía (con el orden de turnos), que se disipe si la arpía cae antes, una Parálisis que entre, esquivar
 de verdad (salir del área) y que un creep adentro no reciba nada.
+
+- **🙈 El borroso del jugador ciego** (2026-12-17, `vtt-hexgrid/js/176-ceguera-borrosa.js`): probado con un ciego simulado en la pantalla de J1. Falta con clics: cegar de verdad a un personaje (una habilidad o el + Estado), ver que a su jugador se le pone borroso, que sigue al token al moverlo y al hacer zoom, que el GM no lo ve, y que se va al terminar la Ceguera.

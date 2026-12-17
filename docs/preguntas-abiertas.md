@@ -5075,3 +5075,24 @@ la antorcha como estado de N turnos), con el número de ronda a la vista al lado
 ✅ **Decidido y hecho (2026-12-17)**. Dueño: «en el modo narrativo con rondas igual se pueden contar los nitros, solo que cuando llegás al final te
 dice "te estás pasando", y avanzás igual… dale para adelante». Quedó así: el interruptor de tres; con rondas, moverse gasta No2 (avisa y deja
 seguir), cada uno se mueve libre, el GM pasa la ronda y se ve su número; en narrativo libre no corre el tiempo. Ver vtt-hexgrid/CLAUDE.md.
+
+## P479 · Apurar con SP: un costo fijo por habilidad, según el rol para el que está pensada (dueño, 2026-12-17)
+
+Dueño: «que no sea igual al especial, pero que sí esté costeado según si es un skill… pensado para roles que tienen especial como su principal o no…
+los que pueden prácticamente prescindir del especial van a tener un costo fijo bajo. Y los que son inciertos, un costo intermedio… un valor promedio
+de acuerdo al rol y después más o menos caro de acuerdo al efecto del skill». Hoy (P462): apurar cuesta tanto SP como el Especial del creep, igual
+para todas. Sin probar todavía en una sesión.
+
+**Parámetros (los creeps esenciales de nivel 1):** los que viven del Especial (magos, supports, debuffers, mágicos) tienen **12 de promedio** (11 a
+14); los que casi no lo usan (warriors, tanques, asalto, rango, bestias de choque) tienen **2** (2 a 4); los mixtos (Duende ladrón, Marmota, Araña,
+Yarará) andan por **5 o 6**. El SP es Especial × 3 y recupera la mitad del Especial por turno.
+
+**Propuesta de Claude:**
+- El nivel lo da el rol de la habilidad: **alto** si es solo de mago, support, debuffer o summoner (89); **bajo** si es solo de warrior, tanque,
+  asalto o rango (137); **medio** si mezcla los dos o no tiene rol (10: Chillido de arpía, Cambio de guardia, Milagro, Escupitajo y Chorro de ácido,
+  Escudo elemental, Bolsillo ajeno y Manos largas, Golpe a la rodilla, Pisar la pata).
+- Costo base = el Especial de referencia: **alto 12, medio 6, bajo 2** (≈ dos turnos de recarga de un creep de ese tipo).
+- Según el efecto, por el cooldown de la habilidad: cooldown 3 → ×0,75; cooldown 4 → ×1; cooldown 5 → ×1,25. Queda: **alto 9 / 12 / 15**,
+  **medio 5 / 6 / 8**, **bajo 2 / 2 / 3**.
+- Consecuencia: un warrior que tenga una habilidad de mago paga el costo alto (con SP 6 casi no la puede apurar): a propósito, «pensado para el rol».
+- Una habilidad propia (sin rol del catálogo): el costo medio, o lo escribe el GM.

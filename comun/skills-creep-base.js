@@ -2150,6 +2150,12 @@
   // 🦊 Zorro de escarcha (dueño, 2026-12-15: «aliento helado y prisión de hielo»; «va así, programalo»)
   BV('Aliento helado', 'Hálito polar', ['bestia'], ['cuerpo entero'], sp => {
     sp.detalle = sp.detalle.replace('Exhala un aliento helado en cono al frente', 'Abre el hocico y exhala un aliento helado en cono al frente'); });
+  // 🦙 Guanaco escupidor (dueño, 2026-12-17: «escupitajo a los ojos… va»; «el daño es tóxico»)
+  BV('Escupitajo a los ojos', 'Cegar', ['bestia'], ['escupitajo'], sp => {
+    sp.detalle = sp.detalle.replace('Le tira polvo o un fogonazo a los ojos', 'Le escupe a los ojos').replace('daño arcano', 'daño tóxico');
+    sp.ataqueTxt = sp.ataqueTxt.replace('arcano', 'tóxico');
+    if(sp.duelo) sp.duelo.tipoDano = 'toxico';
+  });
   // ⏱ +1 al cooldown (dueño, 2026-12-10): lo que muestra la biblioteca dice el cooldown nuevo (las recetas guardan el de antes; lo suma armarHab).
   lista.forEach(e => { if(!(e.datos && e.datos.sp && e.datos.sp.cdExacto)) e.detalle = U.cdTxtMas(e.detalle); });   // (🕳 Excavar: tal cual)
   window.HABS_CREEP_SINTESIS = SINTESIS;

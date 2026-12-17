@@ -807,6 +807,7 @@
     'Hurón de la montaña': ['pradera', 'cuevas y minas'],
     'Zorro de escarcha': ['tundra'],
     'Puercoespín de las rocas': ['bosque'],
+    'Guanaco escupidor': ['pradera'],
   };
   window.CREEPS_HABITATS = HABITATS;
   function bestia(c){
@@ -1356,6 +1357,20 @@
     pasivas: ['Marcar el ritmo'], habilidades: [['Silbido de alerta', 'Arrojo'], ['Chillido de ánimo', 'Potencia']],
     trofeo: {nombre: 'Pelaje de marmota'},
     estrategia: 'Support. Se queda atrás, parada sobre una roca: con el Silbido de alerta protege al que va adelante y lo hace actuar antes, y con el Chillido de ánimo le afina la próxima tirada. Marca el ritmo del que tiene al lado. Su punto débil: muerde poco y, si la agarran sola, no aguanta.'});
+
+  // 🦙 Guanaco escupidor (dueño, 2026-12-17: «que el escupitajo tenga un 50 % de veneno 2… el daño es tóxico… de pasiva, +1 a la probabilidad de golpe
+  // especial»): el debuffer de las Montañas (vara D2 Tóxico). Su arma natural es la Varita de la ponzoña adaptada: contra la Evasión (se esquiva), 1d4
+  // tóxico directo y 50 % de Veneno 2. Escupitajo a los ojos (Cegar, tóxico) y Escupitajo ácido (Corroer). Pasiva: Puntería arcana.
+  bestia({linea: 'B-MON-D2', zona: 'montañas', nombre: 'Guanaco escupidor', rol: 'debuffer', rolTxt: 'debuffer', nivel: 1, atrib: [8, 2, 6, 5, 12],   // Con Fue Agi Des Esp
+    arma: {nombre: 'Escupitajo de guanaco', especialDe: 'Varita de la ponzoña', peso: 1,
+      especialAjuste: e => { e.dano = '1d4'; e.duelo.contra = ['eva']; e.duelo.tipoDano = 'toxico';
+        e.duelo.efectos = [{nombre: 'Veneno', caras: 6, exitos: 3, stacks: 2, detalle: '50 % de dejar Veneno 2 (4–6 en d6).'}]; },
+      detalle: 'Un escupitajo, natural (sin daño físico): su PdG especial contra la Evasión; si pega, 1d4 de daño tóxico directo y 50 % de Veneno 2.'},
+    armadura: {nombre: 'Lana de guanaco', mods: [{stat: 'def', val: 2}, {stat: 'armadmg', val: 1}, {stat: 'restoxico', val: 2}],
+      detalle: 'Defensa +2 · Defensa especial +1 · Res. tóxico +2.'},
+    pasivas: ['Puntería arcana'], habilidades: ['Escupitajo a los ojos', 'Escupitajo ácido'],
+    trofeo: {nombre: 'Lana de guanaco'},
+    estrategia: 'Debuffer. Se queda a distancia: envenena con el escupitajo, ciega al que viene encima y le rompe la armadura al más acorazado con el ácido. Su punto débil: poca vida y poca Defensa; si lo alcanzan cuerpo a cuerpo, no aguanta.'});
 
   if(faltan.length) console.warn('Creeps esenciales: no se encontró', faltan.join(', '));
   window.CREEPS_ESENCIALES_FALTAN = faltan;

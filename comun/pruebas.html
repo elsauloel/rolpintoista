@@ -138,8 +138,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="clases-personaje.js?v=excj1215"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=cabra1215"></script>
-<script src="skills-creep-base.js?v=cdrev1217"></script>
-<script src="creeps-esenciales.js?v=cd1215"></script>
+<script src="skills-creep-base.js?v=guanaco1217"></script>
+<script src="creeps-esenciales.js?v=guanaco1217"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
 <script src="editar-item.js"></script>
@@ -5287,7 +5287,7 @@ prueba('🎲 Creep al azar (Summoner, 2026-12-07): sale uno de nivel 1 de la bol
   S.nitros = 10; S.spGastado = 0; S.efectos = []; S.invocaciones = [];
   S.habilidades = [{...structuredClone(hab), id: 'hc'}];
   const n1 = CREEPS_BASE.filter(c => c.datos && Number(c.nivel) === 1), bolsa = n1.filter(c => !c.etiquetas.some(t => /^humano$/.test(t))), ix = bolsa.findIndex(c => /^Lobo gris/.test(c.nombre)), c0 = bolsa[ix];
-  igual([bolsa.length, n1.length], [80, 125]);   // + la Arpía de tormenta y la Marmota centinela (2026-12-15)   // + el Hurón de la montaña (2026-12-15)   // + el Tejón de las cumbres (2026-12-15)   // (la Cabra montés reemplaza a la vieja de nivel 1: no suma, 2026-12-15)   // + el Leopardo de las nieves (2026-12-15)   // + el Toro de las cumbres (2026-12-15)   // + la Roca viva (2026-12-15)   // + el Carnero de risco (2026-12-14)   // + el Yeti joven (2026-12-15)   // + el Ajolote de las grietas (2026-12-11)   // + la Babosa ácida (2026-12-11)   // + el Gusano de luz (2026-12-11)   // + el Ciempiés gigante (2026-12-11)   // + el Murciélago vampiro (2026-12-10)   // + el Golem de chatarra (2026-12-10)   // + el Cangrejo de cueva (2026-12-10)   // + el Escorpión de cavernas (2026-12-10: reemplaza a la Araña de cavernas de nivel 3)   // (2026-12-10: la Rata de socavón ya era de nivel 1: se reemplazó, no se suma)   // + el Topo excavador (2026-12-10)   // + el Escarabajo de cobre (2026-12-10)   // + el Gusano de roca (2026-12-10, de nivel 4 pasó al bestiario de nivel 1)
+  igual([bolsa.length, n1.length], [81, 126]);   // + el Guanaco escupidor (2026-12-17)   // + la Arpía de tormenta y la Marmota centinela (2026-12-15)   // + el Hurón de la montaña (2026-12-15)   // + el Tejón de las cumbres (2026-12-15)   // (la Cabra montés reemplaza a la vieja de nivel 1: no suma, 2026-12-15)   // + el Leopardo de las nieves (2026-12-15)   // + el Toro de las cumbres (2026-12-15)   // + la Roca viva (2026-12-15)   // + el Carnero de risco (2026-12-14)   // + el Yeti joven (2026-12-15)   // + el Ajolote de las grietas (2026-12-11)   // + la Babosa ácida (2026-12-11)   // + el Gusano de luz (2026-12-11)   // + el Ciempiés gigante (2026-12-11)   // + el Murciélago vampiro (2026-12-10)   // + el Golem de chatarra (2026-12-10)   // + el Cangrejo de cueva (2026-12-10)   // + el Escorpión de cavernas (2026-12-10: reemplaza a la Araña de cavernas de nivel 3)   // (2026-12-10: la Rata de socavón ya era de nivel 1: se reemplazó, no se suma)   // + el Topo excavador (2026-12-10)   // + el Escarabajo de cobre (2026-12-10)   // + el Gusano de roca (2026-12-10, de nivel 4 pasó al bestiario de nivel 1)
     // sin humanos; los humanoides sí (P454); + el Jabalí (2026-12-08) la Hormiga soldado, el Oso, el Musgo, el Ciervo, el Lobo, el Búho, el Avispón, la Araña tejedora, la Luciérnaga chispeante, el Duende ladrón, la Abeja obrera, la Yarará y el Hongo de esporas (2026-12-09) del bestiario
   const avisos = [], toasts = [], preguntas = [];
   const ui = {toast: t => toasts.push(t), confirmar: async () => true, fijarHp: () => {}, efecto: () => null, colocarTrampa: () => {}, avisarZona: () => {}, cambio: () => {}, terminar: (it, a, x, y) => FichaAcciones.terminarEjecucionHab(S, it, a, x, y, ui), mesaHabilidad: () => {},
@@ -10876,7 +10876,7 @@ prueba('🐉 El bestiario en el pool de habilidades de creep (2026-12-09): las d
     t('Embestida').includes('bestia') && !t('Embestida').includes('humanoide'), t('Fotosíntesis voraz').includes('planta'), HABILIDADES_CREEP_CATALOGO.filter(e => e.nombre === 'Embestida').length,
     HABILIDADES_CREEP_CATALOGO.find(e => e.nombre === 'Zarpazo').etiquetas.includes('garras'), HABILIDADES_CREEP_CATALOGO.find(e => e.nombre === 'Cornada').etiquetas.includes('cuernos y astas'),
     !!grupo && grupo.tags.includes('garras') && grupo.tags.includes('zarcillos y raíces'), B.find(e => e.nombre === 'Fotosíntesis voraz').datos.cd],
-    ['Embestida,Colmillazo,Todas a una,Cortar la coraza,Rugido,Lianas,Abrazo de zarcillos,Brinco,Fotosíntesis voraz,Silencio nocturno,Picada silenciosa,Pasada rasante,Aguijonazo,Chorro de ácido,Tela tendida,Resplandor,Fogonazo,Chispazo,Zumbido de la colmena,Feromona de alarma,Mordida al tobillo,Entre la hojarasca,Esporas somníferas,Manos largas,Polvo de hada,Mordisco de roca,Chasquido de mandíbulas,Cerrar el caparazón,Dentellada,Polvareda,Mordisco al talón,Aguijonazo certero,Red de seda,Nube de metano,Llamarada de gas,Remolino,Contra la roca,Salto de risco,Golpearse el pecho,Avalancha,Rodar al frente,Desprendimiento,Estampida,Pisar la pata,Caída desde la roca,Zarpa a la garganta,Carrera de ladera,Topetazo de costado,Oler la sangre,Mordida al tendón,Púa en la pata,Aliento helado', true, true, true, true, 1, true, true, true, 3]);
+    ['Embestida,Colmillazo,Todas a una,Cortar la coraza,Rugido,Lianas,Abrazo de zarcillos,Brinco,Fotosíntesis voraz,Silencio nocturno,Picada silenciosa,Pasada rasante,Aguijonazo,Chorro de ácido,Tela tendida,Resplandor,Fogonazo,Chispazo,Zumbido de la colmena,Feromona de alarma,Mordida al tobillo,Entre la hojarasca,Esporas somníferas,Manos largas,Polvo de hada,Mordisco de roca,Chasquido de mandíbulas,Cerrar el caparazón,Dentellada,Polvareda,Mordisco al talón,Aguijonazo certero,Red de seda,Nube de metano,Llamarada de gas,Remolino,Contra la roca,Salto de risco,Golpearse el pecho,Avalancha,Rodar al frente,Desprendimiento,Estampida,Pisar la pata,Caída desde la roca,Zarpa a la garganta,Carrera de ladera,Topetazo de costado,Oler la sangre,Mordida al tendón,Púa en la pata,Aliento helado,Escupitajo a los ojos', true, true, true, true, 1, true, true, true, 3]);
   const f = armarHabilidadDeCreep(B.find(e => e.nombre === 'Fotosíntesis voraz').datos, 1);
   igual([f.nombre, f.nombreOriginal, f.curaMasCon, f.curaSinCon, !!f.unaVez, f.cd], ['Fotosíntesis voraz', 'Segundo aliento', 10, true, false, 4]);
 });
@@ -11156,6 +11156,16 @@ prueba('🦊 Bestiario esencial (2026-12-15): el Zorro de escarcha — M2, Alien
     d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '')).join(), CreepCalculo.trofeo(d).nombre, d.linea],
     [1, 0, 'esencial,bestiario,montañas,tundra,mágico,nivel 1,bestia', '8,2,5,6,12', 'Aliento de escarcha:Varita de la ventisca:true:true', 2, 2, 'Débil al fuego:fuego', 'Potencia especial,Estela helada',
       'Aliento helado:Hálito polar,Prisión de hielo:', 'Cola de zorro blanco', 'B-MON-M2']);
+});
+prueba('🦙 Bestiario esencial (2026-12-17): el Guanaco escupidor — D2, Escupitajo de guanaco (contra la Evasión, 1d4 tóxico, 50 % de Veneno 2), Lana de guanaco, Puntería arcana, Escupitajo a los ojos (Cegar, tóxico) y Escupitajo ácido', () => {
+  const todos = CREEPS_BASE.filter(c => c.nombre === 'Guanaco escupidor'), c = todos[0], d = c.datos, a = d.equipo[0], du = a.especial.duelo;
+  const ojos = d.habilidades.find(x => x.nombre === 'Escupitajo a los ojos') || {};
+  igual([todos.length, CREEPS_ESENCIALES_FALTAN.length, c.etiquetas.join(), [d.con, d.fue, d.agl, d.des, d.esp].join(), [a.nombre, a.especialDe, a.natural].join(':'),
+    [a.especial.dano, du.contra.join(), du.tipoDano, du.efectos.map(e => e.nombre + e.stacks + ':' + e.exitos + '/' + e.caras).join()].join('|'),
+    CreepCalculo.modTotal(d, 'def'), CreepCalculo.modTotal(d, 'restoxico'), d.pasivas.map(p => p.nombre).join(), d.habilidades.map(x => x.nombre + ':' + (x.nombreOriginal || '')).join(),
+    ojos.duelo && ojos.duelo.tipoDano, /tóxico/.test(ojos.detalle || ''), CreepCalculo.trofeo(d).nombre, d.linea],
+    [1, 0, 'esencial,bestiario,montañas,pradera,debuffer,nivel 1,bestia', '8,2,6,5,12', 'Escupitajo de guanaco:Varita de la ponzoña:true',
+      '1d4|eva|toxico|Veneno2:3/6', 2, 2, 'Puntería arcana', 'Escupitajo a los ojos:Cegar,Escupitajo ácido:', 'toxico', true, 'Lana de guanaco', 'B-MON-D2']);
 });
 prueba('🪶 Bestiario esencial (2026-12-15): la Arpía arquera — R2, el Arco de tiro ligero, Plumaje de arpía, Vuela y Puntería, Tiro certero y Chillido de arpía (flor de distancia 2, Constitución contra Res.Mt, Miedo)', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Arpía arquera'), c = todos[0], d = c.datos, a = d.equipo[0];

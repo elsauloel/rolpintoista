@@ -5043,3 +5043,12 @@ tirada que requiera, evasión, resistencia, la va a hacer el controlador origina
   empezar el turno de quien lo puso, no al aparecer.
 - ✅ **El haz** ondula (dueño, 2026-12-14: «que no sea tan recto»): una curva que serpentea entre los dos (js/164, `controlHazDibujar`).
 - ✅ **Nivel 2** (dueño, 2026-12-14: «A y B»): +3 a la tirada de Especial y el creep arranca con 2 No2 de más (`controlNo2Mas` en el efecto, `datos.no2Mas` del momento de control, vtt-hexgrid/js/164). Los supuestos (sobre sí mismo sí, atacar a otros creeps con aviso, las que cuestan vida no aparecen): confirmados («está bien»).
+
+## P477 — 💥 «Explota al morir» para creeps (2026-12-17, abierta)
+
+Dueño: «que "explota al morir", al seleccionarlo te pida que le configures: daño (cantidad y tipo), efectos adicionales, tamaño de la explosión»;
+para las ratas de la pelea final de las minas («las mismas ratas de la grieta, con +1 nivel y con "explota al morir", haciendo daño tóxico en flor
+alrededor, y dejando veneno»). Hoy solo explotan las invocaciones del Summoner (vtt-hexgrid/js/54, `elementalExplotar`). Propuesta de Claude: una
+pasiva de creep configurable (daño y tipo, efectos de la lista, radio) que al caer el creep arma un área con centro en su casilla, con el mismo
+mecanismo. Falta decidir: ¿se esquiva (Evasión) o pega directo? ¿Les pega también a sus aliados? ¿Deja algo en el piso (charco de veneno) o solo
+aplica el Veneno a los que alcanza?

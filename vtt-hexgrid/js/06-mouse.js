@@ -994,6 +994,9 @@ document.addEventListener('keydown', e => {
   if((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey && fbMiembro){
     e.preventDefault();
     if(flAbierta()){ cerrarFichaLite(); return; }   // F otra vez: se cierra la ficha lite (js/15)
+    // 🗂 (2026-12-18, dueño: «al abrir la ficha con F estando la botonera abierta, la botonera debería cerrarse»)
+    if(typeof bn !== 'undefined' && bn && !bn.host.hidden) cerrarBotoneraNueva();
+    if(typeof ac !== 'undefined' && ac && !ac.host.hidden) cerrarAccionesNuevas();
     const tf = seleccion ? tokens.get(seleccion) : null;
     if(soyGM){   // GM: la ficha lite del creep o del personaje seleccionado (dueño, 2026-10-05: siempre la lite; de ahí, a la completa)
       if(tf && tf.tipo === 'creep'){ if(tf.fichaId && creepsPub.has(tf.fichaId)) abrirFichaDeToken(tf); else toast('Ese token no está vinculado a un creep de GM Tools'); }

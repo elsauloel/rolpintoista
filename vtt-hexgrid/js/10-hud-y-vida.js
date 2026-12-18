@@ -1328,13 +1328,14 @@ function elementoQueEs(e){
     return `<b>☁ NUBE${e.zonaNombre && quien !== '(alguien)' ? ' · ' + esc(e.zonaNombre) : ''}</b> <span>${quien}</span>${t ? ` · <span>queda${t === 1 ? '' : 'n'} ${t} turno${t === 1 ? '' : 's'}</span>` : ''} · <span class="es-libre">tapa la vista: quien está adentro no se ve desde afuera</span>`; }
   if(e.portal) return `<b>🌀 PORTAL</b> <span>${de}</span> · <span class="es-libre">${e.zonaNota ? esc(e.zonaNota) : 'lo usan los aliados de quien lo abrió: lleva al otro portal'}</span>`;   // (con reglas de SP, P468: las dice)
   if(e.trampa){
-    // Quién la dispara y a quién alcanza (dueño, 2026-10-19: «al seleccionar una trampa, arriba a la derecha, también se debe aclarar esto»).
-    const mag = trampaEsMagica(e), ef = trampaEfectoDe(e), sola = (ef ? ef.area : (celdasDeElemento(e).length > 1 ? 'trampa' : 'pisador')) === 'pisador';
-    // (2026-11-21: desde el 2026-11-03 las dos las disparan solo los rivales de quien la puso —`trampaDispara`, js/08—; el cartel seguía diciendo lo viejo de la mecánica.)
-    const quien = `${mag ? '✨ mágica' : '⚙ mecánica'}: la disparan solo los rivales de quien la puso`;
-    const estado = e.disparada ? '<span class="es-solido">💥 DETONADA</span>'
-      : `<span class="es-trampa">⚠ ARMADA · ${quien} · ${sola ? 'afecta a quien la pisa' : 'afecta a todos los del área'}</span>`;
-    return `<b>🪤 TRAMPA · ${esc(e.trampaNombre || 'sin nombre')}</b> <span>${de}</span> · ${estado}${det(e.trampaDetalle)}`;
+    // 🪤 Solo el efecto concreto (2026-12-18, dueño: «acá debería decir solamente el efecto concreto de la trampa… solo al apretar "ver detalles"
+    // debería estar la info más fina»): «🪤 Cepo del cazador: 3d6 de daño y Inmovilizado (2 turnos)». Quién la puso, mecánica o mágica, quién la
+    // dispara y a quién afecta, en «🔍 Ver detalle» (comun/zona-detalle.js). Sin nada automático cargado, su descripción.
+    if(e.disparada) return `<b>💥 ${esc(e.trampaNombre || 'Trampa')}</b>: <span class="es-solido">ya se disparó</span>`;
+    let ef = '';
+    try{ ef = ZonaDetalle.trampaEfectoTxt(e, typeof zonaDetalleCtx === 'function' ? zonaDetalleCtx(elementoSeleccionado, e) : {}); }catch(err){}
+    const txt = ef ? ef.charAt(0).toUpperCase() + ef.slice(1) : corto(e.trampaDetalle || '') || 'sin efecto cargado (a mano)';
+    return `<b>🪤 ${esc(e.trampaNombre || 'Trampa')}</b>: <span class="es-trampa">${esc(txt)}</span>`;
   }
   return '';
 }

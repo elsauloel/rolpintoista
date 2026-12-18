@@ -107,6 +107,10 @@ queda un botón «… · ▲ Ver» que la vuelve a abrir; sigue esperando la res
 - **⏱ El duelo resuelto cuenta en su tira** (comun/duelo.js `resueltoCuentaChip`): «… · se cierra en N s» también en la pantalla de los jugadores.
 - **😈 Enyetar en un duelo ajeno se nombra** (comun/duelo.js `filaHtml`): la fila plegada de un duelo donde no estás dice «⚡ Podés usar acá: 😈 Enyetar ·
   tocá para verlo» (antes «Tenés algo para usar acá (1)», y no se entendía que era Enyetar). Sale recién cuando las dos tiradas del contacto están hechas.
+- **🪤 El cartel de una trampa seleccionada dice solo el efecto** (dueño: «acá debería decir solamente el efecto concreto… solo al apretar "ver detalles"
+  debería estar la info más fina»): «🪤 Cepo del cazador: 3d6 de daño y Inmovilizado (2 turnos)» (`elementoQueEs`, js/10, con `ZonaDetalle.trampaEfectoTxt`,
+  la misma línea que «Ver detalle»); sin nada automático, su descripción; disparada, «💥 … ya se disparó». Quién la puso, mecánica o mágica, quién la
+  dispara y a quién afecta, solo en «🔍 Ver detalle». Los carteles con botones (`#elemento-etiqueta.con-detalle`) van con el texto a todo el ancho y los botones abajo.
 
 **🌫 La niebla propia del GM** (2026-12-18, dueño: «una herramienta para probar como máster… que el GM tenga una niebla de guerra gris que le
 permita ver solamente lo que ve sus fichas, sus tokens»; `js/178-niebla-gm.js`): en el menú 👁, «🌫 Mi niebla (la de los creeps)» (`nieblaPropiaGM`,

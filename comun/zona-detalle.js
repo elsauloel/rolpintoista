@@ -251,6 +251,16 @@ const ZonaDetalle = (() => {
     return {icono, titulo: nombre, esencial, filas, descripcion: filaDescripcion(ctx), descripcionNo: ctx.descripcionNo || ''};
   }
 
+  /* 🪤 Lo que hace una trampa, en una línea (2026-12-18, dueño: «al seleccionar una trampa colocada… solamente el efecto concreto»):
+     «3d6 de daño y Inmovilizado (2 turnos)». '' si no tiene nada automático cargado. Lo usan «Ver detalle» y el cartel del mapa (js/10). */
+  function trampaEfectoTxt(el, ctx){
+    ctx = ctx || {};
+    const e = json(el.trampaEstado), elem = ctx.elemento || e.elemento || '';
+    const est = estadoTxt(e, ctx), pct = pctDe(e);
+    const dano = el.trampaDano ? `${el.trampaDano} de daño${elem ? ` de ${ctx.elementoNombre || elem}` : ''}` : '';
+    return [dano, est ? `${pct ? `${pct} % de chance de ` : ''}${est}` : '', el.trampaDestino ? 'lo teletransporta a otro punto' : (e.portal ? `lo lleva por un portal a otra casilla${Number(e.portal.rango) > 0 ? ` (hasta ${Number(e.portal.rango)} de distancia)` : ''}` : '')].filter(Boolean).join(' y ');
+  }
+
   function armarTrampa(el, ctx){
     const e = json(el.trampaEstado), filas = [];
     const lbl = id => (typeof ctx.statLabel === 'function' && ctx.statLabel(id)) || id;
@@ -259,7 +269,7 @@ const ZonaDetalle = (() => {
     const sola = ctx.sola !== undefined ? !!ctx.sola : true;
     const est = estadoTxt(e, ctx), pct = pctDe(e);
     const dano = el.trampaDano ? `${el.trampaDano} de daño${elem ? ` de ${ctx.elementoNombre || elem}` : ''}` : '';
-    const efecto = [dano, est ? `${pct ? `${pct} % de chance de ` : ''}${est}` : '', el.trampaDestino ? 'lo teletransporta a otro punto' : (e.portal ? `lo lleva por un portal a otra casilla${Number(e.portal.rango) > 0 ? ` (hasta ${Number(e.portal.rango)} de distancia)` : ''}` : '')].filter(Boolean).join(' y ');
+    const efecto = trampaEfectoTxt(el, ctx);
     const aQuien = sola ? 'a quien la pisa' : 'a todos los que estén en su área';
     let esencial;
     if(el.disparada) esencial = `Ya se disparó: como trampa no hace nada más${el.zona ? ' (lo que dejó puesto se cuenta abajo)' : ''}.`;
@@ -559,7 +569,7 @@ const ZonaDetalle = (() => {
     return {turnos: t, venceMant: (Math.round(Number(mant)) || 0) + t};
   }
 
-  return {esGas, GAS_EXPLOTA_TXT, tiene, armar, entraDesdeAfuera, volvieron, soloNegativa, invulnerableTxt, armarInerte, nombreInerte, notasInerte, cuandoEtiqueta, sinTiradaTexto, frenoDe, frenoCorto, html, turnosQuedan, relojTexto, relojLugar, relojVertice, turnosCambio,
+  return {esGas, GAS_EXPLOTA_TXT, tiene, armar, trampaEfectoTxt, entraDesdeAfuera, volvieron, soloNegativa, invulnerableTxt, armarInerte, nombreInerte, notasInerte, cuandoEtiqueta, sinTiradaTexto, frenoDe, frenoCorto, html, turnosQuedan, relojTexto, relojLugar, relojVertice, turnosCambio,
     relojMuestra, relojQuien, nubeColocador, dondeCae, dondeCaeAviso, relojDeParse, relojDeTxt, turnoBaja, rondaAlDia, RELOJ_SIN, relojSinPuede, relojComoTxt, A_MANO};
 
 })();

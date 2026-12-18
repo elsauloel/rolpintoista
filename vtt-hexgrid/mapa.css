@@ -901,6 +901,9 @@ body.con-ruta .toast{bottom:auto;top:74px}
 /* 🔍 «Ver detalle» de una zona (2026-11-20, js/127): el botón en el cartel del elemento y la tarjeta. */
 #elemento-etiqueta.con-detalle{display:flex;align-items:flex-start;gap:10px;white-space:normal;overflow:visible;max-width:min(620px,74%)}
 #elemento-etiqueta.con-detalle .ee-txt{flex:1;min-width:0}
+/* (2026-12-18, dueño: «hay gran parte del recuadro vacío y el texto se extiende hacia abajo»): el texto a todo el ancho y los botones abajo. */
+#elemento-etiqueta.con-detalle{flex-wrap:wrap;gap:6px 8px}
+#elemento-etiqueta.con-detalle .ee-txt{flex:1 1 100%}
 #elemento-etiqueta .ee-detalle{flex:none;pointer-events:auto;cursor:pointer;font:inherit;font-size:12.5px;font-weight:700;color:#1b1418;
   background:var(--brass);border:0;border-radius:999px;padding:4px 11px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 #elemento-etiqueta .ee-detalle:hover{filter:brightness(1.12)}

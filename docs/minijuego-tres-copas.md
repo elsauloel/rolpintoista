@@ -26,14 +26,16 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
   pantalla ve cuál es cada uno.
 - **Cómo juega cada personalidad** (`TresCopas.decidir`): mide «cómo viene» = su suma (lo que no salió todavía cuenta como el promedio)
   menos la del mejor rival (de los rivales solo cuenta el d6 que está a la vista). Nadie se retira si puede pasar gratis.
-  - 🧐 Prudente: se retira si viene apenas peor (más de 2) y le toca poner; sube 2 a 4 solo si viene más de 6 arriba. Sus gestos dicen la verdad.
-  - 🗣 Bocón: sube 3 a 6 si viene más de 2 arriba; se retira solo si viene más de 6 abajo y le piden más de 3. Dice la verdad.
-  - 🃏 Ventajera: una de cada cinco veces juega como si tuviera 8 más (farolea); sube 2 + la mitad de su ventaja + 0 a 3 si viene más de 3
+  - 🧐 El Prudente: se retira si viene apenas peor (más de 2) y le toca poner; sube 2 a 4 solo si viene más de 6 arriba. Sus gestos dicen la verdad.
+  - 🗣 La Bocona: sube 3 a 6 si viene más de 2 arriba; se retira solo si viene más de 6 abajo y le piden más de 3. Dice la verdad.
+  - 🃏 El Ventajero: una de cada cinco veces juega como si tuviera 8 más (farolea); sube 2 + la mitad de su ventaja + 0 a 3 si viene más de 3
     arriba; se retira si viene más de 4 abajo y le piden más de 2. Sus gestos mienten (dicen lo contrario).
-  - 🎰 Timbero: sube si viene aunque sea un poco arriba, o al azar (15 % por cada mano seguida que ganó), 2 + 2 por mano ganada + 0 a 3;
+  - 🎰 El Timbero: sube si viene aunque sea un poco arriba, o al azar (15 % por cada mano seguida que ganó), 2 + 2 por mano ganada + 0 a 3;
     se retira solo si viene más de 8 abajo y le piden más del 60 % de lo que tiene. Dice la verdad.
-  - 🍺 Borracho: no mira sus dados: 10 % se retira (si hay que poner), 35 % sube 1 a 8, si no iguala. Sus gestos son al azar.
-  - 💎 Rico aburrido: 30 % sube 5 a 12; si viene más de 5 abajo y hay que poner, la mitad de las veces se retira. Gestos al azar (bosteza).
+  - 🍺 La Borracha: no mira sus dados: 10 % se retira (si hay que poner), 35 % sube 1 a 8, si no iguala. Sus gestos son al azar.
+  - 💎 La Rica aburrida: 30 % sube 5 a 12; si viene más de 5 abajo y hay que poner, la mitad de las veces se retira. Gestos al azar (bosteza).
+  - Paridad (dueño, 2026-12-18): tres roles en masculino y tres en femenino; el rol no tiene nada que ver con el nombre que ven los
+    jugadores (20 para elegir, o uno escrito), así que las frases no llevan adjetivos con género.
   - Siempre con el tope del GM: nunca pone en la mano más que el personaje que menos tiene.
 - **Pozos aparte**: quien va con todo con menos solo puede ganar hasta lo que puso de cada uno.
 - **Tope del GM**: un parroquiano nunca pone en una mano más que el personaje que menos tiene.

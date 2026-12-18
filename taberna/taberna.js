@@ -397,7 +397,8 @@ function pintarGM0(){
     <p class="chico">Elegí cómo juega (los jugadores no lo ven):</p>
     <div class="personas">${Object.entries(TC.PERSONAS).map(([k, P]) => `<button type="button" class="persona${k === persElegida ? ' elegida' : ''}" data-pers="${k}">
       <b>${P.icono} ${esc(P.nombre)}</b><span>${esc(P.desc)}</span></button>`).join('')}</div>
-    <div class="fila"><input type="text" id="in-nombre-parro" maxlength="30" value="${esc(TC.nombreParro(D))}" title="Cómo lo ven los jugadores" style="width:240px">
+    <div class="fila"><input type="text" id="in-nombre-parro" maxlength="30" value="" placeholder="Nombre: tocá para elegir (vacío = al azar)" title="Cómo lo ven los jugadores: elegí uno de la lista o escribí otro" list="nombres-parro" style="width:240px">
+      <datalist id="nombres-parro">${TC.NOMBRES_PARRO.filter(x => !D.sillas.some(s => s.n === x)).map(x => `<option value="${esc(x)}">`).join('')}</datalist>
       <label style="margin:0">con <input type="number" id="in-parro" min="1" value="40"> monedas</label>
       <button id="btn-parro" ${D.sillas.length >= TC.MAX_SILLAS ? 'disabled' : ''}>🪑 Sentarlo</button></div>
     <p class="chico">Los jugadores solo ven el nombre: la personalidad la sabés vos.</p>

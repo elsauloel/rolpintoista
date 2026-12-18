@@ -135,6 +135,10 @@ queda un botón «… · ▲ Ver» que la vuelve a abrir; sigue esperando la res
   «arrastrá el mapa, usá las flechas del teclado o la rueda». Sin botones (se fueron 🔭 Ver mis objetivos y Sin objetivo · tirada suelta). Probado (J1).
 - **÷2 una sola vez en el botón de defensa** (dueño: «el ÷2 rojo está dos veces… que aparezca solo una vez; el porqué se ve en la lupa o en el hover»):
   se sacó el renglón «Modificado por: …» de la Evasión y el Parry del duelo (comun/ficha-duelo.js, creep-duelo.js, inv-duelo.js); queda el ÷2 de la fórmula.
+- **🌫 La niebla del GM muestra lo que ven los creeps** (dueño: «la niebla de guerra del master… NO debe mostrar la visión de los jugadores, sólo
+  la visión de los creeps»): con la niebla prendida y sin «Ver como jugador», el GM ya no ve la niebla insinuada de los jugadores (`pintarNiebla` solo
+  corre para quien ve como jugador) sino la 👹 Visión de los creeps (js/05, `gmNieblaCreeps`): gris sobre lo que ningún creep ve, naranja lo que les
+  tapan los sólidos. Los jugadores siguen con su niebla de siempre. Probado con clics (GM).
 
 **🌫 La niebla propia del GM** (2026-12-18, dueño: «una herramienta para probar como máster… que el GM tenga una niebla de guerra gris que le
 permita ver solamente lo que ve sus fichas, sus tokens»; `js/178-niebla-gm.js`): en el menú 👁, «🌫 Mi niebla (la de los creeps)» (`nieblaPropiaGM`,

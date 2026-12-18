@@ -938,10 +938,12 @@ function dibujarLienzo(){
     ctx.globalAlpha = 1;
   };
   const nieblaPropiaYa = typeof nieblaPropiaAplica === 'function' && nieblaPropiaAplica();   // 🌫 la niebla propia del GM (js/178): reemplaza a la insinuada y a la 👹 visión
-  if(nieblaActiva && !nieblaAplica() && !nieblaPropiaYa) pintarNiebla();
+  // 🌫 (2026-12-18, dueño: «la niebla de guerra del master… NO debe mostrar la visión de los jugadores, sólo la visión de los creeps»): con la
+  // niebla prendida, el GM (sin «Ver como jugador») ya no ve la niebla insinuada de los jugadores: ve la de sus creeps (la 👹 de abajo).
+  const gmNieblaCreeps = nieblaActiva && soyGM && !nieblaAplica();
 
   // 👹 Visión de los creeps (solo GM): niebla semitransparente sobre lo que ningún creep ve, y en naranja lo que los sólidos les tapan.
-  if(visionCreepsActiva && soyGM && !nieblaPropiaYa){
+  if((visionCreepsActiva || gmNieblaCreeps) && soyGM && !nieblaPropiaYa){
     const vc = visionCreepsCalcular();
     const margen = HEX * 2;
     const x0 = a.x - margen, y0 = a.y - margen, x1 = b.x + margen, y1 = b.y + margen;

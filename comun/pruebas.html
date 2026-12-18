@@ -11193,7 +11193,7 @@ prueba('🌫 La niebla propia del GM (2026-12-18, vtt-hexgrid/js/178): solo GM; 
   const [m178, m03, m05, m02, mh] = await Promise.all(['../vtt-hexgrid/js/178-niebla-gm.js', '../vtt-hexgrid/js/03-asistente-trampa.js', '../vtt-hexgrid/js/05-vista-y-dibujo.js', '../vtt-hexgrid/js/02-modo-niebla-sigilo.js', '../vtt-hexgrid/mapa.html'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
   cierto(/const nieblaPropiaAplica = \(\) => soyGM && nieblaPropiaGM && !nieblaComoJugador;/.test(m178) && /localStorage\.getItem\('niebla-propia-gm'\)/.test(m02), 'solo GM, por navegador');
   cierto(/t\.tipo !== 'creep' && typeof nieblaPropiaAplica === 'function' && nieblaPropiaAplica\(\)\) return creepsVen\(t, true\);/.test(m03) && /if\(!creeps\.length\) return !propia;/.test(m03), 'los personajes, solo si los ven; sin creeps, nada');
-  cierto(/if\(nieblaPropiaYa\) nieblaPropiaDibujar\(z, a, b\);/.test(m05) && /!nieblaAplica\(\) && !nieblaPropiaYa\) pintarNiebla\(\);/.test(m05), 'el dibujo, encima de los tokens, sin la insinuada');
+  cierto(/if\(nieblaPropiaYa\) nieblaPropiaDibujar\(z, a, b\);/.test(m05) && !/!nieblaAplica\(\) && !nieblaPropiaYa\) pintarNiebla\(\);/.test(m05) && /\(visionCreepsActiva \|\| gmNieblaCreeps\) && soyGM && !nieblaPropiaYa/.test(m05), 'el dibujo, encima de los tokens, sin la insinuada');
   cierto(/id="btn-niebla-propia"/.test(mh) && /js\/178-niebla-gm\.js\?v=/.test(mh), 'el botón del 👁');
 });
 prueba('🗂 La columna de avisos de la vista y ▶ Siguiente del GM con el orden plegado (2026-12-18, vtt-hexgrid/js/179, js/04, js/06): un solo lugar y una sola forma; los carteles viejos, fuera', async () => {

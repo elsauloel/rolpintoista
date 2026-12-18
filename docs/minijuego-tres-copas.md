@@ -23,6 +23,7 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
 - **Se apuesta con doblones del espacio (DDE) reales** de la ficha.
 - **Parroquianos**: sí, personajes de la taberna que se sientan a jugar (los maneja el GM o juegan solos con su carácter).
 - **Por turnos**, no en tiempo real.
+- **Los parroquianos juegan solos**, según su personalidad (dueño, 2026-12-18): el GM los sienta y les pone voz, pero no decide sus apuestas.
 - **Se puede subir un valor a elección** (dueño, 2026-12-18), además de los botones rápidos. Ya está en el boceto.
 - **Los dados se ven tirar** (dueño, 2026-12-18): animación de verdad y, al salir el máximo, la segunda tirada se ve aparte (en el boceto
   salía ya sumado, por ejemplo un d6 que mostraba 9, y confundía).
@@ -32,6 +33,10 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
 
 - **Cada maña con su «!»** (dueño, 2026-12-18: no quedaba claro qué hacía Fanfarronear): al lado de cada maña, un botón «!» que
   explica en palabras qué hace, contra qué se tira y qué pasa si sale mal. Ya está en el boceto.
+- **Si sale mal una maña** (dueño: «si tenés un stat alto, no hay razón para no jugar la maña siempre»). Propuesta de Claude: (1) **se te
+  da vuelta**: si te gana la que le gana a la tuya, su efecto cae sobre vos (Intimidar → ponés vos o te retirás; Engañar → mostrás vos un
+  dado; Mano rápida → el que te agarró vuelve a tirar tu mejor dado escondido); (2) **la sospecha**: cada maña de la noche suma una marca y,
+  antes de resolver, el tabernero tira 1d20; si sale igual o menos que marcas × 3, te agarra y te echa de la mesa (perdés lo apostado).
 - **Las mañas, ¿con stats o sin?** (dueño: Fuerza, Destreza y Especial no son equiparables con la Inteligencia; ideas: un piedra, papel o
   tijera donde cada estilo de personaje tenga su maña —Mano rápida con Destreza, Intimidar con Fuerza, Engañar con Especial—, o sin stats,
   siempre d20 y con ventaja según la situación). Se propusieron A (elección secreta de todos a la vez, el stat solo desempata) y B (sin stats).

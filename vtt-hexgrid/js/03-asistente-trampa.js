@@ -833,10 +833,18 @@ function renderNiebla(){
   b.classList.toggle('primary', nieblaActiva);
   b.textContent = nieblaActiva ? '🌫 Niebla: sí' : '🌫 Niebla: no';
   b.title = nieblaActiva ? 'Apagar la niebla de guerra en este mapa' : 'Prender la niebla de guerra en este mapa';
-  j.hidden = false;   // 👁 ver como jugador: siempre (2026-10-14; antes solo con la niebla)
+  // 🔘 (2026-12-18, dueño) La niebla y «Ver como jugador» salieron del menú del 👁: son dos bolitas fijas de la columna de avisos (js/179) que
+  // se prenden y apagan con un clic. Los botones viejos quedan escondidos y hacen el trabajo.
+  b.hidden = true; j.hidden = true;
   j.textContent = nieblaComoJugador ? '👁 Viendo como jugador · volver' : '👁 Ver como jugador';
-  avisoVista('como-jugador', soyGM && nieblaComoJugador ? {icono: '👁', titulo: 'Estás viendo el mapa como un jugador', detalle: 'Sin lo oculto y con su niebla.',
-    color: '#E0A458', accion: 'Volver', alAccion: () => $('#btn-niebla-jugador').click()} : null);   // 🗂 la columna de avisos (js/179)
+  const gmAca = soyGM && fbMiembro;
+  avisoVista('niebla', gmAca ? {icono: '🌫', titulo: nieblaActiva ? 'Niebla: prendida' : 'Niebla: apagada', color: '#8fb3d9', toggle: true, on: nieblaActiva,
+    globo: nieblaActiva ? 'Niebla de guerra prendida en este mapa — tocá para apagarla' : 'Niebla de guerra apagada en este mapa — tocá para prenderla',
+    alAccion: () => $('#btn-niebla').click()} : null);
+  avisoVista('como-jugador', gmAca ? {icono: '👁', titulo: nieblaComoJugador ? 'Viendo como jugador' : 'Ver como jugador', color: '#E0A458', toggle: true,
+    on: nieblaComoJugador, globo: nieblaComoJugador ? 'Estás viendo el mapa como un jugador (sin lo oculto y con su niebla) — tocá para volver a verlo todo'
+      : 'Ver el mapa como lo ve un jugador: sin lo oculto y con su niebla — tocá para prenderlo',
+    alAccion: () => $('#btn-niebla-jugador').click()} : null);   // 🗂 la columna de avisos (js/179)
   j.classList.toggle('primary', nieblaComoJugador);
   j.title = nieblaComoJugador ? 'Volver a verlo todo, como GM' : 'Ver el mapa como lo ve un jugador: sin lo oculto, con su niebla';
   $('#btn-ojo-menu').classList.toggle('activo', nieblaActiva || nieblaComoJugador || visionCreepsActiva || (typeof nieblaPropiaGM !== 'undefined' && nieblaPropiaGM));

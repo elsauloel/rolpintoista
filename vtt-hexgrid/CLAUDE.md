@@ -118,6 +118,10 @@ queda un botón «… · ▲ Ver» que la vuelve a abrir; sigue esperando la res
   `ceboDarVuelta`. Ya no se da vuelta solo al quedar pegado. Probado con clics en «Prueba · General» (GM y J1).
 - **📌 La cabecera de la Botonera y de las Acciones, fija** (`PANEL_CSS`, js/11; dueño: «esta cabecera debe estar fija, y el resto es lo que scrollée… tanto
   para jugadores como para creeps»): el nombre, los No2/SP y Cerrar quedan arriba al bajar.
+- **🔘 🌫 Niebla y 👁 Como jugador, bolitas fijas** (dueño: «el botón de la niebla quiero que esté siempre como un círculo ahí, y desde ahí se activa o
+  no… "ver como jugador" también… que simplemente apretándolo se active o desactive»): para el GM, dos bolitas siempre a la vista arriba de la columna
+  `#avisos-vista` (`avisoVista` con `toggle: true` y `on`, js/179: no se despliegan, un clic llama a `alAccion`; apagadas, tenues). Las pone `renderNiebla`
+  (js/03) y llaman a los botones viejos `#btn-niebla` / `#btn-niebla-jugador`, que quedaron escondidos (salieron del menú 👁). Probado con clics (GM).
 
 **🌫 La niebla propia del GM** (2026-12-18, dueño: «una herramienta para probar como máster… que el GM tenga una niebla de guerra gris que le
 permita ver solamente lo que ve sus fichas, sus tokens»; `js/178-niebla-gm.js`): en el menú 👁, «🌫 Mi niebla (la de los creeps)» (`nieblaPropiaGM`,

@@ -6,7 +6,7 @@
    El color del borde izquierdo dice de qué se trata. El orden es fijo (`AV_ORDEN`), así no saltan de lugar al prenderse o apagarse.
    Uso: `avisoVista(id, {icono, titulo, detalle?, color?, accion?, alAccion?, latido?, titulo_globo?})` pone o actualiza; `avisoVista(id, null)` lo saca.
    Solo redibuja si algo cambió (lo llaman desde el dibujo del mapa). Se carga antes que js/01. */
-const AV_ORDEN = ['niebla-propia', 'como-jugador', 'revelando', 'riesgo', 'vista-enemiga', 'lentes'];
+const AV_ORDEN = ['niebla', 'como-jugador', 'niebla-propia', 'revelando', 'riesgo', 'vista-enemiga', 'lentes'];
 const avisosVistaFirma = new Map();
 const avisosAbiertos = new Set();   // los que el usuario desplegó (el resto, bolitas)
 function avisosVistaCol(){
@@ -28,7 +28,7 @@ function avisoVista(id, o){
     if(el){ el.remove(); avisosVistaFirma.delete(id); }
     return;
   }
-  const firma = JSON.stringify([o.icono, o.titulo, o.detalle, o.color, o.accion, !!o.latido, o.globo]);
+  const firma = JSON.stringify([o.icono, o.titulo, o.detalle, o.color, o.accion, !!o.latido, o.globo, !!o.toggle, !!o.on]);
   if(el && avisosVistaFirma.get(id) === firma){ el._alAccion = o.alAccion; return; }
   avisosVistaFirma.set(id, firma);
   if(!el){
@@ -50,6 +50,17 @@ function avisoVista(id, o){
     + (o.accion ? `<button type="button" class="av-btn">${o.accion}</button>` : '');
   // 🔘 (2026-12-18, dueño: «estos menús siguen estorbando a la vista… reducirlos a una bolita del mismo tamaño que la paloma, cada una con algún ícono,
   // y que al apretar la bolita sí se despliegue»): cerrada es una bolita; un clic la despliega y otro clic (fuera del botón) la vuelve a cerrar.
+  // 🔘 Bolita que se prende y se apaga (2026-12-18, dueño: «el botón de la niebla quiero que esté siempre como un círculo ahí, y desde ahí se
+  // activa o no»; lo mismo «Ver como jugador»): `toggle: true` = siempre bolita, un clic llama a `alAccion`; `on` la muestra prendida (si no, tenue).
+  if(o.toggle){
+    el.classList.add('av-bolita', 'av-toggle');
+    el.classList.toggle('av-apagada', !o.on);
+    el.title = o.globo || el._titulo;
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-pressed', o.on ? 'true' : 'false');
+    el.onclick = () => { if(typeof el._alAccion === 'function') el._alAccion(); };
+    return;
+  }
   el.onclick = e => {
     if(e.target.closest('.av-btn')) return;
     if(avisosAbiertos.has(id)) avisosAbiertos.delete(id); else avisosAbiertos.add(id);

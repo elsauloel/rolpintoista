@@ -11181,6 +11181,13 @@ prueba('🙈 Tiradas del GM sin desglose para los jugadores (2026-12-18, comun/m
   cierto(/const desgloseOculto = lado => !!\(lado && lado\.tipo === 'creep' && !soyGM\(\) && !esMio\(lado\)\);/.test(duelo), 'la regla del duelo');
   cierto((duelo.match(/desgloseOculto\(lado\) \? ''/g) || []).length === 2 && /desgloseOculto\(d\.atacante\) \? '' : _esc\(dn\.formula/.test(duelo), 'las tiradas y el daño del duelo');
 });
+prueba('👁 Los creeps atacan solo lo que ve su bando (2026-12-18, vtt-hexgrid/js/03 creepsVen y js/13): avisa y deja seguir; la luz delata', async () => {
+  const [m03, m13] = await Promise.all(['../vtt-hexgrid/js/03-asistente-trampa.js', '../vtt-hexgrid/js/13-tokens-portal-duelo.js'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
+  cierto(/function creepsVen\(t\)\{\s*if\(!nieblaActiva \|\| !t\) return true;/.test(m03) && /creeps\.some\(c => celdasVisionDe\(c\)\.includes\(k\)\)/.test(m03), 'la vista de todo el bando');
+  cierto(/const conLuz = \(t\.tipo === 'pj' && luzPortadaDe\(t\) > 0\)/.test(m03), 'la luz delata');
+  cierto(/typeof creepsVen === 'function' && !creepsVen\(t\)[\s\S]{0,120}AvisoCombate\.preguntar\(`Ningún creep ve a/.test(m13) && /titulo: 'No lo ven', si: 'Atacar igual', no: 'Elegir otro'/.test(m13), 'el cartel');
+  cierto(/!sueltoNoAtacable\(t\) && !noLoVen\(t\);/.test(m13), 'no brilla');
+});
 prueba('🪶 Bestiario esencial (2026-12-15): la Arpía arquera — R2, el Arco de tiro ligero, Plumaje de arpía, Vuela y Puntería, Tiro certero y Chillido de arpía (flor de distancia 2, Constitución contra Res.Mt, Miedo)', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Arpía arquera'), c = todos[0], d = c.datos, a = d.equipo[0];
   const ch = d.habilidades.find(x => x.nombre === 'Chillido de arpía') || {}, du = ch.duelo || {};

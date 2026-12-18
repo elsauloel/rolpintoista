@@ -498,6 +498,25 @@ function estelaVisibleDe(t){
 
 // Aliados (personajes jugadores e invocaciones) se ven siempre; el resto,
 // solo dentro del campo de visión.
+/* 👁 ¿El bando del GM ve a `t`? (2026-12-18, dueño: «aunque el máster no vea la niebla de guerra, que los creeps no puedan atacar más allá de su
+   rango de visión, que depende de la luz del escenario»). La misma regla que los jugadores, al revés: cuenta lo que ve cualquier creep (todo el
+   bando, como los jugadores comparten la suya), con la luz de la escena, su cono y lo que tapa la vista; y quien lleva luz (o está parado en una
+   luz del piso) se ve de lejos si nada tapa la línea («la luz lo delata»). Sin niebla de guerra, o sin creeps en el mapa, se ve todo.
+   Solo avisa: el GM puede atacar igual (js/13, dueloElegirObjetivoMapa). */
+function creepsVen(t){
+  if(!nieblaActiva || !t) return true;
+  const k = nbPack(t.col, t.fila);
+  const creeps = [...tokens.values()].filter(c => c && c.tipo === 'creep' && c !== t && !(estadoDe(c) || {}).muerto);
+  if(!creeps.length) return true;
+  if(creeps.some(c => celdasVisionDe(c).includes(k))) return true;
+  const conLuz = (t.tipo === 'pj' && luzPortadaDe(t) > 0) || (typeof luzPisoSet === 'function' && luzPisoSet().has(k));
+  if(!conLuz) return false;
+  const solidos0 = solidosSet(), nb = nieblaSet(), conParedes = hayParedes();
+  return creeps.some(c => {
+    const solidos = nb.size && !nb.has(nbPack(c.col, c.fila)) ? new Set([...solidos0, ...nb]) : solidos0;
+    return (!solidos.size && !conParedes) || lineaLibre({col: c.col, fila: c.fila}, {col: t.col, fila: t.fila}, solidos, !conParedes);
+  });
+}
 function tokenVisiblePorNiebla(t){
   if(tapadoPorNiebla(t)) return false;   // adentro de la niebla de una varita (2026-10-05)
   if(!t.oculto && marcado(t)) return true;   // Marcado (dueño, 2026-10-05): aunque vuelva la niebla de guerra, se lo sigue viendo

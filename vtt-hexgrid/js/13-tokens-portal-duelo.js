@@ -1201,7 +1201,8 @@ function dueloElegirObjetivoMapa(msg){
   const caido = t => esCura && tokenFueraDeCombate(t.id || idDe(t));   // 💚 una curación: el caído ni brilla ni se puede elegir (dueño, 2026-10-23)
   // 💀 A alguien en 0 de vida no se lo ataca (dueño, 2026-11-14): ni brilla ni se puede elegir, salvo lo que es para un aliado (curas, revivir…).
   const atacaCaido = t => !esCura && objetivoTipo !== 'aliado' && typeof tokenFueraDeCombate === 'function' && tokenFueraDeCombate(t.id || idDe(t));
-  const esValidoBrillo = t => (!esValido || esValido(t)) && califica(t) && !caido(t) && !atacaCaido(t) && !sueltoNoAtacable(t);   // 📦 sin vida, no (2026-11-25)
+  const noLoVen = t => !!(yo && yo.tipo === 'creep' && soyGM && typeof creepsVen === 'function' && !creepsVen(t));   // 👁 lo que el bando del GM no ve no brilla (2026-12-18)
+  const esValidoBrillo = t => (!esValido || esValido(t)) && califica(t) && !caido(t) && !atacaCaido(t) && !sueltoNoAtacable(t) && !noLoVen(t);   // 📦 sin vida, no (2026-11-25)
   const conArco = !!(ataque && Combatiente.tieneMinima(ataque) && !ataque.hab);   // el arco: el objetivo, con al menos 1 casillero libre en el medio (P183); 🪨 la honda, 2 (dueño, 2026-12-08)
   const minimo = conArco ? Combatiente.arcoLibres(ataque) + 1 : 0;   // (la Mínima más larga: 2 libres)
   const elArma = ataque && ataque.honda && !ataque.arco ? 'la honda' : 'el arco', icoArma = ataque && ataque.honda && !ataque.arco ? '🪨' : '🏹';
@@ -1274,6 +1275,10 @@ function dueloElegirObjetivoMapa(msg){
               {icono: '📏', titulo: 'Fuera de alcance', si: 'Proceder igual', no: 'Elegir otro'}))){ pedir(); return; }
           }
         } }
+      // 👁 Un creep contra lo que su bando no ve (2026-12-18, dueño: la regla de los jugadores al revés; js/03 creepsVen): avisa y deja seguir.
+      if(yo && yo.tipo === 'creep' && soyGM && !msg.barridoObjetivo && !msg.barridoOculto && typeof creepsVen === 'function' && !creepsVen(t)
+        && !(await AvisoCombate.preguntar(`Ningún creep ve a ${nombreDe(t)}: queda fuera de la visión del bando (la luz del lugar, el cono de cada uno, lo que tapa la vista).\n\n¿Atacarlo igual? (lo decide la mesa)`,
+          {icono: '👁', titulo: 'No lo ven', si: 'Atacar igual', no: 'Elegir otro'}))){ pedir(); return; }
       // ✨ Invulnerable / Titilando (2026-11-05, dueño: «seleccioné como objetivo a un personaje "titilando/invulnerable", y también me dejó proceder como
       // si nada»): a un rival que no recibe daño ni debuffs se le avisa antes; a un aliado (una cura, un buff), no.
       if(objetivoTipo !== 'aliado' && !msg.barridoOculto && !(ataque && ataque.hab && ataque.hab.sinOposicion)){   // (🥷 a un escondido no se le pregunta nada: lo delataría)

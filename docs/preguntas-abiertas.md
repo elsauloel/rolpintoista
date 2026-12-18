@@ -5098,3 +5098,14 @@ Yarará) andan por **5 o 6**. El SP es Especial × 3 y recupera la mitad del Esp
   **medio 5 / 6 / 8**, **bajo 2 / 2 / 3**.
 - Consecuencia: un warrior que tenga una habilidad de mago paga el costo alto (con SP 6 casi no la puede apurar): a propósito, «pensado para el rol».
 - Una habilidad propia (sin rol del catálogo): el costo medio, o lo escribe el GM.
+
+## P479 — 👁 Los creeps atacan solo lo que ve su bando (2026-12-18) ✅
+
+El dueño, probando «El origen» en una cueva: los jugadores solo ven y eligen objetivos dentro de su campo de visión, pero el GM elige a
+cualquiera; «¿no tendría sentido aplicar la misma regla a la inversa?… que los creeps no puedan atacar más allá de su rango de visión, que
+depende de la luz del escenario». Decidido (2026-12-18):
+- Cuenta lo que ve **todo el bando** del GM (como los jugadores comparten la suya): la luz de la escena, el cono de cada creep y lo que tapa la vista.
+- **Avisa y deja seguir**: el cartel «👁 No lo ven» con «Atacar igual» / «Elegir otro». Lo que no ven no brilla al elegir.
+- **La luz delata**: quien lleva luz (o está en una luz del piso) se ve de lejos si nada tapa la línea.
+- Solo con la niebla de guerra prendida. Código: `creepsVen` (`vtt-hexgrid/js/03`) y `dueloElegirObjetivoMapa` (`js/13`).
+- Pendiente: las áreas (un hechizo de área apuntado a casillas a oscuras) todavía no avisan; y la luz propia de los creeps (el Gusano de luz).

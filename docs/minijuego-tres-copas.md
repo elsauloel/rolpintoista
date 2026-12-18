@@ -39,4 +39,12 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
 - **Las mañas no están probadas**: las inventó Claude (no salen de otro juego). Falta definir contra qué se tira cada una (atributos,
   Percepción, Talentos), si cuestan algo y qué pasa si te agarran (perder la mano, pelea, te echan).
 - Dónde se abre: página aparte del ☰ o ventana encima del mapa.
-- Cómo juega un parroquiano solo (cuándo sube, cuándo se retira, si usa mañas).
+- **El GM y los parroquianos** (dueño, 2026-12-18: «el GM realmente no pierde nada»; idea suya: que el GM nunca pueda apostar más que el
+  total de doblones del jugador que menos tiene). Propuesta de Claude, sin decidir:
+  - cada parroquiano llega con una **bolsa propia** (fija al sentarse); si la pierde, se levanta;
+  - el **tope del dueño** para lo que apueste un parroquiano en una mano: lo que tiene el jugador más pobre de la mesa;
+  - que los parroquianos **jueguen solos según su personalidad** (el GM los sienta y les pone voz, pero no decide las apuestas), o que el
+    GM tome uno a mano con ese tope;
+  - **personalidades** con su forma de apostar y un **tic** que sale en la crónica y delata (o miente) cómo viene su mano: el Prudente, el
+    Bocón, la Tahúr, el Borracho, el Rico aburrido;
+  - ganarle a un parroquiano puede dar, además de doblones, **un rumor o una pista** (gancho para la historia).

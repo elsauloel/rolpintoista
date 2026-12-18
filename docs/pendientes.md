@@ -828,6 +828,7 @@
 > **Orden (dueño, 2026-11-24): de lo más corto / simple a lo más largo**, para ir de menos a más. Lo hecho (✅), abajo de todo.
 
 - [x] ✅ (pegadas por el dueño el 2026-12-06; probado: el GM ve el amago del jugador) **📌 Pegar las reglas de Firestore (2026-12-06, `freno` en los tokens)**: el 💢 amago de la caminata (vtt js/157) para todas las pantallas. Sin pegarlas, el movimiento se guarda igual y el amago lo ve solo quien mueve. Después: mover un token que frene un ataque de oportunidad y mirarlo desde otra pantalla (amaga, vuelve y tiembla).
+- [ ] **⚡ Evaluar: que la Botonera se cierre al apretar cualquiera de sus botones** (dueño, 2026-12-18: «evaluar como pendiente para probar en la compu establecer que por regla general la botonera se debería cerrar al apretar cualquiera de sus botones»). Sin programar: verlo juntos en la compu (qué botones sí y cuáles no, p. ej. los que abren un menú adentro de la Botonera o cambian de arma).
 - [ ] **🍄💥 Probar los hongos que tiran esporas al ser golpeados y la explosión de los gases** (dueño, 2026-12-10: «está para testear en la compu»):
   - el **Hongo de esporas** (bosque, ya cargado): pegarle con un golpe físico y ver la onda de las Esporas de confusión sobre los rivales pegados;
   - el **Hongo de galería** (cuevas, programado el 2026-12-10 y probado con un golpe: diferencia 8 → −2 No2): su pasiva «Esporas que asfixian». Dueño, 2026-12-10: «una flor de

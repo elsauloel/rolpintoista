@@ -118,7 +118,7 @@ function abrirBotoneraPrincipal(){
    Las piezas se cargan recién al usarla: con el interruptor apagado no cambia nada. */
 const BN_CLAVE = 'botonera-nueva-prueba';
 const BN_PIEZAS = ['../comun/tiradas-propias.js?v=20261009a', '../comun/ficha-stats.js?v=20261020b', '../comun/ficha-equipo.js?v=oleo1217', '../comun/ficha-botin.js?v=20261120min1', '../comun/generador-tiendas.js?v=20261204robo', '../comun/filtro-catalogo.js?v=20261111r33', '../comun/ficha-tienda.js?v=20261208anillos', '../comun/ficha-mantenimiento.js?v=20261212tq2', '../comun/ficha-calculo.js?v=condor1217', '../comun/ficha-combate.js?v=20261213sh1', '../comun/skills-clase.js?v=estelas1215b', '../comun/ficha-habilidades.js?v=cinto1217',
-  '../comun/catalogo.js?v=botica1217', '../comun/items-subidos.js?v=20261203director', '../comun/ficha-guardado.js?v=nv2bib1218', '../comun/ficha-sesion.js?v=20261201q', '../comun/ficha-botonera.js?v=cint1217', '../comun/ficha-resumen.js?v=condor1217', '../comun/inv-calculo.js?v=20261214su4', '../comun/inv-botonera.js?v=20261127unico2', '../comun/inv-acciones.js?v=ciego1217', '../comun/inv-duelo.js?v=porque1218', '../comun/transformacion.js?v=20261214cm8', '../comun/ficha-acciones.js?v=oleo1217', '../comun/inv-habilidades.js?v=20261208s', '../comun/inv-lupa.js?v=20261207ver1',
+  '../comun/catalogo.js?v=botica1217', '../comun/items-subidos.js?v=20261203director', '../comun/ficha-guardado.js?v=nv2bib1218', '../comun/ficha-sesion.js?v=20261201q', '../comun/ficha-botonera.js?v=cint1217', '../comun/ficha-resumen.js?v=condor1217', '../comun/inv-calculo.js?v=20261214su4', '../comun/inv-botonera.js?v=20261127unico2', '../comun/inv-acciones.js?v=ciego1217', '../comun/inv-duelo.js?v=porque1218', '../comun/transformacion.js?v=20261214cm8', '../comun/ficha-acciones.js?v=drena1218', '../comun/inv-habilidades.js?v=20261208s', '../comun/inv-lupa.js?v=20261207ver1',
   '../comun/confirmar-turno.js?v=20261011a', '../comun/ficha-duelo.js?v=porque1218', '../comun/lupa.js?v=20261122prisa5', '../comun/ficha-lupa.js?v=20261212nv2'];
 const BN_FUENTES = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&display=swap';
 /* El panel del costado es angosto (2026-10-02, pedido del dueño: "la botonera nueva se ve muy mal… cada bloque debe estar ubicado debajo del
@@ -987,7 +987,7 @@ function bnHabUi(){
       r.querySelector('#bn-cx-disp').textContent = `${fmt(num(S.nitros))} No2, ${fmt(FichaBotonera.spMaximo(S) - num(S.spGastado))} SP${hpX ? ` y ${fmt(num(S.hp))} de vida` : ''}`;
       const limN = FichaAcciones.limiteCostoX(S, 'nitros', it), limS = FichaAcciones.limiteCostoX(S, 'sp', it);
       campoSp.max = limS !== null ? limS : ''; campoNitros.max = limN !== null ? limN : '';
-      r.querySelector('#bn-cx-limite').textContent = hpX ? `Vida: de 1 a ${fmt(FichaAcciones.limiteCostoX(S, 'hp', it))} (tu Especial), y tiene que sobrarte vida.` : FichaAcciones.xMaxTxt(S, it) ? FichaAcciones.xMaxTxt(S, it) : (limN === null || limS === null) ? '⚠ Tope de X sin definir: por ahora solo te frena lo que tengas.' : '';
+      r.querySelector('#bn-cx-limite').textContent = FichaAcciones.costoXLimiteTxt(S, it, hpX, limN === null || limS === null);   // (con Drenar vida, también la vida y la Vida extra)
       r.querySelector('#bn-costox').classList.add('open');
       if(FichaHabilidades.nitrosVariable(it) && !FichaHabilidades.spVariable(it)) setTimeout(() => campoNitros.select(), 50);
     },
@@ -1289,7 +1289,7 @@ function bnCrear(){
         </div>
         <div class="f" id="bn-cx-hp-caja" hidden><label>Vida (HP) a gastar</label><input type="number" id="bn-cx-hp" value="1" min="1"></div>
         <div class="hint">Tenés <span id="bn-cx-disp"></span> disponibles ahora mismo.</div>
-        <div class="hint" id="bn-cx-limite"></div>
+        <div class="hint" id="bn-cx-limite" style="white-space:pre-line"></div>
       </div>
       <footer><button class="btn ghost" data-bn-cx="no">Cancelar</button><button class="btn primary" data-bn-cx="si">Ejecutar</button></footer>
     </div></div>

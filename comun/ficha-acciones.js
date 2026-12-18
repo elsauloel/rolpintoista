@@ -815,15 +815,40 @@ const FichaAcciones = (() => {
   }
   // El tope propio de la habilidad: un número (Apuntar, Amplificar daño: 3) o un atributo («agl»: la Carga, hasta tu Agilidad, 2026-12-12). → número o null.
   const XMAX_STAT = {con: 'Constitución', fue: 'Fuerza', agl: 'Agilidad', des: 'Destreza', esp: 'Especial'};
+  // La skill de clase de la que salió una habilidad (por su id de clase o, en una copia vieja sin él, por el nombre): de ahí sale lo que la copia no trae.
+  function habDeClase(it){
+    if(!it || typeof CLASES_SKILLS === 'undefined') return null;
+    const todas = CLASES_SKILLS.flatMap(c => (c && c.habilidades) || []), nom = String(it.nombre || '').trim().toLowerCase();
+    return (it.habClaseId && todas.find(h => h.id === it.habClaseId)) || (nom && todas.find(h => String(h.nombre || '').trim().toLowerCase() === nom)) || null;
+  }
   function xMaxDe(S, it){
-    const v = it && it.xMax;
+    // (2026-12-18: una copia de Drenar vida sin `xMax` decía «Tope de X sin definir»: si no lo trae, el de la skill de clase)
+    const v = it && (it.xMax !== undefined ? it.xMax : (habDeClase(it) || {}).xMax);
     if(XMAX_STAT[v]) return Math.max(1, Math.floor(num(FichaCalculo.calcular(S).final[v])));
     return num(v) > 0 ? num(v) : null;
   }
   // El texto del tope: «X: de 1 a 3.» o «X: de 1 a 7 (tu Agilidad).»; '' sin tope propio.
   function xMaxTxt(S, it){
-    const m = xMaxDe(S, it);
-    return m === null ? '' : `X: de ${fmt(Math.max(1, Math.round(num(it.xMin)) || 1))} a ${fmt(m)}${XMAX_STAT[it.xMax] ? ` (tu ${XMAX_STAT[it.xMax]})` : ''}.`;
+    const m = xMaxDe(S, it), clave = it && (it.xMax !== undefined ? it.xMax : (habDeClase(it) || {}).xMax);
+    return m === null ? '' : `X: de ${fmt(Math.max(1, Math.round(num(it.xMin)) || 1))} a ${fmt(m)}${XMAX_STAT[clave] ? ` (tu ${XMAX_STAT[clave]})` : ''}.`;
+  }
+  /* ❤ Una habilidad que drena (Drenar vida), en la ventana del costo variable (2026-12-18, dueño: «te debe decir cuánto es el tope, además te debe
+     mostrar cuál es tu hp actual y cuál es el tope de hp que podés acumular como vida extra»). '' si no drena. */
+  function drenaTxt(S, it){
+    const d = typeof FichaBotonera !== 'undefined' && FichaBotonera.dueloDe ? FichaBotonera.dueloDe(it) : it && it.duelo;
+    if(!(d && d.drena)) return '';
+    const max = Math.round(num(FichaCalculo.calcular(S).final.hpmax)), hp = Math.round(num(S.hp));
+    let t = `❤ Tu vida: ${fmt(hp)} / ${fmt(max)}.`;
+    if(num(d.drenaTope) > 0 && Combatiente.topeVidaExtra){
+      const tope = Combatiente.topeVidaExtra(max), ya = Combatiente.vidaExtraComunTotal(S.efectos);
+      t += ` Vida extra: ${fmt(ya)} de un tope de ${fmt(tope)} (${Combatiente.VIDA_EXTRA_TOPE} % de tu máximo): podés acumular ${fmt(Math.max(0, tope - ya))} más.`;
+    }else t += ' Lo que drenes no pasa de tu máximo.';
+    return t;
+  }
+  // El texto de abajo de la ventana del costo variable (el mapa y la ficha): el tope de X y, si drena, la vida.
+  function costoXLimiteTxt(S, it, hpX, sinTope){
+    const lim = hpX ? `Vida: de 1 a ${fmt(limiteCostoX(S, 'hp', it))} (tu Especial), y tiene que sobrarte vida.` : xMaxTxt(S, it) || (sinTope ? '⚠ Tope de X sin definir: por ahora solo te frena lo que tengas.' : '');
+    return [lim, drenaTxt(S, it)].filter(Boolean).join('\n');
   }
   async function ejecutarHabilidad(S, id, armaId, forzar, ui, vSel){
     let it = S.habilidades.find(h => h.id === id);
@@ -2045,7 +2070,7 @@ const FichaAcciones = (() => {
     TRAMPA_DANO_RE, avisarZonaAlMapa, colocarTrampaDeHab, colocarZonaDeHab, invocacionDeHab, invocarConHab, aplicarOpcionInv, tarjetaDeForma, cargarCreepsBase, elegirCreepBolsa, plantillaDeCreep, tarjetaDeCreep, tarjetaDeVariante,
     durAviso, desgastarItem, rompeArmaduraAlAzar, estadoDeSpec, aplicarEstadoRecibido, noEntroTxt, dueloAplicarEfectoPropio, xDeHab, habDueloDatos,
     ataqueDeHabArma, aplicarHabSobreMiDirecto, terminarEjecucionHab,
-    habilidadTira, anunciarHabilidad, tirarPrimeraDeHab, tirarSegundaDeHab, registrarAtaqueDeHabilidad, limiteCostoX, xMaxDe, xMaxTxt,
+    habilidadTira, anunciarHabilidad, tirarPrimeraDeHab, tirarSegundaDeHab, registrarAtaqueDeHabilidad, limiteCostoX, xMaxDe, xMaxTxt, habDeClase, drenaTxt, costoXLimiteTxt,
     ejecutarHabilidad, confirmarCostoVariable, armasEspeciales, costoEspecial, costoEspecialTxt, habDeArmaEspecial, usarArmaEspecial, ataqueEspecialMenu,
     atacarConArma, ataqueEspecialConArma, NOMBRE_ATAQUE_ESPECIAL,
     tirarValorStat, gastarUnaTirada, sobrepesoPagar, parryConArma, bloqueoConArma, fuerzaGolpeValorConArma, fuerzaGolpeConArma, elegirArmaDefensa, armaElegida, tirarDanoDeArma, pedirArmaYTirar,

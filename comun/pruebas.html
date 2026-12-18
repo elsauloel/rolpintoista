@@ -87,7 +87,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
 <script src="transformacion.js?v=explota1217b"></script>
-<script src="ficha-acciones.js?v=oleo1217"></script>
+<script src="ficha-acciones.js?v=drena1218"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261212tq2"></script>
 <script src="estado-preguntas.js"></script>
@@ -1158,6 +1158,16 @@ prueba('🔥 Sacadito (Warrior, 2026-12-12, P464): 4 SP, una vez por turno; 10 N
   igual([hab.costo, hab.nitrosCosto, hab.unaVezPorTurno, /Sin auditar/.test(hab.detalle), base, con, tras1, tras3, devuelto, fin.terminados.map(e => e.nombre), S.efectos.length,
     FichaAcciones.xMaxDe(S2, amp), FichaAcciones.xMaxDe(S2, carga) === Math.max(1, Math.floor(FichaCalculo.calcular(S2).final.agl)), /tu Agilidad/.test(FichaAcciones.xMaxTxt(S2, carga)), /Sin límite por turno/.test(W[0].detalle)],
     ['4', 0, true, false, [4, 2], [0, 0], [6, 2, 2], [0, 8], 0, ['Sacadito'], 0, 3, true, true, true]);
+});
+prueba('❤ Drenar vida (2026-12-18): la ventana del costo dice el tope de X (aunque la copia vieja no traiga xMax), la vida y la Vida extra que se puede acumular', () => {
+  const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
+  const max = Math.round(FichaCalculo.calcular(S).final.hpmax); S.hp = max;
+  const vieja = {id: 'h1', nombre: 'Drenar Vida', costo: 'X', duelo: {drena: true, drenaTope: 50}};
+  const sinTope = {id: 'h2', nombre: 'Otra', costo: 'X', duelo: {drena: true}};
+  const txt = FichaAcciones.costoXLimiteTxt(S, vieja, false, true), txt2 = FichaAcciones.costoXLimiteTxt(S, sinTope, false, true);
+  igual([!!FichaAcciones.habDeClase(vieja), /tu Especial/.test(FichaAcciones.xMaxTxt(S, vieja)), /Tope de X sin definir/.test(txt), /❤ Tu vida/.test(txt),
+    new RegExp('podés acumular ' + Combatiente.topeVidaExtra(max) + ' más').test(txt), /no pasa de tu máximo/.test(txt2), FichaAcciones.drenaTxt(S, {nombre: 'Golpe'})],
+    [true, true, false, true, true, true, '']);
 });
 prueba('Acelerado (Shooter, 2026-10-12): 2 SP +1 por uso seguido; −1 No2 por stack al próximo disparo a distancia; lo gasta el disparo o el fin del turno', () => {
   const hab = CLASES_SKILLS.find(k => k.id === 'shooter').habilidades.find(h => h.id === 'shooter-acelerado');

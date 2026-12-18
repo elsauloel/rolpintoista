@@ -21,6 +21,20 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
 - **Los pagos**: al terminar la mano, una recompensa `taberna: true` por personaje con lo que ganó o perdió (`dde` puede ser negativo);
   la aplica sola la ficha o el mapa del dueño (`comun/recibidos.js`, sin bajar de 0) y no sale el cartel de recompensa (js/11).
 - **Sentarse**: se elige el personaje y cuánto traer (hasta sus DDE + lo que la taberna todavía le debe); eso es lo que puede apostar.
+- **Los jugadores no ven las personalidades** (dueño, 2026-12-18): ven solo un nombre de taberna («El Tuerto», «Una vieja con dos dientes»,
+  «Un personaje misterioso»…; el GM puede escribir otro). El GM elige la personalidad entre seis tarjetas con su descripción, y en su
+  pantalla ve cuál es cada uno.
+- **Cómo juega cada personalidad** (`TresCopas.decidir`): mide «cómo viene» = su suma (lo que no salió todavía cuenta como el promedio)
+  menos la del mejor rival (de los rivales solo cuenta el d6 que está a la vista). Nadie se retira si puede pasar gratis.
+  - 🧐 Prudente: se retira si viene apenas peor (más de 2) y le toca poner; sube 2 a 4 solo si viene más de 6 arriba. Sus gestos dicen la verdad.
+  - 🗣 Bocón: sube 3 a 6 si viene más de 2 arriba; se retira solo si viene más de 6 abajo y le piden más de 3. Dice la verdad.
+  - 🃏 Ventajera: una de cada cinco veces juega como si tuviera 8 más (farolea); sube 2 + la mitad de su ventaja + 0 a 3 si viene más de 3
+    arriba; se retira si viene más de 4 abajo y le piden más de 2. Sus gestos mienten (dicen lo contrario).
+  - 🎰 Timbero: sube si viene aunque sea un poco arriba, o al azar (15 % por cada mano seguida que ganó), 2 + 2 por mano ganada + 0 a 3;
+    se retira solo si viene más de 8 abajo y le piden más del 60 % de lo que tiene. Dice la verdad.
+  - 🍺 Borracho: no mira sus dados: 10 % se retira (si hay que poner), 35 % sube 1 a 8, si no iguala. Sus gestos son al azar.
+  - 💎 Rico aburrido: 30 % sube 5 a 12; si viene más de 5 abajo y hay que poner, la mitad de las veces se retira. Gestos al azar (bosteza).
+  - Siempre con el tope del GM: nunca pone en la mano más que el personaje que menos tiene.
 - **Pozos aparte**: quien va con todo con menos solo puede ganar hasta lo que puso de cada uno.
 - **Tope del GM**: un parroquiano nunca pone en una mano más que el personaje que menos tiene.
 - **Los dados**: el d20 y el d12 se ven solo los propios (los demás, cubilete tapado hasta el final); el d6 de todos. Ruedan en 3D cuando

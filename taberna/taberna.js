@@ -124,6 +124,19 @@ async function rodar(valores, caras, espera){
 
 // ---------- Dibujo ----------
 function pintar(){ pintarSala(); pintarPanel(); pintarGM(); pintarCronica(); }
+// Redibujar un panel sin perder lo que se estaba escribiendo o eligiendo (cada jugada de otro lo vuelve a dibujar).
+function conservando(caja, fn){
+  const antes = {};
+  caja.querySelectorAll('input[id],select[id]').forEach(e => { if(e.dataset.tocado) antes[e.id] = e.value; });
+  const foco = document.activeElement && caja.contains(document.activeElement) ? document.activeElement.id : '';
+  fn();
+  caja.querySelectorAll('input[id],select[id]').forEach(e => {
+    if(e.id in antes){ e.value = antes[e.id]; e.dataset.tocado = '1'; if(e.tagName === 'SELECT' && !e.value && e.options.length) e.selectedIndex = 0; }
+    e.addEventListener('input', () => { e.dataset.tocado = '1'; });
+    e.addEventListener('change', () => { e.dataset.tocado = '1'; });
+  });
+  if(foco){ const e = document.getElementById(foco); if(e) e.focus(); }
+}
 // Qué copas se ven ya (la que rueda, todavía no).
 const copaVista = () => anim ? anim.copa - 1 : (D ? D.copa : -1);
 function pintarSala(){
@@ -159,7 +172,7 @@ function pintarSala(){
 function asientoHtml(s, i){
   const P = TC.PERSONAS[s.pers];
   const mio = s.tipo === 'pj' && s.uid === yo;
-  const quien = s.tipo === 'parro' ? `${P.icono} ${P.nombre}` : 'Personaje';
+  const quien = s.tipo === 'parro' ? (soyGM ? `${P.icono} ${P.nombre}` : 'Parroquiano') : 'Personaje';   // la personalidad, solo el GM
   const revela = D.fase === 'fin' && D.mostrar && !anim && !s.fuera && s.juega;
   const slots = [0, 1, 2].map(k => {
     if(!s.juega || s.d[k] == null) return `<div class="slot"><div class="vacio"></div></div>`;
@@ -190,7 +203,8 @@ function pintarCronica(){
 }
 
 // ---------- El panel del jugador ----------
-function pintarPanel(){
+function pintarPanel(){ conservando($('#panel'), pintarPanel0); }
+function pintarPanel0(){
   const p = $('#panel');
   if(!D){
     p.innerHTML = soyGM ? `<h2>Abrir la mesa</h2><p>Abrí una mesa de Tres copas. Los jugadores se sientan desde el 🍺 del mapa.</p>
@@ -221,7 +235,7 @@ function pintarPanel(){
   else if(D.fase === 'apuesta'){
     const s = D.sillas[t];
     h += `<h2>${anim ? 'Ruedan los dados…' : `Le toca a ${esc(s ? s.n : '…')}`}</h2>`;
-    if(s && s.tipo === 'parro' && !anim) h += `<p class="chico">${TC.PERSONAS[s.pers].icono} Está pensando.</p>`;
+    if(s && s.tipo === 'parro' && !anim) h += '<p class="chico">Está pensando.</p>';
   }
   else if(D.fase === 'fin'){
     h += `<h2>${anim ? 'Ruedan los dados…' : 'Mano terminada'}</h2>`;
@@ -278,6 +292,7 @@ async function bolsaDe(fichaId){
 }
 async function mirarBolsa(fichaId){
   const el = $('#bolsa'); if(!el) return;
+  if(bolsaCache.has(fichaId)) el.innerHTML = `Tiene <b>${bolsaCache.get(fichaId)}</b> DDE`;
   try{
     const b = await bolsaDe(fichaId);
     bolsaCache.set(fichaId, b);
@@ -368,30 +383,37 @@ async function abrirMesa(){
       datos: TC.mesaNueva({ante}), creadoPor: yo, creado: firebase.firestore.FieldValue.serverTimestamp()});
   }catch(e){ console.error(e); toast('No se pudo abrir la mesa: ' + (e.message || e)); }
 }
-function pintarGM(){
+function pintarGM(){ conservando($('#panel-gm'), pintarGM0); }
+function pintarGM0(){
   const p = $('#panel-gm');
   if(!soyGM || !D){ p.hidden = true; return; }
   p.hidden = false;
-  const lista = D.sillas.map((s, i) => `<li><span>${s.tipo === 'parro' ? TC.PERSONAS[s.pers].icono : '🧑'} ${esc(s.n)} · ${s.f}</span>
+  const lista = D.sillas.map((s, i) => `<li><span>${s.tipo === 'parro' ? TC.PERSONAS[s.pers].icono : '🧑'} ${esc(s.n)}${s.tipo === 'parro' ? ` <i>(${esc(TC.PERSONAS[s.pers].nombre)})</i>` : ''} · ${s.f}</span>
     <button class="mini" data-gm-levantar="${esc(s.id)}">${s.tipo === 'parro' ? 'A la barra' : 'Levantar'}</button></li>`).join('');
   const t = D.turno, st = D.fase === 'apuesta' ? D.sillas[t] : null;
   p.innerHTML = `<h2>🍺 El tabernero</h2>
     <p class="chico">Esta pantalla hace jugar a los parroquianos y paga cada mano: dejala abierta mientras se juega.</p>
     <h3>Sentar un parroquiano</h3>
-    <div class="fila"><select id="sel-pers">${Object.entries(TC.PERSONAS).map(([k, P]) => `<option value="${k}">${P.icono} ${esc(P.nombre)}</option>`).join('')}</select>
+    <p class="chico">Elegí cómo juega (los jugadores no lo ven):</p>
+    <div class="personas">${Object.entries(TC.PERSONAS).map(([k, P]) => `<button type="button" class="persona${k === persElegida ? ' elegida' : ''}" data-pers="${k}">
+      <b>${P.icono} ${esc(P.nombre)}</b><span>${esc(P.desc)}</span></button>`).join('')}</div>
+    <div class="fila"><input type="text" id="in-nombre-parro" maxlength="30" value="${esc(TC.nombreParro(D))}" title="Cómo lo ven los jugadores" style="width:240px">
       <label style="margin:0">con <input type="number" id="in-parro" min="1" value="40"> monedas</label>
       <button id="btn-parro" ${D.sillas.length >= TC.MAX_SILLAS ? 'disabled' : ''}>🪑 Sentarlo</button></div>
-    <p class="chico" id="pers-desc">${esc(TC.PERSONAS.prudente.desc)}</p>
+    <p class="chico">Los jugadores solo ven el nombre: la personalidad la sabés vos.</p>
     ${D.sillas.length ? `<h3>En la mesa</h3><ul class="lista-gm">${lista}</ul>` : ''}
     <div class="botones">
       ${st && st.tipo === 'pj' && !anim ? `<button id="btn-apurar" title="Si no contesta: pasa si puede, si no se retira">⏩ Apurar a ${esc(st.n)}</button>` : ''}
       <button class="peligro" id="btn-cerrar">Cerrar la mesa</button>
     </div>`;
-  const sel = $('#sel-pers');
-  sel.onchange = () => { $('#pers-desc').textContent = TC.PERSONAS[sel.value].desc; };
+  p.querySelectorAll('[data-pers]').forEach(b => { b.onclick = () => {
+    persElegida = b.dataset.pers;
+    p.querySelectorAll('[data-pers]').forEach(x => x.classList.toggle('elegida', x === b));
+  }; });
   $('#btn-parro').onclick = () => {
-    const f = Math.max(1, Math.round(num($('#in-parro').value) || 40)), pers = sel.value;
-    conMesa(M => TC.sentar(M, TC.silla({tipo: 'parro', n: TC.nombreParro(M), f, pers}))).then(avisar);
+    const f = Math.max(1, Math.round(num($('#in-parro').value) || 40)), pers = persElegida;
+    const campo = $('#in-nombre-parro'), n = (campo.value || '').trim(); delete campo.dataset.tocado;
+    conMesa(M => TC.sentar(M, TC.silla({tipo: 'parro', n: n && !M.sillas.some(x => x.n === n) ? n : TC.nombreParro(M), f, pers}))).then(avisar);
   };
   p.querySelectorAll('[data-gm-levantar]').forEach(b => { b.onclick = () => conMesa(M => TC.levantar(M, b.dataset.gmLevantar)).then(avisar); });
   const ap = $('#btn-apurar');
@@ -420,6 +442,7 @@ async function cerrarMesa(){
 }
 // Cada 2,5 s y con cada cambio: los parroquianos juegan, se paga la mano terminada.
 let parroPaso = -1, pagando = false;
+let persElegida = 'prudente';   // la personalidad marcada para el próximo parroquiano
 function anfitrion(){
   if(!soyGM || !D || !mesaDoc) return;
   if(D.fase === 'fin' && !D.liquidada && !pagando) pagar();

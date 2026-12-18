@@ -27,20 +27,23 @@ const TresCopas = (() => {
   // 🎭 Las personalidades de los parroquianos. `tic`: lo que dice según cómo viene ('bien' | 'mal'); `mienteTic`: dice lo contrario;
   // `ticAzar`: no tiene nada que ver con su mano.
   const PERSONAS = {
-    prudente: {nombre: 'El Prudente', icono: '🧐', desc: 'Juega seguro: se retira si viene mal y casi nunca sube fuerte. Si sube, ojo.',
+    prudente: {nombre: 'El Prudente', icono: '🧐', desc: 'Juega seguro. Si viene peor que el mejor rival y le toca poner, se retira. Sube poco (2 a 4) y solo si viene muy bien: si sube, ojo. Lo que deja ver es verdad.',
       tic: {bien: ['{n} se acomoda en la silla, tranquilo.', '{n} deja de golpetear la mesa.'], mal: ['{n} mira la puerta.', '{n} suspira y cuenta sus monedas.']}},
-    bocon: {nombre: 'El Bocón', icono: '🗣', desc: 'Habla de más: lo que dice suele ser verdad. Sube cuando viene bien.',
+    bocon: {nombre: 'El Bocón', icono: '🗣', desc: 'Habla de más y lo que dice suele ser verdad. Si viene bien, sube fuerte (3 a 6); casi nunca se retira, solo si viene muy mal y le piden más de 3.',
       tic: {bien: ['{n}: «¡Esta mano ya es mía, muchachos!»', '{n} se ríe fuerte y pide otra ronda para todos.'], mal: ['{n}: «Bah, la suerte es para los giles».', '{n} putea bajito a sus dados.']}},
-    ventajera: {nombre: 'La Ventajera', icono: '🃏', desc: 'Juega fino y miente con la cara: cuando parece que viene mal, cuidado.', mienteTic: true,
+    ventajera: {nombre: 'La Ventajera', icono: '🃏', desc: 'Juega fino y miente con la cara: cuando parece que viene mal, cuidado. Una de cada cinco veces juega como si tuviera mucho más (farolea). Si viene bien, sube según lo bien que viene.', mienteTic: true,
       tic: {bien: ['{n} sonríe de costado.', '{n} juega con una moneda entre los dedos.'], mal: ['{n} frunce el ceño y mira sus copas.', '{n} tamborilea, inquieta.']}},
-    timbero: {nombre: 'El Timbero', icono: '🎰', desc: 'No se sabe retirar y, si viene ganando, sube más.',
+    timbero: {nombre: 'El Timbero', icono: '🎰', desc: 'No se sabe retirar: casi siempre iguala. Sube si viene aunque sea un poco mejor, y cuanto más manos seguidas gana, más sube y más se arriesga. Lo que deja ver es verdad.',
       tic: {bien: ['{n} se frota las manos.', '{n}: «¡Hoy estoy de racha!»'], mal: ['{n}: «Ya va a dar vuelta…»', '{n} besa sus dados.']}},
-    borracho: {nombre: 'El Borracho', icono: '🍺', desc: 'Apuesta a lo loco. Lo que dice no sirve para leerlo.', ticAzar: true,
+    borracho: {nombre: 'El Borracho', icono: '🍺', desc: 'Apuesta a lo loco, sin mirar sus dados: a veces sube (1 a 8), a veces iguala y, de vez en cuando, se retira porque sí. Lo que dice no sirve para leerlo.', ticAzar: true,
       tic: {bien: ['{n} canta una canción de marineros.', '{n} abraza al de al lado.'], mal: ['{n} se le cae la jarra.', '{n} hipa y se ríe solo.']}},
-    rico: {nombre: 'El Rico aburrido', icono: '💎', desc: 'Le sobra la plata: sube fuerte por aburrimiento y se retira por capricho.', ticAzar: true,
+    rico: {nombre: 'El Rico aburrido', icono: '💎', desc: 'Le sobra la plata: sube fuerte (5 a 12) de puro aburrido, y si viene mal a veces se retira por capricho. Bosteza siempre: no se lo puede leer.', ticAzar: true,
       tic: {bien: ['{n} bosteza.', '{n} mira su reloj de oro.'], mal: ['{n} bosteza.', '{n} pide que le cambien el vino.']}},
   };
-  const NOMBRES_PARRO = ['Gorda Ruth', 'El Tuerto', 'Sir Pancho', 'Nilda', 'Don Cosme', 'La Pecosa', 'Barbarroja', 'Tito Grasa'];
+  // Lo que ven los jugadores: un parroquiano cualquiera, sin su personalidad (dueño, 2026-12-18: «las personalidades es algo que los jugadores no ven»).
+  const NOMBRES_PARRO = ['El Tuerto', 'Un personaje misterioso', 'Una mujer voluptuosa', 'Una vieja con dos dientes', 'Un gordo sudado',
+    'Un marinero con un loro', 'Un enano barbudo', 'Una encapuchada', 'Un viejo lobo de mar', 'Un tipo con un garfio', 'Una pelirroja tatuada',
+    'Un pibe flaquito', 'Un robot oxidado', 'Una señora con sombrero'];
 
   const FR = {
     pasa: ['{n} golpea la mesa con los nudillos y pasa.', '{n} pasa sin decir nada.', '{n} bosteza y pasa.'],
@@ -69,7 +72,7 @@ const TresCopas = (() => {
     if(D.sillas.length >= MAX_SILLAS) return {error: 'La mesa está llena (6 sillas).'};
     if(s.tipo === 'pj' && D.sillas.some(x => x.tipo === 'pj' && x.fichaId === s.fichaId)) return {error: 'Ese personaje ya está sentado.'};
     D.sillas.push(s);
-    log(D, s.tipo === 'parro' ? `${s.n} (${PERSONAS[s.pers].nombre}) se sienta a la mesa con ${s.f} monedas.` : `${s.n} se sienta a la mesa con ${s.f} doblones.`);
+    log(D, s.tipo === 'parro' ? `${s.n} se sienta a la mesa con ${s.f} monedas.` : `${s.n} se sienta a la mesa con ${s.f} doblones.`);
     return {ok: true};
   }
   // Levantarse: entre manos sale ya; en una mano, se retira y sale al terminarla.

@@ -85,6 +85,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
   max-height:calc(100vh - 90px);overflow-y:auto;background:rgba(26,20,24,.96);border:1px solid var(--line);
   border-radius:var(--r);box-shadow:0 12px 28px rgba(0,0,0,.6);padding:12px;display:flex;flex-direction:column;gap:8px
 }
+#elem-edit.ee-ancho{max-width:none;overflow:hidden;padding:12px 14px;gap:10px}
+#elem-edit.ee-ancho .ee-cuerpo{flex:1 1 auto;min-height:0;overflow-y:auto;column-count:2;column-gap:22px;column-rule:1px solid var(--line);padding-right:4px}
+#elem-edit.ee-ancho.ee-una .ee-cuerpo{column-count:1}
+#elem-edit.ee-ancho .ee-cuerpo > *{break-inside:avoid}
+#elem-edit.ee-ancho .ee-cuerpo .etiqueta{display:block;break-after:avoid;margin-top:10px}
+#elem-edit.ee-ancho .ee-cuerpo > :first-child{margin-top:0}
+#elem-edit.ee-ancho .ee-cuerpo input[type=text],#elem-edit.ee-ancho .ee-cuerpo textarea,#elem-edit.ee-ancho .ee-cuerpo select,#elem-edit.ee-ancho .ee-cuerpo input[type=range]{width:100%;box-sizing:border-box}
+#elem-edit.ee-ancho .ee-pie{flex:none;margin:0;padding-top:10px;border-top:1px solid var(--line);justify-content:flex-end}
 #elem-edit-cab{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--paper)}
 #elem-edit-cab button{font-size:16px;color:var(--muted);line-height:1}
 #elem-edit-cab button:hover{color:var(--paper)}
@@ -156,8 +164,10 @@ header h1{margin:0;font-size:16px;color:var(--brass);font-weight:700}
 #colocando-aviso button{pointer-events:auto;margin-left:8px}
 /* 🕵 Zonas de riesgo (2026-11-20, js/124): el cartel con la leyenda. */
 /* 🗂 La columna de avisos de la vista (js/179) */
-#avisos-vista{position:absolute;right:12px;top:108px;z-index:25;display:flex;flex-direction:column;gap:6px;width:min(330px,42%);pointer-events:none}
-.av-card{display:flex;gap:8px;align-items:flex-start;background:rgba(26,20,24,.94);border:1px solid var(--line);border-left:3px solid var(--av);border-radius:var(--r);
+#avisos-vista > #token-etiqueta,#avisos-vista > #elemento-etiqueta,#avisos-vista > #hex-info{position:static!important;top:auto!important;right:auto;max-width:100%;box-sizing:border-box}
+#avisos-vista > #hex-info{width:100%;pointer-events:auto}
+#avisos-vista{position:absolute;right:12px;top:64px;align-items:flex-end;z-index:25;display:flex;flex-direction:column;gap:6px;width:min(360px,42%);pointer-events:none}
+.av-card{width:100%;box-sizing:border-box;display:flex;gap:8px;align-items:flex-start;background:rgba(26,20,24,.94);border:1px solid var(--line);border-left:3px solid var(--av);border-radius:var(--r);
   box-shadow:0 8px 22px rgba(0,0,0,.5);padding:7px 9px;font-size:12.5px;line-height:1.35;color:var(--paper);pointer-events:auto}
 .av-ico{flex:none;font-size:15px;line-height:1.1}
 .av-txt{flex:1;min-width:0}
@@ -168,6 +178,11 @@ header h1{margin:0;font-size:16px;color:var(--brass);font-weight:700}
 .av-latido{animation:avLatido 2.2s ease-in-out infinite}
 @keyframes avLatido{0%,100%{box-shadow:0 8px 22px rgba(0,0,0,.5)}50%{box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 0 2px color-mix(in srgb,var(--av) 55%,transparent)}}
 @media (prefers-reduced-motion:reduce){.av-latido{animation:none}}
+.av-card{cursor:pointer}
+.av-card.av-bolita{width:58px;height:58px;padding:0;border-radius:50%;border:2px solid var(--av);justify-content:center;align-items:center;gap:0}
+.av-card.av-bolita .av-txt,.av-card.av-bolita .av-btn{display:none}
+.av-card.av-bolita .av-ico{font-size:26px;line-height:1}
+.av-card.av-bolita:hover{transform:scale(1.06)}
 .av-card .zr-rojo,.av-card .ve-rojo{color:#ff6b61;font-weight:700}
 .av-card .zr-naranja{color:#ffb347;font-weight:700}
 .av-card .ve-oscuro{color:#b8bcc8;font-weight:700}

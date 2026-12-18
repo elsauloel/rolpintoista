@@ -95,6 +95,7 @@ const ICONOS_ESTADO = {
   'sigilo': {ic: '🕶'},
   'en la nube': {ic: '☁️'},   // (2026-11-29, P398) derivado: parado adentro de una nube que oculta (js/103 `nubeComoEstado`)
   // 💥 Puntería y críticos (distintos del 🎯 del Marcado)
+  'punteria certera': {ic: '🏹'}, 'apuntada': {ic: '🏹'}, 'apuntada firme': {ic: '🏹'}, 'foco': {ic: '🔮'},   // 🎯 los bonos de quedarse quieto (js/126)
   'critico frecuente': {ic: '💥'}, 'critico potente': {ic: '💥'},
   'ojo certero': {ic: '👁️'}, 'enfocado': {ic: '👁️'}, 'apuntando a la cabeza': {ic: '👁️'}, 'golpe anunciado': {ic: '👁️'},
   'armas perforantes': {ic: '🗡️'}, 'perforante': {ic: '🗡️'},
@@ -150,7 +151,7 @@ function iconoDeEstado(clave){
 function iconosLista(id, t, est){
   const vistos = new Map();
   (est.estados || []).forEach(e => {
-    if(!e || !e.nombre || (e.derivado && !e.area && e.nombre !== 'Sobrepeso' && e.nombre !== 'Armadura rota') || e.activo === false) return;   // (los de un área sí: js/103; ⚖ el Sobrepeso también; 🛡 la Armadura rota de las piezas de un personaje, P352: tiene la Defensa baja)
+    if(!e || !e.nombre || (e.derivado && !e.area && !e.quieto && e.nombre !== 'Sobrepeso' && e.nombre !== 'Armadura rota') || e.activo === false) return;   // (los de un área sí: js/103; ⚖ el Sobrepeso también; 🛡 la Armadura rota de las piezas de un personaje, P352: tiene la Defensa baja)
     const k = iconosNorm(e.nombre);
     if(k === 'sigilo' && !(typeof enSigilo === 'function' && enSigilo(t))) return;
     if(!vistos.has(k)) vistos.set(k, e);
@@ -186,7 +187,7 @@ const ICONOS_GRUPOS = [
     'al frente', 'interpuesto', 'estoicismo', 'inamovible', 'aguante', 'paso atras', 'espinas', 'espejo', 'sangre pura', 'coagulacion', 'escudo igneo',
     'escudo helado', 'escudo electrico', 'escudo acido', 'escudo venenoso', 'escudo luminoso', 'escudo siniestro']},
   {k: 'buff', ic: '💪', nombre: 'Buffs', claves: ['empower', 'hypeado', 'frenetico', 'enfurecido', 'bendecido', 'arrojo', 'desafiante', 'afortunado', 'vigilancia',
-    'enfocado', 'apuntando a la cabeza', 'golpe anunciado', 'carga arcana', 'ojo certero', 'critico frecuente', 'critico potente', 'armas perforantes', 'perforante',
+    'enfocado', 'punteria certera', 'apuntada firme', 'apuntada', 'foco', 'apuntando a la cabeza', 'golpe anunciado', 'carga arcana', 'ojo certero', 'critico frecuente', 'critico potente', 'armas perforantes', 'perforante',
     'arma ignea', 'arma helada', 'arma electrica', 'arma acida', 'arma venenosa', 'arma luminosa', 'arma siniestra', 'arma bendecida', 'arma envenenada',
     'oleo venenoso', 'oleo venenoso concentrado', 'acelerado', 'sprint', 'redoble', 'adrenalina', 'pila pila', 'repitiendo', 'regeneracion', 'vuela', 'levitando', 'transformado',
     'bajo el estandarte', 'en el aura sanadora', 'vaquita de san antonio', 'toques de carga']},

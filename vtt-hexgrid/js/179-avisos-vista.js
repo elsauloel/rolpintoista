@@ -8,6 +8,7 @@
    Solo redibuja si algo cambió (lo llaman desde el dibujo del mapa). Se carga antes que js/01. */
 const AV_ORDEN = ['niebla-propia', 'como-jugador', 'revelando', 'riesgo', 'vista-enemiga', 'lentes'];
 const avisosVistaFirma = new Map();
+const avisosAbiertos = new Set();   // los que el usuario desplegó (el resto, bolitas)
 function avisosVistaCol(){
   let col = document.getElementById('avisos-vista');
   if(col) return col;
@@ -15,6 +16,9 @@ function avisosVistaCol(){
   col.id = 'avisos-vista';
   col.setAttribute('role', 'status');
   (document.getElementById('lienzo-caja') || document.body).appendChild(col);
+  // Los carteles de lo seleccionado (el token, el elemento, la casilla) van arriba de la misma columna (2026-12-18, dueño: «el menú de la niebla
+  // se superpone con el de los hexágonos»): así se apilan en vez de pisarse.
+  ['token-etiqueta', 'elemento-etiqueta', 'hex-info'].forEach(id => { const e = document.getElementById(id); if(e) col.appendChild(e); });
   return col;
 }
 function avisoVista(id, o){
@@ -32,16 +36,28 @@ function avisoVista(id, o){
     el.className = 'av-card';
     el.dataset.av = id;
     const pos = AV_ORDEN.indexOf(id);
-    const despues = [...col.children].find(c => AV_ORDEN.indexOf(c.dataset.av) > pos);
+    const despues = [...col.children].find(c => c.dataset.av && AV_ORDEN.indexOf(c.dataset.av) > pos);
     col.insertBefore(el, despues || null);
   }
   el._alAccion = o.alAccion;
+  el._titulo = String(o.titulo || '').replace(/<[^>]+>/g, '');
+  el.classList.toggle('av-bolita', !avisosAbiertos.has(id));
   el.style.setProperty('--av', o.color || '#9aa0b4');
   el.classList.toggle('av-latido', !!o.latido);
-  el.title = o.globo || '';
+  el.title = avisosAbiertos.has(id) ? (o.globo || '') : `${el._titulo}${o.globo ? ' (' + o.globo + ')' : ''} — tocá para ver`;
   el.innerHTML = `<span class="av-ico">${o.icono || ''}</span><span class="av-txt"><span class="av-tit">${o.titulo || ''}</span>`
     + (o.detalle ? `<span class="av-det">${o.detalle}</span>` : '') + '</span>'
     + (o.accion ? `<button type="button" class="av-btn">${o.accion}</button>` : '');
+  // 🔘 (2026-12-18, dueño: «estos menús siguen estorbando a la vista… reducirlos a una bolita del mismo tamaño que la paloma, cada una con algún ícono,
+  // y que al apretar la bolita sí se despliegue»): cerrada es una bolita; un clic la despliega y otro clic (fuera del botón) la vuelve a cerrar.
+  el.onclick = e => {
+    if(e.target.closest('.av-btn')) return;
+    if(avisosAbiertos.has(id)) avisosAbiertos.delete(id); else avisosAbiertos.add(id);
+    avisosVistaFirma.delete(id);
+    el.classList.toggle('av-bolita', !avisosAbiertos.has(id));
+    el.title = avisosAbiertos.has(id) ? 'Tocá para achicarlo' : `${el._titulo} — tocá para ver`;
+  };
   const b = el.querySelector('.av-btn');
   if(b) b.onclick = e => { e.stopPropagation(); if(typeof el._alAccion === 'function') el._alAccion(); };
 }
+if(document.getElementById('lienzo-caja')) avisosVistaCol();

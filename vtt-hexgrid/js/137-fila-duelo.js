@@ -68,12 +68,24 @@ function dueloOpcionesFila(d){
     const r = filaResumen(t);
     if(!r.enyetar) return;
     const c = filaCostoTxt(id, FILA_ENYETAR.sp, FILA_ENYETAR.spAjeno);
-    if(num(r.sp) < c.sp) return;
     const rng = filaRango(t);
     // ↩ Parte B (2026-11-27): si este es el último duelo que terminó, también sus tiradas (se deshace lo que dejó y se vuelve a resolver, js/138).
     const ultimo = Duelo.deshacible(d) && Duelo.ultimoTerminadoAhora() === d.id;
-    Duelo.tiradasEnyetables([d], {esRival: tid => { const x = tokens.get(tid); return !!(x && dueloEsRival(t, x)); },
-      alcanza: tid => { const x = tokens.get(tid); return !!x && distanciaHex(t, x) <= rng && filaVe(x); }, incluirCerrados: ultimo, todas: true})   // 😈 Enyetar C: todas sus tiradas (el daño, los d20…)
+    const esRival = tid => { const x = tokens.get(tid); return !!(x && dueloEsRival(t, x)); };
+    const alcanza = tid => { const x = tokens.get(tid); return !!x && distanciaHex(t, x) <= rng && filaVe(x); };
+    const tiradas = Duelo.tiradasEnyetables([d], {esRival, alcanza, incluirCerrados: ultimo, todas: true});   // 😈 Enyetar C: todas sus tiradas (el daño, los d20…)
+    /* 😈 (2026-12-18, dueño: «estoy mirando un duelo entre un creep y un aliado, y en ningún lado aparece la opción de enyetar»): si hay una tirada de un
+       rival en este duelo pero no se puede (falta SP, fuera de alcance, no se lo ve), el botón sale apagado con el motivo, en vez de no aparecer. */
+    const rivales = tiradas.length ? tiradas : Duelo.tiradasEnyetables([d], {esRival, alcanza: () => true, incluirCerrados: ultimo, todas: true});
+    if(!rivales.length) return;   // ninguna tirada de un rival en este duelo: no hay nada que ofrecer
+    let motivo = '';
+    if(num(r.sp) < c.sp) motivo = `te falta SP: cuesta ${c.txt} y tenés ${fmt(num(r.sp))}`;
+    else if(!tiradas.length){
+      const x = tokens.get(rivales[0].tokenId);
+      motivo = !x ? 'el rival está fuera de tu alcance' : !filaVe(x) ? `no ves a ${nombreDe(x)}` : `${nombreDe(x)} está a ${fmt(distanciaHex(t, x))} casillas y tu alcance es ${fmt(rng)}`;
+    }
+    if(motivo){ ops.push({clave: 'enyetar', icono: '😈', txt: 'Enyetar', sub: `${nombreDe(t)} · ${c.txt}`, motivoNo: `No se puede: ${motivo}`, por: id}); return; }
+    tiradas
       .forEach(o => ops.push({clave: 'enyetar', icono: o.cerrado ? '↩' : '😈', txt: o.cerrado ? 'Enyetar y deshacer' : 'Enyetar', sub: `${o.etq} de ${o.nombre} (${fmt(o.total)}) · ${c.txt}`,
         titulo: o.cerrado ? `${nombreDe(t)}: el duelo ya terminó; si la maldición gana, se deshace lo que dejó y se vuelve a resolver (antes te muestra qué se deshace)`
           : `${nombreDe(t)}: tirás PdG.Esp contra su Res.Esp, acá mismo; si ganás, repite esa tirada y se queda con la peor`, por: id, o}));

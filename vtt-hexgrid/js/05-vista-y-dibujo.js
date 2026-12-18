@@ -1,3 +1,4 @@
+let elemBotonesPend = null;   // ⚙📌↻ de la forma seleccionada: se dibujan después de los tokens
 // js/05-vista-y-dibujo.js — tramo 5 de 14 del script de mapa.html (paso 5, nivel A: mismo código, en el mismo orden): vista y dibujo del lienzo.
 /* ---------- Vista ---------- */
 
@@ -559,6 +560,7 @@ function dibujarLienzo(){
   ctx.fillRect(0, 0, lienzo.width, lienzo.height);
   const z = vista.zoom;
   ctx.setTransform(dpr * z, 0, 0, dpr * z, dpr * vista.x, dpr * vista.y);
+  elemBotonesPend = null;
 
   // Imagen de fondo (la pone el GM), debajo de la grilla.
   const imgFondo = fondo ? imagenLista(fondo.dato) : null;
@@ -815,7 +817,8 @@ function dibujarLienzo(){
       bordeCeldas(celdas); ctx.stroke();
       ctx.setLineDash([]);
       }
-      if(puedeManipularElemento(el)){
+      // ⚙📌↻ Los botones de la forma seleccionada se dibujan después de los tokens (2026-12-18, dueño: «el botón del engranaje lo tapa el token»).
+      if(puedeManipularElemento(el)) elemBotonesPend = () => {
         const c = esImgLibre ? imgLibreCentro(el) : hexCentro(el.origen.col, el.origen.fila);
         if(!el.fijado){
           const h = elementoManijaMundo(el);
@@ -874,7 +877,7 @@ function dibujarLienzo(){
           ctx.fillText('🔁', q.x, q.y + 0.5 / z);
           ctx.restore();
         }
-      }
+      };
     }
   });
 
@@ -1384,6 +1387,7 @@ function dibujarLienzo(){
   });
   // 🔘 Los iconitos de estado, encima de todos los tokens (P350, 2026-11-26): la barra de vida de un token de arriba ya no tapa los del de abajo (js/88).
   if(typeof iconosPintarPendientes === 'function') iconosPintarPendientes();
+  if(elemBotonesPend){ const f = elemBotonesPend; elemBotonesPend = null; f(); }   // ⚙📌↻ de la forma seleccionada, encima de los tokens
   if(dibujarNieblaVarita(z)) animando = true;   // la niebla de una varita, encima de los tokens (2026-10-05)
   if(typeof nubesFantasmaDibujar === 'function' && nubesFantasmaDibujar(z, true)) animando = true;   // ☁ la niebla que se va disipando (js/91)
   bichosPintar();   // 🦋🐞 la Polilla y la Vaquita, encima de todo (también de los íconos de los estados)

@@ -1093,11 +1093,20 @@ function creepApurarOfrecer(t, nombre, rep, lista, sp){
   let quedan = [...lista];
   const dibujar = () => AvisoCombate.mostrar({icono: '▶', titulo: `Empieza el turno de ${nombre}`,
     pasos: [...(vis.length ? [{titulo: 'Lo que pasó al empezar', texto: vis.join(' · ')}] : []),
-      {titulo: `💧 ¿Apura habilidades? (tiene ${fmt(sp)} SP)`, texto: [...hechos, quedan.length ? 'Puede pagar el doble del SP de una habilidad en espera para bajarle 1 turno. Todas las que quiera, pero cada una una sola vez por turno.' : ''].filter(Boolean).join(' · '),
+      {titulo: '💧 ¿Apura habilidades?', html: creepApurarBarra(t, sp) + esc([...hechos, quedan.length ? 'Puede pagar el doble del SP de una habilidad en espera para bajarle 1 turno. Todas las que quiera, pero cada una una sola vez por turno.' : ''].filter(Boolean).join(' · ')),
         botones: quedan.map(x => { const alcanza = sp >= x.costo; return {texto: `💧 ${x.nombre}: espera ${fmt(x.cd)} → ${fmt(x.cd - 1)} · ${fmt(x.costo)} SP`, sec: true, deshabilitado: !alcanza,
           titulo: alcanza ? '' : `No le alcanza: tiene ${fmt(sp)} SP`, alClic: () => creepApurarElegir(t, x, m => { if(m){ hechos.push(m); sp -= x.costo; quedan = quedan.filter(y => y.id !== x.id); } dibujar(); })}; })}],
     botones: [{texto: hechos.length ? 'Listo' : 'No apurar', sec: !hechos.length, alClic: () => AvisoCombate.cerrar()}]});
   dibujar();
+}
+// 💧 La barra de SP del cartel (2026-12-18, dueño: «que el sp se muestre como una barra, donde se ve el valor (por ejemplo 49/55) y además que diga cuánto
+// tiene de sp regen»).
+function creepApurarBarra(t, sp){
+  const sc = typeof creepPrivadoDe === 'function' ? creepPrivadoDe(t.fichaId) : null;
+  const n = sc ? CreepCalculo.normalizar(structuredClone(sc)) : null;
+  const max = n ? Math.max(1, num(CreepCalculo.spMax(n))) : 0, reg = n ? num(CreepCalculo.spRegen(n)) : 0;
+  const pct = max ? Math.max(0, Math.min(100, Math.round(num(sp) / max * 100))) : 100;
+  return `<span style="display:block;margin:2px 0 10px"><span style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><b>SP ${fmt(num(sp))}${max ? ' / ' + fmt(max) : ''}</b><span style="color:#9fb0d0">${reg ? `regenera ${fmt(reg)} por turno` : ''}</span></span><span style="display:block;height:10px;border-radius:6px;border:1px solid #2a3348;background:linear-gradient(90deg,#3b82f6 0,#5aa8ff ${pct}%,#1a2030 ${pct}%,#1a2030 100%)"></span></span>`;
 }
 async function creepApurarElegir(t, x, listo){
   let res = null;

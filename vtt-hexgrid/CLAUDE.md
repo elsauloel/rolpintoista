@@ -75,6 +75,22 @@ personaje/invocación que el GM controla (🎮, `bnManejo`). Con la lista achica
 minimizarlo»): todo `AvisoCombate.mostrar` (comun/aviso-combate.js) trae «—» en la cabecera: la ventana se va (el mapa se puede mirar y tocar) y abajo
 queda un botón «… · ▲ Ver» que la vuelve a abrir; sigue esperando la respuesta. Esc la vuelve a abrir. `minimizable: false` lo saca.
 
+**Ajustes de la pelea de prueba** (2026-12-18, dueño, P482):
+- **Los carteles de lo seleccionado, en la columna** (js/179): `#token-etiqueta`, `#elemento-etiqueta` y `#hex-info` se mudan arriba de `#avisos-vista`
+  (se apilan con los avisos en vez de pisarse).
+- **⚙📌↻ de la forma seleccionada, encima de los tokens** (js/05, `elemBotonesPend`): se dibujan después del recorrido de los tokens.
+- **⚙ Editar elemento, en la mitad derecha** (`js/180-editar-forma.js`): envuelve `renderEditorElemento`/`cerrarEditorElemento`; dos columnas
+  (`.ee-cuerpo`), Cancelar / Guardar siempre abajo (`.ee-pie`) y la cámara en la forma, en la mitad izquierda (`imgLibreLibre`/`imgLibreIr` de js/172);
+  al cerrar vuelve si nadie movió la vista.
+- **🏹 Puntería certera / Foco / Apuntada como estado** (js/126 `quietoEstados`, sumado a `estadosDeArea`): mientras el bono está activo sale alrededor
+  del token, en su globo y en ◎, con de dónde viene («Viene de tu anillo…»). Lo ven quien maneja al token y el GM. js/88 deja pasar `e.quieto`.
+- **😈 Enyetar apagado con el motivo** (js/137): si hay una tirada de un rival pero falta SP, está fuera de alcance o no se lo ve, el botón sale
+  apagado («No se puede: …») en vez de no aparecer.
+- **🔘 Los avisos de la vista, bolitas** (js/179, dueño: «reducirlos a una bolita del mismo tamaño que la paloma… y que al apretar la bolita sí se
+  despliegue»): cada tarjeta arranca como una bolita de 58 px con su ícono y el borde de su color (`.av-bolita`); un clic la despliega (`avisosAbiertos`) y
+  otro la cierra. El botón de la tarjeta (Apagar, Ver…) sigue andando desplegada.
+- **💧 La barra de SP en «¿Apura habilidades?»** (js/04 `creepApurarBarra`): «SP 30 / 39 · regenera 6 por turno» y la barra.
+
 **🌫 La niebla propia del GM** (2026-12-18, dueño: «una herramienta para probar como máster… que el GM tenga una niebla de guerra gris que le
 permita ver solamente lo que ve sus fichas, sus tokens»; `js/178-niebla-gm.js`): en el menú 👁, «🌫 Mi niebla (la de los creeps)» (`nieblaPropiaGM`,
 js/02, `localStorage` `niebla-propia-gm`). Encima de los tokens, la niebla gris sobre todo lo que no ven sus creeps (`visionCreepsCalcular`, js/03; un

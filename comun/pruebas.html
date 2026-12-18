@@ -4369,7 +4369,7 @@ prueba('⚖ Los carteles del sobrepeso: solo en la pantalla que guardó el cambi
 });
 prueba('⚖ El Sobrepeso se ve como un estado alrededor del token (2026-11-23)', async () => {
   const t88 = await (await fetch('../vtt-hexgrid/js/88-iconos-estados.js', {cache: 'no-store'})).text();
-  cierto(/'sobrepeso': \{ic: '⚖️'\}/.test(t88) && /e\.derivado && !e\.area && e\.nombre !== 'Sobrepeso'/.test(t88), 'el ícono ⚖ y el derivado que sí se muestra');
+  cierto(/'sobrepeso': \{ic: '⚖️'\}/.test(t88) && /e\.derivado && !e\.area && !e\.quieto && e\.nombre !== 'Sobrepeso'/.test(t88), 'el ícono ⚖ y el derivado que sí se muestra');
 });
 prueba('🔘 El globo de un iconito de estado: solo el nombre (con su número), el efecto en corto y los turnos que quedan (2026-11-23)', () => {
   const g = EstadoCorto.globo({nombre: 'Sobrepeso', derivado: true, permanente: true, polaridad: 'debuff', detalle: 'Se pasa por 2 (equipo 8 contra Carga máxima 6): …'}, {sobre: 2});
@@ -16303,7 +16303,7 @@ grupo('🛡 P352: la Armadura rota de las piezas de un personaje (estado derivad
 (() => {
   prueba('js/88: los derivados no se muestran, salvo los de un área, el Sobrepeso y la Armadura rota', async () => {
     const t88 = await fetch('../vtt-hexgrid/js/88-iconos-estados.js', {cache: 'no-store'}).then(r => r.text());
-    cierto(/e\.derivado && !e\.area && e\.nombre !== 'Sobrepeso' && e\.nombre !== 'Armadura rota'/.test(t88));
+    cierto(/e\.derivado && !e\.area && !e\.quieto && e\.nombre !== 'Sobrepeso' && e\.nombre !== 'Armadura rota'/.test(t88));
     cierto(/if\(def\.tachado\) iconosGrietas\(px, py, r, z\)/.test(t88) && /const ICONO_GRIETA = \[/.test(t88));   // (2026-12-01) grietas desde el borde, no una raya
   });
 })();

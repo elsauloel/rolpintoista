@@ -203,3 +203,24 @@ async function quietoAvisoAntes(id, o){
       {icono: bonos[0].icono, titulo: bonos.map(b => b.nombre).join(' y '), si: 'Moverme igual', no: 'Cancelar'}));
   }catch(err){ console.error('💍 Quieto: el aviso antes de moverse', err); return true; }
 }
+
+/* 🎯 El bono activo, como un estado más alrededor del token (2026-12-18, dueño: «el estado que te otorga el anillo de puntería certera no está apareciendo
+   entre los estados alterados alrededor del token, y debería, para que uno pueda ver el detalle y el origen del estado»). Se suma a `estadosDeArea`
+   (js/103), así sale en los iconitos (js/88), en su globo, en ◎ y en la ficha lite. Lo ven quien maneja al token y el GM (como el cartel dorado). */
+function quietoEstados(t){
+  if(!t || typeof tokens === 'undefined' || !quietoHayOrden() || modoMapa !== 'combate') return [];
+  if(!(soyGM || (typeof manejoEsteToken === 'function' && manejoEsteToken(t)))) return [];
+  let id = null;
+  tokens.forEach((x, k) => { if(x === t) id = k; });
+  if(!id || tokenFueraDeCombate(id)) return [];
+  return quietoBonos(t).filter(b => quietoBonoActivo(id, b)).map(b => {
+    const de = b.regla === 'anillo' ? `${t.tipo === 'creep' ? 'su' : 'tu'} anillo «${b.nombre === 'Foco' ? 'Foco arcano' : b.nombre}»` : `${t.tipo === 'creep' ? 'su' : 'tu'} arma de rango (${b.nombre})`;
+    const cuando = b.regla === 'apuntada' ? 'no se movió en esta ronda' : 'no se movió ni en esta ronda ni en la anterior';
+    return {nombre: b.nombre, polaridad: 'buff', derivado: true, quieto: true,
+      detalle: `Viene de ${de}: +${fmt(b.val)} a ${b.a} porque ${cuando}. Si se mueve por su cuenta, lo pierde.`};
+  });
+}
+if(typeof estadosDeArea === 'function'){
+  const deAreaViejo = estadosDeArea;
+  estadosDeArea = function(t){ return deAreaViejo.apply(this, arguments).concat(quietoEstados(t)); };
+}

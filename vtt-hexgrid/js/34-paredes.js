@@ -222,45 +222,40 @@ function trazoCfgAbrir(id){
   if(!el){
     el = document.createElement('div');
     el.id = 'trazo-cfg';
-    el.style.cssText = 'position:fixed;z-index:70;width:250px;max-height:calc(100vh - 16px);overflow-y:auto;box-sizing:border-box;background:#1F1A20;border:1px solid #6B5B4B;border-radius:10px;padding:10px 12px;color:#EDE3D2;font:13px "Space Grotesk",system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5)';
+    el.style.cssText = 'position:fixed;z-index:70;width:270px;max-height:calc(100vh - 16px);overflow-y:auto;box-sizing:border-box;background:#1F1A20;border:1px solid #6B5B4B;border-radius:10px;padding:10px 12px;color:#EDE3D2;font:13px "Space Grotesk",system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5)';
     document.body.appendChild(el);
+    // ✏ Las filas son las de `dibujoOpcionesHtml` (js/181, 2026-12-18): las mismas del lápiz.
     el.addEventListener('click', e => {
-      const b = e.target.closest('[data-tc]');
-      if(!b || !trazoCfgId || !trazos.has(trazoCfgId)) return;
-      const t2 = trazos.get(trazoCfgId), k = b.dataset.tc, cambios = {};
-      if(k === 'cerrar'){ trazoCfgCerrar(); return; }
-      if(k === 'color') cambios.color = b.dataset.v;
-      if(k === 'relleno') cambios.transparente = !t2.transparente;
-      if(k === 'sinrelleno') cambios.sinRelleno = !t2.sinRelleno;   // ◻ (2026-10-27): la línea con su color, el relleno transparente
-      if(k === 'puntas') cambios.cerrada = !t2.cerrada;
-      if(k === 'fijar') cambios.fijado = !t2.fijado;
-      if(k === 'pared' && soyGM) Object.assign(cambios, t2.colision ? {colision: false} : {colision: true, fijado: true});
-      if(k === 've' && soyGM) cambios.veTraves = !t2.veTraves;
-      if(k === 'tiro' && soyGM) cambios.disparoTraves = !t2.disparoTraves;
+      if(e.target.closest('[data-tc="cerrar"]')){ trazoCfgCerrar(); return; }
+      const b = e.target.closest('[data-dop]');
+      if(!b || b.disabled || b.dataset.dop === 'colorlibre' || !trazoCfgId || !trazos.has(trazoCfgId)) return;
+      const t2 = trazos.get(trazoCfgId), k = b.dataset.dop, cambios = {};
+      if(k === 'color') Object.assign(cambios, {color: b.dataset.v, transparente: false});
+      if(k === 'transparente') cambios.transparente = true;
+      // (prender una que depende de otra prende también esa: js/181)
+      if(k === 'sinRelleno') Object.assign(cambios, t2.sinRelleno && t2.cerrada && !t2.transparente ? {sinRelleno: false} : {sinRelleno: true, cerrada: true, transparente: false});
+      if(k === 'cerrada') cambios.cerrada = !t2.cerrada;
+      if(k === 'fijado') cambios.fijado = !t2.fijado;
+      if(k === 'colision' && soyGM) Object.assign(cambios, t2.colision ? {colision: false} : {colision: true, fijado: true});
+      if(k === 'veTraves' && soyGM) Object.assign(cambios, t2.colision && t2.veTraves ? {veTraves: false} : {veTraves: true, colision: true, ...(t2.colision ? {} : {fijado: true})});
+      if(k === 'disparoTraves' && soyGM) Object.assign(cambios, t2.colision && t2.veTraves && t2.disparoTraves ? {disparoTraves: false} : {disparoTraves: true, veTraves: true, colision: true, ...(t2.colision ? {} : {fijado: true})});
+      if(!Object.keys(cambios).length) return;
       Object.assign(t2, cambios); pedirDibujo(); trazoCfgAbrir(trazoCfgId);
       moverTrazo(trazoCfgId, cambios).catch(err => { console.error('No se pudo cambiar el dibujo:', err); toast(err && err.code === 'permission-denied' ? 'No se pudo: faltan pegar las reglas nuevas de Firestore (dibujos)' : 'No se pudo cambiar el dibujo'); });
     });
     el.addEventListener('input', e => {
-      if(e.target.dataset.tc !== 'colorlibre' || !trazoCfgId) return;
+      if(e.target.dataset.dop !== 'colorlibre' || !trazoCfgId) return;
       const t2 = trazos.get(trazoCfgId); if(!t2) return;
-      t2.color = e.target.value; pedirDibujo();
-      clearTimeout(trazoCfgAbrir.t); trazoCfgAbrir.t = setTimeout(() => moverTrazo(trazoCfgId, {color: e.target.value}).catch(() => toast('No se pudo cambiar el color')), 400);
+      t2.color = e.target.value; t2.transparente = false; pedirDibujo();
+      clearTimeout(trazoCfgAbrir.t); trazoCfgAbrir.t = setTimeout(() => moverTrazo(trazoCfgId, {color: e.target.value, transparente: false}).catch(() => toast('No se pudo cambiar el color')), 400);
     });
+    el.addEventListener('change', e => { if(e.target.dataset.dop === 'colorlibre' && trazoCfgId) trazoCfgAbrir(trazoCfgId); });
   }
-  const op = (k, activo, txt) => `<button type="button" data-tc="${k}" style="display:block;width:100%;margin:4px 0 0;padding:6px 8px;text-align:left;border-radius:7px;border:1px solid ${activo ? '#E0A458' : '#4A3E36'};background:${activo ? 'rgba(224,164,88,.18)' : '#2A2328'};color:#EDE3D2;cursor:pointer">${txt}</button>`;
-  el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>⚙ Dibujo</b><button type="button" data-tc="cerrar" style="background:none;border:0;color:#EDE3D2;cursor:pointer;font-size:15px">✕</button></div>
-    <div style="font-size:11px;letter-spacing:.08em;opacity:.75;margin-bottom:4px">COLOR</div>
-    <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">${TRAZO_COLORES.map(c => `<button type="button" data-tc="color" data-v="${c}" title="${c}" style="width:20px;height:20px;border-radius:50%;cursor:pointer;background:${c};border:2px solid ${t.color === c ? '#fff' : 'rgba(0,0,0,.4)'}"></button>`).join('')}<input type="color" data-tc="colorlibre" value="${/^#[0-9a-fA-F]{6}$/.test(t.color || '') ? t.color : '#E0A458'}" title="Otro color" style="width:26px;height:22px;padding:0;border:0;background:none;cursor:pointer"></div>
-    ${op('relleno', !t.transparente, t.transparente ? '◌ Sin relleno (casi no se ve) · tocá para darle color' : '● Con color · tocá para dejarlo sin relleno')}
-    ${!t.transparente ? op('sinrelleno', !!t.sinRelleno, t.sinRelleno ? '◻ Solo la línea: el relleno de adentro, transparente' : '▣ Relleno de color adentro · tocá para dejarlo transparente') : ''}
-    ${op('puntas', !!t.cerrada, t.cerrada ? '⭕ Puntas cerradas (el final se une con el principio)' : '〰 Puntas abiertas · tocá para cerrarlas')}
-    ${op('fijar', !!t.fijado, t.fijado ? '📌 Fijado (no se mueve ni se rota)' : '🔓 Suelto · tocá para fijarlo')}
-    ${soyGM ? op('pared', !!t.colision, t.colision ? `🧱 Es pared${t.cerrada ? ': lo de adentro es sólido y sin grilla' : ''}` : '🧱 No es pared · tocá para que corte el paso y la vista') : ''}
-    ${soyGM && t.colision ? op('ve', !!t.veTraves, t.veTraves ? '👁 Deja ver a través: frena el paso, no la vista' : '🙈 Tapa la vista · tocá para que deje ver a través') : ''}
-    ${soyGM && t.colision && t.veTraves ? op('tiro', !!t.disparoTraves, t.disparoTraves ? '🏹 Deja disparar a través' : '🛑 Frena los disparos · tocá para que deje disparar a través') : ''}`;
+  el.innerHTML = `<div class="dop-cab"><b>⚙ Dibujo</b><button type="button" data-tc="cerrar" title="Cerrar (Esc)">✕</button></div>
+    ${t.hex ? '<p class="dop-ayuda">Una trayectoria por casilleros: solo se borra (Suprimir).</p>' : dibujoOpcionesHtml(t, {nuevo: false})}`;
   const r = lienzo.getBoundingClientRect(), g = trazoGearMundo(t);
   const x = r.left + g.x * vista.zoom + vista.x, y = r.top + g.y * vista.zoom + vista.y;
-  el.style.left = Math.max(8, Math.min(innerWidth - 262, x + 16)) + 'px';
+  el.style.left = Math.max(8, Math.min(innerWidth - 282, x + 16)) + 'px';
   // Se mide ya visible (escondido, offsetHeight da 0 y el cuadro se iba para abajo). El borde de abajo: el de la ventana o, si la ventana queda
   // detrás de la barra de tareas de Windows, el de la pantalla útil (dueño, 2026-10-27: «el menú se abre para abajo y lo tapa la barra de tareas»).
   el.hidden = false;

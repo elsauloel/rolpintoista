@@ -1219,6 +1219,7 @@ async function guardarTrazo(puntosMundo, permanente, opc){
       puntos, origen, rotacion: 0, color: lapizColor, grosor: 4, permanente: !!permanente,
       ...(opc.recto ? {recto: true} : {}), ...(opc.colision && soyGM ? {colision: true, fijado: true} : {}),   // una pared nace fijada (📌, 2026-10-14)
       ...(opc.cerrada && suaves.length >= 3 ? {cerrada: true} : {}),
+      ...(typeof lapizCamposExtra === 'function' ? lapizCamposExtra(!!opc.cerrada && suaves.length >= 3, !!(opc.colision && soyGM)) : {}),   // ✏ solo la línea, fijado, deja ver / disparar (js/181)
       ...(lapizTransparente ? {transparente: true} : {}),   // ◌ elegido «Transparente» en la paleta (js/01): sin color ni relleno (js/34)   // ⭕ el final se une con el principio (js/34); 2026-10-22: esta línea estaba adentro del comentario de arriba y la figura nunca nacía cerrada
       duenoUid: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp(),
     });

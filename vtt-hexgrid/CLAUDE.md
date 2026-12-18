@@ -100,6 +100,13 @@ queda un botón «… · ▲ Ver» que la vuelve a abrir; sigue esperando la res
 - **🪪 La tarjeta del token, debajo de los botones de arriba** (js/10 `hudAcomodarGlobo`): si el globo cae a la altura de `#flotantes-mapa`, baja.
 - **💍 El anillo de un creep no se anuncia en la Mesa** (js/53): la línea «… +N al daño de …» sale solo si quien pega no es un creep (delataba su equipo).
 - **🔘 El aviso de sigilo vuelve al recargar** (js/124): un reloj de 1 s llama a `renderBotonVisionSigilo`.
+- **✏️ Un solo menú para el dibujo** (`js/181-dibujo-opciones.js`, dueño: «todas las opciones deberían estar disponibles en todo momento»): el panel del
+  lápiz (js/14) y el ⚙ de un dibujo ya hecho (js/34 `trazoCfgAbrir`) usan `dibujoOpcionesHtml(o, {nuevo, estilo, iman})`: Color (con ◌ y color libre) ·
+  Trazo (solo al crear) · Forma (cerrada, solo la línea) · En el mapa (permanente, fijado y, el GM, 🧱 pared, deja ver y deja disparar a través). Todas
+  se ven siempre; prender una que depende de otra prende también esa (`lapizOpcionTocar`). Lo nuevo al crear: `lapizCamposExtra` (js/07 `guardarTrazo`).
+- **⏱ El duelo resuelto cuenta en su tira** (comun/duelo.js `resueltoCuentaChip`): «… · se cierra en N s» también en la pantalla de los jugadores.
+- **😈 Enyetar en un duelo ajeno se nombra** (comun/duelo.js `filaHtml`): la fila plegada de un duelo donde no estás dice «⚡ Podés usar acá: 😈 Enyetar ·
+  tocá para verlo» (antes «Tenés algo para usar acá (1)», y no se entendía que era Enyetar). Sale recién cuando las dos tiradas del contacto están hechas.
 
 **🌫 La niebla propia del GM** (2026-12-18, dueño: «una herramienta para probar como máster… que el GM tenga una niebla de guerra gris que le
 permita ver solamente lo que ve sus fichas, sus tokens»; `js/178-niebla-gm.js`): en el menú 👁, «🌫 Mi niebla (la de los creeps)» (`nieblaPropiaGM`,

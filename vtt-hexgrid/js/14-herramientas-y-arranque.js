@@ -104,23 +104,12 @@ function renderHerramientaFlotante(){
   let cuerpo = '';
   if(herramientaActiva === 'lapiz'){
     cuerpo = `
-      <div class="tk-lapiz-colores">${COLORES.map(c => `<button type="button" class="tk-color${!lapizTransparente && c === lapizColor ? ' elegido' : ''}" data-lapiz-color="${c}" style="background:${c}" title="${c}"></button>`).join('')}<button type="button" class="tk-color tk-color-transparente${lapizTransparente ? ' elegido' : ''}" data-lapiz-color="transparente" title="Transparente: sin color ni relleno (una pared queda solo con su borde finito)"></button></div>
-      ${lapizTransparente ? '<p class="tk-lapiz-ayuda" style="margin:2px 0 6px">◌ Transparente: sin color ni relleno. Una pared queda solo con su borde finito; los jugadores no ven el resto.</p>' : ''}
-      <label class="etiqueta" style="margin-top:0">Estilo</label>
-      <select id="lapiz-estilo-select">
-        <option value="libre"${lapizEstilo === 'libre' ? ' selected' : ''}>✏️ Libre (a mano alzada)</option>
-        <option value="casillas"${lapizEstilo === 'casillas' ? ' selected' : ''}>⬡ Por casilleros (trayectoria)</option>
-        <option value="recta"${lapizEstilo === 'recta' ? ' selected' : ''}>📐 En rectas (clic, clic, clic…)</option>
-      </select>
-      ${lapizEstilo === 'recta' ? `<label class="tk-lapiz-check"><input type="checkbox" id="lapiz-iman-check"${lapizIman ? ' checked' : ''}> 🧲 Imán: pegar los puntos a las esquinas de los hexágonos</label>` : ''}
-      ${lapizEstilo !== 'casillas' ? `<label class="tk-lapiz-check"><input type="checkbox" id="lapiz-cerrar-check"${lapizCerrar ? ' checked' : ''}> ⭕ Cerrar la figura (el final se une con el principio${soyGM ? '; con colisión, lo de adentro es sólido y sin grilla' : ''})</label>` : ''}
-      ${soyGM && lapizEstilo !== 'casillas' ? `<label class="tk-lapiz-check"><input type="checkbox" id="lapiz-colision-check"${lapizColision ? ' checked' : ''}> 🧱 Con colisión (es una pared: corta el paso y la vista)</label>` : ''}
-      <label class="tk-lapiz-check"><input type="checkbox" id="lapiz-permanente-check"${lapizPermanente ? ' checked' : ''}> ${lapizEstilo === 'casillas' ? 'Trayectoria fija' : 'Dibujo permanente'}</label>
+      ${dibujoOpcionesHtml(lapizOpciones(), {nuevo: true, estilo: lapizEstilo, iman: lapizIman})}   <!-- ✏ las mismas opciones que el ⚙ del dibujo (js/181, 2026-12-18) -->
       <p class="tk-lapiz-ayuda">${lapizEstilo === 'recta'
-        ? 'Cada clic suma un punto y una recta desde el anterior. Doble clic o Enter termina; clic en el primer punto cierra la figura; Retroceso saca el último punto; Esc la descarta.' + (soyGM ? ' Un dibujo permanente se vuelve pared (o deja de serlo) con el 🧱 que aparece al seleccionarlo.' : '')
+        ? 'Cada clic suma un punto y una recta desde el anterior. Doble clic o Enter termina; clic en el primer punto cierra la figura; Retroceso saca el último punto; Esc la descarta.' + ' Todo esto se puede cambiar después con el ⚙ del dibujo.'
         : lapizEstilo === 'casillas'
         ? (lapizPermanente ? 'Queda fija en esas casillas: se selecciona (fuera de la herramienta) y se borra con Suprimir. No se mueve.' : 'Marcá la trayectoria arrastrando casillero por casillero; se ve un par de segundos y se borra sola.')
-        : (lapizPermanente ? 'Queda como un objeto: cualquiera con permiso lo mueve o lo rota después.' : 'Se ve un par de segundos y se borra sola, como la estela al moverse.')}</p>`;
+        : (lapizPermanente ? 'Queda como un objeto: quien tiene permiso lo mueve o lo rota, y todo esto se cambia después con su ⚙.' : 'Se ve un par de segundos y se borra sola, como la estela al moverse.')}</p>`;
   }else if(herramientaActiva === 'niebla'){
     cuerpo = `
       <label class="etiqueta" style="margin-top:0">Pincel</label>

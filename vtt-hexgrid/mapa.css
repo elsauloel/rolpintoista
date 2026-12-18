@@ -970,3 +970,25 @@ body.con-ruta .toast{bottom:auto;top:74px}
   font:800 13px/1 "Space Grotesk",system-ui,sans-serif;letter-spacing:.06em;color:#FF4A4A;
   text-shadow:0 0 2px #0F0C0E,0 0 2px #0F0C0E,1px 1px 0 #0F0C0E,-1px -1px 0 #0F0C0E,1px -1px 0 #0F0C0E,-1px 1px 0 #0F0C0E;animation:hudSentadoLate 1.1s ease-in-out infinite}
 @keyframes hudSentadoLate{0%,100%{opacity:.85}50%{opacity:1}}
+
+/* ✏ Las opciones de un dibujo, un solo menú para el lápiz y el ⚙ (js/181, 2026-12-18) */
+.dop-sec{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#EDE3D2;opacity:.65;margin:10px 0 5px}
+.dop-sec:first-child{margin-top:0}
+.dop-colores{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.dop-libre{position:relative;width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid transparent;background:conic-gradient(#D8524B,#F2D16B,#8EE6A8,#7FB3F0,#C9A8F5,#D8524B);box-shadow:inset 0 0 0 1px rgba(0,0,0,.4);overflow:hidden}
+.dop-libre.elegido{border-color:var(--paper,#EDE3D2)}
+.dop-libre input{position:absolute;inset:-6px;width:40px;height:40px;opacity:0;cursor:pointer;padding:0;border:0}
+.dop-fila{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:4px 0 0;padding:7px 9px;text-align:left;border-radius:8px;border:1px solid #4A3E36;background:#2A2328;color:#EDE3D2;cursor:pointer;font:13px "Space Grotesk",system-ui,sans-serif;text-transform:none;letter-spacing:0}
+.dop-fila:hover{border-color:#6B5B4B}
+.dop-fila.on{border-color:#E0A458;background:rgba(224,164,88,.12)}
+.dop-fila:disabled{opacity:.55;cursor:default}
+.dop-txt{flex:1;line-height:1.3}
+.dop-txt small{display:block;font-size:11px;opacity:.68;margin-top:1px}
+.dop-sw{flex:0 0 30px;width:30px;height:17px;border-radius:9px;background:#4A3E36;position:relative}
+.dop-sw::after{content:'';position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#B9AEA2;transition:left .12s}
+.dop-fila.on .dop-sw{background:#E0A458}
+.dop-fila.on .dop-sw::after{left:15px;background:#fff}
+.dop-ayuda{font-size:11.5px;line-height:1.35;opacity:.75;margin:6px 0 0}
+.dop-cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.dop-cab button{background:none;border:0;color:#EDE3D2;cursor:pointer;font-size:15px}
+#herramienta-flotante #lapiz-estilo-select{width:100%}

@@ -3551,7 +3551,9 @@ const Duelo = (() => {
   function filaHtml(d, ops){
     if(!ops.length) return '';
     const propio = esPropio(d), abierta = propio || filaAbierta.has(d.id) || !!(autoCierre && autoCierre.id === d.id && autoCierre.espera);   // ⏳ esperando que la use: la fila, abierta (P383)
-    if(!abierta) return `<div class="duelo-fila ajena"><button type="button" class="duelo-fila-abrir" data-fila-abrir title="Hay algo que podés usar sobre una tirada de este duelo">⚡ Tenés algo para usar acá <small>(${_fmt(ops.length)})</small></button></div>`;
+    // 😈 (2026-12-18, dueño: «en ningún lado aparece la opción de enyetar»): plegada, dice QUÉ podés usar (antes solo «Tenés algo para usar acá (1)»).
+    const nombres = [...new Set(ops.map(o => `${o.icono || '⚡'} ${o.txt}`))].join(' · ');
+    if(!abierta) return `<div class="duelo-fila ajena"><button type="button" class="duelo-fila-abrir" data-fila-abrir title="Tocá para ver sobre qué tirada de este duelo lo podés usar">⚡ Podés usar acá: <b>${_esc(nombres)}</b> <small>· tocá para verlo</small></button></div>`;
     return `<div class="duelo-fila${propio ? '' : ' ajena'}"><div class="duelo-fila-tit">⚡ Entre tiradas${propio ? '' : ' · <button type="button" class="duelo-fila-cerrar" data-fila-cerrar title="Plegar">▴</button>'}<span>tocá uno y el duelo espera hasta que se resuelva</span></div>
       <div class="duelo-fila-bts">${ops.map((o, i) => `<button type="button" data-fila="${i}"${o.motivoNo ? ' disabled' : ''} title="${_esc(o.titulo || o.sub || '')}"><b>${_esc(o.icono || '⚡')} ${_esc(o.txt)}</b>${o.sub ? `<small>${_esc(o.sub)}</small>` : ''}${o.motivoNo ? `<small>${_esc(o.motivoNo)}</small>` : ''}</button>`).join('')}</div></div>`;
   }
@@ -4604,7 +4606,7 @@ const Duelo = (() => {
       const el = document.querySelector('#duelo-fondo [data-autocierre]');
       if(el) el.textContent = autoCierreTxt(a);
       const ch = chips.get(a.id), bt = ch && ch.querySelector('.duelo-chip-txt');
-      if(bt && ch._txtBase) bt.textContent = ch._txtBase + (a.enTira ? ` · se cierra en ${Math.max(0, Math.ceil((a.hasta - Date.now()) / 1000))} s` : '');
+      if(bt && ch._txtBase) bt.textContent = ch._txtBase + resueltoCuentaChip(ch._duelo, Date.now());   // (la misma cuenta que el reloj de las tiras)
     };
     a.tic = setInterval(tic, 500);
     setTimeout(tic, 0);
@@ -5301,6 +5303,26 @@ const Duelo = (() => {
   }
 
   let chipsTimer = null;
+  /* ⏳ La cuenta de la tira de un duelo terminado (2026-12-18, dueño: «el duelo terminado… debería cerrarse automáticamente pasado cierto tiempo, y te
+     debería mostrar el conteo de segundos en esta notificación verde»): « · se cierra en N s» en TODA tira de un duelo resuelto, también la de un duelo
+     ajeno que esta pantalla solo miró. Si lo baja el cierre solo de esta pantalla, cuenta hasta ese cierre; si no, hasta que la tira se va
+     (`RESUELTO_VISIBLE_MS` desde que se resolvió). Un reloj de 1 s la pone al día (y redibuja cuando le toca irse). */
+  function resueltoCuentaChip(d, ahora){
+    if(!d || d.estado !== 'resuelto' || enYeta(d) || !resueltoDesde.has(d.id)) return '';
+    const a = autoCierre && autoCierre.id === d.id ? autoCierre : null;
+    if(a && a.espera) return '';
+    const hasta = a && a.enTira && !a.quieto ? Math.min(a.hasta, resueltoDesde.get(d.id) + RESUELTO_VISIBLE_MS) : resueltoDesde.get(d.id) + RESUELTO_VISIBLE_MS;
+    return ` · se cierra en ${Math.max(0, Math.ceil((hasta - ahora) / 1000))} s`;
+  }
+  setInterval(() => {
+    const ahora = Date.now();
+    chips.forEach(ch => {
+      const d = ch._duelo, b = ch.querySelector('.duelo-chip-txt');
+      if(!d || !b || ch._txtBase == null || d.estado !== 'resuelto') return;
+      const t = ch._txtBase + ocultoCuentaChipDe(d, ahora) + resueltoCuentaChip(d, ahora);
+      if(b.textContent !== t) b.textContent = t;
+    });
+  }, 1000);
   function dibujarChips(){
     const mostrar = new Map();
     const ahora = Date.now();
@@ -5354,7 +5376,7 @@ const Duelo = (() => {
       if(btxt.textContent && [...pasosEnEspera].some(k => k.startsWith(id + ':'))) return;
       el.className = 'duelo-chip' + (d.estado === 'resuelto' ? ' res' : '');
       el._txtBase = (ocultoPorOjo(d) ? '👁 ' : '') + (d.estado === 'resuelto' ? txt.replace(/ · ver$/, ' · duelo resuelto: clic para ver el detalle') : txt);   // 👁 lo ve solo porque el GM revela lo oculto
-      btxt.textContent = el._txtBase + ocultoCuentaChipDe(d, ahora);   // ⏱ (P421) la cuenta del duelo aparte, en corto (ocultoCuentaTick la pone al día)
+      btxt.textContent = el._txtBase + ocultoCuentaChipDe(d, ahora) + resueltoCuentaChip(d, ahora);   // ⏱ (P421) · ⏳ (2026-12-18) la cuenta del terminado la cuenta del duelo aparte, en corto (ocultoCuentaTick la pone al día)
       btxt.title = d.hab ? 'Ver la ejecución' : 'Ver el duelo';
       bx.title = enCurso(d) ? (d.hab ? 'Cancelar la ejecución' : 'Cancelar el duelo') : (d.hab ? 'Cerrar' : 'Terminar duelo');
     });
@@ -5835,7 +5857,7 @@ const Duelo = (() => {
     chips.forEach(ch => {
       const d = ch._duelo, b = ch.querySelector('.duelo-chip-txt');
       if(!d || !b || ch._txtBase == null || !esOculto(d) || !esMio(d.defensor)) return;
-      const t = ch._txtBase + ocultoCuentaChipDe(d, ahora);
+      const t = ch._txtBase + ocultoCuentaChipDe(d, ahora) + resueltoCuentaChip(d, ahora);
       if(b.textContent !== t) b.textContent = t;
     });
   }

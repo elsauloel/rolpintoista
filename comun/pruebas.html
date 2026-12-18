@@ -1278,7 +1278,7 @@ prueba('⚡ Enyetar A2: la fila entre tiradas (par completo, sin fila con el due
   const [t137, fl, du, mh] = await Promise.all(['../vtt-hexgrid/js/137-fila-duelo.js', 'flotantes.js', 'duelo.js', '../vtt-hexgrid/mapa.html'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
   igual([Duelo.parListo(d, 'pdg'), Duelo.parListo({...d, eva: {total: 2}}, 'pdg'), Duelo.parListo({crit: {d20: [4]}}, 'critico'), Duelo.filaOpciones({...d, eva: {total: 2}, ataque: {yeta: {por: 'x'}}}),
     /function dueloOpcionesFila\(d\)/.test(t137), /function dueloUsarFila\(d, o\)/.test(t137), /Duelo\.yetaPausar\(d\.id, y\)/.test(t137), /EN_FILA = \['enyetar-flotante'/.test(fl),
-    /Re-roll \(WC-Moneda\)/.test(du), /data-fila-abrir/.test(du), /Tenés algo para usar acá/.test(du), /js\/137-fila-duelo\.js\?v=/.test(mh), /yetaSubHtml\(d, y\)/.test(du)],
+    /Re-roll \(WC-Moneda\)/.test(du), /data-fila-abrir/.test(du), /Podés usar acá: <b>/.test(du), /js\/137-fila-duelo\.js\?v=/.test(mh), /yetaSubHtml\(d, y\)/.test(du)],
     [false, true, true, [], true, true, true, true, true, true, true, true, true]);
 });
 prueba('↩ Enyetar parte B: solo el último duelo terminado entra en la lista (no uno más viejo, ni la maldición, ni uno abierto)', () => {

@@ -2189,6 +2189,10 @@ function dueloElegirAreaMapa(msg){
     const {alc, mioA} = areaAlcance();
     if(mioA && distanciaHex(mioA, h) > alc && !(await AvisoCombate.preguntar(`Ese centro queda a ${distanciaHex(mioA, h)} casillas: fuera de tu alcance (${alc}). ¿Lanzar igual? (lo decide la mesa)`, {icono: '🌀', titulo: 'Fuera de alcance', si: 'Lanzar igual', no: 'Elegir otro'}))){ pedirCentro(); return; }
     if(mioC){ const d = distanciaHex(h, mioC); if(d < 1 || d > cAlc){ toast(cAlc === 1 ? 'Tiene que caer en una casilla pegada a quien la usa' : `Tiene que caer a ${cAlc} casillas o menos (no en la propia)`); pedirCentro(); return; } }
+    // 👁 El área de un creep, apuntada a una casilla que su bando no ve (2026-12-18, dueño: «hacelo con la casilla central»; js/03 creepsVen): avisa y deja seguir.
+    if(yo && yo.tipo === 'creep' && soyGM && typeof creepsVen === 'function' && !creepsVen({col: h.col, fila: h.fila})
+      && !(await AvisoCombate.preguntar('Ningún creep ve esa casilla: el centro del área queda fuera de la visión del bando (la luz del lugar, el cono de cada uno, lo que tapa la vista).\n\n¿Tirarlo igual? (lo decide la mesa)',
+        {icono: '👁', titulo: 'No la ven', si: 'Tirarlo igual', no: 'Elegir otra casilla'}))){ pedirCentro(); return; }
     lanzar(h);
   }, `<b>🌀 ${hab && hab.nombre ? esc(hab.nombre) + ': marcá el centro del área' : 'Elegí el centro del área'}</b> <span>clic en el mapa (${Combatiente.areaTxt(radio)}${mioC ? cAlc === 1 ? ', en una casilla pegada' : `, a ${cAlc} o menos` : ''}) · Esc o clic derecho cancelan</span>`, true, cancelado, areaCentroMarca());
   // 🟦 Dónde puede ir el centro (js/144): a `centroAlcance` (no la propia) o dentro de su alcance; fuera del alcance se puede igual (lo decide la mesa).

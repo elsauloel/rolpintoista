@@ -5110,4 +5110,6 @@ depende de la luz del escenario». Decidido (2026-12-18):
 - Solo con la niebla de guerra prendida. Código: `creepsVen` (`vtt-hexgrid/js/03`) y `dueloElegirObjetivoMapa` (`js/13`).
 - **La luz de los creeps** (hecha el mismo día): un creep con Luz portada (el Gusano de luz) ilumina su disco para todos y se lo ve de lejos
   en la oscuridad; su visión de más se suma a su radio. Uno oculto, en Sigilo o caído no alumbra.
-- Pendiente: las áreas (un hechizo de área apuntado a casillas a oscuras) todavía no avisan.
+- **Las áreas** (dueño, el mismo día: «hacelo con la casilla central»): un hechizo de área de un creep apuntado a una casilla central que su
+  bando no ve → «👁 No la ven» con «Tirarlo igual» / «Elegir otra casilla» (js/13, `dueloElegirAreaMapa`). Los conos y las líneas salen de
+  quien los tira: no preguntan.

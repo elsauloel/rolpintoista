@@ -11187,6 +11187,7 @@ prueba('👁 Los creeps atacan solo lo que ve su bando (2026-12-18, vtt-hexgrid/
   cierto(/const conLuz = \(t\.tipo === 'pj' && luzPortadaDe\(t\) > 0\)/.test(m03), 'la luz delata');
   cierto(/typeof creepsVen === 'function' && !creepsVen\(t\)[\s\S]{0,120}AvisoCombate\.preguntar\(`Ningún creep ve a/.test(m13) && /titulo: 'No lo ven', si: 'Atacar igual', no: 'Elegir otro'/.test(m13), 'el cartel');
   cierto(/!sueltoNoAtacable\(t\) && !noLoVen\(t\);/.test(m13), 'no brilla');
+  cierto(/!creepsVen\(\{col: h\.col, fila: h\.fila\}\)[\s\S]{0,300}titulo: 'No la ven', si: 'Tirarlo igual', no: 'Elegir otra casilla'/.test(m13), 'el área: la casilla central');
 });
 prueba('✨ La luz de los creeps (2026-12-18): el Gusano de luz publica luz 1 y visión +1 (CreepCalculo.vistaPub); el mapa la dibuja y la suma (js/03)', async () => {
   const g = CREEPS_BASE.find(c => c.nombre === 'Gusano de luz');

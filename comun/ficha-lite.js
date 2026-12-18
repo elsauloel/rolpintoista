@@ -41,6 +41,11 @@ const FichaLite = (() => {
 
   // Los extras de la franja de abajo (2026-10-04): Sigilo, Defensa especial y las resistencias elementales.
   const ELEM = {resfuego: 'fuego', reshielo: 'hielo', resrayo: 'rayo', restoxico: 'toxico', resacido: 'acido', resluz: 'luz', ressiniestro: 'siniestro'};
+  /* 🔥 Resistencias Y debilidades (2026-12-18, dueño: «si hay resistencias o debilidades a elementos, esta ficha lo muestra?»): antes solo salían las
+     mayores que 0. Ahora toda la que no es 0: negativa = débil (recibe más), 99 o más = inmune. */
+  const NOMBRE_EL = {resfuego: ['🔥', 'al fuego'], reshielo: ['❄', 'al hielo'], resrayo: ['⚡', 'a lo eléctrico'], restoxico: ['☠', 'a lo tóxico'], resacido: ['🧪', 'al ácido'], resluz: ['☀', 'a la luz'], ressiniestro: ['🌑', 'a lo siniestro']};
+  const elemExtra = (id, v, lineas) => { const [ic, a] = NOMBRE_EL[id] || ['', id];
+    return {etq: v < 0 ? `${ic} Débil ${a}` : v >= 99 ? `${ic} Inmune ${a}` : ETQ_EXTRA[id], valor: fmt(v), lineas: lineas || []}; };
   const ETQ_EXTRA = {sigilo: '🕶 Sigilo', armadmg: '✨ Defensa especial', resfuego: '🔥 Res. fuego', reshielo: '❄ Res. hielo', resrayo: '⚡ Res. eléctrica', restoxico: '☠ Res. tóxico', resacido: '🧪 Res. ácido', resluz: '☀ Res. luz', ressiniestro: '🌑 Res. siniestro'};
 
   /* 🔨 Lo que suma la familia del arma con ESA arma (2026-11-20, Maestría en armas pesadas y los guantes): el PdG al atacar (pdgt4/6/8/10, pdgdist) y el
@@ -159,7 +164,8 @@ const FichaLite = (() => {
         {etq: 'Despojos', valor: `${fmt(num(S.loot && S.loot.normal))} · ${fmt(num(S.loot && S.loot.magico))} · ${fmt(esp)}`,
           lineas: [{txt: 'Normales · mágicos · especiales: los materiales que soltaron los rivales. Las tiendas los compran y sirven para reparar.'}]},
         // Sigilo y las resistencias que no están en 0 (2026-10-04), con de dónde salen.
-        ...['sigilo', 'armadmg', ...Object.keys(ELEM)].filter(id => id === 'sigilo' || id === 'armadmg' || num(c.final[id]) > 0).map(id => ({etq: ETQ_EXTRA[id], valor: fmt(num(c.final[id])), lineas: lineasFicha(S, c, id).lineas})),
+        ...['sigilo', 'armadmg'].map(id => ({etq: ETQ_EXTRA[id], valor: fmt(num(c.final[id])), lineas: lineasFicha(S, c, id).lineas})),
+        ...Object.keys(ELEM).filter(id => num(c.final[id]) !== 0).map(id => elemExtra(id, num(c.final[id]), lineasFicha(S, c, id).lineas)),
       ],
     };
   }
@@ -247,7 +253,7 @@ const FichaLite = (() => {
       habilidades: habsLista(sc.habilidades, h => C.costoHabTxt ? C.costoHabTxt(sc, h) : '', sc.pasivas),
       extras: [{etq: ETQ_EXTRA.sigilo, valor: fmt(C.statValor(sc, 'sigilo')), lineas: []},
         {etq: ETQ_EXTRA.armadmg, valor: fmt(C.armadmgEfectiva(sc)), lineas: []},
-        ...Object.keys(ELEM).filter(el => C.resElemental && C.resElemental(sc, ELEM[el]) > 0).map(el => ({etq: ETQ_EXTRA[el], valor: fmt(C.resElemental(sc, ELEM[el])), lineas: []}))],
+        ...Object.keys(ELEM).filter(el => C.resElemental && num(C.resElemental(sc, ELEM[el])) !== 0).map(el => elemExtra(el, num(C.resElemental(sc, ELEM[el]))))],
     };
   }
   function invocacion(inv, duenoNombre){
@@ -265,7 +271,8 @@ const FichaLite = (() => {
       estados: estadosLista(inv.estados),
       habilidades: habsLista(inv.habilidades, h => I.costoHabTxt ? I.costoHabTxt(inv, h) : '', inv.pasivas),
       extras: [{etq: ETQ_EXTRA.sigilo, valor: fmt(I.statValor(inv, 'sigilo')), lineas: []},
-        ...['armadmg', ...Object.keys(ELEM)].filter(id => id === 'armadmg' || num(I.statValor(inv, id)) > 0).map(id => ({etq: ETQ_EXTRA[id], valor: fmt(num(I.statValor(inv, id))), lineas: []}))],
+        {etq: ETQ_EXTRA.armadmg, valor: fmt(num(I.statValor(inv, 'armadmg'))), lineas: []},
+        ...Object.keys(ELEM).filter(id => num(I.statValor(inv, id)) !== 0).map(id => elemExtra(id, num(I.statValor(inv, id))))],
     };
   }
 

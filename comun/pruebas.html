@@ -130,7 +130,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="grupo-botin.js?v=20261209buenos"></script>
 <script src="aviso-propuestas.js"></script>
 <script src="creep-editor.js?v=golpe1215"></script>
-<script src="ficha-lite.js?v=20261214hab1"></script>
+<script src="ficha-lite.js?v=debil1218"></script>
 <script src="pasivas.js?v=condor1217"></script>
 <script src="explota-morir.js?v=con1217"></script>
 <script src="skills-clase.js?v=estelas1215b"></script>
@@ -9691,6 +9691,11 @@ prueba('creep: Defensa con base a mano, equipo, estados y Armadura rota; resiste
   igual(m.defensa.lineas.map(l => [l.txt, l.val]), [['Base (cargada a mano)', 1], ['Peto', 3], ['Rodela', 1], ['Armadura rota', -2], ['Piel de escoria', 1]]);
   igual(m.crit[2].lineas.map(l => [l.txt, l.val]), [['Base (cargada a mano)', 1], ['Peto', 1]]);
   cierto(m.manos[0].lineas.some(l => l.txt === 'Al golpear: Envenenar'), 'falta el efecto al golpear del arma');
+});
+prueba('🔥 La ficha lite muestra las debilidades y las inmunidades elementales, no solo las resistencias (2026-12-18)', () => {
+  const sc = creepPrueba({resfuego: -2, reshielo: 3, resrayo: 99});
+  const ex = FichaLite.creep(sc).extras.map(x => x.etq + '=' + x.valor);
+  cierto(ex.includes('🔥 Débil al fuego=-2') && ex.includes('❄ Res. hielo=3') && ex.includes('⚡ Inmune a lo eléctrico=99') && !ex.some(x => /tóxico/.test(x)), ex.join(' | '));
 });
 prueba('invocación: arma, Defensa y estados; el HTML trae los tres orígenes y los botones', () => {
   const inv = InvCalculo.migrar({id: 'i', nombre: 'Lobo', con: 2, fue: 3, agl: 4, des: 2, esp: 1, armaNombre: 'Colmillo', armaTipo: 8, armaPeso: 2,

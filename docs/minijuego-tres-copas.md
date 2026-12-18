@@ -23,6 +23,7 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
 - **Se apuesta con doblones del espacio (DDE) reales** de la ficha.
 - **Parroquianos**: sí, personajes de la taberna que se sientan a jugar (los maneja el GM o juegan solos con su carácter).
 - **Por turnos**, no en tiempo real.
+- **Se puede subir un valor a elección** (dueño, 2026-12-18), además de los botones rápidos. Ya está en el boceto.
 - **Los dados se ven tirar** (dueño, 2026-12-18): animación de verdad y, al salir el máximo, la segunda tirada se ve aparte (en el boceto
   salía ya sumado, por ejemplo un d6 que mostraba 9, y confundía).
 - **Más clima**: animaciones, sonido de taberna, la crónica con frases; lo visual se ajusta al programarlo para la compu.

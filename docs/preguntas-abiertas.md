@@ -5150,3 +5150,7 @@ El dueño no está convencido todavía: se decide después de probarla con el gr
 entrada, y ese valor se toma como el promedio de lo que se juega (las subidas de los parroquianos se miden con él: la opción A, con la
 entrada puesta por un jugador). Falta definir: ¿una vez por mesa o en cada mano?, ¿el GM sigue abriendo la taberna y los jugadores solo
 eligen la entrada?
+**✅ Decidido (dueño, 2026-12-18):** en cada mano los jugadores tiran un d20 (empate: piedra, papel o tijera); el que ganó la mano
+anterior no tira. El que abre elige la entrada (como mucho el tope de la mesa, visible) y las subidas de los parroquianos se miden con
+ella (opción A). El GM abre la taberna. El tope es para todos: nadie pone en una mano más que el personaje sentado que menos tiene.
+Aplicado en `comun/tres-copas.js` y `taberna/taberna.js`.

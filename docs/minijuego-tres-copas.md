@@ -38,7 +38,20 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
     jugadores (20 para elegir, o uno escrito), así que las frases no llevan adjetivos con género.
   - Siempre con el tope del GM: nunca pone en la mano más que el personaje que menos tiene.
 - **Pozos aparte**: quien va con todo con menos solo puede ganar hasta lo que puso de cada uno.
-- **Tope del GM**: un parroquiano nunca pone en una mano más que el personaje que menos tiene.
+- **Tope para todos** (dueño, 2026-12-18; antes era solo para los parroquianos): en una mano nadie pone más que los doblones del personaje
+  sentado que menos tiene (se mide al repartir). El GM ve en «En la mesa» los doblones de cada uno en la mesa y en la ficha.
+- **¿Quién abre?** (dueño, 2026-12-18; P483): al empezar cada mano, los jugadores sentados tiran un d20 (botón «🎲 Tirar el d20 para ver
+  quién abre»); el que saca más abre. Empate: piedra, papel o tijera entre los empatados (si salen los tres signos o todos iguales, se
+  repite; si salen dos, siguen los que ganaron). El que abrió la mano anterior no tira esa vez (si es el único con plata, abre igual).
+  El que abre elige la entrada, como mucho el **tope de la mesa** (los doblones del personaje sentado que menos tiene), que se ve en la
+  mesa y en el panel del que abre («🔝 Tope de la mesa: N», con lo que era en la mano anterior si cambió). Las subidas y umbrales de los
+  parroquianos se miden con la entrada (×entrada/5): la mesa barata y la cara se sienten iguales. El GM tiene «⏩ Apurar el sorteo»
+  (tira, elige o pone la entrada por el que no contesta).
+- **Nombres de los parroquianos**: 30 para elegir (o uno escrito, o al azar), entre ellos El Mosqui, Damián Rieme, Lautaro Rivero, un
+  paisano, un sacerdote y una monja que juega fuerte.
+- **El GM acomoda la mesa** (dueño, 2026-12-18): en «En la mesa», cada parroquiano tiene ✏️ (nombre, personalidad y monedas; las monedas
+  no se tocan si está jugando una mano), ◀ ▶ (lo cambia de lugar con el de al lado; a cualquiera, no en medio de una mano) y «A la barra».
+  Al sentar uno, «🎲 Al azar» llena el nombre con uno libre de la lista (se puede volver a tirar o cambiar).
 - **Los dados**: el d20 y el d12 se ven solo los propios (los demás, cubilete tapado hasta el final); el d6 de todos. Ruedan en 3D cuando
   sale cada copa, y «invita la casa» rueda aparte con su cartel.
 - Probado con clics (GM + un jugador, dos parroquianos, dos manos, subir, cerrar) y la ficha cobró lo ganado.

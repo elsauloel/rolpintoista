@@ -44,7 +44,9 @@ const TresCopas = (() => {
   const NOMBRES_PARRO = ['El Tuerto', 'Un personaje misterioso', 'Una mujer voluptuosa', 'Una vieja con dos dientes', 'Un gordo sudado',
     'Un marinero con un loro', 'Un enano barbudo', 'Una encapuchada', 'Un viejo lobo de mar', 'Un tipo con un garfio', 'Una pelirroja tatuada',
     'Un pibe flaquito', 'Un robot oxidado', 'Una señora con sombrero', 'Un cura sospechoso', 'Una gitana con anillos', 'Un mercader pelado',
-    'Un soldado con una venda', 'Una moza de la taberna', 'Un bicho verde con antenas'];
+    'Un soldado con una venda', 'Una moza de la taberna', 'Un bicho verde con antenas',
+    'El Mosqui', 'Damián Rieme', 'Lautaro Rivero', 'Un paisano de boina y facón', 'Un sacerdote con olor a vino', 'Una paisana con su mate',
+    'Una capitana pirata retirada', 'Una cantora de tangos', 'Un contrabandista de especias', 'Una monja que juega fuerte'];
 
   const FR = {
     pasa: ['{n} golpea la mesa con los nudillos y pasa.', '{n} pasa sin decir nada.', '{n} bosteza y pasa.'],
@@ -61,7 +63,7 @@ const TresCopas = (() => {
   // ---------- La mesa ----------
   function mesaNueva({ante} = {}){
     return {v: 1, ante: Math.max(1, Math.round(Number(ante) || 5)), casa: CASA, mano: 0, dealer: 0, fase: 'espera', copa: 0, turno: -1, apuesta: 0,
-      act: [], pozo: 0, tope: 0, sillas: [], log: ['El tabernero abre la mesa de Tres copas.'], ganan: [], mostrar: false, liquidada: true, paso: 0, tiro: {n: 0, copa: 0}, pagos: []};
+      act: [], pozo: 0, tope: 0, sillas: [], log: ['El tabernero abre la mesa de Tres copas.'], ganan: [], mostrar: false, liquidada: true, paso: 0, tiro: {n: 0, copa: 0}, pagos: [], sorteo: null, abre: '', abrioAntes: ''};
   }
   function silla({tipo, uid, fichaId, n, f, pers}){
     return {id: tipo === 'parro' ? 'p-' + Math.random().toString(36).slice(2, 8) : 'f-' + String(fichaId || uid || ''), tipo: tipo === 'parro' ? 'parro' : 'pj',
@@ -93,6 +95,7 @@ const TresCopas = (() => {
     if(D.fase === 'fin' && !D.liquidada) return {error: 'Esperá a que el tabernero pague la mano.'};
     D.sillas.splice(i, 1);
     log(D, `${s.n} se levanta de la mesa${s.tipo === 'pj' ? ` con ${s.f} doblones` : ''}.`);
+    if(D.fase === 'sorteo' || D.fase === 'apertura') revisarSorteo(D, id);
     return {ok: true};
   }
 
@@ -100,11 +103,12 @@ const TresCopas = (() => {
   const juegan = D => D.sillas.map((s, i) => i).filter(i => D.sillas[i].juega);
   const vivos = D => juegan(D).filter(i => !D.sillas[i].fuera);
   const suma = s => s.d.reduce((a, v, k) => a + (v || 0) + (s.x[k] || 0), 0);
-  // Lo que todavía puede poner en esta mano (el parroquiano, con el tope).
+  // Lo que todavía puede poner en esta mano. El tope es para TODOS (dueño, 2026-12-18): en una mano nadie pone más que los doblones del
+  // personaje sentado que menos tiene (`D.tope`, al repartir).
   function efectivo(D, i){
     const s = D.sillas[i];
     if(!s) return 0;
-    return s.tipo === 'parro' ? Math.max(0, Math.min(s.f, D.tope - s.total)) : s.f;
+    return Math.max(0, Math.min(s.f, D.tope - s.total));
   }
   function puedeEmpezar(D){
     if(D.fase === 'apuesta') return {error: 'Ya hay una mano en juego.'};
@@ -118,13 +122,18 @@ const TresCopas = (() => {
     return {ok: true};
   }
   // Una mano nueva (sobre la misma mesa): saca a los que se levantaron, cobra la entrada, tira la primera copa y abre la ronda.
-  function manoNueva(D, rnd){
+  // `o.ante`: la entrada que eligió quien abre; `o.abre`: el id de su silla (reparte él: habla primero el de al lado).
+  function manoNueva(D, rnd, o){
+    o = o || {};
+    const anteAntes = D.ante;
+    if(o.ante != null) D.ante = Math.max(1, Math.round(Number(o.ante) || 1));
     const p = puedeEmpezar(D);
-    if(p.error) return p;
+    if(p.error){ D.ante = anteAntes; return p; }
     const antes = D.sillas.length;
     D.sillas = D.sillas.filter(s => !s.sale);
     if(D.mano > 0 && D.sillas.length) D.dealer = (D.dealer + 1) % D.sillas.length;
     if(antes !== D.sillas.length) D.dealer = 0;
+    if(o.abre){ const k = D.sillas.findIndex(s => s.id === o.abre); if(k >= 0) D.dealer = k; }
     D.mano += 1; D.fase = 'apuesta'; D.pozo = 0; D.ganan = []; D.mostrar = false; D.liquidada = false; D.pagos = [];
     const pjs = D.sillas.filter(s => s.tipo === 'pj' && s.f >= D.ante);
     D.tope = Math.min(...pjs.map(s => s.f));
@@ -253,6 +262,118 @@ const TresCopas = (() => {
     return D.sillas.filter(s => s.tipo === 'pj' && s.juega).map(s => ({id: s.id, uid: s.uid, fichaId: s.fichaId, n: s.n, delta: s.f - s.fIni})).filter(x => x.delta !== 0);
   }
 
+  // ---------- 🎲 Quién abre la mano (dueño, 2026-12-18) ----------
+  // Antes de cada mano, los personajes sentados tiran un d20: el que saca más abre la mano y elige la entrada (con ella se miden las
+  // subidas de los parroquianos). Empate: piedra, papel o tijera entre los empatados. El que abrió la mano anterior no entra en la
+  // disputa (salvo que no haya nadie más). Los parroquianos no tiran.
+  const PPT = {piedra: {icono: '✊', nombre: 'piedra', gana: 'tijera'}, papel: {icono: '✋', nombre: 'papel', gana: 'piedra'}, tijera: {icono: '✌', nombre: 'tijera', gana: 'papel'}};
+  // ¿Se puede sortear? (dos con monedas, al menos un personaje).
+  function puedeSortear(D){
+    if(D.fase === 'apuesta') return {error: 'Ya hay una mano en juego.'};
+    if(D.fase === 'fin' && !D.liquidada) return {error: 'Falta que el tabernero pague la mano anterior.'};
+    const quedan = D.sillas.filter(s => !s.sale && s.f >= 1);
+    if(!quedan.some(s => s.tipo === 'pj')) return {error: 'Hace falta al menos un personaje con doblones.'};
+    if(quedan.length < 2) return {error: 'Hacen falta dos con monedas.'};
+    return {ok: true};
+  }
+  function iniciarSorteo(D){
+    const p = puedeSortear(D);
+    if(p.error) return p;
+    D.sillas = D.sillas.filter(s => !s.sale);
+    const pjs = D.sillas.filter(s => s.tipo === 'pj' && s.f >= 1).map(s => s.id);
+    const sin = pjs.filter(id => id !== D.abrioAntes);
+    const quienes = sin.length ? sin : pjs;
+    D.fase = 'sorteo'; D.abre = ''; D.turno = -1; D.ganan = []; D.mostrar = false; D.pozo = 0;
+    D.sillas.forEach(s => { Object.assign(s, {d: [null, null, null], x: [0, 0, 0], puesto: 0, total: 0, juega: false, fuera: true}); });
+    D.sorteo = {quienes, tiros: {}, ppt: null};
+    log(D, `— Mano ${D.mano + 1}: ¿quién abre? —`);
+    if(D.abrioAntes && sin.length && sin.length < pjs.length) log(D, `${(D.sillas.find(s => s.id === D.abrioAntes) || {}).n || 'Quien abrió'} abrió la mano anterior: esta vez no tira.`);
+    D.paso = (D.paso || 0) + 1;
+    return revisarSorteo(D);
+  }
+  const nombreDe = (D, id) => (D.sillas.find(s => s.id === id) || {}).n || '?';
+  function ganaSorteo(D, id){
+    D.fase = 'apertura'; D.abre = id; D.sorteo.ppt = null;
+    log(D, `${nombreDe(D, id)} abre la mano: elige la entrada.`);
+    return {ok: true};
+  }
+  // Mira si ya se puede decidir (todos tiraron, todos eligieron) y lo decide. `seFue`: la silla que se acaba de levantar.
+  function revisarSorteo(D, seFue){
+    if(!D.sorteo) return {};
+    const S = D.sorteo, sentado = id => D.sillas.some(s => s.id === id);
+    if(D.fase === 'apertura'){
+      if(seFue === D.abre){ D.fase = 'sorteo'; D.abre = ''; }   // el que abría se fue: se vuelve a sortear
+      else return {};
+    }
+    S.quienes = S.quienes.filter(sentado);
+    if(!S.quienes.length){ const r = iniciarSorteo(D); return r.error ? (D.fase = 'espera', r) : r; }
+    if(S.quienes.length === 1) return ganaSorteo(D, S.quienes[0]);
+    if(S.ppt){
+      S.ppt.quienes = S.ppt.quienes.filter(sentado);
+      if(S.ppt.quienes.length === 1) return ganaSorteo(D, S.ppt.quienes[0]);
+      if(!S.ppt.quienes.every(id => S.ppt.elige[id])) return {};
+      const signos = new Set(S.ppt.quienes.map(id => S.ppt.elige[id]));
+      const txt = S.ppt.quienes.map(id => `${nombreDe(D, id)} ${PPT[S.ppt.elige[id]].icono}`).join(' · ');
+      if(signos.size !== 2){
+        log(D, `${txt}: empate, otra vez.`);
+        S.ppt = {quienes: S.ppt.quienes, elige: {}, ronda: (S.ppt.ronda || 1) + 1};
+        D.paso = (D.paso || 0) + 1;
+        return {};
+      }
+      const [a, b] = [...signos], gana = PPT[a].gana === b ? a : b;
+      const siguen = S.ppt.quienes.filter(id => S.ppt.elige[id] === gana);
+      log(D, `${txt}: ${PPT[gana].nombre} gana.`);
+      if(siguen.length === 1) return ganaSorteo(D, siguen[0]);
+      S.ppt = {quienes: siguen, elige: {}, ronda: (S.ppt.ronda || 1) + 1};
+      log(D, `Siguen ${siguen.map(id => nombreDe(D, id)).join(' y ')}: piedra, papel o tijera.`);
+      D.paso = (D.paso || 0) + 1;
+      return {};
+    }
+    if(!S.quienes.every(id => S.tiros[id] != null)) return {};
+    const max = Math.max(...S.quienes.map(id => S.tiros[id]));
+    const top = S.quienes.filter(id => S.tiros[id] === max);
+    log(D, `🎲 ${S.quienes.map(id => `${nombreDe(D, id)}: ${S.tiros[id]}`).join(' · ')}.`);
+    if(top.length === 1) return ganaSorteo(D, top[0]);
+    S.ppt = {quienes: top, elige: {}, ronda: 1};
+    log(D, `Empate en ${max} entre ${top.map(id => nombreDe(D, id)).join(' y ')}: piedra, papel o tijera.`);
+    D.paso = (D.paso || 0) + 1;
+    return {};
+  }
+  function tirarSorteo(D, id, v){
+    if(D.fase !== 'sorteo' || !D.sorteo || D.sorteo.ppt) return {error: 'No es momento de tirar.'};
+    if(!D.sorteo.quienes.includes(id)) return {error: 'Esta vez no tirás.'};
+    if(D.sorteo.tiros[id] != null) return {error: 'Ya tiraste.'};
+    D.sorteo.tiros[id] = Math.max(1, Math.min(20, Math.round(Number(v) || 1)));
+    D.paso = (D.paso || 0) + 1;
+    return {ok: true, ...revisarSorteo(D)};
+  }
+  function elegirPPT(D, id, signo){
+    const P = D.sorteo && D.sorteo.ppt;
+    if(D.fase !== 'sorteo' || !P) return {error: 'No hay piedra, papel o tijera.'};
+    if(!P.quienes.includes(id)) return {error: 'No estás en el desempate.'};
+    if(P.elige[id]) return {error: 'Ya elegiste.'};
+    if(!PPT[signo]) return {error: '¿Piedra, papel o tijera?'};
+    P.elige[id] = signo;
+    D.paso = (D.paso || 0) + 1;
+    return {ok: true, ...revisarSorteo(D)};
+  }
+  // Lo más alto que puede elegir de entrada quien abre: lo que tiene el personaje sentado que menos tiene.
+  function anteMax(D){
+    const pjs = D.sillas.filter(s => s.tipo === 'pj' && s.f >= 1);
+    return pjs.length ? Math.min(...pjs.map(s => s.f)) : 1;
+  }
+  function abrirMano(D, id, ante, rnd){
+    if(D.fase !== 'apertura' || D.abre !== id) return {error: 'No te toca abrir.'};
+    const a = Math.round(Number(ante) || 0);
+    if(a < 1) return {error: 'La entrada es de al menos 1.'};
+    if(a > anteMax(D)) return {error: `La entrada no puede pasar de ${anteMax(D)} (lo que tiene el que menos tiene).`};
+    log(D, `${nombreDe(D, id)} pone la entrada en ${a}.`);
+    D.abrioAntes = id; D.sorteo = null;
+    return manoNueva(D, rnd, {ante: a, abre: id});
+  }
+  // Las subidas de los parroquianos se miden con la entrada (P483: con entrada 5, como siempre; con 20, cuatro veces más).
+  const escala = D => Math.max(0.2, (Number(D.ante) || 5) / 5);
+
   // ---------- Los parroquianos ----------
   // Qué tan bien viene (lo que sabe de su mano contra lo que se ve de los demás): positivo = mejor que el mejor rival.
   function fuerza(D, i){
@@ -271,10 +392,11 @@ const TresCopas = (() => {
     const dif = D.apuesta - s.puesto, ef = efectivo(D, i), libre = Math.max(0, ef - dif);
     let q = fuerza(D, i);
     let tipo = 'igu', m = 0;
-    const sube = n => { const v = Math.min(libre, Math.max(1, Math.round(n))); if(v > 0){ tipo = 'sub'; m = v; } };
+    const k = escala(D);
+    const sube = n => { const v = Math.min(libre, Math.max(1, Math.round(n * k))); if(v > 0){ tipo = 'sub'; m = v; } };
     switch(s.pers){
-      case 'bocon': if(q > 2) sube(3 + rnd() * 4); else if(q < -6 && dif > 3) tipo = 'ret'; break;
-      case 'ventajera': if(rnd() < 0.2) q += 8; if(q > 3) sube(2 + q / 2 + rnd() * 3); else if(q < -4 && dif > 2) tipo = 'ret'; break;
+      case 'bocon': if(q > 2) sube(3 + rnd() * 4); else if(q < -6 && dif > 3 * k) tipo = 'ret'; break;
+      case 'ventajera': if(rnd() < 0.2) q += 8; if(q > 3) sube(2 + q / 2 + rnd() * 3); else if(q < -4 && dif > 2 * k) tipo = 'ret'; break;
       case 'timbero': { const r = s.racha || 0; if(q > 0 || rnd() < 0.15 * r) sube(2 + r * 2 + rnd() * 3); else if(dif > ef * 0.6 && q < -8) tipo = 'ret'; break; }
       case 'borracho': { const t = rnd(); if(dif > 0 && t < 0.1) tipo = 'ret'; else if(t < 0.45) sube(1 + rnd() * 8); break; }
       case 'rico': if(rnd() < 0.3) sube(5 + rnd() * 8); else if(q < -5 && dif > 0 && rnd() < 0.5) tipo = 'ret'; break;
@@ -296,7 +418,35 @@ const TresCopas = (() => {
     return libres.length ? azar(libres, rnd) : 'Parroquiano ' + (D.sillas.length + 1);
   }
 
+  // El GM edita un parroquiano sentado (dueño, 2026-12-18): nombre y personalidad cuando quiera; las monedas, salvo en medio de una mano
+  // que está jugando (ahí lo puesto ya cuenta).
+  function editarParro(D, id, {n, pers, f} = {}){
+    const s = D.sillas.find(x => x.id === id);
+    if(!s || s.tipo !== 'parro') return {error: 'No es un parroquiano de la mesa.'};
+    const nn = String(n == null ? s.n : n).trim().slice(0, 30) || s.n;
+    if(nn !== s.n && D.sillas.some(x => x !== s && x.n === nn)) return {error: 'Ya hay alguien con ese nombre en la mesa.'};
+    if(f != null && Math.round(Number(f)) !== s.f){
+      if(D.fase === 'apuesta' && s.juega) return {error: 'Está jugando esta mano: las monedas se cambian al terminarla.'};
+      s.f = Math.max(0, Math.round(Number(f) || 0));
+    }
+    if(nn !== s.n){ log(D, `${s.n} ahora es ${nn}.`); s.n = nn; }
+    if(pers && PERSONAS[pers]) s.pers = pers;
+    return {ok: true};
+  }
+  // El GM cambia de lugar a alguien (paso = -1 o +1 en la ronda de la mesa). No en medio de una mano: el turno va por lugar.
+  function moverSilla(D, id, paso){
+    if(D.fase === 'apuesta') return {error: 'Hay una mano en juego: se cambia de lugar al terminarla.'};
+    const n = D.sillas.length, i = D.sillas.findIndex(x => x.id === id);
+    if(i < 0 || n < 2) return {error: 'No se puede mover.'};
+    const j = (i + (paso < 0 ? -1 : 1) + n) % n;
+    const ids = D.sillas.map(x => x.id), gan = D.ganan.map(k => ids[k]), dea = ids[D.dealer];
+    [D.sillas[i], D.sillas[j]] = [D.sillas[j], D.sillas[i]];
+    const pos = x => D.sillas.findIndex(y => y.id === x);
+    D.ganan = gan.map(pos).filter(k => k >= 0); D.dealer = Math.max(0, pos(dea));
+    return {ok: true};
+  }
   return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
-    suma, vivos, juegan, repartir, deltas, fuerza, decidir, nombreParro, log};
+    suma, vivos, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
+    PPT, puedeSortear, iniciarSorteo, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla};
 })();
 if(typeof module !== 'undefined') module.exports = TresCopas;

@@ -149,7 +149,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=20261218tc4"></script>
+<script src="tres-copas.js?v=20261218tc7"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -16412,6 +16412,44 @@ grupo('Tres copas');
     igual([D.pozo, D.sillas.map(s => s.f), D.fase, D.copa], [10, [25, 15], 'apuesta', 0]);
     cierto(D.sillas.every(s => s.d[0] >= 1 && s.d[0] <= 20 && (s.d[0] === 20 ? s.x[0] >= 1 : s.x[0] === 0)));
   });
+  prueba('el tope es para todos: un jugador rico tampoco pone más que lo del más pobre', () => {
+    const D = mesa([12, 90]);
+    TresCopas.manoNueva(D, semilla(3));
+    igual([TresCopas.efectivo(D, 0), TresCopas.efectivo(D, 1)], [7, 7]);
+  });
+  prueba('quién abre: tiran los jugadores (no los parroquianos), empate con piedra, papel o tijera', () => {
+    const D = mesa([30, 50], [[40, 'rico']]);
+    TresCopas.iniciarSorteo(D);
+    igual([D.fase, D.sorteo.quienes], ['sorteo', ['f-f0', 'f-f1']]);
+    TresCopas.tirarSorteo(D, 'f-f0', 15); TresCopas.tirarSorteo(D, 'f-f1', 15);
+    cierto(!!D.sorteo.ppt);
+    TresCopas.elegirPPT(D, 'f-f0', 'papel'); TresCopas.elegirPPT(D, 'f-f1', 'papel');
+    igual(D.sorteo.ppt.ronda, 2);
+    TresCopas.elegirPPT(D, 'f-f0', 'papel'); TresCopas.elegirPPT(D, 'f-f1', 'piedra');
+    igual([D.fase, D.abre, TresCopas.anteMax(D)], ['apertura', 'f-f0', 30]);
+    cierto(!!TresCopas.abrirMano(D, 'f-f0', 31).error);
+    TresCopas.abrirMano(D, 'f-f0', 10, semilla(2));
+    igual([D.fase, D.ante, D.pozo], ['apuesta', 10, 30]);
+  });
+  prueba('el que abrió la mano anterior no tira en la siguiente (salvo que no quede nadie más)', () => {
+    const D = mesa([30, 50, 40]);
+    D.abrioAntes = 'f-f1';
+    TresCopas.iniciarSorteo(D);
+    igual(D.sorteo.quienes, ['f-f0', 'f-f2']);
+    const E = mesa([30], [[40, 'rico']]);
+    E.abrioAntes = 'f-f0';
+    TresCopas.iniciarSorteo(E);
+    igual([E.fase, E.abre], ['apertura', 'f-f0']);
+  });
+  prueba('las subidas de los parroquianos se miden con la entrada', () => {
+    const D = mesa([400, 400], [[400, 'rico']]);
+    TresCopas.manoNueva(D, semilla(4), {ante: 50});
+    const i = D.sillas.findIndex(s => s.tipo === 'parro');
+    D.turno = i;
+    const subidas = [];
+    for(let k = 1; k < 200; k++){ const d = TresCopas.decidir(D, i, semilla(k)); if(d.tipo === 'sub') subidas.push(d.m); }
+    cierto(subidas.length > 0 && Math.min(...subidas) >= 50);
+  });
   prueba('el parroquiano nunca pone en una mano más que lo que tenía el jugador más pobre', () => {
     const D = mesa([12, 40], [[200, 'rico']]);
     TresCopas.manoNueva(D, semilla(3));
@@ -16459,6 +16497,20 @@ grupo('Tres copas');
         D.liquidada = true;
       }
     }
+  });
+  prueba('el GM edita y mueve a un parroquiano sentado', () => {
+    const D = mesa([40, 30], [[40, 'prudente']]);
+    const p = D.sillas.find(s => s.tipo === 'parro'), i0 = D.sillas.indexOf(p);
+    igual(!!TresCopas.editarParro(D, p.id, {n: 'El Mosqui', pers: 'borracho', f: 55}).ok, true);
+    igual([p.n, p.pers, p.f], ['El Mosqui', 'borracho', 55]);
+    igual(!!TresCopas.editarParro(D, D.sillas[0].id === p.id ? D.sillas[1].id : D.sillas[0].id, {n: 'X'}).error, true);
+    const otro = D.sillas[(i0 + 1) % D.sillas.length].id;
+    igual(!!TresCopas.moverSilla(D, p.id, 1).ok, true);
+    igual(D.sillas[(i0 + 1) % D.sillas.length].id, p.id); igual(D.sillas[i0].id, otro);
+    TresCopas.manoNueva(D, semilla(3));
+    igual(!!TresCopas.moverSilla(D, p.id, 1).error, true);
+    if(p.juega) igual(!!TresCopas.editarParro(D, p.id, {f: 3}).error, true);
+    igual(!!TresCopas.editarParro(D, p.id, {pers: 'rico'}).ok, true);
   });
   prueba('nadie se retira si puede pasar gratis', () => {
     const D = mesa([40, 40], [[40, 'prudente']]);

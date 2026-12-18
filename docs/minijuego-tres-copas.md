@@ -46,5 +46,7 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
   - que los parroquianos **jueguen solos según su personalidad** (el GM los sienta y les pone voz, pero no decide las apuestas), o que el
     GM tome uno a mano con ese tope;
   - **personalidades** con su forma de apostar y un **tic** que sale en la crónica y delata (o miente) cómo viene su mano: el Prudente, el
-    Bocón, la Ventajera, el Borracho, el Rico aburrido;
+    Bocón, la Ventajera, el Timbero, el Borracho, el Rico aburrido (dueño: «me gusta la idea de parroquianos con personalidades»; el
+    Borracho **no** pierde el turno: apuesta a lo loco y su tic no sirve para leerlo; el Timbero no se sabe retirar y sube más cuando viene
+    ganando);
   - ganarle a un parroquiano puede dar, además de doblones, **un rumor o una pista** (gancho para la historia).

@@ -11196,6 +11196,17 @@ prueba('🌫 La niebla propia del GM (2026-12-18, vtt-hexgrid/js/178): solo GM; 
   cierto(/if\(nieblaPropiaYa\) nieblaPropiaDibujar\(z, a, b\);/.test(m05) && /!nieblaAplica\(\) && !nieblaPropiaYa\) pintarNiebla\(\);/.test(m05), 'el dibujo, encima de los tokens, sin la insinuada');
   cierto(/id="btn-niebla-propia"/.test(mh) && /js\/178-niebla-gm\.js\?v=/.test(mh), 'el botón del 👁');
 });
+prueba('🗂 La columna de avisos de la vista y ▶ Siguiente del GM con el orden plegado (2026-12-18, vtt-hexgrid/js/179, js/04, js/06): un solo lugar y una sola forma; los carteles viejos, fuera', async () => {
+  const fs = ['179-avisos-vista', '178-niebla-gm', '03-asistente-trampa', '02-modo-niebla-sigilo', '124-zonas-riesgo', '177-vista-enemiga', '04-mantenimiento-e-iniciativa', '06-mouse'];
+  const txt = await Promise.all([...fs.map(f => `../vtt-hexgrid/js/${f}.js`), '../vtt-hexgrid/mapa.html', '../vtt-hexgrid/mapa.css'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
+  const [m179, m178, m03, m02, m124, m177, m04, m06, mh, mc] = txt;
+  cierto(/const AV_ORDEN = \['niebla-propia', 'como-jugador', 'revelando', 'riesgo', 'vista-enemiga', 'lentes'\];/.test(m179), 'el orden fijo');
+  cierto([[m178, 'niebla-propia'], [m03, 'como-jugador'], [m03, 'revelando'], [m124, 'riesgo'], [m177, 'vista-enemiga'], [m02, 'lentes']].every(([t, id]) => t.includes(`avisoVista('${id}'`)), 'cada cartel usa la columna');
+  cierto(!/riesgo-aviso|vista-enemiga-aviso|lentes-aviso|ojo-revelando-cartel|banner-niebla-propia|banner-como-jugador/.test(txt.join('')), 'los carteles viejos, fuera');
+  cierto(mh.indexOf('js/179-avisos-vista.js') > 0 && mh.indexOf('js/179-avisos-vista.js') < mh.indexOf('js/01-base-y-mapas.js') && /#avisos-vista\{/.test(mc), 'se carga antes que js/01');
+  cierto(/function turnoDelGM\(\)/.test(m04) && /iniciativaPlegada && turnoDelGM\(\)/.test(m04) && /id="ini-siguiente-cab"/.test(mh), '▶ Siguiente en la barra plegada');
+  cierto(/modoMapa === 'combate' && typeof turnoDelGM === 'function' \? turnoDelGM\(\)/.test(m06), 'la C, al que tiene el turno');
+});
 prueba('↺ Resetear un creep (2026-12-18, CreepCalculo.resetear): vida, SP y No2 llenos, sin los estados que le pusieron (quedan los «no vence» que trae), cooldowns como al empezar y sin lo que anota un combate', () => {
   const g = structuredClone(CREEPS_BASE.find(c => c.nombre === 'Gusano de luz').datos);
   const n0 = CreepCalculo.normalizar(structuredClone(g));

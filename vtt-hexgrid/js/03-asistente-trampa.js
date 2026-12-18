@@ -389,16 +389,9 @@ function renderOjo(){
   b.textContent = ojoRevelando ? '👁 Ocultar de nuevo' : '👁 Revelar lo oculto';
   // 👁 (2026-11-24, dueño: «revisemos bien qué hace exactamente revelar lo oculto»): mientras está prendido, un cartelito fijo arriba del mapa
   // (el botón del ojo solo se ponía rojo); lo que se ve solo por eso lleva un contorno rojo punteado y un 👁 (reveladoPorOjo, js/05).
-  let cartel = document.getElementById('ojo-revelando-cartel');
-  if(ojoRevelando && !cartel){
-    cartel = document.createElement('div');
-    cartel.id = 'ojo-revelando-cartel';
-    cartel.title = 'Ves a los personajes e invocaciones en sigilo, invisibles o adentro de una nube, las trampas de los jugadores, los duelos y las áreas de un escondido y lo que hacen. Lo que ves solo por esto lleva un contorno rojo punteado y un 👁. Los mensajes secretos entre jugadores siguen privados.';
-    cartel.innerHTML = '👁 Revelando lo oculto <button type="button">Apagar</button>';
-    cartel.querySelector('button').onclick = () => $('#btn-ojo').click();
-    document.body.appendChild(cartel);
-  }
-  if(cartel) cartel.hidden = !ojoRevelando;
+  avisoVista('revelando', ojoRevelando ? {icono: '👁', titulo: 'Revelando lo oculto', detalle: 'Lo que ves solo por esto lleva un contorno rojo punteado y un 👁.',
+    color: '#D8524B', accion: 'Apagar', alAccion: () => $('#btn-ojo').click(),
+    globo: 'Ves a los personajes e invocaciones en sigilo, invisibles o adentro de una nube, las trampas de los jugadores, los duelos y las áreas de un escondido y lo que hacen. Los mensajes secretos entre jugadores siguen privados.'} : null);   // 🗂 js/179
 }
 /* 👁 ¿Esta pantalla ve esto SOLO porque el GM está revelando lo oculto? (2026-11-24): se mira lo mismo con el ojo apagado. Sirve para marcarlo
    distinto (el token y la trampa con un contorno rojo punteado y un 👁; el área en rojo; la fila del orden de turnos y el duelo con un 👁).
@@ -842,8 +835,8 @@ function renderNiebla(){
   b.title = nieblaActiva ? 'Apagar la niebla de guerra en este mapa' : 'Prender la niebla de guerra en este mapa';
   j.hidden = false;   // 👁 ver como jugador: siempre (2026-10-14; antes solo con la niebla)
   j.textContent = nieblaComoJugador ? '👁 Viendo como jugador · volver' : '👁 Ver como jugador';
-  const bj = document.getElementById('banner-como-jugador');
-  if(bj) bj.hidden = !(soyGM && nieblaComoJugador);
+  avisoVista('como-jugador', soyGM && nieblaComoJugador ? {icono: '👁', titulo: 'Estás viendo el mapa como un jugador', detalle: 'Sin lo oculto y con su niebla.',
+    color: '#E0A458', accion: 'Volver', alAccion: () => $('#btn-niebla-jugador').click()} : null);   // 🗂 la columna de avisos (js/179)
   j.classList.toggle('primary', nieblaComoJugador);
   j.title = nieblaComoJugador ? 'Volver a verlo todo, como GM' : 'Ver el mapa como lo ve un jugador: sin lo oculto, con su niebla';
   $('#btn-ojo-menu').classList.toggle('activo', nieblaActiva || nieblaComoJugador || visionCreepsActiva || (typeof nieblaPropiaGM !== 'undefined' && nieblaPropiaGM));
@@ -914,15 +907,6 @@ function visionCreepsCalcular(){
   }
   return visionCreepsCache;
 }
-// El cartel de arriba mientras el GM ve como jugador (se toca para volver).
-(() => {
-  const b = document.createElement('button');
-  b.id = 'banner-como-jugador'; b.type = 'button'; b.hidden = true;
-  b.textContent = '👁 Estás viendo el mapa como un jugador · tocá para volver a verlo todo';
-  b.style.cssText = 'position:fixed;top:118px;left:50%;transform:translateX(-50%);z-index:40;padding:6px 14px;border-radius:999px;border:1px solid #E0A458;background:rgba(31,26,32,.92);color:#E0A458;font:600 12.5px "Space Grotesk",system-ui,sans-serif;cursor:pointer';
-  b.onclick = () => $('#btn-niebla-jugador').click();
-  document.body.appendChild(b);
-})();
 $('#btn-niebla-jugador').onclick = () => {
   nieblaComoJugador = !nieblaComoJugador;
   try{ localStorage.setItem('niebla-como-jugador', nieblaComoJugador ? '1' : ''); }catch(e){}

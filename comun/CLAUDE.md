@@ -2802,3 +2802,4 @@ versión parecida en más de una, es candidato a juntar.
 
 - **💬 Los consumibles de la Botonera dicen qué hacen al pasar el mouse** (2026-12-17, dueño; `comun/ficha-botonera.js` `tipConsumible`): el nombre y el
   botón «Consumir» (cinturón y mochila) llevan `TipEjecutar.attrs(nombre, detalle, ítem)`, el mismo globo que el «Ejecutar» de las habilidades.
+- **`aviso-combate.js`, achicar** (2026-12-18, P482): `AvisoCombate.mostrar` lleva «—» en la cabecera (salvo `minimizable: false`): la ventana se esconde, el fondo deja pasar los clics y abajo queda «… · ▲ Ver» para volver; la respuesta sigue pendiente. Esc con ella achicada la vuelve a abrir.

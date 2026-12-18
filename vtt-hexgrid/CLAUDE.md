@@ -61,6 +61,20 @@ forma del mapa»): también la 👹 Visión de los creeps del GM pasó a gris. *
 donde hace esa acción quede visible por una ronda entera»): `delatadasPjCeldas()` (js/82) = las casillas de los personajes e invocaciones delatados en
 esta ronda (la casilla, aunque se haya ido); la usan `creepsVen` (js/03), `visionCreepsCalcular` y el 👹. Probado en «Prueba · General» (J1, luz 12 y 2).
 
+**🗂 La columna de avisos de la vista** (2026-12-18, dueño: «unificar el lenguaje y ordenarlas en una columna vertical junto al log de la mesa»;
+`js/179-avisos-vista.js`, se carga antes que js/01): los carteles que dicen cómo mira esta pantalla son tarjetas iguales en `#avisos-vista` (arriba a la
+derecha del lienzo, pegada a la Mesa): ícono, título, detalle chico, botón a la derecha y el color en el borde izquierdo. `avisoVista(id, o | null)`, orden
+fijo `AV_ORDEN`: 🌫 Tu niebla (js/178) · 👁 Como jugador y 👁 Revelando (js/03, `renderNiebla` / `renderOjo`) · 🕵 Zonas de riesgo (js/124: con alguien en
+sigilo, la tarjeta violeta que late «Ver»; prendidas, la leyenda con «Ocultar»; el `#btn-vision-sigilo` de arriba queda escondido) · 👹 (js/177) · 👓
+lentes (js/02). Se retiraron `#riesgo-aviso`, `#vista-enemiga-aviso`, `#lentes-aviso`, `#ojo-revelando-cartel` y los banners de js/03 y js/178. Un
+cartel nuevo de este tipo va acá (sumar su id a `AV_ORDEN`).
+**▶ Siguiente con el orden plegado y la C del GM** (2026-12-18, dueño): `turnoDelGM()` (js/04) = el que juega es un creep, un token suelto del GM o un
+personaje/invocación que el GM controla (🎮, `bnManejo`). Con la lista achicada, la cabecera muestra `#ini-siguiente-cab` (lo mismo que ▶ Siguiente /
+↩ Volver). En combate, la C (js/06) centra en ese token antes que en el seleccionado.
+**— Achicar un aviso de combate** (2026-12-18, dueño, con el cartel «La línea de tiro está tapada»: «no me permite ver el mapa… debería poder
+minimizarlo»): todo `AvisoCombate.mostrar` (comun/aviso-combate.js) trae «—» en la cabecera: la ventana se va (el mapa se puede mirar y tocar) y abajo
+queda un botón «… · ▲ Ver» que la vuelve a abrir; sigue esperando la respuesta. Esc la vuelve a abrir. `minimizable: false` lo saca.
+
 **🌫 La niebla propia del GM** (2026-12-18, dueño: «una herramienta para probar como máster… que el GM tenga una niebla de guerra gris que le
 permita ver solamente lo que ve sus fichas, sus tokens»; `js/178-niebla-gm.js`): en el menú 👁, «🌫 Mi niebla (la de los creeps)» (`nieblaPropiaGM`,
 js/02, `localStorage` `niebla-propia-gm`). Encima de los tokens, la niebla gris sobre todo lo que no ven sus creeps (`visionCreepsCalcular`, js/03; un

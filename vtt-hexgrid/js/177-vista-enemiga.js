@@ -11,7 +11,6 @@
 let vistaEnemigaActiva = false;
 try{ vistaEnemigaActiva = localStorage.getItem('vista-enemiga') === '1'; }catch(e){}
 let vistaEnemigaCache = {firma: null, vistas: new Set(), cuantos: 0};
-let vistaEnemigaLeyendaTxt = null;
 
 const vistaEnemigaDisponible = () => !soyGM && typeof nieblaAplica === 'function' && nieblaAplica();
 // Los creeps que esta pantalla ve, vivos y despiertos.
@@ -60,16 +59,11 @@ function vistaEnemigaDibujar(z){
     ctx.strokeStyle = 'rgba(255,90,80,.55)'; ctx.lineWidth = 1.5 / z; ctx.stroke();
   }
 }
-function vistaEnemigaLeyenda(c){
-  const el = $('#vista-enemiga-aviso');
-  if(!el) return;
-  const txt = !c ? '' : c.cuantos
-    ? `👹 Lo que ven los creeps que ves: <span class="ve-rojo">rojo, te ven</span> · <span class="ve-oscuro">gris, su niebla</span><br><span class="ve-nota">Si llevás luz, te ven de más lejos. Desde donde atacás queda a su vista hasta que pase la ronda. Un creep que no ves no cuenta.</span>`
-    : `👹 No ves ningún creep: no hay visión enemiga para mostrar`;
-  if(txt === vistaEnemigaLeyendaTxt) return;
-  vistaEnemigaLeyendaTxt = txt;
-  el.hidden = !txt;
-  el.innerHTML = txt;
+function vistaEnemigaLeyenda(c){   // 🗂 su aviso, en la columna de la derecha (js/179)
+  avisoVista('vista-enemiga', !c ? null : c.cuantos
+    ? {icono: '👹', titulo: 'Lo que ven los creeps que ves', color: '#e0453f', accion: 'Apagar', alAccion: () => alternarVistaEnemiga(false),
+      detalle: '<span class="ve-rojo">rojo</span>: te ven · <span class="ve-oscuro">gris</span>: su niebla. Si llevás luz, te ven de más lejos; desde donde atacás quedás a su vista hasta que pase la ronda. Un creep que no ves no cuenta.'}
+    : {icono: '👹', titulo: 'No ves ningún creep', detalle: 'No hay visión enemiga para mostrar.', color: '#e0453f', accion: 'Apagar', alAccion: () => alternarVistaEnemiga(false)});
 }
 function renderBotonVistaEnemiga(){
   const b = $('#btn-vista-enemiga');

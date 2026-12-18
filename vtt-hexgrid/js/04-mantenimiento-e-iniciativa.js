@@ -1616,6 +1616,13 @@ function renderIniciativa(){
     finBtn.disabled = esperando;
     finBtn.textContent = esperando ? '⏳ Terminando…' : '✅ Terminar turno';
   }
+  // ▶ Siguiente en la cabecera (2026-12-18): con la lista achicada y el turno de alguien que juega el GM.
+  const sigCab = $('#ini-siguiente-cab');
+  if(sigCab){
+    const ver = !!(iniciativaPlegada && turnoDelGM() && !OrdenTurnos.porIniciar(iniciativa));
+    sigCab.hidden = !ver;
+    if(ver){ sigCab.textContent = iniciativa.libre ? '↩ Volver' : '▶ Siguiente'; sigCab.disabled = !!iniciandoCombate || !!pasandoRonda; }
+  }
   const filaAusente = turnoAusente ? `<div class="ini-fila activo ini-turno-ausente" title="${esc(turnoAusente)}: a quien le toca no lo ves en la lista">
       <span class="ini-ficha" style="border-color:#c9a227">👑</span><span class="ini-nombre">${esc(turnoAusente)}</span></div>` : '';
   if(!visibles.length && filaAusente) lista.innerHTML = filaAusente;
@@ -1689,6 +1696,18 @@ function renderIniciativa(){
    turno de ese token, hace ▶ Siguiente por él (iniciativaSiguiente: lo mismo que el botón del GM). La Crónica lo cuenta a todos:
    «Fulano terminó su turno» → «El GM pasó el turno». Si no hay ninguna pantalla del GM abierta, a los 20 s el botón se vuelve a habilitar. */
 let finTurnoPedido = null;   // {tokenId, paso, t}
+/* 👑 El turno lo juega la pantalla del GM (2026-12-18, dueño: «cuando es el turno de algún personaje controlado por el GM, que el botón de
+   siguiente también se vea en la barra cuando el menú está plegado», y la C lo centra): un creep, un token suelto del GM, o un personaje
+   (o su invocación) que el GM maneja con 🎮. Devuelve {id, t} o null. */
+function turnoDelGM(){
+  if(!soyGM || !iniciativa.orden.length) return null;
+  const id = iniciativa.libre ? iniciativa.libre.id : (iniciativa.orden[iniciativa.turno] || {}).id;
+  const t = id && tokens.get(id);
+  if(!t) return null;
+  if(t.tipo === 'creep') return {id, t};
+  if(t.fichaId){ const base = String(t.fichaId).split('~')[0]; return typeof bnManejo === 'function' && bnManejo(base) ? {id, t} : null; }
+  return t.duenoUid === (fbUsuario && fbUsuario.uid) ? {id, t} : null;
+}
 function finTurnoMio(){
   if(soyGM || !fbMiembro || !iniciativa.orden.length) return null;
   const id = iniciativa.libre ? iniciativa.libre.id : (iniciativa.orden[iniciativa.turno] || {}).id;
@@ -1771,6 +1790,8 @@ function conectarIniciativa(){
   if(traer) traer.onclick = iniciativaPonerTodos;
   const ordenar = $('#ini-ordenar');
   if(ordenar) ordenar.onclick = () => iniciativaOrdenar();   // (js/86; hasta el 2026-11-20 acá salía el cartel de la Prisa)
+  const sigCabB = $('#ini-siguiente-cab');
+  if(sigCabB) sigCabB.onclick = e => { e.stopPropagation(); iniciativaSiguienteBoton(); };
   const siguiente = $('#ini-siguiente');
   if(siguiente) siguiente.onclick = () => iniciativaSiguienteBoton();
   const pasarRonda = $('#ini-pasar-ronda');
@@ -1800,7 +1821,7 @@ window.addEventListener('resize', iniciativaEncuadrar);
   const caja = $('#iniciativa'), cab = $('#iniciativa-cab'), marco = $('#lienzo-caja');
   let arrastre = null, recienMovida = false;
   cab.addEventListener('pointerdown', e => {
-    if(e.button !== 0 || e.target.closest('input, #ini-fin-turno')) return;
+    if(e.button !== 0 || e.target.closest('input, #ini-fin-turno, #ini-siguiente-cab')) return;
     const r = caja.getBoundingClientRect(), m = marco.getBoundingClientRect();
     arrastre = {px: e.clientX, py: e.clientY, x: r.left - m.left, y: r.top - m.top, movio: false};
     cab.setPointerCapture(e.pointerId);
@@ -1829,7 +1850,7 @@ window.addEventListener('resize', iniciativaEncuadrar);
   // Clic (sin arrastrar): achica o agranda.
   cab.onclick = e => {
     if(recienMovida){ recienMovida = false; return; }
-    if(e.target.closest('input, #ini-fin-turno')) return;
+    if(e.target.closest('input, #ini-fin-turno, #ini-siguiente-cab')) return;
     iniciativaPlegada = !iniciativaPlegada;
     try{ localStorage.setItem('mapa-iniciativa-plegada', iniciativaPlegada ? '1' : ''); }catch(e2){}
     renderIniciativa();

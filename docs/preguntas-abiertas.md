@@ -5124,3 +5124,13 @@ casilla desde donde ataca un personaje queda a la vista de los creeps hasta que 
 Dueño: «una herramienta para probar como máster… que el GM tenga una niebla de guerra gris que le permita ver solamente lo que ve sus fichas, sus
 tokens». Hecho: «🌫 Mi niebla» en el menú 👁 del mapa (vtt-hexgrid/js/178). Decidido por Claude, a confirmar: anda aunque la niebla del mapa esté
 apagada; los tokens del GM (creeps y NPC) se ven siempre; la casilla delatada y la luz cuentan como en `creepsVen`.
+
+### P482 — 🗂 La columna de avisos de la vista, ▶ Siguiente plegado, la C y achicar los carteles ✅ (2026-12-18)
+Dueño: «estas tres notificaciones sobre niebla y visibilización estorban… unificar el lenguaje y ordenarlas en una columna vertical junto al log
+de la mesa»; «cuando es el turno de algún personaje controlado por el GM… el botón de siguiente también se vea en la barra cuando el menú está
+plegado»; «en modo combate… cuando apriete C, el mapa se centre en el token… cuyo turno está vigente»; del cartel de la línea de tiro: «no me permite
+ver el mapa… y no puedo minimizarlo». Hecho (vtt-hexgrid/js/179, js/04, js/06, comun/aviso-combate.js). Decidido por Claude, a confirmar:
+- El orden fijo de la columna: Tu niebla, Como jugador, Revelando, Zonas de riesgo, 👹, Lentes. El botón «🕵 Ver zonas de riesgo» de arriba se retiró:
+  pasó a ser la tarjeta violeta que late («Tenés a alguien en sigilo · Ver»).
+- «Lo juega el GM» = un creep, un token suelto del GM o un personaje/invocación que el GM controla con 🎮.
+- Todos los carteles de `AvisoCombate.mostrar` (no solo el del tiro) llevan el «—» para achicarse; Esc con uno achicado lo vuelve a abrir.

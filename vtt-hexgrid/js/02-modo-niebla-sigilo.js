@@ -582,8 +582,8 @@ async function mapaCambiarControl(fichaId, nombre, tomar){
 }
 // Cartel fijo: con el modo prendido, nada seleccionado y "Ver todas" apagado, recuerda cómo ver algo.
 function actualizarAvisoLentes(){
-  const el = $('#lentes-aviso');
-  el.hidden = !(verZonas && !seleccion && !lentesTodos) || (typeof zonasRiesgoPrendidas === 'function' && zonasRiesgoPrendidas());   // 🕵 con las Zonas de riesgo manda su cartel (js/124)
+  const ver = verZonas && !seleccion && !lentesTodos && !(typeof zonasRiesgoPrendidas === 'function' && zonasRiesgoPrendidas());   // 🕵 con las Zonas de riesgo manda su aviso (js/124)
+  avisoVista('lentes', ver ? {icono: '👓', titulo: 'Modo lentes', detalle: 'Seleccioná un token para ver su zona de riesgo, o tocá 👁 (debajo del 👓) para ver todas.', color: '#C98A4B'} : null);   // 🗂 js/179
 }
 
 /* ---------- Sigilo, paso 4: detección automática y avisos ----------

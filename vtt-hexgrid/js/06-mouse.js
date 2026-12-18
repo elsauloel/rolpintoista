@@ -975,6 +975,9 @@ document.addEventListener('keydown', e => {
   // propio (un jugador) o en los tuyos (GM), como el botón Centrar.
   if((e.key === 'c' || e.key === 'C') && !e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey && fbMiembro){
     e.preventDefault();
+    // 👑 (2026-12-18, dueño) En combate y con el turno de alguien que juega el GM, la C va a ese token.
+    const tg = modoMapa === 'combate' && typeof turnoDelGM === 'function' ? turnoDelGM() : null;
+    if(tg){ const cg = hexCentro(tg.t.col, tg.t.fila); centrarEn(cg.x, cg.y); pulsarTokens([tg.id]); return; }
     const tc = seleccion ? tokens.get(seleccion) : null;
     if(tc && (soyGM || puedoMover(tc))){ const cc = hexCentro(tc.col, tc.fila); centrarEn(cc.x, cc.y); pulsarTokens([seleccion]); }   // el GM en cualquiera; un jugador en un token suyo
     else centrarEnMios();

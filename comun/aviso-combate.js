@@ -25,7 +25,13 @@ const AvisoCombate = (() => {
       .aviso-combate-fondo .duelo-pie button:disabled{opacity:.55;cursor:default}
       .aviso-combate-fondo .duelo-paso.aviso-espera{border-style:dashed;opacity:.9}
       .aviso-combate-fondo .duelo-paso p{white-space:pre-line}
-      .aviso-combate-fondo .aviso-mano{font-size:13px;color:#c7cee2;background:#1a2030;border:1px dashed #39435c;border-radius:10px;padding:8px 12px}`;
+      .aviso-combate-fondo .aviso-mano{font-size:13px;color:#c7cee2;background:#1a2030;border:1px dashed #39435c;border-radius:10px;padding:8px 12px}
+      .aviso-combate-fondo .aviso-chip{display:none}
+      .aviso-combate-fondo.aviso-min{background:transparent;pointer-events:none;align-items:flex-end;padding-bottom:84px}
+      .aviso-combate-fondo.aviso-min .duelo-caja{display:none}
+      .aviso-combate-fondo.aviso-min .aviso-chip{display:inline-flex;align-items:center;gap:8px;pointer-events:auto;cursor:pointer;background:#141a26;color:#e6e9f2;border:1px solid #2d6cdf;
+        border-radius:999px;padding:8px 16px;font:700 14px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+      .aviso-combate-fondo.aviso-min .aviso-chip:hover{background:#1f2a40}`;
     document.head.appendChild(s);
   }
   function cerrar(){
@@ -65,9 +71,10 @@ const AvisoCombate = (() => {
     const v = o.veredicto && o.veredicto.grande ? o.veredicto : null;
     const botones = o.botones || [];
     const f = mismo ? abierto.el : document.createElement('div');
-    f.className = 'aviso-combate-fondo';
+    const achicada = mismo && f.classList.contains('aviso-min');
+    f.className = 'aviso-combate-fondo' + (achicada ? ' aviso-min' : '');
     f.innerHTML = `<div class="duelo-caja" role="dialog" aria-modal="true">
-      <div class="duelo-cab"><span>${e(o.icono || '⚔')} ${e(o.titulo || '')}</span>${o.soloBoton ? '' : '<div class="bt"><button type="button" data-aviso-x title="Cerrar">✕</button></div>'}</div>
+      <div class="duelo-cab"><span>${e(o.icono || '⚔')} ${e(o.titulo || '')}</span><div class="bt">${o.minimizable === false ? '' : '<button type="button" data-aviso-min title="Achicar para mirar el mapa (vuelve con el botón de abajo)">—</button>'}${o.soloBoton ? '' : '<button type="button" data-aviso-x title="Cerrar">✕</button>'}</div></div>
       <div class="duelo-cuerpo">
         ${pasos.length ? pasos.map((p, i) => `<div class="duelo-paso${p.espera ? ' aviso-espera' : ''}"><h4><span class="n">${i + 1}</span>${e(p.titulo || 'Qué pasó')}</h4><p>${p.html ? p.html : e(p.texto || '')}</p>${botonesPaso(p, i)}</div>`).join('')
           : o.texto ? `<div class="duelo-paso"><p>${e(o.texto)}</p></div>` : ''}
@@ -77,8 +84,12 @@ const AvisoCombate = (() => {
           ? botones.map((b, i) => `<button type="button" data-aviso-b="${i}"${b.id ? ` id="${e(b.id)}"` : ''}${b.sec ? ' class="sec"' : ''}${b.fila ? ' style="flex:1 1 100%;text-align:left;padding:7px 12px"' : ''}${b.titulo ? ` title="${e(b.titulo)}"` : ''}${b.deshabilitado ? ' disabled' : ''}>${e(b.texto)}${b.detalle ? `<small style="display:block;font-weight:400;font-size:12px;line-height:1.35;opacity:.88;margin-top:4px;white-space:normal;text-align:left">${e(b.detalle)}</small>` : ''}</button>`).join('')
           : `<button type="button" data-aviso-ok>${e(o.boton || 'Entendido')}</button>`}</div>`}
       </div>
-    </div>`;
+    </div><button type="button" class="aviso-chip" data-aviso-vuelve title="Volver a abrir">${e(o.icono || '⚔')} ${e(o.titulo || '')} · ▲ Ver</button>`;
     f.onclick = ev => {
+      // — Achicar (2026-12-18, dueño: «este menú no me permite ver el mapa para entender cuál es el obstáculo, y no puedo minimizarlo»):
+      // la ventana se va, el mapa queda libre y abajo queda un botón para volver a abrirla. Sigue esperando la respuesta.
+      if(ev.target.closest('[data-aviso-min]')){ f.classList.add('aviso-min'); return; }
+      if(ev.target.closest('[data-aviso-vuelve]')){ f.classList.remove('aviso-min'); const k = f.querySelector('[data-aviso-b]:not([disabled]),[data-aviso-ok]'); if(k) k.focus(); return; }
       const pb = ev.target.closest('[data-aviso-pb]');
       if(pb){ const [i, j] = String(pb.dataset.avisoPb).split(':').map(Number); const x = ((pasos[i] || {}).botones || [])[j]; if(x && x.alClic && !pb.disabled) x.alClic(); return; }
       const b = ev.target.closest('[data-aviso-b]');
@@ -93,7 +104,13 @@ const AvisoCombate = (() => {
     const ok = f.querySelector('[data-aviso-b]:not([disabled]),[data-aviso-pb]:not([disabled]),[data-aviso-ok]');
     if(ok) ok.focus();
   }
-  document.addEventListener('keydown', ev => { if(abierto && !abierto.escondido && ev.key === 'Escape'){ ev.stopImmediatePropagation(); if(!abierto.soloBoton) cerrar(); } }, true);
+  document.addEventListener('keydown', ev => {
+    if(abierto && !abierto.escondido && ev.key === 'Escape'){
+      ev.stopImmediatePropagation();
+      if(abierto.el.classList.contains('aviso-min')){ abierto.el.classList.remove('aviso-min'); return; }   // achicada: Esc la vuelve a abrir
+      if(!abierto.soloBoton) cerrar();
+    }
+  }, true);
 
   /* Los carteles que piden algo (tirar, decidir, esperar): el mismo marco, pero SIN oscurecer el mapa (hay que poder mirarlo, y en el dodge
      roll mover el token). cartel(clave, o) dibuja o redibuja el de esa clave; cartel(clave, null) lo saca. Varios a la vez se apilan.

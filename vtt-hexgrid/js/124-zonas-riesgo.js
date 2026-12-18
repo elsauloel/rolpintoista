@@ -16,7 +16,6 @@
    Reemplaza al «👁 Ver campo de visión de los rivales» del 2026-11-09 (js/79), que prendía los lentes con «ver todas»: con el token en sigilo
    seleccionado, los lentes mostraban solo SU cono (lo que vio el dueño). */
 let zonasRiesgoActivas = false;
-let zonasRiesgoLeyendaTxt = '';
 // ¿Esta pantalla maneja a este token? (sin mirar la pausa: mirar se puede siempre)
 function zonasRiesgoManejo(t){
   if(!t || !t.fichaId || !fbUsuario) return false;
@@ -92,14 +91,13 @@ function zonasRiesgoDibujar(z){
     ctx.strokeStyle = 'rgba(255,90,80,.98)'; ctx.lineWidth = 2.5 / z; ctx.stroke();
   }
 }
-function zonasRiesgoLeyenda(c){
-  const el = $('#riesgo-aviso');
-  if(!el) return;
-  const txt = zonasRiesgoActivas && c ? ZonasRiesgo.leyenda(esc(nombreDe(c.ref)), c.rivales.length, soyGM) : '';
-  if(txt === zonasRiesgoLeyendaTxt) return;
-  zonasRiesgoLeyendaTxt = txt;
-  el.hidden = !txt;
-  el.innerHTML = txt;
+function zonasRiesgoLeyenda(c){   // 🗂 su aviso, en la columna de la derecha (js/179); prendido manda sobre el «Ver» de renderBotonVisionSigilo
+  if(!(zonasRiesgoActivas && c)) return;
+  const de = `Zonas de riesgo de <b>${esc(nombreDe(c.ref))}</b>`;
+  avisoVista('riesgo', {icono: '🕵', titulo: de, color: '#e0453f', accion: 'Ocultar', alAccion: () => alternarVisionSigilo(false), globo: 'Ctrl + L',
+    detalle: c.rivales.length
+      ? '<span class="zr-rojo">■ rojo</span>: te descubren al entrar · <span class="zr-naranja">▨ naranja</span>: cada paso pide Percepción · sin color: libre' + (soyGM ? '' : ' <span class="zr-nota">(solo de los rivales que ves)</span>')
+      : (soyGM ? 'No hay ningún rival a la vista: no hay nada que pintar.' : 'No ves a ningún rival, así que no hay nada que pintar (puede haber rivales que no ves).')});
 }
 /* El botón de arriba (late mientras hay alguien en sigilo) y Ctrl + L (js/06). Los nombres `visionSigiloDisponible`, `renderBotonVisionSigilo` y
    `alternarVisionSigilo` son los que ya llamaban js/03 y js/06. */
@@ -108,16 +106,16 @@ function renderBotonVisionSigilo(){
   const b = $('#btn-vision-sigilo');
   if(!b) return;
   const hay = visionSigiloDisponible();
-  if(!hay && zonasRiesgoActivas){ zonasRiesgoActivas = false; zonasRiesgoLeyenda(null); pedirDibujo(); }
-  b.hidden = !hay;
-  b.classList.toggle('activo', hay && zonasRiesgoActivas);
-  b.textContent = hay && zonasRiesgoActivas ? '🕵 Ocultar zonas de riesgo (Ctrl + L)' : '🕵 Ver zonas de riesgo (Ctrl + L)';
+  if(!hay && zonasRiesgoActivas){ zonasRiesgoActivas = false; pedirDibujo(); }
+  b.hidden = true;   // 🗂 el botón de arriba se retiró: lo reemplaza su aviso en la columna de la derecha (js/179)
+  if(!hay) avisoVista('riesgo', null);
+  else if(!zonasRiesgoActivas) avisoVista('riesgo', {icono: '🕵', titulo: 'Tenés a alguien en sigilo', detalle: 'Mirá sus zonas de riesgo: solo lo que miran los rivales.',
+    color: '#7c5cff', latido: true, accion: 'Ver', alAccion: () => alternarVisionSigilo(true), globo: 'Ctrl + L'});
   if(typeof actualizarAvisoLentes === 'function') actualizarAvisoLentes();
 }
 function alternarVisionSigilo(prender){
   if(!visionSigiloDisponible()){ toast('🕵 Las zonas de riesgo son para cuando tenés a alguien en sigilo'); return; }
   zonasRiesgoActivas = typeof prender === 'boolean' ? prender : !zonasRiesgoActivas;
-  if(!zonasRiesgoActivas) zonasRiesgoLeyenda(null);
   renderBotonVisionSigilo(); if(typeof hudUbicar === 'function') hudUbicar(); pedirDibujo();
   toast(zonasRiesgoActivas ? '🕵 Zonas de riesgo a la vista: rojo = te descubren, naranja = tirada de Percepción, sin color = libre' : '🕵 Zonas de riesgo ocultas');
 }

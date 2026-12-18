@@ -1,7 +1,7 @@
 /* 🌫 La niebla propia del GM (2026-12-18, dueño: «una herramienta para probar como máster… activar la niebla de guerra propia… que el GM tenga
    una niebla de guerra gris que le permita ver solamente lo que ve sus fichas, sus tokens»).
    Solo el GM, por navegador (`nieblaPropiaGM`, js/02; `localStorage` `niebla-propia-gm`). Se prende en el menú 👁 («🌫 Mi niebla») y se apaga
-   ahí o tocando el cartel de arriba.
+   ahí o con el «Apagar» de su aviso en la columna de la derecha (js/179).
    - Sobre todo lo que sus creeps no ven, la niebla gris (solo la gris: «el GM ya sabe la forma del mapa»), encima de los tokens, como a un jugador.
      Lo que ven = `visionCreepsCalcular` (js/03: el cono y la luz de cada creep, lo que tapan los sólidos, la casilla desde donde atacó un personaje).
    - Un personaje, una invocación o un token suelto de un jugador se ve solo si los creeps lo ven: `tokenVisiblePorNiebla` (js/03) usa
@@ -31,8 +31,8 @@ function renderNieblaPropia(){
     btn.classList.toggle('primary', !!nieblaPropiaGM);
     btn.textContent = nieblaPropiaGM ? '🌫 Mi niebla · apagar' : '🌫 Mi niebla (la de los creeps)';
   }
-  const ban = $('#banner-niebla-propia');
-  if(ban) ban.hidden = !nieblaPropiaAplica();
+  avisoVista('niebla-propia', nieblaPropiaAplica() ? {icono: '🌫', titulo: 'Tu niebla: ves solo lo que ven tus creeps', detalle: 'En gris, lo que ningún creep ve. Los personajes que no ven, escondidos.',
+    color: '#9aa0b4', accion: 'Apagar', alAccion: () => alternarNieblaPropia(false)} : null);   // 🗂 la columna de avisos (js/179)
 }
 function alternarNieblaPropia(prender){
   nieblaPropiaGM = typeof prender === 'boolean' ? prender : !nieblaPropiaGM;
@@ -41,14 +41,5 @@ function alternarNieblaPropia(prender){
   toast(nieblaPropiaGM ? '🌫 Jugando con la niebla de tus creeps: solo ves lo que ellos ven' : '🌫 Volviste a verlo todo');
   renderNiebla(); pedirDibujo();
 }
-// El cartel de arriba mientras dura (se toca para volver a verlo todo).
-(() => {
-  const b = document.createElement('button');
-  b.id = 'banner-niebla-propia'; b.type = 'button'; b.hidden = true;
-  b.textContent = '🌫 Ves solo lo que ven tus creeps · tocá para volver a verlo todo';
-  b.style.cssText = 'position:fixed;top:118px;left:50%;transform:translateX(-50%);z-index:40;padding:6px 14px;border-radius:999px;border:1px solid #9aa0b4;background:rgba(31,26,32,.92);color:#c9cde0;font:600 12.5px "Space Grotesk",system-ui,sans-serif;cursor:pointer';
-  b.onclick = () => alternarNieblaPropia(false);
-  document.body.appendChild(b);
-})();
 if($('#btn-niebla-propia')) $('#btn-niebla-propia').onclick = () => alternarNieblaPropia();
 renderNieblaPropia();

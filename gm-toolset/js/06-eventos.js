@@ -132,6 +132,19 @@ document.addEventListener('click', async e => {
     preguntarBorrarTokensDeCreep(idBorrado);
     return;
   }
+  if(b.dataset.resetcreep){   // ↺ Resetear un creep (2026-12-18, dueño): como recién creado, para reciclarlo en otra pelea
+    const sc = S.creeps.find(s => s.id === b.dataset.resetcreep);
+    if(!sc) return;
+    const n = (sc.estados || []).filter(e => e && !(e.permanente && !e.jefeUnTurno && !/^sigilo$/i.test(String(e.nombre || '').trim()))).length;
+    Confirmar.preguntar(`¿Resetear a ${sc.nombre}? Queda como recién creado: vida, SP y No2 llenos${n ? `, sin sus ${n} estado${n === 1 ? '' : 's'}` : ', sin estados'} y los cooldowns como al empezar un combate. Su equipo, sus habilidades y su mapa no cambian.`,
+      {titulo: 'Resetear creep', icono: '↺', si: 'Resetear'}).then(ok => {
+      if(!ok) return;
+      const sacados = CreepCalculo.resetear(sc);
+      renderAll();
+      toast(`↺ ${sc.nombre} reseteado: vida, SP y No2 llenos${sacados ? `, ${sacados} estado${sacados === 1 ? '' : 's'} menos` : ''}, cooldowns como al empezar`);
+    });
+    return;
+  }
   if(b.dataset.dup){
     const idx = S.creeps.findIndex(s=>s.id===b.dataset.dup);
     if(idx < 0) return;

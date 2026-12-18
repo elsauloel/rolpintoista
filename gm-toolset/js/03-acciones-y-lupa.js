@@ -97,6 +97,7 @@ function cardHtml(sc){
       </div>
       <button class="verbtn" data-asistente="${sc.id}" title="Editar este creep con el asistente paso a paso (nombre, atributos, arma, defensa, habilidades…)">✎ Editar paso a paso</button>
       <button class="verbtn" data-dup="${sc.id}" title="Duplicar este creep">Duplicar</button>
+      <button class="verbtn" data-resetcreep="${sc.id}" title="Dejarlo como recién creado: vida, SP y No2 llenos, sin estados, cooldowns como al empezar un combate. Para usarlo otra vez en otra pelea.">↺ Resetear</button>
       <button class="verbtn" data-bib="${sc.id}" title="Guardar este creep en la biblioteca para usarlo en cualquier partida">📚 Biblioteca</button>
       <button class="xbtn" data-del="${sc.id}" title="Eliminar creep">×</button>
       <button type="button" class="iconbtn" data-cerrareditar="1" title="Cancelar (Esc): si cambiaste algo, pregunta antes de descartarlo">Cancelar</button>
@@ -270,6 +271,7 @@ function cardCompactoHtml(sc){
       <span class="lv-compacto">Lv ${fmt(num(sc.nivel))}</span>
       ${versionNuevaDeCreep(sc) ? `<button class="verbtn" data-versioncreep="${sc.id}" title="Alguien corrigió el creep de la biblioteca del que salió este: ver y decidir si actualizarlo">🔔</button>` : ''}
       <button class="verbtn" data-ver="${sc.id}">Ver</button>
+      <button class="verbtn" data-resetcreep="${sc.id}" title="Resetear: dejarlo como recién creado (vida, SP y No2 llenos, sin estados, cooldowns como al empezar un combate). Para usarlo otra vez en otra pelea.">↺</button>
       <button class="xbtn" data-del="${sc.id}" title="Eliminar creep">×</button>
     </div>
     <div class="mapa-fila">${mapaSelectHtml(sc, true)}</div>

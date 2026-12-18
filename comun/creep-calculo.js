@@ -1133,7 +1133,30 @@ const CreepCalculo = (() => {
 
   // 💨 Lo fijo que se suma al resultado de la tirada de Iniciativa (la Prisa: +5), con de dónde sale → {val, de} (2026-11-22).
   function iniFijo(sc){ return Combatiente.iniFijoDe(aportesMod(sc, Combatiente.INI_FIJO)); }
-  return {textoSinSP, iniFijo, defensas, migrarPielYMisiles, migrarCooldowns1217, CD_REV_1217, SOLO_CD, modoSP, spPct, spMax, spRegen, spActual, costoSpHab, costoApurar, nivelApurar, APURAR_COSTO, especialesEnMano, especialDanoTxt, sinNadaEnMano, talisman, auraMiedo, estandartes, estandarteMods, enLasManos, regenPasivas, masDanoElem, masDanoElemTodos, pasivaComprasCreep, BASE_CINTURON, cinturonUsado, capCinturon, cinturonLibre, cuantasEntran, opcionesCinturon, IT2_CREEP, DADOS_ARMA, ESCALA_TIPOS, DERIVED_STATS, STATS_TIRADA_IDS, STAT_LOOKUP, DERIVADOS_POR_ATTR, ATTR_NOMBRE, SLOT_MAP,
+  /* ↺ Resetear un creep (2026-12-18, dueño: «un botón que sea resetear creep, que lo deja como si estuviera recién creado, full vida, sin estados,
+     sin modificaciones… quise reciclar algunos creeps que había importado de un mapa anterior… tuve que cargarle manualmente el SP, el HP, alguno
+     me olvidé de resetearle los nitros, los cooldowns»). Sobre el creep (lo cambia y lo devuelve): vida, SP y No2 llenos; sin los estados que le
+     pusieron (quedan los que vienen con él, marcados «no vence», como el Cuero duro de una bestia); los cooldowns como al empezar un combate (las
+     lentas, activas); y se borra lo que anota un combate (ataques del turno, usos y cargas, el oro robado o perdido, la bronca, el golpe o el aguante
+     anunciado, el meteoro, ya cobrado). No toca su nombre, nivel, atributos, equipo, habilidades, imagen ni mapa. → cuántos estados le sacó. */
+  const RESET_BORRAR = ['ataquesArma', 'armaActiva', 'usosEspecial', 'cargasEsp', 'saqueUsado', 'descargada', 'oroRobado', 'oroPerdido', 'golpeListo',
+    'aguanteListo', 'finTurnoEn', 'inicioTurnoClave', 'finTurnoClave', 'emergenciaUsada', 'ultimoPego', 'resguardoTurno', 'meteoro', 'recompensado'];
+  function resetear(sc){
+    if(!sc) return 0;
+    const antes = (sc.estados || []).length;
+    sc.estados = (sc.estados || []).filter(e => e && e.permanente && !e.jefeUnTurno && !/^sigilo$/i.test(String(e.nombre || '').trim()));
+    RESET_BORRAR.forEach(k => { delete sc[k]; });
+    sc.ataquesTurno = 0;
+    if(sc.bronca && typeof sc.bronca === 'object') sc.bronca = {...sc.bronca, cuenta: 0};
+    sc.habilidades = (sc.habilidades || []).map(h => { if(!h || typeof h !== 'object') return h; const x = {...h, cdActual: h.cdArranca ? num(h.cd) : 0}; delete x.unaVezUsada; return x; });
+    let n = sc;
+    try{ n = normalizar(JSON.parse(JSON.stringify(sc))); }catch(err){}
+    sc.hp = num(n.hpMax) || num(sc.hpMax);
+    sc.nitros = nitrosMax(n);
+    sc.sp = spMax(n);
+    return antes - sc.estados.length;
+  }
+  return {resetear, textoSinSP, iniFijo, defensas, migrarPielYMisiles, migrarCooldowns1217, CD_REV_1217, SOLO_CD, modoSP, spPct, spMax, spRegen, spActual, costoSpHab, costoApurar, nivelApurar, APURAR_COSTO, especialesEnMano, especialDanoTxt, sinNadaEnMano, talisman, auraMiedo, estandartes, estandarteMods, enLasManos, regenPasivas, masDanoElem, masDanoElemTodos, pasivaComprasCreep, BASE_CINTURON, cinturonUsado, capCinturon, cinturonLibre, cuantasEntran, opcionesCinturon, IT2_CREEP, DADOS_ARMA, ESCALA_TIPOS, DERIVED_STATS, STATS_TIRADA_IDS, STAT_LOOKUP, DERIVADOS_POR_ATTR, ATTR_NOMBRE, SLOT_MAP,
     ARQUETIPOS, arquetiposAuto, arquetiposManual, arquetipos, arquetiposTxt, TIPOS_CRIATURA, TIPO_NOMBRE, TIPO_AYUDA, tipoNombre, tipoAyuda, tipoOro, TIPOS_CON_ARMA_NATURAL, TIPOITEM_LABEL, STAT_LABEL, itemParaCreep, magiaDeItem, vaAlEquipo, nombreLimpio, tipoDe, oroSugerido, valorNatural,
     trofeo, despojosDePrecio, dropsResumen, dropsFijos,
     correrTiposTexto, migrarObjTipos, migrarCreepTipos, migrarObjEspecial, migrarHabPdg, migrarCreepEspecial, slotDe,

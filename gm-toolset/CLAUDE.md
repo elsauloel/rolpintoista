@@ -578,3 +578,9 @@ creep. Lo usa el botón 📜 del token de un creep vinculado en el mapa.
 - **💥 Explota al morir** (2026-12-17, P477): `agregarPasivaACreep` (js/02) es async y, con una pasiva `configura: 'explota'`, pide la configuración
   (`configurarExplotaCreep` → `ExplotaMorir.pedir`); si el creep ya la tenía, la reconfigura en vez de sumarla otra vez. La fila de la pasiva lleva un
   ⚙ (`data-pasivacreep-config`) para cambiarla. La explosión la hace el mapa (vtt-hexgrid/js/175).
+
+- **↺ Resetear un creep** (2026-12-18, dueño: «lo deja como si estuviera recién creado, full vida, sin estados, sin modificaciones… quise reciclar
+  algunos creeps que había importado de un mapa anterior»): el ↺ de la tarjeta compacta y «↺ Resetear» en la ficha completa (`data-resetcreep`, js/06)
+  preguntan y llaman a `CreepCalculo.resetear(sc)` (comun/creep-calculo.js): vida, SP y No2 llenos; sin los estados que le pusieron (quedan los «no
+  vence» que trae, salvo el Sigilo); cooldowns como al empezar un combate (las lentas, activas); y borra lo que anota un combate (`RESET_BORRAR`: ataques
+  del turno, usos y cargas, oro robado o perdido, la bronca, el meteoro, `recompensado`…). No toca equipo, habilidades, imagen ni mapa.

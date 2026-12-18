@@ -54,7 +54,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
 <script src="combatiente.js?v=ciego1217"></script>
-<script src="creep-calculo.js?v=luz1218"></script>
+<script src="creep-calculo.js?v=reset1218"></script>
 <script src="creep-botonera.js?v=sinsp1216"></script>
 <script src="creep-acciones.js?v=apurar1217"></script>
 <script src="creep-duelo.js?v=ciego1217"></script>
@@ -11188,6 +11188,17 @@ prueba('👁 Los creeps atacan solo lo que ve su bando (2026-12-18, vtt-hexgrid/
   cierto(/typeof creepsVen === 'function' && !creepsVen\(t\)[\s\S]{0,120}AvisoCombate\.preguntar\(`Ningún creep ve a/.test(m13) && /titulo: 'No lo ven', si: 'Atacar igual', no: 'Elegir otro'/.test(m13), 'el cartel');
   cierto(/!sueltoNoAtacable\(t\) && !noLoVen\(t\);/.test(m13), 'no brilla');
   cierto(/!creepsVen\(\{col: h\.col, fila: h\.fila\}\)[\s\S]{0,300}titulo: 'No la ven', si: 'Tirarlo igual', no: 'Elegir otra casilla'/.test(m13), 'el área: la casilla central');
+});
+prueba('↺ Resetear un creep (2026-12-18, CreepCalculo.resetear): vida, SP y No2 llenos, sin los estados que le pusieron (quedan los «no vence» que trae), cooldowns como al empezar y sin lo que anota un combate', () => {
+  const g = structuredClone(CREEPS_BASE.find(c => c.nombre === 'Gusano de luz').datos);
+  const n0 = CreepCalculo.normalizar(structuredClone(g));
+  g.hp = 1; g.sp = 0; g.nitros = 0; g.ataquesTurno = 2; g.oroRobado = 5; g.usosEspecial = {_parry: 1}; g.meteoro = {col: 1, fila: 1};
+  g.estados = [{nombre: 'Veneno', turnos: 2}, {nombre: 'Cuero duro', permanente: true}, {nombre: 'Sigilo', permanente: true}];
+  g.habilidades = [{nombre: 'A', cd: 3, cdActual: 2, unaVezUsada: true}, {nombre: 'B', cd: 4, cdArranca: true, cdActual: 0}];
+  const sacados = CreepCalculo.resetear(g);
+  igual([sacados, g.estados.map(e => e.nombre).join(), g.hp === n0.hpMax, g.nitros === CreepCalculo.nitrosMax(n0), g.sp === CreepCalculo.spMax(n0), g.ataquesTurno,
+    'oroRobado' in g, 'usosEspecial' in g, 'meteoro' in g, g.habilidades.map(h => h.cdActual).join(), 'unaVezUsada' in g.habilidades[0]],
+    [2, 'Cuero duro', true, true, true, 0, false, false, false, '0,4', false]);
 });
 prueba('👹 Ver como los creeps y la casilla delatada (2026-12-18, vtt-hexgrid/js/177, js/82): solo jugadores con niebla; los creeps que se ven; la casilla desde donde atacó un personaje la ve el bando hasta que pase la ronda; su niebla, gris', async () => {
   const [m177, m82, m03, m05, mh] = await Promise.all(['../vtt-hexgrid/js/177-vista-enemiga.js', '../vtt-hexgrid/js/82-delatado.js', '../vtt-hexgrid/js/03-asistente-trampa.js', '../vtt-hexgrid/js/05-vista-y-dibujo.js', '../vtt-hexgrid/mapa.html'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));

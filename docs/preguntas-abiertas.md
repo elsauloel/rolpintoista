@@ -5146,3 +5146,7 @@ con menos solo gana hasta lo que puso). Opciones:
 - **B. Tope por subida** para todos: nadie sube más que lo que hay en el pozo (o que N entradas). Corta al rico que quiere aplastar.
 - **C. Las dos.** (Propuesta de Claude: A seguro; B opcional, que el GM la prenda al abrir la mesa.)
 El dueño no está convencido todavía: se decide después de probarla con el grupo. Ver `docs/minijuego-tres-copas.md`.
+**Idea del dueño (2026-12-18):** que la entrada la elija un jugador: los sentados tiran un dado, el que saca más abre la mesa y elige la
+entrada, y ese valor se toma como el promedio de lo que se juega (las subidas de los parroquianos se miden con él: la opción A, con la
+entrada puesta por un jugador). Falta definir: ¿una vez por mesa o en cada mano?, ¿el GM sigue abriendo la taberna y los jugadores solo
+eligen la entrada?

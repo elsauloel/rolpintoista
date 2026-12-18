@@ -29,6 +29,12 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
 
 ## Abierto
 
+- **Cada maña con su «!»** (dueño, 2026-12-18: no quedaba claro qué hacía Fanfarronear): al lado de cada maña, un botón «!» que
+  explica en palabras qué hace, contra qué se tira y qué pasa si sale mal. Ya está en el boceto.
+- **Las mañas, ¿con stats o sin?** (dueño: Fuerza, Destreza y Especial no son equiparables con la Inteligencia; ideas: un piedra, papel o
+  tijera donde cada estilo de personaje tenga su maña —Mano rápida con Destreza, Intimidar con Fuerza, Engañar con Especial—, o sin stats,
+  siempre d20 y con ventaja según la situación). Se propusieron A (elección secreta de todos a la vez, el stat solo desempata) y B (sin stats).
+
 - **Las mañas no están probadas**: las inventó Claude (no salen de otro juego). Falta definir contra qué se tira cada una (atributos,
   Percepción, Talentos), si cuestan algo y qué pasa si te agarran (perder la mano, pelea, te echan).
 - Dónde se abre: página aparte del ☰ o ventana encima del mapa.

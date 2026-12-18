@@ -331,6 +331,19 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
     Defensa real, arcos Buenos ≈ ballestas Buenas ≈ arcos Comunes a nivel 1. Lo que sí salió: las hondas quedaban en la mitad → **la honda suma el
     Dmg entero** (dueño, 2026-12-08: «es la fuerza de tu brazo»). ⚠ La CURVA del simulador conviene ponerla al día con los creeps reales.
   - Anillos: 41 Comunes y 56 Buenos (2026-12-09: + el Bueno de cada Común, aprobados por el dueño del cuadro comparativo; + el maldito del hambre Bueno; 2026-12-08: + caracol, péndulo, regateo y hambre; espejito de colores, transmutación y pastor). Carcaj: 1 / 2.
+- [ ] **🎲 Ajustar la herramienta de dar ítems al azar** (dueño, 2026-12-18: «ajustar un poco la herramienta de dar ítems al azar»).
+  Falta que el dueño diga qué ajustar y de cuál se trata (¿el «🎲 Ítem aleatorio» al equipar un creep en GM Tools, el consumible al azar de los
+  drops, u otra?).
+- [ ] **🔍 Auditar todos los ítems de Raro para arriba** (dueño, 2026-12-18): revisar uno por uno los ítems del catálogo de calidad Rara o más
+  alta (números, efectos, qué se automatiza y qué queda a mano), con los criterios de [`guia-de-diseno.md`](guia-de-diseno.md).
+- [ ] **🍺 Minijuego de apuestas en la taberna** (dueño, 2026-12-18): diseñarlo y programarlo. Por definir con el dueño: qué juego (dados,
+  cartas…), contra quién se apuesta (la casa, otros jugadores, un PNJ), con qué (DDE) y dónde vive (mapa, Mesa, ventana aparte).
+- [ ] **⚔ Tribus, razas clásicas y bandos enemigos** (dueño, 2026-12-18): pensar y diseñar, con sus características:
+  - tribus y razas clásicas;
+  - grupos enemigos: bandidos, piratas, goblins, kobolds;
+  - un pool de no muertos y uno de demonios;
+  - alguna raza alienígena (dueño: «¿por qué no?»).
+  Se cruza con **🧬 Razas** y **👹 Creeps** (arriba) y con [`creeps-humanoides.md`](creeps-humanoides.md).
 - [ ] **📋 Lo de diseño que ya estaba en pendientes** — [`pendientes.md`](pendientes.md), secciones «4. Diseño pendiente», «5. Contenido a
   revisar», «7. Skills de clase» y «8. Crítico y rework del catálogo» (se van pasando acá cuando se retomen).
 

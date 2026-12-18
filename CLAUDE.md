@@ -58,6 +58,8 @@
 >
 > **Tres listas (dueño, 2026-11-24)**: desarrollo → la cola, [`docs/cola-de-pruebas.md`](docs/cola-de-pruebas.md) («🛠 Cola de programación»); para ver en la compu → [`docs/pendientes.md`](docs/pendientes.md) «🖥»; diseño (catálogo, tiers altos, razas, creeps…) → [`docs/lista-de-diseno.md`](docs/lista-de-diseno.md).
 >
+> **💡 Ideas pendientes (dueño, 2026-12-18) → [`docs/ideas-pendientes.md`](docs/ideas-pendientes.md)**: ideas para no olvidar; cuando el dueño pregunte qué tenemos pendiente, se mira ahí y se elige por dónde avanzar.
+>
 > **Tareas pendientes → [`docs/pendientes.md`](docs/pendientes.md)** (lista viva para ir tachando; las decisiones de diseño
 > siguen en `preguntas-abiertas.md`). Al terminar o descubrir una tarea, actualizarla ahí.
 >

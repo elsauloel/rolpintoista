@@ -934,10 +934,11 @@ function dibujarLienzo(){
     });
     ctx.globalAlpha = 1;
   };
-  if(nieblaActiva && !nieblaAplica()) pintarNiebla();
+  const nieblaPropiaYa = typeof nieblaPropiaAplica === 'function' && nieblaPropiaAplica();   // 🌫 la niebla propia del GM (js/178): reemplaza a la insinuada y a la 👹 visión
+  if(nieblaActiva && !nieblaAplica() && !nieblaPropiaYa) pintarNiebla();
 
   // 👹 Visión de los creeps (solo GM): niebla semitransparente sobre lo que ningún creep ve, y en naranja lo que los sólidos les tapan.
-  if(visionCreepsActiva && soyGM){
+  if(visionCreepsActiva && soyGM && !nieblaPropiaYa){
     const vc = visionCreepsCalcular();
     const margen = HEX * 2;
     const x0 = a.x - margen, y0 = a.y - margen, x1 = b.x + margen, y1 = b.y + margen;
@@ -1454,6 +1455,7 @@ function dibujarLienzo(){
     ctx.stroke();
   }
 
+  if(nieblaPropiaYa) nieblaPropiaDibujar(z, a, b);   // 🌫 la niebla gris de los creeps, encima de los tokens (js/178)
   // Niebla de guerra: encima del mapa y los tokens, debajo de los pings.
   // Negra = nunca vista; gris = ya descubierta pero fuera de la visión de
   // ahora. Al GM (sin "Como jugador") solo se le insinúa.

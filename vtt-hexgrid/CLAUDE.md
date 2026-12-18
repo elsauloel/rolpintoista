@@ -61,6 +61,13 @@ forma del mapa»): también la 👹 Visión de los creeps del GM pasó a gris. *
 donde hace esa acción quede visible por una ronda entera»): `delatadasPjCeldas()` (js/82) = las casillas de los personajes e invocaciones delatados en
 esta ronda (la casilla, aunque se haya ido); la usan `creepsVen` (js/03), `visionCreepsCalcular` y el 👹. Probado en «Prueba · General» (J1, luz 12 y 2).
 
+**🌫 La niebla propia del GM** (2026-12-18, dueño: «una herramienta para probar como máster… que el GM tenga una niebla de guerra gris que le
+permita ver solamente lo que ve sus fichas, sus tokens»; `js/178-niebla-gm.js`): en el menú 👁, «🌫 Mi niebla (la de los creeps)» (`nieblaPropiaGM`,
+js/02, `localStorage` `niebla-propia-gm`). Encima de los tokens, la niebla gris sobre todo lo que no ven sus creeps (`visionCreepsCalcular`, js/03; un
+creep caído no ve), y un personaje, invocación o token suelto de un jugador se ve solo si `creepsVen(t, true)` (js/03, desde `tokenVisiblePorNiebla`).
+Anda aunque la niebla del mapa esté apagada; sin creeps no se ve nada; «Ver como jugador» la tapa. Reemplaza a la niebla insinuada y a la 👹 Visión
+mientras está prendida. Cartel arriba para apagarla. Solo cómo se ve esta pantalla. Probado en «Prueba · General» (GM).
+
 **🙈 El jugador ciego ve borroso más allá de 2 casillas** (2026-12-17, dueño: «comparte la visión de todos, pero por fuera de los dos casilleros
 donde puede ver efectivamente, lo demás se ve como blureado»; `js/176-ceguera-borrosa.js`): si un personaje propio (no una invocación) está ciego
 (`ciegoDe`), la pantalla de su jugador pone `#ciego-velo` justo encima del lienzo (los carteles y botones quedan nítidos): `backdrop-filter: blur`

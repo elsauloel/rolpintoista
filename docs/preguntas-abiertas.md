@@ -5119,3 +5119,8 @@ depende de la luz del escenario». Decidido (2026-12-18):
 Pedido del dueño. Decidido por Claude, a revisar si hace falta: cuentan solo los creeps que el jugador ve (uno escondido no se delata); se pinta solo
 dentro de lo que el grupo ve ahora; la luz que delata de lejos no se pinta (lo dice el cartel). La niebla de los creeps es solo la gris (dueño). La
 casilla desde donde ataca un personaje queda a la vista de los creeps hasta que pase la ronda, aunque se mueva (dueño: «el hexágono»).
+
+### P481 — 🌫 La niebla propia del GM ✅ (2026-12-18)
+Dueño: «una herramienta para probar como máster… que el GM tenga una niebla de guerra gris que le permita ver solamente lo que ve sus fichas, sus
+tokens». Hecho: «🌫 Mi niebla» en el menú 👁 del mapa (vtt-hexgrid/js/178). Decidido por Claude, a confirmar: anda aunque la niebla del mapa esté
+apagada; los tokens del GM (creeps y NPC) se ven siempre; la casilla delatada y la luz cuentan como en `creepsVen`.

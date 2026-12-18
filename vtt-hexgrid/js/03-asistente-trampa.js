@@ -503,12 +503,13 @@ function estelaVisibleDe(t){
    bando, como los jugadores comparten la suya), con la luz de la escena, su cono y lo que tapa la vista; y quien lleva luz (o está parado en una
    luz del piso) se ve de lejos si nada tapa la línea («la luz lo delata»). Sin niebla de guerra, o sin creeps en el mapa, se ve todo.
    Solo avisa: el GM puede atacar igual (js/13, dueloElegirObjetivoMapa). */
-function creepsVen(t){
-  if(!nieblaActiva || !t) return true;
+function creepsVen(t, propia){   // propia: 🌫 la niebla propia del GM (js/178): vale aunque la niebla del mapa esté apagada, y sin creeps no ven nada
+  if(!t) return true;
+  if(!nieblaActiva && !propia) return true;
   const k = nbPack(t.col, t.fila);
   if(typeof delatadasPjCeldas === 'function' && delatadasPjCeldas().has(k)) return true;   // 🔦 atacó desde ahí: esa casilla la ven hasta que pase la ronda (js/82)
   const creeps = [...tokens.values()].filter(c => c && c.tipo === 'creep' && c !== t && !(estadoDe(c) || {}).muerto);
-  if(!creeps.length) return true;
+  if(!creeps.length) return !propia;
   if(creeps.some(c => celdasVisionDe(c).includes(k))) return true;
   const conLuz = (t.tipo === 'pj' && luzPortadaDe(t) > 0) || (typeof luzPisoSet === 'function' && luzPisoSet().has(k));
   if(!conLuz) return false;
@@ -524,6 +525,7 @@ function tokenVisiblePorNiebla(t){
   if(typeof delatadoToken === 'function' && delatadoToken(t)) return true;   // 🔦 atacó desde ahí: se lo ve hasta que se mueva o pase la ronda (js/82; un creep para los jugadores, un personaje en sigilo para el GM)
   if(!soyGM && t.tipo === 'creep' && enSigilo(t) && !reveladaCasilla(t)) return false;   // creep en sigilo: los jugadores no lo ven (salvo que un aliado vea lo oculto ahí)
   if(soyGM && !ojoRevelando && t.tipo === 'pj' && (enSigilo(t) || invisibleParaRivales(t))) return false;   // personaje en sigilo (o invisible): el GM no lo ve sin el 👁
+  if(t.tipo !== 'creep' && typeof nieblaPropiaAplica === 'function' && nieblaPropiaAplica()) return creepsVen(t, true);   // 🌫 la niebla propia del GM: solo lo que ven sus creeps (js/178)
   if(!nieblaAplica() || t.tipo === 'pj') return true;
   return nieblaVista.has(nbPack(t.col, t.fila)) || oidoPorJugadores(t);   // o lo oyen (el punto ciego, 2026-10-15)
 }
@@ -844,11 +846,12 @@ function renderNiebla(){
   if(bj) bj.hidden = !(soyGM && nieblaComoJugador);
   j.classList.toggle('primary', nieblaComoJugador);
   j.title = nieblaComoJugador ? 'Volver a verlo todo, como GM' : 'Ver el mapa como lo ve un jugador: sin lo oculto, con su niebla';
-  $('#btn-ojo-menu').classList.toggle('activo', nieblaActiva || nieblaComoJugador || visionCreepsActiva);
+  $('#btn-ojo-menu').classList.toggle('activo', nieblaActiva || nieblaComoJugador || visionCreepsActiva || (typeof nieblaPropiaGM !== 'undefined' && nieblaPropiaGM));
   renderLuz();
   const vc = $('#btn-vision-creeps');
   vc.classList.toggle('primary', visionCreepsActiva);
   vc.title = visionCreepsActiva ? 'Volver a verlo todo (apagar la visión de los creeps)' : 'Ver lo que ven los creeps: una niebla semitransparente sobre lo que ningún creep alcanza a ver, y en naranja lo que verían si los objetos sólidos no les taparan la vista';
+  if(typeof renderNieblaPropia === 'function') renderNieblaPropia();   // 🌫 js/178
 }
 // Luz de la escena (GM): el radio de visión base de este mapa, guardado en el mismo doc de la niebla (`luz`).
 function renderLuz(){
@@ -896,7 +899,7 @@ $('#btn-vision-creeps').onclick = () => {
 // sólidos (y ahora no ven). Se recalcula solo si se mueve o gira un creep, o cambian los sólidos.
 let visionCreepsCache = {firma: '', vistas: new Set(), tapadas: new Set()};
 function visionCreepsCalcular(){
-  const creeps = [...tokens.entries()].filter(([, t]) => t.tipo === 'creep');
+  const creeps = [...tokens.entries()].filter(([, t]) => t.tipo === 'creep' && !(estadoDe(t) || {}).muerto);   // un creep caído no ve (como en creepsVen)
   const delat = typeof delatadasPjCeldas === 'function' ? delatadasPjCeldas() : new Set();   // 🔦 la casilla desde donde atacó un personaje (js/82)
   const firma = creeps.map(([id, t]) => `${id}:${t.col},${t.fila},${t.rotacion || 0}`).join('|') + '#' + solidosFirma() + '#' + [...delat].join(',');
   if(firma !== visionCreepsCache.firma){

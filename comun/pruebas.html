@@ -11183,11 +11183,18 @@ prueba('🙈 Tiradas del GM sin desglose para los jugadores (2026-12-18, comun/m
 });
 prueba('👁 Los creeps atacan solo lo que ve su bando (2026-12-18, vtt-hexgrid/js/03 creepsVen y js/13): avisa y deja seguir; la luz delata', async () => {
   const [m03, m13] = await Promise.all(['../vtt-hexgrid/js/03-asistente-trampa.js', '../vtt-hexgrid/js/13-tokens-portal-duelo.js'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
-  cierto(/function creepsVen\(t\)\{\s*if\(!nieblaActiva \|\| !t\) return true;/.test(m03) && /creeps\.some\(c => celdasVisionDe\(c\)\.includes\(k\)\)/.test(m03), 'la vista de todo el bando');
+  cierto(/function creepsVen\(t, propia\)\{[\s\S]{0,200}if\(!nieblaActiva && !propia\) return true;/.test(m03) && /creeps\.some\(c => celdasVisionDe\(c\)\.includes\(k\)\)/.test(m03), 'la vista de todo el bando');
   cierto(/const conLuz = \(t\.tipo === 'pj' && luzPortadaDe\(t\) > 0\)/.test(m03), 'la luz delata');
   cierto(/typeof creepsVen === 'function' && !creepsVen\(t\)[\s\S]{0,120}AvisoCombate\.preguntar\(`Ningún creep ve a/.test(m13) && /titulo: 'No lo ven', si: 'Atacar igual', no: 'Elegir otro'/.test(m13), 'el cartel');
   cierto(/!sueltoNoAtacable\(t\) && !noLoVen\(t\);/.test(m13), 'no brilla');
   cierto(/!creepsVen\(\{col: h\.col, fila: h\.fila\}\)[\s\S]{0,300}titulo: 'No la ven', si: 'Tirarlo igual', no: 'Elegir otra casilla'/.test(m13), 'el área: la casilla central');
+});
+prueba('🌫 La niebla propia del GM (2026-12-18, vtt-hexgrid/js/178): solo GM; gris sobre lo que no ven sus creeps, encima de los tokens; los personajes que no ven, escondidos; sin creeps, nada', async () => {
+  const [m178, m03, m05, m02, mh] = await Promise.all(['../vtt-hexgrid/js/178-niebla-gm.js', '../vtt-hexgrid/js/03-asistente-trampa.js', '../vtt-hexgrid/js/05-vista-y-dibujo.js', '../vtt-hexgrid/js/02-modo-niebla-sigilo.js', '../vtt-hexgrid/mapa.html'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
+  cierto(/const nieblaPropiaAplica = \(\) => soyGM && nieblaPropiaGM && !nieblaComoJugador;/.test(m178) && /localStorage\.getItem\('niebla-propia-gm'\)/.test(m02), 'solo GM, por navegador');
+  cierto(/t\.tipo !== 'creep' && typeof nieblaPropiaAplica === 'function' && nieblaPropiaAplica\(\)\) return creepsVen\(t, true\);/.test(m03) && /if\(!creeps\.length\) return !propia;/.test(m03), 'los personajes, solo si los ven; sin creeps, nada');
+  cierto(/if\(nieblaPropiaYa\) nieblaPropiaDibujar\(z, a, b\);/.test(m05) && /!nieblaAplica\(\) && !nieblaPropiaYa\) pintarNiebla\(\);/.test(m05), 'el dibujo, encima de los tokens, sin la insinuada');
+  cierto(/id="btn-niebla-propia"/.test(mh) && /js\/178-niebla-gm\.js\?v=/.test(mh), 'el botón del 👁');
 });
 prueba('↺ Resetear un creep (2026-12-18, CreepCalculo.resetear): vida, SP y No2 llenos, sin los estados que le pusieron (quedan los «no vence» que trae), cooldowns como al empezar y sin lo que anota un combate', () => {
   const g = structuredClone(CREEPS_BASE.find(c => c.nombre === 'Gusano de luz').datos);

@@ -80,6 +80,8 @@ const nieblaLog = [];
 let cortarNiebla = null;
 try{ nieblaComoJugador = localStorage.getItem('niebla-como-jugador') === '1'; }catch(e){}
 try{ visionCreepsActiva = localStorage.getItem('vision-creeps') === '1'; }catch(e){}
+let nieblaPropiaGM = false;          // 🌫 solo GM, por navegador: jugar con la niebla gris de sus creeps (js/178)
+try{ nieblaPropiaGM = localStorage.getItem('niebla-propia-gm') === '1'; }catch(e){}
 
 const nbPack = (col, fila) => (col + NB_OFF) * NB_K + (fila + NB_OFF);
 const nbUnpack = k => ({col: Math.floor(k / NB_K) - NB_OFF, fila: (k % NB_K) - NB_OFF});

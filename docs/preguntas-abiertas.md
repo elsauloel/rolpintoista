@@ -5134,3 +5134,15 @@ ver el mapa… y no puedo minimizarlo». Hecho (vtt-hexgrid/js/179, js/04, js/06
   pasó a ser la tarjeta violeta que late («Tenés a alguien en sigilo · Ver»).
 - «Lo juega el GM» = un creep, un token suelto del GM o un personaje/invocación que el GM controla con 🎮.
 - Todos los carteles de `AvisoCombate.mostrar` (no solo el del tiro) llevan el «—» para achicarse; Esc con uno achicado lo vuelve a abrir.
+
+## P483 — 🍺 Taberna: ¿un tope por subida, o parroquianos que suben según lo que se juega? (2026-12-18, abierta)
+
+Contexto: en Tres copas cualquiera puede subir lo que quiera (pedido del dueño). Los parroquianos suben números fijos (La Rica aburrida
+5 a 12, La Bocona 3 a 6…): si un jugador con mucha plata sube 100, sus subidas quedan chicas y se pierde el sabor de cada personalidad.
+Hoy ya hay dos frenos: un parroquiano nunca pone en una mano más que el personaje que menos tiene, y los pozos aparte (quien va con todo
+con menos solo gana hasta lo que puso). Opciones:
+- **A. Que las subidas de los parroquianos se midan con la entrada** de la mesa (la elige el GM): con entrada 5, La Rica sube 5 a 12; con
+  entrada 50, 50 a 120. La mesa barata y la cara se sienten iguales.
+- **B. Tope por subida** para todos: nadie sube más que lo que hay en el pozo (o que N entradas). Corta al rico que quiere aplastar.
+- **C. Las dos.** (Propuesta de Claude: A seguro; B opcional, que el GM la prenda al abrir la mesa.)
+El dueño no está convencido todavía: se decide después de probarla con el grupo. Ver `docs/minijuego-tres-copas.md`.

@@ -124,3 +124,6 @@ if($('#btn-vision-sigilo')) $('#btn-vision-sigilo').onclick = () => alternarVisi
 function zonasRiesgoHudIcono(t, icono){
   return zonasRiesgoPuede(t) ? icono('riesgo', '🕵', zonasRiesgoActivas ? 'Ocultar las zonas de riesgo (Ctrl + L)' : 'Zonas de riesgo (Ctrl + L): ver solo lo que miran los rivales — rojo te descubren, naranja piden tirada, sin color libre', zonasRiesgoActivas) : '';
 }
+// 🗂 (2026-12-18, dueño: «desapareció el que me avisaba que tenía personajes en sigilo»): al recargar con alguien ya en sigilo, nadie volvía a mirar
+// (revisarAutoLentes, js/03, solo avisa en los cambios y no en los primeros segundos). Se revisa solo; avisoVista no toca nada si no cambió.
+setInterval(() => { try{ if(typeof tokens !== 'undefined' && tokens.size) renderBotonVisionSigilo(); }catch(err){} }, 1000);

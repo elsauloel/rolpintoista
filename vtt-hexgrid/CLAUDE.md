@@ -89,6 +89,8 @@ queda un botón «… · ▲ Ver» que la vuelve a abrir; sigue esperando la res
 - **🔘 Los avisos de la vista, bolitas** (js/179, dueño: «reducirlos a una bolita del mismo tamaño que la paloma… y que al apretar la bolita sí se
   despliegue»): cada tarjeta arranca como una bolita de 58 px con su ícono y el borde de su color (`.av-bolita`); un clic la despliega (`avisosAbiertos`) y
   otro la cierra. El botón de la tarjeta (Apagar, Ver…) sigue andando desplegada.
+- **÷2 en su cajita roja** (comun/duelo.js `formulaModHtml`): en el botón de tirar y en las opciones de defensa del duelo, lo que parte o multiplica la
+  tirada por un estado (÷2, ×2) va en rojo con un recuadro: se ve que es un modificador temporal.
 - **💧 La barra de SP en «¿Apura habilidades?»** (js/04 `creepApurarBarra`): «SP 30 / 39 · regenera 6 por turno» y la barra.
 
 **🌫 La niebla propia del GM** (2026-12-18, dueño: «una herramienta para probar como máster… que el GM tenga una niebla de guerra gris que le

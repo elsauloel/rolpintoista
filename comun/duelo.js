@@ -179,6 +179,7 @@ const Duelo = (() => {
 .duelo-tiro button.sec,.duelo-pie button.sec{background:#2b3347;color:#d5dbec}
 .duelo-opc{display:flex;flex-direction:column;gap:6px}
 .duelo-opc small{display:block;font-weight:500;font-size:11px;opacity:.85}
+.duelo-mod-temp{display:inline-block;color:#ff7b72;background:#2a0f14;border:1px solid #ff6b61;border-radius:6px;padding:0 5px;margin-left:2px;font-weight:800;line-height:1.3}
 .duelo-opc small.duelo-info{font-size:13px;font-weight:700;opacity:1;color:#dfe8ff;margin-top:2px}
 .duelo-opc button.no-puede{background:#2a2f3d;border:1px dashed #6b7590;color:#9aa3b8;cursor:not-allowed;opacity:1}
 .duelo-opc button.no-puede .no-puede-txt{display:block;font-size:13px;font-weight:800;color:#ffb4a8;margin-bottom:2px;letter-spacing:.02em}
@@ -2649,11 +2650,14 @@ const Duelo = (() => {
     return `<div class="det">descuenta <b>${_fmt(c.no2)} No2</b> <span class="duelo-costo-ayuda" tabindex="0" data-txt="${_esc((c.lineas || []).join('\n'))}">?</span></div>`;
   }
   // Lo que se suma al texto del botón: « · 1d10» y el 🔍.
+  // ÷2 ×2 (2026-12-18, dueño: «la tirada base se muestra en blanco pero el ÷2 en rojo, con algún recuadro que destaque que es por un modificador
+  // temporal»): lo que parte o multiplica la tirada por un estado (Pajaritos, Lisiado, Afortunado…) va en su cajita roja.
+  const formulaModHtml = f => _esc(f).replace(/\s*([÷×]\s*\d+)/g, ' <span class="duelo-mod-temp" title="Modificador temporal: viene de un estado">$1</span>');
   function vistaBoton(d, campo){
     const k = d.id + ':' + campo;
     if(vistas[k] === undefined){ pedirVista(d, campo); return ''; }
     const v = vistas[k];
-    return v ? `${v.formula ? ` · ${_esc(v.formula)}` : ''}${lupaDuelo(k, v)}` : '';
+    return v ? `${v.formula ? ` · ${formulaModHtml(v.formula)}` : ''}${lupaDuelo(k, v)}` : '';
   }
   // Las opciones de defensa con su 🔍 (y, en una habilidad, el dado que tiraría con cada stat).
   function conVistas(d, ops, h){
@@ -3789,13 +3793,13 @@ const Duelo = (() => {
         }
         else if(!ops){ setTimeout(() => { if(actual && actual.id === d.id && actual.dato && !opciones[d.id]) dibujar(); }, 2000);   // vuelve a mirar hasta que lleguen
           cuerpo = '<div class="espera">cargando tus opciones de defensa… <span class="det">(la primera vez puede tardar unos segundos)</span></div>'; }
-        else cuerpo = `<div class="det">Elegí cómo te defendés (antes de ver el PdG):</div><div class="duelo-opc">${ops.map((o, i) => /^🚫/.test(o.motivoNo || '') ? `<button type="button" class="no-puede" disabled title="${_esc(o.motivoNo.replace(/^🚫\s*/, ''))}"><span class="no-puede-txt">🚫 ${_esc((o.motivoNo.match(/^🚫\s*([^:]+)/) || [])[1] || 'No se puede')}</span>${_esc(o.etiqueta)}<small>${_esc(o.motivoNo.replace(/^🚫\s*[^:]+:\s*/, ''))}</small></button>` : `<button type="button" data-def="${i}"${o.motivoNo ? ' disabled' : ''}>${_esc(o.etiqueta)}${ayudaDefensa(o.modo === 'evasion' ? 'eva' : o.modo)}${o.lupa ? lupaDuelo(d.id + ':op' + i, (vistas[d.id + ':op' + i] = o.lupa)) : ''}${o.costo ? `<small>${o.costoTxt ? _esc(o.costoTxt) : _fmt(o.costo) + ' No2'}</small>` : ''}${(o.info || []).map(t => `<small class="duelo-info">${_esc(t)}</small>`).join('')}${o.motivoNo ? `<small>${_esc(o.motivoNo)}</small>` : ''}${o.reglaNo2 ? `<small class="duelo-info" style="color:#ffb3b3">⚖ La regla dice que no (en ${_fmt(o.reglaNo2.nitros)} No2): tocalo para decidir</small>` : ''}</button>`).join('')}</div>`;
+        else cuerpo = `<div class="det">Elegí cómo te defendés (antes de ver el PdG):</div><div class="duelo-opc">${ops.map((o, i) => /^🚫/.test(o.motivoNo || '') ? `<button type="button" class="no-puede" disabled title="${_esc(o.motivoNo.replace(/^🚫\s*/, ''))}"><span class="no-puede-txt">🚫 ${_esc((o.motivoNo.match(/^🚫\s*([^:]+)/) || [])[1] || 'No se puede')}</span>${_esc(o.etiqueta)}<small>${_esc(o.motivoNo.replace(/^🚫\s*[^:]+:\s*/, ''))}</small></button>` : `<button type="button" data-def="${i}"${o.motivoNo ? ' disabled' : ''}>${_esc(o.etiqueta)}${ayudaDefensa(o.modo === 'evasion' ? 'eva' : o.modo)}${o.lupa ? lupaDuelo(d.id + ':op' + i, (vistas[d.id + ':op' + i] = o.lupa)) : ''}${o.costo ? `<small>${o.costoTxt ? _esc(o.costoTxt) : _fmt(o.costo) + ' No2'}</small>` : ''}${(o.info || []).map(t => `<small class="duelo-info">${formulaModHtml(t)}</small>`).join('')}${o.motivoNo ? `<small>${_esc(o.motivoNo)}</small>` : ''}${o.reglaNo2 ? `<small class="duelo-info" style="color:#ffb3b3">⚖ La regla dice que no (en ${_fmt(o.reglaNo2.nitros)} No2): tocalo para decidir</small>` : ''}</button>`).join('')}</div>`;
       }else{
         const txt = campo === 'pdg' ? (d.hab ? `🎲 Tirar ${_esc(etqTira(d))}` : '🎲 Pagar y tirar PdG') : desarma ? `🎲 Tirar Desarmar (tu ${campo === 'fuerza' ? 'Fuerza del golpe' : 'Bloqueo'})`
           : dOp ? (campo === 'fuerza' ? '⚔ Pegar: pasar el bloqueo (Fuerza del golpe)' : '🛡 Bloquear el golpe')
           : quiereDesarmarme ? (campo === 'fuerza' ? '⚔ Pegar (contra el desarme)' : '🛡 Bloquear el desarme')
           : campo === 'fuerza' ? '🎲 Tirar Fuerza del golpe' : `🎲 Tirar Bloqueo${d.defensa && d.defensa.itemNombre ? ' · ' + _esc(d.defensa.itemNombre) : ''}`;
-        cuerpo = `<button type="button" data-tirar="${campo}">${txt}${d.hab && campo === 'pdg' && d.hab.tira && d.hab.tira.formula ? ` · ${_esc(d.hab.tira.formula)}` : vistaBoton(d, campo)}${campo === 'bloqueo' ? ayudaDefensa('bloqueo') : ''}</button>${campo === 'pdg' && !d.hab ? costoAtaqueHtml(d) : ''}`;
+        cuerpo = `<button type="button" data-tirar="${campo}">${txt}${d.hab && campo === 'pdg' && d.hab.tira && d.hab.tira.formula ? ` · ${formulaModHtml(d.hab.tira.formula)}` : vistaBoton(d, campo)}${campo === 'bloqueo' ? ayudaDefensa('bloqueo') : ''}</button>${campo === 'pdg' && !d.hab ? costoAtaqueHtml(d) : ''}`;
       }
       // «Fulanito intenta desarmarte» / «…intenta quitarte el arma» (dueño, 2026-10-22): solo para que lo sepa; la tirada es la misma.
       if(quiereDesarmarme){

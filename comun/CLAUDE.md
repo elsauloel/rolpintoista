@@ -2616,6 +2616,12 @@ versión parecida en más de una, es candidato a juntar.
   cancelada o nunca creada en 60 s → sigue; ganó y su efecto quedó a mano → sigue a los 5 s. Cada fin queda en `ataque.yetaHist` (para la parte B).
   `tiradasEnyetables(duelos, {esRival, alcanza, nombreDe, reciente, incluirCerrados})` es la lista del 🐈‍⬛ y del 🧿 (pura). Dudas: P364.
 
+- **🎲 Enyetar: la segunda tirada la tira el dueño** (2026-12-18, dueño: «que la tire el dueño… que el dado con la tirada anterior se vea… la nueva
+  rodando, y con un efecto visual cuál quedó»): si la maldición entra, el mapa (vtt-hexgrid/js/38 `enyetarAplicar`) ya no repite solo: marca
+  `yetaMarcar(id, {repetir: {hijo, castigo?}})` y el cuadro (`yetaHtml`) le muestra a quien maneja al maldito (o al GM, «por X») «🎲 Tirar <etq>»
+  (`data-yeta-repetir`); los demás, «Esperando que X vuelva a tirar…». El botón llama al gancho `cfgEscuchar.yetaRepetir(d)` (js/14 →
+  `enyetarRepetir`, js/38: `enyetarTirada` + `publicarRepeticion`, que rueda los dos juegos de dados y marca el que queda). Sin el gancho,
+  `enyetarTirada` directo. Probado con clics en «Prueba · General» (un creep maldito: el botón al GM, la espera a J1, la línea «repite su daño: 21 y 6 → queda 6»).
 - **⚡ `duelo.js`, la fila entre tiradas y la pausa para todos** (2026-11-27, Enyetar A2 y A3): `ataque.yeta` ahora lleva `tipo` (`PAUSA_TIPOS`:
   'enyetar' —sin tipo, como en A—, 'maldeojo', 'reroll', 'moneda', 'polilla', 'empower'; `yetaTipo(m)`, `pausaInfo(y)`). `yetaPausar(id, {tipo, lado,
   campo, por, porNombre, a, aNombre})` (la moneda pide `puedeReabrir`; el Empower va sin campo y frena también el Bloqueo). **Congelada:**

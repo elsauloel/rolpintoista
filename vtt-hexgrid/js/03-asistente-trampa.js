@@ -839,7 +839,7 @@ function renderNiebla(){
   j.textContent = nieblaComoJugador ? '👁 Viendo como jugador · volver' : '👁 Ver como jugador';
   const gmAca = soyGM && fbMiembro;
   avisoVista('niebla', gmAca ? {icono: '🌫', titulo: nieblaActiva ? 'Niebla: prendida' : 'Niebla: apagada', color: '#8fb3d9', toggle: true, on: nieblaActiva,
-    globo: nieblaActiva ? 'Niebla de guerra prendida en este mapa — tocá para apagarla' : 'Niebla de guerra apagada en este mapa — tocá para prenderla',
+    globo: nieblaActiva ? 'Niebla de guerra del mapa (la de los jugadores) prendida — tocá para apagarla' : 'Niebla de guerra del mapa (la de los jugadores) apagada — tocá para prenderla',
     alAccion: () => $('#btn-niebla').click()} : null);
   avisoVista('como-jugador', gmAca ? {icono: '👁', titulo: nieblaComoJugador ? 'Viendo como jugador' : 'Ver como jugador', color: '#E0A458', toggle: true,
     on: nieblaComoJugador, globo: nieblaComoJugador ? 'Estás viendo el mapa como un jugador (sin lo oculto y con su niebla) — tocá para volver a verlo todo'

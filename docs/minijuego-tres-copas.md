@@ -52,6 +52,10 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
 - **El GM acomoda la mesa** (dueño, 2026-12-18): en «En la mesa», cada parroquiano tiene ✏️ (nombre, personalidad y monedas; las monedas
   no se tocan si está jugando una mano), ◀ ▶ (lo cambia de lugar con el de al lado; a cualquiera, no en medio de una mano) y «A la barra».
   Al sentar uno, «🎲 Al azar» llena el nombre con uno libre de la lista (se puede volver a tirar o cambiar).
+- **Sentar y mandar a la barra, solo entre manos** (dueño, 2026-12-18: «una vez que empezó la partida esta parte del menú ya no se debe
+  ver»; «al terminar una ronda el GM puede elegir si sumar o quitar a alguien»): «Sentar un parroquiano» y «A la barra» salen en espera o con la
+  mano ya pagada (`entreManos`, `pintarGM`); durante la mano, un aviso. «Levantar» a un jugador sigue siempre.
+- **El GM ve siempre los dados de sus parroquianos** (dueño, 2026-12-18), también los tapados durante la mano (`asientoHtml`); los jugadores no.
 - **El turno de un parroquiano lo juega el GM** (dueño, 2026-12-18): en su pantalla aparece «🎭 Le toca a X» con la personalidad, sus dados,
   la **jugada sugerida** por la automatización (y su frase) y un menú para cambiarla (pasar/igualar, subir cuánto, retirarse); recién con
   «▶ Jugar y pasar el turno» se juega. La casilla «⚡ Que los parroquianos jueguen solos» vuelve a lo automático (se recuerda en ese navegador).

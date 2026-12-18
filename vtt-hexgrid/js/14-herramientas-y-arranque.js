@@ -893,6 +893,7 @@ function arrancarEnVivo(){
     && !(ef && ef.disipar && !(fbUsuario && d.atacante && d.atacante.uid === fbUsuario.uid)),   // 🧿 Disipar: elige quien lo usa (2026-10-25: el dueño del objetivo lo reclamaba y elegía él)
     opcionesFila: d => typeof dueloOpcionesFila === 'function' ? dueloOpcionesFila(d) : [], usarFila: (d, o) => typeof dueloUsarFila === 'function' ? dueloUsarFila(d, o) : false,   // ⚡ la fila entre tiradas (js/137, Enyetar A2)
     deshacerPausa: d => typeof deshacerPausa === 'function' ? deshacerPausa(d) : Duelo.yetaSeguir(d.id, 'esta pantalla no sabe deshacer el duelo'),   // ↩ el Golpe de suerte o la moneda sobre el último duelo (js/138, Enyetar C)
+    yetaRepetir: d => enyetarRepetir(d),   // 🎲 Enyetar: el dueño de la tirada la repite con su botón (js/38)
     ocultoResuelto: d => { if(typeof barridoOcultoResuelto === 'function') barridoOcultoResuelto(d); },   // 🥷 el Barrido a un escondido: si le entró, se revela (js/108, P394)
     veOculto: d => typeof dueloVeOculto === 'function' ? dueloVeOculto(d) : true, veOcultoPorOjo: d => typeof dueloOcultoPorOjo === 'function' && dueloOcultoPorOjo(d), valorOculto: (d, lado, stat) => typeof dueloValorOculto === 'function' ? dueloValorOculto(d, lado, stat) : 0,   // 🙈 el área contra un escondido (js/130, P263)
     aplicar: dueloAplicarDano, previa: d => dueloAplicarDano(d, {simular: true}),   // 🧮 la cuenta antes de aplicar (2026-11-04)

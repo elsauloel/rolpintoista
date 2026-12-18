@@ -4025,6 +4025,12 @@ const Duelo = (() => {
       chico = `Sobre su ${etq}, en este duelo que ya terminó. Primero la maldición: PdG.Esp de ${quien} contra Res.Esp de ${aQuien}. Si gana, se deshace lo que dejó este duelo${y.deshacer.modo === 'mano' ? ' (a mano: no se toca la vida ni los estados)' : ' (la vida, los estados…)'} y ${aQuien} repite su ${etq} y se queda con la peor; después se vuelve a resolver. Si no, queda como estaba.`;
       sub = yetaSubHtml(d, y);
     }
+    else if(tipo === 'enyetar' && y.repetir){   // 🎲 la maldición entró: el dueño de la tirada la repite con su botón (2026-12-18)
+      const lado = d[y.lado], mio = esMio(lado);
+      chico = `¡La maldición entró! ${aQuien} tiene que volver a tirar su ${etq} y quedarse con la peor.`;
+      sub = (mio || soyGM()) ? `<div style="margin-top:12px"><button type="button" data-yeta-repetir>${mio ? `🎲 Tirar ${etq}` : `🎲 Tirar ${etq} por ${aQuien}`}</button></div>`
+        : `<div class="duelo-nota">Esperando que ${aQuien} vuelva a tirar…</div>`;
+    }
     else if(tipo === 'enyetar'){
       chico = `Sobre su ${etq}, que queda congelada hasta que se resuelva. Primero la maldición: PdG.Esp de ${quien} contra Res.Esp de ${aQuien}. Si gana, ${aQuien} repite su ${etq} y se queda con la peor; si no, el duelo sigue como estaba.`;
       sub = yetaSubHtml(d, y);
@@ -4075,7 +4081,7 @@ const Duelo = (() => {
     if(listo && revelado[k] === 'espera') return `<div class="duelo-yeta-sub" data-ysub="${_esc(h.id)}">${tit}<div class="duelo-nota">🎲 tiraron los dos…</div></div>`;
     let res = '';
     if(h.estado === 'empate' && h.empate) res = empateHtml(h, false);
-    else if(h.contacto && h.contacto.gana === 'atacante') res = `<div class="duelo-mini r">😈 ¡La maldición entra! ${_esc(h.defensor.nombre)} repite su ${_esc(y.etq || 'tirada')} y se queda con la peor…</div>`;
+    else if(h.contacto && h.contacto.gana === 'atacante') res = `<div class="duelo-mini r">😈 ¡La maldición entra! ${_esc(h.defensor.nombre)} tiene que volver a tirar su ${_esc(y.etq || 'tirada')} y quedarse con la peor.</div>`;
     else if(h.contacto && h.contacto.gana) res = `<div class="duelo-mini g">✘ ${_esc(h.defensor.nombre)} resistió la maldición: el duelo sigue como estaba.</div>`;
     else if(h.estado === 'cancelado') res = '<div class="duelo-mini g">Se canceló la maldición.</div>';
     const nuevo = listo && revelado[k] === true && !revelado[k + ':visto'];
@@ -4963,6 +4969,16 @@ const Duelo = (() => {
     const bfc = f.querySelector('[data-fila-cerrar]');
     if(bfc) bfc.onclick = () => { filaAbierta.delete(d.id); dibujar(); };
     yetaSubConectar(f);   // 😈 el paso de la maldición, adentro de este cuadro (A3)
+    const byr = f.querySelector('[data-yeta-repetir]');
+    if(byr) byr.onclick = async () => {
+      byr.disabled = true; byr.textContent = 'Tirando…';
+      let ok = false;
+      try{
+        if(cfgEscuchar.yetaRepetir) ok = await cfgEscuchar.yetaRepetir(d);
+        else{ const y = d.ataque.yeta, rp = y.repetir || {}; ok = !!(await enyetarTirada(d.id, y.lado, 'peor', {campo: y.campo, yeta: true, ...(rp.hijo ? {hijo: rp.hijo} : {}), ...(rp.castigo ? {castigo: rp.castigo} : {})})); }
+      }catch(err){ console.error(err); }
+      if(!ok){ _toast('No se pudo repetir la tirada'); byr.disabled = false; dibujar(); }
+    };
     const bys = f.querySelector('[data-yeta-seguir]');
     if(bys) bys.onclick = () => { bys.disabled = true; bys.textContent = 'Siguiendo…'; yetaSeguir(d.id, soyGM() ? 'lo decidió el GM' : `${(d.ataque.yeta || {}).porNombre || 'quien la usaba'} lo dejó`)
       .then(ok => { if(!ok) dibujar(); }).catch(err => { console.error(err); _toast('No se pudo seguir el duelo'); bys.disabled = false; }); };

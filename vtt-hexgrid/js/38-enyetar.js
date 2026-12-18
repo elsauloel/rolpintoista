@@ -123,6 +123,12 @@ async function enyetarAplicar(d, t){
       // ↩ Parte B: sobre el último duelo terminado, primero se deshace lo que dejó (js/138) y después se vuelve a esa tirada.
       // 🐈‍⬛ nivel 2 (P472): −1 a la que queda (resumen.enyetarCastigo de quien la echó)
       const tq = tokens.get(d.atacante.tokenId), castigo = tq && tq.tipo === 'pj' ? Math.round(num((((fichasPub.get(tq.fichaId) || {}).resumen) || {}).enyetarCastigo)) : 0;
+      // 🎲 (dueño, 2026-12-18: «que la tire el dueño»): la tirada ya no se repite sola: queda anotado en la pausa (`repetir`) y el cuadro del duelo le
+      // muestra «🎲 Tirar» a quien maneja ese lado (el GM, también «por él»); al tocarlo, `enyetarRepetir`. Sobre un duelo terminado (parte B), como antes.
+      if(!y.deshacer){
+        const ok = await Duelo.yetaMarcar(doc.id, {repetir: {hijo: String(d.id), ...(castigo > 0 ? {castigo} : {})}});
+        if(ok) return {nota: `${nom} tiene que volver a tirar su ${y.etq || 'tirada'} y quedarse con la peor: le sale «🎲 Tirar» en el duelo`};
+      }
       const r = y.deshacer ? await deshacerYReabrir(doc.id, x, y, d.id) : await Duelo.enyetarTirada(doc.id, y.lado, 'peor', {campo: y.campo, yeta: true, hijo: d.id, ...(castigo > 0 ? {castigo} : {})});   // (hijo: la maldición, que se vio adentro de este duelo, A3)
       if(!r){
         await Duelo.yetaSeguir(doc.id, 'la tirada ya no se podía cambiar');
@@ -134,4 +140,18 @@ async function enyetarAplicar(d, t){
     }
   }catch(err){ console.error('Enyetar: no se pudo ver el duelo', err); }
   return {manual: true, nota: `${nom}: no se encontró la tirada elegida (el duelo ya no estaba en pausa): ✋ que la repita y se quede con la peor, a mano`};
+}
+
+/* 🎲 El dueño de la tirada repite la suya (2026-12-18): lo llama el botón «🎲 Tirar» del cuadro del duelo en pausa (comun/duelo.js, `cfgEscuchar.yetaRepetir`).
+   → true si se repitió. */
+async function enyetarRepetir(d){
+  const y = (d.ataque && d.ataque.yeta) || {}, rp = y.repetir || {}, lado = d[y.lado] || {};
+  const castigo = Math.round(num(rp.castigo));
+  let r = null;
+  try{ r = await Duelo.enyetarTirada(d.id, y.lado, 'peor', {campo: y.campo, yeta: true, ...(rp.hijo ? {hijo: rp.hijo} : {}), ...(castigo > 0 ? {castigo} : {})}); }
+  catch(err){ console.error('Enyetar: no se pudo repetir la tirada', err); }
+  if(!r){ toast('Esa tirada ya no se puede repetir: resolvelo a mano con el GM'); return false; }
+  const t = tokens.get(String(lado.tokenId)), nom = lado.nombre || (t ? nombreDe(t) : 'Alguien');
+  await publicarRepeticion(nom, r, 'peor', lado.tipo === 'creep' ? 'gm' : 'mapa');
+  return true;
 }

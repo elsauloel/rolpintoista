@@ -147,6 +147,9 @@ js/02, `localStorage` `niebla-propia-gm`). Encima de los tokens, la niebla gris 
 creep caído no ve), y un personaje, invocación o token suelto de un jugador se ve solo si `creepsVen(t, true)` (js/03, desde `tokenVisiblePorNiebla`).
 Anda aunque la niebla del mapa esté apagada; sin creeps no se ve nada; «Ver como jugador» la tapa. Reemplaza a la niebla insinuada y a la 👹 Visión
 mientras está prendida. Cartel arriba para apagarla. Solo cómo se ve esta pantalla. Probado en «Prueba · General» (GM).
+**🔘 Una sola bolita 👹** (2026-12-18, dueño: «hay tres botones… debería manejarse todo desde un único botón redondo. El del menú desplegable ya no debería
+estar»): la niebla propia se prende y se apaga solo con la bolita 👹 de la columna de avisos (`avisoVista('niebla-propia', {toggle})`, js/178); salió
+del menú 👁 (`#btn-niebla-propia` escondido). Lo de «en el menú 👁» y el «cartel arriba» de arriba quedó viejo.
 **👥 Ver u ocultar a los jugadores** (2026-12-18, dueño): con la niebla propia prendida, una bolita 👥 (toggle) en la columna de avisos (`niebla-propia-pj`;
 `nieblaPropiaVerPj`, `localStorage` `niebla-propia-ver-pj`): prendida, los tokens de los jugadores se ven siempre (`tokenVisiblePorNiebla`, js/03);
 apagada, solo los que ven sus creeps. Es solo de la pantalla del GM: a los jugadores no les cambia nada.

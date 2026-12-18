@@ -264,7 +264,7 @@ function asientoHtml(s, i){
     if(!s.juega || s.d[k] == null) return `<div class="slot"><div class="vacio">D${TC.CARAS[k]}</div></div>`;
     if(anim && k === anim.copa && !anim.casa) return `<div class="slot tiembla"><div class="cubilete"></div></div>`;
     if(k > copaVista() && !(anim && anim.casa && k === anim.copa)) return `<div class="slot"><div class="vacio">D${TC.CARAS[k]}</div></div>`;
-    const ve = k === 2 || mio || revela;
+    const ve = k === 2 || mio || revela || (soyGM && s.tipo === 'parro');   // el GM ve siempre los dados de sus parroquianos
     const casaRodando = anim && anim.casa && k === anim.copa;
     if(!ve) return `<div class="slot"><div class="cubilete"></div></div>`;
     const extra = s.x[k] && !casaRodando ? `<span class="extra" title="¡Invita la casa! Volvió a tirar">+${s.x[k]}</span>` : '';
@@ -545,10 +545,11 @@ function pintarGM0(){
   if(D.fase === 'fin' && D.liquidada && !bolsaPedida.has('mano' + D.mano)){ bolsaPedida.add('mano' + D.mano); setTimeout(() => D.sillas.forEach(s => bolsaPedida.delete(s.fichaId)), 4000); }
   p.hidden = false;
   const mover = D.fase !== 'apuesta' && D.sillas.length > 1;
+  const entreManos = !anim && (D.fase === 'espera' || (D.fase === 'fin' && D.liquidada));
   const lista = D.sillas.map((s, i) => {
     const btns = `${mover ? `<button class="mini" data-gm-mover="${esc(s.id)}" data-paso="-1" title="Lo cambia de lugar con el de al lado (para un lado)">◀</button><button class="mini" data-gm-mover="${esc(s.id)}" data-paso="1" title="Lo cambia de lugar con el de al lado (para el otro)">▶</button>` : ''}
       ${s.tipo === 'parro' ? `<button class="mini" data-gm-editar="${esc(s.id)}" title="Nombre, personalidad y monedas">✏️</button>` : ''}
-      <button class="mini" data-gm-levantar="${esc(s.id)}">${s.tipo === 'parro' ? 'A la barra' : 'Levantar'}</button>`;
+      ${s.tipo === 'parro' && !entreManos ? '' : `<button class="mini" data-gm-levantar="${esc(s.id)}">${s.tipo === 'parro' ? 'A la barra' : 'Levantar'}</button>`}`;
     const fila = `<li><span>${s.tipo === 'parro' ? TC.PERSONAS[s.pers].icono : '🧑'} ${esc(s.n)}${s.tipo === 'parro' ? ` <i>(${esc(TC.PERSONAS[s.pers].nombre)})</i> · ${s.f} monedas` : ` · <b>${s.f}</b> doblones en la mesa${bolsaCache.has(s.fichaId) ? ` · ${bolsaCache.get(s.fichaId)} en la ficha` : ''}`}</span><span class="acciones">${btns}</span></li>`;
     if(editandoSilla !== s.id || s.tipo !== 'parro') return fila;
     const bloq = D.fase === 'apuesta' && s.juega;
@@ -558,11 +559,9 @@ function pintarGM0(){
       <button class="mini prin" id="ed-guardar">Guardar</button><button class="mini" id="ed-cancelar">Cancelar</button></li>`;
   }).join('');
   const t = D.turno, st = D.fase === 'apuesta' ? D.sillas[t] : null;
-  p.innerHTML = `<h2>🍺 El tabernero</h2>
-    <p class="chico">Esta pantalla hace jugar a los parroquianos y paga cada mano: dejala abierta mientras se juega.</p>
-    ${turnoParroHtml()}
-    <label class="op-auto"><input type="checkbox" id="gm-parro-auto" ${parroAuto ? 'checked' : ''}> ⚡ Que los parroquianos jueguen solos (con la jugada sugerida, sin preguntarme)</label>
-    <h3>Sentar un parroquiano</h3>
+  // 🪑 (dueño, 2026-12-18: «una vez que empezó la partida esta parte del menú ya no se debe ver»; «al terminar una ronda el GM puede elegir si sumar o
+  // quitar a alguien»): sentar y mandar a la barra a un parroquiano, solo entre manos (mesa abierta, o la mano ya pagada).
+  const sentarHtml = entreManos ? `<h3>Sentar un parroquiano</h3>
     <p class="chico">Elegí cómo juega (los jugadores no lo ven):</p>
     <div class="personas">${Object.entries(TC.PERSONAS).map(([k, P]) => `<button type="button" class="persona${k === persElegida ? ' elegida' : ''}" data-pers="${k}">
       <b>${P.icono} ${esc(P.nombre)}</b><span>${esc(P.desc)}</span></button>`).join('')}</div>
@@ -571,7 +570,13 @@ function pintarGM0(){
       <datalist id="nombres-parro">${TC.NOMBRES_PARRO.filter(x => !D.sillas.some(s => s.n === x)).map(x => `<option value="${esc(x)}">`).join('')}</datalist>
       <label style="margin:0">con <input type="number" id="in-parro" min="1" value="40"> monedas</label>
       <button id="btn-parro" ${D.sillas.length >= TC.MAX_SILLAS ? 'disabled' : ''}>🪑 Sentarlo</button></div>
-    <p class="chico">Los jugadores solo ven el nombre: la personalidad la sabés vos.</p>
+    <p class="chico">Los jugadores solo ven el nombre: la personalidad la sabés vos.</p>`
+    : '<p class="chico">🪑 Cuando termine esta mano vas a poder sentar o mandar a la barra a un parroquiano.</p>';
+  p.innerHTML = `<h2>🍺 El tabernero</h2>
+    <p class="chico">Esta pantalla hace jugar a los parroquianos y paga cada mano: dejala abierta mientras se juega.</p>
+    ${turnoParroHtml()}
+    <label class="op-auto"><input type="checkbox" id="gm-parro-auto" ${parroAuto ? 'checked' : ''}> ⚡ Que los parroquianos jueguen solos (con la jugada sugerida, sin preguntarme)</label>
+    ${sentarHtml}
     ${D.sillas.length ? `<h3>En la mesa</h3><ul class="lista-gm">${lista}</ul>` : ''}
     <div class="botones">
       ${st && st.tipo === 'pj' && !anim ? `<button id="btn-apurar" title="Si no contesta: pasa si puede, si no se retira">⏩ Apurar a ${esc(st.n)}</button>` : ''}
@@ -582,12 +587,12 @@ function pintarGM0(){
     persElegida = b.dataset.pers;
     p.querySelectorAll('[data-pers]').forEach(x => x.classList.toggle('elegida', x === b));
   }; });
-  $('#btn-nombre-azar').onclick = () => {
+  if($('#btn-nombre-azar')) $('#btn-nombre-azar').onclick = () => {
     const campo = $('#in-nombre-parro'), libres = TC.NOMBRES_PARRO.filter(x => x !== campo.value && !D.sillas.some(s => s.n === x));
     if(!libres.length) return;
     campo.value = libres[Math.floor(Math.random() * libres.length)]; campo.dataset.tocado = '1';
   };
-  $('#btn-parro').onclick = () => {
+  if($('#btn-parro')) $('#btn-parro').onclick = () => {
     const f = Math.max(1, Math.round(num($('#in-parro').value) || 40)), pers = persElegida;
     const campo = $('#in-nombre-parro'), n = (campo.value || '').trim(); delete campo.dataset.tocado;
     conMesa(M => TC.sentar(M, TC.silla({tipo: 'parro', n: n && !M.sillas.some(x => x.n === n) ? n : TC.nombreParro(M), f, pers}))).then(avisar);

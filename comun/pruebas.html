@@ -118,7 +118,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js?v=ciego1217"></script>
-<script src="duelo.js?v=condor1217"></script>
+<script src="duelo.js?v=privados1218"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=20261212nv2"></script>
@@ -11174,6 +11174,12 @@ prueba('💀 Bestiario esencial (2026-12-17): el Cóndor maldito — D3, no muer
     CreepCalculo.trofeo(d).nombre, d.linea],
     [1, 0, 'esencial,bestiario,montañas,debuffer,nivel 1,no-muerto', 'no-muerto', '8,2,7,4,12', 'Pico carroñero:4:1', 2, 1, 2, 'Vuela,Huele la muerte', 'Robar el aliento,Sanguijuela',
       'Pluma de cóndor maldito', 'B-MON-D3']);
+});
+prueba('🙈 Tiradas del GM sin desglose para los jugadores (2026-12-18, comun/mesa.js mesaDetalleOculto y comun/duelo.js desgloseOculto): el GM ve todo; cada uno, lo suyo', async () => {
+  const [mesa, duelo] = await Promise.all(['mesa.js', 'duelo.js'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
+  cierto(/function mesaDetalleOculto\(t\)\{[\s\S]{0,400}return !!\(delGM && !soyGMmesa\);/.test(mesa) && /\(mesaDetalleOculto\(t\) \? '' : t\.ventaja/.test(mesa), 'la Mesa');
+  cierto(/const desgloseOculto = lado => !!\(lado && lado\.tipo === 'creep' && !soyGM\(\) && !esMio\(lado\)\);/.test(duelo), 'la regla del duelo');
+  cierto((duelo.match(/desgloseOculto\(lado\) \? ''/g) || []).length === 2 && /desgloseOculto\(d\.atacante\) \? '' : _esc\(dn\.formula/.test(duelo), 'las tiradas y el daño del duelo');
 });
 prueba('🪶 Bestiario esencial (2026-12-15): la Arpía arquera — R2, el Arco de tiro ligero, Plumaje de arpía, Vuela y Puntería, Tiro certero y Chillido de arpía (flor de distancia 2, Constitución contra Res.Mt, Miedo)', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Arpía arquera'), c = todos[0], d = c.datos, a = d.equipo[0];

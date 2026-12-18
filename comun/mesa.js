@@ -144,6 +144,15 @@ function mesaClaseQuien(t){
 // de efectos al golpear, que arman lo suyo aparte): lo usa cada fila de
 // #mesa-cuerpo y, si existe, el resumen de la última tirada (#mesa-resumen,
 // lo único que se ve con la cajita achicada — ver mesaRender más abajo).
+// 🙈 (2026-12-18, dueño) Las tiradas del GM (GM Tools y los creeps: desde 'gm', o 'oculta-…:gm' en un duelo oculto) se ven sin desglose
+// para los jugadores: solo el número. El GM ve el detalle de todas. (No se mira quién la publicó: en un duelo las dos tiradas
+// las sube quien tira último, a veces el jugador.)
+function mesaDetalleOculto(t){
+  const delGM = t && (t.desde === 'gm' || /:gm$/.test(String(t.desde || '')));
+  const soyGMmesa = typeof fbMiembro !== 'undefined' && fbMiembro && fbMiembro.gm;
+  return !!(delGM && !soyGMmesa);
+}
+
 function mesaFilaContenido(t){
   const quien = t.quien || t.jugador || '?';
   const usuario = t.quien && t.jugador && t.quien !== t.jugador ? ` <span class="mesa-usuario">(${esc(t.jugador)})</span>` : '';
@@ -156,7 +165,7 @@ function mesaFilaContenido(t){
     : '';
   return `<span class="mesa-total">${fmt(num(t.total))}</span>` +
     `<span class="mesa-quien ${mesaClaseQuien(t)}">${esc(quien)}</span>${usuario} ${esc(t.origen)}` +
-    (t.ventaja && Array.isArray(t.ventaja.rolls)
+    (mesaDetalleOculto(t) ? '' : t.ventaja && Array.isArray(t.ventaja.rolls)
       ? `<div class="mesa-detalle" style="line-height:1.7">🍀 <b>Afortunado</b>: tiró dos veces y se queda con la mejor<br>` +
         `<span style="background:rgba(80,180,90,.28);border:1px solid #58b45f;border-radius:4px;padding:1px 6px">✔ ${esc(t.formula)} [${esc((t.rolls || []).join(', '))}]${esc(mod)} = <b>${fmt(num(t.ventaja.elegido))}</b></span> ` +
         `<span style="opacity:.6;text-decoration:line-through;border:1px dashed #888;border-radius:4px;padding:1px 6px">✘ [${esc(t.ventaja.rolls.join(', '))}]${esc(mod)} = ${fmt(num(t.ventaja.total))}</span></div>`

@@ -1073,6 +1073,10 @@ const Duelo = (() => {
   // ¿Esta pantalla ve solo lo público de quien ataca? Un creep, para un jugador que no lo maneja.
   const modsPublico = d => !!(d && d.atacante && d.atacante.tipo === 'creep' && !soyGM() && !esMio(d.atacante));
   const escRe = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // 🙈 (2026-12-18, dueño: «Está bien que los jugadores vean el detalle de cada bono y cómo se calcula de sus propias tiradas o las de su
+  // propio equipo, pero no las tiradas del máster. El máster sí puede ver el detalle de todas»): la tirada de un creep, para un jugador que
+  // no lo maneja, va sin desglose (solo el número). La línea de la Mesa la esconde comun/mesa.js (mesaDetalleOculto).
+  const desgloseOculto = lado => !!(lado && lado.tipo === 'creep' && !soyGM() && !esMio(lado));
   const txtCorto = (v, n) => String(v === undefined || v === null ? '' : v).trim().slice(0, n);
   function limpiarSpec(s){
     if(!s || !s.nombre) return null;
@@ -3554,8 +3558,8 @@ const Duelo = (() => {
   // 🗡 «Por la espalda +2 PdG» resaltado debajo de la tirada de PdG (2026-12-09).
   const espaldaResalteHtml = t => t && _num(t.espaldaPdg) > 0
     ? `<div class="duelo-espalda">🗡 Por la espalda +${_fmt(t.espaldaPdg)} PdG${_num(t.pasoLigero) ? ' (1 por Paso ligero)' : ''}</div>` : '';
-  function numerosHtml(tiro, esNuevo, que, quien){
-    return `<div class="duelo-tiro${esNuevo ? ' nuevo' : ''}"><div class="que">${_esc(que)}${tiro.nota ? ' (' + _esc(tiro.nota) + ')' : ''} · ${_esc(quien)}</div><div class="num">${_fmt(tiro.total)}</div><div class="det">${_esc(tiro.formula || '')}${tiro.rolls && tiro.rolls.length ? ' → ' + tiro.rolls.join(' + ') : ''}${_num(tiro.mod) ? ' ' + (_num(tiro.mod) > 0 ? '+' : '−') + ' ' + Math.abs(_num(tiro.mod)) : ''}</div>${espaldaResalteHtml(tiro)}</div>`;
+  function numerosHtml(tiro, esNuevo, que, quien, lado){
+    return `<div class="duelo-tiro${esNuevo ? ' nuevo' : ''}"><div class="que">${_esc(que)}${tiro.nota ? ' (' + _esc(tiro.nota) + ')' : ''} · ${_esc(quien)}</div><div class="num">${_fmt(tiro.total)}</div>${desgloseOculto(lado) ? '' : `<div class="det">${_esc(tiro.formula || '')}${tiro.rolls && tiro.rolls.length ? ' → ' + tiro.rolls.join(' + ') : ''}${_num(tiro.mod) ? ' ' + (_num(tiro.mod) > 0 ? '+' : '−') + ' ' + Math.abs(_num(tiro.mod)) : ''}</div>${espaldaResalteHtml(tiro)}`}</div>`;
   }
 
   /* ✍ Elegir manualmente (2026-10-15, dueño: «el duelo termina siendo un poco encorsetado: en cada instancia, además de los botones automatizados,
@@ -3757,14 +3761,14 @@ const Duelo = (() => {
     const unaParaTodos = campo === 'pdg' && tiro && d.grupo && d.hab && d.hab.zonaId;
     if(unaParaTodos){
       const linea = `${etqTira(d)} de ${lado.nombre}: ${_fmt(tiro.total)} (una tirada para todos)`;
-      return `<div class="duelo-tiro${esNuevo && parCompleto ? ' nuevo' : ''}"><div class="que">${_esc(linea)}</div><div class="num">${_fmt(tiro.total)}</div><div class="det">${_esc(tiro.formula || '')}${tiro.rolls && tiro.rolls.length ? ' → ' + tiro.rolls.join(' + ') : ''}</div></div>`;
+      return `<div class="duelo-tiro${esNuevo && parCompleto ? ' nuevo' : ''}"><div class="que">${_esc(linea)}</div><div class="num">${_fmt(tiro.total)}</div>${desgloseOculto(lado) ? '' : `<div class="det">${_esc(tiro.formula || '')}${tiro.rolls && tiro.rolls.length ? ' → ' + tiro.rolls.join(' + ') : ''}</div>`}</div>`;
     }
-    if(parCompleto) return numerosHtml(tiro, esNuevo, etiqueta, lado.nombre);
+    if(parCompleto) return numerosHtml(tiro, esNuevo, etiqueta, lado.nombre, lado);
     if(tiro){
       // Quien tiró ve SU propia tirada mientras espera al otro (para el resto queda secreta hasta que tiren los dos).
       const propia = esMio(lado)
         ? `<div class="num" style="font-size:52px">${_fmt(tiro.total)}</div><div class="det">tu tirada · ${_esc(tiro.formula || '')}${tiro.rolls && tiro.rolls.length ? ' → ' + tiro.rolls.join(' + ') : ''}${_num(tiro.mod) ? ' ' + (_num(tiro.mod) > 0 ? '+' : '−') + ' ' + Math.abs(_num(tiro.mod)) : ''}</div><div class="det">🔒 los demás no la ven hasta que tiren los dos</div>`
-        : `<div class="listo">✔ ${_esc(lado.nombre)} ya tiró <b>${_esc(tiro.formula || 'los dados')}</b></div><div class="det">el resultado se muestra cuando tiren los dos</div>`;
+        : `<div class="listo">✔ ${_esc(lado.nombre)} ya tiró <b>${_esc((!desgloseOculto(lado) && tiro.formula) || 'los dados')}</b></div><div class="det">el resultado se muestra cuando tiren los dos</div>`;
       return `<div class="duelo-tiro"><div class="que">${_esc(etiqueta)} · ${_esc(lado.nombre)}</div>${propia}</div>`;
     }
     const vivo = d.estado === 'esperando' && d.fase === fase;
@@ -4244,7 +4248,7 @@ const Duelo = (() => {
       // La tirada, a la vista (2026-10-24, dueño: «en el paso 5 se ve muy poco clara la tirada y el resultado del daño»): el total grande y cada dado.
       const dados = (dn.rolls || []).map(r => `<span class="duelo-dadito">${_esc(String(r))}</span>`).join('')
         + (_num(dn.mod) ? `<span class="duelo-dadito mod">${_num(dn.mod) > 0 ? '+' : '−'}${_fmt(Math.abs(_num(dn.mod)))}</span>` : '');
-      const tiro = `<div class="duelo-danotiro"><span class="t">🎲 Daño${arma}${defMan}</span><span class="n">${_fmt(dn.crudo)}</span>${dados ? `<span class="dados">${dados}</span>` : ''}<span class="f">${_esc(dn.formula || '')}</span></div>`;
+      const tiro = `<div class="duelo-danotiro"><span class="t">🎲 Daño${arma}${defMan}</span><span class="n">${_fmt(dn.crudo)}</span>${dados ? `<span class="dados">${dados}</span>` : ''}<span class="f">${desgloseOculto(d.atacante) ? '' : _esc(dn.formula || '')}</span></div>`;
       // 🔥❄⚡ El daño de elemento, pendiente: su propio paso, con el botón de quien atacó (o del GM por él) — el resto espera (2026-11-18).
       if(magPend(dn) && !dn.aplicado){
         const mg = dn.magico, ic = magIcono(mg.tipo), tit = magTitulo(mg.tipo);

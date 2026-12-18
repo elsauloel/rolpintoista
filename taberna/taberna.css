@@ -22,7 +22,7 @@ h1{font:700 40px/1.05 Grenze,Georgia,serif;margin:0;color:var(--brass)}
 
 .asiento{position:absolute;transform:translate(-50%,-50%);width:156px;background:rgba(25,16,10,.88);border:1px solid #5b4127;border-radius:14px;padding:8px 8px 10px;text-align:center;transition:box-shadow .3s}
 .asiento.mio{border-color:#8a6a3a}
-.asiento.turno{border-color:var(--brass);box-shadow:0 0 0 2px var(--brass),0 0 34px rgba(220,171,79,.55)}
+.asiento.turno{animation:en-vilo 2.6s ease-in-out infinite;border-color:var(--brass);box-shadow:0 0 0 2px var(--brass),0 0 34px rgba(220,171,79,.55)}
 .asiento.fuera{opacity:.55}
 .asiento.espera{opacity:.7;border-style:dashed}
 .asiento.gana{border-color:#ffe08a;box-shadow:0 0 0 3px #ffe08a,0 0 40px rgba(255,224,138,.7)}
@@ -36,7 +36,7 @@ h1{font:700 40px/1.05 Grenze,Georgia,serif;margin:0;color:var(--brass)}
 @keyframes llama{to{transform:scaleY(1.2) translateX(.5px)}}
 .copas{display:flex;justify-content:center;gap:6px;margin-top:9px;height:44px;align-items:flex-end}
 .slot{width:34px;height:40px;position:relative}
-.vacio{border:1px dashed rgba(241,231,208,.25);border-radius:6px;height:22px;margin-top:18px}
+.vacio{border:1px dashed rgba(241,231,208,.25);border-radius:6px;height:22px;margin-top:18px;display:flex;align-items:center;justify-content:center;font:400 11px/1 "Alegreya Sans",sans-serif;letter-spacing:.06em;color:rgba(241,231,208,.32)}
 .cubilete{position:absolute;inset:0;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);background:linear-gradient(90deg,#4a2a16,#8a5631 45%,#5a331b);border-radius:3px}
 .cubilete::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:3px;background:#c99a4a;opacity:.8}
 .tiembla .cubilete{animation:tiembla .12s linear infinite}
@@ -99,7 +99,40 @@ label{display:block;margin-top:8px}
 @keyframes cartel{0%{opacity:0;transform:translate(-50%,10px) scale(.9)}12%{opacity:1;transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0}}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#2a1c10;border:1px solid var(--brass);border-radius:10px;padding:10px 18px;box-shadow:0 8px 24px var(--shadow)}
 .toast[hidden]{display:none}
-@media(prefers-reduced-motion:reduce){.rueda,.vela::before,.tiembla .cubilete,.globo,.cartel{animation:none}}
+.vuelan{position:absolute;z-index:6;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px}
+.vuelan b{font:700 20px/1 Grenze,serif;color:#ffe08a;text-shadow:0 2px 6px #000}
+.punado{display:flex;gap:0}
+.punado i{width:22px;height:9px;margin:0 -4px;border-radius:50%;background:linear-gradient(#f4cf72,#b8862c);box-shadow:0 2px 0 #7d5a1b}
+.punado i:nth-child(even){transform:translateY(-5px)}
+.rodillo{display:inline-flex;vertical-align:bottom}
+.rueda-num{display:inline-block;height:1em;overflow:hidden;line-height:1em}
+.rueda-num .tira{display:flex;flex-direction:column;transform:translateY(calc(var(--a) * -1em));animation-name:rodar-num;animation-timing-function:cubic-bezier(.2,.7,.25,1);animation-fill-mode:both}
+.rueda-num .tira span{height:1em;line-height:1em}
+@keyframes rodar-num{from{transform:translateY(calc(var(--de) * -1em))}to{transform:translateY(calc(var(--a) * -1em))}}
+.ef-txt{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);white-space:nowrap;font:700 15px/1 Grenze,serif;padding:4px 9px;border-radius:10px;pointer-events:none;animation:ef-sube 1.3s ease forwards}
+.ef-txt.ef-toc{background:#efe5cd;color:#2a1a0e}
+.ef-txt.ef-retira{background:#3a2a22;color:#e9c9b0;border:1px solid #6b4a3a}
+@keyframes ef-sube{0%{opacity:0;transform:translate(-50%,8px)}15%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}
+.asiento.ef-toc{animation:toc .55s ease 2}
+@keyframes en-vilo{0%,100%{transform:translate(-50%,-50%) rotate(0) scale(1)}25%{transform:translate(-50%,calc(-50% - 3px)) rotate(-1.2deg) scale(1.03)}50%{transform:translate(-50%,-50%) rotate(0) scale(1.01)}75%{transform:translate(-50%,calc(-50% - 3px)) rotate(1.2deg) scale(1.03)}}
+.turno-parro{border:1px solid var(--brass);border-radius:10px;padding:8px 12px;margin:8px 0;background:rgba(220,171,79,.1)}
+.turno-parro h3{margin:0 0 4px}
+.op-auto{display:block;font-size:14px;margin:4px 0 8px}
+
+.gesto-ico{position:absolute;right:-14px;top:-16px;font-size:34px;line-height:1;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));animation:gesto-ico 1.8s ease forwards}
+@keyframes gesto-ico{0%{opacity:0;transform:scale(.3) rotate(-20deg)}15%{opacity:1;transform:scale(1.25) rotate(8deg)}30%{transform:scale(1) rotate(-6deg)}45%{transform:scale(1.1) rotate(4deg)}80%{opacity:1;transform:scale(1) rotate(0)}100%{opacity:0;transform:translateY(-14px) scale(.9)}}
+.asiento.gesto-salta{animation:g-salta .9s ease 2}
+@keyframes g-salta{0%,100%{transform:translate(-50%,-50%)}40%{transform:translate(-50%,calc(-50% - 8px))}60%{transform:translate(-50%,calc(-50% - 2px))}}
+.asiento.gesto-tiembla{animation:g-tiembla .12s linear 10}
+@keyframes g-tiembla{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(calc(-50% + 2px),calc(-50% + 1px))}}
+.asiento.gesto-tambalea{animation:g-tambalea 1.8s ease}
+@keyframes g-tambalea{0%,100%{transform:translate(-50%,-50%) rotate(0)}25%{transform:translate(calc(-50% - 5px),-50%) rotate(-5deg)}55%{transform:translate(calc(-50% + 5px),-50%) rotate(4deg)}80%{transform:translate(-50%,-50%) rotate(-2deg)}}
+.asiento.gesto-lento{animation:g-lento 1.8s ease}
+@keyframes g-lento{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.05)}}
+@keyframes toc{0%,100%{transform:translate(-50%,-50%)}30%{transform:translate(-50%,calc(-50% + 4px))}55%{transform:translate(-50%,-50%)}75%{transform:translate(-50%,calc(-50% + 2px))}}
+.asiento.ef-retira{animation:sacude .5s ease}
+@keyframes sacude{0%,100%{transform:translate(-50%,-50%) rotate(0)}20%{transform:translate(calc(-50% - 6px),-50%) rotate(-3deg)}40%{transform:translate(calc(-50% + 6px),-50%) rotate(3deg)}60%{transform:translate(calc(-50% - 4px),-50%) rotate(-2deg)}80%{transform:translate(calc(-50% + 3px),-50%) rotate(1deg)}}
+@media(prefers-reduced-motion:reduce){.gesto-ico,.asiento[class*=gesto-],.asiento.turno,.rueda-num .tira,.ef-txt,.asiento.ef-toc,.asiento.ef-retira,.rueda,.vela::before,.tiembla .cubilete,.globo,.cartel{animation:none}}
 
 /* El GM elige la personalidad viendo todas con su descripción */
 .personas{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:6px 0 10px}

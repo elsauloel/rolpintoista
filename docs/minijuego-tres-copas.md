@@ -52,6 +52,13 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
 - **El GM acomoda la mesa** (dueño, 2026-12-18): en «En la mesa», cada parroquiano tiene ✏️ (nombre, personalidad y monedas; las monedas
   no se tocan si está jugando una mano), ◀ ▶ (lo cambia de lugar con el de al lado; a cualquiera, no en medio de una mano) y «A la barra».
   Al sentar uno, «🎲 Al azar» llena el nombre con uno libre de la lista (se puede volver a tirar o cambiar).
+- **El turno de un parroquiano lo juega el GM** (dueño, 2026-12-18): en su pantalla aparece «🎭 Le toca a X» con la personalidad, sus dados,
+  la **jugada sugerida** por la automatización (y su frase) y un menú para cambiarla (pasar/igualar, subir cuánto, retirarse); recién con
+  «▶ Jugar y pasar el turno» se juega. La casilla «⚡ Que los parroquianos jueguen solos» vuelve a lo automático (se recuerda en ese navegador).
+- **Lo que se ve en la mesa** (dueño, 2026-12-18): al subir o igualar, un puñado de monedas «+N» va del asiento al pozo y el número del pozo
+  gira como un rodillo hasta el nuevo; al pasar, «✊ toc toc» y el asiento golpetea; al retirarse, se sacude y dice «🙅 Se retira». Cada
+  gesto de un parroquiano, además del globo, muestra un dibujito (🥱 🥁 🥴 🍺 😘 🤞…) y mueve el asiento. El que tiene el turno oscila
+  despacio, además del brillo. Los lugares vacíos de los dados dicen D20, D12 y D6. Con «reducir movimiento» del sistema, nada se anima.
 - **Los dados**: el d20 y el d12 se ven solo los propios (los demás, cubilete tapado hasta el final); el d6 de todos. Ruedan en 3D cuando
   sale cada copa, y «invita la casa» rueda aparte con su cartel.
 - Probado con clics (GM + un jugador, dos parroquianos, dos manos, subir, cerrar) y la ficha cobró lo ganado.

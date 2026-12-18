@@ -20,6 +20,9 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
 
 ## Decidido
 
+- **La primera versión va sin mañas** (dueño, 2026-12-18: «estoy medio enroscado con ese tema»). Todo lo de las mañas queda en «Abierto»
+  como notas, para pensarlo después.
+
 - **Se apuesta con doblones del espacio (DDE) reales** de la ficha.
 - **Parroquianos**: sí, personajes de la taberna que se sientan a jugar (los maneja el GM o juegan solos con su carácter).
 - **Por turnos**, no en tiempo real.

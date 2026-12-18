@@ -753,6 +753,12 @@ const CreepCalculo = (() => {
   }
   // Sin arma y sin una especial: lo único que le queda es pegar con las manos vacías.
   const sinNadaEnMano = sc => Combatiente.sinArmaEnMano(sc) && !especialesEnMano(sc).length;
+  // ✨ La luz que lleva encima y la visión de más (2026-12-18, el Gusano de luz): va a lo público (resumen.luz, resumen.visionMas) para que
+  // el mapa la dibuje en todas las pantallas (ilumina alrededor y se lo ve en la oscuridad) y la sume a lo que ve el bando del GM.
+  function vistaPub(sc){
+    const n = st => Math.max(0, Math.min(30, Math.round(Number(modTotal(sc, st)) || 0)));
+    return {luz: n('luz'), visionMas: n('vision')};
+  }
   function tarjetaPublica(sc){
     const nom = x => String(x || '').trim().slice(0, 60);
     const vivo = num(sc.hp) > 0;
@@ -1135,5 +1141,5 @@ const CreepCalculo = (() => {
     statValor, estadoActivo, aportesMod, origenesMod, conSigno, statOrigenTxt, armadmgOrigenTxt, ataqueTxt, ataqueOrigenTxt,
     defensaOrigenTxt, critOrigenTxt, armaduraOrigenTxt, modsAfectanHp, actualizarHpMaxPorCon, vidaAlDia, vidaEstDe, nitrosMax, actualizarNo2PorAgl,
     costoAtaque, costoAtaqueCon, habAtaque, costoNitrosHab, habPartes, habTextoMesa, costoHabTxt, pesoArma, costoParry, defensa, bloqueoValor, parryValor, parryExtra, pdgExtra, famExtra,
-    fuerzaGolpeValor, costoContraataque, costoOportunidad, oportunidadPosible, sinOportunidad, tarjetaPublica, nombreGenerico, presupuesto, presupuestoTxt, presupuestoHtml, alcance, modoHab, bloqueoHab, ESTADOS_NITROS_MIGRAR, normalizar};
+    fuerzaGolpeValor, costoContraataque, costoOportunidad, oportunidadPosible, sinOportunidad, tarjetaPublica, vistaPub, nombreGenerico, presupuesto, presupuestoTxt, presupuestoHtml, alcance, modoHab, bloqueoHab, ESTADOS_NITROS_MIGRAR, normalizar};
 })();

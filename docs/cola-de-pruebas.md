@@ -46,7 +46,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 
 ### ✨ La luz de los creeps en el mapa (anotado 2026-12-11, al cargar el Gusano de luz)
 
-- [ ] **Luz portada en los creeps**: hoy el mapa solo dibuja la luz que llevan los personajes (`statPjDe`, `vtt-hexgrid/js/03`). El Gusano de luz
+- [x] **Hecho (2026-12-18, P479)**: el creep publica su luz y su visión de más (`CreepCalculo.vistaPub` → `resumen.luz`,
+  `resumen.visionMas`); con niebla ilumina su disco para todos (se lo ve de lejos en la oscuridad) y suma a lo que ve el bando del GM
+  (`luzCreepDe`, `lucesDeCreeps`, js/03). Uno oculto, en Sigilo o caído no alumbra. Probado en el mapa con la niebla prendida.
+- **Luz portada en los creeps** (lo pedido): hoy el mapa solo dibuja la luz que llevan los personajes (`statPjDe`, `vtt-hexgrid/js/03`). El Gusano de luz
   (Cuerpo luminoso, Luz portada +1) no ilumina nada todavía; su armadura lo aclara con «✋ A mano». Decidir con el dueño si un creep que brilla
   ilumina para todos (y se deja ver en la oscuridad) antes de programarlo.
 

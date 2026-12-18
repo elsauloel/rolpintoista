@@ -557,7 +557,15 @@ function statPjDe(t, campo){
   const v = vinculo(t), r = v && v.resumen;
   return r && Number.isFinite(r[campo]) && r[campo] > 0 ? Math.min(30, Math.round(r[campo])) : 0;
 }
-const luzPortadaDe = t => statPjDe(t, 'luz'), veOcultoDe = t => statPjDe(t, 'veoculto');
+// ✨ La luz de un creep (2026-12-18, el Gusano de luz: «Luz portada +1»): la publica su resumen (CreepCalculo.vistaPub). Uno escondido
+// (oculto por el GM, en Sigilo) o caído no alumbra: delataría dónde está.
+function luzCreepDe(t){
+  if(!t || t.tipo !== 'creep' || t.oculto || t.bajoTierra || enSigilo(t)) return 0;
+  const v = vinculo(t), r = v && v.resumen;
+  if(!r || r.muerto || !Number.isFinite(r.luz) || r.luz <= 0) return 0;
+  return Math.min(30, Math.round(r.luz));
+}
+const luzPortadaDe = t => t && t.tipo === 'creep' ? luzCreepDe(t) : statPjDe(t, 'luz'), veOcultoDe = t => statPjDe(t, 'veoculto');
 // Ceguera (2026-10-07, la Varita del eclipse): un personaje ciego ve solo alrededor (2 casillas desde el 2026-10-20), para todos lados, y ni su propia luz.
 function ciegoDe(t){
   if(!t || t.tipo !== 'pj') return false;
@@ -577,8 +585,28 @@ function radioVisionDe(t){
   if(t && t.tipo === 'pj'){
     const v = vinculo(t), r = v && v.resumen;
     if(r && Number.isFinite(r.vision) && r.vision > 0) bonus = r.vision - VISION_RADIO;
+  } else if(t && t.tipo === 'creep'){   // ✨ la visión de más de un creep (2026-12-18, el Cuerpo luminoso: Campo de visión +1)
+    const v = vinculo(t), r = v && v.resumen;
+    if(r && Number.isFinite(r.visionMas) && r.visionMas > 0) bonus = Math.round(r.visionMas);
   }
   return Math.max(1, Math.min(30, luzEscena + bonus));
+}
+// ✨ Las casillas que alumbran los creeps con luz (2026-12-18): el disco de cada uno, sin lo que le tapa un Sólido o una pared.
+function lucesDeCreeps(){
+  const out = new Set();
+  let solidos = null, conParedes = false;
+  tokens.forEach(c => {
+    const L = c && c.tipo === 'creep' ? luzCreepDe(c) : 0;
+    if(!L) return;
+    if(!solidos){ solidos = solidosSet(); conParedes = hayParedes(); }
+    const c0 = hexACubo({col: c.col, fila: c.fila});
+    celdasDisco(L).forEach(o => {
+      const col = cuboACol(c0.q + o.dq, c0.r + o.dr), fila = cuboAFila(c0.q + o.dq, c0.r + o.dr);
+      if((solidos.size || conParedes) && !lineaLibre({col: c.col, fila: c.fila}, {col, fila}, solidos, !conParedes)) return;
+      out.add(nbPack(col, fila));
+    });
+  });
+  return out;
 }
 function celdasVisionDe(t, ignorarSolidos){
   const k = ((Math.round(num(t.rotacion || 0) / 60) % 6) + 6) % 6;
@@ -599,6 +627,9 @@ function celdasVisionDe(t, ignorarSolidos){
   // Las luces del piso (luz flotante): se ven desde donde no las tape un Sólido, aunque estén lejos.
   const lp = ciego ? null : luzPisoSet();
   if(lp && lp.size) lp.forEach(k => { const c = nbUnpack(k); if(!res.includes(k) && ((!solidos.size && !conParedes) || lineaLibre(origen, c, solidos, !conParedes))) res.push(k); });
+  // ✨ La luz de los creeps (2026-12-18): lo que alumbra un creep (su disco, sin lo que tapa desde él) se ve desde lejos, como las luces del
+  // piso, si nada tapa la línea. Así se lo ve en la oscuridad. (Solo para los personajes: lo que ve el bando del GM ya cuenta su propia luz.)
+  if(!ciego && t.tipo === 'pj') lucesDeCreeps().forEach(k => { if(!res.includes(k)){ const c = nbUnpack(k); if((!solidos.size && !conParedes) || lineaLibre(origen, c, solidos, !conParedes)) res.push(k); } });
   // Luz portada: un disco completo alrededor (sin punto ciego), también tapado por los Sólidos.
   const luz = ciego ? 0 : luzPortadaDe(t);
   if(luz > 0){
@@ -676,7 +707,7 @@ function nieblaActualizar(){
     if(nieblaVista.size || nieblaFantasmas.size || nieblaFirma){ nieblaVista = new Set(); nieblaEnteros = new Set(); nieblaOida = new Set(); nieblaOida1 = new Set(); nieblaFantasmas.clear(); nieblaFirma = ''; }
     return;
   }
-  const firma = [...tokens.entries()].map(([id, t]) => `${id}:${t.col},${t.fila},${t.rotacion || 0},${t.oculto ? 1 : 0},${t.tipo},${enSigilo(t) ? 1 : 0},${daVision(t) ? radioVisionDe(t) + '/' + luzPortadaDe(t) : 0}`).join('|') + '#' + solidosFirma() + '#' + nieblaSet().size + '#' + nieblaLiberada.size + '#' + (typeof delatadosCeldas === 'function' ? delatadosCeldas().join(',') : '');
+  const firma = [...tokens.entries()].map(([id, t]) => `${id}:${t.col},${t.fila},${t.rotacion || 0},${t.oculto ? 1 : 0},${t.tipo},${enSigilo(t) ? 1 : 0},${daVision(t) ? radioVisionDe(t) + '/' + luzPortadaDe(t) : t.tipo === 'creep' ? 'l' + luzPortadaDe(t) : 0}`).join('|') + '#' + solidosFirma() + '#' + nieblaSet().size + '#' + nieblaLiberada.size + '#' + (typeof delatadosCeldas === 'function' ? delatadosCeldas().join(',') : '');
   if(firma === nieblaFirma) return;
   nieblaFirma = firma;
   const vista = new Set();

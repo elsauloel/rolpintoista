@@ -54,7 +54,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
 <script src="combatiente.js?v=ciego1217"></script>
-<script src="creep-calculo.js?v=apurar1217"></script>
+<script src="creep-calculo.js?v=luz1218"></script>
 <script src="creep-botonera.js?v=sinsp1216"></script>
 <script src="creep-acciones.js?v=apurar1217"></script>
 <script src="creep-duelo.js?v=ciego1217"></script>
@@ -139,7 +139,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=cabra1215"></script>
 <script src="skills-creep-base.js?v=guanaco1217"></script>
-<script src="creeps-esenciales.js?v=condor1217"></script>
+<script src="creeps-esenciales.js?v=luz1218"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
 <script src="editar-item.js"></script>
@@ -11187,6 +11187,13 @@ prueba('👁 Los creeps atacan solo lo que ve su bando (2026-12-18, vtt-hexgrid/
   cierto(/const conLuz = \(t\.tipo === 'pj' && luzPortadaDe\(t\) > 0\)/.test(m03), 'la luz delata');
   cierto(/typeof creepsVen === 'function' && !creepsVen\(t\)[\s\S]{0,120}AvisoCombate\.preguntar\(`Ningún creep ve a/.test(m13) && /titulo: 'No lo ven', si: 'Atacar igual', no: 'Elegir otro'/.test(m13), 'el cartel');
   cierto(/!sueltoNoAtacable\(t\) && !noLoVen\(t\);/.test(m13), 'no brilla');
+});
+prueba('✨ La luz de los creeps (2026-12-18): el Gusano de luz publica luz 1 y visión +1 (CreepCalculo.vistaPub); el mapa la dibuja y la suma (js/03)', async () => {
+  const g = CREEPS_BASE.find(c => c.nombre === 'Gusano de luz');
+  igual(CreepCalculo.vistaPub(g.datos), {luz: 1, visionMas: 1});
+  const [m03, m09, gm11] = await Promise.all(['../vtt-hexgrid/js/03-asistente-trampa.js', '../vtt-hexgrid/js/09-colocar-y-panel.js', '../gm-toolset/js/11-en-vivo.js'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
+  cierto(/'resumen\.luz': CreepCalculo\.vistaPub\(sc\)\.luz/.test(m09) && /\.\.\.CreepCalculo\.vistaPub\(sc\),/.test(gm11), 'lo publican el mapa y GM Tools');
+  cierto(/const luzPortadaDe = t => t && t\.tipo === 'creep' \? luzCreepDe\(t\)/.test(m03) && /function lucesDeCreeps\(\)/.test(m03) && /r\.visionMas > 0\) bonus = Math\.round\(r\.visionMas\)/.test(m03), 'el mapa');
 });
 prueba('🪶 Bestiario esencial (2026-12-15): la Arpía arquera — R2, el Arco de tiro ligero, Plumaje de arpía, Vuela y Puntería, Tiro certero y Chillido de arpía (flor de distancia 2, Constitución contra Res.Mt, Miedo)', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Arpía arquera'), c = todos[0], d = c.datos, a = d.equipo[0];

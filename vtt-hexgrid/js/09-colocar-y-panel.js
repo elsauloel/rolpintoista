@@ -719,6 +719,7 @@ async function modificarCreep(creepId, cambiar){
       'resumen.hpPct': hpMax > 0 ? Math.round(Math.max(0, Math.min(1, sc.hp / hpMax)) * 100) : 0,
       'resumen.spPct': CreepCalculo.spPct(sc) ?? firebase.firestore.FieldValue.delete(),   // 💧 la barra de SP, en modo SP (2026-10-29)
       'resumen.muerto': sc.hp <= 0,
+      'resumen.luz': CreepCalculo.vistaPub(sc).luz, 'resumen.visionMas': CreepCalculo.vistaPub(sc).visionMas,   // ✨ su luz y su visión de más (2026-12-18)
       'resumen.opor': CreepCalculo.oportunidadPosible(sc),   // ataque de oportunidad (2026-10-02)
       'resumen.sinOpor': CreepCalculo.sinOportunidad(sc),
       'resumen.expuesto': Combatiente.expuesto(sc.estados),   // Expuesto (Degollar, 2026-10-10)   // su arma no sirve de oportunidad (un arco, 2026-10-09)

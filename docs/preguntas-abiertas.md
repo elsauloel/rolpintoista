@@ -5108,4 +5108,6 @@ depende de la luz del escenario». Decidido (2026-12-18):
 - **Avisa y deja seguir**: el cartel «👁 No lo ven» con «Atacar igual» / «Elegir otro». Lo que no ven no brilla al elegir.
 - **La luz delata**: quien lleva luz (o está en una luz del piso) se ve de lejos si nada tapa la línea.
 - Solo con la niebla de guerra prendida. Código: `creepsVen` (`vtt-hexgrid/js/03`) y `dueloElegirObjetivoMapa` (`js/13`).
-- Pendiente: las áreas (un hechizo de área apuntado a casillas a oscuras) todavía no avisan; y la luz propia de los creeps (el Gusano de luz).
+- **La luz de los creeps** (hecha el mismo día): un creep con Luz portada (el Gusano de luz) ilumina su disco para todos y se lo ve de lejos
+  en la oscuridad; su visión de más se suma a su radio. Uno oculto, en Sigilo o caído no alumbra.
+- Pendiente: las áreas (un hechizo de área apuntado a casillas a oscuras) todavía no avisan.

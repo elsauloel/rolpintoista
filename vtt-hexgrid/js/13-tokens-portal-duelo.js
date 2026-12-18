@@ -1081,15 +1081,14 @@ function dueloAvisoObjetivo(nombre, conSuelto, alSuelto, hab, extra){
   if(!el){
     el = document.createElement('div');
     el.id = 'duelo-objetivo';
-    el.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:96;background:var(--bottle,#1f3d2f);color:#EAF3E6;border:2px solid var(--brass,#E0A458);border-radius:var(--r,3px);padding:12px 18px;font-family:"Space Mono",monospace;font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,.6);text-align:center;max-width:92vw;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center';
-    document.body.appendChild(el);
+    // ⬛ (2026-12-18, dueño: «aparecen dos cuadros con la misma información… dejemos solo el de fondo negro, con ese estilo y tamaño… alineado abajo… que se
+    // extienda a lo ancho»): el estilo, en mapa.css (#duelo-objetivo); el cartel de arriba (#colocando-aviso) se esconde mientras está este.
+    el.className = 'duelo-objetivo';
+    ($('#lienzo-caja') || document.body).appendChild(el);
   }
   el.hidden = false;
-  el.innerHTML = `<span>${hab ? '✨' : '⚔'} <b>${esc(nombre || 'Atacar')}</b>: ${hab ? 'elegí el objetivo de <b>' + esc(hab) + '</b>' : 'elegí a quién atacás'} — <b>clic sobre el token</b> <span style="opacity:.75">(Esc o clic derecho cancelan)</span>${extra ? `<br><span style="opacity:.85;font-size:12px">${extra}</span>` : ''}<br><span style="opacity:.75;font-size:12px">🗺 Para buscarlo: arrastrá el mapa, usá las flechas del teclado o la rueda (zoom) — no se cancela</span></span>${objetivosResaltados && objetivosResaltados.size ? '<button type="button" class="btn" data-duelo-encuadrar title="Aleja y centra el mapa para que entren tu token y todos los que están a tu alcance">🔭 Ver mis objetivos</button>' : ''}${conSuelto ? '<button type="button" class="btn" data-duelo-suelto>Sin objetivo · tirada suelta</button>' : ''}`;
-  const b = el.querySelector('[data-duelo-suelto]');
-  if(b) b.onclick = alSuelto;
-  const be = el.querySelector('[data-duelo-encuadrar]');   // 🔭 (js/48)
-  if(be) be.onclick = () => { if(typeof encuadrarObjetivos === 'function') encuadrarObjetivos(); };
+  const av = $('#colocando-aviso'); if(av && !colocando) av.hidden = true;
+  el.innerHTML = `<span class="do-txt">${hab ? '✨' : '⚔'} <b>${esc(nombre || 'Atacar')}</b>: ${hab ? 'elegí el objetivo de <b>' + esc(hab) + '</b>' : 'elegí a quién atacás'} — <b>clic sobre el token</b> <span class="do-tenue">· Esc o clic derecho cancelan</span>${extra ? ` <span class="do-tenue">· ${extra}</span>` : ''} <span class="do-tenue">· 🗺 Para buscarlo: arrastrá el mapa, usá las flechas del teclado o la rueda (zoom)</span></span>`;   // sin «🔭 Ver mis objetivos» ni «Sin objetivo · tirada suelta» (2026-12-18, dueño: «no son necesarios»)
 }
 /* Alcance del ataque o de la habilidad (2026-09-27, pedido del dueño): NO restringe a quién se puede apuntar; mientras se elige el objetivo, los tokens que están a
    tu alcance (casilleros desde tu token) «laten» con un brillo dorado. `ataque.alcance` lo calcula la página de quien actúa: cuerpo a cuerpo = 1 (más el Alcance del arma),

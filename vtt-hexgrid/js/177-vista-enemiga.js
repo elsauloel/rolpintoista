@@ -59,24 +59,30 @@ function vistaEnemigaDibujar(z){
     ctx.strokeStyle = 'rgba(255,90,80,.55)'; ctx.lineWidth = 1.5 / z; ctx.stroke();
   }
 }
-function vistaEnemigaLeyenda(c){   // 🗂 su aviso, en la columna de la derecha (js/179)
+function vistaEnemigaLeyenda(c){   // 🗂 su explicación, en la columna de la derecha (js/179), abajo de su bolita
   avisoVista('vista-enemiga', !c ? null : c.cuantos
-    ? {icono: '👹', titulo: 'Lo que ven los creeps que ves', color: '#e0453f', accion: 'Apagar', alAccion: () => alternarVistaEnemiga(false),
+    ? {icono: '👹', titulo: 'Lo que ven los creeps que ves', color: '#e0453f',
       detalle: '<span class="ve-rojo">rojo</span>: te ven · <span class="ve-oscuro">gris</span>: su niebla. Si llevás luz, te ven de más lejos; desde donde atacás quedás a su vista hasta que pase la ronda. Un creep que no ves no cuenta.'}
-    : {icono: '👹', titulo: 'No ves ningún creep', detalle: 'No hay visión enemiga para mostrar.', color: '#e0453f', accion: 'Apagar', alAccion: () => alternarVistaEnemiga(false)});
+    : {icono: '👹', titulo: 'No ves ningún creep', detalle: 'No hay visión enemiga para mostrar.', color: '#e0453f'});
 }
+/* 🔘 (2026-12-18, dueño: «para los jugadores quiero que este botón de ver como creeps también sea un botón redondo en el lateral derecho que se
+   enciende y se apaga, con el menú desplegándose con la explicación»): una bolita fija (`ve-boton`) arriba de la columna de avisos; prendida, abajo
+   sale la explicación ya desplegada (un clic la achica). El 👹 cuadrado de arriba quedó escondido. */
 function renderBotonVistaEnemiga(){
   const b = $('#btn-vista-enemiga');
-  if(!b) return;
+  if(b && !b.hidden) b.hidden = true;
   const hay = vistaEnemigaDisponible();
-  if(b.hidden !== !hay) b.hidden = !hay;
   const act = hay && vistaEnemigaActiva;
-  if(b.classList.contains('activo') !== act) b.classList.toggle('activo', act);
+  avisoVista('ve-boton', hay ? {icono: '👹', titulo: act ? 'Viendo como los creeps' : 'Ver como los creeps', color: '#e0453f', toggle: true, on: act,
+    globo: act ? 'Viendo lo que ven los creeps que tenés a la vista — tocá para apagarlo'
+      : 'Ver como los creeps: en rojo lo que ven los creeps que tenés a la vista y en gris su niebla — tocá para prenderlo',
+    alAccion: () => alternarVistaEnemiga()} : null);
 }
 function alternarVistaEnemiga(prender){
   vistaEnemigaActiva = typeof prender === 'boolean' ? prender : !vistaEnemigaActiva;
   try{ localStorage.setItem('vista-enemiga', vistaEnemigaActiva ? '1' : ''); }catch(e){}
-  toast(vistaEnemigaActiva ? '👹 Viendo como los creeps: rojo, te ven · gris, su niebla' : '👹 Vista de los creeps apagada');
+  if(typeof avisosAbiertos !== 'undefined'){ if(vistaEnemigaActiva) avisosAbiertos.add('vista-enemiga'); else avisosAbiertos.delete('vista-enemiga'); }   // la explicación, desplegada
+  renderBotonVistaEnemiga();
   pedirDibujo();
 }
 if($('#btn-vista-enemiga')) $('#btn-vista-enemiga').onclick = () => alternarVistaEnemiga();

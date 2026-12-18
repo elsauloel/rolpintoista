@@ -57,7 +57,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-calculo.js?v=reset1218"></script>
 <script src="creep-botonera.js?v=sinsp1216"></script>
 <script src="creep-acciones.js?v=apurar1217"></script>
-<script src="creep-duelo.js?v=ciego1217"></script>
+<script src="creep-duelo.js?v=porque1218"></script>
 <script src="ficha-calculo.js?v=condor1217"></script>
 <script src="ficha-combate.js?v=20261213sh1"></script>
 <script src="estados-presets.js?v=ciego1217"></script>
@@ -83,7 +83,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-calculo.js?v=20261214su4"></script>
 <script src="inv-botonera.js?v=20261206sum3"></script>
 <script src="inv-acciones.js"></script>
-<script src="inv-duelo.js?v=ciego1217"></script>
+<script src="inv-duelo.js?v=porque1218"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
 <script src="transformacion.js?v=explota1217b"></script>
@@ -117,7 +117,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="mesa-nuevas.js?v=20261126c128"></script>
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
-<script src="ficha-duelo.js?v=ciego1217"></script>
+<script src="ficha-duelo.js?v=porque1218"></script>
 <script src="duelo.js?v=privados1218"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
@@ -11200,8 +11200,8 @@ prueba('🗂 La columna de avisos de la vista y ▶ Siguiente del GM con el orde
   const fs = ['179-avisos-vista', '178-niebla-gm', '03-asistente-trampa', '02-modo-niebla-sigilo', '124-zonas-riesgo', '177-vista-enemiga', '04-mantenimiento-e-iniciativa', '06-mouse'];
   const txt = await Promise.all([...fs.map(f => `../vtt-hexgrid/js/${f}.js`), '../vtt-hexgrid/mapa.html', '../vtt-hexgrid/mapa.css'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
   const [m179, m178, m03, m02, m124, m177, m04, m06, mh, mc] = txt;
-  cierto(/const AV_ORDEN = \['niebla', 'como-jugador', 'niebla-propia', 'revelando', 'riesgo', 'vista-enemiga', 'lentes'\];/.test(m179), 'el orden fijo');
-  cierto([[m178, 'niebla-propia'], [m03, 'niebla'], [m03, 'como-jugador'], [m03, 'revelando'], [m124, 'riesgo'], [m177, 'vista-enemiga'], [m02, 'lentes']].every(([t, id]) => t.includes(`avisoVista('${id}'`)), 'cada cartel usa la columna');
+  cierto(/const AV_ORDEN = \['niebla', 'como-jugador', 'niebla-propia', 'revelando', 'riesgo', 've-boton', 'vista-enemiga', 'lentes'\];/.test(m179), 'el orden fijo');
+  cierto([[m178, 'niebla-propia'], [m03, 'niebla'], [m03, 'como-jugador'], [m03, 'revelando'], [m124, 'riesgo'], [m177, 'vista-enemiga'], [m177, 've-boton'], [m02, 'lentes']].every(([t, id]) => t.includes(`avisoVista('${id}'`)), 'cada cartel usa la columna');
   cierto(!/riesgo-aviso|vista-enemiga-aviso|lentes-aviso|ojo-revelando-cartel|banner-niebla-propia|banner-como-jugador/.test(txt.join('')), 'los carteles viejos, fuera');
   cierto(mh.indexOf('js/179-avisos-vista.js') > 0 && mh.indexOf('js/179-avisos-vista.js') < mh.indexOf('js/01-base-y-mapas.js') && /#avisos-vista\{/.test(mc), 'se carga antes que js/01');
   cierto(/function turnoDelGM\(\)/.test(m04) && /iniciativaPlegada && turnoDelGM\(\)/.test(m04) && /id="ini-siguiente-cab"/.test(mh), '▶ Siguiente en la barra plegada');

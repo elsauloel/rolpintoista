@@ -162,6 +162,17 @@ header h1{margin:0;font-size:16px;color:var(--brass);font-weight:700}
   padding:8px 16px;font-size:13px;color:var(--paper)
 }
 #colocando-aviso button{pointer-events:auto;margin-left:8px}
+/* ⚔ Elegí a quién atacás: abajo, negro como #colocando-aviso, a lo ancho (2026-12-18) */
+#duelo-objetivo{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:96;width:min(1300px,calc(100% - 140px));box-sizing:border-box;
+  display:flex;gap:12px;align-items:center;background:rgba(26,20,24,.94);border:1px solid var(--copper);border-radius:var(--r);box-shadow:0 8px 22px rgba(0,0,0,.55);
+  padding:8px 14px;font-size:13px;line-height:1.45;color:var(--paper)}
+#duelo-objetivo[hidden]{display:none}
+#duelo-objetivo .do-txt{flex:1;min-width:0}
+#duelo-objetivo .do-txt b{color:var(--brass)}
+#duelo-objetivo .do-tenue{color:var(--muted)}
+#duelo-objetivo .do-btns{flex:none;display:flex;gap:6px}
+#duelo-objetivo .do-btns:empty{display:none}
+#duelo-objetivo .btn{white-space:nowrap}
 /* 🕵 Zonas de riesgo (2026-11-20, js/124): el cartel con la leyenda. */
 /* 🗂 La columna de avisos de la vista (js/179) */
 #avisos-vista > #token-etiqueta,#avisos-vista > #elemento-etiqueta,#avisos-vista > #hex-info{position:static!important;top:auto!important;right:auto;max-width:100%;box-sizing:border-box}

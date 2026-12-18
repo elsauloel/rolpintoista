@@ -125,6 +125,14 @@ queda un botón «… · ▲ Ver» que la vuelve a abrir; sigue esperando la res
 - **🖌 El pincel de la niebla, en el menú del 👁** (dueño: «el botón del lateral izquierdo de tapar o destapar niebla, ahora quiero que esté en el menú
   desplegable del ojo»): «🖌 Tapar o destapar niebla» (`#btn-niebla-pincel`, js/14) prende o apaga el mismo modo `niebla` de siempre (su panel abajo a la
   derecha); en `HERRAMIENTAS` quedó con `enOjo: true`, así no sale en la caja de herramientas. Probado con clics (GM).
+- **🔘 👹 Ver como los creeps, bolita para los jugadores** (dueño: «que este botón… también sea un botón redondo en el lateral derecho que se enciende
+  y se apaga, con el menú desplegándose con la explicación»): `ve-boton` en la columna de avisos (js/177 `renderBotonVistaEnemiga`, `toggle`); prendida,
+  abajo sale la explicación `vista-enemiga` ya desplegada (`alternarVistaEnemiga` la suma a `avisosAbiertos`; un clic la achica). El 👹 cuadrado de arriba
+  (`#btn-vista-enemiga`) quedó escondido y se sacó el toast. Probado con clics (J1).
+- **⚔ Elegí a quién atacás: un solo cartel negro abajo** (dueño: «aparecen dos cuadros con la misma información… dejemos solo el de fondo negro…
+  alineado abajo… que se extienda a lo ancho»; «los botones "ver mis objetivos" y "tirada suelta" no son necesarios»): `dueloAvisoObjetivo` (js/13)
+  esconde `#colocando-aviso` y pone `#duelo-objetivo` abajo, a lo ancho (hasta 1300 px, mapa.css), en una línea, con «Esc o clic derecho cancelan» y
+  «arrastrá el mapa, usá las flechas del teclado o la rueda». Sin botones (se fueron 🔭 Ver mis objetivos y Sin objetivo · tirada suelta). Probado (J1).
 
 **🌫 La niebla propia del GM** (2026-12-18, dueño: «una herramienta para probar como máster… que el GM tenga una niebla de guerra gris que le
 permita ver solamente lo que ve sus fichas, sus tokens»; `js/178-niebla-gm.js`): en el menú 👁, «🌫 Mi niebla (la de los creeps)» (`nieblaPropiaGM`,

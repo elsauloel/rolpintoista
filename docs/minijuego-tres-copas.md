@@ -55,6 +55,11 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
 - **Sentar y mandar a la barra, solo entre manos** (dueño, 2026-12-18: «una vez que empezó la partida esta parte del menú ya no se debe
   ver»; «al terminar una ronda el GM puede elegir si sumar o quitar a alguien»): «Sentar un parroquiano» y «A la barra» salen en espera o con la
   mano ya pagada (`entreManos`, `pintarGM`); durante la mano, un aviso. «Levantar» a un jugador sigue siempre.
+- **🏆 La celebración al terminar la mano** (dueño, 2026-12-18: «un cartel celebratorio GANÓ FULANO, el montículo de oro se debe arrastrar
+  hasta su tarjeta y un +N dorado… y una lluvia de monedas»): cuando ya se ven las copas, cada pantalla muestra una vez por mano el cartel
+  «🏆 ¡GANÓ X!» (o «¡GANARON X Y Z!»), el montículo del centro viaja en arco a la tarjeta de cada uno que se lleva algo, sale el +N dorado y
+  llueven monedas (`celebrar`, `taberna.js`). El motor guarda `D.premios` ([{id, gana}]) y `D.pozoFin` (el pozo antes de vaciarlo) en `ganar`
+  (`comun/tres-copas.js`). Al abrir la página en una mano ya terminada, no se repite. Con «reducir movimiento», solo el cartel y el +N.
 - **El GM ve siempre los dados de sus parroquianos** (dueño, 2026-12-18), también los tapados durante la mano (`asientoHtml`); los jugadores no.
 - **El turno de un parroquiano lo juega el GM** (dueño, 2026-12-18): en su pantalla aparece «🎭 Le toca a X» con la personalidad, sus dados,
   la **jugada sugerida** por la automatización (y su frase) y un menú para cambiarla (pasar/igualar, subir cuánto, retirarse); recién con

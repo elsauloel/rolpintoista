@@ -243,6 +243,9 @@ const TresCopas = (() => {
     if(mostrar) log(D, `Se levantan las copas. ${vivos(D).map(i => `${D.sillas[i].n}: ${suma(D.sillas[i])}`).join(' · ')}.`);
     const reparto = repartir(D);
     reparto.forEach(({i, gana}) => { D.sillas[i].f += gana; });
+    // Para la celebración (taberna.js): lo que se lleva cada uno (por id: las sillas se pueden reacomodar) y el pozo antes de vaciarlo.
+    D.premios = reparto.filter(r => r.gana > 0).map(r => ({id: D.sillas[r.i].id, gana: r.gana}));
+    D.pozoFin = D.pozo;
     const entregado = reparto.reduce((a, r) => a + r.gana, 0);
     const ws = D.ganan.map(i => D.sillas[i].n);
     const g = D.ganan.length ? reparto.find(r => r.i === D.ganan[0]).gana : 0;

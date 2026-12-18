@@ -79,7 +79,7 @@ function llegoMesa(doc){
   else if(antes && D.sorteo && D.sorteo.ppt && !(antes.sorteo && antes.sorteo.ppt)) cartel('¡Empate! Piedra, papel o tijera');
   if(antes) animarJugadas(antes, D);
   if(antes && Array.isArray(D.tics)) D.tics.forEach(t => { if(t && t.n > ((antes.ticN) || 0)){ globo(t.id, t.txt); gesto(t.id, t.txt); } });
-  if(!visto){ visto = {mano: D.mano, n: (D.tiro || {}).n || 0, copa: D.copa}; logMostrado = D.log || []; pintar(); return; }
+  if(!visto){ visto = {mano: D.mano, n: (D.tiro || {}).n || 0, copa: D.copa}; logMostrado = D.log || []; if(D.fase === 'fin') celebrada = celebrando = D.mano; pintar(); return; }
   const n = (D.tiro || {}).n || 0;
   if(n > visto.n && D.mano > 0 && !anim){
     const desde = D.mano !== visto.mano ? 0 : visto.copa + 1, hasta = (D.tiro || {}).copa || 0;
@@ -161,6 +161,92 @@ function pozoHtml(){
   }).join('')}</span>`;
 }
 
+// ---------- El final de la mano: la celebración ----------
+// (dueño, 2026-12-18: «un cartel celebratorio GANÓ FULANO, el montículo de oro se arrastra hasta su tarjeta y un +N dorado aparece ahí, y una
+// lluvia de monedas»). Cada pantalla la muestra una vez por mano, cuando ya se ven las copas; al abrir la página en una mano terminada, no.
+let celebrada = -1, celebrando = -1;   // la mano cuyo pozo ya se entregó en esta pantalla / la que se está celebrando
+const pozoEnMesa = () => D.fase === 'fin' ? (celebrada === D.mano ? 0 : (D.pozoFin || 0)) : D.pozo;
+function premiosDe(){
+  if(Array.isArray(D.premios)) return D.premios;
+  return D.sillas.filter(s => s.juega).map(s => ({id: s.id, gana: Math.max(0, s.f - (s.fIni - (s.total || 0)))})).filter(p => p.gana > 0);
+}
+function celebrarSiToca(){
+  if(!D || D.fase !== 'fin' || anim || celebrando === D.mano) return;
+  celebrando = D.mano;
+  celebrar(D.mano).catch(e => { console.error(e); celebrada = D.mano; pintarSala(); });
+}
+async function celebrar(mano){
+  await dormir(D.mostrar ? 1100 : 350);   // que se vean las copas levantadas
+  if(!D || D.mano !== mano) return;
+  const ws = D.ganan.map(i => D.sillas[i]).filter(Boolean), premios = premiosDe();
+  const ganoDe = id => (premios.find(p => p.id === id) || {}).gana || 0;
+  if(ws.length) cartelGana(ws.length > 1 ? `¡GANARON ${ws.map(s => s.n.toUpperCase()).join(' Y ')}!` : `¡GANÓ ${ws[0].n.toUpperCase()}!`,
+    ws.length > 1 ? `Se reparten el pozo: ${ws.map(s => `${s.n} +${ganoDe(s.id)}`).join(' · ')}` : `Se lleva ${ganoDe(ws[0].id)} monedas`);
+  await dormir(sinMovimiento() ? 0 : 700);
+  if(!D || D.mano !== mano) return;
+  const sala = $('#sala'), pila = sala && sala.querySelector('.monedas');
+  const rs = sala.getBoundingClientRect(), rp = pila ? pila.getBoundingClientRect() : null;
+  const desde = rp ? {x: rp.left + rp.width / 2 - rs.left, y: rp.top + rp.height / 2 - rs.top} : {x: rs.width / 2, y: rs.height / 2};
+  const total = premios.reduce((a, p) => a + p.gana, 0) || 1;
+  celebrada = mano; pintarSala();   // el montículo sale del centro…
+  const viajes = premios.map(p => {
+    const pos = posAsiento.get(p.id);
+    if(!pos) return Promise.resolve();
+    const a = {x: pos.x / 100 * rs.width, y: pos.y / 100 * rs.height};
+    return pilaViaja(sala, desde, a, Math.max(2, Math.round(Math.min(10, Math.ceil((D.pozoFin || total) / 6)) * p.gana / total)))
+      .then(() => masOro(sala, a, p.gana, ws.some(s => s.id === p.id)));
+  });
+  if(ws.length && !sinMovimiento()) setTimeout(lluviaMonedas, 900);
+  await Promise.all(viajes);
+}
+function cartelGana(titulo, sub){
+  let el = $('#cartel-gana');
+  if(!el){ el = document.createElement('div'); el.id = 'cartel-gana'; document.body.appendChild(el); }
+  el.className = ''; void el.offsetWidth;
+  el.innerHTML = `<div class="cg-brillo"></div><div class="cg-copa">🏆</div><div class="cg-tit">${esc(titulo)}</div><div class="cg-sub">${esc(sub)}</div>`;
+  el.className = 'cartel-gana';
+  clearTimeout(cartelGana.t); cartelGana.t = setTimeout(() => { el.className = ''; }, 3600);
+}
+// El montículo (unas monedas apiladas) viaja del centro a la tarjeta, en arco.
+function pilaViaja(sala, de, a, n){
+  if(sinMovimiento()) return Promise.resolve();
+  const el = document.createElement('div');
+  el.className = 'pila-viaja';
+  el.innerHTML = Array.from({length: n}, (_, i) => `<i style="bottom:${i * 5}px"></i>`).join('');
+  el.style.left = de.x + 'px'; el.style.top = de.y + 'px';
+  sala.appendChild(el);
+  const dx = a.x - de.x, dy = a.y - de.y;
+  const an = el.animate([
+    {transform: 'translate(-50%,-50%) scale(1)'},
+    {transform: 'translate(-50%,-50%) scale(1.15)', offset: .12},
+    {transform: `translate(calc(-50% + ${dx * .5}px), calc(-50% + ${dy * .5 - 70}px)) scale(1.05)`, offset: .55},
+    {transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.8)`, opacity: 1, offset: .92},
+    {transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.4)`, opacity: 0}
+  ], {duration: 1250, easing: 'cubic-bezier(.45,.05,.35,1)'});
+  return new Promise(r => { an.onfinish = () => { el.remove(); r(); }; });
+}
+// El +N dorado sobre la tarjeta (y la tarjeta que brilla un momento).
+function masOro(sala, a, n, grande){
+  const el = document.createElement('div');
+  el.className = 'mas-oro' + (grande ? ' grande' : '');
+  el.textContent = `+${n}`;
+  el.style.left = a.x + 'px'; el.style.top = a.y + 'px';
+  sala.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+// Lluvia de monedas sobre toda la pantalla.
+function lluviaMonedas(){
+  const capa = document.createElement('div');
+  capa.className = 'lluvia-oro';
+  const n = 46;
+  capa.innerHTML = Array.from({length: n}, () => {
+    const x = Math.random() * 100, d = 1.6 + Math.random() * 1.6, r = Math.random() * 1.3, t = 16 + Math.random() * 14, g = (Math.random() * 720 - 360) | 0;
+    return `<i style="left:${x}%;width:${t}px;height:${t}px;animation-duration:${d}s;animation-delay:${r}s;--giro:${g}deg"></i>`;
+  }).join('');
+  document.body.appendChild(capa);
+  setTimeout(() => capa.remove(), 4500);
+}
+
 // ---------- Los dados ----------
 const mios = () => D ? D.sillas.map((s, i) => i).filter(i => D.sillas[i].tipo === 'pj' && D.sillas[i].uid === yo) : [];
 async function animarCopas(desde, hasta){
@@ -184,7 +270,6 @@ async function animarCopas(desde, hasta){
   anim = null;
   logMostrado = D.log || [];
   pintar();
-  if(D.fase === 'fin' && D.mostrar) cartel(D.ganan.length > 1 ? '¡Empate!' : `¡${(D.sillas[D.ganan[0]] || {}).n || ''} gana!`);
 }
 // Rueda en 3D (si están prendidos los dados de esta pantalla) y espera a que queden quietos; si no, solo una espera.
 async function rodar(valores, caras, espera){
@@ -199,7 +284,7 @@ async function rodar(valores, caras, espera){
 }
 
 // ---------- Dibujo ----------
-function pintar(){ pintarSala(); pintarPanel(); pintarGM(); pintarCronica(); }
+function pintar(){ pintarSala(); pintarPanel(); pintarGM(); pintarCronica(); celebrarSiToca(); }
 // Redibujar un panel sin perder lo que se estaba escribiendo o eligiendo (cada jugada de otro lo vuelve a dibujar).
 function conservando(caja, fn){
   const antes = {};
@@ -221,7 +306,7 @@ function pintarSala(){
   const centro = $('#centro');
   if(!D){ centro.innerHTML = `<div class="copa-txt">La mesa está vacía.<br>${soyGM ? 'Abrila desde el panel.' : 'El tabernero (el GM) todavía no la abrió.'}</div>`; return; }
   const enMano = D.fase === 'apuesta' || D.fase === 'fin';
-  const pilas = Math.min(10, Math.ceil(D.pozo / 6));
+  const pozoVe = pozoEnMesa(), pilas = Math.min(10, Math.ceil(pozoVe / 6));
   const mon = Array.from({length: enMano ? pilas : 0}, (_, i) => `<div class="moneda" style="bottom:${i * 5}px"></div>`).join('');
   const topeAntes = (D.fase === 'sorteo' || D.fase === 'apertura') ? `<br>🔝 Tope de la mesa: <b>${TC.anteMax(D)}</b>` : '';
   let txt = '';
@@ -230,7 +315,7 @@ function pintarSala(){
   else if(D.fase === 'apertura') txt = `<b>${esc(nombreSilla(D.abre))}</b> elige la entrada`;
   else if(D.fase === 'apuesta') txt = `<b>${TC.COPA[Math.max(0, copaVista())] || ''}</b>${D.apuesta ? ` · hay que poner <b>${D.apuesta}</b>` : ''}`;
   else txt = anim ? 'Levantando las copas…' : 'Mano terminada';
-  centro.innerHTML = `<div class="monedas">${mon}</div><div class="pozo">${enMano ? `${pozoHtml()} en el pozo` : '🍺'}</div><div class="copa-txt">${txt}<br>${enMano ? `Mano ${D.mano} · entrada ${D.ante} · tope ${D.tope}` : `Mano ${D.mano + 1}`}${topeAntes}</div>`;
+  centro.innerHTML = `<div class="monedas">${mon}</div><div class="pozo">${enMano ? (D.fase === 'fin' ? (pozoVe ? `${pozoVe} en el pozo` : '🏆') : `${pozoHtml()} en el pozo`) : '🍺'}</div><div class="copa-txt">${txt}<br>${enMano ? `Mano ${D.mano} · entrada ${D.ante} · tope ${D.tope}` : `Mano ${D.mano + 1}`}${topeAntes}</div>`;
   // Los lugares: los ocupados y uno libre (mínimo 4), repartidos alrededor de la mesa; yo, abajo.
   const n = Math.min(TC.MAX_SILLAS, Math.max(4, D.sillas.length + 1)), mi = mios()[0];
   const giro = mi != null ? mi : 0;

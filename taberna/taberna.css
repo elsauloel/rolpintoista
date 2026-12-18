@@ -142,3 +142,27 @@ button.persona span{font-size:.86em;opacity:.85}
 button.persona.elegida{border-color:#e3b04b;box-shadow:0 0 0 2px #e3b04b inset;background:rgba(227,176,75,.14)}
 .lista-sorteo{list-style:none;padding:0;margin:6px 0 10px;display:flex;flex-wrap:wrap;gap:6px 16px}
 .lista-sorteo li{padding:4px 10px;border-radius:8px;background:rgba(255,255,255,.05)}
+
+/* 🏆 El final de la mano (2026-12-18): el cartel, el montículo que viaja, el +N dorado y la lluvia de monedas */
+#cartel-gana{display:none}
+#cartel-gana.cartel-gana{display:block;position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:70;pointer-events:none;text-align:center;padding:18px 46px 16px;border-radius:20px;
+  background:linear-gradient(160deg,#fff1b8 0%,#f0c35a 38%,#b98634 100%);color:#2a1a0b;border:3px solid #fff3c4;box-shadow:0 0 0 6px rgba(120,80,20,.55),0 0 70px rgba(255,214,110,.75),0 18px 50px rgba(0,0,0,.6);
+  overflow:hidden;animation:cg-entra 3.6s cubic-bezier(.2,1.4,.4,1) forwards}
+.cg-copa{font-size:46px;line-height:1;animation:cg-salta .9s ease-in-out 2}
+.cg-tit{font:700 46px/1.05 Grenze,Georgia,serif;letter-spacing:.02em;text-shadow:0 2px 0 #fff6d6,0 4px 10px rgba(120,70,10,.4)}
+.cg-sub{font:600 18px/1.3 "Alegreya Sans",sans-serif;margin-top:4px}
+.cg-brillo{position:absolute;inset:-40%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);animation:cg-brillo 1.6s ease-in-out .3s 2;transform:translateX(-80%)}
+@keyframes cg-entra{0%{opacity:0;transform:translateX(-50%) scale(.4) rotate(-6deg)}14%{opacity:1;transform:translateX(-50%) scale(1.08) rotate(1deg)}22%{transform:translateX(-50%) scale(1) rotate(0)}85%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) scale(.92) translateY(-14px)}}
+@keyframes cg-salta{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px) rotate(-8deg)}}
+@keyframes cg-brillo{to{transform:translateX(80%)}}
+.pila-viaja{position:absolute;z-index:8;pointer-events:none;width:72px;height:64px;filter:drop-shadow(0 0 12px rgba(255,214,110,.8))}
+.pila-viaja i{position:absolute;left:8px;width:56px;height:16px;border-radius:50%;background:linear-gradient(#f4cf72,#b8862c);box-shadow:0 2px 0 #7d5a1b}
+.mas-oro{position:absolute;z-index:9;pointer-events:none;transform:translate(-50%,-50%);font:700 34px/1 Grenze,serif;color:#ffe08a;
+  text-shadow:0 0 14px rgba(255,200,80,.9),0 2px 0 #7d5a1b,0 4px 10px #000;animation:mas-oro 2.9s ease-out forwards}
+.mas-oro.grande{font-size:52px}
+@keyframes mas-oro{0%{opacity:0;transform:translate(-50%,-30%) scale(.3)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.25)}28%{transform:translate(-50%,-62%) scale(1)}80%{opacity:1;transform:translate(-50%,-110%)}100%{opacity:0;transform:translate(-50%,-140%)}}
+.lluvia-oro{position:fixed;inset:0;z-index:65;pointer-events:none;overflow:hidden}
+.lluvia-oro i{position:absolute;top:-40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4 0 18%,#f4cf72 30%,#b8862c 75%,#7d5a1b 100%);
+  box-shadow:0 0 6px rgba(255,214,110,.7);animation-name:llueve-oro;animation-timing-function:cubic-bezier(.4,.1,.7,1);animation-fill-mode:both}
+@keyframes llueve-oro{0%{transform:translateY(0) rotateY(0) rotate(0);opacity:1}85%{opacity:1}100%{transform:translateY(105vh) rotateY(900deg) rotate(var(--giro));opacity:0}}
+@media(prefers-reduced-motion:reduce){#cartel-gana.cartel-gana,.mas-oro{animation-duration:3s;animation-timing-function:linear}.cg-copa,.cg-brillo{animation:none}}

@@ -122,6 +122,9 @@ queda un botón «… · ▲ Ver» que la vuelve a abrir; sigue esperando la res
   no… "ver como jugador" también… que simplemente apretándolo se active o desactive»): para el GM, dos bolitas siempre a la vista arriba de la columna
   `#avisos-vista` (`avisoVista` con `toggle: true` y `on`, js/179: no se despliegan, un clic llama a `alAccion`; apagadas, tenues). Las pone `renderNiebla`
   (js/03) y llaman a los botones viejos `#btn-niebla` / `#btn-niebla-jugador`, que quedaron escondidos (salieron del menú 👁). Probado con clics (GM).
+- **🖌 El pincel de la niebla, en el menú del 👁** (dueño: «el botón del lateral izquierdo de tapar o destapar niebla, ahora quiero que esté en el menú
+  desplegable del ojo»): «🖌 Tapar o destapar niebla» (`#btn-niebla-pincel`, js/14) prende o apaga el mismo modo `niebla` de siempre (su panel abajo a la
+  derecha); en `HERRAMIENTAS` quedó con `enOjo: true`, así no sale en la caja de herramientas. Probado con clics (GM).
 
 **🌫 La niebla propia del GM** (2026-12-18, dueño: «una herramienta para probar como máster… que el GM tenga una niebla de guerra gris que le
 permita ver solamente lo que ve sus fichas, sus tokens»; `js/178-niebla-gm.js`): en el menú 👁, «🌫 Mi niebla (la de los creeps)» (`nieblaPropiaGM`,

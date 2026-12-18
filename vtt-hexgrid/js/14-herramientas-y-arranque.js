@@ -24,7 +24,9 @@ const HERRAMIENTAS = [
   {id: 'elemento', icono: '⬡', nombre: 'Terreno y Formas', detalle: 'Nubes, charcos, muros… con color o imagen; "Sólido" bloquea el paso', lista: true, atajo: 'G'},
   // 🪤 Trampas: su propio recuadro (2026-12-16, dueño: «el menú de las trampas tiene que tener su propio recuadro»; antes colgaba de ⬡).
   {id: 'trampa', icono: '🪤', nombre: 'Trampas', detalle: 'Ocultas; se disparan solas cuando un rival las pisa', lista: true},
-  {id: 'niebla', icono: '🌫', nombre: 'Niebla', detalle: 'Destapar o tapar zonas a mano, o reiniciar (GM)', lista: true, soloGM: true},
+  // 🌫 El pincel de la niebla ya no está en la caja: se abre desde el menú del 👁 (2026-12-18, dueño: «el botón… de tapar o destapar niebla, ahora
+  // quiero que esté en el menú desplegable del ojo»). Sigue acá para el panel (renderHerramientaFlotante).
+  {id: 'niebla', icono: '🌫', nombre: 'Niebla', detalle: 'Destapar o tapar zonas a mano, o reiniciar (GM)', lista: true, soloGM: true, enOjo: true},
   // No son modos de dibujo propios: aparecen colgando de ⬡ Terreno y Formas cuando se despliega (ver renderToolkit).
   // "Formas libres" activa el mismo modo 'elemento' de siempre — el clic en ⬡ ahora solo despliega/repliega, así
   // que hace falta esta fila para poder entrar a ese modo (antes era el propio ⬡ el que lo activaba directo).
@@ -69,6 +71,8 @@ try{ toolkitAbierto = localStorage.getItem('mapa-toolkit-abierto') === '1'; }cat
 let elementoSubmenuAbierto = false;
 
 function renderToolkit(){
+  const pincel = document.getElementById('btn-niebla-pincel');
+  if(pincel) pincel.classList.toggle('primary', herramientaActiva === 'niebla');
   $('#toolkit').classList.toggle('abierto', toolkitAbierto);
   $('#lienzo-caja').classList.toggle('toolkit-abierto', toolkitAbierto);
   const pestana = $('#toolkit-pestana');
@@ -85,7 +89,7 @@ function renderToolkit(){
       <span class="tk-detalle">${esc(h.detalle)}</span>
     </button></li>`;
   };
-  $('#toolkit-lista').innerHTML = HERRAMIENTAS.filter(h => (!h.soloGM || soyGM) && !h.sub).map(h => {
+  $('#toolkit-lista').innerHTML = HERRAMIENTAS.filter(h => (!h.soloGM || soyGM) && !h.sub && !h.enOjo).map(h => {
     if(h.id !== 'elemento') return filaHerramienta(h);
     const subFilas = elementoSubmenuAbierto ? HERRAMIENTAS.filter(x => x.sub && (!x.soloGM || soyGM)).map(filaHerramienta).join('') : '';
     return filaHerramienta(h) + subFilas;
@@ -120,7 +124,7 @@ function renderHerramientaFlotante(){
       <label class="etiqueta">Tamaño: ${Combatiente.areaTxt(nieblaPincelRadio)}</label>
       <input type="range" id="niebla-radio" min="0" max="5" step="1" value="${nieblaPincelRadio}">
       ${nieblaModo === 'destapar' ? `<label class="tk-lapiz-check"><input type="checkbox" id="niebla-liberar-check"${nieblaLiberar ? ' checked' : ''}> También la gris: queda siempre a la vista</label>` : ''}
-      <p class="tk-lapiz-ayuda">Arrastrá sobre el mapa para ${nieblaModo === 'destapar' ? (nieblaLiberar ? 'destapar del todo (sin la gris: se ve lo que pasa ahí, como si alguien mirara, hasta que lo vuelvas a tapar; lo que está en sigilo, oculto o las trampas siguen escondidos)' : 'destapar (queda la gris: se ve el mapa, no lo que pasa ahí)') : 'volver a tapar (la negra y la gris)'} zonas. ${nieblaActiva ? '' : 'La niebla está apagada: prendela con el botón de la cabecera.'}</p>
+      <p class="tk-lapiz-ayuda">Arrastrá sobre el mapa para ${nieblaModo === 'destapar' ? (nieblaLiberar ? 'destapar del todo (sin la gris: se ve lo que pasa ahí, como si alguien mirara, hasta que lo vuelvas a tapar; lo que está en sigilo, oculto o las trampas siguen escondidos)' : 'destapar (queda la gris: se ve el mapa, no lo que pasa ahí)') : 'volver a tapar (la negra y la gris)'} zonas. ${nieblaActiva ? '' : 'La niebla está apagada: prendela con la bolita 🌫 de arriba a la derecha.'}</p>
       <div class="fila"><button type="button" class="btn peligro" id="niebla-reiniciar">Reiniciar (tapar todo)</button></div>`;
   }else if(herramientaActiva === 'elemento' || herramientaActiva === 'trampa'){
     // Trampas ya no vive adentro de "Formas libres" con una casilla: es su propio modo (2026-09-28, el ⬡ ahora
@@ -194,6 +198,16 @@ function abrirToolkit(abrir){
 }
 
 $('#toolkit-pestana').onclick = () => abrirToolkit(!toolkitAbierto);
+// 🖌 El pincel de la niebla, desde el menú del 👁 (2026-12-18): prende o apaga el mismo modo 'niebla' de siempre (su panel, abajo a la derecha).
+if($('#btn-niebla-pincel')) $('#btn-niebla-pincel').onclick = () => {
+  if(!soyGM) return;
+  if(herramientaActiva === 'niebla'){ desactivarHerramienta(); renderToolkit(); return; }
+  if(borradorElemento) consolidarBorradorElemento();
+  elementoSubmenuAbierto = false;
+  herramientaActiva = 'niebla';
+  elemTrampa = false;
+  renderToolkit();
+};
 $('#toolkit-lista').addEventListener('click', e => {
   const b = e.target.closest('[data-herramienta]');
   if(!b) return;

@@ -1,0 +1,35 @@
+# 🍺 Tres copas — minijuego de dados de la taberna
+
+En diseño (desde el 2026-12-18). Pedido del dueño: un minijuego de taberna, dinámico, con dados y apuestas, que se pueda jugar 1 a 1 o
+en grupo, **por turnos**. De las ideas que se le propusieron (Tres copas, Pulseada, El barril y la Carrera de ratas, descartada porque
+necesita tiempo real), eligió **ir a fondo con Tres copas primero**; las otras quedan para después, y se prueban en la mesa para ver
+cuál queda.
+
+Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefacto privado de Claude, no está en el repo.
+
+## Reglas (tal como están en el boceto)
+
+- **Entrada**: 5 cada uno al pozo; el tabernero se guarda 1.
+- **Tres copas**: 1d20 escondido → ronda de apuestas → 1d12 escondido → ronda → 1d6 a la vista → última ronda.
+- **Apuestas**: por turnos, en orden: Pasar / Igualar, Subir (1 o 5), Retirarse (pierde lo puesto). Una ronda termina cuando todos los
+  que siguen igualaron o fueron con todo.
+- **Invita la casa**: si un dado sale en su máximo, se vuelve a tirar y se suman las dos tiradas.
+- **Gana la suma más alta**; empate, se reparte (lo que no se divide, para el tabernero). Si todos se retiran, gana el que queda.
+- **Mañas** (una por mano): 👁 Espiar (ves un dado escondido de un rival), 🤞 Mano rápida (volvés a tirar un dado tuyo escondido; si te
+  agarran, quedás afuera de la mano y perdés lo apostado), 🗣 Fanfarronear (el que sigue no puede subir).
+
+## Decidido
+
+- **Se apuesta con doblones del espacio (DDE) reales** de la ficha.
+- **Parroquianos**: sí, personajes de la taberna que se sientan a jugar (los maneja el GM o juegan solos con su carácter).
+- **Por turnos**, no en tiempo real.
+- **Los dados se ven tirar** (dueño, 2026-12-18): animación de verdad y, al salir el máximo, la segunda tirada se ve aparte (en el boceto
+  salía ya sumado, por ejemplo un d6 que mostraba 9, y confundía).
+- **Más clima**: animaciones, sonido de taberna, la crónica con frases; lo visual se ajusta al programarlo para la compu.
+
+## Abierto
+
+- **Las mañas no están probadas**: las inventó Claude (no salen de otro juego). Falta definir contra qué se tira cada una (atributos,
+  Percepción, Talentos), si cuestan algo y qué pasa si te agarran (perder la mano, pelea, te echan).
+- Dónde se abre: página aparte del ☰ o ventana encima del mapa.
+- Cómo juega un parroquiano solo (cuándo sube, cuándo se retira, si usa mañas).

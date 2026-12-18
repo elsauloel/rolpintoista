@@ -5,7 +5,7 @@ esta lista y se elige por dónde avanzar. Mientras tanto, no se trabajan ni se p
 
 - [ ] **🔍 Auditar todos los ítems de Raro para arriba.**
 - [ ] **🎲 Ajustar un poco la herramienta de dar ítems al azar.**
-- [ ] **🍺 Diseñar e implementar un minijuego de apuestas en la taberna.**
+- [ ] **🍺 Diseñar e implementar un minijuego de apuestas en la taberna.** En curso: «Tres copas», ver [`minijuego-tres-copas.md`](minijuego-tres-copas.md).
 - [ ] **⚔ Pensar y diseñar, con sus características:**
   - tribus y razas clásicas;
   - enemigos en grupo: bandidos, piratas, goblins, kobolds;

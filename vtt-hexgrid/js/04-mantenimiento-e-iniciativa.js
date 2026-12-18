@@ -1091,7 +1091,8 @@ function creepApurarOfrecer(t, nombre, rep, lista, sp){
   const vis = (rep || []).filter(x => !/^No2 recargados/.test(x));
   const hechos = [];
   let quedan = [...lista];
-  const dibujar = () => AvisoCombate.mostrar({icono: '▶', titulo: `Empieza el turno de ${nombre}`,
+  apurarPendGuardar({ficha: t.fichaId, paso: Math.round(num(iniciativa.paso)), nombre, rep: vis.slice(0, 12)});
+  const dibujar = () => AvisoCombate.mostrar({icono: '▶', titulo: `Empieza el turno de ${nombre}`, alCerrar: () => apurarPendGuardar(null),
     pasos: [...(vis.length ? [{titulo: 'Lo que pasó al empezar', texto: vis.join(' · ')}] : []),
       {titulo: '💧 ¿Apura habilidades?', html: creepApurarBarra(t, sp) + esc([...hechos, quedan.length ? 'Puede pagar el doble del SP de una habilidad en espera para bajarle 1 turno. Todas las que quiera, pero cada una una sola vez por turno.' : ''].filter(Boolean).join(' · ')),
         botones: quedan.map(x => { const alcanza = sp >= x.costo; return {texto: `💧 ${x.nombre}: espera ${fmt(x.cd)} → ${fmt(x.cd - 1)} · ${fmt(x.costo)} SP`, sec: true, deshabilitado: !alcanza,
@@ -1099,6 +1100,27 @@ function creepApurarOfrecer(t, nombre, rep, lista, sp){
     botones: [{texto: hechos.length ? 'Listo' : 'No apurar', sec: !hechos.length, alClic: () => AvisoCombate.cerrar()}]});
   dibujar();
 }
+/* 💧 Si se recarga la página con el cartel abierto (2026-12-18, dueño: «apreté Ctrl+Shift+R y el menú desapareció antes de que apretara»): lo que
+   está esperando respuesta queda anotado en este navegador (`apurar-pend`); al volver, si sigue el mismo turno y el creep todavía tiene algo para
+   apurar, el cartel sale de nuevo. Cerrarlo (Listo, No apurar o ✕) lo borra. */
+const apurarPendClave = () => `apurar-pend-${typeof FB_CAMPANA !== 'undefined' ? FB_CAMPANA : ''}`;
+function apurarPendGuardar(o){ try{ if(o) localStorage.setItem(apurarPendClave(), JSON.stringify(o)); else localStorage.removeItem(apurarPendClave()); }catch(e){} }
+let apurarPendVisto = false;
+setInterval(() => {
+  if(apurarPendVisto || !soyGM || typeof tokens === 'undefined' || !tokens.size || !(iniciativa.orden || []).length) return;
+  let p = null;
+  try{ p = JSON.parse(localStorage.getItem(apurarPendClave()) || 'null'); }catch(e){}
+  if(!p){ apurarPendVisto = true; return; }
+  const ent = [...tokens.entries()].find(([, x]) => x.fichaId === p.ficha);
+  const sc0 = ent && typeof creepPrivadoDe === 'function' ? creepPrivadoDe(p.ficha) : null;
+  if(ent && !sc0) return;   // todavía no llegó lo privado del creep: se espera
+  apurarPendVisto = true;
+  const turnoId = (iniciativa.orden[iniciativa.turno] || {}).id;
+  if(!ent || Math.round(num(iniciativa.paso)) !== p.paso || turnoId !== ent[0]){ apurarPendGuardar(null); return; }
+  const sc = CreepCalculo.normalizar(structuredClone(sc0)), lista = CreepAcciones.apurables(sc);
+  if(!lista.length){ apurarPendGuardar(null); return; }
+  creepApurarOfrecer(ent[1], p.nombre || sc.nombre, p.rep || [], lista, CreepCalculo.spActual(sc));
+}, 1000);
 // 💧 La barra de SP del cartel (2026-12-18, dueño: «que el sp se muestre como una barra, donde se ve el valor (por ejemplo 49/55) y además que diga cuánto
 // tiene de sp regen»).
 function creepApurarBarra(t, sp){

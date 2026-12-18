@@ -1489,7 +1489,11 @@ function hudAcomodarGlobo(globos, r){
     if(y + h > caja.height - margen) y = py - lado - h;
   }
   x = Math.max(minX, Math.min(x, caja.width - w - margen));
-  y = Math.max(margen, Math.min(y, caja.height - h - margen));
+  // (2026-12-18, dueño: «el nombre quedó tapado por los botones de arriba»): si cae debajo de los botones flotantes de arriba (zoom, lentes, modo…), baja.
+  let minY = margen;
+  const fl = $('#flotantes-mapa'), fr = fl && fl.offsetWidth ? fl.getBoundingClientRect() : null;
+  if(fr && x < fr.right - caja.left && x + w > fr.left - caja.left) minY = Math.max(minY, fr.bottom - caja.top + margen);
+  y = Math.max(minY, Math.min(y, caja.height - h - margen));
   if(globoPos){ x = Math.max(0, Math.min(globoPos.x, caja.width - w)); y = Math.max(0, Math.min(globoPos.y, caja.height - h)); }   // lo puso el usuario a mano
   globos.style.left = Math.round(x - px) + 'px';
   globos.style.top = Math.round(y - py) + 'px';

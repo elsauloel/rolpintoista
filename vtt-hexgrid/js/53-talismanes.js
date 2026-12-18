@@ -239,7 +239,7 @@ function talMasDanoElem(d, el, simular){
     const x = ((creepsPub.get(ta.fichaId) || {}).masDanoElem || {})[el];
     if(x){ n = num(x.n); if(x.de) de = x.de; }
   }
-  if(n > 0 && !simular) try{ mesaLinea(`💍 ${de} de ${d.atacante.nombre}: +${n} al daño de ${Combatiente.ELEMENTOS && Combatiente.ELEMENTOS[el] ? Combatiente.ELEMENTOS[el].nombre || el : el}`, 'recordatorio'); }catch(err){}
+  if(n > 0 && !simular && !(d.atacante && d.atacante.tipo === 'creep')) try{ mesaLinea(`💍 ${de} de ${d.atacante.nombre}: +${n} al daño de ${Combatiente.ELEMENTOS && Combatiente.ELEMENTOS[el] ? Combatiente.ELEMENTOS[el].nombre || el : el}`, 'recordatorio'); }catch(err){}
   return n;
 }
 /* 🔔 La Campana de bronce y 🧉 el Matelisto Taragüí (2026-10-18): el botón de la Botonera (data-talisman). La Campana: una vez por combate (la

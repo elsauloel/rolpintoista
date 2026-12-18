@@ -95,6 +95,11 @@ queda un botón «… · ▲ Ver» que la vuelve a abrir; sigue esperando la res
   la Botella): en la cuenta del daño, el bando rival de quien pega (un jugador ante un creep) y la Mesa ven «+ otros modificadores N» en vez del nombre
   del ítem. Lo de una habilidad que se jugó sigue con su nombre.
 - **💧 La barra de SP en «¿Apura habilidades?»** (js/04 `creepApurarBarra`): «SP 30 / 39 · regenera 6 por turno» y la barra.
+- **🔁 «¿Apura habilidades?» sobrevive a recargar** (js/04): mientras espera respuesta queda en `localStorage` `apurar-pend-<partida>` ({ficha, paso,
+  nombre, rep}; `apurarPendGuardar`, se borra al cerrarlo); al volver, si sigue el mismo paso, el turno es de ese creep y tiene algo apurable, sale otra vez.
+- **🪪 La tarjeta del token, debajo de los botones de arriba** (js/10 `hudAcomodarGlobo`): si el globo cae a la altura de `#flotantes-mapa`, baja.
+- **💍 El anillo de un creep no se anuncia en la Mesa** (js/53): la línea «… +N al daño de …» sale solo si quien pega no es un creep (delataba su equipo).
+- **🔘 El aviso de sigilo vuelve al recargar** (js/124): un reloj de 1 s llama a `renderBotonVisionSigilo`.
 
 **🌫 La niebla propia del GM** (2026-12-18, dueño: «una herramienta para probar como máster… que el GM tenga una niebla de guerra gris que le
 permita ver solamente lo que ve sus fichas, sus tokens»; `js/178-niebla-gm.js`): en el menú 👁, «🌫 Mi niebla (la de los creeps)» (`nieblaPropiaGM`,

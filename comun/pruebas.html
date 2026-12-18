@@ -14279,7 +14279,11 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
     ok(/sinNumero: !verNum/.test(t08) && /const verNum = Combatiente\.verResDe\(soyGM, t\.tipo\)/.test(t08) && /revelado \|\| \{\}\)\[elZ\]/.test(t08));
     ok(/resultado: resTxt\}/.test(t08) && /const resTxt = Combatiente\.resSinNumero\(resultadoZ\)/.test(t08) && /Combatiente\.resSinNumero\(cz\.cuenta\)/.test(t08));
     ok(/v: num\(c\.restaExtra\), res: 1\}/.test(t10) && /R\(x\.s !== undefined \? x\.s : '−', x\.txt, x\.v, x\.nota, 0, x\.res\)/.test(t13));
-    ok(/const dn = resTapar\(d\) \? danoSinRes\(d\.dano\) : d\.dano;/.test(tdu) && /const dn = danoSinRes\(d\.dano\);/.test(tdu) && /const dn = danoSinRes\(m\.dano\)/.test(tdu));
+    ok(/resTapar\(d\) \? danoSinRes\(d\.dano\) : d\.dano\);/.test(tdu) && /\(danoSinRes\(d\.dano\)\);/.test(tdu) && /\(danoSinRes\(m\.dano\)\)/.test(tdu));
+    // 💍 (2026-12-18) El equipo de quien pega, junto en «otros modificadores» para el bando rival y la Mesa.
+    const eqd = Duelo.danoSinEquipo({cuenta: [{s: '', txt: 'Tirada de daño', v: 3}, {s: '+', txt: 'la Botella con un diablito', v: 1, eq: 1}, {s: '+', txt: 'el anillo de acido', v: 2, eq: 1}, {s: '=', txt: 'el golpe', v: 6}]});
+    igual(eqd.cuenta.map(c => c.txt + ' ' + c.v).join(' | '), 'Tirada de daño 3 | otros modificadores 3 | el golpe 6');
+    ok(/R\('\+', `el anillo de \$\{elHab\}`, anilloHab, '', 0, 0, 1\)/.test(t13));
   });
   prueba('🔥 con resistencia 0 al elemento, el cartel y el renglón no la nombran (P300, dueño, 2026-11-23, opción a); sin el número, como antes', async () => {
     const varita = {zona: true, zonaDano: '1d4', zonaDanoTipo: 'de fuego', zonaIgnoraDef: true, zonaDirecto: true, zonaCasteadorRef: 'c1', zonaCasteadorTipo: 'creep'};

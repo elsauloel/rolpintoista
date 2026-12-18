@@ -747,6 +747,22 @@ const Duelo = (() => {
     if(dn.magico && typeof dn.magico === 'object'){ o.magico = {...dn.magico}; if(dn.magico.resEl) o.magico.resEl = resSinN(dn.magico.resEl); if(dn.magico.frenos) o.magico.frenos = resSinN(dn.magico.frenos); }
     return o;
   }
+  /* 💍 El equipo de quien pega, solo para su bando (2026-12-18, dueño: «muestra que tiene un anillo de ácido. Me gustaría que no lo muestre. A lo sumo
+     que agrupe… "otros modificadores: +n"… Si fuera un modificador de un skill que se jugó, sí»): los renglones con `eq` (los marca el mapa, js/13: los
+     anillos, la Botella) se juntan en uno, «otros modificadores», para el bando rival de quien pega (un jugador ante un creep) y en la Mesa. */
+  function danoSinEquipo(dn){
+    if(!dn || !Array.isArray(dn.cuenta) || !dn.cuenta.some(c => c && c.eq)) return dn;
+    const cuenta = [];
+    dn.cuenta.forEach(c => {
+      if(!(c && c.eq)) return cuenta.push(c);
+      const ant = cuenta[cuenta.length - 1];
+      if(ant && ant.eqJunto) ant.v = _num(ant.v) + _num(c.v);
+      else cuenta.push({s: '+', txt: 'otros modificadores', v: _num(c.v), eqJunto: 1});
+    });
+    return {...dn, cuenta};
+  }
+  const eqTapar = d => !!(d && d.atacante && typeof Combatiente !== 'undefined' && Combatiente.verResDe && !Combatiente.verResDe(soyGM(), d.atacante.tipo));
+  const eqTaparMesa = d => !!(d && d.atacante && d.atacante.tipo === 'creep');
   const resTapar = d => !!(d && d.defensor && typeof Combatiente !== 'undefined' && Combatiente.verResDe && !Combatiente.verResDe(soyGM(), d.defensor.tipo));
   /* 🧮 La vista previa de la cuenta (2026-11-04): una por duelo y tirada de daño (si cambia el daño, el crítico o la Defensa a mano, se vuelve a pedir).
      Solo en la pantalla que puede aplicarlo (el defensor o el GM) y si el mapa da el gancho; si no, el cuadro queda como antes. */
@@ -2046,7 +2062,7 @@ const Duelo = (() => {
     if(d.fuerza && d.bloqueo) L.push(`Bloqueo: Fuerza del golpe ${d.fuerza.total} contra Bloqueo ${d.bloqueo.total} → ${d.bloq && d.bloq.gana === 'defensor' ? 'bloqueado' : 'no alcanzó'}${d.bloq && d.bloq.desempate ? ' (por desempate)' : ''}`);
     if(d.crit && d.crit.critico) L.push(`¡Crítico ×${d.crit.mult}!${d.crit.mult > 1 ? '' : ' (el d20 no alcanzó a multiplicar, pero ignora la Defensa)'} (d20: ${(d.crit.d20 || []).join(', ')})`);
     else if(d.crit && d.crit.objeto) L.push('📦 Contra un objeto no hay crítico');   // (2026-11-25, P306 b)
-    const dn = danoSinRes(d.dano);   // (la Mesa la ven todos: sin el número de la resistencia de quien lo recibe, P297)
+    const dn = (eqTaparMesa(d) ? danoSinEquipo : x => x)(danoSinRes(d.dano));   // (la Mesa la ven todos: sin el número de la resistencia de quien lo recibe, P297)
     let juntoMag = false;   // 🔥 el elemental ya fue en la línea del daño
     if(dn && dn.aplicado){
       const crit = d.resultado === 'pego' && d.crit && d.crit.critico;
@@ -2247,7 +2263,7 @@ const Duelo = (() => {
       if((m.efectos || []).length){ m.fase = 'efectos'; m.estado = 'esperando'; cerrarSiListo(m); }
       else{ m.fase = 'fin'; m.estado = 'resuelto'; }
       tx.update(ref, cambiosDe(m));
-      const dn = danoSinRes(m.dano), crit = m.resultado === 'pego' && m.crit && m.crit.critico;   // (la Mesa: sin el número de su resistencia, P297)
+      const dn = (eqTaparMesa(m) ? danoSinEquipo : x => x)(danoSinRes(m.dano)), crit = m.resultado === 'pego' && m.crit && m.crit.critico;   // (la Mesa: sin el número de su resistencia, P297)
       anuncio = dn.manual ? `⚔ ${m.atacante.nombre} le pegó a ${m.defensor.nombre}${crit ? ' con crítico ×' + m.crit.mult : ''}: ${dn.golpe} de daño (aplicalo a mano)`
         : dn.invulnerable ? `⚔ ${m.atacante.nombre} → ${m.defensor.nombre}: Invulnerable, el golpe no hizo nada`
         : dn.aMano ? `✍ ${m.atacante.nombre} → ${m.defensor.nombre}: se aplicó a mano: ${_fmt(dn.aMano.valor)} de daño (el duelo sugería ${_fmt(dn.aMano.sugerido)}) (vida ${vidaCambioDn(dn)})`
@@ -4225,7 +4241,7 @@ const Duelo = (() => {
 
   // Paso 5 · Daño: la tirada del arma, la cuenta y, cuando el GM lo aplica, el número grande y la vida.
   function danoHtml(d){
-    const dn = resTapar(d) ? danoSinRes(d.dano) : d.dano;   // 🔥 (P297) el bando rival de quien lo recibe, sin el número de su resistencia
+    const dn = (eqTapar(d) ? danoSinEquipo : x => x)(resTapar(d) ? danoSinRes(d.dano) : d.dano);   // 🔥 (P297) el bando rival de quien lo recibe, sin el número de su resistencia
     // 🌩 Una tirada que no es daño (los proyectiles de la Tormenta, js/118): el botón de quien la usa y, ya tirada, el número grande.
     if(d.hab && d.hab.soloTirada){
       const etq = d.hab.soloTirada.etq || 'Tirada', f = d.hab.dano ? d.hab.dano.formula : '';
@@ -4300,7 +4316,7 @@ const Duelo = (() => {
         // ya debe saber cuánto va a ser»): la pide al mapa (cfgEscuchar.previa: la misma cuenta, sin escribir) la pantalla que puede aplicarlo.
         const pv = previaDe(d);
         const conPrevia = pv && pv.listo && pv.dato && tieneCuenta(pv.dato) && !pv.dato.manual;
-        const pvd = conPrevia ? (resTapar(d) ? danoSinRes(pv.dato) : pv.dato) : null, pvTotal = pvd ? entroDn(pvd) + (magJunto(pvd) ? entroDn(pvd.magico) : 0) : 0;
+        const pvd = conPrevia ? (eqTapar(d) ? danoSinEquipo : x => x)(resTapar(d) ? danoSinRes(pv.dato) : pv.dato) : null, pvTotal = pvd ? entroDn(pvd) + (magJunto(pvd) ? entroDn(pvd.magico) : 0) : 0;
         cuerpo = tiro + svTxt + (conPrevia
           ? `<div class="duelo-danobox${fuerte ? ' crit' : ''}"><div class="duelo-danonum${fuerte ? ' rojo' : ''}" style="font-size:72px">${_fmt(pvTotal)}</div><div class="duelo-danosub" style="font-size:14px">de daño ${suyo ? 'te va a entrar a la vida' : `le va a entrar a la vida a ${_esc(d.defensor.nombre)}`}${magJunto(pvd) ? ` (${_fmt(entroDn(pvd))} del golpe + ${magIcono(pvd.magico.tipo)} ${_fmt(entroDn(pvd.magico))} de ${_esc(String(pvd.magico.tipo).toLowerCase())})` : ''}</div></div>${cuentaHtml(pvd)}<div class="duelo-mini">${_esc(d.defensor.nombre)}: vida <b>${vidaAntesDn(pvd)}</b> → <b>${vidaFinDn(pvd)}</b></div>`
           : `<div class="duelo-danobox${fuerte ? ' crit' : ''}"><div class="duelo-danonum${fuerte ? ' rojo' : ''}" style="font-size:72px">${_fmt(total)}</div>${fuerte ? '<div class="duelo-danosub rojo" style="font-size:20px">DERECHO A LA VIDA</div>' : ''}<div class="duelo-danosub" style="font-size:14px">${que}</div>${pv && !pv.listo ? '<div class="duelo-danosub" style="font-size:12px;color:#9fb6e8;margin-top:6px">🧮 Calculando la cuenta…</div>' : frenan}</div>${mgAntes}`)
@@ -5991,5 +6007,5 @@ const Duelo = (() => {
   const abiertoId = () => actual && !actual.min ? actual.id : null;
   const lista = () => listaDuelos.slice();   // 🌱 los duelos que esta pantalla ve (el mapa dibuja la Raíz Tentacular: vtt js/153, 2026-12-06)
   const abiertoDato = () => actual && !actual.min ? actual.dato || null : null;   // 🎬 su documento (el mapa encuadra a los dos tokens: vtt js/155, 2026-12-06)   // ⏬ el duelo abierto (no minimizado) en esta pantalla (la Demora animada, 2026-11-04)
-  return {refiltrarOcultos, ocultoOcupado, abiertoDato, lista, ocultoPlazo, ocultoQueda, OCULTO_MS, OCULTO_SIGUE_MS, OCULTO_TOPE_MS, motivoEspera, esperaQueda, esperaTxt, ESPERA_TOPE_MS, cerrarPar, contraPorHab, contraPrePendiente, contraPreHtml, criticoVizHtml, tablaCriticoHtml, abiertoId, textoEfecto: EstadosAplicarTexto, quienDeLado, pagoHab, pagoHabTomar, fraseResumen, danoSinRes, cuentaTxt, cuentaHtml, olvidarOpciones, desarmeListo, marcarDesarme, marcarDodgeArco, tiradaSumable, enyetarTirada, enYeta, yetaFrena, yetaPausar, yetaSeguir, yetaMarcar, yetaTipo, parListo, yetaAvisoTxt, esHijoDeYeta, filaOpciones, yetaQueHacer, dueloDeLaYeta, tiradasEnyetables, etqCampo, tiroDe, tiradasDeLado, puedeCambiar, repetirTotal, danoBase, efectosReset, reabrirDeshecho, yetaReclamar, monedaDeshacer, monedaDeshace, ultimoTerminado, ultimoTerminadoAhora, deshacible, deshacerPlan, deshacerVida, deshacerAtacante, deshacerEstados, estadosDelDuelo, vidaPerdida, generacion, estilos: inyectarCss, esperarDados, limpiarEspalda, guardarDano, guardarMagico, entrarCritico, efectosDeHabilidad, reabrir, puedeReabrir, recibirRerollInfo, recibirFlash, recibirVista, conVistas, sumarATirada, opcionesHab, disponible, elegirObjetivo, crear, abrir, cerrar, minimizar, apartar, bajarALaTira, volverApartado, escuchar, recibirOpciones, specDeEfecto, resolverDodge, limpiarHab, pasosDe, tipoTxt};
+  return {refiltrarOcultos, ocultoOcupado, abiertoDato, lista, ocultoPlazo, ocultoQueda, OCULTO_MS, OCULTO_SIGUE_MS, OCULTO_TOPE_MS, motivoEspera, esperaQueda, esperaTxt, ESPERA_TOPE_MS, cerrarPar, contraPorHab, contraPrePendiente, contraPreHtml, criticoVizHtml, tablaCriticoHtml, abiertoId, textoEfecto: EstadosAplicarTexto, quienDeLado, pagoHab, pagoHabTomar, fraseResumen, danoSinRes, danoSinEquipo, cuentaTxt, cuentaHtml, olvidarOpciones, desarmeListo, marcarDesarme, marcarDodgeArco, tiradaSumable, enyetarTirada, enYeta, yetaFrena, yetaPausar, yetaSeguir, yetaMarcar, yetaTipo, parListo, yetaAvisoTxt, esHijoDeYeta, filaOpciones, yetaQueHacer, dueloDeLaYeta, tiradasEnyetables, etqCampo, tiroDe, tiradasDeLado, puedeCambiar, repetirTotal, danoBase, efectosReset, reabrirDeshecho, yetaReclamar, monedaDeshacer, monedaDeshace, ultimoTerminado, ultimoTerminadoAhora, deshacible, deshacerPlan, deshacerVida, deshacerAtacante, deshacerEstados, estadosDelDuelo, vidaPerdida, generacion, estilos: inyectarCss, esperarDados, limpiarEspalda, guardarDano, guardarMagico, entrarCritico, efectosDeHabilidad, reabrir, puedeReabrir, recibirRerollInfo, recibirFlash, recibirVista, conVistas, sumarATirada, opcionesHab, disponible, elegirObjetivo, crear, abrir, cerrar, minimizar, apartar, bajarALaTira, volverApartado, escuchar, recibirOpciones, specDeEfecto, resolverDodge, limpiarHab, pasosDe, tipoTxt};
 })();

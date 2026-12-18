@@ -2613,12 +2613,12 @@ async function dueloAplicarDanoBase(d, o){
   const vidaCampos = r => ({...(r && r.extraAntes !== undefined ? {extraAntes: num(r.extraAntes), extraDespues: num(r.extraDespues)} : {}), ...(r && num(r.max) > 0 ? {hpMax: num(r.max)} : {})});
   const armarCuenta = res => {
     const cuenta = [];
-    const R = (s, txt, v, nota, f, res) => cuenta.push({s, txt: String(txt || '').slice(0, 90), ...(v !== undefined && v !== null ? {v: num(v)} : {}), ...(nota ? {nota: String(nota).slice(0, 140)} : {}), ...(f ? {f: 1} : {}), ...(res ? {res: 1} : {})});   // `res`: la resistencia de quien recibe (P297: el número, solo para su bando)
+    const R = (s, txt, v, nota, f, res, eq) => cuenta.push({s, txt: String(txt || '').slice(0, 90), ...(v !== undefined && v !== null ? {v: num(v)} : {}), ...(nota ? {nota: String(nota).slice(0, 140)} : {}), ...(f ? {f: 1} : {}), ...(res ? {res: 1} : {}), ...(eq ? {eq: 1} : {})});   // `eq`: el equipo de quien pega (comun/duelo.js lo junta en «otros modificadores» para el bando rival)   // `res`: la resistencia de quien recibe (P297: el número, solo para su bando)
     const manualNum = dn.defensaManual !== undefined && dn.defensaManual !== null && dn.defensaManual !== '' && dn.defensaManual !== 'no';
     R('', 'Tirada de daño', num(dn.crudo));
     if(menosDist) R('−', d.hab && d.hab.menosPorOrden ? 'por los que tocó antes en la línea' : 'por la distancia', menosDist);
-    if(habMagica && botella) R('+', 'la Botella con un diablito', botella);
-    if(anilloHab) R('+', `el anillo de ${elHab}`, anilloHab);
+    if(habMagica && botella) R('+', 'la Botella con un diablito', botella, '', 0, 0, 1);
+    if(anilloHab) R('+', `el anillo de ${elHab}`, anilloHab, '', 0, 0, 1);
     if(multTxt) R('=', multTxt, crudo);
     else if(menosDist || (habMagica && botella) || anilloHab) R('=', 'el golpe', crudo);
     if(mult > 1){ R('×', `crítico ×${mult}`, mult); R('=', 'el golpe', golpe); }

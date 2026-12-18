@@ -91,6 +91,9 @@ queda un botón «… · ▲ Ver» que la vuelve a abrir; sigue esperando la res
   otro la cierra. El botón de la tarjeta (Apagar, Ver…) sigue andando desplegada.
 - **÷2 en su cajita roja** (comun/duelo.js `formulaModHtml`): en el botón de tirar y en las opciones de defensa del duelo, lo que parte o multiplica la
   tirada por un estado (÷2, ×2) va en rojo con un recuadro: se ve que es un modificador temporal.
+- **💍 El equipo de quien pega, en «otros modificadores»** (comun/duelo.js `danoSinEquipo`; js/13 marca con `eq` los renglones del anillo de elemento y
+  la Botella): en la cuenta del daño, el bando rival de quien pega (un jugador ante un creep) y la Mesa ven «+ otros modificadores N» en vez del nombre
+  del ítem. Lo de una habilidad que se jugó sigue con su nombre.
 - **💧 La barra de SP en «¿Apura habilidades?»** (js/04 `creepApurarBarra`): «SP 30 / 39 · regenera 6 por turno» y la barra.
 
 **🌫 La niebla propia del GM** (2026-12-18, dueño: «una herramienta para probar como máster… que el GM tenga una niebla de guerra gris que le

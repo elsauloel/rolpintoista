@@ -52,6 +52,15 @@ historia.
   (js/78), y no da oportunidad (js/06). Al pasar a 0, `escucharTokens` (js/09) llama a `sueltoRotoAviso(id)` en la pantalla de quien lo puso:
   «💥 X se rompió… ¿Lo sacás del mapa?» (Sacarlo / Dejarlo). Dudas: P346 (¿espalda?), P347 (si no estaba conectado).
 
+**👹 Ver como los creeps** (2026-12-18, dueño: «que los jugadores tengan un botón donde puedan ver como los creeps… siempre dentro de lo que ellos
+mismos pueden ver… para ubicarse tras la niebla para que no le agarren los ataques de rango»; `js/177-vista-enemiga.js`): el 👹 de arriba a la
+derecha (`#btn-vista-enemiga`, solo jugadores y con niebla; se recuerda en `localStorage` `vista-enemiga`) pinta, sobre lo que el grupo ve ahora
+(`nieblaVista`), en rojo lo que ve el bando de los creeps que esta pantalla ve (`celdasVisionDe` de cada uno) y en gris lo que no ven. Un creep
+escondido no cuenta (no se delata). **Los creeps solo tienen la niebla gris** (dueño: «la niebla negra no tiene sentido porque el GM ya sabe la
+forma del mapa»): también la 👹 Visión de los creeps del GM pasó a gris. **La casilla desde donde ataca un jugador** (dueño: «que el hexágono desde
+donde hace esa acción quede visible por una ronda entera»): `delatadasPjCeldas()` (js/82) = las casillas de los personajes e invocaciones delatados en
+esta ronda (la casilla, aunque se haya ido); la usan `creepsVen` (js/03), `visionCreepsCalcular` y el 👹. Probado en «Prueba · General» (J1, luz 12 y 2).
+
 **🙈 El jugador ciego ve borroso más allá de 2 casillas** (2026-12-17, dueño: «comparte la visión de todos, pero por fuera de los dos casilleros
 donde puede ver efectivamente, lo demás se ve como blureado»; `js/176-ceguera-borrosa.js`): si un personaje propio (no una invocación) está ciego
 (`ciegoDe`), la pantalla de su jugador pone `#ciego-velo` justo encima del lienzo (los carteles y botones quedan nítidos): `backdrop-filter: blur`

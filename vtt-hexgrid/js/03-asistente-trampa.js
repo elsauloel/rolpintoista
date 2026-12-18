@@ -506,6 +506,7 @@ function estelaVisibleDe(t){
 function creepsVen(t){
   if(!nieblaActiva || !t) return true;
   const k = nbPack(t.col, t.fila);
+  if(typeof delatadasPjCeldas === 'function' && delatadasPjCeldas().has(k)) return true;   // 🔦 atacó desde ahí: esa casilla la ven hasta que pase la ronda (js/82)
   const creeps = [...tokens.values()].filter(c => c && c.tipo === 'creep' && c !== t && !(estadoDe(c) || {}).muerto);
   if(!creeps.length) return true;
   if(creeps.some(c => celdasVisionDe(c).includes(k))) return true;
@@ -896,9 +897,10 @@ $('#btn-vision-creeps').onclick = () => {
 let visionCreepsCache = {firma: '', vistas: new Set(), tapadas: new Set()};
 function visionCreepsCalcular(){
   const creeps = [...tokens.entries()].filter(([, t]) => t.tipo === 'creep');
-  const firma = creeps.map(([id, t]) => `${id}:${t.col},${t.fila},${t.rotacion || 0}`).join('|') + '#' + solidosFirma();
+  const delat = typeof delatadasPjCeldas === 'function' ? delatadasPjCeldas() : new Set();   // 🔦 la casilla desde donde atacó un personaje (js/82)
+  const firma = creeps.map(([id, t]) => `${id}:${t.col},${t.fila},${t.rotacion || 0}`).join('|') + '#' + solidosFirma() + '#' + [...delat].join(',');
   if(firma !== visionCreepsCache.firma){
-    const vistas = new Set(), sinSolidos = new Set();
+    const vistas = new Set(delat), sinSolidos = new Set();
     creeps.forEach(([, t]) => {
       celdasVisionDe(t).forEach(k => vistas.add(k));
       celdasVisionDe(t, true).forEach(k => sinSolidos.add(k));

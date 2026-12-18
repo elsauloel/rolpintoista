@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="mapa.css?v=rondas1217">
+<link rel="stylesheet" href="mapa.css?v=enemiga1218">
 </head>
 <body>
 <header>
@@ -80,6 +80,7 @@
           <div id="lentes-control" hidden style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line, #39435c)"></div>
         </div>
       </div>
+      <button type="button" class="btn btn-cuadrado" id="btn-vista-enemiga" hidden title="Ver como los creeps: sobre lo que ve tu grupo, en rojo lo que ven los creeps que tenés a la vista y en gris su niebla. Para esconderte de sus ataques a distancia.">👹</button>
       <button type="button" class="btn btn-cuadrado" id="btn-rango" title="Rango (Destreza) del token seleccionado: hasta dónde llegan sus armas a distancia y lo especial. Apretá de vuelta para apagarlo. (R)">📏</button>
       <button type="button" class="btn btn-cuadrado" id="btn-reroll" hidden title="Moneda Re-Roll: volver a hacer cualquiera de tus últimas tiradas, sin costo de No2, mientras tengas una moneda equipada (cinturón o mochila)">🪙</button>
       <button type="button" class="btn btn-cuadrado" id="btn-ppt" title="Piedra, papel o tijera: elegí contra quién (otro jugador o el GM) y para qué">✊</button>
@@ -113,6 +114,7 @@
     <div id="colocando-aviso" hidden></div>
     <div id="sin-token-aviso" role="status" hidden></div>
     <div id="riesgo-aviso" hidden></div>
+    <div id="vista-enemiga-aviso" hidden></div>
     <div id="lentes-aviso" hidden>👓 Seleccioná un token para ver su zona de riesgo, o tocá 👁 (debajo del 👓) para ver todas.</div>
     <div id="ruta-confirmar" hidden>
       <span id="ruta-texto"></span>
@@ -283,9 +285,9 @@
 <script src="../comun/mensajes-mapa.js?v=20261213ts1"></script>
 <script src="js/01-base-y-mapas.js?v=explota1217b"></script>
 <script src="js/02-modo-niebla-sigilo.js?v=rondas1217"></script>
-<script src="js/03-asistente-trampa.js?v=luz1218"></script>
+<script src="js/03-asistente-trampa.js?v=enemiga1218"></script>
 <script src="js/04-mantenimiento-e-iniciativa.js?v=niebla1217"></script>
-<script src="js/05-vista-y-dibujo.js?v=vig1217"></script>
+<script src="js/05-vista-y-dibujo.js?v=enemiga1218"></script>
 <script src="js/06-mouse.js?v=gatillo1216"></script>
 <script src="js/07-tokens-y-elementos.js?v=lapizz1217"></script>
 <script src="js/08-mover-trampas-y-zonas.js?v=lapizz1217"></script>
@@ -362,7 +364,7 @@
 <script src="js/79-trampas-a-la-vista.js?v=20261129cas"></script>
 <script src="js/80-cebo.js?v=20261129cas"></script>
 <script src="js/81-estado-del-grupo.js?v=20261120hasta"></script>
-<script src="js/82-delatado.js?v=20261129nubes2"></script>
+<script src="js/82-delatado.js?v=enemiga1218"></script>
 <script src="js/83-pacto.js?v=20261126sinpacto"></script>
 <script src="js/84-town-portal.js?v=20261203portal2"></script>
 <script src="js/85-estoicismo.js?v=20261030es6"></script>
@@ -456,6 +458,7 @@
 <script src="js/174-jefe-corona.js?v=jefe1216"></script>   <!-- 👑 la coronita y el resplandor del jefe (2026-12-16) -->
 <script src="js/175-explota-morir.js?v=con1217"></script>   <!-- 💥 la pasiva Explota al morir: cuando el creep cae, estalla alrededor (dodge roll, daño, efectos, zona; 2026-12-17) -->
 <script src="js/176-ceguera-borrosa.js?v=ciego1217"></script>   <!-- 🙈 el jugador ciego ve borroso lo que está a más de 2 casillas de su personaje (2026-12-17) -->
+<script src="js/177-vista-enemiga.js?v=enemiga1218"></script>   <!-- 👹 los jugadores ven como los creeps: lo que ve el bando enemigo, dentro de lo que ve el grupo (2026-12-18) -->
 <script src="js/93-atajos.js?v=20261103hk"></script>
 <script src="../comun/rodillo.js?v=azar1217"></script>
 </body>

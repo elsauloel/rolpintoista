@@ -949,7 +949,7 @@ function dibujarLienzo(){
     ctx.beginPath();
     ctx.rect(x0, y0, x1 - x0, y1 - y0);
     trazarLista(vistasLista);
-    ctx.fillStyle = 'rgba(20,24,44,.55)';
+    ctx.fillStyle = 'rgba(58,60,70,.55)';   // gris: los creeps solo tienen la niebla gris (dueño, 2026-12-18)
     ctx.fill('evenodd');
     if(tapadasLista.length){
       ctx.beginPath();
@@ -1105,6 +1105,7 @@ function dibujarLienzo(){
     });
   }
 
+  if(typeof vistaEnemigaDibujar === 'function') vistaEnemigaDibujar(z);   // 👹 los jugadores, viendo como los creeps (js/177)
   if(typeof zonasRiesgoDibujar === 'function') zonasRiesgoDibujar(z);   // 🕵 en sigilo: solo las zonas de los rivales (js/124)
   if(typeof trampaConosDibujar === 'function') trampaConosDibujar(z);   // 🪤👁 los conos de los rivales mientras se elige dónde va una trampa (js/79)
   if(typeof ceboDibujar === 'function' && ceboDibujar(z)) animando = true;   // 💎 el brillo del cebo (js/80)

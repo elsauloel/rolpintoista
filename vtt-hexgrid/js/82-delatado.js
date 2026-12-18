@@ -31,6 +31,16 @@ function delatadoEn(id, t){
   return !!x && !!t && !t.oculto && t.col === x.col && t.fila === x.fila && num(x.mant) === num(mantenimientoNumero);
 }
 const delatadoToken = t => delatadoEn(idDeToken(t), t);
+/* 👁 Al revés (2026-12-18, dueño: «si un jugador ataca o hace una acción hostil directa desde atrás de la niebla de los rivales, el hexágono desde
+   donde hace esa acción quede visible por una ronda entera»): la casilla desde donde se delató un personaje o una invocación la ve el bando de los
+   creeps hasta que pase la ronda, aunque él ya se haya ido de ahí (la casilla, no el token). La usan `creepsVen` (js/03), la 👹 Visión de los creeps del
+   GM (`visionCreepsCalcular`) y el 👹 de los jugadores (js/177). */
+function delatadasPjCeldas(){
+  const s = new Set();
+  Object.keys(delatados).forEach(id => { const x = delatados[id], t = tokens.get(id);
+    if(x && t && t.tipo !== 'creep' && num(x.mant) === num(mantenimientoNumero)) s.add(nbPack(x.col, x.fila)); });
+  return s;
+}
 // Las casillas que alumbra un delatado (para la niebla) y su firma.
 function delatadosCeldas(){
   const L = [];

@@ -1,0 +1,88 @@
+/* 👹 Ver como los creeps (2026-12-18, dueño: «que los jugadores tengan un botón donde puedan ver como los creeps… que les aparezca la niebla de
+   guerra desde la perspectiva de los creeps, siempre dentro de lo que ellos mismos pueden ver… No es que muestre la ubicación de los creeps debajo
+   de la niebla, pero cuál es la visión compartida que tienen… para ubicarse tras la niebla para que no le agarren los ataques de rango»).
+   Solo jugadores y solo con la niebla de guerra: sobre lo que el grupo ve ahora (`nieblaVista`), en rojo lo que ve el bando de los creeps (la misma
+   cuenta que `creepsVen`, js/03: su luz, su cono, lo que tapa la vista) y en gris lo que no ven («su niebla»; solo la gris: dueño, 2026-12-18: «los enemigos solo van a ver la niebla gris. La niebla negra no
+   tiene sentido porque el GM ya sabe la forma del mapa»).
+   - Cuentan solo los creeps que esta pantalla ve (`tokenVisiblePorNiebla`), vivos: uno escondido o en la oscuridad no aporta nada (no se delata).
+   - Fuera de lo que el grupo ve no se pinta nada.
+   - Llevar luz delata de lejos (`creepsVen`): eso no se pinta, lo dice el cartel.
+   Se prende y se apaga con el 👹 de arriba a la derecha (`#btn-vista-enemiga`); se recuerda por navegador (`vista-enemiga`). */
+let vistaEnemigaActiva = false;
+try{ vistaEnemigaActiva = localStorage.getItem('vista-enemiga') === '1'; }catch(e){}
+let vistaEnemigaCache = {firma: null, vistas: new Set(), cuantos: 0};
+let vistaEnemigaLeyendaTxt = null;
+
+const vistaEnemigaDisponible = () => !soyGM && typeof nieblaAplica === 'function' && nieblaAplica();
+// Los creeps que esta pantalla ve, vivos y despiertos.
+function vistaEnemigaCreeps(){
+  return [...tokens.values()].filter(c => {
+    if(!c || c.tipo !== 'creep' || c.oculto) return false;
+    if(!tokenVisiblePorNiebla(c)) return false;
+    const e = estadoDe(c);
+    return !(e && (e.muerto || e.dormida));
+  });
+}
+// → {vistas: Set de casillas que ve algún creep visible, cuantos}
+function vistaEnemigaCalcular(){
+  const creeps = vistaEnemigaCreeps();
+  const delat = typeof delatadasPjCeldas === 'function' ? delatadasPjCeldas() : new Set();   // 🔦 desde donde atacó alguien del grupo: la ven hasta que pase la ronda (js/82)
+  const firma = creeps.map(c => `${c.col},${c.fila},${c.rotacion || 0},${radioVisionDe(c)},${luzPortadaDe(c)}`).join('|') + '#' + solidosFirma() + '#' + luzEscena + '#' + [...delat].join(',');
+  if(firma === vistaEnemigaCache.firma) return vistaEnemigaCache;
+  const vistas = new Set(delat);
+  creeps.forEach(c => celdasVisionDe(c).forEach(k => vistas.add(k)));
+  return (vistaEnemigaCache = {firma, vistas, cuantos: creeps.length});
+}
+// Para las pruebas: 'ven' | 'no' | '' (fuera de lo que el grupo ve, o el modo apagado).
+function vistaEnemigaEstadoDe(col, fila){
+  if(!vistaEnemigaDisponible()) return '';
+  const k = nbPack(col, fila);
+  if(!nieblaVista.has(k)) return '';
+  return vistaEnemigaCalcular().vistas.has(k) ? 'ven' : 'no';
+}
+// Lo llama `dibujar` (js/05), antes de los tokens.
+function vistaEnemigaDibujar(z){
+  renderBotonVistaEnemiga();
+  const on = vistaEnemigaActiva && vistaEnemigaDisponible();
+  const c = on ? vistaEnemigaCalcular() : null;
+  vistaEnemigaLeyenda(c);
+  if(!c) return;
+  const ven = [], no = [];
+  nieblaVista.forEach(k => (c.vistas.has(k) ? ven : no).push(nbUnpack(k)));
+  const camino = lista => { ctx.beginPath(); lista.forEach(h => { const p = hexCentro(h.col, h.fila); trazarHex(p.x, p.y); }); };
+  if(no.length){
+    camino(no);
+    ctx.fillStyle = 'rgba(58,60,70,.6)'; ctx.fill();   // gris: los creeps no tienen niebla negra (dueño: «el GM ya sabe la forma del mapa»)
+  }
+  if(ven.length){
+    camino(ven);
+    ctx.fillStyle = 'rgba(225,35,35,.22)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,90,80,.55)'; ctx.lineWidth = 1.5 / z; ctx.stroke();
+  }
+}
+function vistaEnemigaLeyenda(c){
+  const el = $('#vista-enemiga-aviso');
+  if(!el) return;
+  const txt = !c ? '' : c.cuantos
+    ? `👹 Lo que ven los creeps que ves: <span class="ve-rojo">rojo, te ven</span> · <span class="ve-oscuro">gris, su niebla</span><br><span class="ve-nota">Si llevás luz, te ven de más lejos. Desde donde atacás queda a su vista hasta que pase la ronda. Un creep que no ves no cuenta.</span>`
+    : `👹 No ves ningún creep: no hay visión enemiga para mostrar`;
+  if(txt === vistaEnemigaLeyendaTxt) return;
+  vistaEnemigaLeyendaTxt = txt;
+  el.hidden = !txt;
+  el.innerHTML = txt;
+}
+function renderBotonVistaEnemiga(){
+  const b = $('#btn-vista-enemiga');
+  if(!b) return;
+  const hay = vistaEnemigaDisponible();
+  if(b.hidden !== !hay) b.hidden = !hay;
+  const act = hay && vistaEnemigaActiva;
+  if(b.classList.contains('activo') !== act) b.classList.toggle('activo', act);
+}
+function alternarVistaEnemiga(prender){
+  vistaEnemigaActiva = typeof prender === 'boolean' ? prender : !vistaEnemigaActiva;
+  try{ localStorage.setItem('vista-enemiga', vistaEnemigaActiva ? '1' : ''); }catch(e){}
+  toast(vistaEnemigaActiva ? '👹 Viendo como los creeps: rojo, te ven · gris, su niebla' : '👹 Vista de los creeps apagada');
+  pedirDibujo();
+}
+if($('#btn-vista-enemiga')) $('#btn-vista-enemiga').onclick = () => alternarVistaEnemiga();

@@ -11189,6 +11189,15 @@ prueba('👁 Los creeps atacan solo lo que ve su bando (2026-12-18, vtt-hexgrid/
   cierto(/!sueltoNoAtacable\(t\) && !noLoVen\(t\);/.test(m13), 'no brilla');
   cierto(/!creepsVen\(\{col: h\.col, fila: h\.fila\}\)[\s\S]{0,300}titulo: 'No la ven', si: 'Tirarlo igual', no: 'Elegir otra casilla'/.test(m13), 'el área: la casilla central');
 });
+prueba('👹 Ver como los creeps y la casilla delatada (2026-12-18, vtt-hexgrid/js/177, js/82): solo jugadores con niebla; los creeps que se ven; la casilla desde donde atacó un personaje la ve el bando hasta que pase la ronda; su niebla, gris', async () => {
+  const [m177, m82, m03, m05, mh] = await Promise.all(['../vtt-hexgrid/js/177-vista-enemiga.js', '../vtt-hexgrid/js/82-delatado.js', '../vtt-hexgrid/js/03-asistente-trampa.js', '../vtt-hexgrid/js/05-vista-y-dibujo.js', '../vtt-hexgrid/mapa.html'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
+  cierto(/const vistaEnemigaDisponible = \(\) => !soyGM && typeof nieblaAplica === 'function' && nieblaAplica\(\);/.test(m177), 'solo jugadores, con niebla');
+  cierto(/if\(!tokenVisiblePorNiebla\(c\)\) return false;/.test(m177) && /nieblaVista\.forEach\(k => \(c\.vistas\.has\(k\) \? ven : no\)/.test(m177), 'los creeps que se ven, dentro de lo que se ve');
+  cierto(/rgba\(58,60,70,\.6\)/.test(m177) && /rgba\(58,60,70,\.55\)/.test(m05), 'la niebla de los creeps, gris');
+  cierto(/function delatadasPjCeldas\(\)/.test(m82) && /t\.tipo !== 'creep' && num\(x\.mant\) === num\(mantenimientoNumero\)/.test(m82), 'la casilla delatada, hasta que pase la ronda');
+  cierto(/delatadasPjCeldas\(\)\.has\(k\)\) return true;/.test(m03) && /const vistas = new Set\(delat\)/.test(m03) && /const vistas = new Set\(delat\);/.test(m177), 'la usan creepsVen, la vista del GM y la de los jugadores');
+  cierto(/id="btn-vista-enemiga"/.test(mh) && /js\/177-vista-enemiga\.js\?v=/.test(mh) && /vistaEnemigaDibujar\(z\)/.test(m05), 'el botón y el dibujo');
+});
 prueba('✨ La luz de los creeps (2026-12-18): el Gusano de luz publica luz 1 y visión +1 (CreepCalculo.vistaPub); el mapa la dibuja y la suma (js/03)', async () => {
   const g = CREEPS_BASE.find(c => c.nombre === 'Gusano de luz');
   igual(CreepCalculo.vistaPub(g.datos), {luz: 1, visionMas: 1});

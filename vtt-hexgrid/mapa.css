@@ -354,16 +354,16 @@ aside{
    arriba terminaba tapado por la cabecera (2026-09-22). Desde abajo hay
    mucho más margen, así que entran más botones sin volver a chocar. */
 /* Los botones cuadrados del borde izquierdo (2026-09-24): quedan juntos y CENTRADOS en vertical (antes iban apilados desde abajo),
-   en la columna #toolkit-dock; el orden de abajo hacia arriba es ☭ 🎲 👥 🏪 🎁 🤝 🗺 (el 🤝 Dar, 2026-11-22). */
+   en la columna #toolkit-dock; el orden de abajo hacia arriba es ☭ 🎲 👥 🏪 🍺 🎁 🤝 🗺 (el 🤝 Dar, 2026-11-22). */
 #toolkit-dock{position:absolute;left:100%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column-reverse;gap:16px;z-index:1}
-#toolkit-pestana,#toolkit-dados,#toolkit-tokens,#toolkit-tienda,#toolkit-botin,#toolkit-dar,#toolkit-mapas{
+#toolkit-pestana,#toolkit-dados,#toolkit-tokens,#toolkit-tienda,#toolkit-taberna,#toolkit-botin,#toolkit-dar,#toolkit-mapas{
   position:static;flex:none;
   width:46px;height:46px;padding:0;border:1px solid var(--line);border-radius:10px;
   background:rgba(15,12,14,.92);color:var(--brass);cursor:pointer;
   display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1;
   box-shadow:4px 4px 14px rgba(0,0,0,.45)
 }
-#toolkit-pestana:hover,#toolkit-dados:hover,#toolkit-tokens:hover,#toolkit-tienda:hover,#toolkit-dar:hover,#toolkit-mapas:hover,#toolkit-botin:not(:disabled):hover{background:var(--panel2);color:var(--paper)}
+#toolkit-pestana:hover,#toolkit-dados:hover,#toolkit-tokens:hover,#toolkit-tienda:hover,#toolkit-taberna:hover,#toolkit-dar:hover,#toolkit-mapas:hover,#toolkit-botin:not(:disabled):hover{background:var(--panel2);color:var(--paper)}
 /* El botón de tokens va arriba de los dados, del mismo tamaño y forma; su menú se despliega al costado. */
 #toolkit-tokens.activo{color:var(--paper);border-color:var(--copper)}
 /* 🎁 Despojos: arriba de 🎭, del mismo tamaño y forma; apagado hasta que haya botín publicado. */
@@ -375,7 +375,9 @@ aside{
   box-shadow:4px 4px 14px rgba(0,0,0,.45);pointer-events:none}
 @keyframes latidoBotin{50%{box-shadow:0 0 0 4px rgba(184,115,51,.35)}}
 /* 🗺 Mapas: arriba de 🎁, del mismo tamaño y forma; su menú se despliega al costado (mapas guardados + fondo). */
-#toolkit-mapas[hidden],#toolkit-tienda[hidden]{display:none}
+#toolkit-mapas[hidden],#toolkit-tienda[hidden],#toolkit-taberna[hidden]{display:none}
+/* 🍺 Taberna (2026-12-18): con una mesa de Tres copas abierta, late como el botín. */
+#toolkit-taberna.abierta{color:var(--paper);border-color:var(--copper);animation:latidoBotin 1.6s ease-in-out infinite}
 #toolkit-mapas.activo{color:var(--paper);border-color:var(--copper)}
 #toolkit-mapas.distinto{color:var(--paper);border-color:var(--copper);animation:latidoBotin 1.6s ease-in-out infinite}
 /* mapas-menu y tokens-menu: ancladas de arriba Y de abajo del panel

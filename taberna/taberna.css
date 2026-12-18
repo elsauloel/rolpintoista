@@ -1,0 +1,99 @@
+/* 🍺 La taberna (2026-12-18). Paño verde, madera y velas (el boceto que aprobó el dueño). Solo compu. */
+:root{color-scheme:dark;--bg:#12201a;--ink:#f1e7d0;--muted:#b8ad92;--wood:#6b4225;--wood2:#3b2313;--felt:#21614a;--felt2:#123a2c;--brass:#dcab4f;--wine:#b8283e;--ivory:#efe5cd;--shadow:rgba(0,0,0,.45)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(120% 70% at 50% -10%,#3a2a17 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.band{padding:18px 4vw 18px 106px}  /* a la izquierda, lugar para el ☰ y la ⌂ (comun/menu-sitio.js) */
+.cabecera{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.cabecera .sub{flex:1}
+h1{font:700 40px/1.05 Grenze,Georgia,serif;margin:0;color:var(--brass)}
+.sub{color:var(--muted);margin:0}
+.juego{display:grid;gap:24px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);max-width:1320px;margin:0 auto;align-items:start}
+
+/* La mesa */
+.sala{position:relative;width:100%;max-width:700px;margin:0 auto;aspect-ratio:1/1}
+.mesa{position:absolute;inset:15%;border-radius:50%;background:radial-gradient(circle at 42% 35%,var(--felt) 0,var(--felt2) 72%);box-shadow:0 0 0 14px var(--wood),0 0 0 18px var(--wood2),0 30px 50px var(--shadow),inset 0 0 50px rgba(0,0,0,.55)}
+.centro{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:40%}
+.monedas{position:relative;height:64px;width:72px;margin:0 auto}
+.moneda{position:absolute;left:8px;width:56px;height:16px;border-radius:50%;background:linear-gradient(#f4cf72,#b8862c);box-shadow:0 2px 0 #7d5a1b,0 3px 4px var(--shadow)}
+.pozo{font:700 24px/1 Grenze,serif;color:var(--brass);margin-top:4px}
+.copa-txt{font-size:14px;color:var(--muted);margin-top:4px}
+.copa-txt b{color:var(--ivory)}
+
+.asiento{position:absolute;transform:translate(-50%,-50%);width:156px;background:rgba(25,16,10,.88);border:1px solid #5b4127;border-radius:14px;padding:8px 8px 10px;text-align:center;transition:box-shadow .3s}
+.asiento.mio{border-color:#8a6a3a}
+.asiento.turno{border-color:var(--brass);box-shadow:0 0 0 2px var(--brass),0 0 34px rgba(220,171,79,.55)}
+.asiento.fuera{opacity:.55}
+.asiento.espera{opacity:.7;border-style:dashed}
+.asiento.gana{border-color:#ffe08a;box-shadow:0 0 0 3px #ffe08a,0 0 40px rgba(255,224,138,.7)}
+.silla-vacia{position:absolute;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;border:2px dashed rgba(241,231,208,.18)}
+.nombre{font:700 17px/1.1 Grenze,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quien{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fichas{font-size:13px;color:var(--muted)}
+.fichas b{color:var(--brass)}
+.vela{display:inline-block;width:6px;height:12px;border-radius:3px 3px 1px 1px;background:var(--ivory);position:relative;margin-right:4px;vertical-align:-1px}
+.vela::before{content:"";position:absolute;left:-1px;top:-9px;width:8px;height:9px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff6c8,#f3a83a 60%,transparent 70%);animation:llama 1.2s ease-in-out infinite alternate}
+@keyframes llama{to{transform:scaleY(1.2) translateX(.5px)}}
+.copas{display:flex;justify-content:center;gap:6px;margin-top:9px;height:44px;align-items:flex-end}
+.slot{width:34px;height:40px;position:relative}
+.vacio{border:1px dashed rgba(241,231,208,.25);border-radius:6px;height:22px;margin-top:18px}
+.cubilete{position:absolute;inset:0;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);background:linear-gradient(90deg,#4a2a16,#8a5631 45%,#5a331b);border-radius:3px}
+.cubilete::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:3px;background:#c99a4a;opacity:.8}
+.tiembla .cubilete{animation:tiembla .12s linear infinite}
+@keyframes tiembla{0%{transform:translateX(-2px) rotate(-4deg)}50%{transform:translateX(2px) rotate(4deg)}100%{transform:translateX(-2px) rotate(-4deg)}}
+.alzado .cubilete{transform:translateY(-16px) rotate(-8deg);opacity:.35}
+.dado{position:absolute;left:3px;right:3px;bottom:0;height:28px;display:grid;place-items:center;font:700 14px/1 "Alegreya Sans",sans-serif;color:#2a1a0e;background:linear-gradient(160deg,#fffaf0,var(--ivory) 60%,#cdbf9e)}
+.d20{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.d12{clip-path:polygon(50% 0,100% 38%,81% 100%,19% 100%,0 38%)}
+.d6{border-radius:5px;left:5px;right:5px}
+.brindis{background:linear-gradient(160deg,#fff4c4,#f0c860 70%,#c4962f)}
+.extra{position:absolute;right:-8px;top:-6px;z-index:2;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:#f0c860;color:#2a1a0e;font:700 12px/20px "Alegreya Sans",sans-serif;box-shadow:0 0 10px rgba(240,200,96,.8)}
+.espiado::before{content:"visto";position:absolute;top:-15px;left:-6px;right:-6px;font-size:10px;color:var(--brass)}
+.rueda{animation:rueda .55s ease-out}
+@keyframes rueda{0%{transform:translateY(-14px) rotate(-200deg) scale(.6)}70%{transform:translateY(2px) rotate(15deg)}100%{transform:none}}
+.puesto{font-size:12px;color:var(--ivory);margin-top:6px;min-height:16px}
+.suma{font:700 16px/1 Grenze,serif;color:#ffe08a;margin-top:4px}
+.globo{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);width:200px;background:#efe5cd;color:#2a1a0e;border-radius:10px;padding:6px 9px;font-size:13px;line-height:1.3;box-shadow:0 6px 16px var(--shadow);animation:globo 4s ease forwards;pointer-events:none}
+@keyframes globo{0%{opacity:0;transform:translate(-50%,6px)}8%{opacity:1;transform:translate(-50%,0)}85%{opacity:1}100%{opacity:0}}
+
+/* El panel */
+.panel{background:rgba(25,16,10,.82);border:1px solid #4a3520;border-radius:16px;padding:18px;margin-bottom:16px}
+.panel h2{font:700 26px/1.1 Grenze,serif;margin:0 0 6px;color:var(--brass)}
+.panel h3{font:700 19px/1.1 Grenze,serif;margin:14px 0 4px;color:var(--brass)}
+.panel p{margin:.3em 0}
+.botones{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+button{font:600 16px/1 "Alegreya Sans",sans-serif;min-height:42px;padding:0 16px;border-radius:10px;border:1px solid #7d5a2a;background:linear-gradient(#5a3a1f,#3e2614);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--brass)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+button.prin{background:linear-gradient(#e7b85a,#b98634);color:#2a1a0b;border-color:#f3cf7e}
+button.peligro{background:linear-gradient(#a3283a,#6d1726);border-color:#d04a5c}
+button.mini{min-height:32px;padding:0 10px;font-size:14px}
+button.ayuda{min-width:42px;padding:0;border-radius:50%;font:700 20px/1 Grenze,serif;color:var(--brass)}
+.chico{font-size:14px;color:var(--muted)}
+.priv{margin-top:12px;background:rgba(220,171,79,.12);border:1px solid rgba(220,171,79,.45);border-radius:10px;padding:10px 12px}
+.fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text],select{font:16px "Alegreya Sans",sans-serif;min-height:42px;padding:0 10px;border-radius:10px;border:1px solid #6a4a28;background:#1b120b;color:var(--ink)}
+input[type=number]{width:90px}
+label{display:block;margin-top:8px}
+.lista-gm{list-style:none;margin:6px 0 0;padding:0}
+.lista-gm li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(241,231,208,.08)}
+.cronica h3{font:700 19px/1.1 Grenze,serif;margin:0 0 6px;color:var(--muted)}
+.cronica ol{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
+.cronica li{padding:6px 0;border-bottom:1px solid rgba(241,231,208,.08);font-size:15px;color:var(--muted)}
+.cronica li:first-child{color:var(--ivory)}
+.cronica li.mano{color:var(--brass);font-weight:700}
+
+/* Ventanas y avisos */
+.velo{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:50}
+.velo[hidden]{display:none}
+.caja-reglas{width:min(640px,92vw);max-height:88vh;overflow:auto;background:#1f150d;border:1px solid #7d5a2a;border-radius:16px;padding:20px 24px}
+.caja-reglas h2{font:700 28px/1.1 Grenze,serif;color:var(--brass);margin:0 0 8px}
+.reglas{margin:8px 0 0;padding-left:1.2em;color:var(--ink);font-size:16px}
+.reglas li{margin:5px 0}
+.cartel{position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:60;background:linear-gradient(#e7b85a,#b98634);color:#2a1a0b;border:2px solid #f3cf7e;border-radius:14px;padding:12px 26px;font:700 28px/1.1 Grenze,serif;box-shadow:0 10px 40px rgba(0,0,0,.6);pointer-events:none;animation:cartel 2.2s ease forwards}
+.cartel[hidden]{display:none}
+@keyframes cartel{0%{opacity:0;transform:translate(-50%,10px) scale(.9)}12%{opacity:1;transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0}}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#2a1c10;border:1px solid var(--brass);border-radius:10px;padding:10px 18px;box-shadow:0 8px 24px var(--shadow)}
+.toast[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.rueda,.vela::before,.tiembla .cubilete,.globo,.cartel{animation:none}}

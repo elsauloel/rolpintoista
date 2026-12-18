@@ -1,11 +1,31 @@
 # 🍺 Tres copas — minijuego de dados de la taberna
 
-En diseño (desde el 2026-12-18). Pedido del dueño: un minijuego de taberna, dinámico, con dados y apuestas, que se pueda jugar 1 a 1 o
+**v1 hecha (2026-12-18, sin mañas)**: página `taberna/taberna.html`, se abre desde el 🍺 del borde izquierdo del mapa. Pedido del dueño: un minijuego de taberna, dinámico, con dados y apuestas, que se pueda jugar 1 a 1 o
 en grupo, **por turnos**. De las ideas que se le propusieron (Tres copas, Pulseada, El barril y la Carrera de ratas, descartada porque
 necesita tiempo real), eligió **ir a fondo con Tres copas primero**; las otras quedan para después, y se prueban en la mesa para ver
 cuál queda.
 
 Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefacto privado de Claude, no está en el repo.
+
+## Cómo quedó la v1 (2026-12-18)
+
+- **Dónde**: `taberna/taberna.html` (+ `taberna.css`, `taberna.js`), una página aparte que abre el 🍺 del menú lateral del mapa
+  (`vtt-hexgrid/js/182-taberna.js`; el botón late si hay una mesa abierta). Las reglas, puras: `comun/tres-copas.js` (probadas en
+  `comun/pruebas.html` y con 3000 partidas al azar).
+- **La mesa vive en `momentos`** (tipo `'taberna'`, sin reglas de Firestore nuevas), **un documento por mano**: «Otra mano» cierra el de la
+  mano anterior y crea uno nuevo (así el barrido de 2 h no se lleva una mesa en juego). El mapa ignora estos momentos (js/16).
+- **Toda jugada es una transacción** que mira el turno y el `paso` de la mesa.
+- **El GM es el tabernero**: abre y cierra la mesa (cerrarla en plena mano devuelve lo puesto), sienta y saca parroquianos (personalidad y
+  bolsa), apura a un jugador trabado; **su pantalla abierta** hace jugar a los parroquianos (1,5–3 s de demora, sus tics salen como globo),
+  paga cada mano y borra las manos cerradas. Sin el GM la mesa espera.
+- **Los pagos**: al terminar la mano, una recompensa `taberna: true` por personaje con lo que ganó o perdió (`dde` puede ser negativo);
+  la aplica sola la ficha o el mapa del dueño (`comun/recibidos.js`, sin bajar de 0) y no sale el cartel de recompensa (js/11).
+- **Sentarse**: se elige el personaje y cuánto traer (hasta sus DDE + lo que la taberna todavía le debe); eso es lo que puede apostar.
+- **Pozos aparte**: quien va con todo con menos solo puede ganar hasta lo que puso de cada uno.
+- **Tope del GM**: un parroquiano nunca pone en una mano más que el personaje que menos tiene.
+- **Los dados**: el d20 y el d12 se ven solo los propios (los demás, cubilete tapado hasta el final); el d6 de todos. Ruedan en 3D cuando
+  sale cada copa, y «invita la casa» rueda aparte con su cartel.
+- Probado con clics (GM + un jugador, dos parroquianos, dos manos, subir, cerrar) y la ficha cobró lo ganado.
 
 ## Reglas (tal como están en el boceto)
 

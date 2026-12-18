@@ -1755,6 +1755,7 @@ async function recibidosAplicar(fichaId){
 // (Experiencia, DDE, despojos y los ítems que reclamó, que ya están en su mochila). Lo mismo para cualquier otra recompensa que le llegue.
 function recompensaAnuncio(S, nombre, d, r, vueltas){
   if(typeof AvisoCombate === 'undefined' || !AvisoCombate.mostrar) return;
+  if(r && r.taberna) return;   // 🍺 lo de la taberna no es un botín (taberna/taberna.js)
   const n = v => Number(v) || 0;
   const items = r && r.items && r.items.length ? r.items : [];
   // Los ítems con el globo del glosario (comun/glosario.js, data-glo-txt): el resumen de cada uno al pasar el mouse, sin salir del cartel.

@@ -227,6 +227,12 @@ const Recibidos = (() => {
       const g = DarJugador.recibir(S, r);
       return {partes: g.partes, subio: false, vueltas: null, items: g.items, regalo: g};
     }
+    // 🍺 Lo que se ganó o perdió en la taberna (taberna/taberna.js, 2026-12-18): puede ser negativo; los DDE no bajan de 0.
+    if(r.taberna === true){
+      const antes = num(S.meta.dde), d = num(r.dde);
+      S.meta.dde = Math.max(0, Math.round((antes + d) * 100) / 100);
+      return {partes: [`🍺 Taberna: ${d >= 0 ? '+' : '−'}${fmt(Math.abs(d))} DDE`], subio: false, vueltas: null, items: [], taberna: true};
+    }
     let subio = false, vueltas = null, items = [];
     if(num(r.xp) > 0) subio = aplicarExp(S, num(S.meta.exp) + num(r.xp));
     if(num(r.dde) > 0) S.meta.dde = Math.round((num(S.meta.dde) + num(r.dde)) * 100) / 100;

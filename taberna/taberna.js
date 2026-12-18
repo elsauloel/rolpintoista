@@ -1,0 +1,474 @@
+/* =========================================================
+   🍺 LA TABERNA · TRES COPAS (2026-12-18, dueño: «una página aparte, pero que se abra desde el menú lateral del mapa»)
+   Las reglas son comun/tres-copas.js (puras); acá: la mesa en vivo, los dados y los pagos.
+
+   - La mesa vive en `momentos` (tipo 'taberna', sin reglas nuevas): `datos` = la mesa de TresCopas. **Un documento por mano**: «Otra mano»
+     cierra el de la mano anterior (estado 'cerrada') y crea uno nuevo en la misma transacción; así el barrido de 2 h del GM no se lleva una mesa
+     en juego. La mesa de ahora = el último documento tipo 'taberna' sin cerrar.
+   - Toda jugada es una transacción que mira de quién es el turno y el `paso` de la mesa (dos clics a la vez no juegan dos veces).
+   - **La pantalla del GM es la del tabernero**: hace jugar a los parroquianos, paga cada mano (una recompensa `taberna: true` por personaje,
+     con lo que ganó o perdió: la aplican la ficha o el mapa con comun/recibidos.js) y borra los documentos cerrados. Sin el GM, la mesa espera.
+   - Los dados: cuando sale una copa nueva ruedan en 3D (comun/dados3d.js) los que esta pantalla puede ver (los propios escondidos, el d6 de
+     todos); «invita la casa» rueda aparte. Mientras tanto, los cubiletes tiemblan y la crónica no adelanta el resultado.
+   ========================================================= */
+const TC = TresCopas;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const num = v => Number(v) || 0;
+
+let soyGM = false, yo = '';
+let mesaDoc = null;          // {id, ref, data} de la mesa de ahora (o null)
+let D = null;                // la mesa (datos)
+let misFichas = [];          // [{id, nombre}]
+let visto = null;            // {mano, n, copa}: la última tirada que esta pantalla ya mostró
+let anim = null;             // {copa}: la copa que está rodando ahora
+let logMostrado = [];        // la crónica que se ve (mientras ruedan los dados, la de antes)
+const globos = new Map();    // id de silla → frase reciente (los tics de los parroquianos)
+
+function toast(t){
+  const el = $('#toast'); el.textContent = t; el.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 3200);
+}
+function cartel(t){
+  const el = $('#cartel'); el.hidden = true; void el.offsetWidth; el.textContent = t; el.hidden = false;
+  clearTimeout(cartel.t); cartel.t = setTimeout(() => { el.hidden = true; }, 2300);
+}
+const col = () => fbDb.collection(fbRutaCampana('momentos'));
+const dormir = ms => new Promise(r => setTimeout(r, ms));
+
+// ---------- Arranque ----------
+(async function iniciar(){
+  const r = await fbEntrarAPartida();
+  if(r !== 'ok'){ if(r === 'sin-firebase') $('#panel').innerHTML = '<p>No se pudo conectar con Firebase.</p>'; return; }
+  soyGM = !!fbMiembro.gm; yo = fbUsuario.uid;
+  $('#sub').textContent = `${fbPartida.nombre || 'La partida'} · Tres copas: tres dados, tres rondas de apuestas. Gana la suma más alta.`;
+  $('#btn-reglas').onclick = () => { $('#velo-reglas').hidden = false; };
+  $('#btn-reglas-cerrar').onclick = () => { $('#velo-reglas').hidden = true; };
+  $('#velo-reglas').onclick = ev => { if(ev.target.id === 'velo-reglas') $('#velo-reglas').hidden = true; };
+  document.addEventListener('keydown', ev => { if(ev.key === 'Escape') $('#velo-reglas').hidden = true; });
+  fbDb.collection(fbRutaCampana('fichas')).where('duenoUid', '==', yo).onSnapshot(snap => {
+    misFichas = snap.docs.map(d => ({id: d.id, nombre: (d.data() || {}).nombre || 'Personaje'})).sort((a, b) => a.nombre.localeCompare(b.nombre));
+    pintarPanel();
+  }, () => {});
+  col().where('tipo', '==', 'taberna').onSnapshot(snap => {
+    const docs = snap.docs.map(d => ({id: d.id, ref: d.ref, data: d.data() || {}}));
+    if(soyGM) barrerCerradas(docs);
+    const abiertas = docs.filter(d => d.data.estado !== 'cerrada' && d.data.datos)
+      .sort((a, b) => ms(b.data.creado) - ms(a.data.creado));
+    llegoMesa(abiertas[0] || null);
+  }, err => { console.error(err); $('#panel').innerHTML = '<p>No se pudo leer la mesa.</p>'; });
+  setInterval(() => { if(soyGM) anfitrion(); }, 2500);
+})();
+const ms = t => t && t.toMillis ? t.toMillis() : Date.now() + 1e9;   // (lo recién creado, sin hora del servidor todavía, es lo más nuevo)
+
+// ---------- Llega la mesa ----------
+function llegoMesa(doc){
+  mesaDoc = doc;
+  const nuevo = doc ? JSON.parse(JSON.stringify(doc.data.datos)) : null;
+  const antes = D;
+  D = nuevo;
+  if(!D){ visto = null; anim = null; logMostrado = []; pintar(); return; }
+  // Los tics nuevos de los parroquianos (líneas «💬 …» que no estaban) van como globo sobre su silla.
+  if(antes && Array.isArray(D.tics)) D.tics.forEach(t => { if(t && t.n > ((antes.ticN) || 0)) globo(t.id, t.txt); });
+  if(!visto){ visto = {mano: D.mano, n: (D.tiro || {}).n || 0, copa: D.copa}; logMostrado = D.log || []; pintar(); return; }
+  const n = (D.tiro || {}).n || 0;
+  if(n > visto.n && D.mano > 0 && !anim){
+    const desde = D.mano !== visto.mano ? 0 : visto.copa + 1, hasta = (D.tiro || {}).copa || 0;
+    visto = {mano: D.mano, n, copa: hasta};
+    if(desde <= hasta){ animarCopas(desde, hasta); return; }
+  }
+  if(!anim){ visto = {mano: D.mano, n, copa: (D.tiro || {}).copa || 0}; logMostrado = D.log || []; }
+  pintar();
+}
+function globo(id, txt){
+  globos.set(id, {txt, hasta: Date.now() + 4000});
+  setTimeout(() => { const g = globos.get(id); if(g && g.hasta <= Date.now()) { globos.delete(id); pintarSala(); } }, 4100);
+}
+
+// ---------- Los dados ----------
+const mios = () => D ? D.sillas.map((s, i) => i).filter(i => D.sillas[i].tipo === 'pj' && D.sillas[i].uid === yo) : [];
+async function animarCopas(desde, hasta){
+  for(let k = desde; k <= hasta; k++){
+    anim = {copa: k};
+    pintar();
+    const ve = D.sillas.map((s, i) => i).filter(i => {
+      const s = D.sillas[i];
+      return s.juega && s.d[k] != null && (k === 2 || (s.tipo === 'pj' && s.uid === yo));
+    });
+    await rodar(ve.map(i => D.sillas[i].d[k]), TC.CARAS[k], 1300);
+    const extras = ve.filter(i => D.sillas[i].x[k]);
+    if(extras.length){
+      anim = {copa: k, casa: true};
+      pintar();
+      cartel(`¡Invita la casa! ${extras.map(i => D.sillas[i].n).join(', ')}`);
+      await dormir(500);
+      await rodar(extras.map(i => D.sillas[i].x[k]), TC.CARAS[k], 1100);
+    }
+  }
+  anim = null;
+  logMostrado = D.log || [];
+  pintar();
+  if(D.fase === 'fin' && D.mostrar) cartel(D.ganan.length > 1 ? '¡Empate!' : `¡${(D.sillas[D.ganan[0]] || {}).n || ''} gana!`);
+}
+// Rueda en 3D (si están prendidos los dados de esta pantalla) y espera a que queden quietos; si no, solo una espera.
+async function rodar(valores, caras, espera){
+  if(!valores.length){ await dormir(espera); return; }
+  const usa3d = typeof dadosTirar === 'function' && typeof dadosActivos === 'function' && dadosActivos() && !document.hidden;
+  if(!usa3d){ await dormir(espera); return; }
+  const v = valores.slice(0, 10);
+  const nota = typeof dadosNotacion === 'function' ? dadosNotacion(`${v.length}d${caras}`, v) : null;
+  if(!nota){ await dormir(espera); return; }
+  try{ await Promise.race([dadosTirar(nota, dadosEstiloDe(undefined), {}), dormir(7000)]); }catch(e){ await dormir(espera); }
+  await dormir(450);
+}
+
+// ---------- Dibujo ----------
+function pintar(){ pintarSala(); pintarPanel(); pintarGM(); pintarCronica(); }
+// Qué copas se ven ya (la que rueda, todavía no).
+const copaVista = () => anim ? anim.copa - 1 : (D ? D.copa : -1);
+function pintarSala(){
+  const sala = $('#sala');
+  sala.querySelectorAll('.asiento,.silla-vacia').forEach(e => e.remove());
+  const centro = $('#centro');
+  if(!D){ centro.innerHTML = `<div class="copa-txt">La mesa está vacía.<br>${soyGM ? 'Abrila desde el panel.' : 'El tabernero (el GM) todavía no la abrió.'}</div>`; return; }
+  const enMano = D.fase !== 'espera';
+  const pilas = Math.min(10, Math.ceil(D.pozo / 6));
+  const mon = Array.from({length: enMano ? pilas : 0}, (_, i) => `<div class="moneda" style="bottom:${i * 5}px"></div>`).join('');
+  let txt = '';
+  if(D.fase === 'espera') txt = `Entrada: <b>${D.ante}</b> doblones`;
+  else if(D.fase === 'apuesta') txt = `<b>${TC.COPA[Math.max(0, copaVista())] || ''}</b>${D.apuesta ? ` · hay que poner <b>${D.apuesta}</b>` : ''}`;
+  else txt = anim ? 'Levantando las copas…' : 'Mano terminada';
+  centro.innerHTML = `<div class="monedas">${mon}</div><div class="pozo">${enMano ? `${D.pozo} en el pozo` : '🍺'}</div><div class="copa-txt">${txt}<br>Mano ${D.mano || '—'} · entrada ${D.ante}</div>`;
+  // Los lugares: los ocupados y uno libre (mínimo 4), repartidos alrededor de la mesa; yo, abajo.
+  const n = Math.min(TC.MAX_SILLAS, Math.max(4, D.sillas.length + 1)), mi = mios()[0];
+  const giro = mi != null ? mi : 0;
+  for(let p = 0; p < n; p++){
+    const i = (p + giro) % n;
+    const ang = Math.PI / 2 + p * 2 * Math.PI / n;
+    const x = 50 + 41 * Math.cos(ang), y = 50 + 41 * Math.sin(ang);
+    const s = D.sillas[i];
+    const el = document.createElement('div');
+    el.style.left = x + '%'; el.style.top = y + '%';
+    if(!s){ el.className = 'silla-vacia'; sala.appendChild(el); continue; }
+    el.className = 'asiento' + (s.tipo === 'pj' && s.uid === yo ? ' mio' : '') + (D.fase === 'apuesta' && D.turno === i && !anim ? ' turno' : '')
+      + (s.juega && s.fuera ? ' fuera' : '') + (!s.juega && D.fase !== 'espera' ? ' espera' : '') + (D.fase === 'fin' && !anim && D.ganan.includes(i) ? ' gana' : '');
+    el.innerHTML = asientoHtml(s, i);
+    sala.appendChild(el);
+  }
+}
+function asientoHtml(s, i){
+  const P = TC.PERSONAS[s.pers];
+  const mio = s.tipo === 'pj' && s.uid === yo;
+  const quien = s.tipo === 'parro' ? `${P.icono} ${P.nombre}` : 'Personaje';
+  const revela = D.fase === 'fin' && D.mostrar && !anim && !s.fuera && s.juega;
+  const slots = [0, 1, 2].map(k => {
+    if(!s.juega || s.d[k] == null) return `<div class="slot"><div class="vacio"></div></div>`;
+    if(anim && k === anim.copa && !anim.casa) return `<div class="slot tiembla"><div class="cubilete"></div></div>`;
+    if(k > copaVista() && !(anim && anim.casa && k === anim.copa)) return `<div class="slot"><div class="vacio"></div></div>`;
+    const ve = k === 2 || mio || revela;
+    const casaRodando = anim && anim.casa && k === anim.copa;
+    if(!ve) return `<div class="slot"><div class="cubilete"></div></div>`;
+    const extra = s.x[k] && !casaRodando ? `<span class="extra" title="¡Invita la casa! Volvió a tirar">+${s.x[k]}</span>` : '';
+    const tapado = k < 2 && !revela;
+    return `<div class="slot${tapado ? ' alzado espiado' : ''}"><div class="cubilete"></div><div class="dado ${TC.DADO[k]}${s.d[k] === TC.CARAS[k] ? ' brindis' : ''}">${s.d[k]}</div>${extra}</div>`;
+  }).join('');
+  let puesto = '';
+  if(D.fase === 'apuesta' && s.juega) puesto = s.fuera ? 'Se retiró' : (s.puesto ? `Puso ${s.puesto} esta ronda` : (D.turno === i ? 'Pensando…' : '')) + (s.total && !s.fuera ? ` · ${s.total} en la mano` : '');
+  else if(D.fase === 'apuesta') puesto = 'Espera la próxima mano';
+  else if(D.fase === 'fin' && s.juega && !anim){ const dl = s.f - s.fIni; puesto = dl > 0 ? `+${dl}` : dl < 0 ? `−${-dl}` : 'Ni gana ni pierde'; }
+  if(s.sale) puesto += (puesto ? ' · ' : '') + 'se levanta';
+  const vis = [0, 1, 2].filter(k => s.d[k] != null && k <= copaVista() && (k === 2 || mio || revela));
+  const sumaTxt = s.juega && vis.length && !s.fuera ? `<div class="suma">${vis.length === 3 ? 'Suma ' : 'Va '}${vis.reduce((a, k) => a + s.d[k] + (s.x[k] || 0), 0)}</div>` : '';
+  const g = globos.get(s.id);
+  return `${g ? `<div class="globo">${esc(g.txt)}</div>` : ''}<div class="nombre" title="${esc(s.n)}">${esc(s.n)}</div><div class="quien">${esc(quien)}</div>
+    <div class="fichas"><span class="vela"></span>${s.tipo === 'pj' ? 'Doblones' : 'Monedas'}: <b>${s.f}</b></div>
+    <div class="copas">${slots}</div><div class="puesto">${esc(puesto)}</div>${sumaTxt}`;
+}
+function pintarCronica(){
+  const L = (anim ? logMostrado : (D && D.log)) || [];
+  $('#cronica').innerHTML = `<h3>Crónica de la mesa</h3><ol>${L.map(t => `<li${/^— Mano/.test(t) ? ' class="mano"' : ''}>${esc(t)}</li>`).join('') || '<li>Todavía no pasó nada.</li>'}</ol>`;
+}
+
+// ---------- El panel del jugador ----------
+function pintarPanel(){
+  const p = $('#panel');
+  if(!D){
+    p.innerHTML = soyGM ? `<h2>Abrir la mesa</h2><p>Abrí una mesa de Tres copas. Los jugadores se sientan desde el 🍺 del mapa.</p>
+      <label>Entrada de cada mano <input type="number" id="in-ante" min="1" max="100" value="5"> doblones</label>
+      <div class="botones"><button class="prin" id="btn-abrir">🍺 Abrir la mesa</button></div>`
+      : `<h2>La mesa está cerrada</h2><p>Cuando el tabernero (el GM) abra una mesa de Tres copas, la vas a ver acá.</p>`;
+    const b = $('#btn-abrir'); if(b) b.onclick = abrirMesa;
+    return;
+  }
+  const yoSillas = mios();
+  let h = '';
+  // Mi turno
+  const t = D.fase === 'apuesta' && !anim ? D.turno : -1;
+  const miTurno = t >= 0 && D.sillas[t] && D.sillas[t].tipo === 'pj' && D.sillas[t].uid === yo;
+  if(miTurno){
+    const s = D.sillas[t], dif = D.apuesta - s.puesto, ef = TC.efectivo(D, t);
+    const igu = Math.min(dif, ef);
+    h += `<h2>Te toca, ${esc(s.n)}</h2>
+      <p>${dif > 0 ? `Para seguir tenés que poner <b>${dif}</b>${igu < dif ? ` (tenés ${ef}: vas con todo)` : ''}.` : 'Nadie subió: podés pasar gratis.'} Tenés <b>${s.f}</b> doblones.</p>
+      <div class="botones">
+        <button class="prin" id="btn-igu">${dif > 0 ? (igu < dif ? `Ir con todo (${igu})` : `Igualar (${dif})`) : 'Pasar'}</button>
+        ${ef > dif ? `<span class="fila"><button id="btn-sub">Subir</button><input type="number" id="in-sub" min="1" max="${ef - dif}" value="${Math.min(ef - dif, D.ante)}"></span>` : ''}
+        ${dif > 0 ? '<button class="peligro" id="btn-ret">Retirarme</button>' : ''}
+      </div>
+      ${ef > dif ? `<div class="botones">${[1, 5, 10].filter(v => v <= ef - dif).map(v => `<button class="mini" data-sub="${v}">+${v}</button>`).join('')}<button class="mini" data-sub="${ef - dif}">Todo (${ef - dif})</button></div>` : ''}
+      <p class="chico">«Subir» pone lo que hay que igualar más lo que elijas.</p>`;
+  }
+  else if(D.fase === 'apuesta'){
+    const s = D.sillas[t];
+    h += `<h2>${anim ? 'Ruedan los dados…' : `Le toca a ${esc(s ? s.n : '…')}`}</h2>`;
+    if(s && s.tipo === 'parro' && !anim) h += `<p class="chico">${TC.PERSONAS[s.pers].icono} Está pensando.</p>`;
+  }
+  else if(D.fase === 'fin'){
+    h += `<h2>${anim ? 'Ruedan los dados…' : 'Mano terminada'}</h2>`;
+    if(!anim && !D.liquidada) h += '<p class="chico">El tabernero está pagando… (hace falta que el GM tenga abierta la taberna)</p>';
+  }
+  else h += `<h2>Mesa abierta</h2><p>Entrada: <b>${D.ante}</b> doblones por mano. Sentate y, cuando haya dos con monedas, repartan.</p>`;
+  // Otra mano
+  if(!anim && (D.fase === 'espera' || (D.fase === 'fin' && D.liquidada)) && (yoSillas.length || soyGM)){
+    const pe = TC.puedeEmpezar(D);
+    h += `<div class="botones"><button class="prin" id="btn-mano" ${pe.error ? 'disabled' : ''}>🎲 ${D.mano ? 'Otra mano' : 'Repartir la primera mano'}</button></div>${pe.error ? `<p class="chico">${esc(pe.error)}</p>` : ''}`;
+  }
+  // Mis sillas
+  if(yoSillas.length){
+    h += yoSillas.map(i => { const s = D.sillas[i]; return `<div class="priv">${esc(s.n)}: tenés <b>${s.f}</b> doblones en la mesa${s.fIni && D.fase !== 'espera' ? ` (empezaste la mano con ${s.fIni})` : ''}. <button class="mini" data-levantar="${esc(s.id)}">Levantarme</button></div>`; }).join('');
+  }
+  // Sentarse
+  const libres = misFichas.filter(f => !D.sillas.some(s => s.tipo === 'pj' && s.fichaId === f.id));
+  if(libres.length && D.sillas.length < TC.MAX_SILLAS){
+    h += `<h3>Sentarse a la mesa</h3>
+      <div class="fila"><select id="sel-ficha">${libres.map(f => `<option value="${esc(f.id)}">${esc(f.nombre)}</option>`).join('')}</select>
+      <span id="bolsa" class="chico">Mirando tu bolsa…</span></div>
+      <div class="fila"><label>Traer <input type="number" id="in-traer" min="${D.ante}" value="${D.ante * 6}"> doblones</label>
+      <button class="prin" id="btn-sentar" style="margin-top:8px">🪑 Sentarme</button></div>
+      <p class="chico">Lo que traés es lo que podés apostar. Al terminar cada mano, lo ganado o perdido llega a tu ficha.</p>`;
+  } else if(!yoSillas.length && !misFichas.length && !soyGM) h += '<p class="chico">No tenés personajes en esta partida.</p>';
+  else if(!yoSillas.length && D.sillas.length >= TC.MAX_SILLAS) h += '<p class="chico">La mesa está llena (6 sillas).</p>';
+  p.innerHTML = h;
+  conectarPanel();
+}
+function conectarPanel(){
+  const on = (sel, fn) => { const b = $(sel); if(b) b.onclick = fn; };
+  on('#btn-igu', () => jugar('igu', 0));
+  on('#btn-sub', () => jugar('sub', num(($('#in-sub') || {}).value)));
+  on('#btn-ret', () => jugar('ret', 0));
+  document.querySelectorAll('[data-sub]').forEach(b => { b.onclick = () => jugar('sub', num(b.dataset.sub)); });
+  on('#btn-mano', otraMano);
+  on('#btn-sentar', sentarme);
+  document.querySelectorAll('[data-levantar]').forEach(b => { b.onclick = () => levantarse(b.dataset.levantar); });
+  const sel = $('#sel-ficha');
+  if(sel){ sel.onchange = () => mirarBolsa(sel.value); mirarBolsa(sel.value); }
+}
+
+// La bolsa de un personaje: sus DDE + lo que le debe (o le debe él) la taberna y todavía no llegó a la ficha.
+const bolsaCache = new Map();
+async function bolsaDe(fichaId){
+  const g = await fbDb.collection(fbRutaCampana(`fichas/${fichaId}/partes`)).doc('general').get();
+  let dde = 0;
+  try{ dde = num(((JSON.parse((g.data() || {}).json || '{}') || {}).meta || {}).dde); }catch(e){}
+  const c = fbDb.collection(fbRutaCampana('recompensas'));
+  const q = soyGM ? c.where('aplicada', '==', false) : c.where('duenoUid', '==', yo).where('aplicada', '==', false);
+  let pend = 0;
+  try{ (await q.get()).docs.forEach(d => { const r = d.data() || {}; if(r.fichaId === fichaId) pend += num(r.dde); }); }catch(e){}
+  return Math.max(0, Math.floor(dde + pend));
+}
+async function mirarBolsa(fichaId){
+  const el = $('#bolsa'); if(!el) return;
+  try{
+    const b = await bolsaDe(fichaId);
+    bolsaCache.set(fichaId, b);
+    if($('#sel-ficha') && $('#sel-ficha').value === fichaId){
+      el.innerHTML = `Tiene <b>${b}</b> DDE`;
+      const inp = $('#in-traer'); if(inp){ inp.max = b; if(num(inp.value) > b) inp.value = b; }
+    }
+  }catch(e){ el.textContent = 'No se pudo leer su bolsa.'; }
+}
+
+// ---------- Jugadas (transacciones) ----------
+// fn(D) → {error} o lo que sea; escribe la mesa si no hubo error.
+async function conMesa(fn, {ref} = {}){
+  const r0 = ref || (mesaDoc && mesaDoc.ref);
+  if(!r0){ toast('No hay una mesa abierta.'); return null; }
+  try{
+    return await fbDb.runTransaction(async tx => {
+      const x = await tx.get(r0);
+      if(!x.exists || (x.data() || {}).estado === 'cerrada') return {error: 'Esa mano ya terminó.'};
+      const M = JSON.parse(JSON.stringify(x.data().datos));
+      const r = fn(M, tx) || {};
+      if(r.error) return r;
+      tx.update(r0, {datos: M, resultado: resumenMesa(M)});
+      return r;
+    });
+  }catch(e){ console.error(e); toast('No se pudo: ' + (e.message || e)); return null; }
+}
+const resumenMesa = M => (M.fase === 'espera' ? `Mesa abierta · entrada ${M.ante}` : `Mano ${M.mano} · pozo ${M.pozo}`).slice(0, 400);
+function avisar(r){ if(r && r.error) toast(r.error); }
+
+async function jugar(tipo, m){
+  if(!D) return;
+  const i = D.turno, paso = D.paso;
+  avisar(await conMesa(M => {
+    if(M.paso !== paso || M.turno !== i) return {error: 'La mesa cambió: mirá de nuevo.'};
+    const s = M.sillas[i];
+    if(!s || s.tipo !== 'pj' || s.uid !== yo) return {error: 'No es tu turno.'};
+    return TC.accion(M, i, tipo, m);
+  }));
+}
+async function sentarme(){
+  const fichaId = ($('#sel-ficha') || {}).value;
+  if(!fichaId) return;
+  let b = bolsaCache.get(fichaId);
+  if(b == null) b = await bolsaDe(fichaId);
+  const traer = Math.floor(num(($('#in-traer') || {}).value));
+  if(traer < D.ante) return toast(`Para sentarte hace falta al menos la entrada (${D.ante}).`);
+  if(traer > b) return toast(`Ese personaje tiene ${b} DDE.`);
+  const f = misFichas.find(x => x.id === fichaId);
+  avisar(await conMesa(M => TC.sentar(M, TC.silla({tipo: 'pj', uid: yo, fichaId, n: f ? f.nombre : 'Personaje', f: traer}))));
+}
+async function levantarse(id){
+  const s = D && D.sillas.find(x => x.id === id);
+  if(s && D.fase === 'apuesta' && s.juega && !s.fuera && !(await Confirmar.preguntar('Si te levantás ahora, te retirás de la mano y perdés lo que pusiste. ¿Te levantás?', {titulo: 'Levantarse', si: 'Me levanto'}))) return;
+  avisar(await conMesa(M => TC.levantar(M, id)));
+}
+// La primera mano se juega en el mismo documento; las siguientes, en uno nuevo (y el de antes queda cerrado).
+async function otraMano(){
+  if(!mesaDoc) return;
+  const ref = mesaDoc.ref;
+  try{
+    const r = await fbDb.runTransaction(async tx => {
+      const x = await tx.get(ref);
+      if(!x.exists || (x.data() || {}).estado === 'cerrada') return {error: 'Ya se repartió otra mano.'};
+      const M = JSON.parse(JSON.stringify(x.data().datos));
+      if(M.fase === 'espera'){
+        const r = TC.manoNueva(M); if(r.error) return r;
+        tx.update(ref, {datos: M, estado: 'jugando', resultado: resumenMesa(M)});
+        return {};
+      }
+      if(M.fase !== 'fin' || !M.liquidada) return {error: 'Todavía no terminó la mano.'};
+      const r = TC.manoNueva(M); if(r.error) return r;
+      const nuevo = col().doc();
+      tx.update(ref, {estado: 'cerrada', 'datos.sig': nuevo.id});
+      tx.set(nuevo, {tipo: 'taberna', icono: '🍺', titulo: 'Tres copas', estado: 'jugando', resultado: resumenMesa(M), datos: M, creadoPor: yo, creado: firebase.firestore.FieldValue.serverTimestamp()});
+      return {};
+    });
+    avisar(r);
+  }catch(e){ console.error(e); toast('No se pudo repartir: ' + (e.message || e)); }
+}
+
+// ---------- El GM: el tabernero ----------
+async function abrirMesa(){
+  const ante = Math.max(1, Math.min(100, Math.round(num(($('#in-ante') || {}).value) || 5)));
+  if(mesaDoc) return toast('Ya hay una mesa abierta.');
+  try{
+    await col().add({tipo: 'taberna', icono: '🍺', titulo: 'Tres copas', estado: 'abierta', resultado: `Mesa abierta · entrada ${ante}`,
+      datos: TC.mesaNueva({ante}), creadoPor: yo, creado: firebase.firestore.FieldValue.serverTimestamp()});
+  }catch(e){ console.error(e); toast('No se pudo abrir la mesa: ' + (e.message || e)); }
+}
+function pintarGM(){
+  const p = $('#panel-gm');
+  if(!soyGM || !D){ p.hidden = true; return; }
+  p.hidden = false;
+  const lista = D.sillas.map((s, i) => `<li><span>${s.tipo === 'parro' ? TC.PERSONAS[s.pers].icono : '🧑'} ${esc(s.n)} · ${s.f}</span>
+    <button class="mini" data-gm-levantar="${esc(s.id)}">${s.tipo === 'parro' ? 'A la barra' : 'Levantar'}</button></li>`).join('');
+  const t = D.turno, st = D.fase === 'apuesta' ? D.sillas[t] : null;
+  p.innerHTML = `<h2>🍺 El tabernero</h2>
+    <p class="chico">Esta pantalla hace jugar a los parroquianos y paga cada mano: dejala abierta mientras se juega.</p>
+    <h3>Sentar un parroquiano</h3>
+    <div class="fila"><select id="sel-pers">${Object.entries(TC.PERSONAS).map(([k, P]) => `<option value="${k}">${P.icono} ${esc(P.nombre)}</option>`).join('')}</select>
+      <label style="margin:0">con <input type="number" id="in-parro" min="1" value="40"> monedas</label>
+      <button id="btn-parro" ${D.sillas.length >= TC.MAX_SILLAS ? 'disabled' : ''}>🪑 Sentarlo</button></div>
+    <p class="chico" id="pers-desc">${esc(TC.PERSONAS.prudente.desc)}</p>
+    ${D.sillas.length ? `<h3>En la mesa</h3><ul class="lista-gm">${lista}</ul>` : ''}
+    <div class="botones">
+      ${st && st.tipo === 'pj' && !anim ? `<button id="btn-apurar" title="Si no contesta: pasa si puede, si no se retira">⏩ Apurar a ${esc(st.n)}</button>` : ''}
+      <button class="peligro" id="btn-cerrar">Cerrar la mesa</button>
+    </div>`;
+  const sel = $('#sel-pers');
+  sel.onchange = () => { $('#pers-desc').textContent = TC.PERSONAS[sel.value].desc; };
+  $('#btn-parro').onclick = () => {
+    const f = Math.max(1, Math.round(num($('#in-parro').value) || 40)), pers = sel.value;
+    conMesa(M => TC.sentar(M, TC.silla({tipo: 'parro', n: TC.nombreParro(M), f, pers}))).then(avisar);
+  };
+  p.querySelectorAll('[data-gm-levantar]').forEach(b => { b.onclick = () => conMesa(M => TC.levantar(M, b.dataset.gmLevantar)).then(avisar); });
+  const ap = $('#btn-apurar');
+  if(ap) ap.onclick = () => { const paso = D.paso; conMesa(M => {
+    if(M.paso !== paso) return {error: 'Ya jugó.'};
+    const i = M.turno, s = M.sillas[i];
+    TC.log(M, `El tabernero apura a ${s.n}.`);
+    return TC.accion(M, i, M.apuesta - s.puesto > 0 ? 'ret' : 'igu', 0);
+  }).then(avisar); };
+  $('#btn-cerrar').onclick = cerrarMesa;
+}
+async function cerrarMesa(){
+  if(D.fase === 'fin' && !D.liquidada) return toast('Esperá a que se pague la mano.');
+  const enMano = D.fase === 'apuesta';
+  if(!(await Confirmar.preguntar(enMano ? 'Hay una mano en juego: se cancela y cada uno recupera lo que puso. ¿Cerrás la mesa?' : '¿Cerrás la mesa de Tres copas?', {titulo: 'Cerrar la mesa', si: 'Cerrarla', peligro: true}))) return;
+  const ref = mesaDoc.ref;
+  try{
+    await fbDb.runTransaction(async tx => {
+      const x = await tx.get(ref); if(!x.exists) return;
+      const M = JSON.parse(JSON.stringify(x.data().datos));
+      if(M.fase === 'apuesta'){ M.sillas.forEach(s => { if(s.juega) s.f = s.fIni; }); M.fase = 'fin'; M.liquidada = true; M.pozo = 0; }
+      TC.log(M, 'El tabernero cierra la mesa.');
+      tx.update(ref, {estado: 'cerrada', datos: M});
+    });
+  }catch(e){ console.error(e); toast('No se pudo cerrar: ' + (e.message || e)); }
+}
+// Cada 2,5 s y con cada cambio: los parroquianos juegan, se paga la mano terminada.
+let parroPaso = -1, pagando = false;
+function anfitrion(){
+  if(!soyGM || !D || !mesaDoc) return;
+  if(D.fase === 'fin' && !D.liquidada && !pagando) pagar();
+  if(D.fase === 'apuesta' && !anim){
+    const s = D.sillas[D.turno];
+    if(s && s.tipo === 'parro' && parroPaso !== D.paso){
+      const paso = D.paso, i = D.turno, ref = mesaDoc.ref;
+      parroPaso = paso;
+      setTimeout(() => juegaParro(ref, paso, i), 1500 + Math.random() * 1500);
+    }
+  }
+}
+async function juegaParro(ref, paso, i){
+  const r = await conMesa(M => {
+    if(M.paso !== paso || M.turno !== i || M.fase !== 'apuesta') return {error: ''};
+    const dec = TC.decidir(M, i);
+    if(dec.tic){
+      TC.log(M, '💬 ' + dec.tic);
+      M.ticN = (M.ticN || 0) + 1;
+      M.tics = [...(M.tics || []), {n: M.ticN, id: M.sillas[i].id, txt: dec.tic}].slice(-4);
+    }
+    return TC.accion(M, i, dec.tipo, dec.m);
+  }, {ref});
+  if(r && r.error === '') parroPaso = -1;
+}
+async function pagar(){
+  pagando = true;
+  const ref = mesaDoc.ref;
+  try{
+    await fbDb.runTransaction(async tx => {
+      const x = await tx.get(ref);
+      if(!x.exists) return;
+      const M = JSON.parse(JSON.stringify(x.data().datos));
+      if(M.fase !== 'fin' || M.liquidada) return;
+      const ds = TC.deltas(M);
+      ds.forEach(p => tx.set(fbDb.collection(fbRutaCampana('recompensas')).doc(), {fichaId: p.fichaId, duenoUid: p.uid, nombre: p.n.slice(0, 60),
+        xp: 0, dde: p.delta, despojos: 0, aplicada: false, taberna: true, creado: firebase.firestore.FieldValue.serverTimestamp()}));
+      M.liquidada = true; M.pagos = ds.map(p => ({n: p.n, delta: p.delta}));
+      if(ds.length) TC.log(M, `El tabernero anota: ${ds.map(p => `${p.n} ${p.delta > 0 ? '+' : '−'}${Math.abs(p.delta)} DDE`).join(' · ')}.`);
+      tx.update(ref, {datos: M, resultado: resumenMesa(M)});
+    });
+  }catch(e){ console.error(e); toast('No se pudo pagar la mano: ' + (e.message || e)); }
+  pagando = false;
+}
+// Los documentos de manos cerradas se borran a los 20 s (los demás ya pasaron a la mano nueva).
+const barriendo = new Set();
+function barrerCerradas(docs){
+  docs.filter(d => d.data.estado === 'cerrada' && !barriendo.has(d.id)).forEach(d => {
+    barriendo.add(d.id);
+    setTimeout(() => d.ref.delete().catch(() => {}), 20000);
+  });
+}

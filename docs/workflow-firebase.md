@@ -457,3 +457,11 @@ y la última posición vista se calculan en cada navegador y no se guardan.
   `regalo: true`, `de`, `xp: 0`, `dde`, `despojos`, `despojosMagicos`, `despojosEsp: [{nombre, cantidad}]` e `items` (una plantilla por unidad). `campanas/{id}/ppt/{auto}` = un juego: `{a, b: {uid, nombre, ficha}, uids, motivo: {tipo: 'libre', texto} | {tipo: 'botin', botinId,
   item}, jugadas: {a, b}, ronda, estado: 'jugando' | 'terminado' | 'cancelado', ganador, rendido, ultima: {ronda, a, b, res}, creado,
   actualizado}`; lo ven todos, lo empieza uno de los dos, lo juegan los dos, el GM lo puede cortar y borra los de más de un día.
+
+## 🍺 La taberna (2026-12-18, sin reglas nuevas)
+
+- **La mesa de Tres copas** es un documento de `momentos` con `tipo: 'taberna'`, `datos` = la mesa (`comun/tres-copas.js`) y `estado`
+  (`'abierta'` | `'jugando'` | `'cerrada'`). Un documento por mano: «Otra mano» marca el anterior `'cerrada'` y crea el nuevo en la misma
+  transacción; la pantalla del GM borra los cerrados a los 20 s. El mapa no los muestra (js/16).
+- **Los pagos** son recompensas (`recompensas`, las crea el GM) con `taberna: true` y `dde` = lo ganado o perdido en la mano (puede ser
+  negativo); `comun/recibidos.js` las aplica sin bajar de 0 y el mapa no las anuncia. Ver `docs/minijuego-tres-copas.md`.

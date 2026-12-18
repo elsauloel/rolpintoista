@@ -133,6 +133,7 @@
         <button type="button" id="toolkit-dados" title="Grilla de dados: elegí dado y cantidad (atajo: D)">🎲</button>
         <button type="button" id="toolkit-tokens" aria-expanded="false" title="Personajes y tokens: las fichas de la partida, poner tu personaje en el mapa y un token suelto (NPC u objeto); el GM, además, traer creeps">👥</button>
         <button type="button" id="toolkit-tienda" hidden title="Tienda: abrir la tienda que publicó el GM y comprar o vender (cerrada, se puede mirar, pero no comprar ni vender)">🏪</button>
+        <button type="button" id="toolkit-taberna" hidden title="Taberna: la mesa de Tres copas (se abre en otra pestaña). Brilla cuando hay una mesa abierta">🍺</button>
         <button type="button" id="toolkit-botin" disabled title="Despojos: se habilita cuando el GM publica el botín de un combate">🎁</button>
         <button type="button" id="toolkit-dar" title="Dar: el GM le da a un personaje un ítem del catálogo, DDE, despojos o un ítem nuevo; un jugador le pasa algo de su mochila a otro personaje (ítems, DDE o despojos; en combate, solo ítems y al lado)">🤝</button>
         <button type="button" id="toolkit-mapas" hidden title="Mapas: ver, publicar, crear o borrar mapas guardados, y el fondo">🗺</button>
@@ -269,7 +270,7 @@
 <script src="../comun/estados-presets.js?v=ciego1217"></script>
 <script src="../comun/estados-aplicar.js?v=20261213sp3"></script>
 <script src="../comun/estado-corto.js?v=20261201h"></script>
-<script src="../comun/recibidos.js?v=20261209seq"></script>
+<script src="../comun/recibidos.js?v=20261218taberna"></script>
 <script src="../comun/dar-jugador.js?v=azar1217"></script>
 <script src="../comun/intercambio.js?v=20261124c79"></script>
 <script src="../comun/trampas-base.js?v=20261203aceite"></script>
@@ -294,12 +295,12 @@
 <script src="js/08-mover-trampas-y-zonas.js?v=lapizz1217"></script>
 <script src="js/09-colocar-y-panel.js?v=luz1218"></script>
 <script src="js/10-hud-y-vida.js?v=cebo1218"></script>
-<script src="js/11-botonera-nueva.js?v=nv2bib1218"></script>
+<script src="js/11-botonera-nueva.js?v=taberna1218"></script>
 <script src="js/12-acciones-nuevas.js?v=porque1218"></script>
 <script src="js/13-tokens-portal-duelo.js?v=objetivo1218"></script>
 <script src="js/14-herramientas-y-arranque.js?v=pincel1218"></script>
 <script src="js/15-ficha-lite.js?v=20261214hab1"></script>
-<script src="js/16-momentos.js?v=cebo1218"></script>
+<script src="js/16-momentos.js?v=taberna1218"></script>
 <script src="js/17-oportunidad.js?v=20261214su4"></script>
 <script src="js/18-ventanas-gm.js?v=20261203portal"></script>
 <script src="js/19-trampa-paso-a-paso.js?v=arpia1215"></script>
@@ -463,6 +464,7 @@
 <script src="js/178-niebla-gm.js?v=avisos1218"></script>   <!-- 🌫 la niebla propia del GM: solo lo que ven sus creeps (2026-12-18) -->
 <script src="js/180-editar-forma.js?v=forma1218"></script>   <!-- ⚙ Editar elemento: en la mitad derecha, en dos columnas, Guardar siempre abajo, la cámara en la forma (2026-12-18) -->
 <script src="js/181-dibujo-opciones.js?v=dibujo1218"></script>   <!-- ✏ Un solo menú de opciones del dibujo: el lápiz y el ⚙ (2026-12-18) -->
+<script src="js/182-taberna.js?v=taberna1218"></script>   <!-- 🍺 El botón de la taberna (Tres copas, 2026-12-18) -->
 <script src="js/93-atajos.js?v=20261103hk"></script>
 <script src="../comun/rodillo.js?v=azar1217"></script>
 </body>

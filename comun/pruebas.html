@@ -63,7 +63,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="estados-presets.js?v=ciego1217"></script>
 <script src="estados-aplicar.js?v=20261213sp3"></script>
 <script src="estado-corto.js?v=20261201h"></script>
-<script src="recibidos.js?v=20261209seq"></script>
+<script src="recibidos.js?v=20261218taberna"></script>
 <script src="dar-jugador.js?v=azar1217"></script>
 <script src="tokens-auto.js"></script>
 <script src="creeps-mapas.js?v=20261105sync"></script>
@@ -149,6 +149,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261203gm"></script>
+<script src="tres-copas.js?v=20261218tc"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -16392,6 +16393,79 @@ grupo('⭐ Core de estados y duración estándar: «+ Estado» viene con ese nú
     const v = CATALOGO_BASE.filter(i => /varita-del-caos/.test(i.id)).map(i => i.nombre);
     const vieja = [{id: 'esp-varita-del-caos', nombre: 'Varita del caos', especial: {sp: 1, caos: {exito: 10}}}];
     igual([v, Combatiente.ponerAlDiaItemsFabrica(vieja), vieja[0].nombre], [['Varita de la timba', 'Varita de la timba'], true, 'Varita de la timba']);
+  });
+})();
+
+/* ---------- 🍺 Tres copas (comun/tres-copas.js, 2026-12-18) ---------- */
+grupo('Tres copas');
+(() => {
+  const semilla = n => () => { n = (n * 16807) % 2147483647; return (n - 1) / 2147483646; };
+  const mesa = (fs, parros) => {
+    const D = TresCopas.mesaNueva({ante: 5});
+    fs.forEach((f, k) => TresCopas.sentar(D, TresCopas.silla({tipo: 'pj', uid: 'u' + k, fichaId: 'f' + k, n: 'J' + k, f})));
+    (parros || []).forEach(([f, pers]) => TresCopas.sentar(D, TresCopas.silla({tipo: 'parro', n: 'P' + pers, f, pers})));
+    return D;
+  };
+  prueba('la entrada sale de cada uno, el pozo la junta y la primera copa es un d20 por silla', () => {
+    const D = mesa([30, 20]);
+    TresCopas.manoNueva(D, semilla(7));
+    igual([D.pozo, D.sillas.map(s => s.f), D.fase, D.copa], [10, [25, 15], 'apuesta', 0]);
+    cierto(D.sillas.every(s => s.d[0] >= 1 && s.d[0] <= 20 && (s.d[0] === 20 ? s.x[0] >= 1 : s.x[0] === 0)));
+  });
+  prueba('el parroquiano nunca pone en una mano más que lo que tenía el jugador más pobre', () => {
+    const D = mesa([12, 40], [[200, 'rico']]);
+    TresCopas.manoNueva(D, semilla(3));
+    igual(D.tope, 12);
+    const i = D.sillas.findIndex(s => s.tipo === 'parro');
+    igual(TresCopas.efectivo(D, i), 7);
+  });
+  prueba('se retira uno de dos: el otro se lleva el pozo menos lo del tabernero', () => {
+    const D = mesa([30, 30]);
+    TresCopas.manoNueva(D, semilla(5));
+    TresCopas.accion(D, D.turno, 'ret', 0);
+    igual([D.fase, D.sillas.map(s => s.f).sort((a, b) => a - b)], ['fin', [25, 34]]);
+    igual(TresCopas.deltas(D).map(x => x.delta).sort((a, b) => a - b), [-5, 4]);
+  });
+  prueba('pozos aparte: el que fue con todo con menos solo gana hasta lo que puso él', () => {
+    const D = mesa([8, 50, 50]);
+    TresCopas.manoNueva(D, semilla(9));
+    D.sillas[0].d = [20, 12, 6]; D.sillas[0].x = [0, 0, 0];
+    D.sillas[1].d = [10, 5, 3]; D.sillas[1].x = [0, 0, 0];
+    D.sillas[2].d = [2, 1, 1]; D.sillas[2].x = [0, 0, 0];
+    D.sillas.forEach(s => { s.total = 5; s.f = s.f; });
+    D.sillas[0].total = 8; D.sillas[0].f = 0; D.sillas[1].total = 25; D.sillas[1].f = 30; D.sillas[2].total = 25; D.sillas[2].f = 30;
+    D.pozo = 58;
+    const r = TresCopas.repartir(D);
+    igual(r.map(x => x.gana), [23, 34, 0]);
+    igual(D.ganan, [0]);
+  });
+  prueba('mil manos al azar: nadie queda en negativo, el parroquiano respeta el tope y solo el tabernero se lleva algo', () => {
+    const rnd = semilla(11);
+    for(let p = 0; p < 150; p++){
+      const pers = Object.keys(TresCopas.PERSONAS)[p % 6];
+      const D = mesa([10 + Math.floor(rnd() * 50), 6 + Math.floor(rnd() * 50)], [[100, pers]]);
+      for(let m = 0; m < 7; m++){
+        const antes = D.sillas.filter(s => !s.sale).reduce((a, s) => a + s.f, 0);
+        if(TresCopas.manoNueva(D, rnd).error) break;
+        let n = 0;
+        while(D.fase === 'apuesta'){
+          cierto(++n < 100, 'la mano no termina');
+          const dec = TresCopas.decidir(D, D.turno, rnd);
+          cierto(!TresCopas.accion(D, D.turno, dec.tipo, dec.m, rnd).error);
+          D.sillas.forEach(s => cierto(s.f >= 0 && (s.tipo !== 'parro' || s.total <= D.tope)));
+        }
+        const fin = D.sillas.reduce((a, s) => a + s.f, 0);
+        cierto(antes - fin >= 1 && antes - fin <= 4, `se perdieron ${antes - fin}`);
+        D.liquidada = true;
+      }
+    }
+  });
+  prueba('nadie se retira si puede pasar gratis', () => {
+    const D = mesa([40, 40], [[40, 'prudente']]);
+    TresCopas.manoNueva(D, semilla(2));
+    const i = D.sillas.findIndex(s => s.tipo === 'parro');
+    D.turno = i; D.apuesta = 0; D.sillas[i].puesto = 0; D.sillas[i].d[0] = 1;
+    igual(TresCopas.decidir(D, i, semilla(4)).tipo !== 'ret', true);
   });
 })();
 

@@ -3757,3 +3757,4 @@ turnos…). Cambia: moverse gasta No2 como en combate, y si te pasás avisa y de
 arrastre); el GM pasa la ronda con «⟳ Pasar de ronda» (el Mantenimiento de siempre: estados, Veneno, regeneración, lo que vence, la recarga de No2),
 y el número de ronda se ve en el interruptor (`modoRondaActual()` = Mantenimientos desde `rondaDesde` + 1; la línea de la Mesa dice «⏱ Ronda N»).
 En **Narrativo libre** el tiempo no corre: «⟳ Pasar de ronda» no está, ni en el mapa ni en GM Tools (gm-toolset/js/11). Probado con clics en «Prueba · General».
+- **🍺 La taberna** (`js/182-taberna.js`, 2026-12-18): el botón 🍺 del borde izquierdo (entre 🏪 y 🎁) abre `../taberna/taberna.html` en otra pestaña y late (`.abierta`) si hay una mesa de Tres copas abierta. `momentoRecibido` (js/16) ignora los momentos tipo `'taberna'` y `recompensaAnuncio` (js/11) no anuncia las recompensas `taberna`. Ver `docs/minijuego-tres-copas.md`.

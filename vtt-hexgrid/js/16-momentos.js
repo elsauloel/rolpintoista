@@ -128,6 +128,7 @@ const caosHechos = new Set();
 function momentoRecibido(id, d){
   // 🙈 Lo que hace alguien que esta pantalla no ve, no lo nombra (js/29, 2026-11-20): desde acá `d` va con «Alguien» en su lugar (para un
   // Aviso al centro o una trampa, que se muestran igual) y `nv.modo` dice si va a la esquina. Los efectos de más abajo usan `d.datos`, no el texto.
+  if(d && d.tipo === 'taberna') return;   // 🍺 la mesa de Tres copas (taberna/taberna.js): la dibuja su página, acá solo enciende el 🍺
   if(d && d.tipo === 'control') return;   // 🧠 el puente del Control Mental (js/164): no va a la Crónica
   const dCompleto = d;
   if(typeof ocultoFinRetener === 'function' && ocultoFinRetener(id, d)) return;   // 😈 lo de quien atacó a alguien oculto: al final del turno (js/130, P420)

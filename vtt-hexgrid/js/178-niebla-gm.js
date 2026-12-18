@@ -33,6 +33,18 @@ function renderNieblaPropia(){
   }
   avisoVista('niebla-propia', nieblaPropiaAplica() ? {icono: '🌫', titulo: 'Tu niebla: ves solo lo que ven tus creeps', detalle: 'En gris, lo que ningún creep ve. Los personajes que no ven, escondidos.',
     color: '#9aa0b4', accion: 'Apagar', alAccion: () => alternarNieblaPropia(false)} : null);   // 🗂 la columna de avisos (js/179)
+  // 👥 (2026-12-18, dueño: «cuando el GM elige jugar con su propia niebla encendida, debe poder elegir si ver o no los tokens de los jugadores»):
+  // una bolita que se prende y se apaga, solo mientras la niebla propia está prendida. Prendida, los personajes, invocaciones y tokens sueltos de
+  // los jugadores se ven siempre (la niebla gris sigue igual); apagada, solo los que ven sus creeps.
+  avisoVista('niebla-propia-pj', nieblaPropiaAplica() ? {icono: '👥', toggle: true, on: !!nieblaPropiaVerPj, color: '#7fb2ff',
+    titulo: nieblaPropiaVerPj ? 'Ves a los jugadores (tocá para esconderlos)' : 'Los jugadores, escondidos si tus creeps no los ven (tocá para verlos)',
+    alAccion: () => alternarNieblaPropiaVerPj()} : null);
+}
+function alternarNieblaPropiaVerPj(){
+  nieblaPropiaVerPj = !nieblaPropiaVerPj;
+  try{ localStorage.setItem('niebla-propia-ver-pj', nieblaPropiaVerPj ? '1' : ''); }catch(e){}
+  toast(nieblaPropiaVerPj ? '👥 Ves a los personajes de los jugadores' : '👥 Los personajes que tus creeps no ven, escondidos');
+  renderNiebla(); pedirDibujo();
 }
 function alternarNieblaPropia(prender){
   nieblaPropiaGM = typeof prender === 'boolean' ? prender : !nieblaPropiaGM;

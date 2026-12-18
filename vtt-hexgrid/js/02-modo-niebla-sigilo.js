@@ -83,6 +83,8 @@ try{ nieblaComoJugador = localStorage.getItem('niebla-como-jugador') === '1'; }c
 try{ localStorage.removeItem('vision-creeps'); }catch(e){}
 let nieblaPropiaGM = false;          // 🌫 solo GM, por navegador: jugar con la niebla gris de sus creeps (js/178)
 try{ nieblaPropiaGM = localStorage.getItem('niebla-propia-gm') === '1'; }catch(e){}
+let nieblaPropiaVerPj = false;      // 👥 con la niebla propia: ver igual a los personajes de los jugadores (js/178, dueño 2026-12-18)
+try{ nieblaPropiaVerPj = localStorage.getItem('niebla-propia-ver-pj') === '1'; }catch(e){}
 
 const nbPack = (col, fila) => (col + NB_OFF) * NB_K + (fila + NB_OFF);
 const nbUnpack = k => ({col: Math.floor(k / NB_K) - NB_OFF, fila: (k % NB_K) - NB_OFF});

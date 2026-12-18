@@ -147,6 +147,11 @@ js/02, `localStorage` `niebla-propia-gm`). Encima de los tokens, la niebla gris 
 creep caído no ve), y un personaje, invocación o token suelto de un jugador se ve solo si `creepsVen(t, true)` (js/03, desde `tokenVisiblePorNiebla`).
 Anda aunque la niebla del mapa esté apagada; sin creeps no se ve nada; «Ver como jugador» la tapa. Reemplaza a la niebla insinuada y a la 👹 Visión
 mientras está prendida. Cartel arriba para apagarla. Solo cómo se ve esta pantalla. Probado en «Prueba · General» (GM).
+**👥 Ver u ocultar a los jugadores** (2026-12-18, dueño): con la niebla propia prendida, una bolita 👥 (toggle) en la columna de avisos (`niebla-propia-pj`;
+`nieblaPropiaVerPj`, `localStorage` `niebla-propia-ver-pj`): prendida, los tokens de los jugadores se ven siempre (`tokenVisiblePorNiebla`, js/03);
+apagada, solo los que ven sus creeps. Es solo de la pantalla del GM: a los jugadores no les cambia nada.
+**👹 La gris, encima de los tokens propios** (2026-12-18, dueño: «para que sea muy claro que la niebla sí ocupa ese hex»): `vistaEnemigaGrisEncima` (js/177),
+llamada por js/05 después de los tokens; semitransparente (el token se ve). Lo rojo sigue debajo.
 
 **🙈 El jugador ciego ve borroso más allá de 2 casillas** (2026-12-17, dueño: «comparte la visión de todos, pero por fuera de los dos casilleros
 donde puede ver efectivamente, lo demás se ve como blureado»; `js/176-ceguera-borrosa.js`): si un personaje propio (no una invocación) está ciego

@@ -49,15 +49,21 @@ function vistaEnemigaDibujar(z){
   const ven = [], no = [];
   nieblaVista.forEach(k => (c.vistas.has(k) ? ven : no).push(nbUnpack(k)));
   const camino = lista => { ctx.beginPath(); lista.forEach(h => { const p = hexCentro(h.col, h.fila); trazarHex(p.x, p.y); }); };
-  if(no.length){
-    camino(no);
-    ctx.fillStyle = 'rgba(58,60,70,.6)'; ctx.fill();   // gris: los creeps no tienen niebla negra (dueño: «el GM ya sabe la forma del mapa»)
-  }
+  vistaEnemigaNo = no;   // la gris va encima de los tokens: `vistaEnemigaGrisEncima`
   if(ven.length){
     camino(ven);
     ctx.fillStyle = 'rgba(225,35,35,.22)'; ctx.fill();
     ctx.strokeStyle = 'rgba(255,90,80,.55)'; ctx.lineWidth = 1.5 / z; ctx.stroke();
   }
+}
+let vistaEnemigaNo = [];
+/* La gris, ENCIMA de los tokens (2026-12-18, dueño: «la niebla gris debería tapar al token de los propios, aún dejándola ver, para que sea muy claro
+   que la niebla sí ocupa ese hex»): lo llama `dibujar` (js/05) después de los tokens. Semitransparente: el token se sigue viendo. Lo rojo queda abajo. */
+function vistaEnemigaGrisEncima(z){
+  if(!(vistaEnemigaActiva && vistaEnemigaDisponible()) || !vistaEnemigaNo.length) return;
+  ctx.beginPath();
+  vistaEnemigaNo.forEach(h => { const p = hexCentro(h.col, h.fila); trazarHex(p.x, p.y); });
+  ctx.fillStyle = 'rgba(58,60,70,.6)'; ctx.fill();   // gris: los creeps no tienen niebla negra (dueño: «el GM ya sabe la forma del mapa»)
 }
 function vistaEnemigaLeyenda(c){   // 🗂 su explicación, en la columna de la derecha (js/179), abajo de su bolita
   avisoVista('vista-enemiga', !c ? null : c.cuantos

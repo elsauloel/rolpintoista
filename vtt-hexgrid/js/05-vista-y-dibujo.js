@@ -1462,6 +1462,7 @@ function dibujarLienzo(){
   }
 
   if(nieblaPropiaYa) nieblaPropiaDibujar(z, a, b);   // 🌫 la niebla gris de los creeps, encima de los tokens (js/178)
+  if(typeof vistaEnemigaGrisEncima === 'function') vistaEnemigaGrisEncima(z);   // 👹 la gris de los creeps, también encima de los tokens propios (js/177)
   // Niebla de guerra: encima del mapa y los tokens, debajo de los pings.
   // Negra = nunca vista; gris = ya descubierta pero fuera de la visión de
   // ahora. Al GM (sin "Como jugador") solo se le insinúa.

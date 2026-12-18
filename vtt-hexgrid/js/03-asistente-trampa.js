@@ -518,7 +518,7 @@ function tokenVisiblePorNiebla(t){
   if(typeof delatadoToken === 'function' && delatadoToken(t)) return true;   // 🔦 atacó desde ahí: se lo ve hasta que se mueva o pase la ronda (js/82; un creep para los jugadores, un personaje en sigilo para el GM)
   if(!soyGM && t.tipo === 'creep' && enSigilo(t) && !reveladaCasilla(t)) return false;   // creep en sigilo: los jugadores no lo ven (salvo que un aliado vea lo oculto ahí)
   if(soyGM && !ojoRevelando && t.tipo === 'pj' && (enSigilo(t) || invisibleParaRivales(t))) return false;   // personaje en sigilo (o invisible): el GM no lo ve sin el 👁
-  if(t.tipo !== 'creep' && typeof nieblaPropiaAplica === 'function' && nieblaPropiaAplica()) return creepsVen(t, true);   // 🌫 la niebla propia del GM: solo lo que ven sus creeps (js/178)
+  if(t.tipo !== 'creep' && typeof nieblaPropiaAplica === 'function' && nieblaPropiaAplica()) return nieblaPropiaVerPj || creepsVen(t, true);   // 🌫 la niebla propia del GM: solo lo que ven sus creeps (js/178)
   if(!nieblaAplica() || t.tipo === 'pj') return true;
   return nieblaVista.has(nbPack(t.col, t.fila)) || oidoPorJugadores(t);   // o lo oyen (el punto ciego, 2026-10-15)
 }

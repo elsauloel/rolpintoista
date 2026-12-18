@@ -11200,15 +11200,20 @@ prueba('👁 Los creeps atacan solo lo que ve su bando (2026-12-18, vtt-hexgrid/
 prueba('🌫 La niebla propia del GM (2026-12-18, vtt-hexgrid/js/178): solo GM; gris sobre lo que no ven sus creeps, encima de los tokens; los personajes que no ven, escondidos; sin creeps, nada', async () => {
   const [m178, m03, m05, m02, mh] = await Promise.all(['../vtt-hexgrid/js/178-niebla-gm.js', '../vtt-hexgrid/js/03-asistente-trampa.js', '../vtt-hexgrid/js/05-vista-y-dibujo.js', '../vtt-hexgrid/js/02-modo-niebla-sigilo.js', '../vtt-hexgrid/mapa.html'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
   cierto(/const nieblaPropiaAplica = \(\) => soyGM && nieblaPropiaGM && !nieblaComoJugador;/.test(m178) && /localStorage\.getItem\('niebla-propia-gm'\)/.test(m02), 'solo GM, por navegador');
-  cierto(/t\.tipo !== 'creep' && typeof nieblaPropiaAplica === 'function' && nieblaPropiaAplica\(\)\) return creepsVen\(t, true\);/.test(m03) && /if\(!creeps\.length\) return !propia;/.test(m03), 'los personajes, solo si los ven; sin creeps, nada');
+  cierto(/t\.tipo !== 'creep' && typeof nieblaPropiaAplica === 'function' && nieblaPropiaAplica\(\)\) return nieblaPropiaVerPj \|\| creepsVen\(t, true\);/.test(m03) && /if\(!creeps\.length\) return !propia;/.test(m03), 'los personajes, solo si los ven; sin creeps, nada');
   cierto(/if\(nieblaPropiaYa\) nieblaPropiaDibujar\(z, a, b\);/.test(m05) && !/!nieblaAplica\(\) && !nieblaPropiaYa\) pintarNiebla\(\);/.test(m05) && /\(visionCreepsActiva \|\| gmNieblaCreeps\) && soyGM && !nieblaPropiaYa/.test(m05), 'el dibujo, encima de los tokens, sin la insinuada');
   cierto(/id="btn-niebla-propia"/.test(mh) && /js\/178-niebla-gm\.js\?v=/.test(mh), 'el botón del 👁');
+});
+prueba('👥 La niebla propia del GM: ver u ocultar a los jugadores; 👹 la gris encima de los tokens propios (2026-12-18, vtt-hexgrid/js/178, js/177)', async () => {
+  const [m178, m177, m05, m02] = await Promise.all(['178-niebla-gm', '177-vista-enemiga', '05-vista-y-dibujo', '02-modo-niebla-sigilo'].map(f => fetch(`../vtt-hexgrid/js/${f}.js`, {cache: 'no-store'}).then(r => r.text())));
+  cierto(/localStorage\.getItem\('niebla-propia-ver-pj'\)/.test(m02) && /avisoVista\('niebla-propia-pj', nieblaPropiaAplica\(\) \? \{icono: '👥', toggle: true/.test(m178), 'la bolita, solo con la niebla propia, por navegador');
+  cierto(/vistaEnemigaGrisEncima\(z\)/.test(m05) && m05.indexOf('vistaEnemigaGrisEncima(z)') > m05.indexOf('nieblaPropiaDibujar(z, a, b)') && /function vistaEnemigaGrisEncima/.test(m177), 'la gris del 👹, después de los tokens');
 });
 prueba('🗂 La columna de avisos de la vista y ▶ Siguiente del GM con el orden plegado (2026-12-18, vtt-hexgrid/js/179, js/04, js/06): un solo lugar y una sola forma; los carteles viejos, fuera', async () => {
   const fs = ['179-avisos-vista', '178-niebla-gm', '03-asistente-trampa', '02-modo-niebla-sigilo', '124-zonas-riesgo', '177-vista-enemiga', '04-mantenimiento-e-iniciativa', '06-mouse'];
   const txt = await Promise.all([...fs.map(f => `../vtt-hexgrid/js/${f}.js`), '../vtt-hexgrid/mapa.html', '../vtt-hexgrid/mapa.css'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
   const [m179, m178, m03, m02, m124, m177, m04, m06, mh, mc] = txt;
-  cierto(/const AV_ORDEN = \['niebla', 'como-jugador', 'niebla-propia', 'revelando', 'riesgo', 've-boton', 'vista-enemiga', 'lentes'\];/.test(m179), 'el orden fijo');
+  cierto(/const AV_ORDEN = \['niebla', 'como-jugador', 'niebla-propia', 'niebla-propia-pj', 'revelando', 'riesgo', 've-boton', 'vista-enemiga', 'lentes'\];/.test(m179), 'el orden fijo');
   cierto([[m178, 'niebla-propia'], [m03, 'niebla'], [m03, 'como-jugador'], [m03, 'revelando'], [m124, 'riesgo'], [m177, 'vista-enemiga'], [m177, 've-boton'], [m02, 'lentes']].every(([t, id]) => t.includes(`avisoVista('${id}'`)), 'cada cartel usa la columna');
   cierto(!/riesgo-aviso|vista-enemiga-aviso|lentes-aviso|ojo-revelando-cartel|banner-niebla-propia|banner-como-jugador/.test(txt.join('')), 'los carteles viejos, fuera');
   cierto(mh.indexOf('js/179-avisos-vista.js') > 0 && mh.indexOf('js/179-avisos-vista.js') < mh.indexOf('js/01-base-y-mapas.js') && /#avisos-vista\{/.test(mc), 'se carga antes que js/01');

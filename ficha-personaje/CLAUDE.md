@@ -755,3 +755,8 @@ elegir otra clase), para no dejarlo pegado la próxima vez que se abre.
   `InvLupa.verInv(inv)` (comun/inv-lupa.js: vida y No2, atributos con sus secundarios, arma, Defensa y resistencias, habilidades con costo y detalle,
   pasivas, equipo, estados y notas, sin campos para tocar) y abajo **✎ Editar** (cierra y abre el paso a paso de siempre, `abrirEditarInv`) o Cerrar
   (`verInvocacion`, js/04).
+
+- **⬆ Nivel 2 de una habilidad de clase sacada de la Biblioteca** (2026-12-18, dueño, con el Arma elemental de Bizzante): antes, una copia con
+  `bibOrigen` no podía subir a nivel 2 (y se tiraba 1d6 aunque el nombre dijera «Lv2»). Ahora, si `bibOrigen.id` es la de fábrica de su clase
+  (`'base-' + habClaseId`), `FichaGuardado.tieneNivel2` / `habEnNivel` la aceptan y al subir deja de ser «de la Biblioteca» (sigue a su clase). Una
+  subida por alguien sigue sin nivel 2. El ⬆ sale en la ficha (también en la partida original): sube pagando su Job, como cualquiera.

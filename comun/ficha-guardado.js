@@ -372,14 +372,19 @@ const FichaGuardado = (() => {
     const {nv2, ...resto} = copia;
     return {...mergeDeep(resto, nv2), nv2: structuredClone(nv2)};
   }
-  const tieneNivel2 = h => !!(h && h.habClaseId && !h.bibOrigen && (baseDeClase(h.habClaseId) || {}).copia2);
+  // 📚 Una sacada de la Biblioteca que es la de fábrica de su clase (`bibOrigen.id` = 'base-<habClaseId>') también sube (dueño, 2026-12-18, el Arma
+  // elemental de Bizzante); una subida por alguien (otra entrada de la Biblioteca) no, porque su nivel 2 no es el de la clase.
+  const bibDeFabrica = h => !!(h && h.bibOrigen && h.habClaseId && h.bibOrigen.id === 'base-' + h.habClaseId);
+  const deClaseParaNivel = h => !!(h && h.habClaseId && !String(h.habClaseId).startsWith('bib-') && (!h.bibOrigen || bibDeFabrica(h)));
+  const tieneNivel2 = h => !!(deClaseParaNivel(h) && (baseDeClase(h.habClaseId) || {}).copia2);
   // La copia de la habilidad `h` del personaje en el nivel `n` (1 o 2), con lo propio conservado. null si no se puede (sin nivel 2, o no es de clase).
   function habEnNivel(h, n, jobNivel2){
-    const b = h && h.habClaseId && !h.bibOrigen ? baseDeClase(h.habClaseId) : null;
+    const b = deClaseParaNivel(h) ? baseDeClase(h.habClaseId) : null;
     if(!b || !b.copia2) return null;
     const dos = n >= 2, nueva = structuredClone(dos ? b.copia2 : b.copia);
     Object.keys(h).forEach(k => { if(HAB_PROPIOS.has(k)) nueva[k] = h[k]; });
     nueva.claseHuella = dos ? b.huella2 : b.huella;
+    if(bibDeFabrica(nueva)) delete nueva.bibOrigen;   // 📚 la de fábrica pasa a ser una copia de clase común (sigue a su clase)
     if(dos){ nueva.nivel = 2; nueva.jobNivel2 = Math.max(0, Math.round(Number(jobNivel2 ?? h.jobNivel2) || 0)); }
     else { delete nueva.nivel; delete nueva.jobNivel2; }
     if(typeof Combatiente !== 'undefined' && Combatiente.excavarConPiezas) Combatiente.excavarConPiezas(nueva);   // 🧩

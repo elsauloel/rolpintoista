@@ -79,7 +79,8 @@ let nieblaSeq = 0;                    // lotes de celdas que ESTA pantalla descu
 const nieblaLog = [];
 let cortarNiebla = null;
 try{ nieblaComoJugador = localStorage.getItem('niebla-como-jugador') === '1'; }catch(e){}
-try{ visionCreepsActiva = localStorage.getItem('vision-creeps') === '1'; }catch(e){}
+// (2026-12-18, dueño) «Visión de los creeps» salió del menú del 👁: la niebla del GM ya muestra lo que ven sus creeps (js/05). Queda apagada.
+try{ localStorage.removeItem('vision-creeps'); }catch(e){}
 let nieblaPropiaGM = false;          // 🌫 solo GM, por navegador: jugar con la niebla gris de sus creeps (js/178)
 try{ nieblaPropiaGM = localStorage.getItem('niebla-propia-gm') === '1'; }catch(e){}
 

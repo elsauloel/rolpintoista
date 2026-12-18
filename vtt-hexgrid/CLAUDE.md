@@ -139,6 +139,7 @@ queda un botón «… · ▲ Ver» que la vuelve a abrir; sigue esperando la res
   la visión de los creeps»): con la niebla prendida y sin «Ver como jugador», el GM ya no ve la niebla insinuada de los jugadores (`pintarNiebla` solo
   corre para quien ve como jugador) sino la 👹 Visión de los creeps (js/05, `gmNieblaCreeps`): gris sobre lo que ningún creep ve, naranja lo que les
   tapan los sólidos. Los jugadores siguen con su niebla de siempre. Probado con clics (GM).
+  **«👹 Visión de los creeps» salió del menú del 👁** (dueño: «sí», era redundante): `#btn-vision-creeps` quedó escondido y `visionCreepsActiva` siempre apagada.
 
 **🌫 La niebla propia del GM** (2026-12-18, dueño: «una herramienta para probar como máster… que el GM tenga una niebla de guerra gris que le
 permita ver solamente lo que ve sus fichas, sus tokens»; `js/178-niebla-gm.js`): en el menú 👁, «🌫 Mi niebla (la de los creeps)» (`nieblaPropiaGM`,

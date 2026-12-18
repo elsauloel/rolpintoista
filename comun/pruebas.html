@@ -76,7 +76,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=20261212mg1"></script>
-<script src="ficha-guardado.js?v=excj1215"></script>
+<script src="ficha-guardado.js?v=nv2bib1218"></script>
 <script src="ficha-botonera.js"></script>
 <script src="ficha-resumen.js?v=condor1217"></script>
 <script src="ficha-sesion.js"></script>
@@ -993,6 +993,13 @@ prueba('🩸 Drenar esencia (pasiva para todos, P465, 2026-12-12): sale del Asal
   const asalto = CLASES_SKILLS.find(k => k.id === 'asalto').habilidades.map(h => h.nombre);
   igual([!!p, p.jobCosto, c.final.drenaesencia, asalto.includes('Robar SP'), asalto.includes('Invi'), asalto.includes('Backstab'), typeof Glosario !== 'undefined' ? !!Glosario.def('Drenar esencia') : true],
     [true, 1, 2, false, false, true, true]);
+});
+prueba('📚 Nivel 2 de una habilidad de clase sacada de la Biblioteca de fábrica (2026-12-18, el Arma elemental): sube, deja de ser «de la Biblioteca»; una subida por alguien, no', () => {
+  const b = FichaGuardado.baseDeClase('support-arma-elemental');
+  const h = {...structuredClone(b.copia), id: 'x', nombre: 'Arma elemental Lv2', habClaseId: 'support-arma-elemental', bibOrigen: {tipo: 'skills', id: 'base-support-arma-elemental', version: 1}};
+  const otra = {...h, bibOrigen: {tipo: 'skills', id: 'abc123', version: 2}};
+  const dos = FichaGuardado.habEnNivel(h, 2, 1);
+  igual([FichaGuardado.tieneNivel2(h), FichaGuardado.tieneNivel2(otra), dos.nivel, dos.armaDado, dos.bibOrigen === undefined, FichaGuardado.habEnNivel(otra, 2, 1)], [true, false, 2, '2d6', true, null]);
 });
 prueba('⬆ Nivel 2 de las habilidades del Warrior (P463, 2026-12-12): subir copia la versión de nivel 2, cobra su Job, sigue a su clase y se puede bajar', () => {
   const presets = estadosPresetFicha();

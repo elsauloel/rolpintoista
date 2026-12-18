@@ -197,6 +197,7 @@ function momentoRecibido(id, d){
   if(d.tipo === 'sigilo-pedido' && typeof sigiloJugadorMomento === 'function' && sigiloJugadorMomento(id, d) && !(percepcionBanner && percepcionBanner.momentoId === id)){ momentosFeed.delete(id); renderMomentosFeed(); return; }
   // El pedido de detección al GM (P145): la pantalla del GM tira la Destreza del oculto.
   if(d.tipo === 'sigilo-pedido' && d.estado === 'esperandoGM' && soyGM) deteccionGMAbrir(id, d);
+  if(d.tipo === 'cebo-levantar' && d.estado === 'esperandoGM' && soyGM && typeof ceboLevantarDelGM === 'function') ceboLevantarDelGM(id, d);   // 🪨 un jugador levanta el cebo (js/80, 2026-12-18)
   if(d.tipo === 'turno-fin' && d.estado === 'esperandoGM' && soyGM && typeof finTurnoDelJugador === 'function') finTurnoDelJugador(id, d);   // ✅ un jugador terminó su turno (js/04, 2026-10-22)
   if(d.tipo === 'orden-pedir' && d.estado === 'esperandoGM' && soyGM && typeof ordenPedidoDelGM === 'function') ordenPedidoDelGM(id, d);   // ('orden-pedir', 2026-11-05: el nombre nuevo, que las pestañas viejas del GM —sin el control de tokens— no toman)   // 🎺 el orden de turnos (js/102, 2026-11-05)
   // La Varita del caos que usó un jugador sobre un creep (o con un arma que vuela): la aplica la pantalla del GM (js/13 caosAplicar).

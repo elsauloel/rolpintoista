@@ -132,6 +132,10 @@ const PANEL_CSS = `
 .bot-fila-info .cat-nombre{overflow-wrap:normal;word-break:normal}
 .botonera-stats-grid{grid-template-columns:repeat(auto-fill,minmax(82px,1fr)) !important}
 .botonera-tile{min-width:0}
+/* 📌 La cabecera fija (2026-12-18, dueño: «esta cabecera debe estar fija, y el resto es lo que scrollée… tanto para jugadores como para creeps»):
+   el nombre, los No2/SP y Cerrar quedan arriba mientras se baja por la Botonera o las Acciones (scrollea el recuadro de afuera). */
+#bn-contenido > .botonera-modal > header,#ac-contenido > .acciones-modal > header{position:sticky;top:0;z-index:30;background:var(--panel);
+  border-top:3px solid var(--copper);margin-top:-3px;box-shadow:0 6px 14px -8px rgba(0,0,0,.7)}
 `;
 var bn = null;          // {fichaId, sesion, S, host, raiz} (var: renderModo puede llamar a bnModoCambio durante la carga)
 var bnCss = '';

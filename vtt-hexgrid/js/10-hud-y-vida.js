@@ -190,6 +190,7 @@ function hudHtml(t){
     // desinvocar»): su dueño (o quien tiene el control) o el GM. La invocación se duerme y el token se va (js/54), como al no mantenerla.
     (!pausaSoloMirar() && esTokenInv(t) && (propio || soyGM) && !(typeof tokenCaido === 'function' && tokenCaido(t)) ? icono('desinvocar', '💨', 'Desinvocar: se va del mapa (queda dormida en la ficha)') : '') +
     (conRayo && !pausaSoloMirar() && hudSentado(t) ? icono('levantarse', '🧍', 'Levantarse: está Sentado; cuesta 1 No2 (lo mismo que en la Botonera)').replace('hud-circulo icono', 'hud-circulo icono hud-brilla') : '') +   // ✨ con brillo, para que se vea primero (dueño, 2026-12-15)
+    (conRayo && typeof ceboLevantable === 'function' && ceboLevantable(t) ? icono('cebo', '🪨', 'Levantar el cebo: está pegado al brillo; al levantarlo, pasa lo que pasa').replace('hud-circulo icono', 'hud-circulo icono hud-brilla') : '') +   // 💎 (js/80, 2026-12-18)
     (conRayo ? icono('rayo', '⚡', propio ? 'Abrir la Botonera (atajo: B, la de tu personaje principal)' : 'Abrir las Acciones del creep') : '') +
     // 🛡 Equipo y mochila (dueño, 2026-12-01: «que los jugadores puedan abrir su equipo+mochila de manera más directa… al menú inicial»): antes, en el ⋯.
     (propio && !t.fichaId.includes(SEP_INVOCACION) ? icono('equipo', '🛡️', 'Equipo y mochila: ver lo que llevás puesto y cambiarlo (atajo: I)') : '') +
@@ -1553,6 +1554,7 @@ function hudConectar(t){
     if(clave === 'orden-sumar'){ if(typeof ordenSumarAMano === 'function') ordenSumarAMano(seleccion); return; }   // ➕ (js/136)
     if(clave === 'despertar'){ if(typeof suenoSacudir === 'function') suenoSacudir(t); return; }   // 💤 (js/87)   // 🤝 de mano a mano (js/11)
     if(clave === 'levantarse'){ hudLevantarse(t); return; }   // 🧍
+    if(clave === 'cebo'){ if(typeof ceboLevantar === 'function') ceboLevantar(t).catch(err => console.error('El cebo:', err)); return; }   // 🪨 (js/80)
     if(clave === 'desinvocar'){ hudDesinvocar(t); return; }   // 💨
     if(clave === 'rayo'){
       const fichaDeToken = t.tipo === 'pj' && t.fichaId ? t.fichaId.split(SEP_INVOCACION)[0] : '';

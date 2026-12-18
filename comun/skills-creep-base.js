@@ -531,9 +531,9 @@
     trampaColocar: {nombre: 'Red tendida', tipo: 'flor', tamano: 1, color: '#8A8A8A', alfa: 45, efecto: {area: 'trampa'}, estado: 'Inmovilizado', estadoTurnos: 2, amiga: true, altura: 'piso',
       detectarStat: 'des', salvacion: {stat: 'fue', etq: 'Fuerza', dif: 7, que: 'efecto', difStat: 'des'}, soltar: {stat: 'fue', etq: 'Fuerza', dif: 7, no2: 1, visual: 'red', difStat: 'des'}}});
   // 🏹 Cebo: algo semienterrado que brilla; flor de diámetro 9, 3 turnos, Res.Mt contra su Destreza (al ponerlo y al empezar el turno de cada rival que lo
-  // ve); el que pierde camina hasta 3 casillas hacia él; el primero que queda pegado lo da vuelta: una roca pintada (vtt-hexgrid/js/80). No es una trampa.
-  H('Cebo', 'K', 'hd', 'r', 3, {detalle: 'Semientierra algo que brilla y parece de mucho valor en una casilla de su Rango que vea: durante 3 turnos, los rivales que lo ven y no resisten caminan hacia el brillo. Cuesta 1 No2 y 2 SP, o cooldown 3.',
-    no2: 1, spCosto: 2, auditada: true, ataqueTxt: 'un brillo que atrae: Res.Mt contra su Destreza o camina hasta 3 casillas hacia él (hacia sus trampas)',
+  // ve); el que pierde queda tentado y en su turno camina hasta 3 casillas hacia él; pegado, lo da vuelta con 🪨 (2026-12-18, como un Provocar): una roca pintada (vtt-hexgrid/js/80). No es una trampa.
+  H('Cebo', 'K', 'hd', 'r', 3, {detalle: 'Semientierra algo que brilla y parece de mucho valor en una casilla de su Rango que vea: durante 3 turnos, los rivales que lo ven y no resisten quedan tentados: en su turno caminan hacia el brillo y, pegados, pueden levantarlo. Cuesta 1 No2 y 2 SP, o cooldown 3.',
+    no2: 1, spCosto: 2, auditada: true, ataqueTxt: 'un brillo que atrae: Res.Mt contra su Destreza o queda tentado: en su turno camina hasta 3 casillas hacia él (hacia sus trampas)',
     cebo: {radio: 4, turnos: 3, mueve: 3, difStat: 'des'}});
   // 🏹 Cepo del cazador: «a esta le vamos a sumar que cualquier tirada fallida para zafarse le hace un dado de 6 de daño directo».
   H('Cepo del cazador', 'DK', 'hd', 'r', 3, {detalle: 'Esconde un cepo en una casilla de su Rango: quien lo pisa recibe 3d6 de daño (menos su Defensa) y queda Inmovilizado. Cuesta 2 No2 y 3 SP, o cooldown 3.',

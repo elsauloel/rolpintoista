@@ -7,7 +7,13 @@
    · al colocarlo y al empezar el turno de cada rival (turnoDeToken, js/04): los rivales que lo ven, a `radio` casillas o menos, tiran Res.Mt contra la
      Destreza de quien lo puso (`dif`) — desde el 2026-11-10 en el cuadro del duelo, cada uno con su botón; el que pierde camina ya hasta `mueve` casillas hacia el cebo (gratis, sin oportunidad), y lo que pise en el camino
      lo toca (la primera trampa lo frena ahí; las zonas, el momento del arrastre: js/78);
-   · el primer rival que queda pegado al cebo lo da vuelta: el Anuncio para todos y el cebo desaparece. */
+   · el primer rival que queda pegado al cebo lo da vuelta: el Anuncio para todos y el cebo desaparece.
+   🔁 Como un Provocar (2026-12-18, dueño: «apenas puse el cebo, los tokens afectados… caminaron hacia el cebo, y no es así como debe funcionar… Cuando le
+   toca su turno, si está afectado por el cebo, ellos deben caminar hasta el casillero contiguo, y ahí les debe aparecer una opción de levantar el
+   cebo»): perder la tirada lo deja TENTADO (la lista `tentados` del cebo, en su `trampaEstado`; lo escribe la pantalla del GM) y no lo mueve. Al empezar
+   su turno (ceboInicioTurno) camina hacia el brillo; pegado, quien lo maneja ve 🪨 «Levantar el cebo» en el primer anillo del token (js/10,
+   `ceboLevantable`), y recién al tocarlo se da vuelta (`ceboLevantar`; un jugador se lo pide a la pantalla del GM con el momento `cebo-levantar`, js/16).
+   Ya no se da vuelta solo al quedar pegado. */
 const CEBO_COLOR = '#E8C547';
 const ceboDe = el => { if(!el || el.trampa || !el.trampaEstado) return null; try{ const j = JSON.parse(el.trampaEstado); return j && j.cebo ? j.cebo : null; }catch(e){ return null; } };
 const ceboRivalesDe = c => { const tipo = String(c.de || '').split('|')[1] || 'creep'; return x => x && x.fichaId && !x.oculto && (tipo === 'creep' ? x.tipo !== 'creep' : x.tipo === 'creep'); };
@@ -56,9 +62,20 @@ async function ceboAtraer(elId, c, soloId){
     if(!k.gana){ mesaLinea(`💎 ${quien}: ✋ a mano: Res.Mt contra ${c.dif} (si pierde, camina hasta ${c.mueve} casillas hacia el brillo)`, 'alerta-roja'); continue; }
     const tiro = k.d && k.d.eva ? num(k.d.eva.total) : '?';
     if(k.gana !== 'atacante'){ mesaLinea(`💎 ${quien}: Res.Mt ${tiro} contra ${c.dif} → no se tienta`, 'recordatorio'); continue; }
-    await ceboCaminar(id, x, centro, c, tiro);
+    await ceboTentar(elId, id, c);
+    mesaLinea(`💎 ${quien}: Res.Mt ${tiro} contra ${c.dif} → queda tentado por el brillo: en su turno va hacia él`, 'recordatorio');
+    if(soloId) await ceboCaminar(id, x, centro, c, tiro);   // es su turno: va ya
   }
 }
+// 🔁 Anotar al tentado en el cebo (la pantalla del GM, que es la dueña del elemento).
+async function ceboTentar(elId, tokenId, base){
+  const el = elementos.get(elId), c = ceboDe(el) || (base ? (({col, fila, ...r}) => r)(base) : null);
+  if(!c) return;
+  const tentados = [...new Set([...(Array.isArray(c.tentados) ? c.tentados : []), tokenId])].slice(-20);
+  try{ await coleccionElementos().doc(elId).update({trampaEstado: JSON.stringify({cebo: {...c, tentados}})}); }
+  catch(err){ console.error('El cebo: no se pudo anotar al tentado', err); }
+}
+const ceboTentadoEn = (c, id) => !!(c && Array.isArray(c.tentados) && c.tentados.includes(id));
 async function ceboCaminar(id, x, centro, c, tiro){
   const quien = nombreDe(x);
   const ocupada = v => elementoSolidoEn(v.col, v.fila) || [...tokens.values()].some(y => y !== x && y.col === v.col && y.fila === v.fila && !y.bajoTierra) || (v.col === centro.col && v.fila === centro.fila);
@@ -71,14 +88,15 @@ async function ceboCaminar(id, x, centro, c, tiro){
     p = sig; ruta.push(p);
   }
   const titulo = `${quien} va hacia el brillo`;
-  if(ruta.length < 2){ momentoAbrir({tipo: 'gancho', icono: '💎', titulo, resultado: `Res.Mt ${tiro} contra ${c.dif}: se tienta, pero no hay por dónde acercarse.`, estado: 'listo'}); return; }
+  const porQue = tiro === null ? 'Está tentado por el brillo' : `Res.Mt ${tiro} contra ${c.dif}: el brillo lo tienta`;
+  if(ruta.length < 2){ momentoAbrir({tipo: 'gancho', icono: '💎', titulo, resultado: `${porQue}, pero no hay por dónde acercarse.`, estado: 'listo'}); return; }
   const tr = typeof trampasEvaluarRuta === 'function' ? trampasEvaluarRuta(id, x, ruta, 0) : null;
   const corte = tr && tr.tipo === 'pisa' ? tr.indice : -1;
   const final = corte > 0 ? ruta.slice(0, corte + 1) : ruta, fin = final[final.length - 1], pasos = final.length - 1;
   try{ await coleccionTokens().doc(id).update({col: fin.col, fila: fin.fila, ruta: firebase.firestore.FieldValue.delete()}); }
   catch(err){ console.error('El cebo: no se pudo mover', err); mesaLinea(`💎 ${quien} se tienta: acercalo ${pasos} casillas al brillo, a mano`, 'alerta-roja'); return; }
   const piso = corte > 0 ? ' En el camino pisa algo: se frena ahí.' : '';
-  momentoAbrir({tipo: 'gancho', icono: '💎', titulo, resultado: `Res.Mt ${tiro} contra ${c.dif}: el brillo lo tienta y camina ${pasos} casillero${pasos === 1 ? '' : 's'} hacia él (gratis, sin ataques de oportunidad).${piso}`,
+  momentoAbrir({tipo: 'gancho', icono: '💎', titulo, resultado: `${porQue} y camina ${pasos} casillero${pasos === 1 ? '' : 's'} hacia él (gratis, sin ataques de oportunidad).${piso}${!piso && distanciaHex(fin, centro) <= 1 ? ' Quedó pegado: puede levantarlo con 🪨 «Levantar el cebo», en el primer anillo de su token.' : ''}`,
     estado: 'listo', datos: {arrastre: {tokenId: id, celdas: final.map(v => ({col: v.col, fila: v.fila}))}, ...(x.tipo !== 'creep' && x.duenoUid ? {paraUid: x.duenoUid, aviso: true} : {})}});
   mesaLinea(`💎 ${quien} se tienta con el brillo y camina ${pasos} casillero${pasos === 1 ? '' : 's'} hacia él${piso ? ' — pisó algo en el camino' : ''}`, 'recordatorio');
   if(corte > 0 && typeof trampaResolver === 'function'){
@@ -92,28 +110,56 @@ async function ceboInicioTurno(tokenId){
   for(const [elId, el] of elementos){
     const c = ceboDe(el);
     if(!c) continue;
-    try{ await ceboAtraer(elId, {...c, col: el.origen.col, fila: el.origen.fila}, tokenId); }catch(err){ console.error('El cebo:', err); }
+    const cc = {...c, col: el.origen.col, fila: el.origen.fila}, centro = {col: cc.col, fila: cc.fila};
+    try{
+      // Ya tentado: camina hacia el brillo (si no está pegado). Si no: el brillo vuelve a tentar (la tirada, y si pierde, camina ya).
+      if(ceboTentadoEn(c, tokenId)){ const x = tokens.get(tokenId); if(x && distanciaHex(x, centro) > 1) await ceboCaminar(tokenId, x, centro, cc, null); else if(x) ceboPegadoAviso(tokenId, x); }
+      else await ceboAtraer(elId, cc, tokenId);
+    }catch(err){ console.error('El cebo:', err); }
   }
 }
-// El primero que queda pegado lo da vuelta (lo mira la pantalla del GM cada segundo y medio).
-const ceboRevelados = new Set();
-setInterval(async () => {
-  if(!soyGM || typeof elementos === 'undefined') return;
+// Pegado al brillo, en su turno: «🪨 Levantar el cebo» en el primer anillo de su token.
+function ceboPegadoAviso(id, x){
+  momentoAbrir({tipo: 'gancho', icono: '💎', titulo: `${nombreDe(x)} está al lado del brillo`, estado: 'listo',
+    resultado: 'Está pegado al brillo: puede levantarlo con 🪨 «Levantar el cebo», en el primer anillo de su token.',
+    datos: x.tipo !== 'creep' && x.duenoUid ? {paraUid: x.duenoUid, aviso: true} : {}});
+}
+// ¿Hay un cebo pegado a este token que lo pueda levantar? → el id del elemento o ''. Lo usa el anillo del HUD (js/10).
+function ceboLevantable(t){
+  if(!t || typeof elementos === 'undefined') return '';
   for(const [elId, el] of elementos){
     const c = ceboDe(el);
-    if(!c || ceboRevelados.has(elId)) continue;
-    const centro = {col: el.origen.col, fila: el.origen.fila}, esRival = ceboRivalesDe(c);
-    const x = [...tokens.values()].find(y => esRival(y) && distanciaHex(y, centro) <= 1);
-    if(!x) continue;
-    ceboRevelados.add(elId);
-    const quien = nombreDe(x);
-    try{ await coleccionElementos().doc(elId).delete(); }catch(err){ console.error('El cebo: no se pudo sacar', err); }
-    momentoAbrir({tipo: 'cebo', icono: '🪨', titulo: `${quien} da vuelta el brillo`, estado: 'listo',
-      resultado: `Era una roca pintada. ${quien} la levanta y abajo tiene pintado: «puto el que lee».`,
-      datos: {veredicto: {tono: 'malo', grande: 'PUTO EL QUE LEE', chico: 'era una roca pintada'}, paraUids: typeof miembros !== 'undefined' ? [...miembros.keys()] : [], aviso: true}});
-    mesaLinea(`🪨 ${quien} da vuelta el cebo: era una roca pintada. Abajo dice «puto el que lee».`, 'recordatorio');
+    if(c && ceboRivalesDe(c)(t) && distanciaHex(t, {col: el.origen.col, fila: el.origen.fila}) <= 1) return elId;
   }
-}, 1500);
+  return '';
+}
+// 🪨 Levantarlo: la pantalla del GM lo da vuelta; la de un jugador se lo pide (momento `cebo-levantar`, js/16).
+async function ceboLevantar(t){
+  const elId = ceboLevantable(t), id = idDeToken(t);
+  if(!elId){ toast('No hay ningún brillo pegado a este token'); return; }
+  if(soyGM){ await ceboDarVuelta(elId, id); return; }
+  const m = await momentoAbrir({tipo: 'cebo-levantar', icono: '🪨', titulo: `${nombreDe(t)} levanta el brillo`, estado: 'esperandoGM', datos: {elId, tokenId: id}});
+  if(!m) toast('No se pudo avisar al GM: que lo dé vuelta a mano');
+}
+async function ceboLevantarDelGM(mid, d){   // la pantalla del GM (js/16)
+  if(!soyGM || ceboRevelados.has('m:' + mid)) return;
+  ceboRevelados.add('m:' + mid);
+  const dt = d.datos || {};
+  try{ momentoActualizar(mid, {estado: 'listo'}); }catch(err){}
+  await ceboDarVuelta(dt.elId, dt.tokenId);
+}
+const ceboRevelados = new Set();
+async function ceboDarVuelta(elId, tokenId){
+  const el = elementos.get(elId), x = tokens.get(tokenId);
+  if(!ceboDe(el) || ceboRevelados.has(elId)) return;
+  ceboRevelados.add(elId);
+  const quien = x ? nombreDe(x) : 'Alguien';
+  try{ await coleccionElementos().doc(elId).delete(); }catch(err){ console.error('El cebo: no se pudo sacar', err); }
+  momentoAbrir({tipo: 'cebo', icono: '🪨', titulo: `${quien} da vuelta el brillo`, estado: 'listo',
+    resultado: `Era una roca pintada. ${quien} la levanta y abajo tiene pintado: «puto el que lee».`,
+    datos: {veredicto: {tono: 'malo', grande: 'PUTO EL QUE LEE', chico: 'era una roca pintada'}, paraUids: typeof miembros !== 'undefined' ? [...miembros.keys()] : [], aviso: true}});
+  mesaLinea(`🪨 ${quien} da vuelta el cebo: era una roca pintada. Abajo dice «puto el que lee».`, 'recordatorio');
+}
 // El brillo (lo llama `dibujar`, js/05): un destello dorado que late sobre la casilla del cebo.
 function ceboDibujar(z){
   let hay = false;

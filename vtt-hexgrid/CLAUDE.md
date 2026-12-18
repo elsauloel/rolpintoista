@@ -111,6 +111,13 @@ queda un botón «… · ▲ Ver» que la vuelve a abrir; sigue esperando la res
   debería estar la info más fina»): «🪤 Cepo del cazador: 3d6 de daño y Inmovilizado (2 turnos)» (`elementoQueEs`, js/10, con `ZonaDetalle.trampaEfectoTxt`,
   la misma línea que «Ver detalle»); sin nada automático, su descripción; disparada, «💥 … ya se disparó». Quién la puso, mecánica o mágica, quién la
   dispara y a quién afecta, solo en «🔍 Ver detalle». Los carteles con botones (`#elemento-etiqueta.con-detalle`) van con el texto a todo el ancho y los botones abajo.
+- **💎 El Cebo, como un Provocar** (js/80, dueño: «apenas puse el cebo… caminaron hacia el cebo, y no es así como debe funcionar… Cuando le toca su
+  turno… deben caminar hasta el casillero contiguo, y ahí les debe aparecer una opción de levantar el cebo»): perder la Res.Mt lo deja tentado (la lista
+  `tentados` en el `trampaEstado` del cebo) y no lo mueve; al empezar su turno camina hacia el brillo (`ceboInicioTurno`); pegado, 🪨 «Levantar el cebo» en
+  el primer anillo de su token (`ceboLevantable`, js/10) → `ceboLevantar` (un jugador se lo pide al GM con el momento `cebo-levantar`, js/16) →
+  `ceboDarVuelta`. Ya no se da vuelta solo al quedar pegado. Probado con clics en «Prueba · General» (GM y J1).
+- **📌 La cabecera de la Botonera y de las Acciones, fija** (`PANEL_CSS`, js/11; dueño: «esta cabecera debe estar fija, y el resto es lo que scrollée… tanto
+  para jugadores como para creeps»): el nombre, los No2/SP y Cerrar quedan arriba al bajar.
 
 **🌫 La niebla propia del GM** (2026-12-18, dueño: «una herramienta para probar como máster… que el GM tenga una niebla de guerra gris que le
 permita ver solamente lo que ve sus fichas, sus tokens»; `js/178-niebla-gm.js`): en el menú 👁, «🌫 Mi niebla (la de los creeps)» (`nieblaPropiaGM`,

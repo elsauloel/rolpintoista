@@ -659,7 +659,7 @@ const CreepAcciones = (() => {
     if(!sc || C().modoSP(sc) || !sc.inicioTurnoClave) return [];
     const sp = C().spActual(sc);
     return (sc.habilidades || []).filter(h => h && num(h.cdActual) > 0 && h.apuroClave !== sc.inicioTurnoClave).map(h => { const costo = costoApurar(sc, h);
-      return {id: h.id, nombre: h.nombre, cd: num(h.cdActual), costo, alcanza: sp >= costo}; }).filter(x => x.costo > 0);
+      return {id: h.id, nombre: h.nombre, cd: num(h.cdActual), costo, alcanza: sp >= costo, detalle: String(h.detalle || h.descripcion || '').trim().slice(0, 600)}; }).filter(x => x.costo > 0);
   }
   // 💧 Apurar cuesta un SP fijo según el rol de la habilidad y su cooldown, nunca más que su SP máximo (dueño, 2026-12-17, P479; `CreepCalculo.costoApurar`).
   // Antes: el SP de la habilidad (2026-12-11) y el doble de ese SP (2026-12-10).

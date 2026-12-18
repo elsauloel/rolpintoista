@@ -55,6 +55,9 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
 - **El turno de un parroquiano lo juega el GM** (dueño, 2026-12-18): en su pantalla aparece «🎭 Le toca a X» con la personalidad, sus dados,
   la **jugada sugerida** por la automatización (y su frase) y un menú para cambiarla (pasar/igualar, subir cuánto, retirarse); recién con
   «▶ Jugar y pasar el turno» se juega. La casilla «⚡ Que los parroquianos jueguen solos» vuelve a lo automático (se recuerda en ese navegador).
+  Aunque jueguen solos, **se toman unos segundos** antes de jugar (dueño: «la sensación de estar jugando con alguien que toma una decisión»): `PIENSA`
+  en `taberna.js`, según la personalidad (la Prudente 3–5,5 s; el Timbero y el Bocón 1,5–3,5 s; la Borracha, al azar entre 1,5 y 5 s), más lo que tarde el
+  reloj del anfitrión (hasta 2,5 s).
 - **Lo que se ve en la mesa** (dueño, 2026-12-18): al subir o igualar, un puñado de monedas «+N» va del asiento al pozo y el número del pozo
   gira como un rodillo hasta el nuevo; al pasar, «✊ toc toc» y el asiento golpetea; al retirarse, se sacude y dice «🙅 Se retira». Cada
   gesto de un parroquiano, además del globo, muestra un dibujito (🥱 🥁 🥴 🍺 😘 🤞…) y mueve el asiento. El que tiene el turno oscila

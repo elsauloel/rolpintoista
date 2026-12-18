@@ -707,6 +707,7 @@ async function confirmarParro(tipo, m){
   if(r && !r.error) ['#gm-par-tipo', '#gm-par-m'].forEach(q => { const e = $(q); if(e) delete e.dataset.tocado; });
 }
 
+const PIENSA = {prudente: [3, 5.5], ventajera: [2.5, 5], rico: [2.5, 4.5], timbero: [1.5, 3.5], bocon: [1.5, 3.5], borracho: [1.5, 5]};   // segundos (más hasta 2,5 s del reloj del anfitrión)   // segundos
 function anfitrion(){
   if(!soyGM || !D || !mesaDoc) return;
   if(D.fase === 'fin' && !D.liquidada && !pagando) pagar();
@@ -715,7 +716,9 @@ function anfitrion(){
     if(parroAuto && s && s.tipo === 'parro' && parroPaso !== D.paso){
       const paso = D.paso, i = D.turno, ref = mesaDoc.ref;
       parroPaso = paso;
-      setTimeout(() => juegaParro(ref, paso, i), 1500 + Math.random() * 1500);
+      // Aunque jueguen solos, se toman su tiempo (dueño, 2026-12-18): cada personalidad piensa a su ritmo.
+      const [min, max] = PIENSA[s.pers] || [3, 6];
+      setTimeout(() => juegaParro(ref, paso, i), (min + Math.random() * (max - min)) * 1000);
     }
   }
 }

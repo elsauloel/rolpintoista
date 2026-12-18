@@ -1096,7 +1096,7 @@ function creepApurarOfrecer(t, nombre, rep, lista, sp){
     pasos: [...(vis.length ? [{titulo: 'Lo que pasó al empezar', texto: vis.join(' · ')}] : []),
       {titulo: '💧 ¿Apura habilidades?', html: creepApurarBarra(t, sp) + esc([...hechos, quedan.length ? 'Puede pagar el doble del SP de una habilidad en espera para bajarle 1 turno. Todas las que quiera, pero cada una una sola vez por turno.' : ''].filter(Boolean).join(' · ')),
         botones: quedan.map(x => { const alcanza = sp >= x.costo; return {texto: `💧 ${x.nombre}: espera ${fmt(x.cd)} → ${fmt(x.cd - 1)} · ${fmt(x.costo)} SP`, sec: true, deshabilitado: !alcanza,
-          titulo: alcanza ? '' : `No le alcanza: tiene ${fmt(sp)} SP`, alClic: () => creepApurarElegir(t, x, m => { if(m){ hechos.push(m); sp -= x.costo; quedan = quedan.filter(y => y.id !== x.id); } dibujar(); })}; })}],
+          titulo: [x.detalle, alcanza ? '' : `⛔ No le alcanza: tiene ${fmt(sp)} SP`].filter(Boolean).join('\n\n'), alClic: () => creepApurarElegir(t, x, m => { if(m){ hechos.push(m); sp -= x.costo; quedan = quedan.filter(y => y.id !== x.id); } dibujar(); })}; })}],
     botones: [{texto: hechos.length ? 'Listo' : 'No apurar', sec: !hechos.length, alClic: () => AvisoCombate.cerrar()}]});
   dibujar();
 }

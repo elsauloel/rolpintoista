@@ -133,6 +133,8 @@ queda un botón «… · ▲ Ver» que la vuelve a abrir; sigue esperando la res
   alineado abajo… que se extienda a lo ancho»; «los botones "ver mis objetivos" y "tirada suelta" no son necesarios»): `dueloAvisoObjetivo` (js/13)
   esconde `#colocando-aviso` y pone `#duelo-objetivo` abajo, a lo ancho (hasta 1300 px, mapa.css), en una línea, con «Esc o clic derecho cancelan» y
   «arrastrá el mapa, usá las flechas del teclado o la rueda». Sin botones (se fueron 🔭 Ver mis objetivos y Sin objetivo · tirada suelta). Probado (J1).
+- **÷2 una sola vez en el botón de defensa** (dueño: «el ÷2 rojo está dos veces… que aparezca solo una vez; el porqué se ve en la lupa o en el hover»):
+  se sacó el renglón «Modificado por: …» de la Evasión y el Parry del duelo (comun/ficha-duelo.js, creep-duelo.js, inv-duelo.js); queda el ÷2 de la fórmula.
 
 **🌫 La niebla propia del GM** (2026-12-18, dueño: «una herramienta para probar como máster… que el GM tenga una niebla de guerra gris que le
 permita ver solamente lo que ve sus fichas, sus tokens»; `js/178-niebla-gm.js`): en el menú 👁, «🌫 Mi niebla (la de los creeps)» (`nieblaPropiaGM`,

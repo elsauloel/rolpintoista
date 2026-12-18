@@ -320,7 +320,7 @@ const FichaDuelo = (() => {
         const sobre = c.sobrecarga;
         // 🔎 Cada penalidad dice de dónde sale (2026-11-11, dueño: «si la penalidad de −5 es por sobrepeso, debe ser claro; si es por otra razón,
         // también»): el sobrepeso con su cuenta (lo que pesa tu equipo y tu Carga máxima) y los estados que tocan la tirada (ModTirada.porQue).
-        const porQue = (est, st) => typeof ModTirada !== 'undefined' && ModTirada.porQue ? ModTirada.porQue(est, st) : '';
+        const porQue = () => '';   // 2026-12-18 (dueño: «el ÷2 rojo está dos veces… que aparezca solo una vez»): el porqué de los estados va en la 🔍 y en su globo, no abajo del botón
         const sobreCuenta = sobre > 0 ? `sobrepeso: ${Combatiente.sobrepesoCuentaTxt({peso: c.pesoEquipado, ranuras: c.ranurasDeMas, crg: num(c.final.crgmax)})} (te pasás ${fmt(sobre)})` : '';   // ⚖ con las ranuras de más (P312)
         const modEva = porQue(estEva, 'eva');
         // Con sobrepeso la Evasión pide elegir: pagar 1 No2 para tirar sin penalidad o tirar con −N. Se elige acá, en el cuadro del duelo.

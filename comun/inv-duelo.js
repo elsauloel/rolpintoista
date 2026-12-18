@@ -246,9 +246,7 @@ const InvDuelo = (() => {
         const ct = contraListo(inv), sinContra = Combatiente.motivoSinContra(d, Combatiente.contraArmaDe(inv) ? null : {sinCuerpo: true});
         if(ct.h && !d.hab) ops.forEach(o => { o.contraEsquiva = true; o.info = [...(o.info || []), (ct.motivo || sinContra) ? `⚔ ${ct.h.nombre}: ahora no (${ct.motivo || sinContra})` : `⚔ si gana, puede contraatacar (${ct.h.nombre}: cooldown ${fmt(Combatiente.costoFlash({cd: ct.h.cd}, false).cd)} + un primer ataque)`]; });
         // 🔎 De dónde sale cada modificador (2026-11-11, dueño): «Modificado por: Pajaritos ÷2 · …» debajo de la Evasión y el Parry.
-        if(typeof ModTirada !== 'undefined' && ModTirada.porQue) ops.forEach(o => { if(!o || o.motivoNo || !['evasion', 'parry'].includes(o.modo)) return;
-          const t = ModTirada.porQue(Combatiente.ciegoContraDistancia(d, inv.estados), o.modo === 'evasion' ? 'eva' : 'parry');
-          if(t) o.info = [...(o.info || []), t]; });
+        // (2026-12-18, dueño) el «Modificado por: …» se sacó: el ÷2 ya va en la fórmula, y el porqué en la 🔍 y su globo.
         return Combatiente.sinReaccionesNo2(ops, inv.estados);   // Expuesto (Degollar): sin Parry
       },
       defender: (d, modo, itemId) => {

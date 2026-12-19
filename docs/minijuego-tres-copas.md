@@ -220,3 +220,10 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   con el 🦊, las siete luces y la 🐑.
 - **«En la ficha te quedan N DDE»** al lado de ➕ Traer / ➖ Guardar: lo que tiene la ficha menos lo que ya está en la mesa (se vuelve a
   mirar al pagarse cada mano y al mover doblones).
+- **🎉 Invita la casa, con su botón** (dueño, 2026-12-19: «la segunda tirada se sumó sola, ni siquiera apareció la animación»): al sacar
+  el máximo, el dado queda a la vista en tu tarjeta con «+🎲» y aparece «🎲 Tirar otro d12»; recién con esa tirada (y su animación) se
+  suma. `TC.faltaExtra(D, id)`; `tirarDado` sin `x` deja pendiente la de más.
+- **Siempre a mano, y aviso de versión vieja**: una pestaña de la taberna abierta desde antes de un cambio abrió la mesa con el
+  programa viejo (los dados se tiraban solos). Ahora toda jugada deja la mesa con `dadosAMano` y anota `ver` (la versión de la pantalla,
+  `TABERNA_VER`); una pestaña con una versión anterior muestra «🔄 Hay una versión nueva de la taberna · Recargar». Subir `TABERNA_VER`
+  cuando cambien las reglas de la mesa.

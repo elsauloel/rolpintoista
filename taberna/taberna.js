@@ -12,6 +12,9 @@
      todos); «invita la casa» rueda aparte. Mientras tanto, los cubiletes tiemblan y la crónica no adelanta el resultado.
    ========================================================= */
 const TC = TresCopas;
+// Versión de esta pantalla: se anota en la mesa, y una pestaña con una versión anterior avisa que hay que recargar (dueño, 2026-12-19:
+// una pestaña abierta desde antes de un cambio seguía tirando los dados sola). Subirla cada vez que cambia algo de las reglas de la mesa.
+const TABERNA_VER = 202612194;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const num = v => Number(v) || 0;
@@ -67,9 +70,18 @@ const dormir = ms => new Promise(r => setTimeout(r, ms));
 })();
 const ms = t => t && t.toMillis ? t.toMillis() : Date.now() + 1e9;   // (lo recién creado, sin hora del servidor todavía, es lo más nuevo)
 
+function avisarVersion(v){
+  if(!(num(v) > TABERNA_VER) || $('#aviso-version')) return;
+  const el = document.createElement('div');
+  el.id = 'aviso-version';
+  el.innerHTML = '🔄 Hay una versión nueva de la taberna. <button class="prin" type="button">Recargar</button>';
+  el.querySelector('button').onclick = () => location.reload();
+  document.body.appendChild(el);
+}
 // ---------- Llega la mesa ----------
 function llegoMesa(doc){
   mesaDoc = doc;
+  avisarVersion(doc && doc.data.datos && doc.data.datos.ver);
   const nuevo = doc ? JSON.parse(JSON.stringify(doc.data.datos)) : null;
   const antes = D;
   D = nuevo;
@@ -434,7 +446,7 @@ function asientoHtml(s, i){
   const quien = s.tipo === 'parro' ? (soyGM ? `${P.icono} ${P.nombre}` : 'Parroquiano') : 'Personaje';   // la personalidad, solo el GM
   const revela = D.fase === 'fin' && D.mostrar && !anim && !s.fuera && s.juega;
   const slots = [0, 1, 2].map(k => {
-    if(k === D.copa && faltaTirar(s.id)) return `<div class="slot por-tirar" title="Todavía no tiró su ${TC.DADO[k]}"><div class="vacio">D${TC.CARAS[k]}</div><span class="falta">🎲</span></div>`;
+    if(k === D.copa && faltaTirar(s.id) && s.d[k] == null) return `<div class="slot por-tirar" title="Todavía no tiró su ${TC.DADO[k]}"><div class="vacio">D${TC.CARAS[k]}</div><span class="falta">🎲</span></div>`;
     if(!s.juega || s.d[k] == null) return `<div class="slot"><div class="vacio">D${TC.CARAS[k]}</div></div>`;
     if(anim && k === anim.copa && !anim.casa) return `<div class="slot tiembla"><div class="cubilete"></div></div>`;
     if(k > copaVista() && !(anim && anim.casa && k === anim.copa)) return `<div class="slot"><div class="vacio">D${TC.CARAS[k]}</div></div>`;
@@ -445,7 +457,8 @@ function asientoHtml(s, i){
       const vp = soyGM ? [...new Set((D.sabe || []).filter(x => x.de === s.id && x.k === k).map(x => nombreSilla(x.q)))] : [];
       return `<div class="slot${vp.length ? ' visto-por' : ''}"${vp.length ? ` title="${esc('Visto por ' + vp.join(', '))}"` : ''}><div class="cubilete"></div>${vp.length ? '<span class="ojo rojo">👁</span>' : ''}</div>`;
     }
-    const extra = s.x[k] && !casaRodando ? `<span class="extra" title="¡Invita la casa! Volvió a tirar">+${s.x[k]}</span>` : '';
+    const extra = k === D.copa && TC.faltaExtra(D, s.id) ? '<span class="extra falta-extra" title="¡Invita la casa! Le falta tirar otro">+🎲</span>'
+      : s.x[k] && !casaRodando ? `<span class="extra" title="¡Invita la casa! Volvió a tirar">+${s.x[k]}</span>` : '';
     const tapado = k < 2 && !revela;
     // 👁 rojo (dueño, 2026-12-19): mi dado que alguien vio (me pescaron espiando y se lo mostré). Lo ve el dueño del dado y el GM.
     const vistoPor = mio || soyGM ? [...new Set((D.sabe || []).filter(x => x.de === s.id && x.k === k).map(x => nombreSilla(x.q)))] : [];
@@ -453,7 +466,8 @@ function asientoHtml(s, i){
     return `<div class="slot${tapado ? ' alzado espiado' : ''}${sabido ? ' sabido' : ''}${vistoPor.length ? ' visto-por' : ''}"${tituloSlot ? ` title="${esc(tituloSlot)}"` : ''}><div class="cubilete"></div>${sabido ? '<span class="ojo">👁</span>' : ''}${vistoPor.length ? '<span class="ojo rojo">👁</span>' : ''}<div class="dado ${TC.DADO[k]}${s.d[k] === TC.CARAS[k] ? ' brindis' : ''}">${s.d[k]}</div>${extra}</div>`;
   }).join('');
   let puesto = '';
-  if(D.fase === 'apuesta' && faltaTirar(s.id)) puesto = mio ? `🎲 Tirá tu ${TC.DADO[D.copa]}` : `🎲 Tiene que tirar el ${TC.DADO[D.copa]}`;
+  if(D.fase === 'apuesta' && faltaTirar(s.id)) puesto = TC.faltaExtra(D, s.id) ? `🎉 ¡Invita la casa! ${mio ? 'Tirá' : 'Tira'} otro ${TC.DADO[D.copa]}`
+    : mio ? `🎲 Tirá tu ${TC.DADO[D.copa]}` : `🎲 Tiene que tirar el ${TC.DADO[D.copa]}`;
   else if(D.fase === 'apuesta' && s.juega) puesto = s.fuera ? 'Se retiró' : (s.puesto ? `Puso ${s.puesto} esta ronda` : (D.turno === i ? 'Pensando…' : '')) + '';
   else if(D.fase === 'apuesta') puesto = 'Espera la próxima mano';
   else if(D.fase === 'fin' && s.juega && !anim && (mio || soyGM)){ const dl = s.f - s.fIni; puesto = dl > 0 ? `+${dl}` : dl < 0 ? `−${-dl}` : 'Ni gana ni pierde'; }
@@ -640,6 +654,9 @@ function maniobraHtml(){
 const faltaTirar = id => !!D && TC.porTirar(D).includes(id);
 function tirarHtml(s){
   const k = D.copa, dado = TC.DADO[k];
+  if(TC.faltaExtra(D, s.id)) return `<h2>🎉 ¡Invita la casa!</h2>
+    <p class="chico">Sacaste ${TC.CARAS[k]}, el máximo: tirá otro ${dado} y se te suma.</p>
+    <div class="botones"><button class="prin" data-tirar-dado="${esc(s.id)}">🎲 Tirar otro ${dado}${yoSillasN() > 1 ? ` (${esc(s.n)})` : ''}</button></div>`;
   return `<h2>🎲 ${TC.COPA ? esc(TC.COPA[k]) : 'Copa'}: tirá tu ${dado}</h2>
     <p class="chico">${k < 2 ? 'Queda debajo de tu cubilete: lo ves vos solo.' : 'Este queda a la vista de todos.'}${TC.porTirar(D).length > 1 ? ` Cuando tiren todos, arrancan las apuestas.` : ''}</p>
     <div class="botones"><button class="prin" data-tirar-dado="${esc(s.id)}">🎲 Tirar ${dado}${yoSillasN() > 1 ? ` de ${esc(s.n)}` : ''}</button></div>`;
@@ -651,21 +668,20 @@ async function tirarDados(ids, solo){
   if(tirandoDados || !D || !ids.length) return;
   const k = D.copa, c = TC.CARAS[k], mano = D.mano;
   tirandoDados = true;
-  const t = ids.map(id => { const v = 1 + Math.floor(Math.random() * c); return {id, v, x: v === c ? 1 + Math.floor(Math.random() * c) : 0}; });
+  const t = ids.map(id => ({id, v: 1 + Math.floor(Math.random() * c), extra: TC.faltaExtra(D, id)}));
   try{
     if(!solo || !sinMovimiento()){
+      if(t.some(o => o.extra)) cartel(`¡Invita la casa! ${t.filter(o => o.extra).map(o => nombreSilla(o.id)).join(', ')}`);
       await rodar(t.map(o => o.v), c, 1100);
-      const ex = t.filter(o => o.x);
-      if(ex.length){ cartel(`¡Invita la casa! ${ex.map(o => nombreSilla(o.id)).join(', ')}`); await dormir(400); await rodar(ex.map(o => o.x), c, 900); }
     }
     const r = await conMesa(M => {
       if(M.mano !== mano || M.copa !== k) return {error: 'La copa ya cambió.'};
       let res = {ok: true};
-      for(const o of t){ const q = TC.tirarDado(M, o.id, o.v, o.x); if(q.error && !solo) return q; if(!q.error) res = q; }
+      for(const o of t){ const q = TC.tirarDado(M, o.id, o.v); if(q.error && !solo) return q; if(!q.error) res = q; }
       return res;
     });
     if(!solo) avisar(r);
-    if(r && !r.error && ids.length === 1 && esMia(ids[0])) cartel(`🎲 Sacaste ${t[0].v}${t[0].x ? ` (+${t[0].x})` : ''}`);
+    if(r && !r.error && ids.length === 1 && esMia(ids[0])) cartel(t[0].extra ? `🎉 La casa te suma ${t[0].v}` : t[0].v === c ? `🎲 ¡${t[0].v}! Invita la casa` : `🎲 Sacaste ${t[0].v}`);
   }finally{ tirandoDados = false; }
 }
 // El espiado (un personaje) se defiende con su d20.
@@ -878,6 +894,8 @@ async function conMesa(fn, {ref} = {}){
       const x = await tx.get(r0);
       if(!x.exists || (x.data() || {}).estado === 'cerrada') return {error: 'Esa mano ya terminó.'};
       const M = JSON.parse(JSON.stringify(x.data().datos));
+      M.ver = Math.max(num(M.ver), TABERNA_VER);
+      M.dadosAMano = true;   // los dados, siempre a mano (dueño, 2026-12-19), también en una mesa abierta con una versión anterior
       const r = fn(M, tx) || {};
       if(r.error) return r;
       tx.update(r0, {datos: M, resultado: resumenMesa(M)});
@@ -952,6 +970,7 @@ async function otraMano(){
       const x = await tx.get(ref);
       if(!x.exists || (x.data() || {}).estado === 'cerrada') return {error: 'Ya se repartió otra mano.'};
       const M = JSON.parse(JSON.stringify(x.data().datos));
+      M.dadosAMano = true;
       if(M.fase === 'espera'){
         const r = TC.iniciarSorteo(M); if(r.error) return r;
         tx.update(ref, {datos: M, estado: 'jugando', resultado: resumenMesa(M)});
@@ -973,7 +992,7 @@ async function abrirMesa(){
   if(mesaDoc) return toast('Ya hay una mesa abierta.');
   try{
     await col().add({tipo: 'taberna', icono: '🍺', titulo: 'Tres copas', estado: 'abierta', resultado: 'Mesa abierta',
-      datos: TC.mesaNueva({aMano: true}), creadoPor: yo, creado: firebase.firestore.FieldValue.serverTimestamp()});
+      datos: {...TC.mesaNueva({aMano: true}), ver: TABERNA_VER}, creadoPor: yo, creado: firebase.firestore.FieldValue.serverTimestamp()});
   }catch(e){ console.error(e); toast('No se pudo abrir la mesa: ' + (e.message || e)); }
 }
 let editandoSilla = '';
@@ -1220,7 +1239,7 @@ function anfitrion(){
     const s = D.sillas[D.turno];
     const fp = parroAuto && !D.maniobra ? TC.porTirar(D).filter(id => (D.sillas.find(o => o.id === id) || {}).tipo === 'parro') : [];
     if(fp.length){
-      const cl = `tiro:${D.mano}:${D.copa}:${fp.join(',')}`;
+      const cl = `tiro:${D.mano}:${D.copa}:${fp.map(id => id + (TC.faltaExtra(D, id) ? '+' : '')).join(',')}`;
       if(parroPaso !== cl){ parroPaso = cl; setTimeout(() => tirarDados(fp, true), 1200); }
       return;
     }

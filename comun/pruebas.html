@@ -149,7 +149,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=dados1219"></script>
+<script src="tres-copas.js?v=casa1219"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -16592,7 +16592,12 @@ grupo('Tres copas');
     // pasan todos: llega el d12, otra vez a mano
     let vueltas = 0; while(D.copa === 0 && vueltas++ < 5) TresCopas.accion(D, D.turno, 'igu');
     igual([D.copa, D.turno, TresCopas.porTirar(D).length], [1, -1, 2]);
-    TresCopas.tirarDado(D, 'f-f0', 5); TresCopas.tirarDado(D, 'f-f1', 6);
+    TresCopas.tirarDado(D, 'f-f0', 12);   // el máximo: invita la casa, falta la de más
+    cierto(TresCopas.faltaExtra(D, 'f-f0'));
+    TresCopas.tirarDado(D, 'f-f1', 6);
+    igual(D.turno, -1);
+    TresCopas.tirarDado(D, 'f-f0', 3);
+    igual([D.sillas[0].d[1], D.sillas[0].x[1], TresCopas.faltaExtra(D, 'f-f0')], [12, 3, false]);
     cierto(D.turno >= 0);
   });
   prueba('el tope es para todos: un jugador rico tampoco pone más que lo del más pobre', () => {

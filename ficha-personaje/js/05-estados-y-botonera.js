@@ -82,7 +82,22 @@ document.addEventListener('click', e => {
   const abrir = panel.hidden;
   document.querySelectorAll('.dock-panel').forEach(p => { p.hidden = true; });
   panel.hidden = !abrir;
+  if(abrir) acomodarDockPanel(panel);
 });
+// Que el panel entre en la pantalla (dueño, 2026-12-19: «el menú de Exp y Job no lo puedo ver bien», se cortaba abajo): si se pasa del
+// borde de abajo, sube; y si ni así entra, se achica con barra para bajar.
+function acomodarDockPanel(panel){
+  panel.style.top = ''; panel.style.bottom = ''; panel.style.maxHeight = ''; panel.style.overflowY = '';
+  const alto = window.innerHeight, margen = 10;
+  const r = panel.getBoundingClientRect();
+  if(r.height > alto - 2 * margen){ panel.style.maxHeight = (alto - 2 * margen) + 'px'; panel.style.overflowY = 'auto'; }
+  const r2 = panel.getBoundingClientRect();
+  if(r2.bottom > alto - margen){
+    const base = panel.offsetParent ? panel.offsetParent.getBoundingClientRect().top : 0;
+    panel.style.bottom = 'auto';
+    panel.style.top = (Math.max(margen, alto - margen - r2.height) - base) + 'px';
+  }
+}
 document.addEventListener('pointerdown', e => {
   if(e.target.closest('.dock-item')) return;
   document.querySelectorAll('.dock-panel').forEach(p => { p.hidden = true; });

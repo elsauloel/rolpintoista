@@ -248,3 +248,6 @@ button.persona.elegida{border-color:#e3b04b;box-shadow:0 0 0 2px #e3b04b inset;b
 .slot.por-tirar .vacio{border-color:var(--brass);color:var(--brass);animation:latePorTirar 1.4s ease-in-out infinite}
 .slot.por-tirar .falta{position:absolute;right:-6px;top:-8px;font-size:13px}
 @keyframes latePorTirar{50%{box-shadow:0 0 10px rgba(212,170,90,.6)}}
+
+/* 🔄 Pestaña con una versión vieja (2026-12-19) */
+#aviso-version{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#5a1d1d;border:2px solid #e0a040;border-radius:12px;color:var(--ivory);font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.6)}

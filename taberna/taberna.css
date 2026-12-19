@@ -18,6 +18,8 @@ h1{font:700 40px/1.05 Grenze,Georgia,serif;margin:0;color:var(--brass)}
 .monedas{position:relative;height:64px;width:72px;margin:0 auto}
 .moneda{position:absolute;left:8px;width:56px;height:16px;border-radius:50%;background:linear-gradient(#f4cf72,#b8862c);box-shadow:0 2px 0 #7d5a1b,0 3px 4px var(--shadow)}
 .pozo{font:700 24px/1 Grenze,serif;color:var(--brass);margin-top:4px}
+.apuesta-ronda{display:inline-block;margin-top:8px;padding:4px 14px;border-radius:999px;background:rgba(20,12,6,.75);border:1px solid var(--brass);font-size:15px;color:var(--ivory);white-space:nowrap}
+.apuesta-ronda b{color:#ffe08a;font:700 20px/1 Grenze,serif;margin-left:2px}
 .copa-txt{font-size:14px;color:var(--muted);margin-top:4px}
 .copa-txt b{color:var(--ivory)}
 

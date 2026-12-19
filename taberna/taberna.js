@@ -377,9 +377,9 @@ function pintarSala(){
   if(D.fase === 'espera') txt = 'Mesa abierta';
   else if(D.fase === 'sorteo') txt = D.sorteo && D.sorteo.ppt ? '<b>Piedra, papel o tijera</b>' : '<b>🎲 ¿Quién abre?</b>';
   else if(D.fase === 'apertura') txt = `<b>${esc(nombreSilla(D.abre))}</b> elige la entrada`;
-  else if(D.fase === 'apuesta') txt = `<b>${TC.COPA[Math.max(0, copaVista())] || ''}</b>${D.apuesta ? ` · hay que poner <b>${D.apuesta}</b>` : ''}`;
+  else if(D.fase === 'apuesta') txt = `<b>${TC.COPA[Math.max(0, copaVista())] || ''}</b>`;
   else txt = anim ? 'Levantando las copas…' : 'Mano terminada';
-  centro.innerHTML = `<div class="monedas">${mon}</div><div class="pozo">${enMano ? (D.fase === 'fin' ? (pozoVe ? `${pozoVe} en el pozo` : '🏆') : `${pozoHtml()} en el pozo`) : '🍺'}</div><div class="copa-txt">${txt}<br>${enMano ? `Mano ${D.mano} · entrada ${D.ante} · tope ${D.tope}` : `Mano ${D.mano + 1}`}${topeAntes}</div>`;
+  centro.innerHTML = `<div class="monedas">${mon}</div><div class="pozo">${enMano ? (D.fase === 'fin' ? (pozoVe ? `${pozoVe} en el pozo` : '🏆') : `${pozoHtml()} en el pozo`) : '🍺'}</div>${D.fase === 'apuesta' && !anim ? `<div class="apuesta-ronda" title="Lo que hay que poner para seguir en esta ronda">${D.apuesta ? `Apuesta de la ronda: <b>${D.apuesta}</b>` : 'Nadie subió: <b>se pasa gratis</b>'}</div>` : ''}<div class="copa-txt">${txt}<br>${enMano ? `Mano ${D.mano} · entrada ${D.ante} · tope ${D.tope}` : `Mano ${D.mano + 1}`}${topeAntes}</div>`;
   // Los lugares: los ocupados y uno libre (mínimo 4), repartidos alrededor de la mesa; yo, abajo.
   const n = Math.min(TC.MAX_SILLAS, Math.max(4, D.sillas.length + 1)), mi = mios()[0];
   const giro = mi != null ? mi : 0;

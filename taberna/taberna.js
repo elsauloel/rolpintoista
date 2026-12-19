@@ -292,7 +292,7 @@ async function rodar(valores, caras, espera){
 }
 
 // ---------- Dibujo ----------
-function pintar(){ pintarSala(); pintarPanel(); pintarGM(); pintarCronica(); celebrarSiToca(); }
+function pintar(){ pintarSala(); pintarPanel(); pintarGM(); pintarCronica(); pintarPillometro(); celebrarSiToca(); }
 // Redibujar un panel sin perder lo que se estaba escribiendo o eligiendo (cada jugada de otro lo vuelve a dibujar).
 function conservando(caja, fn){
   const antes = {};
@@ -388,14 +388,31 @@ function asientoHtml(s, i){
   const ponTxt = enJuego && tv ? `<div class="puso-borde" title="Lo que ${mio ? 'pusiste' : 'puso'} en esta mano">🪙 ${mio ? 'Pusiste' : 'Puso'} ${tv}</div>` : '';
   return `${ponTxt}${g ? `<div class="globo" style="animation-delay:-${Date.now() - (g.t0 || Date.now())}ms">${esc(g.txt)}</div>` : ''}<div class="nombre" title="${esc(s.n)}">${esc(s.n)}</div><div class="quien">${esc(quien)}</div>
     ${!mio && !soyGM ? '' : `<div class="fichas"><span class="vela"></span>${enJuego ? (mio ? 'Te quedan' : 'Le quedan') : (s.tipo === 'pj' ? 'Doblones' : 'Monedas')}: <b>${s.f}</b></div>`}
-    <div class="copas">${slots}</div><div class="puesto">${esc(puesto)}</div>${sumaTxt}${pilloHtml(s, mio)}`;
+    <div class="copas">${slots}</div><div class="puesto">${esc(puesto)}</div>${sumaTxt}${pilloHtml(s)}`;
 }
 // 🦊 El pillómetro en la tarjeta: lo positivo lo ven solo el dueño y el GM (las mañas que salen bien son secretas); lo negativo, todos.
-function pilloHtml(s, mio){
+function pilloHtml(s){   // en la tarjeta, solo para el GM (cada jugador tiene el suyo al costado de la pantalla)
   const v = s.pillo || 0;
-  if(!v || (v > 0 && !mio && !soyGM)) return '';
-  const t = TC.tituloPillo(v);
-  return `<div class="pillo ${v > 0 ? 'mas' : 'menos'}" title="${t ? esc(t) + ' · ' : ''}${v > 0 ? '+' : ''}${v} a la próxima maña"><span class="foco" style="animation-delay:-${Date.now() % 1100}ms"></span><b>${v > 0 ? '+' : ''}${v}</b>${t ? `<small>${esc(t)}</small>` : ''}</div>`;
+  if(!v || !soyGM) return '';
+  return `<div class="pillo-gm ${v > 0 ? 'mas' : 'menos'}" title="Pillómetro: ${esc(TC.tituloPillo(v))}">🦊 ${v > 0 ? '+' : ''}${v}</div>`;
+}
+// 🦊 El pillómetro de cada jugador, al costado de la pantalla (dueño, 2026-12-19): siete focos de feria de +3 (verde) a −3 (rojo); el del
+// medio, amarillo, siempre prendido. Se prenden del medio hasta donde estás.
+function pintarPillometro(){
+  let el = $('#pillometro');
+  const mias = D ? mios() : [];
+  if(!mias.length){ if(el) el.hidden = true; return; }
+  if(!el){ el = document.createElement('div'); el.id = 'pillometro'; document.body.appendChild(el); }
+  const v = D.sillas[mias[0]].pillo || 0, M = TC.PILLO_MAX, t = TC.tituloPillo(v);
+  const focos = [];
+  for(let k = M; k >= -M; k--){
+    const prendido = k === 0 || (v > 0 && k > 0 && k <= v) || (v < 0 && k < 0 && k >= v);
+    focos.push(`<span class="foco f${k < 0 ? 'm' + -k : k}${prendido ? ' on' : ''}${k === v ? ' aca' : ''}" title="${k > 0 ? '+' : ''}${k}"></span>`);
+  }
+  const html = `<div class="pm-tit">🦊</div>${focos.join('')}<div class="pm-num">${v > 0 ? '+' : ''}${v}</div>${t ? `<div class="pm-txt">${esc(t)}</div>` : ''}`;
+  if(el.dataset.v !== String(v)){ el.innerHTML = html; el.dataset.v = String(v); }
+  el.title = `Pillómetro: ${v > 0 ? '+' : ''}${v} a tu próxima maña`;
+  el.hidden = false;
 }
 // ¿Alguna de mis sillas sabe ese dado? (lo espió, o se lo mostraron)
 const sabeYo = (id, k) => !!D && mios().some(i => TC.sabe(D, D.sillas[i].id, id, k));
@@ -515,8 +532,7 @@ function mostrarMana(ev){
   const pts = v => `${Math.abs(v)} punto${Math.abs(v) === 1 ? '' : 's'} de pillo`;
   if(soyA && ev.pillo != null){
     if(ev.pasado){ tit = '🦊 ¡Te pasaste de pillo!'; txt += `<br>Pillómetro en <b>${ev.pillo}</b>${ev.multa ? `. Dejás ${ev.multa} en el pozo` : ''}.`; }
-    else if(ev.ok) txt += `<br>🔴 Tenés ${pts(ev.pillo)}: <b>+${ev.pillo}</b> a tu próxima maña.`;
-    else txt += `<br>Pillómetro en <b>${ev.pillo}</b>.`;
+    else if(ev.ok) txt += `<br>🟢 Tenés ${pts(ev.pillo)}: <b>+${ev.pillo}</b> a tu próxima maña.`;
   }
   else if(soyGM && ev.pasado) txt += `<br>🦊 Se pasó de pillo: de +${ev.antes} a ${ev.pillo}${ev.multa ? `, deja ${ev.multa}` : ''}.`;
   else if(ev.pasado && !soyA){ cartel(`🦊 ¡${a.n} se pasó de pillo!`); }

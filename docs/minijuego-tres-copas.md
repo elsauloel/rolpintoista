@@ -167,13 +167,15 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - **Nadie ve el oro de los demás** (dueño, 2026-12-19, por el robo del pozo): cada jugador ve solo sus monedas; las de los otros
   jugadores y las de los parroquianos, solo el GM. Al terminar la mano, el «+N / −N» de cada tarjeta también es solo para su dueño
   (y el GM), y la crónica ya no dice con cuánto se levanta alguien. El «Puso N» de los demás no cambia con lo robado.
-- **🦊 El pillómetro** (dueño, 2026-12-19, «hacerse el pillo»): cada maña que sale bien suma un punto de pillo, y **cada punto es +1 a
-  la tirada de tu próxima maña**. Se guarda mientras estés sentado (no se borra entre manos) y tiene títulos: Pillo (1), Muy pillo (2),
-  Re pillo (3), El más pillo de la mesa (5), Pillo de cuna (7), Leyenda pilla (10). Si te pescan con el pillómetro en positivo, **te
-  pasaste de pillo**: se da vuelta a negativo (+3 → −3), toda la mesa se entera y dejás de tu fondo en el pozo la mitad de la apuesta de
-  la ronda (o de la entrada, si nadie subió). En negativo es −1 por punto a tus mañas, se recupera de a uno por ronda de apuestas hasta
-  0, y si hacés una maña y ganás se da vuelta otra vez a positivo con el mismo valor (−3 → +3). Si te pescan sin puntos, baja uno.
-  - **Sin explicar de más** (dueño): el juego solo dice, al ganar, «Tenés N puntos de pillo: +N a tu próxima maña», con una lucecita
-    roja de feria al costado de la tarjeta; lo que pasa al perder se aprende jugando. La luz en positivo la ven solo el dueño y el GM
-    (las mañas que salen bien son secretas); apagada y en negativo, todos.
-- **Nombres sumados por el dueño** (2026-12-19): El enano Gavino, Coco Auto, Fabián Show (lista `NOMBRES_PARRO` en comun/tres-copas.js).
+- **🦊 El pillómetro** (dueño, 2026-12-19, «hacerse el pillo»; ajustado el mismo día): va de **−3 a +3** y se guarda mientras estés
+  sentado (no se borra entre manos). Cada maña que sale bien suma un punto (hasta +3), y **cada punto es +1 a la tirada de tus mañas**
+  (en negativo, −1). Títulos: Pillo, Muy pillo, El más pillo de la mesa; Pescado, Quemado, Ni el perro le cree.
+  - **Si te pescan con ventaja** (en positivo): **te pasaste de pillo**. Se da vuelta a negativo (+2 → −2), toda la mesa se entera y
+    dejás de tu fondo en el pozo la mitad de la apuesta de la ronda (o de la entrada, si nadie subió). **Si te pescan en 0 o en negativo,
+    no perdés puntos**: solo hay penalidad cuando tenías ventaja.
+  - En negativo se recupera de a uno por ronda de apuestas hasta 0; si hacés una maña y ganás, se da vuelta a positivo con el mismo
+    valor (−3 → +3).
+  - **Al costado de la pantalla** (solo el tuyo): siete focos de feria, de +3 arriba (verde) a −3 abajo (rojo); el del medio, amarillo,
+    siempre prendido. Se prenden del medio hasta donde estás, y el de tu valor titila. El GM ve el de cada uno en las tarjetas.
+  - **Sin explicar de más**: al ganar, el aviso solo dice «Tenés N puntos de pillo: +N a tu próxima maña»; lo demás se aprende jugando.
+- **Nombres sumados por el dueño** (2026-12-19): El enano Gavino, Coco Auto, Fabián Show, Billordo, Mirtha Legrand, El Pity, Iorio (lista `NOMBRES_PARRO` en comun/tres-copas.js).

@@ -47,7 +47,7 @@ const TresCopas = (() => {
     'Un soldado con una venda', 'Una moza de la taberna', 'Un bicho verde con antenas',
     'El Mosqui', 'Damián Rieme', 'Lautaro Rivero', 'Un paisano de boina y facón', 'Un sacerdote con olor a vino', 'Una paisana con su mate',
     'Una capitana pirata retirada', 'Una cantora de tangos', 'Un contrabandista de especias', 'Una monja que juega fuerte',
-    'El enano Gavino', 'Coco Auto', 'Fabián Show'];
+    'El enano Gavino', 'Coco Auto', 'Fabián Show', 'Billordo', 'Mirtha Legrand', 'El Pity', 'Iorio'];
 
   const FR = {
     pasa: ['{n} golpea la mesa con los nudillos y pasa.', '{n} pasa sin decir nada.', '{n} bosteza y pasa.'],
@@ -467,26 +467,20 @@ const TresCopas = (() => {
       else tic(D, q.id, `${q.n}: «¿Qué te vi? Ya ni me acuerdo…»`);
     }
   }
-  // 🦊 El pillómetro (dueño, 2026-12-19, «hacerse el pillo»): cada maña que sale bien suma un punto (se guarda toda la mesa, no se borra
-  // entre manos) y sube el título. Si te pescan con el pillómetro en positivo, «te pasaste de pillo»: se da vuelta a negativo y dejás de tu
-  // fondo en el pozo la mitad de la apuesta de la ronda (o de la entrada, si nadie subió). Si te pescan sin puntos, baja uno.
-  // En negativo se recupera de a uno por ronda de apuestas hasta llegar a 0; y si en negativo hacés una maña y ganás, se da vuelta otra
-  // vez: volvés a positivo con el mismo valor (de −3 a +3). Cada punto es +1 (o −1) a la tirada de tus mañas (`bono`).
-  const PILLO = [[10, 'Leyenda pilla'], [7, 'Pillo de cuna'], [5, 'El más pillo de la mesa'], [3, 'Re pillo'], [2, 'Muy pillo'], [1, 'Pillo'],
-    [0, ''], [-2, 'Pescado'], [-4, 'Quemado'], [-6, 'Ni el perro le cree']];
-  function tituloPillo(v){
-    v = Number(v) || 0;
-    if(v > 0) return (PILLO.find(([n]) => v >= n) || [0, ''])[1];
-    if(v < 0) return (PILLO.filter(([n]) => n < 0 && v <= n).pop() || [0, 'Pescado'])[1];
-    return '';
-  }
-  // Cada punto de pillo es +1 (o −1, en negativo) a la tirada de la próxima maña.
+  // 🦊 El pillómetro (dueño, 2026-12-19, «hacerse el pillo»): va de −3 a +3 y se guarda mientras estés sentado (no se borra entre manos).
+  // Cada maña que sale bien suma uno (hasta +3). Si te pescan con el pillómetro en positivo, «te pasaste de pillo»: se da vuelta a negativo
+  // (+2 → −2) y dejás de tu fondo en el pozo la mitad de la apuesta de la ronda (o de la entrada, si nadie subió). Si te pescan en 0 o en
+  // negativo, no pasa nada más. En negativo se recupera de a uno por ronda de apuestas hasta 0, y si hacés una maña y ganás se da vuelta
+  // otra vez a positivo con el mismo valor (−3 → +3). Cada punto es +1 (o −1) a la tirada de tus mañas (`bono`).
+  const PILLO_MAX = 3;
+  const PILLO = {1: 'Pillo', 2: 'Muy pillo', 3: 'El más pillo de la mesa', '-1': 'Pescado', '-2': 'Quemado', '-3': 'Ni el perro le cree'};
+  const tituloPillo = v => PILLO[Math.max(-PILLO_MAX, Math.min(PILLO_MAX, Number(v) || 0))] || '';
   const bono = s => s.pillo || 0;
   function pillar(D, i, ok){
     const s = D.sillas[i], antes = s.pillo || 0;
     if(ok && antes < 0){ s.pillo = -antes; return {pillo: s.pillo, vuelta: true}; }   // pillo en negativo que gana: se da vuelta a positivo
-    if(ok){ s.pillo = antes + 1; return {pillo: s.pillo}; }
-    if(antes <= 0){ s.pillo = antes - 1; return {pillo: s.pillo}; }
+    if(ok){ s.pillo = Math.min(PILLO_MAX, antes + 1); return {pillo: s.pillo}; }
+    if(antes <= 0) return {pillo: antes};
     s.pillo = -antes;
     const multa = Math.min(Math.floor((D.apuesta > 0 ? D.apuesta : D.ante) / 2), s.f);
     if(multa > 0){ s.f -= multa; s.total += multa; D.pozo += multa; }
@@ -601,6 +595,6 @@ const TresCopas = (() => {
   }
   return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
     suma, vivos, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
-    PPT, sabe, vecinos, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, tituloPillo, puedeSortear, iniciarSorteo, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla};
+    PPT, sabe, vecinos, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla};
 })();
 if(typeof module !== 'undefined') module.exports = TresCopas;

@@ -473,7 +473,7 @@ const TresCopas = (() => {
   // negativo, no pasa nada más. En negativo se recupera de a uno por ronda de apuestas hasta 0, y si hacés una maña y ganás se da vuelta
   // otra vez a positivo con el mismo valor (−3 → +3). Cada punto es +1 (o −1) a la tirada de tus mañas (`bono`).
   const PILLO_MAX = 3;
-  const PILLO = {1: 'Pillo', 2: 'Muy pillo', 3: 'El más pillo de la mesa', '-1': 'Pescado', '-2': 'Quemado', '-3': 'Ni el perro le cree'};
+  const PILLO = {1: 'Pillo', 2: 'Zarpado', 3: 'El más capito', '-1': 'Medio pete', '-2': 'Nabo', '-3': 'Loser'};   // (dueño, 2026-12-19)
   const tituloPillo = v => PILLO[Math.max(-PILLO_MAX, Math.min(PILLO_MAX, Number(v) || 0))] || '';
   const bono = s => s.pillo || 0;
   function pillar(D, i, ok){

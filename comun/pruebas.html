@@ -149,7 +149,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=paso1219h"></script>
+<script src="tres-copas.js?v=nombres1219"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -16470,6 +16470,12 @@ grupo('Tres copas');
     F.sillas[0].d[0] = 15; F.sillas[0].x[0] = 0;
     TresCopas.volverATirar(F, 0, seq(0.1, 0.9, 0.2));   // pescado, tira 5: se queda con 5
     igual(F.sillas[0].d[0], 5);
+  });
+  prueba('taberna · cada nombre de parroquiano trae su personalidad sugerida, y el nombre al azar sale de la elegida', () => {
+    cierto(TresCopas.NOMBRES_PARRO.every(n => TresCopas.PERSONAS[TresCopas.PERS_DE[n]]));
+    igual([TresCopas.PERS_DE['Mirtha Legrand'], TresCopas.PERS_DE['El Pity'], TresCopas.PERS_DE['El Mosqui']], ['rico', 'borracho', 'ventajera']);
+    const D = TresCopas.mesaNueva({});
+    for(let k = 0; k < 5; k++) igual(TresCopas.PERS_DE[TresCopas.nombreParro(D, semilla(k + 2), 'timbero')], 'timbero');
   });
   prueba('taberna · ubicación al azar: cambia el orden, no en medio de la mano, y avisa de dónde venía cada uno', () => {
     const D = enMano([30, 30, 30, 30]);

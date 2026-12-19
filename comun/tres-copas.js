@@ -49,6 +49,17 @@ const TresCopas = (() => {
     'Una capitana pirata retirada', 'Una cantora de tangos', 'Un contrabandista de especias', 'Una monja que juega fuerte',
     'El enano Gavino', 'Coco Auto', 'Fabián Show', 'Billordo', 'Mirtha Legrand', 'El Pity', 'Iorio'];
 
+  // La personalidad sugerida de cada nombre (dueño, 2026-12-19): el GM la puede cambiar antes de sentarlo.
+  const PERS_DE = {};
+  Object.entries({
+    borracho: ['Un viejo lobo de mar', 'Un sacerdote con olor a vino', 'Una vieja con dos dientes', 'El Pity', 'Fabián Show', 'Un gordo sudado', 'Coco Auto', 'El enano Gavino'],
+    rico: ['Mirtha Legrand', 'Una señora con sombrero', 'Un mercader pelado', 'Una capitana pirata retirada', 'Una gitana con anillos', 'Una mujer voluptuosa'],
+    bocon: ['Iorio', 'Un marinero con un loro', 'Una moza de la taberna', 'Una cantora de tangos', 'Una paisana con su mate', 'Billordo', 'Lautaro Rivero'],
+    ventajera: ['El Tuerto', 'Un tipo con un garfio', 'Un contrabandista de especias', 'Un cura sospechoso', 'Una encapuchada', 'Un personaje misterioso', 'El Mosqui'],
+    timbero: ['Una monja que juega fuerte', 'Un paisano de boina y facón', 'Un soldado con una venda', 'Una pelirroja tatuada', 'Un bicho verde con antenas'],
+    prudente: ['Un enano barbudo', 'Un robot oxidado', 'Un pibe flaquito', 'Damián Rieme'],
+  }).forEach(([k, ns]) => ns.forEach(n => { PERS_DE[n] = k; }));
+
   const FR = {
     pasa: ['{n} golpea la mesa con los nudillos y pasa.', '{n} pasa sin decir nada.', '{n} bosteza y pasa.'],
     iguala: ['{n} pone {m} y no dice nada.', '{n} iguala con cara de póker.', '{n} empuja sus monedas al centro: {m}.'],
@@ -626,9 +637,10 @@ const TresCopas = (() => {
     if((s.d[k] + (s.x[k] || 0) < CARAS[k] / 2 && rnd() < 0.6) || !p.vecinos.length) return iniciarMana(D, i, 'tirar');
     return iniciarMana(D, i, 'espiar', {b: azar(p.vecinos, rnd)});
   }
-  function nombreParro(D, rnd){
+  function nombreParro(D, rnd, pers){   // con `pers`: primero uno de esa personalidad
     const usados = new Set(D.sillas.map(s => s.n));
-    const libres = NOMBRES_PARRO.filter(n => !usados.has(n));
+    const todos = NOMBRES_PARRO.filter(n => !usados.has(n)), deEsa = todos.filter(n => PERS_DE[n] === pers);
+    const libres = deEsa.length ? deEsa : todos;
     return libres.length ? azar(libres, rnd) : 'Parroquiano ' + (D.sillas.length + 1);
   }
 
@@ -695,6 +707,6 @@ const TresCopas = (() => {
   }
   return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
     suma, vivos, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
-    PPT, sabe, vecinos, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, iniciarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas};
+    PPT, sabe, vecinos, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, iniciarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE};
 })();
 if(typeof module !== 'undefined') module.exports = TresCopas;

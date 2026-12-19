@@ -908,8 +908,8 @@ function pintarGM0(){
     <div class="personas">${Object.entries(TC.PERSONAS).map(([k, P]) => `<button type="button" class="persona${k === persElegida ? ' elegida' : ''}" data-pers="${k}">
       <b>${P.icono} ${esc(P.nombre)}</b><span>${esc(P.desc)}</span></button>`).join('')}</div>
     <div class="fila"><input type="text" id="in-nombre-parro" maxlength="30" value="" placeholder="Nombre: tocá para elegir (vacío = al azar)" title="Cómo lo ven los jugadores: elegí uno de la lista o escribí otro" list="nombres-parro" style="width:240px">
-      <button type="button" class="mini" id="btn-nombre-azar" title="Pone un nombre de la lista al azar (podés volver a tirar o cambiarlo)">🎲 Al azar</button>
-      <datalist id="nombres-parro">${TC.NOMBRES_PARRO.filter(x => !D.sillas.some(s => s.n === x)).map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+      <button type="button" class="mini" id="btn-nombre-azar" title="Un nombre al azar de la personalidad marcada (podés volver a tirar o cambiarlo)">🎲 Al azar</button>
+      <datalist id="nombres-parro">${TC.NOMBRES_PARRO.filter(x => !D.sillas.some(s => s.n === x)).map(x => `<option value="${esc(x)}"${TC.PERS_DE[x] ? ` label="${esc(TC.PERSONAS[TC.PERS_DE[x]].icono + ' ' + TC.PERSONAS[TC.PERS_DE[x]].nombre)}"` : ''}>`).join('')}</datalist>
       <label style="margin:0">con <input type="number" id="in-parro" min="1" value="${montoParro(persElegida)}" title="Sugerido según su personalidad y lo que trajeron los jugadores sentados: cambialo si querés"> monedas</label>
       <button id="btn-parro" ${D.sillas.length >= TC.MAX_SILLAS ? 'disabled' : ''}>🪑 Sentarlo</button></div>
     <p class="chico">Los jugadores solo ven el nombre: la personalidad la sabés vos.</p>`
@@ -927,21 +927,27 @@ function pintarGM0(){
       ${D.fase === 'sorteo' || D.fase === 'apertura' ? '<button id="btn-apurar-sorteo" title="Tira, elige o pone la entrada por los que no contestan">⏩ Apurar el sorteo</button>' : ''}
       <button class="peligro" id="btn-cerrar">Cerrar la mesa</button>
     </div>`;
-  p.querySelectorAll('[data-pers]').forEach(b => { b.onclick = () => {
-    persElegida = b.dataset.pers;
-    p.querySelectorAll('[data-pers]').forEach(x => x.classList.toggle('elegida', x === b));
+  const elegirPers = k => {
+    if(!TC.PERSONAS[k]) return;
+    persElegida = k;
+    p.querySelectorAll('[data-pers]').forEach(x => x.classList.toggle('elegida', x.dataset.pers === k));
     if($('#in-parro')){ $('#in-parro').value = montoParro(persElegida, true); delete $('#in-parro').dataset.tocado; }
-  }; });
+  };
+  p.querySelectorAll('[data-pers]').forEach(b => { b.onclick = () => elegirPers(b.dataset.pers); });
+  // Cada nombre trae su personalidad sugerida (dueño, 2026-12-19); se puede cambiar tocando otra.
+  if($('#in-nombre-parro')) $('#in-nombre-parro').addEventListener('input', e => { const k = TC.PERS_DE[e.target.value.trim()]; if(k && k !== persElegida) elegirPers(k); });
   if($('#btn-nombre-azar')) $('#btn-nombre-azar').onclick = () => {
     const campo = $('#in-nombre-parro'), libres = TC.NOMBRES_PARRO.filter(x => x !== campo.value && !D.sillas.some(s => s.n === x));
     if(!libres.length) return;
-    campo.value = libres[Math.floor(Math.random() * libres.length)]; campo.dataset.tocado = '1';
+    const deEsa = libres.filter(x => TC.PERS_DE[x] === persElegida), lista = deEsa.length ? deEsa : libres;   // primero, de la personalidad marcada
+    campo.value = lista[Math.floor(Math.random() * lista.length)]; campo.dataset.tocado = '1';
+    if(TC.PERS_DE[campo.value] && TC.PERS_DE[campo.value] !== persElegida) elegirPers(TC.PERS_DE[campo.value]);
   };
   if($('#btn-parro')) $('#btn-parro').onclick = () => {
     const f = Math.max(1, Math.round(num($('#in-parro').value) || 40)), pers = persElegida;
     const campo = $('#in-nombre-parro'), n = (campo.value || '').trim(); delete campo.dataset.tocado;
     montoVisto = null; delete $('#in-parro').dataset.tocado;
-    conMesa(M => TC.sentar(M, TC.silla({tipo: 'parro', n: n && !M.sillas.some(x => x.n === n) ? n : TC.nombreParro(M), f, pers}))).then(avisar);
+    conMesa(M => TC.sentar(M, TC.silla({tipo: 'parro', n: n && !M.sillas.some(x => x.n === n) ? n : TC.nombreParro(M, null, pers), f, pers}))).then(avisar);
   };
   p.querySelectorAll('[data-gm-mover]').forEach(b => { b.onclick = () => conMesa(M => TC.moverSilla(M, b.dataset.gmMover, Number(b.dataset.paso))).then(avisar); });
   p.querySelectorAll('[data-gm-editar]').forEach(b => { b.onclick = () => { soltarEdicion(); editandoSilla = editandoSilla === b.dataset.gmEditar ? '' : b.dataset.gmEditar; pintarGM(); }; });

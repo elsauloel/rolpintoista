@@ -234,7 +234,7 @@ button.persona.elegida{border-color:#e3b04b;box-shadow:0 0 0 2px #e3b04b inset;b
 @media(prefers-reduced-motion:reduce){.dado-duelo.gira,.aviso-mana.con-duelo .veredicto{animation:none;opacity:1}}
 .aviso-mana .dado-duelo{color:#2a1a0e;font:700 26px/1 Grenze,serif}
 #pillometro .pm-cara{font-size:22px;line-height:1}
-.slot .ojo.rojo{filter:drop-shadow(0 0 4px #ff2a1a) sepia(1) saturate(8) hue-rotate(-30deg);animation:ojoRojo 1.6s ease-in-out infinite}
-.slot.visto-por .dado{box-shadow:0 0 0 2px #ff4a3a,0 0 12px #ff4a3a}
+.slot .ojo.rojo{top:4px;right:-14px;width:22px;height:22px;display:grid;place-items:center;font-size:13px;line-height:1;border-radius:50%;background:radial-gradient(circle,#ff5a4a,#b3140c);box-shadow:0 0 0 2px #2a0a06,0 0 10px #ff2a1a;filter:none;animation:ojoRojo 1.6s ease-in-out infinite;cursor:help}
+.slot.visto-por .dado{filter:drop-shadow(0 0 2px #ff4a3a) drop-shadow(0 0 5px #ff4a3a)}
 @keyframes ojoRojo{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
 @media(prefers-reduced-motion:reduce){.slot .ojo.rojo{animation:none}}

@@ -417,7 +417,10 @@ function asientoHtml(s, i){
     const sabido = !mio && !revela && k < 2 && sabeYo(s.id, k);   // 🫣 lo espié (o me lo mostró al pescarme)
     const ve = k === 2 || mio || revela || (soyGM && s.tipo === 'parro') || sabido;   // el GM ve siempre los dados de sus parroquianos
     const casaRodando = anim && anim.casa && k === anim.copa;
-    if(!ve) return `<div class="slot"><div class="cubilete"></div></div>`;
+    if(!ve){   // el GM no ve el dado de un personaje, pero sí si alguien se lo vio (👁 rojo)
+      const vp = soyGM ? [...new Set((D.sabe || []).filter(x => x.de === s.id && x.k === k).map(x => nombreSilla(x.q)))] : [];
+      return `<div class="slot${vp.length ? ' visto-por' : ''}"${vp.length ? ` title="${esc('Visto por ' + vp.join(', '))}"` : ''}><div class="cubilete"></div>${vp.length ? '<span class="ojo rojo">👁</span>' : ''}</div>`;
+    }
     const extra = s.x[k] && !casaRodando ? `<span class="extra" title="¡Invita la casa! Volvió a tirar">+${s.x[k]}</span>` : '';
     const tapado = k < 2 && !revela;
     // 👁 rojo (dueño, 2026-12-19): mi dado que alguien vio (me pescaron espiando y se lo mostré). Lo ve el dueño del dado y el GM.

@@ -169,7 +169,7 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   (y el GM), y la crónica ya no dice con cuánto se levanta alguien. El «Puso N» de los demás no cambia con lo robado.
 - **🦊 El pillómetro** (dueño, 2026-12-19, «hacerse el pillo»; ajustado el mismo día): va de **−3 a +3** y se guarda mientras estés
   sentado (no se borra entre manos). Cada maña que sale bien suma un punto (hasta +3), y **cada punto es +1 a la tirada de tus mañas**
-  (en negativo, −1). Rangos (dueño): +3 El más capito, +2 Zarpado, +1 Pillo, 0 nada, −1 Medio pete, −2 Nabo, −3 Loser.
+  (en negativo, −1). Rangos (dueño): +3 El más capito, +2 Zarpado, +1 Pillo, 0 nada, −1 Medio pete, −2 Salame, −3 Pobre diablo.
   - **Si te pescan con ventaja** (en positivo): **te pasaste de pillo**. Se da vuelta a negativo (+2 → −2), toda la mesa se entera y
     dejás de tu fondo en el pozo la mitad de la apuesta de la ronda (o de la entrada, si nadie subió). **Si te pescan en 0 o en negativo,
     no perdés puntos**: solo hay penalidad cuando tenías ventaja.

@@ -647,6 +647,19 @@ const TresCopas = (() => {
     if(pers && PERSONAS[pers]) s.pers = pers;
     return {ok: true};
   }
+  // Entre manos, un personaje trae más doblones de su ficha a la mesa o se guarda parte (dueño, 2026-12-19). `f`: lo que queda en la mesa.
+  // La ficha guarda todo: a la mesa solo va lo que se arriesga, y al final de cada mano llega la diferencia. Que la ficha alcance lo mira la pantalla.
+  function cambiarFondo(D, id, f){
+    const s = D.sillas.find(x => x.id === id);
+    if(!s || s.tipo !== 'pj') return {error: 'No es un personaje de la mesa.'};
+    if(D.fase === 'apuesta' && s.juega) return {error: 'En medio de la mano no: esperá a que termine.'};
+    if(D.fase === 'fin' && !D.liquidada) return {error: 'Falta que el tabernero pague la mano.'};
+    const nf = Math.max(0, Math.round(Number(f) || 0));
+    if(nf === s.f) return {ok: true};
+    log(D, nf > s.f ? `${s.n} trae más doblones a la mesa.` : `${s.n} se guarda parte de sus doblones.`);
+    s.fIni += nf - s.f; s.f = nf;   // lo de la mano pasada ya se pagó: que el +N / −N no cambie
+    return {ok: true};
+  }
   // El GM cambia de lugar a alguien (paso = -1 o +1 en la ronda de la mesa). No en medio de una mano: el turno va por lugar.
   function moverSilla(D, id, paso){
     if(D.fase === 'apuesta') return {error: 'Hay una mano en juego: se cambia de lugar al terminarla.'};
@@ -659,8 +672,29 @@ const TresCopas = (() => {
     D.ganan = gan.map(pos).filter(k => k >= 0); D.dealer = Math.max(0, pos(dea));
     return {ok: true};
   }
+  // 🎲 Ubicación al azar (dueño, 2026-12-19): el GM mezcla los lugares mientras se arma la mesa. `D.mezcla` le dice a las pantallas
+  // de dónde venía cada uno, para la animación.
+  function mezclarSillas(D, rnd){
+    if(D.fase === 'apuesta') return {error: 'Hay una mano en juego: se mezcla al terminarla.'};
+    const n = D.sillas.length;
+    if(n < 2) return {error: 'Hacen falta dos en la mesa.'};
+    rnd = rnd || Math.random;
+    const ids = D.sillas.map(x => x.id), gan = D.ganan.map(k => ids[k]), dea = ids[D.dealer];
+    let orden;
+    for(let t = 0; t < 20; t++){   // que cambie algo (con dos, es darlos vuelta)
+      orden = D.sillas.slice();
+      for(let i = n - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [orden[i], orden[j]] = [orden[j], orden[i]]; }
+      if(orden.some((x, i) => x.id !== ids[i])) break;
+    }
+    D.sillas = orden;
+    const pos = x => D.sillas.findIndex(y => y.id === x);
+    D.ganan = gan.map(pos).filter(k => k >= 0); D.dealer = Math.max(0, pos(dea));
+    D.mezcla = {n: ((D.mezcla || {}).n || 0) + 1, antes: ids};
+    log(D, '🎲 El tabernero mezcla los lugares.');
+    return {ok: true};
+  }
   return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
     suma, vivos, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
-    PPT, sabe, vecinos, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, iniciarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla};
+    PPT, sabe, vecinos, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, iniciarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas};
 })();
 if(typeof module !== 'undefined') module.exports = TresCopas;

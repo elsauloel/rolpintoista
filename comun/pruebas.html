@@ -149,7 +149,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=paso1219f"></script>
+<script src="tres-copas.js?v=paso1219h"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -16470,6 +16470,27 @@ grupo('Tres copas');
     F.sillas[0].d[0] = 15; F.sillas[0].x[0] = 0;
     TresCopas.volverATirar(F, 0, seq(0.1, 0.9, 0.2));   // pescado, tira 5: se queda con 5
     igual(F.sillas[0].d[0], 5);
+  });
+  prueba('taberna · ubicación al azar: cambia el orden, no en medio de la mano, y avisa de dónde venía cada uno', () => {
+    const D = enMano([30, 30, 30, 30]);
+    cierto(!!TresCopas.mezclarSillas(D).error);
+    D.fase = 'espera';
+    const antes = D.sillas.map(s => s.id);
+    igual(TresCopas.mezclarSillas(D, semilla(3)).ok, true);
+    cierto(D.sillas.map(s => s.id).join() !== antes.join());
+    igual([D.mezcla.n, D.mezcla.antes, D.sillas.map(s => s.id).sort()], [1, antes, antes.slice().sort()]);
+  });
+  prueba('taberna · entre manos se traen o se guardan doblones (no en medio de la mano)', () => {
+    const D = enMano([30, 30]);
+    const id = D.sillas[0].id;
+    D.sillas[0].tipo = 'pj';
+    cierto(!!TresCopas.cambiarFondo(D, id, 50).error);   // en medio de la mano, no
+    D.fase = 'fin'; D.liquidada = true; D.sillas[0].f = 40; D.sillas[0].fIni = 30;
+    igual(TresCopas.cambiarFondo(D, id, 60).ok, true);
+    igual([D.sillas[0].f, D.sillas[0].f - D.sillas[0].fIni], [60, 10]);   // el +10 de la mano pasada no cambia
+    TresCopas.cambiarFondo(D, id, 5);
+    igual(D.sillas[0].f, 5);
+    cierto(/guarda/.test(D.log[0]) && !/5/.test(D.log[0]));   // la crónica no dice cuánto
   });
   prueba('mañas · volver a tirar: si te pescan, el castigo es volver a tirar el d20 (el dado más grande), no el que querías', () => {
     const D = enMano([30, 30]);

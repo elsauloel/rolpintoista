@@ -192,3 +192,5 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - **⚡ Juegan solos**: es un botón grande en el panel del tabernero; se prende y apaga en cualquier momento, también en medio de la mano.
 - **Quién soy**: el encabezado muestra tu usuario y tus personajes sentados (⭐); tu tarjeta tiene marco y fondo verde agua y dice «⭐ Vos».
 - **Uno solo para abrir**: si el único que puede tirar para abrir es uno (el otro abrió la mano anterior), la crónica lo dice: «X es el único que puede abrir: no hace falta tirar».
+- **➕➖ Doblones entre manos** (dueño): sentado, fuera de una mano en juego, cada jugador puede **traer más de su ficha** (hasta lo que tiene en la ficha) o **guardar parte** en la ficha, sin levantarse. La crónica avisa que trajo o guardó, sin decir cuánto (el oro de cada uno es secreto).
+- **🎲 Ubicación al azar** (dueño): botón en el panel del tabernero mientras se arma la mesa (no en medio de una mano). Mezcla los lugares y en todas las pantallas las tarjetas dan vueltas alrededor de la mesa, girando como un rodillo, y frenan cada una en su lugar nuevo.

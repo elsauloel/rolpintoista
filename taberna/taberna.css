@@ -81,6 +81,8 @@ button.ayuda{min-width:42px;padding:0;border-radius:50%;font:700 20px/1 Grenze,s
 .chico{font-size:14px;color:var(--muted)}
 .tope-mesa{border:1px solid var(--borde,#a77b3c);border-radius:8px;padding:6px 10px;background:rgba(200,150,60,.12);font-size:17px}
 .priv{margin-top:12px;background:rgba(220,171,79,.12);border:1px solid rgba(220,171,79,.45);border-radius:10px;padding:10px 12px}
+.priv .fondo{margin-top:8px;gap:6px;align-items:center}
+.priv .fondo input{width:70px}
 .fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 input[type=number],input[type=text],select{font:16px "Alegreya Sans",sans-serif;min-height:42px;padding:0 10px;border-radius:10px;border:1px solid #6a4a28;background:#1b120b;color:var(--ink)}
 input[type=number]{width:90px}

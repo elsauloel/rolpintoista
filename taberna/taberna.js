@@ -292,6 +292,42 @@ async function rodar(valores, caras, espera){
 }
 
 // ---------- Dibujo ----------
+// 🎲 La mezcla de lugares (dueño, 2026-12-19: «las tarjetas mezclándose, cambiándose de lugar, girando en rodillo»): cada tarjeta sale de
+// su lugar viejo, da casi dos vueltas alrededor de la mesa girando sobre sí misma y frena en el nuevo, cada una a su ritmo.
+const angDe = new Map();
+let mezclaVista = null, mezclaAnim = null;
+function mezclaSiToca(){
+  const mz = D && D.mezcla;
+  if(!mz){ mezclaVista = 0; return; }
+  if(mezclaVista == null){ mezclaVista = mz.n; return; }   // al entrar no se anima lo viejo
+  if(mz.n === mezclaVista){ if(mezclaAnim) moverMezcla(); return; }
+  mezclaVista = mz.n;
+  const n = Math.min(TC.MAX_SILLAS, Math.max(4, D.sillas.length + 1));
+  const miViejo = mz.antes.findIndex(id => D.sillas.some(s => s.id === id && s.tipo === 'pj' && s.uid === yo));
+  const giroV = miViejo >= 0 ? miViejo : 0, desde = new Map();
+  mz.antes.forEach((id, i) => desde.set(id, Math.PI / 2 + ((i - giroV + n) % n) * 2 * Math.PI / n));
+  if(sinMovimiento()) return;
+  mezclaAnim = {t0: performance.now(), desde, dur: new Map(D.sillas.map(s => [s.id, 2200 + Math.random() * 900])), vueltas: new Map(D.sillas.map(s => [s.id, 1 + Math.floor(Math.random() * 2)]))};
+  requestAnimationFrame(cuadroMezcla);
+}
+function cuadroMezcla(){ if(!mezclaAnim) return; moverMezcla(); if(mezclaAnim) requestAnimationFrame(cuadroMezcla); }
+function moverMezcla(){
+  const A = mezclaAnim, ahora = performance.now();
+  let vivas = 0;
+  document.querySelectorAll('#sala .asiento[data-sid]').forEach(el => {
+    const id = el.dataset.sid, fin = angDe.get(id), ini = A.desde.has(id) ? A.desde.get(id) : fin;
+    if(fin == null) return;
+    const t = Math.min(1, (ahora - A.t0) / A.dur.get(id) || 1);
+    if(t < 1) vivas++;
+    const e = 1 - Math.pow(1 - t, 3);   // frena al final
+    let d = fin - ini; while(d < 0) d += 2 * Math.PI;
+    const ang = ini + (d + 2 * Math.PI * (A.vueltas.get(id) || 1)) * e;
+    el.style.left = (50 + 41 * Math.cos(ang)) + '%'; el.style.top = (50 + 41 * Math.sin(ang)) + '%';
+    el.style.transform = t < 1 ? `translate(-50%,-50%) rotateY(${(1 - e) * 1080}deg) scale(${1 - .18 * Math.sin(Math.PI * t)})` : '';
+    el.style.zIndex = t < 1 ? 5 : '';
+  });
+  if(!vivas) mezclaAnim = null;
+}
 // Quién soy, en el encabezado (dueño, 2026-12-19: «en ningún lado de la pantalla dice nombre de usuario ni nombre del personaje»).
 function pintarQuienSoy(){
   const el = $('#quien-soy'); if(!el) return;
@@ -299,7 +335,7 @@ function pintarQuienSoy(){
   const usuario = (fbMiembro && fbMiembro.nombre) || '';
   el.innerHTML = `${usuario ? `<span>👤 ${esc(usuario)}</span>` : ''}${soyGM ? '<span>🍺 Tabernero</span>' : ''}${mias.map(n => `<span class="pj">⭐ ${esc(n)}</span>`).join('')}${!soyGM && !mias.length ? '<span class="chico">sin sentarte</span>' : ''}`;
 }
-function pintar(){ pintarQuienSoy(); pintarSala(); pintarPanel(); pintarGM(); pintarCronica(); pintarPillometro(); celebrarSiToca(); }
+function pintar(){ pintarQuienSoy(); pintarSala(); mezclaSiToca(); pintarPanel(); pintarGM(); pintarCronica(); pintarPillometro(); celebrarSiToca(); }
 // Redibujar un panel sin perder lo que se estaba escribiendo o eligiendo (cada jugada de otro lo vuelve a dibujar).
 function conservando(caja, fn){
   const antes = {};
@@ -329,6 +365,7 @@ function pintarSala(){
     });
   }
   sala.querySelectorAll('.asiento,.silla-vacia').forEach(e => e.remove());
+  angDe.clear();
   const centro = $('#centro');
   if(!D){ centro.innerHTML = `<div class="copa-txt">La mesa está vacía.<br>${soyGM ? 'Abrila desde el panel.' : 'El tabernero (el GM) todavía no la abrió.'}</div>`; return; }
   const enMano = D.fase === 'apuesta' || D.fase === 'fin';
@@ -352,6 +389,7 @@ function pintarSala(){
     const s = D.sillas[i];
     const el = document.createElement('div');
     el.style.left = x + '%'; el.style.top = y + '%';
+    if(s){ el.dataset.sid = s.id; angDe.set(s.id, ang); }
     if(!s){ el.className = 'silla-vacia'; sala.appendChild(el); continue; }
     el.className = 'asiento' + (s.tipo === 'pj' && s.uid === yo ? ' mio' : '') + (D.fase === 'apuesta' && D.turno === i && !anim ? ' turno' : '')
       + (s.juega && s.fuera ? ' fuera' : '') + (!s.juega && enMano ? ' espera' : '') + (D.fase === 'fin' && !anim && D.ganan.includes(i) ? ' gana' : '');
@@ -505,7 +543,10 @@ function pintarPanel0(){
   }
   // Mis sillas
   if(yoSillas.length){
-    h += yoSillas.map(i => { const s = D.sillas[i]; return `<div class="priv">${esc(s.n)}: tenés <b>${s.f}</b> doblones en la mesa${s.fIni && (D.fase === 'apuesta' || D.fase === 'fin') ? ` (empezaste la mano con ${s.fIni})` : ''}. <button class="mini" data-levantar="${esc(s.id)}">Levantarme</button></div>`; }).join('');
+    h += yoSillas.map(i => { const s = D.sillas[i]; return `<div class="priv">${esc(s.n)}: tenés <b>${s.f}</b> doblones en la mesa${s.fIni && (D.fase === 'apuesta' || D.fase === 'fin') ? ` (empezaste la mano con ${s.fIni})` : ''}. <button class="mini" data-levantar="${esc(s.id)}">Levantarme</button>
+      ${(D.fase === 'apuesta' && s.juega) || (D.fase === 'fin' && !D.liquidada) || anim ? '' : `<div class="fila fondo"><input type="number" min="1" value="10" data-fondo-n="${esc(s.id)}" title="Cuántos doblones">
+        <button class="mini" data-fondo="${esc(s.id)}" data-signo="1" title="Los trae de la ficha de ${esc(s.n)}">➕ Traer de la ficha</button>
+        <button class="mini" data-fondo="${esc(s.id)}" data-signo="-1" title="Vuelven a quedar solo en la ficha">➖ Guardar en la ficha</button></div>`}</div>`; }).join('');
   }
   // Sentarse
   const libres = misFichas.filter(f => !D.sillas.some(s => s.tipo === 'pj' && s.fichaId === f.id));
@@ -713,6 +754,7 @@ function conectarPanel(){
   document.querySelectorAll('[data-entrada]').forEach(b => { b.onclick = () => { const e = $('#in-entrada'); if(e){ e.value = b.dataset.entrada; e.dataset.tocado = '1'; } }; });
   on('#btn-sentar', sentarme);
   document.querySelectorAll('[data-levantar]').forEach(b => { b.onclick = () => levantarse(b.dataset.levantar); });
+  document.querySelectorAll('[data-fondo]').forEach(b => { b.onclick = () => cambiarFondo(b.dataset.fondo, Number(b.dataset.signo) < 0 ? -1 : 1); });
   const sel = $('#sel-ficha');
   if(sel){ sel.onchange = () => mirarBolsa(sel.value); mirarBolsa(sel.value); }
 }
@@ -782,6 +824,21 @@ async function sentarme(){
   if(traer > b) return toast(`Ese personaje tiene ${b} DDE.`);
   const f = misFichas.find(x => x.id === fichaId);
   avisar(await conMesa(M => TC.sentar(M, TC.silla({tipo: 'pj', uid: yo, fichaId, n: f ? f.nombre : 'Personaje', f: traer}))));
+}
+// ➕➖ Entre manos: traer más doblones de la ficha o guardar parte (dueño, 2026-12-19).
+async function cambiarFondo(id, signo){
+  const s = D && D.sillas.find(x => x.id === id); if(!s) return;
+  const inp = document.querySelector(`[data-fondo-n="${id}"]`), n = Math.floor(num(inp && inp.value));
+  if(n < 1) return toast('Poné cuántos doblones.');
+  let nf = s.f + signo * n;
+  if(signo < 0 && nf < 0) return toast(`En la mesa tenés ${s.f}.`);
+  if(signo > 0){
+    let b = null; try{ b = await bolsaDe(s.fichaId); }catch(e){}
+    if(b != null && nf > b) return toast(`A ${s.n} le alcanza para tener hasta ${b} en la mesa (tiene ${b} DDE en la ficha).`);
+  }
+  const r = await conMesa(M => TC.cambiarFondo(M, id, nf));
+  avisar(r);
+  if(r && !r.error) toast(signo > 0 ? `Trajiste ${n}: ahora tenés ${nf} en la mesa.` : `Guardaste ${n} en la ficha: te quedan ${nf} en la mesa.`);
 }
 async function levantarse(id){
   const s = D && D.sillas.find(x => x.id === id);
@@ -862,6 +919,7 @@ function pintarGM0(){
     ${D.maniobra ? '' : turnoParroHtml()}
     <button type="button" class="op-auto${parroAuto ? ' prendido' : ''}" id="gm-parro-auto" title="Tocá para cambiarlo en cualquier momento, también en medio de la mano">${parroAuto ? '⚡ Los parroquianos juegan solos · <u>pasar a jugarlos yo</u>' : '✋ Los parroquianos los juego yo · <u>que jueguen solos</u>'}</button>
     ${sentarHtml}
+    ${D.fase !== 'apuesta' && D.sillas.length > 1 && !anim ? '<div class="botones"><button type="button" id="btn-mezclar" title="Mezcla los lugares de todos (también con las ◀ ▶ de cada tarjeta)">🎲 Ubicación al azar</button></div>' : ''}
     ${D.sillas.length ? `<h3>En la mesa</h3><ul class="lista-gm">${lista}</ul>` : ''}
     <div class="botones">
       ${st && st.tipo === 'pj' && !anim ? `<button id="btn-apurar" title="Si no contesta: pasa si puede, si no se retira">⏩ Apurar a ${esc(st.n)}</button>` : ''}
@@ -898,6 +956,7 @@ function pintarGM0(){
     };
   }
   p.querySelectorAll('[data-gm-levantar]').forEach(b => { b.onclick = () => conMesa(M => TC.levantar(M, b.dataset.gmLevantar)).then(avisar); });
+  if($('#btn-mezclar')) $('#btn-mezclar').onclick = () => conMesa(M => TC.mezclarSillas(M)).then(avisar);
   $('#gm-parro-auto').onclick = () => { parroAuto = !parroAuto; pintarGM(); try{ localStorage.setItem('tabernaParroAuto', parroAuto ? '1' : ''); }catch(_){} parroPaso = -1; anfitrion(); };
   const okp = $('#gm-par-ok');
   if(okp){
